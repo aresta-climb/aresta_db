@@ -11,7 +11,7 @@ creditos:
 - Thomás Alexandre Kämpf (Tomi)
 - Webert Resende (Beto)
 caminho_thumbnail: imagens/capa_p0_i0.webp
-ultima_migracao: 5
+ultima_migracao: 6
 picos:
 - nome: Serra do Lenheiro
   estado: MG
@@ -33,6 +33,8 @@ picos:
   mapas_gerais:
     caminho: mapas_gerais.md
   cidade: São João del-Rei
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: U7HtTUr1omr1JC
   texto: Capa

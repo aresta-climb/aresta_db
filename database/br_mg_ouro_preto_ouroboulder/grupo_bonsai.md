@@ -3,12 +3,6 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: t59PHz1Ca8jRr3
 nome: Bonsai
-localizacao_estacionamento:
-  latitude: -203732472
-  longitude: -435016976
-localizacao_escalada:
-  latitude: -203720315
-  longitude: -435016842
 mapas:
 - caminho_imagem_mapa: imagens/grupo_bonsai_p1.webp
   largura_mapa: 1527
@@ -84,3 +78,4 @@ setores:
 - caminho: grupo_bonsai_setor_bloco_pedra.md
 - caminho: grupo_bonsai_setor_bloco_prodigio.md
 ---
+

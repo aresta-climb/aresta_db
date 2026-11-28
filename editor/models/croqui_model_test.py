@@ -1074,8 +1074,7 @@ def test_croqui_model_preserva_ordem_grupo(tmp_path):
     model.carregar_arquivos_externos(db_path)
 
     sg_real = croqui.picos[0].setores_ou_grupos[0]
-    sg_real.grupo.conteudo.localizacao_escalada.latitude = -10
-    sg_real.grupo.conteudo.localizacao_escalada.longitude = -20
+    sg_real.grupo.conteudo.caminho_imagem_capa = "imagens/capa_grupo.webp"
 
     model.extrair_arquivos_e_serializar(db_path)
 
@@ -1087,7 +1086,7 @@ def test_croqui_model_preserva_ordem_grupo(tmp_path):
     chaves_grupo = list(frontmatter.keys())
     assert chaves_grupo[0] == "uid"
     assert chaves_grupo[1:3] == ["nome", "mapas"]
-    assert "localizacao_escalada" in chaves_grupo[3:]
+    assert "caminho_imagem_capa" in chaves_grupo[3:]
 
     chaves_mapa = list(frontmatter["mapas"][0].keys())
     assert chaves_mapa == ["largura_mapa", "caminho_imagem_mapa"]
@@ -2056,3 +2055,137 @@ def test_croqui_model_reconstroi_indice_uids_apenas_para_colecoes_indexadas(qapp
     model._adicionar_repeated(setor, "escaladas", 1, nova_esc)
     assert len(emissoes_indice) == 1
     assert model.indice_uids.existe("esc_idx_sel_2") is True
+
+
+def test_croqui_model_hidrata_salva_e_compila_mapa_navegacao_e_base_vetorial(
+    qapp, tmp_path
+) -> None:
+    """
+    Valida o ciclo completo ONEOF_CONTEUDO recursivo para Pico.mapa_navegacao:
+    1. Extrai mapa_navegacao.yaml e base_navegacao.yaml em LF com SPDX ODbL-1.0 sem mutar a RAM.
+    2. Hidrata recursivamente de volta ambos os arquivos ao recarregar.
+    3. Compila inline em compilado.binarypb via compilar_croqui.
+    4. Remove arquivos obsoletos quando mapa_navegacao ou base_vetorial ficam vazios.
+    """
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.core.serializacao_util import carregar_yaml, serializar_yaml
+    from scripts.preparar_submissao_lib import compilar_croqui
+
+    db_dir = tmp_path / "br_mg_nav_teste"
+    db_dir.mkdir()
+
+    croqui = Croqui(id="br_mg_nav_teste", uid="CroquiNav00001", nome="Croqui Nav")
+    pico = croqui.picos.add(nome="Pedra Grande")
+    sg = pico.setores_ou_grupos.add()
+    sg.setor.conteudo.uid = "SetorNav000001"
+    sg.setor.conteudo.nome = "Setor Totem"
+
+    nav = pico.mapa_navegacao.conteudo
+    est = nav.estacionamentos.add(
+        nome="Estacionamento Principal",
+        tipo_veiculo=croqui_pb2.TipoAcessoVeiculo.PASSEIO,
+    )
+    est.localizacao.latitude = -200680000
+    est.localizacao.longitude = -443160000
+
+    trecho = nav.trechos.add(
+        nome="Trilha Tronco",
+        modalidade=croqui_pb2.ModalidadeTrecho.TRILHA_FACIL,
+    )
+    trecho.pontos.add(latitude=-200680000, longitude=-443160000)
+    trecho.pontos.add(latitude=-200650000, longitude=-443150000)
+
+    dest = nav.destinos.add(alvo_uid="SetorNav000001")
+    dest.localizacao.latitude = -200650000
+    dest.localizacao.longitude = -443150000
+
+    base = nav.base_vetorial.conteudo
+    base.versao = 1
+    base.envelope.min_latitude_e7 = -200800000
+    base.envelope.min_longitude_e7 = -443300000
+    base.envelope.max_latitude_e7 = -200500000
+    base.envelope.max_longitude_e7 = -443000000
+    base.curvas_nivel.add(
+        cota_metros=1200,
+        mestra=True,
+        lat_inicial_e7=-200660000,
+        lon_inicial_e7=-443155000,
+        deltas_lat_lon_e7=[100, 120, 80, 90],
+    )
+
+    model = CroquiModel(croqui)
+    cache_md: dict[str, tuple[dict[str, object] | None, str]] = {}
+    dados_croqui = model.extrair_arquivos_e_serializar(db_dir, cache_md_out=cache_md)
+    (db_dir / "croqui.yaml").write_text(
+        serializar_yaml(dados_croqui, incluir_cabecalho_spdx=True), encoding="utf-8"
+    )
+
+    # 1. Em memória (RAM), o modelo original permanece hidratado intacto
+    ro = model.obter_croqui_readonly()
+    assert ro.picos[0].mapa_navegacao.WhichOneof("arquivo") == "conteudo"
+    assert ro.picos[0].mapa_navegacao.conteudo.base_vetorial.WhichOneof("arquivo") == "conteudo"
+
+    # 2. No disco, croqui.yaml aponta para mapa_navegacao.yaml e este para base_navegacao.yaml
+    assert dados_croqui["picos"][0]["mapa_navegacao"] == {"caminho": "mapa_navegacao.yaml"}
+    arq_mapa_nav = db_dir / "mapa_navegacao.yaml"
+    arq_base_nav = db_dir / "base_navegacao.yaml"
+    assert arq_mapa_nav.is_file()
+    assert arq_base_nav.is_file()
+    assert "mapa_navegacao.yaml" in cache_md
+    assert "base_navegacao.yaml" in cache_md
+
+    raw_mapa_bytes = arq_mapa_nav.read_bytes()
+    raw_base_bytes = arq_base_nav.read_bytes()
+    assert b"\r\n" not in raw_mapa_bytes
+    assert b"\r\n" not in raw_base_bytes
+    assert b"SPDX-License-Identifier: ODbL-1.0" in raw_mapa_bytes
+    assert b"SPDX-License-Identifier: ODbL-1.0" in raw_base_bytes
+
+    dict_mapa = carregar_yaml(arq_mapa_nav.read_text(encoding="utf-8"))
+    assert dict_mapa["base_vetorial"] == {"caminho": "base_navegacao.yaml"}
+
+    # 3. Hidratação recursiva ao reabrir do disco
+    from google.protobuf import json_format
+
+    croqui_reaberto = Croqui()
+    json_format.ParseDict(
+        carregar_yaml((db_dir / "croqui.yaml").read_text(encoding="utf-8")),
+        croqui_reaberto,
+        ignore_unknown_fields=True,
+    )
+    model_reaberto = CroquiModel(croqui_reaberto)
+    model_reaberto.carregar_arquivos_externos(db_dir)
+
+    ro_reab = model_reaberto.obter_croqui_readonly()
+    nav_reab = ro_reab.picos[0].mapa_navegacao.conteudo
+    assert len(nav_reab.estacionamentos) == 1
+    assert len(nav_reab.trechos) == 1
+    assert len(nav_reab.destinos) == 1
+    assert len(nav_reab.base_vetorial.conteudo.curvas_nivel) == 1
+    assert nav_reab.base_vetorial.conteudo.curvas_nivel[0].cota_metros == 1200
+
+    # 4. Compilação inline para compilado.binarypb
+    out_dir = tmp_path / "generated" / "br_mg_nav_teste"
+    compilar_croqui(
+        db_dir,
+        out_dir / "compilado.yaml",
+        out_dir / "compilado.binarypb",
+    )
+    compilado_pb = Croqui()
+    compilado_pb.ParseFromString((out_dir / "compilado.binarypb").read_bytes())
+    nav_pb = compilado_pb.picos[0].mapa_navegacao.conteudo
+    assert len(nav_pb.trechos) == 1
+    assert nav_pb.destinos[0].alvo_uid == "SetorNav000001"
+    assert len(nav_pb.base_vetorial.conteudo.curvas_nivel) == 1
+
+    # 5. Limpeza automática quando esvaziado
+    del croqui_reaberto.picos[0].mapa_navegacao.conteudo.base_vetorial.conteudo.curvas_nivel[:]
+    croqui_reaberto.picos[0].mapa_navegacao.conteudo.base_vetorial.conteudo.ClearField("envelope")
+    del croqui_reaberto.picos[0].mapa_navegacao.conteudo.estacionamentos[:]
+    del croqui_reaberto.picos[0].mapa_navegacao.conteudo.trechos[:]
+    del croqui_reaberto.picos[0].mapa_navegacao.conteudo.destinos[:]
+    dados_vazio = model_reaberto.extrair_arquivos_e_serializar(db_dir)
+    assert "mapa_navegacao" not in dados_vazio["picos"][0]
+    assert not arq_mapa_nav.exists()
+    assert not arq_base_nav.exists()
+

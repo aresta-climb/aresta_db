@@ -21,12 +21,14 @@ picos:
     latitude: -198897720
     longitude: -436539390
   cidade: Caeté
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: zI805XHO4ZG1hR
   texto: Capa
   destino:
     secao_textual:
       caminho: capa.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true

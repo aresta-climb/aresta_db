@@ -580,22 +580,22 @@ def test_operacoes_repeated_e_alterar_campo_indexado(qapp, tmp_path: Path):
     )
     assert list(raiz.creditos) == ["Coautor A", "Coautor B"]
 
-    # Alterar item composto repeated via aresta_alterar_campo ("trilhas.0")
+    # Alterar item composto repeated via aresta_alterar_campo ("patrocinadores.0")
     _chamar(
         servidor,
         "aresta_adicionar_repeated",
-        {"alvo": "uid_setor_base", "campo": "trilhas", "valor": {"nome": "Trilha A"}},
+        {"alvo": "picos.0", "campo": "patrocinadores", "valor": {"nome": "Patro A"}},
     )
     _chamar(
         servidor,
         "aresta_alterar_campo",
         {
-            "alvo": "uid_setor_base",
-            "campo": "trilhas.0",
-            "valor": {"nome": "Trilha B", "tempo_aproximacao": "20min"},
+            "alvo": "picos.0",
+            "campo": "patrocinadores.0",
+            "valor": {"nome": "Patro B", "mensagem": "Apoio Local"},
         },
     )
-    assert setor_proxy.trilhas[0].nome == "Trilha B"
+    assert raiz.picos[0].patrocinadores[0].nome == "Patro B"
 
     # 5. Remover item repeated e validações de erro
     res_rem = _chamar(
@@ -939,7 +939,7 @@ def test_aresta_migrar_escalada_e_alterar_em_lote(qapp, tmp_path: Path):
 
 def test_aresta_gerar_malha_estrada_persiste_com_undo_e_valida_erros(qapp, tmp_path: Path):
     """Testa a ferramenta MCP aresta_gerar_malha_estrada com ClienteOverpassFake e validações."""
-    from scripts.cliente_overpass_fake import ClienteOverpassFake
+    from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 
     model, undo_stack, croqui_ctrl, mapas_ctrl, _ = _montar_ambiente_comandos(tmp_path)
     fake_overpass = ClienteOverpassFake(

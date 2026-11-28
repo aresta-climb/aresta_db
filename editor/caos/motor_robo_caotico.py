@@ -740,7 +740,7 @@ class MotorRoboCaoticoQt:
             )
 
         if tipo_acao == "interagir_painel_betas":
-            janela._trocar_pagina(4)
+            janela._trocar_pagina(janela.stack.indexOf(janela.pagina_betas))
             painel = janela.pagina_betas.garantir_painel_criado()
             if painel is not None and hasattr(painel, "btn_aprovar_lote_score"):
                 painel.btn_aprovar_lote_score.click()

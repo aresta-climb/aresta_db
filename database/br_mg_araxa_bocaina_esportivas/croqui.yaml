@@ -50,12 +50,14 @@ picos:
   url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
   cidade: Araxá
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: TzqLEGnLqIP0fd
   texto: Capa
   destino:
     secao_textual:
       caminho: capa.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true

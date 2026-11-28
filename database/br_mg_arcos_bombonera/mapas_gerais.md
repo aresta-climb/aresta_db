@@ -94,4 +94,3 @@ mapas:
     pontos_uids:
     - lu0TPqXxK6pQdG
 ---
-

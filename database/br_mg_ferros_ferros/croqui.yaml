@@ -40,6 +40,8 @@ picos:
     longitude: -429844990
   url_google_maps: https://maps.app.goo.gl/hGmJWp5oT1wnXpsG7
   cidade: Ferros
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: rgFDDgvz6fIzQY
   texto: Capa
@@ -71,7 +73,7 @@ botoes:
   destino:
     secao_textual:
       caminho: regras.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_manualmente: false
 revisado_bounding_circle: false

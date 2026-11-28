@@ -12,9 +12,10 @@ from aresta_api.proto.generated.croqui_pb2 import (
     Boulder,
     Coordenada,
     Croqui,
+    Mapa,
     Patrocinador,
     Pico,
-    Trilha,
+    TrechoNavegacao,
 )
 from editor.commands.comandos_protobuf import (
     CmdAdicionarRepeated,
@@ -185,7 +186,7 @@ def test_cmd_alterar_campo_repeated_item_indexado():
     sg = pico.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_rep_001"
-    setor.trilhas.add(nome="Trilha A", tempo_aproximacao="15min")
+    setor.mapas.add(caminho_imagem_mapa="mapa_a.webp", largura_mapa=100)
 
     model = CroquiModel(croqui)
 
@@ -203,22 +204,22 @@ def test_cmd_alterar_campo_repeated_item_indexado():
     cmd_prim.undo()
     assert croqui.creditos[0] == "Credito 1"
 
-    # 2. Item composto em repeated ("trilhas.0")
-    nova_trilha = Trilha(nome="Trilha B", tempo_aproximacao="25min")
+    # 2. Item composto em repeated ("mapas.0")
+    novo_mapa = Mapa(caminho_imagem_mapa="mapa_b.webp", largura_mapa=250)
     cmd_comp = CmdAlterarCampo(
         model=model,
         alvo="set_rep_001",
-        campo_nome="trilhas.0",
-        valor_novo=nova_trilha,
+        campo_nome="mapas.0",
+        valor_novo=novo_mapa,
     )
-    assert cmd_comp.valor_antigo.nome == "Trilha A"
+    assert cmd_comp.valor_antigo.caminho_imagem_mapa == "mapa_a.webp"
     cmd_comp.executar_redo()
-    assert setor.trilhas[0].nome == "Trilha B"
-    assert setor.trilhas[0].tempo_aproximacao == "25min"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_b.webp"
+    assert setor.mapas[0].largura_mapa == 250
 
     cmd_comp.undo()
-    assert setor.trilhas[0].nome == "Trilha A"
-    assert setor.trilhas[0].tempo_aproximacao == "15min"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_a.webp"
+    assert setor.mapas[0].largura_mapa == 100
 
 
 def test_cmd_alterar_campo_oneof_e_submensagem():
@@ -600,65 +601,65 @@ def test_cmd_repeated_com_alvo_str_e_uid():
     model = CroquiModel(croqui)
 
     # 1. CmdAdicionarRepeated com alvo UID string
-    t1 = Trilha(nome="Trilha 1", tempo_aproximacao="10min")
+    m1 = Mapa(caminho_imagem_mapa="mapa_1.webp", largura_mapa=100)
     cmd_add = CmdAdicionarRepeated(
         model=model,
         alvo="set_rep_uid",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
-        valor=t1,
+        valor=m1,
     )
     cmd_add.executar_redo()
-    assert len(setor.trilhas) == 1
-    assert setor.trilhas[0].nome == "Trilha 1"
+    assert len(setor.mapas) == 1
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_1.webp"
 
     cmd_add.undo()
-    assert len(setor.trilhas) == 0
+    assert len(setor.mapas) == 0
 
     cmd_add.executar_redo()
 
-    # Adiciona segunda trilha
-    t2 = Trilha(nome="Trilha 2", tempo_aproximacao="20min")
+    # Adiciona segundo mapa
+    m2 = Mapa(caminho_imagem_mapa="mapa_2.webp", largura_mapa=200)
     cmd_add2 = CmdAdicionarRepeated(
         model=model,
         alvo="set_rep_uid",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=1,
-        valor=t2,
+        valor=m2,
     )
     cmd_add2.executar_redo()
-    assert len(setor.trilhas) == 2
+    assert len(setor.mapas) == 2
 
     # 2. CmdMoverRepeated com alvo UID string
     cmd_mov = CmdMoverRepeated(
         model=model,
         alvo="set_rep_uid",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index_from=0,
         index_to=1,
     )
     cmd_mov.executar_redo()
-    assert setor.trilhas[0].nome == "Trilha 2"
-    assert setor.trilhas[1].nome == "Trilha 1"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_2.webp"
+    assert setor.mapas[1].caminho_imagem_mapa == "mapa_1.webp"
 
     cmd_mov.undo()
-    assert setor.trilhas[0].nome == "Trilha 1"
-    assert setor.trilhas[1].nome == "Trilha 2"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_1.webp"
+    assert setor.mapas[1].caminho_imagem_mapa == "mapa_2.webp"
 
     # 3. CmdRemoverRepeated com alvo UID string (valor_removido capturado automaticamente)
     cmd_rem = CmdRemoverRepeated(
         model=model,
         alvo="set_rep_uid",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
     )
     cmd_rem.executar_redo()
-    assert len(setor.trilhas) == 1
-    assert setor.trilhas[0].nome == "Trilha 2"
+    assert len(setor.mapas) == 1
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_2.webp"
 
     cmd_rem.undo()
-    assert len(setor.trilhas) == 2
-    assert setor.trilhas[0].nome == "Trilha 1"
+    assert len(setor.mapas) == 2
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_1.webp"
 
 
 def test_cmd_repeated_serializacao_deserializacao():
@@ -672,30 +673,30 @@ def test_cmd_repeated_serializacao_deserializacao():
 
     model = CroquiModel(croqui)
 
-    t1 = Trilha(nome="Trilha Serializada")
+    m1 = Mapa(caminho_imagem_mapa="mapa_serializado.webp")
     cmd_add = CmdAdicionarRepeated(
         model=model,
         alvo="set_ser_rep",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
-        valor=t1,
+        valor=m1,
     )
     dados_add = cmd_add.serializar()
     assert dados_add["classe"] == "CmdAdicionarRepeated"
     cmd_add_recriado = deserializar_comando(dados_add, model)
     assert isinstance(cmd_add_recriado, CmdAdicionarRepeated)
     cmd_add_recriado.executar_redo()
-    assert len(setor.trilhas) == 1
-    assert setor.trilhas[0].nome == "Trilha Serializada"
+    assert len(setor.mapas) == 1
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_serializado.webp"
 
-    t2 = Trilha(nome="Trilha Dois")
-    setor.trilhas.append(t2)
-    assert len(setor.trilhas) == 2
+    m2 = Mapa(caminho_imagem_mapa="mapa_dois.webp")
+    setor.mapas.append(m2)
+    assert len(setor.mapas) == 2
 
     cmd_mov = CmdMoverRepeated(
         model=model,
         alvo="set_ser_rep",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index_from=0,
         index_to=1,
     )
@@ -704,8 +705,8 @@ def test_cmd_repeated_serializacao_deserializacao():
     cmd_mov_recriado = deserializar_comando(dados_mov, model)
     assert isinstance(cmd_mov_recriado, CmdMoverRepeated)
     cmd_mov_recriado.executar_redo()
-    assert setor.trilhas[0].nome == "Trilha Dois"
-    assert setor.trilhas[1].nome == "Trilha Serializada"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_dois.webp"
+    assert setor.mapas[1].caminho_imagem_mapa == "mapa_serializado.webp"
 
 
 # ==============================================================================
@@ -1279,42 +1280,42 @@ def test_cmd_repeated_context_path_e_casos_alvo_nulo():
     focos: list[str] = []
     model.foco_requisitado.connect(lambda ctx: focos.append(ctx))
 
-    t = Trilha(nome="Trilha Foco")
+    m = Mapa(caminho_imagem_mapa="mapa_foco.webp")
     cmd_add = CmdAdicionarRepeated(
         model=model,
         alvo="set_rep_ctx",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
-        valor=t,
-        context_path="trilhas.0.foco",
+        valor=m,
+        context_path="mapas.0.foco",
     )
     cmd_add.executar_redo()
-    assert "trilhas.0.foco" in focos
+    assert "mapas.0.foco" in focos
     cmd_add.undo()
-    assert len(setor.trilhas) == 0
+    assert len(setor.mapas) == 0
 
     cmd_add.executar_redo()
     cmd_rem = CmdRemoverRepeated(
         model=model,
         alvo="set_rep_ctx",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
-        context_path="trilhas.removida",
+        context_path="mapas.removida",
     )
     cmd_rem.executar_redo()
-    assert "trilhas.removida" in focos
+    assert "mapas.removida" in focos
     cmd_rem.undo()
 
     cmd_mov = CmdMoverRepeated(
         model=model,
         alvo="set_rep_ctx",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index_from=0,
         index_to=0,
-        context_path="trilhas.movida",
+        context_path="mapas.movida",
     )
     cmd_mov.executar_redo()
-    assert "trilhas.movida" in focos
+    assert "mapas.movida" in focos
     cmd_mov.undo()
 
     # Alvo nulo / apagado não quebra nem propaga exceção
@@ -1724,7 +1725,7 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
     )
     uid_setor_raiz = novo_sg_setor.setor.conteudo.uid
     assert validar_uid(uid_setor_raiz)
-    assert not novo_sg_setor.setor.conteudo.HasField("localizacao_escalada")
+    assert not novo_sg_setor.setor.conteudo.HasField("precomputados")
     cmd_add_setor_raiz.executar_redo()
     assert model.indice_uids.obter_objeto(uid_setor_raiz) is not None
 
@@ -1919,7 +1920,7 @@ def test_cmd_alterar_campo_rejeita_repeated_sem_indice_e_tipos_incompativeis_fai
         CmdAlterarCampo(model, pico, "localizacao", {"latitude": -20, "longitude": -44})
 
     with pytest.raises(TypeError, match="Coordenada"):
-        CmdAlterarCampo(model, pico, "localizacao", croqui_pb2.Trilha(nome="Errada"))
+        CmdAlterarCampo(model, pico, "localizacao", croqui_pb2.Patrocinador(nome="Errada"))
 
     with pytest.raises(TypeError, match="oneof"):
         CmdAlterarCampo(model, esc, "tipo", "boulder")
@@ -1931,7 +1932,7 @@ def test_cmd_alterar_campo_rejeita_repeated_sem_indice_e_tipos_incompativeis_fai
 def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
     """
     Valida que mensagens aninhadas (`Mapa.PontoDeInteresse`, `Mapa.Referencia`, `Mapa.AjusteDeCamera`)
-    e mensagens homônimas de nível superior (`PontoDeInteresse` de `Trilha`) são serializadas com
+    e mensagens de navegação (`TrechoNavegacao`) são serializadas com
     nomes qualificados, deserializadas sem colisão (inclusive registros legados com nomes curtos) e
     executam `undo()` e `redo()` sem TypeError no MergeFrom.
     """
@@ -1943,7 +1944,8 @@ def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
     setor = sg.setor.conteudo
     setor.uid = "set_mapa_01"
     mapa = setor.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
-    trilha = setor.trilhas.add(nome="Trilha Principal")
+    mapa_nav = pico.mapa_navegacao.conteudo
+    mapa_nav.SetInParent()
     model = CroquiModel(croqui)
 
     # 1. Mapa.PontoDeInteresse em CmdAdicionarRepeated, CmdAlterarCampo e CmdRemoverRepeated
@@ -2083,23 +2085,23 @@ def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
     cmd_ajuste_legado.executar_redo()
     assert round(mapa.referencias[0].ajuste_de_camera.zoom, 2) == 2.0
 
-    # 3. PontoDeInteresse de Trilha (nível superior) continua resolvendo para croqui_pb2.PontoDeInteresse
-    poi_trilha = croqui_pb2.PontoDeInteresse(nome="Bifurcação")
-    cmd_add_poi_trilha = CmdAdicionarRepeated(
+    # 3. TrechoNavegacao resolve para croqui_pb2.TrechoNavegacao
+    trecho_nav = TrechoNavegacao(nome="Trecho Principal")
+    cmd_add_trecho = CmdAdicionarRepeated(
         model=model,
-        alvo=trilha,
-        campo_nome="pontos",
+        alvo=mapa_nav,
+        campo_nome="trechos",
         index=0,
-        valor=poi_trilha,
+        valor=trecho_nav,
     )
-    cmd_add_poi_trilha.executar_redo()
-    dados_poi_trilha = cmd_add_poi_trilha.serializar()
-    assert dados_poi_trilha["valor"]["__tipo_protobuf__"] == "PontoDeInteresse"
-    cmd_poi_trilha_recriado = deserializar_comando(dados_poi_trilha, model)
-    cmd_poi_trilha_recriado.undo()
-    assert len(trilha.pontos) == 0
-    cmd_poi_trilha_recriado.executar_redo()
-    assert trilha.pontos[0].nome == "Bifurcação"
+    cmd_add_trecho.executar_redo()
+    dados_trecho = cmd_add_trecho.serializar()
+    assert dados_trecho["valor"]["__tipo_protobuf__"] == "TrechoNavegacao"
+    cmd_trecho_recriado = deserializar_comando(dados_trecho, model)
+    cmd_trecho_recriado.undo()
+    assert len(mapa_nav.trechos) == 0
+    cmd_trecho_recriado.executar_redo()
+    assert mapa_nav.trechos[0].nome == "Trecho Principal"
 
     # 4. Resolução de mensagem de indice_pb2 e rejeição de tipo Protobuf inexistente
     from editor.commands.comandos_protobuf import _deserializar_valor, _serializar_valor
@@ -2120,7 +2122,7 @@ def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
             alvo=mapa,
             campo_nome="pontos_de_interesse",
             index=0,
-            valor=croqui_pb2.PontoDeInteresse(nome="Errado de Trilha"),
+            valor=TrechoNavegacao(nome="Errado de Navegacao"),
         )
 
     with pytest.raises(TypeError, match="Mapa.PontoDeInteresse"):
@@ -2129,7 +2131,7 @@ def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
             alvo=mapa,
             campo_nome="pontos_de_interesse",
             index=0,
-            valor_removido=croqui_pb2.PontoDeInteresse(nome="Errado de Trilha"),
+            valor_removido=TrechoNavegacao(nome="Errado de Navegacao"),
         )
 
 
@@ -2137,18 +2139,14 @@ def test_cmd_alterar_campo_poda_submensagem_singular_vazia_no_undo_e_redo() -> N
     """Garante simetria binária determinística ao editar e desfazer campo em submensagem singular inicialmente ausente."""
     croqui = croqui_pb2.Croqui(id="crq_simetria", nome="Croqui Simetria")
     pico = croqui.picos.add(nome="Pico Simetria")
-    sg = pico.setores_ou_grupos.add()
-    setor = sg.setor.conteudo
-    setor.uid = "setor_00000001"
-    setor.nome = "Subsetor Sombra"
 
     model = CroquiModel(croqui)
-    assert not setor.HasField("localizacao_estacionamento")
+    assert not pico.HasField("localizacao")
     bytes_iniciais = croqui.SerializeToString(deterministic=True)
 
     # Acessar getattr na submensagem não ativa HasField no pai
-    sub_coord = setor.localizacao_estacionamento
-    assert not setor.HasField("localizacao_estacionamento")
+    sub_coord = pico.localizacao
+    assert not pico.HasField("localizacao")
 
     sinais_pai: list[tuple[object, str]] = []
     model.dado_alterado.connect(lambda m, c: sinais_pai.append((m, c)))
@@ -2160,19 +2158,19 @@ def test_cmd_alterar_campo_poda_submensagem_singular_vazia_no_undo_e_redo() -> N
         valor_novo=31415927,
     )
     cmd.executar_redo()
-    assert setor.HasField("localizacao_estacionamento")
-    assert setor.localizacao_estacionamento.latitude == 31415927
+    assert pico.HasField("localizacao")
+    assert pico.localizacao.latitude == 31415927
 
-    # Ao desfazer, deve limpar o campo escalar E podar a submensagem vazia no Setor pai
+    # Ao desfazer, deve limpar o campo escalar E podar a submensagem vazia no Pico pai
     cmd.undo()
-    assert not setor.HasField("localizacao_estacionamento")
+    assert not pico.HasField("localizacao")
     assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
-    assert any(c == "localizacao_estacionamento" for _, c in sinais_pai)
+    assert any(c == "localizacao" for _, c in sinais_pai)
 
     # Ao refazer após ClearField no pai, deve re-resolver a nova submensagem viva e aplicar o valor
     cmd.executar_redo()
-    assert setor.HasField("localizacao_estacionamento")
-    assert setor.localizacao_estacionamento.latitude == 31415927
+    assert pico.HasField("localizacao")
+    assert pico.localizacao.latitude == 31415927
 
 
 def test_cmd_alterar_campo_nao_poda_submensagem_pertencente_a_oneof_quando_vazia() -> None:

@@ -140,7 +140,7 @@ def test_aresta_obter_arvore_e_selecao_atual_com_uids_e_caminhos_formatados(qapp
     assert dados_sub["dados"]["nome"] == "Setor Cristais"
     assert dados_sub["tipo_mensagem"] == "Setor"
     assert dados_sub["tamanhos_repeated"]["escaladas"] == 1
-    assert dados_sub["tamanhos_repeated"]["trilhas"] == 0
+    assert "trilhas" not in dados_sub["tamanhos_repeated"]
     assert "indice_uids" not in dados_sub
 
     # Sub-alvo solicitando explicitamente incluir_indice_uids=True

@@ -26,6 +26,8 @@ picos:
     longitude: -435199450
   cidade: Diamantina
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 caminho_thumbnail: imagens/capa_p0_i0.webp
 botoes:
 - uid: BZdwK5E7FVI7Gx
@@ -33,7 +35,7 @@ botoes:
   destino:
     secao_textual:
       caminho: capa.md
-ultima_migracao: 5
+ultima_migracao: 6
 revisado_manualmente: true
 revisado_bounding_circle: true
 publicar_croqui: true

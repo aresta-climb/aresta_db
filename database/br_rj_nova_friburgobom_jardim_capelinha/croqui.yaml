@@ -3,7 +3,7 @@
 uid: VJpkI8Di29N8aZ
 id: br_rj_nova_friburgobom_jardim_capelinha
 nome: Capelinha
-ultima_migracao: 5
+ultima_migracao: 6
 picos:
 - nome: Capelinha
   estado: Rio de janeiro
@@ -21,6 +21,10 @@ picos:
   url_google_maps: https://maps.app.goo.gl/ehxMtrACYudb1sxY7?g_st=aw
   url_filiacao_associacao: https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt
   cidade: Nova Friburgo / Bom Jardim
+  mapa_navegacao:
+    caminho: mapa_navegacao.yaml
+  malha_estrada:
+    caminho: malha_estrada.yaml
 descricao: Setor Capelinha localizado entre os municipios de Nova Friburgo e Bom Jardim
   /RJ
 caminho_thumbnail: imagens/thumbnail.webp

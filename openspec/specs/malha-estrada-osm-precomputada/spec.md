@@ -80,3 +80,10 @@ O modelo `Pico` no Protobuf (`croqui.proto`) SHALL declarar `ArquivoMalhaEstrada
 #### Scenario: Detecção de malha defasada após alteração de coordenada do pico
 - **WHEN** a coordenada `pico.localizacao` é alterada para um novo par `(latitude, longitude)` diferente de `(latitude_referencia_e7, longitude_referencia_e7)`, ou existe algum nó com `distancia_metros > 0` cujo `duracao_minutos <= 0`, ou `versao < 3`
 - **THEN** o sistema identifica que a malha pré-computada está desatualizada (exibindo alerta específico de versão ou ausência no card de localização do pico, no Painel de Qualidade e no deploy, mas mantendo a exportação para o catálogo caso a coordenada e `duracao_minutos` sejam válidos).
+
+### Requirement: Reutilização do Cliente Overpass e Transporte Streaming Compartilhados
+O gerador de malha rodoviária regional (`gerar_malha_estrada_lib.py`) SHALL delegar toda execução HTTP em blocos, descompressão (`zstd`, `br`, `gzip`, `deflate`), failover entre espelhos Overpass, notificação de progresso e cancelamento cooperativo com `/api/kill_my_queries` ao módulo centralizado `clientes-geoespaciais-compartilhados`, eliminando duplicação de código de transporte e preservando integralmente os resultados de anéis e portais.
+
+#### Scenario: Paridade comportamental na geração da malha viária usando o cliente compartilhado
+- **WHEN** `gerar_malha_estrada` executa sobre um pico utilizando o `ClienteOverpass` e o transporte streaming compartilhados
+- **THEN** os nós amostrados nos 3 anéis concêntricos, durações, distâncias e portais de borda permanecem idênticos ao contrato vigente, respeitando failover e cancelamento cooperativo

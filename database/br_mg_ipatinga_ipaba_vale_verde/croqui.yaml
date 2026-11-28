@@ -54,5 +54,5 @@ botoes:
   destino:
     secao_textual:
       caminho: betas_de_ouro.md
-ultima_migracao: 5
+ultima_migracao: 6
 revisado_bounding_circle: true

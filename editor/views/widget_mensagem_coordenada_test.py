@@ -362,49 +362,47 @@ class TestWidgetMensagemCoordenada:
 
         croqui = Croqui(id="crq_coord_pai", nome="Croqui Coord")
         pico = croqui.picos.add(nome="Pico 1")
-        setor = pico.setores_ou_grupos.add().setor.conteudo
-        setor.uid = "setr0000000001"
-        setor.nome = "Setor 1"
+        est = pico.mapa_navegacao.conteudo.estacionamentos.add(nome="Estacionamento 1")
 
         model = CroquiModel(croqui)
         undo_stack = QUndoStack()
         controller = CroquiController(model, undo_stack)
 
         widget = WidgetMensagemCoordenada(
-            setor.localizacao_estacionamento,
+            est.localizacao,
             controller=controller,
             model=model,
-            msg_pai=setor,
-            campo_pai="localizacao_estacionamento",
+            msg_pai=est,
+            campo_pai="localizacao",
         )
         qtbot.addWidget(widget)
 
         widget.edit_lat.setText("-20")
         widget._confirmar_edicao_lat()
-        assert setor.HasField("localizacao_estacionamento")
-        assert setor.localizacao_estacionamento.latitude == -200000000
+        assert est.HasField("localizacao")
+        assert est.localizacao.latitude == -200000000
 
-        # Desfazer poda a submensagem vazia no Setor pai
+        # Desfazer poda a submensagem vazia no pai
         undo_stack.undo()
-        assert not setor.HasField("localizacao_estacionamento")
+        assert not est.HasField("localizacao")
         assert widget.edit_lat.text() == ""
 
-        # Refazer recria uma nova submensagem viva no Setor pai e atualiza o widget
+        # Refazer recria uma nova submensagem viva no pai e atualiza o widget
         undo_stack.redo()
-        assert setor.HasField("localizacao_estacionamento")
+        assert est.HasField("localizacao")
         assert widget.edit_lat.text() == "-20"
 
         # Desfazer novamente e editar latitude e longitude no mesmo widget sem mensagem órfã
         undo_stack.undo()
-        assert not setor.HasField("localizacao_estacionamento")
+        assert not est.HasField("localizacao")
 
         widget.edit_lat.setText("-21.5")
         widget._confirmar_edicao_lat()
         widget.edit_lon.setText("-43.5")
         widget._confirmar_edicao_lon()
-        assert setor.HasField("localizacao_estacionamento")
-        assert setor.localizacao_estacionamento.latitude == -215000000
-        assert setor.localizacao_estacionamento.longitude == -435000000
+        assert est.HasField("localizacao")
+        assert est.localizacao.latitude == -215000000
+        assert est.localizacao.longitude == -435000000
         assert widget.btn_gerar_malha is None
         assert widget.rotulo_status_malha is None
         assert widget.gerar_malha_pontos_estrada() is False
@@ -413,7 +411,7 @@ class TestWidgetMensagemCoordenada:
         self, qtbot, monkeypatch
     ):
         from aresta_api.proto.generated.croqui_pb2 import Croqui
-        from scripts.cliente_overpass_fake import ClienteOverpassFake
+        from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 
         elementos = [
             {"type": "node", "id": 100, "lat": -20.0010, "lon": -44.0010},
@@ -513,7 +511,7 @@ class TestWidgetMensagemCoordenada:
         self, qtbot, monkeypatch
     ):
         from aresta_api.proto.generated.croqui_pb2 import Pico
-        from scripts.cliente_overpass_fake import ClienteOverpassFake
+        from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 
         ao_concluir_original = DialogoProgressoMalhaEstrada._ao_concluir
 
@@ -564,7 +562,7 @@ class TestWidgetMensagemCoordenada:
 
     def test_dialogo_progresso_malha_estrada_permite_cancelar_sem_alterar_pico(self, qtbot):
         from aresta_api.proto.generated.croqui_pb2 import Pico
-        from scripts.cliente_overpass_fake import ClienteOverpassFake
+        from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 
         pico = Pico(nome="Pico Cancelado")
         pico.localizacao.latitude = -200000000

@@ -480,6 +480,10 @@ escaladas:
     conquistadores:
     - Pedro Leite
     - Vinícius Wilson
+  betas:
+  - url: https://youtube.com/watch?v=Q4sN2ZJRyps
+    titulo: Quem Sabe Ano Que Vem - 8A Br - Gruta do Baú
+    fonte: YOUTUBE
 - uid: OXoKlaWUGNhx9J
   via_esportiva:
     nome: Eau Rouge
@@ -667,6 +671,10 @@ escaladas:
     descricao: Via longa – Usar corda de 60 mts
     conquistadores:
     - GT Baú 2021
+  betas:
+  - url: https://youtube.com/watch?v=pPDMg8y8nm8
+    titulo: Mateus na via Dr. Lund (6sup) na Gruta do Baú - MG
+    fonte: YOUTUBE
 - uid: EwPpN7AmQraGkK
   via_esportiva:
     nome: Kero Mais

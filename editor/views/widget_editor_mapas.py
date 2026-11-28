@@ -760,9 +760,16 @@ class ItemBoundingRetangulo(QGraphicsRectItem, BaseItemPOI):
             )
             evento.accept()
         else:
+            self._arrastando_mouse = True
+            self._alt_suspenso = bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
             super().mousePressEvent(evento)
 
     def mouseMoveEvent(self, evento: Any) -> None:
+        self._alt_suspenso = (
+            bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
+            if hasattr(evento, "modifiers")
+            else False
+        )
         if hasattr(self, "redimensionando") and self.redimensionando:
             mouse_cena = evento.scenePos()
             delta_cena = mouse_cena - self.centro_cena_inicio_redim
@@ -793,12 +800,28 @@ class ItemBoundingRetangulo(QGraphicsRectItem, BaseItemPOI):
     def mouseReleaseEvent(self, evento: Any) -> None:
         self.redimensionando = False
         self.rotacionando = False
+        self._arrastando_mouse = False
+        cena_atual = self.scene()
+        if cena_atual is not None and hasattr(cena_atual, "widget_editor"):
+            cena_atual.widget_editor.ocultar_mira_snap()
         super().mouseReleaseEvent(evento)
         registrar_movimento_final(self, getattr(self, "_estado_inicial", None))
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsRectItem.GraphicsItemChange.ItemPositionChange:
-            if self.scene():
+            cena_atual = self.scene()
+            if cena_atual:
+                if getattr(self, "_arrastando_mouse", False) and hasattr(
+                    cena_atual, "widget_editor"
+                ):
+                    centro_prop = valor + self.rect().center()
+                    centro_snap = cena_atual.widget_editor.aplicar_snap_poi_discreto(
+                        centro_prop,
+                        uid_ignorar=self.obter_uid(),
+                        alt_pressionado=getattr(self, "_alt_suspenso", False),
+                    )
+                    pos_ajustada = centro_snap - self.rect().center()
+                    return QPointF(round(pos_ajustada.x()), round(pos_ajustada.y()))
                 return QPointF(round(valor.x()), round(valor.y()))
         elif mudanca == QGraphicsRectItem.GraphicsItemChange.ItemPositionHasChanged:
             self.marcar_alterado()
@@ -913,9 +936,16 @@ class ItemBoundingQuadrado(QGraphicsRectItem, BaseItemPOI):
 
             evento.accept()
         else:
+            self._arrastando_mouse = True
+            self._alt_suspenso = bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
             super().mousePressEvent(evento)
 
     def mouseMoveEvent(self, evento: Any) -> None:
+        self._alt_suspenso = (
+            bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
+            if hasattr(evento, "modifiers")
+            else False
+        )
         if hasattr(self, "redimensionando") and self.redimensionando:
             mouse_cena = evento.scenePos()
             delta_cena = mouse_cena - self.centro_cena_inicio_redim
@@ -937,12 +967,28 @@ class ItemBoundingQuadrado(QGraphicsRectItem, BaseItemPOI):
 
     def mouseReleaseEvent(self, evento: Any) -> None:
         self.redimensionando = False
+        self._arrastando_mouse = False
+        cena_atual = self.scene()
+        if cena_atual is not None and hasattr(cena_atual, "widget_editor"):
+            cena_atual.widget_editor.ocultar_mira_snap()
         super().mouseReleaseEvent(evento)
         registrar_movimento_final(self, getattr(self, "_estado_inicial", None))
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsRectItem.GraphicsItemChange.ItemPositionChange:
-            if self.scene():
+            cena_atual = self.scene()
+            if cena_atual:
+                if getattr(self, "_arrastando_mouse", False) and hasattr(
+                    cena_atual, "widget_editor"
+                ):
+                    centro_prop = valor + self.rect().center()
+                    centro_snap = cena_atual.widget_editor.aplicar_snap_poi_discreto(
+                        centro_prop,
+                        uid_ignorar=self.obter_uid(),
+                        alt_pressionado=getattr(self, "_alt_suspenso", False),
+                    )
+                    pos_ajustada = centro_snap - self.rect().center()
+                    return QPointF(round(pos_ajustada.x()), round(pos_ajustada.y()))
                 return QPointF(round(valor.x()), round(valor.y()))
         elif mudanca == QGraphicsRectItem.GraphicsItemChange.ItemPositionHasChanged:
             self.marcar_alterado()
@@ -1035,9 +1081,16 @@ class ItemBoundingCirculo(QGraphicsEllipseItem, BaseItemPOI):
             self.rect_inicio_redim = self.rect()
             evento.accept()
         else:
+            self._arrastando_mouse = True
+            self._alt_suspenso = bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
             super().mousePressEvent(evento)
 
     def mouseMoveEvent(self, evento: Any) -> None:
+        self._alt_suspenso = (
+            bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
+            if hasattr(evento, "modifiers")
+            else False
+        )
         if hasattr(self, "redimensionando") and self.redimensionando:
             delta = evento.pos() - self.pos_inicio_redim
             r = max(5, round(self.rect_inicio_redim.width() / 2 + delta.x()))
@@ -1049,12 +1102,26 @@ class ItemBoundingCirculo(QGraphicsEllipseItem, BaseItemPOI):
 
     def mouseReleaseEvent(self, evento: Any) -> None:
         self.redimensionando = False
+        self._arrastando_mouse = False
+        cena_atual = self.scene()
+        if cena_atual is not None and hasattr(cena_atual, "widget_editor"):
+            cena_atual.widget_editor.ocultar_mira_snap()
         super().mouseReleaseEvent(evento)
         registrar_movimento_final(self, getattr(self, "_estado_inicial", None))
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsEllipseItem.GraphicsItemChange.ItemPositionChange:
-            if self.scene():
+            cena_atual = self.scene()
+            if cena_atual:
+                if getattr(self, "_arrastando_mouse", False) and hasattr(
+                    cena_atual, "widget_editor"
+                ):
+                    centro_snap = cena_atual.widget_editor.aplicar_snap_poi_discreto(
+                        valor,
+                        uid_ignorar=self.obter_uid(),
+                        alt_pressionado=getattr(self, "_alt_suspenso", False),
+                    )
+                    return QPointF(round(centro_snap.x()), round(centro_snap.y()))
                 return QPointF(round(valor.x()), round(valor.y()))
         elif mudanca == QGraphicsEllipseItem.GraphicsItemChange.ItemPositionHasChanged:
             self.marcar_alterado()
@@ -1088,8 +1155,25 @@ class AlcaVertice(QGraphicsEllipseItem):
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsEllipseItem.GraphicsItemChange.ItemPositionChange:
-            if self.scene():
-                novo_valor = QPointF(round(valor.x()), round(valor.y()))
+            cena_atual = self.scene()
+            if cena_atual:
+                alvo_pos = valor
+                if getattr(self, "_arrastando_mouse", False) and hasattr(
+                    cena_atual, "widget_editor"
+                ):
+                    uid_pai = (
+                        self.item_pai.obter_uid()
+                        if hasattr(self.item_pai, "obter_uid")
+                        else ""
+                    )
+                    pos_cena = self.item_pai.pos() + valor
+                    snap_cena = cena_atual.widget_editor.aplicar_snap_poi_discreto(
+                        pos_cena,
+                        uid_ignorar=uid_pai,
+                        alt_pressionado=getattr(self, "_alt_suspenso", False),
+                    )
+                    alvo_pos = snap_cena - self.item_pai.pos()
+                novo_valor = QPointF(round(alvo_pos.x()), round(alvo_pos.y()))
                 self.item_pai.atualizar_ponto(self.indice, novo_valor)
                 return novo_valor
             else:
@@ -1106,10 +1190,24 @@ class AlcaVertice(QGraphicsEllipseItem):
             if self.clique_handler(uid):
                 evento.accept()
                 return
+        self._arrastando_mouse = True
+        self._alt_suspenso = bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
         self.item_pai._estado_inicial = copy.deepcopy(self.item_pai.obter_dict_atualizado())
         super().mousePressEvent(evento)
 
+    def mouseMoveEvent(self, evento: Any) -> None:
+        self._alt_suspenso = (
+            bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
+            if hasattr(evento, "modifiers")
+            else False
+        )
+        super().mouseMoveEvent(evento)
+
     def mouseReleaseEvent(self, evento: Any) -> None:
+        self._arrastando_mouse = False
+        cena_atual = self.scene()
+        if cena_atual is not None and hasattr(cena_atual, "widget_editor"):
+            cena_atual.widget_editor.ocultar_mira_snap()
         super().mouseReleaseEvent(evento)
         registrar_movimento_final(self.item_pai, getattr(self.item_pai, "_estado_inicial", None))
 
@@ -4563,6 +4661,90 @@ class WidgetEditorMapas(QWidget):
             if self.item_mira_snap is not None:
                 self.item_mira_snap.setVisible(False)
             return pos
+
+    def ocultar_mira_snap(self) -> None:
+        """Oculta o anel visual do indicador magnético de snap caso esteja visível."""
+        if self.item_mira_snap is not None:
+            valido = True
+            if shiboken6 is not None and hasattr(shiboken6, "isValid"):
+                valido = shiboken6.isValid(self.item_mira_snap)
+            if valido:
+                self.item_mira_snap.setVisible(False)
+            else:
+                self.item_mira_snap = None
+
+    def aplicar_snap_poi_discreto(
+        self,
+        pos_cena: QPointF,
+        *,
+        uid_ignorar: str = "",
+        alt_pressionado: bool = False,
+        raio_snap: float = 15.0,
+    ) -> QPointF:
+        """
+        Aplica snap magnético (usando `topologia_2d`) ao arrastar POIs discretos
+        (`circulo`, `quadrado`, `retangulo`, vértices de `poligono`) contra outros POIs
+        e nós/segmentos de `LinhaTrajeto`, suspendendo a atração quando `Alt` está ativo.
+        """
+        if not self.dados_atuais or "cena" not in self.dados_atuais:
+            return pos_cena
+        from PySide6.QtGui import QGuiApplication
+
+        modificadores_globais = QGuiApplication.keyboardModifiers()
+        suspender = alt_pressionado or bool(
+            modificadores_globais & Qt.KeyboardModifier.AltModifier
+        )
+        if suspender:
+            self.ocultar_mira_snap()
+            return pos_cena
+
+        from editor.core.spline_catmull_rom import Ponto2D
+        from editor.core.topologia_2d import (
+            TipoSnap2D,
+            calcular_snap_2d,
+            extrair_alvos_snap_mapa_pois,
+        )
+
+        pois_mapa = (
+            list(self.msg_mapa_proxy.pontos_de_interesse)
+            if self.msg_mapa_proxy and hasattr(self.msg_mapa_proxy, "pontos_de_interesse")
+            else []
+        )
+        alvos = extrair_alvos_snap_mapa_pois(pois_mapa, ignorar_uid=uid_ignorar)
+        res = calcular_snap_2d(
+            Ponto2D(pos_cena.x(), pos_cena.y()),
+            alvos,
+            raio_snap=raio_snap,
+            snap_ativo=True,
+        )
+        cena = self.dados_atuais["cena"]
+        if res.tipo != TipoSnap2D.LIVRE:
+            coord = QPointF(res.coordenada.x, res.coordenada.y)
+            cor_mira = (
+                QColor(255, 109, 0)
+                if res.tipo == TipoSnap2D.VERTICE
+                else QColor(0, 229, 255)
+            )
+            if self.item_mira_snap is None or (
+                shiboken6 is not None
+                and hasattr(shiboken6, "isValid")
+                and not shiboken6.isValid(self.item_mira_snap)
+            ):
+                self.item_mira_snap = QGraphicsEllipseItem(-8, -8, 16, 16)
+                self.item_mira_snap.setZValue(2000)
+                cena.addItem(self.item_mira_snap)
+            elif self.item_mira_snap.scene() != cena:
+                cena.addItem(self.item_mira_snap)
+            self.item_mira_snap.setPen(QPen(cor_mira, 2, Qt.PenStyle.DashLine))
+            self.item_mira_snap.setBrush(
+                QBrush(QColor(cor_mira.red(), cor_mira.green(), cor_mira.blue(), 60))
+            )
+            self.item_mira_snap.setPos(coord)
+            self.item_mira_snap.setVisible(True)
+            return coord
+
+        self.ocultar_mira_snap()
+        return pos_cena
 
     def atualizar_ghost_preview_confluencia(self, opcao: Any | None) -> None:
         """Renderiza ou atualiza a spline translúcida do Ghost Preview para a opção de confluência em foco."""

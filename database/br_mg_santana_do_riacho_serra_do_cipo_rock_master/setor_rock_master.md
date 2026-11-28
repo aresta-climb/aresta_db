@@ -471,12 +471,6 @@ escaladas:
   via_esportiva:
     nome: Teresa Cristina
     dificuldade: BR_7B_BARRA_7C
-localizacao_estacionamento:
-  latitude: -193155830
-  longitude: -436135000
-localizacao_escalada:
-  latitude: -193087500
-  longitude: -436147780
 sinal_de_celular: true
 amigavel_a_criancas: true
 amigavel_a_bebes: true

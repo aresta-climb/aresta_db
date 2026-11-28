@@ -23,11 +23,13 @@ picos:
   mapas_gerais:
     caminho: mapas_gerais.md
   cidade: Sacramento
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: ZVDkuWLhO7Il6d
   texto: Capa
   destino:
     secao_textual:
       caminho: capa.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true

@@ -1595,22 +1595,22 @@ def test_widget_formulario_submensagem_coordenada_sem_botoes(qapp):
     from PySide6.QtGui import QUndoStack
     from PySide6.QtWidgets import QLineEdit, QPushButton
 
-    from aresta_api.proto.generated.croqui_pb2 import Setor
+    from aresta_api.proto.generated.croqui_pb2 import Pico
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
     from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados, _get_id
 
-    setor = Setor()
-    model = CroquiModel(setor)
+    pico = Pico()
+    model = CroquiModel(pico)
     controller = CroquiController(model, QUndoStack())
     widget = WidgetEditorDados(model, controller)
 
-    node = ProtobufNode(name="Setor", message=setor, descriptor=setor.DESCRIPTOR)
+    node = ProtobufNode(name="Pico", message=pico, descriptor=pico.DESCRIPTOR)
     widget.form_padrao.load_node(node)
 
     container_info = widget.form_padrao.field_containers.get(
-        (_get_id(setor), "localizacao_estacionamento")
+        (_get_id(pico), "localizacao")
     )
     assert container_info is not None
     layout, container, desc, msg = container_info
@@ -3636,16 +3636,16 @@ def test_container_repeated_widget_adicionar_item_trilha(qapp):
     widget = WidgetEditorDados(model, controller)
     form = widget.form_padrao
 
-    field_descriptor = setor.DESCRIPTOR.fields_by_name["trilhas"]
-    container = ContainerRepeatedWidget(setor, field_descriptor, form)
+    field_descriptor = pico.DESCRIPTOR.fields_by_name["patrocinadores"]
+    container = ContainerRepeatedWidget(pico, field_descriptor, form)
 
-    assert len(setor.trilhas) == 0
+    assert len(pico.patrocinadores) == 0
 
     # Clica no botão Adicionar Item
     container.btn_add.click()
 
-    # Deve ter adicionado uma trilha
-    assert len(setor.trilhas) == 1
+    # Deve ter adicionado um patrocinador
+    assert len(pico.patrocinadores) == 1
 
 
 def test_widget_editor_markdown_coalescencia_digitacao(qapp):
@@ -5504,13 +5504,13 @@ def test_deteccao_campos_avancados_e_verificacao_preenchidos(qapp):
     via.dificuldade_artificial = croqui_pb2.GrauArtificial.A1
     assert _campo_esta_preenchido(via, campo_art)
 
-    # Teste de submensagem em Setor
-    desc_setor = croqui_pb2.Setor.DESCRIPTOR
-    campo_loc = desc_setor.fields_by_name["localizacao_estacionamento"]
-    setor = croqui_pb2.Setor()
-    assert not _campo_esta_preenchido(setor, campo_loc)
-    setor.localizacao_estacionamento.latitude = 12345
-    assert _campo_esta_preenchido(setor, campo_loc)
+    # Teste de submensagem em Pico
+    desc_pico = croqui_pb2.Pico.DESCRIPTOR
+    campo_loc = desc_pico.fields_by_name["localizacao"]
+    pico = croqui_pb2.Pico()
+    assert not _campo_esta_preenchido(pico, campo_loc)
+    pico.localizacao.latitude = 12345
+    assert _campo_esta_preenchido(pico, campo_loc)
 
     # Teste de rótulos no singular (1 campo, 1 preenchido de 1)
     from editor.views.widget_editor_dados import WidgetSecaoAvancada
@@ -5728,18 +5728,16 @@ def test_widget_colapsavel_cabecalho_alca_e_lixeira_discreta(qapp):
     croqui = croqui_pb2.Croqui()
     pico = croqui.picos.add()
     pico.nome = "Pico Lapinha"
-    setor = pico.setores_ou_grupos.add().setor.conteudo
-    setor.nome = "Setor Lapinha"
-    trilha = setor.trilhas.add()
-    trilha.nome = "Trilha Principal"
+    patro = pico.patrocinadores.add()
+    patro.nome = "Apoiador Principal"
 
     undo_stack = QUndoStack()
     model = CroquiModel(croqui)
     controller = CroquiController(model, undo_stack)
     form = WidgetFormularioPadrao(model, controller)
 
-    campo_trilhas = setor.DESCRIPTOR.fields_by_name["trilhas"]
-    container = ContainerRepeatedWidget(setor, campo_trilhas, form)
+    campo_patros = pico.DESCRIPTOR.fields_by_name["patrocinadores"]
+    container = ContainerRepeatedWidget(pico, campo_patros, form)
 
     assert container.items_layout.count() == 1
     w_item = container.items_layout.itemAt(0).widget()
@@ -5768,13 +5766,13 @@ def test_widget_colapsavel_cabecalho_alca_e_lixeira_discreta(qapp):
 
     # Testa remoção via clique na lixeira
     widget_remove.click()
-    assert len(setor.trilhas) == 0
+    assert len(pico.patrocinadores) == 0
     assert container.items_layout.count() == 0
 
     # Testa Undo
     undo_stack.undo()
-    assert len(setor.trilhas) == 1
-    assert setor.trilhas[0].nome == "Trilha Principal"
+    assert len(pico.patrocinadores) == 1
+    assert pico.patrocinadores[0].nome == "Apoiador Principal"
     assert container.items_layout.count() == 1
 
 
@@ -6111,20 +6109,17 @@ def test_formulario_coordenada_edicao_apos_undo_poda_submensagem_sem_mensagem_or
 
     croqui = Croqui(id="teste_coord_orfa", nome="Croqui Coord Orfa")
     pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
-    setor.uid = "setr0000000001"
-    setor.nome = "Subsetor Sombra"
 
     model = CroquiModel(croqui)
     stack = QUndoStack()
     controller = CroquiController(model, stack)
     widget = WidgetEditorDados(model, controller)
 
-    node_setor = ProtobufNode(name="Setor", message=setor, descriptor=setor.DESCRIPTOR)
-    widget.form_padrao.load_node(node_setor)
+    node_pico = ProtobufNode(name="Pico", message=pico, descriptor=pico.DESCRIPTOR)
+    widget.form_padrao.load_node(node_pico)
 
     container_info = widget.form_padrao.field_containers.get(
-        (_get_id(setor), "localizacao_estacionamento")
+        (_get_id(pico), "localizacao")
     )
     assert container_info is not None
     _, container, _, _ = container_info
@@ -6134,19 +6129,19 @@ def test_formulario_coordenada_edicao_apos_undo_poda_submensagem_sem_mensagem_or
     # 1. Primeira edição de latitude
     widget_coord.edit_lat.setText("-20.5")
     widget_coord._confirmar_edicao_lat()
-    assert setor.HasField("localizacao_estacionamento")
-    assert setor.localizacao_estacionamento.latitude == -205000000
+    assert pico.HasField("localizacao")
+    assert pico.localizacao.latitude == -205000000
 
-    # 2. Undo limpa o campo e poda localizacao_estacionamento no Setor
+    # 2. Undo limpa o campo e poda localizacao no Pico
     stack.undo()
-    assert not setor.HasField("localizacao_estacionamento")
+    assert not pico.HasField("localizacao")
     assert widget_coord.edit_lat.text() == ""
 
     # 3. Nova edição no mesmo formulário em cache deve re-resolver a submensagem viva sem ValueError
     widget_coord.edit_lat.setText("-22.0")
     widget_coord._confirmar_edicao_lat()
-    assert setor.HasField("localizacao_estacionamento")
-    assert setor.localizacao_estacionamento.latitude == -220000000
+    assert pico.HasField("localizacao")
+    assert pico.localizacao.latitude == -220000000
 
 
 def test_formulario_escalada_exibe_secao_betas_adicao_manual_e_navegacao_revisao(qapp):
@@ -6424,13 +6419,12 @@ def test_foco_requisitado_em_campo_avancado_expande_opcoes_avancadas_automaticam
     a WidgetSecaoAvancada quando recolhida e foca no controle do campo.
     """
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QComboBox, QPushButton
+    from PySide6.QtWidgets import QComboBox
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
     from editor.views.widget_editor_dados import (
-        ContainerRepeatedWidget,
         WidgetEditorDados,
         WidgetSecaoAvancada,
     )
@@ -6465,12 +6459,12 @@ def test_foco_requisitado_em_campo_avancado_expande_opcoes_avancadas_automaticam
     assert isinstance(focado_chk, QComboBox)
     assert focado_chk.property("protobuf_field") == "revisado_manualmente"
 
-    # Recolhe novamente para testar expansão automática ao navegar para outro nó (Setor -> trilhas)
+    # Recolhe novamente para testar expansão automática ao navegar para outro nó (Setor -> sinal_de_celular)
     secoes_croqui[0].toggle_button.setChecked(False)
     assert widget._campos_avancados_expandidos is False
 
     widget._on_foco_requisitado(
-        "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/campo:trilhas"
+        "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/campo:sinal_de_celular"
     )
     qapp.processEvents()
 
@@ -6478,13 +6472,9 @@ def test_foco_requisitado_em_campo_avancado_expande_opcoes_avancadas_automaticam
     secoes_setor = scroll_setor.findChildren(WidgetSecaoAvancada)
     assert len(secoes_setor) == 1
     assert secoes_setor[0].toggle_button.isChecked() is True
-    focado_trilhas = qapp.focusWidget()
-    assert isinstance(focado_trilhas, QPushButton)
-    ancestral_rep = focado_trilhas.parentWidget()
-    while ancestral_rep is not None and not isinstance(ancestral_rep, ContainerRepeatedWidget):
-        ancestral_rep = ancestral_rep.parentWidget()
-    assert isinstance(ancestral_rep, ContainerRepeatedWidget)
-    assert ancestral_rep.field.name == "trilhas"
+    focado_sinal = qapp.focusWidget()
+    assert isinstance(focado_sinal, QComboBox)
+    assert focado_sinal.property("protobuf_field") == "sinal_de_celular"
 
 
 def test_foco_requisitado_expande_ancestrais_arvore_e_foca_oneof_cartoes_e_betas(qapp):

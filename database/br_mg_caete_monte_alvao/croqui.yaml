@@ -28,6 +28,8 @@ picos:
     latitude: -199102878
     longitude: -435758238
   cidade: Caeté
-ultima_migracao: 5
+  malha_estrada:
+    caminho: malha_estrada.yaml
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true

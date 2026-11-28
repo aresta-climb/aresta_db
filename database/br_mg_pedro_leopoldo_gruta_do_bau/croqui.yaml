@@ -49,6 +49,7 @@ picos:
   cidade: Pedro Leopoldo
   malha_estrada:
     caminho: malha_estrada.yaml
+  url_google_maps: https://maps.app.goo.gl/1Ld6fy67jZiCWFcw8
 botoes:
 - uid: ULDPpvw832n2K7
   texto: Capa
@@ -90,6 +91,10 @@ botoes:
   destino:
     secao_textual:
       caminho: manutencao.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true
+descricao: Pico de escalada em calcário clássico da região, com vias esportivas e
+  móveis.
+curadoria_betas:
+  caminho: curadoria_betas.yaml

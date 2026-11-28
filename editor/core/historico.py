@@ -157,11 +157,11 @@ class GerenciadorHistorico(QObject):
         """
         from editor.commands.comandos_protobuf import deserializar_comando
 
+        self.limpar()
         comandos_salvos = diario.ler_diario_salvo()
         if not comandos_salvos:
             return 0
 
-        self.limpar()
         self._gravacao_pausada = True
         total_carregados = 0
 

@@ -8,10 +8,10 @@ escaladas:
   boulder:
     nome: Sobe e desce
     dificuldade: VB
-    descricao: 'Boulder usado para descer do topo do bloco. Desça de frente para a rocha, desescalando.
+    descricao: |-
+      Boulder usado para descer do topo do bloco. Desça de frente para a rocha, desescalando.
 
-
-      ![Agarra de saída do Sobe e desce](imagens/setor_tramontina_sobe_e_desce_p0.webp)'
+      ![Agarra de saída do Sobe e desce](imagens/setor_tramontina_sobe_e_desce_p0.webp)
     conquistadores:
     - Renato Utsch
     - Bunitin
@@ -42,11 +42,10 @@ escaladas:
   boulder:
     nome: Linhas paralelas
     dificuldade: V1
-    descricao: 'Boulder sai bem aberto, com as duas mãos em barbatanas opostas. A ideia é subir mantendo a oposição em agarras
-      opostas entre as duas linhas até a virada!
+    descricao: |-
+      Boulder sai bem aberto, com as duas mãos em barbatanas opostas. A ideia é subir mantendo a oposição em agarras opostas entre as duas linhas até a virada!
 
-
-      ![Agarras de saída](imagens/whatsapp_image_2026_09_20_at_230736.webp)'
+      ![Agarras de saída](imagens/whatsapp_image_2026_09_20_at_230736.webp)
     conquistadores:
     - Renato Utsch
     - Evandro

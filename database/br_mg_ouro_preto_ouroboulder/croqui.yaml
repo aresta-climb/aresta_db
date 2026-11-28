@@ -22,6 +22,10 @@ picos:
   mapas_gerais:
     caminho: mapas_gerais.md
   cidade: Ouro Preto
+  mapa_navegacao:
+    caminho: mapa_navegacao.yaml
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: iffvcFsDiafgLT
   texto: Capa
@@ -83,7 +87,7 @@ botoes:
   destino:
     secao_textual:
       caminho: contatos.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_manualmente: true
 revisado_bounding_circle: true

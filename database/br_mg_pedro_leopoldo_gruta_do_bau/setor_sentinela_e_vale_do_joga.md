@@ -426,6 +426,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2021
+  betas:
+  - url: https://youtube.com/shorts/QdEfgpS8Qac
+    titulo: Crux da 1a Dose 7b - Gruta do Baú
+    fonte: YOUTUBE
 - uid: 0IJ0AcTsAfdf7q
   via_esportiva:
     nome: Maracutaia
@@ -435,6 +439,13 @@ escaladas:
     conquistadores:
     - Joviney
     - Márcio Vasconcelos
+  betas:
+  - url: https://instagram.com/reel/DLQaP4nvqsR
+    titulo: '@escaladagrutadobau | Maracutaia – 6º grau no Setor Sentinela ...'
+    fonte: INSTAGRAM
+  - url: https://youtube.com/watch?v=n4UIZSHuXYE
+    titulo: 'MINI VLOG 2: Escalada na Gruta do Baú - Via Maracutaia e um novo projeto'
+    fonte: YOUTUBE
 - uid: A3OoXJJGbywa0I
   via_esportiva:
     nome: Muvuca

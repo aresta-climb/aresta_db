@@ -36,6 +36,8 @@ picos:
   url_google_maps: https://maps.app.goo.gl/FjzfV9Hur82qwP2b8
   cidade: Januária
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: lunWvP28wQh9dx
   texto: Capa
@@ -47,6 +49,6 @@ botoes:
   destino:
     secao_textual:
       caminho: infos.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true

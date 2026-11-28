@@ -1519,7 +1519,7 @@ def test_main_modo_headless_sucesso_e_erros_argumento(monkeypatch, tmp_path: Pat
     (pasta_db / "croqui.yaml").write_text(
         "id: br_mg_headless_main\n"
         "nome: Headless Main\n"
-        "ultima_migracao: 5\n"
+        "ultima_migracao: 6\n"
         "caminho_thumbnail: imagens/capa.webp\n"
         "picos:\n"
         "- nome: Pico Headless\n"

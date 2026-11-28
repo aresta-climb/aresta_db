@@ -29,6 +29,12 @@ picos:
     caminho: mapas_gerais.md
   cidade: Paraisópolis
   estado: MG
+  localizacao:
+    latitude: -226888190
+    longitude: -457863610
+  url_google_maps: https://maps.app.goo.gl/DYeqTMsBJPLTUBGD6
+  malha_estrada:
+    caminho: malha_estrada.yaml
 caminho_thumbnail: imagens/capa_p0_i0.webp
 botoes:
 - uid: XULHW4POgRf2ec
@@ -56,5 +62,5 @@ botoes:
   destino:
     secao_textual:
       caminho: contracapa.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true

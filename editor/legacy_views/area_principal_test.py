@@ -15,6 +15,7 @@ from editor.legacy_views.area_principal import (
     PaginaHistorico,
     PaginaImagens,
     PaginaMapas,
+    PaginaNavegacao,
     PaginaPainel,
 )
 
@@ -36,6 +37,11 @@ def test_paginas_especializadas_nao_alocam_label_placeholder(qtbot):
     p_mapas = PaginaMapas()
     qtbot.addWidget(p_mapas)
     assert not hasattr(p_mapas, "label") or p_mapas.label is None
+
+    p_nav = PaginaNavegacao()
+    qtbot.addWidget(p_nav)
+    assert not hasattr(p_nav, "label") or p_nav.label is None
+    assert p_nav.editor is None
 
     p_betas = PaginaBetas()
     qtbot.addWidget(p_betas)
@@ -143,6 +149,7 @@ def test_toolbar_lateral_tem_navegacao_entre_visoes(janela_principal):
     assert "Dados" in textos_acoes
     assert "Imagens" in textos_acoes
     assert "Mapas" in textos_acoes
+    assert "Navegação" in textos_acoes
     assert "Histórico" in textos_acoes
 
 
@@ -162,6 +169,13 @@ def test_navegacao_lateral_troca_paginas(janela_principal):
     acao_mapas = next(a for a in acoes if a.toolTip() == "Mapas")
     acao_mapas.trigger()
     assert isinstance(stack.currentWidget(), PaginaMapas)
+
+    # Encontra ação de Navegação (lazy loading na primeira abertura)
+    assert janela.pagina_navegacao.editor is None
+    acao_nav = next(a for a in acoes if a.toolTip() == "Navegação")
+    acao_nav.trigger()
+    assert isinstance(stack.currentWidget(), PaginaNavegacao)
+    assert janela.pagina_navegacao.editor is not None
 
     # Encontra ação de Histórico
     acao_historico = next(a for a in acoes if a.toolTip() == "Histórico")
@@ -3065,3 +3079,127 @@ def test_janela_principal_abas_lazy_pacote_precarregado_e_recuperacao_pos_show(
     finally:
         janela_recusa._forcar_fechamento = True
         janela_recusa.close()
+
+
+def test_primeiro_clique_acao_painel_com_pagina_dados_lazy_seleciona_pico_rola_e_foca_campo(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Garante que o primeiro clique em ações do Painel ('Adicionar link Google Maps' e
+    'Adicionar localização') com PaginaDados ainda não instanciada (lazy loading) seleciona
+    o Pico 0 imediatamente, rola o formulário e foca o campo correspondente sem exigir 2º clique.
+    """
+    from PySide6.QtWidgets import QApplication, QLineEdit, QScrollArea
+
+    from editor.core.workspace import LocalRepoWorkspace
+    from editor.views.widget_mensagem_coordenada import WidgetMensagemCoordenada
+
+    desc_longa = "\n".join(f"      Linha {i} de instrucoes de acesso." for i in range(35))
+
+    # 1. Caso: Pico com coordenadas, faltando apenas url_google_maps
+    pasta_gmaps = tmp_path / "croqui_gmaps"
+    pasta_gmaps.mkdir()
+    (pasta_gmaps / "croqui.yaml").write_text(
+        "id: br_mg_gmaps_lazy\n"
+        "nome: Croqui Lazy GMaps\n"
+        "descricao: Desc\n"
+        "picos:\n"
+        "  - nome: Pico Lazy\n"
+        "    localizacao:\n"
+        "      latitude: -201176660\n"
+        "      longitude: -443593480\n"
+        "    descricao: |\n"
+        f"{desc_longa}\n",
+        encoding="utf-8",
+    )
+
+    janela_gmaps = JanelaPrincipal(
+        workspace=LocalRepoWorkspace(pasta_gmaps),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    qtbot.addWidget(janela_gmaps)
+    try:
+        janela_gmaps.show()
+        QApplication.processEvents()
+
+        assert janela_gmaps.stack.currentIndex() == 0
+        assert janela_gmaps.pagina_dados.tem_editor_instanciado() is False
+
+        card_loc = janela_gmaps.pagina_painel.painel.cards_tarefas["etapa1_localizacao_picos"]
+        botoes_gmaps = [b for b in card_loc.botoes_acao if "Google Maps" in b.text()]
+        assert len(botoes_gmaps) == 1
+        qtbot.mouseClick(botoes_gmaps[0], Qt.MouseButton.LeftButton)
+
+        assert janela_gmaps.stack.currentIndex() == 1
+        assert janela_gmaps.pagina_dados.tem_editor_instanciado() is True
+        ed_gmaps = janela_gmaps.pagina_dados.editor_dados
+        assert (
+            ed_gmaps.obter_caminho_no_selecionado() == "node:root/node:Croqui/expando:picos/item:0"
+        )
+
+        def _gmaps_rolado_e_focado() -> None:
+            sa = ed_gmaps.form_padrao.currentWidget()
+            assert isinstance(sa, QScrollArea)
+            assert sa.verticalScrollBar().value() > 0
+            foco = QApplication.focusWidget()
+            assert isinstance(foco, QLineEdit)
+            assert foco.property("protobuf_field") == "url_google_maps"
+
+        qtbot.waitUntil(_gmaps_rolado_e_focado, timeout=3000)
+    finally:
+        janela_gmaps._forcar_fechamento = True
+        janela_gmaps.close()
+
+    # 2. Caso: Pico sem coordenadas -> 1º clique em 'Adicionar localização'
+    pasta_loc = tmp_path / "croqui_loc"
+    pasta_loc.mkdir()
+    (pasta_loc / "croqui.yaml").write_text(
+        "id: br_mg_loc_lazy\n"
+        "nome: Croqui Lazy Loc\n"
+        "descricao: Desc\n"
+        "picos:\n"
+        "  - nome: Pico Sem Coord\n"
+        "    descricao: |\n"
+        f"{desc_longa}\n",
+        encoding="utf-8",
+    )
+
+    janela_loc = JanelaPrincipal(
+        workspace=LocalRepoWorkspace(pasta_loc),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    qtbot.addWidget(janela_loc)
+    try:
+        janela_loc.show()
+        QApplication.processEvents()
+
+        assert janela_loc.stack.currentIndex() == 0
+        assert janela_loc.pagina_dados.tem_editor_instanciado() is False
+
+        card_loc2 = janela_loc.pagina_painel.painel.cards_tarefas["etapa1_localizacao_picos"]
+        botoes_loc = [b for b in card_loc2.botoes_acao if "localização" in b.text()]
+        assert len(botoes_loc) == 1
+        qtbot.mouseClick(botoes_loc[0], Qt.MouseButton.LeftButton)
+
+        assert janela_loc.stack.currentIndex() == 1
+        assert janela_loc.pagina_dados.tem_editor_instanciado() is True
+        ed_loc = janela_loc.pagina_dados.editor_dados
+        assert ed_loc.obter_caminho_no_selecionado() == "node:root/node:Croqui/expando:picos/item:0"
+
+        def _loc_rolado_e_focado() -> None:
+            sa = ed_loc.form_padrao.currentWidget()
+            assert isinstance(sa, QScrollArea)
+            assert sa.verticalScrollBar().value() > 0
+            foco = QApplication.focusWidget()
+            assert foco is not None
+            anc = foco.parentWidget()
+            while anc is not None and not isinstance(anc, WidgetMensagemCoordenada):
+                anc = anc.parentWidget()
+            assert isinstance(anc, WidgetMensagemCoordenada)
+
+        qtbot.waitUntil(_loc_rolado_e_focado, timeout=3000)
+    finally:
+        janela_loc._forcar_fechamento = True
+        janela_loc.close()

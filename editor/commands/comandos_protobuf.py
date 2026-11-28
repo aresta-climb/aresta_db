@@ -557,8 +557,7 @@ def _deserializar_valor(
         )
     if isinstance(valor_serializado, dict) and "__tipo_protobuf__" in valor_serializado:
         tipo_nome = str(valor_serializado["__tipo_protobuf__"])
-        campo_base = campo_nome.split(".", 1)[0] if campo_nome else ""
-        if tipo_nome == "PontoDeInteresse" and campo_base == "pontos_de_interesse":
+        if tipo_nome == "PontoDeInteresse":
             tipo_nome = "Mapa.PontoDeInteresse"
         elif tipo_nome in ("Referencia", "AjusteDeCamera"):
             tipo_nome = f"Mapa.{tipo_nome}"

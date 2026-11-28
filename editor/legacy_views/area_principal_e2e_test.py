@@ -84,9 +84,7 @@ def test_carregar_croqui_carrega_conteudos_externos(tmp_path, qapp):
     # 1. Escreve arquivo do setor com frontmatter e corpo
     setor_content = """---
 nome: Setor de Teste
-localizacao_estacionamento:
-  latitude: -200000000
-  longitude: -400000000
+amigavel_a_criancas: true
 ---
 Descrição detalhada do setor de teste.
 """
@@ -314,7 +312,9 @@ def test_carregar_croqui_experimental_aplica_migracao_5(tmp_path, qapp):
     with open(db_path / "croqui.yaml", encoding="utf-8") as f:
         dados_salvos = carregar_yaml(f)
 
-    assert dados_salvos.get("ultima_migracao") == 5
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    assert dados_salvos.get("ultima_migracao") == obter_ultima_versao_migracao()
     assert "uid" in dados_salvos
     assert validar_uid(dados_salvos["uid"]) is True
 

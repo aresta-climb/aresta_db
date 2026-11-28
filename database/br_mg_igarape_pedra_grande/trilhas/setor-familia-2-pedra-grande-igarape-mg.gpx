@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx creator="Wikiloc - https://www.wikiloc.com" version="1.1" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>Wikiloc - Setor Família 2 - Pedra Grande - Igarapé - MG</name>
+    <author>
+      <name>Renato Utsch</name>
+      <link href="https://www.wikiloc.com/wikiloc/user.do?id=12609229">
+        <text>Renato Utsch on Wikiloc</text>
+      </link>
+    </author>
+    <link href="https://www.wikiloc.com/rock-climbing-trails/setor-familia-2-pedra-grande-igarape-mg-157623201">
+      <text>Setor Família 2 - Pedra Grande - Igarapé - MG on Wikiloc</text>
+    </link>
+    <time>2024-01-07T14:31:02Z</time>
+  </metadata>
+  <trk>
+    <name>Setor Família 2 - Pedra Grande - Igarapé - MG - Wikiloc</name>
+    <cmt>Trilha do setor Família 1 para o setor de escalada Família 2 em Pedra Grande, Igarapé, MG. 
+ 
+Iniciar o caminho pela trilha à direita das vias de 4o grau (Chuvasca, Franzina, etc). Seguir na direção do bloco do Família 2. 
+ 
+Trilha é um pouco apagada, mas dá para avistar o bloco Família 2 do lado esquerdo do Família 1, perto da via Mônica. Isso costuma ajudar a visualizar a direção que se deve caminhar.</cmt>
+    <desc>Trilha do setor Família 1 para o setor de escalada Família 2 em Pedra Grande, Igarapé, MG. 
+ 
+Iniciar o caminho pela trilha à direita das vias de 4o grau (Chuvasca, Franzina, etc). Seguir na direção do bloco do Família 2. 
+ 
+Trilha é um pouco apagada, mas dá para avistar o bloco Família 2 do lado esquerdo do Família 1, perto da via Mônica. Isso costuma ajudar a visualizar a direção que se deve caminhar.</desc>
+    <trkseg>
+      <trkpt lat="-20.118934" lon="-44.360374">
+        <ele>1132.987</ele>
+        <time>2024-01-07T14:28:25Z</time>
+      </trkpt>
+      <trkpt lat="-20.118892" lon="-44.360409">
+        <ele>1132.942</ele>
+        <time>2024-01-07T14:28:31Z</time>
+      </trkpt>
+      <trkpt lat="-20.118940" lon="-44.360428">
+        <ele>1132.326</ele>
+        <time>2024-01-07T14:28:49Z</time>
+      </trkpt>
+      <trkpt lat="-20.118981" lon="-44.360464">
+        <ele>1133.109</ele>
+        <time>2024-01-07T14:29:09Z</time>
+      </trkpt>
+      <trkpt lat="-20.119024" lon="-44.360486">
+        <ele>1133.279</ele>
+        <time>2024-01-07T14:29:15Z</time>
+      </trkpt>
+      <trkpt lat="-20.119064" lon="-44.360512">
+        <ele>1134.193</ele>
+        <time>2024-01-07T14:29:41Z</time>
+      </trkpt>
+      <trkpt lat="-20.119102" lon="-44.360539">
+        <ele>1135.215</ele>
+        <time>2024-01-07T14:29:47Z</time>
+      </trkpt>
+      <trkpt lat="-20.119144" lon="-44.360515">
+        <ele>1136.874</ele>
+        <time>2024-01-07T14:29:58Z</time>
+      </trkpt>
+      <trkpt lat="-20.119189" lon="-44.360499">
+        <ele>1137.180</ele>
+        <time>2024-01-07T14:30:07Z</time>
+      </trkpt>
+      <trkpt lat="-20.119228" lon="-44.360472">
+        <ele>1140.791</ele>
+        <time>2024-01-07T14:30:25Z</time>
+      </trkpt>
+      <trkpt lat="-20.119277" lon="-44.360469">
+        <ele>1140.910</ele>
+        <time>2024-01-07T14:30:31Z</time>
+      </trkpt>
+      <trkpt lat="-20.119278" lon="-44.360413">
+        <ele>1141.738</ele>
+        <time>2024-01-07T14:30:41Z</time>
+      </trkpt>
+      <trkpt lat="-20.119290" lon="-44.360361">
+        <ele>1141.439</ele>
+        <time>2024-01-07T14:30:52Z</time>
+      </trkpt>
+      <trkpt lat="-20.119293" lon="-44.360311">
+        <ele>1141.065</ele>
+        <time>2024-01-07T14:31:02Z</time>
+      </trkpt>
+    </trkseg>
+  </trk></gpx>

@@ -91,7 +91,7 @@ picos:
     total_escaladas: 14
     total_setores: 1
     total_esportivas: 13
-ultima_migracao: 5
+ultima_migracao: 6
 botoes: []
 arquivos_externos:
 - caminho: imagens/mapas_gerais_p0_i0.webp

@@ -225,7 +225,15 @@ def test_arquitetura_proibe_import_yaml_fora_dos_modulos_autorizados():
         "editor/core/serializacao_util.py",
         "scripts/markdown_frontmatter_lib.py",
     }
-    pastas_monitoradas = ("editor", "scripts", "serving", "coleta_de_betas", "migracoes", "tests")
+    pastas_monitoradas = (
+        "editor",
+        "geoespacial",
+        "scripts",
+        "serving",
+        "coleta_de_betas",
+        "migracoes",
+        "tests",
+    )
 
     violacoes: list[str] = []
     for nome_pasta in pastas_monitoradas:

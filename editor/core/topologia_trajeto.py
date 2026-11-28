@@ -21,6 +21,7 @@ from typing import Any
 
 from aresta_api.proto.generated import croqui_pb2
 from editor.core.spline_catmull_rom import Ponto2D as Ponto2D
+from editor.core.topologia_2d import projetar_ponto_em_segmento_2d
 from scripts.gerenciar_uids_lib import gerar_uid, validar_uid
 
 
@@ -70,28 +71,9 @@ class ResultadoAnaliseConfluencia:
 def projetar_ponto_em_segmento(p: Ponto2D, a: Ponto2D, b: Ponto2D) -> tuple[Ponto2D, float, float]:
     """
     Projeta o ponto 'p' ortogonalmente sobre o segmento de reta 'ab'.
-    Retorna uma tupla contendo:
-    - Ponto2D projetado (limitado aos extremos do segmento).
-    - Fator paramétrico 't' normalizado no intervalo [0.0, 1.0].
-    - Distância euclidiana entre 'p' e a projeção.
+    Delega para a primitiva 2D compartilhada mantendo a assinatura pública.
     """
-    dx = b.x - a.x
-    dy = b.y - a.y
-    comp_quadrada = dx * dx + dy * dy
-
-    if comp_quadrada <= 1e-9:
-        dist = p.distancia_ate(a)
-        return a, 0.0, dist
-
-    t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / comp_quadrada
-    t_clamped = max(0.0, min(1.0, t))
-
-    proj_x = a.x + t_clamped * dx
-    proj_y = a.y + t_clamped * dy
-    p_proj = Ponto2D(proj_x, proj_y)
-    dist = p.distancia_ate(p_proj)
-
-    return p_proj, t_clamped, dist
+    return projetar_ponto_em_segmento_2d(p, a, b)
 
 
 def detectar_snap_nos(

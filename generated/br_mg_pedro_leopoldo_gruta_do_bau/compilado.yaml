@@ -776,6 +776,10 @@ picos:
             conquistadores:
             - Roberto Lincoln
             - Rômulo
+          betas:
+          - url: https://youtube.com/watch?v=MiPHYf9APEc
+            titulo: 'Escalada na Gruta do Baú - Fidalgo/MG. Via: Túnel do Tempo'
+            fonte: YOUTUBE
         - uid: V2d3RyQ1BiBzhK
           via_esportiva:
             nome: Caretas por Acaso
@@ -824,6 +828,10 @@ picos:
             - Fabinho
             - Leandro
             - Negão
+          betas:
+          - url: https://youtube.com/watch?v=an5LKaXhNyk
+            titulo: Via Rapanui 9a Br - Gruta do Bau
+            fonte: YOUTUBE
         - uid: n8nOwSk46r3Jgl
           via_esportiva:
             nome: Escorregador de Macacos
@@ -1783,6 +1791,13 @@ picos:
             protecoes_moveis: Móvel
             conquistadores:
             - Roberto e Rômulo
+          betas:
+          - url: https://youtube.com/watch?v=BL9aXB1vi_s
+            titulo: Climb - Fenda da Discordia - Gruta do Bau - Fidalgo/MG
+            fonte: YOUTUBE
+          - url: https://facebook.com/oxvideosbh/videos/escalada-da-via-fenda-da-discórdia-no-clássico-pico-de-pedro-leopoldomg/322390405377429
+            titulo: Escalada da via Fenda da Discórdia no clássico pico de Pedro ...
+            fonte: FACEBOOK
         - uid: 4TjptxQUqpgSq5
           via_esportiva:
             nome: Brenfisema (Sai na 5ª proteção da via 25)
@@ -3018,6 +3033,10 @@ picos:
             conquistadores:
             - Roberto Lincoln
             - Marco Durães
+          betas:
+          - url: https://youtube.com/watch?v=OAtkAUPTfzI
+            titulo: 'Escalada na Gruta do Baú - Via : A espera de um milagre'
+            fonte: YOUTUBE
         - uid: mTjtxSxfyna4Wr
           via_esportiva:
             nome: Gangue Voadora
@@ -3923,6 +3942,11 @@ picos:
             - Fabinho
             - Half
             - Tinoco
+          betas:
+          - url: https://youtube.com/shorts/Apuf3JcUG9A
+            titulo: 'Escalada na Gruta do Baú - Pedro Leopoldo / MG. Via: Rolhas de
+              Algodão.'
+            fonte: YOUTUBE
         descricao: |-
           **Acesso:** Seguindo pela estrada partindo do estacionamento, é o setor que se localiza a esquerda. Um pouco antes de chegar na pedra, basta pegar a trilha que desce a esquerda.
 
@@ -4543,6 +4567,10 @@ picos:
             quantidade_protecoes_parada: 2
             conquistadores:
             - GT Baú 2021
+          betas:
+          - url: https://youtube.com/shorts/QdEfgpS8Qac
+            titulo: Crux da 1a Dose 7b - Gruta do Baú
+            fonte: YOUTUBE
         - uid: 0IJ0AcTsAfdf7q
           via_esportiva:
             nome: Maracutaia
@@ -4552,6 +4580,15 @@ picos:
             conquistadores:
             - Joviney
             - Márcio Vasconcelos
+          betas:
+          - url: https://instagram.com/reel/DLQaP4nvqsR
+            titulo: '@escaladagrutadobau | Maracutaia – 6º grau no Setor Sentinela
+              ...'
+            fonte: INSTAGRAM
+          - url: https://youtube.com/watch?v=n4UIZSHuXYE
+            titulo: 'MINI VLOG 2: Escalada na Gruta do Baú - Via Maracutaia e um novo
+              projeto'
+            fonte: YOUTUBE
         - uid: A3OoXJJGbywa0I
           via_esportiva:
             nome: Muvuca
@@ -5418,6 +5455,10 @@ picos:
             conquistadores:
             - Pedro Leite
             - Vinícius Wilson
+          betas:
+          - url: https://youtube.com/watch?v=Q4sN2ZJRyps
+            titulo: Quem Sabe Ano Que Vem - 8A Br - Gruta do Baú
+            fonte: YOUTUBE
         - uid: OXoKlaWUGNhx9J
           via_esportiva:
             nome: Eau Rouge
@@ -5605,6 +5646,10 @@ picos:
             descricao: Via longa – Usar corda de 60 mts
             conquistadores:
             - GT Baú 2021
+          betas:
+          - url: https://youtube.com/watch?v=pPDMg8y8nm8
+            titulo: Mateus na via Dr. Lund (6sup) na Gruta do Baú - MG
+            fonte: YOUTUBE
         - uid: EwPpN7AmQraGkK
           via_esportiva:
             nome: Kero Mais
@@ -6277,6 +6322,10 @@ picos:
             conquistadores:
             - Marco Durães
             - Roberto Lincoln
+          betas:
+          - url: https://instagram.com/p/DMI_4OXvVng
+            titulo: '@escaladagrutadobau | ♂️ Vlad mandando muito na “Pressão ...'
+            fonte: INSTAGRAM
         - uid: MfCNTF1ZCt9Wfm
           via_esportiva:
             nome: Menopausa
@@ -6286,6 +6335,14 @@ picos:
             conquistadores:
             - Marco Durães
             - Roberto Lincoln
+          betas:
+          - url: https://youtube.com/watch?v=mKJ-_0AaCZg
+            titulo: Meu Primeiro 7B! | Menopausa na Gruta do Baú em Pedro Leopoldo
+              - MG
+            fonte: YOUTUBE
+          - url: https://youtube.com/watch?v=Usc7yDEbSeY
+            titulo: 'Via Menopausa-7b. Gruta do Baú/MG #climbing #escaladaesportiva'
+            fonte: YOUTUBE
         - uid: S8L0hnX8r7lgDV
           via_esportiva:
             nome: Andropausa
@@ -7043,6 +7100,10 @@ picos:
             quantidade_protecoes_parada: 2
             conquistadores:
             - GT Baú 2020
+          betas:
+          - url: https://instagram.com/reel/C5ea761RMSy
+            titulo: Alessandra Bastos | Primeira vez guiando; Tetris A Gruta do ...
+            fonte: INSTAGRAM
         - uid: vqwH9GQTC3TtN1
           via_movel:
             nome: Fenda Gerações
@@ -7058,6 +7119,11 @@ picos:
             quantidade_protecoes_parada: 2
             conquistadores:
             - GT Baú 2020
+          betas:
+          - url: https://youtube.com/watch?v=uc2jOKCILGI
+            titulo: '#escalada Via: "Encontros Temporais" 6º . Gruta do baú, Fidalgo,
+              Minas Gerais'
+            fonte: YOUTUBE
         - uid: PeJNEDdTBAM1iw
           via_esportiva:
             nome: Golpe de Mestre
@@ -7114,6 +7180,17 @@ picos:
             quantidade_protecoes_parada: 2
             conquistadores:
             - GT Baú 2020
+          betas:
+          - url: https://youtube.com/watch?v=qt16-UvvIqU
+            titulo: '#Escalada em rocha na via Escolhas de Sofia, 5º, Gruta do Baú,
+              MG'
+            fonte: YOUTUBE
+          - url: https://youtube.com/watch?v=iqy6lguTLfQ
+            titulo: Via "A Escolha de Sofia" - Gruta do Baú
+            fonte: YOUTUBE
+          - url: https://facebook.com/escalarte.refugio/videos/-estreia-via-escolha-de-sofia-gruta-do-baú-2021-e-para-não-faltar-registro-fizem/841213959766676
+            titulo: VIA ESCOLHA DE SOFIA - Gruta do Baú - 2021 - Facebook
+            fonte: FACEBOOK
         - uid: cr3U9vOBrgOs42
           via_esportiva:
             nome: Pra Você
@@ -7130,6 +7207,13 @@ picos:
             quantidade_protecoes_parada: 2
             conquistadores:
             - GT Baú 2020
+          betas:
+          - url: https://youtube.com/watch?v=al_vLZM2w1w
+            titulo: VIA TITANIC 7A - Gruta do Baú/MG.
+            fonte: YOUTUBE
+          - url: https://instagram.com/reel/C5gS9OOOLtm
+            titulo: 'Gabi Araújo on Instagram: "Via Titanic | 7a Setor Mr. Bean ...'
+            fonte: INSTAGRAM
         - uid: HyrDdxpJaJmPF9
           via_esportiva:
             nome: Por Baixo dos Panos
@@ -7146,6 +7230,10 @@ picos:
             quantidade_protecoes_parada: 2
             conquistadores:
             - GT Baú 2020
+          betas:
+          - url: https://youtube.com/watch?v=N79YQ1qvY0o
+            titulo: Escalada - Via Lobo Solitário - VI - Gruta do Baú
+            fonte: YOUTUBE
         - uid: wNx6kvZUc7eupC
           via_esportiva:
             nome: Currículo Atualizado
@@ -7211,6 +7299,10 @@ picos:
             quantidade_protecoes_parada: 2
             conquistadores:
             - Otto
+          betas:
+          - url: https://youtube.com/watch?v=3lKA1KatE1c
+            titulo: VIA “INHONHO NÃO DEIXA” - 7A. Gruta do Baú/MG
+            fonte: YOUTUBE
         - uid: A49Y42oN81KPs0
           via_movel:
             nome: Excesso de Confiança
@@ -7560,6 +7652,10 @@ picos:
             - Joviney Miguel
             - Wilson
             - Márcio Vasconcelos
+          betas:
+          - url: https://youtube.com/watch?v=dCadushxhEw
+            titulo: Os Babás - 7a - Gruta do Baú em Pedro Leopoldo/MG
+            fonte: YOUTUBE
         - uid: BGbNE1PXFfBXso
           via_esportiva:
             nome: Lanterninha
@@ -7577,6 +7673,10 @@ picos:
             conquistadores:
             - Marcelo Novais
             - Roberto Lincoln
+          betas:
+          - url: https://instagram.com/reel/DNyi6uCYiVv
+            titulo: Instagram
+            fonte: INSTAGRAM
         - uid: ZopKzjlQ9wbEqt
           via_esportiva:
             nome: Pata Afiada
@@ -7942,6 +8042,10 @@ picos:
             quantidade_protecoes_parada: 2
             conquistadores:
             - GT Baú 2021
+          betas:
+          - url: https://youtube.com/watch?v=LecdHaA5-mk
+            titulo: Gruta do Baú - Entidade da Natureza (7B) - MG
+            fonte: YOUTUBE
         - uid: wiWGZvPjOFR0x1
           via_esportiva:
             nome: Mundo Verde
@@ -7979,6 +8083,17 @@ picos:
             - Emerson
             - Fabiano
             - Andrezão
+          betas:
+          - url: https://youtube.com/watch?v=DitmzDorVQ4
+            titulo: Escalada na Gruta do Baú, José Ricardo escalando a Via Eternamente
+              Jovem, VIIIb.
+            fonte: YOUTUBE
+          - url: https://youtube.com/watch?v=LMZNJtZCl-0
+            titulo: Eternamente Jovem 8a/b - Crux, Gustavo de Souza
+            fonte: YOUTUBE
+          - url: https://youtube.com/watch?v=NqqCy9ok5Og
+            titulo: Eternamente jovem 7b fr, Marcella Romanelli
+            fonte: YOUTUBE
         - uid: MqGhRzWZ03U3Lh
           via_esportiva:
             nome: Highlander
@@ -7999,6 +8114,14 @@ picos:
             conquistadores:
             - Yan Ouriques
             - Ricardo
+          betas:
+          - url: https://youtube.com/watch?v=wMVr5Q4Ygyg
+            titulo: Klauss Castanheira na cadena da Rayovac (8c Br) na Gruta do Baú
+              -MG
+            fonte: YOUTUBE
+          - url: https://youtube.com/watch?v=T5pvY64Zm_0
+            titulo: Mateus Fiuza - cadena da Rayovac (8c Br) Gruta do Baú - MG
+            fonte: YOUTUBE
         - uid: mGQcToEnRIXuvZ
           via_esportiva:
             nome: O Corpo Ainda é Pouco
@@ -8048,6 +8171,10 @@ picos:
             - Ralf Cortes
             - Christian Costa
             - Felipe Belisário
+          betas:
+          - url: https://youtube.com/watch?v=ZkZGSpP5l-E
+            titulo: Gruta do Baú - Via Ação Mutante (8b-br) - MG
+            fonte: YOUTUBE
         - uid: qifzMyF7ALDb3X
           via_esportiva:
             nome: Sagrada Família
@@ -8905,6 +9032,11 @@ picos:
             conquistadores:
             - Marcus Rufino
             - Renato Utsch
+          betas:
+          - url: https://youtube.com/watch?v=0KYq9E1XH7U
+            titulo: Escalada Gruta do Baú - Setor Vale da Onça - Fissurados 7b - Marcelinho
+              (FA)
+            fonte: YOUTUBE
         - uid: ToGrTt89BKxjE2
           via_esportiva:
             nome: Olho de Hórus
@@ -12160,6 +12292,7 @@ picos:
         na_borda: false
         duracao_minutos: 93
       versao: 3
+  url_google_maps: https://maps.app.goo.gl/1Ld6fy67jZiCWFcw8
   precomputados:
     total_escaladas: 339
     total_setores: 13
@@ -12386,9 +12519,11 @@ botoes:
         | ![Manutencao na Sentinela 1](imagens/manutencao_p0_i8.webp) |
         | :--: |
         | *Manutencao na Sentinela 1* |
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true
+descricao: Pico de escalada em calcário clássico da região, com vias esportivas e
+  móveis.
 arquivos_externos:
 - caminho: imagens/acesso_p0_i10.webp
   checksum_sha256: 336bbfebac3a2dea9982af6574404d369cb5beb128debd8bd12a365f9ab70b82

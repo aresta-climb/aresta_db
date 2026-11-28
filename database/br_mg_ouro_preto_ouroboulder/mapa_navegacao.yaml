@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+estacionamentos:
+- nome: Estacionamento Principal
+  localizacao:
+    latitude: -203677334
+    longitude: -435075136
+- nome: Estacionamento 2
+  localizacao:
+    latitude: -203732472
+    longitude: -435016976
+destinos:
+- alvo_uid: njKRa4SMSWh1aK
+  localizacao:
+    latitude: -203682961
+    longitude: -435064877
+- alvo_uid: XfBdBMDd0eH2Ii
+  localizacao:
+    latitude: -203694658
+    longitude: -435034308
+- alvo_uid: t59PHz1Ca8jRr3
+  localizacao:
+    latitude: -203720315
+    longitude: -435016842

@@ -15011,6 +15011,1756 @@ picos:
         na_borda: false
         duracao_minutos: 30
       versao: 3
+  mapa_navegacao:
+    conteudo:
+      trechos:
+      - nome: Setor Tramontina - Saindo do Fugitivos II
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201163670
+          longitude: -443595120
+        - latitude: -201163023
+          longitude: -443594962
+        - latitude: -201162009
+          longitude: -443595303
+        - latitude: -201161723
+          longitude: -443595137
+        - latitude: -201162095
+          longitude: -443593749
+        - latitude: -201160960
+          longitude: -443594000
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 51
+          subida_ida_metros: 0
+          descida_ida_metros: 8
+          duracao_ida_segundos: 45
+          duracao_volta_segundos: 64
+          cotas_metros:
+          - 1069
+          - 1067
+          - 1065
+          - 1064
+          - 1063
+          - 1061
+      - nome: Setor Família 2
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201189340
+          longitude: -443603740
+        - latitude: -201190936
+          longitude: -443605330
+        - latitude: -201192773
+          longitude: -443604530
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 46
+          subida_ida_metros: 13
+          descida_ida_metros: 0
+          duracao_ida_segundos: 89
+          duracao_volta_segundos: 63
+          cotas_metros:
+          - 1136
+          - 1145
+          - 1149
+      - nome: Setor Família 2
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201192773
+          longitude: -443604530
+        - latitude: -201192930
+          longitude: -443603110
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 15
+          subida_ida_metros: 0
+          descida_ida_metros: 4
+          duracao_ida_segundos: 19
+          duracao_volta_segundos: 27
+          cotas_metros:
+          - 1149
+          - 1145
+      - nome: Estrada de terra da mineração
+        modalidade: ESTRADA_TERRA
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201176310
+          longitude: -443593360
+        - latitude: -201175423
+          longitude: -443595429
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 24
+          subida_ida_metros: 0
+          descida_ida_metros: 3
+          duracao_ida_segundos: 17
+          duracao_volta_segundos: 24
+          cotas_metros:
+          - 1099
+          - 1096
+      - nome: Setores Fugitivos 1 e 2
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201175423
+          longitude: -443595429
+        - latitude: -201175118
+          longitude: -443595226
+        - latitude: -201174111
+          longitude: -443595516
+        - latitude: -201173082
+          longitude: -443595326
+        - latitude: -201171038
+          longitude: -443595904
+        - latitude: -201170874
+          longitude: -443595508
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 55
+          subida_ida_metros: 0
+          descida_ida_metros: 7
+          duracao_ida_segundos: 43
+          duracao_volta_segundos: 62
+          cotas_metros:
+          - 1096
+          - 1095
+          - 1094
+          - 1092
+          - 1090
+          - 1089
+      - nome: Setores Fugitivos 1 e 2
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201170874
+          longitude: -443595508
+        - latitude: -201170616
+          longitude: -443594888
+        - latitude: -201170266
+          longitude: -443594783
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 11
+          subida_ida_metros: 0
+          descida_ida_metros: 2
+          duracao_ida_segundos: 10
+          duracao_volta_segundos: 15
+          cotas_metros:
+          - 1089
+          - 1088
+          - 1088
+      - nome: Setores Fugitivos 1 e 2
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201170874
+          longitude: -443595508
+        - latitude: -201169410
+          longitude: -443596140
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 18
+          subida_ida_metros: 0
+          descida_ida_metros: 2
+          duracao_ida_segundos: 14
+          duracao_volta_segundos: 20
+          cotas_metros:
+          - 1089
+          - 1087
+      - nome: Estrada de terra da mineração
+        modalidade: ESTRADA_TERRA
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201175250
+          longitude: -443591410
+        - latitude: -201176214
+          longitude: -443591926
+        - latitude: -201176310
+          longitude: -443593360
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 27
+          subida_ida_metros: 1
+          descida_ida_metros: 1
+          duracao_ida_segundos: 20
+          duracao_volta_segundos: 20
+          cotas_metros:
+          - 1098
+          - 1099
+          - 1099
+      - nome: Estrada de terra da mineração
+        modalidade: ESTRADA_TERRA
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201175423
+          longitude: -443595429
+        - latitude: -201174895
+          longitude: -443596595
+        - latitude: -201173740
+          longitude: -443598052
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 33
+          subida_ida_metros: 2
+          descida_ida_metros: 0
+          duracao_ida_segundos: 27
+          duracao_volta_segundos: 20
+          cotas_metros:
+          - 1096
+          - 1097
+          - 1098
+      - nome: Setor Família 1
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201173740
+          longitude: -443598052
+        - latitude: -201173958
+          longitude: -443598338
+        - latitude: -201176019
+          longitude: -443598632
+        - latitude: -201177440
+          longitude: -443600300
+        - latitude: -201179891
+          longitude: -443601827
+        - latitude: -201181279
+          longitude: -443602222
+        - latitude: -201181649
+          longitude: -443601802
+        - latitude: -201182443
+          longitude: -443601886
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 113
+          subida_ida_metros: 20
+          descida_ida_metros: 0
+          duracao_ida_segundos: 157
+          duracao_volta_segundos: 113
+          cotas_metros:
+          - 1098
+          - 1099
+          - 1103
+          - 1109
+          - 1115
+          - 1118
+          - 1118
+          - 1118
+      - nome: Setor Família 1
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201182443
+          longitude: -443601886
+        - latitude: -201182721
+          longitude: -443601915
+        - latitude: -201186492
+          longitude: -443602845
+        - latitude: -201187976
+          longitude: -443603863
+        - latitude: -201189340
+          longitude: -443603740
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 81
+          subida_ida_metros: 18
+          descida_ida_metros: 0
+          duracao_ida_segundos: 138
+          duracao_volta_segundos: 104
+          cotas_metros:
+          - 1118
+          - 1120
+          - 1126
+          - 1132
+          - 1136
+      - nome: Setores Família 1 e Democracia
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201192773
+          longitude: -443604530
+        - latitude: -201195729
+          longitude: -443605722
+        - latitude: -201196083
+          longitude: -443605650
+        - latitude: -201196542
+          longitude: -443606107
+        - latitude: -201196896
+          longitude: -443606175
+        - latitude: -201197210
+          longitude: -443605838
+        - latitude: -201198983
+          longitude: -443607032
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 78
+          subida_ida_metros: 18
+          descida_ida_metros: 0
+          duracao_ida_segundos: 132
+          duracao_volta_segundos: 101
+          cotas_metros:
+          - 1149
+          - 1156
+          - 1159
+          - 1161
+          - 1162
+          - 1163
+          - 1166
+      - nome: Setores Família 1 e Democracia
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201198983
+          longitude: -443607032
+        - latitude: -201199048
+          longitude: -443605951
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 11
+          subida_ida_metros: 0
+          descida_ida_metros: 1
+          duracao_ida_segundos: 8
+          duracao_volta_segundos: 12
+          cotas_metros:
+          - 1166
+          - 1165
+      - nome: Rapel de descida do cume (Cascão e Pacha Mama)
+        modalidade: RAPEL
+        sentido: APENAS_ORIGEM_DESTINO
+        pontos:
+        - latitude: -201228900
+          longitude: -443573920
+        - latitude: -201229000
+          longitude: -443573194
+        - latitude: -201230043
+          longitude: -443573061
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 19
+          subida_ida_metros: 6
+          descida_ida_metros: 1
+          duracao_ida_segundos: 77
+          duracao_volta_segundos: 0
+          cotas_metros:
+          - 1372
+          - 1371
+          - 1378
+      - nome: Descida íngreme da base do rapel ao Setor Totem
+        modalidade: TRILHA_INGREME
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201230043
+          longitude: -443573061
+        - latitude: -201229631
+          longitude: -443573223
+        - latitude: -201230940
+          longitude: -443572688
+        - latitude: -201231620
+          longitude: -443572690
+        - latitude: -201233665
+          longitude: -443575148
+        - latitude: -201234297
+          longitude: -443574895
+        - latitude: -201234759
+          longitude: -443575300
+        - latitude: -201235357
+          longitude: -443574392
+        - latitude: -201235315
+          longitude: -443571041
+        - latitude: -201234640
+          longitude: -443569305
+        - latitude: -201235646
+          longitude: -443565316
+        - latitude: -201234281
+          longitude: -443564989
+        - latitude: -201233841
+          longitude: -443564102
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 212
+          subida_ida_metros: 14
+          descida_ida_metros: 44
+          duracao_ida_segundos: 456
+          duracao_volta_segundos: 510
+          cotas_metros:
+          - 1378
+          - 1377
+          - 1378
+          - 1383
+          - 1388
+          - 1389
+          - 1387
+          - 1377
+          - 1364
+          - 1353
+          - 1347
+          - 1346
+          - 1348
+      - nome: Trilha de base da parede sul (Totem, Igarameca, Pracinha e Tetos)
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201233841
+          longitude: -443564102
+        - latitude: -201232227
+          longitude: -443564858
+        - latitude: -201232003
+          longitude: -443565870
+        - latitude: -201231388
+          longitude: -443566591
+        - latitude: -201230968
+          longitude: -443566070
+        - latitude: -201230940
+          longitude: -443564930
+        - latitude: -201230119
+          longitude: -443564255
+        - latitude: -201229802
+          longitude: -443563579
+        - latitude: -201228703
+          longitude: -443564304
+        - latitude: -201228137
+          longitude: -443564192
+        - latitude: -201227401
+          longitude: -443567017
+        - latitude: -201227816
+          longitude: -443567605
+        - latitude: -201227781
+          longitude: -443568346
+        - latitude: -201226872
+          longitude: -443569465
+        - latitude: -201226438
+          longitude: -443570897
+        - latitude: -201226514
+          longitude: -443571271
+        - latitude: -201227032
+          longitude: -443571306
+        - latitude: -201227117
+          longitude: -443571648
+        - latitude: -201226835
+          longitude: -443571886
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 195
+          subida_ida_metros: 24
+          descida_ida_metros: 40
+          duracao_ida_segundos: 505
+          duracao_volta_segundos: 516
+          cotas_metros:
+          - 1348
+          - 1350
+          - 1352
+          - 1352
+          - 1349
+          - 1342
+          - 1333
+          - 1326
+          - 1322
+          - 1317
+          - 1314
+          - 1318
+          - 1321
+          - 1321
+          - 1322
+          - 1326
+          - 1331
+          - 1333
+          - 1331
+      - nome: Setor Micos
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201182443
+          longitude: -443601886
+        - latitude: -201182676
+          longitude: -443601899
+        - latitude: -201183040
+          longitude: -443601238
+        - latitude: -201183268
+          longitude: -443600131
+        - latitude: -201183157
+          longitude: -443598605
+        - latitude: -201182182
+          longitude: -443595743
+        - latitude: -201182226
+          longitude: -443594982
+        - latitude: -201182611
+          longitude: -443594349
+        - latitude: -201189873
+          longitude: -443589493
+        - latitude: -201192816
+          longitude: -443588131
+        - latitude: -201195614
+          longitude: -443587473
+        - latitude: -201196540
+          longitude: -443586900
+        - latitude: -201197268
+          longitude: -443586064
+        - latitude: -201198019
+          longitude: -443583931
+        - latitude: -201198049
+          longitude: -443582460
+        - latitude: -201198540
+          longitude: -443581830
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 320
+          subida_ida_metros: 47
+          descida_ida_metros: 2
+          duracao_ida_segundos: 420
+          duracao_volta_segundos: 320
+          cotas_metros:
+          - 1118
+          - 1118
+          - 1117
+          - 1116
+          - 1116
+          - 1116
+          - 1116
+          - 1120
+          - 1131
+          - 1143
+          - 1150
+          - 1153
+          - 1156
+          - 1158
+          - 1160
+          - 1163
+      - nome: Setor Sherpa - via Curva da Serpente
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201198983
+          longitude: -443607032
+        - latitude: -201200707
+          longitude: -443607866
+        - latitude: -201201988
+          longitude: -443607563
+        - latitude: -201203015
+          longitude: -443607812
+        - latitude: -201205118
+          longitude: -443607398
+        - latitude: -201206094
+          longitude: -443607657
+        - latitude: -201206996
+          longitude: -443607093
+        - latitude: -201208708
+          longitude: -443607451
+        - latitude: -201208868
+          longitude: -443607108
+        - latitude: -201209896
+          longitude: -443607083
+        - latitude: -201212188
+          longitude: -443608615
+        - latitude: -201212474
+          longitude: -443608550
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 162
+          subida_ida_metros: 54
+          descida_ida_metros: 0
+          duracao_ida_segundos: 390
+          duracao_volta_segundos: 289
+          cotas_metros:
+          - 1166
+          - 1173
+          - 1178
+          - 1184
+          - 1189
+          - 1193
+          - 1196
+          - 1199
+          - 1202
+          - 1208
+          - 1216
+          - 1221
+      - nome: Setor Sherpa - via Curva da Serpente
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201212474
+          longitude: -443608550
+        - latitude: -201213139
+          longitude: -443608400
+        - latitude: -201213735
+          longitude: -443608798
+        - latitude: -201214514
+          longitude: -443610044
+        - latitude: -201215418
+          longitude: -443609791
+        - latitude: -201216156
+          longitude: -443610911
+        - latitude: -201216822
+          longitude: -443611111
+        - latitude: -201217177
+          longitude: -443610866
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 68
+          subida_ida_metros: 38
+          descida_ida_metros: 0
+          duracao_ida_segundos: 331
+          duracao_volta_segundos: 259
+          cotas_metros:
+          - 1221
+          - 1223
+          - 1228
+          - 1235
+          - 1242
+          - 1250
+          - 1256
+          - 1258
+      - nome: Passagem da corda (Bloco Passageiro Sombrio)
+        modalidade: TREPA_PEDRA_CABO
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201217177
+          longitude: -443610866
+        - latitude: -201216941
+          longitude: -443610696
+        - latitude: -201217196
+          longitude: -443610426
+        - latitude: -201218217
+          longitude: -443610660
+        - latitude: -201218398
+          longitude: -443610991
+        - latitude: -201218910
+          longitude: -443609710
+        - latitude: -201219918
+          longitude: -443609335
+        - latitude: -201219962
+          longitude: -443608921
+        - latitude: -201220945
+          longitude: -443608983
+        - latitude: -201221208
+          longitude: -443609505
+        - latitude: -201222027
+          longitude: -443608306
+        - latitude: -201223413
+          longitude: -443608133
+        - latitude: -201223928
+          longitude: -443607789
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 108
+          subida_ida_metros: 48
+          descida_ida_metros: 2
+          duracao_ida_segundos: 620
+          duracao_volta_segundos: 536
+          cotas_metros:
+          - 1258
+          - 1257
+          - 1259
+          - 1264
+          - 1267
+          - 1268
+          - 1271
+          - 1275
+          - 1281
+          - 1287
+          - 1293
+          - 1300
+          - 1304
+      - nome: Setor Sherpa - via Curva da Serpente
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201223928
+          longitude: -443607789
+        - latitude: -201224480
+          longitude: -443607420
+        - latitude: -201224778
+          longitude: -443606419
+        - latitude: -201225089
+          longitude: -443606284
+        - latitude: -201224923
+          longitude: -443605631
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 29
+          subida_ida_metros: 11
+          descida_ida_metros: 0
+          duracao_ida_segundos: 91
+          duracao_volta_segundos: 65
+          cotas_metros:
+          - 1304
+          - 1308
+          - 1312
+          - 1314
+          - 1315
+      - nome: Setor Sherpa - via Curva da Serpente
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201224923
+          longitude: -443605631
+        - latitude: -201226022
+          longitude: -443605162
+        - latitude: -201226396
+          longitude: -443605412
+        - latitude: -201226227
+          longitude: -443605074
+        - latitude: -201227190
+          longitude: -443604620
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 34
+          subida_ida_metros: 15
+          descida_ida_metros: 0
+          duracao_ida_segundos: 116
+          duracao_volta_segundos: 82
+          cotas_metros:
+          - 1315
+          - 1321
+          - 1324
+          - 1326
+          - 1330
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201227190
+          longitude: -443604620
+        - latitude: -201226018
+          longitude: -443603611
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 17
+          subida_ida_metros: 0
+          descida_ida_metros: 4
+          duracao_ida_segundos: 18
+          duracao_volta_segundos: 25
+          cotas_metros:
+          - 1330
+          - 1327
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201226018
+          longitude: -443603611
+        - latitude: -201226340
+          longitude: -443602567
+        - latitude: -201225672
+          longitude: -443602378
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 19
+          subida_ida_metros: 2
+          descida_ida_metros: 2
+          duracao_ida_segundos: 27
+          duracao_volta_segundos: 26
+          cotas_metros:
+          - 1327
+          - 1329
+          - 1327
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225672
+          longitude: -443602378
+        - latitude: -201224856
+          longitude: -443602013
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 10
+          subida_ida_metros: 0
+          descida_ida_metros: 7
+          duracao_ida_segundos: 57
+          duracao_volta_segundos: 66
+          cotas_metros:
+          - 1327
+          - 1320
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201224856
+          longitude: -443602013
+        - latitude: -201225520
+          longitude: -443601467
+        - latitude: -201225037
+          longitude: -443600909
+        - latitude: -201225453
+          longitude: -443600598
+        - latitude: -201225417
+          longitude: -443599837
+        - latitude: -201225106
+          longitude: -443599284
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 38
+          subida_ida_metros: 14
+          descida_ida_metros: 0
+          duracao_ida_segundos: 119
+          duracao_volta_segundos: 86
+          cotas_metros:
+          - 1320
+          - 1326
+          - 1328
+          - 1331
+          - 1334
+          - 1334
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225106
+          longitude: -443599284
+        - latitude: -201224914
+          longitude: -443598193
+        - latitude: -201225026
+          longitude: -443598193
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 13
+          subida_ida_metros: 4
+          descida_ida_metros: 0
+          duracao_ida_segundos: 23
+          duracao_volta_segundos: 18
+          cotas_metros:
+          - 1334
+          - 1336
+          - 1338
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225026
+          longitude: -443598193
+        - latitude: -201225090
+          longitude: -443596960
+        - latitude: -201224717
+          longitude: -443596357
+        - latitude: -201225236
+          longitude: -443596300
+        - latitude: -201225442
+          longitude: -443595987
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 30
+          subida_ida_metros: 11
+          descida_ida_metros: 0
+          duracao_ida_segundos: 89
+          duracao_volta_segundos: 73
+          cotas_metros:
+          - 1338
+          - 1340
+          - 1340
+          - 1344
+          - 1349
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225442
+          longitude: -443595987
+        - latitude: -201225330
+          longitude: -443594634
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 14
+          subida_ida_metros: 0
+          descida_ida_metros: 7
+          duracao_ida_segundos: 39
+          duracao_volta_segundos: 55
+          cotas_metros:
+          - 1349
+          - 1342
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225330
+          longitude: -443594634
+        - latitude: -201224978
+          longitude: -443594553
+        - latitude: -201225442
+          longitude: -443595987
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 20
+          subida_ida_metros: 8
+          descida_ida_metros: 2
+          duracao_ida_segundos: 81
+          duracao_volta_segundos: 63
+          cotas_metros:
+          - 1342
+          - 1340
+          - 1349
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225330
+          longitude: -443594634
+        - latitude: -201226605
+          longitude: -443594469
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 14
+          subida_ida_metros: 21
+          descida_ida_metros: 0
+          duracao_ida_segundos: 95
+          duracao_volta_segundos: 95
+          cotas_metros:
+          - 1342
+          - 1363
+      - nome: Caminho da serpente a me leve ao cume
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225330
+          longitude: -443594634
+        - latitude: -201225539
+          longitude: -443593559
+        - latitude: -201225255
+          longitude: -443593494
+        - latitude: -201225610
+          longitude: -443593432
+        - latitude: -201224893
+          longitude: -443593088
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 27
+          subida_ida_metros: 0
+          descida_ida_metros: 21
+          duracao_ida_segundos: 124
+          duracao_volta_segundos: 143
+          cotas_metros:
+          - 1342
+          - 1337
+          - 1334
+          - 1332
+          - 1321
+      - nome: Me leve ao cume ao estacionamento trilha alternativa
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225106
+          longitude: -443599284
+        - latitude: -201224053
+          longitude: -443599743
+        - latitude: -201224240
+          longitude: -443600353
+        - latitude: -201223934
+          longitude: -443601031
+        - latitude: -201223979
+          longitude: -443601079
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 28
+          subida_ida_metros: 0
+          descida_ida_metros: 26
+          duracao_ida_segundos: 145
+          duracao_volta_segundos: 149
+          cotas_metros:
+          - 1334
+          - 1317
+          - 1311
+          - 1309
+          - 1308
+      - nome: Me leve ao cume ao estacionamento trilha alternativa
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201223979
+          longitude: -443601079
+        - latitude: -201224856
+          longitude: -443602013
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 14
+          subida_ida_metros: 12
+          descida_ida_metros: 0
+          duracao_ida_segundos: 92
+          duracao_volta_segundos: 92
+          cotas_metros:
+          - 1308
+          - 1320
+      - nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201224893
+          longitude: -443593088
+        - latitude: -201224866
+          longitude: -443591635
+        - latitude: -201224418
+          longitude: -443590678
+        - latitude: -201224693
+          longitude: -443590004
+        - latitude: -201224557
+          longitude: -443588867
+        - latitude: -201224993
+          longitude: -443587051
+        - latitude: -201224303
+          longitude: -443585333
+        - latitude: -201224906
+          longitude: -443582762
+        - latitude: -201224035
+          longitude: -443577167
+        - latitude: -201223388
+          longitude: -443575500
+        - latitude: -201224534
+          longitude: -443572307
+        - latitude: -201224676
+          longitude: -443572243
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 228
+          subida_ida_metros: 38
+          descida_ida_metros: 54
+          duracao_ida_segundos: 589
+          duracao_volta_segundos: 571
+          cotas_metros:
+          - 1321
+          - 1313
+          - 1309
+          - 1311
+          - 1318
+          - 1314
+          - 1290
+          - 1277
+          - 1288
+          - 1298
+          - 1302
+          - 1305
+      - nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201224676
+          longitude: -443572243
+        - latitude: -201225805
+          longitude: -443572232
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 13
+          subida_ida_metros: 13
+          descida_ida_metros: 0
+          duracao_ida_segundos: 84
+          duracao_volta_segundos: 84
+          cotas_metros:
+          - 1305
+          - 1318
+      - nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201224676
+          longitude: -443572243
+        - latitude: -201224179
+          longitude: -443570881
+        - latitude: -201223973
+          longitude: -443568981
+        - latitude: -201224129
+          longitude: -443568236
+        - latitude: -201223939
+          longitude: -443567517
+        - latitude: -201224312
+          longitude: -443566440
+        - latitude: -201224381
+          longitude: -443564960
+        - latitude: -201224079
+          longitude: -443562703
+        - latitude: -201223636
+          longitude: -443561672
+        - latitude: -201222708
+          longitude: -443561241
+        - latitude: -201222505
+          longitude: -443561363
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 128
+          subida_ida_metros: 8
+          descida_ida_metros: 38
+          duracao_ida_segundos: 311
+          duracao_volta_segundos: 364
+          cotas_metros:
+          - 1305
+          - 1297
+          - 1288
+          - 1281
+          - 1276
+          - 1276
+          - 1281
+          - 1285
+          - 1282
+          - 1277
+          - 1276
+      - nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201222505
+          longitude: -443561363
+        - latitude: -201221167
+          longitude: -443562166
+        - latitude: -201219774
+          longitude: -443564352
+        - latitude: -201217840
+          longitude: -443565197
+        - latitude: -201215153
+          longitude: -443564171
+        - latitude: -201213118
+          longitude: -443564700
+        - latitude: -201212198
+          longitude: -443565272
+        - latitude: -201211095
+          longitude: -443568070
+        - latitude: -201211074
+          longitude: -443568829
+        - latitude: -201211578
+          longitude: -443570206
+        - latitude: -201211247
+          longitude: -443572087
+        - latitude: -201210734
+          longitude: -443573015
+        - latitude: -201210704
+          longitude: -443575621
+        - latitude: -201210107
+          longitude: -443576579
+        - latitude: -201207817
+          longitude: -443578382
+        - latitude: -201205292
+          longitude: -443579835
+        - latitude: -201203855
+          longitude: -443579870
+        - latitude: -201201053
+          longitude: -443579343
+        - latitude: -201199015
+          longitude: -443580812
+        - latitude: -201198540
+          longitude: -443581830
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 411
+          subida_ida_metros: 0
+          descida_ida_metros: 113
+          duracao_ida_segundos: 577
+          duracao_volta_segundos: 818
+          cotas_metros:
+          - 1276
+          - 1270
+          - 1262
+          - 1252
+          - 1245
+          - 1239
+          - 1234
+          - 1228
+          - 1224
+          - 1220
+          - 1215
+          - 1210
+          - 1205
+          - 1200
+          - 1191
+          - 1182
+          - 1176
+          - 1172
+          - 1167
+          - 1163
+      - nome: Setores Totem e Igarameca (totem primeiro)
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201222505
+          longitude: -443561363
+        - latitude: -201222575
+          longitude: -443559808
+        - latitude: -201223093
+          longitude: -443558812
+        - latitude: -201223171
+          longitude: -443556928
+        - latitude: -201223733
+          longitude: -443553936
+        - latitude: -201224604
+          longitude: -443552278
+        - latitude: -201225579
+          longitude: -443552275
+        - latitude: -201226201
+          longitude: -443552652
+        - latitude: -201228123
+          longitude: -443556302
+        - latitude: -201231299
+          longitude: -443557863
+        - latitude: -201232114
+          longitude: -443558610
+        - latitude: -201233228
+          longitude: -443560565
+        - latitude: -201234070
+          longitude: -443561270
+        - latitude: -201234474
+          longitude: -443561904
+        - latitude: -201234440
+          longitude: -443563023
+        - latitude: -201233841
+          longitude: -443564102
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 281
+          subida_ida_metros: 72
+          descida_ida_metros: 0
+          duracao_ida_segundos: 556
+          duracao_volta_segundos: 395
+          cotas_metros:
+          - 1276
+          - 1276
+          - 1277
+          - 1280
+          - 1286
+          - 1291
+          - 1294
+          - 1297
+          - 1306
+          - 1314
+          - 1321
+          - 1327
+          - 1332
+          - 1337
+          - 1342
+          - 1348
+      - nome: Me leve ao cume - trilha alternativa pelo setor Sherpa
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201226605
+          longitude: -443594469
+        - latitude: -201227248
+          longitude: -443593528
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 12
+          subida_ida_metros: 7
+          descida_ida_metros: 0
+          duracao_ida_segundos: 71
+          duracao_volta_segundos: 50
+          cotas_metros:
+          - 1363
+          - 1370
+      - nome: Estrada de terra da mineração
+        modalidade: ESTRADA_TERRA
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201173740
+          longitude: -443598052
+        - latitude: -201172631
+          longitude: -443598284
+        - latitude: -201171625
+          longitude: -443599247
+        - latitude: -201172176
+          longitude: -443599320
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 34
+          subida_ida_metros: 1
+          descida_ida_metros: 1
+          duracao_ida_segundos: 26
+          duracao_volta_segundos: 26
+          cotas_metros:
+          - 1098
+          - 1097
+          - 1097
+          - 1098
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201223928
+          longitude: -443607789
+        - latitude: -201224259
+          longitude: -443608979
+        - latitude: -201224667
+          longitude: -443609103
+        - latitude: -201225078
+          longitude: -443608886
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 23
+          subida_ida_metros: 4
+          descida_ida_metros: 0
+          duracao_ida_segundos: 38
+          duracao_volta_segundos: 28
+          cotas_metros:
+          - 1304
+          - 1305
+          - 1306
+          - 1309
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225078
+          longitude: -443608886
+        - latitude: -201226576
+          longitude: -443608097
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 19
+          subida_ida_metros: 10
+          descida_ida_metros: 0
+          duracao_ida_segundos: 91
+          duracao_volta_segundos: 64
+          cotas_metros:
+          - 1309
+          - 1319
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201225078
+          longitude: -443608886
+        - latitude: -201225438
+          longitude: -443610032
+        - latitude: -201225688
+          longitude: -443610240
+        - latitude: -201225810
+          longitude: -443610074
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 18
+          subida_ida_metros: 4
+          descida_ida_metros: 0
+          duracao_ida_segundos: 31
+          duracao_volta_segundos: 22
+          cotas_metros:
+          - 1309
+          - 1310
+          - 1312
+          - 1313
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201224923
+          longitude: -443605631
+        - latitude: -201223963
+          longitude: -443605436
+        - latitude: -201223274
+          longitude: -443603337
+        - latitude: -201223245
+          longitude: -443602211
+        - latitude: -201223538
+          longitude: -443601760
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 52
+          subida_ida_metros: 0
+          descida_ida_metros: 13
+          duracao_ida_segundos: 73
+          duracao_volta_segundos: 100
+          cotas_metros:
+          - 1315
+          - 1310
+          - 1306
+          - 1303
+          - 1303
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201223538
+          longitude: -443601760
+        - latitude: -201223979
+          longitude: -443601079
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 9
+          subida_ida_metros: 5
+          descida_ida_metros: 0
+          duracao_ida_segundos: 57
+          duracao_volta_segundos: 40
+          cotas_metros:
+          - 1303
+          - 1308
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201223538
+          longitude: -443601760
+        - latitude: -201221353
+          longitude: -443599410
+        - latitude: -201219971
+          longitude: -443599299
+        - latitude: -201219268
+          longitude: -443598761
+        - latitude: -201219133
+          longitude: -443598278
+        - latitude: -201218733
+          longitude: -443598146
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 69
+          subida_ida_metros: 5
+          descida_ida_metros: 46
+          duracao_ida_segundos: 370
+          duracao_volta_segundos: 359
+          cotas_metros:
+          - 1303
+          - 1269
+          - 1257
+          - 1258
+          - 1260
+          - 1261
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201218733
+          longitude: -443598146
+        - latitude: -201218989
+          longitude: -443598433
+        - latitude: -201217903
+          longitude: -443599389
+        - latitude: -201217308
+          longitude: -443600325
+        - latitude: -201216142
+          longitude: -443601055
+        - latitude: -201215814
+          longitude: -443602131
+        - latitude: -201215029
+          longitude: -443602749
+        - latitude: -201214697
+          longitude: -443604929
+        - latitude: -201213961
+          longitude: -443605528
+        - latitude: -201213052
+          longitude: -443605608
+        - latitude: -201212458
+          longitude: -443605977
+        - latitude: -201212630
+          longitude: -443606640
+        - latitude: -201212474
+          longitude: -443608550
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 148
+          subida_ida_metros: 2
+          descida_ida_metros: 43
+          duracao_ida_segundos: 279
+          duracao_volta_segundos: 366
+          cotas_metros:
+          - 1261
+          - 1258
+          - 1252
+          - 1244
+          - 1238
+          - 1232
+          - 1227
+          - 1224
+          - 1222
+          - 1220
+          - 1218
+          - 1219
+          - 1221
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201199048
+          longitude: -443605951
+        - latitude: -201197331
+          longitude: -443604508
+        - latitude: -201195906
+          longitude: -443604528
+        - latitude: -201195355
+          longitude: -443604061
+        - latitude: -201195583
+          longitude: -443604243
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 51
+          subida_ida_metros: 0
+          descida_ida_metros: 11
+          duracao_ida_segundos: 55
+          duracao_volta_segundos: 77
+          cotas_metros:
+          - 1165
+          - 1160
+          - 1156
+          - 1155
+          - 1155
+      - nome: Setores - Boulders e Vias - Pedra Grande - 2026
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201192930
+          longitude: -443603110
+        - latitude: -201193476
+          longitude: -443600847
+        - latitude: -201193164
+          longitude: -443600970
+        ocultar_exportacao_osm: false
+        precomputados:
+          extensao_metros: 28
+          subida_ida_metros: 1
+          descida_ida_metros: 0
+          duracao_ida_segundos: 22
+          duracao_volta_segundos: 19
+          cotas_metros:
+          - 1145
+          - 1146
+          - 1145
+      - nome: 'Estrada e trilha: Fugitivos II ao Setor Tramontina'
+        modalidade: ESTRADA_TERRA
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201169410
+          longitude: -443596140
+        - latitude: -201163670
+          longitude: -443595120
+        precomputados:
+          extensao_metros: 65
+          subida_ida_metros: 0
+          descida_ida_metros: 18
+          duracao_ida_segundos: 84
+          duracao_volta_segundos: 119
+          cotas_metros:
+          - 1087
+          - 1069
+      - nome: 'Base da parede sul: Setor dos Tetos à trilha principal'
+        modalidade: TRILHA_FACIL
+        sentido: BIDIRECIONAL
+        pontos:
+        - latitude: -201226835
+          longitude: -443571886
+        - latitude: -201225805
+          longitude: -443572232
+        precomputados:
+          extensao_metros: 12
+          subida_ida_metros: 0
+          descida_ida_metros: 13
+          duracao_ida_segundos: 80
+          duracao_volta_segundos: 80
+          cotas_metros:
+          - 1331
+          - 1318
+      estacionamentos:
+      - nome: Estacionamento Principal Pedra Grande
+        localizacao:
+          latitude: -201175250
+          longitude: -443591410
+        tipo_veiculo: PASSEIO
+        url_google_maps: https://maps.app.goo.gl/Cg8cTNeE8BaZYh7v7
+        descricao: Estacionamento amplo na estrada de terra da antiga mineração, ao
+          lado dos blocos e paredes do Setor Estacionamento.
+      destinos:
+      - alvo_uid: hv7YWgTBQGyWOX
+        localizacao:
+          latitude: -201175250
+          longitude: -443591410
+      - alvo_uid: SS5kn15JBXfnej
+        localizacao:
+          latitude: -201175250
+          longitude: -443591410
+      - alvo_uid: rdMF3EdVWbCT4B
+        localizacao:
+          latitude: -201175250
+          longitude: -443591410
+      - alvo_uid: GCTYEYl7veyIXo
+        localizacao:
+          latitude: -201175250
+          longitude: -443591410
+      - alvo_uid: Qk0h1mdjo20Ebg
+        localizacao:
+          latitude: -201175250
+          longitude: -443591410
+      - alvo_uid: 3UrbFi1RskxEbz
+        localizacao:
+          latitude: -201176310
+          longitude: -443593360
+      - alvo_uid: XzxxlTtKqrsYLl
+        localizacao:
+          latitude: -201176310
+          longitude: -443593360
+      - alvo_uid: BHZYeEEiafGcj0
+        localizacao:
+          latitude: -201176310
+          longitude: -443593360
+      - alvo_uid: nTt7CckR83PXNl
+        localizacao:
+          latitude: -201175423
+          longitude: -443595429
+      - alvo_uid: 7TPrkAyBIkfebu
+        localizacao:
+          latitude: -201170874
+          longitude: -443595508
+      - alvo_uid: xNOT4evG3tUx7A
+        localizacao:
+          latitude: -201170266
+          longitude: -443594783
+      - alvo_uid: jPzv6byW0dO0Gj
+        localizacao:
+          latitude: -201169410
+          longitude: -443596140
+      - alvo_uid: qzJk3jLJiw9ibf
+        localizacao:
+          latitude: -201160960
+          longitude: -443594000
+      - alvo_uid: ZTPu3KeCXIJisV
+        localizacao:
+          latitude: -201189340
+          longitude: -443603740
+      - alvo_uid: 4GJDAcwWEJb4Ca
+        localizacao:
+          latitude: -201193164
+          longitude: -443600970
+      - alvo_uid: sQ7YgEG6ONsPXt
+        localizacao:
+          latitude: -201199048
+          longitude: -443605951
+      - alvo_uid: cqT5nqQ4pvPub7
+        localizacao:
+          latitude: -201227190
+          longitude: -443604620
+      - alvo_uid: B70in7mhtc7bin
+        localizacao:
+          latitude: -201223928
+          longitude: -443607789
+      - alvo_uid: 8CUeyL0A3dX1EL
+        localizacao:
+          latitude: -201198540
+          longitude: -443581830
+      - alvo_uid: BVZ1UjMtLg5NQp
+        localizacao:
+          latitude: -201233841
+          longitude: -443564102
+      - alvo_uid: sIe5O02lheR33Z
+        localizacao:
+          latitude: -201231923
+          longitude: -443565964
+      - alvo_uid: 1g1CrSzJzHeyrv
+        localizacao:
+          latitude: -201227401
+          longitude: -443567017
+      - alvo_uid: WVQC6bQetKztOL
+        localizacao:
+          latitude: -201226514
+          longitude: -443571271
+      - alvo_uid: sQBuyJX4kDFb7M
+        localizacao:
+          latitude: -201225610
+          longitude: -443593432
+      - alvo_uid: sJTr3wt4x20WVI
+        localizacao:
+          latitude: -201225078
+          longitude: -443608886
+      - alvo_uid: b5gtS6LrXSTpZW
+        localizacao:
+          latitude: -201217645
+          longitude: -443599795
+      - alvo_uid: 4S6JIEdOIBCpJq
+        localizacao:
+          latitude: -201200285
+          longitude: -443607662
+      marcos:
+      - localizacao:
+          latitude: -201173740
+          longitude: -443598052
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: Entrada da trilha principal da Pedra Grande
+        descricao: Saída da estrada de terra da mineração para entrar na trilha principal
+          rumo aos setores.
+      - localizacao:
+          latitude: -201182443
+          longitude: -443601886
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: 'Bifurcação: Setores Família (direita) e Trilha Leste / Micos (frente)'
+        descricao: Placa indica à direita o acesso aos setores Família I, Família
+          II, Democracia e Sherpa; seguindo em frente vai para Micos, Totem e Igarameca.
+      - localizacao:
+          latitude: -201192773
+          longitude: -443604530
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: Entrada para Setor Família II e Bloco Silvio Santos
+        descricao: Ramal à esquerda que leva aos blocos do Setor Família II e Silvio
+          Santos.
+      - localizacao:
+          latitude: -201198046
+          longitude: -443582613
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: Árvore caída e entrada do Setor Micos
+        descricao: Passe pela direita do tronco caído; a entrada do Setor Micos sai
+          à direita poucos metros adiante.
+      - localizacao:
+          latitude: -201211054
+          longitude: -443572437
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: Bifurcação na trilha leste (seguir à direita)
+        descricao: Mantenha-se à direita na trilha principal rumo à base sul da Pedra
+          Grande.
+      - localizacao:
+          latitude: -201219526
+          longitude: -443564460
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: Bifurcação para o Setor Totem (seguir à esquerda)
+        descricao: Siga à esquerda para descer diretamente ao Setor Totem e à base
+          do Setor Igarameca.
+      - localizacao:
+          latitude: -201212474
+          longitude: -443608550
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: Bifurcação para o circuito dos blocos BadBom e Bigorna
+        descricao: À esquerda entra no circuito dos blocos BadBom e Bigorna; à direita
+          segue pela trilha do Setor Sherpa.
+      - localizacao:
+          latitude: -201217177
+          longitude: -443610866
+        tipo: TRECHO_TECNICO
+        titulo: Subida no bloco pela direita
+        descricao: Suba no topo deste bloco pela direita; a trilha continua por trás
+          do topo da pedra.
+      - localizacao:
+          latitude: -201218501
+          longitude: -443610733
+        tipo: TRECHO_TECNICO
+        titulo: Passagem da corda no Bloco Passageiro Sombrio
+        descricao: Contorne até atrás da árvore e utilize o lance com corda fixa à
+          direita do Bloco Passageiro Sombrio.
+      - localizacao:
+          latitude: -201226035
+          longitude: -443605171
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: 'Bifurcação: Curva da Serpente (direita) e Me Leve ao Cume (esquerda)'
+        descricao: 'Pequena escalaminhada no bloco: à direita acessa a base da Curva
+          da Serpente; à esquerda segue para Me Leve ao Cume.'
+      - localizacao:
+          latitude: -201223272
+          longitude: -443603248
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: 'Referência: Bloco Bigorna'
+        descricao: Ponto de referência no circuito de boulders entre Sherpa e BadBom.
+      - localizacao:
+          latitude: -201218733
+          longitude: -443598146
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: 'Referência: Bloco BadBom'
+        descricao: Ponto de referência central do ramal interno de boulders.
+      - localizacao:
+          latitude: -201210072
+          longitude: -443607200
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: 'Referência: Bloco Sunset'
+        descricao: Bloco de referência ao longo da trilha oeste para o Setor Sherpa.
+      - localizacao:
+          latitude: -201207773
+          longitude: -443607255
+        tipo: ORIENTACAO_BIFURCACAO
+        titulo: 'Referência: Bloco TCC'
+        descricao: Bloco de referência ao longo da trilha oeste após o Setor Democracia.
+      - localizacao:
+          latitude: -201228900
+          longitude: -443573920
+        tipo: ANCORAGEM_RAPEL
+        titulo: Cume da Pedra Grande (saída Cascão e Pacha Mama)
+        descricao: Ancoragem e início da descida de rapel do cume de volta para a
+          base da parede sul.
+      base_vetorial:
+        caminho: base_navegacao.yaml
   precomputados:
     total_escaladas: 241
     total_setores: 21
@@ -15172,7 +16922,7 @@ botoes:
         - Igarameca Climb
 
         [@igarameca](https://www.instagram.com/igarameca)
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true
 arquivos_externos:

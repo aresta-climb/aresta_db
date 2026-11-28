@@ -6,7 +6,7 @@ nome: Serra do Lenheiro - São João Del Rei
 descricao: Guia de escalada da Serra do Lenheiro em São João Del Rei - MG (5ª Edição,
   2025).
 caminho_thumbnail: imagens/capa_p0_i2.webp
-ultima_migracao: 5
+ultima_migracao: 6
 picos:
 - nome: Serra do Lenheiro
   estado: MG
@@ -50,6 +50,8 @@ picos:
     longitude: -442847810
   url_google_maps: https://maps.app.goo.gl/an6b45Wq8bGkwSFy6
   cidade: São João del-Rei
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: 8gvL63K937ZAL2
   texto: Capa

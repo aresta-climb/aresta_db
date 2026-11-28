@@ -54,6 +54,8 @@ picos:
   url_google_maps: https://maps.app.goo.gl/Cg8cTNeE8BaZYh7v7
   malha_estrada:
     caminho: malha_estrada.yaml
+  mapa_navegacao:
+    caminho: mapa_navegacao.yaml
 botoes:
 - uid: axpnQInJsigqZt
   texto: Capa
@@ -90,7 +92,7 @@ botoes:
   destino:
     secao_textual:
       caminho: patrocinadores.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true
 curadoria_betas:

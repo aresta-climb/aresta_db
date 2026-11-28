@@ -502,6 +502,10 @@ escaladas:
     conquistadores:
     - Roberto Lincoln
     - Rômulo
+  betas:
+  - url: https://youtube.com/watch?v=MiPHYf9APEc
+    titulo: 'Escalada na Gruta do Baú - Fidalgo/MG. Via: Túnel do Tempo'
+    fonte: YOUTUBE
 - uid: V2d3RyQ1BiBzhK
   via_esportiva:
     nome: Caretas por Acaso
@@ -550,6 +554,10 @@ escaladas:
     - Fabinho
     - Leandro
     - Negão
+  betas:
+  - url: https://youtube.com/watch?v=an5LKaXhNyk
+    titulo: Via Rapanui 9a Br - Gruta do Bau
+    fonte: YOUTUBE
 - uid: n8nOwSk46r3Jgl
   via_esportiva:
     nome: Escorregador de Macacos

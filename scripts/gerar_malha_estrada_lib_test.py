@@ -17,7 +17,7 @@ import pytest
 import zstandard
 
 from aresta_api.proto.generated import croqui_pb2
-from scripts.cliente_overpass_fake import ClienteOverpassFake
+from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 from scripts.gerar_malha_estrada_lib import (
     DISTANCIA_MAXIMA_ESTRADA_METROS,
     ESPELHOS_OVERPASS_PADRAO,

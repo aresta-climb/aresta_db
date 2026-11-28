@@ -127,6 +127,10 @@ picos:
             dificuldade: BR_5
             quantidade_protecoes_intermediarias: 5
             extensao: 15
+          betas:
+          - url: https://facebook.com/sinuosaclimb/posts/a-via-milicianos-5º-é-uma-nova-opção-para-os-iniciantes-na-sinuosa-a-via-faz-par/1861584337492063
+            titulo: Sinuosa - A via Milicianos - 5º é uma nova opção para os...
+            fonte: FACEBOOK
         - uid: Iv6LZSwx9Zu7I1
           via_esportiva:
             nome: Inimigos do Estado
@@ -1146,6 +1150,11 @@ picos:
             nome: Oleoduto
             dificuldade: BR_6SUP
             quantidade_protecoes_intermediarias: 5
+          betas:
+          - url: https://facebook.com/ge7escalada/posts/uma-das-mais-novas-vias-do-setor-death-horse-é-a-via-oleoduto-graduada-em-6º-e-t/1669790399722433
+            titulo: GE7 - Grupo de Escalada de Sete Lagoas/MG - Via Oleoduto (Setor
+              Death Horse)
+            fonte: FACEBOOK
         - uid: dH4LXtWZx6qini
           via_esportiva:
             nome: Território Demarcado
@@ -6975,7 +6984,7 @@ botoes:
         - Instagram: [@sinuosaclimb](https://instagram.com/sinuosaclimb)
 
         **EDIÇÃO:** 2019-1
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true
 arquivos_externos:

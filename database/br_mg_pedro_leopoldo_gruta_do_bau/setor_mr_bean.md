@@ -389,6 +389,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://instagram.com/reel/C5ea761RMSy
+    titulo: Alessandra Bastos | Primeira vez guiando; Tetris A Gruta do ...
+    fonte: INSTAGRAM
 - uid: vqwH9GQTC3TtN1
   via_movel:
     nome: Fenda Gerações
@@ -404,6 +408,11 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://youtube.com/watch?v=uc2jOKCILGI
+    titulo: '#escalada Via: "Encontros Temporais" 6º . Gruta do baú, Fidalgo, Minas
+      Gerais'
+    fonte: YOUTUBE
 - uid: PeJNEDdTBAM1iw
   via_esportiva:
     nome: Golpe de Mestre
@@ -460,6 +469,16 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://youtube.com/watch?v=qt16-UvvIqU
+    titulo: '#Escalada em rocha na via Escolhas de Sofia, 5º, Gruta do Baú, MG'
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=iqy6lguTLfQ
+    titulo: Via "A Escolha de Sofia" - Gruta do Baú
+    fonte: YOUTUBE
+  - url: https://facebook.com/escalarte.refugio/videos/-estreia-via-escolha-de-sofia-gruta-do-baú-2021-e-para-não-faltar-registro-fizem/841213959766676
+    titulo: VIA ESCOLHA DE SOFIA - Gruta do Baú - 2021 - Facebook
+    fonte: FACEBOOK
 - uid: cr3U9vOBrgOs42
   via_esportiva:
     nome: Pra Você
@@ -476,6 +495,13 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://youtube.com/watch?v=al_vLZM2w1w
+    titulo: VIA TITANIC 7A - Gruta do Baú/MG.
+    fonte: YOUTUBE
+  - url: https://instagram.com/reel/C5gS9OOOLtm
+    titulo: 'Gabi Araújo on Instagram: "Via Titanic | 7a Setor Mr. Bean ...'
+    fonte: INSTAGRAM
 - uid: HyrDdxpJaJmPF9
   via_esportiva:
     nome: Por Baixo dos Panos
@@ -492,6 +518,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://youtube.com/watch?v=N79YQ1qvY0o
+    titulo: Escalada - Via Lobo Solitário - VI - Gruta do Baú
+    fonte: YOUTUBE
 - uid: wNx6kvZUc7eupC
   via_esportiva:
     nome: Currículo Atualizado
@@ -557,6 +587,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - Otto
+  betas:
+  - url: https://youtube.com/watch?v=3lKA1KatE1c
+    titulo: VIA “INHONHO NÃO DEIXA” - 7A. Gruta do Baú/MG
+    fonte: YOUTUBE
 - uid: A49Y42oN81KPs0
   via_movel:
     nome: Excesso de Confiança

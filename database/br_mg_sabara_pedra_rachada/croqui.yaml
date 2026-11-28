@@ -44,6 +44,8 @@ picos:
   url_google_maps: https://maps.app.goo.gl/pACGjAF6N4hhSymdA
   cidade: Sabará
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: N71euFJj064jPq
   texto: Capa
@@ -130,4 +132,4 @@ botoes:
   destino:
     secao_textual:
       caminho: sobre_os_autores.md
-ultima_migracao: 5
+ultima_migracao: 6

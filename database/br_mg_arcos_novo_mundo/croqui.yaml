@@ -31,6 +31,8 @@ picos:
     latitude: -203449420
     longitude: -455770310
   cidade: Arcos
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: hHVvMfTWi09mCB
   texto: Capa
@@ -47,6 +49,6 @@ botoes:
   destino:
     secao_textual:
       caminho: parcerias.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true

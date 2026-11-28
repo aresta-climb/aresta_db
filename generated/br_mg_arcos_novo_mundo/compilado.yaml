@@ -956,6 +956,2916 @@ picos:
     latitude: -203449420
     longitude: -455770310
   cidade: Arcos
+  malha_estrada:
+    conteudo:
+      latitude_referencia_e7: -203449420
+      longitude_referencia_e7: -455770310
+      nos:
+      - no_osm_id: '335389397'
+        latitude_e7: -205277415
+        longitude_e7: -446376979
+        distancia_metros: 166074
+        na_borda: false
+        duracao_minutos: 185
+      - no_osm_id: '353301550'
+        latitude_e7: -195277485
+        longitude_e7: -459667475
+        distancia_metros: 140247
+        na_borda: false
+        duracao_minutos: 171
+      - no_osm_id: '353304103'
+        latitude_e7: -197821455
+        longitude_e7: -447492649
+        distancia_metros: 162246
+        na_borda: false
+        duracao_minutos: 178
+      - no_osm_id: '353305603'
+        latitude_e7: -195772208
+        longitude_e7: -467317870
+        distancia_metros: 196829
+        na_borda: true
+        duracao_minutos: 221
+      - no_osm_id: '353316572'
+        latitude_e7: -199248471
+        longitude_e7: -452933198
+        distancia_metros: 88394
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '353470500'
+        latitude_e7: -204551293
+        longitude_e7: -455115616
+        distancia_metros: 19714
+        na_borda: false
+        duracao_minutos: 38
+      - no_osm_id: '353621459'
+        latitude_e7: -203902409
+        longitude_e7: -456848269
+        distancia_metros: 19126
+        na_borda: false
+        duracao_minutos: 40
+      - no_osm_id: '353624910'
+        latitude_e7: -207352447
+        longitude_e7: -452554294
+        distancia_metros: 82600
+        na_borda: false
+        duracao_minutos: 113
+      - no_osm_id: '353625033'
+        latitude_e7: -206552053
+        longitude_e7: -451771528
+        distancia_metros: 108064
+        na_borda: false
+        duracao_minutos: 138
+      - no_osm_id: '353625237'
+        latitude_e7: -201694708
+        longitude_e7: -460722609
+        distancia_metros: 94649
+        na_borda: false
+        duracao_minutos: 143
+      - no_osm_id: '353625441'
+        latitude_e7: -207963093
+        longitude_e7: -458518489
+        distancia_metros: 93260
+        na_borda: false
+        duracao_minutos: 138
+      - no_osm_id: '353626002'
+        latitude_e7: -207784351
+        longitude_e7: -459051665
+        distancia_metros: 100063
+        na_borda: false
+        duracao_minutos: 147
+      - no_osm_id: '419686976'
+        latitude_e7: -212354150
+        longitude_e7: -455167541
+        distancia_metros: 155609
+        na_borda: false
+        duracao_minutos: 193
+      - no_osm_id: '572770700'
+        latitude_e7: -215772991
+        longitude_e7: -454424894
+        distancia_metros: 216292
+        na_borda: false
+        duracao_minutos: 247
+      - no_osm_id: '582399647'
+        latitude_e7: -208349511
+        longitude_e7: -468692154
+        distancia_metros: 193114
+        na_borda: true
+        duracao_minutos: 196
+      - no_osm_id: '964181981'
+        latitude_e7: -201780896
+        longitude_e7: -441191170
+        distancia_metros: 207541
+        na_borda: false
+        duracao_minutos: 235
+      - no_osm_id: '990658859'
+        latitude_e7: -190430770
+        longitude_e7: -455480280
+        distancia_metros: 194785
+        na_borda: false
+        duracao_minutos: 235
+      - no_osm_id: '997218123'
+        latitude_e7: -193197834
+        longitude_e7: -452347584
+        distancia_metros: 145866
+        na_borda: false
+        duracao_minutos: 172
+      - no_osm_id: '997274111'
+        latitude_e7: -192367822
+        longitude_e7: -450055736
+        distancia_metros: 173149
+        na_borda: false
+        duracao_minutos: 198
+      - no_osm_id: '1109732603'
+        latitude_e7: -203225082
+        longitude_e7: -465306140
+        distancia_metros: 146761
+        na_borda: false
+        duracao_minutos: 211
+      - no_osm_id: '1343828779'
+        latitude_e7: -206437244
+        longitude_e7: -460133801
+        distancia_metros: 98086
+        na_borda: false
+        duracao_minutos: 116
+      - no_osm_id: '1343828875'
+        latitude_e7: -206380505
+        longitude_e7: -460175912
+        distancia_metros: 97253
+        na_borda: false
+        duracao_minutos: 115
+      - no_osm_id: '1344104640'
+        latitude_e7: -204966971
+        longitude_e7: -453919963
+        distancia_metros: 35742
+        na_borda: false
+        duracao_minutos: 55
+      - no_osm_id: '1344104657'
+        latitude_e7: -205456169
+        longitude_e7: -460044212
+        distancia_metros: 80599
+        na_borda: false
+        duracao_minutos: 94
+      - no_osm_id: '1344104735'
+        latitude_e7: -204168767
+        longitude_e7: -454372010
+        distancia_metros: 23201
+        na_borda: false
+        duracao_minutos: 41
+      - no_osm_id: '1344104807'
+        latitude_e7: -204198012
+        longitude_e7: -454400200
+        distancia_metros: 23484
+        na_borda: false
+        duracao_minutos: 42
+      - no_osm_id: '1344104847'
+        latitude_e7: -204055677
+        longitude_e7: -454190852
+        distancia_metros: 25741
+        na_borda: false
+        duracao_minutos: 44
+      - no_osm_id: '1344105029'
+        latitude_e7: -203395443
+        longitude_e7: -452421460
+        distancia_metros: 47951
+        na_borda: false
+        duracao_minutos: 63
+      - no_osm_id: '1344105039'
+        latitude_e7: -203403189
+        longitude_e7: -452363554
+        distancia_metros: 48576
+        na_borda: false
+        duracao_minutos: 64
+      - no_osm_id: '1344105168'
+        latitude_e7: -204581600
+        longitude_e7: -454883283
+        distancia_metros: 22264
+        na_borda: false
+        duracao_minutos: 40
+      - no_osm_id: '1344107757'
+        latitude_e7: -202967656
+        longitude_e7: -451796464
+        distancia_metros: 57955
+        na_borda: false
+        duracao_minutos: 72
+      - no_osm_id: '1344107843'
+        latitude_e7: -202075845
+        longitude_e7: -450223186
+        distancia_metros: 78484
+        na_borda: false
+        duracao_minutos: 91
+      - no_osm_id: '1344107912'
+        latitude_e7: -201172830
+        longitude_e7: -448584585
+        distancia_metros: 101890
+        na_borda: false
+        duracao_minutos: 115
+      - no_osm_id: '1430232752'
+        latitude_e7: -212246911
+        longitude_e7: -451305957
+        distancia_metros: 133899
+        na_borda: false
+        duracao_minutos: 165
+      - no_osm_id: '1430310304'
+        latitude_e7: -212676990
+        longitude_e7: -449267003
+        distancia_metros: 154051
+        na_borda: false
+        duracao_minutos: 193
+      - no_osm_id: '1432654007'
+        latitude_e7: -212322581
+        longitude_e7: -449975877
+        distancia_metros: 140751
+        na_borda: false
+        duracao_minutos: 185
+      - no_osm_id: '1433507891'
+        latitude_e7: -210565868
+        longitude_e7: -456017130
+        distancia_metros: 131461
+        na_borda: false
+        duracao_minutos: 163
+      - no_osm_id: '1433531795'
+        latitude_e7: -209382555
+        longitude_e7: -458273173
+        distancia_metros: 111954
+        na_borda: false
+        duracao_minutos: 163
+      - no_osm_id: '1434741513'
+        latitude_e7: -212313080
+        longitude_e7: -452322580
+        distancia_metros: 145555
+        na_borda: false
+        duracao_minutos: 179
+      - no_osm_id: '1435753342'
+        latitude_e7: -208927382
+        longitude_e7: -452581046
+        distancia_metros: 86481
+        na_borda: false
+        duracao_minutos: 112
+      - no_osm_id: '1487967303'
+        latitude_e7: -200324049
+        longitude_e7: -455181037
+        distancia_metros: 42664
+        na_borda: false
+        duracao_minutos: 59
+      - no_osm_id: '1493627227'
+        latitude_e7: -214718776
+        longitude_e7: -452047330
+        distancia_metros: 166603
+        na_borda: false
+        duracao_minutos: 196
+      - no_osm_id: '1511920580'
+        latitude_e7: -201759281
+        longitude_e7: -449208882
+        distancia_metros: 93078
+        na_borda: false
+        duracao_minutos: 106
+      - no_osm_id: '1511930427'
+        latitude_e7: -204474388
+        longitude_e7: -445655700
+        distancia_metros: 153442
+        na_borda: false
+        duracao_minutos: 174
+      - no_osm_id: '1528620654'
+        latitude_e7: -205375777
+        longitude_e7: -456438708
+        distancia_metros: 34087
+        na_borda: false
+        duracao_minutos: 59
+      - no_osm_id: '1585193099'
+        latitude_e7: -197416547
+        longitude_e7: -458532283
+        distancia_metros: 105918
+        na_borda: false
+        duracao_minutos: 133
+      - no_osm_id: '1585194211'
+        latitude_e7: -199612133
+        longitude_e7: -459593366
+        distancia_metros: 72528
+        na_borda: false
+        duracao_minutos: 90
+      - no_osm_id: '1585194250'
+        latitude_e7: -199879253
+        longitude_e7: -459605233
+        distancia_metros: 69484
+        na_borda: false
+        duracao_minutos: 87
+      - no_osm_id: '1588934123'
+        latitude_e7: -201227246
+        longitude_e7: -459775799
+        distancia_metros: 83048
+        na_borda: false
+        duracao_minutos: 121
+      - no_osm_id: '1588934235'
+        latitude_e7: -202002843
+        longitude_e7: -459638397
+        distancia_metros: 93068
+        na_borda: false
+        duracao_minutos: 146
+      - no_osm_id: '1588934299'
+        latitude_e7: -202602696
+        longitude_e7: -459737731
+        distancia_metros: 101315
+        na_borda: false
+        duracao_minutos: 167
+      - no_osm_id: '1588934428'
+        latitude_e7: -203184981
+        longitude_e7: -459744227
+        distancia_metros: 108856
+        na_borda: false
+        duracao_minutos: 186
+      - no_osm_id: '1606932379'
+        latitude_e7: -199968215
+        longitude_e7: -462180662
+        distancia_metros: 106796
+        na_borda: false
+        duracao_minutos: 144
+      - no_osm_id: '1606932520'
+        latitude_e7: -200968718
+        longitude_e7: -461292001
+        distancia_metros: 90651
+        na_borda: false
+        duracao_minutos: 120
+      - no_osm_id: '1640673011'
+        latitude_e7: -208654375
+        longitude_e7: -453683082
+        distancia_metros: 95758
+        na_borda: false
+        duracao_minutos: 135
+      - no_osm_id: '1640711456'
+        latitude_e7: -208153881
+        longitude_e7: -454078339
+        distancia_metros: 85179
+        na_borda: false
+        duracao_minutos: 126
+      - no_osm_id: '1640711598'
+        latitude_e7: -207545508
+        longitude_e7: -454152220
+        distancia_metros: 83954
+        na_borda: false
+        duracao_minutos: 137
+      - no_osm_id: '1640711646'
+        latitude_e7: -207747563
+        longitude_e7: -454530263
+        distancia_metros: 84996
+        na_borda: false
+        duracao_minutos: 139
+      - no_osm_id: '1641766308'
+        latitude_e7: -206596984
+        longitude_e7: -458396159
+        distancia_metros: 73187
+        na_borda: false
+        duracao_minutos: 97
+      - no_osm_id: '1644151093'
+        latitude_e7: -207573576
+        longitude_e7: -457678855
+        distancia_metros: 92340
+        na_borda: false
+        duracao_minutos: 136
+      - no_osm_id: '1644357372'
+        latitude_e7: -205999764
+        longitude_e7: -455460403
+        distancia_metros: 54470
+        na_borda: false
+        duracao_minutos: 109
+      - no_osm_id: '1644411416'
+        latitude_e7: -207545476
+        longitude_e7: -456930809
+        distancia_metros: 106464
+        na_borda: false
+        duracao_minutos: 193
+      - no_osm_id: '1644411577'
+        latitude_e7: -207420026
+        longitude_e7: -456009404
+        distancia_metros: 95709
+        na_borda: false
+        duracao_minutos: 166
+      - no_osm_id: '1665381255'
+        latitude_e7: -215114126
+        longitude_e7: -449032310
+        distancia_metros: 186284
+        na_borda: false
+        duracao_minutos: 238
+      - no_osm_id: '1678974073'
+        latitude_e7: -202818696
+        longitude_e7: -455602958
+        distancia_metros: 11354
+        na_borda: false
+        duracao_minutos: 25
+      - no_osm_id: '1678974289'
+        latitude_e7: -202888601
+        longitude_e7: -455491185
+        distancia_metros: 9949
+        na_borda: false
+        duracao_minutos: 23
+      - no_osm_id: '1678975100'
+        latitude_e7: -203382617
+        longitude_e7: -455238005
+        distancia_metros: 15248
+        na_borda: false
+        duracao_minutos: 29
+      - no_osm_id: '1678975104'
+        latitude_e7: -203401966
+        longitude_e7: -455218206
+        distancia_metros: 15547
+        na_borda: false
+        duracao_minutos: 29
+      - no_osm_id: '1678975108'
+        latitude_e7: -203430580
+        longitude_e7: -455152139
+        distancia_metros: 16306
+        na_borda: false
+        duracao_minutos: 30
+      - no_osm_id: '1678975139'
+        latitude_e7: -203926388
+        longitude_e7: -455000389
+        distancia_metros: 15538
+        na_borda: false
+        duracao_minutos: 33
+      - no_osm_id: '1703343402'
+        latitude_e7: -200139347
+        longitude_e7: -459470384
+        distancia_metros: 65998
+        na_borda: false
+        duracao_minutos: 83
+      - no_osm_id: '1719938658'
+        latitude_e7: -200831363
+        longitude_e7: -460142827
+        distancia_metros: 81205
+        na_borda: false
+        duracao_minutos: 109
+      - no_osm_id: '1719949641'
+        latitude_e7: -202598859
+        longitude_e7: -460763518
+        distancia_metros: 104836
+        na_borda: false
+        duracao_minutos: 160
+      - no_osm_id: '1719949709'
+        latitude_e7: -202953944
+        longitude_e7: -460650639
+        distancia_metros: 100223
+        na_borda: false
+        duracao_minutos: 149
+      - no_osm_id: '1719949858'
+        latitude_e7: -203484644
+        longitude_e7: -460653618
+        distancia_metros: 92020
+        na_borda: false
+        duracao_minutos: 128
+      - no_osm_id: '1720861759'
+        latitude_e7: -213770519
+        longitude_e7: -451937935
+        distancia_metros: 153990
+        na_borda: false
+        duracao_minutos: 184
+      - no_osm_id: '1727248105'
+        latitude_e7: -204969363
+        longitude_e7: -456370327
+        distancia_metros: 29125
+        na_borda: false
+        duracao_minutos: 47
+      - no_osm_id: '1782325695'
+        latitude_e7: -205921147
+        longitude_e7: -460608805
+        distancia_metros: 88776
+        na_borda: false
+        duracao_minutos: 101
+      - no_osm_id: '1789436379'
+        latitude_e7: -203903085
+        longitude_e7: -461154518
+        distancia_metros: 90051
+        na_borda: false
+        duracao_minutos: 113
+      - no_osm_id: '1790797666'
+        latitude_e7: -206890493
+        longitude_e7: -459241725
+        distancia_metros: 113595
+        na_borda: false
+        duracao_minutos: 155
+      - no_osm_id: '1795680869'
+        latitude_e7: -194096080
+        longitude_e7: -448501225
+        distancia_metros: 206220
+        na_borda: false
+        duracao_minutos: 250
+      - no_osm_id: '1795680934'
+        latitude_e7: -194372179
+        longitude_e7: -447897819
+        distancia_metros: 198118
+        na_borda: false
+        duracao_minutos: 230
+      - no_osm_id: '1802324656'
+        latitude_e7: -196213174
+        longitude_e7: -462727940
+        distancia_metros: 142826
+        na_borda: false
+        duracao_minutos: 165
+      - no_osm_id: '1823366741'
+        latitude_e7: -199515526
+        longitude_e7: -458918062
+        distancia_metros: 77942
+        na_borda: false
+        duracao_minutos: 111
+      - no_osm_id: '1825878890'
+        latitude_e7: -202432608
+        longitude_e7: -452138966
+        distancia_metros: 65009
+        na_borda: false
+        duracao_minutos: 80
+      - no_osm_id: '1826446796'
+        latitude_e7: -201144030
+        longitude_e7: -455611503
+        distancia_metros: 32343
+        na_borda: false
+        duracao_minutos: 48
+      - no_osm_id: '1826446859'
+        latitude_e7: -201397861
+        longitude_e7: -455136229
+        distancia_metros: 38224
+        na_borda: false
+        duracao_minutos: 58
+      - no_osm_id: '1826512754'
+        latitude_e7: -203809477
+        longitude_e7: -454975927
+        distancia_metros: 14167
+        na_borda: false
+        duracao_minutos: 32
+      - no_osm_id: '1826536864'
+        latitude_e7: -204076455
+        longitude_e7: -454612380
+        distancia_metros: 20045
+        na_borda: false
+        duracao_minutos: 38
+      - no_osm_id: '1826661403'
+        latitude_e7: -206234590
+        longitude_e7: -453643670
+        distancia_metros: 52421
+        na_borda: false
+        duracao_minutos: 72
+      - no_osm_id: '1827518154'
+        latitude_e7: -207210108
+        longitude_e7: -453285911
+        distancia_metros: 64547
+        na_borda: false
+        duracao_minutos: 85
+      - no_osm_id: '1829321799'
+        latitude_e7: -210034946
+        longitude_e7: -467494621
+        distancia_metros: 211776
+        na_borda: false
+        duracao_minutos: 226
+      - no_osm_id: '1830303129'
+        latitude_e7: -202441057
+        longitude_e7: -456416850
+        distancia_metros: 21055
+        na_borda: false
+        duracao_minutos: 35
+      - no_osm_id: '1830303131'
+        latitude_e7: -202450481
+        longitude_e7: -456374417
+        distancia_metros: 20600
+        na_borda: false
+        duracao_minutos: 34
+      - no_osm_id: '1830303135'
+        latitude_e7: -202472525
+        longitude_e7: -456198397
+        distancia_metros: 18732
+        na_borda: false
+        duracao_minutos: 32
+      - no_osm_id: '1844761511'
+        latitude_e7: -206041112
+        longitude_e7: -469098942
+        distancia_metros: 203210
+        na_borda: false
+        duracao_minutos: 206
+      - no_osm_id: '1853594899'
+        latitude_e7: -209267158
+        longitude_e7: -454323964
+        distancia_metros: 102913
+        na_borda: false
+        duracao_minutos: 128
+      - no_osm_id: '1853688948'
+        latitude_e7: -208522097
+        longitude_e7: -454472302
+        distancia_metros: 91832
+        na_borda: false
+        duracao_minutos: 143
+      - no_osm_id: '1856468266'
+        latitude_e7: -203038636
+        longitude_e7: -455393914
+        distancia_metros: 10435
+        na_borda: false
+        duracao_minutos: 23
+      - no_osm_id: '1860954158'
+        latitude_e7: -202935170
+        longitude_e7: -454900080
+        distancia_metros: 17393
+        na_borda: false
+        duracao_minutos: 40
+      - no_osm_id: '1860954257'
+        latitude_e7: -203144938
+        longitude_e7: -454873692
+        distancia_metros: 19905
+        na_borda: false
+        duracao_minutos: 46
+      - no_osm_id: '1860954347'
+        latitude_e7: -203241578
+        longitude_e7: -455139119
+        distancia_metros: 26768
+        na_borda: false
+        duracao_minutos: 63
+      - no_osm_id: '1860954402'
+        latitude_e7: -203282022
+        longitude_e7: -454789076
+        distancia_metros: 21771
+        na_borda: false
+        duracao_minutos: 51
+      - no_osm_id: '1860954453'
+        latitude_e7: -203332120
+        longitude_e7: -454813797
+        distancia_metros: 22513
+        na_borda: false
+        duracao_minutos: 52
+      - no_osm_id: '1862182439'
+        latitude_e7: -203137515
+        longitude_e7: -454636941
+        distancia_metros: 21440
+        na_borda: false
+        duracao_minutos: 50
+      - no_osm_id: '1862182456'
+        latitude_e7: -203199360
+        longitude_e7: -454596964
+        distancia_metros: 22284
+        na_borda: false
+        duracao_minutos: 52
+      - no_osm_id: '1862182464'
+        latitude_e7: -203221629
+        longitude_e7: -454555953
+        distancia_metros: 22788
+        na_borda: false
+        duracao_minutos: 53
+      - no_osm_id: '1862182483'
+        latitude_e7: -203361719
+        longitude_e7: -454326764
+        distancia_metros: 25698
+        na_borda: false
+        duracao_minutos: 60
+      - no_osm_id: '1862256391'
+        latitude_e7: -203853152
+        longitude_e7: -455879407
+        distancia_metros: 7878
+        na_borda: false
+        duracao_minutos: 23
+      - no_osm_id: '1862256413'
+        latitude_e7: -203905590
+        longitude_e7: -455633229
+        distancia_metros: 6708
+        na_borda: false
+        duracao_minutos: 21
+      - no_osm_id: '1862806126'
+        latitude_e7: -203121349
+        longitude_e7: -455789629
+        distancia_metros: 5204
+        na_borda: false
+        duracao_minutos: 15
+      - no_osm_id: '1862806132'
+        latitude_e7: -203123692
+        longitude_e7: -455977837
+        distancia_metros: 7343
+        na_borda: false
+        duracao_minutos: 18
+      - no_osm_id: '1862806163'
+        latitude_e7: -203204739
+        longitude_e7: -456052849
+        distancia_metros: 6989
+        na_borda: false
+        duracao_minutos: 21
+      - no_osm_id: '1863097120'
+        latitude_e7: -203373359
+        longitude_e7: -456329893
+        distancia_metros: 8247
+        na_borda: false
+        duracao_minutos: 25
+      - no_osm_id: '1863097179'
+        latitude_e7: -203518888
+        longitude_e7: -456356592
+        distancia_metros: 10032
+        na_borda: false
+        duracao_minutos: 30
+      - no_osm_id: '1863576480'
+        latitude_e7: -203320389
+        longitude_e7: -455641995
+        distancia_metros: 8066
+        na_borda: false
+        duracao_minutos: 24
+      - no_osm_id: '1863585616'
+        latitude_e7: -203655507
+        longitude_e7: -455445662
+        distancia_metros: 7639
+        na_borda: false
+        duracao_minutos: 26
+      - no_osm_id: '1863667111'
+        latitude_e7: -203661642
+        longitude_e7: -456637589
+        distancia_metros: 16853
+        na_borda: false
+        duracao_minutos: 35
+      - no_osm_id: '1863679385'
+        latitude_e7: -204419495
+        longitude_e7: -456670298
+        distancia_metros: 24409
+        na_borda: false
+        duracao_minutos: 54
+      - no_osm_id: '1863679481'
+        latitude_e7: -204692496
+        longitude_e7: -456384167
+        distancia_metros: 32229
+        na_borda: false
+        duracao_minutos: 56
+      - no_osm_id: '1863689274'
+        latitude_e7: -203828285
+        longitude_e7: -456765184
+        distancia_metros: 17886
+        na_borda: false
+        duracao_minutos: 37
+      - no_osm_id: '1863692898'
+        latitude_e7: -203124307
+        longitude_e7: -456778291
+        distancia_metros: 23735
+        na_borda: false
+        duracao_minutos: 52
+      - no_osm_id: '1863692922'
+        latitude_e7: -203237570
+        longitude_e7: -456748097
+        distancia_metros: 22381
+        na_borda: false
+        duracao_minutos: 48
+      - no_osm_id: '1863701574'
+        latitude_e7: -204694079
+        longitude_e7: -458033186
+        distancia_metros: 47902
+        na_borda: false
+        duracao_minutos: 64
+      - no_osm_id: '1863731721'
+        latitude_e7: -205870848
+        longitude_e7: -458211315
+        distancia_metros: 63496
+        na_borda: false
+        duracao_minutos: 84
+      - no_osm_id: '1863731797'
+        latitude_e7: -206349229
+        longitude_e7: -458413661
+        distancia_metros: 69992
+        na_borda: false
+        duracao_minutos: 93
+      - no_osm_id: '1863733777'
+        latitude_e7: -206646224
+        longitude_e7: -458401135
+        distancia_metros: 73803
+        na_borda: false
+        duracao_minutos: 98
+      - no_osm_id: '1863737544'
+        latitude_e7: -207522681
+        longitude_e7: -458225465
+        distancia_metros: 86583
+        na_borda: false
+        duracao_minutos: 121
+      - no_osm_id: '1865112703'
+        latitude_e7: -208279646
+        longitude_e7: -458448046
+        distancia_metros: 97187
+        na_borda: false
+        duracao_minutos: 143
+      - no_osm_id: '1867647616'
+        latitude_e7: -209947640
+        longitude_e7: -465104065
+        distancia_metros: 180716
+        na_borda: false
+        duracao_minutos: 193
+      - no_osm_id: '1867734472'
+        latitude_e7: -207406539
+        longitude_e7: -466021095
+        distancia_metros: 158832
+        na_borda: false
+        duracao_minutos: 165
+      - no_osm_id: '1871228008'
+        latitude_e7: -207349350
+        longitude_e7: -452363254
+        distancia_metros: 84898
+        na_borda: false
+        duracao_minutos: 119
+      - no_osm_id: '1871246093'
+        latitude_e7: -207780818
+        longitude_e7: -453088717
+        distancia_metros: 71895
+        na_borda: false
+        duracao_minutos: 93
+      - no_osm_id: '1872080795'
+        latitude_e7: -203923853
+        longitude_e7: -455575766
+        distancia_metros: 7343
+        na_borda: false
+        duracao_minutos: 22
+      - no_osm_id: '1872080843'
+        latitude_e7: -204139664
+        longitude_e7: -455594631
+        distancia_metros: 9871
+        na_borda: false
+        duracao_minutos: 26
+      - no_osm_id: '1872080946'
+        latitude_e7: -204619487
+        longitude_e7: -455325655
+        distancia_metros: 16902
+        na_borda: false
+        duracao_minutos: 35
+      - no_osm_id: '1872093353'
+        latitude_e7: -203779481
+        longitude_e7: -455008241
+        distancia_metros: 13707
+        na_borda: false
+        duracao_minutos: 31
+      - no_osm_id: '1872093365'
+        latitude_e7: -203784372
+        longitude_e7: -454999651
+        distancia_metros: 13775
+        na_borda: false
+        duracao_minutos: 31
+      - no_osm_id: '1872674800'
+        latitude_e7: -207587197
+        longitude_e7: -459169231
+        distancia_metros: 102821
+        na_borda: false
+        duracao_minutos: 155
+      - no_osm_id: '1873835216'
+        latitude_e7: -206614276
+        longitude_e7: -460202493
+        distancia_metros: 101744
+        na_borda: false
+        duracao_minutos: 123
+      - no_osm_id: '1880214309'
+        latitude_e7: -198831305
+        longitude_e7: -447538590
+        distancia_metros: 143353
+        na_borda: false
+        duracao_minutos: 153
+      - no_osm_id: '1887549599'
+        latitude_e7: -199213684
+        longitude_e7: -457214457
+        distancia_metros: 76309
+        na_borda: false
+        duracao_minutos: 104
+      - no_osm_id: '1887549856'
+        latitude_e7: -199739288
+        longitude_e7: -456331988
+        distancia_metros: 63617
+        na_borda: false
+        duracao_minutos: 87
+      - no_osm_id: '1904142934'
+        latitude_e7: -199009017
+        longitude_e7: -462849008
+        distancia_metros: 126668
+        na_borda: false
+        duracao_minutos: 192
+      - no_osm_id: '1904143003'
+        latitude_e7: -199170709
+        longitude_e7: -462477519
+        distancia_metros: 121555
+        na_borda: false
+        duracao_minutos: 180
+      - no_osm_id: '1906011376'
+        latitude_e7: -201561880
+        longitude_e7: -464159617
+        distancia_metros: 150418
+        na_borda: false
+        duracao_minutos: 214
+      - no_osm_id: '1907411707'
+        latitude_e7: -200169450
+        longitude_e7: -458762074
+        distancia_metros: 71976
+        na_borda: false
+        duracao_minutos: 100
+      - no_osm_id: '1915654170'
+        latitude_e7: -201672006
+        longitude_e7: -454902649
+        distancia_metros: 42730
+        na_borda: false
+        duracao_minutos: 69
+      - no_osm_id: '1916404543'
+        latitude_e7: -201541551
+        longitude_e7: -454624090
+        distancia_metros: 49357
+        na_borda: false
+        duracao_minutos: 84
+      - no_osm_id: '1916404668'
+        latitude_e7: -201625622
+        longitude_e7: -454487387
+        distancia_metros: 49736
+        na_borda: false
+        duracao_minutos: 86
+      - no_osm_id: '1916454624'
+        latitude_e7: -203659910
+        longitude_e7: -454319469
+        distancia_metros: 27235
+        na_borda: false
+        duracao_minutos: 55
+      - no_osm_id: '1916454679'
+        latitude_e7: -203883313
+        longitude_e7: -454416240
+        distancia_metros: 24252
+        na_borda: false
+        duracao_minutos: 48
+      - no_osm_id: '1950782042'
+        latitude_e7: -200485211
+        longitude_e7: -459019974
+        distancia_metros: 59516
+        na_borda: false
+        duracao_minutos: 76
+      - no_osm_id: '1950782046'
+        latitude_e7: -200549233
+        longitude_e7: -458721215
+        distancia_metros: 55791
+        na_borda: false
+        duracao_minutos: 72
+      - no_osm_id: '1950782146'
+        latitude_e7: -200668919
+        longitude_e7: -458260576
+        distancia_metros: 50700
+        na_borda: false
+        duracao_minutos: 67
+      - no_osm_id: '1950782442'
+        latitude_e7: -202360387
+        longitude_e7: -456616822
+        distancia_metros: 23394
+        na_borda: false
+        duracao_minutos: 38
+      - no_osm_id: '1953227446'
+        latitude_e7: -196421398
+        longitude_e7: -449395322
+        distancia_metros: 162159
+        na_borda: false
+        duracao_minutos: 179
+      - no_osm_id: '1963816765'
+        latitude_e7: -206526345
+        longitude_e7: -463085180
+        distancia_metros: 122149
+        na_borda: false
+        duracao_minutos: 131
+      - no_osm_id: '2005158656'
+        latitude_e7: -204828373
+        longitude_e7: -450060269
+        distancia_metros: 93640
+        na_borda: false
+        duracao_minutos: 110
+      - no_osm_id: '2046526602'
+        latitude_e7: -198614383
+        longitude_e7: -459519876
+        distancia_metros: 86249
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '2055042801'
+        latitude_e7: -205464834
+        longitude_e7: -461012046
+        distancia_metros: 96485
+        na_borda: false
+        duracao_minutos: 120
+      - no_osm_id: '2055059288'
+        latitude_e7: -205038113
+        longitude_e7: -460877725
+        distancia_metros: 93631
+        na_borda: false
+        duracao_minutos: 124
+      - no_osm_id: '2070600801'
+        latitude_e7: -204688426
+        longitude_e7: -460691527
+        distancia_metros: 83732
+        na_borda: false
+        duracao_minutos: 112
+      - no_osm_id: '2076897518'
+        latitude_e7: -203373213
+        longitude_e7: -462972239
+        distancia_metros: 116315
+        na_borda: false
+        duracao_minutos: 147
+      - no_osm_id: '2076897618'
+        latitude_e7: -203739742
+        longitude_e7: -462769380
+        distancia_metros: 108837
+        na_borda: false
+        duracao_minutos: 137
+      - no_osm_id: '2109587154'
+        latitude_e7: -205736715
+        longitude_e7: -460450456
+        distancia_metros: 86035
+        na_borda: false
+        duracao_minutos: 99
+      - no_osm_id: '2118573149'
+        latitude_e7: -202335925
+        longitude_e7: -461571287
+        distancia_metros: 117172
+        na_borda: false
+        duracao_minutos: 191
+      - no_osm_id: '2118573249'
+        latitude_e7: -202414940
+        longitude_e7: -461283837
+        distancia_metros: 112820
+        na_borda: false
+        duracao_minutos: 180
+      - no_osm_id: '2126674626'
+        latitude_e7: -198676628
+        longitude_e7: -457002302
+        distancia_metros: 83973
+        na_borda: false
+        duracao_minutos: 114
+      - no_osm_id: '2140421567'
+        latitude_e7: -201175867
+        longitude_e7: -465956897
+        distancia_metros: 175741
+        na_borda: false
+        duracao_minutos: 277
+      - no_osm_id: '2144577941'
+        latitude_e7: -200502168
+        longitude_e7: -466881555
+        distancia_metros: 193387
+        na_borda: false
+        duracao_minutos: 321
+      - no_osm_id: '2173938603'
+        latitude_e7: -199396826
+        longitude_e7: -454802240
+        distancia_metros: 54240
+        na_borda: false
+        duracao_minutos: 71
+      - no_osm_id: '2265962552'
+        latitude_e7: -212303619
+        longitude_e7: -444693444
+        distancia_metros: 206885
+        na_borda: false
+        duracao_minutos: 249
+      - no_osm_id: '2265963110'
+        latitude_e7: -212951493
+        longitude_e7: -446606966
+        distancia_metros: 183355
+        na_borda: false
+        duracao_minutos: 224
+      - no_osm_id: '2289397761'
+        latitude_e7: -199301111
+        longitude_e7: -444009715
+        distancia_metros: 185234
+        na_borda: false
+        duracao_minutos: 189
+      - no_osm_id: '2294701911'
+        latitude_e7: -197695022
+        longitude_e7: -443102751
+        distancia_metros: 195409
+        na_borda: false
+        duracao_minutos: 226
+      - no_osm_id: '2307155836'
+        latitude_e7: -203945319
+        longitude_e7: -459510872
+        distancia_metros: 71134
+        na_borda: false
+        duracao_minutos: 87
+      - no_osm_id: '2312917863'
+        latitude_e7: -206273997
+        longitude_e7: -451620998
+        distancia_metros: 103875
+        na_borda: false
+        duracao_minutos: 127
+      - no_osm_id: '2315100375'
+        latitude_e7: -202817401
+        longitude_e7: -450069154
+        distancia_metros: 113138
+        na_borda: false
+        duracao_minutos: 172
+      - no_osm_id: '2315207036'
+        latitude_e7: -200472373
+        longitude_e7: -455225822
+        distancia_metros: 40947
+        na_borda: false
+        duracao_minutos: 57
+      - no_osm_id: '2315336321'
+        latitude_e7: -200761529
+        longitude_e7: -453030112
+        distancia_metros: 68037
+        na_borda: false
+        duracao_minutos: 85
+      - no_osm_id: '2315366578'
+        latitude_e7: -200971201
+        longitude_e7: -452942277
+        distancia_metros: 71014
+        na_borda: false
+        duracao_minutos: 89
+      - no_osm_id: '2321115416'
+        latitude_e7: -204634326
+        longitude_e7: -452732423
+        distancia_metros: 45730
+        na_borda: false
+        duracao_minutos: 88
+      - no_osm_id: '2321121277'
+        latitude_e7: -202406366
+        longitude_e7: -457412674
+        distancia_metros: 39148
+        na_borda: false
+        duracao_minutos: 65
+      - no_osm_id: '2321121494'
+        latitude_e7: -202606486
+        longitude_e7: -457812764
+        distancia_metros: 44753
+        na_borda: false
+        duracao_minutos: 79
+      - no_osm_id: '2321121612'
+        latitude_e7: -202669427
+        longitude_e7: -459006375
+        distancia_metros: 91023
+        na_borda: false
+        duracao_minutos: 116
+      - no_osm_id: '2340427684'
+        latitude_e7: -208940354
+        longitude_e7: -462672043
+        distancia_metros: 166010
+        na_borda: false
+        duracao_minutos: 174
+      - no_osm_id: '2365946410'
+        latitude_e7: -200180634
+        longitude_e7: -457922345
+        distancia_metros: 52601
+        na_borda: false
+        duracao_minutos: 84
+      - no_osm_id: '2365996002'
+        latitude_e7: -198837651
+        longitude_e7: -459817691
+        distancia_metros: 81692
+        na_borda: false
+        duracao_minutos: 100
+      - no_osm_id: '2372278656'
+        latitude_e7: -200608024
+        longitude_e7: -446077375
+        distancia_metros: 131725
+        na_borda: false
+        duracao_minutos: 147
+      - no_osm_id: '2372295407'
+        latitude_e7: -200762040
+        longitude_e7: -447696813
+        distancia_metros: 112974
+        na_borda: false
+        duracao_minutos: 127
+      - no_osm_id: '2386538839'
+        latitude_e7: -202223320
+        longitude_e7: -450349893
+        distancia_metros: 76313
+        na_borda: false
+        duracao_minutos: 89
+      - no_osm_id: '2386538883'
+        latitude_e7: -202594697
+        longitude_e7: -451026238
+        distancia_metros: 67766
+        na_borda: false
+        duracao_minutos: 81
+      - no_osm_id: '2386538919'
+        latitude_e7: -202792973
+        longitude_e7: -451294320
+        distancia_metros: 64036
+        na_borda: false
+        duracao_minutos: 78
+      - no_osm_id: '2386539012'
+        latitude_e7: -202969949
+        longitude_e7: -451813977
+        distancia_metros: 57769
+        na_borda: false
+        duracao_minutos: 72
+      - no_osm_id: '2386701330'
+        latitude_e7: -203426226
+        longitude_e7: -452512063
+        distancia_metros: 46630
+        na_borda: false
+        duracao_minutos: 62
+      - no_osm_id: '2386701434'
+        latitude_e7: -203613429
+        longitude_e7: -453458313
+        distancia_metros: 35326
+        na_borda: false
+        duracao_minutos: 52
+      - no_osm_id: '2386701469'
+        latitude_e7: -203852610
+        longitude_e7: -453805601
+        distancia_metros: 30679
+        na_borda: false
+        duracao_minutos: 48
+      - no_osm_id: '2386701669'
+        latitude_e7: -204611980
+        longitude_e7: -454689321
+        distancia_metros: 24385
+        na_borda: false
+        duracao_minutos: 42
+      - no_osm_id: '2386750628'
+        latitude_e7: -204393800
+        longitude_e7: -459307108
+        distancia_metros: 65404
+        na_borda: false
+        duracao_minutos: 79
+      - no_osm_id: '2386750674'
+        latitude_e7: -204590892
+        longitude_e7: -458301008
+        distancia_metros: 50919
+        na_borda: false
+        duracao_minutos: 66
+      - no_osm_id: '2386750726'
+        latitude_e7: -204758245
+        longitude_e7: -455745923
+        distancia_metros: 21656
+        na_borda: false
+        duracao_minutos: 39
+      - no_osm_id: '2386750760'
+        latitude_e7: -204768234
+        longitude_e7: -455817697
+        distancia_metros: 22414
+        na_borda: false
+        duracao_minutos: 40
+      - no_osm_id: '2386750887'
+        latitude_e7: -204975567
+        longitude_e7: -456606723
+        distancia_metros: 32016
+        na_borda: false
+        duracao_minutos: 49
+      - no_osm_id: '2386997271'
+        latitude_e7: -206258755
+        longitude_e7: -460877430
+        distancia_metros: 93763
+        na_borda: false
+        duracao_minutos: 106
+      - no_osm_id: '2386997571'
+        latitude_e7: -206606107
+        longitude_e7: -462022479
+        distancia_metros: 108769
+        na_borda: false
+        duracao_minutos: 119
+      - no_osm_id: '2388772767'
+        latitude_e7: -195410671
+        longitude_e7: -446547373
+        distancia_metros: 209997
+        na_borda: false
+        duracao_minutos: 220
+      - no_osm_id: '2395858280'
+        latitude_e7: -210401348
+        longitude_e7: -443253648
+        distancia_metros: 218600
+        na_borda: true
+        duracao_minutos: 242
+      - no_osm_id: '2423697986'
+        latitude_e7: -212961197
+        longitude_e7: -446353420
+        distancia_metros: 186313
+        na_borda: false
+        duracao_minutos: 227
+      - no_osm_id: '2495375838'
+        latitude_e7: -211222013
+        longitude_e7: -466147522
+        distancia_metros: 201338
+        na_borda: false
+        duracao_minutos: 215
+      - no_osm_id: '2501739517'
+        latitude_e7: -214172281
+        longitude_e7: -459802227
+        distancia_metros: 208921
+        na_borda: false
+        duracao_minutos: 259
+      - no_osm_id: '2572693456'
+        latitude_e7: -207548723
+        longitude_e7: -447749137
+        distancia_metros: 147613
+        na_borda: false
+        duracao_minutos: 169
+      - no_osm_id: '2572856932'
+        latitude_e7: -216579871
+        longitude_e7: -453021152
+        distancia_metros: 193673
+        na_borda: true
+        duracao_minutos: 222
+      - no_osm_id: '2595644646'
+        latitude_e7: -193544091
+        longitude_e7: -461238752
+        distancia_metros: 157244
+        na_borda: false
+        duracao_minutos: 181
+      - no_osm_id: '2595644895'
+        latitude_e7: -194642935
+        longitude_e7: -461250566
+        distancia_metros: 142131
+        na_borda: false
+        duracao_minutos: 164
+      - no_osm_id: '2595668198'
+        latitude_e7: -192278146
+        longitude_e7: -461527115
+        distancia_metros: 170489
+        na_borda: false
+        duracao_minutos: 195
+      - no_osm_id: '2601131357'
+        latitude_e7: -197996607
+        longitude_e7: -451405773
+        distancia_metros: 101965
+        na_borda: false
+        duracao_minutos: 122
+      - no_osm_id: '2602015853'
+        latitude_e7: -198409305
+        longitude_e7: -458356075
+        distancia_metros: 100893
+        na_borda: false
+        duracao_minutos: 133
+      - no_osm_id: '2602015953'
+        latitude_e7: -198508996
+        longitude_e7: -455578363
+        distancia_metros: 71685
+        na_borda: false
+        duracao_minutos: 115
+      - no_osm_id: '2602016109'
+        latitude_e7: -198661955
+        longitude_e7: -458083609
+        distancia_metros: 105341
+        na_borda: false
+        duracao_minutos: 144
+      - no_osm_id: '2602016147'
+        latitude_e7: -198754230
+        longitude_e7: -455893323
+        distancia_metros: 66822
+        na_borda: false
+        duracao_minutos: 102
+      - no_osm_id: '2602016257'
+        latitude_e7: -198919332
+        longitude_e7: -456051925
+        distancia_metros: 63747
+        na_borda: false
+        duracao_minutos: 95
+      - no_osm_id: '2603762409'
+        latitude_e7: -199485988
+        longitude_e7: -459627325
+        distancia_metros: 73975
+        na_borda: false
+        duracao_minutos: 92
+      - no_osm_id: '2657386630'
+        latitude_e7: -197828114
+        longitude_e7: -452600700
+        distancia_metros: 88622
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '2657387084'
+        latitude_e7: -197853100
+        longitude_e7: -453953207
+        distancia_metros: 74312
+        na_borda: false
+        duracao_minutos: 92
+      - no_osm_id: '2665095172'
+        latitude_e7: -198837118
+        longitude_e7: -446051480
+        distancia_metros: 161252
+        na_borda: false
+        duracao_minutos: 167
+      - no_osm_id: '2693823446'
+        latitude_e7: -194808889
+        longitude_e7: -455948293
+        distancia_metros: 142939
+        na_borda: false
+        duracao_minutos: 160
+      - no_osm_id: '2702500523'
+        latitude_e7: -200613139
+        longitude_e7: -460326081
+        distancia_metros: 77912
+        na_borda: false
+        duracao_minutos: 101
+      - no_osm_id: '2706308998'
+        latitude_e7: -202985811
+        longitude_e7: -457828662
+        distancia_metros: 35035
+        na_borda: false
+        duracao_minutos: 80
+      - no_osm_id: '2723898530'
+        latitude_e7: -204183584
+        longitude_e7: -460411503
+        distancia_metros: 81050
+        na_borda: false
+        duracao_minutos: 101
+      - no_osm_id: '2838723857'
+        latitude_e7: -201906851
+        longitude_e7: -457059889
+        distancia_metros: 30281
+        na_borda: false
+        duracao_minutos: 45
+      - no_osm_id: '2946729764'
+        latitude_e7: -193203301
+        longitude_e7: -460512100
+        distancia_metros: 166128
+        na_borda: false
+        duracao_minutos: 191
+      - no_osm_id: '2974187401'
+        latitude_e7: -197826094
+        longitude_e7: -456618156
+        distancia_metros: 103024
+        na_borda: false
+        duracao_minutos: 122
+      - no_osm_id: '2974298377'
+        latitude_e7: -201397342
+        longitude_e7: -459214773
+        distancia_metros: 87053
+        na_borda: false
+        duracao_minutos: 131
+      - no_osm_id: '2974696876'
+        latitude_e7: -202007110
+        longitude_e7: -459543031
+        distancia_metros: 94098
+        na_borda: false
+        duracao_minutos: 149
+      - no_osm_id: '2974979034'
+        latitude_e7: -204566095
+        longitude_e7: -448906731
+        distancia_metros: 106992
+        na_borda: false
+        duracao_minutos: 125
+      - no_osm_id: '2975025033'
+        latitude_e7: -203128000
+        longitude_e7: -458988451
+        distancia_metros: 84776
+        na_borda: false
+        duracao_minutos: 105
+      - no_osm_id: '2977518388'
+        latitude_e7: -209751641
+        longitude_e7: -449387933
+        distancia_metros: 142581
+        na_borda: false
+        duracao_minutos: 170
+      - no_osm_id: '2987575144'
+        latitude_e7: -199783933
+        longitude_e7: -449453463
+        distancia_metros: 113535
+        na_borda: false
+        duracao_minutos: 126
+      - no_osm_id: '2991929020'
+        latitude_e7: -202550270
+        longitude_e7: -456701460
+        distancia_metros: 25739
+        na_borda: false
+        duracao_minutos: 44
+      - no_osm_id: '2991929196'
+        latitude_e7: -202694933
+        longitude_e7: -456682721
+        distancia_metros: 27435
+        na_borda: false
+        duracao_minutos: 48
+      - no_osm_id: '3075930236'
+        latitude_e7: -200952490
+        longitude_e7: -456712368
+        distancia_metros: 46540
+        na_borda: false
+        duracao_minutos: 80
+      - no_osm_id: '3075930290'
+        latitude_e7: -201175296
+        longitude_e7: -456807553
+        distancia_metros: 43696
+        na_borda: false
+        duracao_minutos: 73
+      - no_osm_id: '3075972243'
+        latitude_e7: -199987969
+        longitude_e7: -457787759
+        distancia_metros: 56392
+        na_borda: false
+        duracao_minutos: 94
+      - no_osm_id: '3075972317'
+        latitude_e7: -200531071
+        longitude_e7: -456398090
+        distancia_metros: 73470
+        na_borda: false
+        duracao_minutos: 137
+      - no_osm_id: '3087324813'
+        latitude_e7: -199079115
+        longitude_e7: -453540402
+        distancia_metros: 75918
+        na_borda: false
+        duracao_minutos: 100
+      - no_osm_id: '3087347545'
+        latitude_e7: -200013930
+        longitude_e7: -452959248
+        distancia_metros: 78752
+        na_borda: false
+        duracao_minutos: 97
+      - no_osm_id: '3110154733'
+        latitude_e7: -200084129
+        longitude_e7: -453657524
+        distancia_metros: 67231
+        na_borda: false
+        duracao_minutos: 109
+      - no_osm_id: '3110273381'
+        latitude_e7: -200907943
+        longitude_e7: -455411571
+        distancia_metros: 35697
+        na_borda: false
+        duracao_minutos: 51
+      - no_osm_id: '3110273889'
+        latitude_e7: -201280664
+        longitude_e7: -453777251
+        distancia_metros: 64550
+        na_borda: false
+        duracao_minutos: 95
+      - no_osm_id: '3124188059'
+        latitude_e7: -201289551
+        longitude_e7: -451757095
+        distancia_metros: 85883
+        na_borda: false
+        duracao_minutos: 120
+      - no_osm_id: '3124619297'
+        latitude_e7: -201620664
+        longitude_e7: -451593220
+        distancia_metros: 86217
+        na_borda: false
+        duracao_minutos: 121
+      - no_osm_id: '3162190921'
+        latitude_e7: -200607720
+        longitude_e7: -451596409
+        distancia_metros: 89966
+        na_borda: false
+        duracao_minutos: 137
+      - no_osm_id: '3162190959'
+        latitude_e7: -200671472
+        longitude_e7: -451870024
+        distancia_metros: 85461
+        na_borda: false
+        duracao_minutos: 125
+      - no_osm_id: '3162231249'
+        latitude_e7: -200171360
+        longitude_e7: -452334098
+        distancia_metros: 79364
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '3243292922'
+        latitude_e7: -199496177
+        longitude_e7: -451735530
+        distancia_metros: 95467
+        na_borda: false
+        duracao_minutos: 146
+      - no_osm_id: '3334240700'
+        latitude_e7: -197338526
+        longitude_e7: -460159104
+        distancia_metros: 105069
+        na_borda: false
+        duracao_minutos: 125
+      - no_osm_id: '3346064759'
+        latitude_e7: -211256165
+        longitude_e7: -464211711
+        distancia_metros: 203571
+        na_borda: false
+        duracao_minutos: 223
+      - no_osm_id: '3414305492'
+        latitude_e7: -202884640
+        longitude_e7: -459030889
+        distancia_metros: 88301
+        na_borda: false
+        duracao_minutos: 109
+      - no_osm_id: '3468026464'
+        latitude_e7: -206769772
+        longitude_e7: -448211362
+        distancia_metros: 135200
+        na_borda: false
+        duracao_minutos: 154
+      - no_osm_id: '3550524878'
+        latitude_e7: -209647119
+        longitude_e7: -461444831
+        distancia_metros: 181504
+        na_borda: false
+        duracao_minutos: 190
+      - no_osm_id: '3553958316'
+        latitude_e7: -209481972
+        longitude_e7: -459784890
+        distancia_metros: 128487
+        na_borda: false
+        duracao_minutos: 181
+      - no_osm_id: '3556385114'
+        latitude_e7: -203002309
+        longitude_e7: -455430142
+        distancia_metros: 9881
+        na_borda: false
+        duracao_minutos: 23
+      - no_osm_id: '3556408626'
+        latitude_e7: -202057013
+        longitude_e7: -455655873
+        distancia_metros: 20561
+        na_borda: false
+        duracao_minutos: 35
+      - no_osm_id: '3556713838'
+        latitude_e7: -202794241
+        longitude_e7: -455331435
+        distancia_metros: 11909
+        na_borda: false
+        duracao_minutos: 28
+      - no_osm_id: '3556722870'
+        latitude_e7: -202805536
+        longitude_e7: -455154441
+        distancia_metros: 13982
+        na_borda: false
+        duracao_minutos: 31
+      - no_osm_id: '3566542051'
+        latitude_e7: -202935651
+        longitude_e7: -455394846
+        distancia_metros: 10201
+        na_borda: false
+        duracao_minutos: 24
+      - no_osm_id: '3584059096'
+        latitude_e7: -204458300
+        longitude_e7: -455581905
+        distancia_metros: 13557
+        na_borda: false
+        duracao_minutos: 30
+      - no_osm_id: '3596886671'
+        latitude_e7: -210890654
+        longitude_e7: -461543993
+        distancia_metros: 196710
+        na_borda: true
+        duracao_minutos: 206
+      - no_osm_id: '3625847600'
+        latitude_e7: -204371182
+        longitude_e7: -454540671
+        distancia_metros: 25935
+        na_borda: false
+        duracao_minutos: 44
+      - no_osm_id: '3639523181'
+        latitude_e7: -204081038
+        longitude_e7: -456806812
+        distancia_metros: 21344
+        na_borda: false
+        duracao_minutos: 45
+      - no_osm_id: '3684689427'
+        latitude_e7: -200447390
+        longitude_e7: -442717621
+        distancia_metros: 194520
+        na_borda: false
+        duracao_minutos: 212
+      - no_osm_id: '3732142625'
+        latitude_e7: -210538785
+        longitude_e7: -450234280
+        distancia_metros: 128673
+        na_borda: false
+        duracao_minutos: 157
+      - no_osm_id: '3812977826'
+        latitude_e7: -205225170
+        longitude_e7: -455870798
+        distancia_metros: 29231
+        na_borda: false
+        duracao_minutos: 52
+      - no_osm_id: '3919447499'
+        latitude_e7: -207322196
+        longitude_e7: -455007754
+        distancia_metros: 83349
+        na_borda: false
+        duracao_minutos: 135
+      - no_osm_id: '3919447840'
+        latitude_e7: -207476261
+        longitude_e7: -455453910
+        distancia_metros: 89335
+        na_borda: false
+        duracao_minutos: 150
+      - no_osm_id: '3919448153'
+        latitude_e7: -207815015
+        longitude_e7: -455364616
+        distancia_metros: 92702
+        na_borda: false
+        duracao_minutos: 159
+      - no_osm_id: '3919448226'
+        latitude_e7: -207951861
+        longitude_e7: -456081004
+        distancia_metros: 104602
+        na_borda: false
+        duracao_minutos: 189
+      - no_osm_id: '3919448465'
+        latitude_e7: -208479962
+        longitude_e7: -455420342
+        distancia_metros: 120804
+        na_borda: false
+        duracao_minutos: 160
+      - no_osm_id: '3920345208'
+        latitude_e7: -206143579
+        longitude_e7: -454643286
+        distancia_metros: 53112
+        na_borda: false
+        duracao_minutos: 100
+      - no_osm_id: '3920345259'
+        latitude_e7: -206220152
+        longitude_e7: -455175411
+        distancia_metros: 53764
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '3920345323'
+        latitude_e7: -206425297
+        longitude_e7: -454793376
+        distancia_metros: 69672
+        na_borda: false
+        duracao_minutos: 102
+      - no_osm_id: '3920345325'
+        latitude_e7: -206427108
+        longitude_e7: -454938096
+        distancia_metros: 71874
+        na_borda: false
+        duracao_minutos: 108
+      - no_osm_id: '3920345754'
+        latitude_e7: -207267666
+        longitude_e7: -454635487
+        distancia_metros: 78578
+        na_borda: false
+        duracao_minutos: 123
+      - no_osm_id: '3968143913'
+        latitude_e7: -207706486
+        longitude_e7: -445883747
+        distancia_metros: 170821
+        na_borda: false
+        duracao_minutos: 193
+      - no_osm_id: '3999107203'
+        latitude_e7: -198945753
+        longitude_e7: -452398091
+        distancia_metros: 103105
+        na_borda: false
+        duracao_minutos: 136
+      - no_osm_id: '4030862615'
+        latitude_e7: -211571468
+        longitude_e7: -455641175
+        distancia_metros: 144681
+        na_borda: false
+        duracao_minutos: 181
+      - no_osm_id: '4099935890'
+        latitude_e7: -195933945
+        longitude_e7: -464888972
+        distancia_metros: 168668
+        na_borda: false
+        duracao_minutos: 192
+      - no_osm_id: '4099946450'
+        latitude_e7: -196594782
+        longitude_e7: -462084103
+        distancia_metros: 134718
+        na_borda: false
+        duracao_minutos: 157
+      - no_osm_id: '4100183716'
+        latitude_e7: -201203234
+        longitude_e7: -457459330
+        distancia_metros: 39617
+        na_borda: false
+        duracao_minutos: 55
+      - no_osm_id: '4119784702'
+        latitude_e7: -211484345
+        longitude_e7: -447433796
+        distancia_metros: 187079
+        na_borda: false
+        duracao_minutos: 233
+      - no_osm_id: '4129568958'
+        latitude_e7: -203520083
+        longitude_e7: -457566740
+        distancia_metros: 27533
+        na_borda: false
+        duracao_minutos: 62
+      - no_osm_id: '4252842693'
+        latitude_e7: -204920260
+        longitude_e7: -452016779
+        distancia_metros: 55628
+        na_borda: false
+        duracao_minutos: 113
+      - no_osm_id: '4252952485'
+        latitude_e7: -203700818
+        longitude_e7: -450511055
+        distancia_metros: 99929
+        na_borda: false
+        duracao_minutos: 139
+      - no_osm_id: '4252952533'
+        latitude_e7: -203836468
+        longitude_e7: -450650519
+        distancia_metros: 97360
+        na_borda: false
+        duracao_minutos: 133
+      - no_osm_id: '4253446588'
+        latitude_e7: -205750739
+        longitude_e7: -452384457
+        distancia_metros: 60894
+        na_borda: false
+        duracao_minutos: 113
+      - no_osm_id: '4253447027'
+        latitude_e7: -206074111
+        longitude_e7: -452455304
+        distancia_metros: 65076
+        na_borda: false
+        duracao_minutos: 124
+      - no_osm_id: '4253447473'
+        latitude_e7: -206277697
+        longitude_e7: -452372291
+        distancia_metros: 67621
+        na_borda: false
+        duracao_minutos: 130
+      - no_osm_id: '4253488311'
+        latitude_e7: -206554883
+        longitude_e7: -452823857
+        distancia_metros: 66560
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '4253571719'
+        latitude_e7: -205795728
+        longitude_e7: -451499492
+        distancia_metros: 96553
+        na_borda: false
+        duracao_minutos: 117
+      - no_osm_id: '4264626494'
+        latitude_e7: -203447875
+        longitude_e7: -451556458
+        distancia_metros: 63675
+        na_borda: false
+        duracao_minutos: 79
+      - no_osm_id: '4264626503'
+        latitude_e7: -204046982
+        longitude_e7: -451629323
+        distancia_metros: 71147
+        na_borda: false
+        duracao_minutos: 86
+      - no_osm_id: '4318339701'
+        latitude_e7: -206778965
+        longitude_e7: -450747908
+        distancia_metros: 115629
+        na_borda: false
+        duracao_minutos: 157
+      - no_osm_id: '4318766254'
+        latitude_e7: -205597026
+        longitude_e7: -450879397
+        distancia_metros: 116893
+        na_borda: false
+        duracao_minutos: 161
+      - no_osm_id: '4318766365'
+        latitude_e7: -205877994
+        longitude_e7: -450996339
+        distancia_metros: 112763
+        na_borda: false
+        duracao_minutos: 151
+      - no_osm_id: '4344854894'
+        latitude_e7: -208991701
+        longitude_e7: -445023967
+        distancia_metros: 188784
+        na_borda: false
+        duracao_minutos: 211
+      - no_osm_id: '4349240691'
+        latitude_e7: -201636885
+        longitude_e7: -456063489
+        distancia_metros: 27246
+        na_borda: false
+        duracao_minutos: 52
+      - no_osm_id: '4349240852'
+        latitude_e7: -201810046
+        longitude_e7: -454099084
+        distancia_metros: 57667
+        na_borda: false
+        duracao_minutos: 106
+      - no_osm_id: '4349241624'
+        latitude_e7: -202999924
+        longitude_e7: -454797922
+        distancia_metros: 18892
+        na_borda: false
+        duracao_minutos: 43
+      - no_osm_id: '4356677490'
+        latitude_e7: -194882308
+        longitude_e7: -450436972
+        distancia_metros: 174084
+        na_borda: false
+        duracao_minutos: 202
+      - no_osm_id: '4359500933'
+        latitude_e7: -204076485
+        longitude_e7: -452055377
+        distancia_metros: 77079
+        na_borda: false
+        duracao_minutos: 102
+      - no_osm_id: '4359501429'
+        latitude_e7: -204392754
+        longitude_e7: -453085136
+        distancia_metros: 40125
+        na_borda: false
+        duracao_minutos: 74
+      - no_osm_id: '4413525433'
+        latitude_e7: -203415310
+        longitude_e7: -444408396
+        distancia_metros: 171676
+        na_borda: false
+        duracao_minutos: 192
+      - no_osm_id: '4427788428'
+        latitude_e7: -202500958
+        longitude_e7: -453431637
+        distancia_metros: 51108
+        na_borda: false
+        duracao_minutos: 88
+      - no_osm_id: '4427789189'
+        latitude_e7: -202694840
+        longitude_e7: -452854214
+        distancia_metros: 51970
+        na_borda: false
+        duracao_minutos: 90
+      - no_osm_id: '4427790206'
+        latitude_e7: -203241556
+        longitude_e7: -453347706
+        distancia_metros: 41146
+        na_borda: false
+        duracao_minutos: 63
+      - no_osm_id: '4428353150'
+        latitude_e7: -201221639
+        longitude_e7: -453371885
+        distancia_metros: 77648
+        na_borda: false
+        duracao_minutos: 106
+      - no_osm_id: '4428354012'
+        latitude_e7: -201714940
+        longitude_e7: -453377854
+        distancia_metros: 65343
+        na_borda: false
+        duracao_minutos: 120
+      - no_osm_id: '4428354053'
+        latitude_e7: -201754727
+        longitude_e7: -452374252
+        distancia_metros: 73676
+        na_borda: false
+        duracao_minutos: 89
+      - no_osm_id: '4450017950'
+        latitude_e7: -201584529
+        longitude_e7: -452397073
+        distancia_metros: 75584
+        na_borda: false
+        duracao_minutos: 91
+      - no_osm_id: '4458675705'
+        latitude_e7: -199659518
+        longitude_e7: -453632020
+        distancia_metros: 88000
+        na_borda: false
+        duracao_minutos: 119
+      - no_osm_id: '4458676161'
+        latitude_e7: -199791764
+        longitude_e7: -453413956
+        distancia_metros: 85057
+        na_borda: false
+        duracao_minutos: 112
+      - no_osm_id: '4496791013'
+        latitude_e7: -200131439
+        longitude_e7: -451256727
+        distancia_metros: 97799
+        na_borda: false
+        duracao_minutos: 156
+      - no_osm_id: '4581618344'
+        latitude_e7: -203452628
+        longitude_e7: -459607958
+        distancia_metros: 78693
+        na_borda: false
+        duracao_minutos: 100
+      - no_osm_id: '4642175100'
+        latitude_e7: -197213703
+        longitude_e7: -445631495
+        distancia_metros: 183349
+        na_borda: false
+        duracao_minutos: 192
+      - no_osm_id: '4740196878'
+        latitude_e7: -201803904
+        longitude_e7: -447968686
+        distancia_metros: 106393
+        na_borda: false
+        duracao_minutos: 131
+      - no_osm_id: '4747763713'
+        latitude_e7: -201601343
+        longitude_e7: -450839574
+        distancia_metros: 112825
+        na_borda: false
+        duracao_minutos: 187
+      - no_osm_id: '4748004635'
+        latitude_e7: -201215153
+        longitude_e7: -450790771
+        distancia_metros: 107155
+        na_borda: false
+        duracao_minutos: 173
+      - no_osm_id: '4748004735'
+        latitude_e7: -200909967
+        longitude_e7: -450773840
+        distancia_metros: 102590
+        na_borda: false
+        duracao_minutos: 161
+      - no_osm_id: '4919611595'
+        latitude_e7: -208651848
+        longitude_e7: -452852188
+        distancia_metros: 84587
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '4929665766'
+        latitude_e7: -201816016
+        longitude_e7: -444728462
+        distancia_metros: 154944
+        na_borda: false
+        duracao_minutos: 172
+      - no_osm_id: '4969196541'
+        latitude_e7: -197369086
+        longitude_e7: -441498844
+        distancia_metros: 220304
+        na_borda: true
+        duracao_minutos: 259
+      - no_osm_id: '4978067442'
+        latitude_e7: -202559089
+        longitude_e7: -455654472
+        distancia_metros: 14394
+        na_borda: false
+        duracao_minutos: 31
+      - no_osm_id: '4978067504'
+        latitude_e7: -202198221
+        longitude_e7: -455800499
+        distancia_metros: 19895
+        na_borda: false
+        duracao_minutos: 44
+      - no_osm_id: '4981094039'
+        latitude_e7: -198130207
+        longitude_e7: -455271860
+        distancia_metros: 92349
+        na_borda: false
+        duracao_minutos: 118
+      - no_osm_id: '4983881014'
+        latitude_e7: -202957884
+        longitude_e7: -456644158
+        distancia_metros: 30526
+        na_borda: false
+        duracao_minutos: 56
+      - no_osm_id: '4983881061'
+        latitude_e7: -202905172
+        longitude_e7: -456920099
+        distancia_metros: 33930
+        na_borda: false
+        duracao_minutos: 64
+      - no_osm_id: '4983881086'
+        latitude_e7: -202924065
+        longitude_e7: -457039189
+        distancia_metros: 35564
+        na_borda: false
+        duracao_minutos: 68
+      - no_osm_id: '4983881197'
+        latitude_e7: -203273508
+        longitude_e7: -457727362
+        distancia_metros: 31197
+        na_borda: false
+        duracao_minutos: 71
+      - no_osm_id: '4983881242'
+        latitude_e7: -203460265
+        longitude_e7: -458001097
+        distancia_metros: 34967
+        na_borda: false
+        duracao_minutos: 80
+      - no_osm_id: '4985751329'
+        latitude_e7: -199470819
+        longitude_e7: -457817988
+        distancia_metros: 85495
+        na_borda: false
+        duracao_minutos: 118
+      - no_osm_id: '4988732995'
+        latitude_e7: -210362177
+        longitude_e7: -447607959
+        distancia_metros: 168888
+        na_borda: false
+        duracao_minutos: 203
+      - no_osm_id: '5003899932'
+        latitude_e7: -200986684
+        longitude_e7: -457783199
+        distancia_metros: 44253
+        na_borda: false
+        duracao_minutos: 60
+      - no_osm_id: '5019031587'
+        latitude_e7: -206762579
+        longitude_e7: -465529769
+        distancia_metros: 169809
+        na_borda: false
+        duracao_minutos: 182
+      - no_osm_id: '5019113660'
+        latitude_e7: -204700882
+        longitude_e7: -450897068
+        distancia_metros: 83869
+        na_borda: false
+        duracao_minutos: 100
+      - no_osm_id: '5094972385'
+        latitude_e7: -206325568
+        longitude_e7: -459524368
+        distancia_metros: 104254
+        na_borda: false
+        duracao_minutos: 131
+      - no_osm_id: '5152827786'
+        latitude_e7: -208348936
+        longitude_e7: -457770252
+        distancia_metros: 104759
+        na_borda: false
+        duracao_minutos: 164
+      - no_osm_id: '5178071298'
+        latitude_e7: -212410424
+        longitude_e7: -456978974
+        distancia_metros: 163121
+        na_borda: false
+        duracao_minutos: 201
+      - no_osm_id: '5248107565'
+        latitude_e7: -208492719
+        longitude_e7: -463796060
+        distancia_metros: 151289
+        na_borda: false
+        duracao_minutos: 159
+      - no_osm_id: '5290761812'
+        latitude_e7: -208760078
+        longitude_e7: -448461490
+        distancia_metros: 164582
+        na_borda: false
+        duracao_minutos: 184
+      - no_osm_id: '5302026851'
+        latitude_e7: -204056215
+        longitude_e7: -460822429
+        distancia_metros: 85750
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '5349444561'
+        latitude_e7: -208496260
+        longitude_e7: -451629440
+        distancia_metros: 98750
+        na_borda: false
+        duracao_minutos: 126
+      - no_osm_id: '5365678272'
+        latitude_e7: -206980154
+        longitude_e7: -448093879
+        distancia_metros: 138032
+        na_borda: false
+        duracao_minutos: 159
+      - no_osm_id: '5450960035'
+        latitude_e7: -207347740
+        longitude_e7: -458599131
+        distancia_metros: 90222
+        na_borda: false
+        duracao_minutos: 130
+      - no_osm_id: '5515228132'
+        latitude_e7: -212623611
+        longitude_e7: -457568684
+        distancia_metros: 173401
+        na_borda: false
+        duracao_minutos: 215
+      - no_osm_id: '5662685891'
+        latitude_e7: -205104190
+        longitude_e7: -459729893
+        distancia_metros: 75171
+        na_borda: false
+        duracao_minutos: 88
+      - no_osm_id: '5766388121'
+        latitude_e7: -200232168
+        longitude_e7: -455435936
+        distancia_metros: 45523
+        na_borda: false
+        duracao_minutos: 63
+      - no_osm_id: '5908237488'
+        latitude_e7: -207593217
+        longitude_e7: -467600280
+        distancia_metros: 177414
+        na_borda: false
+        duracao_minutos: 182
+      - no_osm_id: '6043930584'
+        latitude_e7: -203187342
+        longitude_e7: -456046776
+        distancia_metros: 8550
+        na_borda: false
+        duracao_minutos: 21
+      - no_osm_id: '6048544308'
+        latitude_e7: -203341156
+        longitude_e7: -455500782
+        distancia_metros: 10588
+        na_borda: false
+        duracao_minutos: 32
+      - no_osm_id: '6186173236'
+        latitude_e7: -202782104
+        longitude_e7: -455193245
+        distancia_metros: 13387
+        na_borda: false
+        duracao_minutos: 30
+      - no_osm_id: '6217483488'
+        latitude_e7: -203642355
+        longitude_e7: -455707546
+        distancia_metros: 2725
+        na_borda: false
+        duracao_minutos: 9
+      - no_osm_id: '6217483537'
+        latitude_e7: -203448156
+        longitude_e7: -455771363
+        distancia_metros: 0
+        na_borda: false
+        duracao_minutos: 0
+      - no_osm_id: '6280921810'
+        latitude_e7: -202419836
+        longitude_e7: -455514823
+        distancia_metros: 15674
+        na_borda: false
+        duracao_minutos: 30
+      - no_osm_id: '6304528008'
+        latitude_e7: -204551318
+        longitude_e7: -451183230
+        distancia_metros: 79835
+        na_borda: false
+        duracao_minutos: 96
+      - no_osm_id: '6322975525'
+        latitude_e7: -203423887
+        longitude_e7: -455416305
+        distancia_metros: 15225
+        na_borda: false
+        duracao_minutos: 33
+      - no_osm_id: '6328621239'
+        latitude_e7: -206611603
+        longitude_e7: -443620741
+        distancia_metros: 210071
+        na_borda: false
+        duracao_minutos: 241
+      - no_osm_id: '6356974318'
+        latitude_e7: -201177738
+        longitude_e7: -443023701
+        distancia_metros: 181807
+        na_borda: false
+        duracao_minutos: 200
+      - no_osm_id: '6372016962'
+        latitude_e7: -203684382
+        longitude_e7: -455385334
+        distancia_metros: 8608
+        na_borda: false
+        duracao_minutos: 29
+      - no_osm_id: '6677864984'
+        latitude_e7: -202999863
+        longitude_e7: -456542229
+        distancia_metros: 14881
+        na_borda: false
+        duracao_minutos: 43
+      - no_osm_id: '6677864987'
+        latitude_e7: -203007812
+        longitude_e7: -456534129
+        distancia_metros: 14759
+        na_borda: false
+        duracao_minutos: 43
+      - no_osm_id: '6677865153'
+        latitude_e7: -203063104
+        longitude_e7: -456214957
+        distancia_metros: 10451
+        na_borda: false
+        duracao_minutos: 29
+      - no_osm_id: '6743304133'
+        latitude_e7: -199749955
+        longitude_e7: -441928504
+        distancia_metros: 181846
+        na_borda: true
+        duracao_minutos: 203
+      - no_osm_id: '6746969287'
+        latitude_e7: -203441642
+        longitude_e7: -455952600
+        distancia_metros: 3700
+        na_borda: false
+        duracao_minutos: 12
+      - no_osm_id: '6759513484'
+        latitude_e7: -203360861
+        longitude_e7: -455836205
+        distancia_metros: 1420
+        na_borda: false
+        duracao_minutos: 5
+      - no_osm_id: '6778437731'
+        latitude_e7: -203452909
+        longitude_e7: -455779114
+        distancia_metros: 97
+        na_borda: false
+        duracao_minutos: 1
+      - no_osm_id: '6798212403'
+        latitude_e7: -199022717
+        longitude_e7: -452941860
+        distancia_metros: 91124
+        na_borda: false
+        duracao_minutos: 110
+      - no_osm_id: '6801124338'
+        latitude_e7: -204698752
+        longitude_e7: -455451740
+        distancia_metros: 18505
+        na_borda: false
+        duracao_minutos: 36
+      - no_osm_id: '6952870193'
+        latitude_e7: -202605930
+        longitude_e7: -455524654
+        distancia_metros: 13579
+        na_borda: false
+        duracao_minutos: 27
+      - no_osm_id: '6952909261'
+        latitude_e7: -202379419
+        longitude_e7: -455528099
+        distancia_metros: 16145
+        na_borda: false
+        duracao_minutos: 30
+      - no_osm_id: '7036603599'
+        latitude_e7: -195241572
+        longitude_e7: -457491547
+        distancia_metros: 151213
+        na_borda: false
+        duracao_minutos: 173
+      - no_osm_id: '7105730516'
+        latitude_e7: -205950718
+        longitude_e7: -457569355
+        distancia_metros: 51502
+        na_borda: false
+        duracao_minutos: 90
+      - no_osm_id: '7105730547'
+        latitude_e7: -205753860
+        longitude_e7: -457322538
+        distancia_metros: 47514
+        na_borda: false
+        duracao_minutos: 80
+      - no_osm_id: '7106692565'
+        latitude_e7: -205349869
+        longitude_e7: -454431573
+        distancia_metros: 38250
+        na_borda: false
+        duracao_minutos: 68
+      - no_osm_id: '7107867836'
+        latitude_e7: -204903763
+        longitude_e7: -453453961
+        distancia_metros: 39817
+        na_borda: false
+        duracao_minutos: 68
+      - no_osm_id: '7107868452'
+        latitude_e7: -205765336
+        longitude_e7: -452787298
+        distancia_metros: 56224
+        na_borda: false
+        duracao_minutos: 102
+      - no_osm_id: '7107868552'
+        latitude_e7: -205807773
+        longitude_e7: -453026685
+        distancia_metros: 52666
+        na_borda: false
+        duracao_minutos: 93
+      - no_osm_id: '7107868652'
+        latitude_e7: -205619434
+        longitude_e7: -453355524
+        distancia_metros: 47407
+        na_borda: false
+        duracao_minutos: 80
+      - no_osm_id: '7178157870'
+        latitude_e7: -202108901
+        longitude_e7: -443916194
+        distancia_metros: 167913
+        na_borda: false
+        duracao_minutos: 186
+      - no_osm_id: '7424515447'
+        latitude_e7: -198516310
+        longitude_e7: -454124813
+        distancia_metros: 66566
+        na_borda: false
+        duracao_minutos: 84
+      - no_osm_id: '7424705069'
+        latitude_e7: -198683320
+        longitude_e7: -453836123
+        distancia_metros: 70217
+        na_borda: false
+        duracao_minutos: 90
+      - no_osm_id: '7440436480'
+        latitude_e7: -192306738
+        longitude_e7: -453343266
+        distancia_metros: 160369
+        na_borda: false
+        duracao_minutos: 187
+      - no_osm_id: '7444026642'
+        latitude_e7: -199293801
+        longitude_e7: -457004642
+        distancia_metros: 73803
+        na_borda: false
+        duracao_minutos: 101
+      - no_osm_id: '7455973438'
+        latitude_e7: -193711418
+        longitude_e7: -465906465
+        distancia_metros: 200433
+        na_borda: false
+        duracao_minutos: 226
+      - no_osm_id: '7457723894'
+        latitude_e7: -191812978
+        longitude_e7: -464317278
+        distancia_metros: 204462
+        na_borda: false
+        duracao_minutos: 249
+      - no_osm_id: '7465745416'
+        latitude_e7: -204662505
+        longitude_e7: -458527306
+        distancia_metros: 55736
+        na_borda: false
+        duracao_minutos: 72
+      - no_osm_id: '7479909275'
+        latitude_e7: -195328702
+        longitude_e7: -449735521
+        distancia_metros: 175024
+        na_borda: false
+        duracao_minutos: 192
+      - no_osm_id: '7488003774'
+        latitude_e7: -205510539
+        longitude_e7: -450078213
+        distancia_metros: 131767
+        na_borda: false
+        duracao_minutos: 198
+      - no_osm_id: '7506548789'
+        latitude_e7: -208194767
+        longitude_e7: -452972164
+        distancia_metros: 76694
+        na_borda: false
+        duracao_minutos: 98
+      - no_osm_id: '7509222172'
+        latitude_e7: -206072308
+        longitude_e7: -456990816
+        distancia_metros: 45235
+        na_borda: false
+        duracao_minutos: 86
+      - no_osm_id: '7514539912'
+        latitude_e7: -200286799
+        longitude_e7: -456996354
+        distancia_metros: 66255
+        na_borda: false
+        duracao_minutos: 119
+      - no_osm_id: '7516557300'
+        latitude_e7: -206885963
+        longitude_e7: -452008103
+        distancia_metros: 92732
+        na_borda: false
+        duracao_minutos: 138
+      - no_osm_id: '7517727087'
+        latitude_e7: -203851855
+        longitude_e7: -456233279
+        distancia_metros: 11569
+        na_borda: false
+        duracao_minutos: 28
+      - no_osm_id: '7517727135'
+        latitude_e7: -203808320
+        longitude_e7: -456464298
+        distancia_metros: 14073
+        na_borda: false
+        duracao_minutos: 31
+      - no_osm_id: '7518179621'
+        latitude_e7: -203591158
+        longitude_e7: -456423180
+        distancia_metros: 11415
+        na_borda: false
+        duracao_minutos: 33
+      - no_osm_id: '7526058613'
+        latitude_e7: -206415137
+        longitude_e7: -455547995
+        distancia_metros: 59142
+        na_borda: false
+        duracao_minutos: 120
+      - no_osm_id: '7530799797'
+        latitude_e7: -206721963
+        longitude_e7: -456840451
+        distancia_metros: 54437
+        na_borda: false
+        duracao_minutos: 109
+      - no_osm_id: '7536443071'
+        latitude_e7: -207984200
+        longitude_e7: -457360780
+        distancia_metros: 99402
+        na_borda: false
+        duracao_minutos: 153
+      - no_osm_id: '7536458377'
+        latitude_e7: -208133335
+        longitude_e7: -457117523
+        distancia_metros: 104169
+        na_borda: false
+        duracao_minutos: 165
+      - no_osm_id: '7543241441'
+        latitude_e7: -205737588
+        longitude_e7: -458180255
+        distancia_metros: 61880
+        na_borda: false
+        duracao_minutos: 82
+      - no_osm_id: '7543617411'
+        latitude_e7: -204484003
+        longitude_e7: -458575532
+        distancia_metros: 54017
+        na_borda: false
+        duracao_minutos: 69
+      - no_osm_id: '7544463243'
+        latitude_e7: -195862267
+        longitude_e7: -464080162
+        distancia_metros: 159288
+        na_borda: false
+        duracao_minutos: 182
+      - no_osm_id: '7564740601'
+        latitude_e7: -193678991
+        longitude_e7: -455348647
+        distancia_metros: 158655
+        na_borda: false
+        duracao_minutos: 177
+      - no_osm_id: '7565422840'
+        latitude_e7: -192088400
+        longitude_e7: -459851862
+        distancia_metros: 186593
+        na_borda: false
+        duracao_minutos: 219
+      - no_osm_id: '7576719562'
+        latitude_e7: -194397206
+        longitude_e7: -464294840
+        distancia_metros: 179693
+        na_borda: false
+        duracao_minutos: 204
+      - no_osm_id: '7576899939'
+        latitude_e7: -196872906
+        longitude_e7: -464442945
+        distancia_metros: 181814
+        na_borda: false
+        duracao_minutos: 209
+      - no_osm_id: '7588379724'
+        latitude_e7: -201176099
+        longitude_e7: -452510102
+        distancia_metros: 76358
+        na_borda: false
+        duracao_minutos: 96
+      - no_osm_id: '7589172528'
+        latitude_e7: -200495390
+        longitude_e7: -454489468
+        distancia_metros: 50295
+        na_borda: false
+        duracao_minutos: 67
+      - no_osm_id: '7597570703'
+        latitude_e7: -199948170
+        longitude_e7: -453003685
+        distancia_metros: 79774
+        na_borda: false
+        duracao_minutos: 98
+      - no_osm_id: '7604542344'
+        latitude_e7: -203849538
+        longitude_e7: -456088163
+        distancia_metros: 10054
+        na_borda: false
+        duracao_minutos: 26
+      - no_osm_id: '7625314689'
+        latitude_e7: -207908086
+        longitude_e7: -455403940
+        distancia_metros: 94033
+        na_borda: false
+        duracao_minutos: 162
+      - no_osm_id: '7628541143'
+        latitude_e7: -206990279
+        longitude_e7: -453403847
+        distancia_metros: 61592
+        na_borda: false
+        duracao_minutos: 82
+      - no_osm_id: '7631863167'
+        latitude_e7: -204173354
+        longitude_e7: -456625170
+        distancia_metros: 21499
+        na_borda: false
+        duracao_minutos: 47
+      - no_osm_id: '7631882888'
+        latitude_e7: -204579213
+        longitude_e7: -456526398
+        distancia_metros: 26866
+        na_borda: false
+        duracao_minutos: 61
+      - no_osm_id: '7631983833'
+        latitude_e7: -204329912
+        longitude_e7: -456803457
+        distancia_metros: 24238
+        na_borda: false
+        duracao_minutos: 53
+      - no_osm_id: '7631984122'
+        latitude_e7: -204375524
+        longitude_e7: -456673503
+        distancia_metros: 23910
+        na_borda: false
+        duracao_minutos: 53
+      - no_osm_id: '7637537760'
+        latitude_e7: -206440859
+        longitude_e7: -453618743
+        distancia_metros: 54825
+        na_borda: false
+        duracao_minutos: 75
+      - no_osm_id: '7655249129'
+        latitude_e7: -208234872
+        longitude_e7: -456898950
+        distancia_metros: 107105
+        na_borda: false
+        duracao_minutos: 173
+      - no_osm_id: '7669145432'
+        latitude_e7: -203726956
+        longitude_e7: -457150139
+        distancia_metros: 22250
+        na_borda: false
+        duracao_minutos: 48
+      - no_osm_id: '7669495863'
+        latitude_e7: -204139801
+        longitude_e7: -457313568
+        distancia_metros: 25079
+        na_borda: false
+        duracao_minutos: 50
+      - no_osm_id: '7669506707'
+        latitude_e7: -203980930
+        longitude_e7: -457013976
+        distancia_metros: 21224
+        na_borda: false
+        duracao_minutos: 44
+      - no_osm_id: '7672628182'
+        latitude_e7: -205750696
+        longitude_e7: -454800430
+        distancia_metros: 44897
+        na_borda: false
+        duracao_minutos: 84
+      - no_osm_id: '7672859439'
+        latitude_e7: -199529662
+        longitude_e7: -455811314
+        distancia_metros: 55874
+        na_borda: false
+        duracao_minutos: 77
+      - no_osm_id: '7673078150'
+        latitude_e7: -203816340
+        longitude_e7: -446688864
+        distancia_metros: 137249
+        na_borda: false
+        duracao_minutos: 157
+      - no_osm_id: '7675729832'
+        latitude_e7: -202373965
+        longitude_e7: -456593996
+        distancia_metros: 23110
+        na_borda: false
+        duracao_minutos: 37
+      - no_osm_id: '7676310421'
+        latitude_e7: -200655759
+        longitude_e7: -453920673
+        distancia_metros: 56807
+        na_borda: false
+        duracao_minutos: 74
+      - no_osm_id: '7679975176'
+        latitude_e7: -192805675
+        longitude_e7: -451604793
+        distancia_metros: 155113
+        na_borda: false
+        duracao_minutos: 181
+      - no_osm_id: '7690412042'
+        latitude_e7: -204109674
+        longitude_e7: -457178094
+        distancia_metros: 23466
+        na_borda: false
+        duracao_minutos: 47
+      - no_osm_id: '7691431674'
+        latitude_e7: -192019989
+        longitude_e7: -454671857
+        distancia_metros: 182598
+        na_borda: true
+        duracao_minutos: 202
+      - no_osm_id: '7698516194'
+        latitude_e7: -208778737
+        longitude_e7: -455110157
+        distancia_metros: 115514
+        na_borda: false
+        duracao_minutos: 146
+      - no_osm_id: '7723168266'
+        latitude_e7: -204790142
+        longitude_e7: -457759121
+        distancia_metros: 44849
+        na_borda: false
+        duracao_minutos: 61
+      - no_osm_id: '7795995194'
+        latitude_e7: -203773070
+        longitude_e7: -456975956
+        distancia_metros: 20233
+        na_borda: false
+        duracao_minutos: 43
+      - no_osm_id: '7796197899'
+        latitude_e7: -203571764
+        longitude_e7: -456640533
+        distancia_metros: 17912
+        na_borda: false
+        duracao_minutos: 37
+      - no_osm_id: '7796197927'
+        latitude_e7: -203655733
+        longitude_e7: -456595498
+        distancia_metros: 17331
+        na_borda: false
+        duracao_minutos: 36
+      - no_osm_id: '7796239646'
+        latitude_e7: -204019155
+        longitude_e7: -454817596
+        distancia_metros: 17744
+        na_borda: false
+        duracao_minutos: 35
+      - no_osm_id: '7796303348'
+        latitude_e7: -204106305
+        longitude_e7: -456579003
+        distancia_metros: 20548
+        na_borda: false
+        duracao_minutos: 45
+      - no_osm_id: '7796335859'
+        latitude_e7: -202652134
+        longitude_e7: -455887985
+        distancia_metros: 14858
+        na_borda: false
+        duracao_minutos: 28
+      - no_osm_id: '7796335865'
+        latitude_e7: -202590870
+        longitude_e7: -455991103
+        distancia_metros: 16131
+        na_borda: false
+        duracao_minutos: 30
+      - no_osm_id: '7800463131'
+        latitude_e7: -202599577
+        longitude_e7: -458952382
+        distancia_metros: 92080
+        na_borda: false
+        duracao_minutos: 118
+      - no_osm_id: '7800996935'
+        latitude_e7: -203846035
+        longitude_e7: -461842181
+        distancia_metros: 97437
+        na_borda: false
+        duracao_minutos: 122
+      - no_osm_id: '7803043932'
+        latitude_e7: -201605568
+        longitude_e7: -457243888
+        distancia_metros: 34466
+        na_borda: false
+        duracao_minutos: 50
+      - no_osm_id: '7804002086'
+        latitude_e7: -212726482
+        longitude_e7: -455036017
+        distancia_metros: 160195
+        na_borda: false
+        duracao_minutos: 199
+      - no_osm_id: '7806307924'
+        latitude_e7: -204508407
+        longitude_e7: -459944275
+        distancia_metros: 74725
+        na_borda: false
+        duracao_minutos: 92
+      - no_osm_id: '7819386576'
+        latitude_e7: -198026468
+        longitude_e7: -456746963
+        distancia_metros: 92483
+        na_borda: false
+        duracao_minutos: 126
+      - no_osm_id: '7819992013'
+        latitude_e7: -213309028
+        longitude_e7: -451703227
+        distancia_metros: 147548
+        na_borda: false
+        duracao_minutos: 177
+      - no_osm_id: '7839579626'
+        latitude_e7: -205315482
+        longitude_e7: -457077894
+        distancia_metros: 41564
+        na_borda: false
+        duracao_minutos: 65
+      - no_osm_id: '7848652474'
+        latitude_e7: -202726682
+        longitude_e7: -455761449
+        distancia_metros: 13299
+        na_borda: false
+        duracao_minutos: 27
+      - no_osm_id: '7860065134'
+        latitude_e7: -199224321
+        longitude_e7: -454618455
+        distancia_metros: 56964
+        na_borda: false
+        duracao_minutos: 74
+      - no_osm_id: '7860797341'
+        latitude_e7: -198941620
+        longitude_e7: -454478672
+        distancia_metros: 60561
+        na_borda: false
+        duracao_minutos: 78
+      - no_osm_id: '7871651721'
+        latitude_e7: -200376363
+        longitude_e7: -460243598
+        distancia_metros: 75095
+        na_borda: false
+        duracao_minutos: 97
+      - no_osm_id: '7926979117'
+        latitude_e7: -198549769
+        longitude_e7: -456339535
+        distancia_metros: 69039
+        na_borda: false
+        duracao_minutos: 108
+      - no_osm_id: '7931017636'
+        latitude_e7: -199481808
+        longitude_e7: -451841390
+        distancia_metros: 103799
+        na_borda: false
+        duracao_minutos: 146
+      - no_osm_id: '7933218874'
+        latitude_e7: -204031511
+        longitude_e7: -455603001
+        distancia_metros: 8659
+        na_borda: false
+        duracao_minutos: 24
+      - no_osm_id: '7933218878'
+        latitude_e7: -203907903
+        longitude_e7: -455380853
+        distancia_metros: 9375
+        na_borda: false
+        duracao_minutos: 25
+      - no_osm_id: '7954335900'
+        latitude_e7: -198053842
+        longitude_e7: -454673722
+        distancia_metros: 74256
+        na_borda: false
+        duracao_minutos: 102
+      - no_osm_id: '7962473930'
+        latitude_e7: -208682056
+        longitude_e7: -458246613
+        distancia_metros: 103228
+        na_borda: false
+        duracao_minutos: 151
+      - no_osm_id: '8003047074'
+        latitude_e7: -194828406
+        longitude_e7: -453003484
+        distancia_metros: 125217
+        na_borda: false
+        duracao_minutos: 151
+      - no_osm_id: '8003198832'
+        latitude_e7: -212377040
+        longitude_e7: -457616960
+        distancia_metros: 170266
+        na_borda: false
+        duracao_minutos: 210
+      - no_osm_id: '8080512069'
+        latitude_e7: -204592218
+        longitude_e7: -455204076
+        distancia_metros: 18618
+        na_borda: false
+        duracao_minutos: 37
+      - no_osm_id: '8096562192'
+        latitude_e7: -192287608
+        longitude_e7: -449933093
+        distancia_metros: 174725
+        na_borda: false
+        duracao_minutos: 200
+      - no_osm_id: '8099864854'
+        latitude_e7: -201243563
+        longitude_e7: -460214482
+        distancia_metros: 85890
+        na_borda: false
+        duracao_minutos: 121
+      - no_osm_id: '8105853019'
+        latitude_e7: -205314603
+        longitude_e7: -453852510
+        distancia_metros: 40678
+        na_borda: false
+        duracao_minutos: 60
+      - no_osm_id: '8133920525'
+        latitude_e7: -192891650
+        longitude_e7: -455532556
+        distancia_metros: 168126
+        na_borda: false
+        duracao_minutos: 186
+      - no_osm_id: '8205738584'
+        latitude_e7: -191514216
+        longitude_e7: -457181990
+        distancia_metros: 215121
+        na_borda: false
+        duracao_minutos: 246
+      - no_osm_id: '8428424920'
+        latitude_e7: -199054621
+        longitude_e7: -457313117
+        distancia_metros: 78617
+        na_borda: false
+        duracao_minutos: 107
+      - no_osm_id: '8686216107'
+        latitude_e7: -203408286
+        longitude_e7: -464849372
+        distancia_metros: 140078
+        na_borda: false
+        duracao_minutos: 194
+      - no_osm_id: '8977395680'
+        latitude_e7: -204262173
+        longitude_e7: -452524173
+        distancia_metros: 52119
+        na_borda: false
+        duracao_minutos: 99
+      - no_osm_id: '8977641553'
+        latitude_e7: -204225971
+        longitude_e7: -455574910
+        distancia_metros: 10852
+        na_borda: false
+        duracao_minutos: 27
+      - no_osm_id: '9393335318'
+        latitude_e7: -207762903
+        longitude_e7: -458284587
+        distancia_metros: 89567
+        na_borda: false
+        duracao_minutos: 129
+      - no_osm_id: '10298190594'
+        latitude_e7: -202279768
+        longitude_e7: -455623901
+        distancia_metros: 17654
+        na_borda: false
+        duracao_minutos: 32
+      - no_osm_id: '11064049579'
+        latitude_e7: -202308191
+        longitude_e7: -455818824
+        distancia_metros: 18642
+        na_borda: false
+        duracao_minutos: 41
+      - no_osm_id: '11201030701'
+        latitude_e7: -204719559
+        longitude_e7: -459516456
+        distancia_metros: 69844
+        na_borda: false
+        duracao_minutos: 84
+      - no_osm_id: '13570366186'
+        latitude_e7: -204707063
+        longitude_e7: -451232595
+        distancia_metros: 81709
+        na_borda: false
+        duracao_minutos: 98
+      - no_osm_id: '13841997595'
+        latitude_e7: -198027825
+        longitude_e7: -451344967
+        distancia_metros: 102690
+        na_borda: false
+        duracao_minutos: 123
+      versao: 3
   precomputados:
     total_escaladas: 29
     total_setores: 4
@@ -1019,7 +3929,7 @@ botoes:
         - **Contato/Informações:** @abrigobase
         - **Atualizações/Sugestões:** abrigobase@gmail.com
         - **Contribuição/Parceria:** Pix 37 99918-3634
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true
 arquivos_externos:

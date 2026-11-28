@@ -124,4 +124,3 @@ mapas:
     pontos_uids:
     - kTL9YPgRp1NRWE
 ---
-

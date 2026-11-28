@@ -103,12 +103,15 @@ def test_calculo_aditivo_entre_as_tres_etapas_por_ordens_de_grandeza() -> None:
     croqui.picos[0].url_google_maps = ""
 
     # Etapa 2: cumpre exatamente 3 tarefas de 100 pts (300 pts):
-    # 1) coordenadas_setores, 2) destaques_setores, 3) fotos_capa_setores
+    # 1) coordenadas_setores (estacionamento + destino em mapa_navegacao), 2) destaques_setores, 3) fotos_capa_setores
     setor = croqui.picos[0].setores_ou_grupos[0].setor.conteudo
-    setor.localizacao_estacionamento.latitude = -195000000
-    setor.localizacao_estacionamento.longitude = -435000000
-    setor.localizacao_escalada.latitude = -195001000
-    setor.localizacao_escalada.longitude = -435001000
+    nav = croqui.picos[0].mapa_navegacao.conteudo
+    est = nav.estacionamentos.add(nome="Estacionamento")
+    est.localizacao.latitude = -195000000
+    est.localizacao.longitude = -435000000
+    dest = nav.destinos.add(alvo_uid="uid_setor_00001")
+    dest.localizacao.latitude = -195001000
+    dest.localizacao.longitude = -435001000
     setor.caminho_imagem_capa = "imagens/capa_setor.webp"
     setor.escaladas[0].via_esportiva.destaque = True
 
@@ -263,21 +266,22 @@ def test_avaliacao_completa_todas_etapas_e_suporte_a_dicionario_e_disco(tmp_path
 
     setor = pico.setores_ou_grupos[0].setor.conteudo
     setor.caminho_imagem_capa = "imagens/capa.webp"
-    setor.localizacao_estacionamento.latitude = -195000000
-    setor.localizacao_estacionamento.longitude = -435000000
-    setor.localizacao_escalada.latitude = -195001000
-    setor.localizacao_escalada.longitude = -435001000
     setor.sinal_de_celular = True
     setor.amigavel_a_criancas = True
     setor.amigavel_a_bebes = False
-    trilha = setor.trilhas.add(
+    nav_p = pico.mapa_navegacao.conteudo
+    est_p = nav_p.estacionamentos.add(nome="Estacionamento")
+    est_p.localizacao.latitude = -195000000
+    est_p.localizacao.longitude = -435000000
+    dest_p = nav_p.destinos.add(alvo_uid="uid_setor_00001")
+    dest_p.localizacao.latitude = -195001000
+    dest_p.localizacao.longitude = -435001000
+    trilha = nav_p.trechos.add(
         nome="Trilha Principal",
-        descricao="Caminhada leve por 5 minutos.",
-        tempo_aproximacao="5 min",
+        modalidade=croqui_pb2.ModalidadeTrecho.TRILHA_FACIL,
     )
-    pt_trilha = trilha.pontos.add(nome="Início")
-    pt_trilha.localizacao.latitude = -195000000
-    pt_trilha.localizacao.longitude = -435000000
+    trilha.pontos.add(latitude=-195000000, longitude=-435000000)
+    trilha.pontos.add(latitude=-195001000, longitude=-435001000)
 
     # Ponto com LinhaTrajeto no mapa do setor
     ponto_mapa = setor.mapas[0].pontos_de_interesse[0]
@@ -339,6 +343,7 @@ nos:
                 "url_google_maps": "https://maps.google.com/?q=-19.5,-43.5",
                 "localizacao": {"latitude": -195000000, "longitude": -435000000},
                 "malha_estrada": {"caminho": "malha_estrada.yaml"},
+                "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
                 "chave_pix_manutencao": "pix@aresta.org",
                 "setores_ou_grupos": [
                     {
@@ -351,13 +356,38 @@ nos:
         ],
     }
     cache_md = {
+        "mapa_navegacao.yaml": (
+            {
+                "estacionamentos": [
+                    {
+                        "nome": "Estacionamento",
+                        "localizacao": {"latitude": -195000000, "longitude": -435000000},
+                    }
+                ],
+                "destinos": [
+                    {
+                        "alvo_uid": "uid_grupo_01",
+                        "localizacao": {"latitude": -195001000, "longitude": -435001000},
+                    }
+                ],
+                "trechos": [
+                    {
+                        "nome": "Trilha",
+                        "modalidade": "TRILHA_FACIL",
+                        "pontos": [
+                            {"latitude": -195000000, "longitude": -435000000},
+                            {"latitude": -195001000, "longitude": -435001000},
+                        ],
+                    }
+                ],
+            },
+            "",
+        ),
         "grupo_vale.md": (
             {
                 "uid": "uid_grupo_01",
                 "nome": "Vale Principal",
                 "caminho_imagem_capa": "imagens/grupo.webp",
-                "localizacao_estacionamento": {"latitude": -195000000, "longitude": -435000000},
-                "localizacao_escalada": {"latitude": -195001000, "longitude": -435001000},
                 "setores": ["setor_unico.md"],
             },
             "Descrição do grupo.",
@@ -368,7 +398,6 @@ nos:
                 "nome": "Setor Único",
                 "caminho_imagem_capa": "imagens/setor.webp",
                 "sinal_de_celular": True,
-                "trilhas": [{"nome": "Trilha", "tempo_aproximacao": "10 min"}],
                 "mapas": [
                     {
                         "caminho_imagem_mapa": "imagens/mapa.webp",
@@ -627,21 +656,16 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
         ),
     ]
 
-    # 2.1 Coordenadas dos setores desmembradas
-    assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_coordenadas_setores"].acoes[:2]] == [
-        (
-            "Adicionar estacionamento (Setor Museu)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/campo:localizacao_estacionamento",
-        ),
-        (
-            "Adicionar localização da parede (Setor Museu)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/campo:localizacao_escalada",
-        ),
+    # 2.1 Estacionamentos e destinos de setores na aba Navegação (1 pico -> omite nome do pico)
+    assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_coordenadas_setores"].acoes] == [
+        ("Adicionar estacionamento", "page:navegacao/pico:0"),
+        ("Mapear destinos de setores", "page:navegacao/pico:0"),
     ]
 
-    # 2.2 Trilhas -> Adicionar trilha em Setor Museu (/campo:trilhas)
-    assert t_e2["etapa2_trilhas_aproximacao"].acoes[0].rotulo == "Adicionar trilha em Setor Museu"
-    assert t_e2["etapa2_trilhas_aproximacao"].acoes[0].uri_contexto.endswith("/campo:trilhas")
+    # 2.2 Malha de trilhas conectada e sem conflitos -> page:navegacao/pico:0
+    assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_trilhas_aproximacao"].acoes] == [
+        ("Conectar trilhas na navegação", "page:navegacao/pico:0"),
+    ]
 
     # 2.3 Extensão e proteções (via esportiva)
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_extensao_protecoes_vias"].acoes] == [
@@ -768,10 +792,35 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
         "Mapear setores no Mapa Geral (Gruta da Lapinha)"
     )
     assert t_e1_m["etapa1_escaladas_no_mapa"].acoes[0].rotulo == ("Mapear escaladas em Setor Museu")
+    assert t_e2_m["etapa2_coordenadas_setores"].acoes[0].rotulo == (
+        "Adicionar estacionamento (Gruta da Lapinha)"
+    )
+    assert t_e2_m["etapa2_trilhas_aproximacao"].acoes[0].rotulo == (
+        "Conectar trilhas na navegação (Gruta da Lapinha)"
+    )
     assert t_e2_m["etapa2_videos_betas"].acoes[0].rotulo == "Adicionar vídeo de beta"
     assert t_e3_m["etapa3_associacao_pix"].acoes[0].rotulo == (
         "Adicionar associação (Gruta da Lapinha)"
     )
+
+    # Quando há conflito de waypoint aberto na malha conectada, etapa2_trilhas_aproximacao fica pendente
+    nav_conf = pico.mapa_navegacao.conteudo
+    e_c = nav_conf.estacionamentos.add(nome="Est")
+    e_c.localizacao.latitude, e_c.localizacao.longitude = -195000000, -435000000
+    d_c1 = nav_conf.destinos.add(alvo_uid="uid_setor_1")
+    d_c1.localizacao.latitude, d_c1.localizacao.longitude = -195001000, -435001000
+    d_c2 = nav_conf.destinos.add(alvo_uid="uid_setor_2")
+    d_c2.localizacao.latitude, d_c2.localizacao.longitude = -195001000, -435001000
+    tr_c = nav_conf.trechos.add(nome="T")
+    tr_c.pontos.add(latitude=-195000000, longitude=-435000000)
+    tr_c.pontos.add(latitude=-195001000, longitude=-435001000)
+    m_c = nav_conf.marcos.add(titulo="Bif")
+    m_c.localizacao.latitude, m_c.localizacao.longitude = -195000500, -435000500
+    m_c.variantes_conflito.add(arquivo_origem="1.gpx", titulo="A")
+    res_conf = avaliar_nota_qualidade_croqui(croqui)
+    t_tr_conf = {t.id_tarefa: t for t in res_conf.etapas[1].tarefas}["etapa2_trilhas_aproximacao"]
+    assert t_tr_conf.concluida is False
+    assert any("Resolver conflitos de waypoints" in a.rotulo for a in t_tr_conf.acoes)
 
 
 def test_etapa2_videos_betas_detecta_pendencias_em_curadoria_betas_e_vale_100_pontos() -> None:

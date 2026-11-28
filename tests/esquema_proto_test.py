@@ -231,3 +231,19 @@ def test_serializacao_desserializacao_uids() -> None:
     assert mapa_lido.referencias[0].alvo_uid == "p9Ab8CxY34cD56"
     assert list(mapa_lido.referencias[0].pontos_uids) == ["k1A2b3C4d5E6f7"]
     assert mapa_lido.referencias[0].escalada == "Via Teste"
+
+
+def test_ponto_destino_escalada_alvo_uid_sem_uid_proprio() -> None:
+    """Valida que PontoDestinoEscalada usa alvo_uid (INVISIVEL na UI) e não declara uid próprio."""
+    desc = croqui_pb2.PontoDestinoEscalada.DESCRIPTOR
+    assert desc.fields_by_name.get("uid") is None
+
+    campo_alvo = desc.fields_by_name.get("alvo_uid")
+    assert campo_alvo is not None
+    assert campo_alvo.number == 1
+    assert campo_alvo.type == descriptor.FieldDescriptor.TYPE_STRING
+    assert (
+        campo_alvo.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    )
+

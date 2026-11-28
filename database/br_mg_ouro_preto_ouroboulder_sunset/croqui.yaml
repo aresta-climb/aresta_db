@@ -20,6 +20,8 @@ picos:
     longitude: -435035650
   cidade: Ouro Preto
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: hknS4iyr6zfaaA
   texto: Capa
@@ -41,6 +43,6 @@ botoes:
   destino:
     secao_textual:
       caminho: responsabilidade_e_orientacoes.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true

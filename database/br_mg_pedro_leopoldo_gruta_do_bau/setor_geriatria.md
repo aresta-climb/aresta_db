@@ -297,6 +297,10 @@ escaladas:
     conquistadores:
     - Marco Durães
     - Roberto Lincoln
+  betas:
+  - url: https://instagram.com/p/DMI_4OXvVng
+    titulo: '@escaladagrutadobau | ♂️ Vlad mandando muito na “Pressão ...'
+    fonte: INSTAGRAM
 - uid: MfCNTF1ZCt9Wfm
   via_esportiva:
     nome: Menopausa
@@ -306,6 +310,13 @@ escaladas:
     conquistadores:
     - Marco Durães
     - Roberto Lincoln
+  betas:
+  - url: https://youtube.com/watch?v=mKJ-_0AaCZg
+    titulo: Meu Primeiro 7B! | Menopausa na Gruta do Baú em Pedro Leopoldo - MG
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=Usc7yDEbSeY
+    titulo: 'Via Menopausa-7b. Gruta do Baú/MG #climbing #escaladaesportiva'
+    fonte: YOUTUBE
 - uid: S8L0hnX8r7lgDV
   via_esportiva:
     nome: Andropausa

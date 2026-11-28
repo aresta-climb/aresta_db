@@ -2275,6 +2275,36 @@ def compilar_croqui(
                     if isinstance(lido_me, dict):
                         me["conteudo"] = lido_me
                         del me["caminho"]
+        if "mapa_navegacao" in pico:
+            mn = pico["mapa_navegacao"]
+            if isinstance(mn, dict) and "caminho" in mn:
+                yaml_mn_path = pico_path / mn["caminho"]
+                chave_mn = _chave_cache_md(yaml_mn_path, pico_path)
+                if cache_md_memoria is not None and chave_mn in cache_md_memoria:
+                    dados_mn, _ = cache_md_memoria[chave_mn]
+                    if isinstance(dados_mn, dict):
+                        mn["conteudo"] = copy.deepcopy(dados_mn)
+                        del mn["caminho"]
+                elif yaml_mn_path.exists():
+                    lido_mn = carregar_yaml(yaml_mn_path.read_text(encoding="utf-8"))
+                    if isinstance(lido_mn, dict):
+                        mn["conteudo"] = lido_mn
+                        del mn["caminho"]
+            if isinstance(mn, dict) and isinstance(mn.get("conteudo"), dict):
+                bv = mn["conteudo"].get("base_vetorial")
+                if isinstance(bv, dict) and "caminho" in bv:
+                    yaml_bv_path = pico_path / bv["caminho"]
+                    chave_bv = _chave_cache_md(yaml_bv_path, pico_path)
+                    if cache_md_memoria is not None and chave_bv in cache_md_memoria:
+                        dados_bv, _ = cache_md_memoria[chave_bv]
+                        if isinstance(dados_bv, dict):
+                            bv["conteudo"] = copy.deepcopy(dados_bv)
+                            del bv["caminho"]
+                    elif yaml_bv_path.exists():
+                        lido_bv = carregar_yaml(yaml_bv_path.read_text(encoding="utf-8"))
+                        if isinstance(lido_bv, dict):
+                            bv["conteudo"] = lido_bv
+                            del bv["caminho"]
 
     # 2.5.1. Inspeciona curadoria_betas (emite AVISO para pendências e valida antes de limpar)
     cb_raw = croqui_data.get("curadoria_betas")

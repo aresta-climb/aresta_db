@@ -34,6 +34,8 @@ picos:
     longitude: -434401570
   cidade: Conceição do Mato Dentro
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: hjxudqiZogE6MK
   texto: Capa
@@ -50,7 +52,7 @@ botoes:
   destino:
     secao_textual:
       caminho: secao_rupestre.md
-ultima_migracao: 5
+ultima_migracao: 6
 revisado_manualmente: true
 revisado_bounding_circle: true
 publicar_croqui: true

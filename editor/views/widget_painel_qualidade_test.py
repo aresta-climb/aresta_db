@@ -142,21 +142,22 @@ def test_cascata_automatica_etapas_1_2_3_e_publicacao_via_undo_redo(qtbot) -> No
     pico = croqui.picos[0]
     setor = pico.setores_ou_grupos[0].setor.conteudo
     setor.caminho_imagem_capa = "imagens/capa.webp"
-    setor.localizacao_estacionamento.latitude = -195000000
-    setor.localizacao_estacionamento.longitude = -435000000
-    setor.localizacao_escalada.latitude = -195001000
-    setor.localizacao_escalada.longitude = -435001000
     setor.sinal_de_celular = True
     setor.amigavel_a_criancas = True
     setor.amigavel_a_bebes = False
-    trilha = setor.trilhas.add(
+    nav = pico.mapa_navegacao.conteudo
+    est = nav.estacionamentos.add(nome="Estacionamento")
+    est.localizacao.latitude = -195000000
+    est.localizacao.longitude = -435000000
+    dest = nav.destinos.add(alvo_uid="uid_setor_00001")
+    dest.localizacao.latitude = -195001000
+    dest.localizacao.longitude = -435001000
+    trilha = nav.trechos.add(
         nome="Trilha Principal",
-        descricao="Caminhada leve por 5 minutos.",
-        tempo_aproximacao="5 min",
+        modalidade=croqui_pb2.ModalidadeTrecho.TRILHA_FACIL,
     )
-    pt_trilha = trilha.pontos.add(nome="Início")
-    pt_trilha.localizacao.latitude = -195000000
-    pt_trilha.localizacao.longitude = -435000000
+    trilha.pontos.add(latitude=-195000000, longitude=-435000000)
+    trilha.pontos.add(latitude=-195001000, longitude=-435001000)
 
     ponto_mapa = setor.mapas[0].pontos_de_interesse[0]
     ponto_mapa.ClearField("circulo")

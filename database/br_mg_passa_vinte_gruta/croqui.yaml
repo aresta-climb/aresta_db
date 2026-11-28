@@ -37,6 +37,8 @@ picos:
   mapas_gerais:
     caminho: mapas_gerais.md
   cidade: Passa Vinte
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: H3jXZ6DqLBjwAC
   texto: Capa
@@ -63,4 +65,4 @@ botoes:
   destino:
     secao_textual:
       caminho: contatos.md
-ultima_migracao: 5
+ultima_migracao: 6

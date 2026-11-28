@@ -238,6 +238,17 @@ def test_contrato_editor_serializacao_sem_vazamento_extensoes_shadow_state(qapp,
         ArquivoMarkdown.ext_metadados_arquivo
     ].dados_json_originais = "# Info"
 
+    # Mapa de navegação com caminho e extensão de shadow state
+    from aresta_api.proto.generated.croqui_pb2 import ArquivoMapaNavegacao
+
+    pico.mapa_navegacao.caminho = "mapa_navegacao.yaml"
+    pico.mapa_navegacao.Extensions[
+        ArquivoMapaNavegacao.ext_metadados_arquivo
+    ].caminho_original = "mapa_navegacao.yaml"
+    pico.mapa_navegacao.Extensions[
+        ArquivoMapaNavegacao.ext_metadados_arquivo
+    ].dados_json_originais = '{"trechos": []}'
+
     pasta_destino = tmp_path / "croqui_vazamento"
     pasta_destino.mkdir()
 

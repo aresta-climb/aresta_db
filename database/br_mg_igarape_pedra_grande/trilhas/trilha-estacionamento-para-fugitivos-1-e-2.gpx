@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx creator="Wikiloc - https://www.wikiloc.com" version="1.1" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>Wikiloc - Setores Fugitivos 1 e 2 - Pedra Grande - Igarapé - MG</name>
+    <author>
+      <name>Renato Utsch</name>
+      <link href="https://www.wikiloc.com/wikiloc/user.do?id=12609229">
+        <text>Renato Utsch on Wikiloc</text>
+      </link>
+    </author>
+    <link href="https://www.wikiloc.com/rock-climbing-trails/trilha-estacionamento-para-fugitivos-1-e-2-169742661">
+      <text>Setores Fugitivos 1 e 2 - Pedra Grande - Igarapé - MG on Wikiloc</text>
+    </link>
+    <time>2024-05-05T13:25:31.577Z</time>
+  </metadata>
+  <wpt lat="-20.117544" lon="-44.359544">
+    <ele>1084.5</ele>
+    <time>2024-05-05T13:21:44.578Z</time>
+    <name>Entrada trilha</name>
+    <cmt></cmt>
+    <desc></desc>
+  </wpt>
+  <wpt lat="-20.117145" lon="-44.359592">
+    <ele>1089.0</ele>
+    <time>2024-05-05T13:23:17.578Z</time>
+    <name>Fugitivos 1</name>
+    <cmt></cmt>
+    <desc></desc>
+  </wpt>
+  <wpt lat="-20.116942" lon="-44.359613">
+    <ele>1086.1</ele>
+    <time>2024-05-05T13:26:58.575Z</time>
+    <name>Fugitivos 2</name>
+    <cmt></cmt>
+    <desc></desc>
+  </wpt>
+  <trk>
+    <name>Setores Fugitivos 1 e 2 - Pedra Grande - Igarapé - MG - Wikiloc</name>
+    <cmt>Trilha estacionamento para setores de boulder fugitivos 1 e 2.</cmt>
+    <desc>Trilha estacionamento para setores de boulder fugitivos 1 e 2.</desc>
+    <trkseg>
+      <trkpt lat="-20.117631" lon="-44.359336">
+        <ele>1090.556</ele>
+        <time>2024-05-05T13:21:03.521Z</time>
+      </trkpt>
+      <trkpt lat="-20.117606" lon="-44.359390">
+        <ele>1090.559</ele>
+        <time>2024-05-05T13:21:06.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117544" lon="-44.359544">
+        <ele>1090.514</ele>
+        <time>2024-05-05T13:21:19.038Z</time>
+      </trkpt>
+      <trkpt lat="-20.117505" lon="-44.359518">
+        <ele>1091.409</ele>
+        <time>2024-05-05T13:22:17.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117461" lon="-44.359531">
+        <ele>1091.456</ele>
+        <time>2024-05-05T13:22:24.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117418" lon="-44.359552">
+        <ele>1091.351</ele>
+        <time>2024-05-05T13:22:31.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117370" lon="-44.359549">
+        <ele>1091.224</ele>
+        <time>2024-05-05T13:22:35.577Z</time>
+      </trkpt>
+      <trkpt lat="-20.117329" lon="-44.359528">
+        <ele>1090.832</ele>
+        <time>2024-05-05T13:22:39.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117284" lon="-44.359538">
+        <ele>1090.669</ele>
+        <time>2024-05-05T13:22:43.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117234" lon="-44.359546">
+        <ele>1090.067</ele>
+        <time>2024-05-05T13:22:49.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117190" lon="-44.359571">
+        <ele>1089.681</ele>
+        <time>2024-05-05T13:22:58.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117144" lon="-44.359593">
+        <ele>1089.061</ele>
+        <time>2024-05-05T13:23:04.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117098" lon="-44.359590">
+        <ele>1088.386</ele>
+        <time>2024-05-05T13:23:20.578Z</time>
+      </trkpt>
+      <trkpt lat="-20.117077" lon="-44.359540">
+        <ele>1085.461</ele>
+        <time>2024-05-05T13:24:09.577Z</time>
+      </trkpt>
+      <trkpt lat="-20.117062" lon="-44.359489">
+        <ele>1085.421</ele>
+        <time>2024-05-05T13:24:17.577Z</time>
+      </trkpt>
+      <trkpt lat="-20.117016" lon="-44.359461">
+        <ele>1085.413</ele>
+        <time>2024-05-05T13:24:37.577Z</time>
+      </trkpt>
+      <trkpt lat="-20.117041" lon="-44.359502">
+        <ele>1085.309</ele>
+        <time>2024-05-05T13:24:51.577Z</time>
+      </trkpt>
+      <trkpt lat="-20.117016" lon="-44.359546">
+        <ele>1085.357</ele>
+        <time>2024-05-05T13:25:05.577Z</time>
+      </trkpt>
+      <trkpt lat="-20.117031" lon="-44.359594">
+        <ele>1085.362</ele>
+        <time>2024-05-05T13:25:08.577Z</time>
+      </trkpt>
+      <trkpt lat="-20.116983" lon="-44.359588">
+        <ele>1085.555</ele>
+        <time>2024-05-05T13:25:23.577Z</time>
+      </trkpt>
+      <trkpt lat="-20.116941" lon="-44.359614">
+        <ele>1086.233</ele>
+        <time>2024-05-05T13:25:31.577Z</time>
+      </trkpt>
+    </trkseg>
+  </trk></gpx>

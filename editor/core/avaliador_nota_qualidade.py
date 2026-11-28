@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from google.protobuf.json_format import MessageToDict
+from google.protobuf.json_format import MessageToDict, ParseDict
 from google.protobuf.message import Message
 
 
@@ -81,6 +81,7 @@ class _InfoSetor:
     dados_grupo_pai: dict[str, Any] | None
     uri_dados: str
     uri_mapa: str
+    indice_pico: int = 0
 
 
 @dataclass(frozen=True)
@@ -185,6 +186,23 @@ def _avaliar_estado_malha_estrada_pico(
 
     versao = int(malha_conteudo.get("versao") or 0)
     return "atualizada" if versao >= VERSAO_ATUAL_MALHA_ESTRADA else "versao_antiga"
+
+
+def _carregar_mapa_navegacao_pico_proto(
+    pico: Mapping[str, Any],
+    croqui_path: Path | None,
+    cache_md: Mapping[str, tuple[dict[str, Any] | None, str]] | None,
+) -> Any:
+    """Resolve `pico.mapa_navegacao` (inline ou YAML externo) em instância `MapaNavegacaoPico`."""
+    from aresta_api.proto.generated import croqui_pb2
+
+    mapa_pb = croqui_pb2.MapaNavegacaoPico()
+    nav_dict = _resolver_arquivo_md(pico.get("mapa_navegacao"), croqui_path, cache_md)
+    if nav_dict:
+        nav_limpo = dict(nav_dict)
+        nav_limpo.pop("base_vetorial", None)
+        ParseDict(nav_limpo, mapa_pb, ignore_unknown_fields=True)
+    return mapa_pb
 
 
 def _coordenada_valida(coord: Any) -> bool:
@@ -398,6 +416,7 @@ def avaliar_nota_qualidade_croqui(
                         dados_grupo_pai=None,
                         uri_dados=uri_sg_dados,
                         uri_mapa=uri_s_mapa,
+                        indice_pico=p_idx,
                     )
                 )
             elif "grupo" in sg:
@@ -441,6 +460,7 @@ def avaliar_nota_qualidade_croqui(
                             dados_grupo_pai=grupo_dict,
                             uri_dados=uri_sub_dados,
                             uri_mapa=uri_sub_mapa,
+                            indice_pico=p_idx,
                         )
                     )
         itens_topo_por_pico.append((p_idx, itens_topo))
@@ -864,43 +884,79 @@ def avaliar_nota_qualidade_croqui(
     # =========================================================================
     # ETAPA 2: Qualidade, Navegação Offline e Segurança (100 pontos cada)
     # =========================================================================
+    from geoespacial.validador_navegacao import validar_mapa_navegacao_pico
 
-    # 2.1 Coordenadas de estacionamento e escalada nos setores/grupos (>= 90%)
+    est_ok_por_pico: list[bool] = []
+    destinos_uids_por_pico: list[set[str]] = []
+    conectados_uids_por_pico: list[set[str]] = []
+    conflitos_por_pico: list[int] = []
+
+    for pico_nav in picos_raw:
+        mapa_nav_pb = _carregar_mapa_navegacao_pico_proto(pico_nav, croqui_path, cache_md)
+        tem_est = any(
+            e.localizacao.latitude != 0 and e.localizacao.longitude != 0
+            for e in mapa_nav_pb.estacionamentos
+        )
+        uids_dest_validos = {
+            d.alvo_uid.strip()
+            for d in mapa_nav_pb.destinos
+            if d.alvo_uid.strip()
+            and d.localizacao.latitude != 0
+            and d.localizacao.longitude != 0
+        }
+        rel_nav = validar_mapa_navegacao_pico(mapa_nav_pb)
+        tem_trecho = any(len(tr.pontos) >= 2 for tr in mapa_nav_pb.trechos)
+        est_ok_por_pico.append(tem_est)
+        destinos_uids_por_pico.append(uids_dest_validos)
+        conectados_uids_por_pico.append(
+            set(rel_nav.destinos_conectados_uids) if tem_trecho else set()
+        )
+        conflitos_por_pico.append(rel_nav.total_conflitos_abertos)
+
+    # 2.1 Estacionamentos e destinos posicionados em Pico.mapa_navegacao (>= 90%)
     setores_com_coord = 0
-    acoes_coord_setor: list[AcaoTarefaQualidade] = []
+    faltou_dest_pico: set[int] = set()
     for s_info in setores_info:
-        est_ok = _coordenada_valida(s_info.dados.get("localizacao_estacionamento")) or (
-            s_info.dados_grupo_pai is not None
-            and _coordenada_valida(s_info.dados_grupo_pai.get("localizacao_estacionamento"))
+        p_i = s_info.indice_pico
+        uid_grp = (
+            str(s_info.dados_grupo_pai.get("uid") or "").strip()
+            if s_info.dados_grupo_pai is not None
+            else ""
         )
-        esc_ok = _coordenada_valida(s_info.dados.get("localizacao_escalada")) or (
-            s_info.dados_grupo_pai is not None
-            and _coordenada_valida(s_info.dados_grupo_pai.get("localizacao_escalada"))
+        est_ok = est_ok_por_pico[p_i]
+        dest_ok = bool(
+            (s_info.uid and s_info.uid in destinos_uids_por_pico[p_i])
+            or (uid_grp and uid_grp in destinos_uids_por_pico[p_i])
         )
-        if est_ok and esc_ok:
+        if est_ok and dest_ok:
             setores_com_coord += 1
-        else:
-            if not est_ok:
-                acoes_coord_setor.append(
-                    AcaoTarefaQualidade(
-                        f"Adicionar estacionamento ({s_info.nome})",
-                        f"{s_info.uri_dados}/campo:localizacao_estacionamento",
-                    )
-                )
-            if not esc_ok:
-                acoes_coord_setor.append(
-                    AcaoTarefaQualidade(
-                        f"Adicionar localização da parede ({s_info.nome})",
-                        f"{s_info.uri_dados}/campo:localizacao_escalada",
-                    )
-                )
+        elif not dest_ok:
+            faltou_dest_pico.add(p_i)
+
+    acoes_coord_setor: list[AcaoTarefaQualidade] = []
+    for p_idx, pico in enumerate(picos_raw):
+        nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
+        sufixo_p = f" ({nome_p})" if multiplos_picos else ""
+        uri_nav = f"page:navegacao/pico:{p_idx}"
+        if not est_ok_por_pico[p_idx]:
+            acoes_coord_setor.append(
+                AcaoTarefaQualidade(f"Adicionar estacionamento{sufixo_p}", uri_nav)
+            )
+        if p_idx in faltou_dest_pico:
+            acoes_coord_setor.append(
+                AcaoTarefaQualidade(f"Mapear destinos de setores{sufixo_p}", uri_nav)
+            )
+    if not tem_picos:
+        acoes_coord_setor.append(
+            AcaoTarefaQualidade("Adicionar pico", "page:dados/node:root/node:Croqui/campo:picos")
+        )
     pts_cs, conc_cs = _pontuar_cobertura(
         setores_com_coord, len(setores_info), 100, meta=0.90, possui_estrutura_base=tem_setores
     )
     t2_coord_setores = TarefaQualidade(
         id_tarefa="etapa2_coordenadas_setores",
-        titulo="Coordenadas de estacionamento e escalada nos setores",
-        descricao="Preencher coordenadas de estacionamento e da parede em pelo menos 90% dos setores.",
+        titulo="Estacionamentos e destinos nos setores",
+        descricao="Posicionar estacionamento(s) e destinos de pelo menos 90% dos setores/grupos na aba Navegação.",
         etapa=2,
         pontos_obtidos=pts_cs,
         pontos_maximos=100,
@@ -910,33 +966,48 @@ def avaliar_nota_qualidade_croqui(
         acoes=() if conc_cs else tuple(acoes_coord_setor[:3]),
     )
 
-    # 2.2 Trilhas de aproximação nos setores (>= 90%)
+    # 2.2 Malha de trilhas conectada e sem conflitos de waypoints abertos (>= 90%)
     setores_com_trilha = 0
-    acoes_trilhas: list[AcaoTarefaQualidade] = []
+    faltou_conexao_pico: set[int] = set()
     for s_info in setores_info:
-        trilhas = [t for t in (s_info.dados.get("trilhas") or []) if isinstance(t, Mapping)]
-        tem_trilha_valida = any(
-            bool(str(t.get("nome") or "").strip())
-            or bool(str(t.get("descricao") or "").strip())
-            or bool(str(t.get("tempo_aproximacao") or "").strip())
-            or bool(t.get("pontos"))
-            for t in trilhas
+        p_i = s_info.indice_pico
+        uid_grp = (
+            str(s_info.dados_grupo_pai.get("uid") or "").strip()
+            if s_info.dados_grupo_pai is not None
+            else ""
         )
-        if tem_trilha_valida:
+        conectado = bool(
+            (s_info.uid and s_info.uid in conectados_uids_por_pico[p_i])
+            or (uid_grp and uid_grp in conectados_uids_por_pico[p_i])
+        )
+        if conectado:
             setores_com_trilha += 1
         else:
+            faltou_conexao_pico.add(p_i)
+
+    acoes_trilhas: list[AcaoTarefaQualidade] = []
+    for p_idx, pico in enumerate(picos_raw):
+        nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
+        sufixo_p = f" ({nome_p})" if multiplos_picos else ""
+        uri_nav = f"page:navegacao/pico:{p_idx}"
+        if conflitos_por_pico[p_idx] > 0:
             acoes_trilhas.append(
-                AcaoTarefaQualidade(
-                    f"Adicionar trilha em {s_info.nome}", f"{s_info.uri_dados}/campo:trilhas"
-                )
+                AcaoTarefaQualidade(f"Resolver conflitos de waypoints{sufixo_p}", uri_nav)
+            )
+        if p_idx in faltou_conexao_pico or not tem_setores:
+            acoes_trilhas.append(
+                AcaoTarefaQualidade(f"Conectar trilhas na navegação{sufixo_p}", uri_nav)
             )
     pts_tr, conc_tr = _pontuar_cobertura(
         setores_com_trilha, len(setores_info), 100, meta=0.90, possui_estrutura_base=tem_setores
     )
+    if sum(conflitos_por_pico) > 0:
+        conc_tr = False
+        pts_tr = min(pts_tr, 50)
     t2_trilhas = TarefaQualidade(
         id_tarefa="etapa2_trilhas_aproximacao",
-        titulo="Trilhas de aproximação nos setores",
-        descricao="Cadastrar trilha de aproximação (tempo de caminhada, descrição ou pontos) nos setores.",
+        titulo="Malha de trilhas conectada e sem conflitos",
+        descricao="Conectar os destinos dos setores ao estacionamento por trilhas sem conflitos de waypoints em aberto.",
         etapa=2,
         pontos_obtidos=pts_tr,
         pontos_maximos=100,

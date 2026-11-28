@@ -127,6 +127,11 @@ escaladas:
     nome: Oleoduto
     dificuldade: BR_6SUP
     quantidade_protecoes_intermediarias: 5
+  betas:
+  - url: https://facebook.com/ge7escalada/posts/uma-das-mais-novas-vias-do-setor-death-horse-é-a-via-oleoduto-graduada-em-6º-e-t/1669790399722433
+    titulo: GE7 - Grupo de Escalada de Sete Lagoas/MG - Via Oleoduto (Setor Death
+      Horse)
+    fonte: FACEBOOK
 - uid: dH4LXtWZx6qini
   via_esportiva:
     nome: Território Demarcado

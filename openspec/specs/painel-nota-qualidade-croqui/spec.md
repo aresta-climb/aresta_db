@@ -56,11 +56,15 @@ O sistema SHALL avaliar na Etapa 1 (`1000` pontos cada), nesta ordem: (1) Identi
 - **THEN** a tarefa `etapa1_malha_estrada_picos` SHALL figurar na 3ª posição (`1.3 Malha Estrada`), imediatamente após `etapa1_localizacao_picos` (`1.2 Localização e Maps`), mantendo as colunas subsequentes numeradas sequencialmente de `1.4` a `1.8`.
 
 ### Requirement: Critérios da Etapa 2 e Etapa 3
-O sistema SHALL avaliar na Etapa 2 (`100` pontos cada): coordenadas de estacionamento e escalada nos setores/grupos ($\ge 90\%$), trilhas de aproximação, extensão e proteções nas vias encordadas ($\ge 90\%$), traçados vetoriais (`LinhaTrajeto`) ou desenhos extraídos nos mapas, destaques nos setores, descrições/betas nas escaladas ($\ge 50\%$), fotos de capa nos setores/grupos ($\ge 90\%$) e vídeos de beta vinculados às escaladas sem candidatos pendentes em `curadoria_betas` (`betas_nao_scorados` e `betas_nao_revisados`). Na Etapa 3 (`10` pontos cada), SHALL avaliar créditos, conquistadores/data de abertura, tipo de parede, indicadores de família/celular, associação/Pix e flags de revisão.
+O sistema SHALL avaliar na Etapa 2 (`100` pontos cada): estacionamentos e destinos posicionados ($\ge 90\%$) em `Pico.mapa_navegacao`, malha de trilhas conectada sem setores ilhados nem conflitos de waypoints abertos, extensão/proteções ($\ge 90\%$), traçados vetoriais, destaques, descrições ($\ge 50\%$), capas ($\ge 90\%$) e betas sem pendências em `curadoria_betas`. Na Etapa 3 (`10` pontos cada), SHALL avaliar créditos, abertura, parede, família/celular, associação/Pix e revisão.
 
 #### Scenario: Avaliação completa das Etapas 2 e 3
-- **WHEN** um croqui preenche gradualmente coordenadas de setores, trilhas, fichas técnicas de vias, vídeos de beta sem pendências de curadoria, créditos e conquistadores
+- **WHEN** um croqui preenche gradualmente o grafo de navegação do pico (estacionamentos, destinos de setores conectados e trilhas sem conflitos), fichas técnicas de vias, vídeos de beta sem pendências de curadoria, créditos e conquistadores
 - **THEN** cada critério das Etapas 2 e 3 SHALL somar até `100` e `10` pontos respectivamente à `nota_qualidade` total.
+
+#### Scenario: Detecção de conflitos de waypoints ou setores desconectados na Etapa 2
+- **WHEN** `Pico.mapa_navegacao` possui waypoints com conflito de texto aberto ou setores com destino desconectado de qualquer `EstacionamentoPico`
+- **THEN** a tarefa de trilhas e conectividade de navegação da Etapa 2 (`100` pontos) SHALL constar como pendente e exibir ação rápida direcionada para `"page:navegacao"`.
 
 #### Scenario: Detecção de betas pendentes em curadoria_betas na Etapa 2
 - **WHEN** um croqui possui vídeos de beta aprovados nas escaladas, mas ainda possui candidatos em `betas_nao_scorados` ou `betas_nao_revisados` dentro de `curadoria_betas`
@@ -79,9 +83,9 @@ A página "Painel" SHALL exibir as três etapas em seções colapsáveis (expand
 - **THEN** as Etapas 1 e 2 SHALL apresentar-se recolhidas e a Etapa 3 SHALL apresentar-se expandida.
 
 ### Requirement: Ações Rápidas de Navegação Direta por Tarefa
-Cada tarefa pendente exibida no Painel SHALL informar o ganho potencial de pontos (ex: `+500 pts`) e disponibilizar botões de ação rápida com verbos imperativos diretos (sem o prefixo `"Ir para: "`) que emitam a URI de contexto correspondente (`ContextoUIPath`), incluindo o sufixo `/campo:<nome_campo>` quando a pendência referir-se a um campo ou seção específica do formulário na aba "Dados", ou apontando para o mapa/aba correspondente nas abas "Mapas" e "Betas".
-- **Desmembramento por Campo Pendente**: Quando uma tarefa avaliar múltiplos campos independentes de uma mesma entidade (como `nome`, `descricao` e `caminho_thumbnail` no croqui; `localizacao` e `url_google_maps` nos picos; `localizacao_estacionamento` e `localizacao_escalada` nos setores; extensão e proteções nas vias; associação e chave Pix nos picos; ou `revisado_manualmente` e `revisado_bounding_circle` no croqui), o avaliador SHALL gerar uma ação específica para cada campo efetivamente pendente com o respectivo sufixo `/campo:<nome_campo>`. Quando apenas `url_google_maps` estiver pendente no pico, a tarefa `etapa1_localizacao_picos` SHALL exibir apenas `"Adicionar link Google Maps"`.
-- **Omissão do Nome do Pico em Croqui de Pico Único**: Nas tarefas avaliadas por pico (localização/Google Maps, instruções de acesso, Mapa Geral, malha de pontos de estrada e associação/Pix), os rótulos das ações SHALL omitir o sufixo `(<Nome do Pico>)` quando o croqui possuir apenas 1 pico cadastrado (ex: `"Adicionar localização"`, `"Adicionar link Google Maps"`, `"Gerar mapa de pontos"`), e SHALL incluir `(<Nome do Pico>)` quando o croqui possuir 2 ou mais picos.
+Cada tarefa pendente exibida no Painel SHALL informar o ganho potencial de pontos (ex: `+500 pts`) e disponibilizar botões de ação rápida com verbos imperativos diretos (sem o prefixo `"Ir para: "`) que emitam a URI de contexto correspondente (`ContextoUIPath`), incluindo o sufixo `/campo:<nome_campo>` quando a pendência referir-se a um campo ou seção específica do formulário na aba "Dados", ou apontando para o mapa/aba correspondente nas abas "Mapas", "Navegação" e "Betas".
+- **Desmembramento por Campo Pendente**: Quando uma tarefa avaliar múltiplos campos independentes de uma mesma entidade (como `nome`, `descricao` e `caminho_thumbnail` no croqui; `localizacao` e `url_google_maps` nos picos; extensão e proteções nas vias; associação e chave Pix nos picos; ou `revisado_manualmente` e `revisado_bounding_circle` no croqui), o avaliador SHALL gerar uma ação específica para cada campo efetivamente pendente com o respectivo sufixo `/campo:<nome_campo>`. Quando apenas `url_google_maps` estiver pendente no pico, a tarefa `etapa1_localizacao_picos` SHALL exibir apenas `"Adicionar link Google Maps"`.
+- **Omissão do Nome do Pico em Croqui de Pico Único**: Nas tarefas avaliadas por pico (localização/Google Maps, instruções de acesso, Mapa Geral, malha de pontos de estrada, navegação do pico e associação/Pix), os rótulos das ações SHALL omitir o sufixo `(<Nome do Pico>)` quando o croqui possuir apenas 1 pico cadastrado (ex: `"Adicionar localização"`, `"Adicionar link Google Maps"`, `"Gerar mapa de pontos"`, `"Mapear navegação"`), e SHALL incluir `(<Nome do Pico>)` quando o croqui possuir 2 ou mais picos.
 - **Navegação ao Campo de Destaque em Setores**: Na tarefa de escaladas de destaque nos setores (Etapa 2), quando um setor com escaladas não possuir nenhuma escalada marcada como destaque, a ação rápida SHALL apontar diretamente para o campo `destaque` da primeira escalada do setor (`.../expando:escaladas/item:0/campo:destaque`).
 
 #### Scenario: Ações desmembradas de localização e Google Maps em croqui com um único pico
@@ -97,8 +101,12 @@ Cada tarefa pendente exibida no Painel SHALL informar o ganho potencial de ponto
 - **THEN** o Painel SHALL emitir a URI `page:dados/node:root/node:Croqui/expando:picos/item:<idx>/campo:malha_estrada` para que a aba "Dados" role até o card `localizacao` do pico e foque diretamente no botão `"Gerar Mapa de Pontos"`.
 
 #### Scenario: Clique em ação rápida para editar setor na aba Dados
-- **WHEN** o usuário clica no botão `"Adicionar estacionamento (Setor Principal)"` de uma tarefa da Etapa 2
-- **THEN** o editor SHALL alternar para a aba "Dados", selecionar o nó do setor na árvore e posicionar o formulário com scroll e foco diretamente no campo `localizacao_estacionamento`.
+- **WHEN** o usuário clica no botão `"Adicionar foto de capa (Setor Principal)"` de uma tarefa da Etapa 2
+- **THEN** o editor SHALL alternar para a aba "Dados", selecionar o nó do setor na árvore e posicionar o formulário com scroll e foco diretamente no campo `caminho_imagem_capa`.
+
+#### Scenario: Clique em ação rápida para mapear destinos ou trilhas na aba Navegação
+- **WHEN** o usuário clica no botão de ação rápida de uma tarefa de estacionamento, destino de setor ou conflito de trilha da Etapa 2
+- **THEN** o editor SHALL alternar para a aba `"Navegação"` (`page:navegacao/pico:<idx>`) selecionando o respectivo pico para edição imediata no mapa geográfico.
 
 #### Scenario: Clique em ação rápida para escolher destaque em um setor
 - **WHEN** um setor possui escaladas cadastradas mas nenhuma marcada com `destaque = true` e o usuário aciona o botão `"Escolher destaque em <Setor>"`

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import contextlib
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -130,6 +131,7 @@ class PaginaDados(PaginaBase):
         super().__init__("Dados", parent, criar_placeholder=False)
         self._editor_dados: Any | None = None
         self._dados_pendentes: tuple[CroquiModel, CroquiController] | None = None
+        self._foco_pendente_conectado: bool = False
 
     def tem_editor_instanciado(self) -> bool:
         return self._editor_dados is not None
@@ -140,6 +142,10 @@ class PaginaDados(PaginaBase):
             from editor.views.widget_editor_dados import WidgetEditorDados
 
             model, controller = self._dados_pendentes
+            if self._foco_pendente_conectado:
+                with contextlib.suppress(RuntimeError, TypeError):
+                    model.foco_requisitado.disconnect(self._ao_foco_pendente_requisitado)
+                self._foco_pendente_conectado = False
             self._editor_dados = WidgetEditorDados(model, controller, parent=self)
             layout = self.layout()
             if layout:
@@ -151,8 +157,15 @@ class PaginaDados(PaginaBase):
         return self.garantir_editor_criado()
 
     def carregar_dados(self, model: CroquiModel, controller: CroquiController) -> None:
+        if self._dados_pendentes is not None and self._foco_pendente_conectado:
+            model_antigo, _ = self._dados_pendentes
+            with contextlib.suppress(RuntimeError, TypeError):
+                model_antigo.foco_requisitado.disconnect(self._ao_foco_pendente_requisitado)
+            self._foco_pendente_conectado = False
         self._dados_pendentes = (model, controller)
         if self._editor_dados is None:
+            model.foco_requisitado.connect(self._ao_foco_pendente_requisitado)
+            self._foco_pendente_conectado = True
             return
         from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
 
@@ -166,6 +179,12 @@ class PaginaDados(PaginaBase):
         self._editor_dados = WidgetEditorDados(model, controller, parent=self)
         if layout:
             layout.addWidget(self._editor_dados)
+
+    def _ao_foco_pendente_requisitado(self, uri: str) -> None:
+        if self._editor_dados is None and uri.startswith("page:dados"):
+            editor = self.garantir_editor_criado()
+            if editor is not None:
+                editor._on_foco_requisitado(uri)
 
 
 class PaginaImagens(PaginaBase):
@@ -295,6 +314,51 @@ class PaginaMapas(PaginaBase):
             if hasattr(self.editor, "painel_referencias") and self.editor.painel_referencias:
                 self.editor.painel_referencias.mapas_controller = mapas_controller
             self.editor.configurar_lista_mapas()
+
+
+class PaginaNavegacao(PaginaBase):
+    """Página geográfica de navegação offline do pico instanciada sob demanda (lazy loading)."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__("Navegação", parent, criar_placeholder=False)
+        self.editor: Any | None = None
+        self._dados_pendentes: tuple[Any, Any] | None = None
+
+    def garantir_editor_criado(self) -> Any:
+        """Instancia `WidgetEditorNavegacao` apenas no primeiro acesso à aba Navegação."""
+        if self.editor is None:
+            from PySide6.QtGui import QUndoStack
+
+            from aresta_api.proto.generated import croqui_pb2
+            from editor.views.widget_editor_navegacao import WidgetEditorNavegacao
+
+            if self._dados_pendentes is not None:
+                model, undo_stack = self._dados_pendentes
+            else:
+                model = CroquiModel(croqui_pb2.Croqui())
+                undo_stack = QUndoStack(self)
+            self.editor = WidgetEditorNavegacao(model=model, undo_stack=undo_stack, parent=self)
+            layout = self.layout()
+            if layout:
+                layout.addWidget(self.editor)
+        return self.editor
+
+    def carregar_navegacao(self, model: Any | None, undo_stack: Any | None) -> None:
+        if model is None or undo_stack is None:
+            return
+        self._dados_pendentes = (model, undo_stack)
+        if self.editor is not None:
+            self.editor.encerrar_recursos()
+            layout = self.layout()
+            if layout:
+                layout.removeWidget(self.editor)
+            self.editor.deleteLater()
+            self.editor = None
+            self.garantir_editor_criado()
+
+    def encerrar_recursos(self) -> None:
+        if self.editor is not None and hasattr(self.editor, "encerrar_recursos"):
+            self.editor.encerrar_recursos()
 
 
 class PaginaBetas(PaginaBase):
@@ -715,22 +779,28 @@ class JanelaPrincipal(QMainWindow):
         self.acao_nav_mapas.setCheckable(True)
         self.acao_nav_mapas.triggered.connect(lambda: self._trocar_pagina(3))
 
+        self.acao_nav_navegacao = QAction(Icones.obter("navegacao"), "Navegação", self)
+        self.acao_nav_navegacao.setToolTip("Navegação")
+        self.acao_nav_navegacao.setCheckable(True)
+        self.acao_nav_navegacao.triggered.connect(lambda: self._trocar_pagina(4))
+
         self.acao_nav_betas = QAction(Icones.obter("betas"), "Betas", self)
         self.acao_nav_betas.setToolTip("Betas")
         self.acao_nav_betas.setCheckable(True)
-        self.acao_nav_betas.triggered.connect(lambda: self._trocar_pagina(4))
+        self.acao_nav_betas.triggered.connect(lambda: self._trocar_pagina(5))
 
         self.acao_nav_historico = QAction(Icones.obter("historico"), "Histórico", self)
         self.acao_nav_historico.setToolTip("Histórico")
         self.acao_nav_historico.setCheckable(True)
         self.acao_nav_historico.setVisible(False)  # TODO: Habilitar quando for implementado
-        self.acao_nav_historico.triggered.connect(lambda: self._trocar_pagina(5))
+        self.acao_nav_historico.triggered.connect(lambda: self._trocar_pagina(6))
 
         self.grupo_nav: list[QAction] = [
             self.acao_nav_painel,
             self.acao_nav_dados,
             self.acao_nav_imagens,
             self.acao_nav_mapas,
+            self.acao_nav_navegacao,
             self.acao_nav_betas,
             self.acao_nav_historico,
         ]
@@ -752,6 +822,7 @@ class JanelaPrincipal(QMainWindow):
         self.pagina_dados: PaginaDados = PaginaDados(self)
         self.pagina_imagens: PaginaImagens = PaginaImagens(self)
         self.pagina_mapas: PaginaMapas = PaginaMapas(self)
+        self.pagina_navegacao: PaginaNavegacao = PaginaNavegacao(self)
         self.pagina_betas: PaginaBetas = PaginaBetas(self)
         self.pagina_historico: PaginaHistorico = PaginaHistorico(self)
 
@@ -759,6 +830,7 @@ class JanelaPrincipal(QMainWindow):
         self.stack.addWidget(self.pagina_dados)
         self.stack.addWidget(self.pagina_imagens)
         self.stack.addWidget(self.pagina_mapas)
+        self.stack.addWidget(self.pagina_navegacao)
         self.stack.addWidget(self.pagina_betas)
         self.stack.addWidget(self.pagina_historico)
 
@@ -775,6 +847,8 @@ class JanelaPrincipal(QMainWindow):
         elif indice == 3:
             self.pagina_mapas.garantir_editor_criado()
         elif indice == 4:
+            self.pagina_navegacao.garantir_editor_criado()
+        elif indice == 5:
             self.pagina_betas.garantir_painel_criado()
 
         self.stack.setCurrentIndex(indice)
@@ -786,8 +860,9 @@ class JanelaPrincipal(QMainWindow):
                 1: "page:dados",
                 2: "page:imagens",
                 3: "page:mapas",
-                4: "page:betas",
-                5: "page:historico",
+                4: "page:navegacao",
+                5: "page:betas",
+                6: "page:historico",
             }
             self.croqui_controller.set_contexto(mapa_paginas.get(indice, "page:dados"))
 
@@ -819,6 +894,9 @@ class JanelaPrincipal(QMainWindow):
         elif ctx.pagina == "dados":
             if self.stack.currentIndex() != 1:
                 self._trocar_pagina(1)
+            editor_dados = self.pagina_dados.garantir_editor_criado()
+            if editor_dados is not None:
+                editor_dados._on_foco_requisitado(uri)
         elif ctx.pagina == "imagens":
             if self.stack.currentIndex() != 2:
                 self._trocar_pagina(2)
@@ -1068,6 +1146,13 @@ class JanelaPrincipal(QMainWindow):
                             )
                         else:
                             editor.selecionar_mapa_por_indices(p_idx, sg_idx, m_idx, s_idx)
+        elif ctx.pagina == "navegacao":
+            idx_nav = self.stack.indexOf(self.pagina_navegacao)
+            if self.stack.currentIndex() != idx_nav:
+                self._trocar_pagina(idx_nav)
+            editor_nav = self.pagina_navegacao.garantir_editor_criado()
+            if editor_nav is not None and hasattr(editor_nav, "aplicar_contexto"):
+                editor_nav.aplicar_contexto(uri)
         elif ctx.pagina == "betas":
             idx_betas = self.stack.indexOf(self.pagina_betas)
             if self.stack.currentIndex() != idx_betas:
@@ -1082,8 +1167,9 @@ class JanelaPrincipal(QMainWindow):
             ):
                 painel.selecionar_escalada_por_uid(ctx.caminho_local_arvore)
         elif ctx.pagina == "historico":
-            if self.stack.currentIndex() != 5:
-                self._trocar_pagina(5)
+            idx_hist = self.stack.indexOf(self.pagina_historico)
+            if self.stack.currentIndex() != idx_hist:
+                self._trocar_pagina(idx_hist)
 
     def _perguntar_recuperacao_sessao(self, total_acoes: int) -> bool:
         from PySide6.QtWidgets import QDialog
@@ -1176,6 +1262,7 @@ class JanelaPrincipal(QMainWindow):
             self.pagina_mapas.carregar_mapas(
                 self.croqui_model, self.historico, caminho_db, controller=self.croqui_controller
             )
+            self.pagina_navegacao.carregar_navegacao(self.croqui_model, self.historico)
             self.pagina_betas.carregar_betas(
                 caminho_db, model=self.croqui_model, controller=self.croqui_controller
             )
@@ -1338,6 +1425,7 @@ class JanelaPrincipal(QMainWindow):
             self.pagina_mapas.carregar_mapas(
                 self.croqui_model, self.historico, caminho_db, controller=self.croqui_controller
             )
+            self.pagina_navegacao.carregar_navegacao(self.croqui_model, self.historico)
             self.pagina_betas.carregar_betas(
                 caminho_db, model=self.croqui_model, controller=self.croqui_controller
             )
@@ -1692,6 +1780,8 @@ class JanelaPrincipal(QMainWindow):
             tarefa_sync.wait(2000)
         if hasattr(self, "pagina_painel") and self.pagina_painel is not None:
             self.pagina_painel.painel.desconectar_sinais()
+        if hasattr(self, "pagina_navegacao") and self.pagina_navegacao is not None:
+            self.pagina_navegacao.encerrar_recursos()
         if hasattr(self, "pagina_betas") and self.pagina_betas is not None:
             self.pagina_betas.encerrar_recursos()
 
@@ -1808,6 +1898,9 @@ class JanelaPrincipal(QMainWindow):
         if alvo == "mapas":
             widget_mapa: QWidget | None = self.pagina_mapas.garantir_editor_criado()
             return widget_mapa
+        if alvo == "navegacao":
+            widget_nav: QWidget | None = self.pagina_navegacao.garantir_editor_criado()
+            return widget_nav
         if alvo == "imagens":
             return self.pagina_imagens.editor
         if alvo == "dados":
@@ -1821,8 +1914,9 @@ class JanelaPrincipal(QMainWindow):
             1: "dados",
             2: "imagens",
             3: "mapas",
-            4: "betas",
-            5: "historico",
+            4: "navegacao",
+            5: "betas",
+            6: "historico",
         }
         pagina = mapa_paginas.get(self.stack.currentIndex(), "dados")
         caminho = ""

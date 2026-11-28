@@ -43,7 +43,7 @@ def _preparar_croqui_gravata(tmp_path: Path) -> Path:
         "uid: IueFHQqpIFT4cY\n"
         "id: br_mg_betim_pedreira_dr_gravata\n"
         "nome: Pedreira Dr. Gravatá\n"
-        "ultima_migracao: 5\n"
+        "ultima_migracao: 6\n"
         "caminho_thumbnail: imagens/thumbnail.webp\n"
         "publicar_croqui: true\n"
         "botoes:\n"

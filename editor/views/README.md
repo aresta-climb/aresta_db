@@ -27,3 +27,9 @@ Todos os pontos de entrada e substituição de imagens do editor utilizam os di�
 
 - **`WidgetMensagemCoordenada`**: Renderiza campos `Coordenada` em E7 com conversão bidirecional para graus decimais, abertura externa no Google Maps e, exclusivamente para `pico.localizacao`, o botão `"Gerar Mapa de Pontos"` com resumo de nós e validação de versão (`VERSAO_ATUAL_MALHA_ESTRADA`) da malha rodoviária OSM (`pico.malha_estrada.conteudo`).
 - **`DialogoProgressoMalhaEstrada` e `WorkerGeracaoMalhaEstrada`**: Executam a consulta Overpass API e simplificação do grafo rodoviário em uma `QThread` em background com barra de progresso (`0–100%`), log de etapas em tempo real e suporte a cancelamento cooperativo sem bloquear a interface do editor.
+
+## Editor Geográfico de Navegação do Pico (`widget_editor_navegacao.py`)
+
+- **`CanvasGeograficoNavegacao` (`canvas_geografico_navegacao.py`)**: Motor gráfico unificado (`QGraphicsView` em projeção métrica centrada no Pico) reutilizado tanto na aba `Navegação` quanto no Wizard de pré-integração de `.gpx`. Renderiza camadas independentes (`Satélite Online` BYOK via `ProvedorTilesSatelite`, `Base OSM` e `Curvas 10m/50m`), grafo de referência esmaecido (`40%`), trechos estilizados por modalidade/direcionalidade, *snap* magnético (`Alt` suspende), tesoura, arraste conjunto de bifurcação e seleção múltipla *rubber-band* + `Delete`.
+- **`DialogoWizardIntegracaoGpx` (`dialogos/dialogo_wizard_integracao_gpx.py`)**: Ambiente isolado (*staging*) para inspecionar e limpar lotes de arquivos `.gpx` deduplicados sobre o grafo existente antes de integrar em um único comando reversível na `QUndoStack`.
+- **`WidgetEditorNavegacao` (`PaginaNavegacao`)**: Aba principal (`page:navegacao`) com sincronização assíncrona de OSM e `AWS Terrarium z=14`, diagnóstico de conectividade dos setores/grupos (`Conectado`, `Ilhado`, `Sem Destino`), fila de consolidação obrigatória de conflitos de waypoints em ponto único e inspetor contextual.

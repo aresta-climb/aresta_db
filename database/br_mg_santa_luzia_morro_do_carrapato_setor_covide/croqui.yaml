@@ -6,7 +6,7 @@ nome: Morro do Carrapato - Setor Covide
 creditos:
 - Rubens Weil
 caminho_thumbnail: imagens/capa_p0.webp
-ultima_migracao: 5
+ultima_migracao: 6
 picos:
 - nome: Morro do Carrapato
   estado: MG
@@ -23,6 +23,10 @@ picos:
   - setor:
       caminho: setor_covide_ala_central_e_direita.md
   cidade: Santa Luzia
+  mapa_navegacao:
+    caminho: mapa_navegacao.yaml
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: PGkLMz5OaOmuCl
   texto: Capa

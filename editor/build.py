@@ -128,8 +128,6 @@ def obter_modulos_excluidos() -> list[str]:
         "scipy",
         "numpy",
         "tokenizers",
-        "grpc",
-        "grpcio",
         "hf_xet",
         "modelscope",
         "langchain",
@@ -138,8 +136,6 @@ def obter_modulos_excluidos() -> list[str]:
         "tiktoken",
         "openai",
         "duckduckgo_search",
-        "boto3",
-        "botocore",
         "google.generativeai",
         "google.ai",
         # Pacotes de dados/auxiliares não utilizados pelo editor

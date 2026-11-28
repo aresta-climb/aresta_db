@@ -137,6 +137,10 @@ escaladas:
     - Fabinho
     - Half
     - Tinoco
+  betas:
+  - url: https://youtube.com/shorts/Apuf3JcUG9A
+    titulo: 'Escalada na Gruta do Baú - Pedro Leopoldo / MG. Via: Rolhas de Algodão.'
+    fonte: YOUTUBE
 ---
 
 **Acesso:** Seguindo pela estrada partindo do estacionamento, é o setor que se localiza a esquerda. Um pouco antes de chegar na pedra, basta pegar a trilha que desce a esquerda.

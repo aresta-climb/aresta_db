@@ -51,6 +51,8 @@ picos:
     longitude: -456009710
   cidade: Arcos
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: ixGD9ckgbAlhYz
   texto: Capa
@@ -67,7 +69,7 @@ botoes:
   destino:
     secao_textual:
       caminho: parcerias_e_contato.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true
 creditos:

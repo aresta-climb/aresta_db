@@ -19,9 +19,11 @@ from typing import Any
 from google.protobuf import json_format
 
 from aresta_api.proto.generated.croqui_pb2 import (
+    ArquivoBaseVetorial,
     ArquivoCuradoriaBetas,
     ArquivoGrupo,
     ArquivoMalhaEstrada,
+    ArquivoMapaNavegacao,
     ArquivoMapas,
     ArquivoMarkdown,
     ArquivoSetor,
@@ -169,6 +171,13 @@ def hidratar_arquivos_externos_protobuf(
         for subsetor in arq_grupo.conteudo.setores:
             _hidratar_setor(subsetor)
 
+    def _hidratar_base_vetorial_navegacao(arq_mapa_nav: Any) -> None:
+        if arq_mapa_nav.conteudo.HasField("base_vetorial"):
+            _hidratar_bloco(
+                arq_mapa_nav.conteudo.base_vetorial,
+                ArquivoBaseVetorial.ext_metadados_arquivo,
+            )
+
     # 1. Botões textuais (Markdown)
     for botao in croqui_msg.botoes:
         if botao.HasField("destino") and botao.destino.WhichOneof("destino") == "secao_textual":
@@ -206,6 +215,12 @@ def hidratar_arquivos_externos_protobuf(
             _hidratar_bloco(pico.mapas_gerais, ArquivoMapas.ext_metadados_arquivo)
         if pico.HasField("malha_estrada"):
             _hidratar_bloco(pico.malha_estrada, ArquivoMalhaEstrada.ext_metadados_arquivo)
+        if pico.HasField("mapa_navegacao"):
+            _hidratar_bloco(
+                pico.mapa_navegacao,
+                ArquivoMapaNavegacao.ext_metadados_arquivo,
+                pos_hidratar=_hidratar_base_vetorial_navegacao,
+            )
         for sg in pico.setores_ou_grupos:
             if sg.HasField("setor"):
                 _hidratar_setor(sg.setor)

@@ -10,38 +10,41 @@ em 3 anéis concêntricos para o catálogo offline de distâncias rodoviárias.
 from __future__ import annotations
 
 import heapq
-import json
 import math
 import re
-import urllib.error
-import urllib.parse
-import urllib.request
 import zlib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from typing import Any
-
-import brotli  # type: ignore[import-untyped]
-import zstandard
 
 from aresta_api.proto.generated import croqui_pb2
 from aresta_api.sql.generated.python.catalogo_sql import (
     LinhaCatalogoDistanciasEstrada,
     LinhaCatalogoNosEstrada,
 )
+from geoespacial.cliente_overpass import (
+    ESPELHOS_OVERPASS_PADRAO as ESPELHOS_OVERPASS_PADRAO,
+)
+from geoespacial.cliente_overpass import (
+    RAIO_ANEL_3_KM_PADRAO,
+    calcular_bbox_graus_por_raio,
+    construir_query_overpass_malha_viaria,
+)
+from geoespacial.cliente_overpass import (
+    ClienteOverpass as _ClienteOverpassBase,
+)
+from geoespacial.transporte_http_streaming import (
+    ACCEPT_ENCODING_PADRAO,
+    USER_AGENT_GEOESPACIAL,
+    ErroOperacaoGeoespacialCancelada,
+)
 
 RAIO_TERRA_METROS = 6371000.0
-RAIO_ANEL_3_KM = 150.0
+RAIO_ANEL_3_KM = RAIO_ANEL_3_KM_PADRAO
 DISTANCIA_MAXIMA_ESTRADA_METROS = 200_000.0
 VERSAO_ATUAL_MALHA_ESTRADA = 3
 
-ESPELHOS_OVERPASS_PADRAO: tuple[str, ...] = (
-    "https://lz4.overpass-api.de/api/interpreter",
-    "https://z.overpass-api.de/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
-)
-
-USER_AGENT_OVERPASS = "ArestaClimbEditor/1.0 (+https://arestaclimb.com)"
-ACCEPT_ENCODING_OVERPASS = "zstd, br, gzip, deflate"
+USER_AGENT_OVERPASS = USER_AGENT_GEOESPACIAL
+ACCEPT_ENCODING_OVERPASS = ACCEPT_ENCODING_PADRAO
 
 RANK_POR_HIGHWAY: dict[str, int] = {
     "motorway": 1,
@@ -220,67 +223,15 @@ def calcular_distancia_haversine_metros(
 
 def _calcular_bbox_graus(latitude: float, longitude: float, raio_km: float) -> str:
     """Converte um raio em quilômetros para uma Bounding Box Overpass `sul,oeste,norte,leste`."""
-    delta_lat = raio_km / 111.32
-    fator_lon = max(0.01, math.cos(math.radians(latitude)))
-    delta_lon = raio_km / (111.32 * fator_lon)
-    sul = latitude - delta_lat
-    oeste = longitude - delta_lon
-    norte = latitude + delta_lat
-    leste = longitude + delta_lon
-    return f"{sul:.5f},{oeste:.5f},{norte:.5f},{leste:.5f}"
+    return calcular_bbox_graus_por_raio(latitude, longitude, raio_km)
 
 
 def construir_query_overpass(latitude: float, longitude: float) -> str:
-    """
-    Constrói a query Overpass QL particionada em 3 Bounding Boxes disjuntas
-    (4 km local + unclassified, 60 km tertiary por igualdade exata e 150 km motorway..secondary
-    por igualdade exata) com geometria inline e ordenação espacial Quadtile (`out geom qt;`).
-    """
-    bbox_4km = _calcular_bbox_graus(latitude, longitude, 4.0)
-    bbox_60km = _calcular_bbox_graus(latitude, longitude, 60.0)
-    bbox_150km = _calcular_bbox_graus(latitude, longitude, RAIO_ANEL_3_KM)
-    vias_locais = "residential|living_street|road|track|service|unclassified"
-    tipos_60km = ("tertiary", "tertiary_link")
-    tipos_150km = (
-        "motorway",
-        "motorway_link",
-        "trunk",
-        "trunk_link",
-        "primary",
-        "primary_link",
-        "secondary",
-        "secondary_link",
-    )
-    clausulas = [f'  way["highway"~"^({vias_locais})$"]({bbox_4km});']
-    for tipo in tipos_60km:
-        clausulas.append(f'  way["highway"="{tipo}"]({bbox_60km});')
-    for tipo in tipos_150km:
-        clausulas.append(f'  way["highway"="{tipo}"]({bbox_150km});')
-    corpo_clausulas = "\n".join(clausulas)
-    return f"[out:json][timeout:60];\n(\n{corpo_clausulas}\n);\nout geom qt;\n"
+    """Delega para o construtor compartilhado de query Overpass QL em 3 anéis."""
+    return construir_query_overpass_malha_viaria(latitude, longitude)
 
 
-def _criar_descompressor_streaming(
-    content_encoding: str,
-) -> tuple[Callable[[bytes], bytes], Callable[[], bytes]]:
-    """Retorna `(descomprimir_bloco, finalizar)` para o `Content-Encoding` negociado."""
-    codificacao = content_encoding.strip().lower()
-    if codificacao == "zstd":
-        obj_zstd = zstandard.ZstdDecompressor().decompressobj()
-        return obj_zstd.decompress, obj_zstd.flush
-    if codificacao == "br":
-        obj_br = brotli.Decompressor()
-        return obj_br.process, (lambda: b"")
-    if codificacao == "gzip":
-        obj_gzip = zlib.decompressobj(16 + zlib.MAX_WBITS)
-        return obj_gzip.decompress, obj_gzip.flush
-    if codificacao == "deflate":
-        obj_deflate = zlib.decompressobj()
-        return obj_deflate.decompress, obj_deflate.flush
-    return (lambda b: b), (lambda: b"")
-
-
-class ErroMalhaEstradaCancelada(RuntimeError):
+class ErroMalhaEstradaCancelada(ErroOperacaoGeoespacialCancelada):
     """Exceção levantada quando a geração da malha rodoviária é cancelada pelo usuário."""
 
 
@@ -297,37 +248,8 @@ def _notificar_progresso(
         ao_progresso(mensagem, percentual)
 
 
-class ClienteOverpass:
-    """Cliente HTTP para consulta da malha rodoviária na Overpass API com failover entre espelhos."""
-
-    def __init__(
-        self,
-        url_endpoint: str | Sequence[str] | None = None,
-        timeout_segundos: int = 60,
-        abridor_url: Callable[..., Any] | None = None,
-    ) -> None:
-        if url_endpoint is None:
-            self.urls_endpoints: tuple[str, ...] = ESPELHOS_OVERPASS_PADRAO
-        elif isinstance(url_endpoint, str):
-            self.urls_endpoints = (url_endpoint,)
-        else:
-            self.urls_endpoints = tuple(url_endpoint)
-        self.url_endpoint = self.urls_endpoints[0]
-        self.timeout_segundos = timeout_segundos
-        self._abridor_url: Callable[..., Any] = abridor_url or urllib.request.urlopen
-
-    def _encerrar_queries_pendentes_espelho(self, url_interpreter: str) -> None:
-        """Aciona `/api/kill_my_queries` em best-effort para liberar slots pendentes no espelho."""
-        url_kill = url_interpreter.removesuffix("/interpreter") + "/kill_my_queries"
-        req_kill = urllib.request.Request(
-            url_kill,
-            headers={"User-Agent": USER_AGENT_OVERPASS},
-            method="GET",
-        )
-        try:
-            self._abridor_url(req_kill, timeout=2.0)
-        except Exception:
-            pass
+class ClienteOverpass(_ClienteOverpassBase):
+    """Cliente Overpass regional delegando transporte em streaming ao módulo compartilhado."""
 
     def consultar_malha(
         self,
@@ -337,79 +259,16 @@ class ClienteOverpass:
         ao_progresso: Callable[[str, int], None] | None = None,
         verificador_cancelamento: Callable[[], bool] | None = None,
     ) -> list[dict[str, Any]]:
-        """Executa a query Overpass para (latitude, longitude) com failover e leitura em blocos."""
-        query = construir_query_overpass(latitude, longitude)
-        corpo = urllib.parse.urlencode({"data": query}).encode("utf-8")
-        ultimo_erro: Exception | None = None
-
-        for idx, url in enumerate(self.urls_endpoints):
-            host = urllib.parse.urlparse(url).netloc or url
-            _notificar_progresso(
-                ao_progresso,
-                verificador_cancelamento,
-                f"Aguardando resposta de {host}...",
-                16,
+        """Executa a query Overpass para (latitude, longitude) convertendo cancelamento."""
+        try:
+            return super().consultar_malha(
+                latitude,
+                longitude,
+                ao_progresso=ao_progresso,
+                verificador_cancelamento=verificador_cancelamento,
             )
-            requisicao = urllib.request.Request(
-                url,
-                data=corpo,
-                headers={
-                    "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
-                    "User-Agent": USER_AGENT_OVERPASS,
-                    "Accept-Encoding": ACCEPT_ENCODING_OVERPASS,
-                },
-                method="POST",
-            )
-            try:
-                resposta = self._abridor_url(requisicao, timeout=float(self.timeout_segundos))
-                cabecalhos = getattr(resposta, "headers", None) or {}
-                codificacao = str(cabecalhos.get("Content-Encoding", "") or "")
-                descomprimir_bloco, finalizar_descompressao = _criar_descompressor_streaming(
-                    codificacao
-                )
-                blocos: list[bytes] = []
-                total_bytes = 0
-                while True:
-                    bloco = resposta.read(65536)
-                    if not bloco:
-                        break
-                    blocos.append(descomprimir_bloco(bloco))
-                    total_bytes += len(bloco)
-                    mb_recebidos = total_bytes / (1024.0 * 1024.0)
-                    percentual_download = min(42, 18 + int(min(24.0, mb_recebidos * 2.0)))
-                    _notificar_progresso(
-                        ao_progresso,
-                        verificador_cancelamento,
-                        f"Recebendo malha viária de {host} ({mb_recebidos:.1f} MB)...",
-                        percentual_download,
-                    )
-                blocos.append(finalizar_descompressao())
-                texto = b"".join(blocos).decode("utf-8")
-                dados = json.loads(texto)
-                elementos = dados.get("elements", [])
-                return list(elementos)
-            except ErroMalhaEstradaCancelada:
-                self._encerrar_queries_pendentes_espelho(url)
-                raise
-            except urllib.error.HTTPError as erro:
-                detalhe = erro.read().decode("utf-8", errors="replace")
-                ultimo_erro = RuntimeError(f"Erro HTTP {erro.code} na Overpass API: {detalhe}")
-                motivo_failover = f"HTTP {erro.code}"
-            except (urllib.error.URLError, TimeoutError, OSError) as erro:
-                self._encerrar_queries_pendentes_espelho(url)
-                ultimo_erro = RuntimeError(f"Falha de conexão na Overpass API ({url}): {erro}")
-                motivo_failover = str(erro)
-
-            if idx + 1 < len(self.urls_endpoints):
-                _notificar_progresso(
-                    ao_progresso,
-                    verificador_cancelamento,
-                    f"Falha em {host} ({motivo_failover}), tentando próximo espelho...",
-                    16,
-                )
-
-        assert ultimo_erro is not None
-        raise ultimo_erro
+        except ErroOperacaoGeoespacialCancelada as erro:
+            raise ErroMalhaEstradaCancelada(str(erro)) from erro
 
 
 def prioridade_intrinseca_no(

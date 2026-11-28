@@ -2233,12 +2233,14 @@ escaladas:
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 6
     quantidade_protecoes_parada: 2
-    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\nGrau sugerido saindo da segunda proteção."
+    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\nGrau sugerido
+      saindo da segunda proteção."
 - uid: ORxLpEqaVr3jtN
   via_esportiva:
     nome: Missionárias do Além
-    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair com segunda proteção clipada.\n- Existe
-      um ponto de ancoragem para o seg na pedra que fica na base da via."
+    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair
+      com segunda proteção clipada.\n- Existe um ponto de ancoragem para o seg na
+      pedra que fica na base da via."
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 9
     quantidade_protecoes_parada: 2
@@ -2246,8 +2248,9 @@ escaladas:
 - uid: wodKaOmLPIbirQ
   via_esportiva:
     nome: Variante Santo do Pau Oco
-    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair com segunda proteção clipada.\n- Existe
-      um ponto de ancoragem para o seg na pedra que fica na base da via."
+    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair
+      com segunda proteção clipada.\n- Existe um ponto de ancoragem para o seg na
+      pedra que fica na base da via."
     dificuldade: BR_8A
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 7
@@ -2255,25 +2258,21 @@ escaladas:
 - uid: 8iXm4ulWkfmMAq
   via_esportiva:
     nome: Projeto Aresta
-    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair com segunda proteção clipada.\n- Existe
-      um ponto de ancoragem para o seg na pedra que fica na base da via."
+    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair
+      com segunda proteção clipada.\n- Existe um ponto de ancoragem para o seg na
+      pedra que fica na base da via."
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 18
 - uid: nhC5JJljtzD0LB
   via_esportiva:
     nome: Variante Santo do Pau Oco (extensão)
-    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair com segunda proteção clipada.\n- Existe
-      um ponto de ancoragem para o seg na pedra que fica na base da via."
+    descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair
+      com segunda proteção clipada.\n- Existe um ponto de ancoragem para o seg na
+      pedra que fica na base da via."
     dificuldade: BR_8C
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 9
     quantidade_protecoes_parada: 2
-localizacao_estacionamento:
-  latitude: -222287030
-  longitude: -424238760
-localizacao_escalada:
-  latitude: -222285860
-  longitude: -424249510
 amigavel_a_criancas: true
 ---
 

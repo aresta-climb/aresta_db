@@ -6877,3 +6877,103 @@ def test_criacao_rapida_ponto_opaco_autovinculacao_duplicar_e_memoria_estilo(qtb
     assert mapa.pontos_de_interesse[0].circulo.x == 180
     assert mapa.pontos_de_interesse[0].circulo.y == 220
     assert mapa.pontos_de_interesse[0].preenchido is True
+
+
+def test_snap_magnetico_em_pois_discretos_e_suspensao_com_alt(qapp, tmp_path):
+    """
+    Valida que arrastar um POI discreto (circulo) para perto de outro POI ou nó de linha
+    atrai magneticamente as coordenadas (x, y) registrando no histórico, e que segurar Alt
+    suspende temporariamente o snap magnético.
+    """
+    from PIL import Image
+    from PySide6.QtGui import QUndoStack
+
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.widget_editor_mapas import (
+        ItemBoundingCirculo,
+        WidgetEditorMapas,
+        registrar_movimento_final,
+    )
+
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    Image.new("RGB", (400, 300), (80, 80, 80)).save(pasta_img / "parede.webp", "WEBP")
+
+    croqui = Croqui(uid="crq_snap_poi01", nome="Croqui Snap POI")
+    setor = croqui.picos.add(nome="Pico").setores_ou_grupos.add().setor.conteudo
+    setor.uid = "set_snap_poi01"
+    setor.nome = "Setor Snap"
+    mapa = setor.mapas.add(
+        caminho_imagem_mapa="imagens/parede.webp", largura_mapa=400, altura_mapa=300
+    )
+
+    poi_alvo = mapa.pontos_de_interesse.add(uid="poi_alvo_00001", rotulo="1")
+    poi_alvo.linha.conteudo.nos.add(x=150, y=150)
+    poi_alvo.linha.conteudo.nos.add(x=250, y=150)
+
+    poi_movel = mapa.pontos_de_interesse.add(uid="poi_movel_0002", rotulo="2")
+    poi_movel.circulo.x = 50
+    poi_movel.circulo.y = 50
+    poi_movel.circulo.raio = 12
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+    mapas_controller = MapasController(model, undo_stack)
+
+    widget = WidgetEditorMapas(
+        mapas_controller,
+        croqui_model=model,
+        croqui_controller=controller,
+    )
+    proxy_mapa = (
+        model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    )
+    widget.set_mapa_atual(proxy_mapa)
+
+    cena = widget.visualizador.scene()
+    item_circ = next(
+        it
+        for it in cena.items()
+        if isinstance(it, ItemBoundingCirculo) and it.obter_uid() == "poi_movel_0002"
+    )
+
+    # 1. Simula arraste sem Alt até (156, 145) -> dentro do raio de 15px do nó (150, 150)
+    item_circ._estado_inicial = dict(item_circ.obter_dict_atualizado())
+    item_circ._arrastando_mouse = True
+    item_circ._alt_suspenso = False
+    item_circ.setPos(156, 145)
+    assert (item_circ.x(), item_circ.y()) == (150.0, 150.0)
+    assert widget.item_mira_snap is not None and widget.item_mira_snap.isVisible()
+
+    item_circ._arrastando_mouse = False
+    widget.ocultar_mira_snap()
+    registrar_movimento_final(item_circ, item_circ._estado_inicial)
+    assert (mapa.pontos_de_interesse[1].circulo.x, mapa.pontos_de_interesse[1].circulo.y) == (
+        150,
+        150,
+    )
+
+    # Undo reverte o movimento
+    undo_stack.undo()
+    assert (mapa.pontos_de_interesse[1].circulo.x, mapa.pontos_de_interesse[1].circulo.y) == (
+        50,
+        50,
+    )
+
+    # 2. Simula arraste segurando Alt -> posiciona livremente em (156, 145) sem snap
+    item_circ = next(
+        it
+        for it in cena.items()
+        if isinstance(it, ItemBoundingCirculo) and it.obter_uid() == "poi_movel_0002"
+    )
+    item_circ._arrastando_mouse = True
+    item_circ._alt_suspenso = True
+    item_circ.setPos(156, 145)
+    assert (item_circ.x(), item_circ.y()) == (156.0, 145.0)
+    item_circ._arrastando_mouse = False
+

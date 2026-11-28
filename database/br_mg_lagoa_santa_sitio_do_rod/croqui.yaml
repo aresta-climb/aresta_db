@@ -27,6 +27,8 @@ picos:
     longitude: -439561783
   cidade: Lagoa Santa
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 botoes:
 - uid: 9PYh4zwGeZAl7M
   texto: Capa
@@ -98,6 +100,6 @@ botoes:
   destino:
     secao_textual:
       caminho: contra_capa.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 revisado_bounding_circle: true

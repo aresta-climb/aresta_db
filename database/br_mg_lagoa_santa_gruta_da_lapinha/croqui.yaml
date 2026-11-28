@@ -56,7 +56,7 @@ botoes:
   destino:
     secao_textual:
       caminho: creditos.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true
 creditos:
 - Eustáquio Macedo Melo Júnior

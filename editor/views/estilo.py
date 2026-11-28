@@ -35,6 +35,7 @@ class Icones:
         "dados": "fa5s.database",
         "imagens": "fa5s.images",
         "mapas": "fa5s.map-marked-alt",
+        "navegacao": "fa5s.route",
         "betas": "fa5s.video",
         "historico": "fa5s.history",
         "ciencia": "fa5s.flask",

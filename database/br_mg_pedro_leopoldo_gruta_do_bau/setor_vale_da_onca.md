@@ -577,6 +577,11 @@ escaladas:
     conquistadores:
     - Marcus Rufino
     - Renato Utsch
+  betas:
+  - url: https://youtube.com/watch?v=0KYq9E1XH7U
+    titulo: Escalada Gruta do Baú - Setor Vale da Onça - Fissurados 7b - Marcelinho
+      (FA)
+    fonte: YOUTUBE
 - uid: ToGrTt89BKxjE2
   via_esportiva:
     nome: Olho de Hórus

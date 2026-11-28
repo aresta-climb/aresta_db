@@ -11,9 +11,13 @@ from typing import Any
 
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication
-from yaml import YAMLError
 
-from editor.core.serializacao_util import carregar_yaml
+from editor.core.serializacao_util import (
+    ErroSerializacaoYaml as YAMLError,
+)
+from editor.core.serializacao_util import (
+    carregar_yaml,
+)
 from editor.plataforma import trazer_janela_para_frente
 
 NOME_SERVIDOR_SELECAO = "ArestaEditorTelaSelecao"

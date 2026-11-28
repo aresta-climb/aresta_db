@@ -30,6 +30,8 @@ picos:
   - setor:
       caminho: setor_bloco_sala_de_estar.md
   cidade: Poços de Caldas
+  malha_estrada:
+    caminho: malha_estrada.yaml
 caminho_thumbnail: imagens/capa_p0_i0.webp
 revisado_manualmente: false
 revisado_bounding_circle: false
@@ -44,4 +46,4 @@ botoes:
   destino:
     secao_textual:
       caminho: como_chegar.md
-ultima_migracao: 5
+ultima_migracao: 6

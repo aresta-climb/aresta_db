@@ -19,7 +19,11 @@ picos:
     longitude: -436135000
   url_google_maps: https://maps.app.goo.gl/cxF1NYUhuZw7AWQr9
   cidade: Santana do Riacho
-ultima_migracao: 5
+  mapa_navegacao:
+    caminho: mapa_navegacao.yaml
+  malha_estrada:
+    caminho: malha_estrada.yaml
+ultima_migracao: 6
 botoes:
 - uid: KtB6o8ERrNpaVd
   texto: Acesso

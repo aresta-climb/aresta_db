@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 from pathlib import Path
+from typing import Any
 
 from aresta_api.proto.generated import croqui_pb2
 from editor.controllers.croqui_controller import CroquiController
@@ -13,7 +14,9 @@ from editor.mcp.servidor import ServidorMCP
 from editor.models.croqui_model import CroquiModel
 
 
-def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(qapp, tmp_path: Path) -> None:
+def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
+    qapp: Any, tmp_path: Path
+) -> None:
     """Garante que o registrador unificado expõe todo o catálogo MCP em modo headless e orienta quando capturar_canvas é chamado sem widget."""
     pasta_db = tmp_path / "database" / "br_mg_teste"
     pasta_db.mkdir(parents=True)
@@ -65,6 +68,13 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(qapp, tmp_p
             "aresta_pontuar_betas",
             "aresta_adicionar_betas_revisao",
             "aresta_remover_betas",
+            "aresta_importar_gpx_navegacao",
+            "aresta_sincronizar_base_navegacao",
+            "aresta_dividir_trecho_navegacao",
+            "aresta_juntar_trechos_navegacao",
+            "aresta_resolver_conflito_waypoint",
+            "aresta_validar_navegacao_pico",
+            "aresta_renderizar_mapa_navegacao",
         }
         assert ferramentas_esperadas.issubset(nomes)
 
@@ -88,7 +98,7 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(qapp, tmp_p
         assert "aresta_obter_arvore" in texto_erro
 
 
-def test_registrar_catalogo_ferramentas_croqui_sem_workspace(qapp, tmp_path: Path) -> None:
+def test_registrar_catalogo_ferramentas_croqui_sem_workspace(qapp: Any, tmp_path: Path) -> None:
     """Verifica registro limpo mesmo quando workspace=None."""
     croqui = croqui_pb2.Croqui(uid="uid_croqui_sw", id="sem_ws", nome="Sem WS")
     model = CroquiModel(croqui)

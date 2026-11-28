@@ -3,12 +3,6 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: njKRa4SMSWh1aK
 nome: Pedreira
-localizacao_estacionamento:
-  latitude: -203677334
-  longitude: -435075136
-localizacao_escalada:
-  latitude: -203682961
-  longitude: -435064877
 mapas:
 - caminho_imagem_mapa: imagens/grupo_pedreira_p1.webp
   largura_mapa: 1529
@@ -323,3 +317,4 @@ setores:
 - caminho: grupo_pedreira_setor_bloco_veia_doida.md
 - caminho: grupo_pedreira_setor_bloco_vitamina_jungle.md
 ---
+

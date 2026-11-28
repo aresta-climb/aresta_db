@@ -601,6 +601,10 @@ escaladas:
     conquistadores:
     - Roberto Lincoln
     - Marco Durães
+  betas:
+  - url: https://youtube.com/watch?v=OAtkAUPTfzI
+    titulo: 'Escalada na Gruta do Baú - Via : A espera de um milagre'
+    fonte: YOUTUBE
 - uid: mTjtxSxfyna4Wr
   via_esportiva:
     nome: Gangue Voadora

@@ -29,6 +29,8 @@ picos:
     longitude: -437722740
   cidade: Sabará
   estado: MG
+  malha_estrada:
+    caminho: malha_estrada.yaml
 caminho_thumbnail: imagens/capa_p0_i1.webp
 revisado_manualmente: true
 revisado_bounding_circle: true
@@ -54,5 +56,5 @@ botoes:
   destino:
     secao_textual:
       caminho: como_chegar.md
-ultima_migracao: 5
+ultima_migracao: 6
 publicar_croqui: true

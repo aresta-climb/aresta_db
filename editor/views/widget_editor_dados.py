@@ -2278,6 +2278,23 @@ class WidgetFormularioPadrao(QStackedWidget):
                     )
                 return
             elif formato_msg == croqui_pb2.MensagemFormatoUi.MAPA:
+                if msg.DESCRIPTOR.name == "MapaNavegacaoPico":
+                    btn_nav = QPushButton("Abrir na Aba Navegação")
+                    btn_nav.setStyleSheet(
+                        "padding: 8px; font-weight: bold; background-color: #2b579a; color: white;"
+                    )
+
+                    def ir_para_navegacao() -> None:
+                        if self.controller:
+                            uri_nav = "page:navegacao/pico:0"
+                            self.controller.set_contexto(uri_nav)
+                            if hasattr(self, "model"):
+                                self.model.notificar_foco_requisitado(uri_nav)
+
+                    btn_nav.clicked.connect(ir_para_navegacao)
+                    parent_layout.addWidget(btn_nav)
+                    return
+
                 btn_mapa = QPushButton("Abrir no Editor de Mapas")
                 btn_mapa.setStyleSheet(
                     "padding: 8px; font-weight: bold; background-color: #4CAF50; color: white;"

@@ -46,6 +46,14 @@ def _criar_croqui_completo_disco(pasta_db: Path) -> tuple[str, str]:
         "versao: 3\nlatitude_referencia_e7: -195000000\nlongitude_referencia_e7: -439000000\nnos:\n  - latitude_e7: -195000000\n    longitude_e7: -439000000\n    distancia_metros: 100\n    duracao_minutos: 2\n",
         encoding="utf-8",
     )
+    (pasta_db / "base_navegacao.yaml").write_text(
+        "versao: 1\ncurvas_nivel:\n  - cota_metros: 1200\n    mestra: true\n    lat_inicial_e7: -195000000\n    lon_inicial_e7: -439000000\n    deltas_lat_lon_e7: [10, 20]\n",
+        encoding="utf-8",
+    )
+    (pasta_db / "mapa_navegacao.yaml").write_text(
+        "estacionamentos:\n  - nome: Est Principal\n    localizacao:\n      latitude: -195000000\n      longitude: -439000000\nbase_vetorial:\n  caminho: base_navegacao.yaml\n",
+        encoding="utf-8",
+    )
     (pasta_db / "setor_principal.md").write_text(
         f"---\nuid: {uid_setor}\nnome: Setor Principal\nescaladas:\n  - uid: {uid_esc}\n    via:\n      nome: Via Classica\n---\nDescricao do setor.\n",
         encoding="utf-8",
@@ -79,6 +87,7 @@ def _criar_croqui_completo_disco(pasta_db: Path) -> tuple[str, str]:
         f"    localizacao:\n      latitude: -195000000\n      longitude: -439000000\n"
         f"    mapas_gerais:\n      caminho: mapas_gerais.md\n"
         f"    malha_estrada:\n      caminho: malha.yaml\n"
+        f"    mapa_navegacao:\n      caminho: mapa_navegacao.yaml\n"
         f"    setores_ou_grupos:\n"
         f"      - setor:\n          caminho: setor_principal.md\n"
         f"      - grupo:\n          caminho: grupo_norte.md\n",

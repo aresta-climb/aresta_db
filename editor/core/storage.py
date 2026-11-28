@@ -5,6 +5,14 @@ import os
 from pathlib import Path
 
 
+def obter_nomes_arquivos_navegacao_pico(indice_pico: int) -> tuple[str, str]:
+    """Retorna os nomes canônicos `(mapa_navegacao, base_navegacao)` para o pico no índice dado."""
+    if indice_pico <= 0:
+        return "mapa_navegacao.yaml", "base_navegacao.yaml"
+    sufixo = indice_pico + 1
+    return f"mapa_navegacao_{sufixo}.yaml", f"base_navegacao_{sufixo}.yaml"
+
+
 def obter_diretorio_base_app() -> Path:
     """
     Retorna o caminho canônico do diretório de dados do aplicativo para o sistema operacional ativo,

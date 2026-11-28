@@ -455,6 +455,13 @@ escaladas:
     protecoes_moveis: Móvel
     conquistadores:
     - Roberto e Rômulo
+  betas:
+  - url: https://youtube.com/watch?v=BL9aXB1vi_s
+    titulo: Climb - Fenda da Discordia - Gruta do Bau - Fidalgo/MG
+    fonte: YOUTUBE
+  - url: https://facebook.com/oxvideosbh/videos/escalada-da-via-fenda-da-discórdia-no-clássico-pico-de-pedro-leopoldomg/322390405377429
+    titulo: Escalada da via Fenda da Discórdia no clássico pico de Pedro ...
+    fonte: FACEBOOK
 - uid: 4TjptxQUqpgSq5
   via_esportiva:
     nome: Brenfisema (Sai na 5ª proteção da via 25)
