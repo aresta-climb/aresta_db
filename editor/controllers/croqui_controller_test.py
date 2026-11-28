@@ -2280,3 +2280,92 @@ def test_adicionar_e_remover_betas_validacoes_fail_fast(qapp):
 
     assert undo_stack.count() == 0
     assert len(esc_ff.betas) == 1
+
+
+def test_croqui_controller_lote_por_score_respeita_alvos_filtrados_com_undo_redo(qapp):
+    """Garante que aprovar/rejeitar em lote por score restringe a mutação a alvos_filtrados quando informado."""
+    from aresta_api.proto.generated import beta_pb2, croqui_pb2
+
+    croqui = croqui_pb2.Croqui(uid="croqui_lote_filtrado")
+    setor = croqui.picos.add(nome="Pico").setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_1"
+    esc1 = setor.escaladas.add(uid="esc_1")
+    esc1.via_esportiva.nome = "Via 1"
+    esc2 = setor.escaladas.add(uid="esc_2")
+    esc2.via_esportiva.nome = "Via 2"
+
+    cur1 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_1")
+    for score, url in [
+        (95, "https://yt.com/ignorado_95"),
+        (85, "https://yt.com/alvo_85"),
+        (40, "https://yt.com/ignorado_40"),
+        (30, "https://yt.com/alvo_30"),
+    ]:
+        cand = cur1.betas_nao_revisados.add()
+        cand.midia.url = url
+        cand.midia.titulo = url
+        cand.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+        cand.resultado_llm.llm_confidence_score = score
+
+    cur2 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_2")
+    for score, url in [
+        (90, "https://ig.com/ignorado_90"),
+        (25, "https://ig.com/alvo_25"),
+    ]:
+        cand = cur2.betas_nao_revisados.add()
+        cand.midia.url = url
+        cand.midia.titulo = url
+        cand.midia.fonte = beta_pb2.FonteMidia.INSTAGRAM
+        cand.resultado_llm.llm_confidence_score = score
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # Conjunto vazio não altera nada nem empilha comando
+    assert controller.aprovar_betas_nao_revisados_por_score(80, alvos_filtrados=set()) == 0
+    assert controller.rejeitar_betas_nao_revisados_por_score(80, alvos_filtrados=set()) == 0
+    assert undo_stack.count() == 0
+
+    # 1. Aprova apenas ("esc_1", 1) -> alvo_85, preservando ignorado_95 e ignorado_90
+    aprovados = controller.aprovar_betas_nao_revisados_por_score(
+        80,
+        alvos_filtrados={("esc_1", 1)},
+    )
+    assert aprovados == 1
+    assert undo_stack.count() == 1
+    assert [b.url for b in esc1.betas] == ["https://yt.com/alvo_85"]
+    assert [c.midia.url for c in cur1.betas_nao_revisados] == [
+        "https://yt.com/ignorado_95",
+        "https://yt.com/ignorado_40",
+        "https://yt.com/alvo_30",
+    ]
+    assert len(esc2.betas) == 0
+
+    # 2. Rejeita apenas ("esc_1", 2) -> alvo_30 e ("esc_2", 1) -> alvo_25, preservando ignorado_40
+    rejeitados = controller.rejeitar_betas_nao_revisados_por_score(
+        80,
+        alvos_filtrados={("esc_1", 2), ("esc_2", 1)},
+    )
+    assert rejeitados == 2
+    assert undo_stack.count() == 2
+    assert [c.midia.url for c in cur1.betas_nao_revisados] == [
+        "https://yt.com/ignorado_95",
+        "https://yt.com/ignorado_40",
+    ]
+    assert [r.url for r in cur1.betas_rejeitados] == ["https://yt.com/alvo_30"]
+    assert [c.midia.url for c in cur2.betas_nao_revisados] == ["https://ig.com/ignorado_90"]
+    assert [r.url for r in cur2.betas_rejeitados] == ["https://ig.com/alvo_25"]
+
+    # Undo/Redo atômico de ambas as operações filtradas
+    undo_stack.undo()
+    assert len(cur1.betas_rejeitados) == 0
+    assert len(cur2.betas_rejeitados) == 0
+    assert len(cur1.betas_nao_revisados) == 3
+    undo_stack.undo()
+    assert len(esc1.betas) == 0
+    assert len(cur1.betas_nao_revisados) == 4
+    undo_stack.redo()
+    undo_stack.redo()
+    assert [b.url for b in esc1.betas] == ["https://yt.com/alvo_85"]
+    assert [r.url for r in cur1.betas_rejeitados] == ["https://yt.com/alvo_30"]

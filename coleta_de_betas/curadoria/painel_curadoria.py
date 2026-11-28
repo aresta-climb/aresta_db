@@ -6,6 +6,7 @@ Painel de curadoria e revisão de mídias de beta (YouTube, Instagram, Blogs, Ti
 integrado ao CroquiModel e ao CroquiController (Undo/Redo).
 """
 
+import unicodedata
 from collections.abc import Callable, Sequence
 from functools import partial
 from typing import Any
@@ -19,6 +20,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
     QScrollArea,
     QSpinBox,
@@ -38,6 +40,14 @@ from coleta_de_betas.curadoria.provedor_imagem_aresta import (
 )
 
 TAMANHO_FATIA_CARDS_PADRAO = 5
+TAMANHO_PAGINA_CURADORIA = 50
+
+
+def normalizar_texto_busca(texto: str) -> str:
+    """Normaliza texto para busca insensível a maiúsculas/minúsculas e diacríticos."""
+    decomposto = unicodedata.normalize("NFKD", texto)
+    sem_acentos = "".join(ch for ch in decomposto if not unicodedata.combining(ch))
+    return sem_acentos.casefold().strip()
 
 
 def gerar_prompt_mcp_avaliacao_betas(id_croqui: str = "", nome_croqui: str = "") -> str:
@@ -314,9 +324,9 @@ class CardBetaCuradoria(QFrame):
         self.nome_escalada = nome_escalada
         self.nome_setor = nome_setor
         self.chave_reconciliacao = chave_reconciliacao
-        self._ao_aprovar_cb: Callable[[], Any] | None = ao_aprovar
-        self._ao_rejeitar_cb: Callable[[], Any] | None = ao_rejeitar
-        self._ao_restaurar_cb: Callable[[], Any] | None = ao_restaurar
+        self._ao_aprovar_cb: Callable[[], Any] = ao_aprovar or (lambda: None)
+        self._ao_rejeitar_cb: Callable[[], Any] = ao_rejeitar or (lambda: None)
+        self._ao_restaurar_cb: Callable[[], Any] = ao_restaurar or (lambda: None)
         self._chave_thumb: str = ""
         self._provedor = provedor_imagem or ProvedorImagemAresta()
 
@@ -441,16 +451,13 @@ class CardBetaCuradoria(QFrame):
         layout_principal.addLayout(layout_botoes)
 
     def _disparar_aprovar(self, _checked: bool = False) -> None:
-        if self._ao_aprovar_cb is not None:
-            self._ao_aprovar_cb()
+        self._ao_aprovar_cb()
 
     def _disparar_rejeitar(self, _checked: bool = False) -> None:
-        if self._ao_rejeitar_cb is not None:
-            self._ao_rejeitar_cb()
+        self._ao_rejeitar_cb()
 
     def _disparar_restaurar(self, _checked: bool = False) -> None:
-        if self._ao_restaurar_cb is not None:
-            self._ao_restaurar_cb()
+        self._ao_restaurar_cb()
 
     def atualizar_acoes(
         self,
@@ -459,9 +466,9 @@ class CardBetaCuradoria(QFrame):
         ao_restaurar: Callable[[], Any] | None = None,
     ) -> None:
         """Atualiza em O(1) os callbacks de clique do card sem reconstruir widgets ou sinais."""
-        self._ao_aprovar_cb = ao_aprovar
-        self._ao_rejeitar_cb = ao_rejeitar
-        self._ao_restaurar_cb = ao_restaurar
+        self._ao_aprovar_cb = ao_aprovar or (lambda: None)
+        self._ao_rejeitar_cb = ao_rejeitar or (lambda: None)
+        self._ao_restaurar_cb = ao_restaurar or (lambda: None)
 
     def _ao_carregar_thumbnail(self, pixmap: QPixmap) -> None:
         self._chave_thumb = ""
@@ -475,6 +482,76 @@ class CardBetaCuradoria(QFrame):
                 self._chave_thumb, self._ao_carregar_thumbnail
             )
             self._chave_thumb = ""
+
+
+class BarraPaginacaoSecao(QFrame):
+    """Barra compacta de paginação ('◀ Anterior', indicador e 'Próxima ▶') para seções extensas."""
+
+    pagina_alterada = Signal(int)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._pagina_atual: int = 0
+        self._total_paginas: int = 1
+        self.setObjectName("BarraPaginacaoCuradoria")
+        self.setStyleSheet(
+            "#BarraPaginacaoCuradoria { background-color: #f1f5f9; border: 1px solid #cbd5e1; "
+            "border-radius: 6px; padding: 4px 8px; }"
+        )
+        self.setVisible(False)
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(6, 4, 6, 4)
+        layout.setSpacing(8)
+
+        self.btn_anterior = QPushButton("◀ Anterior")
+        self.btn_anterior.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_anterior.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.btn_anterior.clicked.connect(self._ir_pagina_anterior)
+        layout.addWidget(self.btn_anterior)
+
+        self.label_pagina = QLabel("")
+        self.label_pagina.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.label_pagina, stretch=1)
+
+        self.btn_proxima = QPushButton("Próxima ▶")
+        self.btn_proxima.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_proxima.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.btn_proxima.clicked.connect(self._ir_proxima_pagina)
+        layout.addWidget(self.btn_proxima)
+
+    def _ir_pagina_anterior(self) -> None:
+        self.pagina_alterada.emit(self._pagina_atual - 1)
+
+    def _ir_proxima_pagina(self) -> None:
+        self.pagina_alterada.emit(self._pagina_atual + 1)
+
+    def atualizar_estado(self, total_itens: int, tamanho_pagina: int, pagina_atual: int) -> int:
+        """
+        Ajusta a página atual ao intervalo válido, atualiza rótulo/botões e oculta a barra
+        quando `total_itens <= tamanho_pagina`. Retorna o índice de página efetivo (base 0).
+        """
+        if total_itens <= tamanho_pagina:
+            self._pagina_atual = 0
+            self._total_paginas = 1
+            self.setVisible(False)
+            return 0
+
+        total_paginas = (total_itens + tamanho_pagina - 1) // tamanho_pagina
+        pagina_efetiva = max(0, min(pagina_atual, total_paginas - 1))
+        self._pagina_atual = pagina_efetiva
+        self._total_paginas = total_paginas
+
+        inicio = pagina_efetiva * tamanho_pagina + 1
+        fim = min(total_itens, (pagina_efetiva + 1) * tamanho_pagina)
+        self.label_pagina.setText(
+            f"Mostrando {inicio}–{fim} de {total_itens} "
+            f"(Página {pagina_efetiva + 1} de {total_paginas})"
+        )
+        self.btn_anterior.setEnabled(pagina_efetiva > 0)
+        self.btn_proxima.setEnabled(pagina_efetiva + 1 < total_paginas)
+        self.setVisible(True)
+        return pagina_efetiva
 
 
 class PainelCuradoria(QWidget):
@@ -492,6 +569,7 @@ class PainelCuradoria(QWidget):
         carregar_assincrono: bool = True,
         ao_solicitar_conexao_mcp: Callable[[], Any] | None = None,
         tamanho_fatia_cards: int | None = None,
+        tamanho_pagina: int = TAMANHO_PAGINA_CURADORIA,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -505,13 +583,17 @@ class PainelCuradoria(QWidget):
             if tamanho_fatia_cards is None
             else max(0, int(tamanho_fatia_cards))
         )
+        self.tamanho_pagina: int = max(1, int(tamanho_pagina))
         self.filtro_escalada_uid: str = ""
+        self.termo_busca_normalizado: str = ""
+        self._paginas_secao: dict[str, int] = {"ns": 0, "nr": 0, "ap": 0, "rej": 0}
 
         self.cards_nao_scorados: list[CardBetaCuradoria] = []
         self.cards_nao_revisados: list[CardBetaCuradoria] = []
         self.cards_aprovados: list[CardBetaCuradoria] = []
         self.cards_rejeitados: list[CardBetaCuradoria] = []
         self._scores_nao_revisados_atuais: list[int] = []
+        self._alvos_nao_revisados_filtrados: set[tuple[str, int]] = set()
         self._itens_rejeitados_atuais: list[tuple[str, int, Any, InfoEscaladaColeta]] = []
         self._assinatura_combo_escaladas: tuple[tuple[str, str, str], ...] | None = None
         self._fatias_pendentes: list[
@@ -527,18 +609,26 @@ class PainelCuradoria(QWidget):
         layout_principal.setContentsMargins(12, 12, 12, 12)
         layout_principal.setSpacing(10)
 
-        # Barra superior: Filtro por escalada + Resumo + Botão Coletar Betas
+        # Barra superior: Filtro por escalada + Busca textual + Resumo + Botão Coletar Betas
         barra_superior = QHBoxLayout()
         barra_superior.addWidget(QLabel("Escalada:"))
 
         self.combo_escalada = QComboBox()
-        self.combo_escalada.setMinimumWidth(240)
+        self.combo_escalada.setMinimumWidth(220)
         self.combo_escalada.currentIndexChanged.connect(self._ao_trocar_filtro_escalada)
         barra_superior.addWidget(self.combo_escalada)
 
+        self.campo_busca = QLineEdit()
+        self.campo_busca.setObjectName("CampoBuscaCuradoria")
+        self.campo_busca.setPlaceholderText("🔍 Filtrar por título, URL, via ou setor...")
+        self.campo_busca.setClearButtonEnabled(True)
+        self.campo_busca.setMinimumWidth(200)
+        self.campo_busca.textChanged.connect(self._ao_alterar_texto_busca)
+        barra_superior.addWidget(self.campo_busca, stretch=1)
+
         self.label_status = QLabel("Nenhum croqui carregado.")
         self.label_status.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
-        barra_superior.addWidget(self.label_status, stretch=1)
+        barra_superior.addWidget(self.label_status)
 
         self.btn_coletar_betas = QPushButton("🌐 Coletar Betas...")
         self.btn_coletar_betas.setObjectName("BtnColetarBetas")
@@ -592,6 +682,11 @@ class PainelCuradoria(QWidget):
         layout_banner.addLayout(layout_botoes_mcp)
 
         self.secao_nao_scorados.layout_conteudo.addWidget(self.banner_mcp)
+        self.barra_paginacao_nao_scorados = BarraPaginacaoSecao()
+        self.barra_paginacao_nao_scorados.pagina_alterada.connect(
+            partial(self._ao_trocar_pagina_secao, "ns")
+        )
+        self.secao_nao_scorados.layout_conteudo.addWidget(self.barra_paginacao_nao_scorados)
         self.layout_nao_scorados = QVBoxLayout()
         self.secao_nao_scorados.layout_conteudo.addLayout(self.layout_nao_scorados)
         self.layout_secoes.addWidget(self.secao_nao_scorados)
@@ -637,6 +732,11 @@ class PainelCuradoria(QWidget):
         layout_lote.addStretch(1)
 
         self.secao_nao_revisados.layout_conteudo.addWidget(barra_lote)
+        self.barra_paginacao_nao_revisados = BarraPaginacaoSecao()
+        self.barra_paginacao_nao_revisados.pagina_alterada.connect(
+            partial(self._ao_trocar_pagina_secao, "nr")
+        )
+        self.secao_nao_revisados.layout_conteudo.addWidget(self.barra_paginacao_nao_revisados)
         self.layout_nao_revisados = QVBoxLayout()
         self.secao_nao_revisados.layout_conteudo.addLayout(self.layout_nao_revisados)
         self.layout_secoes.addWidget(self.secao_nao_revisados)
@@ -646,7 +746,13 @@ class PainelCuradoria(QWidget):
             "3. Betas Aprovados - Publicados na Escalada",
             expandida=True,
         )
-        self.layout_aprovados = self.secao_aprovados.layout_conteudo
+        self.barra_paginacao_aprovados = BarraPaginacaoSecao()
+        self.barra_paginacao_aprovados.pagina_alterada.connect(
+            partial(self._ao_trocar_pagina_secao, "ap")
+        )
+        self.secao_aprovados.layout_conteudo.addWidget(self.barra_paginacao_aprovados)
+        self.layout_aprovados = QVBoxLayout()
+        self.secao_aprovados.layout_conteudo.addLayout(self.layout_aprovados)
         self.layout_secoes.addWidget(self.secao_aprovados)
 
         # 4. Seção Betas Rejeitados (Bloqueados contra Re-Scraping) — inicia recolhida e lazy
@@ -654,9 +760,16 @@ class PainelCuradoria(QWidget):
             "4. Betas Rejeitados - Ignorados em Futuras Coletas",
             expandida=False,
         )
-        self.layout_rejeitados = self.secao_rejeitados.layout_conteudo
+        self.barra_paginacao_rejeitados = BarraPaginacaoSecao()
+        self.barra_paginacao_rejeitados.pagina_alterada.connect(
+            partial(self._ao_trocar_pagina_secao, "rej")
+        )
+        self.secao_rejeitados.layout_conteudo.addWidget(self.barra_paginacao_rejeitados)
+        self.layout_rejeitados = QVBoxLayout()
+        self.secao_rejeitados.layout_conteudo.addLayout(self.layout_rejeitados)
         self.secao_rejeitados.expansao_alterada.connect(self._ao_alternar_expansao_rejeitados)
         self.layout_secoes.addWidget(self.secao_rejeitados)
+        self._atualizar_botoes_lote_score()
 
     def abrir_conexao_mcp(self) -> None:
         """Abre o diálogo/assistente de conexão MCP da janela principal ou callback configurado."""
@@ -676,11 +789,9 @@ class PainelCuradoria(QWidget):
 
     def _copiar_prompt_mcp(self) -> None:
         id_croqui, nome_croqui = self._obter_identificacao_croqui_ativo()
-        clipboard = QApplication.clipboard()
-        if clipboard is not None:
-            clipboard.setText(
-                gerar_prompt_mcp_avaliacao_betas(id_croqui=id_croqui, nome_croqui=nome_croqui)
-            )
+        QApplication.clipboard().setText(
+            gerar_prompt_mcp_avaliacao_betas(id_croqui=id_croqui, nome_croqui=nome_croqui)
+        )
         self.btn_copiar_prompt_mcp.setText("✅ Copiado para a área de transferência!")
         QTimer.singleShot(2000, self._restaurar_botao_copiar_prompt_mcp)
 
@@ -697,33 +808,96 @@ class PainelCuradoria(QWidget):
         self.btn_rejeitar_lote_score.setEnabled(qtd_rejeitar > 0)
 
     def _aprovar_lote_por_score(self) -> None:
-        if self.controller is None:
-            return
+        assert self.controller is not None
         limiar = int(self.spin_limiar_score.value())
+        alvos = self._alvos_nao_revisados_filtrados if self.termo_busca_normalizado else None
         self.controller.aprovar_betas_nao_revisados_por_score(
             score_minimo=limiar,
             escalada_uid=self.filtro_escalada_uid,
+            alvos_filtrados=alvos,
         )
 
     def _rejeitar_lote_por_score(self) -> None:
-        if self.controller is None:
-            return
+        assert self.controller is not None
         limiar = int(self.spin_limiar_score.value())
+        alvos = self._alvos_nao_revisados_filtrados if self.termo_busca_normalizado else None
         self.controller.rejeitar_betas_nao_revisados_por_score(
             score_maximo_exclusivo=limiar,
             escalada_uid=self.filtro_escalada_uid,
+            alvos_filtrados=alvos,
         )
 
+    def _resetar_paginas(self) -> None:
+        for chave in self._paginas_secao:
+            self._paginas_secao[chave] = 0
+
+    def _ao_alterar_texto_busca(self, texto: str) -> None:
+        self.termo_busca_normalizado = normalizar_texto_busca(texto)
+        self._resetar_paginas()
+        self.atualizar_visualizacao()
+
+    def _ao_trocar_pagina_secao(self, chave_secao: str, nova_pagina: int) -> None:
+        self._paginas_secao[chave_secao] = max(0, int(nova_pagina))
+        self.atualizar_visualizacao()
+
+    def _fatiar_pagina_secao(
+        self,
+        chave_secao: str,
+        barra: BarraPaginacaoSecao,
+        itens: Sequence[Any],
+    ) -> Sequence[Any]:
+        pagina_efetiva = barra.atualizar_estado(
+            len(itens),
+            self.tamanho_pagina,
+            self._paginas_secao[chave_secao],
+        )
+        self._paginas_secao[chave_secao] = pagina_efetiva
+        inicio = pagina_efetiva * self.tamanho_pagina
+        return itens[inicio : inicio + self.tamanho_pagina]
+
+    @staticmethod
+    def _corresponde_busca_midia(
+        termo_norm: str,
+        texto_via_setor_norm: str,
+        midia: Any,
+        justificativa_llm: str = "",
+        snippets: Sequence[str] = (),
+    ) -> bool:
+        if not termo_norm:
+            return True
+        if termo_norm in texto_via_setor_norm:
+            return True
+        campos = (
+            str(midia.titulo),
+            str(midia.url),
+            _rotulo_fonte(int(midia.fonte)),
+            justificativa_llm,
+            *snippets,
+        )
+        return any(termo_norm in normalizar_texto_busca(c) for c in campos if c)
+
+    @staticmethod
+    def _formatar_contagem_secao(filtrados: int, total: int, busca_ativa: bool) -> str:
+        return f"{filtrados} de {total}" if busca_ativa else str(total)
+
     def _ao_alternar_expansao_rejeitados(self, expandida: bool) -> None:
-        if expandida and not self.cards_rejeitados and self._itens_rejeitados_atuais:
+        if expandida:
             self._renderizar_cards_rejeitados()
+        else:
+            self._limpar_layout(self.layout_rejeitados, self.cards_rejeitados)
+            self.barra_paginacao_rejeitados.atualizar_estado(0, self.tamanho_pagina, 0)
 
     def _renderizar_cards_rejeitados(self) -> None:
         if self.controller is None:
             return
         ctrl = self.controller
+        fatia_rej = self._fatiar_pagina_secao(
+            "rej",
+            self.barra_paginacao_rejeitados,
+            self._itens_rejeitados_atuais,
+        )
         especificacoes_rej: list[dict[str, Any]] = []
-        for uid, idx_rej, midia_rej, info in self._itens_rejeitados_atuais:
+        for uid, idx_rej, midia_rej, info in fatia_rej:
             especificacoes_rej.append(
                 {
                     "chave": (
@@ -746,7 +920,7 @@ class PainelCuradoria(QWidget):
             self.layout_rejeitados,
             self.cards_rejeitados,
             especificacoes_rej,
-            self.secao_rejeitados,
+            self.secao_rejeitados.container_conteudo,
             orcamento_novos=orcamento_rej,
         )
         self._agendar_proxima_fatia()
@@ -762,37 +936,25 @@ class PainelCuradoria(QWidget):
         """Conecta o painel ao CroquiModel e ao CroquiController ativos e renderiza as 4 seções."""
         if self.model is not None and self.model is not model:
             for sig_name in ("repeated_adicionado", "repeated_removido", "dado_alterado"):
-                sig = getattr(self.model, sig_name, None)
-                if sig is not None:
-                    try:
-                        sig.disconnect(self._ao_mutar_modelo)
-                    except Exception:
-                        pass
+                getattr(self.model, sig_name).disconnect(self._ao_mutar_modelo)
 
         pilha_antiga = self._obter_pilha_undo(self.controller)
-        if pilha_antiga is not None:
-            sig_idx_ant = getattr(pilha_antiga, "indexChanged", None)
-            if sig_idx_ant is not None:
-                try:
-                    sig_idx_ant.disconnect(self._ao_alterar_indice_undo)
-                except Exception:
-                    pass
+        if pilha_antiga is not None and self.controller is not controller:
+            pilha_antiga.indexChanged.disconnect(self._ao_alterar_indice_undo)
 
+        mesmo_model = self.model is model
+        mesmo_ctrl = self.controller is controller
         self.model = model
         self.controller = controller
         self._assinatura_combo_escaladas = None
 
-        if self.model is not None:
+        if self.model is not None and not mesmo_model:
             for sig_name in ("repeated_adicionado", "repeated_removido", "dado_alterado"):
-                sig = getattr(self.model, sig_name, None)
-                if sig is not None:
-                    sig.connect(self._ao_mutar_modelo)
+                getattr(self.model, sig_name).connect(self._ao_mutar_modelo)
 
         pilha_nova = self._obter_pilha_undo(self.controller)
-        if pilha_nova is not None:
-            sig_idx_nova = getattr(pilha_nova, "indexChanged", None)
-            if sig_idx_nova is not None:
-                sig_idx_nova.connect(self._ao_alterar_indice_undo)
+        if pilha_nova is not None and not mesmo_ctrl:
+            pilha_nova.indexChanged.connect(self._ao_alterar_indice_undo)
 
         self.atualizar_visualizacao()
 
@@ -823,16 +985,7 @@ class PainelCuradoria(QWidget):
         self.encerrar_recursos(esperar_workers=True)
         super().closeEvent(event)
 
-    def _popular_combo_escaladas(
-        self, infos_pre_extraidas: list[InfoEscaladaColeta] | None = None
-    ) -> None:
-        infos = infos_pre_extraidas
-        if infos is None:
-            if self.model is not None:
-                croqui_ro = self.model.obter_croqui_readonly()
-                infos = extrair_escaladas_do_croqui(croqui_ro)
-            else:
-                infos = []
+    def _popular_combo_escaladas(self, infos: Sequence[InfoEscaladaColeta]) -> None:
         nova_assinatura = tuple(
             (info.escalada_uid, info.nome_escalada, info.nome_setor) for info in infos
         )
@@ -856,11 +1009,13 @@ class PainelCuradoria(QWidget):
 
     def _ao_trocar_filtro_escalada(self) -> None:
         self.filtro_escalada_uid = str(self.combo_escalada.currentData() or "")
+        self._resetar_paginas()
         self.atualizar_visualizacao()
 
     def selecionar_escalada_por_uid(self, escalada_uid: str) -> None:
         """Filtra e foca o painel de curadoria em uma escalada específica pelo seu UID."""
         self.filtro_escalada_uid = escalada_uid.strip()
+        self._resetar_paginas()
         idx = self.combo_escalada.findData(self.filtro_escalada_uid)
         if idx >= 0:
             self.combo_escalada.setCurrentIndex(idx)
@@ -873,15 +1028,13 @@ class PainelCuradoria(QWidget):
             card.encerrar_worker()
         lista_cards.clear()
         while layout.count():
-            item = layout.takeAt(0)
-            if item is not None:
-                w = item.widget()
-                if w is not None:
-                    if isinstance(w, CardBetaCuradoria):
-                        w.encerrar_worker()
-                    w.hide()
-                    w.setParent(None)
-                    w.deleteLater()
+            item = layout.takeAt(layout.count() - 1)
+            assert item is not None
+            w = item.widget()
+            assert w is not None
+            w.hide()
+            w.setParent(None)
+            w.deleteLater()
 
     @property
     def hidratacao_em_andamento(self) -> bool:
@@ -1007,6 +1160,7 @@ class PainelCuradoria(QWidget):
 
         try:
             self._scores_nao_revisados_atuais.clear()
+            self._alvos_nao_revisados_filtrados.clear()
             self._itens_rejeitados_atuais.clear()
 
             if self.model is None or self.controller is None:
@@ -1016,6 +1170,10 @@ class PainelCuradoria(QWidget):
                 self._limpar_layout(self.layout_nao_revisados, self.cards_nao_revisados)
                 self._limpar_layout(self.layout_aprovados, self.cards_aprovados)
                 self._limpar_layout(self.layout_rejeitados, self.cards_rejeitados)
+                self.barra_paginacao_nao_scorados.atualizar_estado(0, self.tamanho_pagina, 0)
+                self.barra_paginacao_nao_revisados.atualizar_estado(0, self.tamanho_pagina, 0)
+                self.barra_paginacao_aprovados.atualizar_estado(0, self.tamanho_pagina, 0)
+                self.barra_paginacao_rejeitados.atualizar_estado(0, self.tamanho_pagina, 0)
                 self._atualizar_botoes_lote_score()
                 self.label_status.setText("Nenhum croqui carregado.")
                 return
@@ -1042,171 +1200,220 @@ class PainelCuradoria(QWidget):
                 if self.filtro_escalada_uid and self.filtro_escalada_uid in mapa_info
                 else list(mapa_info.keys())
             )
+            termo_norm = self.termo_busca_normalizado
+            busca_ativa = bool(termo_norm)
+            texto_via_por_uid: dict[str, str] = (
+                {
+                    uid: normalizar_texto_busca(
+                        f"{mapa_info[uid].nome_escalada} {mapa_info[uid].nome_setor}"
+                    )
+                    for uid in uids_alvo
+                }
+                if busca_ativa
+                else {}
+            )
             orcamento_novos = [self.tamanho_fatia_cards] if self.tamanho_fatia_cards > 0 else None
 
             # 1. Betas Não Scorados
-            especificacoes_ns: list[dict[str, Any]] = []
+            total_ns = 0
+            itens_ns: list[tuple[str, int, Any, InfoEscaladaColeta, tuple[str, ...]]] = []
             for uid in uids_alvo:
                 cur = mapa_curadoria.get(uid)
                 if cur is None:
                     continue
                 info = mapa_info[uid]
+                txt_via = texto_via_por_uid.get(uid, "")
                 for idx_ns, cand in enumerate(cur.betas_nao_scorados):
+                    total_ns += 1
                     tupla_snippets = tuple(cand.snippets)
-                    especificacoes_ns.append(
-                        {
-                            "chave": (
-                                "ns",
-                                uid,
-                                str(cand.midia.url),
-                                str(cand.midia.titulo),
-                                int(cand.midia.fonte),
-                                tupla_snippets,
-                            ),
-                            "midia": cand.midia,
-                            "nome_escalada": info.nome_escalada,
-                            "nome_setor": info.nome_setor,
-                            "snippets": tupla_snippets,
-                            "ao_aprovar": partial(
-                                ctrl.aprovar_beta_curadoria, uid, "betas_nao_scorados", idx_ns
-                            ),
-                            "ao_rejeitar": partial(
-                                ctrl.rejeitar_beta_curadoria, uid, "betas_nao_scorados", idx_ns
-                            ),
-                        }
-                    )
-            self.banner_mcp.setVisible(len(especificacoes_ns) > 0)
+                    if self._corresponde_busca_midia(
+                        termo_norm,
+                        txt_via,
+                        cand.midia,
+                        snippets=tupla_snippets,
+                    ):
+                        itens_ns.append((uid, idx_ns, cand, info, tupla_snippets))
+
+            self.banner_mcp.setVisible(len(itens_ns) > 0)
+            fatia_ns = self._fatiar_pagina_secao("ns", self.barra_paginacao_nao_scorados, itens_ns)
+            especificacoes_ns = [
+                {
+                    "chave": (
+                        "ns",
+                        uid,
+                        str(cand.midia.url),
+                        str(cand.midia.titulo),
+                        int(cand.midia.fonte),
+                        tupla_snippets,
+                    ),
+                    "midia": cand.midia,
+                    "nome_escalada": info.nome_escalada,
+                    "nome_setor": info.nome_setor,
+                    "snippets": tupla_snippets,
+                    "ao_aprovar": partial(
+                        ctrl.aprovar_beta_curadoria, uid, "betas_nao_scorados", idx_ns
+                    ),
+                    "ao_rejeitar": partial(
+                        ctrl.rejeitar_beta_curadoria, uid, "betas_nao_scorados", idx_ns
+                    ),
+                }
+                for uid, idx_ns, cand, info, tupla_snippets in fatia_ns
+            ]
             self._reconciliar_secao(
                 self.layout_nao_scorados,
                 self.cards_nao_scorados,
                 especificacoes_ns,
-                self.secao_nao_scorados,
+                self.secao_nao_scorados.container_conteudo,
                 orcamento_novos=orcamento_novos,
             )
 
             # 2. Betas Não Revisados (ordenados globalmente por score decrescente)
-            itens_nr: list[tuple[int, str, int, Any]] = []
+            total_nr = 0
+            itens_nr: list[tuple[int, str, int, Any, str, tuple[str, ...]]] = []
             for uid in uids_alvo:
                 cur = mapa_curadoria.get(uid)
                 if cur is not None:
+                    txt_via = texto_via_por_uid.get(uid, "")
                     for idx_orig, cand in enumerate(cur.betas_nao_revisados):
+                        total_nr += 1
                         score = int(cand.resultado_llm.llm_confidence_score)
-                        itens_nr.append((score, uid, idx_orig, cand))
+                        justificativa = str(cand.resultado_llm.llm_reasoning or "")
+                        tupla_snippets = tuple(cand.snippets)
+                        if self._corresponde_busca_midia(
+                            termo_norm,
+                            txt_via,
+                            cand.midia,
+                            justificativa_llm=justificativa,
+                            snippets=tupla_snippets,
+                        ):
+                            itens_nr.append(
+                                (score, uid, idx_orig, cand, justificativa, tupla_snippets)
+                            )
             itens_nr.sort(key=lambda t: t[0], reverse=True)
 
-            especificacoes_nr: list[dict[str, Any]] = []
-            for score, uid, idx_orig, cand in itens_nr:
-                info = mapa_info[uid]
+            for score, uid, idx_orig, _cand, _just, _snip in itens_nr:
                 self._scores_nao_revisados_atuais.append(score)
-                justificativa = str(cand.resultado_llm.llm_reasoning or "")
-                tupla_snippets = tuple(cand.snippets)
-                especificacoes_nr.append(
-                    {
-                        "chave": (
-                            "nr",
-                            uid,
-                            str(cand.midia.url),
-                            str(cand.midia.titulo),
-                            int(cand.midia.fonte),
-                            score,
-                            justificativa,
-                            tupla_snippets,
-                        ),
-                        "midia": cand.midia,
-                        "nome_escalada": info.nome_escalada,
-                        "nome_setor": info.nome_setor,
-                        "score_llm": score,
-                        "justificativa_llm": justificativa,
-                        "snippets": tupla_snippets,
-                        "ao_aprovar": partial(
-                            ctrl.aprovar_beta_curadoria, uid, "betas_nao_revisados", idx_orig
-                        ),
-                        "ao_rejeitar": partial(
-                            ctrl.rejeitar_beta_curadoria, uid, "betas_nao_revisados", idx_orig
-                        ),
-                    }
-                )
+                self._alvos_nao_revisados_filtrados.add((uid, idx_orig))
+
+            fatia_nr = self._fatiar_pagina_secao("nr", self.barra_paginacao_nao_revisados, itens_nr)
+            especificacoes_nr = [
+                {
+                    "chave": (
+                        "nr",
+                        uid,
+                        str(cand.midia.url),
+                        str(cand.midia.titulo),
+                        int(cand.midia.fonte),
+                        score,
+                        justificativa,
+                        tupla_snippets,
+                    ),
+                    "midia": cand.midia,
+                    "nome_escalada": mapa_info[uid].nome_escalada,
+                    "nome_setor": mapa_info[uid].nome_setor,
+                    "score_llm": score,
+                    "justificativa_llm": justificativa,
+                    "snippets": tupla_snippets,
+                    "ao_aprovar": partial(
+                        ctrl.aprovar_beta_curadoria, uid, "betas_nao_revisados", idx_orig
+                    ),
+                    "ao_rejeitar": partial(
+                        ctrl.rejeitar_beta_curadoria, uid, "betas_nao_revisados", idx_orig
+                    ),
+                }
+                for score, uid, idx_orig, cand, justificativa, tupla_snippets in fatia_nr
+            ]
             self._reconciliar_secao(
                 self.layout_nao_revisados,
                 self.cards_nao_revisados,
                 especificacoes_nr,
-                self.secao_nao_revisados,
+                self.secao_nao_revisados.container_conteudo,
                 orcamento_novos=orcamento_novos,
             )
 
             self._atualizar_botoes_lote_score()
 
             # 3. Betas Aprovados (em escalada.betas)
-            especificacoes_ap: list[dict[str, Any]] = []
+            total_ap = 0
+            itens_ap: list[tuple[str, int, Any, InfoEscaladaColeta]] = []
             for uid in uids_alvo:
                 esc_obj = self.model.obter_objeto_por_uid(uid)
-                if esc_obj is None:
-                    continue
+                assert esc_obj is not None
                 info = mapa_info[uid]
+                txt_via = texto_via_por_uid.get(uid, "")
                 for idx_ap, midia in enumerate(esc_obj.betas):
-                    especificacoes_ap.append(
-                        {
-                            "chave": (
-                                "ap",
-                                uid,
-                                str(midia.url),
-                                str(midia.titulo),
-                                int(midia.fonte),
-                            ),
-                            "midia": midia,
-                            "nome_escalada": info.nome_escalada,
-                            "nome_setor": info.nome_setor,
-                            "ao_rejeitar": partial(
-                                ctrl.rejeitar_beta_curadoria, uid, "betas", idx_ap
-                            ),
-                        }
-                    )
+                    total_ap += 1
+                    if self._corresponde_busca_midia(termo_norm, txt_via, midia):
+                        itens_ap.append((uid, idx_ap, midia, info))
+
+            fatia_ap = self._fatiar_pagina_secao("ap", self.barra_paginacao_aprovados, itens_ap)
+            especificacoes_ap = [
+                {
+                    "chave": (
+                        "ap",
+                        uid,
+                        str(midia.url),
+                        str(midia.titulo),
+                        int(midia.fonte),
+                    ),
+                    "midia": midia,
+                    "nome_escalada": info.nome_escalada,
+                    "nome_setor": info.nome_setor,
+                    "ao_rejeitar": partial(ctrl.rejeitar_beta_curadoria, uid, "betas", idx_ap),
+                }
+                for uid, idx_ap, midia, info in fatia_ap
+            ]
             self._reconciliar_secao(
                 self.layout_aprovados,
                 self.cards_aprovados,
                 especificacoes_ap,
-                self.secao_aprovados,
+                self.secao_aprovados.container_conteudo,
                 orcamento_novos=orcamento_novos,
             )
 
             # 4. Betas Rejeitados (instanciados apenas se a seção estiver expandida)
+            total_rejeitados = 0
             for uid in uids_alvo:
                 cur = mapa_curadoria.get(uid)
                 if cur is None:
                     continue
                 info = mapa_info[uid]
+                txt_via = texto_via_por_uid.get(uid, "")
                 for idx_rej, midia_rej in enumerate(cur.betas_rejeitados):
-                    self._itens_rejeitados_atuais.append((uid, idx_rej, midia_rej, info))
+                    total_rejeitados += 1
+                    if self._corresponde_busca_midia(termo_norm, txt_via, midia_rej):
+                        self._itens_rejeitados_atuais.append((uid, idx_rej, midia_rej, info))
 
             if self.secao_rejeitados.esta_expandida():
                 self._renderizar_cards_rejeitados()
-            elif self.cards_rejeitados:
-                self._limpar_layout(self.layout_rejeitados, self.cards_rejeitados)
 
-            total_rejeitados = len(self._itens_rejeitados_atuais)
+            cnt_ns = self._formatar_contagem_secao(len(itens_ns), total_ns, busca_ativa)
+            cnt_nr = self._formatar_contagem_secao(len(itens_nr), total_nr, busca_ativa)
+            cnt_ap = self._formatar_contagem_secao(len(itens_ap), total_ap, busca_ativa)
+            cnt_rej = self._formatar_contagem_secao(
+                len(self._itens_rejeitados_atuais), total_rejeitados, busca_ativa
+            )
             self.secao_nao_scorados.setTitle(
-                f"1. Betas Não Scorados - Aguardando Avaliação LLM ({len(especificacoes_ns)})"
+                f"1. Betas Não Scorados - Aguardando Avaliação LLM ({cnt_ns})"
             )
             self.secao_nao_revisados.setTitle(
-                f"2. Betas Não Revisados - Avaliados pelo LLM ({len(especificacoes_nr)})"
+                f"2. Betas Não Revisados - Avaliados pelo LLM ({cnt_nr})"
             )
-            self.secao_aprovados.setTitle(
-                f"3. Betas Aprovados - Publicados na Escalada ({len(especificacoes_ap)})"
-            )
+            self.secao_aprovados.setTitle(f"3. Betas Aprovados - Publicados na Escalada ({cnt_ap})")
             self.secao_rejeitados.setTitle(
-                f"4. Betas Rejeitados - Ignorados em Futuras Coletas ({total_rejeitados})"
+                f"4. Betas Rejeitados - Ignorados em Futuras Coletas ({cnt_rej})"
             )
 
             self.label_status.setText(
-                f"{len(especificacoes_ap)} aprovado(s) • "
-                f"{len(especificacoes_nr)} não revisado(s) • "
-                f"{len(especificacoes_ns)} não scorado(s) • "
-                f"{total_rejeitados} rejeitado(s)"
+                f"{len(itens_ap)} aprovado(s) • "
+                f"{len(itens_nr)} não revisado(s) • "
+                f"{len(itens_ns)} não scorado(s) • "
+                f"{len(self._itens_rejeitados_atuais)} rejeitado(s)"
             )
             self._agendar_proxima_fatia()
         finally:
-            if vbar is not None:
-                vbar.setValue(pos_scroll)
+            assert vbar is not None
+            vbar.setValue(pos_scroll)
 
     def abrir_wizard_coleta(self) -> DialogoColetarBetas | None:
         """Abre o Wizard para coletar betas para escaladas selecionadas do croqui."""

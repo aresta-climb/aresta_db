@@ -402,7 +402,7 @@ def test_painel_curadoria_reconciliacao_incremental_reutiliza_cards_e_clique_aba
     qtbot.waitExposed(painel)
     QApplication.processEvents()
 
-    assert len(painel.cards_nao_revisados) == 80
+    assert len(painel.cards_nao_revisados) == 50
     segundo_card_antes = painel.cards_nao_revisados[1]
     url_segundo_antes = segundo_card_antes.midia.url
 
@@ -419,7 +419,8 @@ def test_painel_curadoria_reconciliacao_incremental_reutiliza_cards_e_clique_aba
             assert painel.cards_nao_revisados[0] is segundo_card_antes
             assert painel.cards_nao_revisados[0].midia.url == url_segundo_antes
 
-    assert len(painel.cards_nao_revisados) == 75
+    assert len(cur.betas_nao_revisados) == 75
+    assert len(painel.cards_nao_revisados) == 50
     assert len(painel.cards_aprovados) == 2
     provedor.encerrar_workers(esperar=True)
     melhor_ms = min(tempos_ms)
@@ -639,3 +640,442 @@ def test_geracao_prompt_e_banner_mcp_contextual_com_id_croqui_e_filtro(qtbot) ->
     texto_sem_modelo = QApplication.clipboard().text()
     assert "editor-aresta" in texto_sem_modelo
     assert "id_croqui=" not in texto_sem_modelo
+
+
+def test_painel_curadoria_pagina_as_4_secoes_oculta_barra_abaixo_do_limite_e_recua_pagina_vazia(
+    tmp_path: Path, qtbot
+) -> None:
+    """
+    Garante que cada seção pagina seus cards independentemente, oculta a barra de paginação quando
+    <= tamanho_pagina e recua automaticamente ao esvaziar a última página.
+    """
+    from coleta_de_betas.curadoria.painel_curadoria import TAMANHO_PAGINA_CURADORIA
+
+    assert TAMANHO_PAGINA_CURADORIA == 50
+
+    croqui = croqui_pb2.Croqui(uid="croqui_pag", id="bau", nome="Gruta do Baú")
+    setor = croqui.picos.add(nome="Baú").setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_bau"
+    setor.nome = "Entrada Inferior"
+    esc = setor.escaladas.add(uid="esc_zero_um")
+    esc.via_esportiva.nome = "Zero Um"
+
+    for i in range(5):
+        esc.betas.add(
+            url=f"https://youtube.com/watch?v=ap_{i}",
+            titulo=f"Aprovado {i}",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+        )
+
+    cur = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_zero_um")
+    for i in range(4):
+        ns = cur.betas_nao_scorados.add()
+        ns.midia.url = f"https://youtube.com/watch?v=ns_{i}"
+        ns.midia.titulo = f"Não Scorado {i}"
+        ns.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    for i in range(2):
+        nr = cur.betas_nao_revisados.add()
+        nr.midia.url = f"https://youtube.com/watch?v=nr_{i}"
+        nr.midia.titulo = f"Não Revisado {i}"
+        nr.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+        nr.resultado_llm.llm_confidence_score = 90 - i * 10
+    for i in range(7):
+        cur.betas_rejeitados.add(
+            url=f"https://youtube.com/watch?v=rej_{i}",
+            titulo=f"Rejeitado {i}",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+        )
+
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    controller = CroquiController(model, stack)
+    provedor = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_pag",
+        cliente_http=ClienteHttpFake(),
+    )
+
+    painel = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+        tamanho_pagina=3,
+    )
+    qtbot.addWidget(painel)
+    painel.carregar_dados(model, controller)
+
+    # Seção 2 tem 2 itens (<= 3): barra oculta; Seções 1 (4 itens) e 3 (5 itens): barras visíveis
+    assert painel.barra_paginacao_nao_revisados.isHidden() is True
+    assert painel.barra_paginacao_nao_scorados.isHidden() is False
+    assert painel.barra_paginacao_aprovados.isHidden() is False
+    assert len(painel.cards_nao_scorados) == 3
+    assert len(painel.cards_nao_revisados) == 2
+    assert len(painel.cards_aprovados) == 3
+    assert (
+        painel.barra_paginacao_nao_scorados.label_pagina.text()
+        == "Mostrando 1–3 de 4 (Página 1 de 2)"
+    )
+    assert painel.barra_paginacao_nao_scorados.btn_anterior.isEnabled() is False
+    assert painel.barra_paginacao_nao_scorados.btn_proxima.isEnabled() is True
+
+    # Seção 4 inicia recolhida; ao expandir, instancia apenas a página 1 (3 de 7)
+    assert len(painel.cards_rejeitados) == 0
+    painel.secao_rejeitados.botao_cabecalho.click()
+    assert len(painel.cards_rejeitados) == 3
+    assert (
+        painel.barra_paginacao_rejeitados.label_pagina.text()
+        == "Mostrando 1–3 de 7 (Página 1 de 3)"
+    )
+
+    # Avança até a Página 3 de Rejeitados (1 item: Rejeitado 6)
+    painel.barra_paginacao_rejeitados.btn_proxima.click()
+    assert (
+        painel.barra_paginacao_rejeitados.label_pagina.text()
+        == "Mostrando 4–6 de 7 (Página 2 de 3)"
+    )
+    painel.barra_paginacao_rejeitados.btn_proxima.click()
+    assert (
+        painel.barra_paginacao_rejeitados.label_pagina.text()
+        == "Mostrando 7–7 de 7 (Página 3 de 3)"
+    )
+    assert painel.barra_paginacao_rejeitados.btn_proxima.isEnabled() is False
+    assert painel.barra_paginacao_rejeitados.btn_anterior.isEnabled() is True
+    assert len(painel.cards_rejeitados) == 1
+    assert "Rejeitado 6" in painel.cards_rejeitados[0].label_titulo.text()
+
+    # Restaurar o único item da Página 3 esvazia a página e recua automaticamente para a Página 2
+    assert painel.cards_rejeitados[0].btn_restaurar is not None
+    painel.cards_rejeitados[0].btn_restaurar.click()
+    assert (
+        painel.barra_paginacao_rejeitados.label_pagina.text()
+        == "Mostrando 4–6 de 6 (Página 2 de 2)"
+    )
+    assert len(painel.cards_rejeitados) == 3
+
+    # Voltar para a Página 1 e recolher a seção limpa os cards rejeitados da memória
+    painel.barra_paginacao_rejeitados.btn_anterior.click()
+    assert (
+        painel.barra_paginacao_rejeitados.label_pagina.text()
+        == "Mostrando 1–3 de 6 (Página 1 de 2)"
+    )
+    painel.secao_rejeitados.botao_cabecalho.click()
+    assert painel.secao_rejeitados.esta_expandida() is False
+    assert len(painel.cards_rejeitados) == 0
+
+    # Descarregar modelo oculta todas as barras de paginação
+    painel.carregar_dados(None, None)
+    assert painel.barra_paginacao_nao_scorados.isHidden() is True
+    assert painel.barra_paginacao_aprovados.isHidden() is True
+    assert painel.barra_paginacao_rejeitados.isHidden() is True
+
+
+def test_painel_curadoria_busca_textual_sem_acentos_filtra_4_secoes_e_reseta_paginacao(
+    tmp_path: Path, qtbot
+) -> None:
+    """
+    Garante que o campo de busca filtra simultaneamente as 4 seções ignorando acentos e caixa,
+    exibe contadores '(<filtrados> de <total>)' e reseta a paginação para a página 1.
+    """
+    from coleta_de_betas.curadoria.painel_curadoria import normalizar_texto_busca
+
+    assert normalizar_texto_busca("Gruta do Baú — Salão") == "gruta do bau — salao"
+
+    croqui = _criar_croqui_curadoria()
+    cur1 = croqui.curadoria_betas.conteudo.escaladas[0]
+    for i in range(5):
+        cur1.betas_rejeitados.add(
+            url=f"https://youtube.com/watch?v=extra_rej_{i}",
+            titulo=f"Turismo Gruta do Baú {i}",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+        )
+
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    controller = CroquiController(model, stack)
+    provedor = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_busca",
+        cliente_http=ClienteHttpFake(),
+    )
+
+    painel = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+        tamanho_pagina=2,
+    )
+    qtbot.addWidget(painel)
+    painel.carregar_dados(model, controller)
+    painel.secao_rejeitados.definir_expandida(True)
+
+    # Avança para a página 2 de rejeitados antes de buscar
+    painel.barra_paginacao_rejeitados.btn_proxima.click()
+    assert "Página 2 de 3" in painel.barra_paginacao_rejeitados.label_pagina.text()
+
+    # Busca sem acento por "bau" reseta para página 1 e mostra "(5 de 6)" em Rejeitados e "(0 de ...)" nas demais
+    painel.campo_busca.setText("BAU")
+    assert "(0 de 1)" in painel.secao_nao_scorados.title()
+    assert "(0 de 2)" in painel.secao_nao_revisados.title()
+    assert "(0 de 1)" in painel.secao_aprovados.title()
+    assert "(5 de 6)" in painel.secao_rejeitados.title()
+    assert "Página 1 de 3" in painel.barra_paginacao_rejeitados.label_pagina.text()
+
+    # Busca por snippet ("terceira chapeleta") encontra apenas o candidato não scorado
+    painel.campo_busca.setText("terceira chapeleta")
+    assert len(painel.cards_nao_scorados) == 1
+    assert len(painel.cards_nao_revisados) == 0
+    assert len(painel.cards_rejeitados) == 0
+
+    # Busca por justificativa LLM ("movimentos da via") encontra apenas o candidato score 95
+    painel.campo_busca.setText("movimentos da via")
+    assert len(painel.cards_nao_revisados) == 1
+    assert "Vídeo Score 95" in painel.cards_nao_revisados[0].label_titulo.text()
+
+    # Busca pelo nome do setor sem acento ("salao") encontra todos os itens da via no setor Salão
+    painel.campo_busca.setText("salao")
+    assert "(1 de 1)" in painel.secao_nao_scorados.title()
+    assert "(2 de 2)" in painel.secao_nao_revisados.title()
+    assert "(1 de 1)" in painel.secao_aprovados.title()
+    assert "(6 de 6)" in painel.secao_rejeitados.title()
+
+    # Limpar a busca restaura os títulos originais sem "de"
+    painel.campo_busca.setText("")
+    assert "(6)" in painel.secao_rejeitados.title()
+    assert "de 6" not in painel.secao_rejeitados.title()
+
+
+def test_painel_curadoria_acoes_em_lote_respeitam_busca_textual_e_multiplas_paginas(
+    tmp_path: Path, qtbot
+) -> None:
+    """
+    Garante que os botões de aprovação/rejeição em lote na seção 2 operam sobre todos os itens
+    filtrados (atravessando páginas), sem tocar em itens ocultos pela busca textual.
+    """
+    croqui = croqui_pb2.Croqui(uid="croqui_lote_busca", id="cipo", nome="Serra do Cipó")
+    setor = croqui.picos.add(nome="Pedreira").setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_1"
+    setor.nome = "Principal"
+    esc = setor.escaladas.add(uid="esc_1")
+    esc.via_esportiva.nome = "Via Teste"
+
+    cur = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_1")
+    dados_nr = [
+        ("Canal Escalada Beta 1", 95),
+        ("Canal Escalada Beta 2", 85),
+        ("Canal Escalada Ruim", 40),
+        ("Turismo Geral Alto", 90),
+        ("Turismo Geral Baixo 1", 35),
+        ("Turismo Geral Baixo 2", 20),
+    ]
+    for idx, (titulo, score) in enumerate(dados_nr):
+        cand = cur.betas_nao_revisados.add()
+        cand.midia.url = f"https://youtube.com/watch?v=nr_lote_{idx}"
+        cand.midia.titulo = titulo
+        cand.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+        cand.resultado_llm.llm_confidence_score = score
+
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    controller = CroquiController(model, stack)
+    provedor = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_lote_busca",
+        cliente_http=ClienteHttpFake(),
+    )
+
+    painel = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+        tamanho_pagina=2,
+    )
+    qtbot.addWidget(painel)
+    painel.carregar_dados(model, controller)
+
+    # Filtra por "canal escalada" (3 itens: 95, 85, 40 em 2 páginas de tamanho 2)
+    painel.campo_busca.setText("canal escalada")
+    assert len(painel.cards_nao_revisados) == 2  # página 1 mostra 2 dos 3
+    assert "✅ Aprovar >= 80% (2)" in painel.btn_aprovar_lote_score.text()
+    assert "❌ Rejeitar < 80% (1)" in painel.btn_rejeitar_lote_score.text()
+
+    painel.btn_aprovar_lote_score.click()
+    assert [b.titulo for b in esc.betas] == ["Canal Escalada Beta 1", "Canal Escalada Beta 2"]
+    assert len(painel.cards_nao_revisados) == 1
+
+    painel.btn_rejeitar_lote_score.click()
+    assert [r.titulo for r in cur.betas_rejeitados] == ["Canal Escalada Ruim"]
+    assert len(painel.cards_nao_revisados) == 0
+
+    # Ao limpar a busca, os 3 itens de "Turismo Geral" permanecem intactos em betas_nao_revisados
+    painel.campo_busca.setText("")
+    assert [c.midia.titulo for c in cur.betas_nao_revisados] == [
+        "Turismo Geral Alto",
+        "Turismo Geral Baixo 1",
+        "Turismo Geral Baixo 2",
+    ]
+
+
+def test_painel_curadoria_9019_betas_rejeitados_nao_sobrepoe_cards_e_expande_rapido(
+    tmp_path: Path, qtbot
+) -> None:
+    """
+    Reproduz o cenário de 9.019 itens em betas_rejeitados (Gruta do Baú), garantindo que
+    expandir a seção instancia apenas 1 página (50 cards), sem estourar QLAYOUTSIZE_MAX,
+    sem sobrepor geometria dos cards e mantendo responsividade na UI thread.
+    """
+    import time
+
+    croqui = croqui_pb2.Croqui(uid="croqui_bau", id="gruta_bau", nome="Gruta do Baú")
+    setor = croqui.picos.add(nome="Gruta do Baú").setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_inferior"
+    setor.nome = "Setor Entrada Inferior"
+    esc = setor.escaladas.add(uid="esc_zero_um")
+    esc.via_esportiva.nome = "Zero Um"
+
+    cur = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_zero_um")
+    for i in range(9019):
+        cur.betas_rejeitados.add(
+            url=f"https://youtube.com/watch?v=bau_{i}",
+            titulo=f"[Query: youtube | Auto-filtrado: sem menção à via] Escalada na Gruta do Baú {i}",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+        )
+
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    controller = CroquiController(model, stack)
+    provedor = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_9019",
+        cliente_http=ClienteHttpFake(),
+    )
+
+    painel = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=True,
+    )
+    painel.resize(1000, 700)
+    qtbot.addWidget(painel)
+    painel.carregar_dados(model, controller)
+    painel.show()
+    qtbot.waitExposed(painel)
+
+    assert "(9019)" in painel.secao_rejeitados.title()
+    assert len(painel.cards_rejeitados) == 0
+
+    t0 = time.perf_counter()
+    painel.secao_rejeitados.botao_cabecalho.click()
+    dt_expansao_ms = (time.perf_counter() - t0) * 1000.0
+
+    painel.concluir_hidratacao_em_fatias()
+
+    assert len(painel.cards_rejeitados) == 50
+    assert (
+        painel.barra_paginacao_rejeitados.label_pagina.text()
+        == "Mostrando 1–50 de 9019 (Página 1 de 181)"
+    )
+    c0 = painel.cards_rejeitados[0]
+    c1 = painel.cards_rejeitados[1]
+    qtbot.waitUntil(lambda: c1.geometry().top() >= c0.geometry().top() + 112)
+    assert c0.height() == 112
+    assert c1.height() == 112
+    assert c1.geometry().top() >= c0.geometry().top() + 112
+    assert painel.secao_rejeitados.height() < 20_000
+    assert dt_expansao_ms < 50.0
+    provedor.encerrar_workers(esperar=True)
+
+
+def test_painel_curadoria_bordas_ciclo_de_vida_janela_mcp_historico_e_wizard(
+    tmp_path: Path, qtbot
+) -> None:
+    """
+    Cobre os comportamentos públicos de borda do PainelCuradoria: expansão sem modelo,
+    idempotência do Expando, recarga com GerenciadorHistorico real, cache imediato assíncrono,
+    delegação de conexão MCP à janela pai, seleção de UID inexistente e abertura do Wizard.
+    """
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QWidget
+
+    from editor.core.historico import GerenciadorHistorico
+
+    class _JanelaComMcp(QWidget):
+        def __init__(self) -> None:
+            super().__init__()
+            self.aberturas_mcp = 0
+
+        def _exibir_conexao_mcp(self) -> None:
+            self.aberturas_mcp += 1
+
+    janela = _JanelaComMcp()
+    qtbot.addWidget(janela)
+
+    provedor = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_bordas",
+        cliente_http=ClienteHttpFake(),
+    )
+    # Pré-aquece cache negativo/RAM para exercitar caminho de pixmap imediato no modo assíncrono
+    provedor.obter_pixmap("https://youtube.com/watch?v=score95", beta_pb2.FonteMidia.YOUTUBE)
+
+    painel = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=True,
+        tamanho_fatia_cards=0,
+        parent=janela,
+    )
+    janela.resize(900, 600)
+    janela.show()
+    painel.show()
+    qtbot.waitExposed(painel)
+
+    # 1. Sem modelo carregado: expandir rejeitados e abrir wizard não falham
+    assert painel.abrir_wizard_coleta() is None
+    painel.secao_rejeitados.botao_cabecalho.click()
+    assert painel.secao_rejeitados.esta_expandida() is True
+    # Idempotência de definir_expandida no mesmo estado
+    painel.secao_rejeitados.definir_expandida(True)
+    assert painel.secao_rejeitados.esta_expandida() is True
+
+    # 2. Delegação de abrir_conexao_mcp para janela pai (com e sem método _exibir_conexao_mcp)
+    painel.abrir_conexao_mcp()
+    assert janela.aberturas_mcp == 1
+    painel_orfao = PainelCuradoria(provedor_imagem=provedor, carregar_assincrono=False)
+    qtbot.addWidget(painel_orfao)
+    painel_orfao.abrir_conexao_mcp()
+
+    # 3. Carregar dados usando GerenciadorHistorico real (obter_pilha) e recarregar o mesmo e outro modelo
+    croqui_a = _criar_croqui_curadoria()
+    model_a = CroquiModel(croqui_a)
+    hist_a = GerenciadorHistorico()
+    ctrl_a = CroquiController(model_a, hist_a)
+
+    painel.carregar_dados(model_a, ctrl_a)
+    painel.carregar_dados(model_a, ctrl_a)  # idempotência com mesmo model/controller
+
+    # Seleção de UID inexistente cai no ramo de atualização sem falhar
+    painel.selecionar_escalada_por_uid("uid_inexistente")
+    assert len(painel.cards_aprovados) == 1
+    painel.selecionar_escalada_por_uid("")
+
+    # Reordenação fora de ordem no pool (inserção posicional em _reconciliar_secao) e limpeza de foco ativo
+    janela.activateWindow()
+    QApplication.processEvents()
+    assert painel.cards_nao_revisados[0].btn_aprovar is not None
+    painel.cards_nao_revisados[0].btn_aprovar.setFocus()
+    QApplication.processEvents()
+    # Troca o score do 2º item (score60 -> 99) para inverter a ordem dos cards existentes na reconciliação
+    ctrl_a.alterar_campo(
+        "curadoria_betas.conteudo.escaladas.0.betas_nao_revisados.0.resultado_llm",
+        "llm_confidence_score",
+        99,
+    )
+    QApplication.processEvents()
+    assert "Post Score 60" in painel.cards_nao_revisados[0].label_titulo.text()
+
+    # Troca para um segundo modelo/controlador desconectando sinais anteriores
+    croqui_b = _criar_croqui_curadoria()
+    model_b = CroquiModel(croqui_b)
+    ctrl_b = CroquiController(model_b, GerenciadorHistorico())
+    painel.carregar_dados(model_b, ctrl_b)
+
+    # 4. abrir_wizard_coleta instancia DialogoColetarBetas e fecha cooperativamente no próximo tick
+    def _fechar_modal() -> None:
+        modal = QApplication.activeModalWidget()
+        if modal is not None:
+            modal.reject()
+
+    QTimer.singleShot(0, _fechar_modal)
+    dialogo = painel.abrir_wizard_coleta()
+    assert dialogo is not None
+    provedor.encerrar_workers(esperar=True)

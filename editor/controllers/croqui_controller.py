@@ -1365,10 +1365,11 @@ class CroquiController:
         score_minimo: int,
         escalada_uid: str = "",
         context_path: str | None = None,
+        alvos_filtrados: set[tuple[str, int]] | None = None,
     ) -> int:
         """
         Aprova em lote todos os candidatos de betas_nao_revisados com llm_confidence_score >= score_minimo
-        (restritos a escalada_uid se informado), empilhando um único grupo Undo/Redo.
+        (restritos a escalada_uid e/ou alvos_filtrados se informados), empilhando um único grupo Undo/Redo.
         """
         from aresta_api.proto.generated import beta_pb2
 
@@ -1391,6 +1392,7 @@ class CroquiController:
                 (idx, cand)
                 for idx, cand in enumerate(cur_esc.betas_nao_revisados)
                 if int(cand.resultado_llm.llm_confidence_score) >= limiar
+                and (alvos_filtrados is None or (cur_esc.escalada_uid, idx) in alvos_filtrados)
             ]
             if itens_match:
                 alvos.append(
@@ -1444,10 +1446,11 @@ class CroquiController:
         score_maximo_exclusivo: int,
         escalada_uid: str = "",
         context_path: str | None = None,
+        alvos_filtrados: set[tuple[str, int]] | None = None,
     ) -> int:
         """
         Rejeita em lote todos os candidatos de betas_nao_revisados com llm_confidence_score < score_maximo_exclusivo
-        (restritos a escalada_uid se informado), movendo-os para betas_rejeitados em um único grupo Undo/Redo.
+        (restritos a escalada_uid e/ou alvos_filtrados se informados), movendo-os para betas_rejeitados em um único grupo Undo/Redo.
         """
         from aresta_api.proto.generated import beta_pb2
 
@@ -1468,6 +1471,7 @@ class CroquiController:
                 (idx, cand)
                 for idx, cand in enumerate(cur_esc.betas_nao_revisados)
                 if int(cand.resultado_llm.llm_confidence_score) < limiar
+                and (alvos_filtrados is None or (cur_esc.escalada_uid, idx) in alvos_filtrados)
             ]
             if itens_match:
                 alvos.append(
