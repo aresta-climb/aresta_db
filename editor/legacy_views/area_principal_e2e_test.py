@@ -358,3 +358,90 @@ def test_e2e_selecao_mapa_por_node_path(tmp_path, qapp):
     assert item_selecionado is not None
     assert item_selecionado.text() == "mapa_2.webp"
     assert janela.pagina_mapas.editor.dados_atuais["mapa_idx"] == 1
+
+
+def test_salvar_croqui_duas_vezes_preserva_base_navegacao_e_foto_marco(tmp_path, qapp):
+    """
+    Regressão E2E: garante que após baixar Base OSM + Relevo (base_navegacao.yaml) e anexar
+    foto em MarcoNavegacao, salvar o croqui múltiplas vezes consecutivas NÃO apaga
+    base_navegacao.yaml nem a foto do marco como falsos órfãos.
+    """
+    from PIL import Image
+    from PySide6.QtCore import QEventLoop, QTimer
+
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.controllers.navegacao_controller import NavegacaoController
+    from editor.core.workspace import ExperimentalWorkspace
+
+    db_path = tmp_path / "database"
+    (db_path / "imagens").mkdir(parents=True)
+    Image.new("RGB", (24, 24), (10, 90, 180)).save(
+        db_path / "imagens" / "marco_ref.webp", format="WEBP"
+    )
+
+    croqui_yaml = {
+        "id": "br_mg_igarape_e2e_nav",
+        "nome": "Pedra Grande E2E",
+        "picos": [
+            {
+                "nome": "Pedra Grande",
+                "cidade": "Igarapé",
+                "estado": "MG",
+                "localizacao": {"latitude": -200800000, "longitude": -443200000},
+            }
+        ],
+    }
+    with open(db_path / "croqui.yaml", "w", encoding="utf-8") as fw:
+        serializar_yaml(croqui_yaml, fw)
+
+    janela = JanelaPrincipal(workspace=ExperimentalWorkspace(tmp_path))
+    janela.carregar_croqui()
+    assert janela.croqui_model is not None
+
+    nav_ctrl = NavegacaoController(janela.croqui_model, janela.historico.obter_pilha())
+    nav_ctrl.adicionar_trecho(
+        0, [(-200800000, -443200000), (-200805000, -443205000)], nome="Trilha 1"
+    )
+    nav_ctrl.adicionar_marco(
+        0,
+        (-200802000, -443202000),
+        titulo="Marco Foto",
+        caminho_foto="imagens/marco_ref.webp",
+    )
+    base = croqui_pb2.BaseContextoVetorial(versao=1)
+    base.envelope.min_latitude_e7 = -200810000
+    base.envelope.min_longitude_e7 = -443210000
+    base.envelope.max_latitude_e7 = -200790000
+    base.envelope.max_longitude_e7 = -443190000
+    base.curvas_nivel.add(
+        cota_metros=1180,
+        mestra=True,
+        lat_inicial_e7=-200800000,
+        lon_inicial_e7=-443200000,
+        deltas_lat_lon_e7=[1000, 1000],
+    )
+    nav_ctrl.aplicar_base_vetorial_sincronizada(0, base)
+
+    def _salvar_e_aguardar() -> None:
+        loop = QEventLoop()
+        janela.salvamento_finalizado.connect(loop.quit)
+        janela.salvar_croqui()
+        QTimer.singleShot(8000, loop.quit)
+        loop.exec()
+        janela.salvamento_finalizado.disconnect(loop.quit)
+
+    # 1º Salvamento: cria mapa_navegacao.yaml e base_navegacao.yaml no disco
+    _salvar_e_aguardar()
+    assert (db_path / "base_navegacao.yaml").is_file()
+    assert (db_path / "imagens" / "marco_ref.webp").is_file()
+
+    # 2º Salvamento após nova edição na navegação: base_navegacao.yaml DEVE permanecer vivo!
+    nav_ctrl_2 = NavegacaoController(janela.croqui_model, janela.historico.obter_pilha())
+    nav_ctrl_2.alterar_propriedades_trecho(0, 0, nome="Trilha Editada")
+    _salvar_e_aguardar()
+
+    assert (db_path / "base_navegacao.yaml").is_file()
+    assert (db_path / "imagens" / "marco_ref.webp").is_file()
+    ro = janela.croqui_model.obter_croqui_readonly()
+    assert ro.picos[0].mapa_navegacao.conteudo.base_vetorial.WhichOneof("arquivo") == "conteudo"
+    assert len(ro.picos[0].mapa_navegacao.conteudo.base_vetorial.conteudo.curvas_nivel) == 1

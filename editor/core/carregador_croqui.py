@@ -177,6 +177,8 @@ def hidratar_arquivos_externos_protobuf(
                 arq_mapa_nav.conteudo.base_vetorial,
                 ArquivoBaseVetorial.ext_metadados_arquivo,
             )
+            if arq_mapa_nav.conteudo.base_vetorial.WhichOneof("arquivo") == "caminho":
+                arq_mapa_nav.conteudo.ClearField("base_vetorial")
 
     # 1. Botões textuais (Markdown)
     for botao in croqui_msg.botoes:
@@ -215,12 +217,16 @@ def hidratar_arquivos_externos_protobuf(
             _hidratar_bloco(pico.mapas_gerais, ArquivoMapas.ext_metadados_arquivo)
         if pico.HasField("malha_estrada"):
             _hidratar_bloco(pico.malha_estrada, ArquivoMalhaEstrada.ext_metadados_arquivo)
+            if pico.malha_estrada.WhichOneof("arquivo") == "caminho":
+                pico.ClearField("malha_estrada")
         if pico.HasField("mapa_navegacao"):
             _hidratar_bloco(
                 pico.mapa_navegacao,
                 ArquivoMapaNavegacao.ext_metadados_arquivo,
                 pos_hidratar=_hidratar_base_vetorial_navegacao,
             )
+            if pico.mapa_navegacao.WhichOneof("arquivo") == "caminho":
+                pico.ClearField("mapa_navegacao")
         for sg in pico.setores_ou_grupos:
             if sg.HasField("setor"):
                 _hidratar_setor(sg.setor)

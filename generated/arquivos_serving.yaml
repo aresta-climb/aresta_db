@@ -832,7 +832,7 @@ arquivos:
 - caminho_relativo: br_mg_ferros_ferros/compilado.yaml
   checksum_sha256: 1bbc8eb48d6aa8ac5619aebd8d677e88f1bfd82fad800d68ef16579544c69d8a
 - caminho_relativo: br_mg_igarape_pedra_grande/compilado.binarypb
-  checksum_sha256: cffd61883b533e383519bff0286da3e26edb09cf74d749b0519e649ffdbc1cca
+  checksum_sha256: 3ff66413b803bb5cf2e1076a39d1dbd697d6d13ec9ba9893757e1c73834344e3
 - caminho_relativo: thumbnails/br_mg_igarape_pedra_grande.webp
   checksum_sha256: d490580138c1b7f24c772f2d6672e895406739da51bd1880ecabb49cd28b7409
 - caminho_relativo: br_mg_igarape_pedra_grande/imagens/capa_p0.webp
@@ -976,7 +976,7 @@ arquivos:
 - caminho_relativo: br_mg_igarape_pedra_grande/imagens/whatsapp_image_2026_09_20_at_230736.webp
   checksum_sha256: 39f87f0b083f245ee120402bc41beb2ba89c62aa9a4f44af8efccf47f8d60b3e
 - caminho_relativo: br_mg_igarape_pedra_grande/compilado.yaml
-  checksum_sha256: 2dae158dbf9c8e5c16c9807f7e50f59d9c7f2b07889f9305da8ac450f69313d8
+  checksum_sha256: eebdaf8a06a01f2a547a3241ec983fa2c0facc6f473208602e39f474592ea31a
 - caminho_relativo: br_mg_januaria_salao_encantado/compilado.binarypb
   checksum_sha256: 3415ed44ab6a5e76a7adfdaf22c5dea3875b5ab613ac42ce21d283c936bf7860
 - caminho_relativo: thumbnails/br_mg_januaria_salao_encantado.webp
@@ -2204,8 +2204,8 @@ arquivos:
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.yaml
   checksum_sha256: 81ead53a7748e5e7453c6180086115524f98669b937ad2bd41dc834388db2797
 - caminho_relativo: indice.binarypb
-  checksum_sha256: a76a51d9c2e588390315ca35ffdce5294aad5ffaf7977f99c256017b4f562f54
+  checksum_sha256: 4026ce18b4a532b4e437cb4dcc19499d4cb409f3732cbf1cae55a4006f3ac588
 - caminho_relativo: indice.yaml
-  checksum_sha256: 9caded7799b762b63619848697c1c109829bd5d219556d43a8b5e5321ba04d72
+  checksum_sha256: d6320183fa21649a2e95ad0c3779743a2c24a0971056f74a37f64b6450a57214
 - caminho_relativo: catalogo.db
   checksum_sha256: 97c31a52f7cce23be15ad658149965cd1895d63e95a75555a2aa7a21160f88d0

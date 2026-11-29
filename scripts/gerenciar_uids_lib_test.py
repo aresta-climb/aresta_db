@@ -254,3 +254,31 @@ picos:
 
     # Idempotente na segunda execução
     assert sanear_uids_croqui(pico_dir) is False
+
+
+def test_sanear_uids_croqui_ignora_arquivos_yaml_estruturais_no_cache(tmp_path: Path) -> None:
+    """Garante que sanear_uids_croqui nunca trata .yaml estruturais como Markdown com frontmatter."""
+    from scripts.gerenciar_uids_lib import sanear_uids_croqui
+
+    pico_dir = tmp_path / "br_mg_igarape_yaml"
+    pico_dir.mkdir(parents=True)
+    dados_croqui: dict[str, Any] = {
+        "uid": gerar_uid(),
+        "id": "br_mg_igarape_yaml",
+        "nome": "Teste YAML",
+        "picos": [{"nome": "Pico", "cidade": "Igarapé", "estado": "MG"}],
+    }
+    cache_md: dict[str, tuple[dict[str, Any] | None, str]] = {
+        "mapa_navegacao.yaml": ({"id": "manter_intacto", "trechos": []}, ""),
+    }
+    assert (
+        sanear_uids_croqui(
+            pico_dir,
+            dados_croqui_memoria=dados_croqui,
+            cache_md_memoria=cache_md,
+            persistir_no_disco=True,
+        )
+        is False
+    )
+    assert cache_md["mapa_navegacao.yaml"][0] == {"id": "manter_intacto", "trechos": []}
+    assert not (pico_dir / "mapa_navegacao.yaml").exists()

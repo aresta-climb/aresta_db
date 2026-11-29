@@ -163,6 +163,9 @@ def test_carregar_pacote_croqui_ausente_vazio_e_arquivos_invalidos(tmp_path: Pat
     )
     (pasta_err / "md_sem_corpo.md").write_text("---\na: 1\n---", encoding="utf-8")
     (pasta_err / "dir_md.md").mkdir()
+    (pasta_err / "mapa_nav_orfao.yaml").write_text(
+        "base_vetorial:\n  caminho: base_ausente.yaml\n", encoding="utf-8"
+    )
 
     (pasta_err / "croqui.yaml").write_text(
         f"id: quebrado\nnome: Quebrado\nultima_migracao: {obter_ultima_versao_migracao()}\n"
@@ -174,12 +177,18 @@ def test_carregar_pacote_croqui_ausente_vazio_e_arquivos_invalidos(tmp_path: Pat
         "  - nome: P1\n"
         "    mapas_gerais:\n      caminho: vazio.md\n"
         "    malha_estrada:\n      caminho: ausente.yaml\n"
+        "    mapa_navegacao:\n      caminho: mapa_nav_orfao.yaml\n"
         "    setores_ou_grupos:\n"
         "      - setor:\n          caminho: tipo_errado.md\n"
         "      - setor:\n          conteudo:\n            nome: Setor Inline\n"
-        "      - grupo:\n          caminho: yaml_ruim.md\n",
+        "      - grupo:\n          caminho: yaml_ruim.md\n"
+        "  - nome: P2\n"
+        "    mapa_navegacao:\n      caminho: mapa_ausente.yaml\n",
         encoding="utf-8",
     )
     pacote = carregar_pacote_croqui(pasta_err, executar_migracoes=False)
     assert pacote is not None
     assert pacote.croqui_msg.botoes[0].destino.secao_textual.conteudo == ""
+    assert not pacote.croqui_msg.picos[0].HasField("malha_estrada")
+    assert not pacote.croqui_msg.picos[0].mapa_navegacao.conteudo.HasField("base_vetorial")
+    assert not pacote.croqui_msg.picos[1].HasField("mapa_navegacao")

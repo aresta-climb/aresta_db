@@ -687,6 +687,7 @@ def coletar_referencias_arquivos(
     """Coleta referências a arquivos (imagens, anexos e md) existentes no croqui."""
     referencias: set[str] = set()
     md_visitados: set[str] = set()
+    yaml_visitados: set[str] = set()
 
     def adicionar_referencia_imagem(caminho_img: str) -> None:
         caminho_norm = caminho_img.replace("\\", "/").strip()
@@ -732,6 +733,23 @@ def coletar_referencias_arquivos(
             if frontmatter:
                 varrer_objeto(frontmatter)
 
+    def processar_yaml(caminho_rel: str) -> None:
+        caminho_norm = caminho_rel.replace("\\", "/").strip()
+        if not caminho_norm or caminho_norm in yaml_visitados:
+            return
+        yaml_visitados.add(caminho_norm)
+        referencias.add(caminho_norm)
+        yaml_path = pico_path / caminho_norm
+        chave_yaml = _chave_cache_md(yaml_path, pico_path)
+        if cache_md is not None and chave_yaml in cache_md:
+            dados_cache, _ = cache_md[chave_yaml]
+            if dados_cache:
+                varrer_objeto(dados_cache)
+        elif yaml_path.is_file():
+            lido_yaml = carregar_yaml(yaml_path.read_text(encoding="utf-8"))
+            if lido_yaml:
+                varrer_objeto(lido_yaml)
+
     def varrer_objeto(obj: Any) -> None:
         if isinstance(obj, str):
             extrair_links_markdown(obj)
@@ -747,13 +765,14 @@ def coletar_referencias_arquivos(
                 and isinstance(obj["caminho"], str)
                 and obj["caminho"].endswith(".yaml")
             ):
-                referencias.add(obj["caminho"].replace("\\", "/").strip())
+                processar_yaml(obj["caminho"])
             for k, v in obj.items():
                 if k in (
                     "caminho_imagem_mapa",
                     "caminho_thumbnail",
                     "caminho_imagem",
                     "caminho_imagem_capa",
+                    "caminho_foto",
                 ) and isinstance(v, str):
                     adicionar_referencia_imagem(v)
                 elif k in ("caminho_anexo", "anexo") and isinstance(v, str):
@@ -2275,6 +2294,10 @@ def compilar_croqui(
                     if isinstance(lido_me, dict):
                         me["conteudo"] = lido_me
                         del me["caminho"]
+                if "caminho" in me:
+                    raise FileNotFoundError(
+                        f"Arquivo de malha_estrada não encontrado: {yaml_me_path}"
+                    )
         if "mapa_navegacao" in pico:
             mn = pico["mapa_navegacao"]
             if isinstance(mn, dict) and "caminho" in mn:
@@ -2290,6 +2313,10 @@ def compilar_croqui(
                     if isinstance(lido_mn, dict):
                         mn["conteudo"] = lido_mn
                         del mn["caminho"]
+                if "caminho" in mn:
+                    raise FileNotFoundError(
+                        f"Arquivo de mapa_navegacao não encontrado: {yaml_mn_path}"
+                    )
             if isinstance(mn, dict) and isinstance(mn.get("conteudo"), dict):
                 bv = mn["conteudo"].get("base_vetorial")
                 if isinstance(bv, dict) and "caminho" in bv:
@@ -2305,6 +2332,10 @@ def compilar_croqui(
                         if isinstance(lido_bv, dict):
                             bv["conteudo"] = lido_bv
                             del bv["caminho"]
+                    if "caminho" in bv:
+                        raise FileNotFoundError(
+                            f"Arquivo de base_vetorial de navegação não encontrado: {yaml_bv_path}"
+                        )
 
     # 2.5.1. Inspeciona curadoria_betas (emite AVISO para pendências e valida antes de limpar)
     cb_raw = croqui_data.get("curadoria_betas")

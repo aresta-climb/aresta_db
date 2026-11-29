@@ -238,6 +238,8 @@ def sanear_uids_croqui(
 
     for nome_md, (dados, corpo) in list(cache_md_memoria.items()):
         md_path = pico_path / nome_md
+        if md_path.suffix.lower() == ".yaml":
+            continue
         if dados is None or not isinstance(dados, dict):
             continue
 

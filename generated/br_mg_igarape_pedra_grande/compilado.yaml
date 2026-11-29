@@ -16759,8 +16759,6 @@ picos:
         titulo: Cume da Pedra Grande (saída Cascão e Pacha Mama)
         descricao: Ancoragem e início da descida de rapel do cume de volta para a
           base da parede sul.
-      base_vetorial:
-        caminho: base_navegacao.yaml
   precomputados:
     total_escaladas: 241
     total_setores: 21

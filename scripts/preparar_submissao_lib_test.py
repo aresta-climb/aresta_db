@@ -3847,3 +3847,155 @@ def test_compilar_croqui_e_corrigir_database_com_curadoria_betas_yaml_sem_erro_u
     assert "possui 1 beta(s) pendente(s) de curadoria" in saida
     assert "curadoria_betas" not in compilado
     assert destino_pb.exists()
+
+
+def test_corrigir_database_preserva_base_navegacao_aninhada_e_caminho_foto_em_multiplos_ciclos(
+    tmp_path: Path,
+) -> None:
+    """
+    Garante que corrigir_database varre recursivamente mapa_navegacao.yaml (em disco e em RAM)
+    preservando base_navegacao.yaml e imagens referenciadas em caminho_foto de MarcoNavegacao
+    ao longo de múltiplos salvamentos consecutivos, removendo apenas arquivos realmente órfãos.
+    """
+    from PIL import Image
+
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pico_dir = tmp_path / "croqui_nav_recursivo"
+    (pico_dir / "imagens").mkdir(parents=True)
+
+    Image.new("RGB", (32, 32), (20, 120, 60)).save(
+        pico_dir / "imagens" / "marco_agua.webp", format="WEBP"
+    )
+    Image.new("RGB", (32, 32), (120, 20, 20)).save(
+        pico_dir / "imagens" / "orfa.webp", format="WEBP"
+    )
+
+    (pico_dir / "base_navegacao.yaml").write_text(
+        serializar_yaml(
+            {
+                "versao": 1,
+                "curvas_nivel": [
+                    {
+                        "cota_metros": 1150,
+                        "mestra": True,
+                        "lat_inicial_e7": -200800000,
+                        "lon_inicial_e7": -443200000,
+                        "deltas_lat_lon_e7": [500, 500],
+                    }
+                ],
+            },
+            incluir_cabecalho_spdx=True,
+        ),
+        encoding="utf-8",
+    )
+    (pico_dir / "base_orfa_antiga.yaml").write_text("versao: 1\n", encoding="utf-8")
+
+    (pico_dir / "mapa_navegacao.yaml").write_text(
+        serializar_yaml(
+            {
+                "estacionamentos": [
+                    {
+                        "nome": "Estacionamento Base",
+                        "localizacao": {"latitude": -200800000, "longitude": -443200000},
+                    }
+                ],
+                "marcos": [
+                    {
+                        "titulo": "Fonte de Água",
+                        "tipo": "AGUA",
+                        "localizacao": {"latitude": -200800500, "longitude": -443200500},
+                        "caminho_foto": "imagens/marco_agua.webp",
+                    }
+                ],
+                "base_vetorial": {"caminho": "base_navegacao.yaml"},
+            },
+            incluir_cabecalho_spdx=True,
+        ),
+        encoding="utf-8",
+    )
+
+    (pico_dir / "croqui.yaml").write_text(
+        serializar_yaml(
+            {
+                "uid": gerar_uid(),
+                "id": "br_mg_igarape_teste_nav",
+                "nome": "Teste Nav Recursivo",
+                "ultima_migracao": obter_ultima_versao_migracao(),
+                "picos": [
+                    {
+                        "nome": "Pico Principal",
+                        "cidade": "Igarapé",
+                        "estado": "MG",
+                        "localizacao": {"latitude": -200800000, "longitude": -443200000},
+                        "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
+                    }
+                ],
+            },
+            incluir_cabecalho_spdx=True,
+        ),
+        encoding="utf-8",
+    )
+
+    # 1º ciclo remove apenas os órfãos reais
+    assert corrigir_database(pico_dir) is True
+    assert not (pico_dir / "base_orfa_antiga.yaml").exists()
+    assert not (pico_dir / "imagens" / "orfa.webp").exists()
+    assert (pico_dir / "base_navegacao.yaml").is_file()
+    assert (pico_dir / "imagens" / "marco_agua.webp").is_file()
+
+    # 2º ciclo consecutivo (e modo RAM cache_md_memoria) preserva tudo intacto!
+    assert corrigir_database(pico_dir) is False
+    assert (pico_dir / "base_navegacao.yaml").is_file()
+    assert (pico_dir / "imagens" / "marco_agua.webp").is_file()
+
+    destino_pb = tmp_path / "compilado_nav.binarypb"
+    compilar_croqui(pico_dir, None, destino_pb)
+    msg = croqui_pb2.Croqui()
+    msg.ParseFromString(destino_pb.read_bytes())
+    assert msg.picos[0].mapa_navegacao.conteudo.base_vetorial.WhichOneof("arquivo") == "conteudo"
+    assert len(msg.picos[0].mapa_navegacao.conteudo.base_vetorial.conteudo.curvas_nivel) == 1
+
+
+def test_compilar_croqui_falha_rapido_quando_yaml_navegacao_ou_malha_ausente(
+    tmp_path: Path,
+) -> None:
+    """Garante Fail-Fast explícito (FileNotFoundError) para caminhos .yaml inexistentes."""
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    for cenario, pico_dict, arquivos_extras in (
+        (
+            "malha_ausente",
+            {"nome": "P1", "malha_estrada": {"caminho": "malha_fantasma.yaml"}},
+            {},
+        ),
+        (
+            "mapa_nav_ausente",
+            {"nome": "P1", "mapa_navegacao": {"caminho": "mapa_fantasma.yaml"}},
+            {},
+        ),
+        (
+            "base_vetorial_ausente",
+            {"nome": "P1", "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"}},
+            {"mapa_navegacao.yaml": "base_vetorial:\n  caminho: base_fantasma.yaml\n"},
+        ),
+    ):
+        pdir = tmp_path / cenario
+        pdir.mkdir()
+        for nome_arq, conteudo_arq in arquivos_extras.items():
+            (pdir / nome_arq).write_text(conteudo_arq, encoding="utf-8")
+        (pdir / "croqui.yaml").write_text(
+            serializar_yaml(
+                {
+                    "uid": gerar_uid(),
+                    "id": f"br_mg_igarape_{cenario}",
+                    "nome": cenario,
+                    "ultima_migracao": obter_ultima_versao_migracao(),
+                    "picos": [pico_dict],
+                },
+                incluir_cabecalho_spdx=True,
+            ),
+            encoding="utf-8",
+        )
+        with pytest.raises(FileNotFoundError):
+            compilar_croqui(pdir, None, pdir / "out.binarypb")
