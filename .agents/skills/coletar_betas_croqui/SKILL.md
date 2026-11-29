@@ -8,9 +8,9 @@ description: Executa e monitora a coleta multi-fonte de candidatos a beta do cro
 Sua missão é acionar e acompanhar a coleta automatizada de candidatos a beta (YouTube via `InnerTube`, além de Instagram, TikTok, Facebook, Twitter/X, Reddit, portais UGC e Blogs via `ddgs` com extração de vídeos embutidos em blogs aprovados) diretamente no **Editor Aresta** via servidor MCP **`editor-aresta`** através da ferramenta `aresta_coletar_betas`.
 
 > [!IMPORTANT]
-> **Arquitetura Não-Bloqueante, Queries Duplas e Roteamento Global por URL:**
-> - Cada escalada dispara queries geográficas desacopladas (`<via> <pico>` e, quando `Pico.cidade` existir e não estiver contida no pico, `<via> <cidade>`) tanto no YouTube (`InnerTube`, lendo até 50 resultados por página) quanto no `ddgs`.
-> - Toda URL válida descoberta na sessão é roteada contra **todas as escaladas não-placeholder do croqui** (`RoteadorMidiasCroqui`), evitando perder vídeos de outras vias do mesmo croqui mesmo quando a busca foi iniciada apenas para um setor.
+> **Arquitetura Não-Bloqueante, Pools por Provedor, Queries Duplas e Roteamento Global por URL:**
+> - Cada escalada dispara queries geográficas desacopladas (`<via> <pico>` e, quando `Pico.cidade` existir e não estiver contida no pico, `<via> <cidade>`) em **pools de threads independentes por provedor** (`4` workers YouTube `InnerTube` lendo até 50 itens/página, `4` workers `ddgs` nas 4 frentes sem YouTube e `2` workers para extração de embeds HTML em blogs aprovados), com sessões HTTP `keep-alive` persistentes por thread, *retry* reativo em falhas transitórias HTTP/2 e deduplicação automática de queries idênticas na sessão.
+> - Toda URL válida descoberta na sessão é roteada contra **todas as escaladas não-placeholder do croqui** (`RoteadorMidiasCroqui`, com indexação pré-calculada e cache em memória), evitando perder vídeos de outras vias do mesmo croqui mesmo quando a busca foi iniciada apenas para um setor.
 > - Descartes automáticos de filtro **não** são gravados em `betas_rejeitados` (`betas_rejeitados` armazena exclusivamente rejeições humanas da curadoria e remoções explícitas via `aresta_remover_betas`).
 > - Vias com nome placeholder (`Sem nome \d*`, `Projeto \d*`) são ignoradas sem requisições de rede.
 > - A ferramenta `aresta_coletar_betas` roda **fora da thread principal do Qt** em um pool de threads em background e aplica micro-lotes (`tamanho_lote_flush`, padrão 10 vias) incrementalmente no `CroquiController` (preservando Undo/Redo).

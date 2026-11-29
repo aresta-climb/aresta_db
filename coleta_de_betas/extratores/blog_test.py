@@ -403,8 +403,12 @@ def test_extrator_blog_pula_placeholder_extrai_embeds_1x_e_propaga_erro() -> Non
         ExtratorBlog(buscador=buscador_falho, cliente_http=ClienteHttpFake()).buscar("Via Teste")
 
 
-def test_buscador_duckduckgo_padrao_sessao_por_thread_renovacao_e_fallback() -> None:
+def test_buscador_duckduckgo_padrao_keep_alive_sem_limite_preventivo_e_retry_reativo_h2() -> None:
     import threading
+
+    import coleta_de_betas.extratores.blog as blog_mod
+
+    assert not hasattr(blog_mod, "MAX_REQUISICOES_POR_SESSAO_DDGS")
 
     chamadas: list[tuple[str, str, str, int]] = []
     tempos_dormidos: list[float] = []
@@ -412,15 +416,19 @@ def test_buscador_duckduckgo_padrao_sessao_por_thread_renovacao_e_fallback() -> 
     engines_configuradas: list[Any] = []
     relogio_atual = [100.0]
     lock_lista = threading.Lock()
+    falhas_h2_yahoo = [True]
 
     def _relogio_fake() -> float:
         return relogio_atual[0]
 
     def _dormir_fake(segundos: float) -> None:
-        tempos_dormidos.append(round(segundos, 3))
-        relogio_atual[0] += segundos
+        with lock_lista:
+            tempos_dormidos.append(round(segundos, 3))
+            relogio_atual[0] += segundos
 
     class _SessaoDdgsFake:
+        threads: int | None = None
+
         def __init__(self) -> None:
             with lock_lista:
                 instancias_por_thread.append(threading.get_ident())
@@ -444,34 +452,54 @@ def test_buscador_duckduckgo_padrao_sessao_por_thread_renovacao_e_fallback() -> 
                 raise RuntimeError("No results found.")
             if query == "Via Falha Total":
                 raise RuntimeError("Falha de rede em todos os motores")
-            if backend == "yahoo" and query == "Via Com Rate Limit":
-                raise RuntimeError("HTTP 429 Rate Limit")
+            if backend == "yahoo" and query == "Via H2 Transitorio" and falhas_h2_yahoo[0]:
+                falhas_h2_yahoo[0] = False
+                raise RuntimeError(
+                    "h2 connection driver error: connection error detected: detected excessive load generating behavior"
+                )
+            if backend == "yahoo" and query == "Via Yahoo Indisponivel":
+                raise RuntimeError("HTTP 429 Rate Limit persistente")
             return [{"href": "https://blog.com/post", "title": query, "body": backend}]
 
     buscador_padrao = _BuscadorDuckDuckGoPadrao(
         fabrica_ddgs=_SessaoDdgsFake,
         backends=("yahoo", "brave"),
         intervalo_minimo_s=0.5,
-        max_requisicoes_por_sessao=2,
+        backoff_retry_s=0.25,
         relogio=_relogio_fake,
         dormir=_dormir_fake,
     )
 
-    res1 = buscador_padrao.buscar_texto("Via 1", max_resultados=5)
-    assert res1 == [{"href": "https://blog.com/post", "title": "Via 1", "body": "yahoo"}]
+    # 20 chamadas consecutivas saudáveis na mesma thread reutilizam EXATAMENTE 1 única sessão keep-alive!
+    for idx in range(20):
+        relogio_atual[0] += 1.0
+        res_ok = buscador_padrao.buscar_texto(f"Via {idx}", max_resultados=5)
+        assert res_ok[0]["body"] == "yahoo"
+    assert len(instancias_por_thread) == 1
+    assert _SessaoDdgsFake.threads == 1
     assert engines_configuradas[0].http_client.client is not None
 
+    # Pacing por reserva de slot (avançou só 0.2s desde a última reserva -> dorme 0.3s)
     relogio_atual[0] += 0.2
     assert buscador_padrao.buscar_texto("Via Sem Resultado", max_resultados=5) == []
     assert tempos_dormidos[0] == 0.3
 
-    # 3ª chamada excede max_requisicoes_por_sessao=2 -> renova sessão; erro no yahoo faz fallback para brave
+    # Erro transitório HTTP/2 (ENHANCE_YOUR_CALM) no Yahoo reconecta e recupera NO PRÓPRIO YAHOO!
     relogio_atual[0] += 1.0
-    res_fb = buscador_padrao.buscar_texto("Via Com Rate Limit", max_resultados=5)
+    res_recup = buscador_padrao.buscar_texto("Via H2 Transitorio", max_resultados=5)
+    assert res_recup == [
+        {"href": "https://blog.com/post", "title": "Via H2 Transitorio", "body": "yahoo"}
+    ]
+    assert 0.25 in tempos_dormidos
+
+    # Se Yahoo falhar nas 2 tentativas seguidas, faz fallback para o brave
+    relogio_atual[0] += 1.0
+    res_fb = buscador_padrao.buscar_texto("Via Yahoo Indisponivel", max_resultados=5)
     assert res_fb == [
-        {"href": "https://blog.com/post", "title": "Via Com Rate Limit", "body": "brave"}
+        {"href": "https://blog.com/post", "title": "Via Yahoo Indisponivel", "body": "brave"}
     ]
 
+    # Outra thread obtém sua própria sessão isolada em threading.local()
     def _outra_thread() -> None:
         relogio_atual[0] += 1.0
         buscador_padrao.buscar_texto("Via Thread 2")
@@ -484,3 +512,44 @@ def test_buscador_duckduckgo_padrao_sessao_por_thread_renovacao_e_fallback() -> 
     relogio_atual[0] += 1.0
     with pytest.raises(RuntimeError, match="Falha de rede em todos os motores"):
         buscador_padrao.buscar_texto("Via Falha Total", max_resultados=5)
+
+    # ExtratorBlog.executar_query_bruta e isolamento/retry de cliente HTTP para embeds
+    tentativas_html = [0]
+
+    class _HttpEmbedTransitorio:
+        def get(self, url: str, **_kw: object) -> object:
+            _ = url
+            tentativas_html[0] += 1
+            if tentativas_html[0] == 1:
+                raise ConnectionError("unexpected-eof")
+            from coleta_de_betas.extratores.cliente_http_fake import RespostaHttpFake
+
+            return RespostaHttpFake(
+                status_code=200,
+                texto='<iframe src="https://www.youtube.com/embed/EmbRec01"></iframe>',
+            )
+
+        def post(self, url: str, **_kw: object) -> object:  # pragma: no cover
+            raise NotImplementedError(url)
+
+    ext_blog = ExtratorBlog(
+        buscador=BuscadorWebFake(),
+        fabrica_cliente_http=_HttpEmbedTransitorio,  # type: ignore[arg-type]
+    )
+    embeds = ext_blog.extrair_embeds_de_blog("https://blog.com/artigo", "Artigo")
+    assert [e.midia.url for e in embeds] == ["https://youtube.com/watch?v=EmbRec01"]
+    assert tentativas_html[0] == 2
+    assert ExtratorBlog(buscador=BuscadorWebFake())._obter_cliente_http() is not None
+
+    # Pacing zerado e deduplicação de variantes normalizadas na mesma query (executar_query_bruta)
+    buscador_zero = _BuscadorDuckDuckGoPadrao(fabrica_ddgs=_SessaoDdgsFake, intervalo_minimo_s=0.0)
+    assert len(buscador_zero.buscar_texto("Via Zero", max_resultados=5)) == 1
+    buscador_dup = BuscadorWebFake()
+    buscador_dup.registrar_resultados(
+        "via dup",
+        [
+            {"href": "https://instagram.com/reels/CDup1/", "title": "Reel", "body": "B"},
+            {"href": "https://instagram.com/reel/CDup1", "title": "Reel", "body": "B"},
+        ],
+    )
+    assert len(ExtratorBlog(buscador=buscador_dup).executar_query_bruta("via dup")) == 1

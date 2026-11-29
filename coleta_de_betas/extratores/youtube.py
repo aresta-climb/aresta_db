@@ -4,8 +4,9 @@
 """
 Extrator dedicado para YouTube utilizando o endpoint JSON InnerTube (`/youtubei/v1/search`),
 sem necessidade de chave da Data API v3, com queries duplas desacopladas (`<via> <pico>` e
-`<via> <cidade>`), leitura integral da página retornada (`max_resultados=50`), unificação de
-vídeos e Shorts pelo `video_id` e coleta bruta a nível de URL para roteamento multi-via.
+`<via> <cidade>`), leitura integral da página retornada (`max_resultados=50`), sessão HTTP
+`keep-alive` isolada por thread (`threading.local()`), retry reativo transparente em falhas
+transitórias HTTP/2, pacing por reserva de slot fora do `Lock` e coleta bruta por query.
 """
 
 import threading
@@ -28,6 +29,19 @@ from coleta_de_betas.extratores.deduplicador import chave_identidade_midia, norm
 
 URL_INNERTUBE_SEARCH = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false"
 MAX_RESULTADOS_PAGINA_INNERTUBE = 50
+_CODIGOS_HTTP_TRANSITORIOS = frozenset({429, 502, 503, 504})
+
+
+def _criar_cliente_http_youtube_padrao() -> ClienteHttpProtocolo:
+    return cast(
+        ClienteHttpProtocolo,
+        primp.Client(
+            impersonate="chrome",
+            impersonate_os="windows",
+            timeout=10,
+            verify=True,
+        ),
+    )
 
 
 def _texto_runs(no: Any) -> str:
@@ -129,38 +143,54 @@ def _extrair_itens_innertube(dados: Any, max_resultados: int) -> list[tuple[str,
 
 class ExtratorYouTube:
     """
-    Extrator dedicado de vídeos e Shorts do YouTube via endpoint JSON InnerTube WEB.
+    Extrator dedicado de vídeos e Shorts do YouTube via endpoint JSON InnerTube WEB,
+    com cliente HTTP `keep-alive` isolado por thread e retry reativo em falhas transitórias.
     """
 
     def __init__(
         self,
         cliente_http: ClienteHttpProtocolo | None = None,
-        intervalo_minimo_s: float = 0.4,
+        fabrica_cliente_http: Callable[[], ClienteHttpProtocolo] | None = None,
+        intervalo_minimo_s: float = 0.15,
+        backoff_retry_s: float = 0.4,
         relogio: Callable[[], float] = time.monotonic,
         dormir: Callable[[float], None] = time.sleep,
     ) -> None:
-        self._cliente_http: ClienteHttpProtocolo = cliente_http or cast(
-            ClienteHttpProtocolo,
-            primp.Client(
-                impersonate="chrome",
-                impersonate_os="windows",
-                timeout=10,
-                verify=True,
-            ),
-        )
+        self._cliente_http_fixo = cliente_http
+        self._fabrica_cliente_http = fabrica_cliente_http or _criar_cliente_http_youtube_padrao
+        self._local = threading.local()
         self._intervalo_minimo_s = float(intervalo_minimo_s)
+        self._backoff_retry_s = float(backoff_retry_s)
         self._relogio = relogio
         self._dormir = dormir
-        self._ultima_requisicao_s: float | None = None
+        self._proxima_liberacao_s: float | None = None
         self._lock = threading.Lock()
 
+    def _obter_cliente_http(self) -> ClienteHttpProtocolo:
+        if self._cliente_http_fixo is not None:
+            return self._cliente_http_fixo
+        cli = getattr(self._local, "cliente_http", None)
+        if cli is None:
+            cli = self._fabrica_cliente_http()
+            self._local.cliente_http = cli
+        return cast(ClienteHttpProtocolo, cli)
+
+    def _descartar_cliente_thread(self) -> None:
+        self._local.cliente_http = None
+
     def _aguardar_pacing(self) -> None:
+        if self._intervalo_minimo_s <= 0:
+            return
+        espera = 0.0
         with self._lock:
-            if self._intervalo_minimo_s > 0 and self._ultima_requisicao_s is not None:
-                decorrido = self._relogio() - self._ultima_requisicao_s
-                if decorrido < self._intervalo_minimo_s:
-                    self._dormir(self._intervalo_minimo_s - decorrido)
-            self._ultima_requisicao_s = self._relogio()
+            agora = self._relogio()
+            if self._proxima_liberacao_s is None or agora >= self._proxima_liberacao_s:
+                self._proxima_liberacao_s = agora + self._intervalo_minimo_s
+            else:
+                espera = self._proxima_liberacao_s - agora
+                self._proxima_liberacao_s += self._intervalo_minimo_s
+        if espera > 0:
+            self._dormir(espera)
 
     def montar_queries(
         self,
@@ -186,6 +216,11 @@ class ExtratorYouTube:
         """Retorna a query primária do YouTube (`<via> <pico>`)."""
         return self.montar_queries(nome_escalada, nome_setor, nome_pico, cidade=cidade)[0]
 
+    def _preparar_retry_thread(self) -> None:
+        self._descartar_cliente_thread()
+        if self._backoff_retry_s > 0:
+            self._dormir(self._backoff_retry_s)
+
     def _consultar_innertube(self, query: str, max_resultados: int) -> list[tuple[str, str, str]]:
         payload = {
             "context": {
@@ -198,22 +233,51 @@ class ExtratorYouTube:
             },
             "query": query,
         }
-        self._aguardar_pacing()
-        try:
-            resposta = self._cliente_http.post(
-                URL_INNERTUBE_SEARCH,
-                json=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=10,
-            )
-        except Exception as e:
-            raise RuntimeError(f"Erro na conexão com o YouTube InnerTube: {e}") from e
+        for tentativa in range(2):
+            self._aguardar_pacing()
+            cliente = self._obter_cliente_http()
+            try:
+                resposta = cliente.post(
+                    URL_INNERTUBE_SEARCH,
+                    json=payload,
+                    headers={"Content-Type": "application/json"},
+                    timeout=10,
+                )
+            except Exception as e:
+                if tentativa == 0:
+                    self._preparar_retry_thread()
+                    continue
+                self._descartar_cliente_thread()
+                raise RuntimeError(f"Erro na conexão com o YouTube InnerTube: {e}") from e
 
-        if resposta.status_code != 200:
+            if resposta.status_code == 200:
+                return _extrair_itens_innertube(resposta.json(), max_resultados=max_resultados)
+
+            if resposta.status_code in _CODIGOS_HTTP_TRANSITORIOS and tentativa == 0:
+                self._preparar_retry_thread()
+                continue
+
             raise RuntimeError(
                 f"Erro no YouTube InnerTube ({resposta.status_code}): {resposta.text}"
             )
-        return _extrair_itens_innertube(resposta.json(), max_resultados=max_resultados)
+        raise AssertionError("Inalcançável")  # pragma: no cover
+
+    def executar_query_bruta(
+        self,
+        query: str,
+        max_resultados: int = MAX_RESULTADOS_PAGINA_INNERTUBE,
+    ) -> list[ItemMidiaColetada]:
+        """Executa uma única query no YouTube InnerTube e retorna seus itens brutos deduplicados."""
+        return [
+            ItemMidiaColetada(
+                url=url_norm,
+                titulo=titulo,
+                descricao=descricao,
+                fonte=beta_pb2.FonteMidia.YOUTUBE,
+                metadados_intrinsecos=True,
+            )
+            for url_norm, titulo, descricao in self._consultar_innertube(query, max_resultados)
+        ]
 
     def coletar_itens_brutos(
         self,
@@ -233,22 +297,16 @@ class ExtratorYouTube:
 
         por_chave: dict[str, ItemMidiaColetada] = {}
         for query in self.montar_queries(nome_escalada, nome_setor, nome_pico, cidade=cidade):
-            for url_norm, titulo, descricao in self._consultar_innertube(query, max_resultados):
-                chave = chave_identidade_midia(url_norm)
+            for item in self.executar_query_bruta(query, max_resultados=max_resultados):
+                chave = chave_identidade_midia(item.url)
                 if chave not in por_chave:
-                    por_chave[chave] = ItemMidiaColetada(
-                        url=url_norm,
-                        titulo=titulo,
-                        descricao=descricao,
-                        fonte=beta_pb2.FonteMidia.YOUTUBE,
-                        metadados_intrinsecos=True,
-                    )
+                    por_chave[chave] = item
                 else:
                     existente = por_chave[chave]
                     por_chave[chave] = ItemMidiaColetada(
                         url=existente.url,
-                        titulo=existente.titulo or titulo,
-                        descricao=existente.descricao or descricao,
+                        titulo=existente.titulo or item.titulo,
+                        descricao=existente.descricao or item.descricao,
                         fonte=beta_pb2.FonteMidia.YOUTUBE,
                         metadados_intrinsecos=True,
                     )

@@ -263,3 +263,105 @@ def test_roteador_croqui_respeita_chaves_conhecidas_extrai_embeds_blog_1x_e_adap
     assert itens_proto[0].descricao == "Snippet protocolo"
     assert itens_proto[0].metadados_intrinsecos is True
     assert coletar_itens_de_extrator(_ExtratorProtocoloMinimo(), alvos[1]) == []
+
+
+def test_roteador_croqui_fila_assincrona_embeds_e_orcamento_cpu_300_vias() -> None:
+    import time
+
+    # 1. Modo agendar_embeds_assincrono=True enfileira cada blog aprovado 1 única vez sem GET síncrono
+    alvos_async = [
+        AlvoEscaladaRoteador(
+            escalada_uid="uid_karren",
+            nome_escalada="Karren Glass",
+            nome_setor="Setor Principal",
+            nome_pico="Gruta do Baú",
+            cidade="Pedro Leopoldo",
+            nome_croqui="Gruta do Baú",
+        ),
+        AlvoEscaladaRoteador(
+            escalada_uid="uid_inanicao",
+            nome_escalada="Inanição",
+            nome_setor="Setor Principal",
+            nome_pico="Gruta do Baú",
+            cidade="Pedro Leopoldo",
+            nome_croqui="Gruta do Baú",
+        ),
+    ]
+    rot_async = RoteadorMidiasCroqui(
+        escaladas_croqui=alvos_async,
+        agendar_embeds_assincrono=True,
+    )
+    blog_item = ItemMidiaColetada(
+        url="https://meu-blog.com/escalada-bau",
+        titulo="Mandando Karrenglass e Inaniccao na Gruta do Baú",
+        descricao="",
+        fonte=beta_pb2.FonteMidia.BLOG,
+    )
+    rot_async.registrar_itens([blog_item, blog_item])
+    tarefas_emb = rot_async.drenar_tarefas_embeds_pendentes()
+    assert len(tarefas_emb) == 1
+    url_t, tit_t, uids_t = tarefas_emb[0]
+    assert url_t == "https://meu-blog.com/escalada-bau"
+    assert "Karrenglass" in tit_t
+    assert set(uids_t) == {"uid_karren", "uid_inanicao"}
+    assert rot_async.drenar_tarefas_embeds_pendentes() == []
+
+    cand_emb = beta_pb2.CandidatoMidiaBeta()
+    cand_emb.midia.url = "https://youtu.be/EmbedBau99"
+    cand_emb.midia.titulo = "Vídeo embutido"
+    cand_emb.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    cand_emb.snippets.append("Extraído do blog")
+    rot_async.registrar_embeds_extraidos(uids_t, [cand_emb])
+
+    drenados = dict(rot_async.drenar_novos_candidatos())
+    assert {c.midia.url for c in drenados["uid_karren"]} == {
+        "https://meu-blog.com/escalada-bau",
+        "https://youtube.com/watch?v=EmbedBau99",
+    }
+    assert {c.midia.url for c in drenados["uid_inanicao"]} == {
+        "https://meu-blog.com/escalada-bau",
+        "https://youtube.com/watch?v=EmbedBau99",
+    }
+
+    # 2. Orçamento de performance: 320 vias x 20.000 itens brutos deve concluir em < 2.5s de CPU
+    alvos_320 = [
+        AlvoEscaladaRoteador(
+            escalada_uid=f"uid_via_{i:03d}",
+            nome_escalada=f"Via Rocha Calcária {i}",
+            nome_setor=f"Setor {i % 12}",
+            nome_pico="Gruta do Baú",
+            cidade="Pedro Leopoldo",
+            nome_croqui="Gruta do Baú",
+        )
+        for i in range(320)
+    ]
+    rot_perf = RoteadorMidiasCroqui(escaladas_croqui=alvos_320)
+    itens_sessao = [
+        ItemMidiaColetada(
+            url=f"https://youtube.com/watch?v=turismo_{i % 350:04d}",
+            titulo=f"Passeio aventura radical na Gruta do Baú trilha completa {i % 350}",
+            descricao="Conhecendo as grutas e paredes de Pedro Leopoldo no fim de semana",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+            metadados_intrinsecos=True,
+        )
+        for i in range(20_000)
+    ]
+    itens_sessao.append(
+        ItemMidiaColetada(
+            url="https://youtube.com/watch?v=match_real_150",
+            titulo="Cadena da Via Rocha Calcária 150 na Gruta do Baú",
+            descricao="Pedro Leopoldo",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+            metadados_intrinsecos=True,
+        )
+    )
+
+    t0 = time.perf_counter()
+    rot_perf.registrar_itens(itens_sessao)
+    duracao_s = time.perf_counter() - t0
+
+    assert duracao_s < 2.5
+    res_perf = dict(rot_perf.drenar_novos_candidatos())
+    assert [c.midia.url for c in res_perf["uid_via_150"]] == [
+        "https://youtube.com/watch?v=match_real_150"
+    ]

@@ -203,6 +203,105 @@ def test_extrator_youtube_respeita_max_resultados_e_trata_erros() -> None:
     http_rede = ClienteHttpFake()
     http_rede.registrar_erro(URL_INNERTUBE_SEARCH, "Sem internet")
     with pytest.raises(RuntimeError, match="Erro na conexão com o YouTube InnerTube"):
-        ExtratorYouTube(cliente_http=http_rede, intervalo_minimo_s=0.0).buscar(
+        ExtratorYouTube(cliente_http=http_rede, intervalo_minimo_s=0.0, backoff_retry_s=0.0).buscar(
             "Inanição", nome_pico="Pedra Grande"
         )
+
+
+def test_extrator_youtube_isola_cliente_por_thread_retry_h2_e_executar_query_bruta() -> None:
+    import threading
+
+    clientes_criados_por_thread: list[int] = []
+    chamadas_por_instancia: list[int] = []
+    sleeps: list[float] = []
+    lock = threading.Lock()
+
+    class _ClienteH2Transitorio:
+        def __init__(self, falhar_primeira: bool) -> None:
+            self.falhar_primeira = falhar_primeira
+            self.reqs = 0
+            with lock:
+                clientes_criados_por_thread.append(threading.get_ident())
+
+        def get(self, url: str, **_kwargs: object) -> object:  # pragma: no cover
+            raise NotImplementedError(url)
+
+        def post(self, url: str, **_kwargs: object) -> object:
+            _ = url
+            self.reqs += 1
+            with lock:
+                chamadas_por_instancia.append(self.reqs)
+            if self.falhar_primeira:
+                self.falhar_primeira = False
+                raise ConnectionError(
+                    "h2 connection driver error: peer closed connection without sending TLS close_notify"
+                )
+            from coleta_de_betas.extratores.cliente_http_fake import RespostaHttpFake
+
+            return RespostaHttpFake(
+                status_code=200,
+                dados_json={
+                    "items": [
+                        {
+                            "videoRenderer": {
+                                "videoId": "RecupH201",
+                                "title": {"simpleText": "Inanição Pedra Grande"},
+                            }
+                        }
+                    ]
+                },
+            )
+
+    contador_fabrica = [0]
+
+    def _fabrica() -> _ClienteH2Transitorio:
+        with lock:
+            contador_fabrica[0] += 1
+            falhar = contador_fabrica[0] == 1
+        return _ClienteH2Transitorio(falhar_primeira=falhar)
+
+    extrator = ExtratorYouTube(
+        fabrica_cliente_http=_fabrica,  # type: ignore[arg-type]
+        intervalo_minimo_s=0.0,
+        backoff_retry_s=0.25,
+        dormir=lambda s: sleeps.append(round(s, 2)),
+    )
+
+    # 1ª chamada falha com unexpected-eof -> descarta cliente da thread, aguarda backoff 0.25s e recupera!
+    itens = extrator.executar_query_bruta("Inanição Pedra Grande")
+    assert [i.url for i in itens] == ["https://youtube.com/watch?v=RecupH201"]
+    assert sleeps == [0.25]
+    # 2ª chamada na mesma thread reutiliza o cliente keep-alive saudável (reqs == 2 na mesma instância!)
+    itens_2 = extrator.executar_query_bruta("Inanição Igarapé")
+    assert len(itens_2) == 1
+    assert 2 in chamadas_por_instancia
+    assert ExtratorYouTube()._obter_cliente_http() is not None
+
+    # Outra thread recebe sua própria instância isolada em threading.local()
+    t = threading.Thread(target=lambda: extrator.executar_query_bruta("Outra Thread"))
+    t.start()
+    t.join()
+    assert len(set(clientes_criados_por_thread)) == 2
+
+    # Também faz retry em HTTP 429 transitório
+    respostas_429 = [429, 200]
+
+    class _Cliente429:
+        def get(self, url: str, **_kw: object) -> object:  # pragma: no cover
+            raise NotImplementedError(url)
+
+        def post(self, url: str, **_kw: object) -> object:
+            _ = url
+            from coleta_de_betas.extratores.cliente_http_fake import RespostaHttpFake
+
+            codigo = respostas_429.pop(0)
+            return RespostaHttpFake(
+                status_code=codigo, texto="Rate limit", dados_json={"items": []}
+            )
+
+    ext_429 = ExtratorYouTube(
+        fabrica_cliente_http=_Cliente429,  # type: ignore[arg-type]
+        intervalo_minimo_s=0.0,
+        backoff_retry_s=0.0,
+    )
+    assert ext_429.executar_query_bruta("Teste 429") == []

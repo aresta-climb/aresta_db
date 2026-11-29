@@ -8,9 +8,8 @@ paralelo de escaladas via ThreadPoolExecutor, roteamento multi-via contra todo o
 """
 
 from collections.abc import Callable, Iterator, Sequence
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
-from typing import Any, Protocol, cast
+from typing import Any, Protocol
 
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
@@ -28,15 +27,15 @@ from PySide6.QtWidgets import (
 
 from aresta_api.proto.generated import beta_pb2
 from coleta_de_betas.extratores.blog import eh_nome_escalada_placeholder
+from coleta_de_betas.extratores.coordenador_coleta import (
+    CoordenadorColetaParalela,
+    obter_callback_embeds_blog,
+)
 from coleta_de_betas.extratores.deduplicador import (
     chave_identidade_midia,
     obter_urls_conhecidas_escalada,
 )
-from coleta_de_betas.extratores.roteador_croqui import (
-    AlvoEscaladaRoteador,
-    RoteadorMidiasCroqui,
-    coletar_itens_de_extrator,
-)
+from coleta_de_betas.extratores.roteador_croqui import AlvoEscaladaRoteador
 
 MAX_WORKERS_COLETA_PARALELA = 4
 
@@ -167,15 +166,7 @@ def construir_alvos_roteador_do_croqui(croqui: Any) -> list[AlvoEscaladaRoteador
     return alvos
 
 
-def obter_extrator_embeds_blog(
-    extratores: Sequence[Any],
-) -> Callable[[str, str], Sequence[beta_pb2.CandidatoMidiaBeta]] | None:
-    """Retorna o callback `extrair_embeds_de_blog` do primeiro extrator compatível, se houver."""
-    for extrator in extratores:
-        metodo = getattr(extrator, "extrair_embeds_de_blog", None)
-        if callable(metodo):
-            return cast(Callable[[str, str], Sequence[beta_pb2.CandidatoMidiaBeta]], metodo)
-    return None
+obter_extrator_embeds_blog = obter_callback_embeds_blog
 
 
 def criar_extratores_padrao() -> list[ExtratorBetaProtocolo]:
@@ -191,8 +182,8 @@ def criar_extratores_padrao() -> list[ExtratorBetaProtocolo]:
 
 class WorkerColetaBetas(QThread):
     """
-    Worker em background (QThread) que executa os extratores de rede em paralelo
-    (ThreadPoolExecutor) e roteia todas as URLs descobertas contra todas as vias
+    Worker em background (QThread) que coordena pools paralelos separados por provedor
+    (`CoordenadorColetaParalela`) e roteia todas as URLs descobertas contra todas as vias
     não-placeholder do croqui via `RoteadorMidiasCroqui`, falhando explicitamente em erros.
     """
 
@@ -237,61 +228,33 @@ class WorkerColetaBetas(QThread):
         """Retorna True se o cancelamento cooperativo foi solicitado."""
         return self._cancelado
 
-    def _coletar_escalada(self, info: InfoEscaladaColeta, roteador: RoteadorMidiasCroqui) -> None:
-        for extrator in self.extratores:
-            if self._cancelado:
-                return
-            itens = coletar_itens_de_extrator(extrator, info)
-            if self._cancelado:
-                return
-            roteador.registrar_itens(itens)
-
     def run(self) -> None:
-        """Executa a coleta paralela e o roteamento em memória emitindo sinais para a UI."""
+        """Executa a coleta multi-pool e o roteamento em memória emitindo sinais para a UI."""
         self.erro_fatal = None
-        total = len(self.escaladas)
-        if total == 0 or self._cancelado:
+        if not self.escaladas or self._cancelado:
             self.concluido.emit([], self._cancelado)
             return
 
-        roteador = RoteadorMidiasCroqui(
-            self.alvos_roteador,
-            extrator_embeds_blog=obter_extrator_embeds_blog(self.extratores),
+        coordenador = CoordenadorColetaParalela(
+            escaladas=self.escaladas,
+            extratores=self.extratores,
+            alvos_roteador=self.alvos_roteador,
+            workers_youtube=self.max_workers,
+            workers_web=self.max_workers,
+            workers_customizados=self.max_workers,
+            deve_cancelar=self.foi_cancelado,
         )
-
         try:
-            if self.max_workers == 1 or total == 1:
-                for idx, info in enumerate(self.escaladas, start=1):
-                    self._coletar_escalada(info, roteador)
-                    self.progresso_alterado.emit(idx, total, info.nome_escalada)
-                    if self._cancelado:
-                        break
-            else:
-                concluidas = 0
-                with ThreadPoolExecutor(max_workers=min(self.max_workers, total)) as executor:
-                    futuros = {
-                        executor.submit(self._coletar_escalada, info, roteador): info
-                        for info in self.escaladas
-                    }
-                    try:
-                        for futuro in as_completed(futuros):
-                            info = futuros[futuro]
-                            futuro.result()
-                            concluidas += 1
-                            self.progresso_alterado.emit(concluidas, total, info.nome_escalada)
-                            if self._cancelado:
-                                for f_rest in futuros:
-                                    f_rest.cancel()
-                                break
-                    except Exception:
-                        self._cancelado = True
-                        for f_rest in futuros:
-                            f_rest.cancel()
-                        raise
+            coordenador.executar(
+                ao_concluir_escalada=lambda idx, tot, info: self.progresso_alterado.emit(
+                    idx, tot, info.nome_escalada
+                )
+            )
         except Exception as exc:
+            self._cancelado = True
             self.erro_fatal = str(exc) or type(exc).__name__
 
-        resultados_coletados = roteador.drenar_novos_candidatos()
+        resultados_coletados = coordenador.roteador.drenar_novos_candidatos()
         self.concluido.emit(resultados_coletados, self._cancelado)
 
 

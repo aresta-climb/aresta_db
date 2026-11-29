@@ -10,7 +10,6 @@ incremental por micro-lote e listagem paginada de candidatos (`aresta_listar_bet
 import threading
 import time
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,14 +22,10 @@ from coleta_de_betas.curadoria.dialogo_coletar_betas import (
     InfoEscaladaColeta,
     construir_alvos_roteador_do_croqui,
     criar_extratores_padrao,
-    obter_extrator_embeds_blog,
 )
 from coleta_de_betas.extratores.blog import eh_nome_escalada_placeholder
-from coleta_de_betas.extratores.roteador_croqui import (
-    AlvoEscaladaRoteador,
-    RoteadorMidiasCroqui,
-    coletar_itens_de_extrator,
-)
+from coleta_de_betas.extratores.coordenador_coleta import CoordenadorColetaParalela
+from coleta_de_betas.extratores.roteador_croqui import AlvoEscaladaRoteador
 from editor.controllers.croqui_controller import CroquiController
 from editor.mcp.ferramentas_comandos import _desserializar_json_se_aplicavel
 from editor.mcp.servidor import ServidorMCP
@@ -122,16 +117,6 @@ def _coletar_metadados_escaladas(
                 ja_possui_coleta=ja_coletada,
             )
     return mapa
-
-
-def _coletar_e_rotear_escalada(
-    info: InfoEscaladaColeta,
-    extratores: Sequence[Any],
-    roteador: RoteadorMidiasCroqui,
-) -> None:
-    for extrator in extratores:
-        itens = coletar_itens_de_extrator(extrator, info)
-        roteador.registrar_itens(itens)
 
 
 class GerenciadorColetaBetasMcp:
@@ -242,47 +227,36 @@ class GerenciadorColetaBetasMcp:
         tamanho_lote_flush: int,
         max_workers: int,
     ) -> None:
-        roteador = RoteadorMidiasCroqui(
-            alvos_roteador,
-            extrator_embeds_blog=obter_extrator_embeds_blog(self.extratores),
+        coordenador = CoordenadorColetaParalela(
+            escaladas=escaladas,
+            extratores=self.extratores,
+            alvos_roteador=alvos_roteador,
+            workers_youtube=max_workers,
+            workers_web=max_workers,
+            workers_customizados=max_workers,
+            deve_cancelar=lambda: self._cancelado,
         )
         erro_capturado: str | None = None
-        desde_ultimo_flush = 0
+        desde_ultimo_flush = [0]
+
+        def _ao_concluir_escalada(_idx: int, _tot: int, info: InfoEscaladaColeta) -> None:
+            desde_ultimo_flush[0] += 1
+            deve_drenar = desde_ultimo_flush[0] >= tamanho_lote_flush
+            if deve_drenar:
+                desde_ultimo_flush[0] = 0
+            novos_roteados = coordenador.roteador.drenar_novos_candidatos() if deve_drenar else []
+            with self._lock:
+                self._escaladas_processadas += 1
+                self._ultima_escalada = info.nome_escalada
+                if novos_roteados:
+                    self._fila_flushes.extend(novos_roteados)
+
         try:
-            with ThreadPoolExecutor(max_workers=min(max_workers, len(escaladas))) as executor:
-                futuros = {
-                    executor.submit(
-                        _coletar_e_rotear_escalada, info, self.extratores, roteador
-                    ): info
-                    for info in escaladas
-                }
-                try:
-                    for futuro in as_completed(futuros):
-                        info = futuros[futuro]
-                        futuro.result()
-                        desde_ultimo_flush += 1
-                        novos_roteados = (
-                            roteador.drenar_novos_candidatos()
-                            if desde_ultimo_flush >= tamanho_lote_flush
-                            else []
-                        )
-                        if desde_ultimo_flush >= tamanho_lote_flush:
-                            desde_ultimo_flush = 0
-                        with self._lock:
-                            self._escaladas_processadas += 1
-                            self._ultima_escalada = info.nome_escalada
-                            if novos_roteados:
-                                self._fila_flushes.extend(novos_roteados)
-                        if self._cancelado:
-                            for f_rest in futuros:
-                                f_rest.cancel()
-                            break
-                except Exception as exc:
-                    erro_capturado = str(exc) or type(exc).__name__
-                    for f_rest in futuros:
-                        f_rest.cancel()
+            coordenador.executar(ao_concluir_escalada=_ao_concluir_escalada)
+        except Exception as exc:
+            erro_capturado = str(exc) or type(exc).__name__
         finally:
-            restantes_roteados = roteador.drenar_novos_candidatos()
+            restantes_roteados = coordenador.roteador.drenar_novos_candidatos()
             with self._lock:
                 if restantes_roteados:
                     self._fila_flushes.extend(restantes_roteados)

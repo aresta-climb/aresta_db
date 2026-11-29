@@ -163,12 +163,15 @@ def sanitizar_termo_busca(texto: str) -> str:
     return re.sub(r"\s+", " ", limpo).strip()
 
 
+_PADRAO_MARCAS_COMBINANTES = re.compile(r"[\u0300-\u036f]+")
+_PADRAO_NAO_ALFANUM = re.compile(r"[^a-z0-9]+")
+
+
 def _normalizar_texto(texto: str) -> str:
     """Remove acentos, converte para minúsculas e mantém apenas caracteres alfanuméricos."""
-    decomposed = unicodedata.normalize("NFKD", texto)
-    sem_acentos = "".join(c for c in decomposed if not unicodedata.combining(c))
-    alfa = re.sub(r"[^a-z0-9]+", " ", sem_acentos.lower())
-    return re.sub(r"\s+", " ", alfa).strip()
+    if not texto.isascii():
+        texto = _PADRAO_MARCAS_COMBINANTES.sub("", unicodedata.normalize("NFKD", texto))
+    return _PADRAO_NAO_ALFANUM.sub(" ", texto.lower()).strip()
 
 
 def normalizar_tokens_texto(texto: str) -> list[str]:
@@ -194,8 +197,10 @@ def limpar_nome_pico_para_query(nome_pico: str) -> str:
 
 def _contem_subsequencia_tokens(lista_maior: Sequence[str], sub: Sequence[str]) -> bool:
     n_sub = len(sub)
-    return bool(sub) and any(
-        list(lista_maior[i : i + n_sub]) == list(sub) for i in range(len(lista_maior) - n_sub + 1)
+    tupla_maior = tuple(lista_maior)
+    tupla_sub = tuple(sub)
+    return bool(n_sub) and any(
+        tupla_maior[i : i + n_sub] == tupla_sub for i in range(len(tupla_maior) - n_sub + 1)
     )
 
 
@@ -234,6 +239,37 @@ def _mascarar_setores_homonimos(
     return mascarar_sequencia_tokens(palavras_texto, ["setor", *tokens_via])
 
 
+def similaridade_atinge_limiar_typo(
+    via_compacta: str,
+    chars_via: frozenset[str],
+    janela_compacta: str,
+    chars_janela: frozenset[str],
+) -> bool:
+    """
+    Avalia se `SequenceMatcher(None, via_compacta, janela_compacta).ratio() >= LIMIAR_SIMILARIDADE_TYPO`
+    aplicando previamente limitantes matemáticos superiores exatos em C (diferença de tamanho,
+    interseção de caracteres distintos, `real_quick_ratio` e `quick_ratio`), preservando 100%
+    do resultado exato de `ratio()` sem custo quadrático desnecessário.
+    """
+    len_v = len(via_compacta)
+    len_j = len(janela_compacta)
+    if abs(len_j - len_v) > 2:
+        return False
+    comuns = len(chars_via & chars_janela)
+    max_matches = min(
+        len_v - (len(chars_via) - comuns),
+        len_j - (len(chars_janela) - comuns),
+    )
+    if (2.0 * max_matches) < LIMIAR_SIMILARIDADE_TYPO * (len_v + len_j):
+        return False
+    sm = SequenceMatcher(None, via_compacta, janela_compacta)
+    return (
+        sm.real_quick_ratio() >= LIMIAR_SIMILARIDADE_TYPO
+        and sm.quick_ratio() >= LIMIAR_SIMILARIDADE_TYPO
+        and sm.ratio() >= LIMIAR_SIMILARIDADE_TYPO
+    )
+
+
 def tokens_mencionam_via(palavras_texto: Sequence[str], tokens_via: Sequence[str]) -> bool:
     """
     Avalia se `palavras_texto` menciona `tokens_via` respeitando estritamente fronteiras de
@@ -260,6 +296,7 @@ def tokens_mencionam_via(palavras_texto: Sequence[str], tokens_via: Sequence[str
                     return True
 
     if len(via_compacta) >= 5:
+        chars_via = frozenset(via_compacta)
         tam_min = max(1, n_via - 1)
         tam_max = min(len(palavras_texto), n_via + 1)
         for tam in range(tam_min, tam_max + 1):
@@ -268,10 +305,12 @@ def tokens_mencionam_via(palavras_texto: Sequence[str], tokens_via: Sequence[str
                 if "_" in fatia:
                     continue
                 janela_compacta = "".join(fatia)
-                if abs(len(janela_compacta) - len(via_compacta)) > 2:
-                    continue
-                ratio = SequenceMatcher(None, via_compacta, janela_compacta).ratio()
-                if ratio >= LIMIAR_SIMILARIDADE_TYPO:
+                if similaridade_atinge_limiar_typo(
+                    via_compacta,
+                    chars_via,
+                    janela_compacta,
+                    frozenset(janela_compacta),
+                ):
                     return True
 
     return False
@@ -300,16 +339,12 @@ def _extrair_tokens_contexto(valor: str) -> tuple[list[str], list[str]]:
     return significativos, todos
 
 
-def menciona_contexto_local(
-    texto: str,
+def compilar_alvos_contexto_local(
     nome_pico: str,
     cidade: str = "",
     nome_croqui: str = "",
-) -> bool:
-    """
-    Verifica se o texto contém pelo menos um token geográfico significativo do pico,
-    da cidade (`Pico.cidade`) ou do nome do croqui (`Croqui.nome`), incluindo parênteses.
-    """
+) -> tuple[str, ...]:
+    """Pré-compila a tupla deduplicada de tokens geográficos significativos do contexto local."""
     alvos_sig: list[str] = []
     alvos_todos: list[str] = []
     for fonte_ctx in (nome_pico, cidade):
@@ -325,6 +360,20 @@ def menciona_contexto_local(
         alvos_todos.extend(todos_c)
 
     alvos = list(dict.fromkeys(alvos_sig)) or list(dict.fromkeys(alvos_todos))
+    return tuple(alvos)
+
+
+def menciona_contexto_local(
+    texto: str,
+    nome_pico: str,
+    cidade: str = "",
+    nome_croqui: str = "",
+) -> bool:
+    """
+    Verifica se o texto contém pelo menos um token geográfico significativo do pico,
+    da cidade (`Pico.cidade`) ou do nome do croqui (`Croqui.nome`), incluindo parênteses.
+    """
+    alvos = compilar_alvos_contexto_local(nome_pico, cidade=cidade, nome_croqui=nome_croqui)
     if not alvos:
         return True
 
@@ -473,14 +522,12 @@ def extrair_midias_embutidas_html(
     return candidatos
 
 
-MAX_REQUISICOES_POR_SESSAO_DDGS = 15
-
-
 class _BuscadorDuckDuckGoPadrao:
     """
-    Adaptador padrão para busca textual via pacote ddgs com sessão HTTP/TLS isolada
-    por thread (threading.local), renovação periódica contra flood HTTP/2 (ENHANCE_YOUR_CALM),
-    User-Agent desktop fixo e controle de cadência (pacing) thread-safe.
+    Adaptador padrão para busca textual via pacote `ddgs` com sessão HTTP/TLS `keep-alive`
+    persistente isolada por thread (`threading.local()`), sem descarte preventivo por contagem,
+    `DDGS.threads = 1`, retry reativo no mesmo backend em falhas transitórias HTTP/2 e pacing
+    por reserva de slot fora do `Lock`.
     """
 
     def __init__(
@@ -489,25 +536,26 @@ class _BuscadorDuckDuckGoPadrao:
         backends: Sequence[str] = BACKENDS_WEB_PADRAO,
         regiao: str = "br-pt",
         intervalo_minimo_s: float = 0.15,
-        max_requisicoes_por_sessao: int = MAX_REQUISICOES_POR_SESSAO_DDGS,
+        backoff_retry_s: float = 0.4,
         relogio: Callable[[], float] = time.monotonic,
         dormir: Callable[[float], None] = time.sleep,
     ) -> None:
         self._fabrica_ddgs = fabrica_ddgs
         self._backends = tuple(backends) if backends else BACKENDS_WEB_PADRAO
         self._regiao = regiao
-        self._intervalo_minimo_s = intervalo_minimo_s
-        self._max_requisicoes_por_sessao = max(1, int(max_requisicoes_por_sessao))
+        self._intervalo_minimo_s = float(intervalo_minimo_s)
+        self._backoff_retry_s = float(backoff_retry_s)
         self._relogio = relogio
         self._dormir = dormir
-        self._ultima_requisicao_s: float | None = None
+        self._proxima_liberacao_s: float | None = None
         self._lock = threading.Lock()
         self._local = threading.local()
 
     def _obter_sessao_ddgs(self) -> Any:
         sessao = getattr(self._local, "sessao_ddgs", None)
-        contagem = int(getattr(self._local, "contagem_reqs", 0))
-        if sessao is None or contagem >= self._max_requisicoes_por_sessao:
+        if sessao is None:
+            if hasattr(self._fabrica_ddgs, "threads"):
+                self._fabrica_ddgs.threads = 1
             instancia = self._fabrica_ddgs()
             if hasattr(instancia, "_get_engines"):
                 for nome_backend in self._backends:
@@ -519,42 +567,48 @@ class _BuscadorDuckDuckGoPadrao:
                             verify=True,
                         )
             self._local.sessao_ddgs = instancia
-            self._local.contagem_reqs = 1
             return instancia
-        self._local.contagem_reqs = contagem + 1
         return sessao
 
     def _descartar_sessao_thread(self) -> None:
         self._local.sessao_ddgs = None
-        self._local.contagem_reqs = 0
 
     def _aguardar_pacing(self) -> None:
+        if self._intervalo_minimo_s <= 0:
+            return
+        espera = 0.0
         with self._lock:
-            if self._intervalo_minimo_s > 0 and self._ultima_requisicao_s is not None:
-                decorrido = self._relogio() - self._ultima_requisicao_s
-                if decorrido < self._intervalo_minimo_s:
-                    self._dormir(self._intervalo_minimo_s - decorrido)
-            self._ultima_requisicao_s = self._relogio()
+            agora = self._relogio()
+            if self._proxima_liberacao_s is None or agora >= self._proxima_liberacao_s:
+                self._proxima_liberacao_s = agora + self._intervalo_minimo_s
+            else:
+                espera = self._proxima_liberacao_s - agora
+                self._proxima_liberacao_s += self._intervalo_minimo_s
+        if espera > 0:
+            self._dormir(espera)
 
     def buscar_texto(self, query: str, max_resultados: int = 10) -> list[dict[str, str]]:
         ultimo_erro: Exception | None = None
 
         for backend_atual in self._backends:
-            sessao = self._obter_sessao_ddgs()
-            self._aguardar_pacing()
-            try:
-                itens = sessao.text(
-                    query,
-                    region=self._regiao,
-                    backend=backend_atual,
-                    max_results=max_resultados,
-                )
-                return [dict(item) for item in itens]
-            except Exception as e:
-                if "no results found" in str(e).lower():
-                    return []
-                self._descartar_sessao_thread()
-                ultimo_erro = e
+            for tentativa in range(2):
+                sessao = self._obter_sessao_ddgs()
+                self._aguardar_pacing()
+                try:
+                    itens = sessao.text(
+                        query,
+                        region=self._regiao,
+                        backend=backend_atual,
+                        max_results=max_resultados,
+                    )
+                    return [dict(item) for item in itens]
+                except Exception as e:
+                    if "no results found" in str(e).lower():
+                        return []
+                    self._descartar_sessao_thread()
+                    ultimo_erro = e
+                    if tentativa == 0 and self._backoff_retry_s > 0:
+                        self._dormir(self._backoff_retry_s)
 
         assert ultimo_erro is not None
         raise ultimo_erro
@@ -588,29 +642,48 @@ def montar_bases_queries_geograficas(
     return bases
 
 
+def _criar_cliente_http_blog_padrao() -> ClienteHttpProtocolo:
+    return cast(
+        ClienteHttpProtocolo,
+        primp.Client(
+            impersonate="chrome",
+            impersonate_os="windows",
+            timeout=6,
+            verify=True,
+        ),
+    )
+
+
 class ExtratorBlog:
     """
     Extrator web de redes sociais e blogs via `ddgs` que executa as 4 frentes
     (Instagram, TikTok, Facebook e Geral) para cada base geográfica desacoplada
     (`<via> <pico>` e `<via> <cidade>`), ignora URLs do YouTube na SERP, expõe coleta
-    bruta a nível de URL (`coletar_itens_brutos`) e extrai embeds de blogs aprovados 1x por URL.
+    bruta por query/escalada e extrai embeds de blogs aprovados com sessão isolada por thread.
     """
 
     def __init__(
         self,
         buscador: BuscadorWebProtocolo | None = None,
         cliente_http: ClienteHttpProtocolo | None = None,
+        fabrica_cliente_http: Callable[[], ClienteHttpProtocolo] | None = None,
     ) -> None:
         self._buscador: BuscadorWebProtocolo = buscador or _BuscadorDuckDuckGoPadrao()
-        self._cliente_http: ClienteHttpProtocolo = cliente_http or cast(
-            ClienteHttpProtocolo,
-            primp.Client(
-                impersonate="chrome",
-                impersonate_os="windows",
-                timeout=6,
-                verify=True,
-            ),
-        )
+        self._cliente_http_fixo = cliente_http
+        self._fabrica_cliente_http = fabrica_cliente_http or _criar_cliente_http_blog_padrao
+        self._local = threading.local()
+
+    def _obter_cliente_http(self) -> ClienteHttpProtocolo:
+        if self._cliente_http_fixo is not None:
+            return self._cliente_http_fixo
+        cli = getattr(self._local, "cliente_http", None)
+        if cli is None:
+            cli = self._fabrica_cliente_http()
+            self._local.cliente_http = cli
+        return cast(ClienteHttpProtocolo, cli)
+
+    def _descartar_cliente_http_thread(self) -> None:
+        self._local.cliente_http = None
 
     def montar_queries_identificadas(
         self,
@@ -654,13 +727,19 @@ class ExtratorBlog:
     ) -> list[beta_pb2.CandidatoMidiaBeta]:
         """
         Busca o HTML de uma página `FonteMidia.BLOG` já aprovada nos filtros para recuperar
-        vídeos embutidos de YouTube/Instagram. Falhas de rede de terceiros são toleradas sem
-        descartar o candidato de blog original.
+        vídeos embutidos de YouTube/Instagram. Em caso de falha transitória de socket, reconecta
+        uma vez na thread; falhas persistentes de sites externos preservam o blog original.
         """
-        try:
-            resposta = self._cliente_http.get(url_blog, timeout=6)
-        except Exception:
-            return []
+        resposta = None
+        for tentativa in range(2):
+            try:
+                resposta = self._obter_cliente_http().get(url_blog, timeout=6)
+                break
+            except Exception:
+                self._descartar_cliente_http_thread()
+                if tentativa == 1:
+                    return []
+        assert resposta is not None
         if resposta.status_code != 200 or not resposta.text:
             return []
         return extrair_midias_embutidas_html(
@@ -668,6 +747,54 @@ class ExtratorBlog:
             titulo_pagina=titulo_base,
             url_pagina=url_blog,
         )
+
+    def executar_query_bruta(
+        self,
+        query: str,
+        max_resultados: int = 8,
+    ) -> list[ItemMidiaColetada]:
+        """
+        Executa uma única query no buscador web e retorna seus itens brutos filtrados
+        (excluindo YouTube, perfis sem post específico e domínios da blocklist).
+        """
+        try:
+            resultados_busca = self._buscador.buscar_texto(
+                query,
+                max_resultados=max_resultados,
+            )
+        except Exception as e:
+            raise RuntimeError(f"Erro na busca de blogs: {e}") from e
+
+        itens_query: list[ItemMidiaColetada] = []
+        vistos: set[tuple[str, str, str]] = set()
+        for item in resultados_busca:
+            link = item.get("href", "").strip()
+            if not link:
+                continue
+            fonte = classificar_fonte_url(link)
+            if fonte is None or fonte == beta_pb2.FonteMidia.YOUTUBE:
+                continue
+            if eh_url_bloqueada(link):
+                continue
+
+            url_norm = normalizar_url(link)
+            titulo_busca = item.get("title", "").strip()
+            body_busca = item.get("body", "").strip()
+            assinatura = (url_norm, titulo_busca, body_busca)
+            if assinatura in vistos:
+                continue
+            vistos.add(assinatura)
+
+            itens_query.append(
+                ItemMidiaColetada(
+                    url=url_norm,
+                    titulo=titulo_busca,
+                    descricao=body_busca,
+                    fonte=fonte,
+                    metadados_intrinsecos=False,
+                )
+            )
+        return itens_query
 
     def coletar_itens_brutos(
         self,
@@ -690,41 +817,12 @@ class ExtratorBlog:
         vistos: set[tuple[str, str, str]] = set()
 
         for _origem, query in self.montar_queries_identificadas(nome_escalada, nome_pico, cidade):
-            try:
-                resultados_busca = self._buscador.buscar_texto(
-                    query,
-                    max_resultados=max_resultados,
-                )
-            except Exception as e:
-                raise RuntimeError(f"Erro na busca de blogs: {e}") from e
-
-            for item in resultados_busca:
-                link = item.get("href", "").strip()
-                if not link:
-                    continue
-                fonte = classificar_fonte_url(link)
-                if fonte is None or fonte == beta_pb2.FonteMidia.YOUTUBE:
-                    continue
-                if eh_url_bloqueada(link):
-                    continue
-
-                url_norm = normalizar_url(link)
-                titulo_busca = item.get("title", "").strip()
-                body_busca = item.get("body", "").strip()
-                assinatura = (url_norm, titulo_busca, body_busca)
+            for item in self.executar_query_bruta(query, max_resultados=max_resultados):
+                assinatura = (item.url, item.titulo, item.descricao)
                 if assinatura in vistos:
                     continue
                 vistos.add(assinatura)
-
-                itens_coletados.append(
-                    ItemMidiaColetada(
-                        url=url_norm,
-                        titulo=titulo_busca,
-                        descricao=body_busca,
-                        fonte=fonte,
-                        metadados_intrinsecos=False,
-                    )
-                )
+                itens_coletados.append(item)
 
         return itens_coletados
 

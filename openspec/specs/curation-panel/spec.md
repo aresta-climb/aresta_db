@@ -32,12 +32,12 @@ O sistema SHALL disponibilizar a aba **Betas** (`PainelCuradoriaBetas`) na `Jane
 
 #### Scenario: Execução do Wizard "Coletar Betas..." em background sem travar a UI
 - **WHEN** o usuário clica em **"Iniciar Coleta"** no diálogo **"Coletar Betas..."**
-- **THEN** o sistema MUST disparar as buscas das escaladas selecionadas em paralelo através de um `ThreadPoolExecutor` coordenado pela `QThread` (`WorkerColetaBetas`), mantendo o loop de eventos da GUI desimpedido e atualizando a barra de progresso à medida que cada escalada termina.
+- **THEN** o sistema MUST despachar as queries das escaladas selecionadas concorrentemente em pools separados por tipo de provedor (ex.: pool dedicado YouTube, pool dedicado de busca web e pool de extração de embeds HTML) coordenados fora da thread de UI pela `QThread` (`WorkerColetaBetas`), mantendo o loop de eventos da GUI desimpedido e avançando a barra de progresso à medida que todas as queries de cada escalada terminam.
 - **THEN** durante e ao término da inserção em lote de candidatos no `CroquiController`, tanto o `PainelCuradoriaBetas` quanto o `WidgetPainelQualidade` MUST coalescer as reconstruções visuais (`QTimer.singleShot(0)`) para atualizar a interface uma única vez sem congelar no `100%`.
 
 #### Scenario: Cancelamento cooperativo durante a coleta em background
 - **WHEN** o usuário clica em **"Cancelar Coleta"** enquanto o `WorkerColetaBetas` está executando
-- **THEN** o diálogo MUST solicitar confirmação ao usuário antes de interromper a coleta; se confirmado, o worker MUST cancelar as tarefas pendentes, preservar e injetar em um único comando Undo/Redo os resultados já coletados até o momento e encerrar sem congelar a janela.
+- **THEN** o diálogo MUST solicitar confirmação ao usuário antes de interromper a coleta; se confirmado, o coordenador MUST cancelar imediatamente as queries pendentes em todos os pools de provedor, preservar e injetar em um único comando Undo/Redo os resultados já coletados até o momento e encerrar sem congelar a janela.
 
 ### Requirement: Persistência In-Place
 O sistema SHALL realizar todas as mutações de coleta, scoring, aprovação, rejeição e adição manual de betas exclusivamente através de comandos empilhados no histórico global (`CroquiController` / `QUndoCommand`), persistindo os `betas` aprovados no frontmatter dos arquivos `.md` dos setores e mantendo `betas_nao_scorados`, `betas_nao_revisados` e `betas_rejeitados` isolados no arquivo `curadoria_betas.yaml` vinculado ao `Croqui`.
