@@ -20,7 +20,6 @@ from PySide6.QtGui import (
     QFont,
     QPainter,
     QPainterPath,
-    QPainterPathStroker,
     QPen,
     QPixmap,
     QPolygonF,
@@ -2073,34 +2072,21 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
             self.setPath(QPainterPath())
             return
 
-        from editor.core.spline_catmull_rom import converter_pontos_para_bezier
+        from editor.views.componentes.motor_spline_interativa import (
+            construir_caminho_spline_catmull_rom,
+        )
 
-        segmentos = converter_pontos_para_bezier(nos)
-
-        path = QPainterPath()
-        if segmentos:
-            path.moveTo(segmentos[0].p0.x, segmentos[0].p0.y)
-            for seg in segmentos:
-                path.cubicTo(seg.c1.x, seg.c1.y, seg.c2.x, seg.c2.y, seg.p3.x, seg.p3.y)
-        elif len(nos) == 1:
-            path.moveTo(nos[0].get("x", 0), nos[0].get("y", 0))
-
-        self.setPath(path)
+        self.setPath(construir_caminho_spline_catmull_rom(nos))
         if nos:
             self.atualizar_pos_texto(nos[0].get("x", 0), nos[0].get("y", 0))
         self.marcar_alterado()
 
     def shape(self) -> QPainterPath:
-        path = self.path()
-        if path.isEmpty():
-            return path
-        stroker = QPainterPathStroker()
-        espessura = float(self.pen().widthF())
-        largura_hit = max(14.0, espessura + 8.0)
-        stroker.setWidth(largura_hit)
-        stroker.setCapStyle(Qt.PenCapStyle.RoundCap)
-        stroker.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-        return stroker.createStroke(path)
+        from editor.views.componentes.motor_spline_interativa import (
+            construir_shape_hit_test_curva,
+        )
+
+        return construir_shape_hit_test_curva(self.path(), float(self.pen().widthF()))
 
     def paint(self, painter: QPainter, option: Any, widget: QWidget | None = None) -> None:
         esta_selecionado = False
@@ -2109,16 +2095,12 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
         esta_selecionado = esta_selecionado or self.isSelected()
 
         if esta_selecionado and not self.path().isEmpty():
-            painter.save()
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            from editor.views.componentes.motor_spline_interativa import (
+                pintar_halo_selecao_curva,
+            )
+
             espessura = int(self.pt_dict.get("linha", {}).get("espessura", 3))
-            pen_halo = QPen(QColor(255, 255, 255, 180), espessura + 6)
-            pen_halo.setCapStyle(Qt.PenCapStyle.RoundCap)
-            pen_halo.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-            painter.setPen(pen_halo)
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawPath(self.path())
-            painter.restore()
+            pintar_halo_selecao_curva(painter, self.path(), float(espessura))
 
         opt = QStyleOptionGraphicsItem(option) if option is not None else QStyleOptionGraphicsItem()
         opt.state &= ~QStyle.StateFlag.State_Selected
@@ -4958,18 +4940,11 @@ class WidgetEditorMapas(QWidget):
 
         self.pontos_nova_rota.append(pos_ajustada)
 
-        pts_dicts = [{"x": p.x(), "y": p.y()} for p in self.pontos_nova_rota]
-        from editor.core.spline_catmull_rom import converter_pontos_para_bezier
+        from editor.views.componentes.motor_spline_interativa import (
+            construir_caminho_spline_catmull_rom,
+        )
 
-        segmentos = converter_pontos_para_bezier(pts_dicts)
-        path = QPainterPath()
-        if segmentos:
-            path.moveTo(segmentos[0].p0.x, segmentos[0].p0.y)
-            for seg in segmentos:
-                path.cubicTo(seg.c1.x, seg.c1.y, seg.c2.x, seg.c2.y, seg.p3.x, seg.p3.y)
-        elif len(self.pontos_nova_rota) == 1:
-            path.moveTo(self.pontos_nova_rota[0])
-
+        path = construir_caminho_spline_catmull_rom(self.pontos_nova_rota)
         if self.item_desenho_nova_rota_temp is not None:
             self.item_desenho_nova_rota_temp.setPath(path)
 
@@ -4991,17 +4966,11 @@ class WidgetEditorMapas(QWidget):
             if not self.pontos_nova_rota:
                 self.cancelar_modo_nova_rota()
             else:
-                pts_dicts = [{"x": p.x(), "y": p.y()} for p in self.pontos_nova_rota]
-                from editor.core.spline_catmull_rom import converter_pontos_para_bezier
+                from editor.views.componentes.motor_spline_interativa import (
+                    construir_caminho_spline_catmull_rom,
+                )
 
-                segmentos = converter_pontos_para_bezier(pts_dicts)
-                path = QPainterPath()
-                if segmentos:
-                    path.moveTo(segmentos[0].p0.x, segmentos[0].p0.y)
-                    for seg in segmentos:
-                        path.cubicTo(seg.c1.x, seg.c1.y, seg.c2.x, seg.c2.y, seg.p3.x, seg.p3.y)
-                elif len(self.pontos_nova_rota) == 1:
-                    path.moveTo(self.pontos_nova_rota[0])
+                path = construir_caminho_spline_catmull_rom(self.pontos_nova_rota)
                 if self.item_desenho_nova_rota_temp is not None:
                     valido = True
                     if shiboken6 is not None and hasattr(shiboken6, "isValid"):

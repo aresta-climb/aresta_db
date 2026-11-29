@@ -3203,3 +3203,45 @@ def test_primeiro_clique_acao_painel_com_pagina_dados_lazy_seleciona_pico_rola_e
     finally:
         janela_loc._forcar_fechamento = True
         janela_loc.close()
+
+
+def test_botoes_toolbar_lateral_exibem_rotulos_sem_elisao_especialmente_navegacao(
+    criar_janela,
+) -> None:
+    """Garante que nenhum botão da barra lateral trunque o rótulo (ex: 'Nav...ção')."""
+    from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionToolButton, QToolButton
+
+    janela = criar_janela()
+    janela.show()
+    QApplication.processEvents()
+
+    botoes_verificados: list[str] = []
+    for acao in janela.grupo_nav:
+        if not acao.isVisible():
+            continue
+        botao = janela.toolbar_lateral.widgetForAction(acao)
+        assert isinstance(botao, QToolButton)
+        texto = botao.text()
+        botoes_verificados.append(texto)
+
+        opt = QStyleOptionToolButton()
+        botao.initStyleOption(opt)
+        ret_interno = botao.style().subElementRect(
+            QStyle.SubElement.SE_ToolButtonLayoutItem, opt, botao
+        )
+        largura_disponivel = ret_interno.width() if ret_interno.width() > 0 else botao.contentsRect().width()
+        texto_elidido = opt.fontMetrics.elidedText(
+            texto, Qt.TextElideMode.ElideMiddle, largura_disponivel
+        )
+        largura_texto = opt.fontMetrics.horizontalAdvance(texto)
+        assert texto_elidido == texto, (
+            f"Rótulo '{texto}' sofreu elisão para '{texto_elidido}' "
+            f"(largura disponível={largura_disponivel}px, texto={largura_texto}px)"
+        )
+        assert largura_disponivel >= largura_texto + 6, (
+            f"Rótulo '{texto}' está sem folga lateral segura "
+            f"(largura disponível={largura_disponivel}px, texto={largura_texto}px)"
+        )
+
+    assert "Navegação" in botoes_verificados
+

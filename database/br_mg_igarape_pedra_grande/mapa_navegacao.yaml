@@ -1479,15 +1479,15 @@ trechos:
     longitude: -443603110
   - latitude: -201193476
     longitude: -443600847
-  - latitude: -201193164
-    longitude: -443600970
+  - latitude: -201193162
+    longitude: -443600997
   ocultar_exportacao_osm: false
   precomputados:
     extensao_metros: 28
-    subida_ida_metros: 1
+    subida_ida_metros: 0
     descida_ida_metros: 0
     duracao_ida_segundos: 22
-    duracao_volta_segundos: 19
+    duracao_volta_segundos: 21
     cotas_metros:
     - 1145
     - 1146
@@ -1594,8 +1594,8 @@ destinos:
     longitude: -443603740
 - alvo_uid: 4GJDAcwWEJb4Ca
   localizacao:
-    latitude: -201193164
-    longitude: -443600970
+    latitude: -201193162
+    longitude: -443600997
 - alvo_uid: sQ7YgEG6ONsPXt
   localizacao:
     latitude: -201199048

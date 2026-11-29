@@ -303,6 +303,45 @@ class NavegacaoController:
             session_id=session_id,
         )
 
+    def inserir_vertice_trecho(
+        self,
+        indice_pico: int,
+        indice_trecho: int,
+        indice_segmento: int,
+        coord_e7: tuple[int, int],
+    ) -> int:
+        """Insere um novo vértice no segmento `indice_segmento` de `trechos[indice_trecho]`."""
+        mapa = self.obter_mapa_navegacao(indice_pico)
+        tr = mapa.trechos[indice_trecho]
+        pts = [(p.latitude, p.longitude) for p in tr.pontos]
+        if indice_segmento < 0 or indice_segmento >= len(pts) - 1:
+            raise ValueError(f"Segmento inválido ({indice_segmento}) para inserção de nó.")
+        idx_novo = indice_segmento + 1
+        pts.insert(idx_novo, (int(coord_e7[0]), int(coord_e7[1])))
+        del tr.pontos[:]
+        for la, lo in pts:
+            tr.pontos.add(latitude=la, longitude=lo)
+        del tr.precomputados.cotas_metros[:]
+        _normalizar_trecho_e_precomputados(tr)
+        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Inserir nó em trecho de navegação")
+        return idx_novo
+
+    def remover_vertice_trecho(
+        self,
+        indice_pico: int,
+        indice_trecho: int,
+        indice_vertice: int,
+    ) -> None:
+        """Remove `pontos[indice_vertice]` preservando o mínimo topológico de 2 pontos."""
+        mapa = self.obter_mapa_navegacao(indice_pico)
+        tr = mapa.trechos[indice_trecho]
+        if len(tr.pontos) <= 2:
+            raise ValueError("Não é possível remover nó de um trecho com apenas 2 pontos.")
+        del tr.pontos[indice_vertice]
+        del tr.precomputados.cotas_metros[:]
+        _normalizar_trecho_e_precomputados(tr)
+        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Remover nó de trecho de navegação")
+
     def dividir_trecho(
         self,
         indice_pico: int,

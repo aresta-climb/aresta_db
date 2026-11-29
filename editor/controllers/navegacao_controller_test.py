@@ -375,3 +375,42 @@ def test_aplicar_base_vetorial_sincronizada_e_gerenciador_historico() -> None:
     historico.undo()
     historico.undo()
     assert not ctrl.obter_mapa_navegacao(0).HasField("base_vetorial")
+
+
+def test_inserir_e_remover_vertice_trecho_com_validacao_e_undo() -> None:
+    from PySide6.QtGui import QUndoStack
+
+    croqui = croqui_pb2.Croqui(id="br_mg_nos", nome="Nós", uid="croquiNos000001")
+    croqui.picos.add(nome="Pico Nós")
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    ctrl = NavegacaoController(model, stack)
+
+    ctrl.adicionar_trecho(
+        0,
+        [(-200800000, -443200000), (-200810000, -443210000)],
+        nome="Trilha Base",
+    )
+
+    with pytest.raises(ValueError, match="Segmento"):
+        ctrl.inserir_vertice_trecho(0, 0, 5, (-200805000, -443205000))
+    with pytest.raises(ValueError, match="2 pontos"):
+        ctrl.remover_vertice_trecho(0, 0, 0)
+
+    idx_novo = ctrl.inserir_vertice_trecho(0, 0, 0, (-200805000, -443205000))
+    assert idx_novo == 1
+    pts = [(p.latitude, p.longitude) for p in ctrl.obter_mapa_navegacao(0).trechos[0].pontos]
+    assert pts == [
+        (-200800000, -443200000),
+        (-200805000, -443205000),
+        (-200810000, -443210000),
+    ]
+
+    ctrl.remover_vertice_trecho(0, 0, 1)
+    assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 2
+
+    stack.undo()
+    assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 3
+    stack.undo()
+    assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 2
+

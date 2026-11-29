@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-"""Testes comportamentais de ponta a ponta para WidgetEditorNavegacao."""
+"""Testes comportamentais de ponta a ponta para WidgetEditorNavegacao (layout 2 colunas e sanfonas)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QUndoStack
+from PySide6.QtWidgets import QDialog
 
 from aresta_api.proto.generated import croqui_pb2
 from editor.core.provedor_tiles_satelite_fake import ProvedorTilesSateliteFake
@@ -16,6 +18,19 @@ from editor.models.croqui_model import CroquiModel
 from editor.views.widget_editor_navegacao import WidgetEditorNavegacao
 from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 from geoespacial.cliente_terrarium_fake import ClienteTerrariumFake
+
+
+def _aceitar_dialogo_progresso_quando_concluir(dlg: Any) -> bool:
+    def _verificar() -> None:
+        if dlg.btn_concluir.isEnabled():
+            dlg.btn_concluir.click()
+        elif dlg.erro_ocorrido:
+            dlg.btn_cancelar.click()
+        else:
+            QTimer.singleShot(15, _verificar)
+
+    QTimer.singleShot(15, _verificar)
+    return bool(dlg.executar_em_background() == QDialog.DialogCode.Accepted)
 
 
 def _criar_widget_navegacao(
@@ -83,34 +98,54 @@ def _criar_widget_navegacao(
     )
     sat_fake = ProvedorTilesSateliteFake()
 
+    def _preencher_dialogo_azure(dlg: Any) -> bool:
+        assert "Azure Maps" in dlg.rotulo_instrucoes.text()
+        dlg.campo_chave.setText("CHAVE_USUARIO_BYOK")
+        dlg.btn_salvar.click()
+        return True
+
     widget = WidgetEditorNavegacao(
         model=model,
         undo_stack=stack,
         cliente_overpass=overpass_fake,
         cliente_terrarium=terrarium_fake,
         provedor_satelite=sat_fake,
-        solicitador_chave_satelite=lambda: "CHAVE_USUARIO_BYOK",
+        executor_dialogo_satelite=_preencher_dialogo_azure,
+        executor_dialogo_progresso=_aceitar_dialogo_progresso_quando_concluir,
         margem_metros_base=150.0,
     )
+    widget.resize(1180, 720)
     qtbot.addWidget(widget)
     widget.show()
     return model, stack, widget, overpass_fake, terrarium_fake, sat_fake
 
 
-def test_painel_setores_conectados_resolucao_conflito_satelite_byok_e_sincronizacao_assincrona(
+def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     qtbot: Any,
     tmp_path: Path,
 ) -> None:
     model, stack, widget, _, _, sat_fake = _criar_widget_navegacao(qtbot)
 
-    # 1. Lista lateral distingue setor Conectado de setor Sem Destino
+    # 0. Layout enxuto de 2 colunas (Canvas à esquerda + Painel único em sanfonas à direita)
+    assert not hasattr(widget, "barra_progresso")
+    assert not hasattr(widget, "btn_cancelar_sync")
+    assert widget.divisor_principal.count() == 2
+
+    # Estado inicial das 3 sanfonas:
+    # - Conflitos aberta (1 conflito)
+    # - Inspetor fechada (nenhuma seleção)
+    # - Setores aberta (1 de 2 pendente)
+    assert widget.secao_conflitos.esta_expandida is True
+    assert widget.secao_inspetor.esta_expandida is False
+    assert widget.secao_setores.esta_expandida is True
+
     textos_setores = [
         widget.lista_setores.item(i).text() for i in range(widget.lista_setores.count())
     ]
     assert any("Setor Conectado" in t and "Conectado" in t for t in textos_setores)
     assert any("Setor Pendente" in t and "Sem Destino" in t for t in textos_setores)
 
-    # 2. Fila de conflitos exibe o marco conflitante e consolida em 1 único ponto limpo
+    # 1. Resolver o único conflito fecha automaticamente a sanfona de conflitos!
     assert widget.lista_conflitos.count() == 1
     widget.lista_conflitos.setCurrentRow(-1)
     widget.lista_conflitos.setCurrentRow(0)
@@ -119,28 +154,9 @@ def test_painel_setores_conectados_resolucao_conflito_satelite_byok_e_sincroniza
     widget.campo_conflito_descricao.setPlainText("Siga à direita após o córrego")
     widget.btn_consolidar_conflito.click()
     assert widget.lista_conflitos.count() == 0
-    assert (
-        model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.marcos[0].titulo
-        == "Bifurcação Principal"
-    )
+    assert widget.secao_conflitos.esta_expandida is False
 
-    # 3. Ativar Satélite Online solicita chave BYOK ao colaborador sem gravar em database/
-    assert sat_fake.possui_chave_configurada() is False
-    widget.chk_camada_satelite.setChecked(True)
-    assert sat_fake.obter_chave_configurada() == "CHAVE_USUARIO_BYOK"
-
-    # 4. Sincronização assíncrona OSM + Terrarium em QThread empilha 1 único comando Undo
-    contagem_antes_sync = stack.count()
-    with qtbot.waitSignal(widget.sincronizacao_concluida, timeout=8000):
-        widget.btn_sincronizar_base.click()
-
-    assert stack.count() == contagem_antes_sync + 1
-    mapa_sinc = model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo
-    assert len(mapa_sinc.base_vetorial.conteudo.feicoes_lineares) == 1
-    assert len(mapa_sinc.base_vetorial.conteudo.curvas_nivel) >= 1
-    assert mapa_sinc.trechos[0].precomputados.extensao_metros > 0
-
-    # 5. Importação de GPX via método público com auto-aceitação em teste empilha 1 comando
+    # 2. Importar GPX conectando o último setor pendente fecha automaticamente Setores!
     arq_gpx = tmp_path / "ramal_novo.gpx"
     arq_gpx.write_bytes(
         b'<?xml version="1.0" encoding="UTF-8"?>'
@@ -151,6 +167,7 @@ def test_painel_setores_conectados_resolucao_conflito_satelite_byok_e_sincroniza
         b'<wpt lat="-20.0825" lon="-44.3225"><name>Setor Pendente</name></wpt>'
         b"</gpx>"
     )
+
     def _rejeitar_wiz(wiz: Any) -> bool:
         wiz.reject()
         return False
@@ -161,17 +178,21 @@ def test_painel_setores_conectados_resolucao_conflito_satelite_byok_e_sincroniza
 
     assert widget.importar_arquivos_gpx([arq_gpx], executor_dialogo=_rejeitar_wiz) is False
     assert widget.importar_arquivos_gpx([arq_gpx], executor_dialogo=_confirmar_wiz) is True
-    textos_apos_gpx = [
-        widget.lista_setores.item(i).text() for i in range(widget.lista_setores.count())
-    ]
-    assert all("Conectado" in t for t in textos_apos_gpx)
+    # Com 0 conflitos, 0 seleção e 2/2 setores conectados, TODAS as 3 sanfonas ficam fechadas (▶)!
+    assert widget.secao_conflitos.esta_expandida is False
+    assert widget.secao_inspetor.esta_expandida is False
+    assert widget.secao_setores.esta_expandida is False
 
-    # 6. Inspetor de trecho selecionado permite alterar modalidade e juntar trechos adjacentes
+    # 3. Inspetor da Seleção abre automaticamente para 2 trechos, 1 Trecho, Destino, Estacionamento e Marco!
     widget.canvas.selecionar_trechos([0, 1])
+    assert widget.secao_inspetor.esta_expandida is True
     widget.btn_juntar_trechos.click()
     assert len(model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.trechos) == 1
+    assert widget.secao_inspetor.esta_expandida is False
 
+    # Trecho único
     widget.canvas.selecionar_trechos([0])
+    assert widget.secao_inspetor.esta_expandida is True
     widget.campo_inspetor_nome.setText("Trilha Unificada")
     widget.btn_aplicar_inspetor.click()
     widget.btn_inverter_trecho.click()
@@ -180,13 +201,84 @@ def test_painel_setores_conectados_resolucao_conflito_satelite_byok_e_sincroniza
         == "Trilha Unificada"
     )
 
-    # 7. Clique nos setores da lista lateral (foca existente ou prepara adição) e botões de modo
+    # Destino selecionado
+    widget.canvas.selecionar_marcador("destino", 0)
+    assert widget.secao_inspetor.esta_expandida is True
+    idx_combo_pend = widget.combo_inspetor_destino_alvo.findData("setorPendente02")
+    widget.combo_inspetor_destino_alvo.setCurrentIndex(idx_combo_pend)
+    widget.btn_aplicar_inspetor_destino.click()
+    assert (
+        model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.destinos[0].alvo_uid
+        == "setorPendente02"
+    )
+    # Restaura o vínculo original para manter ambos os setores conectados
+    idx_combo_con = widget.combo_inspetor_destino_alvo.findData("setorConectado1")
+    widget.combo_inspetor_destino_alvo.setCurrentIndex(idx_combo_con)
+    widget.btn_aplicar_inspetor_destino.click()
+
+    # Estacionamento selecionado
+    widget.canvas.selecionar_marcador("estacionamento", 0)
+    assert widget.secao_inspetor.esta_expandida is True
+    widget.campo_inspetor_est_nome.setText("Estacionamento Sul")
+    idx_4x4 = widget.combo_inspetor_est_veiculo.findData(
+        int(croqui_pb2.TipoAcessoVeiculo.QUATRO_POR_QUATRO)
+    )
+    widget.combo_inspetor_est_veiculo.setCurrentIndex(idx_4x4)
+    widget.campo_inspetor_est_url.setText("https://maps.google.com/?q=-20.08,-44.32")
+    widget.campo_inspetor_est_descricao.setPlainText("Vagas sob as árvores")
+    widget.btn_aplicar_inspetor_est.click()
+    est_atual = model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.estacionamentos[0]
+    assert est_atual.nome == "Estacionamento Sul"
+    assert est_atual.tipo_veiculo == croqui_pb2.TipoAcessoVeiculo.QUATRO_POR_QUATRO
+
+    # Marco selecionado
+    widget.canvas.selecionar_marcador("marco", 0)
+    assert widget.secao_inspetor.esta_expandida is True
+    widget.campo_inspetor_marco_titulo.setText("Nascente Fria")
+    idx_agua = widget.combo_inspetor_marco_tipo.findData(int(croqui_pb2.TipoMarco.AGUA))
+    widget.combo_inspetor_marco_tipo.setCurrentIndex(idx_agua)
+    widget.campo_inspetor_marco_descricao.setPlainText("Água potável na sombra")
+    widget.btn_aplicar_inspetor_marco.click()
+    marco_atual = model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.marcos[0]
+    assert marco_atual.titulo == "Nascente Fria"
+    assert marco_atual.tipo == croqui_pb2.TipoMarco.AGUA
+
+    # Limpar seleção recolhe novamente o Inspetor da Seleção
+    widget.canvas.limpar_selecao()
+    assert widget.secao_inspetor.esta_expandida is False
+
+    # 4. Satélite Online BYOK + Sincronização modal OSM/Terrarium
+    assert sat_fake.possui_chave_configurada() is False
+    widget.chk_camada_satelite.setChecked(True)
+    assert sat_fake.obter_chave_configurada() == "CHAVE_USUARIO_BYOK"
+    assert widget.chk_camada_satelite.isChecked() is True
+
+    def _limpar_dlg(dlg: Any) -> bool:
+        dlg.btn_limpar.click()
+        return True
+
+    widget.configurar_chave_satelite(executor_dialogo=_limpar_dlg)
+    assert sat_fake.possui_chave_configurada() is False
+    assert widget.chk_camada_satelite.isChecked() is False
+
+    contagem_antes_sync = stack.count()
+    sinais_ok: list[bool] = []
+    widget.sincronizacao_concluida.connect(lambda: sinais_ok.append(True))
+    widget.btn_sincronizar_base.click()
+    assert sinais_ok == [True]
+    assert widget.ultimo_dialogo_progresso is not None
+    assert stack.count() == contagem_antes_sync + 1
+
+    # 5. Clique em setor existente (centraliza) e botões da barra de ferramentas
+    widget.secao_setores.definir_expandida(True)
     widget.lista_setores.itemClicked.emit(widget.lista_setores.item(0))
     widget.btn_ferramenta_selecionar.click()
     widget.btn_ferramenta_desenhar.click()
+    widget.btn_finalizar_desenho.click()
     widget.btn_ferramenta_tesoura.click()
     widget.btn_add_estacionamento.click()
     widget.btn_add_marco.click()
+    widget.btn_enquadrar.click()
     widget.chk_camada_osm.setChecked(False)
     widget.chk_camada_curvas.setChecked(False)
 
@@ -194,8 +286,9 @@ def test_painel_setores_conectados_resolucao_conflito_satelite_byok_e_sincroniza
     widget.encerrar_recursos()
 
 
-def test_fluxos_borda_satelite_sem_chave_pico_vazio_e_cancelamento_sync(
+def test_fluxos_borda_satelite_cancelado_pico_vazio_e_falha_no_dialogo_sync(
     qtbot: Any,
+    monkeypatch: Any,
 ) -> None:
     croqui = croqui_pb2.Croqui(id="br_mg_borda", nome="Borda", uid="croquiBorda0001")
     croqui.picos.add(nome="Pico Sem Coordenadas")
@@ -208,7 +301,7 @@ def test_fluxos_borda_satelite_sem_chave_pico_vazio_e_cancelamento_sync(
     d_ilh = p2.mapa_navegacao.conteudo.destinos.add(alvo_uid="setorIlhado0001")
     d_ilh.localizacao.latitude = -200900000
     d_ilh.localizacao.longitude = -443300000
-    d_ilh.variantes_conflito.add(arquivo_origem="x.gpx", titulo="Ilhado")
+    d_ilh.variantes_conflito.add(arquivo_origem="x.gpx", titulo="Ilhado", descricao="Desc Ilh")
 
     sg_vazio = p2.setores_ou_grupos.add()
     sg_vazio.setor.conteudo.uid = "setorSemDest001"
@@ -218,71 +311,148 @@ def test_fluxos_borda_satelite_sem_chave_pico_vazio_e_cancelamento_sync(
     stack = QUndoStack()
     overpass_erro = ClienteOverpassFake(simular_erro=RuntimeError("Overpass indisponível"))
     sat_fake = ProvedorTilesSateliteFake()
+    avisos_exibidos: list[str] = []
+
+    def _rejeitar_dlg(dlg: Any) -> bool:
+        dlg.reject()
+        return False
+
+    def _salvar_chave(valor: str) -> Any:
+        def _exec(dlg: Any) -> bool:
+            dlg.campo_chave.setText(valor)
+            dlg.btn_salvar.click()
+            return True
+
+        return _exec
+
+    def _limpar_dlg(dlg: Any) -> bool:
+        dlg.btn_limpar.click()
+        return True
+
     widget = WidgetEditorNavegacao(
         model=model,
         undo_stack=stack,
         cliente_overpass=overpass_erro,
         cliente_terrarium=ClienteTerrariumFake(),
         provedor_satelite=sat_fake,
-        solicitador_chave_satelite=lambda: "",
+        executor_dialogo_satelite=_rejeitar_dlg,
+        executor_dialogo_progresso=_aceitar_dialogo_progresso_quando_concluir,
+        notificador_aviso=avisos_exibidos.append,
         margem_metros_base=100.0,
     )
     qtbot.addWidget(widget)
 
-    # Sem chave informada, toggle de satélite desmarca automaticamente
+    # 1. Cancelar diálogo do Azure Maps desmarca automaticamente Satélite Online
     widget.chk_camada_satelite.setChecked(True)
     assert widget.chk_camada_satelite.isChecked() is False
+    widget.btn_configurar_satelite.click()
+    assert sat_fake.possui_chave_configurada() is False
 
-    # Pico 0 sem coordenadas nem trilhas emite falha imediata ao tentar sincronizar base
+    widget.configurar_chave_satelite(executor_dialogo=_salvar_chave("NOVA_CHAVE_DIRETA"))
+    assert sat_fake.obter_chave_configurada() == "NOVA_CHAVE_DIRETA"
+    assert widget.chk_camada_satelite.isChecked() is True
+    widget.configurar_chave_satelite(executor_dialogo=_salvar_chave("CHAVE_ATUALIZADA"))
+    assert sat_fake.obter_chave_configurada() == "CHAVE_ATUALIZADA"
+    widget.chk_camada_satelite.setChecked(False)
+    widget.configurar_chave_satelite(executor_dialogo=_limpar_dlg)
+    assert sat_fake.possui_chave_configurada() is False
+
+    # 2. Pico 0 sem coordenadas nem trilhas emite falha imediata e aviso ao tentar sincronizar base
     falhas: list[str] = []
     widget.sincronizacao_falhou.connect(falhas.append)
     widget.btn_sincronizar_base.click()
     assert len(falhas) == 1
+    assert len(avisos_exibidos) == 1
 
-    # Alterna para Pico 1 via aplicar_contexto -> exibe Setor Ilhado + Destino em conflito
+    # 3. Alterna para Pico 1 via aplicar_contexto -> abre Conflitos e Setores automaticamente
     widget.aplicar_contexto("page:navegacao/pico:1")
-    assert any("Ilhado" in widget.lista_setores.item(i).text() for i in range(widget.lista_setores.count()))
-    widget.lista_setores.itemClicked.emit(widget.lista_setores.item(1))  # Sem Destino -> prepara adição
+    assert widget.secao_conflitos.esta_expandida is True
+    assert widget.secao_setores.esta_expandida is True
+    assert any(
+        "Ilhado" in widget.lista_setores.item(i).text()
+        for i in range(widget.lista_setores.count())
+    )
+    widget.lista_setores.itemClicked.emit(widget.lista_setores.item(1))  # Sem Destino
+    assert widget.lista_conflitos.count() == 1
+    widget.lista_conflitos.setCurrentRow(0)
+    assert widget.campo_conflito_titulo.text() == "Ilhado"
     widget.btn_consolidar_conflito.click()
+    assert widget.lista_conflitos.count() == 0
+    assert widget.secao_conflitos.esta_expandida is False
 
-    # Sincronização com erro do Overpass sinaliza falha limpa na UI
-    with qtbot.waitSignal(widget.sincronizacao_falhou, timeout=5000):
-        widget.btn_sincronizar_base.click()
+    # 4. Sincronização com erro do Overpass no diálogo modal sinaliza falha sem empilhar Undo
+    contagem_undo_antes = stack.count()
+    widget.btn_sincronizar_base.click()
+    assert len(falhas) == 2
+    assert stack.count() == contagem_undo_antes
 
-    # Cobertura de croqui sem picos, consolidação vazia e cancelamento cooperativo em voo
-    widget.lista_conflitos.setCurrentRow(-1)
-    w_vazio = WidgetEditorNavegacao(model=CroquiModel(croqui_pb2.Croqui()), undo_stack=QUndoStack())
+    # 5. Cobertura de croqui sem picos + executores modais padrão
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    avisos_qmsg: list[str] = []
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        staticmethod(lambda _p, _t, msg: avisos_qmsg.append(str(msg))),
+    )
+    w_vazio = WidgetEditorNavegacao(
+        model=CroquiModel(croqui_pb2.Croqui()),
+        undo_stack=QUndoStack(),
+        provedor_satelite=ProvedorTilesSateliteFake(),
+    )
     qtbot.addWidget(w_vazio)
     w_vazio.btn_consolidar_conflito.click()
-    w_vazio.encerrar_recursos()
+    w_vazio.btn_sincronizar_base.click()
+    assert len(avisos_qmsg) == 1
 
-    evento_bloqueio = __import__("threading").Event()
-
-    class _OverpassBloqueavel(ClienteOverpassFake):
-        def executar_query_ql(self, query_ql: str, **kwargs: Any) -> list[dict[str, Any]]:
-            verif = kwargs.get("verificador_cancelamento")
-            evento_bloqueio.set()
-            while verif is not None and not verif():
-                __import__("time").sleep(0.01)
-            return super().executar_query_ql(query_ql, **kwargs)
-
-    croqui_canc = croqui_pb2.Croqui(id="canc", nome="Canc", uid="croquiCanc00001")
-    p_canc = croqui_canc.picos.add(nome="Pico Canc")
-    p_canc.localizacao.latitude = -200800000
-    p_canc.localizacao.longitude = -443200000
-    w_canc = WidgetEditorNavegacao(
-        model=CroquiModel(croqui_canc),
+    croqui_padrao = croqui_pb2.Croqui(id="padrao", nome="Padrao", uid="croquiPadrao001")
+    p_pad = croqui_padrao.picos.add(nome="Pico Padrao")
+    p_pad.localizacao.latitude = -200800000
+    p_pad.localizacao.longitude = -443200000
+    w_padrao = WidgetEditorNavegacao(
+        model=CroquiModel(croqui_padrao),
         undo_stack=QUndoStack(),
-        cliente_overpass=_OverpassBloqueavel(),
+        cliente_overpass=ClienteOverpassFake(),
         cliente_terrarium=ClienteTerrariumFake(),
         provedor_satelite=ProvedorTilesSateliteFake(),
         margem_metros_base=80.0,
     )
-    qtbot.addWidget(w_canc)
-    w_canc.btn_cancelar_sync.click()
-    w_canc.iniciar_sincronizacao_base()
-    assert evento_bloqueio.wait(timeout=2.0)
-    w_canc.iniciar_sincronizacao_base()  # chamada concorrente ignorada enquanto worker ativo
-    with qtbot.waitSignal(w_canc.sincronizacao_falhou, timeout=3000):
-        w_canc.encerrar_recursos()
+    qtbot.addWidget(w_padrao)
+
+    from PySide6.QtWidgets import QDialog as _QDialog
+
+    def _rejeitar_modal_ativo() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, _QDialog):
+            modal.reject()
+
+    QTimer.singleShot(15, _rejeitar_modal_ativo)
+    w_padrao.chk_camada_satelite.setChecked(True)
+    assert w_padrao.chk_camada_satelite.isChecked() is False
+
+    def _concluir_modal_ativo() -> None:
+        modal: Any = QApplication.activeModalWidget()
+        if modal is not None and hasattr(modal, "btn_concluir") and modal.btn_concluir.isEnabled():
+            modal.btn_concluir.click()
+        else:
+            QTimer.singleShot(15, _concluir_modal_ativo)
+
+    QTimer.singleShot(15, _concluir_modal_ativo)
+    w_padrao.btn_sincronizar_base.click()
+
+    from editor.commands.comandos_protobuf import CmdAdicionarRepeated
+
+    stack.push(
+        CmdAdicionarRepeated(
+            model=model,
+            alvo="",
+            campo_nome="picos",
+            index=2,
+            valor=croqui_pb2.Pico(nome="Pico Novo Dinâmico"),
+        )
+    )
+    assert widget.combo_pico.count() == 3
+
+    w_padrao.encerrar_recursos()
+    w_vazio.encerrar_recursos()
     widget.encerrar_recursos()

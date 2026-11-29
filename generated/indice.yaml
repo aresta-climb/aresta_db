@@ -257,9 +257,9 @@ croquis:
   descricao: Este croqui documenta e divulga a prática da escalada no Complexo da
     Pedra Grande em Igarapé/MG, reunindo informações sobre diversos setores e vias.
   caminho_relativo: br_mg_igarape_pedra_grande/compilado.binarypb
-  checksum_sha256_croqui: 556282e2005b850299e2c22459b08c4a8869bb762bd78b1e4979b6963876f710
+  checksum_sha256_croqui: cffd61883b533e383519bff0286da3e26edb09cf74d749b0519e649ffdbc1cca
   checksum_sha256_thumbnail: d490580138c1b7f24c772f2d6672e895406739da51bd1880ecabb49cd28b7409
-  timestamp_update: '2026-11-28T18:01:39Z'
+  timestamp_update: '2026-11-29T00:36:38Z'
   precomputados:
     total_escaladas: 241
     total_setores: 21

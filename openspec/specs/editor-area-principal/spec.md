@@ -10,7 +10,7 @@ A Janela Principal do editor SHALL ser dividida em três regiões distintas: uma
 
 ### Requirement: Barra de Ferramentas Superior (Top Toolbar)
 A Top Toolbar SHALL conter ícones premium (via QtAwesome) para ações globais e um logo de montanha no canto esquerdo.
-- **Alinhamento**: SHALL possuir um espaçador inicial de 63px para alinhar o conteúdo com a área central.
+- **Alinhamento**: SHALL possuir um espaçador inicial de 93px para alinhar o conteúdo com a área central.
 
 #### Scenario: Interação com botão Publicar
 - **WHEN** o usuário clica no botão "Publicar" na barra superior
@@ -45,8 +45,8 @@ A Top Toolbar SHALL conter ícones premium (via QtAwesome) para ações globais 
 
 ### Requirement: Barra de Ferramentas Lateral (Side Toolbar)
 A Side Toolbar SHALL conter ícones premium (via QtAwesome) dispostos verticalmente na lateral esquerda, permitindo alternar entre as visões na ordem: Painel (`fa5s.tachometer-alt`), Dados, Imagens, Mapas, Navegação, Betas e Histórico.
-- **Dimensões**: SHALL possuir 82px de largura total.
-- **Botões**: SHALL possuir margens de 6px em todos os lados.
+- **Dimensões**: SHALL possuir 112px de largura mínima e botões de 100x62px para exibir todos os rótulos (incluindo `"Navegação"`) integralmente sem elisão (`"..."`).
+- **Botões**: SHALL possuir margens de 6px nas laterais e no topo.
 
 #### Scenario: Seleção de visão na barra lateral
 - **WHEN** o usuário clica em um dos ícones da barra lateral (Painel, Dados, Imagens, Mapas, Navegação, Betas ou Histórico)

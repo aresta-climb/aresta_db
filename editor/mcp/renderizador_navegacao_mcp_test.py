@@ -69,12 +69,36 @@ def test_renderizar_pacote_visual_mapa_navegacao_com_e_sem_dados() -> None:
         lon_inicial_e7=-443200000,
         deltas_lat_lon_e7=[-5000, -5000],
     )
+    base.feicoes_lineares.add(
+        categoria=croqui_pb2.CategoriaFeicaoOsm.VIA_PAVIMENTADA,
+        lat_inicial_e7=-200802000,
+        lon_inicial_e7=-443208000,
+        deltas_lat_lon_e7=[-3000, 0],
+    )
+    base.feicoes_lineares.add(
+        categoria=croqui_pb2.CategoriaFeicaoOsm.VIA_TERRA,
+        lat_inicial_e7=-200801000,
+        lon_inicial_e7=-443201000,
+        deltas_lat_lon_e7=[-2000, -2000],
+    )
+    base.feicoes_lineares.add(
+        categoria=croqui_pb2.CategoriaFeicaoOsm.CAMINHO_TRILHA,
+        lat_inicial_e7=-200801500,
+        lon_inicial_e7=-443201500,
+        deltas_lat_lon_e7=[-2000, -2000],
+    )
+    base.feicoes_lineares.add(
+        categoria=croqui_pb2.CategoriaFeicaoOsm.ROCHA_FALECIA,
+        lat_inicial_e7=-200802500,
+        lon_inicial_e7=-443202500,
+        deltas_lat_lon_e7=[-1500, -1500],
+    )
     base.curvas_nivel.add(
         cota_metros=1200,
         mestra=True,
         lat_inicial_e7=-200802000,
-        lon_inicial_e7=-443202000,
-        deltas_lat_lon_e7=[-3000, -3000],
+        lon_inicial_e7=-443208000,
+        deltas_lat_lon_e7=[-3000, 0],
     )
     base.curvas_nivel.add(
         cota_metros=1210,
@@ -83,6 +107,24 @@ def test_renderizar_pacote_visual_mapa_navegacao_com_e_sem_dados() -> None:
         lon_inicial_e7=-443203000,
         deltas_lat_lon_e7=[-2000, -2000],
     )
+
+    pacote_sem_grade = renderizar_pacote_visual_mapa_navegacao(
+        mapa, largura_px=400, altura_px=300, incluir_grade=False
+    )
+    env_sg = json.loads(pacote_sem_grade[0]["text"])["envelope_e7"]
+    img_sg = Image.open(io.BytesIO(base64.b64decode(pacote_sem_grade[1]["data"]))).convert("RGB")
+    # O ponto (-200803500, -443208000) é cruzado tanto pela curva mestra quanto por VIA_PAVIMENTADA
+    # (longe da trilha diagonal): como estradas OSM ficam ACIMA das curvas, o pixel é branco da via!
+    x_px = round(
+        ((-443208000 - env_sg["min_longitude_e7"]) / (env_sg["max_longitude_e7"] - env_sg["min_longitude_e7"]))
+        * 399
+    )
+    y_px = round(
+        ((env_sg["max_latitude_e7"] - (-200803500)) / (env_sg["max_latitude_e7"] - env_sg["min_latitude_e7"]))
+        * 299
+    )
+    px_meio = img_sg.getpixel((x_px, y_px))
+    assert px_meio == (255, 255, 255), f"Estrada pavimentada OSM deveria ficar no topo: {px_meio}"
 
     pacote = renderizar_pacote_visual_mapa_navegacao(mapa, largura_px=640, altura_px=480)
     meta = json.loads(pacote[0]["text"])

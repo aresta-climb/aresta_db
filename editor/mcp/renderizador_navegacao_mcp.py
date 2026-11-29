@@ -89,29 +89,37 @@ def renderizar_pacote_visual_mapa_navegacao(
                     pol.lat_inicial_e7, pol.lon_inicial_e7, pol.deltas_lat_lon_e7
                 )
             )
-            draw.polygon(pts_pol, fill=(187, 247, 208, 95), outline=(134, 239, 172, 160))
+            draw.polygon(pts_pol, fill=(187, 247, 208, 55), outline=(134, 239, 172, 95))
 
-        for lin in base.feicoes_lineares:
-            pts_lin = _seq_px(
-                decodificar_deltas_e7(
-                    lin.lat_inicial_e7, lin.lon_inicial_e7, lin.deltas_lat_lon_e7
-                )
-            )
-            cor_l = (
-                (56, 189, 248, 200)
-                if lin.categoria == croqui_pb2.CategoriaFeicaoOsm.HIDROGRAFIA
-                else (148, 163, 184, 180)
-            )
-            draw.line(pts_lin, fill=cor_l, width=2)
-
+        # Curvas de nível discretas ao fundo, desenhadas ANTES das estradas OSM
         for curva in base.curvas_nivel:
             pts_curva = _seq_px(
                 decodificar_deltas_e7(
                     curva.lat_inicial_e7, curva.lon_inicial_e7, curva.deltas_lat_lon_e7
                 )
             )
-            cor_c = (180, 83, 9, 165) if curva.mestra else (217, 119, 6, 85)
-            draw.line(pts_curva, fill=cor_c, width=2 if curva.mestra else 1)
+            cor_c = (120, 113, 108, 80) if curva.mestra else (148, 163, 184, 42)
+            draw.line(pts_curva, fill=cor_c, width=1)
+
+        # Estradas, rios e feições lineares OSM bem visíveis ACIMA das curvas
+        for lin in base.feicoes_lineares:
+            pts_lin = _seq_px(
+                decodificar_deltas_e7(
+                    lin.lat_inicial_e7, lin.lon_inicial_e7, lin.deltas_lat_lon_e7
+                )
+            )
+            if lin.categoria == croqui_pb2.CategoriaFeicaoOsm.VIA_PAVIMENTADA:
+                draw.line(pts_lin, fill=(30, 41, 59, 240), width=5)
+                draw.line(pts_lin, fill=(255, 255, 255, 255), width=3)
+            elif lin.categoria == croqui_pb2.CategoriaFeicaoOsm.VIA_TERRA:
+                draw.line(pts_lin, fill=(51, 65, 85, 230), width=4)
+                draw.line(pts_lin, fill=(241, 245, 249, 245), width=2)
+            elif lin.categoria == croqui_pb2.CategoriaFeicaoOsm.HIDROGRAFIA:
+                draw.line(pts_lin, fill=(2, 132, 199, 220), width=2)
+            elif lin.categoria == croqui_pb2.CategoriaFeicaoOsm.ROCHA_FALECIA:
+                draw.line(pts_lin, fill=(68, 64, 60, 205), width=2)
+            else:
+                draw.line(pts_lin, fill=(71, 85, 105, 200), width=2)
 
     for tr in mapa.trechos:
         pts_tr = _seq_px([(p.latitude, p.longitude) for p in tr.pontos])

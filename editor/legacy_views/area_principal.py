@@ -607,7 +607,7 @@ class JanelaPrincipal(QMainWindow):
 
         # Logo do aplicativo (montanha verde musgo / azul no beta)
         self.espacador_superior = QLabel()
-        self.espacador_superior.setFixedWidth(63)
+        self.espacador_superior.setFixedWidth(93)
         self.espacador_superior.setAlignment(Qt.AlignmentFlag.AlignCenter)
         from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
 
@@ -653,7 +653,7 @@ class JanelaPrincipal(QMainWindow):
         self.toolbar_lateral.setObjectName("toolbar_lateral")
         self.toolbar_lateral.setMovable(False)
         self.toolbar_lateral.setIconSize(QSize(28, 28))
-        self.toolbar_lateral.setMinimumWidth(82)
+        self.toolbar_lateral.setMinimumWidth(112)
         self.toolbar_lateral.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         self.toolbar_lateral.setStyleSheet(Icones.QSS_BARRA_LATERAL)
         self.addToolBar(Qt.ToolBarArea.LeftToolBarArea, self.toolbar_lateral)
@@ -812,7 +812,7 @@ class JanelaPrincipal(QMainWindow):
         for acao in self.grupo_nav:
             botao = self.toolbar_lateral.widgetForAction(acao)
             if botao:
-                botao.setFixedSize(70, 62)
+                botao.setFixedSize(100, 62)
 
         # Garante o estilo de texto sob o ícone após adicionar as ações
         self.toolbar_lateral.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)

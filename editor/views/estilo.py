@@ -101,8 +101,7 @@ class Icones:
             color: #495057;
             border: none;
             margin: 6px 6px 0px 6px;
-            padding-top: 4px;
-            padding-bottom: 2px;
+            padding: 4px 2px 2px 2px;
         }
         QToolButton:hover {
             background-color: #e9ecef;
