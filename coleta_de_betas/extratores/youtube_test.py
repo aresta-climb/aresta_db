@@ -5,31 +5,46 @@ import pytest
 
 from aresta_api.proto.generated import beta_pb2
 from coleta_de_betas.extratores.cliente_http_fake import ClienteHttpFake
-from coleta_de_betas.extratores.youtube import URL_INNERTUBE_SEARCH, ExtratorYouTube
+from coleta_de_betas.extratores.youtube import (
+    MAX_RESULTADOS_PAGINA_INNERTUBE,
+    URL_INNERTUBE_SEARCH,
+    ExtratorYouTube,
+)
 
 
-def test_extrator_youtube_monta_query_sem_escalada_e_limpa_complexo() -> None:
+def test_extrator_youtube_monta_queries_duplas_desacopladas_sem_escalada() -> None:
     extrator = ExtratorYouTube(intervalo_minimo_s=0.0)
-    query = extrator.montar_query(
-        nome_escalada="Inanição (Setor Principal - Mapa 1)",
-        nome_setor="Setor Principal",
-        nome_pico="Complexo Pedra Grande",
-        cidade="Igarapé",
-    )
-    assert query == "Inanição Pedra Grande Igarapé"
-    assert "escalada" not in query.lower()
-    assert "Setor Principal" not in query
+    assert MAX_RESULTADOS_PAGINA_INNERTUBE == 50
 
-    # Evita duplicar cidade se o nome do pico já a contiver
-    query_dup = extrator.montar_query(
-        nome_escalada="Via Teste",
+    queries = extrator.montar_queries(
+        nome_escalada="Um Lugar para ser Feliz (Setor Entrada Superior - Mapa 1)",
+        nome_setor="Setor Entrada Superior",
+        nome_pico="Complexo Gruta do Baú",
+        cidade="Pedro Leopoldo",
+    )
+    assert queries == [
+        "Um Lugar para ser Feliz Gruta do Baú",
+        "Um Lugar para ser Feliz Pedro Leopoldo",
+    ]
+    assert (
+        extrator.montar_query(
+            nome_escalada="Um Lugar para ser Feliz",
+            nome_setor="Setor Entrada Superior",
+            nome_pico="Gruta do Baú",
+            cidade="Pedro Leopoldo",
+        )
+        == "Um Lugar para ser Feliz Gruta do Baú"
+    )
+
+    # Evita duplicar query quando a cidade já consta no nome do pico
+    assert extrator.montar_queries(
+        nome_escalada="Inanição",
         nome_pico="Pedra Grande de Igarapé",
         cidade="Igarapé",
-    )
-    assert query_dup == "Via Teste Pedra Grande de Igarapé"
+    ) == ["Inanição Pedra Grande de Igarapé"]
 
 
-def test_extrator_youtube_innertube_extrai_videos_shorts_pacing_e_rejeitados() -> None:
+def test_extrator_youtube_executa_duas_queries_unifica_shorts_watch_e_coleta_brutos() -> None:
     http = ClienteHttpFake()
     tempos_dormidos: list[float] = []
     relogio = [100.0]
@@ -41,6 +56,64 @@ def test_extrator_youtube_innertube_extrai_videos_shorts_pacing_e_rejeitados() -
         tempos_dormidos.append(round(s, 3))
         relogio[0] += s
 
+    # Resposta que simula vídeos após o 10º item (garantindo leitura da página inteira) + Short/Watch do mesmo ID
+    conteudos_secao = [
+        {
+            "shortsLockupViewModel": {
+                "onTap": {
+                    "innertubeCommand": {"reelWatchEndpoint": {"videoId": f"Turismo{i:02d}"}}
+                },
+                "overlayMetadata": {"primaryText": {"content": f"Passeio Gruta do Baú {i}"}},
+            }
+        }
+        for i in range(12)
+    ]
+    conteudos_secao.extend(
+        [
+            {
+                "videoRenderer": {
+                    "videoId": "GJvrBatjVso",
+                    "title": {"runs": [{"text": "Um Lugar Para Ser Feliz 6sup - Gruta do Baú"}]},
+                    "ownerText": {"runs": [{"text": "Lucas Lima"}]},
+                    "descriptionSnippet": {"runs": [{"text": "Setor Entrada Superior."}]},
+                    "detailedMetadataSnippets": [
+                        {"snippetText": {"runs": [{"text": "Setor Entrada Superior."}]}},
+                        {"snippetText": {"runs": [{"text": "Comparando graus no baú."}]}},
+                    ],
+                }
+            },
+            {
+                "reelItemRenderer": {
+                    "videoId": "Sh0rtMesmoId",
+                    "headline": {"simpleText": ""},
+                }
+            },
+            {
+                "shortsLockupViewModel": {
+                    "onTap": {
+                        "innertubeCommand": {
+                            "reelWatchEndpoint": {"videoId": "Sh0rtAcessibilidade"}
+                        }
+                    },
+                    "accessibilityText": "Um Lugar para ser Feliz em Pedro Leopoldo",
+                }
+            },
+            {
+                "videoRenderer": {
+                    "videoId": "Sh0rtMesmoId",
+                    "title": {"simpleText": "Um Lugar para ser Feliz - Pedro Leopoldo"},
+                    "longBylineText": {"runs": [{"text": "Canal Secundário"}]},
+                }
+            },
+            {
+                "videoRenderer": {
+                    "videoId": "Outr0P1co",
+                    "title": {"simpleText": "Um Lugar para ser Feliz em Itatiaia"},
+                }
+            },
+        ]
+    )
+
     http.registrar_json(
         URL_INNERTUBE_SEARCH,
         {
@@ -48,100 +121,7 @@ def test_extrator_youtube_innertube_extrai_videos_shorts_pacing_e_rejeitados() -
                 "twoColumnSearchResultsRenderer": {
                     "primaryContents": {
                         "sectionListRenderer": {
-                            "contents": [
-                                {
-                                    "itemSectionRenderer": {
-                                        "contents": [
-                                            {
-                                                "videoRenderer": {
-                                                    "videoId": "JZsMiVEl8YA",
-                                                    "title": {
-                                                        "runs": [
-                                                            {
-                                                                "text": "Inanição (5º VI D2 E3) Pedra Grande de Igarapé, MG"
-                                                            }
-                                                        ]
-                                                    },
-                                                    "ownerText": {
-                                                        "runs": [{"text": "Serra da Liberdade"}]
-                                                    },
-                                                    "descriptionSnippet": {
-                                                        "runs": [
-                                                            {"text": "Escalando em Pedra Grande."}
-                                                        ]
-                                                    },
-                                                    "detailedMetadataSnippets": [
-                                                        {
-                                                            "snippetText": {
-                                                                "runs": [
-                                                                    {
-                                                                        "text": "Via Inanição em Igarapé MG"
-                                                                    }
-                                                                ]
-                                                            }
-                                                        },
-                                                        {
-                                                            "snippetText": {
-                                                                "runs": [
-                                                                    {
-                                                                        "text": "Via Inanição em Igarapé MG"
-                                                                    }
-                                                                ]
-                                                            }
-                                                        },
-                                                    ],
-                                                }
-                                            },
-                                            {
-                                                "shortsLockupViewModel": {
-                                                    "onTap": {
-                                                        "innertubeCommand": {
-                                                            "reelWatchEndpoint": {
-                                                                "videoId": "Sh0rtIgarape"
-                                                            }
-                                                        }
-                                                    },
-                                                    "overlayMetadata": {
-                                                        "primaryText": {
-                                                            "content": "Inanição Igarameca"
-                                                        }
-                                                    },
-                                                }
-                                            },
-                                            {
-                                                "reelItemRenderer": {
-                                                    "videoId": "Outr0P1co",
-                                                    "headline": {
-                                                        "simpleText": "Inanição em Itatiaia"
-                                                    },
-                                                }
-                                            },
-                                            {
-                                                "videoRenderer": {
-                                                    "videoId": "Outr4V1a",
-                                                    "title": {
-                                                        "simpleText": "Pedra Grande Igarapé trilha"
-                                                    },
-                                                }
-                                            },
-                                            {
-                                                "videoRenderer": {
-                                                    "videoId": "JZsMiVEl8YA",
-                                                    "title": {"simpleText": "Duplicado ignorado"},
-                                                }
-                                            },
-                                            {
-                                                "videoRenderer": {
-                                                    "videoId": "Lim1t3Excedido",
-                                                    "title": {
-                                                        "simpleText": "Inanição Igarapé Extra"
-                                                    },
-                                                }
-                                            },
-                                        ]
-                                    }
-                                }
-                            ]
+                            "contents": [{"itemSectionRenderer": {"contents": conteudos_secao}}]
                         }
                     }
                 }
@@ -158,53 +138,71 @@ def test_extrator_youtube_innertube_extrai_videos_shorts_pacing_e_rejeitados() -
     )
 
     # Placeholder retorna vazio com zero requisições HTTP
-    assert extrator.buscar_com_rejeitados("Projeto 2", nome_pico="Pedra Grande") == ([], [])
+    assert extrator.coletar_itens_brutos("Projeto 2", nome_pico="Gruta do Baú") == []
+    assert extrator.buscar("Sem nome 1", nome_pico="Gruta do Baú") == []
     assert len(http.chamadas_post) == 0
 
-    cands, rejs = extrator.buscar_com_rejeitados(
-        nome_escalada="Inanição",
-        nome_setor="Setor Norte",
-        nome_pico="Complexo Pedra Grande",
-        cidade="Igarapé",
-        nome_croqui="Pedra Grande (Igarameca)",
-        max_resultados=4,
+    # Executa as 2 queries separadas (via+pico e via+cidade) respeitando pacing de 0.4s entre elas
+    cands = extrator.buscar(
+        nome_escalada="Um Lugar para ser Feliz",
+        nome_setor="Setor Entrada Superior",
+        nome_pico="Gruta do Baú",
+        cidade="Pedro Leopoldo",
+        nome_croqui="Gruta do Baú",
     )
 
-    assert len(http.chamadas_post) == 1
-    assert len(cands) == 2
-    assert cands[0].midia.url == "https://youtube.com/watch?v=JZsMiVEl8YA"
-    assert cands[0].midia.fonte == beta_pb2.FonteMidia.YOUTUBE
-    assert cands[0].match_nome_no_snippet is True
-    assert "Serra da Liberdade" in cands[0].snippets[0]
+    assert len(http.chamadas_post) == 2
+    queries_post = [chamada[1]["query"] for chamada in http.chamadas_post if chamada[1]]
+    assert queries_post == [
+        "Um Lugar para ser Feliz Gruta do Baú",
+        "Um Lugar para ser Feliz Pedro Leopoldo",
+    ]
+    assert tempos_dormidos == [0.4]
 
-    assert cands[1].midia.url == "https://youtube.com/shorts/Sh0rtIgarape"
-    assert cands[1].midia.fonte == beta_pb2.FonteMidia.YOUTUBE
+    # Encontrou o vídeo na posição #13 (além do antigo limite 10) e unificou Sh0rtMesmoId (Short + Watch)
+    assert len(cands) == 3
+    por_url = {c.midia.url: c for c in cands}
+    assert "https://youtube.com/watch?v=GJvrBatjVso" in por_url
+    vid_principal = por_url["https://youtube.com/watch?v=GJvrBatjVso"]
+    assert vid_principal.midia.fonte == beta_pb2.FonteMidia.YOUTUBE
+    assert "Lucas Lima" in vid_principal.snippets[0]
+    assert "Comparando graus no baú." in vid_principal.snippets[0]
 
-    urls_rej = {r.url: r.titulo for r in rejs}
-    assert "https://youtube.com/shorts/Outr0P1co" in urls_rej
-    assert urls_rej["https://youtube.com/shorts/Outr0P1co"].startswith(
-        "[Query: youtube | Auto-filtrado: sem menção ao pico]"
+    assert "https://youtube.com/shorts/Sh0rtMesmoId" in por_url
+    vid_unif = por_url["https://youtube.com/shorts/Sh0rtMesmoId"]
+    assert vid_unif.midia.titulo == "Um Lugar para ser Feliz - Pedro Leopoldo"
+    assert "Canal Secundário" in vid_unif.snippets[0]
+
+    assert "https://youtube.com/shorts/Sh0rtAcessibilidade" in por_url
+
+
+def test_extrator_youtube_respeita_max_resultados_e_trata_erros() -> None:
+    http_lim = ClienteHttpFake()
+    http_lim.registrar_json(
+        URL_INNERTUBE_SEARCH,
+        {
+            "items": [
+                {"videoRenderer": {"videoId": "v1", "title": {"content": "Via A Pico"}}},
+                {"videoRenderer": {"videoId": "v1", "title": {"content": "Duplicado"}}},
+                {"videoRenderer": {"videoId": "v2", "title": {"content": "Via B Pico"}}},
+            ]
+        },
     )
-    assert "https://youtube.com/watch?v=Outr4V1a" in urls_rej
-    assert urls_rej["https://youtube.com/watch?v=Outr4V1a"].startswith(
-        "[Query: youtube | Auto-filtrado: sem menção à via]"
-    )
+    ext_lim = ExtratorYouTube(cliente_http=http_lim, intervalo_minimo_s=0.0)
+    brutos = ext_lim.coletar_itens_brutos("Via A", nome_pico="Pico", max_resultados=1)
+    assert len(brutos) == 1
+    assert brutos[0].url == "https://youtube.com/watch?v=v1"
 
-    # 2ª busca em sequência com intervalo decorrido menor que 0.4s ativa o pacing
-    relogio[0] += 0.1
-    extrator.buscar("Inanição", nome_pico="Pedra Grande", cidade="Igarapé")
-    assert tempos_dormidos == [0.3]
-
-
-def test_extrator_youtube_trata_erro_api_e_conexao() -> None:
     http_500 = ClienteHttpFake()
     http_500.registrar_texto(URL_INNERTUBE_SEARCH, "Erro interno", status_code=500)
-    extrator_500 = ExtratorYouTube(cliente_http=http_500, intervalo_minimo_s=0.0)
     with pytest.raises(RuntimeError, match="Erro no YouTube InnerTube"):
-        extrator_500.buscar("Inanição", nome_pico="Pedra Grande")
+        ExtratorYouTube(cliente_http=http_500, intervalo_minimo_s=0.0).buscar(
+            "Inanição", nome_pico="Pedra Grande"
+        )
 
     http_rede = ClienteHttpFake()
     http_rede.registrar_erro(URL_INNERTUBE_SEARCH, "Sem internet")
-    extrator_rede = ExtratorYouTube(cliente_http=http_rede, intervalo_minimo_s=0.0)
     with pytest.raises(RuntimeError, match="Erro na conexão com o YouTube InnerTube"):
-        extrator_rede.buscar("Inanição", nome_pico="Pedra Grande")
+        ExtratorYouTube(cliente_http=http_rede, intervalo_minimo_s=0.0).buscar(
+            "Inanição", nome_pico="Pedra Grande"
+        )

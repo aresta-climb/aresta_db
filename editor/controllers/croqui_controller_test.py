@@ -1264,8 +1264,12 @@ def test_croqui_controller_ciclo_completo_curadoria_betas_undo_redo(qapp):
     assert curadoria_esc.escalada_uid == "esc_1"
     assert len(curadoria_esc.betas_nao_scorados) == 2
 
-    # Tentar adicionar novamente as mesmas URLs ignora duplicatas e não empilha comando
-    assert controller.adicionar_candidatos_nao_scorados("esc_1", [c1]) == 0
+    # Tentar adicionar novamente as mesmas URLs (ou variante /shorts/ do mesmo ID YouTube) ignora duplicatas e não empilha comando
+    c1_shorts = beta_pb2.CandidatoMidiaBeta()
+    c1_shorts.midia.url = "https://www.youtube.com/shorts/vid1"
+    c1_shorts.midia.titulo = "Vídeo 1 Shorts"
+    c1_shorts.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    assert controller.adicionar_candidatos_nao_scorados("esc_1", [c1, c1_shorts]) == 0
     assert undo_stack.count() == 1
 
     # Undo e Redo da coleta
@@ -1329,28 +1333,9 @@ def test_croqui_controller_ciclo_completo_curadoria_betas_undo_redo(qapp):
     assert len(curadoria_esc.betas_rejeitados) == 1
     assert curadoria_esc.betas_rejeitados[0].url == "https://blogescalada.com/via-classica"
 
-    # 7. Adicionar betas auto-rejeitados em lote (adicionar_betas_rejeitados_lote) com deduplicação e Undo/Redo
-    m_rej_novo = beta_pb2.MidiaBeta(
-        url="https://pt.scribd.com/document/123/Croqui-PDF",
-        titulo="[Query: geral | Auto-filtrado: domínio bloqueado] Croqui PDF",
-        fonte=beta_pb2.FonteMidia.BLOG,
-    )
-    m_rej_dup = beta_pb2.MidiaBeta(
-        url="https://blogescalada.com/via-classica",
-        titulo="Duplicata já rejeitada",
-        fonte=beta_pb2.FonteMidia.BLOG,
-    )
-    rej_adicionados = controller.adicionar_betas_rejeitados_lote("esc_1", [m_rej_novo, m_rej_dup])
-    assert rej_adicionados == 1
-    assert len(curadoria_esc.betas_rejeitados) == 2
-    assert curadoria_esc.betas_rejeitados[1].titulo.startswith(
-        "[Query: geral | Auto-filtrado: domínio bloqueado]"
-    )
-    assert controller.adicionar_betas_rejeitados_lote("esc_1", [m_rej_novo]) == 0
-    undo_stack.undo()
-    assert len(curadoria_esc.betas_rejeitados) == 1
-    undo_stack.redo()
-    assert len(curadoria_esc.betas_rejeitados) == 2
+    # 7. APIs legadas de auto-filtro não devem mais existir no controlador
+    assert not hasattr(controller, "adicionar_betas_rejeitados_lote")
+    assert not hasattr(controller, "reavaliar_betas_auto_filtrados")
 
     # Validação de erro para origem inválida ou escalada inexistente
     with pytest.raises(ValueError):
@@ -1583,7 +1568,7 @@ def test_croqui_controller_lote_curadoria_reutiliza_caminhos_em_o1_sem_reconstru
         for r in range(50):
             cur.betas_rejeitados.add(
                 url=f"https://instagram.com/p/rej_{i}_{r}",
-                titulo=f"[Query: instagram | Auto-filtrado: sem menção à via] Rej {r}",
+                titulo=f"Rejeitado manual {r}",
                 fonte=beta_pb2.FonteMidia.INSTAGRAM,
             )
         cand = cur.betas_nao_scorados.add()
@@ -1833,146 +1818,13 @@ def test_croqui_controller_pontuar_betas_em_lote_preserva_snippets_ordena_e_falh
     assert cur1.betas_nao_revisados[0].midia.url == "https://blog.exemplo.com/antigo"
 
 
-def test_croqui_controller_reavaliar_betas_auto_filtrados_promove_validos_preservando_manuais(
-    qapp,
-):
-    """
-    Valida que reavaliar_betas_auto_filtrados promove apenas itens '[Auto-filtrado: ...]' que
-    agora passam nos filtros (incluindo Pico.cidade e Croqui.nome), restaura título limpo,
-    mantém rejeições manuais e itens ainda inválidos em betas_rejeitados e reverte em 1 undo.
-    """
-    from aresta_api.proto.generated import beta_pb2, croqui_pb2
-
-    croqui = croqui_pb2.Croqui(
-        uid="croqui_reav",
-        nome="Pedra Grande - Igarapé (Igarameca)",
-    )
-    pico = croqui.picos.add(nome="Complexo Pedra Grande", cidade="Igarapé")
-    sg = pico.setores_ou_grupos.add()
-    setor = sg.setor.conteudo
-    setor.uid = "setor_reav"
-
-    esc1 = setor.escaladas.add(uid="esc_reav_1")
-    esc1.via_esportiva.nome = "Inanição"
-    esc_ph = setor.escaladas.add(uid="esc_reav_ph")
-    esc_ph.via_esportiva.nome = "Sem nome 1"
-
-    grupo = pico.setores_ou_grupos.add().grupo.conteudo
-    grupo.uid = "grupo_reav"
-    setor_grp = grupo.setores.add().conteudo
-    setor_grp.uid = "setor_grp_reav"
-    esc_grp = setor_grp.escaladas.add(uid="esc_reav_grp")
-    esc_grp.boulder.nome = "Via do Grupo"
-    cur_grp = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_reav_grp")
-    cur_grp.betas_rejeitados.add(
-        url="https://youtube.com/watch?v=grp_passa",
-        titulo="[Query: youtube | Auto-filtrado: sem menção ao pico] Via do Grupo Igarapé",
-        fonte=beta_pb2.FonteMidia.YOUTUBE,
-    )
-
-    cur_orfa = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_uid_removida")
-    cur_orfa.betas_rejeitados.add(
-        url="https://youtube.com/watch?v=orfa",
-        titulo="[Query: youtube | Auto-filtrado: sem menção ao pico] Órfã Igarapé",
-        fonte=beta_pb2.FonteMidia.YOUTUBE,
-    )
-
-    cur1 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_reav_1")
-    # 0a. Auto-filtrado com domínio bloqueado (scribd) ou sem menção à via continua bloqueado
-    cur1.betas_rejeitados.add(
-        url="https://pt.scribd.com/doc/123",
-        titulo="[Query: geral | Auto-filtrado: domínio bloqueado] Inanição Igarapé",
-        fonte=beta_pb2.FonteMidia.BLOG,
-    )
-    cur1.betas_rejeitados.add(
-        url="https://youtube.com/watch?v=sem_via",
-        titulo="[Query: youtube | Auto-filtrado: sem menção à via] Igarapé escalada",
-        fonte=beta_pb2.FonteMidia.YOUTUBE,
-    )
-    # 1. Auto-filtrado antigo por não ter "Pedra Grande", mas cita "Igarameca" (nome_croqui) -> deve ser promovido!
-    cur1.betas_rejeitados.add(
-        url="https://youtube.com/watch?v=resgatado_croqui",
-        titulo="[Query: youtube | Auto-filtrado: sem menção ao pico] Inanição no Igarameca",
-        fonte=beta_pb2.FonteMidia.YOUTUBE,
-    )
-    # 2. Auto-filtrado que cita a cidade "Igarapé" -> deve ser promovido!
-    cur1.betas_rejeitados.add(
-        url="https://instagram.com/reel/resgatado_cidade",
-        titulo="[Query: instagram | Auto-filtrado: sem menção ao pico] Via Inanição Igarapé",
-        fonte=beta_pb2.FonteMidia.INSTAGRAM,
-    )
-    # 3. Auto-filtrado que continua fora de contexto (Itatiaia) -> permanece em betas_rejeitados
-    cur1.betas_rejeitados.add(
-        url="https://youtube.com/watch?v=fica_rejeitado",
-        titulo="[Query: youtube | Auto-filtrado: sem menção ao pico] Inanição em Itatiaia",
-        fonte=beta_pb2.FonteMidia.YOUTUBE,
-    )
-    # 4. Rejeição humana (sem prefixo Auto-filtrado) -> NUNCA deve ser promovida!
-    cur1.betas_rejeitados.add(
-        url="https://youtube.com/watch?v=humano_rejeitado",
-        titulo="Inanição Pedra Grande Igarapé (Rejeitado pelo curador)",
-        fonte=beta_pb2.FonteMidia.YOUTUBE,
-    )
-    # 5. Escalada placeholder nunca promove auto-filtrados
-    cur_ph = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_reav_ph")
-    cur_ph.betas_rejeitados.add(
-        url="https://youtube.com/watch?v=ph_item",
-        titulo="[Query: youtube | Auto-filtrado: sem menção ao pico] Sem nome 1 Igarapé",
-        fonte=beta_pb2.FonteMidia.YOUTUBE,
-    )
-
-    model = CroquiModel(croqui)
-    undo_stack = QUndoStack()
-    controller = CroquiController(model, undo_stack)
-
-    promovidos = controller.reavaliar_betas_auto_filtrados(
-        escaladas_uids=["esc_reav_1", "esc_reav_ph", "esc_uid_removida"]
-    )
-    assert promovidos == 2
-    assert undo_stack.count() == 1
-
-    urls_nao_scorados = [c.midia.url for c in cur1.betas_nao_scorados]
-    assert urls_nao_scorados == [
-        "https://youtube.com/watch?v=resgatado_croqui",
-        "https://instagram.com/reel/resgatado_cidade",
-    ]
-    assert cur1.betas_nao_scorados[0].midia.titulo == "Inanição no Igarameca"
-    assert cur1.betas_nao_scorados[1].midia.titulo == "Via Inanição Igarapé"
-
-    urls_rejeitados_restantes = [r.url for r in cur1.betas_rejeitados]
-    assert urls_rejeitados_restantes == [
-        "https://pt.scribd.com/doc/123",
-        "https://youtube.com/watch?v=sem_via",
-        "https://youtube.com/watch?v=fica_rejeitado",
-        "https://youtube.com/watch?v=humano_rejeitado",
-    ]
-    assert len(cur_ph.betas_nao_scorados) == 0
-
-    # Chamada global sem filtro promove apenas o item restante (do setor dentro de grupo)
-    assert controller.reavaliar_betas_auto_filtrados() == 1
-    assert [c.midia.url for c in cur_grp.betas_nao_scorados] == [
-        "https://youtube.com/watch?v=grp_passa"
-    ]
-    undo_stack.undo()
-    assert undo_stack.index() == 1
-
-    # Segunda execução imediata sem novidades retorna 0 sem empilhar novo comando
-    assert controller.reavaliar_betas_auto_filtrados(escaladas_uids=["esc_reav_1"]) == 0
-    assert undo_stack.index() == 1
-
-    # Undo único restaura tudo ao estado original
-    undo_stack.undo()
-    assert len(cur1.betas_nao_scorados) == 0
-    assert len(cur1.betas_rejeitados) == 6
-
-
 def test_adicionar_betas_para_revisao_e_remover_por_url_com_undo_redo_e_resgate(qapp):
     """
     Valida CroquiController.adicionar_betas_para_revisao e remover_betas_por_url cobrindo:
     - Adição sem score (betas_nao_scorados) e com score (betas_nao_revisados ordenado)
     - Inferência automática de FonteMidia e aceitação de fonte explícita
-    - Resgate incondicional de betas_rejeitados (manual e [Auto-filtrado: ...])
-    - Preservação de item já aprovado em Escalada.betas sem duplicar
+    - Resgate incondicional de betas_rejeitados preservando metadados
+    - Preservação de item já aprovado em Escalada.betas sem duplicar (inclusive /shorts/ vs /watch?v=)
     - Atualização/promoção de item já pendente sem duplicar
     - Remoção por URL de aprovados/pendentes com bloqueio ou exclusão definitiva
     - Reversibilidade integral via Undo/Redo e validações fail-fast
@@ -1999,7 +1851,7 @@ def test_adicionar_betas_para_revisao_e_remover_por_url_com_undo_redo_e_resgate(
     )
     cur.betas_rejeitados.add(
         url="https://instagram.com/reel/CreelAuto1",
-        titulo="[Query: ig | Auto-filtrado: sem pico] Reel Auto",
+        titulo="Reel Rejeitado",
         fonte=beta_pb2.FonteMidia.INSTAGRAM,
     )
     cand_nr_ex = cur.betas_nao_revisados.add()
@@ -2013,7 +1865,7 @@ def test_adicionar_betas_para_revisao_e_remover_por_url_com_undo_redo_e_resgate(
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
-    # 1. Lote de adições variado (sem score, com score, resgate manual e auto-filtrado, já aprovada, atualização)
+    # 1. Lote de adições variado (sem score, com score, resgate de rejeitados, /shorts/ já aprovada, atualização)
     res_add = controller.adicionar_betas_para_revisao(
         [
             {
@@ -2034,8 +1886,8 @@ def test_adicionar_betas_para_revisao_e_remover_por_url_com_undo_redo_e_resgate(
             },
             {
                 "escalada_uid": "esc_cur_1",
-                "url": "https://youtube.com/watch?v=ja_aprovada",
-                "titulo": "Tentativa Duplicada",
+                "url": "https://youtube.com/shorts/ja_aprovada",
+                "titulo": "Tentativa Duplicada Shorts",
             },
             {
                 "escalada_uid": "esc_cur_1",
@@ -2064,7 +1916,7 @@ def test_adicionar_betas_para_revisao_e_remover_por_url_com_undo_redo_e_resgate(
         "https://youtube.com/watch?v=novo_sem_score",
         "https://instagram.com/reel/CreelAuto1",
     ]
-    assert cur.betas_nao_scorados[1].midia.titulo == "Reel Auto"
+    assert cur.betas_nao_scorados[1].midia.titulo == "Reel Rejeitado"
     assert [
         (c.midia.url, c.resultado_llm.llm_confidence_score) for c in cur.betas_nao_revisados
     ] == [

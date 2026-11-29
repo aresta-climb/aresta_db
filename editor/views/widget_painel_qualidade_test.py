@@ -242,15 +242,17 @@ def test_painel_qualidade_coalesce_atualizacoes_durante_lote_curadoria_betas(qtb
     qtbot.addWidget(painel)
     ct_inicial = painel.total_atualizacoes_painel
 
-    rejeitados = [
-        beta_pb2.MidiaBeta(
-            url=f"https://example.com/rej/{i}",
-            titulo=f"[Query: geral | Auto-filtrado: sem menção à via] Post {i}",
-            fonte=beta_pb2.FonteMidia.BLOG,
+    candidatos = [
+        beta_pb2.CandidatoMidiaBeta(
+            midia=beta_pb2.MidiaBeta(
+                url=f"https://example.com/cand/{i}",
+                titulo=f"Post Candidato {i}",
+                fonte=beta_pb2.FonteMidia.BLOG,
+            )
         )
         for i in range(40)
     ]
-    controller.adicionar_betas_rejeitados_lote("uid_esc_0000001", rejeitados)
+    controller.adicionar_candidatos_nao_scorados("uid_esc_0000001", candidatos)
 
     assert painel.total_atualizacoes_painel == ct_inicial + 1
 
@@ -281,14 +283,16 @@ def test_painel_qualidade_adia_recalculo_quando_aba_oculta_e_atualiza_no_show_ev
     qtbot.waitExposed(abas)
 
     ct_antes = painel.total_atualizacoes_painel
-    rejeitados = [
-        beta_pb2.MidiaBeta(
-            url="https://example.com/rej/oculto",
-            titulo="Post Oculto",
-            fonte=beta_pb2.FonteMidia.BLOG,
+    candidatos = [
+        beta_pb2.CandidatoMidiaBeta(
+            midia=beta_pb2.MidiaBeta(
+                url="https://example.com/cand/oculto",
+                titulo="Post Oculto",
+                fonte=beta_pb2.FonteMidia.BLOG,
+            )
         )
     ]
-    controller.adicionar_betas_rejeitados_lote("uid_esc_0000001", rejeitados)
+    controller.adicionar_candidatos_nao_scorados("uid_esc_0000001", candidatos)
     assert painel.total_atualizacoes_painel == ct_antes
 
     abas.setCurrentWidget(painel)

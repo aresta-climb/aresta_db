@@ -1,32 +1,56 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import threading
 from dataclasses import dataclass, field
 
+import pytest
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QUndoStack
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from aresta_api.proto.generated import beta_pb2, croqui_pb2
 from coleta_de_betas.curadoria.dialogo_coletar_betas import (
     DialogoColetarBetas,
     WorkerColetaBetas,
+    construir_alvos_roteador_do_croqui,
     criar_extratores_padrao,
     extrair_escaladas_do_croqui,
+    obter_extrator_embeds_blog,
 )
-from coleta_de_betas.extratores.blog import ExtratorBlog
+from coleta_de_betas.extratores.blog import ExtratorBlog, ItemMidiaColetada
 from coleta_de_betas.extratores.youtube import ExtratorYouTube
 from editor.controllers.croqui_controller import CroquiController
 from editor.models.croqui_model import CroquiModel
 
 
 @dataclass
-class _ExtratorBetaFake:
-    """Extrator determinístico em memória para testar o Wizard de coleta de betas."""
+class _ExtratorBrutoFake:
+    """Extrator determinístico a nível de URL para testar o roteamento global no Wizard."""
 
-    respostas_por_via: dict[str, list[beta_pb2.CandidatoMidiaBeta]] = field(default_factory=dict)
-    rejeitados_por_via: dict[str, list[beta_pb2.MidiaBeta]] = field(default_factory=dict)
+    itens_por_via: dict[str, list[ItemMidiaColetada]] = field(default_factory=dict)
     falhar_em: str | None = None
-    chamadas: list[tuple[str, str, str]] = field(default_factory=list)
+    evento_bloqueio: threading.Event | None = None
+    evento_entrou: threading.Event | None = None
+    chamadas: list[tuple[str, str, str, str]] = field(default_factory=list)
+    _lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def coletar_itens_brutos(
+        self,
+        nome_escalada: str = "",
+        nome_setor: str = "",
+        nome_pico: str = "",
+        cidade: str = "",
+    ) -> list[ItemMidiaColetada]:
+        with self._lock:
+            self.chamadas.append((nome_escalada, nome_setor, nome_pico, cidade))
+        if self.evento_entrou is not None:
+            self.evento_entrou.set()
+        if self.evento_bloqueio is not None:
+            self.evento_bloqueio.wait(timeout=2.0)
+        if self.falhar_em == nome_escalada:
+            raise RuntimeError("Erro de rede simulado")
+        return list(self.itens_por_via.get(nome_escalada, []))
 
     def buscar(
         self,
@@ -37,33 +61,8 @@ class _ExtratorBetaFake:
         cidade: str = "",
         nome_croqui: str = "",
     ) -> list[beta_pb2.CandidatoMidiaBeta]:
-        cands, _ = self.buscar_com_rejeitados(
-            nome_escalada=nome_escalada,
-            nome_setor=nome_setor,
-            nome_pico=nome_pico,
-            max_resultados=max_resultados,
-            cidade=cidade,
-            nome_croqui=nome_croqui,
-        )
-        return cands
-
-    def buscar_com_rejeitados(
-        self,
-        nome_escalada: str,
-        nome_setor: str = "",
-        nome_pico: str = "",
-        max_resultados: int = 10,
-        cidade: str = "",
-        nome_croqui: str = "",
-    ) -> tuple[list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]:
-        _ = (max_resultados, cidade, nome_croqui)
-        self.chamadas.append((nome_escalada, nome_setor, nome_pico))
-        if self.falhar_em == nome_escalada:
-            raise RuntimeError("Erro de rede simulado")
-        return (
-            list(self.respostas_por_via.get(nome_escalada, [])),
-            list(self.rejeitados_por_via.get(nome_escalada, [])),
-        )
+        _ = (nome_escalada, nome_setor, nome_pico, max_resultados, cidade, nome_croqui)
+        return []
 
 
 def _criar_croqui_exemplo() -> croqui_pb2.Croqui:
@@ -90,8 +89,27 @@ def _criar_croqui_exemplo() -> croqui_pb2.Croqui:
     return croqui
 
 
-def test_extrair_escaladas_do_croqui_lista_setores_e_grupos() -> None:
+def test_extrair_escaladas_e_alvos_roteador_do_croqui_lista_setores_grupos_e_ignora_placeholders() -> (
+    None
+):
     croqui = _criar_croqui_exemplo()
+    setor_extra = croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+    esc_ph = setor_extra.escaladas.add(uid="esc_ph")
+    esc_ph.via_esportiva.nome = "Sem nome 1"
+    setor_extra.escaladas.add(uid="esc_vazia")
+
+    # Rejeição humana isolada NÃO marca ja_possui_coleta=True, mas entra nas chaves conhecidas do roteador
+    cur1 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_1")
+    cur1.betas_rejeitados.add(
+        url="https://www.youtube.com/watch?v=rej_humano_1",
+        titulo="Rejeitado manualmente",
+        fonte=beta_pb2.FonteMidia.YOUTUBE,
+    )
+    # Candidato pendente marca ja_possui_coleta=True
+    cur2 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_2")
+    cand2 = cur2.betas_nao_scorados.add()
+    cand2.midia.url = "https://instagram.com/reel/pendente2"
+
     itens = extrair_escaladas_do_croqui(croqui)
     assert len(itens) == 2
     assert itens[0].escalada_uid == "esc_1"
@@ -105,9 +123,15 @@ def test_extrair_escaladas_do_croqui_lista_setores_e_grupos() -> None:
     assert itens[1].escalada_uid == "esc_2"
     assert itens[1].nome_escalada == "Boulder da Lua"
     assert itens[1].nome_setor == "Fendas"
+    assert itens[1].ja_possui_coleta is True
+
+    alvos = construir_alvos_roteador_do_croqui(croqui)
+    por_uid = {a.escalada_uid: a for a in alvos}
+    assert "youtube:rej_humano_1" in por_uid["esc_1"].chaves_conhecidas
+    assert "https://instagram.com/reel/pendente2" in por_uid["esc_2"].chaves_conhecidas
 
 
-def test_dialogo_coletar_betas_seleciona_executa_coleta_injeta_rejeitados_e_suporta_undo(
+def test_dialogo_coletar_betas_roteia_url_entre_vias_do_croqui_sem_gravar_rejeitados_e_suporta_undo(
     qtbot,
 ) -> None:
     croqui = _criar_croqui_exemplo()
@@ -115,46 +139,51 @@ def test_dialogo_coletar_betas_seleciona_executa_coleta_injeta_rejeitados_e_supo
     stack = QUndoStack()
     controller = CroquiController(model, stack)
 
-    cand_yt = beta_pb2.CandidatoMidiaBeta()
-    cand_yt.midia.url = "https://www.youtube.com/watch?v=sol123"
-    cand_yt.midia.titulo = "Via do Sol Beta"
-    cand_yt.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
-
-    cand_blog = beta_pb2.CandidatoMidiaBeta()
-    cand_blog.midia.url = "https://blog.com/boulder-lua"
-    cand_blog.midia.titulo = "Boulder da Lua Relato"
-    cand_blog.midia.fonte = beta_pb2.FonteMidia.BLOG
-
-    rej_scribd = beta_pb2.MidiaBeta(
-        url="https://pt.scribd.com/document/111/Croqui",
-        titulo="[Query: geral | Auto-filtrado: domínio bloqueado] Croqui PDF",
-        fonte=beta_pb2.FonteMidia.BLOG,
+    extrator = _ExtratorBrutoFake(
+        itens_por_via={
+            "Via do Sol": [
+                ItemMidiaColetada(
+                    url="https://www.youtube.com/watch?v=sol123",
+                    titulo="Via do Sol no Morro da Pedreira",
+                    descricao="Cadena completa",
+                    fonte=beta_pb2.FonteMidia.YOUTUBE,
+                    metadados_intrinsecos=True,
+                ),
+                ItemMidiaColetada(
+                    url="https://www.youtube.com/shorts/duplo99",
+                    titulo="Via do Sol e Boulder da Lua - Serra do Cipó",
+                    descricao="Dois clássicos em Santana do Riacho",
+                    fonte=beta_pb2.FonteMidia.YOUTUBE,
+                    metadados_intrinsecos=True,
+                ),
+                ItemMidiaColetada(
+                    url="https://pt.scribd.com/document/111/Croqui",
+                    titulo="Via do Sol Morro da Pedreira Croqui PDF",
+                    descricao="Agregador bloqueado",
+                    fonte=beta_pb2.FonteMidia.BLOG,
+                ),
+                ItemMidiaColetada(
+                    url="https://www.youtube.com/watch?v=outro_pico",
+                    titulo="Via do Sol em Itatiaia",
+                    descricao="Fora do contexto geográfico",
+                    fonte=beta_pb2.FonteMidia.YOUTUBE,
+                    metadados_intrinsecos=True,
+                ),
+            ]
+        }
     )
-
-    extrator_ok = _ExtratorBetaFake(
-        respostas_por_via={
-            "Via do Sol": [cand_yt],
-            "Boulder da Lua": [cand_blog],
-        },
-        rejeitados_por_via={
-            "Via do Sol": [rej_scribd],
-        },
-    )
-    extrator_falho = _ExtratorBetaFake(falhar_em="Via do Sol")
 
     dialogo = DialogoColetarBetas(
         model=model,
         controller=controller,
-        extratores=[extrator_ok, extrator_falho],
+        extratores=[extrator],
     )
     qtbot.addWidget(dialogo)
     dialogo.show()
 
-    # Estado inicial: Iniciar Coleta e Cancelar visíveis; Finalizar oculto
     assert dialogo.btn_iniciar.isVisible() is True
     assert dialogo.btn_cancelar.isVisible() is True
     assert dialogo.btn_finalizar.isVisible() is False
-
     assert len(dialogo.checkboxes_por_uid) == 2
 
     # Testa Desmarcar Todas e Marcar Todas
@@ -165,30 +194,77 @@ def test_dialogo_coletar_betas_seleciona_executa_coleta_injeta_rejeitados_e_supo
     dialogo.btn_marcar_todas.click()
     assert all(cb.isChecked() for cb in dialogo.checkboxes_por_uid.values())
 
-    # Executa coleta síncrona e verifica injeção em betas_nao_scorados, betas_rejeitados e botões finais
-    total_adicionados = dialogo.executar_coleta_sincrona()
-    assert total_adicionados == 2
-    assert dialogo.barra_progresso.value() == 2
-    assert len(croqui.curadoria_betas.conteudo.escaladas) == 2
-    assert len(croqui.curadoria_betas.conteudo.escaladas[0].betas_rejeitados) == 1
-    assert (
-        croqui.curadoria_betas.conteudo.escaladas[0]
-        .betas_rejeitados[0]
-        .titulo.startswith("[Query: geral | Auto-filtrado: domínio bloqueado]")
-    )
+    # Desmarca esc_2 ("Boulder da Lua") para buscar ativamente APENAS "Via do Sol":
+    # o roteador global do croqui ainda deve aproveitar o vídeo duplo para "Boulder da Lua"!
+    dialogo.checkboxes_por_uid["esc_2"].setChecked(False)
 
-    # Estado concluído: Iniciar e Cancelar ocultos; apenas Finalizar visível
+    total_adicionados = dialogo.executar_coleta_sincrona()
+    assert total_adicionados == 3
+    assert dialogo.barra_progresso.value() == 1
+    assert extrator.chamadas == [
+        ("Via do Sol", "Salão Principal", "Morro da Pedreira", "Santana do Riacho")
+    ]
+
+    cur_por_uid = {c.escalada_uid: c for c in croqui.curadoria_betas.conteudo.escaladas}
+    assert set(cur_por_uid) == {"esc_1", "esc_2"}
+    assert [c.midia.url for c in cur_por_uid["esc_1"].betas_nao_scorados] == [
+        "https://youtube.com/watch?v=sol123",
+        "https://youtube.com/shorts/duplo99",
+    ]
+    assert [c.midia.url for c in cur_por_uid["esc_2"].betas_nao_scorados] == [
+        "https://youtube.com/shorts/duplo99",
+    ]
+    # Nenhum auto-filtrado é gravado em betas_rejeitados
+    assert len(cur_por_uid["esc_1"].betas_rejeitados) == 0
+    assert len(cur_por_uid["esc_2"].betas_rejeitados) == 0
+
     assert dialogo.btn_iniciar.isVisible() is False
     assert dialogo.btn_cancelar.isVisible() is False
     assert dialogo.btn_finalizar.isVisible() is True
 
-    # Um único Undo reverte toda a sessão de coleta (candidatos + auto-rejeitados)
+    # Um único Undo reverte toda a sessão de coleta nas duas vias
     assert stack.count() == 1
     stack.undo()
     assert len(croqui.curadoria_betas.conteudo.escaladas) == 0
 
 
-def test_dialogo_coletar_betas_cancelamento_com_confirmacao(qtbot) -> None:
+def test_dialogo_coletar_betas_propaga_erro_fail_fast_em_sincrono_e_assincrono(qtbot) -> None:
+    croqui = _criar_croqui_exemplo()
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    controller = CroquiController(model, stack)
+
+    extrator_falho = _ExtratorBrutoFake(falhar_em="Via do Sol")
+    dialogo_sync = DialogoColetarBetas(
+        model=model,
+        controller=controller,
+        extratores=[extrator_falho],
+    )
+    qtbot.addWidget(dialogo_sync)
+    dialogo_sync.show()
+
+    with pytest.raises(RuntimeError, match="Erro de rede simulado"):
+        dialogo_sync.executar_coleta_sincrona()
+    assert "Erro na coleta" in dialogo_sync.label_progresso.text()
+    assert dialogo_sync.btn_iniciar.isVisible() is True
+
+    # Também valida propagação de erro na coleta assíncrona paralela (QThread + ThreadPoolExecutor)
+    dialogo_async = DialogoColetarBetas(
+        model=model,
+        controller=controller,
+        extratores=[_ExtratorBrutoFake(falhar_em="Boulder da Lua")],
+    )
+    qtbot.addWidget(dialogo_async)
+    dialogo_async.show()
+    dialogo_async.btn_iniciar.click()
+
+    qtbot.waitUntil(lambda: dialogo_async.worker_ativo is None, timeout=3000)
+    assert "Erro de rede simulado" in dialogo_async.label_progresso.text()
+    assert dialogo_async.btn_iniciar.isVisible() is True
+    assert dialogo_async.btn_finalizar.isVisible() is False
+
+
+def test_dialogo_coletar_betas_cancelamento_com_confirmacao_customizada_e_padrao(qtbot) -> None:
     croqui = _criar_croqui_exemplo()
     model = CroquiModel(croqui)
     stack = QUndoStack()
@@ -204,7 +280,6 @@ def test_dialogo_coletar_betas_cancelamento_com_confirmacao(qtbot) -> None:
     qtbot.addWidget(dialogo)
     dialogo.show()
 
-    # Simula estado "coletando": 1º clique em Cancelar responde "Não" (False) -> mantém ativo
     dialogo._definir_estado_botoes("coletando")
     assert dialogo.btn_iniciar.isVisible() is False
     assert dialogo.btn_cancelar.isVisible() is True
@@ -214,10 +289,32 @@ def test_dialogo_coletar_betas_cancelamento_com_confirmacao(qtbot) -> None:
     dialogo._ao_clicar_cancelar()
     assert dialogo.cancelado is False
 
-    # 2º clique em Cancelar responde "Sim" (True) -> cancela e fecha
     dialogo._ao_clicar_cancelar()
     assert dialogo.cancelado is True
     assert dialogo.executar_coleta_sincrona() == 0
+    dialogo.iniciar_coleta_assincrona()
+    assert dialogo.worker_ativo is None
+
+    # Valida também o QMessageBox padrão quando confirmador_cancelamento=None
+    dialogo_msg = DialogoColetarBetas(
+        model=model,
+        controller=controller,
+        extratores=[],
+    )
+    qtbot.addWidget(dialogo_msg)
+    dialogo_msg.show()
+    dialogo_msg._definir_estado_botoes("coletando")
+
+    def _aceitar_messagebox() -> None:
+        widget_modal = QApplication.activeModalWidget()
+        if isinstance(widget_modal, QMessageBox):
+            btn_sim = widget_modal.button(QMessageBox.StandardButton.Yes)
+            if btn_sim is not None:
+                btn_sim.click()
+
+    QTimer.singleShot(20, _aceitar_messagebox)
+    dialogo_msg._ao_clicar_cancelar()
+    assert dialogo_msg.cancelado is True
 
 
 def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cancelar(qtbot) -> None:
@@ -226,20 +323,25 @@ def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cance
     stack = QUndoStack()
     controller = CroquiController(model, stack)
 
-    cand_yt = beta_pb2.CandidatoMidiaBeta()
-    cand_yt.midia.url = "https://www.youtube.com/watch?v=sol_bg"
-    cand_yt.midia.titulo = "Via do Sol Background"
-    cand_yt.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
-
-    cand_blog = beta_pb2.CandidatoMidiaBeta()
-    cand_blog.midia.url = "https://blog.com/boulder-lua-bg"
-    cand_blog.midia.titulo = "Boulder da Lua Background"
-    cand_blog.midia.fonte = beta_pb2.FonteMidia.BLOG
-
-    extrator = _ExtratorBetaFake(
-        respostas_por_via={
-            "Via do Sol": [cand_yt],
-            "Boulder da Lua": [cand_blog],
+    extrator = _ExtratorBrutoFake(
+        itens_por_via={
+            "Via do Sol": [
+                ItemMidiaColetada(
+                    url="https://www.youtube.com/watch?v=sol_bg",
+                    titulo="Via do Sol Morro da Pedreira",
+                    descricao="Vídeo background",
+                    fonte=beta_pb2.FonteMidia.YOUTUBE,
+                    metadados_intrinsecos=True,
+                )
+            ],
+            "Boulder da Lua": [
+                ItemMidiaColetada(
+                    url="https://blog.com/boulder-lua-bg",
+                    titulo="Boulder da Lua Santana do Riacho",
+                    descricao="Post background",
+                    fonte=beta_pb2.FonteMidia.BLOG,
+                )
+            ],
         }
     )
 
@@ -251,9 +353,10 @@ def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cance
     qtbot.addWidget(dialogo)
     dialogo.show()
 
-    # Clicar em Iniciar Coleta dispara WorkerColetaBetas em background (QThread)
     dialogo.btn_iniciar.click()
     assert isinstance(dialogo.worker_ativo, WorkerColetaBetas)
+    # Chamada reentrante enquanto o worker está rodando é ignorada com segurança
+    dialogo.iniciar_coleta_assincrona()
 
     qtbot.waitUntil(
         lambda: (
@@ -268,50 +371,89 @@ def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cance
     assert dialogo.btn_cancelar.isVisible() is False
     assert stack.count() == 1
 
-    # Clicar em Finalizar aceita o diálogo
     dialogo.btn_finalizar.click()
     assert dialogo.result() == DialogoColetarBetas.DialogCode.Accepted
 
-    # Testa cancelamento cooperativo diretamente no WorkerColetaBetas (max_workers=1 determinístico)
-    escaladas = extrair_escaladas_do_croqui(croqui)
-    worker_cancel = WorkerColetaBetas(
+    # Cancelamento cooperativo real durante QThread em andamento pelo botão Cancelar
+    ev_entrou = threading.Event()
+    ev_bloq = threading.Event()
+    extrator_lento = _ExtratorBrutoFake(
+        itens_por_via=extrator.itens_por_via,
+        evento_entrou=ev_entrou,
+        evento_bloqueio=ev_bloq,
+    )
+    croqui_lento = _criar_croqui_exemplo()
+    dialogo_canc = DialogoColetarBetas(
+        model=CroquiModel(croqui_lento),
+        controller=CroquiController(CroquiModel(croqui_lento), QUndoStack()),
+        extratores=[extrator_lento],
+        confirmador_cancelamento=lambda: ev_bloq.set() or True,
+    )
+    qtbot.addWidget(dialogo_canc)
+    dialogo_canc.show()
+    dialogo_canc.btn_iniciar.click()
+    assert ev_entrou.wait(timeout=2.0)
+    dialogo_canc._ao_clicar_cancelar()
+    qtbot.waitUntil(lambda: dialogo_canc.worker_ativo is None, timeout=3000)
+    assert dialogo_canc.cancelado is True
+
+    # Testa cancelamento cooperativo diretamente no WorkerColetaBetas (sequencial e paralelo)
+    escaladas = extrair_escaladas_do_croqui(_criar_croqui_exemplo())
+    worker_cancel_seq = WorkerColetaBetas(
         escaladas=escaladas,
         extratores=[extrator],
         max_workers=1,
     )
-    worker_cancel.progresso_alterado.connect(
-        lambda idx, _total, _nome: worker_cancel.solicitar_cancelamento() if idx == 1 else None
+    worker_cancel_seq.progresso_alterado.connect(
+        lambda idx, _total, _nome: worker_cancel_seq.solicitar_cancelamento() if idx == 1 else None
     )
     resultados_finais: list = []
-    worker_cancel.concluido.connect(
+    worker_cancel_seq.concluido.connect(
         lambda lote, cancelado: resultados_finais.append((lote, cancelado))
     )
-    worker_cancel.run()
+    worker_cancel_seq.run()
     assert len(resultados_finais) == 1
     lote_parcial, flag_cancelado = resultados_finais[0]
     assert flag_cancelado is True
-    assert worker_cancel.foi_cancelado() is True
+    assert worker_cancel_seq.foi_cancelado() is True
     assert len(lote_parcial) == 1
     assert lote_parcial[0][0] == "esc_1"
 
+    # Cancelamento no caminho paralelo (max_workers=2, 3 escaladas)
+    croqui_3 = _criar_croqui_exemplo()
+    esc3 = croqui_3.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas.add(uid="esc_3")
+    esc3.via_esportiva.nome = "Aresta Norte"
+    worker_cancel_par = WorkerColetaBetas(
+        escaladas=extrair_escaladas_do_croqui(croqui_3),
+        extratores=[extrator],
+        max_workers=2,
+    )
+    worker_cancel_par.progresso_alterado.connect(
+        lambda idx, _t, _n: worker_cancel_par.solicitar_cancelamento() if idx == 1 else None
+    )
+    res_par: list = []
+    worker_cancel_par.concluido.connect(lambda lote, canc: res_par.append((lote, canc)))
+    worker_cancel_par.run()
+    assert res_par[0][1] is True
 
-def test_criar_extratores_padrao_usa_youtube_e_blog() -> None:
-    extratores = criar_extratores_padrao()
-    assert len(extratores) == 2
-    assert isinstance(extratores[0], ExtratorYouTube)
-    assert isinstance(extratores[1], ExtratorBlog)
-    _ = QMessageBox
 
-
-def test_dialogo_coletar_betas_reavalia_auto_filtrados_e_respeita_chk_apenas_sem_coleta(
+def test_dialogo_coletar_betas_recrawleia_vias_apenas_com_rejeitados_e_pula_vias_com_pendentes(
     qtbot,
 ) -> None:
     croqui = _criar_croqui_exemplo()
-    # Marca esc_1 como já coletada contendo 1 auto-filtrado resgatável pela cidade ("Santana")
+    # esc_1 possui apenas rejeição humana (0 betas aprovados e 0 candidatos pendentes):
+    # DEVE ser re-crawleada com chk_apenas_sem_coleta=True, mas mantendo o vídeo rejeitado bloqueado!
     cur1 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_1")
     cur1.betas_rejeitados.add(
-        url="https://youtube.com/watch?v=resgatado_santana",
-        titulo="[Query: youtube | Auto-filtrado: sem menção ao pico] Via do Sol em Santana",
+        url="https://www.youtube.com/watch?v=rej_antigo",
+        titulo="Vídeo rejeitado pelo curador",
+        fonte=beta_pb2.FonteMidia.YOUTUBE,
+    )
+    # esc_2 já possui beta aprovado em Escalada.betas -> ja_possui_coleta=True
+    esc2 = croqui.picos[0].setores_ou_grupos[1].grupo.conteudo.setores[0].conteudo.escaladas[0]
+    esc2.betas.add(
+        url="https://www.youtube.com/watch?v=aprovado_lua",
+        titulo="Boulder da Lua Oficial",
         fonte=beta_pb2.FonteMidia.YOUTUBE,
     )
 
@@ -319,11 +461,28 @@ def test_dialogo_coletar_betas_reavalia_auto_filtrados_e_respeita_chk_apenas_sem
     stack = QUndoStack()
     controller = CroquiController(model, stack)
 
-    cand_boulder = beta_pb2.CandidatoMidiaBeta()
-    cand_boulder.midia.url = "https://youtube.com/watch?v=boulder_novo"
-    cand_boulder.midia.titulo = "Boulder da Lua Santana"
-    cand_boulder.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
-    extrator = _ExtratorBetaFake(respostas_por_via={"Boulder da Lua": [cand_boulder]})
+    extrator = _ExtratorBrutoFake(
+        itens_por_via={
+            "Via do Sol": [
+                # Variante /shorts/ do mesmo ID rejeitado manualmente -> deve ser bloqueada!
+                ItemMidiaColetada(
+                    url="https://www.youtube.com/shorts/rej_antigo",
+                    titulo="Via do Sol Morro da Pedreira Antigo",
+                    descricao="",
+                    fonte=beta_pb2.FonteMidia.YOUTUBE,
+                    metadados_intrinsecos=True,
+                ),
+                # Vídeo novo legítimo -> deve entrar em betas_nao_scorados!
+                ItemMidiaColetada(
+                    url="https://www.youtube.com/watch?v=novo_sol",
+                    titulo="Via do Sol Santana do Riacho",
+                    descricao="",
+                    fonte=beta_pb2.FonteMidia.YOUTUBE,
+                    metadados_intrinsecos=True,
+                ),
+            ]
+        }
+    )
 
     dialogo = DialogoColetarBetas(
         model=model,
@@ -333,46 +492,54 @@ def test_dialogo_coletar_betas_reavalia_auto_filtrados_e_respeita_chk_apenas_sem
     qtbot.addWidget(dialogo)
     dialogo.show()
 
-    # Quando chk_apenas_sem_coleta está marcado, pula busca de rede em esc_1 (já coletada),
-    # mas ainda promove o auto-filtrado offline de esc_1 e busca esc_2 na rede
     dialogo.chk_apenas_sem_coleta.setChecked(True)
     adicionados = dialogo.executar_coleta_sincrona()
-    assert adicionados >= 1
-    assert extrator.chamadas == [("Boulder da Lua", "Fendas", "Morro da Pedreira")]
-    assert [c.midia.url for c in cur1.betas_nao_scorados] == [
-        "https://youtube.com/watch?v=resgatado_santana"
+    assert adicionados == 1
+    assert extrator.chamadas == [
+        ("Via do Sol", "Salão Principal", "Morro da Pedreira", "Santana do Riacho")
     ]
-    assert len(cur1.betas_rejeitados) == 0
+    assert [c.midia.url for c in cur1.betas_nao_scorados] == [
+        "https://youtube.com/watch?v=novo_sol"
+    ]
+    assert [r.url for r in cur1.betas_rejeitados] == ["https://www.youtube.com/watch?v=rej_antigo"]
 
-    # Quando só esc_1 (já coletada) está marcada e chk_apenas_sem_coleta=True, finaliza sem travar
+    # Agora tanto esc_1 (com candidato pendente) quanto esc_2 (com beta aprovado) têm coleta:
+    # com chk_apenas_sem_coleta=True, finaliza imediatamente em modo síncrono e assíncrono
     dialogo2 = DialogoColetarBetas(model=model, controller=controller, extratores=[extrator])
     qtbot.addWidget(dialogo2)
     dialogo2.show()
-    dialogo2.checkboxes_por_uid["esc_2"].setChecked(False)
     dialogo2.chk_apenas_sem_coleta.setChecked(True)
-    dialogo2.executar_coleta_sincrona()
+    assert dialogo2.executar_coleta_sincrona() == 0
     assert dialogo2.btn_finalizar.isVisible() is True
 
-    # Fluxo assíncrono quando nada resta para busca na rede também conclui diretamente
     dialogo2b = DialogoColetarBetas(model=model, controller=controller, extratores=[extrator])
     qtbot.addWidget(dialogo2b)
     dialogo2b.show()
-    dialogo2b.checkboxes_por_uid["esc_2"].setChecked(False)
     dialogo2b.chk_apenas_sem_coleta.setChecked(True)
     dialogo2b.btn_iniciar.click()
     assert dialogo2b.btn_finalizar.isVisible() is True
 
-    # E quando chk_apenas_sem_coleta está desmarcado, rebusca esc_1 na rede mesmo já possuindo coleta
+    # E quando chk_apenas_sem_coleta está desmarcado, volta a buscar na rede
     dialogo3 = DialogoColetarBetas(model=model, controller=controller, extratores=[extrator])
     qtbot.addWidget(dialogo3)
     dialogo3.checkboxes_por_uid["esc_2"].setChecked(False)
     dialogo3.chk_apenas_sem_coleta.setChecked(False)
     extrator.chamadas.clear()
-    dialogo3.executar_coleta_sincrona()
-    assert extrator.chamadas == [("Via do Sol", "Salão Principal", "Morro da Pedreira")]
+    assert dialogo3.executar_coleta_sincrona() == 0
+    assert extrator.chamadas == [
+        ("Via do Sol", "Salão Principal", "Morro da Pedreira", "Santana do Riacho")
+    ]
 
-    # Extrator sem buscar_com_rejeitados (apenas método buscar) e escalada sem nome no croqui
-    class _ExtratorSimplesFake:
+
+def test_criar_extratores_padrao_extrator_embeds_e_protocolo_buscar_customizado() -> None:
+    extratores = criar_extratores_padrao()
+    assert len(extratores) == 2
+    assert isinstance(extratores[0], ExtratorYouTube)
+    assert isinstance(extratores[1], ExtratorBlog)
+    assert obter_extrator_embeds_blog(extratores) is not None
+    assert obter_extrator_embeds_blog([]) is None
+
+    class _ExtratorProtocoloSimples:
         def buscar(
             self,
             nome_escalada: str,
@@ -380,24 +547,27 @@ def test_dialogo_coletar_betas_reavalia_auto_filtrados_e_respeita_chk_apenas_sem
             nome_pico: str = "",
             max_resultados: int = 10,
         ) -> list[beta_pb2.CandidatoMidiaBeta]:
-            _ = (nome_escalada, nome_setor, nome_pico, max_resultados)
-            return []
+            _ = (nome_setor, max_resultados)
+            cand = beta_pb2.CandidatoMidiaBeta()
+            cand.midia.url = "https://youtube.com/watch?v=simples1"
+            cand.midia.titulo = f"{nome_escalada} {nome_pico}"
+            cand.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+            return [cand]
 
-    croqui_sem_nome = croqui_pb2.Croqui(uid="c_sn", nome="Croqui")
-    setor_sn = croqui_sem_nome.picos.add(nome="Pico").setores_ou_grupos.add().setor.conteudo
-    setor_sn.uid = "s_sn"
-    setor_sn.escaladas.add(uid="esc_vazia")
-    assert extrair_escaladas_do_croqui(croqui_sem_nome) == []
-
+    croqui = _criar_croqui_exemplo()
     worker_simples = WorkerColetaBetas(
         escaladas=[extrair_escaladas_do_croqui(croqui)[0]],
-        extratores=[_ExtratorSimplesFake()],
+        extratores=[_ExtratorProtocoloSimples()],
         max_workers=1,
     )
+    lotes: list = []
+    worker_simples.concluido.connect(lambda lote, _canc: lotes.append(lote))
     worker_simples.run()
+    assert len(lotes[0]) == 1
+
     worker_cancel_inicial = WorkerColetaBetas(
         escaladas=extrair_escaladas_do_croqui(croqui),
-        extratores=[_ExtratorSimplesFake()],
+        extratores=[_ExtratorProtocoloSimples()],
     )
     worker_cancel_inicial.solicitar_cancelamento()
     worker_cancel_inicial.run()

@@ -3,29 +3,31 @@
 
 """
 Extrator dedicado para YouTube utilizando o endpoint JSON InnerTube (`/youtubei/v1/search`),
-sem necessidade de chave da Data API v3, com cadência (pacing) por host, suporte a vídeos
-tradicionais (`videoRenderer`) e Shorts (`shortsLockupViewModel` / `reelItemRenderer`),
-filtragem por nome de via e contexto geográfico ampliado.
+sem necessidade de chave da Data API v3, com queries duplas desacopladas (`<via> <pico>` e
+`<via> <cidade>`), leitura integral da página retornada (`max_resultados=50`), unificação de
+vídeos e Shorts pelo `video_id` e coleta bruta a nível de URL para roteamento multi-via.
 """
 
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any, cast
 
 import primp
 
 from aresta_api.proto.generated import beta_pb2
 from coleta_de_betas.extratores.blog import (
+    ItemMidiaColetada,
     eh_nome_escalada_placeholder,
     menciona_contexto_local,
     menciona_nome_via,
-    montar_base_query_geografica,
+    montar_bases_queries_geograficas,
 )
 from coleta_de_betas.extratores.cliente_http_fake import ClienteHttpProtocolo
-from coleta_de_betas.extratores.deduplicador import normalizar_url
+from coleta_de_betas.extratores.deduplicador import chave_identidade_midia, normalizar_url
 
 URL_INNERTUBE_SEARCH = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false"
+MAX_RESULTADOS_PAGINA_INNERTUBE = 50
 
 
 def _texto_runs(no: Any) -> str:
@@ -44,13 +46,21 @@ def _extrair_itens_innertube(dados: Any, max_resultados: int) -> list[tuple[str,
     tuplas `(url, titulo, descricao)` de `videoRenderer`, `reelItemRenderer` e `shortsLockupViewModel`.
     """
     itens: list[tuple[str, str, str]] = []
-    urls_vistas: set[str] = set()
+    chaves_vistas: set[str] = set()
 
     def _adicionar(url: str, titulo: str, descricao: str) -> None:
-        if len(itens) >= max_resultados or url in urls_vistas:
+        url_norm = normalizar_url(url)
+        chave = chave_identidade_midia(url_norm)
+        if chave in chaves_vistas:
+            for idx_ex, (u_ex, t_ex, d_ex) in enumerate(itens):
+                if chave_identidade_midia(u_ex) == chave:
+                    novo_tit = t_ex or titulo
+                    novo_desc = d_ex or descricao
+                    itens[idx_ex] = (u_ex, novo_tit, novo_desc)
+                    break
             return
-        urls_vistas.add(url)
-        itens.append((url, titulo, descricao))
+        chaves_vistas.add(chave)
+        itens.append((url_norm, titulo, descricao))
 
     def _visitar(no: Any) -> None:
         if len(itens) >= max_resultados:
@@ -87,14 +97,14 @@ def _extrair_itens_innertube(dados: Any, max_resultados: int) -> list[tuple[str,
                     " | ".join(partes_desc),
                 )
 
-        if "reelItemRenderer" in no and isinstance(no["reelItemRenderer"], dict):
+        elif "reelItemRenderer" in no and isinstance(no["reelItemRenderer"], dict):
             rr = no["reelItemRenderer"]
             vid = str(rr.get("videoId") or "").strip()
             if vid:
                 titulo = _texto_runs(rr.get("headline") or {})
                 _adicionar(f"https://www.youtube.com/shorts/{vid}", titulo, "")
 
-        if "shortsLockupViewModel" in no and isinstance(no["shortsLockupViewModel"], dict):
+        elif "shortsLockupViewModel" in no and isinstance(no["shortsLockupViewModel"], dict):
             sl = no["shortsLockupViewModel"]
             vid = str(
                 sl.get("onTap", {})
@@ -152,6 +162,20 @@ class ExtratorYouTube:
                     self._dormir(self._intervalo_minimo_s - decorrido)
             self._ultima_requisicao_s = self._relogio()
 
+    def montar_queries(
+        self,
+        nome_escalada: str,
+        nome_setor: str = "",
+        nome_pico: str = "",
+        cidade: str = "",
+    ) -> list[str]:
+        """
+        Monta as queries desacopladas do YouTube (`<via> <pico>` e `<via> <cidade>`),
+        sem incluir nome do setor e sem forçar a palavra `'escalada'`.
+        """
+        _ = nome_setor
+        return montar_bases_queries_geograficas(nome_escalada, nome_pico, cidade)
+
     def montar_query(
         self,
         nome_escalada: str,
@@ -159,29 +183,10 @@ class ExtratorYouTube:
         nome_pico: str = "",
         cidade: str = "",
     ) -> str:
-        """
-        Monta a query do YouTube combinando via sanitizada, pico sem prefixo 'Complexo' e cidade,
-        sem incluir nome do setor e sem forçar a palavra 'escalada'.
-        """
-        _ = nome_setor
-        return montar_base_query_geografica(nome_escalada, nome_pico, cidade)
+        """Retorna a query primária do YouTube (`<via> <pico>`)."""
+        return self.montar_queries(nome_escalada, nome_setor, nome_pico, cidade=cidade)[0]
 
-    def buscar_com_rejeitados(
-        self,
-        nome_escalada: str,
-        nome_setor: str = "",
-        nome_pico: str = "",
-        max_resultados: int = 10,
-        cidade: str = "",
-        nome_croqui: str = "",
-    ) -> tuple[list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]:
-        """
-        Pesquisa no YouTube InnerTube e retorna `(candidatos_aprovados, midias_auto_rejeitadas)`.
-        """
-        if eh_nome_escalada_placeholder(nome_escalada):
-            return [], []
-
-        query = self.montar_query(nome_escalada, nome_setor, nome_pico, cidade=cidade)
+    def _consultar_innertube(self, query: str, max_resultados: int) -> list[tuple[str, str, str]]:
         payload = {
             "context": {
                 "client": {
@@ -193,7 +198,6 @@ class ExtratorYouTube:
             },
             "query": query,
         }
-
         self._aguardar_pacing()
         try:
             resposta = self._cliente_http.post(
@@ -209,68 +213,90 @@ class ExtratorYouTube:
             raise RuntimeError(
                 f"Erro no YouTube InnerTube ({resposta.status_code}): {resposta.text}"
             )
+        return _extrair_itens_innertube(resposta.json(), max_resultados=max_resultados)
 
-        itens = _extrair_itens_innertube(resposta.json(), max_resultados=max_resultados)
-        candidatos: list[beta_pb2.CandidatoMidiaBeta] = []
-        rejeitados: list[beta_pb2.MidiaBeta] = []
+    def coletar_itens_brutos(
+        self,
+        nome_escalada: str,
+        nome_setor: str = "",
+        nome_pico: str = "",
+        max_resultados: int = MAX_RESULTADOS_PAGINA_INNERTUBE,
+        cidade: str = "",
+    ) -> list[ItemMidiaColetada]:
+        """
+        Executa as queries desacopladas no YouTube InnerTube e retorna todos os vídeos/Shorts
+        brutos unificados por `video_id` (`metadados_intrinsecos=True`), permitindo roteamento
+        contra todas as escaladas do croqui sem perder mídias descobertas em outras vias.
+        """
+        if eh_nome_escalada_placeholder(nome_escalada):
+            return []
 
-        for url_bruta, titulo, descricao in itens:
-            url_norm = normalizar_url(url_bruta) or url_bruta
-            texto_completo = f"{titulo} {descricao}"
-            titulo_base = titulo or url_norm
-
-            if not menciona_nome_via(texto_completo, nome_escalada):
-                rejeitados.append(
-                    beta_pb2.MidiaBeta(
+        por_chave: dict[str, ItemMidiaColetada] = {}
+        for query in self.montar_queries(nome_escalada, nome_setor, nome_pico, cidade=cidade):
+            for url_norm, titulo, descricao in self._consultar_innertube(query, max_resultados):
+                chave = chave_identidade_midia(url_norm)
+                if chave not in por_chave:
+                    por_chave[chave] = ItemMidiaColetada(
                         url=url_norm,
-                        titulo=f"[Query: youtube | Auto-filtrado: sem menção à via] {titulo_base}",
+                        titulo=titulo,
+                        descricao=descricao,
                         fonte=beta_pb2.FonteMidia.YOUTUBE,
+                        metadados_intrinsecos=True,
                     )
-                )
-                continue
-
-            if not menciona_contexto_local(
-                texto_completo,
-                nome_pico=nome_pico,
-                cidade=cidade,
-                nome_croqui=nome_croqui,
-            ):
-                rejeitados.append(
-                    beta_pb2.MidiaBeta(
-                        url=url_norm,
-                        titulo=f"[Query: youtube | Auto-filtrado: sem menção ao pico] {titulo_base}",
+                else:
+                    existente = por_chave[chave]
+                    por_chave[chave] = ItemMidiaColetada(
+                        url=existente.url,
+                        titulo=existente.titulo or titulo,
+                        descricao=existente.descricao or descricao,
                         fonte=beta_pb2.FonteMidia.YOUTUBE,
+                        metadados_intrinsecos=True,
                     )
-                )
-                continue
 
-            candidato = beta_pb2.CandidatoMidiaBeta()
-            candidato.midia.url = url_norm
-            candidato.midia.titulo = titulo
-            candidato.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
-            candidato.match_nome_no_snippet = True
-            if descricao:
-                candidato.snippets.append(descricao)
-            candidatos.append(candidato)
-
-        return candidatos, rejeitados
+        return list(por_chave.values())
 
     def buscar(
         self,
         nome_escalada: str,
         nome_setor: str = "",
         nome_pico: str = "",
-        max_resultados: int = 10,
+        max_resultados: int = MAX_RESULTADOS_PAGINA_INNERTUBE,
         cidade: str = "",
         nome_croqui: str = "",
+        nomes_setores: Iterable[str] = (),
     ) -> list[beta_pb2.CandidatoMidiaBeta]:
-        """Executa a pesquisa no YouTube e retorna apenas os candidatos aprovados."""
-        candidatos, _ = self.buscar_com_rejeitados(
+        """Executa a pesquisa no YouTube e retorna os candidatos aprovados para a escalada."""
+        itens_brutos = self.coletar_itens_brutos(
             nome_escalada=nome_escalada,
             nome_setor=nome_setor,
             nome_pico=nome_pico,
             max_resultados=max_resultados,
             cidade=cidade,
-            nome_croqui=nome_croqui,
         )
+        candidatos: list[beta_pb2.CandidatoMidiaBeta] = []
+        for item in itens_brutos:
+            texto_completo = f"{item.titulo} {item.descricao}"
+            if not menciona_nome_via(
+                texto_completo,
+                nome_escalada,
+                nomes_setores=nomes_setores,
+            ):
+                continue
+            if not menciona_contexto_local(
+                texto_completo,
+                nome_pico=nome_pico,
+                cidade=cidade,
+                nome_croqui=nome_croqui,
+            ):
+                continue
+
+            candidato = beta_pb2.CandidatoMidiaBeta()
+            candidato.midia.url = item.url
+            candidato.midia.titulo = item.titulo
+            candidato.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+            candidato.match_nome_no_snippet = True
+            if item.descricao:
+                candidato.snippets.append(item.descricao)
+            candidatos.append(candidato)
+
         return candidatos

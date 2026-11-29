@@ -8,12 +8,13 @@ description: Executa e monitora a coleta multi-fonte de candidatos a beta do cro
 Sua missão é acionar e acompanhar a coleta automatizada de candidatos a beta (YouTube via `InnerTube`, além de Instagram, TikTok, Facebook, Twitter/X, Reddit, portais UGC e Blogs via `ddgs` com extração de vídeos embutidos em blogs aprovados) diretamente no **Editor Aresta** via servidor MCP **`editor-aresta`** através da ferramenta `aresta_coletar_betas`.
 
 > [!IMPORTANT]
-> **Arquitetura Não-Bloqueante, Incremental e com Reavaliação Offline:**
-> - Antes de disparar requisições na rede, `aresta_coletar_betas` reavalia offline itens em `betas_rejeitados` marcados com `[Query: ... | Auto-filtrado: ...]` usando as regras mais recentes de filtro e contexto geográfico (`Pico.cidade` + `Croqui.nome`), promovendo os recém-aprovados em `auto_filtrados_promovidos` sem refazer scraping nem tocar em rejeições humanas.
+> **Arquitetura Não-Bloqueante, Queries Duplas e Roteamento Global por URL:**
+> - Cada escalada dispara queries geográficas desacopladas (`<via> <pico>` e, quando `Pico.cidade` existir e não estiver contida no pico, `<via> <cidade>`) tanto no YouTube (`InnerTube`, lendo até 50 resultados por página) quanto no `ddgs`.
+> - Toda URL válida descoberta na sessão é roteada contra **todas as escaladas não-placeholder do croqui** (`RoteadorMidiasCroqui`), evitando perder vídeos de outras vias do mesmo croqui mesmo quando a busca foi iniciada apenas para um setor.
+> - Descartes automáticos de filtro **não** são gravados em `betas_rejeitados` (`betas_rejeitados` armazena exclusivamente rejeições humanas da curadoria e remoções explícitas via `aresta_remover_betas`).
 > - Vias com nome placeholder (`Sem nome \d*`, `Projeto \d*`) são ignoradas sem requisições de rede.
 > - A ferramenta `aresta_coletar_betas` roda **fora da thread principal do Qt** em um pool de threads em background e aplica micro-lotes (`tamanho_lote_flush`, padrão 10 vias) incrementalmente no `CroquiController` (preservando Undo/Redo).
-> - Se a coleta for longa ou cancelada no meio, todo o progresso dos micro-lotes já concluídos permanece salvo em memória em `curadoria_betas.conteudo`.
-> - Por padrão (`apenas_sem_coleta=True`), escaladas que já possuem candidatos/rejeitados em `curadoria_betas` ou betas publicados em `Escalada.betas` são ignoradas na busca web (passando `apenas_sem_coleta=False`, novas buscas descobrem vídeos novos mantendo todos os rejeitados anteriores descartados).
+> - Por padrão (`apenas_sem_coleta=True`), apenas escaladas que já possuem betas publicados em `Escalada.betas` ou candidatos pendentes (`betas_nao_scorados` ou `betas_nao_revisados`) são puladas — vias com 0 resultados anteriores (inclusive as que possuem apenas rejeições manuais antigas em `betas_rejeitados`) são re-crawleadas automaticamente mantendo suas URLs rejeitadas bloqueadas.
 
 ---
 
@@ -43,9 +44,9 @@ Invoque `aresta_coletar_betas` no MCP `editor-aresta` com `acao="iniciar"`:
 
 ### Parâmetros Disponíveis
 - `acao`: `"iniciar"` (padrão), `"status"` ou `"cancelar"`.
-- `alvo_setor` *(opcional)*: UID ou nome exato do setor para restringir a coleta a um único setor.
+- `alvo_setor` *(opcional)*: UID ou nome exato do setor para restringir a busca ativa a um único setor (URLs válidas descobertas ainda beneficiam outras vias compatíveis do croqui).
 - `escaladas_uids` *(opcional)*: Lista de UIDs de escaladas específicas para coletar.
-- `apenas_sem_coleta` *(opcional, padrão `true`)*: Quando `true`, pula escaladas que já possuem entradas em `curadoria_betas` ou betas aprovados em `Escalada.betas`. Passe `false` apenas quando o usuário pedir explicitamente para re-coletar vias já processadas.
+- `apenas_sem_coleta` *(opcional, padrão `true`)*: Quando `true`, pula escaladas que já possuem betas aprovados em `Escalada.betas` ou candidatos pendentes em `betas_nao_scorados` / `betas_nao_revisados`, re-crawleando vias com 0 resultados anteriores. Passe `false` apenas quando o usuário pedir explicitamente para re-coletar vias que já possuem betas ou candidatos.
 - `aguardar_segundos` *(opcional, `0` a `20`, padrão `15`)*: Tempo máximo de long-polling por chamada MCP antes de retornar o status parcial.
 - `tamanho_lote_flush` *(opcional, padrão `10`)*: Quantidade de escaladas concluídas acumuladas antes de gravar um micro-lote no `CroquiController`.
 
@@ -61,8 +62,6 @@ Examine o campo `status` retornado por `aresta_coletar_betas`:
   A coleta continua rodando em background no Editor Aresta. O payload informa:
   - `total_escaladas`, `escaladas_processadas`, `escaladas_restantes`
   - `novos_candidatos_adicionados` (em `betas_nao_scorados`)
-  - `novos_rejeitados_adicionados` (em `betas_rejeitados`)
-  - `auto_filtrados_promovidos` (resgatados offline de `betas_rejeitados`)
   - `ultima_escalada`
   - `total_escaladas_com_nao_scorados` e `total_candidatos_nao_scorados`
 
@@ -77,5 +76,5 @@ Examine o campo `status` retornado por `aresta_coletar_betas`:
 ## 4. Encadeamento com Avaliação (`avaliar_betas_croqui`)
 
 Ao concluir a coleta:
-1. Informe ao usuário o resumo retornado (`escaladas_processadas`, `novos_candidatos_adicionados`, `novos_rejeitados_adicionados` e `total_candidatos_nao_scorados`).
+1. Informe ao usuário o resumo retornado (`escaladas_processadas`, `novos_candidatos_adicionados` e `total_candidatos_nao_scorados`).
 2. Se houver candidatos pendentes (`total_candidatos_nao_scorados > 0`) e o usuário desejar avaliá-los na sequência, siga as instruções da skill `avaliar_betas_croqui` utilizando `aresta_listar_betas_nao_scorados` de forma paginada.

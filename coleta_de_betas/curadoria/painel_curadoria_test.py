@@ -930,7 +930,7 @@ def test_painel_curadoria_9019_betas_rejeitados_nao_sobrepoe_cards_e_expande_rap
     for i in range(9019):
         cur.betas_rejeitados.add(
             url=f"https://youtube.com/watch?v=bau_{i}",
-            titulo=f"[Query: youtube | Auto-filtrado: sem menção à via] Escalada na Gruta do Baú {i}",
+            titulo=f"Escalada na Gruta do Baú rejeitada {i}",
             fonte=beta_pb2.FonteMidia.YOUTUBE,
         )
 

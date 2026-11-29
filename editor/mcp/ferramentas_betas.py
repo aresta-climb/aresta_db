@@ -3,8 +3,8 @@
 
 """
 Ferramentas MCP para coleta multi-fonte assíncrona em background (`aresta_coletar_betas`)
-com persistência incremental por micro-lote e listagem paginada e enriquecida de
-candidatos pendentes (`aresta_listar_betas_nao_scorados`).
+com roteamento multi-via contra todo o croqui (`RoteadorMidiasCroqui`), persistência
+incremental por micro-lote e listagem paginada de candidatos (`aresta_listar_betas_nao_scorados`).
 """
 
 import threading
@@ -21,10 +21,16 @@ from coleta_de_betas.curadoria.dialogo_coletar_betas import (
     MAX_WORKERS_COLETA_PARALELA,
     ExtratorBetaProtocolo,
     InfoEscaladaColeta,
+    construir_alvos_roteador_do_croqui,
     criar_extratores_padrao,
-    invocar_extrator_betas,
+    obter_extrator_embeds_blog,
 )
-from coleta_de_betas.extratores.deduplicador import deduplicar_midias, normalizar_url
+from coleta_de_betas.extratores.blog import eh_nome_escalada_placeholder
+from coleta_de_betas.extratores.roteador_croqui import (
+    AlvoEscaladaRoteador,
+    RoteadorMidiasCroqui,
+    coletar_itens_de_extrator,
+)
 from editor.controllers.croqui_controller import CroquiController
 from editor.mcp.ferramentas_comandos import _desserializar_json_se_aplicavel
 from editor.mcp.servidor import ServidorMCP
@@ -83,10 +89,10 @@ def _coletar_metadados_escaladas(
 ) -> dict[str, MetadadosEscaladaBetas]:
     filtro_setor = alvo_setor.strip()
     nome_croqui = str(getattr(croqui, "nome", "") or "").strip()
-    uids_com_curadoria: set[str] = set()
+    uids_com_pendentes: set[str] = set()
     for ent in croqui.curadoria_betas.conteudo.escaladas:
-        if ent.betas_nao_scorados or ent.betas_nao_revisados or ent.betas_rejeitados:
-            uids_com_curadoria.add(ent.escalada_uid)
+        if ent.betas_nao_scorados or ent.betas_nao_revisados:
+            uids_com_pendentes.add(ent.escalada_uid)
 
     setores_filtrados: list[tuple[str, str, Any]] = []
     for nome_pico, cidade_pico, setor in _iterar_setores_do_croqui(croqui):
@@ -101,7 +107,7 @@ def _coletar_metadados_escaladas(
     for nome_pico, cidade_pico, setor in setores_filtrados:
         for esc in setor.escaladas:
             modalidade, nome, dificuldade, conquistadores = _extrair_dados_modalidade(esc)
-            ja_coletada = bool(esc.betas) or (esc.uid in uids_com_curadoria)
+            ja_coletada = bool(esc.betas) or (esc.uid in uids_com_pendentes)
             mapa[esc.uid] = MetadadosEscaladaBetas(
                 escalada_uid=esc.uid,
                 nome=nome,
@@ -118,33 +124,21 @@ def _coletar_metadados_escaladas(
     return mapa
 
 
-def _coletar_uma_escalada(
+def _coletar_e_rotear_escalada(
     info: InfoEscaladaColeta,
     extratores: Sequence[Any],
-) -> tuple[list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]:
-    listas_brutas: list[list[beta_pb2.CandidatoMidiaBeta]] = []
-    rejeitados_brutos: list[beta_pb2.MidiaBeta] = []
-
+    roteador: RoteadorMidiasCroqui,
+) -> None:
     for extrator in extratores:
-        res_cands, res_rejs = invocar_extrator_betas(extrator, info)
-        listas_brutas.append(res_cands)
-        rejeitados_brutos.extend(res_rejs)
-
-    candidatos_dedup = deduplicar_midias(listas_brutas)
-    rejeitados_norm: list[beta_pb2.MidiaBeta] = []
-    for midia_rej in rejeitados_brutos:
-        copia_rej = beta_pb2.MidiaBeta()
-        copia_rej.CopyFrom(midia_rej)
-        copia_rej.url = normalizar_url(midia_rej.url)
-        rejeitados_norm.append(copia_rej)
-
-    return candidatos_dedup, rejeitados_norm
+        itens = coletar_itens_de_extrator(extrator, info)
+        roteador.registrar_itens(itens)
 
 
 class GerenciadorColetaBetasMcp:
     """
     Coordena a execução em background da coleta multi-fonte de betas via MCP,
-    persistindo incrementalmente micro-lotes no `CroquiController` na thread principal do Qt.
+    roteando URLs contra todo o croqui e persistindo incrementalmente micro-lotes
+    no `CroquiController` na thread principal do Qt sem poluir `betas_rejeitados`.
     """
 
     def __init__(
@@ -166,40 +160,30 @@ class GerenciadorColetaBetasMcp:
         self._thread_worker: threading.Thread | None = None
         self._status: str = "ocioso"
         self._cancelado: bool = False
+        self._erro_coleta: str | None = None
         self._total_escaladas: int = 0
         self._escaladas_processadas: int = 0
         self._novos_candidatos: int = 0
-        self._novos_rejeitados: int = 0
-        self._auto_filtrados_promovidos: int = 0
         self._ultima_escalada: str = ""
-        self._fila_flushes: list[
-            tuple[str, list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]
-        ] = []
+        self._fila_flushes: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]] = []
 
     def _aplicar_lote_na_thread_qt(
         self,
-        lote: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]],
-    ) -> tuple[int, int]:
+        lote: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]],
+    ) -> int:
         adicionados = 0
-        rejeitados = 0
         self.controller.iniciar_grupo_undo("Coletar Betas (MCP)")
         try:
-            for escalada_uid, cands, rejs in lote:
-                if cands:
-                    adicionados += self.controller.adicionar_candidatos_nao_scorados(
-                        escalada_uid, cands
-                    )
-                if rejs:
-                    rejeitados += self.controller.adicionar_betas_rejeitados_lote(
-                        escalada_uid, rejs
-                    )
+            for escalada_uid, cands in lote:
+                adicionados += self.controller.adicionar_candidatos_nao_scorados(
+                    escalada_uid, cands
+                )
         finally:
             self.controller.finalizar_grupo_undo()
 
         with self._lock:
             self._novos_candidatos += adicionados
-            self._novos_rejeitados += rejeitados
-        return adicionados, rejeitados
+        return adicionados
 
     def _drenar_flushes(self) -> None:
         with self._lock:
@@ -220,25 +204,27 @@ class GerenciadorColetaBetasMcp:
                 total_candidatos += qtd
         return escaladas_com_nao_scorados, total_candidatos
 
-    def _montar_resposta_status(self) -> dict[str, Any]:
+    def _montar_resposta_status(self, propagar_erro: bool = True) -> dict[str, Any]:
         self._drenar_flushes()
         esc_pendentes, cands_pendentes = self.servidor.despachante.executar(
             self._contar_pendentes_globais_na_thread_qt
         )
         with self._lock:
+            erro = self._erro_coleta
             restantes = max(0, self._total_escaladas - self._escaladas_processadas)
-            return {
+            resposta = {
                 "status": self._status,
                 "total_escaladas": self._total_escaladas,
                 "escaladas_processadas": self._escaladas_processadas,
                 "escaladas_restantes": restantes,
                 "novos_candidatos_adicionados": self._novos_candidatos,
-                "novos_rejeitados_adicionados": self._novos_rejeitados,
-                "auto_filtrados_promovidos": self._auto_filtrados_promovidos,
                 "ultima_escalada": self._ultima_escalada,
                 "total_escaladas_com_nao_scorados": esc_pendentes,
                 "total_candidatos_nao_scorados": cands_pendentes,
             }
+        if propagar_erro and erro is not None:
+            raise RuntimeError(f"Falha na coleta de betas: {erro}")
+        return resposta
 
     def _aguardar_ate(self, aguardar_segundos: float) -> None:
         limite = max(0.0, min(20.0, float(aguardar_segundos)))
@@ -252,38 +238,59 @@ class GerenciadorColetaBetasMcp:
     def _executar_worker(
         self,
         escaladas: list[InfoEscaladaColeta],
+        alvos_roteador: list[AlvoEscaladaRoteador],
         tamanho_lote_flush: int,
         max_workers: int,
     ) -> None:
-        buffer_local: list[
-            tuple[str, list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]
-        ] = []
+        roteador = RoteadorMidiasCroqui(
+            alvos_roteador,
+            extrator_embeds_blog=obter_extrator_embeds_blog(self.extratores),
+        )
+        erro_capturado: str | None = None
+        desde_ultimo_flush = 0
         try:
             with ThreadPoolExecutor(max_workers=min(max_workers, len(escaladas))) as executor:
                 futuros = {
-                    executor.submit(_coletar_uma_escalada, info, self.extratores): info
+                    executor.submit(
+                        _coletar_e_rotear_escalada, info, self.extratores, roteador
+                    ): info
                     for info in escaladas
                 }
-                for futuro in as_completed(futuros):
-                    if self._cancelado:
-                        for f_rest in futuros:
-                            f_rest.cancel()
-                        break
-                    info = futuros[futuro]
-                    cands, rejs = futuro.result()
-                    if cands or rejs:
-                        buffer_local.append((info.escalada_uid, cands, rejs))
-                    with self._lock:
-                        self._escaladas_processadas += 1
-                        self._ultima_escalada = info.nome_escalada
-                        if len(buffer_local) >= tamanho_lote_flush:
-                            self._fila_flushes.extend(buffer_local)
-                            buffer_local.clear()
+                try:
+                    for futuro in as_completed(futuros):
+                        info = futuros[futuro]
+                        futuro.result()
+                        desde_ultimo_flush += 1
+                        novos_roteados = (
+                            roteador.drenar_novos_candidatos()
+                            if desde_ultimo_flush >= tamanho_lote_flush
+                            else []
+                        )
+                        if desde_ultimo_flush >= tamanho_lote_flush:
+                            desde_ultimo_flush = 0
+                        with self._lock:
+                            self._escaladas_processadas += 1
+                            self._ultima_escalada = info.nome_escalada
+                            if novos_roteados:
+                                self._fila_flushes.extend(novos_roteados)
+                        if self._cancelado:
+                            for f_rest in futuros:
+                                f_rest.cancel()
+                            break
+                except Exception as exc:
+                    erro_capturado = str(exc) or type(exc).__name__
+                    for f_rest in futuros:
+                        f_rest.cancel()
         finally:
+            restantes_roteados = roteador.drenar_novos_candidatos()
             with self._lock:
-                if buffer_local:
-                    self._fila_flushes.extend(buffer_local)
-                self._status = "cancelado" if self._cancelado else "concluido"
+                if restantes_roteados:
+                    self._fila_flushes.extend(restantes_roteados)
+                if erro_capturado is not None:
+                    self._erro_coleta = erro_capturado
+                    self._status = "erro"
+                else:
+                    self._status = "cancelado" if self._cancelado else "concluido"
                 self._evento_finalizado.set()
 
     def _preparar_coleta_na_thread_qt(
@@ -291,8 +298,9 @@ class GerenciadorColetaBetasMcp:
         alvo_setor: str,
         escaladas_uids: list[str] | None,
         apenas_sem_coleta: bool,
-    ) -> tuple[list[InfoEscaladaColeta], int]:
+    ) -> tuple[list[InfoEscaladaColeta], list[AlvoEscaladaRoteador]]:
         croqui = self.model.obter_croqui_readonly()
+        alvos_roteador = construir_alvos_roteador_do_croqui(croqui)
         mapa = _coletar_metadados_escaladas(croqui, alvo_setor=alvo_setor)
         if escaladas_uids is not None:
             uids_pedidos = [str(u).strip() for u in escaladas_uids if str(u).strip()]
@@ -303,10 +311,7 @@ class GerenciadorColetaBetasMcp:
         else:
             itens = list(mapa.values())
 
-        promovidos_offline = self.controller.reavaliar_betas_auto_filtrados(
-            [m.escalada_uid for m in itens]
-        )
-
+        itens = [m for m in itens if m.nome and not eh_nome_escalada_placeholder(m.nome)]
         if apenas_sem_coleta:
             itens = [m for m in itens if not m.ja_possui_coleta]
 
@@ -323,7 +328,7 @@ class GerenciadorColetaBetasMcp:
                 )
                 for m in itens
             ],
-            promovidos_offline,
+            alvos_roteador,
         )
 
     def manipular_coleta(self, args: dict[str, Any]) -> dict[str, Any]:
@@ -343,7 +348,7 @@ class GerenciadorColetaBetasMcp:
                 self._cancelado = True
             if self._thread_worker is not None and self._thread_worker.is_alive():
                 self._aguardar_ate(2.0)
-            return self._montar_resposta_status()
+            return self._montar_resposta_status(propagar_erro=False)
 
         # acao == "iniciar"
         with self._lock:
@@ -363,7 +368,7 @@ class GerenciadorColetaBetasMcp:
         tamanho_lote_flush = max(1, int(args.get("tamanho_lote_flush", 10)))
         max_workers = max(1, int(args.get("max_workers", MAX_WORKERS_COLETA_PARALELA)))
 
-        selecionadas, promovidos_offline = self.servidor.despachante.executar(
+        selecionadas, alvos_roteador = self.servidor.despachante.executar(
             self._preparar_coleta_na_thread_qt,
             alvo_setor,
             escaladas_uids,
@@ -372,11 +377,10 @@ class GerenciadorColetaBetasMcp:
 
         with self._lock:
             self._cancelado = False
+            self._erro_coleta = None
             self._total_escaladas = len(selecionadas)
             self._escaladas_processadas = 0
             self._novos_candidatos = 0
-            self._novos_rejeitados = 0
-            self._auto_filtrados_promovidos = promovidos_offline
             self._ultima_escalada = ""
             self._fila_flushes.clear()
             if not selecionadas:
@@ -387,7 +391,7 @@ class GerenciadorColetaBetasMcp:
                 self._evento_finalizado.clear()
                 self._thread_worker = threading.Thread(
                     target=self._executar_worker,
-                    args=(selecionadas, tamanho_lote_flush, max_workers),
+                    args=(selecionadas, alvos_roteador, tamanho_lote_flush, max_workers),
                     daemon=True,
                 )
                 self._thread_worker.start()
@@ -404,7 +408,8 @@ def registrar_ferramentas_betas(
     extratores: Sequence[ExtratorBetaProtocolo] | None = None,
 ) -> GerenciadorColetaBetasMcp:
     """
-    Registra `aresta_coletar_betas` e `aresta_listar_betas_nao_scorados` no `ServidorMCP`.
+    Registra `aresta_coletar_betas`, `aresta_listar_betas_nao_scorados`, `aresta_pontuar_betas`,
+    `aresta_adicionar_betas_revisao` e `aresta_remover_betas` no `ServidorMCP`.
     """
     gerenciador = GerenciadorColetaBetasMcp(
         servidor=servidor,
@@ -521,8 +526,9 @@ def registrar_ferramentas_betas(
         nome="aresta_coletar_betas",
         descricao=(
             "Gerencia a coleta multi-fonte de candidatos a beta em background ('iniciar', "
-            "'status' ou 'cancelar') sem bloquear a UI, persistindo micro-lotes incrementalmente "
-            "em `curadoria_betas.conteudo` e retornando contadores de progresso."
+            "'status' ou 'cancelar') sem bloquear a UI, executando queries desacopladas "
+            "(`<via> <pico>` e `<via> <cidade>`), roteando URLs contra todas as vias do croqui "
+            "e persistindo micro-lotes incrementalmente em `curadoria_betas.conteudo`."
         ),
         esquema_entrada={
             "type": "object",
@@ -534,7 +540,7 @@ def registrar_ferramentas_betas(
                 },
                 "alvo_setor": {
                     "type": "string",
-                    "description": "Opcional: UID ou nome do setor para restringir a coleta.",
+                    "description": "Opcional: UID ou nome do setor para restringir a busca ativa.",
                 },
                 "escaladas_uids": {
                     "type": "array",
@@ -544,8 +550,9 @@ def registrar_ferramentas_betas(
                 "apenas_sem_coleta": {
                     "type": "boolean",
                     "description": (
-                        "Se True (padrão), coleta apenas escaladas que ainda não possuem "
-                        "entradas em curadoria_betas nem betas publicados."
+                        "Se True (padrão), coleta apenas escaladas sem betas publicados em "
+                        "`Escalada.betas` e sem candidatos pendentes (`betas_nao_scorados` ou "
+                        "`betas_nao_revisados`), re-crawleando vias com 0 resultados anteriores."
                     ),
                 },
                 "aguardar_segundos": {

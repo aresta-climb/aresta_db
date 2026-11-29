@@ -3,16 +3,18 @@
 
 """
 Extrator web de redes sociais e blogs via `ddgs` (Instagram, TikTok, Facebook e Web/Blogs),
-com exclusão de resultados do YouTube (tratados em extrator dedicado), filtragem de vias
-placeholder, contexto geográfico ampliado (Pico + Cidade + Croqui), blocklist de agregadores,
-extração leve de vídeos embutidos apenas em páginas BLOG aprovadas e auditoria de descartes.
+com queries duplas desacopladas (`<via> <pico>` e `<via> <cidade>`), exclusão de resultados
+do YouTube (tratados em extrator dedicado), filtragem de vias placeholder, contexto geográfico
+ampliado (Pico + Cidade + Croqui), fronteira estrita de tokens, desambiguação de setores,
+blocklist de agregadores e extração leve de vídeos embutidos em páginas BLOG aprovadas.
 """
 
 import re
 import threading
 import time
 import unicodedata
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from difflib import SequenceMatcher
 from typing import Any, cast
 from urllib.parse import parse_qs, urlparse
@@ -26,7 +28,7 @@ from coleta_de_betas.extratores.cliente_http_fake import (
     BuscadorWebProtocolo,
     ClienteHttpProtocolo,
 )
-from coleta_de_betas.extratores.deduplicador import normalizar_url
+from coleta_de_betas.extratores.deduplicador import chave_identidade_midia, normalizar_url
 
 BACKENDS_WEB_PADRAO: tuple[str, ...] = (
     "yahoo",
@@ -117,9 +119,6 @@ _PADRAO_PREFIXO_COMPLEXO = re.compile(
     r"^(?:complexo(?:\s+d[aeo]s?)?\s+)+",
     flags=re.IGNORECASE,
 )
-_PADRAO_PREFIXO_AUTO_FILTRADO = re.compile(
-    r"^\[Query:\s*[^|\]]+\|\s*Auto-filtrado:[^\]]+\]\s*(.*)$"
-)
 _PADRAO_EMBED_YOUTUBE = re.compile(
     r"(?:https?:)?//(?:www\.|m\.)?(?:youtube\.com/(?:embed/|watch\?v=|shorts/)|youtu\.be/)[A-Za-z0-9_-]{6,}",
     flags=re.IGNORECASE,
@@ -131,6 +130,21 @@ _PADRAO_EMBED_INSTAGRAM = re.compile(
 
 # Garante que o motor Yahoo do ddgs suporte tanto classes 'algo-sr' quanto 'relsrch' em desktop
 Yahoo.items_xpath = "//div[contains(@class, 'algo-sr') or contains(@class, 'relsrch')]"
+
+
+@dataclass(frozen=True)
+class ItemMidiaColetada:
+    """
+    Representa um item bruto de mídia descoberto a nível de URL antes do roteamento multi-via.
+    Quando `metadados_intrinsecos=True` (ex.: YouTube InnerTube), `titulo` e `descricao`
+    pertencem à própria mídia; quando `False` (ex.: SERP `ddgs`), pertencem ao card de busca.
+    """
+
+    url: str
+    titulo: str
+    descricao: str
+    fonte: beta_pb2.FonteMidia.Enum.ValueType
+    metadados_intrinsecos: bool = False
 
 
 def sanitizar_termo_busca(texto: str) -> str:
@@ -157,6 +171,12 @@ def _normalizar_texto(texto: str) -> str:
     return re.sub(r"\s+", " ", alfa).strip()
 
 
+def normalizar_tokens_texto(texto: str) -> list[str]:
+    """Retorna a sequência de tokens alfanuméricos normalizados (sem acentos e em minúsculas)."""
+    norm = _normalizar_texto(texto)
+    return norm.split() if norm else []
+
+
 def eh_nome_escalada_placeholder(nome_escalada: str) -> bool:
     """Retorna True se o nome da escalada for vazio ou um marcador genérico sem nome próprio."""
     norm = _normalizar_texto(sanitizar_termo_busca(nome_escalada))
@@ -172,45 +192,82 @@ def limpar_nome_pico_para_query(nome_pico: str) -> str:
     return sem_complexo or sanitizado
 
 
-def extrair_titulo_original_auto_filtrado(titulo: str) -> str | None:
-    """
-    Extrai o título original caso a mídia possua o prefixo `[Query: ... | Auto-filtrado: ...]`.
-    Retorna `None` quando não houver prefixo (indicando rejeição humana que não deve ser reavaliada).
-    """
-    match = _PADRAO_PREFIXO_AUTO_FILTRADO.match(titulo.strip())
-    if match is None:
-        return None
-    return match.group(1).strip()
+def _contem_subsequencia_tokens(lista_maior: Sequence[str], sub: Sequence[str]) -> bool:
+    n_sub = len(sub)
+    return bool(sub) and any(
+        list(lista_maior[i : i + n_sub]) == list(sub) for i in range(len(lista_maior) - n_sub + 1)
+    )
 
 
-def menciona_nome_via(texto: str, nome_via: str) -> bool:
+def mascarar_sequencia_tokens(palavras_texto: Sequence[str], sequencia: Sequence[str]) -> list[str]:
     """
-    Verifica se o texto menciona o nome da via com:
-    1. Substring normalizada direta;
-    2. Matching bidirecional de espaços colapsados ('Karren Glass' <-> 'Karrenglass');
-    3. Tolerância a pequenos typos (SequenceMatcher >= 0.86 em janelas de tokens).
+    Substitui ocorrências contíguas de `sequencia` em `palavras_texto` pelo marcador `'_'`,
+    preservando fronteira entre palavras vizinhas sem colapsá-las acidentalmente.
     """
-    via_norm = _normalizar_texto(sanitizar_termo_busca(nome_via))
-    texto_norm = _normalizar_texto(texto)
-    if not via_norm or not texto_norm:
+    n_seq = len(sequencia)
+    resultado: list[str] = []
+    idx = 0
+    seq_lista = list(sequencia)
+    while idx < len(palavras_texto):
+        if list(palavras_texto[idx : idx + n_seq]) == seq_lista:
+            resultado.append("_")
+            idx += n_seq
+        else:
+            resultado.append(palavras_texto[idx])
+            idx += 1
+    return resultado
+
+
+def _mascarar_setores_homonimos(
+    palavras_texto: list[str],
+    tokens_via: list[str],
+    nomes_setores: Iterable[str],
+) -> list[str]:
+    eh_homonimo_setor = False
+    for setor in nomes_setores:
+        tokens_setor = normalizar_tokens_texto(sanitizar_termo_busca(setor))
+        if _contem_subsequencia_tokens(tokens_setor, tokens_via):
+            eh_homonimo_setor = True
+            break
+    if not eh_homonimo_setor:
+        return palavras_texto
+    return mascarar_sequencia_tokens(palavras_texto, ["setor", *tokens_via])
+
+
+def tokens_mencionam_via(palavras_texto: Sequence[str], tokens_via: Sequence[str]) -> bool:
+    """
+    Avalia se `palavras_texto` menciona `tokens_via` respeitando estritamente fronteiras de
+    tokens inteiros (subsequência exata, colapso bidirecional de espaços ou janela de typo).
+    Marcadores `'_'` atuam como barreiras intransponíveis entre janelas.
+    """
+    if not palavras_texto or not tokens_via:
         return False
 
-    if via_norm in texto_norm:
+    if _contem_subsequencia_tokens(palavras_texto, tokens_via):
         return True
 
-    via_compacta = via_norm.replace(" ", "")
-    texto_compacto = texto_norm.replace(" ", "")
-    if len(via_compacta) >= 4 and via_compacta in texto_compacto:
-        return True
+    via_compacta = "".join(tokens_via)
+    n_via = len(tokens_via)
+
+    if len(via_compacta) >= 4:
+        tam_max_colapso = min(len(palavras_texto), n_via + 2)
+        for tam in range(1, tam_max_colapso + 1):
+            for idx in range(len(palavras_texto) - tam + 1):
+                fatia = palavras_texto[idx : idx + tam]
+                if "_" in fatia:
+                    continue
+                if "".join(fatia) == via_compacta:
+                    return True
 
     if len(via_compacta) >= 5:
-        palavras_texto = texto_norm.split()
-        n_via = len(via_norm.split())
         tam_min = max(1, n_via - 1)
         tam_max = min(len(palavras_texto), n_via + 1)
         for tam in range(tam_min, tam_max + 1):
             for idx in range(len(palavras_texto) - tam + 1):
-                janela_compacta = "".join(palavras_texto[idx : idx + tam])
+                fatia = palavras_texto[idx : idx + tam]
+                if "_" in fatia:
+                    continue
+                janela_compacta = "".join(fatia)
                 if abs(len(janela_compacta) - len(via_compacta)) > 2:
                     continue
                 ratio = SequenceMatcher(None, via_compacta, janela_compacta).ratio()
@@ -218,6 +275,22 @@ def menciona_nome_via(texto: str, nome_via: str) -> bool:
                     return True
 
     return False
+
+
+def menciona_nome_via(
+    texto: str,
+    nome_via: str,
+    nomes_setores: Iterable[str] = (),
+) -> bool:
+    """
+    Verifica se o texto menciona o nome da via respeitando fronteira estrita de tokens,
+    colapso bidirecional de espaços ('Karren Glass' <-> 'Karrenglass'), tolerância a typos
+    e desambiguação contra `'setor <nome>'` quando a via tiver nome homônimo a um setor.
+    """
+    tokens_via = normalizar_tokens_texto(sanitizar_termo_busca(nome_via))
+    palavras_texto = normalizar_tokens_texto(texto)
+    palavras_filtradas = _mascarar_setores_homonimos(palavras_texto, tokens_via, nomes_setores)
+    return tokens_mencionam_via(palavras_filtradas, tokens_via)
 
 
 def _extrair_tokens_contexto(valor: str) -> tuple[list[str], list[str]]:
@@ -366,7 +439,7 @@ def extrair_midias_embutidas_html(
 ) -> list[beta_pb2.CandidatoMidiaBeta]:
     """
     Extrai links de vídeos do YouTube e posts/reels do Instagram embutidos no HTML de
-    uma página de Blog já aprovada nos filtros de relevância.
+    uma página de Blog já aprovada nos filtros de relevância, deduplicando por identidade canônica.
     """
     urls_brutas = [
         *(
@@ -377,16 +450,17 @@ def extrair_midias_embutidas_html(
     ]
 
     candidatos: list[beta_pb2.CandidatoMidiaBeta] = []
-    urls_vistas: set[str] = set()
+    chaves_vistas: set[str] = set()
     titulo_limpo = titulo_pagina.strip() or url_pagina
 
     for url_bruta in urls_brutas:
         url_norm = normalizar_url(url_bruta)
-        if not url_norm or url_norm in urls_vistas:
+        chave = chave_identidade_midia(url_norm)
+        if not chave or chave in chaves_vistas:
             continue
         fonte = classificar_fonte_url(url_norm)
         assert fonte is not None
-        urls_vistas.add(url_norm)
+        chaves_vistas.add(chave)
 
         cand = beta_pb2.CandidatoMidiaBeta()
         cand.midia.url = url_norm
@@ -486,30 +560,40 @@ class _BuscadorDuckDuckGoPadrao:
         raise ultimo_erro
 
 
-def montar_base_query_geografica(
+def montar_bases_queries_geograficas(
     nome_escalada: str,
     nome_pico: str = "",
     cidade: str = "",
-) -> str:
+) -> list[str]:
     """
-    Constrói os termos base compartilhados entre extratores combinando via sanitizada,
-    pico sem prefixo 'Complexo' e cidade (sem duplicação quando já contida no pico).
+    Constrói a lista de bases geográficas desacopladas para busca:
+    1. `<via_limpa> <pico_limpo>` (quando houver nome de pico);
+    2. `<via_limpa> <cidade_limpa>` (adicionada sempre que `cidade` existir e não estiver
+       contida no nome do pico, evitando diluir o ranking ao concatenar pico + cidade juntos);
+    3. `[<via_limpa>]` quando nem pico nem cidade forem informados.
     """
     via_limpa = sanitizar_termo_busca(nome_escalada)
     pico_limpo = limpar_nome_pico_para_query(nome_pico)
     cidade_limpa = sanitizar_termo_busca(cidade)
-    partes = [p for p in (via_limpa, pico_limpo) if p]
-    if cidade_limpa and _normalizar_texto(cidade_limpa) not in _normalizar_texto(pico_limpo):
-        partes.append(cidade_limpa)
-    return " ".join(partes)
+
+    bases: list[str] = []
+    if pico_limpo:
+        bases.append(f"{via_limpa} {pico_limpo}".strip())
+    if cidade_limpa and (
+        not pico_limpo or _normalizar_texto(cidade_limpa) not in _normalizar_texto(pico_limpo)
+    ):
+        bases.append(f"{via_limpa} {cidade_limpa}".strip())
+    if not bases:
+        bases.append(via_limpa)
+    return bases
 
 
 class ExtratorBlog:
     """
-    Extrator web de redes sociais e blogs via `ddgs` que executa 4 queries identificadas
-    (Instagram, TikTok, Facebook e Geral), ignora URLs do YouTube na SERP, aplica filtros
-    de precisão com contexto local (`Pico.cidade` e `Croqui.nome`), extrai embeds de blogs
-    aprovados e registra descartes auditáveis em `betas_rejeitados`.
+    Extrator web de redes sociais e blogs via `ddgs` que executa as 4 frentes
+    (Instagram, TikTok, Facebook e Geral) para cada base geográfica desacoplada
+    (`<via> <pico>` e `<via> <cidade>`), ignora URLs do YouTube na SERP, expõe coleta
+    bruta a nível de URL (`coletar_itens_brutos`) e extrai embeds de blogs aprovados 1x por URL.
     """
 
     def __init__(
@@ -535,17 +619,21 @@ class ExtratorBlog:
         cidade: str = "",
     ) -> list[tuple[str, str]]:
         """
-        Retorna as 4 queries identificadas (origem, query) omitindo YouTube e nome do setor:
-        instagram, tiktok, facebook e geral.
+        Retorna as queries identificadas `(origem, query)` para cada base geográfica
+        desacoplada (`<via> <pico>` e `<via> <cidade>`), omitindo YouTube e nome do setor.
         """
-        base_geo = montar_base_query_geografica(nome_escalada, nome_pico, cidade)
-        base = f"{base_geo} escalada".strip()
-        return [
-            ("instagram", f"{base} site:instagram.com"),
-            ("tiktok", f"{base} site:tiktok.com"),
-            ("facebook", f"{base} site:facebook.com"),
-            ("geral", base),
-        ]
+        queries: list[tuple[str, str]] = []
+        for base_geo in montar_bases_queries_geograficas(nome_escalada, nome_pico, cidade):
+            base = f"{base_geo} escalada".strip()
+            queries.extend(
+                [
+                    ("instagram", f"{base} site:instagram.com"),
+                    ("tiktok", f"{base} site:tiktok.com"),
+                    ("facebook", f"{base} site:facebook.com"),
+                    ("geral", base),
+                ]
+            )
+        return queries
 
     def montar_query(
         self,
@@ -554,17 +642,16 @@ class ExtratorBlog:
         nome_pico: str = "",
         cidade: str = "",
     ) -> str:
-        """Retorna a query geral sanitizada (sem o nome do setor)."""
+        """Retorna a primeira query geral sanitizada (`<via> <pico> escalada`)."""
         _ = nome_setor
-        return self.montar_queries_identificadas(nome_escalada, nome_pico, cidade)[-1][1]
+        base_primaria = montar_bases_queries_geograficas(nome_escalada, nome_pico, cidade)[0]
+        return f"{base_primaria} escalada".strip()
 
-    def _coletar_embeds_blog_aprovado(
+    def extrair_embeds_de_blog(
         self,
         url_blog: str,
         titulo_base: str,
-        candidatos_por_url: dict[str, beta_pb2.CandidatoMidiaBeta],
-        rejeitados_por_url: dict[str, beta_pb2.MidiaBeta],
-    ) -> None:
+    ) -> list[beta_pb2.CandidatoMidiaBeta]:
         """
         Busca o HTML de uma página `FonteMidia.BLOG` já aprovada nos filtros para recuperar
         vídeos embutidos de YouTube/Instagram. Falhas de rede de terceiros são toleradas sem
@@ -573,134 +660,73 @@ class ExtratorBlog:
         try:
             resposta = self._cliente_http.get(url_blog, timeout=6)
         except Exception:
-            return
+            return []
         if resposta.status_code != 200 or not resposta.text:
-            return
-
-        for cand_embed in extrair_midias_embutidas_html(
+            return []
+        return extrair_midias_embutidas_html(
             resposta.text,
             titulo_pagina=titulo_base,
             url_pagina=url_blog,
-        ):
-            chave_emb = normalizar_url(cand_embed.midia.url)
-            if not chave_emb or chave_emb in candidatos_por_url:
-                continue
-            rejeitados_por_url.pop(chave_emb, None)
-            candidatos_por_url[chave_emb] = cand_embed
+        )
 
-    def buscar_com_rejeitados(
+    def coletar_itens_brutos(
         self,
         nome_escalada: str,
         nome_setor: str = "",
         nome_pico: str = "",
         max_resultados: int = 8,
         cidade: str = "",
-        nome_croqui: str = "",
-    ) -> tuple[list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]:
+    ) -> list[ItemMidiaColetada]:
         """
-        Executa as 4 queries identificadas para a escalada e retorna
-        (candidatos_aprovados_para_avaliacao, midias_auto_rejeitadas_com_motivo).
+        Executa as queries de busca para a escalada e retorna todos os itens brutos de mídia
+        a nível de URL (já descartando links vazios, YouTube, perfis sem post e blocklist),
+        permitindo roteamento global contra todas as vias do croqui.
         """
         _ = nome_setor
         if eh_nome_escalada_placeholder(nome_escalada):
-            return [], []
+            return []
 
-        queries = self.montar_queries_identificadas(nome_escalada, nome_pico, cidade)
+        itens_coletados: list[ItemMidiaColetada] = []
+        vistos: set[tuple[str, str, str]] = set()
 
-        candidatos_por_url: dict[str, beta_pb2.CandidatoMidiaBeta] = {}
-        rejeitados_por_url: dict[str, beta_pb2.MidiaBeta] = {}
-
-        for origem, query in queries:
+        for _origem, query in self.montar_queries_identificadas(nome_escalada, nome_pico, cidade):
             try:
                 resultados_busca = self._buscador.buscar_texto(
                     query,
                     max_resultados=max_resultados,
                 )
             except Exception as e:
-                raise RuntimeError(f"Erro na busca de blogs: {e}")
+                raise RuntimeError(f"Erro na busca de blogs: {e}") from e
 
             for item in resultados_busca:
                 link = item.get("href", "").strip()
                 if not link:
                     continue
-
                 fonte = classificar_fonte_url(link)
-                if fonte == beta_pb2.FonteMidia.YOUTUBE:
+                if fonte is None or fonte == beta_pb2.FonteMidia.YOUTUBE:
+                    continue
+                if eh_url_bloqueada(link):
                     continue
 
-                chave_url = normalizar_url(link) or link
-                if chave_url in candidatos_por_url:
-                    continue
-
+                url_norm = normalizar_url(link)
                 titulo_busca = item.get("title", "").strip()
                 body_busca = item.get("body", "").strip()
-                titulo_base = titulo_busca or link
-
-                if eh_url_bloqueada(link):
-                    if chave_url not in rejeitados_por_url:
-                        fonte_bloq = fonte or beta_pb2.FonteMidia.BLOG
-                        rejeitados_por_url[chave_url] = beta_pb2.MidiaBeta(
-                            url=link,
-                            titulo=(
-                                f"[Query: {origem} | Auto-filtrado: domínio bloqueado] "
-                                f"{titulo_base}"
-                            ),
-                            fonte=fonte_bloq,
-                        )
+                assinatura = (url_norm, titulo_busca, body_busca)
+                if assinatura in vistos:
                     continue
+                vistos.add(assinatura)
 
-                if fonte is None:
-                    continue
-
-                texto_completo = f"{titulo_busca} {body_busca} {link}"
-
-                if not menciona_nome_via(texto_completo, nome_escalada):
-                    if chave_url not in rejeitados_por_url:
-                        rejeitados_por_url[chave_url] = beta_pb2.MidiaBeta(
-                            url=link,
-                            titulo=(
-                                f"[Query: {origem} | Auto-filtrado: sem menção à via] {titulo_base}"
-                            ),
-                            fonte=fonte,
-                        )
-                    continue
-
-                if not menciona_contexto_local(
-                    texto_completo,
-                    nome_pico=nome_pico,
-                    cidade=cidade,
-                    nome_croqui=nome_croqui,
-                ):
-                    if chave_url not in rejeitados_por_url:
-                        rejeitados_por_url[chave_url] = beta_pb2.MidiaBeta(
-                            url=link,
-                            titulo=(
-                                f"[Query: {origem} | Auto-filtrado: sem menção ao pico] "
-                                f"{titulo_base}"
-                            ),
-                            fonte=fonte,
-                        )
-                    continue
-
-                rejeitados_por_url.pop(chave_url, None)
-                candidato = beta_pb2.CandidatoMidiaBeta()
-                candidato.midia.url = link
-                candidato.midia.titulo = titulo_busca
-                candidato.midia.fonte = fonte
-                candidato.match_nome_no_snippet = True
-                if body_busca:
-                    candidato.snippets.append(body_busca)
-                candidatos_por_url[chave_url] = candidato
-
-                if fonte == beta_pb2.FonteMidia.BLOG:
-                    self._coletar_embeds_blog_aprovado(
-                        link,
-                        titulo_base,
-                        candidatos_por_url,
-                        rejeitados_por_url,
+                itens_coletados.append(
+                    ItemMidiaColetada(
+                        url=url_norm,
+                        titulo=titulo_busca,
+                        descricao=body_busca,
+                        fonte=fonte,
+                        metadados_intrinsecos=False,
                     )
+                )
 
-        return list(candidatos_por_url.values()), list(rejeitados_por_url.values())
+        return itens_coletados
 
     def buscar(
         self,
@@ -710,14 +736,59 @@ class ExtratorBlog:
         max_resultados: int = 8,
         cidade: str = "",
         nome_croqui: str = "",
+        nomes_setores: Iterable[str] = (),
     ) -> list[beta_pb2.CandidatoMidiaBeta]:
-        """Executa a busca para a escalada e retorna a lista de candidatos aprovados."""
-        candidatos, _ = self.buscar_com_rejeitados(
+        """Executa a busca para a escalada e retorna a lista deduplicada de candidatos aprovados."""
+        itens_brutos = self.coletar_itens_brutos(
             nome_escalada=nome_escalada,
             nome_setor=nome_setor,
             nome_pico=nome_pico,
             max_resultados=max_resultados,
             cidade=cidade,
-            nome_croqui=nome_croqui,
         )
-        return candidatos
+
+        candidatos_por_chave: dict[str, beta_pb2.CandidatoMidiaBeta] = {}
+        blogs_inspecionados: set[str] = set()
+
+        for item in itens_brutos:
+            texto_completo = f"{item.titulo} {item.descricao} {item.url}"
+            if not menciona_nome_via(
+                texto_completo,
+                nome_escalada,
+                nomes_setores=nomes_setores,
+            ):
+                continue
+            if not menciona_contexto_local(
+                texto_completo,
+                nome_pico=nome_pico,
+                cidade=cidade,
+                nome_croqui=nome_croqui,
+            ):
+                continue
+
+            chave = chave_identidade_midia(item.url)
+            if chave not in candidatos_por_chave:
+                cand = beta_pb2.CandidatoMidiaBeta()
+                cand.midia.url = item.url
+                cand.midia.titulo = item.titulo
+                cand.midia.fonte = item.fonte
+                cand.match_nome_no_snippet = True
+                if item.descricao:
+                    cand.snippets.append(item.descricao)
+                candidatos_por_chave[chave] = cand
+            else:
+                existente = candidatos_por_chave[chave]
+                if not existente.midia.titulo and item.titulo:
+                    existente.midia.titulo = item.titulo
+                if item.descricao and item.descricao not in existente.snippets:
+                    existente.snippets.append(item.descricao)
+
+            if item.fonte == beta_pb2.FonteMidia.BLOG and chave not in blogs_inspecionados:
+                blogs_inspecionados.add(chave)
+                titulo_base = item.titulo or item.url
+                for cand_embed in self.extrair_embeds_de_blog(item.url, titulo_base):
+                    chave_emb = chave_identidade_midia(cand_embed.midia.url)
+                    if chave_emb not in candidatos_por_chave:
+                        candidatos_por_chave[chave_emb] = cand_embed
+
+        return list(candidatos_por_chave.values())

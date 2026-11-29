@@ -3,15 +3,14 @@
 
 """
 Wizard / Diálogo de coleta de betas multi-fonte em background (QThread) com processamento
-paralelo de escaladas via ThreadPoolExecutor, auditoria de descartes em betas_rejeitados
-e ciclo de botões Iniciar Coleta -> Cancelar Coleta (com confirmação) -> Finalizar.
+paralelo de escaladas via ThreadPoolExecutor, roteamento multi-via contra todo o croqui
+(`RoteadorMidiasCroqui`) e ciclo de botões Iniciar Coleta -> Cancelar Coleta -> Finalizar.
 """
 
-import inspect
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
@@ -28,7 +27,16 @@ from PySide6.QtWidgets import (
 )
 
 from aresta_api.proto.generated import beta_pb2
-from coleta_de_betas.extratores.deduplicador import deduplicar_midias, normalizar_url
+from coleta_de_betas.extratores.blog import eh_nome_escalada_placeholder
+from coleta_de_betas.extratores.deduplicador import (
+    chave_identidade_midia,
+    obter_urls_conhecidas_escalada,
+)
+from coleta_de_betas.extratores.roteador_croqui import (
+    AlvoEscaladaRoteador,
+    RoteadorMidiasCroqui,
+    coletar_itens_de_extrator,
+)
 
 MAX_WORKERS_COLETA_PARALELA = 4
 
@@ -56,35 +64,6 @@ class InfoEscaladaColeta:
     ja_possui_coleta: bool = False
 
 
-def invocar_extrator_betas(
-    extrator: Any,
-    info: InfoEscaladaColeta,
-) -> tuple[list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]:
-    """
-    Invoca `buscar_com_rejeitados` (ou `buscar`) no extrator propagando `cidade` e `nome_croqui`
-    quando suportados pela assinatura do extrator.
-    """
-    usar_com_rejeitados = hasattr(extrator, "buscar_com_rejeitados")
-    fn = extrator.buscar_com_rejeitados if usar_com_rejeitados else extrator.buscar
-    params = inspect.signature(fn).parameters
-    kwargs: dict[str, Any] = {
-        "nome_escalada": info.nome_escalada,
-        "nome_setor": info.nome_setor,
-        "nome_pico": info.nome_pico,
-    }
-    if "cidade" in params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
-        kwargs["cidade"] = info.cidade
-    if "nome_croqui" in params or any(
-        p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
-    ):
-        kwargs["nome_croqui"] = info.nome_croqui
-
-    if usar_com_rejeitados:
-        res_cands, res_rejs = fn(**kwargs)
-        return list(res_cands), list(res_rejs)
-    return list(fn(**kwargs)), []
-
-
 def _obter_nome_escalada(esc: Any) -> str:
     for campo in (
         "via_esportiva",
@@ -101,16 +80,10 @@ def _obter_nome_escalada(esc: Any) -> str:
     return ""
 
 
-def extrair_escaladas_do_croqui(croqui: Any) -> list[InfoEscaladaColeta]:
-    """Percorre todos os picos, setores e grupos do croqui e extrai os metadados de cada escalada."""
-    nome_croqui = str(getattr(croqui, "nome", "") or "").strip()
-    uids_com_curadoria: set[str] = set()
-    cur_conteudo = getattr(getattr(croqui, "curadoria_betas", None), "conteudo", None)
-    for ent in getattr(cur_conteudo, "escaladas", []):
-        if ent.betas_nao_scorados or ent.betas_nao_revisados or ent.betas_rejeitados:
-            uids_com_curadoria.add(ent.escalada_uid)
-
-    resultado: list[InfoEscaladaColeta] = []
+def _iterar_escaladas_brutas_do_croqui(
+    croqui: Any,
+) -> Iterator[tuple[Any, str, str, str, str, str]]:
+    """Itera sobre `(esc, uid, nome_esc, nome_setor, nome_pico, cidade)` de todas as vias com nome."""
     for pico in getattr(croqui, "picos", []):
         nome_pico = str(getattr(pico, "nome", "") or "").strip()
         cidade = str(getattr(pico, "cidade", "") or "").strip()
@@ -125,20 +98,84 @@ def extrair_escaladas_do_croqui(croqui: Any) -> list[InfoEscaladaColeta]:
                 for esc in getattr(setor, "escaladas", []):
                     uid = str(getattr(esc, "uid", "") or "").strip()
                     nome_esc = _obter_nome_escalada(esc)
-                    if uid and nome_esc:
-                        ja_coletada = bool(getattr(esc, "betas", [])) or (uid in uids_com_curadoria)
-                        resultado.append(
-                            InfoEscaladaColeta(
-                                escalada_uid=uid,
-                                nome_escalada=nome_esc,
-                                nome_setor=nome_setor,
-                                nome_pico=nome_pico,
-                                cidade=cidade,
-                                nome_croqui=nome_croqui,
-                                ja_possui_coleta=ja_coletada,
-                            )
-                        )
+                    if uid and nome_esc and not eh_nome_escalada_placeholder(nome_esc):
+                        yield esc, uid, nome_esc, nome_setor, nome_pico, cidade
+
+
+def extrair_escaladas_do_croqui(croqui: Any) -> list[InfoEscaladaColeta]:
+    """
+    Percorre todos os picos, setores e grupos do croqui e extrai os metadados das escaladas
+    não-placeholder. Considera `ja_possui_coleta=True` apenas quando a escalada já possui betas
+    aprovados (`betas`) ou candidatos pendentes (`betas_nao_scorados` ou `betas_nao_revisados`),
+    permitindo re-crawlear vias com 0 resultados anteriores mesmo se houver rejeições manuais.
+    """
+    nome_croqui = str(getattr(croqui, "nome", "") or "").strip()
+    uids_com_candidatos_pendentes: set[str] = set()
+    cur_conteudo = getattr(getattr(croqui, "curadoria_betas", None), "conteudo", None)
+    for ent in getattr(cur_conteudo, "escaladas", []):
+        if ent.betas_nao_scorados or ent.betas_nao_revisados:
+            uids_com_candidatos_pendentes.add(ent.escalada_uid)
+
+    resultado: list[InfoEscaladaColeta] = []
+    for esc, uid, nome_esc, nome_setor, nome_pico, cidade in _iterar_escaladas_brutas_do_croqui(
+        croqui
+    ):
+        ja_coletada = bool(getattr(esc, "betas", [])) or (uid in uids_com_candidatos_pendentes)
+        resultado.append(
+            InfoEscaladaColeta(
+                escalada_uid=uid,
+                nome_escalada=nome_esc,
+                nome_setor=nome_setor,
+                nome_pico=nome_pico,
+                cidade=cidade,
+                nome_croqui=nome_croqui,
+                ja_possui_coleta=ja_coletada,
+            )
+        )
     return resultado
+
+
+def construir_alvos_roteador_do_croqui(croqui: Any) -> list[AlvoEscaladaRoteador]:
+    """
+    Constrói a lista completa de `AlvoEscaladaRoteador` de todas as escaladas não-placeholder
+    do croqui, populando `chaves_conhecidas` com as identidades já presentes nas 4 listas
+    (incluindo `betas_rejeitados` humanos como blocklist por via).
+    """
+    nome_croqui = str(getattr(croqui, "nome", "") or "").strip()
+    cur_conteudo = getattr(getattr(croqui, "curadoria_betas", None), "conteudo", None)
+    cur_por_uid = {ent.escalada_uid: ent for ent in getattr(cur_conteudo, "escaladas", [])}
+
+    alvos: list[AlvoEscaladaRoteador] = []
+    for esc, uid, nome_esc, nome_setor, nome_pico, cidade in _iterar_escaladas_brutas_do_croqui(
+        croqui
+    ):
+        chaves = frozenset(
+            chave_identidade_midia(u)
+            for u in obter_urls_conhecidas_escalada(esc, cur_por_uid.get(uid))
+        )
+        alvos.append(
+            AlvoEscaladaRoteador(
+                escalada_uid=uid,
+                nome_escalada=nome_esc,
+                nome_setor=nome_setor,
+                nome_pico=nome_pico,
+                cidade=cidade,
+                nome_croqui=nome_croqui,
+                chaves_conhecidas=chaves,
+            )
+        )
+    return alvos
+
+
+def obter_extrator_embeds_blog(
+    extratores: Sequence[Any],
+) -> Callable[[str, str], Sequence[beta_pb2.CandidatoMidiaBeta]] | None:
+    """Retorna o callback `extrair_embeds_de_blog` do primeiro extrator compatível, se houver."""
+    for extrator in extratores:
+        metodo = getattr(extrator, "extrair_embeds_de_blog", None)
+        if callable(metodo):
+            return cast(Callable[[str, str], Sequence[beta_pb2.CandidatoMidiaBeta]], metodo)
+    return None
 
 
 def criar_extratores_padrao() -> list[ExtratorBetaProtocolo]:
@@ -154,8 +191,9 @@ def criar_extratores_padrao() -> list[ExtratorBetaProtocolo]:
 
 class WorkerColetaBetas(QThread):
     """
-    Worker em background (QThread) que executa os extratores de rede e deduplicação
-    em paralelo (ThreadPoolExecutor) para as escaladas selecionadas sem bloquear a GUI.
+    Worker em background (QThread) que executa os extratores de rede em paralelo
+    (ThreadPoolExecutor) e roteia todas as URLs descobertas contra todas as vias
+    não-placeholder do croqui via `RoteadorMidiasCroqui`, falhando explicitamente em erros.
     """
 
     progresso_alterado = Signal(int, int, str)
@@ -166,14 +204,30 @@ class WorkerColetaBetas(QThread):
         escaladas: Sequence[InfoEscaladaColeta],
         extratores: Sequence[ExtratorBetaProtocolo],
         max_workers: int = MAX_WORKERS_COLETA_PARALELA,
+        alvos_roteador: Sequence[AlvoEscaladaRoteador] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.escaladas = list(escaladas)
         self.extratores = list(extratores)
         self.max_workers = max(1, int(max_workers))
+        self.alvos_roteador: list[AlvoEscaladaRoteador] = (
+            list(alvos_roteador)
+            if alvos_roteador is not None
+            else [
+                AlvoEscaladaRoteador(
+                    escalada_uid=i.escalada_uid,
+                    nome_escalada=i.nome_escalada,
+                    nome_setor=i.nome_setor,
+                    nome_pico=i.nome_pico,
+                    cidade=i.cidade,
+                    nome_croqui=i.nome_croqui,
+                )
+                for i in self.escaladas
+            ]
+        )
         self._cancelado = False
-        self.rejeitados_por_uid: dict[str, list[beta_pb2.MidiaBeta]] = {}
+        self.erro_fatal: str | None = None
 
     def solicitar_cancelamento(self) -> None:
         """Sinaliza cancelamento cooperativo imediato para interromper o loop de busca."""
@@ -183,98 +237,70 @@ class WorkerColetaBetas(QThread):
         """Retorna True se o cancelamento cooperativo foi solicitado."""
         return self._cancelado
 
-    def _coletar_escalada(
-        self, info: InfoEscaladaColeta
-    ) -> tuple[list[beta_pb2.CandidatoMidiaBeta], list[beta_pb2.MidiaBeta]]:
-        if self._cancelado:
-            return [], []
-
-        listas_brutas: list[list[beta_pb2.CandidatoMidiaBeta]] = []
-        rejeitados_brutos: list[beta_pb2.MidiaBeta] = []
-
+    def _coletar_escalada(self, info: InfoEscaladaColeta, roteador: RoteadorMidiasCroqui) -> None:
         for extrator in self.extratores:
             if self._cancelado:
-                break
-            try:
-                res_cands, res_rejs = invocar_extrator_betas(extrator, info)
-                listas_brutas.append(res_cands)
-                rejeitados_brutos.extend(res_rejs)
-            except Exception:
-                continue
-
-        candidatos_dedup = deduplicar_midias(listas_brutas)
-        urls_aprovadas = {normalizar_url(c.midia.url) for c in candidatos_dedup if c.midia.url}
-        rejeitados_dedup: list[beta_pb2.MidiaBeta] = []
-        urls_rej_vistas: set[str] = set()
-        for midia_rej in rejeitados_brutos:
-            url_norm = normalizar_url(midia_rej.url)
-            if not url_norm or url_norm in urls_aprovadas or url_norm in urls_rej_vistas:
-                continue
-            urls_rej_vistas.add(url_norm)
-            copia_rej = beta_pb2.MidiaBeta()
-            copia_rej.CopyFrom(midia_rej)
-            copia_rej.url = url_norm
-            rejeitados_dedup.append(copia_rej)
-
-        return candidatos_dedup, rejeitados_dedup
+                return
+            itens = coletar_itens_de_extrator(extrator, info)
+            if self._cancelado:
+                return
+            roteador.registrar_itens(itens)
 
     def run(self) -> None:
-        """Executa a coleta paralela e deduplicação em memória emitindo sinais para a thread principal."""
-        self.rejeitados_por_uid.clear()
+        """Executa a coleta paralela e o roteamento em memória emitindo sinais para a UI."""
+        self.erro_fatal = None
         total = len(self.escaladas)
         if total == 0 or self._cancelado:
             self.concluido.emit([], self._cancelado)
             return
 
-        ordem_uid = {info.escalada_uid: pos for pos, info in enumerate(self.escaladas)}
-        resultados_coletados: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]] = []
+        roteador = RoteadorMidiasCroqui(
+            self.alvos_roteador,
+            extrator_embeds_blog=obter_extrator_embeds_blog(self.extratores),
+        )
 
-        if self.max_workers == 1 or total == 1:
-            for idx, info in enumerate(self.escaladas, start=1):
-                if self._cancelado:
-                    break
-                cands, rejs = self._coletar_escalada(info)
-                if cands:
-                    resultados_coletados.append((info.escalada_uid, cands))
-                if rejs:
-                    self.rejeitados_por_uid[info.escalada_uid] = rejs
-                self.progresso_alterado.emit(idx, total, info.nome_escalada)
-                if self._cancelado:
-                    break
-        else:
-            concluidas = 0
-            with ThreadPoolExecutor(max_workers=min(self.max_workers, total)) as executor:
-                futuros = {
-                    executor.submit(self._coletar_escalada, info): info for info in self.escaladas
-                }
-                for futuro in as_completed(futuros):
+        try:
+            if self.max_workers == 1 or total == 1:
+                for idx, info in enumerate(self.escaladas, start=1):
+                    self._coletar_escalada(info, roteador)
+                    self.progresso_alterado.emit(idx, total, info.nome_escalada)
                     if self._cancelado:
+                        break
+            else:
+                concluidas = 0
+                with ThreadPoolExecutor(max_workers=min(self.max_workers, total)) as executor:
+                    futuros = {
+                        executor.submit(self._coletar_escalada, info, roteador): info
+                        for info in self.escaladas
+                    }
+                    try:
+                        for futuro in as_completed(futuros):
+                            info = futuros[futuro]
+                            futuro.result()
+                            concluidas += 1
+                            self.progresso_alterado.emit(concluidas, total, info.nome_escalada)
+                            if self._cancelado:
+                                for f_rest in futuros:
+                                    f_rest.cancel()
+                                break
+                    except Exception:
+                        self._cancelado = True
                         for f_rest in futuros:
                             f_rest.cancel()
-                        break
-                    info = futuros[futuro]
-                    cands, rejs = futuro.result()
-                    if cands:
-                        resultados_coletados.append((info.escalada_uid, cands))
-                    if rejs:
-                        self.rejeitados_por_uid[info.escalada_uid] = rejs
-                    concluidas += 1
-                    self.progresso_alterado.emit(concluidas, total, info.nome_escalada)
-                    if self._cancelado:
-                        for f_rest in futuros:
-                            f_rest.cancel()
-                        break
+                        raise
+        except Exception as exc:
+            self.erro_fatal = str(exc) or type(exc).__name__
 
-        resultados_coletados.sort(key=lambda par: ordem_uid.get(par[0], 0))
+        resultados_coletados = roteador.drenar_novos_candidatos()
         self.concluido.emit(resultados_coletados, self._cancelado)
 
 
 class DialogoColetarBetas(QDialog):
     """
     Wizard modal para selecionar escaladas do croqui, executar a busca multi-fonte
-    em background via WorkerColetaBetas(QThread) com paralelismo e barra de progresso,
-    e injetar os novos candidatos em betas_nao_scorados e auto-filtrados em betas_rejeitados
-    via CroquiController.
+    em background via WorkerColetaBetas(QThread) com paralelismo, barra de progresso e
+    roteamento multi-via, e injetar os novos candidatos em `betas_nao_scorados` via
+    `CroquiController` sem poluir `betas_rejeitados` com auto-filtrados.
     """
 
     def __init__(
@@ -305,7 +331,7 @@ class DialogoColetarBetas(QDialog):
 
         lbl_intro = QLabel(
             "Selecione as escaladas para buscar candidatos de beta (Instagram, YouTube, TikTok, Facebook e Blogs).\n"
-            "URLs já aprovadas, pendentes ou rejeitadas serão ignoradas automaticamente."
+            "Mídias válidas encontradas são aproveitadas para todas as vias do croqui; URLs já conhecidas são ignoradas."
         )
         lbl_intro.setWordWrap(True)
         layout.addWidget(lbl_intro)
@@ -338,7 +364,7 @@ class DialogoColetarBetas(QDialog):
             self.layout_escaladas.addWidget(cb)
 
         self.chk_apenas_sem_coleta = QCheckBox(
-            "Ignorar na busca web escaladas que já possuem coleta"
+            "Ignorar na busca web escaladas que já possuem betas ou candidatos"
         )
         self.chk_apenas_sem_coleta.setChecked(False)
         layout.addWidget(self.chk_apenas_sem_coleta)
@@ -438,47 +464,29 @@ class DialogoColetarBetas(QDialog):
             if self.checkboxes_por_uid[info.escalada_uid].isChecked()
         ]
 
-    def _preparar_alvos_e_reavaliar_offline(
+    def _filtrar_alvos_rede(
         self, selecionadas: Sequence[InfoEscaladaColeta]
-    ) -> tuple[list[InfoEscaladaColeta], int]:
-        uids_selecionados = [i.escalada_uid for i in selecionadas]
-        promovidos_offline = 0
-        if hasattr(self.controller, "reavaliar_betas_auto_filtrados"):
-            promovidos_offline = int(
-                self.controller.reavaliar_betas_auto_filtrados(uids_selecionados)
-            )
-        alvos_rede = (
-            [i for i in selecionadas if not i.ja_possui_coleta]
-            if self.chk_apenas_sem_coleta.isChecked()
-            else list(selecionadas)
-        )
-        return alvos_rede, promovidos_offline
+    ) -> list[InfoEscaladaColeta]:
+        if self.chk_apenas_sem_coleta.isChecked():
+            return [i for i in selecionadas if not i.ja_possui_coleta]
+        return list(selecionadas)
 
     def _aplicar_lote_coletado(
         self,
         resultados_por_uid: Sequence[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]],
-        rejeitados_por_uid: dict[str, list[beta_pb2.MidiaBeta]] | None = None,
-    ) -> tuple[int, int]:
-        rejeitados_map = rejeitados_por_uid or {}
-        if not resultados_por_uid and not rejeitados_map:
-            return 0, 0
+    ) -> int:
+        if not resultados_por_uid:
+            return 0
         total_adicionados = 0
-        total_rejeitados = 0
         self.controller.iniciar_grupo_undo("Coletar Betas")
         try:
-            for escalada_uid, candidatos_dedup in resultados_por_uid:
-                if candidatos_dedup:
-                    total_adicionados += self.controller.adicionar_candidatos_nao_scorados(
-                        escalada_uid, candidatos_dedup
-                    )
-            for escalada_uid, midias_rej in rejeitados_map.items():
-                if midias_rej and hasattr(self.controller, "adicionar_betas_rejeitados_lote"):
-                    total_rejeitados += self.controller.adicionar_betas_rejeitados_lote(
-                        escalada_uid, midias_rej
-                    )
+            for escalada_uid, candidatos in resultados_por_uid:
+                total_adicionados += self.controller.adicionar_candidatos_nao_scorados(
+                    escalada_uid, candidatos
+                )
         finally:
             self.controller.finalizar_grupo_undo()
-        return total_adicionados, total_rejeitados
+        return total_adicionados
 
     def iniciar_coleta_assincrona(self) -> None:
         """Dispara a coleta em uma QThread de background mantendo a interface responsiva."""
@@ -488,14 +496,11 @@ class DialogoColetarBetas(QDialog):
         if not selecionadas or self.cancelado:
             return
 
-        alvos_rede, promovidos_offline = self._preparar_alvos_e_reavaliar_offline(selecionadas)
-        self._promovidos_offline_sessao = promovidos_offline
+        alvos_rede = self._filtrar_alvos_rede(selecionadas)
         if not alvos_rede:
             self.barra_progresso.setMaximum(1)
             self.barra_progresso.setValue(1)
-            self.label_progresso.setText(
-                f"Coleta concluída: {promovidos_offline} candidato(s) resgatado(s) dos filtros."
-            )
+            self.label_progresso.setText("Coleta concluída: nenhuma escalada pendente de busca.")
             self._definir_estado_botoes("concluido")
             return
 
@@ -503,9 +508,11 @@ class DialogoColetarBetas(QDialog):
         self.barra_progresso.setValue(0)
         self._definir_estado_botoes("coletando")
 
+        alvos_roteador = construir_alvos_roteador_do_croqui(self.model.obter_croqui_readonly())
         worker = WorkerColetaBetas(
             escaladas=alvos_rede,
             extratores=self.extratores,
+            alvos_roteador=alvos_roteador,
             parent=self,
         )
         self.worker_ativo = worker
@@ -522,27 +529,20 @@ class DialogoColetarBetas(QDialog):
         resultados_por_uid: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]],
         foi_cancelado: bool,
     ) -> None:
-        rejeitados_map = (
-            dict(self.worker_ativo.rejeitados_por_uid) if self.worker_ativo is not None else {}
-        )
-        total_adicionados, total_rejeitados = self._aplicar_lote_coletado(
-            resultados_por_uid, rejeitados_map
-        )
-        total_geral = total_adicionados + int(getattr(self, "_promovidos_offline_sessao", 0))
-        if not foi_cancelado and not self.cancelado:
+        erro_fatal = self.worker_ativo.erro_fatal if self.worker_ativo is not None else None
+        total_adicionados = self._aplicar_lote_coletado(resultados_por_uid)
+        if erro_fatal is not None:
+            self.label_progresso.setText(f"Erro na coleta: {erro_fatal}")
+            self._definir_estado_botoes("pronto")
+        elif not foi_cancelado and not self.cancelado:
             self.barra_progresso.setValue(self.barra_progresso.maximum())
-            sufixo_rej = (
-                f" ({total_rejeitados} item(ns) auto-filtrado(s) em rejeitados)."
-                if total_rejeitados > 0
-                else "."
-            )
             self.label_progresso.setText(
-                f"Coleta concluída: {total_geral} novo(s) candidato(s) adicionado(s){sufixo_rej}"
+                f"Coleta concluída: {total_adicionados} novo(s) candidato(s) adicionado(s)."
             )
             self._definir_estado_botoes("concluido")
         else:
             self.label_progresso.setText(
-                f"Coleta cancelada ({total_geral} candidato(s) parcial(is) preservado(s))."
+                f"Coleta cancelada ({total_adicionados} candidato(s) parcial(is) preservado(s))."
             )
             self._definir_estado_botoes("pronto")
         if self.worker_ativo is not None:
@@ -558,23 +558,23 @@ class DialogoColetarBetas(QDialog):
         if not selecionadas or self.cancelado:
             return 0
 
-        alvos_rede, promovidos_offline = self._preparar_alvos_e_reavaliar_offline(selecionadas)
+        alvos_rede = self._filtrar_alvos_rede(selecionadas)
         if not alvos_rede:
             self.barra_progresso.setMaximum(1)
             self.barra_progresso.setValue(1)
-            self.label_progresso.setText(
-                f"Coleta concluída: {promovidos_offline} candidato(s) resgatado(s) dos filtros."
-            )
+            self.label_progresso.setText("Coleta concluída: nenhuma escalada pendente de busca.")
             self._definir_estado_botoes("concluido")
-            return promovidos_offline
+            return 0
 
         self.barra_progresso.setMaximum(len(alvos_rede))
         self.barra_progresso.setValue(0)
         self._definir_estado_botoes("coletando")
 
+        alvos_roteador = construir_alvos_roteador_do_croqui(self.model.obter_croqui_readonly())
         worker = WorkerColetaBetas(
             escaladas=alvos_rede,
             extratores=self.extratores,
+            alvos_roteador=alvos_roteador,
         )
         resultados_capturados: list[list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]]] = []
         worker.progresso_alterado.connect(self._ao_progresso_worker)
@@ -582,18 +582,14 @@ class DialogoColetarBetas(QDialog):
         worker.run()
 
         lote_final = resultados_capturados[0] if resultados_capturados else []
-        total_adicionados, total_rejeitados = self._aplicar_lote_coletado(
-            lote_final, dict(worker.rejeitados_por_uid)
-        )
-        total_geral = total_adicionados + promovidos_offline
+        total_adicionados = self._aplicar_lote_coletado(lote_final)
+        if worker.erro_fatal is not None:
+            self.label_progresso.setText(f"Erro na coleta: {worker.erro_fatal}")
+            self._definir_estado_botoes("pronto")
+            raise RuntimeError(worker.erro_fatal)
         if not self.cancelado:
-            sufixo_rej = (
-                f" ({total_rejeitados} item(ns) auto-filtrado(s) em rejeitados)."
-                if total_rejeitados > 0
-                else "."
-            )
             self.label_progresso.setText(
-                f"Coleta concluída: {total_geral} novo(s) candidato(s) adicionado(s){sufixo_rej}"
+                f"Coleta concluída: {total_adicionados} novo(s) candidato(s) adicionado(s)."
             )
             self._definir_estado_botoes("concluido")
-        return total_geral
+        return total_adicionados

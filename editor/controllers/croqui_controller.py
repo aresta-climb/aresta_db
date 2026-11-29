@@ -1016,24 +1016,30 @@ class CroquiController:
     ) -> int:
         """
         Adiciona candidatos recém-coletados em betas_nao_scorados da escalada,
-        descartando URLs já presentes nas 4 listas da via e empilhando um único comando Undo/Redo.
+        descartando mídias já presentes nas 4 listas da via (por chave de identidade)
+        e empilhando um único comando Undo/Redo.
         """
         from aresta_api.proto.generated import beta_pb2
         from coleta_de_betas.extratores.deduplicador import (
+            chave_identidade_midia,
             normalizar_url,
             obter_urls_conhecidas_escalada,
         )
 
         esc_raw = self._obter_escalada_por_uid(escalada_uid)
         curadoria_atual = self._obter_curadoria_escalada(escalada_uid)
-        urls_conhecidas = obter_urls_conhecidas_escalada(esc_raw, curadoria_atual)
+        chaves_conhecidas = {
+            chave_identidade_midia(u)
+            for u in obter_urls_conhecidas_escalada(esc_raw, curadoria_atual)
+        }
 
         novos: list[beta_pb2.CandidatoMidiaBeta] = []
         for cand in candidatos:
             url_norm = normalizar_url(cand.midia.url)
-            if not url_norm or url_norm in urls_conhecidas:
+            chave = chave_identidade_midia(url_norm)
+            if not url_norm or not chave or chave in chaves_conhecidas:
                 continue
-            urls_conhecidas.add(url_norm)
+            chaves_conhecidas.add(chave)
             copia = beta_pb2.CandidatoMidiaBeta()
             copia.CopyFrom(cand)
             copia.midia.url = url_norm
@@ -1054,60 +1060,6 @@ class CroquiController:
                     alvo=caminho_cur,
                     campo_nome="betas_nao_scorados",
                     index=len(curadoria_esc.betas_nao_scorados),
-                    valor=item,
-                    context_path=ctx,
-                )
-                self._executar_comando(cmd_add)
-        finally:
-            self.finalizar_grupo_undo()
-        return len(novos)
-
-    def adicionar_betas_rejeitados_lote(
-        self,
-        escalada_uid: str,
-        midias_rejeitadas: Any,
-        context_path: str | None = None,
-    ) -> int:
-        """
-        Adiciona itens auto-filtrados em lote em betas_rejeitados da escalada,
-        descartando URLs já presentes nas 4 listas da via e empilhando comandos Undo/Redo.
-        """
-        from aresta_api.proto.generated import beta_pb2
-        from coleta_de_betas.extratores.deduplicador import (
-            normalizar_url,
-            obter_urls_conhecidas_escalada,
-        )
-
-        esc_raw = self._obter_escalada_por_uid(escalada_uid)
-        curadoria_atual = self._obter_curadoria_escalada(escalada_uid)
-        urls_conhecidas = obter_urls_conhecidas_escalada(esc_raw, curadoria_atual)
-
-        novos: list[beta_pb2.MidiaBeta] = []
-        for midia in midias_rejeitadas:
-            url_norm = normalizar_url(midia.url)
-            if not url_norm or url_norm in urls_conhecidas:
-                continue
-            urls_conhecidas.add(url_norm)
-            copia = beta_pb2.MidiaBeta()
-            copia.CopyFrom(midia)
-            copia.url = url_norm
-            novos.append(copia)
-
-        if not novos:
-            return 0
-
-        ctx = context_path or self.contexto_atual_path
-        self.iniciar_grupo_undo("Registrar Betas Auto-Filtrados")
-        try:
-            caminho_cur, curadoria_esc = self._garantir_caminho_e_curadoria_escalada(
-                escalada_uid, ctx
-            )
-            for item in novos:
-                cmd_add = CmdAdicionarRepeated(
-                    model=self.model,
-                    alvo=caminho_cur,
-                    campo_nome="betas_rejeitados",
-                    index=len(curadoria_esc.betas_rejeitados),
                     valor=item,
                     context_path=ctx,
                 )
@@ -1652,143 +1604,6 @@ class CroquiController:
             "candidatos_pontuados": total_candidatos,
         }
 
-    def reavaliar_betas_auto_filtrados(
-        self,
-        escaladas_uids: Sequence[str] | None = None,
-        context_path: str | None = None,
-    ) -> int:
-        """
-        Reavalia offline itens em `betas_rejeitados` que possuem prefixo `[Query: ... | Auto-filtrado: ...]`,
-        promovendo para `betas_nao_scorados` (com o título limpo restaurado) aqueles que agora passam nos
-        filtros atuais (`eh_url_bloqueada`, `menciona_nome_via` e `menciona_contexto_local`).
-        Rejeições manuais sem prefixo de auto-filtro nunca são tocadas.
-        """
-        from aresta_api.proto.generated import beta_pb2
-        from coleta_de_betas.extratores.blog import (
-            eh_nome_escalada_placeholder,
-            eh_url_bloqueada,
-            extrair_titulo_original_auto_filtrado,
-            menciona_contexto_local,
-            menciona_nome_via,
-        )
-        from coleta_de_betas.extratores.deduplicador import normalizar_url
-
-        raiz = getattr(
-            self.model.obter_croqui_readonly(), "_obj", self.model.obter_croqui_readonly()
-        )
-        filtro_uids = (
-            {str(u).strip() for u in escaladas_uids} if escaladas_uids is not None else None
-        )
-        nome_croqui = str(getattr(raiz, "nome", "") or "").strip()
-
-        meta_por_uid: dict[str, tuple[Any, str, str, str]] = {}
-        for pico in getattr(raiz, "picos", []):
-            nome_pico = str(getattr(pico, "nome", "") or "").strip()
-            cidade = str(getattr(pico, "cidade", "") or "").strip()
-            for sg in getattr(pico, "setores_ou_grupos", []):
-                setores = []
-                if sg.HasField("setor"):
-                    setores.append(sg.setor.conteudo)
-                elif sg.HasField("grupo"):
-                    setores.extend(arq.conteudo for arq in sg.grupo.conteudo.setores)
-                for setor in setores:
-                    for esc in getattr(setor, "escaladas", []):
-                        tipo = esc.WhichOneof("tipo")
-                        nome_esc = (
-                            str(getattr(getattr(esc, tipo), "nome", "") or "").strip()
-                            if tipo
-                            else ""
-                        )
-                        meta_por_uid[esc.uid] = (esc, nome_esc, nome_pico, cidade)
-
-        operacoes_por_escalada: list[
-            tuple[str, Any, list[tuple[int, Any, beta_pb2.CandidatoMidiaBeta]]]
-        ] = []
-        total_promovidos = 0
-
-        for idx_cur, cur_esc in enumerate(raiz.curadoria_betas.conteudo.escaladas):
-            if filtro_uids is not None and cur_esc.escalada_uid not in filtro_uids:
-                continue
-            meta = meta_por_uid.get(cur_esc.escalada_uid)
-            if meta is None:
-                continue
-            esc_raw, nome_esc, nome_pico, cidade = meta
-            if eh_nome_escalada_placeholder(nome_esc):
-                continue
-
-            urls_ativas = (
-                {normalizar_url(m.url) for m in esc_raw.betas if m.url}
-                | {normalizar_url(c.midia.url) for c in cur_esc.betas_nao_scorados if c.midia.url}
-                | {normalizar_url(c.midia.url) for c in cur_esc.betas_nao_revisados if c.midia.url}
-            )
-            urls_ativas.discard("")
-
-            promocoes_esc: list[tuple[int, Any, beta_pb2.CandidatoMidiaBeta]] = []
-            for idx_rej, midia_rej in enumerate(cur_esc.betas_rejeitados):
-                titulo_limpo = extrair_titulo_original_auto_filtrado(midia_rej.titulo)
-                if titulo_limpo is None:
-                    continue
-                url_norm = normalizar_url(midia_rej.url)
-                if not url_norm or url_norm in urls_ativas or eh_url_bloqueada(url_norm):
-                    continue
-                texto = f"{titulo_limpo} {url_norm}"
-                if not menciona_nome_via(texto, nome_esc):
-                    continue
-                if not menciona_contexto_local(
-                    texto,
-                    nome_pico=nome_pico,
-                    cidade=cidade,
-                    nome_croqui=nome_croqui,
-                ):
-                    continue
-
-                urls_ativas.add(url_norm)
-                cand = beta_pb2.CandidatoMidiaBeta()
-                cand.midia.url = url_norm
-                cand.midia.titulo = titulo_limpo
-                cand.midia.fonte = midia_rej.fonte
-                cand.match_nome_no_snippet = True
-                promocoes_esc.append((idx_rej, midia_rej, cand))
-
-            if promocoes_esc:
-                operacoes_por_escalada.append(
-                    (f"curadoria_betas.conteudo.escaladas.{idx_cur}", cur_esc, promocoes_esc)
-                )
-                total_promovidos += len(promocoes_esc)
-
-        if total_promovidos == 0:
-            return 0
-
-        ctx = context_path or self.contexto_atual_path
-        self.iniciar_grupo_undo("Reavaliar Betas Auto-Filtrados")
-        try:
-            for caminho_cur, cur_esc, promocoes_esc in operacoes_por_escalada:
-                for idx_rej, midia_orig, _cand in reversed(promocoes_esc):
-                    self._executar_comando(
-                        CmdRemoverRepeated(
-                            model=self.model,
-                            alvo=caminho_cur,
-                            campo_nome="betas_rejeitados",
-                            index=idx_rej,
-                            valor_removido=midia_orig,
-                            context_path=ctx,
-                        )
-                    )
-                for _idx_rej, _midia_orig, cand in promocoes_esc:
-                    self._executar_comando(
-                        CmdAdicionarRepeated(
-                            model=self.model,
-                            alvo=caminho_cur,
-                            campo_nome="betas_nao_scorados",
-                            index=len(cur_esc.betas_nao_scorados),
-                            valor=cand,
-                            context_path=ctx,
-                        )
-                    )
-        finally:
-            self.finalizar_grupo_undo()
-        return total_promovidos
-
     @staticmethod
     def _resolver_fonte_midia_beta(fonte_bruta: Any, url_bruta: str) -> int:
         from aresta_api.proto.generated import beta_pb2
@@ -1818,11 +1633,12 @@ class CroquiController:
     def _indice_url_em_lista_curadoria(
         colecao: Sequence[Any], url_norm: str, eh_candidato: bool
     ) -> int:
-        from coleta_de_betas.extratores.deduplicador import normalizar_url
+        from coleta_de_betas.extratores.deduplicador import chave_identidade_midia
 
+        chave_alvo = chave_identidade_midia(url_norm)
         for idx, item in enumerate(colecao):
             url_item = item.midia.url if eh_candidato else item.url
-            if normalizar_url(url_item) == url_norm:
+            if chave_identidade_midia(url_item) == chave_alvo:
                 return idx
         return -1
 
@@ -1837,8 +1653,10 @@ class CroquiController:
         `Escalada.betas` e roteia para `betas_nao_revisados` (com score) ou `betas_nao_scorados`.
         """
         from aresta_api.proto.generated import beta_pb2
-        from coleta_de_betas.extratores.blog import extrair_titulo_original_auto_filtrado
-        from coleta_de_betas.extratores.deduplicador import normalizar_url
+        from coleta_de_betas.extratores.deduplicador import (
+            chave_identidade_midia,
+            normalizar_url,
+        )
 
         if not isinstance(itens, Sequence) or isinstance(itens, (str, bytes)) or not itens:
             raise ValueError("Informe uma lista não vazia em 'itens' para adicionar betas.")
@@ -1850,13 +1668,14 @@ class CroquiController:
             esc_raw = self._obter_escalada_por_uid(esc_uid)
             url_bruta = str(item.get("url") or "").strip()
             url_norm = normalizar_url(url_bruta)
-            if not url_norm:
+            chave_midia = chave_identidade_midia(url_norm)
+            if not url_norm or not chave_midia:
                 raise ValueError(f"URL inválida '{url_bruta}' para a escalada '{esc_uid}'.")
-            if (esc_uid, url_norm) in pares_vistos:
+            if (esc_uid, chave_midia) in pares_vistos:
                 raise ValueError(
                     f"URL duplicada '{url_bruta}' para a escalada '{esc_uid}' no mesmo lote."
                 )
-            pares_vistos.add((esc_uid, url_norm))
+            pares_vistos.add((esc_uid, chave_midia))
 
             fonte_num = self._resolver_fonte_midia_beta(item.get("fonte"), url_bruta)
 
@@ -1951,10 +1770,7 @@ class CroquiController:
 
                 if idx_rej >= 0:
                     midia_rej = curadoria_esc.betas_rejeitados[idx_rej]
-                    titulo_limpo = extrair_titulo_original_auto_filtrado(midia_rej.titulo)
-                    titulo_herdado = (
-                        titulo_limpo if titulo_limpo is not None else str(midia_rej.titulo)
-                    )
+                    titulo_herdado = str(midia_rej.titulo)
                     self._executar_comando(
                         CmdRemoverRepeated(
                             model=self.model,
@@ -2055,7 +1871,10 @@ class CroquiController:
         pendentes, movendo-os para `betas_rejeitados` quando `bloquear_futura_coleta=True`.
         """
         from aresta_api.proto.generated import beta_pb2
-        from coleta_de_betas.extratores.deduplicador import normalizar_url
+        from coleta_de_betas.extratores.deduplicador import (
+            chave_identidade_midia,
+            normalizar_url,
+        )
 
         if not isinstance(itens, Sequence) or isinstance(itens, (str, bytes)) or not itens:
             raise ValueError("Informe uma lista não vazia em 'itens' para remover betas.")
@@ -2067,13 +1886,14 @@ class CroquiController:
             esc_raw = self._obter_escalada_por_uid(esc_uid)
             url_bruta = str(item.get("url") or "").strip()
             url_norm = normalizar_url(url_bruta)
-            if not url_norm:
+            chave_midia = chave_identidade_midia(url_norm)
+            if not url_norm or not chave_midia:
                 raise ValueError(f"URL inválida '{url_bruta}' para a escalada '{esc_uid}'.")
-            if (esc_uid, url_norm) in pares_vistos:
+            if (esc_uid, chave_midia) in pares_vistos:
                 raise ValueError(
                     f"URL duplicada '{url_bruta}' para a escalada '{esc_uid}' no mesmo lote."
                 )
-            pares_vistos.add((esc_uid, url_norm))
+            pares_vistos.add((esc_uid, chave_midia))
 
             bloquear_item = bool(item.get("bloquear_futura_coleta", bloquear_futura_coleta))
             cur_esc = self._obter_curadoria_escalada(esc_uid)
