@@ -6,7 +6,8 @@ Widget principal da aba `Navegação` do Editor Aresta.
 
 Reúne em layout enxuto de 2 colunas:
 - Coluna esquerda ampla (~78%): `CanvasGeograficoNavegacao` com trilhas em Spline Catmull-Rom,
-  camadas OSM, curvas 10m/50m, satélite Azure Maps (Bing Aerial), menus de contexto e decluttering.
+  camadas OSM, curvas 10m/50m, satélite pré-integrado Esri World Imagery (Maxar) + fonte HTTP
+  customizável, menus de contexto e decluttering.
 - Coluna direita única rolável com 3 sanfonas reativas (`SecaoExpansivelPainel`) que ficam
   fechadas (`▶`) quando zeradas/concluídas e abrem automaticamente (`▼`) sob pendência ou seleção:
   1. `Conflitos de Waypoint`
@@ -53,7 +54,7 @@ from editor.views.canvas_geografico_navegacao import (
     ModoFerramentaNavegacao,
 )
 from editor.views.componentes.secao_expansivel_painel import SecaoExpansivelPainel
-from editor.views.dialogos.dialogo_chave_satelite import DialogoConfigurarSateliteAzure
+from editor.views.dialogos.dialogo_fonte_satelite import DialogoConfigurarFonteSatelite
 from editor.views.dialogos.dialogo_progresso_base_navegacao import (
     DialogoProgressoBaseNavegacao,
 )
@@ -74,7 +75,10 @@ def _executar_dialogo_progresso_padrao(dlg: DialogoProgressoBaseNavegacao) -> bo
     return bool(dlg.executar_em_background() == QDialog.DialogCode.Accepted)
 
 
-def _notificar_aviso_padrao(parent: QWidget, mensagem: str) -> None:
+def _notificar_aviso_padrao(
+    parent: QWidget,
+    mensagem: str,
+) -> None:  # pragma: no cover - wrapper modal nativo QMessageBox
     QMessageBox.warning(parent, "Base de Navegação", mensagem)
 
 
@@ -112,10 +116,8 @@ class WidgetEditorNavegacao(QWidget):
         cliente_overpass: ClienteOverpass | None = None,
         cliente_terrarium: ClienteTerrarium | None = None,
         provedor_satelite: Any | None = None,
-        executor_dialogo_satelite: Callable[[DialogoConfigurarSateliteAzure], bool]
-        | None = None,
-        executor_dialogo_progresso: Callable[[DialogoProgressoBaseNavegacao], bool]
-        | None = None,
+        executor_dialogo_satelite: Callable[[DialogoConfigurarFonteSatelite], bool] | None = None,
+        executor_dialogo_progresso: Callable[[DialogoProgressoBaseNavegacao], bool] | None = None,
         notificador_aviso: Callable[[str], None] | None = None,
         margem_metros_base: float = 1800.0,
         parent: QWidget | None = None,
@@ -132,12 +134,12 @@ class WidgetEditorNavegacao(QWidget):
             if provedor_satelite is not None
             else ProvedorTilesSatelite(parent=self)
         )
-        self._executor_dialogo_satelite: Callable[
-            [DialogoConfigurarSateliteAzure], bool
-        ] = executor_dialogo_satelite or _executar_dialogo_modal_padrao
-        self._executor_dialogo_progresso: Callable[
-            [DialogoProgressoBaseNavegacao], bool
-        ] = executor_dialogo_progresso or _executar_dialogo_progresso_padrao
+        self._executor_dialogo_satelite: Callable[[DialogoConfigurarFonteSatelite], bool] = (
+            executor_dialogo_satelite or _executar_dialogo_modal_padrao
+        )
+        self._executor_dialogo_progresso: Callable[[DialogoProgressoBaseNavegacao], bool] = (
+            executor_dialogo_progresso or _executar_dialogo_progresso_padrao
+        )
         self._notificador_aviso: Callable[[str], None] = notificador_aviso or (
             lambda msg: _notificar_aviso_padrao(self, msg)
         )
@@ -192,19 +194,17 @@ class WidgetEditorNavegacao(QWidget):
         self.chk_camada_satelite = QCheckBox("Satélite Online")
         self.chk_camada_satelite.setChecked(False)
         self.chk_camada_satelite.setToolTip(
-            "Exibe fotos aéreas do Azure Maps (Bing Aerial) usando sua chave gratuita individual"
+            "Exibe imagens aéreas de alta resolução (padrão Esri World Imagery / Maxar)"
         )
-        self.chk_camada_satelite.toggled.connect(self._ao_alternar_satelite)
+        self.chk_camada_satelite.toggled.connect(self._atualizar_camadas_canvas)
         barra_topo.addWidget(self.chk_camada_satelite)
 
-        self.btn_configurar_satelite = QPushButton("🔑")
+        self.btn_configurar_satelite = QPushButton("⚙")
         self.btn_configurar_satelite.setFixedWidth(30)
         self.btn_configurar_satelite.setToolTip(
-            "Instruções e configuração da chave da conta Azure Maps (Satélite Online)"
+            "Inspecionar ou customizar a URL HTTP/HTTPS de tiles (ex.: ortofoto local de drone)"
         )
-        self.btn_configurar_satelite.clicked.connect(
-            lambda: self.configurar_chave_satelite()
-        )
+        self.btn_configurar_satelite.clicked.connect(lambda: self.configurar_fonte_satelite())
         barra_topo.addWidget(self.btn_configurar_satelite)
 
         barra_topo.addStretch()
@@ -217,31 +217,23 @@ class WidgetEditorNavegacao(QWidget):
             "ou use botão direito para abrir o menu contextual"
         )
         self.btn_ferramenta_selecionar.clicked.connect(
-            lambda: self.canvas.definir_modo_ferramenta(
-                ModoFerramentaNavegacao.SELECIONAR_MOVER
-            )
+            lambda: self.canvas.definir_modo_ferramenta(ModoFerramentaNavegacao.SELECIONAR_MOVER)
         )
         barra_ferramentas.addWidget(self.btn_ferramenta_selecionar)
 
         self.btn_ferramenta_desenhar = QPushButton("Desenhar Trilha")
         self.btn_ferramenta_desenhar.clicked.connect(
-            lambda: self.canvas.definir_modo_ferramenta(
-                ModoFerramentaNavegacao.DESENHAR_TRILHA
-            )
+            lambda: self.canvas.definir_modo_ferramenta(ModoFerramentaNavegacao.DESENHAR_TRILHA)
         )
         barra_ferramentas.addWidget(self.btn_ferramenta_desenhar)
 
         self.btn_finalizar_desenho = QPushButton("Concluir Desenho")
-        self.btn_finalizar_desenho.clicked.connect(
-            lambda: self.canvas.finalizar_desenho_trilha()
-        )
+        self.btn_finalizar_desenho.clicked.connect(lambda: self.canvas.finalizar_desenho_trilha())
         barra_ferramentas.addWidget(self.btn_finalizar_desenho)
 
         self.btn_ferramenta_tesoura = QPushButton("Dividir (Tesoura)")
         self.btn_ferramenta_tesoura.clicked.connect(
-            lambda: self.canvas.definir_modo_ferramenta(
-                ModoFerramentaNavegacao.DIVIDIR_TESOURA
-            )
+            lambda: self.canvas.definir_modo_ferramenta(ModoFerramentaNavegacao.DIVIDIR_TESOURA)
         )
         barra_ferramentas.addWidget(self.btn_ferramenta_tesoura)
 
@@ -259,16 +251,12 @@ class WidgetEditorNavegacao(QWidget):
 
         self.btn_add_marco = QPushButton("+ Marco")
         self.btn_add_marco.clicked.connect(
-            lambda: self.canvas.definir_modo_ferramenta(
-                ModoFerramentaNavegacao.ADICIONAR_MARCO
-            )
+            lambda: self.canvas.definir_modo_ferramenta(ModoFerramentaNavegacao.ADICIONAR_MARCO)
         )
         barra_ferramentas.addWidget(self.btn_add_marco)
 
         self.btn_excluir_selecao = QPushButton("Excluir Seleção")
-        self.btn_excluir_selecao.clicked.connect(
-            lambda: self.canvas.excluir_selecao_atual()
-        )
+        self.btn_excluir_selecao.clicked.connect(lambda: self.canvas.excluir_selecao_atual())
         barra_ferramentas.addWidget(self.btn_excluir_selecao)
 
         self.btn_enquadrar = QPushButton("Enquadrar")
@@ -280,9 +268,7 @@ class WidgetEditorNavegacao(QWidget):
 
         self.divisor_principal = QSplitter(Qt.Orientation.Horizontal)
 
-        self.canvas = CanvasGeograficoNavegacao(
-            self.controller, indice_pico=0, parent=self
-        )
+        self.canvas = CanvasGeograficoNavegacao(self.controller, indice_pico=0, parent=self)
         self.canvas.definir_provedor_satelite(self._provedor_satelite)
         self.canvas.selecao_alterada.connect(self._atualizar_inspetor_selecao)
         self.divisor_principal.addWidget(self.canvas)
@@ -310,9 +296,7 @@ class WidgetEditorNavegacao(QWidget):
         lay_conf.addWidget(self.lista_conflitos)
 
         self.combo_variantes_conflito = QComboBox()
-        self.combo_variantes_conflito.currentIndexChanged.connect(
-            self._ao_trocar_variante_conflito
-        )
+        self.combo_variantes_conflito.currentIndexChanged.connect(self._ao_trocar_variante_conflito)
         lay_conf.addWidget(self.combo_variantes_conflito)
 
         self.campo_conflito_titulo = QLineEdit()
@@ -325,9 +309,7 @@ class WidgetEditorNavegacao(QWidget):
         lay_conf.addWidget(self.campo_conflito_descricao)
 
         self.btn_consolidar_conflito = QPushButton("Consolidar Ponto Único")
-        self.btn_consolidar_conflito.clicked.connect(
-            self._consolidar_conflito_selecionado
-        )
+        self.btn_consolidar_conflito.clicked.connect(self._consolidar_conflito_selecionado)
         lay_conf.addWidget(self.btn_consolidar_conflito)
         self.secao_conflitos.definir_widget_conteudo(corpo_conf)
         lay_dir.addWidget(self.secao_conflitos)
@@ -396,9 +378,7 @@ class WidgetEditorNavegacao(QWidget):
         self.combo_inspetor_modalidade.addItem(
             "Trepa-Pedra / Cabo", int(croqui_pb2.ModalidadeTrecho.TREPA_PEDRA_CABO)
         )
-        self.combo_inspetor_modalidade.addItem(
-            "Rapel", int(croqui_pb2.ModalidadeTrecho.RAPEL)
-        )
+        self.combo_inspetor_modalidade.addItem("Rapel", int(croqui_pb2.ModalidadeTrecho.RAPEL))
         form_tr.addRow("Modalidade:", self.combo_inspetor_modalidade)
 
         self.combo_inspetor_sentido = QComboBox()
@@ -427,9 +407,7 @@ class WidgetEditorNavegacao(QWidget):
         self.combo_inspetor_destino_alvo = QComboBox()
         form_dest.addRow("Setor / Grupo:", self.combo_inspetor_destino_alvo)
         self.btn_aplicar_inspetor_destino = QPushButton("Salvar Vínculo")
-        self.btn_aplicar_inspetor_destino.clicked.connect(
-            self._aplicar_edicao_inspetor_destino
-        )
+        self.btn_aplicar_inspetor_destino.clicked.connect(self._aplicar_edicao_inspetor_destino)
         form_dest.addRow(self.btn_aplicar_inspetor_destino)
         self.pilha_inspetor.addWidget(pag_dest)
 
@@ -486,9 +464,7 @@ class WidgetEditorNavegacao(QWidget):
         self.campo_inspetor_marco_descricao.setMaximumHeight(64)
         form_m.addRow("Descrição:", self.campo_inspetor_marco_descricao)
         self.btn_aplicar_inspetor_marco = QPushButton("Salvar Marco")
-        self.btn_aplicar_inspetor_marco.clicked.connect(
-            self._aplicar_edicao_inspetor_marco
-        )
+        self.btn_aplicar_inspetor_marco.clicked.connect(self._aplicar_edicao_inspetor_marco)
         form_m.addRow(self.btn_aplicar_inspetor_marco)
         self.pilha_inspetor.addWidget(pag_marco)
 
@@ -519,9 +495,7 @@ class WidgetEditorNavegacao(QWidget):
                     if 0 <= idx < self.combo_pico.count():
                         self.combo_pico.setCurrentIndex(idx)
 
-    def _coletar_pontos_referencia_pico(
-        self, indice_pico: int
-    ) -> list[tuple[int, int]]:
+    def _coletar_pontos_referencia_pico(self, indice_pico: int) -> list[tuple[int, int]]:
         croqui = self.model.obter_croqui_readonly()
         if not croqui.picos:
             return []
@@ -551,9 +525,7 @@ class WidgetEditorNavegacao(QWidget):
         mapa = self.controller.obter_mapa_navegacao(idx_pico)
         entidades = [
             (uid, nome)
-            for uid, nome, tipo in self.controller.listar_entidades_catalogo_pico(
-                idx_pico
-            )
+            for uid, nome, tipo in self.controller.listar_entidades_catalogo_pico(idx_pico)
             if tipo in ("grupo", "setor")
         ]
         relatorio = validar_mapa_navegacao_pico(
@@ -621,54 +593,38 @@ class WidgetEditorNavegacao(QWidget):
         mapa = self.controller.obter_mapa_navegacao(self.indice_pico_atual)
         for dest in mapa.destinos:
             if dest.alvo_uid == uid:
-                self.canvas.centralizar_em_e7(
-                    dest.localizacao.latitude, dest.localizacao.longitude
-                )
+                self.canvas.centralizar_em_e7(dest.localizacao.latitude, dest.localizacao.longitude)
                 return
         self.canvas.preparar_adicao_destino(uid)
 
-    # --- Camadas e Satélite BYOK (Azure Maps) ---
+    # --- Camadas e Fonte do Satélite Online (Esri World Imagery + HTTP customizável) ---
 
-    def configurar_chave_satelite(
+    def configurar_fonte_satelite(
         self,
-        executor_dialogo: Callable[[DialogoConfigurarSateliteAzure], bool]
-        | None = None,
+        executor_dialogo: Callable[[DialogoConfigurarFonteSatelite], bool] | None = None,
     ) -> bool:
         """
-        Abre o diálogo guiado com instruções passo a passo para conectar ou limpar
-        a chave individual do Azure Maps (Satélite Online).
+        Abre o diálogo discreto com a URL padrão do Esri World Imagery pré-preenchida,
+        permitindo customizar uma URL HTTP/HTTPS (ex.: drone local) ou restaurar o padrão.
         """
-        chave_atual = str(self._provedor_satelite.obter_chave_configurada())
-        dlg = DialogoConfigurarSateliteAzure(chave_atual=chave_atual, parent=self)
+        url_atual = str(self._provedor_satelite.obter_template_url())
+        dlg = DialogoConfigurarFonteSatelite(url_atual=url_atual, parent=self)
         executor = executor_dialogo or self._executor_dialogo_satelite
         if not executor(dlg):
             return False
 
-        if dlg.chave_limpa:
-            self._provedor_satelite.limpar_credencial_usuario()
-            if self.chk_camada_satelite.isChecked():
-                self.chk_camada_satelite.setChecked(False)
-            else:
-                self._atualizar_camadas_canvas()
-            return True
+        if dlg.restaurou_padrao_esri:
+            self._provedor_satelite.restaurar_fonte_padrao()
+        else:
+            self._provedor_satelite.definir_template_url_customizado(dlg.url_informada)
 
-        self._provedor_satelite.definir_credencial_usuario(dlg.chave_informada)
         if not self.chk_camada_satelite.isChecked():
             self.chk_camada_satelite.setChecked(True)
         else:
             self._atualizar_camadas_canvas()
         return True
 
-    def _ao_alternar_satelite(self, ativo: bool) -> None:
-        if ativo and not self._provedor_satelite.possui_chave_configurada():
-            if not self.configurar_chave_satelite():
-                self.chk_camada_satelite.blockSignals(True)
-                self.chk_camada_satelite.setChecked(False)
-                self.chk_camada_satelite.blockSignals(False)
-                return
-        self._atualizar_camadas_canvas()
-
-    def _atualizar_camadas_canvas(self) -> None:
+    def _atualizar_camadas_canvas(self, *_args: object) -> None:
         self.canvas.definir_visibilidade_camadas(
             osm=self.chk_camada_osm.isChecked(),
             curvas=self.chk_camada_curvas.isChecked(),
@@ -765,9 +721,7 @@ class WidgetEditorNavegacao(QWidget):
             )
             self.secao_inspetor.atualizar_estado_reativo(
                 possui_foco_ou_pendencia=True,
-                texto_resumo=f"{len(trechos_sel)} trechos"
-                if eh_par_trechos
-                else "Seleção",
+                texto_resumo=f"{len(trechos_sel)} trechos" if eh_par_trechos else "Seleção",
                 cor_badge="#1d4ed8",
             )
             return
@@ -796,9 +750,7 @@ class WidgetEditorNavegacao(QWidget):
         marc = self.canvas.marcador_selecionado
         uid_novo = str(self.combo_inspetor_destino_alvo.currentData() or "")
         if marc is not None and marc[0] == "destino" and uid_novo:
-            self.controller.atualizar_destino(
-                self.indice_pico_atual, marc[1], alvo_uid=uid_novo
-            )
+            self.controller.atualizar_destino(self.indice_pico_atual, marc[1], alvo_uid=uid_novo)
 
     def _aplicar_edicao_inspetor_est(self) -> None:
         marc = self.canvas.marcador_selecionado
@@ -854,22 +806,16 @@ class WidgetEditorNavegacao(QWidget):
             self.combo_variantes_conflito.blockSignals(False)
             return
         tipo, _, obj = info
-        self.canvas.centralizar_em_e7(
-            obj.localizacao.latitude, obj.localizacao.longitude
-        )
+        self.canvas.centralizar_em_e7(obj.localizacao.latitude, obj.localizacao.longitude)
         for i_v, var in enumerate(obj.variantes_conflito):
-            self.combo_variantes_conflito.addItem(
-                f"[{var.arquivo_origem}] {var.titulo}", i_v
-            )
+            self.combo_variantes_conflito.addItem(f"[{var.arquivo_origem}] {var.titulo}", i_v)
         self.combo_variantes_conflito.blockSignals(False)
         if tipo == "marco":
             self.campo_conflito_titulo.setText(obj.titulo)
             self.campo_conflito_descricao.setPlainText(obj.descricao)
         else:
             self.campo_conflito_titulo.setText(obj.variantes_conflito[0].titulo)
-            self.campo_conflito_descricao.setPlainText(
-                obj.variantes_conflito[0].descricao
-            )
+            self.campo_conflito_descricao.setPlainText(obj.variantes_conflito[0].descricao)
 
     def _ao_trocar_variante_conflito(self, idx_var: int) -> None:
         info = self._obter_item_conflito_atual()

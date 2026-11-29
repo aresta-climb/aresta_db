@@ -67,14 +67,17 @@ def test_wizard_staging_permite_limpar_sobra_e_cancelar_nao_muta_modelo_real(
     assert stack_real.count() == 0
     assert not model_real.obter_croqui_readonly().picos[0].HasField("mapa_navegacao")
 
-    # Fluxo 2: remover a sobra de rodovia no staging, testar Undo/Redo local e INTEGRAR!
+    # Fluxo 2: remover a sobra de rodovia no staging, ligar satélite 1-clique, testar Undo/Redo e INTEGRAR!
     wiz_ok = DialogoWizardIntegracaoGpx(
         arquivos_gpx=arquivos,
         mapa_existente=existente,
         entidades_catalogo=entidades,
-        provedor_satelite=ProvedorTilesSateliteFake(chave_inicial="CHAVE_WIZ"),
+        provedor_satelite=ProvedorTilesSateliteFake(),
     )
     qtbot.addWidget(wiz_ok)
+    wiz_ok.show()
+    wiz_ok.chk_satelite.setChecked(True)
+    assert "Esri" in wiz_ok.canvas.rotulo_atribuicao_satelite.text()
 
     nomes_iniciais = [t.nome for t in wiz_ok.controller_staging.obter_mapa_navegacao(0).trechos]
     idx_rodovia = nomes_iniciais.index("Sobra Rodovia")

@@ -49,6 +49,7 @@ from PySide6.QtWidgets import (
     QGraphicsScene,
     QGraphicsSimpleTextItem,
     QGraphicsView,
+    QLabel,
     QMenu,
     QWidget,
 )
@@ -56,6 +57,8 @@ from PySide6.QtWidgets import (
 from aresta_api.proto.generated import croqui_pb2
 from editor.controllers.navegacao_controller import NavegacaoController
 from editor.core.provedor_tiles_satelite import (
+    ZOOM_MINIMO_SATELITE,
+    calcular_zoom_satelite_viewport,
     limites_graus_tile_xyz,
     listar_tiles_envelope,
 )
@@ -77,7 +80,6 @@ from geoespacial.extrator_contexto_osm import decodificar_deltas_e7
 
 ESCALA_UNIDADES_POR_METRO = 2.0
 RAIO_TERRA_M = 6_371_000.0
-ZOOM_SATELITE_PADRAO = 16
 
 
 class ModoFerramentaNavegacao(Enum):
@@ -199,6 +201,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self._cena = QGraphicsScene(self)
         self.setScene(self._cena)
         self.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        self.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
         self.setDragMode(QGraphicsView.DragMode.NoDrag)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.setBackgroundBrush(QBrush(QColor("#f4f6f8")))
@@ -212,8 +215,23 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self.exibir_camada_curvas: bool = True
         self.exibir_camada_satelite: bool = False
         self._provedor_satelite: Any | None = None
+        self._itens_satelite: list[QGraphicsPixmapItem] = []
+        self._atualizando_camada_satelite: bool = False
+        self._atualizacao_satelite_pendente: bool = False
+        self._retangulo_enquadramento_conteudo = QRectF()
         self._mapa_referencia_esmaecido: croqui_pb2.MapaNavegacaoPico | None = None
         self._executor_menu_contexto: Callable[[QMenu, QPoint], Any] | None = None
+
+        self.rotulo_atribuicao_satelite = QLabel(self.viewport())
+        self.rotulo_atribuicao_satelite.setAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True
+        )
+        self.rotulo_atribuicao_satelite.setStyleSheet(
+            "background-color: rgba(255, 255, 255, 215); color: #1e293b; "
+            "border: 1px solid rgba(148, 163, 184, 140); border-radius: 3px; "
+            "padding: 2px 6px; font-size: 10px;"
+        )
+        self.rotulo_atribuicao_satelite.setVisible(False)
 
         self._modo = ModoFerramentaNavegacao.SELECIONAR_MOVER
         self._alvo_uid_pendente_destino: str = ""
@@ -225,9 +243,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self._marcador_hover: tuple[str, int] | None = None
 
         self._pontos_rascunho_e7: list[tuple[int, int]] = []
-        self._rascunho_spline = RascunhoSplineAoVivo(
-            self._cena, cor_traco=QColor("#0284c7")
-        )
+        self._rascunho_spline = RascunhoSplineAoVivo(self._cena, cor_traco=QColor("#0284c7"))
         self._indicador_snap: QGraphicsEllipseItem | None = None
         self._suprimir_contexto_pos_clique_direito: bool = False
 
@@ -386,15 +402,20 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self.enquadrar_tudo()
 
     def definir_provedor_satelite(self, provedor: Any | None) -> None:
-        if self._provedor_satelite is not None and hasattr(
-            self._provedor_satelite, "tile_carregado"
-        ):
-            self._provedor_satelite.tile_carregado.disconnect(
-                self._ao_receber_tile_satelite
-            )
+        if self._provedor_satelite is not None:
+            if hasattr(self._provedor_satelite, "tile_carregado"):
+                self._provedor_satelite.tile_carregado.disconnect(self._ao_receber_tile_satelite)
+            if hasattr(self._provedor_satelite, "tile_indisponivel"):
+                self._provedor_satelite.tile_indisponivel.disconnect(
+                    self._ao_tile_satelite_indisponivel
+                )
         self._provedor_satelite = provedor
-        if provedor is not None and hasattr(provedor, "tile_carregado"):
-            provedor.tile_carregado.connect(self._ao_receber_tile_satelite)
+        if provedor is not None:
+            if hasattr(provedor, "tile_carregado"):
+                provedor.tile_carregado.connect(self._ao_receber_tile_satelite)
+            if hasattr(provedor, "tile_indisponivel"):
+                provedor.tile_indisponivel.connect(self._ao_tile_satelite_indisponivel)
+        self.atualizar_camada_satelite_viewport()
 
     def definir_mapa_referencia_esmaecido(
         self,
@@ -466,81 +487,174 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
     def centralizar_em_e7(self, lat_e7: int, lon_e7: int) -> None:
         self.centerOn(self.e7_para_cena(lat_e7, lon_e7))
+        self.atualizar_camada_satelite_viewport()
         self.atualizar_decluttering_rotulos()
 
     def enquadrar_tudo(self) -> None:
-        ret = self._cena.itemsBoundingRect()
+        ret = (
+            self._retangulo_enquadramento_conteudo
+            if not self._retangulo_enquadramento_conteudo.isNull()
+            else self._cena.itemsBoundingRect()
+        )
         if not ret.isNull() and ret.width() > 0 and ret.height() > 0:
             margem = max(40.0, 0.12 * max(ret.width(), ret.height()))
             self.fitInView(
                 ret.adjusted(-margem, -margem, margem, margem),
                 Qt.AspectRatioMode.KeepAspectRatio,
             )
+            self.atualizar_camada_satelite_viewport()
             self.atualizar_decluttering_rotulos()
 
     # --- Renderização de Camadas na Cena ---
 
-    def _ao_receber_tile_satelite(
-        self, _z: int, _x: int, _y: int, _dados: bytes
-    ) -> None:
+    def _ao_receber_tile_satelite(self, _z: int, _x: int, _y: int, _dados: bytes) -> None:
         if self.exibir_camada_satelite:
-            self.reconstruir_cena()
+            self.atualizar_camada_satelite_viewport()
 
-    def _coletar_pontos_mapa_e7(
-        self, mapa: croqui_pb2.MapaNavegacaoPico
-    ) -> list[tuple[int, int]]:
-        pts: list[tuple[int, int]] = []
-        for tr in mapa.trechos:
-            for p in tr.pontos:
-                pts.append((int(p.latitude), int(p.longitude)))
-        for est in mapa.estacionamentos:
-            pts.append((int(est.localizacao.latitude), int(est.localizacao.longitude)))
-        for dest in mapa.destinos:
-            pts.append((int(dest.localizacao.latitude), int(dest.localizacao.longitude)))
-        for marco in mapa.marcos:
-            pts.append((int(marco.localizacao.latitude), int(marco.localizacao.longitude)))
-        return pts
+    def _ao_tile_satelite_indisponivel(self, _z: int, _x: int, _y: int) -> None:
+        if self.exibir_camada_satelite:
+            self.atualizar_camada_satelite_viewport()
 
-    def _calcular_envelope_cena_graus(
-        self,
-        mapa: croqui_pb2.MapaNavegacaoPico,
-    ) -> tuple[float, float, float, float]:
-        if (
-            mapa.HasField("base_vetorial")
-            and mapa.base_vetorial.WhichOneof("arquivo") == "conteudo"
-            and mapa.base_vetorial.conteudo.HasField("envelope")
-            and (
-                mapa.base_vetorial.conteudo.envelope.min_latitude_e7 != 0
-                or mapa.base_vetorial.conteudo.envelope.max_latitude_e7 != 0
-            )
-        ):
-            env = mapa.base_vetorial.conteudo.envelope
-            return (
-                env.min_latitude_e7 / 10_000_000.0,
-                env.min_longitude_e7 / 10_000_000.0,
-                env.max_latitude_e7 / 10_000_000.0,
-                env.max_longitude_e7 / 10_000_000.0,
-            )
-        pts = self._coletar_pontos_mapa_e7(mapa)
-        if not pts:
-            return (
-                (self._ancora_lat_e7 - 40_000) / 10_000_000.0,
-                (self._ancora_lon_e7 - 40_000) / 10_000_000.0,
-                (self._ancora_lat_e7 + 40_000) / 10_000_000.0,
-                (self._ancora_lon_e7 + 40_000) / 10_000_000.0,
-            )
-        lats = [p[0] for p in pts]
-        lons = [p[1] for p in pts]
-        return (
-            (min(lats) - 25_000) / 10_000_000.0,
-            (min(lons) - 25_000) / 10_000_000.0,
-            (max(lats) + 25_000) / 10_000_000.0,
-            (max(lons) + 25_000) / 10_000_000.0,
+    def _limpar_itens_satelite(self) -> None:
+        for item in self._itens_satelite:
+            if item.scene() is self._cena:
+                self._cena.removeItem(item)
+        self._itens_satelite.clear()
+
+    def _atualizar_rotulo_atribuicao_satelite(self) -> None:
+        if not self.exibir_camada_satelite or self._provedor_satelite is None:
+            self.rotulo_atribuicao_satelite.setVisible(False)
+            return
+        self.rotulo_atribuicao_satelite.setText(
+            str(self._provedor_satelite.obter_texto_atribuicao())
         )
+        self.rotulo_atribuicao_satelite.adjustSize()
+        vp = self.viewport().rect()
+        pos_y = max(4, vp.height() - self.rotulo_atribuicao_satelite.height() - 6)
+        self.rotulo_atribuicao_satelite.move(8, pos_y)
+        self.rotulo_atribuicao_satelite.setVisible(True)
+        self.rotulo_atribuicao_satelite.raise_()
+
+    def _calcular_caixa_e_zoom_viewport_satelite(
+        self,
+    ) -> tuple[float, float, float, float, int]:
+        vp = self.viewport().rect()
+        larg_vp = max(64, vp.width())
+        alt_vp = max(64, vp.height())
+        norte_e7, oeste_e7 = self.cena_para_e7(self.mapToScene(0, 0))
+        sul_e7, leste_e7 = self.cena_para_e7(self.mapToScene(larg_vp, alt_vp))
+
+        min_lat_g = max(-85.05, min(sul_e7, norte_e7) / 10_000_000.0)
+        max_lat_g = min(85.05, max(sul_e7, norte_e7) / 10_000_000.0)
+        min_lon_g = max(-180.0, min(oeste_e7, leste_e7) / 10_000_000.0)
+        max_lon_g = min(180.0, max(oeste_e7, leste_e7) / 10_000_000.0)
+
+        escala_view = max(1e-4, math.hypot(self.transform().m11(), self.transform().m12()))
+        dpr = max(1.0, float(self.devicePixelRatioF()))
+        metros_por_px = 1.0 / (escala_view * dpr * ESCALA_UNIDADES_POR_METRO)
+        lat_centro = 0.5 * (min_lat_g + max_lat_g)
+        z_alvo = calcular_zoom_satelite_viewport(lat_centro, metros_por_px)
+        return min_lat_g, min_lon_g, max_lat_g, max_lon_g, z_alvo
+
+    def _adicionar_item_tile_satelite(
+        self,
+        z: int,
+        tx: int,
+        ty: int,
+        dados_img: bytes,
+    ) -> None:
+        pix = QPixmap()
+        pix.loadFromData(dados_img)
+        sul_g, oeste_g, norte_g, leste_g = limites_graus_tile_xyz(z, tx, ty)
+        sup_esq = self.e7_para_cena(round(norte_g * 10_000_000), round(oeste_g * 10_000_000))
+        inf_dir = self.e7_para_cena(round(sul_g * 10_000_000), round(leste_g * 10_000_000))
+        larg = max(1.0, inf_dir.x() - sup_esq.x())
+        alt = max(1.0, inf_dir.y() - sup_esq.y())
+        item_pix = QGraphicsPixmapItem(pix)
+        item_pix.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
+        item_pix.setOffset(0, 0)
+        item_pix.setPos(sup_esq)
+        escala_x = larg / max(1, pix.width())
+        escala_y = alt / max(1, pix.height())
+        item_pix.setTransform(item_pix.transform().fromScale(escala_x, escala_y))
+        item_pix.setOpacity(1.0)
+        item_pix.setZValue(-50.0 + (z - ZOOM_MINIMO_SATELITE) * 0.05)
+        self._cena.addItem(item_pix)
+        self._itens_satelite.append(item_pix)
+
+    def atualizar_camada_satelite_viewport(self) -> None:
+        """
+        Atualiza incrementalmente apenas os tiles de satélite (`Z ≈ -50`) visíveis no viewport
+        atual até `z = 23` sem reconstruir curvas de nível ou feições vetoriais (`60fps`).
+        """
+        if self._atualizando_camada_satelite:
+            self._atualizacao_satelite_pendente = True
+            return
+
+        self._atualizando_camada_satelite = True
+        try:
+            while True:
+                self._atualizacao_satelite_pendente = False
+                self._limpar_itens_satelite()
+                self._atualizar_rotulo_atribuicao_satelite()
+
+                if not self.exibir_camada_satelite or self._provedor_satelite is None:
+                    break
+
+                min_lat_g, min_lon_g, max_lat_g, max_lon_g, z_alvo = (
+                    self._calcular_caixa_e_zoom_viewport_satelite()
+                )
+                tiles = listar_tiles_envelope(
+                    min_lat_g, min_lon_g, max_lat_g, max_lon_g, zoom=z_alvo
+                )
+                while len(tiles) > 64 and z_alvo > ZOOM_MINIMO_SATELITE:
+                    z_alvo -= 1
+                    tiles = listar_tiles_envelope(
+                        min_lat_g, min_lon_g, max_lat_g, max_lon_g, zoom=z_alvo
+                    )
+
+                desenhados: set[tuple[int, int, int]] = set()
+                faltantes: list[tuple[int, int, int]] = []
+                faltantes_vistos: set[tuple[int, int, int]] = set()
+
+                for z, tx, ty in tiles:
+                    melhor = self._provedor_satelite.obter_melhor_tile_ou_ancestral_em_cache(
+                        z, tx, ty
+                    )
+                    if melhor is not None:
+                        z_enc, x_enc, y_enc, dados_img = melhor
+                        if (z_enc, x_enc, y_enc) not in desenhados:
+                            desenhados.add((z_enc, x_enc, y_enc))
+                            self._adicionar_item_tile_satelite(z_enc, x_enc, y_enc, dados_img)
+                        if z_enc == z:
+                            continue
+
+                    if not self._provedor_satelite.possui_ancestral_sem_dados(z, tx, ty):
+                        if (z, tx, ty) not in faltantes_vistos:
+                            faltantes_vistos.add((z, tx, ty))
+                            faltantes.append((z, tx, ty))
+                    elif melhor is None:
+                        # Cold-start já em nível profundo sem cobertura: busca ancestral válido mais próximo
+                        for d_anc in range(1, max(0, z - ZOOM_MINIMO_SATELITE) + 1):
+                            cand = (z - d_anc, tx >> d_anc, ty >> d_anc)
+                            if not self._provedor_satelite.possui_ancestral_sem_dados(*cand):
+                                if cand not in faltantes_vistos:
+                                    faltantes_vistos.add(cand)
+                                    faltantes.append(cand)
+                                break
+
+                for z_req, tx_req, ty_req in faltantes:
+                    self._provedor_satelite.solicitar_tile_assincrono(z_req, tx_req, ty_req)
+
+                if not self._atualizacao_satelite_pendente:
+                    break
+        finally:
+            self._atualizando_camada_satelite = False
 
     def reconstruir_cena(self) -> None:
         """Reconstrói integralmente os itens gráficos a partir do `MapaNavegacaoPico` atual."""
         self._cena.clear()
+        self._itens_satelite.clear()
         self._indicador_snap = None
         self._retangulo_rubber = None
         self._itens_trecho.clear()
@@ -553,73 +667,28 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         mapa = self._obter_mapa_seguro()
 
-        # 1. Camada de Satélite Online (Z = -50)
-        if (
-            self.exibir_camada_satelite
-            and self._provedor_satelite is not None
-            and self._provedor_satelite.possui_chave_configurada()
-        ):
-            min_lat_g, min_lon_g, max_lat_g, max_lon_g = (
-                self._calcular_envelope_cena_graus(mapa)
-            )
-            tiles = listar_tiles_envelope(
-                min_lat_g, min_lon_g, max_lat_g, max_lon_g, zoom=ZOOM_SATELITE_PADRAO
-            )
-            for z, tx, ty in tiles[:64]:
-                dados_png = self._provedor_satelite.obter_tile_em_cache(z, tx, ty)
-                if dados_png is None:
-                    self._provedor_satelite.solicitar_tile_assincrono(z, tx, ty)
-                    continue
-                pix = QPixmap()
-                if pix.loadFromData(dados_png) and not pix.isNull():
-                    sul_g, oeste_g, norte_g, leste_g = limites_graus_tile_xyz(
-                        z, tx, ty
-                    )
-                    sup_esq = self.e7_para_cena(
-                        round(norte_g * 10_000_000), round(oeste_g * 10_000_000)
-                    )
-                    inf_dir = self.e7_para_cena(
-                        round(sul_g * 10_000_000), round(leste_g * 10_000_000)
-                    )
-                    larg = max(1.0, inf_dir.x() - sup_esq.x())
-                    alt = max(1.0, inf_dir.y() - sup_esq.y())
-                    item_pix = QGraphicsPixmapItem(pix)
-                    item_pix.setOffset(0, 0)
-                    item_pix.setPos(sup_esq)
-                    escala_x = larg / max(1, pix.width())
-                    escala_y = alt / max(1, pix.height())
-                    item_pix.setTransform(
-                        item_pix.transform().fromScale(escala_x, escala_y)
-                    )
-                    item_pix.setOpacity(0.88)
-                    item_pix.setZValue(-50.0)
-                    self._cena.addItem(item_pix)
-
-        # 2. Camadas Vetoriais Offline: Curvas discretas ao fundo (Z = -32) e Estradas OSM acima (Z = -22)
+        # 1. Camadas Vetoriais Offline: Curvas discretas ao fundo (Z = -32) e Estradas OSM acima (Z = -22)
         if (
             mapa.HasField("base_vetorial")
             and mapa.base_vetorial.WhichOneof("arquivo") == "conteudo"
         ):
             self._desenhar_base_vetorial(mapa.base_vetorial.conteudo)
 
-        # 3. Mapa de referência esmaecido em Spline Catmull-Rom (Wizard GPX, Z = -10)
+        # 2. Mapa de referência esmaecido em Spline Catmull-Rom (Wizard GPX, Z = -10)
         if self._mapa_referencia_esmaecido is not None:
             pen_ref = QPen(QColor(100, 116, 139, 120), 2.2, Qt.PenStyle.SolidLine)
             pen_ref.setCosmetic(True)
             for tr_ref in self._mapa_referencia_esmaecido.trechos:
                 pts_ref = [
-                    self.e7_para_cena(int(p.latitude), int(p.longitude))
-                    for p in tr_ref.pontos
+                    self.e7_para_cena(int(p.latitude), int(p.longitude)) for p in tr_ref.pontos
                 ]
-                it_ref = self._cena.addPath(
-                    construir_caminho_spline_catmull_rom(pts_ref), pen_ref
-                )
+                it_ref = self._cena.addPath(construir_caminho_spline_catmull_rom(pts_ref), pen_ref)
                 it_ref.setZValue(-10.0)
 
-        # 4. Grafo Ativo: Trechos em Spline, Bifurcações, Alças Sob Seleção e Marcadores
+        # 3. Grafo Ativo: Trechos em Spline, Bifurcações, Alças Sob Seleção e Marcadores
         self._desenhar_grafo_ativo(mapa)
 
-        # 5. Rascunho elástico em Spline + indicador de snap magnético
+        # 4. Rascunho elástico em Spline + indicador de snap magnético
         self._rascunho_spline = RascunhoSplineAoVivo(
             self._cena, cor_traco=QColor("#0284c7"), largura_traco=2.8, cosmetico=True
         )
@@ -639,13 +708,21 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self._cena.addItem(self._indicador_snap)
 
         ret_itens = self._cena.itemsBoundingRect()
-        pad = max(600.0, 0.45 * max(ret_itens.width(), ret_itens.height()))
-        self._cena.setSceneRect(ret_itens.adjusted(-pad, -pad, pad, pad))
+        self._retangulo_enquadramento_conteudo = QRectF(ret_itens)
+        pad = max(4000.0, 1.5 * max(ret_itens.width(), ret_itens.height()))
+        ret_base = ret_itens if not ret_itens.isNull() else QRectF(-400.0, -400.0, 800.0, 800.0)
+        self._cena.setSceneRect(ret_base.adjusted(-pad, -pad, pad, pad))
+        self.atualizar_camada_satelite_viewport()
         self.atualizar_decluttering_rotulos()
 
     def _desenhar_base_vetorial(self, base: croqui_pb2.BaseContextoVetorial) -> None:
         if self.exibir_camada_osm:
             for pol in base.poligonos:
+                if (
+                    pol.categoria == croqui_pb2.CategoriaFeicaoOsm.MATA_VEGETACAO
+                    and self.exibir_camada_satelite
+                ):
+                    continue
                 coords = decodificar_deltas_e7(
                     pol.lat_inicial_e7, pol.lon_inicial_e7, pol.deltas_lat_lon_e7
                 )
@@ -765,9 +842,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 contagem_extremos[ini] = contagem_extremos.get(ini, 0) + 1
                 contagem_extremos[fim] = contagem_extremos.get(fim, 0) + 1
 
-        mapa_nomes_uid = {
-            uid: nome for uid, nome, _tipo in self._listar_catalogo_seguro()
-        }
+        mapa_nomes_uid = {uid: nome for uid, nome, _tipo in self._listar_catalogo_seguro()}
 
         for i_t, tr in enumerate(mapa.trechos):
             pts_e7 = [(int(p.latitude), int(p.longitude)) for p in tr.pontos]
@@ -794,9 +869,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 it_halo.setZValue(4.2)
                 self._itens_halo_trecho[i_t] = it_halo
 
-            pen = QPen(
-                cor, largura, estilo, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin
-            )
+            pen = QPen(cor, largura, estilo, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
             pen.setCosmetic(True)
             it_tr = self._cena.addPath(caminho, pen)
             it_tr.setZValue(5.0 if selecionado else 0.0)
@@ -807,9 +880,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 or tr.sentido == croqui_pb2.SentidoTrecho.APENAS_ORIGEM_DESTINO
             ):
                 meio = len(pts_cena) // 2
-                self._desenhar_seta_direcional(
-                    pts_cena[meio - 1], pts_cena[meio], cor
-                )
+                self._desenhar_seta_direcional(pts_cena[meio - 1], pts_cena[meio], cor)
 
             for i_v, chave in enumerate(pts_e7):
                 eh_extremo = i_v in (0, len(pts_e7) - 1)
@@ -943,9 +1014,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             pino = pino_e
 
         pino.setPos(pos)
-        pino.setFlag(
-            QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True
-        )
+        pino.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
         pino.setZValue(z)
         pino.setToolTip(rotulo_completo)
         self._cena.addItem(pino)
@@ -956,9 +1025,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         pen_pil = QPen(QColor(148, 163, 184, 155), 1.0)
         pen_pil.setCosmetic(True)
         pilula.setPen(pen_pil)
-        pilula.setFlag(
-            QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True
-        )
+        pilula.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
         pilula.setZValue(z - 3.0)
 
         rotulo_curto = truncar_rotulo_mapa(rotulo_completo, limite_chars=26)
@@ -986,17 +1053,11 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self._ajustar_geometria_pilula(reg, destacado=False)
         self._itens_marcadores[(tipo, indice)] = reg
 
-    def _ajustar_geometria_pilula(
-        self, reg: _RegistroMarcadorCena, *, destacado: bool
-    ) -> None:
-        reg.texto.setText(
-            reg.texto_completo if destacado else reg.texto_truncado
-        )
+    def _ajustar_geometria_pilula(self, reg: _RegistroMarcadorCena, *, destacado: bool) -> None:
+        reg.texto.setText(reg.texto_completo if destacado else reg.texto_truncado)
         b = reg.texto.boundingRect()
         reg.texto.setPos(10.0, -b.height() / 2.0)
-        reg.pilula.setRect(
-            QRectF(7.5, -b.height() / 2.0 - 2.0, b.width() + 6.0, b.height() + 4.0)
-        )
+        reg.pilula.setRect(QRectF(7.5, -b.height() / 2.0 - 2.0, b.width() + 6.0, b.height() + 4.0))
         reg.pilula.setZValue(32.0 if destacado else reg.z_base - 3.0)
 
     def atualizar_decluttering_rotulos(self) -> None:
@@ -1044,9 +1105,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         it_seta.setRotation(ang)
         it_seta.setBrush(QBrush(cor))
         it_seta.setPen(Qt.PenStyle.NoPen)
-        it_seta.setFlag(
-            QGraphicsPolygonItem.GraphicsItemFlag.ItemIgnoresTransformations, True
-        )
+        it_seta.setFlag(QGraphicsPolygonItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
         it_seta.setZValue(14.0)
         self._cena.addItem(it_seta)
 
@@ -1066,9 +1125,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         escala_view = max(0.05, abs(self.transform().m11()))
         return max(7.0, pixels_tolerancia / escala_view)
 
-    def _localizar_pino_marcador_em_viewport(
-        self, pos_vp: QPointF
-    ) -> tuple[str, int] | None:
+    def _localizar_pino_marcador_em_viewport(self, pos_vp: QPointF) -> tuple[str, int] | None:
         melhor: tuple[float, int, str, int] | None = None
         for (tipo, idx), reg in self._itens_marcadores.items():
             vp_pino = QPointF(self.mapFromScene(reg.pos_cena))
@@ -1079,9 +1136,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                     melhor = cand
         return (melhor[2], melhor[3]) if melhor is not None else None
 
-    def _localizar_rotulo_marcador_em_viewport(
-        self, pos_vp: QPointF
-    ) -> tuple[str, int] | None:
+    def _localizar_rotulo_marcador_em_viewport(self, pos_vp: QPointF) -> tuple[str, int] | None:
         melhor: tuple[int, int, str, int] | None = None
         for (tipo, idx), reg in self._itens_marcadores.items():
             if not reg.rotulo_visivel:
@@ -1137,12 +1192,8 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             for i_s, bez in enumerate(segmentos_bezier):
                 pt_ant = bez.p0
                 for passo in range(1, 9):
-                    pt_atual = _avaliar_bezier(
-                        bez.p0, bez.c1, bez.c2, bez.p3, passo / 8.0
-                    )
-                    proj, _, d = projetar_ponto_em_segmento_2d(
-                        p_cur, pt_ant, pt_atual
-                    )
+                    pt_atual = _avaliar_bezier(bez.p0, bez.c1, bez.c2, bez.p3, passo / 8.0)
+                    proj, _, d = projetar_ponto_em_segmento_2d(p_cur, pt_ant, pt_atual)
                     if d <= raio_c and (melhor is None or d < melhor[0]):
                         p_lat, p_lon = self.cena_para_e7(QPointF(proj.x, proj.y))
                         melhor = (d, i_t, i_s, p_lat, p_lon)
@@ -1165,13 +1216,9 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 continue
             pts_2d = tuple(
                 Ponto2D(c.x(), c.y())
-                for c in (
-                    self.e7_para_cena(p.latitude, p.longitude) for p in tr.pontos
-                )
+                for c in (self.e7_para_cena(p.latitude, p.longitude) for p in tr.pontos)
             )
-            alvos.append(
-                AlvoSnap2D(id_alvo=f"trecho:{i_t}", pontos=pts_2d, eh_polilinha=True)
-            )
+            alvos.append(AlvoSnap2D(id_alvo=f"trecho:{i_t}", pontos=pts_2d, eh_polilinha=True))
 
         for i_e, est in enumerate(mapa.estacionamentos):
             if ignorar_marcador == ("estacionamento", i_e):
@@ -1187,9 +1234,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         for i_d, dest in enumerate(mapa.destinos):
             if ignorar_marcador == ("destino", i_d):
                 continue
-            c = self.e7_para_cena(
-                dest.localizacao.latitude, dest.localizacao.longitude
-            )
+            c = self.e7_para_cena(dest.localizacao.latitude, dest.localizacao.longitude)
             alvos.append(
                 AlvoSnap2D(
                     id_alvo=f"dest:{i_d}",
@@ -1210,9 +1255,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                     Ponto2D(c.x(), c.y())
                     for c in (self.e7_para_cena(la, lo) for la, lo in coords_osm)
                 )
-                alvos.append(
-                    AlvoSnap2D(id_alvo=f"osm:{i_o}", pontos=pts_osm, eh_polilinha=True)
-                )
+                alvos.append(AlvoSnap2D(id_alvo=f"osm:{i_o}", pontos=pts_osm, eh_polilinha=True))
         return alvos
 
     def _aplicar_snap_cursor(
@@ -1266,9 +1309,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         menu = QMenu(self)
 
         # 1. Alça de vértice de um trecho explicitamente selecionado tem prioridade máxima
-        vert_sel = self._localizar_vertice_sob_cursor(
-            pt_cena, apenas_trecho_selecionado=True
-        )
+        vert_sel = self._localizar_vertice_sob_cursor(pt_cena, apenas_trecho_selecionado=True)
         if vert_sel is not None:
             self._popular_menu_vertice(menu, vert_sel[0], vert_sel[1])
         else:
@@ -1296,9 +1337,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             _executar_menu_nativo_padrao(menu, self.viewport().mapToGlobal(pos_viewport))
         return True
 
-    def _popular_menu_vertice(
-        self, menu: QMenu, indice_trecho: int, indice_vertice: int
-    ) -> None:
+    def _popular_menu_vertice(self, menu: QMenu, indice_trecho: int, indice_vertice: int) -> None:
         mapa = self._obter_mapa_seguro()
         tr = mapa.trechos[indice_trecho]
         pt = tr.pontos[indice_vertice]
@@ -1317,9 +1356,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         acao_marco = menu.addAction("Adicionar Marco neste Nó")
         acao_marco.triggered.connect(
-            lambda: self._controller.adicionar_marco(
-                self._indice_pico, coord, titulo="Referência"
-            )
+            lambda: self._controller.adicionar_marco(self._indice_pico, coord, titulo="Referência")
         )
 
         if 0 < indice_vertice < len(tr.pontos) - 1:
@@ -1468,16 +1505,16 @@ class CanvasGeograficoNavegacao(QGraphicsView):
     def wheelEvent(self, event: QWheelEvent) -> None:
         fator = 1.18 if event.angleDelta().y() > 0 else 1.0 / 1.18
         self.scale(fator, fator)
+        self.atualizar_camada_satelite_viewport()
         self.atualizar_decluttering_rotulos()
         event.accept()
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
+        self.atualizar_camada_satelite_viewport()
         self.atualizar_decluttering_rotulos()
 
-    def _iniciar_arraste_vertice(
-        self, i_t: int, i_v: int, pos_press_vp: QPointF
-    ) -> None:
+    def _iniciar_arraste_vertice(self, i_t: int, i_v: int, pos_press_vp: QPointF) -> None:
         pts_e7 = self._pontos_trecho_e7[i_t]
         coord_orig = pts_e7[i_v]
         eh_ext = i_v in (0, len(pts_e7) - 1)
@@ -1501,9 +1538,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             nova_coord_e7=coord_orig,
         )
 
-    def _iniciar_arraste_marcador(
-        self, tipo: str, idx: int, pos_press_vp: QPointF
-    ) -> None:
+    def _iniciar_arraste_marcador(self, tipo: str, idx: int, pos_press_vp: QPointF) -> None:
         self.selecionar_marcador(tipo, idx)
         reg = self._itens_marcadores[(tipo, idx)]
         self._arraste_marcador = _EstadoArrasteMarcador(
@@ -1534,9 +1569,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                     self._alcas_vertice[(t_idx, idx_f)].setPos(novo_pt)
                     alterou = True
                 if alterou:
-                    caminho = construir_caminho_spline_catmull_rom(
-                        self._pontos_trecho_cena[t_idx]
-                    )
+                    caminho = construir_caminho_spline_catmull_rom(self._pontos_trecho_cena[t_idx])
                     self._itens_trecho[t_idx].setPath(caminho)
                     if t_idx in self._itens_halo_trecho:
                         self._itens_halo_trecho[t_idx].setPath(caminho)
@@ -1550,9 +1583,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             i_v = est.indice_vertice
             self._pontos_trecho_cena[i_t][i_v] = novo_pt
             self._alcas_vertice[(i_t, i_v)].setPos(novo_pt)
-            caminho = construir_caminho_spline_catmull_rom(
-                self._pontos_trecho_cena[i_t]
-            )
+            caminho = construir_caminho_spline_catmull_rom(self._pontos_trecho_cena[i_t])
             self._itens_trecho[i_t].setPath(caminho)
             if i_t in self._itens_halo_trecho:
                 self._itens_halo_trecho[i_t].setPath(caminho)
@@ -1579,9 +1610,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                     self._pontos_rascunho_e7.pop()
                     self._rascunho_spline.desfazer_ultimo_ponto()
                 else:
-                    self.definir_modo_ferramenta(
-                        ModoFerramentaNavegacao.SELECIONAR_MOVER
-                    )
+                    self.definir_modo_ferramenta(ModoFerramentaNavegacao.SELECIONAR_MOVER)
                 event.accept()
                 return
             event.accept()
@@ -1589,10 +1618,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         if self._modo == ModoFerramentaNavegacao.DESENHAR_TRILHA:
             s_lat, s_lon, _ = self._aplicar_snap_cursor(pt_cena, snap_ativo=snap_ativo)
-            if (
-                not self._pontos_rascunho_e7
-                or self._pontos_rascunho_e7[-1] != (s_lat, s_lon)
-            ):
+            if not self._pontos_rascunho_e7 or self._pontos_rascunho_e7[-1] != (s_lat, s_lon):
                 self._pontos_rascunho_e7.append((s_lat, s_lon))
                 self._rascunho_spline.adicionar_ponto(self.e7_para_cena(s_lat, s_lon))
             event.accept()
@@ -1602,9 +1628,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             seg = self._localizar_segmento_sob_cursor(pt_cena)
             if seg is not None:
                 i_t, i_s, p_lat, p_lon = seg
-                self._controller.dividir_trecho(
-                    self._indice_pico, i_t, i_s, (p_lat, p_lon)
-                )
+                self._controller.dividir_trecho(self._indice_pico, i_t, i_s, (p_lat, p_lon))
                 self.definir_modo_ferramenta(ModoFerramentaNavegacao.SELECIONAR_MOVER)
             event.accept()
             return
@@ -1744,9 +1768,8 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             self.horizontalScrollBar().setValue(
                 self.horizontalScrollBar().value() - round(delta.x())
             )
-            self.verticalScrollBar().setValue(
-                self.verticalScrollBar().value() - round(delta.y())
-            )
+            self.verticalScrollBar().setValue(self.verticalScrollBar().value() - round(delta.y()))
+            self.atualizar_camada_satelite_viewport()
             self.atualizar_decluttering_rotulos()
             event.accept()
             return
@@ -1797,9 +1820,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         if self._modo == ModoFerramentaNavegacao.DESENHAR_TRILHA:
             s_lat, s_lon, _ = self._aplicar_snap_cursor(pt_cena, snap_ativo=snap_ativo)
-            self._rascunho_spline.atualizar_cursor_elastico(
-                self.e7_para_cena(s_lat, s_lon)
-            )
+            self._rascunho_spline.atualizar_cursor_elastico(self.e7_para_cena(s_lat, s_lon))
         elif self._modo in (
             ModoFerramentaNavegacao.ADICIONAR_ESTACIONAMENTO,
             ModoFerramentaNavegacao.ADICIONAR_DESTINO,
@@ -1832,8 +1853,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         if self._panning_origem is not None and event.button() == self._panning_botao:
             foi_clique_simples_esquerdo = (
-                self._panning_botao == Qt.MouseButton.LeftButton
-                and not self._panning_moveu
+                self._panning_botao == Qt.MouseButton.LeftButton and not self._panning_moveu
             )
             self._panning_origem = None
             self._panning_botao = None
@@ -1844,10 +1864,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             event.accept()
             return
 
-        if (
-            event.button() == Qt.MouseButton.LeftButton
-            and self._arraste_vertice is not None
-        ):
+        if event.button() == Qt.MouseButton.LeftButton and self._arraste_vertice is not None:
             est_v = self._arraste_vertice
             self._arraste_vertice = None
             if self._indicador_snap is not None:
@@ -1863,10 +1880,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             event.accept()
             return
 
-        if (
-            event.button() == Qt.MouseButton.LeftButton
-            and self._arraste_marcador is not None
-        ):
+        if event.button() == Qt.MouseButton.LeftButton and self._arraste_marcador is not None:
             est_m = self._arraste_marcador
             self._arraste_marcador = None
             if self._indicador_snap is not None:
@@ -1893,10 +1907,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             event.accept()
             return
 
-        if (
-            event.button() == Qt.MouseButton.LeftButton
-            and self._inicio_caixa_rubber is not None
-        ):
+        if event.button() == Qt.MouseButton.LeftButton and self._inicio_caixa_rubber is not None:
             pt_fim = self.mapToScene(event.position().toPoint())
             ret = QRectF(self._inicio_caixa_rubber, pt_fim).normalized()
             self._inicio_caixa_rubber = None
@@ -1939,9 +1950,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 self.destinos_selecionados.add(i_d)
         for i_m, marco in enumerate(mapa.marcos):
             if ret_cena.contains(
-                self.e7_para_cena(
-                    marco.localizacao.latitude, marco.localizacao.longitude
-                )
+                self.e7_para_cena(marco.localizacao.latitude, marco.localizacao.longitude)
             ):
                 self.marcos_selecionados.add(i_m)
         self.selecao_alterada.emit()
@@ -2001,10 +2010,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             event.accept()
             return
         if event.key() == Qt.Key.Key_Backspace:
-            if (
-                self._modo == ModoFerramentaNavegacao.DESENHAR_TRILHA
-                and self._pontos_rascunho_e7
-            ):
+            if self._modo == ModoFerramentaNavegacao.DESENHAR_TRILHA and self._pontos_rascunho_e7:
                 self._pontos_rascunho_e7.pop()
                 self._rascunho_spline.desfazer_ultimo_ponto()
                 event.accept()

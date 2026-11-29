@@ -98,19 +98,12 @@ def _criar_widget_navegacao(
     )
     sat_fake = ProvedorTilesSateliteFake()
 
-    def _preencher_dialogo_azure(dlg: Any) -> bool:
-        assert "Azure Maps" in dlg.rotulo_instrucoes.text()
-        dlg.campo_chave.setText("CHAVE_USUARIO_BYOK")
-        dlg.btn_salvar.click()
-        return True
-
     widget = WidgetEditorNavegacao(
         model=model,
         undo_stack=stack,
         cliente_overpass=overpass_fake,
         cliente_terrarium=terrarium_fake,
         provedor_satelite=sat_fake,
-        executor_dialogo_satelite=_preencher_dialogo_azure,
         executor_dialogo_progresso=_aceitar_dialogo_progresso_quando_concluir,
         margem_metros_base=150.0,
     )
@@ -247,19 +240,32 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     widget.canvas.limpar_selecao()
     assert widget.secao_inspetor.esta_expandida is False
 
-    # 4. Satélite Online BYOK + Sincronização modal OSM/Terrarium
-    assert sat_fake.possui_chave_configurada() is False
+    # 4. Satélite Online 1-clique pré-integrado (Esri) + Fonte HTTP customizada + Sync OSM/Terrarium
+    assert sat_fake.usa_fonte_padrao_esri() is True
     widget.chk_camada_satelite.setChecked(True)
-    assert sat_fake.obter_chave_configurada() == "CHAVE_USUARIO_BYOK"
     assert widget.chk_camada_satelite.isChecked() is True
+    assert widget.canvas.rotulo_atribuicao_satelite.isHidden() is False
+    assert "Esri" in widget.canvas.rotulo_atribuicao_satelite.text()
 
-    def _limpar_dlg(dlg: Any) -> bool:
-        dlg.btn_limpar.click()
+    def _definir_drone(dlg: Any) -> bool:
+        dlg.campo_url.setText("http://127.0.0.1:8000/drone/{z}/{x}/{y}.png")
+        dlg.btn_salvar.click()
         return True
 
-    widget.configurar_chave_satelite(executor_dialogo=_limpar_dlg)
-    assert sat_fake.possui_chave_configurada() is False
-    assert widget.chk_camada_satelite.isChecked() is False
+    def _restaurar_esri(dlg: Any) -> bool:
+        dlg.btn_restaurar_padrao.click()
+        dlg.btn_salvar.click()
+        return True
+
+    assert widget.configurar_fonte_satelite(executor_dialogo=_definir_drone) is True
+    assert sat_fake.usa_fonte_padrao_esri() is False
+    assert "127.0.0.1:8000" in widget.canvas.rotulo_atribuicao_satelite.text()
+
+    assert widget.configurar_fonte_satelite(executor_dialogo=_restaurar_esri) is True
+    assert sat_fake.usa_fonte_padrao_esri() is True
+    assert "Esri" in widget.canvas.rotulo_atribuicao_satelite.text()
+    widget.chk_camada_satelite.setChecked(False)
+    assert widget.canvas.rotulo_atribuicao_satelite.isHidden() is True
 
     contagem_antes_sync = stack.count()
     sinais_ok: list[bool] = []
@@ -286,9 +292,8 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     widget.encerrar_recursos()
 
 
-def test_fluxos_borda_satelite_cancelado_pico_vazio_e_falha_no_dialogo_sync(
+def test_fluxos_borda_fonte_satelite_pico_vazio_e_falha_no_dialogo_sync(
     qtbot: Any,
-    monkeypatch: Any,
 ) -> None:
     croqui = croqui_pb2.Croqui(id="br_mg_borda", nome="Borda", uid="croquiBorda0001")
     croqui.picos.add(nome="Pico Sem Coordenadas")
@@ -317,17 +322,13 @@ def test_fluxos_borda_satelite_cancelado_pico_vazio_e_falha_no_dialogo_sync(
         dlg.reject()
         return False
 
-    def _salvar_chave(valor: str) -> Any:
+    def _salvar_url(valor: str) -> Any:
         def _exec(dlg: Any) -> bool:
-            dlg.campo_chave.setText(valor)
+            dlg.campo_url.setText(valor)
             dlg.btn_salvar.click()
             return True
 
         return _exec
-
-    def _limpar_dlg(dlg: Any) -> bool:
-        dlg.btn_limpar.click()
-        return True
 
     widget = WidgetEditorNavegacao(
         model=model,
@@ -342,20 +343,16 @@ def test_fluxos_borda_satelite_cancelado_pico_vazio_e_falha_no_dialogo_sync(
     )
     qtbot.addWidget(widget)
 
-    # 1. Cancelar diálogo do Azure Maps desmarca automaticamente Satélite Online
-    widget.chk_camada_satelite.setChecked(True)
-    assert widget.chk_camada_satelite.isChecked() is False
+    # 1. Cancelar diálogo de fonte personalizada preserva Esri; salvar fonte com satélite desligado ativa a camada
     widget.btn_configurar_satelite.click()
-    assert sat_fake.possui_chave_configurada() is False
+    assert sat_fake.usa_fonte_padrao_esri() is True
+    assert widget.chk_camada_satelite.isChecked() is False
 
-    widget.configurar_chave_satelite(executor_dialogo=_salvar_chave("NOVA_CHAVE_DIRETA"))
-    assert sat_fake.obter_chave_configurada() == "NOVA_CHAVE_DIRETA"
+    widget.configurar_fonte_satelite(
+        executor_dialogo=_salvar_url("http://127.0.0.1:9000/tiles/{z}/{x}/{y}.png")
+    )
+    assert sat_fake.usa_fonte_padrao_esri() is False
     assert widget.chk_camada_satelite.isChecked() is True
-    widget.configurar_chave_satelite(executor_dialogo=_salvar_chave("CHAVE_ATUALIZADA"))
-    assert sat_fake.obter_chave_configurada() == "CHAVE_ATUALIZADA"
-    widget.chk_camada_satelite.setChecked(False)
-    widget.configurar_chave_satelite(executor_dialogo=_limpar_dlg)
-    assert sat_fake.possui_chave_configurada() is False
 
     # 2. Pico 0 sem coordenadas nem trilhas emite falha imediata e aviso ao tentar sincronizar base
     falhas: list[str] = []
@@ -369,8 +366,7 @@ def test_fluxos_borda_satelite_cancelado_pico_vazio_e_falha_no_dialogo_sync(
     assert widget.secao_conflitos.esta_expandida is True
     assert widget.secao_setores.esta_expandida is True
     assert any(
-        "Ilhado" in widget.lista_setores.item(i).text()
-        for i in range(widget.lista_setores.count())
+        "Ilhado" in widget.lista_setores.item(i).text() for i in range(widget.lista_setores.count())
     )
     widget.lista_setores.itemClicked.emit(widget.lista_setores.item(1))  # Sem Destino
     assert widget.lista_conflitos.count() == 1
@@ -386,24 +382,21 @@ def test_fluxos_borda_satelite_cancelado_pico_vazio_e_falha_no_dialogo_sync(
     assert len(falhas) == 2
     assert stack.count() == contagem_undo_antes
 
-    # 5. Cobertura de croqui sem picos + executores modais padrão
-    from PySide6.QtWidgets import QApplication, QMessageBox
+    # 5. Cobertura de croqui sem picos + executores modais padrão (sem monkeypatch)
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QDialog as _QDialog
 
-    avisos_qmsg: list[str] = []
-    monkeypatch.setattr(
-        QMessageBox,
-        "warning",
-        staticmethod(lambda _p, _t, msg: avisos_qmsg.append(str(msg))),
-    )
+    avisos_vazio: list[str] = []
     w_vazio = WidgetEditorNavegacao(
         model=CroquiModel(croqui_pb2.Croqui()),
         undo_stack=QUndoStack(),
         provedor_satelite=ProvedorTilesSateliteFake(),
+        notificador_aviso=avisos_vazio.append,
     )
     qtbot.addWidget(w_vazio)
     w_vazio.btn_consolidar_conflito.click()
     w_vazio.btn_sincronizar_base.click()
-    assert len(avisos_qmsg) == 1
+    assert len(avisos_vazio) == 1
 
     croqui_padrao = croqui_pb2.Croqui(id="padrao", nome="Padrao", uid="croquiPadrao001")
     p_pad = croqui_padrao.picos.add(nome="Pico Padrao")
@@ -419,16 +412,13 @@ def test_fluxos_borda_satelite_cancelado_pico_vazio_e_falha_no_dialogo_sync(
     )
     qtbot.addWidget(w_padrao)
 
-    from PySide6.QtWidgets import QDialog as _QDialog
-
     def _rejeitar_modal_ativo() -> None:
         modal = QApplication.activeModalWidget()
         if isinstance(modal, _QDialog):
             modal.reject()
 
     QTimer.singleShot(15, _rejeitar_modal_ativo)
-    w_padrao.chk_camada_satelite.setChecked(True)
-    assert w_padrao.chk_camada_satelite.isChecked() is False
+    w_padrao.btn_configurar_satelite.click()
 
     def _concluir_modal_ativo() -> None:
         modal: Any = QApplication.activeModalWidget()

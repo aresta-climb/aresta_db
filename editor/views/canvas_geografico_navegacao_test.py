@@ -143,7 +143,7 @@ def test_projecao_hierarquia_camadas_e_alcas_intermediarias_ocultas_em_repouso(
     tr_ref.pontos.add(latitude=-200798000, longitude=-443198000)
     canvas.definir_mapa_referencia_esmaecido(ref)
 
-    sat_fake = ProvedorTilesSateliteFake(chave_inicial="CHAVE_FAKE")
+    sat_fake = ProvedorTilesSateliteFake()
     canvas.definir_provedor_satelite(sat_fake)
     canvas.definir_provedor_satelite(sat_fake)
     canvas.definir_visibilidade_camadas(osm=True, curvas=True, satelite=True)
@@ -224,9 +224,7 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     qtbot.mouseClick(canvas.viewport(), Qt.MouseButton.LeftButton, pos=p2_v)
     qtbot.mouseClick(canvas.viewport(), Qt.MouseButton.LeftButton, pos=p3_extra)
     qtbot.mouseClick(canvas.viewport(), Qt.MouseButton.RightButton, pos=p3_extra)
-    canvas.contextMenuEvent(
-        QContextMenuEvent(QContextMenuEvent.Reason.Mouse, p3_extra, p3_extra)
-    )
+    canvas.contextMenuEvent(QContextMenuEvent(QContextMenuEvent.Reason.Mouse, p3_extra, p3_extra))
     qtbot.mouseDClick(canvas.viewport(), Qt.MouseButton.LeftButton, pos=p2_v)
     assert len(ctrl.obter_mapa_navegacao(0).trechos) == 1
     assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 2
@@ -319,15 +317,12 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     )
 
     # 3. Arraste ao vivo dos 3 tipos de marcadores (pelo RÓTULO de Destino e pelos pinos de Est/Marco)
-    pos_rotulo_destino = (
-        canvas.mapFromScene(
-            canvas.e7_para_cena(
-                ctrl.obter_mapa_navegacao(0).destinos[0].localizacao.latitude,
-                ctrl.obter_mapa_navegacao(0).destinos[0].localizacao.longitude,
-            )
+    pos_rotulo_destino = canvas.mapFromScene(
+        canvas.e7_para_cena(
+            ctrl.obter_mapa_navegacao(0).destinos[0].localizacao.latitude,
+            ctrl.obter_mapa_navegacao(0).destinos[0].localizacao.longitude,
         )
-        + QPoint(24, 0)
-    )
+    ) + QPoint(24, 0)
     qtbot.mousePress(canvas.viewport(), Qt.MouseButton.LeftButton, pos=pos_rotulo_destino)
     assert canvas.marcador_selecionado == ("destino", 0)
     qtbot.mouseMove(canvas.viewport(), pos=pos_rotulo_destino + QPoint(35, 25))
@@ -450,7 +445,7 @@ def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> No
         def _exec(menu: QMenu, _pos: QPoint) -> Any:
             for acao in menu.actions():
                 sub = acao.menu()
-                if sub is not None:
+                if isinstance(sub, QMenu):
                     for sub_acao in sub.actions():
                         if texto_alvo in sub_acao.text():
                             sub_acao.trigger()
@@ -567,3 +562,105 @@ def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> No
         QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_A, Qt.KeyboardModifier.NoModifier)
     )
     qtbot.mouseDClick(canvas.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(10, 10))
+
+
+def test_satelite_slippy_map_zoom_dinamico_ate_23_overzoom_contraste_e_atribuicao(
+    qtbot: Any,
+) -> None:
+    from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsPolygonItem
+
+    _, _, ctrl, canvas = _criar_ambiente_canvas(qtbot)
+    base = croqui_pb2.BaseContextoVetorial(versao=1)
+    for cat_pol in (
+        croqui_pb2.CategoriaFeicaoOsm.MATA_VEGETACAO,
+        croqui_pb2.CategoriaFeicaoOsm.AGUA,
+    ):
+        base.poligonos.add(
+            categoria=cat_pol,
+            lat_inicial_e7=-200800000,
+            lon_inicial_e7=-443200000,
+            deltas_lat_lon_e7=[800, 0, 0, 800, -800, 0, 0, -800],
+        )
+    base.curvas_nivel.add(
+        cota_metros=1150,
+        mestra=True,
+        lat_inicial_e7=-200800500,
+        lon_inicial_e7=-443200500,
+        deltas_lat_lon_e7=[1000, 1000],
+    )
+    ctrl.adicionar_trecho(0, [(-200800000, -443200000), (-200801500, -443201500)])
+    ctrl.aplicar_base_vetorial_sincronizada(0, base)
+
+    sat_fake = ProvedorTilesSateliteFake(zoom_maximo_nativo=18)
+    canvas.definir_provedor_satelite(sat_fake)
+
+    # 1. Com satélite desligado: atribuição oculta e polígono MATA_VEGETACAO presente (2 polígonos)
+    assert canvas.rotulo_atribuicao_satelite.isHidden() is True
+    pols_sem_sat = [it for it in canvas.scene().items() if isinstance(it, QGraphicsPolygonItem)]
+    assert len(pols_sem_sat) == 2
+
+    # 2. Ligar satélite: atribuição Esri visível, MATA_VEGETACAO suprimido, SmoothTransformation e opacidade 1.0
+    canvas.enquadrar_tudo()
+    canvas.definir_visibilidade_camadas(satelite=True)
+    assert canvas.rotulo_atribuicao_satelite.isHidden() is False
+    assert "Esri" in canvas.rotulo_atribuicao_satelite.text()
+    assert "Maxar" in canvas.rotulo_atribuicao_satelite.text()
+
+    pols_com_sat = [it for it in canvas.scene().items() if isinstance(it, QGraphicsPolygonItem)]
+    assert len(pols_com_sat) == 1  # apenas AGUA permanece; véu MATA_VEGETACAO foi omitido
+
+    pix_iniciais = [it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]
+    assert len(pix_iniciais) >= 1
+    for item_pix in pix_iniciais:
+        assert item_pix.transformationMode() == Qt.TransformationMode.SmoothTransformation
+        assert item_pix.opacity() == 1.0
+
+    # 3. Pan/Wheel/Resize atualizam camada Z=-50 incrementalmente sem reconstruir curvas de nível!
+    curva_ref = next(
+        it
+        for it in canvas.scene().items()
+        if isinstance(it, QGraphicsPathItem) and it.data(0) == "curva_nivel"
+    )
+    id_curva_antes = id(curva_ref)
+
+    for _ in range(8):
+        ev_zoom_in = QWheelEvent(
+            QPointF(350.0, 260.0),
+            QPointF(350.0, 260.0),
+            QPoint(0, 0),
+            QPoint(0, 120),
+            Qt.MouseButton.NoButton,
+            Qt.KeyboardModifier.NoModifier,
+            Qt.ScrollPhase.NoScrollPhase,
+            False,
+        )
+        canvas.wheelEvent(ev_zoom_in)
+    canvas.centralizar_em_e7(-200800500, -443200500)
+    canvas.resize(760, 560)
+
+    curva_depois = next(
+        it
+        for it in canvas.scene().items()
+        if isinstance(it, QGraphicsPathItem) and it.data(0) == "curva_nivel"
+    )
+    assert id(curva_depois) == id_curva_antes
+
+    # 4. Super-zoom até z=22..23 (acima de zoom_maximo_nativo=18): poda e mantém ancestral em overzoom!
+    canvas.scale(25.0, 25.0)
+    canvas.atualizar_camada_satelite_viewport()
+    pix_overzoom = [it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]
+    assert len(pix_overzoom) >= 1
+    reqs_apos_teto = len(sat_fake.historico_solicitacoes)
+    canvas.scale(1.5, 1.5)
+    canvas.atualizar_camada_satelite_viewport()
+    assert len(sat_fake.historico_solicitacoes) == reqs_apos_teto  # podado pela Quadtree!
+
+    # 5. Monitor amplo 4K (> 64 células potenciais) limita automaticamente a grade visível <= 64 tiles
+    canvas.resetTransform()
+    canvas.resize(2600, 2000)
+    assert len([it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]) <= 64
+
+    # 6. Trocar para fonte customizada HTTP atualiza o rodapé de atribuição
+    sat_fake.definir_template_url_customizado("http://127.0.0.1:8000/drone/{z}/{x}/{y}.png")
+    canvas.atualizar_camada_satelite_viewport()
+    assert "127.0.0.1:8000" in canvas.rotulo_atribuicao_satelite.text()
