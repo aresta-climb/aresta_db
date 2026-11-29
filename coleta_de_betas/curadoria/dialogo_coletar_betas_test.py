@@ -221,8 +221,9 @@ def test_dialogo_coletar_betas_roteia_url_entre_vias_do_croqui_sem_gravar_rejeit
     assert dialogo.btn_iniciar.isVisible() is False
     assert dialogo.btn_cancelar.isVisible() is False
     assert dialogo.btn_finalizar.isVisible() is True
+    assert dialogo.btn_finalizar.text() == "Fechar"
 
-    # Um único Undo reverte toda a sessão de coleta nas duas vias
+    # Um único Undo reverte toda a sessão de coleta nas duas vias (< 10 vias = 1 lote)
     assert stack.count() == 1
     stack.undo()
     assert len(croqui.curadoria_betas.conteudo.escaladas) == 0
@@ -246,7 +247,8 @@ def test_dialogo_coletar_betas_propaga_erro_fail_fast_em_sincrono_e_assincrono(q
     with pytest.raises(RuntimeError, match="Erro de rede simulado"):
         dialogo_sync.executar_coleta_sincrona()
     assert "Erro na coleta" in dialogo_sync.label_progresso.text()
-    assert dialogo_sync.btn_iniciar.isVisible() is True
+    assert dialogo_sync.btn_finalizar.isVisible() is True
+    assert dialogo_sync.btn_finalizar.text() == "Fechar"
 
     # Também valida propagação de erro na coleta assíncrona paralela (QThread + ThreadPoolExecutor)
     dialogo_async = DialogoColetarBetas(
@@ -260,8 +262,9 @@ def test_dialogo_coletar_betas_propaga_erro_fail_fast_em_sincrono_e_assincrono(q
 
     qtbot.waitUntil(lambda: dialogo_async.worker_ativo is None, timeout=3000)
     assert "Erro de rede simulado" in dialogo_async.label_progresso.text()
-    assert dialogo_async.btn_iniciar.isVisible() is True
-    assert dialogo_async.btn_finalizar.isVisible() is False
+    assert dialogo_async.btn_iniciar.isVisible() is False
+    assert dialogo_async.btn_cancelar.isVisible() is False
+    assert dialogo_async.btn_finalizar.isVisible() is True
 
 
 def test_dialogo_coletar_betas_cancelamento_com_confirmacao_customizada_e_padrao(qtbot) -> None:
@@ -374,28 +377,48 @@ def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cance
     dialogo.btn_finalizar.click()
     assert dialogo.result() == DialogoColetarBetas.DialogCode.Accepted
 
-    # Cancelamento cooperativo real durante QThread em andamento pelo botão Cancelar
+    # Cancelamento cooperativo real durante QThread em andamento pelo botão Cancelar preservando parciais
+    ev_via1_retornou = threading.Event()
     ev_entrou = threading.Event()
     ev_bloq = threading.Event()
-    extrator_lento = _ExtratorBrutoFake(
-        itens_por_via=extrator.itens_por_via,
-        evento_entrou=ev_entrou,
-        evento_bloqueio=ev_bloq,
-    )
+
+    class _ExtratorParcialLento:
+        def coletar_itens_brutos(
+            self,
+            nome_escalada: str = "",
+            nome_setor: str = "",
+            nome_pico: str = "",
+            cidade: str = "",
+        ) -> list[ItemMidiaColetada]:
+            _ = (nome_setor, nome_pico, cidade)
+            if nome_escalada == "Via do Sol":
+                ev_via1_retornou.set()
+                return list(extrator.itens_por_via["Via do Sol"])
+            ev_via1_retornou.wait(timeout=2.0)
+            ev_entrou.set()
+            ev_bloq.wait(timeout=2.0)
+            return []
+
+        def buscar(self, *args, **kwargs):
+            return []
+
     croqui_lento = _criar_croqui_exemplo()
+    model_lento = CroquiModel(croqui_lento)
     dialogo_canc = DialogoColetarBetas(
-        model=CroquiModel(croqui_lento),
-        controller=CroquiController(CroquiModel(croqui_lento), QUndoStack()),
-        extratores=[extrator_lento],
+        model=model_lento,
+        controller=CroquiController(model_lento, QUndoStack()),
+        extratores=[_ExtratorParcialLento()],
         confirmador_cancelamento=lambda: ev_bloq.set() or True,
     )
     qtbot.addWidget(dialogo_canc)
     dialogo_canc.show()
     dialogo_canc.btn_iniciar.click()
+    qtbot.waitUntil(lambda: dialogo_canc.barra_progresso.value() >= 1, timeout=2000)
     assert ev_entrou.wait(timeout=2.0)
     dialogo_canc._ao_clicar_cancelar()
     qtbot.waitUntil(lambda: dialogo_canc.worker_ativo is None, timeout=3000)
     assert dialogo_canc.cancelado is True
+    assert len(croqui_lento.curadoria_betas.conteudo.escaladas) == 1
 
     # Testa cancelamento cooperativo diretamente no WorkerColetaBetas (sequencial e paralelo)
     escaladas = extrair_escaladas_do_croqui(_criar_croqui_exemplo())
@@ -571,3 +594,298 @@ def test_criar_extratores_padrao_extrator_embeds_e_protocolo_buscar_customizado(
     )
     worker_cancel_inicial.solicitar_cancelamento()
     worker_cancel_inicial.run()
+
+
+def test_dialogo_coletar_betas_janela_top_level_lotes_10_vias_pilula_salvamento_e_exclusao_concorrente(
+    qtbot, tmp_path
+) -> None:
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QMainWindow
+
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+    from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
+
+    croqui = croqui_pb2.Croqui(uid="crq_lotes", nome="Cipó Grande")
+    pico = croqui.picos.add(nome="Pedreira", cidade="Santana do Riacho")
+    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "set_lotes"
+    setor.nome = "Principal"
+
+    nomes_distintos = [
+        "Aresta Alfa",
+        "Diedro Bravo",
+        "Fenda Charlie",
+        "Chaminé Delta",
+        "Teto Eco",
+        "Placa Foxtrot",
+        "Laca Golf",
+        " Reglete Hotel",
+        "Batente Índia",
+        "Crista Juliete",
+        "Pilar Kilo",
+        " Agulha Lima",
+    ]
+    itens_por_via: dict[str, list[ItemMidiaColetada]] = {}
+    for idx, nome_bruto in enumerate(nomes_distintos, start=1):
+        nome_via = nome_bruto.strip()
+        esc = setor.escaladas.add(uid=f"uid_lote_{idx}")
+        esc.via_esportiva.nome = nome_via
+        itens_por_via[nome_via] = [
+            ItemMidiaColetada(
+                url=f"https://www.youtube.com/watch?v=vid_lote_{idx}",
+                titulo=f"{nome_via} Pedreira",
+                descricao="Beta oficial",
+                fonte=beta_pb2.FonteMidia.YOUTUBE,
+                metadados_intrinsecos=True,
+            )
+        ]
+
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    controller = CroquiController(model, stack)
+
+    janela_dona = QMainWindow()
+    qtbot.addWidget(janela_dona)
+    janela_dona.show()
+
+    salvando = [True]
+    toasts: list[str] = []
+    gerenciador = GerenciadorTarefasBackground(
+        janela_dona=janela_dona,
+        esta_salvando=lambda: salvando[0],
+        ao_notificar=toasts.append,
+    )
+    adaptador_fake = AdaptadorPlataformaFake(tmp_path)
+
+    dialogo, nova = gerenciador.abrir_ou_focar_tarefa(
+        chave="coleta_betas",
+        fabrica_janela=lambda: DialogoColetarBetas(
+            model=model,
+            controller=controller,
+            extratores=[_ExtratorBrutoFake(itens_por_via=itens_por_via)],
+            gerenciador_bg=gerenciador,
+            adaptador_plataforma=adaptador_fake,
+        ),
+        texto_pilula_inicial="🗂️ Coletar Betas (seleção)",
+        estado_inicial="selecao",
+    )
+    assert nova is True
+    assert isinstance(dialogo, DialogoColetarBetas)
+    assert dialogo.parentWidget() is None
+    assert bool(dialogo.windowFlags() & Qt.WindowType.Window)
+    assert "[Cipó Grande]" in dialogo.windowTitle()
+    assert "Cipó Grande" in dialogo.faixa_vinculo.label_contexto.text()
+    assert dialogo.faixa_vinculo.btn_focar_editor is not None
+    dialogo.faixa_vinculo.btn_focar_editor.click()
+    assert len(adaptador_fake.icones_aplicados) >= 1
+
+    # Enquanto está em "pronto" (seleção), adicionar escalada e renomear croqui sincroniza os checkboxes
+    dialogo.checkboxes_por_uid["uid_lote_1"].setChecked(False)
+    nova_esc = croqui_pb2.Escalada(uid="uid_lote_13")
+    nova_esc.via_esportiva.nome = " Diedro Mike".strip()
+    itens_por_via["Diedro Mike"] = [
+        ItemMidiaColetada(
+            url="https://www.youtube.com/watch?v=vid_lote_13",
+            titulo="Diedro Mike Pedreira",
+            descricao="Beta 13",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+            metadados_intrinsecos=True,
+        )
+    ]
+    controller.adicionar_repeated(setor, "escaladas", len(setor.escaladas), nova_esc)
+    controller.alterar_campo(croqui, "nome", "Cipó Renomeado")
+    QApplication.processEvents()
+
+    assert "uid_lote_13" in dialogo.checkboxes_por_uid
+    assert dialogo.checkboxes_por_uid["uid_lote_13"].isChecked() is True
+    assert dialogo.checkboxes_por_uid["uid_lote_1"].isChecked() is False
+    assert "[Cipó Renomeado]" in dialogo.windowTitle()
+
+    # Remarca uid_lote_1 (total = 13 vias: 1 lote de 10 + 1 lote residual de 3)
+    dialogo.checkboxes_por_uid["uid_lote_1"].setChecked(True)
+    # Remove uid_lote_12 durante/antes da aplicação para garantir que UIDs excluídos sejam ignorados sem erro
+    dialogo.btn_iniciar.click()
+    controller.remover_repeated(setor, "escaladas", 11)
+
+    qtbot.waitUntil(lambda: dialogo.worker_ativo is None, timeout=4000)
+
+    # Como salvando[0] == True, os lotes ficaram retidos na fila até o salvamento terminar!
+    assert len(croqui.curadoria_betas.conteudo.escaladas) == 0
+
+    salvando[0] = False
+    gerenciador.drenar_mutacoes_pendentes()
+
+    # 12 vias vivas receberam candidatos em 2 grupos de Undo (lote de 10 + lote final), +1 comando de adicionar/renomear/remover
+    cur_uids = {e.escalada_uid for e in croqui.curadoria_betas.conteudo.escaladas}
+    assert "uid_lote_12" not in cur_uids
+    assert len(cur_uids) == 12
+    assert any("12 novo(s)" in t for t in toasts)
+
+    # A pílula permanece visível em estado concluído até clicar em "Fechar"
+    pilula = gerenciador.obter_pilula_tarefa("coleta_betas")
+    assert pilula is not None
+    assert "✅" in pilula.text()
+    dialogo.btn_finalizar.click()
+    assert gerenciador.obter_pilula_tarefa("coleta_betas") is None
+    # Chamar encerrar_cooperativamente em janela já fechada é idempotente
+    dialogo.encerrar_cooperativamente()
+
+    # Verifica emissão de lote_pronto por micro-lote na execução síncrona (tamanho_lote_flush=1)
+    croqui_micro = _criar_croqui_exemplo()
+    model_micro = CroquiModel(croqui_micro)
+    stack_micro = QUndoStack()
+    ctrl_micro = CroquiController(model_micro, stack_micro)
+    dlg_micro = DialogoColetarBetas(
+        model=model_micro,
+        controller=ctrl_micro,
+        extratores=[
+            _ExtratorBrutoFake(
+                itens_por_via={
+                    "Via do Sol": [
+                        ItemMidiaColetada(
+                            url="https://www.youtube.com/watch?v=sol_m1",
+                            titulo="Via do Sol Morro da Pedreira",
+                            descricao="",
+                            fonte=beta_pb2.FonteMidia.YOUTUBE,
+                            metadados_intrinsecos=True,
+                        )
+                    ],
+                    "Boulder da Lua": [
+                        ItemMidiaColetada(
+                            url="https://www.youtube.com/watch?v=lua_m2",
+                            titulo="Boulder da Lua Santana do Riacho",
+                            descricao="",
+                            fonte=beta_pb2.FonteMidia.YOUTUBE,
+                            metadados_intrinsecos=True,
+                        )
+                    ],
+                }
+            )
+        ],
+        tamanho_lote_flush=1,
+    )
+    assert dlg_micro.executar_coleta_sincrona() == 2
+    assert stack_micro.count() == 2
+
+
+def test_dialogo_coletar_betas_close_event_em_execucao_erro_pilula_e_encerramento_cooperativo(
+    qtbot,
+) -> None:
+    from PySide6.QtWidgets import QMainWindow
+
+    from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
+
+    janela_dona = QMainWindow()
+    qtbot.addWidget(janela_dona)
+    toasts: list[str] = []
+    gerenciador = GerenciadorTarefasBackground(janela_dona=janela_dona, ao_notificar=toasts.append)
+
+    # 1. Erro na coleta com gerenciador_bg marca pílula como erro e dispara Toast
+    croqui_err = _criar_croqui_exemplo()
+    model_err = CroquiModel(croqui_err)
+    ctrl_err = CroquiController(model_err, QUndoStack())
+    dlg_err, _ = gerenciador.abrir_ou_focar_tarefa(
+        "coleta_betas",
+        lambda: DialogoColetarBetas(
+            model=model_err,
+            controller=ctrl_err,
+            extratores=[_ExtratorBrutoFake(falhar_em="Via do Sol")],
+            gerenciador_bg=gerenciador,
+        ),
+        "🗂️ Coletar Betas",
+        "selecao",
+    )
+    assert isinstance(dlg_err, DialogoColetarBetas)
+    dlg_err.btn_iniciar.click()
+    qtbot.waitUntil(lambda: dlg_err.worker_ativo is None, timeout=3000)
+    pilula_err = gerenciador.obter_pilula_tarefa("coleta_betas")
+    assert pilula_err is not None
+    assert "⚠️" in pilula_err.text()
+    assert any("Falha na coleta" in t for t in toasts)
+    dlg_err.btn_finalizar.click()
+    assert gerenciador.obter_pilula_tarefa("coleta_betas") is None
+
+    # 2. Caso sem alvos de rede com gerenciador_bg também atualiza pílula e dispara Toast
+    croqui_vazio = _criar_croqui_exemplo()
+    for sg in croqui_vazio.picos[0].setores_ou_grupos:
+        setores = (
+            [sg.setor.conteudo]
+            if sg.HasField("setor")
+            else [a.conteudo for a in sg.grupo.conteudo.setores]
+        )
+        for s in setores:
+            for e in s.escaladas:
+                e.betas.add(
+                    url="https://youtube.com/watch?v=ja1", fonte=beta_pb2.FonteMidia.YOUTUBE
+                )
+    model_vz = CroquiModel(croqui_vazio)
+    ctrl_vz = CroquiController(model_vz, QUndoStack())
+    dlg_vz, _ = gerenciador.abrir_ou_focar_tarefa(
+        "coleta_betas",
+        lambda: DialogoColetarBetas(
+            model=model_vz,
+            controller=ctrl_vz,
+            extratores=[],
+            gerenciador_bg=gerenciador,
+        ),
+        "🗂️ Coletar Betas",
+        "selecao",
+    )
+    assert isinstance(dlg_vz, DialogoColetarBetas)
+    dlg_vz.chk_apenas_sem_coleta.setChecked(True)
+    dlg_vz.btn_iniciar.click()
+    pilula_vz = gerenciador.obter_pilula_tarefa("coleta_betas")
+    assert pilula_vz is not None
+    assert "✅" in pilula_vz.text()
+    dlg_vz.close()
+    assert gerenciador.obter_pilula_tarefa("coleta_betas") is None
+
+    # 3. closeEvent com worker em andamento: recusar mantém aberto; confirmar fecha; encerrar_cooperativamente não pergunta
+    ev_entrou = threading.Event()
+    ev_bloq = threading.Event()
+    respostas = [False, True]
+    croqui_close = _criar_croqui_exemplo()
+    dlg_close, _ = gerenciador.abrir_ou_focar_tarefa(
+        "coleta_betas",
+        lambda: DialogoColetarBetas(
+            model=CroquiModel(croqui_close),
+            controller=CroquiController(CroquiModel(croqui_close), QUndoStack()),
+            extratores=[_ExtratorBrutoFake(evento_entrou=ev_entrou, evento_bloqueio=ev_bloq)],
+            confirmador_cancelamento=lambda: (
+                (ev_bloq.set() or True) if respostas[0] else respostas.pop(0)
+            ),
+            gerenciador_bg=gerenciador,
+        ),
+        "🗂️ Coletar Betas",
+        "selecao",
+    )
+    assert isinstance(dlg_close, DialogoColetarBetas)
+    dlg_close.btn_iniciar.click()
+    assert ev_entrou.wait(timeout=2.0)
+
+    # Recusa o fechamento no X -> janela permanece visível e pílula viva
+    dlg_close.close()
+    assert dlg_close.isVisible() is True
+    assert gerenciador.obter_pilula_tarefa("coleta_betas") is not None
+
+    # Agora aceita o fechamento -> cancela worker, fecha e limpa pílula
+    dlg_close.close()
+    assert gerenciador.obter_pilula_tarefa("coleta_betas") is None
+
+    # E encerrar_cooperativamente fecha sem invocar confirmador
+    ev_entrou2 = threading.Event()
+    ev_bloq2 = threading.Event()
+    chamou_confirmador: list[int] = []
+    dlg_coop = DialogoColetarBetas(
+        model=CroquiModel(_criar_croqui_exemplo()),
+        controller=CroquiController(CroquiModel(_criar_croqui_exemplo()), QUndoStack()),
+        extratores=[_ExtratorBrutoFake(evento_entrou=ev_entrou2, evento_bloqueio=ev_bloq2)],
+        confirmador_cancelamento=lambda: chamou_confirmador.append(1) or False,
+    )
+    dlg_coop.show()
+    dlg_coop.btn_iniciar.click()
+    assert ev_entrou2.wait(timeout=2.0)
+    ev_bloq2.set()
+    dlg_coop.encerrar_cooperativamente()
+    assert chamou_confirmador == []
+    assert dlg_coop.isVisible() is False

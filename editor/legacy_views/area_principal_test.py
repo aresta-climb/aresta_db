@@ -3229,7 +3229,9 @@ def test_botoes_toolbar_lateral_exibem_rotulos_sem_elisao_especialmente_navegaca
         ret_interno = botao.style().subElementRect(
             QStyle.SubElement.SE_ToolButtonLayoutItem, opt, botao
         )
-        largura_disponivel = ret_interno.width() if ret_interno.width() > 0 else botao.contentsRect().width()
+        largura_disponivel = (
+            ret_interno.width() if ret_interno.width() > 0 else botao.contentsRect().width()
+        )
         texto_elidido = opt.fontMetrics.elidedText(
             texto, Qt.TextElideMode.ElideMiddle, largura_disponivel
         )
@@ -3245,3 +3247,148 @@ def test_botoes_toolbar_lateral_exibem_rotulos_sem_elisao_especialmente_navegaca
 
     assert "Navegação" in botoes_verificados
 
+
+def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_e_isolamento_multi_croqui(
+    qtbot, tmp_path
+) -> None:
+    """
+    Valida de ponta a ponta na JanelaPrincipal:
+    1. Coleta de Betas e Mapa de Pontos Rodoviários rodando em janelas top-level sem bloquear o editor;
+    2. Pílulas ancoradas à extrema direita da toolbar_superior mesmo com ações contextuais de abas;
+    3. Retenção durante _salvando até salvamento_finalizado e isolamento entre duas JanelaPrincipal;
+    4. Encerramento cooperativo das janelas secundárias em carregar_croqui e close().
+    """
+    from PySide6.QtGui import QAction
+    from PySide6.QtWidgets import QApplication
+
+    from editor.core.workspace import LocalRepoWorkspace
+    from editor.views.widget_mensagem_coordenada import WidgetMensagemCoordenada
+    from geoespacial.cliente_overpass_fake import ClienteOverpassFake
+
+    pasta_a = tmp_path / "croqui_bg_a"
+    pasta_a.mkdir()
+    (pasta_a / "setor_base.md").write_text(
+        "---\nuid: set_a\nnome: Setor Base\nescaladas:\n"
+        "  - uid: esc_a1\n    via_esportiva:\n      nome: Via Horizonte\n---\nTexto\n",
+        encoding="utf-8",
+    )
+    (pasta_a / "croqui.yaml").write_text(
+        "id: br_mg_bg_a\n"
+        "nome: Croqui Background A\n"
+        "picos:\n"
+        "  - nome: Pico Horizonte\n"
+        "    cidade: Ouro Preto\n"
+        "    localizacao:\n"
+        "      latitude: -203850000\n"
+        "      longitude: -435030000\n"
+        "    setores_ou_grupos:\n"
+        "      - setor:\n"
+        "          caminho: setor_base.md\n",
+        encoding="utf-8",
+    )
+
+    pasta_b = tmp_path / "croqui_bg_b"
+    pasta_b.mkdir()
+    (pasta_b / "croqui.yaml").write_text(
+        "id: br_mg_bg_b\nnome: Croqui Background B\npicos:\n  - nome: Pico B\n",
+        encoding="utf-8",
+    )
+
+    janela_a = JanelaPrincipal(
+        workspace=LocalRepoWorkspace(pasta_a),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    janela_b = JanelaPrincipal(
+        workspace=LocalRepoWorkspace(pasta_b),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    qtbot.addWidget(janela_a)
+    qtbot.addWidget(janela_b)
+
+    try:
+        janela_a.show()
+        janela_b.show()
+        QApplication.processEvents()
+
+        # Inicialmente nenhuma pílula visível
+        assert janela_a.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
+        assert janela_b.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
+
+        # Abre Coleta de Betas no Croqui A (não-modal) -> Croqui B permanece sem tarefas
+        janela_a._trocar_pagina(5)  # Aba Betas
+        painel_betas = janela_a.pagina_betas.garantir_painel_criado()
+        dlg_betas = painel_betas.abrir_wizard_coleta()
+        assert dlg_betas is not None
+        assert QApplication.activeModalWidget() is None
+        assert janela_a.gerenciador_tarefas_bg.possui_tarefas_abertas() is True
+        assert janela_b.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
+        dlg_betas.extratores = []  # Coleta rápida determinística sem rede
+
+        # Enquanto a janela de Betas está aberta, usuário navega livremente para Dados e inicia Mapa de Pontos!
+        janela_a._trocar_pagina(1)  # Aba Dados
+        ed_dados = janela_a.pagina_dados.garantir_editor_criado()
+        ed_dados.selecionar_por_caminho_no("node:root/node:Croqui/expando:picos/item:0")
+        QApplication.processEvents()
+
+        widgets_coord = [
+            w
+            for w in ed_dados.findChildren(WidgetMensagemCoordenada)
+            if w.btn_gerar_malha is not None
+        ]
+        assert len(widgets_coord) == 1
+        w_coord = widgets_coord[0]
+        w_coord.cliente_overpass = ClienteOverpassFake(
+            elementos_padrao=[
+                {"type": "node", "id": 100, "lat": -20.3850, "lon": -43.5030},
+                {"type": "node", "id": 101, "lat": -20.4100, "lon": -43.5030},
+                {"type": "way", "id": 10, "nodes": [100, 101], "tags": {"highway": "primary"}},
+            ]
+        )
+
+        # Simula salvamento ativo no momento da conclusão das duas tarefas em background
+        janela_a._salvando = True
+        dlg_malha = w_coord.gerar_malha_pontos_estrada()
+        dlg_betas.btn_iniciar.click()
+        assert dlg_malha is not None
+
+        # Verifica que ações contextuais de página entram ANTES do espaçador direito (pílulas sempre à direita)
+        acao_ctx = QAction("Ação Contextual Teste", janela_a)
+        janela_a.pagina_painel.obter_acoes_contextuais = lambda: [acao_ctx]  # type: ignore[method-assign]
+        janela_a._trocar_pagina(0)
+        acoes_tb = janela_a.toolbar_superior.actions()
+        assert acoes_tb.index(acao_ctx) < acoes_tb.index(janela_a._acao_pilulas_background)
+
+        qtbot.waitUntil(
+            lambda: (not dlg_malha.worker.isRunning()) and (dlg_betas.worker_ativo is None),
+            timeout=3000,
+        )
+        pico_a = janela_a.croqui_model.obter_croqui_readonly().picos[0]
+        assert len(pico_a.malha_estrada.conteudo.nos) == 0
+
+        # Fim do salvamento drena as mutações na ordem e atualiza as pílulas para concluído (✅)
+        janela_a._salvando = False
+        janela_a.salvamento_finalizado.emit()
+        assert len(pico_a.malha_estrada.conteudo.nos) == 2
+
+        pilula_betas = janela_a.gerenciador_tarefas_bg.obter_pilula_tarefa("coleta_betas")
+        assert pilula_betas is not None
+        assert "✅" in pilula_betas.text()
+        pilula_betas.click()  # Traz janela de betas à frente; pílula só some ao clicar Fechar
+        assert janela_a.gerenciador_tarefas_bg.obter_pilula_tarefa("coleta_betas") is not None
+        dlg_betas.btn_finalizar.click()
+        assert janela_a.gerenciador_tarefas_bg.obter_pilula_tarefa("coleta_betas") is None
+
+        # A janela de malha ainda está aberta; recarregar o croqui (ou fechar a janela) encerra tudo limpo
+        assert dlg_malha.isVisible() is True
+        janela_a.historico.flush_diario_pendente()
+        janela_a._descartar_diario_pendente()
+        janela_a.carregar_croqui(sincronizar_remoto=False)
+        assert dlg_malha.isVisible() is False
+        assert janela_a.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
+    finally:
+        janela_a._forcar_fechamento = True
+        janela_a.close()
+        janela_b._forcar_fechamento = True
+        janela_b.close()

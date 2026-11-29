@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QProgressDialog,
     QPushButton,
+    QSizePolicy,
     QStackedWidget,
     QTextEdit,
     QToolBar,
@@ -38,6 +39,7 @@ from editor.legacy_views.widget_editor_imagens import WidgetEditorImagens
 from editor.models.compilacao_log import CompilacaoLog
 from editor.models.croqui_model import CroquiModel
 from editor.views.estilo import Icones
+from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
 from editor.views.notificacao import NotificacaoToast
 from editor.views.widget_saida_compilacao import WidgetSaidaCompilacao
 
@@ -480,6 +482,13 @@ class JanelaPrincipal(QMainWindow):
         self._callback_sucesso_salvar: Callable[[], None] | None = None
         self.label_status_salvamento: QLabel | None = None
         self.dlg_espera: QProgressDialog | None = None
+        self.gerenciador_tarefas_bg: GerenciadorTarefasBackground = GerenciadorTarefasBackground(
+            janela_dona=self,
+            esta_salvando=lambda: self._salvando,
+            ao_notificar=self.exibir_notificacao,
+            parent=self,
+        )
+        self.salvamento_finalizado.connect(self.gerenciador_tarefas_bg.drenar_mutacoes_pendentes)
 
         self.atualizar_titulo()
         self.resize(1200, 800)
@@ -757,6 +766,22 @@ class JanelaPrincipal(QMainWindow):
         self.toolbar_superior.addAction(self.acao_publicar)
         self.toolbar_superior.addAction(self.acao_sincronizar)
 
+        self.espacador_direita_toolbar = QWidget(self)
+        self.espacador_direita_toolbar.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Preferred,
+        )
+        self._acao_espacador_direita_toolbar = self.toolbar_superior.addWidget(
+            self.espacador_direita_toolbar
+        )
+        self._acao_pilulas_background = self.toolbar_superior.addWidget(
+            self.gerenciador_tarefas_bg.container_pilulas
+        )
+        self._acao_pilulas_background.setVisible(False)
+        self.gerenciador_tarefas_bg.visibilidade_pilulas_alterada.connect(
+            self._acao_pilulas_background.setVisible
+        )
+
     def _setup_navegacao_lateral(self) -> None:
         self.acao_nav_painel = QAction(Icones.obter("painel"), "Painel", self)
         self.acao_nav_painel.setToolTip("Painel")
@@ -879,7 +904,7 @@ class JanelaPrincipal(QMainWindow):
             acoes = pagina_ativa.obter_acoes_contextuais()
             self._acoes_contextuais = acoes
             for acao in acoes:
-                self.toolbar_superior.addAction(acao)
+                self.toolbar_superior.insertAction(self._acao_espacador_direita_toolbar, acao)
 
     def _on_foco_requisitado(self, uri: str) -> None:
         if not uri:
@@ -1199,6 +1224,8 @@ class JanelaPrincipal(QMainWindow):
         """Carrega os dados do croqui reutilizando pacote pré-carregado ou lendo do disco."""
         if not self.workspace:
             return
+
+        self.gerenciador_tarefas_bg.encerrar_tudo()
 
         from editor.core.carregador_croqui import PacoteCroquiCarregado, carregar_pacote_croqui
 
@@ -1773,6 +1800,7 @@ class JanelaPrincipal(QMainWindow):
 
     def _encerrar_recursos_janela(self) -> None:
         """Encerra servidores locais e worker threads de curadoria antes da destruição da janela."""
+        self.gerenciador_tarefas_bg.encerrar_tudo()
         self.encerrar_trava_croqui()
         self._encerrar_servidor_celular()
         tarefa_sync = getattr(self, "_tarefa_sincronizacao", None)

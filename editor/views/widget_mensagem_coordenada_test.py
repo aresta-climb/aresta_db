@@ -405,10 +405,10 @@ class TestWidgetMensagemCoordenada:
         assert est.localizacao.longitude == -435000000
         assert widget.btn_gerar_malha is None
         assert widget.rotulo_status_malha is None
-        assert widget.gerar_malha_pontos_estrada() is False
+        assert widget.gerar_malha_pontos_estrada() is None
 
-    def test_pico_localizacao_exibe_warning_e_botao_gerar_malha_com_undo_redo(
-        self, qtbot, monkeypatch
+    def test_pico_localizacao_exibe_warning_e_gera_malha_nao_modal_imediata_com_undo_redo(
+        self, qtbot
     ):
         from aresta_api.proto.generated.croqui_pb2 import Croqui
         from geoespacial.cliente_overpass_fake import ClienteOverpassFake
@@ -425,15 +425,6 @@ class TestWidgetMensagemCoordenada:
         model = CroquiModel(croqui)
         undo_stack = QUndoStack()
         controller = CroquiController(model, undo_stack)
-
-        ao_concluir_original = DialogoProgressoMalhaEstrada._ao_concluir
-
-        def concluir_e_clicar_botao(dialogo_self, malha):
-            ao_concluir_original(dialogo_self, malha)
-            assert dialogo_self.btn_concluir.isEnabled() is True
-            dialogo_self.btn_concluir.click()
-
-        monkeypatch.setattr(DialogoProgressoMalhaEstrada, "_ao_concluir", concluir_e_clicar_botao)
 
         widget = WidgetMensagemCoordenada(
             pico.localizacao,
@@ -453,23 +444,35 @@ class TestWidgetMensagemCoordenada:
         assert widget.btn_gerar_malha.isEnabled() is False
         assert widget.rotulo_status_malha.isVisible() is False
 
-        # Preenche apenas latitude: ainda incompleto, mas ao preencher longitude gera ou exibe status
+        # Preenche apenas latitude: ainda incompleto
         widget.edit_lat.setText("-20.0")
         widget._confirmar_edicao_lat()
         assert widget.btn_gerar_malha.isEnabled() is False
 
-        # Ao preencher longitude, como cliente_overpass está configurado, gera automaticamente
+        # Ao preencher longitude com cliente_overpass configurado, abre janela não-modal e grava automaticamente ao concluir
         widget.edit_lon.setText("-44.0")
         widget._confirmar_edicao_lon()
+        assert QApplication.activeModalWidget() is None
+        assert widget.ultimo_dialogo_progresso is not None
 
-        assert len(pico.malha_estrada.conteudo.nos) == 2
+        qtbot.waitUntil(lambda: len(pico.malha_estrada.conteudo.nos) == 2, timeout=3000)
+        dlg1 = widget.ultimo_dialogo_progresso
+        assert dlg1.parentWidget() is None
+        assert bool(dlg1.windowFlags() & Qt.WindowType.Window)
+        assert "[Croqui Malha • Pico Malha]" in dlg1.windowTitle()
         assert pico.malha_estrada.conteudo.latitude_referencia_e7 == -200000000
         assert pico.malha_estrada.conteudo.longitude_referencia_e7 == -440000000
         assert "✅" in widget.rotulo_status_malha.text()
         assert widget.rotulo_status_malha.isVisible() is True
-        assert widget.ultimo_dialogo_progresso is not None
-        assert widget.ultimo_dialogo_progresso.barra_progresso.value() == 100
-        assert "100%" in widget.ultimo_dialogo_progresso.lista_etapas.toPlainText()
+        assert dlg1.barra_progresso.value() == 100
+        assert "100%" in dlg1.lista_etapas.toPlainText()
+        assert dlg1.btn_fechar.isVisible() is True
+        assert dlg1.btn_fechar.text() == "Fechar"
+
+        # Enquanto a janela ainda está aberta, clicar de novo retorna a mesma instância sem duplicar
+        assert widget.gerar_malha_pontos_estrada() is dlg1
+        dlg1.btn_fechar.click()
+        assert dlg1.result() == QDialog.DialogCode.Accepted
 
         # Se a malha for limpa ou a coordenada mudar sem regerar, exibe o warning
         pico.ClearField("malha_estrada")
@@ -479,8 +482,10 @@ class TestWidgetMensagemCoordenada:
 
         # Clicar no botão "Gerar Mapa de Pontos" regera via controller com suporte a Undo/Redo
         widget.btn_gerar_malha.click()
-        assert len(pico.malha_estrada.conteudo.nos) == 2
+        qtbot.waitUntil(lambda: len(pico.malha_estrada.conteudo.nos) == 2, timeout=3000)
         assert "✅" in widget.rotulo_status_malha.text()
+        assert widget.ultimo_dialogo_progresso is not None
+        widget.ultimo_dialogo_progresso.btn_fechar.click()
 
         # Undo desfaz a geração da malha e volta a mostrar o warning
         undo_stack.undo()
@@ -507,19 +512,11 @@ class TestWidgetMensagemCoordenada:
         assert "⚠️" in widget.rotulo_status_malha.text()
         assert "sem tempo em minutos" in widget.rotulo_status_malha.text()
 
-    def test_pico_localizacao_sem_controller_e_falha_rede_degrada_graciosamente(
-        self, qtbot, monkeypatch
+    def test_pico_localizacao_sem_controller_e_falha_rede_mantem_janela_aberta_com_erro(
+        self, qtbot
     ):
         from aresta_api.proto.generated.croqui_pb2 import Pico
         from geoespacial.cliente_overpass_fake import ClienteOverpassFake
-
-        ao_concluir_original = DialogoProgressoMalhaEstrada._ao_concluir
-
-        def concluir_e_clicar_botao(dialogo_self, malha):
-            ao_concluir_original(dialogo_self, malha)
-            dialogo_self.btn_concluir.click()
-
-        monkeypatch.setattr(DialogoProgressoMalhaEstrada, "_ao_concluir", concluir_e_clicar_botao)
 
         pico = Pico(nome="Pico Offline")
         pico.localizacao.latitude = -200000000
@@ -538,11 +535,15 @@ class TestWidgetMensagemCoordenada:
         assert widget.btn_gerar_malha is not None
         assert "⚠️" in widget.rotulo_status_malha.text()
 
-        # Ao clicar em gerar com falha de rede, não lança exceção e mantém o warning
-        sucesso = widget.gerar_malha_pontos_estrada()
-        assert sucesso is False
+        # Ao clicar em gerar com falha de rede, mantém a janela visível com o erro e botão Fechar
+        dlg_erro = widget.gerar_malha_pontos_estrada()
+        assert dlg_erro is not None
+        qtbot.waitUntil(lambda: dlg_erro.mensagem_erro is not None, timeout=3000)
+        assert "Sem conexão com Overpass" in (dlg_erro.mensagem_erro or "")
+        assert dlg_erro.btn_fechar.isVisible() is True
         assert "⚠️" in widget.rotulo_status_malha.text()
         assert len(pico.malha_estrada.conteudo.nos) == 0
+        dlg_erro.btn_fechar.click()
 
         # Quando a rede volta a funcionar (sem controller, direto na msg), grava em pico.malha_estrada
         fake_falha.simular_erro = None
@@ -555,29 +556,43 @@ class TestWidgetMensagemCoordenada:
                 {"type": "way", "id": 10, "nodes": [100, 101], "tags": {"highway": "primary"}},
             ],
         )
-        sucesso_ok = widget.gerar_malha_pontos_estrada()
-        assert sucesso_ok is True
-        assert len(pico.malha_estrada.conteudo.nos) == 2
+        dlg_ok = widget.gerar_malha_pontos_estrada()
+        assert dlg_ok is not None
+        qtbot.waitUntil(lambda: len(pico.malha_estrada.conteudo.nos) == 2, timeout=3000)
         assert "✅" in widget.rotulo_status_malha.text()
+        dlg_ok.btn_fechar.click()
 
-    def test_dialogo_progresso_malha_estrada_permite_cancelar_sem_alterar_pico(self, qtbot):
-        from aresta_api.proto.generated.croqui_pb2 import Pico
+    def test_dialogo_progresso_malha_estrada_cancelar_log_close_event_e_validacao_concorrente(
+        self, qtbot, tmp_path
+    ):
+        import re
+        import threading
+
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QMainWindow, QMessageBox
+
+        from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico
+        from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+        from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
         from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 
         pico = Pico(nome="Pico Cancelado")
         pico.localizacao.latitude = -200000000
         pico.localizacao.longitude = -440000000
 
-        fake = ClienteOverpassFake(
-            elementos_padrao=[
-                {"type": "node", "id": 100, "lat": -20.0010, "lon": -44.0010},
-                {"type": "node", "id": 101, "lat": -20.0300, "lon": -44.0010},
-                {"type": "way", "id": 10, "nodes": [100, 101], "tags": {"highway": "primary"}},
-            ]
-        )
+        elementos = [
+            {"type": "node", "id": 100, "lat": -20.0010, "lon": -44.0010},
+            {"type": "node", "id": 101, "lat": -20.0300, "lon": -44.0010},
+            {"type": "way", "id": 10, "nodes": [100, 101], "tags": {"highway": "primary"}},
+        ]
+        fake = ClienteOverpassFake(elementos_padrao=elementos)
+        adaptador_fake = AdaptadorPlataformaFake(tmp_path)
+
         worker = WorkerGeracaoMalhaEstrada(-200000000, -440000000, fake)
-        dialogo = DialogoProgressoMalhaEstrada(worker)
+        dialogo = DialogoProgressoMalhaEstrada(worker, adaptador_plataforma=adaptador_fake)
         qtbot.addWidget(dialogo)
+        dialogo.show()
+        assert len(adaptador_fake.icones_aplicados) >= 1
 
         # Solicita cancelamento pelo botão Cancelar antes/durante a execução
         dialogo.btn_cancelar.click()
@@ -586,24 +601,22 @@ class TestWidgetMensagemCoordenada:
         assert dialogo.resultado_malha is None
         assert len(pico.malha_estrada.conteudo.nos) == 0
 
-        # Verifica que ao concluir 100%, o diálogo NÃO fecha sozinho e habilita o botão Concluir
+        # Verifica que ao concluir 100%, o diálogo NÃO fecha sozinho e exibe o botão Fechar
         worker_ok = WorkerGeracaoMalhaEstrada(-200000000, -440000000, fake)
         dialogo_ok = DialogoProgressoMalhaEstrada(worker_ok)
         qtbot.addWidget(dialogo_ok)
-        assert dialogo_ok.btn_concluir.isEnabled() is False
-        assert dialogo_ok.btn_cancelar.isEnabled() is True
+        dialogo_ok.show()
+        assert dialogo_ok.btn_fechar.isVisible() is False
+        assert dialogo_ok.btn_cancelar.isVisible() is True
         worker_ok.run()
         assert dialogo_ok.resultado_malha is not None
         assert len(dialogo_ok.resultado_malha.nos) == 2
-        assert dialogo_ok.result() == 0
-        assert dialogo_ok.btn_cancelar.isEnabled() is False
-        assert dialogo_ok.btn_concluir.isEnabled() is True
-        dialogo_ok.btn_concluir.click()
+        assert dialogo_ok.btn_cancelar.isVisible() is False
+        assert dialogo_ok.btn_fechar.isVisible() is True
+        dialogo_ok.btn_fechar.click()
         assert dialogo_ok.result() == QDialog.DialogCode.Accepted
 
         # Verifica que cada linha inclui timestamp + tempo decorrido e que "Recebendo malha viária..." atualiza in-place
-        import re
-
         worker_log = WorkerGeracaoMalhaEstrada(-200000000, -440000000, fake)
         dialogo_log = DialogoProgressoMalhaEstrada(worker_log)
         qtbot.addWidget(dialogo_log)
@@ -631,9 +644,187 @@ class TestWidgetMensagemCoordenada:
             "[45%] Construindo grafo viário e filtrando componente principal (1200 elementos)..."
         )
 
-        fake_erro = ClienteOverpassFake(simular_erro=RuntimeError("Falha simulada"))
-        worker_erro = WorkerGeracaoMalhaEstrada(-200000000, -440000000, fake_erro)
-        dialogo_erro = DialogoProgressoMalhaEstrada(worker_erro)
-        qtbot.addWidget(dialogo_erro)
-        worker_erro.run()
-        assert dialogo_erro.mensagem_erro == "Falha simulada"
+        # Cenário 1: WidgetMensagemCoordenada destruído no meio do voo + salvamento em andamento -> ainda grava no Pico!
+        ev_entrou = threading.Event()
+        ev_liberar = threading.Event()
+
+        def _criar_overpass_controlado(erro: Exception | None = None) -> ClienteOverpassFake:
+            return ClienteOverpassFake(
+                elementos_padrao=elementos,
+                simular_erro=erro,
+                evento_entrou=ev_entrou,
+                evento_liberar=ev_liberar,
+            )
+
+        janela = QMainWindow()
+        qtbot.addWidget(janela)
+        janela.show()
+        salvando = [True]
+        toasts: list[str] = []
+        gerenciador = GerenciadorTarefasBackground(
+            janela_dona=janela,
+            esta_salvando=lambda: salvando[0],
+            ao_notificar=toasts.append,
+        )
+        janela.gerenciador_tarefas_bg = gerenciador  # type: ignore[attr-defined]
+
+        croqui_nav = Croqui(id="crq_nav", nome="Cipó")
+        pico_nav = croqui_nav.picos.add(nome="Pedreira")
+        pico_nav.localizacao.latitude = -200000000
+        pico_nav.localizacao.longitude = -440000000
+        model_nav = CroquiModel(croqui_nav)
+        ctrl_nav = CroquiController(model_nav, QUndoStack())
+
+        w_efemero = WidgetMensagemCoordenada(
+            pico_nav.localizacao,
+            controller=ctrl_nav,
+            model=model_nav,
+            parent=janela,
+            msg_pai=pico_nav,
+            campo_pai="localizacao",
+            cliente_overpass=_criar_overpass_controlado(),
+        )
+        dlg_bg = w_efemero.gerar_malha_pontos_estrada()
+        assert dlg_bg is not None
+        assert ev_entrou.wait(timeout=2.0)
+        # Segunda chamada enquanto roda foca a mesma janela (instância única por Pico)
+        assert w_efemero.gerar_malha_pontos_estrada() is dlg_bg
+
+        # Usuário navega para outro item na árvore destruindo o WidgetMensagemCoordenada!
+        w_efemero.setParent(None)
+        w_efemero.deleteLater()
+        QApplication.processEvents()
+
+        ev_liberar.set()
+        qtbot.waitUntil(lambda: not dlg_bg.worker.isRunning(), timeout=3000)
+        # Retido enquanto salvando[0] == True
+        assert len(pico_nav.malha_estrada.conteudo.nos) == 0
+
+        salvando[0] = False
+        gerenciador.drenar_mutacoes_pendentes()
+        assert len(pico_nav.malha_estrada.conteudo.nos) == 2
+        assert any("Mapa de pontos gerado" in t for t in toasts)
+        pilula_ok = next(iter(gerenciador._tarefas.values())).pilula
+        assert "✅" in pilula_ok.text()
+        dlg_bg.btn_fechar.click()
+        assert gerenciador.possui_tarefas_abertas() is False
+
+        # Cenário 2: Coordenada do Pico alterada durante a geração -> aborta no final sem gravar e avisa com erro!
+        ev_entrou.clear()
+        ev_liberar.clear()
+        croqui_mudou = Croqui(id="crq_mudou", nome="Cipó")
+        pico_mudou = croqui_mudou.picos.add(nome="Elefante")
+        pico_mudou.localizacao.latitude = -200000000
+        pico_mudou.localizacao.longitude = -440000000
+        model_mudou = CroquiModel(croqui_mudou)
+        ctrl_mudou = CroquiController(model_mudou, QUndoStack())
+        w_mudou = WidgetMensagemCoordenada(
+            pico_mudou.localizacao,
+            controller=ctrl_mudou,
+            model=model_mudou,
+            parent=janela,
+            msg_pai=pico_mudou,
+            campo_pai="localizacao",
+            cliente_overpass=_criar_overpass_controlado(),
+        )
+        dlg_mudou = w_mudou.gerar_malha_pontos_estrada()
+        assert dlg_mudou is not None
+        assert ev_entrou.wait(timeout=2.0)
+
+        # Altera a coordenada do pico antes do término
+        ctrl_mudou.alterar_primitivo(pico_mudou.localizacao, "latitude", -200000000, -210000000)
+        ev_liberar.set()
+        qtbot.waitUntil(lambda: dlg_mudou.btn_fechar.isVisible(), timeout=3000)
+        assert len(pico_mudou.malha_estrada.conteudo.nos) == 0
+        assert "localização do pico foi alterada" in (dlg_mudou.mensagem_erro or "")
+        assert any("alterada" in t for t in toasts)
+        pilula_alerta = next(iter(gerenciador._tarefas.values())).pilula
+        assert "⚠️" in pilula_alerta.text()
+        dlg_mudou.btn_fechar.click()
+
+        # Cenário 3: Pico removido durante a geração -> aborta sem gravar!
+        ev_entrou.clear()
+        ev_liberar.clear()
+        w_rem = WidgetMensagemCoordenada(
+            pico_mudou.localizacao,
+            controller=ctrl_mudou,
+            model=model_mudou,
+            parent=janela,
+            msg_pai=pico_mudou,
+            campo_pai="localizacao",
+            cliente_overpass=_criar_overpass_controlado(),
+        )
+        dlg_rem = w_rem.gerar_malha_pontos_estrada()
+        assert dlg_rem is not None
+        assert ev_entrou.wait(timeout=2.0)
+        ctrl_mudou.remover_repeated(croqui_mudou, "picos", 0)
+        ev_liberar.set()
+        qtbot.waitUntil(lambda: dlg_rem.btn_fechar.isVisible(), timeout=3000)
+        assert "removido" in (dlg_rem.mensagem_erro or "")
+        dlg_rem.btn_fechar.click()
+
+        # Cenário 4: Cancelamento cooperativo emitido pelo próprio worker fecha a janela
+        ev_entrou.clear()
+        ev_liberar.set()
+        worker_canc_sinal = WorkerGeracaoMalhaEstrada(
+            -200000000, -440000000, _criar_overpass_controlado()
+        )
+        dlg_canc_sinal = DialogoProgressoMalhaEstrada(worker_canc_sinal)
+        dlg_canc_sinal.show()
+        worker_canc_sinal.solicitar_cancelamento()
+        worker_canc_sinal.run()
+        assert dlg_canc_sinal.isVisible() is False
+
+        # Cenário 5: closeEvent no X durante execução pede confirmação (QMessageBox e customizado) e encerrar_cooperativamente não pede
+        ev_entrou.clear()
+        ev_liberar.clear()
+        respostas_conf = [False]
+        worker_x = WorkerGeracaoMalhaEstrada(-200000000, -440000000, _criar_overpass_controlado())
+        dlg_x = DialogoProgressoMalhaEstrada(
+            worker_x,
+            gerenciador_bg=gerenciador,
+            chave_tarefa="malha_x",
+            confirmador_cancelamento=lambda: respostas_conf[0],
+        )
+        gerenciador.abrir_ou_focar_tarefa("malha_x", lambda: dlg_x, "⏳ Estrada")
+        dlg_x.iniciar_em_background()
+        assert ev_entrou.wait(timeout=2.0)
+        dlg_x.close()  # Recusado pelo confirmador
+        assert dlg_x.isVisible() is True
+
+        # Agora testa o QMessageBox padrão aceitando e depois encerrar_cooperativamente
+        dlg_x._confirmador_cancelamento = None
+
+        def _clicar_sim() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, QMessageBox):
+                btn_sim = modal.button(QMessageBox.StandardButton.Yes)
+                if btn_sim is not None:
+                    btn_sim.click()
+            ev_liberar.set()
+
+        QTimer.singleShot(20, _clicar_sim)
+        dlg_x.close()
+        assert gerenciador.obter_janela_tarefa("malha_x") is None
+
+        ev_entrou.clear()
+        ev_liberar.clear()
+        worker_coop = WorkerGeracaoMalhaEstrada(
+            -200000000, -440000000, _criar_overpass_controlado()
+        )
+        dlg_coop = DialogoProgressoMalhaEstrada(worker_coop)
+        dlg_coop.show()
+        dlg_coop.iniciar_em_background()
+        assert ev_entrou.wait(timeout=2.0)
+        ev_liberar.set()
+        dlg_coop.encerrar_cooperativamente()
+        assert dlg_coop.isVisible() is False
+
+        worker_erro_sync = WorkerGeracaoMalhaEstrada(
+            -200000000,
+            -440000000,
+            ClienteOverpassFake(simular_erro=RuntimeError("Falha direta")),
+        )
+        dlg_erro_sync = DialogoProgressoMalhaEstrada(worker_erro_sync)
+        worker_erro_sync.run()
+        assert dlg_erro_sync.mensagem_erro == "Falha direta"

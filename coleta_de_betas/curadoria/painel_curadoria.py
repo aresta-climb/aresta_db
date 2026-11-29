@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 
 from aresta_api.proto.generated import beta_pb2
 from coleta_de_betas.curadoria.dialogo_coletar_betas import (
+    CHAVE_TAREFA_COLETA_BETAS,
     DialogoColetarBetas,
     InfoEscaladaColeta,
     extrair_escaladas_do_croqui,
@@ -38,6 +39,8 @@ from coleta_de_betas.curadoria.provedor_imagem_aresta import (
     ProvedorImagemAresta,
     obter_pixmap_fallback,
 )
+from editor.core.instancia_unica import ativar_janela_existente
+from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
 
 TAMANHO_FATIA_CARDS_PADRAO = 5
 TAMANHO_PAGINA_CURADORIA = 50
@@ -603,6 +606,7 @@ class PainelCuradoria(QWidget):
         self._atualizacao_pendente: bool = False
         self._agendado_timer: bool = False
         self._encerrado: bool = False
+        self._janela_coleta_local: DialogoColetarBetas | None = None
         self.total_atualizacoes_visualizacao: int = 0
 
         layout_principal = QVBoxLayout(self)
@@ -932,9 +936,15 @@ class PainelCuradoria(QWidget):
             return pilha.obter_pilha()
         return pilha
 
+    def _encerrar_janela_coleta_local(self) -> None:
+        if self._janela_coleta_local is not None:
+            self._janela_coleta_local.encerrar_cooperativamente()
+            self._janela_coleta_local = None
+
     def carregar_dados(self, model: Any, controller: Any) -> None:
         """Conecta o painel ao CroquiModel e ao CroquiController ativos e renderiza as 4 seções."""
         if self.model is not None and self.model is not model:
+            self._encerrar_janela_coleta_local()
             for sig_name in ("repeated_adicionado", "repeated_removido", "dado_alterado"):
                 getattr(self.model, sig_name).disconnect(self._ao_mutar_modelo)
 
@@ -979,6 +989,7 @@ class PainelCuradoria(QWidget):
         self._encerrado = True
         self._atualizacao_pendente = False
         self._fatias_pendentes.clear()
+        self._encerrar_janela_coleta_local()
         self.provedor_imagem.encerrar_workers(esperar=esperar_workers)
 
     def closeEvent(self, event: QCloseEvent) -> None:
@@ -1416,9 +1427,32 @@ class PainelCuradoria(QWidget):
             vbar.setValue(pos_scroll)
 
     def abrir_wizard_coleta(self) -> DialogoColetarBetas | None:
-        """Abre o Wizard para coletar betas para escaladas selecionadas do croqui."""
+        """Abre ou foca a janela independente não-modal de coleta de betas do croqui."""
         if self.model is None or self.controller is None:
             return None
-        dialogo = DialogoColetarBetas(model=self.model, controller=self.controller, parent=self)
-        dialogo.exec()
+
+        gerenciador_bg = getattr(self.window(), "gerenciador_tarefas_bg", None)
+        if isinstance(gerenciador_bg, GerenciadorTarefasBackground):
+            janela, _nova = gerenciador_bg.abrir_ou_focar_tarefa(
+                chave=CHAVE_TAREFA_COLETA_BETAS,
+                fabrica_janela=lambda: DialogoColetarBetas(
+                    model=self.model,
+                    controller=self.controller,
+                    gerenciador_bg=gerenciador_bg,
+                    chave_tarefa=CHAVE_TAREFA_COLETA_BETAS,
+                ),
+                texto_pilula_inicial="🗂️ Coletar Betas (seleção)",
+                estado_inicial="selecao",
+            )
+            assert isinstance(janela, DialogoColetarBetas)
+            return janela
+
+        if self._janela_coleta_local is not None and self._janela_coleta_local.isVisible():
+            ativar_janela_existente(self._janela_coleta_local)
+            return self._janela_coleta_local
+
+        dialogo = DialogoColetarBetas(model=self.model, controller=self.controller)
+        self._janela_coleta_local = dialogo
+        dialogo.show()
+        ativar_janela_existente(dialogo)
         return dialogo

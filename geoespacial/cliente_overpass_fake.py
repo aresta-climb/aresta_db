@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -19,6 +20,8 @@ class ClienteOverpassFake(ClienteOverpass):
         self,
         elementos_padrao: list[dict[str, Any]] | None = None,
         simular_erro: Exception | None = None,
+        evento_entrou: threading.Event | None = None,
+        evento_liberar: threading.Event | None = None,
     ) -> None:
         super().__init__(url_endpoint="https://overpass.fake/api/interpreter")
         self.elementos_padrao: list[dict[str, Any]] = (
@@ -29,6 +32,8 @@ class ClienteOverpassFake(ClienteOverpass):
         self.historico_consultas: list[tuple[float, float]] = []
         self.historico_queries_ql: list[str] = []
         self.simular_erro = simular_erro
+        self.evento_entrou = evento_entrou
+        self.evento_liberar = evento_liberar
 
     def registrar_resposta(
         self,
@@ -57,12 +62,16 @@ class ClienteOverpassFake(ClienteOverpass):
         verificador_cancelamento: Callable[[], bool] | None = None,
     ) -> list[dict[str, Any]]:
         """Retorna os elementos pré-configurados por coordenada ou padrão."""
+        if ao_progresso is not None:
+            ao_progresso("Consultando Overpass em memória...", 25)
+        if self.evento_entrou is not None:
+            self.evento_entrou.set()
+        if self.evento_liberar is not None:
+            self.evento_liberar.wait(timeout=2.0)
         if verificador_cancelamento is not None and verificador_cancelamento():
             raise ErroOperacaoGeoespacialCancelada("Operação Overpass cancelada.")
         if self.simular_erro is not None:
             raise self.simular_erro
-        if ao_progresso is not None:
-            ao_progresso("Consultando Overpass em memória...", 25)
         self.historico_consultas.append((latitude, longitude))
         chave = (round(latitude * 10_000_000), round(longitude * 10_000_000))
         if chave in self.respostas_por_coordenada:

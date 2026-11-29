@@ -31,8 +31,14 @@ def test_fake_atende_por_coordenada_por_query_e_padrao() -> None:
         )
         == por_coord
     )
-    assert len(progresso) == 1
-    assert fake.executar_query_ql('[out:json];way["waterway"];out geom;') == por_query
+    assert (
+        fake.executar_query_ql(
+            '[out:json];way["waterway"];out geom;',
+            ao_progresso=lambda m, p: progresso.append((m, p)),
+        )
+        == por_query
+    )
+    assert len(progresso) == 2
     assert fake.executar_query_ql("[out:json];node(1);out;") == padrao
     assert fake.historico_consultas == [(-19.5, -43.9), (-20.0, -44.0)]
     assert len(fake.historico_queries_ql) == 2
@@ -58,3 +64,16 @@ def test_fake_respeita_erro_simulado_e_cancelamento_cooperativo() -> None:
             -43.9,
             verificador_cancelamento=lambda: True,
         )
+
+    import threading
+
+    ev_in = threading.Event()
+    ev_out = threading.Event()
+    ev_out.set()
+    fake_sync = ClienteOverpassFake(
+        elementos_padrao=[{"type": "node", "id": 9, "lat": -20.0, "lon": -44.0}],
+        evento_entrou=ev_in,
+        evento_liberar=ev_out,
+    )
+    assert len(fake_sync.consultar_malha(-20.0, -44.0)) == 1
+    assert ev_in.is_set() is True

@@ -2,16 +2,18 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Wizard / Diálogo de coleta de betas multi-fonte em background (QThread) com processamento
-paralelo de escaladas via ThreadPoolExecutor, roteamento multi-via contra todo o croqui
-(`RoteadorMidiasCroqui`) e ciclo de botões Iniciar Coleta -> Cancelar Coleta -> Finalizar.
+Janela independente não-modal de coleta de betas multi-fonte em background (QThread) com
+processamento paralelo por provedor (`CoordenadorColetaParalela`), roteamento multi-via
+contra todo o croqui (`RoteadorMidiasCroqui`), gravação incremental em micro-lotes de 10 vias
+e integração com `GerenciadorTarefasBackground`.
 """
 
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import Qt, QThread, QTimer, Signal
+from PySide6.QtGui import QCloseEvent, QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -36,8 +38,18 @@ from coleta_de_betas.extratores.deduplicador import (
     obter_urls_conhecidas_escalada,
 )
 from coleta_de_betas.extratores.roteador_croqui import AlvoEscaladaRoteador
+from editor.plataforma import AdaptadorPlataforma
+from editor.views.gerenciador_tarefas_background import (
+    FaixaVinculoCroqui,
+    GerenciadorTarefasBackground,
+    configurar_janela_independente_top_level,
+    formatar_titulo_janela_background,
+    reforcar_icone_nativo_janela,
+)
 
 MAX_WORKERS_COLETA_PARALELA = 4
+TAMANHO_LOTE_FLUSH_PADRAO = 10
+CHAVE_TAREFA_COLETA_BETAS = "coleta_betas"
 
 
 class ExtratorBetaProtocolo(Protocol):
@@ -183,11 +195,13 @@ def criar_extratores_padrao() -> list[ExtratorBetaProtocolo]:
 class WorkerColetaBetas(QThread):
     """
     Worker em background (QThread) que coordena pools paralelos separados por provedor
-    (`CoordenadorColetaParalela`) e roteia todas as URLs descobertas contra todas as vias
-    não-placeholder do croqui via `RoteadorMidiasCroqui`, falhando explicitamente em erros.
+    (`CoordenadorColetaParalela`), roteia todas as URLs descobertas contra todas as vias
+    não-placeholder do croqui via `RoteadorMidiasCroqui` e emite micro-lotes incrementais
+    a cada `tamanho_lote_flush` escaladas concluídas.
     """
 
     progresso_alterado = Signal(int, int, str)
+    lote_pronto = Signal(object)
     concluido = Signal(object, bool)
 
     def __init__(
@@ -196,12 +210,14 @@ class WorkerColetaBetas(QThread):
         extratores: Sequence[ExtratorBetaProtocolo],
         max_workers: int = MAX_WORKERS_COLETA_PARALELA,
         alvos_roteador: Sequence[AlvoEscaladaRoteador] | None = None,
+        tamanho_lote_flush: int = TAMANHO_LOTE_FLUSH_PADRAO,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.escaladas = list(escaladas)
         self.extratores = list(extratores)
         self.max_workers = max(1, int(max_workers))
+        self.tamanho_lote_flush = max(1, int(tamanho_lote_flush))
         self.alvos_roteador: list[AlvoEscaladaRoteador] = (
             list(alvos_roteador)
             if alvos_roteador is not None
@@ -219,6 +235,16 @@ class WorkerColetaBetas(QThread):
         )
         self._cancelado = False
         self.erro_fatal: str | None = None
+        self._saldo_final: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]] = []
+        self.coordenador = CoordenadorColetaParalela(
+            escaladas=self.escaladas,
+            extratores=self.extratores,
+            alvos_roteador=self.alvos_roteador,
+            workers_youtube=self.max_workers,
+            workers_web=self.max_workers,
+            workers_customizados=self.max_workers,
+            deve_cancelar=self.foi_cancelado,
+        )
 
     def solicitar_cancelamento(self) -> None:
         """Sinaliza cancelamento cooperativo imediato para interromper o loop de busca."""
@@ -228,42 +254,47 @@ class WorkerColetaBetas(QThread):
         """Retorna True se o cancelamento cooperativo foi solicitado."""
         return self._cancelado
 
+    def drenar_pendentes_atomico(self) -> list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]]:
+        """Drena atomicamente candidatos residuais tanto do roteador ativo quanto do saldo de saída."""
+        pendentes = list(self._saldo_final)
+        self._saldo_final.clear()
+        pendentes.extend(self.coordenador.roteador.drenar_novos_candidatos())
+        return pendentes
+
     def run(self) -> None:
-        """Executa a coleta multi-pool e o roteamento em memória emitindo sinais para a UI."""
+        """Executa a coleta multi-pool emitindo micro-lotes a cada N vias e o saldo no término."""
         self.erro_fatal = None
+        self._saldo_final.clear()
         if not self.escaladas or self._cancelado:
             self.concluido.emit([], self._cancelado)
             return
 
-        coordenador = CoordenadorColetaParalela(
-            escaladas=self.escaladas,
-            extratores=self.extratores,
-            alvos_roteador=self.alvos_roteador,
-            workers_youtube=self.max_workers,
-            workers_web=self.max_workers,
-            workers_customizados=self.max_workers,
-            deve_cancelar=self.foi_cancelado,
-        )
+        desde_ultimo_flush = [0]
+
+        def _ao_concluir_escalada(idx: int, tot: int, info: InfoEscaladaColeta) -> None:
+            desde_ultimo_flush[0] += 1
+            if desde_ultimo_flush[0] >= self.tamanho_lote_flush:
+                desde_ultimo_flush[0] = 0
+                lote_parcial = self.coordenador.roteador.drenar_novos_candidatos()
+                if lote_parcial:
+                    self.lote_pronto.emit(lote_parcial)
+            self.progresso_alterado.emit(idx, tot, info.nome_escalada)
+
         try:
-            coordenador.executar(
-                ao_concluir_escalada=lambda idx, tot, info: self.progresso_alterado.emit(
-                    idx, tot, info.nome_escalada
-                )
-            )
+            self.coordenador.executar(ao_concluir_escalada=_ao_concluir_escalada)
         except Exception as exc:
             self._cancelado = True
             self.erro_fatal = str(exc) or type(exc).__name__
 
-        resultados_coletados = coordenador.roteador.drenar_novos_candidatos()
-        self.concluido.emit(resultados_coletados, self._cancelado)
+        self._saldo_final = self.coordenador.roteador.drenar_novos_candidatos()
+        self.concluido.emit(list(self._saldo_final), self._cancelado)
 
 
 class DialogoColetarBetas(QDialog):
     """
-    Wizard modal para selecionar escaladas do croqui, executar a busca multi-fonte
-    em background via WorkerColetaBetas(QThread) com paralelismo, barra de progresso e
-    roteamento multi-via, e injetar os novos candidatos em `betas_nao_scorados` via
-    `CroquiController` sem poluir `betas_rejeitados` com auto-filtrados.
+    Janela top-level independente não-modal para selecionar escaladas do croqui, executar a busca
+    multi-fonte em background via `WorkerColetaBetas(QThread)` e injetar candidatos em micro-lotes
+    de 10 vias em `betas_nao_scorados` via `CroquiController` sem bloquear o editor principal.
     """
 
     def __init__(
@@ -272,25 +303,50 @@ class DialogoColetarBetas(QDialog):
         controller: Any,
         extratores: Sequence[ExtratorBetaProtocolo] | None = None,
         confirmador_cancelamento: Callable[[], bool] | None = None,
+        gerenciador_bg: GerenciadorTarefasBackground | None = None,
+        chave_tarefa: str = CHAVE_TAREFA_COLETA_BETAS,
+        tamanho_lote_flush: int = TAMANHO_LOTE_FLUSH_PADRAO,
+        adaptador_plataforma: AdaptadorPlataforma | None = None,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        _ = parent
+        super().__init__(None)
+        self._caminho_icone = configurar_janela_independente_top_level(self)
+        self._adaptador_plataforma = adaptador_plataforma
         self.model = model
         self.controller = controller
         self.extratores: list[ExtratorBetaProtocolo] = (
             list(extratores) if extratores is not None else criar_extratores_padrao()
         )
         self._confirmador_cancelamento = confirmador_cancelamento
+        self._gerenciador_bg = gerenciador_bg
+        self._chave_tarefa = chave_tarefa
+        self._tamanho_lote_flush = max(1, int(tamanho_lote_flush))
         self.cancelado: bool = False
+        self._fechamento_forcado: bool = False
+        self._aceito_ao_fechar: bool = False
+        self._sinais_modelo_conectados: bool = False
+        self._sincronizacao_agendada: bool = False
+        self._adicionados_sessao: int = 0
         self._estado_botoes: str = "pronto"
         self.worker_ativo: WorkerColetaBetas | None = None
+        self.escaladas_disponiveis: list[InfoEscaladaColeta] = []
         self.checkboxes_por_uid: dict[str, QCheckBox] = {}
+        self._assinatura_escaladas: tuple[tuple[str, str, str, bool], ...] | None = None
 
-        self.setWindowTitle("Coletar Betas para Escaladas")
-        self.setMinimumSize(520, 440)
+        self.setMinimumSize(520, 460)
 
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
+
+        self.faixa_vinculo = FaixaVinculoCroqui(
+            nome_croqui=self._obter_nome_croqui(),
+            ao_focar_editor=(
+                self._gerenciador_bg.focar_janela_dona if self._gerenciador_bg is not None else None
+            ),
+            parent=self,
+        )
+        layout.addWidget(self.faixa_vinculo)
 
         lbl_intro = QLabel(
             "Selecione as escaladas para buscar candidatos de beta (Instagram, YouTube, TikTok, Facebook e Blogs).\n"
@@ -317,15 +373,6 @@ class DialogoColetarBetas(QDialog):
         self.scroll_escaladas.setWidget(container_esc)
         layout.addWidget(self.scroll_escaladas, stretch=1)
 
-        croqui_ro = self.model.obter_croqui_readonly()
-        self.escaladas_disponiveis = extrair_escaladas_do_croqui(croqui_ro)
-        for info in self.escaladas_disponiveis:
-            rotulo = f"{info.nome_escalada} ({info.nome_setor})"
-            cb = QCheckBox(rotulo)
-            cb.setChecked(True)
-            self.checkboxes_por_uid[info.escalada_uid] = cb
-            self.layout_escaladas.addWidget(cb)
-
         self.chk_apenas_sem_coleta = QCheckBox(
             "Ignorar na busca web escaladas que já possuem betas ou candidatos"
         )
@@ -337,7 +384,7 @@ class DialogoColetarBetas(QDialog):
 
         self.barra_progresso = QProgressBar()
         self.barra_progresso.setMinimum(0)
-        self.barra_progresso.setMaximum(max(1, len(self.escaladas_disponiveis)))
+        self.barra_progresso.setMaximum(1)
         self.barra_progresso.setValue(0)
         layout.addWidget(self.barra_progresso)
 
@@ -348,15 +395,84 @@ class DialogoColetarBetas(QDialog):
         self.btn_iniciar = QPushButton("Iniciar Coleta")
         self.btn_iniciar.setDefault(True)
         self.btn_iniciar.clicked.connect(self.iniciar_coleta_assincrona)
-        self.btn_finalizar = QPushButton("Finalizar")
+        self.btn_finalizar = QPushButton("Fechar")
         self.btn_finalizar.setVisible(False)
-        self.btn_finalizar.clicked.connect(self.accept)
+        self.btn_finalizar.clicked.connect(self._ao_clicar_fechar)
         botoes_rodape.addWidget(self.btn_cancelar)
         botoes_rodape.addWidget(self.btn_iniciar)
         botoes_rodape.addWidget(self.btn_finalizar)
         layout.addLayout(botoes_rodape)
 
+        self.sincronizar_escaladas_disponiveis()
+        self._conectar_sinais_modelo()
         self._definir_estado_botoes("pronto")
+
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        reforcar_icone_nativo_janela(
+            self,
+            self._caminho_icone,
+            adaptador_plataforma=self._adaptador_plataforma,
+        )
+
+    def _obter_nome_croqui(self) -> str:
+        return str(getattr(self.model.obter_croqui_readonly(), "nome", "") or "").strip()
+
+    def _atualizar_titulo_e_vinculo(self, titulo_base: str) -> None:
+        nome_croqui = self._obter_nome_croqui()
+        self.faixa_vinculo.atualizar_contexto(nome_croqui)
+        self.setWindowTitle(formatar_titulo_janela_background(titulo_base, nome_croqui=nome_croqui))
+
+    def _conectar_sinais_modelo(self) -> None:
+        for sig_name in ("repeated_adicionado", "repeated_removido", "dado_alterado"):
+            getattr(self.model, sig_name).connect(self._agendar_sincronizacao_escaladas)
+        self._sinais_modelo_conectados = True
+
+    def _desconectar_sinais_modelo(self) -> None:
+        if not self._sinais_modelo_conectados:
+            return
+        for sig_name in ("repeated_adicionado", "repeated_removido", "dado_alterado"):
+            getattr(self.model, sig_name).disconnect(self._agendar_sincronizacao_escaladas)
+        self._sinais_modelo_conectados = False
+
+    def _agendar_sincronizacao_escaladas(self, *_args: Any) -> None:
+        if self._estado_botoes != "pronto" or self._sincronizacao_agendada:
+            return
+        self._sincronizacao_agendada = True
+        QTimer.singleShot(0, self.sincronizar_escaladas_disponiveis)
+
+    def sincronizar_escaladas_disponiveis(self) -> None:
+        """Sincroniza os checkboxes de escaladas caso o croqui seja editado antes de iniciar a coleta."""
+        self._sincronizacao_agendada = False
+        if self._estado_botoes != "pronto":
+            return
+
+        self._atualizar_titulo_e_vinculo("Coletar Betas para Escaladas")
+        novas = extrair_escaladas_do_croqui(self.model.obter_croqui_readonly())
+        nova_assinatura = tuple(
+            (i.escalada_uid, i.nome_escalada, i.nome_setor, i.ja_possui_coleta) for i in novas
+        )
+        if nova_assinatura == self._assinatura_escaladas:
+            return
+
+        marcacoes = {uid: cb.isChecked() for uid, cb in self.checkboxes_por_uid.items()}
+        for cb_antigo in self.checkboxes_por_uid.values():
+            self.layout_escaladas.removeWidget(cb_antigo)
+            cb_antigo.hide()
+            cb_antigo.setParent(None)
+            cb_antigo.deleteLater()
+        self.checkboxes_por_uid.clear()
+
+        self.escaladas_disponiveis = novas
+        self._assinatura_escaladas = nova_assinatura
+        for info in novas:
+            rotulo = f"{info.nome_escalada} ({info.nome_setor})"
+            cb = QCheckBox(rotulo)
+            cb.setChecked(marcacoes.get(info.escalada_uid, True))
+            self.checkboxes_por_uid[info.escalada_uid] = cb
+            self.layout_escaladas.addWidget(cb)
+
+        self.barra_progresso.setMaximum(max(1, len(novas)))
 
     def _definir_estado_botoes(self, estado: str) -> None:
         self._estado_botoes = estado
@@ -409,16 +525,60 @@ class DialogoColetarBetas(QDialog):
             self.worker_ativo.solicitar_cancelamento()
         self.label_progresso.setText("Coleta cancelada pelo usuário.")
 
-    def _ao_clicar_cancelar(self) -> None:
-        em_andamento = self._estado_botoes == "coletando" or (
+    def _em_andamento(self) -> bool:
+        return self._estado_botoes == "coletando" or (
             self.worker_ativo is not None and self.worker_ativo.isRunning()
         )
-        if em_andamento and not self._confirmar_cancelamento_coleta():
+
+    def _encerrar_worker_em_voo(self, aplicar_parciais: bool) -> None:
+        worker = self.worker_ativo
+        if worker is None:
             return
-        self.solicitar_cancelamento()
-        if self.worker_ativo is not None and self.worker_ativo.isRunning():
-            self.worker_ativo.wait(1500)
-        self.reject()
+        worker.lote_pronto.disconnect(self._ao_receber_lote_worker)
+        worker.concluido.disconnect(self._ao_concluir_worker)
+        worker.progresso_alterado.disconnect(self._ao_progresso_worker)
+        worker.solicitar_cancelamento()
+        if worker.isRunning():
+            worker.wait(1500)
+        if aplicar_parciais:
+            parciais = worker.drenar_pendentes_atomico()
+            if parciais:
+                self._executar_ou_agendar(lambda: self._aplicar_lote_coletado(parciais))
+        worker.deleteLater()
+        self.worker_ativo = None
+
+    def _ao_clicar_cancelar(self) -> None:
+        self.close()
+
+    def _ao_clicar_fechar(self) -> None:
+        self._aceito_ao_fechar = True
+        self.close()
+
+    def encerrar_cooperativamente(self) -> None:
+        """Cancela imediatamente o worker sem diálogo de confirmação ao fechar a sessão do croqui."""
+        self._fechamento_forcado = True
+        self._desconectar_sinais_modelo()
+        self.close()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if not self._fechamento_forcado and self._em_andamento():
+            if not self._confirmar_cancelamento_coleta():
+                event.ignore()
+                return
+            self.solicitar_cancelamento()
+            self._encerrar_worker_em_voo(aplicar_parciais=True)
+        elif self._fechamento_forcado and self.worker_ativo is not None:
+            self.solicitar_cancelamento()
+            self._encerrar_worker_em_voo(aplicar_parciais=False)
+
+        self._desconectar_sinais_modelo()
+        if self._gerenciador_bg is not None:
+            self._gerenciador_bg.remover_tarefa(self._chave_tarefa)
+        super().closeEvent(event)
+        if self._aceito_ao_fechar:
+            self.setResult(QDialog.DialogCode.Accepted)
+        else:
+            self.setResult(QDialog.DialogCode.Rejected)
 
     def _obter_escaladas_selecionadas(self) -> list[InfoEscaladaColeta]:
         return [
@@ -434,16 +594,27 @@ class DialogoColetarBetas(QDialog):
             return [i for i in selecionadas if not i.ja_possui_coleta]
         return list(selecionadas)
 
+    def _executar_ou_agendar(self, acao: Callable[[], Any]) -> None:
+        if self._gerenciador_bg is not None:
+            self._gerenciador_bg.executar_ou_agendar_mutacao(acao)
+            return
+        acao()
+
     def _aplicar_lote_coletado(
         self,
         resultados_por_uid: Sequence[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]],
     ) -> int:
-        if not resultados_por_uid:
+        validos = [
+            (uid, candidatos)
+            for uid, candidatos in resultados_por_uid
+            if candidatos and self.model.obter_objeto_por_uid(uid) is not None
+        ]
+        if not validos:
             return 0
         total_adicionados = 0
         self.controller.iniciar_grupo_undo("Coletar Betas")
         try:
-            for escalada_uid, candidatos in resultados_por_uid:
+            for escalada_uid, candidatos in validos:
                 total_adicionados += self.controller.adicionar_candidatos_nao_scorados(
                     escalada_uid, candidatos
                 )
@@ -452,40 +623,72 @@ class DialogoColetarBetas(QDialog):
         return total_adicionados
 
     def iniciar_coleta_assincrona(self) -> None:
-        """Dispara a coleta em uma QThread de background mantendo a interface responsiva."""
+        """Dispara a coleta em uma QThread de background mantendo o editor principal livre."""
         if self.worker_ativo is not None and self.worker_ativo.isRunning():
             return
+        self.sincronizar_escaladas_disponiveis()
         selecionadas = self._obter_escaladas_selecionadas()
         if not selecionadas or self.cancelado:
             return
 
+        self._adicionados_sessao = 0
         alvos_rede = self._filtrar_alvos_rede(selecionadas)
         if not alvos_rede:
             self.barra_progresso.setMaximum(1)
             self.barra_progresso.setValue(1)
             self.label_progresso.setText("Coleta concluída: nenhuma escalada pendente de busca.")
+            self._atualizar_titulo_e_vinculo("Coletar Betas — Concluído")
             self._definir_estado_botoes("concluido")
+            if self._gerenciador_bg is not None:
+                self._gerenciador_bg.atualizar_pilula(
+                    self._chave_tarefa, "✅ Betas (+0)", "concluido"
+                )
+                self._gerenciador_bg.notificar(
+                    "Coleta de betas concluída: nenhuma escalada pendente de busca."
+                )
             return
 
-        self.barra_progresso.setMaximum(len(alvos_rede))
+        total = len(alvos_rede)
+        self.barra_progresso.setMaximum(total)
         self.barra_progresso.setValue(0)
+        self._atualizar_titulo_e_vinculo(f"Coletar Betas (0/{total})")
         self._definir_estado_botoes("coletando")
+        if self._gerenciador_bg is not None:
+            self._gerenciador_bg.atualizar_pilula(
+                self._chave_tarefa, f"⏳ Betas (0/{total})", "rodando"
+            )
 
         alvos_roteador = construir_alvos_roteador_do_croqui(self.model.obter_croqui_readonly())
         worker = WorkerColetaBetas(
             escaladas=alvos_rede,
             extratores=self.extratores,
             alvos_roteador=alvos_roteador,
+            tamanho_lote_flush=self._tamanho_lote_flush,
             parent=self,
         )
         self.worker_ativo = worker
         worker.progresso_alterado.connect(self._ao_progresso_worker)
+        worker.lote_pronto.connect(self._ao_receber_lote_worker)
         worker.concluido.connect(self._ao_concluir_worker)
         worker.start()
 
     def _ao_progresso_worker(self, idx: int, total: int, nome_escalada: str) -> None:
         self.label_progresso.setText(f"Coletando ({idx}/{total}): {nome_escalada}...")
         self.barra_progresso.setValue(idx)
+        self._atualizar_titulo_e_vinculo(f"Coletar Betas ({idx}/{total})")
+        if self._gerenciador_bg is not None:
+            self._gerenciador_bg.atualizar_pilula(
+                self._chave_tarefa, f"⏳ Betas ({idx}/{total})", "rodando"
+            )
+
+    def _ao_receber_lote_worker(
+        self,
+        lote: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]],
+    ) -> None:
+        def _gravar_lote() -> None:
+            self._adicionados_sessao += self._aplicar_lote_coletado(lote)
+
+        self._executar_ou_agendar(_gravar_lote)
 
     def _ao_concluir_worker(
         self,
@@ -493,30 +696,48 @@ class DialogoColetarBetas(QDialog):
         foi_cancelado: bool,
     ) -> None:
         erro_fatal = self.worker_ativo.erro_fatal if self.worker_ativo is not None else None
-        total_adicionados = self._aplicar_lote_coletado(resultados_por_uid)
-        if erro_fatal is not None:
-            self.label_progresso.setText(f"Erro na coleta: {erro_fatal}")
-            self._definir_estado_botoes("pronto")
-        elif not foi_cancelado and not self.cancelado:
-            self.barra_progresso.setValue(self.barra_progresso.maximum())
-            self.label_progresso.setText(
-                f"Coleta concluída: {total_adicionados} novo(s) candidato(s) adicionado(s)."
-            )
-            self._definir_estado_botoes("concluido")
-        else:
-            self.label_progresso.setText(
-                f"Coleta cancelada ({total_adicionados} candidato(s) parcial(is) preservado(s))."
-            )
-            self._definir_estado_botoes("pronto")
         if self.worker_ativo is not None:
             self.worker_ativo.deleteLater()
             self.worker_ativo = None
 
+        def _finalizar_gravacao() -> None:
+            self._adicionados_sessao += self._aplicar_lote_coletado(resultados_por_uid)
+            total_adicionados = self._adicionados_sessao
+            if erro_fatal is not None:
+                self.label_progresso.setText(f"Erro na coleta: {erro_fatal}")
+                self._atualizar_titulo_e_vinculo("Coletar Betas — Falha")
+                self._definir_estado_botoes("concluido")
+                if self._gerenciador_bg is not None:
+                    self._gerenciador_bg.atualizar_pilula(
+                        self._chave_tarefa, "⚠️ Betas (erro)", "erro"
+                    )
+                    self._gerenciador_bg.notificar(f"Falha na coleta de betas: {erro_fatal}")
+            else:
+                self.barra_progresso.setValue(self.barra_progresso.maximum())
+                self.label_progresso.setText(
+                    f"Coleta concluída: {total_adicionados} novo(s) candidato(s) adicionado(s)."
+                )
+                self._atualizar_titulo_e_vinculo(
+                    f"Coletar Betas — Concluído (+{total_adicionados})"
+                )
+                self._definir_estado_botoes("concluido")
+                if self._gerenciador_bg is not None:
+                    self._gerenciador_bg.atualizar_pilula(
+                        self._chave_tarefa, f"✅ Betas (+{total_adicionados})", "concluido"
+                    )
+                    self._gerenciador_bg.notificar(
+                        f"Coleta de betas concluída: {total_adicionados} novo(s) candidato(s)."
+                    )
+
+        _ = foi_cancelado
+        self._executar_ou_agendar(_finalizar_gravacao)
+
     def executar_coleta_sincrona(self) -> int:
         """
         Executa a coleta de forma síncrona (útil para testes diretos) reutilizando
-        o mesmo WorkerColetaBetas e a mesma injeção atômica no CroquiController.
+        o mesmo WorkerColetaBetas e a mesma injeção incremental no CroquiController.
         """
+        self.sincronizar_escaladas_disponiveis()
         selecionadas = self._obter_escaladas_selecionadas()
         if not selecionadas or self.cancelado:
             return 0
@@ -538,17 +759,18 @@ class DialogoColetarBetas(QDialog):
             escaladas=alvos_rede,
             extratores=self.extratores,
             alvos_roteador=alvos_roteador,
+            tamanho_lote_flush=self._tamanho_lote_flush,
         )
-        resultados_capturados: list[list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]]] = []
+        lotes_capturados: list[list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]]] = []
         worker.progresso_alterado.connect(self._ao_progresso_worker)
-        worker.concluido.connect(lambda lote, _canc: resultados_capturados.append(lote))
+        worker.lote_pronto.connect(lotes_capturados.append)
+        worker.concluido.connect(lambda lote, _canc: lotes_capturados.append(lote))
         worker.run()
 
-        lote_final = resultados_capturados[0] if resultados_capturados else []
-        total_adicionados = self._aplicar_lote_coletado(lote_final)
+        total_adicionados = sum(self._aplicar_lote_coletado(lote) for lote in lotes_capturados)
         if worker.erro_fatal is not None:
             self.label_progresso.setText(f"Erro na coleta: {worker.erro_fatal}")
-            self._definir_estado_botoes("pronto")
+            self._definir_estado_botoes("concluido")
             raise RuntimeError(worker.erro_fatal)
         if not self.cancelado:
             self.label_progresso.setText(

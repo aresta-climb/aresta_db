@@ -985,7 +985,6 @@ def test_painel_curadoria_bordas_ciclo_de_vida_janela_mcp_historico_e_wizard(
     idempotência do Expando, recarga com GerenciadorHistorico real, cache imediato assíncrono,
     delegação de conexão MCP à janela pai, seleção de UID inexistente e abertura do Wizard.
     """
-    from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication, QWidget
 
     from editor.core.historico import GerenciadorHistorico
@@ -1069,13 +1068,28 @@ def test_painel_curadoria_bordas_ciclo_de_vida_janela_mcp_historico_e_wizard(
     ctrl_b = CroquiController(model_b, GerenciadorHistorico())
     painel.carregar_dados(model_b, ctrl_b)
 
-    # 4. abrir_wizard_coleta instancia DialogoColetarBetas e fecha cooperativamente no próximo tick
-    def _fechar_modal() -> None:
-        modal = QApplication.activeModalWidget()
-        if modal is not None:
-            modal.reject()
-
-    QTimer.singleShot(0, _fechar_modal)
+    # 4. abrir_wizard_coleta abre janela independente não-modal com instância única e encerra ao trocar/fechar
     dialogo = painel.abrir_wizard_coleta()
     assert dialogo is not None
+    assert dialogo.isVisible() is True
+    assert QApplication.activeModalWidget() is None
+    # Segunda chamada retorna e foca a mesma instância aberta sem duplicar
+    assert painel.abrir_wizard_coleta() is dialogo
+
+    # Trocar de modelo no painel encerra a janela anterior do modelo antigo
+    croqui_c = _criar_croqui_curadoria()
+    model_c = CroquiModel(croqui_c)
+    ctrl_c = CroquiController(model_c, GerenciadorHistorico())
+    painel.carregar_dados(model_c, ctrl_c)
+    assert dialogo.isVisible() is False
+
+    # Com gerenciador_tarefas_bg presente na janela ancestral, delega instância única e cria pílula
+    from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
+
+    janela.gerenciador_tarefas_bg = GerenciadorTarefasBackground(janela_dona=janela)  # type: ignore[attr-defined]
+    dlg_gerenciado = painel.abrir_wizard_coleta()
+    assert dlg_gerenciado is not None
+    assert painel.abrir_wizard_coleta() is dlg_gerenciado
+    assert janela.gerenciador_tarefas_bg.obter_pilula_tarefa("coleta_betas") is not None  # type: ignore[attr-defined]
+    janela.gerenciador_tarefas_bg.encerrar_tudo()  # type: ignore[attr-defined]
     provedor.encerrar_workers(esperar=True)

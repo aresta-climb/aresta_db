@@ -23,10 +23,11 @@ Todos os pontos de entrada e substituição de imagens do editor utilizam os di�
 
 - **`WidgetPainelQualidade` (`PaginaPainel`)**: Primeira aba (`page:painel`, índice `0`) exibida ao abrir um croqui no editor. Consome `avaliar_nota_qualidade_croqui` (`editor/core/avaliador_nota_qualidade.py`) de forma reativa aos sinais do `CroquiModel` para exibir a `nota_qualidade` total em escala aberta aditiva, o status de publicação (`Rascunho` / `Publicado`), as 3 etapas colapsáveis em cascata automática (`1000` / `100` / `10` pontos por tarefa) com botões de ação rápida (`ContextoUIPath`) e o controle de `publicar_croqui` via histórico de Undo/Redo no `CroquiController`.
 
-## Coordenadas Geográficas e Geração de Malha Rodoviária (`widget_mensagem_coordenada.py`)
+## Coordenadas Geográficas, Malha Rodoviária e Tarefas em Background (`widget_mensagem_coordenada.py` e `gerenciador_tarefas_background.py`)
 
+- **`GerenciadorTarefasBackground` e `FaixaVinculoCroqui` (`gerenciador_tarefas_background.py`)**: Coordenam janelas top-level independentes não-modais (`Qt.WindowType.Window`, `parent=None`) escopadas 1:1 por `JanelaPrincipal`, exibindo no canto direito da `toolbar_superior` pílulas clicáveis em tempo real (`selecao` / `rodando` / `concluido` / `erro`) que permanecem visíveis até o fechamento da janela secundária, aplicando o ícone nativo da plataforma (`aplicar_icone_janela_nativa`), retendo mutações com segurança caso `Ctrl+S` (`_salvando`) esteja em andamento e encerrando cooperativamente todas as janelas/threads ao recarregar ou fechar o croqui.
 - **`WidgetMensagemCoordenada`**: Renderiza campos `Coordenada` em E7 com conversão bidirecional para graus decimais, abertura externa no Google Maps e, exclusivamente para `pico.localizacao`, o botão `"Gerar Mapa de Pontos"` com resumo de nós e validação de versão (`VERSAO_ATUAL_MALHA_ESTRADA`) da malha rodoviária OSM (`pico.malha_estrada.conteudo`).
-- **`DialogoProgressoMalhaEstrada` e `WorkerGeracaoMalhaEstrada`**: Executam a consulta Overpass API e simplificação do grafo rodoviário em uma `QThread` em background com barra de progresso (`0–100%`), log de etapas em tempo real e suporte a cancelamento cooperativo sem bloquear a interface do editor.
+- **`DialogoProgressoMalhaEstrada` e `WorkerGeracaoMalhaEstrada`**: Executam a consulta Overpass API e simplificação do grafo rodoviário em uma janela independente não-modal desacoplada do ciclo de vida do formulário (permitindo navegar livremente na árvore), gravando imediatamente `pico.malha_estrada` com `NotificacaoToast` e botão `"Fechar"`, ou abortando com aviso explícito caso o `Pico` seja removido ou tenha sua coordenada alterada durante o processamento.
 
 ## Editor Geográfico de Navegação do Pico (`widget_editor_navegacao.py`)
 
