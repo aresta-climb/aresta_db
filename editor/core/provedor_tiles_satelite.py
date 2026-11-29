@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Provedor assíncrono de tiles de satélite online pré-integrado (Esri World Imagery)
-com suporte opcional a fonte HTTP/HTTPS customizada, poda em Quadtree e cache LRU de sessão.
+Provedor assíncrono multi-fonte de tiles de satélite online (`Bing Aerial` padrão via QuadKey,
+`Esri World Imagery` e URL HTTP/HTTPS customizável) com poda em Quadtree, reuso em unzoom e cache LRU.
 """
 
 from __future__ import annotations
@@ -15,10 +15,13 @@ import urllib.parse
 from collections import OrderedDict
 from typing import Any
 
-from PIL import Image, ImageChops
+from PIL import Image
 from PySide6.QtCore import QObject, QSettings, Signal
 
 from geoespacial.transporte_http_streaming import TransporteHttpStreaming
+
+TEMPLATE_PADRAO_BING_AERIAL = "https://ecn.t0.tiles.virtualearth.net/tiles/a{q}.jpeg?g=14500"
+ATRIBUICAO_PADRAO_BING = "© Microsoft Bing Maps — Imagens: Maxar, Earthstar Geographics"
 
 TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY = (
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
@@ -32,11 +35,22 @@ _CHAVE_LEGADA_API_KEY = "navegacao/satelite_chave_api"
 
 ZOOM_MINIMO_SATELITE = 10
 ZOOM_MAXIMO_SATELITE = 23
+CAPACIDADE_PADRAO_CACHE_MEMORIA = 4096
 _CIRCUNFERENCIA_EQUATORIAL_M = 40_075_016.686
 
 
 class ErroTileSateliteSemDados(RuntimeError):
     """Indica que o quadrante `(zoom, x, y)` atingiu o limite de cobertura nativa da fonte."""
+
+
+def xyz_para_quadkey(zoom: int, x: int, y: int) -> str:
+    """Converte `(zoom, x, y)` Web Mercator em string QuadKey base-4 usada pelo Bing Aerial."""
+    digitos: list[str] = []
+    for i in range(zoom, 0, -1):
+        mascara = 1 << (i - 1)
+        d = (1 if (x & mascara) else 0) + (2 if (y & mascara) else 0)
+        digitos.append(str(d))
+    return "".join(digitos)
 
 
 def graus_para_tile_xyz(latitude: float, longitude: float, zoom: int) -> tuple[int, int]:
@@ -85,21 +99,19 @@ def calcular_zoom_satelite_viewport(
     metros_por_pixel_tela: float,
 ) -> int:
     """
-    Calcula o nível Web Mercator ideal no intervalo `[10, 23]` para a escala atual da tela.
-
-    Permite descer automaticamente até `z = 23` (`~1,9 cm/px`) ao aproximar em paredes,
-    boulders ou ortomosaicos locais de drone.
+    Calcula o nível Web Mercator no intervalo `[10, 23]` aplicando *supersampling* (`ceil(z - 0.15)`),
+    antecipando a busca do próximo nível em zooms intermediários para reduzir suavemente em vez de esticar.
     """
     cos_lat = max(0.05, math.cos(math.radians(max(-85.0, min(85.0, latitude_graus)))))
     m_px_seguro = max(1e-4, float(metros_por_pixel_tela))
     z_continuo = math.log2((_CIRCUNFERENCIA_EQUATORIAL_M * cos_lat) / (256.0 * m_px_seguro))
-    return max(ZOOM_MINIMO_SATELITE, min(ZOOM_MAXIMO_SATELITE, round(z_continuo)))
+    z_super = math.ceil(z_continuo - 0.15)
+    return max(ZOOM_MINIMO_SATELITE, min(ZOOM_MAXIMO_SATELITE, z_super))
 
 
 def validar_template_url_satelite(template_url: str) -> str:
     """
-    Valida que a URL de tiles utiliza exclusivamente `http://` ou `https://` (compatível com
-    os sandboxes Flatpak e Microsoft Store) e declara `{z}`, `{x}` e `{y}` ou `{tms_y}`.
+    Valida que a URL utiliza `http://` ou `https://` e declara `{q}` (QuadKey) ou `{z}` + `{x}` + (`{y}`/`{tms_y}`).
     """
     limpa = template_url.strip()
     analisada = urllib.parse.urlparse(limpa)
@@ -107,12 +119,16 @@ def validar_template_url_satelite(template_url: str) -> str:
         raise ValueError(
             "A URL de tiles deve iniciar com http:// ou https:// e conter um host válido."
         )
-    if "{z}" not in limpa or "{x}" not in limpa:
-        raise ValueError("A URL de tiles deve conter os placeholders {z} e {x}.")
-    if "{y}" not in limpa and "{tms_y}" not in limpa:
-        raise ValueError("A URL de tiles deve conter o placeholder {y} ou {tms_y}.")
+    usa_quadkey = "{q}" in limpa
+    if not usa_quadkey:
+        if "{z}" not in limpa or "{x}" not in limpa:
+            raise ValueError(
+                "A URL de tiles deve conter {q} (QuadKey) ou os placeholders {z} e {x}."
+            )
+        if "{y}" not in limpa and "{tms_y}" not in limpa:
+            raise ValueError("A URL de tiles deve conter o placeholder {y} ou {tms_y}.")
     try:
-        limpa.format(z=10, x=1, y=2, tms_y=1021)
+        limpa.format(z=10, x=1, y=2, tms_y=1021, q="0302010012")
     except (KeyError, ValueError) as erro:
         raise ValueError(f"Placeholder inválido na URL de tiles: {erro}") from erro
     return limpa
@@ -120,8 +136,9 @@ def validar_template_url_satelite(template_url: str) -> str:
 
 def eh_tile_placeholder_sem_dados(dados_imagem: bytes) -> bool:
     """
-    Identifica em `< 0,2 ms` se o payload corresponde a um tile vazio, inválido, 100% transparente
-    ou ao cartão cinza monocromático `"Map data not yet available"` do ArcGIS MapServer.
+    Identifica em `~0,03 ms` se o payload corresponde a um tile vazio, inválido, 100% transparente
+    ou a cartões sintéticos de indisponibilidade (`"Map data not yet available"` da Esri mesmo com
+    ponto vermelho pontual e `no-tile` bege indexado do Bing).
     """
     if not dados_imagem:
         return True
@@ -136,16 +153,13 @@ def eh_tile_placeholder_sem_dados(dados_imagem: bytes) -> bool:
     except Exception:
         return True
 
-    r, g, b = rgb.split()
-    hist_rg = ImageChops.difference(r, g).histogram()
-    hist_gb = ImageChops.difference(g, b).histogram()
-    if sum(hist_rg[4:]) > 0 or sum(hist_gb[4:]) > 0:
-        return False
-
-    hist = r.histogram()
     total_pixels = max(1, rgb.width * rgb.height)
-    maior_janela_chapada = max(hist[i] + hist[i + 1] + hist[i + 2] for i in range(254))
-    return maior_janela_chapada >= 0.85 * total_pixels
+    for canal in rgb.split():
+        hist = canal.histogram()
+        maior_janela_chapada = max(hist[i] + hist[i + 1] + hist[i + 2] for i in range(254))
+        if maior_janela_chapada < 0.85 * total_pixels:
+            return False
+    return True
 
 
 class _TarefaTileSatelite:
@@ -196,8 +210,8 @@ class _TarefaTileSatelite:
 
 class ProvedorTilesSatelite(QObject):
     """
-    Gerencia fonte de tiles HTTP/HTTPS (padrão `Esri World Imagery` pré-integrado sem chave),
-    cache LRU exclusivamente em memória da sessão e poda em Quadtree para níveis sem cobertura.
+    Gerencia fonte de tiles HTTP/HTTPS (padrão `Bing Aerial` pré-integrado, opção `Esri World Imagery`
+    e URL customizável), cache amplo LRU de sessão (`4.096` tiles), poda em Quadtree e reuso em unzoom.
     """
 
     tile_carregado = Signal(int, int, int, bytes)
@@ -209,7 +223,7 @@ class ProvedorTilesSatelite(QObject):
         *,
         configuracoes: QSettings | None = None,
         transporte: TransporteHttpStreaming | None = None,
-        capacidade_cache_memoria: int = 384,
+        capacidade_cache_memoria: int = CAPACIDADE_PADRAO_CACHE_MEMORIA,
         parent: QObject | None = None,
     ) -> None:
         super().__init__(parent)
@@ -225,16 +239,22 @@ class ProvedorTilesSatelite(QObject):
         self._workers_ativos: dict[tuple[int, int, int], _TarefaTileSatelite] = {}
 
     def obter_template_url(self) -> str:
-        """Retorna a URL HTTP/HTTPS ativa (padrão `Esri World Imagery`)."""
+        """Retorna a URL HTTP/HTTPS ativa (padrão `Bing Aerial` via QuadKey)."""
         val = str(self._prefs.value(CHAVE_QSETTINGS_TEMPLATE_URL, "") or "").strip()
-        return val or TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY
+        return val or TEMPLATE_PADRAO_BING_AERIAL
+
+    def usa_fonte_padrao_bing(self) -> bool:
+        """Indica se o provedor está utilizando o endpoint padrão `Bing Aerial`."""
+        return self.obter_template_url() == TEMPLATE_PADRAO_BING_AERIAL
 
     def usa_fonte_padrao_esri(self) -> bool:
-        """Indica se o provedor está utilizando o endpoint padrão `Esri World Imagery`."""
+        """Indica se o provedor está utilizando o endpoint integrado `Esri World Imagery`."""
         return self.obter_template_url() == TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY
 
     def obter_texto_atribuicao(self) -> str:
         """Retorna o texto legal de atribuição correspondente à fonte de satélite ativa."""
+        if self.usa_fonte_padrao_bing():
+            return ATRIBUICAO_PADRAO_BING
         if self.usa_fonte_padrao_esri():
             return ATRIBUICAO_PADRAO_ESRI
         host = urllib.parse.urlparse(self.obter_template_url()).netloc
@@ -243,7 +263,7 @@ class ProvedorTilesSatelite(QObject):
     def definir_template_url_customizado(self, template_url: str) -> None:
         """Valida e salva uma URL HTTP/HTTPS nas preferências locais, limpando o cache de sessão."""
         validada = validar_template_url_satelite(template_url)
-        if validada == TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY:
+        if validada == TEMPLATE_PADRAO_BING_AERIAL:
             self._prefs.remove(CHAVE_QSETTINGS_TEMPLATE_URL)
         else:
             self._prefs.setValue(CHAVE_QSETTINGS_TEMPLATE_URL, validada)
@@ -251,7 +271,7 @@ class ProvedorTilesSatelite(QObject):
         self._limpar_estado_sessao()
 
     def restaurar_fonte_padrao(self) -> None:
-        """Restaura o provedor padrão `Esri World Imagery` e esvazia o cache em memória."""
+        """Restaura o provedor padrão `Bing Aerial` e esvazia o cache em memória."""
         self._prefs.remove(CHAVE_QSETTINGS_TEMPLATE_URL)
         self._prefs.remove(_CHAVE_LEGADA_API_KEY)
         self._prefs.sync()
@@ -263,9 +283,10 @@ class ProvedorTilesSatelite(QObject):
             self._tiles_sem_dados.clear()
 
     def construir_url_tile(self, zoom: int, x: int, y: int) -> str:
-        """Monta a URL HTTP/HTTPS do tile preenchendo `{z}`, `{x}`, `{y}` e `{tms_y}`."""
+        """Monta a URL HTTP/HTTPS do tile preenchendo `{z}`, `{x}`, `{y}`, `{tms_y}` e `{q}`."""
         tms_y = (1 << zoom) - 1 - y
-        return self.obter_template_url().format(z=zoom, x=x, y=y, tms_y=tms_y)
+        quadkey = xyz_para_quadkey(zoom, x, y)
+        return self.obter_template_url().format(z=zoom, x=x, y=y, tms_y=tms_y, q=quadkey)
 
     def possui_ancestral_sem_dados(self, zoom: int, x: int, y: int) -> bool:
         """Informa se `(zoom, x, y)` ou qualquer ancestral em sua Quadtree já atingiu o teto sem dados."""
@@ -289,6 +310,44 @@ class ProvedorTilesSatelite(QObject):
             if dados is not None:
                 self._cache_lru.move_to_end(chave_t)
             return dados
+
+    def obter_descendentes_completos_em_cache(
+        self,
+        zoom: int,
+        x: int,
+        y: int,
+        *,
+        max_delta_zoom: int = 2,
+    ) -> list[tuple[int, int, int, bytes]] | None:
+        """
+        Retorna os `4` filhos (`zoom + 1`) ou `16` netos (`zoom + 2`) se toda a sub-grade daquele
+        quadrante já estiver em cache, evitando re-baixar tiles menos precisos durante *unzoom*.
+        """
+        with self._trava_cache:
+            for delta in range(1, max(1, max_delta_zoom) + 1):
+                z_desc = zoom + delta
+                if z_desc > ZOOM_MAXIMO_SATELITE:
+                    break
+                fator = 1 << delta
+                base_x = x * fator
+                base_y = y * fator
+                encontrados: list[tuple[int, int, int, bytes]] = []
+                completo = True
+                for dy in range(fator):
+                    for dx in range(fator):
+                        chave_f = (z_desc, base_x + dx, base_y + dy)
+                        dados = self._cache_lru.get(chave_f)
+                        if dados is None:
+                            completo = False
+                            break
+                        encontrados.append((z_desc, base_x + dx, base_y + dy, dados))
+                    if not completo:
+                        break
+                if completo:
+                    for z_f, x_f, y_f, _ in encontrados:
+                        self._cache_lru.move_to_end((z_f, x_f, y_f))
+                    return encontrados
+            return None
 
     def obter_melhor_tile_ou_ancestral_em_cache(
         self,

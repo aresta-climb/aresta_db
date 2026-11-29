@@ -240,30 +240,39 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     widget.canvas.limpar_selecao()
     assert widget.secao_inspetor.esta_expandida is False
 
-    # 4. Satélite Online 1-clique pré-integrado (Esri) + Fonte HTTP customizada + Sync OSM/Terrarium
-    assert sat_fake.usa_fonte_padrao_esri() is True
+    # 4. Satélite Online 1-clique pré-integrado (Bing padrão) + Alternância Esri/Drone + Sync OSM/Terrarium
+    assert sat_fake.usa_fonte_padrao_bing() is True
     widget.chk_camada_satelite.setChecked(True)
     assert widget.chk_camada_satelite.isChecked() is True
     assert widget.canvas.rotulo_atribuicao_satelite.isHidden() is False
-    assert "Esri" in widget.canvas.rotulo_atribuicao_satelite.text()
+    assert "Bing" in widget.canvas.rotulo_atribuicao_satelite.text()
+
+    def _selecionar_esri(dlg: Any) -> bool:
+        dlg.combo_provedor.setCurrentIndex(dlg.combo_provedor.findData("esri"))
+        dlg.btn_salvar.click()
+        return True
 
     def _definir_drone(dlg: Any) -> bool:
         dlg.campo_url.setText("http://127.0.0.1:8000/drone/{z}/{x}/{y}.png")
         dlg.btn_salvar.click()
         return True
 
-    def _restaurar_esri(dlg: Any) -> bool:
+    def _restaurar_bing(dlg: Any) -> bool:
         dlg.btn_restaurar_padrao.click()
         dlg.btn_salvar.click()
         return True
 
-    assert widget.configurar_fonte_satelite(executor_dialogo=_definir_drone) is True
-    assert sat_fake.usa_fonte_padrao_esri() is False
-    assert "127.0.0.1:8000" in widget.canvas.rotulo_atribuicao_satelite.text()
-
-    assert widget.configurar_fonte_satelite(executor_dialogo=_restaurar_esri) is True
+    assert widget.configurar_fonte_satelite(executor_dialogo=_selecionar_esri) is True
     assert sat_fake.usa_fonte_padrao_esri() is True
     assert "Esri" in widget.canvas.rotulo_atribuicao_satelite.text()
+
+    assert widget.configurar_fonte_satelite(executor_dialogo=_definir_drone) is True
+    assert sat_fake.usa_fonte_padrao_bing() is False
+    assert "127.0.0.1:8000" in widget.canvas.rotulo_atribuicao_satelite.text()
+
+    assert widget.configurar_fonte_satelite(executor_dialogo=_restaurar_bing) is True
+    assert sat_fake.usa_fonte_padrao_bing() is True
+    assert "Bing" in widget.canvas.rotulo_atribuicao_satelite.text()
     widget.chk_camada_satelite.setChecked(False)
     assert widget.canvas.rotulo_atribuicao_satelite.isHidden() is True
 
@@ -343,15 +352,15 @@ def test_fluxos_borda_fonte_satelite_pico_vazio_e_falha_no_dialogo_sync(
     )
     qtbot.addWidget(widget)
 
-    # 1. Cancelar diálogo de fonte personalizada preserva Esri; salvar fonte com satélite desligado ativa a camada
+    # 1. Cancelar diálogo de fonte personalizada preserva Bing; salvar fonte com satélite desligado ativa a camada
     widget.btn_configurar_satelite.click()
-    assert sat_fake.usa_fonte_padrao_esri() is True
+    assert sat_fake.usa_fonte_padrao_bing() is True
     assert widget.chk_camada_satelite.isChecked() is False
 
     widget.configurar_fonte_satelite(
         executor_dialogo=_salvar_url("http://127.0.0.1:9000/tiles/{z}/{x}/{y}.png")
     )
-    assert sat_fake.usa_fonte_padrao_esri() is False
+    assert sat_fake.usa_fonte_padrao_bing() is False
     assert widget.chk_camada_satelite.isChecked() is True
 
     # 2. Pico 0 sem coordenadas nem trilhas emite falha imediata e aviso ao tentar sincronizar base

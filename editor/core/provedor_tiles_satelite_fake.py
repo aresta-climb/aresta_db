@@ -12,16 +12,20 @@ from PIL import Image
 from PySide6.QtCore import QObject, Signal
 
 from editor.core.provedor_tiles_satelite import (
+    ATRIBUICAO_PADRAO_BING,
     ATRIBUICAO_PADRAO_ESRI,
+    TEMPLATE_PADRAO_BING_AERIAL,
     TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY,
+    ZOOM_MAXIMO_SATELITE,
     ZOOM_MINIMO_SATELITE,
     ErroTileSateliteSemDados,
     validar_template_url_satelite,
+    xyz_para_quadkey,
 )
 
 
 class ProvedorTilesSateliteFake(QObject):
-    """Fake determinístico em memória que gera tiles `256x256` em paridade com `ProvedorTilesSatelite`."""
+    """Fake determinístico em memória em paridade 1:1 de contrato com `ProvedorTilesSatelite`."""
 
     tile_carregado = Signal(int, int, int, bytes)
     tile_indisponivel = Signal(int, int, int)
@@ -45,12 +49,17 @@ class ProvedorTilesSateliteFake(QObject):
         self.historico_solicitacoes: list[tuple[int, int, int]] = []
 
     def obter_template_url(self) -> str:
-        return self._template_customizado or TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY
+        return self._template_customizado or TEMPLATE_PADRAO_BING_AERIAL
+
+    def usa_fonte_padrao_bing(self) -> bool:
+        return self.obter_template_url() == TEMPLATE_PADRAO_BING_AERIAL
 
     def usa_fonte_padrao_esri(self) -> bool:
         return self.obter_template_url() == TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY
 
     def obter_texto_atribuicao(self) -> str:
+        if self.usa_fonte_padrao_bing():
+            return ATRIBUICAO_PADRAO_BING
         if self.usa_fonte_padrao_esri():
             return ATRIBUICAO_PADRAO_ESRI
         host = urllib.parse.urlparse(self.obter_template_url()).netloc
@@ -58,9 +67,7 @@ class ProvedorTilesSateliteFake(QObject):
 
     def definir_template_url_customizado(self, template_url: str) -> None:
         validada = validar_template_url_satelite(template_url)
-        self._template_customizado = (
-            "" if validada == TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY else validada
-        )
+        self._template_customizado = "" if validada == TEMPLATE_PADRAO_BING_AERIAL else validada
         self._cache.clear()
         self._tiles_sem_dados.clear()
 
@@ -71,7 +78,8 @@ class ProvedorTilesSateliteFake(QObject):
 
     def construir_url_tile(self, zoom: int, x: int, y: int) -> str:
         tms_y = (1 << zoom) - 1 - y
-        return self.obter_template_url().format(z=zoom, x=x, y=y, tms_y=tms_y)
+        quadkey = xyz_para_quadkey(zoom, x, y)
+        return self.obter_template_url().format(z=zoom, x=x, y=y, tms_y=tms_y, q=quadkey)
 
     def configurar_tile_sem_dados(self, zoom: int, x: int, y: int) -> None:
         """Marca `(zoom, x, y)` como teto sem cobertura nativa para testar poda e overzoom."""
@@ -99,6 +107,36 @@ class ProvedorTilesSateliteFake(QObject):
 
     def obter_tile_em_cache(self, zoom: int, x: int, y: int) -> bytes | None:
         return self._cache.get((zoom, x, y))
+
+    def obter_descendentes_completos_em_cache(
+        self,
+        zoom: int,
+        x: int,
+        y: int,
+        *,
+        max_delta_zoom: int = 2,
+    ) -> list[tuple[int, int, int, bytes]] | None:
+        for delta in range(1, max(1, max_delta_zoom) + 1):
+            z_desc = zoom + delta
+            if z_desc > ZOOM_MAXIMO_SATELITE:
+                break
+            fator = 1 << delta
+            base_x = x * fator
+            base_y = y * fator
+            encontrados: list[tuple[int, int, int, bytes]] = []
+            completo = True
+            for dy in range(fator):
+                for dx in range(fator):
+                    dados = self._cache.get((z_desc, base_x + dx, base_y + dy))
+                    if dados is None:
+                        completo = False
+                        break
+                    encontrados.append((z_desc, base_x + dx, base_y + dy, dados))
+                if not completo:
+                    break
+            if completo:
+                return encontrados
+        return None
 
     def obter_melhor_tile_ou_ancestral_em_cache(
         self,

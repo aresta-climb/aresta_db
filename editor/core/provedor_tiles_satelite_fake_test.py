@@ -12,37 +12,49 @@ from PIL import Image
 from PySide6.QtWidgets import QApplication
 
 from editor.core.provedor_tiles_satelite import (
+    ATRIBUICAO_PADRAO_BING,
     ATRIBUICAO_PADRAO_ESRI,
+    TEMPLATE_PADRAO_BING_AERIAL,
     TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY,
     ErroTileSateliteSemDados,
 )
 from editor.core.provedor_tiles_satelite_fake import ProvedorTilesSateliteFake
 
 
-def test_fake_satelite_paridade_contrato_esri_quadtree_poda_e_falhas() -> None:
+def test_fake_satelite_paridade_bing_esri_quadtree_unzoom_e_falhas() -> None:
     _app = QApplication.instance() or QApplication([])
     fake = ProvedorTilesSateliteFake(zoom_maximo_nativo=19)
 
-    assert fake.usa_fonte_padrao_esri() is True
-    assert fake.obter_template_url() == TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY
-    assert fake.obter_texto_atribuicao() == ATRIBUICAO_PADRAO_ESRI
-    assert fake.construir_url_tile(18, 10, 20).endswith("/tile/18/20/10")
+    assert fake.usa_fonte_padrao_bing() is True
+    assert fake.usa_fonte_padrao_esri() is False
+    assert fake.obter_template_url() == TEMPLATE_PADRAO_BING_AERIAL
+    assert fake.obter_texto_atribuicao() == ATRIBUICAO_PADRAO_BING
+    assert "/tiles/a213.jpeg" in fake.construir_url_tile(3, 3, 5)
     assert fake.obter_melhor_tile_ou_ancestral_em_cache(20, 40, 80) is None
+    assert fake.obter_descendentes_completos_em_cache(18, 10, 20) is None
+    assert fake.obter_descendentes_completos_em_cache(23, 0, 0) is None
 
-    # Funciona de fábrica sem chave e armazena tile para busca de ancestral na Quadtree
+    # Carrega os 4 filhos z=19 de (18, 10, 20) -> obter_descendentes_completos_em_cache retorna os 4!
+    for dx in (0, 1):
+        for dy in (0, 1):
+            fake.obter_tile_bytes(19, 20 + dx, 40 + dy)
+    desc = fake.obter_descendentes_completos_em_cache(18, 10, 20)
+    assert desc is not None
+    assert len(desc) == 4
+
     dados_z18 = fake.obter_tile_bytes(18, 10, 20)
     img = Image.open(io.BytesIO(dados_z18))
     assert img.size == (256, 256)
     assert fake.obter_tile_em_cache(18, 10, 20) == dados_z18
     assert fake.obter_tile_bytes(18, 10, 20) == dados_z18
+    dados_z19_00 = fake.obter_tile_em_cache(19, 20, 40)
     assert fake.obter_melhor_tile_ou_ancestral_em_cache(20, 40, 80) == (
-        18,
-        10,
+        19,
         20,
-        dados_z18,
+        40,
+        dados_z19_00,
     )
 
-    # Teto nativo (> 19) ou quadrante marcado sem dados emite tile_indisponivel e poda descendentes
     recebidos: list[tuple[int, int, int, int]] = []
     indisponiveis: list[tuple[int, int, int]] = []
     erros: list[tuple[int, int, int, str]] = []
@@ -51,9 +63,9 @@ def test_fake_satelite_paridade_contrato_esri_quadtree_poda_e_falhas() -> None:
     fake.erro_tile.connect(lambda z, x, y, m: erros.append((z, x, y, m)))
 
     fake.solicitar_tile_assincrono(18, 10, 20)  # já em cache
-    fake.solicitar_tile_assincrono(19, 20, 40)  # dentro do teto -> carrega
+    fake.solicitar_tile_assincrono(19, 22, 42)  # dentro do teto -> carrega
     fake.solicitar_tile_assincrono(20, 40, 80)  # acima de zoom_maximo_nativo=19 -> indisponível
-    fake.solicitar_tile_assincrono(21, 80, 160)  # podado pelo pai (20, 40, 80) -> ignorado!
+    fake.solicitar_tile_assincrono(21, 80, 160)  # podado pelo pai (20, 40, 80)
 
     fake.configurar_tile_sem_dados(17, 5, 6)
     with pytest.raises(ErroTileSateliteSemDados):
@@ -64,19 +76,24 @@ def test_fake_satelite_paridade_contrato_esri_quadtree_poda_e_falhas() -> None:
     fake.aguardar_tarefas_em_andamento()
 
     assert (18, 10, 20, len(dados_z18)) in recebidos
-    assert any(r[:3] == (19, 20, 40) for r in recebidos)
+    assert any(r[:3] == (19, 22, 42) for r in recebidos)
     assert indisponiveis == [(20, 40, 80)]
     assert erros == [(16, 8, 9, "HTTP 503 indisponível")]
 
-    # Customização de URL HTTP e restauração ao padrão Esri
-    fake.definir_template_url_customizado("http://127.0.0.1:8000/drone/{z}/{x}/{tms_y}.png")
-    assert fake.usa_fonte_padrao_esri() is False
-    assert "127.0.0.1:8000" in fake.obter_texto_atribuicao()
-    assert fake.obter_tile_em_cache(18, 10, 20) is None
-
+    # Alternância Esri, URL customizada HTTP e restauração ao padrão Bing
     fake.definir_template_url_customizado(TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY)
     assert fake.usa_fonte_padrao_esri() is True
-    fake.definir_template_url_customizado("https://tiles.exemplo.org/{z}/{x}/{y}.png")
+    assert fake.usa_fonte_padrao_bing() is False
+    assert fake.obter_texto_atribuicao() == ATRIBUICAO_PADRAO_ESRI
+
+    fake.definir_template_url_customizado("http://127.0.0.1:8000/drone/{z}/{x}/{tms_y}.png")
+    assert fake.usa_fonte_padrao_bing() is False
+    assert fake.usa_fonte_padrao_esri() is False
+    assert "127.0.0.1:8000" in fake.obter_texto_atribuicao()
+
+    fake.definir_template_url_customizado(TEMPLATE_PADRAO_BING_AERIAL)
+    assert fake.usa_fonte_padrao_bing() is True
+    fake.definir_template_url_customizado(TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY)
     fake.restaurar_fonte_padrao()
-    assert fake.usa_fonte_padrao_esri() is True
+    assert fake.usa_fonte_padrao_bing() is True
     fake.encerrar()

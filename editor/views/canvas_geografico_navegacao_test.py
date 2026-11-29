@@ -569,7 +569,14 @@ def test_satelite_slippy_map_zoom_dinamico_ate_23_overzoom_contraste_e_atribuica
 ) -> None:
     from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsPolygonItem
 
-    _, _, ctrl, canvas = _criar_ambiente_canvas(qtbot)
+    from editor.core.provedor_tiles_satelite import TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY
+
+    _, _, ctrl, _ = _criar_ambiente_canvas(qtbot)
+    canvas = CanvasGeograficoNavegacao(ctrl, indice_pico=0, capacidade_cache_pixmaps=4)
+    canvas.resize(700, 520)
+    qtbot.addWidget(canvas)
+    canvas.show()
+
     base = croqui_pb2.BaseContextoVetorial(versao=1)
     for cat_pol in (
         croqui_pb2.CategoriaFeicaoOsm.MATA_VEGETACAO,
@@ -591,7 +598,7 @@ def test_satelite_slippy_map_zoom_dinamico_ate_23_overzoom_contraste_e_atribuica
     ctrl.adicionar_trecho(0, [(-200800000, -443200000), (-200801500, -443201500)])
     ctrl.aplicar_base_vetorial_sincronizada(0, base)
 
-    sat_fake = ProvedorTilesSateliteFake(zoom_maximo_nativo=18)
+    sat_fake = ProvedorTilesSateliteFake(zoom_maximo_nativo=19)
     canvas.definir_provedor_satelite(sat_fake)
 
     # 1. Com satélite desligado: atribuição oculta e polígono MATA_VEGETACAO presente (2 polígonos)
@@ -599,15 +606,14 @@ def test_satelite_slippy_map_zoom_dinamico_ate_23_overzoom_contraste_e_atribuica
     pols_sem_sat = [it for it in canvas.scene().items() if isinstance(it, QGraphicsPolygonItem)]
     assert len(pols_sem_sat) == 2
 
-    # 2. Ligar satélite: atribuição Esri visível, MATA_VEGETACAO suprimido, SmoothTransformation e opacidade 1.0
+    # 2. Ligar satélite: atribuição Bing padrão visível, MATA_VEGETACAO suprimido, SmoothTransformation
     canvas.enquadrar_tudo()
     canvas.definir_visibilidade_camadas(satelite=True)
     assert canvas.rotulo_atribuicao_satelite.isHidden() is False
-    assert "Esri" in canvas.rotulo_atribuicao_satelite.text()
-    assert "Maxar" in canvas.rotulo_atribuicao_satelite.text()
+    assert "Bing" in canvas.rotulo_atribuicao_satelite.text()
 
     pols_com_sat = [it for it in canvas.scene().items() if isinstance(it, QGraphicsPolygonItem)]
-    assert len(pols_com_sat) == 1  # apenas AGUA permanece; véu MATA_VEGETACAO foi omitido
+    assert len(pols_com_sat) == 1
 
     pix_iniciais = [it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]
     assert len(pix_iniciais) >= 1
@@ -645,22 +651,49 @@ def test_satelite_slippy_map_zoom_dinamico_ate_23_overzoom_contraste_e_atribuica
     )
     assert id(curva_depois) == id_curva_antes
 
-    # 4. Super-zoom até z=22..23 (acima de zoom_maximo_nativo=18): poda e mantém ancestral em overzoom!
+    # 4. Super-zoom acima de zoom_maximo_nativo=19 (inclusive cold-start em coordenada distante): poda e mantém ancestral em overzoom!
     canvas.scale(25.0, 25.0)
     canvas.atualizar_camada_satelite_viewport()
-    pix_overzoom = [it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]
-    assert len(pix_overzoom) >= 1
+    assert len([it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]) >= 1
     reqs_apos_teto = len(sat_fake.historico_solicitacoes)
     canvas.scale(1.5, 1.5)
     canvas.atualizar_camada_satelite_viewport()
-    assert len(sat_fake.historico_solicitacoes) == reqs_apos_teto  # podado pela Quadtree!
+    assert len(sat_fake.historico_solicitacoes) == reqs_apos_teto
 
-    # 5. Monitor amplo 4K (> 64 células potenciais) limita automaticamente a grade visível <= 64 tiles
+    canvas.centralizar_em_e7(-201500000, -444000000)
+    assert len([it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]) >= 1
+
+    # 5. Unzoom curto (reutiliza filhos z+1 já cacheados na área central sem ir na rede!) + rezoom via cache QPixmap
+    sat_unzoom = ProvedorTilesSateliteFake(zoom_maximo_nativo=21)
+    canvas.definir_provedor_satelite(sat_unzoom)
     canvas.resetTransform()
-    canvas.resize(2600, 2000)
-    assert len([it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]) <= 64
+    canvas.resize(900, 900)
+    canvas.scale(2.0, 2.0)
+    canvas.centerOn(canvas.graus_para_cena(-20.0800, -44.3200))
+    canvas.atualizar_camada_satelite_viewport()
 
-    # 6. Trocar para fonte customizada HTTP atualiza o rodapé de atribuição
-    sat_fake.definir_template_url_customizado("http://127.0.0.1:8000/drone/{z}/{x}/{y}.png")
+    sat_unzoom.historico_solicitacoes.clear()
+    canvas.resize(220, 220)
+    canvas.centerOn(canvas.graus_para_cena(-20.0800, -44.3200))
+    canvas.scale(0.5, 0.5)
+    canvas.atualizar_camada_satelite_viewport()
+    assert sat_unzoom.historico_solicitacoes == []  # 0 rede no unzoom: reutilizou filhos z+1!
+
+    # Rezoom de volta usa os mesmos tiles/pixmaps em cache sem ir na rede
+    canvas.scale(2.0, 2.0)
+    canvas.atualizar_camada_satelite_viewport()
+    assert sat_unzoom.historico_solicitacoes == []
+
+    # 6. Monitor ultra-amplo (> 256 células potenciais) limita automaticamente a grade <= 256 tiles
+    canvas.resetTransform()
+    canvas.resize(5200, 3800)
+    assert len([it for it in canvas.scene().items() if isinstance(it, QGraphicsPixmapItem)]) <= 256
+
+    # 7. Trocar para Esri ou fonte customizada HTTP atualiza o rodapé de atribuição
+    sat_unzoom.definir_template_url_customizado(TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY)
+    canvas.atualizar_camada_satelite_viewport()
+    assert "Esri" in canvas.rotulo_atribuicao_satelite.text()
+
+    sat_unzoom.definir_template_url_customizado("http://127.0.0.1:8000/drone/{z}/{x}/{y}.png")
     canvas.atualizar_camada_satelite_viewport()
     assert "127.0.0.1:8000" in canvas.rotulo_atribuicao_satelite.text()

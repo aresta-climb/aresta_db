@@ -77,7 +77,7 @@ def test_wizard_staging_permite_limpar_sobra_e_cancelar_nao_muta_modelo_real(
     qtbot.addWidget(wiz_ok)
     wiz_ok.show()
     wiz_ok.chk_satelite.setChecked(True)
-    assert "Esri" in wiz_ok.canvas.rotulo_atribuicao_satelite.text()
+    assert "Bing" in wiz_ok.canvas.rotulo_atribuicao_satelite.text()
 
     nomes_iniciais = [t.nome for t in wiz_ok.controller_staging.obter_mapa_navegacao(0).trechos]
     idx_rodovia = nomes_iniciais.index("Sobra Rodovia")

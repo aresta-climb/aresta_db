@@ -6,8 +6,8 @@ Widget principal da aba `Navegação` do Editor Aresta.
 
 Reúne em layout enxuto de 2 colunas:
 - Coluna esquerda ampla (~78%): `CanvasGeograficoNavegacao` com trilhas em Spline Catmull-Rom,
-  camadas OSM, curvas 10m/50m, satélite pré-integrado Esri World Imagery (Maxar) + fonte HTTP
-  customizável, menus de contexto e decluttering.
+  camadas OSM, curvas 10m/50m, satélite multi-provedor pré-integrado (`Bing Aerial` padrão,
+  `Esri World Imagery` e fonte HTTP customizável), menus de contexto e decluttering.
 - Coluna direita única rolável com 3 sanfonas reativas (`SecaoExpansivelPainel`) que ficam
   fechadas (`▶`) quando zeradas/concluídas e abrem automaticamente (`▼`) sob pendência ou seleção:
   1. `Conflitos de Waypoint`
@@ -194,7 +194,7 @@ class WidgetEditorNavegacao(QWidget):
         self.chk_camada_satelite = QCheckBox("Satélite Online")
         self.chk_camada_satelite.setChecked(False)
         self.chk_camada_satelite.setToolTip(
-            "Exibe imagens aéreas de alta resolução (padrão Esri World Imagery / Maxar)"
+            "Exibe imagens aéreas de alta resolução (padrão Bing Aerial, Esri ou URL HTTP customizada)"
         )
         self.chk_camada_satelite.toggled.connect(self._atualizar_camadas_canvas)
         barra_topo.addWidget(self.chk_camada_satelite)
@@ -202,7 +202,7 @@ class WidgetEditorNavegacao(QWidget):
         self.btn_configurar_satelite = QPushButton("⚙")
         self.btn_configurar_satelite.setFixedWidth(30)
         self.btn_configurar_satelite.setToolTip(
-            "Inspecionar ou customizar a URL HTTP/HTTPS de tiles (ex.: ortofoto local de drone)"
+            "Alternar provedor de satélite (Bing Aerial, Esri World Imagery ou URL HTTP/HTTPS customizada)"
         )
         self.btn_configurar_satelite.clicked.connect(lambda: self.configurar_fonte_satelite())
         barra_topo.addWidget(self.btn_configurar_satelite)
@@ -597,15 +597,15 @@ class WidgetEditorNavegacao(QWidget):
                 return
         self.canvas.preparar_adicao_destino(uid)
 
-    # --- Camadas e Fonte do Satélite Online (Esri World Imagery + HTTP customizável) ---
+    # --- Camadas e Fonte do Satélite Online (Bing Aerial, Esri World Imagery e HTTP customizável) ---
 
     def configurar_fonte_satelite(
         self,
         executor_dialogo: Callable[[DialogoConfigurarFonteSatelite], bool] | None = None,
     ) -> bool:
         """
-        Abre o diálogo discreto com a URL padrão do Esri World Imagery pré-preenchida,
-        permitindo customizar uma URL HTTP/HTTPS (ex.: drone local) ou restaurar o padrão.
+        Abre o diálogo de fonte de satélite (`Bing Aerial` padrão, `Esri World Imagery` ou
+        URL HTTP/HTTPS customizada) e atualiza a camada imediatamente.
         """
         url_atual = str(self._provedor_satelite.obter_template_url())
         dlg = DialogoConfigurarFonteSatelite(url_atual=url_atual, parent=self)
@@ -613,7 +613,7 @@ class WidgetEditorNavegacao(QWidget):
         if not executor(dlg):
             return False
 
-        if dlg.restaurou_padrao_esri:
+        if dlg.restaurou_padrao_bing:
             self._provedor_satelite.restaurar_fonte_padrao()
         else:
             self._provedor_satelite.definir_template_url_customizado(dlg.url_informada)

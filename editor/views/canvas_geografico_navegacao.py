@@ -18,6 +18,7 @@ Responsável por:
 from __future__ import annotations
 
 import math
+from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import Enum
@@ -80,6 +81,8 @@ from geoespacial.extrator_contexto_osm import decodificar_deltas_e7
 
 ESCALA_UNIDADES_POR_METRO = 2.0
 RAIO_TERRA_M = 6_371_000.0
+MAX_TILES_VIEWPORT_SATELITE = 256
+CAPACIDADE_CACHE_PIXMAPS_SATELITE = 512
 
 
 class ModoFerramentaNavegacao(Enum):
@@ -194,10 +197,16 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         controller: NavegacaoController,
         indice_pico: int = 0,
         parent: QWidget | None = None,
+        *,
+        capacidade_cache_pixmaps: int = CAPACIDADE_CACHE_PIXMAPS_SATELITE,
     ) -> None:
         super().__init__(parent)
         self._controller = controller
         self._indice_pico = indice_pico
+        self._capacidade_cache_pixmaps: int = max(1, capacidade_cache_pixmaps)
+        self._cache_pixmaps_satelite: OrderedDict[tuple[str, int, int, int], QPixmap] = (
+            OrderedDict()
+        )
         self._cena = QGraphicsScene(self)
         self.setScene(self._cena)
         self.setRenderHint(QPainter.RenderHint.Antialiasing, True)
@@ -371,14 +380,20 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 self._ancora_lon_e7 = int(tr.pontos[0].longitude)
                 return
 
-    def e7_para_cena(self, lat_e7: int, lon_e7: int) -> QPointF:
-        """Converte `(lat_e7, lon_e7)` para coordenadas métricas locais `(x, y)` na cena."""
-        lat0_rad = math.radians(self._ancora_lat_e7 / 10_000_000.0)
-        dlat_rad = math.radians((lat_e7 - self._ancora_lat_e7) / 10_000_000.0)
-        dlon_rad = math.radians((lon_e7 - self._ancora_lon_e7) / 10_000_000.0)
+    def graus_para_cena(self, lat_graus: float, lon_graus: float) -> QPointF:
+        """Converte `(lat_graus, lon_graus)` contínuos (`float64`) para `(x, y)` na cena sem quantização `E7`."""
+        anc_lat_g = self._ancora_lat_e7 / 10_000_000.0
+        anc_lon_g = self._ancora_lon_e7 / 10_000_000.0
+        lat0_rad = math.radians(anc_lat_g)
+        dlat_rad = math.radians(lat_graus - anc_lat_g)
+        dlon_rad = math.radians(lon_graus - anc_lon_g)
         x_m = dlon_rad * math.cos(lat0_rad) * RAIO_TERRA_M
         y_m = -dlat_rad * RAIO_TERRA_M
         return QPointF(x_m * ESCALA_UNIDADES_POR_METRO, y_m * ESCALA_UNIDADES_POR_METRO)
+
+    def e7_para_cena(self, lat_e7: int, lon_e7: int) -> QPointF:
+        """Converte `(lat_e7, lon_e7)` para coordenadas métricas locais `(x, y)` na cena."""
+        return self.graus_para_cena(lat_e7 / 10_000_000.0, lon_e7 / 10_000_000.0)
 
     def cena_para_e7(self, ponto_cena: QPointF) -> tuple[int, int]:
         """Converte um `QPointF` da cena de volta para `(lat_e7, lon_e7)`."""
@@ -556,20 +571,42 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         z_alvo = calcular_zoom_satelite_viewport(lat_centro, metros_por_px)
         return min_lat_g, min_lon_g, max_lat_g, max_lon_g, z_alvo
 
-    def _adicionar_item_tile_satelite(
+    def _obter_pixmap_tile_satelite(
         self,
+        url_tpl: str,
         z: int,
         tx: int,
         ty: int,
         dados_img: bytes,
-    ) -> None:
+    ) -> QPixmap:
+        chave = (url_tpl, z, tx, ty)
+        pix_existente = self._cache_pixmaps_satelite.get(chave)
+        if pix_existente is not None:
+            self._cache_pixmaps_satelite.move_to_end(chave)
+            return pix_existente
+
         pix = QPixmap()
         pix.loadFromData(dados_img)
+        self._cache_pixmaps_satelite[chave] = pix
+        while len(self._cache_pixmaps_satelite) > self._capacidade_cache_pixmaps:
+            self._cache_pixmaps_satelite.popitem(last=False)
+        return pix
+
+    def _adicionar_item_tile_satelite(
+        self,
+        url_tpl: str,
+        z: int,
+        tx: int,
+        ty: int,
+        dados_img: bytes,
+        folga_cena: float,
+    ) -> None:
+        pix = self._obter_pixmap_tile_satelite(url_tpl, z, tx, ty, dados_img)
         sul_g, oeste_g, norte_g, leste_g = limites_graus_tile_xyz(z, tx, ty)
-        sup_esq = self.e7_para_cena(round(norte_g * 10_000_000), round(oeste_g * 10_000_000))
-        inf_dir = self.e7_para_cena(round(sul_g * 10_000_000), round(leste_g * 10_000_000))
-        larg = max(1.0, inf_dir.x() - sup_esq.x())
-        alt = max(1.0, inf_dir.y() - sup_esq.y())
+        sup_esq = self.graus_para_cena(norte_g, oeste_g)
+        inf_dir = self.graus_para_cena(sul_g, leste_g)
+        larg = max(1e-3, (inf_dir.x() - sup_esq.x()) + folga_cena)
+        alt = max(1e-3, (inf_dir.y() - sup_esq.y()) + folga_cena)
         item_pix = QGraphicsPixmapItem(pix)
         item_pix.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
         item_pix.setOffset(0, 0)
@@ -601,13 +638,17 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 if not self.exibir_camada_satelite or self._provedor_satelite is None:
                     break
 
+                escala_view = max(1e-4, math.hypot(self.transform().m11(), self.transform().m12()))
+                folga_cena = 1.0 / escala_view
+                url_tpl = str(self._provedor_satelite.obter_template_url())
+
                 min_lat_g, min_lon_g, max_lat_g, max_lon_g, z_alvo = (
                     self._calcular_caixa_e_zoom_viewport_satelite()
                 )
                 tiles = listar_tiles_envelope(
                     min_lat_g, min_lon_g, max_lat_g, max_lon_g, zoom=z_alvo
                 )
-                while len(tiles) > 64 and z_alvo > ZOOM_MINIMO_SATELITE:
+                while len(tiles) > MAX_TILES_VIEWPORT_SATELITE and z_alvo > ZOOM_MINIMO_SATELITE:
                     z_alvo -= 1
                     tiles = listar_tiles_envelope(
                         min_lat_g, min_lon_g, max_lat_g, max_lon_g, zoom=z_alvo
@@ -618,6 +659,23 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 faltantes_vistos: set[tuple[int, int, int]] = set()
 
                 for z, tx, ty in tiles:
+                    dados_exato = self._provedor_satelite.obter_tile_em_cache(z, tx, ty)
+                    if dados_exato is not None:
+                        self._adicionar_item_tile_satelite(
+                            url_tpl, z, tx, ty, dados_exato, folga_cena
+                        )
+                        continue
+
+                    descendentes = self._provedor_satelite.obter_descendentes_completos_em_cache(
+                        z, tx, ty
+                    )
+                    if descendentes is not None:
+                        for z_d, x_d, y_d, dados_d in descendentes:
+                            self._adicionar_item_tile_satelite(
+                                url_tpl, z_d, x_d, y_d, dados_d, folga_cena
+                            )
+                        continue
+
                     melhor = self._provedor_satelite.obter_melhor_tile_ou_ancestral_em_cache(
                         z, tx, ty
                     )
@@ -625,14 +683,12 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                         z_enc, x_enc, y_enc, dados_img = melhor
                         if (z_enc, x_enc, y_enc) not in desenhados:
                             desenhados.add((z_enc, x_enc, y_enc))
-                            self._adicionar_item_tile_satelite(z_enc, x_enc, y_enc, dados_img)
-                        if z_enc == z:
-                            continue
+                            self._adicionar_item_tile_satelite(
+                                url_tpl, z_enc, x_enc, y_enc, dados_img, folga_cena
+                            )
 
                     if not self._provedor_satelite.possui_ancestral_sem_dados(z, tx, ty):
-                        if (z, tx, ty) not in faltantes_vistos:
-                            faltantes_vistos.add((z, tx, ty))
-                            faltantes.append((z, tx, ty))
+                        faltantes.append((z, tx, ty))
                     elif melhor is None:
                         # Cold-start já em nível profundo sem cobertura: busca ancestral válido mais próximo
                         for d_anc in range(1, max(0, z - ZOOM_MINIMO_SATELITE) + 1):
