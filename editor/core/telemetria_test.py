@@ -90,25 +90,43 @@ def test_sanitizar_evento_sentry():
     assert user_dir not in evento_limpo["breadcrumbs"]["values"][0]["message"]
 
 
-@patch.dict(os.environ, {"ARESTA_DESATIVAR_TELEMETRIA": "0"})
-@patch("editor.core.telemetria.sentry_sdk")
-def test_inicializar_telemetria(mock_sentry):
-    sucesso = inicializar_telemetria()
-    assert sucesso is True
-    mock_sentry.init.assert_called_once()
+def test_inicializar_telemetria() -> None:
+    import sentry_sdk as sdk_real
 
-    # Verifica que chamou com before_send=sanitizar_evento_sentry e auto_enabling_integrations=False
-    kwargs = mock_sentry.init.call_args[1]
-    assert kwargs["before_send"] == sanitizar_evento_sentry
-    assert kwargs["auto_enabling_integrations"] is False
+    from editor.core.telemetria import encerrar_telemetria
+
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    anterior_ambiente = os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    try:
+        sucesso = inicializar_telemetria(dsn="https://public@example.com/1")
+        assert sucesso is True
+        cliente = sdk_real.get_client()
+        assert cliente.is_active() is True
+        assert cliente.options["before_send"] == sanitizar_evento_sentry
+        assert cliente.options["auto_enabling_integrations"] is False
+        assert cliente.options["environment"] == "development"
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+        if anterior_ambiente is not None:
+            os.environ["ARESTA_SENTRY_AMBIENTE"] = anterior_ambiente
 
 
-@patch.dict(os.environ, {"ARESTA_DESATIVAR_TELEMETRIA": "1"})
-@patch("editor.core.telemetria.sentry_sdk")
-def test_inicializar_telemetria_desativada_por_variavel_ambiente(mock_sentry):
-    sucesso = inicializar_telemetria()
-    assert sucesso is False
-    mock_sentry.init.assert_not_called()
+def test_inicializar_telemetria_desativada_por_variavel_ambiente() -> None:
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "1"
+    try:
+        sucesso = inicializar_telemetria(dsn="https://public@example.com/1")
+        assert sucesso is False
+    finally:
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
 
 
 @patch("editor.core.telemetria.sentry_sdk")
@@ -666,3 +684,52 @@ def test_inicializar_telemetria_define_release_explicita_do_editor() -> None:
 
     assert len(eventos_capturados) == 1
     assert eventos_capturados[0].get("release") == f"aresta-editor@{VERSION}"
+    assert eventos_capturados[0].get("environment") == "robo_caotico"
+
+
+def test_resolver_ambiente_telemetria_e_sobrescrita_por_variavel() -> None:
+    """
+    Valida a classificação determinística do environment no Sentry entre código-fonte
+    ('development'), binário congelado ('production'), sessão do Robô Caótico ('robo_caotico')
+    e sobrescrita explícita por ARESTA_SENTRY_AMBIENTE.
+    """
+    import sentry_sdk as sdk_real
+
+    from editor.core.telemetria import encerrar_telemetria, resolver_ambiente_telemetria
+
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    anterior_ambiente = os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
+    try:
+        assert (
+            resolver_ambiente_telemetria(congelado=False, sessao_robo_caotico=False)
+            == "development"
+        )
+        assert (
+            resolver_ambiente_telemetria(congelado=True, sessao_robo_caotico=False) == "production"
+        )
+        assert (
+            resolver_ambiente_telemetria(congelado=True, sessao_robo_caotico=True) == "robo_caotico"
+        )
+        assert (
+            resolver_ambiente_telemetria(
+                ambiente_explicito="staging", congelado=True, sessao_robo_caotico=True
+            )
+            == "staging"
+        )
+
+        os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+        os.environ["ARESTA_SENTRY_AMBIENTE"] = "homologacao"
+        try:
+            assert inicializar_telemetria(dsn="https://public@example.com/1") is True
+            assert sdk_real.get_client().options["environment"] == "homologacao"
+        finally:
+            encerrar_telemetria(timeout=0.5)
+    finally:
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+        if anterior_ambiente is None:
+            os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
+        else:
+            os.environ["ARESTA_SENTRY_AMBIENTE"] = anterior_ambiente

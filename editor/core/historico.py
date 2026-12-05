@@ -30,6 +30,8 @@ class GerenciadorHistorico(QObject):
         self._ultimo_index: int = 0
         self._total_base_salva: int = 0
         self._prefixo_salvo_intacto: int = 0
+        self._base_salva_efemera: list[dict[str, Any]] = []
+        self._desfazer_salvos_restaurados: list[dict[str, Any]] = []
         self._diario: Any = diario
         self._gravacao_pausada: bool = False
         self.intervalo_debounce_ms: int = 300
@@ -87,9 +89,20 @@ class GerenciadorHistorico(QObject):
 
     def registrar_salvamento_concluido(self, undo_index: int) -> None:
         """Atualiza a linha de base de comandos salvos após consolidação no disco."""
-        self._total_base_salva = max(0, int(undo_index))
+        alvo_idx = max(0, min(int(undo_index), self._pilha.count()))
+        self._desfazer_salvos_restaurados.clear()
+        if self._diario and getattr(self._diario, "apenas_pendente", False):
+            self._base_salva_efemera = [
+                dict(cmd.serializar(anonimizado=False))
+                for i in range(alvo_idx)
+                if (cmd := self._pilha.command(i)) is not None and hasattr(cmd, "serializar")
+            ]
+            self._total_base_salva = len(self._base_salva_efemera)
+        else:
+            self._base_salva_efemera.clear()
+            self._total_base_salva = alvo_idx
         self._prefixo_salvo_intacto = min(self._total_base_salva, self._pilha.index())
-        if self._pilha.index() == self._total_base_salva:
+        if self._pilha.index() == alvo_idx:
             self._pilha.setClean()
 
     def _sincronizar_diario_pendente(self) -> None:
@@ -122,9 +135,20 @@ class GerenciadorHistorico(QObject):
             clean_idx = self._pilha.cleanIndex()
             start_idx = max(0, clean_idx) if clean_idx >= 0 else 0
             recuos = 0
-        comandos_pendentes: list[Any] = []
+        comandos_pendentes: list[Any] = [
+            {"__controle_diario__": "desfazer_salvo", "comando": cmd_dict}
+            for cmd_dict in self._desfazer_salvos_restaurados
+        ]
         if recuos > 0:
-            comandos_pendentes.append({"__controle_diario__": "recuo_salvo", "passos": recuos})
+            if getattr(self._diario, "apenas_pendente", False):
+                for cmd_dict in reversed(
+                    self._base_salva_efemera[base_efetiva : self._total_base_salva]
+                ):
+                    comandos_pendentes.append(
+                        {"__controle_diario__": "desfazer_salvo", "comando": cmd_dict}
+                    )
+            else:
+                comandos_pendentes.append({"__controle_diario__": "recuo_salvo", "passos": recuos})
         for i in range(start_idx, current_idx):
             cmd = self._pilha.command(i)
             if cmd:
@@ -218,12 +242,21 @@ class GerenciadorHistorico(QObject):
                         self._prefixo_salvo_intacto, self._pilha.index()
                     )
                     continue
+                eh_desfazer_salvo = (
+                    isinstance(cmd_dict, dict)
+                    and cmd_dict.get("__controle_diario__") == "desfazer_salvo"
+                )
                 try:
-                    cmd = deserializar_comando(cmd_dict, model)
-                    cmd.redo()
-                    cmd.armar_carregamento_silencioso()
-                    self._pilha.push(cmd)
-                    total_restaurados += 1
+                    alvo_dict = cmd_dict["comando"] if eh_desfazer_salvo else cmd_dict
+                    cmd = deserializar_comando(alvo_dict, model)
+                    if eh_desfazer_salvo:
+                        cmd.undo()
+                        self._desfazer_salvos_restaurados.append(dict(alvo_dict))
+                    else:
+                        cmd.redo()
+                        cmd.armar_carregamento_silencioso()
+                        self._pilha.push(cmd)
+                        total_restaurados += 1
                 except (ValueError, AttributeError, LookupError, TypeError) as e:
                     logger.warning(
                         "Comando corrompido ou órfão descartado do diário pendente: %s", e
@@ -263,6 +296,8 @@ class GerenciadorHistorico(QObject):
         self._ultimo_index = 0
         self._total_base_salva = 0
         self._prefixo_salvo_intacto = 0
+        self._base_salva_efemera.clear()
+        self._desfazer_salvos_restaurados.clear()
 
     @Slot(int)
     def _on_index_changed(self, novo_index: int) -> None:

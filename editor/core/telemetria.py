@@ -142,7 +142,30 @@ def sanitizar_evento_sentry(event: Any, hint: Any) -> Any:
     return _sanitizar_objeto_recursivo(event)
 
 
-def inicializar_telemetria(dsn: str | None = None) -> bool:
+def resolver_ambiente_telemetria(
+    ambiente_explicito: str | None = None,
+    *,
+    congelado: bool | None = None,
+    sessao_robo_caotico: bool | None = None,
+) -> str:
+    """Resolve deterministicamente o atributo environment enviado ao Sentry."""
+    candidato = (
+        ambiente_explicito
+        if ambiente_explicito is not None
+        else os.environ.get("ARESTA_SENTRY_AMBIENTE", "")
+    ).strip()
+    if candidato:
+        return candidato
+    em_robo = (
+        _sessao_robo_caotico_ativa if sessao_robo_caotico is None else bool(sessao_robo_caotico)
+    )
+    if em_robo:
+        return "robo_caotico"
+    eh_congelado = bool(getattr(sys, "frozen", False)) if congelado is None else bool(congelado)
+    return "production" if eh_congelado else "development"
+
+
+def inicializar_telemetria(dsn: str | None = None, ambiente: str | None = None) -> bool:
     """
     Inicializa o Sentry SDK com telemetria silenciosa automática e sanitização de dados.
     Retorna True se inicializado com sucesso.
@@ -163,6 +186,7 @@ def inicializar_telemetria(dsn: str | None = None) -> bool:
         sentry_sdk.init(
             dsn=dsn_usado,
             release=f"aresta-editor@{VERSION}",
+            environment=resolver_ambiente_telemetria(ambiente),
             send_default_pii=True,
             traces_sample_rate=1.0,
             profile_session_sample_rate=1.0,

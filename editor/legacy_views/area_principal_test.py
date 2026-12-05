@@ -3392,3 +3392,49 @@ def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_
         janela_a.close()
         janela_b._forcar_fechamento = True
         janela_b.close()
+
+
+def test_carregar_croqui_sem_diario_associado_limpa_historico_global(qtbot, tmp_path: Path) -> None:
+    """
+    Garante que JanelaPrincipal.carregar_croqui() limpa incondicionalmente self.historico
+    mesmo quando workspace.obter_diario() retorna None (ex.: HeadlessWorkspace), impedindo
+    que comandos referenciando um CroquiModel descartado sobrevivam na QUndoStack.
+    """
+    from editor.core.workspace import HeadlessWorkspace
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta_db = tmp_path / "database" / "croqui_sem_diario"
+    pasta_db.mkdir(parents=True)
+    (pasta_db / "croqui.yaml").write_text(
+        f"id: croqui_sem_diario\nuid: {gerar_uid()}\nnome: Inicial\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    with HeadlessWorkspace(pasta_db) as ws:
+        janela = JanelaPrincipal(
+            workspace=ws,
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+        )
+        qtbot.addWidget(janela)
+        try:
+            assert janela.croqui_model is not None
+            assert janela.croqui_controller is not None
+            janela.croqui_controller.alterar_campo(
+                janela.croqui_model.obter_croqui_readonly(),
+                "nome",
+                "Editado Antes Recarregar",
+            )
+            assert janela.historico.obter_pilha().count() == 1
+            janela.historico.desfazer()
+            assert janela.historico.obter_pilha().canRedo() is True
+
+            janela.carregar_croqui(sincronizar_remoto=False)
+
+            assert janela.historico.obter_pilha().count() == 0
+            assert janela.historico.obter_pilha().canUndo() is False
+            assert janela.historico.obter_pilha().canRedo() is False
+        finally:
+            janela._forcar_fechamento = True
+            janela.close()

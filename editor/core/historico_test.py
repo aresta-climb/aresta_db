@@ -1136,3 +1136,140 @@ class TestGerenciadorHistorico(unittest.TestCase):
             self.assertTrue(hist_s3.obter_pilha().isClean())
             salvos_finais = diario.ler_diario_salvo()
             self.assertEqual([c["valor_novo"] for c in salvos_finais], ["Passo 1", "Ramo Novo"])
+
+    def test_carregar_diario_salvo_vazio_limpa_comandos_orfaos_no_ramo_redo(self):
+        """
+        Garante que carregar_diario_salvo limpa integralmente a QUndoStack mesmo quando
+        diario_salvo.bin está vazio e existem comandos desfeitos no ramo de refazer (Issue #110).
+        """
+        with tempfile.TemporaryDirectory() as temp_dir:
+            diario = GerenciadorDiario(Path(temp_dir))
+            croqui_m1 = Croqui(nome="Inicial")
+            model_m1 = CroquiModel(croqui_m1)
+            hist = GerenciadorHistorico(diario=diario)
+            hist.intervalo_debounce_ms = 0
+
+            hist.executar(CmdAlterarCampo(model_m1, croqui_m1, "nome", "Orfao"))
+            hist.desfazer()
+            self.assertEqual(hist.obter_pilha().count(), 1)
+            self.assertTrue(hist.obter_pilha().canRedo())
+
+            croqui_m2 = Croqui(nome="Recarregado")
+            model_m2 = CroquiModel(croqui_m2)
+            carregados = hist.carregar_diario_salvo(model_m2, diario)
+
+            self.assertEqual(carregados, 0)
+            self.assertEqual(hist.obter_pilha().count(), 0)
+            self.assertFalse(hist.obter_pilha().canRedo())
+            self.assertFalse(hist.obter_pilha().canUndo())
+
+    def test_modo_apenas_pendente_desfazer_abaixo_do_salvo_ramificar_e_restaurar_sem_duplicar(
+        self,
+    ):
+        """
+        Valida que em modo apenas_pendente=True (LocalRepoWorkspace), salvar, desfazer abaixo
+        do ponto salvo e criar novo ramo grava reversões auto-contidas que restauram o estado
+        exato pós-crash sem duplicar itens repeated e sem lançar IndexError no Undo subsequente.
+        """
+        from aresta_api.proto.generated import beta_pb2
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            diario = GerenciadorDiario(Path(temp_dir), apenas_pendente=True)
+
+            def _criar_croqui_com_via(nome_croqui: str, urls_betas: list[str]) -> Croqui:
+                c = Croqui(nome=nome_croqui)
+                pico = c.picos.add(nome="Pico")
+                sg = pico.setores_ou_grupos.add()
+                sg.setor.conteudo.uid = "setor1uid00001"
+                sg.setor.conteudo.nome = "Setor"
+                esc = sg.setor.conteudo.escaladas.add(uid="via1uid0000001")
+                esc.via_esportiva.nome = "Aresta Clássica"
+                for u in urls_betas:
+                    esc.betas.add(url=u, titulo="Beta", fonte=beta_pb2.FonteMidia.YOUTUBE)
+                return c
+
+            # Sessão 1: adiciona beta_1 e altera nome, depois salva em apenas_pendente=True
+            croqui_s1 = _criar_croqui_com_via("Inicial", [])
+            model_s1 = CroquiModel(croqui_s1)
+            hist_s1 = GerenciadorHistorico(diario=diario)
+            hist_s1.intervalo_debounce_ms = 0
+
+            via_s1 = croqui_s1.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+            beta_1 = beta_pb2.MidiaBeta(
+                url="https://youtube.com/watch?v=1",
+                titulo="Beta 1",
+                fonte=beta_pb2.FonteMidia.YOUTUBE,
+            )
+            hist_s1.executar(CmdAdicionarRepeated(model_s1, "via1uid0000001", "betas", 0, beta_1))
+            hist_s1.executar(CmdAlterarCampo(model_s1, croqui_s1, "nome", "Salvo"))
+            diario.consolidar_salvamento()
+            hist_s1.registrar_salvamento_concluido(hist_s1.obter_pilha().index())
+            self.assertFalse(diario.caminho_salvo.exists())
+            self.assertFalse(diario.tem_alteracoes_pendentes())
+
+            # Desfaz os 2 comandos salvos e empilha beta_2 em um novo ramo antes de encerramento abrupto
+            hist_s1.desfazer()
+            hist_s1.desfazer()
+            self.assertEqual(len(via_s1.betas), 0)
+            self.assertEqual(croqui_s1.nome, "Inicial")
+
+            beta_2 = beta_pb2.MidiaBeta(
+                url="https://youtube.com/watch?v=2",
+                titulo="Beta 2",
+                fonte=beta_pb2.FonteMidia.YOUTUBE,
+            )
+            hist_s1.executar(CmdAdicionarRepeated(model_s1, "via1uid0000001", "betas", 0, beta_2))
+            self.assertTrue(diario.tem_alteracoes_pendentes())
+
+            # Sessão 2 (recuperação): disco ainda está no estado salvo ("Salvo" + [beta_1])
+            croqui_s2 = _criar_croqui_com_via("Salvo", ["https://youtube.com/watch?v=1"])
+            model_s2 = CroquiModel(croqui_s2)
+            hist_s2 = GerenciadorHistorico()
+            hist_s2.intervalo_debounce_ms = 0
+            self.assertEqual(hist_s2.carregar_diario_salvo(model_s2, diario), 0)
+            self.assertEqual(hist_s2.restaurar_do_diario(model_s2, diario), 1)
+
+            via_s2 = croqui_s2.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+            self.assertEqual(croqui_s2.nome, "Inicial")
+            self.assertEqual([b.url for b in via_s2.betas], ["https://youtube.com/watch?v=2"])
+
+            # Sessão 3 (segunda recuperação consecutiva sem salvar preserva as reversões salvas)
+            croqui_s3 = _criar_croqui_com_via("Salvo", ["https://youtube.com/watch?v=1"])
+            model_s3 = CroquiModel(croqui_s3)
+            hist_s3 = GerenciadorHistorico()
+            hist_s3.intervalo_debounce_ms = 0
+            self.assertEqual(hist_s3.carregar_diario_salvo(model_s3, diario), 0)
+            self.assertEqual(hist_s3.restaurar_do_diario(model_s3, diario), 1)
+
+            via_s3 = croqui_s3.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+            self.assertEqual(croqui_s3.nome, "Inicial")
+            self.assertEqual([b.url for b in via_s3.betas], ["https://youtube.com/watch?v=2"])
+
+            # Desfazer o comando restaurado deve esvaziar betas sem lançar IndexError
+            hist_s3.desfazer()
+            self.assertEqual(len(via_s3.betas), 0)
+
+    def test_modo_apenas_pendente_desfazer_e_refazer_ate_ponto_salvo_esvazia_pendente(self):
+        """
+        Garante que ao desfazer e em seguida refazer de volta ao índice salvo em apenas_pendente=True,
+        diario_pendente.bin volta a ficar vazio e tem_alteracoes_pendentes() retorna False.
+        """
+        with tempfile.TemporaryDirectory() as temp_dir:
+            diario = GerenciadorDiario(Path(temp_dir), apenas_pendente=True)
+            croqui = Croqui(nome="Inicial")
+            model = CroquiModel(croqui)
+            hist = GerenciadorHistorico(diario=diario)
+            hist.intervalo_debounce_ms = 0
+
+            hist.executar(CmdAlterarCampo(model, croqui, "nome", "Salvo"))
+            diario.consolidar_salvamento()
+            hist.registrar_salvamento_concluido(hist.obter_pilha().index())
+            self.assertFalse(diario.tem_alteracoes_pendentes())
+
+            hist.desfazer()
+            self.assertTrue(diario.tem_alteracoes_pendentes())
+
+            hist.refazer()
+            self.assertTrue(hist.obter_pilha().isClean())
+            self.assertFalse(diario.tem_alteracoes_pendentes())
+            self.assertEqual(diario.ler_diario_pendente(), [])

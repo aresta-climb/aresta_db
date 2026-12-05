@@ -1276,6 +1276,9 @@ class JanelaPrincipal(QMainWindow):
                                 diario.descartar_pendente()
 
                 self.historico.definir_gerenciador_diario(diario)
+            else:
+                self.historico.definir_gerenciador_diario(None)
+                self.historico.limpar()
 
             self.pagina_painel.carregar_painel(
                 self.croqui_model,
