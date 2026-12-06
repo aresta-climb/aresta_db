@@ -11,7 +11,6 @@ progresso exato por escalada, propagação Fail-Fast e cancelamento cooperativo 
 import queue
 import threading
 from collections.abc import Callable, Sequence
-from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from typing import Any, cast
 
@@ -27,6 +26,45 @@ WORKERS_YOUTUBE_PADRAO = 4
 WORKERS_WEB_PADRAO = 4
 WORKERS_EMBEDS_PADRAO = 2
 WORKERS_CUSTOMIZADOS_PADRAO = 4
+_INTERVALO_SONDAGEM_CANCELAMENTO_S = 0.04
+
+
+class _PoolWorkersDaemon:
+    """Pool leve de threads daemon cooperativas que descarta itens pendentes ao cancelar."""
+
+    def __init__(self, max_workers: int, prefixo_nome: str) -> None:
+        self._fila: queue.SimpleQueue[Callable[[], None] | None] = queue.SimpleQueue()
+        self._descartar_pendentes = False
+        self._threads = [
+            threading.Thread(
+                target=self._loop_worker,
+                name=f"{prefixo_nome}-{idx}",
+                daemon=True,
+            )
+            for idx in range(max_workers)
+        ]
+        for th in self._threads:
+            th.start()
+
+    def _loop_worker(self) -> None:
+        while True:
+            tarefa = self._fila.get()
+            if tarefa is None:
+                return
+            if not self._descartar_pendentes:
+                tarefa()
+
+    def submeter(self, acao: Callable[[], None]) -> None:
+        self._fila.put(acao)
+
+    def encerrar(self, aguardar: bool) -> None:
+        if not aguardar:
+            self._descartar_pendentes = True
+        for _ in self._threads:
+            self._fila.put(None)
+        if aguardar:
+            for th in self._threads:
+                th.join()
 
 
 def obter_callback_embeds_blog(
@@ -174,37 +212,38 @@ class CoordenadorColetaParalela:
 
         lock_estado = threading.Lock()
         abortado = False
+        cancelado_cooperativamente = False
         tarefas_em_voo = 0
         fila_eventos: queue.SimpleQueue[tuple[str, str, Any]] = queue.SimpleQueue()
 
-        executores: list[ThreadPoolExecutor] = []
-        pool_yt: ThreadPoolExecutor | None = None
-        pool_web: ThreadPoolExecutor | None = None
-        pool_embeds: ThreadPoolExecutor | None = None
-        pool_custom: ThreadPoolExecutor | None = None
+        executores: list[_PoolWorkersDaemon] = []
+        pool_yt: _PoolWorkersDaemon | None = None
+        pool_web: _PoolWorkersDaemon | None = None
+        pool_embeds: _PoolWorkersDaemon | None = None
+        pool_custom: _PoolWorkersDaemon | None = None
 
         if tarefas_yt:
-            pool_yt = ThreadPoolExecutor(
+            pool_yt = _PoolWorkersDaemon(
                 max_workers=min(self.workers_youtube, len(tarefas_yt)),
-                thread_name_prefix="ColetaYT",
+                prefixo_nome="ColetaYT",
             )
             executores.append(pool_yt)
         if tarefas_web:
-            pool_web = ThreadPoolExecutor(
+            pool_web = _PoolWorkersDaemon(
                 max_workers=min(self.workers_web, len(tarefas_web)),
-                thread_name_prefix="ColetaWeb",
+                prefixo_nome="ColetaWeb",
             )
             executores.append(pool_web)
         if self._fn_embeds is not None and (tarefas_web or tarefas_custom):
-            pool_embeds = ThreadPoolExecutor(
+            pool_embeds = _PoolWorkersDaemon(
                 max_workers=self.workers_embeds,
-                thread_name_prefix="ColetaEmbeds",
+                prefixo_nome="ColetaEmbeds",
             )
             executores.append(pool_embeds)
         if tarefas_custom:
-            pool_custom = ThreadPoolExecutor(
+            pool_custom = _PoolWorkersDaemon(
                 max_workers=min(self.workers_customizados, len(tarefas_custom)),
-                thread_name_prefix="ColetaCustom",
+                prefixo_nome="ColetaCustom",
             )
             executores.append(pool_custom)
 
@@ -258,14 +297,20 @@ class CoordenadorColetaParalela:
                                     for idx_v in interessadas:
                                         pendencias[idx_v] += n_emb
                                     for url_b, tit_b, uids_b in pendentes_emb:
-                                        pool_embeds.submit(
-                                            _executar_passo,
-                                            "embeds",
+                                        pool_embeds.submeter(
                                             partial(
-                                                _rodar_embed, self._fn_embeds, url_b, tit_b, uids_b
-                                            ),
-                                            interessadas,
-                                            False,
+                                                _executar_passo,
+                                                "embeds",
+                                                partial(
+                                                    _rodar_embed,
+                                                    self._fn_embeds,
+                                                    url_b,
+                                                    tit_b,
+                                                    uids_b,
+                                                ),
+                                                interessadas,
+                                                False,
+                                            )
                                         )
             except BaseException as exc:
                 erro = exc
@@ -298,8 +343,8 @@ class CoordenadorColetaParalela:
                     em_voo_pool["yt"] += 1
                     with lock_estado:
                         tarefas_em_voo += 1
-                    pool_yt.submit(
-                        _executar_passo, "yt", partial(_rodar_query, ext, q), inter, False
+                    pool_yt.submeter(
+                        partial(_executar_passo, "yt", partial(_rodar_query, ext, q), inter, False)
                     )
             elif nome_pool == "web" and pool_web is not None:
                 while em_voo_pool["web"] < limites_janela["web"] and cursores["web"] < len(
@@ -310,8 +355,8 @@ class CoordenadorColetaParalela:
                     em_voo_pool["web"] += 1
                     with lock_estado:
                         tarefas_em_voo += 1
-                    pool_web.submit(
-                        _executar_passo, "web", partial(_rodar_query, ext, q), inter, True
+                    pool_web.submeter(
+                        partial(_executar_passo, "web", partial(_rodar_query, ext, q), inter, True)
                     )
             elif nome_pool == "custom" and pool_custom is not None:
                 while em_voo_pool["custom"] < limites_janela["custom"] and cursores["custom"] < len(
@@ -322,8 +367,10 @@ class CoordenadorColetaParalela:
                     em_voo_pool["custom"] += 1
                     with lock_estado:
                         tarefas_em_voo += 1
-                    pool_custom.submit(
-                        _executar_passo, "custom", partial(_rodar_custom, ext, inf), inter, True
+                    pool_custom.submeter(
+                        partial(
+                            _executar_passo, "custom", partial(_rodar_custom, ext, inf), inter, True
+                        )
                     )
 
         erro_fatal: BaseException | None = None
@@ -343,7 +390,18 @@ class CoordenadorColetaParalela:
                 if not restam_nao_submetidas and sem_voo and fila_eventos.empty():
                     break
 
-                tipo_ev, nome_pool_ev, carga = fila_eventos.get()
+                try:
+                    tipo_ev, nome_pool_ev, carga = fila_eventos.get(
+                        timeout=_INTERVALO_SONDAGEM_CANCELAMENTO_S
+                    )
+                except queue.Empty:
+                    if self._cancelamento_solicitado():
+                        with lock_estado:
+                            abortado = True
+                        cancelado_cooperativamente = True
+                        break
+                    continue
+
                 if em_voo_pool[nome_pool_ev] > 0:
                     em_voo_pool[nome_pool_ev] -= 1
 
@@ -360,6 +418,7 @@ class CoordenadorColetaParalela:
                     if self._cancelamento_solicitado():
                         with lock_estado:
                             abortado = True
+                        cancelado_cooperativamente = True
                         break
                 if abortado:
                     break
@@ -369,7 +428,7 @@ class CoordenadorColetaParalela:
             with lock_estado:
                 abortado = True
             for executor in executores:
-                executor.shutdown(wait=True, cancel_futures=True)
+                executor.encerrar(aguardar=not cancelado_cooperativamente)
 
         if erro_fatal is not None:
             raise erro_fatal

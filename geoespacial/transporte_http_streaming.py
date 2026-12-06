@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -106,31 +107,35 @@ class TransporteHttpStreaming:
             )
             abriu_stream = False
             try:
-                resposta = self.abridor_url(requisicao, timeout=float(timeout_segundos))
-                abriu_stream = True
-                headers_resp = getattr(resposta, "headers", None) or {}
-                codificacao = str(headers_resp.get("Content-Encoding", "") or "")
-                descomprimir, finalizar = criar_descompressor_streaming(codificacao)
+                with contextlib.closing(
+                    self.abridor_url(requisicao, timeout=float(timeout_segundos))
+                ) as resposta:
+                    abriu_stream = True
+                    headers_resp = getattr(resposta, "headers", None) or {}
+                    codificacao = str(headers_resp.get("Content-Encoding", "") or "")
+                    descomprimir, finalizar = criar_descompressor_streaming(codificacao)
 
-                blocos: list[bytes] = []
-                total_bytes = 0
-                while True:
-                    if verificador_cancelamento is not None and verificador_cancelamento():
-                        raise ErroOperacaoGeoespacialCancelada("Operação geoespacial cancelada.")
-                    bloco = resposta.read(self.tamanho_bloco)
-                    if not bloco:
-                        break
-                    blocos.append(descomprimir(bloco))
-                    total_bytes += len(bloco)
-                    if ao_progresso is not None:
-                        mb = total_bytes / (1024.0 * 1024.0)
-                        ao_progresso(
-                            f"Recebendo {rotulo_operacao} de {host} ({mb:.1f} MB)...",
-                            total_bytes,
-                            idx,
-                        )
-                blocos.append(finalizar())
-                return b"".join(blocos)
+                    blocos: list[bytes] = []
+                    total_bytes = 0
+                    while True:
+                        if verificador_cancelamento is not None and verificador_cancelamento():
+                            raise ErroOperacaoGeoespacialCancelada(
+                                "Operação geoespacial cancelada."
+                            )
+                        bloco = resposta.read(self.tamanho_bloco)
+                        if not bloco:
+                            break
+                        blocos.append(descomprimir(bloco))
+                        total_bytes += len(bloco)
+                        if ao_progresso is not None:
+                            mb = total_bytes / (1024.0 * 1024.0)
+                            ao_progresso(
+                                f"Recebendo {rotulo_operacao} de {host} ({mb:.1f} MB)...",
+                                total_bytes,
+                                idx,
+                            )
+                    blocos.append(finalizar())
+                    return b"".join(blocos)
             except ErroOperacaoGeoespacialCancelada:
                 if abriu_stream and ao_limpar_espelho is not None:
                     ao_limpar_espelho(url)

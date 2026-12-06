@@ -9,6 +9,7 @@ Latitude e Longitude na mesma linha horizontal, executando a geração de malha 
 em janela top-level independente não-modal desacoplada do ciclo de vida do formulário.
 """
 
+import threading
 import time
 import weakref
 from collections.abc import Callable
@@ -16,7 +17,7 @@ from datetime import datetime
 from typing import Any
 
 import shiboken6
-from PySide6.QtCore import QThread, QUrl, Signal
+from PySide6.QtCore import QObject, QUrl, Signal
 from PySide6.QtGui import QCloseEvent, QDesktopServices, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
@@ -54,9 +55,14 @@ from editor.views.gerenciador_tarefas_background import (
 )
 from editor.views.widget_campo_coordenada_e7 import DialogoConfirmarCoordenadas
 
+_WORKERS_MALHA_EM_VOO: set["WorkerGeracaoMalhaEstrada"] = set()
 
-class WorkerGeracaoMalhaEstrada(QThread):
-    """Worker em background (QThread) para consulta Overpass e cálculo da malha rodoviária OSM."""
+
+class WorkerGeracaoMalhaEstrada(QObject):
+    """
+    Worker em background (thread daemon com sinais Qt) para consulta Overpass e cálculo da
+    malha rodoviária OSM, desacoplado de `QThread` C++ para encerramento limpo ao cancelar.
+    """
 
     progresso_alterado = Signal(str, int)
     concluido_com_sucesso = Signal(object)
@@ -70,11 +76,39 @@ class WorkerGeracaoMalhaEstrada(QThread):
         cliente: Any,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        _ = parent
+        super().__init__(None)
         self.latitude_e7 = latitude_e7
         self.longitude_e7 = longitude_e7
         self.cliente = cliente
         self._cancelamento_solicitado = False
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        """Inicia a extração da malha rodoviária em thread daemon retendo o worker até o término."""
+        _WORKERS_MALHA_EM_VOO.add(self)
+        self._thread = threading.Thread(
+            target=self._executar_em_thread,
+            name="aresta-malha-estrada",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def _executar_em_thread(self) -> None:
+        try:
+            self.run()
+        finally:
+            _WORKERS_MALHA_EM_VOO.discard(self)
+
+    def isRunning(self) -> bool:
+        """Retorna True enquanto a thread daemon da malha rodoviária estiver em execução."""
+        return self._thread is not None and self._thread.is_alive()
+
+    def wait(self, timeout_ms: int = 150) -> bool:
+        """Aguarda até `timeout_ms` pelo término da thread e retorna True se finalizou."""
+        assert self._thread is not None
+        self._thread.join(timeout=max(0.0, timeout_ms / 1000.0))
+        return not self._thread.is_alive()
 
     def solicitar_cancelamento(self) -> None:
         """Marca a flag de cancelamento cooperativo para interromper o processamento."""
@@ -129,7 +163,6 @@ class DialogoProgressoMalhaEstrada(QDialog):
         self._caminho_icone = configurar_janela_independente_top_level(self)
         self._adaptador_plataforma = adaptador_plataforma
         self.worker = worker
-        self.worker.setParent(self)
         self._nome_croqui = nome_croqui.strip()
         self._nome_pico = nome_pico.strip()
         self._gerenciador_bg = gerenciador_bg
@@ -343,7 +376,7 @@ class DialogoProgressoMalhaEstrada(QDialog):
         if self.worker.isRunning():
             self._desconectar_sinais_worker()
             self.worker.solicitar_cancelamento()
-            self.worker.wait(2000)
+            self.worker.wait(150)
 
         if self._gerenciador_bg is not None and self._chave_tarefa:
             self._gerenciador_bg.remover_tarefa(self._chave_tarefa)

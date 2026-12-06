@@ -30,6 +30,8 @@ jobs:
             scripts
             migracoes
             aresta_api
+            coleta_de_betas
+            geoespacial
             pyproject.toml
             uv.lock
             .python-version
@@ -144,6 +146,8 @@ jobs:
             scripts
             migracoes
             aresta_api
+            coleta_de_betas
+            geoespacial
             pyproject.toml
             uv.lock
             .python-version

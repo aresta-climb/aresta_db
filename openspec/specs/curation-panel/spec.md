@@ -33,12 +33,12 @@ O sistema SHALL disponibilizar a aba **Betas** (`PainelCuradoriaBetas`) na `Jane
 
 #### Scenario: Execução do Wizard "Coletar Betas..." em background sem travar a UI
 - **WHEN** o usuário clica em **"Iniciar Coleta"** na janela **"Coletar Betas..."**
-- **THEN** o sistema MUST despachar as queries das escaladas selecionadas concorrentemente em pools separados por tipo de provedor coordenados fora da thread de UI pela `QThread` (`WorkerColetaBetas`), mantendo o loop de eventos e todas as abas da `JanelaPrincipal` livres para edição simultânea e avançando a barra de progresso, o título da janela e a pílula da barra superior à medida que cada escalada termina.
+- **THEN** o sistema MUST despachar as queries das escaladas selecionadas concorrentemente em pools daemon separados por tipo de provedor coordenados fora da thread de UI pelo worker em background (`WorkerColetaBetas`), mantendo o loop de eventos e todas as abas da `JanelaPrincipal` livres para edição simultânea e avançando a barra de progresso, o título da janela e a pílula da barra superior à medida que cada escalada termina.
 - **THEN** durante cada micro-lote e ao término da inserção no `CroquiController`, tanto o `PainelCuradoriaBetas` quanto o `WidgetPainelQualidade` MUST coalescer as reconstruções visuais (`QTimer.singleShot(0)`) para atualizar a interface em menos de `8 ms` sem congelar.
 
 #### Scenario: Cancelamento cooperativo durante a coleta em background
 - **WHEN** o usuário clica em **"Cancelar Coleta"** (ou tenta fechar a janela enquanto `WorkerColetaBetas` está executando)
-- **THEN** a janela MUST solicitar confirmação ao usuário antes de interromper a coleta; se confirmado, o coordenador MUST cancelar imediatamente as queries pendentes em todos os pools de provedor, drenar e injetar os resultados residuais ainda não gravados (preservando os micro-lotes já aplicados) e encerrar sem congelar a interface.
+- **THEN** a janela MUST solicitar confirmação ao usuário antes de interromper a coleta; se confirmado, o coordenador MUST cancelar imediatamente as queries pendentes em todos os pools de provedor, drenar e injetar os resultados residuais ainda não gravados (preservando os micro-lotes já aplicados) e encerrar de forma limpa sem congelar a interface e sem destruir threads Qt ativas mesmo se o aplicativo for fechado antes de conexões lentas de rede expirarem.
 
 ### Requirement: Persistência In-Place
 O sistema SHALL realizar todas as mutações de coleta, scoring, aprovação, rejeição e adição manual de betas exclusivamente através de comandos empilhados no histórico global (`CroquiController` / `QUndoCommand`), persistindo os `betas` aprovados no frontmatter dos arquivos `.md` dos setores e mantendo `betas_nao_scorados`, `betas_nao_revisados` e `betas_rejeitados` isolados no arquivo `curadoria_betas.yaml` vinculado ao `Croqui`.

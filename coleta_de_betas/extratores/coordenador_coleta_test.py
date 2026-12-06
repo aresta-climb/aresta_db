@@ -280,3 +280,66 @@ def test_coordenador_suporta_extrator_customizado_cancelamento_e_fail_fast() -> 
         escaladas=escaladas[:1], extratores=[], alvos_roteador=alvos[:1]
     ).executar()
     _ = (URL_INNERTUBE_SEARCH, BuscadorWebFake, ClienteHttpFake)
+
+
+def test_coordenador_cancela_imediatamente_mesmo_com_queries_bloqueadas_em_rede() -> None:
+    import time
+
+    ev_entrou = threading.Event()
+    ev_liberar_socket = threading.Event()
+    cancelar = [False]
+
+    class _ExtratorSocketLento:
+        def coletar_itens_brutos(
+            self,
+            nome_escalada: str = "",
+            nome_setor: str = "",
+            nome_pico: str = "",
+            cidade: str = "",
+        ) -> list[ItemMidiaColetada]:
+            _ = (nome_escalada, nome_setor, nome_pico, cidade)
+            ev_entrou.set()
+            ev_liberar_socket.wait(timeout=5.0)
+            return [
+                ItemMidiaColetada(
+                    url="https://youtube.com/watch?v=atrasado",
+                    titulo="Via Alfa - Lapinha",
+                    descricao="",
+                    fonte=beta_pb2.FonteMidia.YOUTUBE,
+                    metadados_intrinsecos=True,
+                )
+            ]
+
+    escaladas = [
+        _AlvoSimples("u1", "Via Alfa", nome_pico="Lapinha"),
+        _AlvoSimples("u2", "Via Beta", nome_pico="Lapinha"),
+        _AlvoSimples("u3", "Via Gama", nome_pico="Lapinha"),
+        _AlvoSimples("u4", "Via Delta", nome_pico="Lapinha"),
+    ]
+    alvos = [
+        AlvoEscaladaRoteador(e.escalada_uid, e.nome_escalada, nome_pico=e.nome_pico)
+        for e in escaladas
+    ]
+    coordenador = CoordenadorColetaParalela(
+        escaladas=escaladas,
+        extratores=[_ExtratorSocketLento()],
+        alvos_roteador=alvos,
+        workers_customizados=2,
+        deve_cancelar=lambda: cancelar[0],
+    )
+
+    def _acionar_cancelamento() -> None:
+        ev_entrou.wait(timeout=2.0)
+        time.sleep(0.06)
+        cancelar[0] = True
+
+    threading.Thread(target=_acionar_cancelamento, daemon=True).start()
+    inicio = time.monotonic()
+    try:
+        coordenador.executar()
+        decorrido = time.monotonic() - inicio
+        assert decorrido < 0.6
+        assert coordenador.roteador.drenar_novos_candidatos() == []
+    finally:
+        ev_liberar_socket.set()
+        time.sleep(0.03)

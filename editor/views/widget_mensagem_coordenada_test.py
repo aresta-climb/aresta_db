@@ -828,3 +828,73 @@ class TestWidgetMensagemCoordenada:
         dlg_erro_sync = DialogoProgressoMalhaEstrada(worker_erro_sync)
         worker_erro_sync.run()
         assert dlg_erro_sync.mensagem_erro == "Falha direta"
+
+    def test_dialogo_malha_estrada_cancelar_com_overpass_lento_e_destruir_janela_nao_emite_erro_qthread(
+        self, qtbot
+    ):
+        import threading
+        import time
+
+        import shiboken6
+        from PySide6.QtCore import qInstallMessageHandler
+
+        from aresta_api.proto.generated.croqui_pb2 import Croqui
+        from geoespacial.cliente_overpass_fake import ClienteOverpassFake
+
+        mensagens_qt: list[str] = []
+
+        def _capturar_msg(_tipo, _ctx, msg: str) -> None:
+            mensagens_qt.append(msg)
+
+        ev_entrou = threading.Event()
+        ev_liberar = threading.Event()
+        overpass_lento = ClienteOverpassFake(
+            elementos_padrao=[
+                {"type": "node", "id": 100, "lat": -20.0010, "lon": -44.0010},
+                {"type": "node", "id": 101, "lat": -20.0300, "lon": -44.0010},
+                {"type": "way", "id": 10, "nodes": [100, 101], "tags": {"highway": "primary"}},
+            ],
+            evento_entrou=ev_entrou,
+            evento_liberar=ev_liberar,
+        )
+
+        croqui = Croqui(id="crq_qthread", nome="Cipó")
+        pico = croqui.picos.add(nome="Pedreira")
+        pico.localizacao.latitude = -200000000
+        pico.localizacao.longitude = -440000000
+        model = CroquiModel(croqui)
+        ctrl = CroquiController(model, QUndoStack())
+
+        anterior = qInstallMessageHandler(_capturar_msg)
+        try:
+            widget = WidgetMensagemCoordenada(
+                pico.localizacao,
+                controller=ctrl,
+                model=model,
+                msg_pai=pico,
+                campo_pai="localizacao",
+                cliente_overpass=overpass_lento,
+            )
+            dlg = widget.gerar_malha_pontos_estrada()
+            assert dlg is not None
+            assert ev_entrou.wait(timeout=2.0)
+
+            # Cancela e destrói widget + diálogo ANTES do Overpass lento responder (simulando fechar o app)
+            t0 = time.monotonic()
+            dlg.btn_cancelar.click()
+            decorrido = time.monotonic() - t0
+            assert decorrido < 0.8
+
+            shiboken6.delete(widget)
+            shiboken6.delete(dlg)
+            QApplication.processEvents()
+
+            assert not any("QThread: Destroyed while thread" in m for m in mensagens_qt), (
+                mensagens_qt
+            )
+            ev_liberar.set()
+            QApplication.processEvents()
+            assert len(pico.malha_estrada.conteudo.nos) == 0
+        finally:
+            ev_liberar.set()
+            qInstallMessageHandler(anterior)

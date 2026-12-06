@@ -2,17 +2,18 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Janela independente não-modal de coleta de betas multi-fonte em background (QThread) com
+Janela independente não-modal de coleta de betas multi-fonte em background com
 processamento paralelo por provedor (`CoordenadorColetaParalela`), roteamento multi-via
 contra todo o croqui (`RoteadorMidiasCroqui`), gravação incremental em micro-lotes de 10 vias
 e integração com `GerenciadorTarefasBackground`.
 """
 
+import threading
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from PySide6.QtCore import Qt, QThread, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QCloseEvent, QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -192,12 +193,15 @@ def criar_extratores_padrao() -> list[ExtratorBetaProtocolo]:
     return [ExtratorYouTube(), ExtratorBlog()]
 
 
-class WorkerColetaBetas(QThread):
+_WORKERS_COLETA_EM_VOO: set["WorkerColetaBetas"] = set()
+
+
+class WorkerColetaBetas(QObject):
     """
-    Worker em background (QThread) que coordena pools paralelos separados por provedor
-    (`CoordenadorColetaParalela`), roteia todas as URLs descobertas contra todas as vias
-    não-placeholder do croqui via `RoteadorMidiasCroqui` e emite micro-lotes incrementais
-    a cada `tamanho_lote_flush` escaladas concluídas.
+    Worker em background (thread daemon com sinais Qt) que coordena pools paralelos separados
+    por provedor (`CoordenadorColetaParalela`), roteia todas as URLs descobertas contra todas as
+    vias não-placeholder do croqui via `RoteadorMidiasCroqui` e emite micro-lotes incrementais
+    a cada `tamanho_lote_flush` escaladas concluídas, sem acoplar `QThread` C++ à janela.
     """
 
     progresso_alterado = Signal(int, int, str)
@@ -213,7 +217,8 @@ class WorkerColetaBetas(QThread):
         tamanho_lote_flush: int = TAMANHO_LOTE_FLUSH_PADRAO,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        _ = parent
+        super().__init__(None)
         self.escaladas = list(escaladas)
         self.extratores = list(extratores)
         self.max_workers = max(1, int(max_workers))
@@ -234,6 +239,7 @@ class WorkerColetaBetas(QThread):
             ]
         )
         self._cancelado = False
+        self._thread: threading.Thread | None = None
         self.erro_fatal: str | None = None
         self._saldo_final: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]] = []
         self.coordenador = CoordenadorColetaParalela(
@@ -245,6 +251,32 @@ class WorkerColetaBetas(QThread):
             workers_customizados=self.max_workers,
             deve_cancelar=self.foi_cancelado,
         )
+
+    def start(self) -> None:
+        """Inicia a execução assíncrona em thread daemon retendo o worker até o término."""
+        _WORKERS_COLETA_EM_VOO.add(self)
+        self._thread = threading.Thread(
+            target=self._executar_em_thread,
+            name="aresta-coleta-betas",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def _executar_em_thread(self) -> None:
+        try:
+            self.run()
+        finally:
+            _WORKERS_COLETA_EM_VOO.discard(self)
+
+    def isRunning(self) -> bool:
+        """Retorna True enquanto a thread de coleta em background estiver em execução."""
+        return self._thread is not None and self._thread.is_alive()
+
+    def wait(self, timeout_ms: int = 200) -> bool:
+        """Aguarda até `timeout_ms` pelo término da thread e retorna True se finalizou."""
+        assert self._thread is not None
+        self._thread.join(timeout=max(0.0, timeout_ms / 1000.0))
+        return not self._thread.is_alive()
 
     def solicitar_cancelamento(self) -> None:
         """Sinaliza cancelamento cooperativo imediato para interromper o loop de busca."""
@@ -539,12 +571,11 @@ class DialogoColetarBetas(QDialog):
         worker.progresso_alterado.disconnect(self._ao_progresso_worker)
         worker.solicitar_cancelamento()
         if worker.isRunning():
-            worker.wait(1500)
+            worker.wait(200)
         if aplicar_parciais:
             parciais = worker.drenar_pendentes_atomico()
             if parciais:
                 self._executar_ou_agendar(lambda: self._aplicar_lote_coletado(parciais))
-        worker.deleteLater()
         self.worker_ativo = None
 
     def _ao_clicar_cancelar(self) -> None:
@@ -696,9 +727,7 @@ class DialogoColetarBetas(QDialog):
         foi_cancelado: bool,
     ) -> None:
         erro_fatal = self.worker_ativo.erro_fatal if self.worker_ativo is not None else None
-        if self.worker_ativo is not None:
-            self.worker_ativo.deleteLater()
-            self.worker_ativo = None
+        self.worker_ativo = None
 
         def _finalizar_gravacao() -> None:
             self._adicionados_sessao += self._aplicar_lote_coletado(resultados_por_uid)

@@ -691,6 +691,7 @@ def gerar_tarball_codigo_fonte(
         "aresta_api",
         "scripts",
         "coleta_de_betas",
+        "geoespacial",
         "migracoes",
         "serving",
         "uv.lock",

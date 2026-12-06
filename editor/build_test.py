@@ -126,7 +126,7 @@ def test_todos_os_modulos_de_producao_importam_sem_violar_modulos_excluidos() ->
 
     builtins.__import__ = _import_com_bloqueio  # type: ignore[assignment]
     try:
-        for base in ("editor", "coleta_de_betas", "migracoes"):
+        for base in ("editor", "coleta_de_betas", "geoespacial", "migracoes"):
             pasta_base = raiz / base
             for arq in sorted(pasta_base.rglob("*.py")):
                 if (
@@ -156,7 +156,7 @@ def test_todos_os_modulos_de_producao_importam_sem_violar_modulos_excluidos() ->
         builtins.__import__ = import_original
 
     # Varredura do fecho transitivo AST (captura inclusive imports lazy e stdlib já em sys.modules, ex: sqlite3)
-    prefixos_internos = ("editor.", "coleta_de_betas.", "scripts.", "serving.")
+    prefixos_internos = ("editor.", "coleta_de_betas.", "geoespacial.", "scripts.", "serving.")
     while fila_ast:
         arq_atual = fila_ast.pop()
         if arq_atual in visitados_ast or not arq_atual.is_file():
@@ -604,7 +604,7 @@ def test_gerar_tarball_codigo_fonte_e_cli_main(tmp_path: Path) -> None:
     (raiz / "editor" / "executor_build_fake.py").write_text("# fake", encoding="utf-8")
     (raiz / "editor" / "dist").mkdir()
     (raiz / "editor" / "dist" / "bin").write_text("bin", encoding="utf-8")
-    for sub in ("aresta_api", "scripts", "coleta_de_betas", "migracoes", "serving"):
+    for sub in ("aresta_api", "scripts", "coleta_de_betas", "geoespacial", "migracoes", "serving"):
         (raiz / sub).mkdir()
         (raiz / sub / "mod.py").write_text("# ok", encoding="utf-8")
 
@@ -622,6 +622,7 @@ def test_gerar_tarball_codigo_fonte_e_cli_main(tmp_path: Path) -> None:
     with tarfile.open(tarball, "r:gz") as tar:
         nomes = [n.replace("\\", "/") for n in tar.getnames()]
         assert "editor/main.py" in nomes
+        assert "geoespacial/mod.py" in nomes
         assert not any("database" in n for n in nomes)
         assert not any("_test.py" in n for n in nomes)
         assert not any("_fake.py" in n for n in nomes)

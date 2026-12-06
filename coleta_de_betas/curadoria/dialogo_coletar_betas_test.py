@@ -889,3 +889,54 @@ def test_dialogo_coletar_betas_close_event_em_execucao_erro_pilula_e_encerrament
     dlg_coop.encerrar_cooperativamente()
     assert chamou_confirmador == []
     assert dlg_coop.isVisible() is False
+
+
+def test_dialogo_coletar_betas_cancelar_com_rede_lenta_e_destruir_nao_emite_erro_qthread(
+    qtbot,
+) -> None:
+    import time
+
+    import shiboken6
+    from PySide6.QtCore import qInstallMessageHandler
+
+    mensagens_qt: list[str] = []
+
+    def _capturar_msg(_tipo, _ctx, msg: str) -> None:
+        mensagens_qt.append(msg)
+
+    ev_entrou = threading.Event()
+    ev_liberar_rede = threading.Event()
+    croqui = _criar_croqui_exemplo()
+    model = CroquiModel(croqui)
+    ctrl = CroquiController(model, QUndoStack())
+
+    anterior = qInstallMessageHandler(_capturar_msg)
+    try:
+        dlg = DialogoColetarBetas(
+            model=model,
+            controller=ctrl,
+            extratores=[
+                _ExtratorBrutoFake(evento_entrou=ev_entrou, evento_bloqueio=ev_liberar_rede)
+            ],
+            confirmador_cancelamento=lambda: True,
+        )
+        dlg.show()
+        dlg.btn_iniciar.click()
+        assert ev_entrou.wait(timeout=2.0)
+
+        # Cancela e destrói a janela ANTES da requisição HTTP lenta terminar (simulando fechar o app)
+        t0 = time.monotonic()
+        dlg._ao_clicar_cancelar()
+        decorrido = time.monotonic() - t0
+        assert decorrido < 0.8
+
+        shiboken6.delete(dlg)
+        QApplication.processEvents()
+
+        assert not any("QThread: Destroyed while thread" in m for m in mensagens_qt), mensagens_qt
+        ev_liberar_rede.set()
+        QApplication.processEvents()
+        assert len(croqui.curadoria_betas.conteudo.escaladas) == 0
+    finally:
+        ev_liberar_rede.set()
+        qInstallMessageHandler(anterior)
