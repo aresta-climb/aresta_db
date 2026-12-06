@@ -557,3 +557,104 @@ def test_deploy_envia_arquivos_em_tres_estagios_sequenciais_midias_compilados_ma
 
     assert max(indices_midia_delta) < min(indices_compilados_delta)
     assert max(indices_compilados_delta) < min(indices_manifestos_delta)
+
+
+def test_purgar_vitrine_tags_sucesso_em_lotes_skip_sem_token_e_erro_http(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    purger = CloudflarePurger()
+
+    # Sem token: pula silenciosamente sem chamar urlopen
+    monkeypatch.delenv("VITRINE_CACHE_PURGE_TOKEN", raising=False)
+    with patch("urllib.request.urlopen") as mock_sem_token:
+        purger.purgar_vitrine_tags(["br_mg_cipo"])
+        mock_sem_token.assert_not_called()
+
+    # Com token e 35 slugs: envia em lotes de até 30 tags com Bearer e User-Agent explícito
+    monkeypatch.setenv("VITRINE_CACHE_PURGE_TOKEN", "segredo-vitrine")
+    monkeypatch.setenv("VITRINE_CACHE_PURGE_URL", "https://arestaclimb.com/croquis/purgar-cache")
+    slugs = [f"pico_{i:02d}" for i in range(35)]
+
+    with patch("urllib.request.urlopen") as mock_urlopen:
+        mock_resp = MagicMock()
+        mock_resp.status = 200
+        mock_urlopen.return_value.__enter__.return_value = mock_resp
+
+        purger.purgar_vitrine_tags(slugs)
+
+        assert mock_urlopen.call_count == 2
+        primeira_req = mock_urlopen.call_args_list[0][0][0]
+        segunda_req = mock_urlopen.call_args_list[1][0][0]
+        assert primeira_req.full_url == "https://arestaclimb.com/croquis/purgar-cache"
+        assert primeira_req.headers["Authorization"] == "Bearer segredo-vitrine"
+        assert primeira_req.headers["User-agent"] == "ArestaServingDeployer/1.0"
+
+        tags_lote_1 = json.loads(primeira_req.data.decode("utf-8"))["tags"]
+        tags_lote_2 = json.loads(segunda_req.data.decode("utf-8"))["tags"]
+        assert len(tags_lote_1) == 30
+        assert tags_lote_1[0] == "vitrine-indice"
+        assert len(tags_lote_2) == 6
+        assert [*tags_lote_1, *tags_lote_2] == [
+            "vitrine-indice",
+            *[f"croqui-pico_{i:02d}" for i in range(35)],
+        ]
+
+    # Erro HTTP propaga exceção
+    with patch("urllib.request.urlopen") as mock_erro:
+        mock_erro.side_effect = urllib.error.HTTPError("url", 401, "Unauthorized", {}, None)  # type: ignore[arg-type]
+        with pytest.raises(urllib.error.HTTPError):
+            purger.purgar_vitrine_tags(["br_mg_cipo"])
+
+
+def test_execute_aciona_purgar_vitrine_tags_com_slugs_afetados_no_full_e_delta(
+    deployer: Deployer, mock_s3
+) -> None:
+    local_arquivos = {
+        "indice.binarypb": "h1",
+        "alfa_pico/compilado.binarypb": "h_alfa_1",
+        "beta_pico/compilado.binarypb": "h_beta_1",
+    }
+    for rel_path in local_arquivos:
+        caminho = deployer.generated_dir / rel_path
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        caminho.write_bytes(b"bin")
+    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(
+        criar_manifesto(local_arquivos).encode("utf-8")
+    )
+
+    with (
+        patch("subprocess.run"),
+        patch.object(deployer.purger, "purge_manifests"),
+        patch.object(deployer.purger, "purgar_vitrine_tags") as mock_purgar_vitrine,
+    ):
+        deployer.execute()
+        mock_purgar_vitrine.assert_called_once_with(["alfa_pico", "beta_pico"])
+
+    # Delta deploy: altera alfa_pico e remove beta_pico, mantém gama_pico intacto
+    mock_s3.put_object(
+        Bucket="aresta",
+        Key="v1/arquivos_serving.yaml",
+        Body=criar_manifesto(
+            {
+                **local_arquivos,
+                "gama_pico/compilado.binarypb": "h_gama_fixo",
+            }
+        ).encode("utf-8"),
+    )
+    delta_local = {
+        "indice.binarypb": "h2",
+        "alfa_pico/compilado.binarypb": "h_alfa_2",
+        "gama_pico/compilado.binarypb": "h_gama_fixo",
+    }
+    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(
+        criar_manifesto(delta_local).encode("utf-8")
+    )
+
+    with (
+        patch("subprocess.run"),
+        patch.object(deployer.purger, "purge_manifests"),
+        patch.object(deployer.purger, "purgar_vitrine_tags") as mock_purgar_delta,
+    ):
+        deployer.execute()
+        mock_purgar_delta.assert_called_once_with(["alfa_pico", "beta_pico"])
+

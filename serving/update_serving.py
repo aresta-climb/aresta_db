@@ -115,6 +115,42 @@ class CloudflarePurger:
             print(f"Erro ao purgar cache: {e.code} {e.reason}")
             raise
 
+    def purgar_vitrine_tags(self, slugs_croquis: list[str]) -> None:
+        token = os.environ.get("VITRINE_CACHE_PURGE_TOKEN", "").strip()
+        if not token:
+            print("VITRINE_CACHE_PURGE_TOKEN não definido; pulando purga de Cache-Tag da vitrine.")
+            return
+
+        url = os.environ.get(
+            "VITRINE_CACHE_PURGE_URL",
+            "https://arestaclimb.com/croquis/purgar-cache",
+        ).strip()
+        todas_tags = [
+            "vitrine-indice",
+            *[f"croqui-{slug}" for slug in sorted(set(slugs_croquis)) if slug],
+        ]
+
+        print(f"Purgando {len(todas_tags)} Cache-Tags na vitrine web...")
+        for indice in range(0, len(todas_tags), 30):
+            lote = todas_tags[indice : indice + 30]
+            payload = json.dumps({"tags": lote}).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "ArestaServingDeployer/1.0",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req) as response:
+                    print(f"Lote de Cache-Tags da vitrine purgado. Status: {response.status}")
+            except urllib.error.HTTPError as erro:
+                print(f"Erro ao purgar Cache-Tags da vitrine: {erro.code} {erro.reason}")
+                raise
+
 
 class Deployer:
     def __init__(self, generated_dir: Path | None = None) -> None:
@@ -203,6 +239,17 @@ class Deployer:
     def _eh_compilado_croqui(cls, rel_path: str) -> bool:
         return rel_path == "compilado.binarypb" or rel_path.endswith("/compilado.binarypb")
 
+    @classmethod
+    def _extrair_slugs_croquis(cls, rel_paths: list[str]) -> list[str]:
+        slugs = {
+            rel_path.removesuffix("/compilado.binarypb")
+            for rel_path in rel_paths
+            if rel_path.endswith("/compilado.binarypb")
+            and "/" not in rel_path.removesuffix("/compilado.binarypb")
+        }
+        slugs.discard("")
+        return sorted(slugs)
+
     def _upload_files_parallel(self, files: list[str]) -> None:
         if not files:
             return
@@ -258,6 +305,7 @@ class Deployer:
 
             print(f"Enviando {len(paths)} arquivos para R2 em 3 estágios...")
             self._upload_files_staged(paths)
+            slugs_afetados = self._extrair_slugs_croquis(paths)
         else:
             print("=== DELTA DEPLOY ===")
             remote_map = {
@@ -311,9 +359,11 @@ class Deployer:
 
             self._upload_files_staged(to_upload)
             self._delete_files_bulk(sorted(deleted))
+            slugs_afetados = self._extrair_slugs_croquis([*to_upload, *deleted])
 
         # Purge cached manifest in Cloudflare
         self.purger.purge_manifests(self.db_version)
+        self.purger.purgar_vitrine_tags(slugs_afetados)
 
 
 if __name__ == "__main__":  # pragma: no cover
