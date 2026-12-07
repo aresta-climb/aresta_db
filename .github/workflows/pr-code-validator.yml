@@ -7,6 +7,9 @@ on:
       - '**.md'
 
 jobs:
+  governanca:
+    uses: aresta-climb/.github/.github/workflows/validar-governanca-pea.yml@main
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -59,5 +59,9 @@ A thread principal de interface gráfica (Qt Event Loop / Main Thread) **JAMAIS*
 ## X. Edições de Estado via Comandos do Histórico (Undo/Redo)
 Toda e qualquer modificação no estado do croqui (seja no Protobuf, dados, imagens ou mapas) a partir da interface gráfica do editor deve ser realizada **obrigatoriamente** através do empilhamento de comandos na pilha global de histórico (`QUndoCommand` na pilha `historico`), e nunca por mutações diretas nos callbacks dos componentes gráficos. Isso garante que o estado do editor seja sempre passível de reversão (desfazer/refazer), auditoria e persistência no diário transacional de forma consistente e sincronizada.
 
+## XI. Governança de Propostas de Evolução do Aresta (PEAs) e Pull Requests
+- **PEA Aprovada antes de Funcionalidades Novas**: é proibido iniciar mudanças OpenSpec ou código de funcionalidades novas (no Aresta Editor, compilador ou pipelines) ou mudanças de contratos sem uma `PEA-NNNN` com `Status: Aprovada` em `aresta_api/peas/`. Caso não exista PEA aprovada, interrompa e conduza `/explorar-pea` (seguido de `/grill-me` e `/propor-pea`).
+- **Via Rápida para Correções e Dados de Croquis**: atualizações de croquis em `database/`, bugfixes, issues do Sentry, otimizações internas e refatorações sem alterar produto dispensam PEA (sendo o OpenSpec técnico opcional), com submissão orientada a Pull Requests (sem `git push` direto na `main`).
+
 ---
 > **Nota para Agentes Autônomos**: Vocês estão estritamente obrigados a considerar este documento como diretriz de mais alta prioridade ao planejar arquitetura, sugerir refatorações, ou implementar novas rotinas (incluindo o uso do OpenSpec).
