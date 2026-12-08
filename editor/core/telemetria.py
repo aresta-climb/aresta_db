@@ -142,11 +142,21 @@ def sanitizar_evento_sentry(event: Any, hint: Any) -> Any:
     return _sanitizar_objeto_recursivo(event)
 
 
+def _resolver_canal_padrao(canal_explicito: str | None = None) -> str:
+    """Resolve o canal de distribuição ('beta' ou 'producao') para marcação de eventos no Sentry."""
+    if canal_explicito and canal_explicito.strip():
+        return canal_explicito.strip().lower()
+    from editor.core.configuracao_canal import obter_configuracao_canal
+
+    return obter_configuracao_canal().nome_canal
+
+
 def resolver_ambiente_telemetria(
     ambiente_explicito: str | None = None,
     *,
     congelado: bool | None = None,
     sessao_robo_caotico: bool | None = None,
+    canal: str | None = None,
 ) -> str:
     """Resolve deterministicamente o atributo environment enviado ao Sentry."""
     candidato = (
@@ -162,10 +172,17 @@ def resolver_ambiente_telemetria(
     if em_robo:
         return "robo_caotico"
     eh_congelado = bool(getattr(sys, "frozen", False)) if congelado is None else bool(congelado)
-    return "production" if eh_congelado else "development"
+    if not eh_congelado:
+        return "development"
+    return "beta" if _resolver_canal_padrao(canal) == "beta" else "production"
 
 
-def inicializar_telemetria(dsn: str | None = None, ambiente: str | None = None) -> bool:
+def inicializar_telemetria(
+    dsn: str | None = None,
+    ambiente: str | None = None,
+    *,
+    canal: str | None = None,
+) -> bool:
     """
     Inicializa o Sentry SDK com telemetria silenciosa automática e sanitização de dados.
     Retorna True se inicializado com sucesso.
@@ -183,16 +200,18 @@ def inicializar_telemetria(dsn: str | None = None, ambiente: str | None = None) 
     try:
         from editor.core.version import VERSION
 
+        canal_efetivo = _resolver_canal_padrao(canal)
         sentry_sdk.init(
             dsn=dsn_usado,
             release=f"aresta-editor@{VERSION}",
-            environment=resolver_ambiente_telemetria(ambiente),
+            environment=resolver_ambiente_telemetria(ambiente, canal=canal_efetivo),
             send_default_pii=True,
             traces_sample_rate=1.0,
             profile_session_sample_rate=1.0,
             auto_enabling_integrations=False,
             before_send=sanitizar_evento_sentry,
         )
+        sentry_sdk.set_tag("canal", canal_efetivo)
         if hasattr(sentry_sdk, "start_transaction"):
             try:
                 with sentry_sdk.start_transaction(op="app.boot", name="InicializacaoEditor"):

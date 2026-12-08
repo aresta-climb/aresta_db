@@ -705,19 +705,62 @@ def test_resolver_ambiente_telemetria_e_sobrescrita_por_variavel() -> None:
             == "development"
         )
         assert (
-            resolver_ambiente_telemetria(congelado=True, sessao_robo_caotico=False) == "production"
+            resolver_ambiente_telemetria(
+                congelado=True, sessao_robo_caotico=False, canal="producao"
+            )
+            == "production"
+        )
+        assert (
+            resolver_ambiente_telemetria(congelado=True, sessao_robo_caotico=False, canal="beta")
+            == "beta"
+        )
+        assert (
+            resolver_ambiente_telemetria(congelado=False, sessao_robo_caotico=False, canal="beta")
+            == "development"
         )
         assert (
             resolver_ambiente_telemetria(congelado=True, sessao_robo_caotico=True) == "robo_caotico"
         )
         assert (
             resolver_ambiente_telemetria(
-                ambiente_explicito="staging", congelado=True, sessao_robo_caotico=True
+                ambiente_explicito="smoke_ci",
+                congelado=True,
+                sessao_robo_caotico=False,
+                canal="beta",
             )
-            == "staging"
+            == "smoke_ci"
         )
 
         os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+        eventos_capturados: list[dict] = []
+        try:
+            assert (
+                inicializar_telemetria(
+                    dsn="https://public@example.com/1",
+                    ambiente="smoke_ci",
+                    canal="beta",
+                )
+                is True
+            )
+            cliente = sdk_real.get_client()
+            assert cliente.options["environment"] == "smoke_ci"
+
+            def _capturar_before_send(event: dict, hint: dict) -> None:
+                limpo = sanitizar_evento_sentry(event, hint)
+                if limpo is not None:
+                    eventos_capturados.append(limpo)
+                return None
+
+            cliente.options["before_send"] = _capturar_before_send
+            from editor.core.telemetria import capturar_excecao
+
+            capturar_excecao(RuntimeError("Falha simulada no canal Beta / Smoke CI"))
+            assert len(eventos_capturados) == 1
+            assert eventos_capturados[0]["environment"] == "smoke_ci"
+            assert eventos_capturados[0]["tags"]["canal"] == "beta"
+        finally:
+            encerrar_telemetria(timeout=0.5)
+
         os.environ["ARESTA_SENTRY_AMBIENTE"] = "homologacao"
         try:
             assert inicializar_telemetria(dsn="https://public@example.com/1") is True

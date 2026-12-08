@@ -686,13 +686,15 @@ def main(
     modo_smoke_test = "--smoke-test" in args_brutos
     argumentos_posicionais = [arg for arg in args_brutos if arg != "--smoke-test"]
 
-    # Inicializa telemetria Sentry com sanitização universal de dados
+    # Inicializa telemetria Sentry com sanitização universal de dados e canal de distribuição
     from editor.core.configuracao_canal import obter_configuracao_canal
     from editor.core.telemetria import inicializar_telemetria
 
-    inicializar_telemetria()
-
     config_canal = obter_configuracao_canal()
+    inicializar_telemetria(
+        ambiente="smoke_ci" if modo_smoke_test else None,
+        canal=config_canal.nome_canal,
+    )
     caminho_icone_app = config_canal.obter_caminho_icone_aplicacao()
     configurar_identidade_processo(
         config_canal.app_user_model_id,
