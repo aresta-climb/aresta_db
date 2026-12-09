@@ -246,4 +246,3 @@ def test_ponto_destino_escalada_alvo_uid_sem_uid_proprio() -> None:
         campo_alvo.GetOptions().Extensions[croqui_pb2.formato_na_ui]
         == croqui_pb2.CampoFormatoUi.INVISIVEL
     )
-

@@ -2188,4 +2188,3 @@ def test_croqui_model_hidrata_salva_e_compila_mapa_navegacao_e_base_vetorial(
     assert "mapa_navegacao" not in dados_vazio["picos"][0]
     assert not arq_mapa_nav.exists()
     assert not arq_base_nav.exists()
-

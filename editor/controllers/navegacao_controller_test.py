@@ -112,20 +112,14 @@ def test_adicionar_alterar_inverter_e_mover_bifurcacao_conjunta_com_mesclagem() 
 
     # Move vértice intermediário isolado
     ctrl.mover_vertice_trecho(0, 2, 1, (-200808500, -443204500))
-    assert (
-        ctrl.obter_mapa_navegacao(0).trechos[2].pontos[1].latitude == -200808500
-    )
+    assert ctrl.obter_mapa_navegacao(0).trechos[2].pontos[1].latitude == -200808500
 
     # Arrasta a bifurcação em duas etapas com mesmo session_id -> deve mesclar em 1 comando!
     contagem_antes = stack.count()
     nova_bif_1 = (-200805200, -443205200)
     nova_bif_2 = (-200805500, -443205500)
-    ctrl.mover_vertice_trecho(
-        0, 0, 1, nova_bif_1, pode_mesclar=True, session_id="arraste_bif_1"
-    )
-    ctrl.mover_vertice_trecho(
-        0, 0, 1, nova_bif_2, pode_mesclar=True, session_id="arraste_bif_1"
-    )
+    ctrl.mover_vertice_trecho(0, 0, 1, nova_bif_1, pode_mesclar=True, session_id="arraste_bif_1")
+    ctrl.mover_vertice_trecho(0, 0, 1, nova_bif_2, pode_mesclar=True, session_id="arraste_bif_1")
     assert stack.count() == contagem_antes + 1
 
     mapa = ctrl.obter_mapa_navegacao(0)
@@ -413,4 +407,3 @@ def test_inserir_e_remover_vertice_trecho_com_validacao_e_undo() -> None:
     assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 3
     stack.undo()
     assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 2
-

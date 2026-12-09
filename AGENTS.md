@@ -1,6 +1,6 @@
 # Princípios de Engenharia Aresta (`aresta_db`)
 
-Para garantir que o nosso código, seja ele escrito por humanos ou por agentes autônomos de IA (como Google Antigravity e OPSX), se mantenha coeso, testável, sustentável e simples, adotamos dez princípios basilares e inegociáveis.
+Para garantir que o nosso código, seja ele escrito por humanos ou por agentes autônomos de IA (como Google Antigravity e OPSX), se mantenha coeso, testável, sustentável e simples, adotamos doze princípios basilares e inegociáveis.
 
 Estes princípios devem guiar toda e qualquer nova implementação, revisão ou refatoração no repositório.
 
@@ -62,6 +62,11 @@ Toda e qualquer modificação no estado do croqui (seja no Protobuf, dados, imag
 ## XI. Governança de Propostas de Evolução do Aresta (PEAs) e Pull Requests
 - **PEA Aprovada antes de Funcionalidades Novas**: é proibido iniciar mudanças OpenSpec ou código de funcionalidades novas (no Aresta Editor, compilador ou pipelines) ou mudanças de contratos sem uma `PEA-NNNN` com `Status: Aprovada` em `aresta_api/peas/`. Caso não exista PEA aprovada, interrompa e conduza `/explorar-pea` (seguido de `/grill-me` e `/propor-pea`).
 - **Via Rápida para Correções e Dados de Croquis**: atualizações de croquis em `database/`, bugfixes, issues do Sentry, otimizações internas e refatorações sem alterar produto dispensam PEA (sendo o OpenSpec técnico opcional), com submissão orientada a Pull Requests (sem `git push` direto na `main`).
+
+## XII. Fronteiras de Repositório e Contratos Canônicos Obrigatórios em `aresta_api`
+- **Confinamento de Infraestrutura de Backend em `aresta_backend`**: É estritamente proibido manter diretórios `supabase/` ou `cloudflare/` (migrations PostgreSQL, Edge Functions, Cloudflare Workers, Durable Objects ou regras de sync) em `aresta_db` ou em qualquer repositório fora de `aresta_backend`.
+- **Fonte Única de Contratos em `aresta_api`**: Toda comunicação entre processos ou servidores próprios do ecossistema (REST/OpenAPI 3.1 em `aresta_api/openapi/`, esquemas binários `.proto` em `aresta_api/proto/` e schemas SQLite/D1 compartilhados em `aresta_api/sql/`) DEVE estar registrada e compilada no submódulo `aresta_api`.
+- **Zero Duplicação Manual de Transporte**: Módulos Python de `aresta_db` (Editor Desktop, compilador e `serving`) DEVEM importar URLs de servidores, rotas REST e `TypedDict`s/Protobufs diretamente de `aresta_api/openapi/generated/python/` e `aresta_api/proto/generated/`, sendo proibido codificar strings literais de hosts ou rotas próprias (`*.supabase.co`, `previa.arestaclimb.com`, `/rest/v1/`, `/functions/v1/`, `/auth/v1/`, `/storage/v1/`) fora dos artefatos gerados.
 
 ---
 > **Nota para Agentes Autônomos**: Vocês estão estritamente obrigados a considerar este documento como diretriz de mais alta prioridade ao planejar arquitetura, sugerir refatorações, ou implementar novas rotinas (incluindo o uso do OpenSpec).

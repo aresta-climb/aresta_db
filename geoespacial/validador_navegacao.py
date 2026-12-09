@@ -72,9 +72,7 @@ def validar_mapa_navegacao_pico(
     lon_ref = todos_pts[0][1] if todos_pts else -440000000
 
     adj: dict[tuple[int, int], set[tuple[int, int]]] = defaultdict(set)
-    trechos_info: list[
-        tuple[tuple[int, int], tuple[int, int], bool, list[Ponto2D]]
-    ] = []
+    trechos_info: list[tuple[tuple[int, int], tuple[int, int], bool, list[Ponto2D]]] = []
     extremidades_unicas: dict[tuple[int, int], Ponto2D] = {}
 
     for t in mapa.trechos:
@@ -82,9 +80,7 @@ def validar_mapa_navegacao_pico(
             continue
         u = (t.pontos[0].latitude, t.pontos[0].longitude)
         v = (t.pontos[-1].latitude, t.pontos[-1].longitude)
-        pts_xy = [
-            _para_xy_local(p.latitude, p.longitude, lat_ref, lon_ref) for p in t.pontos
-        ]
+        pts_xy = [_para_xy_local(p.latitude, p.longitude, lat_ref, lon_ref) for p in t.pontos]
         eh_bidir = (
             t.modalidade != croqui_pb2.ModalidadeTrecho.RAPEL
             and t.sentido != croqui_pb2.SentidoTrecho.APENAS_ORIGEM_DESTINO
@@ -140,10 +136,7 @@ def validar_mapa_navegacao_pico(
         )
         if not alcancado:
             for u, v, eh_bidir, pts_xy in trechos_info:
-                if (
-                    _distancia_ponto_trecho_metros(xy_dest, pts_xy)
-                    <= TOLERANCIA_ANCORAGEM_METROS
-                ):
+                if _distancia_ponto_trecho_metros(xy_dest, pts_xy) <= TOLERANCIA_ANCORAGEM_METROS:
                     # Se destino cai no meio de u->v: é alcançável se u foi visitado (ou v se bidirecional)
                     if u in visitados or (eh_bidir and v in visitados):
                         alcancado = True

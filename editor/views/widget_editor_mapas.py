@@ -1161,9 +1161,7 @@ class AlcaVertice(QGraphicsEllipseItem):
                     cena_atual, "widget_editor"
                 ):
                     uid_pai = (
-                        self.item_pai.obter_uid()
-                        if hasattr(self.item_pai, "obter_uid")
-                        else ""
+                        self.item_pai.obter_uid() if hasattr(self.item_pai, "obter_uid") else ""
                     )
                     pos_cena = self.item_pai.pos() + valor
                     snap_cena = cena_atual.widget_editor.aplicar_snap_poi_discreto(
@@ -4673,9 +4671,7 @@ class WidgetEditorMapas(QWidget):
         from PySide6.QtGui import QGuiApplication
 
         modificadores_globais = QGuiApplication.keyboardModifiers()
-        suspender = alt_pressionado or bool(
-            modificadores_globais & Qt.KeyboardModifier.AltModifier
-        )
+        suspender = alt_pressionado or bool(modificadores_globais & Qt.KeyboardModifier.AltModifier)
         if suspender:
             self.ocultar_mira_snap()
             return pos_cena
@@ -4703,9 +4699,7 @@ class WidgetEditorMapas(QWidget):
         if res.tipo != TipoSnap2D.LIVRE:
             coord = QPointF(res.coordenada.x, res.coordenada.y)
             cor_mira = (
-                QColor(255, 109, 0)
-                if res.tipo == TipoSnap2D.VERTICE
-                else QColor(0, 229, 255)
+                QColor(255, 109, 0) if res.tipo == TipoSnap2D.VERTICE else QColor(0, 229, 255)
             )
             if self.item_mira_snap is None or (
                 shiboken6 is not None

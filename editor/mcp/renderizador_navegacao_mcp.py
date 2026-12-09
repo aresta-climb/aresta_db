@@ -85,9 +85,7 @@ def renderizar_pacote_visual_mapa_navegacao(
         base = mapa.base_vetorial.conteudo
         for pol in base.poligonos:
             pts_pol = _seq_px(
-                decodificar_deltas_e7(
-                    pol.lat_inicial_e7, pol.lon_inicial_e7, pol.deltas_lat_lon_e7
-                )
+                decodificar_deltas_e7(pol.lat_inicial_e7, pol.lon_inicial_e7, pol.deltas_lat_lon_e7)
             )
             draw.polygon(pts_pol, fill=(187, 247, 208, 55), outline=(134, 239, 172, 95))
 
@@ -104,9 +102,7 @@ def renderizar_pacote_visual_mapa_navegacao(
         # Estradas, rios e feições lineares OSM bem visíveis ACIMA das curvas
         for lin in base.feicoes_lineares:
             pts_lin = _seq_px(
-                decodificar_deltas_e7(
-                    lin.lat_inicial_e7, lin.lon_inicial_e7, lin.deltas_lat_lon_e7
-                )
+                decodificar_deltas_e7(lin.lat_inicial_e7, lin.lon_inicial_e7, lin.deltas_lat_lon_e7)
             )
             if lin.categoria == croqui_pb2.CategoriaFeicaoOsm.VIA_PAVIMENTADA:
                 draw.line(pts_lin, fill=(30, 41, 59, 240), width=5)

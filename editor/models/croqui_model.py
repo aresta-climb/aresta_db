@@ -965,17 +965,11 @@ class CroquiModel(QObject):
                     # 2. Extrai mapa_navegacao (mapa_navegacao.yaml)
                     ext_nav = None
                     if arq_nav_ref.HasExtension(ArquivoMapaNavegacao.ext_metadados_arquivo):
-                        ext_nav = arq_nav_ref.Extensions[
-                            ArquivoMapaNavegacao.ext_metadados_arquivo
-                        ]
+                        ext_nav = arq_nav_ref.Extensions[ArquivoMapaNavegacao.ext_metadados_arquivo]
                     orig_nav = (
-                        ext_nav.caminho_original
-                        if ext_nav and ext_nav.caminho_original
-                        else None
+                        ext_nav.caminho_original if ext_nav and ext_nav.caminho_original else None
                     )
-                    prop_nav = (
-                        ext_nav.caminho_novo if ext_nav and ext_nav.caminho_novo else None
-                    )
+                    prop_nav = ext_nav.caminho_novo if ext_nav and ext_nav.caminho_novo else None
                     novo_cam_nav = prop_nav or orig_nav or nome_padrao_nav
                     if not novo_cam_nav.endswith(".yaml"):
                         novo_cam_nav = f"{Path(novo_cam_nav).stem}.yaml"

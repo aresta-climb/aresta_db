@@ -143,4 +143,3 @@ def test_obter_nomes_arquivos_navegacao_pico_para_pico_unico_e_multiplos() -> No
         "mapa_navegacao_2.yaml",
         "base_navegacao_2.yaml",
     )
-

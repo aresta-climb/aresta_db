@@ -39,6 +39,11 @@ _raiz_repo = str(Path(__file__).resolve().parents[2])
 if _raiz_repo not in sys.path:  # pragma: no cover
     sys.path.insert(0, _raiz_repo)
 
+from aresta_api.openapi.generated.python.perfil import (
+    ROTA_OBTER_USUARIO_AUTH,
+    ROTA_SOLICITAR_OTP_AUTH,
+    ROTA_VERIFICAR_OTP_AUTH,
+)
 from scripts.gerenciar_uids_lib import gerar_uid
 from scripts.migrador import obter_ultima_versao_migracao
 
@@ -137,12 +142,12 @@ class ServidorAuthSupabaseLocal:
             def do_POST(self) -> None:
                 caminho = self.path.split("?", 1)[0]
                 corpo = self._ler_json()
-                if caminho == "/auth/v1/otp":
+                if caminho == ROTA_SOLICITAR_OTP_AUTH:
                     servidor_pai.contagem_otp += 1
                     self._responder_json(200, {"ok": True})
                     return
 
-                if caminho == "/auth/v1/verify":
+                if caminho == ROTA_VERIFICAR_OTP_AUTH:
                     token = str(corpo.get("token") or "").strip()
                     email = str(corpo.get("email") or EMAIL_SMOKE).strip()
                     if token != CODIGO_OTP_SMOKE:
@@ -167,7 +172,7 @@ class ServidorAuthSupabaseLocal:
 
             def do_GET(self) -> None:
                 caminho = self.path.split("?", 1)[0]
-                if caminho == "/auth/v1/user":
+                if caminho == ROTA_OBTER_USUARIO_AUTH:
                     self._responder_json(
                         200,
                         {

@@ -194,7 +194,9 @@ def test_casos_borda_rte_marcos_semanticos_conflito_em_destino_e_lote_vazio() ->
     t_b = base_tronco.trechos.add()
     t_b.pontos.add(latitude=-200680000, longitude=-443150000)
     t_b.pontos.add(latitude=-200650000, longitude=-443150000)
-    res_ext = deduplicar_lote_gpx([EntradaArquivoGpx("ext.gpx", gpx_ext)], mapa_existente=base_tronco)
+    res_ext = deduplicar_lote_gpx(
+        [EntradaArquivoGpx("ext.gpx", gpx_ext)], mapa_existente=base_tronco
+    )
     assert len(res_ext.mapa_proposto.trechos) == 2
 
     # GPX com <rte> + todos os tipos semânticos de marco + conflito em destino difuso
@@ -231,4 +233,3 @@ def test_casos_borda_rte_marcos_semanticos_conflito_em_destino_e_lote_vazio() ->
         croqui_pb2.TipoMarco.SINAL_CELULAR,
         croqui_pb2.TipoMarco.TRECHO_TECNICO,
     }
-

@@ -80,7 +80,10 @@ class NavegacaoController:
     def obter_mapa_navegacao(self, indice_pico: int) -> croqui_pb2.MapaNavegacaoPico:
         """Retorna uma cópia mutável segura do `MapaNavegacaoPico` atual do pico."""
         pico = self._obter_pico_readonly(indice_pico)
-        if pico.HasField("mapa_navegacao") and pico.mapa_navegacao.WhichOneof("arquivo") == "conteudo":
+        if (
+            pico.HasField("mapa_navegacao")
+            and pico.mapa_navegacao.WhichOneof("arquivo") == "conteudo"
+        ):
             copia: croqui_pb2.MapaNavegacaoPico = _copia_segura(pico.mapa_navegacao.conteudo)
             return copia
         return croqui_pb2.MapaNavegacaoPico()
@@ -101,11 +104,7 @@ class NavegacaoController:
             for esc in setor_msg.escaladas:
                 uid_e = str(getattr(esc, "uid", "") or "").strip()
                 ramo = esc.WhichOneof("tipo")
-                nome_e = (
-                    str(getattr(getattr(esc, ramo), "nome", "") or "").strip()
-                    if ramo
-                    else ""
-                )
+                nome_e = str(getattr(getattr(esc, ramo), "nome", "") or "").strip() if ramo else ""
                 if uid_e:
                     saida.append((uid_e, nome_e or uid_e, "escalada"))
 
@@ -323,7 +322,9 @@ class NavegacaoController:
             tr.pontos.add(latitude=la, longitude=lo)
         del tr.precomputados.cotas_metros[:]
         _normalizar_trecho_e_precomputados(tr)
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Inserir nó em trecho de navegação")
+        self._aplicar_novo_mapa(
+            indice_pico, mapa, texto_comando="Inserir nó em trecho de navegação"
+        )
         return idx_novo
 
     def remover_vertice_trecho(
@@ -340,7 +341,9 @@ class NavegacaoController:
         del tr.pontos[indice_vertice]
         del tr.precomputados.cotas_metros[:]
         _normalizar_trecho_e_precomputados(tr)
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Remover nó de trecho de navegação")
+        self._aplicar_novo_mapa(
+            indice_pico, mapa, texto_comando="Remover nó de trecho de navegação"
+        )
 
     def dividir_trecho(
         self,
@@ -416,11 +419,7 @@ class NavegacaoController:
 
         idx_menor = min(indice_a, indice_b)
         idx_maior = max(indice_a, indice_b)
-        restantes = [
-            t
-            for idx, t in enumerate(mapa.trechos)
-            if idx not in (idx_menor, idx_maior)
-        ]
+        restantes = [t for idx, t in enumerate(mapa.trechos) if idx not in (idx_menor, idx_maior)]
         restantes.insert(idx_menor, fundido)
         del mapa.trechos[:]
         mapa.trechos.extend(restantes)
