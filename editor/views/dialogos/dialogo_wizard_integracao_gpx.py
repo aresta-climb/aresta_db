@@ -74,9 +74,7 @@ class DialogoWizardIntegracaoGpx(QDialog):
 
         conflitos = sum(
             1 for m in self.proposta.mapa_proposto.marcos if len(m.variantes_conflito) > 0
-        ) + sum(
-            1 for d in self.proposta.mapa_proposto.destinos if len(d.variantes_conflito) > 0
-        )
+        ) + sum(1 for d in self.proposta.mapa_proposto.destinos if len(d.variantes_conflito) > 0)
         self.rotulo_resumo = QLabel(
             f"Proposta: {len(self.proposta.indices_trechos_novos)} trecho(s) inédito(s) | "
             f"{len(self.proposta.arquivos_duplicados_ignorados)} arquivo(s) duplicado(s) ignorado(s) | "

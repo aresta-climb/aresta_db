@@ -116,11 +116,17 @@ def test_renderizar_pacote_visual_mapa_navegacao_com_e_sem_dados() -> None:
     # O ponto (-200803500, -443208000) é cruzado tanto pela curva mestra quanto por VIA_PAVIMENTADA
     # (longe da trilha diagonal): como estradas OSM ficam ACIMA das curvas, o pixel é branco da via!
     x_px = round(
-        ((-443208000 - env_sg["min_longitude_e7"]) / (env_sg["max_longitude_e7"] - env_sg["min_longitude_e7"]))
+        (
+            (-443208000 - env_sg["min_longitude_e7"])
+            / (env_sg["max_longitude_e7"] - env_sg["min_longitude_e7"])
+        )
         * 399
     )
     y_px = round(
-        ((env_sg["max_latitude_e7"] - (-200803500)) / (env_sg["max_latitude_e7"] - env_sg["min_latitude_e7"]))
+        (
+            (env_sg["max_latitude_e7"] - (-200803500))
+            / (env_sg["max_latitude_e7"] - env_sg["min_latitude_e7"])
+        )
         * 299
     )
     px_meio = img_sg.getpixel((x_px, y_px))

@@ -1609,9 +1609,7 @@ def test_widget_formulario_submensagem_coordenada_sem_botoes(qapp):
     node = ProtobufNode(name="Pico", message=pico, descriptor=pico.DESCRIPTOR)
     widget.form_padrao.load_node(node)
 
-    container_info = widget.form_padrao.field_containers.get(
-        (_get_id(pico), "localizacao")
-    )
+    container_info = widget.form_padrao.field_containers.get((_get_id(pico), "localizacao"))
     assert container_info is not None
     layout, container, desc, msg = container_info
 
@@ -6118,9 +6116,7 @@ def test_formulario_coordenada_edicao_apos_undo_poda_submensagem_sem_mensagem_or
     node_pico = ProtobufNode(name="Pico", message=pico, descriptor=pico.DESCRIPTOR)
     widget.form_padrao.load_node(node_pico)
 
-    container_info = widget.form_padrao.field_containers.get(
-        (_get_id(pico), "localizacao")
-    )
+    container_info = widget.form_padrao.field_containers.get((_get_id(pico), "localizacao"))
     assert container_info is not None
     _, container, _, _ = container_info
     widget_coord = container.findChild(WidgetMensagemCoordenada)

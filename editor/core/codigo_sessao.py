@@ -5,8 +5,10 @@
 
 import re
 
+from aresta_api.openapi.generated.python.previa import URL_SERVIDOR_PADRAO
+
 CARACTERES_BASE36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-DOMINIO_PREVIA_CANONICO = "https://previa.arestaclimb.com"
+DOMINIO_PREVIA_CANONICO: str = URL_SERVIDOR_PADRAO
 PREFIXO_PULL_REQUEST = "pr"
 _REGEX_CODIGO_PR = re.compile(r"^pr0*([1-9]\d*)$")
 

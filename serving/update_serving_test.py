@@ -657,4 +657,3 @@ def test_execute_aciona_purgar_vitrine_tags_com_slugs_afetados_no_full_e_delta(
     ):
         deployer.execute()
         mock_purgar_delta.assert_called_once_with(["alfa_pico", "beta_pico"])
-

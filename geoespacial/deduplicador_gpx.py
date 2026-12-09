@@ -565,9 +565,7 @@ def deduplicar_lote_gpx(
                     )
                     arestas.append(nova_ar)
                     for idx_s in range(len(pts_limpos_xy) - 1):
-                        _indexar_segmento_na_grade(
-                            pts_limpos_xy[idx_s], pts_limpos_xy[idx_s + 1]
-                        )
+                        _indexar_segmento_na_grade(pts_limpos_xy[idx_s], pts_limpos_xy[idx_s + 1])
             i = j
 
     # Constrói MapaNavegacaoPico proposto preservando estacionamentos/destinos/marcos existentes

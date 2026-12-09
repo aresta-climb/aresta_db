@@ -290,8 +290,7 @@ def calcular_precomputados_trecho_tobler(
     cotas_float: list[float] = []
     if amostrador_cota is not None:
         brutas = [
-            float(amostrador_cota(lat / 10_000_000.0, lon / 10_000_000.0))
-            for lat, lon in pontos_e7
+            float(amostrador_cota(lat / 10_000_000.0, lon / 10_000_000.0)) for lat, lon in pontos_e7
         ]
         # Filtro suave nos vértices internos mantendo cotas exatas nas extremidades
         cotas_float.append(brutas[0])

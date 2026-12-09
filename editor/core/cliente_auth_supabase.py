@@ -2,20 +2,32 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import os
+import re
 from typing import Any
 
 import requests
 
-_URL_SUPABASE_FALLBACK = "https://yzkhiaoqtxvvcyyuwmqg.supabase.co"
+from aresta_api.openapi.generated.python.perfil import (
+    ROTA_ATUALIZAR_USUARIO_AUTH,
+    ROTA_AUTORIZAR_OAUTH_AUTH,
+    ROTA_OBTER_USUARIO_AUTH,
+    ROTA_SOLICITAR_OTP_AUTH,
+    ROTA_TROCAR_TOKEN_AUTH,
+    ROTA_VERIFICAR_OTP_AUTH,
+    URL_SERVIDOR_PADRAO,
+    RequisicaoAtualizarUsuarioAuth,
+    RequisicaoOtpEmailAuth,
+    RequisicaoRefreshTokenAuth,
+    RequisicaoVerificarOtpEmailAuth,
+)
+
+_URL_SUPABASE_FALLBACK = URL_SERVIDOR_PADRAO
 _CHAVE_PUBLICA_FALLBACK = "sb_publishable_ZOrO8ix2EsWlSHEWrZr42A_JycWrAV3"
 
 _URL_SUPABASE_PADRAO = (os.getenv("ARESTA_SUPABASE_URL") or "").strip() or _URL_SUPABASE_FALLBACK
 _CHAVE_PUBLICA_PADRAO = (
     os.getenv("ARESTA_SUPABASE_PUBLISHABLE_KEY") or ""
 ).strip() or _CHAVE_PUBLICA_FALLBACK
-
-
-import re
 
 
 def traduzir_mensagem_erro_supabase(mensagem: str) -> str:
@@ -96,7 +108,7 @@ class ClienteAuthSupabase:
         Retorna a URL completa para início do fluxo OAuth com o GitHub via Supabase.
         """
         return (
-            f"{self.url_supabase}/auth/v1/authorize?"
+            f"{self.url_supabase}{ROTA_AUTORIZAR_OAUTH_AUTH}?"
             f"provider=github&scopes=read:user,user:email,public_repo&redirect_to={url_redirecionamento}"
         )
 
@@ -133,8 +145,8 @@ class ClienteAuthSupabase:
         """
         Envia uma solicitação de código OTP de 6 dígitos para o e-mail informado.
         """
-        url = f"{self.url_supabase}/auth/v1/otp"
-        payload = {"email": email.strip(), "create_user": True}
+        url = f"{self.url_supabase}{ROTA_SOLICITAR_OTP_AUTH}"
+        payload: RequisicaoOtpEmailAuth = {"email": email.strip(), "create_user": True}
 
         resposta = requests.post(
             url,
@@ -149,8 +161,8 @@ class ClienteAuthSupabase:
         """
         Valida o código OTP de 6 dígitos e retorna os dados de sessão (access_token, user, etc.).
         """
-        url = f"{self.url_supabase}/auth/v1/verify"
-        payload = {
+        url = f"{self.url_supabase}{ROTA_VERIFICAR_OTP_AUTH}"
+        payload: RequisicaoVerificarOtpEmailAuth = {
             "type": "email",
             "email": email.strip(),
             "token": token.strip(),
@@ -168,8 +180,8 @@ class ClienteAuthSupabase:
         """
         Atualiza o nome completo do autor nos metadados da conta do Supabase Auth.
         """
-        url = f"{self.url_supabase}/auth/v1/user"
-        payload = {"data": {"nome_completo": nome_completo.strip()}}
+        url = f"{self.url_supabase}{ROTA_ATUALIZAR_USUARIO_AUTH}"
+        payload: RequisicaoAtualizarUsuarioAuth = {"data": {"nome_completo": nome_completo.strip()}}
 
         resposta = requests.put(
             url,
@@ -184,8 +196,8 @@ class ClienteAuthSupabase:
         """
         Renova a sessão expirada do usuário utilizando o refresh_token.
         """
-        url = f"{self.url_supabase}/auth/v1/token?grant_type=refresh_token"
-        payload = {"refresh_token": token_atualizacao.strip()}
+        url = f"{self.url_supabase}{ROTA_TROCAR_TOKEN_AUTH}?grant_type=refresh_token"
+        payload: RequisicaoRefreshTokenAuth = {"refresh_token": token_atualizacao.strip()}
 
         resposta = requests.post(
             url,
@@ -199,7 +211,7 @@ class ClienteAuthSupabase:
         """
         Obtém os dados do usuário autenticado a partir do token JWT.
         """
-        url = f"{self.url_supabase}/auth/v1/user"
+        url = f"{self.url_supabase}{ROTA_OBTER_USUARIO_AUTH}"
         resposta = requests.get(
             url, headers=self._obter_cabecalhos(jwt=jwt), timeout=self.tempo_limite
         )

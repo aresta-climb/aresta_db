@@ -14,6 +14,7 @@ import html
 import qrcode
 
 from editor.core.codigo_sessao import (
+    DOMINIO_PREVIA_CANONICO,
     gerar_codigo_pull_request,
     obter_url_previa,
     obter_url_resumo_previa,
@@ -378,7 +379,7 @@ def renderizar_resumo_html(
     resumo: ResumoDiffPullRequest,
     numero_pr: int,
     url_base_serving: str = "https://serving.arestaclimb.com",
-    url_base_previa: str = "https://previa.arestaclimb.com",
+    url_base_previa: str = DOMINIO_PREVIA_CANONICO,
     commit_sha: str = "",
 ) -> str:
     """
@@ -779,7 +780,7 @@ def renderizar_resumo_html(
 def renderizar_comentario_pr_markdown(
     resumo: ResumoDiffPullRequest,
     numero_pr: int,
-    url_base_previa: str = "https://previa.arestaclimb.com",
+    url_base_previa: str = DOMINIO_PREVIA_CANONICO,
     url_base_serving: str = "https://serving.arestaclimb.com",
     publicado_no_r2: bool = True,
 ) -> str:

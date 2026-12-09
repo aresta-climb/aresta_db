@@ -900,9 +900,7 @@ def avaliar_nota_qualidade_croqui(
         uids_dest_validos = {
             d.alvo_uid.strip()
             for d in mapa_nav_pb.destinos
-            if d.alvo_uid.strip()
-            and d.localizacao.latitude != 0
-            and d.localizacao.longitude != 0
+            if d.alvo_uid.strip() and d.localizacao.latitude != 0 and d.localizacao.longitude != 0
         }
         rel_nav = validar_mapa_navegacao_pico(mapa_nav_pb)
         tem_trecho = any(len(tr.pontos) >= 2 for tr in mapa_nav_pb.trechos)

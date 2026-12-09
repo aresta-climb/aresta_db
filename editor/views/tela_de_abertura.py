@@ -746,10 +746,7 @@ class TelaDeAbertura(QWidget):
         self.container_auth_selecao.hide()
         self.container_auth_github.show()
 
-        url_auth = (
-            f"{self.cliente_auth.url_supabase}/auth/v1/authorize?"
-            f"provider=github&scopes=read:user,user:email,public_repo&redirect_to={url_callback}"
-        )
+        url_auth = self.cliente_auth.obter_url_autorizacao_github(url_callback)
         print(f"🐙 [OAuth GitHub] Servidor de callback escutando em: {url_callback}")
         print(f"🐙 [OAuth GitHub] Abrindo navegador: {url_auth}")
         QDesktopServices.openUrl(QUrl(url_auth))

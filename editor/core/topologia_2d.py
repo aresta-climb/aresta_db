@@ -243,8 +243,7 @@ def polilinha_intersecta_caixa_2d(
     if any(ponto_em_caixa_2d(pt, caixa) for pt in pontos):
         return True
     return any(
-        _segmento_recorta_caixa(pontos[i], pontos[i + 1], caixa)
-        for i in range(len(pontos) - 1)
+        _segmento_recorta_caixa(pontos[i], pontos[i + 1], caixa) for i in range(len(pontos) - 1)
     )
 
 
@@ -263,7 +262,9 @@ def extrair_alvos_snap_mapa_pois(
         if poi.HasField("linha"):
             pts_l = tuple(Ponto2D(float(n.x), float(n.y)) for n in poi.linha.conteudo.nos)
             if pts_l:
-                alvos.append(AlvoSnap2D(id_alvo=uid, pontos=pts_l, eh_polilinha=True, rotulo=rotulo))
+                alvos.append(
+                    AlvoSnap2D(id_alvo=uid, pontos=pts_l, eh_polilinha=True, rotulo=rotulo)
+                )
         elif poi.HasField("circulo"):
             alvos.append(
                 AlvoSnap2D(

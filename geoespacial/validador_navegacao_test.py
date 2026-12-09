@@ -108,4 +108,3 @@ def test_validador_conectividade_direcional_rapel_conflitos_e_pontas_proximas() 
 
     rel_meio = validar_mapa_navegacao_pico(mapa_meio, uids_entidades_esperadas=["uid_meio"])
     assert rel_meio.saudavel is True
-

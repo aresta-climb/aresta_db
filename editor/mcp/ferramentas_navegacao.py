@@ -62,8 +62,7 @@ def registrar_ferramentas_navegacao(
 
         mapa_atual = nav_ctrl.obter_mapa_navegacao(indice_pico)
         entidades = [
-            (uid, nome)
-            for uid, nome, _tipo in nav_ctrl.listar_entidades_catalogo_pico(indice_pico)
+            (uid, nome) for uid, nome, _tipo in nav_ctrl.listar_entidades_catalogo_pico(indice_pico)
         ]
         proposta = deduplicar_lote_gpx(
             entradas,
@@ -73,9 +72,7 @@ def registrar_ferramentas_navegacao(
         nav_ctrl.integrar_mapa_proposto(indice_pico, proposta.mapa_proposto)
         conflitos = sum(
             1 for m in proposta.mapa_proposto.marcos if len(m.variantes_conflito) > 0
-        ) + sum(
-            1 for d in proposta.mapa_proposto.destinos if len(d.variantes_conflito) > 0
-        )
+        ) + sum(1 for d in proposta.mapa_proposto.destinos if len(d.variantes_conflito) > 0)
         return {
             "indice_pico": indice_pico,
             "trechos_total": len(proposta.mapa_proposto.trechos),

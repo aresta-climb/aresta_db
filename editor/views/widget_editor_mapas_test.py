@@ -6930,9 +6930,7 @@ def test_snap_magnetico_em_pois_discretos_e_suspensao_com_alt(qapp, tmp_path):
         croqui_model=model,
         croqui_controller=controller,
     )
-    proxy_mapa = (
-        model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    )
+    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     cena = widget.visualizador.scene()
@@ -6976,4 +6974,3 @@ def test_snap_magnetico_em_pois_discretos_e_suspensao_com_alt(qapp, tmp_path):
     item_circ.setPos(156, 145)
     assert (item_circ.x(), item_circ.y()) == (156.0, 145.0)
     item_circ._arrastando_mouse = False
-

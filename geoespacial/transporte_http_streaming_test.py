@@ -24,7 +24,7 @@ from geoespacial.transporte_http_streaming_fake import (
 
 def test_descompressao_streaming_multiplos_blocos_todos_formatos() -> None:
     """Valida leitura em blocos e descompressão de zstd, br, gzip, deflate e identity."""
-    carga_original = (b"linha_topografica_srtm_osm_" * 6000)
+    carga_original = b"linha_topografica_srtm_osm_" * 6000
     variantes = [
         ("zstd", zstandard.ZstdCompressor().compress(carga_original)),
         ("br", brotli.compress(carga_original)),

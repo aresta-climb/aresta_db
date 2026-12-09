@@ -137,9 +137,7 @@ def test_decluttering_rotulos_por_prioridade_forcar_visivel_e_truncamento() -> N
         caixa_rotulo_px=QRectF(314, 294, 80, 18),
     )
 
-    visiveis = resolver_visibilidade_rotulos_sem_colisao(
-        [c_marco_colidente, c_destino, c_afastado]
-    )
+    visiveis = resolver_visibilidade_rotulos_sem_colisao([c_marco_colidente, c_destino, c_afastado])
     assert visiveis == {"dest:0", "dest:1"}
 
     c_marco_hover = CandidatoRotuloTela(

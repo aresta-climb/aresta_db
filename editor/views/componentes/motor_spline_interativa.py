@@ -198,9 +198,7 @@ class RascunhoSplineAoVivo:
         alca.setPen(pen_a)
         alca.setBrush(QBrush(self._cor_traco))
         if self._cosmetico:
-            alca.setFlag(
-                QGraphicsEllipseItem.GraphicsItemFlag.ItemIgnoresTransformations, True
-            )
+            alca.setFlag(QGraphicsEllipseItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
         alca.setZValue(self._z_value + 2.0)
         self._cena.addItem(alca)
         self._alcas.append(alca)
