@@ -21,8 +21,15 @@ def mock_cliente_auth():
         "user": {
             "id": "uuid-123",
             "email": "escalador@arestaclimb.com",
-            "user_metadata": {"nome_completo": "Renato Utsch"},
+            "user_metadata": {"autor_nome_publico": "Renato Utsch"},
         },
+    }
+    cliente.consultar_perfil_publico.return_value = {
+        "user_id": "uuid-123",
+        "autor_id_publico": "x8siJek3FiG3aB",
+        "autor_nome_publico": "Renato Utsch",
+        "avatar_url": None,
+        "clube_associacao": None,
     }
     return cliente
 
@@ -642,19 +649,25 @@ def test_tela_abertura_ao_erro_validar_otp(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_validar_otp_solicita_nome_completo_quando_incompleto(
-    qtbot, mock_cliente_auth
-):
-    """Valida fluxo em que OTP tem sucesso mas exige diálogo de perfil do autor."""
+def test_tela_abertura_validar_otp_primeiro_login_solicita_perfil_publico(qtbot, mock_cliente_auth):
+    """Valida fluxo de 1º login via OTP (sem linha em public.perfis) abrindo DialogoPerfilAutor."""
     from PySide6.QtWidgets import QDialog
 
+    mock_cliente_auth.consultar_perfil_publico.return_value = None
+    mock_cliente_auth.salvar_perfil_publico.return_value = {
+        "user_id": "uuid-abc",
+        "autor_id_publico": "x8siJek3FiG3aB",
+        "autor_nome_publico": "Tonico",
+        "avatar_url": None,
+        "clube_associacao": "FEMERJ",
+    }
     mock_cliente_auth.verificar_codigo_otp.return_value = {
         "access_token": "jwt-abc",
         "refresh_token": "refresh-abc",
         "user": {
             "id": "uuid-abc",
             "email": "escalador@arestaclimb.com",
-            "user_metadata": {"nome_completo": "Renato"},
+            "user_metadata": {},
         },
     }
     abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
@@ -667,27 +680,32 @@ def test_tela_abertura_validar_otp_solicita_nome_completo_quando_incompleto(
     ):
         mock_instancia = mock_dialogo_cls.return_value
         mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_completo.return_value = "Renato Utsch"
+        mock_instancia.obter_nome_publico.return_value = "Tonico"
+        mock_instancia.obter_clube_associacao.return_value = "FEMERJ"
+        mock_instancia.obter_bytes_avatar_webp.return_value = None
+        mock_instancia.deseja_remover_avatar.return_value = False
 
         abertura._ao_sucesso_validar_otp(mock_cliente_auth.verificar_codigo_otp.return_value)
 
     sessao = bloqueador.args[0]
-    assert sessao.nome_completo == "Renato Utsch"
-    mock_cliente_auth.atualizar_nome_autor.assert_called_once_with("jwt-abc", "Renato Utsch")
+    assert sessao.nome_completo == "Tonico"
+    assert sessao.clube_associacao == "FEMERJ"
+    mock_cliente_auth.salvar_perfil_publico.assert_called_once()
     abertura.close()
 
 
 def test_tela_abertura_validar_otp_dialogo_perfil_rejeitado_cancela(qtbot, mock_cliente_auth):
-    """Valida que se o diálogo de perfil for cancelado, a validação de OTP é abortada."""
+    """Valida que se o diálogo de perfil for cancelado no 1º login, a validação de OTP é abortada."""
     from PySide6.QtWidgets import QDialog
 
+    mock_cliente_auth.consultar_perfil_publico.return_value = None
     dados = {
         "access_token": "jwt-abc",
         "refresh_token": "refresh-abc",
         "user": {
             "id": "uuid-abc",
             "email": "escalador@arestaclimb.com",
-            "user_metadata": {"nome_completo": "ApenasNome"},
+            "user_metadata": {},
         },
     }
     abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
@@ -698,22 +716,23 @@ def test_tela_abertura_validar_otp_dialogo_perfil_rejeitado_cancela(qtbot, mock_
         mock_instancia.exec.return_value = QDialog.DialogCode.Rejected
         abertura._ao_sucesso_validar_otp(dados)
 
-    mock_cliente_auth.atualizar_nome_autor.assert_not_called()
+    mock_cliente_auth.salvar_perfil_publico.assert_not_called()
     abertura.close()
 
 
-def test_tela_abertura_validar_otp_trata_excecao_ao_atualizar_nome(qtbot, mock_cliente_auth):
-    """Valida que falha no Supabase ao persistir nome completo não aborta a sessão."""
+def test_tela_abertura_validar_otp_trata_excecao_ao_salvar_perfil(qtbot, mock_cliente_auth):
+    """Valida que falha transitória ao persistir public.perfis é registrada em log sem crash."""
     from PySide6.QtWidgets import QDialog
 
-    mock_cliente_auth.atualizar_nome_autor.side_effect = RuntimeError("Erro Supabase")
+    mock_cliente_auth.consultar_perfil_publico.side_effect = RuntimeError("Erro PostgREST")
+    mock_cliente_auth.salvar_perfil_publico.side_effect = RuntimeError("Erro Supabase")
     dados = {
         "access_token": "jwt-abc",
         "refresh_token": "refresh-abc",
         "user": {
             "id": "uuid-abc",
             "email": "escalador@arestaclimb.com",
-            "user_metadata": {"nome_completo": ""},
+            "user_metadata": {},
         },
     }
     abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
@@ -725,11 +744,14 @@ def test_tela_abertura_validar_otp_trata_excecao_ao_atualizar_nome(qtbot, mock_c
     ):
         mock_instancia = mock_dialogo_cls.return_value
         mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_completo.return_value = "Renato Utsch"
+        mock_instancia.obter_nome_publico.return_value = "Tonico"
+        mock_instancia.obter_clube_associacao.return_value = None
+        mock_instancia.obter_bytes_avatar_webp.return_value = None
+        mock_instancia.deseja_remover_avatar.return_value = False
 
         abertura._ao_sucesso_validar_otp(dados)
 
-    assert bloqueador.args[0].nome_completo == "Renato Utsch"
+    assert bloqueador.args[0].nome_completo == "Tonico"
     abertura.close()
 
 
@@ -744,11 +766,19 @@ def test_tela_abertura_receber_tokens_github_vazio_ou_tipo_invalido(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_receber_tokens_github_sucesso_com_nome_completo(qtbot, mock_cliente_auth):
-    """Valida login bem-sucedido com GitHub quando o perfil já contém nome completo."""
+def test_tela_abertura_receber_tokens_github_sucesso_com_perfil_existente(qtbot, mock_cliente_auth):
+    """Valida login GitHub quando public.perfis já existe (mesmo com nome de 1 palavra)."""
     mock_cliente_auth.obter_usuario_atual.return_value = {
+        "id": "uuid-gh-1",
         "email": "github@arestaclimb.com",
-        "user_metadata": {"nome_completo": "Renato Utsch"},
+        "user_metadata": {},
+    }
+    mock_cliente_auth.consultar_perfil_publico.return_value = {
+        "user_id": "uuid-gh-1",
+        "autor_id_publico": "x8siJek3FiG3aB",
+        "autor_nome_publico": "Tonico",
+        "avatar_url": None,
+        "clube_associacao": "FEMERJ",
     }
     abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
     qtbot.addWidget(abertura)
@@ -764,18 +794,32 @@ def test_tela_abertura_receber_tokens_github_sucesso_com_nome_completo(qtbot, mo
 
     sessao = bloqueador.args[0]
     assert sessao.email == "github@arestaclimb.com"
-    assert sessao.nome_completo == "Renato Utsch"
+    assert sessao.nome_completo == "Tonico"
     assert sessao.token_github == "gh-pat-123"
     abertura.close()
 
 
-def test_tela_abertura_receber_tokens_github_sucesso_com_dialogo_perfil(qtbot, mock_cliente_auth):
-    """Valida login GitHub que solicita nome completo via diálogo de perfil."""
+def test_tela_abertura_receber_tokens_github_primeiro_login_pre_preenche_oauth(
+    qtbot, mock_cliente_auth
+):
+    """Valida 1º login GitHub pré-preenchendo nome e avatar do provedor OAuth no DialogoPerfilAutor."""
     from PySide6.QtWidgets import QDialog
 
+    mock_cliente_auth.consultar_perfil_publico.return_value = None
     mock_cliente_auth.obter_usuario_atual.return_value = {
+        "id": "uuid-gh-2",
         "email": "github@arestaclimb.com",
-        "user_metadata": {"full_name": "Renato"},
+        "user_metadata": {
+            "full_name": "Tonico GitHub",
+            "avatar_url": "https://avatars.githubusercontent.com/u/1",
+        },
+    }
+    mock_cliente_auth.salvar_perfil_publico.return_value = {
+        "user_id": "uuid-gh-2",
+        "autor_id_publico": "x8siJek3FiG3aB",
+        "autor_nome_publico": "Tonico",
+        "avatar_url": "https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp",
+        "clube_associacao": None,
     }
     abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
     qtbot.addWidget(abertura)
@@ -791,27 +835,37 @@ def test_tela_abertura_receber_tokens_github_sucesso_com_dialogo_perfil(qtbot, m
     ):
         mock_instancia = mock_dialogo_cls.return_value
         mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_completo.return_value = "Renato Utsch"
+        mock_instancia.obter_nome_publico.return_value = "Tonico"
+        mock_instancia.obter_clube_associacao.return_value = None
+        mock_instancia.obter_bytes_avatar_webp.return_value = None
+        mock_instancia.deseja_remover_avatar.return_value = False
 
         abertura._ao_receber_tokens_github(tokens)
 
     sessao = bloqueador.args[0]
-    assert sessao.nome_completo == "Renato Utsch"
-    mock_cliente_auth.atualizar_nome_autor.assert_called_once_with("gh-jwt-456", "Renato Utsch")
+    assert sessao.nome_completo == "Tonico"
+    assert mock_dialogo_cls.call_args.kwargs["nome_sugerido"] == "Tonico GitHub"
+    assert (
+        mock_dialogo_cls.call_args.kwargs["avatar_url_atual"]
+        == "https://avatars.githubusercontent.com/u/1"
+    )
+    mock_cliente_auth.salvar_perfil_publico.assert_called_once()
     abertura.close()
 
 
-def test_tela_abertura_receber_tokens_github_trata_excecao_ao_atualizar_nome(
+def test_tela_abertura_receber_tokens_github_trata_excecao_ao_salvar_perfil(
     qtbot, mock_cliente_auth
 ):
-    """Valida que falha no Supabase ao atualizar nome do autor no GitHub é tratada graciosamente."""
+    """Valida que falha no Supabase ao salvar perfil no GitHub é registrada sem crash."""
     from PySide6.QtWidgets import QDialog
 
+    mock_cliente_auth.consultar_perfil_publico.return_value = None
     mock_cliente_auth.obter_usuario_atual.return_value = {
+        "id": "uuid-gh-3",
         "email": "github@arestaclimb.com",
         "user_metadata": {"full_name": "Renato"},
     }
-    mock_cliente_auth.atualizar_nome_autor.side_effect = RuntimeError("Erro Supabase")
+    mock_cliente_auth.salvar_perfil_publico.side_effect = RuntimeError("Erro Supabase")
     abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
     qtbot.addWidget(abertura)
 
@@ -823,12 +877,15 @@ def test_tela_abertura_receber_tokens_github_trata_excecao_ao_atualizar_nome(
     ):
         mock_instancia = mock_dialogo_cls.return_value
         mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_completo.return_value = "Renato Utsch"
+        mock_instancia.obter_nome_publico.return_value = "Tonico"
+        mock_instancia.obter_clube_associacao.return_value = None
+        mock_instancia.obter_bytes_avatar_webp.return_value = None
+        mock_instancia.deseja_remover_avatar.return_value = False
 
         abertura._ao_receber_tokens_github(tokens)
 
     sessao = bloqueador.args[0]
-    assert sessao.nome_completo == "Renato Utsch"
+    assert sessao.nome_completo == "Tonico"
     abertura.close()
 
 
@@ -836,7 +893,9 @@ def test_tela_abertura_receber_tokens_github_dialogo_perfil_cancelado(qtbot, moc
     """Valida cancelamento do login GitHub quando usuário rejeita o diálogo de perfil."""
     from PySide6.QtWidgets import QDialog
 
+    mock_cliente_auth.consultar_perfil_publico.return_value = None
     mock_cliente_auth.obter_usuario_atual.return_value = {
+        "id": "uuid-gh-4",
         "email": "github@arestaclimb.com",
         "user_metadata": {},
     }
@@ -858,6 +917,7 @@ def test_tela_abertura_receber_tokens_github_trata_excecao_obter_usuario(qtbot, 
     """Valida que exceção ao obter usuário do Supabase no login GitHub é capturada sem crash."""
     from PySide6.QtWidgets import QDialog
 
+    mock_cliente_auth.consultar_perfil_publico.return_value = None
     mock_cliente_auth.obter_usuario_atual.side_effect = RuntimeError("Erro Supabase")
     abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
     qtbot.addWidget(abertura)
@@ -870,7 +930,10 @@ def test_tela_abertura_receber_tokens_github_trata_excecao_obter_usuario(qtbot, 
     ):
         mock_instancia = mock_dialogo_cls.return_value
         mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_completo.return_value = "Renato Utsch"
+        mock_instancia.obter_nome_publico.return_value = "Tonico"
+        mock_instancia.obter_clube_associacao.return_value = None
+        mock_instancia.obter_bytes_avatar_webp.return_value = None
+        mock_instancia.deseja_remover_avatar.return_value = False
 
         abertura._ao_receber_tokens_github(tokens)
     abertura.close()

@@ -695,6 +695,94 @@ class TelaDeAbertura(QWidget):
         self._tarefa_validar.erro.connect(self._ao_erro_validar_otp)
         self._tarefa_validar.start()
 
+    def _reconciliar_perfil_login(
+        self,
+        jwt: str,
+        usuario: dict[str, Any],
+        sugerir_de_oauth: bool,
+    ) -> tuple[str, str, str | None, str | None] | None:
+        """
+        Consulta `public.perfis` para usuários recorrentes ou abre `DialogoPerfilAutor` no 1º login
+        (pré-preenchendo nome e foto de provedores OAuth, ou vazio no Magic Code por e-mail).
+        """
+        from editor.core.registro_log import obter_logger
+
+        logger = obter_logger(__name__)
+        user_id = str(usuario.get("id") or "").strip() if isinstance(usuario, dict) else ""
+        metadados = usuario.get("user_metadata", {}) if isinstance(usuario, dict) else {}
+        if not isinstance(metadados, dict):
+            metadados = {}
+
+        if user_id and jwt:
+            try:
+                perfil_existente = self.cliente_auth.consultar_perfil_publico(jwt, user_id)
+                if (
+                    isinstance(perfil_existente, dict)
+                    and str(perfil_existente.get("autor_nome_publico") or "").strip()
+                ):
+                    return (
+                        str(perfil_existente["autor_nome_publico"]).strip(),
+                        str(perfil_existente.get("autor_id_publico") or ""),
+                        perfil_existente.get("avatar_url"),
+                        perfil_existente.get("clube_associacao"),
+                    )
+            except Exception as exc:
+                logger.warning("Falha ao consultar public.perfis no login: %s", exc)
+
+        nome_sugerido = ""
+        avatar_sugerido: str | None = None
+        if sugerir_de_oauth:
+            nome_sugerido = str(
+                metadados.get("autor_nome_publico")
+                or metadados.get("full_name")
+                or metadados.get("name")
+                or ""
+            ).strip()
+            avatar_bruto = str(
+                metadados.get("avatar_url") or metadados.get("picture") or ""
+            ).strip()
+            avatar_sugerido = avatar_bruto or None
+
+        clube_sugerido_bruto = str(metadados.get("clube_associacao") or "").strip()
+        clube_sugerido = clube_sugerido_bruto or None
+
+        dialogo_perfil = DialogoPerfilAutor(
+            nome_sugerido=nome_sugerido,
+            clube_atual=clube_sugerido,
+            avatar_url_atual=avatar_sugerido,
+            modo_edicao=False,
+            parent=self,
+        )
+        if dialogo_perfil.exec() != QDialog.DialogCode.Accepted:
+            return None
+
+        nome_escolhido = dialogo_perfil.obter_nome_publico()
+        clube_escolhido = dialogo_perfil.obter_clube_associacao()
+        bytes_avatar = dialogo_perfil.obter_bytes_avatar_webp()
+        remover_avatar = dialogo_perfil.deseja_remover_avatar()
+        autor_id_salvo = ""
+        avatar_final = None if remover_avatar else avatar_sugerido
+
+        try:
+            salvo = self.cliente_auth.salvar_perfil_publico(
+                jwt=jwt,
+                user_id=user_id or "usr_local",
+                autor_nome_publico=nome_escolhido,
+                clube_associacao=clube_escolhido,
+                bytes_avatar_webp=bytes_avatar,
+                avatar_url_atual=avatar_sugerido,
+                remover_avatar=remover_avatar,
+            )
+            if isinstance(salvo, dict):
+                nome_escolhido = str(salvo.get("autor_nome_publico") or nome_escolhido)
+                autor_id_salvo = str(salvo.get("autor_id_publico") or "")
+                avatar_final = salvo.get("avatar_url")
+                clube_escolhido = salvo.get("clube_associacao")
+        except Exception as exc:
+            logger.warning("Falha ao salvar perfil público em public.perfis no login: %s", exc)
+
+        return (nome_escolhido, autor_id_salvo, avatar_final, clube_escolhido)
+
     def _ao_sucesso_validar_otp(self, dados: Any) -> None:
         self.btn_validar_codigo.setEnabled(True)
         self.btn_validar_codigo.setText("Validar e Entrar")
@@ -702,31 +790,25 @@ class TelaDeAbertura(QWidget):
         jwt = dados.get("access_token", "") if isinstance(dados, dict) else ""
         refresh_token = dados.get("refresh_token", "") if isinstance(dados, dict) else ""
         usuario = dados.get("user", {}) if isinstance(dados, dict) else {}
-        metadados = usuario.get("user_metadata", {}) if isinstance(usuario, dict) else {}
-        nome_completo = metadados.get("nome_completo", "") if isinstance(metadados, dict) else ""
+        if not isinstance(usuario, dict):
+            usuario = {}
 
-        if not nome_completo or len(nome_completo.split()) < 2:
-            dialogo_perfil = DialogoPerfilAutor(nome_sugerido=nome_completo, parent=self)
-            if dialogo_perfil.exec() == QDialog.DialogCode.Accepted:
-                nome_completo = dialogo_perfil.obter_nome_completo()
-                try:
-                    self.cliente_auth.atualizar_nome_autor(jwt, nome_completo)
-                except Exception:
-                    pass
-            else:
-                return
+        reconciliado = self._reconciliar_perfil_login(jwt, usuario, sugerir_de_oauth=False)
+        if reconciliado is None:
+            return
+        nome_publico, autor_id_publico, avatar_url, clube_associacao = reconciliado
 
-        email_user = (
-            usuario.get("email", self._email_atual)
-            if isinstance(usuario, dict)
-            else self._email_atual
-        )
+        email_user = usuario.get("email", self._email_atual)
         sessao = SessaoUsuario(
             email=email_user,
-            nome_completo=nome_completo,
+            nome_completo=nome_publico,
             jwt_supabase=jwt,
             token_atualizacao=refresh_token,
             token_github=None,
+            user_id=str(usuario.get("id") or ""),
+            autor_id_publico=autor_id_publico,
+            avatar_url=avatar_url,
+            clube_associacao=clube_associacao,
         )
         self._finalizar_login(sessao)
 
@@ -773,48 +855,33 @@ class TelaDeAbertura(QWidget):
         refresh_token = str(tokens.get("refresh_token", ""))
         token_github = tokens.get("provider_token")
 
-        print("👤 [OAuth GitHub] Processando tokens recebidos...")
-        metadados: dict[str, Any] = {}
+        usuario: dict[str, Any] = {}
         email = ""
         try:
-            usuario = self.cliente_auth.obter_usuario_atual(jwt)
-            metadados = usuario.get("user_metadata", {}) if isinstance(usuario, dict) else {}
-            email = usuario.get("email", "") if isinstance(usuario, dict) else ""
-            print(f"👤 [OAuth GitHub] Usuário obtido: {email}")
+            obtido = self.cliente_auth.obter_usuario_atual(jwt)
+            if isinstance(obtido, dict):
+                usuario = obtido
+                email = str(usuario.get("email", ""))
         except Exception as e:
             print(f"⚠️ [OAuth GitHub] Falha ao obter usuário atual: {e}")
 
-        nome_sugerido = str(
-            metadados.get("nome_completo")
-            or metadados.get("full_name")
-            or metadados.get("name")
-            or ""
-        )
-        print(f"👤 [OAuth GitHub] Nome sugerido: '{nome_sugerido}'")
-
-        if not nome_sugerido or len(nome_sugerido.split()) < 2:
-            print("👤 [OAuth GitHub] Solicitando nome completo via diálogo de perfil...")
-            dialogo_perfil = DialogoPerfilAutor(nome_sugerido=nome_sugerido, parent=self)
-            if dialogo_perfil.exec() == QDialog.DialogCode.Accepted:
-                nome_sugerido = dialogo_perfil.obter_nome_completo()
-                print(f"👤 [OAuth GitHub] Nome completo preenchido: '{nome_sugerido}'")
-                try:
-                    self.cliente_auth.atualizar_nome_autor(jwt, nome_sugerido)
-                except Exception as e:
-                    print(f"⚠️ [OAuth GitHub] Falha ao atualizar nome no Supabase: {e}")
-            else:
-                print("⚠️ [OAuth GitHub] Diálogo de perfil cancelado pelo usuário.")
-                self.voltar_para_selecao()
-                return
+        reconciliado = self._reconciliar_perfil_login(jwt, usuario, sugerir_de_oauth=True)
+        if reconciliado is None:
+            self.voltar_para_selecao()
+            return
+        nome_publico, autor_id_publico, avatar_url, clube_associacao = reconciliado
 
         sessao = SessaoUsuario(
             email=email,
-            nome_completo=nome_sugerido,
+            nome_completo=nome_publico,
             jwt_supabase=jwt,
             token_atualizacao=refresh_token,
             token_github=token_github,
+            user_id=str(usuario.get("id") or ""),
+            autor_id_publico=autor_id_publico,
+            avatar_url=avatar_url,
+            clube_associacao=clube_associacao,
         )
-        print(f"💾 [OAuth GitHub] Finalizando login para {nome_sugerido} ({email})...")
         self._finalizar_login(sessao)
 
     def cancelar_login_github(self) -> None:

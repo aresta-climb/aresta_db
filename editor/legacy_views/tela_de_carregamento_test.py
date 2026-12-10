@@ -403,8 +403,9 @@ def test_tela_de_carregamento_alterar_nome_usuario(qtbot):
     gerenciador_sessao = GerenciadorSessaoFake(sessao_inicial=sessao_inicial)
     cliente_auth = ClienteAuthSupabaseFake()
     cliente_auth.usuarios_por_jwt["jwt_fake_1"] = {
+        "id": "usr_fake_1",
         "email": "renato@exemplo.com",
-        "user_metadata": {"nome_completo": "Renato Antigo"},
+        "user_metadata": {"autor_nome_publico": "Renato Antigo"},
     }
 
     tela = TelaDeCarregamento(
@@ -419,20 +420,20 @@ def test_tela_de_carregamento_alterar_nome_usuario(qtbot):
 
     def _preencher_novo_nome(modal: QWidget) -> None:
         assert isinstance(modal, DialogoPerfilAutor)
-        modal.edit_nome.setText("Renato Novo")
+        modal.edit_nome.setText("Tonico")
         modal.confirmar_e_fechar()
 
     _interagir_com_modal_ativo(tela, _preencher_novo_nome)
     qtbot.mouseClick(tela.btn_alterar_nome, Qt.MouseButton.LeftButton)
 
-    assert tela.usuario == "Renato Novo"
-    assert "Renato Novo" in tela.label_usuario_logado.text()
+    assert tela.usuario == "Tonico"
+    assert "Tonico" in tela.label_usuario_logado.text()
     sessao_salva = gerenciador_sessao.obter_sessao()
     assert sessao_salva is not None
-    assert sessao_salva.nome_completo == "Renato Novo"
+    assert sessao_salva.nome_completo == "Tonico"
     assert (
-        cliente_auth.usuarios_por_jwt["jwt_fake_1"]["user_metadata"]["nome_completo"]
-        == "Renato Novo"
+        cliente_auth.usuarios_por_jwt["jwt_fake_1"]["user_metadata"]["autor_nome_publico"]
+        == "Tonico"
     )
 
 

@@ -228,8 +228,8 @@ class MotorRoboCaoticoQt:
     def _interagir_e_fechar_dialogo_generico(self, dialogo: QDialog) -> None:
         nome_cls = type(dialogo).__name__
         if nome_cls == "DialogoPerfilAutor":
-            for edit in dialogo.findChildren(QLineEdit):
-                edit.setText("Escalador Caótico Silva")
+            if hasattr(dialogo, "edit_nome"):
+                dialogo.edit_nome.setText("Escalador Caótico")
             dialogo.accept()
             return
 

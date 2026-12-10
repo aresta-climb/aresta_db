@@ -50,6 +50,10 @@ class SessaoUsuario:
     jwt_supabase: str
     token_atualizacao: str
     token_github: str | None = None
+    user_id: str = ""
+    autor_id_publico: str = ""
+    avatar_url: str | None = None
+    clube_associacao: str | None = None
 
     @property
     def eh_mantenedor(self) -> bool:
@@ -63,12 +67,17 @@ class SessaoUsuario:
     @classmethod
     def de_dicionario(cls, dados: dict[str, Any]) -> "SessaoUsuario":
         """Reconstrói uma instância de SessaoUsuario a partir de um dicionário."""
+        nome = str(dados.get("autor_nome_publico") or dados.get("nome_completo") or "")
         return cls(
-            email=dados.get("email", ""),
-            nome_completo=dados.get("nome_completo", ""),
-            jwt_supabase=dados.get("jwt_supabase", ""),
-            token_atualizacao=dados.get("token_atualizacao", ""),
+            email=str(dados.get("email", "")),
+            nome_completo=nome,
+            jwt_supabase=str(dados.get("jwt_supabase", "")),
+            token_atualizacao=str(dados.get("token_atualizacao", "")),
             token_github=dados.get("token_github"),
+            user_id=str(dados.get("user_id", "")),
+            autor_id_publico=str(dados.get("autor_id_publico", "")),
+            avatar_url=dados.get("avatar_url"),
+            clube_associacao=dados.get("clube_associacao"),
         )
 
 

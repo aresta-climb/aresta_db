@@ -45,6 +45,7 @@ TRECHOS_ROTAS_E_HOSTS_PROIBIDOS: tuple[str, ...] = (
     "/functions/v1/",
     "/auth/v1/",
     "/storage/v1/",
+    "/api/v1/perfil/",
 )
 
 

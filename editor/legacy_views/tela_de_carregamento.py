@@ -532,28 +532,68 @@ class TelaDeCarregamento(QDialog):
             self.garantir_servidor_mcp(iniciar_rede=False)
 
     def ao_clicar_alterar_nome(self) -> None:
-        """Abre o diálogo de identificação do autor para renomear e persiste a alteração."""
+        """Abre o diálogo unificado de edição de perfil público e sincroniza com public.perfis / R2."""
         from editor.core.cliente_auth_supabase import ClienteAuthSupabase
         from editor.core.gerenciador_sessao import GerenciadorSessao
+        from editor.core.registro_log import obter_logger
         from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
 
-        dialogo = DialogoPerfilAutor(nome_sugerido=self.usuario, parent=self)
+        logger = obter_logger(__name__)
+        gerenciador = self.gerenciador_sessao or GerenciadorSessao()
+        sessao = gerenciador.obter_sessao()
+
+        clube_atual = sessao.clube_associacao if sessao else None
+        avatar_atual = sessao.avatar_url if sessao else None
+
+        dialogo = DialogoPerfilAutor(
+            nome_sugerido=self.usuario,
+            clube_atual=clube_atual,
+            avatar_url_atual=avatar_atual,
+            modo_edicao=True,
+            parent=self,
+        )
         if dialogo.exec() == QDialog.DialogCode.Accepted:
-            novo_nome = dialogo.obter_nome_completo()
+            novo_nome = dialogo.obter_nome_publico()
+            novo_clube = dialogo.obter_clube_associacao()
+            bytes_avatar = dialogo.obter_bytes_avatar_webp()
+            remover_avatar = dialogo.deseja_remover_avatar()
+
             self.usuario = novo_nome
             self.label_usuario_logado.setText(f"👤 Conectado como: <b>{novo_nome}</b>")
 
-            gerenciador = self.gerenciador_sessao or GerenciadorSessao()
-            sessao = gerenciador.obter_sessao()
             if sessao:
                 sessao.nome_completo = novo_nome
-                gerenciador.salvar_sessao(sessao)
+                sessao.clube_associacao = novo_clube
+                if remover_avatar:
+                    sessao.avatar_url = None
+
                 if sessao.jwt_supabase and sessao.jwt_supabase != "legado":
                     try:
                         cliente_auth = self.cliente_auth or ClienteAuthSupabase()
-                        cliente_auth.atualizar_nome_autor(sessao.jwt_supabase, novo_nome)
-                    except Exception:
-                        pass
+                        uid = sessao.user_id
+                        if not uid:
+                            dados_usr = cliente_auth.obter_usuario_atual(sessao.jwt_supabase)
+                            uid = str(dados_usr.get("id") or "usr_local")
+                        salvo = cliente_auth.salvar_perfil_publico(
+                            jwt=sessao.jwt_supabase,
+                            user_id=uid,
+                            autor_id_publico=sessao.autor_id_publico or None,
+                            autor_nome_publico=novo_nome,
+                            clube_associacao=novo_clube,
+                            bytes_avatar_webp=bytes_avatar,
+                            avatar_url_atual=sessao.avatar_url,
+                            remover_avatar=remover_avatar,
+                        )
+                        sessao.user_id = salvo["user_id"]
+                        sessao.autor_id_publico = salvo["autor_id_publico"]
+                        sessao.avatar_url = salvo["avatar_url"]
+                        sessao.clube_associacao = salvo["clube_associacao"]
+                    except Exception as exc:
+                        logger.warning(
+                            "Não foi possível sincronizar perfil público com o servidor (modo offline): %s",
+                            exc,
+                        )
+                gerenciador.salvar_sessao(sessao)
 
     def ao_clicar_desconectar(self) -> None:
         """Confirma a saída e limpa os tokens/sessão salvos localmente."""
