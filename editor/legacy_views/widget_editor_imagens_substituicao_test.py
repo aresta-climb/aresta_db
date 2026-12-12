@@ -138,9 +138,8 @@ class TestWidgetEditorImagensSubstituicao:
         assert widget.btn_abrir_no_editor_mapas.text() == "Abrir no Editor de Mapas"
 
     def test_botao_abrir_no_editor_mapas_habilitado_apenas_para_mapas(self, qtbot, tmp_path):
-        croqui = croqui_pb2.Croqui()
-        pico = croqui.picos.add(nome="Pico 1")
-        sg = pico.setores_ou_grupos.add()
+        croqui = croqui_pb2.Croqui(nome="Croqui 1")
+        sg = croqui.setores_ou_grupos.add()
         setor = sg.setor.conteudo
         setor.nome = "Setor A"
         mapa = setor.mapas.add()
@@ -170,9 +169,8 @@ class TestWidgetEditorImagensSubstituicao:
         assert widget.btn_abrir_no_editor_mapas.isEnabled() is True
 
     def test_abrir_no_editor_mapas_emite_foco(self, qtbot, tmp_path):
-        croqui = croqui_pb2.Croqui()
-        pico = croqui.picos.add(nome="Pico 1")
-        mapa_geral = pico.mapas_gerais.conteudo.mapas.add()
+        croqui = croqui_pb2.Croqui(nome="Croqui 1")
+        mapa_geral = croqui.mapas_gerais.conteudo.mapas.add()
         mapa_geral.caminho_imagem_mapa = "imagens/mapa_geral.webp"
 
         pasta_img = tmp_path / "imagens"
@@ -197,9 +195,8 @@ class TestWidgetEditorImagensSubstituicao:
         assert focos[0] == "page:mapas/file:mapa_geral.webp"
 
     def test_imagem_pertence_a_mapa_grupo_e_subsetor_e_casos_borda(self, qtbot, tmp_path):
-        croqui = croqui_pb2.Croqui()
-        pico = croqui.picos.add(nome="Pico 1")
-        sg = pico.setores_ou_grupos.add()
+        croqui = croqui_pb2.Croqui(nome="Croqui 1")
+        sg = croqui.setores_ou_grupos.add()
         grupo = sg.grupo.conteudo
         grupo.nome = "Grupo Principal"
 

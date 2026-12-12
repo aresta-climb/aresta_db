@@ -124,39 +124,17 @@ trechos:
   pontos:
   - latitude: -201170874
     longitude: -443595508
-  - latitude: -201170616
-    longitude: -443594888
-  - latitude: -201170266
-    longitude: -443594783
+  - latitude: -201169486
+    longitude: -443595333
+  - latitude: -201163784
+    longitude: -443594615
   ocultar_exportacao_osm: false
   precomputados:
-    extensao_metros: 11
+    extensao_metros: 79
     subida_ida_metros: 0
-    descida_ida_metros: 2
-    duracao_ida_segundos: 10
-    duracao_volta_segundos: 15
-    cotas_metros:
-    - 1089
-    - 1088
-    - 1088
-- nome: Setores Fugitivos 1 e 2
-  modalidade: TRILHA_FACIL
-  sentido: BIDIRECIONAL
-  pontos:
-  - latitude: -201170874
-    longitude: -443595508
-  - latitude: -201169410
-    longitude: -443596140
-  ocultar_exportacao_osm: false
-  precomputados:
-    extensao_metros: 18
-    subida_ida_metros: 0
-    descida_ida_metros: 2
-    duracao_ida_segundos: 14
-    duracao_volta_segundos: 20
-    cotas_metros:
-    - 1089
-    - 1087
+    descida_ida_metros: 0
+    duracao_ida_segundos: 57
+    duracao_volta_segundos: 57
 - nome: Estrada de terra da mineração
   modalidade: ESTRADA_TERRA
   sentido: BIDIRECIONAL
@@ -684,43 +662,25 @@ trechos:
     longitude: -443605631
   - latitude: -201226022
     longitude: -443605162
-  - latitude: -201226396
-    longitude: -443605412
-  - latitude: -201226227
-    longitude: -443605074
+  - latitude: -201226022
+    longitude: -443605162
+  - latitude: -201226461
+    longitude: -443604968
   - latitude: -201227190
     longitude: -443604620
   ocultar_exportacao_osm: false
   precomputados:
-    extensao_metros: 34
+    extensao_metros: 27
     subida_ida_metros: 15
     descida_ida_metros: 0
-    duracao_ida_segundos: 116
-    duracao_volta_segundos: 82
+    duracao_ida_segundos: 96
+    duracao_volta_segundos: 68
     cotas_metros:
     - 1315
-    - 1321
+    - 1322
     - 1324
     - 1326
     - 1330
-- nome: Caminho da serpente a me leve ao cume
-  modalidade: TRILHA_FACIL
-  sentido: BIDIRECIONAL
-  pontos:
-  - latitude: -201227190
-    longitude: -443604620
-  - latitude: -201226018
-    longitude: -443603611
-  ocultar_exportacao_osm: false
-  precomputados:
-    extensao_metros: 17
-    subida_ida_metros: 0
-    descida_ida_metros: 4
-    duracao_ida_segundos: 18
-    duracao_volta_segundos: 25
-    cotas_metros:
-    - 1330
-    - 1327
 - nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
@@ -877,24 +837,6 @@ trechos:
     - 1342
     - 1340
     - 1349
-- nome: Caminho da serpente a me leve ao cume
-  modalidade: TRILHA_FACIL
-  sentido: BIDIRECIONAL
-  pontos:
-  - latitude: -201225330
-    longitude: -443594634
-  - latitude: -201226605
-    longitude: -443594469
-  ocultar_exportacao_osm: false
-  precomputados:
-    extensao_metros: 14
-    subida_ida_metros: 21
-    descida_ida_metros: 0
-    duracao_ida_segundos: 95
-    duracao_volta_segundos: 95
-    cotas_metros:
-    - 1342
-    - 1363
 - nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
@@ -1210,24 +1152,6 @@ trechos:
     - 1337
     - 1342
     - 1348
-- nome: Me leve ao cume - trilha alternativa pelo setor Sherpa
-  modalidade: TRILHA_FACIL
-  sentido: BIDIRECIONAL
-  pontos:
-  - latitude: -201226605
-    longitude: -443594469
-  - latitude: -201227248
-    longitude: -443593528
-  ocultar_exportacao_osm: false
-  precomputados:
-    extensao_metros: 12
-    subida_ida_metros: 7
-    descida_ida_metros: 0
-    duracao_ida_segundos: 71
-    duracao_volta_segundos: 50
-    cotas_metros:
-    - 1363
-    - 1370
 - nome: Estrada de terra da mineração
   modalidade: ESTRADA_TERRA
   sentido: BIDIRECIONAL
@@ -1276,48 +1200,6 @@ trechos:
     - 1305
     - 1306
     - 1309
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
-  modalidade: TRILHA_FACIL
-  sentido: BIDIRECIONAL
-  pontos:
-  - latitude: -201225078
-    longitude: -443608886
-  - latitude: -201226576
-    longitude: -443608097
-  ocultar_exportacao_osm: false
-  precomputados:
-    extensao_metros: 19
-    subida_ida_metros: 10
-    descida_ida_metros: 0
-    duracao_ida_segundos: 91
-    duracao_volta_segundos: 64
-    cotas_metros:
-    - 1309
-    - 1319
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
-  modalidade: TRILHA_FACIL
-  sentido: BIDIRECIONAL
-  pontos:
-  - latitude: -201225078
-    longitude: -443608886
-  - latitude: -201225438
-    longitude: -443610032
-  - latitude: -201225688
-    longitude: -443610240
-  - latitude: -201225810
-    longitude: -443610074
-  ocultar_exportacao_osm: false
-  precomputados:
-    extensao_metros: 18
-    subida_ida_metros: 4
-    descida_ida_metros: 0
-    duracao_ida_segundos: 31
-    duracao_volta_segundos: 22
-    cotas_metros:
-    - 1309
-    - 1310
-    - 1312
-    - 1313
 - nome: Setores - Boulders e Vias - Pedra Grande - 2026
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
@@ -1448,33 +1330,6 @@ trechos:
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
-  - latitude: -201199048
-    longitude: -443605951
-  - latitude: -201197331
-    longitude: -443604508
-  - latitude: -201195906
-    longitude: -443604528
-  - latitude: -201195355
-    longitude: -443604061
-  - latitude: -201195583
-    longitude: -443604243
-  ocultar_exportacao_osm: false
-  precomputados:
-    extensao_metros: 51
-    subida_ida_metros: 0
-    descida_ida_metros: 11
-    duracao_ida_segundos: 55
-    duracao_volta_segundos: 77
-    cotas_metros:
-    - 1165
-    - 1160
-    - 1156
-    - 1155
-    - 1155
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
-  modalidade: TRILHA_FACIL
-  sentido: BIDIRECIONAL
-  pontos:
   - latitude: -201192930
     longitude: -443603110
   - latitude: -201193476
@@ -1484,10 +1339,10 @@ trechos:
   ocultar_exportacao_osm: false
   precomputados:
     extensao_metros: 28
-    subida_ida_metros: 0
+    subida_ida_metros: 1
     descida_ida_metros: 0
     duracao_ida_segundos: 22
-    duracao_volta_segundos: 21
+    duracao_volta_segundos: 19
     cotas_metros:
     - 1145
     - 1146
@@ -1496,16 +1351,16 @@ trechos:
   modalidade: ESTRADA_TERRA
   sentido: BIDIRECIONAL
   pontos:
-  - latitude: -201169410
-    longitude: -443596140
+  - latitude: -201163784
+    longitude: -443594615
   - latitude: -201163670
     longitude: -443595120
   precomputados:
-    extensao_metros: 65
+    extensao_metros: 5
     subida_ida_metros: 0
     descida_ida_metros: 18
-    duracao_ida_segundos: 84
-    duracao_volta_segundos: 119
+    duracao_ida_segundos: 36
+    duracao_volta_segundos: 36
     cotas_metros:
     - 1087
     - 1069
@@ -1526,6 +1381,21 @@ trechos:
     cotas_metros:
     - 1331
     - 1318
+- nome: Nova Trilha
+  modalidade: TRILHA_FACIL
+  sentido: BIDIRECIONAL
+  pontos:
+  - latitude: -201226018
+    longitude: -443603611
+  - latitude: -201226022
+    longitude: -443605162
+  ocultar_exportacao_osm: false
+  precomputados:
+    extensao_metros: 16
+    subida_ida_metros: 0
+    descida_ida_metros: 0
+    duracao_ida_segundos: 12
+    duracao_volta_segundos: 12
 estacionamentos:
 - nome: Estacionamento Principal Pedra Grande
   localizacao:
@@ -1578,12 +1448,12 @@ destinos:
     longitude: -443595508
 - alvo_uid: xNOT4evG3tUx7A
   localizacao:
-    latitude: -201170266
-    longitude: -443594783
+    latitude: -201164584
+    longitude: -443594562
 - alvo_uid: jPzv6byW0dO0Gj
   localizacao:
-    latitude: -201169410
-    longitude: -443596140
+    latitude: -201163784
+    longitude: -443594615
 - alvo_uid: qzJk3jLJiw9ibf
   localizacao:
     latitude: -201160960
@@ -1744,3 +1614,5 @@ marcos:
   titulo: Cume da Pedra Grande (saída Cascão e Pacha Mama)
   descricao: Ancoragem e início da descida de rapel do cume de volta para a base da
     parede sul.
+base_vetorial:
+  caminho: base_navegacao.yaml

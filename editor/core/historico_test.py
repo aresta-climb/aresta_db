@@ -724,20 +724,20 @@ class TestGerenciadorHistorico(unittest.TestCase):
         )
 
         cmd_campo = CmdAlterarCampo(model, croqui, "nome", "B")
-        cmd_campo.caminho_msg = "picos.99.setor"
+        cmd_campo.caminho_msg = "setores_ou_grupos.99.setor"
         cmd_campo._msg_cache = None
 
         gerenciador._despachar_sinal(cmd_campo, is_undo=False)
         gerenciador._despachar_sinal(cmd_campo, is_undo=True)
 
         cmd_add = CmdAdicionarRepeated(model, croqui, "creditos", 0, "teste")
-        cmd_add.caminho_msg = "picos.99"
+        cmd_add.caminho_msg = "setores_ou_grupos.99"
         cmd_add._msg_cache = None
         gerenciador._despachar_sinal(cmd_add, is_undo=False)
         gerenciador._despachar_sinal(cmd_add, is_undo=True)
 
         cmd_rem = CmdRemoverRepeated(model, croqui, "creditos", 0)
-        cmd_rem.caminho_msg = "picos.99"
+        cmd_rem.caminho_msg = "setores_ou_grupos.99"
         cmd_rem._msg_cache = None
         gerenciador._despachar_sinal(cmd_rem, is_undo=False)
         gerenciador._despachar_sinal(cmd_rem, is_undo=True)
@@ -850,8 +850,7 @@ class TestGerenciadorHistorico(unittest.TestCase):
             from aresta_api.proto.generated import croqui_pb2
 
             croqui = Croqui(nome="Croqui Mapa Histórico")
-            pico = croqui.picos.add(nome="Pico 1")
-            sg = pico.setores_ou_grupos.add()
+            sg = croqui.setores_ou_grupos.add()
             setor = sg.setor.conteudo
             setor.uid = "set_hist_mapa"
             mapa = setor.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
@@ -974,8 +973,7 @@ class TestGerenciadorHistorico(unittest.TestCase):
 
             # Sessão 1: constrói histórico com caminhos posicionais, troca de oneof e remoção
             croqui_s1 = Croqui(nome="Vale Teste")
-            pico_s1 = croqui_s1.picos.add(nome="Pico 1")
-            setor_s1 = pico_s1.setores_ou_grupos.add().setor.conteudo
+            setor_s1 = croqui_s1.setores_ou_grupos.add().setor.conteudo
             setor_s1.uid = "set_issue103_01"
             esc0 = setor_s1.escaladas.add(uid="esc_issue103_00")
             esc0.via_esportiva.nome = "Via 0 Inicial"
@@ -989,7 +987,7 @@ class TestGerenciadorHistorico(unittest.TestCase):
             diario.gravar_comando_pendente(
                 {
                     "classe": "CmdAlterarCampo",
-                    "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva",
+                    "caminho_msg": "setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva",
                     "campo_nome": "nome",
                     "valor_antigo": "Via 0 Inicial",
                     "valor_novo": "Via 0 Editada",
@@ -1043,17 +1041,15 @@ class TestGerenciadorHistorico(unittest.TestCase):
                 cmd_passo1 = hist_s2.obter_pilha().command(0)
                 self.assertEqual(
                     cmd_passo1.caminho_msg,  # type: ignore[attr-defined]
-                    "picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva",
+                    "setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva",
                 )
 
                 # Desfaz os 3 passos até o início: zero erros e restauração exata!
                 hist_s2.desfazer()  # desfaz remoção de esc1
-                self.assertEqual(
-                    len(croqui_s2.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas), 2
-                )
+                self.assertEqual(len(croqui_s2.setores_ou_grupos[0].setor.conteudo.escaladas), 2)
 
                 hist_s2.desfazer()  # desfaz troca oneof boulder -> via_esportiva
-                esc0_s2 = croqui_s2.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+                esc0_s2 = croqui_s2.setores_ou_grupos[0].setor.conteudo.escaladas[0]
                 self.assertEqual(esc0_s2.WhichOneof("tipo"), "via_esportiva")
                 self.assertEqual(esc0_s2.via_esportiva.nome, "Via 0 Editada")
 
@@ -1178,8 +1174,7 @@ class TestGerenciadorHistorico(unittest.TestCase):
 
             def _criar_croqui_com_via(nome_croqui: str, urls_betas: list[str]) -> Croqui:
                 c = Croqui(nome=nome_croqui)
-                pico = c.picos.add(nome="Pico")
-                sg = pico.setores_ou_grupos.add()
+                sg = c.setores_ou_grupos.add()
                 sg.setor.conteudo.uid = "setor1uid00001"
                 sg.setor.conteudo.nome = "Setor"
                 esc = sg.setor.conteudo.escaladas.add(uid="via1uid0000001")
@@ -1194,7 +1189,7 @@ class TestGerenciadorHistorico(unittest.TestCase):
             hist_s1 = GerenciadorHistorico(diario=diario)
             hist_s1.intervalo_debounce_ms = 0
 
-            via_s1 = croqui_s1.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+            via_s1 = croqui_s1.setores_ou_grupos[0].setor.conteudo.escaladas[0]
             beta_1 = beta_pb2.MidiaBeta(
                 url="https://youtube.com/watch?v=1",
                 titulo="Beta 1",
@@ -1229,7 +1224,7 @@ class TestGerenciadorHistorico(unittest.TestCase):
             self.assertEqual(hist_s2.carregar_diario_salvo(model_s2, diario), 0)
             self.assertEqual(hist_s2.restaurar_do_diario(model_s2, diario), 1)
 
-            via_s2 = croqui_s2.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+            via_s2 = croqui_s2.setores_ou_grupos[0].setor.conteudo.escaladas[0]
             self.assertEqual(croqui_s2.nome, "Inicial")
             self.assertEqual([b.url for b in via_s2.betas], ["https://youtube.com/watch?v=2"])
 
@@ -1241,7 +1236,7 @@ class TestGerenciadorHistorico(unittest.TestCase):
             self.assertEqual(hist_s3.carregar_diario_salvo(model_s3, diario), 0)
             self.assertEqual(hist_s3.restaurar_do_diario(model_s3, diario), 1)
 
-            via_s3 = croqui_s3.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+            via_s3 = croqui_s3.setores_ou_grupos[0].setor.conteudo.escaladas[0]
             self.assertEqual(croqui_s3.nome, "Inicial")
             self.assertEqual([b.url for b in via_s3.betas], ["https://youtube.com/watch?v=2"])
 

@@ -3,45 +3,21 @@
 uid: Qk5OzgPaESC9GX
 id: br_mg_ferros_ferros
 nome: Ferros
-descricao: Guia de escaladas de Ferros, Minas Gerais. Reúne setores e paredes de escalada
+cidade: Ferros
+estado: MG
+resumo: Guia de escaladas de Ferros, Minas Gerais. Reúne setores e paredes de escalada
   tradicional, esportiva e de aderência como a Parede Principal, Parede das Aderências,
   Pedra do Neri e outras.
+localizacao:
+  latitude: -192905010
+  longitude: -429844990
+url_google_maps: https://maps.app.goo.gl/hGmJWp5oT1wnXpsG7
+caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - Pedro Bugim Ruel Vergnano
 - Antonio Carlos Magalhães
 - Celso José Ferreira Gomes
-caminho_thumbnail: imagens/capa_p0_i0.webp
-picos:
-- nome: Ferros
-  estado: MG
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_cachoeira.md
-  - grupo:
-      caminho: grupo_aderencias.md
-  - grupo:
-      caminho: grupo_principal.md
-  - setor:
-      caminho: setor_vias_esportivas.md
-  - setor:
-      caminho: setor_parede_dos_solos.md
-  - grupo:
-      caminho: grupo_pedra_do_neri.md
-  - setor:
-      caminho: setor_parede_da_cenibra.md
-  - setor:
-      caminho: setor_parede_da_agua_limpa.md
-  - setor:
-      caminho: setor_outras_vias.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -192905010
-    longitude: -429844990
-  url_google_maps: https://maps.app.goo.gl/hGmJWp5oT1wnXpsG7
-  cidade: Ferros
-  malha_estrada:
-    caminho: malha_estrada.yaml
+publicar_croqui: true
 botoes:
 - uid: rgFDDgvz6fIzQY
   texto: Capa
@@ -73,8 +49,30 @@ botoes:
   destino:
     secao_textual:
       caminho: regras.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_cachoeira.md
+- grupo:
+    caminho: grupo_aderencias.md
+- grupo:
+    caminho: grupo_principal.md
+- setor:
+    caminho: setor_vias_esportivas.md
+- setor:
+    caminho: setor_parede_dos_solos.md
+- grupo:
+    caminho: grupo_pedra_do_neri.md
+- setor:
+    caminho: setor_parede_da_cenibra.md
+- setor:
+    caminho: setor_parede_da_agua_limpa.md
+- setor:
+    caminho: setor_outras_vias.md
 revisado_manualmente: false
 revisado_bounding_circle: false
 status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

@@ -21,6 +21,12 @@ escaladas:
   - url: https://instagram.com/p/B1b1FLSA0oy
     titulo: Escalada Igarapé | A direita do viva o climb V6, inicia-se o ...
     fonte: INSTAGRAM
+  - url: https://instagram.com/reel/Dd1e3KivXKu
+    titulo: Bem-te-vi Boulder | Viva o Climb V6 - Bloco Viva o Climb ...
+    fonte: INSTAGRAM
+  - url: https://facebook.com/zai.sintasevivo/videos/tôdeboulder-ricardocoutoo-viva-o-climb-v6-igarapedra_oficial-zai-bouldering-zai_/2832341560331476
+    titulo: '#tôdeboulder / @ricardocoutoo / “Viva o climb” v6 ...'
+    fonte: FACEBOOK
 - uid: 9FOTxju26napvJ
   boulder:
     nome: Pérola negra
@@ -40,6 +46,10 @@ escaladas:
     nome: Malandro não para
     dificuldade: V10
     descricao: Crux duro e toca pra esquerda
+  betas:
+  - url: https://youtube.com/watch?v=b_s1ux5PKYk
+    titulo: Malandro Não Para [ Igarapé ]
+    fonte: YOUTUBE
 - uid: yl2Y3f1sAKWJTm
   boulder:
     nome: Malandragem

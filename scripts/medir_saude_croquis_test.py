@@ -31,37 +31,40 @@ class TestMedirSaudeCroquis(unittest.TestCase):
         dados_yaml_memoria = {
             "id": "croqui_memoria",
             "nome": "Serra da Memória",
-            "descricao": "Descrição do croqui em memória.",
+            "cidade": "Igarapé",
+            "estado": "MG",
+            "resumo": "Descrição do croqui em memória.",
             "publicar_croqui": True,
             "revisado_manualmente": True,
             "revisado_bounding_circle": False,
             "caminho_thumbnail": "imagens/thumb.webp",
             "creditos": ["Equipe Aresta"],
-            "picos": [
+            "botoes": [
                 {
-                    "nome": "Pico Memória",
-                    "descricao": "Acesso pela trilha principal.",
-                    "localizacao": {"latitude": -210000000, "longitude": -440000000},
-                    "url_google_maps": "https://maps.app.goo.gl/xyz",
-                    "malha_estrada": {
-                        "conteudo": {
-                            "latitude_referencia_e7": -210000000,
-                            "longitude_referencia_e7": -440000000,
-                            "versao": 3,
-                            "nos": [
-                                {
-                                    "no_osm_id": 10,
-                                    "latitude_e7": -210000000,
-                                    "longitude_e7": -440000000,
-                                    "distancia_metros": 0,
-                                    "duracao_minutos": 0,
-                                }
-                            ],
-                        }
-                    },
-                    "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}],
+                    "uid": "uid_botao_1",
+                    "texto": "Acesso",
+                    "destino": {"secao_textual": {"conteudo": "Acesso pela trilha principal."}},
                 }
             ],
+            "localizacao": {"latitude": -210000000, "longitude": -440000000},
+            "url_google_maps": "https://maps.app.goo.gl/xyz",
+            "malha_estrada": {
+                "conteudo": {
+                    "latitude_referencia_e7": -210000000,
+                    "longitude_referencia_e7": -440000000,
+                    "versao": 3,
+                    "nos": [
+                        {
+                            "no_osm_id": 10,
+                            "latitude_e7": -210000000,
+                            "longitude_e7": -440000000,
+                            "distancia_metros": 0,
+                            "duracao_minutos": 0,
+                        }
+                    ],
+                }
+            },
+            "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}],
         }
         cache_md_memoria = {
             "setor_1.md": (
@@ -103,7 +106,7 @@ class TestMedirSaudeCroquis(unittest.TestCase):
         # Etapa 1 completa (8000) + créditos (10) + revisão parcial (5) = 8015
         self.assertEqual(linha["Nota Qualidade"], "8015")
         self.assertEqual(linha["Etapa 1"], "✅ 8000/8000 (8/8)")
-        self.assertEqual(linha["1.1 Identidade e Capa"], "✅ (3/3)")
+        self.assertEqual(linha["1.1 Identidade e Capa"], "✅ (5/5)")
         self.assertEqual(linha["1.3 Malha Estrada"], "✅ (1/1)")
         self.assertEqual(linha["1.4 Instruções Acesso"], "✅ (1/1)")
         self.assertEqual(linha["1.8 Grau Dificuldade"], "✅ (1/1)")
@@ -120,8 +123,8 @@ class TestMedirSaudeCroquis(unittest.TestCase):
             cdir = base_dir / cid
             cdir.mkdir(parents=True)
             (cdir / "croqui.yaml").write_text(
-                f"id: {cid}\nnome: {cid}\ndescricao: Desc\ncaminho_thumbnail: img.webp\n"
-                f"publicar_croqui: {'true' if publicado else 'false'}\n",
+                f"id: {cid}\nnome: {cid}\ncidade: BH\nestado: MG\nresumo: Desc\n"
+                f"caminho_thumbnail: img.webp\npublicar_croqui: {'true' if publicado else 'false'}\n",
                 encoding="utf-8",
             )
 
@@ -156,7 +159,9 @@ class TestMedirSaudeCroquis(unittest.TestCase):
                     {
                         "id": "croqui_a",
                         "nome": "croqui_a",
-                        "descricao": "Desc",
+                        "cidade": "BH",
+                        "estado": "MG",
+                        "resumo": "Desc",
                         "caminho_thumbnail": "img.webp",
                         "publicar_croqui": True,
                     },
@@ -182,7 +187,9 @@ class TestMedirSaudeCroquis(unittest.TestCase):
                     {
                         "id": "croqui_a",
                         "nome": "croqui_a",
-                        "descricao": "Desc",
+                        "cidade": "BH",
+                        "estado": "MG",
+                        "resumo": "Desc",
                         "caminho_thumbnail": "img.webp",
                         "publicar_croqui": True,
                     },
@@ -243,7 +250,7 @@ class TestMedirSaudeCroquis(unittest.TestCase):
         res_sem = medir_saude_croquis.avaliar_saude_croqui(c_sem_yaml)
         self.assertEqual(res_sem["Publicado"], "❌")
         self.assertEqual(res_sem["Nota Qualidade"], "0")
-        self.assertEqual(res_sem["1.1 Identidade e Capa"], "❌ (0/3)")
+        self.assertEqual(res_sem["1.1 Identidade e Capa"], "❌ (0/5)")
 
         c_corrompido = base_dir / "corrompido"
         c_corrompido.mkdir(parents=True)
@@ -276,7 +283,7 @@ class TestMedirSaudeCroquis(unittest.TestCase):
             cdir = base_dir / cid
             cdir.mkdir(parents=True)
             (cdir / "croqui.yaml").write_text(
-                f"id: {cid}\nnome: {cid}\ndescricao: Desc\ncaminho_thumbnail: img.webp\n",
+                f"id: {cid}\nnome: {cid}\ncidade: BH\nestado: MG\nresumo: Desc\ncaminho_thumbnail: img.webp\n",
                 encoding="utf-8",
             )
 

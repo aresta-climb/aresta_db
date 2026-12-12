@@ -2,10 +2,14 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import pickle
+import re
 from pathlib import Path
 from typing import Any
 
 from editor.core.imagem_anonimizada import gerar_webp_anonimizado
+
+_CHAVE_VERSAO_MIGRACAO = "__ultima_migracao__"
+_REGEX_ULTIMA_MIGRACAO = re.compile(r"^ultima_migracao:\s*(\d+)\s*$", re.MULTILINE)
 
 
 class GerenciadorDiario:
@@ -23,6 +27,59 @@ class GerenciadorDiario:
         self._cache_salvo: list[dict[str, Any]] | None = None
         self._cache_pendente: list[dict[str, Any]] | None = None
         self._hook_flush: Any | None = None
+        self._ultima_migracao: int | None = None
+
+    def definir_ultima_migracao(self, ultima_migracao: int) -> None:
+        """Define explicitamente o carimbo `ultima_migracao` aplicado às próximas gravações."""
+        self._ultima_migracao = int(ultima_migracao)
+
+    def _resolver_ultima_migracao_ativa(self) -> int | None:
+        """Obtém `ultima_migracao` em cache ou inspeciona `croqui.yaml` do workspace se existir."""
+        if self._ultima_migracao is not None:
+            return self._ultima_migracao
+        for candidato in (
+            self.pasta_croqui / "database" / "croqui.yaml",
+            self.pasta_croqui / "croqui.yaml",
+        ):
+            if candidato.is_file():
+                texto = candidato.read_text(encoding="utf-8")
+                match = _REGEX_ULTIMA_MIGRACAO.search(texto)
+                if match:
+                    self._ultima_migracao = int(match.group(1))
+                    return self._ultima_migracao
+        return None
+
+    def _carimbar_versao(self, dados: dict[str, Any]) -> dict[str, Any]:
+        versao = self._resolver_ultima_migracao_ativa()
+        if versao is not None:
+            return {**dados, _CHAVE_VERSAO_MIGRACAO: versao}
+        return dict(dados)
+
+    @staticmethod
+    def _remover_carimbo_versao(dados: dict[str, Any]) -> dict[str, Any]:
+        if _CHAVE_VERSAO_MIGRACAO not in dados:
+            return dados
+        return {k: v for k, v in dados.items() if k != _CHAVE_VERSAO_MIGRACAO}
+
+    def validar_ou_invalidar_versao_migracao(self, ultima_migracao_esperada: int) -> bool:
+        """
+        Verifica se os comandos persistidos em `diario_salvo.bin` e `diario_pendente.bin`
+        correspondem à `ultima_migracao_esperada`. Se houver divergência (versão anterior,
+        posterior ou diário legado sem carimbo), invalida ambos os diários e retorna False.
+        """
+        esperada = int(ultima_migracao_esperada)
+        registros = self._ler_arquivo_pickle_bruto(
+            self.caminho_salvo
+        ) + self._ler_arquivo_pickle_bruto(self.caminho_pendente)
+        for reg in registros:
+            versao_reg = reg.get(_CHAVE_VERSAO_MIGRACAO)
+            versao_normalizada = versao_reg if isinstance(versao_reg, int) else 0
+            if versao_normalizada != esperada:
+                self.invalidar_historico_completo()
+                self.definir_ultima_migracao(esperada)
+                return False
+        self.definir_ultima_migracao(esperada)
+        return True
 
     @property
     def _comandos_anonimizados_cache(self) -> list[dict[str, Any]] | None:
@@ -58,10 +115,10 @@ class GerenciadorDiario:
     def gravar_comando_pendente(self, comando_ou_dict: Any) -> None:
         """Grava um comando serializado de forma append-only no diário pendente."""
         self.pasta_croqui.mkdir(parents=True, exist_ok=True)
-        dados = self._converter_para_dict(comando_ou_dict)
+        dados = self._remover_carimbo_versao(self._converter_para_dict(comando_ou_dict))
 
         with open(self.caminho_pendente, "ab") as f:
-            pickle.dump(dados, f, protocol=5)
+            pickle.dump(self._carimbar_versao(dados), f, protocol=5)
 
         if self._cache_pendente is not None:
             self._cache_pendente.append(self._anonimizar_comando(dados))
@@ -72,13 +129,13 @@ class GerenciadorDiario:
         lista_dados: list[dict[str, Any]] = []
         for cmd in comandos:
             try:
-                lista_dados.append(self._converter_para_dict(cmd))
+                lista_dados.append(self._remover_carimbo_versao(self._converter_para_dict(cmd)))
             except TypeError:
                 continue
 
         with open(self.caminho_pendente, "wb") as f:
             for dados in lista_dados:
-                pickle.dump(dados, f, protocol=5)
+                pickle.dump(self._carimbar_versao(dados), f, protocol=5)
 
         self._cache_pendente = [self._anonimizar_comando(dados) for dados in lista_dados]
 
@@ -127,11 +184,11 @@ class GerenciadorDiario:
                     )
                     with open(self.caminho_salvo, "wb") as f_salvo:
                         for cmd in salvos_restantes + comandos_reais:
-                            pickle.dump(cmd, f_salvo, protocol=5)
+                            pickle.dump(self._carimbar_versao(cmd), f_salvo, protocol=5)
                 elif comandos_reais:
                     with open(self.caminho_salvo, "ab") as f_salvo:
                         for cmd in comandos_reais:
-                            pickle.dump(cmd, f_salvo, protocol=5)
+                            pickle.dump(self._carimbar_versao(cmd), f_salvo, protocol=5)
 
         # Trunca o arquivo pendente para 0 bytes
         with open(self.caminho_pendente, "wb") as f_pendente:
@@ -177,8 +234,8 @@ class GerenciadorDiario:
         todos_comandos = self._cache_salvo + self._cache_pendente
         return list(todos_comandos[-limite_comandos:])
 
-    def _ler_arquivo_pickle(self, caminho: Path) -> list[dict[str, Any]]:
-        """Lê um arquivo de streaming de pickle até o fim, ignorando bytes parciais corrompidos."""
+    def _ler_arquivo_pickle_bruto(self, caminho: Path) -> list[dict[str, Any]]:
+        """Lê todos os dicionários brutos (incluindo metadados internos) de um streaming pickle."""
         comandos: list[dict[str, Any]] = []
         if not caminho.exists() or caminho.stat().st_size == 0:
             return comandos
@@ -193,3 +250,7 @@ class GerenciadorDiario:
                     # Final corrompido ou erro de deserialização; encerra preservando registros lidos
                     break
         return comandos
+
+    def _ler_arquivo_pickle(self, caminho: Path) -> list[dict[str, Any]]:
+        """Lê um arquivo de streaming de pickle até o fim, omitindo metadados internos de versão."""
+        return [self._remover_carimbo_versao(c) for c in self._ler_arquivo_pickle_bruto(caminho)]

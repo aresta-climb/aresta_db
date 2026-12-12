@@ -35,7 +35,7 @@ Todas as ferramentas que recebem o parâmetro `alvo` aceitam três formatos comp
    - Exemplo: `"V1StGXR8_Z5jdH.mapas.0"` ou `"V1StGXR8_Z5jdH.enfiadas.0"`
    - Resolve a entidade base pelo `UID` e navega pelo sub-caminho relativo.
 3. **Caminho Posicional desde a Raiz**:
-   - Exemplo: `""` (raiz do `Croqui`), `"picos.0"`, `"picos[0].mapas_gerais.conteudo"`.
+   - Exemplo: `""` (raiz do `Croqui`), `"patrocinadores.0"`, `"mapas_gerais.conteudo"`.
 
 ---
 

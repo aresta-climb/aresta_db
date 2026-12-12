@@ -260,3 +260,60 @@ def test_gerenciador_diario_consolidar_salvamento_com_recuo_salvo(tmp_path):
     diario.consolidar_salvamento()
     assert diario.ler_diario_salvo() == []
     assert diario.ler_diario_pendente() == []
+
+
+def test_gerenciador_diario_carimbo_e_validacao_versao_migracao(tmp_path):
+    """
+    Valida que o diário carimba ultima_migracao nos comandos persistidos e invalida
+    integralmente diários de versões anteriores, posteriores ou legados sem carimbo.
+    """
+    import pickle
+
+    # 1. Diário vazio aceita qualquer versão esperada e armazena a versão ativa
+    diario = GerenciadorDiario(tmp_path)
+    assert diario.validar_ou_invalidar_versao_migracao(7) is True
+
+    # 2. Comandos gravados na versão 7 são preservados ao validar contra a versão 7
+    cmd_salvo = {"classe": "CmdAlterarCampo", "campo_nome": "nome", "valor_novo": "V7"}
+    cmd_pend = {"classe": "CmdAlterarCampo", "campo_nome": "cidade", "valor_novo": "Igarapé"}
+    diario.gravar_comando_pendente(cmd_salvo)
+    diario.consolidar_salvamento()
+    diario.substituir_comandos_pendentes([cmd_pend])
+
+    assert diario.validar_ou_invalidar_versao_migracao(7) is True
+    assert diario.ler_diario_salvo() == [cmd_salvo]
+    assert diario.ler_diario_pendente() == [cmd_pend]
+
+    # 3. Divergência para versão posterior (7 -> 8) invalida salvo e pendente
+    assert diario.validar_ou_invalidar_versao_migracao(8) is False
+    assert diario.ler_diario_salvo() == []
+    assert diario.ler_diario_pendente() == []
+
+    # 4. Divergência para versão anterior (8 -> 7, downgrade/troca de branch) também invalida
+    diario.gravar_comando_pendente({"classe": "CmdFuturo"})
+    assert diario.validar_ou_invalidar_versao_migracao(7) is False
+    assert diario.ler_diario_pendente() == []
+
+    # 5. Arquivo legado gravado sem __ultima_migracao__ é invalidado ao exigir versão > 0
+    with open(diario.caminho_salvo, "wb") as f:
+        pickle.dump({"classe": "CmdLegadoSemCarimbo"}, f, protocol=5)
+    assert diario.validar_ou_invalidar_versao_migracao(7) is False
+    assert diario.ler_diario_salvo() == []
+
+    # 6. Auto-detecção de ultima_migracao a partir de database/croqui.yaml (e croqui.yaml direto)
+    pasta_ws = tmp_path / "ws_exp"
+    (pasta_ws / "database").mkdir(parents=True)
+    (pasta_ws / "database" / "croqui.yaml").write_text(
+        "id: teste\nultima_migracao: 7\n", encoding="utf-8"
+    )
+    diario_ws = GerenciadorDiario(pasta_ws)
+    diario_ws.gravar_comando_pendente({"classe": "CmdAuto"})
+    assert diario_ws.validar_ou_invalidar_versao_migracao(7) is True
+    assert len(diario_ws.ler_diario_pendente()) == 1
+
+    pasta_direta = tmp_path / "ws_direto"
+    pasta_direta.mkdir()
+    (pasta_direta / "croqui.yaml").write_text("ultima_migracao: invalido\n", encoding="utf-8")
+    diario_direto = GerenciadorDiario(pasta_direta)
+    diario_direto.gravar_comando_pendente({"classe": "CmdSemInt"})
+    assert diario_direto.validar_ou_invalidar_versao_migracao(7) is False

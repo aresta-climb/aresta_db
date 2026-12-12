@@ -68,12 +68,9 @@ def test_janela_roteamento_foco(qtbot):
     sg_mock = MagicMock()
     sg_mock.HasField.side_effect = lambda field: field == "setor"
     sg_mock.setor.conteudo.mapas = [mapa_mock]
-    pico_mock = MagicMock()
-    pico_mock.HasField.side_effect = lambda field: False
-    pico_mock.setores_ou_grupos = [sg_mock]
-
     croqui_ro = MagicMock()
-    croqui_ro.picos = [pico_mock]
+    croqui_ro.HasField.side_effect = lambda field: False
+    croqui_ro.setores_ou_grupos = [sg_mock]
     janela.croqui_model = MagicMock()
     janela.croqui_model.obter_croqui_readonly.return_value = croqui_ro
 
@@ -88,4 +85,4 @@ def test_janela_roteamento_foco(qtbot):
         # Roteamento para Mapas
         janela._on_foco_requisitado("page:mapas/file:setor.md")
         assert janela.stack.currentIndex() == 3
-        mock_selecionar.assert_called_once_with(0, 0, 0)
+        mock_selecionar.assert_called_once_with(0, 0)

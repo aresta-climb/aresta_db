@@ -8,6 +8,13 @@ escaladas:
   boulder:
     nome: Escalda pé
     dificuldade: V3
+  betas:
+  - url: https://youtube.com/shorts/BSsHIIIPkQ4
+    titulo: Escalda Pé V3 - Setor Democracia / Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/eqteFUzGA-o
+    titulo: Boulder Escalda pé v3 - Igarapé
+    fonte: YOUTUBE
 - uid: jGt3wUqr2UdYcj
   boulder:
     nome: Sai sentado
@@ -21,6 +28,10 @@ escaladas:
   boulder:
     nome: Faixa preta
     dificuldade: V2
+  betas:
+  - url: https://instagram.com/reel/DdgowZYAWId
+    titulo: Pedro Marra | Faixa preta SDS - V4/6b-6b+ Festival irado com ...
+    fonte: INSTAGRAM
 - uid: 16GQnrumERO86h
   boulder:
     nome: Portátil
@@ -33,6 +44,16 @@ escaladas:
   boulder:
     nome: Democracia
     dificuldade: V4
+  betas:
+  - url: https://instagram.com/reel/C7w229JOQgG
+    titulo: Reinaldo Maia | Boulder “Democracia - V4” 2ºgo @igarameca ...
+    fonte: INSTAGRAM
+  - url: https://instagram.com/reel/C7pIzKoO3O7
+    titulo: Gabriella Araújo | Boulder Democracia | V4 Igarapé - MG ...
+    fonte: INSTAGRAM
+  - url: https://youtube.com/watch?v=gVYVIBd0xVo
+    titulo: Democracia V4 - Igarapé
+    fonte: YOUTUBE
 - uid: 9z8dS2eDjBrLkU
   boulder:
     nome: 127 horas (boulder)
@@ -47,10 +68,19 @@ escaladas:
     dificuldade: V6
     descricao: Começa na parede da direita e muda pra parede da esquerda no meio do
       boulder.
+  betas:
+  - url: https://instagram.com/reel/C70thpPO17V
+    titulo: Frederico Almeida Gonçalves | Utopia V6 FA, no setor ...
+    fonte: INSTAGRAM
 - uid: fVhTfbikhEidfi
   boulder:
     nome: Dejavu
     dificuldade: V5
+  betas:
+  - url: https://youtube.com/shorts/gUOqlak95CY
+    titulo: 'Boulder Déjà-vu - V4/5 | Igarapé - MG #bouldering #rockclimbing #nature
+      #brazil'
+    fonte: YOUTUBE
 - uid: 93e0jZbep0Me2K
   boulder:
     nome: Maquiavel
@@ -62,6 +92,12 @@ escaladas:
   - url: https://facebook.com/Lucas+Rodrigues/videos/1150461289415778
     titulo: Meu mar é de montanha e minhas ondas são de pedra Maquiavel O ...
     fonte: FACEBOOK
+  - url: https://youtube.com/watch?v=DnDQS6RScKw
+    titulo: Boulder Maquiavel V7/V8 - Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/qiat_JYM8gQ
+    titulo: Maquiavel [ Igarapé ]
+    fonte: YOUTUBE
 - uid: YcNowMFY5WnIqB
   boulder:
     nome: Dejavu SDS

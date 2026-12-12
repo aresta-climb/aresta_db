@@ -66,17 +66,20 @@ class _ExtratorBrutoFake:
 
 
 def _criar_croqui_exemplo() -> croqui_pb2.Croqui:
-    croqui = croqui_pb2.Croqui(uid="croqui_1", nome="Serra do Cipó")
-    pico = croqui.picos.add(nome="Morro da Pedreira", cidade="Santana do Riacho")
+    croqui = croqui_pb2.Croqui(
+        uid="croqui_1",
+        nome="Serra do Cipó",
+        cidade="Santana do Riacho",
+    )
 
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     setor1 = sg_setor.setor.conteudo
     setor1.uid = "setor_1"
     setor1.nome = "Salão Principal"
     esc1 = setor1.escaladas.add(uid="esc_1")
     esc1.via_esportiva.nome = "Via do Sol"
 
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     grupo = sg_grupo.grupo.conteudo
     grupo.uid = "grupo_1"
     grupo.nome = "Grupo Norte"
@@ -93,7 +96,7 @@ def test_extrair_escaladas_e_alvos_roteador_do_croqui_lista_setores_grupos_e_ign
     None
 ):
     croqui = _criar_croqui_exemplo()
-    setor_extra = croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_extra = croqui.setores_ou_grupos[0].setor.conteudo
     esc_ph = setor_extra.escaladas.add(uid="esc_ph")
     esc_ph.via_esportiva.nome = "Sem nome 1"
     setor_extra.escaladas.add(uid="esc_vazia")
@@ -115,7 +118,7 @@ def test_extrair_escaladas_e_alvos_roteador_do_croqui_lista_setores_grupos_e_ign
     assert itens[0].escalada_uid == "esc_1"
     assert itens[0].nome_escalada == "Via do Sol"
     assert itens[0].nome_setor == "Salão Principal"
-    assert itens[0].nome_pico == "Morro da Pedreira"
+    assert itens[0].nome_pico == "Serra do Cipó"
     assert itens[0].cidade == "Santana do Riacho"
     assert itens[0].nome_croqui == "Serra do Cipó"
     assert itens[0].ja_possui_coleta is False
@@ -144,7 +147,7 @@ def test_dialogo_coletar_betas_roteia_url_entre_vias_do_croqui_sem_gravar_rejeit
             "Via do Sol": [
                 ItemMidiaColetada(
                     url="https://www.youtube.com/watch?v=sol123",
-                    titulo="Via do Sol no Morro da Pedreira",
+                    titulo="Via do Sol na Serra do Cipó",
                     descricao="Cadena completa",
                     fonte=beta_pb2.FonteMidia.YOUTUBE,
                     metadados_intrinsecos=True,
@@ -158,7 +161,7 @@ def test_dialogo_coletar_betas_roteia_url_entre_vias_do_croqui_sem_gravar_rejeit
                 ),
                 ItemMidiaColetada(
                     url="https://pt.scribd.com/document/111/Croqui",
-                    titulo="Via do Sol Morro da Pedreira Croqui PDF",
+                    titulo="Via do Sol Serra do Cipó Croqui PDF",
                     descricao="Agregador bloqueado",
                     fonte=beta_pb2.FonteMidia.BLOG,
                 ),
@@ -202,7 +205,7 @@ def test_dialogo_coletar_betas_roteia_url_entre_vias_do_croqui_sem_gravar_rejeit
     assert total_adicionados == 3
     assert dialogo.barra_progresso.value() == 1
     assert extrator.chamadas == [
-        ("Via do Sol", "Salão Principal", "Morro da Pedreira", "Santana do Riacho")
+        ("Via do Sol", "Salão Principal", "Serra do Cipó", "Santana do Riacho")
     ]
 
     cur_por_uid = {c.escalada_uid: c for c in croqui.curadoria_betas.conteudo.escaladas}
@@ -331,7 +334,7 @@ def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cance
             "Via do Sol": [
                 ItemMidiaColetada(
                     url="https://www.youtube.com/watch?v=sol_bg",
-                    titulo="Via do Sol Morro da Pedreira",
+                    titulo="Via do Sol Serra do Cipó",
                     descricao="Vídeo background",
                     fonte=beta_pb2.FonteMidia.YOUTUBE,
                     metadados_intrinsecos=True,
@@ -444,7 +447,7 @@ def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cance
 
     # Cancelamento no caminho paralelo (max_workers=2, 3 escaladas)
     croqui_3 = _criar_croqui_exemplo()
-    esc3 = croqui_3.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas.add(uid="esc_3")
+    esc3 = croqui_3.setores_ou_grupos[0].setor.conteudo.escaladas.add(uid="esc_3")
     esc3.via_esportiva.nome = "Aresta Norte"
     worker_cancel_par = WorkerColetaBetas(
         escaladas=extrair_escaladas_do_croqui(croqui_3),
@@ -473,7 +476,7 @@ def test_dialogo_coletar_betas_recrawleia_vias_apenas_com_rejeitados_e_pula_vias
         fonte=beta_pb2.FonteMidia.YOUTUBE,
     )
     # esc_2 já possui beta aprovado em Escalada.betas -> ja_possui_coleta=True
-    esc2 = croqui.picos[0].setores_ou_grupos[1].grupo.conteudo.setores[0].conteudo.escaladas[0]
+    esc2 = croqui.setores_ou_grupos[1].grupo.conteudo.setores[0].conteudo.escaladas[0]
     esc2.betas.add(
         url="https://www.youtube.com/watch?v=aprovado_lua",
         titulo="Boulder da Lua Oficial",
@@ -490,7 +493,7 @@ def test_dialogo_coletar_betas_recrawleia_vias_apenas_com_rejeitados_e_pula_vias
                 # Variante /shorts/ do mesmo ID rejeitado manualmente -> deve ser bloqueada!
                 ItemMidiaColetada(
                     url="https://www.youtube.com/shorts/rej_antigo",
-                    titulo="Via do Sol Morro da Pedreira Antigo",
+                    titulo="Via do Sol Serra do Cipó Antigo",
                     descricao="",
                     fonte=beta_pb2.FonteMidia.YOUTUBE,
                     metadados_intrinsecos=True,
@@ -519,7 +522,7 @@ def test_dialogo_coletar_betas_recrawleia_vias_apenas_com_rejeitados_e_pula_vias
     adicionados = dialogo.executar_coleta_sincrona()
     assert adicionados == 1
     assert extrator.chamadas == [
-        ("Via do Sol", "Salão Principal", "Morro da Pedreira", "Santana do Riacho")
+        ("Via do Sol", "Salão Principal", "Serra do Cipó", "Santana do Riacho")
     ]
     assert [c.midia.url for c in cur1.betas_nao_scorados] == [
         "https://youtube.com/watch?v=novo_sol"
@@ -550,7 +553,7 @@ def test_dialogo_coletar_betas_recrawleia_vias_apenas_com_rejeitados_e_pula_vias
     extrator.chamadas.clear()
     assert dialogo3.executar_coleta_sincrona() == 0
     assert extrator.chamadas == [
-        ("Via do Sol", "Salão Principal", "Morro da Pedreira", "Santana do Riacho")
+        ("Via do Sol", "Salão Principal", "Serra do Cipó", "Santana do Riacho")
     ]
 
 
@@ -605,9 +608,8 @@ def test_dialogo_coletar_betas_janela_top_level_lotes_10_vias_pilula_salvamento_
     from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
     from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
 
-    croqui = croqui_pb2.Croqui(uid="crq_lotes", nome="Cipó Grande")
-    pico = croqui.picos.add(nome="Pedreira", cidade="Santana do Riacho")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    croqui = croqui_pb2.Croqui(uid="crq_lotes", nome="Cipó Grande", cidade="Santana do Riacho")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "set_lotes"
     setor.nome = "Principal"
 
@@ -633,7 +635,7 @@ def test_dialogo_coletar_betas_janela_top_level_lotes_10_vias_pilula_salvamento_
         itens_por_via[nome_via] = [
             ItemMidiaColetada(
                 url=f"https://www.youtube.com/watch?v=vid_lote_{idx}",
-                titulo=f"{nome_via} Pedreira",
+                titulo=f"{nome_via} Santana do Riacho",
                 descricao="Beta oficial",
                 fonte=beta_pb2.FonteMidia.YOUTUBE,
                 metadados_intrinsecos=True,
@@ -686,7 +688,7 @@ def test_dialogo_coletar_betas_janela_top_level_lotes_10_vias_pilula_salvamento_
     itens_por_via["Diedro Mike"] = [
         ItemMidiaColetada(
             url="https://www.youtube.com/watch?v=vid_lote_13",
-            titulo="Diedro Mike Pedreira",
+            titulo="Diedro Mike Santana do Riacho",
             descricao="Beta 13",
             fonte=beta_pb2.FonteMidia.YOUTUBE,
             metadados_intrinsecos=True,
@@ -744,7 +746,7 @@ def test_dialogo_coletar_betas_janela_top_level_lotes_10_vias_pilula_salvamento_
                     "Via do Sol": [
                         ItemMidiaColetada(
                             url="https://www.youtube.com/watch?v=sol_m1",
-                            titulo="Via do Sol Morro da Pedreira",
+                            titulo="Via do Sol Serra do Cipó",
                             descricao="",
                             fonte=beta_pb2.FonteMidia.YOUTUBE,
                             metadados_intrinsecos=True,
@@ -807,7 +809,7 @@ def test_dialogo_coletar_betas_close_event_em_execucao_erro_pilula_e_encerrament
 
     # 2. Caso sem alvos de rede com gerenciador_bg também atualiza pílula e dispara Toast
     croqui_vazio = _criar_croqui_exemplo()
-    for sg in croqui_vazio.picos[0].setores_ou_grupos:
+    for sg in croqui_vazio.setores_ou_grupos:
         setores = (
             [sg.setor.conteudo]
             if sg.HasField("setor")

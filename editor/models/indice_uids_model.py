@@ -172,19 +172,17 @@ class IndiceUidsModel(QObject):
                     self._obj_id_para_uid[id(b)] = uid_b
                     self._uid_para_obj[uid_b] = b
 
-        # 2. Picos e suas árvores
-        if hasattr(croqui, "picos"):
-            for pico in croqui.picos:
-                self._carregar_pico(pico)
+        # 2. Setores e grupos na raiz do Croqui
+        self._carregar_setores_ou_grupos(croqui)
 
         self.indice_alterado.emit()
 
-    def _carregar_pico(self, pico: Any) -> None:
-        pico = _desembrulhar(pico)
-        if not hasattr(pico, "setores_ou_grupos"):
+    def _carregar_setores_ou_grupos(self, croqui: Any) -> None:
+        croqui = _desembrulhar(croqui)
+        if not hasattr(croqui, "setores_ou_grupos"):
             return
 
-        for sg in pico.setores_ou_grupos:
+        for sg in croqui.setores_ou_grupos:
             sg = _desembrulhar(sg)
             if sg.HasField("grupo"):
                 grupo = sg.grupo.conteudo if sg.grupo.HasField("conteudo") else sg.grupo

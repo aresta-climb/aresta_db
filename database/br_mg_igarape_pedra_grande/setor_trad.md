@@ -437,6 +437,15 @@ escaladas:
   - url: https://instagram.com/p/Cj3dcmbAcSu
     titulo: Igarameca - Pedra Grande Igarapé on Instagram ...
     fonte: INSTAGRAM
+  - url: https://youtube.com/watch?v=asmKjJvuVVc
+    titulo: climb - igarape/mg via:igarapecascao 1/5parte
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=FPgmowup9WU
+    titulo: climb - igarape/mg via:igarapecascao 5/5parte
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=fkb5vX0qmr4
+    titulo: climb - igarape/mg via:igarapecascao 3/5parte
+    fonte: YOUTUBE
 - uid: fEB2sh15G6486N
   via_movel:
     nome: Outra saída da Igarapé Cascão
@@ -492,6 +501,16 @@ escaladas:
   via_movel:
     nome: Bituca
     dificuldade: INDEFINIDO
+  betas:
+  - url: https://youtube.com/watch?v=-_f27e9h9eY
+    titulo: Via "Bituca" 5° - Pedra Grande - Igarapé  PT1
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=Rs1m5EZhQuQ
+    titulo: Via "Bituca" 5° - Pedra Grande - Igarapé PT2
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=e6X1HCUk71M
+    titulo: Via "Bituca" 5° - Pedra Grande - Igarapé PT3
+    fonte: YOUTUBE
 - uid: y16FognxgkQaL3
   via_movel:
     nome: Sem nome 8
@@ -529,6 +548,15 @@ escaladas:
   - url: https://youtube.com/watch?v=YiNQfzkKZNo
     titulo: Escalada pedra grande - via inanição - Igarapé/MG
     fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=bCvKwymTP2c
+    titulo: Escalada pedra grande - via inanição - Igarapé/MG 4
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=43x8m3-gp8A
+    titulo: Escalada pedra grande - via inanição - Igarapé/MG 3
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=Nk6EkcwwQYA
+    titulo: Escalada pedra grande - via inanição - Igarapé/MG 2
+    fonte: YOUTUBE
 - uid: p9UV2v115WdSxh
   via_movel:
     nome: Lembranças da Vovó
@@ -565,6 +593,9 @@ escaladas:
   - url: https://instagram.com/reel/CkjsljaAvHL
     titulo: Igarameca - Pedra Grande Igarapé | Primeira cordada da via ...
     fonte: INSTAGRAM
+  - url: https://youtube.com/watch?v=d-VmJVdjZLw
+    titulo: Via NETFLIX (5º VIsup D2 E4) - Igarapé MG - 1ª Enfiada.
+    fonte: YOUTUBE
 - uid: N1bYEhgUkAC9NZ
   via_movel:
     nome: Sem nome 15
@@ -580,6 +611,21 @@ escaladas:
   betas:
   - url: https://youtube.com/watch?v=8bE0eSQuiCk
     titulo: Via "Wally Caolho" 5° VI - Pedra Grande - Parte 1/5
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=MqQt5z-aLcA
+    titulo: Escalada em Pedra Grande - Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=UYFiGXhRXa8
+    titulo: Via "Wally Caolho" 5° VI - Pedra Grande - Parte 5/5
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=jJTX0JdS7JA
+    titulo: Via "Wally Caolho" 5° VI - Pedra Grande - Parte 2/5
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=9Ui2AkNd7-s
+    titulo: Via "Wally Caolho" 5° VI - Pedra Grande - Parte 3/5
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=xb-m5beGWFY
+    titulo: Via "Wally Caolho" 5° VI - Pedra Grande - Parte 4/5
     fonte: YOUTUBE
 - uid: sQBuyJX4kDFb7M
   via_movel:
@@ -619,6 +665,15 @@ escaladas:
     fonte: FACEBOOK
   - url: https://youtube.com/shorts/p3tay5GZs70
     titulo: 'No cume da via : Me Leve ao Cume - Igarapé MG'
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=cBXvKHfk-YI
+    titulo: Via "Me leve ao cume" VI - Pedra Grande PT 3
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=DFS_yiR1CMA
+    titulo: Via "Me leve ao cume" VI - Pedra Grande PT 4
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=eld9ZC1Ygsc
+    titulo: Escalada em Igarapé  via( me leva ao cume )
     fonte: YOUTUBE
 - uid: X0RRGSUeNEDYD9
   via_movel:

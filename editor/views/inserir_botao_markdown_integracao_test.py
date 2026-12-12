@@ -29,7 +29,7 @@ def test_integracao_inserir_anexo_salvar_undo_salvar_limpa_disco(qapp: Any, tmp_
 
     croqui = Croqui()
     croqui.nome = "Setor CEMONTA"
-    croqui.descricao = "Acesso regulamentado pelo Exército."
+    croqui.resumo = "Acesso regulamentado pelo Exército."
 
     model = CroquiModel(croqui)
     model._caminho_db_atual = caminho_db
@@ -37,7 +37,7 @@ def test_integracao_inserir_anexo_salvar_undo_salvar_limpa_disco(qapp: Any, tmp_
     controller = CroquiController(model, pilha)
 
     widget_dados = WidgetEditorDados(model, controller)
-    campo_desc = croqui.DESCRIPTOR.fields_by_name["descricao"]
+    campo_desc = croqui.DESCRIPTOR.fields_by_name["resumo"]
     md_editor = WidgetEditorMarkdown(
         croqui, campo_desc, widget_dados.form_padrao, parent=widget_dados.form_padrao
     )
@@ -56,14 +56,14 @@ def test_integracao_inserir_anexo_salvar_undo_salvar_limpa_disco(qapp: Any, tmp_
     # 1. Inserir botão de anexo com comando registrado no histórico (Undo/Redo)
     controller.inserir_botao_markdown(
         croqui,
-        "descricao",
+        "resumo",
         texto_antigo,
         texto_novo,
         caminho_anexo=caminho_relativo,
         bytes_anexo=conteudo_pdf,
     )
 
-    assert tag_botao in croqui.descricao
+    assert tag_botao in croqui.resumo
     assert model.obter_bytes_anexo(caminho_relativo) == conteudo_pdf
 
     # 2. Salva o croqui (grava em anexos/ no disco)
@@ -80,12 +80,12 @@ def test_integracao_inserir_anexo_salvar_undo_salvar_limpa_disco(qapp: Any, tmp_
     # 4. Executa Undo no histórico (remove o link do Markdown e do buffer de memória)
     assert pilha.canUndo()
     pilha.undo()
-    assert tag_botao not in croqui.descricao
+    assert tag_botao not in croqui.resumo
     assert caminho_relativo not in model.obter_anexos_em_memoria()
 
     # 5. Salva o croqui após Undo (o arquivo físico ainda está no disco antes da limpeza)
     croqui_yaml_apos_undo = model.extrair_arquivos_e_serializar(caminho_db)
-    assert tag_botao not in croqui_yaml_apos_undo.get("descricao", "")
+    assert tag_botao not in croqui_yaml_apos_undo.get("resumo", "")
 
     # 6. Executa a limpeza de arquivos órfãos (agora o anexo está órfão)
     limpar_arquivos_nao_utilizados(caminho_db, croqui_yaml_apos_undo)

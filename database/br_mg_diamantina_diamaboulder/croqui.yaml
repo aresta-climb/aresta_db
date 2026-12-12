@@ -3,39 +3,37 @@
 uid: rULBV89pXI7Ibg
 id: br_mg_diamantina_diamaboulder
 nome: Diamaboulder (Cerrado Groove)
-descricao: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG, com
-  blocos de quartzito de alta qualidade.
+cidade: Diamantina
+estado: MG
+resumo: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG, com blocos
+  de quartzito de alta qualidade.
+localizacao:
+  latitude: -182821730
+  longitude: -435199450
+caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - Danilo Barbosa
-status_desenho_extraivel: DESENHO_EXTRAIDO
-picos:
-- nome: Cerrado Groove
-  setores_ou_grupos:
-  - grupo:
-      caminho: grupo_regiao_1.md
-  - grupo:
-      caminho: grupo_regiao_2.md
-  - grupo:
-      caminho: grupo_regiao_3.md
-  - grupo:
-      caminho: grupo_regiao_4.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -182821730
-    longitude: -435199450
-  cidade: Diamantina
-  estado: MG
-  malha_estrada:
-    caminho: malha_estrada.yaml
-caminho_thumbnail: imagens/capa_p0_i0.webp
+publicar_croqui: true
 botoes:
 - uid: BZdwK5E7FVI7Gx
   texto: Informações
   destino:
     secao_textual:
       caminho: capa.md
-ultima_migracao: 6
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- grupo:
+    caminho: grupo_regiao_1.md
+- grupo:
+    caminho: grupo_regiao_2.md
+- grupo:
+    caminho: grupo_regiao_3.md
+- grupo:
+    caminho: grupo_regiao_4.md
 revisado_manualmente: true
 revisado_bounding_circle: true
-publicar_croqui: true
+status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

@@ -37,12 +37,11 @@ def _gpx_com_sobra_rodovia() -> bytes:
 def test_wizard_staging_permite_limpar_sobra_e_cancelar_nao_muta_modelo_real(
     qtbot: Any,
 ) -> None:
-    croqui_real = croqui_pb2.Croqui(id="br_mg_wiz", nome="Wiz", uid="croquiWiz000001")
-    croqui_real.picos.add(nome="Pedra Wiz")
+    croqui_real = croqui_pb2.Croqui(id="br_mg_wiz", nome="Pedra Wiz", uid="croquiWiz000001")
     model_real = CroquiModel(croqui_real)
     stack_real = QUndoStack()
 
-    existente = croqui_pb2.MapaNavegacaoPico()
+    existente = croqui_pb2.MapaNavegacao()
     tr_ex = existente.trechos.add(nome="Tronco Existente")
     tr_ex.pontos.add(latitude=-200800000, longitude=-443200000)
     tr_ex.pontos.add(latitude=-200810000, longitude=-443210000)
@@ -61,11 +60,11 @@ def test_wizard_staging_permite_limpar_sobra_e_cancelar_nao_muta_modelo_real(
     )
     qtbot.addWidget(wiz_cancelado)
     assert "1 arquivo(s) duplicado(s)" in wiz_cancelado.rotulo_resumo.text()
-    wiz_cancelado.controller_staging.excluir_selecao_em_lote(0, indices_trechos=[0])
+    wiz_cancelado.controller_staging.excluir_selecao_em_lote(indices_trechos=[0])
     wiz_cancelado.reject()
     assert wiz_cancelado.obter_mapa_final_integrado() is None
     assert stack_real.count() == 0
-    assert not model_real.obter_croqui_readonly().picos[0].HasField("mapa_navegacao")
+    assert not model_real.obter_croqui_readonly().HasField("mapa_navegacao")
 
     # Fluxo 2: remover a sobra de rodovia no staging, ligar satélite 1-clique, testar Undo/Redo e INTEGRAR!
     wiz_ok = DialogoWizardIntegracaoGpx(
@@ -79,18 +78,18 @@ def test_wizard_staging_permite_limpar_sobra_e_cancelar_nao_muta_modelo_real(
     wiz_ok.chk_satelite.setChecked(True)
     assert "Bing" in wiz_ok.canvas.rotulo_atribuicao_satelite.text()
 
-    nomes_iniciais = [t.nome for t in wiz_ok.controller_staging.obter_mapa_navegacao(0).trechos]
+    nomes_iniciais = [t.nome for t in wiz_ok.controller_staging.obter_mapa_navegacao().trechos]
     idx_rodovia = nomes_iniciais.index("Sobra Rodovia")
     wiz_ok.canvas.selecionar_trechos([idx_rodovia])
     wiz_ok.btn_excluir_selecao.click()
     assert "Sobra Rodovia" not in [
-        t.nome for t in wiz_ok.controller_staging.obter_mapa_navegacao(0).trechos
+        t.nome for t in wiz_ok.controller_staging.obter_mapa_navegacao().trechos
     ]
 
     # Undo/Redo dentro do staging funciona isoladamente
     wiz_ok.btn_desfazer_staging.click()
     assert "Sobra Rodovia" in [
-        t.nome for t in wiz_ok.controller_staging.obter_mapa_navegacao(0).trechos
+        t.nome for t in wiz_ok.controller_staging.obter_mapa_navegacao().trechos
     ]
     wiz_ok.btn_refazer_staging.click()
     wiz_ok.btn_integrar.click()

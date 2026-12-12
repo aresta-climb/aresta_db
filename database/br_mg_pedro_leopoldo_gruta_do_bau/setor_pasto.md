@@ -141,6 +141,9 @@ escaladas:
   - url: https://youtube.com/shorts/Apuf3JcUG9A
     titulo: 'Escalada na Gruta do Baú - Pedro Leopoldo / MG. Via: Rolhas de Algodão.'
     fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=O5kXosxiNj8
+    titulo: gruta do baú
+    fonte: YOUTUBE
 ---
 
 **Acesso:** Seguindo pela estrada partindo do estacionamento, é o setor que se localiza a esquerda. Um pouco antes de chegar na pedra, basta pegar a trilha que desce a esquerda.

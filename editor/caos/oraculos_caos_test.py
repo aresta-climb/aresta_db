@@ -140,11 +140,11 @@ def test_oraculo_simetria_detecta_mutacao_sem_comando_e_undo_assimetrico() -> No
             super().__init__("Comando Bugado")
 
         def redo(self) -> None:
-            croqui.descricao = "Nova Descricao"
+            croqui.resumo = "Nova Descricao"
 
         def undo(self) -> None:
             # Bug: esqueceu de limpar ou colocou valor diferente do estado anterior
-            croqui.descricao = "Descricao Suja Residual"
+            croqui.resumo = "Descricao Suja Residual"
 
     historico.executar(_CmdAssimetricoBugado())
     assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=False) is None
@@ -172,7 +172,7 @@ def test_oraculo_diario_valida_diario_integro_e_detecta_corrupcao(
     diario.gravar_comando_pendente(
         {
             "classe": "CmdAlterarCampo",
-            "caminho_msg": "picos.99.inexistente",
+            "caminho_msg": "setores_ou_grupos.99.inexistente",
             "campo_nome": "nome",
             "valor_antigo": "A",
             "valor_novo": "B",

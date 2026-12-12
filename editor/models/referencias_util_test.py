@@ -1,10 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from unittest.mock import MagicMock
-
-import pytest
-
 from aresta_api.proto.generated import croqui_pb2
 from editor.models.readonly_proxy import ReadOnlyProxy
 from editor.models.referencias_util import (
@@ -42,15 +38,14 @@ def test_referencia_aponta_para_escalada_com_readonly_proxy():
 
 
 def _criar_croqui_com_arvore_completa():
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico dos Sonhos")
+    croqui = croqui_pb2.Croqui(nome="Pico dos Sonhos")
 
-    # Mapa no Pico
-    mapa_pico = pico.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="mapa_pico.webp")
-    ref_pico = mapa_pico.referencias.add(alvo_uid="uid_esc1", pontos_uids=["poi_pico"])
+    # Mapa geral na raiz do Croqui
+    mapa_croqui = croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="mapa_pico.webp")
+    ref_croqui = mapa_croqui.referencias.add(alvo_uid="uid_esc1", pontos_uids=["poi_pico"])
 
     # 1. Grupo Alfa com Setor Sul
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     grupo = sg_grupo.grupo.conteudo
     grupo.nome = "Grupo Alfa"
     grupo.uid = "uid_grupo_alfa"
@@ -78,8 +73,8 @@ def _criar_croqui_com_arvore_completa():
     enf1.uid = "uid_enf1"
     enf1.via_esportiva.nome = "Enfiada Crux"
 
-    # 2. Setor Isolado (Direto no Pico)
-    sg_setor = pico.setores_ou_grupos.add()
+    # 2. Setor Isolado (Direto na raiz do Croqui)
+    sg_setor = croqui.setores_ou_grupos.add()
     setor_norte = sg_setor.setor.conteudo
     setor_norte.nome = "Setor Norte"
     setor_norte.uid = "uid_setor_norte"
@@ -95,14 +90,13 @@ def _criar_croqui_com_arvore_completa():
 
     return {
         "croqui": croqui,
-        "pico": pico,
         "grupo": grupo,
         "setor_sul": setor_sul,
         "setor_norte": setor_norte,
         "esc1": esc1.via_esportiva,
         "enf1": enf1.via_esportiva,
         "esc_norte": esc_norte.boulder,
-        "ref_pico": ref_pico,
+        "ref_croqui": ref_croqui,
         "ref_grupo": ref_grupo,
         "ref_sul": ref_sul,
         "ref_cross": ref_cross,
@@ -113,8 +107,8 @@ def _criar_croqui_com_arvore_completa():
 
 def test_obter_contexto_escalada_em_grupo():
     dados = _criar_croqui_com_arvore_completa()
-    pico, grupo, setor, nome = obter_contexto_escalada(dados["croqui"], dados["esc1"])
-    assert pico.nome == "Pico dos Sonhos"
+    raiz, grupo, setor, nome = obter_contexto_escalada(dados["croqui"], dados["esc1"])
+    assert raiz.nome == "Pico dos Sonhos"
     assert grupo.nome == "Grupo Alfa"
     assert setor.nome == "Setor Sul"
     assert nome == "Fenda Infinita"
@@ -122,8 +116,8 @@ def test_obter_contexto_escalada_em_grupo():
 
 def test_obter_contexto_escalada_isolada():
     dados = _criar_croqui_com_arvore_completa()
-    pico, grupo, setor, nome = obter_contexto_escalada(dados["croqui"], dados["esc_norte"])
-    assert pico.nome == "Pico dos Sonhos"
+    raiz, grupo, setor, nome = obter_contexto_escalada(dados["croqui"], dados["esc_norte"])
+    assert raiz.nome == "Pico dos Sonhos"
     assert grupo is None
     assert setor.nome == "Setor Norte"
     assert nome == "Via do Norte"
@@ -131,8 +125,8 @@ def test_obter_contexto_escalada_isolada():
 
 def test_obter_contexto_enfiada_em_via_multiplas_enfiadas():
     dados = _criar_croqui_com_arvore_completa()
-    pico, grupo, setor, nome = obter_contexto_escalada(dados["croqui"], dados["enf1"])
-    assert pico.nome == "Pico dos Sonhos"
+    raiz, grupo, setor, nome = obter_contexto_escalada(dados["croqui"], dados["enf1"])
+    assert raiz.nome == "Pico dos Sonhos"
     assert grupo.nome == "Grupo Alfa"
     assert setor.nome == "Setor Sul"
     assert nome == "Enfiada Crux"
@@ -141,8 +135,8 @@ def test_obter_contexto_enfiada_em_via_multiplas_enfiadas():
 def test_obter_contexto_escalada_orfa():
     croqui = croqui_pb2.Croqui()
     via_orfa = croqui_pb2.ViaEsportiva(nome="Órfã")
-    pico, grupo, setor, nome = obter_contexto_escalada(croqui, via_orfa)
-    assert pico is None
+    raiz, grupo, setor, nome = obter_contexto_escalada(croqui, via_orfa)
+    assert raiz is None
     assert grupo is None
     assert setor is None
     assert nome == "Órfã"
@@ -152,9 +146,9 @@ def test_buscar_referencias_para_escalada():
     dados = _criar_croqui_com_arvore_completa()
     refs = buscar_referencias_para_escalada(dados["croqui"], dados["esc1"])
 
-    # Deve encontrar: ref_pico, ref_grupo, ref_sul e ref_cross
+    # Deve encontrar: ref_croqui, ref_grupo, ref_sul e ref_cross
     assert len(refs) == 4
-    assert dados["ref_pico"] in refs
+    assert dados["ref_croqui"] in refs
     assert dados["ref_grupo"] in refs
     assert dados["ref_sul"] in refs
     assert dados["ref_cross"] in refs
@@ -214,9 +208,8 @@ def test_cobertura_objeto_sem_picos():
 
 
 def test_cobertura_enfiada_em_setor_isolado_sem_grupo():
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 2")
-    sg = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(nome="Pico 2")
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Isolado"
 
@@ -229,42 +222,19 @@ def test_cobertura_enfiada_em_setor_isolado_sem_grupo():
     enf.uid = "uid_enf_isolada"
     enf.via_esportiva.nome = "P2 Isolada"
 
-    pico_ctx, grupo_ctx, setor_ctx, nome = obter_contexto_escalada(croqui, enf.via_esportiva)
-    assert pico_ctx.nome == "Pico 2"
+    croqui_ctx, grupo_ctx, setor_ctx, nome = obter_contexto_escalada(croqui, enf.via_esportiva)
+    assert croqui_ctx.nome == "Pico 2"
     assert grupo_ctx is None
     assert setor_ctx.nome == "Setor Isolado"
     assert nome == "P2 Isolada"
 
-    refs = buscar_referencias_para_escalada(croqui, enf.via_esportiva)
+    refs = buscar_referencias_para_escalada(
+        croqui,
+        enf.via_esportiva,
+        contexto=(croqui_ctx, grupo_ctx, setor_ctx, nome),
+    )
     assert len(refs) == 1
     assert ref_enf in refs
-
-
-def test_cobertura_pico_com_mapas_diretos():
-    pico_mock = MagicMock()
-    mapa_mock = MagicMock()
-    ref_mock = MagicMock()
-    ref_mock.alvo_uid = "uid_mock"
-    mapa_mock.referencias = [ref_mock]
-    del pico_mock.mapas_gerais
-    pico_mock.mapas = [mapa_mock]
-    pico_mock.setores_ou_grupos = []
-
-    croqui_mock = MagicMock()
-    croqui_mock.picos = [pico_mock]
-
-    via_mock = MagicMock()
-    via_mock.uid = "uid_mock"
-    via_mock.nome = "Via Mock"
-
-    # Contexto manual
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(
-            "editor.models.referencias_util.obter_contexto_escalada",
-            lambda r, m: (pico_mock, None, MagicMock(nome="Setor M"), "Via Mock"),
-        )
-        refs = buscar_referencias_para_escalada(croqui_mock, via_mock)
-        assert len(refs) == 1
 
 
 def test_obter_contexto_por_uid_e_resolver_caminho_referencia():
@@ -311,7 +281,7 @@ def test_obter_contexto_por_uid_e_resolver_caminho_referencia():
 
     # resolver_caminho_referencia
     assert (
-        resolver_caminho_referencia(croqui, dados["ref_pico"])
+        resolver_caminho_referencia(croqui, dados["ref_croqui"])
         == "Grupo Alfa > Setor Sul > Fenda Infinita"
     )
     assert (
@@ -321,4 +291,4 @@ def test_obter_contexto_por_uid_e_resolver_caminho_referencia():
 
     ref_invalida = croqui_pb2.Mapa.Referencia(alvo_uid="inexistente")
     assert resolver_caminho_referencia(croqui, ref_invalida) == "Referência Inválida"
-    assert resolver_caminho_referencia(None, dados["ref_pico"]) == "Referência Inválida"
+    assert resolver_caminho_referencia(None, dados["ref_croqui"]) == "Referência Inválida"

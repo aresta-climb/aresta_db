@@ -20,10 +20,12 @@ class ContextoUIPathTest(unittest.TestCase):
         self.assertIsNone(ctx.arquivo_mapa)
 
     def test_parse_dados(self):
-        uri = "page:dados/node:root/node:Croqui/expando:Picos"
+        uri = "page:dados/node:root/node:Croqui/expando:setores_ou_grupos"
         ctx = ContextoUIPath(uri)
         self.assertEqual(ctx.pagina, "dados")
-        self.assertEqual(ctx.caminho_local_arvore, "node:root/node:Croqui/expando:Picos")
+        self.assertEqual(
+            ctx.caminho_local_arvore, "node:root/node:Croqui/expando:setores_ou_grupos"
+        )
         self.assertIsNone(ctx.arquivo_mapa)
 
     def test_parse_mapas(self):
@@ -49,10 +51,10 @@ class ContextoUIPathTest(unittest.TestCase):
         self.assertIsNone(ctx.campo_alvo)
 
     def test_parse_dados_com_campo_alvo(self):
-        uri = "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:url_google_maps"
+        uri = "page:dados/node:root/node:Croqui/campo:url_google_maps"
         ctx = ContextoUIPath(uri)
         self.assertEqual(ctx.pagina, "dados")
-        self.assertEqual(ctx.caminho_local_arvore, "node:root/node:Croqui/expando:picos/item:0")
+        self.assertEqual(ctx.caminho_local_arvore, "node:root/node:Croqui")
         self.assertEqual(ctx.campo_alvo, "url_google_maps")
         self.assertIsNone(ctx.arquivo_mapa)
 
@@ -64,13 +66,15 @@ class ContextoUIPathTest(unittest.TestCase):
         self.assertEqual(ctx.campo_alvo, "revisado_manualmente")
 
     def test_parse_mapas_por_caminho_arvore(self):
-        uri = "page:mapas/node:root/node:Croqui/expando:picos/item:0/expando:mapas/item:0"
+        uri = (
+            "page:mapas/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:mapas/item:0"
+        )
         ctx = ContextoUIPath(uri)
         self.assertEqual(ctx.pagina, "mapas")
         self.assertIsNone(ctx.arquivo_mapa)
         self.assertEqual(
             ctx.caminho_local_arvore,
-            "node:root/node:Croqui/expando:picos/item:0/expando:mapas/item:0",
+            "node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:mapas/item:0",
         )
         self.assertIsNone(ctx.campo_alvo)
 

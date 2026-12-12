@@ -14,16 +14,16 @@ from editor.controllers.navegacao_controller import NavegacaoController
 from editor.mcp.renderizador_navegacao_mcp import renderizar_pacote_visual_mapa_navegacao
 from editor.mcp.servidor import ServidorMCP
 from editor.models.croqui_model import CroquiModel
-from editor.views.widget_editor_navegacao import coletar_pontos_referencia_pico_e7
+from editor.views.widget_editor_navegacao import coletar_pontos_referencia_croqui_e7
 from geoespacial.cliente_overpass import ClienteOverpass
 from geoespacial.cliente_terrarium import ClienteTerrarium
 from geoespacial.deduplicador_gpx import EntradaArquivoGpx, deduplicar_lote_gpx
 from geoespacial.extrator_contexto_osm import (
-    calcular_envelope_pico_e7,
-    sincronizar_contexto_osm_pico,
+    calcular_envelope_e7,
+    sincronizar_contexto_osm,
 )
 from geoespacial.extrator_curvas_nivel import extrair_curvas_nivel
-from geoespacial.validador_navegacao import validar_mapa_navegacao_pico
+from geoespacial.validador_navegacao import validar_mapa_navegacao
 
 
 def registrar_ferramentas_navegacao(
@@ -40,7 +40,6 @@ def registrar_ferramentas_navegacao(
     terrarium_efetivo = cliente_terrarium or ClienteTerrarium()
 
     def _importar_gpx(args: dict[str, Any]) -> dict[str, Any]:
-        indice_pico = int(args.get("indice_pico", 0))
         itens_raw = args.get("arquivos_gpx")
         if not isinstance(itens_raw, list) or not itens_raw:
             raise ValueError("Informe uma lista não vazia em 'arquivos_gpx'.")
@@ -60,21 +59,18 @@ def registrar_ferramentas_navegacao(
                     "Cada item de 'arquivos_gpx' deve conter 'caminho_disco' ou 'conteudo_base64'."
                 )
 
-        mapa_atual = nav_ctrl.obter_mapa_navegacao(indice_pico)
-        entidades = [
-            (uid, nome) for uid, nome, _tipo in nav_ctrl.listar_entidades_catalogo_pico(indice_pico)
-        ]
+        mapa_atual = nav_ctrl.obter_mapa_navegacao()
+        entidades = [(uid, nome) for uid, nome, _tipo in nav_ctrl.listar_entidades_catalogo()]
         proposta = deduplicar_lote_gpx(
             entradas,
             mapa_existente=mapa_atual,
             entidades_catalogo=entidades,
         )
-        nav_ctrl.integrar_mapa_proposto(indice_pico, proposta.mapa_proposto)
+        nav_ctrl.integrar_mapa_proposto(proposta.mapa_proposto)
         conflitos = sum(
             1 for m in proposta.mapa_proposto.marcos if len(m.variantes_conflito) > 0
         ) + sum(1 for d in proposta.mapa_proposto.destinos if len(d.variantes_conflito) > 0)
         return {
-            "indice_pico": indice_pico,
             "trechos_total": len(proposta.mapa_proposto.trechos),
             "trechos_novos": len(proposta.indices_trechos_novos),
             "arquivos_duplicados_ignorados": list(proposta.arquivos_duplicados_ignorados),
@@ -83,19 +79,17 @@ def registrar_ferramentas_navegacao(
         }
 
     def _sincronizar_base(args: dict[str, Any]) -> dict[str, Any]:
-        indice_pico = int(args.get("indice_pico", 0))
         margem_m = float(args.get("margem_metros", 1800.0))
         croqui = model.obter_croqui_readonly()
-        mapa = nav_ctrl.obter_mapa_navegacao(indice_pico)
-        pico = croqui.picos[indice_pico]
-        pts = coletar_pontos_referencia_pico_e7(pico, mapa)
+        mapa = nav_ctrl.obter_mapa_navegacao()
+        pts = coletar_pontos_referencia_croqui_e7(croqui, mapa)
         if not pts:
             raise ValueError(
-                "O pico não possui trilhas, estacionamentos nem coordenada de referência."
+                "O croqui não possui trilhas, estacionamentos nem coordenada de referência."
             )
 
-        envelope = calcular_envelope_pico_e7(pts, margem_metros=margem_m)
-        lineares, poligonos = sincronizar_contexto_osm_pico(envelope, overpass_efetivo)
+        envelope = calcular_envelope_e7(pts, margem_metros=margem_m)
+        lineares, poligonos = sincronizar_contexto_osm(envelope, overpass_efetivo)
         grade = terrarium_efetivo.baixar_grade_elevacao(envelope)
         curvas = extrair_curvas_nivel(grade, envelope)
 
@@ -106,21 +100,17 @@ def registrar_ferramentas_navegacao(
         base_pb.curvas_nivel.extend(curvas)
 
         nav_ctrl.aplicar_base_vetorial_sincronizada(
-            indice_pico,
             base_pb,
             amostrador_cota=grade.amostrar_cota_metros,
         )
         return {
-            "indice_pico": indice_pico,
             "feicoes_lineares": len(lineares),
             "poligonos": len(poligonos),
             "curvas_nivel": len(curvas),
         }
 
     def _dividir_trecho(args: dict[str, Any]) -> dict[str, Any]:
-        indice_pico = int(args.get("indice_pico", 0))
         idx_a, idx_b = nav_ctrl.dividir_trecho(
-            indice_pico,
             int(args["indice_trecho"]),
             int(args["indice_segmento"]),
             (int(args["latitude_e7"]), int(args["longitude_e7"])),
@@ -128,19 +118,15 @@ def registrar_ferramentas_navegacao(
         return {"indice_a": idx_a, "indice_b": idx_b}
 
     def _juntar_trechos(args: dict[str, Any]) -> dict[str, Any]:
-        indice_pico = int(args.get("indice_pico", 0))
         idx_novo = nav_ctrl.juntar_trechos(
-            indice_pico,
             int(args["indice_a"]),
             int(args["indice_b"]),
         )
         return {"indice_fundido": idx_novo}
 
     def _resolver_conflito(args: dict[str, Any]) -> dict[str, Any]:
-        indice_pico = int(args.get("indice_pico", 0))
         tipo_m_raw = args.get("tipo_marco")
         nav_ctrl.resolver_conflito_waypoint(
-            indice_pico,
             str(args["categoria_ponto"]),
             int(args["indice_ponto"]),
             titulo=str(args.get("titulo") or ""),
@@ -150,11 +136,10 @@ def registrar_ferramentas_navegacao(
         )
         return {"resolvido": True}
 
-    def _validar_navegacao(args: dict[str, Any]) -> dict[str, Any]:
-        indice_pico = int(args.get("indice_pico", 0))
-        mapa = nav_ctrl.obter_mapa_navegacao(indice_pico)
-        uids_sg = nav_ctrl.listar_uids_setores_e_grupos_pico(indice_pico)
-        rel = validar_mapa_navegacao_pico(mapa, uids_entidades_esperadas=uids_sg)
+    def _validar_navegacao(_args: dict[str, Any]) -> dict[str, Any]:
+        mapa = nav_ctrl.obter_mapa_navegacao()
+        uids_sg = nav_ctrl.listar_uids_setores_e_grupos()
+        rel = validar_mapa_navegacao(mapa, uids_entidades_esperadas=uids_sg)
         return {
             "saudavel": rel.saudavel,
             "estacionamentos_total": rel.estacionamentos_total,
@@ -169,8 +154,7 @@ def registrar_ferramentas_navegacao(
         }
 
     def _renderizar_mapa_nav(args: dict[str, Any]) -> dict[str, Any]:
-        indice_pico = int(args.get("indice_pico", 0))
-        mapa = nav_ctrl.obter_mapa_navegacao(indice_pico)
+        mapa = nav_ctrl.obter_mapa_navegacao()
         pacote = renderizar_pacote_visual_mapa_navegacao(
             mapa,
             largura_px=int(args.get("largura_px", 800)),
@@ -181,11 +165,10 @@ def registrar_ferramentas_navegacao(
 
     servidor.registrar_ferramenta(
         nome="aresta_importar_gpx_navegacao",
-        descricao="Importa e deduplica um lote de arquivos .gpx no MapaNavegacaoPico via QUndoStack.",
+        descricao="Importa e deduplica um lote de arquivos .gpx no MapaNavegacao via QUndoStack.",
         esquema_entrada={
             "type": "object",
             "properties": {
-                "indice_pico": {"type": "integer"},
                 "arquivos_gpx": {
                     "type": "array",
                     "items": {
@@ -204,11 +187,10 @@ def registrar_ferramentas_navegacao(
     )
     servidor.registrar_ferramenta(
         nome="aresta_sincronizar_base_navegacao",
-        descricao="Sincroniza feições locais OSM e curvas de nível SRTM z=14 (Terrarium) para o pico.",
+        descricao="Sincroniza feições locais OSM e curvas de nível SRTM z=14 (Terrarium) para o croqui.",
         esquema_entrada={
             "type": "object",
             "properties": {
-                "indice_pico": {"type": "integer"},
                 "margem_metros": {"type": "number"},
             },
         },
@@ -220,7 +202,6 @@ def registrar_ferramentas_navegacao(
         esquema_entrada={
             "type": "object",
             "properties": {
-                "indice_pico": {"type": "integer"},
                 "indice_trecho": {"type": "integer"},
                 "indice_segmento": {"type": "integer"},
                 "latitude_e7": {"type": "integer"},
@@ -236,7 +217,6 @@ def registrar_ferramentas_navegacao(
         esquema_entrada={
             "type": "object",
             "properties": {
-                "indice_pico": {"type": "integer"},
                 "indice_a": {"type": "integer"},
                 "indice_b": {"type": "integer"},
             },
@@ -250,7 +230,6 @@ def registrar_ferramentas_navegacao(
         esquema_entrada={
             "type": "object",
             "properties": {
-                "indice_pico": {"type": "integer"},
                 "categoria_ponto": {"type": "string"},
                 "indice_ponto": {"type": "integer"},
                 "titulo": {"type": "string"},
@@ -263,11 +242,11 @@ def registrar_ferramentas_navegacao(
         manipulador=_resolver_conflito,
     )
     servidor.registrar_ferramenta(
-        nome="aresta_validar_navegacao_pico",
-        descricao="Valida conectividade direcional, setores sem destino e conflitos abertos no pico.",
+        nome="aresta_validar_navegacao_croqui",
+        descricao="Valida conectividade direcional, setores sem destino e conflitos abertos no croqui.",
         esquema_entrada={
             "type": "object",
-            "properties": {"indice_pico": {"type": "integer"}},
+            "properties": {},
         },
         manipulador=_validar_navegacao,
     )
@@ -277,7 +256,6 @@ def registrar_ferramentas_navegacao(
         esquema_entrada={
             "type": "object",
             "properties": {
-                "indice_pico": {"type": "integer"},
                 "largura_px": {"type": "integer"},
                 "altura_px": {"type": "integer"},
                 "incluir_grade": {"type": "boolean"},

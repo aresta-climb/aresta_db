@@ -65,11 +65,11 @@ def decodificar_deltas_e7(
     return pontos
 
 
-def calcular_envelope_pico_e7(
+def calcular_envelope_e7(
     pontos_e7: Sequence[tuple[int, int]],
     margem_metros: float = 1800.0,
 ) -> croqui_pb2.CaixaGeografica:
-    """Calcula a caixa delimitadora geográfica dos pontos do pico expandida por `margem_metros`."""
+    """Calcula a caixa delimitadora geográfica dos pontos do croqui expandida por `margem_metros`."""
     if not pontos_e7:
         raise ValueError("Pelo menos um ponto geográfico é necessário para calcular o envelope.")
 
@@ -206,7 +206,7 @@ def extrair_contexto_osm_para_base(
     return lineares, poligonos
 
 
-def sincronizar_contexto_osm_pico(
+def sincronizar_contexto_osm(
     envelope: croqui_pb2.CaixaGeografica,
     cliente: ClienteOverpass,
     *,

@@ -158,19 +158,15 @@ def test_validar_tipo_invalido():
 
 def test_validar_recursivo():
     obj = {
-        "picos": [
+        "setores_ou_grupos": [
             {
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "pontos_de_interesse": [
-                                    {"id": "erro", "circulo": {"x": 10}}  # Faltando campos
-                                ]
-                            }
-                        }
+                "setor": {
+                    "conteudo": {
+                        "pontos_de_interesse": [
+                            {"id": "erro", "circulo": {"x": 10}}  # Faltando campos
+                        ]
                     }
-                ]
+                }
             }
         ]
     }
@@ -180,22 +176,18 @@ def test_validar_recursivo():
 
 def test_validar_referencias_mapa_valido():
     croqui = {
-        "picos": [
+        "nome": "Croqui Teste",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Teste",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [{"referencias": [{"escalada": "Via 1", "ids": ["A"]}]}],
-                                "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
-                            }
-                        }
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [{"referencias": [{"escalada": "Via 1", "ids": ["A"]}]}],
+                        "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert not erros
@@ -204,38 +196,34 @@ def test_validar_referencias_mapa_valido():
 def test_validar_referencias_mapa_com_uids_e_alvo_uid():
     """Garante que escaladas contendo UID na primeira posição e referências com alvo_uid são validadas sem falsos erros."""
     croqui = {
-        "picos": [
+        "nome": "Croqui Ferros",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Ferros",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "uid": "setor_12345678",
-                                "nome": "Cachoeira",
-                                "mapas": [
+                "setor": {
+                    "conteudo": {
+                        "uid": "setor_12345678",
+                        "nome": "Cachoeira",
+                        "mapas": [
+                            {
+                                "referencias": [
                                     {
-                                        "referencias": [
-                                            {
-                                                "alvo_uid": "via_1234567890",
-                                                "escalada": "Pé na Chapa",
-                                                "ids": ["p1"],
-                                            }
-                                        ]
+                                        "alvo_uid": "via_1234567890",
+                                        "escalada": "Pé na Chapa",
+                                        "ids": ["p1"],
                                     }
-                                ],
-                                "escaladas": [
-                                    {
-                                        "uid": "via_1234567890",
-                                        "via_esportiva": {"nome": "Pé na Chapa"},
-                                    }
-                                ],
+                                ]
                             }
-                        }
+                        ],
+                        "escaladas": [
+                            {
+                                "uid": "via_1234567890",
+                                "via_esportiva": {"nome": "Pé na Chapa"},
+                            }
+                        ],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert not erros
@@ -244,37 +232,33 @@ def test_validar_referencias_mapa_com_uids_e_alvo_uid():
 def test_validar_referencias_mapa_alvo_uid_inexistente():
     """Garante que alvo_uid inexistente gera erro claro de validação."""
     croqui = {
-        "picos": [
+        "nome": "Croqui Ferros",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Ferros",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Cachoeira",
-                                "mapas": [
+                "setor": {
+                    "conteudo": {
+                        "nome": "Cachoeira",
+                        "mapas": [
+                            {
+                                "referencias": [
                                     {
-                                        "referencias": [
-                                            {
-                                                "alvo_uid": "via_fantasma_12",
-                                                "escalada": "Via Fantasma",
-                                                "ids": ["p1"],
-                                            }
-                                        ]
+                                        "alvo_uid": "via_fantasma_12",
+                                        "escalada": "Via Fantasma",
+                                        "ids": ["p1"],
                                     }
-                                ],
-                                "escaladas": [
-                                    {
-                                        "uid": "via_real_1234567",
-                                        "via_esportiva": {"nome": "Pé na Chapa"},
-                                    }
-                                ],
+                                ]
                             }
-                        }
+                        ],
+                        "escaladas": [
+                            {
+                                "uid": "via_real_1234567",
+                                "via_esportiva": {"nome": "Pé na Chapa"},
+                            }
+                        ],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert len(erros) == 1
@@ -283,30 +267,26 @@ def test_validar_referencias_mapa_alvo_uid_inexistente():
 
 def test_validar_referencias_mapa_entidade_inexistente():
     croqui = {
-        "picos": [
+        "nome": "Croqui Teste",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Teste",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
-                                    {
-                                        "referencias": [
-                                            {"escalada": "Via Inexistente", "ids": ["A"]},
-                                            {"setor": "Setor Inexistente", "ids": ["B"]},
-                                            {"grupo": "Grupo Inexistente", "ids": ["C"]},
-                                        ]
-                                    }
-                                ],
-                                "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [
+                            {
+                                "referencias": [
+                                    {"escalada": "Via Inexistente", "ids": ["A"]},
+                                    {"setor": "Setor Inexistente", "ids": ["B"]},
+                                    {"grupo": "Grupo Inexistente", "ids": ["C"]},
+                                ]
                             }
-                        }
+                        ],
+                        "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert len(erros) == 3
@@ -317,32 +297,28 @@ def test_validar_referencias_mapa_entidade_inexistente():
 
 def test_validar_referencias_mapa_id_duplicado_na_mesma_referencia():
     croqui = {
-        "picos": [
+        "nome": "Croqui Teste",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Teste",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
-                                    {
-                                        "referencias": [
-                                            {"escalada": "Via 1", "ids": ["A", "A"]},
-                                            {"escalada": "Via 2", "ids": ["B"]},
-                                        ]
-                                    }
-                                ],
-                                "escaladas": [
-                                    {"via_esportiva": {"nome": "Via 1"}},
-                                    {"via_esportiva": {"nome": "Via 2"}},
-                                ],
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [
+                            {
+                                "referencias": [
+                                    {"escalada": "Via 1", "ids": ["A", "A"]},
+                                    {"escalada": "Via 2", "ids": ["B"]},
+                                ]
                             }
-                        }
+                        ],
+                        "escaladas": [
+                            {"via_esportiva": {"nome": "Via 1"}},
+                            {"via_esportiva": {"nome": "Via 2"}},
+                        ],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert any("O ID 'A' está duplicado na referência 'Via 1'" in e for e in erros)
@@ -350,31 +326,25 @@ def test_validar_referencias_mapa_id_duplicado_na_mesma_referencia():
 
 def test_validar_referencias_mapa_multiplas_enfiadas():
     croqui = {
-        "picos": [
+        "nome": "Croqui 1",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico 1",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
-                                    {"referencias": [{"escalada": "Enfiada 1", "ids": ["ENF1"]}]}
-                                ],
-                                "escaladas": [
-                                    {
-                                        "via_multiplas_enfiadas": {
-                                            "nome": "Paredao",
-                                            "enfiadas": [{"via_esportiva": {"nome": "Enfiada 1"}}],
-                                        }
-                                    }
-                                ],
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [{"referencias": [{"escalada": "Enfiada 1", "ids": ["ENF1"]}]}],
+                        "escaladas": [
+                            {
+                                "via_multiplas_enfiadas": {
+                                    "nome": "Paredao",
+                                    "enfiadas": [{"via_esportiva": {"nome": "Enfiada 1"}}],
+                                }
                             }
-                        }
+                        ],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert not erros
@@ -382,42 +352,38 @@ def test_validar_referencias_mapa_multiplas_enfiadas():
 
 def test_validar_referencias_mapa_poi_sem_referencia():
     croqui = {
-        "picos": [
+        "nome": "Croqui Teste",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Teste",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [
+                            {
+                                "referencias": [{"escalada": "Via 1", "ids": ["01"]}],
+                                "pontos_de_interesse": [
                                     {
-                                        "referencias": [{"escalada": "Via 1", "ids": ["01"]}],
-                                        "pontos_de_interesse": [
-                                            {
-                                                "id": "01",
-                                                "label": "01",
-                                                "circulo": {"x": 10, "y": 10, "raio": 5},
-                                            },
-                                            {
-                                                "id": "d",
-                                                "linha": {
-                                                    "compilado": {
-                                                        "caminho_svg": "M 0 0 L 10 10",
-                                                        "marcadores": [{"rotulo": "1"}],
-                                                    }
-                                                },
-                                            },
-                                        ],
-                                    }
+                                        "id": "01",
+                                        "label": "01",
+                                        "circulo": {"x": 10, "y": 10, "raio": 5},
+                                    },
+                                    {
+                                        "id": "d",
+                                        "linha": {
+                                            "compilado": {
+                                                "caminho_svg": "M 0 0 L 10 10",
+                                                "marcadores": [{"rotulo": "1"}],
+                                            }
+                                        },
+                                    },
                                 ],
-                                "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
                             }
-                        }
+                        ],
+                        "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert len(erros) == 1
@@ -427,29 +393,25 @@ def test_validar_referencias_mapa_poi_sem_referencia():
 
 def test_validar_referencias_mapa_referencia_aponta_id_inexistente():
     croqui = {
-        "picos": [
+        "nome": "Croqui Teste",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Teste",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
-                                    {
-                                        "referencias": [{"escalada": "Via 1", "ids": ["99"]}],
-                                        "pontos_de_interesse": [
-                                            {"id": "01", "circulo": {"x": 10, "y": 10, "raio": 5}}
-                                        ],
-                                    }
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [
+                            {
+                                "referencias": [{"escalada": "Via 1", "ids": ["99"]}],
+                                "pontos_de_interesse": [
+                                    {"id": "01", "circulo": {"x": 10, "y": 10, "raio": 5}}
                                 ],
-                                "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
                             }
-                        }
+                        ],
+                        "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert any("aponta para o ID '99', mas esse ID não existe" in e for e in erros)
@@ -459,191 +421,187 @@ def test_validar_referencias_mapa_referencia_aponta_id_inexistente():
 def test_validar_referencias_mapa_sem_label_ou_circulo_identificador():
     """Valida emissão de aviso para referências cujos POIs não possuem label nem nós de círculo identificador com rótulo."""
     croqui = {
-        "picos": [
+        "nome": "Croqui Teste",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Teste",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "escaladas": [
-                                    {"via_esportiva": {"nome": "Via Sem Label"}},
-                                    {"via_esportiva": {"nome": "Via Com Label"}},
-                                    {"via_esportiva": {"nome": "Via Linha Sem Circulo"}},
-                                    {"via_esportiva": {"nome": "Via Linha Com Circulo"}},
-                                    {"via_esportiva": {"nome": "Via Linha Sit Start"}},
-                                    {"via_esportiva": {"nome": "Via Linha Top"}},
-                                    {"via_esportiva": {"nome": "Via Linha Circulo Vazio"}},
-                                    {"via_esportiva": {"nome": "Via Linha Compilada"}},
-                                ],
-                                "mapas": [
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "escaladas": [
+                            {"via_esportiva": {"nome": "Via Sem Label"}},
+                            {"via_esportiva": {"nome": "Via Com Label"}},
+                            {"via_esportiva": {"nome": "Via Linha Sem Circulo"}},
+                            {"via_esportiva": {"nome": "Via Linha Com Circulo"}},
+                            {"via_esportiva": {"nome": "Via Linha Sit Start"}},
+                            {"via_esportiva": {"nome": "Via Linha Top"}},
+                            {"via_esportiva": {"nome": "Via Linha Circulo Vazio"}},
+                            {"via_esportiva": {"nome": "Via Linha Compilada"}},
+                        ],
+                        "mapas": [
+                            {
+                                "pontos_de_interesse": [
                                     {
-                                        "pontos_de_interesse": [
-                                            {
-                                                "id": "poi_sem_label",
-                                                "label": "",
-                                                "circulo": {"x": 10, "y": 10, "raio": 5},
-                                            },
-                                            {
-                                                "id": "poi_com_label",
-                                                "label": "12",
-                                                "circulo": {"x": 20, "y": 20, "raio": 5},
-                                            },
-                                            {
-                                                "id": "linha_sem_circulo",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 10,
-                                                                "tipo": 0,
-                                                                "rotulo": "",
-                                                            },
-                                                            {
-                                                                "x": 20,
-                                                                "y": 20,
-                                                                "tipo": 0,
-                                                                "rotulo": "",
-                                                            },
-                                                        ]
+                                        "id": "poi_sem_label",
+                                        "label": "",
+                                        "circulo": {"x": 10, "y": 10, "raio": 5},
+                                    },
+                                    {
+                                        "id": "poi_com_label",
+                                        "label": "12",
+                                        "circulo": {"x": 20, "y": 20, "raio": 5},
+                                    },
+                                    {
+                                        "id": "linha_sem_circulo",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 10,
+                                                        "tipo": 0,
+                                                        "rotulo": "",
+                                                    },
+                                                    {
+                                                        "x": 20,
+                                                        "y": 20,
+                                                        "tipo": 0,
+                                                        "rotulo": "",
+                                                    },
+                                                ]
+                                            }
+                                        },
+                                    },
+                                    {
+                                        "id": "linha_com_circulo",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 10,
+                                                        "tipo": 1,
+                                                        "rotulo": "5",
+                                                    },
+                                                    {
+                                                        "x": 20,
+                                                        "y": 20,
+                                                        "tipo": 0,
+                                                        "rotulo": "",
+                                                    },
+                                                ]
+                                            }
+                                        },
+                                    },
+                                    {
+                                        "id": "linha_sit_start",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 10,
+                                                        "tipo": 2,
+                                                        "rotulo": "SS",
+                                                    },
+                                                    {
+                                                        "x": 20,
+                                                        "y": 20,
+                                                        "tipo": 0,
+                                                        "rotulo": "",
+                                                    },
+                                                ]
+                                            }
+                                        },
+                                    },
+                                    {
+                                        "id": "linha_top",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 10,
+                                                        "tipo": 0,
+                                                        "rotulo": "",
+                                                    },
+                                                    {
+                                                        "x": 20,
+                                                        "y": 20,
+                                                        "tipo": 11,
+                                                        "rotulo": "C",
+                                                    },
+                                                ]
+                                            }
+                                        },
+                                    },
+                                    {
+                                        "id": "linha_circulo_vazio",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 10,
+                                                        "tipo": 1,
+                                                        "rotulo": "  ",
+                                                    },
+                                                    {
+                                                        "x": 20,
+                                                        "y": 20,
+                                                        "tipo": 0,
+                                                        "rotulo": "",
+                                                    },
+                                                ]
+                                            }
+                                        },
+                                    },
+                                    {
+                                        "id": "linha_compilada",
+                                        "linha": {
+                                            "compilado": {
+                                                "marcadores": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 10,
+                                                        "tipo": 1,
+                                                        "rotulo": "10",
                                                     }
-                                                },
-                                            },
-                                            {
-                                                "id": "linha_com_circulo",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 10,
-                                                                "tipo": 1,
-                                                                "rotulo": "5",
-                                                            },
-                                                            {
-                                                                "x": 20,
-                                                                "y": 20,
-                                                                "tipo": 0,
-                                                                "rotulo": "",
-                                                            },
-                                                        ]
-                                                    }
-                                                },
-                                            },
-                                            {
-                                                "id": "linha_sit_start",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 10,
-                                                                "tipo": 2,
-                                                                "rotulo": "SS",
-                                                            },
-                                                            {
-                                                                "x": 20,
-                                                                "y": 20,
-                                                                "tipo": 0,
-                                                                "rotulo": "",
-                                                            },
-                                                        ]
-                                                    }
-                                                },
-                                            },
-                                            {
-                                                "id": "linha_top",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 10,
-                                                                "tipo": 0,
-                                                                "rotulo": "",
-                                                            },
-                                                            {
-                                                                "x": 20,
-                                                                "y": 20,
-                                                                "tipo": 11,
-                                                                "rotulo": "C",
-                                                            },
-                                                        ]
-                                                    }
-                                                },
-                                            },
-                                            {
-                                                "id": "linha_circulo_vazio",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 10,
-                                                                "tipo": 1,
-                                                                "rotulo": "  ",
-                                                            },
-                                                            {
-                                                                "x": 20,
-                                                                "y": 20,
-                                                                "tipo": 0,
-                                                                "rotulo": "",
-                                                            },
-                                                        ]
-                                                    }
-                                                },
-                                            },
-                                            {
-                                                "id": "linha_compilada",
-                                                "linha": {
-                                                    "compilado": {
-                                                        "marcadores": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 10,
-                                                                "tipo": 1,
-                                                                "rotulo": "10",
-                                                            }
-                                                        ]
-                                                    }
-                                                },
-                                            },
-                                        ],
-                                        "referencias": [
-                                            {"escalada": "Via Sem Label", "ids": ["poi_sem_label"]},
-                                            {"escalada": "Via Com Label", "ids": ["poi_com_label"]},
-                                            {
-                                                "escalada": "Via Linha Sem Circulo",
-                                                "ids": ["linha_sem_circulo"],
-                                            },
-                                            {
-                                                "escalada": "Via Linha Com Circulo",
-                                                "ids": ["linha_com_circulo"],
-                                            },
-                                            {
-                                                "escalada": "Via Linha Sit Start",
-                                                "ids": ["linha_sit_start"],
-                                            },
-                                            {"escalada": "Via Linha Top", "ids": ["linha_top"]},
-                                            {
-                                                "escalada": "Via Linha Circulo Vazio",
-                                                "ids": ["linha_circulo_vazio"],
-                                            },
-                                            {
-                                                "escalada": "Via Linha Compilada",
-                                                "ids": ["linha_compilada"],
-                                            },
-                                        ],
-                                    }
+                                                ]
+                                            }
+                                        },
+                                    },
+                                ],
+                                "referencias": [
+                                    {"escalada": "Via Sem Label", "ids": ["poi_sem_label"]},
+                                    {"escalada": "Via Com Label", "ids": ["poi_com_label"]},
+                                    {
+                                        "escalada": "Via Linha Sem Circulo",
+                                        "ids": ["linha_sem_circulo"],
+                                    },
+                                    {
+                                        "escalada": "Via Linha Com Circulo",
+                                        "ids": ["linha_com_circulo"],
+                                    },
+                                    {
+                                        "escalada": "Via Linha Sit Start",
+                                        "ids": ["linha_sit_start"],
+                                    },
+                                    {"escalada": "Via Linha Top", "ids": ["linha_top"]},
+                                    {
+                                        "escalada": "Via Linha Circulo Vazio",
+                                        "ids": ["linha_circulo_vazio"],
+                                    },
+                                    {
+                                        "escalada": "Via Linha Compilada",
+                                        "ids": ["linha_compilada"],
+                                    },
                                 ],
                             }
-                        }
+                        ],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     frase_aviso = "não possui label ou rótulo em círculo identificador e não exibirá identificador no mapa do aplicativo"
@@ -688,11 +646,9 @@ def test_compilar_croqui_emite_avisos_em_vez_de_erro(tmp_path: Path, capsys):
         "id: test_aviso\n"
         "uid: '1234567890abcd'\n"
         "nome: Teste Aviso\n"
-        "picos:\n"
-        "  - nome: Pico 1\n"
-        "    setores_ou_grupos:\n"
-        "      - setor:\n"
-        "          caminho: setor_1.md\n",
+        "setores_ou_grupos:\n"
+        "  - setor:\n"
+        "      caminho: setor_1.md\n",
         encoding="utf-8",
     )
 
@@ -706,24 +662,18 @@ def test_compilar_croqui_emite_avisos_em_vez_de_erro(tmp_path: Path, capsys):
 def test_validar_referencias_mapa_ignora_se_nao_houver_referencias_em_lugar_nenhum():
     # Se não houver referências, ele nem faz a validação pesada
     croqui = {
-        "picos": [
+        "nome": "Croqui 1",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico 1",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
-                                    {"pontos_de_interesse": [{"id": "A"}]}
-                                ],  # POI mas sem referência
-                                "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
-                            }
-                        }
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [{"pontos_de_interesse": [{"id": "A"}]}],  # POI mas sem referência
+                        "escaladas": [{"via_esportiva": {"nome": "Via 1"}}],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert not erros
@@ -852,7 +802,6 @@ def test_limpar_arquivos_nao_utilizados_deleta_imagens_e_mds(tmp_path):
     croqui_data = {
         "botoes": [{"destino": {"secao_textual": {"caminho": "usado.md"}}}],
         "caminho_thumbnail": "imagens/usada.jpg",
-        "picos": [],
     }
 
     limpar_arquivos_nao_utilizados(tmp_path, croqui_data)
@@ -869,13 +818,12 @@ def test_limpar_arquivos_preserva_mapas_gerais(tmp_path):
     mapa_geral_md = tmp_path / "mapas_gerais.md"
     mapa_geral_md.write_text("dummy")
 
-    # Adiciona mapas_gerais na lista de picos
-    croqui_data = {"picos": [{"mapas_gerais": {"caminho": "mapas_gerais.md"}}]}
+    croqui_data = {"mapas_gerais": {"caminho": "mapas_gerais.md"}}
 
     limpar_arquivos_nao_utilizados(tmp_path, croqui_data)
 
     assert mapa_geral_md.exists(), (
-        "mapas_gerais.md não deve ser deletado se referenciado por um pico"
+        "mapas_gerais.md não deve ser deletado se referenciado na raiz do croqui"
     )
 
 
@@ -893,7 +841,7 @@ def test_coletar_referencias_arquivos_inclui_anexos(tmp_path: Path) -> None:
     )
 
     croqui_data = {
-        "descricao": "Croqui com botão [Ficha](anexos/ficha_croqui.pdf) e [Site](http://exemplo.com)",
+        "resumo": "Croqui com botão [Ficha](anexos/ficha_croqui.pdf) e [Site](http://exemplo.com)",
         "botoes": [
             {
                 "destino": {"secao_textual": {"caminho": "secao.md"}},
@@ -922,27 +870,23 @@ def test_coletar_referencias_arquivos_inclui_caminho_imagem_capa(tmp_path: Path)
     from scripts.preparar_submissao_lib import coletar_referencias_arquivos
 
     croqui_data = {
-        "picos": [
+        "setores_ou_grupos": [
             {
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor Com Capa",
-                                "caminho_imagem_capa": "imagens/capa_setor.webp",
-                            }
-                        }
-                    },
-                    {
-                        "grupo": {
-                            "conteudo": {
-                                "nome": "Grupo Com Capa",
-                                "caminho_imagem_capa": "imagens/capa_grupo.webp",
-                            }
-                        }
-                    },
-                ]
-            }
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor Com Capa",
+                        "caminho_imagem_capa": "imagens/capa_setor.webp",
+                    }
+                }
+            },
+            {
+                "grupo": {
+                    "conteudo": {
+                        "nome": "Grupo Com Capa",
+                        "caminho_imagem_capa": "imagens/capa_grupo.webp",
+                    }
+                }
+            },
         ]
     }
 
@@ -960,7 +904,7 @@ def test_limpar_arquivos_nao_utilizados_deleta_anexos_orfaos(tmp_path: Path) -> 
     anexo_orfao = pasta_anexos / "termo_orfao.pdf"
     anexo_orfao.write_bytes(b"%PDF-1.4 Orfao")
 
-    croqui_data = {"descricao": "Baixe o [Termo](anexos/termo_usado.pdf)", "picos": []}
+    croqui_data = {"resumo": "Baixe o [Termo](anexos/termo_usado.pdf)"}
 
     limpar_arquivos_nao_utilizados(tmp_path, croqui_data)
 
@@ -975,7 +919,7 @@ def test_limpar_arquivos_nao_utilizados_remove_pasta_anexos_quando_vazia(tmp_pat
     anexo_orfao = pasta_anexos / "termo_orfao.pdf"
     anexo_orfao.write_bytes(b"%PDF-1.4 Orfao")
 
-    croqui_data = {"descricao": "Croqui sem anexos", "picos": []}
+    croqui_data = {"resumo": "Croqui sem anexos"}
 
     limpar_arquivos_nao_utilizados(tmp_path, croqui_data)
 
@@ -987,7 +931,7 @@ def test_compilar_croqui_faz_inline_de_mapas_gerais(tmp_path):
 
     from scripts.preparar_submissao_lib import compilar_croqui
 
-    # 1. Cria a estrutura do pico fake
+    # 1. Cria a estrutura do croqui fake
     pico_path = tmp_path / "br_mg_fake"
     pico_path.mkdir()
 
@@ -997,9 +941,9 @@ def test_compilar_croqui_faz_inline_de_mapas_gerais(tmp_path):
         "---\nmapas:\n  - caminho_imagem_mapa: img1.jpg\n---\nCorpo vazio\n", encoding="utf-8"
     )
 
-    # 3. Cria croqui.yaml
+    # 3. Cria croqui.yaml unificado
     croqui_yaml = pico_path / "croqui.yaml"
-    croqui_data_in = {"picos": [{"nome": "Fake", "mapas_gerais": {"caminho": "mapas_gerais.md"}}]}
+    croqui_data_in = {"nome": "Fake", "mapas_gerais": {"caminho": "mapas_gerais.md"}}
     with open(croqui_yaml, "w", encoding="utf-8") as f:
         serializar_yaml(croqui_data_in, f)
 
@@ -1013,10 +957,13 @@ def test_compilar_croqui_faz_inline_de_mapas_gerais(tmp_path):
     assert dest_yaml.exists()
     assert dest_binarypb.exists()
 
-    pico = compilado["picos"][0]
-    mapas_gerais = pico["mapas_gerais"]
+    mapas_gerais = compilado["mapas_gerais"]
     assert "mapas" in mapas_gerais["conteudo"]
     assert mapas_gerais["conteudo"]["mapas"][0]["caminho_imagem_mapa"] == "img1.jpg"
+    assert (
+        compilado["picos"][0]["mapas_gerais"]["conteudo"]["mapas"][0]["caminho_imagem_mapa"]
+        == "img1.jpg"
+    )
 
 
 def test_yaml_dump_preserva_aspas_em_strings_numericas():
@@ -1116,27 +1063,14 @@ def test_md_corrige_spdx_errado_ou_incompleto(tmp_path):
     assert "copyright do ze" not in "".join(linhas).lower()
 
 
-def test_limpar_arquivos_preserva_mapas_gerais(tmp_path):
-    mapa_geral_md = tmp_path / "mapas_gerais.md"
-    mapa_geral_md.write_text("dummy")
-
-    croqui_data = {"picos": [{"mapas_gerais": {"caminho": "mapas_gerais.md"}}]}
-
-    limpar_arquivos_nao_utilizados(tmp_path, croqui_data)
-
-    assert mapa_geral_md.exists(), (
-        "mapas_gerais.md não deve ser deletado se referenciado por um pico"
-    )
-
-
 def test_limpar_arquivos_preserva_imagens_em_descricoes_markdown(tmp_path):
     pasta_img = tmp_path / "imagens"
     pasta_img.mkdir()
 
     img_croqui = pasta_img / "croqui_desc.webp"
     img_croqui.write_text("dummy")
-    img_pico = pasta_img / "pico_desc.webp"
-    img_pico.write_text("dummy")
+    img_sobre = pasta_img / "sobre_desc.webp"
+    img_sobre.write_text("dummy")
     img_via = pasta_img / "via_desc.webp"
     img_via.write_text("dummy")
     img_trilha = pasta_img / "trilha_desc.webp"
@@ -1157,53 +1091,53 @@ def test_limpar_arquivos_preserva_imagens_em_descricoes_markdown(tmp_path):
         "---\nmapas:\n  - caminho_imagem_mapa: imagens/fm_foto.webp\n---\nTexto com ![Foto](imagens/md_foto.webp)\n",
         encoding="utf-8",
     )
+    sobre_md = tmp_path / "sobre_o_local.md"
+    sobre_md.write_text(
+        "---\n---\nDetalhes do local: ![Local](imagens/sobre_desc.webp)\n",
+        encoding="utf-8",
+    )
 
     croqui_data = {
-        "descricao": "Visão geral do croqui: ![Croqui](imagens/croqui_desc.webp) e tag vazia ![]()",
+        "resumo": "Visão geral do croqui: ![Croqui](imagens/croqui_desc.webp) e tag vazia ![]()",
         "caminho_thumbnail": "sem_prefixo.webp",
-        "picos": [
+        "botoes": [{"destino": {"secao_textual": {"caminho": "sobre_o_local.md"}}}],
+        "setores_ou_grupos": [
+            {"setor": {"caminho": "setor.md"}},
+            {"setor": {"caminho": "setor.md"}},
             {
-                "nome": "Pico Teste",
-                "descricao": "Detalhes do pico: ![Pico](imagens/pico_desc.webp)",
-                "setores_ou_grupos": [
-                    {"setor": {"caminho": "setor.md"}},
-                    {"setor": {"caminho": "setor.md"}},
-                    {
-                        "setor": {
-                            "nome": "Setor 1",
-                            "conteudo": {
-                                "escaladas": [
-                                    {
-                                        "via_esportiva": {
-                                            "nome": "Via 1",
-                                            "descricao": "Crux do teto ![Crux](imagens/via_desc.webp)",
-                                        }
-                                    }
-                                ],
-                                "trilhas": [
-                                    {
-                                        "nome": "Caminho",
-                                        "descricao": "Subida íngreme ![Trilha](imagens/trilha_desc.webp)",
-                                    }
-                                ],
-                                "pontos_de_interesse": [
-                                    {
-                                        "nome": "Bica",
-                                        "descricao": "Água fresca ![Bica](imagens/ponto_desc.webp)",
-                                    }
-                                ],
-                            },
-                        }
+                "setor": {
+                    "nome": "Setor 1",
+                    "conteudo": {
+                        "escaladas": [
+                            {
+                                "via_esportiva": {
+                                    "nome": "Via 1",
+                                    "descricao": "Crux do teto ![Crux](imagens/via_desc.webp)",
+                                }
+                            }
+                        ],
+                        "trilhas": [
+                            {
+                                "nome": "Caminho",
+                                "descricao": "Subida íngreme ![Trilha](imagens/trilha_desc.webp)",
+                            }
+                        ],
+                        "pontos_de_interesse": [
+                            {
+                                "nome": "Bica",
+                                "descricao": "Água fresca ![Bica](imagens/ponto_desc.webp)",
+                            }
+                        ],
                     },
-                ],
-            }
+                }
+            },
         ],
     }
 
     limpar_arquivos_nao_utilizados(tmp_path, croqui_data)
 
-    assert img_croqui.exists(), "Imagem da descrição do croqui não deve ser deletada"
-    assert img_pico.exists(), "Imagem da descrição do pico não deve ser deletada"
+    assert img_croqui.exists(), "Imagem do resumo do croqui não deve ser deletada"
+    assert img_sobre.exists(), "Imagem do botão sobre_o_local não deve ser deletada"
     assert img_via.exists(), "Imagem da descrição de via não deve ser deletada"
     assert img_trilha.exists(), "Imagem da descrição de trilha não deve ser deletada"
     assert img_ponto.exists(), "Imagem da descrição de ponto de interesse não deve ser deletada"
@@ -1216,8 +1150,8 @@ def test_limpar_arquivos_preserva_imagens_em_descricoes_markdown(tmp_path):
 
 
 from scripts.preparar_submissao_lib import (
+    computar_precomputados_croqui,
     computar_precomputados_grupo,
-    computar_precomputados_pico,
     computar_precomputados_setor,
     injetar_precomputados,
 )
@@ -1286,8 +1220,8 @@ def test_computar_precomputados_grupo():
     assert "total_highlines" not in grupo["precomputados"]
 
 
-def test_computar_precomputados_pico():
-    pico = {
+def test_computar_precomputados_croqui():
+    croqui = {
         "setores_ou_grupos": [
             {
                 "setor": {
@@ -1334,68 +1268,52 @@ def test_computar_precomputados_pico():
             },
         ]
     }
-    computar_precomputados_pico(pico)
-    assert pico["precomputados"]["total_escaladas"] == 6
-    assert pico["precomputados"]["total_setores"] == 4  # 2 standalone + 2 in grupo
-    assert pico["precomputados"]["total_grupos"] == 1
-    assert pico["precomputados"]["total_esportivas"] == 3
-    assert pico["precomputados"]["total_moveis"] == 1
-    assert pico["precomputados"]["total_boulders"] == 1
-    assert pico["precomputados"]["total_multiplas_enfiadas"] == 1
-    assert "total_highlines" not in pico["precomputados"]
+    computar_precomputados_croqui(croqui)
+    assert croqui["precomputados"]["total_escaladas"] == 6
+    assert croqui["precomputados"]["total_setores"] == 4  # 2 standalone + 2 in grupo
+    assert croqui["precomputados"]["total_grupos"] == 1
+    assert croqui["precomputados"]["total_esportivas"] == 3
+    assert croqui["precomputados"]["total_moveis"] == 1
+    assert croqui["precomputados"]["total_boulders"] == 1
+    assert croqui["precomputados"]["total_multiplas_enfiadas"] == 1
+    assert "total_highlines" not in croqui["precomputados"]
 
 
 def test_injetar_precomputados():
     croqui = {
-        "picos": [
-            {
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "escaladas": [{"via_esportiva": {}}, {"via_esportiva": {}}]
-                            }
-                        }
-                    },
-                    {
-                        "grupo": {
-                            "conteudo": {
-                                "setores": [{"conteudo": {"escaladas": [{"boulder": {}}]}}]
-                            }
-                        }
-                    },
-                ]
-            }
+        "setores_ou_grupos": [
+            {"setor": {"conteudo": {"escaladas": [{"via_esportiva": {}}, {"via_esportiva": {}}]}}},
+            {"grupo": {"conteudo": {"setores": [{"conteudo": {"escaladas": [{"boulder": {}}]}}]}}},
         ]
     }
     injetar_precomputados(croqui)
-    pico = croqui["picos"][0]
     assert (
-        pico["setores_ou_grupos"][0]["setor"]["conteudo"]["precomputados"]["total_escaladas"] == 2
+        croqui["setores_ou_grupos"][0]["setor"]["conteudo"]["precomputados"]["total_escaladas"] == 2
     )
     assert (
-        pico["setores_ou_grupos"][0]["setor"]["conteudo"]["precomputados"]["total_esportivas"] == 2
+        croqui["setores_ou_grupos"][0]["setor"]["conteudo"]["precomputados"]["total_esportivas"]
+        == 2
     )
     assert (
-        pico["setores_ou_grupos"][1]["grupo"]["conteudo"]["setores"][0]["conteudo"][
+        croqui["setores_ou_grupos"][1]["grupo"]["conteudo"]["setores"][0]["conteudo"][
             "precomputados"
         ]["total_escaladas"]
         == 1
     )
     assert (
-        pico["setores_ou_grupos"][1]["grupo"]["conteudo"]["setores"][0]["conteudo"][
+        croqui["setores_ou_grupos"][1]["grupo"]["conteudo"]["setores"][0]["conteudo"][
             "precomputados"
         ]["total_boulders"]
         == 1
     )
     assert (
-        pico["setores_ou_grupos"][1]["grupo"]["conteudo"]["precomputados"]["total_escaladas"] == 1
+        croqui["setores_ou_grupos"][1]["grupo"]["conteudo"]["precomputados"]["total_escaladas"] == 1
     )
-    assert pico["precomputados"]["total_escaladas"] == 3
-    assert pico["precomputados"]["total_setores"] == 2
-    assert pico["precomputados"]["total_grupos"] == 1
-    assert pico["precomputados"]["total_esportivas"] == 2
-    assert pico["precomputados"]["total_boulders"] == 1
+    assert croqui["precomputados"]["total_escaladas"] == 3
+    assert croqui["precomputados"]["total_setores"] == 2
+    assert croqui["precomputados"]["total_grupos"] == 1
+    assert croqui["precomputados"]["total_esportivas"] == 2
+    assert croqui["precomputados"]["total_boulders"] == 1
 
 
 def test_compilar_croqui_com_betas(tmp_path, capsys):
@@ -1464,9 +1382,7 @@ escaladas:
     croqui_data = {
         "nome": "Croqui Teste Betas",
         "curadoria_betas": {"caminho": "curadoria_betas.md"},
-        "picos": [
-            {"nome": "Pico Teste", "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}]}
-        ],
+        "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}],
     }
     with open(croqui_yaml, "w", encoding="utf-8") as f:
         serializar_yaml(croqui_data, f)
@@ -1491,7 +1407,7 @@ escaladas:
 
     assert not croqui_msg.HasField("curadoria_betas")
 
-    setor = croqui_msg.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor = croqui_msg.setores_ou_grupos[0].setor.conteudo
     assert len(setor.escaladas) == 1
     escalada = setor.escaladas[0]
     assert escalada.via_esportiva.nome == "Via dos Betas"
@@ -1518,48 +1434,43 @@ def test_precompilar_linhas_mapas_recursivo_valida_protobuf():
     croqui_data = {
         "id": "teste_croqui",
         "nome": "Croqui Teste",
-        "picos": [
+        "setores_ou_grupos": [
             {
-                "nome": "Pico 1",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [
+                            {
+                                "pontos_de_interesse": [
                                     {
-                                        "pontos_de_interesse": [
-                                            {
-                                                "id": "linha_1",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 20,
-                                                                "tipo": 1,
-                                                                "rotulo": "1",
-                                                            },
-                                                            {"x": 50, "y": 80, "tipo": 3},
-                                                            {"x": 90, "y": 120, "tipo": 5},
-                                                        ]
-                                                    }
-                                                },
+                                        "id": "linha_1",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 20,
+                                                        "tipo": 1,
+                                                        "rotulo": "1",
+                                                    },
+                                                    {"x": 50, "y": 80, "tipo": 3},
+                                                    {"x": 90, "y": 120, "tipo": 5},
+                                                ]
                                             }
-                                        ]
+                                        },
                                     }
-                                ],
+                                ]
                             }
-                        }
+                        ],
                     }
-                ],
+                }
             }
         ],
     }
 
     precompilar_linhas_mapas_recursivo(croqui_data)
 
-    pt = croqui_data["picos"][0]["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
+    pt = croqui_data["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
         "pontos_de_interesse"
     ][0]
     assert "compilado" in pt["linha"]
@@ -1587,51 +1498,46 @@ def test_precompilar_linhas_mapas_ignora_nos_passagem_em_marcadores():
     croqui_data = {
         "id": "teste_passagem",
         "nome": "Croqui Teste",
-        "picos": [
+        "setores_ou_grupos": [
             {
-                "nome": "Pico 1",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [
+                            {
+                                "pontos_de_interesse": [
                                     {
-                                        "pontos_de_interesse": [
-                                            {
-                                                "id": "linha_com_passagens",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 20,
-                                                                "tipo": 1,
-                                                                "rotulo": "1",
-                                                            },
-                                                            {"x": 30, "y": 40, "tipo": 0},
-                                                            {"x": 50, "y": 60, "tipo": "PASSAGEM"},
-                                                            {"x": 70, "y": 80},
-                                                            {"x": 90, "y": 100, "tipo": 3},
-                                                            {"x": 110, "y": 120, "tipo": 5},
-                                                        ]
-                                                    }
-                                                },
+                                        "id": "linha_com_passagens",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 20,
+                                                        "tipo": 1,
+                                                        "rotulo": "1",
+                                                    },
+                                                    {"x": 30, "y": 40, "tipo": 0},
+                                                    {"x": 50, "y": 60, "tipo": "PASSAGEM"},
+                                                    {"x": 70, "y": 80},
+                                                    {"x": 90, "y": 100, "tipo": 3},
+                                                    {"x": 110, "y": 120, "tipo": 5},
+                                                ]
                                             }
-                                        ]
+                                        },
                                     }
-                                ],
+                                ]
                             }
-                        }
+                        ],
                     }
-                ],
+                }
             }
         ],
     }
 
     precompilar_linhas_mapas_recursivo(croqui_data)
 
-    pt = croqui_data["picos"][0]["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
+    pt = croqui_data["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
         "pontos_de_interesse"
     ][0]
     compilado = pt["linha"]["compilado"]
@@ -1657,46 +1563,42 @@ def test_precompilar_linhas_mapas_propaga_raio_e_tamanho_fonte_nos_marcadores():
     from aresta_api.proto.generated import croqui_pb2
 
     croqui_data = {
-        "picos": [
+        "setores_ou_grupos": [
             {
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "mapas": [
+                "setor": {
+                    "conteudo": {
+                        "mapas": [
+                            {
+                                "pontos_de_interesse": [
                                     {
-                                        "pontos_de_interesse": [
-                                            {
-                                                "id": "via_1",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 10,
-                                                                "y": 20,
-                                                                "tipo": 1,
-                                                                "rotulo": "1",
-                                                                "raio": 20,
-                                                                "tamanho_fonte": 12,
-                                                            },
-                                                            {"x": 90, "y": 100, "tipo": 5},
-                                                        ]
-                                                    }
-                                                },
+                                        "id": "via_1",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 20,
+                                                        "tipo": 1,
+                                                        "rotulo": "1",
+                                                        "raio": 20,
+                                                        "tamanho_fonte": 12,
+                                                    },
+                                                    {"x": 90, "y": 100, "tipo": 5},
+                                                ]
                                             }
-                                        ]
+                                        },
                                     }
                                 ]
                             }
-                        }
+                        ]
                     }
-                ]
+                }
             }
         ]
     }
 
     precompilar_linhas_mapas_recursivo(croqui_data)
-    pt = croqui_data["picos"][0]["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
+    pt = croqui_data["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
         "pontos_de_interesse"
     ][0]
     marcadores = pt["linha"]["compilado"]["marcadores"]
@@ -1719,52 +1621,47 @@ def test_precompilar_linhas_mapas_seta_direcional():
     croqui_data = {
         "id": "teste_seta",
         "nome": "Croqui Teste",
-        "picos": [
+        "setores_ou_grupos": [
             {
-                "nome": "Pico 1",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Setor 1",
-                                "mapas": [
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [
+                            {
+                                "pontos_de_interesse": [
                                     {
-                                        "pontos_de_interesse": [
-                                            {
-                                                "id": "linha_seta",
-                                                "linha": {
-                                                    "conteudo": {
-                                                        "nos": [
-                                                            {
-                                                                "x": 0,
-                                                                "y": 0,
-                                                                "tipo": 1,
-                                                                "rotulo": "1",
-                                                            },
-                                                            {
-                                                                "x": 50,
-                                                                "y": 50,
-                                                                "tipo": 12,
-                                                            },  # SETA_DIRECIONAL
-                                                            {"x": 100, "y": 100, "tipo": 5},  # TOP
-                                                        ]
-                                                    }
-                                                },
+                                        "id": "linha_seta",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 0,
+                                                        "y": 0,
+                                                        "tipo": 1,
+                                                        "rotulo": "1",
+                                                    },
+                                                    {
+                                                        "x": 50,
+                                                        "y": 50,
+                                                        "tipo": 12,
+                                                    },  # SETA_DIRECIONAL
+                                                    {"x": 100, "y": 100, "tipo": 5},  # TOP
+                                                ]
                                             }
-                                        ]
+                                        },
                                     }
-                                ],
+                                ]
                             }
-                        }
+                        ],
                     }
-                ],
+                }
             }
         ],
     }
 
     precompilar_linhas_mapas_recursivo(croqui_data)
 
-    pt = croqui_data["picos"][0]["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
+    pt = croqui_data["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
         "pontos_de_interesse"
     ][0]
     compilado = pt["linha"]["compilado"]
@@ -1782,8 +1679,7 @@ def test_precompilar_linhas_mapas_seta_direcional():
     msg = croqui_pb2.Croqui()
     json_format.ParseDict(croqui_data, msg, ignore_unknown_fields=False)
     assert (
-        msg.picos[0]
-        .setores_ou_grupos[0]
+        msg.setores_ou_grupos[0]
         .setor.conteudo.mapas[0]
         .pontos_de_interesse[0]
         .linha.compilado.marcadores[1]
@@ -1796,8 +1692,7 @@ def test_precompilar_linhas_mapas_seta_direcional():
     msg_recuperado = croqui_pb2.Croqui()
     msg_recuperado.ParseFromString(bin_bytes)
     marcador_recuperado = (
-        msg_recuperado.picos[0]
-        .setores_ou_grupos[0]
+        msg_recuperado.setores_ou_grupos[0]
         .setor.conteudo.mapas[0]
         .pontos_de_interesse[0]
         .linha.compilado.marcadores[1]
@@ -2028,37 +1923,31 @@ def test_validar_referencias_mapas_em_escalada():
     from scripts.preparar_submissao_lib import validar_referencias_mapa
 
     croqui_data = {
-        "picos": [
+        "nome": "Croqui Teste",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Teste",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "nome": "Bloco 1",
-                                "escaladas": [
+                "setor": {
+                    "conteudo": {
+                        "nome": "Bloco 1",
+                        "escaladas": [
+                            {
+                                "boulder": {"nome": "Saída"},
+                                "mapas": [
                                     {
-                                        "boulder": {"nome": "Saída"},
-                                        "mapas": [
+                                        "pontos_de_interesse": [{"id": "p1", "label": "Agarra 1"}],
+                                        "referencias": [
                                             {
-                                                "pontos_de_interesse": [
-                                                    {"id": "p1", "label": "Agarra 1"}
-                                                ],
-                                                "referencias": [
-                                                    {
-                                                        "ids": ["p1", "p1"]
-                                                    }  # ID duplicado na mesma referência
-                                                ],
-                                            }
+                                                "ids": ["p1", "p1"]
+                                            }  # ID duplicado na mesma referência
                                         ],
                                     }
                                 ],
                             }
-                        }
+                        ],
                     }
-                ],
+                }
             }
-        ]
+        ],
     }
 
     erros = validar_referencias_mapa(croqui_data)
@@ -2196,17 +2085,12 @@ def test_compilar_croqui_com_mapas_gerais_e_mapas_de_escaladas(tmp_path):
     )
     setor_md.write_text(setor_conteudo, encoding="utf-8")
 
-    # 3. croqui.yaml
+    # 3. croqui.yaml unificado
     croqui_yaml = pico_dir / "croqui.yaml"
     croqui_data = {
         "nome": "Croqui Teste Completo",
-        "picos": [
-            {
-                "nome": "Pico Falésia",
-                "mapas_gerais": {"caminho": "mapas_gerais.md"},
-                "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}],
-            }
-        ],
+        "mapas_gerais": {"caminho": "mapas_gerais.md"},
+        "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}],
     }
     with open(croqui_yaml, "w", encoding="utf-8") as f:
         serializar_yaml(croqui_data, f)
@@ -2219,16 +2103,18 @@ def test_compilar_croqui_com_mapas_gerais_e_mapas_de_escaladas(tmp_path):
     assert destino_yaml.exists()
     assert destino_binarypb.exists()
 
-    # Validação no modelo Protobuf
+    # Validação no modelo Protobuf (raiz e espelho dual-write v4)
     croqui_msg = croqui_pb2.Croqui()
     with open(destino_binarypb, "rb") as f:
         croqui_msg.ParseFromString(f.read())
 
-    pico = croqui_msg.picos[0]
-    assert len(pico.mapas_gerais.conteudo.mapas) == 1
-    assert pico.mapas_gerais.conteudo.mapas[0].caminho_imagem_mapa == "imagens/mapa_geral.webp"
+    assert len(croqui_msg.mapas_gerais.conteudo.mapas) == 1
+    assert (
+        croqui_msg.mapas_gerais.conteudo.mapas[0].caminho_imagem_mapa == "imagens/mapa_geral.webp"
+    )
+    assert croqui_msg.picos[0].mapas_gerais == croqui_msg.mapas_gerais
 
-    setor = pico.setores_ou_grupos[0].setor.conteudo
+    setor = croqui_msg.setores_ou_grupos[0].setor.conteudo
     assert len(setor.mapas) == 1
     assert setor.mapas[0].caminho_imagem_mapa == "imagens/mapa_setor.webp"
 
@@ -2291,7 +2177,8 @@ def test_corrigir_database_migra_mapas_gerais_de_raw_pdf_contents(tmp_path):
     croqui_data = {
         "id": "teste_croqui_lenheiro",
         "nome": "Croqui Teste Lenheiro",
-        "picos": [{"nome": "Serra Teste", "mapas_gerais": {"caminho": "mapas_gerais.md"}}],
+        "ultima_migracao": 7,
+        "mapas_gerais": {"caminho": "mapas_gerais.md"},
     }
     with open(croqui_yaml, "w", encoding="utf-8") as f:
         serializar_yaml(croqui_data, f)
@@ -2329,22 +2216,18 @@ def test_corrigir_database_migra_mapas_gerais_inline_no_yaml(tmp_path):
     croqui_data = {
         "id": "teste_inline",
         "nome": "Croqui Inline",
-        "picos": [
-            {
-                "nome": "Pico Inline",
-                "mapas_gerais": {
-                    "conteudo": {
-                        "mapas": [
-                            {
-                                "caminho_imagem_mapa": "raw_pdf_contents/imagens/mapas_gerais/p0_i3.webp",
-                                "largura_mapa": 400,
-                                "altura_mapa": 300,
-                            }
-                        ]
+        "ultima_migracao": 7,
+        "mapas_gerais": {
+            "conteudo": {
+                "mapas": [
+                    {
+                        "caminho_imagem_mapa": "raw_pdf_contents/imagens/mapas_gerais/p0_i3.webp",
+                        "largura_mapa": 400,
+                        "altura_mapa": 300,
                     }
-                },
+                ]
             }
-        ],
+        },
     }
     with open(croqui_yaml, "w", encoding="utf-8") as f:
         serializar_yaml(croqui_data, f)
@@ -2357,9 +2240,8 @@ def test_corrigir_database_migra_mapas_gerais_inline_no_yaml(tmp_path):
     with open(croqui_yaml, encoding="utf-8") as f:
         dados_atualizados = carregar_yaml(f)
 
-    pico = dados_atualizados["picos"][0]
     assert (
-        pico["mapas_gerais"]["conteudo"]["mapas"][0]["caminho_imagem_mapa"]
+        dados_atualizados["mapas_gerais"]["conteudo"]["mapas"][0]["caminho_imagem_mapa"]
         == "imagens/mapas_gerais_p0_i3.webp"
     )
 
@@ -2519,29 +2401,25 @@ def test_validar_referencias_mapa_aviso_mapa_duplicado():
     from scripts.preparar_submissao_lib import validar_referencias_mapa
 
     croqui = {
-        "picos": [
+        "nome": "Croqui Teste",
+        "setores_ou_grupos": [
             {
-                "nome": "Pico Teste",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "nome": "Setor 1",
+                "setor": {
+                    "nome": "Setor 1",
+                    "mapas": [{"caminho_imagem_mapa": "imagens/parede.webp"}],
+                    "escaladas": [
+                        {
+                            "nome": "Via 1",
                             "mapas": [{"caminho_imagem_mapa": "imagens/parede.webp"}],
-                            "escaladas": [
-                                {
-                                    "nome": "Via 1",
-                                    "mapas": [{"caminho_imagem_mapa": "imagens/parede.webp"}],
-                                }
-                            ],
                         }
-                    }
-                ],
+                    ],
+                }
             }
-        ]
+        ],
     }
     erros = validar_referencias_mapa(croqui)
     assert any(
-        "A imagem de mapa 'imagens/parede.webp' no pico 'Pico Teste' está sendo exibida em mais de um local"
+        "A imagem de mapa 'imagens/parede.webp' no croqui 'Croqui Teste' está sendo exibida em mais de um local"
         in e
         for e in erros
     )
@@ -2590,7 +2468,7 @@ Descrição do setor
         "id": "croqui_teste",
         "uid": croqui_uid,
         "nome": "Croqui Teste",
-        "ultima_migracao": 5,
+        "ultima_migracao": 7,
         "botoes": [
             {
                 "texto": "Capa",
@@ -2598,7 +2476,7 @@ Descrição do setor
                 "destino": {"secao_textual": {"caminho": "capa.md"}},
             }
         ],
-        "picos": [{"nome": "Pico 1", "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}]}],
+        "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
     (tmp_path / "capa.md").write_text("# Capa", encoding="utf-8")
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
@@ -2617,7 +2495,7 @@ def test_corrigir_database_botao_com_uid_invalido_lanca_erro(tmp_path: Path):
         "id": "croqui_teste",
         "uid": gerar_uid(),
         "nome": "Croqui Teste",
-        "ultima_migracao": 5,
+        "ultima_migracao": 7,
         "botoes": [
             {
                 "texto": "Avisos",
@@ -2625,7 +2503,6 @@ def test_corrigir_database_botao_com_uid_invalido_lanca_erro(tmp_path: Path):
                 "destino": {"secao_textual": {"caminho": "avisos.md"}},
             }
         ],
-        "picos": [],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -2644,8 +2521,7 @@ def test_corrigir_database_croqui_com_uid_invalido_lanca_erro(tmp_path: Path):
         "id": "croqui_teste",
         "uid": "uid_invalido_curto",
         "nome": "Croqui Teste",
-        "ultima_migracao": 5,
-        "picos": [],
+        "ultima_migracao": 7,
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -2671,8 +2547,8 @@ Desc
         "id": "croqui_teste",
         "uid": gerar_uid(),
         "nome": "Croqui Teste",
-        "ultima_migracao": 5,
-        "picos": [{"nome": "Pico 1", "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}]}],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -2702,8 +2578,8 @@ Desc
         "id": "croqui_teste",
         "uid": gerar_uid(),
         "nome": "Croqui Teste",
-        "ultima_migracao": 5,
-        "picos": [{"nome": "Pico 1", "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}]}],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -2741,8 +2617,8 @@ Desc
         "id": "croqui_teste",
         "uid": gerar_uid(),
         "nome": "Croqui Teste",
-        "ultima_migracao": 5,
-        "picos": [{"nome": "Pico 1", "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}]}],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -2800,7 +2676,7 @@ Descrição do setor
         "id": "croqui_teste",
         "uid": croqui_uid,
         "nome": "Croqui Teste",
-        "ultima_migracao": 5,
+        "ultima_migracao": 7,
         "botoes": [
             {
                 "texto": "Capa",
@@ -2808,7 +2684,7 @@ Descrição do setor
                 "destino": {"secao_textual": {"caminho": "capa.md"}},
             }
         ],
-        "picos": [{"nome": "Pico 1", "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}]}],
+        "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -2827,7 +2703,7 @@ Descrição do setor
     assert len(croqui_proto.botoes) == 1
     assert croqui_proto.botoes[0].uid == botao_uid
     assert croqui_proto.botoes[0].texto == "Capa"
-    setor_conteudo = croqui_proto.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_conteudo = croqui_proto.setores_ou_grupos[0].setor.conteudo
     assert setor_conteudo.uid == setor_uid
     assert setor_conteudo.escaladas[0].uid == esc_uid
 
@@ -2884,8 +2760,8 @@ Descrição do setor
         "id": "croqui_puro",
         "uid": croqui_uid,
         "nome": "Croqui Puro",
-        "ultima_migracao": 5,
-        "picos": [{"nome": "Pico 1", "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}]}],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -2898,7 +2774,7 @@ Descrição do setor
     croqui_proto = croqui_pb2.Croqui()
     croqui_proto.ParseFromString(destino_pb.read_bytes())
 
-    setor_conteudo = croqui_proto.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_conteudo = croqui_proto.setores_ou_grupos[0].setor.conteudo
     poi = setor_conteudo.mapas[0].pontos_de_interesse[0]
     assert poi.uid == poi_uid
     assert poi.rotulo == "1"
@@ -3019,13 +2895,8 @@ setores:
         "id": "croqui_cross_sector",
         "uid": croqui_uid,
         "nome": "Croqui Cross Sector",
-        "ultima_migracao": 5,
-        "picos": [
-            {
-                "nome": "Pico Cross",
-                "setores_ou_grupos": [{"grupo": {"caminho": "grupo.md"}}],
-            }
-        ],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"grupo": {"caminho": "grupo.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -3038,7 +2909,7 @@ setores:
     croqui_proto = croqui_pb2.Croqui()
     croqui_proto.ParseFromString(destino_pb.read_bytes())
 
-    grupo_conteudo = croqui_proto.picos[0].setores_ou_grupos[0].grupo.conteudo
+    grupo_conteudo = croqui_proto.setores_ou_grupos[0].grupo.conteudo
 
     # 1. Mapa de Grupo apontando para Via de Alfa (Setor Alfa no Grupo Montanha)
     ref_grupo = grupo_conteudo.mapas[0].referencias[0]
@@ -3091,10 +2962,8 @@ Descrição do setor rascunho
     croqui_yaml = {
         "id": "croqui_novo_rascunho",
         "nome": "Croqui Novo Rascunho",
-        "ultima_migracao": 5,
-        "picos": [
-            {"nome": "Pico 1", "setores_ou_grupos": [{"setor": {"caminho": "setor_rascunho.md"}}]}
-        ],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"setor": {"caminho": "setor_rascunho.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -3186,10 +3055,8 @@ Descrição do setor parcial
         "id": "croqui_parcial",
         "uid": uid_croqui,
         "nome": "Croqui Parcial",
-        "ultima_migracao": 5,
-        "picos": [
-            {"nome": "Pico 1", "setores_ou_grupos": [{"setor": {"caminho": "setor_parcial.md"}}]}
-        ],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"setor": {"caminho": "setor_parcial.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -3256,11 +3123,9 @@ def test_compilar_croqui_e_garantir_comentarios_licenca_escrevem_lf(
     croqui_yaml.write_bytes(
         b"id: '08'\r\n"
         b"nome: Croqui LF\r\n"
-        b"picos:\r\n"
-        b"  - nome: Pico LF\r\n"
-        b"    setores_ou_grupos:\r\n"
-        b"      - setor:\r\n"
-        b"          caminho: setor_1.md\r\n"
+        b"setores_ou_grupos:\r\n"
+        b"  - setor:\r\n"
+        b"      caminho: setor_1.md\r\n"
     )
 
     garantir_comentarios_licenca(croqui_yaml)
@@ -3375,18 +3240,17 @@ def test_atualizar_dimensoes_mapas_vinculado_a_imagens_inalteradas_e_modificadas
     croqui_yaml_path = tmp_path / "croqui.yaml"
     croqui_data_inline = {
         "id": "teste",
-        "picos": [
-            {
-                "nome": "Pico",
+        "mapas_gerais": {
+            "conteudo": {
                 "mapas": [
                     {
                         "caminho_imagem_mapa": "imagens/mapa_com_dim.webp",
                         "largura_mapa": 999,
                         "altura_mapa": 888,
                     }
-                ],
+                ]
             }
-        ],
+        },
     }
     croqui_yaml_path.write_text(
         serializar_yaml(croqui_data_inline, incluir_cabecalho_spdx=True),
@@ -3421,8 +3285,8 @@ def test_atualizar_dimensoes_mapas_vinculado_a_imagens_inalteradas_e_modificadas
         )
         is True
     )
-    assert croqui_data_inline["picos"][0]["mapas"][0]["largura_mapa"] == 64
-    assert croqui_data_inline["picos"][0]["mapas"][0]["altura_mapa"] == 32
+    assert croqui_data_inline["mapas_gerais"]["conteudo"]["mapas"][0]["largura_mapa"] == 64
+    assert croqui_data_inline["mapas_gerais"]["conteudo"]["mapas"][0]["altura_mapa"] == 32
     assert cache_md["setor.md"][0]["mapas"][0]["largura_mapa"] == 64
     assert cache_md["setor.md"][0]["mapas"][0]["altura_mapa"] == 32
 
@@ -3472,7 +3336,7 @@ def test_sincronizar_dimensoes_mapas_database_propaga_largura_e_altura_ausentes_
             "Corpo do setor.",
         )
     }
-    croqui_data = {"id": "croqui_sem_dim", "picos": []}
+    croqui_data = {"id": "croqui_sem_dim"}
 
     modificou = sincronizar_dimensoes_mapas_database(
         tmp_path,
@@ -3570,11 +3434,9 @@ def test_corrigir_database_e_compilar_croqui_reutilizam_dados_em_memoria_sem_rel
         f"    destino:\n"
         f"      secao_textual:\n"
         f"        caminho: capa.md\n"
-        f"picos:\n"
-        f"  - nome: Pico Principal\n"
-        f"    setores_ou_grupos:\n"
-        f"      - setor:\n"
-        f"          caminho: setor_1.md\n",
+        f"setores_ou_grupos:\n"
+        f"  - setor:\n"
+        f"      caminho: setor_1.md\n",
         encoding="utf-8",
     )
 
@@ -3615,7 +3477,7 @@ def test_corrigir_database_e_compilar_croqui_reutilizam_dados_em_memoria_sem_rel
 
     assert destino_pb.exists()
     assert compilado["nome"] == "Croqui Memória"
-    setor_comp = compilado["picos"][0]["setores_ou_grupos"][0]["setor"]["conteudo"]
+    setor_comp = compilado["setores_ou_grupos"][0]["setor"]["conteudo"]
     assert setor_comp["nome"] == "Setor Memória"
     assert setor_comp["mapas"][0]["largura_mapa"] == 500
     assert setor_comp["mapas"][0]["altura_mapa"] == 400
@@ -3646,9 +3508,9 @@ def test_corrigir_database_sem_snapshot_rglob_e_modo_em_memoria(tmp_path: Path) 
     assert prep_lib.garantir_comentarios_licenca(arq_yaml_spdx) is False
 
     # 2. Testa limpar_arquivos_nao_utilizados retornando False quando limpo e True quando remove órfão
-    assert prep_lib.limpar_arquivos_nao_utilizados(pico_dir, {"picos": []}) is False
+    assert prep_lib.limpar_arquivos_nao_utilizados(pico_dir, {}) is False
     (pico_dir / "orfao_temp.md").write_text("orfao", encoding="utf-8")
-    assert prep_lib.limpar_arquivos_nao_utilizados(pico_dir, {"picos": []}) is True
+    assert prep_lib.limpar_arquivos_nao_utilizados(pico_dir, {}) is True
 
     # 3. Testa corrigir_database em modo persistir_no_disco=False (opera 100% em RAM sem criar croqui.yaml ou setor.md no disco)
     croqui_data_ram = {
@@ -3656,13 +3518,8 @@ def test_corrigir_database_sem_snapshot_rglob_e_modo_em_memoria(tmp_path: Path) 
         "uid": gerar_uid(),
         "nome": "Croqui RAM",
         "ultima_migracao": versao_maxima,
-        "picos": [
-            {
-                "nome": "Pico RAM",
-                "localizacao": {"latitude": -22.5, "longitude": -45.5},
-                "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}],
-            }
-        ],
+        "localizacao": {"latitude": -22.5, "longitude": -45.5},
+        "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}],
     }
     cache_md_ram: dict = {
         "setor_1.md": (
@@ -3683,7 +3540,7 @@ def test_corrigir_database_sem_snapshot_rglob_e_modo_em_memoria(tmp_path: Path) 
     )
     assert modificou is True
     # Coordenadas convertidas para E7 em RAM:
-    assert croqui_data_ram["picos"][0]["localizacao"]["latitude"] == -225000000
+    assert croqui_data_ram["localizacao"]["latitude"] == -225000000
     assert cache_md_ram["setor_1.md"][0]["localizacao"]["latitude"] == -225000000
     # Nenhum arquivo .yaml ou .md foi escrito no disco ainda:
     assert not (pico_dir / "croqui.yaml").exists()
@@ -3740,13 +3597,8 @@ def test_compilar_croqui_e_corrigir_database_com_malha_estrada_yaml(tmp_path: Pa
                 "id": "croqui_malha",
                 "nome": "Croqui Com Malha",
                 "ultima_migracao": obter_ultima_versao_migracao(),
-                "picos": [
-                    {
-                        "nome": "Pico Malha",
-                        "localizacao": {"latitude": -195622616, "longitude": -439595684},
-                        "malha_estrada": {"caminho": "malha_estrada.yaml"},
-                    }
-                ],
+                "localizacao": {"latitude": -195622616, "longitude": -439595684},
+                "malha_estrada": {"caminho": "malha_estrada.yaml"},
             },
             incluir_cabecalho_spdx=True,
         ),
@@ -3762,16 +3614,18 @@ def test_compilar_croqui_e_corrigir_database_com_malha_estrada_yaml(tmp_path: Pa
 
     destino_pb = tmp_path / "compilado.binarypb"
     compilado = compilar_croqui(pico_dir, None, destino_pb)
+    assert compilado["malha_estrada"]["conteudo"]["latitude_referencia_e7"] == -195622616
     assert (
         compilado["picos"][0]["malha_estrada"]["conteudo"]["latitude_referencia_e7"] == -195622616
     )
 
     msg = croqui_pb2.Croqui()
     msg.ParseFromString(destino_pb.read_bytes())
-    assert msg.picos[0].malha_estrada.WhichOneof("arquivo") == "conteudo"
-    assert len(msg.picos[0].malha_estrada.conteudo.nos) == 1
-    assert msg.picos[0].malha_estrada.conteudo.nos[0].no_osm_id == 999888
-    assert msg.picos[0].malha_estrada.conteudo.nos[0].na_borda is True
+    assert msg.malha_estrada.WhichOneof("arquivo") == "conteudo"
+    assert len(msg.malha_estrada.conteudo.nos) == 1
+    assert msg.malha_estrada.conteudo.nos[0].no_osm_id == 999888
+    assert msg.malha_estrada.conteudo.nos[0].na_borda is True
+    assert msg.picos[0].malha_estrada == msg.malha_estrada
 
 
 def test_compilar_croqui_e_corrigir_database_com_curadoria_betas_yaml_sem_erro_uid(
@@ -3822,13 +3676,8 @@ def test_compilar_croqui_e_corrigir_database_com_curadoria_betas_yaml_sem_erro_u
                 "id": "croqui_curadoria_yaml",
                 "nome": "Croqui Curadoria YAML",
                 "ultima_migracao": obter_ultima_versao_migracao(),
+                "localizacao": {"latitude": -195622616, "longitude": -439595684},
                 "curadoria_betas": {"caminho": "curadoria_betas.yaml"},
-                "picos": [
-                    {
-                        "nome": "Pico Curadoria",
-                        "localizacao": {"latitude": -195622616, "longitude": -439595684},
-                    }
-                ],
             },
             incluir_cabecalho_spdx=True,
         ),
@@ -3921,16 +3770,11 @@ def test_corrigir_database_preserva_base_navegacao_aninhada_e_caminho_foto_em_mu
                 "uid": gerar_uid(),
                 "id": "br_mg_igarape_teste_nav",
                 "nome": "Teste Nav Recursivo",
+                "cidade": "Igarapé",
+                "estado": "MG",
+                "localizacao": {"latitude": -200800000, "longitude": -443200000},
+                "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
                 "ultima_migracao": obter_ultima_versao_migracao(),
-                "picos": [
-                    {
-                        "nome": "Pico Principal",
-                        "cidade": "Igarapé",
-                        "estado": "MG",
-                        "localizacao": {"latitude": -200800000, "longitude": -443200000},
-                        "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
-                    }
-                ],
             },
             incluir_cabecalho_spdx=True,
         ),
@@ -3953,8 +3797,9 @@ def test_corrigir_database_preserva_base_navegacao_aninhada_e_caminho_foto_em_mu
     compilar_croqui(pico_dir, None, destino_pb)
     msg = croqui_pb2.Croqui()
     msg.ParseFromString(destino_pb.read_bytes())
-    assert msg.picos[0].mapa_navegacao.conteudo.base_vetorial.WhichOneof("arquivo") == "conteudo"
-    assert len(msg.picos[0].mapa_navegacao.conteudo.base_vetorial.conteudo.curvas_nivel) == 1
+    assert msg.mapa_navegacao.conteudo.base_vetorial.WhichOneof("arquivo") == "conteudo"
+    assert len(msg.mapa_navegacao.conteudo.base_vetorial.conteudo.curvas_nivel) == 1
+    assert msg.picos[0].mapa_navegacao == msg.mapa_navegacao
 
 
 def test_compilar_croqui_falha_rapido_quando_yaml_navegacao_ou_malha_ausente(
@@ -3963,20 +3808,20 @@ def test_compilar_croqui_falha_rapido_quando_yaml_navegacao_ou_malha_ausente(
     """Garante Fail-Fast explícito (FileNotFoundError) para caminhos .yaml inexistentes."""
     from scripts.migrador import obter_ultima_versao_migracao
 
-    for cenario, pico_dict, arquivos_extras in (
+    for cenario, campos_raiz, arquivos_extras in (
         (
             "malha_ausente",
-            {"nome": "P1", "malha_estrada": {"caminho": "malha_fantasma.yaml"}},
+            {"malha_estrada": {"caminho": "malha_fantasma.yaml"}},
             {},
         ),
         (
             "mapa_nav_ausente",
-            {"nome": "P1", "mapa_navegacao": {"caminho": "mapa_fantasma.yaml"}},
+            {"mapa_navegacao": {"caminho": "mapa_fantasma.yaml"}},
             {},
         ),
         (
             "base_vetorial_ausente",
-            {"nome": "P1", "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"}},
+            {"mapa_navegacao": {"caminho": "mapa_navegacao.yaml"}},
             {"mapa_navegacao.yaml": "base_vetorial:\n  caminho: base_fantasma.yaml\n"},
         ),
     ):
@@ -3991,7 +3836,7 @@ def test_compilar_croqui_falha_rapido_quando_yaml_navegacao_ou_malha_ausente(
                     "id": f"br_mg_igarape_{cenario}",
                     "nome": cenario,
                     "ultima_migracao": obter_ultima_versao_migracao(),
-                    "picos": [pico_dict],
+                    **campos_raiz,
                 },
                 incluir_cabecalho_spdx=True,
             ),
@@ -3999,3 +3844,197 @@ def test_compilar_croqui_falha_rapido_quando_yaml_navegacao_ou_malha_ausente(
         )
         with pytest.raises(FileNotFoundError):
             compilar_croqui(pdir, None, pdir / "out.binarypb")
+
+
+def test_compilar_croqui_sintetiza_dual_write_v4_no_ultimo_instante_com_paridade_yaml_binarypb(
+    tmp_path: Path,
+) -> None:
+    """
+    Garante que compilar_croqui processa expansões, dimensões, splines e PrecomputadosCroqui
+    uma única vez na raiz de Croqui e sintetiza descricao + picos[0] no último instante,
+    gravando compilado.yaml e compilado.binarypb estruturalmente idênticos 1:1.
+    """
+    from google.protobuf import json_format
+    from PIL import Image
+
+    from aresta_api.proto.generated import croqui_pb2
+    from scripts.migrador import obter_ultima_versao_migracao
+    from scripts.preparar_submissao_lib import carregar_yaml, compilar_croqui
+
+    croqui_dir = tmp_path / "br_mg_igarape_pedra_grande"
+    (croqui_dir / "imagens").mkdir(parents=True)
+    Image.new("RGB", (640, 480), color=(30, 60, 90)).save(
+        croqui_dir / "imagens" / "mapa_setor.webp", format="WEBP"
+    )
+    Image.new("RGB", (800, 600), color=(90, 60, 30)).save(
+        croqui_dir / "imagens" / "mapa_geral.webp", format="WEBP"
+    )
+
+    setor_uid = gerar_uid()
+    via_uid = gerar_uid()
+    poi_uid = gerar_uid()
+    poi_mg_uid = gerar_uid()
+
+    (croqui_dir / "mapas_gerais.md").write_text(
+        serializar_yaml(
+            {
+                "mapas": [
+                    {
+                        "caminho_imagem_mapa": "imagens/mapa_geral.webp",
+                        "pontos_de_interesse": [
+                            {
+                                "uid": poi_mg_uid,
+                                "rotulo": "S1",
+                                "circulo": {"x": 100, "y": 100, "raio": 15},
+                            }
+                        ],
+                        "referencias": [{"alvo_uid": setor_uid, "pontos_uids": [poi_mg_uid]}],
+                    }
+                ]
+            },
+            incluir_cabecalho_spdx=False,
+        ).join(["---\n", "---\n"]),
+        encoding="utf-8",
+    )
+
+    (croqui_dir / "setor_1.md").write_text(
+        "---\n"
+        + serializar_yaml(
+            {
+                "uid": setor_uid,
+                "nome": "Setor Micos",
+                "mapas": [
+                    {
+                        "caminho_imagem_mapa": "imagens/mapa_setor.webp",
+                        "pontos_de_interesse": [
+                            {
+                                "uid": poi_uid,
+                                "rotulo": "1",
+                                "linha": {
+                                    "conteudo": {
+                                        "nos": [
+                                            {"x": 10, "y": 20, "tipo": 1, "rotulo": "1"},
+                                            {"x": 120, "y": 240, "tipo": 5},
+                                        ]
+                                    }
+                                },
+                            }
+                        ],
+                        "referencias": [{"alvo_uid": via_uid, "pontos_uids": [poi_uid]}],
+                    }
+                ],
+                "escaladas": [
+                    {
+                        "uid": via_uid,
+                        "via_esportiva": {"nome": "Via Clássica", "dificuldade": "BR_6SUP"},
+                    }
+                ],
+            },
+            incluir_cabecalho_spdx=False,
+        )
+        + "---\nDescrição do Setor Micos.\n",
+        encoding="utf-8",
+    )
+
+    (croqui_dir / "malha_estrada.yaml").write_text(
+        serializar_yaml(
+            {
+                "versao": 3,
+                "latitude_referencia_e7": -200800000,
+                "longitude_referencia_e7": -443200000,
+                "nos": [
+                    {
+                        "no_osm_id": 12345,
+                        "latitude_e7": -200790000,
+                        "longitude_e7": -443190000,
+                        "distancia_metros": 250,
+                        "duracao_minutos": 2,
+                        "na_borda": True,
+                    }
+                ],
+            },
+            incluir_cabecalho_spdx=True,
+        ),
+        encoding="utf-8",
+    )
+
+    (croqui_dir / "mapa_navegacao.yaml").write_text(
+        serializar_yaml(
+            {
+                "estacionamentos": [
+                    {
+                        "nome": "Estacionamento Principal",
+                        "localizacao": {"latitude": -200800000, "longitude": -443200000},
+                    }
+                ],
+                "destinos": [
+                    {
+                        "alvo_uid": setor_uid,
+                        "localizacao": {"latitude": -200805000, "longitude": -443205000},
+                    }
+                ],
+            },
+            incluir_cabecalho_spdx=True,
+        ),
+        encoding="utf-8",
+    )
+
+    (croqui_dir / "croqui.yaml").write_text(
+        serializar_yaml(
+            {
+                "uid": gerar_uid(),
+                "nome": "Serra de Igarapé",
+                "cidade": "Igarapé",
+                "estado": "MG",
+                "resumo": "Clássica falésia mineira de quartzito.",
+                "localizacao": {"latitude": -200800000, "longitude": -443200000},
+                "url_google_maps": "https://maps.google.com/?q=-20.08,-44.32",
+                "mapas_gerais": {"caminho": "mapas_gerais.md"},
+                "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
+                "setores_ou_grupos": [{"setor": {"caminho": "setor_1.md"}}],
+                "id": "br_mg_igarape_pedra_grande",
+                "nome_associacao": "AMEC",
+                "url_filiacao_associacao": "https://amec.org.br",
+                "chave_pix_manutencao": "pix@amec.org.br",
+                "patrocinadores": [{"nome": "Loja Escalada", "url_link": "https://loja.com"}],
+                "malha_estrada": {"caminho": "malha_estrada.yaml"},
+                "ultima_migracao": obter_ultima_versao_migracao(),
+            },
+            incluir_cabecalho_spdx=True,
+        ),
+        encoding="utf-8",
+    )
+
+    destino_yaml = tmp_path / "compilado.yaml"
+    destino_pb = tmp_path / "compilado.binarypb"
+    compilar_croqui(croqui_dir, destino_yaml, destino_pb)
+
+    msg_bin = croqui_pb2.Croqui()
+    msg_bin.ParseFromString(destino_pb.read_bytes())
+
+    # 1. Raiz populada e compilada (dimensões, spline SVG e precomputados)
+    assert msg_bin.resumo == "Clássica falésia mineira de quartzito."
+    assert msg_bin.descricao == msg_bin.resumo
+    assert msg_bin.precomputados.total_escaladas == 1
+    assert msg_bin.precomputados.total_setores == 1
+    assert msg_bin.precomputados.total_esportivas == 1
+    assert msg_bin.mapas_gerais.conteudo.mapas[0].largura_mapa == 800
+    linha_comp = msg_bin.setores_ou_grupos[0].setor.conteudo.mapas[0].pontos_de_interesse[0].linha
+    assert linha_comp.HasField("compilado")
+    assert len(linha_comp.compilado.caminho_svg) > 0
+
+    # 2. Espelhamento integral em picos[0] para todos os campos do descritor Pico (exceto descricao)
+    assert len(msg_bin.picos) == 1
+    pico_v4 = msg_bin.picos[0]
+    for campo in croqui_pb2.Pico.DESCRIPTOR.fields:
+        if campo.name == "descricao":
+            continue
+        assert getattr(pico_v4, campo.name) == getattr(msg_bin, campo.name), (
+            f"Divergência no espelhamento dual-write v4 para campo '{campo.name}'"
+        )
+
+    # 3. Paridade exata 1:1 entre compilado.yaml e compilado.binarypb
+    dados_yaml_compilado = carregar_yaml(destino_yaml.read_text(encoding="utf-8"))
+    msg_from_yaml = croqui_pb2.Croqui()
+    json_format.ParseDict(dados_yaml_compilado, msg_from_yaml, ignore_unknown_fields=False)
+    assert msg_from_yaml == msg_bin

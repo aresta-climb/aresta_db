@@ -827,10 +827,8 @@ def test_integracao_abertura_croqui_oficial_mantem_app_vivo_e_mesmo_servidor_mcp
         f"id: {id_oficial}\n"
         f"uid: {gerar_uid()}\n"
         f"nome: Pedra Grande de Igarapé\n"
-        f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
-        f"picos:\n"
-        f"  - nome: Pedra Grande\n"
-        f"    estado: MG\n",
+        f"estado: MG\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
         encoding="utf-8",
     )
 
@@ -1519,11 +1517,9 @@ def test_main_modo_headless_sucesso_e_erros_argumento(monkeypatch, tmp_path: Pat
     (pasta_db / "croqui.yaml").write_text(
         "id: br_mg_headless_main\n"
         "nome: Headless Main\n"
-        "ultima_migracao: 6\n"
-        "caminho_thumbnail: imagens/capa.webp\n"
-        "picos:\n"
-        "- nome: Pico Headless\n"
-        "  estado: MG\n",
+        "estado: MG\n"
+        "ultima_migracao: 7\n"
+        "caminho_thumbnail: imagens/capa.webp\n",
         encoding="utf-8",
     )
 

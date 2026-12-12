@@ -44,7 +44,7 @@ class DialogoWizardIntegracaoGpx(QDialog):
         self,
         *,
         arquivos_gpx: Sequence[EntradaArquivoGpx],
-        mapa_existente: croqui_pb2.MapaNavegacaoPico,
+        mapa_existente: croqui_pb2.MapaNavegacao,
         entidades_catalogo: Sequence[tuple[str, str, str]] = (),
         provedor_satelite: Any = None,
         parent: QWidget | None = None,
@@ -62,8 +62,7 @@ class DialogoWizardIntegracaoGpx(QDialog):
 
         # Ambiente isolado de staging: nenhuma mutação toca o CroquiModel real!
         croqui_staging = croqui_pb2.Croqui(id="staging_gpx", nome="Staging GPX")
-        pico_st = croqui_staging.picos.add(nome="Pico Staging")
-        pico_st.mapa_navegacao.conteudo.CopyFrom(self.proposta.mapa_proposto)
+        croqui_staging.mapa_navegacao.conteudo.CopyFrom(self.proposta.mapa_proposto)
 
         self.model_staging = CroquiModel(croqui_staging)
         self.stack_staging = QUndoStack(self)
@@ -112,7 +111,6 @@ class DialogoWizardIntegracaoGpx(QDialog):
 
         self.canvas = CanvasGeograficoNavegacao(
             self.controller_staging,
-            indice_pico=0,
             parent=self,
         )
         self.canvas.definir_mapa_referencia_esmaecido(mapa_existente)
@@ -155,8 +153,8 @@ class DialogoWizardIntegracaoGpx(QDialog):
         self._confirmado = True
         self.accept()
 
-    def obter_mapa_final_integrado(self) -> croqui_pb2.MapaNavegacaoPico | None:
-        """Retorna o `MapaNavegacaoPico` limpo no *staging* se aceito, ou `None` se cancelado."""
+    def obter_mapa_final_integrado(self) -> croqui_pb2.MapaNavegacao | None:
+        """Retorna o `MapaNavegacao` limpo no *staging* se aceito, ou `None` se cancelado."""
         if not self._confirmado:
             return None
-        return self.controller_staging.obter_mapa_navegacao(0)
+        return self.controller_staging.obter_mapa_navegacao()

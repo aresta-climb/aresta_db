@@ -18,7 +18,7 @@ Um mapa é uma imagem que representa graficamente os pontos de interesse (POIs) 
 
 Você receberá do Agente Orquestrador:
 - `id_croqui`: Identificador do croqui aberto no Editor Aresta.
-- `alvo_mapa`: Endereço do `Mapa` na árvore Protobuf (ex: `"<uid_setor>.mapas.0"`, `"<uid_escalada>.mapas.0"` ou `"picos[0].mapas_gerais.conteudo.mapas.0"`).
+- `alvo_mapa`: Endereço do `Mapa` na árvore Protobuf (ex: `"<uid_setor>.mapas.0"`, `"<uid_escalada>.mapas.0"` ou `"mapas_gerais.conteudo.mapas.0"`).
 - Contexto do mapa: se pertence a um `Setor`/`Grupo`/`ColecaoDeMapas` (`pertence_a_escalada: false`) ou a uma `Escalada` específica (`pertence_a_escalada: true`), bem como a lista de escaladas/setores (`uid` e `nome`) daquele contêiner para vinculação das `referencias`.
 
 ---

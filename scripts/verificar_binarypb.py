@@ -23,25 +23,22 @@ def verify_pb(pb_file: str | Path) -> None:
     print(f"ID: {croqui.id}")
     print(f"Nome: {croqui.nome}")
     print(f"Botões: {len(croqui.botoes)}")
-    print(f"Picos: {len(croqui.picos)}")
+    print(f"Elementos: {len(croqui.setores_ou_grupos)}")
 
-    for pico in croqui.picos:
-        print(f"  Pico: {pico.nome}")
-        print(f"  Elementos: {len(pico.setores_ou_grupos)}")
-        for i, elemento in enumerate(pico.setores_ou_grupos):
-            if elemento.HasField("setor"):
-                arq_setor = elemento.setor
-                if arq_setor.HasField("conteudo"):
-                    setor = arq_setor.conteudo
-                    print(f"    Setor {i + 1}: {setor.nome} ({len(setor.escaladas)} escaladas)")
-                    if len(setor.escaladas) > 0:
-                        first_v = setor.escaladas[0]
-                        if first_v.HasField("via_esportiva"):
-                            v = first_v.via_esportiva
-                            print(f"      Primeira via: {v.nome} (Grau: {v.dificuldade})")
-            elif elemento.HasField("grupo"):
-                grupo = elemento.grupo.conteudo
-                print(f"    Grupo {i + 1}: {grupo.nome} ({len(grupo.setores)} setores)")
+    for i, elemento in enumerate(croqui.setores_ou_grupos):
+        if elemento.HasField("setor"):
+            arq_setor = elemento.setor
+            if arq_setor.HasField("conteudo"):
+                setor = arq_setor.conteudo
+                print(f"  Setor {i + 1}: {setor.nome} ({len(setor.escaladas)} escaladas)")
+                if len(setor.escaladas) > 0:
+                    first_v = setor.escaladas[0]
+                    if first_v.HasField("via_esportiva"):
+                        v = first_v.via_esportiva
+                        print(f"    Primeira via: {v.nome} (Grau: {v.dificuldade})")
+        elif elemento.HasField("grupo"):
+            grupo = elemento.grupo.conteudo
+            print(f"  Grupo {i + 1}: {grupo.nome} ({len(grupo.setores)} setores)")
 
 
 if __name__ == "__main__":

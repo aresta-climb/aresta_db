@@ -144,95 +144,43 @@ class WidgetBuscaEntidades(QWidget):
         elif self.croqui:
             croqui_msg = self.croqui
 
-        if croqui_msg and hasattr(croqui_msg, "picos"):
-            for pico in croqui_msg.picos:
-                for sg in pico.setores_ou_grupos:
-                    if sg.HasField("grupo"):
-                        grupo = self._extrair_conteudo(sg.grupo)
-                        uid_grupo = getattr(grupo, "uid", "")
-                        self.todas_entidades.append(
-                            {
-                                "tipo": "Grupo",
-                                "display": f"🎯 Grupo: {pico.nome} > {grupo.nome}",
-                                "uid": uid_grupo,
-                                "grupo": grupo.nome,
-                                "grupo_obj": grupo,
-                                "setor": "",
-                                "setor_obj": None,
-                                "escalada": "",
-                                "escalada_obj": None,
-                                "tipo_escalada": "",
-                                "grau": "",
-                                "nova": False,
-                                "ja_mapeada": bool(
-                                    (uid_grupo and uid_grupo in uids_mapeados)
-                                    or (grupo.nome and grupo.nome in uids_mapeados)
-                                ),
-                            }
-                        )
-                        for setor_msg in grupo.setores:
-                            setor = self._extrair_conteudo(setor_msg)
-                            uid_setor = getattr(setor, "uid", "")
-                            self.todas_entidades.append(
-                                {
-                                    "tipo": "Setor",
-                                    "display": f"🎯 Setor: {grupo.nome} > {setor.nome}",
-                                    "uid": uid_setor,
-                                    "grupo": grupo.nome,
-                                    "grupo_obj": grupo,
-                                    "setor": setor.nome,
-                                    "setor_obj": setor,
-                                    "escalada": "",
-                                    "escalada_obj": None,
-                                    "tipo_escalada": "",
-                                    "grau": "",
-                                    "nova": False,
-                                    "ja_mapeada": bool(
-                                        (uid_setor and uid_setor in uids_mapeados)
-                                        or (setor.nome and setor.nome in uids_mapeados)
-                                    ),
-                                }
-                            )
-                            for esc in setor.escaladas:
-                                nome_esc, tipo_campo, grau = self._obter_info_escalada(esc)
-                                if not nome_esc:
-                                    continue
-                                uid_esc = getattr(esc, "uid", "")
-                                ja_mapeada = bool(
-                                    (uid_esc and uid_esc in uids_mapeados)
-                                    or (nome_esc and nome_esc in uids_mapeados)
-                                )
-                                caminho = f"{grupo.nome} > {setor.nome}"
-                                rotulo = self._formatar_rotulo_escalada(
-                                    tipo_campo, nome_esc, grau, caminho
-                                )
-                                self.todas_entidades.append(
-                                    {
-                                        "tipo": "Escalada",
-                                        "display": rotulo,
-                                        "uid": uid_esc,
-                                        "grupo": grupo.nome,
-                                        "grupo_obj": grupo,
-                                        "setor": setor.nome,
-                                        "setor_obj": setor,
-                                        "escalada": nome_esc,
-                                        "escalada_obj": esc,
-                                        "tipo_escalada": tipo_campo,
-                                        "grau": grau,
-                                        "nova": False,
-                                        "ja_mapeada": ja_mapeada,
-                                    }
-                                )
-                    elif sg.HasField("setor"):
-                        setor = self._extrair_conteudo(sg.setor)
+        if croqui_msg and hasattr(croqui_msg, "setores_ou_grupos"):
+            nome_croqui = str(getattr(croqui_msg, "nome", "") or "").strip()
+            prefixo_croqui = f"{nome_croqui} > " if nome_croqui else ""
+            for sg in croqui_msg.setores_ou_grupos:
+                if sg.HasField("grupo"):
+                    grupo = self._extrair_conteudo(sg.grupo)
+                    uid_grupo = getattr(grupo, "uid", "")
+                    self.todas_entidades.append(
+                        {
+                            "tipo": "Grupo",
+                            "display": f"🎯 Grupo: {prefixo_croqui}{grupo.nome}",
+                            "uid": uid_grupo,
+                            "grupo": grupo.nome,
+                            "grupo_obj": grupo,
+                            "setor": "",
+                            "setor_obj": None,
+                            "escalada": "",
+                            "escalada_obj": None,
+                            "tipo_escalada": "",
+                            "grau": "",
+                            "nova": False,
+                            "ja_mapeada": bool(
+                                (uid_grupo and uid_grupo in uids_mapeados)
+                                or (grupo.nome and grupo.nome in uids_mapeados)
+                            ),
+                        }
+                    )
+                    for setor_msg in grupo.setores:
+                        setor = self._extrair_conteudo(setor_msg)
                         uid_setor = getattr(setor, "uid", "")
                         self.todas_entidades.append(
                             {
                                 "tipo": "Setor",
-                                "display": f"🎯 Setor: {pico.nome} > {setor.nome}",
+                                "display": f"🎯 Setor: {grupo.nome} > {setor.nome}",
                                 "uid": uid_setor,
-                                "grupo": "",
-                                "grupo_obj": None,
+                                "grupo": grupo.nome,
+                                "grupo_obj": grupo,
                                 "setor": setor.nome,
                                 "setor_obj": setor,
                                 "escalada": "",
@@ -255,7 +203,7 @@ class WidgetBuscaEntidades(QWidget):
                                 (uid_esc and uid_esc in uids_mapeados)
                                 or (nome_esc and nome_esc in uids_mapeados)
                             )
-                            caminho = setor.nome
+                            caminho = f"{grupo.nome} > {setor.nome}"
                             rotulo = self._formatar_rotulo_escalada(
                                 tipo_campo, nome_esc, grau, caminho
                             )
@@ -264,8 +212,8 @@ class WidgetBuscaEntidades(QWidget):
                                     "tipo": "Escalada",
                                     "display": rotulo,
                                     "uid": uid_esc,
-                                    "grupo": "",
-                                    "grupo_obj": None,
+                                    "grupo": grupo.nome,
+                                    "grupo_obj": grupo,
                                     "setor": setor.nome,
                                     "setor_obj": setor,
                                     "escalada": nome_esc,
@@ -276,6 +224,57 @@ class WidgetBuscaEntidades(QWidget):
                                     "ja_mapeada": ja_mapeada,
                                 }
                             )
+                elif sg.HasField("setor"):
+                    setor = self._extrair_conteudo(sg.setor)
+                    uid_setor = getattr(setor, "uid", "")
+                    self.todas_entidades.append(
+                        {
+                            "tipo": "Setor",
+                            "display": f"🎯 Setor: {prefixo_croqui}{setor.nome}",
+                            "uid": uid_setor,
+                            "grupo": "",
+                            "grupo_obj": None,
+                            "setor": setor.nome,
+                            "setor_obj": setor,
+                            "escalada": "",
+                            "escalada_obj": None,
+                            "tipo_escalada": "",
+                            "grau": "",
+                            "nova": False,
+                            "ja_mapeada": bool(
+                                (uid_setor and uid_setor in uids_mapeados)
+                                or (setor.nome and setor.nome in uids_mapeados)
+                            ),
+                        }
+                    )
+                    for esc in setor.escaladas:
+                        nome_esc, tipo_campo, grau = self._obter_info_escalada(esc)
+                        if not nome_esc:
+                            continue
+                        uid_esc = getattr(esc, "uid", "")
+                        ja_mapeada = bool(
+                            (uid_esc and uid_esc in uids_mapeados)
+                            or (nome_esc and nome_esc in uids_mapeados)
+                        )
+                        caminho = setor.nome
+                        rotulo = self._formatar_rotulo_escalada(tipo_campo, nome_esc, grau, caminho)
+                        self.todas_entidades.append(
+                            {
+                                "tipo": "Escalada",
+                                "display": rotulo,
+                                "uid": uid_esc,
+                                "grupo": "",
+                                "grupo_obj": None,
+                                "setor": setor.nome,
+                                "setor_obj": setor,
+                                "escalada": nome_esc,
+                                "escalada_obj": esc,
+                                "tipo_escalada": tipo_campo,
+                                "grau": grau,
+                                "nova": False,
+                                "ja_mapeada": ja_mapeada,
+                            }
+                        )
 
         elif self.setor and hasattr(self.setor, "escaladas"):
             setor = self._extrair_conteudo(self.setor)

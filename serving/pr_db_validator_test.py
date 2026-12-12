@@ -45,32 +45,27 @@ def _preparar_mini_repositorio(
         "uid": gerar_uid(),
         "id": "cipo_teste",
         "nome": "Serra do Cipó Teste",
+        "estado": "MG",
         "ultima_migracao": versao_mig,
         "publicar_croqui": False,
-        "picos": [
+        "setores_ou_grupos": [
             {
-                "nome": "Serra do Cipó",
-                "estado": "MG",
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "uid": "uidSetorFixo01",
-                                "nome": "Setor Teste",
-                                "escaladas": [
-                                    {
-                                        "uid": "uidViaFixa0001",
-                                        "via_esportiva": {
-                                            "nome": "Via Teste",
-                                            "dificuldade": "BR_6",
-                                            "extensao": 20,
-                                        },
-                                    }
-                                ],
+                "setor": {
+                    "conteudo": {
+                        "uid": "uidSetorFixo01",
+                        "nome": "Setor Teste",
+                        "escaladas": [
+                            {
+                                "uid": "uidViaFixa0001",
+                                "via_esportiva": {
+                                    "nome": "Via Teste",
+                                    "dificuldade": "BR_6",
+                                    "extensao": 20,
+                                },
                             }
-                        }
+                        ],
                     }
-                ],
+                }
             }
         ],
     }
@@ -180,6 +175,84 @@ def test_validar_pull_request_compila_gera_diff_resumo_html_e_publica_no_r2(
     assert "https://previa.arestaclimb.com/pr00-0042" in comentario
     assert "https://previa.arestaclimb.com/resumo/pr00-0042" in comentario
     assert "https://serving.arestaclimb.com/pr/42/qrcode.svg" in comentario
+
+
+def test_validar_pull_request_migra_base_database_legada_antes_de_comparar_diff(
+    tmp_path: Path,
+) -> None:
+    """
+    Dado um `diretorio_base_database` ainda na migração 6 (com `picos` aninhado) e uma PR na migração 7,
+    quando `validar_pull_request` compila a base para calcular o diff semântico,
+    então aplica as migrações pendentes em cópia temporária da base (sem mutar `diretorio_base_database`)
+    e não acusa falsos positivos de setores/vias adicionados.
+    """
+    uid_croqui = gerar_uid()
+    repo_base = tmp_path / "repo_base_v6"
+    pasta_base = repo_base / "database" / "cipo_teste"
+    pasta_base.mkdir(parents=True, exist_ok=True)
+    dados_base_v6 = {
+        "uid": uid_croqui,
+        "id": "cipo_teste",
+        "nome": "Serra do Cipó Teste",
+        "ultima_migracao": 6,
+        "publicar_croqui": False,
+        "picos": [
+            {
+                "nome": "Serra do Cipó Teste",
+                "estado": "MG",
+                "setores_ou_grupos": [
+                    {
+                        "setor": {
+                            "conteudo": {
+                                "uid": "uidSetorFixo01",
+                                "nome": "Setor Teste",
+                                "escaladas": [
+                                    {
+                                        "uid": "uidViaFixa0001",
+                                        "via_esportiva": {
+                                            "nome": "Via Teste",
+                                            "dificuldade": "BR_6",
+                                            "extensao": 20,
+                                        },
+                                    }
+                                ],
+                            }
+                        }
+                    }
+                ],
+            }
+        ],
+    }
+    texto_base_original = serializar_yaml(dados_base_v6, incluir_cabecalho_spdx=True)
+    (pasta_base / "croqui.yaml").write_text(texto_base_original, encoding="utf-8")
+
+    repo_pr = tmp_path / "repo_pr_v7"
+    pasta_pr = _preparar_mini_repositorio(repo_pr)
+    texto_pr = (pasta_pr / "croqui.yaml").read_text(encoding="utf-8")
+    # Garante o mesmo uid do croqui na PR
+    import re
+
+    texto_pr = re.sub(r"^uid:\s+\S+", f"uid: {uid_croqui}", texto_pr, count=1, flags=re.MULTILINE)
+    (pasta_pr / "croqui.yaml").write_text(texto_pr, encoding="utf-8")
+
+    dir_saida = tmp_path / "saida_pr_mig"
+    erros = validar_pull_request(
+        pastas_modificadas=[str(pasta_pr)],
+        diretorio_saida=str(dir_saida),
+        diretorio_base_database=str(repo_base / "database"),
+        numero_pr=99,
+        commit_sha="abcdef1234567890",
+        ambiente={},
+        raiz_repositorio=repo_pr,
+    )
+
+    assert erros == []
+    # Base original não foi mutada no disco
+    assert (pasta_base / "croqui.yaml").read_text(encoding="utf-8") == texto_base_original
+    html_gerado = (dir_saida / "resumo.html").read_text(encoding="utf-8")
+    # Como o conteúdo de setores/vias é idêntico pós-migração, Setor Teste não deve aparecer como novo setor adicionado
+    assert "Novo setor" not in html_gerado
+    assert "Nova escalada" not in html_gerado
 
 
 def test_validar_pull_request_sem_credenciais_r2_e_sem_diretorio_saida_explicito(

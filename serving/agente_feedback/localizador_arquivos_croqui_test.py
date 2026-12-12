@@ -36,23 +36,21 @@ def _criar_croqui_exemplo_warm_start(pasta_database: Path) -> Path:
 uid: Ygo9aN5g9LtcLo
 id: br_mg_araxa_bocaina_esportivas
 nome: Bocaina Park (Esportivas)
+cidade: Araxá
+estado: MG
 caminho_thumbnail: imagens/capa.webp
-ultima_migracao: 5
+ultima_migracao: 7
 botoes:
 - uid: btnComoChegar01
   texto: Como Chegar
   destino:
     secao_textual:
       conteudo: Texto de acesso
-picos:
-- nome: Bocaina Park
-  estado: MG
-  cidade: Araxá
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_bem_vindo.md
-  - grupo:
-      caminho: grupo_garganta.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_bem_vindo.md
+- grupo:
+    caminho: grupo_garganta.md
 """,
         encoding="utf-8",
     )

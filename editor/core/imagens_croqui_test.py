@@ -46,8 +46,7 @@ class TestImagensCroqui:
 
     def test_extrair_caminhos_imagens_croqui_completo_com_thumbnail(self):
         croqui = croqui_pb2.Croqui(nome="Croqui", caminho_thumbnail="imagens/thumb.webp")
-        pico = croqui.picos.add(nome="Pico")
-        pico.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapas_gerais.webp")
+        croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapas_gerais.webp")
 
         caminhos = extrair_caminhos_imagens(croqui)
         assert "imagens/thumb.webp" in caminhos
@@ -61,8 +60,7 @@ class TestImagensCroqui:
 
     def test_obter_imagens_orfas_ao_remover_imagem_exclusiva(self):
         croqui = croqui_pb2.Croqui()
-        pico = croqui.picos.add()
-        sg = pico.setores_ou_grupos.add()
+        sg = croqui.setores_ou_grupos.add()
         setor = sg.setor.conteudo
         setor.mapas.add(caminho_imagem_mapa="imagens/mapa_exclusivo.webp")
 
@@ -74,12 +72,11 @@ class TestImagensCroqui:
 
     def test_obter_imagens_orfas_ao_remover_imagem_compartilhada(self):
         croqui = croqui_pb2.Croqui()
-        pico = croqui.picos.add()
-        sg1 = pico.setores_ou_grupos.add()
+        sg1 = croqui.setores_ou_grupos.add()
         setor1 = sg1.setor.conteudo
         setor1.mapas.add(caminho_imagem_mapa="imagens/mapa_compartilhado.webp")
 
-        sg2 = pico.setores_ou_grupos.add()
+        sg2 = croqui.setores_ou_grupos.add()
         setor2 = sg2.setor.conteudo
         setor2.mapas.add(caminho_imagem_mapa="imagens/mapa_compartilhado.webp")
 
@@ -92,9 +89,9 @@ class TestImagensCroqui:
 
     def test_obter_imagens_orfas_ao_remover_item_sem_caminhos_imagem(self):
         croqui = croqui_pb2.Croqui()
-        pico_sem_mapas = croqui_pb2.Pico(nome="Pico sem mapas")
+        setor_sem_mapas = croqui_pb2.Setor(nome="Setor sem mapas")
         orfas = obter_imagens_orfas_ao_remover(
-            croqui, pico_sem_mapas, {"imagens/teste.webp": b"123"}
+            croqui, setor_sem_mapas, {"imagens/teste.webp": b"123"}
         )
         assert orfas == {}
 
@@ -127,8 +124,7 @@ class TestImagensCroqui:
 
     def test_obter_imagens_orfas_ao_remover_setor_com_capa(self):
         croqui = croqui_pb2.Croqui()
-        pico = croqui.picos.add()
-        sg = pico.setores_ou_grupos.add()
+        sg = croqui.setores_ou_grupos.add()
         setor = sg.setor.conteudo
         setor.caminho_imagem_capa = "imagens/capa_exclusiva.webp"
 

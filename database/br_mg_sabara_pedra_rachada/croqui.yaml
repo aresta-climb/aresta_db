@@ -3,49 +3,18 @@
 uid: Gph57WNcpiWnzD
 id: br_mg_sabara_pedra_rachada
 nome: Pedra Rachada Bouldering
-descricao: Guia de escalada em boulder da Pedra Rachada, localizada em Sabará, Minas
+cidade: Sabará
+estado: MG
+resumo: Guia de escalada em boulder da Pedra Rachada, localizada em Sabará, Minas
   Gerais.
+localizacao:
+  latitude: -198406220
+  longitude: -437629060
+url_google_maps: https://maps.app.goo.gl/pACGjAF6N4hhSymdA
+caminho_thumbnail: imagens/capa_capa.webp
 creditos:
 - Luca Portilho
 - Nathalia Daneliczin
-caminho_thumbnail: imagens/capa_capa.webp
-picos:
-- nome: Pedra Rachada
-  localizacao:
-    latitude: -198406220
-    longitude: -437629060
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  setores_ou_grupos:
-  - grupo:
-      caminho: grupo_estacionamento.md
-  - grupo:
-      caminho: grupo_entrada.md
-  - grupo:
-      caminho: grupo_sono_do_calango.md
-  - grupo:
-      caminho: grupo_deslize.md
-  - grupo:
-      caminho: grupo_yin_yang.md
-  - grupo:
-      caminho: grupo_rolling_stones.md
-  - grupo:
-      caminho: grupo_pena_de_ganso.md
-  - grupo:
-      caminho: grupo_tosco.md
-  - grupo:
-      caminho: grupo_canaleta.md
-  - grupo:
-      caminho: grupo_tubarao.md
-  - grupo:
-      caminho: grupo_daqui_a_20_anos.md
-  - grupo:
-      caminho: grupo_cume.md
-  url_google_maps: https://maps.app.goo.gl/pACGjAF6N4hhSymdA
-  cidade: Sabará
-  estado: MG
-  malha_estrada:
-    caminho: malha_estrada.yaml
 botoes:
 - uid: N71euFJj064jPq
   texto: Capa
@@ -132,4 +101,33 @@ botoes:
   destino:
     secao_textual:
       caminho: sobre_os_autores.md
-ultima_migracao: 6
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- grupo:
+    caminho: grupo_estacionamento.md
+- grupo:
+    caminho: grupo_entrada.md
+- grupo:
+    caminho: grupo_sono_do_calango.md
+- grupo:
+    caminho: grupo_deslize.md
+- grupo:
+    caminho: grupo_yin_yang.md
+- grupo:
+    caminho: grupo_rolling_stones.md
+- grupo:
+    caminho: grupo_pena_de_ganso.md
+- grupo:
+    caminho: grupo_tosco.md
+- grupo:
+    caminho: grupo_canaleta.md
+- grupo:
+    caminho: grupo_tubarao.md
+- grupo:
+    caminho: grupo_daqui_a_20_anos.md
+- grupo:
+    caminho: grupo_cume.md
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

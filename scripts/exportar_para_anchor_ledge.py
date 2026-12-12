@@ -14,11 +14,7 @@ GENERATED_PROTO_DIR = os.path.join(PROJECT_ROOT, "aresta_api", "proto", "generat
 if GENERATED_PROTO_DIR not in sys.path:
     sys.path.insert(0, GENERATED_PROTO_DIR)
 
-try:
-    from aresta_api.proto.generated import croqui_pb2
-except ImportError as e:
-    print(f"Erro ao importar croqui_pb2. Certifique-se de que o protobuf foi compilado. Erro: {e}")
-    sys.exit(1)
+from aresta_api.proto.generated import croqui_pb2
 
 
 def converter_graduacao(valor_inteiro: int, enum_descriptor: Any) -> str:
@@ -143,15 +139,20 @@ def determinar_status_e_material(tipo_via: str) -> tuple[str, str]:
     return status, bolt_material
 
 
-def processar_croqui(croqui_id: str, database_dir: str = "generated") -> None:
+def processar_croqui(
+    croqui_id: str,
+    database_dir: str | os.PathLike[str] = "generated",
+    output_path: str | os.PathLike[str] | None = None,
+) -> None:
     """
-    Lê um compilado.binarypb, extrai todas as vias e exporta para CSV no formato Anchor Ledge.
+    Lê um compilado.binarypb unificado, extrai todas as vias e exporta para CSV no formato Anchor Ledge.
 
     Args:
         croqui_id (str): O ID do croqui (ex: br_mg_lagoa_santa_gruta_da_lapinha).
         database_dir (str): O diretório base onde os gerados ficam.
+        output_path: Caminho opcional do CSV de saída (padrão: export_<croqui_id>.csv).
     """
-    proto_path = os.path.join(PROJECT_ROOT, database_dir, croqui_id, "compilado.binarypb")
+    proto_path = os.path.join(PROJECT_ROOT, str(database_dir), croqui_id, "compilado.binarypb")
 
     if not os.path.exists(proto_path):
         print(f"Erro: Arquivo compilado não encontrado em {proto_path}")
@@ -167,110 +168,106 @@ def processar_croqui(croqui_id: str, database_dir: str = "generated") -> None:
 
     routes = []
 
-    # 1. Pré-processar os IDs dos mapas
+    # 1. Pré-processar os IDs dos mapas na raiz do Croqui
     map_ids_por_alvo_uid = {}
-    for pico in croqui.picos:
-        if pico.HasField("mapas_gerais") and pico.mapas_gerais.HasField("conteudo"):
-            for mapa in pico.mapas_gerais.conteudo.mapas:
+    if croqui.HasField("mapas_gerais") and croqui.mapas_gerais.HasField("conteudo"):
+        for mapa in croqui.mapas_gerais.conteudo.mapas:
+            for ref in mapa.referencias:
+                if getattr(ref, "alvo_uid", "") and getattr(ref, "pontos_uids", []):
+                    map_ids_por_alvo_uid[ref.alvo_uid] = ref.pontos_uids[0]
+
+    for setor_grupo in croqui.setores_ou_grupos:
+        setores = []
+        if setor_grupo.HasField("setor"):
+            setores.append(setor_grupo.setor)
+        elif setor_grupo.HasField("grupo") and setor_grupo.grupo.HasField("conteudo"):
+            setores.extend(setor_grupo.grupo.conteudo.setores)
+
+        for setor_arq in setores:
+            if not setor_arq.HasField("conteudo"):
+                continue
+            setor = setor_arq.conteudo
+            for mapa in setor.mapas:
                 for ref in mapa.referencias:
                     if getattr(ref, "alvo_uid", "") and getattr(ref, "pontos_uids", []):
                         map_ids_por_alvo_uid[ref.alvo_uid] = ref.pontos_uids[0]
 
-        for setor_grupo in pico.setores_ou_grupos:
-            setores = []
-            if setor_grupo.HasField("setor"):
-                setores.append(setor_grupo.setor)
-            elif setor_grupo.HasField("grupo") and setor_grupo.grupo.HasField("conteudo"):
-                setores.extend(setor_grupo.grupo.conteudo.setores)
+    # 2. Processar vias na raiz do Croqui
+    for setor_grupo in croqui.setores_ou_grupos:
+        setores = []
+        if setor_grupo.HasField("setor"):
+            setores.append(setor_grupo.setor)
+        elif setor_grupo.HasField("grupo") and setor_grupo.grupo.HasField("conteudo"):
+            setores.extend(setor_grupo.grupo.conteudo.setores)
 
-            for setor_arq in setores:
-                if not setor_arq.HasField("conteudo"):
+        for setor_arq in setores:
+            if not setor_arq.HasField("conteudo"):
+                continue
+            setor = setor_arq.conteudo
+            sector_name = setor.nome
+
+            for escalada in setor.escaladas:
+                tipo_via = escalada.WhichOneof("tipo")
+                if not tipo_via:
                     continue
-                setor = setor_arq.conteudo
-                for mapa in setor.mapas:
-                    for ref in mapa.referencias:
-                        if getattr(ref, "alvo_uid", "") and getattr(ref, "pontos_uids", []):
-                            map_ids_por_alvo_uid[ref.alvo_uid] = ref.pontos_uids[0]
 
-    # 2. Processar vias
-    for pico in croqui.picos:
-        for setor_grupo in pico.setores_ou_grupos:
-            setores = []
-            if setor_grupo.HasField("setor"):
-                setores.append(setor_grupo.setor)
-            elif setor_grupo.HasField("grupo") and setor_grupo.grupo.HasField("conteudo"):
-                setores.extend(setor_grupo.grupo.conteudo.setores)
+                dados_via = getattr(escalada, tipo_via)
 
-            for setor_arq in setores:
-                if not setor_arq.HasField("conteudo"):
-                    continue
-                setor = setor_arq.conteudo
-                sector_name = setor.nome
+                name = dados_via.nome
+                route_id = map_ids_por_alvo_uid.get(getattr(escalada, "uid", ""), "")
 
-                for escalada in setor.escaladas:
-                    tipo_via = escalada.WhichOneof("tipo")
-                    if not tipo_via:
-                        continue
+                # Graduação
+                grade = ""
+                if hasattr(dados_via, "dificuldade") and enum_grau:
+                    grade = converter_graduacao(dados_via.dificuldade, enum_grau)
 
-                    dados_via = getattr(escalada, tipo_via)
+                height = str(dados_via.extensao) if getattr(dados_via, "extensao", 0) > 0 else ""
+                bolts = (
+                    str(dados_via.quantidade_protecoes_intermediarias)
+                    if getattr(dados_via, "quantidade_protecoes_intermediarias", 0) > 0
+                    else ""
+                )
 
-                    name = dados_via.nome
-                    route_id = map_ids_por_alvo_uid.get(getattr(escalada, "uid", ""), "")
+                first_ascent = (
+                    ", ".join(dados_via.conquistadores)
+                    if getattr(dados_via, "conquistadores", None)
+                    else ""
+                )
 
-                    # Graduação
-                    grade = ""
-                    if hasattr(dados_via, "dificuldade") and enum_grau:
-                        grade = converter_graduacao(dados_via.dificuldade, enum_grau)
+                fa_year = extrair_ano_abertura(getattr(dados_via, "data_abertura", ""))
+                rebolted = extrair_ano_manutencao(getattr(dados_via, "data_manutencao", ""))
 
-                    height = (
-                        str(dados_via.extensao) if getattr(dados_via, "extensao", 0) > 0 else ""
-                    )
-                    bolts = (
-                        str(dados_via.quantidade_protecoes_intermediarias)
-                        if getattr(dados_via, "quantidade_protecoes_intermediarias", 0) > 0
-                        else ""
-                    )
+                stars = mapear_estrelas(getattr(dados_via, "destaque", False))
 
-                    first_ascent = (
-                        ", ".join(dados_via.conquistadores)
-                        if getattr(dados_via, "conquistadores", None)
-                        else ""
-                    )
+                status, bolt_material = determinar_status_e_material(tipo_via)
 
-                    fa_year = extrair_ano_abertura(getattr(dados_via, "data_abertura", ""))
-                    rebolted = extrair_ano_manutencao(getattr(dados_via, "data_manutencao", ""))
+                description = getattr(dados_via, "descricao", "")
 
-                    stars = mapear_estrelas(getattr(dados_via, "destaque", False))
+                routes.append(
+                    {
+                        "id": route_id,
+                        "name": name,
+                        "grade": grade,
+                        "height": height,
+                        "bolts": bolts,
+                        "stars": stars,
+                        "firstAscent": first_ascent,
+                        "faYear": fa_year,
+                        "boltMaterial": bolt_material,
+                        "anchorMaterial": "",
+                        "rebolted": rebolted,
+                        "safeUntil": "",
+                        "status": status,
+                        "description": description,
+                        "latitude": "",
+                        "longitude": "",
+                        "areaId": croqui_id,
+                        "sectorId": sector_name,
+                        "subsectorId": "",
+                    }
+                )
 
-                    status, bolt_material = determinar_status_e_material(tipo_via)
-
-                    description = getattr(dados_via, "descricao", "")
-
-                    routes.append(
-                        {
-                            "id": route_id,
-                            "name": name,
-                            "grade": grade,
-                            "height": height,
-                            "bolts": bolts,
-                            "stars": stars,
-                            "firstAscent": first_ascent,
-                            "faYear": fa_year,
-                            "boltMaterial": bolt_material,
-                            "anchorMaterial": "",
-                            "rebolted": rebolted,
-                            "safeUntil": "",
-                            "status": status,
-                            "description": description,
-                            "latitude": "",
-                            "longitude": "",
-                            "areaId": croqui_id,
-                            "sectorId": sector_name,
-                            "subsectorId": "",
-                        }
-                    )
-
-    output_file = f"export_{croqui_id}.csv"
+    output_file = os.fspath(output_path) if output_path is not None else f"export_{croqui_id}.csv"
     fieldnames = [
         "id",
         "name",

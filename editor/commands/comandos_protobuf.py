@@ -143,7 +143,7 @@ def resolver_alvo_mensagem(root_msg: Any, target_msg: Any, indice_uids: Any = No
     Resolve o identificador híbrido de alvo em 3 níveis a partir de root_msg até target_msg:
     1. UID direto (ex: 'esc_1234') se target_msg tiver UID.
     2. <uid_ancestral>.<subcaminho> (ex: 'setor_abc.imagens.0') se algum ancestral possuir UID.
-    3. Fallback posicional desde a raiz (ex: 'picos.0.imagens.1') se nenhum ancestral possuir UID.
+    3. Fallback posicional desde a raiz (ex: 'patrocinadores.0') se nenhum ancestral possuir UID.
     Retorna '' se target_msg for a própria root_msg.
     """
     if root_msg is None or target_msg is None:
@@ -1043,11 +1043,15 @@ class CmdAlterarCampo(ComandoEditor):
             caminho_atual = self._caminho_msg or ""
             msg_atual = msg
             while (
-                "." in caminho_atual
+                caminho_atual
+                and caminho_atual not in ("root", "node:root")
                 and hasattr(msg_atual, "ListFields")
                 and not msg_atual.ListFields()
             ):
-                caminho_pai, nome_sub = caminho_atual.rsplit(".", 1)
+                if "." in caminho_atual:
+                    caminho_pai, nome_sub = caminho_atual.rsplit(".", 1)
+                else:
+                    caminho_pai, nome_sub = "", caminho_atual
                 msg_pai = navegar_para_alvo(
                     self.model.obter_croqui_readonly(),
                     caminho_pai,

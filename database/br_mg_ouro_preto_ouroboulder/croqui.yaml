@@ -3,29 +3,14 @@
 uid: 6d55ble314H5Q1
 id: br_mg_ouro_preto_ouroboulder
 nome: Ouroboulder
+cidade: Ouro Preto
+estado: MG
+localizacao:
+  latitude: -203677334
+  longitude: -435075136
+url_google_maps: https://www.google.com/maps/d/u/0/edit?mid=1S2eJ09mMtWbyWYJ3ng4zF6-eVkWxbyE&usp=sharing
 caminho_thumbnail: imagens/capa_p0_i0.webp
-status_desenho_extraivel: DESENHO_EXTRAIDO
-picos:
-- nome: Ouroboulder (PNMA)
-  estado: MG
-  localizacao:
-    latitude: -203677334
-    longitude: -435075136
-  url_google_maps: https://www.google.com/maps/d/u/0/edit?mid=1S2eJ09mMtWbyWYJ3ng4zF6-eVkWxbyE&usp=sharing
-  setores_ou_grupos:
-  - grupo:
-      caminho: grupo_pedreira.md
-  - grupo:
-      caminho: grupo_mont_blanc.md
-  - grupo:
-      caminho: grupo_bonsai.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Ouro Preto
-  mapa_navegacao:
-    caminho: mapa_navegacao.yaml
-  malha_estrada:
-    caminho: malha_estrada.yaml
+publicar_croqui: true
 botoes:
 - uid: iffvcFsDiafgLT
   texto: Capa
@@ -87,7 +72,20 @@ botoes:
   destino:
     secao_textual:
       caminho: contatos.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+mapa_navegacao:
+  caminho: mapa_navegacao.yaml
+setores_ou_grupos:
+- grupo:
+    caminho: grupo_pedreira.md
+- grupo:
+    caminho: grupo_mont_blanc.md
+- grupo:
+    caminho: grupo_bonsai.md
 revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

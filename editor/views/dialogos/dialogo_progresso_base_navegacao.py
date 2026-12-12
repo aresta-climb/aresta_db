@@ -31,8 +31,8 @@ from aresta_api.proto.generated import croqui_pb2
 from geoespacial.cliente_overpass import ClienteOverpass
 from geoespacial.cliente_terrarium import ClienteTerrarium, GradeElevacaoTerrarium
 from geoespacial.extrator_contexto_osm import (
-    calcular_envelope_pico_e7,
-    sincronizar_contexto_osm_pico,
+    calcular_envelope_e7,
+    sincronizar_contexto_osm,
 )
 from geoespacial.extrator_curvas_nivel import extrair_curvas_nivel
 from geoespacial.transporte_http_streaming import ErroOperacaoGeoespacialCancelada
@@ -141,12 +141,12 @@ class DialogoProgressoBaseNavegacao(QDialog):
         try:
             verif = self._evento_cancelar.is_set
             emitir = self._emissor.progresso.emit
-            emitir("Calculando envelope geográfico do Pico...", 3)
-            envelope = calcular_envelope_pico_e7(
+            emitir("Calculando envelope geográfico do Croqui...", 3)
+            envelope = calcular_envelope_e7(
                 self._pontos_referencia_e7, margem_metros=self._margem_metros
             )
 
-            lineares, poligonos = sincronizar_contexto_osm_pico(
+            lineares, poligonos = sincronizar_contexto_osm(
                 envelope,
                 self._cliente_overpass,
                 ao_progresso=emitir,

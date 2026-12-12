@@ -502,6 +502,18 @@ escaladas:
   - url: https://instagram.com/reel/C5gS9OOOLtm
     titulo: 'Gabi Araújo on Instagram: "Via Titanic | 7a Setor Mr. Bean ...'
     fonte: INSTAGRAM
+  - url: https://youtube.com/watch?v=Kd5mzxzxP54
+    titulo: Gruta do Baú - Setor Mr. Bean - Titanic 7a - Lucas
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=QOlsR3A9mfU
+    titulo: Gruta do Baú - Setor Mr. Bean - Titanic 7a - Renato
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=Q13gcICgw74
+    titulo: Titanic - gruta do baú
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/hJBRYwfAohg
+    titulo: Via titanic 7a - setor Mr Bean - Gruta do Baú
+    fonte: YOUTUBE
 - uid: HyrDdxpJaJmPF9
   via_esportiva:
     nome: Por Baixo dos Panos
@@ -510,6 +522,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://youtube.com/watch?v=jOC2TuMa-GE
+    titulo: Gruta do Baú - Setor Mr. Bean - Por Baixo dos Panos 4o - Bianca
+    fonte: YOUTUBE
 - uid: jSAY7qihxLAcMi
   via_esportiva:
     nome: Lobo Solitário
@@ -530,6 +546,13 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://youtube.com/watch?v=_VCpxBeIJGk
+    titulo: Gruta do Baú - Setor Mr. Bean - Currículo Atualizado 7a - Renato (guiado)
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=KTIfZ7srwmU
+    titulo: Gruta do Baú - Setor Mr. Bean - Currículo Atualizado 7a - Renato
+    fonte: YOUTUBE
 - uid: zKvzWxLMLZovXr
   via_esportiva:
     nome: Pra Morrer Menos
@@ -538,6 +561,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://youtube.com/watch?v=Bc4JCL3iDrI
+    titulo: 'Escaladinha na gruta da baú. Via: Pra Morrer Menos.'
+    fonte: YOUTUBE
 - uid: QuO5g2ZwWBuAp1
   via_esportiva:
     nome: Conhecendo o Criador
@@ -546,6 +573,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2020
+  betas:
+  - url: https://youtube.com/watch?v=Bm0CmwWTAl8
+    titulo: Gruta do baú - Conhecendo o Criador
+    fonte: YOUTUBE
 - uid: YcHIivSbSIlMOt
   via_esportiva:
     nome: Vida Após a Morte

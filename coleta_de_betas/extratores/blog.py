@@ -370,8 +370,8 @@ def menciona_contexto_local(
     nome_croqui: str = "",
 ) -> bool:
     """
-    Verifica se o texto contém pelo menos um token geográfico significativo do pico,
-    da cidade (`Pico.cidade`) ou do nome do croqui (`Croqui.nome`), incluindo parênteses.
+    Verifica se o texto contém pelo menos um token geográfico significativo do local,
+    da cidade (`Croqui.cidade`) ou do nome do croqui (`Croqui.nome`), incluindo parênteses.
     """
     alvos = compilar_alvos_contexto_local(nome_pico, cidade=cidade, nome_croqui=nome_croqui)
     if not alvos:

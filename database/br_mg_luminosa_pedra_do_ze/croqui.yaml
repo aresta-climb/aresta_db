@@ -3,18 +3,11 @@
 uid: 3M6IgZsc17xH17
 id: br_mg_luminosa_pedra_do_ze
 nome: Pedra do Zé
+cidade: Luminosa
+estado: MG
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Bruno Matta (Kbeça)
-caminho_thumbnail: imagens/capa_p0.webp
-picos:
-- nome: Pedra do Zé
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_principal.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Luminosa
-  estado: MG
 botoes:
 - uid: fuS5tRYSn7nHMS
   texto: Capa
@@ -41,4 +34,9 @@ botoes:
   destino:
     secao_textual:
       caminho: creditos.md
-ultima_migracao: 6
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_principal.md
+ultima_migracao: 7

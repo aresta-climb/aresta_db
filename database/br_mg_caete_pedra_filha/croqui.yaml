@@ -3,25 +3,23 @@
 uid: J7aXhhOuKqgLtF
 id: br_mg_caete_pedra_filha
 nome: Pedra Filha (Pedrinha)
-descricao: Croqui da Pedra Filha, localizada em Caeté, MG. Oferece vias esportivas
-  técnicas em dois setores principais.
+cidade: Caeté
+estado: MG
+resumo: Croqui da Pedra Filha, localizada em Caeté, MG. Oferece vias esportivas técnicas
+  em dois setores principais.
+localizacao:
+  latitude: -198960870
+  longitude: -436547850
 caminho_thumbnail: imagens/setor_de_cima_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Pedra Filha (Pedrinha)
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_de_cima.md
-  - setor:
-      caminho: setor_de_baixo.md
-  localizacao:
-    latitude: -198960870
-    longitude: -436547850
-  cidade: Caeté
-  estado: MG
-  malha_estrada:
-    caminho: malha_estrada.yaml
-ultima_migracao: 6
 publicar_croqui: true
+setores_ou_grupos:
+- setor:
+    caminho: setor_de_cima.md
+- setor:
+    caminho: setor_de_baixo.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

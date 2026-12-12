@@ -23,8 +23,8 @@ CacheMd = dict[str, tuple[dict[str, Any] | None, str]]
 
 COLUNAS_TAREFAS_PAINEL: tuple[tuple[str, str], ...] = (
     ("etapa1_identidade_capa", "1.1 Identidade e Capa"),
-    ("etapa1_localizacao_picos", "1.2 Localização e Maps"),
-    ("etapa1_malha_estrada_picos", "1.3 Malha Estrada"),
+    ("etapa1_localizacao_croqui", "1.2 Localização e Maps"),
+    ("etapa1_malha_estrada_croqui", "1.3 Malha Estrada"),
     ("etapa1_instrucoes_acesso", "1.4 Instruções Acesso"),
     ("etapa1_mapa_geral", "1.5 Mapa Geral"),
     ("etapa1_setores_com_mapa", "1.6 Mapas Setores"),

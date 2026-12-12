@@ -16,8 +16,7 @@ from editor.models.croqui_model import CroquiModel
 
 def _criar_ambiente_visao(tmp_path: Path):
     croqui = croqui_pb2.Croqui(uid="uid_croqui_vis", nome="Croqui Visual")
-    pico = croqui.picos.add(nome="Pico do Sol")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     grupo = sg.grupo.conteudo
     grupo.uid = "uid_grupo_vis1"
     grupo.nome = "Grupo Leste"
@@ -50,7 +49,7 @@ def _criar_ambiente_visao(tmp_path: Path):
         provedor_widget_alvo=lambda nome: widgets.get(nome),
         provedor_selecao_atual=lambda: {
             "uid": "uid_via_vis001",
-            "caminho_selecionado": "picos.0.setores_ou_grupos.0.grupo.conteudo.setores.0.conteudo.escaladas.0",
+            "caminho_selecionado": "setores_ou_grupos.0.grupo.conteudo.setores.0.conteudo.escaladas.0",
             "aba_ativa": "mapa",
         },
     )
@@ -389,7 +388,7 @@ def test_aresta_renderizar_mapa_retorna_blocos_intercalados_texto_imagem(qapp, t
             "params": {
                 "name": "aresta_renderizar_mapa",
                 "arguments": {
-                    "alvo": "picos.0.setores_ou_grupos.0.grupo.conteudo.setores.0.conteudo.mapas.0",
+                    "alvo": "setores_ou_grupos.0.grupo.conteudo.setores.0.conteudo.mapas.0",
                     "incluir_recortes_pois": False,
                 },
             },
@@ -421,15 +420,13 @@ def test_aresta_obter_arvore_omite_ext_metadados_e_campos_invisiveis_preservando
     """Valida que aresta_obter_arvore filtra [aresta.*] e campos INVISIVEL, mantendo uid, alvo_uid e pontos_uids."""
     model, servidor, _ = _criar_ambiente_visao(tmp_path)
     croqui = model.obter_objeto_por_uid("uid_croqui_vis")
-    croqui.ultima_migracao = 5
+    croqui.ultima_migracao = 7
     croqui.arquivos_externos.add(caminho="setor_1.md", checksum_sha256="hash")
     croqui.curadoria_betas.caminho = "betas.yaml"
+    croqui.precomputados.total_boulders = 10
+    croqui.malha_estrada.caminho = "malha.yaml"
 
-    pico = croqui.picos[0]
-    pico.precomputados.total_boulders = 10
-    pico.malha_estrada.caminho = "malha.bin"
-
-    sg = pico.setores_ou_grupos[0]
+    sg = croqui.setores_ou_grupos[0]
     sg.grupo.Extensions[
         croqui_pb2.ArquivoGrupo.ext_metadados_arquivo
     ].dados_json_originais = '{"huge": true}'
@@ -468,12 +465,11 @@ def test_aresta_obter_arvore_omite_ext_metadados_e_campos_invisiveis_preservando
     assert "ultima_migracao" not in d_croqui
     assert "arquivos_externos" not in d_croqui
     assert "curadoria_betas" not in d_croqui
+    assert "precomputados" not in d_croqui
+    assert "malha_estrada" not in d_croqui
+    assert "picos" not in d_croqui
 
-    d_pico = d_croqui["picos"][0]
-    assert "precomputados" not in d_pico
-    assert "malha_estrada" not in d_pico
-
-    d_arq_grupo = d_pico["setores_ou_grupos"][0]["grupo"]
+    d_arq_grupo = d_croqui["setores_ou_grupos"][0]["grupo"]
     assert not any(k.startswith("[aresta.") for k in d_arq_grupo)
     d_grupo = d_arq_grupo["conteudo"]
     assert d_grupo["uid"] == "uid_grupo_vis1"
@@ -504,7 +500,6 @@ def test_aresta_listar_escaladas_cruza_mapas_setor_mapas_gerais_e_filtros(qapp, 
     """Valida aresta_listar_escaladas com setores em grupo e diretos, mapas_gerais e filtros."""
     model, servidor, _ = _criar_ambiente_visao(tmp_path)
     croqui = model.obter_objeto_por_uid("uid_croqui_vis")
-    pico = croqui.picos[0]
 
     # Setor 1 (dentro do Grupo Leste) já tem uid_via_vis001 ("Aresta Dourada")
     setor1 = model.obter_objeto_por_uid("uid_setor_vis1")
@@ -524,8 +519,8 @@ def test_aresta_listar_escaladas_cruza_mapas_setor_mapas_gerais_e_filtros(qapp, 
     assert no_s1.rotulo == "10"
     mapa_s1.referencias.add(alvo_uid="uid_via_vis001", pontos_uids=["poi_s1_1"])
 
-    # Setor 2 (direto em pico.setores_ou_grupos) com via mapeada em mapas_gerais
-    sg2 = pico.setores_ou_grupos.add()
+    # Setor 2 (direto em croqui.setores_ou_grupos) com via mapeada em mapas_gerais
+    sg2 = croqui.setores_ou_grupos.add()
     setor2 = sg2.setor.conteudo
     setor2.uid = "uid_setor_vis2"
     setor2.nome = "Setor Lagoa"
@@ -533,7 +528,7 @@ def test_aresta_listar_escaladas_cruza_mapas_setor_mapas_gerais_e_filtros(qapp, 
     esc2.via_movel.nome = "Ecos do Além"
     esc2.via_movel.dificuldade = croqui_pb2.GrauVia.BR_6SUP
 
-    mapa_geral = pico.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/geral.webp")
+    mapa_geral = croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/geral.webp")
     mapa_geral.pontos_de_interesse.add(uid="poi_geral_90", rotulo="90")
     mapa_geral.referencias.add(alvo_uid="uid_via_vis002", pontos_uids=["poi_geral_90"])
 
