@@ -11,7 +11,7 @@ from editor.models.readonly_proxy import _copia_segura
 from scripts.gerenciar_uids_lib import gerar_uid, validar_uid
 
 CAMPOS_REPEATED_COM_UID_INDEXADO: frozenset[str] = frozenset(
-    {"botoes", "picos", "setores_ou_grupos", "setores", "escaladas", "enfiadas"}
+    {"botoes", "setores_ou_grupos", "setores", "escaladas", "enfiadas"}
 )
 
 
@@ -793,294 +793,267 @@ class CroquiModel(QObject):
             else:
                 arq_cur.ClearExtension(ArquivoCuradoriaBetas.ext_metadados_arquivo)
 
-        # Picos e Grupos/Setores
-        for idx_pico, pico in enumerate(croqui_msg_copy.picos):
-            pico_ref = self.__croqui.picos[idx_pico]
+        # Mapas gerais, malha de estrada, mapa de navegação e Grupos/Setores na raiz do Croqui
+        if croqui_msg_copy.HasField("mapas_gerais"):
+            if croqui_msg_copy.mapas_gerais.HasField("conteudo"):
+                _extrair_arquivo_mapas(croqui_msg_copy.mapas_gerais, self.__croqui.mapas_gerais)
+            else:
+                croqui_msg_copy.mapas_gerais.ClearExtension(ArquivoMapas.ext_metadados_arquivo)
 
-            if pico.HasField("mapas_gerais"):
-                if pico.mapas_gerais.HasField("conteudo"):
-                    _extrair_arquivo_mapas(pico.mapas_gerais, pico_ref.mapas_gerais)
-                else:
-                    pico.mapas_gerais.ClearExtension(ArquivoMapas.ext_metadados_arquivo)
+        if croqui_msg_copy.HasField("malha_estrada"):
+            from aresta_api.proto.generated.croqui_pb2 import ArquivoMalhaEstrada
 
-            if pico.HasField("malha_estrada"):
-                from aresta_api.proto.generated.croqui_pb2 import ArquivoMalhaEstrada
+            arq_malha = croqui_msg_copy.malha_estrada
+            arq_malha_ref = self.__croqui.malha_estrada
+            if arq_malha.HasField("conteudo"):
+                ext_malha = None
+                if arq_malha_ref.HasExtension(ArquivoMalhaEstrada.ext_metadados_arquivo):
+                    ext_malha = arq_malha_ref.Extensions[ArquivoMalhaEstrada.ext_metadados_arquivo]
+                original_caminho_malha = (
+                    ext_malha.caminho_original if ext_malha and ext_malha.caminho_original else None
+                )
+                proposto_malha = (
+                    ext_malha.caminho_novo if ext_malha and ext_malha.caminho_novo else None
+                )
+                novo_caminho_malha = (
+                    proposto_malha or original_caminho_malha or "malha_estrada.yaml"
+                )
+                if not novo_caminho_malha.endswith(".yaml"):
+                    novo_caminho_malha = f"{Path(novo_caminho_malha).stem}.yaml"
 
-                arq_malha = pico.malha_estrada
-                arq_malha_ref = pico_ref.malha_estrada
-                if arq_malha.HasField("conteudo"):
-                    ext_malha = None
+                if len(arq_malha.conteudo.nos) == 0:
+                    if persistir_no_disco:
+                        for cam_antigo in {original_caminho_malha, novo_caminho_malha}:
+                            if cam_antigo and (caminho_db_path / cam_antigo).exists():
+                                (caminho_db_path / cam_antigo).unlink()
+                    croqui_msg_copy.ClearField("malha_estrada")
                     if arq_malha_ref.HasExtension(ArquivoMalhaEstrada.ext_metadados_arquivo):
-                        ext_malha = arq_malha_ref.Extensions[
-                            ArquivoMalhaEstrada.ext_metadados_arquivo
-                        ]
-                    original_caminho_malha = (
-                        ext_malha.caminho_original
-                        if ext_malha and ext_malha.caminho_original
+                        arq_malha_ref.ClearExtension(ArquivoMalhaEstrada.ext_metadados_arquivo)
+                else:
+                    if original_caminho_malha and original_caminho_malha != novo_caminho_malha:
+                        old_malha_path = caminho_db_path / original_caminho_malha
+                        if old_malha_path.exists():
+                            old_malha_path.unlink()
+
+                    conteudo_malha_dict = sanitizar_dicionario_sem_extensoes(
+                        MessageToDict(arq_malha.conteudo, preserving_proto_field_name=True)
+                    )
+                    if cache_md_out is not None:
+                        cache_md_out[novo_caminho_malha] = (conteudo_malha_dict, "")
+                    if persistir_no_disco:
+                        yaml_malha_str = serializar_yaml(
+                            conteudo_malha_dict, incluir_cabecalho_spdx=True
+                        ).replace("\r\n", "\n")
+                        escrever_texto_se_modificado(
+                            caminho_db_path / novo_caminho_malha, yaml_malha_str
+                        )
+                    arq_malha.caminho = novo_caminho_malha
+                    arq_malha.ClearField("conteudo")
+                    arq_malha.ClearExtension(ArquivoMalhaEstrada.ext_metadados_arquivo)
+                    if ext_malha:
+                        ext_malha.caminho_original = novo_caminho_malha
+            else:
+                arq_malha.ClearExtension(ArquivoMalhaEstrada.ext_metadados_arquivo)
+
+        if croqui_msg_copy.HasField("mapa_navegacao"):
+            from aresta_api.proto.generated.croqui_pb2 import (
+                ArquivoBaseVetorial,
+                ArquivoMapaNavegacao,
+            )
+            from editor.core.storage import obter_nomes_arquivos_navegacao
+
+            arq_nav = croqui_msg_copy.mapa_navegacao
+            arq_nav_ref = self.__croqui.mapa_navegacao
+            nome_padrao_nav, nome_padrao_base = obter_nomes_arquivos_navegacao()
+
+            if arq_nav.HasField("conteudo"):
+                # 1. Extrai base_vetorial aninhada (base_navegacao.yaml) se presente
+                if arq_nav.conteudo.HasField("base_vetorial"):
+                    arq_base = arq_nav.conteudo.base_vetorial
+                    arq_base_ref = (
+                        arq_nav_ref.conteudo.base_vetorial
+                        if arq_nav_ref.HasField("conteudo")
+                        and arq_nav_ref.conteudo.HasField("base_vetorial")
                         else None
                     )
-                    proposto_malha = (
-                        ext_malha.caminho_novo if ext_malha and ext_malha.caminho_novo else None
-                    )
-                    nome_padrao_malha = (
-                        "malha_estrada.yaml"
-                        if idx_pico == 0
-                        else f"malha_estrada_{idx_pico + 1}.yaml"
-                    )
-                    novo_caminho_malha = (
-                        proposto_malha or original_caminho_malha or nome_padrao_malha
-                    )
-                    if not novo_caminho_malha.endswith(".yaml"):
-                        novo_caminho_malha = f"{Path(novo_caminho_malha).stem}.yaml"
-
-                    if len(arq_malha.conteudo.nos) == 0:
-                        if persistir_no_disco:
-                            for cam_antigo in {original_caminho_malha, novo_caminho_malha}:
-                                if cam_antigo:
-                                    arq_disco = caminho_db_path / cam_antigo
-                                    if arq_disco.exists():
-                                        try:
-                                            arq_disco.unlink()
-                                        except Exception:
-                                            pass
-                        pico.ClearField("malha_estrada")
-                        if arq_malha_ref.HasExtension(ArquivoMalhaEstrada.ext_metadados_arquivo):
-                            arq_malha_ref.ClearExtension(ArquivoMalhaEstrada.ext_metadados_arquivo)
-                    else:
-                        if original_caminho_malha and original_caminho_malha != novo_caminho_malha:
-                            old_malha_path = caminho_db_path / original_caminho_malha
-                            if old_malha_path.exists():
-                                try:
-                                    old_malha_path.unlink()
-                                except Exception:
-                                    pass
-
-                        conteudo_malha_dict = sanitizar_dicionario_sem_extensoes(
-                            MessageToDict(arq_malha.conteudo, preserving_proto_field_name=True)
-                        )
-                        if cache_md_out is not None:
-                            cache_md_out[novo_caminho_malha] = (conteudo_malha_dict, "")
-                        if persistir_no_disco:
-                            yaml_malha_str = serializar_yaml(
-                                conteudo_malha_dict, incluir_cabecalho_spdx=True
-                            ).replace("\r\n", "\n")
-                            escrever_texto_se_modificado(
-                                caminho_db_path / novo_caminho_malha, yaml_malha_str
-                            )
-                        arq_malha.caminho = novo_caminho_malha
-                        arq_malha.ClearField("conteudo")
-                        arq_malha.ClearExtension(ArquivoMalhaEstrada.ext_metadados_arquivo)
-                        if ext_malha:
-                            ext_malha.caminho_original = novo_caminho_malha
-                else:
-                    arq_malha.ClearExtension(ArquivoMalhaEstrada.ext_metadados_arquivo)
-
-            if pico.HasField("mapa_navegacao"):
-                from aresta_api.proto.generated.croqui_pb2 import (
-                    ArquivoBaseVetorial,
-                    ArquivoMapaNavegacao,
-                )
-                from editor.core.storage import obter_nomes_arquivos_navegacao_pico
-
-                arq_nav = pico.mapa_navegacao
-                arq_nav_ref = pico_ref.mapa_navegacao
-                nome_padrao_nav, nome_padrao_base = obter_nomes_arquivos_navegacao_pico(idx_pico)
-
-                if arq_nav.HasField("conteudo"):
-                    # 1. Extrai base_vetorial aninhada (base_navegacao.yaml) se presente
-                    if arq_nav.conteudo.HasField("base_vetorial"):
-                        arq_base = arq_nav.conteudo.base_vetorial
-                        arq_base_ref = (
-                            arq_nav_ref.conteudo.base_vetorial
-                            if arq_nav_ref.HasField("conteudo")
-                            and arq_nav_ref.conteudo.HasField("base_vetorial")
+                    if arq_base.HasField("conteudo"):
+                        ext_base = None
+                        if arq_base_ref is not None and arq_base_ref.HasExtension(
+                            ArquivoBaseVetorial.ext_metadados_arquivo
+                        ):
+                            ext_base = arq_base_ref.Extensions[
+                                ArquivoBaseVetorial.ext_metadados_arquivo
+                            ]
+                        orig_base = (
+                            ext_base.caminho_original
+                            if ext_base and ext_base.caminho_original
                             else None
                         )
-                        if arq_base.HasField("conteudo"):
-                            ext_base = None
+                        prop_base = (
+                            ext_base.caminho_novo if ext_base and ext_base.caminho_novo else None
+                        )
+                        novo_cam_base = prop_base or orig_base or nome_padrao_base
+                        if not novo_cam_base.endswith(".yaml"):
+                            novo_cam_base = f"{Path(novo_cam_base).stem}.yaml"
+
+                        base_c = arq_base.conteudo
+                        possui_base = bool(
+                            len(base_c.feicoes_lineares) > 0
+                            or len(base_c.poligonos) > 0
+                            or len(base_c.curvas_nivel) > 0
+                            or base_c.HasField("envelope")
+                        )
+                        if not possui_base:
+                            if persistir_no_disco:
+                                for cam_b in {orig_base, novo_cam_base}:
+                                    if cam_b and (caminho_db_path / cam_b).exists():
+                                        (caminho_db_path / cam_b).unlink()
+                            arq_nav.conteudo.ClearField("base_vetorial")
                             if arq_base_ref is not None and arq_base_ref.HasExtension(
                                 ArquivoBaseVetorial.ext_metadados_arquivo
                             ):
-                                ext_base = arq_base_ref.Extensions[
+                                arq_base_ref.ClearExtension(
                                     ArquivoBaseVetorial.ext_metadados_arquivo
-                                ]
-                            orig_base = (
-                                ext_base.caminho_original
-                                if ext_base and ext_base.caminho_original
-                                else None
-                            )
-                            prop_base = (
-                                ext_base.caminho_novo
-                                if ext_base and ext_base.caminho_novo
-                                else None
-                            )
-                            novo_cam_base = prop_base or orig_base or nome_padrao_base
-                            if not novo_cam_base.endswith(".yaml"):
-                                novo_cam_base = f"{Path(novo_cam_base).stem}.yaml"
-
-                            base_c = arq_base.conteudo
-                            possui_base = bool(
-                                len(base_c.feicoes_lineares) > 0
-                                or len(base_c.poligonos) > 0
-                                or len(base_c.curvas_nivel) > 0
-                                or base_c.HasField("envelope")
-                            )
-                            if not possui_base:
-                                if persistir_no_disco:
-                                    for cam_b in {orig_base, novo_cam_base}:
-                                        if cam_b and (caminho_db_path / cam_b).exists():
-                                            (caminho_db_path / cam_b).unlink()
-                                arq_nav.conteudo.ClearField("base_vetorial")
-                                if arq_base_ref is not None and arq_base_ref.HasExtension(
-                                    ArquivoBaseVetorial.ext_metadados_arquivo
-                                ):
-                                    arq_base_ref.ClearExtension(
-                                        ArquivoBaseVetorial.ext_metadados_arquivo
-                                    )
-                            else:
-                                if orig_base and orig_base != novo_cam_base:
-                                    old_b = caminho_db_path / orig_base
-                                    if old_b.exists():
-                                        old_b.unlink()
-                                base_dict = sanitizar_dicionario_sem_extensoes(
-                                    MessageToDict(base_c, preserving_proto_field_name=True)
                                 )
-                                if cache_md_out is not None:
-                                    cache_md_out[novo_cam_base] = (base_dict, "")
-                                if persistir_no_disco:
-                                    yaml_base_str = serializar_yaml(
-                                        base_dict, incluir_cabecalho_spdx=True
-                                    ).replace("\r\n", "\n")
-                                    escrever_texto_se_modificado(
-                                        caminho_db_path / novo_cam_base, yaml_base_str
-                                    )
-                                arq_base.caminho = novo_cam_base
-                                arq_base.ClearField("conteudo")
-                                arq_base.ClearExtension(ArquivoBaseVetorial.ext_metadados_arquivo)
-                                if ext_base:
-                                    ext_base.caminho_original = novo_cam_base
                         else:
-                            arq_base.ClearExtension(ArquivoBaseVetorial.ext_metadados_arquivo)
-
-                    # 2. Extrai mapa_navegacao (mapa_navegacao.yaml)
-                    ext_nav = None
-                    if arq_nav_ref.HasExtension(ArquivoMapaNavegacao.ext_metadados_arquivo):
-                        ext_nav = arq_nav_ref.Extensions[ArquivoMapaNavegacao.ext_metadados_arquivo]
-                    orig_nav = (
-                        ext_nav.caminho_original if ext_nav and ext_nav.caminho_original else None
-                    )
-                    prop_nav = ext_nav.caminho_novo if ext_nav and ext_nav.caminho_novo else None
-                    novo_cam_nav = prop_nav or orig_nav or nome_padrao_nav
-                    if not novo_cam_nav.endswith(".yaml"):
-                        novo_cam_nav = f"{Path(novo_cam_nav).stem}.yaml"
-
-                    nav_c = arq_nav.conteudo
-                    possui_nav = bool(
-                        len(nav_c.trechos) > 0
-                        or len(nav_c.estacionamentos) > 0
-                        or len(nav_c.destinos) > 0
-                        or len(nav_c.marcos) > 0
-                        or nav_c.HasField("base_vetorial")
-                    )
-                    if not possui_nav:
-                        if persistir_no_disco:
-                            for cam_n in {orig_nav, novo_cam_nav}:
-                                if cam_n and (caminho_db_path / cam_n).exists():
-                                    (caminho_db_path / cam_n).unlink()
-                        pico.ClearField("mapa_navegacao")
-                        if arq_nav_ref.HasExtension(ArquivoMapaNavegacao.ext_metadados_arquivo):
-                            arq_nav_ref.ClearExtension(ArquivoMapaNavegacao.ext_metadados_arquivo)
-                    else:
-                        if orig_nav and orig_nav != novo_cam_nav:
-                            old_n = caminho_db_path / orig_nav
-                            if old_n.exists():
-                                old_n.unlink()
-                        nav_dict = sanitizar_dicionario_sem_extensoes(
-                            MessageToDict(nav_c, preserving_proto_field_name=True)
-                        )
-                        if cache_md_out is not None:
-                            cache_md_out[novo_cam_nav] = (nav_dict, "")
-                        if persistir_no_disco:
-                            yaml_nav_str = serializar_yaml(
-                                nav_dict, incluir_cabecalho_spdx=True
-                            ).replace("\r\n", "\n")
-                            escrever_texto_se_modificado(
-                                caminho_db_path / novo_cam_nav, yaml_nav_str
+                            if orig_base and orig_base != novo_cam_base:
+                                old_b = caminho_db_path / orig_base
+                                if old_b.exists():
+                                    old_b.unlink()
+                            base_dict = sanitizar_dicionario_sem_extensoes(
+                                MessageToDict(base_c, preserving_proto_field_name=True)
                             )
-                        arq_nav.caminho = novo_cam_nav
-                        arq_nav.ClearField("conteudo")
-                        arq_nav.ClearExtension(ArquivoMapaNavegacao.ext_metadados_arquivo)
-                        if ext_nav:
-                            ext_nav.caminho_original = novo_cam_nav
+                            if cache_md_out is not None:
+                                cache_md_out[novo_cam_base] = (base_dict, "")
+                            if persistir_no_disco:
+                                yaml_base_str = serializar_yaml(
+                                    base_dict, incluir_cabecalho_spdx=True
+                                ).replace("\r\n", "\n")
+                                escrever_texto_se_modificado(
+                                    caminho_db_path / novo_cam_base, yaml_base_str
+                                )
+                            arq_base.caminho = novo_cam_base
+                            arq_base.ClearField("conteudo")
+                            arq_base.ClearExtension(ArquivoBaseVetorial.ext_metadados_arquivo)
+                            if ext_base:
+                                ext_base.caminho_original = novo_cam_base
+                    else:
+                        arq_base.ClearExtension(ArquivoBaseVetorial.ext_metadados_arquivo)
+
+                # 2. Extrai mapa_navegacao (mapa_navegacao.yaml)
+                ext_nav = None
+                if arq_nav_ref.HasExtension(ArquivoMapaNavegacao.ext_metadados_arquivo):
+                    ext_nav = arq_nav_ref.Extensions[ArquivoMapaNavegacao.ext_metadados_arquivo]
+                orig_nav = (
+                    ext_nav.caminho_original if ext_nav and ext_nav.caminho_original else None
+                )
+                prop_nav = ext_nav.caminho_novo if ext_nav and ext_nav.caminho_novo else None
+                novo_cam_nav = prop_nav or orig_nav or nome_padrao_nav
+                if not novo_cam_nav.endswith(".yaml"):
+                    novo_cam_nav = f"{Path(novo_cam_nav).stem}.yaml"
+
+                nav_c = arq_nav.conteudo
+                possui_nav = bool(
+                    len(nav_c.trechos) > 0
+                    or len(nav_c.estacionamentos) > 0
+                    or len(nav_c.destinos) > 0
+                    or len(nav_c.marcos) > 0
+                    or nav_c.HasField("base_vetorial")
+                )
+                if not possui_nav:
+                    if persistir_no_disco:
+                        for cam_n in {orig_nav, novo_cam_nav}:
+                            if cam_n and (caminho_db_path / cam_n).exists():
+                                (caminho_db_path / cam_n).unlink()
+                    croqui_msg_copy.ClearField("mapa_navegacao")
+                    if arq_nav_ref.HasExtension(ArquivoMapaNavegacao.ext_metadados_arquivo):
+                        arq_nav_ref.ClearExtension(ArquivoMapaNavegacao.ext_metadados_arquivo)
                 else:
+                    if orig_nav and orig_nav != novo_cam_nav:
+                        old_n = caminho_db_path / orig_nav
+                        if old_n.exists():
+                            old_n.unlink()
+                    nav_dict = sanitizar_dicionario_sem_extensoes(
+                        MessageToDict(nav_c, preserving_proto_field_name=True)
+                    )
+                    if cache_md_out is not None:
+                        cache_md_out[novo_cam_nav] = (nav_dict, "")
+                    if persistir_no_disco:
+                        yaml_nav_str = serializar_yaml(
+                            nav_dict, incluir_cabecalho_spdx=True
+                        ).replace("\r\n", "\n")
+                        escrever_texto_se_modificado(caminho_db_path / novo_cam_nav, yaml_nav_str)
+                    arq_nav.caminho = novo_cam_nav
+                    arq_nav.ClearField("conteudo")
                     arq_nav.ClearExtension(ArquivoMapaNavegacao.ext_metadados_arquivo)
+                    if ext_nav:
+                        ext_nav.caminho_original = novo_cam_nav
+            else:
+                arq_nav.ClearExtension(ArquivoMapaNavegacao.ext_metadados_arquivo)
 
-            for idx_sg, sg in enumerate(pico.setores_ou_grupos):
-                sg_ref = pico_ref.setores_ou_grupos[idx_sg]
+        for idx_sg, sg in enumerate(croqui_msg_copy.setores_ou_grupos):
+            sg_ref = self.__croqui.setores_ou_grupos[idx_sg]
 
-                if sg.HasField("setor"):
-                    if sg.setor.HasField("conteudo"):
-                        _extrair_arquivo_setor(sg.setor, sg_ref.setor)
-                    else:
-                        sg.setor.ClearExtension(ArquivoSetor.ext_metadados_arquivo)
+            if sg.HasField("setor"):
+                if sg.setor.HasField("conteudo"):
+                    _extrair_arquivo_setor(sg.setor, sg_ref.setor)
+                else:
+                    sg.setor.ClearExtension(ArquivoSetor.ext_metadados_arquivo)
 
-                elif sg.HasField("grupo"):
-                    if sg.grupo.HasField("conteudo"):
-                        if not validar_uid(sg.grupo.conteudo.uid):
-                            sg.grupo.conteudo.uid = gerar_uid()
-                            if sg_ref.grupo.HasField("conteudo"):
-                                sg_ref.grupo.conteudo.uid = sg.grupo.conteudo.uid
+            elif sg.HasField("grupo"):
+                if sg.grupo.HasField("conteudo"):
+                    if not validar_uid(sg.grupo.conteudo.uid):
+                        sg.grupo.conteudo.uid = gerar_uid()
+                        if sg_ref.grupo.HasField("conteudo"):
+                            sg_ref.grupo.conteudo.uid = sg.grupo.conteudo.uid
 
-                        # Extrai os setores internos primeiro
-                        for idx_setor, setor_arq in enumerate(sg.grupo.conteudo.setores):
-                            setor_arq_ref = sg_ref.grupo.conteudo.setores[idx_setor]
-                            if setor_arq.HasField("conteudo"):
-                                _extrair_arquivo_setor(setor_arq, setor_arq_ref)
-                            else:
-                                setor_arq.ClearExtension(ArquivoSetor.ext_metadados_arquivo)
+                    # Extrai os setores internos primeiro
+                    for idx_setor, setor_arq in enumerate(sg.grupo.conteudo.setores):
+                        setor_arq_ref = sg_ref.grupo.conteudo.setores[idx_setor]
+                        if setor_arq.HasField("conteudo"):
+                            _extrair_arquivo_setor(setor_arq, setor_arq_ref)
+                        else:
+                            setor_arq.ClearExtension(ArquivoSetor.ext_metadados_arquivo)
 
-                        # Agora extrai o grupo
-                        ext = None
-                        if sg_ref.grupo.HasExtension(ArquivoGrupo.ext_metadados_arquivo):
-                            ext = sg_ref.grupo.Extensions[ArquivoGrupo.ext_metadados_arquivo]
-                        original_caminho = ext.caminho_original if ext else None
-                        proposto = ext.caminho_novo if ext and ext.caminho_novo else None
-                        novo_caminho = garantir_nome_arquivo_md_seguro(
-                            proposto,
-                            sg.grupo.conteudo.nome,
-                            "grupo",
-                            caminho_original=original_caminho,
-                        )
+                    # Agora extrai o grupo
+                    ext = None
+                    if sg_ref.grupo.HasExtension(ArquivoGrupo.ext_metadados_arquivo):
+                        ext = sg_ref.grupo.Extensions[ArquivoGrupo.ext_metadados_arquivo]
+                    original_caminho = ext.caminho_original if ext else None
+                    proposto = ext.caminho_novo if ext and ext.caminho_novo else None
+                    novo_caminho = garantir_nome_arquivo_md_seguro(
+                        proposto,
+                        sg.grupo.conteudo.nome,
+                        "grupo",
+                        caminho_original=original_caminho,
+                    )
 
-                        if original_caminho and original_caminho != novo_caminho:
-                            old_file_path = caminho_db_path / original_caminho
-                            if old_file_path.exists():
-                                try:
-                                    old_file_path.unlink()
-                                except Exception:
-                                    pass
+                    if original_caminho and original_caminho != novo_caminho:
+                        old_file_path = caminho_db_path / original_caminho
+                        if old_file_path.exists():
+                            old_file_path.unlink()
 
-                        conteudo_dict = MessageToDict(
-                            sg.grupo.conteudo, preserving_proto_field_name=True
-                        )
-                        if "mapas" in conteudo_dict:
-                            _limpar_e_garantir_mapas_dict(conteudo_dict["mapas"])
+                    conteudo_dict = MessageToDict(
+                        sg.grupo.conteudo, preserving_proto_field_name=True
+                    )
+                    if "mapas" in conteudo_dict:
+                        _limpar_e_garantir_mapas_dict(conteudo_dict["mapas"])
 
-                        json_original = (
-                            ext.dados_json_originais if ext and ext.dados_json_originais else None
-                        )
-                        _salvar_objeto_com_frontmatter(
-                            caminho_db_path / novo_caminho,
-                            conteudo_dict,
-                            json_original=json_original,
-                        )
-                        sg.grupo.caminho = novo_caminho
-                        sg.grupo.ClearField("conteudo")
-                        sg.grupo.ClearExtension(ArquivoGrupo.ext_metadados_arquivo)
-                        if ext:
-                            ext.caminho_original = novo_caminho
-                    else:
-                        sg.grupo.ClearExtension(ArquivoGrupo.ext_metadados_arquivo)
+                    json_original = (
+                        ext.dados_json_originais if ext and ext.dados_json_originais else None
+                    )
+                    _salvar_objeto_com_frontmatter(
+                        caminho_db_path / novo_caminho,
+                        conteudo_dict,
+                        json_original=json_original,
+                    )
+                    sg.grupo.caminho = novo_caminho
+                    sg.grupo.ClearField("conteudo")
+                    sg.grupo.ClearExtension(ArquivoGrupo.ext_metadados_arquivo)
+                    if ext:
+                        ext.caminho_original = novo_caminho
+                else:
+                    sg.grupo.ClearExtension(ArquivoGrupo.ext_metadados_arquivo)
 
         # Botões textuais
         for idx_botao, botao in enumerate(croqui_msg_copy.botoes):

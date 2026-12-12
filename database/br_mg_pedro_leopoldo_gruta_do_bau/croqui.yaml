@@ -3,53 +3,17 @@
 uid: Zazz5il9mKvyUZ
 id: br_mg_pedro_leopoldo_gruta_do_bau
 nome: Gruta do Baú
+cidade: Pedro Leopoldo
+estado: Minas Gerais
+resumo: Pico de escalada em calcário clássico da região, com vias esportivas e móveis.
+localizacao:
+  latitude: -195534530
+  longitude: -439898860
+url_google_maps: https://maps.app.goo.gl/1Ld6fy67jZiCWFcw8
+caminho_thumbnail: imagens/capa_p0_i15.webp
 creditos:
 - Christian Costa
-caminho_thumbnail: imagens/capa_p0_i15.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Gruta do Baú
-  descricao: O maciço do Baú está localizado no município de Pedro Leopoldo, MG. É
-    um dos principais picos de escalada em calcário de Minas Gerais, com centenas
-    de vias de diversos graus.
-  estado: Minas Gerais
-  localizacao:
-    latitude: -195534530
-    longitude: -439898860
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_entrada_inferior.md
-  - setor:
-      caminho: setor_entrada_superior.md
-  - setor:
-      caminho: setor_segundo_andar.md
-  - setor:
-      caminho: setor_fechadura.md
-  - setor:
-      caminho: setor_pasto.md
-  - setor:
-      caminho: setor_sentinela_e_vale_do_joga.md
-  - setor:
-      caminho: setor_vale_dos_espinhos.md
-  - setor:
-      caminho: setor_escola.md
-  - setor:
-      caminho: setor_geriatria.md
-  - setor:
-      caminho: setor_mr_bean.md
-  - setor:
-      caminho: setor_vale_do_cinema.md
-  - setor:
-      caminho: setor_onda_de_calcario.md
-  - setor:
-      caminho: setor_vale_da_onca.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Pedro Leopoldo
-  malha_estrada:
-    caminho: malha_estrada.yaml
-  url_google_maps: https://maps.app.goo.gl/1Ld6fy67jZiCWFcw8
+publicar_croqui: true
 botoes:
 - uid: ULDPpvw832n2K7
   texto: Capa
@@ -91,10 +55,45 @@ botoes:
   destino:
     secao_textual:
       caminho: manutencao.md
-ultima_migracao: 6
-publicar_croqui: true
+- uid: MWGEnWkb4GnUIy
+  texto: Sobre o Local
+  destino:
+    secao_textual:
+      caminho: sobre_o_local.md
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_entrada_inferior.md
+- setor:
+    caminho: setor_entrada_superior.md
+- setor:
+    caminho: setor_segundo_andar.md
+- setor:
+    caminho: setor_fechadura.md
+- setor:
+    caminho: setor_pasto.md
+- setor:
+    caminho: setor_sentinela_e_vale_do_joga.md
+- setor:
+    caminho: setor_vale_dos_espinhos.md
+- setor:
+    caminho: setor_escola.md
+- setor:
+    caminho: setor_geriatria.md
+- setor:
+    caminho: setor_mr_bean.md
+- setor:
+    caminho: setor_vale_do_cinema.md
+- setor:
+    caminho: setor_onda_de_calcario.md
+- setor:
+    caminho: setor_vale_da_onca.md
+revisado_manualmente: true
 revisado_bounding_circle: true
-descricao: Pico de escalada em calcário clássico da região, com vias esportivas e
-  móveis.
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
+ultima_migracao: 7

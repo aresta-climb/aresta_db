@@ -19,14 +19,14 @@ def storage_temporario(tmp_path: Path) -> GerenciadorCaminhos:
     return storage
 
 
-def test_salvamento_e_compilacao_com_pico_vazio_e_grupo_sem_setores(
+def test_salvamento_e_compilacao_com_grupo_sem_setores(
     storage_temporario: GerenciadorCaminhos,
 ) -> None:
     """
     Teste de integração (Princípio V):
     Garante o contrato ponta a ponta de que salvar e compilar um croqui contendo
-    um Pico sem setores (lista vazia) e um Grupo sem setores filhos (setores: [])
-    ocorre com sucesso, gerando os artefatos de saída sem erros de tipo nulo ('NoneType').
+    um Grupo sem setores filhos (setores: []) ocorre com sucesso, gerando os
+    artefatos de saída sem erros de tipo nulo ('NoneType').
     """
     gerenciador = GerenciadorCroquiExperimental(storage_temporario)
 
@@ -52,22 +52,15 @@ def test_salvamento_e_compilacao_com_pico_vazio_e_grupo_sem_setores(
     )
     arquivo_grupo.write_text(conteudo_grupo, encoding="utf-8")
 
-    # 3. Configura croqui.yaml contendo:
-    #    - Pico 1 com um grupo que ainda não tem setores filhos
-    #    - Pico 2 completamente novo e vazio (setores_ou_grupos vazio)
+    # 3. Configura croqui.yaml unificado contendo um grupo que ainda não tem setores filhos
     dados_croqui = {
         "id": "br_mg_teste_vazio",
         "uid": "1234567890abcd",
         "nome": "Croqui Teste Vazio",
-        "descricao": "Croqui com estruturas em progresso para teste de integração",
-        "picos": [
-            {
-                "nome": "Pico Principal",
-                "estado": "MG",
-                "setores_ou_grupos": [{"grupo": {"caminho": "grupo_boulders.md"}}],
-            },
-            {"nome": "Pico Secundário Vazio", "estado": "MG", "setores_ou_grupos": []},
-        ],
+        "estado": "MG",
+        "resumo": "Croqui com estruturas em progresso para teste de integração",
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"grupo": {"caminho": "grupo_boulders.md"}}],
     }
 
     caminho_yaml = caminho_database / "croqui.yaml"

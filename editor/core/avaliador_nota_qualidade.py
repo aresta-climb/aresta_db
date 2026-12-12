@@ -81,7 +81,6 @@ class _InfoSetor:
     dados_grupo_pai: dict[str, Any] | None
     uri_dados: str
     uri_mapa: str
-    indice_pico: int = 0
 
 
 @dataclass(frozen=True)
@@ -154,18 +153,18 @@ def _resolver_arquivo_md(
     return {}
 
 
-def _avaliar_estado_malha_estrada_pico(
-    pico: Mapping[str, Any],
+def _avaliar_estado_malha_estrada_croqui(
+    dados_croqui: Mapping[str, Any],
     croqui_path: Path | None,
     cache_md: Mapping[str, tuple[dict[str, Any] | None, str]] | None,
 ) -> str:
-    """Classifica a malha_estrada do pico em 'atualizada' (v>=2), 'versao_antiga' (v<2) ou 'ausente'."""
-    if not _coordenada_valida(pico.get("localizacao")):
+    """Classifica a malha_estrada do croqui em 'atualizada' (v>=VERSAO_ATUAL), 'versao_antiga' ou 'ausente'."""
+    if not _coordenada_valida(dados_croqui.get("localizacao")):
         return "ausente"
-    loc = pico["localizacao"]
+    loc = dados_croqui["localizacao"]
     lat_loc = int(loc.get("latitude") or 0)
     lon_loc = int(loc.get("longitude") or 0)
-    malha_conteudo = _resolver_arquivo_md(pico.get("malha_estrada"), croqui_path, cache_md)
+    malha_conteudo = _resolver_arquivo_md(dados_croqui.get("malha_estrada"), croqui_path, cache_md)
     nos = malha_conteudo.get("nos")
     if not isinstance(nos, list) or len(nos) == 0:
         return "ausente"
@@ -188,16 +187,16 @@ def _avaliar_estado_malha_estrada_pico(
     return "atualizada" if versao >= VERSAO_ATUAL_MALHA_ESTRADA else "versao_antiga"
 
 
-def _carregar_mapa_navegacao_pico_proto(
-    pico: Mapping[str, Any],
+def _carregar_mapa_navegacao_croqui_proto(
+    dados_croqui: Mapping[str, Any],
     croqui_path: Path | None,
     cache_md: Mapping[str, tuple[dict[str, Any] | None, str]] | None,
 ) -> Any:
-    """Resolve `pico.mapa_navegacao` (inline ou YAML externo) em instância `MapaNavegacaoPico`."""
+    """Resolve `croqui.mapa_navegacao` (inline ou YAML externo) em instância `MapaNavegacao`."""
     from aresta_api.proto.generated import croqui_pb2
 
-    mapa_pb = croqui_pb2.MapaNavegacaoPico()
-    nav_dict = _resolver_arquivo_md(pico.get("mapa_navegacao"), croqui_path, cache_md)
+    mapa_pb = croqui_pb2.MapaNavegacao()
+    nav_dict = _resolver_arquivo_md(dados_croqui.get("mapa_navegacao"), croqui_path, cache_md)
     if nav_dict:
         nav_limpo = dict(nav_dict)
         nav_limpo.pop("base_vetorial", None)
@@ -372,98 +371,83 @@ def avaliar_nota_qualidade_croqui(
         if isinstance(carregado, Mapping):
             dados = dict(carregado)
 
-    picos_raw = [dict(p) for p in (dados.get("picos") or []) if isinstance(p, Mapping)]
     setores_info: list[_InfoSetor] = []
     grupos_info: list[tuple[str, str, dict[str, Any], str]] = []
-    itens_topo_por_pico: list[tuple[int, list[tuple[str, str]]]] = []
+    itens_topo: list[tuple[str, str]] = []
     todos_mapas: list[dict[str, Any]] = []
-    mapas_gerais_por_pico: list[list[dict[str, Any]]] = []
 
-    for p_idx, pico in enumerate(picos_raw):
-        mg_conteudo = _resolver_arquivo_md(pico.get("mapas_gerais"), croqui_path, cache_md)
-        mapas_mg = [dict(m) for m in (mg_conteudo.get("mapas") or []) if isinstance(m, Mapping)]
-        mapas_gerais_por_pico.append(mapas_mg)
-        todos_mapas.extend(mapas_mg)
+    mg_conteudo = _resolver_arquivo_md(dados.get("mapas_gerais"), croqui_path, cache_md)
+    mapas_gerais_croqui = [
+        dict(m) for m in (mg_conteudo.get("mapas") or []) if isinstance(m, Mapping)
+    ]
+    todos_mapas.extend(mapas_gerais_croqui)
 
-        itens_topo: list[tuple[str, str]] = []
-        for sg_idx, sg in enumerate(pico.get("setores_ou_grupos") or []):
-            if not isinstance(sg, Mapping):
-                continue
-            uri_sg_dados = (
-                f"page:dados/node:root/node:Croqui/expando:picos/item:{p_idx}"
-                f"/expando:setores_ou_grupos/item:{sg_idx}"
+    for sg_idx, sg in enumerate(dados.get("setores_ou_grupos") or []):
+        if not isinstance(sg, Mapping):
+            continue
+        uri_sg_dados = f"page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:{sg_idx}"
+        if "setor" in sg:
+            setor_dict = _resolver_arquivo_md(sg.get("setor"), croqui_path, cache_md)
+            uid_s = str(setor_dict.get("uid") or "").strip()
+            nome_s = str(setor_dict.get("nome") or f"Setor {sg_idx + 1}").strip()
+            itens_topo.append((uid_s, nome_s))
+            mapas_s = [dict(m) for m in (setor_dict.get("mapas") or []) if isinstance(m, Mapping)]
+            todos_mapas.extend(mapas_s)
+            uri_s_mapa = (
+                f"page:mapas/node:root/node:Croqui/expando:setores_ou_grupos/item:{sg_idx}/expando:mapas/item:0"
+                if mapas_s
+                else uri_sg_dados
             )
-            if "setor" in sg:
-                setor_dict = _resolver_arquivo_md(sg.get("setor"), croqui_path, cache_md)
-                uid_s = str(setor_dict.get("uid") or "").strip()
-                nome_s = str(setor_dict.get("nome") or f"Setor {sg_idx + 1}").strip()
-                itens_topo.append((uid_s, nome_s))
-                mapas_s = [
-                    dict(m) for m in (setor_dict.get("mapas") or []) if isinstance(m, Mapping)
+            setores_info.append(
+                _InfoSetor(
+                    uid=uid_s,
+                    nome=nome_s,
+                    dados=setor_dict,
+                    dados_grupo_pai=None,
+                    uri_dados=uri_sg_dados,
+                    uri_mapa=uri_s_mapa,
+                )
+            )
+        elif "grupo" in sg:
+            grupo_dict = _resolver_arquivo_md(sg.get("grupo"), croqui_path, cache_md)
+            uid_g = str(grupo_dict.get("uid") or "").strip()
+            nome_g = str(grupo_dict.get("nome") or f"Grupo {sg_idx + 1}").strip()
+            itens_topo.append((uid_g, nome_g))
+            grupos_info.append((uid_g, nome_g, grupo_dict, uri_sg_dados))
+            mapas_g = [dict(m) for m in (grupo_dict.get("mapas") or []) if isinstance(m, Mapping)]
+            todos_mapas.extend(mapas_g)
+
+            sub_lista = grupo_dict.get("setores") or grupo_dict.get("sub_setores") or []
+            for s_idx, sub_item in enumerate(sub_lista):
+                bloco_sub = (
+                    sub_item.get("setor")
+                    if isinstance(sub_item, Mapping) and "setor" in sub_item
+                    else sub_item
+                )
+                sub_dict = _resolver_arquivo_md(bloco_sub, croqui_path, cache_md)
+                uid_sub = str(sub_dict.get("uid") or "").strip()
+                nome_sub = str(sub_dict.get("nome") or f"Setor {s_idx + 1}").strip()
+                mapas_sub = [
+                    dict(m) for m in (sub_dict.get("mapas") or []) if isinstance(m, Mapping)
                 ]
-                todos_mapas.extend(mapas_s)
-                uri_s_mapa = (
-                    f"page:mapas/node:root/node:Croqui/expando:picos/item:{p_idx}"
-                    f"/expando:setores_ou_grupos/item:{sg_idx}/expando:mapas/item:0"
-                    if mapas_s
-                    else uri_sg_dados
+                todos_mapas.extend(mapas_sub)
+                uri_sub_dados = f"{uri_sg_dados}/expando:setores/item:{s_idx}"
+                uri_sub_mapa = (
+                    f"page:mapas/node:root/node:Croqui/expando:setores_ou_grupos/item:{sg_idx}"
+                    f"/expando:setores/item:{s_idx}/expando:mapas/item:0"
+                    if mapas_sub
+                    else uri_sub_dados
                 )
                 setores_info.append(
                     _InfoSetor(
-                        uid=uid_s,
-                        nome=nome_s,
-                        dados=setor_dict,
-                        dados_grupo_pai=None,
-                        uri_dados=uri_sg_dados,
-                        uri_mapa=uri_s_mapa,
-                        indice_pico=p_idx,
+                        uid=uid_sub,
+                        nome=nome_sub,
+                        dados=sub_dict,
+                        dados_grupo_pai=grupo_dict,
+                        uri_dados=uri_sub_dados,
+                        uri_mapa=uri_sub_mapa,
                     )
                 )
-            elif "grupo" in sg:
-                grupo_dict = _resolver_arquivo_md(sg.get("grupo"), croqui_path, cache_md)
-                uid_g = str(grupo_dict.get("uid") or "").strip()
-                nome_g = str(grupo_dict.get("nome") or f"Grupo {sg_idx + 1}").strip()
-                itens_topo.append((uid_g, nome_g))
-                grupos_info.append((uid_g, nome_g, grupo_dict, uri_sg_dados))
-                mapas_g = [
-                    dict(m) for m in (grupo_dict.get("mapas") or []) if isinstance(m, Mapping)
-                ]
-                todos_mapas.extend(mapas_g)
-
-                sub_lista = grupo_dict.get("setores") or grupo_dict.get("sub_setores") or []
-                for s_idx, sub_item in enumerate(sub_lista):
-                    bloco_sub = (
-                        sub_item.get("setor")
-                        if isinstance(sub_item, Mapping) and "setor" in sub_item
-                        else sub_item
-                    )
-                    sub_dict = _resolver_arquivo_md(bloco_sub, croqui_path, cache_md)
-                    uid_sub = str(sub_dict.get("uid") or "").strip()
-                    nome_sub = str(sub_dict.get("nome") or f"Setor {s_idx + 1}").strip()
-                    mapas_sub = [
-                        dict(m) for m in (sub_dict.get("mapas") or []) if isinstance(m, Mapping)
-                    ]
-                    todos_mapas.extend(mapas_sub)
-                    uri_sub_dados = f"{uri_sg_dados}/expando:setores/item:{s_idx}"
-                    uri_sub_mapa = (
-                        f"page:mapas/node:root/node:Croqui/expando:picos/item:{p_idx}"
-                        f"/expando:setores_ou_grupos/item:{sg_idx}/expando:setores/item:{s_idx}"
-                        f"/expando:mapas/item:0"
-                        if mapas_sub
-                        else uri_sub_dados
-                    )
-                    setores_info.append(
-                        _InfoSetor(
-                            uid=uid_sub,
-                            nome=nome_sub,
-                            dados=sub_dict,
-                            dados_grupo_pai=grupo_dict,
-                            uri_dados=uri_sub_dados,
-                            uri_mapa=uri_sub_mapa,
-                            indice_pico=p_idx,
-                        )
-                    )
-        itens_topo_por_pico.append((p_idx, itens_topo))
 
     escaladas_info: list[_InfoEscalada] = []
     for s_info in setores_info:
@@ -487,7 +471,6 @@ def avaliar_nota_qualidade_croqui(
                 )
             )
 
-    tem_picos = len(picos_raw) > 0
     tem_setores = len(setores_info) > 0
     tem_escaladas = len(escaladas_info) > 0
 
@@ -498,95 +481,82 @@ def avaliar_nota_qualidade_croqui(
     # =========================================================================
     # ETAPA 1: Essenciais para Publicação (1000 pontos cada)
     # =========================================================================
-    multiplos_picos = len(picos_raw) > 1
+    uri_croqui = "page:dados/node:root/node:Croqui"
 
-    # 1.1 Identidade e capa do croqui
+    # 1.1 Identidade e capa do croqui (nome, cidade, estado, resumo e caminho_thumbnail)
     tem_nome_croqui = bool(str(dados.get("nome") or "").strip())
-    tem_desc_croqui = bool(str(dados.get("descricao") or "").strip())
+    tem_cidade_croqui = bool(str(dados.get("cidade") or "").strip())
+    tem_estado_croqui = bool(str(dados.get("estado") or "").strip())
+    tem_resumo_croqui = bool(str(dados.get("resumo") or "").strip())
     tem_thumb_croqui = bool(str(dados.get("caminho_thumbnail") or "").strip())
-    itens_identidade = sum([tem_nome_croqui, tem_desc_croqui, tem_thumb_croqui])
-    pts_id, conc_id = _pontuar_cobertura(itens_identidade, 3, 1000, meta=1.0)
+    itens_identidade = sum(
+        [
+            tem_nome_croqui,
+            tem_cidade_croqui,
+            tem_estado_croqui,
+            tem_resumo_croqui,
+            tem_thumb_croqui,
+        ]
+    )
+    pts_id, conc_id = _pontuar_cobertura(itens_identidade, 5, 1000, meta=1.0)
     lista_acoes_id: list[AcaoTarefaQualidade] = []
     if not tem_nome_croqui:
         lista_acoes_id.append(
-            AcaoTarefaQualidade(
-                "Definir nome do croqui", "page:dados/node:root/node:Croqui/campo:nome"
-            )
+            AcaoTarefaQualidade("Definir nome do croqui", f"{uri_croqui}/campo:nome")
         )
-    if not tem_desc_croqui:
+    if not tem_cidade_croqui:
+        lista_acoes_id.append(AcaoTarefaQualidade("Informar cidade", f"{uri_croqui}/campo:cidade"))
+    if not tem_estado_croqui:
+        lista_acoes_id.append(AcaoTarefaQualidade("Informar estado", f"{uri_croqui}/campo:estado"))
+    if not tem_resumo_croqui:
         lista_acoes_id.append(
-            AcaoTarefaQualidade(
-                "Adicionar descrição do croqui",
-                "page:dados/node:root/node:Croqui/campo:descricao",
-            )
+            AcaoTarefaQualidade("Adicionar resumo do croqui", f"{uri_croqui}/campo:resumo")
         )
     if not tem_thumb_croqui:
         lista_acoes_id.append(
-            AcaoTarefaQualidade(
-                "Adicionar imagem de capa",
-                "page:dados/node:root/node:Croqui/campo:caminho_thumbnail",
-            )
+            AcaoTarefaQualidade("Adicionar imagem de capa", f"{uri_croqui}/campo:caminho_thumbnail")
         )
     t1_identidade = TarefaQualidade(
         id_tarefa="etapa1_identidade_capa",
         titulo="Identidade e capa do croqui",
-        descricao="Preencher nome, descrição curta e imagem de capa (thumbnail) do croqui.",
+        descricao="Preencher nome, cidade, estado, resumo e imagem de capa (thumbnail) do croqui.",
         etapa=1,
         pontos_obtidos=pts_id,
         pontos_maximos=1000,
         concluida=conc_id,
         progresso_atual=itens_identidade,
-        progresso_total=3,
+        progresso_total=5,
         acoes=() if conc_id else tuple(lista_acoes_id),
     )
 
-    # 1.2 Localização e Google Maps dos picos
-    picos_com_loc = 0
+    # 1.2 Localização e Google Maps na raiz do croqui
+    tem_coord = _coordenada_valida(dados.get("localizacao"))
+    tem_url = bool(str(dados.get("url_google_maps") or "").strip())
+    itens_loc = sum([tem_coord, tem_url])
+    pts_loc, conc_loc = _pontuar_cobertura(itens_loc, 2, 1000, meta=1.0)
     acoes_loc: list[AcaoTarefaQualidade] = []
-    for p_idx, pico in enumerate(picos_raw):
-        tem_coord = _coordenada_valida(pico.get("localizacao"))
-        tem_url = bool(str(pico.get("url_google_maps") or "").strip())
-        if tem_coord and tem_url:
-            picos_com_loc += 1
-        else:
-            nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
-            sufixo_p = f" ({nome_p})" if multiplos_picos else ""
-            uri_pico = f"page:dados/node:root/node:Croqui/expando:picos/item:{p_idx}"
-            if not tem_coord:
-                acoes_loc.append(
-                    AcaoTarefaQualidade(
-                        f"Adicionar localização{sufixo_p}",
-                        f"{uri_pico}/campo:localizacao",
-                    )
-                )
-            if not tem_url:
-                acoes_loc.append(
-                    AcaoTarefaQualidade(
-                        f"Adicionar link Google Maps{sufixo_p}",
-                        f"{uri_pico}/campo:url_google_maps",
-                    )
-                )
-    if not tem_picos:
+    if not tem_coord:
         acoes_loc.append(
-            AcaoTarefaQualidade("Adicionar pico", "page:dados/node:root/node:Croqui/campo:picos")
+            AcaoTarefaQualidade("Adicionar localização", f"{uri_croqui}/campo:localizacao")
         )
-    pts_loc, conc_loc = _pontuar_cobertura(
-        picos_com_loc, len(picos_raw), 1000, meta=1.0, possui_estrutura_base=tem_picos
-    )
+    if not tem_url:
+        acoes_loc.append(
+            AcaoTarefaQualidade("Adicionar link Google Maps", f"{uri_croqui}/campo:url_google_maps")
+        )
     t1_localizacao = TarefaQualidade(
-        id_tarefa="etapa1_localizacao_picos",
-        titulo="Localização e Google Maps dos picos",
-        descricao="Informar coordenadas geográficas (latitude/longitude) e link do Google Maps nos picos.",
+        id_tarefa="etapa1_localizacao_croqui",
+        titulo="Localização e Google Maps do croqui",
+        descricao="Informar coordenadas geográficas (latitude/longitude) e link do Google Maps no croqui.",
         etapa=1,
         pontos_obtidos=pts_loc,
         pontos_maximos=1000,
         concluida=conc_loc,
-        progresso_atual=picos_com_loc,
-        progresso_total=max(1, len(picos_raw)),
-        acoes=() if conc_loc else tuple(acoes_loc[:3]),
+        progresso_atual=itens_loc,
+        progresso_total=2,
+        acoes=() if conc_loc else tuple(acoes_loc),
     )
 
-    # 1.4 Instruções de chegada e acesso
+    # 1.4 Instruções de chegada e acesso (botão textual informativo em Croqui.botoes)
     tem_botao_texto = any(
         isinstance(b, Mapping)
         and isinstance(b.get("destino"), Mapping)
@@ -605,74 +575,39 @@ def avaliar_nota_qualidade_croqui(
         )
         for b in (dados.get("botoes") or [])
     )
-    picos_com_acesso = 0
-    acoes_acesso: list[AcaoTarefaQualidade] = []
-    for p_idx, pico in enumerate(picos_raw):
-        if bool(str(pico.get("descricao") or "").strip()) or tem_botao_texto:
-            picos_com_acesso += 1
-        else:
-            nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
-            sufixo_p = f" ({nome_p})" if multiplos_picos else ""
-            acoes_acesso.append(
-                AcaoTarefaQualidade(
-                    f"Adicionar instruções de acesso{sufixo_p}",
-                    f"page:dados/node:root/node:Croqui/expando:picos/item:{p_idx}/campo:descricao",
-                )
-            )
-    if not tem_picos:
-        acoes_acesso.append(
-            AcaoTarefaQualidade("Adicionar pico", "page:dados/node:root/node:Croqui/campo:picos")
-        )
-    pts_acesso, conc_acesso = _pontuar_cobertura(
-        picos_com_acesso, len(picos_raw), 1000, meta=1.0, possui_estrutura_base=tem_picos
-    )
     t1_acesso = TarefaQualidade(
         id_tarefa="etapa1_instrucoes_acesso",
         titulo="Instruções de chegada e acesso",
-        descricao="Detalhar como chegar e acessar o pico na descrição do pico ou em botão informativo.",
+        descricao="Detalhar como chegar e acessar o local em um botão informativo do croqui.",
         etapa=1,
-        pontos_obtidos=pts_acesso,
+        pontos_obtidos=1000 if tem_botao_texto else 0,
         pontos_maximos=1000,
-        concluida=conc_acesso,
-        progresso_atual=picos_com_acesso,
-        progresso_total=max(1, len(picos_raw)),
-        acoes=() if conc_acesso else tuple(acoes_acesso[:3]),
+        concluida=tem_botao_texto,
+        progresso_atual=1 if tem_botao_texto else 0,
+        progresso_total=1,
+        acoes=(
+            ()
+            if tem_botao_texto
+            else (
+                AcaoTarefaQualidade("Adicionar instruções de acesso", f"{uri_croqui}/campo:botoes"),
+            )
+        ),
     )
 
     # 1.5 Mapa Geral referenciando >= 90% dos setores/grupos (dispensado se <= 1 setor)
-    total_entidades_mg = sum(len(itens) for _, itens in itens_topo_por_pico)
+    total_entidades_mg = len(itens_topo)
     dispensa_mapa_geral = tem_setores and len(setores_info) <= 1 and total_entidades_mg <= 1
     if dispensa_mapa_geral:
         pts_mg, conc_mg = 1000, True
         prog_mg_atual, prog_mg_total = 1, 1
         acoes_mg: tuple[AcaoTarefaQualidade, ...] = ()
     else:
-        mapeados_mg = 0
-        lista_acoes_mg: list[AcaoTarefaQualidade] = []
-        for p_idx, itens in itens_topo_por_pico:
-            mapas_mg_pico = mapas_gerais_por_pico[p_idx]
-            uids_mg, nomes_mg, _, _ = _coletar_referencias_com_pontos(mapas_mg_pico)
-            faltou_no_pico = False
-            for uid_item, nome_item in itens:
-                if (uid_item and uid_item in uids_mg) or (nome_item and nome_item in nomes_mg):
-                    mapeados_mg += 1
-                else:
-                    faltou_no_pico = True
-            if faltou_no_pico:
-                nome_p = str(picos_raw[p_idx].get("nome") or f"Pico {p_idx + 1}").strip()
-                sufixo_p = f" ({nome_p})" if multiplos_picos else ""
-                uri_mg = (
-                    f"page:mapas/node:root/node:Croqui/expando:picos/item:{p_idx}"
-                    f"/node:mapas_gerais/expando:mapas/item:0"
-                    if mapas_mg_pico
-                    else f"page:dados/node:root/node:Croqui/expando:picos/item:{p_idx}/campo:mapas_gerais"
-                )
-                rotulo_mg = (
-                    f"Mapear setores no Mapa Geral{sufixo_p}"
-                    if mapas_mg_pico
-                    else f"Adicionar Mapa Geral{sufixo_p}"
-                )
-                lista_acoes_mg.append(AcaoTarefaQualidade(rotulo_mg, uri_mg))
+        uids_mg, nomes_mg, _, _ = _coletar_referencias_com_pontos(mapas_gerais_croqui)
+        mapeados_mg = sum(
+            1
+            for uid_item, nome_item in itens_topo
+            if (uid_item and uid_item in uids_mg) or (nome_item and nome_item in nomes_mg)
+        )
         pts_mg, conc_mg = _pontuar_cobertura(
             mapeados_mg,
             total_entidades_mg,
@@ -682,12 +617,23 @@ def avaliar_nota_qualidade_croqui(
         )
         prog_mg_atual = mapeados_mg
         prog_mg_total = max(1, total_entidades_mg)
-        acoes_mg = () if conc_mg else tuple(lista_acoes_mg[:3])
+        if conc_mg:
+            acoes_mg = ()
+        else:
+            uri_mg = (
+                "page:mapas/node:root/node:Croqui/node:mapas_gerais/expando:mapas/item:0"
+                if mapas_gerais_croqui
+                else f"{uri_croqui}/campo:mapas_gerais"
+            )
+            rotulo_mg = (
+                "Mapear setores no Mapa Geral" if mapas_gerais_croqui else "Adicionar Mapa Geral"
+            )
+            acoes_mg = (AcaoTarefaQualidade(rotulo_mg, uri_mg),)
 
     t1_mapa_geral = TarefaQualidade(
         id_tarefa="etapa1_mapa_geral",
         titulo="Mapa Geral com setores e grupos",
-        descricao="Mapear ao menos 90% dos setores ou grupos no Mapa Geral do pico (automático para setor único).",
+        descricao="Mapear ao menos 90% dos setores ou grupos no Mapa Geral do croqui (automático para setor único).",
         etapa=1,
         pontos_obtidos=pts_mg,
         pontos_maximos=1000,
@@ -812,62 +758,32 @@ def avaliar_nota_qualidade_croqui(
         acoes=() if conc_grau else tuple(acoes_grau[:3]),
     )
 
-    # 1.3 Mapa de pontos de estrada dos picos (100% dos picos com malha_estrada atualizada na versão atual)
-    picos_com_malha = 0
-    unidades_malha = 0.0
+    # 1.3 Mapa de pontos de estrada do croqui (malha_estrada atualizada na versão atual)
+    estado_malha = _avaliar_estado_malha_estrada_croqui(dados, croqui_path, cache_md)
     acoes_malha: list[AcaoTarefaQualidade] = []
-    for p_idx, pico in enumerate(picos_raw):
-        estado_malha = _avaliar_estado_malha_estrada_pico(pico, croqui_path, cache_md)
-        if estado_malha == "atualizada":
-            picos_com_malha += 1
-            unidades_malha += 1.0
-        elif estado_malha == "versao_antiga":
-            unidades_malha += 0.7
-            nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
-            sufixo_p = f" ({nome_p})" if multiplos_picos else ""
-            acoes_malha.append(
-                AcaoTarefaQualidade(
-                    f"Atualizar mapa de pontos{sufixo_p}",
-                    f"page:dados/node:root/node:Croqui/expando:picos/item:{p_idx}/campo:malha_estrada",
-                )
-            )
-        else:
-            nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
-            sufixo_p = f" ({nome_p})" if multiplos_picos else ""
-            tem_coord_pico = _coordenada_valida(pico.get("localizacao"))
-            rotulo_malha = (
-                f"Gerar mapa de pontos{sufixo_p}"
-                if tem_coord_pico
-                else f"Adicionar localização{sufixo_p}"
-            )
-            campo_malha = "malha_estrada" if tem_coord_pico else "localizacao"
-            acoes_malha.append(
-                AcaoTarefaQualidade(
-                    rotulo_malha,
-                    f"page:dados/node:root/node:Croqui/expando:picos/item:{p_idx}/campo:{campo_malha}",
-                )
-            )
-    if not tem_picos:
+    if estado_malha == "atualizada":
+        pts_malha, conc_malha, prog_malha = 1000, True, 1
+    elif estado_malha == "versao_antiga":
+        pts_malha, conc_malha, prog_malha = 700, False, 0
         acoes_malha.append(
-            AcaoTarefaQualidade("Adicionar pico", "page:dados/node:root/node:Croqui/campo:picos")
+            AcaoTarefaQualidade("Atualizar mapa de pontos", f"{uri_croqui}/campo:malha_estrada")
         )
-        pts_malha, conc_malha = 0, False
-    elif picos_com_malha == len(picos_raw):
-        pts_malha, conc_malha = 1000, True
     else:
-        pts_malha = int(round(1000 * (unidades_malha / len(picos_raw))))
-        conc_malha = False
+        pts_malha, conc_malha, prog_malha = 0, False, 0
+        rotulo_malha = "Gerar mapa de pontos" if tem_coord else "Adicionar localização"
+        campo_malha = "malha_estrada" if tem_coord else "localizacao"
+        acoes_malha.append(AcaoTarefaQualidade(rotulo_malha, f"{uri_croqui}/campo:{campo_malha}"))
     t1_malha_estrada = TarefaQualidade(
-        id_tarefa="etapa1_malha_estrada_picos",
-        titulo="Mapa de pontos de estrada dos picos",
-        descricao="Gerar a malha rodoviária de pontos (Overpass/OSM) sincronizada com a localização de cada pico.",
+        id_tarefa="etapa1_malha_estrada_croqui",
+        titulo="Mapa de pontos de estrada do croqui",
+        descricao="Gerar a malha rodoviária de pontos (Overpass/OSM) sincronizada com a localização do croqui.",
         etapa=1,
         pontos_obtidos=pts_malha,
         pontos_maximos=1000,
         concluida=conc_malha,
-        progresso_atual=picos_com_malha,
-        progresso_total=max(1, len(picos_raw)),
-        acoes=() if conc_malha else tuple(acoes_malha[:3]),
+        progresso_atual=prog_malha,
+        progresso_total=1,
+        acoes=() if conc_malha else tuple(acoes_malha),
     )
 
     tarefas_etapa1 = (
@@ -884,69 +800,47 @@ def avaliar_nota_qualidade_croqui(
     # =========================================================================
     # ETAPA 2: Qualidade, Navegação Offline e Segurança (100 pontos cada)
     # =========================================================================
-    from geoespacial.validador_navegacao import validar_mapa_navegacao_pico
+    from geoespacial.validador_navegacao import validar_mapa_navegacao
 
-    est_ok_por_pico: list[bool] = []
-    destinos_uids_por_pico: list[set[str]] = []
-    conectados_uids_por_pico: list[set[str]] = []
-    conflitos_por_pico: list[int] = []
+    mapa_nav_pb = _carregar_mapa_navegacao_croqui_proto(dados, croqui_path, cache_md)
+    tem_est = any(
+        e.localizacao.latitude != 0 and e.localizacao.longitude != 0
+        for e in mapa_nav_pb.estacionamentos
+    )
+    uids_dest_validos = {
+        d.alvo_uid.strip()
+        for d in mapa_nav_pb.destinos
+        if d.alvo_uid.strip() and d.localizacao.latitude != 0 and d.localizacao.longitude != 0
+    }
+    rel_nav = validar_mapa_navegacao(mapa_nav_pb)
+    tem_trecho = any(len(tr.pontos) >= 2 for tr in mapa_nav_pb.trechos)
+    conectados_uids = set(rel_nav.destinos_conectados_uids) if tem_trecho else set()
+    conflitos_nav = rel_nav.total_conflitos_abertos
 
-    for pico_nav in picos_raw:
-        mapa_nav_pb = _carregar_mapa_navegacao_pico_proto(pico_nav, croqui_path, cache_md)
-        tem_est = any(
-            e.localizacao.latitude != 0 and e.localizacao.longitude != 0
-            for e in mapa_nav_pb.estacionamentos
-        )
-        uids_dest_validos = {
-            d.alvo_uid.strip()
-            for d in mapa_nav_pb.destinos
-            if d.alvo_uid.strip() and d.localizacao.latitude != 0 and d.localizacao.longitude != 0
-        }
-        rel_nav = validar_mapa_navegacao_pico(mapa_nav_pb)
-        tem_trecho = any(len(tr.pontos) >= 2 for tr in mapa_nav_pb.trechos)
-        est_ok_por_pico.append(tem_est)
-        destinos_uids_por_pico.append(uids_dest_validos)
-        conectados_uids_por_pico.append(
-            set(rel_nav.destinos_conectados_uids) if tem_trecho else set()
-        )
-        conflitos_por_pico.append(rel_nav.total_conflitos_abertos)
-
-    # 2.1 Estacionamentos e destinos posicionados em Pico.mapa_navegacao (>= 90%)
+    # 2.1 Estacionamentos e destinos posicionados em Croqui.mapa_navegacao (>= 90%)
     setores_com_coord = 0
-    faltou_dest_pico: set[int] = set()
+    faltou_dest = False
     for s_info in setores_info:
-        p_i = s_info.indice_pico
         uid_grp = (
             str(s_info.dados_grupo_pai.get("uid") or "").strip()
             if s_info.dados_grupo_pai is not None
             else ""
         )
-        est_ok = est_ok_por_pico[p_i]
         dest_ok = bool(
-            (s_info.uid and s_info.uid in destinos_uids_por_pico[p_i])
-            or (uid_grp and uid_grp in destinos_uids_por_pico[p_i])
+            (s_info.uid and s_info.uid in uids_dest_validos)
+            or (uid_grp and uid_grp in uids_dest_validos)
         )
-        if est_ok and dest_ok:
+        if tem_est and dest_ok:
             setores_com_coord += 1
         elif not dest_ok:
-            faltou_dest_pico.add(p_i)
+            faltou_dest = True
 
     acoes_coord_setor: list[AcaoTarefaQualidade] = []
-    for p_idx, pico in enumerate(picos_raw):
-        nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
-        sufixo_p = f" ({nome_p})" if multiplos_picos else ""
-        uri_nav = f"page:navegacao/pico:{p_idx}"
-        if not est_ok_por_pico[p_idx]:
-            acoes_coord_setor.append(
-                AcaoTarefaQualidade(f"Adicionar estacionamento{sufixo_p}", uri_nav)
-            )
-        if p_idx in faltou_dest_pico:
-            acoes_coord_setor.append(
-                AcaoTarefaQualidade(f"Mapear destinos de setores{sufixo_p}", uri_nav)
-            )
-    if not tem_picos:
+    if not tem_est:
+        acoes_coord_setor.append(AcaoTarefaQualidade("Adicionar estacionamento", "page:navegacao"))
+    if faltou_dest or not tem_setores:
         acoes_coord_setor.append(
-            AcaoTarefaQualidade("Adicionar pico", "page:dados/node:root/node:Croqui/campo:picos")
+            AcaoTarefaQualidade("Mapear destinos de setores", "page:navegacao")
         )
     pts_cs, conc_cs = _pontuar_cobertura(
         setores_com_coord, len(setores_info), 100, meta=0.90, possui_estrutura_base=tem_setores
@@ -961,45 +855,38 @@ def avaliar_nota_qualidade_croqui(
         concluida=conc_cs,
         progresso_atual=setores_com_coord,
         progresso_total=max(1, len(setores_info)),
-        acoes=() if conc_cs else tuple(acoes_coord_setor[:3]),
+        acoes=() if conc_cs else tuple(acoes_coord_setor),
     )
 
     # 2.2 Malha de trilhas conectada e sem conflitos de waypoints abertos (>= 90%)
     setores_com_trilha = 0
-    faltou_conexao_pico: set[int] = set()
+    faltou_conexao = False
     for s_info in setores_info:
-        p_i = s_info.indice_pico
         uid_grp = (
             str(s_info.dados_grupo_pai.get("uid") or "").strip()
             if s_info.dados_grupo_pai is not None
             else ""
         )
         conectado = bool(
-            (s_info.uid and s_info.uid in conectados_uids_por_pico[p_i])
-            or (uid_grp and uid_grp in conectados_uids_por_pico[p_i])
+            (s_info.uid and s_info.uid in conectados_uids)
+            or (uid_grp and uid_grp in conectados_uids)
         )
         if conectado:
             setores_com_trilha += 1
         else:
-            faltou_conexao_pico.add(p_i)
+            faltou_conexao = True
 
     acoes_trilhas: list[AcaoTarefaQualidade] = []
-    for p_idx, pico in enumerate(picos_raw):
-        nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
-        sufixo_p = f" ({nome_p})" if multiplos_picos else ""
-        uri_nav = f"page:navegacao/pico:{p_idx}"
-        if conflitos_por_pico[p_idx] > 0:
-            acoes_trilhas.append(
-                AcaoTarefaQualidade(f"Resolver conflitos de waypoints{sufixo_p}", uri_nav)
-            )
-        if p_idx in faltou_conexao_pico or not tem_setores:
-            acoes_trilhas.append(
-                AcaoTarefaQualidade(f"Conectar trilhas na navegação{sufixo_p}", uri_nav)
-            )
+    if conflitos_nav > 0:
+        acoes_trilhas.append(
+            AcaoTarefaQualidade("Resolver conflitos de waypoints", "page:navegacao")
+        )
+    if faltou_conexao or not tem_setores:
+        acoes_trilhas.append(AcaoTarefaQualidade("Conectar trilhas na navegação", "page:navegacao"))
     pts_tr, conc_tr = _pontuar_cobertura(
         setores_com_trilha, len(setores_info), 100, meta=0.90, possui_estrutura_base=tem_setores
     )
-    if sum(conflitos_por_pico) > 0:
+    if conflitos_nav > 0:
         conc_tr = False
         pts_tr = min(pts_tr, 50)
     t2_trilhas = TarefaQualidade(
@@ -1012,7 +899,7 @@ def avaliar_nota_qualidade_croqui(
         concluida=conc_tr,
         progresso_atual=setores_com_trilha,
         progresso_total=max(1, len(setores_info)),
-        acoes=() if conc_tr else tuple(acoes_trilhas[:3]),
+        acoes=() if conc_tr else tuple(acoes_trilhas),
     )
 
     # 2.3 Extensão e proteções nas vias encordadas (>= 90%; dispensado para croqui 100% Boulder/Highline)
@@ -1111,7 +998,7 @@ def avaliar_nota_qualidade_croqui(
             )
             if setores_info
             else AcaoTarefaQualidade(
-                "Desenhar linhas no mapa", "page:dados/node:root/node:Croqui/campo:picos"
+                "Desenhar linhas no mapa", f"{uri_croqui}/campo:setores_ou_grupos"
             )
         )
     t2_tracados = TarefaQualidade(
@@ -1404,52 +1291,37 @@ def avaliar_nota_qualidade_croqui(
         acoes=() if conc_ind else tuple(acoes_ind[:3]),
     )
 
-    # 3.5 Associação local ou chave Pix de manutenção
-    picos_com_assoc = 0
-    acoes_assoc: list[AcaoTarefaQualidade] = []
+    # 3.5 Associação local ou chave Pix de manutenção na raiz do croqui
     tem_pix_escalada = any(
         bool(str(e.dados_modalidade.get("chave_pix_manutencao") or "").strip())
         for e in escaladas_info
     )
-    for p_idx, pico in enumerate(picos_raw):
-        tem_assoc = (
-            bool(str(pico.get("nome_associacao") or "").strip())
-            or bool(str(pico.get("url_filiacao_associacao") or "").strip())
-            or bool(str(pico.get("chave_pix_manutencao") or "").strip())
-            or bool(pico.get("patrocinadores"))
-            or tem_pix_escalada
+    tem_assoc = (
+        bool(str(dados.get("nome_associacao") or "").strip())
+        or bool(str(dados.get("url_filiacao_associacao") or "").strip())
+        or bool(str(dados.get("chave_pix_manutencao") or "").strip())
+        or bool(dados.get("patrocinadores"))
+        or tem_pix_escalada
+    )
+    acoes_assoc: tuple[AcaoTarefaQualidade, ...] = (
+        ()
+        if tem_assoc
+        else (
+            AcaoTarefaQualidade("Adicionar associação", f"{uri_croqui}/campo:nome_associacao"),
+            AcaoTarefaQualidade("Adicionar chave Pix", f"{uri_croqui}/campo:chave_pix_manutencao"),
         )
-        if tem_assoc:
-            picos_com_assoc += 1
-        else:
-            nome_p = str(pico.get("nome") or f"Pico {p_idx + 1}").strip()
-            sufixo_p = f" ({nome_p})" if multiplos_picos else ""
-            uri_pico = f"page:dados/node:root/node:Croqui/expando:picos/item:{p_idx}"
-            acoes_assoc.append(
-                AcaoTarefaQualidade(
-                    f"Adicionar associação{sufixo_p}", f"{uri_pico}/campo:nome_associacao"
-                )
-            )
-            acoes_assoc.append(
-                AcaoTarefaQualidade(
-                    f"Adicionar chave Pix{sufixo_p}",
-                    f"{uri_pico}/campo:chave_pix_manutencao",
-                )
-            )
-    pts_assoc, conc_assoc = _pontuar_cobertura(
-        picos_com_assoc, len(picos_raw), 10, meta=0.90, possui_estrutura_base=tem_picos
     )
     t3_associacao = TarefaQualidade(
         id_tarefa="etapa3_associacao_pix",
         titulo="Associação local ou chave Pix de manutenção",
-        descricao="Informar associação responsável, link de filiação ou chave Pix para manutenção nos picos.",
+        descricao="Informar associação responsável, link de filiação ou chave Pix para manutenção no croqui.",
         etapa=3,
-        pontos_obtidos=pts_assoc,
+        pontos_obtidos=10 if tem_assoc else 0,
         pontos_maximos=10,
-        concluida=conc_assoc,
-        progresso_atual=picos_com_assoc,
-        progresso_total=max(1, len(picos_raw)),
-        acoes=() if conc_assoc else tuple(acoes_assoc[:3]),
+        concluida=tem_assoc,
+        progresso_atual=1 if tem_assoc else 0,
+        progresso_total=1,
+        acoes=acoes_assoc,
     )
 
     # 3.7 Flags de revisão manual e bounding circle

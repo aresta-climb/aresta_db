@@ -3,33 +3,31 @@
 uid: Jtg5MoeUOy5z93
 id: br_mg_sacramento_vo_gusta
 nome: Pico da Vó Gusta
-descricao: Pico da Vó Gusta em Sacramento, MG. Próximo a Rifaina.
+cidade: Sacramento
+estado: MG
+resumo: Pico da Vó Gusta em Sacramento, MG. Próximo a Rifaina.
+localizacao:
+  latitude: -199973890
+  longitude: -473989720
+url_google_maps: https://maps.app.goo.gl/YdKBBSys29mFQNLz7
+caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - Autores do Croqui Original
-caminho_thumbnail: imagens/capa_p0_i0.webp
-revisado_manualmente: true
-revisado_bounding_circle: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Pico da Vó Gusta
-  estado: MG
-  url_google_maps: https://maps.app.goo.gl/YdKBBSys29mFQNLz7
-  localizacao:
-    latitude: -199973890
-    longitude: -473989720
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_quintal.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Sacramento
-  malha_estrada:
-    caminho: malha_estrada.yaml
+publicar_croqui: true
 botoes:
 - uid: ZVDkuWLhO7Il6d
   texto: Capa
   destino:
     secao_textual:
       caminho: capa.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_quintal.md
+revisado_manualmente: true
+revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

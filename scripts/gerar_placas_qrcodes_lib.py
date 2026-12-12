@@ -1120,24 +1120,75 @@ def extrair_itens_croqui(
             }
         )
 
-        for p in croqui.picos:
-            for elem in p.setores_ou_grupos:
-                if elem.HasField("setor"):
-                    setor = elem.setor.conteudo
-                    setor_slug = slugify(setor.nome)
+        for elem in croqui.setores_ou_grupos:
+            if elem.HasField("setor"):
+                setor = elem.setor.conteudo
+                setor_slug = slugify(setor.nome)
+                itens.append(
+                    {
+                        "tipo": "setor",
+                        "id": f"placa_setor_{setor_slug}",
+                        "pico": pico_id,
+                        "grupo": None,
+                        "setor": setor_slug,
+                        "titulo": setor.nome,
+                        "subtitulo": f"{nome_pico} · Setor",
+                    }
+                )
+                if incluir_vias:
+                    for esc in setor.escaladas:
+                        nome_via = ""
+                        grau = ""
+                        if esc.HasField("via_esportiva"):
+                            nome_via = esc.via_esportiva.nome
+                            grau = _formatar_grau_via(esc.via_esportiva.dificuldade)
+                        elif esc.HasField("boulder"):
+                            nome_via = esc.boulder.nome
+                            grau = _formatar_grau_boulder(esc.boulder.dificuldade)
+                        if nome_via:
+                            via_slug = slugify(nome_via)
+                            itens.append(
+                                {
+                                    "tipo": "via",
+                                    "id": f"placa_via_{via_slug}",
+                                    "pico": pico_id,
+                                    "grupo": None,
+                                    "setor": setor_slug,
+                                    "via": via_slug,
+                                    "titulo": nome_via,
+                                    "subtitulo": f"{setor.nome} · {grau}" if grau else setor.nome,
+                                }
+                            )
+            elif elem.HasField("grupo"):
+                grupo = elem.grupo.conteudo
+                grupo_slug = slugify(grupo.nome)
+                itens.append(
+                    {
+                        "tipo": "grupo",
+                        "id": f"placa_grupo_{grupo_slug}",
+                        "pico": pico_id,
+                        "grupo": grupo_slug,
+                        "setor": None,
+                        "titulo": grupo.nome,
+                        "subtitulo": f"{nome_pico} · Grupo",
+                    }
+                )
+                for arq_setor in grupo.setores:
+                    setor_filho = arq_setor.conteudo
+                    setor_filho_slug = slugify(setor_filho.nome)
                     itens.append(
                         {
                             "tipo": "setor",
-                            "id": f"placa_setor_{setor_slug}",
+                            "id": f"placa_setor_{setor_filho_slug}",
                             "pico": pico_id,
-                            "grupo": None,
-                            "setor": setor_slug,
-                            "titulo": setor.nome,
-                            "subtitulo": f"{nome_pico} · Setor",
+                            "grupo": grupo_slug,
+                            "setor": setor_filho_slug,
+                            "titulo": setor_filho.nome,
+                            "subtitulo": f"{grupo.nome} · Setor",
                         }
                     )
                     if incluir_vias:
-                        for esc in setor.escaladas:
+                        for esc in setor_filho.escaladas:
                             nome_via = ""
                             grau = ""
                             if esc.HasField("via_esportiva"):
@@ -1153,69 +1204,15 @@ def extrair_itens_croqui(
                                         "tipo": "via",
                                         "id": f"placa_via_{via_slug}",
                                         "pico": pico_id,
-                                        "grupo": None,
-                                        "setor": setor_slug,
+                                        "grupo": grupo_slug,
+                                        "setor": setor_filho_slug,
                                         "via": via_slug,
                                         "titulo": nome_via,
-                                        "subtitulo": f"{setor.nome} · {grau}"
+                                        "subtitulo": f"{setor_filho.nome} · {grau}"
                                         if grau
-                                        else setor.nome,
+                                        else setor_filho.nome,
                                     }
                                 )
-                elif elem.HasField("grupo"):
-                    grupo = elem.grupo.conteudo
-                    grupo_slug = slugify(grupo.nome)
-                    itens.append(
-                        {
-                            "tipo": "grupo",
-                            "id": f"placa_grupo_{grupo_slug}",
-                            "pico": pico_id,
-                            "grupo": grupo_slug,
-                            "setor": None,
-                            "titulo": grupo.nome,
-                            "subtitulo": f"{nome_pico} · Grupo",
-                        }
-                    )
-                    for arq_setor in grupo.setores:
-                        setor_filho = arq_setor.conteudo
-                        setor_filho_slug = slugify(setor_filho.nome)
-                        itens.append(
-                            {
-                                "tipo": "setor",
-                                "id": f"placa_setor_{setor_filho_slug}",
-                                "pico": pico_id,
-                                "grupo": grupo_slug,
-                                "setor": setor_filho_slug,
-                                "titulo": setor_filho.nome,
-                                "subtitulo": f"{grupo.nome} · Setor",
-                            }
-                        )
-                        if incluir_vias:
-                            for esc in setor_filho.escaladas:
-                                nome_via = ""
-                                grau = ""
-                                if esc.HasField("via_esportiva"):
-                                    nome_via = esc.via_esportiva.nome
-                                    grau = _formatar_grau_via(esc.via_esportiva.dificuldade)
-                                elif esc.HasField("boulder"):
-                                    nome_via = esc.boulder.nome
-                                    grau = _formatar_grau_boulder(esc.boulder.dificuldade)
-                                if nome_via:
-                                    via_slug = slugify(nome_via)
-                                    itens.append(
-                                        {
-                                            "tipo": "via",
-                                            "id": f"placa_via_{via_slug}",
-                                            "pico": pico_id,
-                                            "grupo": grupo_slug,
-                                            "setor": setor_filho_slug,
-                                            "via": via_slug,
-                                            "titulo": nome_via,
-                                            "subtitulo": f"{setor_filho.nome} · {grau}"
-                                            if grau
-                                            else setor_filho.nome,
-                                        }
-                                    )
         return itens
 
     # 2. Se não houver compilado, lê a pasta database/
@@ -1235,38 +1232,37 @@ def extrair_itens_croqui(
             }
         ]
 
-        for p_yaml in dados_yaml.get("picos", []):
-            for sg in p_yaml.get("setores_ou_grupos", []):
-                if "setor" in sg:
-                    caminho_setor = sg["setor"].get("caminho", "")
-                    slug = caminho_setor.replace(".md", "").replace("setor_", "")
-                    titulo = slug.replace("_", " ").title()
-                    itens.append(
-                        {
-                            "tipo": "setor",
-                            "id": f"placa_setor_{slug}",
-                            "pico": pico_id,
-                            "grupo": None,
-                            "setor": slug,
-                            "titulo": titulo,
-                            "subtitulo": f"{nome_pico} · Setor",
-                        }
-                    )
-                elif "grupo" in sg:
-                    caminho_grupo = sg["grupo"].get("caminho", "")
-                    slug = caminho_grupo.replace(".md", "")
-                    titulo = slug.replace("_", " ").title()
-                    itens.append(
-                        {
-                            "tipo": "grupo",
-                            "id": f"placa_grupo_{slug}",
-                            "pico": pico_id,
-                            "grupo": slug,
-                            "setor": None,
-                            "titulo": titulo,
-                            "subtitulo": f"{nome_pico} · Grupo",
-                        }
-                    )
+        for sg in dados_yaml.get("setores_ou_grupos", []):
+            if "setor" in sg:
+                caminho_setor = sg["setor"].get("caminho", "")
+                slug = caminho_setor.replace(".md", "").replace("setor_", "")
+                titulo = slug.replace("_", " ").title()
+                itens.append(
+                    {
+                        "tipo": "setor",
+                        "id": f"placa_setor_{slug}",
+                        "pico": pico_id,
+                        "grupo": None,
+                        "setor": slug,
+                        "titulo": titulo,
+                        "subtitulo": f"{nome_pico} · Setor",
+                    }
+                )
+            elif "grupo" in sg:
+                caminho_grupo = sg["grupo"].get("caminho", "")
+                slug = caminho_grupo.replace(".md", "")
+                titulo = slug.replace("_", " ").title()
+                itens.append(
+                    {
+                        "tipo": "grupo",
+                        "id": f"placa_grupo_{slug}",
+                        "pico": pico_id,
+                        "grupo": slug,
+                        "setor": None,
+                        "titulo": titulo,
+                        "subtitulo": f"{nome_pico} · Grupo",
+                    }
+                )
         return itens
 
     raise FileNotFoundError(

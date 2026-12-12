@@ -222,9 +222,8 @@ def test_dialogo_com_model_carrega_escaladas_de_grupos_e_subsetores(qapp):
     Quando o mapa é de um Grupo (ou setor não foi resolvido),
     passar o model permite listar escaladas de todos os sub-setores.
     """
-    croqui = croqui_pb2.Croqui(nome="Croqui Pedra Grande")
-    pico = croqui.picos.add(nome="Pedra Grande")
-    sg = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(nome="Pedra Grande")
+    sg = croqui.setores_ou_grupos.add()
     grupo = sg.grupo.conteudo
     grupo.nome = "Complexo Pedra Grande"
 

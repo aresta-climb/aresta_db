@@ -96,27 +96,26 @@ def _iterar_escaladas_brutas_do_croqui(
     croqui: Any,
 ) -> Iterator[tuple[Any, str, str, str, str, str]]:
     """Itera sobre `(esc, uid, nome_esc, nome_setor, nome_pico, cidade)` de todas as vias com nome."""
-    for pico in getattr(croqui, "picos", []):
-        nome_pico = str(getattr(pico, "nome", "") or "").strip()
-        cidade = str(getattr(pico, "cidade", "") or "").strip()
-        for sg in getattr(pico, "setores_ou_grupos", []):
-            setores = []
-            if hasattr(sg, "HasField") and sg.HasField("setor"):
-                setores.append(sg.setor.conteudo)
-            elif hasattr(sg, "HasField") and sg.HasField("grupo"):
-                setores.extend(arq.conteudo for arq in getattr(sg.grupo.conteudo, "setores", []))
-            for setor in setores:
-                nome_setor = str(getattr(setor, "nome", "") or "").strip()
-                for esc in getattr(setor, "escaladas", []):
-                    uid = str(getattr(esc, "uid", "") or "").strip()
-                    nome_esc = _obter_nome_escalada(esc)
-                    if uid and nome_esc and not eh_nome_escalada_placeholder(nome_esc):
-                        yield esc, uid, nome_esc, nome_setor, nome_pico, cidade
+    nome_pico = str(getattr(croqui, "nome", "") or "").strip()
+    cidade = str(getattr(croqui, "cidade", "") or "").strip()
+    for sg in getattr(croqui, "setores_ou_grupos", []):
+        setores = []
+        if hasattr(sg, "HasField") and sg.HasField("setor"):
+            setores.append(sg.setor.conteudo)
+        elif hasattr(sg, "HasField") and sg.HasField("grupo"):
+            setores.extend(arq.conteudo for arq in getattr(sg.grupo.conteudo, "setores", []))
+        for setor in setores:
+            nome_setor = str(getattr(setor, "nome", "") or "").strip()
+            for esc in getattr(setor, "escaladas", []):
+                uid = str(getattr(esc, "uid", "") or "").strip()
+                nome_esc = _obter_nome_escalada(esc)
+                if uid and nome_esc and not eh_nome_escalada_placeholder(nome_esc):
+                    yield esc, uid, nome_esc, nome_setor, nome_pico, cidade
 
 
 def extrair_escaladas_do_croqui(croqui: Any) -> list[InfoEscaladaColeta]:
     """
-    Percorre todos os picos, setores e grupos do croqui e extrai os metadados das escaladas
+    Percorre todos os setores e grupos do croqui e extrai os metadados das escaladas
     não-placeholder. Considera `ja_possui_coleta=True` apenas quando a escalada já possui betas
     aprovados (`betas`) ou candidatos pendentes (`betas_nao_scorados` ou `betas_nao_revisados`),
     permitindo re-crawlear vias com 0 resultados anteriores mesmo se houver rejeições manuais.

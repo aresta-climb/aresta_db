@@ -5,7 +5,7 @@
 Canvas geográfico interativo (`QGraphicsView` + `QGraphicsScene`) da aba `Navegação`.
 
 Responsável por:
-- Projeção métrica Equiretangular Local centrada no Pico (`1 unidade de cena = 0.5 metro`),
+- Projeção métrica Equiretangular Local centrada no Croqui (`1 unidade de cena = 0.5 metro`),
   preservando proporções angulares reais de trilhas, curvas de nível e tiles de satélite.
 - Renderização e desenho interativo em Splines Centripetal Catmull-Rom (`motor_spline_interativa`),
   ocultando alças de vértices intermediários quando o trecho não está selecionado e deformando
@@ -187,7 +187,7 @@ def _avaliar_bezier(
 
 
 class CanvasGeograficoNavegacao(QGraphicsView):
-    """Canvas geográfico interativo para curadoria visual do grafo de navegação do Pico."""
+    """Canvas geográfico interativo para curadoria visual do grafo de navegação do Croqui."""
 
     selecao_alterada = Signal()
     coordenada_cursor_alterada = Signal(int, int)
@@ -195,14 +195,12 @@ class CanvasGeograficoNavegacao(QGraphicsView):
     def __init__(
         self,
         controller: NavegacaoController,
-        indice_pico: int = 0,
         parent: QWidget | None = None,
         *,
         capacidade_cache_pixmaps: int = CAPACIDADE_CACHE_PIXMAPS_SATELITE,
     ) -> None:
         super().__init__(parent)
         self._controller = controller
-        self._indice_pico = indice_pico
         self._capacidade_cache_pixmaps: int = max(1, capacidade_cache_pixmaps)
         self._cache_pixmaps_satelite: OrderedDict[tuple[str, int, int, int], QPixmap] = (
             OrderedDict()
@@ -218,7 +216,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         self._ancora_lat_e7: int = -200800000
         self._ancora_lon_e7: int = -443200000
-        self._atualizar_ancora_pico()
+        self._atualizar_ancora_croqui()
 
         self.exibir_camada_osm: bool = True
         self.exibir_camada_curvas: bool = True
@@ -228,7 +226,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self._atualizando_camada_satelite: bool = False
         self._atualizacao_satelite_pendente: bool = False
         self._retangulo_enquadramento_conteudo = QRectF()
-        self._mapa_referencia_esmaecido: croqui_pb2.MapaNavegacaoPico | None = None
+        self._mapa_referencia_esmaecido: croqui_pb2.MapaNavegacao | None = None
         self._executor_menu_contexto: Callable[[QMenu, QPoint], Any] | None = None
 
         self.rotulo_atribuicao_satelite = QLabel(self.viewport())
@@ -279,21 +277,14 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self._aplicar_cursor_padrao_modo()
 
     def _ao_alterar_modelo(self, *_args: object) -> None:
+        self._atualizar_ancora_croqui()
         self.reconstruir_cena()
 
-    def _possui_pico_valido(self) -> bool:
-        croqui = self._controller.model.obter_croqui_readonly()
-        return 0 <= self._indice_pico < len(croqui.picos)
-
-    def _obter_mapa_seguro(self) -> croqui_pb2.MapaNavegacaoPico:
-        if not self._possui_pico_valido():
-            return croqui_pb2.MapaNavegacaoPico()
-        return self._controller.obter_mapa_navegacao(self._indice_pico)
+    def _obter_mapa_seguro(self) -> croqui_pb2.MapaNavegacao:
+        return self._controller.obter_mapa_navegacao()
 
     def _listar_catalogo_seguro(self) -> list[tuple[str, str, str]]:
-        if not self._possui_pico_valido():
-            return []
-        return self._controller.listar_entidades_catalogo_pico(self._indice_pico)
+        return self._controller.listar_entidades_catalogo()
 
     # --- Inspeção Pública e Seleção ---
 
@@ -362,16 +353,13 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
     # --- Projeção Geográfica <-> Cena ---
 
-    def _atualizar_ancora_pico(self) -> None:
-        if not self._possui_pico_valido():
-            return
+    def _atualizar_ancora_croqui(self) -> None:
         croqui = self._controller.model.obter_croqui_readonly()
-        pico = croqui.picos[self._indice_pico]
-        if pico.HasField("localizacao") and (
-            pico.localizacao.latitude != 0 or pico.localizacao.longitude != 0
+        if croqui.HasField("localizacao") and (
+            croqui.localizacao.latitude != 0 or croqui.localizacao.longitude != 0
         ):
-            self._ancora_lat_e7 = int(pico.localizacao.latitude)
-            self._ancora_lon_e7 = int(pico.localizacao.longitude)
+            self._ancora_lat_e7 = int(croqui.localizacao.latitude)
+            self._ancora_lon_e7 = int(croqui.localizacao.longitude)
             return
         mapa = self._obter_mapa_seguro()
         for tr in mapa.trechos:
@@ -407,14 +395,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         lon_e7 = self._ancora_lon_e7 + round(dlon_deg * 10_000_000)
         return int(lat_e7), int(lon_e7)
 
-    # --- Configuração de Pico, Camadas, Satélite e Modo ---
-
-    def definir_indice_pico(self, indice_pico: int) -> None:
-        self._indice_pico = indice_pico
-        self._atualizar_ancora_pico()
-        self.limpar_selecao()
-        self.reconstruir_cena()
-        self.enquadrar_tudo()
+    # --- Configuração de Camadas, Satélite e Modo ---
 
     def definir_provedor_satelite(self, provedor: Any | None) -> None:
         if self._provedor_satelite is not None:
@@ -434,7 +415,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
     def definir_mapa_referencia_esmaecido(
         self,
-        mapa_ref: croqui_pb2.MapaNavegacaoPico | None,
+        mapa_ref: croqui_pb2.MapaNavegacao | None,
     ) -> None:
         """Define um grafo existente para ser desenhado ao fundo com baixa ênfase (usado no Wizard GPX)."""
         self._mapa_referencia_esmaecido = mapa_ref
@@ -708,7 +689,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             self._atualizando_camada_satelite = False
 
     def reconstruir_cena(self) -> None:
-        """Reconstrói integralmente os itens gráficos a partir do `MapaNavegacaoPico` atual."""
+        """Reconstrói integralmente os itens gráficos a partir do `MapaNavegacao` atual."""
         self._cena.clear()
         self._itens_satelite.clear()
         self._indicador_snap = None
@@ -889,7 +870,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 if lin.nome:
                     it_lin.setToolTip(lin.nome)
 
-    def _desenhar_grafo_ativo(self, mapa: croqui_pb2.MapaNavegacaoPico) -> None:
+    def _desenhar_grafo_ativo(self, mapa: croqui_pb2.MapaNavegacao) -> None:
         contagem_extremos: dict[tuple[int, int], int] = {}
         for tr in mapa.trechos:
             if len(tr.pontos) >= 2:
@@ -1412,24 +1393,20 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         acao_marco = menu.addAction("Adicionar Marco neste Nó")
         acao_marco.triggered.connect(
-            lambda: self._controller.adicionar_marco(self._indice_pico, coord, titulo="Referência")
+            lambda: self._controller.adicionar_marco(coord, titulo="Referência")
         )
 
         if 0 < indice_vertice < len(tr.pontos) - 1:
             acao_sep = menu.addAction("Separar Trecho neste Nó")
             acao_sep.triggered.connect(
-                lambda: self._controller.dividir_trecho(
-                    self._indice_pico, indice_trecho, indice_vertice - 1, coord
-                )
+                lambda: self._controller.dividir_trecho(indice_trecho, indice_vertice - 1, coord)
             )
 
         if len(tr.pontos) > 2:
             menu.addSeparator()
             acao_rem = menu.addAction("Remover este Nó")
             acao_rem.triggered.connect(
-                lambda: self._controller.remover_vertice_trecho(
-                    self._indice_pico, indice_trecho, indice_vertice
-                )
+                lambda: self._controller.remover_vertice_trecho(indice_trecho, indice_vertice)
             )
 
     def _iniciar_trilha_de_no(self, coord_e7: tuple[int, int]) -> None:
@@ -1450,9 +1427,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             for uid, nome in entidades_setores:
                 ac = sub_vinc.addAction(nome)
                 ac.triggered.connect(
-                    lambda _chk=False, u=uid: self._controller.atualizar_destino(
-                        self._indice_pico, indice, alvo_uid=u
-                    )
+                    lambda _chk=False, u=uid: self._controller.atualizar_destino(indice, alvo_uid=u)
                 )
             menu.addSeparator()
             ac_del = menu.addAction("Excluir Destino")
@@ -1467,7 +1442,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 ac = sub_acesso.addAction(rotulo)
                 ac.triggered.connect(
                     lambda _chk=False, v=enum_v: self._controller.atualizar_estacionamento(
-                        self._indice_pico, indice, tipo_veiculo=v
+                        indice, tipo_veiculo=v
                     )
                 )
             menu.addSeparator()
@@ -1489,9 +1464,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             ):
                 ac = sub_tipo.addAction(rotulo)
                 ac.triggered.connect(
-                    lambda _chk=False, v=enum_m: self._controller.atualizar_marco(
-                        self._indice_pico, indice, tipo=v
-                    )
+                    lambda _chk=False, v=enum_m: self._controller.atualizar_marco(indice, tipo=v)
                 )
             if entidades_setores:
                 sub_conv = menu.addMenu("Converter em Destino de Setor")
@@ -1499,7 +1472,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                     ac = sub_conv.addAction(nome)
                     ac.triggered.connect(
                         lambda _chk=False, u=uid: self._controller.resolver_conflito_waypoint(
-                            self._indice_pico, "marco", indice, alvo_uid=u
+                            "marco", indice, alvo_uid=u
                         )
                     )
             menu.addSeparator()
@@ -1519,16 +1492,12 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         ac_ins = menu.addAction("Inserir Nó Aqui")
         ac_ins.triggered.connect(
-            lambda: self._controller.inserir_vertice_trecho(
-                self._indice_pico, indice_trecho, indice_segmento, coord
-            )
+            lambda: self._controller.inserir_vertice_trecho(indice_trecho, indice_segmento, coord)
         )
 
         ac_div = menu.addAction("Dividir Trecho Aqui (Tesoura)")
         ac_div.triggered.connect(
-            lambda: self._controller.dividir_trecho(
-                self._indice_pico, indice_trecho, indice_segmento, coord
-            )
+            lambda: self._controller.dividir_trecho(indice_trecho, indice_segmento, coord)
         )
 
         sub_mod = menu.addMenu("Modalidade")
@@ -1541,14 +1510,14 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             ac = sub_mod.addAction(rotulo)
             ac.triggered.connect(
                 lambda _chk=False, m=enum_mod: self._controller.alterar_propriedades_trecho(
-                    self._indice_pico, indice_trecho, modalidade=m
+                    indice_trecho, modalidade=m
                 )
             )
 
         ac_inv = menu.addAction("Inverter Sentido (A↔B)")
         ac_inv.triggered.connect(
             lambda: self._controller.alterar_propriedades_trecho(
-                self._indice_pico, indice_trecho, inverter_pontos=True
+                indice_trecho, inverter_pontos=True
             )
         )
 
@@ -1684,16 +1653,14 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             seg = self._localizar_segmento_sob_cursor(pt_cena)
             if seg is not None:
                 i_t, i_s, p_lat, p_lon = seg
-                self._controller.dividir_trecho(self._indice_pico, i_t, i_s, (p_lat, p_lon))
+                self._controller.dividir_trecho(i_t, i_s, (p_lat, p_lon))
                 self.definir_modo_ferramenta(ModoFerramentaNavegacao.SELECIONAR_MOVER)
             event.accept()
             return
 
         if self._modo == ModoFerramentaNavegacao.ADICIONAR_ESTACIONAMENTO:
             s_lat, s_lon, _ = self._aplicar_snap_cursor(pt_cena, snap_ativo=snap_ativo)
-            idx_e = self._controller.adicionar_estacionamento(
-                self._indice_pico, (s_lat, s_lon), nome="Estacionamento"
-            )
+            idx_e = self._controller.adicionar_estacionamento((s_lat, s_lon), nome="Estacionamento")
             self.definir_modo_ferramenta(ModoFerramentaNavegacao.SELECIONAR_MOVER)
             self.selecionar_marcador("estacionamento", idx_e)
             event.accept()
@@ -1714,14 +1681,12 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 )
                 if idx_existente is not None:
                     self._controller.atualizar_destino(
-                        self._indice_pico,
                         idx_existente,
                         localizacao_e7=(s_lat, s_lon),
                     )
                     idx_sel_d = idx_existente
                 else:
                     idx_sel_d = self._controller.adicionar_destino(
-                        self._indice_pico,
                         self._alvo_uid_pendente_destino,
                         (s_lat, s_lon),
                     )
@@ -1733,9 +1698,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
 
         if self._modo == ModoFerramentaNavegacao.ADICIONAR_MARCO:
             s_lat, s_lon, _ = self._aplicar_snap_cursor(pt_cena, snap_ativo=snap_ativo)
-            idx_m = self._controller.adicionar_marco(
-                self._indice_pico, (s_lat, s_lon), titulo="Referência"
-            )
+            idx_m = self._controller.adicionar_marco((s_lat, s_lon), titulo="Referência")
             self.definir_modo_ferramenta(ModoFerramentaNavegacao.SELECIONAR_MOVER)
             self.selecionar_marcador("marco", idx_m)
             event.accept()
@@ -1927,7 +1890,6 @@ class CanvasGeograficoNavegacao(QGraphicsView):
                 self._indicador_snap.setVisible(False)
             if est_v.moveu and est_v.nova_coord_e7 != est_v.coord_inicial_e7:
                 self._controller.mover_vertice_trecho(
-                    self._indice_pico,
                     est_v.indice_trecho,
                     est_v.indice_vertice,
                     est_v.nova_coord_e7,
@@ -1944,19 +1906,16 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             if est_m.moveu and est_m.nova_coord_e7 != est_m.coord_inicial_e7:
                 if est_m.tipo == "estacionamento":
                     self._controller.atualizar_estacionamento(
-                        self._indice_pico,
                         est_m.indice,
                         localizacao_e7=est_m.nova_coord_e7,
                     )
                 elif est_m.tipo == "destino":
                     self._controller.atualizar_destino(
-                        self._indice_pico,
                         est_m.indice,
                         localizacao_e7=est_m.nova_coord_e7,
                     )
                 else:
                     self._controller.atualizar_marco(
-                        self._indice_pico,
                         est_m.indice,
                         localizacao_e7=est_m.nova_coord_e7,
                     )
@@ -2022,7 +1981,6 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         self._rascunho_spline.limpar()
         if len(pts) >= 2:
             idx_novo = self._controller.adicionar_trecho(
-                self._indice_pico,
                 pts,
                 nome="Nova Trilha",
                 modalidade=modalidade,
@@ -2043,7 +2001,6 @@ class CanvasGeograficoNavegacao(QGraphicsView):
             if i_t not in self.trechos_selecionados
         ]
         self._controller.excluir_selecao_em_lote(
-            self._indice_pico,
             indices_trechos=sorted(self.trechos_selecionados),
             vertices_trechos=verts_parciais,
             indices_estacionamentos=sorted(self.estacionamentos_selecionados),

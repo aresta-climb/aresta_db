@@ -43,7 +43,9 @@ def _preparar_croqui_gravata(tmp_path: Path) -> Path:
         "uid: IueFHQqpIFT4cY\n"
         "id: br_mg_betim_pedreira_dr_gravata\n"
         "nome: Pedreira Dr. Gravatá\n"
-        "ultima_migracao: 6\n"
+        "cidade: Betim\n"
+        "estado: MG\n"
+        "ultima_migracao: 7\n"
         "caminho_thumbnail: imagens/thumbnail.webp\n"
         "publicar_croqui: true\n"
         "botoes:\n"
@@ -52,13 +54,9 @@ def _preparar_croqui_gravata(tmp_path: Path) -> Path:
         "  destino:\n"
         "    secao_textual:\n"
         "      caminho: como_chegar.md\n"
-        "picos:\n"
-        "- nome: Pedreira Dr. Gravatá\n"
-        "  estado: MG\n"
-        "  cidade: Betim\n"
-        "  setores_ou_grupos:\n"
-        "  - grupo:\n"
-        "      caminho: grupo_setores.md\n",
+        "setores_ou_grupos:\n"
+        "- grupo:\n"
+        "    caminho: grupo_setores.md\n",
         encoding="utf-8",
     )
     (pasta_croqui / "como_chegar.md").write_text(

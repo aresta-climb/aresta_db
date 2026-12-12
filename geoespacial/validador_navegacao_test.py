@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from aresta_api.proto.generated import croqui_pb2
-from geoespacial.validador_navegacao import validar_mapa_navegacao_pico
+from geoespacial.validador_navegacao import validar_mapa_navegacao
 
 
 def test_validador_conectividade_direcional_rapel_conflitos_e_pontas_proximas() -> None:
@@ -14,10 +14,10 @@ def test_validador_conectividade_direcional_rapel_conflitos_e_pontas_proximas() 
     Valida:
     1. Setor conectado por trilha bidirecional consta como conectado.
     2. Setor acessível apenas tentando "subir" um trecho RAPEL (unidirecional contra o fluxo) consta como ilhado!
-    3. Conflitos de waypoints abertos e entidades do pico sem PontoDestinoEscalada são reportados.
+    3. Conflitos de waypoints abertos e entidades do croqui sem PontoDestinoEscalada são reportados.
     4. Pontas desconectadas por poucos metros (0 < d <= 8m) são sinalizadas como quase conectadas.
     """
-    mapa = croqui_pb2.MapaNavegacaoPico()
+    mapa = croqui_pb2.MapaNavegacao()
     est = mapa.estacionamentos.add(nome="Estacionamento")
     est.localizacao.latitude = -200680000
     est.localizacao.longitude = -443150000
@@ -58,7 +58,7 @@ def test_validador_conectividade_direcional_rapel_conflitos_e_pontas_proximas() 
     m_conflito.variantes_conflito.add(arquivo_origem="a.gpx", titulo="V1")
     m_conflito.variantes_conflito.add(arquivo_origem="b.gpx", titulo="V2")
 
-    rel = validar_mapa_navegacao_pico(
+    rel = validar_mapa_navegacao(
         mapa,
         uids_entidades_esperadas=["uid_setor_base", "uid_setor_cume", "uid_setor_sem_ponto"],
     )
@@ -80,7 +80,7 @@ def test_validador_conectividade_direcional_rapel_conflitos_e_pontas_proximas() 
     d_terceiro.localizacao.longitude = -443140000
     del m_conflito.variantes_conflito[:]
 
-    rel_ok = validar_mapa_navegacao_pico(
+    rel_ok = validar_mapa_navegacao(
         mapa,
         uids_entidades_esperadas=["uid_setor_base", "uid_setor_cume", "uid_setor_sem_ponto"],
     )
@@ -90,7 +90,7 @@ def test_validador_conectividade_direcional_rapel_conflitos_e_pontas_proximas() 
     assert rel_ok.total_conflitos_abertos == 0
 
     # Estacionamento e destino posicionados no meio de um trecho bidirecional + trecho degenerado ignorado
-    mapa_meio = croqui_pb2.MapaNavegacaoPico()
+    mapa_meio = croqui_pb2.MapaNavegacao()
     t_deg = mapa_meio.trechos.add()
     t_deg.pontos.add(latitude=-200680000, longitude=-443150000)
 
@@ -106,5 +106,5 @@ def test_validador_conectividade_direcional_rapel_conflitos_e_pontas_proximas() 
     dest_m.localizacao.latitude = -200650000
     dest_m.localizacao.longitude = -443150000
 
-    rel_meio = validar_mapa_navegacao_pico(mapa_meio, uids_entidades_esperadas=["uid_meio"])
+    rel_meio = validar_mapa_navegacao(mapa_meio, uids_entidades_esperadas=["uid_meio"])
     assert rel_meio.saudavel is True

@@ -19,6 +19,10 @@ escaladas:
     nome: Low Rider
     dificuldade: V7_BARRA_V8
     descricao: Sai da invertida e escala a diagonal para a esquerda
+  betas:
+  - url: https://youtube.com/watch?v=FIYYRVJQZnA
+    titulo: Boulder Low Rider V7 Igarapé MG
+    fonte: YOUTUBE
 - uid: 86nFPbmZHTbTYz
   boulder:
     nome: Easy Rider
@@ -29,12 +33,23 @@ escaladas:
     nome: Big Rider
     dificuldade: V9_BARRA_V10
     descricao: Fugitivos finalizando no Low Rider
+  betas:
+  - url: https://youtube.com/watch?v=VA9uuXaH81Y
+    titulo: Big Rider - V9 // Igarapé/MG
+    fonte: YOUTUBE
 - uid: 8bY2zKcMz4Rkl6
   boulder:
     nome: Fugitivos
     dificuldade: V7
     descricao: Saída sentada abaixo da pedra e escala para a esquerda, dominando em
       cima da pedra
+  betas:
+  - url: https://youtube.com/watch?v=9K9Q1R0CYrw
+    titulo: Fugitivos v6
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=tvyFhtkJdMQ
+    titulo: Boulder Fugitivos V5 Igarapé
+    fonte: YOUTUBE
 - uid: ILJ785LLhC7IEo
   boulder:
     nome: Igarapedra
@@ -59,6 +74,10 @@ escaladas:
   boulder:
     nome: Tandrilax
     dificuldade: V7
+  betas:
+  - url: https://youtube.com/watch?v=k_DTUQyCMLE
+    titulo: Boulder Tandrilax v7 - Setor Fugitivos - Igarapé/MG
+    fonte: YOUTUBE
 - uid: 1KyNGmo1hKDps6
   boulder:
     nome: Curandeiros
@@ -67,6 +86,15 @@ escaladas:
   - url: https://instagram.com/reel/CibJZA5gX-x
     titulo: Igarameca - Pedra Grande Igarapé | @deiler2011 na cadena do ...
     fonte: INSTAGRAM
+  - url: https://youtube.com/watch?v=cvg0QRcdbYg
+    titulo: Curandeiro V5 - Bloco Fugitivos Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/HHusfBq3H-8
+    titulo: Curandeiro - V5 - Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/XU0bhJMk13c
+    titulo: Boulder Curandeiro V4 hard Igarapé
+    fonte: YOUTUBE
 - uid: 9dZGN3If4u7irB
   boulder:
     nome: Sem nome 20

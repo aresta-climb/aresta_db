@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-"""Validador topológico e direcional de conectividade para MapaNavegacaoPico."""
+"""Validador topológico e direcional de conectividade para MapaNavegacao."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ LIMIAR_PONTAS_QUASE_CONECTADAS_METROS = 8.0
 
 @dataclass(frozen=True)
 class RelatorioValidacaoNavegacao:
-    """Diagnóstico completo de saúde topológica do grafo de navegação de um Pico."""
+    """Diagnóstico completo de saúde topológica do grafo de navegação de um Croqui."""
 
     estacionamentos_total: int
     destinos_conectados_uids: tuple[str, ...]
@@ -49,13 +49,13 @@ def _distancia_ponto_trecho_metros(
     return melhor
 
 
-def validar_mapa_navegacao_pico(
-    mapa: croqui_pb2.MapaNavegacaoPico,
+def validar_mapa_navegacao(
+    mapa: croqui_pb2.MapaNavegacao,
     *,
     uids_entidades_esperadas: Sequence[str] = (),
 ) -> RelatorioValidacaoNavegacao:
     """
-    Executa busca dirigida a partir dos `EstacionamentoPico` até cada `PontoDestinoEscalada`
+    Executa busca dirigida a partir dos `Estacionamento` até cada `PontoDestinoEscalada`
     respeitando arestas unidirecionais (`RAPEL` / `APENAS_ORIGEM_DESTINO`), contabilizando
     conflitos de waypoints abertos e detectando extremidades quase conectadas (`<= 8m`).
     """
@@ -92,7 +92,7 @@ def validar_mapa_navegacao_pico(
         extremidades_unicas[u] = pts_xy[0]
         extremidades_unicas[v] = pts_xy[-1]
 
-    # Sementes da BFS a partir dos EstacionamentoPico
+    # Sementes da BFS a partir dos Estacionamento
     visitados: set[tuple[int, int]] = set()
     fila: deque[tuple[int, int]] = deque()
     est_xys: list[Ponto2D] = []

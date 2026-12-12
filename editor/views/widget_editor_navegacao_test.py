@@ -43,22 +43,21 @@ def _criar_widget_navegacao(
     ClienteTerrariumFake,
     ProvedorTilesSateliteFake,
 ]:
-    croqui = croqui_pb2.Croqui(id="br_mg_nav_ui", nome="Nav UI", uid="croquiNavUi0001")
-    pico = croqui.picos.add(nome="Pedra Grande")
-    pico.localizacao.latitude = -200800000
-    pico.localizacao.longitude = -443200000
+    croqui = croqui_pb2.Croqui(id="br_mg_nav_ui", nome="Pedra Grande", uid="croquiNavUi0001")
+    croqui.localizacao.latitude = -200800000
+    croqui.localizacao.longitude = -443200000
 
-    sg1 = pico.setores_ou_grupos.add()
+    sg1 = croqui.setores_ou_grupos.add()
     sg1.setor.conteudo.uid = "setorConectado1"
     sg1.setor.conteudo.nome = "Setor Conectado"
     esc1 = sg1.setor.conteudo.escaladas.add(uid="escInterna00001")
     esc1.via_esportiva.nome = "Via Interna"
 
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     sg2.setor.conteudo.uid = "setorPendente02"
     sg2.setor.conteudo.nome = "Setor Pendente"
 
-    mapa = pico.mapa_navegacao.conteudo
+    mapa = croqui.mapa_navegacao.conteudo
     est = mapa.estacionamentos.add(nome="Estacionamento")
     est.localizacao.latitude = -200800000
     est.localizacao.longitude = -443200000
@@ -177,10 +176,11 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     assert widget.secao_setores.esta_expandida is False
 
     # 3. Inspetor da Seleção abre automaticamente para 2 trechos, 1 Trecho, Destino, Estacionamento e Marco!
+    assert not hasattr(widget, "combo_pico")
     widget.canvas.selecionar_trechos([0, 1])
     assert widget.secao_inspetor.esta_expandida is True
     widget.btn_juntar_trechos.click()
-    assert len(model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.trechos) == 1
+    assert len(model.obter_croqui_readonly().mapa_navegacao.conteudo.trechos) == 1
     assert widget.secao_inspetor.esta_expandida is False
 
     # Trecho único
@@ -190,8 +190,7 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     widget.btn_aplicar_inspetor.click()
     widget.btn_inverter_trecho.click()
     assert (
-        model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.trechos[0].nome
-        == "Trilha Unificada"
+        model.obter_croqui_readonly().mapa_navegacao.conteudo.trechos[0].nome == "Trilha Unificada"
     )
 
     # Destino selecionado
@@ -201,7 +200,7 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     widget.combo_inspetor_destino_alvo.setCurrentIndex(idx_combo_pend)
     widget.btn_aplicar_inspetor_destino.click()
     assert (
-        model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.destinos[0].alvo_uid
+        model.obter_croqui_readonly().mapa_navegacao.conteudo.destinos[0].alvo_uid
         == "setorPendente02"
     )
     # Restaura o vínculo original para manter ambos os setores conectados
@@ -220,7 +219,7 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     widget.campo_inspetor_est_url.setText("https://maps.google.com/?q=-20.08,-44.32")
     widget.campo_inspetor_est_descricao.setPlainText("Vagas sob as árvores")
     widget.btn_aplicar_inspetor_est.click()
-    est_atual = model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.estacionamentos[0]
+    est_atual = model.obter_croqui_readonly().mapa_navegacao.conteudo.estacionamentos[0]
     assert est_atual.nome == "Estacionamento Sul"
     assert est_atual.tipo_veiculo == croqui_pb2.TipoAcessoVeiculo.QUATRO_POR_QUATRO
 
@@ -232,7 +231,7 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     widget.combo_inspetor_marco_tipo.setCurrentIndex(idx_agua)
     widget.campo_inspetor_marco_descricao.setPlainText("Água potável na sombra")
     widget.btn_aplicar_inspetor_marco.click()
-    marco_atual = model.obter_croqui_readonly().picos[0].mapa_navegacao.conteudo.marcos[0]
+    marco_atual = model.obter_croqui_readonly().mapa_navegacao.conteudo.marcos[0]
     assert marco_atual.titulo == "Nascente Fria"
     assert marco_atual.tipo == croqui_pb2.TipoMarco.AGUA
 
@@ -297,27 +296,25 @@ def test_layout_duas_colunas_sanfonas_reativas_e_inspetor_multitipo(
     widget.chk_camada_osm.setChecked(False)
     widget.chk_camada_curvas.setChecked(False)
 
-    widget.aplicar_contexto("page:navegacao/pico:0")
+    widget.aplicar_contexto("page:navegacao")
     widget.encerrar_recursos()
 
 
-def test_fluxos_borda_fonte_satelite_pico_vazio_e_falha_no_dialogo_sync(
+def test_fluxos_borda_fonte_satelite_croqui_sem_coordenadas_e_falha_no_dialogo_sync(
     qtbot: Any,
 ) -> None:
     croqui = croqui_pb2.Croqui(id="br_mg_borda", nome="Borda", uid="croquiBorda0001")
-    croqui.picos.add(nome="Pico Sem Coordenadas")
-    p2 = croqui.picos.add(nome="Pico 2")
-    p2.localizacao.latitude = -200800000
-    p2.localizacao.longitude = -443200000
-    sg = p2.setores_ou_grupos.add()
+    croqui.localizacao.latitude = -200800000
+    croqui.localizacao.longitude = -443200000
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.uid = "setorIlhado0001"
     sg.setor.conteudo.nome = "Setor Ilhado"
-    d_ilh = p2.mapa_navegacao.conteudo.destinos.add(alvo_uid="setorIlhado0001")
+    d_ilh = croqui.mapa_navegacao.conteudo.destinos.add(alvo_uid="setorIlhado0001")
     d_ilh.localizacao.latitude = -200900000
     d_ilh.localizacao.longitude = -443300000
     d_ilh.variantes_conflito.add(arquivo_origem="x.gpx", titulo="Ilhado", descricao="Desc Ilh")
 
-    sg_vazio = p2.setores_ou_grupos.add()
+    sg_vazio = croqui.setores_ou_grupos.add()
     sg_vazio.setor.conteudo.uid = "setorSemDest001"
     sg_vazio.setor.conteudo.nome = "Setor Sem Destino"
 
@@ -363,15 +360,8 @@ def test_fluxos_borda_fonte_satelite_pico_vazio_e_falha_no_dialogo_sync(
     assert sat_fake.usa_fonte_padrao_bing() is False
     assert widget.chk_camada_satelite.isChecked() is True
 
-    # 2. Pico 0 sem coordenadas nem trilhas emite falha imediata e aviso ao tentar sincronizar base
-    falhas: list[str] = []
-    widget.sincronizacao_falhou.connect(falhas.append)
-    widget.btn_sincronizar_base.click()
-    assert len(falhas) == 1
-    assert len(avisos_exibidos) == 1
-
-    # 3. Alterna para Pico 1 via aplicar_contexto -> abre Conflitos e Setores automaticamente
-    widget.aplicar_contexto("page:navegacao/pico:1")
+    # 2. Abre Conflitos e Setores automaticamente quando há pendências
+    widget.aplicar_contexto("page:navegacao")
     assert widget.secao_conflitos.esta_expandida is True
     assert widget.secao_setores.esta_expandida is True
     assert any(
@@ -385,17 +375,20 @@ def test_fluxos_borda_fonte_satelite_pico_vazio_e_falha_no_dialogo_sync(
     assert widget.lista_conflitos.count() == 0
     assert widget.secao_conflitos.esta_expandida is False
 
-    # 4. Sincronização com erro do Overpass no diálogo modal sinaliza falha sem empilhar Undo
+    # 3. Sincronização com erro do Overpass no diálogo modal sinaliza falha sem empilhar Undo
+    falhas: list[str] = []
+    widget.sincronizacao_falhou.connect(falhas.append)
     contagem_undo_antes = stack.count()
     widget.btn_sincronizar_base.click()
-    assert len(falhas) == 2
+    assert len(falhas) == 1
     assert stack.count() == contagem_undo_antes
 
-    # 5. Cobertura de croqui sem picos + executores modais padrão (sem monkeypatch)
+    # 4. Cobertura de croqui sem coordenadas/trilhas + executores modais padrão (sem monkeypatch)
     from PySide6.QtWidgets import QApplication
     from PySide6.QtWidgets import QDialog as _QDialog
 
     avisos_vazio: list[str] = []
+    falhas_vazio: list[str] = []
     w_vazio = WidgetEditorNavegacao(
         model=CroquiModel(croqui_pb2.Croqui()),
         undo_stack=QUndoStack(),
@@ -403,14 +396,15 @@ def test_fluxos_borda_fonte_satelite_pico_vazio_e_falha_no_dialogo_sync(
         notificador_aviso=avisos_vazio.append,
     )
     qtbot.addWidget(w_vazio)
+    w_vazio.sincronizacao_falhou.connect(falhas_vazio.append)
     w_vazio.btn_consolidar_conflito.click()
     w_vazio.btn_sincronizar_base.click()
     assert len(avisos_vazio) == 1
+    assert len(falhas_vazio) == 1
 
     croqui_padrao = croqui_pb2.Croqui(id="padrao", nome="Padrao", uid="croquiPadrao001")
-    p_pad = croqui_padrao.picos.add(nome="Pico Padrao")
-    p_pad.localizacao.latitude = -200800000
-    p_pad.localizacao.longitude = -443200000
+    croqui_padrao.localizacao.latitude = -200800000
+    croqui_padrao.localizacao.longitude = -443200000
     w_padrao = WidgetEditorNavegacao(
         model=CroquiModel(croqui_padrao),
         undo_stack=QUndoStack(),
@@ -441,16 +435,18 @@ def test_fluxos_borda_fonte_satelite_pico_vazio_e_falha_no_dialogo_sync(
 
     from editor.commands.comandos_protobuf import CmdAdicionarRepeated
 
+    novo_sg = croqui_pb2.SetorOuGrupo()
+    novo_sg.setor.conteudo.nome = "Setor Novo Dinâmico"
     stack.push(
         CmdAdicionarRepeated(
             model=model,
             alvo="",
-            campo_nome="picos",
+            campo_nome="setores_ou_grupos",
             index=2,
-            valor=croqui_pb2.Pico(nome="Pico Novo Dinâmico"),
+            valor=novo_sg,
         )
     )
-    assert widget.combo_pico.count() == 3
+    assert widget.lista_setores.count() == 3
 
     w_padrao.encerrar_recursos()
     w_vazio.encerrar_recursos()

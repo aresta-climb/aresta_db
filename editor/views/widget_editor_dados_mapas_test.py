@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from aresta_api.proto.generated.croqui_pb2 import Pico
+from aresta_api.proto.generated.croqui_pb2 import Croqui
 from editor.views.widget_editor_dados import WidgetFormularioPadrao
 
 
@@ -17,16 +17,16 @@ class MockController:
         pass
 
 
-def test_pico_renders_mapas_gerais_inline(qtbot):
-    pico = Pico()
-    pico.nome = "Gruta da Lapinha"
-    pico.mapas_gerais.conteudo.mapas.add().caminho_imagem_mapa = "mapa1.webp"
+def test_croqui_renders_mapas_gerais_inline(qtbot):
+    croqui = Croqui()
+    croqui.nome = "Gruta da Lapinha"
+    croqui.mapas_gerais.conteudo.mapas.add().caminho_imagem_mapa = "mapa1.webp"
 
     controller = MockController()
     mock_model = MagicMock()
     widget = WidgetFormularioPadrao(model=mock_model, controller=controller)
     mock_node = MagicMock()
-    mock_node.message = pico
+    mock_node.message = croqui
     mock_node.field = None
     widget.load_node(mock_node)
 
@@ -40,14 +40,14 @@ def test_pico_renders_mapas_gerais_inline(qtbot):
             break
 
     assert found_mapas_gerais, (
-        "Label 'Mapas gerais' not found inside Pico, so the field is being skipped"
+        "Label 'Mapas gerais' not found inside Croqui, so the field is being skipped"
     )
 
 
 def test_verify_mapas_gerais_path(qtbot, monkeypatch):
-    pico = Pico()
-    pico.nome = "Gruta da Lapinha"
-    pico.mapas_gerais.conteudo.mapas.add().caminho_imagem_mapa = "mapa1.webp"
+    croqui = Croqui()
+    croqui.nome = "Gruta da Lapinha"
+    croqui.mapas_gerais.conteudo.mapas.add().caminho_imagem_mapa = "mapa1.webp"
 
     class MockController2:
         def __init__(self):
@@ -60,15 +60,13 @@ def test_verify_mapas_gerais_path(qtbot, monkeypatch):
     mock_model = MagicMock()
     widget = WidgetFormularioPadrao(model=mock_model, controller=controller)
     mock_node = MagicMock()
-    mock_node.message = pico
+    mock_node.message = croqui
     mock_node.field = None
 
     # We must patch get_node_path
     import editor.views.widget_editor_dados
 
-    monkeypatch.setattr(
-        editor.views.widget_editor_dados, "get_node_path", lambda n: "expando:picos/item:0"
-    )
+    monkeypatch.setattr(editor.views.widget_editor_dados, "get_node_path", lambda n: "node:Croqui")
 
     widget.load_node(mock_node)
 
@@ -110,9 +108,8 @@ def test_integracao_renomear_escalada_com_sincronizacao_mapas_e_sessao_foco(qtbo
     from editor.views.widget_editor_dados import WidgetFormularioPadrao
 
     # 1. Configuração do modelo e dados
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pedra do Baú")
-    sg = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(nome="Pedra do Baú")
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Bauzinho"
     setor.uid = "setor_bauzinho_uid"
@@ -124,7 +121,7 @@ def test_integracao_renomear_escalada_com_sincronizacao_mapas_e_sessao_foco(qtbo
     mapa_setor = setor.mapas.add()
     ref_setor = mapa_setor.referencias.add(alvo_uid="via_normal_uid", pontos_uids=["linha_1"])
 
-    mapa_geral = pico.mapas_gerais.conteudo.mapas.add()
+    mapa_geral = croqui.mapas_gerais.conteudo.mapas.add()
     ref_geral = mapa_geral.referencias.add(alvo_uid="via_normal_uid", pontos_uids=["poi_geral"])
 
     model = CroquiModel(croqui)
@@ -134,22 +131,12 @@ def test_integracao_renomear_escalada_com_sincronizacao_mapas_e_sessao_foco(qtbo
     # 2. Carrega a escalada no formulário de dados
     form = WidgetFormularioPadrao(model=model, controller=controller)
     proxy_via = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[0]
-        .via_esportiva
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[0].via_esportiva
     )
     proxy_ref_setor = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.mapas[0]
-        .referencias[0]
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0].referencias[0]
     )
-    proxy_ref_geral = (
-        model.obter_croqui_readonly().picos[0].mapas_gerais.conteudo.mapas[0].referencias[0]
-    )
+    proxy_ref_geral = model.obter_croqui_readonly().mapas_gerais.conteudo.mapas[0].referencias[0]
 
     mock_node = MagicMock()
     mock_node.message = proxy_via
@@ -220,11 +207,7 @@ def test_integracao_renomear_escalada_com_sincronizacao_mapas_e_sessao_foco(qtbo
     mapa_novo = setor.mapas.add()
     ref_nova = mapa_novo.referencias.add(alvo_uid="via_normal_uid", pontos_uids=["linha_nova"])
     proxy_ref_nova = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.mapas[1]
-        .referencias[0]
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[1].referencias[0]
     )
 
     # 8. Digita nova alteração no campo com nova sessão de foco

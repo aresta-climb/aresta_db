@@ -8,7 +8,7 @@ description: Converte uma parte de um croqui diretamente para a árvore Protobuf
 Nesta skill, você recebe os metadados de uma parte específica do croqui já particionada por `aresta_particionar_pdf_croqui`:
 - `id_croqui`: Identificador do croqui aberto no Editor Aresta.
 - `nome_parte`: Chave da parte (ex: `"capa"`, `"introducao"`, `"mapas_gerais"`, `"grupo_vale"`, `"setor_principal"`).
-- `uid`: O identificador único (`UID` NanoID ou caminho canônico como `"picos[0].mapas_gerais.conteudo"`) pré-alocado exclusivamente para esta parte na árvore Protobuf.
+- `uid`: O identificador único (`UID` NanoID ou caminho canônico como `"mapas_gerais.conteudo"`) pré-alocado exclusivamente para esta parte na árvore Protobuf.
 - `caminho_pdf`: Caminho do sub-PDF contendo apenas as páginas desta parte.
 - `imagens`: Lista de caminhos relativos das imagens `.webp` extraídas para esta parte (ex: `["imagens/p4_i0.webp", "imagens/p4.webp"]`).
 
@@ -38,9 +38,9 @@ Nesta skill, você recebe os metadados de uma parte específica do croqui já pa
 Primeiro, leia visualmente o sub-PDF da sua parte (`caminho_pdf`) e as imagens listadas em `imagens` usando `view_file` / `read_file`. Se tiver qualquer dúvida sobre nomes de campos ou valores de `Enum`, consulte `aresta_obter_esquema_proto(tipo_mensagem="Setor")` (ou `"Escalada"`, `"GrauVia"`, `"GrauBoulder"`, `"Grupo"`, `"ColecaoDeMapas"`).
 
 ### 2.1. Capa (`nome_parte == "capa"`)
-Atualize os metadados gerais na raiz do `Croqui` / `Pico` (`alvo="picos[0]"` ou `alvo=uid` da raiz conforme o campo):
-- No `Croqui` (`alvo=""` ou `uid` raiz): `caminho_thumbnail` (escolha a imagem representativa da capa em `imagens/...`).
-- No `Pico` (`alvo="picos[0]"`): `nome`, `introducao` (se houver texto de apresentação na capa).
+Atualize os metadados gerais diretamente na raiz do `Croqui` (`alvo=""` ou `alvo=uid` da raiz):
+- `caminho_thumbnail`: escolha a imagem representativa da capa em `imagens/...`.
+- `nome`, `cidade`, `estado`, `resumo`, `creditos` (conforme constarem na capa).
 
 ### 2.2. Seções Textuais / Apêndices (`Botao` com `pagina_markdown`)
 Para partes textuais que não são setores nem grupos (`introducao`, `historia`, `hospedagem`, `regras_de_visitacao`, etc.), o `uid` recebido aponta para o `Botao` na raiz do croqui:
@@ -67,12 +67,12 @@ O `uid` recebido aponta para a mensagem `Grupo`:
 - **Sub-setores (`setores`)**: Não sobrescreva a lista `setores` do `Grupo` na chamada do grupo, pois `aresta_particionar_pdf_croqui` já pré-alocou os sub-setores dentro de `grupo.setores` com seus próprios `UID`s para serem preenchidos pelos subagentes dedicados a cada `grupo_X_setor_Y`.
 
 ### 2.4. Mapas Gerais (`nome_parte == "mapas_gerais"`)
-O `alvo` recebido (`"picos[0].mapas_gerais.conteudo"`) aponta para a `ColecaoDeMapas` do pico:
-- Inspecione as imagens da parte e selecione aquelas que representam mapas gerais/aéreos do pico.
+O `alvo` recebido (`"mapas_gerais.conteudo"`) aponta para a `ColecaoDeMapas` do croqui:
+- Inspecione as imagens da parte e selecione aquelas que representam mapas gerais/aéreos do local.
 - Envie a lista `mapas` em `aresta_alterar_campo`:
   ```json
   {
-    "alvo": "picos[0].mapas_gerais.conteudo",
+    "alvo": "mapas_gerais.conteudo",
     "id_croqui": "<id_croqui>",
     "campos": {
       "mapas": [

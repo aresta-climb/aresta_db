@@ -3,31 +3,17 @@
 uid: lbNNTCh7zQ5FFx
 id: br_mg_santa_luzia_santuario
 nome: Santuário de Santa Luzia
+cidade: Santa Luzia
+estado: MG
+localizacao:
+  latitude: -197022921
+  longitude: -438754158
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Felipe Alvares
 - Júlia Lima
 - Lucas Rocha
-caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: DESENHO_EXTRAIDO
-picos:
-- nome: Santuário
-  estado: MG
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_clube_da_luta.md
-  - setor:
-      caminho: setor_santa_linea.md
-  - setor:
-      caminho: setor_democracia.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -197022921
-    longitude: -438754158
-  cidade: Santa Luzia
-  malha_estrada:
-    caminho: malha_estrada.yaml
+publicar_croqui: true
 botoes:
 - uid: 41EWNTvorttmlK
   texto: Capa
@@ -54,6 +40,18 @@ botoes:
   destino:
     secao_textual:
       caminho: como_usar_este_guia.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_clube_da_luta.md
+- setor:
+    caminho: setor_santa_linea.md
+- setor:
+    caminho: setor_democracia.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

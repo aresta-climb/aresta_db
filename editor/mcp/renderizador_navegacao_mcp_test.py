@@ -18,7 +18,7 @@ from editor.mcp.renderizador_navegacao_mcp import renderizar_pacote_visual_mapa_
 def test_renderizar_pacote_visual_mapa_navegacao_com_e_sem_dados() -> None:
     # 1. Mapa vazio retorna JSON + PNG válido sem erro
     pacote_vazio = renderizar_pacote_visual_mapa_navegacao(
-        croqui_pb2.MapaNavegacaoPico(),
+        croqui_pb2.MapaNavegacao(),
         largura_px=400,
         altura_px=300,
         incluir_grade=False,
@@ -30,7 +30,7 @@ def test_renderizar_pacote_visual_mapa_navegacao_com_e_sem_dados() -> None:
     assert img_vazia.size == (400, 300)
 
     # 2. Mapa completo com base OSM, curvas 10m/50m, rapel, estacionamento, destino, marco e grade
-    mapa = croqui_pb2.MapaNavegacaoPico()
+    mapa = croqui_pb2.MapaNavegacao()
     est = mapa.estacionamentos.add(nome="Estacionamento")
     est.localizacao.latitude, est.localizacao.longitude = -200800000, -443200000
 

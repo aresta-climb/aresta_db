@@ -25,11 +25,16 @@ def _montar_croqui_betas(
     tmp_path: Path,
     extratores: list[Any] | None = None,
 ) -> tuple[CroquiModel, QUndoStack, CroquiController, ServidorMCP, BuscadorWebFake]:
-    croqui = croqui_pb2.Croqui(uid="uid_croqui_lapinha", id="lapinha", nome="Gruta da Lapinha")
-    pico = croqui.picos.add(nome="Gruta da Lapinha", cidade="Lagoa Santa")
+    croqui = croqui_pb2.Croqui(
+        uid="uid_croqui_lapinha",
+        id="lapinha",
+        nome="Gruta da Lapinha",
+        cidade="Lagoa Santa",
+        estado="MG",
+    )
 
-    # Setor direto no pico
-    sg1 = pico.setores_ou_grupos.add()
+    # Setor direto no croqui
+    sg1 = croqui.setores_ou_grupos.add()
     setor1 = sg1.setor.conteudo
     setor1.uid = "uid_setor_savassinha"
     setor1.nome = "Setor Savassinha"
@@ -47,7 +52,7 @@ def _montar_croqui_betas(
     esc_ph.via_esportiva.nome = "Sem nome 1"
 
     # Setor dentro de um grupo (com diversas modalidades para cobrir extração de metadados)
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     grupo = sg2.grupo.conteudo
     grupo.uid = "uid_grupo_gruta"
     grupo.nome = "Grupo Gruta"
@@ -275,8 +280,11 @@ def test_listar_betas_nao_scorados_paginacao_enriquecimento_e_omissao_rejeitados
     assert item0["modalidade"] == "via_esportiva"
     assert item0["setor_uid"] == "uid_setor_savassinha"
     assert item0["setor_nome"] == "Setor Savassinha"
-    assert item0["pico_nome"] == "Gruta da Lapinha"
-    assert item0["pico_cidade"] == "Lagoa Santa"
+    assert item0["croqui_nome"] == "Gruta da Lapinha"
+    assert item0["cidade"] == "Lagoa Santa"
+    assert item0["estado"] == "MG"
+    assert "pico_nome" not in item0
+    assert "pico_cidade" not in item0
     assert item0["conquistadores"] == ["Emerson", "Gilberto"]
     assert len(item0["betas_nao_scorados"]) == 2
     assert "betas_rejeitados" not in item0
@@ -497,7 +505,8 @@ def test_aresta_pontuar_betas_promove_e_expoe_cidade_croqui_na_listagem(qapp, tm
     controller.adicionar_candidatos_nao_scorados("uid_via_cova01", [cand])
 
     pag = _chamar(servidor, "aresta_listar_betas_nao_scorados", {"offset": 0, "limite": 10})
-    assert pag["escaladas"][0]["pico_cidade"] == "Lagoa Santa"
+    assert pag["escaladas"][0]["cidade"] == "Lagoa Santa"
+    assert pag["escaladas"][0]["estado"] == "MG"
     assert pag["escaladas"][0]["croqui_nome"] == "Gruta da Lapinha"
 
     res_pont = _chamar(
@@ -700,8 +709,7 @@ def test_aresta_adicionar_betas_revisao_e_remover_betas_via_mcp_e_multi_croqui(
     registrar_ferramentas_betas(srv_proxy_1, model_1, ctrl_1, extratores=[])
 
     croqui_2 = croqui_pb2.Croqui(uid="uid_croqui_2", id="croqui_beta", nome="Croqui Beta")
-    pico_2 = croqui_2.picos.add(nome="Pico Beta")
-    setor_2 = pico_2.setores_ou_grupos.add().setor.conteudo
+    setor_2 = croqui_2.setores_ou_grupos.add().setor.conteudo
     setor_2.uid = "setor_beta"
     esc_2 = setor_2.escaladas.add(uid="esc_beta_01")
     esc_2.via_esportiva.nome = "Via Beta"

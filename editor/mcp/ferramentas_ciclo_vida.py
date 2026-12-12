@@ -411,45 +411,40 @@ def _alocar_ou_obter_uid_parte(
         )
         return str(novo_botao.uid)
 
-    if len(raiz.picos) == 0:
-        novo_pico = croqui_pb2.Pico(nome=str(raiz.nome or "Pico Principal"))
-        controller.adicionar_repeated(raiz, "picos", 0, novo_pico)
-    pico = model.obter_croqui_readonly().picos[0]
-
     if tipo_parte == "mapas_gerais":
-        if not pico.mapas_gerais.HasField("conteudo"):
+        if not raiz.mapas_gerais.HasField("conteudo"):
             controller.alterar_campo(
-                pico,
+                raiz,
                 campo_nome="mapas_gerais",
                 valor_novo=croqui_pb2.ArquivoMapas(conteudo=croqui_pb2.ColecaoDeMapas()),
             )
-        return "picos[0].mapas_gerais.conteudo"
+        return "mapas_gerais.conteudo"
 
     if tipo_parte == "grupo":
-        for sg in pico.setores_ou_grupos:
+        for sg in raiz.setores_ou_grupos:
             if sg.HasField("grupo") and sg.grupo.conteudo.nome == titulo:
                 return str(sg.grupo.conteudo.uid)
         novo_sg_grupo = croqui_pb2.SetorOuGrupo()
         novo_sg_grupo.grupo.conteudo.uid = gerar_uid()
         novo_sg_grupo.grupo.conteudo.nome = titulo
         controller.adicionar_repeated(
-            pico,
+            raiz,
             "setores_ou_grupos",
-            len(pico.setores_ou_grupos),
+            len(raiz.setores_ou_grupos),
             novo_sg_grupo,
         )
         return str(novo_sg_grupo.grupo.conteudo.uid)
 
-    for sg in pico.setores_ou_grupos:
+    for sg in raiz.setores_ou_grupos:
         if sg.HasField("setor") and sg.setor.conteudo.nome == titulo:
             return str(sg.setor.conteudo.uid)
     novo_sg_setor = croqui_pb2.SetorOuGrupo()
     novo_sg_setor.setor.conteudo.uid = gerar_uid()
     novo_sg_setor.setor.conteudo.nome = titulo
     controller.adicionar_repeated(
-        pico,
+        raiz,
         "setores_ou_grupos",
-        len(pico.setores_ou_grupos),
+        len(raiz.setores_ou_grupos),
         novo_sg_setor,
     )
     return str(novo_sg_setor.setor.conteudo.uid)

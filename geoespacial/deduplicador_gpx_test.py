@@ -149,7 +149,7 @@ def test_waypoints_contra_malha_unificada_descarte_distante_conflito_e_alvo_uid(
     marco_agua = next(m for m in proposta.mapa_proposto.marcos if len(m.variantes_conflito) == 0)
     assert marco_agua.tipo == croqui_pb2.TipoMarco.AGUA
 
-    # Integração incremental sobre um MapaNavegacaoPico pré-existente preserva trechos e base_vetorial
+    # Integração incremental sobre um MapaNavegacao pré-existente preserva trechos e base_vetorial
     proposta.mapa_proposto.base_vetorial.caminho = "base_navegacao.yaml"
     proposta_inc = deduplicar_lote_gpx(
         [
@@ -170,7 +170,7 @@ def test_casos_borda_rte_marcos_semanticos_conflito_em_destino_e_lote_vazio() ->
     Valida elementos <rte>, todos os tipos de MarcoNavegacao, conflito textual sobre
     um PontoDestinoEscalada, GPX apenas com waypoints e lote vazio.
     """
-    vazio_previo = croqui_pb2.MapaNavegacaoPico()
+    vazio_previo = croqui_pb2.MapaNavegacao()
     res_vazio = deduplicar_lote_gpx([], mapa_existente=vazio_previo)
     assert res_vazio.total_pontos_brutos == 0
 
@@ -190,7 +190,7 @@ def test_casos_borda_rte_marcos_semanticos_conflito_em_destino_e_lote_vazio() ->
 
     # Ramal cuja ponta fica entre 8m e 12m além da extremidade do tronco projeta na extremidade sem fatiar
     gpx_ext = _montar_gpx([(-20.06809, -44.3150), (-20.07000, -44.3150)])
-    base_tronco = croqui_pb2.MapaNavegacaoPico()
+    base_tronco = croqui_pb2.MapaNavegacao()
     t_b = base_tronco.trechos.add()
     t_b.pontos.add(latitude=-200680000, longitude=-443150000)
     t_b.pontos.add(latitude=-200650000, longitude=-443150000)

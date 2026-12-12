@@ -1,16 +1,5244 @@
 uid: GrHAA4JNn9WUhF
 id: br_mg_lagoa_santa_sitio_do_rod
 nome: Sítio do Rod
+cidade: Lagoa Santa
+estado: MG
+resumo: O Sítio do Rod é um importante campo escola de escalada localizado em Lagoa
+  Santa, MG.  Com cerca de 70 vias, oferece opções para iniciantes e veteranos, com
+  acesso fácil e rápido.
+localizacao:
+  latitude: -195686709
+  longitude: -439561783
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Marcus Vinicius de Souza
-caminho_thumbnail: imagens/capa_p0.webp
+publicar_croqui: true
+botoes:
+- uid: 9PYh4zwGeZAl7M
+  texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Guia de Escaladas SÍTIO do ROD
+        ## Minas Gerais / Brasil
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        Escalador: Rodrigo Tinoco
+        Foto: Diego Lara
+        Marcus Rufino
+- uid: En6hH15FE6DPWX
+  texto: Aviso
+  destino:
+    secao_textual:
+      conteudo: |-
+        # AVISO:
+
+        A escalada em rocha é um esporte que envolve riscos. Praticá-la implica em assumir a possibilidade de ocorrência de acidente grave ou mesmo a morte.
+
+        As informações contidas neste guia, vem para auxiliar, informar e ajudar na segurança do esporte, estas informações são destinadas a escaladores que já possuem bom nível de conhecimento das técnicas de escalada em rocha e domínio de uso dos equipamentos de segurança.
+
+        Lembrando que acidentes acontecem tanto com escaladores inexperientes quanto com os experientes, por isso é importantíssimo que todos sigam as regras de segurança do **Sítio do ROD**.
+
+        Se você ainda não sabe escalar ou escala e não domina bem as técnicas verticais de uso de equipamentos, é fundamental o acompanhamento de um instrutor de escalada profissional qualificado.
+
+        Existem cursos básicos, avançados, auto resgate, reciclagem de conhecimento das técnicas verticais e primeiros socorros.
+
+        Sua segurança é sua responsabilidade, respeite seus limites e seja prudente.
+
+        | ![blogdeescalada.com](imagens/aviso_p0.webp) |
+        | :--: |
+        | *blogdeescalada.com* |
+- uid: X9fM5E9OoSKQgA
+  texto: Créditos
+  destino:
+    secao_textual:
+      conteudo: |-
+        Copyright© 2017 Marcus Vinicius de Souza
+
+        **Desenho dos mapas:**
+        Frederico Moreira
+        Lívia Lages
+        Thiago Rodrigues
+        Marcus Vinicius
+
+        **Design:**
+        Natalia De Marco
+
+        **Textos:**
+        Marcus Vinicius
+        Paula Souza
+
+        **Revisão:**
+        Marcus Vinicius
+
+        | ![O escalador Francês **Louis Gerald** escalando a clássica **"Atretas do climb"**. Foto **Portugal Braga**](imagens/pagina_2_imagem_0.webp) |
+        | :--: |
+        | *O escalador Francês **Louis Gerald** escalando a clássica **"Atretas do climb"**. Foto **Portugal Braga*** |
+- uid: 9wSCMa5V5bcx4V
+  texto: Agradecimentos
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Agradecimentos
+
+        | ![Felipe Belisário atento na segurança enquanto Marcela Romanelli escala a via "Sublime Obsessão". Foto: Marcus "Rufino"](imagens/pagina_3_imagem_0.webp) |
+        | :--: |
+        | *Felipe Belisário atento na segurança enquanto Marcela Romanelli escala a via "Sublime Obsessão". Foto: Marcus "Rufino"* |
+
+        * André Portugal
+        * Diana Barbosa
+        * Diego Lara
+        * Felipe Belisário
+        * Frederico Moreira
+        * Frederico Gualberto
+        * Gabriel Fernandes
+        * Gustavo Vianna
+        * Luiz Francisco Fernandes
+        * Marcela Romanelli
+        * Paula Gualberto
+        * Rodrigo Gualberto
+        * Rodrigo "Tinoco"
+        * Tiago "Vá"
+- uid: LVNkAWuN1OlOp0
+  texto: A Escalada
+  destino:
+    secao_textual:
+      conteudo: |-
+        # A Escalada
+
+        | ![O Sítio do Rod é perfeito para iniciar crianças na escalada e vivências em ambientes naturais. Foto: Portugal Braga](imagens/pagina_5_imagem_0.webp) |
+        | :--: |
+        | *O Sítio do Rod é perfeito para iniciar crianças na escalada e vivências em ambientes naturais. Foto: Portugal Braga* |
+
+        Este é um esporte fascinante, bonito para se ver e incrivelmente prazeroso de se praticar.
+
+        Para muitos uma filosofia de vida, um estilo, uma devoção a este esporte que uni força e concentração, técnica e resistência, domínio de técnicas específicas e uso de equipamentos, além de proporcionar um intimo contato com a natureza.
+
+        Dividido em estilos e modalidades a escalada é pessoal, superação dos próprios limites, aliado a busca da essência deste esporte e o prazer que ele pode proporcionar.
+
+        Que possamos encontrar este fluxo e sentir está essência...
+
+        Boas escaladas...
+
+        Marcus Vinicius
+- uid: x7kOUotY0RpBOE
+  texto: Regras e Código de Conduta
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Regras e Conduta
+
+        | ![Marcus "Rufino" escalando a via "Fósseis do velho mundo", uma ótima opção para quem gosta de escalar vias com proteções móveis. Foto: Elton Soares](imagens/pagina_6_imagem_0.webp) |
+        | :--: |
+        | *Marcus "Rufino" escalando a via "Fósseis do velho mundo", uma ótima opção para quem gosta de escalar vias com proteções móveis. Foto: Elton Soares* |
+
+        ### Regras de Segurança do Sítio Do Rod:
+
+        * Muita atenção com a segurança sua e de seu parceiro
+        * É importante conferir seus equipamentos e de seu parceiro antes de começar a escalar
+        * Use Capacete
+        * Muito cuidado com Abelhas, Cobras e Aranhas
+
+        Somente pratique escalada se já tiver o domínio de uso dos equipamentos ou acompanhado por um instrutor qualificado.
+
+        ### Código de conduta do visitante:
+
+        * Respeite os animais e o ambiente a sua volta
+        * Proibido a retirada de plantas e pedras
+        * Traga seu lixo de volta
+        * É proibido o uso de aparelhos sonoros
+        * Use os banheiros do camping
+        * É necessário autorização para entrar nas Cavernas
+- uid: iOeGFNkYEKjVST
+  texto: O Sítio do Rod e Hospedagem
+  destino:
+    secao_textual:
+      conteudo: |-
+        # O Sítio do Rod:
+
+        O Sítio está Localizado na região que é considerada um dos berços da escalada esportiva em Minas Gerais. Desde a abertura de suas primeiras vias, na segunda metade da década de 90, se destaca como um importante Campo Escola de escalada na região.
+        Desde então o Sítio do Rod foi e continua sendo palco de inúmeras histórias de escaladores que por aqui passam e desfrutaram desse pequeno reduto da escalada esportiva mineira.
+
+        Fica localizado a apenas 50 km do centro de Belo Horizonte e 16 km do Aeroporto Internacional de Confins.
+        Possui hoje cerca de 70 vias de escalada entre esportivas e móveis com graduações que vão do 4° ao 10° grau, com qualidade e variedade de estilos e algumas vias se mantém secas mesmo nos dias mais chuvosos.
+        É muito fácil o acesso aos setores de escalada, são cerca de cinco minutos de caminhada do estacionamento até a base da Rocha, com isso também se torna perfeito para as Crianças terem seus primeiros contatos com a escalada e vivências em ambiente de natureza.
+
+        A proximidade com outras áreas de escalada como a Lapa do Seu Antão, as Grutas da Lapinha e do Baú e Serra do Cipó, formando assim o maior circuito de escalada em Calcário do Brasil, atraindo escaladores de todas as partes do país e do mundo inteiro.
+
+        | ![**LUGAR PRA DORMIR**](imagens/pagina_7_imagem_0.webp) |
+        | :--: |
+        | ***LUGAR PRA DORMIR*** |
+        Container Hostel & Camping
+        TEL 31. 99312-3748
+        Rua Nossa Senhora do Rosário, 333 - Lapinha - Lagoa Santa - MG
+
+        * Vestiários masculino e feminino
+        * Cozinha de uso coletivo com geladeira
+        * Churrasqueira
+        * Fogão a gás
+        * Lanchonete
+        * Cervejas artesanais
+        * Fogão a lenha
+        * Banheiros
+- uid: 7nybNF05xQYbRX
+  texto: Parque Estadual do Sumidouro
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Parque Estadual do Sumidouro
+
+        | ![Escaladores Dimitri e Bernado durante o curso básico de escalada em rocha. Foto: Marcus "Rufino"](imagens/pagina_8_imagem_0.webp) |
+        | :--: |
+        | *Escaladores Dimitri e Bernado durante o curso básico de escalada em rocha. Foto: Marcus "Rufino"* |
+
+        Caracterizado como Unidade de Proteção Integral, O Parque tem o objetivo principal de promover a preservação ambiental e cultural, possibilitando atividades de pesquisa, conservação, educação ambiental e turismo.
+
+        A unidade recebeu este nome devido a sua lagoa, que possui um ponto de drenagem das águas da bacia típica dos terrenos calcários. Trata-se de uma abertura natural para uma rede de galerias, por meio da qual um curso d'água penetra no subsolo denominado "sumidouro", termo que vem da palavra indígena "Anhanhonhacanhuva", que significa "água parada que some no buraco da terra".
+
+        **Algumas das atividades oferecidas pelo Parque:**
+
+        Visita a Gruta da Lapinha, com acompanhamento de um guia especializado, onde turistas entre crianças e adultos podem conhecer um pouco do fantástico mundo das cavernas e seus arredores, com direito a entrada no Museu Peter Lund; Circuito Lapinha; Trilha Sumidouro; Escalada; Trilha da Travessia.
+
+        Mais informações: www.pesumidouro.blogspot.com
+        Telefone: (31) 3689 8592
+- uid: xrYOAKjIwocFrx
+  texto: APA Carste Lagoa Santa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # APA Carste Lagoa Santa:
+
+        O **Sítio do Rod** fica na Lapinha em Lagoa Santa MG, que é uma das regiões brasileiras mais importantes em termos de paisagens cárstica carbonática e da história das ciências naturais do Brasil.
+
+        Nesta região foram encontrados grande quantidade de fósseis de animais extintos da megafauna como Preguiças gigantes, Tigres dentes-de-sabre, bem como vestígios de fosseis humanos, o padrão morfológico definido como Homem de Lagoa santa esta fauna extinta viveu na região nos períodos entre 13,5 a 9,5 mil anos atrás.
+
+        Grande parte destas descobertas se deve ao trabalho do naturalista dinamarquês Peter Wilhelm Lund e outros estudiosos que por aqui passaram e outros que ainda estudam sobre a região nos dias atuais.
+
+        | ![Setor G1, tem ótimas vias e boulder. Porem é necessário manter o silêncio e prestar muita atenção quanto a presença de abelhas. Foto: Jean Carlos](imagens/pagina_9_imagem_0.webp) |
+        | :--: |
+        | *Setor G1, tem ótimas vias e boulder. Porem é necessário manter o silêncio e prestar muita atenção quanto a presença de abelhas. Foto: Jean Carlos* |
+- uid: Ls5enbN1v5jD5v
+  texto: Comércio Local
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Comércio local:
+
+        * **Bar da Neri:**
+        Serve bebidas, tira gostos e almoço. Este é o bar tem mais de 20 anos e fica a 200 metros da entrada do Sítio é o mais clássico para os escaladores, onde a Senhora Neri faz questão de receber muito bem! funciona de terça a domingo das 11:00 as 22:00
+
+        * **Casa da Jacque:**
+        Oferece almoço, produtos artesanais, aluguel de cavalos, UBER. Funciona de segunda a sexta para almoço e jantar, aos fins de semana com reservas.
+        Endereço: Rua São Vicente de Paula 181
+
+        * **Mercado Caminho da Roça:** Alimentos e produtos de higiene - R. Guillermina Pereira de Freitas 830.
+        Ter a Dom. de 7:00 as 18:00
+
+        * **Restaurante Gruta da Lapinha:** Pratos a la carte - R. do Rosario 831 Ter. a Dom. 11:00 as 16:00.
+
+        * **Tocaias Bar: PF e bebidas** - R. do Engenho 35
+        Quin a Ter. de 10:00 as 20:00
+
+        * **Tele Marmitex da Adriana:** Tel. 31. 99525.8869
+        Sábados e Domingos
+
+        * **Distribuidora Hudson:** Churrasquinhos, porções e bebidas - R Gulhermina Pereira de Freitas 866
+        Ter. a Dom. de 10:00 as 22:00 Tel 31.3689.8078
+
+        * **Vila Real:** Padaria, Farmacia, Açougue e Horti Fruti
+        Av São Sebastião 1650 Seg. a Sab. de 7:00 as 19:30
+
+        | ![Escaladora **Luciana dos Anjos** na via **"Cactos Talidomida"**, esta é uma ótima opção para crianças e iniciantes. Foto: **Jean Carlos**](imagens/pagina_10_imagem_0.webp) |
+        | :--: |
+        | *Escaladora **Luciana dos Anjos** na via **"Cactos Talidomida"**, esta é uma ótima opção para crianças e iniciantes. Foto: **Jean Carlos*** |
+- uid: UQIevlK7ZL0xkM
+  texto: Telefones Úteis
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Telefones úteis:
+
+        **Telefone de emergências : 190**
+
+        **Polícia Militar de Pedro Leopoldo** - Rua Goianazes, nº 246 - Pedro Leopoldo MG - Telefone : (31) 3661-2601
+
+        **Centro Integrado de Operações da Polícia Militar Belo Horizonte** - Rua da Bahia, nº 2115 - Funcionários - Belo Horizonte MG - Telefone : (31) 3071-2554
+
+        **Corpo de Bombeiros Militar de Minas Gerais** - Avenida Amazonas, nº 3155 - Barroca - Belo Horizonte MG Telefone: (31) 3379-3641
+
+        **1º Batalhão de Operações em Desastres do Corpo de Bombeiros Comunitários** – Ribeirão das Neves MG
+        Rua Maria Das Neves Figueiredo Carlos, nº 53, Sevilha A, 1ª SEÇÃO - Telefone : (31) 3161-5040
+
+        **Hospitais 24h**
+
+        **Pronto Atendimento e Hospital Municipal de Pedro Leopoldo** - Rua Progresso, nº 985 - Centro - Pedro Leopoldo MG - Telefone : (31) 3660-2122
+
+        **Hospital João XXIII** - Avenida Prof. Alfredo Balena, nº 400 - Santa Efigênia - Belo Horizonte MG
+        Telefone: (31) 3239-9200
+
+        **Hospital Belo Horizonte** - Avenida Pres. Antônio Carlos, nº 1694 - Cachoeirinha - Belo Horizonte MG
+        Telefone: (31) 3449-7000
+
+        **Hospital Mater Dei** - Rua Mato Grosso, nº 1100 - Santo Agostinho - Belo Horizonte MG - Telefone : (31) 3292-6000
+
+        | ![**Refúgio do Salto**](imagens/pagina_11_imagem_0.webp) |
+        | :--: |
+        | ***Refúgio do Salto*** |
+        HOSPEDAGEM DE MONTANHA
+        Contato: 31 - 995141433 | Marcus "Rufino"
+        marcusbemmaisvertical@yahoo.com.br
+        refugiodosalto.com.br
+- uid: dJbYISnaFEJIfM
+  texto: Como Chegar
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Como chegar:
+
+        R. Nossa Sra. do Rosário, 333 - Lapinha, Lagoa Santa - MG.
+
+        **Distâncias:**
+        * Belo Horizonte (centro) 50 km
+        * Rio de Janeiro - 494 km
+        * São Paulo - 630 km
+        * Brasília - 710 km
+
+        **De ônibus:**
+        Saindo da Rodoviária de Belo Horizonte: Pegar o ônibus 5782 até Rodoviária de Lagoa Santa, lá linhas 3003/3004 e descer no ponto mais próximo da Igreja Nossa Sra. do Rosário, a 100m do Sítio do Rod.
+
+        **Saindo do Aeroporto:**
+        Pegar sentido Lagoa Santa, seguir para a Lapinha o Sítio está a 1 km da Gruta da Lapinha.
+
+        | ![Mapa Como Chegar](imagens/pagina_12_imagem_0.webp) |
+        | :--: |
+        | *Mapa Como Chegar* |
+- uid: tIkjbHplijPzVA
+  texto: Como usar este guia
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Como usar este guia:
+
+        * Este Guia vem com a finalidade de facilitar, informar e divulgar as vias de escalada no Sítio do Rod.
+        * Nele as vias vem divididas em circuitos de cores, cada cor corresponde a uma graduação.
+        * Traz também informações rápidas sobre o estilo da escala da via seja ela esportiva ou móvel.
+
+        **Legenda:**
+        * 4º e 5º grau: Amarelo
+        * 6º grau: Verde
+        * 7º grau: Azul
+        * 8º grau: Roxo
+        * 9º grau: Vermelho
+        * 10º grau: Preto
+        * V: Variante
+        * B: Boulders
+        * T: Travessias
+        * o: Vias Fixas
+        * +: Vias Móveis
+
+        | ![Como usar guia](imagens/como_usar_guia_p0.webp) |
+        | :--: |
+        | *Como usar guia* |
+- uid: Y0NrTIFiRzfWyv
+  texto: Contra Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        | ![Contra capa](imagens/contra_capa_p0.webp) |
+        | :--: |
+        | *Contra capa* |
+mapas_gerais:
+  conteudo:
+    mapas:
+    - caminho_imagem_mapa: imagens/pagina_14.webp
+      largura_mapa: 1679
+      altura_mapa: 1191
+      pontos_de_interesse:
+      - uid: rQmEHLrCrwEal6
+        rotulo: G3
+        retangulo:
+          x: 132
+          y: 586
+          comprimento: 189
+          largura: 153
+        id: rQmEHLrCrwEal6
+        label: G3
+      - uid: jlTYCNTlRLHANm
+        rotulo: G2
+        retangulo:
+          x: 735
+          y: 805
+          comprimento: 214
+          largura: 146
+        id: jlTYCNTlRLHANm
+        label: G2
+      - uid: tiBDYuu2U0HpcY
+        rotulo: G1
+        retangulo:
+          x: 1575
+          y: 1060
+          comprimento: 180
+          largura: 130
+        id: tiBDYuu2U0HpcY
+        label: G1
+      referencias:
+      - alvo_uid: eHmTU7FgrKO1h2
+        pontos_uids:
+        - rQmEHLrCrwEal6
+        setor: Setor G3
+        ids:
+        - rQmEHLrCrwEal6
+      - alvo_uid: lge5uD507M5WRB
+        pontos_uids:
+        - jlTYCNTlRLHANm
+        setor: Setor G2
+        ids:
+        - jlTYCNTlRLHANm
+      - alvo_uid: JQThCUNwxqH4AX
+        pontos_uids:
+        - tiBDYuu2U0HpcY
+        setor: Setor G1
+        ids:
+        - tiBDYuu2U0HpcY
+setores_ou_grupos:
+- setor:
+    conteudo:
+      uid: JQThCUNwxqH4AX
+      caminho_imagem_capa: imagens/pagina_16_imagem_0.webp
+      nome: Setor G1
+      mapas:
+      - caminho_imagem_mapa: imagens/pagina_15.webp
+        largura_mapa: 813
+        altura_mapa: 1191
+        pontos_de_interesse:
+        - uid: ptykxW7a7qg7XB
+          rotulo: '1'
+          circulo:
+            x: 524
+            y: 1149
+            raio: 13
+          id: ptykxW7a7qg7XB
+          label: '1'
+        - uid: RFEInGUBytnDeJ
+          rotulo: '2'
+          circulo:
+            x: 500
+            y: 1114
+            raio: 13
+          id: RFEInGUBytnDeJ
+          label: '2'
+        - uid: GVYZaSqUqYMVRP
+          rotulo: '3'
+          circulo:
+            x: 545
+            y: 1043
+            raio: 13
+          id: GVYZaSqUqYMVRP
+          label: '3'
+        - uid: X7Kli74r586piS
+          rotulo: '4'
+          circulo:
+            x: 572
+            y: 992
+            raio: 13
+          id: X7Kli74r586piS
+          label: '4'
+        - uid: hb1SmYJbgpROte
+          rotulo: '5'
+          circulo:
+            x: 478
+            y: 902
+            raio: 13
+          id: hb1SmYJbgpROte
+          label: '5'
+        - uid: u7tkti4nkLASRN
+          rotulo: '6'
+          circulo:
+            x: 321
+            y: 770
+            raio: 13
+          id: u7tkti4nkLASRN
+          label: '6'
+        - uid: 6iCACRtJczbBle
+          rotulo: '7'
+          circulo:
+            x: 236
+            y: 427
+            raio: 13
+          id: 6iCACRtJczbBle
+          label: '7'
+        - uid: 1p216I6L7WsfXk
+          rotulo: '8'
+          circulo:
+            x: 271
+            y: 394
+            raio: 13
+          id: 1p216I6L7WsfXk
+          label: '8'
+        - uid: bW7WbSqBrTKvv8
+          rotulo: '9'
+          circulo:
+            x: 322
+            y: 421
+            raio: 13
+          id: bW7WbSqBrTKvv8
+          label: '9'
+        - uid: JYVKRaYOaxLEDp
+          rotulo: '10'
+          circulo:
+            x: 379
+            y: 359
+            raio: 13
+          id: JYVKRaYOaxLEDp
+          label: '10'
+        - uid: 0ZJ9KagIP3J9R7
+          rotulo: '11'
+          circulo:
+            x: 394
+            y: 309
+            raio: 13
+          id: 0ZJ9KagIP3J9R7
+          label: '11'
+        - uid: qIXawlHb62HYSh
+          rotulo: '12'
+          circulo:
+            x: 415
+            y: 262
+            raio: 13
+          id: qIXawlHb62HYSh
+          label: '12'
+        - uid: BtXwhI1YbFtuv9
+          rotulo: '13'
+          circulo:
+            x: 426
+            y: 216
+            raio: 13
+          id: BtXwhI1YbFtuv9
+          label: '13'
+        - uid: nHVXxBbUU6IRKo
+          rotulo: '14'
+          circulo:
+            x: 475
+            y: 135
+            raio: 13
+          id: nHVXxBbUU6IRKo
+          label: '14'
+        referencias:
+        - alvo_uid: OCTKiJdy4PEOYW
+          pontos_uids:
+          - ptykxW7a7qg7XB
+          escalada: Mão de martelo
+          setor: Setor G1
+          ids:
+          - ptykxW7a7qg7XB
+        - alvo_uid: FjMCRvAXU0U6oZ
+          pontos_uids:
+          - RFEInGUBytnDeJ
+          escalada: Calibre 44
+          setor: Setor G1
+          ids:
+          - RFEInGUBytnDeJ
+        - alvo_uid: AAWIwSYiPEJ1wI
+          pontos_uids:
+          - GVYZaSqUqYMVRP
+          escalada: Antro dos mosquitos
+          setor: Setor G1
+          ids:
+          - GVYZaSqUqYMVRP
+        - alvo_uid: s6VUrdB017oKsO
+          pontos_uids:
+          - X7Kli74r586piS
+          escalada: Poder do silêncio
+          setor: Setor G1
+          ids:
+          - X7Kli74r586piS
+        - alvo_uid: Stl18z42g4jTzV
+          pontos_uids:
+          - hb1SmYJbgpROte
+          escalada: Não contavam com minha astucia
+          setor: Setor G1
+          ids:
+          - hb1SmYJbgpROte
+        - alvo_uid: pKMhsAzTkKgith
+          pontos_uids:
+          - u7tkti4nkLASRN
+          escalada: Terra do nunca
+          setor: Setor G1
+          ids:
+          - u7tkti4nkLASRN
+        - alvo_uid: 7fT9qRaUP4zohz
+          pontos_uids:
+          - 6iCACRtJczbBle
+          escalada: Voz apocalíptica
+          setor: Setor G1
+          ids:
+          - 6iCACRtJczbBle
+        - alvo_uid: RPrekvCkw957V7
+          pontos_uids:
+          - 1p216I6L7WsfXk
+          escalada: Vivendo no crux da larica
+          setor: Setor G1
+          ids:
+          - 1p216I6L7WsfXk
+        - alvo_uid: f96bqEmXGp4ICK
+          pontos_uids:
+          - bW7WbSqBrTKvv8
+          escalada: Capitão caverna
+          setor: Setor G1
+          ids:
+          - bW7WbSqBrTKvv8
+        - alvo_uid: FCv3yDH8sLbk7K
+          pontos_uids:
+          - JYVKRaYOaxLEDp
+          escalada: Sai do chão
+          setor: Setor G1
+          ids:
+          - JYVKRaYOaxLEDp
+        - alvo_uid: Abt28MEhC51Byp
+          pontos_uids:
+          - 0ZJ9KagIP3J9R7
+          escalada: Os pica pedra
+          setor: Setor G1
+          ids:
+          - 0ZJ9KagIP3J9R7
+        - alvo_uid: vGhIO5NFcVnq8G
+          pontos_uids:
+          - qIXawlHb62HYSh
+          escalada: O resgate dos barbarás no meio do corredor polonês
+          setor: Setor G1
+          ids:
+          - qIXawlHb62HYSh
+        - alvo_uid: ABd6krn0uFe433
+          pontos_uids:
+          - BtXwhI1YbFtuv9
+          escalada: '?'
+          setor: Setor G1
+          ids:
+          - BtXwhI1YbFtuv9
+        - alvo_uid: ABd6krn0uFe433
+          pontos_uids:
+          - nHVXxBbUU6IRKo
+          escalada: '?'
+          setor: Setor G1
+          ids:
+          - nHVXxBbUU6IRKo
+      escaladas:
+      - uid: OCTKiJdy4PEOYW
+        via_movel:
+          nome: Mão de martelo
+          dificuldade: BR_6SUP
+          quantidade_protecoes_parada: 1
+          conquistadores:
+          - Felipe Belisario
+          - Marcus "Rufino"
+          descricao: 'Friends médios e tricam #5. Crux depois do platô. 1 grampo no
+            topo.'
+      - uid: FjMCRvAXU0U6oZ
+        via_esportiva:
+          nome: Calibre 44
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Grots
+          - Marcio Macena
+          descricao: Boa opção, **atenção** com o platô.
+      - uid: AAWIwSYiPEJ1wI
+        via_esportiva:
+          nome: Antro dos mosquitos
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Ivo Ferreira
+          - Márcio Macena
+          descricao: Via curta, porem de muita movimentação.
+      - uid: s6VUrdB017oKsO
+        via_esportiva:
+          nome: Poder do silêncio
+          dificuldade: BR_7A
+          conquistadores:
+          - Grots
+          - Marcus "Rufino"
+          descricao: Boa via, bom usar stiq-clip nas 2 primeiras. **Atenção se tem
+            abelhas por perto!**
+      - uid: Stl18z42g4jTzV
+        via_esportiva:
+          nome: Não contavam com minha astucia
+          dificuldade: BR_7B
+          conquistadores:
+          - Grots
+          - Felipe Belisario
+          - Marcus "Rufino"
+          descricao: Curta, porem atraente. **Atenção se tem abelhas por perto!**
+      - uid: pKMhsAzTkKgith
+        via_esportiva:
+          nome: Terra do nunca
+          dificuldade: BR_7C
+          conquistadores:
+          - Grots
+          - Marcus "Rufino"
+          descricao: Ótima via, muito boa movimentação. **Atenção se tem abelhas por
+            perto!**
+      - uid: 7fT9qRaUP4zohz
+        via_esportiva:
+          nome: Voz apocalíptica
+          dificuldade: BR_7A
+          conquistadores:
+          - Leonardo Hoffman
+          - Rod
+          descricao: Via interditada. Abelhas!
+      - uid: RPrekvCkw957V7
+        via_esportiva:
+          nome: Vivendo no crux da larica
+          dificuldade: BR_7B
+          conquistadores:
+          - Gabriel
+          - Silvio
+          descricao: Via interditada. Abelhas!
+      - uid: f96bqEmXGp4ICK
+        via_movel:
+          nome: Capitão caverna
+          dificuldade: BR_7A
+          quantidade_protecoes_parada: 2
+          conquistadores:
+          - '"Marcelinho" Terra Zoni'
+          - Marcus "Rufino"
+          descricao: Ótima via, Peças pequenas e médias, camalot 4, top duplo P.
+      - uid: FCv3yDH8sLbk7K
+        via_esportiva:
+          nome: Sai do chão
+          dificuldade: BR_7A
+          conquistadores:
+          - Ágata
+          - Gilberto
+          descricao: Via curtinha de boa escalada, podendo fazer a saida de boulder.
+      - uid: Abt28MEhC51Byp
+        via_esportiva:
+          nome: Os pica pedra
+          dificuldade: BR_6
+          conquistadores:
+          - Ágata
+          - Gilberto
+          descricao: Boa opção.
+      - uid: vGhIO5NFcVnq8G
+        via_esportiva:
+          nome: O resgate dos barbarás no meio do corredor polonês
+          dificuldade: BR_5SUP
+          conquistadores:
+          - Grots
+          - Marcio Macena
+          descricao: Via interditada. Abelhas!
+      - uid: 2UGL7D8xOXoEC3
+        via_esportiva:
+          nome: '?'
+          dificuldade: BR_9B
+          descricao: '**Atenção se tem abelhas por perto!**'
+      - uid: ABd6krn0uFe433
+        via_esportiva:
+          nome: '?'
+          dificuldade: BR_6
+          descricao: Via inacabada. Cuidado abelhas!
+      descricao: |-
+        O setor G1 tem ótimas vias e boulder. Porem é necessário manter o silêncio e prestar muita atenção quanto a presença de abelhas.
+
+        **Boulders:**
+        Boulders clássicos entre V0 e V4.
+      precomputados:
+        total_escaladas: 14
+        total_esportivas: 12
+- setor:
+    conteudo:
+      uid: lge5uD507M5WRB
+      caminho_imagem_capa: imagens/pagina_18_imagem_0.webp
+      nome: Setor G2
+      mapas:
+      - caminho_imagem_mapa: imagens/pagina_17.webp
+        largura_mapa: 808
+        altura_mapa: 1191
+        pontos_de_interesse:
+        - uid: QmIdPfjbs80Gw3
+          rotulo: '1'
+          circulo:
+            x: 211
+            y: 825
+            raio: 13
+          id: QmIdPfjbs80Gw3
+          label: '1'
+        - uid: niU8HKFFGU2Jd0
+          rotulo: '2'
+          circulo:
+            x: 213
+            y: 786
+            raio: 13
+          id: niU8HKFFGU2Jd0
+          label: '2'
+        - uid: fn9nzknaqT7vLU
+          rotulo: '3'
+          circulo:
+            x: 202
+            y: 753
+            raio: 13
+          id: fn9nzknaqT7vLU
+          label: '3'
+        - uid: XZwd7cNMcWYXt7
+          rotulo: '4'
+          circulo:
+            x: 198
+            y: 726
+            raio: 13
+          id: XZwd7cNMcWYXt7
+          label: '4'
+        - uid: Bo3sfhkHBnn0uG
+          rotulo: '5'
+          circulo:
+            x: 372
+            y: 560
+            raio: 13
+          id: Bo3sfhkHBnn0uG
+          label: '5'
+        - uid: klKJDaUTtxRAK2
+          rotulo: '6'
+          circulo:
+            x: 431
+            y: 568
+            raio: 13
+          id: klKJDaUTtxRAK2
+          label: '6'
+        - uid: SmQDRc1qTG0m6j
+          rotulo: '7'
+          circulo:
+            x: 456
+            y: 551
+            raio: 13
+          id: SmQDRc1qTG0m6j
+          label: '7'
+        - uid: ppdabD6q7qUqUi
+          rotulo: '8'
+          circulo:
+            x: 483
+            y: 560
+            raio: 13
+          id: ppdabD6q7qUqUi
+          label: '8'
+        - uid: F1aJtvPTCNAP4G
+          rotulo: '9'
+          circulo:
+            x: 505
+            y: 581
+            raio: 13
+          id: F1aJtvPTCNAP4G
+          label: '9'
+        - uid: 4EW6c7G9TqeqTJ
+          rotulo: '10'
+          circulo:
+            x: 526
+            y: 618
+            raio: 13
+          id: 4EW6c7G9TqeqTJ
+          label: '10'
+        - uid: y8CDoFya2D8FcH
+          rotulo: '11'
+          circulo:
+            x: 555
+            y: 656
+            raio: 14
+          id: y8CDoFya2D8FcH
+          label: '11'
+        - uid: JJSFntgO9G11u6
+          rotulo: '12'
+          circulo:
+            x: 686
+            y: 580
+            raio: 13
+          id: JJSFntgO9G11u6
+          label: '12'
+        - uid: eFuwQbP4EKX1U1
+          rotulo: '13'
+          circulo:
+            x: 730
+            y: 499
+            raio: 13
+          id: eFuwQbP4EKX1U1
+          label: '13'
+        - uid: cKQKzxfwWeBQUw
+          rotulo: '14'
+          circulo:
+            x: 732
+            y: 387
+            raio: 13
+          id: cKQKzxfwWeBQUw
+          label: '14'
+        - uid: XNFf2WsehBu90T
+          rotulo: '15'
+          circulo:
+            x: 704
+            y: 305
+            raio: 13
+          id: XNFf2WsehBu90T
+          label: '15'
+        - uid: sG0WdUKWENdUZ2
+          rotulo: '16'
+          circulo:
+            x: 704
+            y: 258
+            raio: 14
+          id: sG0WdUKWENdUZ2
+          label: '16'
+        - uid: osYPsTWEb6K1NR
+          rotulo: '17'
+          circulo:
+            x: 732
+            y: 249
+            raio: 13
+          id: osYPsTWEb6K1NR
+          label: '17'
+        - uid: NohN364QNufezn
+          rotulo: '18'
+          circulo:
+            x: 787
+            y: 190
+            raio: 13
+          id: NohN364QNufezn
+          label: '18'
+        - uid: OQOpSlkXZHS3bo
+          rotulo: '19'
+          circulo:
+            x: 792
+            y: 160
+            raio: 13
+          id: OQOpSlkXZHS3bo
+          label: '19'
+        - uid: OufBWNYmKzr7uW
+          rotulo: '20'
+          circulo:
+            x: 776
+            y: 79
+            raio: 13
+          id: OufBWNYmKzr7uW
+          label: '20'
+        - uid: yhbp8mIxDZDwbA
+          rotulo: '21'
+          circulo:
+            x: 773
+            y: 30
+            raio: 13
+          id: yhbp8mIxDZDwbA
+          label: '21'
+        referencias:
+        - alvo_uid: OfEMsjmlqyCUcS
+          pontos_uids:
+          - QmIdPfjbs80Gw3
+          escalada: Pé da Gameleira
+          setor: Setor G2
+          ids:
+          - QmIdPfjbs80Gw3
+        - alvo_uid: DDulHh7vXareS0
+          pontos_uids:
+          - niU8HKFFGU2Jd0
+          escalada: Sangue bão
+          setor: Setor G2
+          ids:
+          - niU8HKFFGU2Jd0
+        - alvo_uid: sVthQOrPafxnRM
+          pontos_uids:
+          - fn9nzknaqT7vLU
+          escalada: Sedativa
+          setor: Setor G2
+          ids:
+          - fn9nzknaqT7vLU
+        - alvo_uid: ioDz0EILNSXgu1
+          pontos_uids:
+          - XZwd7cNMcWYXt7
+          escalada: Pressão da abelha (variante)
+          setor: Setor G2
+          ids:
+          - XZwd7cNMcWYXt7
+        - alvo_uid: KLsuh8RZ3FUONx
+          pontos_uids:
+          - Bo3sfhkHBnn0uG
+          escalada: Prezinho
+          setor: Setor G2
+          ids:
+          - Bo3sfhkHBnn0uG
+        - alvo_uid: OqcTCdARZIIrVo
+          pontos_uids:
+          - klKJDaUTtxRAK2
+          escalada: Super canaleta
+          setor: Setor G2
+          ids:
+          - klKJDaUTtxRAK2
+        - alvo_uid: 49EHkJKF4z5uZY
+          pontos_uids:
+          - SmQDRc1qTG0m6j
+          escalada: Cactos talidomida
+          setor: Setor G2
+          ids:
+          - SmQDRc1qTG0m6j
+        - alvo_uid: qhv0kKI6eiFiFs
+          pontos_uids:
+          - ppdabD6q7qUqUi
+          escalada: Logo sai
+          setor: Setor G2
+          ids:
+          - ppdabD6q7qUqUi
+        - alvo_uid: anxdB46ZVIXlQM
+          pontos_uids:
+          - F1aJtvPTCNAP4G
+          escalada: Cariocas
+          setor: Setor G2
+          ids:
+          - F1aJtvPTCNAP4G
+        - alvo_uid: wz3fi67AzYyAXK
+          pontos_uids:
+          - 4EW6c7G9TqeqTJ
+          escalada: Tapa na aranha
+          setor: Setor G2
+          ids:
+          - 4EW6c7G9TqeqTJ
+        - alvo_uid: wuIOHvNQg40cXT
+          pontos_uids:
+          - y8CDoFya2D8FcH
+          escalada: Titãs atônitos
+          setor: Setor G2
+          ids:
+          - y8CDoFya2D8FcH
+        - alvo_uid: kQYoMdRcHTt86X
+          pontos_uids:
+          - JJSFntgO9G11u6
+          escalada: Enganaram o cabo
+          setor: Setor G2
+          ids:
+          - JJSFntgO9G11u6
+        - alvo_uid: KlKw3sXIXE8qll
+          pontos_uids:
+          - eFuwQbP4EKX1U1
+          escalada: Urtigas
+          setor: Setor G2
+          ids:
+          - eFuwQbP4EKX1U1
+        - alvo_uid: sYAcnxiMbBA7RT
+          pontos_uids:
+          - cKQKzxfwWeBQUw
+          escalada: Atretas do climb (mapa do Brasil)
+          setor: Setor G2
+          ids:
+          - cKQKzxfwWeBQUw
+        - alvo_uid: DpDFCaGAYmeIm5
+          pontos_uids:
+          - XNFf2WsehBu90T
+          escalada: Ossos do orifício
+          setor: Setor G2
+          ids:
+          - XNFf2WsehBu90T
+        - alvo_uid: O6CLvjL2vx3MiH
+          pontos_uids:
+          - sG0WdUKWENdUZ2
+          escalada: Baião de dois
+          setor: Setor G2
+          ids:
+          - sG0WdUKWENdUZ2
+        - alvo_uid: Nl7xKy2GD1O6p6
+          pontos_uids:
+          - osYPsTWEb6K1NR
+          escalada: Entre linhas
+          setor: Setor G2
+          ids:
+          - osYPsTWEb6K1NR
+        - alvo_uid: cUBWjKVDKP0SWw
+          pontos_uids:
+          - NohN364QNufezn
+          escalada: SOS mandacaru
+          setor: Setor G2
+          ids:
+          - NohN364QNufezn
+        - alvo_uid: KHljwh9Bno85vs
+          pontos_uids:
+          - OQOpSlkXZHS3bo
+          escalada: Socorro vem de baixo
+          setor: Setor G2
+          ids:
+          - OQOpSlkXZHS3bo
+        - alvo_uid: I5yOBuXwMObxQL
+          pontos_uids:
+          - OufBWNYmKzr7uW
+          escalada: Mato queimado
+          setor: Setor G2
+          ids:
+          - OufBWNYmKzr7uW
+        - alvo_uid: N6hvfKwGBDHbG3
+          pontos_uids:
+          - yhbp8mIxDZDwbA
+          escalada: De Mariah
+          setor: Setor G2
+          ids:
+          - yhbp8mIxDZDwbA
+      escaladas:
+      - uid: OfEMsjmlqyCUcS
+        via_esportiva:
+          nome: Pé da Gameleira
+          dificuldade: BR_6
+          conquistadores:
+          - Thiago "Vá"
+          - Rodrigo "Tinoco"
+          - Rodrigo "Baiano"
+          - Pedro Alves
+          descricao: Atenção no Platô
+      - uid: DDulHh7vXareS0
+        via_esportiva:
+          nome: Sangue bão
+          dificuldade: BR_8B
+          conquistadores:
+          - Fabio Munis
+          - Helmut Becker
+          descricao: Interessante Via, com uma movimentação muito incomum.
+      - uid: sVthQOrPafxnRM
+        via_esportiva:
+          nome: Sedativa
+          dificuldade: BR_7B
+          conquistadores:
+          - Eduardo Viana
+          - Rodrigo "Tinoco"
+          descricao: Clássica, bem frequentada.
+      - uid: ioDz0EILNSXgu1
+        via_esportiva:
+          nome: Pressão da abelha (variante)
+          dificuldade: BR_7A
+          conquistadores:
+          - Thiago "Vá"
+          - Thiago "Tato"
+          - Robson Lins
+          - Pedro Alves
+          descricao: Divide a primeira chapa com a Sedativa
+      - uid: KLsuh8RZ3FUONx
+        via_movel:
+          nome: Prezinho
+          dificuldade: BR_4
+          conquistadores:
+          - Grots
+          - Marcus "Rufino"
+          descricao: Fenda em diagonal, peças medias, rapel na árvore.
+      - uid: OqcTCdARZIIrVo
+        via_movel:
+          nome: Super canaleta
+          dificuldade: BR_5
+          conquistadores:
+          - Grots
+          - Marcus "Rufino"
+          descricao: Boa pra iniciantes, Segue ligeiramente a direita da Cactos, peças
+            pequenas e medias, top duplo no final da canaleta.
+      - uid: 49EHkJKF4z5uZY
+        via_esportiva:
+          nome: Cactos talidomida
+          dificuldade: BR_4
+          conquistadores:
+          - Alexandre "Caverna"
+          - Leonardo Hoffman
+          - Rod
+          descricao: Muito frequentada, boa para iniciantes e crianças.
+      - uid: qhv0kKI6eiFiFs
+        via_esportiva:
+          nome: Logo sai
+          dificuldade: BR_5
+          descricao: Via curta de boa movimentação.
+      - uid: anxdB46ZVIXlQM
+        via_esportiva:
+          nome: Cariocas
+          dificuldade: BR_6
+          conquistadores:
+          - Escaladores Gaúchos
+          descricao: Pode ser escalada tanto pela direita ou esquerda das proteções.
+      - uid: wz3fi67AzYyAXK
+        via_esportiva:
+          nome: Tapa na aranha
+          dificuldade: BR_7A
+          conquistadores:
+          - Anderson Barbosa
+          - '"Andrezão"'
+          - Gustavo Piancastelli
+          - Felipe Belisario
+          descricao: Clássica, bem frequentada. Extensão por Felipe Belisario.
+      - uid: wuIOHvNQg40cXT
+        via_esportiva:
+          nome: Titãs atônitos
+          dificuldade: BR_8A
+          conquistadores:
+          - Gustavo Piancastelli
+          - Pedro Leite
+          descricao: Meio exposta.
+      - uid: kQYoMdRcHTt86X
+        via_esportiva:
+          nome: Enganaram o cabo
+          dificuldade: BR_5
+          conquistadores:
+          - Márcio Macena
+          - Ivo Ferreira
+          descricao: Boa opção.
+      - uid: KlKw3sXIXE8qll
+        via_esportiva:
+          nome: Urtigas
+          dificuldade: BR_5SUP
+          conquistadores:
+          - Eustáquio Macedo
+          - Waguer
+          - Rod
+          descricao: Clássica, de boa movimentação.
+      - uid: sYAcnxiMbBA7RT
+        via_esportiva:
+          nome: Atretas do climb (mapa do Brasil)
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Eustáquio Macedo
+          - Rod
+          descricao: Muito frequentada, com ótima movimentação.
+      - uid: DpDFCaGAYmeIm5
+        via_movel:
+          nome: Ossos do orifício
+          dificuldade: BR_5
+          descricao: Linda fenda que corta a parte superior da parede. Peças pequenas
+            e médias. Termina no top da "mapa". Ótima opção!
+      - uid: O6CLvjL2vx3MiH
+        via_esportiva:
+          nome: Baião de dois
+          dificuldade: BR_5
+          conquistadores:
+          - Chico
+          - Rod
+          descricao: Muito frequentada, com ótima movimentação, boa para iniciante.
+      - uid: Nl7xKy2GD1O6p6
+        via_movel:
+          nome: Entre linhas
+          dificuldade: BR_5
+          conquistadores:
+          - Gustavo Vianna
+          - Marcus "Rufino"
+          descricao: Termina no top da SOS mandacaru. Peças pequenas e médias. Boa
+            opção para iniciantes em móvel.
+      - uid: cUBWjKVDKP0SWw
+        via_esportiva:
+          nome: SOS mandacaru
+          dificuldade: BR_5
+          conquistadores:
+          - Chico
+          - Rod
+          descricao: Muito frequentada, com ótima movimentação, boa para iniciante.
+      - uid: KHljwh9Bno85vs
+        via_esportiva:
+          nome: Socorro vem de baixo
+          dificuldade: BR_5
+          conquistadores:
+          - Thiago "Vá"
+          - Thiago "Tato"
+          descricao: Boa opção para iniciantes
+      - uid: I5yOBuXwMObxQL
+        via_esportiva:
+          nome: Mato queimado
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Alexandre Queiroz
+          - Rod
+          descricao: Via curta
+      - uid: N6hvfKwGBDHbG3
+        via_esportiva:
+          nome: De Mariah
+          dificuldade: BR_5
+          conquistadores:
+          - Thiago "Vá"
+          - Thiago "Tato"
+          descricao: Via de equilibrio
+      descricao: |-
+        **Travessias:**
+        * C: Boas opções de travessias, muito legais.
+        * D: Boas opções de travessias, muito legais.
+      precomputados:
+        total_escaladas: 21
+        total_esportivas: 17
+- setor:
+    conteudo:
+      uid: eHmTU7FgrKO1h2
+      nome: Setor G3
+      mapas:
+      - caminho_imagem_mapa: imagens/pagina_19.webp
+        largura_mapa: 843
+        altura_mapa: 1191
+        pontos_de_interesse:
+        - uid: 6AngR9VUXYkLUx
+          rotulo: '1'
+          circulo:
+            x: 827
+            y: 1013
+            raio: 14
+          id: 6AngR9VUXYkLUx
+          label: '1'
+        - uid: vJN7Lu62t0B4EF
+          rotulo: '2'
+          circulo:
+            x: 652
+            y: 936
+            raio: 14
+          id: vJN7Lu62t0B4EF
+          label: '2'
+        - uid: B4WQ9i4bVAp1bC
+          rotulo: '3'
+          circulo:
+            x: 662
+            y: 907
+            raio: 13
+          id: B4WQ9i4bVAp1bC
+          label: '3'
+        - uid: 0XlAFLS5LcwrxY
+          rotulo: '4'
+          circulo:
+            x: 587
+            y: 878
+            raio: 13
+          id: 0XlAFLS5LcwrxY
+          label: '4'
+        - uid: PqodMvKGk6LkEZ
+          rotulo: '5'
+          circulo:
+            x: 591
+            y: 812
+            raio: 14
+          id: PqodMvKGk6LkEZ
+          label: '5'
+        - uid: dh9wqqQCmppGFp
+          rotulo: '6'
+          circulo:
+            x: 503
+            y: 1023
+            raio: 13
+          id: dh9wqqQCmppGFp
+          label: '6'
+        - uid: uhdaQB6PCW5ZKd
+          rotulo: '7'
+          circulo:
+            x: 498
+            y: 983
+            raio: 13
+          id: uhdaQB6PCW5ZKd
+          label: '7'
+        - uid: Jp4cebHIGLqJQ9
+          rotulo: '8'
+          circulo:
+            x: 404
+            y: 955
+            raio: 17
+          id: Jp4cebHIGLqJQ9
+          label: '8'
+        - uid: 8JIrvUbKMJPr0o
+          rotulo: '9'
+          circulo:
+            x: 450
+            y: 936
+            raio: 17
+          id: 8JIrvUbKMJPr0o
+          label: '9'
+        - uid: WUqzMehsjx6uEZ
+          rotulo: '10'
+          circulo:
+            x: 265
+            y: 600
+            raio: 13
+          id: WUqzMehsjx6uEZ
+          label: '10'
+        - uid: t37WizPLDXn3v2
+          rotulo: '11'
+          circulo:
+            x: 271
+            y: 638
+            raio: 13
+          id: t37WizPLDXn3v2
+          label: '11'
+        - uid: evShYwPR2ozz3F
+          rotulo: '12'
+          circulo:
+            x: 220
+            y: 643
+            raio: 13
+          id: evShYwPR2ozz3F
+          label: '12'
+        - uid: O2CMfKUrMBHLnD
+          rotulo: '13'
+          circulo:
+            x: 273
+            y: 667
+            raio: 13
+          id: O2CMfKUrMBHLnD
+          label: '13'
+        - uid: fAofVJomgC6Jri
+          rotulo: '14'
+          circulo:
+            x: 300
+            y: 684
+            raio: 13
+          id: fAofVJomgC6Jri
+          label: '14'
+        - uid: vNlWx6j7q8cQIv
+          rotulo: '15'
+          circulo:
+            x: 265
+            y: 542
+            raio: 13
+          id: vNlWx6j7q8cQIv
+          label: '15'
+        - uid: IGd26RWxn26k6O
+          rotulo: '16'
+          circulo:
+            x: 229
+            y: 545
+            raio: 13
+          id: IGd26RWxn26k6O
+          label: '16'
+        - uid: 5ROs2IfsBDcItT
+          rotulo: '17'
+          circulo:
+            x: 208
+            y: 579
+            raio: 13
+          id: 5ROs2IfsBDcItT
+          label: '17'
+        - uid: vtUGJfqXbXnpNU
+          rotulo: '18'
+          circulo:
+            x: 182
+            y: 557
+            raio: 13
+          id: vtUGJfqXbXnpNU
+          label: '18'
+        - uid: QyqYpXuHZ1lY1o
+          rotulo: '19'
+          circulo:
+            x: 190
+            y: 523
+            raio: 13
+          id: QyqYpXuHZ1lY1o
+          label: '19'
+        - uid: ehgeFvx16JkxOo
+          rotulo: '20'
+          circulo:
+            x: 113
+            y: 417
+            raio: 13
+          id: ehgeFvx16JkxOo
+          label: '20'
+        - uid: 78c5y2KRdqisXe
+          rotulo: '21'
+          circulo:
+            x: 86
+            y: 426
+            raio: 13
+          id: 78c5y2KRdqisXe
+          label: '21'
+        - uid: mzsuNyAneBkv3F
+          rotulo: '22'
+          circulo:
+            x: 260
+            y: 475
+            raio: 13
+          id: mzsuNyAneBkv3F
+          label: '22'
+        - uid: 6ftfCW2idzFWrc
+          rotulo: '23'
+          circulo:
+            x: 188
+            y: 348
+            raio: 13
+          id: 6ftfCW2idzFWrc
+          label: '23'
+        - uid: lrJrCDpgaJsVFu
+          rotulo: '24'
+          circulo:
+            x: 146
+            y: 343
+            raio: 13
+          id: lrJrCDpgaJsVFu
+          label: '24'
+        - uid: eLFYB4uYP2G6kX
+          rotulo: '25'
+          circulo:
+            x: 440
+            y: 566
+            raio: 13
+          id: eLFYB4uYP2G6kX
+          label: '25'
+        - uid: WzdmLp1qmF0mHg
+          rotulo: '26'
+          circulo:
+            x: 409
+            y: 550
+            raio: 13
+          id: WzdmLp1qmF0mHg
+          label: '26'
+        - uid: g7H93BolFVwtHo
+          rotulo: '27'
+          circulo:
+            x: 377
+            y: 526
+            raio: 13
+          id: g7H93BolFVwtHo
+          label: '27'
+        - uid: j6VtForjbcvmDU
+          rotulo: '28'
+          circulo:
+            x: 412
+            y: 479
+            raio: 13
+          id: j6VtForjbcvmDU
+          label: '28'
+        - uid: rxdJC09j0C1r9E
+          rotulo: '29'
+          circulo:
+            x: 404
+            y: 447
+            raio: 13
+          id: rxdJC09j0C1r9E
+          label: '29'
+        - uid: bhD549s0ezfREs
+          rotulo: '30'
+          circulo:
+            x: 432
+            y: 425
+            raio: 13
+          id: bhD549s0ezfREs
+          label: '30'
+        - uid: nQbRlg6mnEXoZL
+          rotulo: '31'
+          circulo:
+            x: 414
+            y: 392
+            raio: 13
+          id: nQbRlg6mnEXoZL
+          label: '31'
+        - uid: H7QI5X3hGDHGJz
+          rotulo: '32'
+          circulo:
+            x: 452
+            y: 385
+            raio: 13
+          id: H7QI5X3hGDHGJz
+          label: '32'
+        - uid: S0w9pd3ygFZTGb
+          rotulo: '33'
+          circulo:
+            x: 450
+            y: 357
+            raio: 13
+          id: S0w9pd3ygFZTGb
+          label: '33'
+        - uid: C6is4p5FVWkIA8
+          rotulo: '34'
+          circulo:
+            x: 417
+            y: 324
+            raio: 13
+          id: C6is4p5FVWkIA8
+          label: '34'
+        - uid: hMDB4QMV0XKfBz
+          rotulo: '35'
+          circulo:
+            x: 304
+            y: 226
+            raio: 13
+          id: hMDB4QMV0XKfBz
+          label: '35'
+        - uid: FAVkvA1rHkIba8
+          rotulo: '36'
+          circulo:
+            x: 304
+            y: 174
+            raio: 13
+          id: FAVkvA1rHkIba8
+          label: '36'
+        - uid: LWpDGtz4qazvpg
+          rotulo: '37'
+          circulo:
+            x: 275
+            y: 180
+            raio: 13
+          id: LWpDGtz4qazvpg
+          label: '37'
+        - uid: PmpQM2NKQ6Xrc6
+          rotulo: '38'
+          circulo:
+            x: 49
+            y: 129
+            raio: 13
+          id: PmpQM2NKQ6Xrc6
+          label: '38'
+        - uid: 3l3CwX0h18qJBm
+          rotulo: '39'
+          circulo:
+            x: 81
+            y: 130
+            raio: 13
+          id: 3l3CwX0h18qJBm
+          label: '39'
+        - uid: vSsRIr3ZfQ4U65
+          rotulo: '40'
+          circulo:
+            x: 86
+            y: 87
+            raio: 13
+          id: vSsRIr3ZfQ4U65
+          label: '40'
+        - uid: dE9KFbJWJqeOMh
+          rotulo: '41'
+          circulo:
+            x: 85
+            y: 57
+            raio: 13
+          id: dE9KFbJWJqeOMh
+          label: '41'
+        - uid: 69AOa1swYqQk7R
+          rotulo: '42'
+          circulo:
+            x: 154
+            y: 61
+            raio: 13
+          id: 69AOa1swYqQk7R
+          label: '42'
+        - uid: XCag8d52J1B5Fj
+          rotulo: '43'
+          circulo:
+            x: 324
+            y: 113
+            raio: 13
+          id: XCag8d52J1B5Fj
+          label: '43'
+        - uid: QZgsd1iCWd1kPw
+          rotulo: '44'
+          circulo:
+            x: 505
+            y: 74
+            raio: 13
+          id: QZgsd1iCWd1kPw
+          label: '44'
+        - uid: 3Ad0FgyZ7ZBz7x
+          rotulo: '45'
+          circulo:
+            x: 651
+            y: 203
+            raio: 13
+          id: 3Ad0FgyZ7ZBz7x
+          label: '45'
+        - uid: VgKF7wCRln5I8r
+          rotulo: '46'
+          circulo:
+            x: 668
+            y: 58
+            raio: 13
+          id: VgKF7wCRln5I8r
+          label: '46'
+        - uid: dPFVZVC8Bxq6CU
+          rotulo: '47'
+          circulo:
+            x: 705
+            y: 58
+            raio: 13
+          id: dPFVZVC8Bxq6CU
+          label: '47'
+        referencias:
+        - alvo_uid: kCmvzGsc9vclWr
+          pontos_uids:
+          - 6AngR9VUXYkLUx
+          escalada: Quem manda aqui sou Eu "Eterosapiens"
+          setor: Setor G3
+          ids:
+          - 6AngR9VUXYkLUx
+        - alvo_uid: jcTf8bMTQSzdRI
+          pontos_uids:
+          - vJN7Lu62t0B4EF
+          escalada: Poder paralelos
+          setor: Setor G3
+          ids:
+          - vJN7Lu62t0B4EF
+        - alvo_uid: oPR3AQpEM2qAtk
+          pontos_uids:
+          - B4WQ9i4bVAp1bC
+          escalada: Pra você
+          setor: Setor G3
+          ids:
+          - B4WQ9i4bVAp1bC
+        - alvo_uid: 8nz9fG1i2lvlHl
+          pontos_uids:
+          - 0XlAFLS5LcwrxY
+          escalada: 100 limites
+          setor: Setor G3
+          ids:
+          - 0XlAFLS5LcwrxY
+        - alvo_uid: pb0AZAzfCwQL0S
+          pontos_uids:
+          - PqodMvKGk6LkEZ
+          escalada: Mentira não faz
+          setor: Setor G3
+          ids:
+          - PqodMvKGk6LkEZ
+        - alvo_uid: hlYDTl2RiGslzC
+          pontos_uids:
+          - dh9wqqQCmppGFp
+          escalada: Elvira a rainha das trevas
+          setor: Setor G3
+          ids:
+          - dh9wqqQCmppGFp
+        - alvo_uid: a9sOswMwnTVNXu
+          pontos_uids:
+          - uhdaQB6PCW5ZKd
+          escalada: Pescoço de peixe
+          setor: Setor G3
+          ids:
+          - uhdaQB6PCW5ZKd
+        - alvo_uid: TASmZRqlj39ndT
+          pontos_uids:
+          - Jp4cebHIGLqJQ9
+          escalada: Lá fora chove, aqui dentro só pinga
+          setor: Setor G3
+          ids:
+          - Jp4cebHIGLqJQ9
+        - alvo_uid: kQiXMWkmVpgdrB
+          pontos_uids:
+          - 8JIrvUbKMJPr0o
+          escalada: Climb in the rain
+          setor: Setor G3
+          ids:
+          - 8JIrvUbKMJPr0o
+        - alvo_uid: riZGNVTlHJpLyg
+          pontos_uids:
+          - WUqzMehsjx6uEZ
+          escalada: Invasão de privacidade
+          setor: Setor G3
+          ids:
+          - WUqzMehsjx6uEZ
+        - alvo_uid: 4UVLL2SGgFmJ0A
+          pontos_uids:
+          - t37WizPLDXn3v2
+          escalada: El paseo
+          setor: Setor G3
+          ids:
+          - t37WizPLDXn3v2
+        - alvo_uid: VHpfhs8NHBGw1v
+          pontos_uids:
+          - evShYwPR2ozz3F
+          escalada: Dinamicuzão
+          setor: Setor G3
+          ids:
+          - evShYwPR2ozz3F
+        - alvo_uid: TwXskHCUe8KvMm
+          pontos_uids:
+          - O2CMfKUrMBHLnD
+          escalada: Catapulta
+          setor: Setor G3
+          ids:
+          - O2CMfKUrMBHLnD
+        - alvo_uid: mvch2fD1K5KCmf
+          pontos_uids:
+          - fAofVJomgC6Jri
+          escalada: Rodilar
+          setor: Setor G3
+          ids:
+          - fAofVJomgC6Jri
+        - alvo_uid: zDk3xEIjB9snXQ
+          pontos_uids:
+          - vNlWx6j7q8cQIv
+          escalada: Fósseis do velho mundo
+          setor: Setor G3
+          ids:
+          - vNlWx6j7q8cQIv
+        - alvo_uid: gpZmZWq400vUe2
+          pontos_uids:
+          - IGd26RWxn26k6O
+          escalada: Querendo velho mundo
+          setor: Setor G3
+          ids:
+          - IGd26RWxn26k6O
+        - alvo_uid: 3jAC5cfhd35TRz
+          pontos_uids:
+          - 5ROs2IfsBDcItT
+          escalada: Sem querer querendo
+          setor: Setor G3
+          ids:
+          - 5ROs2IfsBDcItT
+        - alvo_uid: Y24nN8xmfRIdyk
+          pontos_uids:
+          - vtUGJfqXbXnpNU
+          escalada: Segunda sem lei
+          setor: Setor G3
+          ids:
+          - vtUGJfqXbXnpNU
+        - alvo_uid: Ul4jHQNWsBbTOS
+          pontos_uids:
+          - QyqYpXuHZ1lY1o
+          escalada: Quinta desordeira
+          setor: Setor G3
+          ids:
+          - QyqYpXuHZ1lY1o
+        - alvo_uid: ZfLVIc0yOQIlox
+          pontos_uids:
+          - ehgeFvx16JkxOo
+          escalada: Decapitados
+          setor: Setor G3
+          ids:
+          - ehgeFvx16JkxOo
+        - alvo_uid: wXaHsI7pxZ2nsF
+          pontos_uids:
+          - 78c5y2KRdqisXe
+          escalada: Já tá lá
+          setor: Setor G3
+          ids:
+          - 78c5y2KRdqisXe
+        - alvo_uid: hIsCTCc8nlGpG6
+          pontos_uids:
+          - mzsuNyAneBkv3F
+          escalada: Tente outra vez
+          setor: Setor G3
+          ids:
+          - mzsuNyAneBkv3F
+        - alvo_uid: UNirvrxDGNXKaF
+          pontos_uids:
+          - 6ftfCW2idzFWrc
+          escalada: A troca
+          setor: Setor G3
+          ids:
+          - 6ftfCW2idzFWrc
+        - alvo_uid: aWoDk4WJmMfOGQ
+          pontos_uids:
+          - lrJrCDpgaJsVFu
+          escalada: No mato com os cachorros
+          setor: Setor G3
+          ids:
+          - lrJrCDpgaJsVFu
+        - alvo_uid: mXLdsMtoJaNGgM
+          pontos_uids:
+          - eLFYB4uYP2G6kX
+          escalada: Secuzinho
+          setor: Setor G3
+          ids:
+          - eLFYB4uYP2G6kX
+        - alvo_uid: QfxHLbP8enlmjP
+          pontos_uids:
+          - WzdmLp1qmF0mHg
+          escalada: Sublime obsessão
+          setor: Setor G3
+          ids:
+          - WzdmLp1qmF0mHg
+        - alvo_uid: Y7ogpbrEfN5SDZ
+          pontos_uids:
+          - g7H93BolFVwtHo
+          escalada: Não guenta senta
+          setor: Setor G3
+          ids:
+          - g7H93BolFVwtHo
+        - alvo_uid: Jrk4GhgmwbHxph
+          pontos_uids:
+          - j6VtForjbcvmDU
+          escalada: Despertar da curriola
+          setor: Setor G3
+          ids:
+          - j6VtForjbcvmDU
+        - alvo_uid: igt0m7ZsV6rRh3
+          pontos_uids:
+          - rxdJC09j0C1r9E
+          escalada: Variante
+          setor: Setor G3
+          ids:
+          - rxdJC09j0C1r9E
+        - alvo_uid: phZGZQ88jJIPU3
+          pontos_uids:
+          - bhD549s0ezfREs
+          escalada: Um dia depois de amanhã
+          setor: Setor G3
+          ids:
+          - bhD549s0ezfREs
+        - alvo_uid: m28nBrsBUK99aP
+          pontos_uids:
+          - nQbRlg6mnEXoZL
+          escalada: Prakaramba
+          setor: Setor G3
+          ids:
+          - nQbRlg6mnEXoZL
+        - alvo_uid: 7gTRexxZCkE7NV
+          pontos_uids:
+          - H7QI5X3hGDHGJz
+          escalada: Estilo junkie
+          setor: Setor G3
+          ids:
+          - H7QI5X3hGDHGJz
+        - alvo_uid: rJMPyYaNb5xKlc
+          pontos_uids:
+          - S0w9pd3ygFZTGb
+          escalada: Escalão Hilário
+          setor: Setor G3
+          ids:
+          - S0w9pd3ygFZTGb
+        - alvo_uid: nP301ZzemueFY4
+          pontos_uids:
+          - C6is4p5FVWkIA8
+          escalada: Missão impossível
+          setor: Setor G3
+          ids:
+          - C6is4p5FVWkIA8
+        - alvo_uid: IFcwEEy1ZZuKS3
+          pontos_uids:
+          - hMDB4QMV0XKfBz
+          escalada: Bode negro
+          setor: Setor G3
+          ids:
+          - hMDB4QMV0XKfBz
+        - alvo_uid: tUnoeSk1oPFe02
+          pontos_uids:
+          - FAVkvA1rHkIba8
+          escalada: V da via
+          setor: Setor G3
+          ids:
+          - FAVkvA1rHkIba8
+        - alvo_uid: IEAibl84wLzVJB
+          pontos_uids:
+          - LWpDGtz4qazvpg
+          escalada: Até que enfim
+          setor: Setor G3
+          ids:
+          - LWpDGtz4qazvpg
+        - alvo_uid: aaO9oUr9Rro5Zh
+          pontos_uids:
+          - PmpQM2NKQ6Xrc6
+          escalada: Noiados do maguina
+          setor: Setor G3
+          ids:
+          - PmpQM2NKQ6Xrc6
+        - alvo_uid: EEpet2HVBn69jA
+          pontos_uids:
+          - 3l3CwX0h18qJBm
+          escalada: Da Cuca Lelé (variante)
+          setor: Setor G3
+          ids:
+          - 3l3CwX0h18qJBm
+        - alvo_uid: TaZQFKayl8mAeP
+          pontos_uids:
+          - vSsRIr3ZfQ4U65
+          escalada: Deus dos quatro anos
+          setor: Setor G3
+          ids:
+          - vSsRIr3ZfQ4U65
+        - alvo_uid: HllGw2msTGMj1N
+          pontos_uids:
+          - dE9KFbJWJqeOMh
+          escalada: Gaibous in the laibous
+          setor: Setor G3
+          ids:
+          - dE9KFbJWJqeOMh
+        - alvo_uid: lRkli5XRyIMCGk
+          pontos_uids:
+          - 69AOa1swYqQk7R
+          escalada: Power katronca
+          setor: Setor G3
+          ids:
+          - 69AOa1swYqQk7R
+        - alvo_uid: TlRQFwUmzTUKk4
+          pontos_uids:
+          - XCag8d52J1B5Fj
+          escalada: Muito punk
+          setor: Setor G3
+          ids:
+          - XCag8d52J1B5Fj
+        - alvo_uid: KihNxnY9ICSBIi
+          pontos_uids:
+          - QZgsd1iCWd1kPw
+          escalada: Demolição
+          setor: Setor G3
+          ids:
+          - QZgsd1iCWd1kPw
+        - alvo_uid: mEOGgFtzxODOuN
+          pontos_uids:
+          - 3Ad0FgyZ7ZBz7x
+          escalada: Big Wall do Salim
+          setor: Setor G3
+          ids:
+          - 3Ad0FgyZ7ZBz7x
+        - alvo_uid: VPpf4y493PsUF3
+          pontos_uids:
+          - VgKF7wCRln5I8r
+          escalada: Patati Patata
+          setor: Setor G3
+          ids:
+          - VgKF7wCRln5I8r
+        - alvo_uid: V7jBsQsEgKctEy
+          pontos_uids:
+          - fAofVJomgC6Jri
+          escalada: Dinamicuzão em Rodlá
+          setor: Setor G3
+          ids:
+          - fAofVJomgC6Jri
+        - alvo_uid: H3QghtOqkjRIfh
+          pontos_uids:
+          - O2CMfKUrMBHLnD
+          escalada: Dinamicuzão em catapulta
+          setor: Setor G3
+          ids:
+          - O2CMfKUrMBHLnD
+        - alvo_uid: G2a7URYoDebtVu
+          pontos_uids:
+          - evShYwPR2ozz3F
+          escalada: Dinamicuzão em El paseo
+          setor: Setor G3
+          ids:
+          - evShYwPR2ozz3F
+        - alvo_uid: Dpr13udQb9RUxa
+          pontos_uids:
+          - t37WizPLDXn3v2
+          escalada: El paseo em Dinamicuzão
+          setor: Setor G3
+          ids:
+          - t37WizPLDXn3v2
+      escaladas:
+      - uid: kCmvzGsc9vclWr
+        via_esportiva:
+          nome: Quem manda aqui sou Eu "Eterosapiens"
+          dificuldade: BR_10B
+          conquistadores:
+          - Gustavo Piancastelli
+          - Pêpe Ceará
+          - Gustavo Veiga
+          - Felipe Belisário
+          descricao: Uma das mais duras
+      - uid: jcTf8bMTQSzdRI
+        via_esportiva:
+          nome: Poder paralelos
+          dificuldade: BR_10C
+          conquistadores:
+          - Felipe Belisário
+          - Marcela Romanelli
+          descricao: Em uma linha magnifica que corta a parte mais negativa da parede
+            é a mais bonita e também a mais difícil do Sítio.
+      - uid: oPR3AQpEM2qAtk
+        via_esportiva:
+          nome: Pra você
+          dificuldade: BR_8C
+          conquistadores:
+          - Luiz Munrhá
+          - Michael
+          descricao: Via curta porem de muita movimentação com um boulder na saída.
+      - uid: 8nz9fG1i2lvlHl
+        via_esportiva:
+          nome: 100 limites
+          dificuldade: BR_7B
+          conquistadores:
+          - Igor
+          - Natália
+          descricao: Via curta porem de muita movimentação.
+      - uid: pb0AZAzfCwQL0S
+        via_esportiva:
+          nome: Mentira não faz
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Marius Bagnati
+          - escaladores do Sul
+          descricao: Chaminé no teto. Via bem diferente e necessário que um segundo
+            escale limpando as costuras.
+      - uid: hlYDTl2RiGslzC
+        via_esportiva:
+          nome: Elvira a rainha das trevas
+          dificuldade: BR_7C
+          conquistadores:
+          - Emerson Corradi
+          - Gustavo Piancastelli
+          descricao: Via curtinha, quase um boulder.
+      - uid: a9sOswMwnTVNXu
+        via_esportiva:
+          nome: Pescoço de peixe
+          dificuldade: BR_7C
+          conquistadores:
+          - Wilson Novaes
+          - Ivo
+          descricao: Via curtinha que mistura força e técnica de encaixe.
+      - uid: TASmZRqlj39ndT
+        via_esportiva:
+          nome: Lá fora chove, aqui dentro só pinga
+          dificuldade: BR_5SUP
+          conquistadores:
+          - Thiago "Vá"
+          - Rodrigo "Tinoco"
+          - Thiago "Tato"
+          - Adraiano "Beckler"
+          descricao: Atenção com as abelhas
+      - uid: kQiXMWkmVpgdrB
+        via_esportiva:
+          nome: Climb in the rain
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Gustavo Piancastelli
+          descricao: Até o mosquetão.
+      - uid: riZGNVTlHJpLyg
+        via_esportiva:
+          nome: Invasão de privacidade
+          dificuldade: BR_8C
+          conquistadores:
+          - Felipe Belisario
+          - Marcus "Rufino"
+          - Paulo "Exu"
+          descricao: Boulder na saída.
+      - uid: 4UVLL2SGgFmJ0A
+        via_esportiva:
+          nome: El paseo
+          dificuldade: BR_7B
+          conquistadores:
+          - André Viana
+          - Cláudia Ferreira
+          descricao: Clássica !!! dos sétimos o mais bonito...
+      - uid: VHpfhs8NHBGw1v
+        via_esportiva:
+          nome: Dinamicuzão
+          dificuldade: BR_8B
+          descricao: Clássica, muito técnica e equilíbrio, linda via.
+      - uid: TwXskHCUe8KvMm
+        via_esportiva:
+          nome: Catapulta
+          dificuldade: BR_9C
+          conquistadores:
+          - Alexandre "Fei"
+          - Felipe Belisario
+          - Marcus "Rufino"
+          descricao: Via muito incrível, com um super Bote e um boulder no teto final.
+      - uid: mvch2fD1K5KCmf
+        via_esportiva:
+          nome: Rodilar
+          dificuldade: BR_9A
+          conquistadores:
+          - Alexandre "Fei"
+          - Felipe Belisario
+          - Marcus "Rufino"
+          descricao: Linda via, saída pela Catapulta, vai pra direita e depois pra
+            cima.
+      - uid: V7jBsQsEgKctEy
+        via_esportiva:
+          nome: Dinamicuzão em Rodlá
+          dificuldade: BR_8A
+          conquistadores:
+          - Felipe Belisario
+          - Marcus "Rufino"
+          descricao: Variante muito bacana, para desmontar e preciso desescalar até
+            uma parada abaixo ou o segundo subir limpando.
+      - uid: H3QghtOqkjRIfh
+        via_esportiva:
+          nome: Dinamicuzão em catapulta
+          dificuldade: BR_9A
+          conquistadores:
+          - Felipe Belisario
+          - Marcus "Rufino"
+          descricao: A Partir da quarta proteção, entra da Catapulta.
+      - uid: G2a7URYoDebtVu
+        via_esportiva:
+          nome: Dinamicuzão em El paseo
+          dificuldade: BR_8A
+          conquistadores:
+          - Felipe Belisario
+          - Marcus "Rufino"
+          descricao: A partir da quarta proteção, entra na El paseo.
+      - uid: Dpr13udQb9RUxa
+        via_esportiva:
+          nome: El paseo em Dinamicuzão
+          dificuldade: BR_8A
+          conquistadores:
+          - Felipe Belisario
+          - Marcus "Rufino"
+          descricao: A partir da quarta proteção, entra na Dinamicuzão.
+      - uid: zDk3xEIjB9snXQ
+        via_movel:
+          nome: Fósseis do velho mundo
+          dificuldade: BR_7B
+          conquistadores:
+          - Andre Coutinho
+          - Eduardo Viana
+          descricao: Linda via em fenda. Um jogo completo de friends Ótima opção!
+      - uid: gpZmZWq400vUe2
+        via_esportiva:
+          nome: Querendo velho mundo
+          dificuldade: BR_7C
+          conquistadores:
+          - Aloizio Carvalho
+          descricao: Boa via, com passadas de equilíbrio e muita movimentação.
+      - uid: 3jAC5cfhd35TRz
+        via_esportiva:
+          nome: Sem querer querendo
+          dificuldade: BR_7A
+          conquistadores:
+          - Juan Kemper
+          - Pedro Assis
+          - Yan Ouriques
+          descricao: Clássica, bem completa com um boulder na saida, lances técnicos
+            e de equilíbrio.
+      - uid: Y24nN8xmfRIdyk
+        via_esportiva:
+          nome: Segunda sem lei
+          dificuldade: BR_7C
+          conquistadores:
+          - Thiago "Vá"
+          - GROTS
+      - uid: Ul4jHQNWsBbTOS
+        via_movel:
+          nome: Quinta desordeira
+          dificuldade: BR_6
+          conquistadores:
+          - Andre Coutinho
+          - Vinicius de Assis
+          - Daniel Mariano
+          descricao: 1ª e 3ª proteções feitas com fitas em pontes de pedra, com um
+            crux muito bacana.
+      - uid: ZfLVIc0yOQIlox
+        via_esportiva:
+          nome: Decapitados
+          dificuldade: BR_8C
+          conquistadores:
+          - Aloizio Carvalho
+          - Gustavo Piancastelli
+          - Neuber Tadeu
+          descricao: Boa via, saída boulderistica com um crux depois meio esticado.
+      - uid: wXaHsI7pxZ2nsF
+        via_esportiva:
+          nome: Já tá lá
+          dificuldade: BR_7A
+          conquistadores:
+          - Anderson Barbosa
+          - André Coutinho
+          descricao: Boa pedida, via curta levemente negativa com boas agarrras.
+      - uid: hIsCTCc8nlGpG6
+        via_esportiva:
+          nome: Tente outra vez
+          dificuldade: BR_7A
+          conquistadores:
+          - Edgardo Abreu
+          - Juliano Profeta
+          - Ricardo Leal
+          descricao: Muito frequentada.
+      - uid: UNirvrxDGNXKaF
+        via_esportiva:
+          nome: A troca
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Vinicios Barbosa
+          descricao: Clássica, de ótima movimentação.
+      - uid: aWoDk4WJmMfOGQ
+        via_esportiva:
+          nome: No mato com os cachorros
+          dificuldade: BR_6SUP
+          descricao: Via bem legal, escorregadia...
+      - uid: mXLdsMtoJaNGgM
+        via_esportiva:
+          nome: Secuzinho
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Rod
+          - Maximos
+          descricao: Boa opção
+      - uid: QfxHLbP8enlmjP
+        via_esportiva:
+          nome: Sublime obsessão
+          dificuldade: BR_8B
+          conquistadores:
+          - Marcelo Braga
+          descricao: Via bem boulderistica curta e grossa.
+      - uid: Y7ogpbrEfN5SDZ
+        via_esportiva:
+          nome: Não guenta senta
+          dificuldade: BR_6SUP
+          conquistadores:
+          - Aloísio Carvalho
+          descricao: Boa opção!
+      - uid: Jrk4GhgmwbHxph
+        via_esportiva:
+          nome: Despertar da curriola
+          dificuldade: BR_5
+          conquistadores:
+          - Leonardo Hoffman
+          - Rod
+          descricao: Bem frequentada. Boa para iniciantes!
+      - uid: igt0m7ZsV6rRh3
+        via_movel:
+          nome: Variante
+          dificuldade: BR_6
+          descricao: Peças médias. Top na Despertar da curriola.
+      - uid: phZGZQ88jJIPU3
+        via_movel:
+          nome: Um dia depois de amanhã
+          dificuldade: BR_4
+          conquistadores:
+          - '"Marcelinho" Terra Zoni'
+          - Marcus "Rufino"
+          descricao: Peças medias, proteções de fitas. Boa opção para o fim do dia.
+            Top em árvore no cume. Melhor o segundo subir de top limpando.
+      - uid: m28nBrsBUK99aP
+        via_esportiva:
+          nome: Prakaramba
+          dificuldade: BR_7B
+          conquistadores:
+          - Grots
+          - Marcus "Rufino"
+          descricao: 'Via bem bacana de boa movimentação. Nota: escalador abrindo
+            o pé na parede do lado o grau cai para 6sup.'
+      - uid: 7gTRexxZCkE7NV
+        via_movel:
+          nome: Estilo junkie
+          dificuldade: BR_7A
+          conquistadores:
+          - Gustavo Piancastelli
+          - Vinicius
+          descricao: Via interessante, porem pouco frequentada, atenção top desconfortável.
+      - uid: rJMPyYaNb5xKlc
+        via_esportiva:
+          nome: Escalão Hilário
+          dificuldade: BR_5
+          conquistadores:
+          - Chico
+          descricao: Boa opção para iniciantes
+      - uid: nP301ZzemueFY4
+        via_esportiva:
+          nome: Missão impossível
+          dificuldade: BR_7C
+          conquistadores:
+          - Alexandre Fonseca
+          descricao: Crux com uma agarra que machuca!
+      - uid: IFcwEEy1ZZuKS3
+        via_esportiva:
+          nome: Bode negro
+          dificuldade: BR_5SUP
+          conquistadores:
+          - Leonardo Hoffman
+          - Rod
+          descricao: Bem frequentada, curtinha, negativa de boas agarrras.
+      - uid: tUnoeSk1oPFe02
+        via_esportiva:
+          nome: V da via
+          dificuldade: BR_7C
+          conquistadores:
+          - Ágata
+          - Gilberto
+          - Geraldo "Araxá"
+          - Marcus "Rufino"
+          descricao: Tem duas opções de escalada, subir até terceira proteção em chaminé
+            (5sup), ou pela parede (7c). Neste caso fica exposto, tenha atenção com
+            um bloco inseguro perto da saída.
+      - uid: IEAibl84wLzVJB
+        via_esportiva:
+          nome: Até que enfim
+          dificuldade: BR_7A
+          conquistadores:
+          - Thiago "Vá"
+          - Thiago "Tato"
+          - Joviney Medeiros
+          descricao: Boa opção
+      - uid: aaO9oUr9Rro5Zh
+        via_esportiva:
+          nome: Noiados do maguina
+          dificuldade: BR_7A
+          conquistadores:
+          - Thiago "Vá"
+          - Thiago "Tato"
+          - Antonio
+          descricao: Boa opção
+      - uid: EEpet2HVBn69jA
+        via_esportiva:
+          nome: Da Cuca Lelé (variante)
+          dificuldade: BR_7A
+          conquistadores:
+          - Arthur Garcia
+          descricao: Começa na 3º proteção da "Noiados do Maguina"
+      - uid: TaZQFKayl8mAeP
+        via_esportiva:
+          nome: Deus dos quatro anos
+          dificuldade: BR_7A
+          conquistadores:
+          - Vinicius Barbosa
+          descricao: Boa opção, fica meio escondida, a saída a direita da Gaibous.
+      - uid: HllGw2msTGMj1N
+        via_esportiva:
+          nome: Gaibous in the laibous
+          dificuldade: BR_7B
+          conquistadores:
+          - Escaladores gauchos
+          descricao: Clássica, negativa com boas agarrras.
+      - uid: lRkli5XRyIMCGk
+        via_esportiva:
+          nome: Power katronca
+          dificuldade: BR_8B
+          conquistadores:
+          - Marius Bagnati
+          descricao: Boulderistica!
+      - uid: TlRQFwUmzTUKk4
+        via_esportiva:
+          nome: Muito punk
+          dificuldade: BR_9A
+          conquistadores:
+          - Gilberto
+          - Agata
+          descricao: Curta e grossa!
+      - uid: KihNxnY9ICSBIi
+        via_esportiva:
+          nome: Demolição
+          dificuldade: BR_6
+          conquistadores:
+          - Diogo
+          - Galbi
+          - Felipe Belisario
+          descricao: Fica pouco escondida mas é muito boa opção.
+      - uid: mEOGgFtzxODOuN
+        via_esportiva:
+          nome: Big Wall do Salim
+          dificuldade: BR_3
+          conquistadores:
+          - Daniel "Salim"
+          descricao: Via de curso.
+      - uid: VPpf4y493PsUF3
+        via_esportiva:
+          nome: Patati Patata
+          dificuldade: BR_4
+          conquistadores:
+          - Thiago "Vá"
+          - GROTS
+          descricao: Boa para iniciantes
+      descricao: |-
+        O setor G3 é o maior setor do Sítio do Rod, com vias que variam do 3º ao 10º grau.
+
+        **Boulders e travessias:**
+        * Boulders e travessias nas colunas desse setor.
+        * Boulder tetinho: V3 a V8.
+      precomputados:
+        total_escaladas: 50
+        total_esportivas: 45
 revisado_manualmente: true
+revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  conteudo:
+    latitude_referencia_e7: -195686709
+    longitude_referencia_e7: -439561783
+    nos:
+    - no_osm_id: '29403945'
+      latitude_e7: -199243873
+      longitude_e7: -439836912
+      distancia_metros: 52330
+      na_borda: false
+      duracao_minutos: 70
+    - no_osm_id: '29404289'
+      latitude_e7: -208257638
+      longitude_e7: -438092248
+      distancia_metros: 165390
+      na_borda: false
+      duracao_minutos: 220
+    - no_osm_id: '29850039'
+      latitude_e7: -199589029
+      longitude_e7: -439431003
+      distancia_metros: 53664
+      na_borda: false
+      duracao_minutos: 74
+    - no_osm_id: '31918749'
+      latitude_e7: -198949760
+      longitude_e7: -436718908
+      distancia_metros: 81911
+      na_borda: false
+      duracao_minutos: 121
+    - no_osm_id: '31918875'
+      latitude_e7: -198145344
+      longitude_e7: -436726378
+      distancia_metros: 69073
+      na_borda: false
+      duracao_minutos: 100
+    - no_osm_id: '41188584'
+      latitude_e7: -196200929
+      longitude_e7: -440423409
+      distancia_metros: 16663
+      na_borda: false
+      duracao_minutos: 30
+    - no_osm_id: '41190171'
+      latitude_e7: -196744944
+      longitude_e7: -439098698
+      distancia_metros: 17722
+      na_borda: false
+      duracao_minutos: 29
+    - no_osm_id: '41190259'
+      latitude_e7: -196630731
+      longitude_e7: -439330709
+      distancia_metros: 14763
+      na_borda: false
+      duracao_minutos: 27
+    - no_osm_id: '102454861'
+      latitude_e7: -200000665
+      longitude_e7: -438909160
+      distancia_metros: 64460
+      na_borda: false
+      duracao_minutos: 92
+    - no_osm_id: '102694785'
+      latitude_e7: -197032623
+      longitude_e7: -439170678
+      distancia_metros: 21830
+      na_borda: false
+      duracao_minutos: 33
+    - no_osm_id: '247951025'
+      latitude_e7: -194544860
+      longitude_e7: -438851117
+      distancia_metros: 23524
+      na_borda: false
+      duracao_minutos: 35
+    - no_osm_id: '247951060'
+      latitude_e7: -194522364
+      longitude_e7: -438618274
+      distancia_metros: 26113
+      na_borda: false
+      duracao_minutos: 38
+    - no_osm_id: '247951074'
+      latitude_e7: -194471452
+      longitude_e7: -438582520
+      distancia_metros: 26813
+      na_borda: false
+      duracao_minutos: 39
+    - no_osm_id: '256772068'
+      latitude_e7: -200865350
+      longitude_e7: -437970930
+      distancia_metros: 84511
+      na_borda: false
+      duracao_minutos: 123
+    - no_osm_id: '256882410'
+      latitude_e7: -196501024
+      longitude_e7: -440570781
+      distancia_metros: 19677
+      na_borda: false
+      duracao_minutos: 35
+    - no_osm_id: '256882886'
+      latitude_e7: -196170021
+      longitude_e7: -440757578
+      distancia_metros: 21032
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '256884361'
+      latitude_e7: -196193304
+      longitude_e7: -440856920
+      distancia_metros: 22179
+      na_borda: false
+      duracao_minutos: 39
+    - no_osm_id: '256884508'
+      latitude_e7: -196258108
+      longitude_e7: -440926392
+      distancia_metros: 23237
+      na_borda: false
+      duracao_minutos: 41
+    - no_osm_id: '256884675'
+      latitude_e7: -196364401
+      longitude_e7: -441161384
+      distancia_metros: 26141
+      na_borda: false
+      duracao_minutos: 46
+    - no_osm_id: '257609561'
+      latitude_e7: -199972197
+      longitude_e7: -440530059
+      distancia_metros: 62087
+      na_borda: false
+      duracao_minutos: 87
+    - no_osm_id: '308127629'
+      latitude_e7: -199663318
+      longitude_e7: -438053669
+      distancia_metros: 79903
+      na_borda: false
+      duracao_minutos: 116
+    - no_osm_id: '315004947'
+      latitude_e7: -197663378
+      longitude_e7: -440893890
+      distancia_metros: 51688
+      na_borda: false
+      duracao_minutos: 66
+    - no_osm_id: '316437574'
+      latitude_e7: -195651806
+      longitude_e7: -440787622
+      distancia_metros: 23711
+      na_borda: false
+      duracao_minutos: 35
+    - no_osm_id: '316446485'
+      latitude_e7: -195590503
+      longitude_e7: -440651647
+      distancia_metros: 23849
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '317752944'
+      latitude_e7: -198035857
+      longitude_e7: -439859421
+      distancia_metros: 37571
+      na_borda: false
+      duracao_minutos: 51
+    - no_osm_id: '321707992'
+      latitude_e7: -192980839
+      longitude_e7: -436026067
+      distancia_metros: 63791
+      na_borda: false
+      duracao_minutos: 90
+    - no_osm_id: '321708248'
+      latitude_e7: -192606496
+      longitude_e7: -435531389
+      distancia_metros: 77225
+      na_borda: false
+      duracao_minutos: 107
+    - no_osm_id: '321708411'
+      latitude_e7: -192040737
+      longitude_e7: -435024328
+      distancia_metros: 89411
+      na_borda: false
+      duracao_minutos: 124
+    - no_osm_id: '327303848'
+      latitude_e7: -197650399
+      longitude_e7: -438499454
+      distancia_metros: 36943
+      na_borda: false
+      duracao_minutos: 56
+    - no_osm_id: '331219654'
+      latitude_e7: -196528729
+      longitude_e7: -438784582
+      distancia_metros: 16525
+      na_borda: false
+      duracao_minutos: 29
+    - no_osm_id: '331220739'
+      latitude_e7: -196679067
+      longitude_e7: -438897011
+      distancia_metros: 19088
+      na_borda: false
+      duracao_minutos: 31
+    - no_osm_id: '333749319'
+      latitude_e7: -196206253
+      longitude_e7: -440605080
+      distancia_metros: 19250
+      na_borda: false
+      duracao_minutos: 34
+    - no_osm_id: '335389397'
+      latitude_e7: -205277415
+      longitude_e7: -446376979
+      distancia_metros: 165710
+      na_borda: false
+      duracao_minutos: 182
+    - no_osm_id: '337318254'
+      latitude_e7: -198094812
+      longitude_e7: -437714598
+      distancia_metros: 51236
+      na_borda: false
+      duracao_minutos: 75
+    - no_osm_id: '337336243'
+      latitude_e7: -200691333
+      longitude_e7: -440483251
+      distancia_metros: 77954
+      na_borda: false
+      duracao_minutos: 109
+    - no_osm_id: '337929410'
+      latitude_e7: -196144942
+      longitude_e7: -440391377
+      distancia_metros: 16302
+      na_borda: false
+      duracao_minutos: 29
+    - no_osm_id: '337933311'
+      latitude_e7: -196376562
+      longitude_e7: -438742119
+      distancia_metros: 15617
+      na_borda: false
+      duracao_minutos: 26
+    - no_osm_id: '338346722'
+      latitude_e7: -198885316
+      longitude_e7: -441008899
+      distancia_metros: 57858
+      na_borda: false
+      duracao_minutos: 85
+    - no_osm_id: '338347900'
+      latitude_e7: -198232959
+      longitude_e7: -441952277
+      distancia_metros: 79297
+      na_borda: false
+      duracao_minutos: 104
+    - no_osm_id: '338419716'
+      latitude_e7: -195681107
+      longitude_e7: -440338380
+      distancia_metros: 18952
+      na_borda: false
+      duracao_minutos: 29
+    - no_osm_id: '338419975'
+      latitude_e7: -195601767
+      longitude_e7: -440093294
+      distancia_metros: 15985
+      na_borda: false
+      duracao_minutos: 25
+    - no_osm_id: '338419992'
+      latitude_e7: -195586803
+      longitude_e7: -440024206
+      distancia_metros: 15110
+      na_borda: false
+      duracao_minutos: 24
+    - no_osm_id: '338420100'
+      latitude_e7: -195446552
+      longitude_e7: -439788562
+      distancia_metros: 11642
+      na_borda: false
+      duracao_minutos: 19
+    - no_osm_id: '338420359'
+      latitude_e7: -195298868
+      longitude_e7: -439604062
+      distancia_metros: 8826
+      na_borda: false
+      duracao_minutos: 14
+    - no_osm_id: '338420415'
+      latitude_e7: -195271888
+      longitude_e7: -439534337
+      distancia_metros: 7975
+      na_borda: false
+      duracao_minutos: 13
+    - no_osm_id: '338420508'
+      latitude_e7: -195331997
+      longitude_e7: -439394012
+      distancia_metros: 6093
+      na_borda: false
+      duracao_minutos: 11
+    - no_osm_id: '338449406'
+      latitude_e7: -196437348
+      longitude_e7: -438821109
+      distancia_metros: 15323
+      na_borda: false
+      duracao_minutos: 26
+    - no_osm_id: '353304103'
+      latitude_e7: -197821455
+      longitude_e7: -447492649
+      distancia_metros: 147836
+      na_borda: false
+      duracao_minutos: 173
+    - no_osm_id: '353316572'
+      latitude_e7: -199248471
+      longitude_e7: -452933198
+      distancia_metros: 219358
+      na_borda: false
+      duracao_minutos: 235
+    - no_osm_id: '353455394'
+      latitude_e7: -202811780
+      longitude_e7: -437197971
+      distancia_metros: 115800
+      na_borda: false
+      duracao_minutos: 157
+    - no_osm_id: '353460216'
+      latitude_e7: -203951084
+      longitude_e7: -434370005
+      distancia_metros: 154973
+      na_borda: false
+      duracao_minutos: 218
+    - no_osm_id: '360702586'
+      latitude_e7: -198902173
+      longitude_e7: -442820159
+      distancia_metros: 96388
+      na_borda: false
+      duracao_minutos: 122
+    - no_osm_id: '360702638'
+      latitude_e7: -198468105
+      longitude_e7: -442799529
+      distancia_metros: 91213
+      na_borda: false
+      duracao_minutos: 117
+    - no_osm_id: '360702661'
+      latitude_e7: -198335358
+      longitude_e7: -442859517
+      distancia_metros: 89535
+      na_borda: false
+      duracao_minutos: 115
+    - no_osm_id: '369144137'
+      latitude_e7: -192522028
+      longitude_e7: -443351776
+      distancia_metros: 85283
+      na_borda: false
+      duracao_minutos: 99
+    - no_osm_id: '369144172'
+      latitude_e7: -192745935
+      longitude_e7: -443393396
+      distancia_metros: 82711
+      na_borda: false
+      duracao_minutos: 95
+    - no_osm_id: '419565536'
+      latitude_e7: -192818523
+      longitude_e7: -442319387
+      distancia_metros: 72241
+      na_borda: false
+      duracao_minutos: 98
+    - no_osm_id: '444420075'
+      latitude_e7: -201569031
+      longitude_e7: -439626614
+      distancia_metros: 79327
+      na_borda: false
+      duracao_minutos: 107
+    - no_osm_id: '589168177'
+      latitude_e7: -198752723
+      longitude_e7: -437870752
+      distancia_metros: 61905
+      na_borda: false
+      duracao_minutos: 91
+    - no_osm_id: '915766884'
+      latitude_e7: -196902132
+      longitude_e7: -439239151
+      distancia_metros: 21351
+      na_borda: false
+      duracao_minutos: 35
+    - no_osm_id: '917220643'
+      latitude_e7: -196979819
+      longitude_e7: -439120422
+      distancia_metros: 21321
+      na_borda: false
+      duracao_minutos: 33
+    - no_osm_id: '954563235'
+      latitude_e7: -195844317
+      longitude_e7: -439900387
+      distancia_metros: 4635
+      na_borda: false
+      duracao_minutos: 16
+    - no_osm_id: '963486677'
+      latitude_e7: -196596632
+      longitude_e7: -439398032
+      distancia_metros: 14144
+      na_borda: false
+      duracao_minutos: 27
+    - no_osm_id: '964181981'
+      latitude_e7: -201780896
+      longitude_e7: -441191170
+      distancia_metros: 104281
+      na_borda: false
+      duracao_minutos: 143
+    - no_osm_id: '993845661'
+      latitude_e7: -199238496
+      longitude_e7: -439192653
+      distancia_metros: 48754
+      na_borda: false
+      duracao_minutos: 65
+    - no_osm_id: '997218123'
+      latitude_e7: -193197834
+      longitude_e7: -452347584
+      distancia_metros: 183986
+      na_borda: false
+      duracao_minutos: 185
+    - no_osm_id: '997274111'
+      latitude_e7: -192367822
+      longitude_e7: -450055736
+      distancia_metros: 156702
+      na_borda: false
+      duracao_minutos: 158
+    - no_osm_id: '997274619'
+      latitude_e7: -198004146
+      longitude_e7: -441012660
+      distancia_metros: 57980
+      na_borda: false
+      duracao_minutos: 74
+    - no_osm_id: '997275303'
+      latitude_e7: -194156395
+      longitude_e7: -443401081
+      distancia_metros: 63247
+      na_borda: false
+      duracao_minutos: 77
+    - no_osm_id: '997831459'
+      latitude_e7: -191369925
+      longitude_e7: -446166506
+      distancia_metros: 112116
+      na_borda: false
+      duracao_minutos: 117
+    - no_osm_id: '1050129909'
+      latitude_e7: -198344012
+      longitude_e7: -438587165
+      distancia_metros: 45141
+      na_borda: false
+      duracao_minutos: 67
+    - no_osm_id: '1060554696'
+      latitude_e7: -196583050
+      longitude_e7: -439103754
+      distancia_metros: 16103
+      na_borda: false
+      duracao_minutos: 27
+    - no_osm_id: '1064913823'
+      latitude_e7: -193799343
+      longitude_e7: -442053879
+      distancia_metros: 56353
+      na_borda: false
+      duracao_minutos: 70
+    - no_osm_id: '1064914330'
+      latitude_e7: -194371658
+      longitude_e7: -442176545
+      distancia_metros: 49831
+      na_borda: false
+      duracao_minutos: 61
+    - no_osm_id: '1119825597'
+      latitude_e7: -202867132
+      longitude_e7: -434768180
+      distancia_metros: 175983
+      na_borda: false
+      duracao_minutos: 243
+    - no_osm_id: '1241406083'
+      latitude_e7: -199836458
+      longitude_e7: -439468800
+      distancia_metros: 57331
+      na_borda: false
+      duracao_minutos: 80
+    - no_osm_id: '1302912257'
+      latitude_e7: -196990640
+      longitude_e7: -439584400
+      distancia_metros: 22267
+      na_borda: false
+      duracao_minutos: 34
+    - no_osm_id: '1344107843'
+      latitude_e7: -202075845
+      longitude_e7: -450223186
+      distancia_metros: 178555
+      na_borda: false
+      duracao_minutos: 210
+    - no_osm_id: '1344107912'
+      latitude_e7: -201172830
+      longitude_e7: -448584585
+      distancia_metros: 155597
+      na_borda: false
+      duracao_minutos: 187
+    - no_osm_id: '1348467420'
+      latitude_e7: -200419526
+      longitude_e7: -439641777
+      distancia_metros: 64808
+      na_borda: false
+      duracao_minutos: 90
+    - no_osm_id: '1418041908'
+      latitude_e7: -193463758
+      longitude_e7: -438854612
+      distancia_metros: 41275
+      na_borda: false
+      duracao_minutos: 58
+    - no_osm_id: '1418512674'
+      latitude_e7: -187956358
+      longitude_e7: -444616833
+      distancia_metros: 146992
+      na_borda: false
+      duracao_minutos: 150
+    - no_osm_id: '1418806217'
+      latitude_e7: -187051216
+      longitude_e7: -444388943
+      distancia_metros: 157424
+      na_borda: false
+      duracao_minutos: 159
+    - no_osm_id: '1420593312'
+      latitude_e7: -184027833
+      longitude_e7: -444603266
+      distancia_metros: 192199
+      na_borda: false
+      duracao_minutos: 191
+    - no_osm_id: '1420959240'
+      latitude_e7: -182221157
+      longitude_e7: -445185106
+      distancia_metros: 214180
+      na_borda: false
+      duracao_minutos: 214
+    - no_osm_id: '1455634489'
+      latitude_e7: -197930687
+      longitude_e7: -438788723
+      distancia_metros: 40084
+      na_borda: false
+      duracao_minutos: 56
+    - no_osm_id: '1465216244'
+      latitude_e7: -196578737
+      longitude_e7: -441980061
+      distancia_metros: 40389
+      na_borda: false
+      duracao_minutos: 81
+    - no_osm_id: '1465216411'
+      latitude_e7: -195023214
+      longitude_e7: -442861247
+      distancia_metros: 55631
+      na_borda: false
+      duracao_minutos: 70
+    - no_osm_id: '1494845019'
+      latitude_e7: -196406246
+      longitude_e7: -440091477
+      distancia_metros: 12493
+      na_borda: false
+      duracao_minutos: 25
+    - no_osm_id: '1494845050'
+      latitude_e7: -196376186
+      longitude_e7: -440082157
+      distancia_metros: 12208
+      na_borda: false
+      duracao_minutos: 25
+    - no_osm_id: '1498955574'
+      latitude_e7: -198776071
+      longitude_e7: -440517855
+      distancia_metros: 50621
+      na_borda: false
+      duracao_minutos: 74
+    - no_osm_id: '1511920580'
+      latitude_e7: -201759281
+      longitude_e7: -449208882
+      distancia_metros: 167721
+      na_borda: false
+      duracao_minutos: 201
+    - no_osm_id: '1511930427'
+      latitude_e7: -204474388
+      longitude_e7: -445655700
+      distancia_metros: 153377
+      na_borda: false
+      duracao_minutos: 172
+    - no_osm_id: '1583889476'
+      latitude_e7: -194769300
+      longitude_e7: -442884978
+      distancia_metros: 54096
+      na_borda: false
+      duracao_minutos: 70
+    - no_osm_id: '1583889906'
+      latitude_e7: -186675930
+      longitude_e7: -441359465
+      distancia_metros: 187045
+      na_borda: false
+      duracao_minutos: 189
+    - no_osm_id: '1647968974'
+      latitude_e7: -206775513
+      longitude_e7: -437944198
+      distancia_metros: 147881
+      na_borda: false
+      duracao_minutos: 198
+    - no_osm_id: '1707156250'
+      latitude_e7: -200667762
+      longitude_e7: -439802944
+      distancia_metros: 68186
+      na_borda: false
+      duracao_minutos: 96
+    - no_osm_id: '1742045431'
+      latitude_e7: -197892945
+      longitude_e7: -439487521
+      distancia_metros: 31820
+      na_borda: false
+      duracao_minutos: 41
+    - no_osm_id: '1772717027'
+      latitude_e7: -200432788
+      longitude_e7: -439162119
+      distancia_metros: 71951
+      na_borda: false
+      duracao_minutos: 102
+    - no_osm_id: '1795680869'
+      latitude_e7: -194096080
+      longitude_e7: -448501225
+      distancia_metros: 138826
+      na_borda: false
+      duracao_minutos: 181
+    - no_osm_id: '1795680934'
+      latitude_e7: -194372179
+      longitude_e7: -447897819
+      distancia_metros: 130724
+      na_borda: false
+      duracao_minutos: 161
+    - no_osm_id: '1808394121'
+      latitude_e7: -193677794
+      longitude_e7: -430778532
+      distancia_metros: 176564
+      na_borda: false
+      duracao_minutos: 222
+    - no_osm_id: '1818306555'
+      latitude_e7: -195589864
+      longitude_e7: -439364746
+      distancia_metros: 2698
+      na_borda: false
+      duracao_minutos: 5
+    - no_osm_id: '1818359285'
+      latitude_e7: -195988902
+      longitude_e7: -440484392
+      distancia_metros: 18476
+      na_borda: false
+      duracao_minutos: 31
+    - no_osm_id: '1818359348'
+      latitude_e7: -196223694
+      longitude_e7: -440330194
+      distancia_metros: 15226
+      na_borda: false
+      duracao_minutos: 28
+    - no_osm_id: '1818359407'
+      latitude_e7: -194613144
+      longitude_e7: -439001897
+      distancia_metros: 21589
+      na_borda: false
+      duracao_minutos: 32
+    - no_osm_id: '1829347005'
+      latitude_e7: -199081076
+      longitude_e7: -439927519
+      distancia_metros: 48090
+      na_borda: false
+      duracao_minutos: 66
+    - no_osm_id: '1864508838'
+      latitude_e7: -200134062
+      longitude_e7: -427489887
+      distancia_metros: 190717
+      na_borda: true
+      duracao_minutos: 227
+    - no_osm_id: '1864948240'
+      latitude_e7: -201067571
+      longitude_e7: -430570037
+      distancia_metros: 184526
+      na_borda: false
+      duracao_minutos: 261
+    - no_osm_id: '1880214309'
+      latitude_e7: -198831305
+      longitude_e7: -447538590
+      distancia_metros: 142691
+      na_borda: false
+      duracao_minutos: 161
+    - no_osm_id: '1895395823'
+      latitude_e7: -199792280
+      longitude_e7: -442236312
+      distancia_metros: 79353
+      na_borda: false
+      duracao_minutos: 102
+    - no_osm_id: '1920931973'
+      latitude_e7: -196188251
+      longitude_e7: -439581454
+      distancia_metros: 8691
+      na_borda: false
+      duracao_minutos: 24
+    - no_osm_id: '1920932376'
+      latitude_e7: -196342330
+      longitude_e7: -439281409
+      distancia_metros: 9835
+      na_borda: false
+      duracao_minutos: 21
+    - no_osm_id: '1920946757'
+      latitude_e7: -195825322
+      longitude_e7: -439400936
+      distancia_metros: 2894
+      na_borda: false
+      duracao_minutos: 6
+    - no_osm_id: '1920946843'
+      latitude_e7: -196150150
+      longitude_e7: -439309318
+      distancia_metros: 6962
+      na_borda: false
+      duracao_minutos: 15
+    - no_osm_id: '1921003330'
+      latitude_e7: -195738458
+      longitude_e7: -439552340
+      distancia_metros: 575
+      na_borda: false
+      duracao_minutos: 2
+    - no_osm_id: '1927935607'
+      latitude_e7: -195818910
+      longitude_e7: -438617577
+      distancia_metros: 20581
+      na_borda: false
+      duracao_minutos: 36
+    - no_osm_id: '1927935703'
+      latitude_e7: -195851393
+      longitude_e7: -438593752
+      distancia_metros: 21034
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '1927935942'
+      latitude_e7: -196062584
+      longitude_e7: -438715661
+      distancia_metros: 16875
+      na_borda: false
+      duracao_minutos: 28
+    - no_osm_id: '1929674405'
+      latitude_e7: -196118128
+      longitude_e7: -438308755
+      distancia_metros: 22466
+      na_borda: false
+      duracao_minutos: 43
+    - no_osm_id: '1929675137'
+      latitude_e7: -196374051
+      longitude_e7: -438488731
+      distancia_metros: 18521
+      na_borda: false
+      duracao_minutos: 33
+    - no_osm_id: '1929716152'
+      latitude_e7: -196374330
+      longitude_e7: -438210603
+      distancia_metros: 23090
+      na_borda: false
+      duracao_minutos: 43
+    - no_osm_id: '1929716252'
+      latitude_e7: -196403663
+      longitude_e7: -438396139
+      distancia_metros: 20129
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '1929716552'
+      latitude_e7: -196539847
+      longitude_e7: -438499788
+      distancia_metros: 19073
+      na_borda: false
+      duracao_minutos: 33
+    - no_osm_id: '1932959681'
+      latitude_e7: -196754069
+      longitude_e7: -438598576
+      distancia_metros: 20391
+      na_borda: false
+      duracao_minutos: 36
+    - no_osm_id: '1943274390'
+      latitude_e7: -194841114
+      longitude_e7: -442564099
+      distancia_metros: 50961
+      na_borda: false
+      duracao_minutos: 65
+    - no_osm_id: '1943470390'
+      latitude_e7: -195237799
+      longitude_e7: -442634104
+      distancia_metros: 58240
+      na_borda: false
+      duracao_minutos: 73
+    - no_osm_id: '1943536458'
+      latitude_e7: -195318338
+      longitude_e7: -443934278
+      distancia_metros: 71134
+      na_borda: false
+      duracao_minutos: 87
+    - no_osm_id: '1946914971'
+      latitude_e7: -194906401
+      longitude_e7: -444005732
+      distancia_metros: 73311
+      na_borda: false
+      duracao_minutos: 95
+    - no_osm_id: '1953227446'
+      latitude_e7: -196421398
+      longitude_e7: -449395322
+      distancia_metros: 156265
+      na_borda: false
+      duracao_minutos: 190
+    - no_osm_id: '1955901114'
+      latitude_e7: -195703373
+      longitude_e7: -443301157
+      distancia_metros: 70863
+      na_borda: false
+      duracao_minutos: 98
+    - no_osm_id: '1955901642'
+      latitude_e7: -195957048
+      longitude_e7: -443764707
+      distancia_metros: 80441
+      na_borda: false
+      duracao_minutos: 111
+    - no_osm_id: '1962477899'
+      latitude_e7: -198682559
+      longitude_e7: -437364071
+      distancia_metros: 69582
+      na_borda: false
+      duracao_minutos: 110
+    - no_osm_id: '1973129975'
+      latitude_e7: -197866874
+      longitude_e7: -436849196
+      distancia_metros: 63102
+      na_borda: false
+      duracao_minutos: 90
+    - no_osm_id: '1973831711'
+      latitude_e7: -197198461
+      longitude_e7: -436662853
+      distancia_metros: 76270
+      na_borda: false
+      duracao_minutos: 106
+    - no_osm_id: '1973835153'
+      latitude_e7: -196887129
+      longitude_e7: -437128737
+      distancia_metros: 61086
+      na_borda: false
+      duracao_minutos: 96
+    - no_osm_id: '1983701420'
+      latitude_e7: -196463951
+      longitude_e7: -443499487
+      distancia_metros: 80236
+      na_borda: false
+      duracao_minutos: 124
+    - no_osm_id: '1983716186'
+      latitude_e7: -195976333
+      longitude_e7: -444644601
+      distancia_metros: 88109
+      na_borda: false
+      duracao_minutos: 114
+    - no_osm_id: '1983716847'
+      latitude_e7: -196781369
+      longitude_e7: -444376407
+      distancia_metros: 99516
+      na_borda: false
+      duracao_minutos: 142
+    - no_osm_id: '1983725148'
+      latitude_e7: -195255674
+      longitude_e7: -444506118
+      distancia_metros: 78468
+      na_borda: false
+      duracao_minutos: 95
+    - no_osm_id: '1987712426'
+      latitude_e7: -195990047
+      longitude_e7: -441554307
+      distancia_metros: 36198
+      na_borda: false
+      duracao_minutos: 56
+    - no_osm_id: '1987736608'
+      latitude_e7: -195534727
+      longitude_e7: -442167407
+      distancia_metros: 41092
+      na_borda: false
+      duracao_minutos: 71
+    - no_osm_id: '1987736700'
+      latitude_e7: -195803937
+      longitude_e7: -442287697
+      distancia_metros: 45059
+      na_borda: false
+      duracao_minutos: 79
+    - no_osm_id: '1989147940'
+      latitude_e7: -197198658
+      longitude_e7: -442996712
+      distancia_metros: 87887
+      na_borda: false
+      duracao_minutos: 120
+    - no_osm_id: '1990046333'
+      latitude_e7: -191230360
+      longitude_e7: -439532813
+      distancia_metros: 83904
+      na_borda: false
+      duracao_minutos: 116
+    - no_osm_id: '1990046442'
+      latitude_e7: -191543722
+      longitude_e7: -439754565
+      distancia_metros: 79121
+      na_borda: false
+      duracao_minutos: 109
+    - no_osm_id: '1990046542'
+      latitude_e7: -191767660
+      longitude_e7: -439800246
+      distancia_metros: 76008
+      na_borda: false
+      duracao_minutos: 105
+    - no_osm_id: '1997329634'
+      latitude_e7: -187700859
+      longitude_e7: -429324466
+      distancia_metros: 251545
+      na_borda: true
+      duracao_minutos: 311
+    - no_osm_id: '2050336099'
+      latitude_e7: -195437553
+      longitude_e7: -446278918
+      distancia_metros: 106699
+      na_borda: false
+      duracao_minutos: 124
+    - no_osm_id: '2070807473'
+      latitude_e7: -204204379
+      longitude_e7: -438817201
+      distancia_metros: 113033
+      na_borda: false
+      duracao_minutos: 148
+    - no_osm_id: '2075216743'
+      latitude_e7: -196136835
+      longitude_e7: -434408440
+      distancia_metros: 109553
+      na_borda: false
+      duracao_minutos: 143
+    - no_osm_id: '2098197115'
+      latitude_e7: -206960562
+      longitude_e7: -435155106
+      distancia_metros: 185726
+      na_borda: false
+      duracao_minutos: 242
+    - no_osm_id: '2211566766'
+      latitude_e7: -198462126
+      longitude_e7: -436001658
+      distancia_metros: 88555
+      na_borda: false
+      duracao_minutos: 139
+    - no_osm_id: '2225735919'
+      latitude_e7: -200688945
+      longitude_e7: -434015969
+      distancia_metros: 139643
+      na_borda: false
+      duracao_minutos: 181
+    - no_osm_id: '2269890433'
+      latitude_e7: -197156774
+      longitude_e7: -439632140
+      distancia_metros: 22614
+      na_borda: false
+      duracao_minutos: 34
+    - no_osm_id: '2270170167'
+      latitude_e7: -196984919
+      longitude_e7: -440081134
+      distancia_metros: 21835
+      na_borda: false
+      duracao_minutos: 34
+    - no_osm_id: '2270613899'
+      latitude_e7: -196819903
+      longitude_e7: -440209460
+      distancia_metros: 18616
+      na_borda: false
+      duracao_minutos: 34
+    - no_osm_id: '2270725550'
+      latitude_e7: -196966877
+      longitude_e7: -439793781
+      distancia_metros: 19690
+      na_borda: false
+      duracao_minutos: 31
+    - no_osm_id: '2270847276'
+      latitude_e7: -196866796
+      longitude_e7: -439854673
+      distancia_metros: 18374
+      na_borda: false
+      duracao_minutos: 30
+    - no_osm_id: '2270862412'
+      latitude_e7: -196790910
+      longitude_e7: -439625113
+      distancia_metros: 21188
+      na_borda: false
+      duracao_minutos: 34
+    - no_osm_id: '2287262950'
+      latitude_e7: -198759584
+      longitude_e7: -438569027
+      distancia_metros: 50785
+      na_borda: false
+      duracao_minutos: 69
+    - no_osm_id: '2289397644'
+      latitude_e7: -198839365
+      longitude_e7: -444210974
+      distancia_metros: 107516
+      na_borda: false
+      duracao_minutos: 135
+    - no_osm_id: '2289397761'
+      latitude_e7: -199301111
+      longitude_e7: -444009715
+      distancia_metros: 100888
+      na_borda: false
+      duracao_minutos: 126
+    - no_osm_id: '2294701911'
+      latitude_e7: -197695022
+      longitude_e7: -443102751
+      distancia_metros: 81226
+      na_borda: false
+      duracao_minutos: 105
+    - no_osm_id: '2294706606'
+      latitude_e7: -197684019
+      longitude_e7: -443458656
+      distancia_metros: 86404
+      na_borda: false
+      duracao_minutos: 113
+    - no_osm_id: '2297050628'
+      latitude_e7: -208398818
+      longitude_e7: -437268093
+      distancia_metros: 177103
+      na_borda: false
+      duracao_minutos: 236
+    - no_osm_id: '2298308478'
+      latitude_e7: -196281258
+      longitude_e7: -432174343
+      distancia_metros: 129790
+      na_borda: false
+      duracao_minutos: 171
+    - no_osm_id: '2311145021'
+      latitude_e7: -203950875
+      longitude_e7: -431445291
+      distancia_metros: 193297
+      na_borda: false
+      duracao_minutos: 263
+    - no_osm_id: '2318447371'
+      latitude_e7: -191319891
+      longitude_e7: -442793950
+      distancia_metros: 105691
+      na_borda: false
+      duracao_minutos: 132
+    - no_osm_id: '2318898453'
+      latitude_e7: -192193563
+      longitude_e7: -433768683
+      distancia_metros: 109659
+      na_borda: false
+      duracao_minutos: 150
+    - no_osm_id: '2323095544'
+      latitude_e7: -196789664
+      longitude_e7: -439911823
+      distancia_metros: 17321
+      na_borda: false
+      duracao_minutos: 29
+    - no_osm_id: '2323116637'
+      latitude_e7: -195343753
+      longitude_e7: -440796517
+      distancia_metros: 27208
+      na_borda: false
+      duracao_minutos: 39
+    - no_osm_id: '2328954312'
+      latitude_e7: -194683941
+      longitude_e7: -431060413
+      distancia_metros: 157115
+      na_borda: false
+      duracao_minutos: 196
+    - no_osm_id: '2334696081'
+      latitude_e7: -186468476
+      longitude_e7: -440558252
+      distancia_metros: 196437
+      na_borda: false
+      duracao_minutos: 197
+    - no_osm_id: '2338425835'
+      latitude_e7: -200053872
+      longitude_e7: -438498983
+      distancia_metros: 71542
+      na_borda: false
+      duracao_minutos: 103
+    - no_osm_id: '2372232144'
+      latitude_e7: -199708932
+      longitude_e7: -442867439
+      distancia_metros: 86593
+      na_borda: false
+      duracao_minutos: 110
+    - no_osm_id: '2372278656'
+      latitude_e7: -200608024
+      longitude_e7: -446077375
+      distancia_metros: 125314
+      na_borda: false
+      duracao_minutos: 153
+    - no_osm_id: '2372295407'
+      latitude_e7: -200762040
+      longitude_e7: -447696813
+      distancia_metros: 144064
+      na_borda: false
+      duracao_minutos: 173
+    - no_osm_id: '2374327999'
+      latitude_e7: -196069993
+      longitude_e7: -427613016
+      distancia_metros: 203318
+      na_borda: false
+      duracao_minutos: 246
+    - no_osm_id: '2375409676'
+      latitude_e7: -208914552
+      longitude_e7: -438166789
+      distancia_metros: 174246
+      na_borda: true
+      duracao_minutos: 230
+    - no_osm_id: '2376372845'
+      latitude_e7: -195379720
+      longitude_e7: -438268156
+      distancia_metros: 19944
+      na_borda: false
+      duracao_minutos: 44
+    - no_osm_id: '2376372882'
+      latitude_e7: -195390995
+      longitude_e7: -438110650
+      distancia_metros: 22182
+      na_borda: false
+      duracao_minutos: 49
+    - no_osm_id: '2376372964'
+      latitude_e7: -195434836
+      longitude_e7: -438069212
+      distancia_metros: 23134
+      na_borda: false
+      duracao_minutos: 52
+    - no_osm_id: '2376373305'
+      latitude_e7: -195522910
+      longitude_e7: -438400636
+      distancia_metros: 16686
+      na_borda: false
+      duracao_minutos: 35
+    - no_osm_id: '2376373409'
+      latitude_e7: -195545631
+      longitude_e7: -438967837
+      distancia_metros: 8356
+      na_borda: false
+      duracao_minutos: 15
+    - no_osm_id: '2376514633'
+      latitude_e7: -193785613
+      longitude_e7: -437243682
+      distancia_metros: 43949
+      na_borda: false
+      duracao_minutos: 63
+    - no_osm_id: '2376514737'
+      latitude_e7: -194352936
+      longitude_e7: -438426357
+      distancia_metros: 29013
+      na_borda: false
+      duracao_minutos: 42
+    - no_osm_id: '2376514927'
+      latitude_e7: -194992054
+      longitude_e7: -438934590
+      distancia_metros: 15584
+      na_borda: false
+      duracao_minutos: 24
+    - no_osm_id: '2376514962'
+      latitude_e7: -195082085
+      longitude_e7: -438899712
+      distancia_metros: 14454
+      na_borda: false
+      duracao_minutos: 23
+    - no_osm_id: '2376514989'
+      latitude_e7: -195222694
+      longitude_e7: -438825147
+      distancia_metros: 12630
+      na_borda: false
+      duracao_minutos: 20
+    - no_osm_id: '2376739493'
+      latitude_e7: -192926011
+      longitude_e7: -439695892
+      distancia_metros: 54732
+      na_borda: false
+      duracao_minutos: 76
+    - no_osm_id: '2376739663'
+      latitude_e7: -193051913
+      longitude_e7: -439000007
+      distancia_metros: 54471
+      na_borda: false
+      duracao_minutos: 83
+    - no_osm_id: '2376739701'
+      latitude_e7: -193082481
+      longitude_e7: -437868190
+      distancia_metros: 47279
+      na_borda: false
+      duracao_minutos: 84
+    - no_osm_id: '2376739750'
+      latitude_e7: -193127106
+      longitude_e7: -438587777
+      distancia_metros: 45308
+      na_borda: false
+      duracao_minutos: 70
+    - no_osm_id: '2376739960'
+      latitude_e7: -193283389
+      longitude_e7: -439333271
+      distancia_metros: 48354
+      na_borda: false
+      duracao_minutos: 68
+    - no_osm_id: '2376740217'
+      latitude_e7: -193491362
+      longitude_e7: -438219740
+      distancia_metros: 45974
+      na_borda: false
+      duracao_minutos: 72
+    - no_osm_id: '2376740322'
+      latitude_e7: -193548115
+      longitude_e7: -437943900
+      distancia_metros: 40828
+      na_borda: false
+      duracao_minutos: 68
+    - no_osm_id: '2376773702'
+      latitude_e7: -195467835
+      longitude_e7: -433943331
+      distancia_metros: 119143
+      na_borda: false
+      duracao_minutos: 167
+    - no_osm_id: '2377256622'
+      latitude_e7: -197411273
+      longitude_e7: -435058011
+      distancia_metros: 88815
+      na_borda: false
+      duracao_minutos: 114
+    - no_osm_id: '2377941303'
+      latitude_e7: -199125961
+      longitude_e7: -435088414
+      distancia_metros: 125142
+      na_borda: false
+      duracao_minutos: 162
+    - no_osm_id: '2377941507'
+      latitude_e7: -199236822
+      longitude_e7: -435814467
+      distancia_metros: 94913
+      na_borda: false
+      duracao_minutos: 139
+    - no_osm_id: '2381913997'
+      latitude_e7: -196169472
+      longitude_e7: -437940848
+      distancia_metros: 36981
+      na_borda: false
+      duracao_minutos: 78
+    - no_osm_id: '2381914022'
+      latitude_e7: -196343479
+      longitude_e7: -437842575
+      distancia_metros: 39312
+      na_borda: false
+      duracao_minutos: 82
+    - no_osm_id: '2384805657'
+      latitude_e7: -200519019
+      longitude_e7: -441878878
+      distancia_metros: 80956
+      na_borda: false
+      duracao_minutos: 113
+    - no_osm_id: '2385654381'
+      latitude_e7: -191823191
+      longitude_e7: -443271362
+      distancia_metros: 93588
+      na_borda: false
+      duracao_minutos: 110
+    - no_osm_id: '2385654469'
+      latitude_e7: -191931854
+      longitude_e7: -442757580
+      distancia_metros: 100054
+      na_borda: false
+      duracao_minutos: 118
+    - no_osm_id: '2385654510'
+      latitude_e7: -192037300
+      longitude_e7: -442488280
+      distancia_metros: 81615
+      na_borda: false
+      duracao_minutos: 115
+    - no_osm_id: '2387456550'
+      latitude_e7: -196845746
+      longitude_e7: -444331328
+      distancia_metros: 103529
+      na_borda: false
+      duracao_minutos: 141
+    - no_osm_id: '2387457412'
+      latitude_e7: -198630795
+      longitude_e7: -442780037
+      distancia_metros: 93045
+      na_borda: false
+      duracao_minutos: 119
+    - no_osm_id: '2388772767'
+      latitude_e7: -195410671
+      longitude_e7: -446547373
+      distancia_metros: 109698
+      na_borda: false
+      duracao_minutos: 128
+    - no_osm_id: '2388773841'
+      latitude_e7: -197045230
+      longitude_e7: -443708179
+      distancia_metros: 95087
+      na_borda: false
+      duracao_minutos: 127
+    - no_osm_id: '2394186024'
+      latitude_e7: -203776954
+      longitude_e7: -433002888
+      distancia_metros: 172713
+      na_borda: false
+      duracao_minutos: 241
+    - no_osm_id: '2405056184'
+      latitude_e7: -207008445
+      longitude_e7: -434876573
+      distancia_metros: 189055
+      na_borda: false
+      duracao_minutos: 245
+    - no_osm_id: '2421378139'
+      latitude_e7: -192355017
+      longitude_e7: -444305803
+      distancia_metros: 88422
+      na_borda: false
+      duracao_minutos: 97
+    - no_osm_id: '2428035070'
+      latitude_e7: -199841437
+      longitude_e7: -439811141
+      distancia_metros: 58305
+      na_borda: false
+      duracao_minutos: 79
+    - no_osm_id: '2430287428'
+      latitude_e7: -193394623
+      longitude_e7: -443575553
+      distancia_metros: 72916
+      na_borda: false
+      duracao_minutos: 85
+    - no_osm_id: '2430289980'
+      latitude_e7: -192891518
+      longitude_e7: -443904164
+      distancia_metros: 79558
+      na_borda: false
+      duracao_minutos: 90
+    - no_osm_id: '2443588974'
+      latitude_e7: -194687435
+      longitude_e7: -442134783
+      distancia_metros: 45668
+      na_borda: false
+      duracao_minutos: 56
+    - no_osm_id: '2444382061'
+      latitude_e7: -195764983
+      longitude_e7: -440599952
+      distancia_metros: 21293
+      na_borda: false
+      duracao_minutos: 33
+    - no_osm_id: '2468094882'
+      latitude_e7: -196312107
+      longitude_e7: -439009655
+      distancia_metros: 12734
+      na_borda: false
+      duracao_minutos: 23
+    - no_osm_id: '2479371604'
+      latitude_e7: -199536741
+      longitude_e7: -436999576
+      distancia_metros: 80050
+      na_borda: false
+      duracao_minutos: 135
+    - no_osm_id: '2494971961'
+      latitude_e7: -199938533
+      longitude_e7: -435682488
+      distancia_metros: 131336
+      na_borda: false
+      duracao_minutos: 179
+    - no_osm_id: '2548740141'
+      latitude_e7: -189369436
+      longitude_e7: -435885859
+      distancia_metros: 146287
+      na_borda: false
+      duracao_minutos: 200
+    - no_osm_id: '2559159625'
+      latitude_e7: -195544294
+      longitude_e7: -438380080
+      distancia_metros: 17072
+      na_borda: false
+      duracao_minutos: 36
+    - no_osm_id: '2567251940'
+      latitude_e7: -194711965
+      longitude_e7: -437882652
+      distancia_metros: 37915
+      na_borda: false
+      duracao_minutos: 63
+    - no_osm_id: '2582035401'
+      latitude_e7: -195647546
+      longitude_e7: -438064498
+      distancia_metros: 25905
+      na_borda: false
+      duracao_minutos: 59
+    - no_osm_id: '2585701519'
+      latitude_e7: -199837740
+      longitude_e7: -442386833
+      distancia_metros: 81092
+      na_borda: false
+      duracao_minutos: 104
+    - no_osm_id: '2585757343'
+      latitude_e7: -199570061
+      longitude_e7: -443641475
+      distancia_metros: 95788
+      na_borda: false
+      duracao_minutos: 120
+    - no_osm_id: '2588641224'
+      latitude_e7: -197821779
+      longitude_e7: -441165804
+      distancia_metros: 55201
+      na_borda: false
+      duracao_minutos: 69
+    - no_osm_id: '2590691779'
+      latitude_e7: -194487930
+      longitude_e7: -439098564
+      distancia_metros: 25730
+      na_borda: false
+      duracao_minutos: 41
+    - no_osm_id: '2591744417'
+      latitude_e7: -197032795
+      longitude_e7: -438116365
+      distancia_metros: 45971
+      na_borda: false
+      duracao_minutos: 70
+    - no_osm_id: '2597163667'
+      latitude_e7: -199186540
+      longitude_e7: -441735642
+      distancia_metros: 69060
+      na_borda: false
+      duracao_minutos: 102
+    - no_osm_id: '2601131357'
+      latitude_e7: -197996607
+      longitude_e7: -451405773
+      distancia_metros: 186277
+      na_borda: false
+      duracao_minutos: 200
+    - no_osm_id: '2652908470'
+      latitude_e7: -206649442
+      longitude_e7: -441218186
+      distancia_metros: 173532
+      na_borda: false
+      duracao_minutos: 226
+    - no_osm_id: '2656160628'
+      latitude_e7: -196236361
+      longitude_e7: -434343416
+      distancia_metros: 108159
+      na_borda: false
+      duracao_minutos: 140
+    - no_osm_id: '2657386630'
+      latitude_e7: -197828114
+      longitude_e7: -452600700
+      distancia_metros: 199620
+      na_borda: false
+      duracao_minutos: 214
+    - no_osm_id: '2665095172'
+      latitude_e7: -198837118
+      longitude_e7: -446051480
+      distancia_metros: 124886
+      na_borda: false
+      duracao_minutos: 148
+    - no_osm_id: '2799953245'
+      latitude_e7: -188613248
+      longitude_e7: -436570857
+      distancia_metros: 160869
+      na_borda: false
+      duracao_minutos: 219
+    - no_osm_id: '2852039160'
+      latitude_e7: -202545680
+      longitude_e7: -439616564
+      distancia_metros: 90231
+      na_borda: false
+      duracao_minutos: 118
+    - no_osm_id: '2856770371'
+      latitude_e7: -191035286
+      longitude_e7: -436987432
+      distancia_metros: 92445
+      na_borda: false
+      duracao_minutos: 143
+    - no_osm_id: '2857839543'
+      latitude_e7: -191183373
+      longitude_e7: -436766813
+      distancia_metros: 95890
+      na_borda: false
+      duracao_minutos: 152
+    - no_osm_id: '2974979034'
+      latitude_e7: -204566095
+      longitude_e7: -448906731
+      distancia_metros: 199093
+      na_borda: false
+      duracao_minutos: 220
+    - no_osm_id: '2975619221'
+      latitude_e7: -195603492
+      longitude_e7: -440809412
+      distancia_metros: 24306
+      na_borda: false
+      duracao_minutos: 36
+    - no_osm_id: '2976129355'
+      latitude_e7: -195422302
+      longitude_e7: -440814641
+      distancia_metros: 26306
+      na_borda: false
+      duracao_minutos: 38
+    - no_osm_id: '2984499048'
+      latitude_e7: -197574178
+      longitude_e7: -436342805
+      distancia_metros: 71685
+      na_borda: false
+      duracao_minutos: 98
+    - no_osm_id: '2986082056'
+      latitude_e7: -196146776
+      longitude_e7: -439832798
+      distancia_metros: 7512
+      na_borda: false
+      duracao_minutos: 21
+    - no_osm_id: '2986082088'
+      latitude_e7: -196167179
+      longitude_e7: -439779362
+      distancia_metros: 7634
+      na_borda: false
+      duracao_minutos: 21
+    - no_osm_id: '2986085541'
+      latitude_e7: -196204063
+      longitude_e7: -439930510
+      distancia_metros: 9266
+      na_borda: false
+      duracao_minutos: 23
+    - no_osm_id: '2986085814'
+      latitude_e7: -196265091
+      longitude_e7: -439657492
+      distancia_metros: 9346
+      na_borda: false
+      duracao_minutos: 23
+    - no_osm_id: '2986086218'
+      latitude_e7: -196386566
+      longitude_e7: -439556391
+      distancia_metros: 11092
+      na_borda: false
+      duracao_minutos: 24
+    - no_osm_id: '2987575144'
+      latitude_e7: -199783933
+      longitude_e7: -449453463
+      distancia_metros: 172509
+      na_borda: false
+      duracao_minutos: 188
+    - no_osm_id: '3033938337'
+      latitude_e7: -209145166
+      longitude_e7: -440752749
+      distancia_metros: 195582
+      na_borda: false
+      duracao_minutos: 247
+    - no_osm_id: '3033950837'
+      latitude_e7: -208339185
+      longitude_e7: -440573698
+      distancia_metros: 183708
+      na_borda: false
+      duracao_minutos: 234
+    - no_osm_id: '3061361691'
+      latitude_e7: -185025193
+      longitude_e7: -433144837
+      distancia_metros: 203299
+      na_borda: false
+      duracao_minutos: 274
+    - no_osm_id: '3217318437'
+      latitude_e7: -199655440
+      longitude_e7: -428070833
+      distancia_metros: 182067
+      na_borda: false
+      duracao_minutos: 220
+    - no_osm_id: '3225983077'
+      latitude_e7: -199616410
+      longitude_e7: -437476882
+      distancia_metros: 87310
+      na_borda: false
+      duracao_minutos: 134
+    - no_osm_id: '3226509926'
+      latitude_e7: -192761792
+      longitude_e7: -436661498
+      distancia_metros: 64036
+      na_borda: false
+      duracao_minutos: 90
+    - no_osm_id: '3234376972'
+      latitude_e7: -200005141
+      longitude_e7: -436203420
+      distancia_metros: 140580
+      na_borda: false
+      duracao_minutos: 202
+    - no_osm_id: '3286908422'
+      latitude_e7: -186129226
+      longitude_e7: -433772837
+      distancia_metros: 185190
+      na_borda: false
+      duracao_minutos: 252
+    - no_osm_id: '3301027698'
+      latitude_e7: -198188773
+      longitude_e7: -439524208
+      distancia_metros: 35673
+      na_borda: false
+      duracao_minutos: 45
+    - no_osm_id: '3340184061'
+      latitude_e7: -186066121
+      longitude_e7: -433904057
+      distancia_metros: 185915
+      na_borda: false
+      duracao_minutos: 252
+    - no_osm_id: '3341008624'
+      latitude_e7: -196791592
+      longitude_e7: -439436812
+      distancia_metros: 23500
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '3359902207'
+      latitude_e7: -198311229
+      longitude_e7: -433554804
+      distancia_metros: 109461
+      na_borda: true
+      duracao_minutos: 134
+    - no_osm_id: '3379127419'
+      latitude_e7: -196122620
+      longitude_e7: -432239756
+      distancia_metros: 130903
+      na_borda: false
+      duracao_minutos: 171
+    - no_osm_id: '3393307253'
+      latitude_e7: -193415297
+      longitude_e7: -444432110
+      distancia_metros: 88380
+      na_borda: false
+      duracao_minutos: 109
+    - no_osm_id: '3393307288'
+      latitude_e7: -193966434
+      longitude_e7: -444878966
+      distancia_metros: 83194
+      na_borda: false
+      duracao_minutos: 112
+    - no_osm_id: '3447206988'
+      latitude_e7: -194467560
+      longitude_e7: -436397596
+      distancia_metros: 57789
+      na_borda: false
+      duracao_minutos: 93
+    - no_osm_id: '3465707195'
+      latitude_e7: -197994566
+      longitude_e7: -440171191
+      distancia_metros: 40943
+      na_borda: false
+      duracao_minutos: 55
+    - no_osm_id: '3473672612'
+      latitude_e7: -197803012
+      longitude_e7: -442395397
+      distancia_metros: 72344
+      na_borda: false
+      duracao_minutos: 95
+    - no_osm_id: '3497010221'
+      latitude_e7: -196189362
+      longitude_e7: -435072005
+      distancia_metros: 120481
+      na_borda: false
+      duracao_minutos: 169
+    - no_osm_id: '3545582162'
+      latitude_e7: -196058250
+      longitude_e7: -439015917
+      distancia_metros: 10439
+      na_borda: false
+      duracao_minutos: 17
+    - no_osm_id: '3583883152'
+      latitude_e7: -199014288
+      longitude_e7: -430386760
+      distancia_metros: 153296
+      na_borda: false
+      duracao_minutos: 194
+    - no_osm_id: '3583952589'
+      latitude_e7: -195933212
+      longitude_e7: -437366866
+      distancia_metros: 38795
+      na_borda: false
+      duracao_minutos: 88
+    - no_osm_id: '3684689427'
+      latitude_e7: -200447390
+      longitude_e7: -442717621
+      distancia_metros: 87225
+      na_borda: false
+      duracao_minutos: 110
+    - no_osm_id: '3685834810'
+      latitude_e7: -189624707
+      longitude_e7: -432604693
+      distancia_metros: 155633
+      na_borda: false
+      duracao_minutos: 212
+    - no_osm_id: '3701025235'
+      latitude_e7: -198627276
+      longitude_e7: -438935674
+      distancia_metros: 45895
+      na_borda: false
+      duracao_minutos: 60
+    - no_osm_id: '3702167853'
+      latitude_e7: -194864963
+      longitude_e7: -441371773
+      distancia_metros: 35641
+      na_borda: false
+      duracao_minutos: 47
+    - no_osm_id: '3739298296'
+      latitude_e7: -198008352
+      longitude_e7: -440536574
+      distancia_metros: 45949
+      na_borda: false
+      duracao_minutos: 60
+    - no_osm_id: '3744442679'
+      latitude_e7: -199950411
+      longitude_e7: -442085976
+      distancia_metros: 78177
+      na_borda: false
+      duracao_minutos: 101
+    - no_osm_id: '3767306055'
+      latitude_e7: -192358289
+      longitude_e7: -430753758
+      distancia_metros: 194538
+      na_borda: false
+      duracao_minutos: 241
+    - no_osm_id: '3792979863'
+      latitude_e7: -190799845
+      longitude_e7: -446549934
+      distancia_metros: 120318
+      na_borda: false
+      duracao_minutos: 126
+    - no_osm_id: '3805271970'
+      latitude_e7: -198492827
+      longitude_e7: -439196871
+      distancia_metros: 40551
+      na_borda: false
+      duracao_minutos: 51
+    - no_osm_id: '3823598938'
+      latitude_e7: -203068940
+      longitude_e7: -432505406
+      distancia_metros: 186995
+      na_borda: false
+      duracao_minutos: 260
+    - no_osm_id: '3879052865'
+      latitude_e7: -195062510
+      longitude_e7: -436669528
+      distancia_metros: 45429
+      na_borda: false
+      duracao_minutos: 108
+    - no_osm_id: '3967139866'
+      latitude_e7: -196461834
+      longitude_e7: -442223471
+      distancia_metros: 44654
+      na_borda: false
+      duracao_minutos: 88
+    - no_osm_id: '3967140154'
+      latitude_e7: -196796870
+      longitude_e7: -444745413
+      distancia_metros: 101677
+      na_borda: false
+      duracao_minutos: 148
+    - no_osm_id: '3968790313'
+      latitude_e7: -195563244
+      longitude_e7: -439044090
+      distancia_metros: 7514
+      na_borda: false
+      duracao_minutos: 13
+    - no_osm_id: '3968846552'
+      latitude_e7: -194941378
+      longitude_e7: -439001397
+      distancia_metros: 16517
+      na_borda: false
+      duracao_minutos: 26
+    - no_osm_id: '4030118852'
+      latitude_e7: -200407944
+      longitude_e7: -441419485
+      distancia_metros: 74693
+      na_borda: false
+      duracao_minutos: 104
+    - no_osm_id: '4058144222'
+      latitude_e7: -203459385
+      longitude_e7: -439236027
+      distancia_metros: 102140
+      na_borda: false
+      duracao_minutos: 134
+    - no_osm_id: '4133505790'
+      latitude_e7: -195612558
+      longitude_e7: -444472725
+      distancia_metros: 83114
+      na_borda: false
+      duracao_minutos: 101
+    - no_osm_id: '4160309361'
+      latitude_e7: -191906447
+      longitude_e7: -441564615
+      distancia_metros: 93670
+      na_borda: false
+      duracao_minutos: 144
+    - no_osm_id: '4160309386'
+      latitude_e7: -191924660
+      longitude_e7: -441683490
+      distancia_metros: 92389
+      na_borda: false
+      duracao_minutos: 141
+    - no_osm_id: '4160309465'
+      latitude_e7: -192004198
+      longitude_e7: -441902787
+      distancia_metros: 89790
+      na_borda: false
+      duracao_minutos: 135
+    - no_osm_id: '4302939176'
+      latitude_e7: -194030583
+      longitude_e7: -443346469
+      distancia_metros: 64915
+      na_borda: false
+      duracao_minutos: 79
+    - no_osm_id: '4335872110'
+      latitude_e7: -193725424
+      longitude_e7: -440637780
+      distancia_metros: 53823
+      na_borda: false
+      duracao_minutos: 70
+    - no_osm_id: '4335872200'
+      latitude_e7: -193806781
+      longitude_e7: -440390015
+      distancia_metros: 57412
+      na_borda: false
+      duracao_minutos: 78
+    - no_osm_id: '4341442142'
+      latitude_e7: -199187714
+      longitude_e7: -439565282
+      distancia_metros: 49131
+      na_borda: false
+      duracao_minutos: 65
+    - no_osm_id: '4350128469'
+      latitude_e7: -195503217
+      longitude_e7: -440418175
+      distancia_metros: 21342
+      na_borda: false
+      duracao_minutos: 32
+    - no_osm_id: '4350275527'
+      latitude_e7: -195524615
+      longitude_e7: -440384263
+      distancia_metros: 20908
+      na_borda: false
+      duracao_minutos: 31
+    - no_osm_id: '4356677490'
+      latitude_e7: -194882308
+      longitude_e7: -450436972
+      distancia_metros: 178485
+      na_borda: false
+      duracao_minutos: 213
+    - no_osm_id: '4413525433'
+      latitude_e7: -203415310
+      longitude_e7: -444408396
+      distancia_metros: 134434
+      na_borda: false
+      duracao_minutos: 155
+    - no_osm_id: '4476725702'
+      latitude_e7: -196006868
+      longitude_e7: -440442533
+      distancia_metros: 17983
+      na_borda: false
+      duracao_minutos: 30
+    - no_osm_id: '4594219076'
+      latitude_e7: -195908537
+      longitude_e7: -436744141
+      distancia_metros: 53908
+      na_borda: false
+      duracao_minutos: 126
+    - no_osm_id: '4594329569'
+      latitude_e7: -196647530
+      longitude_e7: -436750579
+      distancia_metros: 67615
+      na_borda: false
+      duracao_minutos: 109
+    - no_osm_id: '4594885468'
+      latitude_e7: -195480633
+      longitude_e7: -436830599
+      distancia_metros: 44221
+      na_borda: false
+      duracao_minutos: 105
+    - no_osm_id: '4610385886'
+      latitude_e7: -203762539
+      longitude_e7: -436187984
+      distancia_metros: 133120
+      na_borda: false
+      duracao_minutos: 181
+    - no_osm_id: '4642175100'
+      latitude_e7: -197213703
+      longitude_e7: -445631495
+      distancia_metros: 136325
+      na_borda: false
+      duracao_minutos: 156
+    - no_osm_id: '4678340265'
+      latitude_e7: -193241575
+      longitude_e7: -441504170
+      distancia_metros: 64988
+      na_borda: false
+      duracao_minutos: 82
+    - no_osm_id: '4679796832'
+      latitude_e7: -192709556
+      longitude_e7: -440193067
+      distancia_metros: 60624
+      na_borda: false
+      duracao_minutos: 85
+    - no_osm_id: '4680107363'
+      latitude_e7: -192561800
+      longitude_e7: -440417408
+      distancia_metros: 63990
+      na_borda: false
+      duracao_minutos: 89
+    - no_osm_id: '4687803156'
+      latitude_e7: -188960626
+      longitude_e7: -430807849
+      distancia_metros: 182700
+      na_borda: false
+      duracao_minutos: 277
+    - no_osm_id: '4732259127'
+      latitude_e7: -193830544
+      longitude_e7: -444543408
+      distancia_metros: 93391
+      na_borda: false
+      duracao_minutos: 122
+    - no_osm_id: '4733986257'
+      latitude_e7: -192386675
+      longitude_e7: -441251829
+      distancia_metros: 85330
+      na_borda: false
+      duracao_minutos: 134
+    - no_osm_id: '4740196878'
+      latitude_e7: -201803904
+      longitude_e7: -447968686
+      distancia_metros: 161979
+      na_borda: false
+      duracao_minutos: 198
+    - no_osm_id: '4773573733'
+      latitude_e7: -196150128
+      longitude_e7: -438507863
+      distancia_metros: 20979
+      na_borda: false
+      duracao_minutos: 39
+    - no_osm_id: '4810647905'
+      latitude_e7: -195692857
+      longitude_e7: -435617707
+      distancia_metros: 98712
+      na_borda: false
+      duracao_minutos: 149
+    - no_osm_id: '4817153399'
+      latitude_e7: -188857924
+      longitude_e7: -433981794
+      distancia_metros: 145118
+      na_borda: false
+      duracao_minutos: 199
+    - no_osm_id: '4845551719'
+      latitude_e7: -192287955
+      longitude_e7: -440130411
+      distancia_metros: 68345
+      na_borda: false
+      duracao_minutos: 95
+    - no_osm_id: '4845821797'
+      latitude_e7: -191692748
+      longitude_e7: -440435967
+      distancia_metros: 82602
+      na_borda: false
+      duracao_minutos: 117
+    - no_osm_id: '4846172986'
+      latitude_e7: -193808986
+      longitude_e7: -437056316
+      distancia_metros: 45937
+      na_borda: false
+      duracao_minutos: 65
+    - no_osm_id: '4929665766'
+      latitude_e7: -201816016
+      longitude_e7: -444728462
+      distancia_metros: 126535
+      na_borda: false
+      duracao_minutos: 150
+    - no_osm_id: '4969196541'
+      latitude_e7: -197369086
+      longitude_e7: -441498844
+      distancia_metros: 61480
+      na_borda: false
+      duracao_minutos: 79
+    - no_osm_id: '5000087821'
+      latitude_e7: -201118271
+      longitude_e7: -440471743
+      distancia_metros: 84091
+      na_borda: false
+      duracao_minutos: 117
+    - no_osm_id: '5055108437'
+      latitude_e7: -196517412
+      longitude_e7: -439458804
+      distancia_metros: 12872
+      na_borda: false
+      duracao_minutos: 25
+    - no_osm_id: '5103439948'
+      latitude_e7: -194480583
+      longitude_e7: -444643441
+      distancia_metros: 76199
+      na_borda: false
+      duracao_minutos: 101
+    - no_osm_id: '5120451074'
+      latitude_e7: -193719743
+      longitude_e7: -442493087
+      distancia_metros: 60212
+      na_borda: false
+      duracao_minutos: 78
+    - no_osm_id: '5131977147'
+      latitude_e7: -187308589
+      longitude_e7: -448772313
+      distancia_metros: 169559
+      na_borda: false
+      duracao_minutos: 176
+    - no_osm_id: '5134335419'
+      latitude_e7: -197757428
+      longitude_e7: -441777258
+      distancia_metros: 64690
+      na_borda: false
+      duracao_minutos: 86
+    - no_osm_id: '5135823720'
+      latitude_e7: -195743197
+      longitude_e7: -439690849
+      distancia_metros: 1720
+      na_borda: false
+      duracao_minutos: 6
+    - no_osm_id: '5162246771'
+      latitude_e7: -191405464
+      longitude_e7: -438918011
+      distancia_metros: 90779
+      na_borda: false
+      duracao_minutos: 138
+    - no_osm_id: '5162246796'
+      latitude_e7: -191325694
+      longitude_e7: -438908543
+      distancia_metros: 91926
+      na_borda: false
+      duracao_minutos: 136
+    - no_osm_id: '5172973684'
+      latitude_e7: -193407461
+      longitude_e7: -436377282
+      distancia_metros: 55885
+      na_borda: false
+      duracao_minutos: 79
+    - no_osm_id: '5176927328'
+      latitude_e7: -193412940
+      longitude_e7: -440246657
+      distancia_metros: 59981
+      na_borda: false
+      duracao_minutos: 84
+    - no_osm_id: '5176927490'
+      latitude_e7: -192336527
+      longitude_e7: -438360822
+      distancia_metros: 71948
+      na_borda: false
+      duracao_minutos: 107
+    - no_osm_id: '5176927783'
+      latitude_e7: -192447771
+      longitude_e7: -437774759
+      distancia_metros: 57024
+      na_borda: false
+      duracao_minutos: 109
+    - no_osm_id: '5365678272'
+      latitude_e7: -206980154
+      longitude_e7: -448093879
+      distancia_metros: 201679
+      na_borda: true
+      duracao_minutos: 215
+    - no_osm_id: '5408637489'
+      latitude_e7: -206769547
+      longitude_e7: -436078586
+      distancia_metros: 172013
+      na_borda: false
+      duracao_minutos: 229
+    - no_osm_id: '5610311860'
+      latitude_e7: -190588019
+      longitude_e7: -439650214
+      distancia_metros: 92070
+      na_borda: false
+      duracao_minutos: 127
+    - no_osm_id: '5779510244'
+      latitude_e7: -192643014
+      longitude_e7: -444206523
+      distancia_metros: 84964
+      na_borda: false
+      duracao_minutos: 94
+    - no_osm_id: '5781709027'
+      latitude_e7: -193639149
+      longitude_e7: -443392901
+      distancia_metros: 69519
+      na_borda: false
+      duracao_minutos: 82
+    - no_osm_id: '5782760819'
+      latitude_e7: -196194949
+      longitude_e7: -442073633
+      distancia_metros: 48751
+      na_borda: false
+      duracao_minutos: 82
+    - no_osm_id: '5852004540'
+      latitude_e7: -194140496
+      longitude_e7: -433224485
+      distancia_metros: 175507
+      na_borda: false
+      duracao_minutos: 232
+    - no_osm_id: '5871917995'
+      latitude_e7: -195917708
+      longitude_e7: -438060848
+      distancia_metros: 37710
+      na_borda: false
+      duracao_minutos: 81
+    - no_osm_id: '5871918441'
+      latitude_e7: -195806782
+      longitude_e7: -438296937
+      distancia_metros: 40739
+      na_borda: false
+      duracao_minutos: 86
+    - no_osm_id: '5871979249'
+      latitude_e7: -195778109
+      longitude_e7: -438318282
+      distancia_metros: 41157
+      na_borda: false
+      duracao_minutos: 87
+    - no_osm_id: '5899282969'
+      latitude_e7: -197531548
+      longitude_e7: -434763042
+      distancia_metros: 92445
+      na_borda: false
+      duracao_minutos: 118
+    - no_osm_id: '6028554010'
+      latitude_e7: -197885896
+      longitude_e7: -434303177
+      distancia_metros: 99004
+      na_borda: false
+      duracao_minutos: 124
+    - no_osm_id: '6045933772'
+      latitude_e7: -189457123
+      longitude_e7: -434021153
+      distancia_metros: 137955
+      na_borda: false
+      duracao_minutos: 189
+    - no_osm_id: '6239089839'
+      latitude_e7: -200352254
+      longitude_e7: -442970105
+      distancia_metros: 90361
+      na_borda: false
+      duracao_minutos: 117
+    - no_osm_id: '6242737547'
+      latitude_e7: -197410776
+      longitude_e7: -436081132
+      distancia_metros: 74687
+      na_borda: false
+      duracao_minutos: 101
+    - no_osm_id: '6328621239'
+      latitude_e7: -206611603
+      longitude_e7: -443620741
+      distancia_metros: 209982
+      na_borda: false
+      duracao_minutos: 238
+    - no_osm_id: '6356974318'
+      latitude_e7: -201177738
+      longitude_e7: -443023701
+      distancia_metros: 99684
+      na_borda: false
+      duracao_minutos: 122
+    - no_osm_id: '6370688349'
+      latitude_e7: -195853670
+      longitude_e7: -439021292
+      distancia_metros: 7962
+      na_borda: false
+      duracao_minutos: 14
+    - no_osm_id: '6501305886'
+      latitude_e7: -190734736
+      longitude_e7: -430330576
+      distancia_metros: 217462
+      na_borda: false
+      duracao_minutos: 265
+    - no_osm_id: '6511635899'
+      latitude_e7: -197567372
+      longitude_e7: -430271671
+      distancia_metros: 162544
+      na_borda: false
+      duracao_minutos: 205
+    - no_osm_id: '6708407568'
+      latitude_e7: -189470364
+      longitude_e7: -443737833
+      distancia_metros: 121713
+      na_borda: false
+      duracao_minutos: 148
+    - no_osm_id: '6712666140'
+      latitude_e7: -194255677
+      longitude_e7: -442440570
+      distancia_metros: 53746
+      na_borda: false
+      duracao_minutos: 67
+    - no_osm_id: '6743304133'
+      latitude_e7: -199749955
+      longitude_e7: -441928504
+      distancia_metros: 74502
+      na_borda: false
+      duracao_minutos: 98
+    - no_osm_id: '6743332537'
+      latitude_e7: -200352032
+      longitude_e7: -441349343
+      distancia_metros: 73544
+      na_borda: false
+      duracao_minutos: 103
+    - no_osm_id: '6794312166'
+      latitude_e7: -201253159
+      longitude_e7: -429646646
+      distancia_metros: 195889
+      na_borda: false
+      duracao_minutos: 283
+    - no_osm_id: '6882207440'
+      latitude_e7: -197255051
+      longitude_e7: -435854378
+      distancia_metros: 77846
+      na_borda: false
+      duracao_minutos: 104
+    - no_osm_id: '6923474150'
+      latitude_e7: -194146014
+      longitude_e7: -437807871
+      distancia_metros: 36018
+      na_borda: false
+      duracao_minutos: 52
+    - no_osm_id: '6933746549'
+      latitude_e7: -195688532
+      longitude_e7: -439559770
+      distancia_metros: 0
+      na_borda: false
+      duracao_minutos: 0
+    - no_osm_id: '6948220292'
+      latitude_e7: -196174512
+      longitude_e7: -428503257
+      distancia_metros: 190333
+      na_borda: false
+      duracao_minutos: 234
+    - no_osm_id: '7012167021'
+      latitude_e7: -196309336
+      longitude_e7: -428753118
+      distancia_metros: 187149
+      na_borda: false
+      duracao_minutos: 231
+    - no_osm_id: '7178157870'
+      latitude_e7: -202108901
+      longitude_e7: -443916194
+      distancia_metros: 116723
+      na_borda: false
+      duracao_minutos: 138
+    - no_osm_id: '7440436480'
+      latitude_e7: -192306738
+      longitude_e7: -453343266
+      distancia_metros: 198461
+      na_borda: true
+      duracao_minutos: 199
+    - no_osm_id: '7457064871'
+      latitude_e7: -194073069
+      longitude_e7: -439210653
+      distancia_metros: 31364
+      na_borda: false
+      duracao_minutos: 55
+    - no_osm_id: '7457074208'
+      latitude_e7: -194269623
+      longitude_e7: -439145905
+      distancia_metros: 28724
+      na_borda: false
+      duracao_minutos: 48
+    - no_osm_id: '7457319416'
+      latitude_e7: -194162495
+      longitude_e7: -441179341
+      distancia_metros: 46221
+      na_borda: false
+      duracao_minutos: 60
+    - no_osm_id: '7468742051'
+      latitude_e7: -188434042
+      longitude_e7: -447649057
+      distancia_metros: 151969
+      na_borda: false
+      duracao_minutos: 158
+    - no_osm_id: '7479909275'
+      latitude_e7: -195328702
+      longitude_e7: -449735521
+      distancia_metros: 169112
+      na_borda: false
+      duracao_minutos: 203
+    - no_osm_id: '7483682141'
+      latitude_e7: -195756015
+      longitude_e7: -445655998
+      distancia_metros: 97644
+      na_borda: false
+      duracao_minutos: 115
+    - no_osm_id: '7488058760'
+      latitude_e7: -195592284
+      longitude_e7: -445504665
+      distancia_metros: 94773
+      na_borda: false
+      duracao_minutos: 112
+    - no_osm_id: '7489358009'
+      latitude_e7: -187121910
+      longitude_e7: -449522578
+      distancia_metros: 178145
+      na_borda: true
+      duracao_minutos: 185
+    - no_osm_id: '7511015167'
+      latitude_e7: -192693463
+      longitude_e7: -436828530
+      distancia_metros: 66006
+      na_borda: false
+      duracao_minutos: 92
+    - no_osm_id: '7514012064'
+      latitude_e7: -190073307
+      longitude_e7: -440400256
+      distancia_metros: 105518
+      na_borda: false
+      duracao_minutos: 144
+    - no_osm_id: '7546849838'
+      latitude_e7: -190204389
+      longitude_e7: -440499106
+      distancia_metros: 139170
+      na_borda: false
+      duracao_minutos: 216
+    - no_osm_id: '7558088486'
+      latitude_e7: -199431502
+      longitude_e7: -429488450
+      distancia_metros: 164993
+      na_borda: false
+      duracao_minutos: 205
+    - no_osm_id: '7594174533'
+      latitude_e7: -195192211
+      longitude_e7: -445183826
+      distancia_metros: 88547
+      na_borda: false
+      duracao_minutos: 106
+    - no_osm_id: '7605245474'
+      latitude_e7: -197348858
+      longitude_e7: -434418438
+      distancia_metros: 97214
+      na_borda: false
+      duracao_minutos: 123
+    - no_osm_id: '7614037850'
+      latitude_e7: -191165078
+      longitude_e7: -446485636
+      distancia_metros: 116178
+      na_borda: false
+      duracao_minutos: 121
+    - no_osm_id: '7628267081'
+      latitude_e7: -195753368
+      longitude_e7: -434111479
+      distancia_metros: 115171
+      na_borda: false
+      duracao_minutos: 157
+    - no_osm_id: '7629956843'
+      latitude_e7: -199141248
+      longitude_e7: -436108196
+      distancia_metros: 90573
+      na_borda: false
+      duracao_minutos: 133
+    - no_osm_id: '7630029023'
+      latitude_e7: -198031503
+      longitude_e7: -434092087
+      distancia_metros: 101910
+      na_borda: false
+      duracao_minutos: 126
+    - no_osm_id: '7631001504'
+      latitude_e7: -191736279
+      longitude_e7: -437194819
+      distancia_metros: 82474
+      na_borda: false
+      duracao_minutos: 119
+    - no_osm_id: '7631094824'
+      latitude_e7: -192084151
+      longitude_e7: -437371717
+      distancia_metros: 76382
+      na_borda: false
+      duracao_minutos: 109
+    - no_osm_id: '7641945360'
+      latitude_e7: -197384600
+      longitude_e7: -442362121
+      distancia_metros: 78492
+      na_borda: false
+      duracao_minutos: 107
+    - no_osm_id: '7663597691'
+      latitude_e7: -197246914
+      longitude_e7: -433951554
+      distancia_metros: 102721
+      na_borda: false
+      duracao_minutos: 129
+    - no_osm_id: '7664098760'
+      latitude_e7: -193028207
+      longitude_e7: -441371978
+      distancia_metros: 67850
+      na_borda: false
+      duracao_minutos: 85
+    - no_osm_id: '7668736349'
+      latitude_e7: -184442591
+      longitude_e7: -444565134
+      distancia_metros: 187530
+      na_borda: false
+      duracao_minutos: 186
+    - no_osm_id: '7673078150'
+      latitude_e7: -203816340
+      longitude_e7: -446688864
+      distancia_metros: 168836
+      na_borda: false
+      duracao_minutos: 187
+    - no_osm_id: '7675751276'
+      latitude_e7: -192550250
+      longitude_e7: -438844599
+      distancia_metros: 64567
+      na_borda: false
+      duracao_minutos: 95
+    - no_osm_id: '7679975176'
+      latitude_e7: -192805675
+      longitude_e7: -451604793
+      distancia_metros: 174739
+      na_borda: false
+      duracao_minutos: 176
+    - no_osm_id: '7681518297'
+      latitude_e7: -193812453
+      longitude_e7: -436758149
+      distancia_metros: 49135
+      na_borda: false
+      duracao_minutos: 70
+    - no_osm_id: '7681518354'
+      latitude_e7: -193321568
+      longitude_e7: -436195542
+      distancia_metros: 58068
+      na_borda: false
+      duracao_minutos: 82
+    - no_osm_id: '7698775730'
+      latitude_e7: -190265945
+      longitude_e7: -439864628
+      distancia_metros: 96819
+      na_borda: false
+      duracao_minutos: 133
+    - no_osm_id: '7713693762'
+      latitude_e7: -196854855
+      longitude_e7: -437952791
+      distancia_metros: 48698
+      na_borda: false
+      duracao_minutos: 75
+    - no_osm_id: '7715618165'
+      latitude_e7: -196702531
+      longitude_e7: -440523464
+      distancia_metros: 22479
+      na_borda: false
+      duracao_minutos: 40
+    - no_osm_id: '7716463986'
+      latitude_e7: -196825197
+      longitude_e7: -440494879
+      distancia_metros: 24181
+      na_borda: false
+      duracao_minutos: 43
+    - no_osm_id: '7756786981'
+      latitude_e7: -192353670
+      longitude_e7: -433892317
+      distancia_metros: 106635
+      na_borda: false
+      duracao_minutos: 146
+    - no_osm_id: '7786928895'
+      latitude_e7: -190725598
+      longitude_e7: -441509762
+      distancia_metros: 123690
+      na_borda: false
+      duracao_minutos: 177
+    - no_osm_id: '7787348830'
+      latitude_e7: -190821759
+      longitude_e7: -441123578
+      distancia_metros: 128641
+      na_borda: false
+      duracao_minutos: 189
+    - no_osm_id: '7790452221'
+      latitude_e7: -187469435
+      longitude_e7: -444477996
+      distancia_metros: 152609
+      na_borda: false
+      duracao_minutos: 155
+    - no_osm_id: '7793061503'
+      latitude_e7: -199247993
+      longitude_e7: -435374531
+      distancia_metros: 100422
+      na_borda: false
+      duracao_minutos: 151
+    - no_osm_id: '7793430883'
+      latitude_e7: -194776899
+      longitude_e7: -437242817
+      distancia_metros: 39556
+      na_borda: false
+      duracao_minutos: 93
+    - no_osm_id: '7793476191'
+      latitude_e7: -193923159
+      longitude_e7: -440852903
+      distancia_metros: 50625
+      na_borda: false
+      duracao_minutos: 65
+    - no_osm_id: '7793741047'
+      latitude_e7: -199089751
+      longitude_e7: -443965177
+      distancia_metros: 103574
+      na_borda: false
+      duracao_minutos: 129
+    - no_osm_id: '7796844611'
+      latitude_e7: -196916474
+      longitude_e7: -441788630
+      distancia_metros: 43203
+      na_borda: false
+      duracao_minutos: 83
+    - no_osm_id: '7799895894'
+      latitude_e7: -196587981
+      longitude_e7: -435880181
+      distancia_metros: 86279
+      na_borda: false
+      duracao_minutos: 118
+    - no_osm_id: '7809801247'
+      latitude_e7: -195033084
+      longitude_e7: -441164865
+      distancia_metros: 32775
+      na_borda: false
+      duracao_minutos: 44
+    - no_osm_id: '7812427805'
+      latitude_e7: -197170448
+      longitude_e7: -445165989
+      distancia_metros: 142362
+      na_borda: false
+      duracao_minutos: 205
+    - no_osm_id: '7819461307'
+      latitude_e7: -197980536
+      longitude_e7: -437543881
+      distancia_metros: 54009
+      na_borda: false
+      duracao_minutos: 80
+    - no_osm_id: '7822528219'
+      latitude_e7: -195527928
+      longitude_e7: -438622847
+      distancia_metros: 13160
+      na_borda: false
+      duracao_minutos: 27
+    - no_osm_id: '7822782655'
+      latitude_e7: -195779259
+      longitude_e7: -439280766
+      distancia_metros: 3710
+      na_borda: false
+      duracao_minutos: 7
+    - no_osm_id: '7822828890'
+      latitude_e7: -195460290
+      longitude_e7: -439843225
+      distancia_metros: 12314
+      na_borda: false
+      duracao_minutos: 20
+    - no_osm_id: '7824917498'
+      latitude_e7: -195431664
+      longitude_e7: -439586391
+      distancia_metros: 5012
+      na_borda: false
+      duracao_minutos: 16
+    - no_osm_id: '7824999066'
+      latitude_e7: -198008147
+      longitude_e7: -436898933
+      distancia_metros: 65494
+      na_borda: false
+      duracao_minutos: 94
+    - no_osm_id: '7830042342'
+      latitude_e7: -198055420
+      longitude_e7: -435541981
+      distancia_metros: 92154
+      na_borda: false
+      duracao_minutos: 130
+    - no_osm_id: '7832419203'
+      latitude_e7: -200751241
+      longitude_e7: -438146728
+      distancia_metros: 82079
+      na_borda: false
+      duracao_minutos: 120
+    - no_osm_id: '7838623687'
+      latitude_e7: -195926522
+      longitude_e7: -439393513
+      distancia_metros: 4073
+      na_borda: false
+      duracao_minutos: 8
+    - no_osm_id: '7838735646'
+      latitude_e7: -199225121
+      longitude_e7: -436265373
+      distancia_metros: 88534
+      na_borda: false
+      duracao_minutos: 131
+    - no_osm_id: '7842067429'
+      latitude_e7: -198594229
+      longitude_e7: -434470124
+      distancia_metros: 107629
+      na_borda: false
+      duracao_minutos: 134
+    - no_osm_id: '7842384501'
+      latitude_e7: -195264405
+      longitude_e7: -437440275
+      distancia_metros: 34435
+      na_borda: false
+      duracao_minutos: 75
+    - no_osm_id: '7867519021'
+      latitude_e7: -202377932
+      longitude_e7: -437969810
+      distancia_metros: 105146
+      na_borda: false
+      duracao_minutos: 142
+    - no_osm_id: '7871599277'
+      latitude_e7: -192920373
+      longitude_e7: -440875018
+      distancia_metros: 73648
+      na_borda: false
+      duracao_minutos: 93
+    - no_osm_id: '7871760240'
+      latitude_e7: -191048420
+      longitude_e7: -442037018
+      distancia_metros: 116374
+      na_borda: false
+      duracao_minutos: 159
+    - no_osm_id: '7874238706'
+      latitude_e7: -206247565
+      longitude_e7: -439611737
+      distancia_metros: 151043
+      na_borda: false
+      duracao_minutos: 199
+    - no_osm_id: '7876079684'
+      latitude_e7: -204659339
+      longitude_e7: -442215955
+      distancia_metros: 154836
+      na_borda: false
+      duracao_minutos: 193
+    - no_osm_id: '7936403630'
+      latitude_e7: -198008304
+      longitude_e7: -443966961
+      distancia_metros: 96049
+      na_borda: false
+      duracao_minutos: 137
+    - no_osm_id: '7937296640'
+      latitude_e7: -197625714
+      longitude_e7: -444219464
+      distancia_metros: 97722
+      na_borda: false
+      duracao_minutos: 141
+    - no_osm_id: '7984905958'
+      latitude_e7: -194967855
+      longitude_e7: -443447323
+      distancia_metros: 63451
+      na_borda: false
+      duracao_minutos: 79
+    - no_osm_id: '8003047074'
+      latitude_e7: -194828406
+      longitude_e7: -453003484
+      distancia_metros: 204634
+      na_borda: false
+      duracao_minutos: 206
+    - no_osm_id: '8021628962'
+      latitude_e7: -196733253
+      longitude_e7: -436900866
+      distancia_metros: 64984
+      na_borda: false
+      duracao_minutos: 103
+    - no_osm_id: '8086410004'
+      latitude_e7: -197383917
+      longitude_e7: -435092784
+      distancia_metros: 88333
+      na_borda: false
+      duracao_minutos: 114
+    - no_osm_id: '8095938994'
+      latitude_e7: -194609818
+      longitude_e7: -438929008
+      distancia_metros: 22359
+      na_borda: false
+      duracao_minutos: 33
+    - no_osm_id: '8096379886'
+      latitude_e7: -194746162
+      longitude_e7: -438773527
+      distancia_metros: 20291
+      na_borda: false
+      duracao_minutos: 36
+    - no_osm_id: '8096562192'
+      latitude_e7: -192287608
+      longitude_e7: -449933093
+      distancia_metros: 155110
+      na_borda: false
+      duracao_minutos: 157
+    - no_osm_id: '8153461998'
+      latitude_e7: -196390749
+      longitude_e7: -434495544
+      distancia_metros: 105533
+      na_borda: false
+      duracao_minutos: 137
+    - no_osm_id: '8218371486'
+      latitude_e7: -196599865
+      longitude_e7: -439991646
+      distancia_metros: 14946
+      na_borda: false
+      duracao_minutos: 27
+    - no_osm_id: '8229906398'
+      latitude_e7: -196212410
+      longitude_e7: -438917629
+      distancia_metros: 12516
+      na_borda: false
+      duracao_minutos: 20
+    - no_osm_id: '8239429352'
+      latitude_e7: -195890717
+      longitude_e7: -440355664
+      distancia_metros: 20686
+      na_borda: false
+      duracao_minutos: 32
+    - no_osm_id: '8266479702'
+      latitude_e7: -196094113
+      longitude_e7: -438990165
+      distancia_metros: 10932
+      na_borda: false
+      duracao_minutos: 18
+    - no_osm_id: '8302653162'
+      latitude_e7: -195251873
+      longitude_e7: -440885882
+      distancia_metros: 28648
+      na_borda: false
+      duracao_minutos: 40
+    - no_osm_id: '8405819885'
+      latitude_e7: -195983237
+      longitude_e7: -439627039
+      distancia_metros: 5422
+      na_borda: false
+      duracao_minutos: 17
+    - no_osm_id: '8917197437'
+      latitude_e7: -195600092
+      longitude_e7: -439942275
+      distancia_metros: 14232
+      na_borda: false
+      duracao_minutos: 22
+    - no_osm_id: '8927295529'
+      latitude_e7: -195981605
+      longitude_e7: -440011177
+      distancia_metros: 6736
+      na_borda: false
+      duracao_minutos: 23
+    - no_osm_id: '8934253578'
+      latitude_e7: -196158160
+      longitude_e7: -440035650
+      distancia_metros: 10186
+      na_borda: false
+      duracao_minutos: 25
+    - no_osm_id: '8975343523'
+      latitude_e7: -195766730
+      longitude_e7: -439089871
+      distancia_metros: 6637
+      na_borda: false
+      duracao_minutos: 12
+    - no_osm_id: '8981745118'
+      latitude_e7: -196792103
+      longitude_e7: -440172534
+      distancia_metros: 18064
+      na_borda: false
+      duracao_minutos: 33
+    - no_osm_id: '10093671347'
+      latitude_e7: -196383324
+      longitude_e7: -428267841
+      distancia_metros: 194002
+      na_borda: false
+      duracao_minutos: 238
+    - no_osm_id: '10103235936'
+      latitude_e7: -199263579
+      longitude_e7: -440700940
+      distancia_metros: 56765
+      na_borda: false
+      duracao_minutos: 82
+    - no_osm_id: '11064591936'
+      latitude_e7: -196259295
+      longitude_e7: -443172043
+      distancia_metros: 75564
+      na_borda: false
+      duracao_minutos: 112
+    - no_osm_id: '12359983837'
+      latitude_e7: -199571657
+      longitude_e7: -441128603
+      distancia_metros: 65322
+      na_borda: false
+      duracao_minutos: 88
+    - no_osm_id: '12870899864'
+      latitude_e7: -196751502
+      longitude_e7: -438616215
+      distancia_metros: 20204
+      na_borda: false
+      duracao_minutos: 36
+    - no_osm_id: '13021128075'
+      latitude_e7: -189318656
+      longitude_e7: -444980933
+      distancia_metros: 130071
+      na_borda: false
+      duracao_minutos: 133
+    - no_osm_id: '13050647450'
+      latitude_e7: -191159122
+      longitude_e7: -443229434
+      distancia_metros: 101263
+      na_borda: false
+      duracao_minutos: 120
+    - no_osm_id: '13434396628'
+      latitude_e7: -185831291
+      longitude_e7: -444630702
+      distancia_metros: 171700
+      na_borda: false
+      duracao_minutos: 172
+    - no_osm_id: '13518986661'
+      latitude_e7: -183483138
+      longitude_e7: -444345823
+      distancia_metros: 198794
+      na_borda: true
+      duracao_minutos: 198
+    - no_osm_id: '13841997595'
+      latitude_e7: -198027825
+      longitude_e7: -451344967
+      distancia_metros: 185553
+      na_borda: false
+      duracao_minutos: 199
+    - no_osm_id: '14323437540'
+      latitude_e7: -192925934
+      longitude_e7: -441815633
+      distancia_metros: 75366
+      na_borda: false
+      duracao_minutos: 110
+    versao: 3
+ultima_migracao: 7
+precomputados:
+  total_escaladas: 85
+  total_setores: 3
+  total_esportivas: 74
+arquivos_externos:
+- caminho: imagens/aviso_p0.webp
+  checksum_sha256: 9ca4adfca1f23d08d3c7b84ed7bf68544b927a4c5f1c6fb8ae7c906831e789d8
+- caminho: imagens/capa_p0.webp
+  checksum_sha256: 13ac9a8f275b2702a80d37a1894597f8dce0160eb26c7897993bca5e443789f0
+- caminho: imagens/como_usar_guia_p0.webp
+  checksum_sha256: 980cf4cd7731bf1ab902de9357b58b5b090f1cc25044ecdb58f2209eb46ede7c
+- caminho: imagens/contra_capa_p0.webp
+  checksum_sha256: d7d2550a12aa05c18061e70e0de1f599513408a1a677f3d85f1b5e0946cd14c3
+- caminho: imagens/pagina_10_imagem_0.webp
+  checksum_sha256: 15f4c0075c0d1b52eda7f4a67cd079d12e410bcdc15ec007fd44a7f12223d90b
+- caminho: imagens/pagina_11_imagem_0.webp
+  checksum_sha256: 190adc4502d7e0a4419ed1758d23be1ae947e9559493f302342652049bff2472
+- caminho: imagens/pagina_12_imagem_0.webp
+  checksum_sha256: 6f2a91f2cc9bccb67eed301cc91cda44750db17bbb9ff860a7e86f149a67542f
+- caminho: imagens/pagina_14.webp
+  checksum_sha256: 90f4b60b4e5661119bc07d231bae2ec637f844c95c8f030d9ecd9c7021352a9f
+- caminho: imagens/pagina_15.webp
+  checksum_sha256: 693618076bfabd1987ce77f624b241981352e0260d3602ef49adac9ea3277229
+- caminho: imagens/pagina_16_imagem_0.webp
+  checksum_sha256: 2557759a09f8a3a296c8f0c8eb2fff466acd0a5d4168d9705c61486a2016db1e
+- caminho: imagens/pagina_17.webp
+  checksum_sha256: 055f5c5f4a66ed5fb44cc115a2429ef8521a0910eec24cb559adc6bdcb7d6dd1
+- caminho: imagens/pagina_18_imagem_0.webp
+  checksum_sha256: e695fb5e84615f50a877edef89eaa43fdb1ee04c38fcddf276f3461c849fe829
+- caminho: imagens/pagina_19.webp
+  checksum_sha256: f9ea6ff74b06347f667b07f0008ecde640afa741f72698d2a660d5f8133ef548
+- caminho: imagens/pagina_2_imagem_0.webp
+  checksum_sha256: dfabae26b54fa1e12655d106c7be6f69f628c0ae586cd494218bbe20b15ddf5d
+- caminho: imagens/pagina_3_imagem_0.webp
+  checksum_sha256: f120fda35ae25e3d4cd3eb8f7312d125b5bb199621eab410bb34a6c474bb9b16
+- caminho: imagens/pagina_5_imagem_0.webp
+  checksum_sha256: 3479c1da48225cb717238b30eceb9792a0046a8794ee74146a3c06424290f3df
+- caminho: imagens/pagina_6_imagem_0.webp
+  checksum_sha256: fb6fd4361845dfdb4886e4254d9a1d8cf8cf1989e5d6f6acd7b77eacf52af49e
+- caminho: imagens/pagina_7_imagem_0.webp
+  checksum_sha256: fc84629e6ec7ae2b7b7dbfe32f7c8f6253ead36460907e79447809c12df39c32
+- caminho: imagens/pagina_8_imagem_0.webp
+  checksum_sha256: 73e907d824967c9fdf41c0f74b81d67ce626e9f1f1fff70fe604cd2f81b7498f
+- caminho: imagens/pagina_9_imagem_0.webp
+  checksum_sha256: 7e414c19af5e57d238220b9808660b548d93e8cbc15793e72a8f98a813add20d
+descricao: O Sítio do Rod é um importante campo escola de escalada localizado em Lagoa
+  Santa, MG.  Com cerca de 70 vias, oferece opções para iniciantes e veteranos, com
+  acesso fácil e rápido.
 picos:
 - nome: Sítio do Rod
-  descricao: O Sítio do Rod é um importante campo escola de escalada localizado em
-    Lagoa Santa, MG.  Com cerca de 70 vias, oferece opções para iniciantes e veteranos,
-    com acesso fácil e rápido.
+  cidade: Lagoa Santa
+  estado: MG
+  localizacao:
+    latitude: -195686709
+    longitude: -439561783
   setores_ou_grupos:
   - setor:
       conteudo:
@@ -2064,11 +7292,10 @@ picos:
           setor: Setor G1
           ids:
           - tiBDYuu2U0HpcY
-  localizacao:
-    latitude: -195686709
-    longitude: -439561783
-  cidade: Lagoa Santa
-  estado: MG
+  precomputados:
+    total_escaladas: 85
+    total_setores: 3
+    total_esportivas: 74
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -195686709
@@ -4847,388 +10074,3 @@ picos:
         na_borda: false
         duracao_minutos: 110
       versao: 3
-  precomputados:
-    total_escaladas: 85
-    total_setores: 3
-    total_esportivas: 74
-botoes:
-- uid: 9PYh4zwGeZAl7M
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Guia de Escaladas SÍTIO do ROD
-        ## Minas Gerais / Brasil
-
-        | ![Capa](imagens/capa_p0.webp) |
-        | :--: |
-        | *Capa* |
-
-        Escalador: Rodrigo Tinoco
-        Foto: Diego Lara
-        Marcus Rufino
-- uid: En6hH15FE6DPWX
-  texto: Aviso
-  destino:
-    secao_textual:
-      conteudo: |-
-        # AVISO:
-
-        A escalada em rocha é um esporte que envolve riscos. Praticá-la implica em assumir a possibilidade de ocorrência de acidente grave ou mesmo a morte.
-
-        As informações contidas neste guia, vem para auxiliar, informar e ajudar na segurança do esporte, estas informações são destinadas a escaladores que já possuem bom nível de conhecimento das técnicas de escalada em rocha e domínio de uso dos equipamentos de segurança.
-
-        Lembrando que acidentes acontecem tanto com escaladores inexperientes quanto com os experientes, por isso é importantíssimo que todos sigam as regras de segurança do **Sítio do ROD**.
-
-        Se você ainda não sabe escalar ou escala e não domina bem as técnicas verticais de uso de equipamentos, é fundamental o acompanhamento de um instrutor de escalada profissional qualificado.
-
-        Existem cursos básicos, avançados, auto resgate, reciclagem de conhecimento das técnicas verticais e primeiros socorros.
-
-        Sua segurança é sua responsabilidade, respeite seus limites e seja prudente.
-
-        | ![blogdeescalada.com](imagens/aviso_p0.webp) |
-        | :--: |
-        | *blogdeescalada.com* |
-- uid: X9fM5E9OoSKQgA
-  texto: Créditos
-  destino:
-    secao_textual:
-      conteudo: |-
-        Copyright© 2017 Marcus Vinicius de Souza
-
-        **Desenho dos mapas:**
-        Frederico Moreira
-        Lívia Lages
-        Thiago Rodrigues
-        Marcus Vinicius
-
-        **Design:**
-        Natalia De Marco
-
-        **Textos:**
-        Marcus Vinicius
-        Paula Souza
-
-        **Revisão:**
-        Marcus Vinicius
-
-        | ![O escalador Francês **Louis Gerald** escalando a clássica **"Atretas do climb"**. Foto **Portugal Braga**](imagens/pagina_2_imagem_0.webp) |
-        | :--: |
-        | *O escalador Francês **Louis Gerald** escalando a clássica **"Atretas do climb"**. Foto **Portugal Braga*** |
-- uid: 9wSCMa5V5bcx4V
-  texto: Agradecimentos
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Agradecimentos
-
-        | ![Felipe Belisário atento na segurança enquanto Marcela Romanelli escala a via "Sublime Obsessão". Foto: Marcus "Rufino"](imagens/pagina_3_imagem_0.webp) |
-        | :--: |
-        | *Felipe Belisário atento na segurança enquanto Marcela Romanelli escala a via "Sublime Obsessão". Foto: Marcus "Rufino"* |
-
-        * André Portugal
-        * Diana Barbosa
-        * Diego Lara
-        * Felipe Belisário
-        * Frederico Moreira
-        * Frederico Gualberto
-        * Gabriel Fernandes
-        * Gustavo Vianna
-        * Luiz Francisco Fernandes
-        * Marcela Romanelli
-        * Paula Gualberto
-        * Rodrigo Gualberto
-        * Rodrigo "Tinoco"
-        * Tiago "Vá"
-- uid: LVNkAWuN1OlOp0
-  texto: A Escalada
-  destino:
-    secao_textual:
-      conteudo: |-
-        # A Escalada
-
-        | ![O Sítio do Rod é perfeito para iniciar crianças na escalada e vivências em ambientes naturais. Foto: Portugal Braga](imagens/pagina_5_imagem_0.webp) |
-        | :--: |
-        | *O Sítio do Rod é perfeito para iniciar crianças na escalada e vivências em ambientes naturais. Foto: Portugal Braga* |
-
-        Este é um esporte fascinante, bonito para se ver e incrivelmente prazeroso de se praticar.
-
-        Para muitos uma filosofia de vida, um estilo, uma devoção a este esporte que uni força e concentração, técnica e resistência, domínio de técnicas específicas e uso de equipamentos, além de proporcionar um intimo contato com a natureza.
-
-        Dividido em estilos e modalidades a escalada é pessoal, superação dos próprios limites, aliado a busca da essência deste esporte e o prazer que ele pode proporcionar.
-
-        Que possamos encontrar este fluxo e sentir está essência...
-
-        Boas escaladas...
-
-        Marcus Vinicius
-- uid: x7kOUotY0RpBOE
-  texto: Regras e Código de Conduta
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Regras e Conduta
-
-        | ![Marcus "Rufino" escalando a via "Fósseis do velho mundo", uma ótima opção para quem gosta de escalar vias com proteções móveis. Foto: Elton Soares](imagens/pagina_6_imagem_0.webp) |
-        | :--: |
-        | *Marcus "Rufino" escalando a via "Fósseis do velho mundo", uma ótima opção para quem gosta de escalar vias com proteções móveis. Foto: Elton Soares* |
-
-        ### Regras de Segurança do Sítio Do Rod:
-
-        * Muita atenção com a segurança sua e de seu parceiro
-        * É importante conferir seus equipamentos e de seu parceiro antes de começar a escalar
-        * Use Capacete
-        * Muito cuidado com Abelhas, Cobras e Aranhas
-
-        Somente pratique escalada se já tiver o domínio de uso dos equipamentos ou acompanhado por um instrutor qualificado.
-
-        ### Código de conduta do visitante:
-
-        * Respeite os animais e o ambiente a sua volta
-        * Proibido a retirada de plantas e pedras
-        * Traga seu lixo de volta
-        * É proibido o uso de aparelhos sonoros
-        * Use os banheiros do camping
-        * É necessário autorização para entrar nas Cavernas
-- uid: iOeGFNkYEKjVST
-  texto: O Sítio do Rod e Hospedagem
-  destino:
-    secao_textual:
-      conteudo: |-
-        # O Sítio do Rod:
-
-        O Sítio está Localizado na região que é considerada um dos berços da escalada esportiva em Minas Gerais. Desde a abertura de suas primeiras vias, na segunda metade da década de 90, se destaca como um importante Campo Escola de escalada na região.
-        Desde então o Sítio do Rod foi e continua sendo palco de inúmeras histórias de escaladores que por aqui passam e desfrutaram desse pequeno reduto da escalada esportiva mineira.
-
-        Fica localizado a apenas 50 km do centro de Belo Horizonte e 16 km do Aeroporto Internacional de Confins.
-        Possui hoje cerca de 70 vias de escalada entre esportivas e móveis com graduações que vão do 4° ao 10° grau, com qualidade e variedade de estilos e algumas vias se mantém secas mesmo nos dias mais chuvosos.
-        É muito fácil o acesso aos setores de escalada, são cerca de cinco minutos de caminhada do estacionamento até a base da Rocha, com isso também se torna perfeito para as Crianças terem seus primeiros contatos com a escalada e vivências em ambiente de natureza.
-
-        A proximidade com outras áreas de escalada como a Lapa do Seu Antão, as Grutas da Lapinha e do Baú e Serra do Cipó, formando assim o maior circuito de escalada em Calcário do Brasil, atraindo escaladores de todas as partes do país e do mundo inteiro.
-
-        | ![**LUGAR PRA DORMIR**](imagens/pagina_7_imagem_0.webp) |
-        | :--: |
-        | ***LUGAR PRA DORMIR*** |
-        Container Hostel & Camping
-        TEL 31. 99312-3748
-        Rua Nossa Senhora do Rosário, 333 - Lapinha - Lagoa Santa - MG
-
-        * Vestiários masculino e feminino
-        * Cozinha de uso coletivo com geladeira
-        * Churrasqueira
-        * Fogão a gás
-        * Lanchonete
-        * Cervejas artesanais
-        * Fogão a lenha
-        * Banheiros
-- uid: 7nybNF05xQYbRX
-  texto: Parque Estadual do Sumidouro
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Parque Estadual do Sumidouro
-
-        | ![Escaladores Dimitri e Bernado durante o curso básico de escalada em rocha. Foto: Marcus "Rufino"](imagens/pagina_8_imagem_0.webp) |
-        | :--: |
-        | *Escaladores Dimitri e Bernado durante o curso básico de escalada em rocha. Foto: Marcus "Rufino"* |
-
-        Caracterizado como Unidade de Proteção Integral, O Parque tem o objetivo principal de promover a preservação ambiental e cultural, possibilitando atividades de pesquisa, conservação, educação ambiental e turismo.
-
-        A unidade recebeu este nome devido a sua lagoa, que possui um ponto de drenagem das águas da bacia típica dos terrenos calcários. Trata-se de uma abertura natural para uma rede de galerias, por meio da qual um curso d'água penetra no subsolo denominado "sumidouro", termo que vem da palavra indígena "Anhanhonhacanhuva", que significa "água parada que some no buraco da terra".
-
-        **Algumas das atividades oferecidas pelo Parque:**
-
-        Visita a Gruta da Lapinha, com acompanhamento de um guia especializado, onde turistas entre crianças e adultos podem conhecer um pouco do fantástico mundo das cavernas e seus arredores, com direito a entrada no Museu Peter Lund; Circuito Lapinha; Trilha Sumidouro; Escalada; Trilha da Travessia.
-
-        Mais informações: www.pesumidouro.blogspot.com
-        Telefone: (31) 3689 8592
-- uid: xrYOAKjIwocFrx
-  texto: APA Carste Lagoa Santa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # APA Carste Lagoa Santa:
-
-        O **Sítio do Rod** fica na Lapinha em Lagoa Santa MG, que é uma das regiões brasileiras mais importantes em termos de paisagens cárstica carbonática e da história das ciências naturais do Brasil.
-
-        Nesta região foram encontrados grande quantidade de fósseis de animais extintos da megafauna como Preguiças gigantes, Tigres dentes-de-sabre, bem como vestígios de fosseis humanos, o padrão morfológico definido como Homem de Lagoa santa esta fauna extinta viveu na região nos períodos entre 13,5 a 9,5 mil anos atrás.
-
-        Grande parte destas descobertas se deve ao trabalho do naturalista dinamarquês Peter Wilhelm Lund e outros estudiosos que por aqui passaram e outros que ainda estudam sobre a região nos dias atuais.
-
-        | ![Setor G1, tem ótimas vias e boulder. Porem é necessário manter o silêncio e prestar muita atenção quanto a presença de abelhas. Foto: Jean Carlos](imagens/pagina_9_imagem_0.webp) |
-        | :--: |
-        | *Setor G1, tem ótimas vias e boulder. Porem é necessário manter o silêncio e prestar muita atenção quanto a presença de abelhas. Foto: Jean Carlos* |
-- uid: Ls5enbN1v5jD5v
-  texto: Comércio Local
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Comércio local:
-
-        * **Bar da Neri:**
-        Serve bebidas, tira gostos e almoço. Este é o bar tem mais de 20 anos e fica a 200 metros da entrada do Sítio é o mais clássico para os escaladores, onde a Senhora Neri faz questão de receber muito bem! funciona de terça a domingo das 11:00 as 22:00
-
-        * **Casa da Jacque:**
-        Oferece almoço, produtos artesanais, aluguel de cavalos, UBER. Funciona de segunda a sexta para almoço e jantar, aos fins de semana com reservas.
-        Endereço: Rua São Vicente de Paula 181
-
-        * **Mercado Caminho da Roça:** Alimentos e produtos de higiene - R. Guillermina Pereira de Freitas 830.
-        Ter a Dom. de 7:00 as 18:00
-
-        * **Restaurante Gruta da Lapinha:** Pratos a la carte - R. do Rosario 831 Ter. a Dom. 11:00 as 16:00.
-
-        * **Tocaias Bar: PF e bebidas** - R. do Engenho 35
-        Quin a Ter. de 10:00 as 20:00
-
-        * **Tele Marmitex da Adriana:** Tel. 31. 99525.8869
-        Sábados e Domingos
-
-        * **Distribuidora Hudson:** Churrasquinhos, porções e bebidas - R Gulhermina Pereira de Freitas 866
-        Ter. a Dom. de 10:00 as 22:00 Tel 31.3689.8078
-
-        * **Vila Real:** Padaria, Farmacia, Açougue e Horti Fruti
-        Av São Sebastião 1650 Seg. a Sab. de 7:00 as 19:30
-
-        | ![Escaladora **Luciana dos Anjos** na via **"Cactos Talidomida"**, esta é uma ótima opção para crianças e iniciantes. Foto: **Jean Carlos**](imagens/pagina_10_imagem_0.webp) |
-        | :--: |
-        | *Escaladora **Luciana dos Anjos** na via **"Cactos Talidomida"**, esta é uma ótima opção para crianças e iniciantes. Foto: **Jean Carlos*** |
-- uid: UQIevlK7ZL0xkM
-  texto: Telefones Úteis
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Telefones úteis:
-
-        **Telefone de emergências : 190**
-
-        **Polícia Militar de Pedro Leopoldo** - Rua Goianazes, nº 246 - Pedro Leopoldo MG - Telefone : (31) 3661-2601
-
-        **Centro Integrado de Operações da Polícia Militar Belo Horizonte** - Rua da Bahia, nº 2115 - Funcionários - Belo Horizonte MG - Telefone : (31) 3071-2554
-
-        **Corpo de Bombeiros Militar de Minas Gerais** - Avenida Amazonas, nº 3155 - Barroca - Belo Horizonte MG Telefone: (31) 3379-3641
-
-        **1º Batalhão de Operações em Desastres do Corpo de Bombeiros Comunitários** – Ribeirão das Neves MG
-        Rua Maria Das Neves Figueiredo Carlos, nº 53, Sevilha A, 1ª SEÇÃO - Telefone : (31) 3161-5040
-
-        **Hospitais 24h**
-
-        **Pronto Atendimento e Hospital Municipal de Pedro Leopoldo** - Rua Progresso, nº 985 - Centro - Pedro Leopoldo MG - Telefone : (31) 3660-2122
-
-        **Hospital João XXIII** - Avenida Prof. Alfredo Balena, nº 400 - Santa Efigênia - Belo Horizonte MG
-        Telefone: (31) 3239-9200
-
-        **Hospital Belo Horizonte** - Avenida Pres. Antônio Carlos, nº 1694 - Cachoeirinha - Belo Horizonte MG
-        Telefone: (31) 3449-7000
-
-        **Hospital Mater Dei** - Rua Mato Grosso, nº 1100 - Santo Agostinho - Belo Horizonte MG - Telefone : (31) 3292-6000
-
-        | ![**Refúgio do Salto**](imagens/pagina_11_imagem_0.webp) |
-        | :--: |
-        | ***Refúgio do Salto*** |
-        HOSPEDAGEM DE MONTANHA
-        Contato: 31 - 995141433 | Marcus "Rufino"
-        marcusbemmaisvertical@yahoo.com.br
-        refugiodosalto.com.br
-- uid: dJbYISnaFEJIfM
-  texto: Como Chegar
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Como chegar:
-
-        R. Nossa Sra. do Rosário, 333 - Lapinha, Lagoa Santa - MG.
-
-        **Distâncias:**
-        * Belo Horizonte (centro) 50 km
-        * Rio de Janeiro - 494 km
-        * São Paulo - 630 km
-        * Brasília - 710 km
-
-        **De ônibus:**
-        Saindo da Rodoviária de Belo Horizonte: Pegar o ônibus 5782 até Rodoviária de Lagoa Santa, lá linhas 3003/3004 e descer no ponto mais próximo da Igreja Nossa Sra. do Rosário, a 100m do Sítio do Rod.
-
-        **Saindo do Aeroporto:**
-        Pegar sentido Lagoa Santa, seguir para a Lapinha o Sítio está a 1 km da Gruta da Lapinha.
-
-        | ![Mapa Como Chegar](imagens/pagina_12_imagem_0.webp) |
-        | :--: |
-        | *Mapa Como Chegar* |
-- uid: tIkjbHplijPzVA
-  texto: Como usar este guia
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Como usar este guia:
-
-        * Este Guia vem com a finalidade de facilitar, informar e divulgar as vias de escalada no Sítio do Rod.
-        * Nele as vias vem divididas em circuitos de cores, cada cor corresponde a uma graduação.
-        * Traz também informações rápidas sobre o estilo da escala da via seja ela esportiva ou móvel.
-
-        **Legenda:**
-        * 4º e 5º grau: Amarelo
-        * 6º grau: Verde
-        * 7º grau: Azul
-        * 8º grau: Roxo
-        * 9º grau: Vermelho
-        * 10º grau: Preto
-        * V: Variante
-        * B: Boulders
-        * T: Travessias
-        * o: Vias Fixas
-        * +: Vias Móveis
-
-        | ![Como usar guia](imagens/como_usar_guia_p0.webp) |
-        | :--: |
-        | *Como usar guia* |
-- uid: Y0NrTIFiRzfWyv
-  texto: Contra Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        | ![Contra capa](imagens/contra_capa_p0.webp) |
-        | :--: |
-        | *Contra capa* |
-ultima_migracao: 6
-publicar_croqui: true
-revisado_bounding_circle: true
-arquivos_externos:
-- caminho: imagens/aviso_p0.webp
-  checksum_sha256: 9ca4adfca1f23d08d3c7b84ed7bf68544b927a4c5f1c6fb8ae7c906831e789d8
-- caminho: imagens/capa_p0.webp
-  checksum_sha256: 13ac9a8f275b2702a80d37a1894597f8dce0160eb26c7897993bca5e443789f0
-- caminho: imagens/como_usar_guia_p0.webp
-  checksum_sha256: 980cf4cd7731bf1ab902de9357b58b5b090f1cc25044ecdb58f2209eb46ede7c
-- caminho: imagens/contra_capa_p0.webp
-  checksum_sha256: d7d2550a12aa05c18061e70e0de1f599513408a1a677f3d85f1b5e0946cd14c3
-- caminho: imagens/pagina_10_imagem_0.webp
-  checksum_sha256: 15f4c0075c0d1b52eda7f4a67cd079d12e410bcdc15ec007fd44a7f12223d90b
-- caminho: imagens/pagina_11_imagem_0.webp
-  checksum_sha256: 190adc4502d7e0a4419ed1758d23be1ae947e9559493f302342652049bff2472
-- caminho: imagens/pagina_12_imagem_0.webp
-  checksum_sha256: 6f2a91f2cc9bccb67eed301cc91cda44750db17bbb9ff860a7e86f149a67542f
-- caminho: imagens/pagina_14.webp
-  checksum_sha256: 90f4b60b4e5661119bc07d231bae2ec637f844c95c8f030d9ecd9c7021352a9f
-- caminho: imagens/pagina_15.webp
-  checksum_sha256: 693618076bfabd1987ce77f624b241981352e0260d3602ef49adac9ea3277229
-- caminho: imagens/pagina_16_imagem_0.webp
-  checksum_sha256: 2557759a09f8a3a296c8f0c8eb2fff466acd0a5d4168d9705c61486a2016db1e
-- caminho: imagens/pagina_17.webp
-  checksum_sha256: 055f5c5f4a66ed5fb44cc115a2429ef8521a0910eec24cb559adc6bdcb7d6dd1
-- caminho: imagens/pagina_18_imagem_0.webp
-  checksum_sha256: e695fb5e84615f50a877edef89eaa43fdb1ee04c38fcddf276f3461c849fe829
-- caminho: imagens/pagina_19.webp
-  checksum_sha256: f9ea6ff74b06347f667b07f0008ecde640afa741f72698d2a660d5f8133ef548
-- caminho: imagens/pagina_2_imagem_0.webp
-  checksum_sha256: dfabae26b54fa1e12655d106c7be6f69f628c0ae586cd494218bbe20b15ddf5d
-- caminho: imagens/pagina_3_imagem_0.webp
-  checksum_sha256: f120fda35ae25e3d4cd3eb8f7312d125b5bb199621eab410bb34a6c474bb9b16
-- caminho: imagens/pagina_5_imagem_0.webp
-  checksum_sha256: 3479c1da48225cb717238b30eceb9792a0046a8794ee74146a3c06424290f3df
-- caminho: imagens/pagina_6_imagem_0.webp
-  checksum_sha256: fb6fd4361845dfdb4886e4254d9a1d8cf8cf1989e5d6f6acd7b77eacf52af49e
-- caminho: imagens/pagina_7_imagem_0.webp
-  checksum_sha256: fc84629e6ec7ae2b7b7dbfe32f7c8f6253ead36460907e79447809c12df39c32
-- caminho: imagens/pagina_8_imagem_0.webp
-  checksum_sha256: 73e907d824967c9fdf41c0f74b81d67ce626e9f1f1fff70fe604cd2f81b7498f
-- caminho: imagens/pagina_9_imagem_0.webp
-  checksum_sha256: 7e414c19af5e57d238220b9808660b548d93e8cbc15793e72a8f98a813add20d

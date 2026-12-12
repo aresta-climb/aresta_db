@@ -2,31 +2,46 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Teste de contrato de proibição de campos deprecados de Protobuf.
+Teste de contrato de proibição de mensagens e campos deprecados de Protobuf.
 
-Inspeciona dinamicamente os descritores Protobuf para identificar campos marcados
-com [deprecated = true] (ex: PontoDeInteresse.id, PontoDeInteresse.label,
-Referencia.ids, Referencia.escalada, Referencia.setor, Referencia.grupo)
-e audita a AST dos arquivos Python das pastas editor/, scripts/ e serving/,
-garantindo que o código utilize exclusivamente os novos campos (uid, rotulo, alvo_uid, pontos_uids).
+Inspeciona dinamicamente os descritores Protobuf para identificar mensagens e campos marcados
+com [deprecated = true] (Pico, Croqui.picos, Croqui.descricao, ResumoCroqui.descricao,
+PontoDeInteresse.id, PontoDeInteresse.label, Referencia.ids, Referencia.escalada,
+Referencia.setor, Referencia.grupo) e audita a AST dos arquivos Python das pastas
+editor/, scripts/, serving/, geoespacial/ e coleta_de_betas/, garantindo que o código
+utilize exclusivamente o modelo unificado na raiz de Croqui (permitindo escrita nos
+campos legados de v4 estritamente nas funções isoladas de síntese dual-write).
 """
 
 import ast
 from pathlib import Path
 from typing import Any
 
-from aresta_api.proto.generated import croqui_experimental_pb2, croqui_pb2
+from aresta_api.proto.generated import (
+    croqui_experimental_pb2,
+    croqui_pb2,
+    indice_pb2,
+)
 
 PASTA_RAIZ: Path = Path(__file__).resolve().parent.parent
 PASTAS_AUDITADAS: list[Path] = [
     PASTA_RAIZ / "editor",
     PASTA_RAIZ / "scripts",
     PASTA_RAIZ / "serving",
+    PASTA_RAIZ / "geoespacial",
+    PASTA_RAIZ / "coleta_de_betas",
 ]
+
+FUNCOES_SINTESE_DUAL_WRITE_V4: frozenset[str] = frozenset(
+    {
+        "sintetizar_retrocompatibilidade_pico_v4",
+        "sintetizar_retrocompatibilidade_resumo_v4",
+    }
+)
 
 
 def obter_campos_deprecados_por_mensagem() -> dict[str, set[str]]:
-    """Extrai do descritor Protobuf todos os campos marcados como [deprecated = true]."""
+    """Extrai dos descritores Protobuf todos os campos marcados como [deprecated = true]."""
     deprecados: dict[str, set[str]] = {}
 
     def _inspecionar_descriptor(msg_desc: Any) -> None:
@@ -36,60 +51,95 @@ def obter_campos_deprecados_por_mensagem() -> dict[str, set[str]]:
         for nested in msg_desc.nested_types:
             _inspecionar_descriptor(nested)
 
-    for desc_modulo in (croqui_pb2.DESCRIPTOR, croqui_experimental_pb2.DESCRIPTOR):
+    for desc_modulo in (
+        croqui_pb2.DESCRIPTOR,
+        croqui_experimental_pb2.DESCRIPTOR,
+        indice_pb2.DESCRIPTOR,
+    ):
         for msg_desc in desc_modulo.message_types_by_name.values():
             _inspecionar_descriptor(msg_desc)
     return deprecados
 
 
 class VisitanteASTCamposDeprecados(ast.NodeVisitor):
-    """Analisa a AST de um módulo Python em busca de uso de campos Protobuf deprecados."""
+    """Analisa a AST de um módulo Python em busca de uso de mensagens ou campos Protobuf deprecados."""
 
     def __init__(self, caminho_arquivo: Path) -> None:
         self.caminho_arquivo: Path = caminho_arquivo
+        self.eh_arquivo_teste: bool = caminho_arquivo.name.endswith("_test.py")
+        self.eh_modulo_sintese_v4: bool = (
+            caminho_arquivo.resolve()
+            == (PASTA_RAIZ / "scripts" / "preparar_submissao_lib.py").resolve()
+        )
         self.violacoes: list[tuple[int, str, str]] = []  # (linha, campo, detalhe)
+        self._pilha_funcoes: list[str] = []
 
-        # Nomes comuns de variáveis representando PontoDeInteresse ou Referencia
-        self._nomes_var_poi = {
-            "poi",
-            "p",
-            "ponto",
-            "ponto_de_interesse",
-            "p1",
-            "p2",
-            "p_orig",
-            "p_hover",
-            "p_novo",
-            "poi_antigo",
-            "poi_novo",
-            "poi_dict",
-            "linha_cand",
-            "sub1",
-            "sub2",
-            "sub3",
-            "linha_proto",
-        }
-        self._nomes_var_ref = {
-            "ref",
-            "referencia",
-            "r",
-            "ref_antiga",
-            "ref_nova",
-            "ref_editada",
-            "ref_criada",
-            "nova_ref",
-            "ref_trav",
-            "ref_setor",
-            "ref_geral",
-        }
+    def _dentro_de_sintese_v4(self) -> bool:
+        return self.eh_modulo_sintese_v4 and bool(
+            FUNCOES_SINTESE_DUAL_WRITE_V4.intersection(self._pilha_funcoes)
+        )
+
+    def _eh_teste_retrocompatibilidade_compilador(self) -> bool:
+        return self.caminho_arquivo.name in (
+            "preparar_submissao_lib_test.py",
+            "deploy_generated_test.py",
+        )
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        self._pilha_funcoes.append(node.name)
+        self.generic_visit(node)
+        self._pilha_funcoes.pop()
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        self._pilha_funcoes.append(node.name)
+        self.generic_visit(node)
+        self._pilha_funcoes.pop()
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        """Bloqueia atribuições `...['picos'] = ...` em código de produção fora da síntese v4."""
+        if not self.eh_arquivo_teste and not self._dentro_de_sintese_v4():
+            for alvo in node.targets:
+                if (
+                    isinstance(alvo, ast.Subscript)
+                    and isinstance(alvo.slice, ast.Constant)
+                    and alvo.slice.value == "picos"
+                ):
+                    self.violacoes.append(
+                        (
+                            node.lineno,
+                            "picos",
+                            "Escrita na chave legada 'picos' fora de sintetizar_retrocompatibilidade_pico_v4",
+                        )
+                    )
+        self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
-        """Verifica chamadas de instanciação de mensagens Protobuf com campos deprecados."""
+        """Verifica chamadas de instanciação de mensagens Protobuf deprecadas ou com campos deprecados."""
         func_name = ""
         if isinstance(node.func, ast.Name):
             func_name = node.func.id
         elif isinstance(node.func, ast.Attribute):
             func_name = node.func.attr
+
+        if func_name == "Pico" and not self._dentro_de_sintese_v4():
+            self.violacoes.append(
+                (
+                    node.lineno,
+                    "Pico",
+                    "Instanciação direta da mensagem deprecada 'Pico' (use a raiz de 'Croqui')",
+                )
+            )
+
+        if func_name in ("Croqui", "ResumoCroqui") and not self._dentro_de_sintese_v4():
+            for keyword in node.keywords:
+                if keyword.arg in ("picos", "descricao"):
+                    self.violacoes.append(
+                        (
+                            node.lineno,
+                            keyword.arg,
+                            f"Passagem do campo deprecado '{keyword.arg}' ao instanciar {func_name}",
+                        )
+                    )
 
         for keyword in node.keywords:
             if keyword.arg == "resumo_edicao":
@@ -107,7 +157,6 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
             and hasattr(node.func.value, "attr")
             and node.func.value.attr in ("referencias", "pontos_de_interesse")
         ):
-            # Se for teste legado específico de migração de croqui, permite
             if "croqui_model_test.py" not in str(self.caminho_arquivo):
                 for keyword in node.keywords:
                     if keyword.arg:
@@ -143,7 +192,7 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Attribute(self, node: ast.Attribute) -> None:
-        """Verifica acessos a atributos deprecados em variáveis de POI ou Referência."""
+        """Verifica acessos a atributos deprecados em Croqui, ResumoCroqui, POI ou Referência."""
         nome_base = ""
         if isinstance(node.value, ast.Name):
             nome_base = node.value.id.lower()
@@ -152,8 +201,36 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
 
         attr = node.attr
 
+        # 0. Checagem de unificação Pico -> Croqui: .picos e Croqui/ResumoCroqui.descricao
+        if attr == "picos":
+            if (
+                not self._dentro_de_sintese_v4()
+                and not self._eh_teste_retrocompatibilidade_compilador()
+            ):
+                self.violacoes.append(
+                    (
+                        node.lineno,
+                        attr,
+                        "Acesso ao campo deprecado '.picos' fora da síntese v4 (use os campos na raiz de Croqui)",
+                    )
+                )
+        elif attr == "descricao" and (
+            "croqui" in nome_base or nome_base == "resumo" or nome_base.startswith("resumo_")
+        ):
+            if (
+                not self._dentro_de_sintese_v4()
+                and not self._eh_teste_retrocompatibilidade_compilador()
+            ):
+                self.violacoes.append(
+                    (
+                        node.lineno,
+                        attr,
+                        f"Acesso ao campo deprecado '{nome_base}.descricao' fora da síntese v4 (use '.resumo')",
+                    )
+                )
+
         # 1. Checagem de PontoDeInteresse: .label ou .id (quando nome_base é POI)
-        if attr == "label" and (
+        elif attr == "label" and (
             nome_base == "p"
             or any(
                 p in nome_base
@@ -230,16 +307,34 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def test_proibicao_campos_deprecados_protobuf():
-    """Garante que nenhum arquivo em editor/, scripts/ e serving/ utiliza campos deprecados do protobuf."""
+def test_proibicao_campos_deprecados_protobuf() -> None:
+    """Garante que nenhum arquivo nas pastas auditadas utiliza campos deprecados fora da síntese v4."""
     campos_deprecados = obter_campos_deprecados_por_mensagem()
-    assert "PontoDeInteresse" in campos_deprecados, (
-        "Descritor deve conter PontoDeInteresse com campos deprecados"
-    )
-    assert "Referencia" in campos_deprecados, (
-        "Descritor deve conter Referencia com campos deprecados"
+
+    # Descritores de mensagem e campos deprecados da unificação Pico -> Croqui
+    opcoes_msg_pico = croqui_pb2.Pico.DESCRIPTOR.GetOptions()
+    assert opcoes_msg_pico.deprecated is True
+    assert (
+        opcoes_msg_pico.Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.INVISIVEL
     )
 
+    assert "Croqui" in campos_deprecados
+    assert {"picos", "descricao"}.issubset(campos_deprecados["Croqui"])
+    for nome_campo in ("picos", "descricao"):
+        opcoes_campo = croqui_pb2.Croqui.DESCRIPTOR.fields_by_name[nome_campo].GetOptions()
+        assert (
+            opcoes_campo.Extensions[croqui_pb2.formato_na_ui] == croqui_pb2.CampoFormatoUi.INVISIVEL
+        )
+
+    assert "ResumoCroqui" in campos_deprecados
+    assert "descricao" in campos_deprecados["ResumoCroqui"]
+    opcoes_resumo_desc = indice_pb2.ResumoCroqui.DESCRIPTOR.fields_by_name["descricao"].GetOptions()
+    assert opcoes_resumo_desc.deprecated is True
+
+    # Descritores de POI e Referencia
+    assert "PontoDeInteresse" in campos_deprecados
+    assert "Referencia" in campos_deprecados
     assert "id" in campos_deprecados["PontoDeInteresse"]
     assert "label" in campos_deprecados["PontoDeInteresse"]
     assert "ids" in campos_deprecados["Referencia"]
@@ -250,10 +345,8 @@ def test_proibicao_campos_deprecados_protobuf():
     total_violacoes: list[str] = []
 
     for pasta in PASTAS_AUDITADAS:
-        if not pasta.exists():
-            continue
+        assert pasta.exists(), f"Pasta auditada esperada não encontrada: {pasta}"
         for arq in sorted(pasta.rglob("*.py")):
-            # Ignora migrações legadas se houver ou caches
             if "__pycache__" in arq.parts or ".pytest_cache" in arq.parts:
                 continue
 
@@ -272,6 +365,34 @@ def test_proibicao_campos_deprecados_protobuf():
                 total_violacoes.append(f"{rel_path}:{linha} [{campo}] {detalhe}")
 
     assert not total_violacoes, (
-        f"Foram encontrados {len(total_violacoes)} usos de campos deprecados de Protobuf em editor/, scripts/ ou serving/:\n"
+        f"Foram encontrados {len(total_violacoes)} usos de mensagens/campos deprecados de Protobuf:\n"
         + "\n".join(total_violacoes[:30])
     )
+
+
+def test_visitante_ast_detecta_acessos_indevidos_a_picos_pico_e_descricao(tmp_path: Path) -> None:
+    """Garante que o guardião AST detecta violações reais de `.picos`, `Pico()` e `croqui.descricao`."""
+    arq_falso = tmp_path / "modulo_violador.py"
+    codigo = (
+        "def processar(croqui, resumo_croqui, dados):\n"
+        "    x = croqui.picos[0]\n"
+        "    y = croqui.descricao\n"
+        "    z = resumo_croqui.descricao\n"
+        "    p = Pico(nome='Legado')\n"
+        "    c = Croqui(descricao='Antiga')\n"
+        "    dados['picos'] = []\n"
+        "    return x, y, z, p, c\n"
+    )
+    arvore = ast.parse(codigo, filename=str(arq_falso))
+    visitante = VisitanteASTCamposDeprecados(arq_falso)
+    visitante.visit(arvore)
+
+    campos_detectados = [campo for _, campo, _ in visitante.violacoes]
+    assert campos_detectados == [
+        "picos",
+        "descricao",
+        "descricao",
+        "Pico",
+        "descricao",
+        "picos",
+    ]

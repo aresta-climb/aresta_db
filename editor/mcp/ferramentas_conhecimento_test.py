@@ -89,14 +89,16 @@ def test_aresta_obter_esquema_proto_omite_campos_invisiveis_preservando_uids(qap
     nomes_croqui = {c["nome"] for c in croqui_info["campos"]}
     assert "uid" in nomes_croqui
     assert "nome" in nomes_croqui
+    assert "cidade" in nomes_croqui
+    assert "estado" in nomes_croqui
+    assert "resumo" in nomes_croqui
     assert "arquivos_externos" not in nomes_croqui
     assert "ultima_migracao" not in nomes_croqui
     assert "curadoria_betas" not in nomes_croqui
-
-    pico_info = _chamar(servidor, "aresta_obter_esquema_proto", {"tipo_mensagem": "Pico"})
-    nomes_pico = {c["nome"] for c in pico_info["campos"]}
-    assert "precomputados" not in nomes_pico
-    assert "malha_estrada" not in nomes_pico
+    assert "precomputados" not in nomes_croqui
+    assert "malha_estrada" not in nomes_croqui
+    assert "descricao" not in nomes_croqui
+    assert "picos" not in nomes_croqui
 
     setor_info = _chamar(servidor, "aresta_obter_esquema_proto", {"tipo_mensagem": "Setor"})
     nomes_setor = {c["nome"] for c in setor_info["campos"]}
@@ -196,12 +198,13 @@ def test_aresta_avaliar_qualidade_em_memoria_e_em_disco(qapp, tmp_path: Path):
         id="br_mg_lapinha",
         uid="uid_lapinha_01",
         nome="Gruta da Lapinha",
-        descricao="Clássico de calcário em Lagoa Santa.",
+        cidade="Lagoa Santa",
+        estado="MG",
+        resumo="Clássico de calcário em Lagoa Santa.",
         caminho_thumbnail="imagens/capa.webp",
     )
-    pico = croqui.picos.add(nome="Gruta da Lapinha")
-    pico.localizacao.latitude = -195622616
-    pico.localizacao.longitude = -439595684
+    croqui.localizacao.latitude = -195622616
+    croqui.localizacao.longitude = -439595684
     model = CroquiModel(croqui)
 
     servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
@@ -215,13 +218,13 @@ def test_aresta_avaliar_qualidade_em_memoria_e_em_disco(qapp, tmp_path: Path):
     assert diag["pronto_para_publicar"] is False
     assert len(diag["etapas"]) == 3
     ids_pendentes = [t["id_tarefa"] for t in diag["tarefas_pendentes"]]
-    assert "etapa1_malha_estrada_picos" in ids_pendentes
+    assert "etapa1_malha_estrada_croqui" in ids_pendentes
 
     # 2. Avaliação de um croqui em disco informando id_croqui quando não há model ou id_croqui é outro
     dir_db = tmp_path / "database" / "br_rj_urca"
     dir_db.mkdir(parents=True)
     (dir_db / "croqui.yaml").write_text(
-        "id: br_rj_urca\nnome: Morro da Urca\ndescricao: Desc\ncaminho_thumbnail: img/t.webp\n",
+        "id: br_rj_urca\nnome: Morro da Urca\ncidade: Rio de Janeiro\nestado: RJ\nresumo: Desc\ncaminho_thumbnail: img/t.webp\n",
         encoding="utf-8",
     )
     servidor_disco = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)

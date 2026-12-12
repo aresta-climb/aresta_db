@@ -25,7 +25,7 @@ Sua missão é ler as entradas de `curadoria_betas.conteudo.escaladas` do croqui
 > [!TIP]
 > **Escalabilidade para Croquis de 1.000+ Vias:**
 > **NUNCA** chame `aresta_obter_arvore(alvo="curadoria_betas.conteudo")` no croqui inteiro para buscar candidatos pendentes — em croquis grandes, `betas_rejeitados` acumula milhares de URLs descartadas e gera payloads de vários megabytes.
-> Use **sempre** a ferramenta dedicada `aresta_listar_betas_nao_scorados`, que já filtra apenas escaladas com `betas_nao_scorados` não vazios, omite `betas_rejeitados` e já retorna os metadados enriquecidos da escalada (`indice_curadoria`, `escalada_uid`, `nome`, `dificuldade`, `modalidade`, `setor_uid`, `setor_nome`, `pico_nome`, `pico_cidade`, `croqui_nome` e `conquistadores`).
+> Use **sempre** a ferramenta dedicada `aresta_listar_betas_nao_scorados`, que já filtra apenas escaladas com `betas_nao_scorados` não vazios, omite `betas_rejeitados` e já retorna os metadados enriquecidos da escalada (`indice_curadoria`, `escalada_uid`, `nome`, `dificuldade`, `modalidade`, `setor_uid`, `setor_nome`, `croqui_nome`, `cidade`, `estado` e `conquistadores`).
 
 1. Chame `aresta_status_workspace(id_croqui="<id_croqui>")` (omitindo `id_croqui` apenas se houver 1 croqui aberto) para confirmar o `id_croqui` ativo.
 2. Chame `aresta_listar_betas_nao_scorados(id_croqui="<id_croqui>", offset=0, limite=25)` (opcionalmente filtrando por `alvo_setor`) para obter a primeira página de escaladas com candidatos pendentes:
@@ -42,7 +42,7 @@ Sua missão é ler as entradas de `curadoria_betas.conteudo.escaladas` do croqui
 > Na seção `2. Betas Não Revisados` da aba **Betas**, o revisor humano dispõe do botão **`✅ Aprovar >= 80%`** e **`❌ Rejeitar < 80%`**. Portanto, **qualquer candidato que receba `llm_confidence_score >= 80` entrará diretamente na escalada publicada** se o revisor utilizar a aprovação automática em lote!
 >
 > Use rigorosamente a seguinte calibração de notas:
-> - **`>= 80` (Aprovação direta segura)**: O vídeo, reel, post ou relato de blog é comprovadamente sobre a escalada específica daquele pico/cidade (`pico_nome` / `pico_cidade` / `croqui_nome`, atenção a homônimos em outros estados como Pedra Grande de Atibaia vs. Igarapé) e mostra a escalada da via/boulder ou traz relato técnico/beta útil dos movimentos.
+> - **`>= 80` (Aprovação direta segura)**: O vídeo, reel, post ou relato de blog é comprovadamente sobre a escalada específica daquele croqui/cidade (`croqui_nome` / `cidade` / `estado`, atenção a homônimos em outros estados como Pedra Grande de Atibaia vs. Igarapé) e mostra a escalada da via/boulder ou traz relato técnico/beta útil dos movimentos.
 > - **`50` a `79` (Dúvida / Revisão manual 1 a 1)**: Menciona a via mas tem pouca informação de beta, é apenas uma foto posada na base sem movimentos ou há ambiguidade moderada de homônimo.
 > - **`< 30` (Descarte seguro em lote)**: Ruído, via homônima em outro estado/pico, ou páginas que apenas referenciam/incorporam PDFs de croquis ou guias antigos (como Scribd, Issuu, Academia.edu, ResearchGate ou diretórios/agregadores genéricos).
 
@@ -54,7 +54,7 @@ Sua missão é ler as entradas de `curadoria_betas.conteudo.escaladas` do croqui
        SystemPrompt="""Você é um especialista em escalada em rocha e boulder no Brasil.
 Sua missão é avaliar candidatos a beta (YouTube, Instagram, TikTok, Facebook e Blogs) para escaladas específicas de um croqui.
 Para cada candidato fornecido em betas_nao_scorados:
-- Compare o nome da via, grau, modalidade, setor, pico_nome, pico_cidade e croqui_nome com o título, URL e snippets da mídia (cuidado com picos homônimos em outras cidades/estados).
+- Compare o nome da via, grau, modalidade, setor, croqui_nome, cidade e estado com o título, URL e snippets da mídia (cuidado com picos homônimos em outras cidades/estados).
 - Atribua um score inteiro de confiança de 0 a 100 (llm_confidence_score) seguindo rigorosamente a régua:
   * >= 80: Certeza de que é sobre a via específica neste pico/cidade E contém vídeo/fotos da escalada ou relato de beta (elegível para aprovação automática em lote >= 80%).
   * 50 a 79: Ambíguo ou apenas menção superficial (exige revisão humana 1 a 1).

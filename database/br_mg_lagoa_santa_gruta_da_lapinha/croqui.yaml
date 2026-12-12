@@ -3,48 +3,20 @@
 uid: 9jDSsMY9R5bPSY
 id: br_mg_lagoa_santa_gruta_da_lapinha
 nome: Gruta da Lapinha
-descricao: Guia de escalada da Gruta da Lapinha em Lagoa Santa, MG.
-picos:
-- nome: Gruta da Lapinha
-  descricao: |-
-    A região de Lagoa Santa possui inúmeras paredes de rocha calcária propícias à escalada, destacando-se a Gruta da Lapinha como um dos principais pontos de escalada esportiva e móvel de Minas Gerais.
-
-    **ATENÇÃO:** A Gruta da Lapinha está inserida em unidade de conservação (Parque Estadual do Sumidouro / Refúgio de Vida Silvestre). Respeite as normas do parque, não faça fogueiras, traga todo o seu lixo de volta e preserve a flora, a fauna e os sítios arqueológicos e espeleológicos.
-  estado: MG
-  localizacao:
-    latitude: -195622616
-    longitude: -439595684
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_mapa_1.md
-  - setor:
-      caminho: setor_mapa_2.md
-  - setor:
-      caminho: setor_mapa_3.md
-  - setor:
-      caminho: setor_mapa_4.md
-  - setor:
-      caminho: setor_mapa_5.md
-  - setor:
-      caminho: setor_mapa_6.md
-  - setor:
-      caminho: setor_mapa_7.md
-  - setor:
-      caminho: setor_mapa_8.md
-  - setor:
-      caminho: setor_mapa_9.md
-  - setor:
-      caminho: setor_mapa_10.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Lagoa Santa
-  url_google_maps: https://maps.app.goo.gl/cxfDFt4fgUGfBBRK9
-  malha_estrada:
-    caminho: malha_estrada.yaml
+cidade: Lagoa Santa
+estado: MG
+resumo: Guia de escalada da Gruta da Lapinha em Lagoa Santa, MG.
+localizacao:
+  latitude: -195622616
+  longitude: -439595684
+url_google_maps: https://maps.app.goo.gl/cxfDFt4fgUGfBBRK9
 caminho_thumbnail: imagens/capa_p0_i0.webp
-revisado_manualmente: true
-revisado_bounding_circle: true
-status_desenho_extraivel: NAO_TEM_DESENHO
+creditos:
+- Eustáquio Macedo Melo Júnior
+- Daniel Ferreira Mariano
+- ACEC-MG
+- Rupestre da Lapa Aventuras
+publicar_croqui: true
 botoes:
 - uid: bd8N6s3AVnvUzT
   texto: Capa
@@ -56,12 +28,39 @@ botoes:
   destino:
     secao_textual:
       caminho: creditos.md
-ultima_migracao: 6
-publicar_croqui: true
-creditos:
-- Eustáquio Macedo Melo Júnior
-- Daniel Ferreira Mariano
-- ACEC-MG
-- Rupestre da Lapa Aventuras
+- uid: iWOg4w8A2SEK6c
+  texto: Sobre o Local
+  destino:
+    secao_textual:
+      caminho: sobre_o_local.md
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_mapa_1.md
+- setor:
+    caminho: setor_mapa_2.md
+- setor:
+    caminho: setor_mapa_3.md
+- setor:
+    caminho: setor_mapa_4.md
+- setor:
+    caminho: setor_mapa_5.md
+- setor:
+    caminho: setor_mapa_6.md
+- setor:
+    caminho: setor_mapa_7.md
+- setor:
+    caminho: setor_mapa_8.md
+- setor:
+    caminho: setor_mapa_9.md
+- setor:
+    caminho: setor_mapa_10.md
+revisado_manualmente: true
+revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
+ultima_migracao: 7

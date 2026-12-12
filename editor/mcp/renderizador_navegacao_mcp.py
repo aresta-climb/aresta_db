@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-"""Renderizador cartográfico PNG Base64 (Pillow) para inspeção multimodal MCP do grafo do Pico."""
+"""Renderizador cartográfico PNG Base64 (Pillow) para inspeção multimodal MCP do grafo do Croqui."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ MARGEM_REGUA_GEO_PX = 38
 
 
 def _determinar_limites_e7(
-    mapa: croqui_pb2.MapaNavegacaoPico,
+    mapa: croqui_pb2.MapaNavegacao,
 ) -> tuple[int, int, int, int]:
     lats: list[int] = []
     lons: list[int] = []
@@ -54,14 +54,14 @@ def _determinar_limites_e7(
 
 
 def renderizar_pacote_visual_mapa_navegacao(
-    mapa: croqui_pb2.MapaNavegacaoPico,
+    mapa: croqui_pb2.MapaNavegacao,
     *,
     largura_px: int = 800,
     altura_px: int = 640,
     incluir_grade: bool = True,
 ) -> list[dict[str, Any]]:
     """
-    Renderiza o `MapaNavegacaoPico` (camada OSM, curvas `10m`/`50m`, trilhas, rapéis,
+    Renderiza o `MapaNavegacao` (camada OSM, curvas `10m`/`50m`, trilhas, rapéis,
     estacionamentos, destinos e marcos) com grade geográfica graduada retornando `[Texto, Imagem]`.
     """
     larg = max(160, int(largura_px))

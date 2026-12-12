@@ -48,8 +48,8 @@ def test_criar_novo_croqui_experimental(gerenciador, storage_temp):
     dados = carregar_yaml(croqui_yaml.read_text(encoding="utf-8"))
     assert dados["id"] == id_croqui
     assert dados["nome"] == pico
-    assert dados["picos"][0]["nome"] == pico
-    assert dados["picos"][0]["estado"] == estado
+    assert dados["estado"] == estado
+    assert "picos" not in dados
 
     # E não deve criar repositório git local redundante na pasta do croqui experimental
     assert not (caminho_croqui / ".git").exists()
@@ -104,7 +104,7 @@ def test_compilar_croqui_sucesso(gerenciador, storage_temp):
     # DADO um croqui com arquivos válidos
     caminho_croqui = gerenciador._criar_estrutura_croqui("br_mg_compilar", "User")
     (caminho_croqui / "database" / "croqui.yaml").write_text(
-        "id: br_mg_compilar\nnome: Teste\nultima_migracao: 5\npicos:\n  - nome: Teste\n    estado: MG\n",
+        "id: br_mg_compilar\nnome: Teste\nestado: MG\nultima_migracao: 7\n",
         encoding="utf-8",
     )
 
@@ -127,9 +127,8 @@ def test_compilar_croqui_compacta_saida_diretamente_em_compilado(gerenciador, st
     (pasta_db / "imagens").mkdir(parents=True, exist_ok=True)
     Image.new("RGB", (20, 20), color="blue").save(pasta_db / "imagens" / "foto.webp", "WEBP")
     (pasta_db / "croqui.yaml").write_text(
-        "id: br_mg_compacto\nnome: Compacto\nultima_migracao: 5\n"
-        "caminho_thumbnail: imagens/foto.webp\n"
-        "picos:\n  - nome: Compacto\n    estado: MG\n",
+        "id: br_mg_compacto\nnome: Compacto\nestado: MG\nultima_migracao: 7\n"
+        "caminho_thumbnail: imagens/foto.webp\n",
         encoding="utf-8",
     )
 
@@ -201,8 +200,7 @@ def test_criar_croqui_a_partir_de_oficial_sucesso(gerenciador, storage_temp):
 
     # Criar alguns arquivos oficiais
     (caminho_oficial / "croqui.yaml").write_text(
-        "id: br_mg_itambe\nnome: Pico do Itambé\nultima_migracao: 5\n"
-        "picos:\n  - nome: Pico do Itambé\n    estado: MG\n",
+        "id: br_mg_itambe\nnome: Pico do Itambé\nestado: MG\nultima_migracao: 7\n",
         encoding="utf-8",
     )
     setor_dir = caminho_oficial / "setor_a"
@@ -258,8 +256,7 @@ def test_id_original_salvo_ao_criar_e_importar(gerenciador, storage_temp):
     caminho_oficial = caminho_repo / "database" / id_oficial
     caminho_oficial.mkdir(parents=True)
     (caminho_oficial / "croqui.yaml").write_text(
-        f"id: {id_oficial}\nnome: Pico Oficial\nultima_migracao: 5\n"
-        "picos:\n  - nome: Pico Oficial\n    estado: SP\n",
+        f"id: {id_oficial}\nnome: Pico Oficial\nestado: SP\nultima_migracao: 7\n",
         encoding="utf-8",
     )
 

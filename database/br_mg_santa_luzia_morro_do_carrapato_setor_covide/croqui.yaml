@@ -3,30 +3,15 @@
 uid: 3YtzNWTuqBidGi
 id: br_mg_santa_luzia_morro_do_carrapato_setor_covide
 nome: Morro do Carrapato - Setor Covide
+cidade: Santa Luzia
+estado: MG
+localizacao:
+  latitude: -197584200
+  longitude: -438851100
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Rubens Weil
-caminho_thumbnail: imagens/capa_p0.webp
-ultima_migracao: 6
-picos:
-- nome: Morro do Carrapato
-  estado: MG
-  localizacao:
-    latitude: -197584200
-    longitude: -438851100
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_covide_ala_aderencia.md
-  - setor:
-      caminho: setor_covide_ala_esquerda.md
-  - setor:
-      caminho: setor_covide_ala_central_e_direita.md
-  cidade: Santa Luzia
-  mapa_navegacao:
-    caminho: mapa_navegacao.yaml
-  malha_estrada:
-    caminho: malha_estrada.yaml
+publicar_croqui: true
 botoes:
 - uid: PGkLMz5OaOmuCl
   texto: Capa
@@ -48,7 +33,20 @@ botoes:
   destino:
     secao_textual:
       caminho: referencias.md
+mapas_gerais:
+  caminho: mapas_gerais.md
+mapa_navegacao:
+  caminho: mapa_navegacao.yaml
+setores_ou_grupos:
+- setor:
+    caminho: setor_covide_ala_aderencia.md
+- setor:
+    caminho: setor_covide_ala_esquerda.md
+- setor:
+    caminho: setor_covide_ala_central_e_direita.md
 revisado_manualmente: true
 revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
-publicar_croqui: true
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

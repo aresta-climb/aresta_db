@@ -13,7 +13,6 @@ TIPOS_VALIDOS_REORDENACAO: set[str] = {
     "grupo",
     "arquivogrupo",
     "botao",
-    "pico",
     "escalada",
 }
 
@@ -27,8 +26,8 @@ def validar_movimento_permitido(
     """Verifica se o movimento de arrastar e soltar é compatível com o schema Protobuf.
 
     Args:
-        origem_tipo: Tipo do nó arrastado ("setor", "grupo", "botao", "pico", "escalada", etc.).
-        destino_tipo: Tipo do nó alvo ("setor", "grupo", "botao", "pico", "no_adicao", "expando", etc.).
+        origem_tipo: Tipo do nó arrastado ("setor", "grupo", "botao", "escalada", etc.).
+        destino_tipo: Tipo do nó alvo ("setor", "grupo", "botao", "no_adicao", "expando", etc.).
         eh_sobre_item: Se a soltura ocorre diretamente sobre o item (True) ou entre itens (False).
         campo_destino: Nome opcional do campo repeated associado ao nó de destino (ex: "escaladas").
 
@@ -71,11 +70,11 @@ def validar_movimento_permitido(
 
     elif origem_tipo in tipos_grupo:
         if destino_tipo in (tipos_grupo | tipos_setor):
-            # Grupos só podem ser reordenados na raiz do pico (entre outros itens), nunca aninhados
+            # Grupos só podem ser reordenados na raiz do croqui (entre outros itens), nunca aninhados
             return not eh_sobre_item
 
     elif origem_tipo == destino_tipo:
-        # Reordenação de mesma lista (ex: botao e botao, pico e pico)
+        # Reordenação de mesma lista (ex: botao e botao)
         return not eh_sobre_item
 
     return False
@@ -84,12 +83,12 @@ def validar_movimento_permitido(
 def calcular_novo_caminho_setor(
     caminho_atual: str, nome_setor: str, nome_grupo_destino: str | None = None
 ) -> str:
-    """Calcula o novo nome de arquivo de um setor ao ser migrado entre o Pico e um Grupo ou entre Grupos.
+    """Calcula o novo nome de arquivo de um setor ao ser migrado entre a raiz do Croqui e um Grupo ou entre Grupos.
 
     Args:
         caminho_atual: Nome de arquivo atual do setor (ex: "setor_savassinha.md").
         nome_setor: Nome legível do setor (ex: "Savassinha").
-        nome_grupo_destino: Nome do grupo de destino, ou None se estiver sendo movido para a raiz do Pico.
+        nome_grupo_destino: Nome do grupo de destino, ou None se estiver sendo movido para a raiz do Croqui.
 
     Returns:
         Novo nome de arquivo padronizado com extensão .md.

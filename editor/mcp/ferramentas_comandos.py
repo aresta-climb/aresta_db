@@ -612,40 +612,36 @@ def registrar_ferramentas_comandos(
     def _gerar_malha_estrada(args: dict[str, Any]) -> dict[str, Any]:
         from scripts.gerar_malha_estrada_lib import (
             ClienteOverpass,
-            construir_malha_estrada_pico_proto,
+            construir_malha_estrada_proto,
         )
 
         alvo_bruto = str(args.get("alvo") or "").strip()
-        if alvo_bruto in ("", "root"):
-            alvo_bruto = "picos.0"
-        raiz_ro = model.obter_croqui_readonly()
-        if alvo_bruto == "picos.0" and len(raiz_ro.picos) == 0:
-            raise ValueError("O croqui atual não possui picos cadastrados.")
-
-        msg_alvo, caminho_pico = resolver_alvo_mcp(model, alvo_bruto)
-        if msg_alvo.DESCRIPTOR.name != "Pico":
-            raise ValueError(f"O alvo '{alvo_bruto}' ('{caminho_pico}') não corresponde a um Pico.")
+        msg_alvo, caminho_croqui = resolver_alvo_mcp(model, alvo_bruto)
+        if msg_alvo.DESCRIPTOR.name != "Croqui":
+            raise ValueError(
+                f"O alvo '{alvo_bruto}' ('{caminho_croqui}') não corresponde ao Croqui."
+            )
 
         lat_e7 = int(msg_alvo.localizacao.latitude or 0)
         lon_e7 = int(msg_alvo.localizacao.longitude or 0)
         if lat_e7 == 0 and lon_e7 == 0:
             raise ValueError(
-                "O pico não possui coordenadas de localização válidas (latitude/longitude) "
+                "O croqui não possui coordenadas de localização válidas (latitude/longitude) "
                 "para gerar o mapa de pontos de estrada."
             )
 
         cliente = cliente_overpass or ClienteOverpass()
-        malha_proto = construir_malha_estrada_pico_proto(lat_e7, lon_e7, cliente)
+        malha_proto = construir_malha_estrada_proto(lat_e7, lon_e7, cliente)
         arq_malha = croqui_pb2.ArquivoMalhaEstrada()
         arq_malha.conteudo.CopyFrom(malha_proto)
 
         croqui_controller.alterar_campo(
-            alvo=caminho_pico,
+            alvo=caminho_croqui,
             campos={"malha_estrada": arq_malha},
         )
         return {
             "status": "ok",
-            "alvo": caminho_pico,
+            "alvo": caminho_croqui,
             "latitude_referencia_e7": int(malha_proto.latitude_referencia_e7),
             "longitude_referencia_e7": int(malha_proto.longitude_referencia_e7),
             "quantidade_nos": len(malha_proto.nos),
@@ -734,7 +730,7 @@ def registrar_ferramentas_comandos(
             "properties": {
                 "alvo": {
                     "type": "string",
-                    "description": "UID NanoID ou caminho da mensagem pai (ex: UID do Grupo, Pico ou Setor).",
+                    "description": "UID NanoID ou caminho da mensagem pai (ex: UID do Croqui, Grupo ou Setor).",
                 },
                 "campo": {
                     "type": "string",
@@ -809,13 +805,13 @@ def registrar_ferramentas_comandos(
     )
     servidor.registrar_ferramenta(
         nome="aresta_migrar_setor",
-        descricao="Migra atomicamente um setor entre um Pico e um Grupo.",
+        descricao="Migra atomicamente um setor entre a raiz do Croqui e um Grupo.",
         esquema_entrada={
             "type": "object",
             "properties": {
                 "alvo_origem": {
                     "type": "string",
-                    "description": "UID ou caminho do Pico/Grupo de origem.",
+                    "description": "UID ou caminho do Croqui/Grupo de origem (vazio para raiz).",
                 },
                 "campo_origem": {
                     "type": "string",
@@ -824,7 +820,7 @@ def registrar_ferramentas_comandos(
                 "indice_origem": {"type": "integer", "description": "Índice 0-based na origem."},
                 "alvo_destino": {
                     "type": "string",
-                    "description": "UID ou caminho do Pico/Grupo de destino.",
+                    "description": "UID ou caminho do Croqui/Grupo de destino (vazio para raiz).",
                 },
                 "campo_destino": {
                     "type": "string",
@@ -992,15 +988,15 @@ def registrar_ferramentas_comandos(
         nome="aresta_gerar_malha_estrada",
         descricao=(
             "Gera ou atualiza o mapa de pontos de estrada (Overpass/OSM com Dijkstra por tempo "
-            "`duracao_minutos` e `distancia_metros`) para um Pico do croqui e registra na pilha "
-            "de Undo/Redo (`pico.malha_estrada`)."
+            "`duracao_minutos` e `distancia_metros`) para o Croqui e registra na pilha "
+            "de Undo/Redo (`croqui.malha_estrada`)."
         ),
         esquema_entrada={
             "type": "object",
             "properties": {
                 "alvo": {
                     "type": "string",
-                    "description": "Caminho do Pico alvo (opcional; padrão 'picos.0').",
+                    "description": "UID ou caminho do Croqui raiz (opcional; padrão '').",
                 },
             },
         },

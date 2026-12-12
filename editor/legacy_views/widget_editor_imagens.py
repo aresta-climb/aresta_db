@@ -838,40 +838,32 @@ class WidgetEditorImagens(QWidget):
         if not croqui_ro:
             return False
 
-        for pico in getattr(croqui_ro, "picos", []):
-            if hasattr(pico, "HasField") and pico.HasField("mapas_gerais"):
-                for mapa in pico.mapas_gerais.conteudo.mapas:
+        if hasattr(croqui_ro, "HasField") and croqui_ro.HasField("mapas_gerais"):
+            for mapa in croqui_ro.mapas_gerais.conteudo.mapas:
+                if mapa.caminho_imagem_mapa and Path(mapa.caminho_imagem_mapa).name == nome_alvo:
+                    return True
+        for sg in getattr(croqui_ro, "setores_ou_grupos", []):
+            if getattr(sg, "setor", None) and (not hasattr(sg, "HasField") or sg.HasField("setor")):
+                for mapa in sg.setor.conteudo.mapas:
                     if (
                         mapa.caminho_imagem_mapa
                         and Path(mapa.caminho_imagem_mapa).name == nome_alvo
                     ):
                         return True
-            for sg in getattr(pico, "setores_ou_grupos", []):
-                if getattr(sg, "setor", None) and (
-                    not hasattr(sg, "HasField") or sg.HasField("setor")
-                ):
-                    for mapa in sg.setor.conteudo.mapas:
+            if getattr(sg, "grupo", None) and (not hasattr(sg, "HasField") or sg.HasField("grupo")):
+                for mapa in sg.grupo.conteudo.mapas:
+                    if (
+                        mapa.caminho_imagem_mapa
+                        and Path(mapa.caminho_imagem_mapa).name == nome_alvo
+                    ):
+                        return True
+                for subsetor in getattr(sg.grupo.conteudo, "setores", []):
+                    for mapa in subsetor.conteudo.mapas:
                         if (
                             mapa.caminho_imagem_mapa
                             and Path(mapa.caminho_imagem_mapa).name == nome_alvo
                         ):
                             return True
-                if getattr(sg, "grupo", None) and (
-                    not hasattr(sg, "HasField") or sg.HasField("grupo")
-                ):
-                    for mapa in sg.grupo.conteudo.mapas:
-                        if (
-                            mapa.caminho_imagem_mapa
-                            and Path(mapa.caminho_imagem_mapa).name == nome_alvo
-                        ):
-                            return True
-                    for subsetor in getattr(sg.grupo.conteudo, "setores", []):
-                        for mapa in subsetor.conteudo.mapas:
-                            if (
-                                mapa.caminho_imagem_mapa
-                                and Path(mapa.caminho_imagem_mapa).name == nome_alvo
-                            ):
-                                return True
         return False
 
     def _atualizar_estado_botao_mapa(self) -> None:

@@ -40,11 +40,10 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
     tmp_path: Path,
 ) -> None:
     _ = qapp
-    croqui = croqui_pb2.Croqui(id="br_mg_mcp_nav", nome="MCP Nav", uid="croquiMcpNav001")
-    pico = croqui.picos.add(nome="Pedra Grande")
-    pico.localizacao.latitude = -200800000
-    pico.localizacao.longitude = -443200000
-    sg = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(id="br_mg_mcp_nav", nome="Pedra Grande", uid="croquiMcpNav001")
+    croqui.localizacao.latitude = -200800000
+    croqui.localizacao.longitude = -443200000
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.uid = "setorTotemMcp01"
     sg.setor.conteudo.nome = "Setor Totem"
 
@@ -104,7 +103,6 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
         servidor,
         "aresta_importar_gpx_navegacao",
         {
-            "indice_pico": 0,
             "arquivos_gpx": [
                 {
                     "nome_arquivo": "primeiro.gpx",
@@ -117,9 +115,10 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
     assert res_imp.get("isError") is not True
     dados_imp = json.loads(res_imp["content"][0]["text"])
     assert dados_imp["conflitos_abertos"] == 1
+    assert "indice_pico" not in dados_imp
 
     # Validação detecta conflito aberto -> saudavel == False
-    res_val_1 = _chamar(servidor, "aresta_validar_navegacao_pico", {"indice_pico": 0})
+    res_val_1 = _chamar(servidor, "aresta_validar_navegacao_croqui", {})
     dados_val_1 = json.loads(res_val_1["content"][0]["text"])
     assert dados_val_1["saudavel"] is False
     assert dados_val_1["total_conflitos_abertos"] == 1
@@ -129,7 +128,6 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
         servidor,
         "aresta_resolver_conflito_waypoint",
         {
-            "indice_pico": 0,
             "categoria_ponto": "marco",
             "indice_ponto": 0,
             "titulo": "Bifurcação Consolidada",
@@ -138,7 +136,7 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
     )
     assert res_conf.get("isError") is not True
 
-    res_val_2 = _chamar(servidor, "aresta_validar_navegacao_pico", {"indice_pico": 0})
+    res_val_2 = _chamar(servidor, "aresta_validar_navegacao_croqui", {})
     dados_val_2 = json.loads(res_val_2["content"][0]["text"])
     assert dados_val_2["saudavel"] is True
     assert dados_val_2["destinos_conectados_uids"] == ["setorTotemMcp01"]
@@ -148,7 +146,6 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
         servidor,
         "aresta_dividir_trecho_navegacao",
         {
-            "indice_pico": 0,
             "indice_trecho": 0,
             "indice_segmento": 0,
             "latitude_e7": -200805000,
@@ -159,7 +156,7 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
     res_jun = _chamar(
         servidor,
         "aresta_juntar_trechos_navegacao",
-        {"indice_pico": 0, "indice_a": 0, "indice_b": 1},
+        {"indice_a": 0, "indice_b": 1},
     )
     assert res_jun.get("isError") is not True
 
@@ -167,18 +164,19 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
     res_sync = _chamar(
         servidor,
         "aresta_sincronizar_base_navegacao",
-        {"indice_pico": 0, "margem_metros": 120.0},
+        {"margem_metros": 120.0},
     )
     assert res_sync.get("isError") is not True
     dados_sync = json.loads(res_sync["content"][0]["text"])
     assert dados_sync["feicoes_lineares"] == 1
     assert dados_sync["curvas_nivel"] >= 1
+    assert "indice_pico" not in dados_sync
 
     # 5. Renderizar mapa de navegação retorna [JSON, PNG Base64]
     res_rend = _chamar(
         servidor,
         "aresta_renderizar_mapa_navegacao",
-        {"indice_pico": 0, "largura_px": 500, "altura_px": 400},
+        {"largura_px": 500, "altura_px": 400},
     )
     assert res_rend.get("isError") is not True
     assert [c["type"] for c in res_rend["content"]] == ["text", "image"]
@@ -187,7 +185,7 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
     res_arv = _chamar(
         servidor,
         "aresta_obter_arvore",
-        {"alvo": "picos.0.mapa_navegacao.conteudo"},
+        {"alvo": "mapa_navegacao.conteudo"},
     )
     arvore_json = json.loads(res_arv["content"][0]["text"])
     dados_mapa = arvore_json["dados"]
@@ -199,21 +197,29 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
     res_err_vazio = _chamar(
         servidor,
         "aresta_importar_gpx_navegacao",
-        {"indice_pico": 0, "arquivos_gpx": []},
+        {"arquivos_gpx": []},
     )
     assert res_err_vazio["isError"] is True
     res_err_item = _chamar(
         servidor,
         "aresta_importar_gpx_navegacao",
-        {"indice_pico": 0, "arquivos_gpx": [{"nome_arquivo": "sem_dados.gpx"}]},
+        {"arquivos_gpx": [{"nome_arquivo": "sem_dados.gpx"}]},
     )
     assert res_err_item["isError"] is True
 
-    # Croqui com pico sem pontos falha explicitamente ao sincronizar base
-    croqui.picos.add(nome="Pico Vazio")
+    # Croqui sem pontos falha explicitamente ao sincronizar base
+    croqui_vazio = croqui_pb2.Croqui(id="vazio", nome="Croqui Vazio")
+    srv_vazio = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path / "vazio")
+    registrar_ferramentas_navegacao(
+        srv_vazio,
+        CroquiModel(croqui_vazio),
+        GerenciadorHistorico(),
+        cliente_overpass=overpass_fake,
+        cliente_terrarium=terrarium_fake,
+    )
     res_err_sync = _chamar(
-        servidor,
+        srv_vazio,
         "aresta_sincronizar_base_navegacao",
-        {"indice_pico": 1},
+        {},
     )
     assert res_err_sync["isError"] is True

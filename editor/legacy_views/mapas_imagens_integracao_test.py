@@ -26,8 +26,7 @@ class TestMapasImagensIntegracao:
     ):
         # 1. Setup Croqui com 1 mapa
         croqui = croqui_pb2.Croqui(nome="Croqui Teste Sincronização")
-        pico = croqui.picos.add(nome="Pico 1")
-        sg = pico.setores_ou_grupos.add()
+        sg = croqui.setores_ou_grupos.add()
         setor = sg.setor.conteudo
         setor.nome = "Setor Principal"
 
@@ -150,16 +149,15 @@ class TestMapasImagensIntegracao:
         yaml_content = """
 id: teste_nav
 nome: Teste Nav
-picos:
-  - nome: Pico 1
-    setores_ou_grupos:
-      - setor:
-          conteudo:
-            nome: Setor B
-            mapas:
-              - caminho_imagem_mapa: imagens/mapa_setor_b.webp
-                largura_mapa: 200
-                altura_mapa: 200
+ultima_migracao: 7
+setores_ou_grupos:
+  - setor:
+      conteudo:
+        nome: Setor B
+        mapas:
+          - caminho_imagem_mapa: imagens/mapa_setor_b.webp
+            largura_mapa: 200
+            altura_mapa: 200
 """
         (pasta_db / "croqui.yaml").write_text(yaml_content, encoding="utf-8")
 
@@ -219,16 +217,15 @@ picos:
         yaml_content = """
 id: croqui_mapa_subst
 nome: Croqui Mapa Subst
-picos:
-  - nome: Pico 1
-    setores_ou_grupos:
-      - setor:
-          conteudo:
-            nome: Setor 1
-            mapas:
-              - caminho_imagem_mapa: imagens/mapa_principal.webp
-                largura_mapa: 200
-                altura_mapa: 200
+ultima_migracao: 7
+setores_ou_grupos:
+  - setor:
+      conteudo:
+        nome: Setor 1
+        mapas:
+          - caminho_imagem_mapa: imagens/mapa_principal.webp
+            largura_mapa: 200
+            altura_mapa: 200
 """
         (pasta_db / "croqui.yaml").write_text(yaml_content, encoding="utf-8")
 
@@ -302,16 +299,15 @@ picos:
         yaml_content = """
 id: croqui_nav_img_mapa
 nome: Croqui Nav Img Mapa
-picos:
-  - nome: Pico 1
-    setores_ou_grupos:
-      - setor:
-          conteudo:
-            nome: Setor C
-            mapas:
-              - caminho_imagem_mapa: imagens/mapa_setor_c.webp
-                largura_mapa: 200
-                altura_mapa: 200
+ultima_migracao: 7
+setores_ou_grupos:
+  - setor:
+      conteudo:
+        nome: Setor C
+        mapas:
+          - caminho_imagem_mapa: imagens/mapa_setor_c.webp
+            largura_mapa: 200
+            altura_mapa: 200
 """
         (pasta_db / "croqui.yaml").write_text(yaml_content, encoding="utf-8")
 

@@ -45,7 +45,7 @@ class EntradaArquivoGpx:
 class PropostaIntegracaoGpx:
     """Resultado consolidado da deduplicação de um lote de arquivos `.gpx`."""
 
-    mapa_proposto: croqui_pb2.MapaNavegacaoPico
+    mapa_proposto: croqui_pb2.MapaNavegacao
     arquivos_duplicados_ignorados: tuple[str, ...]
     waypoints_descartados_desconectados: int
     total_pontos_brutos: int
@@ -156,7 +156,7 @@ def _parsear_xml_gpx(
 
 
 class _ProjeccaoPlanaLocal:
-    """Projeção métrica planar bijetiva centrada no pico."""
+    """Projeção métrica planar bijetiva centrada na área do croqui."""
 
     def __init__(self, lat_ref_e7: int, lon_ref_e7: int) -> None:
         self.lat_ref_e7 = lat_ref_e7
@@ -300,7 +300,7 @@ def _sugerir_alvo_uid_catalogo(
 def deduplicar_lote_gpx(
     arquivos: Sequence[EntradaArquivoGpx],
     *,
-    mapa_existente: croqui_pb2.MapaNavegacaoPico | None = None,
+    mapa_existente: croqui_pb2.MapaNavegacao | None = None,
     entidades_catalogo: Sequence[tuple[str, str]] = (),
 ) -> PropostaIntegracaoGpx:
     """
@@ -336,7 +336,7 @@ def deduplicar_lote_gpx(
         todos_ref.append((w.lat_e7, w.lon_e7))
 
     if not todos_ref:
-        vazio = croqui_pb2.MapaNavegacaoPico()
+        vazio = croqui_pb2.MapaNavegacao()
         if mapa_existente is not None:
             vazio.CopyFrom(mapa_existente)
         return PropostaIntegracaoGpx(
@@ -568,8 +568,8 @@ def deduplicar_lote_gpx(
                         _indexar_segmento_na_grade(pts_limpos_xy[idx_s], pts_limpos_xy[idx_s + 1])
             i = j
 
-    # Constrói MapaNavegacaoPico proposto preservando estacionamentos/destinos/marcos existentes
-    mapa_out = croqui_pb2.MapaNavegacaoPico()
+    # Constrói MapaNavegacao proposto preservando estacionamentos/destinos/marcos existentes
+    mapa_out = croqui_pb2.MapaNavegacao()
     if mapa_existente is not None:
         mapa_out.estacionamentos.extend(mapa_existente.estacionamentos)
         mapa_out.destinos.extend(mapa_existente.destinos)

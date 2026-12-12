@@ -353,6 +353,10 @@ escaladas:
     conquistadores:
     - Marco Durães
     - Roberto Lincoln
+  betas:
+  - url: https://instagram.com/reel/DG_0IEUsTAV
+    titulo: Philipi Gariglio | “Tira o andador e vai” 5 grau Segunda via ...
+    fonte: INSTAGRAM
 - uid: FkiPSqcbqLlFqj
   via_esportiva:
     nome: Rupestre
@@ -435,6 +439,16 @@ escaladas:
     - Marcus Rufino
     - Renato Utsch
     - Eduardo Utsch
+  betas:
+  - url: https://youtube.com/watch?v=c0uS2oBVWWU
+    titulo: Fusca azul - Gruta do Baú 6º
+    fonte: YOUTUBE
+  - url: https://instagram.com/p/DMgNuQJPMqH
+    titulo: '@escaladagrutadobau | A @yoga.marinarocha mandando o crux da ...'
+    fonte: INSTAGRAM
+  - url: https://youtube.com/watch?v=M766S8ncGNQ
+    titulo: Fusca Azul - Gruta do Baú
+    fonte: YOUTUBE
 - uid: Obb4Old3q9uFNe
   via_movel:
     nome: The Equalizer

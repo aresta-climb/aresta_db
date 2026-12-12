@@ -948,26 +948,22 @@ class JanelaPrincipal(QMainWindow):
                 )
                 if croqui_ro:
                     encontrou = False
-                    for p_idx, pico in enumerate(croqui_ro.picos):
-                        if encontrou:
-                            break
-                        if pico.HasField("mapas_gerais"):
-                            for m_idx, mapa in enumerate(pico.mapas_gerais.conteudo.mapas):
-                                from pathlib import Path
+                    if hasattr(croqui_ro, "HasField") and croqui_ro.HasField("mapas_gerais"):
+                        for m_idx, mapa in enumerate(croqui_ro.mapas_gerais.conteudo.mapas):
+                            from pathlib import Path
 
-                                if (
-                                    mapa.caminho_imagem_mapa
-                                    and Path(mapa.caminho_imagem_mapa).name == ctx.arquivo_mapa
-                                ):
-                                    if hasattr(editor, "selecionar_mapa_por_indices"):
-                                        editor.selecionar_mapa_por_indices(p_idx, -1, m_idx)
-                                    else:
-                                        editor.set_mapa_atual(mapa, p_idx, -1, m_idx)
-                                    encontrou = True
-                                    break
-                        if encontrou:
-                            break
-                        for sg_idx, sg in enumerate(pico.setores_ou_grupos):
+                            if (
+                                mapa.caminho_imagem_mapa
+                                and Path(mapa.caminho_imagem_mapa).name == ctx.arquivo_mapa
+                            ):
+                                if hasattr(editor, "selecionar_mapa_por_indices"):
+                                    editor.selecionar_mapa_por_indices(-1, m_idx)
+                                else:
+                                    editor.set_mapa_atual(mapa, -1, m_idx)
+                                encontrou = True
+                                break
+                    if not encontrou:
+                        for sg_idx, sg in enumerate(croqui_ro.setores_ou_grupos):
                             if encontrou:
                                 break
                             if getattr(sg, "setor", None) and (
@@ -981,9 +977,9 @@ class JanelaPrincipal(QMainWindow):
                                         and Path(mapa.caminho_imagem_mapa).name == ctx.arquivo_mapa
                                     ):
                                         if hasattr(editor, "selecionar_mapa_por_indices"):
-                                            editor.selecionar_mapa_por_indices(p_idx, sg_idx, m_idx)
+                                            editor.selecionar_mapa_por_indices(sg_idx, m_idx)
                                         else:
-                                            editor.set_mapa_atual(mapa, p_idx, sg_idx, m_idx)
+                                            editor.set_mapa_atual(mapa, sg_idx, m_idx)
                                         encontrou = True
                                         break
                                 if encontrou:
@@ -999,7 +995,6 @@ class JanelaPrincipal(QMainWindow):
                                         ):
                                             if hasattr(editor, "selecionar_mapa_por_indices"):
                                                 editor.selecionar_mapa_por_indices(
-                                                    p_idx,
                                                     sg_idx,
                                                     m_idx,
                                                     e_idx=e_idx,
@@ -1008,7 +1003,6 @@ class JanelaPrincipal(QMainWindow):
                                             else:
                                                 editor.set_mapa_atual(
                                                     mapa,
-                                                    p_idx,
                                                     sg_idx,
                                                     m_idx,
                                                     e_idx=e_idx,
@@ -1029,9 +1023,9 @@ class JanelaPrincipal(QMainWindow):
                                         and Path(mapa.caminho_imagem_mapa).name == ctx.arquivo_mapa
                                     ):
                                         if hasattr(editor, "selecionar_mapa_por_indices"):
-                                            editor.selecionar_mapa_por_indices(p_idx, sg_idx, m_idx)
+                                            editor.selecionar_mapa_por_indices(sg_idx, m_idx)
                                         else:
-                                            editor.set_mapa_atual(mapa, p_idx, sg_idx, m_idx)
+                                            editor.set_mapa_atual(mapa, sg_idx, m_idx)
                                         encontrou = True
                                         break
                                 if encontrou:
@@ -1047,11 +1041,11 @@ class JanelaPrincipal(QMainWindow):
                                         ):
                                             if hasattr(editor, "selecionar_mapa_por_indices"):
                                                 editor.selecionar_mapa_por_indices(
-                                                    p_idx, sg_idx, m_idx, s_idx=s_idx
+                                                    sg_idx, m_idx, s_idx=s_idx
                                                 )
                                             else:
                                                 editor.set_mapa_atual(
-                                                    mapa, p_idx, sg_idx, m_idx, s_idx=s_idx
+                                                    mapa, sg_idx, m_idx, s_idx=s_idx
                                                 )
                                             encontrou = True
                                             break
@@ -1068,7 +1062,6 @@ class JanelaPrincipal(QMainWindow):
                                             ):
                                                 if hasattr(editor, "selecionar_mapa_por_indices"):
                                                     editor.selecionar_mapa_por_indices(
-                                                        p_idx,
                                                         sg_idx,
                                                         m_idx,
                                                         s_idx=s_idx,
@@ -1078,7 +1071,6 @@ class JanelaPrincipal(QMainWindow):
                                                 else:
                                                     editor.set_mapa_atual(
                                                         mapa,
-                                                        p_idx,
                                                         sg_idx,
                                                         m_idx,
                                                         s_idx=s_idx,
@@ -1096,81 +1088,77 @@ class JanelaPrincipal(QMainWindow):
                     # Busca via node path
                     import re
 
-                    p_idx, sg_idx, s_idx, e_idx, m_idx = -1, -1, -1, -1, -1
+                    sg_idx, s_idx, e_idx, m_idx = -1, -1, -1, -1
                     tipo = None
 
                     # 1. Escalada em Sub-setor de Grupo
                     match_esc_sub = re.search(
-                        r"expando:picos/item:(\d+)/expando:setores_ou_grupos/item:(\d+).*?expando:setores/item:(\d+).*?expando:escaladas/item:(\d+).*?expando:mapas/item:(\d+)",
+                        r"expando:setores_ou_grupos/item:(\d+).*?expando:setores/item:(\d+).*?expando:escaladas/item:(\d+).*?expando:mapas/item:(\d+)",
                         ctx.caminho_local_arvore,
                     )
                     if match_esc_sub:
-                        p_idx, sg_idx, s_idx, e_idx, m_idx = (
+                        sg_idx, s_idx, e_idx, m_idx = (
                             int(match_esc_sub.group(1)),
                             int(match_esc_sub.group(2)),
                             int(match_esc_sub.group(3)),
                             int(match_esc_sub.group(4)),
-                            int(match_esc_sub.group(5)),
                         )
                         tipo = "escalada_subsetor"
                     else:
                         # 2. Escalada em Setor
                         match_esc_set = re.search(
-                            r"expando:picos/item:(\d+)/expando:setores_ou_grupos/item:(\d+).*?expando:escaladas/item:(\d+).*?expando:mapas/item:(\d+)",
+                            r"expando:setores_ou_grupos/item:(\d+).*?expando:escaladas/item:(\d+).*?expando:mapas/item:(\d+)",
                             ctx.caminho_local_arvore,
                         )
                         if match_esc_set:
-                            p_idx, sg_idx, e_idx, m_idx = (
+                            sg_idx, e_idx, m_idx = (
                                 int(match_esc_set.group(1)),
                                 int(match_esc_set.group(2)),
                                 int(match_esc_set.group(3)),
-                                int(match_esc_set.group(4)),
                             )
                             tipo = "escalada_setor"
                         else:
                             # 3. Sub-setor de Grupo
                             match_s = re.search(
-                                r"expando:picos/item:(\d+)/expando:setores_ou_grupos/item:(\d+).*?expando:setores/item:(\d+).*?expando:mapas/item:(\d+)",
+                                r"expando:setores_ou_grupos/item:(\d+).*?expando:setores/item:(\d+).*?expando:mapas/item:(\d+)",
                                 ctx.caminho_local_arvore,
                             )
                             if match_s:
-                                p_idx, sg_idx, s_idx, m_idx = (
+                                sg_idx, s_idx, m_idx = (
                                     int(match_s.group(1)),
                                     int(match_s.group(2)),
                                     int(match_s.group(3)),
-                                    int(match_s.group(4)),
                                 )
                                 tipo = "subsetor"
                             else:
-                                # 4. Mapas Gerais do Pico
+                                # 4. Mapas Gerais do Croqui
                                 match_mg = re.search(
-                                    r"expando:picos/item:(\d+).*?mapas_gerais.*?item:(\d+)",
+                                    r"mapas_gerais.*?item:(\d+)",
                                     ctx.caminho_local_arvore,
                                 )
                                 if match_mg:
-                                    p_idx, m_idx = int(match_mg.group(1)), int(match_mg.group(2))
+                                    m_idx = int(match_mg.group(1))
                                     tipo = "mapa_geral"
                                 else:
                                     # 5. Setor ou Grupo
                                     match = re.search(
-                                        r"expando:picos/item:(\d+)/expando:setores_ou_grupos/item:(\d+).*?expando:mapas/item:(\d+)",
+                                        r"expando:setores_ou_grupos/item:(\d+).*?expando:mapas/item:(\d+)",
                                         ctx.caminho_local_arvore,
                                     )
                                     if match:
-                                        p_idx, sg_idx, m_idx = (
+                                        sg_idx, m_idx = (
                                             int(match.group(1)),
                                             int(match.group(2)),
-                                            int(match.group(3)),
                                         )
                                         tipo = "setor"
 
-                    if p_idx >= 0 and hasattr(editor, "selecionar_mapa_por_indices"):
+                    if m_idx >= 0 and hasattr(editor, "selecionar_mapa_por_indices"):
                         if e_idx >= 0:
                             editor.selecionar_mapa_por_indices(
-                                p_idx, sg_idx, m_idx, s_idx, e_idx=e_idx, tipo=tipo
+                                sg_idx, m_idx, s_idx, e_idx=e_idx, tipo=tipo
                             )
                         else:
-                            editor.selecionar_mapa_por_indices(p_idx, sg_idx, m_idx, s_idx)
+                            editor.selecionar_mapa_por_indices(sg_idx, m_idx, s_idx)
         elif ctx.pagina == "navegacao":
             idx_nav = self.stack.indexOf(self.pagina_navegacao)
             if self.stack.currentIndex() != idx_nav:
@@ -1256,8 +1244,10 @@ class JanelaPrincipal(QMainWindow):
             from editor.core.diario import GerenciadorDiario
 
             if isinstance(diario, GerenciadorDiario):
-                if houve_migracao:
+                versao_croqui = int(self.croqui_model.obter_croqui_readonly().ultima_migracao)
+                if houve_migracao or not diario.validar_ou_invalidar_versao_migracao(versao_croqui):
                     diario.invalidar_historico_completo()
+                    diario.definir_ultima_migracao(versao_croqui)
                     self.historico.limpar()
                 else:
                     self.historico.carregar_diario_salvo(self.croqui_model, diario)

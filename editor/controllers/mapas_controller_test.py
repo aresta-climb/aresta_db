@@ -14,8 +14,7 @@ class MapasControllerTest(unittest.TestCase):
     def setUp(self):
         self.croqui = croqui_pb2.Croqui()
         # Setup basic hierarchy
-        pico = self.croqui.picos.add()
-        sg = pico.setores_ou_grupos.add()
+        sg = self.croqui.setores_ou_grupos.add()
         self.mapa = sg.setor.conteudo.mapas.add()
 
         self.model = CroquiModel(self.croqui)
@@ -23,11 +22,11 @@ class MapasControllerTest(unittest.TestCase):
         self.controller = MapasController(self.model, self.undo_stack)
 
         self.msg_mapa_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+            self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
         )
 
     def _obter_mapa_referencias_por_nome(self):
-        setor = self.croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        setor = self.croqui.setores_ou_grupos[0].setor.conteudo
         uids_para_nomes = {}
         for e in setor.escaladas:
             tipo = e.WhichOneof("tipo")
@@ -213,7 +212,7 @@ class MapasControllerTest(unittest.TestCase):
 
     def test_foco_requisitado_on_undo(self):
         # Configura o contexto do controller
-        test_path = "page:mapas/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:mapas/item:0"
+        test_path = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:0/expando:mapas/item:0"
         self.controller.set_contexto(test_path)
 
         # Prepara a captura do sinal
@@ -486,9 +485,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertEqual(len(self.mapa.pontos_de_interesse[idx].linha.conteudo.nos), 1)
 
     def test_adicionar_rota_com_tracado_nova_rota_simples(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         dados_rota = {"nome": "Via Central", "tipo": "boulder", "grau": "V4", "nova": True}
         pontos = [(100.0, 500.0), (120.0, 300.0), (140.0, 100.0)]
 
@@ -497,7 +494,7 @@ class MapasControllerTest(unittest.TestCase):
         )
 
         # Checa criação de escalada, linha e referência
-        setor = self.croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        setor = self.croqui.setores_ou_grupos[0].setor.conteudo
         self.assertEqual(len(setor.escaladas), 1)
         self.assertEqual(setor.escaladas[0].boulder.nome, "Via Central")
         self.assertEqual(len(self.mapa.pontos_de_interesse), 1)
@@ -524,10 +521,8 @@ class MapasControllerTest(unittest.TestCase):
         self.assertEqual(len(self.mapa.referencias), 1)
 
     def test_adicionar_rota_com_tracado_existente_sem_duplicar(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
-        setor = self.croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
+        setor = self.croqui.setores_ou_grupos[0].setor.conteudo
         e = setor.escaladas.add()
         e.boulder.nome = "Via Já Cadastrada"
         e.boulder.dificuldade = croqui_pb2.GrauBoulder.V3
@@ -545,9 +540,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertEqual(self.mapa.referencias[0].alvo_uid, setor.escaladas[0].uid)
 
     def test_adicionar_rota_com_tracado_fatiamento_em_no_e_desambiguacao(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         # Rota 1
         dados_1 = {"nome": "Via 1", "tipo": "boulder", "grau": "V4", "nova": True}
         pontos_1 = [(100.0, 500.0), (100.0, 300.0), (100.0, 100.0)]
@@ -593,9 +586,7 @@ class MapasControllerTest(unittest.TestCase):
         )
 
     def test_adicionar_rota_com_tracado_fatiamento_no_meio_da_curva(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         # Rota 1 reta vertical de 100, 500 até 100, 100 com nó intermediário em 100, 300
         dados_1 = {"nome": "Via Alpha", "tipo": "boulder", "grau": "V4", "nova": True}
         pontos_1 = [(100.0, 500.0), (100.0, 300.0), (100.0, 100.0)]
@@ -618,9 +609,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertEqual(refs["Via Alpha"][0], refs["Via Beta"][0])
 
     def test_adicionar_rota_com_tracado_travessia_triplo(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         # Rota base com 4 nós
         dados_base = {"nome": "Via Base", "tipo": "boulder", "grau": "V3", "nova": True}
         pontos_base = [(100.0, 500.0), (100.0, 400.0), (100.0, 300.0), (100.0, 100.0)]
@@ -641,9 +630,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertEqual(refs["Via Base"][1], refs["Travessia"][1])
 
     def test_adicionar_rota_com_tracado_duplo_clique_mesmo_no_nao_quebra(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         # Rota base com 4 nós
         dados_base = {"nome": "Via Base", "tipo": "boulder", "grau": "V3", "nova": True}
         pontos_base = [(100.0, 500.0), (100.0, 400.0), (100.0, 300.0), (100.0, 100.0)]
@@ -665,9 +652,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertIn("Via Duplo Clique", refs)
 
     def test_adicionar_rota_com_tracado_travessia_sentido_inverso_fallback(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         dados_base = {"nome": "Via Base", "tipo": "boulder", "grau": "V3", "nova": True}
         pontos_base = [(100.0, 500.0), (100.0, 400.0), (100.0, 300.0), (100.0, 100.0)]
         self.controller.adicionar_rota_com_tracado(
@@ -685,9 +670,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertIn("Travessia Reversa", refs)
 
     def test_adicionar_rota_com_tracado_diversos_tipos(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         # Via esportiva com grau
         dados_esp = {"nome": "Via Esportiva", "tipo": "via_esportiva", "grau": "7a", "nova": True}
         self.controller.adicionar_rota_com_tracado(
@@ -712,7 +695,7 @@ class MapasControllerTest(unittest.TestCase):
             self.msg_mapa_proxy, setor_proxy, dados_hl, [(40.0, 50.0), (40.0, 10.0)]
         )
 
-        setor = self.croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        setor = self.croqui.setores_ou_grupos[0].setor.conteudo
         tipos = [e.WhichOneof("tipo") for e in setor.escaladas]
         self.assertIn("via_esportiva", tipos)
         self.assertIn("via_movel", tipos)
@@ -720,9 +703,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertIn("highline", tipos)
 
     def test_separar_linha_em_no_sucesso_e_undo_redo(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         nos = [
             {"x": 100, "y": 500, "tipo": 1, "rotulo": "1"},
             {"x": 120, "y": 300, "tipo": 0, "rotulo": ""},
@@ -752,9 +733,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertEqual(list(self.mapa.referencias[0].pontos_uids), [id1, id2])
 
     def test_separar_linha_em_no_extremos_ou_invalido_dispara_erro(self):
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         nos = [{"x": 10, "y": 10}, {"x": 20, "y": 20}, {"x": 30, "y": 30}]
         self.controller.adicionar_linha(self.msg_mapa_proxy, id_linha="l_teste", nos=nos)
 
@@ -771,9 +750,7 @@ class MapasControllerTest(unittest.TestCase):
 
     def test_adicionar_rota_com_tracado_em_mapa_com_pois_nao_linha_preserva_indices_e_undo(self):
         """[TDD] Garante que adicionar rota em mapa com círculos/não-linhas preserva os POIs e faz Undo limpo."""
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
 
         # Insere linha pré-existente
         l_existente = croqui_pb2.Mapa.PontoDeInteresse(uid="linha_existente")
@@ -834,9 +811,7 @@ class MapasControllerTest(unittest.TestCase):
 
     def test_adicionar_multiplas_rotas_sequenciais_sem_colisao_de_id_ou_inicio(self):
         """[TDD] Adiciona sucessivas rotas garantindo IDs e números de início sequenciais disjuntos."""
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
 
         dados_r1 = {"nome": "Rota 1", "tipo": "boulder", "nova": True}
         dados_r2 = {"nome": "Rota 2", "tipo": "boulder", "nova": True}
@@ -865,16 +840,14 @@ class MapasControllerTest(unittest.TestCase):
         """[TDD] Verifica se nova rota recebe escalada.uid, poi.uid e referencia.alvo_uid/pontos_uids."""
         from scripts.gerenciar_uids_lib import validar_uid
 
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         dados_rota = {"nome": "Super Rota 14c", "tipo": "via_esportiva", "grau": "8a", "nova": True}
 
         self.controller.adicionar_rota_com_tracado(
             self.msg_mapa_proxy, setor_proxy, dados_rota, [(10.0, 100.0), (10.0, 10.0)]
         )
 
-        setor = self.croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        setor = self.croqui.setores_ou_grupos[0].setor.conteudo
         escalada_criada = setor.escaladas[-1]
         self.assertEqual(escalada_criada.via_esportiva.nome, "Super Rota 14c")
         self.assertTrue(
@@ -921,7 +894,7 @@ class MapasControllerTest(unittest.TestCase):
         self.assertTrue(self.mapa.pontos_de_interesse[idx_c2].HasField("retangulo"))
 
     def test_adicionar_mapa_com_arquivo(self):
-        setor = self.croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        setor = self.croqui.setores_ou_grupos[0].setor.conteudo
         novo_mapa = croqui_pb2.Mapa(caminho_imagem_mapa="mapas/novo.webp")
         img_bytes = b"bytes_imagem_mapa"
 
@@ -958,9 +931,7 @@ class MapasControllerTest(unittest.TestCase):
             descobrir_caminhos_confluencia,
         )
 
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         dados_base = {"nome": "Via Base", "tipo": "boulder", "grau": "V2", "nova": True}
         self.controller.adicionar_rota_com_tracado(
             self.msg_mapa_proxy,
@@ -982,10 +953,7 @@ class MapasControllerTest(unittest.TestCase):
             linhas=self.msg_mapa_proxy.pontos_de_interesse,
             referencias=self.msg_mapa_proxy.referencias,
             nomes_por_uid={
-                self.croqui.picos[0]
-                .setores_ou_grupos[0]
-                .setor.conteudo.escaladas[0]
-                .uid: "Via Base"
+                self.croqui.setores_ou_grupos[0].setor.conteudo.escaladas[0].uid: "Via Base"
             },
         )
         self.assertEqual(len(analise.opcoes), 1)
@@ -1036,13 +1004,11 @@ class MapasControllerTest(unittest.TestCase):
             descobrir_caminhos_confluencia,
         )
 
-        setor = self.croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        setor = self.croqui.setores_ou_grupos[0].setor.conteudo
         esc_existente = setor.escaladas.add(uid="esc_existente_123")
         esc_existente.boulder.nome = "Boulder Pre-Existente"
 
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         dados_base = {"nome": "Via Principal", "tipo": "boulder", "nova": True}
         self.controller.adicionar_rota_com_tracado(
             self.msg_mapa_proxy,
@@ -1089,9 +1055,7 @@ class MapasControllerTest(unittest.TestCase):
             descobrir_caminhos_confluencia,
         )
 
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         self.controller.adicionar_linha(
             self.msg_mapa_proxy,
             id_linha="sub_1",
@@ -1108,7 +1072,7 @@ class MapasControllerTest(unittest.TestCase):
                 {"x": 100, "y": 100, "tipo": 2, "rotulo": "A"},
             ],
         )
-        setor = self.croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        setor = self.croqui.setores_ou_grupos[0].setor.conteudo
         esc1 = setor.escaladas.add(uid="uid_v1")
         esc1.boulder.nome = "Via 1"
         self.controller.adicionar_referencia(
@@ -1151,9 +1115,7 @@ class MapasControllerTest(unittest.TestCase):
         """[TDD] Confluência direta no topo final (opcao=None) encerra no mesmo topo sem fatiar."""
         from editor.core.topologia_trajeto import Ponto2D, ResultadoSnap, TipoSnap
 
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         self.controller.adicionar_rota_com_tracado(
             self.msg_mapa_proxy,
             setor_proxy,
@@ -1188,9 +1150,7 @@ class MapasControllerTest(unittest.TestCase):
         """[TDD] Passar snap apontando para linha inexistente dispara ValueError."""
         from editor.core.topologia_trajeto import Ponto2D, ResultadoSnap, TipoSnap
 
-        setor_proxy = (
-            self.model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-        )
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
         snap_invalido = ResultadoSnap(
             tipo=TipoSnap.NO,
             coordenada=Ponto2D(100.0, 100.0),

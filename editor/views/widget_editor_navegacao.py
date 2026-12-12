@@ -12,7 +12,7 @@ Reúne em layout enxuto de 2 colunas:
   fechadas (`▶`) quando zeradas/concluídas e abrem automaticamente (`▼`) sob pendência ou seleção:
   1. `Conflitos de Waypoint`
   2. `Inspetor da Seleção` (multi-tipo: Trecho, Destino, Estacionamento, Marco e seleção múltipla)
-  3. `Setores e Grupos do Pico`
+  3. `Setores e Grupos do Croqui`
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ from editor.views.dialogos.dialogo_wizard_integracao_gpx import (
 from geoespacial.cliente_overpass import ClienteOverpass
 from geoespacial.cliente_terrarium import ClienteTerrarium
 from geoespacial.deduplicador_gpx import EntradaArquivoGpx
-from geoespacial.validador_navegacao import validar_mapa_navegacao_pico
+from geoespacial.validador_navegacao import validar_mapa_navegacao
 
 
 def _executar_dialogo_modal_padrao(dlg: QDialog) -> bool:
@@ -82,16 +82,16 @@ def _notificar_aviso_padrao(
     QMessageBox.warning(parent, "Base de Navegação", mensagem)
 
 
-def coletar_pontos_referencia_pico_e7(
-    pico: Any,
-    mapa: croqui_pb2.MapaNavegacaoPico,
+def coletar_pontos_referencia_croqui_e7(
+    croqui: Any,
+    mapa: croqui_pb2.MapaNavegacao,
 ) -> list[tuple[int, int]]:
-    """Extrai todas as coordenadas `E7` conhecidas do `Pico` e de seu `MapaNavegacaoPico`."""
+    """Extrai todas as coordenadas `E7` conhecidas do `Croqui` e de seu `MapaNavegacao`."""
     pts: list[tuple[int, int]] = []
-    if pico.HasField("localizacao") and (
-        pico.localizacao.latitude != 0 or pico.localizacao.longitude != 0
+    if croqui.HasField("localizacao") and (
+        croqui.localizacao.latitude != 0 or croqui.localizacao.longitude != 0
     ):
-        pts.append((int(pico.localizacao.latitude), int(pico.localizacao.longitude)))
+        pts.append((int(croqui.localizacao.latitude), int(croqui.localizacao.longitude)))
     for tr in mapa.trechos:
         for p in tr.pontos:
             pts.append((int(p.latitude), int(p.longitude)))
@@ -103,7 +103,7 @@ def coletar_pontos_referencia_pico_e7(
 
 
 class WidgetEditorNavegacao(QWidget):
-    """Editor geográfico completo da malha de aproximação, rapéis e retornos do Pico."""
+    """Editor geográfico completo da malha de aproximação, rapéis e retornos do Croqui."""
 
     sincronizacao_concluida = Signal()
     sincronizacao_falhou = Signal(str)
@@ -152,7 +152,6 @@ class WidgetEditorNavegacao(QWidget):
         self.model.oneof_alterado.connect(self._ao_alterar_modelo)
         self.model.repeated_adicionado.connect(self._ao_alterar_modelo)
         self.model.repeated_removido.connect(self._ao_alterar_modelo)
-        self._popular_seletor_picos()
         self._recarregar_paineis()
 
     def _ao_alterar_modelo(self, *_args: object) -> None:
@@ -164,11 +163,6 @@ class WidgetEditorNavegacao(QWidget):
         raiz.setSpacing(6)
 
         barra_topo = QHBoxLayout()
-        barra_topo.addWidget(QLabel("<b>Pico:</b>"))
-        self.combo_pico = QComboBox()
-        self.combo_pico.currentIndexChanged.connect(self._ao_trocar_pico)
-        barra_topo.addWidget(self.combo_pico)
-
         self.btn_importar_gpx = QPushButton("Importar GPX...")
         self.btn_importar_gpx.clicked.connect(self._abrir_seletor_importacao_gpx)
         barra_topo.addWidget(self.btn_importar_gpx)
@@ -268,7 +262,7 @@ class WidgetEditorNavegacao(QWidget):
 
         self.divisor_principal = QSplitter(Qt.Orientation.Horizontal)
 
-        self.canvas = CanvasGeograficoNavegacao(self.controller, indice_pico=0, parent=self)
+        self.canvas = CanvasGeograficoNavegacao(self.controller, parent=self)
         self.canvas.definir_provedor_satelite(self._provedor_satelite)
         self.canvas.selecao_alterada.connect(self._atualizar_inspetor_selecao)
         self.divisor_principal.addWidget(self.canvas)
@@ -321,8 +315,8 @@ class WidgetEditorNavegacao(QWidget):
         self.secao_inspetor.definir_widget_conteudo(self.pilha_inspetor)
         lay_dir.addWidget(self.secao_inspetor)
 
-        # Sanfona 3: Setores e Grupos do Pico
-        self.secao_setores = SecaoExpansivelPainel("Setores e Grupos do Pico")
+        # Sanfona 3: Setores e Grupos do Croqui
+        self.secao_setores = SecaoExpansivelPainel("Setores e Grupos do Croqui")
         corpo_setores = QWidget()
         lay_set = QVBoxLayout(corpo_setores)
         lay_set.setContentsMargins(0, 0, 0, 0)
@@ -411,7 +405,7 @@ class WidgetEditorNavegacao(QWidget):
         form_dest.addRow(self.btn_aplicar_inspetor_destino)
         self.pilha_inspetor.addWidget(pag_dest)
 
-        # Página 3: EstacionamentoPico
+        # Página 3: Estacionamento
         pag_est = QWidget()
         form_est = QFormLayout(pag_est)
         form_est.setContentsMargins(0, 0, 0, 0)
@@ -468,67 +462,27 @@ class WidgetEditorNavegacao(QWidget):
         form_m.addRow(self.btn_aplicar_inspetor_marco)
         self.pilha_inspetor.addWidget(pag_marco)
 
-    @property
-    def indice_pico_atual(self) -> int:
-        return max(0, self.combo_pico.currentIndex())
-
-    def _popular_seletor_picos(self) -> None:
-        self.combo_pico.blockSignals(True)
-        self.combo_pico.clear()
-        croqui = self.model.obter_croqui_readonly()
-        for i, pico in enumerate(croqui.picos):
-            self.combo_pico.addItem(pico.nome or f"Pico {i + 1}", i)
-        self.combo_pico.blockSignals(False)
-
-    def _ao_trocar_pico(self, novo_indice: int) -> None:
-        if novo_indice >= 0:
-            self.canvas.definir_indice_pico(novo_indice)
-            self._recarregar_paineis()
-
     def aplicar_contexto(self, caminho_contexto: str) -> None:
-        """Seleciona automaticamente o Pico correspondente ao contexto `pico:<idx>`."""
-        for token in caminho_contexto.split("/"):
-            if token.startswith("pico:"):
-                partes = token.split(":", 1)
-                if partes[1].isdigit():
-                    idx = int(partes[1])
-                    if 0 <= idx < self.combo_pico.count():
-                        self.combo_pico.setCurrentIndex(idx)
+        """Atualiza os painéis e o enquadramento do mapa ao navegar por URI."""
+        _ = caminho_contexto
+        self._recarregar_paineis()
+        self.canvas.enquadrar_tudo()
 
-    def _coletar_pontos_referencia_pico(self, indice_pico: int) -> list[tuple[int, int]]:
+    def _coletar_pontos_referencia_croqui(self) -> list[tuple[int, int]]:
         croqui = self.model.obter_croqui_readonly()
-        if not croqui.picos:
-            return []
-        return coletar_pontos_referencia_pico_e7(
-            croqui.picos[indice_pico],
-            self.controller.obter_mapa_navegacao(indice_pico),
+        return coletar_pontos_referencia_croqui_e7(
+            croqui,
+            self.controller.obter_mapa_navegacao(),
         )
 
     def _recarregar_paineis(self) -> None:
-        croqui = self.model.obter_croqui_readonly()
-        if not croqui.picos:
-            self.lista_setores.clear()
-            self.lista_conflitos.clear()
-            self.secao_conflitos.atualizar_estado_reativo(
-                possui_foco_ou_pendencia=False, texto_resumo="0"
-            )
-            self.secao_setores.atualizar_estado_reativo(
-                possui_foco_ou_pendencia=False, texto_resumo="0/0"
-            )
-            self._atualizar_inspetor_selecao()
-            return
-
-        if self.combo_pico.count() != len(croqui.picos):
-            self._popular_seletor_picos()
-
-        idx_pico = self.indice_pico_atual
-        mapa = self.controller.obter_mapa_navegacao(idx_pico)
+        mapa = self.controller.obter_mapa_navegacao()
         entidades = [
             (uid, nome)
-            for uid, nome, tipo in self.controller.listar_entidades_catalogo_pico(idx_pico)
+            for uid, nome, tipo in self.controller.listar_entidades_catalogo()
             if tipo in ("grupo", "setor")
         ]
-        relatorio = validar_mapa_navegacao_pico(
+        relatorio = validar_mapa_navegacao(
             mapa,
             uids_entidades_esperadas=[uid for uid, _ in entidades],
         )
@@ -590,7 +544,7 @@ class WidgetEditorNavegacao(QWidget):
 
     def _ao_clicar_item_setor(self, item: QListWidgetItem) -> None:
         uid = str(item.data(Qt.ItemDataRole.UserRole))
-        mapa = self.controller.obter_mapa_navegacao(self.indice_pico_atual)
+        mapa = self.controller.obter_mapa_navegacao()
         for dest in mapa.destinos:
             if dest.alvo_uid == uid:
                 self.canvas.centralizar_em_e7(dest.localizacao.latitude, dest.localizacao.longitude)
@@ -634,17 +588,7 @@ class WidgetEditorNavegacao(QWidget):
     # --- Inspetor Contextual Multi-Tipo e Junção de Trechos ---
 
     def _atualizar_inspetor_selecao(self) -> None:
-        croqui = self.model.obter_croqui_readonly()
-        if not croqui.picos:
-            self.btn_juntar_trechos.setEnabled(False)
-            self.pilha_inspetor.setCurrentIndex(0)
-            self.btn_juntar_inspetor.setVisible(False)
-            self.secao_inspetor.atualizar_estado_reativo(
-                possui_foco_ou_pendencia=False, texto_resumo="Nenhum"
-            )
-            return
-
-        mapa = self.controller.obter_mapa_navegacao(self.indice_pico_atual)
+        mapa = self.controller.obter_mapa_navegacao()
         trechos_sel = sorted(self.canvas.trechos_selecionados)
         marc = self.canvas.marcador_selecionado
         self.btn_juntar_trechos.setEnabled(len(trechos_sel) == 2)
@@ -739,7 +683,6 @@ class WidgetEditorNavegacao(QWidget):
     def _aplicar_edicao_inspetor(self) -> None:
         idx_trecho = min(self.canvas.trechos_selecionados)
         self.controller.alterar_propriedades_trecho(
-            self.indice_pico_atual,
             idx_trecho,
             nome=self.campo_inspetor_nome.text(),
             modalidade=int(self.combo_inspetor_modalidade.currentData()),
@@ -750,13 +693,12 @@ class WidgetEditorNavegacao(QWidget):
         marc = self.canvas.marcador_selecionado
         uid_novo = str(self.combo_inspetor_destino_alvo.currentData() or "")
         if marc is not None and marc[0] == "destino" and uid_novo:
-            self.controller.atualizar_destino(self.indice_pico_atual, marc[1], alvo_uid=uid_novo)
+            self.controller.atualizar_destino(marc[1], alvo_uid=uid_novo)
 
     def _aplicar_edicao_inspetor_est(self) -> None:
         marc = self.canvas.marcador_selecionado
         if marc is not None and marc[0] == "estacionamento":
             self.controller.atualizar_estacionamento(
-                self.indice_pico_atual,
                 marc[1],
                 nome=self.campo_inspetor_est_nome.text().strip() or "Estacionamento",
                 tipo_veiculo=int(self.combo_inspetor_est_veiculo.currentData()),
@@ -768,7 +710,6 @@ class WidgetEditorNavegacao(QWidget):
         marc = self.canvas.marcador_selecionado
         if marc is not None and marc[0] == "marco":
             self.controller.atualizar_marco(
-                self.indice_pico_atual,
                 marc[1],
                 titulo=self.campo_inspetor_marco_titulo.text().strip() or "Marco",
                 tipo=int(self.combo_inspetor_marco_tipo.currentData()),
@@ -777,13 +718,11 @@ class WidgetEditorNavegacao(QWidget):
 
     def _inverter_trecho_selecionado(self) -> None:
         idx_trecho = min(self.canvas.trechos_selecionados)
-        self.controller.alterar_propriedades_trecho(
-            self.indice_pico_atual, idx_trecho, inverter_pontos=True
-        )
+        self.controller.alterar_propriedades_trecho(idx_trecho, inverter_pontos=True)
 
     def _juntar_trechos_selecionados(self) -> None:
         idx_a, idx_b = sorted(self.canvas.trechos_selecionados)
-        self.controller.juntar_trechos(self.indice_pico_atual, idx_a, idx_b)
+        self.controller.juntar_trechos(idx_a, idx_b)
         self.canvas.limpar_selecao()
 
     # --- Resolução de Conflitos de Waypoint ---
@@ -793,7 +732,7 @@ class WidgetEditorNavegacao(QWidget):
         if item is None:
             return None
         tipo, idx = item.data(Qt.ItemDataRole.UserRole)
-        mapa = self.controller.obter_mapa_navegacao(self.indice_pico_atual)
+        mapa = self.controller.obter_mapa_navegacao()
         if tipo == "marco":
             return str(tipo), int(idx), mapa.marcos[int(idx)]
         return str(tipo), int(idx), mapa.destinos[int(idx)]
@@ -831,7 +770,6 @@ class WidgetEditorNavegacao(QWidget):
             return
         tipo, idx, _ = info
         self.controller.resolver_conflito_waypoint(
-            self.indice_pico_atual,
             categoria_ponto=tipo,
             indice_ponto=idx,
             titulo=self.campo_conflito_titulo.text().strip(),
@@ -862,15 +800,14 @@ class WidgetEditorNavegacao(QWidget):
         Abre o `DialogoWizardIntegracaoGpx` sobre os `.gpx` informados e, se aprovado,
         integra a malha pré-visualizada em um único comando Undo.
         """
-        idx_pico = self.indice_pico_atual
         entradas = [
             EntradaArquivoGpx(nome_arquivo=p.name, conteudo_bytes=p.read_bytes())
             for p in caminhos_gpx
         ]
         wizard = DialogoWizardIntegracaoGpx(
             arquivos_gpx=entradas,
-            mapa_existente=self.controller.obter_mapa_navegacao(idx_pico),
-            entidades_catalogo=self.controller.listar_entidades_catalogo_pico(idx_pico),
+            mapa_existente=self.controller.obter_mapa_navegacao(),
+            entidades_catalogo=self.controller.listar_entidades_catalogo(),
             provedor_satelite=self._provedor_satelite,
             parent=self,
         )
@@ -882,9 +819,8 @@ class WidgetEditorNavegacao(QWidget):
         mapa_integrado = wizard.obter_mapa_final_integrado()
         if aceito and mapa_integrado is not None:
             self.controller.integrar_mapa_proposto(
-                idx_pico,
                 mapa_integrado,
-                texto_comando="Integrar trilhas GPX no grafo do Pico",
+                texto_comando="Integrar trilhas GPX no grafo do Croqui",
             )
             self.canvas.enquadrar_tudo()
             return True
@@ -897,10 +833,9 @@ class WidgetEditorNavegacao(QWidget):
         Abre o `DialogoProgressoBaseNavegacao` modal (mesmo padrão do Mapa de Pontos) para
         baixar Overpass OSM + AWS Terrarium `z=14` fora do UI thread e consolidar em 1 Undo.
         """
-        idx_pico = self.indice_pico_atual
-        pts = self._coletar_pontos_referencia_pico(idx_pico)
+        pts = self._coletar_pontos_referencia_croqui()
         if not pts:
-            msg = "Cadastre a localização do Pico ou importe trilhas antes de baixar a base."
+            msg = "Cadastre a localização do Croqui ou importe trilhas antes de baixar a base."
             self._notificador_aviso(msg)
             self.sincronizacao_falhou.emit(msg)
             return
@@ -918,7 +853,6 @@ class WidgetEditorNavegacao(QWidget):
         if aceito and dlg.resultado is not None:
             res = dlg.resultado
             self.controller.aplicar_base_vetorial_sincronizada(
-                idx_pico,
                 res.base_vetorial,
                 amostrador_cota=res.grade_terrarium.amostrar_cota_metros,
             )

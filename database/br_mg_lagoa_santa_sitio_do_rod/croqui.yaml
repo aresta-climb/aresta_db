@@ -3,32 +3,18 @@
 uid: GrHAA4JNn9WUhF
 id: br_mg_lagoa_santa_sitio_do_rod
 nome: Sítio do Rod
+cidade: Lagoa Santa
+estado: MG
+resumo: O Sítio do Rod é um importante campo escola de escalada localizado em Lagoa
+  Santa, MG.  Com cerca de 70 vias, oferece opções para iniciantes e veteranos, com
+  acesso fácil e rápido.
+localizacao:
+  latitude: -195686709
+  longitude: -439561783
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Marcus Vinicius de Souza
-caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Sítio do Rod
-  descricao: O Sítio do Rod é um importante campo escola de escalada localizado em
-    Lagoa Santa, MG.  Com cerca de 70 vias, oferece opções para iniciantes e veteranos,
-    com acesso fácil e rápido.
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_g1.md
-  - setor:
-      caminho: setor_g2.md
-  - setor:
-      caminho: setor_g3.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -195686709
-    longitude: -439561783
-  cidade: Lagoa Santa
-  estado: MG
-  malha_estrada:
-    caminho: malha_estrada.yaml
+publicar_croqui: true
 botoes:
 - uid: 9PYh4zwGeZAl7M
   texto: Capa
@@ -100,6 +86,18 @@ botoes:
   destino:
     secao_textual:
       caminho: contra_capa.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_g1.md
+- setor:
+    caminho: setor_g2.md
+- setor:
+    caminho: setor_g3.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

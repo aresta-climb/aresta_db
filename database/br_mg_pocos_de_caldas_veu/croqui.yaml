@@ -3,38 +3,16 @@
 uid: bsTneBZTQn8VUF
 id: br_mg_pocos_de_caldas_veu
 nome: Setor Véu das Noivas
-descricao: Croqui de boulders no Setor Véu das Noivas em Poços de Caldas, MG.
+cidade: Poços de Caldas
+estado: MG
+resumo: Croqui de boulders no Setor Véu das Noivas em Poços de Caldas, MG.
+localizacao:
+  latitude: -217754170
+  longitude: -466184720
+caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - ACEC-MG
 - Serras Montanhismo
-picos:
-- nome: Véu das Noivas
-  descricao: Localizado em Poços de Caldas, MG.
-  estado: MG
-  localizacao:
-    latitude: -217754170
-    longitude: -466184720
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_bloco_casamento.md
-  - setor:
-      caminho: setor_bloco_da_pressao.md
-  - setor:
-      caminho: setor_bloco_gaveta.md
-  - setor:
-      caminho: setor_bloco_ditinho.md
-  - setor:
-      caminho: setor_bloco_angular.md
-  - setor:
-      caminho: setor_bloco_high.md
-  - setor:
-      caminho: setor_bloco_sala_de_estar.md
-  cidade: Poços de Caldas
-  malha_estrada:
-    caminho: malha_estrada.yaml
-caminho_thumbnail: imagens/capa_p0_i0.webp
-revisado_manualmente: false
-revisado_bounding_circle: false
 botoes:
 - uid: tLIokoWkvHP7qf
   texto: Informações
@@ -46,4 +24,23 @@ botoes:
   destino:
     secao_textual:
       caminho: como_chegar.md
-ultima_migracao: 6
+setores_ou_grupos:
+- setor:
+    caminho: setor_bloco_casamento.md
+- setor:
+    caminho: setor_bloco_da_pressao.md
+- setor:
+    caminho: setor_bloco_gaveta.md
+- setor:
+    caminho: setor_bloco_ditinho.md
+- setor:
+    caminho: setor_bloco_angular.md
+- setor:
+    caminho: setor_bloco_high.md
+- setor:
+    caminho: setor_bloco_sala_de_estar.md
+revisado_manualmente: false
+revisado_bounding_circle: false
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

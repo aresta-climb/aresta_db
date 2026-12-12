@@ -29,13 +29,8 @@ def test_salvar_croqui_extrai_arquivos_wrapper(tmp_path, qapp):
     croqui_yaml = {
         "id": "test_croqui",
         "nome": "Test Croqui",
-        "picos": [
-            {
-                "id": "pico_1",
-                "nome": "Pico 1",
-                "setores_ou_grupos": [{"setor": {"conteudo": {"nome": "Setor Novo"}}}],
-            }
-        ],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"setor": {"conteudo": {"nome": "Setor Novo"}}}],
     }
     with open(db_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -69,7 +64,7 @@ def test_salvar_croqui_extrai_arquivos_wrapper(tmp_path, qapp):
     with open(db_path / "croqui.yaml", encoding="utf-8") as f:
         saved_yaml = carregar_yaml(f)
 
-    setor_saved = saved_yaml["picos"][0]["setores_ou_grupos"][0]["setor"]
+    setor_saved = saved_yaml["setores_ou_grupos"][0]["setor"]
     assert "conteudo" not in setor_saved
     assert "caminho" in setor_saved
     assert setor_saved["caminho"] == "setor_novo.md"
@@ -116,16 +111,11 @@ Texto da capa do croqui.
     croqui_yaml = {
         "id": "test_croqui",
         "nome": "Test Croqui",
+        "ultima_migracao": 7,
         "botoes": [
             {"texto": "Capa Principal", "destino": {"secao_textual": {"caminho": "doc_capa.md"}}}
         ],
-        "picos": [
-            {
-                "id": "pico_1",
-                "nome": "Pico 1",
-                "setores_ou_grupos": [{"setor": {"caminho": "setor_teste.md"}}],
-            }
-        ],
+        "setores_ou_grupos": [{"setor": {"caminho": "setor_teste.md"}}],
     }
     with open(db_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -141,7 +131,7 @@ Texto da capa do croqui.
     assert "Capa Principal" in croqui_msg.botoes[0].destino.secao_textual.conteudo
 
     # Verifica resolução em memória do Setor
-    setor_msg = croqui_msg.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_msg = croqui_msg.setores_ou_grupos[0].setor.conteudo
     assert setor_msg.nome == "Setor de Teste"
     assert "Descrição detalhada" in setor_msg.descricao
 
@@ -156,8 +146,7 @@ Texto da capa do croqui.
     )
 
     assert (
-        croqui_msg.picos[0]
-        .setores_ou_grupos[0]
+        croqui_msg.setores_ou_grupos[0]
         .setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo]
         .caminho_novo
         == "setor_teste.md"
@@ -180,13 +169,8 @@ Corpo original.
     croqui_yaml = {
         "id": "test_croqui",
         "nome": "Test Croqui",
-        "picos": [
-            {
-                "id": "pico_1",
-                "nome": "Pico 1",
-                "setores_ou_grupos": [{"setor": {"caminho": "setor_teste.md"}}],
-            }
-        ],
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [{"setor": {"caminho": "setor_teste.md"}}],
     }
     with open(db_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
@@ -197,13 +181,13 @@ Corpo original.
     janela.carregar_croqui()
 
     croqui_msg = janela.pagina_dados.editor_dados.croqui
-    setor_msg = croqui_msg.picos[0].setores_ou_grupos[0].setor.conteudo
+    _ = croqui_msg.setores_ou_grupos[0].setor.conteudo
 
     # Renomeia o arquivo na extension usando CmdAlterarCampo
     from aresta_api.proto.generated import croqui_pb2
     from editor.commands.comandos_protobuf import CmdAlterarCampo
 
-    wrapper = croqui_msg.picos[0].setores_ou_grupos[0].setor
+    wrapper = croqui_msg.setores_ou_grupos[0].setor
     ext_desc = croqui_pb2.ArquivoSetor.ext_metadados_arquivo
 
     cmd = CmdAlterarCampo(
@@ -231,10 +215,10 @@ Corpo original.
     # O YAML do croqui deve estar apontando para o novo caminho
     with open(db_path / "croqui.yaml", encoding="utf-8") as f:
         saved_yaml = carregar_yaml(f)
-    assert saved_yaml["picos"][0]["setores_ou_grupos"][0]["setor"]["caminho"] == "setor_novo.md"
+    assert saved_yaml["setores_ou_grupos"][0]["setor"]["caminho"] == "setor_novo.md"
 
     # Em memória, a mensagem ativa continua intacta
-    assert croqui_msg.picos[0].setores_ou_grupos[0].setor.conteudo.nome == "Setor de Teste"
+    assert croqui_msg.setores_ou_grupos[0].setor.conteudo.nome == "Setor de Teste"
 
 
 def test_carregamento_aplica_migracoes_automaticamente(tmp_path, qapp):
@@ -323,22 +307,19 @@ def test_e2e_selecao_mapa_por_node_path(tmp_path, qapp):
     db_path = tmp_path / "database"
     db_path.mkdir(parents=True)
     croqui_yaml = {
-        "picos": [
+        "ultima_migracao": 7,
+        "setores_ou_grupos": [
             {
-                "setores_ou_grupos": [
-                    {
-                        "setor": {
-                            "conteudo": {
-                                "mapas": [
-                                    {"caminho_imagem_mapa": "mapa_1.webp"},
-                                    {"caminho_imagem_mapa": "mapa_2.webp"},
-                                ]
-                            }
-                        }
+                "setor": {
+                    "conteudo": {
+                        "mapas": [
+                            {"caminho_imagem_mapa": "mapa_1.webp"},
+                            {"caminho_imagem_mapa": "mapa_2.webp"},
+                        ]
                     }
-                ]
+                }
             }
-        ]
+        ],
     }
     with open(db_path / "croqui.yaml", "w", encoding="utf-8") as fw:
         serializar_yaml(croqui_yaml, fw)
@@ -349,7 +330,7 @@ def test_e2e_selecao_mapa_por_node_path(tmp_path, qapp):
     janela.pagina_mapas.garantir_editor_criado()
     assert janela.pagina_mapas.editor is not None
     list_widget = janela.pagina_mapas.editor.list_widget
-    uri = "page:mapas/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/node:Setor/expando:mapas/item:1"
+    uri = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:0/node:Setor/expando:mapas/item:1"
 
     janela.stack.setCurrentIndex(0)
     janela.croqui_model.notificar_foco_requisitado(uri)
@@ -382,14 +363,10 @@ def test_salvar_croqui_duas_vezes_preserva_base_navegacao_e_foto_marco(tmp_path,
     croqui_yaml = {
         "id": "br_mg_igarape_e2e_nav",
         "nome": "Pedra Grande E2E",
-        "picos": [
-            {
-                "nome": "Pedra Grande",
-                "cidade": "Igarapé",
-                "estado": "MG",
-                "localizacao": {"latitude": -200800000, "longitude": -443200000},
-            }
-        ],
+        "ultima_migracao": 7,
+        "cidade": "Igarapé",
+        "estado": "MG",
+        "localizacao": {"latitude": -200800000, "longitude": -443200000},
     }
     with open(db_path / "croqui.yaml", "w", encoding="utf-8") as fw:
         serializar_yaml(croqui_yaml, fw)
@@ -399,11 +376,8 @@ def test_salvar_croqui_duas_vezes_preserva_base_navegacao_e_foto_marco(tmp_path,
     assert janela.croqui_model is not None
 
     nav_ctrl = NavegacaoController(janela.croqui_model, janela.historico.obter_pilha())
-    nav_ctrl.adicionar_trecho(
-        0, [(-200800000, -443200000), (-200805000, -443205000)], nome="Trilha 1"
-    )
+    nav_ctrl.adicionar_trecho([(-200800000, -443200000), (-200805000, -443205000)], nome="Trilha 1")
     nav_ctrl.adicionar_marco(
-        0,
         (-200802000, -443202000),
         titulo="Marco Foto",
         caminho_foto="imagens/marco_ref.webp",
@@ -420,7 +394,7 @@ def test_salvar_croqui_duas_vezes_preserva_base_navegacao_e_foto_marco(tmp_path,
         lon_inicial_e7=-443200000,
         deltas_lat_lon_e7=[1000, 1000],
     )
-    nav_ctrl.aplicar_base_vetorial_sincronizada(0, base)
+    nav_ctrl.aplicar_base_vetorial_sincronizada(base)
 
     def _salvar_e_aguardar() -> None:
         loop = QEventLoop()
@@ -437,11 +411,11 @@ def test_salvar_croqui_duas_vezes_preserva_base_navegacao_e_foto_marco(tmp_path,
 
     # 2º Salvamento após nova edição na navegação: base_navegacao.yaml DEVE permanecer vivo!
     nav_ctrl_2 = NavegacaoController(janela.croqui_model, janela.historico.obter_pilha())
-    nav_ctrl_2.alterar_propriedades_trecho(0, 0, nome="Trilha Editada")
+    nav_ctrl_2.alterar_propriedades_trecho(0, nome="Trilha Editada")
     _salvar_e_aguardar()
 
     assert (db_path / "base_navegacao.yaml").is_file()
     assert (db_path / "imagens" / "marco_ref.webp").is_file()
     ro = janela.croqui_model.obter_croqui_readonly()
-    assert ro.picos[0].mapa_navegacao.conteudo.base_vetorial.WhichOneof("arquivo") == "conteudo"
-    assert len(ro.picos[0].mapa_navegacao.conteudo.base_vetorial.conteudo.curvas_nivel) == 1
+    assert ro.mapa_navegacao.conteudo.base_vetorial.WhichOneof("arquivo") == "conteudo"
+    assert len(ro.mapa_navegacao.conteudo.base_vetorial.conteudo.curvas_nivel) == 1

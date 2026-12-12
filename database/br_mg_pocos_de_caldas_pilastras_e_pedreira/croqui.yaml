@@ -3,18 +3,9 @@
 uid: wm4fz1NgPkbZEM
 id: br_mg_pocos_de_caldas_pilastras_e_pedreira
 nome: Pilastras + Pedreira
-descricao: Croqui das Pilastras e Pedreira em Poços de Caldas, MG.
-picos:
-- nome: Poços de Caldas
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_o_vale.md
-  - setor:
-      caminho: setor_as_pilastras.md
-  - setor:
-      caminho: setor_a_pedreira.md
-  cidade: Poços de Caldas
-  estado: MG
+cidade: Poços de Caldas
+estado: MG
+resumo: Croqui das Pilastras e Pedreira em Poços de Caldas, MG.
 caminho_thumbnail: imagens/capa_p0_i1.webp
 botoes:
 - uid: aOp66ZCk1cqH94
@@ -32,4 +23,11 @@ botoes:
   destino:
     secao_textual:
       caminho: como_chegar.md
-ultima_migracao: 6
+setores_ou_grupos:
+- setor:
+    caminho: setor_o_vale.md
+- setor:
+    caminho: setor_as_pilastras.md
+- setor:
+    caminho: setor_a_pedreira.md
+ultima_migracao: 7

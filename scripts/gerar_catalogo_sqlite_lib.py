@@ -262,26 +262,24 @@ def extrair_dados_croqui_para_catalogo(
     nome = getattr(croqui, "nome", "").strip() or id_slug
     cidade_slug, estado_slug = extrair_localidade_do_slug(id_slug)
 
-    primeiro_pico = croqui.picos[0] if len(getattr(croqui, "picos", ())) > 0 else None
-    cidade_pico = getattr(primeiro_pico, "cidade", "").strip() if primeiro_pico is not None else ""
-    estado_pico = getattr(primeiro_pico, "estado", "").strip() if primeiro_pico is not None else ""
+    cidade_croqui = getattr(croqui, "cidade", "").strip()
+    estado_croqui = getattr(croqui, "estado", "").strip()
 
-    cidade = cidade_pico or cidade_slug
-    estado = estado_pico.upper() if len(estado_pico) == 2 else (estado_slug or estado_pico)
+    cidade = cidade_croqui or cidade_slug
+    estado = estado_croqui.upper() if len(estado_croqui) == 2 else (estado_slug or estado_croqui)
 
     latitude_e7: int | None = None
     longitude_e7: int | None = None
     url_google_maps: str | None = None
-    if primeiro_pico is not None:
-        if primeiro_pico.HasField("localizacao"):
-            lat_val = int(primeiro_pico.localizacao.latitude or 0)
-            lon_val = int(primeiro_pico.localizacao.longitude or 0)
-            if lat_val != 0 or lon_val != 0:
-                latitude_e7 = lat_val
-                longitude_e7 = lon_val
-        url_limpa = getattr(primeiro_pico, "url_google_maps", "").strip()
-        if url_limpa:
-            url_google_maps = url_limpa
+    if croqui.HasField("localizacao"):
+        lat_val = int(croqui.localizacao.latitude or 0)
+        lon_val = int(croqui.localizacao.longitude or 0)
+        if lat_val != 0 or lon_val != 0:
+            latitude_e7 = lat_val
+            longitude_e7 = lon_val
+    url_limpa = getattr(croqui, "url_google_maps", "").strip()
+    if url_limpa:
+        url_google_maps = url_limpa
 
     dados_croqui: LinhaCatalogoCroquis = {
         "croqui_uid": croqui_uid,
@@ -362,36 +360,35 @@ def extrair_dados_croqui_para_catalogo(
                 }
             )
 
-    # 2. Extração de Grupos, Setores e Escaladas por Pico
-    for pico in getattr(croqui, "picos", []):
-        for setor_grupo in pico.setores_ou_grupos:
-            if setor_grupo.HasField("grupo") and setor_grupo.grupo.HasField("conteudo"):
-                grupo_conteudo = setor_grupo.grupo.conteudo
-                g_uid = (
-                    getattr(grupo_conteudo, "uid", "").strip()
-                    or getattr(setor_grupo.grupo, "uid", "").strip()
+    # 2. Extração de Grupos, Setores e Escaladas na raiz do Croqui
+    for setor_grupo in croqui.setores_ou_grupos:
+        if setor_grupo.HasField("grupo") and setor_grupo.grupo.HasField("conteudo"):
+            grupo_conteudo = setor_grupo.grupo.conteudo
+            g_uid = (
+                getattr(grupo_conteudo, "uid", "").strip()
+                or getattr(setor_grupo.grupo, "uid", "").strip()
+            )
+            g_nome = getattr(grupo_conteudo, "nome", "").strip()
+
+            if g_uid:
+                registros.append(
+                    {
+                        "uid": g_uid,
+                        "tipo": "grupo",
+                        "croqui_uid": croqui_uid,
+                        "nome": g_nome,
+                        "escalada_grau": None,
+                        "escalada_tipo": None,
+                        "setor_uid": None,
+                        "grupo_uid": None,
+                    }
                 )
-                g_nome = getattr(grupo_conteudo, "nome", "").strip()
 
-                if g_uid:
-                    registros.append(
-                        {
-                            "uid": g_uid,
-                            "tipo": "grupo",
-                            "croqui_uid": croqui_uid,
-                            "nome": g_nome,
-                            "escalada_grau": None,
-                            "escalada_tipo": None,
-                            "setor_uid": None,
-                            "grupo_uid": None,
-                        }
-                    )
+            for setor_arq in grupo_conteudo.setores:
+                _processar_setor(setor_arq, grupo_uid=g_uid or None)
 
-                for setor_arq in grupo_conteudo.setores:
-                    _processar_setor(setor_arq, grupo_uid=g_uid or None)
-
-            elif setor_grupo.HasField("setor"):
-                _processar_setor(setor_grupo.setor, grupo_uid=None)
+        elif setor_grupo.HasField("setor"):
+            _processar_setor(setor_grupo.setor, grupo_uid=None)
 
     return dict(dados_croqui), [dict(r) for r in registros]
 
@@ -643,13 +640,13 @@ def _croqui_modificado_no_catalogo(
     return linhas_aresta_atuais != linhas_aresta_esperadas
 
 
-def _malha_estrada_pico_atualizada(pico: Any) -> bool:
+def _malha_estrada_croqui_atualizada(croqui: Any) -> bool:
     """
-    Verifica se a mensagem Pico possui `localizacao` válida e `malha_estrada.conteudo`
-    não-vazia sincronizada com a coordenada atual do pico.
+    Verifica se a mensagem Croqui possui `localizacao` válida e `malha_estrada.conteudo`
+    não-vazia sincronizada com a coordenada atual do croqui.
     """
-    loc = pico.localizacao
-    malha = pico.malha_estrada.conteudo
+    loc = croqui.localizacao
+    malha = croqui.malha_estrada.conteudo
     lat_loc = int(loc.latitude or 0)
     lon_loc = int(loc.longitude or 0)
     if lat_loc == 0 and lon_loc == 0:
@@ -662,17 +659,17 @@ def _malha_estrada_pico_atualizada(pico: Any) -> bool:
     )
 
 
-def _extrair_linhas_malha_de_pico_proto(
+def _extrair_linhas_malha_de_croqui_proto(
     croqui_uid: str,
-    pico: Any,
+    croqui: Any,
 ) -> tuple[list[LinhaCatalogoNosEstrada], list[LinhaCatalogoDistanciasEstrada]]:
     """
     Extrai de forma 100% offline as linhas de `catalogo_nos_estrada` e
-    `catalogo_distancias_estrada` a partir de `pico.malha_estrada.conteudo`.
+    `catalogo_distancias_estrada` a partir de `croqui.malha_estrada.conteudo`.
     """
     nos_saida: list[LinhaCatalogoNosEstrada] = []
     distancias_saida: list[LinhaCatalogoDistanciasEstrada] = []
-    nos_ordenados = sorted(pico.malha_estrada.conteudo.nos, key=lambda n: int(n.no_osm_id))
+    nos_ordenados = sorted(croqui.malha_estrada.conteudo.nos, key=lambda n: int(n.no_osm_id))
     for no in nos_ordenados:
         nid = int(no.no_osm_id)
         nos_saida.append(
@@ -806,39 +803,35 @@ def gerar_catalogo_completo(
                 inserir_croqui_no_catalogo(conexao, dados_croqui, registros_aresta)
                 houve_alteracao = True
 
-            if len(croqui.picos) > 0:
-                pico_principal = croqui.picos[0]
-                if _malha_estrada_pico_atualizada(pico_principal):
-                    nos_osm, dists_osm = _extrair_linhas_malha_de_pico_proto(
-                        croqui_uid, pico_principal
+            if _malha_estrada_croqui_atualizada(croqui):
+                nos_osm, dists_osm = _extrair_linhas_malha_de_croqui_proto(croqui_uid, croqui)
+                atuais_malha = conexao.execute(
+                    "SELECT no_osm_id, distancia_metros, na_borda, duracao_minutos "
+                    "FROM catalogo_distancias_estrada WHERE croqui_uid = ? ORDER BY no_osm_id",
+                    (croqui_uid,),
+                ).fetchall()
+                esperados_malha = sorted(
+                    (
+                        d["no_osm_id"],
+                        d["distancia_metros"],
+                        d["na_borda"],
+                        d.get("duracao_minutos", 0),
                     )
-                    atuais_malha = conexao.execute(
-                        "SELECT no_osm_id, distancia_metros, na_borda, duracao_minutos "
-                        "FROM catalogo_distancias_estrada WHERE croqui_uid = ? ORDER BY no_osm_id",
+                    for d in dists_osm
+                )
+                if atuais_malha != esperados_malha:
+                    inserir_malha_estrada_croqui(conexao, croqui_uid, nos_osm, dists_osm)
+                    houve_alteracao = True
+            else:
+                ja_tem_malha = bool(
+                    conexao.execute(
+                        "SELECT 1 FROM catalogo_distancias_estrada WHERE croqui_uid = ? LIMIT 1",
                         (croqui_uid,),
-                    ).fetchall()
-                    esperados_malha = sorted(
-                        (
-                            d["no_osm_id"],
-                            d["distancia_metros"],
-                            d["na_borda"],
-                            d.get("duracao_minutos", 0),
-                        )
-                        for d in dists_osm
-                    )
-                    if atuais_malha != esperados_malha:
-                        inserir_malha_estrada_croqui(conexao, croqui_uid, nos_osm, dists_osm)
-                        houve_alteracao = True
-                else:
-                    ja_tem_malha = bool(
-                        conexao.execute(
-                            "SELECT 1 FROM catalogo_distancias_estrada WHERE croqui_uid = ? LIMIT 1",
-                            (croqui_uid,),
-                        ).fetchone()
-                    )
-                    if ja_tem_malha:
-                        inserir_malha_estrada_croqui(conexao, croqui_uid, [], [])
-                        houve_alteracao = True
+                    ).fetchone()
+                )
+                if ja_tem_malha:
+                    inserir_malha_estrada_croqui(conexao, croqui_uid, [], [])
+                    houve_alteracao = True
 
         if conjunto_permitidos is not None:
             linhas_existentes = conexao.execute(

@@ -398,7 +398,7 @@ class CmdAlterarMultiplosRepeatedItems(ComandoEditor):
 
 
 class CmdMigrarSetor(ComandoEditor):
-    """Comando legado para migrar um setor entre listas repetidas (Pico/Grupo) via Model com Undo/Redo."""
+    """Comando legado para migrar um setor entre listas repetidas (Croqui/Grupo) via Model com Undo/Redo."""
 
     def __init__(
         self,

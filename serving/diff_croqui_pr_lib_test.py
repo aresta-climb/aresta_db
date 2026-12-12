@@ -38,6 +38,8 @@ def test_classifica_croqui_ausente_na_base_como_novo_e_contabiliza_entidades(
         id="serra_cipo",
         uid="uid_croqui_cipo",
         nome="Serra do Cipó",
+        cidade="Santana do Riacho",
+        estado="MG",
         caminho_thumbnail="imagens/thumb.webp",
     )
     _criar_imagem_webp(dir_pr / "serra_cipo" / "imagens" / "thumb.webp", 200, 150, (20, 40, 60))
@@ -47,8 +49,7 @@ def test_classifica_croqui_ausente_na_base_como_novo_e_contabiliza_entidades(
     croqui.arquivos_externos.add(caminho="imagens/thumb.webp", checksum_sha256="sha_thumb_novo")
     croqui.arquivos_externos.add(caminho="imagens/mapa_setor.webp", checksum_sha256="sha_mapa_novo")
 
-    pico = croqui.picos.add(nome="Serra do Cipó", cidade="Santana do Riacho", estado="MG")
-    grupo = pico.setores_ou_grupos.add().grupo.conteudo
+    grupo = croqui.setores_ou_grupos.add().grupo.conteudo
     grupo.uid = "uid_grupo_1"
     grupo.nome = "Grupo Grande"
 
@@ -101,19 +102,18 @@ def test_pareia_entidades_por_uid_detectando_renomeacoes_e_edicoes_de_campos(
         id="ouro_preto",
         uid="uid_op",
         nome="Ouro Preto",
-        descricao="Texto antigo do croqui.",
+        cidade="Ouro Preto",
+        estado="MG",
+        resumo="Texto antigo do croqui.",
     )
-    pico_base = croqui_base.picos.add(
-        nome="Parque das Andorinhas", cidade="Ouro Preto", estado="MG"
-    )
-    grupo_base_rem = pico_base.setores_ou_grupos.add().grupo.conteudo
+    grupo_base_rem = croqui_base.setores_ou_grupos.add().grupo.conteudo
     grupo_base_rem.uid = "uid_grupo_rem"
     grupo_base_rem.nome = "Grupo Removido"
     setor_rem = grupo_base_rem.setores.add().conteudo
     setor_rem.uid = "uid_setor_rem"
     setor_rem.nome = "Setor Removido"
 
-    grupo_base_mod = pico_base.setores_ou_grupos.add().grupo.conteudo
+    grupo_base_mod = croqui_base.setores_ou_grupos.add().grupo.conteudo
     grupo_base_mod.uid = "uid_grupo_mod"
     grupo_base_mod.nome = "Grupo Antigo"
     grupo_base_mod.caminho_imagem_capa = "imagens/capa_grupo.webp"
@@ -121,7 +121,7 @@ def test_pareia_entidades_por_uid_detectando_renomeacoes_e_edicoes_de_campos(
         caminho_imagem_mapa="imagens/mapa_grupo_rem.webp", largura_mapa=400, altura_mapa=300
     )
 
-    setor_base = pico_base.setores_ou_grupos.add().setor.conteudo
+    setor_base = croqui_base.setores_ou_grupos.add().setor.conteudo
     setor_base.uid = "uid_setor_andorinhas"
     setor_base.nome = "Parede Antiga"
     setor_base.descricao = "Acesso pela trilha velha."
@@ -157,21 +157,20 @@ def test_pareia_entidades_por_uid_detectando_renomeacoes_e_edicoes_de_campos(
         id="ouro_preto",
         uid="uid_op",
         nome="Ouro Preto Revisado",
-        descricao="Texto atualizado do croqui.",
+        cidade="Ouro Preto",
+        estado="MG",
+        resumo="Texto atualizado do croqui.",
     )
-    pico_pr = croqui_pr.picos.add(
-        nome="Parque Municipal das Andorinhas", cidade="Ouro Preto", estado="MG"
-    )
-    pico_pr.mapas_gerais.conteudo.mapas.add(
+    croqui_pr.mapas_gerais.conteudo.mapas.add(
         caminho_imagem_mapa="imagens/mapa_geral.webp", largura_mapa=500, altura_mapa=400
     )
 
-    grupo_pr_mod = pico_pr.setores_ou_grupos.add().grupo.conteudo
+    grupo_pr_mod = croqui_pr.setores_ou_grupos.add().grupo.conteudo
     grupo_pr_mod.uid = "uid_grupo_mod"
     grupo_pr_mod.nome = "Grupo Renomeado"
     grupo_pr_mod.caminho_imagem_capa = "imagens/capa_grupo.webp"
 
-    setor_pr = pico_pr.setores_ou_grupos.add().setor.conteudo
+    setor_pr = croqui_pr.setores_ou_grupos.add().setor.conteudo
     setor_pr.uid = "uid_setor_andorinhas"
     setor_pr.nome = "Parede Principal"
     setor_pr.descricao = "Acesso pela trilha nova sinalizada."
@@ -293,8 +292,7 @@ def test_compara_mapas_pontos_de_interesse_e_copia_imagens_modificadas_para_past
         caminho="imagens/foto_removida.webp", checksum_sha256="sha_foto_rem"
     )
 
-    pico_b = croqui_base.picos.add(nome="Serra")
-    setor_b = pico_b.setores_ou_grupos.add().setor.conteudo
+    setor_b = croqui_base.setores_ou_grupos.add().setor.conteudo
     setor_b.uid = "uid_s1"
     setor_b.nome = "Setor 1"
     setor_b.caminho_imagem_capa = "imagens/capa_setor.webp"
@@ -344,8 +342,7 @@ def test_compara_mapas_pontos_de_interesse_e_copia_imagens_modificadas_para_past
         caminho="imagens/foto_md_nova.webp", checksum_sha256="sha_foto_nova"
     )
 
-    pico_p = croqui_pr.picos.add(nome="Serra")
-    setor_p = pico_p.setores_ou_grupos.add().setor.conteudo
+    setor_p = croqui_pr.setores_ou_grupos.add().setor.conteudo
     setor_p.uid = "uid_s1"
     setor_p.nome = "Setor 1"
     setor_p.caminho_imagem_capa = "imagens/capa_setor.webp"
@@ -429,9 +426,10 @@ def test_detecta_escalada_migrada_entre_setores_e_desmembramento_de_conquistador
         id="pedreira_gravata",
         uid="IueFHQqpIFT4cY",
         nome="Pedreira Dr. Gravatá",
+        cidade="Betim",
+        estado="MG",
     )
-    pico_b = croqui_base.picos.add(nome="Pedreira Dr. Gravatá", cidade="Betim", estado="MG")
-    grupo_b = pico_b.setores_ou_grupos.add().grupo.conteudo
+    grupo_b = croqui_base.setores_ou_grupos.add().grupo.conteudo
     grupo_b.uid = "QtxIGEyTkA9Q5c"
     grupo_b.nome = "Setores"
     setor_treze_b = grupo_b.setores.add().conteudo
@@ -454,9 +452,10 @@ def test_detecta_escalada_migrada_entre_setores_e_desmembramento_de_conquistador
         id="pedreira_gravata",
         uid="IueFHQqpIFT4cY",
         nome="Pedreira Dr. Gravatá",
+        cidade="Betim",
+        estado="MG",
     )
-    pico_p = croqui_pr.picos.add(nome="Pedreira Dr. Gravatá", cidade="Betim", estado="MG")
-    grupo_p = pico_p.setores_ou_grupos.add().grupo.conteudo
+    grupo_p = croqui_pr.setores_ou_grupos.add().grupo.conteudo
     grupo_p.uid = "QtxIGEyTkA9Q5c"
     grupo_p.nome = "Setores"
     setor_treze_p = grupo_p.setores.add().conteudo
@@ -501,19 +500,18 @@ def test_detecta_escalada_migrada_entre_setores_e_desmembramento_de_conquistador
 def test_detecta_migracao_de_setor_e_edicao_de_campos_complementares_de_escalada(
     tmp_path: Path,
 ) -> None:
-    """Deve detectar setor migrado do Pico para um Grupo e alterações em campos técnicos/betas de escalada."""
+    """Deve detectar setor migrado da raiz do Croqui para um Grupo e alterações em campos técnicos/betas de escalada."""
     dir_base = tmp_path / "base"
     dir_pr = tmp_path / "pr"
     dir_base.mkdir()
     dir_pr.mkdir()
 
-    croqui_base = croqui_pb2.Croqui(id="lapinha", uid="uid_lap", nome="Lapinha")
-    pico_b = croqui_base.picos.add(nome="Gruta da Lapinha")
-    grp_b = pico_b.setores_ou_grupos.add().grupo.conteudo
+    croqui_base = croqui_pb2.Croqui(id="lapinha", uid="uid_lap", nome="Gruta da Lapinha")
+    grp_b = croqui_base.setores_ou_grupos.add().grupo.conteudo
     grp_b.uid = "uid_grp_lap"
     grp_b.nome = "Maciço Principal"
 
-    setor_solto_b = pico_b.setores_ou_grupos.add().setor.conteudo
+    setor_solto_b = croqui_base.setores_ou_grupos.add().setor.conteudo
     setor_solto_b.uid = "uid_setor_migravel"
     setor_solto_b.nome = "Setor Gruta"
 
@@ -526,9 +524,8 @@ def test_detecta_migracao_de_setor_e_edicao_de_campos_complementares_de_escalada
     _salvar_croqui_compilado(dir_base, croqui_base)
 
     # PR: setor_solto foi migrado para dentro de grp_p, e via teve parada, data_abertura, destaque e betas alterados
-    croqui_pr = croqui_pb2.Croqui(id="lapinha", uid="uid_lap", nome="Lapinha")
-    pico_p = croqui_pr.picos.add(nome="Gruta da Lapinha")
-    grp_p = pico_p.setores_ou_grupos.add().grupo.conteudo
+    croqui_pr = croqui_pb2.Croqui(id="lapinha", uid="uid_lap", nome="Gruta da Lapinha")
+    grp_p = croqui_pr.setores_ou_grupos.add().grupo.conteudo
     grp_p.uid = "uid_grp_lap"
     grp_p.nome = "Maciço Principal"
 
@@ -567,3 +564,54 @@ def test_detecta_migracao_de_setor_e_edicao_de_campos_complementares_de_escalada
     assert campos_via["É Destaque"].valor_depois == "True"
     assert campos_via["Grau de Exposição"].valor_depois == "E2"
     assert "youtube.com/watch?v=abc123" in campos_via["Betas da Escalada"].valor_depois
+
+
+def test_calcular_diff_pull_request_suporta_anexos_pdf_em_arquivos_externos(
+    tmp_path: Path,
+) -> None:
+    """
+    Dado um croqui contendo arquivos PDF em `anexos/` indexados em `arquivos_externos`
+    (um inalterado e outro modificado),
+    quando `calcular_diff_pull_request` é executado,
+    então não tenta decodificar PDFs como imagem raster no Pillow e registra peso em KB com dimensões 0x0.
+    """
+    dir_base = tmp_path / "base_pdf"
+    dir_pr = tmp_path / "pr_pdf"
+
+    anexo_igual_b = dir_base / "lenheiro" / "anexos" / "ficha_inalterada.pdf"
+    anexo_igual_p = dir_pr / "lenheiro" / "anexos" / "ficha_inalterada.pdf"
+    anexo_mod_b = dir_base / "lenheiro" / "anexos" / "termo_acesso.pdf"
+    anexo_mod_p = dir_pr / "lenheiro" / "anexos" / "termo_acesso.pdf"
+    for arq, conteudo in (
+        (anexo_igual_b, b"%PDF-1.4 ficha original"),
+        (anexo_igual_p, b"%PDF-1.4 ficha original"),
+        (anexo_mod_b, b"%PDF-1.4 termo v1"),
+        (anexo_mod_p, b"%PDF-1.4 termo v2 atualizado" * 80),
+    ):
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        arq.write_bytes(conteudo)
+
+    croqui_base = croqui_pb2.Croqui(id="lenheiro", uid="uid_lenheiro01", nome="Serra do Lenheiro")
+    croqui_base.arquivos_externos.add(
+        caminho="anexos/ficha_inalterada.pdf", checksum_sha256="sha_pdf_igual"
+    )
+    croqui_base.arquivos_externos.add(
+        caminho="anexos/termo_acesso.pdf", checksum_sha256="sha_pdf_v1"
+    )
+    _salvar_croqui_compilado(dir_base, croqui_base)
+
+    croqui_pr = croqui_pb2.Croqui(id="lenheiro", uid="uid_lenheiro01", nome="Serra do Lenheiro")
+    croqui_pr.arquivos_externos.add(
+        caminho="anexos/ficha_inalterada.pdf", checksum_sha256="sha_pdf_igual"
+    )
+    croqui_pr.arquivos_externos.add(caminho="anexos/termo_acesso.pdf", checksum_sha256="sha_pdf_v2")
+    _salvar_croqui_compilado(dir_pr, croqui_pr)
+
+    resumo = calcular_diff_pull_request(dir_base=dir_base, dir_pr=dir_pr)
+    assert len(resumo.croquis) == 1
+    diffs_arq = resumo.croquis[0].imagens
+    assert len(diffs_arq) == 1
+    assert diffs_arq[0].caminho_relativo == "anexos/termo_acesso.pdf"
+    assert diffs_arq[0].status == "modificado"
+    assert (diffs_arq[0].largura_depois, diffs_arq[0].altura_depois) == (0, 0)
+    assert diffs_arq[0].tamanho_kb_depois > 0.0

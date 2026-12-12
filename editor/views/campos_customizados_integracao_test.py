@@ -26,10 +26,9 @@ def imagem_teste_bytes():
 
 class TestCamposCustomizadosIntegracao:
     def test_integracao_renderizacao_e_edicao_coordenada_e7(self, qtbot):
-        croqui = Croqui()
-        pico = croqui.picos.add(nome="Pico 1")
-        pico.localizacao.latitude = -198980280
-        pico.localizacao.longitude = -435212340
+        croqui = Croqui(nome="Croqui 1")
+        croqui.localizacao.latitude = -198980280
+        croqui.localizacao.longitude = -435212340
 
         model = CroquiModel(croqui)
         undo_stack = QUndoStack()
@@ -38,17 +37,11 @@ class TestCamposCustomizadosIntegracao:
         widget_editor = WidgetEditorDados(model, controller=controller)
         qtbot.addWidget(widget_editor)
 
-        # Seleciona o Pico na árvore para renderizar seu formulário
+        # Seleciona a raiz do Croqui na árvore para renderizar seu formulário
         modelo = widget_editor.tree_model
         croqui_idx = modelo.index(0, 0)
-        expando_picos = next(
-            modelo.index(r, 0, croqui_idx)
-            for r in range(modelo.rowCount(croqui_idx))
-            if modelo.data(modelo.index(r, 0, croqui_idx)) == "Picos"
-        )
-        pico_idx = modelo.index(0, 0, expando_picos)
         widget_editor.tree_view.selectionModel().setCurrentIndex(
-            pico_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
+            croqui_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
         )
 
         # Localiza o widget de mensagem de coordenada integrado
@@ -65,17 +58,17 @@ class TestCamposCustomizadosIntegracao:
         widget_coord.edit_lat.setText("-20.1234567")
         widget_coord._confirmar_edicao_lat()
 
-        assert pico.localizacao.latitude == -201234567
+        assert croqui.localizacao.latitude == -201234567
         assert undo_stack.canUndo() is True
 
         # Testa Undo
         undo_stack.undo()
-        assert pico.localizacao.latitude == -198980280
+        assert croqui.localizacao.latitude == -198980280
         assert widget_coord.obter_latitude_graus() == pytest.approx(-19.898028)
 
         # Testa Redo
         undo_stack.redo()
-        assert pico.localizacao.latitude == -201234567
+        assert croqui.localizacao.latitude == -201234567
         assert widget_coord.obter_latitude_graus() == pytest.approx(-20.1234567)
 
     def test_integracao_renderizacao_e_edicao_campo_imagem(
@@ -126,8 +119,7 @@ class TestCamposCustomizadosIntegracao:
         assert model.obter_bytes_imagem("imagens/thumbnail.webp") == imagem_teste_bytes
 
     def test_integracao_coordenada_vazia_e_zero(self, qtbot):
-        croqui = Croqui()
-        pico = croqui.picos.add(nome="Pico 2")
+        croqui = Croqui(nome="Croqui 2")
         # Sem coordenadas definidas inicialmente (campos ausentes)
 
         model = CroquiModel(croqui)
@@ -137,17 +129,11 @@ class TestCamposCustomizadosIntegracao:
         widget_editor = WidgetEditorDados(model, controller=controller)
         qtbot.addWidget(widget_editor)
 
-        # Seleciona o Pico na árvore
+        # Seleciona a raiz do Croqui na árvore
         modelo = widget_editor.tree_model
         croqui_idx = modelo.index(0, 0)
-        expando_picos = next(
-            modelo.index(r, 0, croqui_idx)
-            for r in range(modelo.rowCount(croqui_idx))
-            if modelo.data(modelo.index(r, 0, croqui_idx)) == "Picos"
-        )
-        pico_idx = modelo.index(0, 0, expando_picos)
         widget_editor.tree_view.selectionModel().setCurrentIndex(
-            pico_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
+            croqui_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
         )
 
         widgets_coord = widget_editor.findChildren(WidgetMensagemCoordenada)
@@ -162,7 +148,7 @@ class TestCamposCustomizadosIntegracao:
         widget_coord.edit_lat.setText("0")
         widget_coord._confirmar_edicao_lat()
 
-        assert pico.localizacao.latitude == 0
+        assert croqui.localizacao.latitude == 0
         assert widget_coord.obter_latitude_e7() == 0
         assert widget_coord.rotulo_cardinal_lat.text() == "Equador"
 
@@ -170,7 +156,7 @@ class TestCamposCustomizadosIntegracao:
         widget_coord.edit_lat.setText("")
         widget_coord._confirmar_edicao_lat()
 
-        assert not pico.localizacao.HasField("latitude")
+        assert not croqui.localizacao.HasField("latitude")
         assert widget_coord.obter_latitude_e7() is None
 
     def test_integracao_edicao_markdown_coalescencia_e_desfazer_refazer(self, qtbot):

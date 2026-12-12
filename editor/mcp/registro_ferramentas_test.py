@@ -22,8 +22,7 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
     pasta_db.mkdir(parents=True)
 
     croqui = croqui_pb2.Croqui(uid="uid_croqui_reg", id="br_mg_teste", nome="Croqui Teste")
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "uid_setor_reg1"
     setor.nome = "Setor Central"
 
@@ -73,10 +72,11 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
             "aresta_dividir_trecho_navegacao",
             "aresta_juntar_trechos_navegacao",
             "aresta_resolver_conflito_waypoint",
-            "aresta_validar_navegacao_pico",
+            "aresta_validar_navegacao_croqui",
             "aresta_renderizar_mapa_navegacao",
         }
         assert ferramentas_esperadas.issubset(nomes)
+        assert "aresta_validar_navegacao_pico" not in nomes
 
         # Sem provedor de widget (modo headless), aresta_capturar_canvas retorna erro orientativo
         resp_canvas = servidor.processar_mensagem_jsonrpc(

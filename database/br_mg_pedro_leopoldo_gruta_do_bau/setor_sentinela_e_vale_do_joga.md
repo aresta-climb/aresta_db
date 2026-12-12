@@ -430,6 +430,9 @@ escaladas:
   - url: https://youtube.com/shorts/QdEfgpS8Qac
     titulo: Crux da 1a Dose 7b - Gruta do Baú
     fonte: YOUTUBE
+  - url: https://youtube.com/shorts/jIOFoflR3DE
+    titulo: Via 1 dose Gruta do Baú-MG
+    fonte: YOUTUBE
 - uid: 0IJ0AcTsAfdf7q
   via_esportiva:
     nome: Maracutaia
@@ -512,6 +515,13 @@ escaladas:
     - Tinoco
     - Eustáquio
     - Ramaya
+  betas:
+  - url: https://instagram.com/reel/DY-lSBVtf0d
+    titulo: Instagram
+    fonte: INSTAGRAM
+  - url: https://instagram.com/reel/DY0QlOOhwVg
+    titulo: Instagram
+    fonte: INSTAGRAM
 - uid: EiORHC9keKYHqv
   via_esportiva:
     nome: Sentinela

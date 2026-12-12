@@ -3,7 +3,7 @@
 
 from PySide6.QtGui import QUndoStack
 
-from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico
+from aresta_api.proto.generated.croqui_pb2 import Croqui, Patrocinador
 from editor.controllers.croqui_controller import CroquiController
 from editor.models.croqui_model import CroquiModel
 from editor.models.referencias_util import resolver_caminho_referencia
@@ -42,14 +42,14 @@ def test_croqui_controller_adicionar_repeated(qapp):
 
     proxy = model.obter_croqui_readonly()
 
-    pico = Pico(nome="Novo Pico")
-    controller.adicionar_repeated(proxy, "picos", 0, pico)
+    patrocinador = Patrocinador(nome="Novo Patrocinador")
+    controller.adicionar_repeated(proxy, "patrocinadores", 0, patrocinador)
 
-    assert len(proxy.picos) == 1
-    assert proxy.picos[0].nome == "Novo Pico"
+    assert len(proxy.patrocinadores) == 1
+    assert proxy.patrocinadores[0].nome == "Novo Patrocinador"
 
     undo_stack.undo()
-    assert len(proxy.picos) == 0
+    assert len(proxy.patrocinadores) == 0
 
     # adicionar_multiplos_repeated: lista vazia não empilha, 1 item empilha direto, N itens empilham CmdMacro
     controller.adicionar_multiplos_repeated(proxy, "creditos", 0, [])
@@ -71,29 +71,28 @@ def test_croqui_controller_adicionar_repeated(qapp):
 
 def test_croqui_controller_remover_repeated(qapp):
     croqui = Croqui()
-    croqui.picos.add(nome="A Remover")
+    croqui.patrocinadores.add(nome="A Remover")
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
     proxy = model.obter_croqui_readonly()
 
-    pico_removido = proxy.picos[0]
-    controller.remover_repeated(proxy, "picos", 0, pico_removido)
+    item_removido = proxy.patrocinadores[0]
+    controller.remover_repeated(proxy, "patrocinadores", 0, item_removido)
 
-    assert len(proxy.picos) == 0
+    assert len(proxy.patrocinadores) == 0
 
     undo_stack.undo()
-    assert len(proxy.picos) == 1
-    assert proxy.picos[0].nome == "A Remover"
+    assert len(proxy.patrocinadores) == 1
+    assert proxy.patrocinadores[0].nome == "A Remover"
 
 
 def test_croqui_controller_remover_repeated_com_imagens_em_memoria(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Sul"
     mapa = setor.mapas.add()
@@ -104,7 +103,7 @@ def test_croqui_controller_remover_repeated_com_imagens_em_memoria(qapp):
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
-    proxy_setor = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    proxy_setor = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa_removido = proxy_setor.mapas[0]
 
     controller.remover_repeated(proxy_setor, "mapas", 0, mapa_removido)
@@ -122,8 +121,7 @@ def test_croqui_controller_alterar_oneof(qapp):
     from aresta_api.proto.generated.croqui_pb2 import ArquivoGrupo, ArquivoSetor
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.caminho = "Setor"
 
     model = CroquiModel(croqui)
@@ -131,7 +129,7 @@ def test_croqui_controller_alterar_oneof(qapp):
     controller = CroquiController(model, undo_stack)
 
     proxy = model.obter_croqui_readonly()
-    proxy_sg = proxy.picos[0].setores_ou_grupos[0]
+    proxy_sg = proxy.setores_ou_grupos[0]
 
     novo_grupo = ArquivoGrupo()
     novo_grupo.caminho = "Grupo"
@@ -176,7 +174,7 @@ def test_croqui_controller_alterar_metadados_caminho_novo(qapp):
     from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor
 
     croqui = Croqui()
-    sg = croqui.picos.add().setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor"
 
     model = CroquiModel(croqui)
@@ -184,7 +182,7 @@ def test_croqui_controller_alterar_metadados_caminho_novo(qapp):
     controller = CroquiController(model, undo_stack)
 
     proxy = model.obter_croqui_readonly()
-    proxy_setor = proxy.picos[0].setores_ou_grupos[0].setor
+    proxy_setor = proxy.setores_ou_grupos[0].setor
 
     controller.alterar_metadados_caminho_novo(
         proxy_setor, ArquivoSetor.ext_metadados_arquivo, "", "novo_caminho.md"
@@ -285,8 +283,7 @@ def test_croqui_controller_adicionar_mapa_com_arquivo(qapp, tmp_path):
     from editor.commands.comandos_protobuf import CmdMacro
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor Mapa"
 
     model = CroquiModel(croqui)
@@ -294,7 +291,7 @@ def test_croqui_controller_adicionar_mapa_com_arquivo(qapp, tmp_path):
     controller = CroquiController(model, undo_stack)
 
     proxy = model.obter_croqui_readonly()
-    proxy_setor = proxy.picos[0].setores_ou_grupos[0].setor.conteudo
+    proxy_setor = proxy.setores_ou_grupos[0].setor.conteudo
 
     img_bytes = b"fake_webp_bytes"
     caminho_absoluto = tmp_path / "mapa.webp"
@@ -364,17 +361,17 @@ def test_croqui_controller_alterar_campo_imagem(qapp):
 
 def test_croqui_controller_alterar_repeated_item(qapp):
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
+    pat = croqui.patrocinadores.add(nome="Patrocinador 1")
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
-    pico_novo = Pico(nome="Pico 1 Modificado")
-    controller.alterar_repeated_item(croqui, "picos", 0, pico, pico_novo)
-    assert croqui.picos[0].nome == "Pico 1 Modificado"
+    pat_novo = Patrocinador(nome="Patrocinador 1 Modificado")
+    controller.alterar_repeated_item(croqui, "patrocinadores", 0, pat, pat_novo)
+    assert croqui.patrocinadores[0].nome == "Patrocinador 1 Modificado"
 
     undo_stack.undo()
-    assert croqui.picos[0].nome == "Pico 1"
+    assert croqui.patrocinadores[0].nome == "Patrocinador 1"
 
 
 def test_croqui_controller_alterar_multiplos_repeated_items(qapp):
@@ -480,8 +477,7 @@ def test_croqui_controller_alterar_primitivo_escalada_cria_cmd_renomear_escalada
     from editor.commands.comandos_protobuf import CmdAlterarCampo
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor 1"
 
@@ -497,18 +493,10 @@ def test_croqui_controller_alterar_primitivo_escalada_cria_cmd_renomear_escalada
     controller = CroquiController(model, undo_stack)
 
     proxy_via = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[0]
-        .via_esportiva
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[0].via_esportiva
     )
     proxy_ref = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.mapas[0]
-        .referencias[0]
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0].referencias[0]
     )
 
     # Altera o nome da via pelo alterar_primitivo
@@ -542,8 +530,7 @@ def test_croqui_controller_renomear_escalada_direto(qapp):
     from editor.commands.comandos_protobuf import CmdAlterarCampo
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor 1"
 
@@ -559,18 +546,10 @@ def test_croqui_controller_renomear_escalada_direto(qapp):
     controller = CroquiController(model, undo_stack)
 
     proxy_boulder = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[0]
-        .boulder
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[0].boulder
     )
     proxy_ref = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.mapas[0]
-        .referencias[0]
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0].referencias[0]
     )
 
     controller.renomear_escalada(
@@ -602,7 +581,7 @@ def test_croqui_controller_inserir_imagem_markdown(qapp):
     from editor.commands.comandos_protobuf import CmdMacro
 
     croqui = Croqui()
-    croqui.descricao = "Descricao antes"
+    croqui.resumo = "Descricao antes"
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
@@ -610,20 +589,20 @@ def test_croqui_controller_inserir_imagem_markdown(qapp):
     proxy = model.obter_croqui_readonly()
     controller.inserir_imagem_markdown(
         proxy,
-        "descricao",
+        "resumo",
         "Descricao antes",
         "Descricao antes\n![Foto](imagens/via.webp)",
         caminho_imagem="imagens/via.webp",
         bytes_imagem=b"bytes_da_imagem",
     )
 
-    assert proxy.descricao == "Descricao antes\n![Foto](imagens/via.webp)"
+    assert proxy.resumo == "Descricao antes\n![Foto](imagens/via.webp)"
     assert model.obter_imagens_em_memoria().get("imagens/via.webp") == b"bytes_da_imagem"
     assert undo_stack.count() == 1
     assert isinstance(undo_stack.command(0), CmdMacro)
 
     undo_stack.undo()
-    assert proxy.descricao == "Descricao antes"
+    assert proxy.resumo == "Descricao antes"
     assert "imagens/via.webp" not in model.obter_imagens_em_memoria()
 
 
@@ -631,7 +610,7 @@ def test_croqui_controller_inserir_botao_markdown(qapp):
     from editor.commands.comandos_protobuf import CmdMacro
 
     croqui = Croqui()
-    croqui.descricao = "Texto base"
+    croqui.resumo = "Texto base"
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
@@ -639,19 +618,19 @@ def test_croqui_controller_inserir_botao_markdown(qapp):
     proxy = model.obter_croqui_readonly()
     controller.inserir_botao_markdown(
         proxy,
-        "descricao",
+        "resumo",
         "Texto base",
         "Texto base\n[Guia PDF](anexos/guia.pdf)",
         caminho_anexo="anexos/guia.pdf",
         bytes_anexo=b"pdf_bytes",
     )
 
-    assert proxy.descricao == "Texto base\n[Guia PDF](anexos/guia.pdf)"
+    assert proxy.resumo == "Texto base\n[Guia PDF](anexos/guia.pdf)"
     assert undo_stack.count() == 1
     assert isinstance(undo_stack.command(0), CmdMacro)
 
     undo_stack.undo()
-    assert proxy.descricao == "Texto base"
+    assert proxy.resumo == "Texto base"
 
 
 def test_croqui_controller_alterar_primitivo_escalada_mescla_mesma_sessao(qapp):
@@ -659,8 +638,7 @@ def test_croqui_controller_alterar_primitivo_escalada_mescla_mesma_sessao(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor 1"
 
@@ -680,25 +658,13 @@ def test_croqui_controller_alterar_primitivo_escalada_mescla_mesma_sessao(qapp):
     controller = CroquiController(model, undo_stack)
 
     proxy_via = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[0]
-        .via_esportiva
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[0].via_esportiva
     )
     proxy_via2 = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[1]
-        .via_esportiva
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[1].via_esportiva
     )
     proxy_ref = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.mapas[0]
-        .referencias[0]
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0].referencias[0]
     )
 
     # 1ª digitação: Inicializa sessão com session_id=99
@@ -746,13 +712,11 @@ def test_croqui_controller_alterar_primitivo_escalada_mescla_mesma_sessao(qapp):
 
 def test_croqui_controller_migrar_setor(qapp):
     """Testa que controller despacha CmdMacro na pilha de undo."""
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico Central"
+    croqui = Croqui(nome="Croqui Central")
 
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Savassinha"
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Vale Oculto"
 
     model = CroquiModel(croqui)
@@ -760,7 +724,7 @@ def test_croqui_controller_migrar_setor(qapp):
     controller = CroquiController(model, undo_stack)
 
     controller.migrar_setor(
-        pai_origem=pico,
+        pai_origem=croqui,
         campo_origem="setores_ou_grupos",
         indice_origem=0,
         pai_destino=sg_grupo.grupo.conteudo,
@@ -771,17 +735,16 @@ def test_croqui_controller_migrar_setor(qapp):
     )
 
     assert undo_stack.count() == 1
-    assert len(pico.setores_ou_grupos) == 1
+    assert len(croqui.setores_ou_grupos) == 1
     assert len(sg_grupo.grupo.conteudo.setores) == 1
 
 
 def test_croqui_controller_comandos_individuais_e_migracao_reversa(qapp):
-    """Cobre branches de comando único (len==1) e migração de Grupo para Pico."""
+    """Cobre branches de comando único (len==1) e migração de Grupo para raiz do Croqui."""
     from aresta_api.proto.generated.croqui_pb2 import Mapa
 
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg_grupo = pico.setores_ou_grupos.add()
+    croqui = Croqui(nome="Croqui 1")
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo 1"
     setor_grupo = sg_grupo.grupo.conteudo.setores.add()
     setor_grupo.conteudo.nome = "Setor no Grupo"
@@ -795,12 +758,12 @@ def test_croqui_controller_comandos_individuais_e_migracao_reversa(qapp):
     assert croqui.caminho_thumbnail == "thumb.webp"
 
     # 2. inserir_imagem_markdown sem bytes
-    controller.inserir_imagem_markdown(croqui, "descricao", "", "Novo Markdown")
-    assert croqui.descricao == "Novo Markdown"
+    controller.inserir_imagem_markdown(croqui, "resumo", "", "Novo Markdown")
+    assert croqui.resumo == "Novo Markdown"
 
     # 3. inserir_botao_markdown sem bytes
-    controller.inserir_botao_markdown(croqui, "descricao", "Novo Markdown", "Botao Markdown")
-    assert croqui.descricao == "Botao Markdown"
+    controller.inserir_botao_markdown(croqui, "resumo", "Novo Markdown", "Botao Markdown")
+    assert croqui.resumo == "Botao Markdown"
 
     # 4. alterar_multiplos_repeated_items com apenas 1 item
     croqui.creditos.append("Antigo")
@@ -812,19 +775,19 @@ def test_croqui_controller_comandos_individuais_e_migracao_reversa(qapp):
     controller.adicionar_mapa_com_arquivo(setor_grupo.conteudo, "mapas", 0, mapa, None, None)
     assert len(setor_grupo.conteudo.mapas) == 1
 
-    # 6. migrar_setor de Grupo para Pico (campo_origem != setores_ou_grupos e campo_destino == setores_ou_grupos)
+    # 6. migrar_setor de Grupo para raiz do Croqui
     controller.migrar_setor(
         pai_origem=sg_grupo.grupo.conteudo,
         campo_origem="setores",
         indice_origem=0,
-        pai_destino=pico,
+        pai_destino=croqui,
         campo_destino="setores_ou_grupos",
         indice_destino=1,
         caminho_novo="setor_migrado.md",
     )
     assert len(sg_grupo.grupo.conteudo.setores) == 0
-    assert len(pico.setores_ou_grupos) == 2
-    assert pico.setores_ou_grupos[1].setor.conteudo.nome == "Setor no Grupo"
+    assert len(croqui.setores_ou_grupos) == 2
+    assert croqui.setores_ou_grupos[1].setor.conteudo.nome == "Setor no Grupo"
 
 
 def test_croqui_controller_alterar_campo_unico_e_lote_atomico(qapp):
@@ -833,7 +796,7 @@ def test_croqui_controller_alterar_campo_unico_e_lote_atomico(qapp):
 
     from editor.commands.comandos_protobuf import CmdAlterarCampo, CmdMacro
 
-    croqui = Croqui(nome="Inicial", descricao="Desc Inicial")
+    croqui = Croqui(nome="Inicial", resumo="Desc Inicial")
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
@@ -854,17 +817,17 @@ def test_croqui_controller_alterar_campo_unico_e_lote_atomico(qapp):
     # 3. Lote de múltiplos campos empilha 1 CmdMacro e reverte atomicamente
     controller.alterar_campo(
         croqui,
-        campos={"nome": "Nome Lote", "descricao": "Desc Lote", "publicar_croqui": True},
+        campos={"nome": "Nome Lote", "resumo": "Desc Lote", "publicar_croqui": True},
     )
     assert undo_stack.count() == 1
     assert isinstance(undo_stack.command(0), CmdMacro)
     assert croqui.nome == "Nome Lote"
-    assert croqui.descricao == "Desc Lote"
+    assert croqui.resumo == "Desc Lote"
     assert croqui.publicar_croqui is True
 
     undo_stack.undo()
     assert croqui.nome == "Inicial"
-    assert croqui.descricao == "Desc Inicial"
+    assert croqui.resumo == "Desc Inicial"
     assert croqui.publicar_croqui is False
 
     # 4. Erro em qualquer campo do lote aborta antes de empilhar ou alterar qualquer campo
@@ -884,8 +847,7 @@ def test_croqui_controller_alterar_campo_substituicao_declarativa_repeated(qapp)
 
     croqui = croqui_pb2.Croqui(nome="Croqui Base")
     croqui.creditos.extend(["Antigo 1", "Antigo 2"])
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_uid_1"
     setor.nome = "Setor Original"
@@ -974,8 +936,7 @@ def test_croqui_controller_substituir_imagem_mapa_com_reescala_pois_e_undo(qapp)
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui(nome="Croqui Mapa")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.uid = "setor_uid_1"
     mapa = sg.setor.conteudo.mapas.add(
         caminho_imagem_mapa="imagens/mapa_antigo.webp",
@@ -992,7 +953,7 @@ def test_croqui_controller_substituir_imagem_mapa_com_reescala_pois_e_undo(qapp)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
 
     # 1. Substituir por nova imagem com dobro da resolução e reescalar POIs
     controller.substituir_imagem_mapa(
@@ -1058,14 +1019,13 @@ def test_croqui_controller_migrar_escalada_preserva_uid_e_imagens_ram(qapp):
     from editor.commands.comandos_protobuf import CmdMacro
 
     croqui = croqui_pb2.Croqui(nome="Croqui Migracao")
-    pico = croqui.picos.add(nome="Pico 1")
 
-    sg1 = pico.setores_ou_grupos.add()
+    sg1 = croqui.setores_ou_grupos.add()
     setor1 = sg1.setor.conteudo
     setor1.uid = "setor_1_uid"
     setor1.nome = "Setor 1"
 
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     setor2 = sg2.setor.conteudo
     setor2.uid = "setor_2_uid"
     setor2.nome = "Setor 2"
@@ -1144,8 +1104,7 @@ def test_croqui_controller_alterar_em_lote_multi_alvo_atomico(qapp):
     from editor.commands.comandos_protobuf import CmdAlterarCampo, CmdMacro
 
     croqui = croqui_pb2.Croqui(uid="croqui_uid", nome="Croqui Inicial")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_uid"
     setor.nome = "Setor 1"
@@ -1232,8 +1191,7 @@ def test_croqui_controller_ciclo_completo_curadoria_betas_undo_redo(qapp):
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_uid", nome="Croqui Betas")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_uid"
     setor.nome = "Setor 1"
@@ -1368,7 +1326,7 @@ def test_croqui_controller_aprovar_e_rejeitar_betas_nao_revisados_por_score_em_l
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_lote_score")
-    setor = croqui.picos.add(nome="Pico 1").setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_1"
     esc1 = setor.escaladas.add(uid="esc_1")
     esc1.via_esportiva.nome = "Via 1"
@@ -1441,8 +1399,8 @@ def test_croqui_controller_curadoria_endereca_caminho_direto_em_o1(qapp):
 
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
-    croqui = croqui_pb2.Croqui(uid="croqui_grande_o1")
-    setor = croqui.picos.add(nome="Pico Grande").setores_ou_grupos.add().setor.conteudo
+    croqui = croqui_pb2.Croqui(uid="croqui_grande_o1", nome="Pico Grande")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_grande"
     for i in range(150):
         esc_i = setor.escaladas.add(uid=f"esc_{i}")
@@ -1479,8 +1437,7 @@ def test_croqui_controller_preservar_campos_compativeis_na_troca_de_oneof(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_oneof")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_oneof"
 
@@ -1556,8 +1513,8 @@ def test_croqui_controller_lote_curadoria_reutiliza_caminhos_em_o1_sem_reconstru
 
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
-    croqui = croqui_pb2.Croqui(uid="croqui_perf_lote")
-    setor = croqui.picos.add(nome="Pico Grande").setores_ou_grupos.add().setor.conteudo
+    croqui = croqui_pb2.Croqui(uid="croqui_perf_lote", nome="Pico Grande")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_perf_lote"
 
     operacoes: list[dict[str, object]] = []
@@ -1631,8 +1588,8 @@ def test_croqui_controller_pontuar_betas_em_lote_preserva_snippets_ordena_e_falh
 
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
-    croqui = croqui_pb2.Croqui(uid="croqui_pontuar_lote")
-    setor = croqui.picos.add(nome="Pedra Grande").setores_ou_grupos.add().setor.conteudo
+    croqui = croqui_pb2.Croqui(uid="croqui_pontuar_lote", nome="Pedra Grande")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_pontuar"
     esc1 = setor.escaladas.add(uid="esc_pont_1")
     esc1.via_esportiva.nome = "Via Inanição"
@@ -1832,8 +1789,7 @@ def test_adicionar_betas_para_revisao_e_remover_por_url_com_undo_redo_e_resgate(
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_cur_mcp", id="br_mg_teste", nome="Pico Teste")
-    pico = croqui.picos.add(nome="Pico Teste")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_cur_1"
     esc = setor.escaladas.add(uid="esc_cur_1")
     esc.via_esportiva.nome = "Via Clássica"
@@ -2036,8 +1992,7 @@ def test_adicionar_e_remover_betas_validacoes_fail_fast(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_ff", id="br_mg_ff", nome="FF")
-    pico = croqui.picos.add(nome="Pico FF")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_ff"
     esc_ff = setor.escaladas.add(uid="esc_ff")
     esc_ff.via_esportiva.nome = "Via FF"
@@ -2139,7 +2094,7 @@ def test_croqui_controller_lote_por_score_respeita_alvos_filtrados_com_undo_redo
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_lote_filtrado")
-    setor = croqui.picos.add(nome="Pico").setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_1"
     esc1 = setor.escaladas.add(uid="esc_1")
     esc1.via_esportiva.nome = "Via 1"

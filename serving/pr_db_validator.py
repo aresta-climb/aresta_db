@@ -9,6 +9,7 @@ publicação e limpeza de instâncias de prévia para Pull Requests que modifica
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 import tempfile
 from collections.abc import Mapping
@@ -117,22 +118,29 @@ def _compilar_base_e_publicar_previa(
         dir_base_comp = Path(temp_base_compilado)
         if diretorio_base_database:
             raiz_base_db = Path(diretorio_base_database)
-            alvos_base = [
+            origens_base = [
                 raiz_base_db / p.name
                 for p in db_paths
                 if (raiz_base_db / p.name / "croqui.yaml").is_file()
             ]
-            if alvos_base:
+            if origens_base:
+                dir_base_db_copia = dir_base_comp / "_base_database_staging"
+                alvos_base: list[Path] = []
+                for origem in origens_base:
+                    destino_copia = dir_base_db_copia / origem.name
+                    shutil.copytree(origem, destino_copia)
+                    alvos_base.append(destino_copia)
                 deploy(
                     output_dir=dir_base_comp,
                     target_paths=alvos_base,
-                    database_dir=raiz_base_db,
+                    database_dir=dir_base_db_copia,
                     force_thumbnails=False,
                     gerar_arquivos_de_debug=False,
                     is_producao=False,
                     verbose=False,
                     sair_ao_falhar=False,
                 )
+                shutil.rmtree(dir_base_db_copia, ignore_errors=True)
 
         resumo_diff = calcular_diff_pull_request(
             dir_base=dir_base_comp,
