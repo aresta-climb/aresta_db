@@ -200,10 +200,17 @@ def _calcular_sha256_arquivo(caminho: Path) -> str:
     return hashlib.sha256(caminho.read_bytes()).hexdigest()
 
 
+_EXTENSOES_IMAGEM_RASTER: frozenset[str] = frozenset(
+    {".webp", ".png", ".jpg", ".jpeg", ".gif", ".bmp"}
+)
+
+
 def _obter_dimensoes_e_peso_imagem(caminho: Path) -> tuple[int, int, float]:
     if not caminho.is_file():
         return (0, 0, 0.0)
     tamanho_kb = round(caminho.stat().st_size / 1024.0, 1)
+    if caminho.suffix.lower() not in _EXTENSOES_IMAGEM_RASTER:
+        return (0, 0, tamanho_kb)
     with Image.open(caminho) as img:
         largura, altura = img.size
     return (largura, altura, tamanho_kb)
@@ -703,6 +710,8 @@ def _processar_diff_croqui(
     for caminho_rel in todos_caminhos_arq:
         sha_b = checksums_base.get(caminho_rel)
         sha_p = checksums_pr.get(caminho_rel)
+        if sha_b == sha_p:
+            continue
         cat, onde = col_pr.usos_imagens.get(
             caminho_rel,
             col_base.usos_imagens.get(caminho_rel, ("markdown", f"Imagem em {caminho_rel}")),

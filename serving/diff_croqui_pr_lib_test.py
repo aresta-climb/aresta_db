@@ -564,3 +564,54 @@ def test_detecta_migracao_de_setor_e_edicao_de_campos_complementares_de_escalada
     assert campos_via["É Destaque"].valor_depois == "True"
     assert campos_via["Grau de Exposição"].valor_depois == "E2"
     assert "youtube.com/watch?v=abc123" in campos_via["Betas da Escalada"].valor_depois
+
+
+def test_calcular_diff_pull_request_suporta_anexos_pdf_em_arquivos_externos(
+    tmp_path: Path,
+) -> None:
+    """
+    Dado um croqui contendo arquivos PDF em `anexos/` indexados em `arquivos_externos`
+    (um inalterado e outro modificado),
+    quando `calcular_diff_pull_request` é executado,
+    então não tenta decodificar PDFs como imagem raster no Pillow e registra peso em KB com dimensões 0x0.
+    """
+    dir_base = tmp_path / "base_pdf"
+    dir_pr = tmp_path / "pr_pdf"
+
+    anexo_igual_b = dir_base / "lenheiro" / "anexos" / "ficha_inalterada.pdf"
+    anexo_igual_p = dir_pr / "lenheiro" / "anexos" / "ficha_inalterada.pdf"
+    anexo_mod_b = dir_base / "lenheiro" / "anexos" / "termo_acesso.pdf"
+    anexo_mod_p = dir_pr / "lenheiro" / "anexos" / "termo_acesso.pdf"
+    for arq, conteudo in (
+        (anexo_igual_b, b"%PDF-1.4 ficha original"),
+        (anexo_igual_p, b"%PDF-1.4 ficha original"),
+        (anexo_mod_b, b"%PDF-1.4 termo v1"),
+        (anexo_mod_p, b"%PDF-1.4 termo v2 atualizado" * 80),
+    ):
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        arq.write_bytes(conteudo)
+
+    croqui_base = croqui_pb2.Croqui(id="lenheiro", uid="uid_lenheiro01", nome="Serra do Lenheiro")
+    croqui_base.arquivos_externos.add(
+        caminho="anexos/ficha_inalterada.pdf", checksum_sha256="sha_pdf_igual"
+    )
+    croqui_base.arquivos_externos.add(
+        caminho="anexos/termo_acesso.pdf", checksum_sha256="sha_pdf_v1"
+    )
+    _salvar_croqui_compilado(dir_base, croqui_base)
+
+    croqui_pr = croqui_pb2.Croqui(id="lenheiro", uid="uid_lenheiro01", nome="Serra do Lenheiro")
+    croqui_pr.arquivos_externos.add(
+        caminho="anexos/ficha_inalterada.pdf", checksum_sha256="sha_pdf_igual"
+    )
+    croqui_pr.arquivos_externos.add(caminho="anexos/termo_acesso.pdf", checksum_sha256="sha_pdf_v2")
+    _salvar_croqui_compilado(dir_pr, croqui_pr)
+
+    resumo = calcular_diff_pull_request(dir_base=dir_base, dir_pr=dir_pr)
+    assert len(resumo.croquis) == 1
+    diffs_arq = resumo.croquis[0].imagens
+    assert len(diffs_arq) == 1
+    assert diffs_arq[0].caminho_relativo == "anexos/termo_acesso.pdf"
+    assert diffs_arq[0].status == "modificado"
+    assert (diffs_arq[0].largura_depois, diffs_arq[0].altura_depois) == (0, 0)
+    assert diffs_arq[0].tamanho_kb_depois > 0.0
