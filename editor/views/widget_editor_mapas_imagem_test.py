@@ -17,9 +17,8 @@ from editor.views.widget_editor_mapas import WidgetEditorMapas
 
 @pytest.fixture
 def croqui_com_mapa(tmp_path):
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico Teste")
-    sg = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(nome="Croqui Teste")
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor A"
 

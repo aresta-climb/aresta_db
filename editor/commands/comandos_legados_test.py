@@ -107,7 +107,7 @@ def test_cmd_alterar_primitivo_undo_redo_e_merge():
     assert croqui.nome == "Nome Mesclado"
 
     # mergeWith rejeitado (campos ou caminhos diferentes, ou sem permissão de mescla)
-    cmd_outro_campo = CmdAlterarPrimitivo(model, croqui, "descricao", "", "Desc", pode_mesclar=True)
+    cmd_outro_campo = CmdAlterarPrimitivo(model, croqui, "resumo", "", "Desc", pode_mesclar=True)
     assert cmd.mergeWith(cmd_outro_campo) is False
 
     cmd_outro_nao_mesclavel = CmdAlterarPrimitivo(
@@ -197,8 +197,7 @@ def test_cmd_alterar_primitivo_caminho_inexistente_e_deserializacao():
 def test_cmd_alterar_oneof():
     """Valida alteração de opções de oneof, undo, redo, serialização e deserialização."""
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     model = CroquiModel(croqui)
 
     setor = ArquivoSetor(caminho="caminho/setor.md")
@@ -335,7 +334,7 @@ def test_cmd_alterar_multiplos_repeated_items():
 def test_cmd_alterar_metadados_caminho_novo():
     """Valida alteração de extensões Protobuf de metadados, undo, redo, serialização e deserialização."""
     croqui = Croqui()
-    sg = croqui.picos.add().setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor 1"
     model = CroquiModel(croqui)
 
@@ -515,7 +514,7 @@ def test_cmd_substituir_imagem_memoria():
 def test_cmd_inserir_imagem_markdown():
     """Valida inserção de tag Markdown com persistência em RAM de imagem e anonimização."""
     croqui = Croqui()
-    setor = croqui.picos.add().setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.descricao = "Descricao inicial."
     model = CroquiModel(croqui)
 
@@ -557,16 +556,14 @@ def test_cmd_inserir_imagem_markdown():
 
 def test_cmd_inserir_botao_markdown():
     """Valida inserção de botão/link Markdown e anexo em RAM."""
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.descricao = "Descricao antiga."
+    croqui = Croqui(resumo="Descricao antiga.")
     model = CroquiModel(croqui)
 
     bytes_anexo = b"%PDF-1.4 dummy pdf bytes"
     cmd = CmdInserirBotaoMarkdown(
         model=model,
-        msg=pico,
-        campo_nome="descricao",
+        msg=croqui,
+        campo_nome="resumo",
         texto_antigo="Descricao antiga.",
         texto_novo="Descricao antiga.\n[Guia de Acesso](guia.pdf)",
         caminho_anexo="guia.pdf",
@@ -575,11 +572,11 @@ def test_cmd_inserir_botao_markdown():
     )
 
     cmd.redo()
-    assert "[Guia de Acesso](guia.pdf)" in pico.descricao
+    assert "[Guia de Acesso](guia.pdf)" in croqui.resumo
     assert model.obter_bytes_anexo("guia.pdf") == bytes_anexo
 
     cmd.undo()
-    assert pico.descricao == "Descricao antiga."
+    assert croqui.resumo == "Descricao antiga."
     assert model.obter_bytes_anexo("guia.pdf") is None
 
     dados = cmd.serializar()
@@ -591,7 +588,7 @@ def test_cmd_inserir_botao_markdown():
 
     # Caminho inválido
     cmd_invalido = CmdInserirBotaoMarkdown(
-        model=model, caminho_msg="caminho.inexistente", campo_nome="descricao"
+        model=model, caminho_msg="caminho.inexistente", campo_nome="resumo"
     )
     cmd_invalido.undo()
     cmd_invalido.executar_redo()
@@ -600,7 +597,7 @@ def test_cmd_inserir_botao_markdown():
 def test_cmd_adicionar_mapa_arquivo(tmp_path):
     """Valida CmdAdicionarMapaArquivo com adição a repeated e registro de imagem em RAM."""
     croqui = Croqui()
-    setor = croqui.picos.add().setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.nome = "Setor Principal"
     model = CroquiModel(croqui)
 
@@ -655,11 +652,10 @@ def test_cmd_adicionar_mapa_arquivo(tmp_path):
 
 
 def test_cmd_migrar_setor():
-    """Valida CmdMigrarSetor entre Pico e Grupo, com undo, redo, serialização, foco e casos de borda."""
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico Central")
+    """Valida CmdMigrarSetor entre raiz do Croqui e Grupo, com undo, redo, serialização, foco e casos de borda."""
+    croqui = Croqui(nome="Croqui Central")
 
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Setor Movel"
     sg_setor.setor.Extensions[
         croqui_pb2.ArquivoSetor.ext_metadados_arquivo
@@ -668,7 +664,7 @@ def test_cmd_migrar_setor():
         croqui_pb2.ArquivoSetor.ext_metadados_arquivo
     ].caminho_novo = "setor_movel.md"
 
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo Alto"
 
     model = CroquiModel(croqui)
@@ -676,7 +672,7 @@ def test_cmd_migrar_setor():
 
     cmd = CmdMigrarSetor(
         model=model,
-        pai_origem=ReadOnlyProxy(pico),
+        pai_origem=ReadOnlyProxy(croqui),
         campo_origem="setores_ou_grupos",
         indice_origem=0,
         pai_destino=ReadOnlyProxy(sg_grupo.grupo.conteudo),
@@ -689,7 +685,7 @@ def test_cmd_migrar_setor():
     dados = cmd.serializar()
     pilha.push(cmd)
 
-    assert len(pico.setores_ou_grupos) == 1
+    assert len(croqui.setores_ou_grupos) == 1
     assert len(sg_grupo.grupo.conteudo.setores) == 1
     assert (
         sg_grupo.grupo.conteudo.setores[0]
@@ -699,24 +695,24 @@ def test_cmd_migrar_setor():
     )
 
     pilha.undo()
-    assert len(pico.setores_ou_grupos) == 2
+    assert len(croqui.setores_ou_grupos) == 2
     assert len(sg_grupo.grupo.conteudo.setores) == 0
 
     pilha.redo()
-    assert len(pico.setores_ou_grupos) == 1
+    assert len(croqui.setores_ou_grupos) == 1
     assert len(sg_grupo.grupo.conteudo.setores) == 1
 
     # Deserialização e execução em modelo correspondente
     pilha.undo()
-    assert len(pico.setores_ou_grupos) == 2
+    assert len(croqui.setores_ou_grupos) == 2
 
     cmd_recriado = deserializar_comando(dados, model)
     assert isinstance(cmd_recriado, CmdMigrarSetor)
     assert cmd_recriado.caminho_novo == "grupo_alto_setor_movel.md"
     cmd_recriado.executar_redo()
-    assert len(pico.setores_ou_grupos) == 1
+    assert len(croqui.setores_ou_grupos) == 1
     cmd_recriado.undo()
-    assert len(pico.setores_ou_grupos) == 2
+    assert len(croqui.setores_ou_grupos) == 2
 
     # Casos de borda: pai inexistente e model None
     cmd_borda = CmdMigrarSetor(
@@ -746,14 +742,14 @@ def test_cmd_migrar_setor():
     assert cmd_sem_pais.caminho_msg_origem is None
     assert cmd_sem_pais.caminho_msg_destino is None
 
-    # Destino reverso (Grupo para Pico)
+    # Destino reverso (Grupo para raiz do Croqui)
     sg_grupo.grupo.conteudo.setores.add().conteudo.nome = "Setor Grupo"
     cmd_reverso = CmdMigrarSetor(
         model=model,
         pai_origem=sg_grupo.grupo.conteudo,
         campo_origem="setores",
         indice_origem=0,
-        pai_destino=pico,
+        pai_destino=croqui,
         campo_destino="setores_ou_grupos",
         indice_destino=0,
         caminho_novo="setor_grupo.md",
@@ -766,9 +762,8 @@ def test_cmd_migrar_setor():
 
 def test_cmd_renomear_escalada():
     """Valida CmdRenomearEscalada com sincronização, mergeWith por session_id e deserialização."""
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    croqui = Croqui(nome="Pico 1")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     via = setor.escaladas.add().via_esportiva
     via.nome = "Nome Antigo"
 
@@ -840,7 +835,7 @@ def test_cmd_renomear_escalada():
     cmd_cache = CmdRenomearEscalada(
         model=model,
         msg_escalada=via,
-        caminho_msg="picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva",
+        caminho_msg="setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva",
     )
     assert cmd_cache._msg_cache is via
 
@@ -898,14 +893,14 @@ def test_deserializar_todos_12_comandos_legados_100_por_cento_lazy_sem_tocar_mod
     payloads_legados = [
         {
             "classe": "CmdAlterarPrimitivo",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo",
+            "caminho_msg": "setores_ou_grupos.0.setor.conteudo",
             "campo_nome": "nome",
             "valor_antigo": "A",
             "valor_novo": "B",
         },
         {
             "classe": "CmdAlterarOneof",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0",
+            "caminho_msg": "setores_ou_grupos.0.setor.conteudo.escaladas.0",
             "oneof_nome": "tipo",
             "nome_antigo": None,
             "valor_antigo": None,
@@ -914,7 +909,7 @@ def test_deserializar_todos_12_comandos_legados_100_por_cento_lazy_sem_tocar_mod
         },
         {
             "classe": "CmdAlterarRepeatedItem",
-            "caminho_msg": "picos.0",
+            "caminho_msg": "",
             "campo_nome": "creditos",
             "index": 0,
             "valor_antigo": "X",
@@ -922,22 +917,22 @@ def test_deserializar_todos_12_comandos_legados_100_por_cento_lazy_sem_tocar_mod
         },
         {
             "classe": "CmdAlterarMultiplosRepeatedItems",
-            "caminho_msg": "picos.0",
+            "caminho_msg": "",
             "campo_nome": "creditos",
             "alteracoes": [(0, "X", "Y")],
         },
         {
             "classe": "CmdMigrarSetor",
-            "caminho_msg_origem": "picos.0",
+            "caminho_msg_origem": "",
             "campo_origem": "setores_ou_grupos",
             "indice_origem": 0,
-            "caminho_msg_destino": "picos.0",
+            "caminho_msg_destino": "",
             "campo_destino": "setores_ou_grupos",
             "indice_destino": 1,
         },
         {
             "classe": "CmdAlterarMetadadosCaminhoNovo",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor",
+            "caminho_msg": "setores_ou_grupos.0.setor",
             "containing_type": "ArquivoSetor",
             "field_ext_nome": "ext_metadados_arquivo",
             "valor_antigo": "a.md",
@@ -945,7 +940,7 @@ def test_deserializar_todos_12_comandos_legados_100_por_cento_lazy_sem_tocar_mod
         },
         {
             "classe": "CmdAlterarCampoImagem",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo",
+            "caminho_msg": "setores_ou_grupos.0.setor.conteudo",
             "campo_nome": "caminho_imagem_capa",
             "caminho_antigo": None,
             "bytes_antigo": None,
@@ -960,8 +955,8 @@ def test_deserializar_todos_12_comandos_legados_100_por_cento_lazy_sem_tocar_mod
         },
         {
             "classe": "CmdInserirImagemMarkdown",
-            "caminho_msg": "picos.0",
-            "campo_nome": "descricao",
+            "caminho_msg": "",
+            "campo_nome": "resumo",
             "texto_antigo": "",
             "texto_novo": "![](imagens/x.webp)",
             "caminho_imagem": "imagens/x.webp",
@@ -969,8 +964,8 @@ def test_deserializar_todos_12_comandos_legados_100_por_cento_lazy_sem_tocar_mod
         },
         {
             "classe": "CmdInserirBotaoMarkdown",
-            "caminho_msg": "picos.0",
-            "campo_nome": "descricao",
+            "caminho_msg": "",
+            "campo_nome": "resumo",
             "texto_antigo": "",
             "texto_novo": "[Guia](anexos/g.pdf)",
             "caminho_anexo": "anexos/g.pdf",
@@ -978,7 +973,7 @@ def test_deserializar_todos_12_comandos_legados_100_por_cento_lazy_sem_tocar_mod
         },
         {
             "classe": "CmdAdicionarMapaArquivo",
-            "caminho_msg": "picos.0.mapas_gerais.conteudo",
+            "caminho_msg": "mapas_gerais.conteudo",
             "campo_nome": "mapas",
             "index": 0,
             "valor": _serializar_valor(mapa),
@@ -987,11 +982,11 @@ def test_deserializar_todos_12_comandos_legados_100_por_cento_lazy_sem_tocar_mod
         },
         {
             "classe": "CmdRenomearEscalada",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva",
+            "caminho_msg": "setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva",
             "campo_nome": "nome",
             "nome_antigo": "V1",
             "nome_novo": "V2",
-            "caminhos_referencias": ["picos.0.mapas_gerais.conteudo.mapas.0.referencias.0"],
+            "caminhos_referencias": ["mapas_gerais.conteudo.mapas.0.referencias.0"],
         },
     ]
 

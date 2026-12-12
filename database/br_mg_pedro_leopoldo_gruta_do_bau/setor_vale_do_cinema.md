@@ -229,6 +229,9 @@ escaladas:
   - url: https://youtube.com/watch?v=dCadushxhEw
     titulo: Os Babás - 7a - Gruta do Baú em Pedro Leopoldo/MG
     fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=i8I0hFXVMMo
+    titulo: Gruta do Baú - Os Babás - VIIa
+    fonte: YOUTUBE
 - uid: BGbNE1PXFfBXso
   via_esportiva:
     nome: Lanterninha

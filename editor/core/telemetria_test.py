@@ -194,7 +194,7 @@ def test_registrar_breadcrumb_comando(mock_sentry):
 
     mock_cmd = MagicMock()
     mock_cmd.campo_nome = "nome"
-    mock_cmd.context_path = "picos.0"
+    mock_cmd.context_path = "setores_ou_grupos.0"
     type(mock_cmd).__name__ = "CmdAlterarCampo"
 
     registrar_breadcrumb_comando(mock_cmd)
@@ -614,7 +614,7 @@ def test_sessao_continua_robo_caotico_preserva_breadcrumbs_isola_ddmin_e_anexa_j
             diario_original = _DiarioFalso(tmp_path, "semente_777")
             anexar_diario_escopo(diario_original)
             registrar_breadcrumb_comando(_CmdFalso("nome", "croqui"))
-            registrar_breadcrumb_comando(_CmdFalso("altura", "picos.0"))
+            registrar_breadcrumb_comando(_CmdFalso("altura", "setores_ou_grupos.0"))
 
             # Chamada intermediária de capturar_excecao também é enviada ao Sentry em tempo real (Sentry liberado o tempo todo)
             capturar_excecao(RuntimeError("Erro intermediário em tempo real"))

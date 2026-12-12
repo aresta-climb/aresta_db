@@ -3,22 +3,8 @@
 uid: GBEfUpXFpg5463
 id: br_mg_montes_claros_zuculim
 nome: Fazenda Zuculin
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Fazenda Zuculin
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_1.md
-  - setor:
-      caminho: setor_2_do_buraco.md
-  - setor:
-      caminho: setor_3.md
-  - setor:
-      caminho: setor_4_da_caverna.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Montes Claros
-  estado: MG
+cidade: Montes Claros
+estado: MG
 caminho_thumbnail: imagens/capa_p0.webp
 botoes:
 - uid: 3OMrYebvZii3Zz
@@ -31,4 +17,16 @@ botoes:
   destino:
     secao_textual:
       caminho: regras_importantes.md
-ultima_migracao: 6
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_1.md
+- setor:
+    caminho: setor_2_do_buraco.md
+- setor:
+    caminho: setor_3.md
+- setor:
+    caminho: setor_4_da_caverna.md
+status_desenho_extraivel: NAO_TEM_DESENHO
+ultima_migracao: 7

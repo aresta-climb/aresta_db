@@ -484,6 +484,9 @@ escaladas:
   - url: https://youtube.com/watch?v=Q4sN2ZJRyps
     titulo: Quem Sabe Ano Que Vem - 8A Br - Gruta do Baú
     fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=91Pg2FgnkHk
+    titulo: 'Cadena em Flash da via: Quem Sabe ano que vem - Gruta do baú - MG'
+    fonte: YOUTUBE
 - uid: OXoKlaWUGNhx9J
   via_esportiva:
     nome: Eau Rouge
@@ -684,6 +687,10 @@ escaladas:
     descricao: Via longa – Usar corda de 60 mts
     conquistadores:
     - GT Baú 2021
+  betas:
+  - url: https://youtube.com/shorts/kJbSMqgBoak
+    titulo: Via Kero Mais - Gruta do Baú
+    fonte: YOUTUBE
 - uid: RJQ0AsyHe16imu
   via_esportiva:
     nome: Bruxa de Blair

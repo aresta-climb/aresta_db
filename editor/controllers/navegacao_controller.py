@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-"""Controlador MVC para o grafo topológico de navegação offline do Pico (`MapaNavegacaoPico`)."""
+"""Controlador MVC para o grafo topológico de navegação offline do Croqui (`MapaNavegacao`)."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def _normalizar_trecho_e_precomputados(
     trecho.precomputados.CopyFrom(precomp)
 
 
-def _mapa_possui_dados(mapa: croqui_pb2.MapaNavegacaoPico) -> bool:
+def _mapa_possui_dados(mapa: croqui_pb2.MapaNavegacao) -> bool:
     return bool(
         len(mapa.trechos) > 0
         or len(mapa.estacionamentos) > 0
@@ -62,7 +62,7 @@ def _mapa_possui_dados(mapa: croqui_pb2.MapaNavegacaoPico) -> bool:
 
 class NavegacaoController:
     """
-    Orquestra todas as mutações sobre `Pico.mapa_navegacao` despachando exclusivamente
+    Orquestra todas as mutações sobre `Croqui.mapa_navegacao` despachando exclusivamente
     comandos canônicos (`CmdAlterarCampo`, `CmdAlterarImagem`, `CmdMacro`) na pilha de Undo/Redo.
     """
 
@@ -71,29 +71,20 @@ class NavegacaoController:
         self.undo_stack: Any = undo_stack
         self.contexto_atual_path: str | None = None
 
-    def _obter_pico_readonly(self, indice_pico: int) -> Any:
+    def obter_mapa_navegacao(self) -> croqui_pb2.MapaNavegacao:
+        """Retorna uma cópia mutável segura do `MapaNavegacao` atual do croqui."""
         croqui = self.model.obter_croqui_readonly()
-        if indice_pico < 0 or indice_pico >= len(croqui.picos):
-            raise IndexError(f"Índice de pico fora de intervalo: {indice_pico}.")
-        return croqui.picos[indice_pico]
-
-    def obter_mapa_navegacao(self, indice_pico: int) -> croqui_pb2.MapaNavegacaoPico:
-        """Retorna uma cópia mutável segura do `MapaNavegacaoPico` atual do pico."""
-        pico = self._obter_pico_readonly(indice_pico)
         if (
-            pico.HasField("mapa_navegacao")
-            and pico.mapa_navegacao.WhichOneof("arquivo") == "conteudo"
+            croqui.HasField("mapa_navegacao")
+            and croqui.mapa_navegacao.WhichOneof("arquivo") == "conteudo"
         ):
-            copia: croqui_pb2.MapaNavegacaoPico = _copia_segura(pico.mapa_navegacao.conteudo)
+            copia: croqui_pb2.MapaNavegacao = _copia_segura(croqui.mapa_navegacao.conteudo)
             return copia
-        return croqui_pb2.MapaNavegacaoPico()
+        return croqui_pb2.MapaNavegacao()
 
-    def listar_entidades_catalogo_pico(
-        self,
-        indice_pico: int,
-    ) -> list[tuple[str, str, str]]:
-        """Lista `(uid, nome, tipo)` de todos os `Grupo`, `Setor` e `Escalada` do pico."""
-        pico = self._obter_pico_readonly(indice_pico)
+    def listar_entidades_catalogo(self) -> list[tuple[str, str, str]]:
+        """Lista `(uid, nome, tipo)` de todos os `Grupo`, `Setor` e `Escalada` do croqui."""
+        croqui = self.model.obter_croqui_readonly()
         saida: list[tuple[str, str, str]] = []
 
         def _coletar_setor(setor_msg: Any) -> None:
@@ -108,7 +99,7 @@ class NavegacaoController:
                 if uid_e:
                     saida.append((uid_e, nome_e or uid_e, "escalada"))
 
-        for sg in pico.setores_ou_grupos:
+        for sg in croqui.setores_ou_grupos:
             ramo_sg = sg.WhichOneof("tipo")
             if ramo_sg == "grupo" and sg.grupo.WhichOneof("arquivo") == "conteudo":
                 grp = sg.grupo.conteudo
@@ -123,12 +114,10 @@ class NavegacaoController:
                 _coletar_setor(sg.setor.conteudo)
         return saida
 
-    def listar_uids_setores_e_grupos_pico(self, indice_pico: int) -> list[str]:
-        """Retorna os `uid`s de todos os `Grupo` e `Setor` pertencentes ao pico."""
+    def listar_uids_setores_e_grupos(self) -> list[str]:
+        """Retorna os `uid`s de todos os `Grupo` e `Setor` pertencentes ao croqui."""
         return [
-            uid
-            for uid, _, tipo in self.listar_entidades_catalogo_pico(indice_pico)
-            if tipo in ("grupo", "setor")
+            uid for uid, _, tipo in self.listar_entidades_catalogo() if tipo in ("grupo", "setor")
         ]
 
     def _despachar(self, cmd: ComandoEditor) -> None:
@@ -139,20 +128,19 @@ class NavegacaoController:
 
     def _aplicar_novo_mapa(
         self,
-        indice_pico: int,
-        novo_mapa: croqui_pb2.MapaNavegacaoPico,
+        novo_mapa: croqui_pb2.MapaNavegacao,
         *,
         texto_comando: str,
         comandos_imagem_extras: Sequence[ComandoEditor] = (),
         pode_mesclar: bool = False,
         session_id: int | str | None = None,
     ) -> None:
-        valor_conteudo: croqui_pb2.MapaNavegacaoPico | None = (
+        valor_conteudo: croqui_pb2.MapaNavegacao | None = (
             novo_mapa if _mapa_possui_dados(novo_mapa) else None
         )
         cmd_mapa = CmdAlterarCampo(
             model=self.model,
-            alvo=f"picos.{indice_pico}.mapa_navegacao",
+            alvo="mapa_navegacao",
             campo_nome="conteudo",
             valor_novo=valor_conteudo,
             context_path=self.contexto_atual_path,
@@ -171,22 +159,19 @@ class NavegacaoController:
 
     def integrar_mapa_proposto(
         self,
-        indice_pico: int,
-        mapa_proposto: croqui_pb2.MapaNavegacaoPico,
+        mapa_proposto: croqui_pb2.MapaNavegacao,
         *,
         amostrador_cota: Callable[[float, float], float] | None = None,
         texto_comando: str = "Integrar trilhas GPX",
     ) -> None:
-        """Substitui/integra `mapa_proposto` no pico em uma operação atômica reversível."""
-        self._obter_pico_readonly(indice_pico)
-        copia: croqui_pb2.MapaNavegacaoPico = _copia_segura(mapa_proposto)
+        """Substitui/integra `mapa_proposto` no croqui em uma operação atômica reversível."""
+        copia: croqui_pb2.MapaNavegacao = _copia_segura(mapa_proposto)
         for tr in copia.trechos:
             _normalizar_trecho_e_precomputados(tr, amostrador_cota=amostrador_cota)
-        self._aplicar_novo_mapa(indice_pico, copia, texto_comando=texto_comando)
+        self._aplicar_novo_mapa(copia, texto_comando=texto_comando)
 
     def adicionar_trecho(
         self,
-        indice_pico: int,
         pontos_e7: Sequence[tuple[int, int]],
         *,
         nome: str = "",
@@ -197,7 +182,7 @@ class NavegacaoController:
         """Adiciona um novo `TrechoNavegacao` validado e retorna seu índice."""
         if len(pontos_e7) < 2:
             raise ValueError("Um trecho de navegação exige pelo menos 2 pontos.")
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         novo = mapa.trechos.add(
             nome=nome,
             modalidade=modalidade,
@@ -208,12 +193,11 @@ class NavegacaoController:
             novo.pontos.add(latitude=int(lat_e7), longitude=int(lon_e7))
         _normalizar_trecho_e_precomputados(novo)
         idx = len(mapa.trechos) - 1
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Adicionar trecho de navegação")
+        self._aplicar_novo_mapa(mapa, texto_comando="Adicionar trecho de navegação")
         return idx
 
     def alterar_propriedades_trecho(
         self,
-        indice_pico: int,
         indice_trecho: int,
         *,
         nome: str | None = None,
@@ -223,7 +207,7 @@ class NavegacaoController:
         inverter_pontos: bool = False,
     ) -> None:
         """Atualiza metadados semânticos ou direção de um `TrechoNavegacao`."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         tr = mapa.trechos[indice_trecho]
         if nome is not None:
             tr.nome = nome
@@ -240,11 +224,10 @@ class NavegacaoController:
                 tr.pontos.add(latitude=la, longitude=lo)
             del tr.precomputados.cotas_metros[:]
         _normalizar_trecho_e_precomputados(tr)
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Alterar trecho de navegação")
+        self._aplicar_novo_mapa(mapa, texto_comando="Alterar trecho de navegação")
 
     def mover_vertice_trecho(
         self,
-        indice_pico: int,
         indice_trecho: int,
         indice_vertice: int,
         nova_coord_e7: tuple[int, int],
@@ -257,7 +240,7 @@ class NavegacaoController:
         Move um vértice de trecho; quando é extremidade (`0` ou `-1`) e `mover_conectados=True`,
         move conjuntamente todas as pontas e pontos ancorados na mesma coordenada `E7`.
         """
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         tr_alvo = mapa.trechos[indice_trecho]
         pt_alvo = tr_alvo.pontos[indice_vertice]
         coord_antiga = (pt_alvo.latitude, pt_alvo.longitude)
@@ -295,7 +278,6 @@ class NavegacaoController:
             _normalizar_trecho_e_precomputados(tr_alvo)
 
         self._aplicar_novo_mapa(
-            indice_pico,
             mapa,
             texto_comando="Mover nó de navegação",
             pode_mesclar=pode_mesclar,
@@ -304,13 +286,12 @@ class NavegacaoController:
 
     def inserir_vertice_trecho(
         self,
-        indice_pico: int,
         indice_trecho: int,
         indice_segmento: int,
         coord_e7: tuple[int, int],
     ) -> int:
         """Insere um novo vértice no segmento `indice_segmento` de `trechos[indice_trecho]`."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         tr = mapa.trechos[indice_trecho]
         pts = [(p.latitude, p.longitude) for p in tr.pontos]
         if indice_segmento < 0 or indice_segmento >= len(pts) - 1:
@@ -322,38 +303,32 @@ class NavegacaoController:
             tr.pontos.add(latitude=la, longitude=lo)
         del tr.precomputados.cotas_metros[:]
         _normalizar_trecho_e_precomputados(tr)
-        self._aplicar_novo_mapa(
-            indice_pico, mapa, texto_comando="Inserir nó em trecho de navegação"
-        )
+        self._aplicar_novo_mapa(mapa, texto_comando="Inserir nó em trecho de navegação")
         return idx_novo
 
     def remover_vertice_trecho(
         self,
-        indice_pico: int,
         indice_trecho: int,
         indice_vertice: int,
     ) -> None:
         """Remove `pontos[indice_vertice]` preservando o mínimo topológico de 2 pontos."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         tr = mapa.trechos[indice_trecho]
         if len(tr.pontos) <= 2:
             raise ValueError("Não é possível remover nó de um trecho com apenas 2 pontos.")
         del tr.pontos[indice_vertice]
         del tr.precomputados.cotas_metros[:]
         _normalizar_trecho_e_precomputados(tr)
-        self._aplicar_novo_mapa(
-            indice_pico, mapa, texto_comando="Remover nó de trecho de navegação"
-        )
+        self._aplicar_novo_mapa(mapa, texto_comando="Remover nó de trecho de navegação")
 
     def dividir_trecho(
         self,
-        indice_pico: int,
         indice_trecho: int,
         indice_segmento: int,
         ponto_corte_e7: tuple[int, int],
     ) -> tuple[int, int]:
         """Divide `trechos[indice_trecho]` em dois trechos conectados em `ponto_corte_e7`."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         tr = mapa.trechos[indice_trecho]
         pts = [(p.latitude, p.longitude) for p in tr.pontos]
         if indice_segmento < 0 or indice_segmento >= len(pts) - 1:
@@ -388,14 +363,14 @@ class NavegacaoController:
         ]
         del mapa.trechos[:]
         mapa.trechos.extend(novos_trechos)
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Dividir trecho de navegação")
+        self._aplicar_novo_mapa(mapa, texto_comando="Dividir trecho de navegação")
         return indice_trecho, indice_trecho + 1
 
-    def juntar_trechos(self, indice_pico: int, indice_a: int, indice_b: int) -> int:
+    def juntar_trechos(self, indice_a: int, indice_b: int) -> int:
         """Funde dois trechos que compartilham exatamente uma extremidade `E7`."""
         if indice_a == indice_b:
             raise ValueError("Selecione dois trechos distintos para juntar.")
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         ta = mapa.trechos[indice_a]
         tb = mapa.trechos[indice_b]
         pa_2d = [Ponto2D(float(p.latitude), float(p.longitude)) for p in ta.pontos]
@@ -423,12 +398,11 @@ class NavegacaoController:
         restantes.insert(idx_menor, fundido)
         del mapa.trechos[:]
         mapa.trechos.extend(restantes)
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Juntar trechos de navegação")
+        self._aplicar_novo_mapa(mapa, texto_comando="Juntar trechos de navegação")
         return idx_menor
 
     def adicionar_estacionamento(
         self,
-        indice_pico: int,
         localizacao_e7: tuple[int, int],
         *,
         nome: str = "Estacionamento",
@@ -436,8 +410,8 @@ class NavegacaoController:
         url_google_maps: str = "",
         descricao: str = "",
     ) -> int:
-        """Adiciona um `EstacionamentoPico` e retorna seu índice."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        """Adiciona um `Estacionamento` e retorna seu índice."""
+        mapa = self.obter_mapa_navegacao()
         est = mapa.estacionamentos.add(
             nome=nome,
             tipo_veiculo=tipo_veiculo,
@@ -447,12 +421,11 @@ class NavegacaoController:
         est.localizacao.latitude = int(localizacao_e7[0])
         est.localizacao.longitude = int(localizacao_e7[1])
         idx = len(mapa.estacionamentos) - 1
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Adicionar estacionamento")
+        self._aplicar_novo_mapa(mapa, texto_comando="Adicionar estacionamento")
         return idx
 
     def atualizar_estacionamento(
         self,
-        indice_pico: int,
         indice_est: int,
         *,
         localizacao_e7: tuple[int, int] | None = None,
@@ -463,8 +436,8 @@ class NavegacaoController:
         pode_mesclar: bool = False,
         session_id: int | str | None = None,
     ) -> None:
-        """Atualiza campos de um `EstacionamentoPico` existente."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        """Atualiza campos de um `Estacionamento` existente."""
+        mapa = self.obter_mapa_navegacao()
         est = mapa.estacionamentos[indice_est]
         if localizacao_e7 is not None:
             est.localizacao.latitude = int(localizacao_e7[0])
@@ -478,7 +451,6 @@ class NavegacaoController:
         if descricao is not None:
             est.descricao = descricao
         self._aplicar_novo_mapa(
-            indice_pico,
             mapa,
             texto_comando="Atualizar estacionamento",
             pode_mesclar=pode_mesclar,
@@ -487,26 +459,24 @@ class NavegacaoController:
 
     def adicionar_destino(
         self,
-        indice_pico: int,
         alvo_uid: str,
         localizacao_e7: tuple[int, int],
         *,
         poligono_area_e7: Sequence[tuple[int, int]] = (),
     ) -> int:
         """Adiciona um `PontoDestinoEscalada` referenciando `alvo_uid` e retorna seu índice."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         dest = mapa.destinos.add(alvo_uid=alvo_uid.strip())
         dest.localizacao.latitude = int(localizacao_e7[0])
         dest.localizacao.longitude = int(localizacao_e7[1])
         for la, lo in poligono_area_e7:
             dest.poligono_area.add(latitude=int(la), longitude=int(lo))
         idx = len(mapa.destinos) - 1
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Adicionar destino de escalada")
+        self._aplicar_novo_mapa(mapa, texto_comando="Adicionar destino de escalada")
         return idx
 
     def atualizar_destino(
         self,
-        indice_pico: int,
         indice_dest: int,
         *,
         alvo_uid: str | None = None,
@@ -516,7 +486,7 @@ class NavegacaoController:
         session_id: int | str | None = None,
     ) -> None:
         """Atualiza vínculo, localização ou polígono de um `PontoDestinoEscalada`."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         dest = mapa.destinos[indice_dest]
         if alvo_uid is not None:
             dest.alvo_uid = alvo_uid.strip()
@@ -528,7 +498,6 @@ class NavegacaoController:
             for la, lo in poligono_area_e7:
                 dest.poligono_area.add(latitude=int(la), longitude=int(lo))
         self._aplicar_novo_mapa(
-            indice_pico,
             mapa,
             texto_comando="Atualizar destino de escalada",
             pode_mesclar=pode_mesclar,
@@ -537,7 +506,6 @@ class NavegacaoController:
 
     def adicionar_marco(
         self,
-        indice_pico: int,
         localizacao_e7: tuple[int, int],
         *,
         titulo: str = "Marco",
@@ -547,7 +515,7 @@ class NavegacaoController:
         bytes_foto_webp: bytes | None = None,
     ) -> int:
         """Adiciona um `MarcoNavegacao` (com foto WebP opcional em memória) e retorna seu índice."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         marco = mapa.marcos.add(
             tipo=tipo,
             titulo=titulo,
@@ -567,7 +535,6 @@ class NavegacaoController:
             )
         idx = len(mapa.marcos) - 1
         self._aplicar_novo_mapa(
-            indice_pico,
             mapa,
             texto_comando="Adicionar marco de navegação",
             comandos_imagem_extras=cmds_img,
@@ -576,7 +543,6 @@ class NavegacaoController:
 
     def atualizar_marco(
         self,
-        indice_pico: int,
         indice_marco: int,
         *,
         localizacao_e7: tuple[int, int] | None = None,
@@ -589,7 +555,7 @@ class NavegacaoController:
         session_id: int | str | None = None,
     ) -> None:
         """Atualiza campos ou foto WebP de um `MarcoNavegacao`."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         marco = mapa.marcos[indice_marco]
         if localizacao_e7 is not None:
             marco.localizacao.latitude = int(localizacao_e7[0])
@@ -612,7 +578,6 @@ class NavegacaoController:
                     )
                 )
         self._aplicar_novo_mapa(
-            indice_pico,
             mapa,
             texto_comando="Atualizar marco de navegação",
             comandos_imagem_extras=cmds_img,
@@ -622,7 +587,6 @@ class NavegacaoController:
 
     def resolver_conflito_waypoint(
         self,
-        indice_pico: int,
         categoria_ponto: str,
         indice_ponto: int,
         *,
@@ -635,7 +599,7 @@ class NavegacaoController:
         Consolida todas as variantes em conflito de um waypoint em um único ponto final limpo,
         permitindo também promover um `MarcoNavegacao` para `PontoDestinoEscalada` via `alvo_uid`.
         """
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         if categoria_ponto == "marco":
             marco = mapa.marcos[indice_ponto]
             if alvo_uid:
@@ -658,11 +622,10 @@ class NavegacaoController:
             raise ValueError(
                 f"Categoria de ponto inválida para resolução de conflito: '{categoria_ponto}'."
             )
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Resolver conflito de waypoint")
+        self._aplicar_novo_mapa(mapa, texto_comando="Resolver conflito de waypoint")
 
     def excluir_selecao_em_lote(
         self,
-        indice_pico: int,
         *,
         indices_trechos: Sequence[int] = (),
         vertices_trechos: Sequence[tuple[int, int]] = (),
@@ -671,7 +634,7 @@ class NavegacaoController:
         indices_marcos: Sequence[int] = (),
     ) -> None:
         """Remove em lote trechos, vértices parciais e pontos selecionados em 1 comando atômico."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         trechos_excluir = set(indices_trechos)
         verts_por_trecho: dict[int, set[int]] = defaultdict(set)
         for idx_t, idx_v in vertices_trechos:
@@ -707,22 +670,20 @@ class NavegacaoController:
         for idx_m in sorted(set(indices_marcos), reverse=True):
             del mapa.marcos[idx_m]
 
-        self._aplicar_novo_mapa(indice_pico, mapa, texto_comando="Excluir seleção na navegação")
+        self._aplicar_novo_mapa(mapa, texto_comando="Excluir seleção na navegação")
 
     def aplicar_base_vetorial_sincronizada(
         self,
-        indice_pico: int,
         base_vetorial: croqui_pb2.BaseContextoVetorial,
         *,
         amostrador_cota: Callable[[float, float], float] | None = None,
     ) -> None:
         """Atualiza `base_vetorial` (OSM + curvas SRTM) e recalcula altimetria dos trechos."""
-        mapa = self.obter_mapa_navegacao(indice_pico)
+        mapa = self.obter_mapa_navegacao()
         mapa.base_vetorial.conteudo.CopyFrom(_copia_segura(base_vetorial))
         for tr in mapa.trechos:
             _normalizar_trecho_e_precomputados(tr, amostrador_cota=amostrador_cota)
         self._aplicar_novo_mapa(
-            indice_pico,
             mapa,
             texto_comando="Sincronizar base vetorial OSM e relevo",
         )

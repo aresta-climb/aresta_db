@@ -18,9 +18,7 @@ class DialogoBuscaReferenciaTest(unittest.TestCase):
         croqui = croqui_pb2.Croqui()
         croqui.nome = "Croqui Teste"
 
-        pico = croqui.picos.add(nome="Pico Teste")
-
-        sg_grupo = pico.setores_ou_grupos.add()
+        sg_grupo = croqui.setores_ou_grupos.add()
         grupo = sg_grupo.grupo.conteudo
         grupo.uid = "grp_1"
         grupo.nome = "Grupo Teste"

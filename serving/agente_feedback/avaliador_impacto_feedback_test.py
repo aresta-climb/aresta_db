@@ -38,14 +38,14 @@ def _construir_croqui_base() -> croqui_pb2.Croqui:
         uid="uid_croqui_01",
         id="br_mg_betim_gravata",
         nome="Pedreira Gravatá",
+        estado="MG",
         caminho_thumbnail="imagens/capa.webp",
         publicar_croqui=True,
     )
     b = c.botoes.add(uid="uid_botao_01", texto="Como Chegar")
     b.destino.secao_textual.conteudo = "Acesso fácil"
 
-    p = c.picos.add(nome="Gravatá", estado="MG")
-    g = p.setores_ou_grupos.add().grupo.conteudo
+    g = c.setores_ou_grupos.add().grupo.conteudo
     g.uid = "uid_grupo_01"
     g.nome = "Setores"
 
@@ -75,7 +75,7 @@ def test_aprova_edicao_simples_e_cenario_issue_108_criando_um_setor_e_migrando_v
     depois = croqui_pb2.Croqui()
     depois.CopyFrom(base)
 
-    grupo_dep = depois.picos[0].setores_ou_grupos[0].grupo.conteudo
+    grupo_dep = depois.setores_ou_grupos[0].grupo.conteudo
     setor_treze = grupo_dep.setores[0].conteudo
     via_migrada = croqui_pb2.Escalada()
     via_migrada.CopyFrom(setor_treze.escaladas[0])
@@ -109,17 +109,17 @@ def test_detecta_exclusoes_liquidas_blast_radius_e_mudancas_raiz(tmp_path: Path)
     # 1. Exclusão líquida de escalada
     c_del_via = croqui_pb2.Croqui()
     c_del_via.CopyFrom(base)
-    del c_del_via.picos[0].setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo.escaladas[0]
+    del c_del_via.setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo.escaladas[0]
     aval_del_via = avaliar_impacto_alteracao_feedback(
         dir_base, _gravar_compilado(tmp_path / "del_via", c_del_via), base, c_del_via
     )
     assert aval_del_via.eh_mudanca_maior is True
     assert any("Exclusão" in m for m in aval_del_via.motivos)
 
-    # 2. Exclusão de Pico, mapa e botão
+    # 2. Exclusão de mapa e botão
     c_del_mapa_btn = croqui_pb2.Croqui()
     c_del_mapa_btn.CopyFrom(base)
-    del c_del_mapa_btn.picos[0].setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo.mapas[0]
+    del c_del_mapa_btn.setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo.mapas[0]
     del c_del_mapa_btn.botoes[0]
     aval_del_mb = avaliar_impacto_alteracao_feedback(
         dir_base, _gravar_compilado(tmp_path / "del_mb", c_del_mapa_btn), base, c_del_mapa_btn
@@ -128,19 +128,10 @@ def test_detecta_exclusoes_liquidas_blast_radius_e_mudancas_raiz(tmp_path: Path)
     assert any("mapa" in m.lower() for m in aval_del_mb.motivos)
     assert any("botão" in m.lower() or "botao" in m.lower() for m in aval_del_mb.motivos)
 
-    c_del_pico = croqui_pb2.Croqui()
-    c_del_pico.CopyFrom(base)
-    del c_del_pico.picos[0]
-    aval_del_pico = avaliar_impacto_alteracao_feedback(
-        dir_base, _gravar_compilado(tmp_path / "del_pico", c_del_pico), base, c_del_pico
-    )
-    assert aval_del_pico.eh_mudanca_maior is True
-    assert any("pico" in m.lower() for m in aval_del_pico.motivos)
-
     # 3. Mais de 1 setor adicionado e mais de 5 escaladas modificadas
     c_massa = croqui_pb2.Croqui()
     c_massa.CopyFrom(base)
-    grp = c_massa.picos[0].setores_ou_grupos[0].grupo.conteudo
+    grp = c_massa.setores_ou_grupos[0].grupo.conteudo
     grp.setores.add().conteudo.uid = "uid_novo_s1"
     grp.setores[-1].conteudo.nome = "Novo Setor 1"
     grp.setores.add().conteudo.uid = "uid_novo_s2"

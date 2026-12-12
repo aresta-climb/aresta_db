@@ -24,21 +24,20 @@ from editor.views.canvas_geografico_navegacao import (
 def _criar_ambiente_canvas(
     qtbot: Any,
 ) -> tuple[CroquiModel, QUndoStack, NavegacaoController, CanvasGeograficoNavegacao]:
-    croqui = croqui_pb2.Croqui(id="br_mg_canvas", nome="Canvas", uid="croquiCanvas001")
-    pico = croqui.picos.add(nome="Pico Canvas")
-    pico.localizacao.latitude = -200800000
-    pico.localizacao.longitude = -443200000
-    sg1 = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(id="br_mg_canvas", nome="Croqui Canvas", uid="croquiCanvas001")
+    croqui.localizacao.latitude = -200800000
+    croqui.localizacao.longitude = -443200000
+    sg1 = croqui.setores_ou_grupos.add()
     sg1.setor.conteudo.uid = "setorCanvas0001"
     sg1.setor.conteudo.nome = "Setor Central"
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     sg2.setor.conteudo.uid = "setorMicos00002"
     sg2.setor.conteudo.nome = "Setor Micos"
 
     model = CroquiModel(croqui)
     stack = QUndoStack()
     ctrl = NavegacaoController(model, stack)
-    canvas = CanvasGeograficoNavegacao(ctrl, indice_pico=0)
+    canvas = CanvasGeograficoNavegacao(ctrl)
     canvas.resize(700, 520)
     qtbot.addWidget(canvas)
     canvas.show()
@@ -104,21 +103,18 @@ def test_projecao_hierarquia_camadas_e_alcas_intermediarias_ocultas_em_repouso(
 
     # Trecho com 3 pontos renderizado como Spline Catmull-Rom: nó intermediário oculto em repouso!
     ctrl.adicionar_trecho(
-        0,
         [(-200800000, -443200000), (-200802000, -443201000), (-200804000, -443204000)],
         modalidade=croqui_pb2.ModalidadeTrecho.RAPEL,
     )
     ctrl.adicionar_trecho(
-        0,
         [(-200804000, -443204000), (-200805000, -443205000)],
         modalidade=croqui_pb2.ModalidadeTrecho.TREPA_PEDRA_CABO,
     )
     ctrl.adicionar_trecho(
-        0,
         [(-200805000, -443205000), (-200806000, -443206000)],
         modalidade=croqui_pb2.ModalidadeTrecho.TRILHA_INGREME,
     )
-    ctrl.aplicar_base_vetorial_sincronizada(0, base)
+    ctrl.aplicar_base_vetorial_sincronizada(base)
 
     # Em repouso, alça intermediária (0, 1) está invisível; ao selecionar trecho 0, fica visível!
     assert canvas.alca_vertice_visivel(0, 1) is False
@@ -137,7 +133,7 @@ def test_projecao_hierarquia_camadas_e_alcas_intermediarias_ocultas_em_repouso(
     itens_osm_lin = [it for it in caminhos_base if it.data(0) == "feicao_osm_linear"]
     assert max(it.zValue() for it in itens_curva) < min(it.zValue() for it in itens_osm_lin)
 
-    ref = croqui_pb2.MapaNavegacaoPico()
+    ref = croqui_pb2.MapaNavegacao()
     tr_ref = ref.trechos.add(nome="Existente")
     tr_ref.pontos.add(latitude=-200800000, longitude=-443200000)
     tr_ref.pontos.add(latitude=-200798000, longitude=-443198000)
@@ -161,35 +157,30 @@ def test_projecao_hierarquia_camadas_e_alcas_intermediarias_ocultas_em_repouso(
     assert canvas.finalizar_desenho_trilha() is False
     canvas.definir_visibilidade_camadas(osm=False, curvas=False, satelite=False)
 
-    # Alternância de pico sem localização (com satélite ativo sem base_vetorial), pico inválido e roda/pan
+    # Croqui sem localização mas com trilha (com satélite ativo sem base_vetorial), croqui vazio e roda/pan
     croqui_sem_loc = croqui_pb2.Croqui(id="sem_loc", nome="Sem Loc", uid="croquiSemLoc001")
-    croqui_sem_loc.picos.add(nome="Pico Vazio")
-    p_com_trilha = croqui_sem_loc.picos.add(nome="Pico Trilha")
-    tr_p = p_com_trilha.mapa_navegacao.conteudo.trechos.add(nome="T")
+    tr_p = croqui_sem_loc.mapa_navegacao.conteudo.trechos.add(nome="T")
     tr_p.pontos.add(latitude=-200900000, longitude=-443300000)
     tr_p.pontos.add(latitude=-200901000, longitude=-443301000)
-    p_com_trilha.mapa_navegacao.conteudo.estacionamentos.add(
+    croqui_sem_loc.mapa_navegacao.conteudo.estacionamentos.add(
         nome="E",
         localizacao=croqui_pb2.Coordenada(latitude=-200900000, longitude=-443300000),
     )
-    p_com_trilha.mapa_navegacao.conteudo.destinos.add(
+    croqui_sem_loc.mapa_navegacao.conteudo.destinos.add(
         alvo_uid="u",
         localizacao=croqui_pb2.Coordenada(latitude=-200900500, longitude=-443300500),
     )
-    p_com_trilha.mapa_navegacao.conteudo.marcos.add(
+    croqui_sem_loc.mapa_navegacao.conteudo.marcos.add(
         titulo="M",
         localizacao=croqui_pb2.Coordenada(latitude=-200900800, longitude=-443300800),
     )
-    c2 = CanvasGeograficoNavegacao(
-        NavegacaoController(CroquiModel(croqui_sem_loc), QUndoStack()), indice_pico=0
-    )
+    c2 = CanvasGeograficoNavegacao(NavegacaoController(CroquiModel(croqui_sem_loc), QUndoStack()))
     qtbot.addWidget(c2)
     c2.definir_provedor_satelite(sat_fake)
     c2.definir_visibilidade_camadas(satelite=True)
-    c2.definir_indice_pico(1)
+    c2.enquadrar_tudo()
     c3 = CanvasGeograficoNavegacao(
-        NavegacaoController(CroquiModel(croqui_pb2.Croqui(id="vazio")), QUndoStack()),
-        indice_pico=0,
+        NavegacaoController(CroquiModel(croqui_pb2.Croqui(id="vazio")), QUndoStack())
     )
     qtbot.addWidget(c3)
     assert c3._listar_catalogo_seguro() == []
@@ -226,15 +217,15 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     qtbot.mouseClick(canvas.viewport(), Qt.MouseButton.RightButton, pos=p3_extra)
     canvas.contextMenuEvent(QContextMenuEvent(QContextMenuEvent.Reason.Mouse, p3_extra, p3_extra))
     qtbot.mouseDClick(canvas.viewport(), Qt.MouseButton.LeftButton, pos=p2_v)
-    assert len(ctrl.obter_mapa_navegacao(0).trechos) == 1
-    assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 2
+    assert len(ctrl.obter_mapa_navegacao().trechos) == 1
+    assert len(ctrl.obter_mapa_navegacao().trechos[0].pontos) == 2
 
     # Divide na tesoura gerando bifurcação e adiciona nó intermediário no trecho 0
     canvas.definir_modo_ferramenta(ModoFerramentaNavegacao.DIVIDIR_TESOURA)
     meio_c = canvas.e7_para_cena(-200800500, -443200500)
     qtbot.mouseClick(canvas.viewport(), Qt.MouseButton.LeftButton, pos=canvas.mapFromScene(meio_c))
-    assert len(ctrl.obter_mapa_navegacao(0).trechos) == 2
-    ctrl.inserir_vertice_trecho(0, 0, 0, (-200800250, -443200250))
+    assert len(ctrl.obter_mapa_navegacao().trechos) == 2
+    ctrl.inserir_vertice_trecho(0, 0, (-200800250, -443200250))
 
     canvas.definir_modo_ferramenta(ModoFerramentaNavegacao.ADICIONAR_ESTACIONAMENTO)
     qtbot.mouseMove(canvas.viewport(), pos=p1_v)
@@ -254,7 +245,7 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     # 2. ARRASTE AO VIVO (60fps) de bifurcação e de nó intermediário:
     # durante mouseMove (ANTES do mouseRelease!), a spline JÁ deforma na cena sem disparar Undo!
     canvas.limpar_selecao()
-    mapa_antes = ctrl.obter_mapa_navegacao(0)
+    mapa_antes = ctrl.obter_mapa_navegacao()
     pos_bif_v = canvas.mapFromScene(
         canvas.e7_para_cena(
             mapa_antes.trechos[0].pontos[-1].latitude,
@@ -275,8 +266,8 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     # Seleciona trecho 0 clicando na spline, alterna com Shift e arrasta nó intermediário e ponta livre!
     pos_interm_v = canvas.mapFromScene(
         canvas.e7_para_cena(
-            ctrl.obter_mapa_navegacao(0).trechos[0].pontos[1].latitude,
-            ctrl.obter_mapa_navegacao(0).trechos[0].pontos[1].longitude,
+            ctrl.obter_mapa_navegacao().trechos[0].pontos[1].latitude,
+            ctrl.obter_mapa_navegacao().trechos[0].pontos[1].longitude,
         )
     )
     canvas.selecionar_trechos([0])
@@ -291,13 +282,13 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     pos_seg_t1 = canvas.mapFromScene(
         canvas.e7_para_cena(
             (
-                ctrl.obter_mapa_navegacao(0).trechos[1].pontos[0].latitude
-                + ctrl.obter_mapa_navegacao(0).trechos[1].pontos[-1].latitude
+                ctrl.obter_mapa_navegacao().trechos[1].pontos[0].latitude
+                + ctrl.obter_mapa_navegacao().trechos[1].pontos[-1].latitude
             )
             // 2,
             (
-                ctrl.obter_mapa_navegacao(0).trechos[1].pontos[0].longitude
-                + ctrl.obter_mapa_navegacao(0).trechos[1].pontos[-1].longitude
+                ctrl.obter_mapa_navegacao().trechos[1].pontos[0].longitude
+                + ctrl.obter_mapa_navegacao().trechos[1].pontos[-1].longitude
             )
             // 2,
         )
@@ -319,8 +310,8 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     # 3. Arraste ao vivo dos 3 tipos de marcadores (pelo RÓTULO de Destino e pelos pinos de Est/Marco)
     pos_rotulo_destino = canvas.mapFromScene(
         canvas.e7_para_cena(
-            ctrl.obter_mapa_navegacao(0).destinos[0].localizacao.latitude,
-            ctrl.obter_mapa_navegacao(0).destinos[0].localizacao.longitude,
+            ctrl.obter_mapa_navegacao().destinos[0].localizacao.latitude,
+            ctrl.obter_mapa_navegacao().destinos[0].localizacao.longitude,
         )
     ) + QPoint(24, 0)
     qtbot.mousePress(canvas.viewport(), Qt.MouseButton.LeftButton, pos=pos_rotulo_destino)
@@ -332,8 +323,8 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
 
     pos_est_atual = canvas.mapFromScene(
         canvas.e7_para_cena(
-            ctrl.obter_mapa_navegacao(0).estacionamentos[0].localizacao.latitude,
-            ctrl.obter_mapa_navegacao(0).estacionamentos[0].localizacao.longitude,
+            ctrl.obter_mapa_navegacao().estacionamentos[0].localizacao.latitude,
+            ctrl.obter_mapa_navegacao().estacionamentos[0].localizacao.longitude,
         )
     )
     qtbot.mousePress(canvas.viewport(), Qt.MouseButton.LeftButton, pos=pos_est_atual)
@@ -344,7 +335,7 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     )
 
     # Move marco para fora da bifurcação via controller e arrasta seu pino ao vivo + ponta livre
-    ctrl.atualizar_marco(0, 0, localizacao_e7=(-200799800, -443199800))
+    ctrl.atualizar_marco(0, localizacao_e7=(-200799800, -443199800))
     pos_marco_livre = canvas.mapFromScene(canvas.e7_para_cena(-200799800, -443199800))
     qtbot.mousePress(canvas.viewport(), Qt.MouseButton.LeftButton, pos=pos_marco_livre)
     assert canvas.marcador_selecionado == ("marco", 0)
@@ -356,8 +347,8 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     canvas.limpar_selecao()
     ponta_livre_t0 = canvas.mapFromScene(
         canvas.e7_para_cena(
-            ctrl.obter_mapa_navegacao(0).trechos[0].pontos[0].latitude,
-            ctrl.obter_mapa_navegacao(0).trechos[0].pontos[0].longitude,
+            ctrl.obter_mapa_navegacao().trechos[0].pontos[0].latitude,
+            ctrl.obter_mapa_navegacao().trechos[0].pontos[0].longitude,
         )
     )
     qtbot.mousePress(canvas.viewport(), Qt.MouseButton.LeftButton, pos=ponta_livre_t0)
@@ -406,10 +397,10 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     canvas.keyPressEvent(
         QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Delete, Qt.KeyboardModifier.NoModifier)
     )
-    assert len(ctrl.obter_mapa_navegacao(0).trechos) == 0
+    assert len(ctrl.obter_mapa_navegacao().trechos) == 0
     canvas.excluir_selecao_atual()  # no-op seguro sem seleção
     stack.undo()
-    assert len(ctrl.obter_mapa_navegacao(0).trechos) == 2
+    assert len(ctrl.obter_mapa_navegacao().trechos) == 2
 
 
 def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> None:
@@ -417,14 +408,12 @@ def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> No
     canvas.centralizar_em_e7(-200800000, -443200000)
 
     ctrl.adicionar_trecho(
-        0,
         [(-200800000, -443200000), (-200805000, -443200000), (-200810000, -443200000)],
         nome="Trilha Principal",
     )
-    ctrl.adicionar_estacionamento(0, (-200800000, -443200000), nome="Estacionamento Base")
-    ctrl.adicionar_destino(0, "setorCanvas0001", (-200801200, -443200000))
+    ctrl.adicionar_estacionamento((-200800000, -443200000), nome="Estacionamento Base")
+    ctrl.adicionar_destino("setorCanvas0001", (-200801200, -443200000))
     ctrl.adicionar_marco(
-        0,
         (-200801200, -443199300),
         titulo="Bifurcação muito longa com descrição detalhada do caminho leste",
     )
@@ -463,36 +452,36 @@ def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> No
     canvas.contextMenuEvent(
         QContextMenuEvent(QContextMenuEvent.Reason.Mouse, pos_dest_v, pos_dest_v)
     )
-    assert ctrl.obter_mapa_navegacao(0).destinos[0].alvo_uid == "setorMicos00002"
+    assert ctrl.obter_mapa_navegacao().destinos[0].alvo_uid == "setorMicos00002"
 
     # Menu de contexto em Estacionamento -> muda tipo de acesso para 4x4
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("4x4"))
     pos_est_v = canvas.mapFromScene(canvas.e7_para_cena(-200800000, -443200000))
     canvas.abrir_menu_contexto_em(pos_est_v)
     assert (
-        ctrl.obter_mapa_navegacao(0).estacionamentos[0].tipo_veiculo
+        ctrl.obter_mapa_navegacao().estacionamentos[0].tipo_veiculo
         == croqui_pb2.TipoAcessoVeiculo.QUATRO_POR_QUATRO
     )
 
     # Menu de contexto em Marco -> muda tipo para Água / Nascente e depois converte em Destino
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("Água"))
     canvas.abrir_menu_contexto_em(pos_marco_v)
-    assert ctrl.obter_mapa_navegacao(0).marcos[0].tipo == croqui_pb2.TipoMarco.AGUA
+    assert ctrl.obter_mapa_navegacao().marcos[0].tipo == croqui_pb2.TipoMarco.AGUA
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("Setor Central"))
     canvas.abrir_menu_contexto_em(pos_marco_v)
-    assert len(ctrl.obter_mapa_navegacao(0).destinos) == 2
+    assert len(ctrl.obter_mapa_navegacao().destinos) == 2
 
     # Menu de contexto no meio do segmento do Trecho -> Inserir Nó Aqui, Modalidade e Inverter
     meio_seg_v = canvas.mapFromScene(canvas.e7_para_cena(-200803000, -443200000))
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("Inserir Nó Aqui"))
     canvas.abrir_menu_contexto_em(meio_seg_v)
-    assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 4
+    assert len(ctrl.obter_mapa_navegacao().trechos[0].pontos) == 4
 
     meio_seg2_v = canvas.mapFromScene(canvas.e7_para_cena(-200807500, -443200000))
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("Trilha Íngreme"))
     canvas.abrir_menu_contexto_em(meio_seg2_v)
     assert (
-        ctrl.obter_mapa_navegacao(0).trechos[0].modalidade
+        ctrl.obter_mapa_navegacao().trechos[0].modalidade
         == croqui_pb2.ModalidadeTrecho.TRILHA_INGREME
     )
 
@@ -505,20 +494,20 @@ def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> No
     pos_no_interm = canvas.mapFromScene(canvas.e7_para_cena(-200805000, -443200000))
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("Adicionar Marco neste Nó"))
     canvas.abrir_menu_contexto_em(pos_no_interm)
-    assert len(ctrl.obter_mapa_navegacao(0).marcos) == 1
+    assert len(ctrl.obter_mapa_navegacao().marcos) == 1
 
     canvas.selecionar_trechos([0])
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("Remover este Nó"))
     canvas.abrir_menu_contexto_em(pos_no_interm)
-    assert len(ctrl.obter_mapa_navegacao(0).trechos[0].pontos) == 3
+    assert len(ctrl.obter_mapa_navegacao().trechos[0].pontos) == 3
 
-    pt_meio_atual = ctrl.obter_mapa_navegacao(0).trechos[0].pontos[1]
+    pt_meio_atual = ctrl.obter_mapa_navegacao().trechos[0].pontos[1]
     canvas.selecionar_trechos([0])
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("Separar Trecho neste Nó"))
     canvas.abrir_menu_contexto_em(
         canvas.mapFromScene(canvas.e7_para_cena(pt_meio_atual.latitude, pt_meio_atual.longitude))
     )
-    assert len(ctrl.obter_mapa_navegacao(0).trechos) == 2
+    assert len(ctrl.obter_mapa_navegacao().trechos) == 2
 
     # Clique esquerdo e direito no segmento/fundo em modo SELECIONAR_MOVER + divisão via menu
     seg_t0_v = canvas.mapFromScene(canvas.e7_para_cena(-200806500, -443200000))
@@ -528,7 +517,7 @@ def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> No
     qtbot.mouseClick(canvas.viewport(), Qt.MouseButton.RightButton, pos=QPoint(10, 10))
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("Dividir Trecho Aqui"))
     canvas.abrir_menu_contexto_em(seg_t0_v)
-    assert len(ctrl.obter_mapa_navegacao(0).trechos) == 3
+    assert len(ctrl.obter_mapa_navegacao().trechos) == 3
 
     # Continuar nova trilha a partir da ponta inicial + Backspace (com e sem rascunho) + Enter + Escape
     pos_ponta_ini = canvas.mapFromScene(canvas.e7_para_cena(-200810000, -443200000))
@@ -543,7 +532,7 @@ def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> No
     canvas.keyPressEvent(
         QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Return, Qt.KeyboardModifier.NoModifier)
     )
-    assert len(ctrl.obter_mapa_navegacao(0).trechos) == 4
+    assert len(ctrl.obter_mapa_navegacao().trechos) == 4
 
     canvas.definir_modo_ferramenta(ModoFerramentaNavegacao.DESENHAR_TRILHA)
     qtbot.mouseClick(canvas.viewport(), Qt.MouseButton.LeftButton, pos=pos_ponta_ini)
@@ -572,7 +561,7 @@ def test_satelite_slippy_map_zoom_dinamico_ate_23_overzoom_contraste_e_atribuica
     from editor.core.provedor_tiles_satelite import TEMPLATE_PADRAO_ESRI_WORLD_IMAGERY
 
     _, _, ctrl, _ = _criar_ambiente_canvas(qtbot)
-    canvas = CanvasGeograficoNavegacao(ctrl, indice_pico=0, capacidade_cache_pixmaps=4)
+    canvas = CanvasGeograficoNavegacao(ctrl, capacidade_cache_pixmaps=4)
     canvas.resize(700, 520)
     qtbot.addWidget(canvas)
     canvas.show()
@@ -595,8 +584,8 @@ def test_satelite_slippy_map_zoom_dinamico_ate_23_overzoom_contraste_e_atribuica
         lon_inicial_e7=-443200500,
         deltas_lat_lon_e7=[1000, 1000],
     )
-    ctrl.adicionar_trecho(0, [(-200800000, -443200000), (-200801500, -443201500)])
-    ctrl.aplicar_base_vetorial_sincronizada(0, base)
+    ctrl.adicionar_trecho([(-200800000, -443200000), (-200801500, -443201500)])
+    ctrl.aplicar_base_vetorial_sincronizada(base)
 
     sat_fake = ProvedorTilesSateliteFake(zoom_maximo_nativo=19)
     canvas.definir_provedor_satelite(sat_fake)

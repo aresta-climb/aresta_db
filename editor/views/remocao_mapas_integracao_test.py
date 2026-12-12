@@ -33,8 +33,7 @@ class TestRemocaoMapasIntegracao:
         6. Aciona Redo e verifica nova remoção completa
         """
         croqui = croqui_pb2.Croqui(nome="Croqui Teste Remoção")
-        pico = croqui.picos.add(nome="Pico Central")
-        sg = pico.setores_ou_grupos.add()
+        sg = croqui.setores_ou_grupos.add()
         setor = sg.setor.conteudo
         setor.nome = "Setor Fugitivos I"
 
@@ -44,7 +43,7 @@ class TestRemocaoMapasIntegracao:
         controller = CroquiController(model, undo_stack)
 
         proxy_croqui = model.obter_croqui_readonly()
-        proxy_setor = proxy_croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+        proxy_setor = proxy_croqui.setores_ou_grupos[0].setor.conteudo
 
         # 1. Adiciona mapa com imagem em RAM
         caminho_mapa = "imagens/setor_fugitivos_i_p0.webp"
@@ -99,8 +98,7 @@ class TestRemocaoMapasIntegracao:
         Testa que a sugestão de nome de arquivo para novo mapa não duplica 'setor_'.
         """
         croqui = croqui_pb2.Croqui(nome="Croqui Teste")
-        pico = croqui.picos.add(nome="Pico 1")
-        sg = pico.setores_ou_grupos.add()
+        sg = croqui.setores_ou_grupos.add()
         setor = sg.setor.conteudo
         setor.nome = "Setor Fugitivos I"
 

@@ -87,7 +87,11 @@ class FabricaDatasetCaos:
         croqui.id = id_croqui
         croqui.uid = gerar_uid()
         croqui.nome = "Ouroboulder Normal"
-        croqui.descricao = "Croqui sintético normal para testes do Editor Aresta."
+        croqui.estado = "MG"
+        croqui.cidade = "Ouro Preto"
+        croqui.resumo = "Croqui sintético normal para testes do Editor Aresta."
+        croqui.localizacao.latitude = -203855740
+        croqui.localizacao.longitude = -435035780
         croqui.creditos.extend(["Equipe Aresta", "Robô Caótico"])
         croqui.ultima_migracao = obter_ultima_versao_migracao()
         croqui.publicar_croqui = True
@@ -97,14 +101,7 @@ class FabricaDatasetCaos:
         botao.texto = "Guia de Acesso"
         botao.destino.secao_textual.conteudo = "# Acesso Normal\n\nTrilha tranquila de 10 minutos."
 
-        pico = croqui.picos.add()
-        pico.nome = "Pico Normal"
-        pico.estado = "MG"
-        pico.cidade = "Ouro Preto"
-        pico.localizacao.latitude = -203855740
-        pico.localizacao.longitude = -435035780
-
-        mapa_geral = pico.mapas_gerais.conteudo.mapas.add()
+        mapa_geral = croqui.mapas_gerais.conteudo.mapas.add()
         mapa_geral.caminho_imagem_mapa = "imagens/mapa_setor.png"
         mapa_geral.largura_mapa = 320
         mapa_geral.altura_mapa = 240
@@ -116,7 +113,7 @@ class FabricaDatasetCaos:
         ponto_mg.circulo.raio = 16
 
         # 1. Setor direto com duas escaladas e mapa completo
-        sg_setor = pico.setores_ou_grupos.add()
+        sg_setor = croqui.setores_ou_grupos.add()
         setor = sg_setor.setor.conteudo
         setor.uid = gerar_uid()
         setor.nome = "Setor Principal"
@@ -168,7 +165,7 @@ class FabricaDatasetCaos:
         ref_via.pontos_uids.extend([p_circ.uid, p_linha.uid])
 
         # 2. Grupo com sub-setor
-        sg_grupo = pico.setores_ou_grupos.add()
+        sg_grupo = croqui.setores_ou_grupos.add()
         grupo = sg_grupo.grupo.conteudo
         grupo.uid = gerar_uid()
         grupo.nome = "Grupo da Floresta"
@@ -213,7 +210,11 @@ class FabricaDatasetCaos:
         croqui.id = id_croqui
         croqui.uid = gerar_uid()
         croqui.nome = "Croqui Tóxico 🧗‍♀️🔥 العربية 'aspas' #yaml"
-        croqui.descricao = "Linha 1 com 'aspas' e \"duplas\"\n\nLinha 3 com emojis 🪨⚡ e RTL."
+        croqui.estado = "SP"
+        croqui.cidade = "São Bento do Sapucaí"
+        croqui.resumo = "Linha 1 com 'aspas' e \"duplas\"\n\nLinha 3 com emojis 🪨⚡ e RTL."
+        croqui.localizacao.latitude = -226812345
+        croqui.localizacao.longitude = -456543210
         croqui.creditos.extend(["Autor 1 (Tóxico)", "Autor 2: #teste", "Autor 3"])
         croqui.ultima_migracao = obter_ultima_versao_migracao()
 
@@ -223,15 +224,8 @@ class FabricaDatasetCaos:
             botao.texto = f"Seção Tóxica {idx_b + 1}"
             botao.destino.secao_textual.conteudo = f"# Seção {idx_b + 1}\n\nTexto com caracteres especiais: `code`, *italico*, **negrito**."
 
-        pico = croqui.picos.add()
-        pico.nome = "Pico Extremo ⛰️"
-        pico.estado = "SP"
-        pico.cidade = "São Bento do Sapucaí"
-        pico.localizacao.latitude = -226812345
-        pico.localizacao.longitude = -456543210
-
         # Setor 1: cheio de tipos variados de escalada e primitivas de mapa
-        sg_cheio = pico.setores_ou_grupos.add()
+        sg_cheio = croqui.setores_ou_grupos.add()
         setor_cheio = sg_cheio.setor.conteudo
         setor_cheio.uid = gerar_uid()
         setor_cheio.nome = "Setor Poligonal & Trajetos"
@@ -303,7 +297,7 @@ class FabricaDatasetCaos:
         ref1.pontos_uids.extend([p1.uid, p4.uid])
 
         # Setor 2: vazio (sem escaladas) para exercitar listas vazias
-        sg_vazio = pico.setores_ou_grupos.add()
+        sg_vazio = croqui.setores_ou_grupos.add()
         setor_vazio = sg_vazio.setor.conteudo
         setor_vazio.uid = gerar_uid()
         setor_vazio.nome = "Setor Vazio"

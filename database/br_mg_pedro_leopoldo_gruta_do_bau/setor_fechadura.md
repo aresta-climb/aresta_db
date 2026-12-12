@@ -217,6 +217,10 @@ escaladas:
     - Roberto Lincoln
     - Belga
     - Rômulo
+  betas:
+  - url: https://youtube.com/watch?v=DUik8VZ8oho
+    titulo: Via “Canabizados por água” 6sup - Gruta do Baú/MG
+    fonte: YOUTUBE
 - uid: P7nxzdXyMDBoEq
   via_movel:
     nome: Cólico Espinhos

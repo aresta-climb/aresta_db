@@ -94,7 +94,7 @@ class DiffMapa:
 
 @dataclass(frozen=True)
 class DiffEntidade:
-    """Resultado da comparação de uma entidade estrutural (Pico, Grupo, Setor, Escalada) por UID."""
+    """Resultado da comparação de uma entidade estrutural (Grupo, Setor, Escalada) por UID."""
 
     tipo_entidade: str
     uid: str
@@ -200,10 +200,17 @@ def _calcular_sha256_arquivo(caminho: Path) -> str:
     return hashlib.sha256(caminho.read_bytes()).hexdigest()
 
 
+_EXTENSOES_IMAGEM_RASTER: frozenset[str] = frozenset(
+    {".webp", ".png", ".jpg", ".jpeg", ".gif", ".bmp"}
+)
+
+
 def _obter_dimensoes_e_peso_imagem(caminho: Path) -> tuple[int, int, float]:
     if not caminho.is_file():
         return (0, 0, 0.0)
     tamanho_kb = round(caminho.stat().st_size / 1024.0, 1)
+    if caminho.suffix.lower() not in _EXTENSOES_IMAGEM_RASTER:
+        return (0, 0, tamanho_kb)
     with Image.open(caminho) as img:
         largura, altura = img.size
     return (largura, altura, tamanho_kb)
@@ -385,28 +392,27 @@ def _extrair_colecao_croqui(croqui: croqui_pb2.Croqui) -> _ColecaoExtraida:
             for m_esc in esc.mapas:
                 _registrar_mapa(f"{ctx_setor} > {nome_esc}", m_esc)
 
-    for idx_pico, pico in enumerate(croqui.picos):
-        uid_pico = f"pico:{idx_pico}"
-        ctx_pico = pico.nome
-        for m_geral in pico.mapas_gerais.conteudo.mapas:
-            _registrar_mapa(ctx_pico, m_geral)
-        for item in pico.setores_ou_grupos:
-            if item.WhichOneof("tipo") == "grupo":
-                grupo = item.grupo.conteudo
-                uid_grupo = grupo.uid or f"grupo:{grupo.nome}"
-                col.grupos[uid_grupo] = (ctx_pico, grupo)
-                ctx_grupo = f"{ctx_pico} > {grupo.nome}"
-                if grupo.caminho_imagem_capa:
-                    col.usos_imagens[grupo.caminho_imagem_capa] = (
-                        "capa",
-                        f"Capa do Grupo {grupo.nome}",
-                    )
-                for m_grupo in grupo.mapas:
-                    _registrar_mapa(ctx_grupo, m_grupo)
-                for arq_setor in grupo.setores:
-                    _processar_setor(uid_grupo, ctx_grupo, arq_setor.conteudo)
-            else:
-                _processar_setor(uid_pico, ctx_pico, item.setor.conteudo)
+    uid_raiz = f"croqui:{croqui.uid or croqui.id}"
+    ctx_raiz = croqui.nome
+    for m_geral in croqui.mapas_gerais.conteudo.mapas:
+        _registrar_mapa(ctx_raiz, m_geral)
+    for item in croqui.setores_ou_grupos:
+        if item.WhichOneof("tipo") == "grupo":
+            grupo = item.grupo.conteudo
+            uid_grupo = grupo.uid or f"grupo:{grupo.nome}"
+            col.grupos[uid_grupo] = (ctx_raiz, grupo)
+            ctx_grupo = f"{ctx_raiz} > {grupo.nome}"
+            if grupo.caminho_imagem_capa:
+                col.usos_imagens[grupo.caminho_imagem_capa] = (
+                    "capa",
+                    f"Capa do Grupo {grupo.nome}",
+                )
+            for m_grupo in grupo.mapas:
+                _registrar_mapa(ctx_grupo, m_grupo)
+            for arq_setor in grupo.setores:
+                _processar_setor(uid_grupo, ctx_grupo, arq_setor.conteudo)
+        else:
+            _processar_setor(uid_raiz, ctx_raiz, item.setor.conteudo)
 
     return col
 
@@ -495,11 +501,13 @@ def _processar_diff_croqui(
     alteracoes_meta: list[AlteracaoCampo] = []
     if not eh_novo:
         _comparar_valores(alteracoes_meta, "Nome do Croqui", croqui_base.nome, croqui_pr.nome)
+        _comparar_valores(alteracoes_meta, "Cidade", croqui_base.cidade, croqui_pr.cidade)
+        _comparar_valores(alteracoes_meta, "Estado", croqui_base.estado, croqui_pr.estado)
         _comparar_valores(
             alteracoes_meta,
-            "Descrição do Croqui",
-            croqui_base.descricao,
-            croqui_pr.descricao,
+            "Resumo do Croqui",
+            croqui_base.resumo,
+            croqui_pr.resumo,
             eh_markdown=True,
         )
 
@@ -702,6 +710,8 @@ def _processar_diff_croqui(
     for caminho_rel in todos_caminhos_arq:
         sha_b = checksums_base.get(caminho_rel)
         sha_p = checksums_pr.get(caminho_rel)
+        if sha_b == sha_p:
+            continue
         cat, onde = col_pr.usos_imagens.get(
             caminho_rel,
             col_base.usos_imagens.get(caminho_rel, ("markdown", f"Imagem em {caminho_rel}")),

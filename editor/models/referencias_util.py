@@ -52,44 +52,24 @@ def obter_contexto_por_uid(root_croqui: Any, uid: str) -> tuple[str, str] | None
         return None
 
     root_croqui = _desembrulhar_proxy(root_croqui)
-    if not hasattr(root_croqui, "picos"):
+    if not hasattr(root_croqui, "setores_ou_grupos"):
         return None
 
-    for pico in root_croqui.picos:
-        for sg in pico.setores_ou_grupos:
-            if sg.HasField("grupo"):
-                grupo = sg.grupo.conteudo if sg.grupo.HasField("conteudo") else sg.grupo
-                if getattr(grupo, "uid", "") == uid:
-                    return ("Grupo", str(grupo.nome))
+    for sg in root_croqui.setores_ou_grupos:
+        if sg.HasField("grupo"):
+            grupo = sg.grupo.conteudo if sg.grupo.HasField("conteudo") else sg.grupo
+            if getattr(grupo, "uid", "") == uid:
+                return ("Grupo", str(grupo.nome))
 
-                for setor_item in grupo.setores:
-                    setor = setor_item.conteudo if setor_item.HasField("conteudo") else setor_item
-                    if getattr(setor, "uid", "") == uid:
-                        return ("Setor", f"{grupo.nome} > {setor.nome}")
-
-                    for esc in setor.escaladas:
-                        if getattr(esc, "uid", "") == uid:
-                            nome_via = extrair_nome_escalada(esc)
-                            return ("Escalada", f"{grupo.nome} > {setor.nome} > {nome_via}")
-                        if esc.WhichOneof("tipo") == "via_multiplas_enfiadas":
-                            sub = esc.via_multiplas_enfiadas
-                            for idx_enf, enf in enumerate(sub.enfiadas, 1):
-                                if getattr(enf, "uid", "") == uid:
-                                    nome_via = extrair_nome_escalada(esc)
-                                    return (
-                                        "Escalada",
-                                        f"{grupo.nome} > {setor.nome} > {nome_via} ({idx_enf}ª Enfiada)",
-                                    )
-
-            elif sg.HasField("setor"):
-                setor = sg.setor.conteudo if sg.setor.HasField("conteudo") else sg.setor
+            for setor_item in grupo.setores:
+                setor = setor_item.conteudo if setor_item.HasField("conteudo") else setor_item
                 if getattr(setor, "uid", "") == uid:
-                    return ("Setor", str(setor.nome))
+                    return ("Setor", f"{grupo.nome} > {setor.nome}")
 
                 for esc in setor.escaladas:
                     if getattr(esc, "uid", "") == uid:
                         nome_via = extrair_nome_escalada(esc)
-                        return ("Escalada", f"{setor.nome} > {nome_via}")
+                        return ("Escalada", f"{grupo.nome} > {setor.nome} > {nome_via}")
                     if esc.WhichOneof("tipo") == "via_multiplas_enfiadas":
                         sub = esc.via_multiplas_enfiadas
                         for idx_enf, enf in enumerate(sub.enfiadas, 1):
@@ -97,8 +77,27 @@ def obter_contexto_por_uid(root_croqui: Any, uid: str) -> tuple[str, str] | None
                                 nome_via = extrair_nome_escalada(esc)
                                 return (
                                     "Escalada",
-                                    f"{setor.nome} > {nome_via} ({idx_enf}ª Enfiada)",
+                                    f"{grupo.nome} > {setor.nome} > {nome_via} ({idx_enf}ª Enfiada)",
                                 )
+
+        elif sg.HasField("setor"):
+            setor = sg.setor.conteudo if sg.setor.HasField("conteudo") else sg.setor
+            if getattr(setor, "uid", "") == uid:
+                return ("Setor", str(setor.nome))
+
+            for esc in setor.escaladas:
+                if getattr(esc, "uid", "") == uid:
+                    nome_via = extrair_nome_escalada(esc)
+                    return ("Escalada", f"{setor.nome} > {nome_via}")
+                if esc.WhichOneof("tipo") == "via_multiplas_enfiadas":
+                    sub = esc.via_multiplas_enfiadas
+                    for idx_enf, enf in enumerate(sub.enfiadas, 1):
+                        if getattr(enf, "uid", "") == uid:
+                            nome_via = extrair_nome_escalada(esc)
+                            return (
+                                "Escalada",
+                                f"{setor.nome} > {nome_via} ({idx_enf}ª Enfiada)",
+                            )
 
     return None
 
@@ -138,47 +137,46 @@ def obter_contexto_escalada(
 ) -> tuple[Any | None, Any | None, Any | None, str]:
     """
     Localiza a escalada na árvore do croqui e retorna:
-    (pico, grupo, setor, nome_escalada).
+    (croqui, grupo, setor, nome_escalada).
     Retorna (None, None, None, nome) se a escalada for órfã ou não encontrada.
     """
     root_croqui = _desembrulhar_proxy(root_croqui)
     msg_escalada = _desembrulhar_proxy(msg_escalada)
 
     nome_escalada = extrair_nome_escalada(msg_escalada)
-    if not hasattr(root_croqui, "picos"):
+    if not hasattr(root_croqui, "setores_ou_grupos"):
         return None, None, None, nome_escalada
 
-    for pico in root_croqui.picos:
-        for sg in pico.setores_ou_grupos:
-            if sg.HasField("grupo"):
-                grupo = sg.grupo.conteudo if sg.grupo.HasField("conteudo") else sg.grupo
-                for setor_item in grupo.setores:
-                    setor = setor_item.conteudo if setor_item.HasField("conteudo") else setor_item
-                    for esc in setor.escaladas:
-                        tipo_esc = esc.WhichOneof("tipo")
-                        sub_esc = getattr(esc, tipo_esc) if tipo_esc else None
-                        if sub_esc is msg_escalada or esc is msg_escalada:
-                            return pico, grupo, setor, nome_escalada
-                        if tipo_esc == "via_multiplas_enfiadas" and sub_esc is not None:
-                            for enf in sub_esc.enfiadas:
-                                tipo_enf = enf.WhichOneof("tipo")
-                                sub_enf = getattr(enf, tipo_enf) if tipo_enf else None
-                                if sub_enf is msg_escalada or enf is msg_escalada:
-                                    return pico, grupo, setor, nome_escalada
-
-            elif sg.HasField("setor"):
-                setor = sg.setor.conteudo if sg.setor.HasField("conteudo") else sg.setor
+    for sg in root_croqui.setores_ou_grupos:
+        if sg.HasField("grupo"):
+            grupo = sg.grupo.conteudo if sg.grupo.HasField("conteudo") else sg.grupo
+            for setor_item in grupo.setores:
+                setor = setor_item.conteudo if setor_item.HasField("conteudo") else setor_item
                 for esc in setor.escaladas:
                     tipo_esc = esc.WhichOneof("tipo")
                     sub_esc = getattr(esc, tipo_esc) if tipo_esc else None
                     if sub_esc is msg_escalada or esc is msg_escalada:
-                        return pico, None, setor, nome_escalada
+                        return root_croqui, grupo, setor, nome_escalada
                     if tipo_esc == "via_multiplas_enfiadas" and sub_esc is not None:
                         for enf in sub_esc.enfiadas:
                             tipo_enf = enf.WhichOneof("tipo")
                             sub_enf = getattr(enf, tipo_enf) if tipo_enf else None
                             if sub_enf is msg_escalada or enf is msg_escalada:
-                                return pico, None, setor, nome_escalada
+                                return root_croqui, grupo, setor, nome_escalada
+
+        elif sg.HasField("setor"):
+            setor = sg.setor.conteudo if sg.setor.HasField("conteudo") else sg.setor
+            for esc in setor.escaladas:
+                tipo_esc = esc.WhichOneof("tipo")
+                sub_esc = getattr(esc, tipo_esc) if tipo_esc else None
+                if sub_esc is msg_escalada or esc is msg_escalada:
+                    return root_croqui, None, setor, nome_escalada
+                if tipo_esc == "via_multiplas_enfiadas" and sub_esc is not None:
+                    for enf in sub_esc.enfiadas:
+                        tipo_enf = enf.WhichOneof("tipo")
+                        sub_enf = getattr(enf, tipo_enf) if tipo_enf else None
+                        if sub_enf is msg_escalada or enf is msg_escalada:
+                            return root_croqui, None, setor, nome_escalada
 
     return None, None, None, nome_escalada
 
@@ -192,30 +190,27 @@ def extrair_uid_escalada(root_croqui: Any, msg_escalada: Any) -> str:
     if uid:
         return str(uid)
     root = _desembrulhar_proxy(root_croqui)
-    if not hasattr(root, "picos"):
+    if not hasattr(root, "setores_ou_grupos"):
         return ""
-    for pico in root.picos:
-        for sg in pico.setores_ou_grupos:
-            setores: list[Any] = []
-            if sg.HasField("grupo"):
-                g = sg.grupo.conteudo if sg.grupo.HasField("conteudo") else sg.grupo
-                setores.extend(s.conteudo if s.HasField("conteudo") else s for s in g.setores)
-            elif sg.HasField("setor"):
-                setores.append(sg.setor.conteudo if sg.setor.HasField("conteudo") else sg.setor)
-            for s in setores:
-                for esc in s.escaladas:
-                    tipo = esc.WhichOneof("tipo")
-                    sub = getattr(esc, tipo) if tipo else None
-                    if sub is msg or esc is msg:
-                        return str(getattr(esc, "uid", ""))
-                    if tipo == "via_multiplas_enfiadas" and sub is not None:
-                        for enf in getattr(sub, "enfiadas", []):
-                            tipo_enf = (
-                                enf.WhichOneof("tipo") if hasattr(enf, "WhichOneof") else None
-                            )
-                            sub_enf = getattr(enf, tipo_enf) if tipo_enf else None
-                            if sub_enf is msg or enf is msg:
-                                return str(getattr(enf, "uid", ""))
+    for sg in root.setores_ou_grupos:
+        setores: list[Any] = []
+        if sg.HasField("grupo"):
+            g = sg.grupo.conteudo if sg.grupo.HasField("conteudo") else sg.grupo
+            setores.extend(s.conteudo if s.HasField("conteudo") else s for s in g.setores)
+        elif sg.HasField("setor"):
+            setores.append(sg.setor.conteudo if sg.setor.HasField("conteudo") else sg.setor)
+        for s in setores:
+            for esc in s.escaladas:
+                tipo = esc.WhichOneof("tipo")
+                sub = getattr(esc, tipo) if tipo else None
+                if sub is msg or esc is msg:
+                    return str(getattr(esc, "uid", ""))
+                if tipo == "via_multiplas_enfiadas" and sub is not None:
+                    for enf in getattr(sub, "enfiadas", []):
+                        tipo_enf = enf.WhichOneof("tipo") if hasattr(enf, "WhichOneof") else None
+                        sub_enf = getattr(enf, tipo_enf) if tipo_enf else None
+                        if sub_enf is msg or enf is msg:
+                            return str(getattr(enf, "uid", ""))
     return ""
 
 
@@ -225,7 +220,7 @@ def buscar_referencias_para_escalada(
     contexto: tuple[Any, Any, Any, str] | None = None,
 ) -> list[Any]:
     """
-    Varre todos os mapas do Pico onde a escalada reside e retorna uma lista
+    Varre todos os mapas do Croqui onde a escalada reside e retorna uma lista
     com todas as referências que apontam para o seu UID.
     """
     root_croqui = _desembrulhar_proxy(root_croqui)
@@ -236,10 +231,10 @@ def buscar_referencias_para_escalada(
         return []
 
     if contexto is not None:
-        pico, grupo, setor, _ = contexto
+        croqui_ctx, grupo, setor, _ = contexto
     else:
-        pico, grupo, setor, _ = obter_contexto_escalada(root_croqui, msg_escalada)
-    if pico is None:
+        croqui_ctx, grupo, setor, _ = obter_contexto_escalada(root_croqui, msg_escalada)
+    if croqui_ctx is None:
         return []
 
     referencias_encontradas: list[Any] = []
@@ -249,16 +244,13 @@ def buscar_referencias_para_escalada(
             if referencia_aponta_para_escalada(ref, esc_uid):
                 referencias_encontradas.append(ref)
 
-    # 1. Mapas no nível do Pico (mapas_gerais ou mapas diretos)
-    if hasattr(pico, "mapas_gerais") and pico.mapas_gerais.HasField("conteudo"):
-        for mapa in pico.mapas_gerais.conteudo.mapas:
-            _verificar_mapa(mapa)
-    elif hasattr(pico, "mapas"):
-        for mapa in pico.mapas:
+    # 1. Mapas gerais na raiz do Croqui
+    if hasattr(croqui_ctx, "mapas_gerais") and croqui_ctx.mapas_gerais.HasField("conteudo"):
+        for mapa in croqui_ctx.mapas_gerais.conteudo.mapas:
             _verificar_mapa(mapa)
 
     # 2. Mapas em Grupos e Setores
-    for sg in pico.setores_ou_grupos:
+    for sg in croqui_ctx.setores_ou_grupos:
         if sg.HasField("grupo"):
             g = sg.grupo.conteudo if sg.grupo.HasField("conteudo") else sg.grupo
             for mapa in g.mapas:

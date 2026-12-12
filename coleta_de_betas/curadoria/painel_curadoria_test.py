@@ -21,8 +21,7 @@ from editor.models.croqui_model import CroquiModel
 
 def _criar_croqui_curadoria() -> croqui_pb2.Croqui:
     croqui = croqui_pb2.Croqui(uid="croqui_1", id="serra_cipo", nome="Serra do Cipó")
-    pico = croqui.picos.add(nome="Morro da Pedreira")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_1"
     setor.nome = "Salão"
 
@@ -140,7 +139,7 @@ def test_painel_curadoria_exibe_4_secoes_ordena_por_score_e_transiciona_1_a_1_co
 
     assert len(painel.cards_nao_revisados) == 1
     assert len(painel.cards_aprovados) == 2
-    assert croqui.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0].betas[-1].url == (
+    assert croqui.setores_ou_grupos[0].setor.conteudo.escaladas[0].betas[-1].url == (
         "https://youtube.com/watch?v=score95"
     )
 
@@ -363,8 +362,7 @@ def test_painel_curadoria_reconciliacao_incremental_reutiliza_cards_e_clique_aba
     from PySide6.QtWidgets import QApplication
 
     croqui = croqui_pb2.Croqui(uid="croqui_bench", id="lapinha", nome="Gruta da Lapinha")
-    pico = croqui.picos.add(nome="Gruta da Lapinha")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_lapinha"
     setor.nome = "Grande Gruta"
     esc = setor.escaladas.add(uid="esc_lapinha")
@@ -436,8 +434,7 @@ def test_painel_curadoria_hidratacao_em_fatias_na_primeira_abertura(tmp_path: Pa
     assert TAMANHO_FATIA_CARDS_PADRAO == 5
 
     croqui = croqui_pb2.Croqui(uid="croqui_fatias", id="lapinha", nome="Gruta da Lapinha")
-    pico = croqui.picos.add(nome="Gruta da Lapinha")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_lapinha"
     setor.nome = "Grande Gruta"
     esc = setor.escaladas.add(uid="esc_lapinha")
@@ -654,7 +651,7 @@ def test_painel_curadoria_pagina_as_4_secoes_oculta_barra_abaixo_do_limite_e_rec
     assert TAMANHO_PAGINA_CURADORIA == 50
 
     croqui = croqui_pb2.Croqui(uid="croqui_pag", id="bau", nome="Gruta do Baú")
-    setor = croqui.picos.add(nome="Baú").setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_bau"
     setor.nome = "Entrada Inferior"
     esc = setor.escaladas.add(uid="esc_zero_um")
@@ -848,7 +845,7 @@ def test_painel_curadoria_acoes_em_lote_respeitam_busca_textual_e_multiplas_pagi
     filtrados (atravessando páginas), sem tocar em itens ocultos pela busca textual.
     """
     croqui = croqui_pb2.Croqui(uid="croqui_lote_busca", id="cipo", nome="Serra do Cipó")
-    setor = croqui.picos.add(nome="Pedreira").setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_1"
     setor.nome = "Principal"
     esc = setor.escaladas.add(uid="esc_1")
@@ -920,7 +917,7 @@ def test_painel_curadoria_9019_betas_rejeitados_nao_sobrepoe_cards_e_expande_rap
     import time
 
     croqui = croqui_pb2.Croqui(uid="croqui_bau", id="gruta_bau", nome="Gruta do Baú")
-    setor = croqui.picos.add(nome="Gruta do Baú").setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_inferior"
     setor.nome = "Setor Entrada Inferior"
     esc = setor.escaladas.add(uid="esc_zero_um")

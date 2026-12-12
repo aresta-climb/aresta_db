@@ -418,6 +418,14 @@ escaladas:
     - Toninho
     - Chinha
     data_abertura: '2023'
+  betas:
+  - url: https://youtube.com/watch?v=R5_UB6wm8zM
+    titulo: Via de escalada esportiva, Berbaridade Máxima 8c Br, 7b+ fr. Igarapé-MG,
+      setor estacionamento.
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/5M-3L3F-OhI
+    titulo: Berbaridade máxima - 8c✅ ~ Igarapé
+    fonte: YOUTUBE
 - uid: MzyNYgbtGPyAxz
   via_esportiva:
     nome: Cirque du Soleil
@@ -478,6 +486,9 @@ escaladas:
       Dálmatas (@petshop101.dalmatas) - InstagramComplexo Arq. Pedra do Altar (@pedradoaltar)
       - InstagramPousada Pedra Grande (@pousadapedragrande) - Instagram'
     fonte: INSTAGRAM
+  - url: https://youtube.com/shorts/6APyMKPkMAE
+    titulo: 101 dálmatas - Igarapé - 8a (16/06/24)
+    fonte: YOUTUBE
 - uid: OD3hodezGpb6tL
   via_esportiva:
     nome: Fúria de Titãs
@@ -504,6 +515,10 @@ escaladas:
     - Toninho
     - Bunitin
     data_abertura: '2023'
+  betas:
+  - url: https://instagram.com/reel/C9Sn7pQOjZ9
+    titulo: 'Frederico Almeida Gonçalves on Instagram: "Prima Donna ...'
+    fonte: INSTAGRAM
 - uid: erUMGs5lTxpW6m
   via_esportiva:
     nome: Dama de Ferro

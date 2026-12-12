@@ -143,6 +143,10 @@ escaladas:
     - Alex
     - Ruy
     data_abertura: '2005'
+  betas:
+  - url: https://youtube.com/watch?v=ozRmfI5ySNc
+    titulo: Via 69 - Pedra Grande, Igarapé
+    fonte: YOUTUBE
 ---
 
 Sombra até 10h e após 16h.

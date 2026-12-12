@@ -266,9 +266,9 @@ def test_salvar_croqui_usa_id_atual_do_workspace_sem_confundir_pasta_uuid(qtbot,
         "uid": gerar_uid(),
         "id": "br_mg_igarape_pedra_grande",
         "nome": "Pedra Grande",
+        "estado": "MG",
         "ultima_migracao": obter_ultima_versao_migracao(),
         "caminho_thumbnail": "imagens/capa.webp",
-        "picos": [{"uid": gerar_uid(), "nome": "Pedra Grande", "estado": "MG"}],
     }
     janela.croqui_model = None
     janela.exibir_notificacao = lambda _msg: None

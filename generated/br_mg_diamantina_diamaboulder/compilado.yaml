@@ -1,13 +1,4991 @@
 uid: rULBV89pXI7Ibg
 id: br_mg_diamantina_diamaboulder
 nome: Diamaboulder (Cerrado Groove)
-descricao: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG, com
-  blocos de quartzito de alta qualidade.
+cidade: Diamantina
+estado: MG
+resumo: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG, com blocos
+  de quartzito de alta qualidade.
+localizacao:
+  latitude: -182821730
+  longitude: -435199450
+caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - Danilo Barbosa
+publicar_croqui: true
+botoes:
+- uid: BZdwK5E7FVI7Gx
+  texto: Informações
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Diamaboulder
+        ## Cerrado Groove
+
+        | ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp) |
+        | :--: |
+        | *Diamaboulder - Cerrado Groove* |
+mapas_gerais:
+  conteudo:
+    mapas:
+    - caminho_imagem_mapa: imagens/mapas_gerais_p0_i0.webp
+      largura_mapa: 1228
+      altura_mapa: 867
+    - caminho_imagem_mapa: imagens/mapas_gerais_p1_i0.webp
+      largura_mapa: 1223
+      altura_mapa: 1251
+      pontos_de_interesse:
+      - uid: FSlLx4zYRHvn25
+        rotulo: '2'
+        circulo:
+          x: 504
+          y: 566
+          raio: 36
+        id: FSlLx4zYRHvn25
+        label: '2'
+      - uid: yCQ1Chm198kaQs
+        rotulo: '1'
+        circulo:
+          x: 603
+          y: 712
+          raio: 36
+        id: yCQ1Chm198kaQs
+        label: '1'
+      - uid: Bx5QJWxXYpuJJ8
+        rotulo: '4'
+        circulo:
+          x: 632
+          y: 318
+          raio: 33
+        id: Bx5QJWxXYpuJJ8
+        label: '4'
+      - uid: eJjsxzMvpAX9JO
+        rotulo: '3'
+        circulo:
+          x: 730
+          y: 578
+          raio: 35
+        id: eJjsxzMvpAX9JO
+        label: '3'
+      referencias:
+      - alvo_uid: 4FDteNJXNyj54v
+        pontos_uids:
+        - yCQ1Chm198kaQs
+        grupo: Região 1
+        ids:
+        - yCQ1Chm198kaQs
+      - alvo_uid: x5DYqeNmedsNxv
+        pontos_uids:
+        - FSlLx4zYRHvn25
+        grupo: Região 2
+        ids:
+        - FSlLx4zYRHvn25
+      - alvo_uid: 0b1TmSRK0dGE9M
+        pontos_uids:
+        - eJjsxzMvpAX9JO
+        grupo: Região 3
+        ids:
+        - eJjsxzMvpAX9JO
+      - alvo_uid: 5HcZp5MuQIGxmc
+        pontos_uids:
+        - Bx5QJWxXYpuJJ8
+        grupo: Região 4
+        ids:
+        - Bx5QJWxXYpuJJ8
+setores_ou_grupos:
+- grupo:
+    conteudo:
+      uid: 4FDteNJXNyj54v
+      nome: Região 1
+      setores:
+      - conteudo:
+          uid: bApNhQfhG9Jsu0
+          nome: Setor Diamante de Sangue
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_1_setor_diamante_de_sangue_p0_i0.webp
+            largura_mapa: 1231
+            altura_mapa: 1107
+            pontos_de_interesse:
+            - uid: 8nSOTSWWDi03eK
+              rotulo: '1'
+              circulo:
+                x: 606
+                y: 1045
+                raio: 15
+              id: 8nSOTSWWDi03eK
+              label: '1'
+            - uid: kzXWZRz4gD01ND
+              rotulo: '1'
+              circulo:
+                x: 990
+                y: 111
+                raio: 16
+              id: kzXWZRz4gD01ND
+              label: '1'
+            referencias:
+            - alvo_uid: EC1gSGkmp4fh8s
+              pontos_uids:
+              - 8nSOTSWWDi03eK
+              - kzXWZRz4gD01ND
+              escalada: Diamante de Sangue
+              setor: Setor Diamante de Sangue
+              grupo: Região 1
+              ids:
+              - 8nSOTSWWDi03eK
+              - kzXWZRz4gD01ND
+          escaladas:
+          - uid: EC1gSGkmp4fh8s
+            boulder:
+              nome: Diamante de Sangue
+              dificuldade: V6_BARRA_V7
+              tipo_parede: NEGATIVO
+              descricao: Saída nos pockets mais baixos da face negativa, seguindo
+                por regletes e pockets até finalizar no positivo de abaulados.
+          descricao: '## Região 1'
+          precomputados:
+            total_escaladas: 1
+            total_boulders: 1
+      - conteudo:
+          uid: YKfvHBUrmFmoKZ
+          nome: Setor Chiqueirinho
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_1_setor_chiqueirinho_p0_i0.webp
+            largura_mapa: 1229
+            altura_mapa: 1073
+            pontos_de_interesse:
+            - uid: lZ7CbNHvJCeYii
+              rotulo: '1'
+              circulo:
+                x: 200
+                y: 745
+                raio: 15
+              id: lZ7CbNHvJCeYii
+              label: '1'
+            - uid: vdjl7xadYWmrcL
+              rotulo: '1'
+              circulo:
+                x: 419
+                y: 288
+                raio: 16
+              id: vdjl7xadYWmrcL
+              label: '1'
+            - uid: WHqed13XSe4EfB
+              rotulo: '2'
+              circulo:
+                x: 550
+                y: 812
+                raio: 15
+              id: WHqed13XSe4EfB
+              label: '2'
+            - uid: m2ziU9UZl258zi
+              rotulo: '2'
+              circulo:
+                x: 419
+                y: 249
+                raio: 16
+              id: m2ziU9UZl258zi
+              label: '2'
+            - uid: nQ4MSVe11jFsRI
+              rotulo: '3'
+              circulo:
+                x: 685
+                y: 755
+                raio: 15
+              id: nQ4MSVe11jFsRI
+              label: '3'
+            - uid: Lp3HsVyY36hRbi
+              rotulo: '3'
+              circulo:
+                x: 718
+                y: 277
+                raio: 16
+              id: Lp3HsVyY36hRbi
+              label: '3'
+            referencias:
+            - alvo_uid: tYfR1xbua7QSHa
+              pontos_uids:
+              - lZ7CbNHvJCeYii
+              - vdjl7xadYWmrcL
+              escalada: Menos Porco Mais Aranha
+              setor: Setor Chiqueirinho
+              grupo: Região 1
+              ids:
+              - lZ7CbNHvJCeYii
+              - vdjl7xadYWmrcL
+            - alvo_uid: twQYQnOlOYFyEl
+              pontos_uids:
+              - WHqed13XSe4EfB
+              - m2ziU9UZl258zi
+              escalada: Javaporco
+              setor: Setor Chiqueirinho
+              grupo: Região 1
+              ids:
+              - WHqed13XSe4EfB
+              - m2ziU9UZl258zi
+            - alvo_uid: ol24e9QnCY4nI5
+              pontos_uids:
+              - nQ4MSVe11jFsRI
+              - Lp3HsVyY36hRbi
+              escalada: Chiqueirinho
+              setor: Setor Chiqueirinho
+              grupo: Região 1
+              ids:
+              - nQ4MSVe11jFsRI
+              - Lp3HsVyY36hRbi
+          - caminho_imagem_mapa: imagens/grupo_regiao_1_setor_chiqueirinho_p1_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1055
+            pontos_de_interesse:
+            - uid: CS1ZaXIanubG8L
+              rotulo: '1'
+              circulo:
+                x: 440
+                y: 669
+                raio: 14
+              id: CS1ZaXIanubG8L
+              label: '1'
+            - uid: HSgJVCGhUFLFHd
+              rotulo: '1'
+              circulo:
+                x: 432
+                y: 160
+                raio: 15
+              id: HSgJVCGhUFLFHd
+              label: '1'
+            - uid: GGY74xQjhW4lmY
+              rotulo: '2'
+              circulo:
+                x: 708
+                y: 801
+                raio: 15
+              id: GGY74xQjhW4lmY
+              label: '2'
+            - uid: OPgcOGpDLWCL7Q
+              rotulo: '2'
+              circulo:
+                x: 668
+                y: 75
+                raio: 15
+              id: OPgcOGpDLWCL7Q
+              label: '2'
+            - uid: TjxwwpXZdDQTnp
+              rotulo: '3'
+              circulo:
+                x: 779
+                y: 840
+                raio: 16
+              id: TjxwwpXZdDQTnp
+              label: '3'
+            - uid: lp3jtG17LpNSzv
+              rotulo: '3'
+              circulo:
+                x: 1006
+                y: 353
+                raio: 16
+              id: lp3jtG17LpNSzv
+              label: '3'
+            - uid: kP8FZYb1bfpeZy
+              rotulo: '4'
+              circulo:
+                x: 1138
+                y: 832
+                raio: 15
+              id: kP8FZYb1bfpeZy
+              label: '4'
+            - uid: TbWSwnYINsPDzH
+              rotulo: '4'
+              circulo:
+                x: 1004
+                y: 316
+                raio: 16
+              id: TbWSwnYINsPDzH
+              label: '4'
+            referencias:
+            - alvo_uid: tYfR1xbua7QSHa
+              pontos_uids:
+              - TjxwwpXZdDQTnp
+              - lp3jtG17LpNSzv
+              escalada: Menos Porco Mais Aranha
+              setor: Setor Chiqueirinho
+              grupo: Região 1
+              ids:
+              - TjxwwpXZdDQTnp
+              - lp3jtG17LpNSzv
+            - alvo_uid: twQYQnOlOYFyEl
+              pontos_uids:
+              - kP8FZYb1bfpeZy
+              - TbWSwnYINsPDzH
+              escalada: Javaporco
+              setor: Setor Chiqueirinho
+              grupo: Região 1
+              ids:
+              - kP8FZYb1bfpeZy
+              - TbWSwnYINsPDzH
+            - alvo_uid: dISFB7F5UJc22A
+              pontos_uids:
+              - CS1ZaXIanubG8L
+              - HSgJVCGhUFLFHd
+              escalada: Pocilga
+              setor: Setor Chiqueirinho
+              grupo: Região 1
+              ids:
+              - CS1ZaXIanubG8L
+              - HSgJVCGhUFLFHd
+            - alvo_uid: iAycRp4y0pxPbN
+              pontos_uids:
+              - GGY74xQjhW4lmY
+              - OPgcOGpDLWCL7Q
+              escalada: Porco Aranha
+              setor: Setor Chiqueirinho
+              grupo: Região 1
+              ids:
+              - GGY74xQjhW4lmY
+              - OPgcOGpDLWCL7Q
+          escaladas:
+          - uid: tYfR1xbua7QSHa
+            boulder:
+              nome: Menos Porco Mais Aranha
+              dificuldade: V4_BARRA_V5
+          - uid: twQYQnOlOYFyEl
+            boulder:
+              nome: Javaporco
+              dificuldade: V3
+          - uid: ol24e9QnCY4nI5
+            boulder:
+              nome: Chiqueirinho
+              dificuldade: V2_BARRA_V3
+          - uid: dISFB7F5UJc22A
+            boulder:
+              nome: Pocilga
+              dificuldade: V2
+          - uid: iAycRp4y0pxPbN
+            boulder:
+              nome: Porco Aranha
+              dificuldade: V2
+          descricao: |-
+            ## Região 1
+
+            O bloco Chiqueirinho possui várias linhas em diferentes faces.
+          precomputados:
+            total_escaladas: 5
+            total_boulders: 5
+      - conteudo:
+          uid: IvlrAKdN2PKnQY
+          nome: Bloco do Kbeca
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_1_setor_bloco_do_kbeca_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1062
+            pontos_de_interesse:
+            - uid: RKUuRDhpONwNVc
+              rotulo: '1'
+              circulo:
+                x: 667
+                y: 730
+                raio: 15
+              id: RKUuRDhpONwNVc
+              label: '1'
+            - uid: plrkfNzkdGj3pt
+              rotulo: '1'
+              circulo:
+                x: 887
+                y: 337
+                raio: 15
+              id: plrkfNzkdGj3pt
+              label: '1'
+            - uid: unJgRc6gWjla8c
+              rotulo: '2'
+              circulo:
+                x: 572
+                y: 745
+                raio: 15
+              id: unJgRc6gWjla8c
+              label: '2'
+            - uid: dmtAugV6VXu243
+              rotulo: '2'
+              circulo:
+                x: 560
+                y: 237
+                raio: 15
+              id: dmtAugV6VXu243
+              label: '2'
+            referencias:
+            - alvo_uid: aiq28rMbksMrBQ
+              pontos_uids:
+              - RKUuRDhpONwNVc
+              - plrkfNzkdGj3pt
+              escalada: Boulder do Kbeca
+              setor: Bloco do Kbeca
+              grupo: Região 1
+              ids:
+              - RKUuRDhpONwNVc
+              - plrkfNzkdGj3pt
+            - alvo_uid: l5oHRNFLSszMC7
+              pontos_uids:
+              - unJgRc6gWjla8c
+              - dmtAugV6VXu243
+              escalada: Projeto
+              setor: Bloco do Kbeca
+              grupo: Região 1
+              ids:
+              - unJgRc6gWjla8c
+              - dmtAugV6VXu243
+          escaladas:
+          - uid: aiq28rMbksMrBQ
+            boulder:
+              nome: Boulder do Kbeca
+              dificuldade: V7
+          - uid: l5oHRNFLSszMC7
+            boulder:
+              nome: Projeto
+              dificuldade: INDEFINIDO
+          descricao: '## Região 1'
+          precomputados:
+            total_escaladas: 2
+            total_boulders: 2
+      - conteudo:
+          uid: wywacGfloYJBuk
+          nome: Setor Flor do Cerrado
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_1_setor_flor_do_cerrado_p0_i0.webp
+            largura_mapa: 1234
+            altura_mapa: 1155
+            pontos_de_interesse:
+            - uid: v6Of2eVLy7M9hf
+              rotulo: '1'
+              circulo:
+                x: 426
+                y: 861
+                raio: 15
+              id: v6Of2eVLy7M9hf
+              label: '1'
+            - uid: Q9XUyvYn5PYQOo
+              rotulo: '1'
+              circulo:
+                x: 701
+                y: 177
+                raio: 16
+              id: Q9XUyvYn5PYQOo
+              label: '1'
+            referencias:
+            - alvo_uid: 5LHXpACfRtbu7o
+              pontos_uids:
+              - v6Of2eVLy7M9hf
+              - Q9XUyvYn5PYQOo
+              escalada: Flor do Cerrado
+              setor: Setor Flor do Cerrado
+              grupo: Região 1
+              ids:
+              - v6Of2eVLy7M9hf
+              - Q9XUyvYn5PYQOo
+          escaladas:
+          - uid: 5LHXpACfRtbu7o
+            boulder:
+              nome: Flor do Cerrado
+              dificuldade: V5
+          descricao: '## Região 1'
+          precomputados:
+            total_escaladas: 1
+            total_boulders: 1
+      - conteudo:
+          uid: NQyqOjn0nMXiem
+          nome: Setor Joelho Sem Freio
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_1_setor_joelho_sem_freio_p0_i0.webp
+            largura_mapa: 1234
+            altura_mapa: 1105
+            pontos_de_interesse:
+            - uid: FDl9gduzf8WGtX
+              rotulo: '1'
+              circulo:
+                x: 545
+                y: 840
+                raio: 15
+              id: FDl9gduzf8WGtX
+              label: '1'
+            - uid: 0cZcrtAhbQy8Fc
+              rotulo: '1'
+              circulo:
+                x: 766
+                y: 204
+                raio: 15
+              id: 0cZcrtAhbQy8Fc
+              label: '1'
+            - uid: Kl2RkbjjDAPsGv
+              rotulo: '2'
+              circulo:
+                x: 584
+                y: 672
+                raio: 15
+              id: Kl2RkbjjDAPsGv
+              label: '2'
+            - uid: RpHRuY3u912YYe
+              rotulo: '2'
+              circulo:
+                x: 766
+                y: 166
+                raio: 15
+              id: RpHRuY3u912YYe
+              label: '2'
+            referencias:
+            - alvo_uid: 8sA86TDCIsDdNe
+              pontos_uids:
+              - FDl9gduzf8WGtX
+              - 0cZcrtAhbQy8Fc
+              escalada: Desenfreado
+              setor: Setor Joelho Sem Freio
+              grupo: Região 1
+              ids:
+              - FDl9gduzf8WGtX
+              - 0cZcrtAhbQy8Fc
+            - alvo_uid: 1RfngRUaUVmKwk
+              pontos_uids:
+              - Kl2RkbjjDAPsGv
+              - RpHRuY3u912YYe
+              escalada: Joelho Sem Freio
+              setor: Setor Joelho Sem Freio
+              grupo: Região 1
+              ids:
+              - Kl2RkbjjDAPsGv
+              - RpHRuY3u912YYe
+          escaladas:
+          - uid: 8sA86TDCIsDdNe
+            boulder:
+              nome: Desenfreado
+              dificuldade: V6
+              descricao: Saída com as mãos juntas no batente escorrido.
+          - uid: 1RfngRUaUVmKwk
+            boulder:
+              nome: Joelho Sem Freio
+              dificuldade: V3
+              descricao: Saída com a mão direita na aresta em meia altura e a mão
+                esquerda em abaulado invertido no teto.
+          descricao: '## Região 1'
+          precomputados:
+            total_escaladas: 2
+            total_boulders: 2
+      descricao: A Região 1 compreende os primeiros blocos do setor Cerrado Groove.
+      precomputados:
+        total_escaladas: 11
+        total_boulders: 11
+- grupo:
+    conteudo:
+      uid: x5DYqeNmedsNxv
+      nome: Região 2
+      setores:
+      - conteudo:
+          uid: eYmBFxup8j7TU9
+          nome: Setor Panela do Diabo
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_2_setor_panela_do_diabo_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 922
+            pontos_de_interesse:
+            - uid: wnjJEkDVgeCqTD
+              rotulo: '1'
+              circulo:
+                x: 137
+                y: 721
+                raio: 15
+              id: wnjJEkDVgeCqTD
+              label: '1'
+            - uid: OA29cxlU9x057K
+              rotulo: '1'
+              circulo:
+                x: 761
+                y: 23
+                raio: 16
+              id: OA29cxlU9x057K
+              label: '1'
+            - uid: HUYYy5OaHnXsIJ
+              rotulo: '2'
+              circulo:
+                x: 136
+                y: 760
+                raio: 15
+              id: HUYYy5OaHnXsIJ
+              label: '2'
+            - uid: ROaetcQ2HERj0m
+              rotulo: '2'
+              circulo:
+                x: 208
+                y: 21
+                raio: 16
+              id: ROaetcQ2HERj0m
+              label: '2'
+            - uid: E1DiSeOmaHt4dE
+              rotulo: '3'
+              circulo:
+                x: 1212
+                y: 586
+                raio: 16
+              id: E1DiSeOmaHt4dE
+              label: '3'
+            - uid: iqyfjsqn0B0wTI
+              rotulo: '3'
+              circulo:
+                x: 800
+                y: 23
+                raio: 16
+              id: iqyfjsqn0B0wTI
+              label: '3'
+            - uid: MjWOyi81AuiffO
+              rotulo: '4'
+              circulo:
+                x: 828
+                y: 674
+                raio: 15
+              id: MjWOyi81AuiffO
+              label: '4'
+            - uid: aafAWaRYKq3HrO
+              rotulo: '4'
+              circulo:
+                x: 838
+                y: 23
+                raio: 16
+              id: aafAWaRYKq3HrO
+              label: '4'
+            - uid: Gk8phVNO6SHaW9
+              rotulo: '5'
+              circulo:
+                x: 986
+                y: 678
+                raio: 15
+              id: Gk8phVNO6SHaW9
+              label: '5'
+            - uid: HaZlvvBUpXfQ3t
+              rotulo: '5'
+              circulo:
+                x: 878
+                y: 23
+                raio: 15
+              id: HaZlvvBUpXfQ3t
+              label: '5'
+            - uid: LDnhSNWsQXITCO
+              rotulo: '6'
+              circulo:
+                x: 135
+                y: 797
+                raio: 15
+              id: LDnhSNWsQXITCO
+              label: '6'
+            - uid: JuWIduXO3PQgD2
+              rotulo: '6'
+              circulo:
+                x: 1212
+                y: 623
+                raio: 16
+              id: JuWIduXO3PQgD2
+              label: '6'
+            - uid: qXf5sGO039CgNW
+              rotulo: '7'
+              circulo:
+                x: 1213
+                y: 660
+                raio: 16
+              id: qXf5sGO039CgNW
+              label: '7'
+            - uid: HF6mGM5mQAhikm
+              rotulo: '7'
+              circulo:
+                x: 246
+                y: 21
+                raio: 16
+              id: HF6mGM5mQAhikm
+              label: '7'
+            - uid: nCFyUPEQH74Fi3
+              rotulo: '8'
+              circulo:
+                x: 1213
+                y: 698
+                raio: 16
+              id: nCFyUPEQH74Fi3
+              label: '8'
+            - uid: k2edwZ0frmAdqW
+              rotulo: '8'
+              circulo:
+                x: 699
+                y: 606
+                raio: 15
+              id: k2edwZ0frmAdqW
+              label: '8'
+            referencias:
+            - alvo_uid: 9MT3UbIG2Qtb3Q
+              pontos_uids:
+              - wnjJEkDVgeCqTD
+              - OA29cxlU9x057K
+              escalada: Consciência
+              setor: Setor Panela do Diabo
+              grupo: Região 2
+              ids:
+              - wnjJEkDVgeCqTD
+              - OA29cxlU9x057K
+            - alvo_uid: 0ddfwYkJen4fIl
+              pontos_uids:
+              - HUYYy5OaHnXsIJ
+              - ROaetcQ2HERj0m
+              escalada: Groove
+              setor: Setor Panela do Diabo
+              grupo: Região 2
+              ids:
+              - HUYYy5OaHnXsIJ
+              - ROaetcQ2HERj0m
+            - alvo_uid: SD5GEHWGtSrIBX
+              pontos_uids:
+              - E1DiSeOmaHt4dE
+              - iqyfjsqn0B0wTI
+              escalada: Caldeirão
+              setor: Setor Panela do Diabo
+              grupo: Região 2
+              ids:
+              - E1DiSeOmaHt4dE
+              - iqyfjsqn0B0wTI
+            - alvo_uid: XLNo08IQYW9weU
+              pontos_uids:
+              - Gk8phVNO6SHaW9
+              - HaZlvvBUpXfQ3t
+              escalada: Panela do Diabo
+              setor: Setor Panela do Diabo
+              grupo: Região 2
+              ids:
+              - Gk8phVNO6SHaW9
+              - HaZlvvBUpXfQ3t
+            - alvo_uid: 9e9fIFUN4jCMSn
+              pontos_uids:
+              - LDnhSNWsQXITCO
+              - JuWIduXO3PQgD2
+              escalada: Consciência para ter Coragem
+              setor: Setor Panela do Diabo
+              grupo: Região 2
+              ids:
+              - LDnhSNWsQXITCO
+              - JuWIduXO3PQgD2
+            - alvo_uid: k0eTbbOl6kCTx1
+              pontos_uids:
+              - qXf5sGO039CgNW
+              - HF6mGM5mQAhikm
+              escalada: Caldeirão do Groove
+              setor: Setor Panela do Diabo
+              grupo: Região 2
+              ids:
+              - qXf5sGO039CgNW
+              - HF6mGM5mQAhikm
+            - alvo_uid: aW3e9unCboFUDL
+              pontos_uids:
+              - nCFyUPEQH74Fi3
+              - k2edwZ0frmAdqW
+              escalada: Coragem
+              setor: Setor Panela do Diabo
+              grupo: Região 2
+              ids:
+              - nCFyUPEQH74Fi3
+              - k2edwZ0frmAdqW
+          escaladas:
+          - uid: 9MT3UbIG2Qtb3Q
+            boulder:
+              nome: Consciência
+              dificuldade: V4
+              descricao: Saída baixa em dois regletes pequenos logo à direita do balcão
+                arredondado, seguindo em travessia para a direita até dominar como
+                o panelaço.
+          - uid: 0ddfwYkJen4fIl
+            boulder:
+              nome: Groove
+              dificuldade: V3
+              descricao: Mesma saída do consciência, dominando na face positiva logo
+                acima do balcão.
+          - uid: SD5GEHWGtSrIBX
+            boulder:
+              nome: Caldeirão
+              dificuldade: V6
+              descricao: Saída nos agarrões da borda de fora do bloco e segue pelo
+                teto até finalizar como o panelaço (sem a utilização do "jorge"/bloco
+                de sustentação).
+          - uid: XLNo08IQYW9weU
+            boulder:
+              nome: Panela do Diabo
+              dificuldade: V4
+          - uid: 9e9fIFUN4jCMSn
+            boulder:
+              nome: Consciência para ter Coragem
+              dificuldade: V7
+              descricao: Saída similar ao consciência, seguindo em travessia até ligar
+                no boulder coragem.
+          - uid: k0eTbbOl6kCTx1
+            boulder:
+              nome: Caldeirão do Groove
+              dificuldade: V7
+          - uid: aW3e9unCboFUDL
+            boulder:
+              nome: Coragem
+              dificuldade: V5
+              descricao: Saída com as duas mãos no buraco do teto e segue pelo caminho
+                inverso do caldeirão, finalizando por agarrões na face vertical do
+                bloco.
+          descricao: '## Região 2'
+          precomputados:
+            total_escaladas: 7
+            total_boulders: 7
+      - conteudo:
+          uid: ozcB2TQFJRqm4f
+          nome: Setor Faca de Pedra
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_2_setor_faca_de_pedra_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1110
+            pontos_de_interesse:
+            - uid: 8WJZ2izduMc604
+              rotulo: '1'
+              circulo:
+                x: 361
+                y: 753
+                raio: 16
+              id: 8WJZ2izduMc604
+              label: '1'
+            - uid: 7ySGKvyXygosae
+              rotulo: '1'
+              circulo:
+                x: 540
+                y: 202
+                raio: 16
+              id: 7ySGKvyXygosae
+              label: '1'
+            - uid: JYSiPpLmKlWoBo
+              rotulo: '2'
+              circulo:
+                x: 489
+                y: 854
+                raio: 16
+              id: JYSiPpLmKlWoBo
+              label: '2'
+            - uid: I4artlULAedVw8
+              rotulo: '2'
+              circulo:
+                x: 540
+                y: 163
+                raio: 16
+              id: I4artlULAedVw8
+              label: '2'
+            - uid: vti0Bk98ZHJoRA
+              rotulo: '3'
+              circulo:
+                x: 784
+                y: 962
+                raio: 16
+              id: vti0Bk98ZHJoRA
+              label: '3'
+            - uid: WHXE5ylBh3vYRH
+              rotulo: '3'
+              circulo:
+                x: 540
+                y: 122
+                raio: 16
+              id: WHXE5ylBh3vYRH
+              label: '3'
+            - uid: bMLq2ElLDpxR2q
+              rotulo: '4'
+              circulo:
+                x: 996
+                y: 905
+                raio: 15
+              id: bMLq2ElLDpxR2q
+              label: '4'
+            - uid: P1uyoQWlaSJYV4
+              rotulo: '4'
+              circulo:
+                x: 540
+                y: 81
+                raio: 16
+              id: P1uyoQWlaSJYV4
+              label: '4'
+            referencias:
+            - alvo_uid: 3Cd7FHC0iYasTx
+              pontos_uids:
+              - 8WJZ2izduMc604
+              - 7ySGKvyXygosae
+              escalada: Colher de Pedra
+              setor: Setor Faca de Pedra
+              grupo: Região 2
+              ids:
+              - 8WJZ2izduMc604
+              - 7ySGKvyXygosae
+            - alvo_uid: cKeEBNnSODwpek
+              pontos_uids:
+              - JYSiPpLmKlWoBo
+              - I4artlULAedVw8
+              escalada: Colher de Pau
+              setor: Setor Faca de Pedra
+              grupo: Região 2
+              ids:
+              - JYSiPpLmKlWoBo
+              - I4artlULAedVw8
+            - alvo_uid: KLE5Y9BUGVDuSh
+              pontos_uids:
+              - vti0Bk98ZHJoRA
+              - WHXE5ylBh3vYRH
+              escalada: Chaira de Pedra
+              setor: Setor Faca de Pedra
+              grupo: Região 2
+              ids:
+              - vti0Bk98ZHJoRA
+              - WHXE5ylBh3vYRH
+            - alvo_uid: WmGSTOr3raLqij
+              pontos_uids:
+              - bMLq2ElLDpxR2q
+              - P1uyoQWlaSJYV4
+              escalada: Faca de Pedra
+              setor: Setor Faca de Pedra
+              grupo: Região 2
+              ids:
+              - bMLq2ElLDpxR2q
+              - P1uyoQWlaSJYV4
+          escaladas:
+          - uid: 3Cd7FHC0iYasTx
+            boulder:
+              nome: Colher de Pedra
+              dificuldade: V2
+          - uid: cKeEBNnSODwpek
+            boulder:
+              nome: Colher de Pau
+              dificuldade: V5
+          - uid: KLE5Y9BUGVDuSh
+            boulder:
+              nome: Chaira de Pedra
+              dificuldade: V8
+          - uid: WmGSTOr3raLqij
+            boulder:
+              nome: Faca de Pedra
+              dificuldade: V7
+          descricao: '## Região 2'
+          precomputados:
+            total_escaladas: 4
+            total_boulders: 4
+      - conteudo:
+          uid: XDclQaHK6DtyMb
+          nome: Setor Serra do Groove
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_2_setor_serra_do_groove_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 996
+            pontos_de_interesse:
+            - uid: w2bIQo5ne7iD0Q
+              rotulo: '1'
+              circulo:
+                x: 944
+                y: 801
+                raio: 15
+              id: w2bIQo5ne7iD0Q
+              label: '1'
+            - uid: 3q3A8a6AivIEg5
+              rotulo: '1'
+              circulo:
+                x: 852
+                y: 193
+                raio: 16
+              id: 3q3A8a6AivIEg5
+              label: '1'
+            referencias:
+            - alvo_uid: Ktl1gHhpCO3B0f
+              pontos_uids:
+              - w2bIQo5ne7iD0Q
+              - 3q3A8a6AivIEg5
+              escalada: Serra do Groove
+              setor: Setor Serra do Groove
+              grupo: Região 2
+              ids:
+              - w2bIQo5ne7iD0Q
+              - 3q3A8a6AivIEg5
+          escaladas:
+          - uid: Ktl1gHhpCO3B0f
+            boulder:
+              nome: Serra do Groove
+              dificuldade: V3
+          descricao: '## Região 2'
+          precomputados:
+            total_escaladas: 1
+            total_boulders: 1
+      - conteudo:
+          uid: 3eKPXspykrgC71
+          nome: Setor Primavera nos Dentes
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1006
+            pontos_de_interesse:
+            - uid: at7KfXw39RqgWs
+              rotulo: '1'
+              circulo:
+                x: 451
+                y: 651
+                raio: 15
+              id: at7KfXw39RqgWs
+              label: '1'
+            - uid: kxH3a5qF9jqLLM
+              rotulo: '1'
+              circulo:
+                x: 240
+                y: 365
+                raio: 15
+              id: kxH3a5qF9jqLLM
+              label: '1'
+            - uid: OF2f8XGXZhSZhf
+              rotulo: '2'
+              circulo:
+                x: 854
+                y: 604
+                raio: 15
+              id: OF2f8XGXZhSZhf
+              label: '2'
+            - uid: 82RnsDo3Cdp1bX
+              rotulo: '2'
+              circulo:
+                x: 732
+                y: 301
+                raio: 15
+              id: 82RnsDo3Cdp1bX
+              label: '2'
+            - uid: QGv9QIztbUTbjb
+              rotulo: '3'
+              circulo:
+                x: 853
+                y: 644
+                raio: 14
+              id: QGv9QIztbUTbjb
+              label: '3'
+            - uid: jiljDWvBVj8cvH
+              rotulo: '3'
+              circulo:
+                x: 931
+                y: 276
+                raio: 15
+              id: jiljDWvBVj8cvH
+              label: '3'
+            referencias:
+            - alvo_uid: ssY3HiAbaLDLFZ
+              pontos_uids:
+              - at7KfXw39RqgWs
+              - kxH3a5qF9jqLLM
+              escalada: Monobloco
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - at7KfXw39RqgWs
+              - kxH3a5qF9jqLLM
+            - alvo_uid: MnhtFm97fVQKP5
+              pontos_uids:
+              - OF2f8XGXZhSZhf
+              - 82RnsDo3Cdp1bX
+              escalada: Canela Queimada
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - OF2f8XGXZhSZhf
+              - 82RnsDo3Cdp1bX
+            - alvo_uid: aYDNJqy2N05qHt
+              pontos_uids:
+              - QGv9QIztbUTbjb
+              - jiljDWvBVj8cvH
+              escalada: Canela de Ema
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - QGv9QIztbUTbjb
+              - jiljDWvBVj8cvH
+          - caminho_imagem_mapa: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p1_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 941
+            pontos_de_interesse:
+            - uid: yxBcM0qh38nXnk
+              rotulo: '1'
+              circulo:
+                x: 595
+                y: 608
+                raio: 14
+              id: yxBcM0qh38nXnk
+              label: '1'
+            - uid: l5cikSSCJKflq7
+              rotulo: '1'
+              circulo:
+                x: 892
+                y: 182
+                raio: 14
+              id: l5cikSSCJKflq7
+              label: '1'
+            - uid: Rwuon1QA2kGMVv
+              rotulo: '2'
+              circulo:
+                x: 650
+                y: 583
+                raio: 14
+              id: Rwuon1QA2kGMVv
+              label: '2'
+            - uid: VC5zOoWVxh9EhI
+              rotulo: '2'
+              circulo:
+                x: 892
+                y: 145
+                raio: 15
+              id: VC5zOoWVxh9EhI
+              label: '2'
+            - uid: Ay9fDGmRymVe7y
+              rotulo: '3'
+              circulo:
+                x: 911
+                y: 535
+                raio: 14
+              id: Ay9fDGmRymVe7y
+              label: '3'
+            - uid: HvPC4X2XvNyCea
+              rotulo: '3'
+              circulo:
+                x: 892
+                y: 110
+                raio: 15
+              id: HvPC4X2XvNyCea
+              label: '3'
+            - uid: XQ5A43fmhojXsa
+              rotulo: '4'
+              circulo:
+                x: 595
+                y: 643
+                raio: 14
+              id: XQ5A43fmhojXsa
+              label: '4'
+            - uid: 7c55IrV7HwzjaC
+              rotulo: '5'
+              circulo:
+                x: 910
+                y: 570
+                raio: 14
+              id: 7c55IrV7HwzjaC
+              label: '5'
+            referencias:
+            - alvo_uid: 2SUIqfx23pnL2I
+              pontos_uids:
+              - yxBcM0qh38nXnk
+              - l5cikSSCJKflq7
+              escalada: Primavera nos Dentes
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - yxBcM0qh38nXnk
+              - l5cikSSCJKflq7
+            - alvo_uid: oItaT1GZzNsN0l
+              pontos_uids:
+              - Rwuon1QA2kGMVv
+              - VC5zOoWVxh9EhI
+              escalada: Suave Coisa Nenhuma
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - Rwuon1QA2kGMVv
+              - VC5zOoWVxh9EhI
+            - alvo_uid: W1ziTvsVxnWYXk
+              pontos_uids:
+              - Ay9fDGmRymVe7y
+              - HvPC4X2XvNyCea
+              escalada: Primavera Latina
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - Ay9fDGmRymVe7y
+              - HvPC4X2XvNyCea
+            - alvo_uid: UHSDVGFiOl9o35
+              pontos_uids:
+              - XQ5A43fmhojXsa
+              escalada: Sangue Latino
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - XQ5A43fmhojXsa
+            - alvo_uid: cFBIt3RonJvkqf
+              pontos_uids:
+              - 7c55IrV7HwzjaC
+              escalada: Joelho de Porco
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - 7c55IrV7HwzjaC
+          - caminho_imagem_mapa: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p2_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1030
+            pontos_de_interesse:
+            - uid: bhVJqtOqKYVEhI
+              rotulo: '4'
+              circulo:
+                x: 420
+                y: 735
+                raio: 15
+              id: bhVJqtOqKYVEhI
+              label: '4'
+            - uid: 9BOha1q7gr6a9H
+              rotulo: '4'
+              circulo:
+                x: 561
+                y: 106
+                raio: 15
+              id: 9BOha1q7gr6a9H
+              label: '4'
+            - uid: 6K5JejzNDts5dM
+              rotulo: '5'
+              circulo:
+                x: 465
+                y: 649
+                raio: 15
+              id: 6K5JejzNDts5dM
+              label: '5'
+            - uid: TtHlKaoXWkd6l9
+              rotulo: '5'
+              circulo:
+                x: 561
+                y: 68
+                raio: 16
+              id: TtHlKaoXWkd6l9
+              label: '5'
+            referencias:
+            - alvo_uid: UHSDVGFiOl9o35
+              pontos_uids:
+              - bhVJqtOqKYVEhI
+              - 9BOha1q7gr6a9H
+              escalada: Sangue Latino
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - bhVJqtOqKYVEhI
+              - 9BOha1q7gr6a9H
+            - alvo_uid: cFBIt3RonJvkqf
+              pontos_uids:
+              - 6K5JejzNDts5dM
+              - TtHlKaoXWkd6l9
+              escalada: Joelho de Porco
+              setor: Setor Primavera nos Dentes
+              grupo: Região 2
+              ids:
+              - 6K5JejzNDts5dM
+              - TtHlKaoXWkd6l9
+          escaladas:
+          - uid: ssY3HiAbaLDLFZ
+            boulder:
+              nome: Monobloco
+              dificuldade: V3
+              descricao: Saída com as mãos e pés no bloco menor que sustenta o bloco
+                principal, finalizando logo acima.
+          - uid: MnhtFm97fVQKP5
+            boulder:
+              nome: Canela Queimada
+              dificuldade: V2
+              descricao: Saída em batentes bem marcados e segue para a esquerda (sem
+                utilizar os pés no bloco de sustentação).
+          - uid: aYDNJqy2N05qHt
+            boulder:
+              nome: Canela de Ema
+              dificuldade: V3
+              descricao: Mesma saída do canela queimada mas segue a linha de agarras
+                da direita.
+          - uid: 2SUIqfx23pnL2I
+            boulder:
+              nome: Primavera nos Dentes
+              dificuldade: V7
+              descricao: Saída com as mãos juntas na agarra protuberante (sem utilizar
+                o bloco de sustentação como apoio de pés), seguindo pelos pequenos
+                regletes escorridos e pockets.
+          - uid: oItaT1GZzNsN0l
+            boulder:
+              nome: Suave Coisa Nenhuma
+              dificuldade: V6
+              descricao: Saída com a mão esquerda na agarra protuberante e mão direita
+                no batente abaulado, seguido de dinâmico no pocket estreito, finalizando
+                como o primavera nos dentes (utiliza-se livremente o(s) pé(s) no bloco
+                de sustentação).
+          - uid: W1ziTvsVxnWYXk
+            boulder:
+              nome: Primavera Latina
+              dificuldade: V10_BARRA_V11
+              descricao: Saída nas agarras da quina do bloco (logo à direita da saída
+                do joelho de porco) e segue em travessia para a esquerda até finalizar
+                como o primavera nos dentes.
+          - uid: UHSDVGFiOl9o35
+            boulder:
+              nome: Sangue Latino
+              dificuldade: V9
+              descricao: Mesma saída do primavera nos dentes, mas segue em diagonal
+                para a direita por abaulados e invertidas até finalizar como o joelho
+                de porco.
+          - uid: cFBIt3RonJvkqf
+            boulder:
+              nome: Joelho de Porco
+              dificuldade: V3
+              descricao: Saída com as mãos em copos idênticos quase ao final do abrigo,
+                seguindo por movimentos espremidos rumo à face externa do bloco.
+          descricao: |-
+            ## Região 2
+
+            O bloco Primavera nos Dentes é um dos principais do setor, com linhas de alta dificuldade.
+          precomputados:
+            total_escaladas: 8
+            total_boulders: 8
+      - conteudo:
+          uid: c9S0g5Iak2aLY6
+          nome: Setor Flor da Montanha
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_2_setor_flor_da_montanha_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 991
+            pontos_de_interesse:
+            - uid: 7fqdxiZOSHSkfr
+              rotulo: '1'
+              circulo:
+                x: 334
+                y: 566
+                raio: 15
+              id: 7fqdxiZOSHSkfr
+              label: '1'
+            - uid: kgmPREHasCsBoR
+              rotulo: '1'
+              circulo:
+                x: 554
+                y: 121
+                raio: 16
+              id: kgmPREHasCsBoR
+              label: '1'
+            - uid: wqHmJRnhxGKpj3
+              rotulo: '2'
+              circulo:
+                x: 333
+                y: 602
+                raio: 15
+              id: wqHmJRnhxGKpj3
+              label: '2'
+            - uid: D5rqIZY607W6xh
+              rotulo: '2'
+              circulo:
+                x: 106
+                y: 16
+                raio: 16
+              id: D5rqIZY607W6xh
+              label: '2'
+            referencias:
+            - alvo_uid: SD9SEA5nSWTq6j
+              pontos_uids:
+              - 7fqdxiZOSHSkfr
+              - kgmPREHasCsBoR
+              escalada: Fina Flor
+              setor: Setor Flor da Montanha
+              grupo: Região 2
+              ids:
+              - 7fqdxiZOSHSkfr
+              - kgmPREHasCsBoR
+            - alvo_uid: 8SxckImBdqAEFa
+              pontos_uids:
+              - wqHmJRnhxGKpj3
+              - D5rqIZY607W6xh
+              escalada: Flor da Montanha
+              setor: Setor Flor da Montanha
+              grupo: Região 2
+              ids:
+              - wqHmJRnhxGKpj3
+              - D5rqIZY607W6xh
+          escaladas:
+          - uid: SD9SEA5nSWTq6j
+            boulder:
+              nome: Fina Flor
+              dificuldade: V4
+          - uid: 8SxckImBdqAEFa
+            boulder:
+              nome: Flor da Montanha
+              dificuldade: V6
+          descricao: '## Região 2'
+          precomputados:
+            total_escaladas: 2
+            total_boulders: 2
+      - conteudo:
+          uid: mQ1nG9yhF09BxM
+          nome: Setor Velho Chico
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_2_setor_velho_chico_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1090
+            pontos_de_interesse:
+            - uid: Qf19RpekoY4ceb
+              rotulo: '1'
+              circulo:
+                x: 297
+                y: 1053
+                raio: 16
+              id: Qf19RpekoY4ceb
+              label: '1'
+            - uid: eUTeAIB0t6g691
+              rotulo: '1'
+              circulo:
+                x: 331
+                y: 251
+                raio: 16
+              id: eUTeAIB0t6g691
+              label: '1'
+            - uid: QBiA7EAWzenl2D
+              rotulo: '2'
+              circulo:
+                x: 636
+                y: 945
+                raio: 16
+              id: QBiA7EAWzenl2D
+              label: '2'
+            - uid: AWRPlw9TPi1MV1
+              rotulo: '2'
+              circulo:
+                x: 457
+                y: 272
+                raio: 16
+              id: AWRPlw9TPi1MV1
+              label: '2'
+            - uid: 4ld2wQHIUSwIw2
+              rotulo: '3'
+              circulo:
+                x: 905
+                y: 805
+                raio: 15
+              id: 4ld2wQHIUSwIw2
+              label: '3'
+            - uid: qXTdvrZgs0aWXz
+              rotulo: '3'
+              circulo:
+                x: 703
+                y: 315
+                raio: 16
+              id: qXTdvrZgs0aWXz
+              label: '3'
+            referencias:
+            - alvo_uid: S6vDHCzzh21Hnc
+              pontos_uids:
+              - Qf19RpekoY4ceb
+              - eUTeAIB0t6g691
+              escalada: Velho Chico
+              setor: Setor Velho Chico
+              grupo: Região 2
+              ids:
+              - Qf19RpekoY4ceb
+              - eUTeAIB0t6g691
+            - alvo_uid: i2b9hKdjz4DFvX
+              pontos_uids:
+              - QBiA7EAWzenl2D
+              - AWRPlw9TPi1MV1
+              escalada: Minduim
+              setor: Setor Velho Chico
+              grupo: Região 2
+              ids:
+              - QBiA7EAWzenl2D
+              - AWRPlw9TPi1MV1
+            - alvo_uid: vJnFlijy4hCh6A
+              pontos_uids:
+              - 4ld2wQHIUSwIw2
+              - qXTdvrZgs0aWXz
+              escalada: Frango D'Água
+              setor: Setor Velho Chico
+              grupo: Região 2
+              ids:
+              - 4ld2wQHIUSwIw2
+              - qXTdvrZgs0aWXz
+          escaladas:
+          - uid: S6vDHCzzh21Hnc
+            boulder:
+              nome: Velho Chico
+              dificuldade: V4
+          - uid: i2b9hKdjz4DFvX
+            boulder:
+              nome: Minduim
+              dificuldade: V3
+          - uid: vJnFlijy4hCh6A
+            boulder:
+              nome: Frango D'Água
+              dificuldade: V3
+          descricao: '## Região 2'
+          precomputados:
+            total_escaladas: 3
+            total_boulders: 3
+      descricao: A Região 2 contém blocos icônicos como Panela do Diabo e Primavera
+        nos Dentes.
+      precomputados:
+        total_escaladas: 25
+        total_boulders: 25
+- grupo:
+    conteudo:
+      uid: 0b1TmSRK0dGE9M
+      nome: Região 3
+      setores:
+      - conteudo:
+          uid: vx3tbAOUHIAcGi
+          nome: Setor Cenas Fortes
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_3_setor_cenas_fortes_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 923
+            pontos_de_interesse:
+            - uid: YYzTKrL5JUqjaG
+              rotulo: '1'
+              circulo:
+                x: 404
+                y: 796
+                raio: 15
+              id: YYzTKrL5JUqjaG
+              label: '1'
+            - uid: uH4A9vbSBNanf1
+              rotulo: '1'
+              circulo:
+                x: 700
+                y: 256
+                raio: 16
+              id: uH4A9vbSBNanf1
+              label: '1'
+            - uid: kjaCbnnKQnS7kg
+              rotulo: '2'
+              circulo:
+                x: 645
+                y: 726
+                raio: 15
+              id: kjaCbnnKQnS7kg
+              label: '2'
+            - uid: Cviogu7k6YP9RM
+              rotulo: '2'
+              circulo:
+                x: 701
+                y: 218
+                raio: 16
+              id: Cviogu7k6YP9RM
+              label: '2'
+            referencias:
+            - alvo_uid: aQm6V8xoBqREa3
+              pontos_uids:
+              - YYzTKrL5JUqjaG
+              - uH4A9vbSBNanf1
+              escalada: Cenas Fortes
+              setor: Setor Cenas Fortes
+              grupo: Região 3
+              ids:
+              - YYzTKrL5JUqjaG
+              - uH4A9vbSBNanf1
+            - alvo_uid: JHDKLFkfkGAKqQ
+              pontos_uids:
+              - kjaCbnnKQnS7kg
+              - Cviogu7k6YP9RM
+              escalada: Tela Quente
+              setor: Setor Cenas Fortes
+              grupo: Região 3
+              ids:
+              - kjaCbnnKQnS7kg
+              - Cviogu7k6YP9RM
+          escaladas:
+          - uid: aQm6V8xoBqREa3
+            boulder:
+              nome: Cenas Fortes
+              dificuldade: V5
+          - uid: JHDKLFkfkGAKqQ
+            boulder:
+              nome: Tela Quente
+              dificuldade: V3
+          descricao: '## Região 3'
+          precomputados:
+            total_escaladas: 2
+            total_boulders: 2
+      - conteudo:
+          uid: pEbY6CRJHCyQhI
+          nome: Setor Sessão da Tarde
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_3_setor_sessao_da_tarde_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 948
+            pontos_de_interesse:
+            - uid: CCo4OgfoU3vmWR
+              rotulo: '1'
+              circulo:
+                x: 633
+                y: 621
+                raio: 15
+              id: CCo4OgfoU3vmWR
+              label: '1'
+            - uid: Akca1HdYlbCkZl
+              rotulo: '1'
+              circulo:
+                x: 763
+                y: 243
+                raio: 16
+              id: Akca1HdYlbCkZl
+              label: '1'
+            - uid: Kk9ZNF0HPkdGFX
+              rotulo: '2'
+              circulo:
+                x: 889
+                y: 602
+                raio: 15
+              id: Kk9ZNF0HPkdGFX
+              label: '2'
+            - uid: culiwzu3QNN4pH
+              rotulo: '2'
+              circulo:
+                x: 973
+                y: 410
+                raio: 15
+              id: culiwzu3QNN4pH
+              label: '2'
+            - uid: VHp04OzYtVx9nX
+              rotulo: '3'
+              circulo:
+                x: 793
+                y: 704
+                raio: 15
+              id: VHp04OzYtVx9nX
+              label: '3'
+            - uid: Uqx1p73YNGNkLM
+              rotulo: '3'
+              circulo:
+                x: 457
+                y: 266
+                raio: 16
+              id: Uqx1p73YNGNkLM
+              label: '3'
+            - uid: RU0hSFJk6C0zC3
+              rotulo: '4'
+              circulo:
+                x: 632
+                y: 661
+                raio: 16
+              id: RU0hSFJk6C0zC3
+              label: '4'
+            - uid: Q4csKZNJ0hFVtD
+              rotulo: '4'
+              circulo:
+                x: 457
+                y: 228
+                raio: 16
+              id: Q4csKZNJ0hFVtD
+              label: '4'
+            - uid: KJrZgv0mJTRRg0
+              rotulo: '5'
+              circulo:
+                x: 792
+                y: 743
+                raio: 15
+              id: KJrZgv0mJTRRg0
+              label: '5'
+            - uid: lfUh9U2PlSO39s
+              rotulo: '5'
+              circulo:
+                x: 972
+                y: 373
+                raio: 16
+              id: lfUh9U2PlSO39s
+              label: '5'
+            - uid: wvLWWdIm3lNOnJ
+              rotulo: '6'
+              circulo:
+                x: 793
+                y: 781
+                raio: 16
+              id: wvLWWdIm3lNOnJ
+              label: '6'
+            - uid: 2Z3S5sDqcGiW7Q
+              rotulo: '6'
+              circulo:
+                x: 304
+                y: 349
+                raio: 16
+              id: 2Z3S5sDqcGiW7Q
+              label: '6'
+            - uid: gEyv7D8VZejF3Z
+              rotulo: '7'
+              circulo:
+                x: 916
+                y: 706
+                raio: 15
+              id: gEyv7D8VZejF3Z
+              label: '7'
+            - uid: uEapXa5ct3DXmG
+              rotulo: '7'
+              circulo:
+                x: 920
+                y: 348
+                raio: 16
+              id: uEapXa5ct3DXmG
+              label: '7'
+            - uid: P4fOotfScSWjOh
+              rotulo: '8'
+              circulo:
+                x: 791
+                y: 821
+                raio: 15
+              id: P4fOotfScSWjOh
+              label: '8'
+            - uid: uCAeRYmTr5ZZvL
+              rotulo: '8'
+              circulo:
+                x: 919
+                y: 310
+                raio: 16
+              id: uCAeRYmTr5ZZvL
+              label: '8'
+            - uid: HZuo0rxGlGCT8B
+              rotulo: '9'
+              circulo:
+                x: 856
+                y: 583
+                raio: 15
+              id: HZuo0rxGlGCT8B
+              label: '9'
+            - uid: XdKpeVtB6U5YxZ
+              rotulo: '9'
+              circulo:
+                x: 919
+                y: 271
+                raio: 16
+              id: XdKpeVtB6U5YxZ
+              label: '9'
+            - uid: RLlPWwNNicoQvF
+              rotulo: '10'
+              circulo:
+                x: 791
+                y: 858
+                raio: 16
+              id: RLlPWwNNicoQvF
+              label: '10'
+            - uid: gYCj4uI5pW2Hgk
+              rotulo: '10'
+              circulo:
+                x: 763
+                y: 204
+                raio: 15
+              id: gYCj4uI5pW2Hgk
+              label: '10'
+            - uid: NZwxZhrZeRB8jc
+              rotulo: '11'
+              circulo:
+                x: 631
+                y: 700
+                raio: 16
+              id: NZwxZhrZeRB8jc
+              label: '11'
+            - uid: RTNCgtacFGnFtM
+              rotulo: '11'
+              circulo:
+                x: 304
+                y: 311
+                raio: 16
+              id: RTNCgtacFGnFtM
+              label: '11'
+            referencias:
+            - alvo_uid: WKNlsakHnhHdDv
+              pontos_uids:
+              - CCo4OgfoU3vmWR
+              - Akca1HdYlbCkZl
+              escalada: Super Cine
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - CCo4OgfoU3vmWR
+              - Akca1HdYlbCkZl
+            - alvo_uid: N70nFLcNm5gg4u
+              pontos_uids:
+              - VHp04OzYtVx9nX
+              - Uqx1p73YNGNkLM
+              escalada: Extra
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - VHp04OzYtVx9nX
+              - Uqx1p73YNGNkLM
+            - alvo_uid: H5Ggm2Qvt5aJ4n
+              pontos_uids:
+              - RU0hSFJk6C0zC3
+              - Q4csKZNJ0hFVtD
+              escalada: Manchete
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - RU0hSFJk6C0zC3
+              - Q4csKZNJ0hFVtD
+            - alvo_uid: dZV2EeKuTYq8ab
+              pontos_uids:
+              - wvLWWdIm3lNOnJ
+              - 2Z3S5sDqcGiW7Q
+              escalada: Fantástico Mundo dos Diamantes
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - wvLWWdIm3lNOnJ
+              - 2Z3S5sDqcGiW7Q
+            - alvo_uid: zJzRFzwztzV9gZ
+              pontos_uids:
+              - RLlPWwNNicoQvF
+              - gYCj4uI5pW2Hgk
+              escalada: Super Sinistro
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - RLlPWwNNicoQvF
+              - gYCj4uI5pW2Hgk
+            - alvo_uid: F4vaXwWRnpveuC
+              pontos_uids:
+              - NZwxZhrZeRB8jc
+              - RTNCgtacFGnFtM
+              escalada: Fantástico
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - NZwxZhrZeRB8jc
+              - RTNCgtacFGnFtM
+            - alvo_uid: QFezsyxdlQ9xCF
+              pontos_uids:
+              - Kk9ZNF0HPkdGFX
+              - culiwzu3QNN4pH
+              escalada: Espetacular
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - Kk9ZNF0HPkdGFX
+              - culiwzu3QNN4pH
+            - alvo_uid: hVshsl6bGvwqj8
+              pontos_uids:
+              - KJrZgv0mJTRRg0
+              - lfUh9U2PlSO39s
+              escalada: Esporte Espetacular
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - KJrZgv0mJTRRg0
+              - lfUh9U2PlSO39s
+            - alvo_uid: AFItAEGK5rP83P
+              pontos_uids:
+              - uEapXa5ct3DXmG
+              - gEyv7D8VZejF3Z
+              escalada: Globo Curral
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - uEapXa5ct3DXmG
+              - gEyv7D8VZejF3Z
+            - alvo_uid: n9PNiJKi8gFIB2
+              pontos_uids:
+              - P4fOotfScSWjOh
+              - uCAeRYmTr5ZZvL
+              escalada: Manual
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - P4fOotfScSWjOh
+              - uCAeRYmTr5ZZvL
+            - alvo_uid: CdyNOL9Nn5yk6C
+              pontos_uids:
+              - HZuo0rxGlGCT8B
+              - XdKpeVtB6U5YxZ
+              escalada: Altas Horas
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - HZuo0rxGlGCT8B
+              - XdKpeVtB6U5YxZ
+          - caminho_imagem_mapa: imagens/grupo_regiao_3_setor_sessao_da_tarde_p1_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 964
+            pontos_de_interesse:
+            - uid: 4uHwlKzmMU9Ems
+              rotulo: '1'
+              circulo:
+                x: 266
+                y: 759
+                raio: 15
+              id: 4uHwlKzmMU9Ems
+              label: '1'
+            - uid: 2iH1RKsC5t6RcP
+              rotulo: '1'
+              circulo:
+                x: 208
+                y: 278
+                raio: 16
+              id: 2iH1RKsC5t6RcP
+              label: '1'
+            - uid: jSwg4YtfkZRL0F
+              rotulo: '2'
+              circulo:
+                x: 247
+                y: 642
+                raio: 15
+              id: jSwg4YtfkZRL0F
+              label: '2'
+            - uid: gP5oLEExIkfheV
+              rotulo: '2'
+              circulo:
+                x: 207
+                y: 239
+                raio: 16
+              id: gP5oLEExIkfheV
+              label: '2'
+            - uid: DzueAxgmcLkbPl
+              rotulo: '3'
+              circulo:
+                x: 420
+                y: 778
+                raio: 16
+              id: DzueAxgmcLkbPl
+              label: '3'
+            - uid: ttX6jjwtNhGACG
+              rotulo: '3'
+              circulo:
+                x: 206
+                y: 200
+                raio: 16
+              id: ttX6jjwtNhGACG
+              label: '3'
+            - uid: L0UOFvbJw81fzu
+              rotulo: '4'
+              circulo:
+                x: 266
+                y: 797
+                raio: 16
+              id: L0UOFvbJw81fzu
+              label: '4'
+            - uid: Si1R9VQWGy6wIq
+              rotulo: '4'
+              circulo:
+                x: 432
+                y: 249
+                raio: 16
+              id: Si1R9VQWGy6wIq
+              label: '4'
+            - uid: dUlNsjALyMGbkR
+              rotulo: '5'
+              circulo:
+                x: 207
+                y: 645
+                raio: 16
+              id: dUlNsjALyMGbkR
+              label: '5'
+            - uid: dVMWNueO2p4tm5
+              rotulo: '5'
+              circulo:
+                x: 431
+                y: 209
+                raio: 15
+              id: dVMWNueO2p4tm5
+              label: '5'
+            - uid: yXMJRnQWQpxIUc
+              rotulo: '6'
+              circulo:
+                x: 545
+                y: 730
+                raio: 15
+              id: yXMJRnQWQpxIUc
+              label: '6'
+            - uid: fqauTgXfjBNlzt
+              rotulo: '6'
+              circulo:
+                x: 431
+                y: 170
+                raio: 16
+              id: fqauTgXfjBNlzt
+              label: '6'
+            - uid: 1rnDQg1nVuDKu0
+              rotulo: '7'
+              circulo:
+                x: 546
+                y: 768
+                raio: 16
+              id: 1rnDQg1nVuDKu0
+              label: '7'
+            - uid: sa9sjaN9xtOuIH
+              rotulo: '7'
+              circulo:
+                x: 848
+                y: 183
+                raio: 15
+              id: sa9sjaN9xtOuIH
+              label: '7'
+            - uid: M8duzFhwCbKuVK
+              rotulo: '8'
+              circulo:
+                x: 421
+                y: 815
+                raio: 15
+              id: M8duzFhwCbKuVK
+              label: '8'
+            - uid: RnkPtRcEGCtRPR
+              rotulo: '8'
+              circulo:
+                x: 848
+                y: 145
+                raio: 16
+              id: RnkPtRcEGCtRPR
+              label: '8'
+            - uid: uXV5XAgHpiT7Kr
+              rotulo: '9'
+              circulo:
+                x: 421
+                y: 853
+                raio: 15
+              id: uXV5XAgHpiT7Kr
+              label: '9'
+            - uid: 1NnE9VV5Hm3iuo
+              rotulo: '9'
+              circulo:
+                x: 430
+                y: 131
+                raio: 15
+              id: 1NnE9VV5Hm3iuo
+              label: '9'
+            - uid: KGwVFyPhSPrFBZ
+              rotulo: '10'
+              circulo:
+                x: 546
+                y: 806
+                raio: 16
+              id: KGwVFyPhSPrFBZ
+              label: '10'
+            - uid: mnXGvpVVSxiD1C
+              rotulo: '10'
+              circulo:
+                x: 206
+                y: 162
+                raio: 16
+              id: mnXGvpVVSxiD1C
+              label: '10'
+            - uid: zud2pDc8F8hRbE
+              rotulo: '11'
+              circulo:
+                x: 421
+                y: 891
+                raio: 16
+              id: zud2pDc8F8hRbE
+              label: '11'
+            - uid: KP1FSRU3KtMGeS
+              rotulo: '11'
+              circulo:
+                x: 204
+                y: 124
+                raio: 16
+              id: KP1FSRU3KtMGeS
+              label: '11'
+            referencias:
+            - alvo_uid: fl7eowElB7hLF1
+              pontos_uids:
+              - yXMJRnQWQpxIUc
+              - fqauTgXfjBNlzt
+              escalada: Sessão da Tarde
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - yXMJRnQWQpxIUc
+              - fqauTgXfjBNlzt
+            - alvo_uid: 4ujH3wnbjh0RRk
+              pontos_uids:
+              - 1rnDQg1nVuDKu0
+              - sa9sjaN9xtOuIH
+              escalada: Vale a Pena Ver de Novo
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - 1rnDQg1nVuDKu0
+              - sa9sjaN9xtOuIH
+            - alvo_uid: NAVK7W0avZox4Y
+              pontos_uids:
+              - M8duzFhwCbKuVK
+              - RnkPtRcEGCtRPR
+              escalada: Vale a Pena Vir de Baixo
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - M8duzFhwCbKuVK
+              - RnkPtRcEGCtRPR
+            - alvo_uid: c4UKXDwTzKmGhb
+              pontos_uids:
+              - uXV5XAgHpiT7Kr
+              - 1NnE9VV5Hm3iuo
+              escalada: Chá da Tarde
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - uXV5XAgHpiT7Kr
+              - 1NnE9VV5Hm3iuo
+            - alvo_uid: MfZXzjT9Ty3s0U
+              pontos_uids:
+              - KGwVFyPhSPrFBZ
+              - mnXGvpVVSxiD1C
+              escalada: Analógico
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - KGwVFyPhSPrFBZ
+              - mnXGvpVVSxiD1C
+            - alvo_uid: f5LAJ8Z4FVs2ni
+              pontos_uids:
+              - zud2pDc8F8hRbE
+              - KP1FSRU3KtMGeS
+              escalada: Digital
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - zud2pDc8F8hRbE
+              - KP1FSRU3KtMGeS
+            - alvo_uid: n9PNiJKi8gFIB2
+              pontos_uids:
+              - 2iH1RKsC5t6RcP
+              - 4uHwlKzmMU9Ems
+              escalada: Manual
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - 2iH1RKsC5t6RcP
+              - 4uHwlKzmMU9Ems
+            - alvo_uid: CdyNOL9Nn5yk6C
+              pontos_uids:
+              - jSwg4YtfkZRL0F
+              - gP5oLEExIkfheV
+              escalada: Altas Horas
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - jSwg4YtfkZRL0F
+              - gP5oLEExIkfheV
+            - alvo_uid: AFItAEGK5rP83P
+              pontos_uids:
+              - DzueAxgmcLkbPl
+              - ttX6jjwtNhGACG
+              escalada: Globo Curral
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - DzueAxgmcLkbPl
+              - ttX6jjwtNhGACG
+            - alvo_uid: hVshsl6bGvwqj8
+              pontos_uids:
+              - L0UOFvbJw81fzu
+              - Si1R9VQWGy6wIq
+              escalada: Esporte Espetacular
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - L0UOFvbJw81fzu
+              - Si1R9VQWGy6wIq
+            - alvo_uid: QFezsyxdlQ9xCF
+              pontos_uids:
+              - dUlNsjALyMGbkR
+              - dVMWNueO2p4tm5
+              escalada: Espetacular
+              setor: Setor Sessão da Tarde
+              grupo: Região 3
+              ids:
+              - dUlNsjALyMGbkR
+              - dVMWNueO2p4tm5
+          escaladas:
+          - uid: WKNlsakHnhHdDv
+            boulder:
+              nome: Super Cine
+              dificuldade: V7
+          - uid: QFezsyxdlQ9xCF
+            boulder:
+              nome: Espetacular
+              dificuldade: V8_BARRA_V9
+          - uid: N70nFLcNm5gg4u
+            boulder:
+              nome: Extra
+              dificuldade: V10
+          - uid: H5Ggm2Qvt5aJ4n
+            boulder:
+              nome: Manchete
+              dificuldade: V9
+          - uid: hVshsl6bGvwqj8
+            boulder:
+              nome: Esporte Espetacular
+              dificuldade: V10_BARRA_V11
+          - uid: dZV2EeKuTYq8ab
+            boulder:
+              nome: Fantástico Mundo dos Diamantes
+              dificuldade: V11
+          - uid: AFItAEGK5rP83P
+            boulder:
+              nome: Globo Curral
+              dificuldade: V5
+              descricao: Saída em uma pequena pinça de mão esquerda e um reglete raso
+                de mão direita (assim como o Chá da Tarde) e escala pelo teto até
+                entrar no Altas Horas.
+          - uid: n9PNiJKi8gFIB2
+            boulder:
+              nome: Manual
+              dificuldade: V8
+          - uid: CdyNOL9Nn5yk6C
+            boulder:
+              nome: Altas Horas
+              dificuldade: V3
+          - uid: zJzRFzwztzV9gZ
+            boulder:
+              nome: Super Sinistro
+              dificuldade: V8_BARRA_V9
+          - uid: F4vaXwWRnpveuC
+            boulder:
+              nome: Fantástico
+              dificuldade: V10
+          - uid: fl7eowElB7hLF1
+            boulder:
+              nome: Sessão da Tarde
+              dificuldade: V5
+              descricao: Mão esquerda no batente central dessa face do bloco e mão
+                direita em outro batente mais à direita, seguindo em linha reta pelo
+                sistema de agarras logo acima.
+          - uid: 4ujH3wnbjh0RRk
+            boulder:
+              nome: Vale a Pena Ver de Novo
+              dificuldade: V4_BARRA_V5
+              descricao: Mesma saída do Sessão da Tarde, mudando a trajetória para
+                a direita após dominar a pinça. A parte final do boulder segue para
+                a direita por "cracas" na face positiva, cuidado com agarras frágeis.
+          - uid: NAVK7W0avZox4Y
+            boulder:
+              nome: Vale a Pena Vir de Baixo
+              dificuldade: V6_BARRA_V7
+              descricao: Extensão do Vale a Pena Ver de Novo. Mesma saída do Chá da
+                Tarde.
+          - uid: c4UKXDwTzKmGhb
+            boulder:
+              nome: Chá da Tarde
+              dificuldade: V7
+              descricao: Extensão do Sessão da Tarde. Saída em uma pequena pinça de
+                mão esquerda e um reglete raso de mão direita.
+          - uid: MfZXzjT9Ty3s0U
+            boulder:
+              nome: Analógico
+              dificuldade: V8_BARRA_V9
+              descricao: Extensão do Vale a Pena Ver de Novo. Mesma saída do Chá da
+                Tarde.
+          - uid: f5LAJ8Z4FVs2ni
+            boulder:
+              nome: Digital
+              dificuldade: V9_BARRA_V10
+              descricao: Extensão do Analógico.
+          descricao: |-
+            ## Região 3
+
+            O bloco Sessão da Tarde é um dos mais densos em linhas, com agarras variadas e muita técnica.
+          precomputados:
+            total_escaladas: 17
+            total_boulders: 17
+      - conteudo:
+          uid: kocXBrYzeYHO7c
+          nome: Setor Que Raio de Reglete
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_3_setor_que_raio_de_reglete_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1120
+            pontos_de_interesse:
+            - uid: HbJKfIbnZw0ypO
+              rotulo: '1'
+              circulo:
+                x: 561
+                y: 626
+                raio: 15
+              id: HbJKfIbnZw0ypO
+              label: '1'
+            - uid: pbTdQPqzYIFYRp
+              rotulo: '1'
+              circulo:
+                x: 513
+                y: 15
+                raio: 16
+              id: pbTdQPqzYIFYRp
+              label: '1'
+            - uid: CqsnabI1AgjAX0
+              rotulo: '2'
+              circulo:
+                x: 945
+                y: 749
+                raio: 16
+              id: CqsnabI1AgjAX0
+              label: '2'
+            - uid: KYyvlUUgxXRMBE
+              rotulo: '2'
+              circulo:
+                x: 850
+                y: 368
+                raio: 16
+              id: KYyvlUUgxXRMBE
+              label: '2'
+            referencias:
+            - alvo_uid: GNuxkMQR6wF5Cs
+              pontos_uids:
+              - HbJKfIbnZw0ypO
+              - pbTdQPqzYIFYRp
+              escalada: Calça Nova
+              setor: Setor Que Raio de Reglete
+              grupo: Região 3
+              ids:
+              - HbJKfIbnZw0ypO
+              - pbTdQPqzYIFYRp
+            - alvo_uid: 9EZmaxfjdE6Kaw
+              pontos_uids:
+              - CqsnabI1AgjAX0
+              - KYyvlUUgxXRMBE
+              escalada: Que Raio de Reglete
+              setor: Setor Que Raio de Reglete
+              grupo: Região 3
+              ids:
+              - CqsnabI1AgjAX0
+              - KYyvlUUgxXRMBE
+          escaladas:
+          - uid: GNuxkMQR6wF5Cs
+            boulder:
+              nome: Calça Nova
+              dificuldade: V2
+          - uid: 9EZmaxfjdE6Kaw
+            boulder:
+              nome: Que Raio de Reglete
+              dificuldade: V3
+          descricao: '## Região 3'
+          precomputados:
+            total_escaladas: 2
+            total_boulders: 2
+      - conteudo:
+          uid: yNhPe35ksda8iX
+          nome: Setor Iceberg
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_3_setor_iceberg_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1183
+            pontos_de_interesse:
+            - uid: aTxzRj0I7AyF3o
+              rotulo: '1'
+              circulo:
+                x: 719
+                y: 960
+                raio: 16
+              id: aTxzRj0I7AyF3o
+              label: '1'
+            - uid: l2Ioa7iPBtcpzn
+              rotulo: '1'
+              circulo:
+                x: 722
+                y: 265
+                raio: 15
+              id: l2Ioa7iPBtcpzn
+              label: '1'
+            - uid: 0tAFnSPXnQS08g
+              rotulo: '2'
+              circulo:
+                x: 690
+                y: 565
+                raio: 16
+              id: 0tAFnSPXnQS08g
+              label: '2'
+            - uid: nlvU6pDEosgXXv
+              rotulo: '2'
+              circulo:
+                x: 723
+                y: 226
+                raio: 15
+              id: nlvU6pDEosgXXv
+              label: '2'
+            referencias:
+            - alvo_uid: 0ZJHKqXRbUlOjc
+              pontos_uids:
+              - aTxzRj0I7AyF3o
+              - l2Ioa7iPBtcpzn
+              escalada: Iceberg
+              setor: Setor Iceberg
+              grupo: Região 3
+              ids:
+              - aTxzRj0I7AyF3o
+              - l2Ioa7iPBtcpzn
+            - alvo_uid: oykcpaunaVXwVW
+              pontos_uids:
+              - 0tAFnSPXnQS08g
+              - nlvU6pDEosgXXv
+              escalada: Frigobar
+              setor: Setor Iceberg
+              grupo: Região 3
+              ids:
+              - 0tAFnSPXnQS08g
+              - nlvU6pDEosgXXv
+          escaladas:
+          - uid: 0ZJHKqXRbUlOjc
+            boulder:
+              nome: Iceberg
+              dificuldade: V11
+              descricao: Saída baixa na extrema direita do bloco e segue por movimentos
+                exigentes de compressão (morfo).
+          - uid: oykcpaunaVXwVW
+            boulder:
+              nome: Frigobar
+              dificuldade: V5
+              descricao: Saída em pé do iceberg, utilizando mão esquerda na aresta
+                e mão direita no abaulado alto mais à direita.
+          descricao: '## Região 3'
+          precomputados:
+            total_escaladas: 2
+            total_boulders: 2
+      - conteudo:
+          uid: ba9j4ZNGXk0wIe
+          nome: Setor Silicose
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_3_setor_silicose_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1168
+            pontos_de_interesse:
+            - uid: 3HEFVpk8SyHFzl
+              rotulo: '1'
+              circulo:
+                x: 109
+                y: 932
+                raio: 16
+              id: 3HEFVpk8SyHFzl
+              label: '1'
+            - uid: WXH9d1HRxrk4hz
+              rotulo: '1'
+              circulo:
+                x: 400
+                y: 16
+                raio: 16
+              id: WXH9d1HRxrk4hz
+              label: '1'
+            - uid: 0ei8UjG7OnCiH0
+              rotulo: '2'
+              circulo:
+                x: 972
+                y: 995
+                raio: 16
+              id: 0ei8UjG7OnCiH0
+              label: '2'
+            - uid: 8eSdYUQzq7cWWt
+              rotulo: '2'
+              circulo:
+                x: 524
+                y: 33
+                raio: 16
+              id: 8eSdYUQzq7cWWt
+              label: '2'
+            referencias:
+            - alvo_uid: xFaEkzp5CRrfy7
+              pontos_uids:
+              - 3HEFVpk8SyHFzl
+              - WXH9d1HRxrk4hz
+              escalada: Silicato
+              setor: Setor Silicose
+              grupo: Região 3
+              ids:
+              - 3HEFVpk8SyHFzl
+              - WXH9d1HRxrk4hz
+            - alvo_uid: 2ssOqtmabcVQ3z
+              pontos_uids:
+              - 0ei8UjG7OnCiH0
+              - 8eSdYUQzq7cWWt
+              escalada: Silicose
+              setor: Setor Silicose
+              grupo: Região 3
+              ids:
+              - 0ei8UjG7OnCiH0
+              - 8eSdYUQzq7cWWt
+          escaladas:
+          - uid: xFaEkzp5CRrfy7
+            boulder:
+              nome: Silicato
+              dificuldade: V2
+          - uid: 2ssOqtmabcVQ3z
+            boulder:
+              nome: Silicose
+              dificuldade: V7
+          descricao: '## Região 3'
+          precomputados:
+            total_escaladas: 2
+            total_boulders: 2
+      descricao: A Região 3 apresenta blocos com graduações variadas, incluindo o
+        setor Iceberg e Silicose.
+      precomputados:
+        total_escaladas: 25
+        total_boulders: 25
+- grupo:
+    conteudo:
+      uid: 5HcZp5MuQIGxmc
+      nome: Região 4
+      setores:
+      - conteudo:
+          uid: 5ydIQT3aRXRDbx
+          nome: Setor Navio Pirata
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_4_setor_navio_pirata_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1097
+            pontos_de_interesse:
+            - uid: MOtPR1yrBK5bJ3
+              rotulo: '1'
+              circulo:
+                x: 540
+                y: 703
+                raio: 15
+              id: MOtPR1yrBK5bJ3
+              label: '1'
+            - uid: 5fhyYVebBpOzrE
+              rotulo: '1'
+              circulo:
+                x: 600
+                y: 174
+                raio: 15
+              id: 5fhyYVebBpOzrE
+              label: '1'
+            - uid: UWXUQ6AEeow7wF
+              rotulo: '2'
+              circulo:
+                x: 842
+                y: 858
+                raio: 15
+              id: UWXUQ6AEeow7wF
+              label: '2'
+            - uid: USiYEGAtnD7j4V
+              rotulo: '2'
+              circulo:
+                x: 600
+                y: 136
+                raio: 15
+              id: USiYEGAtnD7j4V
+              label: '2'
+            - uid: ggmN9DRFXgqBw8
+              rotulo: '3'
+              circulo:
+                x: 842
+                y: 894
+                raio: 15
+              id: ggmN9DRFXgqBw8
+              label: '3'
+            - uid: su3SWcwm21EDFt
+              rotulo: '3'
+              circulo:
+                x: 854
+                y: 342
+                raio: 15
+              id: su3SWcwm21EDFt
+              label: '3'
+            referencias:
+            - alvo_uid: Zrdafq2MWx4mLr
+              pontos_uids:
+              - MOtPR1yrBK5bJ3
+              - 5fhyYVebBpOzrE
+              escalada: Navio Pirata
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - MOtPR1yrBK5bJ3
+              - 5fhyYVebBpOzrE
+            - alvo_uid: AsJv46fRHeEiOw
+              pontos_uids:
+              - UWXUQ6AEeow7wF
+              - USiYEGAtnD7j4V
+              escalada: Invasão do Navio Pirata
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - UWXUQ6AEeow7wF
+              - USiYEGAtnD7j4V
+            - alvo_uid: 0kfZmDOpFIsqLt
+              pontos_uids:
+              - ggmN9DRFXgqBw8
+              - su3SWcwm21EDFt
+              escalada: Capitão Gancho
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - ggmN9DRFXgqBw8
+              - su3SWcwm21EDFt
+          - caminho_imagem_mapa: imagens/grupo_regiao_4_setor_navio_pirata_p1_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1080
+            pontos_de_interesse:
+            - uid: rodJMDToY2B45f
+              rotulo: '1'
+              circulo:
+                x: 321
+                y: 849
+                raio: 15
+              id: rodJMDToY2B45f
+              label: '1'
+            - uid: kCH6HvlSXTeB1j
+              rotulo: '1'
+              circulo:
+                x: 266
+                y: 633
+                raio: 15
+              id: kCH6HvlSXTeB1j
+              label: '1'
+            - uid: 5YNfIyEnxmV0u5
+              rotulo: '2'
+              circulo:
+                x: 320
+                y: 887
+                raio: 15
+              id: 5YNfIyEnxmV0u5
+              label: '2'
+            - uid: Lgp6Bs7lpiluka
+              rotulo: '2'
+              circulo:
+                x: 387
+                y: 450
+                raio: 15
+              id: Lgp6Bs7lpiluka
+              label: '2'
+            - uid: ZOGUfTD8CED01f
+              rotulo: '3'
+              circulo:
+                x: 320
+                y: 925
+                raio: 15
+              id: ZOGUfTD8CED01f
+              label: '3'
+            - uid: WbiUPCEfOuUneC
+              rotulo: '3'
+              circulo:
+                x: 636
+                y: 218
+                raio: 15
+              id: WbiUPCEfOuUneC
+              label: '3'
+            - uid: VyJU2shyIzdTHQ
+              rotulo: '4'
+              circulo:
+                x: 923
+                y: 902
+                raio: 15
+              id: VyJU2shyIzdTHQ
+              label: '4'
+            - uid: o3jzUFrU6bSiUd
+              rotulo: '4'
+              circulo:
+                x: 1011
+                y: 268
+                raio: 15
+              id: o3jzUFrU6bSiUd
+              label: '4'
+            referencias:
+            - alvo_uid: tos0NQrLMGzBI5
+              pontos_uids:
+              - rodJMDToY2B45f
+              - kCH6HvlSXTeB1j
+              escalada: Serra a Vista
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - rodJMDToY2B45f
+              - kCH6HvlSXTeB1j
+            - alvo_uid: ifuNPgrIWqT201
+              pontos_uids:
+              - 5YNfIyEnxmV0u5
+              - Lgp6Bs7lpiluka
+              escalada: Tapa Olho
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - 5YNfIyEnxmV0u5
+              - Lgp6Bs7lpiluka
+            - alvo_uid: QbPlUqsgxNarKC
+              pontos_uids:
+              - ZOGUfTD8CED01f
+              - WbiUPCEfOuUneC
+              escalada: A Estibordo
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - ZOGUfTD8CED01f
+              - WbiUPCEfOuUneC
+            - alvo_uid: ir5OtnNkOyaKSD
+              pontos_uids:
+              - VyJU2shyIzdTHQ
+              - o3jzUFrU6bSiUd
+              escalada: Proa
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - VyJU2shyIzdTHQ
+              - o3jzUFrU6bSiUd
+          - caminho_imagem_mapa: imagens/grupo_regiao_4_setor_navio_pirata_p2_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1155
+            pontos_de_interesse:
+            - uid: vbzeRpXjtvrnsZ
+              rotulo: '1'
+              circulo:
+                x: 756
+                y: 995
+                raio: 16
+              id: vbzeRpXjtvrnsZ
+              label: '1'
+            - uid: 1xaRyOGXoRKRa5
+              rotulo: '1'
+              circulo:
+                x: 569
+                y: 282
+                raio: 16
+              id: 1xaRyOGXoRKRa5
+              label: '1'
+            - uid: iKvfh7BHTMKRUS
+              rotulo: '2'
+              circulo:
+                x: 142
+                y: 810
+                raio: 16
+              id: iKvfh7BHTMKRUS
+              label: '2'
+            - uid: f25l1XnjsK9Re0
+              rotulo: '2'
+              circulo:
+                x: 349
+                y: 609
+                raio: 16
+              id: f25l1XnjsK9Re0
+              label: '2'
+            referencias:
+            - alvo_uid: gQyllL3QUJ5Xmw
+              pontos_uids:
+              - vbzeRpXjtvrnsZ
+              - 1xaRyOGXoRKRa5
+              escalada: Papagaio de Pirata
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - vbzeRpXjtvrnsZ
+              - 1xaRyOGXoRKRa5
+            - alvo_uid: v7scNKK9FwtoOQ
+              pontos_uids:
+              - iKvfh7BHTMKRUS
+              - f25l1XnjsK9Re0
+              escalada: Desce a Serra
+              setor: Setor Navio Pirata
+              grupo: Região 4
+              ids:
+              - iKvfh7BHTMKRUS
+              - f25l1XnjsK9Re0
+          escaladas:
+          - uid: Zrdafq2MWx4mLr
+            boulder:
+              nome: Navio Pirata
+              dificuldade: V0_BARRA_V1
+          - uid: AsJv46fRHeEiOw
+            boulder:
+              nome: Invasão do Navio Pirata
+              dificuldade: V1_BARRA_V2
+          - uid: 0kfZmDOpFIsqLt
+            boulder:
+              nome: Capitão Gancho
+              dificuldade: V2
+          - uid: tos0NQrLMGzBI5
+            boulder:
+              nome: Serra a Vista
+              dificuldade: V1_BARRA_V2
+          - uid: ifuNPgrIWqT201
+            boulder:
+              nome: Tapa Olho
+              dificuldade: V2_BARRA_V3
+          - uid: QbPlUqsgxNarKC
+            boulder:
+              nome: A Estibordo
+              dificuldade: V3_BARRA_V4
+          - uid: ir5OtnNkOyaKSD
+            boulder:
+              nome: Proa
+              dificuldade: V1
+          - uid: gQyllL3QUJ5Xmw
+            boulder:
+              nome: Papagaio de Pirata
+              dificuldade: V2
+          - uid: v7scNKK9FwtoOQ
+            boulder:
+              nome: Desce a Serra
+              dificuldade: V3
+          descricao: |-
+            ## Região 4
+
+            O bloco Navio Pirata é um grande bloco com diversas linhas em várias faces.
+          precomputados:
+            total_escaladas: 9
+            total_boulders: 9
+      - conteudo:
+          uid: IAHAxZrL76iUE6
+          nome: Setor Pfizer
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_4_setor_pfizer_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 931
+            pontos_de_interesse:
+            - uid: apNSMIgishCvMq
+              rotulo: '1'
+              circulo:
+                x: 326
+                y: 594
+                raio: 15
+              id: apNSMIgishCvMq
+              label: '1'
+            - uid: 5gQj5KhOYHaSBF
+              rotulo: '1'
+              circulo:
+                x: 275
+                y: 278
+                raio: 15
+              id: 5gQj5KhOYHaSBF
+              label: '1'
+            - uid: CsABZulQmaQRpe
+              rotulo: '2'
+              circulo:
+                x: 547
+                y: 603
+                raio: 15
+              id: CsABZulQmaQRpe
+              label: '2'
+            - uid: l4ykhFIaWNX54F
+              rotulo: '2'
+              circulo:
+                x: 552
+                y: 292
+                raio: 15
+              id: l4ykhFIaWNX54F
+              label: '2'
+            - uid: QSWAmHvy0qHThf
+              rotulo: '3'
+              circulo:
+                x: 889
+                y: 624
+                raio: 15
+              id: QSWAmHvy0qHThf
+              label: '3'
+            - uid: dmYu0AMgtk1BAx
+              rotulo: '3'
+              circulo:
+                x: 872
+                y: 218
+                raio: 15
+              id: dmYu0AMgtk1BAx
+              label: '3'
+            referencias:
+            - alvo_uid: Q6EsorjUeI753p
+              pontos_uids:
+              - apNSMIgishCvMq
+              - 5gQj5KhOYHaSBF
+              escalada: Pfizer
+              setor: Setor Pfizer
+              grupo: Região 4
+              ids:
+              - apNSMIgishCvMq
+              - 5gQj5KhOYHaSBF
+            - alvo_uid: HYYJC6Mu8XFxbg
+              pontos_uids:
+              - CsABZulQmaQRpe
+              - l4ykhFIaWNX54F
+              escalada: Barriga Branca
+              setor: Setor Pfizer
+              grupo: Região 4
+              ids:
+              - CsABZulQmaQRpe
+              - l4ykhFIaWNX54F
+            - alvo_uid: ZqpDDGeu7k74Sm
+              pontos_uids:
+              - QSWAmHvy0qHThf
+              - dmYu0AMgtk1BAx
+              escalada: Rosa
+              setor: Setor Pfizer
+              grupo: Região 4
+              ids:
+              - QSWAmHvy0qHThf
+              - dmYu0AMgtk1BAx
+          escaladas:
+          - uid: Q6EsorjUeI753p
+            boulder:
+              nome: Pfizer
+              dificuldade: V4
+          - uid: HYYJC6Mu8XFxbg
+            boulder:
+              nome: Barriga Branca
+              dificuldade: V1
+          - uid: ZqpDDGeu7k74Sm
+            boulder:
+              nome: Rosa
+              dificuldade: V0
+          descricao: '## Região 4'
+          precomputados:
+            total_escaladas: 3
+            total_boulders: 3
+      - conteudo:
+          uid: ZvxbNlHWswULYG
+          nome: Setor Pedra na Canela
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_4_setor_pedra_na_canela_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1014
+            pontos_de_interesse:
+            - uid: 7GB7sxRMoo6296
+              rotulo: '1'
+              circulo:
+                x: 211
+                y: 824
+                raio: 15
+              id: 7GB7sxRMoo6296
+              label: '1'
+            - uid: IIPPq7axJlZGcK
+              rotulo: '1'
+              circulo:
+                x: 560
+                y: 861
+                raio: 15
+              id: IIPPq7axJlZGcK
+              label: '1'
+            - uid: cLU6nOsC5K7jQt
+              rotulo: '2'
+              circulo:
+                x: 77
+                y: 712
+                raio: 15
+              id: cLU6nOsC5K7jQt
+              label: '2'
+            - uid: w9JlkWo6gmhile
+              rotulo: '2'
+              circulo:
+                x: 559
+                y: 899
+                raio: 15
+              id: w9JlkWo6gmhile
+              label: '2'
+            - uid: ucshAPjqiuwza4
+              rotulo: '3'
+              circulo:
+                x: 173
+                y: 819
+                raio: 15
+              id: ucshAPjqiuwza4
+              label: '3'
+            - uid: iTUstOCKe4dXpP
+              rotulo: '3'
+              circulo:
+                x: 714
+                y: 846
+                raio: 15
+              id: iTUstOCKe4dXpP
+              label: '3'
+            - uid: aZYXQgUgNNWrGq
+              rotulo: '4'
+              circulo:
+                x: 77
+                y: 674
+                raio: 15
+              id: aZYXQgUgNNWrGq
+              label: '4'
+            - uid: nz8IjTQUrSe2gj
+              rotulo: '4'
+              circulo:
+                x: 715
+                y: 886
+                raio: 15
+              id: nz8IjTQUrSe2gj
+              label: '4'
+            - uid: Gia1TCQHxIpvIe
+              rotulo: '5'
+              circulo:
+                x: 805
+                y: 805
+                raio: 15
+              id: Gia1TCQHxIpvIe
+              label: '5'
+            - uid: OqNaNMAsEYfd56
+              rotulo: '5'
+              circulo:
+                x: 1005
+                y: 187
+                raio: 16
+              id: OqNaNMAsEYfd56
+              label: '5'
+            referencias:
+            - alvo_uid: 8WUoNKOBJXM8mu
+              pontos_uids:
+              - 7GB7sxRMoo6296
+              - IIPPq7axJlZGcK
+              escalada: Pedra na Canela
+              setor: Setor Pedra na Canela
+              grupo: Região 4
+              ids:
+              - 7GB7sxRMoo6296
+              - IIPPq7axJlZGcK
+            - alvo_uid: V2ymkQzSZw77se
+              pontos_uids:
+              - cLU6nOsC5K7jQt
+              - w9JlkWo6gmhile
+              escalada: Sobe a Serra
+              setor: Setor Pedra na Canela
+              grupo: Região 4
+              ids:
+              - cLU6nOsC5K7jQt
+              - w9JlkWo6gmhile
+            - alvo_uid: aFLz4Xz6W0UJcn
+              pontos_uids:
+              - ucshAPjqiuwza4
+              - iTUstOCKe4dXpP
+              escalada: Pedra na Canela Ext
+              setor: Setor Pedra na Canela
+              grupo: Região 4
+              ids:
+              - ucshAPjqiuwza4
+              - iTUstOCKe4dXpP
+            - alvo_uid: wZ4UCXXIN3lfaD
+              pontos_uids:
+              - aZYXQgUgNNWrGq
+              - nz8IjTQUrSe2gj
+              escalada: Sobe a Serra Ext
+              setor: Setor Pedra na Canela
+              grupo: Região 4
+              ids:
+              - aZYXQgUgNNWrGq
+              - nz8IjTQUrSe2gj
+            - alvo_uid: NpqSSLTZjkrxIs
+              pontos_uids:
+              - Gia1TCQHxIpvIe
+              - OqNaNMAsEYfd56
+              escalada: Ofurô
+              setor: Setor Pedra na Canela
+              grupo: Região 4
+              ids:
+              - Gia1TCQHxIpvIe
+              - OqNaNMAsEYfd56
+          escaladas:
+          - uid: 8WUoNKOBJXM8mu
+            boulder:
+              nome: Pedra na Canela
+              dificuldade: V4
+          - uid: V2ymkQzSZw77se
+            boulder:
+              nome: Sobe a Serra
+              dificuldade: V5
+          - uid: aFLz4Xz6W0UJcn
+            boulder:
+              nome: Pedra na Canela Ext
+              dificuldade: V5
+          - uid: wZ4UCXXIN3lfaD
+            boulder:
+              nome: Sobe a Serra Ext
+              dificuldade: V5_BARRA_V6
+          - uid: NpqSSLTZjkrxIs
+            boulder:
+              nome: Ofurô
+              dificuldade: V7_BARRA_V8
+          descricao: '## Região 4'
+          precomputados:
+            total_escaladas: 5
+            total_boulders: 5
+      - conteudo:
+          uid: QosMO7Nv63wvuo
+          nome: Setor Piseiro
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_4_setor_piseiro_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1082
+            pontos_de_interesse:
+            - uid: vhp72vIYVpVvZc
+              rotulo: '1'
+              circulo:
+                x: 555
+                y: 726
+                raio: 15
+              id: vhp72vIYVpVvZc
+              label: '1'
+            - uid: JdpV5y6tSph8rA
+              rotulo: '1'
+              circulo:
+                x: 602
+                y: 246
+                raio: 16
+              id: JdpV5y6tSph8rA
+              label: '1'
+            - uid: xoHMHkCuLJFSLX
+              rotulo: '2'
+              circulo:
+                x: 553
+                y: 762
+                raio: 16
+              id: xoHMHkCuLJFSLX
+              label: '2'
+            - uid: 2jox6l5PEgUHPF
+              rotulo: '2'
+              circulo:
+                x: 725
+                y: 315
+                raio: 15
+              id: 2jox6l5PEgUHPF
+              label: '2'
+            - uid: h5Xxh1ZaqekkOR
+              rotulo: '3'
+              circulo:
+                x: 863
+                y: 909
+                raio: 15
+              id: h5Xxh1ZaqekkOR
+              label: '3'
+            - uid: zJAcH5bbmKuJBa
+              rotulo: '3'
+              circulo:
+                x: 725
+                y: 277
+                raio: 15
+              id: zJAcH5bbmKuJBa
+              label: '3'
+            referencias:
+            - alvo_uid: SajkhpSFBYayr8
+              pontos_uids:
+              - vhp72vIYVpVvZc
+              - JdpV5y6tSph8rA
+              escalada: Maozeiro
+              setor: Setor Piseiro
+              grupo: Região 4
+              ids:
+              - vhp72vIYVpVvZc
+              - JdpV5y6tSph8rA
+            - alvo_uid: y3ZtuNKJdPoDP8
+              pontos_uids:
+              - xoHMHkCuLJFSLX
+              - 2jox6l5PEgUHPF
+              escalada: Piseiro
+              setor: Setor Piseiro
+              grupo: Região 4
+              ids:
+              - xoHMHkCuLJFSLX
+              - 2jox6l5PEgUHPF
+            - alvo_uid: 3biEqLOb4DyBMU
+              pontos_uids:
+              - h5Xxh1ZaqekkOR
+              - zJAcH5bbmKuJBa
+              escalada: Expresso 22
+              setor: Setor Piseiro
+              grupo: Região 4
+              ids:
+              - h5Xxh1ZaqekkOR
+              - zJAcH5bbmKuJBa
+          escaladas:
+          - uid: SajkhpSFBYayr8
+            boulder:
+              nome: Maozeiro
+              dificuldade: V7
+          - uid: y3ZtuNKJdPoDP8
+            boulder:
+              nome: Piseiro
+              dificuldade: V4
+          - uid: 3biEqLOb4DyBMU
+            boulder:
+              nome: Expresso 22
+              dificuldade: V0
+          descricao: '## Região 4'
+          precomputados:
+            total_escaladas: 3
+            total_boulders: 3
+      - conteudo:
+          uid: QPwyD0n8ZTjbOT
+          nome: Setor Raizeiro
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_4_setor_raizeiro_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 1098
+            pontos_de_interesse:
+            - uid: uGfyAL8x9W7YMy
+              rotulo: '1'
+              circulo:
+                x: 50
+                y: 514
+                raio: 16
+              id: uGfyAL8x9W7YMy
+              label: '1'
+            - uid: 8GpiOq6bttOpAO
+              rotulo: '1'
+              circulo:
+                x: 149
+                y: 184
+                raio: 15
+              id: 8GpiOq6bttOpAO
+              label: '1'
+            - uid: piBL3JatwKAjAa
+              rotulo: '2'
+              circulo:
+                x: 867
+                y: 975
+                raio: 15
+              id: piBL3JatwKAjAa
+              label: '2'
+            - uid: GbM4gArhNiRBct
+              rotulo: '2'
+              circulo:
+                x: 149
+                y: 145
+                raio: 15
+              id: GbM4gArhNiRBct
+              label: '2'
+            - uid: 9Df0RHkYiY0g6p
+              rotulo: '3'
+              circulo:
+                x: 867
+                y: 1012
+                raio: 15
+              id: 9Df0RHkYiY0g6p
+              label: '3'
+            - uid: EnhjZ7XHnTa0zi
+              rotulo: '3'
+              circulo:
+                x: 844
+                y: 300
+                raio: 16
+              id: EnhjZ7XHnTa0zi
+              label: '3'
+            - uid: y1w0Hib7yrWOYN
+              rotulo: '4'
+              circulo:
+                x: 866
+                y: 1048
+                raio: 15
+              id: y1w0Hib7yrWOYN
+              label: '4'
+            - uid: GeIthj8OfY1YfY
+              rotulo: '4'
+              circulo:
+                x: 1072
+                y: 468
+                raio: 15
+              id: GeIthj8OfY1YfY
+              label: '4'
+            referencias:
+            - alvo_uid: 6KQGsiZ70565Iu
+              pontos_uids:
+              - uGfyAL8x9W7YMy
+              - 8GpiOq6bttOpAO
+              escalada: Parteira
+              setor: Setor Raizeiro
+              grupo: Região 4
+              ids:
+              - uGfyAL8x9W7YMy
+              - 8GpiOq6bttOpAO
+            - alvo_uid: LMPYtDByz0ZOwL
+              pontos_uids:
+              - piBL3JatwKAjAa
+              - GbM4gArhNiRBct
+              escalada: Curandeira
+              setor: Setor Raizeiro
+              grupo: Região 4
+              ids:
+              - piBL3JatwKAjAa
+              - GbM4gArhNiRBct
+            - alvo_uid: ryJqk3tXuc71vB
+              pontos_uids:
+              - 9Df0RHkYiY0g6p
+              - EnhjZ7XHnTa0zi
+              escalada: Raizeiro
+              setor: Setor Raizeiro
+              grupo: Região 4
+              ids:
+              - 9Df0RHkYiY0g6p
+              - EnhjZ7XHnTa0zi
+            - alvo_uid: TUL1O3mMYHJfzm
+              pontos_uids:
+              - y1w0Hib7yrWOYN
+              - GeIthj8OfY1YfY
+              escalada: Garrafada
+              setor: Setor Raizeiro
+              grupo: Região 4
+              ids:
+              - y1w0Hib7yrWOYN
+              - GeIthj8OfY1YfY
+          escaladas:
+          - uid: 6KQGsiZ70565Iu
+            boulder:
+              nome: Parteira
+              dificuldade: V3_BARRA_V4
+          - uid: LMPYtDByz0ZOwL
+            boulder:
+              nome: Curandeira
+              dificuldade: V6_BARRA_V7
+          - uid: ryJqk3tXuc71vB
+            boulder:
+              nome: Raizeiro
+              dificuldade: V4
+          - uid: TUL1O3mMYHJfzm
+            boulder:
+              nome: Garrafada
+              dificuldade: V3
+          descricao: '## Região 4'
+          precomputados:
+            total_escaladas: 4
+            total_boulders: 4
+      - conteudo:
+          uid: QqZiA2ythU83BC
+          nome: Setor Tijuco Preto
+          mapas:
+          - caminho_imagem_mapa: imagens/grupo_regiao_4_setor_tijuco_preto_p0_i0.webp
+            largura_mapa: 1240
+            altura_mapa: 921
+            pontos_de_interesse:
+            - uid: gKzGP2jdd9cZaC
+              rotulo: '1'
+              circulo:
+                x: 962
+                y: 722
+                raio: 17
+              id: gKzGP2jdd9cZaC
+              label: '1'
+            - uid: ybdwiQ4BJx9Pfw
+              rotulo: '1'
+              circulo:
+                x: 931
+                y: 439
+                raio: 17
+              id: ybdwiQ4BJx9Pfw
+              label: '1'
+            - uid: IYmsKivphX8pnM
+              rotulo: '2'
+              circulo:
+                x: 705
+                y: 746
+                raio: 17
+              id: IYmsKivphX8pnM
+              label: '2'
+            - uid: s77DGXL0GoMvec
+              rotulo: '2'
+              circulo:
+                x: 931
+                y: 397
+                raio: 17
+              id: s77DGXL0GoMvec
+              label: '2'
+            - uid: tiCuRqTZs1YhFs
+              rotulo: '3'
+              circulo:
+                x: 705
+                y: 786
+                raio: 18
+              id: tiCuRqTZs1YhFs
+              label: '3'
+            - uid: PvcBDpmNzl5j97
+              rotulo: '3'
+              circulo:
+                x: 685
+                y: 203
+                raio: 17
+              id: PvcBDpmNzl5j97
+              label: '3'
+            - uid: CKBfPZeVv8LtZD
+              rotulo: '4'
+              circulo:
+                x: 227
+                y: 864
+                raio: 17
+              id: CKBfPZeVv8LtZD
+              label: '4'
+            - uid: 420IrvUnKWyDA6
+              rotulo: '4'
+              circulo:
+                x: 414
+                y: 115
+                raio: 17
+              id: 420IrvUnKWyDA6
+              label: '4'
+            referencias:
+            - alvo_uid: DkZiFLYJSYJACi
+              pontos_uids:
+              - gKzGP2jdd9cZaC
+              - ybdwiQ4BJx9Pfw
+              escalada: Tijuco Preto
+              setor: Setor Tijuco Preto
+              grupo: Região 4
+              ids:
+              - gKzGP2jdd9cZaC
+              - ybdwiQ4BJx9Pfw
+            - alvo_uid: RhXIXfEwUM059N
+              pontos_uids:
+              - IYmsKivphX8pnM
+              - s77DGXL0GoMvec
+              escalada: Pé na Lapeira
+              setor: Setor Tijuco Preto
+              grupo: Região 4
+              ids:
+              - IYmsKivphX8pnM
+              - s77DGXL0GoMvec
+            - alvo_uid: E2Xh64TNQ6Kw2X
+              pontos_uids:
+              - tiCuRqTZs1YhFs
+              - PvcBDpmNzl5j97
+              escalada: Sol a Fora
+              setor: Setor Tijuco Preto
+              grupo: Região 4
+              ids:
+              - tiCuRqTZs1YhFs
+              - PvcBDpmNzl5j97
+            - alvo_uid: mz8RAqSEhuoFcf
+              pontos_uids:
+              - CKBfPZeVv8LtZD
+              - 420IrvUnKWyDA6
+              escalada: Toque no Curralinho
+              setor: Setor Tijuco Preto
+              grupo: Região 4
+              ids:
+              - CKBfPZeVv8LtZD
+              - 420IrvUnKWyDA6
+          escaladas:
+          - uid: DkZiFLYJSYJACi
+            boulder:
+              nome: Tijuco Preto
+              dificuldade: V6
+          - uid: RhXIXfEwUM059N
+            boulder:
+              nome: Pé na Lapeira
+              dificuldade: V4
+          - uid: E2Xh64TNQ6Kw2X
+            boulder:
+              nome: Sol a Fora
+              dificuldade: V3
+          - uid: mz8RAqSEhuoFcf
+            boulder:
+              nome: Toque no Curralinho
+              dificuldade: V3
+          descricao: '## Região 4'
+          precomputados:
+            total_escaladas: 4
+            total_boulders: 4
+      descricao: A Região 4 é a última região do setor Cerrado Groove, contendo o
+        Navio Pirata e outros blocos.
+      precomputados:
+        total_escaladas: 28
+        total_boulders: 28
+revisado_manualmente: true
+revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  conteudo:
+    latitude_referencia_e7: -182821730
+    longitude_referencia_e7: -435199450
+    nos:
+    - no_osm_id: '321708248'
+      latitude_e7: -192606496
+      longitude_e7: -435531389
+      distancia_metros: 168849
+      na_borda: false
+      duracao_minutos: 275
+    - no_osm_id: '353297316'
+      latitude_e7: -174467543
+      longitude_e7: -431364998
+      distancia_metros: 140222
+      na_borda: false
+      duracao_minutos: 161
+    - no_osm_id: '353303207'
+      latitude_e7: -185428320
+      longitude_e7: -437904838
+      distancia_metros: 58291
+      na_borda: false
+      duracao_minutos: 78
+    - no_osm_id: '353326093'
+      latitude_e7: -182908956
+      longitude_e7: -439502703
+      distancia_metros: 56471
+      na_borda: false
+      duracao_minutos: 126
+    - no_osm_id: '997831459'
+      latitude_e7: -191369925
+      longitude_e7: -446166506
+      distancia_metros: 199042
+      na_borda: true
+      duracao_minutos: 211
+    - no_osm_id: '1406249436'
+      latitude_e7: -181802883
+      longitude_e7: -435198437
+      distancia_metros: 27927
+      na_borda: false
+      duracao_minutos: 46
+    - no_osm_id: '1406252703'
+      latitude_e7: -182471291
+      longitude_e7: -436503732
+      distancia_metros: 16281
+      na_borda: false
+      duracao_minutos: 31
+    - no_osm_id: '1418512674'
+      latitude_e7: -187956358
+      longitude_e7: -444616833
+      distancia_metros: 144650
+      na_borda: false
+      duracao_minutos: 158
+    - no_osm_id: '1418806217'
+      latitude_e7: -187051216
+      longitude_e7: -444388943
+      distancia_metros: 142859
+      na_borda: false
+      duracao_minutos: 156
+    - no_osm_id: '1420593312'
+      latitude_e7: -184027833
+      longitude_e7: -444603266
+      distancia_metros: 177788
+      na_borda: false
+      duracao_minutos: 188
+    - no_osm_id: '1511941937'
+      latitude_e7: -174703414
+      longitude_e7: -435628276
+      distancia_metros: 136019
+      na_borda: false
+      duracao_minutos: 151
+    - no_osm_id: '1580787588'
+      latitude_e7: -172936237
+      longitude_e7: -429687551
+      distancia_metros: 167591
+      na_borda: false
+      duracao_minutos: 189
+    - no_osm_id: '1580787680'
+      latitude_e7: -172720537
+      longitude_e7: -429116307
+      distancia_metros: 174162
+      na_borda: false
+      duracao_minutos: 196
+    - no_osm_id: '1580792763'
+      latitude_e7: -178371951
+      longitude_e7: -433785628
+      distancia_metros: 84443
+      na_borda: false
+      duracao_minutos: 104
+    - no_osm_id: '1580792936'
+      latitude_e7: -179350878
+      longitude_e7: -433943370
+      distancia_metros: 72412
+      na_borda: false
+      duracao_minutos: 92
+    - no_osm_id: '1580793001'
+      latitude_e7: -179528861
+      longitude_e7: -434062190
+      distancia_metros: 69569
+      na_borda: false
+      duracao_minutos: 89
+    - no_osm_id: '1583725318'
+      latitude_e7: -180378724
+      longitude_e7: -434437434
+      distancia_metros: 57174
+      na_borda: false
+      duracao_minutos: 77
+    - no_osm_id: '1583725345'
+      latitude_e7: -180728441
+      longitude_e7: -434331167
+      distancia_metros: 51950
+      na_borda: false
+      duracao_minutos: 71
+    - no_osm_id: '1583741541'
+      latitude_e7: -178580397
+      longitude_e7: -433834818
+      distancia_metros: 81951
+      na_borda: false
+      duracao_minutos: 102
+    - no_osm_id: '1583741549'
+      latitude_e7: -177960293
+      longitude_e7: -433785815
+      distancia_metros: 89770
+      na_borda: false
+      duracao_minutos: 110
+    - no_osm_id: '1583785029'
+      latitude_e7: -181776056
+      longitude_e7: -435599052
+      distancia_metros: 22190
+      na_borda: false
+      duracao_minutos: 41
+    - no_osm_id: '1583785031'
+      latitude_e7: -181777367
+      longitude_e7: -435603563
+      distancia_metros: 22140
+      na_borda: false
+      duracao_minutos: 40
+    - no_osm_id: '1583785139'
+      latitude_e7: -182168907
+      longitude_e7: -435893032
+      distancia_metros: 16383
+      na_borda: false
+      duracao_minutos: 33
+    - no_osm_id: '1583785260'
+      latitude_e7: -181796139
+      longitude_e7: -435307666
+      distancia_metros: 26065
+      na_borda: false
+      duracao_minutos: 44
+    - no_osm_id: '1583785268'
+      latitude_e7: -181834980
+      longitude_e7: -435388009
+      distancia_metros: 25043
+      na_borda: false
+      duracao_minutos: 43
+    - no_osm_id: '1583849238'
+      latitude_e7: -185588525
+      longitude_e7: -438076344
+      distancia_metros: 60920
+      na_borda: false
+      duracao_minutos: 81
+    - no_osm_id: '1583849261'
+      latitude_e7: -184161414
+      longitude_e7: -436892171
+      distancia_metros: 38891
+      na_borda: false
+      duracao_minutos: 58
+    - no_osm_id: '1583849265'
+      latitude_e7: -183923282
+      longitude_e7: -436793003
+      distancia_metros: 35863
+      na_borda: false
+      duracao_minutos: 54
+    - no_osm_id: '1583889253'
+      latitude_e7: -186024092
+      longitude_e7: -439785669
+      distancia_metros: 84231
+      na_borda: false
+      duracao_minutos: 101
+    - no_osm_id: '1583889906'
+      latitude_e7: -186675930
+      longitude_e7: -441359465
+      distancia_metros: 104598
+      na_borda: false
+      duracao_minutos: 119
+    - no_osm_id: '1584632391'
+      latitude_e7: -182443391
+      longitude_e7: -435979515
+      distancia_metros: 11264
+      na_borda: false
+      duracao_minutos: 25
+    - no_osm_id: '1588499547'
+      latitude_e7: -182012853
+      longitude_e7: -435792287
+      distancia_metros: 18584
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '1588499554'
+      latitude_e7: -181996381
+      longitude_e7: -435782110
+      distancia_metros: 18800
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '1588524453'
+      latitude_e7: -185246797
+      longitude_e7: -437766482
+      distancia_metros: 55749
+      na_borda: false
+      duracao_minutos: 76
+    - no_osm_id: '1997329545'
+      latitude_e7: -187174478
+      longitude_e7: -430176839
+      distancia_metros: 116522
+      na_borda: false
+      duracao_minutos: 181
+    - no_osm_id: '1997329634'
+      latitude_e7: -187700859
+      longitude_e7: -429324466
+      distancia_metros: 128168
+      na_borda: false
+      duracao_minutos: 191
+    - no_osm_id: '2017943567'
+      latitude_e7: -175730722
+      longitude_e7: -435211576
+      distancia_metros: 121913
+      na_borda: false
+      duracao_minutos: 138
+    - no_osm_id: '2017943627'
+      latitude_e7: -177603872
+      longitude_e7: -434408293
+      distancia_metros: 97698
+      na_borda: false
+      duracao_minutos: 117
+    - no_osm_id: '2017947570'
+      latitude_e7: -171877293
+      longitude_e7: -437205068
+      distancia_metros: 174348
+      na_borda: false
+      duracao_minutos: 185
+    - no_osm_id: '2035092754'
+      latitude_e7: -185607271
+      longitude_e7: -435281220
+      distancia_metros: 74461
+      na_borda: false
+      duracao_minutos: 137
+    - no_osm_id: '2035093188'
+      latitude_e7: -185893335
+      longitude_e7: -434625317
+      distancia_metros: 66928
+      na_borda: false
+      duracao_minutos: 147
+    - no_osm_id: '2290510701'
+      latitude_e7: -182383986
+      longitude_e7: -435990848
+      distancia_metros: 11906
+      na_borda: false
+      duracao_minutos: 26
+    - no_osm_id: '2305128310'
+      latitude_e7: -185365594
+      longitude_e7: -434394618
+      distancia_metros: 48858
+      na_borda: false
+      duracao_minutos: 105
+    - no_osm_id: '2305128314'
+      latitude_e7: -182689222
+      longitude_e7: -435647471
+      distancia_metros: 5437
+      na_borda: false
+      duracao_minutos: 15
+    - no_osm_id: '2305128351'
+      latitude_e7: -182606626
+      longitude_e7: -435803672
+      distancia_metros: 7399
+      na_borda: false
+      duracao_minutos: 18
+    - no_osm_id: '2305128414'
+      latitude_e7: -183061595
+      longitude_e7: -435571886
+      distancia_metros: 8598
+      na_borda: false
+      duracao_minutos: 20
+    - no_osm_id: '2305128418'
+      latitude_e7: -183887804
+      longitude_e7: -435403526
+      distancia_metros: 19972
+      na_borda: false
+      duracao_minutos: 39
+    - no_osm_id: '2305128449'
+      latitude_e7: -184153520
+      longitude_e7: -435224059
+      distancia_metros: 24937
+      na_borda: false
+      duracao_minutos: 50
+    - no_osm_id: '2305128510'
+      latitude_e7: -182974782
+      longitude_e7: -435564870
+      distancia_metros: 7552
+      na_borda: false
+      duracao_minutos: 18
+    - no_osm_id: '2308649915'
+      latitude_e7: -176323328
+      longitude_e7: -432464111
+      distancia_metros: 114474
+      na_borda: false
+      duracao_minutos: 135
+    - no_osm_id: '2308674768'
+      latitude_e7: -175487281
+      longitude_e7: -430145278
+      distancia_metros: 144559
+      na_borda: false
+      duracao_minutos: 162
+    - no_osm_id: '2312152293'
+      latitude_e7: -174117626
+      longitude_e7: -435808926
+      distancia_metros: 143322
+      na_borda: false
+      duracao_minutos: 157
+    - no_osm_id: '2317811535'
+      latitude_e7: -179035264
+      longitude_e7: -430245784
+      distancia_metros: 116441
+      na_borda: false
+      duracao_minutos: 189
+    - no_osm_id: '2317812784'
+      latitude_e7: -180017384
+      longitude_e7: -433112686
+      distancia_metros: 74383
+      na_borda: false
+      duracao_minutos: 100
+    - no_osm_id: '2317812878'
+      latitude_e7: -179473143
+      longitude_e7: -432141101
+      distancia_metros: 89086
+      na_borda: false
+      duracao_minutos: 120
+    - no_osm_id: '2317822859'
+      latitude_e7: -182934267
+      longitude_e7: -437500202
+      distancia_metros: 29976
+      na_borda: false
+      duracao_minutos: 60
+    - no_osm_id: '2317823028'
+      latitude_e7: -182831611
+      longitude_e7: -440684243
+      distancia_metros: 74292
+      na_borda: false
+      duracao_minutos: 171
+    - no_osm_id: '2317823089'
+      latitude_e7: -182972844
+      longitude_e7: -440318532
+      distancia_metros: 68090
+      na_borda: false
+      duracao_minutos: 155
+    - no_osm_id: '2318898453'
+      latitude_e7: -192193563
+      longitude_e7: -433768683
+      distancia_metros: 180945
+      na_borda: false
+      duracao_minutos: 291
+    - no_osm_id: '2333688336'
+      latitude_e7: -188285801
+      longitude_e7: -427218765
+      distancia_metros: 157790
+      na_borda: false
+      duracao_minutos: 217
+    - no_osm_id: '2334696081'
+      latitude_e7: -186468476
+      longitude_e7: -440558252
+      distancia_metros: 95254
+      na_borda: false
+      duracao_minutos: 111
+    - no_osm_id: '2348389421'
+      latitude_e7: -181812040
+      longitude_e7: -435552399
+      distancia_metros: 22836
+      na_borda: false
+      duracao_minutos: 41
+    - no_osm_id: '2376715886'
+      latitude_e7: -184934389
+      longitude_e7: -434790519
+      distancia_metros: 41281
+      na_borda: false
+      duracao_minutos: 89
+    - no_osm_id: '2385654469'
+      latitude_e7: -191931854
+      longitude_e7: -442757580
+      distancia_metros: 197503
+      na_borda: false
+      duracao_minutos: 230
+    - no_osm_id: '2390205631'
+      latitude_e7: -179654016
+      longitude_e7: -428368100
+      distancia_metros: 200809
+      na_borda: false
+      duracao_minutos: 212
+    - no_osm_id: '2391727654'
+      latitude_e7: -182955558
+      longitude_e7: -431447911
+      distancia_metros: 117030
+      na_borda: false
+      duracao_minutos: 214
+    - no_osm_id: '2391728182'
+      latitude_e7: -183320377
+      longitude_e7: -430306045
+      distancia_metros: 156837
+      na_borda: false
+      duracao_minutos: 238
+    - no_osm_id: '2391728238'
+      latitude_e7: -183497802
+      longitude_e7: -431734049
+      distancia_metros: 109034
+      na_borda: false
+      duracao_minutos: 194
+    - no_osm_id: '2391728338'
+      latitude_e7: -183614295
+      longitude_e7: -431790054
+      distancia_metros: 106452
+      na_borda: false
+      duracao_minutos: 189
+    - no_osm_id: '2391728461'
+      latitude_e7: -183858507
+      longitude_e7: -432240772
+      distancia_metros: 100180
+      na_borda: false
+      duracao_minutos: 181
+    - no_osm_id: '2391728582'
+      latitude_e7: -184106980
+      longitude_e7: -432637044
+      distancia_metros: 94316
+      na_borda: false
+      duracao_minutos: 173
+    - no_osm_id: '2419326180'
+      latitude_e7: -173222709
+      longitude_e7: -426890087
+      distancia_metros: 210173
+      na_borda: false
+      duracao_minutos: 233
+    - no_osm_id: '2421378139'
+      latitude_e7: -192355017
+      longitude_e7: -444305803
+      distancia_metros: 203298
+      na_borda: false
+      duracao_minutos: 212
+    - no_osm_id: '2427441755'
+      latitude_e7: -176597780
+      longitude_e7: -426999897
+      distancia_metros: 216589
+      na_borda: false
+      duracao_minutos: 271
+    - no_osm_id: '2428653934'
+      latitude_e7: -177471137
+      longitude_e7: -434532719
+      distancia_metros: 99677
+      na_borda: false
+      duracao_minutos: 119
+    - no_osm_id: '2428665026'
+      latitude_e7: -177986022
+      longitude_e7: -433809469
+      distancia_metros: 89388
+      na_borda: false
+      duracao_minutos: 110
+    - no_osm_id: '2441992716'
+      latitude_e7: -179942371
+      longitude_e7: -433712704
+      distancia_metros: 65743
+      na_borda: false
+      duracao_minutos: 89
+    - no_osm_id: '2548740141'
+      latitude_e7: -189369436
+      longitude_e7: -435885859
+      distancia_metros: 119946
+      na_borda: false
+      duracao_minutos: 222
+    - no_osm_id: '2785039973'
+      latitude_e7: -187055506
+      longitude_e7: -436819965
+      distancia_metros: 80733
+      na_borda: false
+      duracao_minutos: 153
+    - no_osm_id: '2785040045'
+      latitude_e7: -187175775
+      longitude_e7: -436794657
+      distancia_metros: 82610
+      na_borda: false
+      duracao_minutos: 158
+    - no_osm_id: '2785040145'
+      latitude_e7: -187471627
+      longitude_e7: -436801971
+      distancia_metros: 86540
+      na_borda: false
+      duracao_minutos: 168
+    - no_osm_id: '2785040218'
+      latitude_e7: -187766783
+      longitude_e7: -436658186
+      distancia_metros: 90344
+      na_borda: false
+      duracao_minutos: 177
+    - no_osm_id: '2797512454'
+      latitude_e7: -187952551
+      longitude_e7: -435006677
+      distancia_metros: 98561
+      na_borda: false
+      duracao_minutos: 200
+    - no_osm_id: '2797521469'
+      latitude_e7: -188089123
+      longitude_e7: -434765522
+      distancia_metros: 94756
+      na_borda: false
+      duracao_minutos: 190
+    - no_osm_id: '2799520336'
+      latitude_e7: -187624644
+      longitude_e7: -434157444
+      distancia_metros: 84745
+      na_borda: false
+      duracao_minutos: 162
+    - no_osm_id: '2799520732'
+      latitude_e7: -188170013
+      longitude_e7: -434067912
+      distancia_metros: 91969
+      na_borda: false
+      duracao_minutos: 172
+    - no_osm_id: '2799706190'
+      latitude_e7: -186678641
+      longitude_e7: -434322301
+      distancia_metros: 71307
+      na_borda: false
+      duracao_minutos: 144
+    - no_osm_id: '2799951337'
+      latitude_e7: -188108879
+      longitude_e7: -436783603
+      distancia_metros: 96254
+      na_borda: false
+      duracao_minutos: 191
+    - no_osm_id: '2799953245'
+      latitude_e7: -188613248
+      longitude_e7: -436570857
+      distancia_metros: 105364
+      na_borda: false
+      duracao_minutos: 203
+    - no_osm_id: '2800669407'
+      latitude_e7: -186083186
+      longitude_e7: -436804832
+      distancia_metros: 66335
+      na_borda: false
+      duracao_minutos: 118
+    - no_osm_id: '2800669974'
+      latitude_e7: -186443702
+      longitude_e7: -436709350
+      distancia_metros: 72009
+      na_borda: false
+      duracao_minutos: 132
+    - no_osm_id: '2801634600'
+      latitude_e7: -186091958
+      longitude_e7: -435657198
+      distancia_metros: 71308
+      na_borda: false
+      duracao_minutos: 124
+    - no_osm_id: '2801807770'
+      latitude_e7: -185779377
+      longitude_e7: -435717362
+      distancia_metros: 67004
+      na_borda: false
+      duracao_minutos: 119
+    - no_osm_id: '2899329738'
+      latitude_e7: -190704705
+      longitude_e7: -425465529
+      distancia_metros: 202367
+      na_borda: true
+      duracao_minutos: 275
+    - no_osm_id: '2899747709'
+      latitude_e7: -178733967
+      longitude_e7: -428726124
+      distancia_metros: 187115
+      na_borda: false
+      duracao_minutos: 200
+    - no_osm_id: '3061361691'
+      latitude_e7: -185025193
+      longitude_e7: -433144837
+      distancia_metros: 79922
+      na_borda: false
+      duracao_minutos: 154
+    - no_osm_id: '3068572360'
+      latitude_e7: -187283745
+      longitude_e7: -433639577
+      distancia_metros: 77851
+      na_borda: false
+      duracao_minutos: 153
+    - no_osm_id: '3178292530'
+      latitude_e7: -179732704
+      longitude_e7: -436314655
+      distancia_metros: 62774
+      na_borda: false
+      duracao_minutos: 119
+    - no_osm_id: '3247083388'
+      latitude_e7: -182772473
+      longitude_e7: -435367000
+      distancia_metros: 2087
+      na_borda: false
+      duracao_minutos: 6
+    - no_osm_id: '3252645255'
+      latitude_e7: -183275894
+      longitude_e7: -435474390
+      distancia_metros: 11762
+      na_borda: false
+      duracao_minutos: 26
+    - no_osm_id: '3252650300'
+      latitude_e7: -183723602
+      longitude_e7: -435513201
+      distancia_metros: 17086
+      na_borda: false
+      duracao_minutos: 34
+    - no_osm_id: '3252650359'
+      latitude_e7: -184058365
+      longitude_e7: -435182337
+      distancia_metros: 26566
+      na_borda: false
+      duracao_minutos: 55
+    - no_osm_id: '3278508070'
+      latitude_e7: -184487493
+      longitude_e7: -437400554
+      distancia_metros: 45936
+      na_borda: false
+      duracao_minutos: 67
+    - no_osm_id: '3278750434'
+      latitude_e7: -184455960
+      longitude_e7: -437383127
+      distancia_metros: 45540
+      na_borda: false
+      duracao_minutos: 66
+    - no_osm_id: '3278819001'
+      latitude_e7: -184534923
+      longitude_e7: -436554970
+      distancia_metros: 44949
+      na_borda: false
+      duracao_minutos: 65
+    - no_osm_id: '3286908422'
+      latitude_e7: -186129226
+      longitude_e7: -433772837
+      distancia_metros: 61813
+      na_borda: false
+      duracao_minutos: 131
+    - no_osm_id: '3294486295'
+      latitude_e7: -180159030
+      longitude_e7: -433451948
+      distancia_metros: 70324
+      na_borda: false
+      duracao_minutos: 95
+    - no_osm_id: '3294486485'
+      latitude_e7: -180637837
+      longitude_e7: -433227074
+      distancia_metros: 77327
+      na_borda: false
+      duracao_minutos: 106
+    - no_osm_id: '3294486491'
+      latitude_e7: -180701382
+      longitude_e7: -432660404
+      distancia_metros: 84328
+      na_borda: false
+      duracao_minutos: 118
+    - no_osm_id: '3295101466'
+      latitude_e7: -182825129
+      longitude_e7: -435196039
+      distancia_metros: 0
+      na_borda: false
+      duracao_minutos: 0
+    - no_osm_id: '3297124086'
+      latitude_e7: -181642992
+      longitude_e7: -430396793
+      distancia_metros: 117799
+      na_borda: false
+      duracao_minutos: 198
+    - no_osm_id: '3297124261'
+      latitude_e7: -181717387
+      longitude_e7: -430049467
+      distancia_metros: 122614
+      na_borda: false
+      duracao_minutos: 210
+    - no_osm_id: '3297215860'
+      latitude_e7: -185923881
+      longitude_e7: -430529134
+      distancia_metros: 116043
+      na_borda: false
+      duracao_minutos: 184
+    - no_osm_id: '3298686286'
+      latitude_e7: -186148866
+      longitude_e7: -427958729
+      distancia_metros: 173086
+      na_borda: false
+      duracao_minutos: 231
+    - no_osm_id: '3332361411'
+      latitude_e7: -182291837
+      longitude_e7: -436064806
+      distancia_metros: 13493
+      na_borda: false
+      duracao_minutos: 28
+    - no_osm_id: '3340184030'
+      latitude_e7: -185916459
+      longitude_e7: -434102998
+      distancia_metros: 57925
+      na_borda: false
+      duracao_minutos: 125
+    - no_osm_id: '3340184061'
+      latitude_e7: -186066121
+      longitude_e7: -433904057
+      distancia_metros: 60484
+      na_borda: false
+      duracao_minutos: 130
+    - no_osm_id: '3342216652'
+      latitude_e7: -184054396
+      longitude_e7: -435401631
+      distancia_metros: 22100
+      na_borda: false
+      duracao_minutos: 43
+    - no_osm_id: '3342216742'
+      latitude_e7: -184183196
+      longitude_e7: -434961188
+      distancia_metros: 30735
+      na_borda: false
+      duracao_minutos: 65
+    - no_osm_id: '3346730240'
+      latitude_e7: -182038977
+      longitude_e7: -436214693
+      distancia_metros: 17293
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '3348780029'
+      latitude_e7: -182812634
+      longitude_e7: -435245776
+      distancia_metros: 666
+      na_borda: false
+      duracao_minutos: 3
+    - no_osm_id: '3393004205'
+      latitude_e7: -187995520
+      longitude_e7: -433740616
+      distancia_metros: 94799
+      na_borda: false
+      duracao_minutos: 181
+    - no_osm_id: '3685834810'
+      latitude_e7: -189624707
+      longitude_e7: -432604693
+      distancia_metros: 125776
+      na_borda: false
+      duracao_minutos: 217
+    - no_osm_id: '3749254327'
+      latitude_e7: -180472102
+      longitude_e7: -434362796
+      distancia_metros: 55357
+      na_borda: false
+      duracao_minutos: 75
+    - no_osm_id: '3767306055'
+      latitude_e7: -192358289
+      longitude_e7: -430753758
+      distancia_metros: 204731
+      na_borda: false
+      duracao_minutos: 282
+    - no_osm_id: '3853791013'
+      latitude_e7: -186461482
+      longitude_e7: -431810185
+      distancia_metros: 88296
+      na_borda: false
+      duracao_minutos: 155
+    - no_osm_id: '4066090072'
+      latitude_e7: -180792532
+      longitude_e7: -434746472
+      distancia_metros: 45475
+      na_borda: false
+      duracao_minutos: 65
+    - no_osm_id: '4199629578'
+      latitude_e7: -182353115
+      longitude_e7: -440811313
+      distancia_metros: 80262
+      na_borda: false
+      duracao_minutos: 186
+    - no_osm_id: '4201559848'
+      latitude_e7: -183433279
+      longitude_e7: -440663656
+      distancia_metros: 133608
+      na_borda: false
+      duracao_minutos: 210
+    - no_osm_id: '4201560331'
+      latitude_e7: -183683194
+      longitude_e7: -440477967
+      distancia_metros: 129526
+      na_borda: false
+      duracao_minutos: 200
+    - no_osm_id: '4201560435'
+      latitude_e7: -184284501
+      longitude_e7: -440402691
+      distancia_metros: 122499
+      na_borda: false
+      duracao_minutos: 183
+    - no_osm_id: '4201560468'
+      latitude_e7: -184459488
+      longitude_e7: -440383406
+      distancia_metros: 120346
+      na_borda: false
+      duracao_minutos: 177
+    - no_osm_id: '4201560839'
+      latitude_e7: -185259237
+      longitude_e7: -440524879
+      distancia_metros: 110349
+      na_borda: false
+      duracao_minutos: 152
+    - no_osm_id: '4360530602'
+      latitude_e7: -182092196
+      longitude_e7: -445181958
+      distancia_metros: 201204
+      na_borda: false
+      duracao_minutos: 213
+    - no_osm_id: '4361853340'
+      latitude_e7: -179410559
+      longitude_e7: -431193628
+      distancia_metros: 106349
+      na_borda: false
+      duracao_minutos: 164
+    - no_osm_id: '4361868112'
+      latitude_e7: -181113243
+      longitude_e7: -431179133
+      distancia_metros: 106160
+      na_borda: false
+      duracao_minutos: 170
+    - no_osm_id: '4363299243'
+      latitude_e7: -177523003
+      longitude_e7: -433819154
+      distancia_metros: 95825
+      na_borda: false
+      duracao_minutos: 122
+    - no_osm_id: '4591407590'
+      latitude_e7: -182401649
+      longitude_e7: -436159228
+      distancia_metros: 12415
+      na_borda: false
+      duracao_minutos: 26
+    - no_osm_id: '4679796832'
+      latitude_e7: -192709556
+      longitude_e7: -440193067
+      distancia_metros: 191315
+      na_borda: false
+      duracao_minutos: 296
+    - no_osm_id: '4687803156'
+      latitude_e7: -188960626
+      longitude_e7: -430807849
+      distancia_metros: 152843
+      na_borda: false
+      duracao_minutos: 225
+    - no_osm_id: '4707435060'
+      latitude_e7: -187636480
+      longitude_e7: -423120591
+      distancia_metros: 218960
+      na_borda: true
+      duracao_minutos: 272
+    - no_osm_id: '4720569251'
+      latitude_e7: -184666199
+      longitude_e7: -432997497
+      distancia_metros: 85597
+      na_borda: false
+      duracao_minutos: 162
+    - no_osm_id: '4730420256'
+      latitude_e7: -181148031
+      longitude_e7: -435194409
+      distancia_metros: 37343
+      na_borda: false
+      duracao_minutos: 56
+    - no_osm_id: '4730798292'
+      latitude_e7: -182265826
+      longitude_e7: -436938341
+      distancia_metros: 24136
+      na_borda: false
+      duracao_minutos: 46
+    - no_osm_id: '4731935645'
+      latitude_e7: -180111402
+      longitude_e7: -435646701
+      distancia_metros: 52416
+      na_borda: false
+      duracao_minutos: 93
+    - no_osm_id: '4817153399'
+      latitude_e7: -188857924
+      longitude_e7: -433981794
+      distancia_metros: 100958
+      na_borda: false
+      duracao_minutos: 184
+    - no_osm_id: '4845551719'
+      latitude_e7: -192287955
+      longitude_e7: -440130411
+      distancia_metros: 183594
+      na_borda: false
+      duracao_minutos: 286
+    - no_osm_id: '4876393321'
+      latitude_e7: -188004883
+      longitude_e7: -426129003
+      distancia_metros: 172732
+      na_borda: false
+      duracao_minutos: 231
+    - no_osm_id: '4913502927'
+      latitude_e7: -179786971
+      longitude_e7: -436059698
+      distancia_metros: 59673
+      na_borda: false
+      duracao_minutos: 112
+    - no_osm_id: '4949020580'
+      latitude_e7: -186170071
+      longitude_e7: -432399013
+      distancia_metros: 79494
+      na_borda: false
+      duracao_minutos: 147
+    - no_osm_id: '4953055361'
+      latitude_e7: -185711105
+      longitude_e7: -433405656
+      distancia_metros: 70340
+      na_borda: false
+      duracao_minutos: 141
+    - no_osm_id: '5007288691'
+      latitude_e7: -182727572
+      longitude_e7: -435551652
+      distancia_metros: 4350
+      na_borda: false
+      duracao_minutos: 13
+    - no_osm_id: '5007481292'
+      latitude_e7: -186052875
+      longitude_e7: -434493199
+      distancia_metros: 64595
+      na_borda: false
+      duracao_minutos: 142
+    - no_osm_id: '5007525192'
+      latitude_e7: -185615239
+      longitude_e7: -436383369
+      distancia_metros: 58257
+      na_borda: false
+      duracao_minutos: 97
+    - no_osm_id: '5007532752'
+      latitude_e7: -185364106
+      longitude_e7: -436417197
+      distancia_metros: 55362
+      na_borda: false
+      duracao_minutos: 90
+    - no_osm_id: '5131977147'
+      latitude_e7: -187308589
+      longitude_e7: -448772313
+      distancia_metros: 188829
+      na_borda: true
+      duracao_minutos: 206
+    - no_osm_id: '5172973684'
+      latitude_e7: -193407461
+      longitude_e7: -436377282
+      distancia_metros: 190191
+      na_borda: true
+      duracao_minutos: 303
+    - no_osm_id: '5555102477'
+      latitude_e7: -183917914
+      longitude_e7: -437914395
+      distancia_metros: 56067
+      na_borda: false
+      duracao_minutos: 92
+    - no_osm_id: '6013245750'
+      latitude_e7: -185239288
+      longitude_e7: -433213936
+      distancia_metros: 77277
+      na_borda: false
+      duracao_minutos: 150
+    - no_osm_id: '6020470644'
+      latitude_e7: -181480703
+      longitude_e7: -435035788
+      distancia_metros: 32668
+      na_borda: false
+      duracao_minutos: 51
+    - no_osm_id: '6025023301'
+      latitude_e7: -179381700
+      longitude_e7: -434628479
+      distancia_metros: 69661
+      na_borda: false
+      duracao_minutos: 110
+    - no_osm_id: '6039869479'
+      latitude_e7: -179932926
+      longitude_e7: -432954187
+      distancia_metros: 76494
+      na_borda: false
+      duracao_minutos: 103
+    - no_osm_id: '6045933772'
+      latitude_e7: -189457123
+      longitude_e7: -434021153
+      distancia_metros: 108121
+      na_borda: false
+      duracao_minutos: 194
+    - no_osm_id: '6139545973'
+      latitude_e7: -180570949
+      longitude_e7: -435382876
+      distancia_metros: 44804
+      na_borda: false
+      duracao_minutos: 74
+    - no_osm_id: '6139547644'
+      latitude_e7: -179986623
+      longitude_e7: -434625471
+      distancia_metros: 62756
+      na_borda: false
+      duracao_minutos: 92
+    - no_osm_id: '6325399377'
+      latitude_e7: -186796725
+      longitude_e7: -431485618
+      distancia_metros: 93964
+      na_borda: false
+      duracao_minutos: 160
+    - no_osm_id: '6335363216'
+      latitude_e7: -183654376
+      longitude_e7: -426473563
+      distancia_metros: 211378
+      na_borda: false
+      duracao_minutos: 280
+    - no_osm_id: '6335425030'
+      latitude_e7: -175326515
+      longitude_e7: -430306879
+      distancia_metros: 141478
+      na_borda: false
+      duracao_minutos: 159
+    - no_osm_id: '6337887728'
+      latitude_e7: -183594657
+      longitude_e7: -435536781
+      distancia_metros: 15439
+      na_borda: false
+      duracao_minutos: 32
+    - no_osm_id: '6338127695'
+      latitude_e7: -186101190
+      longitude_e7: -433026563
+      distancia_metros: 71753
+      na_borda: false
+      duracao_minutos: 141
+    - no_osm_id: '6501305886'
+      latitude_e7: -190734736
+      longitude_e7: -430330576
+      distancia_metros: 181807
+      na_borda: false
+      duracao_minutos: 258
+    - no_osm_id: '6708407568'
+      latitude_e7: -189470364
+      longitude_e7: -443737833
+      distancia_metros: 162883
+      na_borda: false
+      duracao_minutos: 183
+    - no_osm_id: '6802995175'
+      latitude_e7: -187740012
+      longitude_e7: -433167749
+      distancia_metros: 87418
+      na_borda: false
+      duracao_minutos: 173
+    - no_osm_id: '6802995920'
+      latitude_e7: -187867723
+      longitude_e7: -432982903
+      distancia_metros: 91117
+      na_borda: false
+      duracao_minutos: 182
+    - no_osm_id: '6970318690'
+      latitude_e7: -182809681
+      longitude_e7: -430891246
+      distancia_metros: 124592
+      na_borda: false
+      duracao_minutos: 233
+    - no_osm_id: '7116645029'
+      latitude_e7: -182722234
+      longitude_e7: -436867869
+      distancia_metros: 21347
+      na_borda: false
+      duracao_minutos: 38
+    - no_osm_id: '7117155484'
+      latitude_e7: -181617901
+      longitude_e7: -435026538
+      distancia_metros: 30937
+      na_borda: false
+      duracao_minutos: 49
+    - no_osm_id: '7148823636'
+      latitude_e7: -183469696
+      longitude_e7: -436824292
+      distancia_metros: 30721
+      na_borda: false
+      duracao_minutos: 49
+    - no_osm_id: '7462695955'
+      latitude_e7: -183071253
+      longitude_e7: -438631249
+      distancia_metros: 44014
+      na_borda: false
+      duracao_minutos: 95
+    - no_osm_id: '7462798575'
+      latitude_e7: -182965948
+      longitude_e7: -438516699
+      distancia_metros: 42055
+      na_borda: false
+      duracao_minutos: 90
+    - no_osm_id: '7462958414'
+      latitude_e7: -183029130
+      longitude_e7: -438559949
+      distancia_metros: 43101
+      na_borda: false
+      duracao_minutos: 93
+    - no_osm_id: '7468742051'
+      latitude_e7: -188434042
+      longitude_e7: -447649057
+      distancia_metros: 198151
+      na_borda: false
+      duracao_minutos: 215
+    - no_osm_id: '7510868757'
+      latitude_e7: -181838989
+      longitude_e7: -429868707
+      distancia_metros: 125264
+      na_borda: false
+      duracao_minutos: 217
+    - no_osm_id: '7514012064'
+      latitude_e7: -190073307
+      longitude_e7: -440400256
+      distancia_metros: 154135
+      na_borda: false
+      duracao_minutos: 247
+    - no_osm_id: '7568738688'
+      latitude_e7: -184137920
+      longitude_e7: -430415958
+      distancia_metros: 146638
+      na_borda: false
+      duracao_minutos: 225
+    - no_osm_id: '7568758883'
+      latitude_e7: -184212151
+      longitude_e7: -430285819
+      distancia_metros: 144922
+      na_borda: false
+      duracao_minutos: 222
+    - no_osm_id: '7576786463'
+      latitude_e7: -179373063
+      longitude_e7: -431584650
+      distancia_metros: 96753
+      na_borda: false
+      duracao_minutos: 140
+    - no_osm_id: '7576786484'
+      latitude_e7: -179497314
+      longitude_e7: -431670608
+      distancia_metros: 95099
+      na_borda: false
+      duracao_minutos: 136
+    - no_osm_id: '7604269698'
+      latitude_e7: -185840534
+      longitude_e7: -439146314
+      distancia_metros: 74460
+      na_borda: false
+      duracao_minutos: 92
+    - no_osm_id: '7604269722'
+      latitude_e7: -185853335
+      longitude_e7: -439278587
+      distancia_metros: 75998
+      na_borda: false
+      duracao_minutos: 94
+    - no_osm_id: '7631442650'
+      latitude_e7: -178135858
+      longitude_e7: -429061007
+      distancia_metros: 179297
+      na_borda: false
+      duracao_minutos: 193
+    - no_osm_id: '7668736349'
+      latitude_e7: -184442591
+      longitude_e7: -444565134
+      distancia_metros: 173118
+      na_borda: false
+      duracao_minutos: 183
+    - no_osm_id: '7678858921'
+      latitude_e7: -185169655
+      longitude_e7: -430194782
+      distancia_metros: 127654
+      na_borda: false
+      duracao_minutos: 199
+    - no_osm_id: '7678858925'
+      latitude_e7: -185140113
+      longitude_e7: -430207344
+      distancia_metros: 128010
+      na_borda: false
+      duracao_minutos: 200
+    - no_osm_id: '7756786981'
+      latitude_e7: -192353670
+      longitude_e7: -433892317
+      distancia_metros: 177921
+      na_borda: false
+      duracao_minutos: 287
+    - no_osm_id: '7790452221'
+      latitude_e7: -187469435
+      longitude_e7: -444477996
+      distancia_metros: 141842
+      na_borda: false
+      duracao_minutos: 156
+    - no_osm_id: '7796512375'
+      latitude_e7: -182383855
+      longitude_e7: -436211535
+      distancia_metros: 13002
+      na_borda: false
+      duracao_minutos: 27
+    - no_osm_id: '7796541427'
+      latitude_e7: -182185180
+      longitude_e7: -436000928
+      distancia_metros: 15066
+      na_borda: false
+      duracao_minutos: 30
+    - no_osm_id: '7800942982'
+      latitude_e7: -182405706
+      longitude_e7: -436265159
+      distancia_metros: 13622
+      na_borda: false
+      duracao_minutos: 27
+    - no_osm_id: '7821920057'
+      latitude_e7: -183831196
+      longitude_e7: -435376865
+      distancia_metros: 19257
+      na_borda: false
+      duracao_minutos: 38
+    - no_osm_id: '7821920063'
+      latitude_e7: -183790114
+      longitude_e7: -435398349
+      distancia_metros: 18713
+      na_borda: false
+      duracao_minutos: 37
+    - no_osm_id: '7829384789'
+      latitude_e7: -180727340
+      longitude_e7: -432584310
+      distancia_metros: 85284
+      na_borda: false
+      duracao_minutos: 119
+    - no_osm_id: '7842434714'
+      latitude_e7: -181869657
+      longitude_e7: -436202274
+      distancia_metros: 20005
+      na_borda: false
+      duracao_minutos: 44
+    - no_osm_id: '7845061438'
+      latitude_e7: -185153994
+      longitude_e7: -427017396
+      distancia_metros: 191561
+      na_borda: false
+      duracao_minutos: 260
+    - no_osm_id: '7907517550'
+      latitude_e7: -182946957
+      longitude_e7: -430138088
+      distancia_metros: 163119
+      na_borda: false
+      duracao_minutos: 246
+    - no_osm_id: '7919873531'
+      latitude_e7: -183156067
+      longitude_e7: -430116664
+      distancia_metros: 161013
+      na_borda: false
+      duracao_minutos: 247
+    - no_osm_id: '7927076125'
+      latitude_e7: -182940635
+      longitude_e7: -430248763
+      distancia_metros: 161847
+      na_borda: false
+      duracao_minutos: 245
+    - no_osm_id: '7976137896'
+      latitude_e7: -186634776
+      longitude_e7: -433574045
+      distancia_metros: 69173
+      na_borda: false
+      duracao_minutos: 142
+    - no_osm_id: '8002731111'
+      latitude_e7: -171560347
+      longitude_e7: -427907811
+      distancia_metros: 195077
+      na_borda: true
+      duracao_minutos: 214
+    - no_osm_id: '8400647190'
+      latitude_e7: -182593466
+      longitude_e7: -435191800
+      distancia_metros: 3464
+      na_borda: false
+      duracao_minutos: 12
+    - no_osm_id: '8413190455'
+      latitude_e7: -182391848
+      longitude_e7: -435292643
+      distancia_metros: 7723
+      na_borda: false
+      duracao_minutos: 28
+    - no_osm_id: '8413190558'
+      latitude_e7: -182837925
+      longitude_e7: -434520301
+      distancia_metros: 11187
+      na_borda: false
+      duracao_minutos: 38
+    - no_osm_id: '8888755299'
+      latitude_e7: -182494569
+      longitude_e7: -432013196
+      distancia_metros: 132610
+      na_borda: false
+      duracao_minutos: 253
+    - no_osm_id: '8888778934'
+      latitude_e7: -181665412
+      longitude_e7: -432219485
+      distancia_metros: 148407
+      na_borda: false
+      duracao_minutos: 292
+    - no_osm_id: '9444820874'
+      latitude_e7: -179164395
+      longitude_e7: -431306260
+      distancia_metros: 101438
+      na_borda: false
+      duracao_minutos: 151
+    - no_osm_id: '9502990051'
+      latitude_e7: -180654890
+      longitude_e7: -431652443
+      distancia_metros: 96770
+      na_borda: false
+      duracao_minutos: 146
+    - no_osm_id: '9509322258'
+      latitude_e7: -183065980
+      longitude_e7: -439891449
+      distancia_metros: 62783
+      na_borda: false
+      duracao_minutos: 142
+    - no_osm_id: '9509360386'
+      latitude_e7: -183061494
+      longitude_e7: -439221731
+      distancia_metros: 52746
+      na_borda: false
+      duracao_minutos: 117
+    - no_osm_id: '9727694235'
+      latitude_e7: -182598113
+      longitude_e7: -434942933
+      distancia_metros: 4570
+      na_borda: false
+      duracao_minutos: 16
+    - no_osm_id: '9790587109'
+      latitude_e7: -182936178
+      longitude_e7: -435766697
+      distancia_metros: 11061
+      na_borda: false
+      duracao_minutos: 29
+    - no_osm_id: '9790588182'
+      latitude_e7: -183219394
+      longitude_e7: -435273972
+      distancia_metros: 15298
+      na_borda: false
+      duracao_minutos: 39
+    - no_osm_id: '9790588411'
+      latitude_e7: -183147442
+      longitude_e7: -435267374
+      distancia_metros: 14347
+      na_borda: false
+      duracao_minutos: 36
+    - no_osm_id: '9791405913'
+      latitude_e7: -182778094
+      longitude_e7: -434567394
+      distancia_metros: 10275
+      na_borda: false
+      duracao_minutos: 35
+    - no_osm_id: '9791406107'
+      latitude_e7: -182721966
+      longitude_e7: -434728414
+      distancia_metros: 7974
+      na_borda: false
+      duracao_minutos: 27
+    - no_osm_id: '9791406873'
+      latitude_e7: -183002223
+      longitude_e7: -434844821
+      distancia_metros: 5204
+      na_borda: false
+      duracao_minutos: 18
+    - no_osm_id: '9794657853'
+      latitude_e7: -182987110
+      longitude_e7: -434789233
+      distancia_metros: 5350
+      na_borda: false
+      duracao_minutos: 18
+    - no_osm_id: '9794657912'
+      latitude_e7: -183009316
+      longitude_e7: -434706487
+      distancia_metros: 6304
+      na_borda: false
+      duracao_minutos: 21
+    - no_osm_id: '9816064405'
+      latitude_e7: -182551614
+      longitude_e7: -435256231
+      distancia_metros: 4944
+      na_borda: false
+      duracao_minutos: 17
+    - no_osm_id: '9816984948'
+      latitude_e7: -182532512
+      longitude_e7: -434796756
+      distancia_metros: 6338
+      na_borda: false
+      duracao_minutos: 22
+    - no_osm_id: '9816985494'
+      latitude_e7: -182931390
+      longitude_e7: -435016749
+      distancia_metros: 3220
+      na_borda: false
+      duracao_minutos: 11
+    - no_osm_id: '9816985522'
+      latitude_e7: -182767250
+      longitude_e7: -435034184
+      distancia_metros: 2087
+      na_borda: false
+      duracao_minutos: 7
+    - no_osm_id: '9816985717'
+      latitude_e7: -182830470
+      longitude_e7: -434863970
+      distancia_metros: 3956
+      na_borda: false
+      duracao_minutos: 13
+    - no_osm_id: '9816985894'
+      latitude_e7: -182608917
+      longitude_e7: -434827170
+      distancia_metros: 5895
+      na_borda: false
+      duracao_minutos: 20
+    - no_osm_id: '9949794098'
+      latitude_e7: -184575905
+      longitude_e7: -434897681
+      distancia_metros: 35815
+      na_borda: false
+      duracao_minutos: 77
+    - no_osm_id: '10075189137'
+      latitude_e7: -186672215
+      longitude_e7: -430811312
+      distancia_metros: 106363
+      na_borda: false
+      duracao_minutos: 171
+    - no_osm_id: '10180599842'
+      latitude_e7: -182776121
+      longitude_e7: -429350257
+      distancia_metros: 173406
+      na_borda: false
+      duracao_minutos: 271
+    - no_osm_id: '10200109812'
+      latitude_e7: -181875798
+      longitude_e7: -432184441
+      distancia_metros: 144639
+      na_borda: false
+      duracao_minutos: 283
+    - no_osm_id: '10204005817'
+      latitude_e7: -181338057
+      longitude_e7: -430803913
+      distancia_metros: 111339
+      na_borda: false
+      duracao_minutos: 182
+    - no_osm_id: '13021128075'
+      latitude_e7: -189318656
+      longitude_e7: -444980933
+      distancia_metros: 161571
+      na_borda: false
+      duracao_minutos: 175
+    - no_osm_id: '13078257823'
+      latitude_e7: -170267333
+      longitude_e7: -438451408
+      distancia_metros: 201446
+      na_borda: true
+      duracao_minutos: 212
+    - no_osm_id: '13434396628'
+      latitude_e7: -185831291
+      longitude_e7: -444630702
+      distancia_metros: 157288
+      na_borda: false
+      duracao_minutos: 169
+    - no_osm_id: '13518986661'
+      latitude_e7: -183483138
+      longitude_e7: -444345823
+      distancia_metros: 184379
+      na_borda: false
+      duracao_minutos: 195
+    - no_osm_id: '14208365697'
+      latitude_e7: -171363717
+      longitude_e7: -438202422
+      distancia_metros: 187896
+      na_borda: false
+      duracao_minutos: 197
+    versao: 3
+ultima_migracao: 7
+precomputados:
+  total_escaladas: 89
+  total_setores: 22
+  total_grupos: 4
+  total_boulders: 89
+arquivos_externos:
+- caminho: imagens/capa_p0_i0.webp
+  checksum_sha256: 930a77641317c906f02d1bb82605b316f1dcd79272eec2b6745a77083b7209d4
+- caminho: imagens/grupo_regiao_1_setor_bloco_do_kbeca_p0_i0.webp
+  checksum_sha256: 659c98d83aa77edbdace384fd3889d08db6798d03c7b08201a0afde2ab74dd8d
+- caminho: imagens/grupo_regiao_1_setor_chiqueirinho_p0_i0.webp
+  checksum_sha256: ee21adf090baea920db1df6ceab1e48d2a3d1ceb5b6354e6ac016a816279d9dc
+- caminho: imagens/grupo_regiao_1_setor_chiqueirinho_p1_i0.webp
+  checksum_sha256: 44f58f68c912d251d94fb4e963f116a6c9bfe707c1668d06c16d3b186cd5f170
+- caminho: imagens/grupo_regiao_1_setor_diamante_de_sangue_p0_i0.webp
+  checksum_sha256: df895532b8f2c78da374060e6b9c6d3b7aa0e587d90f397d85f824c288353513
+- caminho: imagens/grupo_regiao_1_setor_flor_do_cerrado_p0_i0.webp
+  checksum_sha256: 84d89b96fdc4cf124fc09b42388818b5737188e94e8a81e14ac67323d11de206
+- caminho: imagens/grupo_regiao_1_setor_joelho_sem_freio_p0_i0.webp
+  checksum_sha256: 638229911abbbd375ecbb8e1c215e8a9b428f47351183b4e474768b37895f7b7
+- caminho: imagens/grupo_regiao_2_setor_faca_de_pedra_p0_i0.webp
+  checksum_sha256: de0a35b5031a4115edf4b1ef09fab1267ba0424c83c83ebc77f807e4fc2473ab
+- caminho: imagens/grupo_regiao_2_setor_flor_da_montanha_p0_i0.webp
+  checksum_sha256: 20ed4fa3bfde6f50d8b6be997b66513dc5ce7bfe381e2c50071e67443b0f9f34
+- caminho: imagens/grupo_regiao_2_setor_panela_do_diabo_p0_i0.webp
+  checksum_sha256: 58f362a8d307b069ebb1ee6951b5581f867d30c11ef489b102b38f8e87112d76
+- caminho: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p0_i0.webp
+  checksum_sha256: 2de595e077b91f4d4feeb1938fb897dd3b5be5f7a3567f3b942ffe2fa8559e8a
+- caminho: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p1_i0.webp
+  checksum_sha256: f3519b969e0c58e51a324a5b644677c0cd04ad28f5003a98648b18c360587303
+- caminho: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p2_i0.webp
+  checksum_sha256: 93ea3d6f69387d12bf981e1591094949be0e3a90f48b93220797f20d9fbbf1a5
+- caminho: imagens/grupo_regiao_2_setor_serra_do_groove_p0_i0.webp
+  checksum_sha256: 87a50711f4ed3ed713f77a91af0c9cf79c072850de9ff6370e99629ffeaa84af
+- caminho: imagens/grupo_regiao_2_setor_velho_chico_p0_i0.webp
+  checksum_sha256: 5d906dd06215156eba4eed26bf87c01027958916df26ab75b4563fe818d711af
+- caminho: imagens/grupo_regiao_3_setor_cenas_fortes_p0_i0.webp
+  checksum_sha256: 52a842f38e9f134f19593f737edd6be1d20491da979742d69d1ac2e9841bf019
+- caminho: imagens/grupo_regiao_3_setor_iceberg_p0_i0.webp
+  checksum_sha256: ffbee82ffedf5cac4a26190c1c6aff8069c0ab282f92b4380ed75f12a728873e
+- caminho: imagens/grupo_regiao_3_setor_que_raio_de_reglete_p0_i0.webp
+  checksum_sha256: 80385e7199262fb0c60aa607fc4d7ad6f932826534b05f5a4cc26362bbd29fa7
+- caminho: imagens/grupo_regiao_3_setor_sessao_da_tarde_p0_i0.webp
+  checksum_sha256: 0c5ed7020b244fad7432f43a4ae0d282f0b5560d8fecafcdf71d2df9ac9c5771
+- caminho: imagens/grupo_regiao_3_setor_sessao_da_tarde_p1_i0.webp
+  checksum_sha256: 026a9723f428af5d31806194408244b971541648afede2f601e8f53ca55c8bbd
+- caminho: imagens/grupo_regiao_3_setor_silicose_p0_i0.webp
+  checksum_sha256: 42ff347a189a9330ed3f0724749367df2749e2e233b0ce319ebce9bc6ae36c8b
+- caminho: imagens/grupo_regiao_4_setor_navio_pirata_p0_i0.webp
+  checksum_sha256: ed4e586de730621d3272ae11b011b424e3bcbe1c2150a1066e563ecaa17bba46
+- caminho: imagens/grupo_regiao_4_setor_navio_pirata_p1_i0.webp
+  checksum_sha256: d7d9ab83bb936d13f7f66f43537d7787da5aa19673ada99af4ce8230d0113176
+- caminho: imagens/grupo_regiao_4_setor_navio_pirata_p2_i0.webp
+  checksum_sha256: 63c37727c53bed3a5ce11890d902687ecfc650fb50e7336d9b4f47a2f887336d
+- caminho: imagens/grupo_regiao_4_setor_pedra_na_canela_p0_i0.webp
+  checksum_sha256: 44f329deada6ad1f5d3204353381a398e3dfba8f207e3e050e8d8b9fb35bc832
+- caminho: imagens/grupo_regiao_4_setor_pfizer_p0_i0.webp
+  checksum_sha256: 6f727be0a313386fe7a8d59860d204e7fdfd0516679abb0d612dfd0dc94569a5
+- caminho: imagens/grupo_regiao_4_setor_piseiro_p0_i0.webp
+  checksum_sha256: d67c1b056e38be95b97f9a986a6d04112e60371f9dea2974a43ca7b9183e87b2
+- caminho: imagens/grupo_regiao_4_setor_raizeiro_p0_i0.webp
+  checksum_sha256: a93e5929d6e21e493cff3bd948a99c758214bec3e7996673d2d1321901dc5eef
+- caminho: imagens/grupo_regiao_4_setor_tijuco_preto_p0_i0.webp
+  checksum_sha256: 3d980d3fdebf36bad3abb96760b273224f124147b62a754e0f9648007adda161
+- caminho: imagens/mapas_gerais_p0_i0.webp
+  checksum_sha256: 599d6e8441cd5681e811ba6e597c3f6e366e53316a6a15394c8757cbac63a6ba
+- caminho: imagens/mapas_gerais_p1_i0.webp
+  checksum_sha256: 6ad872db4b9d5e03999754c13b1b357bcde74c3bfe208c8bb9c2e29d22d682f7
+descricao: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG, com
+  blocos de quartzito de alta qualidade.
 picos:
-- nome: Cerrado Groove
+- nome: Diamaboulder (Cerrado Groove)
+  cidade: Diamantina
+  estado: MG
+  localizacao:
+    latitude: -182821730
+    longitude: -435199450
   setores_ou_grupos:
   - grupo:
       conteudo:
@@ -3426,11 +8404,11 @@ picos:
           grupo: Região 4
           ids:
           - Bx5QJWxXYpuJJ8
-  localizacao:
-    latitude: -182821730
-    longitude: -435199450
-  cidade: Diamantina
-  estado: MG
+  precomputados:
+    total_escaladas: 89
+    total_setores: 22
+    total_grupos: 4
+    total_boulders: 89
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -182821730
@@ -4895,88 +9873,3 @@ picos:
         na_borda: false
         duracao_minutos: 197
       versao: 3
-  precomputados:
-    total_escaladas: 89
-    total_setores: 22
-    total_grupos: 4
-    total_boulders: 89
-caminho_thumbnail: imagens/capa_p0_i0.webp
-botoes:
-- uid: BZdwK5E7FVI7Gx
-  texto: Informações
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Diamaboulder
-        ## Cerrado Groove
-
-        | ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp) |
-        | :--: |
-        | *Diamaboulder - Cerrado Groove* |
-ultima_migracao: 6
-revisado_manualmente: true
-revisado_bounding_circle: true
-publicar_croqui: true
-arquivos_externos:
-- caminho: imagens/capa_p0_i0.webp
-  checksum_sha256: 930a77641317c906f02d1bb82605b316f1dcd79272eec2b6745a77083b7209d4
-- caminho: imagens/grupo_regiao_1_setor_bloco_do_kbeca_p0_i0.webp
-  checksum_sha256: 659c98d83aa77edbdace384fd3889d08db6798d03c7b08201a0afde2ab74dd8d
-- caminho: imagens/grupo_regiao_1_setor_chiqueirinho_p0_i0.webp
-  checksum_sha256: ee21adf090baea920db1df6ceab1e48d2a3d1ceb5b6354e6ac016a816279d9dc
-- caminho: imagens/grupo_regiao_1_setor_chiqueirinho_p1_i0.webp
-  checksum_sha256: 44f58f68c912d251d94fb4e963f116a6c9bfe707c1668d06c16d3b186cd5f170
-- caminho: imagens/grupo_regiao_1_setor_diamante_de_sangue_p0_i0.webp
-  checksum_sha256: df895532b8f2c78da374060e6b9c6d3b7aa0e587d90f397d85f824c288353513
-- caminho: imagens/grupo_regiao_1_setor_flor_do_cerrado_p0_i0.webp
-  checksum_sha256: 84d89b96fdc4cf124fc09b42388818b5737188e94e8a81e14ac67323d11de206
-- caminho: imagens/grupo_regiao_1_setor_joelho_sem_freio_p0_i0.webp
-  checksum_sha256: 638229911abbbd375ecbb8e1c215e8a9b428f47351183b4e474768b37895f7b7
-- caminho: imagens/grupo_regiao_2_setor_faca_de_pedra_p0_i0.webp
-  checksum_sha256: de0a35b5031a4115edf4b1ef09fab1267ba0424c83c83ebc77f807e4fc2473ab
-- caminho: imagens/grupo_regiao_2_setor_flor_da_montanha_p0_i0.webp
-  checksum_sha256: 20ed4fa3bfde6f50d8b6be997b66513dc5ce7bfe381e2c50071e67443b0f9f34
-- caminho: imagens/grupo_regiao_2_setor_panela_do_diabo_p0_i0.webp
-  checksum_sha256: 58f362a8d307b069ebb1ee6951b5581f867d30c11ef489b102b38f8e87112d76
-- caminho: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p0_i0.webp
-  checksum_sha256: 2de595e077b91f4d4feeb1938fb897dd3b5be5f7a3567f3b942ffe2fa8559e8a
-- caminho: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p1_i0.webp
-  checksum_sha256: f3519b969e0c58e51a324a5b644677c0cd04ad28f5003a98648b18c360587303
-- caminho: imagens/grupo_regiao_2_setor_primavera_nos_dentes_p2_i0.webp
-  checksum_sha256: 93ea3d6f69387d12bf981e1591094949be0e3a90f48b93220797f20d9fbbf1a5
-- caminho: imagens/grupo_regiao_2_setor_serra_do_groove_p0_i0.webp
-  checksum_sha256: 87a50711f4ed3ed713f77a91af0c9cf79c072850de9ff6370e99629ffeaa84af
-- caminho: imagens/grupo_regiao_2_setor_velho_chico_p0_i0.webp
-  checksum_sha256: 5d906dd06215156eba4eed26bf87c01027958916df26ab75b4563fe818d711af
-- caminho: imagens/grupo_regiao_3_setor_cenas_fortes_p0_i0.webp
-  checksum_sha256: 52a842f38e9f134f19593f737edd6be1d20491da979742d69d1ac2e9841bf019
-- caminho: imagens/grupo_regiao_3_setor_iceberg_p0_i0.webp
-  checksum_sha256: ffbee82ffedf5cac4a26190c1c6aff8069c0ab282f92b4380ed75f12a728873e
-- caminho: imagens/grupo_regiao_3_setor_que_raio_de_reglete_p0_i0.webp
-  checksum_sha256: 80385e7199262fb0c60aa607fc4d7ad6f932826534b05f5a4cc26362bbd29fa7
-- caminho: imagens/grupo_regiao_3_setor_sessao_da_tarde_p0_i0.webp
-  checksum_sha256: 0c5ed7020b244fad7432f43a4ae0d282f0b5560d8fecafcdf71d2df9ac9c5771
-- caminho: imagens/grupo_regiao_3_setor_sessao_da_tarde_p1_i0.webp
-  checksum_sha256: 026a9723f428af5d31806194408244b971541648afede2f601e8f53ca55c8bbd
-- caminho: imagens/grupo_regiao_3_setor_silicose_p0_i0.webp
-  checksum_sha256: 42ff347a189a9330ed3f0724749367df2749e2e233b0ce319ebce9bc6ae36c8b
-- caminho: imagens/grupo_regiao_4_setor_navio_pirata_p0_i0.webp
-  checksum_sha256: ed4e586de730621d3272ae11b011b424e3bcbe1c2150a1066e563ecaa17bba46
-- caminho: imagens/grupo_regiao_4_setor_navio_pirata_p1_i0.webp
-  checksum_sha256: d7d9ab83bb936d13f7f66f43537d7787da5aa19673ada99af4ce8230d0113176
-- caminho: imagens/grupo_regiao_4_setor_navio_pirata_p2_i0.webp
-  checksum_sha256: 63c37727c53bed3a5ce11890d902687ecfc650fb50e7336d9b4f47a2f887336d
-- caminho: imagens/grupo_regiao_4_setor_pedra_na_canela_p0_i0.webp
-  checksum_sha256: 44f329deada6ad1f5d3204353381a398e3dfba8f207e3e050e8d8b9fb35bc832
-- caminho: imagens/grupo_regiao_4_setor_pfizer_p0_i0.webp
-  checksum_sha256: 6f727be0a313386fe7a8d59860d204e7fdfd0516679abb0d612dfd0dc94569a5
-- caminho: imagens/grupo_regiao_4_setor_piseiro_p0_i0.webp
-  checksum_sha256: d67c1b056e38be95b97f9a986a6d04112e60371f9dea2974a43ca7b9183e87b2
-- caminho: imagens/grupo_regiao_4_setor_raizeiro_p0_i0.webp
-  checksum_sha256: a93e5929d6e21e493cff3bd948a99c758214bec3e7996673d2d1321901dc5eef
-- caminho: imagens/grupo_regiao_4_setor_tijuco_preto_p0_i0.webp
-  checksum_sha256: 3d980d3fdebf36bad3abb96760b273224f124147b62a754e0f9648007adda161
-- caminho: imagens/mapas_gerais_p0_i0.webp
-  checksum_sha256: 599d6e8441cd5681e811ba6e597c3f6e366e53316a6a15394c8757cbac63a6ba
-- caminho: imagens/mapas_gerais_p1_i0.webp
-  checksum_sha256: 6ad872db4b9d5e03999754c13b1b357bcde74c3bfe208c8bb9c2e29d22d682f7

@@ -36,9 +36,8 @@ def _criar_ambiente_teste(tmp_path, num_mapas: int = 1):
         p.write_bytes(b"\x00" * 100)
         caminhos_img.append(nome_img)
 
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico dos Testes")
-    sg = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(nome="Pico dos Testes")
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Central"
 
@@ -55,8 +54,8 @@ def _criar_ambiente_teste(tmp_path, num_mapas: int = 1):
     widget = WidgetEditorMapas(croqui_model=model, mapas_controller=mapas_ctrl)
 
     # Carrega o primeiro mapa como ativo
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    widget.set_mapa_atual(proxy_mapa, pico_idx=0, grupo_idx=0, mapa_idx=0, tipo="setor")
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
 
     return {
         "app": app,
@@ -108,7 +107,7 @@ def test_01_criacao_direta_nova_rota(qtbot, tmp_path):
 
     # Checagens no Model
     croqui_ro = env["model"].obter_croqui_readonly()
-    setor_ro = croqui_ro.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_ro = croqui_ro.setores_ou_grupos[0].setor.conteudo
     mapa_ro = setor_ro.mapas[0]
 
     # 1. Entidade criada no setor
@@ -179,7 +178,7 @@ def test_02_variante_fatiamento_meio_curva_e_desambiguacao_top(qtbot, tmp_path):
     widget.finalizar_modo_nova_rota()
 
     croqui_ro = env["model"].obter_croqui_readonly()
-    setor_ro = croqui_ro.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_ro = croqui_ro.setores_ou_grupos[0].setor.conteudo
     mapa_ro = setor_ro.mapas[0]
 
     # Ambas as escaladas cadastradas
@@ -257,7 +256,7 @@ def test_03_convergencia_mesmo_top_compartilhado(qtbot, tmp_path):
     widget.finalizar_modo_nova_rota()
 
     croqui_ro = env["model"].obter_croqui_readonly()
-    setor_ro = croqui_ro.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_ro = croqui_ro.setores_ou_grupos[0].setor.conteudo
     mapa_ro = setor_ro.mapas[0]
 
     uids_escaladas = {
@@ -319,7 +318,7 @@ def test_04_travessia_fatiamento_triplo_intermediario(qtbot, tmp_path):
     widget.finalizar_modo_nova_rota()
 
     croqui_ro = env["model"].obter_croqui_readonly()
-    setor_ro = croqui_ro.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_ro = croqui_ro.setores_ou_grupos[0].setor.conteudo
     mapa_ro = setor_ro.mapas[0]
 
     uids_escaladas = {
@@ -371,7 +370,6 @@ def test_05_reversao_total_undo_redo_atomico(qtbot, tmp_path):
     id_original = (
         env["model"]
         .obter_croqui_readonly()
-        .picos[0]
         .setores_ou_grupos[0]
         .setor.conteudo.mapas[0]
         .pontos_de_interesse[0]
@@ -387,15 +385,13 @@ def test_05_reversao_total_undo_redo_atomico(qtbot, tmp_path):
     widget.finalizar_modo_nova_rota()
 
     # Verifica que variante foi criada
-    setor_ro = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_ro = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     assert len(setor_ro.escaladas) == 2
 
     # 3. Executa Undo atômico
     undo_stack.undo()
 
-    setor_pos_undo = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-    )
+    setor_pos_undo = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa_pos_undo = setor_pos_undo.mapas[0]
 
     # Variante desapareceu
@@ -415,9 +411,7 @@ def test_05_reversao_total_undo_redo_atomico(qtbot, tmp_path):
     # 4. Executa Redo atômico
     undo_stack.redo()
 
-    setor_pos_redo = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
-    )
+    setor_pos_redo = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     assert len(setor_pos_redo.escaladas) == 2
     mapa_pos_redo = setor_pos_redo.mapas[0]
     assert len(mapa_pos_redo.referencias) == 2
@@ -447,10 +441,8 @@ def test_06_multiplos_mapas_setor_consistencia_e_ids_disjuntos(qtbot, tmp_path):
     widget.finalizar_modo_nova_rota()
 
     # 2. Alterna para Mapa 2
-    proxy_mapa_2 = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[1]
-    )
-    widget.set_mapa_atual(proxy_mapa_2, pico_idx=0, grupo_idx=0, mapa_idx=1, tipo="setor")
+    proxy_mapa_2 = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[1]
+    widget.set_mapa_atual(proxy_mapa_2, grupo_idx=0, mapa_idx=1, tipo="setor")
 
     # Traça 'Via Central' no Mapa 2 (já existente no setor)
     widget.iniciar_modo_nova_rota(
@@ -469,7 +461,7 @@ def test_06_multiplos_mapas_setor_consistencia_e_ids_disjuntos(qtbot, tmp_path):
     widget.finalizar_modo_nova_rota()
 
     croqui_ro = env["model"].obter_croqui_readonly()
-    setor_ro = croqui_ro.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_ro = croqui_ro.setores_ou_grupos[0].setor.conteudo
     m1 = setor_ro.mapas[0]
     m2 = setor_ro.mapas[1]
 
@@ -520,9 +512,7 @@ def test_07_sincronizacao_arrasto_nos_soldados_sticky(qtbot, tmp_path):
     # Simula arrasto do nó compartilhado (100, 300) para (150, 320)
     widget.mover_no_soldado(QPointF(100, 300), QPointF(150, 320))
 
-    mapa_ro = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    )
+    mapa_ro = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     for poi in mapa_ro.pontos_de_interesse:
         for no in poi.linha.conteudo.nos:
             if (no.x, no.y) == (100, 300):
@@ -541,7 +531,7 @@ def test_07_sincronizacao_arrasto_nos_soldados_sticky(qtbot, tmp_path):
     # Undo restaura as duas coordenadas
     undo_stack.undo()
     mapa_pos_undo = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+        env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     )
     nos_originais = 0
     for poi in mapa_pos_undo.pontos_de_interesse:
@@ -573,19 +563,12 @@ def test_08_busca_escalada_preexistente_sem_duplicacao(qtbot, tmp_path):
     # Adiciona via controller
     from editor.commands.comandos_protobuf import CmdAdicionarRepeated
 
-    proxy_setor = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    proxy_setor = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     cmd = CmdAdicionarRepeated(env["model"], proxy_setor, "escaladas", 0, boulder_antigo)
     env["mapas_ctrl"]._executar_comando(cmd)
 
     assert (
-        len(
-            env["model"]
-            .obter_croqui_readonly()
-            .picos[0]
-            .setores_ou_grupos[0]
-            .setor.conteudo.escaladas
-        )
-        == 1
+        len(env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas) == 1
     )
 
     # Inicia traçado selecionando escalada existente
@@ -596,7 +579,7 @@ def test_08_busca_escalada_preexistente_sem_duplicacao(qtbot, tmp_path):
         widget.adicionar_ponto_nova_rota(p)
     widget.finalizar_modo_nova_rota()
 
-    setor_final = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_final = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     # Não duplicou
     assert len(setor_final.escaladas) == 1
     # Referência criada
@@ -632,7 +615,7 @@ def test_09_cancelamento_gracioso_sem_efeitos_colaterais(qtbot, tmp_path):
 
     # Nada no modelo
     croqui_ro = env["model"].obter_croqui_readonly()
-    setor_ro = croqui_ro.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_ro = croqui_ro.setores_ou_grupos[0].setor.conteudo
     assert len(setor_ro.escaladas) == 0
     assert len(setor_ro.mapas[0].pontos_de_interesse) == 0
     assert undo_stack.count() == 0
@@ -701,7 +684,7 @@ def test_11_separar_traco_em_no_e_desfazer(qtbot, tmp_path):
     widget.finalizar_modo_nova_rota()
 
     croqui_ro = env["model"].obter_croqui_readonly()
-    mapa_ro = croqui_ro.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    mapa_ro = croqui_ro.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert len(mapa_ro.pontos_de_interesse) == 1
     id_orig = str(mapa_ro.pontos_de_interesse[0].uid)
     assert list(mapa_ro.referencias[0].pontos_uids) == [id_orig]
@@ -710,7 +693,7 @@ def test_11_separar_traco_em_no_e_desfazer(qtbot, tmp_path):
     widget.separar_traco_no(id_orig, 1)
 
     croqui_pos_split = env["model"].obter_croqui_readonly()
-    mapa_pos_split = croqui_pos_split.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    mapa_pos_split = croqui_pos_split.setores_ou_grupos[0].setor.conteudo.mapas[0]
     # Linha dividida em 2 POIs
     assert len(mapa_pos_split.pontos_de_interesse) == 2
     sub1 = mapa_pos_split.pontos_de_interesse[0]
@@ -727,18 +710,14 @@ def test_11_separar_traco_em_no_e_desfazer(qtbot, tmp_path):
 
     # 3. Testa Undo
     undo_stack.undo()
-    mapa_undo = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    )
+    mapa_undo = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert len(mapa_undo.pontos_de_interesse) == 1
     assert str(mapa_undo.pontos_de_interesse[0].uid) == id_orig
     assert list(mapa_undo.referencias[0].pontos_uids) == [id_orig]
 
     # 4. Testa Redo
     undo_stack.redo()
-    mapa_redo = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    )
+    mapa_redo = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert len(mapa_redo.pontos_de_interesse) == 2
     assert list(mapa_redo.referencias[0].pontos_uids) == [str(sub1.uid), str(sub2.uid)]
 
@@ -767,9 +746,7 @@ def test_12_adicionar_nova_linha_avulsa_a_partir_de_ponto_final(qtbot, tmp_path)
         widget.adicionar_ponto_nova_rota(p)
     widget.finalizar_modo_nova_rota()
 
-    mapa_ini = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    )
+    mapa_ini = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert len(mapa_ini.pontos_de_interesse) == 1
     assert len(mapa_ini.referencias) == 1
 
@@ -782,7 +759,7 @@ def test_12_adicionar_nova_linha_avulsa_a_partir_de_ponto_final(qtbot, tmp_path)
     widget.adicionar_ponto_nova_rota(QPointF(200, 100))
     widget.finalizar_modo_nova_rota()
 
-    setor_pos = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_pos = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa_pos = setor_pos.mapas[0]
     # Agora existem 2 linhas no mapa
     assert len(mapa_pos.pontos_de_interesse) == 2
@@ -802,9 +779,7 @@ def test_12_adicionar_nova_linha_avulsa_a_partir_de_ponto_final(qtbot, tmp_path)
 
     # 3. Undo remove a linha avulsa
     undo_stack.undo()
-    mapa_undo = (
-        env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    )
+    mapa_undo = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert len(mapa_undo.pontos_de_interesse) == 1
 
 
@@ -941,7 +916,7 @@ def test_jornada_navegacao_pan_zoom_durante_desenho_de_rota(tmp_path, qtbot):
     # 7. Finaliza a rota
     widget.finalizar_modo_nova_rota()
 
-    setor = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    setor = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa = setor.mapas[0]
     assert len(mapa.pontos_de_interesse) == 1
     linha_poi = mapa.pontos_de_interesse[0]
@@ -984,7 +959,7 @@ def test_14_confluencia_interativa_com_multiplas_saidas_ghost_preview_e_undo_red
     widget.finalizar_modo_nova_rota()
 
     # Estado antes da confluência: 3 POIs de linha e 2 referências
-    setor_antes = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_antes = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa_antes = setor_antes.mapas[0]
     assert len(mapa_antes.pontos_de_interesse) == 3
     assert len(mapa_antes.referencias) == 2
@@ -1014,7 +989,7 @@ def test_14_confluencia_interativa_com_multiplas_saidas_ghost_preview_e_undo_red
     assert widget.item_ghost_preview_temp is None
 
     # 4. Verifica o estado do Protobuf após a confluência
-    setor_depois = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_depois = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa_depois = setor_depois.mapas[0]
     assert len(setor_depois.escaladas) == 3
     assert len(mapa_depois.pontos_de_interesse) == 5
@@ -1047,14 +1022,14 @@ def test_14_confluencia_interativa_com_multiplas_saidas_ghost_preview_e_undo_red
 
     # 5. Undo e Redo atômicos
     undo_stack.undo()
-    setor_undo = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_undo = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa_undo = setor_undo.mapas[0]
     assert len(setor_undo.escaladas) == 2
     assert len(mapa_undo.pontos_de_interesse) == 3
     assert len(mapa_undo.referencias) == 2
 
     undo_stack.redo()
-    setor_redo = env["model"].obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_redo = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa_redo = setor_redo.mapas[0]
     assert len(setor_redo.escaladas) == 3
     assert len(mapa_redo.pontos_de_interesse) == 5

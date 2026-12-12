@@ -13,9 +13,8 @@ from editor.models.croqui_model import CroquiModel
 
 
 def _criar_model_teste():
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(nome="Pico 1")
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor 1"
     via = setor.escaladas.add()
@@ -26,10 +25,9 @@ def _criar_model_teste():
 def test_cmd_macro_execucao_redo_e_undo():
     model = _criar_model_teste()
     croqui = model.obter_croqui_readonly()
-    pico = croqui.picos[0]
-    setor = pico.setores_ou_grupos[0].setor.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
 
-    cmd1 = CmdAlterarCampo(model, pico, "nome", "Pico Modificado")
+    cmd1 = CmdAlterarCampo(model, croqui, "nome", "Pico Modificado")
     cmd2 = CmdAlterarCampo(model, setor, "nome", "Setor Modificado")
 
     macro = CmdMacro(comandos=[cmd1, cmd2], texto="Alterar Nomes")
@@ -38,61 +36,60 @@ def test_cmd_macro_execucao_redo_e_undo():
 
     # Executa redo
     macro.redo()
-    assert pico.nome == "Pico Modificado"
+    assert croqui.nome == "Pico Modificado"
     assert setor.nome == "Setor Modificado"
 
     # Executa undo (ordem reversa)
     macro.undo()
-    assert pico.nome == "Pico 1"
+    assert croqui.nome == "Pico 1"
     assert setor.nome == "Setor 1"
 
     # Executa redo novamente
     macro.redo()
-    assert pico.nome == "Pico Modificado"
+    assert croqui.nome == "Pico Modificado"
     assert setor.nome == "Setor Modificado"
 
 
 def test_cmd_macro_adicionar_comando():
     model = _criar_model_teste()
-    pico = model.obter_croqui_readonly().picos[0]
+    croqui = model.obter_croqui_readonly()
 
     macro = CmdMacro(texto="Vazio Inicialmente")
     assert len(macro.comandos) == 0
 
-    cmd = CmdAlterarCampo(model, pico, "nome", "Pico 2")
+    cmd = CmdAlterarCampo(model, croqui, "nome", "Pico 2")
     macro.adicionar_comando(cmd)
     assert len(macro.comandos) == 1
 
     macro.redo()
-    assert pico.nome == "Pico 2"
+    assert croqui.nome == "Pico 2"
     macro.undo()
-    assert pico.nome == "Pico 1"
+    assert croqui.nome == "Pico 1"
 
 
 def test_cmd_macro_carregamento_silencioso():
     model = _criar_model_teste()
-    pico = model.obter_croqui_readonly().picos[0]
+    croqui = model.obter_croqui_readonly()
 
-    cmd = CmdAlterarCampo(model, pico, "nome", "Pico Mutado")
+    cmd = CmdAlterarCampo(model, croqui, "nome", "Pico Mutado")
     macro = CmdMacro(comandos=[cmd], texto="Silencioso")
     macro.armar_carregamento_silencioso()
 
     # Primeiro redo deve ser ignorado silenciosamente
     macro.redo()
-    assert pico.nome == "Pico 1"
+    assert croqui.nome == "Pico 1"
 
     # Segundo redo deve executar normalmente
     macro.redo()
-    assert pico.nome == "Pico Mutado"
+    assert croqui.nome == "Pico Mutado"
 
 
 def test_cmd_macro_serializacao_e_deserializacao():
     model = _criar_model_teste()
     croqui = model.obter_croqui_readonly()
-    pico = croqui.picos[0]
-    setor = pico.setores_ou_grupos[0].setor.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
 
-    cmd1 = CmdAlterarCampo(model, pico, "nome", "Pico X")
+    cmd1 = CmdAlterarCampo(model, croqui, "nome", "Pico X")
     cmd2 = CmdAlterarCampo(model, setor, "nome", "Setor Y")
 
     macro = CmdMacro(comandos=[cmd1, cmd2], texto="Macro Teste")
@@ -112,19 +109,19 @@ def test_cmd_macro_serializacao_e_deserializacao():
 
     # Executa o comando recriado
     macro_recriado.redo()
-    assert pico.nome == "Pico X"
+    assert croqui.nome == "Pico X"
     assert setor.nome == "Setor Y"
     macro_recriado.undo()
-    assert pico.nome == "Pico 1"
+    assert croqui.nome == "Pico 1"
     assert setor.nome == "Setor 1"
 
 
 def test_cmd_macro_persistencia_no_diario(tmp_path):
     model = _criar_model_teste()
-    pico = model.obter_croqui_readonly().picos[0]
+    croqui = model.obter_croqui_readonly()
     diario = GerenciadorDiario(tmp_path)
 
-    cmd = CmdAlterarCampo(model, pico, "nome", "Pico Gravado")
+    cmd = CmdAlterarCampo(model, croqui, "nome", "Pico Gravado")
     macro = CmdMacro(comandos=[cmd], texto="Gravar no Diario")
 
     diario.gravar_comando_pendente(macro)
@@ -144,8 +141,8 @@ def test_cmd_macro_persistencia_no_diario(tmp_path):
 
 def test_cmd_macro_com_historico_e_sinais(qtbot):
     model = _criar_model_teste()
-    pico = model.obter_croqui_readonly().picos[0]
-    setor = pico.setores_ou_grupos[0].setor.conteudo
+    croqui = model.obter_croqui_readonly()
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
 
     historico = GerenciadorHistorico()
 
@@ -154,12 +151,12 @@ def test_cmd_macro_com_historico_e_sinais(qtbot):
         lambda id_msg, campo, val: sinais_recebidos.append((id_msg, campo, val))
     )
 
-    cmd1 = CmdAlterarCampo(model, pico, "nome", "Pico H")
+    cmd1 = CmdAlterarCampo(model, croqui, "nome", "Pico H")
     cmd2 = CmdAlterarCampo(model, setor, "nome", "Setor H")
     macro = CmdMacro(comandos=[cmd1, cmd2], texto="Macro com Historico")
 
     historico.executar(macro)
-    assert pico.nome == "Pico H"
+    assert croqui.nome == "Pico H"
     assert setor.nome == "Setor H"
     # Sinais recebidos para ambos os comandos
     campos = [s[1] for s in sinais_recebidos]
@@ -169,13 +166,13 @@ def test_cmd_macro_com_historico_e_sinais(qtbot):
     # Undo
     sinais_recebidos.clear()
     historico.desfazer()
-    assert pico.nome == "Pico 1"
+    assert croqui.nome == "Pico 1"
     assert setor.nome == "Setor 1"
     assert len(sinais_recebidos) == 2
 
     # Redo
     sinais_recebidos.clear()
     historico.refazer()
-    assert pico.nome == "Pico H"
+    assert croqui.nome == "Pico H"
     assert setor.nome == "Setor H"
     assert len(sinais_recebidos) == 2

@@ -449,6 +449,10 @@ escaladas:
     conquistadores:
     - Otto
     - Lu
+  betas:
+  - url: https://youtube.com/watch?v=ih_tb509RyA
+    titulo: 'Escalada na Gruta do Baú. Via: Mis Cosas Cuido Yo'
+    fonte: YOUTUBE
 - uid: q7HmX1XcrTIOM0
   via_esportiva:
     nome: Fugindo da Jiboia

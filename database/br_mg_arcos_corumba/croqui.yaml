@@ -3,34 +3,18 @@
 uid: y9hp5TkJhwOAL7
 id: br_mg_arcos_corumba
 nome: Arcos - Corumbá
-descricao: Afloramento de calcário situado entre Arcos e Pains em Minas Gerais, com
-  diversos setores de escalada esportiva.
+cidade: Arcos
+estado: MG
+resumo: Afloramento de calcário situado entre Arcos e Pains em Minas Gerais, com diversos
+  setores de escalada esportiva.
+localizacao:
+  latitude: -203283130
+  longitude: -456115750
+url_google_maps: https://maps.app.goo.gl/kyRAVySvQXDD47uB9
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - alexsandro martins
-caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Corumbá
-  estado: MG
-  url_google_maps: https://maps.app.goo.gl/kyRAVySvQXDD47uB9
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_pataxos.md
-  - setor:
-      caminho: setor_cataguas.md
-  - setor:
-      caminho: setor_xavante.md
-  - setor:
-      caminho: setor_yanomami.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -203283130
-    longitude: -456115750
-  cidade: Arcos
-  malha_estrada:
-    caminho: malha_estrada.yaml
+publicar_croqui: true
 botoes:
 - uid: WG9Ri9UvRrSilM
   texto: Capa
@@ -47,6 +31,20 @@ botoes:
   destino:
     secao_textual:
       caminho: parcerias_e_contato.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_pataxos.md
+- setor:
+    caminho: setor_cataguas.md
+- setor:
+    caminho: setor_xavante.md
+- setor:
+    caminho: setor_yanomami.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

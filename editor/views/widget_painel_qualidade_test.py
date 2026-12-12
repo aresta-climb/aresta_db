@@ -17,27 +17,25 @@ def _criar_croqui_etapa1_completa() -> croqui_pb2.Croqui:
         id="br_mg_painel_teste",
         uid="uid_croqui_0001",
         nome="Serra da Qualidade",
-        descricao="Croqui completo de teste para validação da nota de qualidade.",
+        cidade="Santana do Riacho",
+        estado="MG",
+        resumo="Croqui completo de teste para validação da nota de qualidade.",
         caminho_thumbnail="imagens/thumbnail.webp",
-    )
-    pico = croqui.picos.add(
-        nome="Pico Principal",
-        descricao="Acesso pela rodovia MG-010, estacionamento ao lado da portaria.",
         url_google_maps="https://maps.google.com/?q=-19.5,-43.5",
     )
-    pico.localizacao.latitude = -195000000
-    pico.localizacao.longitude = -435000000
-    pico.malha_estrada.conteudo.latitude_referencia_e7 = -195000000
-    pico.malha_estrada.conteudo.longitude_referencia_e7 = -435000000
-    pico.malha_estrada.conteudo.versao = VERSAO_ATUAL_MALHA_ESTRADA
-    no_malha = pico.malha_estrada.conteudo.nos.add()
+    croqui.localizacao.latitude = -195000000
+    croqui.localizacao.longitude = -435000000
+    croqui.malha_estrada.conteudo.latitude_referencia_e7 = -195000000
+    croqui.malha_estrada.conteudo.longitude_referencia_e7 = -435000000
+    croqui.malha_estrada.conteudo.versao = VERSAO_ATUAL_MALHA_ESTRADA
+    no_malha = croqui.malha_estrada.conteudo.nos.add()
     no_malha.no_osm_id = 1001
     no_malha.latitude_e7 = -195000000
     no_malha.longitude_e7 = -435000000
     no_malha.distancia_metros = 0
     no_malha.duracao_minutos = 0
 
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "uid_setor_00001"
     setor.nome = "Setor Principal"
@@ -58,6 +56,9 @@ def _criar_croqui_etapa1_completa() -> croqui_pb2.Croqui:
 
     ref = mapa.referencias.add(alvo_uid="uid_esc_0000001")
     ref.pontos_uids.append("uid_ponto_00001")
+
+    botao = croqui.botoes.add(uid="uid_botao_00001", texto="Como Chegar")
+    botao.destino.secao_textual.conteudo = "Acesso pela estrada principal."
 
     return croqui
 
@@ -81,7 +82,7 @@ def test_painel_exibe_nota_cascata_etapa1_e_bloqueia_publicacao_em_rascunho_inco
     qtbot.addWidget(painel)
     painel.show()
 
-    assert "333" in painel.label_nota_qualidade.text()
+    assert "200" in painel.label_nota_qualidade.text()
     assert "Rascunho" in painel.label_status_publicacao.text()
     assert not painel.label_aviso_legado.isVisible()
     assert not painel.botao_publicar.isEnabled()
@@ -99,7 +100,7 @@ def test_painel_exibe_nota_cascata_etapa1_e_bloqueia_publicacao_em_rascunho_inco
         "",
         "imagens/capa.webp",
     )
-    assert "667" in painel.label_nota_qualidade.text()
+    assert "400" in painel.label_nota_qualidade.text()
     assert painel.secoes_etapas[2].esta_expandida() is True
 
 
@@ -139,13 +140,12 @@ def test_cascata_automatica_etapas_1_2_3_e_publicacao_via_undo_redo(qtbot) -> No
 
     # Agora completa a Etapa 2 no modelo e verifica transição da cascata para a Etapa 3
     croqui.status_desenho_extraivel = croqui_pb2.Croqui.StatusDesenhoExtraivel.DESENHO_EXTRAIDO
-    pico = croqui.picos[0]
-    setor = pico.setores_ou_grupos[0].setor.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
     setor.caminho_imagem_capa = "imagens/capa.webp"
     setor.sinal_de_celular = True
     setor.amigavel_a_criancas = True
     setor.amigavel_a_bebes = False
-    nav = pico.mapa_navegacao.conteudo
+    nav = croqui.mapa_navegacao.conteudo
     est = nav.estacionamentos.add(nome="Estacionamento")
     est.localizacao.latitude = -195000000
     est.localizacao.longitude = -435000000
@@ -178,7 +178,7 @@ def test_cascata_automatica_etapas_1_2_3_e_publicacao_via_undo_redo(qtbot) -> No
     beta.url = "https://youtube.com/watch?v=dQw4w9WgXcQ"
 
     # Notifica mudança no modelo
-    model.dado_alterado.emit(croqui, "descricao")
+    model.dado_alterado.emit(croqui, "resumo")
 
     assert painel.secoes_etapas[1].esta_expandida() is False
     assert painel.secoes_etapas[2].esta_expandida() is False
@@ -218,8 +218,9 @@ def test_clique_acao_rapida_emite_foco_requisitado_e_aviso_croqui_legado_publica
     card_identidade = painel.cards_tarefas["etapa1_identidade_capa"]
     assert [b.text() for b in card_identidade.botoes_acao] == [
         "Definir nome do croqui",
-        "Adicionar descrição do croqui",
-        "Adicionar imagem de capa",
+        "Informar cidade",
+        "Informar estado",
+        "Adicionar resumo do croqui",
     ]
     qtbot.mouseClick(card_identidade.botoes_acao[0], Qt.MouseButton.LeftButton)
 

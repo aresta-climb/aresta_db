@@ -20,14 +20,13 @@ def _montar_ambiente_comandos(
     tmp_path: Path,
 ) -> tuple[CroquiModel, QUndoStack, CroquiController, MapasController, ServidorMCP]:
     croqui = croqui_pb2.Croqui(uid="uid_croqui_raiz", nome="Croqui Inicial")
-    pico = croqui.picos.add(nome="Pico 1")
 
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     setor = sg_setor.setor.conteudo
     setor.uid = "uid_setor_base"
     setor.nome = "Setor Base"
 
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     grupo = sg_grupo.grupo.conteudo
     grupo.uid = "uid_grupo_base"
     grupo.nome = "Grupo Base"
@@ -95,7 +94,7 @@ def test_aresta_alterar_campo_primitivo_enum_submensagem_oneof_e_lote(qapp, tmp_
         },
     )
     assert set(res_lote["campos_alterados"]) == {"nome", "extensao", "dificuldade"}
-    esc_proxy = raiz.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+    esc_proxy = raiz.setores_ou_grupos[0].setor.conteudo.escaladas[0]
     assert esc_proxy.via_esportiva.nome == "Via Atualizada Lote"
     assert esc_proxy.via_esportiva.extensao == 35
     assert esc_proxy.via_esportiva.dificuldade == croqui_pb2.GrauVia.BR_7A
@@ -106,18 +105,18 @@ def test_aresta_alterar_campo_primitivo_enum_submensagem_oneof_e_lote(qapp, tmp_
     assert esc_proxy.via_esportiva.nome == "Via Antiga"
     assert esc_proxy.via_esportiva.extensao == 15
 
-    # 3. Alterar submensagem singular (localizacao em Pico) passando dict JSON
+    # 3. Alterar submensagem singular (localizacao em Croqui) passando dict JSON
     _chamar(
         servidor,
         "aresta_alterar_campo",
         {
-            "alvo": "picos.0",
+            "alvo": "uid_croqui_raiz",
             "campo": "localizacao",
             "valor": {"latitude": -195000000, "longitude": -439000000},
         },
     )
-    assert raiz.picos[0].localizacao.latitude == -195000000
-    assert raiz.picos[0].localizacao.longitude == -439000000
+    assert raiz.localizacao.latitude == -195000000
+    assert raiz.localizacao.longitude == -439000000
 
     # 4. Alterar oneof passando diretamente o nome da variante (boulder) com dict
     _chamar(
@@ -181,13 +180,13 @@ def test_aresta_alterar_campo_primitivo_enum_submensagem_oneof_e_lote(qapp, tmp_
         servidor,
         "aresta_alterar_campo",
         {
-            "alvo": "picos.0.setores_ou_grupos.0",
+            "alvo": "setores_ou_grupos.0",
             "campo": "grupo",
             "valor": {"nome": "Convertido em Grupo"},
         },
     )
-    assert raiz.picos[0].setores_ou_grupos[0].WhichOneof("tipo") == "grupo"
-    assert raiz.picos[0].setores_ou_grupos[0].grupo.conteudo.nome == "Convertido em Grupo"
+    assert raiz.setores_ou_grupos[0].WhichOneof("tipo") == "grupo"
+    assert raiz.setores_ou_grupos[0].grupo.conteudo.nome == "Convertido em Grupo"
     undo_stack.undo()
 
     # 5. Erros de validação defensiva (sem campo, enum inválido, campo inexistente, repeated sem índice)
@@ -271,7 +270,7 @@ def test_aresta_alterar_campo_primitivo_enum_submensagem_oneof_e_lote(qapp, tmp_
             },
         },
     )
-    setor_atual = raiz.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_atual = raiz.setores_ou_grupos[0].setor.conteudo
     assert setor_atual.nome == "Setor Substituido Atomico"
     assert len(setor_atual.escaladas) == 2
     assert setor_atual.escaladas[0].uid == "uid_via_base01"
@@ -322,7 +321,7 @@ def test_operacoes_repeated_e_alterar_campo_indexado(qapp, tmp_path: Path):
     assert res_esc["indice_inicial_inserido"] == 1
     assert res_esc["tamanho"] == 2
     assert model.indice_uids.existe(novo_uid_esc)
-    setor_proxy = raiz.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor_proxy = raiz.setores_ou_grupos[0].setor.conteudo
     assert setor_proxy.escaladas[1].via_esportiva.nome == "Nova Via MCP"
     assert setor_proxy.escaladas[1].via_esportiva.extensao == 22
 
@@ -408,7 +407,7 @@ def test_operacoes_repeated_e_alterar_campo_indexado(qapp, tmp_path: Path):
         },
     )
     assert len(res_setor_env["uid"]) == 14
-    grupo_proxy = raiz.picos[0].setores_ou_grupos[1].grupo.conteudo
+    grupo_proxy = raiz.setores_ou_grupos[1].grupo.conteudo
     assert grupo_proxy.setores[1].conteudo.nome == "Setor do Palanque"
 
     res_setor_cam_puro = _chamar(
@@ -445,7 +444,7 @@ def test_operacoes_repeated_e_alterar_campo_indexado(qapp, tmp_path: Path):
             "valor": '["Macena", "Samuel"]',
         },
     )
-    esc_base_proxy = raiz.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+    esc_base_proxy = raiz.setores_ou_grupos[0].setor.conteudo.escaladas[0]
     assert list(esc_base_proxy.via_esportiva.conquistadores) == ["Macena", "Samuel"]
 
     _chamar(
@@ -481,7 +480,7 @@ def test_operacoes_repeated_e_alterar_campo_indexado(qapp, tmp_path: Path):
             "valores": ["70", "80"],
         },
     )
-    poi_proxy = raiz.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0].pontos_de_interesse[0]
+    poi_proxy = raiz.setores_ou_grupos[0].setor.conteudo.mapas[0].pontos_de_interesse[0]
     assert list(poi_proxy.poligono.coordenadas) == [10, 20, 30, 40, 50, 60, 70, 80]
 
     with pytest.raises(RuntimeError, match="Esperado um objeto JSON"):
@@ -505,27 +504,27 @@ def test_operacoes_repeated_e_alterar_campo_indexado(qapp, tmp_path: Path):
     assert "description" in schema_add["properties"]["valor"]
     assert "description" in schema_add["properties"]["alvo"]
 
-    res_sg_pico = _chamar(
+    res_sg_croqui = _chamar(
         servidor,
         "aresta_adicionar_repeated",
         {
-            "alvo": "picos.0",
+            "alvo": "uid_croqui_raiz",
             "campo": "setores_ou_grupos",
             "valor": {"tipo": "grupo", "nome": "Segundo Grupo"},
         },
     )
-    assert len(res_sg_pico["uid"]) == 14
+    assert len(res_sg_croqui["uid"]) == 14
 
-    res_sg_setor_pico = _chamar(
+    res_sg_setor_croqui = _chamar(
         servidor,
         "aresta_adicionar_repeated",
         {
-            "alvo": "picos.0",
+            "alvo": "uid_croqui_raiz",
             "campo": "setores_ou_grupos",
-            "valor": {"nome": "Setor Direto no Pico"},
+            "valor": {"nome": "Setor Direto no Croqui"},
         },
     )
-    assert len(res_sg_setor_pico["uid"]) == 14
+    assert len(res_sg_setor_croqui["uid"]) == 14
 
     # 2. Adicionar primitivos em repeated (creditos)
     res_c1 = _chamar(
@@ -584,18 +583,18 @@ def test_operacoes_repeated_e_alterar_campo_indexado(qapp, tmp_path: Path):
     _chamar(
         servidor,
         "aresta_adicionar_repeated",
-        {"alvo": "picos.0", "campo": "patrocinadores", "valor": {"nome": "Patro A"}},
+        {"alvo": "uid_croqui_raiz", "campo": "patrocinadores", "valor": {"nome": "Patro A"}},
     )
     _chamar(
         servidor,
         "aresta_alterar_campo",
         {
-            "alvo": "picos.0",
+            "alvo": "uid_croqui_raiz",
             "campo": "patrocinadores.0",
             "valor": {"nome": "Patro B", "mensagem": "Apoio Local"},
         },
     )
-    assert raiz.picos[0].patrocinadores[0].nome == "Patro B"
+    assert raiz.patrocinadores[0].nome == "Patro B"
 
     # 5. Remover item repeated e validações de erro
     res_rem = _chamar(
@@ -654,7 +653,7 @@ def test_migrar_imagens_markdown_e_mapas_sem_expor_macro(qapp, tmp_path: Path):
         },
     )
     assert res_ref["alvo_uid"] == "uid_via_base01"
-    mapa_proxy = raiz.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    mapa_proxy = raiz.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert len(mapa_proxy.referencias) == 1
 
     # 1b. Remover parcialmente um ponto da referência via aresta_remover_referencia_mapa e depois remover tudo
@@ -729,61 +728,64 @@ def test_migrar_imagens_markdown_e_mapas_sem_expor_macro(qapp, tmp_path: Path):
             "indice": 1,
         },
     )
-    assert len(raiz.picos[0].setores_ou_grupos[0].setor.conteudo.mapas) == 2
+    assert len(raiz.setores_ou_grupos[0].setor.conteudo.mapas) == 2
 
     # 3. Inserir imagem e botão no Markdown (com e sem novos bytes)
     _chamar(
         servidor,
         "aresta_inserir_imagem_markdown",
         {
-            "alvo": "uid_croqui_raiz",
+            "alvo": "uid_setor_base",
             "campo": "descricao",
             "texto_novo": "![Foto](imagens/foto_md.webp)",
             "caminho_imagem": "imagens/foto_md.webp",
             "imagem_base64": b64_img,
         },
     )
-    assert raiz.descricao == "![Foto](imagens/foto_md.webp)"
+    assert raiz.setores_ou_grupos[0].setor.conteudo.descricao == "![Foto](imagens/foto_md.webp)"
 
     _chamar(
         servidor,
         "aresta_inserir_imagem_markdown",
         {
-            "alvo": "uid_croqui_raiz",
+            "alvo": "uid_setor_base",
             "campo": "descricao",
             "texto_novo": "![Foto existente](imagens/foto_md.webp)",
         },
     )
-    assert raiz.descricao == "![Foto existente](imagens/foto_md.webp)"
+    assert (
+        raiz.setores_ou_grupos[0].setor.conteudo.descricao
+        == "![Foto existente](imagens/foto_md.webp)"
+    )
 
-    # Adicionar entidade sem campo uid (Pico)
-    res_pico = _chamar(
+    # Adicionar entidade sem campo uid (Patrocinador)
+    res_patr = _chamar(
         servidor,
         "aresta_adicionar_repeated",
-        {"alvo": "uid_croqui_raiz", "campo": "picos", "valor": {"nome": "Pico 2"}},
+        {"alvo": "uid_croqui_raiz", "campo": "patrocinadores", "valor": {"nome": "Patrocinador 2"}},
     )
-    assert res_pico["uid"] == ""
-    assert len(raiz.picos) == 2
+    assert res_patr["uid"] == ""
+    assert len(raiz.patrocinadores) == 1
 
     _chamar(
         servidor,
         "aresta_inserir_botao_markdown",
         {
-            "alvo": "uid_croqui_raiz",
+            "alvo": "uid_setor_base",
             "campo": "descricao",
             "texto_novo": "[Anexo](anexos/doc.pdf)",
             "caminho_anexo": "anexos/doc.pdf",
             "anexo_base64": b64_img,
         },
     )
-    assert raiz.descricao == "[Anexo](anexos/doc.pdf)"
+    assert raiz.setores_ou_grupos[0].setor.conteudo.descricao == "[Anexo](anexos/doc.pdf)"
 
-    # 4. Migrar setor do Pico para dentro do Grupo Base
+    # 4. Migrar setor da raiz do Croqui para dentro do Grupo Base
     _chamar(
         servidor,
         "aresta_migrar_setor",
         {
-            "alvo_origem": "picos.0",
+            "alvo_origem": "uid_croqui_raiz",
             "campo_origem": "setores_ou_grupos",
             "indice_origem": 0,
             "alvo_destino": "uid_grupo_base",
@@ -793,10 +795,10 @@ def test_migrar_imagens_markdown_e_mapas_sem_expor_macro(qapp, tmp_path: Path):
             "caminho_antigo": "setor_base.md",
         },
     )
-    assert len(raiz.picos[0].setores_ou_grupos) == 1
-    assert len(raiz.picos[0].setores_ou_grupos[0].grupo.conteudo.setores) == 1
+    assert len(raiz.setores_ou_grupos) == 1
+    assert len(raiz.setores_ou_grupos[0].grupo.conteudo.setores) == 1
     undo_stack.undo()
-    assert len(raiz.picos[0].setores_ou_grupos) == 2
+    assert len(raiz.setores_ou_grupos) == 2
 
 
 def test_aresta_migrar_escalada_e_alterar_em_lote(qapp, tmp_path: Path):
@@ -809,7 +811,7 @@ def test_aresta_migrar_escalada_e_alterar_em_lote(qapp, tmp_path: Path):
         servidor,
         "aresta_adicionar_repeated",
         {
-            "alvo": "picos.0",
+            "alvo": "uid_croqui_raiz",
             "campo": "setores_ou_grupos",
             "valor": {"nome": "Setor Destino"},
         },
@@ -842,8 +844,8 @@ def test_aresta_migrar_escalada_e_alterar_em_lote(qapp, tmp_path: Path):
     assert res_mig["indice_origem"] == 1
     assert res_mig["indice_destino"] == 0
 
-    setor_orig_proxy = raiz.picos[0].setores_ou_grupos[0].setor.conteudo
-    setor_dest_proxy = raiz.picos[0].setores_ou_grupos[2].setor.conteudo
+    setor_orig_proxy = raiz.setores_ou_grupos[0].setor.conteudo
+    setor_dest_proxy = raiz.setores_ou_grupos[2].setor.conteudo
     assert len(setor_orig_proxy.escaladas) == 1
     assert len(setor_dest_proxy.escaladas) == 1
     assert setor_dest_proxy.escaladas[0].uid == uid_via2
@@ -960,46 +962,37 @@ def test_aresta_gerar_malha_estrada_persiste_com_undo_e_valida_erros(qapp, tmp_p
     )
     raiz = model.obter_croqui_readonly()
 
-    # 1. Falha se o pico não tiver coordenadas preenchidas
+    # 1. Falha se o croqui não tiver coordenadas preenchidas
     with pytest.raises(RuntimeError, match="não possui coordenadas de localização válidas"):
-        _chamar(servidor, "aresta_gerar_malha_estrada", {"alvo": "picos.0"})
+        _chamar(servidor, "aresta_gerar_malha_estrada", {"alvo": ""})
 
-    # 2. Falha se o alvo não for um Pico nem a raiz com picos
-    with pytest.raises(RuntimeError, match="não corresponde a um Pico"):
+    # 2. Falha se o alvo não for a mensagem Croqui raiz
+    with pytest.raises(RuntimeError, match="não corresponde ao Croqui"):
         _chamar(servidor, "aresta_gerar_malha_estrada", {"alvo": "uid_setor_base"})
 
-    # 3. Preenche coordenadas do pico e gera a malha omitindo alvo (usa picos.0 por padrão)
+    # 3. Preenche coordenadas na raiz do croqui e gera a malha omitindo alvo (usa a raiz "" por padrão)
     _chamar(
         servidor,
         "aresta_alterar_campo",
         {
-            "alvo": "picos.0",
+            "alvo": "uid_croqui_raiz",
             "campo": "localizacao",
             "valor": {"latitude": -195622616, "longitude": -439595684},
         },
     )
     res_malha = _chamar(servidor, "aresta_gerar_malha_estrada", {})
     assert res_malha["status"] == "ok"
-    assert res_malha["alvo"] == "picos.0"
+    assert res_malha["alvo"] == ""
     assert res_malha["latitude_referencia_e7"] == -195622616
     assert res_malha["longitude_referencia_e7"] == -439595684
     assert res_malha["quantidade_nos"] == 2
-    assert len(raiz.picos[0].malha_estrada.conteudo.nos) == 2
+    assert len(raiz.malha_estrada.conteudo.nos) == 2
 
     # 4. Suporta Undo/Redo na pilha QUndoStack
     undo_stack.undo()
-    assert len(raiz.picos[0].malha_estrada.conteudo.nos) == 0
+    assert len(raiz.malha_estrada.conteudo.nos) == 0
     undo_stack.redo()
-    assert len(raiz.picos[0].malha_estrada.conteudo.nos) == 2
-
-    # 5. Se o croqui não tiver nenhum pico, falha ao tentar resolver o pico padrão
-    croqui_vazio = croqui_pb2.Croqui(uid="uid_vazio")
-    model_vazio = CroquiModel(croqui_vazio)
-    ctrl_vazio = CroquiController(model_vazio, QUndoStack())
-    srv_vazio = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
-    registrar_ferramentas_comandos(srv_vazio, ctrl_vazio, cliente_overpass=fake_overpass)
-    with pytest.raises(RuntimeError, match="não possui picos"):
-        _chamar(srv_vazio, "aresta_gerar_malha_estrada", {})
+    assert len(raiz.malha_estrada.conteudo.nos) == 2
 
 
 def test_ferramentas_comandos_nao_reconstroem_indice_uids_para_campos_sem_uid(qapp, tmp_path: Path):

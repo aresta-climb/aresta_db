@@ -18,7 +18,7 @@ Seja **direto**: não gaste turnos lendo seções textuais, skills não relacion
    - Não chame `aresta_salvar` manualmente: `finalizar_resolucao(acao="abrir_pr", ...)` já executa e valida `aresta_salvar` automaticamente.
 
 2. **Criar Novo Setor e Migrar Via (Exatamente 2 Turnos):**
-   - **Turno 1:** Crie o setor no Grupo (`campo="setores"`) ou Pico (`campo="setores_ou_grupos"`) passando `valor={"nome": "Nome do Setor"}` em `aresta_adicionar_repeated` — e já aplique em paralelo quaisquer ajustes de campos na via (`aresta_alterar_campo`). **Não** chame `finalizar_resolucao` no Turno 1 pois você precisa do `uid` gerado.
+   - **Turno 1:** Crie o setor no Grupo (`campo="setores"`) ou na raiz do Croqui (`alvo=""` ou `uid` raiz, `campo="setores_ou_grupos"`) passando `valor={"nome": "Nome do Setor"}` em `aresta_adicionar_repeated` — e já aplique em paralelo quaisquer ajustes de campos na via (`aresta_alterar_campo`). **Não** chame `finalizar_resolucao` no Turno 1 pois você precisa do `uid` gerado.
      - Exemplo em Grupo: `aresta_adicionar_repeated(alvo="<uid_grupo>", campo="setores", valor={"nome": "Setor do Palanque"})`
    - **Turno 2:** Com o `uid` retornado em `structuredContent.uid`, chame `aresta_migrar_escalada(alvo_escalada="<uid_via>", alvo_setor_destino="<uid_novo_setor>")` **em paralelo com** `finalizar_resolucao(acao="abrir_pr", titulo_pr="...", resumo_mudanca="...")` no **mesmo Turno 2**!
 

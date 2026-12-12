@@ -3,59 +3,19 @@
 uid: nxZd44LfKUlR1H
 id: br_mg_igarape_pedra_grande
 nome: Igarameca - Complexo Pedra Grande
-descricao: Este croqui documenta e divulga a prática da escalada no Complexo da Pedra
+cidade: Igarapé
+estado: MG
+resumo: Este croqui documenta e divulga a prática da escalada no Complexo da Pedra
   Grande em Igarapé/MG, reunindo informações sobre diversos setores e vias.
+localizacao:
+  latitude: -201176660
+  longitude: -443593480
+url_google_maps: https://maps.app.goo.gl/Cg8cTNeE8BaZYh7v7
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Equipe Igarameca
 - Alexsandro
-caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Complexo Pedra Grande
-  estado: MG
-  setores_ou_grupos:
-  - grupo:
-      caminho: grupo_estacionamento.md
-  - setor:
-      caminho: setor_fugitivos_i.md
-  - setor:
-      caminho: setor_viva_o_climb.md
-  - setor:
-      caminho: setor_fugitivos_ii.md
-  - setor:
-      caminho: setor_tramontina.md
-  - setor:
-      caminho: setor_familia_i.md
-  - setor:
-      caminho: setor_familia_ii.md
-  - setor:
-      caminho: setor_democracia.md
-  - grupo:
-      caminho: grupo_setor_sherpa.md
-  - setor:
-      caminho: setor_micos.md
-  - setor:
-      caminho: setor_igarameca.md
-  - setor:
-      caminho: setor_totem.md
-  - setor:
-      caminho: setor_pracinha.md
-  - setor:
-      caminho: setor_tetos.md
-  - setor:
-      caminho: setor_trad.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -201176660
-    longitude: -443593480
-  cidade: Igarapé
-  url_google_maps: https://maps.app.goo.gl/Cg8cTNeE8BaZYh7v7
-  malha_estrada:
-    caminho: malha_estrada.yaml
-  mapa_navegacao:
-    caminho: mapa_navegacao.yaml
+publicar_croqui: true
 botoes:
 - uid: axpnQInJsigqZt
   texto: Capa
@@ -92,8 +52,46 @@ botoes:
   destino:
     secao_textual:
       caminho: patrocinadores.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+mapa_navegacao:
+  caminho: mapa_navegacao.yaml
+setores_ou_grupos:
+- grupo:
+    caminho: grupo_estacionamento.md
+- setor:
+    caminho: setor_fugitivos_i.md
+- setor:
+    caminho: setor_viva_o_climb.md
+- setor:
+    caminho: setor_fugitivos_ii.md
+- setor:
+    caminho: setor_tramontina.md
+- setor:
+    caminho: setor_familia_i.md
+- setor:
+    caminho: setor_familia_ii.md
+- setor:
+    caminho: setor_democracia.md
+- grupo:
+    caminho: grupo_setor_sherpa.md
+- setor:
+    caminho: setor_micos.md
+- setor:
+    caminho: setor_igarameca.md
+- setor:
+    caminho: setor_totem.md
+- setor:
+    caminho: setor_pracinha.md
+- setor:
+    caminho: setor_tetos.md
+- setor:
+    caminho: setor_trad.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
+ultima_migracao: 7

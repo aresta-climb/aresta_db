@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import importlib
+import shutil
 from pathlib import Path
 
 from editor.core.serializacao_util import carregar_yaml, serializar_yaml
@@ -130,7 +131,14 @@ def test_conversao_setores_e_grupos_com_estacionamento_compartilhado_e_trilhas(
         serializar_yaml(croqui_yaml, incluir_cabecalho_spdx=True), encoding="utf-8"
     )
 
-    executou = aplicar_migracoes(croqui_dir)
+    dir_migracoes_0006 = tmp_path / "migracoes_ate_0006"
+    dir_migracoes_0006.mkdir()
+    shutil.copy2(
+        Path(__file__).with_name("0006_migrar_navegacao_pico.py"),
+        dir_migracoes_0006 / "0006_migrar_navegacao_pico.py",
+    )
+
+    executou = aplicar_migracoes(croqui_dir, diretorio_migracoes=dir_migracoes_0006)
     assert executou is True
 
     croqui_pos = carregar_yaml((croqui_dir / "croqui.yaml").read_text(encoding="utf-8"))

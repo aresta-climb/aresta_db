@@ -16,24 +16,24 @@ from scripts import deploy_generated
 
 class DeployGeneratedTest(unittest.TestCase):
     def test_aviso_escalada_duplicada(self):
-        # Configurar um croqui compilado fictício
+        # Configurar um croqui compilado fictício unificado
         compiled_data = {
-            "picos": [
+            "setores_ou_grupos": [
                 {
-                    "escaladas": [
-                        {"tradicional": {"nome": "Via Normal"}},
-                        {"tradicional": {"nome": "Fenda do Desespero"}},
-                    ]
+                    "setor": {
+                        "escaladas": [
+                            {"tradicional": {"nome": "Via Normal"}},
+                            {"tradicional": {"nome": "Fenda do Desespero"}},
+                        ]
+                    }
                 },
                 {
-                    "faces": [
-                        {
-                            "escaladas": [
-                                {"tradicional": {"nome": "Via Normal"}},  # Duplicado!
-                                {"tradicional": {"nome": "Teto do Macaco"}},
-                            ]
-                        }
-                    ]
+                    "setor": {
+                        "escaladas": [
+                            {"tradicional": {"nome": "Via Normal"}},  # Duplicado!
+                            {"tradicional": {"nome": "Teto do Macaco"}},
+                        ]
+                    }
                 },
             ]
         }
@@ -57,25 +57,21 @@ class DeployGeneratedTest(unittest.TestCase):
 
     def test_aviso_mapa_duplicado(self):
         compiled_data = {
-            "picos": [
+            "nome": "Croqui Teste",
+            "setores_ou_grupos": [
                 {
-                    "nome": "Pico Teste",
-                    "setores_ou_grupos": [
-                        {
-                            "setor": {
-                                "nome": "Setor 1",
+                    "setor": {
+                        "nome": "Setor 1",
+                        "mapas": [{"caminho_imagem_mapa": "imagens/parede.webp"}],
+                        "escaladas": [
+                            {
+                                "tradicional": {"nome": "Via 1"},
                                 "mapas": [{"caminho_imagem_mapa": "imagens/parede.webp"}],
-                                "escaladas": [
-                                    {
-                                        "tradicional": {"nome": "Via 1"},
-                                        "mapas": [{"caminho_imagem_mapa": "imagens/parede.webp"}],
-                                    }
-                                ],
                             }
-                        }
-                    ],
+                        ],
+                    }
                 }
-            ]
+            ],
         }
         captured_output = StringIO()
         sys.stdout = captured_output
@@ -92,36 +88,24 @@ class DeployGeneratedTest(unittest.TestCase):
         self.assertIn("duplicação indevida de informação", saida)
 
     def test_passo_c_gerar_indice_precomputados(self):
-        # Configurar um croqui_data com picos e precomputados
+        # Configurar um croqui_data unificado com precomputados, resumo, cidade e estado na raiz
         croqui_data = {
             "nome": "Croqui Teste",
+            "cidade": "Igarapé",
+            "estado": "MG",
+            "resumo": "Falésia de quartzito clássica.",
+            "localizacao": {"latitude": -200800000, "longitude": -443200000},
             "publicar_croqui": True,
-            "picos": [
-                {
-                    "precomputados": {
-                        "total_escaladas": 10,
-                        "total_setores": 2,
-                        "total_grupos": 1,
-                        "total_esportivas": 5,
-                        "total_moveis": 3,
-                        "total_boulders": 2,
-                        "total_multiplas_enfiadas": 0,
-                        "total_highlines": 0,
-                    }
-                },
-                {
-                    "precomputados": {
-                        "total_escaladas": 5,
-                        "total_setores": 1,
-                        "total_grupos": 0,
-                        "total_esportivas": 0,
-                        "total_moveis": 0,
-                        "total_boulders": 0,
-                        "total_multiplas_enfiadas": 5,
-                        "total_highlines": 0,
-                    }
-                },
-            ],
+            "precomputados": {
+                "total_escaladas": 15,
+                "total_setores": 3,
+                "total_grupos": 1,
+                "total_esportivas": 5,
+                "total_moveis": 3,
+                "total_boulders": 2,
+                "total_multiplas_enfiadas": 5,
+                "total_highlines": 0,
+            },
         }
 
         compilados = [("croqui_teste", croqui_data, Path("dummy_pb"))]
@@ -136,9 +120,14 @@ class DeployGeneratedTest(unittest.TestCase):
             # Chama a função passo_c_gerar_indice e verifica o índice gerado
             indice = deploy_generated.passo_c_gerar_indice(compilados, checksums, is_producao=False)
 
-            # Verifica se o resumo foi criado e os precomputados agregados corretamente
+            # Verifica se o resumo foi criado com resumo, cidade, estado, espelho descricao v4 e precomputados
             self.assertEqual(len(indice.croquis), 1)
             resumo = indice.croquis[0]
+            self.assertEqual(resumo.resumo, "Falésia de quartzito clássica.")
+            self.assertEqual(resumo.descricao, "Falésia de quartzito clássica.")
+            self.assertEqual(resumo.cidade, "Igarapé")
+            self.assertEqual(resumo.estado, "MG")
+            self.assertEqual(resumo.localizacao.latitude, -200800000)
             self.assertTrue(resumo.HasField("precomputados"))
             self.assertEqual(resumo.precomputados.total_escaladas, 15)
             self.assertEqual(resumo.precomputados.total_setores, 3)
@@ -150,7 +139,7 @@ class DeployGeneratedTest(unittest.TestCase):
             self.assertEqual(resumo.precomputados.total_highlines, 0)
             self.assertGreater(resumo.precomputados.nota_qualidade, 0)
 
-            # Verifica que o indice.yaml foi gravado estritamente com quebras LF (\n) e inclui nota_qualidade
+            # Verifica que o indice.yaml foi gravado estritamente com quebras LF (\n) e inclui resumo, cidade, estado e nota_qualidade
             indice_yaml = Path(tmp_dir) / "indice.yaml"
             self.assertTrue(indice_yaml.is_file())
             self.assertNotIn(b"\r\n", indice_yaml.read_bytes())
@@ -161,18 +150,20 @@ class DeployGeneratedTest(unittest.TestCase):
                 dados_indice_yaml["croquis"][0]["precomputados"]["nota_qualidade"],
                 resumo.precomputados.nota_qualidade,
             )
+            self.assertEqual(
+                dados_indice_yaml["croquis"][0]["resumo"],
+                "Falésia de quartzito clássica.",
+            )
+            self.assertEqual(dados_indice_yaml["croquis"][0]["cidade"], "Igarapé")
+            self.assertEqual(dados_indice_yaml["croquis"][0]["estado"], "MG")
 
     def test_passo_c_gerar_indice_tamanho_download_bytes(self):
         # Configurar croqui de teste com compilado.binarypb e pasta de imagens
         croqui_data = {
             "publicar_croqui": True,
-            "picos": [
-                {
-                    "precomputados": {
-                        "total_escaladas": 1,
-                    }
-                }
-            ],
+            "precomputados": {
+                "total_escaladas": 1,
+            },
         }
         checksums = {"croqui_teste": "dummy_checksum"}
 
@@ -304,14 +295,12 @@ class DeployGeneratedTest(unittest.TestCase):
                 "id: br_mg_bh_real\n"
                 "uid: croquiReal1234\n"
                 "nome: Pico Real\n"
+                "estado: MG\n"
                 "publicar_croqui: true\n"
-                "ultima_migracao: 5\n"
-                "picos:\n"
-                "  - nome: Pico Real\n"
-                "    estado: MG\n"
-                "    setores_ou_grupos:\n"
-                "      - setor:\n"
-                "          caminho: setor_real.md\n",
+                "ultima_migracao: 7\n"
+                "setores_ou_grupos:\n"
+                "  - setor:\n"
+                "      caminho: setor_real.md\n",
                 encoding="utf-8",
             )
 
@@ -366,50 +355,46 @@ class DeployGeneratedTest(unittest.TestCase):
         from scripts.preparar_submissao_lib import precompilar_linhas_mapas_recursivo
 
         croqui_data = {
-            "picos": [
-                {
-                    "mapas_gerais": {
-                        "conteudo": {
-                            "mapas": [
+            "mapas_gerais": {
+                "conteudo": {
+                    "mapas": [
+                        {
+                            "pontos_de_interesse": [
                                 {
-                                    "pontos_de_interesse": [
-                                        {
-                                            "id": "via_1",
-                                            "cor": "#FF6D00",
-                                            "linha": {
-                                                "estilo": "TRACEJADO",
-                                                "espessura": 3,
-                                                "conteudo": {
-                                                    "nos": [
-                                                        {
-                                                            "x": 10,
-                                                            "y": 20,
-                                                            "tipo": 1,
-                                                            "rotulo": "1",
-                                                        },
-                                                        {"x": 50, "y": 80, "tipo": 0, "rotulo": ""},
-                                                        {
-                                                            "x": 100,
-                                                            "y": 200,
-                                                            "tipo": 5,
-                                                            "rotulo": "",
-                                                        },
-                                                    ]
+                                    "id": "via_1",
+                                    "cor": "#FF6D00",
+                                    "linha": {
+                                        "estilo": "TRACEJADO",
+                                        "espessura": 3,
+                                        "conteudo": {
+                                            "nos": [
+                                                {
+                                                    "x": 10,
+                                                    "y": 20,
+                                                    "tipo": 1,
+                                                    "rotulo": "1",
                                                 },
-                                            },
-                                        }
-                                    ]
+                                                {"x": 50, "y": 80, "tipo": 0, "rotulo": ""},
+                                                {
+                                                    "x": 100,
+                                                    "y": 200,
+                                                    "tipo": 5,
+                                                    "rotulo": "",
+                                                },
+                                            ]
+                                        },
+                                    },
                                 }
                             ]
                         }
-                    }
+                    ]
                 }
-            ]
+            }
         }
 
         precompilar_linhas_mapas_recursivo(croqui_data)
 
-        mapa = croqui_data["picos"][0]["mapas_gerais"]["conteudo"]["mapas"][0]
+        mapa = croqui_data["mapas_gerais"]["conteudo"]["mapas"][0]
         poi = mapa["pontos_de_interesse"][0]
         self.assertNotIn("conteudo", poi["linha"])
         self.assertIn("compilado", poi["linha"])
@@ -535,37 +520,32 @@ class DeployGeneratedTest(unittest.TestCase):
             "id": "teste_sem_id",
             "uid": "croquiSemId123",
             "nome": "Teste Sem ID",
-            "picos": [
+            "setores_ou_grupos": [
                 {
-                    "nome": "Pico 1",
-                    "setores_ou_grupos": [
-                        {
-                            "setor": {
-                                "conteudo": {
-                                    "uid": "setorSemId1234",
-                                    "nome": "Setor 1",
-                                    "mapas": [
+                    "setor": {
+                        "conteudo": {
+                            "uid": "setorSemId1234",
+                            "nome": "Setor 1",
+                            "mapas": [
+                                {
+                                    "pontos_de_interesse": [
                                         {
-                                            "pontos_de_interesse": [
-                                                {
-                                                    "id": "p1",
-                                                    "uid": "poiSemId123456",
-                                                    "circulo": {"x": 10, "y": 10, "raio": 5},
-                                                }
-                                            ],
-                                            "referencias": [{"escalada": "Via 1", "ids": ["p1"]}],
+                                            "id": "p1",
+                                            "uid": "poiSemId123456",
+                                            "circulo": {"x": 10, "y": 10, "raio": 5},
                                         }
                                     ],
-                                    "escaladas": [
-                                        {
-                                            "uid": "viaSemId123456",
-                                            "via_esportiva": {"nome": "Via 1"},
-                                        }
-                                    ],
+                                    "referencias": [{"escalada": "Via 1", "ids": ["p1"]}],
                                 }
-                            }
+                            ],
+                            "escaladas": [
+                                {
+                                    "uid": "viaSemId123456",
+                                    "via_esportiva": {"nome": "Via 1"},
+                                }
+                            ],
                         }
-                    ],
+                    }
                 }
             ],
         }
@@ -626,7 +606,8 @@ class DeployGeneratedTest(unittest.TestCase):
             croqui_data = {
                 "id": "lenheiro_fake",
                 "nome": "Lenheiro Fake",
-                "picos": [{"nome": "Pico 1", "mapas_gerais": {"caminho": "mapas_gerais.md"}}],
+                "ultima_migracao": 7,
+                "mapas_gerais": {"caminho": "mapas_gerais.md"},
             }
             croqui_yaml.write_text(
                 serializar_yaml(croqui_data, incluir_cabecalho_spdx=True),
@@ -667,7 +648,7 @@ class DeployGeneratedTest(unittest.TestCase):
             with open(comp_pb, "rb") as f:
                 croqui_pb.ParseFromString(f.read())
             self.assertEqual(
-                croqui_pb.picos[0].mapas_gerais.conteudo.mapas[0].caminho_imagem_mapa,
+                croqui_pb.mapas_gerais.conteudo.mapas[0].caminho_imagem_mapa,
                 "imagens/mapas_gerais_p0_i3.webp",
             )
 
@@ -703,15 +684,11 @@ class DeployGeneratedTest(unittest.TestCase):
             croqui_data = {
                 "id": "croqui_com_anexos",
                 "nome": "Croqui com Anexos",
-                "descricao": "Documentos: [Ficha](anexos/ficha.pdf) e [Termo](anexos/termo.pdf)",
-                "picos": [
-                    {
-                        "nome": "Pico Teste",
-                        "mapas_gerais": {
-                            "conteudo": {"mapas": [{"caminho_imagem_mapa": "imagens/foto.webp"}]}
-                        },
-                    }
-                ],
+                "ultima_migracao": 7,
+                "resumo": "Documentos: [Ficha](anexos/ficha.pdf) e [Termo](anexos/termo.pdf)",
+                "mapas_gerais": {
+                    "conteudo": {"mapas": [{"caminho_imagem_mapa": "imagens/foto.webp"}]}
+                },
             }
             with open(croqui_yaml, "w", encoding="utf-8") as f:
                 serializar_yaml(croqui_data, f)
@@ -762,18 +739,8 @@ class DeployGeneratedTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             croqui_dir = Path(tmp_dir)
             compiled_data = {
-                "picos": [
-                    {
-                        "setores_ou_grupos": [
-                            {
-                                "setor": {
-                                    "mapas": [
-                                        {"caminho_imagem_mapa": "imagens/mapa_inexistente.webp"}
-                                    ]
-                                }
-                            }
-                        ]
-                    }
+                "setores_ou_grupos": [
+                    {"setor": {"mapas": [{"caminho_imagem_mapa": "imagens/mapa_inexistente.webp"}]}}
                 ]
             }
             captured_output = StringIO()
@@ -851,7 +818,7 @@ class DeployGeneratedTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             croqui_dir = Path(tmp_dir)
             compiled_data = {
-                "descricao": "Texto com link externo: ![Logo](https://exemplo.com/logo.webp) e ![Outro](http://site.com/foto.png)"
+                "resumo": "Texto com link externo: ![Logo](https://exemplo.com/logo.webp) e ![Outro](http://site.com/foto.png)"
             }
             captured_output = StringIO()
             sys.stdout = captured_output
@@ -876,16 +843,12 @@ class DeployGeneratedTest(unittest.TestCase):
             (pasta_img / "foto_ok.webp").write_bytes(b"dummy")
 
             compiled_data = {
-                "picos": [
+                "setores_ou_grupos": [
                     {
-                        "setores_ou_grupos": [
-                            {
-                                "setor": {
-                                    "descricao": "![Foto](imagens/foto_ok.webp)",
-                                    "mapas": [{"caminho_imagem_mapa": "imagens/mapa_ok.webp"}],
-                                }
-                            }
-                        ]
+                        "setor": {
+                            "descricao": "![Foto](imagens/foto_ok.webp)",
+                            "mapas": [{"caminho_imagem_mapa": "imagens/mapa_ok.webp"}],
+                        }
                     }
                 ]
             }
@@ -918,7 +881,7 @@ class DeployGeneratedTest(unittest.TestCase):
             croqui_dir = db_dir / "br_mg_mod"
             croqui_dir.mkdir(parents=True)
             (croqui_dir / "croqui.yaml").write_text(
-                "id: br_mg_mod\nnome: Mod\nultima_migracao: 5\npicos:\n  - nome: Mod\n    estado: MG\n",
+                "id: br_mg_mod\nnome: Mod\nestado: MG\nultima_migracao: 7\n",
                 encoding="utf-8",
             )
             resultado1 = deploy_generated.deploy(out_dir, database_dir=db_dir, is_producao=False)
@@ -938,8 +901,7 @@ class DeployGeneratedTest(unittest.TestCase):
                 cdir = db_dir / cid
                 cdir.mkdir(parents=True)
                 (cdir / "croqui.yaml").write_text(
-                    f"id: {cid}\nnome: {cid}\npublicar_croqui: true\nultima_migracao: 5\n"
-                    f"picos:\n  - nome: {cid}\n    estado: MG\n",
+                    f"id: {cid}\nnome: {cid}\nestado: MG\npublicar_croqui: true\nultima_migracao: 7\n",
                     encoding="utf-8",
                 )
 
@@ -958,7 +920,6 @@ class DeployGeneratedTest(unittest.TestCase):
             "uid": croqui_uid_esperado,
             "nome": "Croqui com UID",
             "publicar_croqui": True,
-            "picos": [],
         }
         compilados = [("croqui_com_uid", croqui_data, Path("dummy_pb"))]
         checksums = {"croqui_com_uid": "dummy_hash"}
@@ -1027,31 +988,27 @@ class DeployGeneratedTest(unittest.TestCase):
 
     def test_verificar_titulos_em_descricao_setor_grupo_avisa_se_tiver_h1(self):
         compiled_data = {
-            "picos": [
+            "nome": "Croqui Teste",
+            "setores_ou_grupos": [
                 {
-                    "nome": "Pico Teste",
-                    "setores_ou_grupos": [
-                        {
-                            "setor": {
-                                "nome": "Setor Bem-vindo",
-                                "descricao": "# Setor Bem-vindo\n\nTexto descritivo do setor.",
+                    "setor": {
+                        "nome": "Setor Bem-vindo",
+                        "descricao": "# Setor Bem-vindo\n\nTexto descritivo do setor.",
+                    }
+                },
+                {
+                    "grupo": {
+                        "nome": "Grupo Vale Oculto",
+                        "descricao": "# Grupo Vale Oculto",
+                        "setores": [
+                            {
+                                "nome": "Sub Setor 1",
+                                "descricao": "# Sub Setor 1\n\nOutro texto.",
                             }
-                        },
-                        {
-                            "grupo": {
-                                "nome": "Grupo Vale Oculto",
-                                "descricao": "# Grupo Vale Oculto",
-                                "setores": [
-                                    {
-                                        "nome": "Sub Setor 1",
-                                        "descricao": "# Sub Setor 1\n\nOutro texto.",
-                                    }
-                                ],
-                            }
-                        },
-                    ],
-                }
-            ]
+                        ],
+                    }
+                },
+            ],
         }
         captured_output = StringIO()
         sys.stdout = captured_output
@@ -1078,19 +1035,15 @@ class DeployGeneratedTest(unittest.TestCase):
 
     def test_verificar_titulos_em_descricao_setor_grupo_sem_aviso_se_sem_h1(self):
         compiled_data = {
-            "picos": [
+            "nome": "Croqui Teste",
+            "setores_ou_grupos": [
                 {
-                    "nome": "Pico Teste",
-                    "setores_ou_grupos": [
-                        {
-                            "setor": {
-                                "nome": "Setor Limpo",
-                                "descricao": "Texto sem título no topo.\n\n## Acesso\nSiga pela trilha.",
-                            }
-                        }
-                    ],
+                    "setor": {
+                        "nome": "Setor Limpo",
+                        "descricao": "Texto sem título no topo.\n\n## Acesso\nSiga pela trilha.",
+                    }
                 }
-            ]
+            ],
         }
         captured_output = StringIO()
         sys.stdout = captured_output
@@ -1106,12 +1059,8 @@ class DeployGeneratedTest(unittest.TestCase):
 
     def test_verificar_titulos_em_descricao_setor_grupo_ignora_sem_descricao(self):
         compiled_data = {
-            "picos": [
-                {
-                    "nome": "Pico Teste",
-                    "setores_ou_grupos": [{"setor": {"nome": "Setor Sem Descricao"}}],
-                }
-            ]
+            "nome": "Croqui Teste",
+            "setores_ou_grupos": [{"setor": {"nome": "Setor Sem Descricao"}}],
         }
         captured_output = StringIO()
         sys.stdout = captured_output
@@ -1127,16 +1076,11 @@ class DeployGeneratedTest(unittest.TestCase):
 
     def test_verificar_titulos_em_descricao_setor_grupo_estrutura_invalida(self):
         compiled_data = {
-            "picos": [
-                "pico_invalido",
-                {
-                    "nome": "Pico Valido",
-                    "setores_ou_grupos": [
-                        "item_invalido",
-                        {"grupo": {"nome": "Grupo Sem Lista Setores", "setores": "invalido"}},
-                    ],
-                },
-            ]
+            "nome": "Croqui Valido",
+            "setores_ou_grupos": [
+                "item_invalido",
+                {"grupo": {"nome": "Grupo Sem Lista Setores", "setores": "invalido"}},
+            ],
         }
         captured_output = StringIO()
         sys.stdout = captured_output
@@ -1191,13 +1135,11 @@ class DeployGeneratedTest(unittest.TestCase):
                 "id: br_mg_sync\n"
                 "uid: syncCroqui1234\n"
                 "nome: Croqui Sync\n"
-                "descricao: '[Guia](anexos/guia.pdf)'\n"
+                "estado: MG\n"
+                "resumo: '[Guia](anexos/guia.pdf)'\n"
                 "caminho_thumbnail: imagens/img1.webp\n"
                 "publicar_croqui: true\n"
-                "ultima_migracao: 5\n"
-                "picos:\n"
-                "  - nome: Pico Sync\n"
-                "    estado: MG\n",
+                "ultima_migracao: 7\n",
                 encoding="utf-8",
             )
 
@@ -1305,15 +1247,13 @@ class DeployGeneratedTest(unittest.TestCase):
                 "id: br_mg_dim\n"
                 "uid: croquiDim12345\n"
                 "nome: Croqui Dim\n"
+                "estado: MG\n"
                 "caminho_thumbnail: imagens/mapa_setor.webp\n"
                 "publicar_croqui: true\n"
-                "ultima_migracao: 5\n"
-                "picos:\n"
-                "  - nome: Pico Dim\n"
-                "    estado: MG\n"
-                "    setores_ou_grupos:\n"
-                "      - setor:\n"
-                "          caminho: setor_1.md\n",
+                "ultima_migracao: 7\n"
+                "setores_ou_grupos:\n"
+                "  - setor:\n"
+                "      caminho: setor_1.md\n",
                 encoding="utf-8",
             )
 
@@ -1328,7 +1268,7 @@ class DeployGeneratedTest(unittest.TestCase):
             pb_path = out_dir / "br_mg_dim" / "compilado.binarypb"
             croqui_pb1 = croqui_pb2.Croqui()
             croqui_pb1.ParseFromString(pb_path.read_bytes())
-            mapa_pb1 = croqui_pb1.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+            mapa_pb1 = croqui_pb1.setores_ou_grupos[0].setor.conteudo.mapas[0]
             self.assertEqual(mapa_pb1.largura_mapa, 400)
             self.assertEqual(mapa_pb1.altura_mapa, 300)
 
@@ -1346,7 +1286,7 @@ class DeployGeneratedTest(unittest.TestCase):
 
             croqui_pb2_msg = croqui_pb2.Croqui()
             croqui_pb2_msg.ParseFromString(pb_path.read_bytes())
-            mapa_pb2 = croqui_pb2_msg.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+            mapa_pb2 = croqui_pb2_msg.setores_ou_grupos[0].setor.conteudo.mapas[0]
             self.assertEqual(mapa_pb2.largura_mapa, 800)
             self.assertEqual(mapa_pb2.altura_mapa, 600)
 
@@ -1360,7 +1300,7 @@ class DeployGeneratedTest(unittest.TestCase):
             )
             croqui_pb3_msg = croqui_pb2.Croqui()
             croqui_pb3_msg.ParseFromString(pb_path.read_bytes())
-            mapa_pb3 = croqui_pb3_msg.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+            mapa_pb3 = croqui_pb3_msg.setores_ou_grupos[0].setor.conteudo.mapas[0]
             self.assertEqual(mapa_pb3.largura_mapa, 800)
             self.assertEqual(mapa_pb3.altura_mapa, 600)
 
@@ -1423,9 +1363,8 @@ class DeployGeneratedTest(unittest.TestCase):
                     cdir / "imagens" / f"{cid}.webp", "WEBP"
                 )
                 (cdir / "croqui.yaml").write_text(
-                    f"id: {cid}\nnome: {cid}\npublicar_croqui: true\n"
-                    f"caminho_thumbnail: imagens/{cid}.webp\nultima_migracao: 5\n"
-                    f"picos:\n  - nome: {cid}\n    estado: MG\n",
+                    f"id: {cid}\nnome: {cid}\nestado: MG\npublicar_croqui: true\n"
+                    f"caminho_thumbnail: imagens/{cid}.webp\nultima_migracao: 7\n",
                     encoding="utf-8",
                 )
 
@@ -1541,8 +1480,9 @@ class DeployGeneratedTest(unittest.TestCase):
             dados_croqui = {
                 "id": "croqui_saude",
                 "nome": "Croqui Saude",
+                "estado": "MG",
                 "publicar_croqui": True,
-                "picos": [{"nome": "Pico Saude", "estado": "MG", "setores_ou_grupos": []}],
+                "setores_ou_grupos": [],
             }
             (cdir / "croqui.yaml").write_text(
                 serializar_yaml(dados_croqui, incluir_cabecalho_spdx=True),
@@ -1577,6 +1517,7 @@ class DeployGeneratedTest(unittest.TestCase):
                 "uid": gerar_uid(),
                 "id": "croqui_ram",
                 "nome": "Croqui RAM",
+                "estado": "MG",
                 "ultima_migracao": obter_ultima_versao_migracao(),
                 "publicar_croqui": True,
                 "botoes": [
@@ -1586,13 +1527,7 @@ class DeployGeneratedTest(unittest.TestCase):
                         "destino": {"secao_textual": {"caminho": "secao_sobre.md"}},
                     }
                 ],
-                "picos": [
-                    {
-                        "nome": "Pico RAM",
-                        "estado": "MG",
-                        "setores_ou_grupos": [{"setor": {"caminho": "setor_ram.md"}}],
-                    }
-                ],
+                "setores_ou_grupos": [{"setor": {"caminho": "setor_ram.md"}}],
             }
             cache_md = {
                 "setor_ram.md": (
@@ -1694,7 +1629,6 @@ class DeployGeneratedTest(unittest.TestCase):
                 "nome": "Croqui Erro",
                 "ultima_migracao": obter_ultima_versao_migracao(),
                 "caminho_thumbnail": "imagens/inexistente.webp",
-                "picos": [],
             }
             with deploy_generated.usar_contexto_memoria_deploy(
                 [cdir_erro],
@@ -1722,7 +1656,6 @@ class DeployGeneratedTest(unittest.TestCase):
                 "uid": "00000000-0000-4000-8000-000000000001",
                 "id": "croqui_snap",
                 "nome": "Croqui Snap",
-                "picos": [{"uid": "00000000-0000-4000-8000-000000000002", "nome": "Pico A"}],
             }
             fm_setor_a = {
                 "uid": "00000000-0000-4000-8000-000000000003",
@@ -1813,71 +1746,60 @@ class DeployGeneratedTest(unittest.TestCase):
                 (cdir / "setor_b.md").read_text(encoding="utf-8"),
             )
 
-    def test_verificar_malha_estrada_pico_avisa_quando_ausente_ou_defasada(self):
+    def test_verificar_malha_estrada_croqui_avisa_quando_ausente_ou_defasada(self):
         dados_sem_malha = {
-            "picos": [
-                {
-                    "nome": "Gruta da Lapinha",
-                    "localizacao": {"latitude": -195600000, "longitude": -439600000},
-                }
-            ]
+            "nome": "Gruta da Lapinha",
+            "localizacao": {"latitude": -195600000, "longitude": -439600000},
         }
         buf1 = StringIO()
         sys.stdout = buf1
         try:
-            deploy_generated.verificar_malha_estrada_pico("br_mg_lapinha", dados_sem_malha)
+            deploy_generated.verificar_malha_estrada_croqui("br_mg_lapinha", dados_sem_malha)
         finally:
             sys.stdout = sys.__stdout__
         self.assertIn(
-            "Aviso: O pico 'Gruta da Lapinha' no croqui 'br_mg_lapinha' está sem mapa de pontos de estrada atualizado",
+            "Aviso: O croqui 'Gruta da Lapinha' ('br_mg_lapinha') está sem mapa de pontos de estrada atualizado",
             buf1.getvalue(),
         )
 
-        dados_malha_ok = {
-            "picos": [
-                "item_invalido",
-                {"nome": "Pico Sem Localizacao"},
-                {"nome": "Pico Zero", "localizacao": {"latitude": 0, "longitude": 0}},
-                {
-                    "nome": "Gruta da Lapinha",
-                    "localizacao": {"latitude": -195600000, "longitude": -439600000},
-                    "malha_estrada": {
-                        "conteudo": {
-                            "latitude_referencia_e7": -195600000,
-                            "longitude_referencia_e7": -439600000,
-                            "versao": 3,
-                            "nos": [{"no_osm_id": 500, "distancia_metros": 0}],
-                        }
-                    },
+        for dados_ok in (
+            {"nome": "Sem Localizacao"},
+            {"nome": "Zero", "localizacao": {"latitude": 0, "longitude": 0}},
+            {
+                "nome": "Gruta da Lapinha",
+                "localizacao": {"latitude": -195600000, "longitude": -439600000},
+                "malha_estrada": {
+                    "conteudo": {
+                        "latitude_referencia_e7": -195600000,
+                        "longitude_referencia_e7": -439600000,
+                        "versao": 3,
+                        "nos": [{"no_osm_id": 500, "distancia_metros": 0}],
+                    }
                 },
-            ]
-        }
-        buf2 = StringIO()
-        sys.stdout = buf2
-        try:
-            deploy_generated.verificar_malha_estrada_pico("br_mg_lapinha", dados_malha_ok)
-        finally:
-            sys.stdout = sys.__stdout__
-        self.assertEqual(buf2.getvalue(), "")
+            },
+        ):
+            buf2 = StringIO()
+            sys.stdout = buf2
+            try:
+                deploy_generated.verificar_malha_estrada_croqui("br_mg_lapinha", dados_ok)
+            finally:
+                sys.stdout = sys.__stdout__
+            self.assertEqual(buf2.getvalue(), "")
 
     def test_aviso_escalada_duplicada_ignora_placeholders_genericos(self):
         compiled_data = {
-            "picos": [
+            "setores_ou_grupos": [
                 {
-                    "setores_ou_grupos": [
-                        {
-                            "setor": {
-                                "escaladas": [
-                                    {"uid": "u1", "via_esportiva": {"nome": "Via sem informação"}},
-                                    {"uid": "u2", "via_esportiva": {"nome": "Via sem informação"}},
-                                    {"uid": "u3", "via_esportiva": {"nome": "Projeto"}},
-                                    {"uid": "u4", "via_esportiva": {"nome": "Projeto"}},
-                                    {"uid": "u5", "via_esportiva": {"nome": "Golpe Ninja"}},
-                                    {"uid": "u6", "via_esportiva": {"nome": "Golpe Ninja"}},
-                                ]
-                            }
-                        }
-                    ]
+                    "setor": {
+                        "escaladas": [
+                            {"uid": "u1", "via_esportiva": {"nome": "Via sem informação"}},
+                            {"uid": "u2", "via_esportiva": {"nome": "Via sem informação"}},
+                            {"uid": "u3", "via_esportiva": {"nome": "Projeto"}},
+                            {"uid": "u4", "via_esportiva": {"nome": "Projeto"}},
+                            {"uid": "u5", "via_esportiva": {"nome": "Golpe Ninja"}},
+                            {"uid": "u6", "via_esportiva": {"nome": "Golpe Ninja"}},
+                        ]
+                    }
                 }
             ]
         }
@@ -1898,29 +1820,23 @@ class DeployGeneratedTest(unittest.TestCase):
 
     def test_verificar_escaladas_sem_mapa_resolve_alvo_uid(self):
         compiled_data = {
-            "picos": [
+            "setores_ou_grupos": [
                 {
-                    "setores_ou_grupos": [
-                        {
-                            "setor": {
-                                "escaladas": [
-                                    {
-                                        "uid": "uid_mapeada",
-                                        "via_esportiva": {"nome": "Via Mapeada"},
-                                    },
-                                    {"uid": "uid_orfa", "via_esportiva": {"nome": "Via Sem Mapa"}},
-                                ],
-                                "mapas": [
-                                    {
-                                        "pontos_de_interesse": [{"uid": "p1", "rotulo": "01"}],
-                                        "referencias": [
-                                            {"alvo_uid": "uid_mapeada", "pontos_uids": ["p1"]}
-                                        ],
-                                    }
-                                ],
+                    "setor": {
+                        "escaladas": [
+                            {
+                                "uid": "uid_mapeada",
+                                "via_esportiva": {"nome": "Via Mapeada"},
+                            },
+                            {"uid": "uid_orfa", "via_esportiva": {"nome": "Via Sem Mapa"}},
+                        ],
+                        "mapas": [
+                            {
+                                "pontos_de_interesse": [{"uid": "p1", "rotulo": "01"}],
+                                "referencias": [{"alvo_uid": "uid_mapeada", "pontos_uids": ["p1"]}],
                             }
-                        }
-                    ]
+                        ],
+                    }
                 }
             ]
         }

@@ -34,11 +34,8 @@ def _criar_croqui_exemplo() -> croqui_pb2.Croqui:
     botao.uid = "botao_pix_1234"
     botao.texto = "Chave Pix"
 
-    pico = croqui.picos.add()
-    pico.nome = "Pico dos Ferros"
-
     # Setor 1: Setor avulso (sem grupo)
-    setor_ou_grupo_1 = pico.setores_ou_grupos.add()
+    setor_ou_grupo_1 = croqui.setores_ou_grupos.add()
     setor_1 = setor_ou_grupo_1.setor
     setor_conteudo_1 = setor_1.conteudo
     setor_conteudo_1.uid = "setor_cachoeir"
@@ -57,7 +54,7 @@ def _criar_croqui_exemplo() -> croqui_pb2.Croqui:
     esc2.via_movel.dificuldade = croqui_pb2.GrauVia.BR_6SUP
 
     # Setor 2: Dentro de um Grupo
-    setor_ou_grupo_2 = pico.setores_ou_grupos.add()
+    setor_ou_grupo_2 = croqui.setores_ou_grupos.add()
     grupo = setor_ou_grupo_2.grupo
     grupo.conteudo.uid = "grupo_boulders"
     grupo.conteudo.nome = "Setor dos Boulders"
@@ -351,29 +348,25 @@ def test_extrair_localidade_do_slug() -> None:
     assert extrair_localidade_do_slug("slug_invalido") == ("", "")
 
 
-def test_extrair_dados_croqui_prioriza_cidade_e_estado_do_pico() -> None:
+def test_extrair_dados_croqui_prioriza_cidade_e_estado_do_croqui() -> None:
     croqui = croqui_pb2.Croqui()
     croqui.uid = "croqui_custom_1"
     croqui.id = "br_mg_pedro_leopoldo_gruta_do_bau"
     croqui.nome = "Gruta do Baú"
-    pico = croqui.picos.add()
-    pico.nome = "Gruta do Baú"
-    pico.cidade = "Pedro Leopoldo"
-    pico.estado = "MG"
+    croqui.cidade = "Pedro Leopoldo"
+    croqui.estado = "MG"
 
     dados_croqui, _ = extrair_dados_croqui_para_catalogo(croqui)
     assert dados_croqui["cidade"] == "Pedro Leopoldo"
     assert dados_croqui["estado"] == "MG"
 
-    # Quando o slug não tem UF mas o pico tem estado preenchido
+    # Quando o slug não tem UF mas o croqui tem estado preenchido
     croqui_sem_slug_uf = croqui_pb2.Croqui()
     croqui_sem_slug_uf.uid = "croqui_custom_2"
     croqui_sem_slug_uf.id = "croqui_personalizado"
     croqui_sem_slug_uf.nome = "Pico Personalizado"
-    pico2 = croqui_sem_slug_uf.picos.add()
-    pico2.nome = "Pico Personalizado"
-    pico2.cidade = "Belo Horizonte"
-    pico2.estado = "Minas Gerais"
+    croqui_sem_slug_uf.cidade = "Belo Horizonte"
+    croqui_sem_slug_uf.estado = "Minas Gerais"
 
     dados_croqui_2, _ = extrair_dados_croqui_para_catalogo(croqui_sem_slug_uf)
     assert dados_croqui_2["cidade"] == "Belo Horizonte"
@@ -649,22 +642,21 @@ def test_gerar_catalogo_completo(tmp_path: Path) -> None:
     for b in croqui2.botoes:
         b.uid = f"c2_botao_{uid_counter}"
         uid_counter += 1
-    for pico in croqui2.picos:
-        for sg in pico.setores_ou_grupos:
-            if sg.HasField("grupo") and sg.grupo.HasField("conteudo"):
-                sg.grupo.conteudo.uid = f"c2_grupo_{uid_counter}"
+    for sg in croqui2.setores_ou_grupos:
+        if sg.HasField("grupo") and sg.grupo.HasField("conteudo"):
+            sg.grupo.conteudo.uid = f"c2_grupo_{uid_counter}"
+            uid_counter += 1
+            setores = list(sg.grupo.conteudo.setores)
+        elif sg.HasField("setor"):
+            setores = [sg.setor]
+        else:
+            setores = []
+        for s in setores:
+            s.conteudo.uid = f"c2_setor_{uid_counter}"
+            uid_counter += 1
+            for esc in s.conteudo.escaladas:
+                esc.uid = f"c2_esc_{uid_counter}"
                 uid_counter += 1
-                setores = list(sg.grupo.conteudo.setores)
-            elif sg.HasField("setor"):
-                setores = [sg.setor]
-            else:
-                setores = []
-            for s in setores:
-                s.conteudo.uid = f"c2_setor_{uid_counter}"
-                uid_counter += 1
-                for esc in s.conteudo.escaladas:
-                    esc.uid = f"c2_esc_{uid_counter}"
-                    uid_counter += 1
     croqui2_dir = pasta_gerados / "br_mg_araxa_croqui2"
     croqui2_dir.mkdir()
     (croqui2_dir / "compilado.binarypb").write_bytes(croqui2.SerializeToString())
@@ -712,18 +704,17 @@ def test_gerar_catalogo_completo(tmp_path: Path) -> None:
 
 def test_extrair_dados_setores_e_escaladas_incompletos() -> None:
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
 
     # Botão sem uid
     b_invalido = croqui.botoes.add()
     b_invalido.texto = "Sem UID"
 
     # Setor sem conteudo
-    sg1 = pico.setores_ou_grupos.add()
+    sg1 = croqui.setores_ou_grupos.add()
     sg1.setor.caminho = "setor_sem_conteudo.md"
 
     # Setor com escalada sem tipo definido
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     s2 = sg2.setor.conteudo
     s2.nome = "Setor Incompleto"
     _ = s2.escaladas.add()
@@ -761,8 +752,8 @@ def test_gerar_catalogo_completo_nao_modifica_banco_quando_dados_logicos_inalter
 
     bytes_antes = caminho_db.read_bytes()
 
-    # Altera apenas a descrição do croqui (que não faz parte do catálogo SQLite)
-    croqui.descricao = "Descrição atualizada que não afeta o catálogo"
+    # Altera apenas o resumo do croqui (que não faz parte do catálogo SQLite)
+    croqui.resumo = "Resumo atualizado que não afeta o catálogo"
     (croqui_dir / "compilado.binarypb").write_bytes(croqui.SerializeToString())
 
     gerar_catalogo_completo(pasta_gerados, caminho_db, alvos=["br_mg_ferros_croqui1"])
@@ -770,7 +761,7 @@ def test_gerar_catalogo_completo_nao_modifica_banco_quando_dados_logicos_inalter
     assert caminho_db.read_bytes() == bytes_antes
 
     # Altera apenas uma escalada em catalogo_aresta (mantendo catalogo_croquis igual) -> deve atualizar
-    croqui.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[
+    croqui.setores_ou_grupos[0].setor.conteudo.escaladas[
         0
     ].via_esportiva.nome = "Pé na Chapa Renovada"
     (croqui_dir / "compilado.binarypb").write_bytes(croqui.SerializeToString())
@@ -925,11 +916,11 @@ def test_gerar_catalogo_completo_exporta_tres_csvs_ordenados_e_preserva_quando_i
     c1 = _criar_croqui_exemplo()
     c1.uid = "croqui_z"
     c1.id = "br_mg_ferros_c1"
-    c1.picos[0].localizacao.latitude = -195600000
-    c1.picos[0].localizacao.longitude = -439600000
-    c1.picos[0].malha_estrada.conteudo.latitude_referencia_e7 = -195600000
-    c1.picos[0].malha_estrada.conteudo.longitude_referencia_e7 = -439600000
-    no_csv = c1.picos[0].malha_estrada.conteudo.nos.add()
+    c1.localizacao.latitude = -195600000
+    c1.localizacao.longitude = -439600000
+    c1.malha_estrada.conteudo.latitude_referencia_e7 = -195600000
+    c1.malha_estrada.conteudo.longitude_referencia_e7 = -439600000
+    no_csv = c1.malha_estrada.conteudo.nos.add()
     no_csv.no_osm_id = 777
     no_csv.latitude_e7 = -195600000
     no_csv.longitude_e7 = -439600000
@@ -1112,16 +1103,16 @@ def test_gerar_catalogo_preserva_e_limpa_malha_estrada_orfa_offline(
     c1 = _criar_croqui_exemplo()
     c1.uid = "uid_lapinha"
     c1.id = "br_mg_lagoa_santa_lapinha"
-    c1.picos[0].localizacao.latitude = -195600000
-    c1.picos[0].localizacao.longitude = -439600000
-    c1.picos[0].malha_estrada.conteudo.latitude_referencia_e7 = -195600000
-    c1.picos[0].malha_estrada.conteudo.longitude_referencia_e7 = -439600000
+    c1.localizacao.latitude = -195600000
+    c1.localizacao.longitude = -439600000
+    c1.malha_estrada.conteudo.latitude_referencia_e7 = -195600000
+    c1.malha_estrada.conteudo.longitude_referencia_e7 = -439600000
     for nid, lat_e7, lon_e7, dist_m in (
         (500, -195600000, -439600000, 0),
         (501, -194500000, -437800000, 12000),
         (502, -193500000, -436000000, 25000),
     ):
-        no = c1.picos[0].malha_estrada.conteudo.nos.add()
+        no = c1.malha_estrada.conteudo.nos.add()
         no.no_osm_id = nid
         no.latitude_e7 = lat_e7
         no.longitude_e7 = lon_e7
@@ -1131,16 +1122,16 @@ def test_gerar_catalogo_preserva_e_limpa_malha_estrada_orfa_offline(
     c2 = _criar_croqui_exemplo()
     c2.uid = "uid_cipo"
     c2.id = "br_mg_serra_do_cipo_cipo"
-    c2.picos[0].localizacao.latitude = -193500000
-    c2.picos[0].localizacao.longitude = -436000000
-    c2.picos[0].malha_estrada.conteudo.latitude_referencia_e7 = -193500000
-    c2.picos[0].malha_estrada.conteudo.longitude_referencia_e7 = -436000000
+    c2.localizacao.latitude = -193500000
+    c2.localizacao.longitude = -436000000
+    c2.malha_estrada.conteudo.latitude_referencia_e7 = -193500000
+    c2.malha_estrada.conteudo.longitude_referencia_e7 = -436000000
     for nid, lat_e7, lon_e7, dist_m in (
         (501, -194500000, -437800000, 13000),
         (502, -193500000, -436000000, 0),
         (503, -192000000, -435000000, 18000),
     ):
-        no = c2.picos[0].malha_estrada.conteudo.nos.add()
+        no = c2.malha_estrada.conteudo.nos.add()
         no.no_osm_id = nid
         no.latitude_e7 = lat_e7
         no.longitude_e7 = lon_e7
@@ -1212,7 +1203,7 @@ def test_gerar_catalogo_preserva_e_limpa_malha_estrada_orfa_offline(
         assert no_orfao == 0
 
 
-def test_gerar_catalogo_completo_extrai_malha_estrada_offline_do_pico_e_descarta_defasada(
+def test_gerar_catalogo_completo_extrai_malha_estrada_offline_do_croqui_e_descarta_defasada(
     tmp_path: Path,
 ) -> None:
     import contextlib
@@ -1224,18 +1215,18 @@ def test_gerar_catalogo_completo_extrai_malha_estrada_offline_do_pico_e_descarta
     c1 = _criar_croqui_exemplo()
     c1.uid = "uid_lapinha_offline"
     c1.id = "br_mg_lagoa_santa_lapinha"
-    c1.picos[0].localizacao.latitude = -195600000
-    c1.picos[0].localizacao.longitude = -439600000
-    c1.picos[0].malha_estrada.conteudo.latitude_referencia_e7 = -195600000
-    c1.picos[0].malha_estrada.conteudo.longitude_referencia_e7 = -439600000
-    no1 = c1.picos[0].malha_estrada.conteudo.nos.add()
+    c1.localizacao.latitude = -195600000
+    c1.localizacao.longitude = -439600000
+    c1.malha_estrada.conteudo.latitude_referencia_e7 = -195600000
+    c1.malha_estrada.conteudo.longitude_referencia_e7 = -439600000
+    no1 = c1.malha_estrada.conteudo.nos.add()
     no1.no_osm_id = 500
     no1.latitude_e7 = -195600000
     no1.longitude_e7 = -439600000
     no1.distancia_metros = 0
     no1.duracao_minutos = 0
     no1.na_borda = False
-    no2 = c1.picos[0].malha_estrada.conteudo.nos.add()
+    no2 = c1.malha_estrada.conteudo.nos.add()
     no2.no_osm_id = 501
     no2.latitude_e7 = -194500000
     no2.longitude_e7 = -437800000
@@ -1246,7 +1237,7 @@ def test_gerar_catalogo_completo_extrai_malha_estrada_offline_do_pico_e_descarta
 
     caminho_db = pasta_gerados / "catalogo.db"
 
-    # 1. Extração 100% offline a partir de pico.malha_estrada no compilado.binarypb
+    # 1. Extração 100% offline a partir de croqui.malha_estrada no compilado.binarypb
     gerar_catalogo_completo(pasta_gerados, caminho_db)
 
     with contextlib.closing(sqlite3.connect(caminho_db)) as con:
@@ -1256,13 +1247,13 @@ def test_gerar_catalogo_completo_extrai_malha_estrada_offline_do_pico_e_descarta
         ).fetchall()
         assert dists == [(500, 0, 0, 0), (501, 8500, 1, 11)]
 
-    # 2. Idempotência quando a malha em pico.malha_estrada já é idêntica à do banco
+    # 2. Idempotência quando a malha em croqui.malha_estrada já é idêntica à do banco
     versao_antes = obter_versao_catalogo(caminho_db)
     gerar_catalogo_completo(pasta_gerados, caminho_db, alvos=["br_mg_lagoa_santa_lapinha"])
     assert obter_versao_catalogo(caminho_db) == versao_antes
 
-    # 3. Se a coordenada do Pico mudar mas malha_estrada ficar defasada, descarta do catalogo.db
-    c1.picos[0].localizacao.latitude = -200000000
+    # 3. Se a coordenada do Croqui mudar mas malha_estrada ficar defasada, descarta do catalogo.db
+    c1.localizacao.latitude = -200000000
     (c1_dir / "compilado.binarypb").write_bytes(c1.SerializeToString())
     gerar_catalogo_completo(pasta_gerados, caminho_db, alvos=["br_mg_lagoa_santa_lapinha"])
 
@@ -1276,13 +1267,13 @@ def test_gerar_catalogo_completo_extrai_malha_estrada_offline_do_pico_e_descarta
 
     # 4. Restaura malha válida e depois remove malha_estrada completamente da database (ClearField):
     # gerar_catalogo_completo deve remover os registros de catalogo_distancias_estrada e catalogo_nos_estrada
-    c1.picos[0].localizacao.latitude = -195600000
+    c1.localizacao.latitude = -195600000
     (c1_dir / "compilado.binarypb").write_bytes(c1.SerializeToString())
     gerar_catalogo_completo(pasta_gerados, caminho_db, alvos=["br_mg_lagoa_santa_lapinha"])
     with contextlib.closing(sqlite3.connect(caminho_db)) as con:
         assert con.execute("SELECT COUNT(*) FROM catalogo_distancias_estrada").fetchone()[0] == 2
 
-    c1.picos[0].ClearField("malha_estrada")
+    c1.ClearField("malha_estrada")
     (c1_dir / "compilado.binarypb").write_bytes(c1.SerializeToString())
     gerar_catalogo_completo(pasta_gerados, caminho_db, alvos=["br_mg_lagoa_santa_lapinha"])
     with contextlib.closing(sqlite3.connect(caminho_db)) as con:
@@ -1290,11 +1281,11 @@ def test_gerar_catalogo_completo_extrai_malha_estrada_offline_do_pico_e_descarta
         assert con.execute("SELECT COUNT(*) FROM catalogo_nos_estrada").fetchone()[0] == 0
 
 
-def test_extrair_e_persistir_coordenadas_e_url_google_maps_do_pico(tmp_path: Path) -> None:
+def test_extrair_e_persistir_coordenadas_e_url_google_maps_do_croqui(tmp_path: Path) -> None:
     croqui = _criar_croqui_exemplo()
-    croqui.picos[0].localizacao.latitude = -198765432
-    croqui.picos[0].localizacao.longitude = -438765432
-    croqui.picos[0].url_google_maps = " https://maps.app.goo.gl/PedraRachadaRef "
+    croqui.localizacao.latitude = -198765432
+    croqui.localizacao.longitude = -438765432
+    croqui.url_google_maps = " https://maps.app.goo.gl/PedraRachadaRef "
 
     dados_croqui, registros = extrair_dados_croqui_para_catalogo(croqui)
     assert dados_croqui["latitude_e7"] == -198765432
@@ -1314,10 +1305,9 @@ def test_extrair_e_persistir_coordenadas_e_url_google_maps_do_pico(tmp_path: Pat
         conexao.close()
 
     croqui_vazio = croqui_pb2.Croqui(uid="croquiSemGeo123", id="br_mg_sabara_teste", nome="Teste")
-    pico_zero = croqui_vazio.picos.add()
-    pico_zero.localizacao.latitude = 0
-    pico_zero.localizacao.longitude = 0
-    pico_zero.url_google_maps = "   "
+    croqui_vazio.localizacao.latitude = 0
+    croqui_vazio.localizacao.longitude = 0
+    croqui_vazio.url_google_maps = "   "
     dados_vazio, _ = extrair_dados_croqui_para_catalogo(croqui_vazio)
     assert dados_vazio["latitude_e7"] is None
     assert dados_vazio["longitude_e7"] is None

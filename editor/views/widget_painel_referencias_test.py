@@ -160,8 +160,7 @@ def test_card_referencia_nao_tem_texto_referencia_x_e_tem_botao_lapis(qapp):
     from editor.views.widget_painel_referencias import CardReferencia
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.grupo.conteudo.nome = "meu_mapa"
     sg.grupo.conteudo.uid = "uid_meu_mapa"
     ref = croqui_pb2.Mapa.Referencia(alvo_uid="uid_meu_mapa")
@@ -356,8 +355,7 @@ def test_inversao_ids_reversibilidade_undo_redo(qapp):
     from editor.views.widget_painel_referencias import PainelReferencias
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
 
     p1 = mapa.pontos_de_interesse.add()
@@ -381,7 +379,7 @@ def test_inversao_ids_reversibilidade_undo_redo(qapp):
     controller = MapasController(model, undo_stack)
     painel = PainelReferencias(controller)
 
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     painel.carregar_mapa(proxy_mapa)
 
     card = painel.layout_cards.itemAt(0).widget()
@@ -391,7 +389,7 @@ def test_inversao_ids_reversibilidade_undo_redo(qapp):
     card.btn_inverter.click()
 
     # Atualiza painel com o proxy modificado
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     painel.carregar_mapa(proxy_mapa)
     card = painel.layout_cards.itemAt(0).widget()
     assert list(proxy_mapa.referencias[0].pontos_uids) == ["seg_b", "seg_a"]
@@ -399,7 +397,7 @@ def test_inversao_ids_reversibilidade_undo_redo(qapp):
 
     # 2. Desfazer (Undo)
     undo_stack.undo()
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     painel.carregar_mapa(proxy_mapa)
     card = painel.layout_cards.itemAt(0).widget()
     assert list(proxy_mapa.referencias[0].pontos_uids) == ["seg_a", "seg_b"]
@@ -407,7 +405,7 @@ def test_inversao_ids_reversibilidade_undo_redo(qapp):
 
     # 3. Refazer (Redo)
     undo_stack.redo()
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     painel.carregar_mapa(proxy_mapa)
     card = painel.layout_cards.itemAt(0).widget()
     assert list(proxy_mapa.referencias[0].pontos_uids) == ["seg_b", "seg_a"]
@@ -768,9 +766,8 @@ def test_painel_referencias_reatividade_controller_e_model(qapp):
 
     from editor.models.croqui_model import CroquiModel
 
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico dos Sonhos")
-    sg = pico.setores_ou_grupos.add()
+    croqui = croqui_pb2.Croqui(nome="Pico dos Sonhos")
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Sul"
     setor.uid = "uid_setor_sul"
@@ -846,8 +843,7 @@ def test_referenciar_escalada_setor_e_grupo_recem_adicionados_sem_salvar(qapp):
     from scripts.gerenciar_uids_lib import validar_uid
 
     croqui = croqui_pb2.Croqui(uid="crq_sem_salvar", nome="Croqui Em Memória")
-    pico = croqui.picos.add(nome="Pico Novo")
-    mapa = pico.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/geral.webp")
+    mapa = croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/geral.webp")
 
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
@@ -858,8 +854,8 @@ def test_referenciar_escalada_setor_e_grupo_recem_adicionados_sem_salvar(qapp):
     sg_grupo = croqui_pb2.SetorOuGrupo()
     sg_grupo.grupo.conteudo.nome = "Vale Oculto"
     assert sg_grupo.grupo.conteudo.uid == ""
-    croqui_ctrl.adicionar_repeated(pico, "setores_ou_grupos", 0, sg_grupo)
-    grupo_adicionado = pico.setores_ou_grupos[0].grupo.conteudo
+    croqui_ctrl.adicionar_repeated(croqui, "setores_ou_grupos", 0, sg_grupo)
+    grupo_adicionado = croqui.setores_ou_grupos[0].grupo.conteudo
     assert validar_uid(grupo_adicionado.uid)
 
     # 2. Adiciona Setor dentro do Grupo sem UID prévio
@@ -880,7 +876,7 @@ def test_referenciar_escalada_setor_e_grupo_recem_adicionados_sem_salvar(qapp):
 
     # 4. Seleciona cada entidade recém-adicionada no DialogoBuscaReferencia (sem salvar no disco)
     painel = PainelReferencias(mapas_ctrl)
-    painel.carregar_mapa(model.obter_croqui_readonly().picos[0].mapas_gerais.conteudo.mapas[0])
+    painel.carregar_mapa(model.obter_croqui_readonly().mapas_gerais.conteudo.mapas[0])
 
     for row_idx, uid_esperado in [
         (2, via_adicionada.uid),

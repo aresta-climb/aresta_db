@@ -56,8 +56,7 @@ def _chamar(servidor: ServidorMCP, nome: str, argumentos: dict) -> dict:
 def test_ciclo_vida_status_foco_salvar_compilar_sem_expor_undo_redo(qapp, tmp_path: Path):
     """Valida aresta_status_workspace, aresta_focar_elemento, aresta_salvar, aresta_compilar e ausência de undo/redo."""
     croqui = croqui_pb2.Croqui(uid="uid_croqui_cv1", id="cipo_teste", nome="Serra do Cipó")
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "uid_setor_cv01"
     setor.nome = "Setor Central"
 
@@ -106,11 +105,11 @@ def test_ciclo_vida_status_foco_salvar_compilar_sem_expor_undo_redo(qapp, tmp_pa
         "aresta_focar_elemento",
         {"alvo": "uid_setor_cv01", "pagina": "dados"},
     )
-    assert res_foco["caminho"] == "picos.0.setores_ou_grupos.0.setor.conteudo"
-    assert res_foco["uri"] == "page:dados/picos.0.setores_ou_grupos.0.setor.conteudo"
-    assert uris_focadas[-1] == "page:dados/picos.0.setores_ou_grupos.0.setor.conteudo"
+    assert res_foco["caminho"] == "setores_ou_grupos.0.setor.conteudo"
+    assert res_foco["uri"] == "page:dados/setores_ou_grupos.0.setor.conteudo"
+    assert uris_focadas[-1] == "page:dados/setores_ou_grupos.0.setor.conteudo"
     assert focos_custom[-1] == (
-        "picos.0.setores_ou_grupos.0.setor.conteudo",
+        "setores_ou_grupos.0.setor.conteudo",
         "dados",
     )
 
@@ -434,5 +433,6 @@ def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
     assert proc2["01_setor_principal"]["uid"] == uid_setor_1
     assert proc2["02_grupo_leste"]["uid"] == uid_grupo_1
     assert proc2["03_mapas_gerais"]["uid"] == uid_mapas_1
+    assert uid_mapas_1 == "mapas_gerais.conteudo"
     assert len(model.obter_croqui_readonly().botoes) == 1
-    assert len(model.obter_croqui_readonly().picos[0].setores_ou_grupos) == 2
+    assert len(model.obter_croqui_readonly().setores_ou_grupos) == 2

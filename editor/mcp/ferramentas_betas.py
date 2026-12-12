@@ -42,9 +42,9 @@ class MetadadosEscaladaBetas:
     modalidade: str
     setor_uid: str
     setor_nome: str
-    pico_nome: str
-    pico_cidade: str
     croqui_nome: str
+    cidade: str
+    estado: str
     conquistadores: list[str]
     ja_possui_coleta: bool
 
@@ -64,18 +64,15 @@ def _extrair_dados_modalidade(esc: Any) -> tuple[str, str, str, list[str]]:
     return campo, nome, nome_dif, conquistadores
 
 
-def _iterar_setores_do_croqui(croqui: Any) -> list[tuple[str, str, Any]]:
-    pares: list[tuple[str, str, Any]] = []
-    for pico in croqui.picos:
-        nome_pico = str(pico.nome).strip()
-        cidade_pico = str(getattr(pico, "cidade", "") or "").strip()
-        for sg in pico.setores_ou_grupos:
-            if sg.HasField("setor"):
-                pares.append((nome_pico, cidade_pico, sg.setor.conteudo))
-            elif sg.HasField("grupo"):
-                for arq_setor in sg.grupo.conteudo.setores:
-                    pares.append((nome_pico, cidade_pico, arq_setor.conteudo))
-    return pares
+def _iterar_setores_do_croqui(croqui: Any) -> list[Any]:
+    setores: list[Any] = []
+    for sg in croqui.setores_ou_grupos:
+        if sg.HasField("setor"):
+            setores.append(sg.setor.conteudo)
+        elif sg.HasField("grupo"):
+            for arq_setor in sg.grupo.conteudo.setores:
+                setores.append(arq_setor.conteudo)
+    return setores
 
 
 def _coletar_metadados_escaladas(
@@ -84,22 +81,24 @@ def _coletar_metadados_escaladas(
 ) -> dict[str, MetadadosEscaladaBetas]:
     filtro_setor = alvo_setor.strip()
     nome_croqui = str(getattr(croqui, "nome", "") or "").strip()
+    cidade_croqui = str(getattr(croqui, "cidade", "") or "").strip()
+    estado_croqui = str(getattr(croqui, "estado", "") or "").strip()
     uids_com_pendentes: set[str] = set()
     for ent in croqui.curadoria_betas.conteudo.escaladas:
         if ent.betas_nao_scorados or ent.betas_nao_revisados:
             uids_com_pendentes.add(ent.escalada_uid)
 
-    setores_filtrados: list[tuple[str, str, Any]] = []
-    for nome_pico, cidade_pico, setor in _iterar_setores_do_croqui(croqui):
+    setores_filtrados: list[Any] = []
+    for setor in _iterar_setores_do_croqui(croqui):
         if filtro_setor and filtro_setor not in (setor.uid, setor.nome):
             continue
-        setores_filtrados.append((nome_pico, cidade_pico, setor))
+        setores_filtrados.append(setor)
 
     if filtro_setor and not setores_filtrados:
         raise ValueError(f"Setor '{filtro_setor}' não encontrado no croqui.")
 
     mapa: dict[str, MetadadosEscaladaBetas] = {}
-    for nome_pico, cidade_pico, setor in setores_filtrados:
+    for setor in setores_filtrados:
         for esc in setor.escaladas:
             modalidade, nome, dificuldade, conquistadores = _extrair_dados_modalidade(esc)
             ja_coletada = bool(esc.betas) or (esc.uid in uids_com_pendentes)
@@ -110,9 +109,9 @@ def _coletar_metadados_escaladas(
                 modalidade=modalidade,
                 setor_uid=setor.uid,
                 setor_nome=setor.nome,
-                pico_nome=nome_pico,
-                pico_cidade=cidade_pico,
                 croqui_nome=nome_croqui,
+                cidade=cidade_croqui,
+                estado=estado_croqui,
                 conquistadores=conquistadores,
                 ja_possui_coleta=ja_coletada,
             )
@@ -295,8 +294,8 @@ class GerenciadorColetaBetasMcp:
                     escalada_uid=m.escalada_uid,
                     nome_escalada=m.nome,
                     nome_setor=m.setor_nome,
-                    nome_pico=m.pico_nome,
-                    cidade=m.pico_cidade,
+                    nome_pico=m.croqui_nome,
+                    cidade=m.cidade,
                     nome_croqui=m.croqui_nome,
                     ja_possui_coleta=m.ja_possui_coleta,
                 )
@@ -437,9 +436,9 @@ def registrar_ferramentas_betas(
                     "modalidade": meta.modalidade,
                     "setor_uid": meta.setor_uid,
                     "setor_nome": meta.setor_nome,
-                    "pico_nome": meta.pico_nome,
-                    "pico_cidade": meta.pico_cidade,
                     "croqui_nome": meta.croqui_nome,
+                    "cidade": meta.cidade,
+                    "estado": meta.estado,
                     "conquistadores": meta.conquistadores,
                     "betas_nao_scorados": nao_scorados_json,
                     "betas_nao_revisados": nao_revisados_json,
@@ -554,8 +553,8 @@ def registrar_ferramentas_betas(
         nome="aresta_listar_betas_nao_scorados",
         descricao=(
             "Lista de forma paginada e enxuta apenas as escaladas que possuem candidatos em "
-            "`betas_nao_scorados`, já enriquecidas com nome, grau, modalidade, setor, pico, "
-            "cidade, croqui e `indice_curadoria`, omitindo `betas_rejeitados` para suportar "
+            "`betas_nao_scorados`, já enriquecidas com nome, grau, modalidade, setor, croqui, "
+            "cidade, estado e `indice_curadoria`, omitindo `betas_rejeitados` para suportar "
             "croquis de 1.000+ vias."
         ),
         esquema_entrada={

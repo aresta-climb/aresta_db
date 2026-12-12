@@ -3,48 +3,16 @@
 uid: oyCb72FtUENKNi
 id: br_mg_araxa_bocaina_boulders
 nome: Guia de Boulders - Bocaina Park
-descricao: O Bocaina Park é um parque particular de esportes, lazer e bem estar localizado
+cidade: Araxá
+estado: MG
+resumo: O Bocaina Park é um parque particular de esportes, lazer e bem estar localizado
   a 30 km do de Araxá aos pés da serra da Bocaina.
+localizacao:
+  latitude: -197151450
+  longitude: -467975110
+url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
 caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: DESENHO_EXTRAIDO
-picos:
-- nome: Bocaina Park
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_pressao_enrustida.md
-  - setor:
-      caminho: setor_caverninha.md
-  - setor:
-      caminho: setor_exquadrilha.md
-  - setor:
-      caminho: setor_canil.md
-  - setor:
-      caminho: setor_bloco_do_guerreiro.md
-  - setor:
-      caminho: setor_bloco_do_cabelin.md
-  - setor:
-      caminho: setor_consciencia_limpa.md
-  - setor:
-      caminho: setor_haiti.md
-  - setor:
-      caminho: setor_achados_e_perdidos.md
-  - setor:
-      caminho: setor_bloco_do_rock_bocaina.md
-  - setor:
-      caminho: setor_bloco_45.md
-  - setor:
-      caminho: setor_essencia.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -197151450
-    longitude: -467975110
-  url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
-  cidade: Araxá
-  estado: MG
-  malha_estrada:
-    caminho: malha_estrada.yaml
+publicar_croqui: true
 botoes:
 - uid: jipETxRq7lw3JK
   texto: Capa
@@ -61,6 +29,36 @@ botoes:
   destino:
     secao_textual:
       caminho: introducao.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_pressao_enrustida.md
+- setor:
+    caminho: setor_caverninha.md
+- setor:
+    caminho: setor_exquadrilha.md
+- setor:
+    caminho: setor_canil.md
+- setor:
+    caminho: setor_bloco_do_guerreiro.md
+- setor:
+    caminho: setor_bloco_do_cabelin.md
+- setor:
+    caminho: setor_consciencia_limpa.md
+- setor:
+    caminho: setor_haiti.md
+- setor:
+    caminho: setor_achados_e_perdidos.md
+- setor:
+    caminho: setor_bloco_do_rock_bocaina.md
+- setor:
+    caminho: setor_bloco_45.md
+- setor:
+    caminho: setor_essencia.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

@@ -34,8 +34,8 @@ def test_validar_movimento_permitido_grupo_sobre_setor_invalido():
     assert validar_movimento_permitido("grupo", "setor", eh_sobre_item=True) is False
 
 
-def test_validar_movimento_permitido_grupo_entre_itens_no_pico():
-    """Grupo pode ser reordenado entre outros itens na raiz do pico."""
+def test_validar_movimento_permitido_grupo_entre_itens_no_croqui():
+    """Grupo pode ser reordenado entre outros itens na raiz do croqui."""
     assert validar_movimento_permitido("grupo", "grupo", eh_sobre_item=False) is True
     assert validar_movimento_permitido("grupo", "setor", eh_sobre_item=False) is True
 
@@ -48,11 +48,10 @@ def test_validar_movimento_permitido_botoes():
     assert validar_movimento_permitido("botao", "grupo", eh_sobre_item=False) is False
 
 
-def test_validar_movimento_permitido_picos():
-    """Picos podem ser reordenados entre si, mas nunca aninhados."""
-    assert validar_movimento_permitido("pico", "pico", eh_sobre_item=False) is True
-    assert validar_movimento_permitido("pico", "pico", eh_sobre_item=True) is False
-    assert validar_movimento_permitido("pico", "setor", eh_sobre_item=False) is False
+def test_validar_movimento_permitido_pico_rejeitado():
+    """O tipo legado 'pico' não pertence mais a TIPOS_VALIDOS_REORDENACAO e deve ser rejeitado."""
+    assert validar_movimento_permitido("pico", "pico", eh_sobre_item=False) is False
+    assert validar_movimento_permitido("setor", "pico", eh_sobre_item=False) is False
 
 
 def test_validar_movimento_permitido_nos_virtuais_e_expandos():
@@ -74,7 +73,7 @@ def test_calcular_novo_caminho_setor_raiz_para_grupo():
 
 
 def test_calcular_novo_caminho_setor_grupo_para_raiz():
-    """Ao mover setor de dentro de um grupo para a raiz do pico, remove prefixo grupo_{slug}."""
+    """Ao mover setor de dentro de um grupo para a raiz do croqui, remove prefixo grupo_{slug}."""
     novo = calcular_novo_caminho_setor(
         "grupo_vale_oculto_setor_savassinha.md", "Savassinha", nome_grupo_destino=None
     )

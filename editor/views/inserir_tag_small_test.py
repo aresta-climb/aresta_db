@@ -23,7 +23,7 @@ from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMark
 def test_inserir_tag_small_com_texto_selecionado(qapp: Any, tmp_path: Path) -> None:
     croqui = Croqui()
     croqui.nome = "Pico dos Três Irmãos"
-    croqui.descricao = "Acesso pela trilha principal."
+    croqui.resumo = "Acesso pela trilha principal."
 
     model = CroquiModel(croqui)
     model._caminho_db_atual = tmp_path
@@ -31,7 +31,7 @@ def test_inserir_tag_small_com_texto_selecionado(qapp: Any, tmp_path: Path) -> N
     controller = CroquiController(model, pilha)
 
     widget_dados = WidgetEditorDados(model, controller)
-    campo_desc = croqui.DESCRIPTOR.fields_by_name["descricao"]
+    campo_desc = croqui.DESCRIPTOR.fields_by_name["resumo"]
     md_editor = WidgetEditorMarkdown(
         croqui, campo_desc, widget_dados.form_padrao, parent=widget_dados.form_padrao
     )
@@ -61,7 +61,7 @@ def test_inserir_tag_small_com_texto_selecionado(qapp: Any, tmp_path: Path) -> N
 def test_inserir_tag_small_sem_selecao_posiciona_cursor_no_meio(qapp: Any, tmp_path: Path) -> None:
     croqui = Croqui()
     croqui.nome = "Setor Inicial"
-    croqui.descricao = "Nota: "
+    croqui.resumo = "Nota: "
 
     model = CroquiModel(croqui)
     model._caminho_db_atual = tmp_path
@@ -69,7 +69,7 @@ def test_inserir_tag_small_sem_selecao_posiciona_cursor_no_meio(qapp: Any, tmp_p
     controller = CroquiController(model, pilha)
 
     widget_dados = WidgetEditorDados(model, controller)
-    campo_desc = croqui.DESCRIPTOR.fields_by_name["descricao"]
+    campo_desc = croqui.DESCRIPTOR.fields_by_name["resumo"]
     md_editor = WidgetEditorMarkdown(
         croqui, campo_desc, widget_dados.form_padrao, parent=widget_dados.form_padrao
     )

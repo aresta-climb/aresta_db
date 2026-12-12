@@ -370,10 +370,8 @@ def preparar_ambiente_smoke_test(diretorio_base: Path) -> AmbienteSmokeTest:
         f"id: {ID_CROQUI_SMOKE_PADRAO}\n"
         f"uid: {gerar_uid()}\n"
         f"nome: Serra do Smoke Test\n"
-        f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
-        f"picos:\n"
-        f"  - nome: Pico Smoke\n"
-        f"    estado: MG\n",
+        f"estado: MG\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
         encoding="utf-8",
     )
 

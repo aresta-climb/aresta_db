@@ -2780,7 +2780,6 @@ class WidgetEditorMapas(QWidget):
         self.origem_selecao: QPointF | None = None
         self.item_selecao_conversao: QGraphicsRectItem | None = None
         self.dados_atuais: dict[str, Any] | None = None
-        self.pico_idx: int | None = -1
         self.sg_idx: int | None = -1
         self.mapa_idx: int | None = -1
         self.s_idx: int | None = -1
@@ -3306,7 +3305,6 @@ class WidgetEditorMapas(QWidget):
         self.item_hover_camera_overlay = None
         self.item_camera_overlay = None
         self.msg_mapa_proxy = None
-        self.pico_idx = -1
         self.sg_idx = -1
         self.mapa_idx = -1
         self.s_idx = -1
@@ -3359,7 +3357,6 @@ class WidgetEditorMapas(QWidget):
         campos_em_escopo = (
             "caminho_imagem_mapa",
             "mapas",
-            "picos",
             "setores_ou_grupos",
             "setores",
             "mapas_gerais",
@@ -3386,30 +3383,61 @@ class WidgetEditorMapas(QWidget):
 
         croqui_msg = model.obter_croqui_readonly()
 
-        for p_idx, pico in enumerate(croqui_msg.picos):
-            # Mapas Gerais do Pico
-            if pico.HasField("mapas_gerais"):
-                for m_idx, mapa in enumerate(pico.mapas_gerais.conteudo.mapas):
+        # Mapas Gerais do Croqui
+        if croqui_msg.HasField("mapas_gerais"):
+            for m_idx, mapa in enumerate(croqui_msg.mapas_gerais.conteudo.mapas):
+                if not mapa.caminho_imagem_mapa:
+                    continue
+                nome = Path(mapa.caminho_imagem_mapa).name
+                item = QListWidgetItem(nome)
+                item.setData(Qt.ItemDataRole.UserRole, ("mapa_geral", -1, m_idx))
+                self.list_widget.addItem(item)
+
+        for sg_idx, sg in enumerate(croqui_msg.setores_ou_grupos):
+            # Mapas do Setor
+            if getattr(sg, "setor", None):
+                for m_idx, mapa in enumerate(sg.setor.conteudo.mapas):
                     if not mapa.caminho_imagem_mapa:
                         continue
                     nome = Path(mapa.caminho_imagem_mapa).name
                     item = QListWidgetItem(nome)
-                    item.setData(Qt.ItemDataRole.UserRole, ("mapa_geral", p_idx, -1, m_idx))
+                    item.setData(Qt.ItemDataRole.UserRole, ("setor", sg_idx, m_idx))
                     self.list_widget.addItem(item)
 
-            for sg_idx, sg in enumerate(pico.setores_ou_grupos):
-                # Mapas do Setor
-                if getattr(sg, "setor", None):
-                    for m_idx, mapa in enumerate(sg.setor.conteudo.mapas):
+                # Mapas de Escaladas do Setor
+                for e_idx, escalada in enumerate(sg.setor.conteudo.escaladas):
+                    for m_idx, mapa in enumerate(escalada.mapas):
                         if not mapa.caminho_imagem_mapa:
                             continue
                         nome = Path(mapa.caminho_imagem_mapa).name
                         item = QListWidgetItem(nome)
-                        item.setData(Qt.ItemDataRole.UserRole, ("setor", p_idx, sg_idx, m_idx))
+                        item.setData(
+                            Qt.ItemDataRole.UserRole,
+                            ("escalada_setor", sg_idx, e_idx, m_idx),
+                        )
                         self.list_widget.addItem(item)
 
-                    # Mapas de Escaladas do Setor
-                    for e_idx, escalada in enumerate(sg.setor.conteudo.escaladas):
+            # Mapas do Grupo e seus Sub-setores
+            if getattr(sg, "grupo", None):
+                for m_idx, mapa in enumerate(sg.grupo.conteudo.mapas):
+                    if not mapa.caminho_imagem_mapa:
+                        continue
+                    nome = Path(mapa.caminho_imagem_mapa).name
+                    item = QListWidgetItem(nome)
+                    item.setData(Qt.ItemDataRole.UserRole, ("grupo", sg_idx, m_idx))
+                    self.list_widget.addItem(item)
+
+                for s_idx, subsetor in enumerate(sg.grupo.conteudo.setores):
+                    for m_idx, mapa in enumerate(subsetor.conteudo.mapas):
+                        if not mapa.caminho_imagem_mapa:
+                            continue
+                        nome = Path(mapa.caminho_imagem_mapa).name
+                        item = QListWidgetItem(nome)
+                        item.setData(Qt.ItemDataRole.UserRole, ("subsetor", sg_idx, s_idx, m_idx))
+                        self.list_widget.addItem(item)
+
+                    # Mapas de Escaladas do Sub-setor
+                    for e_idx, escalada in enumerate(subsetor.conteudo.escaladas):
                         for m_idx, mapa in enumerate(escalada.mapas):
                             if not mapa.caminho_imagem_mapa:
                                 continue
@@ -3417,43 +3445,9 @@ class WidgetEditorMapas(QWidget):
                             item = QListWidgetItem(nome)
                             item.setData(
                                 Qt.ItemDataRole.UserRole,
-                                ("escalada_setor", p_idx, sg_idx, e_idx, m_idx),
+                                ("escalada_subsetor", sg_idx, s_idx, e_idx, m_idx),
                             )
                             self.list_widget.addItem(item)
-
-                # Mapas do Grupo e seus Sub-setores
-                if getattr(sg, "grupo", None):
-                    for m_idx, mapa in enumerate(sg.grupo.conteudo.mapas):
-                        if not mapa.caminho_imagem_mapa:
-                            continue
-                        nome = Path(mapa.caminho_imagem_mapa).name
-                        item = QListWidgetItem(nome)
-                        item.setData(Qt.ItemDataRole.UserRole, ("grupo", p_idx, sg_idx, m_idx))
-                        self.list_widget.addItem(item)
-
-                    for s_idx, subsetor in enumerate(sg.grupo.conteudo.setores):
-                        for m_idx, mapa in enumerate(subsetor.conteudo.mapas):
-                            if not mapa.caminho_imagem_mapa:
-                                continue
-                            nome = Path(mapa.caminho_imagem_mapa).name
-                            item = QListWidgetItem(nome)
-                            item.setData(
-                                Qt.ItemDataRole.UserRole, ("subsetor", p_idx, sg_idx, s_idx, m_idx)
-                            )
-                            self.list_widget.addItem(item)
-
-                        # Mapas de Escaladas do Sub-setor
-                        for e_idx, escalada in enumerate(subsetor.conteudo.escaladas):
-                            for m_idx, mapa in enumerate(escalada.mapas):
-                                if not mapa.caminho_imagem_mapa:
-                                    continue
-                                nome = Path(mapa.caminho_imagem_mapa).name
-                                item = QListWidgetItem(nome)
-                                item.setData(
-                                    Qt.ItemDataRole.UserRole,
-                                    ("escalada_subsetor", p_idx, sg_idx, s_idx, e_idx, m_idx),
-                                )
-                                self.list_widget.addItem(item)
 
         # Restaura a seleção da lista
         if selected_data:
@@ -3465,19 +3459,12 @@ class WidgetEditorMapas(QWidget):
                     self.list_widget.scrollToItem(item)
                     self.list_widget.blockSignals(False)
                     break
-        elif (
-            hasattr(self, "pico_idx")
-            and self.pico_idx is not None
-            and self.pico_idx >= 0
-            and self.mapa_idx is not None
-            and self.mapa_idx >= 0
-        ):
+        elif self.mapa_idx is not None and self.mapa_idx >= 0:
             self.list_widget.blockSignals(True)
             s_idx = getattr(self, "s_idx", -1)
             e_idx = getattr(self, "e_idx", -1)
             tipo = getattr(self, "tipo", None)
             self.selecionar_mapa_por_indices(
-                self.pico_idx,
                 self.sg_idx,
                 self.mapa_idx,
                 s_idx=s_idx if s_idx is not None else -1,
@@ -3500,21 +3487,16 @@ class WidgetEditorMapas(QWidget):
             return
 
         e_idx = -1
-        if len(indices) == 3:
-            # Compatibilidade com índices antigos por segurança, assumindo setor
-            p_idx, sg_idx, m_idx = indices
-            tipo = "setor"
-            s_idx = -1
-        elif len(indices) == 5:
+        if len(indices) == 4:
             if indices[0] == "escalada_setor":
-                tipo, p_idx, sg_idx, e_idx, m_idx = indices
+                tipo, sg_idx, e_idx, m_idx = indices
                 s_idx = -1
             else:
-                tipo, p_idx, sg_idx, s_idx, m_idx = indices
-        elif len(indices) == 6:
-            tipo, p_idx, sg_idx, s_idx, e_idx, m_idx = indices
+                tipo, sg_idx, s_idx, m_idx = indices
+        elif len(indices) == 5:
+            tipo, sg_idx, s_idx, e_idx, m_idx = indices
         else:
-            tipo, p_idx, sg_idx, m_idx = indices
+            tipo, sg_idx, m_idx = indices
             s_idx = -1
 
         if not self.mapas_controller or not self.mapas_controller.model:
@@ -3523,41 +3505,37 @@ class WidgetEditorMapas(QWidget):
         croqui_msg = self.mapas_controller.model.obter_croqui_readonly()
         try:
             if tipo == "mapa_geral":
-                mapa = croqui_msg.picos[p_idx].mapas_gerais.conteudo.mapas[m_idx]
+                mapa = croqui_msg.mapas_gerais.conteudo.mapas[m_idx]
             elif tipo == "grupo":
-                mapa = croqui_msg.picos[p_idx].setores_ou_grupos[sg_idx].grupo.conteudo.mapas[m_idx]
+                mapa = croqui_msg.setores_ou_grupos[sg_idx].grupo.conteudo.mapas[m_idx]
             elif tipo == "subsetor":
                 mapa = (
-                    croqui_msg.picos[p_idx]
-                    .setores_ou_grupos[sg_idx]
+                    croqui_msg.setores_ou_grupos[sg_idx]
                     .grupo.conteudo.setores[s_idx]
                     .conteudo.mapas[m_idx]
                 )
             elif tipo == "escalada_setor":
                 mapa = (
-                    croqui_msg.picos[p_idx]
-                    .setores_ou_grupos[sg_idx]
+                    croqui_msg.setores_ou_grupos[sg_idx]
                     .setor.conteudo.escaladas[e_idx]
                     .mapas[m_idx]
                 )
             elif tipo == "escalada_subsetor":
                 mapa = (
-                    croqui_msg.picos[p_idx]
-                    .setores_ou_grupos[sg_idx]
+                    croqui_msg.setores_ou_grupos[sg_idx]
                     .grupo.conteudo.setores[s_idx]
                     .conteudo.escaladas[e_idx]
                     .mapas[m_idx]
                 )
             else:  # setor
-                mapa = croqui_msg.picos[p_idx].setores_ou_grupos[sg_idx].setor.conteudo.mapas[m_idx]
+                mapa = croqui_msg.setores_ou_grupos[sg_idx].setor.conteudo.mapas[m_idx]
 
-            self.set_mapa_atual(mapa, p_idx, sg_idx, m_idx, s_idx=s_idx, e_idx=e_idx, tipo=tipo)
+            self.set_mapa_atual(mapa, sg_idx, m_idx, s_idx=s_idx, e_idx=e_idx, tipo=tipo)
         except IndexError:
             pass  # Prevenção de falhas de sincronia na deleção
 
     def selecionar_mapa_por_indices(
         self,
-        pico_idx: int | None = None,
         grupo_idx: int | None = None,
         mapa_idx: int | None = None,
         s_idx: int | None = -1,
@@ -3575,107 +3553,84 @@ class WidgetEditorMapas(QWidget):
             if tipo is not None:
                 if tipo == "mapa_geral":
                     match = (
-                        len(indices) == 4
-                        and indices[0] == "mapa_geral"
-                        and indices[1] == pico_idx
-                        and indices[3] == mapa_idx
+                        len(indices) == 3 and indices[0] == "mapa_geral" and indices[2] == mapa_idx
                     )
                 elif tipo == "setor":
                     match = (
-                        len(indices) == 4
+                        len(indices) == 3
                         and indices[0] == "setor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == mapa_idx
                     )
                 elif tipo == "grupo":
                     match = (
-                        len(indices) == 4
+                        len(indices) == 3
                         and indices[0] == "grupo"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == mapa_idx
                     )
                 elif tipo == "subsetor":
                     match = (
-                        len(indices) == 5
+                        len(indices) == 4
                         and indices[0] == "subsetor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == s_idx
-                        and indices[4] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == s_idx
+                        and indices[3] == mapa_idx
                     )
                 elif tipo == "escalada_setor":
                     match = (
-                        len(indices) == 5
+                        len(indices) == 4
                         and indices[0] == "escalada_setor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == e_idx
-                        and indices[4] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == e_idx
+                        and indices[3] == mapa_idx
                     )
                 elif tipo == "escalada_subsetor":
                     match = (
-                        len(indices) == 6
+                        len(indices) == 5
                         and indices[0] == "escalada_subsetor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == s_idx
-                        and indices[4] == e_idx
-                        and indices[5] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == s_idx
+                        and indices[3] == e_idx
+                        and indices[4] == mapa_idx
                     )
             else:
                 if e_idx is not None and e_idx >= 0:
                     if s_idx is not None and s_idx >= 0:
                         match = (
-                            len(indices) == 6
-                            and indices[0] == "escalada_subsetor"
-                            and indices[1] == pico_idx
-                            and indices[2] == grupo_idx
-                            and indices[3] == s_idx
-                            and indices[4] == e_idx
-                            and indices[5] == mapa_idx
-                        )
-                    else:
-                        match = (
                             len(indices) == 5
-                            and indices[0] == "escalada_setor"
-                            and indices[1] == pico_idx
-                            and indices[2] == grupo_idx
+                            and indices[0] == "escalada_subsetor"
+                            and indices[1] == grupo_idx
+                            and indices[2] == s_idx
                             and indices[3] == e_idx
                             and indices[4] == mapa_idx
                         )
+                    else:
+                        match = (
+                            len(indices) == 4
+                            and indices[0] == "escalada_setor"
+                            and indices[1] == grupo_idx
+                            and indices[2] == e_idx
+                            and indices[3] == mapa_idx
+                        )
                 elif s_idx is not None and s_idx >= 0:
                     match = (
-                        len(indices) == 5
+                        len(indices) == 4
                         and indices[0] == "subsetor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == s_idx
-                        and indices[4] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == s_idx
+                        and indices[3] == mapa_idx
                     )
                 elif grupo_idx == -1:
                     match = (
-                        len(indices) == 4
-                        and indices[0] == "mapa_geral"
-                        and indices[1] == pico_idx
-                        and indices[3] == mapa_idx
-                    ) or (len(indices) == 3 and indices == (pico_idx, -1, mapa_idx))
+                        len(indices) == 3 and indices[0] == "mapa_geral" and indices[2] == mapa_idx
+                    )
                 else:
                     match = (
-                        (
-                            len(indices) == 4
-                            and indices[0] in ("setor", "grupo")
-                            and indices[1] == pico_idx
-                            and indices[2] == grupo_idx
-                            and indices[3] == mapa_idx
-                        )
-                        or (len(indices) == 3 and indices == (pico_idx, grupo_idx, mapa_idx))
-                        or (
-                            len(indices) == 4
-                            and indices[1:] == (pico_idx, grupo_idx, mapa_idx)
-                            and s_idx == -1
-                        )
+                        len(indices) == 3
+                        and indices[0] in ("setor", "grupo")
+                        and indices[1] == grupo_idx
+                        and indices[2] == mapa_idx
                     )
 
             if match:
@@ -3687,7 +3642,6 @@ class WidgetEditorMapas(QWidget):
     def set_mapa_atual(
         self,
         msg_mapa_proxy: Any,
-        pico_idx: int | None = -1,
         grupo_idx: int | None = -1,
         mapa_idx: int | None = -1,
         s_idx: int | None = -1,
@@ -3699,7 +3653,6 @@ class WidgetEditorMapas(QWidget):
         self.item_hover_camera_overlay = None
         self.item_camera_overlay = None
         self.msg_mapa_proxy = msg_mapa_proxy
-        self.pico_idx = pico_idx
         self.sg_idx = grupo_idx
         self.mapa_idx = mapa_idx
         self.s_idx = s_idx
@@ -3710,7 +3663,6 @@ class WidgetEditorMapas(QWidget):
             "cena": CenaDesenho(self),
             "itens_bb": [],
             "mapa_msg": msg_mapa_proxy,
-            "pico_idx": pico_idx,
             "sg_idx": grupo_idx,
             "mapa_idx": mapa_idx,
             "s_idx": s_idx,
@@ -3723,23 +3675,23 @@ class WidgetEditorMapas(QWidget):
         if self.mapas_controller and self.mapas_controller.model:
             if (
                 hasattr(self.mapas_controller, "set_contexto")
-                and pico_idx is not None
-                and pico_idx >= 0
                 and mapa_idx is not None
                 and mapa_idx >= 0
             ):
                 if tipo == "mapa_geral":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:mapas_gerais/expando:mapas/item:{mapa_idx}"
+                    path = (
+                        f"page:mapas/node:Croqui/expando:mapas_gerais/expando:mapas/item:{mapa_idx}"
+                    )
                 elif tipo == "grupo":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:mapas/item:{mapa_idx}"
                 elif tipo == "subsetor":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:setores/item:{s_idx}/expando:setor/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:setores/item:{s_idx}/expando:setor/expando:mapas/item:{mapa_idx}"
                 elif tipo == "escalada_setor":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:setor/expando:escaladas/item:{e_idx}/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:setor/expando:escaladas/item:{e_idx}/expando:mapas/item:{mapa_idx}"
                 elif tipo == "escalada_subsetor":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:setores/item:{s_idx}/expando:setor/expando:escaladas/item:{e_idx}/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:setores/item:{s_idx}/expando:setor/expando:escaladas/item:{e_idx}/expando:mapas/item:{mapa_idx}"
                 else:
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:setor/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:setor/expando:mapas/item:{mapa_idx}"
                 self.mapas_controller.set_contexto(path)
 
             model = self.croqui_model or (
@@ -3837,12 +3789,7 @@ class WidgetEditorMapas(QWidget):
             self.visualizador.verticalScrollBar().setValue(old_v_scroll)
 
         # Sincroniza a seleção na lista se os índices foram passados
-        if (
-            getattr(self, "pico_idx", -1) is not None
-            and getattr(self, "pico_idx", -1) >= 0
-            and getattr(self, "mapa_idx", -1) is not None
-            and getattr(self, "mapa_idx", -1) >= 0
-        ):
+        if getattr(self, "mapa_idx", -1) is not None and getattr(self, "mapa_idx", -1) >= 0:
             s_idx = getattr(self, "s_idx", -1)
             e_idx = getattr(self, "e_idx", -1)
             tipo = getattr(self, "tipo", None)
@@ -3854,59 +3801,53 @@ class WidgetEditorMapas(QWidget):
                 if c_data:
                     if (
                         tipo == "mapa_geral"
-                        and len(c_data) == 4
+                        and len(c_data) == 3
                         and c_data[0] == "mapa_geral"
-                        and c_data[1] == self.pico_idx
-                        and c_data[3] == self.mapa_idx
+                        and c_data[2] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "setor"
-                        and len(c_data) == 4
+                        and len(c_data) == 3
                         and c_data[0] == "setor"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "grupo"
-                        and len(c_data) == 4
+                        and len(c_data) == 3
                         and c_data[0] == "grupo"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "subsetor"
-                        and len(c_data) == 5
+                        and len(c_data) == 4
                         and c_data[0] == "subsetor"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == s_idx
-                        and c_data[4] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == s_idx
+                        and c_data[3] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "escalada_setor"
-                        and len(c_data) == 5
+                        and len(c_data) == 4
                         and c_data[0] == "escalada_setor"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == e_idx
-                        and c_data[4] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == e_idx
+                        and c_data[3] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "escalada_subsetor"
-                        and len(c_data) == 6
+                        and len(c_data) == 5
                         and c_data[0] == "escalada_subsetor"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == s_idx
-                        and c_data[4] == e_idx
-                        and c_data[5] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == s_idx
+                        and c_data[3] == e_idx
+                        and c_data[4] == self.mapa_idx
                     ):
                         ja_selecionado = True
 
@@ -3915,7 +3856,6 @@ class WidgetEditorMapas(QWidget):
             else:
                 self.list_widget.blockSignals(True)
                 self.selecionar_mapa_por_indices(
-                    self.pico_idx,
                     self.sg_idx,
                     self.mapa_idx,
                     s_idx=s_idx if s_idx is not None else -1,
@@ -4477,7 +4417,11 @@ class WidgetEditorMapas(QWidget):
         if not model or not hasattr(model, "obter_croqui_readonly"):
             return None
         croqui_msg = model.obter_croqui_readonly()
-        if not croqui_msg or not hasattr(croqui_msg, "picos") or not croqui_msg.picos:
+        if (
+            not croqui_msg
+            or not hasattr(croqui_msg, "setores_ou_grupos")
+            or not croqui_msg.setores_ou_grupos
+        ):
             return None
 
         def extrair_conteudo_setor(obj_setor: Any) -> Any:
@@ -4485,14 +4429,10 @@ class WidgetEditorMapas(QWidget):
                 return obj_setor.conteudo
             return obj_setor
 
-        p_idx = self.pico_idx if (self.pico_idx is not None and self.pico_idx >= 0) else 0
         sg_idx = self.sg_idx if (self.sg_idx is not None and self.sg_idx >= 0) else 0
         s_idx = self.s_idx if (self.s_idx is not None and self.s_idx >= 0) else -1
         tipo = "setor"
         if self.dados_atuais:
-            p_cand = self.dados_atuais.get("pico_idx")
-            if p_cand is not None and p_cand >= 0:
-                p_idx = p_cand
             sg_cand = self.dados_atuais.get("sg_idx")
             if sg_cand is not None and sg_cand >= 0:
                 sg_idx = sg_cand
@@ -4502,8 +4442,7 @@ class WidgetEditorMapas(QWidget):
             tipo = self.dados_atuais.get("tipo", tipo)
 
         try:
-            pico = croqui_msg.picos[p_idx]
-            sg = pico.setores_ou_grupos[sg_idx]
+            sg = croqui_msg.setores_ou_grupos[sg_idx]
             if tipo == "subsetor" and s_idx >= 0:
                 return extrair_conteudo_setor(sg.grupo.conteudo.setores[s_idx])
             if hasattr(sg, "setor") and (sg.HasField("setor") if hasattr(sg, "HasField") else True):
@@ -4514,38 +4453,35 @@ class WidgetEditorMapas(QWidget):
         # Fallback de busca caso o índice não coincida
         if self.msg_mapa_proxy:
             caminho_alvo = getattr(self.msg_mapa_proxy, "caminho_imagem_mapa", None)
-            for pico in croqui_msg.picos:
-                for sg in pico.setores_ou_grupos:
-                    if hasattr(sg, "setor") and (
-                        sg.HasField("setor") if hasattr(sg, "HasField") else True
-                    ):
-                        conteudo = extrair_conteudo_setor(sg.setor)
+            for sg in croqui_msg.setores_ou_grupos:
+                if hasattr(sg, "setor") and (
+                    sg.HasField("setor") if hasattr(sg, "HasField") else True
+                ):
+                    conteudo = extrair_conteudo_setor(sg.setor)
+                    for m in getattr(conteudo, "mapas", []):
+                        if m == self.msg_mapa_proxy or (
+                            caminho_alvo and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
+                        ):
+                            return conteudo
+                elif hasattr(sg, "grupo") and (
+                    sg.HasField("grupo") if hasattr(sg, "HasField") else True
+                ):
+                    grupo_cont = getattr(sg.grupo, "conteudo", sg.grupo)
+                    for s in getattr(grupo_cont, "setores", []):
+                        conteudo = extrair_conteudo_setor(s)
                         for m in getattr(conteudo, "mapas", []):
                             if m == self.msg_mapa_proxy or (
                                 caminho_alvo
                                 and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
                             ):
                                 return conteudo
-                    elif hasattr(sg, "grupo") and (
-                        sg.HasField("grupo") if hasattr(sg, "HasField") else True
-                    ):
-                        grupo_cont = getattr(sg.grupo, "conteudo", sg.grupo)
-                        for s in getattr(grupo_cont, "setores", []):
-                            conteudo = extrair_conteudo_setor(s)
-                            for m in getattr(conteudo, "mapas", []):
-                                if m == self.msg_mapa_proxy or (
-                                    caminho_alvo
-                                    and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
-                                ):
-                                    return conteudo
-                        for m in getattr(grupo_cont, "mapas", []):
-                            if m == self.msg_mapa_proxy or (
-                                caminho_alvo
-                                and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
-                            ):
-                                setores_grupo = getattr(grupo_cont, "setores", [])
-                                if setores_grupo:
-                                    return extrair_conteudo_setor(setores_grupo[0])
+                    for m in getattr(grupo_cont, "mapas", []):
+                        if m == self.msg_mapa_proxy or (
+                            caminho_alvo and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
+                        ):
+                            setores_grupo = getattr(grupo_cont, "setores", [])
+                            if setores_grupo:
+                                return extrair_conteudo_setor(setores_grupo[0])
         return None
 
     def iniciar_modo_nova_rota(

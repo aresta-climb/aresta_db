@@ -907,90 +907,89 @@ def auditar_uids_database(
                     f"Botão '{texto_btn}' no croqui '{pico_path.name}' possui UID ausente ou inválido: '{b_uid}'"
                 )
 
-    for pico in croqui_data.get("picos", []):
-        pico_nome = pico.get("nome", "Pico Sem Nome")
-        mapas_pico: list[dict[str, Any]] = []
-        if "mapas" in pico and isinstance(pico["mapas"], list):
-            mapas_pico.extend(pico["mapas"])
-        if "mapas_gerais" in pico:
-            mg = pico["mapas_gerais"]
-            if isinstance(mg, dict):
-                conteudo = mg.get("conteudo") if "conteudo" in mg else mg
-                if (
-                    isinstance(conteudo, dict)
-                    and "mapas" in conteudo
-                    and isinstance(conteudo["mapas"], list)
-                ):
-                    mapas_pico.extend(conteudo["mapas"])
+    croqui_nome = croqui_data.get("nome", "Croqui Sem Nome")
+    mapas_croqui: list[dict[str, Any]] = []
+    if "mapas" in croqui_data and isinstance(croqui_data["mapas"], list):
+        mapas_croqui.extend(croqui_data["mapas"])
+    if "mapas_gerais" in croqui_data:
+        mg = croqui_data["mapas_gerais"]
+        if isinstance(mg, dict):
+            conteudo = mg.get("conteudo") if "conteudo" in mg else mg
+            if (
+                isinstance(conteudo, dict)
+                and "mapas" in conteudo
+                and isinstance(conteudo["mapas"], list)
+            ):
+                mapas_croqui.extend(conteudo["mapas"])
 
-        for mapa in mapas_pico:
+    for mapa in mapas_croqui:
+        if isinstance(mapa, dict):
+            for poi in mapa.get("pontos_de_interesse", []):
+                if isinstance(poi, dict):
+                    p_uid = poi.get("uid")
+                    if not validar_uid(p_uid):
+                        raise ValueError(
+                            f"Ponto de interesse '{poi.get('id')}' no croqui '{croqui_nome}' possui UID ausente ou inválido: '{p_uid}'"
+                        )
+
+    def _auditar_entidade(obj_ref: dict[str, Any], tipo: str) -> None:
+        dados = None
+        origem = ""
+        if "caminho" in obj_ref and isinstance(obj_ref["caminho"], str):
+            md_path = pico_path / obj_ref["caminho"]
+            origem = md_path.name
+            if (
+                cache_md is not None and _chave_cache_md(md_path, pico_path) in cache_md
+            ) or md_path.exists():
+                fm, _ = _ler_md_com_cache(md_path, pico_path, cache_md)
+                dados = fm or {}
+        elif "conteudo" in obj_ref:
+            dados = obj_ref["conteudo"]
+            origem = f"conteudo inline ({tipo})"
+        elif isinstance(obj_ref, dict):
+            dados = obj_ref
+            origem = f"objeto inline ({tipo})"
+
+        if not dados or not isinstance(dados, dict):
+            return
+
+        ent_uid = dados.get("uid")
+        if not validar_uid(ent_uid):
+            nome_ent = dados.get("nome", "Sem Nome")
+            raise ValueError(
+                f"Entidade '{nome_ent}' em {origem} possui UID ausente ou inválido: '{ent_uid}'"
+            )
+
+        for esc in dados.get("escaladas", []):
+            if isinstance(esc, dict):
+                esc_uid = esc.get("uid")
+                if not validar_uid(esc_uid):
+                    nome_esc = _extrair_nome_escalada(esc) or "Sem Nome"
+                    raise ValueError(
+                        f"Escalada '{nome_esc}' em {origem} possui UID ausente ou inválido: '{esc_uid}'"
+                    )
+
+        for mapa in dados.get("mapas", []):
             if isinstance(mapa, dict):
                 for poi in mapa.get("pontos_de_interesse", []):
                     if isinstance(poi, dict):
-                        p_uid = poi.get("uid")
-                        if not validar_uid(p_uid):
+                        poi_uid = poi.get("uid")
+                        if not validar_uid(poi_uid):
                             raise ValueError(
-                                f"Ponto de interesse '{poi.get('id')}' no pico '{pico_nome}' possui UID ausente ou inválido: '{p_uid}'"
+                                f"Ponto de interesse '{poi.get('id')}' em {origem} possui UID ausente ou inválido: '{poi_uid}'"
                             )
 
-        def _auditar_entidade(obj_ref: dict[str, Any], tipo: str) -> None:
-            dados = None
-            origem = ""
-            if "caminho" in obj_ref and isinstance(obj_ref["caminho"], str):
-                md_path = pico_path / obj_ref["caminho"]
-                origem = md_path.name
-                if (
-                    cache_md is not None and _chave_cache_md(md_path, pico_path) in cache_md
-                ) or md_path.exists():
-                    fm, _ = _ler_md_com_cache(md_path, pico_path, cache_md)
-                    dados = fm or {}
-            elif "conteudo" in obj_ref:
-                dados = obj_ref["conteudo"]
-                origem = f"conteudo inline ({tipo})"
-            elif isinstance(obj_ref, dict):
-                dados = obj_ref
-                origem = f"objeto inline ({tipo})"
+        filhos = dados.get("setores") or dados.get("sub_setores") or []
+        for f in filhos:
+            f_ref = {"caminho": f} if isinstance(f, str) else f
+            _auditar_entidade(f_ref, "setor")
 
-            if not dados or not isinstance(dados, dict):
-                return
-
-            ent_uid = dados.get("uid")
-            if not validar_uid(ent_uid):
-                nome_ent = dados.get("nome", "Sem Nome")
-                raise ValueError(
-                    f"Entidade '{nome_ent}' em {origem} possui UID ausente ou inválido: '{ent_uid}'"
-                )
-
-            for esc in dados.get("escaladas", []):
-                if isinstance(esc, dict):
-                    esc_uid = esc.get("uid")
-                    if not validar_uid(esc_uid):
-                        nome_esc = _extrair_nome_escalada(esc) or "Sem Nome"
-                        raise ValueError(
-                            f"Escalada '{nome_esc}' em {origem} possui UID ausente ou inválido: '{esc_uid}'"
-                        )
-
-            for mapa in dados.get("mapas", []):
-                if isinstance(mapa, dict):
-                    for poi in mapa.get("pontos_de_interesse", []):
-                        if isinstance(poi, dict):
-                            poi_uid = poi.get("uid")
-                            if not validar_uid(poi_uid):
-                                raise ValueError(
-                                    f"Ponto de interesse '{poi.get('id')}' em {origem} possui UID ausente ou inválido: '{poi_uid}'"
-                                )
-
-            filhos = dados.get("setores") or dados.get("sub_setores") or []
-            for f in filhos:
-                f_ref = {"caminho": f} if isinstance(f, str) else f
-                _auditar_entidade(f_ref, "setor")
-
-        for sg in pico.get("setores_ou_grupos", []):
-            if not isinstance(sg, dict):
-                continue
-            tipo = "setor" if "setor" in sg else "grupo"
-            obj = sg.get(tipo, {})
-            _auditar_entidade(obj, tipo)
+    for sg in croqui_data.get("setores_ou_grupos", []):
+        if not isinstance(sg, dict):
+            continue
+        tipo = "setor" if "setor" in sg else "grupo"
+        obj = sg.get(tipo, {})
+        _auditar_entidade(obj, tipo)
 
 
 def sanear_uids_database(
@@ -1182,28 +1181,27 @@ def corrigir_database(
                         houve_modificacao = True
                         arquivos_sem_spdx.discard(md_path)
 
-    # 3. Corrige imagens nos setores ou grupos de cada pico e mapas gerais
+    # 3. Corrige imagens nos setores ou grupos e mapas gerais na raiz do croqui
     yaml_modificado = False
     arquivos_md_modificados: set[Path] = set()
-    for pico in croqui_data.get("picos", []):
-        if "mapas_gerais" in pico:
-            if corrigir_mapas_gerais(
-                pico["mapas_gerais"],
-                pico_path,
-                cache_md=cache_md,
-                persistir_no_disco=persistir_no_disco,
-                arquivos_modificados_out=arquivos_md_modificados,
-            ):
-                yaml_modificado = True
-        if "setores_ou_grupos" in pico:
-            if corrigir_setores_ou_grupos_recursivo(
-                pico["setores_ou_grupos"],
-                pico_path,
-                cache_md=cache_md,
-                persistir_no_disco=persistir_no_disco,
-                arquivos_modificados_out=arquivos_md_modificados,
-            ):
-                houve_modificacao = True
+    if "mapas_gerais" in croqui_data:
+        if corrigir_mapas_gerais(
+            croqui_data["mapas_gerais"],
+            pico_path,
+            cache_md=cache_md,
+            persistir_no_disco=persistir_no_disco,
+            arquivos_modificados_out=arquivos_md_modificados,
+        ):
+            yaml_modificado = True
+    if "setores_ou_grupos" in croqui_data:
+        if corrigir_setores_ou_grupos_recursivo(
+            croqui_data["setores_ou_grupos"],
+            pico_path,
+            cache_md=cache_md,
+            persistir_no_disco=persistir_no_disco,
+            arquivos_modificados_out=arquivos_md_modificados,
+        ):
+            houve_modificacao = True
 
     if arquivos_md_modificados:
         houve_modificacao = True
@@ -1603,24 +1601,23 @@ def preencher_compatibilidade_legada_em_memoria(croqui_data: dict[str, Any]) -> 
             catalogo_setores_nome[setor_nome] = setor_uid
         _catalogar_escaladas(setor_conteudo.get("escaladas", []), setor_nome, grupo_nome)
 
-    for pico in croqui_data.get("picos", []):
-        for sg in pico.get("setores_ou_grupos", []):
-            if not isinstance(sg, dict):
-                continue
-            if "grupo" in sg:
-                grupo_conteudo = sg["grupo"].get("conteudo") or sg["grupo"]
-                grupo_uid = grupo_conteudo.get("uid", "")
-                grupo_nome = grupo_conteudo.get("nome", "")
-                if grupo_uid:
-                    catalogo_uids[grupo_uid] = ("grupo", grupo_nome, None, None)
-                if grupo_nome and grupo_uid:
-                    catalogo_grupos_nome[grupo_nome] = grupo_uid
-                for s in grupo_conteudo.get("setores", []):
-                    setor_conteudo = s.get("conteudo") or s
-                    _catalogar_setor(setor_conteudo, grupo_nome)
-            elif "setor" in sg:
-                setor_conteudo = sg["setor"].get("conteudo") or sg["setor"]
-                _catalogar_setor(setor_conteudo, None)
+    for sg in croqui_data.get("setores_ou_grupos", []):
+        if not isinstance(sg, dict):
+            continue
+        if "grupo" in sg:
+            grupo_conteudo = sg["grupo"].get("conteudo") or sg["grupo"]
+            grupo_uid = grupo_conteudo.get("uid", "")
+            grupo_nome = grupo_conteudo.get("nome", "")
+            if grupo_uid:
+                catalogo_uids[grupo_uid] = ("grupo", grupo_nome, None, None)
+            if grupo_nome and grupo_uid:
+                catalogo_grupos_nome[grupo_nome] = grupo_uid
+            for s in grupo_conteudo.get("setores", []):
+                setor_conteudo = s.get("conteudo") or s
+                _catalogar_setor(setor_conteudo, grupo_nome)
+        elif "setor" in sg:
+            setor_conteudo = sg["setor"].get("conteudo") or sg["setor"]
+            _catalogar_setor(setor_conteudo, None)
 
     def _processar_mapas(obj: Any) -> None:
         if isinstance(obj, list):
@@ -1707,321 +1704,312 @@ def preencher_compatibilidade_legada_em_memoria(croqui_data: dict[str, Any]) -> 
 def validar_referencias_mapa(croqui_data: dict[str, Any]) -> list[str]:
     """
     Valida se as entidades apontadas nas referências dos mapas (escalada, setor, grupo)
-    realmente existem dentro do mesmo Pico.
+    realmente existem dentro do Croqui.
     Retorna uma lista de strings com descrições dos erros.
     """
     erros: list[str] = []
+    croqui_nome = croqui_data.get("nome", "Croqui Sem Nome")
 
-    for pico in croqui_data.get("picos", []):
-        pico_nome = pico.get("nome", "Pico Sem Nome")
+    nomes_escaladas: set[str] = set()
+    nomes_setores: set[str] = set()
+    nomes_grupos: set[str] = set()
+    uids_escaladas: set[str] = set()
+    uids_setores: set[str] = set()
+    uids_grupos: set[str] = set()
 
-        nomes_escaladas: set[str] = set()
-        nomes_setores: set[str] = set()
-        nomes_grupos: set[str] = set()
-        uids_escaladas: set[str] = set()
-        uids_setores: set[str] = set()
-        uids_grupos: set[str] = set()
+    mapas_para_validar: list[tuple[str, list[Any]]] = []
 
-        mapas_para_validar: list[tuple[str, list[Any]]] = []
+    if "mapas" in croqui_data:
+        mapas_para_validar.append((f"Croqui '{croqui_nome}'", croqui_data["mapas"]))
+    if "mapas_gerais" in croqui_data and isinstance(croqui_data["mapas_gerais"], dict):
+        conteudo_mg = croqui_data["mapas_gerais"].get("conteudo")
+        if (
+            isinstance(conteudo_mg, dict)
+            and "mapas" in conteudo_mg
+            and isinstance(conteudo_mg["mapas"], list)
+        ):
+            mapas_para_validar.append(
+                (f"Croqui '{croqui_nome}' (Mapas Gerais)", conteudo_mg["mapas"])
+            )
+        elif "mapas" in croqui_data["mapas_gerais"] and isinstance(
+            croqui_data["mapas_gerais"]["mapas"], list
+        ):
+            mapas_para_validar.append(
+                (f"Croqui '{croqui_nome}' (Mapas Gerais)", croqui_data["mapas_gerais"]["mapas"])
+            )
 
-        if "mapas" in pico:
-            mapas_para_validar.append((f"Pico '{pico_nome}'", pico["mapas"]))
-        if "mapas_gerais" in pico and isinstance(pico["mapas_gerais"], dict):
-            conteudo_mg = pico["mapas_gerais"].get("conteudo")
-            if (
-                isinstance(conteudo_mg, dict)
-                and "mapas" in conteudo_mg
-                and isinstance(conteudo_mg["mapas"], list)
-            ):
+    def registrar_escaladas(escaladas_lista: list[Any], contexto_local: str = "") -> None:
+        for esc in escaladas_lista:
+            if not esc or not isinstance(esc, dict):
+                continue
+            if esc.get("uid"):
+                uids_escaladas.add(str(esc["uid"]).strip())
+
+            via_nome = _extrair_nome_escalada(esc)
+            if not via_nome:
+                tipo_via = [k for k in esc.keys() if k not in ("uid", "betas", "mapas")]
+                tipo_via_nome = tipo_via[0] if tipo_via else None
+                if tipo_via_nome and isinstance(esc[tipo_via_nome], dict):
+                    via_nome = esc[tipo_via_nome].get("nome", "Sem Nome")
+                elif tipo_via_nome == "nome":
+                    via_nome = str(esc[tipo_via_nome])
+                else:
+                    via_nome = "Sem Nome"
+
+            nomes_escaladas.add(via_nome)
+
+            if "via_multiplas_enfiadas" in esc and isinstance(esc["via_multiplas_enfiadas"], dict):
+                enfiadas = esc["via_multiplas_enfiadas"].get("enfiadas", [])
+                for e in enfiadas:
+                    if isinstance(e, dict):
+                        if e.get("uid"):
+                            uids_escaladas.add(str(e["uid"]).strip())
+                        nome_enf = _extrair_nome_escalada(e)
+                        if nome_enf:
+                            nomes_escaladas.add(nome_enf)
+
+            # Inclui mapas da escalada na validação
+            if "mapas" in esc and isinstance(esc["mapas"], list):
                 mapas_para_validar.append(
-                    (f"Pico '{pico_nome}' (Mapas Gerais)", conteudo_mg["mapas"])
-                )
-            elif "mapas" in pico["mapas_gerais"] and isinstance(
-                pico["mapas_gerais"]["mapas"], list
-            ):
-                mapas_para_validar.append(
-                    (f"Pico '{pico_nome}' (Mapas Gerais)", pico["mapas_gerais"]["mapas"])
+                    (f"Escalada '{via_nome}' ({contexto_local})", esc["mapas"])
                 )
 
-        def registrar_escaladas(escaladas_lista: list[Any], contexto_local: str = "") -> None:
-            for esc in escaladas_lista:
-                if not esc or not isinstance(esc, dict):
-                    continue
-                if esc.get("uid"):
-                    uids_escaladas.add(str(esc["uid"]).strip())
+    for obj_sg in croqui_data.get("setores_ou_grupos", []):
+        if "grupo" in obj_sg:
+            grupo_conteudo = obj_sg["grupo"].get("conteudo") or obj_sg["grupo"]
+            grupo_nome = grupo_conteudo.get("nome", "Grupo Sem Nome")
+            nomes_grupos.add(grupo_nome)
+            if grupo_conteudo.get("uid"):
+                uids_grupos.add(str(grupo_conteudo["uid"]).strip())
 
-                via_nome = _extrair_nome_escalada(esc)
-                if not via_nome:
-                    tipo_via = [k for k in esc.keys() if k not in ("uid", "betas", "mapas")]
-                    tipo_via_nome = tipo_via[0] if tipo_via else None
-                    if tipo_via_nome and isinstance(esc[tipo_via_nome], dict):
-                        via_nome = esc[tipo_via_nome].get("nome", "Sem Nome")
-                    elif tipo_via_nome == "nome":
-                        via_nome = str(esc[tipo_via_nome])
-                    else:
-                        via_nome = "Sem Nome"
+            if "mapas" in grupo_conteudo:
+                mapas_para_validar.append((f"Grupo '{grupo_nome}'", grupo_conteudo["mapas"]))
 
-                nomes_escaladas.add(via_nome)
-
-                if "via_multiplas_enfiadas" in esc and isinstance(
-                    esc["via_multiplas_enfiadas"], dict
-                ):
-                    enfiadas = esc["via_multiplas_enfiadas"].get("enfiadas", [])
-                    for e in enfiadas:
-                        if isinstance(e, dict):
-                            if e.get("uid"):
-                                uids_escaladas.add(str(e["uid"]).strip())
-                            nome_enf = _extrair_nome_escalada(e)
-                            if nome_enf:
-                                nomes_escaladas.add(nome_enf)
-
-                # Inclui mapas da escalada na validação
-                if "mapas" in esc and isinstance(esc["mapas"], list):
-                    mapas_para_validar.append(
-                        (f"Escalada '{via_nome}' ({contexto_local})", esc["mapas"])
-                    )
-
-        for obj_sg in pico.get("setores_ou_grupos", []):
-            if "grupo" in obj_sg:
-                grupo_conteudo = obj_sg["grupo"].get("conteudo") or obj_sg["grupo"]
-                grupo_nome = grupo_conteudo.get("nome", "Grupo Sem Nome")
-                nomes_grupos.add(grupo_nome)
-                if grupo_conteudo.get("uid"):
-                    uids_grupos.add(str(grupo_conteudo["uid"]).strip())
-
-                if "mapas" in grupo_conteudo:
-                    mapas_para_validar.append((f"Grupo '{grupo_nome}'", grupo_conteudo["mapas"]))
-
-                for obj_s in grupo_conteudo.get("setores", []):
-                    setor_conteudo = obj_s.get("conteudo") or obj_s
-                    setor_nome = setor_conteudo.get("nome", "Setor Sem Nome")
-                    nomes_setores.add(setor_nome)
-                    if setor_conteudo.get("uid"):
-                        uids_setores.add(str(setor_conteudo["uid"]).strip())
-
-                    if "mapas" in setor_conteudo:
-                        mapas_para_validar.append(
-                            (
-                                f"Setor '{setor_nome}' (no Grupo '{grupo_nome}')",
-                                setor_conteudo["mapas"],
-                            )
-                        )
-
-                    registrar_escaladas(
-                        setor_conteudo.get("escaladas", []),
-                        f"Setor '{setor_nome}' no Grupo '{grupo_nome}'",
-                    )
-
-            elif "setor" in obj_sg:
-                setor_conteudo = obj_sg["setor"].get("conteudo") or obj_sg["setor"]
+            for obj_s in grupo_conteudo.get("setores", []):
+                setor_conteudo = obj_s.get("conteudo") or obj_s
                 setor_nome = setor_conteudo.get("nome", "Setor Sem Nome")
                 nomes_setores.add(setor_nome)
                 if setor_conteudo.get("uid"):
                     uids_setores.add(str(setor_conteudo["uid"]).strip())
 
                 if "mapas" in setor_conteudo:
-                    mapas_para_validar.append((f"Setor '{setor_nome}'", setor_conteudo["mapas"]))
-
-                registrar_escaladas(setor_conteudo.get("escaladas", []), f"Setor '{setor_nome}'")
-
-        # Validação de mapas duplicados (mesma imagem de mapa sendo exibida em múltiplos locais)
-        locais_por_imagem_mapa: dict[str, list[str]] = {}
-        for contexto_nome, mapas in mapas_para_validar:
-            if not isinstance(mapas, list):
-                continue
-            for idx_mapa, mapa in enumerate(mapas):
-                if not isinstance(mapa, dict):
-                    continue
-                caminho_img = mapa.get("caminho_imagem_mapa")
-                if caminho_img and isinstance(caminho_img, str):
-                    if caminho_img not in locais_por_imagem_mapa:
-                        locais_por_imagem_mapa[caminho_img] = []
-                    locais_por_imagem_mapa[caminho_img].append(
-                        f"{contexto_nome} (Mapa {idx_mapa + 1})"
+                    mapas_para_validar.append(
+                        (
+                            f"Setor '{setor_nome}' (no Grupo '{grupo_nome}')",
+                            setor_conteudo["mapas"],
+                        )
                     )
 
-        for caminho_img, locais in sorted(locais_por_imagem_mapa.items()):
-            if len(locais) > 1:
-                locais_str = ", ".join(locais)
-                erros.append(
-                    f"A imagem de mapa '{caminho_img}' no pico '{pico_nome}' está sendo exibida em mais de um local: {locais_str}. "
-                    f"No geral, se estiver em mais de um lugar indica duplicação indevida de informação."
+                registrar_escaladas(
+                    setor_conteudo.get("escaladas", []),
+                    f"Setor '{setor_nome}' no Grupo '{grupo_nome}'",
                 )
 
-        # Valida os mapas
-        for contexto_nome, mapas in mapas_para_validar:
-            for idx_mapa, mapa in enumerate(mapas):
-                referencias = mapa.get("referencias", [])
-                pois = mapa.get("pontos_de_interesse", [])
-                ids_nas_referencias: set[str] = set()
+        elif "setor" in obj_sg:
+            setor_conteudo = obj_sg["setor"].get("conteudo") or obj_sg["setor"]
+            setor_nome = setor_conteudo.get("nome", "Setor Sem Nome")
+            nomes_setores.add(setor_nome)
+            if setor_conteudo.get("uid"):
+                uids_setores.add(str(setor_conteudo["uid"]).strip())
 
-                for ref in referencias:
-                    ids_vistos: set[str] = set()
-                    # Validação de duplicação de ID na mesma referência
-                    for ref_id in ref.get("ids", []):
-                        ref_id_str = str(ref_id)
-                        if ref_id_str in ids_vistos:
-                            nome_ref = (
-                                ref.get("escalada")
-                                or ref.get("setor")
-                                or ref.get("grupo")
-                                or "Desconhecida"
-                            )
-                            erros.append(
-                                f"O ID '{ref_id_str}' está duplicado na referência '{nome_ref}' (Mapa {idx_mapa + 1} em {contexto_nome})."
-                            )
-                        ids_vistos.add(ref_id_str)
-                        ids_nas_referencias.add(ref_id_str)
+            if "mapas" in setor_conteudo:
+                mapas_para_validar.append((f"Setor '{setor_nome}'", setor_conteudo["mapas"]))
 
-                    # Validação de existência da entidade
-                    alvo_uid = str(ref.get("alvo_uid", "") or "").strip()
-                    if alvo_uid:
-                        if (
-                            alvo_uid not in uids_escaladas
-                            and alvo_uid not in uids_setores
-                            and alvo_uid not in uids_grupos
-                        ):
-                            nome_ref = (
-                                ref.get("escalada")
-                                or ref.get("setor")
-                                or ref.get("grupo")
-                                or alvo_uid
-                            )
-                            erros.append(
-                                f"Referência com alvo_uid '{alvo_uid}' ('{nome_ref}') não encontrada no pico '{pico_nome}' (Mapa {idx_mapa + 1} em {contexto_nome})."
-                            )
-                    else:
-                        if "escalada" in ref:
-                            nome = ref["escalada"]
-                            if nome not in nomes_escaladas:
-                                erros.append(
-                                    f"Referência à escalada '{nome}' não encontrada no pico '{pico_nome}' (Mapa {idx_mapa + 1} em {contexto_nome})."
-                                )
-                        if "setor" in ref:
-                            nome = ref["setor"]
-                            if nome not in nomes_setores:
-                                erros.append(
-                                    f"Referência ao setor '{nome}' não encontrada no pico '{pico_nome}' (Mapa {idx_mapa + 1} em {contexto_nome})."
-                                )
-                        if "grupo" in ref:
-                            nome = ref["grupo"]
-                            if nome not in nomes_grupos:
-                                erros.append(
-                                    f"Referência ao grupo '{nome}' não encontrada no pico '{pico_nome}' (Mapa {idx_mapa + 1} em {contexto_nome})."
-                                )
+            registrar_escaladas(setor_conteudo.get("escaladas", []), f"Setor '{setor_nome}'")
 
-                # Se houver POIs e referências cadastradas no mapa, valida se há POIs órfãos ou referências quebradas
-                if pois and referencias:
-                    ids_pois_existentes: set[str] = {
-                        str(p.get("id"))
-                        for p in pois
-                        if isinstance(p, dict) and p.get("id") is not None
-                    }
+    # Validação de mapas duplicados (mesma imagem de mapa sendo exibida em múltiplos locais)
+    locais_por_imagem_mapa: dict[str, list[str]] = {}
+    for contexto_nome, mapas in mapas_para_validar:
+        if not isinstance(mapas, list):
+            continue
+        for idx_mapa, mapa in enumerate(mapas):
+            if not isinstance(mapa, dict):
+                continue
+            caminho_img = mapa.get("caminho_imagem_mapa")
+            if caminho_img and isinstance(caminho_img, str):
+                if caminho_img not in locais_por_imagem_mapa:
+                    locais_por_imagem_mapa[caminho_img] = []
+                locais_por_imagem_mapa[caminho_img].append(f"{contexto_nome} (Mapa {idx_mapa + 1})")
 
-                    # 1. POIs órfãos (existem no mapa, mas não estão em nenhuma referência)
-                    for p in pois:
-                        if not isinstance(p, dict):
-                            continue
-                        p_id = str(p.get("id", ""))
-                        if p_id and p_id not in ids_nas_referencias:
-                            tipo_poi = (
-                                "Linha"
-                                if "linha" in p
-                                else (
-                                    "Círculo"
-                                    if "circulo" in p
-                                    else (
-                                        "Polígono"
-                                        if "poligono" in p
-                                        else (
-                                            "Retângulo"
-                                            if "retangulo" in p
-                                            else ("Quadrado" if "quadrado" in p else "Ponto")
-                                        )
-                                    )
-                                )
-                            )
-                            rotulo = p.get("label") or p.get("texto_visivel") or ""
-                            if not rotulo and "linha" in p:
-                                marcadores = p["linha"].get("compilado", {}).get("marcadores", [])
-                                if marcadores and marcadores[0].get("rotulo"):
-                                    rotulo = marcadores[0]["rotulo"]
-                                else:
-                                    nos = p["linha"].get("conteudo", {}).get("nos", [])
-                                    if nos and nos[0].get("rotulo"):
-                                        rotulo = nos[0]["rotulo"]
+    for caminho_img, locais in sorted(locais_por_imagem_mapa.items()):
+        if len(locais) > 1:
+            locais_str = ", ".join(locais)
+            erros.append(
+                f"A imagem de mapa '{caminho_img}' no croqui '{croqui_nome}' está sendo exibida em mais de um local: {locais_str}. "
+                f"No geral, se estiver em mais de um lugar indica duplicação indevida de informação."
+            )
 
-                            detalhe_rotulo = f" (rótulo: '{rotulo}')" if rotulo else ""
-                            erros.append(
-                                f"O Ponto de Interesse [{tipo_poi}] com ID '{p_id}'{detalhe_rotulo} em {contexto_nome} (Mapa {idx_mapa + 1}) "
-                                f"não possui nenhuma referência associada em 'referencias' e será ignorado pelo aplicativo."
-                            )
+    # Valida os mapas
+    for contexto_nome, mapas in mapas_para_validar:
+        for idx_mapa, mapa in enumerate(mapas):
+            referencias = mapa.get("referencias", [])
+            pois = mapa.get("pontos_de_interesse", [])
+            ids_nas_referencias: set[str] = set()
 
-                    # 2. Referências quebradas (apontam para IDs que não existem em pontos_de_interesse)
-                    for ref_id in sorted(ids_nas_referencias):
-                        if ref_id not in ids_pois_existentes:
-                            erros.append(
-                                f"A referência no Mapa {idx_mapa + 1} em {contexto_nome} aponta para o ID '{ref_id}', "
-                                f"mas esse ID não existe em nenhum Ponto de Interesse do mapa."
-                            )
-
-                    # 3. Referências sem label ou rótulo em círculo identificador
-                    pois_map = {
-                        str(p.get("id")): p
-                        for p in pois
-                        if isinstance(p, dict) and p.get("id") is not None
-                    }
-                    for ref in referencias:
+            for ref in referencias:
+                ids_vistos: set[str] = set()
+                # Validação de duplicação de ID na mesma referência
+                for ref_id in ref.get("ids", []):
+                    ref_id_str = str(ref_id)
+                    if ref_id_str in ids_vistos:
                         nome_ref = (
                             ref.get("escalada")
                             or ref.get("setor")
                             or ref.get("grupo")
                             or "Desconhecida"
                         )
-                        ref_ids = [str(i) for i in ref.get("ids", [])]
-                        if not ref_ids:
+                        erros.append(
+                            f"O ID '{ref_id_str}' está duplicado na referência '{nome_ref}' (Mapa {idx_mapa + 1} em {contexto_nome})."
+                        )
+                    ids_vistos.add(ref_id_str)
+                    ids_nas_referencias.add(ref_id_str)
+
+                # Validação de existência da entidade
+                alvo_uid = str(ref.get("alvo_uid", "") or "").strip()
+                if alvo_uid:
+                    if (
+                        alvo_uid not in uids_escaladas
+                        and alvo_uid not in uids_setores
+                        and alvo_uid not in uids_grupos
+                    ):
+                        nome_ref = (
+                            ref.get("escalada") or ref.get("setor") or ref.get("grupo") or alvo_uid
+                        )
+                        erros.append(
+                            f"Referência com alvo_uid '{alvo_uid}' ('{nome_ref}') não encontrada no croqui '{croqui_nome}' (Mapa {idx_mapa + 1} em {contexto_nome})."
+                        )
+                else:
+                    if "escalada" in ref:
+                        nome = ref["escalada"]
+                        if nome not in nomes_escaladas:
+                            erros.append(
+                                f"Referência à escalada '{nome}' não encontrada no croqui '{croqui_nome}' (Mapa {idx_mapa + 1} em {contexto_nome})."
+                            )
+                    if "setor" in ref:
+                        nome = ref["setor"]
+                        if nome not in nomes_setores:
+                            erros.append(
+                                f"Referência ao setor '{nome}' não encontrada no croqui '{croqui_nome}' (Mapa {idx_mapa + 1} em {contexto_nome})."
+                            )
+                    if "grupo" in ref:
+                        nome = ref["grupo"]
+                        if nome not in nomes_grupos:
+                            erros.append(
+                                f"Referência ao grupo '{nome}' não encontrada no croqui '{croqui_nome}' (Mapa {idx_mapa + 1} em {contexto_nome})."
+                            )
+
+            # Se houver POIs e referências cadastradas no mapa, valida se há POIs órfãos ou referências quebradas
+            if pois and referencias:
+                ids_pois_existentes: set[str] = {
+                    str(p.get("id"))
+                    for p in pois
+                    if isinstance(p, dict) and p.get("id") is not None
+                }
+
+                # 1. POIs órfãos (existem no mapa, mas não estão em nenhuma referência)
+                for p in pois:
+                    if not isinstance(p, dict):
+                        continue
+                    p_id = str(p.get("id", ""))
+                    if p_id and p_id not in ids_nas_referencias:
+                        tipo_poi = (
+                            "Linha"
+                            if "linha" in p
+                            else (
+                                "Círculo"
+                                if "circulo" in p
+                                else (
+                                    "Polígono"
+                                    if "poligono" in p
+                                    else (
+                                        "Retângulo"
+                                        if "retangulo" in p
+                                        else ("Quadrado" if "quadrado" in p else "Ponto")
+                                    )
+                                )
+                            )
+                        )
+                        rotulo = p.get("label") or p.get("texto_visivel") or ""
+                        if not rotulo and "linha" in p:
+                            marcadores = p["linha"].get("compilado", {}).get("marcadores", [])
+                            if marcadores and marcadores[0].get("rotulo"):
+                                rotulo = marcadores[0]["rotulo"]
+                            else:
+                                nos = p["linha"].get("conteudo", {}).get("nos", [])
+                                if nos and nos[0].get("rotulo"):
+                                    rotulo = nos[0]["rotulo"]
+
+                        detalhe_rotulo = f" (rótulo: '{rotulo}')" if rotulo else ""
+                        erros.append(
+                            f"O Ponto de Interesse [{tipo_poi}] com ID '{p_id}'{detalhe_rotulo} em {contexto_nome} (Mapa {idx_mapa + 1}) "
+                            f"não possui nenhuma referência associada em 'referencias' e será ignorado pelo aplicativo."
+                        )
+
+                # 2. Referências quebradas (apontam para IDs que não existem em pontos_de_interesse)
+                for ref_id in sorted(ids_nas_referencias):
+                    if ref_id not in ids_pois_existentes:
+                        erros.append(
+                            f"A referência no Mapa {idx_mapa + 1} em {contexto_nome} aponta para o ID '{ref_id}', "
+                            f"mas esse ID não existe em nenhum Ponto de Interesse do mapa."
+                        )
+
+                # 3. Referências sem label ou rótulo em círculo identificador
+                pois_map = {
+                    str(p.get("id")): p
+                    for p in pois
+                    if isinstance(p, dict) and p.get("id") is not None
+                }
+                for ref in referencias:
+                    nome_ref = (
+                        ref.get("escalada")
+                        or ref.get("setor")
+                        or ref.get("grupo")
+                        or "Desconhecida"
+                    )
+                    ref_ids = [str(i) for i in ref.get("ids", [])]
+                    if not ref_ids:
+                        continue
+
+                    tem_identificador = False
+                    for rid in ref_ids:
+                        p = pois_map.get(rid)
+                        if not p:
                             continue
 
-                        tem_identificador = False
-                        for rid in ref_ids:
-                            p = pois_map.get(rid)
-                            if not p:
-                                continue
+                        if "linha" not in p:
+                            label_str = str(p.get("label") or "").strip()
+                            if label_str:
+                                tem_identificador = True
+                                break
+                        else:
+                            linha = p.get("linha", {})
+                            marcadores = linha.get("compilado", {}).get("marcadores", [])
+                            nos = linha.get("conteudo", {}).get("nos", []) or marcadores
+                            for no in nos:
+                                tipo_no = str(no.get("tipo", "")).upper()
+                                if tipo_no in (
+                                    "1",
+                                    "CIRCULO_IDENTIFICADOR",
+                                    "TIPO_NO_CIRCULO_IDENTIFICADOR",
+                                    "2",
+                                    "INICIO_AGACHADO",
+                                    "TIPO_NO_INICIO_AGACHADO",
+                                    "11",
+                                    "FIM_TOP",
+                                    "TIPO_NO_FIM_TOP",
+                                ):
+                                    rotulo = str(no.get("rotulo") or "").strip()
+                                    if rotulo:
+                                        tem_identificador = True
+                                        break
+                            if tem_identificador:
+                                break
 
-                            if "linha" not in p:
-                                label_str = str(p.get("label") or "").strip()
-                                if label_str:
-                                    tem_identificador = True
-                                    break
-                            else:
-                                linha = p.get("linha", {})
-                                marcadores = linha.get("compilado", {}).get("marcadores", [])
-                                nos = linha.get("conteudo", {}).get("nos", []) or marcadores
-                                for no in nos:
-                                    tipo_no = str(no.get("tipo", "")).upper()
-                                    if tipo_no in (
-                                        "1",
-                                        "CIRCULO_IDENTIFICADOR",
-                                        "TIPO_NO_CIRCULO_IDENTIFICADOR",
-                                        "2",
-                                        "INICIO_AGACHADO",
-                                        "TIPO_NO_INICIO_AGACHADO",
-                                        "11",
-                                        "FIM_TOP",
-                                        "TIPO_NO_FIM_TOP",
-                                    ):
-                                        rotulo = str(no.get("rotulo") or "").strip()
-                                        if rotulo:
-                                            tem_identificador = True
-                                            break
-                                if tem_identificador:
-                                    break
-
-                        if not tem_identificador:
-                            erros.append(
-                                f"A referência '{nome_ref}' no Mapa {idx_mapa + 1} em {contexto_nome} "
-                                f"não possui label ou rótulo em círculo identificador e não exibirá identificador no mapa do aplicativo."
-                            )
+                    if not tem_identificador:
+                        erros.append(
+                            f"A referência '{nome_ref}' no Mapa {idx_mapa + 1} em {contexto_nome} "
+                            f"não possui label ou rótulo em círculo identificador e não exibirá identificador no mapa do aplicativo."
+                        )
 
     return erros
 
@@ -2090,8 +2078,8 @@ def computar_precomputados_grupo(grupo_conteudo: dict[str, Any]) -> None:
     grupo_conteudo["precomputados"] = {k: v for k, v in precomputados.items() if v > 0}
 
 
-def computar_precomputados_pico(pico: dict[str, Any]) -> None:
-    """Calcula precomputados do pico, lendo diretamente dos setores e grupos filhos."""
+def computar_precomputados_croqui(croqui_data: dict[str, Any]) -> None:
+    """Calcula PrecomputadosCroqui na raiz do croqui a partir dos setores e grupos filhos."""
     total_escaladas = 0
     total_setores = 0
     total_grupos = 0
@@ -2101,7 +2089,7 @@ def computar_precomputados_pico(pico: dict[str, Any]) -> None:
     total_multiplas_enfiadas = 0
     total_highlines = 0
 
-    for ref in pico.get("setores_ou_grupos", []):
+    for ref in croqui_data.get("setores_ou_grupos", []):
         if "setor" in ref:
             node = ref["setor"].get("conteudo", {})
             total_setores += 1
@@ -2131,31 +2119,28 @@ def computar_precomputados_pico(pico: dict[str, Any]) -> None:
         "total_multiplas_enfiadas": total_multiplas_enfiadas,
         "total_highlines": total_highlines,
     }
-    pico["precomputados"] = {k: v for k, v in precomputados.items() if v > 0}
+    croqui_data["precomputados"] = {k: v for k, v in precomputados.items() if v > 0}
 
 
 def injetar_precomputados(croqui_data: dict[str, Any]) -> None:
-    picos = croqui_data.get("picos", [])
+    setores_ou_grupos = croqui_data.get("setores_ou_grupos", [])
 
     # 1º Passo: Todos os setores (avulsos ou dentro de grupos)
-    for pico in picos:
-        for ref in pico.get("setores_ou_grupos", []):
-            if "setor" in ref:
-                computar_precomputados_setor(ref["setor"].get("conteudo", {}))
-            elif "grupo" in ref:
-                grupo = ref["grupo"].get("conteudo", {})
-                for setor_ref in grupo.get("setores", []):
-                    computar_precomputados_setor(setor_ref.get("conteudo", {}))
+    for ref in setores_ou_grupos:
+        if "setor" in ref:
+            computar_precomputados_setor(ref["setor"].get("conteudo", {}))
+        elif "grupo" in ref:
+            grupo = ref["grupo"].get("conteudo", {})
+            for setor_ref in grupo.get("setores", []):
+                computar_precomputados_setor(setor_ref.get("conteudo", {}))
 
     # 2º Passo: Todos os grupos
-    for pico in picos:
-        for ref in pico.get("setores_ou_grupos", []):
-            if "grupo" in ref:
-                computar_precomputados_grupo(ref["grupo"].get("conteudo", {}))
+    for ref in setores_ou_grupos:
+        if "grupo" in ref:
+            computar_precomputados_grupo(ref["grupo"].get("conteudo", {}))
 
-    # 3º Passo: Todos os picos
-    for pico in picos:
-        computar_precomputados_pico(pico)
+    # 3º Passo: Raiz do croqui
+    computar_precomputados_croqui(croqui_data)
 
 
 def precompilar_linhas_mapas_recursivo(obj: Any) -> None:
@@ -2213,6 +2198,42 @@ def precompilar_linhas_mapas_recursivo(obj: Any) -> None:
                 precompilar_linhas_mapas_recursivo(v)
 
 
+def sintetizar_retrocompatibilidade_pico_v4(croqui_data: dict[str, Any]) -> None:
+    """
+    Sintetiza no último instante da compilação os campos legados `descricao` e `picos[0]`
+    a partir dos dados unificados já processados na raiz de `croqui_data`, garantindo
+    compatibilidade binária `v4` para clientes móveis anteriores e paridade 1:1 entre
+    `compilado.binarypb` e `compilado.yaml`.
+    """
+    resumo = croqui_data.get("resumo")
+    if isinstance(resumo, str) and resumo:
+        croqui_data["descricao"] = resumo
+    else:
+        croqui_data.pop("descricao", None)
+
+    pico_espelhado: dict[str, Any] = {}
+    for campo in croqui_pb2.Pico.DESCRIPTOR.fields:
+        if campo.name == "descricao":
+            continue
+        if campo.name in croqui_data and croqui_data[campo.name] is not None:
+            pico_espelhado[campo.name] = copy.deepcopy(croqui_data[campo.name])
+
+    croqui_data["picos"] = [pico_espelhado]
+
+
+def sintetizar_retrocompatibilidade_resumo_v4(
+    resumo_msg: Any, item_yaml: dict[str, Any] | None = None
+) -> None:
+    """
+    Espelha `ResumoCroqui.resumo` no campo legado `ResumoCroqui.descricao` (e no dicionário
+    de `indice.yaml` quando fornecido) para compatibilidade binária `v4`.
+    """
+    texto_resumo = str(resumo_msg.resumo or "")
+    resumo_msg.descricao = texto_resumo
+    if item_yaml is not None:
+        item_yaml["descricao"] = texto_resumo
+
+
 def compilar_croqui(
     pico_path: Path,
     destino_yaml: Path | None,
@@ -2223,7 +2244,7 @@ def compilar_croqui(
     cache_md_memoria: CacheMd | None = None,
     imagens_inalteradas: set[str] | None = None,
 ) -> dict[str, Any]:
-    """Carrega os dados corrigidos (ou reutiliza o estado em memória), expande conteúdos e gera o arquivo .binarypb de deploy."""
+    """Carrega os dados corrigidos (ou reutiliza o estado em memória), expande conteúdos na raiz e gera os artefatos compilados."""
     if dados_croqui_memoria is not None:
         croqui_data: dict[str, Any] = copy.deepcopy(dados_croqui_memoria)
     else:
@@ -2258,84 +2279,78 @@ def compilar_croqui(
             botoes_processados.append(botao)
     croqui_data["botoes"] = botoes_processados
 
-    # 2. Expande setores ou grupos de cada pico
-    for pico in croqui_data.get("picos", []):
-        if "setores_ou_grupos" in pico:
-            pico["setores_ou_grupos"] = expandir_setores_ou_grupos_recursivo(
-                pico["setores_ou_grupos"], pico_path, cache_md=cache_md_memoria
-            )
+    # 2. Expande setores ou grupos na raiz do croqui
+    if "setores_ou_grupos" in croqui_data:
+        croqui_data["setores_ou_grupos"] = expandir_setores_ou_grupos_recursivo(
+            croqui_data["setores_ou_grupos"], pico_path, cache_md=cache_md_memoria
+        )
 
-    # 2.5. Expande mapas gerais e malha rodoviária de cada pico
-    for pico in croqui_data.get("picos", []):
-        if "mapas_gerais" in pico:
-            mg = pico["mapas_gerais"]
-            if isinstance(mg, dict) and "caminho" in mg:
-                md_path = pico_path / mg["caminho"]
-                if (
-                    cache_md_memoria is not None
-                    and _chave_cache_md(md_path, pico_path) in cache_md_memoria
-                ) or md_path.exists():
-                    frontmatter, _ = _ler_md_com_cache(md_path, pico_path, cache_md_memoria)
-                    if frontmatter and "mapas" in frontmatter:
-                        mg["conteudo"] = {"mapas": copy.deepcopy(frontmatter["mapas"])}
-                        del mg["caminho"]
-        if "malha_estrada" in pico:
-            me = pico["malha_estrada"]
-            if isinstance(me, dict) and "caminho" in me:
-                yaml_me_path = pico_path / me["caminho"]
-                chave_me = _chave_cache_md(yaml_me_path, pico_path)
-                if cache_md_memoria is not None and chave_me in cache_md_memoria:
-                    dados_me, _ = cache_md_memoria[chave_me]
-                    if isinstance(dados_me, dict):
-                        me["conteudo"] = copy.deepcopy(dados_me)
-                        del me["caminho"]
-                elif yaml_me_path.exists():
-                    lido_me = carregar_yaml(yaml_me_path.read_text(encoding="utf-8"))
-                    if isinstance(lido_me, dict):
-                        me["conteudo"] = lido_me
-                        del me["caminho"]
-                if "caminho" in me:
+    # 2.5. Expande mapas gerais, malha rodoviária e mapa de navegação na raiz do croqui
+    if "mapas_gerais" in croqui_data:
+        mg = croqui_data["mapas_gerais"]
+        if isinstance(mg, dict) and "caminho" in mg:
+            md_path = pico_path / mg["caminho"]
+            if (
+                cache_md_memoria is not None
+                and _chave_cache_md(md_path, pico_path) in cache_md_memoria
+            ) or md_path.exists():
+                frontmatter, _ = _ler_md_com_cache(md_path, pico_path, cache_md_memoria)
+                if frontmatter and "mapas" in frontmatter:
+                    mg["conteudo"] = {"mapas": copy.deepcopy(frontmatter["mapas"])}
+                    del mg["caminho"]
+    if "malha_estrada" in croqui_data:
+        me = croqui_data["malha_estrada"]
+        if isinstance(me, dict) and "caminho" in me:
+            yaml_me_path = pico_path / me["caminho"]
+            chave_me = _chave_cache_md(yaml_me_path, pico_path)
+            if cache_md_memoria is not None and chave_me in cache_md_memoria:
+                dados_me, _ = cache_md_memoria[chave_me]
+                if isinstance(dados_me, dict):
+                    me["conteudo"] = copy.deepcopy(dados_me)
+                    del me["caminho"]
+            elif yaml_me_path.exists():
+                lido_me = carregar_yaml(yaml_me_path.read_text(encoding="utf-8"))
+                if isinstance(lido_me, dict):
+                    me["conteudo"] = lido_me
+                    del me["caminho"]
+            if "caminho" in me:
+                raise FileNotFoundError(f"Arquivo de malha_estrada não encontrado: {yaml_me_path}")
+    if "mapa_navegacao" in croqui_data:
+        mn = croqui_data["mapa_navegacao"]
+        if isinstance(mn, dict) and "caminho" in mn:
+            yaml_mn_path = pico_path / mn["caminho"]
+            chave_mn = _chave_cache_md(yaml_mn_path, pico_path)
+            if cache_md_memoria is not None and chave_mn in cache_md_memoria:
+                dados_mn, _ = cache_md_memoria[chave_mn]
+                if isinstance(dados_mn, dict):
+                    mn["conteudo"] = copy.deepcopy(dados_mn)
+                    del mn["caminho"]
+            elif yaml_mn_path.exists():
+                lido_mn = carregar_yaml(yaml_mn_path.read_text(encoding="utf-8"))
+                if isinstance(lido_mn, dict):
+                    mn["conteudo"] = lido_mn
+                    del mn["caminho"]
+            if "caminho" in mn:
+                raise FileNotFoundError(f"Arquivo de mapa_navegacao não encontrado: {yaml_mn_path}")
+        if isinstance(mn, dict) and isinstance(mn.get("conteudo"), dict):
+            bv = mn["conteudo"].get("base_vetorial")
+            if isinstance(bv, dict) and "caminho" in bv:
+                yaml_bv_path = pico_path / bv["caminho"]
+                chave_bv = _chave_cache_md(yaml_bv_path, pico_path)
+                if cache_md_memoria is not None and chave_bv in cache_md_memoria:
+                    dados_bv, _ = cache_md_memoria[chave_bv]
+                    if isinstance(dados_bv, dict):
+                        bv["conteudo"] = copy.deepcopy(dados_bv)
+                        del bv["caminho"]
+                elif yaml_bv_path.exists():
+                    lido_bv = carregar_yaml(yaml_bv_path.read_text(encoding="utf-8"))
+                    if isinstance(lido_bv, dict):
+                        bv["conteudo"] = lido_bv
+                        del bv["caminho"]
+                if "caminho" in bv:
                     raise FileNotFoundError(
-                        f"Arquivo de malha_estrada não encontrado: {yaml_me_path}"
+                        f"Arquivo de base_vetorial de navegação não encontrado: {yaml_bv_path}"
                     )
-        if "mapa_navegacao" in pico:
-            mn = pico["mapa_navegacao"]
-            if isinstance(mn, dict) and "caminho" in mn:
-                yaml_mn_path = pico_path / mn["caminho"]
-                chave_mn = _chave_cache_md(yaml_mn_path, pico_path)
-                if cache_md_memoria is not None and chave_mn in cache_md_memoria:
-                    dados_mn, _ = cache_md_memoria[chave_mn]
-                    if isinstance(dados_mn, dict):
-                        mn["conteudo"] = copy.deepcopy(dados_mn)
-                        del mn["caminho"]
-                elif yaml_mn_path.exists():
-                    lido_mn = carregar_yaml(yaml_mn_path.read_text(encoding="utf-8"))
-                    if isinstance(lido_mn, dict):
-                        mn["conteudo"] = lido_mn
-                        del mn["caminho"]
-                if "caminho" in mn:
-                    raise FileNotFoundError(
-                        f"Arquivo de mapa_navegacao não encontrado: {yaml_mn_path}"
-                    )
-            if isinstance(mn, dict) and isinstance(mn.get("conteudo"), dict):
-                bv = mn["conteudo"].get("base_vetorial")
-                if isinstance(bv, dict) and "caminho" in bv:
-                    yaml_bv_path = pico_path / bv["caminho"]
-                    chave_bv = _chave_cache_md(yaml_bv_path, pico_path)
-                    if cache_md_memoria is not None and chave_bv in cache_md_memoria:
-                        dados_bv, _ = cache_md_memoria[chave_bv]
-                        if isinstance(dados_bv, dict):
-                            bv["conteudo"] = copy.deepcopy(dados_bv)
-                            del bv["caminho"]
-                    elif yaml_bv_path.exists():
-                        lido_bv = carregar_yaml(yaml_bv_path.read_text(encoding="utf-8"))
-                        if isinstance(lido_bv, dict):
-                            bv["conteudo"] = lido_bv
-                            del bv["caminho"]
-                    if "caminho" in bv:
-                        raise FileNotFoundError(
-                            f"Arquivo de base_vetorial de navegação não encontrado: {yaml_bv_path}"
-                        )
 
     # 2.5.1. Inspeciona curadoria_betas (emite AVISO para pendências e valida antes de limpar)
     cb_raw = croqui_data.get("curadoria_betas")
@@ -2428,7 +2443,9 @@ def compilar_croqui(
     if dados_extras:
         croqui_data.update(dados_extras)
 
-    # 5. Garante diretórios de saída e salva compilado.yaml / compilado.binarypb
+    # 5. Síntese dual-write v4 no último instante e serialização de compilado.yaml / compilado.binarypb
+    sintetizar_retrocompatibilidade_pico_v4(croqui_data)
+
     if destino_yaml is not None:
         destino_yaml.parent.mkdir(parents=True, exist_ok=True)
     destino_binarypb.parent.mkdir(parents=True, exist_ok=True)

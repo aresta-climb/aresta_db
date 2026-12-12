@@ -3,7 +3,7 @@
 
 import pytest
 
-from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico
+from aresta_api.proto.generated.croqui_pb2 import Croqui, Patrocinador
 from editor.models.readonly_proxy import ReadOnlyProxy
 
 
@@ -24,60 +24,57 @@ def test_readonly_proxy_prevents_primitive_assignment():
 
 def test_readonly_proxy_reads_repeated_and_nested():
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
+    croqui.patrocinadores.add(nome="Patrocinador 1")
     proxy = ReadOnlyProxy(croqui)
 
-    assert len(proxy.picos) == 1, "Falha ao ler tamanho de lista"
-    assert proxy.picos[0].nome == "Pico 1", "Falha ao ler sub-campo de item iterado"
+    assert len(proxy.patrocinadores) == 1, "Falha ao ler tamanho de lista"
+    assert proxy.patrocinadores[0].nome == "Patrocinador 1", (
+        "Falha ao ler sub-campo de item iterado"
+    )
 
-    nomes = [p.nome for p in proxy.picos]
-    assert nomes == ["Pico 1"], "Falha ao iterar em repeated proxy"
+    nomes = [p.nome for p in proxy.patrocinadores]
+    assert nomes == ["Patrocinador 1"], "Falha ao iterar em repeated proxy"
 
 
 def test_readonly_proxy_prevents_nested_assignment():
     croqui = Croqui()
-    croqui.picos.add(nome="Pico 1")
+    croqui.patrocinadores.add(nome="Patrocinador 1")
     proxy = ReadOnlyProxy(croqui)
 
-    proxy_pico = proxy.picos[0]
+    proxy_patr = proxy.patrocinadores[0]
 
     with pytest.raises(RuntimeError, match="Proibido alterar o atributo"):
-        proxy_pico.nome = "Tentando Hackear"
+        proxy_patr.nome = "Tentando Hackear"
 
 
 def test_readonly_proxy_prevents_list_mutation_methods():
     croqui = Croqui()
-    croqui.picos.add(nome="Pico Existente")
+    croqui.patrocinadores.add(nome="Patrocinador Existente")
     proxy = ReadOnlyProxy(croqui)
 
-    # Testar mutadores de RepeatedCompositeFieldContainer e de Python list
     methods = ["add", "append", "extend", "insert", "remove", "pop", "clear", "sort", "reverse"]
 
     for method in methods:
         with pytest.raises(RuntimeError, match="Proibido chamar"):
-            func = getattr(proxy.picos, method)
-            # Para métodos que precisam de argumentos, só o fato de chamar ou acessar já deveria estar bloqueado
-            # Mas como implementamos o bloqueio no __getattr__ do ReadOnlyListProxy,
-            # ele estoura erro no exato momento do getattr
-            pass  # getattr já levanta a exceção, então se passou da linha acima, a exception funcionou
+            _ = getattr(proxy.patrocinadores, method)
 
 
 def test_readonly_proxy_prevents_list_setitem():
     croqui = Croqui()
-    croqui.picos.add(nome="Pico Original")
+    croqui.patrocinadores.add(nome="Patrocinador Original")
     proxy = ReadOnlyProxy(croqui)
 
     with pytest.raises(RuntimeError, match="Proibido atribuir itens"):
-        proxy.picos[0] = Pico(nome="Substitui!")
+        proxy.patrocinadores[0] = Patrocinador(nome="Substitui!")
 
 
 def test_readonly_proxy_prevents_list_delitem():
     croqui = Croqui()
-    croqui.picos.add(nome="Pico Original")
+    croqui.patrocinadores.add(nome="Patrocinador Original")
     proxy = ReadOnlyProxy(croqui)
 
     with pytest.raises(RuntimeError, match="Proibido deletar itens"):
-        del proxy.picos[0]
+        del proxy.patrocinadores[0]
 
 
 def test_readonly_proxy_repeated_scalar():
@@ -88,7 +85,6 @@ def test_readonly_proxy_repeated_scalar():
     assert len(proxy.creditos) == 1
     assert proxy.creditos[0] == "Renato"
 
-    # Acesso a getattr num método mutador
     with pytest.raises(RuntimeError, match="Proibido chamar 'append'"):
         _ = proxy.creditos.append
 
@@ -100,54 +96,49 @@ def test_readonly_proxy_copia_segura():
     from editor.models.readonly_proxy import _copia_segura
 
     croqui = Croqui(nome="Teste Deep Copy")
-    pico = croqui.picos.add(nome="Pico Original")
+    croqui.patrocinadores.add(nome="Patrocinador Original")
     proxy = ReadOnlyProxy(croqui)
 
-    # 1. Faz a copia
     copia = _copia_segura(proxy)
 
-    # 2. Assegura que é uma nova instância de Message (e não um proxy!)
     assert type(copia) == Croqui, "Cópia deve ser o tipo original da mensagem Protobuf"
     assert copia is not croqui, "A cópia deve ser um objeto diferente na memória"
 
-    # 3. Assegura que os dados vieram junto
     assert copia.nome == "Teste Deep Copy"
-    assert copia.picos[0].nome == "Pico Original"
+    assert copia.patrocinadores[0].nome == "Patrocinador Original"
 
-    # 4. Modificar a cópia não deve afetar a original!
     copia.nome = "Alterado"
-    copia.picos[0].nome = "Pico Alterado"
+    copia.patrocinadores[0].nome = "Patrocinador Alterado"
 
     assert croqui.nome == "Teste Deep Copy"
-    assert croqui.picos[0].nome == "Pico Original"
+    assert croqui.patrocinadores[0].nome == "Patrocinador Original"
 
 
 def test_readonly_list_proxy_copia_segura():
     from editor.models.readonly_proxy import _copia_segura
 
     croqui = Croqui()
-    croqui.picos.add(nome="Pico 1")
-    croqui.picos.add(nome="Pico 2")
+    croqui.patrocinadores.add(nome="Patrocinador 1")
+    croqui.patrocinadores.add(nome="Patrocinador 2")
 
     proxy = ReadOnlyProxy(croqui)
-    lista_proxy = proxy.picos
+    lista_proxy = proxy.patrocinadores
 
-    # Faz copia profunda da lista inteira
     lista_copia = _copia_segura(lista_proxy)
 
     assert type(lista_copia) == list, "A cópia da lista deve ser uma lista python"
-    assert lista_copia is not croqui.picos, (
+    assert lista_copia is not croqui.patrocinadores, (
         "A cópia não pode ser a lista nativa referenciada em memória!"
     )
     assert len(lista_copia) == 2
-    assert type(lista_copia[0]) == Pico
-    assert lista_copia[0] is not croqui.picos[0], (
+    assert type(lista_copia[0]) == Patrocinador
+    assert lista_copia[0] is not croqui.patrocinadores[0], (
         "Os elementos internos da lista também devem ser instâncias diferentes (deep copy)"
     )
-    assert lista_copia[0].nome == "Pico 1"
+    assert lista_copia[0].nome == "Patrocinador 1"
 
     lista_copia[0].nome = "Hackeado"
-    assert croqui.picos[0].nome == "Pico 1"
+    assert croqui.patrocinadores[0].nome == "Patrocinador 1"
 
 
 def test_readonly_proxy_prevents_extension_mutation():

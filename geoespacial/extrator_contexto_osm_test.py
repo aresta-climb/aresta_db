@@ -10,12 +10,12 @@ import pytest
 from aresta_api.proto.generated import croqui_pb2
 from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 from geoespacial.extrator_contexto_osm import (
-    calcular_envelope_pico_e7,
+    calcular_envelope_e7,
     codificar_deltas_e7,
     construir_query_contexto_osm,
     decodificar_deltas_e7,
     extrair_contexto_osm_para_base,
-    sincronizar_contexto_osm_pico,
+    sincronizar_contexto_osm,
 )
 
 
@@ -36,7 +36,7 @@ def test_envelope_expandido_1800m_e_extracao_categorias_osm() -> None:
     Valida cálculo do envelope (+1,8 km), construção da query Overpass e classificação
     de hidrografia, massas d'água, rocha/mata, limites de parque e vias/trilhas locais.
     """
-    envelope = calcular_envelope_pico_e7(
+    envelope = calcular_envelope_e7(
         [(-200680000, -443160000), (-200600000, -443100000)],
         margem_metros=1800.0,
     )
@@ -210,7 +210,7 @@ def test_envelope_expandido_1800m_e_extracao_categorias_osm() -> None:
 
     fake = ClienteOverpassFake(elementos_padrao=elementos)
     progresso_sync: list[tuple[str, int]] = []
-    lin_sync, pol_sync = sincronizar_contexto_osm_pico(
+    lin_sync, pol_sync = sincronizar_contexto_osm(
         envelope,
         fake,
         ao_progresso=lambda m, p: progresso_sync.append((m, p)),
@@ -220,4 +220,4 @@ def test_envelope_expandido_1800m_e_extracao_categorias_osm() -> None:
     assert len(progresso_sync) == 1
 
     with pytest.raises(ValueError, match="ponto"):
-        calcular_envelope_pico_e7([])
+        calcular_envelope_e7([])

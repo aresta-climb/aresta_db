@@ -381,7 +381,7 @@ def _extrair_grafo_maior_componente(
     return coords_filtradas, adj_filtrada, rank_filtrado
 
 
-def gerar_malha_estrada_pico(
+def gerar_malha_estrada_croqui(
     croqui_uid: str,
     latitude_e7: int,
     longitude_e7: int,
@@ -594,27 +594,27 @@ def gerar_malha_estrada_pico(
     return nos_saida, distancias_saida
 
 
-def obter_versao_malha_estrada_pico(pico: Any) -> int:
-    """Retorna a versão do algoritmo gravada em `pico.malha_estrada.conteudo` (0 quando ausente)."""
-    if isinstance(pico, dict):
-        malha_raw = pico.get("malha_estrada")
+def obter_versao_malha_estrada_croqui(croqui: Any) -> int:
+    """Retorna a versão do algoritmo gravada em `croqui.malha_estrada.conteudo` (0 quando ausente)."""
+    if isinstance(croqui, dict):
+        malha_raw = croqui.get("malha_estrada")
         if not isinstance(malha_raw, dict):
             return 0
         conteudo_dict = malha_raw.get("conteudo")
         malha_dict = conteudo_dict if isinstance(conteudo_dict, dict) else malha_raw
         return int(malha_dict.get("versao", 0) or 0)
-    return int(pico.malha_estrada.conteudo.versao or 0)
+    return int(croqui.malha_estrada.conteudo.versao or 0)
 
 
-def malha_estrada_pico_sincronizada(pico: Any) -> bool:
+def malha_estrada_croqui_sincronizada(croqui: Any) -> bool:
     """
-    Verifica se a mensagem Pico (ou dict compilado equivalente) possui `localizacao` válida
-    e `malha_estrada.conteudo` não-vazia sincronizada com a coordenada atual do pico
+    Verifica se a mensagem Croqui (ou dict compilado equivalente) possui `localizacao` válida
+    e `malha_estrada.conteudo` não-vazia sincronizada com a coordenada atual do croqui
     e com `duracao_minutos > 0` em todos os nós com `distancia_metros > 0` (independentemente da versão).
     """
-    if isinstance(pico, dict):
-        loc_dict = pico.get("localizacao")
-        malha_raw = pico.get("malha_estrada")
+    if isinstance(croqui, dict):
+        loc_dict = croqui.get("localizacao")
+        malha_raw = croqui.get("malha_estrada")
         if not isinstance(loc_dict, dict) or not isinstance(malha_raw, dict):
             return False
         conteudo_dict = malha_raw.get("conteudo")
@@ -639,8 +639,8 @@ def malha_estrada_pico_sincronizada(pico: Any) -> bool:
             for n in nos_dict
         )
 
-    loc = pico.localizacao
-    malha = pico.malha_estrada.conteudo
+    loc = croqui.localizacao
+    malha = croqui.malha_estrada.conteudo
     lat_loc = int(loc.latitude or 0)
     lon_loc = int(loc.longitude or 0)
     if lat_loc == 0 and lon_loc == 0:
@@ -657,36 +657,36 @@ def malha_estrada_pico_sincronizada(pico: Any) -> bool:
     )
 
 
-def malha_estrada_pico_atualizada(pico: Any) -> bool:
+def malha_estrada_croqui_atualizada(croqui: Any) -> bool:
     """
-    Verifica se `pico` possui malha rodoviária sincronizada com a localização atual
+    Verifica se `croqui` possui malha rodoviária sincronizada com a localização atual
     e gerada na versão mais recente (`versao >= VERSAO_ATUAL_MALHA_ESTRADA`).
     """
     return (
-        malha_estrada_pico_sincronizada(pico)
-        and obter_versao_malha_estrada_pico(pico) >= VERSAO_ATUAL_MALHA_ESTRADA
+        malha_estrada_croqui_sincronizada(croqui)
+        and obter_versao_malha_estrada_croqui(croqui) >= VERSAO_ATUAL_MALHA_ESTRADA
     )
 
 
-def construir_malha_estrada_pico_proto(
+def construir_malha_estrada_proto(
     latitude_e7: int,
     longitude_e7: int,
     cliente: ClienteOverpass,
     *,
     ao_progresso: Callable[[str, int], None] | None = None,
     verificador_cancelamento: Callable[[], bool] | None = None,
-) -> croqui_pb2.MalhaEstradaPico:
+) -> croqui_pb2.MalhaEstrada:
     """
     Consulta a malha rodoviária para `(latitude_e7, longitude_e7)` e retorna a mensagem
-    `MalhaEstradaPico` populada com a coordenada de referência, versão atual e nós ordenados.
+    `MalhaEstrada` populada com a coordenada de referência, versão atual e nós ordenados.
     """
-    malha_msg = croqui_pb2.MalhaEstradaPico(
+    malha_msg = croqui_pb2.MalhaEstrada(
         latitude_referencia_e7=latitude_e7,
         longitude_referencia_e7=longitude_e7,
         versao=VERSAO_ATUAL_MALHA_ESTRADA,
     )
-    nos_osm, dists_osm = gerar_malha_estrada_pico(
-        "pico",
+    nos_osm, dists_osm = gerar_malha_estrada_croqui(
+        "croqui",
         latitude_e7,
         longitude_e7,
         cliente,
@@ -707,21 +707,21 @@ def construir_malha_estrada_pico_proto(
     return malha_msg
 
 
-def extrair_linhas_malha_de_pico_proto(
+def extrair_linhas_malha_de_croqui_proto(
     croqui_uid: str,
-    pico: Any,
+    croqui: Any,
 ) -> tuple[list[LinhaCatalogoNosEstrada], list[LinhaCatalogoDistanciasEstrada]]:
     """
     Extrai de forma 100% offline as linhas de `catalogo_nos_estrada` e
-    `catalogo_distancias_estrada` a partir de `pico.malha_estrada.conteudo`, desde que
-    a malha esteja sincronizada com a localização atual do pico.
+    `catalogo_distancias_estrada` a partir de `croqui.malha_estrada.conteudo`, desde que
+    a malha esteja sincronizada com a localização atual do croqui.
     """
-    if not malha_estrada_pico_sincronizada(pico):
+    if not malha_estrada_croqui_sincronizada(croqui):
         return [], []
 
     nos_saida: list[LinhaCatalogoNosEstrada] = []
     distancias_saida: list[LinhaCatalogoDistanciasEstrada] = []
-    nos_ordenados = sorted(pico.malha_estrada.conteudo.nos, key=lambda n: int(n.no_osm_id))
+    nos_ordenados = sorted(croqui.malha_estrada.conteudo.nos, key=lambda n: int(n.no_osm_id))
     for no in nos_ordenados:
         nid = int(no.no_osm_id)
         nos_saida.append(

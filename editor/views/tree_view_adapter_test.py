@@ -3,7 +3,7 @@
 
 from PySide6.QtCore import QModelIndex, Qt
 
-from aresta_api.proto.generated.croqui_pb2 import Croqui
+from aresta_api.proto.generated.croqui_pb2 import Botao, Croqui
 from editor.views.tree_view_adapter import ProtobufTreeViewAdapter
 
 
@@ -25,54 +25,45 @@ def test_protobuf_tree_model_empty():
     assert model.rowCount(root_index) == 1
     croqui_index = model.index(0, 0, root_index)
 
-    # Mesmo com coleções vazias, o nó Croqui deve conter expandos elegíveis (Picos e Botões)
-    assert model.rowCount(croqui_index) >= 1
+    # Mesmo com coleções vazias, o nó Croqui deve conter expandos elegíveis (Botões e Setores ou grupos)
+    assert model.rowCount(croqui_index) == 2
 
     nomes_expandos = [
         model.data(model.index(r, 0, croqui_index), Qt.ItemDataRole.DisplayRole)
         for r in range(model.rowCount(croqui_index))
     ]
-    assert "Picos" in nomes_expandos
+    assert "Picos" not in nomes_expandos
     assert "Botões" in nomes_expandos
+    assert "Setores ou grupos" in nomes_expandos
 
-    # O expando Picos vazio deve conter exatamente 1 nó virtual de adição
-    expando_picos_idx = _obter_expando(model, croqui_index, "Picos")
-    assert expando_picos_idx.isValid()
-    assert model.rowCount(expando_picos_idx) == 1
-    no_virtual = model.index(0, 0, expando_picos_idx)
+    # O expando Setores ou grupos vazio deve conter exatamente 1 nó virtual de adição
+    expando_sg_idx = _obter_expando(model, croqui_index, "Setores ou grupos")
+    assert expando_sg_idx.isValid()
+    assert model.rowCount(expando_sg_idx) == 1
+    no_virtual = model.index(0, 0, expando_sg_idx)
     assert no_virtual.internalPointer().eh_no_adicao is True
-    assert model.data(no_virtual, Qt.ItemDataRole.DisplayRole) == "+ Adicionar Pico"
+    assert "Setor" in model.data(no_virtual, Qt.ItemDataRole.DisplayRole)
 
 
-def test_protobuf_tree_model_colecoes_vazias_em_pico_grupo_setor():
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico Vazio"
+def test_protobuf_tree_model_colecoes_vazias_em_croqui_grupo_setor():
+    croqui = Croqui(nome="Croqui Vazio")
 
     model = ProtobufTreeViewAdapter(croqui)
     croqui_idx = model.index(0, 0, QModelIndex())
 
-    # Localiza o Pico
-    expando_picos = _obter_expando(model, croqui_idx, "Picos")
-    pico_node = model.index(0, 0, expando_picos)
-    assert model.data(pico_node) == "Pico Vazio"
-
-    # Pico vazio deve conter expando 'Setores ou grupos' com nó virtual
-    assert model.rowCount(pico_node) >= 1
-    sg_expando = model.index(0, 0, pico_node)
-    assert "etor" in model.data(sg_expando)
+    # Croqui vazio deve conter expando 'Setores ou grupos' com nó virtual
+    sg_expando = _obter_expando(model, croqui_idx, "Setores ou grupos")
+    assert sg_expando.isValid()
     assert model.rowCount(sg_expando) == 1
     assert model.index(0, 0, sg_expando).internalPointer().eh_no_adicao is True
 
-    # Adiciona Setor vazio
-    sg = pico.setores_ou_grupos.add()
+    # Adiciona Setor vazio diretamente no Croqui
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor Vazio"
 
     model_setor = ProtobufTreeViewAdapter(croqui)
     croqui_idx2 = model_setor.index(0, 0, QModelIndex())
-    exp_picos2 = _obter_expando(model_setor, croqui_idx2, "Picos")
-    pico_node2 = model_setor.index(0, 0, exp_picos2)
-    sg_expando2 = model_setor.index(0, 0, pico_node2)
+    sg_expando2 = _obter_expando(model_setor, croqui_idx2, "Setores ou grupos")
     setor_node = model_setor.index(0, 0, sg_expando2)
     assert model_setor.data(setor_node) == "Setor Vazio"
 
@@ -85,10 +76,10 @@ def test_protobuf_tree_model_colecoes_vazias_em_pico_grupo_setor():
 
 
 def test_protobuf_tree_model_root_categories():
-    croqui = Croqui()
-    # Adiciona um pico e um arquivo markdown sob um botão
-    pico = croqui.picos.add()
-    pico.nome = "Serra do Cipó"
+    croqui = Croqui(nome="Serra do Cipó")
+    # Adiciona um setor e um arquivo markdown sob um botão diretamente no Croqui
+    sg = croqui.setores_ou_grupos.add()
+    sg.setor.conteudo.nome = "Setor Grande"
 
     botao = croqui.botoes.add()
     botao.texto = "Como chegar"
@@ -102,37 +93,34 @@ def test_protobuf_tree_model_root_categories():
     assert model.rowCount(root_index) == 1
     croqui_index = model.index(0, 0, root_index)
 
-    # O nó Croqui deve conter 2 expandos: "Botões" e "Picos"
+    # O nó Croqui deve conter 2 expandos: "Botões" e "Setores ou grupos"
     assert model.rowCount(croqui_index) == 2
 
     expando_botoes = _obter_expando(model, croqui_index, "Botões")
-    expando_picos = _obter_expando(model, croqui_index, "Picos")
+    expando_sg = _obter_expando(model, croqui_index, "Setores ou grupos")
 
     assert expando_botoes.isValid()
-    assert expando_picos.isValid()
+    assert expando_sg.isValid()
 
-    # Sob o expando picos deve ter o pico "Serra do Cipó" + o nó virtual de adição
-    assert model.rowCount(expando_picos) == 2  # 1 pico + 1 nó virtual
-    pico_node = model.index(0, 0, expando_picos)
-    assert model.data(pico_node, Qt.ItemDataRole.DisplayRole) == "Serra do Cipó"
+    # Sob o expando setores_ou_grupos deve ter "Setor Grande" + o nó virtual de adição
+    assert model.rowCount(expando_sg) == 2
+    setor_node = model.index(0, 0, expando_sg)
+    assert model.data(setor_node, Qt.ItemDataRole.DisplayRole) == "Setor Grande"
 
-    # O último filho do expando picos deve ser o nó virtual de adição
-    no_virtual_picos = model.index(1, 0, expando_picos)
-    assert no_virtual_picos.internalPointer().eh_no_adicao is True
+    no_virtual_sg = model.index(1, 0, expando_sg)
+    assert no_virtual_sg.internalPointer().eh_no_adicao is True
 
     # Sob o expando botoes deve ter o botao "Como chegar" + nó virtual
-    assert model.rowCount(expando_botoes) == 2  # 1 botao + 1 nó virtual
+    assert model.rowCount(expando_botoes) == 2
     botao_node = model.index(0, 0, expando_botoes)
     assert model.data(botao_node, Qt.ItemDataRole.DisplayRole) == "Como chegar"
 
 
 def test_protobuf_tree_model_nested_transparency():
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Gruta da Lapinha"
+    croqui = Croqui(nome="Gruta da Lapinha")
 
-    # Adiciona SetorOuGrupo -> ArquivoSetor -> Setor
-    sg = pico.setores_ou_grupos.add()
+    # Adiciona SetorOuGrupo -> ArquivoSetor -> Setor diretamente no Croqui
+    sg = croqui.setores_ou_grupos.add()
     arq_setor = sg.setor
     arq_setor.conteudo.nome = "Setor Principal"
 
@@ -140,16 +128,11 @@ def test_protobuf_tree_model_nested_transparency():
     root_index = QModelIndex()
 
     croqui_index = model.index(0, 0, root_index)
-    expando_picos = _obter_expando(model, croqui_index, "Picos")
-    pico_node = model.index(0, 0, expando_picos)
-
-    # Sob o Pico, deve ter o expando "Setores ou grupos"
-    assert model.rowCount(pico_node) == 1
-    expando_sg = model.index(0, 0, pico_node)
-    assert model.data(expando_sg, Qt.ItemDataRole.DisplayRole) == "Setores ou grupos"
+    expando_sg = _obter_expando(model, croqui_index, "Setores ou grupos")
+    assert expando_sg.isValid()
 
     # Sob o expando "Setores ou grupos", deve conter o Setor + o nó virtual
-    assert model.rowCount(expando_sg) == 2  # 1 setor + 1 nó virtual
+    assert model.rowCount(expando_sg) == 2
     setor_node = model.index(0, 0, expando_sg)
     assert model.data(setor_node, Qt.ItemDataRole.DisplayRole) == "Setor Principal"
 
@@ -160,8 +143,7 @@ def test_protobuf_tree_model_nested_transparency():
 
 def test_protobuf_tree_model_escalada_oneof():
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Bloco A"
 
@@ -173,9 +155,7 @@ def test_protobuf_tree_model_escalada_oneof():
     root_index = QModelIndex()
 
     croqui_index = model.index(0, 0, root_index)
-    picos_exp = _obter_expando(model, croqui_index, "Picos")
-    pico_node = model.index(0, 0, picos_exp)
-    sg_exp = model.index(0, 0, pico_node)
+    sg_exp = _obter_expando(model, croqui_index, "Setores ou grupos")
     setor_node = model.index(0, 0, sg_exp)
 
     # Sob o setor, deve ter o expando "Escaladas"
@@ -184,7 +164,7 @@ def test_protobuf_tree_model_escalada_oneof():
     assert model.data(escaladas_exp, Qt.ItemDataRole.DisplayRole) == "Escaladas"
 
     # Sob o expando "Escaladas", deve ter a Escalada + o nó virtual
-    assert model.rowCount(escaladas_exp) == 2  # 1 escalada + 1 nó virtual
+    assert model.rowCount(escaladas_exp) == 2
     esc_node = model.index(0, 0, escaladas_exp)
     assert model.data(esc_node, Qt.ItemDataRole.DisplayRole) == "Fenda do Bicho"
 
@@ -206,17 +186,17 @@ def test_protobuf_tree_model_croqui_display_name():
 
 def test_protobuf_tree_model_titulo_na_ui():
     croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Serra do Cipó"  # pico.nome has (titulo_na_ui) = true
+    sg = croqui.setores_ou_grupos.add()
+    sg.grupo.conteudo.nome = "Grupo Cipó"  # grupo.nome tem (titulo_na_ui) = true
 
     model = ProtobufTreeViewAdapter(croqui)
     root_index = QModelIndex()
     croqui_index = model.index(0, 0, root_index)
-    expando_picos = _obter_expando(model, croqui_index, "Picos")
-    pico_node = model.index(0, 0, expando_picos)
+    expando_sg = _obter_expando(model, croqui_index, "Setores ou grupos")
+    grupo_node = model.index(0, 0, expando_sg)
 
-    # Deve usar o valor de pico.nome porque tem (titulo_na_ui) = true
-    assert model.data(pico_node, Qt.ItemDataRole.DisplayRole) == "Serra do Cipó"
+    # Deve usar o valor de grupo.nome porque tem (titulo_na_ui) = true
+    assert model.data(grupo_node, Qt.ItemDataRole.DisplayRole) == "Grupo Cipó"
 
 
 def test_protobuf_tree_model_arquivo_markdown_titulo():
@@ -255,12 +235,10 @@ def test_protobuf_tree_model_arquivo_markdown_titulo():
 
 
 def test_protobuf_tree_model_oneof_invisible():
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico de Teste"
+    croqui = Croqui(nome="Croqui de Teste")
 
-    # Adiciona SetorOuGrupo (ONEOF) -> ArquivoSetor (ONEOF) -> Setor (SEPARADO)
-    sg = pico.setores_ou_grupos.add()
+    # Adiciona SetorOuGrupo (ONEOF) -> ArquivoSetor (ONEOF_CONTEUDO) -> Setor (SEPARADO)
+    sg = croqui.setores_ou_grupos.add()
     arq_setor = sg.setor
     setor = arq_setor.conteudo
     setor.nome = "Setor Invisivel Test"
@@ -269,16 +247,11 @@ def test_protobuf_tree_model_oneof_invisible():
     root_index = QModelIndex()
 
     croqui_index = model.index(0, 0, root_index)
-    expando_picos = _obter_expando(model, croqui_index, "Picos")
-    pico_node = model.index(0, 0, expando_picos)
-
-    # O pico deve ter apenas 1 filho expando: "Setores ou grupos"
-    assert model.rowCount(pico_node) == 1
-    expando_sg = model.index(0, 0, pico_node)
-    assert model.data(expando_sg, Qt.ItemDataRole.DisplayRole) == "Setores ou grupos"
+    expando_sg = _obter_expando(model, croqui_index, "Setores ou grupos")
+    assert expando_sg.isValid()
 
     # O expando "Setores ou grupos" deve conter o Setor + o nó virtual
-    assert model.rowCount(expando_sg) == 2  # 1 setor + 1 nó virtual
+    assert model.rowCount(expando_sg) == 2
     setor_node = model.index(0, 0, expando_sg)
 
     # O último filho deve ser o nó virtual de adição
@@ -293,7 +266,7 @@ def test_protobuf_tree_model_oneof_invisible():
     node_setor = setor_node.internalPointer()
     assert node_setor.message.DESCRIPTOR.name == "Setor"
     assert node_setor.parent_node.name == "Setores ou grupos"
-    assert node_setor.parent_node.parent_node.message.DESCRIPTOR.name == "Pico"
+    assert node_setor.parent_node.parent_node.message.DESCRIPTOR.name == "Croqui"
 
 
 def test_no_virtual_nome_usa_espacos_em_vez_de_camel_case():
@@ -324,16 +297,16 @@ def test_no_virtual_fonte_em_italico():
     from PySide6.QtGui import QFont
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico Teste"
+    sg = croqui.setores_ou_grupos.add()
+    sg.setor.conteudo.nome = "Setor Teste"
 
     model = ProtobufTreeViewAdapter(croqui)
     root_index = QModelIndex()
     croqui_index = model.index(0, 0, root_index)
-    expando_picos = _obter_expando(model, croqui_index, "Picos")
+    expando_sg = _obter_expando(model, croqui_index, "Setores ou grupos")
 
-    total_filhos = model.rowCount(expando_picos)
-    no_virtual_idx = model.index(total_filhos - 1, 0, expando_picos)
+    total_filhos = model.rowCount(expando_sg)
+    no_virtual_idx = model.index(total_filhos - 1, 0, expando_sg)
     no_virtual = no_virtual_idx.internalPointer()
     assert no_virtual.eh_no_adicao is True
 
@@ -343,9 +316,9 @@ def test_no_virtual_fonte_em_italico():
     assert fonte.italic() is True
 
     # Itens normais nao devem ter italico forcado
-    pico_idx = model.index(0, 0, expando_picos)
-    fonte_pico = model.data(pico_idx, Qt.ItemDataRole.FontRole)
-    assert fonte_pico is None
+    setor_idx = model.index(0, 0, expando_sg)
+    fonte_setor = model.data(setor_idx, Qt.ItemDataRole.FontRole)
+    assert fonte_setor is None
 
 
 def test_oneof_conteudo_resolve_arquivo_setor_para_setor():
@@ -384,58 +357,55 @@ def test_oneof_conteudo_arquivo_markdown_retorna_wrapper():
 
 
 def test_protobuf_tree_model_reactive_updates():
-    from aresta_api.proto.generated.croqui_pb2 import Pico
-
     croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico A"
+    botao = croqui.botoes.add(texto="Botão A")
 
     model = ProtobufTreeViewAdapter(croqui)
     root_idx = QModelIndex()
     croqui_idx = model.index(0, 0, root_idx)
-    picos_exp_idx = _obter_expando(model, croqui_idx, "Picos")
+    botoes_exp_idx = _obter_expando(model, croqui_idx, "Botões")
 
-    # Garante que os filhos picos estão populados na árvore
-    model.rowCount(picos_exp_idx)
+    # Garante que os filhos botoes estão populados na árvore
+    model.rowCount(botoes_exp_idx)
 
-    # 1. Teste _on_campo_alterado (renomeia Pico A)
+    # 1. Teste _on_campo_alterado (renomeia Botão A)
     sinais = []
     model.dataChanged.connect(lambda top, bottom, roles=None: sinais.append((top, bottom)))
 
-    pico.nome = "Pico Alterado"
-    model._on_campo_alterado(id(pico), "nome", "Pico Alterado")
+    botao.texto = "Botão Alterado"
+    model._on_campo_alterado(id(botao), "texto", "Botão Alterado")
 
     assert len(sinais) == 1
-    pico_node_idx = model.index(0, 0, picos_exp_idx)
-    assert sinais[0][0] == pico_node_idx
-    assert model.data(pico_node_idx) == "Pico Alterado"
+    botao_node_idx = model.index(0, 0, botoes_exp_idx)
+    assert sinais[0][0] == botao_node_idx
+    assert model.data(botao_node_idx) == "Botão Alterado"
 
-    # 2. Teste _on_item_adicionado (insere um pico no indice 0)
-    pico_novo = Pico(nome="Pico Novo")
-    croqui.picos.insert(0, pico_novo)
+    # 2. Teste _on_item_adicionado (insere um botão no indice 0)
+    botao_novo = Botao(texto="Botão Novo")
+    croqui.botoes.insert(0, botao_novo)
 
     insercoes = []
     model.rowsInserted.connect(lambda parent, start, end: insercoes.append((parent, start, end)))
 
-    model._on_item_adicionado(id(croqui), "picos", 0)
+    model._on_item_adicionado(id(croqui), "botoes", 0)
 
     assert len(insercoes) == 1
-    assert insercoes[0] == (picos_exp_idx, 0, 0)
+    assert insercoes[0] == (botoes_exp_idx, 0, 0)
 
-    # Verifica que o Pico Novo está no índice 0 e o Pico Alterado foi para o índice 1
-    assert model.data(model.index(0, 0, picos_exp_idx)) == "Pico Novo"
-    assert model.data(model.index(1, 0, picos_exp_idx)) == "Pico Alterado"
+    # Verifica que o Botão Novo está no índice 0 e o Botão Alterado foi para o índice 1
+    assert model.data(model.index(0, 0, botoes_exp_idx)) == "Botão Novo"
+    assert model.data(model.index(1, 0, botoes_exp_idx)) == "Botão Alterado"
 
     # 3. Teste _on_item_removido
     remocoes = []
     model.rowsRemoved.connect(lambda parent, start, end: remocoes.append((parent, start, end)))
 
-    croqui.picos.pop(0)
-    model._on_item_removido(id(croqui), "picos", 0)
+    croqui.botoes.pop(0)
+    model._on_item_removido(id(croqui), "botoes", 0)
 
     assert len(remocoes) == 1
-    assert remocoes[0] == (picos_exp_idx, 0, 0)
-    assert model.data(model.index(0, 0, picos_exp_idx)) == "Pico Alterado"
+    assert remocoes[0] == (botoes_exp_idx, 0, 0)
+    assert model.data(model.index(0, 0, botoes_exp_idx)) == "Botão Alterado"
 
 
 def test_protobuf_tree_model_oneof_generico():
@@ -465,26 +435,20 @@ def test_protobuf_tree_model_oneof_generico():
 
 def test_tree_view_adapter_on_item_adicionado_resolve_transparency(qapp):
     """Garante que _on_item_adicionado chame _resolve_transparency para o item inserido."""
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.views.tree_view_adapter import ProtobufTreeViewAdapter
+    import editor.views.widget_editor_dados
 
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico de Teste"
-
+    croqui = Croqui(nome="Croqui de Teste")
     model = ProtobufTreeViewAdapter(croqui)
     model.rebuild_tree()
 
-    import editor.views.widget_editor_dados
+    croqui_id = editor.views.widget_editor_dados._get_id(croqui)
 
-    pico_id = editor.views.widget_editor_dados._get_id(pico)
-
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor Adicionado Direto"
 
-    model._on_item_adicionado(pico_id, "setores_ou_grupos", 0)
+    model._on_item_adicionado(croqui_id, "setores_ou_grupos", 0)
 
-    exp_idx = model.find_expando_index(pico_id, "setores_ou_grupos")
+    exp_idx = model.find_expando_index(croqui_id, "setores_ou_grupos")
     exp_node = exp_idx.internalPointer()
 
     assert len(exp_node.children) >= 1
@@ -493,67 +457,55 @@ def test_tree_view_adapter_on_item_adicionado_resolve_transparency(qapp):
 
 
 def test_tree_view_adapter_on_item_movido(qapp):
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.views.tree_view_adapter import ProtobufTreeViewAdapter
-
     croqui = Croqui()
-    p1 = croqui.picos.add()
-    p1.nome = "A"
-    p2 = croqui.picos.add()
-    p2.nome = "B"
-    p3 = croqui.picos.add()
-    p3.nome = "C"
+    b1 = croqui.botoes.add(texto="A")
+    b2 = croqui.botoes.add(texto="B")
+    b3 = croqui.botoes.add(texto="C")
+    assert (b1.texto, b2.texto, b3.texto) == ("A", "B", "C")
 
     adapter = ProtobufTreeViewAdapter(croqui)
 
     root_idx = QModelIndex()
     croqui_idx = adapter.index(0, 0, root_idx)
 
-    picos_idx = _obter_expando(adapter, croqui_idx, "Picos")
-    assert picos_idx.isValid()
-    adapter.rowCount(picos_idx)
-    picos_node = picos_idx.internalPointer()
+    botoes_idx = _obter_expando(adapter, croqui_idx, "Botões")
+    assert botoes_idx.isValid()
+    adapter.rowCount(botoes_idx)
+    botoes_node = botoes_idx.internalPointer()
 
-    # Move 0 to 2
-    p = croqui.picos.pop(0)
-    croqui.picos.insert(2, p)
-    adapter._on_item_movido(id(croqui), "picos", 0, 2)
+    # Move 0 para 2
+    b = croqui.botoes.pop(0)
+    croqui.botoes.insert(2, b)
+    adapter._on_item_movido(id(croqui), "botoes", 0, 2)
 
-    assert [c.message.nome for c in picos_node.children if hasattr(c, "message") and c.message] == [
+    assert [
+        c.message.texto for c in botoes_node.children if hasattr(c, "message") and c.message
+    ] == [
         "B",
         "C",
         "A",
     ]
     assert [
         c.index_in_repeated
-        for c in picos_node.children
+        for c in botoes_node.children
         if hasattr(c, "index_in_repeated") and c.index_in_repeated is not None
     ] == [0, 1, 2]
 
 
 def test_protobuf_tree_model_mapas_gerais():
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.views.tree_view_adapter import ProtobufTreeViewAdapter
-
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico Teste Mapas"
-
-    pico.mapas_gerais.caminho = "mapas_gerais.md"
+    croqui = Croqui(nome="Croqui Teste Mapas")
+    croqui.mapas_gerais.caminho = "mapas_gerais.md"
 
     model = ProtobufTreeViewAdapter(croqui)
     root_index = QModelIndex()
 
     croqui_index = model.index(0, 0, root_index)
-    expando_picos = _obter_expando(model, croqui_index, "Picos")
-    pico_node = model.index(0, 0, expando_picos)
-
-    model.rowCount(pico_node)
+    model.rowCount(croqui_index)
 
     mapas_gerais_node = None
     labels = []
-    for r in range(model.rowCount(pico_node)):
-        idx = model.index(r, 0, pico_node)
+    for r in range(model.rowCount(croqui_index)):
+        idx = model.index(r, 0, croqui_index)
         label = model.data(idx, Qt.ItemDataRole.DisplayRole)
         labels.append(label)
         if label == "Mapas gerais":
@@ -561,7 +513,7 @@ def test_protobuf_tree_model_mapas_gerais():
             break
 
     assert mapas_gerais_node is not None, (
-        f"O nó Mapas gerais deve aparecer na árvore do Pico. Encontrados: {labels}"
+        f"O nó Mapas gerais deve aparecer na árvore do Croqui. Encontrados: {labels}"
     )
     node_ptr = mapas_gerais_node.internalPointer()
     assert node_ptr.message.DESCRIPTOR.name == "ArquivoMapas"
@@ -569,58 +521,44 @@ def test_protobuf_tree_model_mapas_gerais():
 
 def test_on_item_movido_atualiza_referencias_mensagens_vivas():
     """Garante que ao mover itens repeated, os nós da árvore atualizem node.message
-
     para a instância ativa real no Protobuf, tanto para mensagens diretas quanto
     para nós com resolução de transparência (ex: SetorOuGrupo -> Setor).
     """
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.views.tree_view_adapter import ProtobufTreeViewAdapter
-
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    s1 = pico.setores_ou_grupos.add().setor.conteudo
+    croqui = Croqui(nome="Croqui 1")
+    s1 = croqui.setores_ou_grupos.add().setor.conteudo
     s1.nome = "Setor 1"
-    s2 = pico.setores_ou_grupos.add().setor.conteudo
+    s2 = croqui.setores_ou_grupos.add().setor.conteudo
     s2.nome = "Setor 2"
-    s3 = pico.setores_ou_grupos.add().setor.conteudo
+    s3 = croqui.setores_ou_grupos.add().setor.conteudo
     s3.nome = "Setor 3"
 
     adapter = ProtobufTreeViewAdapter(croqui)
     croqui_idx = adapter.index(0, 0, QModelIndex())
+    adapter.rowCount(croqui_idx)
 
-    picos_idx = _obter_expando(adapter, croqui_idx, "Picos")
-    adapter.rowCount(picos_idx)
-    pico_idx = adapter.index(0, 0, picos_idx)
-    adapter.rowCount(pico_idx)
-
-    sog_idx = None
-    for r in range(adapter.rowCount(pico_idx)):
-        idx = adapter.index(r, 0, pico_idx)
-        if "Setor" in adapter.data(idx, Qt.ItemDataRole.DisplayRole):
-            sog_idx = idx
-            break
-    assert sog_idx is not None and sog_idx.isValid()
+    sog_idx = _obter_expando(adapter, croqui_idx, "Setores ou grupos")
+    assert sog_idx.isValid()
     adapter.rowCount(sog_idx)
     sog_node = sog_idx.internalPointer()
 
     # 1. Mover Setor 3 para cima (índice 2 para 0)
-    item = pico.setores_ou_grupos.pop(2)
-    pico.setores_ou_grupos.insert(0, item)
-    adapter._on_item_movido(id(pico), "setores_ou_grupos", 2, 0)
+    item = croqui.setores_ou_grupos.pop(2)
+    croqui.setores_ou_grupos.insert(0, item)
+    adapter._on_item_movido(id(croqui), "setores_ou_grupos", 2, 0)
 
     # Verifica que o nó 0 agora tem como message EXATAMENTE a instância viva no Protobuf
-    setor_vivo_0 = pico.setores_ou_grupos[0].setor.conteudo
+    setor_vivo_0 = croqui.setores_ou_grupos[0].setor.conteudo
     assert sog_node.children[0].message is setor_vivo_0, (
         f"Nó movido [0] deve apontar para a instância viva {id(setor_vivo_0)}, "
         f"mas aponta para {id(sog_node.children[0].message)}"
     )
 
     # 2. Mover Setor de volta para baixo (índice 0 para 2)
-    item = pico.setores_ou_grupos.pop(0)
-    pico.setores_ou_grupos.insert(2, item)
-    adapter._on_item_movido(id(pico), "setores_ou_grupos", 0, 2)
+    item = croqui.setores_ou_grupos.pop(0)
+    croqui.setores_ou_grupos.insert(2, item)
+    adapter._on_item_movido(id(croqui), "setores_ou_grupos", 0, 2)
 
-    setor_vivo_2 = pico.setores_ou_grupos[2].setor.conteudo
+    setor_vivo_2 = croqui.setores_ou_grupos[2].setor.conteudo
     assert sog_node.children[2].message is setor_vivo_2, (
         f"Nó movido [2] deve apontar para a instância viva {id(setor_vivo_2)}, "
         f"mas aponta para {id(sog_node.children[2].message)}"
@@ -630,12 +568,13 @@ def test_on_item_movido_atualiza_referencias_mensagens_vivas():
 def test_sincronizar_mensagem_recursiva_ramos_especiais():
     from editor.views.tree_view_adapter import ProtobufNode
 
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico Especial")
+    croqui = Croqui(nome="Croqui Especial")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Especial"
     adapter = ProtobufTreeViewAdapter(croqui)
 
     # 1. Nó não populado ou nova_msg is None
-    no_vazio = ProtobufNode(name="teste", message=pico)
+    no_vazio = ProtobufNode(name="teste", message=setor)
     no_vazio._is_populated = False
     adapter._sincronizar_mensagem_recursiva(no_vazio, None)
     assert no_vazio.message is None
@@ -648,15 +587,15 @@ def test_sincronizar_mensagem_recursiva_ramos_especiais():
     no_pai.children.append(no_add)
 
     # Filho singular (que não seja expando)
-    campo_picos = Croqui.DESCRIPTOR.fields_by_name["picos"]
+    campo_mapas_gerais = Croqui.DESCRIPTOR.fields_by_name["mapas_gerais"]
     no_singular = ProtobufNode(
-        name="pico_singular", parent=no_pai, descriptor=campo_picos, is_expando=False
+        name="mapas_gerais_singular", parent=no_pai, descriptor=campo_mapas_gerais, is_expando=False
     )
     no_singular._is_populated = True
     no_pai.children.append(no_singular)
 
-    croqui_novo = Croqui()
-    pico_novo = croqui_novo.picos.add(nome="Novo Pico")
+    croqui_novo = Croqui(nome="Novo Croqui")
+    croqui_novo.mapas_gerais.caminho = "mapas_gerais.yaml"
     adapter._sincronizar_mensagem_recursiva(no_pai, croqui_novo)
     assert no_pai.message is croqui_novo
 
@@ -665,17 +604,12 @@ def test_tree_view_adapter_drag_drop_flags_e_mime():
     """Testa flags de arrastar/soltar e empacotamento MIME no ProtobufTreeViewAdapter."""
     import json
 
-    from PySide6.QtCore import QModelIndex, Qt
-
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg_setor = pico.setores_ou_grupos.add()
+    croqui = Croqui(nome="Croqui 1")
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Setor A"
     esc_a = sg_setor.setor.conteudo.escaladas.add()
     esc_a.via_esportiva.nome = "Via 1"
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo G"
 
     adapter = ProtobufTreeViewAdapter(croqui)
@@ -687,11 +621,10 @@ def test_tree_view_adapter_drag_drop_flags_e_mime():
     # 2. flags em índice inválido
     assert adapter.flags(QModelIndex()) == Qt.ItemFlag.NoItemFlags
 
-    # Root -> Croqui -> Picos (row 1) -> Pico 1 (row 0) -> Setores ou grupos (row 0) -> Setor A / Grupo G
+    # Root -> Croqui -> Setores ou grupos -> Setor A / Grupo G
     idx_croqui = adapter.index(0, 0, QModelIndex())
-    idx_picos_exp = adapter.index(1, 0, idx_croqui)  # Expando Picos
-    idx_pico = adapter.index(0, 0, idx_picos_exp)  # Pico 1
-    idx_sog_exp = adapter.index(0, 0, idx_pico)  # Expando Setores ou grupos
+    idx_sog_exp = _obter_expando(adapter, idx_croqui, "Setores ou grupos")
+    assert idx_sog_exp.isValid()
     idx_setor = adapter.index(0, 0, idx_sog_exp)  # Setor A
     idx_grupo = adapter.index(1, 0, idx_sog_exp)  # Grupo G
     idx_add = adapter.index(2, 0, idx_sog_exp)  # + Adicionar Setor ou Grupo

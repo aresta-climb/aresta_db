@@ -211,31 +211,30 @@ def hidratar_arquivos_externos_protobuf(
                     except Exception:
                         _limpar_extensao_se_presente(md, ArquivoMarkdown.ext_metadados_arquivo)
 
-    # 2. Picos, mapas gerais, malha de estrada, setores e grupos
-    for pico in croqui_msg.picos:
-        if pico.HasField("mapas_gerais"):
-            _hidratar_bloco(pico.mapas_gerais, ArquivoMapas.ext_metadados_arquivo)
-        if pico.HasField("malha_estrada"):
-            _hidratar_bloco(pico.malha_estrada, ArquivoMalhaEstrada.ext_metadados_arquivo)
-            if pico.malha_estrada.WhichOneof("arquivo") == "caminho":
-                pico.ClearField("malha_estrada")
-        if pico.HasField("mapa_navegacao"):
+    # 2. Mapas gerais, malha de estrada, mapa de navegação, setores e grupos na raiz do Croqui
+    if croqui_msg.HasField("mapas_gerais"):
+        _hidratar_bloco(croqui_msg.mapas_gerais, ArquivoMapas.ext_metadados_arquivo)
+    if croqui_msg.HasField("malha_estrada"):
+        _hidratar_bloco(croqui_msg.malha_estrada, ArquivoMalhaEstrada.ext_metadados_arquivo)
+        if croqui_msg.malha_estrada.WhichOneof("arquivo") == "caminho":
+            croqui_msg.ClearField("malha_estrada")
+    if croqui_msg.HasField("mapa_navegacao"):
+        _hidratar_bloco(
+            croqui_msg.mapa_navegacao,
+            ArquivoMapaNavegacao.ext_metadados_arquivo,
+            pos_hidratar=_hidratar_base_vetorial_navegacao,
+        )
+        if croqui_msg.mapa_navegacao.WhichOneof("arquivo") == "caminho":
+            croqui_msg.ClearField("mapa_navegacao")
+    for sg in croqui_msg.setores_ou_grupos:
+        if sg.HasField("setor"):
+            _hidratar_setor(sg.setor)
+        elif sg.HasField("grupo"):
             _hidratar_bloco(
-                pico.mapa_navegacao,
-                ArquivoMapaNavegacao.ext_metadados_arquivo,
-                pos_hidratar=_hidratar_base_vetorial_navegacao,
+                sg.grupo,
+                ArquivoGrupo.ext_metadados_arquivo,
+                pos_hidratar=_hidratar_subsetores_grupo,
             )
-            if pico.mapa_navegacao.WhichOneof("arquivo") == "caminho":
-                pico.ClearField("mapa_navegacao")
-        for sg in pico.setores_ou_grupos:
-            if sg.HasField("setor"):
-                _hidratar_setor(sg.setor)
-            elif sg.HasField("grupo"):
-                _hidratar_bloco(
-                    sg.grupo,
-                    ArquivoGrupo.ext_metadados_arquivo,
-                    pos_hidratar=_hidratar_subsetores_grupo,
-                )
 
     # 3. Curadoria de betas (`curadoria_betas.yaml` ou `.md` legado)
     if croqui_msg.HasField("curadoria_betas"):

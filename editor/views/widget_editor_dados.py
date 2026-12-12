@@ -2278,7 +2278,7 @@ class WidgetFormularioPadrao(QStackedWidget):
                     )
                 return
             elif formato_msg == croqui_pb2.MensagemFormatoUi.MAPA:
-                if msg.DESCRIPTOR.name == "MapaNavegacaoPico":
+                if msg.DESCRIPTOR.name == "MapaNavegacao":
                     btn_nav = QPushButton("Abrir na Aba Navegação")
                     btn_nav.setStyleSheet(
                         "padding: 8px; font-weight: bold; background-color: #2b579a; color: white;"
@@ -2286,7 +2286,7 @@ class WidgetFormularioPadrao(QStackedWidget):
 
                     def ir_para_navegacao() -> None:
                         if self.controller:
-                            uri_nav = "page:navegacao/pico:0"
+                            uri_nav = "page:navegacao"
                             self.controller.set_contexto(uri_nav)
                             if hasattr(self, "model"):
                                 self.model.notificar_foco_requisitado(uri_nav)
@@ -3861,45 +3861,44 @@ class WidgetEditorDados(QWidget):
                     if novo:
                         arquivos.add(novo.lower())
 
-        for p in self.croqui.picos:
-            if p.HasField("mapas_gerais"):
-                if p.mapas_gerais.caminho:
-                    arquivos.add(p.mapas_gerais.caminho.lower())
-                if p.mapas_gerais.HasExtension(croqui_pb2.ArquivoMapas.ext_metadados_arquivo):
-                    novo = p.mapas_gerais.Extensions[
-                        croqui_pb2.ArquivoMapas.ext_metadados_arquivo
+        if self.croqui.HasField("mapas_gerais"):
+            if self.croqui.mapas_gerais.caminho:
+                arquivos.add(self.croqui.mapas_gerais.caminho.lower())
+            if self.croqui.mapas_gerais.HasExtension(croqui_pb2.ArquivoMapas.ext_metadados_arquivo):
+                novo = self.croqui.mapas_gerais.Extensions[
+                    croqui_pb2.ArquivoMapas.ext_metadados_arquivo
+                ].caminho_novo
+                if novo:
+                    arquivos.add(novo.lower())
+
+        for sg in self.croqui.setores_ou_grupos:
+            if sg.HasField("setor"):
+                if sg.setor.caminho:
+                    arquivos.add(sg.setor.caminho.lower())
+                if sg.setor.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo):
+                    novo = sg.setor.Extensions[
+                        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
                     ].caminho_novo
                     if novo:
                         arquivos.add(novo.lower())
-
-            for sg in p.setores_ou_grupos:
-                if sg.HasField("setor"):
-                    if sg.setor.caminho:
-                        arquivos.add(sg.setor.caminho.lower())
-                    if sg.setor.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo):
-                        novo = sg.setor.Extensions[
+            elif sg.HasField("grupo"):
+                if sg.grupo.caminho:
+                    arquivos.add(sg.grupo.caminho.lower())
+                if sg.grupo.HasExtension(croqui_pb2.ArquivoGrupo.ext_metadados_arquivo):
+                    novo = sg.grupo.Extensions[
+                        croqui_pb2.ArquivoGrupo.ext_metadados_arquivo
+                    ].caminho_novo
+                    if novo:
+                        arquivos.add(novo.lower())
+                for s in sg.grupo.conteudo.setores:
+                    if s.caminho:
+                        arquivos.add(s.caminho.lower())
+                    if s.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo):
+                        novo = s.Extensions[
                             croqui_pb2.ArquivoSetor.ext_metadados_arquivo
                         ].caminho_novo
                         if novo:
                             arquivos.add(novo.lower())
-                elif sg.HasField("grupo"):
-                    if sg.grupo.caminho:
-                        arquivos.add(sg.grupo.caminho.lower())
-                    if sg.grupo.HasExtension(croqui_pb2.ArquivoGrupo.ext_metadados_arquivo):
-                        novo = sg.grupo.Extensions[
-                            croqui_pb2.ArquivoGrupo.ext_metadados_arquivo
-                        ].caminho_novo
-                        if novo:
-                            arquivos.add(novo.lower())
-                    for s in sg.grupo.conteudo.setores:
-                        if s.caminho:
-                            arquivos.add(s.caminho.lower())
-                        if s.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo):
-                            novo = s.Extensions[
-                                croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-                            ].caminho_novo
-                            if novo:
-                                arquivos.add(novo.lower())
 
         return list(arquivos)
 
@@ -3918,22 +3917,12 @@ class WidgetEditorDados(QWidget):
 
         from editor.views.dialogos.dialogo_criar_botao import DialogoCriarBotao
         from editor.views.dialogos.dialogo_criar_escalada import DialogoCriarEscalada
-        from editor.views.dialogos.dialogo_criar_pico import DialogoCriarPico
         from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
 
         arquivos_existentes = self._coletar_todos_arquivos_croqui()
 
         val: Any = None
-        if campo_nome == "picos":
-            nomes_existentes = [p.nome for p in msg_pai.picos if p.nome]
-            nome, ok = DialogoCriarPico.obter_dados(parent=self, nomes_existentes=nomes_existentes)
-            if not ok or not nome:
-                return
-            val = croqui_pb2.Pico(nome=nome)
-
-            self.form_padrao.inicializar_oneofs(val)
-
-        elif campo_nome == "botoes":
+        if campo_nome == "botoes":
             textos_existentes = [b.texto for b in msg_pai.botoes if b.texto]
             texto, arquivo, ok = DialogoCriarBotao.obter_dados(
                 parent=self,
@@ -4228,7 +4217,7 @@ class WidgetEditorDados(QWidget):
 
         menu = QMenu(self)
 
-        # 1. Se for um nó de mensagem estrutural pai (Croqui, Pico, Grupo, Setor), adiciona ações para criar filhos
+        # 1. Se for um nó de mensagem estrutural pai (Croqui, Grupo, Setor), adiciona ações para criar filhos
         if node.message is not None and not node.eh_no_adicao:
             node._populate_children()
             for r in range(len(node.children)):
@@ -4302,12 +4291,12 @@ class WidgetEditorDados(QWidget):
                 # Nós de mensagem estruturais
                 if node.message is not None:
                     nome_msg = node.message.DESCRIPTOR.name
-                    if nome_msg in ("Croqui", "Pico", "Grupo"):
+                    if nome_msg in ("Croqui", "Grupo"):
                         deve_expandir = True
 
                 # Nós expandores (coleções repetidas)
                 elif node.is_expando:
-                    if node.name in ("Botões", "Picos", "Setores ou grupos", "Setores"):
+                    if node.name in ("Botões", "Setores ou grupos", "Setores"):
                         deve_expandir = True
 
                 if deve_expandir:
@@ -4463,27 +4452,26 @@ class WidgetEditorDados(QWidget):
             else getattr(self.model, "croqui", None)
         )
         if root is not None:
-            for pico in getattr(root, "picos", []):
-                for sg in getattr(pico, "setores_ou_grupos", []):
-                    item_tipo = sg.WhichOneof("tipo")
-                    if item_tipo == "setor":
-                        if sg.setor.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo):
-                            ext = sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo]
+            for sg in getattr(root, "setores_ou_grupos", []):
+                item_tipo = sg.WhichOneof("tipo")
+                if item_tipo == "setor":
+                    if sg.setor.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo):
+                        ext = sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo]
+                        c = ext.caminho_novo or ext.caminho_original
+                        if c:
+                            caminhos.add(c)
+                elif item_tipo == "grupo":
+                    if sg.grupo.HasExtension(croqui_pb2.ArquivoGrupo.ext_metadados_arquivo):
+                        ext = sg.grupo.Extensions[croqui_pb2.ArquivoGrupo.ext_metadados_arquivo]
+                        c = ext.caminho_novo or ext.caminho_original
+                        if c:
+                            caminhos.add(c)
+                    for s in getattr(sg.grupo.conteudo, "setores", []):
+                        if s.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo):
+                            ext = s.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo]
                             c = ext.caminho_novo or ext.caminho_original
                             if c:
                                 caminhos.add(c)
-                    elif item_tipo == "grupo":
-                        if sg.grupo.HasExtension(croqui_pb2.ArquivoGrupo.ext_metadados_arquivo):
-                            ext = sg.grupo.Extensions[croqui_pb2.ArquivoGrupo.ext_metadados_arquivo]
-                            c = ext.caminho_novo or ext.caminho_original
-                            if c:
-                                caminhos.add(c)
-                        for s in getattr(sg.grupo.conteudo, "setores", []):
-                            if s.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo):
-                                ext = s.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo]
-                                c = ext.caminho_novo or ext.caminho_original
-                                if c:
-                                    caminhos.add(c)
         caminho_db = getattr(self.model, "_caminho_db_atual", None)
         if caminho_db and hasattr(caminho_db, "glob"):
             try:

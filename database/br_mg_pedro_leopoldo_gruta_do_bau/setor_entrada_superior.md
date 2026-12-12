@@ -643,6 +643,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - Marco Durães
+  betas:
+  - url: https://youtube.com/watch?v=QDJ__kSSYEQ
+    titulo: Aresta de Sangue
+    fonte: YOUTUBE
 - uid: oNeyTwOVvZj9Cg
   via_esportiva:
     nome: Caverna do Dragão
@@ -692,6 +696,10 @@ escaladas:
     conquistadores:
     - Marco Durães
     - Roberto Lincoln
+  betas:
+  - url: https://youtube.com/watch?v=GJvrBatjVso
+    titulo: Um Lugar Para Ser Feliz 6sup - Gruta do Baú
+    fonte: YOUTUBE
 - uid: ZKurPbjTb4w7Fe
   via_esportiva:
     nome: Diedro de Thanos

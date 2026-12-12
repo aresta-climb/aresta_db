@@ -3,56 +3,16 @@
 uid: N5QCgyleMFU1Mb
 id: br_mg_arcos_rastro
 nome: Afloramento Rastro
-descricao: Croqui do Afloramento Rastro em Arcos, Minas Gerais.
+cidade: Arcos
+estado: MG
+resumo: Croqui do Afloramento Rastro em Arcos, Minas Gerais.
+localizacao:
+  latitude: -202953470
+  longitude: -456009710
 caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Afloramento Rastro
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_zona_leste.md
-  - setor:
-      caminho: setor_chegada.md
-  - setor:
-      caminho: setor_onca.md
-  - setor:
-      caminho: setor_toca_dos_gatos.md
-  - setor:
-      caminho: setor_intermediario.md
-  - setor:
-      caminho: setor_vale_das_sombras.md
-  - setor:
-      caminho: setor_parede_dos_conflitos.md
-  - setor:
-      caminho: setor_leao_de_judah.md
-  - setor:
-      caminho: setor_antigo_camping.md
-  - setor:
-      caminho: setor_beco_do_tiu.md
-  - setor:
-      caminho: setor_savassinha.md
-  - setor:
-      caminho: setor_grutinha.md
-  - setor:
-      caminho: setor_mezanino.md
-  - setor:
-      caminho: setor_1o_andar.md
-  - setor:
-      caminho: setor_2o_andar.md
-  - setor:
-      caminho: setor_jardim_suspenso.md
-  - setor:
-      caminho: setor_3o_andar.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -202953470
-    longitude: -456009710
-  cidade: Arcos
-  estado: MG
-  malha_estrada:
-    caminho: malha_estrada.yaml
+creditos:
+- Alexsandro
+publicar_croqui: true
 botoes:
 - uid: ixGD9ckgbAlhYz
   texto: Capa
@@ -69,8 +29,46 @@ botoes:
   destino:
     secao_textual:
       caminho: parcerias_e_contato.md
-ultima_migracao: 6
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_zona_leste.md
+- setor:
+    caminho: setor_chegada.md
+- setor:
+    caminho: setor_onca.md
+- setor:
+    caminho: setor_toca_dos_gatos.md
+- setor:
+    caminho: setor_intermediario.md
+- setor:
+    caminho: setor_vale_das_sombras.md
+- setor:
+    caminho: setor_parede_dos_conflitos.md
+- setor:
+    caminho: setor_leao_de_judah.md
+- setor:
+    caminho: setor_antigo_camping.md
+- setor:
+    caminho: setor_beco_do_tiu.md
+- setor:
+    caminho: setor_savassinha.md
+- setor:
+    caminho: setor_grutinha.md
+- setor:
+    caminho: setor_mezanino.md
+- setor:
+    caminho: setor_1o_andar.md
+- setor:
+    caminho: setor_2o_andar.md
+- setor:
+    caminho: setor_jardim_suspenso.md
+- setor:
+    caminho: setor_3o_andar.md
+revisado_manualmente: true
 revisado_bounding_circle: true
-creditos:
-- Alexsandro
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

@@ -35,12 +35,10 @@ def _criar_croqui_valido(pasta_db: Path, croqui_id: str) -> None:
     (pasta_db / "croqui.yaml").write_text(
         f"id: {croqui_id}\n"
         f"nome: Croqui {croqui_id}\n"
+        "estado: MG\n"
         "publicar_croqui: true\n"
         "caminho_thumbnail: imagens/capa.webp\n"
-        "ultima_migracao: 5\n"
-        "picos:\n"
-        "  - nome: Pico Principal\n"
-        "    estado: MG\n",
+        "ultima_migracao: 7\n",
         encoding="utf-8",
     )
 
@@ -84,12 +82,7 @@ def test_experimental_workspace_processar_renomeacao_e_compilacao(tmp_path: Path
 
     # Renomeia e compila
     (ws.obter_caminho_database() / "croqui.yaml").write_text(
-        "id: croqui_renomeado\n"
-        "nome: Croqui Renomeado\n"
-        "ultima_migracao: 5\n"
-        "picos:\n"
-        "  - nome: Pico 1\n"
-        "    estado: MG\n",
+        "id: croqui_renomeado\nnome: Croqui Renomeado\nestado: MG\nultima_migracao: 7\n",
         encoding="utf-8",
     )
     novo_caminho, msgs, db_mod = ws.processar_renomeacao_e_compilacao(

@@ -17,27 +17,31 @@ def _criar_croqui_etapa1_completa_setor_unico() -> croqui_pb2.Croqui:
         id="br_mg_teste_qualidade",
         uid="uid_croqui_0001",
         nome="Serra da Qualidade",
-        descricao="Croqui completo de teste para validação da nota de qualidade.",
+        cidade="Jaboticatubas",
+        estado="MG",
+        resumo="Croqui completo de teste para validação da nota de qualidade.",
         caminho_thumbnail="imagens/thumbnail.webp",
-    )
-    pico = croqui.picos.add(
-        nome="Pico Principal",
-        descricao="Acesso pela rodovia MG-010, estacionamento ao lado da portaria.",
         url_google_maps="https://maps.google.com/?q=-19.5,-43.5",
     )
-    pico.localizacao.latitude = -195000000
-    pico.localizacao.longitude = -435000000
-    pico.malha_estrada.conteudo.latitude_referencia_e7 = -195000000
-    pico.malha_estrada.conteudo.longitude_referencia_e7 = -435000000
-    pico.malha_estrada.conteudo.versao = VERSAO_ATUAL_MALHA_ESTRADA
-    no_malha = pico.malha_estrada.conteudo.nos.add()
+    croqui.localizacao.latitude = -195000000
+    croqui.localizacao.longitude = -435000000
+
+    botao = croqui.botoes.add(uid="uid_botao_00001", texto="Como Chegar")
+    botao.destino.secao_textual.conteudo = (
+        "Acesso pela rodovia MG-010, estacionamento ao lado da portaria."
+    )
+
+    croqui.malha_estrada.conteudo.latitude_referencia_e7 = -195000000
+    croqui.malha_estrada.conteudo.longitude_referencia_e7 = -435000000
+    croqui.malha_estrada.conteudo.versao = VERSAO_ATUAL_MALHA_ESTRADA
+    no_malha = croqui.malha_estrada.conteudo.nos.add()
     no_malha.no_osm_id = 1001
     no_malha.latitude_e7 = -195000000
     no_malha.longitude_e7 = -435000000
     no_malha.distancia_metros = 0
     no_malha.duracao_minutos = 0
 
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "uid_setor_00001"
     setor.nome = "Setor Principal"
@@ -81,8 +85,8 @@ def test_croqui_vazio_retorna_nota_zero_e_nao_pronto_para_publicar() -> None:
     ids_etapa1 = [t.id_tarefa for t in resultado.etapas[0].tarefas]
     assert ids_etapa1 == [
         "etapa1_identidade_capa",
-        "etapa1_localizacao_picos",
-        "etapa1_malha_estrada_picos",
+        "etapa1_localizacao_croqui",
+        "etapa1_malha_estrada_croqui",
         "etapa1_instrucoes_acesso",
         "etapa1_mapa_geral",
         "etapa1_setores_com_mapa",
@@ -98,14 +102,14 @@ def test_calculo_aditivo_entre_as_tres_etapas_por_ordens_de_grandeza() -> None:
     quando avaliado, então a nota_qualidade total deve ser exatamente 6340.
     """
     croqui = _criar_croqui_etapa1_completa_setor_unico()
-    # Deixa 2 tarefas da Etapa 1 pendentes (remove url_google_maps e coordenadas do pico -> invalida localizacao e malha_estrada -> 6 de 8 completas = 6000)
-    croqui.picos[0].ClearField("localizacao")
-    croqui.picos[0].url_google_maps = ""
+    # Deixa 2 tarefas da Etapa 1 pendentes (remove url_google_maps e coordenadas -> invalida localizacao e malha_estrada -> 6 de 8 completas = 6000)
+    croqui.ClearField("localizacao")
+    croqui.url_google_maps = ""
 
     # Etapa 2: cumpre exatamente 3 tarefas de 100 pts (300 pts):
     # 1) coordenadas_setores (estacionamento + destino em mapa_navegacao), 2) destaques_setores, 3) fotos_capa_setores
-    setor = croqui.picos[0].setores_ou_grupos[0].setor.conteudo
-    nav = croqui.picos[0].mapa_navegacao.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
+    nav = croqui.mapa_navegacao.conteudo
     est = nav.estacionamentos.add(nome="Estacionamento")
     est.localizacao.latitude = -195000000
     est.localizacao.longitude = -435000000
@@ -139,7 +143,7 @@ def test_pontuacao_parcial_proporcional_com_meta_de_90_porcento() -> None:
     então concede 500 pontos parciais; e ao atingir 19/20 (95%), concede 1000 pontos e conclui.
     """
     croqui = _criar_croqui_etapa1_completa_setor_unico()
-    setor = croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
     setor.ClearField("escaladas")
 
     for i in range(20):
@@ -188,8 +192,8 @@ def test_aplicabilidade_automatica_mapa_geral_setor_unico_e_multiplos_setores() 
     assert tarefas_1["etapa1_mapa_geral"].concluida is True
     assert resultado_1_setor.pronto_para_publicar is True
 
-    # Adiciona 2º setor sem Mapa Geral no pico
-    sg2 = croqui.picos[0].setores_ou_grupos.add()
+    # Adiciona 2º setor sem Mapa Geral no croqui
+    sg2 = croqui.setores_ou_grupos.add()
     sg2.setor.conteudo.uid = "uid_setor_00002"
     sg2.setor.conteudo.nome = "Setor Secundário"
 
@@ -198,8 +202,8 @@ def test_aplicabilidade_automatica_mapa_geral_setor_unico_e_multiplos_setores() 
     assert tarefas_2["etapa1_mapa_geral"].pontos_obtidos == 0
     assert tarefas_2["etapa1_mapa_geral"].concluida is False
 
-    # Referencia ambos os setores no Mapa Geral do pico
-    mg = croqui.picos[0].mapas_gerais.conteudo.mapas.add(
+    # Referencia ambos os setores no Mapa Geral da raiz
+    mg = croqui.mapas_gerais.conteudo.mapas.add(
         caminho_imagem_mapa="imagens/mapa_geral.webp",
         largura_mapa=1200,
         altura_mapa=900,
@@ -229,7 +233,7 @@ def test_aplicabilidade_automatica_boulder_dispensa_extensao_protecoes_e_aceita_
     e a tarefa de extensão/proteções de vias na Etapa 2 concede 100 pontos automaticamente.
     """
     croqui = _criar_croqui_etapa1_completa_setor_unico()
-    setor = croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
     setor.ClearField("escaladas")
 
     esc_boulder = setor.escaladas.add(uid="uid_esc_0000001")
@@ -259,17 +263,16 @@ def test_avaliacao_completa_todas_etapas_e_suporte_a_dicionario_e_disco(tmp_path
     croqui.status_desenho_extraivel = croqui_pb2.Croqui.StatusDesenhoExtraivel.DESENHO_EXTRAIDO
     croqui.creditos.append("Equipe Aresta")
 
-    pico = croqui.picos[0]
-    pico.nome_associacao = "Associação Mineira de Escalada"
-    pico.url_filiacao_associacao = "https://associacao.org.br"
-    pico.chave_pix_manutencao = "manutencao@associacao.org.br"
+    croqui.nome_associacao = "Associação Mineira de Escalada"
+    croqui.url_filiacao_associacao = "https://associacao.org.br"
+    croqui.chave_pix_manutencao = "manutencao@associacao.org.br"
 
-    setor = pico.setores_ou_grupos[0].setor.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
     setor.caminho_imagem_capa = "imagens/capa.webp"
     setor.sinal_de_celular = True
     setor.amigavel_a_criancas = True
     setor.amigavel_a_bebes = False
-    nav_p = pico.mapa_navegacao.conteudo
+    nav_p = croqui.mapa_navegacao.conteudo
     est_p = nav_p.estacionamentos.add(nome="Estacionamento")
     est_p.localizacao.latitude = -195000000
     est_p.localizacao.longitude = -435000000
@@ -329,29 +332,32 @@ nos:
     dados_yaml = {
         "id": "br_mg_teste_disco",
         "nome": "Serra da Qualidade",
-        "descricao": "Descrição curta.",
+        "cidade": "Jaboticatubas",
+        "estado": "MG",
+        "resumo": "Resumo curto.",
         "caminho_thumbnail": "imagens/thumbnail.webp",
         "publicar_croqui": True,
         "revisado_manualmente": True,
         "revisado_bounding_circle": True,
         "status_desenho_extraivel": "DESENHO_EXTRAIDO",
         "creditos": ["Equipe Aresta"],
-        "picos": [
+        "botoes": [
             {
-                "nome": "Pico Principal",
-                "descricao": "Acesso fácil.",
-                "url_google_maps": "https://maps.google.com/?q=-19.5,-43.5",
-                "localizacao": {"latitude": -195000000, "longitude": -435000000},
-                "malha_estrada": {"caminho": "malha_estrada.yaml"},
-                "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
-                "chave_pix_manutencao": "pix@aresta.org",
-                "setores_ou_grupos": [
-                    {
-                        "grupo": {
-                            "caminho": "grupo_vale.md",
-                        }
-                    }
-                ],
+                "uid": "uid_botao_0001",
+                "texto": "Acesso",
+                "destino": {"secao_textual": {"conteudo": "Acesso fácil."}},
+            }
+        ],
+        "url_google_maps": "https://maps.google.com/?q=-19.5,-43.5",
+        "localizacao": {"latitude": -195000000, "longitude": -435000000},
+        "malha_estrada": {"caminho": "malha_estrada.yaml"},
+        "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
+        "chave_pix_manutencao": "pix@aresta.org",
+        "setores_ou_grupos": [
+            {
+                "grupo": {
+                    "caminho": "grupo_vale.md",
+                }
             }
         ],
     }
@@ -471,7 +477,7 @@ nos:
         dados_yaml, croqui_path=tmp_path, cache_md=cache_md
     )
     tarefas_sem_min = {t.id_tarefa: t for t in resultado_sem_minutos.etapas[0].tarefas}
-    assert tarefas_sem_min["etapa1_malha_estrada_picos"].concluida is False
+    assert tarefas_sem_min["etapa1_malha_estrada_croqui"].concluida is False
     assert resultado_sem_minutos.pronto_para_publicar is False
 
 
@@ -486,19 +492,17 @@ def test_modalidades_multiplas_enfiadas_highline_e_leitura_direta_do_disco(
     (tmp_path / "croqui.yaml").write_text(
         """
 id: br_rj_teste
-nome: Pão de Açúcar
-picos:
-  - nome: Morro da Urca
-    localizacao:
-      latitude: -229500000
-      longitude: -431600000
-    setores_ou_grupos:
-      - setor:
-          caminho: setor_urca.md
-      - setor:
-          caminho: setor_inexistente.md
-      - setor: {}
-      - null
+nome: Morro da Urca
+localizacao:
+  latitude: -229500000
+  longitude: -431600000
+setores_ou_grupos:
+  - setor:
+      caminho: setor_urca.md
+  - setor:
+      caminho: setor_inexistente.md
+  - setor: {}
+  - null
 """,
         encoding="utf-8",
     )
@@ -540,11 +544,11 @@ Corpo do setor na Urca.
     # 2 de 4 escaladas possuem grau (Italianos e Linha das Nuvens)
     assert tarefas_e1["etapa1_grau_dificuldade"].progresso_atual == 2
     assert tarefas_e1["etapa1_grau_dificuldade"].progresso_total == 4
-    assert tarefas_e1["etapa1_malha_estrada_picos"].pontos_obtidos == 0
-    assert tarefas_e1["etapa1_malha_estrada_picos"].acoes[0].rotulo == "Gerar mapa de pontos"
+    assert tarefas_e1["etapa1_malha_estrada_croqui"].pontos_obtidos == 0
+    assert tarefas_e1["etapa1_malha_estrada_croqui"].acoes[0].rotulo == "Gerar mapa de pontos"
     assert (
-        tarefas_e1["etapa1_malha_estrada_picos"].acoes[0].uri_contexto
-        == "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:malha_estrada"
+        tarefas_e1["etapa1_malha_estrada_croqui"].acoes[0].uri_contexto
+        == "page:dados/node:root/node:Croqui/campo:malha_estrada"
     )
 
     tarefas_e2 = {t.id_tarefa: t for t in resultado.etapas[1].tarefas}
@@ -556,31 +560,30 @@ Corpo do setor na Urca.
     ] == [
         (
             "Adicionar extensão (Via Sem Dados)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:1/campo:comprimento_total",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:1/campo:comprimento_total",
         ),
         (
             "Adicionar proteções (Via Sem Dados)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:1/campo:tipo_via_multiplas_enfiadas",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:1/campo:tipo_via_multiplas_enfiadas",
         ),
     ]
 
 
-def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
+def test_acoes_diretas_desmembradas_por_campo_na_raiz_do_croqui(
     tmp_path: Path,
 ) -> None:
     """
-    Valida que as 22 tarefas geram rótulos imperativos diretos e URIs com /campo:<nome_campo>,
-    omitindo o nome do pico quando há apenas 1 pico e incluindo-o quando há 2 ou mais picos.
+    Valida que as 22 tarefas geram rótulos imperativos diretos e URIs com /campo:<nome_campo>
+    diretamente sob a raiz de Croqui (sem nível intermediário de picos).
     """
     croqui = croqui_pb2.Croqui(id="teste_acoes_diretas")
-    pico = croqui.picos.add(nome="Gruta da Lapinha")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "uid_setor_1"
     setor.nome = "Setor Museu"
     esc = setor.escaladas.add(uid="uid_esc_1")
     esc.via_esportiva.nome = "Via 1"
 
-    setor2 = pico.setores_ou_grupos.add().setor.conteudo
+    setor2 = croqui.setores_ou_grupos.add().setor.conteudo
     setor2.uid = "uid_setor_2"
     setor2.nome = "Setor Lagoa"
 
@@ -591,91 +594,93 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
     t_e2 = {t.id_tarefa: t for t in res.etapas[1].tarefas}
     t_e3 = {t.id_tarefa: t for t in res.etapas[2].tarefas}
 
-    # 1.1 Identidade: 3 ações desmembradas
+    # 1.1 Identidade: 5 ações desmembradas (nome, cidade, estado, resumo, caminho_thumbnail)
     assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_identidade_capa"].acoes] == [
         ("Definir nome do croqui", "page:dados/node:root/node:Croqui/campo:nome"),
-        ("Adicionar descrição do croqui", "page:dados/node:root/node:Croqui/campo:descricao"),
+        ("Informar cidade", "page:dados/node:root/node:Croqui/campo:cidade"),
+        ("Informar estado", "page:dados/node:root/node:Croqui/campo:estado"),
+        ("Adicionar resumo do croqui", "page:dados/node:root/node:Croqui/campo:resumo"),
         ("Adicionar imagem de capa", "page:dados/node:root/node:Croqui/campo:caminho_thumbnail"),
     ]
 
-    # 1.2 Localização e Google Maps (1 pico -> omite nome do pico)
-    assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_localizacao_picos"].acoes] == [
+    # 1.2 Localização e Google Maps na raiz do croqui
+    assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_localizacao_croqui"].acoes] == [
         (
             "Adicionar localização",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:localizacao",
+            "page:dados/node:root/node:Croqui/campo:localizacao",
         ),
         (
             "Adicionar link Google Maps",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:url_google_maps",
+            "page:dados/node:root/node:Croqui/campo:url_google_maps",
         ),
     ]
 
-    # 1.3 Acesso (1 pico -> omite nome do pico)
+    # 1.4 Acesso em botões na raiz do croqui
     assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_instrucoes_acesso"].acoes] == [
         (
             "Adicionar instruções de acesso",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:descricao",
+            "page:dados/node:root/node:Croqui/campo:botoes",
         ),
     ]
 
-    # 1.4 Mapa Geral (sem mapa geral -> Adicionar Mapa Geral no campo:mapas_gerais)
+    # 1.5 Mapa Geral (sem mapa geral -> Adicionar Mapa Geral no campo:mapas_gerais)
     assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_mapa_geral"].acoes] == [
         (
             "Adicionar Mapa Geral",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:mapas_gerais",
+            "page:dados/node:root/node:Croqui/campo:mapas_gerais",
         ),
     ]
 
-    # 1.5 Mapas nos setores -> campo:mapas
+    # 1.6 Mapas nos setores -> campo:mapas
     assert t_e1["etapa1_setores_com_mapa"].acoes[0] == (
         t_e1["etapa1_setores_com_mapa"]
         .acoes[0]
         .__class__(
             "Adicionar mapa em Setor Museu",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/campo:mapas",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/campo:mapas",
         )
     )
 
-    # 1.6 Escaladas no mapa (quando o setor ainda não tem mapa -> Adicionar mapa em ...)
+    # 1.7 Escaladas no mapa (quando o setor ainda não tem mapa -> Adicionar mapa em ...)
     assert t_e1["etapa1_escaladas_no_mapa"].acoes[0].rotulo == "Adicionar mapa em Setor Museu"
     assert t_e1["etapa1_escaladas_no_mapa"].acoes[0].uri_contexto.endswith("/campo:mapas")
 
-    # 1.7 Grau de dificuldade -> Definir grau de Via 1 (/campo:dificuldade)
+    # 1.8 Grau de dificuldade -> Definir grau de Via 1 (/campo:dificuldade)
     assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_grau_dificuldade"].acoes] == [
         (
             "Definir grau de Via 1",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:dificuldade",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:dificuldade",
         ),
     ]
 
-    # 1.8 Malha de estrada quando não há localização -> Adicionar localização (/campo:localizacao)
-    assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_malha_estrada_picos"].acoes] == [
+    # 1.3 Malha de estrada quando não há localização -> Adicionar localização (/campo:localizacao)
+    assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_malha_estrada_croqui"].acoes] == [
         (
             "Adicionar localização",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:localizacao",
+            "page:dados/node:root/node:Croqui/campo:localizacao",
         ),
     ]
 
-    # 2.1 Estacionamentos e destinos de setores na aba Navegação (1 pico -> omite nome do pico)
+    # 2.1 Estacionamentos e destinos de setores na aba Navegação -> page:navegacao
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_coordenadas_setores"].acoes] == [
-        ("Adicionar estacionamento", "page:navegacao/pico:0"),
-        ("Mapear destinos de setores", "page:navegacao/pico:0"),
+        ("Adicionar estacionamento", "page:navegacao"),
+        ("Mapear destinos de setores", "page:navegacao"),
     ]
 
-    # 2.2 Malha de trilhas conectada e sem conflitos -> page:navegacao/pico:0
+    # 2.2 Malha de trilhas conectada e sem conflitos -> page:navegacao
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_trilhas_aproximacao"].acoes] == [
-        ("Conectar trilhas na navegação", "page:navegacao/pico:0"),
+        ("Conectar trilhas na navegação", "page:navegacao"),
     ]
 
     # 2.3 Extensão e proteções (via esportiva)
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_extensao_protecoes_vias"].acoes] == [
         (
             "Adicionar extensão (Via 1)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:extensao",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:extensao",
         ),
         (
             "Adicionar proteções (Via 1)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:quantidade_protecoes_intermediarias",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:quantidade_protecoes_intermediarias",
         ),
     ]
 
@@ -686,7 +691,7 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_destaques_setores"].acoes] == [
         (
             "Escolher destaque em Setor Museu",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:destaque",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:destaque",
         ),
     ]
 
@@ -694,7 +699,7 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_descricoes_escaladas"].acoes] == [
         (
             "Adicionar descrição (Via 1)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:descricao",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:descricao",
         ),
     ]
 
@@ -717,7 +722,7 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_conquistadores_datas"].acoes] == [
         (
             "Adicionar conquistadores (Via 1)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:conquistadores",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:conquistadores",
         ),
     ]
 
@@ -725,7 +730,7 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_tipo_parede_exposicao"].acoes] == [
         (
             "Definir tipo de parede (Via 1)",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:tipo_parede",
+            "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:tipo_parede",
         ),
     ]
 
@@ -745,19 +750,19 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
     ]
     assert t_e2["etapa2_videos_betas"].pontos_maximos == 100
 
-    # 3.6 Associação/Pix (1 pico -> omite nome do pico)
+    # 3.5 Associação/Pix na raiz do croqui
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_associacao_pix"].acoes] == [
         (
             "Adicionar associação",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:nome_associacao",
+            "page:dados/node:root/node:Croqui/campo:nome_associacao",
         ),
         (
             "Adicionar chave Pix",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:chave_pix_manutencao",
+            "page:dados/node:root/node:Croqui/campo:chave_pix_manutencao",
         ),
     ]
 
-    # 3.7 Revisão final desmembrada
+    # 3.6 Revisão final desmembrada
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_revisao_final"].acoes] == [
         (
             "Marcar revisão manual",
@@ -769,42 +774,30 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
         ),
     ]
 
-    # Agora adiciona um 2º pico e mapa no 1º pico/setor para validar sufixo (<Nome do Pico>) e Mapear setores/escaladas
-    croqui.picos.add(nome="Serra do Cipó")
-    pico.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mg.webp")
+    # Adiciona mapa geral e mapa no setor para validar transição das ações para page:mapas
+    (tmp_path / "betas_pendentes.binarypb").unlink()
+    croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mg.webp")
     setor.mapas.add(caminho_imagem_mapa="imagens/ms.webp")
 
-    res_multi = avaliar_nota_qualidade_croqui(croqui)
-    t_e1_m = {t.id_tarefa: t for t in res_multi.etapas[0].tarefas}
-    t_e2_m = {t.id_tarefa: t for t in res_multi.etapas[1].tarefas}
-    t_e3_m = {t.id_tarefa: t for t in res_multi.etapas[2].tarefas}
+    res_com_mapas = avaliar_nota_qualidade_croqui(croqui, croqui_path=tmp_path)
+    t_e1_m = {t.id_tarefa: t for t in res_com_mapas.etapas[0].tarefas}
+    t_e2_m = {t.id_tarefa: t for t in res_com_mapas.etapas[1].tarefas}
 
-    assert t_e1_m["etapa1_localizacao_picos"].acoes[0].rotulo == (
-        "Adicionar localização (Gruta da Lapinha)"
-    )
-    assert t_e1_m["etapa1_localizacao_picos"].acoes[1].rotulo == (
-        "Adicionar link Google Maps (Gruta da Lapinha)"
-    )
-    assert t_e1_m["etapa1_instrucoes_acesso"].acoes[0].rotulo == (
-        "Adicionar instruções de acesso (Gruta da Lapinha)"
-    )
-    assert t_e1_m["etapa1_mapa_geral"].acoes[0].rotulo == (
-        "Mapear setores no Mapa Geral (Gruta da Lapinha)"
-    )
-    assert t_e1_m["etapa1_escaladas_no_mapa"].acoes[0].rotulo == ("Mapear escaladas em Setor Museu")
-    assert t_e2_m["etapa2_coordenadas_setores"].acoes[0].rotulo == (
-        "Adicionar estacionamento (Gruta da Lapinha)"
-    )
-    assert t_e2_m["etapa2_trilhas_aproximacao"].acoes[0].rotulo == (
-        "Conectar trilhas na navegação (Gruta da Lapinha)"
+    assert [(a.rotulo, a.uri_contexto) for a in t_e1_m["etapa1_mapa_geral"].acoes] == [
+        (
+            "Mapear setores no Mapa Geral",
+            "page:mapas/node:root/node:Croqui/node:mapas_gerais/expando:mapas/item:0",
+        )
+    ]
+    assert t_e1_m["etapa1_escaladas_no_mapa"].acoes[0].rotulo == "Mapear escaladas em Setor Museu"
+    assert (
+        t_e1_m["etapa1_escaladas_no_mapa"].acoes[0].uri_contexto
+        == "page:mapas/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:mapas/item:0"
     )
     assert t_e2_m["etapa2_videos_betas"].acoes[0].rotulo == "Adicionar vídeo de beta"
-    assert t_e3_m["etapa3_associacao_pix"].acoes[0].rotulo == (
-        "Adicionar associação (Gruta da Lapinha)"
-    )
 
     # Quando há conflito de waypoint aberto na malha conectada, etapa2_trilhas_aproximacao fica pendente
-    nav_conf = pico.mapa_navegacao.conteudo
+    nav_conf = croqui.mapa_navegacao.conteudo
     e_c = nav_conf.estacionamentos.add(nome="Est")
     e_c.localizacao.latitude, e_c.localizacao.longitude = -195000000, -435000000
     d_c1 = nav_conf.destinos.add(alvo_uid="uid_setor_1")
@@ -820,7 +813,9 @@ def test_acoes_diretas_desmembradas_por_campo_e_omissao_nome_pico_unico(
     res_conf = avaliar_nota_qualidade_croqui(croqui)
     t_tr_conf = {t.id_tarefa: t for t in res_conf.etapas[1].tarefas}["etapa2_trilhas_aproximacao"]
     assert t_tr_conf.concluida is False
-    assert any("Resolver conflitos de waypoints" in a.rotulo for a in t_tr_conf.acoes)
+    assert [(a.rotulo, a.uri_contexto) for a in t_tr_conf.acoes] == [
+        ("Resolver conflitos de waypoints", "page:navegacao")
+    ]
 
 
 def test_etapa2_videos_betas_detecta_pendencias_em_curadoria_betas_e_vale_100_pontos() -> None:
@@ -831,7 +826,7 @@ def test_etapa2_videos_betas_detecta_pendencias_em_curadoria_betas_e_vale_100_po
     e ao concluir a curadoria (restando apenas betas aprovados e rejeitados), concede 100 pontos.
     """
     croqui = _criar_croqui_etapa1_completa_setor_unico()
-    esc = croqui.picos[0].setores_ou_grupos[0].setor.conteudo.escaladas[0]
+    esc = croqui.setores_ou_grupos[0].setor.conteudo.escaladas[0]
     esc.betas.add(
         url="https://youtube.com/watch?v=aprovado",
         titulo="Beta Aprovado",
@@ -866,17 +861,17 @@ def test_etapa2_videos_betas_detecta_pendencias_em_curadoria_betas_e_vale_100_po
 
 def test_malha_estrada_versao_antiga_concede_700_pontos_e_exibe_acao_atualizar() -> None:
     """
-    Dado um croqui onde o pico possui malha_estrada sincronizada com duracao_minutos válida,
-    porém com versao < 2 (ex: 0 ou 1), quando avaliado, então etapa1_malha_estrada_picos
+    Dado um croqui que possui malha_estrada sincronizada com duracao_minutos válida,
+    porém com versao < VERSAO_ATUAL_MALHA_ESTRADA, quando avaliado, então etapa1_malha_estrada_croqui
     concede 700 de 1000 pontos, fica com concluida=False (bloqueando pronto_para_publicar)
     e emite a ação 'Atualizar mapa de pontos'.
     """
     croqui = _criar_croqui_etapa1_completa_setor_unico()
-    croqui.picos[0].malha_estrada.conteudo.versao = 1
+    croqui.malha_estrada.conteudo.versao = 1
 
     resultado = avaliar_nota_qualidade_croqui(croqui)
     tarefas_e1 = {t.id_tarefa: t for t in resultado.etapas[0].tarefas}
-    t_malha = tarefas_e1["etapa1_malha_estrada_picos"]
+    t_malha = tarefas_e1["etapa1_malha_estrada_croqui"]
 
     assert t_malha.pontos_obtidos == 700
     assert t_malha.pontos_maximos == 1000
@@ -888,15 +883,15 @@ def test_malha_estrada_versao_antiga_concede_700_pontos_e_exibe_acao_atualizar()
     assert [(a.rotulo, a.uri_contexto) for a in t_malha.acoes] == [
         (
             "Atualizar mapa de pontos",
-            "page:dados/node:root/node:Croqui/expando:picos/item:0/campo:malha_estrada",
+            "page:dados/node:root/node:Croqui/campo:malha_estrada",
         )
     ]
 
     # Quando atualizado para VERSAO_ATUAL_MALHA_ESTRADA, passa a conceder 1000 pontos e conclui a Etapa 1
-    croqui.picos[0].malha_estrada.conteudo.versao = VERSAO_ATUAL_MALHA_ESTRADA
+    croqui.malha_estrada.conteudo.versao = VERSAO_ATUAL_MALHA_ESTRADA
     resultado_atual = avaliar_nota_qualidade_croqui(croqui)
     t_malha_atual = {t.id_tarefa: t for t in resultado_atual.etapas[0].tarefas}[
-        "etapa1_malha_estrada_picos"
+        "etapa1_malha_estrada_croqui"
     ]
     assert t_malha_atual.pontos_obtidos == 1000
     assert t_malha_atual.concluida is True
