@@ -1,5 +1,32 @@
-versao_catalogo: 6da86e8bb04b2073
+versao_catalogo: 88e55a8d74f45e6d
 croquis:
+- id: br_go_caldas_novas_atlantida
+  croqui_uid: nLi2reFD2tK41e
+  nome: Atlântida
+  resumo: Pico de escalada esportiva e tradicional localizado em propriedade privada
+    em Caldas Novas (GO), às margens da Represa de Corumbá. Conta com 50 vias distribuídas
+    nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a
+    e projetos.
+  cidade: Caldas Novas
+  estado: GO
+  descricao: Pico de escalada esportiva e tradicional localizado em propriedade privada
+    em Caldas Novas (GO), às margens da Represa de Corumbá. Conta com 50 vias distribuídas
+    nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a
+    e projetos.
+  caminho_relativo: br_go_caldas_novas_atlantida/compilado.binarypb
+  checksum_sha256_croqui: b66accff1de56241f67ca1bbaaa77276ba39f1c4ca92cc56308ef3a72c724877
+  checksum_sha256_thumbnail: 68d6bba953c72bfb2e0f238fba10cf6e30a6687f9ef8cd325a532390f0dd9bf1
+  timestamp_update: '2026-12-12T19:37:22Z'
+  precomputados:
+    total_escaladas: 50
+    total_setores: 4
+    total_grupos: 0
+    nota_qualidade: 7225
+    total_esportivas: 47
+    tamanho_download_bytes: 6692605
+  localizacao:
+    latitude: -177097617
+    longitude: -484926283
 - id: br_mg_araxa_bocaina_boulders
   croqui_uid: oyCb72FtUENKNi
   nome: Guia de Boulders - Bocaina Park
