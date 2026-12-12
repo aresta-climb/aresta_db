@@ -9,6 +9,7 @@ utilizando repositórios Git reais em `tmp_path` e `ClienteGhIntegradorFake`.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -372,6 +373,151 @@ def test_sincronizar_branch_com_base_retorna_erro_em_conflito_real(tmp_path: Pat
         capture_output=True,
     )
     assert sincronizar_branch_com_base("main", dir_clone) == 1
+
+
+def test_sincronizar_branch_com_base_atualiza_submodulos_apos_merge(tmp_path: Path) -> None:
+    """
+    Dado um PR de croqui aberto antes de um avanço do submódulo `aresta_api` na `main`,
+    quando `sincronizar_branch_com_base` mescla `origin/main`,
+    então atualiza a árvore de trabalho do submódulo no disco (`git submodule update --init --recursive`)
+    para que os bindings gerados reflitam o ponteiro da `main`.
+    """
+    env_git = {**os.environ, "GIT_ALLOW_PROTOCOL": "file"}
+    dir_sub_bare = tmp_path / "aresta_api_origin.git"
+    subprocess.run(
+        ["git", "init", "--bare", "-b", "main", str(dir_sub_bare)],
+        check=True,
+        capture_output=True,
+    )
+    dir_sub_work = tmp_path / "aresta_api_work"
+    subprocess.run(
+        ["git", "clone", str(dir_sub_bare), str(dir_sub_work)],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(["git", "config", "user.name", "Sub Bot"], cwd=dir_sub_work, check=True)
+    subprocess.run(["git", "config", "user.email", "sub@aresta.com"], cwd=dir_sub_work, check=True)
+    (dir_sub_work / "versao_proto.py").write_text("VERSAO = 'v_antiga'\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_sub_work, check=True)
+    subprocess.run(
+        ["git", "commit", "-m", "chore: proto v_antiga"],
+        cwd=dir_sub_work,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "-u", "origin", "main"],
+        cwd=dir_sub_work,
+        check=True,
+        capture_output=True,
+    )
+
+    _, dir_clone = _criar_par_repositorios_git(tmp_path)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "protocol.file.allow=always",
+            "submodule",
+            "add",
+            str(dir_sub_bare),
+            "aresta_api",
+        ],
+        cwd=dir_clone,
+        env=env_git,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "chore: add submodule"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    # Branch do PR criada com o submódulo na versão antiga
+    subprocess.run(
+        ["git", "checkout", "-b", "pr-croqui-antigo"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    (dir_clone / "database" / "croqui_novo" / "croqui.yaml").parent.mkdir(
+        parents=True, exist_ok=True
+    )
+    (dir_clone / "database" / "croqui_novo" / "croqui.yaml").write_text(
+        "id: croqui_novo\n", encoding="utf-8"
+    )
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: novo croqui"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+
+    # Enquanto isso, aresta_api avança e a main de aresta_db atualiza o ponteiro do submódulo
+    (dir_sub_work / "versao_proto.py").write_text("VERSAO = 'v_unificada'\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_sub_work, check=True)
+    subprocess.run(
+        ["git", "commit", "-m", "feat: proto unificado"],
+        cwd=dir_sub_work,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_sub_work, check=True, capture_output=True
+    )
+
+    subprocess.run(["git", "checkout", "main"], cwd=dir_clone, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", "aresta_api", "pull", "origin", "main"],
+        cwd=dir_clone,
+        env=env_git,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(["git", "add", "aresta_api"], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "chore: bump aresta_api"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    # Checkout de volta na branch do PR (com submódulo antigo no disco)
+    subprocess.run(
+        ["git", "checkout", "pr-croqui-antigo"], cwd=dir_clone, check=True, capture_output=True
+    )
+    subprocess.run(
+        ["git", "-c", "protocol.file.allow=always", "submodule", "update", "--init", "--recursive"],
+        cwd=dir_clone,
+        env=env_git,
+        check=True,
+        capture_output=True,
+    )
+    assert "v_antiga" in (dir_clone / "aresta_api" / "versao_proto.py").read_text(encoding="utf-8")
+
+    # Ao sincronizar com origin/main, o submódulo em disco DEVE avançar para v_unificada
+    antigo_allow = os.environ.get("GIT_ALLOW_PROTOCOL")
+    os.environ["GIT_ALLOW_PROTOCOL"] = "file"
+    try:
+        assert sincronizar_branch_com_base("main", dir_clone) == 0
+    finally:
+        if antigo_allow is None:
+            os.environ.pop("GIT_ALLOW_PROTOCOL", None)
+        else:
+            os.environ["GIT_ALLOW_PROTOCOL"] = antigo_allow
+
+    assert "v_unificada" in (dir_clone / "aresta_api" / "versao_proto.py").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_commitar_e_enviar_alteracoes_com_e_sem_mudancas(tmp_path: Path) -> None:

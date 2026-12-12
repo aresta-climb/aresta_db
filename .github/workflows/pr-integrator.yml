@@ -87,6 +87,7 @@ jobs:
             --base-branch "${{ steps.pr-info.outputs.base_branch }}" \
             --app-slug "${{ steps.app-token.outputs.app-slug }}" \
             --repo "${{ github.repository }}"
+          git submodule update --init --recursive
 
       - name: Executar Deploy Generated
         if: steps.changed-files.outputs.any_changed == 'true'
