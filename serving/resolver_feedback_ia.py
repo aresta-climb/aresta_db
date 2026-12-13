@@ -83,7 +83,7 @@ def _obter_token_github_ambiente(
     env: Mapping[str, str],
     repositorio: str,
 ) -> str:  # pragma: no cover
-    """Usa `GH_TOKEN` se presente ou emite token downscoped do `Aresta Climb Bot` via `aresta_api`."""
+    """Usa `GH_TOKEN` se presente ou emite token downscoped do `Aresta Climb Triagem` via `aresta_api`."""
     token_existente = env.get("GH_TOKEN", "").strip()
     if token_existente:
         return token_existente

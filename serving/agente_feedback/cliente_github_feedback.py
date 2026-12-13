@@ -4,7 +4,7 @@
 """
 Cliente HTTP para interação com a API REST do GitHub no fluxo de resolução de feedbacks,
 incluindo leitura de Issues/PRs, fila priorizada de croquis, labels `ia:*`, identidade
-do `Aresta Climb Bot`, criação/busca de PRs, comentários e download de anexos.
+do `Aresta Climb Triagem`, criação/busca de PRs, comentários e download de anexos.
 """
 
 from __future__ import annotations
@@ -211,7 +211,7 @@ class ClienteGithubFeedback:
         return selecionar_fila_croquis(self._cliente_triagem, self._repositorio, limite=limite)
 
     def obter_identidade_git_bot(self) -> tuple[str, str]:
-        """Retorna `(user.name, user.email)` oficiais do `aresta-climb-bot[bot]`."""
+        """Retorna `(user.name, user.email)` oficiais do `aresta-climb-triagem[bot]`."""
         return self._cliente_triagem.obter_identidade_git_bot()
 
     def baixar_imagem_anexo(self, url: str) -> tuple[bytes, str] | None:

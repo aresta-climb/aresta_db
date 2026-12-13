@@ -102,7 +102,7 @@ class ClienteGithubFeedbackFake:
         return list(self._pendentes_croqui[:limite])
 
     def obter_identidade_git_bot(self) -> tuple[str, str]:
-        """Retorna identidade determinística do `aresta-climb-bot[bot]`."""
+        """Retorna identidade determinística do `aresta-climb-triagem[bot]`."""
         return NOME_BOT_ARESTA, f"999999+{NOME_BOT_ARESTA}@users.noreply.github.com"
 
     def baixar_imagem_anexo(self, url: str) -> tuple[bytes, str] | None:
