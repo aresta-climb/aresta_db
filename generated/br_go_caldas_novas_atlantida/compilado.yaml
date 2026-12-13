@@ -11,7 +11,7 @@ localizacao:
   latitude: -177097617
   longitude: -484926283
 url_google_maps: https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9
-caminho_thumbnail: imagens/capa_p0_i0.webp
+caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
 botoes:
 - uid: c16CAmwxAytnR5
@@ -88,6 +88,7 @@ setores_ou_grupos:
     conteudo:
       uid: 9V7EwRlJ4q1JnZ
       nome: Setor Maré Alta
+      caminho_imagem_capa: imagens/capa_setor_mare_alta.webp
       escaladas:
       - uid: YEfj4iGx8DO5YJ
         via_esportiva:
@@ -495,6 +496,7 @@ setores_ou_grupos:
     conteudo:
       uid: OpMpOaLK1GsWDO
       nome: Setor Tsunami
+      caminho_imagem_capa: imagens/capa_setor_tsunami.webp
       escaladas:
       - uid: R0GPhMOwhWWlmu
         via_esportiva:
@@ -990,6 +992,7 @@ setores_ou_grupos:
     conteudo:
       uid: 4oSNV9U8ytxwi6
       nome: Setor Maré Baixa
+      caminho_imagem_capa: imagens/capa_setor_mare_baixa.webp
       escaladas:
       - uid: ke5d5eXjSwpNbk
         via_esportiva:
@@ -1242,6 +1245,7 @@ setores_ou_grupos:
     conteudo:
       uid: DtCwmMZ1V1RF9q
       nome: Setor Ilhas
+      caminho_imagem_capa: imagens/capa_setor_ilhas.webp
       escaladas:
       - uid: ra4HDjKk7Oepd1
         via_esportiva:
@@ -3442,8 +3446,14 @@ precomputados:
   total_setores: 4
   total_esportivas: 47
 arquivos_externos:
-- caminho: imagens/capa_p0_i0.webp
-  checksum_sha256: 6350ed780a50780b2dbb487e7f83ee1095ecf16524008874e8887110ab8d403b
+- caminho: imagens/capa_setor_ilhas.webp
+  checksum_sha256: b46cb288bfba2003d0a2195fa333114393afa37e0b28247b85326d090a8fdd82
+- caminho: imagens/capa_setor_mare_alta.webp
+  checksum_sha256: 46e1b8f8b4fe15658006bdbc076e301ef80b3027b633958b509ed9a5cff3b335
+- caminho: imagens/capa_setor_mare_baixa.webp
+  checksum_sha256: c73a2a6d51898eff98ba2d81ef5c26971518b17f2494bf2aa1b9ea00665925c3
+- caminho: imagens/capa_setor_tsunami.webp
+  checksum_sha256: bad11a72213aff98b8741abb86084ca5720083632089580825e97678a8cbed3d
 - caminho: imagens/mapas_gerais_p0_i0.webp
   checksum_sha256: b906978cf7434a7893f52de45d9fd42cf9c94dec62f56f864e4cab1c09a1470c
 - caminho: imagens/mapas_gerais_p0_i1.webp
@@ -3470,6 +3480,8 @@ arquivos_externos:
   checksum_sha256: 9f0b0b356dd503fd461fea6e64d341906d2eeb2bcc788a311572a1bdba4875a2
 - caminho: imagens/setor_tsunami_p1_i0.webp
   checksum_sha256: 5e50ca673395a4039cf88cd6cd46a57b8dbc2e899bebff356fe2e09d0298b876
+- caminho: imagens/thumbnail.webp
+  checksum_sha256: afdc1d8d2ee7b0ef8a0359e2d203033a3c5f32611936d39ffd28d1a09d006d45
 descricao: Pico de escalada esportiva e tradicional localizado em propriedade privada
   em Caldas Novas (GO), às margens da Represa de Corumbá. Conta com 50 vias distribuídas
   nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a e
@@ -3488,6 +3500,7 @@ picos:
       conteudo:
         uid: 9V7EwRlJ4q1JnZ
         nome: Setor Maré Alta
+        caminho_imagem_capa: imagens/capa_setor_mare_alta.webp
         escaladas:
         - uid: YEfj4iGx8DO5YJ
           via_esportiva:
@@ -3895,6 +3908,7 @@ picos:
       conteudo:
         uid: OpMpOaLK1GsWDO
         nome: Setor Tsunami
+        caminho_imagem_capa: imagens/capa_setor_tsunami.webp
         escaladas:
         - uid: R0GPhMOwhWWlmu
           via_esportiva:
@@ -4390,6 +4404,7 @@ picos:
       conteudo:
         uid: 4oSNV9U8ytxwi6
         nome: Setor Maré Baixa
+        caminho_imagem_capa: imagens/capa_setor_mare_baixa.webp
         escaladas:
         - uid: ke5d5eXjSwpNbk
           via_esportiva:
@@ -4642,6 +4657,7 @@ picos:
       conteudo:
         uid: DtCwmMZ1V1RF9q
         nome: Setor Ilhas
+        caminho_imagem_capa: imagens/capa_setor_ilhas.webp
         escaladas:
         - uid: ra4HDjKk7Oepd1
           via_esportiva:

@@ -3,6 +3,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: 9V7EwRlJ4q1JnZ
 nome: Setor Maré Alta
+caminho_imagem_capa: imagens/capa_setor_mare_alta.webp
 escaladas:
 - uid: YEfj4iGx8DO5YJ
   via_esportiva:
