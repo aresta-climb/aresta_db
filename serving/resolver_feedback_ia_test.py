@@ -2,23 +2,21 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Testes comportamentais e de integração para `serving/resolver_feedback_ia.py`,
-validando `git add -A` restrito à pasta do croqui (edição, adição e deleção de `.md`)
-e execução ponta a ponta via CLI com `SessaoEditorHeadless`.
+Testes comportamentais e de integração para a CLI determinística `serving/resolver_feedback_ia.py`:
+`listar-pendentes`, `preparar-contexto`, `validar-e-publicar`, `marcar-aguardando-humano`
+e `executar_commit_e_push_git` com DCO (`-s`) e escopo restrito a `database/<croqui_id>/`.
 """
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
+import pytest
 from PIL import Image
 
-from serving.agente_feedback.cliente_gemini_feedback import (
-    NOME_FERRAMENTA_FINALIZAR,
-    ChamadaFerramentaAgente,
-)
-from serving.agente_feedback.cliente_gemini_feedback_fake import ClienteGeminiFeedbackFake
+from aresta_api.src.triagem_github_bot import ItemFilaTriagem
 from serving.agente_feedback.cliente_github_feedback import DadosIssueOuPr
 from serving.agente_feedback.cliente_github_feedback_fake import ClienteGithubFeedbackFake
 from serving.resolver_feedback_ia import executar_cli, executar_commit_e_push_git
@@ -27,7 +25,7 @@ from serving.resolver_feedback_ia import executar_cli, executar_commit_e_push_gi
 def _criar_croqui_compilavel(pasta_db: Path) -> Path:
     pasta_croqui = pasta_db / "br_mg_teste"
     (pasta_croqui / "imagens").mkdir(parents=True, exist_ok=True)
-    Image.new("RGB", (100, 100), color=(30, 50, 70)).save(
+    Image.new("RGB", (80, 80), color=(30, 50, 70)).save(
         pasta_croqui / "imagens" / "capa.webp", format="WEBP"
     )
     (pasta_croqui / "croqui.yaml").write_text(
@@ -72,10 +70,10 @@ def test_executa_commit_assinado_e_push_capturando_novos_e_removidos_sem_tocar_f
     tmp_path: Path,
 ) -> None:
     remoto = tmp_path / "remoto.git"
-    subprocess.run(["git", "init", "--bare", str(remoto)], check=True)
+    subprocess.run(["git", "init", "--bare", str(remoto)], check=True, capture_output=True)
 
     clone = tmp_path / "clone"
-    subprocess.run(["git", "clone", str(remoto), str(clone)], check=True)
+    subprocess.run(["git", "clone", str(remoto), str(clone)], check=True, capture_output=True)
     subprocess.run(["git", "config", "user.name", "Aresta Bot"], cwd=clone, check=True)
     subprocess.run(["git", "config", "user.email", "bot@arestaclimb.com"], cwd=clone, check=True)
 
@@ -86,9 +84,8 @@ def test_executa_commit_assinado_e_push_capturando_novos_e_removidos_sem_tocar_f
     arq_fora = clone / "README.md"
     arq_fora.write_text("original", encoding="utf-8")
     subprocess.run(["git", "add", "."], cwd=clone, check=True)
-    subprocess.run(["git", "commit", "-m", "init"], cwd=clone, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=clone, check=True, capture_output=True)
 
-    # Deleta antigo.md, cria setor_novo.md e suja README.md fora de database/br_mg_teste
     arq_antigo.unlink()
     (pasta_croqui / "setor_novo.md").write_text("novo setor", encoding="utf-8")
     arq_fora.write_text("sujo fora do escopo", encoding="utf-8")
@@ -112,89 +109,155 @@ def test_executa_commit_assinado_e_push_capturando_novos_e_removidos_sem_tocar_f
     assert "README.md" not in arquivos_commit
 
 
-def test_executa_cli_ponta_a_ponta_com_sessao_headless_link_action_e_codigo_saida_falha(
+def test_executar_cli_ponta_a_ponta_todos_os_subcomandos_deterministicos(
     tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    pasta_db = tmp_path / "database"
-    pasta_croqui = _criar_croqui_compilavel(pasta_db)
+    """Exercita `listar-pendentes`, `preparar-contexto`, `validar-e-publicar` e `marcar-aguardando-humano`."""
+    repo_dir = tmp_path / "repo"
+    repo_dir.mkdir()
+    subprocess.run(["git", "init"], cwd=repo_dir, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Teste"], cwd=repo_dir, check=True)
+    subprocess.run(["git", "config", "user.email", "t@example.com"], cwd=repo_dir, check=True)
 
-    github_fake = ClienteGithubFeedbackFake()
-    github_fake.registrar_issue_ou_pr(
-        DadosIssueOuPr(
-            numero=7,
-            titulo="[Croqui | br_mg_teste] Grau Excalibur",
-            corpo="- **Pico / Croqui:** `br_mg_teste`\n- **Árvore de Navegação:** `Setor (Setor A)`\n## Descrição\nGrau é 7b",
-            labels=["feedback:croqui"],
-            eh_pull_request=False,
-            branch_head=None,
-        )
-    )
-    github_fake.registrar_issue_ou_pr(
-        DadosIssueOuPr(
-            numero=8,
-            titulo="Sem croqui válido",
-            corpo="Relato sem croqui_id",
-            labels=["feedback:croqui"],
-            eh_pull_request=False,
-            branch_head=None,
-        )
-    )
-    gemini_fake = ClienteGeminiFeedbackFake(
-        turnos_programados=[
-            [
-                ChamadaFerramentaAgente(
-                    "aresta_alterar_campo",
-                    {"alvo": "0u3XfCe434ygyF", "campo": "dificuldade", "valor": "BR_7B"},
-                ),
-                ChamadaFerramentaAgente(
-                    NOME_FERRAMENTA_FINALIZAR,
-                    {
-                        "acao": "abrir_pr",
-                        "titulo_pr": "fix(br_mg_teste): muda grau para 7b",
-                        "resumo_mudanca": "Grau atualizado para BR_7B.",
-                    },
-                ),
-            ]
+    pasta_db = repo_dir / "database"
+    pasta_croqui = _criar_croqui_compilavel(pasta_db)
+    subprocess.run(["git", "add", "."], cwd=repo_dir, check=True)
+    subprocess.run(["git", "commit", "-m", "base"], cwd=repo_dir, check=True, capture_output=True)
+
+    fake_gh = ClienteGithubFeedbackFake()
+    fake_gh.registrar_pendentes_croqui(
+        [
+            ItemFilaTriagem(
+                repositorio="aresta-climb/aresta_db",
+                numero=88,
+                titulo="[Croqui | br_mg_teste] Grau",
+                url_html="https://github.com/aresta-climb/aresta_db/issues/88",
+                eh_pull_request=False,
+                motivo_entrada="feedback_croqui",
+                prioridade_ordenacao=1,
+                instrucao_ai_fix=None,
+                labels=("feedback:croqui",),
+            )
         ]
     )
+    fake_gh.registrar_issue_ou_pr(
+        DadosIssueOuPr(
+            numero=88,
+            titulo="[Croqui | br_mg_teste] Grau",
+            corpo="## Descrição\nExcalibur é 8a",
+            labels=["feedback:croqui"],
+            eh_pull_request=False,
+            branch_head=None,
+        )
+    )
 
-    ambiente_actions = {
-        "GITHUB_SERVER_URL": "https://github.com",
-        "GITHUB_REPOSITORY": "aresta-climb/aresta_db",
-        "GITHUB_RUN_ID": "46084467316",
-    }
-    codigo_saida = executar_cli(
-        argv=[
-            "--numero-alvo",
-            "7",
+    # 1. listar-pendentes
+    rc_lista = executar_cli(
+        ["--diretorio-database", str(pasta_db), "listar-pendentes", "--limite", "5"],
+        cliente_github=fake_gh,
+        diretorio_repo=repo_dir,
+    )
+    assert rc_lista == 0
+    dados_lista = json.loads(capsys.readouterr().out)
+    assert [item["numero"] for item in dados_lista["itens"]] == [88]
+
+    # 2. preparar-contexto
+    dir_ctx = tmp_path / "ctx"
+    rc_prep = executar_cli(
+        [
             "--diretorio-database",
             str(pasta_db),
+            "preparar-contexto",
+            "--numero",
+            "88",
+            "--diretorio-saida",
+            str(dir_ctx),
         ],
-        cliente_gemini=gemini_fake,
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-        ambiente=ambiente_actions,
+        cliente_github=fake_gh,
+        diretorio_repo=repo_dir,
     )
+    assert rc_prep == 0
+    dados_prep = json.loads(capsys.readouterr().out)
+    assert dados_prep["status"] == "pronto"
+    assert dados_prep["croqui_id"] == "br_mg_teste"
 
-    assert codigo_saida == 0
-    comentario_sucesso = github_fake.comentarios_publicados[-1][1]
-    assert "Pull Request #100" in comentario_sucesso
-    assert (
-        "https://github.com/aresta-climb/aresta_db/actions/runs/46084467316" in comentario_sucesso
+    # 3. validar-e-publicar extraindo base automaticamente de HEAD do Git real
+    setor_md = pasta_croqui / "setor_a.md"
+    setor_md.write_text(
+        setor_md.read_text(encoding="utf-8").replace("BR_7C", "BR_8A"),
+        encoding="utf-8",
     )
-    assert "BR_7B" in (pasta_croqui / "setor_a.md").read_text(encoding="utf-8")
-
-    # Quando falha (croqui_nao_identificado ou falha_validacao), retorna código de saída 1 e inclui link da Action!
-    codigo_falha = executar_cli(
-        argv=[
-            "--numero-alvo",
-            "8",
+    commits_feitos: list[str] = []
+    rc_pub = executar_cli(
+        [
             "--diretorio-database",
             str(pasta_db),
+            "validar-e-publicar",
+            "--numero",
+            "88",
+            "--croqui-id",
+            "br_mg_teste",
+            "--titulo-pr",
+            "fix(br_mg_teste): corrige grau",
+            "--resumo",
+            "Atualizado para 8a.",
         ],
-        cliente_gemini=gemini_fake,
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-        ambiente={},
+        cliente_github=fake_gh,
+        executor_git=lambda branch, _msg, _pasta: commits_feitos.append(branch),
+        diretorio_repo=repo_dir,
     )
-    assert codigo_falha == 1
+    assert rc_pub == 0
+    dados_pub = json.loads(capsys.readouterr().out)
+    assert dados_pub["status"] == "pr_criada"
+    assert commits_feitos == ["ai-fix/issue-88"]
+
+    # 4. validar-e-publicar com erro de validação -> código de saída 1
+    setor_md.write_text(
+        setor_md.read_text(encoding="utf-8").replace("BR_8A", "GRAU_INVALIDO"),
+        encoding="utf-8",
+    )
+    rc_err = executar_cli(
+        [
+            "--diretorio-database",
+            str(pasta_db),
+            "validar-e-publicar",
+            "--numero",
+            "88",
+            "--croqui-id",
+            "br_mg_teste",
+            "--titulo-pr",
+            "fix",
+            "--resumo",
+            "inválido",
+            "--diretorio-base-referencia",
+            dados_prep["diretorio_base_referencia"],
+        ],
+        cliente_github=fake_gh,
+        executor_git=lambda _b, _m, _p: None,
+        diretorio_repo=repo_dir,
+    )
+    assert rc_err == 1
+    assert json.loads(capsys.readouterr().out)["status"] == "falha_validacao"
+
+    # 5. marcar-aguardando-humano
+    rc_hum = executar_cli(
+        [
+            "--diretorio-database",
+            str(pasta_db),
+            "marcar-aguardando-humano",
+            "--numero",
+            "88",
+            "--motivo",
+            "Ambiguidade na via citada.",
+            "--croqui-id",
+            "br_mg_teste",
+            "--diretorio-base-referencia",
+            dados_prep["diretorio_base_referencia"],
+        ],
+        cliente_github=fake_gh,
+        diretorio_repo=repo_dir,
+    )
+    assert rc_hum == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "aguardando_humano"
+    assert fake_gh.labels_estado_por_issue[88] == "ia:aguardando-humano"

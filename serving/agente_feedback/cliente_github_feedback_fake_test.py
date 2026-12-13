@@ -4,13 +4,14 @@
 """
 Testes para a biblioteca test-only `ClienteGithubFeedbackFake`, validando
 o cumprimento do contrato de consulta de Issues/PRs, criação de PRs,
-comentários e download de anexos em memória.
+comentários, download de anexos, fila priorizada de croquis e labels `ia:*`.
 """
 
 from __future__ import annotations
 
 import pytest
 
+from aresta_api.src.triagem_github_bot import NOME_BOT_ARESTA, ItemFilaTriagem
 from serving.agente_feedback.cliente_github_feedback import (
     DadosIssueOuPr,
     ErroComunicacaoGithub,
@@ -18,7 +19,7 @@ from serving.agente_feedback.cliente_github_feedback import (
 from serving.agente_feedback.cliente_github_feedback_fake import ClienteGithubFeedbackFake
 
 
-def test_fake_gerencia_issues_prs_comentarios_e_anexos_em_memoria() -> None:
+def test_fake_gerencia_issues_prs_comentarios_labels_fila_e_anexos_em_memoria() -> None:
     fake = ClienteGithubFeedbackFake()
     fake.registrar_issue_ou_pr(
         DadosIssueOuPr(
@@ -34,10 +35,24 @@ def test_fake_gerencia_issues_prs_comentarios_e_anexos_em_memoria() -> None:
     fake.registrar_anexo(
         "https://feedback.arestaclimb.com/anexos/1/screenshot.webp", b"img_bytes", "image/webp"
     )
+    item_fila = ItemFilaTriagem(
+        repositorio="aresta-climb/aresta_db",
+        numero=42,
+        titulo="[Croqui | br_mg_araxa] Ajuste",
+        url_html="https://github.com/aresta-climb/aresta_db/issues/42",
+        eh_pull_request=False,
+        motivo_entrada="feedback_croqui",
+        prioridade_ordenacao=1,
+        instrucao_ai_fix=None,
+        labels=("feedback:croqui",),
+    )
+    fake.registrar_pendentes_croqui([item_fila])
 
     issue = fake.obter_issue_ou_pr(42)
     assert issue.numero == 42
     assert issue.eh_pull_request is False
+    assert fake.listar_pendentes_croqui(limite=5) == [item_fila]
+    assert fake.listar_pendentes_croqui(limite=0) == []
 
     assert fake.obter_arquivos_modificados_pr(99) == ["database/br_mg_araxa/setor_a.md"]
     assert fake.buscar_pr_aberta_por_branch("ai-fix/issue-42") is None
@@ -45,7 +60,7 @@ def test_fake_gerencia_issues_prs_comentarios_e_anexos_em_memoria() -> None:
     pr_criada = fake.criar_pull_request(
         branch_head="ai-fix/issue-42",
         titulo="fix: corrige grau",
-        corpo="Closes #42",
+        corpo="Fixes #42",
     )
     assert pr_criada.numero == 100
     assert fake.buscar_pr_aberta_por_branch("ai-fix/issue-42") == pr_criada
@@ -53,16 +68,30 @@ def test_fake_gerencia_issues_prs_comentarios_e_anexos_em_memoria() -> None:
     fake.publicar_comentario(42, "PR aberta com sucesso!")
     assert fake.comentarios_publicados == [(42, "PR aberta com sucesso!")]
 
+    fake.aplicar_label_estado_ia(42, "ia:aguardando-humano")
+    fake.aplicar_label_estado_ia(42, "ia:pr-aberta")
+    assert fake.labels_estado_por_issue[42] == "ia:pr-aberta"
+    assert fake.obter_identidade_git_bot() == (
+        NOME_BOT_ARESTA,
+        f"999999+{NOME_BOT_ARESTA}@users.noreply.github.com",
+    )
+
     anexo = fake.baixar_imagem_anexo("https://feedback.arestaclimb.com/anexos/1/screenshot.webp")
     assert anexo == (b"img_bytes", "image/webp")
     assert fake.baixar_imagem_anexo("https://nao.existe/foto.webp") is None
 
 
-def test_fake_simula_erros_deterministicos() -> None:
-    fake = ClienteGithubFeedbackFake(erro_simulado="Falha de permissão 403")
+def test_fake_rejeita_label_invalida_e_simula_erros_deterministicos() -> None:
+    fake_ok = ClienteGithubFeedbackFake()
+    with pytest.raises(ValueError, match="Label de estado IA inválida"):
+        fake_ok.aplicar_label_estado_ia(1, "invalida")
 
+    fake = ClienteGithubFeedbackFake(erro_simulado="Falha de permissão 403")
     with pytest.raises(ErroComunicacaoGithub, match="403"):
         fake.obter_issue_ou_pr(1)
-
     with pytest.raises(ErroComunicacaoGithub, match="403"):
         fake.criar_pull_request("branch", "titulo", "corpo")
+    with pytest.raises(ErroComunicacaoGithub, match="403"):
+        fake.listar_pendentes_croqui()
+    with pytest.raises(ErroComunicacaoGithub, match="403"):
+        fake.aplicar_label_estado_ia(1, "ia:pr-aberta")

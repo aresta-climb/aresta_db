@@ -65,10 +65,10 @@ WHERE e.uid = ? AND e.tipo = 'escalada';
 
 👉 **[Leia a Documentação Completa do Catálogo e Delta Sync](./docs/catalogo_sqlite_e_delta_sync.md)** para detalhes sobre o hash determinístico (`versao_catalogo`), sincronização transacional com o Cloudflare D1 e o gateway `catalogo.arestaclimb.com/sync`.
 
-### 🤖 Resolução Automatizada de Feedbacks de Croqui (`Gemini Flash` + `/ai-fix`)
-Issues de feedback de croqui enviadas pelo aplicativo (`feedback:croqui`) são analisadas automaticamente pelo agente multimodal em `serving/agente_feedback/` (usando visão espacial com régua cartesiana graduada nos mapas e validação Protobuf local com autoretry) para propor Pull Requests prontas para revisão. Mantenedores também podem acionar ou refinar alterações comentando `/ai-fix <instruções>` em Issues ou Pull Requests.
+### 🤖 Triagem Automatizada de Feedbacks e Bugs (`Antigravity Remote Agents` + `/ai-fix`)
+Issues de feedback de croqui enviadas pelo aplicativo (`feedback:croqui`) são triadas automaticamente pela Scheduled Automation remota **`triagem-de-feedbacks`** no Google Antigravity (**Gemini 4 Hydrogen**, 4x/dia + disparo imediato via `Run Now` ou `/triagem-de-feedbacks`), utilizando o **Editor Aresta Headless**, a CLI determinística em `serving/resolver_feedback_ia.py` (Hard Jail, SPDX `ODbL-1.0` e Guarda de Mudança Maior) e autenticação downscoped do `Aresta Climb Bot` via `aresta_api`. Mantenedores podem orientar ou forçar ajustes a qualquer momento comentando `/ai-fix <instruções>` em Issues ou Pull Requests.
 
-👉 **[Leia o Guia de Configuração do Google AI Studio e Uso do `/ai-fix`](./docs/guia_configuracao_ai_studio_feedback.md)** para configurar a chave gratuita `GEMINI_API_KEY` (Free Tier) e conhecer o fluxo completo.
+👉 **[Leia o Guia de Configuração das Automações de Triagem no Antigravity](./docs/guia_automacoes_triagem_antigravity.md)** para configurar os Projetos Remotos, as credenciais do `Aresta Climb Bot` e o fluxo completo dos 5 repositórios.
 
 ---
 

@@ -3,8 +3,8 @@
 
 """
 Cliente HTTP para interação com a API REST do GitHub no fluxo de resolução de feedbacks,
-incluindo leitura de Issues/PRs, listagem de arquivos de PR, criação/busca de PRs,
-publicação de comentários e download de imagens de captura de tela.
+incluindo leitura de Issues/PRs, fila priorizada de croquis, labels `ia:*`, identidade
+do `Aresta Climb Bot`, criação/busca de PRs, comentários e download de anexos.
 """
 
 from __future__ import annotations
@@ -15,6 +15,12 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from typing import Any, Protocol
+
+from aresta_api.src.triagem_github_bot import (
+    ClienteGithubTriagemHttp,
+    ItemFilaTriagem,
+    selecionar_fila_croquis,
+)
 
 URL_BASE_GITHUB_API_PADRAO = "https://api.github.com"
 
@@ -63,6 +69,12 @@ class InterfaceClienteGithubFeedback(Protocol):
 
     def publicar_comentario(self, numero_issue_ou_pr: int, corpo_comentario: str) -> None: ...
 
+    def aplicar_label_estado_ia(self, numero_issue_ou_pr: int, label_alvo: str) -> None: ...
+
+    def listar_pendentes_croqui(self, limite: int = 5) -> list[ItemFilaTriagem]: ...
+
+    def obter_identidade_git_bot(self) -> tuple[str, str]: ...
+
     def baixar_imagem_anexo(self, url: str) -> tuple[bytes, str] | None: ...
 
 
@@ -81,6 +93,11 @@ class ClienteGithubFeedback:
         self._dono = repositorio.split("/")[0]
         self._url_base_api = url_base_api.rstrip("/")
         self._timeout = timeout_segundos
+        self._cliente_triagem = ClienteGithubTriagemHttp(
+            token=token,
+            url_base_api=self._url_base_api,
+            timeout_segundos=timeout_segundos,
+        )
 
     def _requisitar_json(
         self,
@@ -93,7 +110,7 @@ class ClienteGithubFeedback:
         cabecalhos = {
             "Authorization": f"Bearer {self._token}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "Aresta-AI-Feedback-Solver",
+            "User-Agent": "Aresta-Climb-Bot-Triagem",
         }
         if dados_bytes is not None:
             cabecalhos["Content-Type"] = "application/json"
@@ -183,9 +200,23 @@ class ClienteGithubFeedback:
             payload={"body": corpo_comentario},
         )
 
+    def aplicar_label_estado_ia(self, numero_issue_ou_pr: int, label_alvo: str) -> None:
+        """Aplica a label de estado `ia:*` substituindo qualquer outra label `ia:*` anterior."""
+        self._cliente_triagem.aplicar_label_estado_ia(
+            self._repositorio, numero_issue_ou_pr, label_alvo
+        )
+
+    def listar_pendentes_croqui(self, limite: int = 5) -> list[ItemFilaTriagem]:
+        """Retorna até `limite` pendências priorizadas para a Automation de croquis."""
+        return selecionar_fila_croquis(self._cliente_triagem, self._repositorio, limite=limite)
+
+    def obter_identidade_git_bot(self) -> tuple[str, str]:
+        """Retorna `(user.name, user.email)` oficiais do `aresta-climb-bot[bot]`."""
+        return self._cliente_triagem.obter_identidade_git_bot()
+
     def baixar_imagem_anexo(self, url: str) -> tuple[bytes, str] | None:
         """Baixa os bytes e o MIME type da captura de tela da Issue; retorna None se falhar."""
-        req = urllib.request.Request(url=url, headers={"User-Agent": "Aresta-AI-Feedback-Solver"})
+        req = urllib.request.Request(url=url, headers={"User-Agent": "Aresta-Climb-Bot-Triagem"})
         try:
             with urllib.request.urlopen(req, timeout=self._timeout) as resp:
                 mime = resp.headers.get_content_type()
