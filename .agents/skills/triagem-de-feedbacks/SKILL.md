@@ -1,6 +1,6 @@
 ---
 name: triagem-de-feedbacks
-description: Processa automaticamente a fila de feedbacks de croqui (feedback:croqui) e comandos /ai-fix no aresta_db via Editor Headless, Hard Jail e Aresta Climb Bot downscoped. Uso exclusivo para feedbacks de croquis.
+description: Processa automaticamente a fila de feedbacks de croqui (feedback:croqui) e comandos /ai-fix no aresta_db via Editor Headless, Hard Jail e Aresta Climb Triagem downscoped. Uso exclusivo para feedbacks de croquis.
 ---
 
 # Triagem de Feedbacks de Croqui (`aresta_db`)
@@ -11,9 +11,9 @@ Esta skill é executada exclusivamente pela Scheduled Automation remota **`triag
 
 ---
 
-## 1. Autenticação Exclusiva via `Aresta Climb Bot` (Downscoping)
+## 1. Autenticação Exclusiva via `Aresta Climb Triagem` (Downscoping)
 
-Antes de qualquer chamada Git/GitHub, emita o *Installation Token* efêmero restrito ao repositório `aresta-climb/aresta_db` e configure a identidade Git DCO (`Signed-off-by`) do `aresta-climb-bot[bot]`:
+Antes de qualquer chamada Git/GitHub, emita o *Installation Token* efêmero restrito ao repositório `aresta-climb/aresta_db` e configure a identidade Git DCO (`Signed-off-by`) do `aresta-climb-triagem[bot]`:
 
 ```bash
 export QT_QPA_PLATFORM=offscreen

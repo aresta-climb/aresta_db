@@ -22,7 +22,7 @@ Seja **direto**: não desperdice passos lendo seções textuais ou mapas não re
    - Chame `aresta_renderizar_mapa(alvo="<uid_setor_ou_grupo>")` para visualizar a grade métrica (`100px`) e os recortes com mira relativa (`-50px` a `+50px`).
    - Ajuste as coordenadas (`aresta_alterar_campo`) ou referências (`aresta_vincular_referencia_mapa`) e salve com `aresta_salvar`.
 4. **Validação Final e Publicação:**
-   - Nunca faça `git commit` ou `gh pr create` manualmente: execute sempre `uv run --no-sync python serving/resolver_feedback_ia.py validar-e-publicar ...` para garantir Hard Jail, SPDX `ODbL-1.0`, compilação Protobuf, Guarda de Mudança Maior, DCO do `aresta-climb-bot[bot]` e label `ia:pr-aberta`.
+   - Nunca faça `git commit` ou `gh pr create` manualmente: execute sempre `uv run --no-sync python serving/resolver_feedback_ia.py validar-e-publicar ...` para garantir Hard Jail, SPDX `ODbL-1.0`, compilação Protobuf, Guarda de Mudança Maior, DCO do `aresta-climb-triagem[bot]` e label `ia:pr-aberta`.
 
 ---
 

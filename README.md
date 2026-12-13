@@ -66,9 +66,9 @@ WHERE e.uid = ? AND e.tipo = 'escalada';
 👉 **[Leia a Documentação Completa do Catálogo e Delta Sync](./docs/catalogo_sqlite_e_delta_sync.md)** para detalhes sobre o hash determinístico (`versao_catalogo`), sincronização transacional com o Cloudflare D1 e o gateway `catalogo.arestaclimb.com/sync`.
 
 ### 🤖 Triagem Automatizada de Feedbacks e Bugs (`Antigravity Remote Agents` + `/ai-fix`)
-Issues de feedback de croqui enviadas pelo aplicativo (`feedback:croqui`) são triadas automaticamente pela Scheduled Automation remota **`triagem-de-feedbacks`** no Google Antigravity (**Gemini 4 Hydrogen**, 4x/dia + disparo imediato via `Run Now` ou `/triagem-de-feedbacks`), utilizando o **Editor Aresta Headless**, a CLI determinística em `serving/resolver_feedback_ia.py` (Hard Jail, SPDX `ODbL-1.0` e Guarda de Mudança Maior) e autenticação downscoped do `Aresta Climb Bot` via `aresta_api`. Mantenedores podem orientar ou forçar ajustes a qualquer momento comentando `/ai-fix <instruções>` em Issues ou Pull Requests.
+Issues de feedback de croqui enviadas pelo aplicativo (`feedback:croqui`) são triadas automaticamente pela Scheduled Automation remota **`triagem-de-feedbacks`** no Google Antigravity (**Gemini 4 Hydrogen**, 4x/dia + disparo imediato via `Run Now` ou `/triagem-de-feedbacks`), utilizando o **Editor Aresta Headless**, a CLI determinística em `serving/resolver_feedback_ia.py` (Hard Jail, SPDX `ODbL-1.0` e Guarda de Mudança Maior) e autenticação downscoped do `Aresta Climb Triagem` via `aresta_api`. Mantenedores podem orientar ou forçar ajustes a qualquer momento comentando `/ai-fix <instruções>` em Issues ou Pull Requests.
 
-👉 **[Leia o Guia de Configuração das Automações de Triagem no Antigravity](./docs/guia_automacoes_triagem_antigravity.md)** para configurar os Projetos Remotos, as credenciais do `Aresta Climb Bot` e o fluxo completo dos 5 repositórios.
+👉 **[Leia o Guia de Configuração das Automações de Triagem no Antigravity](./docs/guia_automacoes_triagem_antigravity.md)** para configurar os Projetos Remotos, as credenciais do `Aresta Climb Triagem` e o fluxo completo dos 6 repositórios.
 
 ---
 

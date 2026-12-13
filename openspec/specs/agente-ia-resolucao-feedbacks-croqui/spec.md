@@ -6,7 +6,7 @@ Define o comportamento de resolução automatizada e sob demanda (`/ai-fix`) de 
 ## Requirements
 
 ### Requirement: Disparo Automático em Issues de Feedback de Croqui
-O sistema MUST substituir o workflow do GitHub Actions (`ai-feedback-solver.yml`) por uma Scheduled Automation remota no Google Antigravity (`triagem-de-feedbacks`, Gemini 4 Hydrogen, 4x/dia às 01h/07h/13h/19h BRT e disparo sob demanda via `Run Now` ou `/triagem-de-feedbacks`), utilizando token downscoped do `Aresta Climb Bot`.
+O sistema MUST substituir o workflow do GitHub Actions (`ai-feedback-solver.yml`) por uma Scheduled Automation remota no Google Antigravity (`triagem-de-feedbacks`, Gemini 4 Hydrogen, 4x/dia às 01h/07h/13h/19h BRT e disparo sob demanda via `Run Now` ou `/triagem-de-feedbacks`), utilizando token downscoped do `Aresta Climb Triagem`.
 
 #### Scenario: Issue aberta com feedback acionável sobre croqui
 - **WHEN** a Automation remota (ou disparo manual `/triagem-de-feedbacks`) seleciona na fila uma Issue aberta com `feedback:croqui` sem label `ia:*` contendo `croqui_id` e solicitação acionável dentro do limite seguro de impacto
@@ -17,7 +17,7 @@ O sistema MUST substituir o workflow do GitHub Actions (`ai-feedback-solver.yml`
 - **THEN** o agente executa `marcar-aguardando-humano`, o sistema restaura `database/<croqui_id>/`, abstém-se de criar Pull Request, publica comentário explicativo orientando resposta com `/ai-fix <instruções>` e aplica a label `ia:aguardando-humano`
 
 ### Requirement: Disparo Sob Demanda via Comando /ai-fix em Issues e Pull Requests
-O sistema MUST processar comandos `/ai-fix` publicados em comentários de Issues ou Pull Requests exclusivamente quando o autor possuir associação `OWNER`, `MEMBER` ou `COLLABORATOR` e o comentário for posterior à última resposta de `aresta-climb-bot[bot]`, priorizando o item na fila e liberando Mudanças Maiores.
+O sistema MUST processar comandos `/ai-fix` publicados em comentários de Issues ou Pull Requests exclusivamente quando o autor possuir associação `OWNER`, `MEMBER` ou `COLLABORATOR` e o comentário for posterior à última resposta de `aresta-climb-triagem[bot]`, priorizando o item na fila e liberando Mudanças Maiores.
 
 #### Scenario: Mantenedor comenta /ai-fix em uma Issue sem Pull Request aberta
 - **WHEN** um mantenedor autorizado comenta `/ai-fix <instruções>` em uma Issue de feedback que ainda não possui Pull Request ativa na branch `ai-fix/issue-<numero>`
@@ -31,13 +31,13 @@ O sistema MUST processar comandos `/ai-fix` publicados em comentários de Issues
 - **WHEN** um usuário sem associação `OWNER`, `MEMBER` ou `COLLABORATOR` publica um comentário contendo `/ai-fix`
 - **THEN** `listar-pendentes` MUST ignorar o comentário sem reenfileirar a Issue nem autorizar Mudanças Maiores
 
-### Requirement: Autenticação Downscoped do Aresta Climb Bot e Controle de Fila Anti-Reprocessamento
-O sistema MUST autenticar operações no GitHub exclusivamente como `aresta-climb-bot[bot]` via *Installation Token* efêmero com *downscoping* estrito para o repositório alvo (`contents`, `pull_requests` e `issues`), e controlar o estado de cada Issue com labels `ia:*` para impedir reprocessamento entre rodadas.
+### Requirement: Autenticação Downscoped do Aresta Climb Triagem e Controle de Fila Anti-Reprocessamento
+O sistema MUST autenticar operações no GitHub exclusivamente como `aresta-climb-triagem[bot]` via *Installation Token* efêmero com *downscoping* estrito para o repositório alvo (`contents`, `pull_requests` e `issues`), e controlar o estado de cada Issue com labels `ia:*` para impedir reprocessamento entre rodadas.
 
 #### Scenario: Emissão de Installation Token restrito ao repositório alvo
 - **WHEN** a CLI solicita autenticação usando `ARESTA_CLIMB_BOT_GITHUB_APP_CLIENT_ID`, `ARESTA_CLIMB_BOT_GITHUB_APP_PRIVATE_KEY` e `ARESTA_CLIMB_BOT_GITHUB_APP_INSTALLATION_ID` para um repositório da organização
 - **THEN** o autenticador assina um JWT RS256 curto, solicita um *Installation Token* restrito apenas ao repositório alvo e às permissões `contents`, `pull_requests` e `issues`
-- **AND** configura a identidade Git local para `aresta-climb-bot[bot]` garantindo assinatura DCO (`Signed-off-by`)
+- **AND** configura a identidade Git local para `aresta-climb-triagem[bot]` garantindo assinatura DCO (`Signed-off-by`)
 
 #### Scenario: Issue já processada não volta para a fila sem novo comando /ai-fix
 - **WHEN** uma Issue aberta possui uma das labels `ia:pr-aberta`, `ia:aguardando-humano` ou `ia:investigado` e não possui comentário mais recente de mantenedor autorizado contendo `/ai-fix`
