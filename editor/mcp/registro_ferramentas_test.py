@@ -63,6 +63,7 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
             "aresta_compilar",
             "aresta_salvar",
             "aresta_status_workspace",
+            "aresta_criar_pull_request",
             "aresta_listar_betas_nao_scorados",
             "aresta_pontuar_betas",
             "aresta_adicionar_betas_revisao",
@@ -114,3 +115,52 @@ def test_registrar_catalogo_ferramentas_croqui_sem_workspace(qapp: Any, tmp_path
         workspace=None,
     )
     assert "aresta_alterar_campo" in servidor.ferramentas
+
+
+def test_invariante_anti_drift_catalogo_qualidade_ferramentas_mcp_e_skills(
+    qapp: Any, tmp_path: Path
+) -> None:
+    """
+    Garante estruturalmente (anti-drift) que:
+    1. Toda ferramenta MCP referenciada em CATALOGO_ESPECIFICACOES_TAREFAS existe no catálogo real do ServidorMCP.
+    2. Toda skill referenciada existe em `.agents/skills/<nome>/SKILL.md`.
+    3. A soma de pontos máximos e os IDs de tarefa do catálogo batem 1:1 com avaliar_nota_qualidade_croqui.
+    """
+    from editor.core.avaliador_nota_qualidade import (
+        CATALOGO_ESPECIFICACOES_TAREFAS,
+        avaliar_nota_qualidade_croqui,
+        obter_resumo_escala_qualidade,
+    )
+
+    croqui = croqui_pb2.Croqui(uid="uid_croqui_inv", id="invariante_mcp", nome="Invariante")
+    model = CroquiModel(croqui)
+    historico = GerenciadorHistorico()
+    controller = CroquiController(model, historico)
+    servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
+    registrar_catalogo_ferramentas_croqui(
+        servidor=servidor,
+        croqui_model=model,
+        croqui_controller=controller,
+        historico=historico,
+        workspace=None,
+    )
+
+    nomes_registrados = set(servidor.ferramentas.keys())
+    raiz_skills = Path(__file__).resolve().parents[2] / ".agents" / "skills"
+
+    for espec in CATALOGO_ESPECIFICACOES_TAREFAS:
+        assert espec.ferramentas_mcp, f"Tarefa '{espec.id_tarefa}' deve listar ferramentas MCP."
+        for nome_tool in espec.ferramentas_mcp:
+            assert nome_tool in nomes_registrados, (
+                f"Ferramenta '{nome_tool}' referenciada em '{espec.id_tarefa}' não está registrada no ServidorMCP."
+            )
+        for nome_skill in espec.skills_recomendadas:
+            assert (raiz_skills / nome_skill / "SKILL.md").is_file(), (
+                f"Skill '{nome_skill}' referenciada em '{espec.id_tarefa}' não existe em .agents/skills/."
+            )
+
+    resultado = avaliar_nota_qualidade_croqui(croqui)
+    ids_avaliados = [t.id_tarefa for e in resultado.etapas for t in e.tarefas]
+    ids_catalogo = [e.id_tarefa for e in CATALOGO_ESPECIFICACOES_TAREFAS]
+    assert ids_avaliados == ids_catalogo
+    assert resultado.nota_maxima == obter_resumo_escala_qualidade()["nota_maxima"]

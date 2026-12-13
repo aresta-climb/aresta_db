@@ -688,3 +688,69 @@ def test_failover_automatico_porta_primaria_multiplas_janelas_e_poda_morte_abrup
     with pytest.raises(OSError):
         srv_falha_gravacao.iniciar()
     srv_falha_gravacao.parar()
+
+
+def test_proxy_multi_janela_respeita_timeout_proxy_s_customizado(qapp, tmp_path: Path):
+    """Garante que ferramentas longas registradas com timeout_proxy_s customizado propagam o timeout no proxy."""
+    import time
+
+    from editor.mcp.sessao import alocar_porta_mcp
+
+    porta_a = alocar_porta_mcp(porta_preferencial=38400)
+    srv_a = ServidorMCP(
+        despachante=DespachanteQt(),
+        porta_preferencial=porta_a,
+        diretorio_sessao=tmp_path,
+    )
+    srv_a.definir_croqui_ativo("croqui_a", str(tmp_path / "a"), croqui_aberto=True)
+    srv_a.registrar_ferramenta(
+        nome="aresta_lenta",
+        descricao="Ferramenta lenta.",
+        esquema_entrada={"type": "object", "properties": {}},
+        manipulador=lambda _args: {"ok": True},
+        executar_na_thread_qt=False,
+        timeout_proxy_s=150.0,
+    )
+
+    srv_b = ServidorMCP(
+        despachante=DespachanteQt(),
+        porta_preferencial=porta_a,
+        diretorio_sessao=tmp_path,
+    )
+    srv_b.definir_croqui_ativo("croqui_b", str(tmp_path / "b"), croqui_aberto=True)
+
+    def _lenta(_args: dict) -> dict:
+        time.sleep(0.05)
+        return {"destino": "croqui_b"}
+
+    srv_b.registrar_ferramenta(
+        nome="aresta_lenta",
+        descricao="Ferramenta lenta.",
+        esquema_entrada={"type": "object", "properties": {}},
+        manipulador=_lenta,
+        executar_na_thread_qt=False,
+        timeout_proxy_s=150.0,
+    )
+
+    srv_a.iniciar()
+    srv_b.iniciar()
+    try:
+        assert srv_a.ferramentas["aresta_lenta"].timeout_proxy_s == 150.0
+        with httpx.Client(timeout=5.0) as http:
+            resp = http.post(
+                f"http://127.0.0.1:{srv_a.porta}/mcp",
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 77,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "aresta_lenta",
+                        "arguments": {"id_croqui": "croqui_b"},
+                    },
+                },
+            )
+            assert resp.status_code == 200
+            assert resp.json()["result"]["structuredContent"] == {"destino": "croqui_b"}
+    finally:
+        srv_b.parar()
+        srv_a.parar()

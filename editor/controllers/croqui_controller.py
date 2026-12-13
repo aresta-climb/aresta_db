@@ -30,6 +30,13 @@ from editor.core.imagens_croqui import extrair_caminhos_imagens
 from editor.models.croqui_model import CroquiModel
 from editor.models.readonly_proxy import _copia_segura
 
+# Limiares canônicos únicos de confiança da LLM para triagem de betas e cores na UI:
+# - Verde (>= 80): aprovação automática em Escalada.betas
+# - Amarelo (30..79): enviado para betas_nao_revisados (revisão humana)
+# - Vermelho (< 30): rejeição automática em betas_rejeitados
+LIMIAR_APROVACAO_AUTO_BETA: int = 80
+LIMIAR_REJEICAO_AUTO_BETA: int = 30
+
 
 def _eh_campo_compativel_oneof(f_orig: Any, f_dest: Any | None) -> bool:
     """Retorna True se dois FieldDescriptors de variantes oneof possuem tipos idênticos."""
@@ -1478,13 +1485,15 @@ class CroquiController:
         context_path: str | None = None,
     ) -> dict[str, int]:
         """
-        Promove candidatos avaliados de `betas_nao_scorados` para `betas_nao_revisados`
-        em múltiplas escaladas de forma atômica via um único `CmdMacro`.
-        Preserva `midia`, `snippets` e flags originais da RAM e reordena `betas_nao_revisados`
-        de forma decrescente por `llm_confidence_score`.
+        Avalia candidatos de `betas_nao_scorados` em múltiplas escaladas de forma atômica
+        via um único `CmdMacro`, aplicando triagem automática nos limiares canônicos:
+        - `>= LIMIAR_APROVACAO_AUTO_BETA` (80): aprovado automaticamente em `Escalada.betas` (deduplicado);
+        - `LIMIAR_REJEICAO_AUTO_BETA .. LIMIAR_APROVACAO_AUTO_BETA - 1` (30..79): enviado para
+          `betas_nao_revisados` em ordem decrescente de score (revisão humana);
+        - `< LIMIAR_REJEICAO_AUTO_BETA` (30): rejeitado automaticamente em `betas_rejeitados` (deduplicado).
         """
         from aresta_api.proto.generated import beta_pb2
-        from coleta_de_betas.extratores.deduplicador import normalizar_url
+        from coleta_de_betas.extratores.deduplicador import chave_identidade_midia, normalizar_url
 
         if (
             not isinstance(escaladas, Sequence)
@@ -1495,10 +1504,13 @@ class CroquiController:
 
         operacoes: list[dict[str, Any]] = []
         total_candidatos = 0
+        aprovados_automaticamente = 0
+        enviados_revisao_humana = 0
+        rejeitados_automaticamente = 0
 
         for item_esc in escaladas:
             esc_uid = str(item_esc.get("escalada_uid") or "").strip()
-            self._obter_escalada_por_uid(esc_uid)
+            esc_raw = self._obter_escalada_por_uid(esc_uid)
             caminho_cur, curadoria_esc = self._obter_caminho_e_curadoria_escalada(esc_uid)
             if caminho_cur is None or curadoria_esc is None:
                 raise ValueError(f"Escalada '{esc_uid}' não possui candidatos em curadoria_betas.")
@@ -1555,41 +1567,85 @@ class CroquiController:
                 indices_promovidos[idx_cand] = (score_bruto, justificativa)
 
             novos_nao_scorados: list[beta_pb2.CandidatoMidiaBeta] = []
-            recem_pontuados: list[beta_pb2.CandidatoMidiaBeta] = []
+            recem_pontuados_revisao: list[beta_pb2.CandidatoMidiaBeta] = []
+            novos_betas_aprovados: list[beta_pb2.MidiaBeta] = []
+            for b_ex in esc_raw.betas:
+                copia_b = beta_pb2.MidiaBeta()
+                copia_b.CopyFrom(b_ex)
+                novos_betas_aprovados.append(copia_b)
+            urls_aprovadas = {chave_identidade_midia(b.url) for b in novos_betas_aprovados}
+            houve_auto_aprovacao = False
+
+            novos_rejeitados: list[beta_pb2.MidiaBeta] = []
+            for r_ex in curadoria_esc.betas_rejeitados:
+                copia_r = beta_pb2.MidiaBeta()
+                copia_r.CopyFrom(r_ex)
+                novos_rejeitados.append(copia_r)
+            urls_rejeitadas = {chave_identidade_midia(r.url) for r in novos_rejeitados}
+            houve_auto_rejeicao = False
+
             for idx_cand, cand_orig in enumerate(curadoria_esc.betas_nao_scorados):
-                if idx_cand in indices_promovidos:
-                    score_val, justif_val = indices_promovidos[idx_cand]
+                if idx_cand not in indices_promovidos:
+                    copia_mantida = beta_pb2.CandidatoMidiaBeta()
+                    copia_mantida.CopyFrom(cand_orig)
+                    novos_nao_scorados.append(copia_mantida)
+                    continue
+
+                score_val, justif_val = indices_promovidos[idx_cand]
+                chave_midia = chave_identidade_midia(cand_orig.midia.url)
+                if score_val >= LIMIAR_APROVACAO_AUTO_BETA:
+                    aprovados_automaticamente += 1
+                    if chave_midia not in urls_aprovadas:
+                        novos_betas_aprovados.append(
+                            beta_pb2.MidiaBeta(
+                                url=cand_orig.midia.url,
+                                titulo=cand_orig.midia.titulo,
+                                fonte=cand_orig.midia.fonte,
+                            )
+                        )
+                        urls_aprovadas.add(chave_midia)
+                        houve_auto_aprovacao = True
+                elif score_val < LIMIAR_REJEICAO_AUTO_BETA:
+                    rejeitados_automaticamente += 1
+                    if chave_midia not in urls_rejeitadas:
+                        novos_rejeitados.append(
+                            beta_pb2.MidiaBeta(
+                                url=cand_orig.midia.url,
+                                titulo=cand_orig.midia.titulo,
+                                fonte=cand_orig.midia.fonte,
+                            )
+                        )
+                        urls_rejeitadas.add(chave_midia)
+                        houve_auto_rejeicao = True
+                else:
+                    enviados_revisao_humana += 1
                     copia_pont = beta_pb2.CandidatoMidiaBeta()
                     copia_pont.CopyFrom(cand_orig)
                     copia_pont.resultado_llm.llm_confidence_score = score_val
                     copia_pont.resultado_llm.llm_reasoning = justif_val
-                    recem_pontuados.append(copia_pont)
-                else:
-                    copia_mantida = beta_pb2.CandidatoMidiaBeta()
-                    copia_mantida.CopyFrom(cand_orig)
-                    novos_nao_scorados.append(copia_mantida)
+                    recem_pontuados_revisao.append(copia_pont)
 
             novos_nao_revisados: list[beta_pb2.CandidatoMidiaBeta] = []
             for item_existente in curadoria_esc.betas_nao_revisados:
                 copia_ex = beta_pb2.CandidatoMidiaBeta()
                 copia_ex.CopyFrom(item_existente)
                 novos_nao_revisados.append(copia_ex)
-            novos_nao_revisados.extend(recem_pontuados)
+            novos_nao_revisados.extend(recem_pontuados_revisao)
             novos_nao_revisados.sort(
                 key=lambda c: int(c.resultado_llm.llm_confidence_score),
                 reverse=True,
             )
 
-            operacoes.append(
-                {
-                    "alvo": caminho_cur,
-                    "campos": {
-                        "betas_nao_scorados": novos_nao_scorados,
-                        "betas_nao_revisados": novos_nao_revisados,
-                    },
-                }
-            )
-            total_candidatos += len(recem_pontuados)
+            campos_curadoria: dict[str, Any] = {
+                "betas_nao_scorados": novos_nao_scorados,
+                "betas_nao_revisados": novos_nao_revisados,
+            }
+            if houve_auto_rejeicao:
+                campos_curadoria["betas_rejeitados"] = novos_rejeitados
+            operacoes.append({"alvo": caminho_cur, "campos": campos_curadoria})
+            if houve_auto_aprovacao:
+                operacoes.append({"alvo": esc_uid, "campos": {"betas": novos_betas_aprovados}})
+            total_candidatos += len(indices_promovidos)
 
         ctx_anterior = self.contexto_atual_path
         if context_path is not None:
@@ -1600,8 +1656,11 @@ class CroquiController:
             self.contexto_atual_path = ctx_anterior
 
         return {
-            "escaladas_atualizadas": len(operacoes),
+            "escaladas_atualizadas": len(escaladas),
             "candidatos_pontuados": total_candidatos,
+            "aprovados_automaticamente": aprovados_automaticamente,
+            "enviados_revisao_humana": enviados_revisao_humana,
+            "rejeitados_automaticamente": rejeitados_automaticamente,
         }
 
     @staticmethod

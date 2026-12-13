@@ -189,9 +189,15 @@ def test_aresta_listar_e_ler_skills_reais_e_customizadas(qapp, tmp_path: Path):
     assert "exemplo.txt" in lida_custom["arquivos_auxiliares"]
 
 
-def test_aresta_avaliar_qualidade_em_memoria_e_em_disco(qapp, tmp_path: Path):
-    """Valida a ferramenta MCP aresta_avaliar_qualidade sobre o CroquiModel ativo e sobre diretório em disco."""
+def test_aresta_avaliar_qualidade_diagnostico_hillclimb_paginacao_e_roteamento(
+    qapp, tmp_path: Path
+):
+    """Valida aresta_avaliar_qualidade com requer_croqui=True, diagnóstico rico, filtro/paginação e proxy multi-janela."""
+    import httpx
+
     from aresta_api.proto.generated import croqui_pb2
+    from editor.core.avaliador_nota_qualidade import obter_resumo_escala_qualidade
+    from editor.mcp.sessao import alocar_porta_mcp
     from editor.models.croqui_model import CroquiModel
 
     croqui = croqui_pb2.Croqui(
@@ -205,34 +211,153 @@ def test_aresta_avaliar_qualidade_em_memoria_e_em_disco(qapp, tmp_path: Path):
     )
     croqui.localizacao.latitude = -195622616
     croqui.localizacao.longitude = -439595684
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "uid_setor_lap"
+    setor.nome = "Setor Principal"
+    for i in range(6):
+        esc = setor.escaladas.add(uid=f"uid_lap_v{i}")
+        esc.via_esportiva.nome = f"Via Lapinha {i + 1}"
     model = CroquiModel(croqui)
 
     servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
-    servidor.definir_croqui_ativo("br_mg_lapinha", str(tmp_path))
+    servidor.definir_croqui_ativo("br_mg_lapinha", str(tmp_path), croqui_aberto=True)
     registrar_ferramentas_conhecimento(servidor, model=model)
 
-    # 1. Avaliação do modelo em memória (nota 1000 da identidade_capa e parcial da localização)
-    diag = _chamar(servidor, "aresta_avaliar_qualidade", {})
-    assert diag["nota_maxima"] == 8860
+    # 1. Requer croqui aberto e usa descrição dinâmica sincronizada com a escala real
+    def_tool = servidor.ferramentas["aresta_avaliar_qualidade"]
+    assert def_tool.requer_croqui is True
+    assert str(obter_resumo_escala_qualidade()["nota_maxima"]) in def_tool.descricao
+
+    # 2. Diagnóstico completo em memória com campos de hillclimb, tools MCP e pendências paginadas por UID
+    diag = _chamar(servidor, "aresta_avaliar_qualidade", {"limite_pendencias": 2})
+    assert diag["nota_maxima"] == obter_resumo_escala_qualidade()["nota_maxima"]
     assert diag["nota_qualidade"] >= 1000
     assert diag["pronto_para_publicar"] is False
     assert len(diag["etapas"]) == 3
-    ids_pendentes = [t["id_tarefa"] for t in diag["tarefas_pendentes"]]
-    assert "etapa1_malha_estrada_croqui" in ids_pendentes
+    tarefas_por_id = {t["id_tarefa"]: t for e in diag["etapas"] for t in e["tarefas"]}
+    t_grau = tarefas_por_id["etapa1_grau_dificuldade"]
+    assert t_grau["meta_proporcao"] == 0.90
+    assert t_grau["minimo_para_concluir"] == 6
+    assert t_grau["faltam_para_concluir"] == 6
+    assert t_grau["ganho_por_item_aprox"] > 0
+    assert t_grau["autonomia_ia"] == "parcial"
+    assert "aresta_alterar_em_lote" in t_grau["ferramentas_mcp"]
+    assert t_grau["total_pendencias"] == 6
+    assert t_grau["tem_mais_pendencias"] is True
+    assert [p["uid"] for p in t_grau["pendencias"]] == ["uid_lap_v0", "uid_lap_v1"]
 
-    # 2. Avaliação de um croqui em disco informando id_croqui quando não há model ou id_croqui é outro
-    dir_db = tmp_path / "database" / "br_rj_urca"
-    dir_db.mkdir(parents=True)
-    (dir_db / "croqui.yaml").write_text(
-        "id: br_rj_urca\nnome: Morro da Urca\ncidade: Rio de Janeiro\nestado: RJ\nresumo: Desc\ncaminho_thumbnail: img/t.webp\n",
-        encoding="utf-8",
+    # 3. Filtro por id_tarefa + offset_pendencias para paginação sob demanda
+    diag_pag = _chamar(
+        servidor,
+        "aresta_avaliar_qualidade",
+        {"id_tarefa": "etapa1_grau_dificuldade", "offset_pendencias": 2, "limite_pendencias": 3},
     )
-    servidor_disco = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
-    registrar_ferramentas_conhecimento(servidor_disco, diretorio_database=tmp_path / "database")
-    diag_disco = _chamar(servidor_disco, "aresta_avaliar_qualidade", {"id_croqui": "br_rj_urca"})
-    assert diag_disco["nota_qualidade"] == 1000
-    assert diag_disco["nota_maxima"] == 8860
+    assert len(diag_pag["tarefas_pendentes"]) == 1
+    t_pag = diag_pag["tarefas_pendentes"][0]
+    assert [p["uid"] for p in t_pag["pendencias"]] == ["uid_lap_v2", "uid_lap_v3", "uid_lap_v4"]
+    assert t_pag["tem_mais_pendencias"] is True
 
-    # 3. Erro claro se não houver croqui aberto nem id_croqui válido em disco
-    with pytest.raises(RuntimeError, match="Não foi possível localizar o croqui"):
-        _chamar(servidor_disco, "aresta_avaliar_qualidade", {"id_croqui": "croqui_inexistente"})
+    with pytest.raises(RuntimeError, match="não encontrada"):
+        _chamar(servidor, "aresta_avaliar_qualidade", {"id_tarefa": "tarefa_inexistente"})
+
+    # 4. Guarda defensiva quando nenhum croqui está aberto
+    servidor_vazio = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path / "vazio")
+    servidor_vazio.definir_croqui_ativo("", "", croqui_aberto=False)
+    registrar_ferramentas_conhecimento(servidor_vazio, model=None)
+    with pytest.raises(RuntimeError, match="Nenhum croqui está aberto"):
+        _chamar(servidor_vazio, "aresta_avaliar_qualidade", {})
+
+    # 5. Roteamento multi-janela avalia o modelo em memória da janela secundária via proxy
+    dir_multi = tmp_path / "multi"
+    dir_multi.mkdir()
+    porta_base = alocar_porta_mcp(porta_preferencial=38500)
+    croqui_b = croqui_pb2.Croqui(
+        id="br_rj_urca",
+        uid="uid_urca_01",
+        nome="Morro da Urca",
+        cidade="Rio de Janeiro",
+        estado="RJ",
+        resumo="Clássico do Rio",
+        caminho_thumbnail="imagens/urca.webp",
+    )
+    srv_a = ServidorMCP(
+        despachante=DespachanteQt(), porta_preferencial=porta_base, diretorio_sessao=dir_multi
+    )
+    srv_a.definir_croqui_ativo("br_mg_lapinha", str(dir_multi / "a"), croqui_aberto=True)
+    registrar_ferramentas_conhecimento(srv_a, model=model)
+
+    srv_b = ServidorMCP(
+        despachante=DespachanteQt(), porta_preferencial=porta_base, diretorio_sessao=dir_multi
+    )
+    srv_b.definir_croqui_ativo("br_rj_urca", str(dir_multi / "b"), croqui_aberto=True)
+    registrar_ferramentas_conhecimento(srv_b, model=CroquiModel(croqui_b))
+
+    srv_a.iniciar()
+    srv_b.iniciar()
+    try:
+        import threading
+
+        resultado_http: dict = {}
+
+        def _enviar_requisicao() -> None:
+            with httpx.Client(timeout=5.0) as http:
+                resp = http.post(
+                    f"http://127.0.0.1:{srv_a.porta}/mcp",
+                    json={
+                        "jsonrpc": "2.0",
+                        "id": 91,
+                        "method": "tools/call",
+                        "params": {
+                            "name": "aresta_avaliar_qualidade",
+                            "arguments": {"id_croqui": "br_rj_urca"},
+                        },
+                    },
+                )
+                resultado_http["status"] = resp.status_code
+                resultado_http["body"] = resp.json()
+
+        thread_req = threading.Thread(target=_enviar_requisicao, daemon=True)
+        thread_req.start()
+        while thread_req.is_alive():
+            qapp.processEvents()
+            thread_req.join(timeout=0.01)
+
+        assert resultado_http["status"] == 200
+        dados_urca = resultado_http["body"]["result"]["structuredContent"]
+        assert dados_urca["nota_qualidade"] == 1000
+    finally:
+        srv_b.parar()
+        srv_a.parar()
+
+
+def test_filtrar_dict_mcp_remove_campos_invisiveis_e_extensoes_recursivamente():
+    """Valida que filtrar_dict_mcp remove extensões e campos ocultos em dicts e listas de submensagens."""
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.mcp.ferramentas_conhecimento import filtrar_dict_mcp
+
+    dados = {
+        "[aresta.extensao]": "ignorar",
+        "uid": "uid_c1",
+        "nome": "Gruta",
+        "ultima_migracao": 5,
+        "localizacao": {"latitude": -190000000, "longitude": -430000000},
+        "setores_ou_grupos": [
+            {
+                "setor": {
+                    "conteudo": {
+                        "uid": "uid_s1",
+                        "nome": "Setor A",
+                        "precomputados": {"total_vias": 1},
+                    }
+                }
+            }
+        ],
+    }
+    filtrado = filtrar_dict_mcp(croqui_pb2.Croqui.DESCRIPTOR, dados)
+    assert "[aresta.extensao]" not in filtrado
+    assert "ultima_migracao" not in filtrado
+    assert filtrado["uid"] == "uid_c1"
+    assert filtrado["localizacao"]["latitude"] == -190000000
+    conteudo_setor = filtrado["setores_ou_grupos"][0]["setor"]["conteudo"]
+    assert conteudo_setor["uid"] == "uid_s1"
+    assert "precomputados" not in conteudo_setor

@@ -502,7 +502,26 @@ def test_aresta_pontuar_betas_promove_e_expoe_cidade_croqui_na_listagem(qapp, tm
     cand.midia.titulo = "Cova dos Leões - Lagoa Santa"
     cand.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
     cand.snippets.append("Cadena clássica em Lagoa Santa.")
-    controller.adicionar_candidatos_nao_scorados("uid_via_cova01", [cand])
+    cand_amarelo = beta_pb2.CandidatoMidiaBeta()
+    cand_amarelo.midia.url = "https://instagram.com/p/AmareloCova"
+    cand_amarelo.midia.titulo = "Foto ambígua Cova dos Leões"
+    cand_amarelo.midia.fonte = beta_pb2.FonteMidia.INSTAGRAM
+    cand_amarelo.snippets.append("Foto na base da Cova dos Leões.")
+
+    cand_vermelho = beta_pb2.CandidatoMidiaBeta()
+    cand_vermelho.midia.url = "https://pt.scribd.com/document/777/PDF"
+    cand_vermelho.midia.titulo = "PDF antigo"
+    cand_vermelho.midia.fonte = beta_pb2.FonteMidia.OUTRO_UGC
+
+    controller.adicionar_candidatos_nao_scorados(
+        "uid_via_cova01", [cand, cand_amarelo, cand_vermelho]
+    )
+
+    # Verifica que a descrição da ferramenta explicita os limiares 80 e 30 e a faixa de revisão humana
+    desc_pontuar = servidor.ferramentas["aresta_pontuar_betas"].descricao
+    assert "80" in desc_pontuar
+    assert "30" in desc_pontuar
+    assert "revisão humana" in desc_pontuar.lower()
 
     pag = _chamar(servidor, "aresta_listar_betas_nao_scorados", {"offset": 0, "limite": 10})
     assert pag["escaladas"][0]["cidade"] == "Lagoa Santa"
@@ -521,7 +540,17 @@ def test_aresta_pontuar_betas_promove_e_expoe_cidade_croqui_na_listagem(qapp, tm
                             "url": "https://youtube.com/watch?v=EQYAydeVEsY",
                             "llm_confidence_score": 96,
                             "llm_reasoning": "Cadena exata da via Cova dos Leões na Lapinha.",
-                        }
+                        },
+                        {
+                            "url": "https://instagram.com/p/AmareloCova",
+                            "llm_confidence_score": 55,
+                            "llm_reasoning": "Foto ambígua na base, requer revisão humana.",
+                        },
+                        {
+                            "url": "https://pt.scribd.com/document/777/PDF",
+                            "llm_confidence_score": 15,
+                            "llm_reasoning": "Apenas agregador PDF.",
+                        },
                     ],
                 }
             ]
@@ -529,15 +558,21 @@ def test_aresta_pontuar_betas_promove_e_expoe_cidade_croqui_na_listagem(qapp, tm
     )
     assert res_pont["status"] == "ok"
     assert res_pont["escaladas_atualizadas"] == 1
-    assert res_pont["candidatos_pontuados"] == 1
+    assert res_pont["candidatos_pontuados"] == 3
+    assert res_pont["aprovados_automaticamente"] == 1
+    assert res_pont["enviados_revisao_humana"] == 1
+    assert res_pont["rejeitados_automaticamente"] == 1
     assert res_pont["total_escaladas_pendentes"] == 0
     assert res_pont["total_candidatos_pendentes"] == 0
 
     cur = raiz_raw.curadoria_betas.conteudo.escaladas[0]
+    esc_cova = raiz_raw.setores_ou_grupos[0].setor.conteudo.escaladas[0]
     assert len(cur.betas_nao_scorados) == 0
+    assert [b.url for b in esc_cova.betas] == ["https://youtube.com/watch?v=EQYAydeVEsY"]
     assert len(cur.betas_nao_revisados) == 1
-    assert list(cur.betas_nao_revisados[0].snippets) == ["Cadena clássica em Lagoa Santa."]
-    assert cur.betas_nao_revisados[0].resultado_llm.llm_confidence_score == 96
+    assert list(cur.betas_nao_revisados[0].snippets) == ["Foto na base da Cova dos Leões."]
+    assert cur.betas_nao_revisados[0].resultado_llm.llm_confidence_score == 55
+    assert [r.url for r in cur.betas_rejeitados] == ["https://pt.scribd.com/document/777/PDF"]
 
     # Listagem também serializa betas_nao_revisados quando também há um novo candidato não scorado
     cand2 = beta_pb2.CandidatoMidiaBeta()
@@ -550,8 +585,10 @@ def test_aresta_pontuar_betas_promove_e_expoe_cidade_croqui_na_listagem(qapp, tm
 
     undo_stack.undo()
     undo_stack.undo()
-    assert len(cur.betas_nao_scorados) == 1
+    assert len(cur.betas_nao_scorados) == 3
     assert len(cur.betas_nao_revisados) == 0
+    assert len(esc_cova.betas) == 0
+    assert len(cur.betas_rejeitados) == 0
 
     with pytest.raises(ValueError, match="Informe uma lista em 'escaladas'"):
         _chamar(servidor, "aresta_pontuar_betas", {"escaladas": "nao_e_lista"})
@@ -617,7 +654,7 @@ def test_aresta_coletar_betas_recrawleia_vias_apenas_com_rejeitados_humanos_usan
     assert [r.url for r in cur.betas_rejeitados] == ["https://www.youtube.com/shorts/rejCristal1"]
     # Verifica que ExtratorYouTube disparou as 2 queries separadas (<via> <pico> e <via> <cidade>)
     queries_yt = [(p or {}).get("query") for _, p, _ in http_yt.chamadas_post]
-    assert queries_yt == [
+    assert sorted(queries_yt) == [
         "Bloco do Cristal Gruta da Lapinha",
         "Bloco do Cristal Lagoa Santa",
     ]

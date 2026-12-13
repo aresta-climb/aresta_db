@@ -365,3 +365,20 @@ def test_painel_qualidade_desconecta_modelo_anterior_e_suporta_destruicao_cpp_co
 
     # Destrói a janela C++ diretamente (QWidget::~QWidget destrói os filhos visuais antes de ~QUndoStack)
     shiboken6.delete(janela)
+
+
+def test_card_painel_qualidade_limita_botoes_visuais_mesmo_com_muitas_pendencias(qtbot) -> None:
+    """Garante que o truncamento visual de botões rápidos ocorre na View mesmo quando o motor retorna 10+ pendências."""
+    croqui = _criar_croqui_etapa1_completa()
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
+    setor.ClearField("escaladas")
+    for i in range(10):
+        esc = setor.escaladas.add(uid=f"uid_view_p_{i:02d}")
+        esc.via_esportiva.nome = f"Via Sem Grau {i + 1}"
+
+    model = CroquiModel(croqui)
+    painel = WidgetPainelQualidade(model, CroquiController(model, QUndoStack()))
+    qtbot.addWidget(painel)
+
+    card_grau = painel.cards_tarefas["etapa1_grau_dificuldade"]
+    assert len(card_grau.botoes_acao) == 4

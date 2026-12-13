@@ -4,9 +4,10 @@
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
 from editor.controllers.publish_controller import DialogoSucessoPR, PublishController
 from editor.views.publish_dialog import PublishDialog
@@ -894,6 +895,358 @@ class TestPublishController(unittest.TestCase):
         self.controller.workspace = MagicMock()
         self.controller.workspace.obter_caminho_database.return_value = None
         self.assertTrue(self.controller._sincronizar_pre_publicacao("edicao-bau-1234"))
+
+
+class _WorkspaceExperimentalComMensagens:
+    """Workspace experimental real em disco temporário com controle determinístico das mensagens de compilação."""
+
+    def __init__(
+        self,
+        caminho_raiz: Path,
+        id_croqui: str = "br_mg_teste_pr",
+        mensagens_compilacao: list[str] | None = None,
+        erro_compilacao: Exception | None = None,
+        pode_publicar: bool = True,
+    ) -> None:
+        self.caminho_raiz = caminho_raiz
+        self._id_croqui = id_croqui
+        self._mensagens = list(mensagens_compilacao or [])
+        self._erro_compilacao = erro_compilacao
+        self._pode_publicar = pode_publicar
+        self.compilacoes = 0
+        (self.caminho_raiz / "database").mkdir(parents=True, exist_ok=True)
+
+    def obter_caminho_database(self) -> Path:
+        return self.caminho_raiz / "database"
+
+    def can_publish_pr(self) -> bool:
+        return self._pode_publicar
+
+    def obter_id_croqui_atual(self) -> str:
+        return self._id_croqui
+
+    def processar_renomeacao_e_compilacao(self, novo_id: str, id_atual: str, _storage: Any):
+        _ = (novo_id, id_atual)
+        self.compilacoes += 1
+        if self._erro_compilacao is not None:
+            raise self._erro_compilacao
+        return self.caminho_raiz, list(self._mensagens), False
+
+
+class _JanelaParentFake(QWidget):
+    """Janela Qt real mínima para verificar notificação e atualização do botão Sincronizar."""
+
+    def __init__(self, croqui_data: dict[str, Any] | None = None) -> None:
+        super().__init__()
+        self.croqui_data = croqui_data or {"id": "br_mg_teste_pr", "nome": "Pico Teste PR"}
+        self.notificacoes: list[str] = []
+        self.sincronizacoes_atualizadas = 0
+
+    def exibir_notificacao(self, mensagem: str) -> None:
+        self.notificacoes.append(mensagem)
+
+    def atualizar_estado_sincronizacao(self) -> None:
+        self.sincronizacoes_atualizadas += 1
+
+
+def _criar_sessao_valida():
+    from editor.core.gerenciador_sessao import SessaoUsuario
+
+    return SessaoUsuario(
+        email="escalador@arestaclimb.com",
+        nome_completo="Escalador Teste",
+        jwt_supabase="jwt_valido_123",
+        token_atualizacao="refresh_123",
+        token_github="ghp_123",
+    )
+
+
+def test_publicacao_programatica_cria_pr_atualiza_meta_e_exibe_dialogo_nao_modal(
+    qtbot, tmp_path: Path
+) -> None:
+    """Dado um croqui experimental modificado, quando publicado programaticamente, cria PR e abre diálogo não-modal."""
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.historico import GerenciadorHistorico
+    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+
+    pasta_exp = tmp_path / "exp_pr"
+    pasta_repo = tmp_path / "repo_base"
+    pasta_repo.mkdir()
+    ws = _WorkspaceExperimentalComMensagens(pasta_exp)
+    (ws.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: br_mg_teste_pr\nnome: Pico Teste PR\n", encoding="utf-8"
+    )
+    parent = _JanelaParentFake()
+    qtbot.addWidget(parent)
+
+    servico = ServicoSubmissaoFake(caminho_repo_base=pasta_repo)
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    historico = GerenciadorHistorico()
+
+    ctrl = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=historico,
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+    )
+
+    prep = ctrl.preparar_publicacao_programatica(
+        titulo="Melhoria de qualidade",
+        descricao="Adiciona metadados e betas",
+    )
+    assert prep.arquivos_modificados == ["croqui.yaml"]
+    pre_ver = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=False)
+    assert pre_ver.modo_atualizacao is False
+
+    futuro = ctrl.disparar_publicacao_programatica(prep, pre_ver)
+    qtbot.waitUntil(futuro.done, timeout=5000)
+    resultado = futuro.result()
+
+    assert resultado["status"] == "ok"
+    assert resultado["modo"] == "criada"
+    assert resultado["pr_number"] == 1
+    assert resultado["pr_url"] == "http://127.0.0.1/pull/1"
+    assert resultado["nome_branch"].startswith("edicao-br_mg_teste_pr-")
+    assert parent.sincronizacoes_atualizadas == 1
+    assert ctrl._dialogo_sucesso_ativo is not None
+    assert ctrl._dialogo_sucesso_ativo.isModal() is False
+    assert ctrl._dialogo_sucesso_ativo.isVisible() is True
+    ctrl._dialogo_sucesso_ativo.close()
+
+    meta_salva = ctrl._ler_meta_experimental()
+    assert meta_salva["pull_request_url"] == "http://127.0.0.1/pull/1"
+    assert meta_salva["pull_request_branch"] == resultado["nome_branch"]
+
+
+def test_publicacao_programatica_atualiza_pr_aberta_sem_alteracoes_e_limpa_pr_fechada(
+    qtbot, tmp_path: Path
+) -> None:
+    """Valida dry_run, atualização de PR aberta, aviso sem alterações, conflito remoto e limpeza de PR fechada."""
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.historico import GerenciadorHistorico
+    from editor.core.servico_submissao import StatusSincronizacao
+    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+
+    pasta_exp = tmp_path / "exp_upd"
+    pasta_repo = tmp_path / "repo_upd"
+    pasta_repo.mkdir()
+    ws = _WorkspaceExperimentalComMensagens(pasta_exp)
+    arq_yaml = ws.obter_caminho_database() / "croqui.yaml"
+    arq_yaml.write_text("id: br_mg_teste_pr\nnome: V1\n", encoding="utf-8")
+    parent = _JanelaParentFake()
+    qtbot.addWidget(parent)
+
+    servico = ServicoSubmissaoFake(caminho_repo_base=pasta_repo)
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    estado_pr_aberta = {"aberta": True}
+
+    ctrl = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+        verificador_pr_aberta=lambda _url: estado_pr_aberta["aberta"],
+    )
+    ctrl._salvar_meta_experimental(
+        {
+            "pull_request_branch": "edicao-br_mg_teste_pr-0001",
+            "pull_request_url": "http://127.0.0.1/pull/1",
+        }
+    )
+
+    # 1. dry_run em PR aberta
+    prep = ctrl.preparar_publicacao_programatica()
+    pre_dry = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=True)
+    assert pre_dry.modo_atualizacao is True
+    assert pre_dry.pr_branch == "edicao-br_mg_teste_pr-0001"
+    assert servico.submissoes_registradas == []
+
+    # 2. Conflito remoto na sincronização retorna estruturado sem diálogo bloqueante
+    servico.configurar_proxima_sincronizacao(
+        StatusSincronizacao.CONFLITO,
+        arquivos_conflito=["database/br_mg_teste_pr/croqui.yaml"],
+    )
+    pre_conf = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=False)
+    assert pre_conf.conflito is True
+    assert pre_conf.arquivos_conflito == ["database/br_mg_teste_pr/croqui.yaml"]
+
+    # 3. Sincronização limpa atualiza a PR existente
+    servico.configurar_proxima_sincronizacao(StatusSincronizacao.ATUALIZADO)
+    pre_ok = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=False)
+    futuro_upd = ctrl.disparar_publicacao_programatica(prep, pre_ok)
+    qtbot.waitUntil(futuro_upd.done, timeout=5000)
+    res_upd = futuro_upd.result()
+    assert res_upd["status"] == "ok"
+    assert res_upd["modo"] == "atualizada"
+    assert ctrl._dialogo_sucesso_ativo is not None
+    ctrl._dialogo_sucesso_ativo.close()
+
+    # 4. Segunda execução sem mudanças retorna sem_alteracoes
+    prep_sem = ctrl.preparar_publicacao_programatica()
+    pre_sem = ctrl.sincronizar_e_verificar_pr_programatica(prep_sem, dry_run=False)
+    futuro_sem = ctrl.disparar_publicacao_programatica(prep_sem, pre_sem)
+    qtbot.waitUntil(futuro_sem.done, timeout=5000)
+    res_sem = futuro_sem.result()
+    assert res_sem["status"] == "sem_alteracoes"
+    if ctrl._dialogo_sucesso_ativo is not None:
+        ctrl._dialogo_sucesso_ativo.close()
+
+    # 5. PR fechada no GitHub limpa metadados antigos e volta para nova PR
+    estado_pr_aberta["aberta"] = False
+    pre_fechada = ctrl.sincronizar_e_verificar_pr_programatica(prep_sem, dry_run=False)
+    assert pre_fechada.modo_atualizacao is False
+    assert ctrl._ler_meta_experimental().get("pull_request_branch") is None
+
+
+def test_publicacao_programatica_guardas_escape_gate_e_erros(qtbot, tmp_path: Path) -> None:
+    """Valida modo local bloqueado, atualização Store, sem sessão, histórico sujo, escape gate de compilação e erro no worker."""
+    import pytest
+    from PySide6.QtGui import QUndoCommand
+
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.historico import GerenciadorHistorico
+    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+    from editor.plataforma.contrato import ResultadoAtualizacao, StatusAtualizacao
+
+    pasta_exp = tmp_path / "exp_guardas"
+    pasta_repo = tmp_path / "repo_guardas"
+    pasta_repo.mkdir()
+    parent = _JanelaParentFake()
+    qtbot.addWidget(parent)
+    servico = ServicoSubmissaoFake(caminho_repo_base=pasta_repo)
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+
+    # 1. Workspace sem suporte (Local/Headless)
+    ws_local = _WorkspaceExperimentalComMensagens(pasta_exp, pode_publicar=False)
+    ctrl_local = PublishController(
+        workspace=ws_local,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+    )
+    with pytest.raises(ValueError, match="ExperimentalWorkspace"):
+        ctrl_local.preparar_publicacao_programatica()
+
+    # 2. Atualização pendente na Store
+    ws_ok = _WorkspaceExperimentalComMensagens(pasta_exp, pode_publicar=True)
+    loja.configurar_resultado_atualizacao(
+        ResultadoAtualizacao(
+            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, versao_disponivel="9.9.9"
+        )
+    )
+    ctrl = PublishController(
+        workspace=ws_ok,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+    )
+    with pytest.raises(RuntimeError, match="9.9.9"):
+        ctrl.preparar_publicacao_programatica()
+    loja.configurar_resultado_atualizacao(
+        ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL)
+    )
+
+    # 3. Sem sessão autenticada
+    auth.limpar_sessao()
+    with pytest.raises(RuntimeError, match="Autenticação necessária"):
+        ctrl.preparar_publicacao_programatica()
+    auth.salvar_sessao(_criar_sessao_valida())
+
+    # 4. Histórico sujo com salvar_antes=False vs salvar_antes=True
+    ctrl.historico.obter_pilha().push(QUndoCommand("Edição pendente"))
+    with pytest.raises(ValueError, match="alterações não salvas"):
+        ctrl.preparar_publicacao_programatica(salvar_antes=False)
+
+    salvou = {"chamado": False}
+
+    def _cb_salvar() -> dict[str, Any]:
+        salvou["chamado"] = True
+        ctrl.historico.obter_pilha().setClean()
+        return {"mensagens": ["ERRO: campo obrigatório ausente"]}
+
+    # 5. Escape gate de erros de compilação (via callback e via exceção de compilação)
+    with pytest.raises(ValueError, match="permitir_com_erros_compilacao=True"):
+        ctrl.preparar_publicacao_programatica(
+            salvar_antes=True,
+            permitir_com_erros_compilacao=False,
+            callback_salvar=_cb_salvar,
+        )
+    assert salvou["chamado"] is True
+
+    ws_exc = _WorkspaceExperimentalComMensagens(
+        pasta_exp,
+        erro_compilacao=RuntimeError("YAML inválido"),
+    )
+    ctrl_exc = PublishController(
+        workspace=ws_exc,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=None,
+        servico_loja=loja,
+        servico_submissao=servico,
+    )
+    with pytest.raises(ValueError, match="YAML inválido"):
+        ctrl_exc.preparar_publicacao_programatica()
+
+    ctrl.historico.obter_pilha().push(QUndoCommand("Edição pendente 2"))
+    prep_permitido = ctrl.preparar_publicacao_programatica(
+        salvar_antes=True,
+        permitir_com_erros_compilacao=True,
+        callback_salvar=_cb_salvar,
+    )
+    assert prep_permitido.erros_compilacao == ["ERRO: campo obrigatório ausente"]
+
+    # 6. Falha na sincronização remota propaga erro fail-fast
+    from editor.core.servico_submissao import ErroSubmissao
+
+    ctrl._salvar_meta_experimental(
+        {
+            "pull_request_branch": "edicao-br_mg_teste_pr-0001",
+            "pull_request_url": "http://127.0.0.1/pull/1",
+        }
+    )
+    ctrl._verificador_pr_aberta = lambda _u: True
+    prep_com_pr = ctrl.preparar_publicacao_programatica(permitir_com_erros_compilacao=True)
+    servico.configurar_falha_proxima_chamada("Erro de rede na sincronização")
+    with pytest.raises(ErroSubmissao, match="Erro de rede na sincronização"):
+        ctrl.sincronizar_e_verificar_pr_programatica(prep_com_pr, dry_run=False)
+
+    # 7. Falha durante execução do worker rejeita Future e notifica parent
+    (ws_ok.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: br_mg_teste_pr\n", encoding="utf-8"
+    )
+    servico.configurar_falha_proxima_chamada("Falha simulada no Git Proxy")
+    pre_ver = ctrl.sincronizar_e_verificar_pr_programatica(prep_permitido, dry_run=False)
+    futuro_err = ctrl.disparar_publicacao_programatica(prep_permitido, pre_ver)
+    qtbot.waitUntil(futuro_err.done, timeout=5000)
+    with pytest.raises(RuntimeError, match="Falha simulada no Git Proxy"):
+        futuro_err.result()
+    assert any("Falha simulada no Git Proxy" in msg for msg in parent.notificacoes)
+
+
+def test_extrair_numero_pr_casos_validos_e_invalidos() -> None:
+    """Valida extração do número de PR a partir de URLs válidas, vazias ou sem segmento /pull/."""
+    from editor.controllers.publish_controller import extrair_numero_pr
+
+    assert extrair_numero_pr("https://github.com/aresta-climb/aresta_db/pull/123") == 123
+    assert extrair_numero_pr("http://127.0.0.1/pull/7/") == 7
+    assert extrair_numero_pr("") is None
+    assert extrair_numero_pr(None) is None
+    assert extrair_numero_pr("https://github.com/aresta-climb/aresta_db/issues/9") is None
 
 
 if __name__ == "__main__":

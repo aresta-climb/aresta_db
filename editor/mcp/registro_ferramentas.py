@@ -37,6 +37,7 @@ def registrar_catalogo_ferramentas_croqui(
     provedor_selecao_atual: Callable[[], dict[str, Any]] | None = None,
     callback_foco: Callable[[str, str], None] | None = None,
     callback_abrir_croqui: Callable[[Path], dict[str, Any] | None] | None = None,
+    provedor_publish_controller: Callable[[], Any] | None = None,
     cliente_overpass: Any = None,
     cliente_terrarium: Any = None,
 ) -> MapasController:
@@ -70,6 +71,7 @@ def registrar_catalogo_ferramentas_croqui(
         storage=storage,
         callback_foco=callback_foco,
         callback_abrir_croqui=callback_abrir_croqui,
+        provedor_publish_controller=provedor_publish_controller,
     )
     registrar_ferramentas_conhecimento(servidor, model=croqui_model)
     registrar_ferramentas_betas(

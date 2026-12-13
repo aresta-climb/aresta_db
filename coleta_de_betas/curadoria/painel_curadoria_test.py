@@ -1090,3 +1090,36 @@ def test_painel_curadoria_bordas_ciclo_de_vida_janela_mcp_historico_e_wizard(
     assert janela.gerenciador_tarefas_bg.obter_pilula_tarefa("coleta_betas") is not None  # type: ignore[attr-defined]
     janela.gerenciador_tarefas_bg.encerrar_tudo()  # type: ignore[attr-defined]
     provedor.encerrar_workers(esperar=True)
+
+
+def test_card_beta_curadoria_cores_score_fronteiras_80_e_30(qtbot, tmp_path: Path) -> None:
+    """Garante alinhamento visual dos badges de score às constantes canônicas (>= 80 verde, 30..79 amarelo, < 30 vermelho)."""
+    from coleta_de_betas.curadoria.painel_curadoria import CardBetaCuradoria
+
+    provedor = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_cores",
+        cliente_http=ClienteHttpFake(),
+    )
+    esperados = [
+        (80, "LabelScoreAlto"),
+        (79, "LabelScoreMedio"),
+        (30, "LabelScoreMedio"),
+        (29, "LabelScoreBaixo"),
+    ]
+    for score, objeto_esperado in esperados:
+        midia = beta_pb2.MidiaBeta(
+            url=f"https://youtube.com/watch?v=sc{score}",
+            titulo=f"Score {score}",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+        )
+        card = CardBetaCuradoria(
+            midia=midia,
+            nome_escalada="Via Fronteira",
+            nome_setor="Setor A",
+            provedor_imagem=provedor,
+            score_llm=score,
+        )
+        qtbot.addWidget(card)
+        assert card.label_score is not None
+        assert card.label_score.objectName() == objeto_esperado
+    provedor.encerrar_workers(esperar=True)

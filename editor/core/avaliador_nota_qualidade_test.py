@@ -820,10 +820,12 @@ def test_acoes_diretas_desmembradas_por_campo_na_raiz_do_croqui(
 
 def test_etapa2_videos_betas_detecta_pendencias_em_curadoria_betas_e_vale_100_pontos() -> None:
     """
-    Dado um croqui que já possui vídeo aprovado em escalada.betas mas ainda possui candidatos
-    em curadoria_betas (betas_nao_scorados ou betas_nao_revisados),
-    quando avaliado, então etapa2_videos_betas fica pendente (0/100 pts) com ação 'Revisar betas pendentes',
-    e ao concluir a curadoria (restando apenas betas aprovados e rejeitados), concede 100 pontos.
+    Dado um croqui que possui vídeo aprovado em escalada.betas e candidatos pendentes em
+    curadoria_betas, quando avaliado em 3 camadas:
+    - mídia aprovada + nao_scorados + nao_revisados -> 50/100 pts (1/3);
+    - mídia aprovada + apenas nao_revisados (amarelo 30..79) -> 75/100 pts (2/3);
+    - mídia aprovada + apenas nao_scorados -> 75/100 pts (2/3);
+    - mídia aprovada + filas pendentes vazias -> 100/100 pts (3/3, concluida=True).
     """
     croqui = _criar_croqui_etapa1_completa_setor_unico()
     esc = croqui.setores_ou_grupos[0].setor.conteudo.escaladas[0]
@@ -834,29 +836,57 @@ def test_etapa2_videos_betas_detecta_pendencias_em_curadoria_betas_e_vale_100_po
     )
 
     cur_esc = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid=esc.uid)
+    cand_ns = cur_esc.betas_nao_scorados.add()
+    cand_ns.midia.url = "https://youtube.com/watch?v=nao_scorado"
     cand_nr = cur_esc.betas_nao_revisados.add()
     cand_nr.midia.url = "https://youtube.com/watch?v=pendente_revisao"
     cand_nr.resultado_llm.llm_confidence_score = 75
 
-    res_pendente = avaliar_nota_qualidade_croqui(croqui)
-    t_betas_pend = {t.id_tarefa: t for t in res_pendente.etapas[1].tarefas}["etapa2_videos_betas"]
-    assert t_betas_pend.etapa == 2
-    assert t_betas_pend.pontos_maximos == 100
-    assert t_betas_pend.pontos_obtidos == 0
-    assert t_betas_pend.concluida is False
-    assert [(a.rotulo, a.uri_contexto) for a in t_betas_pend.acoes] == [
+    # 1. Ambas as filas com pendentes -> 50/100 pts
+    res_50 = avaliar_nota_qualidade_croqui(croqui)
+    t_50 = {t.id_tarefa: t for t in res_50.etapas[1].tarefas}["etapa2_videos_betas"]
+    assert t_50.etapa == 2
+    assert t_50.pontos_maximos == 100
+    assert t_50.pontos_obtidos == 50
+    assert t_50.progresso_atual == 1
+    assert t_50.progresso_total == 3
+    assert t_50.concluida is False
+    assert t_50.detalhes["total_betas_aprovados"] == 1
+    assert t_50.detalhes["total_betas_nao_scorados"] == 1
+    assert t_50.detalhes["total_betas_nao_revisados"] == 1
+    assert [(a.rotulo, a.uri_contexto) for a in t_50.acoes] == [
         ("Revisar betas pendentes", "page:betas")
     ]
 
-    # Ao mover para betas_rejeitados (zerando betas_nao_revisados e betas_nao_scorados), conclui com 100 pts
+    # 2. Apenas betas_nao_revisados (amarelo 30..79) -> 75/100 pts (não cai para 0!)
+    cur_esc.ClearField("betas_nao_scorados")
+    res_75_nr = avaliar_nota_qualidade_croqui(croqui)
+    t_75_nr = {t.id_tarefa: t for t in res_75_nr.etapas[1].tarefas}["etapa2_videos_betas"]
+    assert t_75_nr.pontos_obtidos == 75
+    assert t_75_nr.progresso_atual == 2
+    assert t_75_nr.concluida is False
+    assert t_75_nr.ganho_potencial == 25
+
+    # 3. Apenas betas_nao_scorados -> 75/100 pts
     cur_esc.ClearField("betas_nao_revisados")
+    cur_esc.betas_nao_scorados.add().midia.url = "https://youtube.com/watch?v=so_ns"
+    res_75_ns = avaliar_nota_qualidade_croqui(croqui)
+    t_75_ns = {t.id_tarefa: t for t in res_75_ns.etapas[1].tarefas}["etapa2_videos_betas"]
+    assert t_75_ns.pontos_obtidos == 75
+    assert t_75_ns.progresso_atual == 2
+    assert t_75_ns.concluida is False
+
+    # 4. Zerando ambas as filas (restando apenas aprovados e rejeitados) -> 100/100 pts
+    cur_esc.ClearField("betas_nao_scorados")
     cur_esc.betas_rejeitados.add(url="https://youtube.com/watch?v=pendente_revisao")
 
     res_em_dia = avaliar_nota_qualidade_croqui(croqui)
     t_betas_ok = {t.id_tarefa: t for t in res_em_dia.etapas[1].tarefas}["etapa2_videos_betas"]
     assert t_betas_ok.pontos_obtidos == 100
+    assert t_betas_ok.progresso_atual == 3
     assert t_betas_ok.concluida is True
     assert t_betas_ok.acoes == ()
+    assert t_betas_ok.pendencias == ()
 
 
 def test_malha_estrada_versao_antiga_concede_700_pontos_e_exibe_acao_atualizar() -> None:
@@ -896,3 +926,84 @@ def test_malha_estrada_versao_antiga_concede_700_pontos_e_exibe_acao_atualizar()
     assert t_malha_atual.pontos_obtidos == 1000
     assert t_malha_atual.concluida is True
     assert resultado_atual.pronto_para_publicar is True
+
+
+def test_catalogo_declarativo_pendencias_completas_por_uid_e_detalhes_hillclimb() -> None:
+    """
+    Valida a Fonte Única de Verdade (`CATALOGO_ESPECIFICACOES_TAREFAS`), o resumo dinâmico da
+    escala (`obter_resumo_escala_qualidade`), métricas de ROI (`minimo_para_concluir`,
+    `faltam_para_concluir`, `ganho_por_item_aprox`), `detalhes` por sub-critério e a lista
+    integral sem truncamento de `pendencias` acionáveis por UID.
+    """
+    from editor.core.avaliador_nota_qualidade import (
+        CATALOGO_ESPECIFICACOES_TAREFAS,
+        obter_resumo_escala_qualidade,
+    )
+
+    resumo_escala = obter_resumo_escala_qualidade()
+    assert resumo_escala["nota_maxima"] == sum(
+        e.pontos_maximos for e in CATALOGO_ESPECIFICACOES_TAREFAS
+    )
+    assert resumo_escala["total_tarefas"] == len(CATALOGO_ESPECIFICACOES_TAREFAS)
+    assert str(resumo_escala["nota_maxima"]) in resumo_escala["texto_resumo"]
+
+    croqui = _criar_croqui_etapa1_completa_setor_unico()
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
+    setor.ClearField("escaladas")
+    # 10 escaladas sem grau, sem extensão, sem proteções, sem descrição e sem conquistadores
+    for i in range(10):
+        esc = setor.escaladas.add(uid=f"uid_hill_{i:02d}")
+        esc.via_esportiva.nome = f"Via Hill {i + 1}"
+        if i == 0:
+            esc.via_esportiva.extensao = 25  # tem extensão, falta só proteções
+
+    # Navegação: destino válido no setor, mas SEM estacionamento -> detalhes deve expor tem_estacionamento=False
+    dest = croqui.mapa_navegacao.conteudo.destinos.add(alvo_uid=setor.uid)
+    dest.localizacao.latitude = -195001000
+    dest.localizacao.longitude = -435001000
+    # Conflito aberto no destino para exercitar teto de conflito nos detalhes
+    var = dest.variantes_conflito.add()
+    var.titulo = "Nome Conflitante"
+
+    resultado = avaliar_nota_qualidade_croqui(croqui)
+    todas_tarefas = {t.id_tarefa: t for e in resultado.etapas for t in e.tarefas}
+    assert set(todas_tarefas.keys()) == {e.id_tarefa for e in CATALOGO_ESPECIFICACOES_TAREFAS}
+
+    # 1. Pendências sem truncamento em 3: todas as 10 vias sem grau aparecem com UID e alvo_mcp
+    t_grau = todas_tarefas["etapa1_grau_dificuldade"]
+    assert len(t_grau.pendencias) == 10
+    assert [p.uid for p in t_grau.pendencias] == [f"uid_hill_{i:02d}" for i in range(10)]
+    assert t_grau.pendencias[0].alvo_mcp == "uid_hill_00"
+    assert t_grau.pendencias[0].campos_faltantes == ("dificuldade",)
+    assert t_grau.meta_proporcao == 0.90
+    assert t_grau.minimo_para_concluir == 9
+    assert t_grau.faltam_para_concluir == 9
+    assert t_grau.ganho_por_item_aprox > 0
+    assert "aresta_alterar_em_lote" in t_grau.ferramentas_mcp
+
+    # 2. Sub-critério extensão vs proteções detalha o campo exato faltante por via
+    t_ext = todas_tarefas["etapa2_extensao_protecoes_vias"]
+    assert t_ext.detalhes["vias_sem_extensao"] == 9
+    assert t_ext.detalhes["vias_sem_protecoes"] == 10
+    assert len(t_ext.pendencias) == 10
+    assert t_ext.pendencias[0].campos_faltantes == ("quantidade_protecoes_intermediarias",)
+    assert t_ext.pendencias[1].campos_faltantes == (
+        "extensao",
+        "quantidade_protecoes_intermediarias",
+    )
+
+    # 3. Estacionamento ausente claramente exposto nos detalhes de navegação
+    t_coord_set = todas_tarefas["etapa2_coordenadas_setores"]
+    assert t_coord_set.detalhes["tem_estacionamento"] is False
+    assert t_coord_set.detalhes["setores_com_destino"] == 1
+    assert any(p.tipo_entidade == "Estacionamento" for p in t_coord_set.pendencias)
+
+    # 4. Conflito de navegação exposto nos detalhes
+    t_trilhas = todas_tarefas["etapa2_trilhas_aproximacao"]
+    assert t_trilhas.detalhes["conflitos_abertos"] == 1
+    assert t_trilhas.detalhes["teto_ativo_por_conflito"] is True
+
+    # 5. Revisão final sinalizada como requer_humano
+    t_rev = todas_tarefas["etapa3_revisao_final"]
+    assert t_rev.autonomia_ia == "requer_humano"
+    assert "NUNCA" in t_rev.orientacao_handoff_humano

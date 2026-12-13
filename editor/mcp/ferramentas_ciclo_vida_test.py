@@ -436,3 +436,143 @@ def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
     assert uid_mapas_1 == "mapas_gerais.conteudo"
     assert len(model.obter_croqui_readonly().botoes) == 1
     assert len(model.obter_croqui_readonly().setores_ou_grupos) == 2
+
+
+def test_aresta_criar_pull_request_via_mcp_acoplada_a_gui_sem_bloquear(qtbot, tmp_path: Path):
+    """Valida aresta_criar_pull_request com dry_run, escape gate, criação real com diálogo não-modal, conflito e rejeição sem suporte."""
+    import threading
+
+    import pytest
+    from PySide6.QtWidgets import QWidget
+
+    from editor.controllers.publish_controller import PublishController
+    from editor.core.gerenciador_sessao import SessaoUsuario
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.servico_submissao import StatusSincronizacao
+    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+
+    class _WorkspacePrFake(_WorkspaceFake):
+        def __init__(self, pasta_raiz: Path) -> None:
+            super().__init__(pasta_raiz, id_croqui_atual="cipo_pr_mcp")
+            self.erros_compilacao: list[str] = []
+
+        def can_publish_pr(self) -> bool:
+            return True
+
+        def processar_renomeacao_e_compilacao(self, novo_id: str, id_atual: str, _storage: object):
+            self.compilacoes += 1
+            return self.caminho_raiz, list(self.erros_compilacao), False
+
+    pasta_exp = tmp_path / "exp_mcp_pr"
+    pasta_repo = tmp_path / "repo_mcp_pr"
+    pasta_repo.mkdir()
+    ws = _WorkspacePrFake(pasta_exp)
+    croqui = croqui_pb2.Croqui(uid="uid_croqui_pr1", id="cipo_pr_mcp", nome="Serra do Cipó PR")
+    model = CroquiModel(croqui)
+    historico = GerenciadorHistorico()
+    (ws.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: cipo_pr_mcp\nnome: Serra do Cipó PR\n", encoding="utf-8"
+    )
+
+    janela_parent = QWidget()
+    janela_parent.croqui_data = {"id": "cipo_pr_mcp", "nome": "Serra do Cipó PR"}  # type: ignore[attr-defined]
+    qtbot.addWidget(janela_parent)
+
+    sessao = SessaoUsuario(
+        email="agente@arestaclimb.com",
+        nome_completo="Agente Hillclimb",
+        jwt_supabase="jwt_mcp_123",
+        token_atualizacao="ref_mcp_123",
+    )
+    servico = ServicoSubmissaoFake(caminho_repo_base=pasta_repo)
+    auth = GerenciadorSessaoFake(sessao_inicial=sessao)
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    publish_ctrl = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=historico,
+        parent=janela_parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+        verificador_pr_aberta=lambda _url: True,
+    )
+
+    servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
+    servidor.definir_croqui_ativo("cipo_pr_mcp", str(ws.obter_caminho_database()))
+    registrar_ferramentas_ciclo_vida(
+        servidor=servidor,
+        model=model,
+        undo_stack=historico,
+        workspace=ws,
+        provedor_publish_controller=lambda: publish_ctrl,
+    )
+
+    assert servidor.ferramentas["aresta_criar_pull_request"].executar_na_thread_qt is False
+    assert servidor.ferramentas["aresta_criar_pull_request"].timeout_proxy_s >= 120.0
+
+    def _chamar_em_thread(argumentos: dict) -> dict:
+        caixa: dict = {}
+
+        def _rodar() -> None:
+            try:
+                caixa["ok"] = _chamar(servidor, "aresta_criar_pull_request", argumentos)
+            except Exception as exc:
+                caixa["erro"] = exc
+
+        th = threading.Thread(target=_rodar, daemon=True)
+        th.start()
+        qtbot.waitUntil(lambda: not th.is_alive(), timeout=5000)
+        if "erro" in caixa:
+            raise caixa["erro"]
+        return caixa["ok"]
+
+    # 1. dry_run retorna prévia sem submeter
+    previa = _chamar_em_thread({"dry_run": True})
+    assert previa["status"] == "previa"
+    assert previa["modo_previsto"] == "nova_pr"
+    assert previa["arquivos_modificados"] == ["croqui.yaml"]
+    assert servico.submissoes_registradas == []
+
+    # 2. Escape gate de compilação: falha com False, prossegue com True
+    ws.erros_compilacao = ["ERRO: referência inválida no mapa"]
+    with pytest.raises(RuntimeError, match="permitir_com_erros_compilacao=True"):
+        _chamar_em_thread({"titulo": "PR com erro"})
+
+    res_ok = _chamar_em_thread(
+        {
+            "titulo": "Melhoria automática",
+            "descricao": "Hillclimb de qualidade",
+            "permitir_com_erros_compilacao": True,
+        }
+    )
+    assert res_ok["status"] == "ok"
+    assert res_ok["modo"] == "criada"
+    assert res_ok["pr_number"] == 1
+    assert res_ok["pr_url"] == "http://127.0.0.1/pull/1"
+    assert publish_ctrl._dialogo_sucesso_ativo is not None
+    assert publish_ctrl._dialogo_sucesso_ativo.isVisible() is True
+    assert publish_ctrl._dialogo_sucesso_ativo.isModal() is False
+    publish_ctrl._dialogo_sucesso_ativo.close()
+
+    # 3. Conflito remoto na PR aberta retorna estruturado
+    ws.erros_compilacao = []
+    servico.configurar_proxima_sincronizacao(
+        StatusSincronizacao.CONFLITO,
+        arquivos_conflito=["database/cipo_pr_mcp/croqui.yaml"],
+    )
+    res_conflito = _chamar_em_thread({"titulo": "Update"})
+    assert res_conflito["status"] == "conflito"
+    assert res_conflito["arquivos_conflito"] == ["database/cipo_pr_mcp/croqui.yaml"]
+
+    # 4. Sem provedor_publish_controller (ex.: modo local/headless) falha explicitamente
+    servidor_sem_pr = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
+    registrar_ferramentas_ciclo_vida(
+        servidor=servidor_sem_pr,
+        model=model,
+        undo_stack=historico,
+        workspace=ws,
+        provedor_publish_controller=None,
+    )
+    with pytest.raises(RuntimeError, match="ExperimentalWorkspace"):
+        _chamar(servidor_sem_pr, "aresta_criar_pull_request", {})

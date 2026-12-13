@@ -275,8 +275,10 @@ class TarefaPublicacao(QThread):
         pr_branch: str | None = None,
         sessao: SessaoUsuario | None = None,
         servico_submissao: ServicoSubmissao | None = None,
+        gerenciador_sessao: Any | None = None,
     ) -> None:
         super().__init__()
+        _ = token
         self.storage: GerenciadorCaminhos = storage or GerenciadorCaminhos()
         self.caminho_database_croqui: Path | None = caminho_database_croqui
         self.id_croqui: str = id_croqui
@@ -285,17 +287,9 @@ class TarefaPublicacao(QThread):
         self.pr_branch: str | None = pr_branch
 
         if sessao is None:
-            gerenciador = GerenciadorSessao()
+            gerenciador = gerenciador_sessao or GerenciadorSessao()
             sessao = gerenciador.obter_sessao()
-            if not sessao:
-                sessao = SessaoUsuario(
-                    email="anonimo@arestaclimb.com",
-                    nome_completo="Colaborador Aresta",
-                    jwt_supabase=token or "",
-                    token_atualizacao="",
-                    token_github=token,
-                )
-        self.sessao: SessaoUsuario = sessao
+        self.sessao: SessaoUsuario | None = sessao
         self.servico_submissao: ServicoSubmissao = servico_submissao or ServicoSubmissao(
             caminho_repo_base=self.storage.obter_caminho_base_repo()
         )
@@ -304,6 +298,12 @@ class TarefaPublicacao(QThread):
         try:
             self.status.emit("Iniciando publicação...")
             self.progresso.emit(5)
+
+            if self.sessao is None or not str(self.sessao.jwt_supabase or "").strip():
+                self.erro.emit(
+                    "Autenticação necessária: faça login no Aresta Editor antes de publicar uma Pull Request."
+                )
+                return
 
             def callback_progresso(pct: int, msg: str) -> None:
                 self.progresso.emit(pct)
