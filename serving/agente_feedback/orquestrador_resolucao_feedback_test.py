@@ -2,758 +2,387 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Testes comportamentais e de integração para `OrquestradorResolucaoFeedback`,
-validando resolução em 1 turno, resolução multi-turno (Issue #108 e mapas com lupa),
-autoretry de compilação, Circuit Breaker, desistência voluntária, guarda determinística
-de Mudança Maior (e seu destravamento por `/ai-fix`) e Hard Jail de diretório.
+Testes comportamentais e de integração para `OrquestradorResolucaoFeedback`
+sem cliente LLM: fila priorizada, preparação *Warm-Start* + screenshot,
+Hard Jail, SPDX `ODbL-1.0`, compilação Protobuf, Guarda de Mudança Maior,
+publicação/atualização de PR e marcação `ia:*`.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 from PIL import Image
 
-from serving.agente_feedback.cliente_gemini_feedback import (
-    NOME_FERRAMENTA_FINALIZAR,
-    ChamadaFerramentaAgente,
-)
-from serving.agente_feedback.cliente_gemini_feedback_fake import ClienteGeminiFeedbackFake
+from aresta_api.src.triagem_github_bot import ItemFilaTriagem
 from serving.agente_feedback.cliente_github_feedback import DadosIssueOuPr
 from serving.agente_feedback.cliente_github_feedback_fake import ClienteGithubFeedbackFake
 from serving.agente_feedback.orquestrador_resolucao_feedback import (
-    MAX_TURNOS_PADRAO,
     OrquestradorResolucaoFeedback,
     validar_diretorio_croqui_pos_edicao,
 )
 
 
-def _preparar_croqui_gravata(tmp_path: Path) -> Path:
-    pasta_db = tmp_path / "database"
-    pasta_croqui = pasta_db / "br_mg_betim_pedreira_dr_gravata"
+def _criar_croqui_minimo(pasta_db: Path, croqui_id: str = "br_mg_teste") -> Path:
+    pasta_croqui = pasta_db / croqui_id
     (pasta_croqui / "imagens").mkdir(parents=True, exist_ok=True)
-    Image.new("RGB", (120, 80), color="gray").save(
-        pasta_croqui / "imagens" / "thumbnail.webp", "WEBP"
+    Image.new("RGB", (80, 80), color=(40, 80, 120)).save(
+        pasta_croqui / "imagens" / "capa.webp", format="WEBP"
     )
-
     (pasta_croqui / "croqui.yaml").write_text(
-        "# SPDX-License-Identifier: ODbL-1.0\n"
-        "# Copyright (C) 2026 Aresta Climb Contributors\n"
-        "uid: IueFHQqpIFT4cY\n"
-        "id: br_mg_betim_pedreira_dr_gravata\n"
-        "nome: Pedreira Dr. Gravatá\n"
-        "cidade: Betim\n"
-        "estado: MG\n"
-        "ultima_migracao: 7\n"
-        "caminho_thumbnail: imagens/thumbnail.webp\n"
-        "publicar_croqui: true\n"
-        "botoes:\n"
-        "- uid: TPwpXHpSFVkDEy\n"
-        "  texto: Como Chegar\n"
-        "  destino:\n"
-        "    secao_textual:\n"
-        "      caminho: como_chegar.md\n"
-        "setores_ou_grupos:\n"
-        "- grupo:\n"
-        "    caminho: grupo_setores.md\n",
+        f"""# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+uid: Ygo9aN5g9LtcLo
+id: {croqui_id}
+nome: Pico Teste
+cidade: Araxá
+estado: MG
+resumo: Descrição do pico
+caminho_thumbnail: imagens/capa.webp
+ultima_migracao: 7
+publicar_croqui: true
+setores_ou_grupos:
+- setor:
+    caminho: setor_a.md
+""",
         encoding="utf-8",
     )
-    (pasta_croqui / "como_chegar.md").write_text(
-        "Acesso pela estrada principal.\n",
+    (pasta_croqui / "setor_a.md").write_text(
+        """---
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+uid: dwuQyJozrODbgq
+nome: Setor A
+escaladas:
+- uid: 0u3XfCe434ygyF
+  via_esportiva:
+    nome: Excalibur
+    dificuldade: BR_7C
+---
+
+Texto do setor A.
+""",
         encoding="utf-8",
     )
-    (pasta_croqui / "grupo_setores.md").write_text(
-        "---\n"
-        "# SPDX-License-Identifier: ODbL-1.0\n"
-        "# Copyright (C) 2026 Aresta Climb Contributors\n"
-        "uid: QtxIGEyTkA9Q5c\n"
-        "nome: Setores\n"
-        "setores:\n"
-        "- caminho: setor_das_treze.md\n"
-        "---\n",
-        encoding="utf-8",
-    )
-    (pasta_croqui / "setor_das_treze.md").write_text(
-        "---\n"
-        "# SPDX-License-Identifier: ODbL-1.0\n"
-        "# Copyright (C) 2026 Aresta Climb Contributors\n"
-        "uid: 8SUSM2sgVKSevu\n"
-        "nome: Setor das Treze\n"
-        "mapas:\n"
-        "- caminho_imagem_mapa: imagens/thumbnail.webp\n"
-        "  largura_mapa: 120\n"
-        "  altura_mapa: 80\n"
-        "  pontos_de_interesse:\n"
-        "  - uid: poiConfusao001\n"
-        "    rotulo: '9'\n"
-        "    circulo:\n"
-        "      x: 40\n"
-        "      y: 40\n"
-        "      raio: 10\n"
-        "escaladas:\n"
-        "- uid: b3vo1qYPGndTMI\n"
-        "  via_esportiva:\n"
-        "    nome: PRIMEIRINHA\n"
-        "    dificuldade: BR_6SUP\n"
-        "- uid: TC8Wd0pa4YopiM\n"
-        "  via_esportiva:\n"
-        "    nome: CONFUSAO MENTAL\n"
-        "    dificuldade: BR_7A\n"
-        "    conquistadores:\n"
-        "    - Macena, Samuel, Maceninha\n"
-        "---\n",
-        encoding="utf-8",
-    )
-    return pasta_db
+    return pasta_croqui
 
 
-def test_resolve_edicao_direta_em_apenas_1_turno_de_ia(tmp_path: Path) -> None:
-    """Caso simples (~85% dos feedbacks): 1 única chamada de IA edita via UID e finaliza PR."""
-    pasta_db = _preparar_croqui_gravata(tmp_path)
-    github_fake = ClienteGithubFeedbackFake()
-    github_fake.registrar_issue_ou_pr(
+def test_listar_pendentes_e_preparar_contexto_issue_com_screenshot_e_pr(tmp_path: Path) -> None:
+    """Deve listar fila, montar Warm-Start + screenshot + base limpa para Issue e identificar PR."""
+    pasta_db = tmp_path / "database"
+    _criar_croqui_minimo(pasta_db)
+
+    fake_gh = ClienteGithubFeedbackFake()
+    item_fila = ItemFilaTriagem(
+        repositorio="aresta-climb/aresta_db",
+        numero=15,
+        titulo="[Croqui | br_mg_teste] Ajustar grau",
+        url_html="https://github.com/aresta-climb/aresta_db/issues/15",
+        eh_pull_request=False,
+        motivo_entrada="feedback_croqui",
+        prioridade_ordenacao=1,
+        instrucao_ai_fix=None,
+        labels=("feedback:croqui",),
+    )
+    fake_gh.registrar_pendentes_croqui([item_fila])
+    fake_gh.registrar_issue_ou_pr(
         DadosIssueOuPr(
             numero=15,
-            titulo="[Croqui | br_mg_betim_pedreira_dr_gravata] Grau da Confusão Mental",
+            titulo="[Croqui | br_mg_teste] Ajustar grau",
             corpo=(
-                "## Descrição\nO grau da Confusão Mental é 7b\n\n"
-                "### Captura de Tela\n"
-                '<a href="https://feedback.arestaclimb.com/anexos/15/screenshot.webp">img</a>\n\n'
-                "## Informações Gerais\n"
-                "- **Pico / Croqui:** `br_mg_betim_pedreira_dr_gravata`\n"
-                "- **Árvore de Navegação:** `Setor (Setor das Treze) -> Via (CONFUSAO MENTAL)`\n"
+                "## Descrição\nA via Excalibur é 8a\n\n"
+                '### Captura de Tela\n<img src="https://feedback.arestaclimb.com/anexos/15/screenshot.webp" />\n\n'
+                "## Informações Gerais\n- **Árvore de Navegação:** `Pico (Pico Teste) > Setor (Setor A)`"
             ),
             labels=["feedback:croqui"],
             eh_pull_request=False,
             branch_head=None,
         )
     )
-    github_fake.registrar_anexo(
+    fake_gh.registrar_anexo(
         "https://feedback.arestaclimb.com/anexos/15/screenshot.webp",
         b"webp_bytes",
         "image/webp",
     )
 
-    gemini_fake = ClienteGeminiFeedbackFake(
-        turnos_programados=[
-            [
-                ChamadaFerramentaAgente(
-                    "aresta_alterar_campo",
-                    {"alvo": "TC8Wd0pa4YopiM", "campo": "dificuldade", "valor": "BR_7B"},
-                ),
-                ChamadaFerramentaAgente(
-                    NOME_FERRAMENTA_FINALIZAR,
-                    {
-                        "acao": "abrir_pr",
-                        "titulo_pr": "fix(br_mg_betim_pedreira_dr_gravata): ajusta grau da via Confusão Mental",
-                        "resumo_mudanca": "Atualiza dificuldade da via CONFUSAO MENTAL para BR_7B.",
-                    },
-                ),
-            ]
-        ]
-    )
-
-    commits: list[tuple[str, str, Path]] = []
-    orquestrador = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=gemini_fake,
-        cliente_github=github_fake,
-        executor_git=lambda branch, msg, pasta: commits.append((branch, msg, pasta)),
-    )
-
-    resultado = orquestrador.processar_evento(numero_issue_ou_pr=15)
-    assert resultado.status == "pr_criada"
-    assert resultado.numero_pr == 100
-    assert len(gemini_fake.chamadas_turnos) == 1
-    assert "BR_7B" in (
-        pasta_db / "br_mg_betim_pedreira_dr_gravata" / "setor_das_treze.md"
-    ).read_text(encoding="utf-8")
-    assert len(commits) == 1
-    assert commits[0][0] == "ai-fix/issue-15"
-    assert commits[0][2] == pasta_db / "br_mg_betim_pedreira_dr_gravata"
-
-
-def test_resolve_issue_108_multi_turno_criando_setor_do_palanque_e_migrando_via(
-    tmp_path: Path,
-) -> None:
-    """Reproduz fielmente a Issue #108 em 2 turnos: cria Setor do Palanque, migra via preservando UID e remove Maceninha."""
-    pasta_db = _preparar_croqui_gravata(tmp_path)
-    github_fake = ClienteGithubFeedbackFake()
-    github_fake.registrar_issue_ou_pr(
+    fake_gh.registrar_issue_ou_pr(
         DadosIssueOuPr(
-            numero=108,
-            titulo="[Croqui | br_mg_betim_pedreira_dr_gravata] Essa via pertence ao setor do palanque...",
-            corpo=(
-                "## Descrição\n"
-                "Essa via pertence ao setor do palanque e o Maceninha nao participou da conquista\n\n"
-                "## Informações Gerais\n"
-                "- **Pico / Croqui:** `br_mg_betim_pedreira_dr_gravata`\n"
-                "- **Árvore de Navegação:** `Início -> Pico (br_mg_betim_pedreira_dr_gravata) -> Grupo (Setores) -> Setor (Setor das Treze) -> Via (CONFUSAO MENTAL)`\n"
-            ),
-            labels=["feedback:croqui"],
-            eh_pull_request=False,
-            branch_head=None,
-        )
-    )
-
-    assert MAX_TURNOS_PADRAO == 5
-
-    def roteiro_issue_108(
-        historico: list[dict[str, Any]], indice_turno: int
-    ) -> list[ChamadaFerramentaAgente]:
-        if indice_turno == 0:
-            # Payload idêntico ao emitido pelo gemini-3.8-flash no Turno 1 em produção
-            return [
-                ChamadaFerramentaAgente(
-                    "aresta_adicionar_repeated",
-                    {
-                        "alvo": "QtxIGEyTkA9Q5c",
-                        "campo": "setores",
-                        "valor": '{"nome": "Setor do Palanque"}',
-                    },
-                ),
-                ChamadaFerramentaAgente(
-                    "aresta_alterar_campo",
-                    {
-                        "alvo": "TC8Wd0pa4YopiM",
-                        "campo": "via_esportiva.conquistadores",
-                        "valor": '["Macena", "Samuel"]',
-                    },
-                ),
-            ]
-        # Turno 2: extrai o UID real do Setor do Palanque retornado pelo Editor no Turno 1
-        partes_resp = historico[-1]["parts"]
-        uid_palanque = partes_resp[0]["functionResponse"]["response"]["structuredContent"]["uid"]
-        return [
-            ChamadaFerramentaAgente(
-                "aresta_migrar_escalada",
-                {
-                    "alvo_escalada": "TC8Wd0pa4YopiM",
-                    "alvo_setor_destino": uid_palanque,
-                },
-            ),
-            ChamadaFerramentaAgente(
-                NOME_FERRAMENTA_FINALIZAR,
-                {
-                    "acao": "abrir_pr",
-                    "titulo_pr": "fix(br_mg_betim_pedreira_dr_gravata): move Confusão Mental para Setor do Palanque",
-                    "resumo_mudanca": "Cria o Setor do Palanque, migra a via CONFUSAO MENTAL preservando seu UID e ajusta os conquistadores.",
-                },
-            ),
-        ]
-
-    gemini_fake = ClienteGeminiFeedbackFake(roteiro_dinamico=roteiro_issue_108)
-    orquestrador = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=gemini_fake,
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-    )
-
-    resultado = orquestrador.processar_evento(numero_issue_ou_pr=108)
-    assert resultado.status == "pr_criada"
-    assert len(gemini_fake.chamadas_turnos) == 2
-
-    pasta_croqui = pasta_db / "br_mg_betim_pedreira_dr_gravata"
-    novos_md = [
-        p
-        for p in pasta_croqui.glob("*.md")
-        if p.name not in {"como_chegar.md", "grupo_setores.md", "setor_das_treze.md"}
-    ]
-    assert len(novos_md) == 1
-    conteudo_palanque = novos_md[0].read_text(encoding="utf-8")
-    assert "Setor do Palanque" in conteudo_palanque
-    assert "TC8Wd0pa4YopiM" in conteudo_palanque
-    assert "- Macena\n" in conteudo_palanque
-    assert "- Samuel\n" in conteudo_palanque
-    assert "Maceninha" not in conteudo_palanque
-
-
-def test_renderiza_mapa_sob_demanda_e_autocorrige_erro_de_ferramenta_no_turno_seguinte(
-    tmp_path: Path,
-) -> None:
-    """Valida retorno multimodal de aresta_renderizar_mapa e autocorreção quando Turno 1 envia enum inválido."""
-    pasta_db = _preparar_croqui_gravata(tmp_path)
-    github_fake = ClienteGithubFeedbackFake()
-    github_fake.registrar_issue_ou_pr(
-        DadosIssueOuPr(
-            numero=20,
-            titulo="[Croqui | br_mg_betim_pedreira_dr_gravata] Ajuste POI",
-            corpo="- **Pico / Croqui:** `br_mg_betim_pedreira_dr_gravata`\n## Descrição\nO ponto 9 está deslocado.",
-            labels=["feedback:croqui"],
-            eh_pull_request=False,
-            branch_head=None,
-        )
-    )
-
-    gemini_fake = ClienteGeminiFeedbackFake(
-        turnos_programados=[
-            # Turno 1: pede renderização do mapa
-            [ChamadaFerramentaAgente("aresta_renderizar_mapa", {"alvo": "8SUSM2sgVKSevu"})],
-            # Turno 2: envia enum inválido junto com finalizar -> recebe erro e não fecha
-            [
-                ChamadaFerramentaAgente(
-                    "aresta_alterar_campo",
-                    {"alvo": "TC8Wd0pa4YopiM", "campo": "dificuldade", "valor": "ENUM_INVALIDO"},
-                ),
-                ChamadaFerramentaAgente(
-                    NOME_FERRAMENTA_FINALIZAR,
-                    {"acao": "abrir_pr", "titulo_pr": "fix: erro", "resumo_mudanca": "erro"},
-                ),
-            ],
-            # Turno 3: corrige coordenada do POI e finaliza com sucesso
-            [
-                ChamadaFerramentaAgente(
-                    "aresta_alterar_campo",
-                    {
-                        "alvo": "poiConfusao001",
-                        "campo": "circulo",
-                        "valor": {"x": 55, "y": 45, "raio": 10},
-                    },
-                ),
-                ChamadaFerramentaAgente(
-                    NOME_FERRAMENTA_FINALIZAR,
-                    {
-                        "acao": "abrir_pr",
-                        "titulo_pr": "fix(gravata): ajusta POI 9",
-                        "resumo_mudanca": "Move POI 9 para (55, 45).",
-                    },
-                ),
-            ],
-        ]
-    )
-
-    orquestrador = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=gemini_fake,
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-    )
-    resultado = orquestrador.processar_evento(numero_issue_ou_pr=20)
-    assert resultado.status == "pr_criada"
-    assert len(gemini_fake.chamadas_turnos) == 3
-    # Verifica que no Turno 2 as imagens PNG do mapa renderizado foram injetadas no histórico
-    partes_mapa = gemini_fake.chamadas_turnos[1][2]["parts"]
-    assert any("inlineData" in p for p in partes_mapa)
-
-
-def test_autocorrige_erro_real_do_compilador_no_aresta_salvar_com_rollback_de_arquivo_novo(
-    tmp_path: Path,
-) -> None:
-    """Se aresta_salvar falhar no compilador (ex: thumbnail inexistente + setor rascunho criado), desfaz arquivos novos no disco e permite autocorreção no turno seguinte."""
-    pasta_db = _preparar_croqui_gravata(tmp_path)
-    github_fake = ClienteGithubFeedbackFake()
-    github_fake.registrar_issue_ou_pr(
-        DadosIssueOuPr(
-            numero=21,
-            titulo="[Croqui | br_mg_betim_pedreira_dr_gravata] Ajuste thumbnail",
-            corpo="- **Pico / Croqui:** `br_mg_betim_pedreira_dr_gravata`\n## Descrição\nCorrige grau.",
-            labels=["feedback:croqui"],
-            eh_pull_request=False,
-            branch_head=None,
-        )
-    )
-
-    gemini_fake = ClienteGeminiFeedbackFake(
-        turnos_programados=[
-            # Turno 1: cria setor extra e define caminho_thumbnail inexistente -> falha no deploy() durante aresta_salvar!
-            [
-                ChamadaFerramentaAgente(
-                    "aresta_adicionar_repeated",
-                    {
-                        "alvo": "QtxIGEyTkA9Q5c",
-                        "campo": "setores",
-                        "valor": {"nome": "Setor Rascunho"},
-                    },
-                ),
-                ChamadaFerramentaAgente(
-                    "aresta_alterar_campo",
-                    {"alvo": "", "campo": "caminho_thumbnail", "valor": "imagens/inexistente.webp"},
-                ),
-                ChamadaFerramentaAgente(
-                    NOME_FERRAMENTA_FINALIZAR,
-                    {"acao": "abrir_pr", "titulo_pr": "fix: erro deploy", "resumo_mudanca": "erro"},
-                ),
-            ],
-            # Turno 2: remove o setor rascunho, restaura caminho_thumbnail válido, ajusta grau e finaliza!
-            [
-                ChamadaFerramentaAgente(
-                    "aresta_remover_repeated",
-                    {"alvo": "QtxIGEyTkA9Q5c", "campo": "setores", "indice": 1},
-                ),
-                ChamadaFerramentaAgente(
-                    "aresta_alterar_campo",
-                    {"alvo": "", "campo": "caminho_thumbnail", "valor": "imagens/thumbnail.webp"},
-                ),
-                ChamadaFerramentaAgente(
-                    "aresta_alterar_campo",
-                    {"alvo": "TC8Wd0pa4YopiM", "campo": "dificuldade", "valor": "BR_7B"},
-                ),
-                ChamadaFerramentaAgente(
-                    NOME_FERRAMENTA_FINALIZAR,
-                    {
-                        "acao": "abrir_pr",
-                        "titulo_pr": "fix(gravata): corrige grau",
-                        "resumo_mudanca": "Ajusta dificuldade para BR_7B.",
-                    },
-                ),
-            ],
-        ]
-    )
-
-    orquestrador = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=gemini_fake,
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-    )
-    resultado = orquestrador.processar_evento(numero_issue_ou_pr=21)
-    assert resultado.status == "pr_criada"
-    assert len(gemini_fake.chamadas_turnos) == 2
-    pasta_croqui = pasta_db / "br_mg_betim_pedreira_dr_gravata"
-    assert not list(pasta_croqui.glob("*rascunho*.md"))
-
-
-def test_bloqueia_mudanca_maior_em_issue_automatica_e_libera_com_ai_fix_em_issue_e_pr(
-    tmp_path: Path,
-) -> None:
-    """Exclusão líquida de via pede confirmação na Issue automática, mas executa quando autorizada por /ai-fix."""
-    pasta_db = _preparar_croqui_gravata(tmp_path)
-    github_fake = ClienteGithubFeedbackFake()
-    github_fake.registrar_issue_ou_pr(
-        DadosIssueOuPr(
-            numero=30,
-            titulo="[Croqui | br_mg_betim_pedreira_dr_gravata] Via duplicada",
-            corpo="- **Pico / Croqui:** `br_mg_betim_pedreira_dr_gravata`\n## Descrição\nRemover via Primeirinha duplicada.",
-            labels=["feedback:croqui"],
-            eh_pull_request=False,
-            branch_head=None,
-        )
-    )
-
-    turnos_remover_via = [
-        [
-            ChamadaFerramentaAgente(
-                "aresta_remover_repeated",
-                {"alvo": "8SUSM2sgVKSevu", "campo": "escaladas", "indice": 0},
-            ),
-            ChamadaFerramentaAgente(
-                NOME_FERRAMENTA_FINALIZAR,
-                {
-                    "acao": "abrir_pr",
-                    "titulo_pr": "fix(gravata): remove via Primeirinha",
-                    "resumo_mudanca": "Remove a via Primeirinha do Setor das Treze.",
-                },
-            ),
-        ]
-    ]
-
-    orq_auto = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=ClienteGeminiFeedbackFake(turnos_programados=turnos_remover_via),
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-    )
-
-    # 1. Sem /ai-fix -> bloqueado como Mudança Maior (tanto exclusão de via quanto mudança de ID raiz), disco restaurado intacto!
-    res_bloqueado = orq_auto.processar_evento(numero_issue_ou_pr=30)
-    assert res_bloqueado.status == "confirmacao_necessaria"
-    assert "PRIMEIRINHA" in (
-        pasta_db / "br_mg_betim_pedreira_dr_gravata" / "setor_das_treze.md"
-    ).read_text(encoding="utf-8")
-    assert "/ai-fix" in github_fake.comentarios_publicados[-1][1]
-
-    orq_rename_id = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=ClienteGeminiFeedbackFake(
-            turnos_programados=[
-                [
-                    ChamadaFerramentaAgente(
-                        "aresta_alterar_campo",
-                        {"alvo": "", "campo": "id", "valor": "br_mg_betim_id_renomeado"},
-                    ),
-                    ChamadaFerramentaAgente(
-                        NOME_FERRAMENTA_FINALIZAR,
-                        {"acao": "abrir_pr", "titulo_pr": "fix: id", "resumo_mudanca": "muda id"},
-                    ),
-                ]
-            ]
-        ),
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-    )
-    res_rename = orq_rename_id.processar_evento(numero_issue_ou_pr=30)
-    assert res_rename.status == "confirmacao_necessaria"
-    assert (pasta_db / "br_mg_betim_pedreira_dr_gravata" / "croqui.yaml").is_file()
-    assert not (pasta_db / "br_mg_betim_id_renomeado").exists()
-
-    # 2. Com /ai-fix de mantenedor (OWNER) -> autorizado e cria PR!
-    orq_aut = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=ClienteGeminiFeedbackFake(turnos_programados=turnos_remover_via),
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-    )
-    res_liberado = orq_aut.processar_evento(
-        numero_issue_ou_pr=30,
-        corpo_comentario="/ai-fix Pode remover a via Primeirinha",
-        associacao_autor="OWNER",
-    )
-    assert res_liberado.status == "pr_criada"
-    assert "PRIMEIRINHA" not in (
-        pasta_db / "br_mg_betim_pedreira_dr_gravata" / "setor_das_treze.md"
-    ).read_text(encoding="utf-8")
-
-    # 3. Novo /ai-fix na mesma Issue quando a PR já está aberta -> atualiza PR existente!
-    orq_pr_existente = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=ClienteGeminiFeedbackFake(
-            turnos_programados=[
-                [
-                    ChamadaFerramentaAgente(
-                        "aresta_alterar_campo",
-                        {
-                            "alvo": "TPwpXHpSFVkDEy",
-                            "campo": "texto",
-                            "valor": "Como Chegar (Atualizado)",
-                        },
-                    ),
-                    ChamadaFerramentaAgente(
-                        NOME_FERRAMENTA_FINALIZAR,
-                        {
-                            "acao": "abrir_pr",
-                            "titulo_pr": "fix(gravata): atualiza acesso",
-                            "resumo_mudanca": "Atualiza texto de como chegar.",
-                        },
-                    ),
-                ]
-            ]
-        ),
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-    )
-    res_atualizada = orq_pr_existente.processar_evento(
-        numero_issue_ou_pr=30,
-        corpo_comentario="/ai-fix Atualiza como chegar",
-        associacao_autor="MEMBER",
-    )
-    assert res_atualizada.status == "pr_atualizada"
-
-
-def test_circuit_breaker_desistencia_sem_alteracao_pr_direta_e_permissoes(
-    tmp_path: Path,
-    capsys: Any,
-) -> None:
-    """Cobre Circuit Breaker, link da Action em todos os comentários, logs estruturados, nao_acionavel, PR direta e permissões."""
-    url_run = "https://github.com/aresta-climb/aresta_db/actions/runs/99999"
-    pasta_db = _preparar_croqui_gravata(tmp_path)
-    github_fake = ClienteGithubFeedbackFake()
-    github_fake.registrar_issue_ou_pr(
-        DadosIssueOuPr(
-            numero=40,
-            titulo="Sem ID",
-            corpo="Sem croqui",
-            labels=["feedback:croqui"],
-            eh_pull_request=False,
-            branch_head=None,
-        )
-    )
-    github_fake.registrar_issue_ou_pr(
-        DadosIssueOuPr(
-            numero=41,
-            titulo="[Croqui | br_mg_betim_pedreira_dr_gravata] Loop infinito",
-            corpo="- **Pico / Croqui:** `br_mg_betim_pedreira_dr_gravata`\n## Descrição\nTeste",
-            labels=["feedback:croqui"],
-            eh_pull_request=False,
-            branch_head=None,
-        )
-    )
-    github_fake.registrar_issue_ou_pr(
-        DadosIssueOuPr(
-            numero=42,
-            titulo="fix(gravata): PR aberta",
-            corpo="PR direta",
+            numero=25,
+            titulo="PR existente",
+            corpo="Ajuste anterior",
             labels=[],
             eh_pull_request=True,
-            branch_head="ai-fix/issue-41",
+            branch_head="ai-fix/issue-15",
         )
     )
-    github_fake.registrar_arquivos_pr(
-        42, ["README.md", "database/br_mg_betim_pedreira_dr_gravata/setor_das_treze.md"]
+    fake_gh.registrar_arquivos_pr(25, ["README.md", "database/br_mg_teste/setor_a.md"])
+
+    fake_gh.registrar_issue_ou_pr(
+        DadosIssueOuPr(
+            numero=99,
+            titulo="[Croqui] Sem identificador",
+            corpo="Relato sem croqui",
+            labels=["feedback:croqui"],
+            eh_pull_request=False,
+            branch_head=None,
+        )
     )
 
-    # 1. Permissão negada e comentário sem /ai-fix
-    gemini_cb = ClienteGeminiFeedbackFake(
-        turnos_programados=[
-            [ChamadaFerramentaAgente("aresta_obter_arvore", {"alvo": "uid_inexistente_xyz"})],
-            [ChamadaFerramentaAgente("aresta_obter_arvore", {"alvo": ""})],
-        ],
-        textos_por_turno=[["[pensamento] Inspecionando alvo."]],
-        metadados_uso_padrao={"promptTokenCount": 100, "totalTokenCount": 150},
-    )
-    orq_base = OrquestradorResolucaoFeedback(
+    orq = OrquestradorResolucaoFeedback(
         diretorio_database=pasta_db,
-        cliente_gemini=gemini_cb,
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-        max_turnos=2,
-        url_execucao=url_run,
-    )
-    assert (
-        orq_base.processar_evento(41, corpo_comentario="/ai-fix x", associacao_autor="NONE").status
-        == "ignorado"
-    )
-    assert (
-        orq_base.processar_evento(
-            41, corpo_comentario="sem comando", associacao_autor="OWNER"
-        ).status
-        == "ignorado"
+        cliente_github=fake_gh,
+        executor_git=lambda _b, _m, _p: None,
     )
 
-    # 2. Croqui não identificado (inclui link da Action no comentário)
-    assert orq_base.processar_evento(40).status == "croqui_nao_identificado"
-    assert url_run in github_fake.comentarios_publicados[-1][1]
+    assert orq.listar_pendentes(limite=5) == [item_fila]
 
-    # 3. Circuit Breaker (2 turnos: Turno 1 teve erro MCP, Turno 2 recebeu aviso de último turno e não finalizou)
-    res_cb = orq_base.processar_evento(41)
-    assert res_cb.status == "falha_validacao"
-    assert "uid_inexistente_xyz" in res_cb.detalhe
-    assert url_run in github_fake.comentarios_publicados[-1][1]
-    # Verifica que o aviso de último turno foi injetado na transição do Turno 1 para o Turno 2
-    partes_transicao = gemini_cb.chamadas_turnos[1][-1]["parts"]
-    assert any("ÚLTIMO turno" in p.get("text", "") for p in partes_transicao)
+    dir_ctx = tmp_path / "ctx_15"
+    res_issue = orq.preparar_contexto(15, dir_ctx, instrucao_ai_fix="confirmar 8a")
+    assert res_issue.status == "pronto"
+    assert res_issue.croqui_id == "br_mg_teste"
+    assert res_issue.branch_alvo == "ai-fix/issue-15"
+    assert res_issue.caminho_warm_start is not None
+    assert "Excalibur" in Path(res_issue.caminho_warm_start).read_text(encoding="utf-8")
+    assert "confirmar 8a" in Path(res_issue.caminho_warm_start).read_text(encoding="utf-8")
+    assert res_issue.caminho_screenshot is not None
+    assert Path(res_issue.caminho_screenshot).read_bytes() == b"webp_bytes"
+    assert res_issue.diretorio_base_referencia is not None
+    assert (Path(res_issue.diretorio_base_referencia) / "croqui.yaml").is_file()
 
-    # 3b. Circuit Breaker sem erro de ferramenta reporta últimas ferramentas executadas
-    orq_cb_limpo = OrquestradorResolucaoFeedback(
+    res_pr = orq.preparar_contexto(25, tmp_path / "ctx_25")
+    assert res_pr.status == "pronto"
+    assert res_pr.croqui_id == "br_mg_teste"
+    assert res_pr.branch_alvo == "ai-fix/issue-15"
+
+    res_nao_encontrado = orq.preparar_contexto(99, tmp_path / "ctx_99")
+    assert res_nao_encontrado.status == "croqui_nao_identificado"
+
+
+def test_validar_e_publicar_abre_pr_atualiza_pr_existente_e_aplica_labels(tmp_path: Path) -> None:
+    """Deve validar Hard Jail/compilação, commitar, abrir PR na 1ª vez e atualizar na 2ª."""
+    pasta_db = tmp_path / "database"
+    pasta_croqui = _criar_croqui_minimo(pasta_db)
+    commits: list[tuple[str, str, Path]] = []
+
+    fake_gh = ClienteGithubFeedbackFake()
+    fake_gh.registrar_issue_ou_pr(
+        DadosIssueOuPr(
+            numero=15,
+            titulo="[Croqui | br_mg_teste] Ajustar grau",
+            corpo="A via Excalibur é 8a",
+            labels=["feedback:croqui"],
+            eh_pull_request=False,
+            branch_head=None,
+        )
+    )
+    fake_gh.registrar_issue_ou_pr(
+        DadosIssueOuPr(
+            numero=100,
+            titulo="fix(br_mg_teste): ajusta grau",
+            corpo="Fixes #15",
+            labels=[],
+            eh_pull_request=True,
+            branch_head="ai-fix/issue-15",
+        )
+    )
+
+    orq = OrquestradorResolucaoFeedback(
         diretorio_database=pasta_db,
-        cliente_gemini=ClienteGeminiFeedbackFake(
-            turnos_programados=[[ChamadaFerramentaAgente("aresta_listar_skills", {})]]
-        ),
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-        max_turnos=1,
-        url_execucao=url_run,
+        cliente_github=fake_gh,
+        executor_git=lambda b, m, p: commits.append((b, m, p)),
     )
-    res_cb_limpo = orq_cb_limpo.processar_evento(41)
-    assert res_cb_limpo.status == "falha_validacao"
-    assert "aresta_listar_skills" in res_cb_limpo.detalhe
 
-    # 4. Desistência voluntária (nao_acionavel) inclui link da Action
-    orq_desiste = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=ClienteGeminiFeedbackFake(
-            turnos_programados=[
-                [
-                    ChamadaFerramentaAgente(
-                        NOME_FERRAMENTA_FINALIZAR,
-                        {"acao": "nao_acionavel", "motivo": "Exige desenho vetorial manual."},
-                    )
-                ]
-            ]
-        ),
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-        url_execucao=url_run,
+    prep = orq.preparar_contexto(15, tmp_path / "ctx_15")
+    assert prep.diretorio_base_referencia is not None
+    base_ref = Path(prep.diretorio_base_referencia)
+
+    # Sem edições -> sem_alteracoes
+    res_vazio = orq.validar_e_publicar(
+        numero_issue_ou_pr=15,
+        croqui_id="br_mg_teste",
+        titulo_pr="fix(br_mg_teste): sem mudanca",
+        resumo_mudanca="Nada mudou",
+        diretorio_base_referencia=base_ref,
     )
-    assert orq_desiste.processar_evento(41).status == "nao_acionavel"
-    assert url_run in github_fake.comentarios_publicados[-1][1]
+    assert res_vazio.status == "sem_alteracoes"
+    assert commits == []
 
-    # 5. abrir_pr sem ter modificado nenhum arquivo -> tratado como nao_acionavel com link da Action
-    orq_vazio = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=ClienteGeminiFeedbackFake(
-            turnos_programados=[
-                [
-                    ChamadaFerramentaAgente(
-                        NOME_FERRAMENTA_FINALIZAR,
-                        {"acao": "abrir_pr", "titulo_pr": "fix: nada", "resumo_mudanca": "nada"},
-                    )
-                ]
-            ]
-        ),
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-        url_execucao=url_run,
+    # Aplica edição válida (BR_7C -> BR_8A)
+    setor_md = pasta_croqui / "setor_a.md"
+    setor_md.write_text(
+        setor_md.read_text(encoding="utf-8").replace("BR_7C", "BR_8A"),
+        encoding="utf-8",
     )
-    assert orq_vazio.processar_evento(41).status == "nao_acionavel"
-    assert url_run in github_fake.comentarios_publicados[-1][1]
 
-    # 6. /ai-fix diretamente em uma Pull Request existente (extrai croqui_id dos arquivos da PR + link da Action)
-    orq_pr_direta = OrquestradorResolucaoFeedback(
-        diretorio_database=pasta_db,
-        cliente_gemini=ClienteGeminiFeedbackFake(
-            turnos_programados=[
-                [
-                    ChamadaFerramentaAgente(
-                        "aresta_ler_skill",
-                        {"nome_skill": "resolver_feedback_croqui"},
-                    ),
-                    ChamadaFerramentaAgente(
-                        "aresta_alterar_campo",
-                        {"alvo": "TC8Wd0pa4YopiM", "campo": "extensao", "valor": 22},
-                    ),
-                    ChamadaFerramentaAgente(
-                        NOME_FERRAMENTA_FINALIZAR,
-                        {"acao": "abrir_pr", "titulo_pr": "fix: ext", "resumo_mudanca": "22m"},
-                    ),
-                ]
-            ]
-        ),
-        cliente_github=github_fake,
-        executor_git=lambda b, m, p: None,
-        url_execucao=url_run,
+    res_criada = orq.validar_e_publicar(
+        numero_issue_ou_pr=15,
+        croqui_id="br_mg_teste",
+        titulo_pr="fix(br_mg_teste): corrige grau da via Excalibur para 8a",
+        resumo_mudanca="Grau atualizado de 7c para 8a.",
+        diretorio_base_referencia=base_ref,
     )
-    res_pr = orq_pr_direta.processar_evento(
-        42, corpo_comentario="/ai-fix Extensão 22m", associacao_autor="COLLABORATOR"
+    assert res_criada.status == "pr_criada"
+    assert res_criada.numero_pr == 100
+    assert fake_gh.labels_estado_por_issue[15] == "ia:pr-aberta"
+    assert commits[-1][0] == "ai-fix/issue-15"
+    assert "Fixes #15" in commits[-1][1]
+
+    # 2ª publicação sobre Issue que já tem PR aberta -> pr_atualizada
+    res_atualizada_issue = orq.validar_e_publicar(
+        numero_issue_ou_pr=15,
+        croqui_id="br_mg_teste",
+        titulo_pr="fix(br_mg_teste): refina grau",
+        resumo_mudanca="Ajuste extra na PR aberta.",
+        diretorio_base_referencia=base_ref,
     )
-    assert res_pr.status == "pr_atualizada"
-    assert res_pr.numero_pr == 42
-    assert url_run in github_fake.comentarios_publicados[-1][1]
+    assert res_atualizada_issue.status == "pr_atualizada"
+    assert res_atualizada_issue.numero_pr == 100
 
-    saida_logs = capsys.readouterr().out
-    assert "::group::[AI-Feedback-Solver] Pacote Warm-Start" in saida_logs
-    assert "::group::[AI-Feedback-Solver] Turno 1/" in saida_logs
-    assert "[pensamento] Inspecionando alvo." in saida_logs
-    assert "totalTokenCount=150" in saida_logs
+    # Publicação diretamente sobre a PR (#100) -> pr_atualizada sem Fixes
+    res_atualizada_pr = orq.validar_e_publicar(
+        numero_issue_ou_pr=100,
+        croqui_id="br_mg_teste",
+        titulo_pr="fix(br_mg_teste): refina direto na PR",
+        resumo_mudanca="Ajuste direto na PR.",
+        diretorio_base_referencia=base_ref,
+        autorizado_por_mantenedor=True,
+    )
+    assert res_atualizada_pr.status == "pr_atualizada"
+    assert res_atualizada_pr.numero_pr == 100
+    assert "Fixes #" not in commits[-1][1]
 
 
-def test_hard_jail_rejeita_extensao_invalida_subpasta_proibida_e_remocao_de_spdx(
+def test_validar_e_publicar_bloqueia_hard_jail_compilacao_e_mudanca_maior_e_libera_com_ai_fix(
     tmp_path: Path,
 ) -> None:
-    pasta_db = _preparar_croqui_gravata(tmp_path)
-    pasta_croqui = pasta_db / "br_mg_betim_pedreira_dr_gravata"
-    snapshot = {
-        p.relative_to(pasta_croqui).as_posix(): p.read_bytes()
-        for p in pasta_croqui.rglob("*")
-        if p.is_file()
-    }
+    """Valida rejeição por Hard Jail, erro de compilação e Guarda de Mudança Maior."""
+    pasta_db = tmp_path / "database"
+    pasta_croqui = _criar_croqui_minimo(pasta_db)
+    fake_gh = ClienteGithubFeedbackFake()
+    fake_gh.registrar_issue_ou_pr(
+        DadosIssueOuPr(
+            numero=50,
+            titulo="[Croqui | br_mg_teste] Remover via",
+            corpo="Remover Excalibur",
+            labels=["feedback:croqui"],
+            eh_pull_request=False,
+            branch_head=None,
+        )
+    )
+    orq = OrquestradorResolucaoFeedback(
+        diretorio_database=pasta_db,
+        cliente_github=fake_gh,
+        executor_git=lambda _b, _m, _p: None,
+    )
+    prep = orq.preparar_contexto(50, tmp_path / "ctx_50")
+    assert prep.diretorio_base_referencia is not None
+    base_ref = Path(prep.diretorio_base_referencia)
 
-    assert validar_diretorio_croqui_pos_edicao(pasta_croqui, snapshot) == []
+    # 1. Hard Jail: arquivo proibido, subdiretório proibido e ausência de SPDX
+    (pasta_croqui / "lixo.py").write_text("print(1)", encoding="utf-8")
+    (pasta_croqui / "extra").mkdir()
+    (pasta_croqui / "extra" / "a.txt").write_text("x", encoding="utf-8")
+    setor_original = (pasta_croqui / "setor_a.md").read_text(encoding="utf-8")
+    (pasta_croqui / "setor_a.md").write_text(
+        setor_original.replace("# SPDX-License-Identifier: ODbL-1.0\n", ""),
+        encoding="utf-8",
+    )
+    res_jail = orq.validar_e_publicar(
+        numero_issue_ou_pr=50,
+        croqui_id="br_mg_teste",
+        titulo_pr="fix",
+        resumo_mudanca="resumo",
+        diretorio_base_referencia=base_ref,
+    )
+    assert res_jail.status == "falha_validacao"
+    assert len(res_jail.erros) == 3
 
-    # Novo documento textual sem frontmatter (ex: nova seção textual de botão) é aceito sem exigir SPDX
-    arq_secao = pasta_croqui / "nova_secao.md"
-    arq_secao.write_text("Texto livre de seção.", encoding="utf-8")
-    assert validar_diretorio_croqui_pos_edicao(pasta_croqui, snapshot) == []
-    arq_secao.unlink()
+    # Restaura via marcar_aguardando_humano
+    res_humano = orq.marcar_aguardando_humano(
+        numero_issue_ou_pr=50,
+        motivo="Relato incompleto",
+        croqui_id="br_mg_teste",
+        diretorio_base_referencia=base_ref,
+    )
+    assert res_humano.status == "aguardando_humano"
+    assert not (pasta_croqui / "lixo.py").exists()
+    assert fake_gh.labels_estado_por_issue[50] == "ia:aguardando-humano"
 
-    # Arquivo com extensão proibida na raiz
-    arq_py = pasta_croqui / "malicioso.py"
-    arq_py.write_text("print(1)", encoding="utf-8")
-    erros_ext = validar_diretorio_croqui_pos_edicao(pasta_croqui, snapshot)
-    assert any("Extensão" in e for e in erros_ext)
-    arq_py.unlink()
+    # 2. Erro de compilação Protobuf (enum inválido)
+    (pasta_croqui / "setor_a.md").write_text(
+        setor_original.replace("BR_7C", "GRAU_INEXISTENTE"),
+        encoding="utf-8",
+    )
+    res_comp = orq.validar_e_publicar(
+        numero_issue_ou_pr=50,
+        croqui_id="br_mg_teste",
+        titulo_pr="fix",
+        resumo_mudanca="resumo",
+        diretorio_base_referencia=base_ref,
+    )
+    assert res_comp.status == "falha_validacao"
+    assert res_comp.erros
 
-    # Subdiretório inesperado fora de imagens/
-    sub_proibida = pasta_croqui / "scripts" / "x.md"
-    sub_proibida.parent.mkdir()
-    sub_proibida.write_text("x", encoding="utf-8")
-    erros_sub = validar_diretorio_croqui_pos_edicao(pasta_croqui, snapshot)
-    assert any("Subdiretório" in e for e in erros_sub)
-    sub_proibida.unlink()
-    sub_proibida.parent.rmdir()
+    # 3. Mudança Maior (exclusão líquida de via) bloqueada sem /ai-fix e restaurada
+    (pasta_croqui / "setor_a.md").write_text(
+        """---
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+uid: dwuQyJozrODbgq
+nome: Setor A
+escaladas: []
+---
 
-    # Remoção de cabeçalho SPDX em arquivo com frontmatter
-    (pasta_croqui / "setor_das_treze.md").write_text("---\nnome: Sem SPDX\n---\n", encoding="utf-8")
-    erros_spdx = validar_diretorio_croqui_pos_edicao(pasta_croqui, snapshot)
-    assert any("SPDX" in e for e in erros_spdx)
+Texto do setor A.
+""",
+        encoding="utf-8",
+    )
+    res_maior = orq.validar_e_publicar(
+        numero_issue_ou_pr=50,
+        croqui_id="br_mg_teste",
+        titulo_pr="fix(br_mg_teste): remove via",
+        resumo_mudanca="Remove Excalibur",
+        diretorio_base_referencia=base_ref,
+        autorizado_por_mantenedor=False,
+    )
+    assert res_maior.status == "confirmacao_necessaria"
+    assert fake_gh.labels_estado_por_issue[50] == "ia:aguardando-humano"
+    # Croqui foi restaurado com Excalibur intacta
+    assert "Excalibur" in (pasta_croqui / "setor_a.md").read_text(encoding="utf-8")
+
+    # 4. Mesma Mudança Maior liberada quando autorizado_por_mantenedor=True (/ai-fix)
+    (pasta_croqui / "setor_a.md").write_text(
+        """---
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+uid: dwuQyJozrODbgq
+nome: Setor A
+escaladas: []
+---
+
+Texto do setor A.
+""",
+        encoding="utf-8",
+    )
+    res_liberada = orq.validar_e_publicar(
+        numero_issue_ou_pr=50,
+        croqui_id="br_mg_teste",
+        titulo_pr="fix(br_mg_teste): remove via conforme /ai-fix",
+        resumo_mudanca="Remove Excalibur autorizado",
+        diretorio_base_referencia=base_ref,
+        autorizado_por_mantenedor=True,
+    )
+    assert res_liberada.status == "pr_criada"
+    assert fake_gh.labels_estado_por_issue[50] == "ia:pr-aberta"
+
+
+def test_validar_diretorio_croqui_pos_edicao_aceita_md_sem_frontmatter_antigo(
+    tmp_path: Path,
+) -> None:
+    """Arquivo `.md` puro (existente ou novo) sem frontmatter YAML nem SPDX prévio é aceito."""
+    pasta = tmp_path / "croqui"
+    pasta.mkdir()
+    (pasta / "notas.md").write_text("Texto livre sem frontmatter.", encoding="utf-8")
+    (pasta / "nova_nota.md").write_text("Nova nota livre.", encoding="utf-8")
+    snapshot = {"notas.md": b"Texto livre sem frontmatter."}
+    assert validar_diretorio_croqui_pos_edicao(pasta, snapshot) == []
