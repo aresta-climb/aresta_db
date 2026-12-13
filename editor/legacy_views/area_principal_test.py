@@ -1515,11 +1515,9 @@ def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path):
     janela1 = JanelaPrincipal(workspace=ws1)
     qtbot.addWidget(janela1)
 
-    # 1. Ação 1: Adiciona um Botão
-    botao = croqui_pb2.Botao(uid="btn_rec_1", texto="Botão 1")
-    janela1.croqui_controller.adicionar_repeated(
-        janela1.croqui_model.obter_croqui_readonly(), "botoes", 0, botao
-    )
+    # 1. Ação 1: Adiciona uma Página em Regras
+    pagina = croqui_pb2.PaginaTexto(uid="pag_rec_000001", titulo="Regras 1")
+    janela1.croqui_controller.adicionar_repeated("paginas", "regras", 0, pagina)
 
     # 2. Ação 2: Adiciona um Setor
     sg = croqui_pb2.SetorOuGrupo()
@@ -1565,7 +1563,7 @@ def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path):
 
         # O modelo restaurado possui os 3 passos aplicados
         croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert len(croqui_rec.botoes) == 1
+        assert len(croqui_rec.paginas.regras) == 1
         assert len(croqui_rec.setores_ou_grupos) == 1
         assert croqui_rec.setores_ou_grupos[0].setor.conteudo.nome == "Setor Final"
         assert janela2.historico.obter_pilha().count() == 3
@@ -1580,10 +1578,10 @@ def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path):
         croqui_rec = janela2.croqui_model.obter_croqui_readonly()
         assert len(croqui_rec.setores_ou_grupos) == 0
 
-        # 3º Undo: Desfaz a Ação 1 (Remove o Botão adicionado)
+        # 3º Undo: Desfaz a Ação 1 (Remove a Página adicionada)
         janela2.historico.desfazer()
         croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert len(croqui_rec.botoes) == 0
+        assert len(croqui_rec.paginas.regras) == 0
         assert not janela2.historico.obter_pilha().canUndo()
 
         janela2._forcar_fechamento = True

@@ -15,91 +15,75 @@ caminho_thumbnail: imagens/capa_capa.webp
 creditos:
 - Luca Portilho
 - Nathalia Daneliczin
-botoes:
-- uid: N71euFJj064jPq
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: QJaLfdZhkEP15J
-  texto: Aviso
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: QJaLfdZhkEP15J
+    titulo: Aviso
+    conteudo:
       caminho: aviso.md
-- uid: 52ZwfSyLPOSxnM
-  texto: Poema
-  destino:
-    secao_textual:
-      caminho: poema.md
-- uid: rGrYYEmxExufIw
-  texto: Prefácio
-  destino:
-    secao_textual:
-      caminho: prefacio.md
-- uid: 83655UZC24Z6zp
-  texto: Agradecimentos
-  destino:
-    secao_textual:
-      caminho: agradecimentos.md
-- uid: QQeyorwzgneHRA
-  texto: Introdução
-  destino:
-    secao_textual:
-      caminho: introducao.md
-- uid: LIB3I8F1vewQHC
-  texto: Como Chegar em Sabará
-  destino:
-    secao_textual:
-      caminho: como_chegar_sabara.md
-- uid: LSr1mHpps6tPr5
-  texto: A Cidade de Sabará
-  destino:
-    secao_textual:
-      caminho: a_cidade_de_sabara.md
-- uid: N6Z86pvNibs8jZ
-  texto: Turismo Histórico e Religioso
-  destino:
-    secao_textual:
-      caminho: turismo_historico_e_religioso.md
-- uid: oedGgIEHDEjLyk
-  texto: Ecoturismo
-  destino:
-    secao_textual:
-      caminho: ecoturismo.md
-- uid: Zuun71n8Cb2uoa
-  texto: Ecossistema
-  destino:
-    secao_textual:
-      caminho: ecossistema.md
-- uid: ONHRoqILMQW3JL
-  texto: Onde Ficar
-  destino:
-    secao_textual:
-      caminho: onde_ficar.md
-- uid: 9wdwSeEtj2ZLL5
-  texto: Ética Local
-  destino:
-    secao_textual:
+  - uid: 9wdwSeEtj2ZLL5
+    titulo: Ética Local
+    conteudo:
       caminho: etica_local.md
-- uid: WP2XHHRMj7oiKE
-  texto: Como Chegar na Pedra Rachada
-  destino:
-    secao_textual:
+  explorar:
+  - uid: 52ZwfSyLPOSxnM
+    titulo: Poema
+    conteudo:
+      caminho: poema.md
+  - uid: rGrYYEmxExufIw
+    titulo: Prefácio
+    conteudo:
+      caminho: prefacio.md
+  - uid: QQeyorwzgneHRA
+    titulo: Introdução
+    conteudo:
+      caminho: introducao.md
+  - uid: LIB3I8F1vewQHC
+    titulo: Como Chegar em Sabará
+    conteudo:
+      caminho: como_chegar_sabara.md
+  - uid: LSr1mHpps6tPr5
+    titulo: A Cidade de Sabará
+    conteudo:
+      caminho: a_cidade_de_sabara.md
+  - uid: N6Z86pvNibs8jZ
+    titulo: Turismo Histórico e Religioso
+    conteudo:
+      caminho: turismo_historico_e_religioso.md
+  - uid: oedGgIEHDEjLyk
+    titulo: Ecoturismo
+    conteudo:
+      caminho: ecoturismo.md
+  - uid: Zuun71n8Cb2uoa
+    titulo: Ecossistema
+    conteudo:
+      caminho: ecossistema.md
+  - uid: WP2XHHRMj7oiKE
+    titulo: Como Chegar na Pedra Rachada
+    conteudo:
       caminho: como_chegar_pedra_rachada.md
-- uid: knOYgNlGW6FM3e
-  texto: História
-  destino:
-    secao_textual:
+  - uid: knOYgNlGW6FM3e
+    titulo: História
+    conteudo:
       caminho: historia.md
-- uid: VUVN6eSgZtjXmU
-  texto: Como Usar este Guia
-  destino:
-    secao_textual:
+  - uid: VUVN6eSgZtjXmU
+    titulo: Como Usar este Guia
+    conteudo:
       caminho: como_usar_este_guia.md
-- uid: pwghcmmhGG1oKX
-  texto: Sobre os Autores
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 83655UZC24Z6zp
+    titulo: Agradecimentos
+    conteudo:
+      caminho: agradecimentos.md
+  - uid: ONHRoqILMQW3JL
+    titulo: Onde Ficar
+    conteudo:
+      caminho: onde_ficar.md
+  - uid: pwghcmmhGG1oKX
+    titulo: Sobre os Autores
+    conteudo:
       caminho: sobre_os_autores.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -130,4 +114,4 @@ setores_ou_grupos:
     caminho: grupo_cume.md
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

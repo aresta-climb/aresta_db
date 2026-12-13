@@ -26,8 +26,8 @@ def _criar_croqui_etapa1_completa_setor_unico() -> croqui_pb2.Croqui:
     croqui.localizacao.latitude = -195000000
     croqui.localizacao.longitude = -435000000
 
-    botao = croqui.botoes.add(uid="uid_botao_00001", texto="Como Chegar")
-    botao.destino.secao_textual.conteudo = (
+    pagina_acesso = croqui.paginas.explorar.add(uid="uid_pagina_00001", titulo="Como Chegar")
+    pagina_acesso.conteudo.conteudo = (
         "Acesso pela rodovia MG-010, estacionamento ao lado da portaria."
     )
 
@@ -73,7 +73,7 @@ def test_croqui_vazio_retorna_nota_zero_e_nao_pronto_para_publicar() -> None:
     resultado = avaliar_nota_qualidade_croqui(croqui)
 
     assert resultado.nota_qualidade == 0
-    assert resultado.nota_maxima == 8860
+    assert resultado.nota_maxima == 8980
     assert resultado.pronto_para_publicar is False
     assert resultado.publicado is False
     assert len(resultado.etapas) == 3
@@ -254,7 +254,7 @@ def test_aplicabilidade_automatica_boulder_dispensa_extensao_protecoes_e_aceita_
 def test_avaliacao_completa_todas_etapas_e_suporte_a_dicionario_e_disco(tmp_path: Path) -> None:
     """
     Dado um croqui que cumpre todos os critérios das Etapas 1, 2 e 3 (tanto via Protobuf
-    quanto via dicionário YAML + arquivos .md no disco), então atinge a nota máxima 7770.
+    quanto via dicionário YAML + arquivos .md no disco), então atinge a nota máxima 8980.
     """
     croqui = _criar_croqui_etapa1_completa_setor_unico()
     croqui.publicar_croqui = True
@@ -262,6 +262,11 @@ def test_avaliacao_completa_todas_etapas_e_suporte_a_dicionario_e_disco(tmp_path
     croqui.revisado_bounding_circle = True
     croqui.status_desenho_extraivel = croqui_pb2.Croqui.StatusDesenhoExtraivel.DESENHO_EXTRAIDO
     croqui.creditos.append("Equipe Aresta")
+    croqui.paginas.capa.conteudo = "![Capa](imagens/thumbnail.webp)\nBem-vindo à Serra!"
+    pag_regras = croqui.paginas.regras.add(uid="uid_regras_0001", titulo="Regras")
+    pag_regras.conteudo.conteudo = "Leve todo o seu lixo de volta."
+    pag_com = croqui.paginas.comunidade.add(uid="uid_comun_00001", titulo="Comunidade")
+    pag_com.conteudo.conteudo = "Guias locais e pousadas da região."
 
     croqui.nome_associacao = "Associação Mineira de Escalada"
     croqui.url_filiacao_associacao = "https://associacao.org.br"
@@ -309,8 +314,8 @@ def test_avaliacao_completa_todas_etapas_e_suporte_a_dicionario_e_disco(tmp_path
     beta.url = "https://youtube.com/watch?v=dQw4w9WgXcQ"
 
     resultado_proto = avaliar_nota_qualidade_croqui(croqui)
-    assert resultado_proto.nota_qualidade == 8860
-    assert resultado_proto.nota_maxima == 8860
+    assert resultado_proto.nota_qualidade == 8980
+    assert resultado_proto.nota_maxima == 8980
     assert resultado_proto.pronto_para_publicar is True
     assert resultado_proto.publicado is True
     assert all(etapa.concluida for etapa in resultado_proto.etapas)
@@ -341,13 +346,30 @@ nos:
         "revisado_bounding_circle": True,
         "status_desenho_extraivel": "DESENHO_EXTRAIDO",
         "creditos": ["Equipe Aresta"],
-        "botoes": [
-            {
-                "uid": "uid_botao_0001",
-                "texto": "Acesso",
-                "destino": {"secao_textual": {"conteudo": "Acesso fácil."}},
-            }
-        ],
+        "paginas": {
+            "capa": {"caminho": "capa.md"},
+            "regras": [
+                {
+                    "uid": "uid_regras_0001",
+                    "titulo": "Regras",
+                    "conteudo": {"caminho": "regras.md"},
+                }
+            ],
+            "explorar": [
+                {
+                    "uid": "uid_expl_000001",
+                    "titulo": "Acesso",
+                    "conteudo": {"conteudo": "Acesso fácil."},
+                }
+            ],
+            "comunidade": [
+                {
+                    "uid": "uid_com_0000001",
+                    "titulo": "Comunidade",
+                    "conteudo": {"caminho": "comunidade.md"},
+                }
+            ],
+        },
         "url_google_maps": "https://maps.google.com/?q=-19.5,-43.5",
         "localizacao": {"latitude": -195000000, "longitude": -435000000},
         "malha_estrada": {"caminho": "malha_estrada.yaml"},
@@ -362,6 +384,9 @@ nos:
         ],
     }
     cache_md = {
+        "capa.md": (None, "Bem-vindo ao pico!"),
+        "regras.md": (None, "Respeite as regras locais."),
+        "comunidade.md": (None, "Guias e pousadas parceiras."),
         "mapa_navegacao.yaml": (
             {
                 "estacionamentos": [
@@ -452,7 +477,7 @@ nos:
     resultado_dict = avaliar_nota_qualidade_croqui(
         dados_yaml, croqui_path=tmp_path, cache_md=cache_md
     )
-    assert resultado_dict.nota_qualidade == 8860
+    assert resultado_dict.nota_qualidade == 8980
     assert resultado_dict.pronto_para_publicar is True
 
     # Se malha_estrada.yaml tiver nó com distancia_metros > 0 sem duracao_minutos > 0, considera desatualizada
@@ -615,13 +640,16 @@ def test_acoes_diretas_desmembradas_por_campo_na_raiz_do_croqui(
         ),
     ]
 
-    # 1.4 Acesso em botões na raiz do croqui
+    # 1.4 Acesso em páginas Explorar na raiz do croqui
     assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_instrucoes_acesso"].acoes] == [
         (
             "Adicionar instruções de acesso",
-            "page:dados/node:root/node:Croqui/campo:botoes",
+            "page:dados/node:root/node:Croqui/node:paginas/expando:explorar",
         ),
     ]
+    assert "aresta_criar_pagina_croqui" in t_e1["etapa1_instrucoes_acesso"].ferramentas_mcp
+    assert t_e1["etapa1_instrucoes_acesso"].pendencias[0].alvo_mcp == "paginas"
+    assert t_e1["etapa1_instrucoes_acesso"].pendencias[0].campos_faltantes == ("explorar",)
 
     # 1.5 Mapa Geral (sem mapa geral -> Adicionar Mapa Geral no campo:mapas_gerais)
     assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_mapa_geral"].acoes] == [
@@ -672,6 +700,17 @@ def test_acoes_diretas_desmembradas_por_campo_na_raiz_do_croqui(
         ("Conectar trilhas na navegação", "page:navegacao"),
     ]
 
+    # 2.3 Página de regras em PaginasCroqui -> expando:regras
+    assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_pagina_regras"].acoes] == [
+        (
+            "Adicionar página de regras",
+            "page:dados/node:root/node:Croqui/node:paginas/expando:regras",
+        ),
+    ]
+    assert "aresta_criar_pagina_croqui" in t_e2["etapa2_pagina_regras"].ferramentas_mcp
+    assert t_e2["etapa2_pagina_regras"].pendencias[0].alvo_mcp == "paginas"
+    assert t_e2["etapa2_pagina_regras"].pendencias[0].campos_faltantes == ("regras",)
+
     # 2.3 Extensão e proteções (via esportiva)
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_extensao_protecoes_vias"].acoes] == [
         (
@@ -717,6 +756,26 @@ def test_acoes_diretas_desmembradas_por_campo_na_raiz_do_croqui(
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_creditos"].acoes] == [
         ("Adicionar créditos", "page:dados/node:root/node:Croqui/campo:creditos"),
     ]
+
+    # 3.2 Capa em Explorar -> /node:paginas/campo:capa
+    assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_capa_explorar"].acoes] == [
+        (
+            "Adicionar capa em Explorar",
+            "page:dados/node:root/node:Croqui/node:paginas/campo:capa",
+        ),
+    ]
+    assert "aresta_criar_pagina_croqui" in t_e3["etapa3_capa_explorar"].ferramentas_mcp
+    assert t_e3["etapa3_capa_explorar"].pendencias[0].campos_faltantes == ("capa",)
+
+    # 3.3 Comunidade -> /node:paginas/expando:comunidade
+    assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_paginas_comunidade"].acoes] == [
+        (
+            "Adicionar página em Comunidade",
+            "page:dados/node:root/node:Croqui/node:paginas/expando:comunidade",
+        ),
+    ]
+    assert "aresta_criar_pagina_croqui" in t_e3["etapa3_paginas_comunidade"].ferramentas_mcp
+    assert t_e3["etapa3_paginas_comunidade"].pendencias[0].campos_faltantes == ("comunidade",)
 
     # 3.2 Conquistadores -> Adicionar conquistadores (Via 1) (/campo:conquistadores)
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_conquistadores_datas"].acoes] == [

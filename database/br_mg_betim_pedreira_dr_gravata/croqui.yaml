@@ -17,37 +17,34 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/cuCN1wCCyHHNsezF6
 caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
-botoes:
-- uid: TPwpXHpSFVkDEy
-  texto: Como Chegar
-  destino:
-    secao_textual:
-      caminho: como_chegar.md
-- uid: cZMJKmq2xfDotq
-  texto: A escalada na Pedreira
-  destino:
-    secao_textual:
-      caminho: a_escalada_na_pedreira.md
-- uid: jv0X4dVg1IZYuq
-  texto: Conduta, segurança e mínimo impacto
-  destino:
-    secao_textual:
+paginas:
+  regras:
+  - uid: jv0X4dVg1IZYuq
+    titulo: Conduta, segurança e mínimo impacto
+    conteudo:
       caminho: conduta_seguranca_e_minimo_impacto.md
-- uid: M7wyGM0Zj2ATwz
-  texto: Linha do Tempo
-  destino:
-    secao_textual:
+  explorar:
+  - uid: TPwpXHpSFVkDEy
+    titulo: Como Chegar
+    conteudo:
+      caminho: como_chegar.md
+  - uid: cZMJKmq2xfDotq
+    titulo: A escalada na Pedreira
+    conteudo:
+      caminho: a_escalada_na_pedreira.md
+  - uid: M7wyGM0Zj2ATwz
+    titulo: Linha do Tempo
+    conteudo:
       caminho: linha_do_tempo.md
-- uid: X5O8WBMCtflzBq
-  texto: Fontes e referências
-  destino:
-    secao_textual:
-      caminho: fontes_e_referencias.md
-- uid: UXRIjR75HPW5hP
-  texto: Sobre o Local
-  destino:
-    secao_textual:
+  - uid: UXRIjR75HPW5hP
+    titulo: Sobre o Local
+    conteudo:
       caminho: sobre_o_local.md
+  comunidade:
+  - uid: X5O8WBMCtflzBq
+    titulo: Fontes e referências
+    conteudo:
+      caminho: fontes_e_referencias.md
 mapa_navegacao:
   caminho: mapa_navegacao.yaml
 setores_ou_grupos:
@@ -55,4 +52,4 @@ setores_ou_grupos:
     caminho: grupo_setores.md
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

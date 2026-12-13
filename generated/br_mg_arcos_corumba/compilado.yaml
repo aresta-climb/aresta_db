@@ -13,27 +13,24 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - alexsandro martins
 publicar_croqui: true
-botoes:
-- uid: WG9Ri9UvRrSilM
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # afloramento CORUMBÁ
+paginas:
+  capa:
+    conteudo: |-
+      # afloramento CORUMBÁ
 
-        entre Arcos e Pains - MG - Brasil
+      entre Arcos e Pains - MG - Brasil
 
-        **CROQUI - JUNHO - 2023**
+      **CROQUI - JUNHO - 2023**
 
-        | ![Capa](imagens/capa_p0.webp) |
-        | :--: |
-        | *Capa* |
+      | ![Capa](imagens/capa_p0.webp) |
+      | :--: |
+      | *Capa* |
 
-        desenvolvido por alexsandro
-- uid: VcEYp7pOIOCNQU
-  texto: Atenção e Regras
-  destino:
-    secao_textual:
+      desenvolvido por alexsandro
+  regras:
+  - uid: VcEYp7pOIOCNQU
+    titulo: Atenção e Regras
+    conteudo:
       conteudo: |-
         # Atenção e Observações
 
@@ -65,10 +62,10 @@ botoes:
         - Utilize equipamentos de segurança e verifique seu estado de conservação;
         - Cuidado com pedras soltas principalmente em setores e vias novas;
         - Antes de conquistar uma via de escalada entre em contato com o GT.
-- uid: b0H0q7uldTH330
-  texto: Parcerias e Contato
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: b0H0q7uldTH330
+    titulo: Parcerias e Contato
+    conteudo:
       conteudo: |-
         # Parcerias e Contato
 
@@ -4335,7 +4332,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 116
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 53
   total_setores: 4
@@ -4365,6 +4362,88 @@ arquivos_externos:
   checksum_sha256: a56b6f6e8edb8d1103272d14d07b050428a8a04d36ddc603e29e812d68045bb6
 - caminho: imagens/setor_yanomami_p1_i0.webp
   checksum_sha256: 93c5cccad4cfe81af5c602cda086b56611da4ffcdabc05b018a5212b8dc0678c
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # afloramento CORUMBÁ
+
+        entre Arcos e Pains - MG - Brasil
+
+        **CROQUI - JUNHO - 2023**
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        desenvolvido por alexsandro
+- texto: Atenção e Regras
+  uid: VcEYp7pOIOCNQU
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Atenção e Observações
+
+        Este croqui é apenas um auxílio de consulta a localização, não serve como instruções a prática da escalada. Não nos responsabilizamos pelas informações aqui contidas, são apenas ponto de vista.
+
+        ## Atenção
+
+        Os nomes das vias, seus respectivos conquistadores e a graduação sugerida para cada uma delas são resultados de uma pesquisa oral conduzida entre os escaladores que frequentam o pico, uma vez que não foi encontrado nenhum registro prévio sobre o tema (exceto os guias anteriores). O resultado desse trabalho pode eventualmente conter erros, os quais peço que não sejam entendidos como desrespeito. O objetivo é documentar e divulgar a prática da escalada no centro-oeste mineiro da maneira mais exata possível.
+
+        ## Observação
+
+        Como algumas vias são de conquistadores desconhecidos foi utilizado apelido + (*) para identificá-las. Caso encontre algum engano nos dados citados neste croqui, peço que me envie a correção. Tereis satisfação em atendê-lo, pois todos os envolvidos com a escalada tem a ganhar com o aprimoramento desse trabalho.
+
+        Muito obrigado aos conquistadores e conquistadoras, **GRATIDÃO** a vocês sempre!!!
+
+        **Arte/Organização/Produção:** alexsandro martins / 7ª versão / atualização 2023 / Revisão e graduação sugerida das vias: Grupo de Trabalho
+
+        ---
+
+        # Seja Consciente!
+
+        - **UTILIZE APENAS AS TRILHAS PRINCIPAIS;**
+        - **As grutas NÃO são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra;
+        - **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...);
+        - Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados;
+        - **Animais domésticos (ex. cães)** não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice versa;
+        - **Fogueiras** além de provocar queimadas, danificam o local;
+        - **Estacione de maneira adequada** e no local adequado a fim de não atrapalhar o fluxo de outros veículos;
+        - Utilize equipamentos de segurança e verifique seu estado de conservação;
+        - Cuidado com pedras soltas principalmente em setores e vias novas;
+        - Antes de conquistar uma via de escalada entre em contato com o GT.
+- texto: Parcerias e Contato
+  uid: b0H0q7uldTH330
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Parcerias e Contato
+
+        Parcerias na atualização do ano de 2023 dos croquis dos Afloramentos, Setores e Vias de Escaladas Esportiva em Arcos, Pains e Região - MG.
+
+        ## Realização e Apoio
+
+        | ![Logos de Parcerias](imagens/parcerias_e_contato_p0.webp) |
+        | :--: |
+        | *Logos de Parcerias* |
+
+        - **Abrigo Base**
+        - **Macaco Galo**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ### Para contribuir com esse trabalho e a próxima atualização:
+
+        - **Instagram:** [@abrigobase](https://www.instagram.com/abrigobase)
+        - **E-mail:** abrigobase@gmail.com
+        - **Contribuição/Parceria PIX:** 37 99918-3634
 descricao: Afloramento de calcário situado entre Arcos e Pains em Minas Gerais, com
   diversos setores de escalada esportiva.
 picos:

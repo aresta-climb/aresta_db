@@ -74,18 +74,56 @@ def test_escalada_uid() -> None:
     )
 
 
-def test_botao_uid() -> None:
-    """Valida o campo uid e suas anotações na mensagem Botao."""
-    campo = croqui_pb2.Botao.DESCRIPTOR.fields_by_name.get("uid")
-    assert campo is not None, "Campo 'uid' deve existir em Botao"
-    assert campo.number == 3, "Tag do campo 'uid' deve ser 3"
-    assert campo.type == descriptor.FieldDescriptor.TYPE_STRING, "Tipo de 'uid' deve ser string"
-
-    opcoes = campo.GetOptions()
-    formato = opcoes.Extensions[croqui_pb2.formato_na_ui]
-    assert formato == croqui_pb2.CampoFormatoUi.INVISIVEL, (
-        "Campo 'uid' deve ter formato_na_ui = INVISIVEL"
+def test_pagina_texto_e_paginas_croqui_schema() -> None:
+    """Valida as mensagens PaginaTexto, PaginasCroqui e a deprecação/invisibilidade de Botao/DestinoBotao."""
+    desc_pagina = croqui_pb2.PaginaTexto.DESCRIPTOR
+    assert (
+        desc_pagina.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.SEPARADO
     )
+    assert desc_pagina.GetOptions().Extensions[croqui_pb2.mensagem_texto_na_ui] == "Página"
+
+    campo_uid = desc_pagina.fields_by_name.get("uid")
+    assert campo_uid is not None
+    assert campo_uid.number == 1
+    assert campo_uid.type == descriptor.FieldDescriptor.TYPE_STRING
+    assert (
+        campo_uid.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    )
+
+    campo_titulo = desc_pagina.fields_by_name.get("titulo")
+    assert campo_titulo is not None
+    assert campo_titulo.number == 2
+    assert campo_titulo.GetOptions().Extensions[croqui_pb2.titulo_na_ui] is True
+
+    campo_subtitulo = desc_pagina.fields_by_name.get("subtitulo")
+    assert campo_subtitulo is not None
+    assert campo_subtitulo.number == 3
+
+    campo_conteudo = desc_pagina.fields_by_name.get("conteudo")
+    assert campo_conteudo is not None
+    assert campo_conteudo.number == 4
+    assert campo_conteudo.message_type.name == "ArquivoMarkdown"
+
+    desc_paginas = croqui_pb2.PaginasCroqui.DESCRIPTOR
+    assert (
+        desc_paginas.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.SEPARADO
+    )
+    assert desc_paginas.fields_by_name["capa"].number == 1
+    assert desc_paginas.fields_by_name["regras"].number == 2
+    assert desc_paginas.fields_by_name["explorar"].number == 3
+    assert desc_paginas.fields_by_name["comunidade"].number == 4
+
+    # Mensagens legadas deprecadas e invisíveis
+    for nome_leg in ("Botao", "DestinoBotao"):
+        opts_leg = croqui_pb2.DESCRIPTOR.message_types_by_name[nome_leg].GetOptions()
+        assert opts_leg.deprecated is True
+        assert (
+            opts_leg.Extensions[croqui_pb2.mensagem_formato_na_ui]
+            == croqui_pb2.MensagemFormatoUi.INVISIVEL
+        )
 
 
 def test_ponto_de_interesse_rotulo_e_uid() -> None:
@@ -269,7 +307,7 @@ def test_croqui_unificado_ordem_ergonomica_opcoes_e_submensagens() -> None:
         "caminho_thumbnail",
         "creditos",
         "publicar_croqui",
-        "botoes",
+        "paginas",
         "mapas_gerais",
         "mapa_navegacao",
         "setores_ou_grupos",
@@ -304,6 +342,7 @@ def test_croqui_unificado_ordem_ergonomica_opcoes_e_submensagens() -> None:
         "ultima_migracao",
         "descricao",
         "picos",
+        "botoes",
     }.issubset(invisiveis)
 
     assert (

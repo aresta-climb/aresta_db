@@ -50,7 +50,7 @@ Caso algum subagente reporte falha:
    - Anote o `id_croqui` retornado.
 2. Invoque o subagente `SeparadorPDF` passando o `id_croqui` já aberto e o caminho do **novo PDF**.
    - O `SeparadorPDF` inspecionará o novo PDF com `view_file`/`read_file` e chamará `aresta_particionar_pdf_croqui(caminho_pdf=..., partes=..., id_croqui=id_croqui)`.
-   - Como o croqui já está carregado em memória, `aresta_particionar_pdf_croqui` reaproveitará automaticamente os `Setor`, `Grupo`, `Botao` e `ColecaoDeMapas` já existentes (preservando seus `UID`s originais) e pré-alocará novos esqueletos apenas para setores/apêndices inéditos da nova edição.
+   - Como o croqui já está carregado em memória, `aresta_particionar_pdf_croqui` reaproveitará automaticamente os `Setor`, `Grupo`, `PaginaTexto` (em `Croqui.paginas`) e `ColecaoDeMapas` já existentes (preservando seus `UID`s originais) e pré-alocará novos esqueletos apenas para setores/páginas inéditos da nova edição.
 3. **[Checkpoint]**:
    - Pergunte ao usuário: *"O croqui `<id_croqui>` foi carregado e o novo PDF foi particionado preservando os UIDs existentes. Posso prosseguir com a Fase 2 (Atualização e Diffing Paralelo das Partes via MCP)?"*
 

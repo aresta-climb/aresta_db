@@ -177,12 +177,21 @@ def _montar_indice_e_candidatos_foco(
     raiz = getattr(sessao.croqui_model.obter_croqui_readonly(), "_obj", None)
     assert raiz is not None
 
+    total_paginas = (
+        len(raiz.paginas.regras) + len(raiz.paginas.explorar) + len(raiz.paginas.comunidade)
+        if raiz.HasField("paginas")
+        else 0
+    )
     linhas: list[str] = [
         f"- Croqui id={raiz.id!r} | uid={raiz.uid} | nome={raiz.nome!r} | "
-        f"cidade={raiz.cidade!r} | estado={raiz.estado} | botoes={len(raiz.botoes)}"
+        f"cidade={raiz.cidade!r} | estado={raiz.estado} | paginas={total_paginas}"
     ]
-    for idx_b, botao in enumerate(raiz.botoes):
-        linhas.append(f"  - Botao[{idx_b}] uid={botao.uid} | texto={botao.texto!r}")
+    if raiz.HasField("paginas"):
+        for nome_sec in ("regras", "explorar", "comunidade"):
+            for idx_p, pagina in enumerate(getattr(raiz.paginas, nome_sec)):
+                linhas.append(
+                    f"  - PaginaTexto[{nome_sec}.{idx_p}] uid={pagina.uid} | titulo={pagina.titulo!r}"
+                )
 
     candidatos_setor: list[tuple[str, str, list[str]]] = []
     for idx_sg, sg in enumerate(raiz.setores_ou_grupos):

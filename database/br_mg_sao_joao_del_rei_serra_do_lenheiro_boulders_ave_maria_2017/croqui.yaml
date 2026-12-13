@@ -18,31 +18,27 @@ creditos:
 - Thomás Alexandre Kämpf (Tomi)
 - Webert Resende (Beto)
 publicar_croqui: true
-botoes:
-- uid: U7HtTUr1omr1JC
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: E4523NeHY2Doqh
-  texto: Apresentação
-  destino:
-    secao_textual:
-      caminho: apresentacao.md
-- uid: Z7o5R9q53NarqA
-  texto: Ética e Regras
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: Z7o5R9q53NarqA
+    titulo: Ética e Regras
+    conteudo:
       caminho: etica_e_regras.md
-- uid: VoKkrjwISahAVx
-  texto: Como Chegar
-  destino:
-    secao_textual:
+  explorar:
+  - uid: E4523NeHY2Doqh
+    titulo: Apresentação
+    conteudo:
+      caminho: apresentacao.md
+  - uid: VoKkrjwISahAVx
+    titulo: Como Chegar
+    conteudo:
       caminho: como_chegar.md
-- uid: hfW2o15CJtyT99
-  texto: Apoiadores
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: hfW2o15CJtyT99
+    titulo: Apoiadores
+    conteudo:
       caminho: apoiadores.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -62,4 +58,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

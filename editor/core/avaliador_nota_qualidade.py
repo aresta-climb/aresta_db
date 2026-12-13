@@ -107,17 +107,18 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         pontos_maximos=1000,
         tipo_pontuacao="binaria",
         meta_proporcao=None,
-        regra_pontuacao="1000 pts ao existir ao menos 1 botão em Croqui.botoes com destino.secao_textual não vazia.",
+        regra_pontuacao="1000 pts ao existir ao menos 1 página textual não vazia em Croqui.paginas.explorar.",
         autonomia_ia="parcial",
         ferramentas_mcp=(
             "aresta_obter_arvore",
+            "aresta_criar_pagina_croqui",
             "aresta_adicionar_repeated",
             "aresta_alterar_campo",
-            "aresta_inserir_botao_markdown",
         ),
         orientacao_handoff_humano=(
             "Se não houver instruções de chegada/estacionamento no material de referência, peça "
-            "os detalhes de acesso ao humano para criar o botão informativo."
+            "os detalhes de acesso ao humano para criar a página em Croqui.paginas.explorar com "
+            "aresta_criar_pagina_croqui."
         ),
     ),
     EspecificacaoTarefaQualidade(
@@ -245,6 +246,25 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         orientacao_handoff_humano=(
             "Resolva conflitos de waypoints e sincronize a base OSM/Terrarium; para setores "
             "ilhados sem trilha, solicite arquivos GPX ao humano."
+        ),
+    ),
+    EspecificacaoTarefaQualidade(
+        id_tarefa="etapa2_pagina_regras",
+        etapa=2,
+        pontos_maximos=100,
+        tipo_pontuacao="binaria",
+        meta_proporcao=None,
+        regra_pontuacao="100 pts ao existir ao menos 1 página textual não vazia em Croqui.paginas.regras.",
+        autonomia_ia="parcial",
+        ferramentas_mcp=(
+            "aresta_obter_arvore",
+            "aresta_criar_pagina_croqui",
+            "aresta_alterar_campo",
+        ),
+        orientacao_handoff_humano=(
+            "Se não houver regras de conduta, ética ou avisos no material de referência, confirme "
+            "com o humano as orientações locais para criar uma página em Croqui.paginas.regras "
+            "com aresta_criar_pagina_croqui."
         ),
     ),
     EspecificacaoTarefaQualidade(
@@ -377,6 +397,43 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         ),
         orientacao_handoff_humano=(
             "Confirme com o humano os autores, fotógrafos e colaboradores para incluir em Croqui.creditos."
+        ),
+    ),
+    EspecificacaoTarefaQualidade(
+        id_tarefa="etapa3_capa_explorar",
+        etapa=3,
+        pontos_maximos=10,
+        tipo_pontuacao="binaria",
+        meta_proporcao=None,
+        regra_pontuacao="10 pts ao preencher o conteúdo Markdown de apresentação em Croqui.paginas.capa.",
+        autonomia_ia="parcial",
+        ferramentas_mcp=(
+            "aresta_obter_arvore",
+            "aresta_criar_pagina_croqui",
+            "aresta_alterar_campo",
+        ),
+        orientacao_handoff_humano=(
+            "Crie uma capa de boas-vindas com fotos ou apresentação em Croqui.paginas.capa "
+            "usando aresta_criar_pagina_croqui(secao='capa', ...) ou peça texto/fotos ao humano."
+        ),
+    ),
+    EspecificacaoTarefaQualidade(
+        id_tarefa="etapa3_paginas_comunidade",
+        etapa=3,
+        pontos_maximos=10,
+        tipo_pontuacao="binaria",
+        meta_proporcao=None,
+        regra_pontuacao="10 pts ao existir ao menos 1 página textual não vazia em Croqui.paginas.comunidade.",
+        autonomia_ia="parcial",
+        ferramentas_mcp=(
+            "aresta_obter_arvore",
+            "aresta_criar_pagina_croqui",
+            "aresta_alterar_campo",
+        ),
+        orientacao_handoff_humano=(
+            "Confirme com o humano informações sobre guias locais, hospedagem, comércio, contatos "
+            "úteis ou agradecimentos para criar uma página em Croqui.paginas.comunidade com "
+            "aresta_criar_pagina_croqui."
         ),
     ),
     EspecificacaoTarefaQualidade(
@@ -693,6 +750,20 @@ def _resolver_arquivo_md(
             return res
 
     return {}
+
+
+def _extrair_texto_arquivo_markdown(
+    bloco: Any,
+    croqui_path: Path | None,
+    cache_md: Mapping[str, tuple[dict[str, Any] | None, str]] | None,
+) -> str:
+    """Extrai o texto Markdown efetivo de um `ArquivoMarkdown` (inline ou via `caminho`)."""
+    if isinstance(bloco, Mapping):
+        conteudo_inline = bloco.get("conteudo")
+        if isinstance(conteudo_inline, str) and conteudo_inline.strip():
+            return conteudo_inline.strip()
+    resolvido = _resolver_arquivo_md(bloco, croqui_path, cache_md)
+    return str(resolvido.get("descricao") or "").strip()
 
 
 def _avaliar_estado_malha_estrada_croqui(
@@ -1126,49 +1197,45 @@ def avaliar_nota_qualidade_croqui(
         pendencias=pend_loc,
     )
 
-    # 1.4 Instruções de chegada e acesso (botão textual informativo em Croqui.botoes)
-    botoes_lista = list(dados.get("botoes") or [])
-    tem_botao_texto = any(
-        isinstance(b, Mapping)
-        and isinstance(b.get("destino"), Mapping)
-        and bool(
-            str(
-                _resolver_arquivo_md(b["destino"].get("secao_textual"), croqui_path, cache_md).get(
-                    "descricao"
-                )
-                or (
-                    b["destino"].get("secao_textual", {}).get("conteudo")
-                    if isinstance(b["destino"].get("secao_textual"), Mapping)
-                    else ""
-                )
-                or ""
-            ).strip()
-        )
-        for b in botoes_lista
+    # 1.4 Instruções de chegada e acesso (página textual em Croqui.paginas.explorar)
+    paginas_dict: Mapping[str, Any] = (
+        dados["paginas"] if isinstance(dados.get("paginas"), Mapping) else {}
+    )
+    paginas_explorar = list(paginas_dict.get("explorar") or [])
+    tem_pagina_explorar = any(
+        isinstance(p, Mapping)
+        and bool(_extrair_texto_arquivo_markdown(p.get("conteudo"), croqui_path, cache_md))
+        for p in paginas_explorar
     )
     t1_acesso = _construir_tarefa(
         "etapa1_instrucoes_acesso",
         titulo="Instruções de chegada e acesso",
-        descricao="Detalhar como chegar e acessar o local em um botão informativo do croqui.",
-        pontos_obtidos=1000 if tem_botao_texto else 0,
-        concluida=tem_botao_texto,
-        progresso_atual=1 if tem_botao_texto else 0,
+        descricao="Detalhar como chegar e acessar o local em Páginas do Croqui > Explorar.",
+        pontos_obtidos=1000 if tem_pagina_explorar else 0,
+        concluida=tem_pagina_explorar,
+        progresso_atual=1 if tem_pagina_explorar else 0,
         progresso_total=1,
         acoes=(
-            AcaoTarefaQualidade("Adicionar instruções de acesso", f"{uri_croqui}/campo:botoes"),
+            AcaoTarefaQualidade(
+                "Adicionar instruções de acesso",
+                f"{uri_croqui}/node:paginas/expando:explorar",
+            ),
         ),
         detalhes={
-            "total_botoes": len(botoes_lista),
-            "tem_botao_textual": tem_botao_texto,
+            "total_paginas_explorar": len(paginas_explorar),
+            "tem_pagina_explorar": tem_pagina_explorar,
         },
         pendencias=(
             PendenciaQualidade(
                 uid=uid_croqui,
                 nome=nome_croqui_label,
-                tipo_entidade="Croqui",
-                alvo_mcp="",
-                campos_faltantes=("botoes",),
-                motivo="Nenhum botão com destino.secao_textual preenchido em Croqui.botoes.",
+                tipo_entidade="PaginasCroqui",
+                alvo_mcp="paginas",
+                campos_faltantes=("explorar",),
+                motivo=(
+                    "Nenhuma página textual não vazia em Croqui.paginas.explorar; "
+                    "use aresta_criar_pagina_croqui(secao='explorar', ...)."
+                ),
             ),
         ),
     )
@@ -1650,7 +1717,47 @@ def avaliar_nota_qualidade_croqui(
         pendencias=tuple(pend_trilhas),
     )
 
-    # 2.3 Extensão e proteções nas vias encordadas (>= 90%; dispensado para croqui 100% Boulder/Highline)
+    # 2.3 Página de regras e ética local (Croqui.paginas.regras)
+    paginas_regras = list(paginas_dict.get("regras") or [])
+    tem_pagina_regras = any(
+        isinstance(p, Mapping)
+        and bool(_extrair_texto_arquivo_markdown(p.get("conteudo"), croqui_path, cache_md))
+        for p in paginas_regras
+    )
+    t2_pagina_regras = _construir_tarefa(
+        "etapa2_pagina_regras",
+        titulo="Página de regras e ética local",
+        descricao="Documentar regras de visitação, ética, segurança ou avisos importantes em Páginas do Croqui > Regras.",
+        pontos_obtidos=100 if tem_pagina_regras else 0,
+        concluida=tem_pagina_regras,
+        progresso_atual=1 if tem_pagina_regras else 0,
+        progresso_total=1,
+        acoes=(
+            AcaoTarefaQualidade(
+                "Adicionar página de regras",
+                f"{uri_croqui}/node:paginas/expando:regras",
+            ),
+        ),
+        detalhes={
+            "total_paginas_regras": len(paginas_regras),
+            "tem_pagina_regras": tem_pagina_regras,
+        },
+        pendencias=(
+            PendenciaQualidade(
+                uid=uid_croqui,
+                nome=nome_croqui_label,
+                tipo_entidade="PaginasCroqui",
+                alvo_mcp="paginas",
+                campos_faltantes=("regras",),
+                motivo=(
+                    "Nenhuma página textual não vazia em Croqui.paginas.regras; "
+                    "use aresta_criar_pagina_croqui(secao='regras', ...)."
+                ),
+            ),
+        ),
+    )
+
+    # 2.4 Extensão e proteções nas vias encordadas (>= 90%; dispensado para croqui 100% Boulder/Highline)
     vias_encordadas = [
         e
         for e in escaladas_info
@@ -2067,6 +2174,7 @@ def avaliar_nota_qualidade_croqui(
     tarefas_etapa2 = (
         t2_coord_setores,
         t2_trilhas,
+        t2_pagina_regras,
         t2_extensao_protecoes,
         t2_tracados,
         t2_destaques,
@@ -2108,7 +2216,81 @@ def avaliar_nota_qualidade_croqui(
         ),
     )
 
-    # 3.2 Conquistadores e data de abertura (>= 90%)
+    # 3.2 Capa de apresentação em Explorar (Croqui.paginas.capa)
+    tem_capa_explorar = bool(
+        _extrair_texto_arquivo_markdown(paginas_dict.get("capa"), croqui_path, cache_md)
+    )
+    t3_capa_explorar = _construir_tarefa(
+        "etapa3_capa_explorar",
+        titulo="Capa de apresentação em Explorar",
+        descricao="Adicionar conteúdo de boas-vindas em Páginas do Croqui > Capa, exibido no topo da aba Explorar.",
+        pontos_obtidos=10 if tem_capa_explorar else 0,
+        concluida=tem_capa_explorar,
+        progresso_atual=1 if tem_capa_explorar else 0,
+        progresso_total=1,
+        acoes=(
+            AcaoTarefaQualidade(
+                "Adicionar capa em Explorar",
+                f"{uri_croqui}/node:paginas/campo:capa",
+            ),
+        ),
+        detalhes={"tem_capa_explorar": tem_capa_explorar},
+        pendencias=(
+            PendenciaQualidade(
+                uid=uid_croqui,
+                nome=nome_croqui_label,
+                tipo_entidade="PaginasCroqui",
+                alvo_mcp="paginas",
+                campos_faltantes=("capa",),
+                motivo=(
+                    "Conteúdo de Croqui.paginas.capa vazio; "
+                    "use aresta_criar_pagina_croqui(secao='capa', ...)."
+                ),
+            ),
+        ),
+    )
+
+    # 3.3 Páginas de comunidade, guias e apoio local (Croqui.paginas.comunidade)
+    paginas_comunidade = list(paginas_dict.get("comunidade") or [])
+    tem_pagina_comunidade = any(
+        isinstance(p, Mapping)
+        and bool(_extrair_texto_arquivo_markdown(p.get("conteudo"), croqui_path, cache_md))
+        for p in paginas_comunidade
+    )
+    t3_comunidade = _construir_tarefa(
+        "etapa3_paginas_comunidade",
+        titulo="Páginas de comunidade, guias e apoio local",
+        descricao="Adicionar páginas de créditos, guias locais, hospedagem, comércio ou contatos em Páginas do Croqui > Comunidade.",
+        pontos_obtidos=10 if tem_pagina_comunidade else 0,
+        concluida=tem_pagina_comunidade,
+        progresso_atual=1 if tem_pagina_comunidade else 0,
+        progresso_total=1,
+        acoes=(
+            AcaoTarefaQualidade(
+                "Adicionar página em Comunidade",
+                f"{uri_croqui}/node:paginas/expando:comunidade",
+            ),
+        ),
+        detalhes={
+            "total_paginas_comunidade": len(paginas_comunidade),
+            "tem_pagina_comunidade": tem_pagina_comunidade,
+        },
+        pendencias=(
+            PendenciaQualidade(
+                uid=uid_croqui,
+                nome=nome_croqui_label,
+                tipo_entidade="PaginasCroqui",
+                alvo_mcp="paginas",
+                campos_faltantes=("comunidade",),
+                motivo=(
+                    "Nenhuma página textual não vazia em Croqui.paginas.comunidade; "
+                    "use aresta_criar_pagina_croqui(secao='comunidade', ...)."
+                ),
+            ),
+        ),
+    )
+
+    # 3.4 Conquistadores e data de abertura (>= 90%)
     esc_com_hist = 0
     acoes_hist: list[AcaoTarefaQualidade] = []
     pend_hist: list[PendenciaQualidade] = []
@@ -2357,6 +2539,8 @@ def avaliar_nota_qualidade_croqui(
 
     tarefas_etapa3 = (
         t3_creditos,
+        t3_capa_explorar,
+        t3_comunidade,
         t3_conquistadores,
         t3_parede,
         t3_indicadores,

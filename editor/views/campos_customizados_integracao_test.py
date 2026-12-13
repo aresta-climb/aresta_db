@@ -163,9 +163,9 @@ class TestCamposCustomizadosIntegracao:
         from editor.views.widget_editor_dados import WidgetEditorMarkdown
 
         croqui = Croqui()
-        botao = croqui.botoes.add()
-        botao.texto = "Capa"
-        botao.destino.secao_textual.conteudo = "# Capa Original"
+        pagina = croqui.paginas.explorar.add()
+        pagina.titulo = "Sobre"
+        pagina.conteudo.conteudo = "# Capa Original"
 
         model = CroquiModel(croqui)
         undo_stack = QUndoStack()
@@ -174,17 +174,22 @@ class TestCamposCustomizadosIntegracao:
         widget_editor = WidgetEditorDados(model, controller=controller)
         qtbot.addWidget(widget_editor)
 
-        # Seleciona o Botão na árvore para renderizar seu formulário
+        # Seleciona a Página na árvore para renderizar seu formulário
         modelo = widget_editor.tree_model
         croqui_idx = modelo.index(0, 0)
-        expando_botoes = next(
+        paginas_idx = next(
             modelo.index(r, 0, croqui_idx)
             for r in range(modelo.rowCount(croqui_idx))
-            if modelo.data(modelo.index(r, 0, croqui_idx)) == "Botões"
+            if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
         )
-        botao_idx = modelo.index(0, 0, expando_botoes)
+        expando_explorar = next(
+            modelo.index(r, 0, paginas_idx)
+            for r in range(modelo.rowCount(paginas_idx))
+            if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
+        )
+        pagina_idx = modelo.index(0, 0, expando_explorar)
         widget_editor.tree_view.selectionModel().setCurrentIndex(
-            botao_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
+            pagina_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
         )
 
         widgets_md = widget_editor.findChildren(WidgetEditorMarkdown)
@@ -206,21 +211,21 @@ class TestCamposCustomizadosIntegracao:
         assert widget_md.temporizador.esta_ativo() is True, (
             "O temporizador deve estar ativo após digitação"
         )
-        assert botao.destino.secao_textual.conteudo == "# Capa Original", (
+        assert pagina.conteudo.conteudo == "# Capa Original", (
             "Modelo não deve alterar antes da expiração do temporizador"
         )
 
         # Força a descarga do temporizador (simulando pausa ou perda de foco)
         widget_md.temporizador.forcar_descarga()
-        assert botao.destino.secao_textual.conteudo == "# Capa Original - Adicionado"
+        assert pagina.conteudo.conteudo == "# Capa Original - Adicionado"
         assert undo_stack.canUndo() is True
 
         # Testa Desfazer (Ctrl+Z)
         undo_stack.undo()
-        assert botao.destino.secao_textual.conteudo == "# Capa Original"
+        assert pagina.conteudo.conteudo == "# Capa Original"
         assert widget_md.editor.toPlainText() == "# Capa Original"
 
         # Testa Refazer (Ctrl+Y)
         undo_stack.redo()
-        assert botao.destino.secao_textual.conteudo == "# Capa Original - Adicionado"
+        assert pagina.conteudo.conteudo == "# Capa Original - Adicionado"
         assert widget_md.editor.toPlainText() == "# Capa Original - Adicionado"

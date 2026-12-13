@@ -2982,7 +2982,12 @@ class WidgetFormularioPadrao(QStackedWidget):
             if options.HasExtension(croqui_pb2.mensagem_formato_na_ui):
                 formato = options.Extensions[croqui_pb2.mensagem_formato_na_ui]
                 if formato == croqui_pb2.MensagemFormatoUi.ONEOF_CONTEUDO:
-                    if sub_msg.HasField("conteudo"):
+                    conteudo_desc = sub_msg.DESCRIPTOR.fields_by_name.get("conteudo")
+                    if (
+                        conteudo_desc is not None
+                        and conteudo_desc.type == FieldDescriptor.TYPE_MESSAGE
+                        and sub_msg.HasField("conteudo")
+                    ):
                         sub_msg = sub_msg.conteudo
                         new_path += "/conteudo"
                 elif formato == croqui_pb2.MensagemFormatoUi.INLINE:
@@ -3849,17 +3854,21 @@ class WidgetEditorDados(QWidget):
         if not self.croqui:
             return []
 
-        for b in self.croqui.botoes:
-            if b.HasField("destino") and b.destino.WhichOneof("destino") == "secao_textual":
-                md = b.destino.secao_textual
-                if md.caminho:
-                    arquivos.add(md.caminho.lower())
-                if md.HasExtension(croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo):
-                    novo = md.Extensions[
-                        croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
-                    ].caminho_novo
-                    if novo:
-                        arquivos.add(novo.lower())
+        def _registrar_md(md: Any) -> None:
+            if md.caminho:
+                arquivos.add(md.caminho.lower())
+            if md.HasExtension(croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo):
+                novo = md.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo].caminho_novo
+                if novo:
+                    arquivos.add(novo.lower())
+
+        if self.croqui.HasField("paginas"):
+            if self.croqui.paginas.HasField("capa"):
+                _registrar_md(self.croqui.paginas.capa)
+            for secao_nome in ("regras", "explorar", "comunidade"):
+                for pag in getattr(self.croqui.paginas, secao_nome):
+                    if pag.HasField("conteudo"):
+                        _registrar_md(pag.conteudo)
 
         if self.croqui.HasField("mapas_gerais"):
             if self.croqui.mapas_gerais.caminho:
@@ -3922,8 +3931,10 @@ class WidgetEditorDados(QWidget):
         arquivos_existentes = self._coletar_todos_arquivos_croqui()
 
         val: Any = None
-        if campo_nome == "botoes":
-            textos_existentes = [b.texto for b in msg_pai.botoes if b.texto]
+        if campo_nome in ("regras", "explorar", "comunidade") and (
+            msg_pai.DESCRIPTOR.name == "PaginasCroqui"
+        ):
+            textos_existentes = [p.titulo for p in getattr(msg_pai, campo_nome) if p.titulo]
             texto, arquivo, ok = DialogoCriarBotao.obter_dados(
                 parent=self,
                 textos_existentes=textos_existentes,
@@ -3931,12 +3942,12 @@ class WidgetEditorDados(QWidget):
             )
             if not ok or not texto:
                 return
-            val = croqui_pb2.Botao()
+            val = croqui_pb2.PaginaTexto()
             val.uid = gerar_uid()
-            val.texto = texto
-            val.destino.secao_textual.conteudo = ""
+            val.titulo = texto
+            val.conteudo.conteudo = ""
             if arquivo:
-                val.destino.secao_textual.Extensions[
+                val.conteudo.Extensions[
                     croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
                 ].caminho_novo = arquivo
 
@@ -4291,12 +4302,18 @@ class WidgetEditorDados(QWidget):
                 # Nós de mensagem estruturais
                 if node.message is not None:
                     nome_msg = node.message.DESCRIPTOR.name
-                    if nome_msg in ("Croqui", "Grupo"):
+                    if nome_msg in ("Croqui", "Grupo", "PaginasCroqui"):
                         deve_expandir = True
 
                 # Nós expandores (coleções repetidas)
                 elif node.is_expando:
-                    if node.name in ("Botões", "Setores ou grupos", "Setores"):
+                    if node.name in (
+                        "Regras",
+                        "Explorar",
+                        "Comunidade",
+                        "Setores ou grupos",
+                        "Setores",
+                    ):
                         deve_expandir = True
 
                 if deve_expandir:

@@ -81,9 +81,11 @@ def _criar_croqui_completo_disco(pasta_db: Path) -> tuple[str, str]:
         f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
         f"localizacao:\n  latitude: -195000000\n  longitude: -439000000\n"
         f"curadoria_betas:\n  caminho: curadoria_betas.md\n"
-        f"botoes:\n"
-        f"  - uid: {uid_botao}\n    texto: Historia\n    destino:\n      secao_textual:\n        caminho: historia.md\n"
-        f"  - uid: {gerar_uid()}\n    texto: Resumo\n    destino:\n      secao_textual:\n        caminho: resumo.md\n"
+        f"paginas:\n"
+        f"  capa:\n    caminho: historia.md\n"
+        f"  explorar:\n"
+        f"    - uid: {uid_botao}\n      titulo: Historia\n      conteudo:\n        caminho: historia.md\n"
+        f"    - uid: {gerar_uid()}\n      titulo: Resumo\n      conteudo:\n        caminho: resumo.md\n"
         f"mapas_gerais:\n  caminho: mapas_gerais.md\n"
         f"malha_estrada:\n  caminho: malha.yaml\n"
         f"mapa_navegacao:\n  caminho: mapa_navegacao.yaml\n"
@@ -129,8 +131,9 @@ def test_carregar_pacote_croqui_em_thread_secundaria_e_instanciar_croqui_model(
     assert model.obter_objeto_por_uid(uid_esc) is not None
     ro = model.obter_croqui_readonly()
     assert len(ro.curadoria_betas.conteudo.escaladas) == 1
-    assert ro.botoes[0].destino.secao_textual.conteudo.strip() == "Texto historico do pico."
-    assert ro.botoes[1].destino.secao_textual.conteudo.strip() == "Texto sem frontmatter."
+    assert ro.paginas.capa.conteudo.strip() == "Texto historico do pico."
+    assert ro.paginas.explorar[0].conteudo.conteudo.strip() == "Texto historico do pico."
+    assert ro.paginas.explorar[1].conteudo.conteudo.strip() == "Texto sem frontmatter."
     assert (
         ro.setores_ou_grupos[1].grupo.conteudo.setores[0].conteudo.descricao.strip()
         == "Descricao CRLF."
@@ -169,9 +172,10 @@ def test_carregar_pacote_croqui_ausente_vazio_e_arquivos_invalidos(tmp_path: Pat
     (pasta_err / "croqui.yaml").write_text(
         f"id: quebrado\nnome: Quebrado\nultima_migracao: {obter_ultima_versao_migracao()}\n"
         "curadoria_betas:\n  caminho: yaml_puro_ruim.yaml\n"
-        "botoes:\n"
-        "  - texto: B1\n    destino:\n      secao_textual:\n        caminho: md_sem_corpo.md\n"
-        "  - texto: B2\n    destino:\n      secao_textual:\n        caminho: dir_md.md\n"
+        "paginas:\n"
+        "  explorar:\n"
+        "    - titulo: B1\n      conteudo:\n        caminho: md_sem_corpo.md\n"
+        "    - titulo: B2\n      conteudo:\n        caminho: dir_md.md\n"
         "mapas_gerais:\n  caminho: vazio.md\n"
         "malha_estrada:\n  caminho: ausente.yaml\n"
         "mapa_navegacao:\n  caminho: mapa_nav_orfao.yaml\n"
@@ -183,7 +187,7 @@ def test_carregar_pacote_croqui_ausente_vazio_e_arquivos_invalidos(tmp_path: Pat
     )
     pacote = carregar_pacote_croqui(pasta_err, executar_migracoes=False)
     assert pacote is not None
-    assert pacote.croqui_msg.botoes[0].destino.secao_textual.conteudo == ""
+    assert pacote.croqui_msg.paginas.explorar[0].conteudo.conteudo == ""
     assert not pacote.croqui_msg.HasField("malha_estrada")
     assert not pacote.croqui_msg.mapa_navegacao.conteudo.HasField("base_vetorial")
 

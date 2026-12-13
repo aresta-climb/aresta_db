@@ -13,27 +13,24 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Alexsandro Martins
 publicar_croqui: true
-botoes:
-- uid: N98fj8cENR6UWj
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # afloramento LA BOMBONERA
+paginas:
+  capa:
+    conteudo: |-
+      # afloramento LA BOMBONERA
 
-        Pains - Minas Gerais - Brasil
+      Pains - Minas Gerais - Brasil
 
-        **CROQUI - JUNHO - 2023**
+      **CROQUI - JUNHO - 2023**
 
-        | ![Capa](imagens/capa_p0.webp) |
-        | :--: |
-        | *Capa* |
+      | ![Capa](imagens/capa_p0.webp) |
+      | :--: |
+      | *Capa* |
 
-        desenvolvido por alexsandro
-- uid: OhCbRpO7eqgFVt
-  texto: Atenção e Regras
-  destino:
-    secao_textual:
+      desenvolvido por alexsandro
+  regras:
+  - uid: OhCbRpO7eqgFVt
+    titulo: Atenção e Regras
+    conteudo:
       conteudo: |-
         # ATENÇÃO
 
@@ -50,10 +47,10 @@ botoes:
         # SEJA CONSCIENTE!
 
         **UTILIZE APENAS AS TRILHAS PRINCIPAIS; As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra; **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...); Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados; Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice versa; Fogueiras além de provocar queimadas, danificam o local; Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos; Utilize equipamentos de segurança e verifique seu estado de conservação; Cuidado com pedras soltas principalmente em setores e vias novas; Antes de conquistar uma via de escalada entre em contato com o GT.
-- uid: 7vECZW8NTtJtEu
-  texto: Parcerias e Contato
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 7vECZW8NTtJtEu
+    titulo: Parcerias e Contato
+    conteudo:
       conteudo: |-
         # Parcerias na atualização do ano de 2023 dos croquis dos Afloramentos, Setores e Vias de Escalada Esportiva em Arcos, Pains e Região - MG
 
@@ -4050,7 +4047,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 148
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 29
   total_setores: 3
@@ -4084,6 +4081,60 @@ arquivos_externos:
   checksum_sha256: 96d6b9ff5d2cfb07b4d539f7a92bfc8b557bf99981e3a9dcb837bd56abc3b37d
 - caminho: imagens/setor_esquerda_p2_i0.webp
   checksum_sha256: 05c24e3cac4c06f65055600fa9b9b68edcaacd8bf98160880e6e0eabaa1aaa0c
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # afloramento LA BOMBONERA
+
+        Pains - Minas Gerais - Brasil
+
+        **CROQUI - JUNHO - 2023**
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        desenvolvido por alexsandro
+- texto: Atenção e Regras
+  uid: OhCbRpO7eqgFVt
+  destino:
+    secao_textual:
+      conteudo: |-
+        # ATENÇÃO
+
+        Os nomes das vias, seus respectivos conquistadores e a graduação sugerida para cada uma delas são resultados de uma pesquisa oral conduzida entre os escaladores que frequentam o pico, uma vez que não foi encontrado nenhum registro prévio sobre o tema (exceto os guias anteriores). O resultado desse trabalho pode eventualmente conter erros, os quais peço que não sejam entendidos como desrespeito. O objetivo é documentar e divulgar a prática da escalada no centro-oeste mineiro da maneira mais exata possível.
+
+        # OBSERVAÇÃO
+
+        Como algumas vias são de conquistadores desconhecidos foi utilizado apelido + (*) para identificá-las. Caso encontre algum engano nos dados citados neste croqui, peço que me envie a correção. Terei satisfação em atendê-lo, pois todos os envolvidos com a escalada tem a ganhar com o aprimoramento desse trabalho.
+
+        Muito obrigado aos conquistadores e conquistadoras, **GRATIDÃO** a vocês sempre!!!
+
+        Arte/Organização/Produção: **alexsandro martins** / 7ª versão / atualização 2023 / Revisão e graduação sugerida das vias: **Grupo de Trabalho**
+
+        # SEJA CONSCIENTE!
+
+        **UTILIZE APENAS AS TRILHAS PRINCIPAIS; As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra; **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...); Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados; Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice versa; Fogueiras além de provocar queimadas, danificam o local; Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos; Utilize equipamentos de segurança e verifique seu estado de conservação; Cuidado com pedras soltas principalmente em setores e vias novas; Antes de conquistar uma via de escalada entre em contato com o GT.
+- texto: Parcerias e Contato
+  uid: 7vECZW8NTtJtEu
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Parcerias na atualização do ano de 2023 dos croquis dos Afloramentos, Setores e Vias de Escalada Esportiva em Arcos, Pains e Região - MG
+
+        | ![Parcerias](imagens/parcerias_e_contato_p0.webp) |
+        | :--: |
+        | *Parcerias* |
+
+        Para contribuir com esse trabalho e a próxima atualização:
+
+        **CONTATO/INFORMAÇÕES:** [@abrigobase](https://www.instagram.com/abrigobase)
+
+        **ATUALIZAÇÕES/SUGESTÕES:** abrigobase@gmail.com
+
+        **CONTRIBUIÇÃO/PARCERIA:** PIX: 37 99918-3634
 descricao: Afloramento de calcário situado em Pains, no estado de Minas Gerais, com
   diversos setores de escalada esportiva.
 picos:

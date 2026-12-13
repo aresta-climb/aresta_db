@@ -12,7 +12,7 @@ TIPOS_VALIDOS_REORDENACAO: set[str] = {
     "arquivosetor",
     "grupo",
     "arquivogrupo",
-    "botao",
+    "paginatexto",
     "escalada",
 }
 
@@ -26,8 +26,8 @@ def validar_movimento_permitido(
     """Verifica se o movimento de arrastar e soltar é compatível com o schema Protobuf.
 
     Args:
-        origem_tipo: Tipo do nó arrastado ("setor", "grupo", "botao", "escalada", etc.).
-        destino_tipo: Tipo do nó alvo ("setor", "grupo", "botao", "no_adicao", "expando", etc.).
+        origem_tipo: Tipo do nó arrastado ("setor", "grupo", "paginatexto", "escalada", etc.).
+        destino_tipo: Tipo do nó alvo ("setor", "grupo", "paginatexto", "no_adicao", "expando", etc.).
         eh_sobre_item: Se a soltura ocorre diretamente sobre o item (True) ou entre itens (False).
         campo_destino: Nome opcional do campo repeated associado ao nó de destino (ex: "escaladas").
 
@@ -48,6 +48,8 @@ def validar_movimento_permitido(
                 return campo_destino == "escaladas"
             if origem_tipo in tipos_setor:
                 return campo_destino in ("setores", "setores_ou_grupos")
+            if origem_tipo == "paginatexto":
+                return campo_destino in ("regras", "explorar", "comunidade")
         return True
 
     if destino_tipo == "expando":
@@ -74,7 +76,7 @@ def validar_movimento_permitido(
             return not eh_sobre_item
 
     elif origem_tipo == destino_tipo:
-        # Reordenação de mesma lista (ex: botao e botao)
+        # Reordenação de mesma lista (ex: paginatexto e paginatexto)
         return not eh_sobre_item
 
     return False

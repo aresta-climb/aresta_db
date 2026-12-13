@@ -14,13 +14,19 @@ from aresta_api.proto.generated import croqui_pb2
 from editor.commands.comandos_protobuf import garantir_uids_em_mensagem
 from editor.controllers.croqui_controller import CroquiController
 from editor.controllers.mapas_controller import MapasController
+from editor.core.formatacao import para_snake_case
+from editor.core.nomes_arquivos import garantir_nome_arquivo_md_seguro
 from editor.mcp.resolvedor_alvo import resolver_alvo_mcp
 from editor.mcp.servidor import ServidorMCP
 from editor.models.croqui_model import CAMPOS_REPEATED_COM_UID_INDEXADO
+from scripts.gerenciar_uids_lib import gerar_uid
+
+_SECOES_PAGINA_CROQUI: tuple[str, ...] = ("capa", "regras", "explorar", "comunidade")
 
 _CAMPOS_QUE_AFETAM_INDICE_UIDS: frozenset[str] = CAMPOS_REPEATED_COM_UID_INDEXADO | {
     "nome",
-    "texto",
+    "titulo",
+    "paginas",
     "uid",
     "tipo",
     "via_esportiva",
@@ -91,7 +97,7 @@ def _normalizar_dict_proto(desc_msg: Any, dados_brutos: dict[str, Any]) -> dict[
                 f"Variante de escalada '{tipo_esc}' inválida. Opções válidas: {opcoes}."
             )
         dados = {tipo_esc: dados}
-        if uid_esc:
+        if uid_esc is not None:
             dados["uid"] = str(uid_esc)
 
     resultado: dict[str, Any] = {}
@@ -114,15 +120,63 @@ def _normalizar_dict_proto(desc_msg: Any, dados_brutos: dict[str, Any]) -> dict[
     return resultado
 
 
-def _instanciar_mensagem_de_dict(desc_msg: Any, dados_brutos: dict[str, Any]) -> tuple[Any, str]:
+def _validar_ausencia_uid_em_criacao(
+    desc_msg: Any, dados: dict[str, Any], caminho: str = ""
+) -> None:
+    """
+    Rejeita fail-fast qualquer campo `uid` informado no payload de criação (inclusive
+    em submensagens aninhadas), garantindo que todos os UIDs NanoID sejam gerados pelo servidor.
+    """
+    if "uid" in desc_msg.fields_by_name and "uid" in dados and dados["uid"] is not None:
+        local = f"{caminho}.uid" if caminho else f"{desc_msg.name}.uid"
+        raise ValueError(
+            f"Não é permitido informar '{local}' ao criar novas entidades via MCP; "
+            "UIDs NanoID são gerados exclusivamente pelo servidor."
+        )
+    for chave, valor in dados.items():
+        f_desc = desc_msg.fields_by_name.get(chave)
+        if f_desc is None or f_desc.message_type is None:
+            continue
+        prox_caminho = f"{caminho}.{chave}" if caminho else chave
+        if isinstance(valor, dict):
+            _validar_ausencia_uid_em_criacao(f_desc.message_type, valor, prox_caminho)
+        elif isinstance(valor, list):
+            for idx, item in enumerate(valor):
+                if isinstance(item, dict):
+                    _validar_ausencia_uid_em_criacao(
+                        f_desc.message_type, item, f"{prox_caminho}.{idx}"
+                    )
+
+
+def _gerar_nome_arquivo_pagina(secao: str, titulo: str, nome_arquivo: str) -> str:
+    """Deriva um nome de arquivo `.md` seguro em snake_case para uma página do croqui."""
+    bruto = nome_arquivo.strip()
+    if bruto:
+        sem_ext = bruto[:-3] if bruto.lower().endswith(".md") else bruto
+        slug = para_snake_case(sem_ext)
+        proposto = f"{slug}.md" if slug else ""
+    elif secao == "capa":
+        proposto = "capa.md"
+    else:
+        slug = para_snake_case(titulo)
+        proposto = f"{slug}.md" if slug else ""
+    return garantir_nome_arquivo_md_seguro(proposto, titulo or secao, secao)
+
+
+def _instanciar_mensagem_de_dict(
+    desc_msg: Any, dados_brutos: dict[str, Any], proibir_uid: bool = False
+) -> tuple[Any, str]:
     """
     Constrói uma mensagem Protobuf a partir de um dicionário JSON, suportando
     atalhos ergonômicos para wrappers (`SetorOuGrupo`, `ArquivoSetor`, `ArquivoGrupo`, `Escalada`)
     e gerando automaticamente o `uid` NanoID quando aplicável.
+    Quando `proibir_uid=True`, rejeita fail-fast qualquer `uid` fornecido no payload.
     """
     cls_item = desc_msg._concrete_class
     novo_obj = cls_item()
     dados_norm = _normalizar_dict_proto(desc_msg, dados_brutos)
+    if proibir_uid:
+        _validar_ausencia_uid_em_criacao(desc_msg, dados_norm)
     ParseDict(dados_norm, novo_obj, ignore_unknown_fields=False)
     uid_gerado = garantir_uids_em_mensagem(novo_obj)
     return novo_obj, uid_gerado
@@ -164,7 +218,9 @@ def _separar_subcaminho_campo(alvo: str, nome_campo: str) -> tuple[str, str]:
     return alvo_combinado, campo_folha
 
 
-def _instanciar_valor_para_campo_repeated(msg: Any, campo: str, dados_item: Any) -> tuple[Any, str]:
+def _instanciar_valor_para_campo_repeated(
+    msg: Any, campo: str, dados_item: Any, proibir_uid: bool = False
+) -> tuple[Any, str]:
     """
     Constrói o valor tipado (primitivo ou mensagem Protobuf) para inserção ou alteração
     em um campo `repeated`, preenchendo automaticamente o `uid` quando aplicável.
@@ -189,7 +245,9 @@ def _instanciar_valor_para_campo_repeated(msg: Any, campo: str, dados_item: Any)
             f"Esperado um objeto JSON (dict) para adicionar em '{campo}' "
             f"({desc_campo.message_type.name}), mas recebeu {type(dados_decodificados).__name__}."
         )
-    return _instanciar_mensagem_de_dict(desc_campo.message_type, dict(dados_decodificados))
+    return _instanciar_mensagem_de_dict(
+        desc_campo.message_type, dict(dados_decodificados), proibir_uid=proibir_uid
+    )
 
 
 def _coagir_valor_para_campo(msg: Any, nome_campo: str, valor_bruto: Any) -> Any:
@@ -371,7 +429,9 @@ def registrar_ferramentas_comandos(
         itens_proto: list[Any] = []
         uids_gerados: list[str] = []
         for item_bruto in lista_bruta:
-            item_proto, uid_item = _instanciar_valor_para_campo_repeated(msg, campo, item_bruto)
+            item_proto, uid_item = _instanciar_valor_para_campo_repeated(
+                msg, campo, item_bruto, proibir_uid=True
+            )
             itens_proto.append(item_proto)
             uids_gerados.append(uid_item)
 
@@ -393,6 +453,67 @@ def registrar_ferramentas_comandos(
         if len(uids_gerados) == 1:
             resposta["uid_gerado"] = uids_gerados[0]
         return resposta
+
+    def _criar_pagina_croqui(args: dict[str, Any]) -> dict[str, Any]:
+        if "uid" in args and args["uid"] is not None:
+            raise ValueError(
+                "Não é permitido informar 'uid' em aresta_criar_pagina_croqui; "
+                "UIDs NanoID são gerados exclusivamente pelo servidor."
+            )
+        secao = str(args.get("secao") or "").strip().lower()
+        if secao not in _SECOES_PAGINA_CROQUI:
+            opcoes = ", ".join(_SECOES_PAGINA_CROQUI)
+            raise ValueError(
+                f"Seção '{secao}' inválida para aresta_criar_pagina_croqui. "
+                f"Opções válidas: {opcoes}."
+            )
+        titulo = str(args.get("titulo") or "").strip()
+        subtitulo = str(args.get("subtitulo") or "").strip()
+        conteudo_markdown = str(args.get("conteudo_markdown") or "")
+        nome_arquivo = str(args.get("nome_arquivo") or "").strip()
+
+        if secao != "capa" and not titulo:
+            raise ValueError(
+                f"O parâmetro 'titulo' é obrigatório para criar página na seção '{secao}'."
+            )
+
+        arquivo = _gerar_nome_arquivo_pagina(secao, titulo, nome_arquivo)
+        arq_md = croqui_pb2.ArquivoMarkdown(conteudo=conteudo_markdown)
+        arq_md.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo].caminho_novo = arquivo
+
+        if secao == "capa":
+            croqui_controller.alterar_campo(
+                alvo="paginas",
+                campo_nome="capa",
+                valor_novo=arq_md,
+            )
+            return {
+                "status": "ok",
+                "secao": "capa",
+                "uid": "",
+                "caminho": "paginas.capa",
+                "arquivo": arquivo,
+            }
+
+        uid_gerado = gerar_uid()
+        nova_pagina = croqui_pb2.PaginaTexto(
+            uid=uid_gerado,
+            titulo=titulo,
+            subtitulo=subtitulo,
+            conteudo=arq_md,
+        )
+        raiz = model.obter_croqui_readonly()
+        colecao = getattr(raiz.paginas, secao)
+        idx_insercao = len(colecao)
+        croqui_controller.adicionar_repeated("paginas", secao, idx_insercao, nova_pagina)
+        model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
+        return {
+            "status": "ok",
+            "secao": secao,
+            "uid": uid_gerado,
+            "caminho": f"paginas.{secao}.{idx_insercao}",
+            "arquivo": arquivo,
+        }
 
     def _remover_repeated(args: dict[str, Any]) -> dict[str, Any]:
         alvo = str(args.get("alvo", ""))
@@ -723,7 +844,8 @@ def registrar_ferramentas_comandos(
         descricao=(
             "Adiciona um item ('valor') ou múltiplos itens em lote ('valores') a uma coleção "
             "repeated, gerando e retornando imediatamente os UIDs NanoID ('uid', 'uid_gerado', "
-            "'uids_gerados') e o tamanho atualizado."
+            "'uids_gerados') e o tamanho atualizado. Não informe 'uid' no payload de criação "
+            "(rejeitado fail-fast; UIDs são gerados exclusivamente pelo servidor)."
         ),
         esquema_entrada={
             "type": "object",
@@ -752,6 +874,42 @@ def registrar_ferramentas_comandos(
             "required": ["alvo", "campo"],
         },
         manipulador=_adicionar_repeated,
+    )
+    servidor.registrar_ferramenta(
+        nome="aresta_criar_pagina_croqui",
+        descricao=(
+            "Cria ou atualiza uma página estruturada em Croqui.paginas ('capa', 'regras', "
+            "'explorar' ou 'comunidade'), gerando automaticamente o nome de arquivo .md seguro "
+            "e o UID NanoID (via CSPRNG) no servidor sem aceitar 'uid' do chamador."
+        ),
+        esquema_entrada={
+            "type": "object",
+            "properties": {
+                "secao": {
+                    "type": "string",
+                    "enum": ["capa", "regras", "explorar", "comunidade"],
+                    "description": "Seção de destino em Croqui.paginas: 'capa', 'regras', 'explorar' ou 'comunidade'.",
+                },
+                "titulo": {
+                    "type": "string",
+                    "description": "Título exibido no card/página (obrigatório para regras, explorar e comunidade; ignorado para capa).",
+                },
+                "subtitulo": {
+                    "type": "string",
+                    "description": "Subtítulo curto opcional exibido no card (ex: 'Como chegar e estacionamento').",
+                },
+                "conteudo_markdown": {
+                    "type": "string",
+                    "description": "Conteúdo Markdown completo da página.",
+                },
+                "nome_arquivo": {
+                    "type": "string",
+                    "description": "Nome opcional do arquivo .md (derivado e sanitizado automaticamente do título quando omitido).",
+                },
+            },
+            "required": ["secao", "conteudo_markdown"],
+        },
+        manipulador=_criar_pagina_croqui,
     )
     servidor.registrar_ferramenta(
         nome="aresta_remover_repeated",

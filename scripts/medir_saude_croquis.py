@@ -16,6 +16,7 @@ from editor.core.avaliador_nota_qualidade import (
     ResumoEtapaQualidade,
     TarefaQualidade,
     avaliar_nota_qualidade_croqui,
+    obter_resumo_escala_qualidade,
 )
 from editor.core.serializacao_util import carregar_yaml
 
@@ -32,18 +33,21 @@ COLUNAS_TAREFAS_PAINEL: tuple[tuple[str, str], ...] = (
     ("etapa1_grau_dificuldade", "1.8 Grau Dificuldade"),
     ("etapa2_coordenadas_setores", "2.1 Coords Setores"),
     ("etapa2_trilhas_aproximacao", "2.2 Trilhas"),
-    ("etapa2_extensao_protecoes_vias", "2.3 Extensão/Proteções"),
-    ("etapa2_tracados_vetoriais", "2.4 Traçados Vetoriais"),
-    ("etapa2_destaques_setores", "2.5 Destaques"),
-    ("etapa2_descricoes_escaladas", "2.6 Descrições Vias"),
-    ("etapa2_fotos_capa_setores", "2.7 Fotos Capa Setores"),
-    ("etapa2_videos_betas", "2.8 Vídeos Beta"),
+    ("etapa2_pagina_regras", "2.3 Página Regras"),
+    ("etapa2_extensao_protecoes_vias", "2.4 Extensão/Proteções"),
+    ("etapa2_tracados_vetoriais", "2.5 Traçados Vetoriais"),
+    ("etapa2_destaques_setores", "2.6 Destaques"),
+    ("etapa2_descricoes_escaladas", "2.7 Descrições Vias"),
+    ("etapa2_fotos_capa_setores", "2.8 Fotos Capa Setores"),
+    ("etapa2_videos_betas", "2.9 Vídeos Beta"),
     ("etapa3_creditos", "3.1 Créditos"),
-    ("etapa3_conquistadores_datas", "3.2 Conquistadores/Datas"),
-    ("etapa3_tipo_parede_exposicao", "3.3 Parede/Exposição"),
-    ("etapa3_indicadores_familia_celular", "3.4 Sinal/Família"),
-    ("etapa3_associacao_pix", "3.5 Associação/Pix"),
-    ("etapa3_revisao_final", "3.6 Revisão Final"),
+    ("etapa3_capa_explorar", "3.2 Capa Explorar"),
+    ("etapa3_paginas_comunidade", "3.3 Comunidade"),
+    ("etapa3_conquistadores_datas", "3.4 Conquistadores/Datas"),
+    ("etapa3_tipo_parede_exposicao", "3.5 Parede/Exposição"),
+    ("etapa3_indicadores_familia_celular", "3.6 Sinal/Família"),
+    ("etapa3_associacao_pix", "3.7 Associação/Pix"),
+    ("etapa3_revisao_final", "3.8 Revisão Final"),
 )
 
 CHAVES_COLUNAS_RELATORIO: tuple[str, ...] = (
@@ -178,11 +182,12 @@ def generate_report_table(report_data: list[dict[str, Any]]) -> str:
     a_etapa2 = sum(1 for d in report_data if str(d.get("Etapa 2", "")).startswith("✅"))
     a_etapa3 = sum(1 for d in report_data if str(d.get("Etapa 3", "")).startswith("✅"))
 
+    nota_maxima = obter_resumo_escala_qualidade()["nota_maxima"]
     headers = [
         "Croqui",
         f"Publicado ({a_publicados}/{total_croquis})",
         f"Pronto Publicar ({a_prontos}/{total_croquis})",
-        "Nota Qualidade (máx 8860)",
+        f"Nota Qualidade (máx {nota_maxima})",
         f"Etapa 1 ({a_etapa1}/{total_croquis})",
         f"Etapa 2 ({a_etapa2}/{total_croquis})",
         f"Etapa 3 ({a_etapa3}/{total_croquis})",

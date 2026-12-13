@@ -9,36 +9,31 @@ resumo: Um belíssimo vale localizado no município de Extrema/MG, com mais de 2
   em granito de diferentes estilos.
 url_google_maps: https://goo.gl/maps/rGeBpLYkDVM2
 caminho_thumbnail: imagens/capa_p0_i0.webp
-botoes:
-- uid: Yaay510rQfzXso
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: TewDHbelMGIAZf
-  texto: Introdução
-  destino:
-    secao_textual:
-      caminho: introducao.md
-- uid: y2WlF13w7RYJkG
-  texto: Segurança
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: y2WlF13w7RYJkG
+    titulo: Segurança
+    conteudo:
       caminho: seguranca.md
-- uid: H6hj2WwUzyHjpN
-  texto: Localização
-  destino:
-    secao_textual:
-      caminho: localizacao.md
-- uid: eAVNH4zNi1uWb8
-  texto: Código de Conduta
-  destino:
-    secao_textual:
+  - uid: eAVNH4zNi1uWb8
+    titulo: Código de Conduta
+    conteudo:
       caminho: codigo_conduta.md
-- uid: HSFXbptxLlomkt
-  texto: Apoio
-  destino:
-    secao_textual:
+  explorar:
+  - uid: TewDHbelMGIAZf
+    titulo: Introdução
+    conteudo:
+      caminho: introducao.md
+  - uid: H6hj2WwUzyHjpN
+    titulo: Localização
+    conteudo:
+      caminho: localizacao.md
+  comunidade:
+  - uid: HSFXbptxLlomkt
+    titulo: Apoio
+    conteudo:
       caminho: apoio.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -50,4 +45,4 @@ setores_ou_grupos:
 - setor:
     caminho: setor_ecumenico.md
 status_desenho_extraivel: TEM_DESENHO_MAS_NAO_EXTRAIDO
-ultima_migracao: 7
+ultima_migracao: 8

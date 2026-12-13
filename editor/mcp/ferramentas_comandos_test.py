@@ -1032,3 +1032,200 @@ def test_ferramentas_comandos_nao_reconstroem_indice_uids_para_campos_sem_uid(qa
         {"alvo": "uid_setor_base", "campo": "escaladas", "indice": 1},
     )
     assert model.indice_uids.existe(res_via["uid"]) is False
+
+
+def test_aresta_criar_pagina_croqui_e_rejeicao_fail_fast_de_uid(qapp, tmp_path: Path):
+    """
+    Valida aresta_criar_pagina_croqui para capa/regras/explorar/comunidade (NanoID CSPRNG,
+    caminho_novo sanitizado, QUndoStack, IndiceUidsModel) e rejeição fail-fast de qualquer
+    uid enviado pelo agente na criação via aresta_criar_pagina_croqui ou aresta_adicionar_repeated.
+    """
+    model, undo_stack, _, _, servidor = _montar_ambiente_comandos(tmp_path)
+    raiz = model.obter_croqui_readonly()
+
+    # 1. Criar página em 'regras' com nome de arquivo automático a partir do título
+    res_regras = _chamar(
+        servidor,
+        "aresta_criar_pagina_croqui",
+        {
+            "secao": "regras",
+            "titulo": "Código de Conduta",
+            "subtitulo": "Boas práticas",
+            "conteudo_markdown": "# Conduta\nRespeite o local.",
+        },
+    )
+    assert res_regras["status"] == "ok"
+    assert res_regras["secao"] == "regras"
+    assert len(res_regras["uid"]) == 14
+    assert res_regras["caminho"] == "paginas.regras.0"
+    assert res_regras["arquivo"] == "codigo_de_conduta.md"
+    assert len(raiz.paginas.regras) == 1
+    pag_regras = raiz.paginas.regras[0]
+    assert pag_regras.uid == res_regras["uid"]
+    assert pag_regras.titulo == "Código de Conduta"
+    assert pag_regras.subtitulo == "Boas práticas"
+    assert pag_regras.conteudo.conteudo == "# Conduta\nRespeite o local."
+    assert (
+        pag_regras.conteudo.Extensions[
+            croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
+        ].caminho_novo
+        == "codigo_de_conduta.md"
+    )
+    assert model.indice_uids.existe(res_regras["uid"]) is True
+
+    # Undo/Redo reverte e reaplica a criação da página
+    undo_stack.undo()
+    assert len(raiz.paginas.regras) == 0
+    assert model.indice_uids.existe(res_regras["uid"]) is False
+    undo_stack.redo()
+    assert len(raiz.paginas.regras) == 1
+    assert model.indice_uids.existe(res_regras["uid"]) is True
+
+    # 2. Definir capa inline em Explorar com caminho_novo padrão capa.md
+    res_capa = _chamar(
+        servidor,
+        "aresta_criar_pagina_croqui",
+        {
+            "secao": "capa",
+            "conteudo_markdown": "![Capa](imagens/capa.webp)\nBem-vindo!",
+        },
+    )
+    assert res_capa == {
+        "status": "ok",
+        "secao": "capa",
+        "uid": "",
+        "caminho": "paginas.capa",
+        "arquivo": "capa.md",
+    }
+    assert raiz.paginas.capa.conteudo == "![Capa](imagens/capa.webp)\nBem-vindo!"
+    assert (
+        raiz.paginas.capa.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo].caminho_novo
+        == "capa.md"
+    )
+
+    # 3. Criar páginas em 'explorar' e 'comunidade' com nome_arquivo personalizado e sanitizado
+    res_exp = _chamar(
+        servidor,
+        "aresta_criar_pagina_croqui",
+        {
+            "secao": "explorar",
+            "titulo": "Como Chegar",
+            "conteudo_markdown": "Pegue a rodovia MG-010.",
+            "nome_arquivo": "Acesso Principal",
+        },
+    )
+    assert res_exp["caminho"] == "paginas.explorar.0"
+    assert res_exp["arquivo"] == "acesso_principal.md"
+    assert len(res_exp["uid"]) == 14
+
+    res_com = _chamar(
+        servidor,
+        "aresta_criar_pagina_croqui",
+        {
+            "secao": "comunidade",
+            "titulo": "Créditos",
+            "conteudo_markdown": "Agradecimentos à comunidade local.",
+        },
+    )
+    assert res_com["caminho"] == "paginas.comunidade.0"
+    assert res_com["arquivo"] == "creditos.md"
+    assert len(res_com["uid"]) == 14
+
+    # 4. Criação limpa via aresta_adicionar_repeated em PaginasCroqui gera UID e retorna caminho
+    res_add_pag = _chamar(
+        servidor,
+        "aresta_adicionar_repeated",
+        {
+            "alvo": "paginas",
+            "campo": "explorar",
+            "valor": {
+                "titulo": "História",
+                "conteudo": {"conteudo": "Primeiras conquistas nos anos 90."},
+            },
+        },
+    )
+    assert len(res_add_pag["uid"]) == 14
+    assert res_add_pag["uid_gerado"] == res_add_pag["uid"]
+    assert res_add_pag["caminho"] == "paginas.explorar.1"
+    assert model.indice_uids.existe(res_add_pag["uid"]) is True
+
+    # 5. Validações fail-fast em aresta_criar_pagina_croqui sem empilhar comandos na QUndoStack
+    comandos_antes = undo_stack.count()
+    with pytest.raises(RuntimeError, match="Seção 'invalida' inválida"):
+        _chamar(
+            servidor,
+            "aresta_criar_pagina_croqui",
+            {"secao": "invalida", "titulo": "X", "conteudo_markdown": "Texto"},
+        )
+    with pytest.raises(RuntimeError, match="obrigatório"):
+        _chamar(
+            servidor,
+            "aresta_criar_pagina_croqui",
+            {"secao": "regras", "conteudo_markdown": "Sem título"},
+        )
+    with pytest.raises(RuntimeError, match="UIDs NanoID são gerados exclusivamente pelo servidor"):
+        _chamar(
+            servidor,
+            "aresta_criar_pagina_croqui",
+            {
+                "secao": "regras",
+                "titulo": "Tentativa",
+                "conteudo_markdown": "Texto",
+                "uid": "uid_forjado_01",
+            },
+        )
+    assert undo_stack.count() == comandos_antes
+
+    # 6. Rejeição fail-fast de UID enviado pelo agente em aresta_adicionar_repeated (direto e aninhado)
+    payloads_uid_proibidos = [
+        (
+            "paginas",
+            "regras",
+            {"valor": {"uid": "uid_forjado_01", "titulo": "Regra Forjada"}},
+        ),
+        (
+            "uid_setor_base",
+            "escaladas",
+            {"valor": {"uid": "uid_forjado_02", "nome": "Via Forjada"}},
+        ),
+        (
+            "uid_croqui_raiz",
+            "setores_ou_grupos",
+            {"valor": {"uid": "uid_forjado_03", "nome": "Setor Forjado"}},
+        ),
+        (
+            "uid_croqui_raiz",
+            "setores_ou_grupos",
+            {
+                "valor": {
+                    "nome": "Setor Com Subitem Forjado",
+                    "escaladas": [{"uid": "uid_forjado_04", "nome": "Via Interna"}],
+                }
+            },
+        ),
+        (
+            "uid_setor_base",
+            "escaladas",
+            {
+                "valores": [
+                    {"nome": "Via Válida"},
+                    {"boulder": {"nome": "Boulder"}, "uid": "uid_forjado_05"},
+                ]
+            },
+        ),
+        (
+            "uid_setor_base.mapas.0",
+            "pontos_de_interesse",
+            {"valor": {"uid": "uid_forjado_06", "rotulo": "9"}},
+        ),
+    ]
+    for alvo_err, campo_err, extra_err in payloads_uid_proibidos:
+        with pytest.raises(
+            RuntimeError, match="UIDs NanoID são gerados exclusivamente pelo servidor"
+        ):
+            _chamar(
+                servidor,
+                "aresta_adicionar_repeated",
+                {"alvo": alvo_err, "campo": campo_err, **extra_err},
+            )
+    assert undo_stack.count() == comandos_antes

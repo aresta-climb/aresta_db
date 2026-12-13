@@ -8,22 +8,31 @@ localizacao:
   longitude: -437722740
 caminho_thumbnail: imagens/capa_p0_i1.webp
 publicar_croqui: true
-botoes:
-- uid: hy6gQDrMk9hCKZ
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # SETOR HORIZONTE
-        # PEDRA RACHADA BOULDERING
+paginas:
+  capa:
+    conteudo: |-
+      # SETOR HORIZONTE
+      # PEDRA RACHADA BOULDERING
 
-        | ![Foto: Eric Dornellas - Escalador: João Francischetto](imagens/capa_p0_i1.webp) |
+      | ![Foto: Eric Dornellas - Escalador: João Francischetto](imagens/capa_p0_i1.webp) |
+      | :--: |
+      | *Foto: Eric Dornellas - Escalador: João Francischetto* |
+  regras:
+  - uid: rMSZAii4s4VMaY
+    titulo: Aviso
+    conteudo:
+      conteudo: |-
+        # AVISO
+
+        | ![Aviso](imagens/aviso_p0_i0.webp) |
         | :--: |
-        | *Foto: Eric Dornellas - Escalador: João Francischetto* |
-- uid: oVYpBeff2FDcNn
-  texto: Introdução
-  destino:
-    secao_textual:
+        | *Aviso* |
+
+        Os blocos do setor Horizonte ainda não foram moldados para a atividade de escalada, de modo que muitos blocos ainda apresentam agarras quebradiças e pontos de atenção. Nós tentamos avaliar todas as possibilidades e remover agarras que não oferecem segurança, mas com a atividade de escalada intensa, novos betas são tirados e novas agarras utilizadas, bem como mais força é aplicada sobre elas. Por isso, pedimos a todos MUITA ATENÇÃO durante a escalada no novo setor. Sempre teste todas a possibilidades antes e veja se ela aparenta estar firme e boa para utilização. Segurança sempre em primeiro lugar!
+  explorar:
+  - uid: oVYpBeff2FDcNn
+    titulo: Introdução
+    conteudo:
       conteudo: |-
         # SETOR HORIZONTE
 
@@ -35,22 +44,9 @@ botoes:
 
         @davi.oliverna
         @jpfrancischetto
-- uid: rMSZAii4s4VMaY
-  texto: Aviso
-  destino:
-    secao_textual:
-      conteudo: |-
-        # AVISO
-
-        | ![Aviso](imagens/aviso_p0_i0.webp) |
-        | :--: |
-        | *Aviso* |
-
-        Os blocos do setor Horizonte ainda não foram moldados para a atividade de escalada, de modo que muitos blocos ainda apresentam agarras quebradiças e pontos de atenção. Nós tentamos avaliar todas as possibilidades e remover agarras que não oferecem segurança, mas com a atividade de escalada intensa, novos betas são tirados e novas agarras utilizadas, bem como mais força é aplicada sobre elas. Por isso, pedimos a todos MUITA ATENÇÃO durante a escalada no novo setor. Sempre teste todas a possibilidades antes e veja se ela aparenta estar firme e boa para utilização. Segurança sempre em primeiro lugar!
-- uid: AuajRB5vjKPVvb
-  texto: Como chegar
-  destino:
-    secao_textual:
+  - uid: AuajRB5vjKPVvb
+    titulo: Como chegar
+    conteudo:
       conteudo: |-
         # Como chegar
 
@@ -4702,7 +4698,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 47
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 61
   total_setores: 10
@@ -4769,6 +4765,54 @@ arquivos_externos:
   checksum_sha256: 796b5096a7879c5c6578c18f4b255b19c15fbce1596cbd5b8cd464958dfe7c57
 - caminho: imagens/setor_outros_blocos_p4_i0.webp
   checksum_sha256: 3591c4fbeb69222c499cee37b74b2342169a5bdb507d986adc0688d054513e0b
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # SETOR HORIZONTE
+        # PEDRA RACHADA BOULDERING
+
+        | ![Foto: Eric Dornellas - Escalador: João Francischetto](imagens/capa_p0_i1.webp) |
+        | :--: |
+        | *Foto: Eric Dornellas - Escalador: João Francischetto* |
+- texto: Aviso
+  uid: rMSZAii4s4VMaY
+  destino:
+    secao_textual:
+      conteudo: |-
+        # AVISO
+
+        | ![Aviso](imagens/aviso_p0_i0.webp) |
+        | :--: |
+        | *Aviso* |
+
+        Os blocos do setor Horizonte ainda não foram moldados para a atividade de escalada, de modo que muitos blocos ainda apresentam agarras quebradiças e pontos de atenção. Nós tentamos avaliar todas as possibilidades e remover agarras que não oferecem segurança, mas com a atividade de escalada intensa, novos betas são tirados e novas agarras utilizadas, bem como mais força é aplicada sobre elas. Por isso, pedimos a todos MUITA ATENÇÃO durante a escalada no novo setor. Sempre teste todas a possibilidades antes e veja se ela aparenta estar firme e boa para utilização. Segurança sempre em primeiro lugar!
+- texto: Introdução
+  uid: oVYpBeff2FDcNn
+  destino:
+    secao_textual:
+      conteudo: |-
+        # SETOR HORIZONTE
+
+        | ![Foto: Eric Dornellas - Escalador: Davi Oliveira](imagens/introducao_p0_i0.webp) |
+        | :--: |
+        | *Foto: Eric Dornellas - Escalador: Davi Oliveira* |
+
+        Todos os boulders neste guia estavam, no momento da abertura das linhas, sem resquícios de escalada, sendo todas as ascensões consideradas como “novas”. Caso quaisquer linhas apresentadas já tenham sido escaladas anteriormente e sejam reconhecidas, pedimos que contate algum dos responsáveis:
+
+        @davi.oliverna
+        @jpfrancischetto
+- texto: Como chegar
+  uid: AuajRB5vjKPVvb
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Como chegar
+
+        Trilha do Wikiloc do estacionamento aos blocos:
+
+        https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
 picos:
 - nome: Sabará - Pedra Rachada - Setor Horizonte
   cidade: Sabará

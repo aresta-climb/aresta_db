@@ -92,6 +92,8 @@ def test_aresta_obter_esquema_proto_omite_campos_invisiveis_preservando_uids(qap
     assert "cidade" in nomes_croqui
     assert "estado" in nomes_croqui
     assert "resumo" in nomes_croqui
+    assert "paginas" in nomes_croqui
+    assert "botoes" not in nomes_croqui
     assert "arquivos_externos" not in nomes_croqui
     assert "ultima_migracao" not in nomes_croqui
     assert "curadoria_betas" not in nomes_croqui

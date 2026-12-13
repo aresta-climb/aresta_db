@@ -45,12 +45,12 @@ CREATE TABLE catalogo_croquis (
     url_google_maps TEXT           -- URL de referência do pico no Google Maps
 );
 
--- Tabela de entidades endereçáveis por UID (escaladas, setores, grupos e botões)
+-- Tabela de entidades endereçáveis por UID (escaladas, setores, grupos e páginas estruturadas)
 CREATE TABLE catalogo_aresta (
     uid TEXT PRIMARY KEY,        -- NanoID de 14 caracteres Base62 da entidade
-    tipo TEXT NOT NULL,          -- 'escalada', 'setor', 'grupo' ou 'botao'
+    tipo TEXT NOT NULL,          -- 'escalada', 'setor', 'grupo' ou 'botao' (páginas em Croqui.paginas.{regras,explorar,comunidade})
     croqui_uid TEXT NOT NULL,    -- Chave lógica para catalogo_croquis
-    nome TEXT NOT NULL,          -- Nome da escalada, setor, grupo ou texto do botão
+    nome TEXT NOT NULL,          -- Nome da escalada, setor, grupo ou título da PaginaTexto
     escalada_grau TEXT,          -- Grau da via (ex: '7a', 'V5', preenchido se tipo = 'escalada')
     escalada_tipo TEXT,          -- 'esportiva', 'tradicional', 'boulder', 'multienfiada', 'highline'
     setor_uid TEXT,              -- NanoID do setor (preenchido se tipo = 'escalada')

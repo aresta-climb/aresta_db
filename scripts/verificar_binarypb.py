@@ -22,7 +22,10 @@ def verify_pb(pb_file: str | Path) -> None:
 
     print(f"ID: {croqui.id}")
     print(f"Nome: {croqui.nome}")
-    print(f"Botões: {len(croqui.botoes)}")
+    total_paginas = (
+        len(croqui.paginas.regras) + len(croqui.paginas.explorar) + len(croqui.paginas.comunidade)
+    )
+    print(f"Páginas: {total_paginas}")
     print(f"Elementos: {len(croqui.setores_ou_grupos)}")
 
     for i, elemento in enumerate(croqui.setores_ou_grupos):

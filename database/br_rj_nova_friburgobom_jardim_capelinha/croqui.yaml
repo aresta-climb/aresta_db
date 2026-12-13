@@ -13,32 +13,30 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/ehxMtrACYudb1sxY7?g_st=aw
 caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
-botoes:
-- uid: Z4VnEWSooZWKq6
-  texto: Recomendações
-  destino:
-    secao_textual:
+paginas:
+  regras:
+  - uid: Z4VnEWSooZWKq6
+    titulo: Recomendações
+    conteudo:
       caminho: recomendacoes.md
-- uid: CIgnz3LJQNYA5u
-  texto: Como chegar
-  destino:
-    secao_textual:
+  explorar:
+  - uid: CIgnz3LJQNYA5u
+    titulo: Como chegar
+    conteudo:
       caminho: como_chegar.md
-- uid: 5ce5v8OCqIbJFo
-  texto: Informações úteis
-  destino:
-    secao_textual:
+  - uid: 5ce5v8OCqIbJFo
+    titulo: Informações úteis
+    conteudo:
       caminho: informacoes_uteis.md
-- uid: A99FtoPDDEpd1l
-  texto: Comunidade
-  destino:
-    secao_textual:
-      caminho: comunidade.md
-- uid: q4zNem7eJit9hr
-  texto: Sobre o Local
-  destino:
-    secao_textual:
+  - uid: q4zNem7eJit9hr
+    titulo: Sobre o Local
+    conteudo:
       caminho: sobre_o_local.md
+  comunidade:
+  - uid: A99FtoPDDEpd1l
+    titulo: Comunidade
+    conteudo:
+      caminho: comunidade.md
 mapa_navegacao:
   caminho: mapa_navegacao.yaml
 setores_ou_grupos:
@@ -48,4 +46,4 @@ url_filiacao_associacao: https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c
 revisado_manualmente: true
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

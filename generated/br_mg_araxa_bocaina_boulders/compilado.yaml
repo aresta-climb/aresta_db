@@ -11,31 +11,18 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
 caminho_thumbnail: imagens/capa_p0.webp
 publicar_croqui: true
-botoes:
-- uid: jipETxRq7lw3JK
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Guia de Boulders - Bocaina Park
+paginas:
+  capa:
+    conteudo: |-
+      # Guia de Boulders - Bocaina Park
 
-        | ![Capa](imagens/capa_p0.webp) |
-        | :--: |
-        | *Capa* |
-- uid: V5bQX9wsAGCEVP
-  texto: Patrocinadores
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Patrocínio e Apoio
-
-        | ![Patrocinadores](imagens/patrocinadores_p0.webp) |
-        | :--: |
-        | *Patrocinadores* |
-- uid: 6yo0LWv0gVeMFC
-  texto: Introdução
-  destino:
-    secao_textual:
+      | ![Capa](imagens/capa_p0.webp) |
+      | :--: |
+      | *Capa* |
+  explorar:
+  - uid: 6yo0LWv0gVeMFC
+    titulo: Introdução
+    conteudo:
       conteudo: |-
         # Introdução
 
@@ -50,6 +37,16 @@ botoes:
         | ![Graduações de boulders no croqui](imagens/introducao_p1.webp) |
         | :--: |
         | *Graduações de boulders no croqui* |
+  comunidade:
+  - uid: V5bQX9wsAGCEVP
+    titulo: Patrocinadores
+    conteudo:
+      conteudo: |-
+        # Patrocínio e Apoio
+
+        | ![Patrocinadores](imagens/patrocinadores_p0.webp) |
+        | :--: |
+        | *Patrocinadores* |
 mapas_gerais:
   conteudo:
     mapas:
@@ -4790,7 +4787,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 131
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 101
   total_setores: 12
@@ -4846,6 +4843,44 @@ arquivos_externos:
   checksum_sha256: 344fa4b4172f51c3778b6a8bb3ef82849e5b7a6f4a62e7299c0661217e64d752
 - caminho: imagens/setor_pressao_enrustida_p0.webp
   checksum_sha256: c894c3ad16831449a17c6e2481b7ba12b7b751abe7cff82f1b0fa483bcb2f837
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Guia de Boulders - Bocaina Park
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+- texto: Introdução
+  uid: 6yo0LWv0gVeMFC
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Introdução
+
+        O **Bocaina Park** é um parque particular de esportes, lazer e bem estar que esta localizado a 30 km do centro de Araxá aos pés da serra da Bocaina. Ele nasceu de um sonho e da união de amigos escaladores locais que começaram o desenvolvimento do lugar há cerca de 15 anos conquistando as primeiras vias e setores de escalada, e viabilizando o acesso através de trilhas de acesso e uma boa convivência com a comunidade local, e ao mesmo tempo realizando um trabalho de reflorestamento e preservação da fauna e flora em conjunto com uma conscientização dos visitantes.
+
+        Foi criado para atuar no desenvolvimento de esportes de montanha na serra da Bocaina com a pratica de atividades conscientes nos meios naturais e fortalecendo o turismo de esportes de montanha na cidade através com eventos de qualidade, canais de comunicação eficientes, promovendo saúde e sustentabilidade, que após um trabalho de estruturação e viabilização podem ser praticados diversos esportes e atividades de montanha como: Escalada, Highline, corrida, caminhadas, montain bike, voo livre, meditação e descanso, tudo isso em contato pleno com a natureza.
+
+        Atualmente no **Bocaina Park** oferecemos serviços de hospedagem com o **Camping Bocaina** com uma estrutura adequada e confortável para os visitantes, praça de alimentação com o **Açaí Bocaina** que funciona de Quarta a Domingo com, lanches, açaís, bebidas, almoços e jantas, a casa dos guardiões que é um local destinado para as pessoas que ajudam a cuidar do Bocaina Park e serra da Bocaina.
+
+        **Bocaina Park** está localizado em um ambiente natural e preservado. Nossa intenção é deixar para as futuras gerações um local ainda melhor e mais preservado do que quando chegamos aqui. Para isso, solicitamos a todos que sejam conscientes em cada ato, economizem água, respeitem todo e qualquer animal que encontrar e preservem as formas de vida que temos ao nosso redor.
+
+        | ![Graduações de boulders no croqui](imagens/introducao_p1.webp) |
+        | :--: |
+        | *Graduações de boulders no croqui* |
+- texto: Patrocinadores
+  uid: V5bQX9wsAGCEVP
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Patrocínio e Apoio
+
+        | ![Patrocinadores](imagens/patrocinadores_p0.webp) |
+        | :--: |
+        | *Patrocinadores* |
 descricao: O Bocaina Park é um parque particular de esportes, lazer e bem estar localizado
   a 30 km do de Araxá aos pés da serra da Bocaina.
 picos:

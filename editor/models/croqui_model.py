@@ -11,7 +11,7 @@ from editor.models.readonly_proxy import _copia_segura
 from scripts.gerenciar_uids_lib import gerar_uid, validar_uid
 
 CAMPOS_REPEATED_COM_UID_INDEXADO: frozenset[str] = frozenset(
-    {"botoes", "setores_ou_grupos", "setores", "escaladas", "enfiadas"}
+    {"regras", "explorar", "comunidade", "setores_ou_grupos", "setores", "escaladas", "enfiadas"}
 )
 
 
@@ -226,10 +226,10 @@ class CroquiModel(QObject):
                             self._indice_uids.atualizar_nome_escalada(uid, str(valor_novo or ""))
                 else:
                     self._indice_uids.carregar_do_croqui(self.__croqui)
-            elif campo_nome == "texto":
+            elif campo_nome == "titulo":
                 uid = self._indice_uids.obter_uid_por_objeto(msg)
                 if uid:
-                    self._indice_uids.atualizar_texto_botao(uid, str(valor_novo or ""))
+                    self._indice_uids.atualizar_titulo_pagina(uid, str(valor_novo or ""))
 
         self.dado_alterado.emit(msg, campo_nome)
 
@@ -443,11 +443,19 @@ class CroquiModel(QObject):
             croqui_msg_copy.uid = gerar_uid()
             self.__croqui.uid = croqui_msg_copy.uid
 
-        for idx_b, b in enumerate(croqui_msg_copy.botoes):
-            if not validar_uid(b.uid):
-                b.uid = gerar_uid()
-                if len(self.__croqui.botoes) > idx_b:
-                    self.__croqui.botoes[idx_b].uid = b.uid
+        if croqui_msg_copy.HasField("paginas"):
+            for secao_nome in ("regras", "explorar", "comunidade"):
+                lista_copia = getattr(croqui_msg_copy.paginas, secao_nome)
+                lista_orig = (
+                    getattr(self.__croqui.paginas, secao_nome)
+                    if self.__croqui.HasField("paginas")
+                    else []
+                )
+                for idx_p, pag in enumerate(lista_copia):
+                    if not validar_uid(pag.uid):
+                        pag.uid = gerar_uid()
+                        if len(lista_orig) > idx_p:
+                            lista_orig[idx_p].uid = pag.uid
 
         def _reordenar_recursivamente(d_novo: Any, d_original: Any) -> Any:
             if isinstance(d_novo, list) and isinstance(d_original, list):
@@ -1055,69 +1063,100 @@ class CroquiModel(QObject):
                 else:
                     sg.grupo.ClearExtension(ArquivoGrupo.ext_metadados_arquivo)
 
-        # Botões textuais
-        for idx_botao, botao in enumerate(croqui_msg_copy.botoes):
-            botao_ref = self.__croqui.botoes[idx_botao]
-            if botao.HasField("destino") and botao.destino.WhichOneof("destino") == "secao_textual":
-                md = botao.destino.secao_textual
-                md_ref = botao_ref.destino.secao_textual
-                if md.WhichOneof("arquivo") == "conteudo":
-                    ext = None
-                    if md_ref.HasExtension(ArquivoMarkdown.ext_metadados_arquivo):
-                        ext = md_ref.Extensions[ArquivoMarkdown.ext_metadados_arquivo]
-                    original_caminho = ext.caminho_original if ext else None
-                    proposto = ext.caminho_novo if ext and ext.caminho_novo else None
-                    novo_caminho = garantir_nome_arquivo_md_seguro(
-                        proposto,
-                        botao.texto,
-                        "secao",
-                        caminho_original=original_caminho,
-                    )
+        # Páginas estruturadas do croqui (capa + regras/explorar/comunidade)
+        def _serializar_arquivo_markdown(
+            md: Any,
+            md_ref: Any | None,
+            titulo_base: str,
+            prefixo_padrao: str,
+        ) -> None:
+            if md.WhichOneof("arquivo") == "conteudo":
+                ext_md = None
+                if md_ref is not None and md_ref.HasExtension(
+                    ArquivoMarkdown.ext_metadados_arquivo
+                ):
+                    ext_md = md_ref.Extensions[ArquivoMarkdown.ext_metadados_arquivo]
+                original_caminho = ext_md.caminho_original if ext_md else None
+                proposto = ext_md.caminho_novo if ext_md and ext_md.caminho_novo else None
+                novo_caminho = garantir_nome_arquivo_md_seguro(
+                    proposto,
+                    titulo_base,
+                    prefixo_padrao,
+                    caminho_original=original_caminho,
+                )
 
-                    if original_caminho and original_caminho != novo_caminho:
-                        old_file_path = caminho_db_path / original_caminho
-                        if old_file_path.exists():
-                            try:
-                                old_file_path.unlink()
-                            except Exception:
-                                pass
+                if original_caminho and original_caminho != novo_caminho:
+                    old_file_path = caminho_db_path / original_caminho
+                    if old_file_path.exists():
+                        try:
+                            old_file_path.unlink()
+                        except Exception:
+                            pass
 
-                    frontmatter_bloco = (
-                        ext.dados_json_originais if ext and ext.dados_json_originais else ""
-                    )
-                    conteudo_normalizado = (md.conteudo or "").replace("\r\n", "\n")
-                    if frontmatter_bloco:
-                        if not frontmatter_bloco.endswith("\n"):
-                            frontmatter_bloco += "\n"
-                        conteudo_final = frontmatter_bloco + conteudo_normalizado
-                    else:
-                        conteudo_final = conteudo_normalizado
-
-                    caminho_md_destino = caminho_db_path / novo_caminho
-                    if cache_md_out is not None or corpos_brutos_md_out is not None:
-                        from scripts.markdown_frontmatter_lib import parse_texto_md_com_frontmatter
-
-                        chave_rel = caminho_md_destino.relative_to(caminho_db_path).as_posix()
-                        fm_secao, corpo_secao = parse_texto_md_com_frontmatter(
-                            conteudo_final,
-                            caminho_origem=caminho_md_destino,
-                            lancar_erro_yaml=False,
-                        )
-                        if cache_md_out is not None:
-                            cache_md_out[chave_rel] = (fm_secao, corpo_secao)
-                        if corpos_brutos_md_out is not None:
-                            corpos_brutos_md_out[chave_rel] = (
-                                conteudo_normalizado if fm_secao is not None else conteudo_final
-                            )
-                    if persistir_no_disco:
-                        escrever_texto_se_modificado(caminho_md_destino, conteudo_final)
-                    md.caminho = novo_caminho
-                    md.ClearField("conteudo")
-                    md.ClearExtension(ArquivoMarkdown.ext_metadados_arquivo)
-                    if ext:
-                        ext.caminho_original = novo_caminho
+                frontmatter_bloco = (
+                    ext_md.dados_json_originais if ext_md and ext_md.dados_json_originais else ""
+                )
+                conteudo_normalizado = (md.conteudo or "").replace("\r\n", "\n")
+                if frontmatter_bloco:
+                    if not frontmatter_bloco.endswith("\n"):
+                        frontmatter_bloco += "\n"
+                    conteudo_final = frontmatter_bloco + conteudo_normalizado
                 else:
-                    md.ClearExtension(ArquivoMarkdown.ext_metadados_arquivo)
+                    conteudo_final = conteudo_normalizado
+
+                caminho_md_destino = caminho_db_path / novo_caminho
+                if cache_md_out is not None or corpos_brutos_md_out is not None:
+                    from scripts.markdown_frontmatter_lib import parse_texto_md_com_frontmatter
+
+                    chave_rel = caminho_md_destino.relative_to(caminho_db_path).as_posix()
+                    fm_secao, corpo_secao = parse_texto_md_com_frontmatter(
+                        conteudo_final,
+                        caminho_origem=caminho_md_destino,
+                        lancar_erro_yaml=False,
+                    )
+                    if cache_md_out is not None:
+                        cache_md_out[chave_rel] = (fm_secao, corpo_secao)
+                    if corpos_brutos_md_out is not None:
+                        corpos_brutos_md_out[chave_rel] = (
+                            conteudo_normalizado if fm_secao is not None else conteudo_final
+                        )
+                if persistir_no_disco:
+                    escrever_texto_se_modificado(caminho_md_destino, conteudo_final)
+                md.caminho = novo_caminho
+                md.ClearField("conteudo")
+                md.ClearExtension(ArquivoMarkdown.ext_metadados_arquivo)
+                if ext_md:
+                    ext_md.caminho_original = novo_caminho
+            else:
+                md.ClearExtension(ArquivoMarkdown.ext_metadados_arquivo)
+
+        if croqui_msg_copy.HasField("paginas"):
+            paginas_copy = croqui_msg_copy.paginas
+            paginas_ref = self.__croqui.paginas if self.__croqui.HasField("paginas") else None
+            if paginas_copy.HasField("capa"):
+                capa_ref = (
+                    paginas_ref.capa
+                    if paginas_ref is not None and paginas_ref.HasField("capa")
+                    else None
+                )
+                _serializar_arquivo_markdown(paginas_copy.capa, capa_ref, "capa", "capa")
+            for secao_nome in ("regras", "explorar", "comunidade"):
+                lista_p_copy = getattr(paginas_copy, secao_nome)
+                lista_p_ref = getattr(paginas_ref, secao_nome) if paginas_ref is not None else []
+                for idx_pag, pagina in enumerate(lista_p_copy):
+                    if pagina.HasField("conteudo"):
+                        pag_ref = lista_p_ref[idx_pag] if len(lista_p_ref) > idx_pag else None
+                        md_ref = (
+                            pag_ref.conteudo
+                            if pag_ref is not None and pag_ref.HasField("conteudo")
+                            else None
+                        )
+                        _serializar_arquivo_markdown(
+                            pagina.conteudo,
+                            md_ref,
+                            pagina.titulo,
+                            "secao",
+                        )
 
         ext = None
         from aresta_api.proto.generated.croqui_pb2 import Croqui
@@ -1143,13 +1182,16 @@ class CroquiModel(QObject):
                 novo_res = {"uid": res_uid}
                 novo_res.update(resultado)
                 resultado = novo_res
-            for b in resultado.get("botoes", []):
-                if isinstance(b, dict) and "uid" in b:
-                    b_uid = b.pop("uid")
-                    novo_b = {"uid": b_uid}
-                    novo_b.update(b)
-                    b.clear()
-                    b.update(novo_b)
+            paginas_res = resultado.get("paginas")
+            if isinstance(paginas_res, dict):
+                for secao_nome in ("regras", "explorar", "comunidade"):
+                    for p in paginas_res.get(secao_nome) or []:
+                        if isinstance(p, dict) and "uid" in p:
+                            p_uid = p.pop("uid")
+                            novo_p = {"uid": p_uid}
+                            novo_p.update(p)
+                            p.clear()
+                            p.update(novo_p)
 
         return resultado if isinstance(resultado, dict) else {}
 

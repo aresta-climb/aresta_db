@@ -84,7 +84,7 @@ class ProtobufNode:
         return msg
 
     def _is_descriptor_eligible(self, descriptor: Any | None) -> bool:
-        if descriptor is None:
+        if descriptor is None or descriptor.name == "ArquivoMarkdown":
             return False
         options = descriptor.GetOptions()
         if options.HasExtension(croqui_pb2.mensagem_formato_na_ui):
@@ -143,7 +143,9 @@ class ProtobufNode:
                 if eligible_items or self._is_descriptor_eligible(field.message_type):
                     results.append({"field": field, "is_repeated": True, "items": eligible_items})
             else:
-                if msg.HasField(field.name):
+                if msg.HasField(field.name) or (
+                    field.message_type is not None and field.message_type.name == "PaginasCroqui"
+                ):
                     sub_msg = getattr(msg, field.name)
                     resolved_msg = self._resolve_transparency(sub_msg)
                     if resolved_msg is not None and hasattr(resolved_msg, "DESCRIPTOR"):
@@ -454,8 +456,8 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
 
             if hasattr(msg, "nome") and msg.nome:
                 return msg.nome
-            if hasattr(msg, "texto") and msg.texto:
-                return msg.texto
+            if hasattr(msg, "DESCRIPTOR") and msg.DESCRIPTOR.name == "PaginaTexto":
+                return "Nova Página"
 
         if node.descriptor:
             from editor.views.protobuf_widget_factory import ProtobufWidgetFactory

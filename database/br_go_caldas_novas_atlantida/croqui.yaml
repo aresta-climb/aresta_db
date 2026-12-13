@@ -15,16 +15,16 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9
 caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
-botoes:
-- uid: c16CAmwxAytnR5
-  texto: Avisos e Regras
-  destino:
-    secao_textual:
+paginas:
+  regras:
+  - uid: c16CAmwxAytnR5
+    titulo: Avisos e Regras
+    conteudo:
       caminho: secao_avisos_e_regras.md
-- uid: mTtZJjq7WnqGNZ
-  texto: Como Chegar
-  destino:
-    secao_textual:
+  explorar:
+  - uid: mTtZJjq7WnqGNZ
+    titulo: Como Chegar
+    conteudo:
       caminho: secao_como_chegar.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -42,4 +42,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 7
+ultima_migracao: 8

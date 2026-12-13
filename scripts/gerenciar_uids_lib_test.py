@@ -141,11 +141,11 @@ def test_sanear_uids_croqui_completo(tmp_path: Path) -> None:
     yaml_conteudo = """\
 id: "br_mg_teste"
 nome: "Pico de Teste"
-botoes:
-  - texto: "Capa"
-    destino:
-      secao_textual:
-        caminho: "capa.md"
+paginas:
+  explorar:
+    - titulo: "Como Chegar"
+      conteudo:
+        caminho: "como_chegar.md"
 """
     (pico / "croqui.yaml").write_text(yaml_conteudo, encoding="utf-8")
 

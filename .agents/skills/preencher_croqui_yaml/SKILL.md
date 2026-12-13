@@ -22,7 +22,7 @@ Receba o `id_croqui` do Agente Orquestrador e execute a verificação inicial:
 2. Verifique os campos essenciais diretamente na raiz do `Croqui` (`alvo=""`):
    - **`caminho_thumbnail`**: Deve apontar para a imagem de capa ou para uma imagem representativa do croqui na pasta `imagens/`. Se estiver vazio, defina-o com `aresta_alterar_campo(alvo="", campo="caminho_thumbnail", valor="imagens/...", id_croqui=id_croqui)`.
    - **Mapa de Pontos de Estrada (`malha_estrada`) e Diagnóstico de Qualidade**: Chame `aresta_avaliar_qualidade(id_croqui=id_croqui)` para inspecionar a nota de qualidade e as `tarefas_pendentes` da Etapa 1 (Essenciais para Publicação, até 8000 pontos). Se a tarefa `etapa1_malha_estrada_croqui` estiver pendente e o croqui já possuir coordenadas válidas (`localizacao`), chame `aresta_gerar_malha_estrada(alvo="", id_croqui=id_croqui)` para gerar e persistir automaticamente a malha rodoviária OSM/Overpass (com distâncias e tempos de viagem sem trânsito).
-   - **`ultima_migracao`**: O Editor Aresta já gerencia a versão de migração automaticamente, mas se estiver zerada, garanta que esteja definida com a migração atual (`7`).
+   - **`ultima_migracao`**: O Editor Aresta já gerencia a versão de migração automaticamente, mas se estiver zerada, garanta que esteja definida com a migração atual (`8`).
    - **Proibição de tocar em `revisado_*`**: **NUNCA** altere ou marque como `true` os campos `revisado_*`, pois são exclusivos para revisão humana na interface gráfica.
    - **Vínculo de Referências em Mapas (`referencias`)**: Chame `aresta_listar_escaladas(id_croqui=id_croqui)` para obter o cruzamento completo entre cada `Escalada` (`uid`, `nome`, `setor_uid`) e os seus `rotulos_mapa` e `pontos_uids` atualmente vinculados nos mapas. Quando os mapas dos setores/grupos já possuírem `pontos_de_interesse` extraídos, verifique se as `referencias` do mapa vinculam cada escalada/setor (`alvo_uid`) aos respectivos pontos (`pontos_uids`) usando `aresta_vincular_referencia_mapa`, `aresta_remover_referencia_mapa` ou `aresta_alterar_campo`. Se algum ponto no mapa tiver exatamente o mesmo rótulo/número correspondente à ordem ou nome de uma escalada do setor e ainda não estiver vinculado em `referencias`, crie o vínculo com `aresta_vincular_referencia_mapa`.
 
@@ -36,8 +36,8 @@ Execute a validação completa do croqui diretamente no Editor Aresta:
 2. Analise a resposta JSON (`sucesso`, `erros`, `avisos`, `total_erros`, `total_avisos`):
    - **Se houver qualquer erro ou aviso (`total_erros > 0` ou `total_avisos > 0`)**:
      - Leia atentamente cada mensagem de erro ou aviso retornada pelo compilador do Editor.
-     - Use `aresta_obter_arvore` para inspecionar o elemento apontado (seja um `Setor`, `Grupo`, `Botao`, `Escalada` ou `Mapa`).
-     - Corrija o problema utilizando exclusivamente as ferramentas MCP (`aresta_alterar_campo`, `aresta_remover_repeated`, `aresta_vincular_referencia_mapa`, `aresta_alterar_imagem`). Exemplos comuns:
+     - Use `aresta_obter_arvore` para inspecionar o elemento apontado (seja um `Setor`, `Grupo`, `PaginaTexto`, `Escalada` ou `Mapa`).
+     - Corrija o problema utilizando exclusivamente as ferramentas MCP (`aresta_alterar_campo`, `aresta_criar_pagina_croqui`, `aresta_remover_repeated`, `aresta_vincular_referencia_mapa`, `aresta_alterar_imagem`). Exemplos comuns:
        - Título H1 duplicado (`# Setor ...`) dentro de `introducao`: remova o H1 com `aresta_alterar_campo`.
        - Caminho de imagem inexistente ou vazio em `caminho_imagem_mapa` ou Markdown: corrija para a imagem válida em `imagens/`.
        - Escalada sem nome ou sem dificuldade válida: consulte a página correspondente e ajuste com `aresta_alterar_campo`.

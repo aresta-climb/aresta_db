@@ -32,10 +32,11 @@ _GUIA_USO_MCP = (
     "2. Edição de campos (escalares, enums, submensagens `dict` ou `oneofs`): use "
     "`aresta_alterar_campo` passando `campo` + `valor` (ou `campos: dict` para atualização "
     "em lote em um único passo de Undo/Redo).\n"
-    "3. Manipulação de listas (`repeated`): use `aresta_adicionar_repeated` (aceita `valores` "
-    "como item único ou lista de dicts/escalares), `aresta_remover_repeated` e "
-    "`aresta_mover_repeated`. Para editar um item já existente na lista, use "
-    "`aresta_alterar_campo` apontando para o item indexado (ex: `alvo='escaladas[0]'`).\n"
+    "3. Manipulação de listas (`repeated`) e páginas do croqui: use `aresta_criar_pagina_croqui` "
+    "para criar/definir páginas em `Croqui.paginas` (`capa`, `regras`, `explorar`, `comunidade`), "
+    "e `aresta_adicionar_repeated` (sem informar `uid`, gerado pelo servidor), "
+    "`aresta_remover_repeated` e `aresta_mover_repeated` para coleções repeated. Para editar um "
+    "item já existente na lista, use `aresta_alterar_campo` apontando para o UID ou item indexado.\n"
     "4. Guias passo a passo de domínio: consulte `aresta_listar_skills` e `aresta_ler_skill`."
 )
 

@@ -319,11 +319,10 @@ def test_widget_editor_dados_header_hidden_and_auto_expansion(qapp):
 
     croqui = Croqui(nome="Complexo Pedra Grande")
 
-    # Adiciona botão com secao textual
-    bot = croqui.botoes.add()
-    bot.texto = "Capa"
-    arq_md = bot.destino.secao_textual
-    arq_md.caminho = "capa.md"
+    # Adiciona página em Explorar
+    pag = croqui.paginas.explorar.add()
+    pag.titulo = "Sobre"
+    pag.conteudo.caminho = "sobre.md"
 
     # Adiciona grupo com sub-setor
     sg = croqui.setores_ou_grupos.add()
@@ -344,10 +343,10 @@ def test_widget_editor_dados_header_hidden_and_auto_expansion(qapp):
     # 2. O no raiz (Croqui) deve estar expandido
     assert widget.tree_view.isExpanded(croqui_idx) is True
 
-    # 3. O expando de botões e o expando de setores ou grupos devem estar expandidos
-    exp_md_idx = modelo.index(0, 0, croqui_idx)
-    assert modelo.data(exp_md_idx, Qt.ItemDataRole.DisplayRole) == "Botões"
-    assert widget.tree_view.isExpanded(exp_md_idx) is True
+    # 3. O nó Páginas do Croqui e o expando de setores ou grupos devem estar expandidos
+    paginas_idx = modelo.index(0, 0, croqui_idx)
+    assert modelo.data(paginas_idx, Qt.ItemDataRole.DisplayRole) == "Páginas do Croqui"
+    assert widget.tree_view.isExpanded(paginas_idx) is True
 
     exp_sg_idx = modelo.index(1, 0, croqui_idx)
     assert modelo.data(exp_sg_idx, Qt.ItemDataRole.DisplayRole) == "Setores ou grupos"
@@ -919,7 +918,7 @@ def test_menu_contexto_adicionar_item_repeated(qapp, monkeypatch):
     )
 
     croqui = Croqui()
-    croqui.botoes.add(texto="Botão Existente")
+    croqui.paginas.explorar.add(titulo="Página Existente")
 
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
@@ -927,21 +926,26 @@ def test_menu_contexto_adicionar_item_repeated(qapp, monkeypatch):
     modelo = widget.tree_model
 
     croqui_idx = modelo.index(0, 0)
-    exp_botoes_idx = next(
+    paginas_idx = next(
         modelo.index(r, 0, croqui_idx)
         for r in range(modelo.rowCount(croqui_idx))
-        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Botões"
+        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
+    )
+    exp_explorar_idx = next(
+        modelo.index(r, 0, paginas_idx)
+        for r in range(modelo.rowCount(paginas_idx))
+        if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
     )
 
-    qtd_antes = len(croqui.botoes)
+    qtd_antes = len(croqui.paginas.explorar)
     assert qtd_antes == 1
 
     widget.tree_view.selectionModel().select(
-        exp_botoes_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
+        exp_explorar_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
-    widget._executar_adicionar_item(exp_botoes_idx)
+    widget._executar_adicionar_item(exp_explorar_idx)
 
-    assert len(croqui.botoes) == qtd_antes + 1
+    assert len(croqui.paginas.explorar) == qtd_antes + 1
 
 
 def test_menu_contexto_remover_item_repeated(qapp):
@@ -954,8 +958,8 @@ def test_menu_contexto_remover_item_repeated(qapp):
     from editor.views.widget_editor_dados import WidgetEditorDados
 
     croqui = Croqui()
-    croqui.botoes.add(texto="Botão A")
-    croqui.botoes.add(texto="Botão B")
+    croqui.paginas.explorar.add(titulo="Página A")
+    croqui.paginas.explorar.add(titulo="Página B")
 
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
@@ -963,27 +967,32 @@ def test_menu_contexto_remover_item_repeated(qapp):
     modelo = widget.tree_model
 
     croqui_idx = modelo.index(0, 0)
-    exp_botoes_idx = next(
+    paginas_idx = next(
         modelo.index(r, 0, croqui_idx)
         for r in range(modelo.rowCount(croqui_idx))
-        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Botões"
+        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
+    )
+    exp_explorar_idx = next(
+        modelo.index(r, 0, paginas_idx)
+        for r in range(modelo.rowCount(paginas_idx))
+        if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
     )
 
-    botao_idx = modelo.index(0, 0, exp_botoes_idx)
+    pagina_idx = modelo.index(0, 0, exp_explorar_idx)
     widget.tree_view.selectionModel().select(
-        botao_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
+        pagina_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
 
-    qtd_antes = len(croqui.botoes)
-    widget._executar_remover_item(botao_idx)
-    assert len(croqui.botoes) == qtd_antes - 1
+    qtd_antes = len(croqui.paginas.explorar)
+    widget._executar_remover_item(pagina_idx)
+    assert len(croqui.paginas.explorar) == qtd_antes - 1
 
 
 def test_menu_contexto_mover_item_para_cima(qapp):
     """Menu de contexto deve mover um item para cima na coleção."""
     croqui = Croqui()
-    croqui.botoes.add(texto="Botão A")
-    croqui.botoes.add(texto="Botão B")
+    croqui.paginas.explorar.add(titulo="Página A")
+    croqui.paginas.explorar.add(titulo="Página B")
 
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
@@ -991,17 +1000,22 @@ def test_menu_contexto_mover_item_para_cima(qapp):
     modelo = widget.tree_model
 
     croqui_idx = modelo.index(0, 0)
-    exp_botoes_idx = next(
+    paginas_idx = next(
         modelo.index(r, 0, croqui_idx)
         for r in range(modelo.rowCount(croqui_idx))
-        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Botões"
+        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
+    )
+    exp_explorar_idx = next(
+        modelo.index(r, 0, paginas_idx)
+        for r in range(modelo.rowCount(paginas_idx))
+        if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
     )
 
-    botao_b_idx = modelo.index(1, 0, exp_botoes_idx)
-    widget._executar_mover_para_cima(botao_b_idx)
+    pagina_b_idx = modelo.index(1, 0, exp_explorar_idx)
+    widget._executar_mover_para_cima(pagina_b_idx)
 
-    assert croqui.botoes[0].texto == "Botão B"
-    assert croqui.botoes[1].texto == "Botão A"
+    assert croqui.paginas.explorar[0].titulo == "Página B"
+    assert croqui.paginas.explorar[1].titulo == "Página A"
 
 
 def test_no_virtual_adicao_cria_e_seleciona(qapp, monkeypatch):
@@ -1011,12 +1025,12 @@ def test_no_virtual_adicao_cria_e_seleciona(qapp, monkeypatch):
     monkeypatch.setattr(
         DialogoCriarBotao,
         "obter_dados",
-        lambda *args, **kwargs: ("Novo Botão Virtual", "novo_botao_virtual.md", True),
+        lambda *args, **kwargs: ("Nova Página Virtual", "nova_pagina_virtual.md", True),
     )
 
     croqui = Croqui()
-    croqui.botoes.add(texto="Botão Inicial")
-    assert len(croqui.botoes) == 1
+    croqui.paginas.explorar.add(titulo="Página Inicial")
+    assert len(croqui.paginas.explorar) == 1
 
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
@@ -1026,22 +1040,28 @@ def test_no_virtual_adicao_cria_e_seleciona(qapp, monkeypatch):
     croqui_idx = modelo.index(0, 0)
     widget.tree_view.expand(croqui_idx)
 
-    exp_botoes_idx = next(
+    paginas_idx = next(
         modelo.index(r, 0, croqui_idx)
         for r in range(modelo.rowCount(croqui_idx))
-        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Botões"
+        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
     )
-    widget.tree_view.expand(exp_botoes_idx)
+    widget.tree_view.expand(paginas_idx)
+    exp_explorar_idx = next(
+        modelo.index(r, 0, paginas_idx)
+        for r in range(modelo.rowCount(paginas_idx))
+        if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
+    )
+    widget.tree_view.expand(exp_explorar_idx)
 
-    total_filhos = modelo.rowCount(exp_botoes_idx)
+    total_filhos = modelo.rowCount(exp_explorar_idx)
     assert total_filhos >= 2
-    no_adicao_idx = modelo.index(total_filhos - 1, 0, exp_botoes_idx)
+    no_adicao_idx = modelo.index(total_filhos - 1, 0, exp_explorar_idx)
     no_adicao = no_adicao_idx.internalPointer()
     assert no_adicao is not None
     assert hasattr(no_adicao, "eh_no_adicao")
     widget._on_tree_clicked(no_adicao_idx)
 
-    assert len(croqui.botoes) == 2
+    assert len(croqui.paginas.explorar) == 2
 
 
 def test_mover_item_para_cima_atualiza_formulario(qapp):
@@ -1053,17 +1073,17 @@ def test_mover_item_para_cima_atualiza_formulario(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = Croqui()
-    md_a = croqui.botoes.add()
-    md_a.texto = "Primeiro"
-    md_a.destino.secao_textual.conteudo = "# Primeiro"
-    md_a.destino.secao_textual.Extensions[
+    md_a = croqui.paginas.explorar.add()
+    md_a.titulo = "Primeiro"
+    md_a.conteudo.conteudo = "# Primeiro"
+    md_a.conteudo.Extensions[
         croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
     ].caminho_novo = "doc_primeiro.md"
 
-    md_b = croqui.botoes.add()
-    md_b.texto = "Segundo"
-    md_b.destino.secao_textual.conteudo = "# Segundo"
-    md_b.destino.secao_textual.Extensions[
+    md_b = croqui.paginas.explorar.add()
+    md_b.titulo = "Segundo"
+    md_b.conteudo.conteudo = "# Segundo"
+    md_b.conteudo.Extensions[
         croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
     ].caminho_novo = "doc_segundo.md"
 
@@ -1077,15 +1097,17 @@ def test_mover_item_para_cima_atualiza_formulario(qapp):
     croqui_idx = modelo.index(0, 0)
     widget.tree_view.expand(croqui_idx)
 
-    # Localiza o expando de Botões
-    exp_idx = None
-    for r in range(modelo.rowCount(croqui_idx)):
-        idx = modelo.index(r, 0, croqui_idx)
-        if modelo.data(idx) == "Botões":
-            exp_idx = idx
-            break
-    assert exp_idx is not None
-
+    paginas_idx = next(
+        modelo.index(r, 0, croqui_idx)
+        for r in range(modelo.rowCount(croqui_idx))
+        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
+    )
+    widget.tree_view.expand(paginas_idx)
+    exp_idx = next(
+        modelo.index(r, 0, paginas_idx)
+        for r in range(modelo.rowCount(paginas_idx))
+        if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
+    )
     widget.tree_view.expand(exp_idx)
 
     # Seleciona o segundo item (indice 1) e move para cima
@@ -1093,8 +1115,8 @@ def test_mover_item_para_cima_atualiza_formulario(qapp):
     widget._executar_mover_para_cima(idx_segundo)
 
     # Apos mover, o segundo md deve estar na posicao 0
-    assert croqui.botoes[0].destino.secao_textual.conteudo == "# Segundo"
-    assert croqui.botoes[1].destino.secao_textual.conteudo == "# Primeiro"
+    assert croqui.paginas.explorar[0].conteudo.conteudo == "# Segundo"
+    assert croqui.paginas.explorar[1].conteudo.conteudo == "# Primeiro"
 
     # O item selecionado na arvore deve ser o que foi movido (agora na posicao 0)
     indexes = widget.tree_view.selectionModel().selectedIndexes()
@@ -1103,7 +1125,7 @@ def test_mover_item_para_cima_atualiza_formulario(qapp):
     assert no_selecionado is not None
     assert no_selecionado.index_in_repeated == 0
     # O conteudo da mensagem no no selecionado deve ser "# Segundo"
-    assert no_selecionado.message.destino.secao_textual.conteudo == "# Segundo"
+    assert no_selecionado.message.conteudo.conteudo == "# Segundo"
 
 
 def test_adicionar_setor_ou_grupo_mostra_form_proto_nao_markdown(qapp, monkeypatch):
@@ -1243,17 +1265,17 @@ def test_mover_item_para_cima_mantem_caminho_correto(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = Croqui()
-    md_a = croqui.botoes.add()
-    md_a.texto = "Primeiro"
-    md_a.destino.secao_textual.conteudo = "# Primeiro"
-    md_a.destino.secao_textual.Extensions[
+    md_a = croqui.paginas.explorar.add()
+    md_a.titulo = "Primeiro"
+    md_a.conteudo.conteudo = "# Primeiro"
+    md_a.conteudo.Extensions[
         croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
     ].caminho_novo = "doc_primeiro.md"
 
-    md_b = croqui.botoes.add()
-    md_b.texto = "Segundo"
-    md_b.destino.secao_textual.conteudo = "# Segundo"
-    md_b.destino.secao_textual.Extensions[
+    md_b = croqui.paginas.explorar.add()
+    md_b.titulo = "Segundo"
+    md_b.conteudo.conteudo = "# Segundo"
+    md_b.conteudo.Extensions[
         croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
     ].caminho_novo = "doc_segundo.md"
 
@@ -1265,14 +1287,17 @@ def test_mover_item_para_cima_mantem_caminho_correto(qapp):
     croqui_idx = modelo.index(0, 0)
     widget.tree_view.expand(croqui_idx)
 
-    exp_idx = None
-    for r in range(modelo.rowCount(croqui_idx)):
-        idx = modelo.index(r, 0, croqui_idx)
-        if modelo.data(idx) == "Botões":
-            exp_idx = idx
-            break
-    assert exp_idx is not None
-
+    paginas_idx = next(
+        modelo.index(r, 0, croqui_idx)
+        for r in range(modelo.rowCount(croqui_idx))
+        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
+    )
+    widget.tree_view.expand(paginas_idx)
+    exp_idx = next(
+        modelo.index(r, 0, paginas_idx)
+        for r in range(modelo.rowCount(paginas_idx))
+        if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
+    )
     widget.tree_view.expand(exp_idx)
 
     # Seleciona o segundo item (indice 1) e move para cima
@@ -1280,18 +1305,18 @@ def test_mover_item_para_cima_mantem_caminho_correto(qapp):
     widget._executar_mover_para_cima(idx_segundo)
 
     # Apos mover:
-    assert croqui.botoes[0].destino.secao_textual.conteudo == "# Segundo"
-    assert croqui.botoes[1].destino.secao_textual.conteudo == "# Primeiro"
+    assert croqui.paginas.explorar[0].conteudo.conteudo == "# Segundo"
+    assert croqui.paginas.explorar[1].conteudo.conteudo == "# Primeiro"
 
     assert (
-        croqui.botoes[0]
-        .destino.secao_textual.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo]
+        croqui.paginas.explorar[0]
+        .conteudo.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo]
         .caminho_novo
         == "doc_segundo.md"
     )
     assert (
-        croqui.botoes[1]
-        .destino.secao_textual.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo]
+        croqui.paginas.explorar[1]
+        .conteudo.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo]
         .caminho_novo
         == "doc_primeiro.md"
     )
@@ -1363,8 +1388,8 @@ def test_menu_contexto_mover_item_para_baixo(qapp):
     from editor.views.widget_editor_dados import WidgetEditorDados
 
     croqui = Croqui()
-    croqui.botoes.add(texto="Botão A")
-    croqui.botoes.add(texto="Botão B")
+    croqui.paginas.explorar.add(titulo="Página A")
+    croqui.paginas.explorar.add(titulo="Página B")
 
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
@@ -1372,17 +1397,22 @@ def test_menu_contexto_mover_item_para_baixo(qapp):
     modelo = widget.tree_model
 
     croqui_idx = modelo.index(0, 0)
-    exp_botoes_idx = next(
+    paginas_idx = next(
         modelo.index(r, 0, croqui_idx)
         for r in range(modelo.rowCount(croqui_idx))
-        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Botões"
+        if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
+    )
+    exp_explorar_idx = next(
+        modelo.index(r, 0, paginas_idx)
+        for r in range(modelo.rowCount(paginas_idx))
+        if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
     )
 
-    botao_a_idx = modelo.index(0, 0, exp_botoes_idx)
-    widget._executar_mover_para_baixo(botao_a_idx)
+    pagina_a_idx = modelo.index(0, 0, exp_explorar_idx)
+    widget._executar_mover_para_baixo(pagina_a_idx)
 
-    assert croqui.botoes[0].texto == "Botão B"
-    assert croqui.botoes[1].texto == "Botão A"
+    assert croqui.paginas.explorar[0].titulo == "Página B"
+    assert croqui.paginas.explorar[1].titulo == "Página A"
 
 
 def test_widget_formulario_padrao_estrutura_campo_alterada(qapp):
@@ -1725,7 +1755,7 @@ def test_exclusao_nao_dispara_adicao_automatica(qapp, monkeypatch):
     from editor.views.widget_editor_dados import WidgetEditorDados, _get_id
 
     croqui = Croqui()
-    croqui.botoes.add(texto="Botão 1")
+    croqui.paginas.explorar.add(titulo="Página 1")
 
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
@@ -1734,24 +1764,26 @@ def test_exclusao_nao_dispara_adicao_automatica(qapp, monkeypatch):
 
     widget.expandir_arvore_ate_alvos()
 
-    exp_botoes_idx = widget.tree_model.find_expando_index(_get_id(widget.croqui), "botoes")
-    assert exp_botoes_idx.isValid(), "Expando Botões nao encontrado"
+    exp_explorar_idx = widget.tree_model.find_expando_index(
+        _get_id(widget.croqui.paginas), "explorar"
+    )
+    assert exp_explorar_idx.isValid(), "Expando Explorar nao encontrado"
 
-    widget.tree_view.expand(exp_botoes_idx)
+    widget.tree_view.expand(exp_explorar_idx)
 
-    botao_idx = widget.tree_model.index(0, 0, exp_botoes_idx)
-    assert botao_idx.isValid() and botao_idx.internalPointer().name == "[0]"
+    pagina_idx = widget.tree_model.index(0, 0, exp_explorar_idx)
+    assert pagina_idx.isValid() and pagina_idx.internalPointer().name == "[0]"
 
-    widget.tree_view.setCurrentIndex(botao_idx)
+    widget.tree_view.setCurrentIndex(pagina_idx)
     widget.tree_view.selectionModel().select(
-        botao_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
+        pagina_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
     qapp.processEvents()
 
-    widget._executar_remover_item(botao_idx)
+    widget._executar_remover_item(pagina_idx)
     qapp.processEvents()
 
-    assert len(croqui.botoes) == 0, "A exclusao disparou uma adicao automatica!"
+    assert len(croqui.paginas.explorar) == 0, "A exclusao disparou uma adicao automatica!"
 
     selected_indexes_after = widget.tree_view.selectionModel().selectedIndexes()
     assert len(selected_indexes_after) == 0, "A selecao permaneceu travada no no de adicao"
@@ -2273,7 +2305,20 @@ def test_menu_contexto_no_estrutural_adicao_filhos(qapp):
     assert menu_croqui is not None
     acoes_croqui = [a.text() for a in menu_croqui.actions()]
     assert any("Setor" in a or "Grupo" in a for a in acoes_croqui)
-    assert any("Botão" in a or "Botao" in a for a in acoes_croqui)
+
+    # 3. Clica com botão direito no nó Páginas do Croqui
+    paginas_node_idx = next(
+        widget.tree_model.index(r, 0, croqui_node_idx)
+        for r in range(widget.tree_model.rowCount(croqui_node_idx))
+        if widget.tree_model.data(widget.tree_model.index(r, 0, croqui_node_idx))
+        == "Páginas do Croqui"
+    )
+    menu_paginas = widget._construir_menu_contexto(
+        widget.tree_view.visualRect(paginas_node_idx).center()
+    )
+    assert menu_paginas is not None
+    acoes_paginas = [a.text() for a in menu_paginas.actions()]
+    assert any("Regras" in a or "Página" in a for a in acoes_paginas)
 
 
 def test_cartoes_subelementos_no_formulario(qapp):
@@ -2454,14 +2499,7 @@ def test_cartao_adicao_croqui(qapp, monkeypatch):
     btn_sg = next(
         b for b in form.findChildren(QPushButton) if "Adicionar Setor ou Grupo" in b.text()
     )
-    btn_botoes = next(
-        b
-        for b in form.findChildren(QPushButton)
-        if "Adicionar Botão" in b.text() or "Adicionar Botao" in b.text()
-    )
-
     assert btn_sg is not None
-    assert btn_botoes is not None
 
     monkeypatch.setattr(
         DialogoCriarSetorOuGrupo,
@@ -2473,15 +2511,25 @@ def test_cartao_adicao_croqui(qapp, monkeypatch):
     assert len(croqui.setores_ou_grupos) == 1
     assert croqui.setores_ou_grupos[0].setor.conteudo.nome == "Novo Setor Cartao"
 
+    # Carrega o nó Páginas do Croqui e valida cartões de adição de Regras/Explorar/Comunidade
+    node_paginas = ProtobufNode(
+        name="paginas", message=croqui.paginas, descriptor=croqui.paginas.DESCRIPTOR
+    )
+    form.load_node(node_paginas)
+    qapp.processEvents()
+
+    btns_pagina = [b for b in form.findChildren(QPushButton) if "Adicionar Página" in b.text()]
+    assert len(btns_pagina) == 3
+
     monkeypatch.setattr(
         DialogoCriarBotao,
         "obter_dados",
         lambda *args, **kwargs: ("Como Chegar", "como_chegar.md", True),
     )
-    btn_botoes.click()
+    btns_pagina[1].click()  # Explorar
     qapp.processEvents()
-    assert len(croqui.botoes) == 1
-    assert croqui.botoes[0].texto == "Como Chegar"
+    assert len(croqui.paginas.explorar) == 1
+    assert croqui.paginas.explorar[0].titulo == "Como Chegar"
 
 
 def test_integracao_adicionar_escalada_em_setores_distintos_foca_escalada_correta(
@@ -2664,14 +2712,19 @@ def test_integracao_wizard_criar_botao_com_texto_e_arquivo(qapp, monkeypatch):
     widget.expandir_arvore_ate_alvos()
     qapp.processEvents()
 
-    # Localiza o expando de Botões no Croqui
+    # Localiza o expando de Explorar sob Páginas do Croqui
     croqui_idx = widget.tree_model.index(0, 0)
-    botoes_exp_idx = next(
+    paginas_idx = next(
         widget.tree_model.index(r, 0, croqui_idx)
         for r in range(widget.tree_model.rowCount(croqui_idx))
-        if widget.tree_model.data(widget.tree_model.index(r, 0, croqui_idx)) == "Botões"
+        if widget.tree_model.data(widget.tree_model.index(r, 0, croqui_idx)) == "Páginas do Croqui"
     )
-    no_add_botao = widget.tree_model.index(0, 0, botoes_exp_idx)
+    explorar_exp_idx = next(
+        widget.tree_model.index(r, 0, paginas_idx)
+        for r in range(widget.tree_model.rowCount(paginas_idx))
+        if widget.tree_model.data(widget.tree_model.index(r, 0, paginas_idx)) == "Explorar"
+    )
+    no_add_pagina = widget.tree_model.index(0, 0, explorar_exp_idx)
 
     # Simula resposta do DialogoCriarBotao
     monkeypatch.setattr(
@@ -2680,16 +2733,15 @@ def test_integracao_wizard_criar_botao_com_texto_e_arquivo(qapp, monkeypatch):
         lambda *args, **kwargs: ("Como Chegar", "secao_como_chegar.md", True),
     )
 
-    widget._executar_adicionar_item(no_add_botao)
+    widget._executar_adicionar_item(no_add_pagina)
     qapp.processEvents()
 
-    assert len(croqui.botoes) == 1
-    botao = croqui.botoes[0]
-    assert botao.texto == "Como Chegar"
-    assert botao.HasField("destino")
-    assert botao.destino.WhichOneof("destino") == "secao_textual"
+    assert len(croqui.paginas.explorar) == 1
+    pagina = croqui.paginas.explorar[0]
+    assert pagina.titulo == "Como Chegar"
+    assert pagina.HasField("conteudo")
     assert (
-        botao.destino.secao_textual.Extensions[ArquivoMarkdown.ext_metadados_arquivo].caminho_novo
+        pagina.conteudo.Extensions[ArquivoMarkdown.ext_metadados_arquivo].caminho_novo
         == "secao_como_chegar.md"
     )
 
@@ -2820,10 +2872,10 @@ def test_integracao_botao_renderiza_texto_e_markdown_inline_mesma_pagina(qapp):
     from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
 
     croqui = Croqui()
-    botao = croqui.botoes.add()
-    botao.texto = "Apoio e Doações"
-    botao.destino.secao_textual.conteudo = "# Ajude nosso projeto"
-    botao.destino.secao_textual.Extensions[
+    pagina = croqui.paginas.comunidade.add()
+    pagina.titulo = "Apoio e Doações"
+    pagina.conteudo.conteudo = "# Ajude nosso projeto"
+    pagina.conteudo.Extensions[
         croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
     ].caminho_novo = "apoio.md"
 
@@ -2835,25 +2887,30 @@ def test_integracao_botao_renderiza_texto_e_markdown_inline_mesma_pagina(qapp):
     widget.expandir_arvore_ate_alvos()
     qapp.processEvents()
 
-    # Localiza o nó do Botão na árvore
+    # Localiza o nó da Página na árvore
     croqui_idx = widget.tree_model.index(0, 0)
-    botoes_exp_idx = next(
+    paginas_idx = next(
         widget.tree_model.index(r, 0, croqui_idx)
         for r in range(widget.tree_model.rowCount(croqui_idx))
-        if widget.tree_model.data(widget.tree_model.index(r, 0, croqui_idx)) == "Botões"
+        if widget.tree_model.data(widget.tree_model.index(r, 0, croqui_idx)) == "Páginas do Croqui"
     )
-    widget.tree_view.expand(botoes_exp_idx)
+    comunidade_exp_idx = next(
+        widget.tree_model.index(r, 0, paginas_idx)
+        for r in range(widget.tree_model.rowCount(paginas_idx))
+        if widget.tree_model.data(widget.tree_model.index(r, 0, paginas_idx)) == "Comunidade"
+    )
+    widget.tree_view.expand(comunidade_exp_idx)
     qapp.processEvents()
 
-    botao_idx = widget.tree_model.index(0, 0, botoes_exp_idx)
-    assert widget.tree_model.data(botao_idx) == "Apoio e Doações"
+    pagina_idx = widget.tree_model.index(0, 0, comunidade_exp_idx)
+    assert widget.tree_model.data(pagina_idx) == "Apoio e Doações"
 
-    # O nó de Botão não deve ter filhos na árvore (é folha, não tem filho secao_textual)
-    assert widget.tree_model.rowCount(botao_idx) == 0
+    # O nó de PaginaTexto não deve ter filhos na árvore (é folha, não tem filho conteudo)
+    assert widget.tree_model.rowCount(pagina_idx) == 0
 
-    # Seleciona o Botão na árvore
+    # Seleciona a Página na árvore
     widget.tree_view.selectionModel().select(
-        botao_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
+        pagina_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
     widget._on_tree_selection_changed(None, None)
     qapp.processEvents()
@@ -2863,11 +2920,11 @@ def test_integracao_botao_renderiza_texto_e_markdown_inline_mesma_pagina(qapp):
     form = widget.form_padrao.currentWidget()
     assert form is not None
 
-    # Deve conter o campo de texto do botão
+    # Deve conter o campo de título da página
     line_edits = form.findChildren(QLineEdit)
-    texto_edits = [le for le in line_edits if le.property("protobuf_field") == "texto"]
-    assert len(texto_edits) == 1
-    assert texto_edits[0].text() == "Apoio e Doações"
+    titulo_edits = [le for le in line_edits if le.property("protobuf_field") == "titulo"]
+    assert len(titulo_edits) == 1
+    assert titulo_edits[0].text() == "Apoio e Doações"
 
     # Deve conter o campo do nome do arquivo inline
     filename_edits = [le for le in line_edits if le.property("protobuf_field") == "__filename__"]
@@ -4023,8 +4080,8 @@ def test_arvore_flags_itens_e_expandos(qapp):
     from editor.views.widget_editor_dados import _get_id
 
     croqui = Croqui(nome="Croqui 1")
-    b1 = croqui.botoes.add()
-    b1.texto = "Capa"
+    p1 = croqui.paginas.explorar.add()
+    p1.titulo = "Sobre"
 
     sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Setor A"
@@ -4037,15 +4094,15 @@ def test_arvore_flags_itens_e_expandos(qapp):
     widget = WidgetEditorDados(model, controller)
     adapter = widget.tree_model
 
-    # 1. Expando de Botões: deve aceitar drop
-    exp_botoes = adapter.find_expando_index(_get_id(croqui), "botoes")
-    assert exp_botoes.isValid()
-    assert bool(adapter.flags(exp_botoes) & Qt.ItemFlag.ItemIsDropEnabled) is True
+    # 1. Expando de Explorar: deve aceitar drop
+    exp_explorar = adapter.find_expando_index(_get_id(croqui.paginas), "explorar")
+    assert exp_explorar.isValid()
+    assert bool(adapter.flags(exp_explorar) & Qt.ItemFlag.ItemIsDropEnabled) is True
 
-    # 2. Item Botao: pode ser arrastado, mas NÃO aceita drop direto (nó folha)
-    idx_botao = adapter.index(0, 0, exp_botoes)
-    assert bool(adapter.flags(idx_botao) & Qt.ItemFlag.ItemIsDragEnabled) is True
-    assert bool(adapter.flags(idx_botao) & Qt.ItemFlag.ItemIsDropEnabled) is False
+    # 2. Item PaginaTexto: pode ser arrastado, mas NÃO aceita drop direto (nó folha)
+    idx_pagina = adapter.index(0, 0, exp_explorar)
+    assert bool(adapter.flags(idx_pagina) & Qt.ItemFlag.ItemIsDragEnabled) is True
+    assert bool(adapter.flags(idx_pagina) & Qt.ItemFlag.ItemIsDropEnabled) is False
 
     # 3. Expando de Setores ou grupos: deve aceitar drop
     exp_sg = adapter.find_expando_index(_get_id(croqui), "setores_ou_grupos")
@@ -4069,53 +4126,53 @@ def test_arvore_flags_itens_e_expandos(qapp):
     assert bool(adapter.flags(idx_adicao) & Qt.ItemFlag.ItemIsDropEnabled) is False
 
 
-def test_reordenar_botoes_via_soltura_arvore_com_undo_redo(qapp):
-    """Garante que itens da lista de botões podem ser reordenados via drag & drop na árvore."""
+def test_reordenar_paginas_via_soltura_arvore_com_undo_redo(qapp):
+    """Garante que itens da lista de páginas podem ser reordenados via drag & drop na árvore."""
     from PySide6.QtWidgets import QAbstractItemView
 
     from editor.views.widget_editor_dados import _get_id
 
     croqui = Croqui()
-    b1 = croqui.botoes.add()
-    b1.texto = "Capa"
-    b2 = croqui.botoes.add()
-    b2.texto = "Introdução"
-    b3 = croqui.botoes.add()
-    b3.texto = "Patrocinadores"
+    p1 = croqui.paginas.explorar.add()
+    p1.titulo = "Sobre"
+    p2 = croqui.paginas.explorar.add()
+    p2.titulo = "Introdução"
+    p3 = croqui.paginas.explorar.add()
+    p3.titulo = "Como Chegar"
 
     model = CroquiModel(croqui)
     pilha = QUndoStack()
     controller = CroquiController(model, pilha)
     widget = WidgetEditorDados(model, controller)
 
-    exp_botoes = widget.tree_model.find_expando_index(_get_id(croqui), "botoes")
-    idx_b1 = widget.tree_model.index(0, 0, exp_botoes)
-    idx_b2 = widget.tree_model.index(1, 0, exp_botoes)
-    idx_b3 = widget.tree_model.index(2, 0, exp_botoes)
+    exp_explorar = widget.tree_model.find_expando_index(_get_id(croqui.paginas), "explorar")
+    idx_p1 = widget.tree_model.index(0, 0, exp_explorar)
+    idx_p2 = widget.tree_model.index(1, 0, exp_explorar)
+    idx_p3 = widget.tree_model.index(2, 0, exp_explorar)
 
-    # Move Patrocinadores (2) para cima de Capa (0)
+    # Move Como Chegar (2) para cima de Sobre (0)
     sucesso = widget._executar_soltura_arvore(
-        idx_b3, idx_b1, QAbstractItemView.DropIndicatorPosition.AboveItem
+        idx_p3, idx_p1, QAbstractItemView.DropIndicatorPosition.AboveItem
     )
     assert sucesso is True
-    assert [b.texto for b in croqui.botoes] == ["Patrocinadores", "Capa", "Introdução"]
+    assert [p.titulo for p in croqui.paginas.explorar] == ["Como Chegar", "Sobre", "Introdução"]
 
     # Undo
     pilha.undo()
-    assert [b.texto for b in croqui.botoes] == ["Capa", "Introdução", "Patrocinadores"]
+    assert [p.titulo for p in croqui.paginas.explorar] == ["Sobre", "Introdução", "Como Chegar"]
 
     # Redo
     pilha.redo()
-    assert [b.texto for b in croqui.botoes] == ["Patrocinadores", "Capa", "Introdução"]
+    assert [p.titulo for p in croqui.paginas.explorar] == ["Como Chegar", "Sobre", "Introdução"]
 
-    # Move Patrocinadores (0) para baixo de Introdução (agora linha 2)
-    idx_patroc = widget.tree_model.index(0, 0, exp_botoes)
-    idx_intro = widget.tree_model.index(2, 0, exp_botoes)
+    # Move Como Chegar (0) para baixo de Introdução (agora linha 2)
+    idx_chegar = widget.tree_model.index(0, 0, exp_explorar)
+    idx_intro = widget.tree_model.index(2, 0, exp_explorar)
     sucesso2 = widget._executar_soltura_arvore(
-        idx_patroc, idx_intro, QAbstractItemView.DropIndicatorPosition.BelowItem
+        idx_chegar, idx_intro, QAbstractItemView.DropIndicatorPosition.BelowItem
     )
     assert sucesso2 is True
-    assert [b.texto for b in croqui.botoes] == ["Capa", "Introdução", "Patrocinadores"]
+    assert [p.titulo for p in croqui.paginas.explorar] == ["Sobre", "Introdução", "Como Chegar"]
 
 
 def test_soltura_sobre_no_adicao_move_ao_fim_da_lista(qapp):

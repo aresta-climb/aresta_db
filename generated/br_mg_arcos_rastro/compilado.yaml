@@ -11,25 +11,22 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Alexsandro
 publicar_croqui: true
-botoes:
-- uid: ixGD9ckgbAlhYz
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        | ![capa](imagens/capa_p0.webp) |
-        | :--: |
-        | *capa* |
+paginas:
+  capa:
+    conteudo: |-
+      | ![capa](imagens/capa_p0.webp) |
+      | :--: |
+      | *capa* |
 
-        # afloramento RASTRO
-        ## Arcos - MG - Brasil
-        ## CROQUI - JUNHO - 2023
+      # afloramento RASTRO
+      ## Arcos - MG - Brasil
+      ## CROQUI - JUNHO - 2023
 
-        Desenvolvido por: alexsandro
-- uid: agrY39DIz2w9ol
-  texto: Atenção e Regras
-  destino:
-    secao_textual:
+      Desenvolvido por: alexsandro
+  regras:
+  - uid: agrY39DIz2w9ol
+    titulo: Atenção e Regras
+    conteudo:
       conteudo: |-
         # Atenção e Regras
 
@@ -56,10 +53,10 @@ botoes:
         - Utilize equipamentos de segurança e verifique seu estado de conservação;
         - Cuidado com pedras soltas principalmente em setores e vias novas;
         - Antes de conquistar uma via de escalada entre em contato com o GT.
-- uid: 4EQponVBX9RJRA
-  texto: Parcerias e Contato
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 4EQponVBX9RJRA
+    titulo: Parcerias e Contato
+    conteudo:
       conteudo: |-
         # Parcerias e Contato
 
@@ -10017,7 +10014,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 119
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 247
   total_setores: 17
@@ -10067,6 +10064,81 @@ arquivos_externos:
   checksum_sha256: 5d05640905e70a81183ce12a686b89077fad0e8e5dcad61d97754fe9ca02fab4
 - caminho: imagens/setor_zona_leste_p0_i0.webp
   checksum_sha256: 427bbb0c15906e94687cc2bc6aa3fdd9fd0a3cf4292d40a6dd3b473129c5bc6d
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        | ![capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *capa* |
+
+        # afloramento RASTRO
+        ## Arcos - MG - Brasil
+        ## CROQUI - JUNHO - 2023
+
+        Desenvolvido por: alexsandro
+- texto: Atenção e Regras
+  uid: agrY39DIz2w9ol
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Atenção e Regras
+
+        Este croqui é apenas um auxílio de consulta a localização, não serve como instruções a prática da escalada. Não nos responsabilizamos pelas informações aqui contidas, são apenas ponto de vista.
+
+        ## ATENÇÃO
+        Os nomes das vias, seus respectivos conquistadores e a graduação sugerida para cada uma delas são resultados de uma pesquisa oral conduzida entre os escaladores que frequentam o pico, uma vez que não foi encontrado nenhum registro prévio sobre o tema (exceto os guias anteriores). O resultado desse trabalho pode eventualmente conter erros, os quais peço que não sejam entendidos como desrespeito. O objetivo é documentar e divulgar a prática da escalada no centro-oeste mineiro da maneira mais exata possível.
+
+        ## OBSERVAÇÃO
+        Como algumas vias são de conquistadores desconhecidos foi utilizado apelido + (*) para identificá-las. Caso encontre algum engano nos dados citados neste croqui, peço que me envie a correção. Terei satisfação em atendê-lo, pois todos os envolvidos com a escalada tem a ganhar com o aprimoramento desse trabalho.
+
+        Muito obrigado aos conquistadores e conquistadoras, **GRATIDÃO** a vocês sempre!!!
+
+        Arte/Organização/Produção: **alexsandro martins** / 7ª versão / atualização 2023 / Revisão e graduação sugerida das vias: **Grupo de Trabalho**
+
+        ## SEJA CONSCIENTE!
+        - **UTILIZE APENAS AS TRILHAS PRINCIPAIS**;
+        - **As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra;
+        - **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...);
+        - Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados;
+        - Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice versa;
+        - Fogueiras além de provocar queimadas, danificam o local;
+        - Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos;
+        - Utilize equipamentos de segurança e verifique seu estado de conservação;
+        - Cuidado com pedras soltas principalmente em setores e vias novas;
+        - Antes de conquistar uma via de escalada entre em contato com o GT.
+- texto: Parcerias e Contato
+  uid: 4EQponVBX9RJRA
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Parcerias e Contato
+
+        Parcerias na atualização do ano de 2023 dos croquis dos Afloramentos, Setores e Vias de Escaladas Esportiva em Arcos, Pains e Região - MG.
+
+        | ![Parceiros](imagens/parcerias_e_contato_p0.webp) |
+        | :--: |
+        | *Parceiros* |
+
+        ## Parceiros
+        - **Abrigo Base**
+        - **Magnésio 22**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ## Contato e Apoio
+        Para contribuir com esse trabalho e a próxima atualização:
+
+        - **Contato/Informações**: [@abrigobase](https://www.instagram.com/abrigobase)
+        - **Atualizações/Sugestões**: abrigobase@gmail.com
+        - **Contribuição/Parceria (PIX)**: 37 99918-3634
 descricao: Croqui do Afloramento Rastro em Arcos, Minas Gerais.
 picos:
 - nome: Afloramento Rastro

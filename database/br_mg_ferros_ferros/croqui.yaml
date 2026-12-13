@@ -18,37 +18,31 @@ creditos:
 - Antonio Carlos Magalhães
 - Celso José Ferreira Gomes
 publicar_croqui: true
-botoes:
-- uid: rgFDDgvz6fIzQY
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: XYeErJUnmdVfIH
-  texto: Apresentação
-  destino:
-    secao_textual:
-      caminho: apresentacao.md
-- uid: EQU85C4O073sdq
-  texto: Sobre Ferros e História
-  destino:
-    secao_textual:
-      caminho: sobre_ferros_e_historia.md
-- uid: wjQZUwNbLdHIKq
-  texto: Geografia e Logística
-  destino:
-    secao_textual:
-      caminho: geografia_e_logistica.md
-- uid: CvBK4aGJk7ZOeu
-  texto: Como Chegar
-  destino:
-    secao_textual:
-      caminho: como_chegar.md
-- uid: P1V4VAzoebpbVB
-  texto: Regras
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: P1V4VAzoebpbVB
+    titulo: Regras
+    conteudo:
       caminho: regras.md
+  explorar:
+  - uid: XYeErJUnmdVfIH
+    titulo: Apresentação
+    conteudo:
+      caminho: apresentacao.md
+  - uid: EQU85C4O073sdq
+    titulo: Sobre Ferros e História
+    conteudo:
+      caminho: sobre_ferros_e_historia.md
+  - uid: wjQZUwNbLdHIKq
+    titulo: Geografia e Logística
+    conteudo:
+      caminho: geografia_e_logistica.md
+  - uid: CvBK4aGJk7ZOeu
+    titulo: Como Chegar
+    conteudo:
+      caminho: como_chegar.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -75,4 +69,4 @@ revisado_bounding_circle: false
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

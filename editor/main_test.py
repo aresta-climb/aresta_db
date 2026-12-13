@@ -1495,6 +1495,7 @@ def test_main_modo_headless_sucesso_e_erros_argumento(monkeypatch, tmp_path: Pat
     from PIL import Image
 
     from editor.main import main
+    from scripts.migrador import obter_ultima_versao_migracao
 
     # 1. Sem caminho do croqui -> erro código 1
     monkeypatch.setattr(sys, "argv", ["editor/main.py", "--headless"])
@@ -1518,7 +1519,7 @@ def test_main_modo_headless_sucesso_e_erros_argumento(monkeypatch, tmp_path: Pat
         "id: br_mg_headless_main\n"
         "nome: Headless Main\n"
         "estado: MG\n"
-        "ultima_migracao: 7\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
         "caminho_thumbnail: imagens/capa.webp\n",
         encoding="utf-8",
     )

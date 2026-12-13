@@ -181,13 +181,16 @@ def sanear_uids_croqui(
             _inserir_ou_mover_para_posicao(dados_croqui, "uid", croqui_uid, 0)
             modificado_yaml = True
 
-        for botao in dados_croqui.get("botoes", []):
-            if isinstance(botao, dict):
-                botao_uid = botao.get("uid")
-                if botao_uid is None or str(botao_uid).strip() == "":
-                    botao_uid = gerar_uid()
-                    _inserir_ou_mover_para_posicao(botao, "uid", botao_uid, 0)
-                    modificado_yaml = True
+        paginas = dados_croqui.get("paginas")
+        if isinstance(paginas, dict):
+            for secao_nome in ("regras", "explorar", "comunidade"):
+                for pagina in paginas.get(secao_nome) or []:
+                    if isinstance(pagina, dict):
+                        pagina_uid = pagina.get("uid")
+                        if pagina_uid is None or str(pagina_uid).strip() == "":
+                            pagina_uid = gerar_uid()
+                            _inserir_ou_mover_para_posicao(pagina, "uid", pagina_uid, 0)
+                            modificado_yaml = True
 
         from scripts.gerar_catalogo_sqlite_lib import extrair_localidade_do_slug
 

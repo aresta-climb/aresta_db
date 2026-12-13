@@ -898,14 +898,18 @@ def auditar_uids_database(
             f"Esperado NanoID de 14 caracteres Base62."
         )
 
-    for botao in croqui_data.get("botoes", []):
-        if isinstance(botao, dict):
-            b_uid = botao.get("uid")
-            if not validar_uid(b_uid):
-                texto_btn = botao.get("texto", "Sem Texto")
-                raise ValueError(
-                    f"Botão '{texto_btn}' no croqui '{pico_path.name}' possui UID ausente ou inválido: '{b_uid}'"
-                )
+    paginas_dict = croqui_data.get("paginas")
+    if isinstance(paginas_dict, dict):
+        for secao_nome in ("regras", "explorar", "comunidade"):
+            for pagina in paginas_dict.get(secao_nome) or []:
+                if isinstance(pagina, dict):
+                    p_uid = pagina.get("uid")
+                    if not validar_uid(p_uid):
+                        titulo_pag = pagina.get("titulo", "Sem Título")
+                        raise ValueError(
+                            f"Página '{titulo_pag}' ({secao_nome}) no croqui '{pico_path.name}' "
+                            f"possui UID ausente ou inválido: '{p_uid}'"
+                        )
 
     croqui_nome = croqui_data.get("nome", "Croqui Sem Nome")
     mapas_croqui: list[dict[str, Any]] = []
@@ -1135,51 +1139,56 @@ def corrigir_database(
     except Exception as e:
         raise RuntimeError(f"Erro ao processar thumbnail em {croqui_yaml_path}: {e}")
 
-    # 2. Corrige imagens nos markdowns de botões
-    for botao in croqui_data.get("botoes", []):
-        if isinstance(botao, dict):
-            destino = botao.get("destino", {})
-            secao = destino.get("secao_textual", {})
-            if isinstance(secao, dict) and "caminho" in secao:
-                md_path = pico_path / secao["caminho"]
-                if _chave_cache_md(md_path, pico_path) in cache_md or md_path.exists():
-                    frontmatter, corpo = _ler_md_com_cache(md_path, pico_path, cache_md)
+    # 2. Corrige imagens nos markdowns das páginas estruturadas do croqui
+    def _corrigir_markdown_arquivo(arq_md: Any) -> None:
+        nonlocal houve_modificacao
+        if not isinstance(arq_md, dict) or "caminho" not in arq_md:
+            return
+        md_path = pico_path / arq_md["caminho"]
+        if _chave_cache_md(md_path, pico_path) in cache_md or md_path.exists():
+            frontmatter, corpo = _ler_md_com_cache(md_path, pico_path, cache_md)
 
-                    frontmatter, corpo, modificado_desc = mover_descricao_para_corpo(
-                        frontmatter, corpo
-                    )
+            frontmatter, corpo, modificado_desc = mover_descricao_para_corpo(frontmatter, corpo)
 
-                    novo_corpo = coletar_e_atualizar_imagens(corpo, pico_path)
-                    modificado = (corpo != novo_corpo) or modificado_desc
+            novo_corpo = coletar_e_atualizar_imagens(corpo, pico_path)
+            modificado = (corpo != novo_corpo) or modificado_desc
 
-                    if converter_coordenadas_e7_recursivo(frontmatter):
-                        modificado = True
+            if converter_coordenadas_e7_recursivo(frontmatter):
+                modificado = True
 
-                    if modificado:
-                        if (
-                            _salvar_md_com_cache(
-                                md_path,
-                                pico_path,
-                                frontmatter,
-                                novo_corpo,
-                                cache_md,
-                                persistir_no_disco=persistir_no_disco,
-                            )
-                            or novo_corpo != corpo
-                        ):
-                            houve_modificacao = True
-                        arquivos_sem_spdx.discard(md_path)
-                    else:
-                        cache_md[_chave_cache_md(md_path, pico_path)] = (frontmatter, novo_corpo)
-
-                    if desduplicar_referencias_no_md(
+            if modificado:
+                if (
+                    _salvar_md_com_cache(
                         md_path,
                         pico_path,
-                        cache_md=cache_md,
+                        frontmatter,
+                        novo_corpo,
+                        cache_md,
                         persistir_no_disco=persistir_no_disco,
-                    ):
-                        houve_modificacao = True
-                        arquivos_sem_spdx.discard(md_path)
+                    )
+                    or novo_corpo != corpo
+                ):
+                    houve_modificacao = True
+                arquivos_sem_spdx.discard(md_path)
+            else:
+                cache_md[_chave_cache_md(md_path, pico_path)] = (frontmatter, novo_corpo)
+
+            if desduplicar_referencias_no_md(
+                md_path,
+                pico_path,
+                cache_md=cache_md,
+                persistir_no_disco=persistir_no_disco,
+            ):
+                houve_modificacao = True
+                arquivos_sem_spdx.discard(md_path)
+
+    paginas_dict = croqui_data.get("paginas")
+    if isinstance(paginas_dict, dict):
+        _corrigir_markdown_arquivo(paginas_dict.get("capa"))
+        for secao_nome in ("regras", "explorar", "comunidade"):
+            for pagina in paginas_dict.get(secao_nome) or []:
+                if isinstance(pagina, dict):
+                    _corrigir_markdown_arquivo(pagina.get("conteudo"))
 
     # 3. Corrige imagens nos setores ou grupos e mapas gerais na raiz do croqui
     yaml_modificado = False
@@ -2198,6 +2207,49 @@ def precompilar_linhas_mapas_recursivo(obj: Any) -> None:
                 precompilar_linhas_mapas_recursivo(v)
 
 
+def sintetizar_retrocompatibilidade_paginas_v4(croqui_data: dict[str, Any]) -> None:
+    """
+    Sintetiza no último instante da compilação o campo legado `botoes` a partir de
+    `Croqui.paginas` (`capa`, `regras`, `explorar`, `comunidade`), preservando
+    compatibilidade binária `v4` para clientes móveis anteriores e paridade 1:1 entre
+    `compilado.binarypb` e `compilado.yaml`.
+    """
+    paginas = croqui_data.get("paginas")
+    if not isinstance(paginas, dict):
+        croqui_data.pop("botoes", None)
+        return
+
+    botoes_sintetizados: list[dict[str, Any]] = []
+    capa = paginas.get("capa")
+    if isinstance(capa, dict) and (capa.get("conteudo") or capa.get("caminho")):
+        botoes_sintetizados.append(
+            {
+                "texto": "Capa",
+                "destino": {"secao_textual": copy.deepcopy(capa)},
+            }
+        )
+
+    for secao_nome in ("regras", "explorar", "comunidade"):
+        for pagina in paginas.get(secao_nome) or []:
+            if not isinstance(pagina, dict):
+                continue
+            btn: dict[str, Any] = {
+                "texto": str(pagina.get("titulo") or ""),
+            }
+            uid_pag = str(pagina.get("uid") or "").strip()
+            if uid_pag:
+                btn["uid"] = uid_pag
+            conteudo = pagina.get("conteudo")
+            if isinstance(conteudo, dict) and conteudo:
+                btn["destino"] = {"secao_textual": copy.deepcopy(conteudo)}
+            botoes_sintetizados.append(btn)
+
+    if botoes_sintetizados:
+        croqui_data["botoes"] = botoes_sintetizados
+    else:
+        croqui_data.pop("botoes", None)
+
+
 def sintetizar_retrocompatibilidade_pico_v4(croqui_data: dict[str, Any]) -> None:
     """
     Sintetiza no último instante da compilação os campos legados `descricao` e `picos[0]`
@@ -2251,33 +2303,40 @@ def compilar_croqui(
         croqui_yaml_path = pico_path / "croqui.yaml"
         croqui_data = carregar_yaml(croqui_yaml_path.read_text(encoding="utf-8"))
 
-    # 1. Expande arquivos markdown globais contidos em botoes
-    botoes_processados: list[dict[str, Any]] = []
-    for botao in croqui_data.get("botoes", []):
-        if isinstance(botao, dict):
-            b_uid = botao.get("uid", "")
-            destino = botao.get("destino", {})
-            if "secao_textual" in destino:
-                secao = destino["secao_textual"]
-                if isinstance(secao, dict) and "caminho" in secao:
-                    md_path = pico_path / secao["caminho"]
-                    _, corpo = _ler_md_com_cache(md_path, pico_path, cache_md_memoria)
+    # 1. Expande arquivos markdown globais contidos em Croqui.paginas
+    def _expandir_arquivo_markdown(arq_md: Any) -> Any:
+        if isinstance(arq_md, dict) and "caminho" in arq_md:
+            md_path = pico_path / arq_md["caminho"]
+            _, corpo = _ler_md_com_cache(md_path, pico_path, cache_md_memoria)
+            return {"conteudo": aplicar_tabela_nas_imagens(corpo)}
+        if (
+            isinstance(arq_md, dict)
+            and "conteudo" in arq_md
+            and isinstance(arq_md["conteudo"], str)
+        ):
+            return {"conteudo": aplicar_tabela_nas_imagens(arq_md["conteudo"])}
+        return arq_md
 
-                    novo_botao = {
-                        "uid": b_uid,
-                        "texto": botao.get("texto", ""),
-                        "destino": {
-                            "secao_textual": {"conteudo": aplicar_tabela_nas_imagens(corpo)}
-                        },
-                    }
-                    botoes_processados.append(novo_botao)
-                else:
-                    botoes_processados.append(botao)
-            else:
-                botoes_processados.append(botao)
-        else:
-            botoes_processados.append(botao)
-    croqui_data["botoes"] = botoes_processados
+    paginas_raw = croqui_data.get("paginas")
+    if isinstance(paginas_raw, dict):
+        paginas_processadas: dict[str, Any] = {}
+        if "capa" in paginas_raw:
+            paginas_processadas["capa"] = _expandir_arquivo_markdown(paginas_raw["capa"])
+        for secao_nome in ("regras", "explorar", "comunidade"):
+            if secao_nome in paginas_raw:
+                itens_processados: list[Any] = []
+                for pagina in paginas_raw.get(secao_nome) or []:
+                    if isinstance(pagina, dict):
+                        nova_pagina = dict(pagina)
+                        if "conteudo" in nova_pagina:
+                            nova_pagina["conteudo"] = _expandir_arquivo_markdown(
+                                nova_pagina["conteudo"]
+                            )
+                        itens_processados.append(nova_pagina)
+                    else:
+                        itens_processados.append(pagina)
+                paginas_processadas[secao_nome] = itens_processados
+        croqui_data["paginas"] = paginas_processadas
 
     # 2. Expande setores ou grupos na raiz do croqui
     if "setores_ou_grupos" in croqui_data:
@@ -2444,6 +2503,7 @@ def compilar_croqui(
         croqui_data.update(dados_extras)
 
     # 5. Síntese dual-write v4 no último instante e serialização de compilado.yaml / compilado.binarypb
+    sintetizar_retrocompatibilidade_paginas_v4(croqui_data)
     sintetizar_retrocompatibilidade_pico_v4(croqui_data)
 
     if destino_yaml is not None:

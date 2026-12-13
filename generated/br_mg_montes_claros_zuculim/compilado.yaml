@@ -4,37 +4,34 @@ nome: Fazenda Zuculin
 cidade: Montes Claros
 estado: MG
 caminho_thumbnail: imagens/capa_p0.webp
-botoes:
-- uid: 3OMrYebvZii3Zz
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # ESCALADA FAZENDA ZUCULIN
+paginas:
+  capa:
+    conteudo: |-
+      # ESCALADA FAZENDA ZUCULIN
 
-        | ![Escalada Fazenda Zuculin](imagens/capa_p0.webp) |
-        | :--: |
-        | *Escalada Fazenda Zuculin* |
+      | ![Escalada Fazenda Zuculin](imagens/capa_p0.webp) |
+      | :--: |
+      | *Escalada Fazenda Zuculin* |
 
-        A Fazenda Zuculin é uma área particular. Algumas regras devem ser obedecidas.
+      A Fazenda Zuculin é uma área particular. Algumas regras devem ser obedecidas.
 
-        - Manter sempre as porteiras fechadas.
-        - Ao atravessar a porteira você deverá seguir a trilha até a área de escalada, não entre em outro local que não seja a área de escalada.
-        - Não estacione em frente a casa da sede para não obstruir a passagem.
-        - Você irá cruzar uma área de pastagem, não importune os animais.
-        - Quando chegar na área de escalada, andar apenas nas trilhas, respeite as demarcações.
-        - Algumas vias ainda estão com top de chapelete simples, portanto essas vias deveram ser desmontadas com técnicas especiais.
-        - Algumas vias foram recentemente conquistadas, cuidado com agarras soltas.
-        - LIXO É PRA SER JOGADO NO LIXO, LEVE SEU LIXO DE VOLTA. BITUCA DE CIGARRO, TAMPINHA DE GATORADE, LACRE DE BOLACHA TAMBÉM É LIXO. DEIXE APENAS MAGNÉSIO NA ROCHA.
-        - Caso queira equipar novas vias, entrar em contato com a AENMG para orientações.
+      - Manter sempre as porteiras fechadas.
+      - Ao atravessar a porteira você deverá seguir a trilha até a área de escalada, não entre em outro local que não seja a área de escalada.
+      - Não estacione em frente a casa da sede para não obstruir a passagem.
+      - Você irá cruzar uma área de pastagem, não importune os animais.
+      - Quando chegar na área de escalada, andar apenas nas trilhas, respeite as demarcações.
+      - Algumas vias ainda estão com top de chapelete simples, portanto essas vias deveram ser desmontadas com técnicas especiais.
+      - Algumas vias foram recentemente conquistadas, cuidado com agarras soltas.
+      - LIXO É PRA SER JOGADO NO LIXO, LEVE SEU LIXO DE VOLTA. BITUCA DE CIGARRO, TAMPINHA DE GATORADE, LACRE DE BOLACHA TAMBÉM É LIXO. DEIXE APENAS MAGNÉSIO NA ROCHA.
+      - Caso queira equipar novas vias, entrar em contato com a AENMG para orientações.
 
-        AENMG – Associação de Escaladores do Norte de Minas Gerais
-        Site: www.aenmg.com.br
-        E-mail: aenmg@hotmail.com
-- uid: AWSBKz21uEb40D
-  texto: Regras Importantes
-  destino:
-    secao_textual:
+      AENMG – Associação de Escaladores do Norte de Minas Gerais
+      Site: www.aenmg.com.br
+      E-mail: aenmg@hotmail.com
+  regras:
+  - uid: AWSBKz21uEb40D
+    titulo: Regras Importantes
+    conteudo:
       conteudo: |-
         # Regras Importantes
 
@@ -225,7 +222,7 @@ setores_ou_grupos:
         total_escaladas: 7
         total_esportivas: 7
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 27
   total_setores: 4
@@ -245,6 +242,54 @@ arquivos_externos:
   checksum_sha256: 725cd720e477705a80e2dc9ed5fbfd127ff5d24f6fdbf75daa56968ef0a026e4
 - caminho: imagens/setor_4_da_caverna_p0_i0.webp
   checksum_sha256: 22a36f1eb8e1500ef655f4140721a7add652dd4bf6da6962400c64692d0887f0
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # ESCALADA FAZENDA ZUCULIN
+
+        | ![Escalada Fazenda Zuculin](imagens/capa_p0.webp) |
+        | :--: |
+        | *Escalada Fazenda Zuculin* |
+
+        A Fazenda Zuculin é uma área particular. Algumas regras devem ser obedecidas.
+
+        - Manter sempre as porteiras fechadas.
+        - Ao atravessar a porteira você deverá seguir a trilha até a área de escalada, não entre em outro local que não seja a área de escalada.
+        - Não estacione em frente a casa da sede para não obstruir a passagem.
+        - Você irá cruzar uma área de pastagem, não importune os animais.
+        - Quando chegar na área de escalada, andar apenas nas trilhas, respeite as demarcações.
+        - Algumas vias ainda estão com top de chapelete simples, portanto essas vias deveram ser desmontadas com técnicas especiais.
+        - Algumas vias foram recentemente conquistadas, cuidado com agarras soltas.
+        - LIXO É PRA SER JOGADO NO LIXO, LEVE SEU LIXO DE VOLTA. BITUCA DE CIGARRO, TAMPINHA DE GATORADE, LACRE DE BOLACHA TAMBÉM É LIXO. DEIXE APENAS MAGNÉSIO NA ROCHA.
+        - Caso queira equipar novas vias, entrar em contato com a AENMG para orientações.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Site: www.aenmg.com.br
+        E-mail: aenmg@hotmail.com
+- texto: Regras Importantes
+  uid: AWSBKz21uEb40D
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Regras Importantes
+
+        A Fazenda Zuculin é uma área particular. Algumas regras devem ser obedecidas.
+
+        - Manter sempre as porteiras fechadas.
+        - Ao atravessar a porteira você deverá seguir a trilha até a área de escalada, não entre em outro local que não seja a área de escalada.
+        - Não estacione em frente a casa da sede para não obstruir a passagem.
+        - Você irá cruzar uma área de pastagem, não importune os animais.
+        - Quando chegar na área de escalada, andar apenas nas trilhas, respeite as demarcações.
+        - Algumas vias ainda estão com top de chapelete simples, portanto essas vias deveram ser desmontadas com técnicas especiais.
+        - Algumas vias foram recentemente conquistadas, cuidado com agarras soltas.
+        - LIXO É PRA SER JOGADO NO LIXO, LEVE SEU LIXO DE VOLTA. BITUCA DE CIGARRO, TAMPINHA DE GATORADE, LACRE DE BOLACHA TAMBÉM É LIXO. DEIXE APENAS MAGNÉSIO NA ROCHA.
+        - Caso queira equipar novas vias, entrar em contato com a AENMG para orientações.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Site: www.aenmg.com.br
+        E-mail: aenmg@hotmail.com
 picos:
 - nome: Fazenda Zuculin
   cidade: Montes Claros

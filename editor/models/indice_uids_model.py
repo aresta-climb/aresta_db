@@ -27,7 +27,7 @@ class TipoEntidadeUid(IntEnum):
     GRUPO = 1
     SETOR = 2
     ESCALADA = 3
-    BOTAO = 4
+    PAGINA = 4
 
 
 @dataclass(slots=True)
@@ -38,13 +38,14 @@ class RegistroUid:
     """
 
     uid: str  # NanoID Base62 de 14 caracteres (Chave Primária)
-    tipo_id: int  # 1: grupo, 2: setor, 3: escalada, 4: botao
+    tipo_id: int  # 1: grupo, 2: setor, 3: escalada, 4: pagina
     grupo_uid: str | None = None  # Preenchido se pertencer a um grupo
     nome_grupo: str | None = None  # Preenchido se pertencer ou for um grupo
     setor_uid: str | None = None  # Preenchido para setores e vias
     nome_setor: str | None = None  # Preenchido para setores e vias
     nome_escalada: str | None = None  # Preenchido APENAS para escaladas
-    texto_botao: str | None = None  # Preenchido APENAS para botões
+    titulo_pagina: str | None = None  # Preenchido APENAS para páginas de texto
+    secao_pagina: str | None = None  # Seção ('regras', 'explorar', 'comunidade') da página
     indice_enfiada: int | None = None  # Preenchido se for enfiada de via de múltiplas enfiadas
     escalada_pai_uid: str | None = None  # Preenchido se for enfiada, aponta para a escalada pai
 
@@ -70,8 +71,8 @@ class RegistroUid:
             if prefixo and nome:
                 return f"{prefixo} > {nome}"
             return nome or prefixo
-        elif self.tipo_id == TipoEntidadeUid.BOTAO:
-            return f"🔘 {self.texto_botao or 'Botão'}"
+        elif self.tipo_id == TipoEntidadeUid.PAGINA:
+            return f"📄 {self.titulo_pagina or 'Página'}"
         return ""
 
 
@@ -158,19 +159,21 @@ class IndiceUidsModel(QObject):
             self.indice_alterado.emit()
             return
 
-        # 1. Botões no Croqui
-        if hasattr(croqui, "botoes"):
-            for b in croqui.botoes:
-                b = _desembrulhar(b)
-                uid_b = getattr(b, "uid", "")
-                if uid_b:
-                    self._registros[uid_b] = RegistroUid(
-                        uid=uid_b,
-                        tipo_id=TipoEntidadeUid.BOTAO,
-                        texto_botao=getattr(b, "texto", ""),
-                    )
-                    self._obj_id_para_uid[id(b)] = uid_b
-                    self._uid_para_obj[uid_b] = b
+        # 1. Páginas estruturadas no Croqui
+        if hasattr(croqui, "paginas") and croqui.HasField("paginas"):
+            for secao_nome in ("regras", "explorar", "comunidade"):
+                for p in getattr(croqui.paginas, secao_nome, []):
+                    p = _desembrulhar(p)
+                    uid_p = getattr(p, "uid", "")
+                    if uid_p:
+                        self._registros[uid_p] = RegistroUid(
+                            uid=uid_p,
+                            tipo_id=TipoEntidadeUid.PAGINA,
+                            titulo_pagina=getattr(p, "titulo", ""),
+                            secao_pagina=secao_nome,
+                        )
+                        self._obj_id_para_uid[id(p)] = uid_p
+                        self._uid_para_obj[uid_p] = p
 
         # 2. Setores e grupos na raiz do Croqui
         self._carregar_setores_ou_grupos(croqui)
@@ -350,12 +353,12 @@ class IndiceUidsModel(QObject):
                 r.nome_grupo = novo_nome
         self.indice_alterado.emit()
 
-    def atualizar_texto_botao(self, botao_uid: str, novo_texto: str) -> None:
-        """Atualiza o texto descritivo do botão."""
-        reg = self.obter(botao_uid)
+    def atualizar_titulo_pagina(self, pagina_uid: str, novo_titulo: str) -> None:
+        """Atualiza o título descritivo da página de texto."""
+        reg = self.obter(pagina_uid)
         if not reg:
             return
-        reg.texto_botao = novo_texto
+        reg.titulo_pagina = novo_titulo
         self.indice_alterado.emit()
 
     def mover_setor(

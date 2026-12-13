@@ -14,12 +14,9 @@ caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - Autores do Croqui Original
 publicar_croqui: true
-botoes:
-- uid: ZVDkuWLhO7Il6d
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
+paginas:
+  capa:
+    caminho: capa.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -30,4 +27,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

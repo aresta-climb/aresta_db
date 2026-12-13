@@ -15,27 +15,32 @@ creditos:
 - ACEC-MG
 - Rupestre da Lapa Aventuras
 publicar_croqui: true
-botoes:
-- uid: bd8N6s3AVnvUzT
-  texto: Capa
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    conteudo: |-
+      # Guia de escaladas da Lapinha
+
+      Lagoa Santa - MG
+
+      | ![Mapa geral da Gruta da Lapinha](imagens/capa_p0_i0.webp) |
+      | :--: |
+      | *Mapa geral da Gruta da Lapinha* |
+
+      **Autores:** Daniel Ferreira Mariano e Eustáquio Macedo Melo Júnior
+
+      **Ano:** 2002
+  explorar:
+  - uid: iWOg4w8A2SEK6c
+    titulo: Sobre o Local
+    conteudo:
       conteudo: |-
-        # Guia de escaladas da Lapinha
+        A região de Lagoa Santa possui inúmeras paredes de rocha calcária propícias à escalada, destacando-se a Gruta da Lapinha como um dos principais pontos de escalada esportiva e móvel de Minas Gerais.
 
-        Lagoa Santa - MG
-
-        | ![Mapa geral da Gruta da Lapinha](imagens/capa_p0_i0.webp) |
-        | :--: |
-        | *Mapa geral da Gruta da Lapinha* |
-
-        **Autores:** Daniel Ferreira Mariano e Eustáquio Macedo Melo Júnior
-
-        **Ano:** 2002
-- uid: PR5VXagPRY4PKz
-  texto: Créditos
-  destino:
-    secao_textual:
+        **ATENÇÃO:** A Gruta da Lapinha está inserida em unidade de conservação (Parque Estadual do Sumidouro / Refúgio de Vida Silvestre). Respeite as normas do parque, não faça fogueiras, traga todo o seu lixo de volta e preserve a flora, a fauna e os sítios arqueológicos e espeleológicos.
+  comunidade:
+  - uid: PR5VXagPRY4PKz
+    titulo: Créditos
+    conteudo:
       conteudo: |-
         # Créditos
 
@@ -78,14 +83,6 @@ botoes:
         Em conformidade com a Portaria IEF nº 72/2023, protocolos operacionais do Parque Estadual do Sumidouro (PESU) e autorização dos conquistadores.
 
         > Escale com segurança, respeite o local e traga seu lixo de volta para casa.
-- uid: iWOg4w8A2SEK6c
-  texto: Sobre o Local
-  destino:
-    secao_textual:
-      conteudo: |-
-        A região de Lagoa Santa possui inúmeras paredes de rocha calcária propícias à escalada, destacando-se a Gruta da Lapinha como um dos principais pontos de escalada esportiva e móvel de Minas Gerais.
-
-        **ATENÇÃO:** A Gruta da Lapinha está inserida em unidade de conservação (Parque Estadual do Sumidouro / Refúgio de Vida Silvestre). Respeite as normas do parque, não faça fogueiras, traga todo o seu lixo de volta e preserve a flora, a fauna e os sítios arqueológicos e espeleológicos.
 mapas_gerais:
   conteudo:
     mapas:
@@ -7030,7 +7027,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 116
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 132
   total_setores: 10
@@ -7068,6 +7065,76 @@ arquivos_externos:
   checksum_sha256: dae4e2f505b7bbe2ffaef21956a5551a432332d105d5018452e14fa5cd453747
 - caminho: imagens/setor_mapa_9_p0_i0.webp
   checksum_sha256: e9f415800c4e7311d2d7da6fbd76eafafba99ec58c1c3453a7131eaee20d5cae
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Guia de escaladas da Lapinha
+
+        Lagoa Santa - MG
+
+        | ![Mapa geral da Gruta da Lapinha](imagens/capa_p0_i0.webp) |
+        | :--: |
+        | *Mapa geral da Gruta da Lapinha* |
+
+        **Autores:** Daniel Ferreira Mariano e Eustáquio Macedo Melo Júnior
+
+        **Ano:** 2002
+- texto: Sobre o Local
+  uid: iWOg4w8A2SEK6c
+  destino:
+    secao_textual:
+      conteudo: |-
+        A região de Lagoa Santa possui inúmeras paredes de rocha calcária propícias à escalada, destacando-se a Gruta da Lapinha como um dos principais pontos de escalada esportiva e móvel de Minas Gerais.
+
+        **ATENÇÃO:** A Gruta da Lapinha está inserida em unidade de conservação (Parque Estadual do Sumidouro / Refúgio de Vida Silvestre). Respeite as normas do parque, não faça fogueiras, traga todo o seu lixo de volta e preserve a flora, a fauna e os sítios arqueológicos e espeleológicos.
+- texto: Créditos
+  uid: PR5VXagPRY4PKz
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Créditos
+
+        Este guia é de autoria de:
+
+        - **Daniel Ferreira Mariano**
+        - **Eustáquio Macedo Melo Júnior**
+
+        **Ano:** 2002
+
+        **Disponível em:** [www.rumos.net.br](http://www.rumos.net.br)
+
+        | ![Logo Rumos Navegação em Montanhas](imagens/creditos_p0_i3.webp) |
+        | :--: |
+        | *Logo Rumos Navegação em Montanhas* |
+
+        | ![Logo AltaMontanha.com](imagens/creditos_p0_i1.webp) |
+        | :--: |
+        | *Logo AltaMontanha.com* |
+
+        | ![Logo Loja AltaMontanha.com](imagens/creditos_p0_i2.webp) |
+        | :--: |
+        | *Logo Loja AltaMontanha.com* |
+
+        | ![Logo FEMEMG - Federação de Montanhismo e Escalada de Minas Gerais](imagens/creditos_p0_i0.webp) |
+        | :--: |
+        | *Logo FEMEMG - Federação de Montanhismo e Escalada de Minas Gerais* |
+
+        ## Revitalização e Manutenções (2026+)
+
+        Inspeções técnicas e manutenções coordenadas e executadas por:
+
+        - **ACEC-MG** (Associação Cultural e Esportiva do Carste de Minas Gerais)
+        - **Rupestre da Lapa Aventuras**
+
+        **Grupo de Trabalho de Escalada da Lapinha (GTEL):** Helon Brazil, André Portugal, Renato Utsch, Warleson Campos, William Cruz, Denise Brazil, Gi Reis e Manassés.
+
+        Para o detalhamento técnico completo das vistorias, intervenções realizadas por via e controle de doações de proteções, consulte o [Relatório Consolidado de Inspeções e Manutenções da Gruta da Lapinha](https://docs.google.com/document/d/1MDqztuc2f4zKHfUeX_xBjNso7Izohre6s53erApKYZY/edit).
+
+        Em conformidade com a Portaria IEF nº 72/2023, protocolos operacionais do Parque Estadual do Sumidouro (PESU) e autorização dos conquistadores.
+
+        > Escale com segurança, respeite o local e traga seu lixo de volta para casa.
 descricao: Guia de escalada da Gruta da Lapinha em Lagoa Santa, MG.
 picos:
 - nome: Gruta da Lapinha

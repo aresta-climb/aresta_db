@@ -13,11 +13,11 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9
 caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
-botoes:
-- uid: c16CAmwxAytnR5
-  texto: Avisos e Regras
-  destino:
-    secao_textual:
+paginas:
+  regras:
+  - uid: c16CAmwxAytnR5
+    titulo: Avisos e Regras
+    conteudo:
       conteudo: |-
         ## Avisos Importantes
 
@@ -55,10 +55,10 @@ botoes:
         - Para necessidades fisiológicas, procure local afastado das bases das vias, trilhas e água. Enterre os excrementos e leve embora o papel higiênico usado;
         - Seja educado com todos;
         - Para a conquista de vias, consulte os escaladores locais (contatos acima) e respeite as orientações dos mais experientes. A segurança de todos deve sempre estar em primeiro lugar!
-- uid: mTtZJjq7WnqGNZ
-  texto: Como Chegar
-  destino:
-    secao_textual:
+  explorar:
+  - uid: mTtZJjq7WnqGNZ
+    titulo: Como Chegar
+    conteudo:
       conteudo: |-
         ## Como Chegar ao Pico Atlântida
 
@@ -3440,7 +3440,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 52
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 50
   total_setores: 4
@@ -3482,6 +3482,74 @@ arquivos_externos:
   checksum_sha256: 5e50ca673395a4039cf88cd6cd46a57b8dbc2e899bebff356fe2e09d0298b876
 - caminho: imagens/thumbnail.webp
   checksum_sha256: afdc1d8d2ee7b0ef8a0359e2d203033a3c5f32611936d39ffd28d1a09d006d45
+botoes:
+- texto: Avisos e Regras
+  uid: c16CAmwxAytnR5
+  destino:
+    secao_textual:
+      conteudo: |-
+        ## Avisos Importantes
+
+        O setor está localizado em **propriedade privada**. Siga as regras para evitar acidentes e/ou proibição do acesso.
+
+        Para acessá-lo, entre em contato com os escaladores locais e comunique-os sempre que retornar:
+
+        - **Eduardo (Chodó):** (31) 97153-3742
+        - **Wlisses:** (64) 99336-3222
+        - **Joel:** (64) 99271-9457
+
+        **Horário de permanência:** 07h às 18h.
+
+        **Termo de Responsabilidade:** Na primeira visita, assine o Termo de Responsabilidade (caderno no setor).
+
+        ### Apoie a Manutenção do Setor
+
+        O setor vem sendo desenvolvido com o trabalho voluntário e doações de escaladores da região. Deseja também contribuir?
+
+        - **Chave PIX:** `(31) 97153-3742` — Eduardo Antonio Ferreira
+
+        ---
+
+        ## Regras de Conduta — Atlântida (Caldas Novas-GO)
+
+        - Nesse local você é responsável por sua segurança e todos os seus atos;
+        - Só faça atividades dentro da sua capacidade;
+        - Certifique-se de que você e seu parceiro(a) dominam os conhecimentos adequados e seguros para a prática da escalada;
+        - Use capacete;
+        - Evite transitar próximo às bases das vias, dado o risco de quedas de pedras;
+        - Quando inevitável a permanência na base das vias, ainda que não esteja fazendo a segurança do escalador, esteja sempre de capacete;
+        - Mantenha-se nas trilhas já determinadas e se atente onde pisa;
+        - Respeite a fauna e flora local;
+        - Não leve nada do local, apenas o seu lixo;
+        - Para necessidades fisiológicas, procure local afastado das bases das vias, trilhas e água. Enterre os excrementos e leve embora o papel higiênico usado;
+        - Seja educado com todos;
+        - Para a conquista de vias, consulte os escaladores locais (contatos acima) e respeite as orientações dos mais experientes. A segurança de todos deve sempre estar em primeiro lugar!
+- texto: Como Chegar
+  uid: mTtZJjq7WnqGNZ
+  destino:
+    secao_textual:
+      conteudo: |-
+        ## Como Chegar ao Pico Atlântida
+
+        O pico **Atlântida** está localizado em **propriedade privada** no município de **Caldas Novas (GO)**, próximo ao **Rio Corumbá**, à **Represa de Corumbá** e ao **Mirante (Descanso do Alan)**, no eixo rodoviário entre **Caldas Novas** e **Ipameri**.
+
+        - **Localização no Google Maps:** [Atlântida Pico de Escalada](https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9) (`-17.7097617, -48.4926283`)
+
+        ### Mapa de Localização (Região da Represa de Corumbá)
+
+        | ![Localização do Pico Atlântida entre Caldas Novas e Ipameri](imagens/mapas_gerais_p0_i1.webp) |
+        | :--: |
+        | *Localização do Pico Atlântida entre Caldas Novas e Ipameri* |
+
+        ### Trajeto de Acesso a partir da Estrada
+
+        | ![Croqui aéreo da trilha de acesso ao setor](imagens/mapas_gerais_p0_i0.webp) |
+        | :--: |
+        | *Croqui aéreo da trilha de acesso ao setor* |
+
+        ### Regras Obrigatórias de Acesso
+
+        Para acessar o setor, é obrigatório entrar em contato previamente com os escaladores locais (e avisar sempre que retornar), respeitar o horário de permanência das **07h às 18h** e assinar o **Termo de Responsabilidade** no caderno disponível no setor na primeira visita. Consulte o botão **Avisos e Regras** para os telefones de contato, normas de conduta e chave PIX para manutenção.
 descricao: Pico de escalada esportiva e tradicional localizado em propriedade privada
   em Caldas Novas (GO), às margens da Represa de Corumbá. Conta com 50 vias distribuídas
   nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a e

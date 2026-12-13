@@ -869,7 +869,7 @@ def test_croqui_controller_alterar_campo_substituicao_declarativa_repeated(qapp)
     controller = CroquiController(model, undo_stack)
 
     # 1. Substituição de lista vazia por lista vazia não empilha comando
-    controller.alterar_campo(croqui, campo_nome="botoes", valor_novo=[])
+    controller.alterar_campo(croqui, campo_nome="patrocinadores", valor_novo=[])
     assert undo_stack.count() == 0
 
     # 2. Substituição de lista repeated primitiva (creditos)

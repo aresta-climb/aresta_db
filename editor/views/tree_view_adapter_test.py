@@ -3,7 +3,7 @@
 
 from PySide6.QtCore import QModelIndex, Qt
 
-from aresta_api.proto.generated.croqui_pb2 import Botao, Croqui
+from aresta_api.proto.generated.croqui_pb2 import Croqui, PaginaTexto
 from editor.views.tree_view_adapter import ProtobufTreeViewAdapter
 
 
@@ -25,16 +25,25 @@ def test_protobuf_tree_model_empty():
     assert model.rowCount(root_index) == 1
     croqui_index = model.index(0, 0, root_index)
 
-    # Mesmo com coleções vazias, o nó Croqui deve conter expandos elegíveis (Botões e Setores ou grupos)
+    # Mesmo com coleções vazias, o nó Croqui deve conter "Páginas do Croqui" e "Setores ou grupos"
     assert model.rowCount(croqui_index) == 2
 
-    nomes_expandos = [
+    nomes_filhos = [
         model.data(model.index(r, 0, croqui_index), Qt.ItemDataRole.DisplayRole)
         for r in range(model.rowCount(croqui_index))
     ]
-    assert "Picos" not in nomes_expandos
-    assert "Botões" in nomes_expandos
-    assert "Setores ou grupos" in nomes_expandos
+    assert "Picos" not in nomes_filhos
+    assert "Botões" not in nomes_filhos
+    assert "Páginas do Croqui" in nomes_filhos
+    assert "Setores ou grupos" in nomes_filhos
+
+    # Sob "Páginas do Croqui" devem existir os 3 expandos: Regras, Explorar e Comunidade
+    paginas_idx = _obter_expando(model, croqui_index, "Páginas do Croqui")
+    assert paginas_idx.isValid()
+    assert [
+        model.data(model.index(r, 0, paginas_idx), Qt.ItemDataRole.DisplayRole)
+        for r in range(model.rowCount(paginas_idx))
+    ] == ["Regras", "Explorar", "Comunidade"]
 
     # O expando Setores ou grupos vazio deve conter exatamente 1 nó virtual de adição
     expando_sg_idx = _obter_expando(model, croqui_index, "Setores ou grupos")
@@ -81,10 +90,9 @@ def test_protobuf_tree_model_root_categories():
     sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor Grande"
 
-    botao = croqui.botoes.add()
-    botao.texto = "Como chegar"
-    arq_md = botao.destino.secao_textual
-    arq_md.caminho = "como_chegar.md"
+    pagina = croqui.paginas.explorar.add()
+    pagina.titulo = "Como chegar"
+    pagina.conteudo.caminho = "como_chegar.md"
 
     model = ProtobufTreeViewAdapter(croqui)
     root_index = QModelIndex()
@@ -93,13 +101,13 @@ def test_protobuf_tree_model_root_categories():
     assert model.rowCount(root_index) == 1
     croqui_index = model.index(0, 0, root_index)
 
-    # O nó Croqui deve conter 2 expandos: "Botões" e "Setores ou grupos"
+    # O nó Croqui deve conter 2 filhos: "Páginas do Croqui" e "Setores ou grupos"
     assert model.rowCount(croqui_index) == 2
 
-    expando_botoes = _obter_expando(model, croqui_index, "Botões")
+    no_paginas = _obter_expando(model, croqui_index, "Páginas do Croqui")
     expando_sg = _obter_expando(model, croqui_index, "Setores ou grupos")
 
-    assert expando_botoes.isValid()
+    assert no_paginas.isValid()
     assert expando_sg.isValid()
 
     # Sob o expando setores_ou_grupos deve ter "Setor Grande" + o nó virtual de adição
@@ -110,10 +118,14 @@ def test_protobuf_tree_model_root_categories():
     no_virtual_sg = model.index(1, 0, expando_sg)
     assert no_virtual_sg.internalPointer().eh_no_adicao is True
 
-    # Sob o expando botoes deve ter o botao "Como chegar" + nó virtual
-    assert model.rowCount(expando_botoes) == 2
-    botao_node = model.index(0, 0, expando_botoes)
-    assert model.data(botao_node, Qt.ItemDataRole.DisplayRole) == "Como chegar"
+    # Sob Páginas do Croqui -> Explorar deve ter a página "Como chegar" + nó virtual
+    expando_explorar = _obter_expando(model, no_paginas, "Explorar")
+    assert expando_explorar.isValid()
+    assert model.rowCount(expando_explorar) == 2
+    pagina_node = model.index(0, 0, expando_explorar)
+    assert model.data(pagina_node, Qt.ItemDataRole.DisplayRole) == "Como chegar"
+    # ArquivoMarkdown é editado inline: PaginaTexto não deve gerar nó filho redundante
+    assert model.rowCount(pagina_node) == 0
 
 
 def test_protobuf_tree_model_nested_transparency():
@@ -203,27 +215,25 @@ def test_protobuf_tree_model_arquivo_markdown_titulo():
     croqui = Croqui()
 
     # 1. Com conteudo contendo H1
-    bot1 = croqui.botoes.add()
-    bot1.texto = "Título Bacana"
-    arq_md_1 = bot1.destino.secao_textual
-    arq_md_1.conteudo = "# Título Bacana\nEste é o corpo do texto"
+    pag1 = croqui.paginas.explorar.add()
+    pag1.titulo = "Título Bacana"
+    pag1.conteudo.conteudo = "# Título Bacana\nEste é o corpo do texto"
 
     # 2. Com conteudo sem H1
-    bot2 = croqui.botoes.add()
-    bot2.texto = "Conteúdo Markdown"
-    arq_md_2 = bot2.destino.secao_textual
-    arq_md_2.conteudo = "Este é um texto sem título H1"
+    pag2 = croqui.paginas.explorar.add()
+    pag2.titulo = "Conteúdo Markdown"
+    pag2.conteudo.conteudo = "Este é um texto sem título H1"
 
     # 3. Com caminho
-    bot3 = croqui.botoes.add()
-    bot3.texto = "Recomendacoes e regras"
-    arq_md_3 = bot3.destino.secao_textual
-    arq_md_3.caminho = "recomendacoes_e_regras.md"
+    pag3 = croqui.paginas.explorar.add()
+    pag3.titulo = "Recomendacoes e regras"
+    pag3.conteudo.caminho = "recomendacoes_e_regras.md"
 
     model = ProtobufTreeViewAdapter(croqui)
     root_index = QModelIndex()
     croqui_index = model.index(0, 0, root_index)
-    expando_md = _obter_expando(model, croqui_index, "Botões")
+    paginas_idx = _obter_expando(model, croqui_index, "Páginas do Croqui")
+    expando_md = _obter_expando(model, paginas_idx, "Explorar")
 
     node_1 = model.index(0, 0, expando_md)
     node_2 = model.index(1, 0, expando_md)
@@ -270,17 +280,17 @@ def test_protobuf_tree_model_oneof_invisible():
 
 
 def test_no_virtual_nome_usa_espacos_em_vez_de_camel_case():
-    """O nome do no virtual de adicao deve separar CamelCase com espacos."""
+    """O nome do no virtual de adicao deve usar o rótulo amigável da mensagem."""
     croqui = Croqui()
-    bot = croqui.botoes.add()
-    bot.texto = "Introdução"
-    arq = bot.destino.secao_textual
-    arq.caminho = "intro.md"
+    pag = croqui.paginas.explorar.add()
+    pag.titulo = "Introdução"
+    pag.conteudo.caminho = "intro.md"
 
     model = ProtobufTreeViewAdapter(croqui)
     root_index = QModelIndex()
     croqui_index = model.index(0, 0, root_index)
-    expando_md = _obter_expando(model, croqui_index, "Botões")
+    paginas_idx = _obter_expando(model, croqui_index, "Páginas do Croqui")
+    expando_md = _obter_expando(model, paginas_idx, "Explorar")
 
     total_filhos = model.rowCount(expando_md)
     no_virtual_idx = model.index(total_filhos - 1, 0, expando_md)
@@ -288,8 +298,7 @@ def test_no_virtual_nome_usa_espacos_em_vez_de_camel_case():
     assert no_virtual.eh_no_adicao is True
 
     texto = model.data(no_virtual_idx, Qt.ItemDataRole.DisplayRole)
-    assert texto is not None
-    assert "Botão" in texto or "Botao" in texto or "Arquivo" in texto or "Markdown" in texto
+    assert texto == "+ Adicionar Página"
 
 
 def test_no_virtual_fonte_em_italico():
@@ -358,54 +367,55 @@ def test_oneof_conteudo_arquivo_markdown_retorna_wrapper():
 
 def test_protobuf_tree_model_reactive_updates():
     croqui = Croqui()
-    botao = croqui.botoes.add(texto="Botão A")
+    pagina = croqui.paginas.explorar.add(titulo="Página A")
 
     model = ProtobufTreeViewAdapter(croqui)
     root_idx = QModelIndex()
     croqui_idx = model.index(0, 0, root_idx)
-    botoes_exp_idx = _obter_expando(model, croqui_idx, "Botões")
+    paginas_idx = _obter_expando(model, croqui_idx, "Páginas do Croqui")
+    explorar_exp_idx = _obter_expando(model, paginas_idx, "Explorar")
 
-    # Garante que os filhos botoes estão populados na árvore
-    model.rowCount(botoes_exp_idx)
+    # Garante que os filhos de explorar estão populados na árvore
+    model.rowCount(explorar_exp_idx)
 
-    # 1. Teste _on_campo_alterado (renomeia Botão A)
+    # 1. Teste _on_campo_alterado (renomeia Página A)
     sinais = []
     model.dataChanged.connect(lambda top, bottom, roles=None: sinais.append((top, bottom)))
 
-    botao.texto = "Botão Alterado"
-    model._on_campo_alterado(id(botao), "texto", "Botão Alterado")
+    pagina.titulo = "Página Alterada"
+    model._on_campo_alterado(id(pagina), "titulo", "Página Alterada")
 
     assert len(sinais) == 1
-    botao_node_idx = model.index(0, 0, botoes_exp_idx)
-    assert sinais[0][0] == botao_node_idx
-    assert model.data(botao_node_idx) == "Botão Alterado"
+    pagina_node_idx = model.index(0, 0, explorar_exp_idx)
+    assert sinais[0][0] == pagina_node_idx
+    assert model.data(pagina_node_idx) == "Página Alterada"
 
-    # 2. Teste _on_item_adicionado (insere um botão no indice 0)
-    botao_novo = Botao(texto="Botão Novo")
-    croqui.botoes.insert(0, botao_novo)
+    # 2. Teste _on_item_adicionado (insere uma página no indice 0)
+    pagina_nova = PaginaTexto(titulo="Página Nova")
+    croqui.paginas.explorar.insert(0, pagina_nova)
 
     insercoes = []
     model.rowsInserted.connect(lambda parent, start, end: insercoes.append((parent, start, end)))
 
-    model._on_item_adicionado(id(croqui), "botoes", 0)
+    model._on_item_adicionado(id(croqui.paginas), "explorar", 0)
 
     assert len(insercoes) == 1
-    assert insercoes[0] == (botoes_exp_idx, 0, 0)
+    assert insercoes[0] == (explorar_exp_idx, 0, 0)
 
-    # Verifica que o Botão Novo está no índice 0 e o Botão Alterado foi para o índice 1
-    assert model.data(model.index(0, 0, botoes_exp_idx)) == "Botão Novo"
-    assert model.data(model.index(1, 0, botoes_exp_idx)) == "Botão Alterado"
+    # Verifica que a Página Nova está no índice 0 e a Página Alterada foi para o índice 1
+    assert model.data(model.index(0, 0, explorar_exp_idx)) == "Página Nova"
+    assert model.data(model.index(1, 0, explorar_exp_idx)) == "Página Alterada"
 
     # 3. Teste _on_item_removido
     remocoes = []
     model.rowsRemoved.connect(lambda parent, start, end: remocoes.append((parent, start, end)))
 
-    croqui.botoes.pop(0)
-    model._on_item_removido(id(croqui), "botoes", 0)
+    croqui.paginas.explorar.pop(0)
+    model._on_item_removido(id(croqui.paginas), "explorar", 0)
 
     assert len(remocoes) == 1
-    assert remocoes[0] == (botoes_exp_idx, 0, 0)
-    assert model.data(model.index(0, 0, botoes_exp_idx)) == "Botão Alterado"
+    assert remocoes[0] == (explorar_exp_idx, 0, 0)
+    assert model.data(model.index(0, 0, explorar_exp_idx)) == "Página Alterada"
 
 
 def test_protobuf_tree_model_oneof_generico():
@@ -458,28 +468,28 @@ def test_tree_view_adapter_on_item_adicionado_resolve_transparency(qapp):
 
 def test_tree_view_adapter_on_item_movido(qapp):
     croqui = Croqui()
-    b1 = croqui.botoes.add(texto="A")
-    b2 = croqui.botoes.add(texto="B")
-    b3 = croqui.botoes.add(texto="C")
-    assert (b1.texto, b2.texto, b3.texto) == ("A", "B", "C")
+    p1 = croqui.paginas.explorar.add(titulo="A")
+    p2 = croqui.paginas.explorar.add(titulo="B")
+    p3 = croqui.paginas.explorar.add(titulo="C")
+    assert (p1.titulo, p2.titulo, p3.titulo) == ("A", "B", "C")
 
     adapter = ProtobufTreeViewAdapter(croqui)
 
     root_idx = QModelIndex()
     croqui_idx = adapter.index(0, 0, root_idx)
-
-    botoes_idx = _obter_expando(adapter, croqui_idx, "Botões")
-    assert botoes_idx.isValid()
-    adapter.rowCount(botoes_idx)
-    botoes_node = botoes_idx.internalPointer()
+    paginas_idx = _obter_expando(adapter, croqui_idx, "Páginas do Croqui")
+    explorar_idx = _obter_expando(adapter, paginas_idx, "Explorar")
+    assert explorar_idx.isValid()
+    adapter.rowCount(explorar_idx)
+    explorar_node = explorar_idx.internalPointer()
 
     # Move 0 para 2
-    b = croqui.botoes.pop(0)
-    croqui.botoes.insert(2, b)
-    adapter._on_item_movido(id(croqui), "botoes", 0, 2)
+    p = croqui.paginas.explorar.pop(0)
+    croqui.paginas.explorar.insert(2, p)
+    adapter._on_item_movido(id(croqui.paginas), "explorar", 0, 2)
 
     assert [
-        c.message.texto for c in botoes_node.children if hasattr(c, "message") and c.message
+        c.message.titulo for c in explorar_node.children if hasattr(c, "message") and c.message
     ] == [
         "B",
         "C",
@@ -487,7 +497,7 @@ def test_tree_view_adapter_on_item_movido(qapp):
     ]
     assert [
         c.index_in_repeated
-        for c in botoes_node.children
+        for c in explorar_node.children
         if hasattr(c, "index_in_repeated") and c.index_in_repeated is not None
     ] == [0, 1, 2]
 

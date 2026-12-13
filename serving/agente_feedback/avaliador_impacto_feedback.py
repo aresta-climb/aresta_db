@@ -36,7 +36,7 @@ def avaliar_impacto_alteracao_feedback(
     Compara os estados compilados antes e depois da sessão Headless e sinaliza
     `eh_mudanca_maior=True` caso ocorra:
     1. Alteração de `id` do croqui ou `publicar_croqui`;
-    2. Exclusão líquida de qualquer entidade (`Grupo`, `Setor`, `Escalada`, `Mapa` ou `Botao`);
+    2. Exclusão líquida de qualquer entidade (`Grupo`, `Setor`, `Escalada`, `Mapa` ou `PaginaTexto`);
     3. Adição de mais de `LIMITE_SETORES_ADICIONADOS_AUTO` setor(es);
     4. Adição ou modificação acumulada de mais de `LIMITE_ESCALADAS_ALTERADAS_OU_ADICIONADAS_AUTO` escaladas.
     """
@@ -53,12 +53,24 @@ def avaliar_impacto_alteracao_feedback(
             f"{bool(croqui_base.publicar_croqui)} -> {bool(croqui_novo.publicar_croqui)}."
         )
 
-    uids_botoes_base = {str(b.uid) for b in croqui_base.botoes if b.uid}
-    uids_botoes_novo = {str(b.uid) for b in croqui_novo.botoes if b.uid}
-    botoes_removidos = sorted(uids_botoes_base - uids_botoes_novo)
-    if botoes_removidos:
+    def _uids_paginas(croqui_msg: croqui_pb2.Croqui) -> set[str]:
+        if not croqui_msg.HasField("paginas"):
+            return set()
+        uids: set[str] = set()
+        for secao in (
+            croqui_msg.paginas.regras,
+            croqui_msg.paginas.explorar,
+            croqui_msg.paginas.comunidade,
+        ):
+            for pag in secao:
+                if pag.uid:
+                    uids.add(str(pag.uid))
+        return uids
+
+    paginas_removidas = sorted(_uids_paginas(croqui_base) - _uids_paginas(croqui_novo))
+    if paginas_removidas:
         motivos.append(
-            f"Exclusão líquida de botão(ões) de navegação (UIDs: {', '.join(botoes_removidos)})."
+            f"Exclusão líquida de página(s) do croqui (UIDs: {', '.join(paginas_removidas)})."
         )
 
     if croqui_base.id == croqui_novo.id:

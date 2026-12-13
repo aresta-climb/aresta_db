@@ -294,23 +294,25 @@ def extrair_dados_croqui_para_catalogo(
 
     registros: list[LinhaCatalogoAresta] = []
 
-    # 1. Extração de Botões do croqui
-    for botao in getattr(croqui, "botoes", []):
-        b_uid = getattr(botao, "uid", "").strip()
-        if not b_uid:
-            continue
-        registros.append(
-            {
-                "uid": b_uid,
-                "tipo": "botao",
-                "croqui_uid": croqui_uid,
-                "nome": getattr(botao, "texto", "").strip(),
-                "escalada_grau": None,
-                "escalada_tipo": None,
-                "setor_uid": None,
-                "grupo_uid": None,
-            }
-        )
+    # 1. Extração de Páginas do croqui (indexadas com tipo="botao" para compatibilidade de deep links)
+    if croqui.HasField("paginas"):
+        for secao_nome in ("regras", "explorar", "comunidade"):
+            for pagina in getattr(croqui.paginas, secao_nome, []):
+                p_uid = getattr(pagina, "uid", "").strip()
+                if not p_uid:
+                    continue
+                registros.append(
+                    {
+                        "uid": p_uid,
+                        "tipo": "botao",
+                        "croqui_uid": croqui_uid,
+                        "nome": getattr(pagina, "titulo", "").strip(),
+                        "escalada_grau": None,
+                        "escalada_tipo": None,
+                        "setor_uid": None,
+                        "grupo_uid": None,
+                    }
+                )
 
     def _processar_setor(setor_arq: Any, grupo_uid: str | None) -> None:
         if not setor_arq.HasField("conteudo"):

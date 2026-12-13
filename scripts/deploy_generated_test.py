@@ -765,16 +765,11 @@ class DeployGeneratedTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             croqui_dir = Path(tmp_dir)
             compiled_data = {
-                "botoes": [
-                    {
-                        "texto": "Capa",
-                        "destino": {
-                            "secao_textual": {
-                                "conteudo": "# Capa\n\n![Foto da Pedra](imagens/pedra_inexistente.webp)\n"
-                            }
-                        },
+                "paginas": {
+                    "capa": {
+                        "conteudo": "# Capa\n\n![Foto da Pedra](imagens/pedra_inexistente.webp)\n"
                     }
-                ]
+                }
             }
             captured_output = StringIO()
             sys.stdout = captured_output
@@ -1520,13 +1515,15 @@ class DeployGeneratedTest(unittest.TestCase):
                 "estado": "MG",
                 "ultima_migracao": obter_ultima_versao_migracao(),
                 "publicar_croqui": True,
-                "botoes": [
-                    {
-                        "uid": gerar_uid(),
-                        "texto": "Sobre",
-                        "destino": {"secao_textual": {"caminho": "secao_sobre.md"}},
-                    }
-                ],
+                "paginas": {
+                    "explorar": [
+                        {
+                            "uid": gerar_uid(),
+                            "titulo": "Sobre",
+                            "conteudo": {"caminho": "secao_sobre.md"},
+                        }
+                    ]
+                },
                 "setores_ou_grupos": [{"setor": {"caminho": "setor_ram.md"}}],
             }
             cache_md = {

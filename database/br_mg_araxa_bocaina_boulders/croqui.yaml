@@ -13,22 +13,19 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
 caminho_thumbnail: imagens/capa_p0.webp
 publicar_croqui: true
-botoes:
-- uid: jipETxRq7lw3JK
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: V5bQX9wsAGCEVP
-  texto: Patrocinadores
-  destino:
-    secao_textual:
-      caminho: patrocinadores.md
-- uid: 6yo0LWv0gVeMFC
-  texto: Introdução
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  explorar:
+  - uid: 6yo0LWv0gVeMFC
+    titulo: Introdução
+    conteudo:
       caminho: introducao.md
+  comunidade:
+  - uid: V5bQX9wsAGCEVP
+    titulo: Patrocinadores
+    conteudo:
+      caminho: patrocinadores.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -61,4 +58,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

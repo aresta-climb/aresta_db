@@ -8,35 +8,31 @@ estado: MG
 caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Bruno Matta (Kbeça)
-botoes:
-- uid: fuS5tRYSn7nHMS
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: 5TRykzQ8XG8LU8
-  texto: Agradecimentos
-  destino:
-    secao_textual:
-      caminho: agradecimentos.md
-- uid: ol9dU8La9F6Bo7
-  texto: Orientações aos Escaladores
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: ol9dU8La9F6Bo7
+    titulo: Orientações aos Escaladores
+    conteudo:
       caminho: orientacoes_aos_escaladores.md
-- uid: Qd1JNW6aH0R2Na
-  texto: Localização & Acesso
-  destino:
-    secao_textual:
+  explorar:
+  - uid: Qd1JNW6aH0R2Na
+    titulo: Localização & Acesso
+    conteudo:
       caminho: estacionamento_e_acesso.md
-- uid: SQPqMKcqQz34R7
-  texto: Créditos
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 5TRykzQ8XG8LU8
+    titulo: Agradecimentos
+    conteudo:
+      caminho: agradecimentos.md
+  - uid: SQPqMKcqQz34R7
+    titulo: Créditos
+    conteudo:
       caminho: creditos.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
 - setor:
     caminho: setor_principal.md
-ultima_migracao: 7
+ultima_migracao: 8

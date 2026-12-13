@@ -354,7 +354,8 @@ def test_gestao_croquis_poda_sessao_zumbi_quando_servidor_rede_ativo(qapp, tmp_p
 def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
     """
     Valida aresta_particionar_pdf_croqui extraindo sub-PDFs e imagens WebP via repartir_pdf,
-    pré-alocando Botao, Setor, Grupo e ColecaoDeMapas com UIDs NanoID e preservando-os ao reexecutar.
+    pré-alocando PaginaTexto em PaginasCroqui, Setor, Grupo e ColecaoDeMapas com UIDs NanoID
+    e preservando-os ao reexecutar.
     """
     import pymupdf
     from PIL import Image
@@ -388,6 +389,8 @@ def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
 
     partes_arg = {
         "00_introducao": [0],
+        "00_regras_conduta": [0],
+        "00_creditos_comunidade": [0],
         "01_setor_principal": [1],
         "02_grupo_leste": [2],
         "03_mapas_gerais": [3],
@@ -407,17 +410,23 @@ def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
     )
     assert res1["status"] == "ok"
     proc1 = res1["partes_processadas"]
-    assert proc1["00_introducao"]["tipo"] == "botao"
+    assert proc1["00_introducao"]["tipo"] == "pagina_explorar"
+    assert proc1["00_regras_conduta"]["tipo"] == "pagina_regras"
+    assert proc1["00_creditos_comunidade"]["tipo"] == "pagina_comunidade"
     assert proc1["01_setor_principal"]["tipo"] == "setor"
     assert proc1["02_grupo_leste"]["tipo"] == "grupo"
     assert proc1["03_mapas_gerais"]["tipo"] == "mapas_gerais"
     assert len(proc1["01_setor_principal"]["imagens_extraidas"]) == 1
 
-    uid_botao_1 = proc1["00_introducao"]["uid"]
+    uid_explorar_1 = proc1["00_introducao"]["uid"]
+    uid_regras_1 = proc1["00_regras_conduta"]["uid"]
+    uid_comunidade_1 = proc1["00_creditos_comunidade"]["uid"]
     uid_setor_1 = proc1["01_setor_principal"]["uid"]
     uid_grupo_1 = proc1["02_grupo_leste"]["uid"]
     uid_mapas_1 = proc1["03_mapas_gerais"]["uid"]
-    assert all([uid_botao_1, uid_setor_1, uid_grupo_1, uid_mapas_1])
+    assert all(
+        [uid_explorar_1, uid_regras_1, uid_comunidade_1, uid_setor_1, uid_grupo_1, uid_mapas_1]
+    )
 
     # Reexecutar aresta_particionar_pdf_croqui (fluxo de atualização) deve preservar os mesmos UIDs!
     res2 = _chamar(
@@ -429,12 +438,17 @@ def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
         },
     )
     proc2 = res2["partes_processadas"]
-    assert proc2["00_introducao"]["uid"] == uid_botao_1
+    assert proc2["00_introducao"]["uid"] == uid_explorar_1
+    assert proc2["00_regras_conduta"]["uid"] == uid_regras_1
+    assert proc2["00_creditos_comunidade"]["uid"] == uid_comunidade_1
     assert proc2["01_setor_principal"]["uid"] == uid_setor_1
     assert proc2["02_grupo_leste"]["uid"] == uid_grupo_1
     assert proc2["03_mapas_gerais"]["uid"] == uid_mapas_1
     assert uid_mapas_1 == "mapas_gerais.conteudo"
-    assert len(model.obter_croqui_readonly().botoes) == 1
+    paginas_raiz = model.obter_croqui_readonly().paginas
+    assert len(paginas_raiz.explorar) == 1
+    assert len(paginas_raiz.regras) == 1
+    assert len(paginas_raiz.comunidade) == 1
     assert len(model.obter_croqui_readonly().setores_ou_grupos) == 2
 
 

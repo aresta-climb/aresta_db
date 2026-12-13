@@ -11,26 +11,23 @@ creditos:
 - Mauricio Juntolli
 - Danilo Stehling
 publicar_croqui: true
-botoes:
-- uid: zI805XHO4ZG1hR
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Capa
+paginas:
+  capa:
+    conteudo: |-
+      # Capa
 
-        | ![Pedra Branca](imagens/pagina_0_imagem_0.webp) |
-        | :--: |
-        | *Pedra Branca* |
+      | ![Pedra Branca](imagens/pagina_0_imagem_0.webp) |
+      | :--: |
+      | *Pedra Branca* |
 
-        **Pedra Branca**
-        Caeté - MG
+      **Pedra Branca**
+      Caeté - MG
 
-        **Autores:**
-        Mauricio Juntolli
-        Danilo Stehling
+      **Autores:**
+      Mauricio Juntolli
+      Danilo Stehling
 
-        Atualizado em: 2010
+      Atualizado em: 2010
 setores_ou_grupos:
 - setor:
     conteudo:
@@ -3610,7 +3607,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 199
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 40
   total_setores: 2
@@ -3622,6 +3619,25 @@ arquivos_externos:
   checksum_sha256: 17c699e09f39f421a2b3ef92508d6b045732236bdb65765103e6e1c04421b9bd
 - caminho: imagens/pagina_2_imagem_0.webp
   checksum_sha256: 2be1ba32f6bc4191dd1dfbb6c5cd9c12e12760cbac900bd67f3e855ff7e066a4
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Capa
+
+        | ![Pedra Branca](imagens/pagina_0_imagem_0.webp) |
+        | :--: |
+        | *Pedra Branca* |
+
+        **Pedra Branca**
+        Caeté - MG
+
+        **Autores:**
+        Mauricio Juntolli
+        Danilo Stehling
+
+        Atualizado em: 2010
 picos:
 - nome: Pedra Branca
   cidade: Caeté

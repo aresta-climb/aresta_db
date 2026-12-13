@@ -17,22 +17,19 @@ creditos:
 - ACEC-MG
 - Rupestre da Lapa Aventuras
 publicar_croqui: true
-botoes:
-- uid: bd8N6s3AVnvUzT
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: PR5VXagPRY4PKz
-  texto: Créditos
-  destino:
-    secao_textual:
-      caminho: creditos.md
-- uid: iWOg4w8A2SEK6c
-  texto: Sobre o Local
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  explorar:
+  - uid: iWOg4w8A2SEK6c
+    titulo: Sobre o Local
+    conteudo:
       caminho: sobre_o_local.md
+  comunidade:
+  - uid: PR5VXagPRY4PKz
+    titulo: Créditos
+    conteudo:
+      caminho: creditos.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -63,4 +60,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 7
+ultima_migracao: 8

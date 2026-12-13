@@ -800,7 +800,7 @@ def test_limpar_arquivos_nao_utilizados_deleta_imagens_e_mds(tmp_path):
     ignorado.write_text("dummy")
 
     croqui_data = {
-        "botoes": [{"destino": {"secao_textual": {"caminho": "usado.md"}}}],
+        "paginas": {"explorar": [{"conteudo": {"caminho": "usado.md"}}]},
         "caminho_thumbnail": "imagens/usada.jpg",
     }
 
@@ -842,18 +842,20 @@ def test_coletar_referencias_arquivos_inclui_anexos(tmp_path: Path) -> None:
 
     croqui_data = {
         "resumo": "Croqui com botão [Ficha](anexos/ficha_croqui.pdf) e [Site](http://exemplo.com)",
-        "botoes": [
-            {
-                "destino": {"secao_textual": {"caminho": "secao.md"}},
-                "caminho_anexo": "formulario.pdf",
-            },
-            {
-                "caminho_anexo": "",
-            },
-            {
-                "caminho_anexo": "https://externo.com/doc.pdf",
-            },
-        ],
+        "paginas": {
+            "explorar": [
+                {
+                    "conteudo": {"caminho": "secao.md"},
+                    "caminho_anexo": "formulario.pdf",
+                },
+                {
+                    "caminho_anexo": "",
+                },
+                {
+                    "caminho_anexo": "https://externo.com/doc.pdf",
+                },
+            ]
+        },
     }
 
     refs = coletar_referencias_arquivos(tmp_path, croqui_data)
@@ -1100,7 +1102,7 @@ def test_limpar_arquivos_preserva_imagens_em_descricoes_markdown(tmp_path):
     croqui_data = {
         "resumo": "Visão geral do croqui: ![Croqui](imagens/croqui_desc.webp) e tag vazia ![]()",
         "caminho_thumbnail": "sem_prefixo.webp",
-        "botoes": [{"destino": {"secao_textual": {"caminho": "sobre_o_local.md"}}}],
+        "paginas": {"explorar": [{"conteudo": {"caminho": "sobre_o_local.md"}}]},
         "setores_ou_grupos": [
             {"setor": {"caminho": "setor.md"}},
             {"setor": {"caminho": "setor.md"}},
@@ -2468,17 +2470,21 @@ Descrição do setor
         "id": "croqui_teste",
         "uid": croqui_uid,
         "nome": "Croqui Teste",
-        "ultima_migracao": 7,
-        "botoes": [
-            {
-                "texto": "Capa",
-                "uid": gerar_uid(),
-                "destino": {"secao_textual": {"caminho": "capa.md"}},
-            }
-        ],
+        "ultima_migracao": 8,
+        "paginas": {
+            "capa": {"caminho": "capa.md"},
+            "explorar": [
+                {
+                    "uid": gerar_uid(),
+                    "titulo": "Como Chegar",
+                    "conteudo": {"caminho": "como_chegar.md"},
+                }
+            ],
+        },
         "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
     (tmp_path / "capa.md").write_text("# Capa", encoding="utf-8")
+    (tmp_path / "como_chegar.md").write_text("# Acesso", encoding="utf-8")
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
 
@@ -2486,7 +2492,7 @@ Descrição do setor
     corrigir_database(tmp_path)
 
 
-def test_corrigir_database_botao_com_uid_invalido_lanca_erro(tmp_path: Path):
+def test_corrigir_database_pagina_com_uid_invalido_lanca_erro(tmp_path: Path):
 
     from scripts.gerenciar_uids_lib import gerar_uid
     from scripts.preparar_submissao_lib import corrigir_database
@@ -2495,20 +2501,22 @@ def test_corrigir_database_botao_com_uid_invalido_lanca_erro(tmp_path: Path):
         "id": "croqui_teste",
         "uid": gerar_uid(),
         "nome": "Croqui Teste",
-        "ultima_migracao": 7,
-        "botoes": [
-            {
-                "texto": "Avisos",
-                "uid": "invalido",
-                "destino": {"secao_textual": {"caminho": "avisos.md"}},
-            }
-        ],
+        "ultima_migracao": 8,
+        "paginas": {
+            "regras": [
+                {
+                    "titulo": "Avisos",
+                    "uid": "invalido",
+                    "conteudo": {"caminho": "avisos.md"},
+                }
+            ]
+        },
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
         serializar_yaml(croqui_yaml, f)
 
     with pytest.raises(
-        ValueError, match="Botão 'Avisos' no croqui .* possui UID ausente ou inválido"
+        ValueError, match="Página 'Avisos' \\(regras\\) no croqui .* possui UID ausente ou inválido"
     ):
         corrigir_database(tmp_path)
 
@@ -2671,19 +2679,24 @@ Descrição do setor
 """
     (tmp_path / "setor.md").write_text(md_content, encoding="utf-8")
     (tmp_path / "capa.md").write_text("# Capa de Teste", encoding="utf-8")
+    (tmp_path / "regras.md").write_text("# Regras de Teste", encoding="utf-8")
 
     croqui_yaml = {
         "id": "croqui_teste",
         "uid": croqui_uid,
         "nome": "Croqui Teste",
-        "ultima_migracao": 7,
-        "botoes": [
-            {
-                "texto": "Capa",
-                "uid": botao_uid,
-                "destino": {"secao_textual": {"caminho": "capa.md"}},
-            }
-        ],
+        "ultima_migracao": 8,
+        "paginas": {
+            "capa": {"caminho": "capa.md"},
+            "regras": [
+                {
+                    "uid": botao_uid,
+                    "titulo": "Regras",
+                    "subtitulo": "Conduta local",
+                    "conteudo": {"caminho": "regras.md"},
+                }
+            ],
+        },
         "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
@@ -2698,11 +2711,21 @@ Descrição do setor
     croqui_proto = croqui_pb2.Croqui()
     croqui_proto.ParseFromString(destino_pb.read_bytes())
 
-    # Validações dos novos UIDs
+    # Validações dos novos UIDs e dual-write v4 em botoes
     assert croqui_proto.uid == croqui_uid
-    assert len(croqui_proto.botoes) == 1
-    assert croqui_proto.botoes[0].uid == botao_uid
+    assert croqui_proto.paginas.capa.conteudo == "# Capa de Teste"
+    assert len(croqui_proto.paginas.regras) == 1
+    assert croqui_proto.paginas.regras[0].uid == botao_uid
+    assert croqui_proto.paginas.regras[0].titulo == "Regras"
+    assert croqui_proto.paginas.regras[0].subtitulo == "Conduta local"
+    assert croqui_proto.paginas.regras[0].conteudo.conteudo == "# Regras de Teste"
+    # Dual-write v4 sintetizado
+    assert len(croqui_proto.botoes) == 2
     assert croqui_proto.botoes[0].texto == "Capa"
+    assert croqui_proto.botoes[0].destino.secao_textual.conteudo == "# Capa de Teste"
+    assert croqui_proto.botoes[1].uid == botao_uid
+    assert croqui_proto.botoes[1].texto == "Regras"
+    assert croqui_proto.botoes[1].destino.secao_textual.conteudo == "# Regras de Teste"
     setor_conteudo = croqui_proto.setores_ou_grupos[0].setor.conteudo
     assert setor_conteudo.uid == setor_uid
     assert setor_conteudo.escaladas[0].uid == esc_uid
@@ -3428,11 +3451,13 @@ def test_corrigir_database_e_compilar_croqui_reutilizam_dados_em_memoria_sem_rel
         f"id: croqui_memoria\n"
         f"nome: Croqui Memória\n"
         f"ultima_migracao: {versao_maxima}\n"
-        f"botoes:\n"
-        f"  - uid: {botao_uid}\n"
-        f"    texto: Capa\n"
-        f"    destino:\n"
-        f"      secao_textual:\n"
+        f"paginas:\n"
+        f"  capa:\n"
+        f"    caminho: capa.md\n"
+        f"  explorar:\n"
+        f"    - uid: {botao_uid}\n"
+        f"      titulo: Sobre\n"
+        f"      conteudo:\n"
         f"        caminho: capa.md\n"
         f"setores_ou_grupos:\n"
         f"  - setor:\n"

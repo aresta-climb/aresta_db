@@ -21,7 +21,7 @@ Nesta skill, você recebe os metadados de uma parte específica do croqui já pa
 > Você está rodando em paralelo com outros subagentes na mesma janela do Editor Aresta.
 > - Passe **sempre** o `id_croqui` recebido em todas as chamadas MCP.
 > - Opere **exclusivamente** sobre o `alvo` igual ao `uid` atribuído à sua parte.
-> - **NUNCA** modifique setores, grupos ou botões de outras partes e **NUNCA** chame `aresta_salvar` ou `aresta_compilar` (isso é responsabilidade exclusiva da fase de compilação após todos os subagentes terminarem).
+> - **NUNCA** modifique setores, grupos ou páginas de outras partes e **NUNCA** chame `aresta_salvar` ou `aresta_compilar` (isso é responsabilidade exclusiva da fase de compilação após todos os subagentes terminarem).
 >
 > **2. Proibição Absoluta de Edição Manual de Arquivos:**
 > - É estritamente **PROIBIDO** criar ou editar arquivos `.md`, `croqui.yaml` ou `.json` no disco (`write_file`, `edit_file` ou scripts no terminal).
@@ -38,23 +38,26 @@ Nesta skill, você recebe os metadados de uma parte específica do croqui já pa
 Primeiro, leia visualmente o sub-PDF da sua parte (`caminho_pdf`) e as imagens listadas em `imagens` usando `view_file` / `read_file`. Se tiver qualquer dúvida sobre nomes de campos ou valores de `Enum`, consulte `aresta_obter_esquema_proto(tipo_mensagem="Setor")` (ou `"Escalada"`, `"GrauVia"`, `"GrauBoulder"`, `"Grupo"`, `"ColecaoDeMapas"`).
 
 ### 2.1. Capa (`nome_parte == "capa"`)
-Atualize os metadados gerais diretamente na raiz do `Croqui` (`alvo=""` ou `alvo=uid` da raiz):
+Atualize os metadados gerais diretamente na raiz do `Croqui` (`alvo=""` ou `alvo=uid` da raiz) e, se houver conteúdo introdutório/capa em Markdown, defina `paginas.capa` via `aresta_criar_pagina_croqui(secao="capa", conteudo_markdown=..., id_croqui=id_croqui)`:
 - `caminho_thumbnail`: escolha a imagem representativa da capa em `imagens/...`.
 - `nome`, `cidade`, `estado`, `resumo`, `creditos` (conforme constarem na capa).
 
-### 2.2. Seções Textuais / Apêndices (`Botao` com `pagina_markdown`)
-Para partes textuais que não são setores nem grupos (`introducao`, `historia`, `hospedagem`, `regras_de_visitacao`, etc.), o `uid` recebido aponta para o `Botao` na raiz do croqui:
-- Transcreva **100% do conteúdo textual** presente nas páginas do sub-PDF para o campo `pagina_markdown` (e ajuste o rótulo do botão no campo `texto`, ex: `"Introdução"`, `"História"`). Não resuma nem omita nenhuma informação.
+### 2.2. Páginas Informativas (`PaginaTexto` em `Croqui.paginas.{regras,explorar,comunidade}`)
+Para partes textuais que não são setores nem grupos (`introducao`, `como_chegar`, `historia`, `hospedagem`, `regras_de_visitacao`, `creditos`, etc.), o `uid` recebido aponta para a `PaginaTexto` pré-alocada na seção adequada de `Croqui.paginas` (ou crie uma nova página via `aresta_criar_pagina_croqui(secao="regras"|"explorar"|"comunidade", titulo=..., subtitulo=..., conteudo_markdown=...)`, sem informar `uid`):
+- Transcreva **100% do conteúdo textual** presente nas páginas do sub-PDF para `conteudo.conteudo` (e ajuste `titulo` e opcionalmente `subtitulo`). Não resuma nem omita nenhuma informação.
 - Se a página contiver imagens contextuais/ilustrativas em `imagens`, inclua-as no Markdown usando `![Legenda da imagem](imagens/pX_iY.webp)` (ou use `aresta_inserir_imagem_markdown`).
 - Garanta sempre uma linha em branco antes e depois de cada tag de imagem no Markdown.
-- Exemplo de chamada atômica:
+- Exemplo de chamada atômica atualizando uma `PaginaTexto` pré-alocada:
   ```json
   {
-    "alvo": "<uid_botao>",
+    "alvo": "<uid_pagina>",
     "id_croqui": "<id_croqui>",
     "campos": {
-      "texto": "História e Acesso",
-      "pagina_markdown": "Texto integral transcrito do PDF...\n\n![Vista da entrada](imagens/p2_i0.webp)\n\nContinuação do texto..."
+      "titulo": "História e Acesso",
+      "subtitulo": "Como chegar e histórico do pico",
+      "conteudo": {
+        "conteudo": "Texto integral transcrito do PDF...\n\n![Vista da entrada](imagens/p2_i0.webp)\n\nContinuação do texto..."
+      }
     }
   }
   ```

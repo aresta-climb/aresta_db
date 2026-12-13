@@ -1768,18 +1768,18 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
     cmd_deser.executar_redo()
     assert setor_no_modelo.escaladas[0].uid == uid_via
 
-    # 4e. Botao e Mapa.PontoDeInteresse recebem UID automaticamente
-    novo_botao = croqui_pb2.Botao(texto="Guia de Bolso")
-    cmd_add_botao = CmdAdicionarRepeated(
+    # 4e. PaginaTexto e Mapa.PontoDeInteresse recebem UID automaticamente
+    nova_pagina = croqui_pb2.PaginaTexto(titulo="Guia de Bolso")
+    cmd_add_pagina = CmdAdicionarRepeated(
         model=model,
-        alvo=croqui,
-        campo_nome="botoes",
+        alvo=croqui.paginas,
+        campo_nome="explorar",
         index=0,
-        valor=novo_botao,
+        valor=nova_pagina,
     )
-    assert validar_uid(novo_botao.uid)
-    cmd_add_botao.executar_redo()
-    assert croqui.botoes[0].uid == novo_botao.uid
+    assert validar_uid(nova_pagina.uid)
+    cmd_add_pagina.executar_redo()
+    assert croqui.paginas.explorar[0].uid == nova_pagina.uid
 
     mapa = setor_no_modelo.mapas.add(caminho_imagem_mapa="imagens/parede.webp")
     novo_poi = croqui_pb2.Mapa.PontoDeInteresse(rotulo="P1")

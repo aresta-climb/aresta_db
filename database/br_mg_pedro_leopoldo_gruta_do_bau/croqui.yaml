@@ -14,52 +14,44 @@ caminho_thumbnail: imagens/capa_p0_i15.webp
 creditos:
 - Christian Costa
 publicar_croqui: true
-botoes:
-- uid: ULDPpvw832n2K7
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: Ia5LL26e7nQI3C
-  texto: Aviso
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: Ia5LL26e7nQI3C
+    titulo: Aviso
+    conteudo:
       caminho: aviso.md
-- uid: ayvGfM7D9EHQTW
-  texto: História
-  destino:
-    secao_textual:
-      caminho: historia.md
-- uid: 6LbPkX9724vbfU
-  texto: Acesso
-  destino:
-    secao_textual:
-      caminho: acesso.md
-- uid: DVZ0GM3BEwI9eE
-  texto: Regras de Visitação
-  destino:
-    secao_textual:
+  - uid: DVZ0GM3BEwI9eE
+    titulo: Regras de Visitação
+    conteudo:
       caminho: regras_visitacao.md
-- uid: mPjshOotMbaQC3
-  texto: Opções de Hospedagem
-  destino:
-    secao_textual:
-      caminho: opcoes_hospedagem.md
-- uid: Wk76BKCNh2qEbR
-  texto: Outras atrações
-  destino:
-    secao_textual:
+  explorar:
+  - uid: ayvGfM7D9EHQTW
+    titulo: História
+    conteudo:
+      caminho: historia.md
+  - uid: 6LbPkX9724vbfU
+    titulo: Acesso
+    conteudo:
+      caminho: acesso.md
+  - uid: Wk76BKCNh2qEbR
+    titulo: Outras atrações
+    conteudo:
       caminho: outras_atracoes.md
-- uid: h6QXGsOVtXQxkL
-  texto: Manutenção
-  destino:
-    secao_textual:
-      caminho: manutencao.md
-- uid: MWGEnWkb4GnUIy
-  texto: Sobre o Local
-  destino:
-    secao_textual:
+  - uid: MWGEnWkb4GnUIy
+    titulo: Sobre o Local
+    conteudo:
       caminho: sobre_o_local.md
+  comunidade:
+  - uid: mPjshOotMbaQC3
+    titulo: Opções de Hospedagem
+    conteudo:
+      caminho: opcoes_hospedagem.md
+  - uid: h6QXGsOVtXQxkL
+    titulo: Manutenção
+    conteudo:
+      caminho: manutencao.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -96,4 +88,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 7
+ultima_migracao: 8

@@ -42,8 +42,8 @@ def _construir_croqui_base() -> croqui_pb2.Croqui:
         caminho_thumbnail="imagens/capa.webp",
         publicar_croqui=True,
     )
-    b = c.botoes.add(uid="uid_botao_01", texto="Como Chegar")
-    b.destino.secao_textual.conteudo = "Acesso fácil"
+    p = c.paginas.explorar.add(uid="uid_botao_01", titulo="Como Chegar")
+    p.conteudo.conteudo = "Acesso fácil"
 
     g = c.setores_ou_grupos.add().grupo.conteudo
     g.uid = "uid_grupo_01"
@@ -120,13 +120,13 @@ def test_detecta_exclusoes_liquidas_blast_radius_e_mudancas_raiz(tmp_path: Path)
     c_del_mapa_btn = croqui_pb2.Croqui()
     c_del_mapa_btn.CopyFrom(base)
     del c_del_mapa_btn.setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo.mapas[0]
-    del c_del_mapa_btn.botoes[0]
+    del c_del_mapa_btn.paginas.explorar[0]
     aval_del_mb = avaliar_impacto_alteracao_feedback(
         dir_base, _gravar_compilado(tmp_path / "del_mb", c_del_mapa_btn), base, c_del_mapa_btn
     )
     assert aval_del_mb.eh_mudanca_maior is True
     assert any("mapa" in m.lower() for m in aval_del_mb.motivos)
-    assert any("botão" in m.lower() or "botao" in m.lower() for m in aval_del_mb.motivos)
+    assert any("página" in m.lower() or "pagina" in m.lower() for m in aval_del_mb.motivos)
 
     # 3. Mais de 1 setor adicionado e mais de 5 escaladas modificadas
     c_massa = croqui_pb2.Croqui()

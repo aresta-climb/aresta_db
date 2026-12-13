@@ -233,13 +233,15 @@ def _montar_croqui_unificado_completo(pasta_croqui: Path) -> None:
         "caminho_thumbnail": "imagens/capa.webp",
         "creditos": ["Associação Mineira de Escalada"],
         "publicar_croqui": True,
-        "botoes": [
-            {
-                "uid": "BtnContrato001",
-                "texto": "Sobre o Local",
-                "destino": {"secao_textual": {"caminho": "sobre_o_local.md"}},
-            }
-        ],
+        "paginas": {
+            "explorar": [
+                {
+                    "uid": "PagContrato001",
+                    "titulo": "Sobre o Local",
+                    "conteudo": {"caminho": "sobre_o_local.md"},
+                }
+            ]
+        },
         "mapas_gerais": {"caminho": "mapas_gerais.md"},
         "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
         "malha_estrada": {"caminho": "malha_estrada.yaml"},
