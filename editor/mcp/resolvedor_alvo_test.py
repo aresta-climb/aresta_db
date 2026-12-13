@@ -11,8 +11,8 @@ from editor.models.croqui_model import CroquiModel
 
 def _criar_modelo_completo() -> CroquiModel:
     croqui = croqui_pb2.Croqui(uid="uid_croqui_001", nome="Serra do Cipó")
-    botao = croqui.botoes.add(uid="uid_botao_0001", texto="Guia PDF")
-    _ = botao
+    pagina = croqui.paginas.explorar.add(uid="uid_pagina_0001", titulo="Guia PDF")
+    _ = pagina
     croqui.patrocinadores.add(nome="Patrocinador Principal")
 
     # Grupo com setor e via esportiva
@@ -53,7 +53,7 @@ def test_resolver_alvo_raiz_por_caminho_vazio_ou_uid():
 
 
 def test_resolver_alvo_por_uid_direto():
-    """Deve resolver Grupo, Setor, Botao e PontoDeInteresse diretamente por seu UID."""
+    """Deve resolver Grupo, Setor, PaginaTexto e PontoDeInteresse diretamente por seu UID."""
     model = _criar_modelo_completo()
 
     msg_grupo, cam_grupo = resolver_alvo_mcp(model, "uid_grupo_0001")
@@ -64,9 +64,9 @@ def test_resolver_alvo_por_uid_direto():
     assert msg_setor.nome == "Setor Falesia"
     assert cam_setor == "setores_ou_grupos.0.grupo.conteudo.setores.0.conteudo"
 
-    msg_botao, cam_botao = resolver_alvo_mcp(model, "uid_botao_0001")
-    assert msg_botao.texto == "Guia PDF"
-    assert cam_botao == "botoes.0"
+    msg_pagina, cam_pagina = resolver_alvo_mcp(model, "uid_pagina_0001")
+    assert msg_pagina.titulo == "Guia PDF"
+    assert cam_pagina == "paginas.explorar.0"
 
     msg_poi, cam_poi = resolver_alvo_mcp(model, "uid_poi_000001")
     assert msg_poi.rotulo == "P1"
@@ -129,12 +129,18 @@ def test_resolver_alvo_hibrido_uid_com_subcaminho():
 
 
 def test_resolver_alvo_por_caminho_posicional():
-    """Deve resolver caminhos posicionais a partir da raiz do croqui."""
+    """Deve resolver caminhos posicionais a partir da raiz do croqui, incluindo paginas ainda vazio."""
     model = _criar_modelo_completo()
 
     msg_patr, cam_patr = resolver_alvo_mcp(model, "patrocinadores.0")
     assert msg_patr.nome == "Patrocinador Principal"
     assert cam_patr == "patrocinadores.0"
+
+    croqui_sem_paginas = croqui_pb2.Croqui(uid="uid_croqui_vazio", nome="Vazio")
+    model_vazio = CroquiModel(croqui_sem_paginas)
+    msg_paginas, cam_paginas = resolver_alvo_mcp(model_vazio, "paginas", campo_nome="regras")
+    assert msg_paginas.DESCRIPTOR.name == "PaginasCroqui"
+    assert cam_paginas == "paginas"
 
 
 def test_resolver_alvo_inexistente_lanca_erro():

@@ -12,26 +12,22 @@ localizacao:
   latitude: -198980280
   longitude: -435366330
 caminho_thumbnail: imagens/capa_p0.webp
-botoes:
-- uid: 2jeJKqJkP8YH0f
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: H6VsxaHsJN9tbq
-  texto: Principais Vias I
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  explorar:
+  - uid: H6VsxaHsJN9tbq
+    titulo: Principais Vias I
+    conteudo:
       caminho: setor_principais_vias_1.md
-- uid: PM4SkeC8D2GimQ
-  texto: Principais Vias II
-  destino:
-    secao_textual:
+  - uid: PM4SkeC8D2GimQ
+    titulo: Principais Vias II
+    conteudo:
       caminho: setor_principais_vias_2.md
-- uid: 3k6IEbv8h5qQTu
-  texto: Contato
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 3k6IEbv8h5qQTu
+    titulo: Contato
+    conteudo:
       caminho: contato.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -61,4 +57,4 @@ setores_ou_grupos:
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

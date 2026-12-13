@@ -85,8 +85,7 @@ setores_ou_grupos:
         total_escaladas: 14
         total_esportivas: 13
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 7
-botoes: []
+ultima_migracao: 8
 precomputados:
   total_escaladas: 14
   total_setores: 1

@@ -104,13 +104,14 @@ def test_registro_uid_formatacao_enfiada():
     )
 
 
-def test_registro_uid_formatacao_botao():
+def test_registro_uid_formatacao_pagina():
     reg = RegistroUid(
         uid="bota_1234567890",
-        tipo_id=TipoEntidadeUid.BOTAO,
-        texto_botao="Como Chegar",
+        tipo_id=TipoEntidadeUid.PAGINA,
+        titulo_pagina="Como Chegar",
+        secao_pagina="explorar",
     )
-    assert reg.obter_caminho_formatado() == "🔘 Como Chegar"
+    assert reg.obter_caminho_formatado() == "📄 Como Chegar"
 
 
 def test_registro_uid_formatacao_tipo_desconhecido():
@@ -129,10 +130,10 @@ def test_registro_uid_formatacao_tipo_desconhecido():
 def _criar_croqui_teste() -> croqui_pb2.Croqui:
     croqui = croqui_pb2.Croqui(uid="croq_1234567890")
 
-    # Botão no croqui
-    b = croqui.botoes.add()
-    b.uid = "bota_0000000001"
-    b.texto = "Apoio e Doações"
+    # Página no croqui
+    p = croqui.paginas.comunidade.add()
+    p.uid = "bota_0000000001"
+    p.titulo = "Apoio e Doações"
 
     # 1. Grupo Alfa com Setor Sul e duas escaladas
     sg_grupo = croqui.setores_ou_grupos.add()
@@ -238,9 +239,10 @@ def test_indice_carga_inicial_e_busca(qapp):
     # Busca O(1) de botão
     reg_b = indice.obter("bota_0000000001")
     assert reg_b is not None
-    assert reg_b.tipo_id == TipoEntidadeUid.BOTAO
-    assert reg_b.texto_botao == "Apoio e Doações"
-    assert indice.obter_caminho("bota_0000000001") == "🔘 Apoio e Doações"
+    assert reg_b.tipo_id == TipoEntidadeUid.PAGINA
+    assert reg_b.titulo_pagina == "Apoio e Doações"
+    assert reg_b.secao_pagina == "comunidade"
+    assert indice.obter_caminho("bota_0000000001") == "📄 Apoio e Doações"
 
     # UID inexistente
     assert indice.obter("nao_existe") is None
@@ -319,13 +321,13 @@ def test_indice_renomear_grupo_propaga_para_setores_e_escaladas(qapp):
     assert indice.obter_caminho("esca_0000000001") == "Grupo Mega > Setor Sul > Via Simples"
 
 
-def test_indice_renomear_botao(qapp):
+def test_indice_renomear_pagina(qapp):
     croqui = _criar_croqui_teste()
     indice = IndiceUidsModel(croqui)
 
-    indice.atualizar_texto_botao("bota_0000000001", "Contato e Redes")
-    assert indice.obter("bota_0000000001").texto_botao == "Contato e Redes"
-    assert indice.obter_caminho("bota_0000000001") == "🔘 Contato e Redes"
+    indice.atualizar_titulo_pagina("bota_0000000001", "Contato e Redes")
+    assert indice.obter("bota_0000000001").titulo_pagina == "Contato e Redes"
+    assert indice.obter_caminho("bota_0000000001") == "📄 Contato e Redes"
 
 
 def test_indice_mover_setor_para_grupo_e_para_isolado(qapp):

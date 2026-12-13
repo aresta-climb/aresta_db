@@ -12,19 +12,16 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
 caminho_thumbnail: imagens/capa_p0.webp
 publicar_croqui: true
-botoes:
-- uid: TzqLEGnLqIP0fd
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Bocaina Park - Araxá, MG
+paginas:
+  capa:
+    conteudo: |-
+      # Bocaina Park - Araxá, MG
 
-        | ![Capa](imagens/capa_p0.webp) |
-        | :--: |
-        | *Capa* |
+      | ![Capa](imagens/capa_p0.webp) |
+      | :--: |
+      | *Capa* |
 
-        ## Croqui 220 Vias
+      ## Croqui 220 Vias
 mapas_gerais:
   conteudo:
     mapas:
@@ -9256,7 +9253,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 131
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 240
   total_setores: 15
@@ -9393,6 +9390,18 @@ arquivos_externos:
   checksum_sha256: 8fad307d25a31b31c4cdf2b91411d7640a5e42c428d9adcd844d7aa732c8bc21
 - caminho: imagens/setor_udao_p2.webp
   checksum_sha256: 179b635c8bcd811edaa32ae6d1adb9f2773231537704bdca908afa69d71c4dc6
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Bocaina Park - Araxá, MG
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        ## Croqui 220 Vias
 descricao: "O Bocaina Park, localizado em Araxá - MG, é um dos principais polos de
   escalada esportiva da região. \nEste croqui cobre as 220 vias do parque, distribuídas
   em diversos setores com graduações que vão do 4º ao 10º grau."

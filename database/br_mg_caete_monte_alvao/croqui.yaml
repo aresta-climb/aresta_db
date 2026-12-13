@@ -31,4 +31,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

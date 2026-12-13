@@ -29,10 +29,10 @@ def _criar_croqui_exemplo() -> croqui_pb2.Croqui:
     croqui.id = "br_mg_ferros_pico_dos_ferros"
     croqui.nome = "Pico dos Ferros"
 
-    # Botão no croqui
-    botao = croqui.botoes.add()
-    botao.uid = "botao_pix_1234"
-    botao.texto = "Chave Pix"
+    # Página no croqui
+    pagina = croqui.paginas.comunidade.add()
+    pagina.uid = "botao_pix_1234"
+    pagina.titulo = "Chave Pix"
 
     # Setor 1: Setor avulso (sem grupo)
     setor_ou_grupo_1 = croqui.setores_ou_grupos.add()
@@ -639,9 +639,10 @@ def test_gerar_catalogo_completo(tmp_path: Path) -> None:
     croqui2.id = "br_mg_araxa_croqui2"
     croqui2.nome = "Segundo Croqui"
     uid_counter = 0
-    for b in croqui2.botoes:
-        b.uid = f"c2_botao_{uid_counter}"
-        uid_counter += 1
+    for secao in (croqui2.paginas.regras, croqui2.paginas.explorar, croqui2.paginas.comunidade):
+        for p in secao:
+            p.uid = f"c2_botao_{uid_counter}"
+            uid_counter += 1
     for sg in croqui2.setores_ou_grupos:
         if sg.HasField("grupo") and sg.grupo.HasField("conteudo"):
             sg.grupo.conteudo.uid = f"c2_grupo_{uid_counter}"
@@ -705,9 +706,9 @@ def test_gerar_catalogo_completo(tmp_path: Path) -> None:
 def test_extrair_dados_setores_e_escaladas_incompletos() -> None:
     croqui = croqui_pb2.Croqui()
 
-    # Botão sem uid
-    b_invalido = croqui.botoes.add()
-    b_invalido.texto = "Sem UID"
+    # Página sem uid
+    p_invalida = croqui.paginas.explorar.add()
+    p_invalida.titulo = "Sem UID"
 
     # Setor sem conteudo
     sg1 = croqui.setores_ou_grupos.add()
@@ -784,15 +785,15 @@ def test_gerar_catalogo_completo_remove_orfaos_por_id_slug_e_sincroniza_ids_perm
 
     c1 = croqui_pb2.Croqui(uid="uid_c1_antigo", id="br_mg_ferros_c1", nome="Croqui 1")
     c1.publicar_croqui = True
-    b1 = c1.botoes.add()
-    b1.uid = "botao_c1_antigo"
-    b1.texto = "Botão Antigo"
+    p1 = c1.paginas.explorar.add()
+    p1.uid = "botao_c1_antigo"
+    p1.titulo = "Botão Antigo"
 
     c2 = croqui_pb2.Croqui(uid="uid_c2", id="br_mg_araxa_c2", nome="Croqui 2")
     c2.publicar_croqui = True
-    b2 = c2.botoes.add()
-    b2.uid = "botao_c2"
-    b2.texto = "Botão C2"
+    p2 = c2.paginas.explorar.add()
+    p2.uid = "botao_c2"
+    p2.titulo = "Botão C2"
 
     (c1_dir / "compilado.binarypb").write_bytes(c1.SerializeToString())
     (c2_dir / "compilado.binarypb").write_bytes(c2.SerializeToString())
@@ -803,9 +804,9 @@ def test_gerar_catalogo_completo_remove_orfaos_por_id_slug_e_sincroniza_ids_perm
     # 1. Croqui 1 muda de croqui_uid mantendo o mesmo id_slug (br_mg_ferros_c1)
     c1_novo = croqui_pb2.Croqui(uid="uid_c1_novo", id="br_mg_ferros_c1", nome="Croqui 1")
     c1_novo.publicar_croqui = True
-    b1_novo = c1_novo.botoes.add()
-    b1_novo.uid = "botao_c1_novo"
-    b1_novo.texto = "Botão Novo"
+    p1_novo = c1_novo.paginas.explorar.add()
+    p1_novo.uid = "botao_c1_novo"
+    p1_novo.titulo = "Botão Novo"
     (c1_dir / "compilado.binarypb").write_bytes(c1_novo.SerializeToString())
 
     # Insere também uma entidade órfã avulsa sem pai em catalogo_croquis
@@ -873,9 +874,9 @@ def test_gerar_catalogo_completo_remove_croqui_orfao_em_compilacao_total(
     c1.publicar_croqui = True
     c2 = croqui_pb2.Croqui(uid="uid_c2", id="br_mg_araxa_c2", nome="Croqui 2")
     c2.publicar_croqui = True
-    b2 = c2.botoes.add()
-    b2.uid = "uid_botao_c2"
-    b2.texto = "Botão C2"
+    p2 = c2.paginas.explorar.add()
+    p2.uid = "uid_botao_c2"
+    p2.titulo = "Botão C2"
 
     (c1_dir / "compilado.binarypb").write_bytes(c1.SerializeToString())
     (c2_dir / "compilado.binarypb").write_bytes(c2.SerializeToString())
@@ -931,9 +932,9 @@ def test_gerar_catalogo_completo_exporta_tres_csvs_ordenados_e_preserva_quando_i
 
     c2 = croqui_pb2.Croqui(uid="croqui_a", id="br_mg_araxa_c2", nome="Croqui Araxá")
     c2.publicar_croqui = True
-    b2 = c2.botoes.add()
-    b2.uid = "z_botao_c2"
-    b2.texto = "Botão C2"
+    p2 = c2.paginas.explorar.add()
+    p2.uid = "z_botao_c2"
+    p2.titulo = "Botão C2"
     (c2_dir / "compilado.binarypb").write_bytes(c2.SerializeToString())
 
     caminho_db = pasta_gerados / "catalogo.db"

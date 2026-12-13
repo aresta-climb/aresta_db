@@ -96,10 +96,11 @@ class FabricaDatasetCaos:
         croqui.ultima_migracao = obter_ultima_versao_migracao()
         croqui.publicar_croqui = True
 
-        botao = croqui.botoes.add()
-        botao.uid = gerar_uid()
-        botao.texto = "Guia de Acesso"
-        botao.destino.secao_textual.conteudo = "# Acesso Normal\n\nTrilha tranquila de 10 minutos."
+        croqui.paginas.capa.conteudo = "# Ouroboulder Normal\n\nBem-vindo ao setor."
+        pagina = croqui.paginas.explorar.add()
+        pagina.uid = gerar_uid()
+        pagina.titulo = "Guia de Acesso"
+        pagina.conteudo.conteudo = "# Acesso Normal\n\nTrilha tranquila de 10 minutos."
 
         mapa_geral = croqui.mapas_gerais.conteudo.mapas.add()
         mapa_geral.caminho_imagem_mapa = "imagens/mapa_setor.png"
@@ -218,11 +219,11 @@ class FabricaDatasetCaos:
         croqui.creditos.extend(["Autor 1 (Tóxico)", "Autor 2: #teste", "Autor 3"])
         croqui.ultima_migracao = obter_ultima_versao_migracao()
 
-        for idx_b in range(2):
-            botao = croqui.botoes.add()
-            botao.uid = gerar_uid()
-            botao.texto = f"Seção Tóxica {idx_b + 1}"
-            botao.destino.secao_textual.conteudo = f"# Seção {idx_b + 1}\n\nTexto com caracteres especiais: `code`, *italico*, **negrito**."
+        for idx_p in range(2):
+            pagina = croqui.paginas.explorar.add()
+            pagina.uid = gerar_uid()
+            pagina.titulo = f"Seção Tóxica {idx_p + 1}"
+            pagina.conteudo.conteudo = f"# Seção {idx_p + 1}\n\nTexto com caracteres especiais: `code`, *italico*, **negrito**."
 
         # Setor 1: cheio de tipos variados de escalada e primitivas de mapa
         sg_cheio = croqui.setores_ou_grupos.add()

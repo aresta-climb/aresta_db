@@ -16,41 +16,35 @@ creditos:
 - Equipe Igarameca
 - Alexsandro
 publicar_croqui: true
-botoes:
-- uid: axpnQInJsigqZt
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: 6hlPaF0ggRKKsj
-  texto: Introdução
-  destino:
-    secao_textual:
-      caminho: introducao.md
-- uid: vwBbHXq9wO2MXn
-  texto: Recomendações e Regras
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: vwBbHXq9wO2MXn
+    titulo: Recomendações e Regras
+    conteudo:
       caminho: regras.md
-- uid: rrXbjlSk8nFJGB
-  texto: História de Igarapé
-  destino:
-    secao_textual:
+  explorar:
+  - uid: 6hlPaF0ggRKKsj
+    titulo: Introdução
+    conteudo:
+      caminho: introducao.md
+  - uid: rrXbjlSk8nFJGB
+    titulo: História de Igarapé
+    conteudo:
       caminho: historia.md
-- uid: WtedtNvmgS6M60
-  texto: Sobre o Complexo Pedra Grande
-  destino:
-    secao_textual:
+  - uid: WtedtNvmgS6M60
+    titulo: Sobre o Complexo Pedra Grande
+    conteudo:
       caminho: complexo_pedra_grande.md
-- uid: WGEft5sbQ0xBVt
-  texto: Sobre o Igarameca
-  destino:
-    secao_textual:
+  - uid: WGEft5sbQ0xBVt
+    titulo: Sobre o Igarameca
+    conteudo:
       caminho: igarameca_info.md
-- uid: 8pNS03RiiaTjUa
-  texto: Patrocinadores
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 8pNS03RiiaTjUa
+    titulo: Patrocinadores
+    conteudo:
       caminho: patrocinadores.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -94,4 +88,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 7
+ultima_migracao: 8

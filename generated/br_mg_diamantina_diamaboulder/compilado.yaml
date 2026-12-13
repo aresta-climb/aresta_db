@@ -12,18 +12,15 @@ caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - Danilo Barbosa
 publicar_croqui: true
-botoes:
-- uid: BZdwK5E7FVI7Gx
-  texto: Informações
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Diamaboulder
-        ## Cerrado Groove
+paginas:
+  capa:
+    conteudo: |-
+      # Diamaboulder
+      ## Cerrado Groove
 
-        | ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp) |
-        | :--: |
-        | *Diamaboulder - Cerrado Groove* |
+      | ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp) |
+      | :--: |
+      | *Diamaboulder - Cerrado Groove* |
 mapas_gerais:
   conteudo:
     mapas:
@@ -4908,7 +4905,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 197
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 89
   total_setores: 22
@@ -4977,6 +4974,17 @@ arquivos_externos:
   checksum_sha256: 599d6e8441cd5681e811ba6e597c3f6e366e53316a6a15394c8757cbac63a6ba
 - caminho: imagens/mapas_gerais_p1_i0.webp
   checksum_sha256: 6ad872db4b9d5e03999754c13b1b357bcde74c3bfe208c8bb9c2e29d22d682f7
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Diamaboulder
+        ## Cerrado Groove
+
+        | ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp) |
+        | :--: |
+        | *Diamaboulder - Cerrado Groove* |
 descricao: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG, com
   blocos de quartzito de alta qualidade.
 picos:

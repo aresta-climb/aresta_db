@@ -14,27 +14,24 @@ creditos:
 - alexsandro martins
 - Grupo de Trabalho
 publicar_croqui: true
-botoes:
-- uid: hHVvMfTWi09mCB
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # afloramento NOVO MUNDO
+paginas:
+  capa:
+    conteudo: |-
+      # afloramento NOVO MUNDO
 
-        Corumbá entre Arcos e Pains - MG - Brasil
+      Corumbá entre Arcos e Pains - MG - Brasil
 
-        | ![Capa](imagens/capa_p0.webp) |
-        | :--: |
-        | *Capa* |
+      | ![Capa](imagens/capa_p0.webp) |
+      | :--: |
+      | *Capa* |
 
-        CROQUI - JUNHO - 2023
+      CROQUI - JUNHO - 2023
 
-        Desenvolvido por: alexsandro
-- uid: OEeCUqkFvVxFfV
-  texto: Observações Importantes
-  destino:
-    secao_textual:
+      Desenvolvido por: alexsandro
+  regras:
+  - uid: OEeCUqkFvVxFfV
+    titulo: Observações Importantes
+    conteudo:
       conteudo: |-
         # Observações Importantes
 
@@ -55,10 +52,10 @@ botoes:
         # SEJA CONSCIENTE!
 
         **UTILIZE APENAS AS TRILHAS PRINCIPAIS; As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra; **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...); Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados; Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice versa; Fogueiras além de provocar queimadas, danificam o local; Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos; Utilize equipamentos de segurança e verifique seu estado de conservação; Cuidado com pedras soltas principalmente em setores e vias novas; Antes de conquistar uma via de escalada entre em contato com o GT.
-- uid: UDV8TEtryl2lxI
-  texto: Parcerias
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: UDV8TEtryl2lxI
+    titulo: Parcerias
+    conteudo:
       conteudo: |-
         # Parcerias
 
@@ -3924,7 +3921,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 123
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 29
   total_setores: 4
@@ -3946,6 +3943,64 @@ arquivos_externos:
   checksum_sha256: dbe8f41ca748176ddaf815dd142dc57473de0611dd536b85ef956694380a7182
 - caminho: imagens/setor_corredor_polones_p0_i0.webp
   checksum_sha256: fc7610a0413cdd5ef0f98a49d85296c2fec2ba5acd16e95388af54c1039308a4
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # afloramento NOVO MUNDO
+
+        Corumbá entre Arcos e Pains - MG - Brasil
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        CROQUI - JUNHO - 2023
+
+        Desenvolvido por: alexsandro
+- texto: Observações Importantes
+  uid: OEeCUqkFvVxFfV
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Observações Importantes
+
+        Este croqui é apenas um auxílio de consulta a localização, não serve como instruções a prática da escalada. Não nos responsabilizamos pelas informações aqui contidas, são apenas ponto de vista.
+
+        ## ATENÇÃO
+
+        Os nomes das vias, seus respectivos conquistadores e a graduação sugerida para cada uma delas são resultados de uma pesquisa oral conduzida entre os escaladores que frequentam o pico, uma vez que não foi encontrado nenhum registro prévio sobre o tema (exceto os guias anteriores). O resultado desse trabalho pode eventualmente conter erros, os quais peço que não sejam entendidos como desrespeito. O objetivo é documentar e divulgar a prática da escalada no centro-oeste mineiro da maneira mais exata possível.
+
+        ## OBSERVAÇÃO
+
+        Como algumas vias são de conquistadores desconhecidos foi utilizado apelido + (*) para identificá-las. Caso encontre algum engano nos dados citados neste croqui, peço que me envie a correção. Terei satisfação em atendê-lo, pois todos os envolvidos com a escalada tem a ganhar com o aprimoramento desse trabalho.
+
+        Muito obrigado aos conquistadores e conquistadoras, **GRATIDÃO** a vocês sempre!!!
+
+        Arte/Organização/Produção: **alexsandro martins** / 7ª versão / atualização 2023 / Revisão e graduação sugerida das vias: **Grupo de Trabalho**
+
+        # SEJA CONSCIENTE!
+
+        **UTILIZE APENAS AS TRILHAS PRINCIPAIS; As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra; **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...); Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados; Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice versa; Fogueiras além de provocar queimadas, danificam o local; Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos; Utilize equipamentos de segurança e verifique seu estado de conservação; Cuidado com pedras soltas principalmente em setores e vias novas; Antes de conquistar uma via de escalada entre em contato com o GT.
+- texto: Parcerias
+  uid: UDV8TEtryl2lxI
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Parcerias
+
+        Parcerias na atualização do ano de 2023 dos croquis dos Afloramentos, Setores e Vias de Escaladas Esportiva em Arcos, Pains e Região - MG.
+
+        | ![Parcerias](imagens/parcerias_p0.webp) |
+        | :--: |
+        | *Parcerias* |
+
+        Para contribuir com esse trabalho e a próxima atualização:
+
+        - **Contato/Informações:** @abrigobase
+        - **Atualizações/Sugestões:** abrigobase@gmail.com
+        - **Contribuição/Parceria:** Pix 37 99918-3634
 descricao: Um belo afloramento de calcário localizado entre Arcos e Pains, com vias
   que variam do 5º ao 9º grau.
 picos:

@@ -13,21 +13,18 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Alexsandro
 publicar_croqui: true
-botoes:
-- uid: ixGD9ckgbAlhYz
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: agrY39DIz2w9ol
-  texto: Atenção e Regras
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: agrY39DIz2w9ol
+    titulo: Atenção e Regras
+    conteudo:
       caminho: atencao_e_regras.md
-- uid: 4EQponVBX9RJRA
-  texto: Parcerias e Contato
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 4EQponVBX9RJRA
+    titulo: Parcerias e Contato
+    conteudo:
       caminho: parcerias_e_contato.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -71,4 +68,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

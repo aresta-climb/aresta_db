@@ -16,16 +16,13 @@ creditos:
 - AENMG
 - Equilíbrio Natural
 publicar_croqui: true
-botoes:
-- uid: lunWvP28wQh9dx
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: Ci8Cw1vDC8e6ay
-  texto: Informações
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  explorar:
+  - uid: Ci8Cw1vDC8e6ay
+    titulo: Informações
+    conteudo:
       caminho: infos.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -49,4 +46,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

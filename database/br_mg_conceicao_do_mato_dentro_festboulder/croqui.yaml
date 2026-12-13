@@ -21,21 +21,17 @@ creditos:
 - Nayara Meireles
 - Alexandre Fei
 publicar_croqui: true
-botoes:
-- uid: hjxudqiZogE6MK
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: 5CvpSELqOUKRch
-  texto: Introdução
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  explorar:
+  - uid: 5CvpSELqOUKRch
+    titulo: Introdução
+    conteudo:
       caminho: introducao.md
-- uid: H18HjJh2aHerGf
-  texto: Pintura Rupestre
-  destino:
-    secao_textual:
+  - uid: H18HjJh2aHerGf
+    titulo: Pintura Rupestre
+    conteudo:
       caminho: secao_rupestre.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -53,4 +49,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

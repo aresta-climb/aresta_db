@@ -21,36 +21,31 @@ creditos:
 - Michel Ângelo
 - Carlos Souza
 publicar_croqui: true
-botoes:
-- uid: lgmqCXFyiCB9CF
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: 2T3JPY6L85n0k0
-  texto: Regras e Segurança
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: 2T3JPY6L85n0k0
+    titulo: Regras e Segurança
+    conteudo:
       caminho: regras_e_seguranca.md
-- uid: gx7Ewcn5YCbgCs
-  texto: Turismo e Equipamentos
-  destino:
-    secao_textual:
+  explorar:
+  - uid: gx7Ewcn5YCbgCs
+    titulo: Turismo e Equipamentos
+    conteudo:
       caminho: turismo_e_equipamentos.md
-- uid: o4WxaBe8QFiyJ4
-  texto: Curiosidades
-  destino:
-    secao_textual:
+  - uid: o4WxaBe8QFiyJ4
+    titulo: Curiosidades
+    conteudo:
       caminho: curiosidades.md
-- uid: y5spqBYWeiVQxh
-  texto: Considerações Finais
-  destino:
-    secao_textual:
+  - uid: y5spqBYWeiVQxh
+    titulo: Considerações Finais
+    conteudo:
       caminho: consideracoes_finais.md
-- uid: rOYRb92wSEHenV
-  texto: Ficha Técnica
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: rOYRb92wSEHenV
+    titulo: Ficha Técnica
+    conteudo:
       caminho: ficha_tecnica.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -88,4 +83,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 7
+ultima_migracao: 8

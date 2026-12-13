@@ -15,77 +15,64 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Marcus Vinicius de Souza
 publicar_croqui: true
-botoes:
-- uid: 9PYh4zwGeZAl7M
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: En6hH15FE6DPWX
-  texto: Aviso
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: En6hH15FE6DPWX
+    titulo: Aviso
+    conteudo:
       caminho: aviso.md
-- uid: X9fM5E9OoSKQgA
-  texto: Créditos
-  destino:
-    secao_textual:
-      caminho: creditos.md
-- uid: 9wSCMa5V5bcx4V
-  texto: Agradecimentos
-  destino:
-    secao_textual:
-      caminho: agradecimentos.md
-- uid: LVNkAWuN1OlOp0
-  texto: A Escalada
-  destino:
-    secao_textual:
-      caminho: a_escalada.md
-- uid: x7kOUotY0RpBOE
-  texto: Regras e Código de Conduta
-  destino:
-    secao_textual:
+  - uid: x7kOUotY0RpBOE
+    titulo: Regras e Código de Conduta
+    conteudo:
       caminho: regras_e_conduta.md
-- uid: iOeGFNkYEKjVST
-  texto: O Sítio do Rod e Hospedagem
-  destino:
-    secao_textual:
-      caminho: sitio_do_rod_e_hospedagem.md
-- uid: 7nybNF05xQYbRX
-  texto: Parque Estadual do Sumidouro
-  destino:
-    secao_textual:
+  explorar:
+  - uid: LVNkAWuN1OlOp0
+    titulo: A Escalada
+    conteudo:
+      caminho: a_escalada.md
+  - uid: 7nybNF05xQYbRX
+    titulo: Parque Estadual do Sumidouro
+    conteudo:
       caminho: parque_sumidouro.md
-- uid: xrYOAKjIwocFrx
-  texto: APA Carste Lagoa Santa
-  destino:
-    secao_textual:
+  - uid: xrYOAKjIwocFrx
+    titulo: APA Carste Lagoa Santa
+    conteudo:
       caminho: apa_carste.md
-- uid: Ls5enbN1v5jD5v
-  texto: Comércio Local
-  destino:
-    secao_textual:
-      caminho: comercio_local.md
-- uid: UQIevlK7ZL0xkM
-  texto: Telefones Úteis
-  destino:
-    secao_textual:
-      caminho: telefones_uteis.md
-- uid: dJbYISnaFEJIfM
-  texto: Como Chegar
-  destino:
-    secao_textual:
+  - uid: dJbYISnaFEJIfM
+    titulo: Como Chegar
+    conteudo:
       caminho: como_chegar.md
-- uid: tIkjbHplijPzVA
-  texto: Como usar este guia
-  destino:
-    secao_textual:
+  - uid: tIkjbHplijPzVA
+    titulo: Como usar este guia
+    conteudo:
       caminho: como_usar_guia.md
-- uid: Y0NrTIFiRzfWyv
-  texto: Contra Capa
-  destino:
-    secao_textual:
+  - uid: Y0NrTIFiRzfWyv
+    titulo: Contra Capa
+    conteudo:
       caminho: contra_capa.md
+  comunidade:
+  - uid: X9fM5E9OoSKQgA
+    titulo: Créditos
+    conteudo:
+      caminho: creditos.md
+  - uid: 9wSCMa5V5bcx4V
+    titulo: Agradecimentos
+    conteudo:
+      caminho: agradecimentos.md
+  - uid: iOeGFNkYEKjVST
+    titulo: O Sítio do Rod e Hospedagem
+    conteudo:
+      caminho: sitio_do_rod_e_hospedagem.md
+  - uid: Ls5enbN1v5jD5v
+    titulo: Comércio Local
+    conteudo:
+      caminho: comercio_local.md
+  - uid: UQIevlK7ZL0xkM
+    titulo: Telefones Úteis
+    conteudo:
+      caminho: telefones_uteis.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -100,4 +87,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

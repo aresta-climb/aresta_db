@@ -120,7 +120,7 @@ Chame `aresta_particionar_pdf_croqui`:
 Esta ferramenta executa automaticamente em uma única operação atômica:
 1. Fatia o PDF em sub-PDFs por parte e extrai todas as imagens `.webp` para a pasta `imagens/` do croqui (detectando automaticamente páginas fatiadas em mosaico e renderizando a página inteira `pX.webp` em alta resolução quando necessário).
 2. Extrai os candidatos vetoriais de texto e desenho via `PyMuPDF` (`*_dados.json`).
-3. Pré-aloca na árvore Protobuf em memória os esqueletos de `Botao` (apêndices), `ColecaoDeMapas` (`mapas_gerais`), `Grupo` e `Setor`, atribuindo e preservando os `UID`s NanoID de cada entidade.
+3. Pré-aloca na árvore Protobuf em memória os esqueletos de `PaginaTexto` em `Croqui.paginas.{regras,explorar,comunidade}` (tipos `pagina_regras`, `pagina_explorar`, `pagina_comunidade`), `ColecaoDeMapas` (`mapas_gerais`), `Grupo` e `Setor`, atribuindo e preservando os `UID`s NanoID de cada entidade.
 4. Retorna o mapa completo `partes` contendo para cada chave: `uid`, `tipo`, `caminho_pdf`, `imagens` e `dados_vetoriais`.
 
 ### Passo 4: Retorno Obrigatório para o Orquestrador

@@ -39,13 +39,15 @@ class TestMedirSaudeCroquis(unittest.TestCase):
             "revisado_bounding_circle": False,
             "caminho_thumbnail": "imagens/thumb.webp",
             "creditos": ["Equipe Aresta"],
-            "botoes": [
-                {
-                    "uid": "uid_botao_1",
-                    "texto": "Acesso",
-                    "destino": {"secao_textual": {"conteudo": "Acesso pela trilha principal."}},
-                }
-            ],
+            "paginas": {
+                "explorar": [
+                    {
+                        "uid": "uid_pagina_1",
+                        "titulo": "Acesso",
+                        "conteudo": {"conteudo": "Acesso pela trilha principal."},
+                    }
+                ]
+            },
             "localizacao": {"latitude": -210000000, "longitude": -440000000},
             "url_google_maps": "https://maps.app.goo.gl/xyz",
             "malha_estrada": {
@@ -111,7 +113,7 @@ class TestMedirSaudeCroquis(unittest.TestCase):
         self.assertEqual(linha["1.4 Instruções Acesso"], "✅ (1/1)")
         self.assertEqual(linha["1.8 Grau Dificuldade"], "✅ (1/1)")
         self.assertEqual(linha["3.1 Créditos"], "✅ (1/1)")
-        self.assertEqual(linha["3.6 Revisão Final"], "⚠️ (1/2)")
+        self.assertEqual(linha["3.8 Revisão Final"], "⚠️ (1/2)")
 
     def test_atualizar_relatorio_saude_croquis_incremental_atualiza_apenas_alvo_e_cabecalho(
         self,
@@ -137,7 +139,7 @@ class TestMedirSaudeCroquis(unittest.TestCase):
         self.assertTrue(modificou_inicial)
         texto_inicial = output_file.read_text(encoding="utf-8")
         self.assertIn("Publicado (1/2)", texto_inicial)
-        self.assertIn("Nota Qualidade (máx 8860)", texto_inicial)
+        self.assertIn("Nota Qualidade (máx 8980)", texto_inicial)
         self.assertIn("1.3 Malha Estrada (0/2)", texto_inicial)
         self.assertIn("1.4 Instruções Acesso (0/2)", texto_inicial)
         self.assertIn("1.8 Grau Dificuldade (0/2)", texto_inicial)
@@ -292,7 +294,7 @@ class TestMedirSaudeCroquis(unittest.TestCase):
             "Croqui",
             "Publicado (0/2)",
             "Pronto Publicar (0/2)",
-            "Nota Qualidade (máx 8860)",
+            "Nota Qualidade (máx 8980)",
             "Etapa 1 (0/2)",
             "Etapa 2 (0/2)",
             "Etapa 3 (0/2)",
@@ -304,7 +306,7 @@ class TestMedirSaudeCroquis(unittest.TestCase):
             "1.6 Escaladas no Mapa (0/2)",
             "1.7 Grau Dificuldade (0/2)",
             "1.8 Malha Estrada (0/2)",
-            *(f"Col {i}" for i in range(14)),
+            *(f"Col {i}" for i in range(20)),
         ]
         # Ajusta exatamente para o total de colunas esperadas
         colunas_antigas = colunas_antigas[: len(medir_saude_croquis.CHAVES_COLUNAS_RELATORIO)]

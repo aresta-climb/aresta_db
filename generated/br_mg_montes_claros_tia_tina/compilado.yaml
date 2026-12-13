@@ -7,22 +7,19 @@ resumo: Guia de escalada do Setor Tia Tina em Montes Claros, MG.
 caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - AENMG - Associação de Escaladores do Norte de Minas Gerais
-botoes:
-- uid: DKZDgB8FG7TXOj
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Setor Tia Tina
+paginas:
+  capa:
+    conteudo: |-
+      # Setor Tia Tina
 
-        | ![Capa](imagens/capa_p0_i0.webp) |
-        | :--: |
-        | *Capa* |
+      | ![Capa](imagens/capa_p0_i0.webp) |
+      | :--: |
+      | *Capa* |
 
-        **Croqui - Abril 2015**
-        **Montes Claros - MG**
+      **Croqui - Abril 2015**
+      **Montes Claros - MG**
 
-        AENMG - ASSOCIAÇÃO DE ESCALADORES DO NORTE DE MINAS GERAIS
+      AENMG - ASSOCIAÇÃO DE ESCALADORES DO NORTE DE MINAS GERAIS
 mapas_gerais:
   conteudo:
     mapas:
@@ -260,7 +257,7 @@ setores_ou_grupos:
         total_escaladas: 6
         total_esportivas: 6
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 34
   total_setores: 7
@@ -286,6 +283,21 @@ arquivos_externos:
   checksum_sha256: f28f8d3f7750b6a787e191e5e0b4016639effcff92eaebaa42e8f7f77e10e9c5
 - caminho: imagens/setor_saara_p0_i0.webp
   checksum_sha256: fd951007c5af5d19b0a0f4fc16e93f2f6337d064ee882978176a9528bc665fbe
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Setor Tia Tina
+
+        | ![Capa](imagens/capa_p0_i0.webp) |
+        | :--: |
+        | *Capa* |
+
+        **Croqui - Abril 2015**
+        **Montes Claros - MG**
+
+        AENMG - ASSOCIAÇÃO DE ESCALADORES DO NORTE DE MINAS GERAIS
 descricao: Guia de escalada do Setor Tia Tina em Montes Claros, MG.
 picos:
 - nome: Setor Tia Tina (Montes Claros)

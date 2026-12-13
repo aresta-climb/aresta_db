@@ -264,14 +264,14 @@ class DialogoEdicaoPOI(QDialog):
         layout_cores.addWidget(btn_outra)
         layout.addRow("Cor do Elemento:", layout_cores)
 
-        self.botoes = QDialogButtonBox(
+        self.caixa_botoes = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, self
         )
-        self.botoes.accepted.connect(self.accept)
-        self.botoes.rejected.connect(self.reject)
-        layout.addWidget(self.botoes)
+        self.caixa_botoes.accepted.connect(self.accept)
+        self.caixa_botoes.rejected.connect(self.reject)
+        layout.addWidget(self.caixa_botoes)
 
-        self.btn_ok = self.botoes.button(QDialogButtonBox.StandardButton.Ok)
+        self.btn_ok = self.caixa_botoes.button(QDialogButtonBox.StandardButton.Ok)
         self.input_id.textChanged.connect(self._validar_campos)
         self._validar_campos()
 

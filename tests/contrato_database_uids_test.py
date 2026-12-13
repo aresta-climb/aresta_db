@@ -72,18 +72,27 @@ def test_contrato_database_todas_entidades_possuem_uid_14c_base62():
                 f"Croqui '{pasta_croqui.name}/croqui.yaml': 'uid' deve ser o primeiro campo (atual: '{list(croqui_data.keys())[0]}')"
             )
 
-        # 1.1 Valida UIDs em todos os botões do croqui
-        for botao in croqui_data.get("botoes", []):
-            if isinstance(botao, dict):
-                b_uid = botao.get("uid")
-                if not validar_uid(b_uid):
-                    erros.append(
-                        f"Botão '{botao.get('texto')}' em '{pasta_croqui.name}/croqui.yaml' sem UID 14c válido: '{b_uid}'"
-                    )
-                elif list(botao.keys())[0] != "uid":
-                    erros.append(
-                        f"Botão '{botao.get('texto')}' em '{pasta_croqui.name}/croqui.yaml': 'uid' deve ser o primeiro campo"
-                    )
+        # 1.1 Proíbe chave legada 'botoes' e valida UIDs nas páginas estruturadas (Croqui.paginas)
+        if "botoes" in croqui_data:
+            erros.append(
+                f"Croqui '{pasta_croqui.name}/croqui.yaml' ainda contém chave depreciada 'botoes'"
+            )
+        paginas_data = croqui_data.get("paginas")
+        if isinstance(paginas_data, dict):
+            for secao_pag in ("regras", "explorar", "comunidade"):
+                for pagina in paginas_data.get(secao_pag, []) or []:
+                    if isinstance(pagina, dict):
+                        p_uid = pagina.get("uid")
+                        if not validar_uid(p_uid):
+                            erros.append(
+                                f"Página '{pagina.get('titulo')}' em '{pasta_croqui.name}/croqui.yaml' "
+                                f"(paginas.{secao_pag}) sem UID 14c válido: '{p_uid}'"
+                            )
+                        elif list(pagina.keys())[0] != "uid":
+                            erros.append(
+                                f"Página '{pagina.get('titulo')}' em '{pasta_croqui.name}/croqui.yaml' "
+                                f"(paginas.{secao_pag}): 'uid' deve ser o primeiro campo"
+                            )
 
         # 2. Valida UIDs em todos os arquivos Markdown do croqui
         for md_path in pasta_croqui.glob("*.md"):
@@ -301,8 +310,23 @@ def test_contrato_compilado_retrocompatibilidade_preenche_id_e_ids():
         with open(yaml_comp, encoding="utf-8") as f:
             dados = carregar_yaml(f) or {}
         _validar_mapas_compilados(dados, pasta.name)
+        paginas_comp = dados.get("paginas")
+        tem_capa_sintetica = isinstance(paginas_comp, dict) and isinstance(
+            paginas_comp.get("capa"), dict
+        )
+        if isinstance(paginas_comp, dict):
+            for secao_pag in ("regras", "explorar", "comunidade"):
+                for pag in paginas_comp.get(secao_pag, []) or []:
+                    if isinstance(pag, dict):
+                        p_uid = pag.get("uid")
+                        if not validar_uid(p_uid):
+                            erros.append(
+                                f"Compilado {pasta.name}: Página '{pag.get('titulo')}' sem UID 14c válido: '{p_uid}'"
+                            )
         for b in dados.get("botoes", []):
             if isinstance(b, dict):
+                if tem_capa_sintetica and b.get("texto") == "Capa" and not b.get("uid"):
+                    continue
                 b_uid = b.get("uid")
                 if not validar_uid(b_uid):
                     erros.append(

@@ -9,4 +9,4 @@ caminho_thumbnail: imagens/setor_bigorna_ou_lapa_da_zumba_p0_i0.webp
 setores_ou_grupos:
 - setor:
     caminho: setor_bigorna_ou_lapa_da_zumba.md
-ultima_migracao: 7
+ultima_migracao: 8

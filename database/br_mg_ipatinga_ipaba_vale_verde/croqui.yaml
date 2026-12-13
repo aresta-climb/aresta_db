@@ -12,36 +12,29 @@ creditos:
 - Renato Miranda (Toba)
 - Gustavo Soares (Poul)
 - João Santana (TG)
-botoes:
-- uid: CbDHL3NEvF1xjL
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: 35mrJPL74dK83o
-  texto: Betas
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  explorar:
+  - uid: 35mrJPL74dK83o
+    titulo: Betas
+    conteudo:
       caminho: betas.md
-- uid: l4dUCKAyuM0OvG
-  texto: Localização
-  destino:
-    secao_textual:
+  - uid: l4dUCKAyuM0OvG
+    titulo: Localização
+    conteudo:
       caminho: localizacao.md
-- uid: beY4vQ4BFIyrhP
-  texto: História
-  destino:
-    secao_textual:
+  - uid: beY4vQ4BFIyrhP
+    titulo: História
+    conteudo:
       caminho: historia.md
-- uid: 5CFe0PQq1onWRd
-  texto: Geologia
-  destino:
-    secao_textual:
+  - uid: 5CFe0PQq1onWRd
+    titulo: Geologia
+    conteudo:
       caminho: geologia.md
-- uid: GwmsOSig8BQx2v
-  texto: Os Betas de Ouro
-  destino:
-    secao_textual:
+  - uid: GwmsOSig8BQx2v
+    titulo: Os Betas de Ouro
+    conteudo:
       caminho: betas_de_ouro.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -53,4 +46,4 @@ setores_ou_grupos:
 revisado_manualmente: true
 revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 7
+ultima_migracao: 8

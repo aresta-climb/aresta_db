@@ -13,11 +13,11 @@ caminho_thumbnail: imagens/setor_rock_master_p0_i0.webp
 creditos:
 - Associação de Escaladores da Serra do Cipó (AESC)
 publicar_croqui: true
-botoes:
-- uid: KtB6o8ERrNpaVd
-  texto: Acesso
-  destino:
-    secao_textual:
+paginas:
+  explorar:
+  - uid: KtB6o8ERrNpaVd
+    titulo: Acesso
+    conteudo:
       conteudo: "# Acesso\nO Setor Rock Master fica na Serra do Cipó, em Santana do
         Riacho (MG), a cerca de 100 km de Belo Horizonte.\n\nSaindo de Belo Horizonte,
         siga pela MG-010 em direção à Serra do Cipó, passando por Lagoa Santa e Jaboticatubas.
@@ -2978,7 +2978,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 212
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 35
   total_setores: 1
@@ -2988,6 +2988,22 @@ arquivos_externos:
   checksum_sha256: 01266c9914e07dde69f5bf01e1a1afc12bf62b65ff0286017c9526939678abfc
 - caminho: imagens/setor_rock_master_p0_i0.webp
   checksum_sha256: 2f98291b008899f3e83f61a9bcfea55d93a61fdf0dca8a1970bd304bc15651dd
+botoes:
+- texto: Acesso
+  uid: KtB6o8ERrNpaVd
+  destino:
+    secao_textual:
+      conteudo: "# Acesso\nO Setor Rock Master fica na Serra do Cipó, em Santana do
+        Riacho (MG), a cerca de 100 km de Belo Horizonte.\n\nSaindo de Belo Horizonte,
+        siga pela MG-010 em direção à Serra do Cipó, passando por Lagoa Santa e Jaboticatubas.
+        Continue pela rodovia até a região da Serra do Cipó e do distrito de Cardeal
+        Mota.\n\nO trecho final é feito por uma estrada local, seguido de uma caminhada
+        até a área de escalada. A partir daí, siga as placas e os acessos locais até
+        o Setor Rock Master. \n\n**Coordenadas geográficas do estacionamento:**-19º18'56.1
+        -43º36'48.6\n\n**Coordenadas geográficas do setor:** -19º18'31.5 -43º36'53.2\n\n**Link
+        para trilha wikiloc:** https://www.wikiloc.com/hiking-trails/setor-rockmaster-1-2-e-3-86913870\n\n|
+        ![Estacionamento - Início da trilha](imagens/acesso_p0_i0.webp) |\n| :--:
+        |\n| *Estacionamento - Início da trilha* |"
 descricao: O Setor Rock Master, localizado na Serra do Cipó (Santana do Riacho - MG),
   é um clássico setor de escalada esportiva com vias de 5b a 10b.
 picos:

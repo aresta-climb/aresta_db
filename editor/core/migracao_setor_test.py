@@ -40,12 +40,24 @@ def test_validar_movimento_permitido_grupo_entre_itens_no_croqui():
     assert validar_movimento_permitido("grupo", "setor", eh_sobre_item=False) is True
 
 
-def test_validar_movimento_permitido_botoes():
-    """Botões podem ser reordenados entre si, mas nunca aninhados."""
-    assert validar_movimento_permitido("botao", "botao", eh_sobre_item=False) is True
-    assert validar_movimento_permitido("botao", "botao", eh_sobre_item=True) is False
-    assert validar_movimento_permitido("botao", "setor", eh_sobre_item=False) is False
-    assert validar_movimento_permitido("botao", "grupo", eh_sobre_item=False) is False
+def test_validar_movimento_permitido_paginas_texto():
+    """Páginas podem ser reordenadas entre si ou soltas no fim de regras/explorar/comunidade, nunca aninhadas."""
+    assert validar_movimento_permitido("paginatexto", "paginatexto", eh_sobre_item=False) is True
+    assert validar_movimento_permitido("paginatexto", "paginatexto", eh_sobre_item=True) is False
+    assert validar_movimento_permitido("paginatexto", "setor", eh_sobre_item=False) is False
+    assert validar_movimento_permitido("paginatexto", "grupo", eh_sobre_item=False) is False
+    assert (
+        validar_movimento_permitido(
+            "paginatexto", "no_adicao", eh_sobre_item=False, campo_destino="regras"
+        )
+        is True
+    )
+    assert (
+        validar_movimento_permitido(
+            "paginatexto", "no_adicao", eh_sobre_item=False, campo_destino="escaladas"
+        )
+        is False
+    )
 
 
 def test_validar_movimento_permitido_pico_rejeitado():
@@ -59,9 +71,9 @@ def test_validar_movimento_permitido_nos_virtuais_e_expandos():
     assert validar_movimento_permitido("no_adicao", "setor", eh_sobre_item=False) is False
     assert validar_movimento_permitido("expando", "setor", eh_sobre_item=False) is False
     assert validar_movimento_permitido("setor", "no_adicao", eh_sobre_item=False) is True
-    assert validar_movimento_permitido("botao", "no_adicao", eh_sobre_item=False) is True
+    assert validar_movimento_permitido("paginatexto", "no_adicao", eh_sobre_item=False) is True
     assert validar_movimento_permitido("setor", "no_adicao", eh_sobre_item=True) is False
-    assert validar_movimento_permitido("botao", "no_adicao", eh_sobre_item=True) is False
+    assert validar_movimento_permitido("paginatexto", "no_adicao", eh_sobre_item=True) is False
 
 
 def test_calcular_novo_caminho_setor_raiz_para_grupo():
@@ -174,7 +186,7 @@ def test_validar_movimento_permitido_escalada_sobre_setor_e_expando():
     )
     assert (
         validar_movimento_permitido(
-            "escalada", "expando", eh_sobre_item=True, campo_destino="botoes"
+            "escalada", "expando", eh_sobre_item=True, campo_destino="regras"
         )
         is False
     )

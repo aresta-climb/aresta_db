@@ -14,37 +14,32 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Jobson Pereira
 - Juliano Magalhães
-botoes:
-- uid: H3jXZ6DqLBjwAC
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: LDReczQyUAkHI0
-  texto: Advertência
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: LDReczQyUAkHI0
+    titulo: Advertência
+    conteudo:
       caminho: advertencia.md
-- uid: 3K5RAqqILNw0k2
-  texto: Apresentação
-  destino:
-    secao_textual:
+  explorar:
+  - uid: 3K5RAqqILNw0k2
+    titulo: Apresentação
+    conteudo:
       caminho: apresentacao.md
-- uid: TkMCJs4HxzXsq5
-  texto: Como Chegar
-  destino:
-    secao_textual:
+  - uid: TkMCJs4HxzXsq5
+    titulo: Como Chegar
+    conteudo:
       caminho: como_chegar.md
-- uid: W2Rva54M0yb1Ca
-  texto: Contatos
-  destino:
-    secao_textual:
-      caminho: contatos.md
-- uid: nEICJEnWjyxFOj
-  texto: Sobre o Local
-  destino:
-    secao_textual:
+  - uid: nEICJEnWjyxFOj
+    titulo: Sobre o Local
+    conteudo:
       caminho: sobre_o_local.md
+  comunidade:
+  - uid: W2Rva54M0yb1Ca
+    titulo: Contatos
+    conteudo:
+      caminho: contatos.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -65,4 +60,4 @@ setores_ou_grupos:
 status_desenho_extraivel: TEM_DESENHO_MAS_NAO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

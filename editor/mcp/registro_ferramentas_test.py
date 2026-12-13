@@ -49,6 +49,7 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
         ferramentas_esperadas = {
             "aresta_alterar_campo",
             "aresta_alterar_em_lote",
+            "aresta_criar_pagina_croqui",
             "aresta_adicionar_repeated",
             "aresta_remover_repeated",
             "aresta_mover_repeated",

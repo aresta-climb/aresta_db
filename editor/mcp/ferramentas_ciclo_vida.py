@@ -375,14 +375,25 @@ def _humanizar_nome_parte(nome_parte: str) -> str:
     return sem_prefixo.replace("_", " ").strip().title() or nome_parte
 
 
+_SECOES_PAGINA_PARTE: dict[str, str] = {
+    "pagina_regras": "regras",
+    "pagina_explorar": "explorar",
+    "pagina_comunidade": "comunidade",
+}
+
+
 def _inferir_tipo_parte(nome_parte: str, tipos_partes: dict[str, Any]) -> str:
     if nome_parte in tipos_partes:
         return str(tipos_partes[nome_parte]).strip().lower()
     lower = nome_parte.lower()
     if "mapa" in lower:
         return "mapas_gerais"
-    if lower.startswith("00_") or "intro" in lower:
-        return "botao"
+    if any(t in lower for t in ("regra", "conduta", "etica", "aviso")):
+        return "pagina_regras"
+    if any(t in lower for t in ("comunidade", "credito", "agradecimento", "patrocin")):
+        return "pagina_comunidade"
+    if lower.startswith("00_") or "intro" in lower or "acesso" in lower or "chegar" in lower:
+        return "pagina_explorar"
     return "setor"
 
 
@@ -395,21 +406,23 @@ def _alocar_ou_obter_uid_parte(
     titulo = _humanizar_nome_parte(nome_parte)
     raiz = model.obter_croqui_readonly()
 
-    if tipo_parte == "botao":
-        for botao in raiz.botoes:
-            if botao.texto == titulo:
-                return str(botao.uid)
-        novo_botao = croqui_pb2.Botao(
+    if tipo_parte in _SECOES_PAGINA_PARTE:
+        secao = _SECOES_PAGINA_PARTE[tipo_parte]
+        colecao_paginas = getattr(raiz.paginas, secao)
+        for pagina in colecao_paginas:
+            if pagina.titulo == titulo:
+                return str(pagina.uid)
+        nova_pagina = croqui_pb2.PaginaTexto(
             uid=gerar_uid(),
-            texto=titulo,
+            titulo=titulo,
         )
         controller.adicionar_repeated(
-            raiz,
-            "botoes",
-            len(raiz.botoes),
-            novo_botao,
+            "paginas",
+            secao,
+            len(colecao_paginas),
+            nova_pagina,
         )
-        return str(novo_botao.uid)
+        return str(nova_pagina.uid)
 
     if tipo_parte == "mapas_gerais":
         if not raiz.mapas_gerais.HasField("conteudo"):
@@ -724,8 +737,8 @@ def registrar_ferramentas_ciclo_vida(
         nome="aresta_particionar_pdf_croqui",
         descricao=(
             "Divide o PDF original do croqui em sub-PDFs por parte lógica, extrai imagens WebP "
-            "e metadados vetoriais, e pré-aloca/reconcilia os UIDs (Botao, Setor, Grupo, "
-            "ColecaoDeMapas) na árvore do croqui."
+            "e metadados vetoriais, e pré-aloca/reconcilia os UIDs (PaginaTexto em PaginasCroqui, "
+            "Setor, Grupo, ColecaoDeMapas) na árvore do croqui."
         ),
         esquema_entrada={
             "type": "object",
@@ -737,8 +750,9 @@ def registrar_ferramentas_ciclo_vida(
                 "tipos_partes": {
                     "type": "object",
                     "description": (
-                        "Mapa opcional de nome da parte para tipo ('botao', 'setor', "
-                        "'grupo' ou 'mapas_gerais')."
+                        "Mapa opcional de nome da parte para tipo ('pagina_regras', "
+                        "'pagina_explorar', 'pagina_comunidade', 'setor', 'grupo' ou "
+                        "'mapas_gerais')."
                     ),
                 },
                 "caminho_pdf": {

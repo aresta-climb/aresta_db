@@ -10,42 +10,38 @@ localizacao:
   latitude: -198980280
   longitude: -435366330
 caminho_thumbnail: imagens/capa_p0.webp
-botoes:
-- uid: 2jeJKqJkP8YH0f
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # CAMBOTAS
+paginas:
+  capa:
+    conteudo: |-
+      # CAMBOTAS
 
-        ## Serra de Ita-marãen ou Serra do Garimpo
-        ### Canela de Ema Adventure Park
+      ## Serra de Ita-marãen ou Serra do Garimpo
+      ### Canela de Ema Adventure Park
 
-        | ![Capa](imagens/capa_p0.webp) |
-        | :--: |
-        | *Capa* |
+      | ![Capa](imagens/capa_p0.webp) |
+      | :--: |
+      | *Capa* |
 
-        **Croquiteca edição 07/2019**
+      **Croquiteca edição 07/2019**
 
-        **GPS:** 19º53'5290'' 43º32'1188''
+      **GPS:** 19º53'5290'' 43º32'1188''
 
-        **Fotos e Croquis:** Aloysio Carvalho e Gustavo Vianna, exceto onde indicado
-- uid: H6VsxaHsJN9tbq
-  texto: Principais Vias I
-  destino:
-    secao_textual:
+      **Fotos e Croquis:** Aloysio Carvalho e Gustavo Vianna, exceto onde indicado
+  explorar:
+  - uid: H6VsxaHsJN9tbq
+    titulo: Principais Vias I
+    conteudo:
       conteudo: Esta lista apresenta as principais vias do complexo de Cambotas, abrangendo
         diferentes setores e estilos.
-- uid: PM4SkeC8D2GimQ
-  texto: Principais Vias II
-  destino:
-    secao_textual:
+  - uid: PM4SkeC8D2GimQ
+    titulo: Principais Vias II
+    conteudo:
       conteudo: Este mapa ilustra a localização das principais vias em relação às
         paredes e setores da Serra da Cambota.
-- uid: 3k6IEbv8h5qQTu
-  texto: Contato
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 3k6IEbv8h5qQTu
+    titulo: Contato
+    conteudo:
       conteudo: |-
         # Contato
 
@@ -3571,7 +3567,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 30
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 45
   total_setores: 11
@@ -3620,6 +3616,56 @@ arquivos_externos:
   checksum_sha256: 08adfa6c806fae831247250c3097391d156791aeb07c164d52712b5eec22fc61
 - caminho: imagens/setor_totem_p1.webp
   checksum_sha256: c56a5ef8f496a254f95e9770bd64354ccd766eb34b2ea82295833d30fd74d2bd
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # CAMBOTAS
+
+        ## Serra de Ita-marãen ou Serra do Garimpo
+        ### Canela de Ema Adventure Park
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        **Croquiteca edição 07/2019**
+
+        **GPS:** 19º53'5290'' 43º32'1188''
+
+        **Fotos e Croquis:** Aloysio Carvalho e Gustavo Vianna, exceto onde indicado
+- texto: Principais Vias I
+  uid: H6VsxaHsJN9tbq
+  destino:
+    secao_textual:
+      conteudo: Esta lista apresenta as principais vias do complexo de Cambotas, abrangendo
+        diferentes setores e estilos.
+- texto: Principais Vias II
+  uid: PM4SkeC8D2GimQ
+  destino:
+    secao_textual:
+      conteudo: Este mapa ilustra a localização das principais vias em relação às
+        paredes e setores da Serra da Cambota.
+- texto: Contato
+  uid: 3k6IEbv8h5qQTu
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Contato
+
+        **Canela de Ema Adventure Park**
+
+        | ![Logo](imagens/contato_p0.webp) |
+        | :--: |
+        | *Logo* |
+
+        - **Telefone (Park):** (31) 99662-2006
+        - **WhatsApp:** (31) 99642-2006
+        - **Website:** [www.canelaema.com.br](http://www.canelaema.com.br)
+        - **E-mail:** comercial@canelaema.com.br
+        - **GPS:** 19º53'5290'' 43º32'1188''
+        - **Endereço:** Estrada Povoado de Água Limpa / Rodovia MGC 262 (antiga BR262), KM 2,5, Caeté - MG, CEP 34800-000
 descricao: O complexo de escalada de Cambotas, localizado em Barão de Cocais, MG,
   é um dos mais tradicionais e desafiadores do estado, oferecendo vias de alta qualidade
   em quartzito.

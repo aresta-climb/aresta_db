@@ -450,7 +450,7 @@ def test_croqui_model_preserva_ordem_croqui_raiz(tmp_path):
         "id": "meu-croqui",
         "nome": "Meu Croqui",
         "url_google_maps": "http://maps.com",
-        "botoes": [{"destino": {"url": "http://google.com"}, "texto": "Botao 1"}],
+        "paginas": {"explorar": [{"conteudo": {"caminho": "intro.md"}, "titulo": "Pagina 1"}]},
     }
 
     croqui_msg = ParseDict(dict_original, Croqui(), ignore_unknown_fields=True)
@@ -467,12 +467,12 @@ def test_croqui_model_preserva_ordem_croqui_raiz(tmp_path):
 
     chaves_raiz = list(resultado.keys())
     assert chaves_raiz[0] == "uid"
-    assert chaves_raiz[1:5] == ["id", "nome", "url_google_maps", "botoes"]
+    assert chaves_raiz[1:5] == ["id", "nome", "url_google_maps", "paginas"]
     assert "resumo" in chaves_raiz[5:]
 
-    chaves_botao = list(resultado["botoes"][0].keys())
-    assert chaves_botao[0] == "uid"
-    assert chaves_botao[1:] == ["destino", "texto"]
+    chaves_pagina = list(resultado["paginas"]["explorar"][0].keys())
+    assert chaves_pagina[0] == "uid"
+    assert chaves_pagina[1:] == ["conteudo", "titulo"]
 
 
 def test_croqui_model_preserva_ordem_grupo(tmp_path):
@@ -713,8 +713,9 @@ def test_extrair_arquivos_e_serializar_salva_com_quebras_lf(tmp_path):
     sg.setor.conteudo.nome = "Setor A"
     sg.setor.conteudo.descricao = "Linha 1\r\nLinha 2\r\nLinha 3"
 
-    botao = croqui.botoes.add(texto="Capa")
-    botao.destino.secao_textual.conteudo = "# Titulo\r\n\r\nCorpo do texto\r\n"
+    croqui.paginas.capa.conteudo = "# Capa\r\n\r\nCorpo da capa\r\n"
+    pagina = croqui.paginas.explorar.add(titulo="Sobre")
+    pagina.conteudo.conteudo = "# Titulo\r\n\r\nCorpo do texto\r\n"
 
     model = CroquiModel(croqui)
     model.extrair_arquivos_e_serializar(tmp_path)
@@ -743,9 +744,9 @@ def test_extrair_arquivos_e_serializar_grava_comentarios_spdx_e_copyright_no_top
     # 3. Mapas Gerais
     croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
 
-    # 4. Botao de secao textual
-    botao = croqui.botoes.add(texto="Informacoes")
-    botao.destino.secao_textual.conteudo = "# Titulo"
+    # 4. Pagina de secao textual
+    pagina = croqui.paginas.explorar.add(titulo="Informacoes")
+    pagina.conteudo.conteudo = "# Titulo"
 
     model = CroquiModel(croqui)
     model.extrair_arquivos_e_serializar(tmp_path)
@@ -769,7 +770,7 @@ def test_extrair_arquivos_e_serializar_grava_comentarios_spdx_e_copyright_no_top
         )
 
 
-def test_carregar_arquivos_externos_separa_frontmatter_de_botao(tmp_path):
+def test_carregar_arquivos_externos_separa_frontmatter_de_pagina(tmp_path):
     croqui_dir = tmp_path / "meu_croqui"
     croqui_dir.mkdir()
     capa_md = croqui_dir / "capa.md"
@@ -783,14 +784,13 @@ def test_carregar_arquivos_externos_separa_frontmatter_de_botao(tmp_path):
         encoding="utf-8",
     )
 
-    croqui = Croqui(nome="Croqui com Botao")
-    botao = croqui.botoes.add(texto="Capa")
-    botao.destino.secao_textual.caminho = "capa.md"
+    croqui = Croqui(nome="Croqui com Pagina")
+    croqui.paginas.capa.caminho = "capa.md"
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(croqui_dir)
 
-    md = croqui.botoes[0].destino.secao_textual
+    md = croqui.paginas.capa
     assert md.WhichOneof("arquivo") == "conteudo"
     assert "---" not in md.conteudo
     assert "SPDX-License-Identifier" not in md.conteudo
@@ -798,7 +798,7 @@ def test_carregar_arquivos_externos_separa_frontmatter_de_botao(tmp_path):
     assert "Corpo da secao textual." in md.conteudo
 
 
-def test_extrair_arquivos_e_serializar_recompoe_frontmatter_de_botao(tmp_path):
+def test_extrair_arquivos_e_serializar_recompoe_frontmatter_de_pagina(tmp_path):
     croqui_dir = tmp_path / "meu_croqui"
     croqui_dir.mkdir()
     capa_md = croqui_dir / "capa.md"
@@ -812,15 +812,14 @@ def test_extrair_arquivos_e_serializar_recompoe_frontmatter_de_botao(tmp_path):
         frontmatter_original + "# Titulo Antigo\n\nTexto original.\n", encoding="utf-8"
     )
 
-    croqui = Croqui(nome="Croqui com Botao")
-    botao = croqui.botoes.add(texto="Capa")
-    botao.destino.secao_textual.caminho = "capa.md"
+    croqui = Croqui(nome="Croqui com Pagina")
+    croqui.paginas.capa.caminho = "capa.md"
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(croqui_dir)
 
-    # Modifica o conteudo do botao
-    croqui.botoes[0].destino.secao_textual.conteudo = "# Titulo Modificado\n\nNovo texto."
+    # Modifica o conteudo da capa
+    croqui.paginas.capa.conteudo = "# Titulo Modificado\n\nNovo texto."
 
     dest_dir = tmp_path / "salvo"
     dest_dir.mkdir()
@@ -834,20 +833,20 @@ def test_extrair_arquivos_e_serializar_recompoe_frontmatter_de_botao(tmp_path):
     assert "# Titulo Modificado\n\nNovo texto." in conteudo_salvo
 
 
-def test_carregar_e_serializar_botao_sem_frontmatter_preserva_sem_frontmatter(tmp_path):
+def test_carregar_e_serializar_pagina_sem_frontmatter_preserva_sem_frontmatter(tmp_path):
     croqui_dir = tmp_path / "meu_croqui"
     croqui_dir.mkdir()
     sobre_md = croqui_dir / "sobre.md"
     sobre_md.write_text("# Sobre o Local\n\nApenas texto puro sem frontmatter.\n", encoding="utf-8")
 
     croqui = Croqui(nome="Croqui Sem Frontmatter")
-    botao = croqui.botoes.add(texto="Sobre")
-    botao.destino.secao_textual.caminho = "sobre.md"
+    pagina = croqui.paginas.explorar.add(titulo="Sobre")
+    pagina.conteudo.caminho = "sobre.md"
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(croqui_dir)
 
-    md = croqui.botoes[0].destino.secao_textual
+    md = croqui.paginas.explorar[0].conteudo
     assert md.conteudo == "# Sobre o Local\n\nApenas texto puro sem frontmatter.\n"
 
     dest_dir = tmp_path / "salvo_sem_fm"
@@ -988,11 +987,9 @@ def test_croqui_model_extrair_arquivos_sem_extensoes_vazadas_em_nos_somente_cami
     sg2.grupo.caminho = "grupo.md"
     sg2.grupo.Extensions[ArquivoGrupo.ext_metadados_arquivo].caminho_original = "grupo.md"
 
-    btn = croqui.botoes.add(texto="Ajuda", uid=gerar_uid())
-    btn.destino.secao_textual.caminho = "ajuda.md"
-    btn.destino.secao_textual.Extensions[
-        ArquivoMarkdown.ext_metadados_arquivo
-    ].caminho_original = "ajuda.md"
+    pag = croqui.paginas.explorar.add(titulo="Ajuda", uid=gerar_uid())
+    pag.conteudo.caminho = "ajuda.md"
+    pag.conteudo.Extensions[ArquivoMarkdown.ext_metadados_arquivo].caminho_original = "ajuda.md"
 
     model = CroquiModel(croqui)
     dados = model.extrair_arquivos_e_serializar(tmp_path)
@@ -1041,8 +1038,8 @@ def test_croqui_model_carregar_arquivos_externos_limpa_extensoes_em_erro_ou_cont
     sg2 = croqui.setores_ou_grupos.add()
     sg2.grupo.caminho = "grupo_invalido.md"
 
-    btn = croqui.botoes.add(texto="Sobre", uid=gerar_uid())
-    btn.destino.secao_textual.caminho = "dir_como_md.md"
+    pag = croqui.paginas.explorar.add(titulo="Sobre", uid=gerar_uid())
+    pag.conteudo.caminho = "dir_como_md.md"
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(caminho_db)
@@ -1050,7 +1047,7 @@ def test_croqui_model_carregar_arquivos_externos_limpa_extensoes_em_erro_ou_cont
     assert not croqui.mapas_gerais.HasExtension(ArquivoMapas.ext_metadados_arquivo)
     assert not sg1.setor.HasExtension(ArquivoSetor.ext_metadados_arquivo)
     assert not sg2.grupo.HasExtension(ArquivoGrupo.ext_metadados_arquivo)
-    assert not btn.destino.secao_textual.HasExtension(ArquivoMarkdown.ext_metadados_arquivo)
+    assert not pag.conteudo.HasExtension(ArquivoMarkdown.ext_metadados_arquivo)
 
 
 def test_croqui_model_extrair_arquivos_preserva_mtime_nao_modificados_e_usa_bloco_literal_multilinha(
@@ -1115,8 +1112,8 @@ def test_croqui_model_extrair_arquivos_preserva_mtime_nao_modificados_e_usa_bloc
     sg1.setor.caminho = "setor_1.md"
     sg2 = croqui.setores_ou_grupos.add()
     sg2.setor.caminho = "setor_2.md"
-    btn = croqui.botoes.add(uid="bota_1234567890", texto="Sobre")
-    btn.destino.secao_textual.caminho = "secao_sobre.md"
+    pag = croqui.paginas.explorar.add(uid="bota_1234567890", titulo="Sobre")
+    pag.conteudo.caminho = "secao_sobre.md"
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(caminho_db)
@@ -1153,8 +1150,8 @@ def test_croqui_model_extrair_arquivos_em_memoria_sem_persistir_no_disco(tmp_pat
     sg.setor.conteudo.nome = "Setor RAM"
     sg.setor.conteudo.descricao = "Corpo do setor em RAM\n"
 
-    btn = croqui.botoes.add(uid="bota_1234567890", texto="Sobre")
-    btn.destino.secao_textual.conteudo = "Texto da seção em RAM\n"
+    pag = croqui.paginas.explorar.add(uid="bota_1234567890", titulo="Sobre")
+    pag.conteudo.conteudo = "Texto da seção em RAM\n"
 
     model = CroquiModel(croqui)
     cache_md = {}
@@ -1192,14 +1189,14 @@ def test_croqui_model_obter_objeto_por_uid():
     esc = sg.setor.conteudo.escaladas.add(uid="esc_1234567890")
     esc.via_esportiva.nome = "Via 1"
 
-    btn = croqui.botoes.add(uid="btn_1234567890", texto="Info")
+    pag = croqui.paginas.explorar.add(uid="btn_1234567890", titulo="Info")
 
     model = CroquiModel(croqui)
 
     # 1. Recupera entidades por UID
     assert model.obter_objeto_por_uid("set_1234567890") is sg.setor.conteudo
     assert model.obter_objeto_por_uid("esc_1234567890") is esc
-    assert model.obter_objeto_por_uid("btn_1234567890") is btn
+    assert model.obter_objeto_por_uid("btn_1234567890") is pag
 
     # 2. UIDs inexistentes ou vazios retornam None com segurança
     assert model.obter_objeto_por_uid("uid_inexistente") is None
@@ -1236,10 +1233,10 @@ def test_extrair_arquivos_e_serializar_higieniza_nomes_toxicos_em_setor_grupo_ma
         croqui_pb2.ArquivoGrupo.ext_metadados_arquivo
     ].caminho_novo = "<script>alert('caos')</script> & <b>bold</b>"
 
-    # 4. Botão de seção textual com caminho_novo tóxico
-    botao = croqui.botoes.add(texto="Sobre & Acesso!")
-    botao.destino.secao_textual.conteudo = "# Sobre\nTexto."
-    botao.destino.secao_textual.Extensions[
+    # 4. Página de seção textual com caminho_novo tóxico
+    pagina = croqui.paginas.explorar.add(titulo="Sobre & Acesso!")
+    pagina.conteudo.conteudo = "# Sobre\nTexto."
+    pagina.conteudo.Extensions[
         croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
     ].caminho_novo = "YAML: 'aspas' \"duplas\" : # ---"
 
@@ -1255,7 +1252,7 @@ def test_extrair_arquivos_e_serializar_higieniza_nomes_toxicos_em_setor_grupo_ma
     assert dados["setores_ou_grupos"][1]["grupo"]["caminho"] == "grupo.md"
     assert (tmp_path / "grupo.md").exists()
 
-    assert dados["botoes"][0]["destino"]["secao_textual"]["caminho"] == "secao_sobre_acesso.md"
+    assert dados["paginas"]["explorar"][0]["conteudo"]["caminho"] == "secao_sobre_acesso.md"
     assert (tmp_path / "secao_sobre_acesso.md").exists()
 
 
@@ -1400,8 +1397,8 @@ def test_croqui_model_carrega_frontmatter_com_tres_hifens_embutidos_em_strings_y
     (db_path / "acesso_hifens.md").write_bytes(conteudo_acesso.encode("utf-8"))
 
     croqui = Croqui(id="br_mg_hifens", nome="Croqui Hífens")
-    botao = croqui.botoes.add()
-    botao.destino.secao_textual.caminho = "acesso_hifens.md"
+    pagina = croqui.paginas.explorar.add(titulo="Acesso")
+    pagina.conteudo.caminho = "acesso_hifens.md"
     sg = croqui.setores_ou_grupos.add()
     sg.setor.caminho = "setor_hifens.md"
 
@@ -1413,7 +1410,7 @@ def test_croqui_model_carrega_frontmatter_com_tres_hifens_embutidos_em_strings_y
     assert len(setor.escaladas) == 1
     assert setor.escaladas[0].via_esportiva.nome == "Via --- Crucial"
     assert setor.descricao == "Descrição em markdown --- com travessão triplo."
-    assert croqui.botoes[0].destino.secao_textual.conteudo == "Trilha principal --- seguir placas."
+    assert croqui.paginas.explorar[0].conteudo.conteudo == "Trilha principal --- seguir placas."
 
 
 def test_croqui_model_reconstroi_indice_uids_apenas_para_colecoes_indexadas(qapp):

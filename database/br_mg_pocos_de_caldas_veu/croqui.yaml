@@ -13,16 +13,13 @@ caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - ACEC-MG
 - Serras Montanhismo
-botoes:
-- uid: tLIokoWkvHP7qf
-  texto: Informações
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: KOxDHyVAot199V
-  texto: Informações
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  explorar:
+  - uid: KOxDHyVAot199V
+    titulo: Informações
+    conteudo:
       caminho: como_chegar.md
 setores_ou_grupos:
 - setor:
@@ -43,4 +40,4 @@ revisado_manualmente: false
 revisado_bounding_circle: false
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

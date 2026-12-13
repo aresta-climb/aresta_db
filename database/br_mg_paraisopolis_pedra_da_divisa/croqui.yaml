@@ -17,31 +17,26 @@ creditos:
 - Ana Fujita
 - Eliseu Frechou
 publicar_croqui: true
-botoes:
-- uid: XULHW4POgRf2ec
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: v85C7ppp4gd9jt
-  texto: Introdução
-  destino:
-    secao_textual:
-      caminho: introducao.md
-- uid: gAqfBllOohHoSU
-  texto: Regras
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  regras:
+  - uid: gAqfBllOohHoSU
+    titulo: Regras
+    conteudo:
       caminho: regras.md
-- uid: kB41f6G4dsKkE1
-  texto: Como Chegar e Aproximação
-  destino:
-    secao_textual:
+  explorar:
+  - uid: v85C7ppp4gd9jt
+    titulo: Introdução
+    conteudo:
+      caminho: introducao.md
+  - uid: kB41f6G4dsKkE1
+    titulo: Como Chegar e Aproximação
+    conteudo:
       caminho: como_chegar_e_aproximacao.md
-- uid: L6x6rEH5pGTtxb
-  texto: Contracapa
-  destino:
-    secao_textual:
+  - uid: L6x6rEH5pGTtxb
+    titulo: Contracapa
+    conteudo:
       caminho: contracapa.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -61,4 +56,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

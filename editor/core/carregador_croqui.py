@@ -180,36 +180,42 @@ def hidratar_arquivos_externos_protobuf(
             if arq_mapa_nav.conteudo.base_vetorial.WhichOneof("arquivo") == "caminho":
                 arq_mapa_nav.conteudo.ClearField("base_vetorial")
 
-    # 1. Botões textuais (Markdown)
-    for botao in croqui_msg.botoes:
-        if botao.HasField("destino") and botao.destino.WhichOneof("destino") == "secao_textual":
-            md = botao.destino.secao_textual
-            if md.WhichOneof("arquivo") == "caminho" and md.caminho:
-                nome_relativo = str(md.caminho)
-                caminho_arquivo = caminho_db / nome_relativo
-                if caminho_arquivo.exists():
-                    try:
-                        conteudo_md = caminho_arquivo.read_text(encoding="utf-8")
-                        frontmatter_bloco = ""
-                        corpo_md = conteudo_md
-                        match_md = _PADRAO_FRONTMATTER.match(conteudo_md)
-                        if match_md:
-                            frontmatter_bloco = f"---{match_md.group(1)}---\n"
-                            corpo_md = _remover_quebra_inicial(match_md.group(2))
-                        md.conteudo = corpo_md
+    # 1. Páginas estruturadas (Markdown)
+    def _hidratar_arquivo_markdown(md: Any) -> None:
+        if md.WhichOneof("arquivo") == "caminho" and md.caminho:
+            nome_relativo = str(md.caminho)
+            caminho_arquivo = caminho_db / nome_relativo
+            if caminho_arquivo.exists():
+                try:
+                    conteudo_md = caminho_arquivo.read_text(encoding="utf-8")
+                    frontmatter_bloco = ""
+                    corpo_md = conteudo_md
+                    match_md = _PADRAO_FRONTMATTER.match(conteudo_md)
+                    if match_md:
+                        frontmatter_bloco = f"---{match_md.group(1)}---\n"
+                        corpo_md = _remover_quebra_inicial(match_md.group(2))
+                    md.conteudo = corpo_md
+                    md.Extensions[
+                        ArquivoMarkdown.ext_metadados_arquivo
+                    ].caminho_original = nome_relativo
+                    md.Extensions[
+                        ArquivoMarkdown.ext_metadados_arquivo
+                    ].caminho_novo = nome_relativo
+                    if frontmatter_bloco:
                         md.Extensions[
                             ArquivoMarkdown.ext_metadados_arquivo
-                        ].caminho_original = nome_relativo
-                        md.Extensions[
-                            ArquivoMarkdown.ext_metadados_arquivo
-                        ].caminho_novo = nome_relativo
-                        if frontmatter_bloco:
-                            md.Extensions[
-                                ArquivoMarkdown.ext_metadados_arquivo
-                            ].dados_json_originais = frontmatter_bloco
-                        md.ClearField("caminho")
-                    except Exception:
-                        _limpar_extensao_se_presente(md, ArquivoMarkdown.ext_metadados_arquivo)
+                        ].dados_json_originais = frontmatter_bloco
+                    md.ClearField("caminho")
+                except Exception:
+                    _limpar_extensao_se_presente(md, ArquivoMarkdown.ext_metadados_arquivo)
+
+    if croqui_msg.HasField("paginas"):
+        if croqui_msg.paginas.HasField("capa"):
+            _hidratar_arquivo_markdown(croqui_msg.paginas.capa)
+        for secao_nome in ("regras", "explorar", "comunidade"):
+            for pagina in getattr(croqui_msg.paginas, secao_nome):
+                if pagina.HasField("conteudo"):
+                    _hidratar_arquivo_markdown(pagina.conteudo)
 
     # 2. Mapas gerais, malha de estrada, mapa de navegação, setores e grupos na raiz do Croqui
     if croqui_msg.HasField("mapas_gerais"):

@@ -268,11 +268,11 @@ def resolver_caminho_mensagem(root_msg: Any, target_msg: Any) -> str:
                     active = root_msg.WhichOneof(descriptor.containing_oneof.name)
                     if active is not None and active != descriptor.name:
                         continue
-                elif not root_msg.HasField(descriptor.name):
-                    continue
                 val = getattr(root_msg, descriptor.name)
                 if val is target_msg:
                     return str(descriptor.name)
+                if not root_msg.HasField(descriptor.name):
+                    continue
                 sub_caminho = resolver_caminho_mensagem(val, target_msg)
                 if sub_caminho:
                     return f"{descriptor.name}.{sub_caminho}"

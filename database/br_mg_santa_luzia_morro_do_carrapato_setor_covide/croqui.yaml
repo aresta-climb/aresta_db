@@ -12,26 +12,22 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Rubens Weil
 publicar_croqui: true
-botoes:
-- uid: PGkLMz5OaOmuCl
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
-- uid: VpZOS8iIsleXDY
-  texto: Introdução
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    caminho: capa.md
+  explorar:
+  - uid: VpZOS8iIsleXDY
+    titulo: Introdução
+    conteudo:
       caminho: introducao.md
-- uid: urABKQijot49Lk
-  texto: Acesso
-  destino:
-    secao_textual:
+  - uid: urABKQijot49Lk
+    titulo: Acesso
+    conteudo:
       caminho: acesso.md
-- uid: Y5qcFSoeRPrKwE
-  texto: Referências
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: Y5qcFSoeRPrKwE
+    titulo: Referências
+    conteudo:
       caminho: referencias.md
 mapas_gerais:
   caminho: mapas_gerais.md
@@ -49,4 +45,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8

@@ -36,6 +36,7 @@ FUNCOES_SINTESE_DUAL_WRITE_V4: frozenset[str] = frozenset(
     {
         "sintetizar_retrocompatibilidade_pico_v4",
         "sintetizar_retrocompatibilidade_resumo_v4",
+        "sintetizar_retrocompatibilidade_paginas_v4",
     }
 )
 
@@ -96,19 +97,20 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
         self._pilha_funcoes.pop()
 
     def visit_Assign(self, node: ast.Assign) -> None:
-        """Bloqueia atribuições `...['picos'] = ...` em código de produção fora da síntese v4."""
+        """Bloqueia atribuições `...['picos'] = ...` e `...['botoes'] = ...` em código de produção fora da síntese v4."""
         if not self.eh_arquivo_teste and not self._dentro_de_sintese_v4():
             for alvo in node.targets:
                 if (
                     isinstance(alvo, ast.Subscript)
                     and isinstance(alvo.slice, ast.Constant)
-                    and alvo.slice.value == "picos"
+                    and alvo.slice.value in ("picos", "botoes")
                 ):
+                    chave = str(alvo.slice.value)
                     self.violacoes.append(
                         (
                             node.lineno,
-                            "picos",
-                            "Escrita na chave legada 'picos' fora de sintetizar_retrocompatibilidade_pico_v4",
+                            chave,
+                            f"Escrita na chave legada '{chave}' fora da síntese dual-write v4",
                         )
                     )
         self.generic_visit(node)
@@ -121,18 +123,18 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
         elif isinstance(node.func, ast.Attribute):
             func_name = node.func.attr
 
-        if func_name == "Pico" and not self._dentro_de_sintese_v4():
+        if func_name in ("Pico", "Botao", "DestinoBotao") and not self._dentro_de_sintese_v4():
             self.violacoes.append(
                 (
                     node.lineno,
-                    "Pico",
-                    "Instanciação direta da mensagem deprecada 'Pico' (use a raiz de 'Croqui')",
+                    func_name,
+                    f"Instanciação direta da mensagem deprecada '{func_name}' (use Croqui/PaginasCroqui)",
                 )
             )
 
         if func_name in ("Croqui", "ResumoCroqui") and not self._dentro_de_sintese_v4():
             for keyword in node.keywords:
-                if keyword.arg in ("picos", "descricao"):
+                if keyword.arg in ("picos", "descricao", "botoes"):
                     self.violacoes.append(
                         (
                             node.lineno,
@@ -201,8 +203,8 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
 
         attr = node.attr
 
-        # 0. Checagem de unificação Pico -> Croqui: .picos e Croqui/ResumoCroqui.descricao
-        if attr == "picos":
+        # 0. Checagem de unificação Pico -> Croqui e PaginasCroqui: .picos, .botoes e Croqui/ResumoCroqui.descricao
+        if attr in ("picos", "botoes"):
             if (
                 not self._dentro_de_sintese_v4()
                 and not self._eh_teste_retrocompatibilidade_compilador()
@@ -211,7 +213,7 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
                     (
                         node.lineno,
                         attr,
-                        "Acesso ao campo deprecado '.picos' fora da síntese v4 (use os campos na raiz de Croqui)",
+                        f"Acesso ao campo deprecado '.{attr}' fora da síntese v4",
                     )
                 )
         elif attr == "descricao" and (
@@ -311,17 +313,18 @@ def test_proibicao_campos_deprecados_protobuf() -> None:
     """Garante que nenhum arquivo nas pastas auditadas utiliza campos deprecados fora da síntese v4."""
     campos_deprecados = obter_campos_deprecados_por_mensagem()
 
-    # Descritores de mensagem e campos deprecados da unificação Pico -> Croqui
-    opcoes_msg_pico = croqui_pb2.Pico.DESCRIPTOR.GetOptions()
-    assert opcoes_msg_pico.deprecated is True
-    assert (
-        opcoes_msg_pico.Extensions[croqui_pb2.mensagem_formato_na_ui]
-        == croqui_pb2.MensagemFormatoUi.INVISIVEL
-    )
+    # Descritores de mensagem e campos deprecados da unificação Pico -> Croqui e Botao -> PaginasCroqui
+    for msg_deprecada in (croqui_pb2.Pico, croqui_pb2.Botao, croqui_pb2.DestinoBotao):
+        opcoes_msg = msg_deprecada.DESCRIPTOR.GetOptions()
+        assert opcoes_msg.deprecated is True
+        assert (
+            opcoes_msg.Extensions[croqui_pb2.mensagem_formato_na_ui]
+            == croqui_pb2.MensagemFormatoUi.INVISIVEL
+        )
 
     assert "Croqui" in campos_deprecados
-    assert {"picos", "descricao"}.issubset(campos_deprecados["Croqui"])
-    for nome_campo in ("picos", "descricao"):
+    assert {"picos", "descricao", "botoes"}.issubset(campos_deprecados["Croqui"])
+    for nome_campo in ("picos", "descricao", "botoes"):
         opcoes_campo = croqui_pb2.Croqui.DESCRIPTOR.fields_by_name[nome_campo].GetOptions()
         assert (
             opcoes_campo.Extensions[croqui_pb2.formato_na_ui] == croqui_pb2.CampoFormatoUi.INVISIVEL
@@ -395,4 +398,32 @@ def test_visitante_ast_detecta_acessos_indevidos_a_picos_pico_e_descricao(tmp_pa
         "Pico",
         "descricao",
         "picos",
+    ]
+
+
+def test_visitante_ast_detecta_acessos_indevidos_a_botoes_e_mensagens_legadas(
+    tmp_path: Path,
+) -> None:
+    """Garante que o guardião AST bloqueia `.botoes`, `Botao()`, `DestinoBotao()`, `Croqui(botoes=...)` e `dados['botoes'] = []`."""
+    arq_falso = tmp_path / "modulo_violador_botoes.py"
+    codigo = (
+        "def processar(croqui, dados):\n"
+        "    a = croqui.botoes[0]\n"
+        "    b = Botao(texto='Antigo')\n"
+        "    d = DestinoBotao()\n"
+        "    c = Croqui(botoes=[])\n"
+        "    dados['botoes'] = []\n"
+        "    return a, b, d, c\n"
+    )
+    arvore = ast.parse(codigo, filename=str(arq_falso))
+    visitante = VisitanteASTCamposDeprecados(arq_falso)
+    visitante.visit(arvore)
+
+    campos_detectados = [campo for _, campo, _ in visitante.violacoes]
+    assert campos_detectados == [
+        "botoes",
+        "Botao",
+        "DestinoBotao",
+        "botoes",
+        "botoes",
     ]

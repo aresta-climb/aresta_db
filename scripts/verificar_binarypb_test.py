@@ -17,8 +17,8 @@ def test_verificacao_de_pb(tmp_path: Path, capsys):
         id="br_mg_bh",
         nome="Serra do Curral",
     )
-    bot = croqui.botoes.add(texto="Capa")
-    bot.destino.secao_textual.conteudo = "# Capa"
+    pag = croqui.paginas.explorar.add(titulo="Sobre")
+    pag.conteudo.conteudo = "# Sobre"
     elemento = croqui.setores_ou_grupos.add()
     elemento.setor.conteudo.nome = "Setor Ficticio"
 
@@ -35,7 +35,7 @@ def test_verificacao_de_pb(tmp_path: Path, capsys):
     assert f"Lendo {pb_path}..." in captured.out
     assert "ID: br_mg_bh" in captured.out
     assert "Nome: Serra do Curral" in captured.out
-    assert "Botões: 1" in captured.out
+    assert "Páginas: 1" in captured.out
     assert "Elementos: 1" in captured.out
     assert "Setor 1: Setor Ficticio (1 escaladas)" in captured.out
     assert "Primeira via: Toca (Grau: 11)" in captured.out

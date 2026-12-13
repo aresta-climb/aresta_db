@@ -14,25 +14,41 @@ creditos:
 - Equipe Igarameca
 - Alexsandro
 publicar_croqui: true
-botoes:
-- uid: axpnQInJsigqZt
-  texto: Capa
-  destino:
-    secao_textual:
+paginas:
+  capa:
+    conteudo: |-
+      # Igarameca Climb
+
+      | ![Capa do Croqui 2024 - Escaladas Esportivas - Pedra Grande](imagens/capa_p0.webp) |
+      | :--: |
+      | *Capa do Croqui 2024 - Escaladas Esportivas - Pedra Grande* |
+
+      **CROQUI 2024 - ESCALADAS ESPORTIVA - PEDRA GRANDE**
+
+      Alexsandro
+  regras:
+  - uid: vwBbHXq9wO2MXn
+    titulo: Recomendações e Regras
+    conteudo:
       conteudo: |-
-        # Igarameca Climb
+        # SEJA CONSCIENTE!
 
-        | ![Capa do Croqui 2024 - Escaladas Esportivas - Pedra Grande](imagens/capa_p0.webp) |
-        | :--: |
-        | *Capa do Croqui 2024 - Escaladas Esportivas - Pedra Grande* |
+        - **UTILIZE APENAS AS TRILHAS PRINCIPAIS;**
+        - **As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra;
+        - **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...);
+        - Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados;
+        - Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice-versa;
+        - Fogueiras além de provocar queimadas, danificam o local;
+        - Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos e/ou caminhões;
+        - Utilize equipamentos de segurança e verifique seu estado de conservação;
+        - Cuidado com pedras soltas principalmente em setores e vias novas;
+        - Antes de conquistar uma via de escalada entre em contato com a Equipe Igarameca.
 
-        **CROQUI 2024 - ESCALADAS ESPORTIVA - PEDRA GRANDE**
-
-        Alexsandro
-- uid: 6hlPaF0ggRKKsj
-  texto: Introdução
-  destino:
-    secao_textual:
+        [@igarameca](https://www.instagram.com/igarameca)
+  explorar:
+  - uid: 6hlPaF0ggRKKsj
+    titulo: Introdução
+    conteudo:
       conteudo: |-
         # Introdução
 
@@ -66,29 +82,9 @@ botoes:
         > Organização, Revisão e Graduação sugerida das vias: **Equipe Igarameca**
         > arte/desenhos/produção: **alexsandro**
         > 1ª versão - Junho/2024 (vias esportivas) 24 páginas
-- uid: vwBbHXq9wO2MXn
-  texto: Recomendações e Regras
-  destino:
-    secao_textual:
-      conteudo: |-
-        # SEJA CONSCIENTE!
-
-        - **UTILIZE APENAS AS TRILHAS PRINCIPAIS;**
-        - **As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra;
-        - **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...);
-        - Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados;
-        - Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice-versa;
-        - Fogueiras além de provocar queimadas, danificam o local;
-        - Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos e/ou caminhões;
-        - Utilize equipamentos de segurança e verifique seu estado de conservação;
-        - Cuidado com pedras soltas principalmente em setores e vias novas;
-        - Antes de conquistar uma via de escalada entre em contato com a Equipe Igarameca.
-
-        [@igarameca](https://www.instagram.com/igarameca)
-- uid: rrXbjlSk8nFJGB
-  texto: História de Igarapé
-  destino:
-    secao_textual:
+  - uid: rrXbjlSk8nFJGB
+    titulo: História de Igarapé
+    conteudo:
       conteudo: |-
         # História de Igarapé - MG
 
@@ -103,10 +99,9 @@ botoes:
         | *Vista de Igarapé* |
 
         [@igarameca](https://www.instagram.com/igarameca)
-- uid: WtedtNvmgS6M60
-  texto: Sobre o Complexo Pedra Grande
-  destino:
-    secao_textual:
+  - uid: WtedtNvmgS6M60
+    titulo: Sobre o Complexo Pedra Grande
+    conteudo:
       conteudo: |-
         # COMPLEXO PEDRA GRANDE
 
@@ -119,10 +114,9 @@ botoes:
         O bem natural tem importância regional estratégica por ser berço de nascentes responsáveis pela recarga hídrica de um dos aquíferos que abastecem a região metropolitana de Belo Horizonte. A área faz parte do Quadrilátero Ferrífero, uma província geológica conhecida por seus depósitos e minas de ferro, manganês, ouro, calcário e bauxita, recursos naturais amplamente explorados pelas mineradoras que se instalaram na região.
 
         [@igarameca](https://www.instagram.com/igarameca)
-- uid: WGEft5sbQ0xBVt
-  texto: Sobre o Igarameca
-  destino:
-    secao_textual:
+  - uid: WGEft5sbQ0xBVt
+    titulo: Sobre o Igarameca
+    conteudo:
       conteudo: |-
         # IGARAMECA
 
@@ -137,10 +131,10 @@ botoes:
         | *Anotações e croquis iniciais* |
 
         [@igarameca](https://www.instagram.com/igarameca)
-- uid: 8pNS03RiiaTjUa
-  texto: Patrocinadores
-  destino:
-    secao_textual:
+  comunidade:
+  - uid: 8pNS03RiiaTjUa
+    titulo: Patrocinadores
+    conteudo:
       conteudo: |-
         # Patrocinadores
 
@@ -121862,7 +121856,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 30
     versao: 3
-ultima_migracao: 7
+ultima_migracao: 8
 precomputados:
   total_escaladas: 241
   total_setores: 21
@@ -122011,6 +122005,159 @@ arquivos_externos:
   checksum_sha256: c8e95292e609405375d46753e1010ff78f1ba889355e5f80b6b29321cf8cee5c
 - caminho: imagens/whatsapp_image_2026_09_20_at_230736.webp
   checksum_sha256: 39f87f0b083f245ee120402bc41beb2ba89c62aa9a4f44af8efccf47f8d60b3e
+botoes:
+- texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Igarameca Climb
+
+        | ![Capa do Croqui 2024 - Escaladas Esportivas - Pedra Grande](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa do Croqui 2024 - Escaladas Esportivas - Pedra Grande* |
+
+        **CROQUI 2024 - ESCALADAS ESPORTIVA - PEDRA GRANDE**
+
+        Alexsandro
+- texto: Recomendações e Regras
+  uid: vwBbHXq9wO2MXn
+  destino:
+    secao_textual:
+      conteudo: |-
+        # SEJA CONSCIENTE!
+
+        - **UTILIZE APENAS AS TRILHAS PRINCIPAIS;**
+        - **As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra;
+        - **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...);
+        - Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados;
+        - Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice-versa;
+        - Fogueiras além de provocar queimadas, danificam o local;
+        - Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos e/ou caminhões;
+        - Utilize equipamentos de segurança e verifique seu estado de conservação;
+        - Cuidado com pedras soltas principalmente em setores e vias novas;
+        - Antes de conquistar uma via de escalada entre em contato com a Equipe Igarameca.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+- texto: Introdução
+  uid: 6hlPaF0ggRKKsj
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Introdução
+
+        Este croqui é apenas um auxílio de consulta a localização, não serve como instruções a prática da escalada.
+        Não nos responsabilizamos pelas informações aqui contidas, são apenas ponto de vista.
+
+        ## ATENÇÃO
+
+        Os nomes das vias, seus respectivos conquistadores e a graduação sugerida para cada uma delas são resultados de uma pesquisa oral conduzida entre os escaladores que frequentam o pico, e com base em registros fragmentados sobre o tema.
+
+        O resultado desse trabalho pode eventualmente conter erros, os quais peço que não sejam entendidos como desrespeito.
+
+        O objetivo é documentar e divulgar a prática da escalada no centro-oeste mineiro da maneira mais exata possível.
+
+        ## OBSERVAÇÕES
+
+        Como algumas vias são de conquistadores(as) desconhecidos(as) foi utilizado apelido + (*) para identificá-las.
+
+        Caso encontre algum engano nos dados citados neste croqui, peço que me envie a correção.
+
+        Terei satisfação em atendê-lo, pois todos os envolvidos com a escalada tem a ganhar com o aprimoramento desse trabalho.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+
+        Muito obrigado aos conquistadores e conquistadoras das linhas (rotas) de escalada, **GRATIDÃO** a vocês sempre!!!
+
+        Obrigado a todas as pessoas que contribuíram para o desenvolvimento desse excepcional parque natural de escaladas.
+
+        Obrigado em especial ao **Bruno Berbari** e **Warleson Campos (Bunitin)** na captação e catalogação das vias.
+
+        > Organização, Revisão e Graduação sugerida das vias: **Equipe Igarameca**
+        > arte/desenhos/produção: **alexsandro**
+        > 1ª versão - Junho/2024 (vias esportivas) 24 páginas
+- texto: História de Igarapé
+  uid: rrXbjlSk8nFJGB
+  destino:
+    secao_textual:
+      conteudo: |-
+        # História de Igarapé - MG
+
+        Igarapé localiza-se na Região Metropolitana de Belo Horizonte, é um município brasileiro do estado de Minas Gerais. Seu nome que vem do tupi-guarani, e significa "caminho da canoa", enquanto cidade teve suas bases iniciais de ocupação do território no "garimpo de ouro" no distrito de São Joaquim de Bicas e posteriormente na agropecuária. Certamente centenas de anos antes, por aqui já existiam fazendas e diversas famílias com residências fixas.
+
+        Com base em documentos podemos afirmar que por volta de 1830, já existia muita gente vivendo no próprio local que seria mais tarde o Barreiro (nesta época, o Barreiro nem era propriamente um povoado, era um simples aglomerado de pequenas e velhas fazendas mais ou menos perto umas das outras) e, posteriormente, denominada cidade de Igarapé.
+
+        Portanto, a ideia de que a origem da cidade remonta a estas antigas fazendas existentes, não pode ser tomada como o marco da fundação de Igarapé, afinal, em tempos mais longínquos viviam os povos indígenas, verdadeiros habitantes originários da região, bem como de todo o continente.
+
+        | ![Vista de Igarapé](imagens/historia_p0.webp) |
+        | :--: |
+        | *Vista de Igarapé* |
+
+        [@igarameca](https://www.instagram.com/igarameca)
+- texto: Sobre o Complexo Pedra Grande
+  uid: WtedtNvmgS6M60
+  destino:
+    secao_textual:
+      conteudo: |-
+        # COMPLEXO PEDRA GRANDE
+
+        A Pedra Grande, um marco histórico e geográfico de Igarapé, tem sido uma referência importante para viajantes ao longo dos anos. No século XX, a mineração de ferro ameaçou a integridade da Serra do Itatiaiuçu, o que levou à criação da Área de Proteção Especial (APE) e, posteriormente, da Área de Proteção Ambiental (APA) Municipal de Igarapé, visando preservar os mananciais de abastecimento humano.
+
+        A Pedra Grande possui características escultóricas naturais que atraem visitantes, oferece belezas naturais, como matas e fontes d'água, que aumentam o turismo e promovem atividades de aventura na região. No entanto, a visitação descontrolada tem causado depredação e poluição. Esta atitude é repudiada por escaladores que frequentam o local e se empenham em recolher seus próprios lixos e os de visitantes descuidados.
+
+        O município de Igarapé decretou o tombamento sob proteção Municipal do bem cultural denominado "Conjunto Natural e Paisagístico da Pedra Grande" que também é cartograficamente importante, situada na Serra do Itatiaiuçu, compondo a zona limítrofe entre Igarapé, Itatiaiuçu e Mateus Leme. A área tem significância econômica devido às jazidas de ferro e manganês, sendo notável por sua beleza cênica e valor didático.
+
+        O bem natural tem importância regional estratégica por ser berço de nascentes responsáveis pela recarga hídrica de um dos aquíferos que abastecem a região metropolitana de Belo Horizonte. A área faz parte do Quadrilátero Ferrífero, uma província geológica conhecida por seus depósitos e minas de ferro, manganês, ouro, calcário e bauxita, recursos naturais amplamente explorados pelas mineradoras que se instalaram na região.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+- texto: Sobre o Igarameca
+  uid: WGEft5sbQ0xBVt
+  destino:
+    secao_textual:
+      conteudo: |-
+        # IGARAMECA
+
+        Não se sabe ao certo quando começou a escada na região, estudos em andamento apontam entre as décadas de 80/90. Há três anos, um grupo de escaladores de Belo Horizonte se reuniu com a ideia de transformar o Complexo da Pedra Grande em um dos principais picos de escalada da região. Foi assim que nasceu o @igarameca, numa prosa após um dia de muito climbing no pé da pedra.
+
+        Esse sonho tem se tornado realidade dia após dia, com muito trabalho, dedicação e claro, muita escalada boa. Atualmente o complexo possui mais de 150 vias esportivas e 500 boulders, além de rotas tradicionais e móveis, todas esculpidas na rocha única de Itabirito.
+
+        Os croquis são os "mapas" que guiam os praticantes da escalada no local, sendo um facilitador para a pratica do esporte e acreditamos resultar em um ganho a todos. E para que cada vez mais escaladores possam usufruir e desbravar o potencial do local, inicialmente estamos lançando este **CROQUI DOS SETORES E VIAS DE ESCALADAS ESPORTIVA** catalogadas no complexo da Pedra Grande em Igarapé/MG, atualizações serão adicionadas no decorrer do projeto... "e as vias trad, móvel e os boulders!?". C A L M A turma, anos e anos de desenvolvimento, muita informação a receber e em breve teremos um livro gigante repleto de informações e detalhes!!! Vamoooo!!!
+
+        | ![Anotações e croquis iniciais](imagens/igarameca_info_p0.webp) |
+        | :--: |
+        | *Anotações e croquis iniciais* |
+
+        [@igarameca](https://www.instagram.com/igarameca)
+- texto: Patrocinadores
+  uid: 8pNS03RiiaTjUa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Patrocinadores
+
+        Essas marcas apoiam a escalada na região e o croqui de Igarameca 2024:
+
+        | ![Marcas que apoiam a escalada na região](imagens/patrocinadores_p0.webp) |
+        | :--: |
+        | *Marcas que apoiam a escalada na região* |
+
+        - JGariglio
+        - Grupo Abaco
+        - Cíclica
+        - Dinamic Boulder
+        - Grimpi Aventura
+        - Bolinha Plotagens
+        - Valverde Consultoria Online
+        - La Plata
+        - Aprender
+        - Cajumel Terapias
+        - Abrigo Base
+        - Heringer Fitness
+        - Mandala Climb
+        - AET (Associação de Escalada Tradicional MG)
+        - Cadena Ouro Preto
+        - Igarameca Climb
+
+        [@igarameca](https://www.instagram.com/igarameca)
 descricao: Este croqui documenta e divulga a prática da escalada no Complexo da Pedra
   Grande em Igarapé/MG, reunindo informações sobre diversos setores e vias.
 picos:

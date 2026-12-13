@@ -63,9 +63,10 @@ def test_contrato_editor_serializacao_croqui_novo_gera_uids_e_sem_legados(qapp, 
     esc.uid = uid_esc_gerado
     mapa.referencias.add(alvo_uid=uid_esc_gerado, pontos_uids=[uid_poi_gerado])
 
-    # Adiciona botão textual sem UID
-    btn = croqui.botoes.add(texto="Avisos")
-    btn.destino.secao_textual.conteudo = "# Avisos importantes"
+    # Adiciona página textual sem UID e capa inline
+    croqui.paginas.capa.conteudo = "# Capa"
+    pag = croqui.paginas.regras.add(titulo="Avisos")
+    pag.conteudo.conteudo = "# Avisos importantes"
 
     model = CroquiModel(croqui)
     pasta_destino = tmp_path / "novo_croqui"
@@ -77,10 +78,11 @@ def test_contrato_editor_serializacao_croqui_novo_gera_uids_e_sem_legados(qapp, 
     # 1. Valida croqui.yaml
     assert "uid" in dados_yaml
     assert validar_uid(dados_yaml["uid"]) is True
-    assert "botoes" in dados_yaml
-    assert len(dados_yaml["botoes"]) == 1
-    assert "uid" in dados_yaml["botoes"][0]
-    assert validar_uid(dados_yaml["botoes"][0]["uid"]) is True
+    assert "paginas" in dados_yaml
+    assert dados_yaml["paginas"]["capa"]["caminho"] == "capa.md"
+    assert len(dados_yaml["paginas"]["regras"]) == 1
+    assert "uid" in dados_yaml["paginas"]["regras"][0]
+    assert validar_uid(dados_yaml["paginas"]["regras"][0]["uid"]) is True
 
     # 2. Valida arquivo .md do setor gerado no disco
     arquivo_md = pasta_destino / "setor_novo.md"
@@ -164,15 +166,15 @@ def test_contrato_editor_serializacao_preserva_uids_existentes(qapp, tmp_path: P
     # Modifica o nome da via antes de salvar
     model._set_primitivo(esc.via_esportiva, "nome", "Via Renomeada")
 
-    uid_botao_original = gerar_uid()
-    btn = croqui.botoes.add(texto="Regras", uid=uid_botao_original)
-    btn.destino.secao_textual.conteudo = "# Regras"
+    uid_pagina_original = gerar_uid()
+    pag = croqui.paginas.regras.add(titulo="Regras", uid=uid_pagina_original)
+    pag.conteudo.conteudo = "# Regras"
 
     dados_yaml = model.extrair_arquivos_e_serializar(pasta_destino)
 
     # UIDs devem ser idênticos aos originais
     assert dados_yaml["uid"] == uid_croqui_original
-    assert dados_yaml["botoes"][0]["uid"] == uid_botao_original
+    assert dados_yaml["paginas"]["regras"][0]["uid"] == uid_pagina_original
 
     arquivo_md = pasta_destino / "setor_existente.md"
     frontmatter, _ = parse_md_com_frontmatter(arquivo_md)
@@ -230,15 +232,11 @@ def test_contrato_editor_serializacao_sem_vazamento_extensoes_shadow_state(qapp,
         ArquivoGrupo.ext_metadados_arquivo
     ].dados_json_originais = '{"nome": "Grupo 1"}'
 
-    # Botão textual apenas com caminho e extensão de shadow state
-    btn = croqui.botoes.add(texto="Informações", uid=gerar_uid())
-    btn.destino.secao_textual.caminho = "info.md"
-    btn.destino.secao_textual.Extensions[
-        ArquivoMarkdown.ext_metadados_arquivo
-    ].caminho_original = "info.md"
-    btn.destino.secao_textual.Extensions[
-        ArquivoMarkdown.ext_metadados_arquivo
-    ].dados_json_originais = "# Info"
+    # Página textual apenas com caminho e extensão de shadow state
+    pag = croqui.paginas.explorar.add(titulo="Informações", uid=gerar_uid())
+    pag.conteudo.caminho = "info.md"
+    pag.conteudo.Extensions[ArquivoMarkdown.ext_metadados_arquivo].caminho_original = "info.md"
+    pag.conteudo.Extensions[ArquivoMarkdown.ext_metadados_arquivo].dados_json_originais = "# Info"
 
     # Mapa de navegação na raiz com caminho e extensão de shadow state
     from aresta_api.proto.generated.croqui_pb2 import ArquivoMapaNavegacao

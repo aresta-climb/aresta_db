@@ -13,12 +13,9 @@ creditos:
 - Mauricio Juntolli
 - Danilo Stehling
 publicar_croqui: true
-botoes:
-- uid: zI805XHO4ZG1hR
-  texto: Capa
-  destino:
-    secao_textual:
-      caminho: capa.md
+paginas:
+  capa:
+    caminho: capa.md
 setores_ou_grupos:
 - setor:
     caminho: setor_01.md
@@ -29,4 +26,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 7
+ultima_migracao: 8
