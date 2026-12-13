@@ -14,16 +14,16 @@ croquis:
     nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a
     e projetos.
   caminho_relativo: br_go_caldas_novas_atlantida/compilado.binarypb
-  checksum_sha256_croqui: b66accff1de56241f67ca1bbaaa77276ba39f1c4ca92cc56308ef3a72c724877
-  checksum_sha256_thumbnail: 68d6bba953c72bfb2e0f238fba10cf6e30a6687f9ef8cd325a532390f0dd9bf1
-  timestamp_update: '2026-12-12T19:37:22Z'
+  checksum_sha256_croqui: 1c0563c0fd843528ddfcdb19cc76a7820c8b9dd529572a2efd81553392a2b7c1
+  checksum_sha256_thumbnail: 5c4ad23319bddb62ee0eabfd110cbf5ea4bf039c5bb836dd8d5d32a544f77fb5
+  timestamp_update: '2026-12-13T12:22:02Z'
   precomputados:
     total_escaladas: 50
     total_setores: 4
     total_grupos: 0
-    nota_qualidade: 7225
+    nota_qualidade: 7325
     total_esportivas: 47
-    tamanho_download_bytes: 6692605
+    tamanho_download_bytes: 8791840
   localizacao:
     latitude: -177097617
     longitude: -484926283
