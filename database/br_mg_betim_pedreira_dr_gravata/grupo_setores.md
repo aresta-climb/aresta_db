@@ -104,5 +104,6 @@ mapas:
 setores:
 - caminho: setor_vale_dos_ossos.md
 - caminho: setor_das_treze.md
+- caminho: setor_do_palanque.md
 ---
 

@@ -964,16 +964,25 @@ setores_ou_grupos:
               dificuldade: BR_7B
               conquistadores:
               - Macena, Samuel
+          descricao: ''
+          precomputados:
+            total_escaladas: 8
+            total_esportivas: 8
+      - conteudo:
+          uid: JORez2rgpIIxQa
+          nome: Setor do Palanque
+          escaladas:
           - uid: TC8Wd0pa4YopiM
             via_esportiva:
               nome: CONFUSAO MENTAL
               dificuldade: BR_7A
               conquistadores:
-              - Macena, Samuel
+              - Macena
+              - Samuel
           descricao: ''
           precomputados:
-            total_escaladas: 9
-            total_esportivas: 9
+            total_escaladas: 1
+            total_esportivas: 1
       descricao: ''
       precomputados:
         total_escaladas: 31
@@ -4323,7 +4332,7 @@ malha_estrada:
 ultima_migracao: 7
 precomputados:
   total_escaladas: 31
-  total_setores: 2
+  total_setores: 3
   total_grupos: 1
   total_esportivas: 31
 arquivos_externos:
@@ -5085,23 +5094,32 @@ picos:
                 dificuldade: BR_7B
                 conquistadores:
                 - Macena, Samuel
+            descricao: ''
+            precomputados:
+              total_escaladas: 8
+              total_esportivas: 8
+        - conteudo:
+            uid: JORez2rgpIIxQa
+            nome: Setor do Palanque
+            escaladas:
             - uid: TC8Wd0pa4YopiM
               via_esportiva:
                 nome: CONFUSAO MENTAL
                 dificuldade: BR_7A
                 conquistadores:
-                - Macena, Samuel
+                - Macena
+                - Samuel
             descricao: ''
             precomputados:
-              total_escaladas: 9
-              total_esportivas: 9
+              total_escaladas: 1
+              total_esportivas: 1
         descricao: ''
         precomputados:
           total_escaladas: 31
           total_esportivas: 31
   precomputados:
     total_escaladas: 31
-    total_setores: 2
+    total_setores: 3
     total_grupos: 1
     total_esportivas: 31
   malha_estrada:
