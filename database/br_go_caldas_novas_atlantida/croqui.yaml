@@ -43,3 +43,4 @@ malha_estrada:
 curadoria_betas:
   caminho: curadoria_betas.yaml
 ultima_migracao: 8
+status_desenho_extraivel: DESENHO_EXTRAIDO

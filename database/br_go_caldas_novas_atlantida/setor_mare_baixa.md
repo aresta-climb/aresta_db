@@ -103,28 +103,55 @@ escaladas:
     - Joel Negreiros
     - Matheus Procópio
 mapas:
-- caminho_imagem_mapa: imagens/setor_mare_baixa_p0_i0.webp
-  largura_mapa: 1617
-  altura_mapa: 782
+- caminho_imagem_mapa: imagens/mapa_mare_baixa_0.webp
+  largura_mapa: 1959
+  altura_mapa: 884
   pontos_de_interesse:
   - uid: EDOWzkwBV6Nhu4
     rotulo: '1'
-    circulo:
-      x: 695
-      y: 545
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 876
+          y: 679
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 24
+        - x: 894
+          y: 448
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: WRQlOIKY3Zk89Z
     rotulo: '2'
-    circulo:
-      x: 781
-      y: 593
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 979
+          y: 740
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 24
+        - x: 1000
+          y: 311
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: PvDxMyD9haZ4QP
     rotulo: '3'
-    circulo:
-      x: 897
-      y: 569
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1022
+          y: 740
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '3'
+          raio: 24
+        - x: 1050
+          y: 312
+          tipo: TOP_PARADA
+      espessura: 6
   referencias:
   - alvo_uid: ke5d5eXjSwpNbk
     pontos_uids:
@@ -135,46 +162,100 @@ mapas:
   - alvo_uid: vGvSCGF9eie8tD
     pontos_uids:
     - PvDxMyD9haZ4QP
-- caminho_imagem_mapa: imagens/setor_mare_baixa_p1_i0.webp
-  largura_mapa: 1633
-  altura_mapa: 737
+- caminho_imagem_mapa: imagens/mapa_mare_baixa_1.webp
+  largura_mapa: 1632
+  altura_mapa: 736
   pontos_de_interesse:
   - uid: TASI8DT5wdKbZQ
     rotulo: '1'
-    circulo:
-      x: 411
-      y: 556
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 430
+          y: 565
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 20
+        - x: 451
+          y: 372
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: 0WdEC7VPQdJIqp
     rotulo: '2'
-    circulo:
-      x: 471
-      y: 572
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 483
+          y: 580
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 20
+        - x: 504
+          y: 368
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: 4HTkUto9s5OY9B
     rotulo: '3'
-    circulo:
-      x: 591
-      y: 556
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 605
+          y: 580
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '3'
+          raio: 20
+        - x: 638
+          y: 368
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: MQYXUKVrtBfLQV
     rotulo: '4'
-    circulo:
-      x: 647
-      y: 556
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 661
+          y: 573
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '4'
+          raio: 20
+        - x: 683
+          y: 329
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: Pwga4fUDNzHJIs
     rotulo: '5'
-    circulo:
-      x: 824
-      y: 531
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 847
+          y: 539
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '5'
+          raio: 20
+        - x: 853
+          y: 282
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: SJmxG58KjjYxAi
     rotulo: '6'
-    circulo:
-      x: 937
-      y: 518
-      raio: 26
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 911
+          y: 517
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '6'
+          raio: 20
+        - x: 927
+          y: 282
+          tipo: TOP_PARADA
+      espessura: 5
   referencias:
   - alvo_uid: qPvfko8qqWm7IZ
     pontos_uids:
