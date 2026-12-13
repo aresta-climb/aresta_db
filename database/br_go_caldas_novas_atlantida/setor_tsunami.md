@@ -3,6 +3,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: OpMpOaLK1GsWDO
 nome: Setor Tsunami
+caminho_imagem_capa: imagens/capa_setor_tsunami.webp
 escaladas:
 - uid: R0GPhMOwhWWlmu
   via_esportiva:

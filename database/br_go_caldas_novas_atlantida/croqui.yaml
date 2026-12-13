@@ -13,7 +13,7 @@ localizacao:
   latitude: -177097617
   longitude: -484926283
 url_google_maps: https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9
-caminho_thumbnail: imagens/capa_p0_i0.webp
+caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
 botoes:
 - uid: c16CAmwxAytnR5

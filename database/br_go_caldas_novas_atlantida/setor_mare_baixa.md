@@ -3,6 +3,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: 4oSNV9U8ytxwi6
 nome: Setor Maré Baixa
+caminho_imagem_capa: imagens/capa_setor_mare_baixa.webp
 escaladas:
 - uid: ke5d5eXjSwpNbk
   via_esportiva:

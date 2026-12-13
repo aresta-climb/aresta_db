@@ -3,6 +3,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: DtCwmMZ1V1RF9q
 nome: Setor Ilhas
+caminho_imagem_capa: imagens/capa_setor_ilhas.webp
 escaladas:
 - uid: ra4HDjKk7Oepd1
   via_esportiva:
