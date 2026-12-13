@@ -248,56 +248,164 @@ setores_ou_grupos:
           - Jorge
           - Vitor Negreiros
       mapas:
-      - caminho_imagem_mapa: imagens/setor_mare_alta_p0_i0.webp
-        largura_mapa: 1614
-        altura_mapa: 896
+      - caminho_imagem_mapa: imagens/mapa_mare_alta_0.webp
+        largura_mapa: 1613
+        altura_mapa: 1210
         pontos_de_interesse:
         - uid: BHxa9RZdovTc1p
           rotulo: '1'
-          circulo:
-            x: 416
-            y: 691
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 314 957 C 396.3 682.3, 478.7 407.7, 561 133
+              caixa_delimitadora:
+                x: 438
+                y: 545
+                comprimento: 247
+                largura: 824
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 314
+                y: 957
+                angulo_graus_x100: -7331
+                rotulo: '1'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 561
+                y: 133
+                angulo_graus_x100: -7331
+                rotulo: ''
           id: BHxa9RZdovTc1p
           label: '1'
         - uid: sWaMh4qZDGNFvj
           rotulo: '2'
-          circulo:
-            x: 564
-            y: 748
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 485 953 C 544.7 718.3, 604.3 483.7, 664 249
+              caixa_delimitadora:
+                x: 574
+                y: 601
+                comprimento: 179
+                largura: 704
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 485
+                y: 953
+                angulo_graus_x100: -7573
+                rotulo: '2'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 664
+                y: 249
+                angulo_graus_x100: -7573
+                rotulo: ''
           id: sWaMh4qZDGNFvj
           label: '2'
         - uid: xMZjp88oKOtcYm
           rotulo: '3'
-          circulo:
-            x: 756
-            y: 650
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 788 822 C 809.0 675.0, 830.0 528.0, 851 381
+              caixa_delimitadora:
+                x: 820
+                y: 602
+                comprimento: 63
+                largura: 441
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 788
+                y: 822
+                angulo_graus_x100: -8187
+                rotulo: '3'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 851
+                y: 381
+                angulo_graus_x100: -8187
+                rotulo: ''
           id: xMZjp88oKOtcYm
           label: '3'
         - uid: 5VwCSvBEcd1ocv
           rotulo: '4'
-          circulo:
-            x: 965
-            y: 570
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 911 868 C 927.7 629.3, 944.3 390.7, 961 152
+              caixa_delimitadora:
+                x: 936
+                y: 510
+                comprimento: 50
+                largura: 716
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 911
+                y: 868
+                angulo_graus_x100: -8601
+                rotulo: '4'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 961
+                y: 152
+                angulo_graus_x100: -8601
+                rotulo: ''
           id: 5VwCSvBEcd1ocv
           label: '4'
         - uid: 5PNUXM6oMq0iXL
           rotulo: '5'
-          circulo:
-            x: 1400
-            y: 502
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1400 783 C 1354.3 573.0, 1308.7 363.0, 1263 153
+              caixa_delimitadora:
+                x: 1332
+                y: 468
+                comprimento: 137
+                largura: 630
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1400
+                y: 783
+                angulo_graus_x100: -10227
+                rotulo: '5'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 1263
+                y: 153
+                angulo_graus_x100: -10227
+                rotulo: ''
           id: 5PNUXM6oMq0iXL
           label: '5'
         - uid: Sa0sjfcywgSQTI
           rotulo: '6'
-          circulo:
-            x: 1538
-            y: 415
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1562 736 C 1485.7 541.0, 1409.3 346.0, 1333 151
+              caixa_delimitadora:
+                x: 1448
+                y: 444
+                comprimento: 229
+                largura: 585
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1562
+                y: 736
+                angulo_graus_x100: -11138
+                rotulo: '6'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 1333
+                y: 151
+                angulo_graus_x100: -11138
+                rotulo: ''
           id: Sa0sjfcywgSQTI
           label: '6'
         referencias:
@@ -343,24 +451,60 @@ setores_ou_grupos:
           setor: Setor Maré Alta
           ids:
           - Sa0sjfcywgSQTI
-      - caminho_imagem_mapa: imagens/setor_mare_alta_p1_i0.webp
+      - caminho_imagem_mapa: imagens/mapa_mare_alta_1.webp
         largura_mapa: 1613
-        altura_mapa: 1053
+        altura_mapa: 1210
         pontos_de_interesse:
         - uid: hxZmhVqqSQY1ge
           rotulo: '1'
-          circulo:
-            x: 689
-            y: 688
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 585 1015 C 654.3 728.3, 723.7 441.7, 793 155
+              caixa_delimitadora:
+                x: 689
+                y: 585
+                comprimento: 208
+                largura: 860
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 585
+                y: 1015
+                angulo_graus_x100: -7640
+                rotulo: '1'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 793
+                y: 155
+                angulo_graus_x100: -7640
+                rotulo: ''
           id: hxZmhVqqSQY1ge
           label: '1'
         - uid: guhtP8icDIHMXR
           rotulo: '2'
-          circulo:
-            x: 820
-            y: 715
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 729 1053 C 779.0 788.0, 829.0 523.0, 879 258
+              caixa_delimitadora:
+                x: 804
+                y: 656
+                comprimento: 150
+                largura: 795
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 729
+                y: 1053
+                angulo_graus_x100: -7932
+                rotulo: '2'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 879
+                y: 258
+                angulo_graus_x100: -7932
+                rotulo: ''
           id: guhtP8icDIHMXR
           label: '2'
         referencias:
@@ -378,64 +522,190 @@ setores_ou_grupos:
           setor: Setor Maré Alta
           ids:
           - guhtP8icDIHMXR
-      - caminho_imagem_mapa: imagens/setor_mare_alta_p2_i0.webp
-        largura_mapa: 1479
-        altura_mapa: 815
+      - caminho_imagem_mapa: imagens/mapa_mare_alta_2.webp
+        largura_mapa: 1613
+        altura_mapa: 1210
         pontos_de_interesse:
         - uid: 2SOG5ld4mQ09sP
           rotulo: '1'
-          circulo:
-            x: 262
-            y: 671
-            raio: 30
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 402 1088 C 426.7 882.0, 451.3 676.0, 476 470
+              caixa_delimitadora:
+                x: 439
+                y: 779
+                comprimento: 74
+                largura: 618
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 402
+                y: 1088
+                angulo_graus_x100: -8317
+                rotulo: '1'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 476
+                y: 470
+                angulo_graus_x100: -8317
+                rotulo: ''
           id: 2SOG5ld4mQ09sP
           label: '1'
         - uid: b6cwtGJ7I8kTyO
           rotulo: '2'
-          circulo:
-            x: 335
-            y: 670
-            raio: 30
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 483 1064 C 500.3 868.0, 517.7 672.0, 535 476
+              caixa_delimitadora:
+                x: 509
+                y: 770
+                comprimento: 52
+                largura: 588
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 483
+                y: 1064
+                angulo_graus_x100: -8495
+                rotulo: '2'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 535
+                y: 476
+                angulo_graus_x100: -8495
+                rotulo: ''
           id: b6cwtGJ7I8kTyO
           label: '2'
         - uid: 1N9dkAwLSUekgD
           rotulo: '3'
-          circulo:
-            x: 485
-            y: 652
-            raio: 30
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 646 987 C 653.7 791.3, 661.3 595.7, 669 400
+              caixa_delimitadora:
+                x: 658
+                y: 694
+                comprimento: 23
+                largura: 587
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 646
+                y: 987
+                angulo_graus_x100: -8776
+                rotulo: '3'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 669
+                y: 400
+                angulo_graus_x100: -8776
+                rotulo: ''
           id: 1N9dkAwLSUekgD
           label: '3'
         - uid: 08hcqjPEib8ouV
           rotulo: '4'
-          circulo:
-            x: 605
-            y: 651
-            raio: 30
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 763 957 C 766.3 750.7, 769.7 544.3, 773 338
+              caixa_delimitadora:
+                x: 768
+                y: 648
+                comprimento: 10
+                largura: 619
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 763
+                y: 957
+                angulo_graus_x100: -8907
+                rotulo: '4'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 773
+                y: 338
+                angulo_graus_x100: -8907
+                rotulo: ''
           id: 08hcqjPEib8ouV
           label: '4'
         - uid: ODg3qDhzDRnaY8
           rotulo: '5'
-          circulo:
-            x: 702
-            y: 628
-            raio: 30
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 864 940 C 854.7 733.7, 845.3 527.3, 836 321
+              caixa_delimitadora:
+                x: 850
+                y: 630
+                comprimento: 28
+                largura: 619
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 864
+                y: 940
+                angulo_graus_x100: -9259
+                rotulo: '5'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 836
+                y: 321
+                angulo_graus_x100: -9259
+                rotulo: ''
           id: ODg3qDhzDRnaY8
           label: '5'
         - uid: 1zOuImDBiDSiqF
           rotulo: '6'
-          circulo:
-            x: 779
-            y: 627
-            raio: 30
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 947 957 C 940.7 739.0, 934.3 521.0, 928 303
+              caixa_delimitadora:
+                x: 938
+                y: 630
+                comprimento: 19
+                largura: 654
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 947
+                y: 957
+                angulo_graus_x100: -9166
+                rotulo: '6'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 928
+                y: 303
+                angulo_graus_x100: -9166
+                rotulo: ''
           id: 1zOuImDBiDSiqF
           label: '6'
         - uid: YgnutSQk3N81Ie
           rotulo: '7'
-          circulo:
-            x: 900
-            y: 600
-            raio: 30
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1068 957 C 1059.7 739.3, 1051.3 521.7, 1043 304
+              caixa_delimitadora:
+                x: 1056
+                y: 630
+                comprimento: 25
+                largura: 653
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1068
+                y: 957
+                angulo_graus_x100: -9219
+                rotulo: '7'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 1043
+                y: 304
+                angulo_graus_x100: -9219
+                rotulo: ''
           id: YgnutSQk3N81Ie
           label: '7'
         referencias:
@@ -704,98 +974,307 @@ setores_ou_grupos:
           - Jorge Lima
           - Wlisses Souza
       mapas:
-      - caminho_imagem_mapa: imagens/setor_tsunami_p0_i0.webp
-        largura_mapa: 1607
-        altura_mapa: 927
+      - caminho_imagem_mapa: imagens/mapa_tsunami_0.webp
+        largura_mapa: 1613
+        altura_mapa: 1210
         pontos_de_interesse:
         - uid: MyEYvz5zPGySz1
           rotulo: '1'
-          circulo:
-            x: 665
-            y: 817
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 623 1065 C 656.3 789.7, 689.7 514.3, 723 239
+              caixa_delimitadora:
+                x: 673
+                y: 652
+                comprimento: 100
+                largura: 826
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 623
+                y: 1065
+                angulo_graus_x100: -8310
+                rotulo: '1'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 723
+                y: 239
+                angulo_graus_x100: -8310
+                rotulo: ''
           id: MyEYvz5zPGySz1
           label: '1'
         - uid: Dj8xiVfQGEXqHl
           rotulo: '2'
-          circulo:
-            x: 728
-            y: 804
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 700 1051 C 708.3 862.0, 716.7 673.0, 725 484
+              caixa_delimitadora:
+                x: 712
+                y: 768
+                comprimento: 25
+                largura: 567
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 700
+                y: 1051
+                angulo_graus_x100: -8748
+                rotulo: '2'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 725
+                y: 484
+                angulo_graus_x100: -8748
+                rotulo: ''
           id: Dj8xiVfQGEXqHl
           label: '2'
         - uid: TM7GsMmpJDV5hW
           rotulo: '3'
-          circulo:
-            x: 803
-            y: 852
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 778 1035 C 769.7 859.3, 761.3 683.7, 753 508
+              caixa_delimitadora:
+                x: 766
+                y: 772
+                comprimento: 25
+                largura: 527
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 778
+                y: 1035
+                angulo_graus_x100: -9272
+                rotulo: '3'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 753
+                y: 508
+                angulo_graus_x100: -9272
+                rotulo: ''
           id: TM7GsMmpJDV5hW
           label: '3'
         - uid: mlKktzd8ee24Xm
           rotulo: '4'
-          circulo:
-            x: 860
-            y: 807
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 832 1012 C 834.7 847.0, 837.3 682.0, 840 517
+              caixa_delimitadora:
+                x: 836
+                y: 764
+                comprimento: 8
+                largura: 495
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 832
+                y: 1012
+                angulo_graus_x100: -8907
+                rotulo: '4'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 840
+                y: 517
+                angulo_graus_x100: -8907
+                rotulo: ''
           id: mlKktzd8ee24Xm
           label: '4'
         - uid: aKr90RxiWjVFyV
           rotulo: '5'
-          circulo:
-            x: 917
-            y: 877
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 897 1035 C 889.3 866.7, 881.7 698.3, 874 530
+              caixa_delimitadora:
+                x: 886
+                y: 782
+                comprimento: 23
+                largura: 505
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 897
+                y: 1035
+                angulo_graus_x100: -9261
+                rotulo: '5'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 874
+                y: 530
+                angulo_graus_x100: -9261
+                rotulo: ''
           id: aKr90RxiWjVFyV
           label: '5'
         - uid: Yq48foHJzKZDVu
           rotulo: '6'
-          circulo:
-            x: 967
-            y: 889
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 951 1033 C 941.0 869.7, 931.0 706.3, 921 543
+              caixa_delimitadora:
+                x: 936
+                y: 788
+                comprimento: 30
+                largura: 490
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 951
+                y: 1033
+                angulo_graus_x100: -9350
+                rotulo: '6'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 921
+                y: 543
+                angulo_graus_x100: -9350
+                rotulo: ''
           id: Yq48foHJzKZDVu
           label: '6'
         - uid: owafIIUjvImP4Z
           rotulo: '7'
-          circulo:
-            x: 1018
-            y: 841
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 994 1013 C 984.0 779.0, 974.0 545.0, 964 311
+              caixa_delimitadora:
+                x: 979
+                y: 662
+                comprimento: 30
+                largura: 702
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 994
+                y: 1013
+                angulo_graus_x100: -9245
+                rotulo: '7'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 964
+                y: 311
+                angulo_graus_x100: -9245
+                rotulo: ''
           id: owafIIUjvImP4Z
           label: '7'
         - uid: yzAcZM8kaqrNkN
           rotulo: '8'
-          circulo:
-            x: 1118
-            y: 780
-            raio: 32
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1094 975 C 1056.7 744.0, 1019.3 513.0, 982 282
+              caixa_delimitadora:
+                x: 1038
+                y: 628
+                comprimento: 112
+                largura: 693
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1094
+                y: 975
+                angulo_graus_x100: -9918
+                rotulo: '8'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 982
+                y: 282
+                angulo_graus_x100: -9918
+                rotulo: ''
           id: yzAcZM8kaqrNkN
           label: '8'
-        - uid: f16nTnXEfaHSdY
-          rotulo: '9'
-          circulo:
-            x: 1105
-            y: 469
-            raio: 32
-          id: f16nTnXEfaHSdY
-          label: '9'
-        - uid: TGRnfHBbXNWVVn
-          rotulo: '10'
-          circulo:
-            x: 1202
-            y: 561
-            raio: 38
-          id: TGRnfHBbXNWVVn
-          label: '10'
         - uid: c1dINu3rR8K7jk
           rotulo: '11'
-          circulo:
-            x: 1275
-            y: 460
-            raio: 40
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1332 921 C 1254.7 730.0, 1177.3 539.0, 1100 348
+              caixa_delimitadora:
+                x: 1216
+                y: 634
+                comprimento: 232
+                largura: 573
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1332
+                y: 921
+                angulo_graus_x100: -11204
+                rotulo: '10'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 1100
+                y: 348
+                angulo_graus_x100: -11204
+                rotulo: ''
           id: c1dINu3rR8K7jk
           label: '11'
+        - uid: 4tWODCuelsHBnb
+          rotulo: '10'
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1181 984 C 1178.0 904.7, 1177.8 803.9, 1172 746 C 1168.6
+                712.5, 1163.3 693.3, 1159 667
+              caixa_delimitadora:
+                x: 1170
+                y: 826
+                comprimento: 22
+                largura: 317
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1181
+                y: 984
+                angulo_graus_x100: -9217
+                rotulo: '9'
+                raio: 24
+          id: 4tWODCuelsHBnb
+          label: '10'
+        - uid: 8LhCNLbkprWE9p
+          rotulo: '10'
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1159 667 C 1140.3 586.0, 1121.7 505.0, 1103 424
+              caixa_delimitadora:
+                x: 1131
+                y: 546
+                comprimento: 56
+                largura: 243
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1103
+                y: 424
+                angulo_graus_x100: -10298
+                rotulo: b
+          id: 8LhCNLbkprWE9p
+          label: '10'
+        - uid: nkVa8EAIQWaS2z
+          rotulo: ''
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1159 667 C 1111.3 551.7, 1063.7 436.3, 1016 321
+              caixa_delimitadora:
+                x: 1088
+                y: 494
+                comprimento: 143
+                largura: 346
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1016
+                y: 321
+                angulo_graus_x100: -11246
+                rotulo: a
+          cor: '#FFD600'
+          id: nkVa8EAIQWaS2z
+          label: ''
         referencias:
         - alvo_uid: R0GPhMOwhWWlmu
           pontos_uids:
@@ -853,20 +1332,6 @@ setores_ou_grupos:
           setor: Setor Tsunami
           ids:
           - yzAcZM8kaqrNkN
-        - alvo_uid: BHODbbNGs7mdK7
-          pontos_uids:
-          - f16nTnXEfaHSdY
-          escalada: Vertigem
-          setor: Setor Tsunami
-          ids:
-          - f16nTnXEfaHSdY
-        - alvo_uid: rhwHh7GwjHIqn4
-          pontos_uids:
-          - TGRnfHBbXNWVVn
-          escalada: Aquaman
-          setor: Setor Tsunami
-          ids:
-          - TGRnfHBbXNWVVn
         - alvo_uid: ZLfsPfvpHQQHjm
           pontos_uids:
           - c1dINu3rR8K7jk
@@ -874,64 +1339,208 @@ setores_ou_grupos:
           setor: Setor Tsunami
           ids:
           - c1dINu3rR8K7jk
-      - caminho_imagem_mapa: imagens/setor_tsunami_p1_i0.webp
-        largura_mapa: 1571
-        altura_mapa: 655
+        - alvo_uid: BHODbbNGs7mdK7
+          pontos_uids:
+          - 4tWODCuelsHBnb
+          - nkVa8EAIQWaS2z
+          escalada: Vertigem
+          setor: Setor Tsunami
+          ids:
+          - 4tWODCuelsHBnb
+          - nkVa8EAIQWaS2z
+        - alvo_uid: rhwHh7GwjHIqn4
+          pontos_uids:
+          - 4tWODCuelsHBnb
+          - 8LhCNLbkprWE9p
+          escalada: Aquaman
+          setor: Setor Tsunami
+          ids:
+          - 4tWODCuelsHBnb
+          - 8LhCNLbkprWE9p
+      - caminho_imagem_mapa: imagens/mapa_tsunami_1.webp
+        largura_mapa: 1632
+        altura_mapa: 736
         pontos_de_interesse:
         - uid: OlwV3BP3znha2n
           rotulo: '1'
-          circulo:
-            x: 475
-            y: 569
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 525 619 C 540.3 452.3, 555.7 285.7, 571 119
+              caixa_delimitadora:
+                x: 548
+                y: 369
+                comprimento: 46
+                largura: 500
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 525
+                y: 619
+                angulo_graus_x100: -8474
+                rotulo: '1'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 571
+                y: 119
+                angulo_graus_x100: -8474
+                rotulo: ''
           id: OlwV3BP3znha2n
           label: '1'
         - uid: 5Rf8FI6tjdmNS3
           rotulo: '2'
-          circulo:
-            x: 528
-            y: 624
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 559 636 C 582.0 469.3, 605.0 302.7, 628 136
+              caixa_delimitadora:
+                x: 594
+                y: 386
+                comprimento: 69
+                largura: 500
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 559
+                y: 636
+                angulo_graus_x100: -8214
+                rotulo: '2'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 628
+                y: 136
+                angulo_graus_x100: -8214
+                rotulo: ''
           id: 5Rf8FI6tjdmNS3
           label: '2'
         - uid: 9BkR3QWdHxevmA
           rotulo: '3'
-          circulo:
-            x: 606
-            y: 584
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 596 646 C 621.0 480.0, 646.0 314.0, 671 148
+              caixa_delimitadora:
+                x: 634
+                y: 397
+                comprimento: 75
+                largura: 498
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 596
+                y: 646
+                angulo_graus_x100: -8144
+                rotulo: '3'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 671
+                y: 148
+                angulo_graus_x100: -8144
+                rotulo: ''
           id: 9BkR3QWdHxevmA
           label: '3'
         - uid: oW5AGgj2rhXEtT
           rotulo: '4'
-          circulo:
-            x: 751
-            y: 608
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 816 647 C 820.3 500.7, 824.7 354.3, 829 208
+              caixa_delimitadora:
+                x: 822
+                y: 428
+                comprimento: 13
+                largura: 439
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 816
+                y: 647
+                angulo_graus_x100: -8830
+                rotulo: '4'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 829
+                y: 208
+                angulo_graus_x100: -8830
+                rotulo: ''
           id: oW5AGgj2rhXEtT
           label: '4'
         - uid: YMMamDIKwNcDlE
           rotulo: '5'
-          circulo:
-            x: 864
-            y: 608
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 861 663 C 859.3 484.0, 857.7 305.0, 856 126
+              caixa_delimitadora:
+                x: 858
+                y: 394
+                comprimento: 5
+                largura: 537
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 861
+                y: 663
+                angulo_graus_x100: -9053
+                rotulo: '5'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 856
+                y: 126
+                angulo_graus_x100: -9053
+                rotulo: ''
           id: YMMamDIKwNcDlE
           label: '5'
         - uid: VhWuEZJJm5ve8I
           rotulo: '6'
-          circulo:
-            x: 937
-            y: 608
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 931 663 C 923.3 481.3, 915.7 299.7, 908 118
+              caixa_delimitadora:
+                x: 920
+                y: 390
+                comprimento: 23
+                largura: 545
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 931
+                y: 663
+                angulo_graus_x100: -9242
+                rotulo: '6'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 908
+                y: 118
+                angulo_graus_x100: -9242
+                rotulo: ''
           id: VhWuEZJJm5ve8I
           label: '6'
         - uid: Td2UUbxGSoxIsJ
           rotulo: '7'
-          circulo:
-            x: 996
-            y: 582
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 988 663 C 982.3 459.0, 976.7 255.0, 971 51
+              caixa_delimitadora:
+                x: 980
+                y: 357
+                comprimento: 17
+                largura: 612
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 988
+                y: 663
+                angulo_graus_x100: -9159
+                rotulo: '7'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 971
+                y: 51
+                angulo_graus_x100: -9159
+                rotulo: ''
           id: Td2UUbxGSoxIsJ
           label: '7'
         referencias:
@@ -1092,32 +1701,86 @@ setores_ou_grupos:
           - Joel Negreiros
           - Matheus Procópio
       mapas:
-      - caminho_imagem_mapa: imagens/setor_mare_baixa_p0_i0.webp
-        largura_mapa: 1617
-        altura_mapa: 782
+      - caminho_imagem_mapa: imagens/mapa_mare_baixa_0.webp
+        largura_mapa: 1959
+        altura_mapa: 884
         pontos_de_interesse:
         - uid: EDOWzkwBV6Nhu4
           rotulo: '1'
-          circulo:
-            x: 695
-            y: 545
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 876 679 C 882.0 602.0, 888.0 525.0, 894 448
+              caixa_delimitadora:
+                x: 885
+                y: 564
+                comprimento: 18
+                largura: 231
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 876
+                y: 679
+                angulo_graus_x100: -8554
+                rotulo: '1'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 894
+                y: 448
+                angulo_graus_x100: -8554
+                rotulo: ''
           id: EDOWzkwBV6Nhu4
           label: '1'
         - uid: WRQlOIKY3Zk89Z
           rotulo: '2'
-          circulo:
-            x: 781
-            y: 593
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 979 740 C 986.0 597.0, 993.0 454.0, 1000 311
+              caixa_delimitadora:
+                x: 990
+                y: 526
+                comprimento: 21
+                largura: 429
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 979
+                y: 740
+                angulo_graus_x100: -8720
+                rotulo: '2'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 1000
+                y: 311
+                angulo_graus_x100: -8720
+                rotulo: ''
           id: WRQlOIKY3Zk89Z
           label: '2'
         - uid: PvDxMyD9haZ4QP
           rotulo: '3'
-          circulo:
-            x: 897
-            y: 569
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 1022 740 C 1031.3 597.3, 1040.7 454.7, 1050 312
+              caixa_delimitadora:
+                x: 1036
+                y: 526
+                comprimento: 28
+                largura: 428
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 1022
+                y: 740
+                angulo_graus_x100: -8626
+                rotulo: '3'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 1050
+                y: 312
+                angulo_graus_x100: -8626
+                rotulo: ''
           id: PvDxMyD9haZ4QP
           label: '3'
         referencias:
@@ -1142,56 +1805,164 @@ setores_ou_grupos:
           setor: Setor Maré Baixa
           ids:
           - PvDxMyD9haZ4QP
-      - caminho_imagem_mapa: imagens/setor_mare_baixa_p1_i0.webp
-        largura_mapa: 1633
-        altura_mapa: 737
+      - caminho_imagem_mapa: imagens/mapa_mare_baixa_1.webp
+        largura_mapa: 1632
+        altura_mapa: 736
         pontos_de_interesse:
         - uid: TASI8DT5wdKbZQ
           rotulo: '1'
-          circulo:
-            x: 411
-            y: 556
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 430 565 C 437.0 500.7, 444.0 436.3, 451 372
+              caixa_delimitadora:
+                x: 440
+                y: 468
+                comprimento: 21
+                largura: 193
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 430
+                y: 565
+                angulo_graus_x100: -8379
+                rotulo: '1'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 451
+                y: 372
+                angulo_graus_x100: -8379
+                rotulo: ''
           id: TASI8DT5wdKbZQ
           label: '1'
         - uid: 0WdEC7VPQdJIqp
           rotulo: '2'
-          circulo:
-            x: 471
-            y: 572
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 483 580 C 490.0 509.3, 497.0 438.7, 504 368
+              caixa_delimitadora:
+                x: 494
+                y: 474
+                comprimento: 21
+                largura: 212
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 483
+                y: 580
+                angulo_graus_x100: -8434
+                rotulo: '2'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 504
+                y: 368
+                angulo_graus_x100: -8434
+                rotulo: ''
           id: 0WdEC7VPQdJIqp
           label: '2'
         - uid: 4HTkUto9s5OY9B
           rotulo: '3'
-          circulo:
-            x: 591
-            y: 556
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 605 580 C 616.0 509.3, 627.0 438.7, 638 368
+              caixa_delimitadora:
+                x: 622
+                y: 474
+                comprimento: 33
+                largura: 212
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 605
+                y: 580
+                angulo_graus_x100: -8115
+                rotulo: '3'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 638
+                y: 368
+                angulo_graus_x100: -8115
+                rotulo: ''
           id: 4HTkUto9s5OY9B
           label: '3'
         - uid: MQYXUKVrtBfLQV
           rotulo: '4'
-          circulo:
-            x: 647
-            y: 556
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 661 573 C 668.3 491.7, 675.7 410.3, 683 329
+              caixa_delimitadora:
+                x: 672
+                y: 451
+                comprimento: 22
+                largura: 244
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 661
+                y: 573
+                angulo_graus_x100: -8485
+                rotulo: '4'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 683
+                y: 329
+                angulo_graus_x100: -8485
+                rotulo: ''
           id: MQYXUKVrtBfLQV
           label: '4'
         - uid: Pwga4fUDNzHJIs
           rotulo: '5'
-          circulo:
-            x: 824
-            y: 531
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 847 539 C 849.0 453.3, 851.0 367.7, 853 282
+              caixa_delimitadora:
+                x: 850
+                y: 410
+                comprimento: 6
+                largura: 257
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 847
+                y: 539
+                angulo_graus_x100: -8866
+                rotulo: '5'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 853
+                y: 282
+                angulo_graus_x100: -8866
+                rotulo: ''
           id: Pwga4fUDNzHJIs
           label: '5'
         - uid: SJmxG58KjjYxAi
           rotulo: '6'
-          circulo:
-            x: 937
-            y: 518
-            raio: 26
+          linha:
+            estilo: TRACEJADO
+            espessura: 5
+            compilado:
+              caminho_svg: M 911 517 C 916.3 438.7, 921.7 360.3, 927 282
+              caixa_delimitadora:
+                x: 919
+                y: 400
+                comprimento: 16
+                largura: 235
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 911
+                y: 517
+                angulo_graus_x100: -8611
+                rotulo: '6'
+                raio: 20
+              - tipo: TOP_PARADA
+                x: 927
+                y: 282
+                angulo_graus_x100: -8611
+                rotulo: ''
           id: SJmxG58KjjYxAi
           label: '6'
         referencias:
@@ -1333,24 +2104,60 @@ setores_ou_grupos:
           conquistadores:
           - Joel Negreiros
       mapas:
-      - caminho_imagem_mapa: imagens/setor_ilhas_p0_i0.webp
-        largura_mapa: 1614
-        altura_mapa: 968
+      - caminho_imagem_mapa: imagens/mapa_ilhas_0.webp
+        largura_mapa: 1613
+        altura_mapa: 1210
         pontos_de_interesse:
         - uid: 3m1NonFZCJ3uMF
           rotulo: '1'
-          circulo:
-            x: 643
-            y: 485
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 654 733 C 674.0 554.3, 694.0 375.7, 714 197
+              caixa_delimitadora:
+                x: 684
+                y: 465
+                comprimento: 60
+                largura: 536
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 654
+                y: 733
+                angulo_graus_x100: -8361
+                rotulo: '1'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 714
+                y: 197
+                angulo_graus_x100: -8361
+                rotulo: ''
           id: 3m1NonFZCJ3uMF
           label: '1'
         - uid: kkDkcgg0MxHjN2
           rotulo: '2'
-          circulo:
-            x: 892
-            y: 500
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 919 734 C 904.3 554.7, 889.7 375.3, 875 196
+              caixa_delimitadora:
+                x: 897
+                y: 465
+                comprimento: 44
+                largura: 538
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 919
+                y: 734
+                angulo_graus_x100: -9468
+                rotulo: '2'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 875
+                y: 196
+                angulo_graus_x100: -9468
+                rotulo: ''
           id: kkDkcgg0MxHjN2
           label: '2'
         referencias:
@@ -1368,40 +2175,114 @@ setores_ou_grupos:
           setor: Setor Ilhas
           ids:
           - kkDkcgg0MxHjN2
-      - caminho_imagem_mapa: imagens/setor_ilhas_p1_i0.webp
-        largura_mapa: 1614
-        altura_mapa: 850
+      - caminho_imagem_mapa: imagens/mapa_ilhas_1.webp
+        largura_mapa: 1613
+        altura_mapa: 1210
         pontos_de_interesse:
         - uid: lv7I9abtoBNXGr
           rotulo: '1'
-          circulo:
-            x: 532
-            y: 586
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 589 899 C 568.7 713.7, 548.3 528.3, 528 343
+              caixa_delimitadora:
+                x: 558
+                y: 621
+                comprimento: 61
+                largura: 556
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 589
+                y: 899
+                angulo_graus_x100: -9626
+                rotulo: '1'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 528
+                y: 343
+                angulo_graus_x100: -9626
+                rotulo: ''
           id: lv7I9abtoBNXGr
           label: '1'
         - uid: ofVOHO35sIZc2P
           rotulo: '2'
-          circulo:
-            x: 731
-            y: 692
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 795 1037 C 767.0 805.3, 739.0 573.7, 711 342
+              caixa_delimitadora:
+                x: 753
+                y: 690
+                comprimento: 84
+                largura: 695
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 795
+                y: 1037
+                angulo_graus_x100: -9689
+                rotulo: '2'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 711
+                y: 342
+                angulo_graus_x100: -9689
+                rotulo: ''
           id: ofVOHO35sIZc2P
           label: '2'
         - uid: GhnwA9lyGBCSbS
           rotulo: '3'
-          circulo:
-            x: 848
-            y: 671
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 887 1144 C 882.3 865.0, 877.7 586.0, 873 307
+              caixa_delimitadora:
+                x: 880
+                y: 726
+                comprimento: 14
+                largura: 837
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 887
+                y: 1144
+                angulo_graus_x100: -9096
+                rotulo: '3'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 873
+                y: 307
+                angulo_graus_x100: -9096
+                rotulo: ''
           id: GhnwA9lyGBCSbS
           label: '3'
         - uid: LQs1SmyoddgHd0
           rotulo: '4'
-          circulo:
-            x: 964
-            y: 638
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 945 1168 C 968.3 1055.7, 989.9 910.3, 1015 831 C 1029.4
+                785.5, 1058.6 767.9, 1060 727 C 1062.0 670.1, 1010.4 589.0, 987 520
+                C 963.8 451.6, 942.3 383.3, 920 315
+              caixa_delimitadora:
+                x: 990
+                y: 742
+                comprimento: 140
+                largura: 853
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 945
+                y: 1168
+                angulo_graus_x100: -7827
+                rotulo: '4'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 920
+                y: 315
+                angulo_graus_x100: -10810
+                rotulo: ''
           id: LQs1SmyoddgHd0
           label: '4'
         referencias:
@@ -1433,16 +2314,34 @@ setores_ou_grupos:
           setor: Setor Ilhas
           ids:
           - LQs1SmyoddgHd0
-      - caminho_imagem_mapa: imagens/setor_ilhas_p2_i0.webp
-        largura_mapa: 1979
-        altura_mapa: 986
+      - caminho_imagem_mapa: imagens/mapa_ilhas_2.webp
+        largura_mapa: 2016
+        altura_mapa: 1512
         pontos_de_interesse:
         - uid: BQ28TtEW21ZZHi
           rotulo: '1'
-          circulo:
-            x: 882
-            y: 828
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 8
+            compilado:
+              caminho_svg: M 922 1187 C 933.0 907.0, 944.0 627.0, 955 347
+              caixa_delimitadora:
+                x: 938
+                y: 767
+                comprimento: 33
+                largura: 840
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 922
+                y: 1187
+                angulo_graus_x100: -8775
+                rotulo: '1'
+                raio: 30
+              - tipo: TOP_PARADA
+                x: 955
+                y: 347
+                angulo_graus_x100: -8775
+                rotulo: ''
           id: BQ28TtEW21ZZHi
           label: '1'
         referencias:
@@ -1453,16 +2352,34 @@ setores_ou_grupos:
           setor: Setor Ilhas
           ids:
           - BQ28TtEW21ZZHi
-      - caminho_imagem_mapa: imagens/setor_ilhas_p3_i0.webp
-        largura_mapa: 1609
-        altura_mapa: 1134
+      - caminho_imagem_mapa: imagens/mapa_ilhas_3.webp
+        largura_mapa: 1613
+        altura_mapa: 1210
         pontos_de_interesse:
         - uid: DSRknkNnlZvHL5
           rotulo: '1'
-          circulo:
-            x: 949
-            y: 970
-            raio: 28
+          linha:
+            estilo: TRACEJADO
+            espessura: 6
+            compilado:
+              caminho_svg: M 997 1129 C 964.3 778.3, 931.7 427.7, 899 77
+              caixa_delimitadora:
+                x: 948
+                y: 603
+                comprimento: 98
+                largura: 1052
+              marcadores:
+              - tipo: CIRCULO_IDENTIFICADOR
+                x: 997
+                y: 1129
+                angulo_graus_x100: -9532
+                rotulo: '1'
+                raio: 24
+              - tipo: TOP_PARADA
+                x: 899
+                y: 77
+                angulo_graus_x100: -9532
+                rotulo: ''
           id: DSRknkNnlZvHL5
           label: '1'
         referencias:
@@ -3441,6 +4358,7 @@ malha_estrada:
       duracao_minutos: 52
     versao: 3
 ultima_migracao: 8
+status_desenho_extraivel: DESENHO_EXTRAIDO
 precomputados:
   total_escaladas: 50
   total_setores: 4
@@ -3454,32 +4372,32 @@ arquivos_externos:
   checksum_sha256: c73a2a6d51898eff98ba2d81ef5c26971518b17f2494bf2aa1b9ea00665925c3
 - caminho: imagens/capa_setor_tsunami.webp
   checksum_sha256: bad11a72213aff98b8741abb86084ca5720083632089580825e97678a8cbed3d
+- caminho: imagens/mapa_ilhas_0.webp
+  checksum_sha256: 9423dcf3694e88b53ba2e95e39b3bbfe47039211d735a2068ccc6d377feda509
+- caminho: imagens/mapa_ilhas_1.webp
+  checksum_sha256: 17836db22ac6f54ceae586fe77d13424870fc7a43bba438e3fc5f37d65305d1a
+- caminho: imagens/mapa_ilhas_2.webp
+  checksum_sha256: 82e9948b53315519709bedebfb030a1d226d43f3d30caf92d9bdc2374cdc5411
+- caminho: imagens/mapa_ilhas_3.webp
+  checksum_sha256: 76d40091b11e65f127536d56390417ac8bf7e827c653fef589a5e696742b601d
+- caminho: imagens/mapa_mare_alta_0.webp
+  checksum_sha256: e988adeaa44a8f21f5a30f1d306ff63f7ff987d961682714f9c1451e1b92ef39
+- caminho: imagens/mapa_mare_alta_1.webp
+  checksum_sha256: 3bd8c7bf71e3ac57babcc9eabf9fb37da4b6e191f2d28beb6efa823f49095a74
+- caminho: imagens/mapa_mare_alta_2.webp
+  checksum_sha256: 8454fd76b813dac74806479879a0db523b7f5ce4d0b7cc1cd38b445c039cc024
+- caminho: imagens/mapa_mare_baixa_0.webp
+  checksum_sha256: 482e65918da62acaab7074be6d71cab48f1e72573d81ceae399709004618a02c
+- caminho: imagens/mapa_mare_baixa_1.webp
+  checksum_sha256: 7ec8d97c3c3eaa04aaf15f43df826e7b7d47d6598794e107f5af776bcdcd4382
+- caminho: imagens/mapa_tsunami_0.webp
+  checksum_sha256: b0b525c0cdcf31b9654d2d66e0820f4b788c3b1bc0edbc741e961f08444bb072
+- caminho: imagens/mapa_tsunami_1.webp
+  checksum_sha256: 0432c0dbb0000d28a247a1e8641474dd8dd4eaa920e66a68baa7a56832976d2b
 - caminho: imagens/mapas_gerais_p0_i0.webp
   checksum_sha256: b906978cf7434a7893f52de45d9fd42cf9c94dec62f56f864e4cab1c09a1470c
 - caminho: imagens/mapas_gerais_p0_i1.webp
   checksum_sha256: b96a381e892fd2288707bce499d8d381370630a647c81d9bfda0128c6de14758
-- caminho: imagens/setor_ilhas_p0_i0.webp
-  checksum_sha256: d85f52af041785f75c8e3b765028cb3daf1d46c9fd5ce28874109a640b58b404
-- caminho: imagens/setor_ilhas_p1_i0.webp
-  checksum_sha256: d2119c78caee92185a26b00730cd927e757ca8e580425487c987efe7ac06d119
-- caminho: imagens/setor_ilhas_p2_i0.webp
-  checksum_sha256: 13ae77146aae517ff04fdfe1f3e7048bc0b5e2a784781fa3279a5f7be953d6c1
-- caminho: imagens/setor_ilhas_p3_i0.webp
-  checksum_sha256: 6f20b4cd792e2292cae784e010577cf4a31fc6c4d5c4205d97e0c1a9fdbd85e0
-- caminho: imagens/setor_mare_alta_p0_i0.webp
-  checksum_sha256: af7b5d50df93b7d54431d20dace9467b44d7352a51a6606d44d8ffe2005f5909
-- caminho: imagens/setor_mare_alta_p1_i0.webp
-  checksum_sha256: 9ed6c090803a833f499112552e20f5fcc811b250278b1c5dd8ab49e240512c32
-- caminho: imagens/setor_mare_alta_p2_i0.webp
-  checksum_sha256: 8218961efe2f5f5d588de860cc35e2df67d27bfd960b440c16080795be06966a
-- caminho: imagens/setor_mare_baixa_p0_i0.webp
-  checksum_sha256: 9960e9fdb33b519be7a0d47c6e317246bffee0428fe83944b1f18af87aecb583
-- caminho: imagens/setor_mare_baixa_p1_i0.webp
-  checksum_sha256: b91ec1321e0476019fb95388ee85b18ce377ed3ece752c242f029bf2fe4de274
-- caminho: imagens/setor_tsunami_p0_i0.webp
-  checksum_sha256: 9f0b0b356dd503fd461fea6e64d341906d2eeb2bcc788a311572a1bdba4875a2
-- caminho: imagens/setor_tsunami_p1_i0.webp
-  checksum_sha256: 5e50ca673395a4039cf88cd6cd46a57b8dbc2e899bebff356fe2e09d0298b876
 - caminho: imagens/thumbnail.webp
   checksum_sha256: afdc1d8d2ee7b0ef8a0359e2d203033a3c5f32611936d39ffd28d1a09d006d45
 botoes:
@@ -3728,56 +4646,164 @@ picos:
             - Jorge
             - Vitor Negreiros
         mapas:
-        - caminho_imagem_mapa: imagens/setor_mare_alta_p0_i0.webp
-          largura_mapa: 1614
-          altura_mapa: 896
+        - caminho_imagem_mapa: imagens/mapa_mare_alta_0.webp
+          largura_mapa: 1613
+          altura_mapa: 1210
           pontos_de_interesse:
           - uid: BHxa9RZdovTc1p
             rotulo: '1'
-            circulo:
-              x: 416
-              y: 691
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 314 957 C 396.3 682.3, 478.7 407.7, 561 133
+                caixa_delimitadora:
+                  x: 438
+                  y: 545
+                  comprimento: 247
+                  largura: 824
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 314
+                  y: 957
+                  angulo_graus_x100: -7331
+                  rotulo: '1'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 561
+                  y: 133
+                  angulo_graus_x100: -7331
+                  rotulo: ''
             id: BHxa9RZdovTc1p
             label: '1'
           - uid: sWaMh4qZDGNFvj
             rotulo: '2'
-            circulo:
-              x: 564
-              y: 748
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 485 953 C 544.7 718.3, 604.3 483.7, 664 249
+                caixa_delimitadora:
+                  x: 574
+                  y: 601
+                  comprimento: 179
+                  largura: 704
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 485
+                  y: 953
+                  angulo_graus_x100: -7573
+                  rotulo: '2'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 664
+                  y: 249
+                  angulo_graus_x100: -7573
+                  rotulo: ''
             id: sWaMh4qZDGNFvj
             label: '2'
           - uid: xMZjp88oKOtcYm
             rotulo: '3'
-            circulo:
-              x: 756
-              y: 650
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 788 822 C 809.0 675.0, 830.0 528.0, 851 381
+                caixa_delimitadora:
+                  x: 820
+                  y: 602
+                  comprimento: 63
+                  largura: 441
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 788
+                  y: 822
+                  angulo_graus_x100: -8187
+                  rotulo: '3'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 851
+                  y: 381
+                  angulo_graus_x100: -8187
+                  rotulo: ''
             id: xMZjp88oKOtcYm
             label: '3'
           - uid: 5VwCSvBEcd1ocv
             rotulo: '4'
-            circulo:
-              x: 965
-              y: 570
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 911 868 C 927.7 629.3, 944.3 390.7, 961 152
+                caixa_delimitadora:
+                  x: 936
+                  y: 510
+                  comprimento: 50
+                  largura: 716
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 911
+                  y: 868
+                  angulo_graus_x100: -8601
+                  rotulo: '4'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 961
+                  y: 152
+                  angulo_graus_x100: -8601
+                  rotulo: ''
             id: 5VwCSvBEcd1ocv
             label: '4'
           - uid: 5PNUXM6oMq0iXL
             rotulo: '5'
-            circulo:
-              x: 1400
-              y: 502
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1400 783 C 1354.3 573.0, 1308.7 363.0, 1263 153
+                caixa_delimitadora:
+                  x: 1332
+                  y: 468
+                  comprimento: 137
+                  largura: 630
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1400
+                  y: 783
+                  angulo_graus_x100: -10227
+                  rotulo: '5'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 1263
+                  y: 153
+                  angulo_graus_x100: -10227
+                  rotulo: ''
             id: 5PNUXM6oMq0iXL
             label: '5'
           - uid: Sa0sjfcywgSQTI
             rotulo: '6'
-            circulo:
-              x: 1538
-              y: 415
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1562 736 C 1485.7 541.0, 1409.3 346.0, 1333 151
+                caixa_delimitadora:
+                  x: 1448
+                  y: 444
+                  comprimento: 229
+                  largura: 585
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1562
+                  y: 736
+                  angulo_graus_x100: -11138
+                  rotulo: '6'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 1333
+                  y: 151
+                  angulo_graus_x100: -11138
+                  rotulo: ''
             id: Sa0sjfcywgSQTI
             label: '6'
           referencias:
@@ -3823,24 +4849,60 @@ picos:
             setor: Setor Maré Alta
             ids:
             - Sa0sjfcywgSQTI
-        - caminho_imagem_mapa: imagens/setor_mare_alta_p1_i0.webp
+        - caminho_imagem_mapa: imagens/mapa_mare_alta_1.webp
           largura_mapa: 1613
-          altura_mapa: 1053
+          altura_mapa: 1210
           pontos_de_interesse:
           - uid: hxZmhVqqSQY1ge
             rotulo: '1'
-            circulo:
-              x: 689
-              y: 688
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 585 1015 C 654.3 728.3, 723.7 441.7, 793 155
+                caixa_delimitadora:
+                  x: 689
+                  y: 585
+                  comprimento: 208
+                  largura: 860
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 585
+                  y: 1015
+                  angulo_graus_x100: -7640
+                  rotulo: '1'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 793
+                  y: 155
+                  angulo_graus_x100: -7640
+                  rotulo: ''
             id: hxZmhVqqSQY1ge
             label: '1'
           - uid: guhtP8icDIHMXR
             rotulo: '2'
-            circulo:
-              x: 820
-              y: 715
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 729 1053 C 779.0 788.0, 829.0 523.0, 879 258
+                caixa_delimitadora:
+                  x: 804
+                  y: 656
+                  comprimento: 150
+                  largura: 795
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 729
+                  y: 1053
+                  angulo_graus_x100: -7932
+                  rotulo: '2'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 879
+                  y: 258
+                  angulo_graus_x100: -7932
+                  rotulo: ''
             id: guhtP8icDIHMXR
             label: '2'
           referencias:
@@ -3858,64 +4920,190 @@ picos:
             setor: Setor Maré Alta
             ids:
             - guhtP8icDIHMXR
-        - caminho_imagem_mapa: imagens/setor_mare_alta_p2_i0.webp
-          largura_mapa: 1479
-          altura_mapa: 815
+        - caminho_imagem_mapa: imagens/mapa_mare_alta_2.webp
+          largura_mapa: 1613
+          altura_mapa: 1210
           pontos_de_interesse:
           - uid: 2SOG5ld4mQ09sP
             rotulo: '1'
-            circulo:
-              x: 262
-              y: 671
-              raio: 30
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 402 1088 C 426.7 882.0, 451.3 676.0, 476 470
+                caixa_delimitadora:
+                  x: 439
+                  y: 779
+                  comprimento: 74
+                  largura: 618
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 402
+                  y: 1088
+                  angulo_graus_x100: -8317
+                  rotulo: '1'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 476
+                  y: 470
+                  angulo_graus_x100: -8317
+                  rotulo: ''
             id: 2SOG5ld4mQ09sP
             label: '1'
           - uid: b6cwtGJ7I8kTyO
             rotulo: '2'
-            circulo:
-              x: 335
-              y: 670
-              raio: 30
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 483 1064 C 500.3 868.0, 517.7 672.0, 535 476
+                caixa_delimitadora:
+                  x: 509
+                  y: 770
+                  comprimento: 52
+                  largura: 588
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 483
+                  y: 1064
+                  angulo_graus_x100: -8495
+                  rotulo: '2'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 535
+                  y: 476
+                  angulo_graus_x100: -8495
+                  rotulo: ''
             id: b6cwtGJ7I8kTyO
             label: '2'
           - uid: 1N9dkAwLSUekgD
             rotulo: '3'
-            circulo:
-              x: 485
-              y: 652
-              raio: 30
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 646 987 C 653.7 791.3, 661.3 595.7, 669 400
+                caixa_delimitadora:
+                  x: 658
+                  y: 694
+                  comprimento: 23
+                  largura: 587
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 646
+                  y: 987
+                  angulo_graus_x100: -8776
+                  rotulo: '3'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 669
+                  y: 400
+                  angulo_graus_x100: -8776
+                  rotulo: ''
             id: 1N9dkAwLSUekgD
             label: '3'
           - uid: 08hcqjPEib8ouV
             rotulo: '4'
-            circulo:
-              x: 605
-              y: 651
-              raio: 30
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 763 957 C 766.3 750.7, 769.7 544.3, 773 338
+                caixa_delimitadora:
+                  x: 768
+                  y: 648
+                  comprimento: 10
+                  largura: 619
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 763
+                  y: 957
+                  angulo_graus_x100: -8907
+                  rotulo: '4'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 773
+                  y: 338
+                  angulo_graus_x100: -8907
+                  rotulo: ''
             id: 08hcqjPEib8ouV
             label: '4'
           - uid: ODg3qDhzDRnaY8
             rotulo: '5'
-            circulo:
-              x: 702
-              y: 628
-              raio: 30
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 864 940 C 854.7 733.7, 845.3 527.3, 836 321
+                caixa_delimitadora:
+                  x: 850
+                  y: 630
+                  comprimento: 28
+                  largura: 619
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 864
+                  y: 940
+                  angulo_graus_x100: -9259
+                  rotulo: '5'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 836
+                  y: 321
+                  angulo_graus_x100: -9259
+                  rotulo: ''
             id: ODg3qDhzDRnaY8
             label: '5'
           - uid: 1zOuImDBiDSiqF
             rotulo: '6'
-            circulo:
-              x: 779
-              y: 627
-              raio: 30
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 947 957 C 940.7 739.0, 934.3 521.0, 928 303
+                caixa_delimitadora:
+                  x: 938
+                  y: 630
+                  comprimento: 19
+                  largura: 654
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 947
+                  y: 957
+                  angulo_graus_x100: -9166
+                  rotulo: '6'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 928
+                  y: 303
+                  angulo_graus_x100: -9166
+                  rotulo: ''
             id: 1zOuImDBiDSiqF
             label: '6'
           - uid: YgnutSQk3N81Ie
             rotulo: '7'
-            circulo:
-              x: 900
-              y: 600
-              raio: 30
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1068 957 C 1059.7 739.3, 1051.3 521.7, 1043 304
+                caixa_delimitadora:
+                  x: 1056
+                  y: 630
+                  comprimento: 25
+                  largura: 653
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1068
+                  y: 957
+                  angulo_graus_x100: -9219
+                  rotulo: '7'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 1043
+                  y: 304
+                  angulo_graus_x100: -9219
+                  rotulo: ''
             id: YgnutSQk3N81Ie
             label: '7'
           referencias:
@@ -4184,98 +5372,307 @@ picos:
             - Jorge Lima
             - Wlisses Souza
         mapas:
-        - caminho_imagem_mapa: imagens/setor_tsunami_p0_i0.webp
-          largura_mapa: 1607
-          altura_mapa: 927
+        - caminho_imagem_mapa: imagens/mapa_tsunami_0.webp
+          largura_mapa: 1613
+          altura_mapa: 1210
           pontos_de_interesse:
           - uid: MyEYvz5zPGySz1
             rotulo: '1'
-            circulo:
-              x: 665
-              y: 817
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 623 1065 C 656.3 789.7, 689.7 514.3, 723 239
+                caixa_delimitadora:
+                  x: 673
+                  y: 652
+                  comprimento: 100
+                  largura: 826
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 623
+                  y: 1065
+                  angulo_graus_x100: -8310
+                  rotulo: '1'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 723
+                  y: 239
+                  angulo_graus_x100: -8310
+                  rotulo: ''
             id: MyEYvz5zPGySz1
             label: '1'
           - uid: Dj8xiVfQGEXqHl
             rotulo: '2'
-            circulo:
-              x: 728
-              y: 804
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 700 1051 C 708.3 862.0, 716.7 673.0, 725 484
+                caixa_delimitadora:
+                  x: 712
+                  y: 768
+                  comprimento: 25
+                  largura: 567
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 700
+                  y: 1051
+                  angulo_graus_x100: -8748
+                  rotulo: '2'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 725
+                  y: 484
+                  angulo_graus_x100: -8748
+                  rotulo: ''
             id: Dj8xiVfQGEXqHl
             label: '2'
           - uid: TM7GsMmpJDV5hW
             rotulo: '3'
-            circulo:
-              x: 803
-              y: 852
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 778 1035 C 769.7 859.3, 761.3 683.7, 753 508
+                caixa_delimitadora:
+                  x: 766
+                  y: 772
+                  comprimento: 25
+                  largura: 527
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 778
+                  y: 1035
+                  angulo_graus_x100: -9272
+                  rotulo: '3'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 753
+                  y: 508
+                  angulo_graus_x100: -9272
+                  rotulo: ''
             id: TM7GsMmpJDV5hW
             label: '3'
           - uid: mlKktzd8ee24Xm
             rotulo: '4'
-            circulo:
-              x: 860
-              y: 807
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 832 1012 C 834.7 847.0, 837.3 682.0, 840 517
+                caixa_delimitadora:
+                  x: 836
+                  y: 764
+                  comprimento: 8
+                  largura: 495
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 832
+                  y: 1012
+                  angulo_graus_x100: -8907
+                  rotulo: '4'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 840
+                  y: 517
+                  angulo_graus_x100: -8907
+                  rotulo: ''
             id: mlKktzd8ee24Xm
             label: '4'
           - uid: aKr90RxiWjVFyV
             rotulo: '5'
-            circulo:
-              x: 917
-              y: 877
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 897 1035 C 889.3 866.7, 881.7 698.3, 874 530
+                caixa_delimitadora:
+                  x: 886
+                  y: 782
+                  comprimento: 23
+                  largura: 505
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 897
+                  y: 1035
+                  angulo_graus_x100: -9261
+                  rotulo: '5'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 874
+                  y: 530
+                  angulo_graus_x100: -9261
+                  rotulo: ''
             id: aKr90RxiWjVFyV
             label: '5'
           - uid: Yq48foHJzKZDVu
             rotulo: '6'
-            circulo:
-              x: 967
-              y: 889
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 951 1033 C 941.0 869.7, 931.0 706.3, 921 543
+                caixa_delimitadora:
+                  x: 936
+                  y: 788
+                  comprimento: 30
+                  largura: 490
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 951
+                  y: 1033
+                  angulo_graus_x100: -9350
+                  rotulo: '6'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 921
+                  y: 543
+                  angulo_graus_x100: -9350
+                  rotulo: ''
             id: Yq48foHJzKZDVu
             label: '6'
           - uid: owafIIUjvImP4Z
             rotulo: '7'
-            circulo:
-              x: 1018
-              y: 841
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 994 1013 C 984.0 779.0, 974.0 545.0, 964 311
+                caixa_delimitadora:
+                  x: 979
+                  y: 662
+                  comprimento: 30
+                  largura: 702
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 994
+                  y: 1013
+                  angulo_graus_x100: -9245
+                  rotulo: '7'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 964
+                  y: 311
+                  angulo_graus_x100: -9245
+                  rotulo: ''
             id: owafIIUjvImP4Z
             label: '7'
           - uid: yzAcZM8kaqrNkN
             rotulo: '8'
-            circulo:
-              x: 1118
-              y: 780
-              raio: 32
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1094 975 C 1056.7 744.0, 1019.3 513.0, 982 282
+                caixa_delimitadora:
+                  x: 1038
+                  y: 628
+                  comprimento: 112
+                  largura: 693
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1094
+                  y: 975
+                  angulo_graus_x100: -9918
+                  rotulo: '8'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 982
+                  y: 282
+                  angulo_graus_x100: -9918
+                  rotulo: ''
             id: yzAcZM8kaqrNkN
             label: '8'
-          - uid: f16nTnXEfaHSdY
-            rotulo: '9'
-            circulo:
-              x: 1105
-              y: 469
-              raio: 32
-            id: f16nTnXEfaHSdY
-            label: '9'
-          - uid: TGRnfHBbXNWVVn
-            rotulo: '10'
-            circulo:
-              x: 1202
-              y: 561
-              raio: 38
-            id: TGRnfHBbXNWVVn
-            label: '10'
           - uid: c1dINu3rR8K7jk
             rotulo: '11'
-            circulo:
-              x: 1275
-              y: 460
-              raio: 40
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1332 921 C 1254.7 730.0, 1177.3 539.0, 1100 348
+                caixa_delimitadora:
+                  x: 1216
+                  y: 634
+                  comprimento: 232
+                  largura: 573
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1332
+                  y: 921
+                  angulo_graus_x100: -11204
+                  rotulo: '10'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 1100
+                  y: 348
+                  angulo_graus_x100: -11204
+                  rotulo: ''
             id: c1dINu3rR8K7jk
             label: '11'
+          - uid: 4tWODCuelsHBnb
+            rotulo: '10'
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1181 984 C 1178.0 904.7, 1177.8 803.9, 1172 746 C 1168.6
+                  712.5, 1163.3 693.3, 1159 667
+                caixa_delimitadora:
+                  x: 1170
+                  y: 826
+                  comprimento: 22
+                  largura: 317
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1181
+                  y: 984
+                  angulo_graus_x100: -9217
+                  rotulo: '9'
+                  raio: 24
+            id: 4tWODCuelsHBnb
+            label: '10'
+          - uid: 8LhCNLbkprWE9p
+            rotulo: '10'
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1159 667 C 1140.3 586.0, 1121.7 505.0, 1103 424
+                caixa_delimitadora:
+                  x: 1131
+                  y: 546
+                  comprimento: 56
+                  largura: 243
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1103
+                  y: 424
+                  angulo_graus_x100: -10298
+                  rotulo: b
+            id: 8LhCNLbkprWE9p
+            label: '10'
+          - uid: nkVa8EAIQWaS2z
+            rotulo: ''
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1159 667 C 1111.3 551.7, 1063.7 436.3, 1016 321
+                caixa_delimitadora:
+                  x: 1088
+                  y: 494
+                  comprimento: 143
+                  largura: 346
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1016
+                  y: 321
+                  angulo_graus_x100: -11246
+                  rotulo: a
+            cor: '#FFD600'
+            id: nkVa8EAIQWaS2z
+            label: ''
           referencias:
           - alvo_uid: R0GPhMOwhWWlmu
             pontos_uids:
@@ -4333,20 +5730,6 @@ picos:
             setor: Setor Tsunami
             ids:
             - yzAcZM8kaqrNkN
-          - alvo_uid: BHODbbNGs7mdK7
-            pontos_uids:
-            - f16nTnXEfaHSdY
-            escalada: Vertigem
-            setor: Setor Tsunami
-            ids:
-            - f16nTnXEfaHSdY
-          - alvo_uid: rhwHh7GwjHIqn4
-            pontos_uids:
-            - TGRnfHBbXNWVVn
-            escalada: Aquaman
-            setor: Setor Tsunami
-            ids:
-            - TGRnfHBbXNWVVn
           - alvo_uid: ZLfsPfvpHQQHjm
             pontos_uids:
             - c1dINu3rR8K7jk
@@ -4354,64 +5737,208 @@ picos:
             setor: Setor Tsunami
             ids:
             - c1dINu3rR8K7jk
-        - caminho_imagem_mapa: imagens/setor_tsunami_p1_i0.webp
-          largura_mapa: 1571
-          altura_mapa: 655
+          - alvo_uid: BHODbbNGs7mdK7
+            pontos_uids:
+            - 4tWODCuelsHBnb
+            - nkVa8EAIQWaS2z
+            escalada: Vertigem
+            setor: Setor Tsunami
+            ids:
+            - 4tWODCuelsHBnb
+            - nkVa8EAIQWaS2z
+          - alvo_uid: rhwHh7GwjHIqn4
+            pontos_uids:
+            - 4tWODCuelsHBnb
+            - 8LhCNLbkprWE9p
+            escalada: Aquaman
+            setor: Setor Tsunami
+            ids:
+            - 4tWODCuelsHBnb
+            - 8LhCNLbkprWE9p
+        - caminho_imagem_mapa: imagens/mapa_tsunami_1.webp
+          largura_mapa: 1632
+          altura_mapa: 736
           pontos_de_interesse:
           - uid: OlwV3BP3znha2n
             rotulo: '1'
-            circulo:
-              x: 475
-              y: 569
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 525 619 C 540.3 452.3, 555.7 285.7, 571 119
+                caixa_delimitadora:
+                  x: 548
+                  y: 369
+                  comprimento: 46
+                  largura: 500
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 525
+                  y: 619
+                  angulo_graus_x100: -8474
+                  rotulo: '1'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 571
+                  y: 119
+                  angulo_graus_x100: -8474
+                  rotulo: ''
             id: OlwV3BP3znha2n
             label: '1'
           - uid: 5Rf8FI6tjdmNS3
             rotulo: '2'
-            circulo:
-              x: 528
-              y: 624
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 559 636 C 582.0 469.3, 605.0 302.7, 628 136
+                caixa_delimitadora:
+                  x: 594
+                  y: 386
+                  comprimento: 69
+                  largura: 500
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 559
+                  y: 636
+                  angulo_graus_x100: -8214
+                  rotulo: '2'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 628
+                  y: 136
+                  angulo_graus_x100: -8214
+                  rotulo: ''
             id: 5Rf8FI6tjdmNS3
             label: '2'
           - uid: 9BkR3QWdHxevmA
             rotulo: '3'
-            circulo:
-              x: 606
-              y: 584
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 596 646 C 621.0 480.0, 646.0 314.0, 671 148
+                caixa_delimitadora:
+                  x: 634
+                  y: 397
+                  comprimento: 75
+                  largura: 498
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 596
+                  y: 646
+                  angulo_graus_x100: -8144
+                  rotulo: '3'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 671
+                  y: 148
+                  angulo_graus_x100: -8144
+                  rotulo: ''
             id: 9BkR3QWdHxevmA
             label: '3'
           - uid: oW5AGgj2rhXEtT
             rotulo: '4'
-            circulo:
-              x: 751
-              y: 608
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 816 647 C 820.3 500.7, 824.7 354.3, 829 208
+                caixa_delimitadora:
+                  x: 822
+                  y: 428
+                  comprimento: 13
+                  largura: 439
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 816
+                  y: 647
+                  angulo_graus_x100: -8830
+                  rotulo: '4'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 829
+                  y: 208
+                  angulo_graus_x100: -8830
+                  rotulo: ''
             id: oW5AGgj2rhXEtT
             label: '4'
           - uid: YMMamDIKwNcDlE
             rotulo: '5'
-            circulo:
-              x: 864
-              y: 608
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 861 663 C 859.3 484.0, 857.7 305.0, 856 126
+                caixa_delimitadora:
+                  x: 858
+                  y: 394
+                  comprimento: 5
+                  largura: 537
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 861
+                  y: 663
+                  angulo_graus_x100: -9053
+                  rotulo: '5'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 856
+                  y: 126
+                  angulo_graus_x100: -9053
+                  rotulo: ''
             id: YMMamDIKwNcDlE
             label: '5'
           - uid: VhWuEZJJm5ve8I
             rotulo: '6'
-            circulo:
-              x: 937
-              y: 608
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 931 663 C 923.3 481.3, 915.7 299.7, 908 118
+                caixa_delimitadora:
+                  x: 920
+                  y: 390
+                  comprimento: 23
+                  largura: 545
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 931
+                  y: 663
+                  angulo_graus_x100: -9242
+                  rotulo: '6'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 908
+                  y: 118
+                  angulo_graus_x100: -9242
+                  rotulo: ''
             id: VhWuEZJJm5ve8I
             label: '6'
           - uid: Td2UUbxGSoxIsJ
             rotulo: '7'
-            circulo:
-              x: 996
-              y: 582
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 988 663 C 982.3 459.0, 976.7 255.0, 971 51
+                caixa_delimitadora:
+                  x: 980
+                  y: 357
+                  comprimento: 17
+                  largura: 612
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 988
+                  y: 663
+                  angulo_graus_x100: -9159
+                  rotulo: '7'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 971
+                  y: 51
+                  angulo_graus_x100: -9159
+                  rotulo: ''
             id: Td2UUbxGSoxIsJ
             label: '7'
           referencias:
@@ -4572,32 +6099,86 @@ picos:
             - Joel Negreiros
             - Matheus Procópio
         mapas:
-        - caminho_imagem_mapa: imagens/setor_mare_baixa_p0_i0.webp
-          largura_mapa: 1617
-          altura_mapa: 782
+        - caminho_imagem_mapa: imagens/mapa_mare_baixa_0.webp
+          largura_mapa: 1959
+          altura_mapa: 884
           pontos_de_interesse:
           - uid: EDOWzkwBV6Nhu4
             rotulo: '1'
-            circulo:
-              x: 695
-              y: 545
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 876 679 C 882.0 602.0, 888.0 525.0, 894 448
+                caixa_delimitadora:
+                  x: 885
+                  y: 564
+                  comprimento: 18
+                  largura: 231
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 876
+                  y: 679
+                  angulo_graus_x100: -8554
+                  rotulo: '1'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 894
+                  y: 448
+                  angulo_graus_x100: -8554
+                  rotulo: ''
             id: EDOWzkwBV6Nhu4
             label: '1'
           - uid: WRQlOIKY3Zk89Z
             rotulo: '2'
-            circulo:
-              x: 781
-              y: 593
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 979 740 C 986.0 597.0, 993.0 454.0, 1000 311
+                caixa_delimitadora:
+                  x: 990
+                  y: 526
+                  comprimento: 21
+                  largura: 429
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 979
+                  y: 740
+                  angulo_graus_x100: -8720
+                  rotulo: '2'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 1000
+                  y: 311
+                  angulo_graus_x100: -8720
+                  rotulo: ''
             id: WRQlOIKY3Zk89Z
             label: '2'
           - uid: PvDxMyD9haZ4QP
             rotulo: '3'
-            circulo:
-              x: 897
-              y: 569
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 1022 740 C 1031.3 597.3, 1040.7 454.7, 1050 312
+                caixa_delimitadora:
+                  x: 1036
+                  y: 526
+                  comprimento: 28
+                  largura: 428
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 1022
+                  y: 740
+                  angulo_graus_x100: -8626
+                  rotulo: '3'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 1050
+                  y: 312
+                  angulo_graus_x100: -8626
+                  rotulo: ''
             id: PvDxMyD9haZ4QP
             label: '3'
           referencias:
@@ -4622,56 +6203,164 @@ picos:
             setor: Setor Maré Baixa
             ids:
             - PvDxMyD9haZ4QP
-        - caminho_imagem_mapa: imagens/setor_mare_baixa_p1_i0.webp
-          largura_mapa: 1633
-          altura_mapa: 737
+        - caminho_imagem_mapa: imagens/mapa_mare_baixa_1.webp
+          largura_mapa: 1632
+          altura_mapa: 736
           pontos_de_interesse:
           - uid: TASI8DT5wdKbZQ
             rotulo: '1'
-            circulo:
-              x: 411
-              y: 556
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 430 565 C 437.0 500.7, 444.0 436.3, 451 372
+                caixa_delimitadora:
+                  x: 440
+                  y: 468
+                  comprimento: 21
+                  largura: 193
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 430
+                  y: 565
+                  angulo_graus_x100: -8379
+                  rotulo: '1'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 451
+                  y: 372
+                  angulo_graus_x100: -8379
+                  rotulo: ''
             id: TASI8DT5wdKbZQ
             label: '1'
           - uid: 0WdEC7VPQdJIqp
             rotulo: '2'
-            circulo:
-              x: 471
-              y: 572
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 483 580 C 490.0 509.3, 497.0 438.7, 504 368
+                caixa_delimitadora:
+                  x: 494
+                  y: 474
+                  comprimento: 21
+                  largura: 212
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 483
+                  y: 580
+                  angulo_graus_x100: -8434
+                  rotulo: '2'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 504
+                  y: 368
+                  angulo_graus_x100: -8434
+                  rotulo: ''
             id: 0WdEC7VPQdJIqp
             label: '2'
           - uid: 4HTkUto9s5OY9B
             rotulo: '3'
-            circulo:
-              x: 591
-              y: 556
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 605 580 C 616.0 509.3, 627.0 438.7, 638 368
+                caixa_delimitadora:
+                  x: 622
+                  y: 474
+                  comprimento: 33
+                  largura: 212
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 605
+                  y: 580
+                  angulo_graus_x100: -8115
+                  rotulo: '3'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 638
+                  y: 368
+                  angulo_graus_x100: -8115
+                  rotulo: ''
             id: 4HTkUto9s5OY9B
             label: '3'
           - uid: MQYXUKVrtBfLQV
             rotulo: '4'
-            circulo:
-              x: 647
-              y: 556
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 661 573 C 668.3 491.7, 675.7 410.3, 683 329
+                caixa_delimitadora:
+                  x: 672
+                  y: 451
+                  comprimento: 22
+                  largura: 244
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 661
+                  y: 573
+                  angulo_graus_x100: -8485
+                  rotulo: '4'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 683
+                  y: 329
+                  angulo_graus_x100: -8485
+                  rotulo: ''
             id: MQYXUKVrtBfLQV
             label: '4'
           - uid: Pwga4fUDNzHJIs
             rotulo: '5'
-            circulo:
-              x: 824
-              y: 531
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 847 539 C 849.0 453.3, 851.0 367.7, 853 282
+                caixa_delimitadora:
+                  x: 850
+                  y: 410
+                  comprimento: 6
+                  largura: 257
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 847
+                  y: 539
+                  angulo_graus_x100: -8866
+                  rotulo: '5'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 853
+                  y: 282
+                  angulo_graus_x100: -8866
+                  rotulo: ''
             id: Pwga4fUDNzHJIs
             label: '5'
           - uid: SJmxG58KjjYxAi
             rotulo: '6'
-            circulo:
-              x: 937
-              y: 518
-              raio: 26
+            linha:
+              estilo: TRACEJADO
+              espessura: 5
+              compilado:
+                caminho_svg: M 911 517 C 916.3 438.7, 921.7 360.3, 927 282
+                caixa_delimitadora:
+                  x: 919
+                  y: 400
+                  comprimento: 16
+                  largura: 235
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 911
+                  y: 517
+                  angulo_graus_x100: -8611
+                  rotulo: '6'
+                  raio: 20
+                - tipo: TOP_PARADA
+                  x: 927
+                  y: 282
+                  angulo_graus_x100: -8611
+                  rotulo: ''
             id: SJmxG58KjjYxAi
             label: '6'
           referencias:
@@ -4813,24 +6502,60 @@ picos:
             conquistadores:
             - Joel Negreiros
         mapas:
-        - caminho_imagem_mapa: imagens/setor_ilhas_p0_i0.webp
-          largura_mapa: 1614
-          altura_mapa: 968
+        - caminho_imagem_mapa: imagens/mapa_ilhas_0.webp
+          largura_mapa: 1613
+          altura_mapa: 1210
           pontos_de_interesse:
           - uid: 3m1NonFZCJ3uMF
             rotulo: '1'
-            circulo:
-              x: 643
-              y: 485
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 654 733 C 674.0 554.3, 694.0 375.7, 714 197
+                caixa_delimitadora:
+                  x: 684
+                  y: 465
+                  comprimento: 60
+                  largura: 536
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 654
+                  y: 733
+                  angulo_graus_x100: -8361
+                  rotulo: '1'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 714
+                  y: 197
+                  angulo_graus_x100: -8361
+                  rotulo: ''
             id: 3m1NonFZCJ3uMF
             label: '1'
           - uid: kkDkcgg0MxHjN2
             rotulo: '2'
-            circulo:
-              x: 892
-              y: 500
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 919 734 C 904.3 554.7, 889.7 375.3, 875 196
+                caixa_delimitadora:
+                  x: 897
+                  y: 465
+                  comprimento: 44
+                  largura: 538
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 919
+                  y: 734
+                  angulo_graus_x100: -9468
+                  rotulo: '2'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 875
+                  y: 196
+                  angulo_graus_x100: -9468
+                  rotulo: ''
             id: kkDkcgg0MxHjN2
             label: '2'
           referencias:
@@ -4848,40 +6573,114 @@ picos:
             setor: Setor Ilhas
             ids:
             - kkDkcgg0MxHjN2
-        - caminho_imagem_mapa: imagens/setor_ilhas_p1_i0.webp
-          largura_mapa: 1614
-          altura_mapa: 850
+        - caminho_imagem_mapa: imagens/mapa_ilhas_1.webp
+          largura_mapa: 1613
+          altura_mapa: 1210
           pontos_de_interesse:
           - uid: lv7I9abtoBNXGr
             rotulo: '1'
-            circulo:
-              x: 532
-              y: 586
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 589 899 C 568.7 713.7, 548.3 528.3, 528 343
+                caixa_delimitadora:
+                  x: 558
+                  y: 621
+                  comprimento: 61
+                  largura: 556
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 589
+                  y: 899
+                  angulo_graus_x100: -9626
+                  rotulo: '1'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 528
+                  y: 343
+                  angulo_graus_x100: -9626
+                  rotulo: ''
             id: lv7I9abtoBNXGr
             label: '1'
           - uid: ofVOHO35sIZc2P
             rotulo: '2'
-            circulo:
-              x: 731
-              y: 692
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 795 1037 C 767.0 805.3, 739.0 573.7, 711 342
+                caixa_delimitadora:
+                  x: 753
+                  y: 690
+                  comprimento: 84
+                  largura: 695
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 795
+                  y: 1037
+                  angulo_graus_x100: -9689
+                  rotulo: '2'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 711
+                  y: 342
+                  angulo_graus_x100: -9689
+                  rotulo: ''
             id: ofVOHO35sIZc2P
             label: '2'
           - uid: GhnwA9lyGBCSbS
             rotulo: '3'
-            circulo:
-              x: 848
-              y: 671
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 887 1144 C 882.3 865.0, 877.7 586.0, 873 307
+                caixa_delimitadora:
+                  x: 880
+                  y: 726
+                  comprimento: 14
+                  largura: 837
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 887
+                  y: 1144
+                  angulo_graus_x100: -9096
+                  rotulo: '3'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 873
+                  y: 307
+                  angulo_graus_x100: -9096
+                  rotulo: ''
             id: GhnwA9lyGBCSbS
             label: '3'
           - uid: LQs1SmyoddgHd0
             rotulo: '4'
-            circulo:
-              x: 964
-              y: 638
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 945 1168 C 968.3 1055.7, 989.9 910.3, 1015 831 C 1029.4
+                  785.5, 1058.6 767.9, 1060 727 C 1062.0 670.1, 1010.4 589.0, 987
+                  520 C 963.8 451.6, 942.3 383.3, 920 315
+                caixa_delimitadora:
+                  x: 990
+                  y: 742
+                  comprimento: 140
+                  largura: 853
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 945
+                  y: 1168
+                  angulo_graus_x100: -7827
+                  rotulo: '4'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 920
+                  y: 315
+                  angulo_graus_x100: -10810
+                  rotulo: ''
             id: LQs1SmyoddgHd0
             label: '4'
           referencias:
@@ -4913,16 +6712,34 @@ picos:
             setor: Setor Ilhas
             ids:
             - LQs1SmyoddgHd0
-        - caminho_imagem_mapa: imagens/setor_ilhas_p2_i0.webp
-          largura_mapa: 1979
-          altura_mapa: 986
+        - caminho_imagem_mapa: imagens/mapa_ilhas_2.webp
+          largura_mapa: 2016
+          altura_mapa: 1512
           pontos_de_interesse:
           - uid: BQ28TtEW21ZZHi
             rotulo: '1'
-            circulo:
-              x: 882
-              y: 828
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 8
+              compilado:
+                caminho_svg: M 922 1187 C 933.0 907.0, 944.0 627.0, 955 347
+                caixa_delimitadora:
+                  x: 938
+                  y: 767
+                  comprimento: 33
+                  largura: 840
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 922
+                  y: 1187
+                  angulo_graus_x100: -8775
+                  rotulo: '1'
+                  raio: 30
+                - tipo: TOP_PARADA
+                  x: 955
+                  y: 347
+                  angulo_graus_x100: -8775
+                  rotulo: ''
             id: BQ28TtEW21ZZHi
             label: '1'
           referencias:
@@ -4933,16 +6750,34 @@ picos:
             setor: Setor Ilhas
             ids:
             - BQ28TtEW21ZZHi
-        - caminho_imagem_mapa: imagens/setor_ilhas_p3_i0.webp
-          largura_mapa: 1609
-          altura_mapa: 1134
+        - caminho_imagem_mapa: imagens/mapa_ilhas_3.webp
+          largura_mapa: 1613
+          altura_mapa: 1210
           pontos_de_interesse:
           - uid: DSRknkNnlZvHL5
             rotulo: '1'
-            circulo:
-              x: 949
-              y: 970
-              raio: 28
+            linha:
+              estilo: TRACEJADO
+              espessura: 6
+              compilado:
+                caminho_svg: M 997 1129 C 964.3 778.3, 931.7 427.7, 899 77
+                caixa_delimitadora:
+                  x: 948
+                  y: 603
+                  comprimento: 98
+                  largura: 1052
+                marcadores:
+                - tipo: CIRCULO_IDENTIFICADOR
+                  x: 997
+                  y: 1129
+                  angulo_graus_x100: -9532
+                  rotulo: '1'
+                  raio: 24
+                - tipo: TOP_PARADA
+                  x: 899
+                  y: 77
+                  angulo_graus_x100: -9532
+                  rotulo: ''
             id: DSRknkNnlZvHL5
             label: '1'
           referencias:

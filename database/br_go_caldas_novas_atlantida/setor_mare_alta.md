@@ -163,46 +163,100 @@ escaladas:
     - Jorge
     - Vitor Negreiros
 mapas:
-- caminho_imagem_mapa: imagens/setor_mare_alta_p0_i0.webp
-  largura_mapa: 1614
-  altura_mapa: 896
+- caminho_imagem_mapa: imagens/mapa_mare_alta_0.webp
+  largura_mapa: 1613
+  altura_mapa: 1210
   pontos_de_interesse:
   - uid: BHxa9RZdovTc1p
     rotulo: '1'
-    circulo:
-      x: 416
-      y: 691
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 314
+          y: 957
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 24
+        - x: 561
+          y: 133
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: sWaMh4qZDGNFvj
     rotulo: '2'
-    circulo:
-      x: 564
-      y: 748
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 485
+          y: 953
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 24
+        - x: 664
+          y: 249
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: xMZjp88oKOtcYm
     rotulo: '3'
-    circulo:
-      x: 756
-      y: 650
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 788
+          y: 822
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '3'
+          raio: 24
+        - x: 851
+          y: 381
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: 5VwCSvBEcd1ocv
     rotulo: '4'
-    circulo:
-      x: 965
-      y: 570
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 911
+          y: 868
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '4'
+          raio: 24
+        - x: 961
+          y: 152
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: 5PNUXM6oMq0iXL
     rotulo: '5'
-    circulo:
-      x: 1400
-      y: 502
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1400
+          y: 783
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '5'
+          raio: 24
+        - x: 1263
+          y: 153
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: Sa0sjfcywgSQTI
     rotulo: '6'
-    circulo:
-      x: 1538
-      y: 415
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1562
+          y: 736
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '6'
+          raio: 24
+        - x: 1333
+          y: 151
+          tipo: TOP_PARADA
+      espessura: 6
   referencias:
   - alvo_uid: YEfj4iGx8DO5YJ
     pontos_uids:
@@ -222,22 +276,40 @@ mapas:
   - alvo_uid: mmWuz1BIzkButf
     pontos_uids:
     - Sa0sjfcywgSQTI
-- caminho_imagem_mapa: imagens/setor_mare_alta_p1_i0.webp
+- caminho_imagem_mapa: imagens/mapa_mare_alta_1.webp
   largura_mapa: 1613
-  altura_mapa: 1053
+  altura_mapa: 1210
   pontos_de_interesse:
   - uid: hxZmhVqqSQY1ge
     rotulo: '1'
-    circulo:
-      x: 689
-      y: 688
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 585
+          y: 1015
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 24
+        - x: 793
+          y: 155
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: guhtP8icDIHMXR
     rotulo: '2'
-    circulo:
-      x: 820
-      y: 715
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 729
+          y: 1053
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 24
+        - x: 879
+          y: 258
+          tipo: TOP_PARADA
+      espessura: 6
   referencias:
   - alvo_uid: nCf5aAZziSIPHV
     pontos_uids:
@@ -245,52 +317,115 @@ mapas:
   - alvo_uid: a9PeoCm53DlV2R
     pontos_uids:
     - guhtP8icDIHMXR
-- caminho_imagem_mapa: imagens/setor_mare_alta_p2_i0.webp
-  largura_mapa: 1479
-  altura_mapa: 815
+- caminho_imagem_mapa: imagens/mapa_mare_alta_2.webp
+  largura_mapa: 1613
+  altura_mapa: 1210
   pontos_de_interesse:
   - uid: 2SOG5ld4mQ09sP
     rotulo: '1'
-    circulo:
-      x: 262
-      y: 671
-      raio: 30
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 402
+          y: 1088
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 24
+        - x: 476
+          y: 470
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: b6cwtGJ7I8kTyO
     rotulo: '2'
-    circulo:
-      x: 335
-      y: 670
-      raio: 30
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 483
+          y: 1064
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 24
+        - x: 535
+          y: 476
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: 1N9dkAwLSUekgD
     rotulo: '3'
-    circulo:
-      x: 485
-      y: 652
-      raio: 30
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 646
+          y: 987
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '3'
+          raio: 24
+        - x: 669
+          y: 400
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: 08hcqjPEib8ouV
     rotulo: '4'
-    circulo:
-      x: 605
-      y: 651
-      raio: 30
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 763
+          y: 957
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '4'
+          raio: 24
+        - x: 773
+          y: 338
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: ODg3qDhzDRnaY8
     rotulo: '5'
-    circulo:
-      x: 702
-      y: 628
-      raio: 30
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 864
+          y: 940
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '5'
+          raio: 24
+        - x: 836
+          y: 321
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: 1zOuImDBiDSiqF
     rotulo: '6'
-    circulo:
-      x: 779
-      y: 627
-      raio: 30
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 947
+          y: 957
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '6'
+          raio: 24
+        - x: 928
+          y: 303
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: YgnutSQk3N81Ie
     rotulo: '7'
-    circulo:
-      x: 900
-      y: 600
-      raio: 30
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1068
+          y: 957
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '7'
+          raio: 24
+        - x: 1043
+          y: 304
+          tipo: TOP_PARADA
+      espessura: 6
   referencias:
   - alvo_uid: byiJ0xiBAdS0w4
     pontos_uids:

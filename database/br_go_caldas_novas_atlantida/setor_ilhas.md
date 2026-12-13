@@ -91,22 +91,40 @@ escaladas:
     conquistadores:
     - Joel Negreiros
 mapas:
-- caminho_imagem_mapa: imagens/setor_ilhas_p0_i0.webp
-  largura_mapa: 1614
-  altura_mapa: 968
+- caminho_imagem_mapa: imagens/mapa_ilhas_0.webp
+  largura_mapa: 1613
+  altura_mapa: 1210
   pontos_de_interesse:
   - uid: 3m1NonFZCJ3uMF
     rotulo: '1'
-    circulo:
-      x: 643
-      y: 485
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 654
+          y: 733
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 24
+        - x: 714
+          y: 197
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: kkDkcgg0MxHjN2
     rotulo: '2'
-    circulo:
-      x: 892
-      y: 500
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 919
+          y: 734
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 24
+        - x: 875
+          y: 196
+          tipo: TOP_PARADA
+      espessura: 6
   referencias:
   - alvo_uid: ra4HDjKk7Oepd1
     pontos_uids:
@@ -114,34 +132,79 @@ mapas:
   - alvo_uid: 5YjU4IbKDcVW8h
     pontos_uids:
     - kkDkcgg0MxHjN2
-- caminho_imagem_mapa: imagens/setor_ilhas_p1_i0.webp
-  largura_mapa: 1614
-  altura_mapa: 850
+- caminho_imagem_mapa: imagens/mapa_ilhas_1.webp
+  largura_mapa: 1613
+  altura_mapa: 1210
   pontos_de_interesse:
   - uid: lv7I9abtoBNXGr
     rotulo: '1'
-    circulo:
-      x: 532
-      y: 586
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 589
+          y: 899
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 24
+        - x: 528
+          y: 343
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: ofVOHO35sIZc2P
     rotulo: '2'
-    circulo:
-      x: 731
-      y: 692
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 795
+          y: 1037
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 24
+        - x: 711
+          y: 342
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: GhnwA9lyGBCSbS
     rotulo: '3'
-    circulo:
-      x: 848
-      y: 671
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 887
+          y: 1144
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '3'
+          raio: 24
+        - x: 873
+          y: 307
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: LQs1SmyoddgHd0
     rotulo: '4'
-    circulo:
-      x: 964
-      y: 638
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 945
+          y: 1168
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '4'
+          raio: 24
+        - x: 1015
+          y: 831
+          tipo: PASSAGEM
+        - x: 1060
+          y: 727
+          tipo: PASSAGEM
+        - x: 987
+          y: 520
+          tipo: PASSAGEM
+        - x: 920
+          y: 315
+          tipo: TOP_PARADA
+      espessura: 6
   referencias:
   - alvo_uid: fK6yVnPlyD8Lwp
     pontos_uids:
@@ -155,30 +218,48 @@ mapas:
   - alvo_uid: GlX0EAdDcjH3TT
     pontos_uids:
     - LQs1SmyoddgHd0
-- caminho_imagem_mapa: imagens/setor_ilhas_p2_i0.webp
-  largura_mapa: 1979
-  altura_mapa: 986
+- caminho_imagem_mapa: imagens/mapa_ilhas_2.webp
+  largura_mapa: 2016
+  altura_mapa: 1512
   pontos_de_interesse:
   - uid: BQ28TtEW21ZZHi
     rotulo: '1'
-    circulo:
-      x: 882
-      y: 828
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 922
+          y: 1187
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 30
+        - x: 955
+          y: 347
+          tipo: TOP_PARADA
+      espessura: 8
   referencias:
   - alvo_uid: 09JOnrAC9uBk0a
     pontos_uids:
     - BQ28TtEW21ZZHi
-- caminho_imagem_mapa: imagens/setor_ilhas_p3_i0.webp
-  largura_mapa: 1609
-  altura_mapa: 1134
+- caminho_imagem_mapa: imagens/mapa_ilhas_3.webp
+  largura_mapa: 1613
+  altura_mapa: 1210
   pontos_de_interesse:
   - uid: DSRknkNnlZvHL5
     rotulo: '1'
-    circulo:
-      x: 949
-      y: 970
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 997
+          y: 1129
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 24
+        - x: 899
+          y: 77
+          tipo: TOP_PARADA
+      espessura: 6
   referencias:
   - alvo_uid: tBnHmtVj93qot5
     pontos_uids:

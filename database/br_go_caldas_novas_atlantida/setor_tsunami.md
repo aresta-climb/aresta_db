@@ -211,76 +211,193 @@ escaladas:
     - Jorge Lima
     - Wlisses Souza
 mapas:
-- caminho_imagem_mapa: imagens/setor_tsunami_p0_i0.webp
-  largura_mapa: 1607
-  altura_mapa: 927
+- caminho_imagem_mapa: imagens/mapa_tsunami_0.webp
+  largura_mapa: 1613
+  altura_mapa: 1210
   pontos_de_interesse:
   - uid: MyEYvz5zPGySz1
     rotulo: '1'
-    circulo:
-      x: 665
-      y: 817
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 623
+          y: 1065
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 24
+        - x: 723
+          y: 239
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: Dj8xiVfQGEXqHl
     rotulo: '2'
-    circulo:
-      x: 728
-      y: 804
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 700
+          y: 1051
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 24
+        - x: 725
+          y: 484
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: TM7GsMmpJDV5hW
     rotulo: '3'
-    circulo:
-      x: 803
-      y: 852
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 778
+          y: 1035
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '3'
+          raio: 24
+        - x: 753
+          y: 508
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: mlKktzd8ee24Xm
     rotulo: '4'
-    circulo:
-      x: 860
-      y: 807
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 832
+          y: 1012
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '4'
+          raio: 24
+        - x: 840
+          y: 517
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: aKr90RxiWjVFyV
     rotulo: '5'
-    circulo:
-      x: 917
-      y: 877
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 897
+          y: 1035
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '5'
+          raio: 24
+        - x: 874
+          y: 530
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: Yq48foHJzKZDVu
     rotulo: '6'
-    circulo:
-      x: 967
-      y: 889
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 951
+          y: 1033
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '6'
+          raio: 24
+        - x: 921
+          y: 543
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: owafIIUjvImP4Z
     rotulo: '7'
-    circulo:
-      x: 1018
-      y: 841
-      raio: 32
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 994
+          y: 1013
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '7'
+          raio: 24
+        - x: 964
+          y: 311
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: yzAcZM8kaqrNkN
     rotulo: '8'
-    circulo:
-      x: 1118
-      y: 780
-      raio: 32
-  - uid: f16nTnXEfaHSdY
-    rotulo: '9'
-    circulo:
-      x: 1105
-      y: 469
-      raio: 32
-  - uid: TGRnfHBbXNWVVn
-    rotulo: '10'
-    circulo:
-      x: 1202
-      y: 561
-      raio: 38
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1094
+          y: 975
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '8'
+          raio: 24
+        - x: 982
+          y: 282
+          tipo: TOP_PARADA
+      espessura: 6
   - uid: c1dINu3rR8K7jk
     rotulo: '11'
-    circulo:
-      x: 1275
-      y: 460
-      raio: 40
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1332
+          y: 921
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '10'
+          raio: 24
+        - x: 1100
+          y: 348
+          tipo: TOP_PARADA
+      espessura: 6
+  - uid: 4tWODCuelsHBnb
+    rotulo: '10'
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1181
+          y: 984
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '9'
+          raio: 24
+        - x: 1172
+          y: 746
+          tipo: PASSAGEM
+        - x: 1159
+          y: 667
+          tipo: PASSAGEM
+          rotulo: ''
+      espessura: 6
+  - uid: 8LhCNLbkprWE9p
+    rotulo: '10'
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1159
+          y: 667
+          tipo: PASSAGEM
+          rotulo: ''
+        - x: 1103
+          y: 424
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: b
+      espessura: 6
+  - uid: nkVa8EAIQWaS2z
+    rotulo: ''
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 1159
+          y: 667
+        - x: 1016
+          y: 321
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: a
+      espessura: 6
+    cor: '#FFD600'
   referencias:
   - alvo_uid: R0GPhMOwhWWlmu
     pontos_uids:
@@ -306,61 +423,126 @@ mapas:
   - alvo_uid: iDqeGF2HjTiXth
     pontos_uids:
     - yzAcZM8kaqrNkN
-  - alvo_uid: BHODbbNGs7mdK7
-    pontos_uids:
-    - f16nTnXEfaHSdY
-  - alvo_uid: rhwHh7GwjHIqn4
-    pontos_uids:
-    - TGRnfHBbXNWVVn
   - alvo_uid: ZLfsPfvpHQQHjm
     pontos_uids:
     - c1dINu3rR8K7jk
-- caminho_imagem_mapa: imagens/setor_tsunami_p1_i0.webp
-  largura_mapa: 1571
-  altura_mapa: 655
+  - alvo_uid: BHODbbNGs7mdK7
+    pontos_uids:
+    - 4tWODCuelsHBnb
+    - nkVa8EAIQWaS2z
+  - alvo_uid: rhwHh7GwjHIqn4
+    pontos_uids:
+    - 4tWODCuelsHBnb
+    - 8LhCNLbkprWE9p
+- caminho_imagem_mapa: imagens/mapa_tsunami_1.webp
+  largura_mapa: 1632
+  altura_mapa: 736
   pontos_de_interesse:
   - uid: OlwV3BP3znha2n
     rotulo: '1'
-    circulo:
-      x: 475
-      y: 569
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 525
+          y: 619
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 20
+        - x: 571
+          y: 119
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: 5Rf8FI6tjdmNS3
     rotulo: '2'
-    circulo:
-      x: 528
-      y: 624
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 559
+          y: 636
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 20
+        - x: 628
+          y: 136
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: 9BkR3QWdHxevmA
     rotulo: '3'
-    circulo:
-      x: 606
-      y: 584
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 596
+          y: 646
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '3'
+          raio: 20
+        - x: 671
+          y: 148
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: oW5AGgj2rhXEtT
     rotulo: '4'
-    circulo:
-      x: 751
-      y: 608
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 816
+          y: 647
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '4'
+          raio: 20
+        - x: 829
+          y: 208
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: YMMamDIKwNcDlE
     rotulo: '5'
-    circulo:
-      x: 864
-      y: 608
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 861
+          y: 663
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '5'
+          raio: 20
+        - x: 856
+          y: 126
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: VhWuEZJJm5ve8I
     rotulo: '6'
-    circulo:
-      x: 937
-      y: 608
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 931
+          y: 663
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '6'
+          raio: 20
+        - x: 908
+          y: 118
+          tipo: TOP_PARADA
+      espessura: 5
   - uid: Td2UUbxGSoxIsJ
     rotulo: '7'
-    circulo:
-      x: 996
-      y: 582
-      raio: 28
+    linha:
+      estilo: TRACEJADO
+      conteudo:
+        nos:
+        - x: 988
+          y: 663
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '7'
+          raio: 20
+        - x: 971
+          y: 51
+          tipo: TOP_PARADA
+      espessura: 5
   referencias:
   - alvo_uid: XgRh7IkROQh91j
     pontos_uids:
