@@ -1,4 +1,4 @@
-versao_catalogo: 88e55a8d74f45e6d
+versao_catalogo: ba2fa5464ded9759
 croquis:
 - id: br_go_caldas_novas_atlantida
   croqui_uid: nLi2reFD2tK41e
@@ -184,16 +184,16 @@ croquis:
     e à Usina Hidrelétrica Dr. Gravatá, inaugurada em 1914. Um croqui para escalar
     hoje e preservar conhecimento para quem vier depois.
   caminho_relativo: br_mg_betim_pedreira_dr_gravata/compilado.binarypb
-  checksum_sha256_croqui: e384f72eb4ce96679391fa087d345c84d4451b485e5466c69286c82a82fa58ae
+  checksum_sha256_croqui: 2825a0605b7c859bcd30a566e22011e8f3e82150b4dbfebab5629161fb6dbdb5
   checksum_sha256_thumbnail: 4e80464b26764e6d96408614ce015d40358956c95eedf4fa73e906bfcb258ebe
-  timestamp_update: '2026-12-12T17:45:55Z'
+  timestamp_update: '2026-12-13T14:43:09Z'
   precomputados:
     total_escaladas: 31
-    total_setores: 2
+    total_setores: 3
     total_grupos: 1
-    nota_qualidade: 6060
+    nota_qualidade: 5874
     total_esportivas: 31
-    tamanho_download_bytes: 3888413
+    tamanho_download_bytes: 3888509
   localizacao:
     latitude: -199732747
     longitude: -442163477
