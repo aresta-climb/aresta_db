@@ -42,6 +42,7 @@ class DefinicaoFerramentaMcp:
     manipulador: Callable[[dict[str, Any]], Any]
     requer_croqui: bool = True
     executar_na_thread_qt: bool = True
+    timeout_proxy_s: float = 30.0
 
 
 @dataclass
@@ -141,6 +142,7 @@ class ServidorMCP:
         manipulador: Callable[[dict[str, Any]], Any],
         requer_croqui: bool = True,
         executar_na_thread_qt: bool = True,
+        timeout_proxy_s: float = 30.0,
     ) -> None:
         """Registra uma ferramenta no catálogo MCP do servidor."""
         esquema_final = dict(esquema_entrada)
@@ -164,6 +166,7 @@ class ServidorMCP:
             manipulador=manipulador,
             requer_croqui=requer_croqui,
             executar_na_thread_qt=executar_na_thread_qt,
+            timeout_proxy_s=float(timeout_proxy_s),
         )
 
     def registrar_recurso(
@@ -266,7 +269,10 @@ class ServidorMCP:
 
             if ferramenta.requer_croqui:
                 resposta_roteamento = self._resolver_guarda_ou_roteamento_croqui(
-                    req_id, mensagem, argumentos
+                    req_id,
+                    mensagem,
+                    argumentos,
+                    timeout_proxy_s=ferramenta.timeout_proxy_s,
                 )
                 if resposta_roteamento is not None:
                     return resposta_roteamento
@@ -431,13 +437,14 @@ class ServidorMCP:
         url_http: str,
         mensagem: dict[str, Any],
         porta_destino: int,
+        timeout_s: float = 30.0,
     ) -> dict[str, Any]:
         """Encaminha a mensagem JSON-RPC via HTTP local sem usar processEvents fora da thread principal."""
         req_id = mensagem.get("id")
 
         def _executar_post() -> dict[str, Any]:
             try:
-                with httpx.Client(timeout=30.0) as client:
+                with httpx.Client(timeout=timeout_s) as client:
                     resp = client.post(url_http, json=mensagem)
                     dados: dict[str, Any] = resp.json()
                     return dados
@@ -478,6 +485,7 @@ class ServidorMCP:
         req_id: Any,
         mensagem: dict[str, Any],
         argumentos: dict[str, Any],
+        timeout_proxy_s: float = 30.0,
     ) -> dict[str, Any] | None:
         """
         Verifica a guarda defensiva 'Nenhum Croqui Aberto' e realiza roteamento proxy
@@ -497,6 +505,7 @@ class ServidorMCP:
                         sessao_remota.url_http,
                         mensagem,
                         porta_destino=sessao_remota.porta,
+                        timeout_s=timeout_proxy_s,
                     )
             return self._erro_ferramenta_mcp(
                 req_id,
@@ -517,6 +526,7 @@ class ServidorMCP:
                     unica.url_http,
                     mensagem,
                     porta_destino=unica.porta,
+                    timeout_s=timeout_proxy_s,
                 )
             return self._erro_ferramenta_mcp(
                 req_id,

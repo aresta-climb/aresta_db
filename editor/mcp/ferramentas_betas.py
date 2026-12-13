@@ -26,7 +26,11 @@ from coleta_de_betas.curadoria.dialogo_coletar_betas import (
 from coleta_de_betas.extratores.blog import eh_nome_escalada_placeholder
 from coleta_de_betas.extratores.coordenador_coleta import CoordenadorColetaParalela
 from coleta_de_betas.extratores.roteador_croqui import AlvoEscaladaRoteador
-from editor.controllers.croqui_controller import CroquiController
+from editor.controllers.croqui_controller import (
+    LIMIAR_APROVACAO_AUTO_BETA,
+    LIMIAR_REJEICAO_AUTO_BETA,
+    CroquiController,
+)
 from editor.mcp.ferramentas_comandos import _desserializar_json_se_aplicavel
 from editor.mcp.servidor import ServidorMCP
 from editor.models.croqui_model import CroquiModel
@@ -462,8 +466,7 @@ def registrar_ferramentas_betas(
         esc_pendentes, cands_pendentes = gerenciador._contar_pendentes_globais_na_thread_qt()
         return {
             "status": "ok",
-            "escaladas_atualizadas": resumo["escaladas_atualizadas"],
-            "candidatos_pontuados": resumo["candidatos_pontuados"],
+            **resumo,
             "total_escaladas_pendentes": esc_pendentes,
             "total_candidatos_pendentes": cands_pendentes,
         }
@@ -581,10 +584,13 @@ def registrar_ferramentas_betas(
     servidor.registrar_ferramenta(
         nome="aresta_pontuar_betas",
         descricao=(
-            "Promove candidatos avaliados de `betas_nao_scorados` para `betas_nao_revisados` "
-            "em um único `CmdMacro`, recebendo apenas `escalada_uid`, `url`, "
-            "`llm_confidence_score` (0..100) e `llm_reasoning` e preservando `midia` e `snippets` "
-            "diretamente da memória RAM."
+            "Avalia candidatos de `betas_nao_scorados` em um único `CmdMacro` recebendo "
+            "`escalada_uid`, `url`, `llm_confidence_score` (0..100) e `llm_reasoning`, "
+            "preservando `midia` e `snippets` da RAM e aplicando triagem automática nos "
+            f"limiares canônicos: `>= {LIMIAR_APROVACAO_AUTO_BETA}` (verde) aprova "
+            f"automaticamente em `Escalada.betas`; `{LIMIAR_REJEICAO_AUTO_BETA}..{LIMIAR_APROVACAO_AUTO_BETA - 1}` "
+            "(amarelo) envia para `betas_nao_revisados` para revisão humana; "
+            f"`< {LIMIAR_REJEICAO_AUTO_BETA}` (vermelho) rejeita automaticamente para `betas_rejeitados`."
         ),
         esquema_entrada={
             "type": "object",
@@ -610,7 +616,13 @@ def registrar_ferramentas_betas(
                                         },
                                         "llm_confidence_score": {
                                             "type": "integer",
-                                            "description": "Nota inteira de 0 a 100.",
+                                            "description": (
+                                                f"Nota inteira de 0 a 100: >= {LIMIAR_APROVACAO_AUTO_BETA} "
+                                                "aprova automaticamente, "
+                                                f"{LIMIAR_REJEICAO_AUTO_BETA}..{LIMIAR_APROVACAO_AUTO_BETA - 1} "
+                                                "envia para revisão humana (amarelo) e "
+                                                f"< {LIMIAR_REJEICAO_AUTO_BETA} rejeita automaticamente."
+                                            ),
                                         },
                                         "llm_reasoning": {
                                             "type": "string",

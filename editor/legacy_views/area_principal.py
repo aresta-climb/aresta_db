@@ -1527,11 +1527,8 @@ class JanelaPrincipal(QMainWindow):
             if hasattr(self, "dlg_fechamento") and self.dlg_fechamento:
                 self.dlg_fechamento.reject()
 
-    def publicar_croqui(self) -> None:
-        """Inicia o fluxo de publicação do croqui."""
-        if not self.workspace:
-            return
-
+    def _obter_publish_controller_mcp(self) -> Any:
+        """Instancia e mantém referência ao PublishController vinculado à janela para uso do MCP."""
         from editor.controllers.publish_controller import PublishController
 
         kwargs_extras: dict[str, Any] = {}
@@ -1540,7 +1537,7 @@ class JanelaPrincipal(QMainWindow):
         if self.servico_submissao is not None:
             kwargs_extras["servico_submissao"] = self.servico_submissao
 
-        self._publish_controller: PublishController = PublishController(
+        self._publish_controller = PublishController(
             workspace=self.workspace,
             auth=self.auth,
             historico=self.historico,
@@ -1548,7 +1545,13 @@ class JanelaPrincipal(QMainWindow):
             parent=self,
             **kwargs_extras,
         )
-        self._publish_controller.iniciar_publicacao()
+        return self._publish_controller
+
+    def publicar_croqui(self) -> None:
+        """Inicia o fluxo de publicação do croqui."""
+        if not self.workspace:
+            return
+        self._obter_publish_controller_mcp().iniciar_publicacao()
 
     def atualizar_estado_sincronizacao(self) -> None:
         """Controla a habilitação contextual do botão de sincronização remota."""
@@ -1910,6 +1913,7 @@ class JanelaPrincipal(QMainWindow):
             provedor_widget_alvo=self._obter_widget_alvo_mcp,
             provedor_selecao_atual=self._obter_selecao_mcp,
             callback_abrir_croqui=self._callback_abrir_croqui_mcp,
+            provedor_publish_controller=self._obter_publish_controller_mcp,
         )
 
     def _obter_widget_alvo_mcp(self, alvo: str) -> QWidget | None:

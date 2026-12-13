@@ -1737,7 +1737,32 @@ def test_croqui_controller_pontuar_betas_em_lote_preserva_snippets_ordena_e_falh
 
     assert undo_stack.count() == 0
 
-    # Execução válida parcial (2 de 3 candidatos), normalizando a URL e preservando snippets
+    # Execução válida cobrindo as 3 faixas canônicas (>= 80 auto-aprova, 30..79 revisão humana, < 30 auto-rejeita)
+    cand_c = cur1.betas_nao_scorados.add()
+    cand_c.midia.url = "https://pt.scribd.com/document/999/Guia"
+    cand_c.midia.titulo = "PDF Scribd Ruído"
+    cand_c.midia.fonte = beta_pb2.FonteMidia.OUTRO_UGC
+
+    cand_dup_aprov = cur1.betas_nao_scorados.add()
+    cand_dup_aprov.midia.url = "https://youtube.com/watch?v=JaAprovado1"
+    cand_dup_aprov.midia.titulo = "Já aprovado antes"
+    cand_dup_aprov.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    esc1.betas.add(
+        url="https://youtube.com/shorts/JaAprovado1",
+        titulo="Já aprovado antes",
+        fonte=beta_pb2.FonteMidia.YOUTUBE,
+    )
+
+    cand_dup_rej = cur1.betas_nao_scorados.add()
+    cand_dup_rej.midia.url = "https://pt.scribd.com/document/888/JaRejeitado"
+    cand_dup_rej.midia.titulo = "PDF já rejeitado antes"
+    cand_dup_rej.midia.fonte = beta_pb2.FonteMidia.OUTRO_UGC
+    cur1.betas_rejeitados.add(
+        url="https://pt.scribd.com/document/888/JaRejeitado",
+        titulo="Já rejeitado antes",
+        fonte=beta_pb2.FonteMidia.OUTRO_UGC,
+    )
+
     resumo = controller.pontuar_betas_em_lote(
         [
             {
@@ -1746,33 +1771,89 @@ def test_croqui_controller_pontuar_betas_em_lote_preserva_snippets_ordena_e_falh
                     {
                         "url": "https://instagram.com/p/CandB",
                         "llm_confidence_score": 60,
-                        "llm_reasoning": "Apenas foto na base.",
+                        "llm_reasoning": "Apenas foto na base (faixa amarela).",
                     },
                     {
                         "url": "https://youtube.com/watch?v=JZsMiVEl8YA",
                         "llm_confidence_score": 98,
                         "llm_reasoning": "Vídeo exato da via Inanição em Igarapé.",
                     },
+                    {
+                        "url": "https://youtube.com/watch?v=JaAprovado1",
+                        "llm_confidence_score": 80,
+                        "llm_reasoning": "Mesmo vídeo já aprovado (deduplicado).",
+                    },
+                    {
+                        "url": "https://pt.scribd.com/document/999/Guia",
+                        "llm_confidence_score": 20,
+                        "llm_reasoning": "Apenas PDF no Scribd.",
+                    },
+                    {
+                        "url": "https://pt.scribd.com/document/888/JaRejeitado",
+                        "llm_confidence_score": 10,
+                        "llm_reasoning": "PDF duplicado já rejeitado.",
+                    },
                 ],
             }
         ],
         context_path="mcp_contexto_teste",
     )
-    assert resumo == {"escaladas_atualizadas": 1, "candidatos_pontuados": 2}
+    assert resumo == {
+        "escaladas_atualizadas": 1,
+        "candidatos_pontuados": 5,
+        "aprovados_automaticamente": 2,
+        "enviados_revisao_humana": 1,
+        "rejeitados_automaticamente": 2,
+    }
     assert undo_stack.count() == 1
     assert [c.midia.url for c in cur1.betas_nao_scorados] == ["https://tiktok.com/@user/video/999"]
-    assert [c.resultado_llm.llm_confidence_score for c in cur1.betas_nao_revisados] == [98, 80, 60]
-    topo = cur1.betas_nao_revisados[0]
-    assert list(topo.snippets) == ["Cadena na via Inanição em Igarapé", "Snippet 2"]
-    assert topo.match_multiplas_fontes is True
-    assert topo.match_nome_no_snippet is True
-    assert topo.resultado_llm.llm_reasoning == "Vídeo exato da via Inanição em Igarapé."
+    # >= 80 foi aprovado direto em Escalada.betas (deduplicando shorts == watch?v=)
+    assert [b.url for b in esc1.betas] == [
+        "https://youtube.com/shorts/JaAprovado1",
+        "https://www.youtube.com/watch?v=JZsMiVEl8YA&t=5s",
+    ]
+    # 30..79 foi para betas_nao_revisados mesclado e ordenado decrescente preservando snippets
+    assert [c.resultado_llm.llm_confidence_score for c in cur1.betas_nao_revisados] == [80, 60]
+    amarelo = cur1.betas_nao_revisados[1]
+    assert list(amarelo.snippets) == ["Foto na base"]
+    assert amarelo.resultado_llm.llm_reasoning == "Apenas foto na base (faixa amarela)."
+    # < 30 foi rejeitado direto para betas_rejeitados (sem duplicar existente)
+    assert len(cur1.betas_rejeitados) == 2
+    assert "https://pt.scribd.com/document/999/Guia" in [r.url for r in cur1.betas_rejeitados]
 
-    # 1 Undo reverte tudo atomicamente
+    # 1 Undo reverte tudo atomicamente (betas aprovados, não scorados, não revisados e rejeitados)
     undo_stack.undo()
-    assert len(cur1.betas_nao_scorados) == 3
+    assert len(esc1.betas) == 1
+    assert len(cur1.betas_nao_scorados) == 6
     assert len(cur1.betas_nao_revisados) == 1
+    assert len(cur1.betas_rejeitados) == 1
     assert cur1.betas_nao_revisados[0].midia.url == "https://blog.exemplo.com/antigo"
+
+    # Testa fronteiras exatas 30 (amarelo) e 29 (vermelho)
+    resumo_fronteiras = controller.pontuar_betas_em_lote(
+        [
+            {
+                "escalada_uid": "esc_pont_1",
+                "avaliacoes": [
+                    {
+                        "url": "https://instagram.com/p/CandB",
+                        "llm_confidence_score": 30,
+                        "llm_reasoning": "Fronteira inferior do amarelo.",
+                    },
+                    {
+                        "url": "https://pt.scribd.com/document/999/Guia",
+                        "llm_confidence_score": 29,
+                        "llm_reasoning": "Fronteira superior do vermelho.",
+                    },
+                ],
+            }
+        ]
+    )
+    assert resumo_fronteiras["enviados_revisao_humana"] == 1
+    assert resumo_fronteiras["rejeitados_automaticamente"] == 1
+    assert resumo_fronteiras["aprovados_automaticamente"] == 0
+    assert any(c.midia.url == "https://instagram.com/p/CandB" for c in cur1.betas_nao_revisados)
+    assert any(r.url == "https://pt.scribd.com/document/999/Guia" for r in cur1.betas_rejeitados)
 
 
 def test_adicionar_betas_para_revisao_e_remover_por_url_com_undo_redo_e_resgate(qapp):

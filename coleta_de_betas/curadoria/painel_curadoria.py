@@ -39,6 +39,10 @@ from coleta_de_betas.curadoria.provedor_imagem_aresta import (
     ProvedorImagemAresta,
     obter_pixmap_fallback,
 )
+from editor.controllers.croqui_controller import (
+    LIMIAR_APROVACAO_AUTO_BETA,
+    LIMIAR_REJEICAO_AUTO_BETA,
+)
 from editor.core.instancia_unica import ativar_janela_existente
 from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
 
@@ -390,8 +394,12 @@ class CardBetaCuradoria(QFrame):
         if score_llm is not None:
             nome_obj_score = (
                 "LabelScoreAlto"
-                if score_llm >= 80
-                else ("LabelScoreMedio" if score_llm >= 50 else "LabelScoreBaixo")
+                if score_llm >= LIMIAR_APROVACAO_AUTO_BETA
+                else (
+                    "LabelScoreMedio"
+                    if score_llm >= LIMIAR_REJEICAO_AUTO_BETA
+                    else "LabelScoreBaixo"
+                )
             )
             self.label_score = QLabel(f"Confiança: {score_llm}%")
             self.label_score.setObjectName(nome_obj_score)
@@ -712,11 +720,13 @@ class PainelCuradoria(QWidget):
         self.spin_limiar_score.setMinimumWidth(85)
         self.spin_limiar_score.setRange(0, 100)
         self.spin_limiar_score.setSuffix("%")
-        self.spin_limiar_score.setValue(80)
+        self.spin_limiar_score.setValue(LIMIAR_APROVACAO_AUTO_BETA)
         self.spin_limiar_score.valueChanged.connect(self._atualizar_botoes_lote_score)
         layout_lote.addWidget(self.spin_limiar_score)
 
-        self.btn_aprovar_lote_score = QPushButton("✅ Aprovar >= 80% (0)")
+        self.btn_aprovar_lote_score = QPushButton(
+            f"✅ Aprovar >= {LIMIAR_APROVACAO_AUTO_BETA}% (0)"
+        )
         self.btn_aprovar_lote_score.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_aprovar_lote_score.setStyleSheet(
             "background-color: #28a745; color: white; font-weight: bold; "
