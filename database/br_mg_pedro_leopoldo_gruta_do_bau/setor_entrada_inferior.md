@@ -469,6 +469,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - Eustáquio e Alunos
+  betas:
+  - url: https://youtube.com/watch?v=D1ZNwp9YIrs
+    titulo: 'Escalada em Rocha, Via: É brincadeira, 5º, Gruta do Baú em Minas Gerais'
+    fonte: YOUTUBE
 - uid: fDcsJtiuADEJ2u
   via_esportiva:
     nome: Vaca Louca
@@ -502,6 +506,10 @@ escaladas:
     conquistadores:
     - Roberto Lincoln
     - Rômulo
+  betas:
+  - url: https://youtube.com/watch?v=MiPHYf9APEc
+    titulo: 'Escalada na Gruta do Baú - Fidalgo/MG. Via: Túnel do Tempo'
+    fonte: YOUTUBE
 - uid: V2d3RyQ1BiBzhK
   via_esportiva:
     nome: Caretas por Acaso
@@ -530,6 +538,10 @@ escaladas:
     conquistadores:
     - Fabinho
     - Half (Eduardo)
+  betas:
+  - url: https://youtube.com/watch?v=0ohs68R9j5s
+    titulo: Juliana - Gruta do baú - 8b (26/05/2025)
+    fonte: YOUTUBE
 - uid: Pq5e8CSbwgiYqm
   via_esportiva:
     nome: A Despedida
@@ -550,6 +562,10 @@ escaladas:
     - Fabinho
     - Leandro
     - Negão
+  betas:
+  - url: https://youtube.com/watch?v=an5LKaXhNyk
+    titulo: Via Rapanui 9a Br - Gruta do Bau
+    fonte: YOUTUBE
 - uid: n8nOwSk46r3Jgl
   via_esportiva:
     nome: Escorregador de Macacos

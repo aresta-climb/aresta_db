@@ -3,29 +3,29 @@
 uid: CiVmE57KaMXmNl
 id: br_mg_ouro_preto_andorinhas
 nome: Parque Natural Municipal das Andorinhas
+cidade: Ouro Preto
+estado: MG
+localizacao:
+  latitude: -203703540
+  longitude: -434619586
+caminho_thumbnail: imagens/setor_pedra_branca_p0_i0.webp
 creditos:
 - ATM 2018
-caminho_thumbnail: imagens/setor_pedra_branca_p0_i0.webp
-revisado_manualmente: true
-status_desenho_extraivel: DESENHO_EXTRAIDO
-picos:
-- nome: Andorinhas
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_pedra_do_arco.md
-  - setor:
-      caminho: setor_campo_escola.md
-  - setor:
-      caminho: setor_tchau_querida.md
-  - setor:
-      caminho: setor_pedra_branca.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -203703540
-    longitude: -434619586
-  cidade: Ouro Preto
-  estado: MG
-ultima_migracao: 5
 publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_pedra_do_arco.md
+- setor:
+    caminho: setor_campo_escola.md
+- setor:
+    caminho: setor_tchau_querida.md
+- setor:
+    caminho: setor_pedra_branca.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

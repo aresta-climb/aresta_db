@@ -1,6 +1,6 @@
 # Princípios de Engenharia Aresta (`aresta_db`)
 
-Para garantir que o nosso código, seja ele escrito por humanos ou por agentes autônomos de IA (como Google Antigravity e OPSX), se mantenha coeso, testável, sustentável e simples, adotamos dez princípios basilares e inegociáveis.
+Para garantir que o nosso código, seja ele escrito por humanos ou por agentes autônomos de IA (como Google Antigravity e OPSX), se mantenha coeso, testável, sustentável e simples, adotamos doze princípios basilares e inegociáveis.
 
 Estes princípios devem guiar toda e qualquer nova implementação, revisão ou refatoração no repositório.
 
@@ -44,10 +44,11 @@ A existência de código ou testes legados no repositório que ainda não sigam 
 - Agentes autônomos e desenvolvedores estão proibidos de imitar antipadrões presentes em arquivos vizinhos (como uso de `MagicMock`/`patch`, *change-detector tests* ou identificadores em inglês).
 - Sempre que tocar em um arquivo ou módulo existente que viole este `AGENTS.md`, você DEVE refatorar o trecho e os testes afetados para que passem a seguir integralmente estes princípios.
 
-## VIII. Fail-Fast e Proibição de Fallbacks Legados ou Silenciosos
-O código DEVE operar por padrão sob a filosofia **Fail-Fast** (falhar cedo, de forma ruidosa e explícita) e realizar **cortes limpos** ao evoluir contratos, schemas e arquiteturas.
+## VIII. Fail-Fast, Proibição de Fallbacks Silenciosos e Observabilidade Obrigatória no Sentry
+O código DEVE operar por padrão sob a filosofia **Fail-Fast** (falhar cedo, de forma ruidosa e explícita), realizar **cortes limpos** ao evoluir contratos, schemas e arquiteturas e reportar anomalias ao **Sentry**.
 - **Proibição de Fallbacks Legados por Padrão**: Quando um contrato, schema, formato de arquivo ou fluxo arquitetural for substituído, o caminho antigo DEVE ser integralmente removido na mesma alteração (migrando os dados existentes de uma só vez quando necessário). Por padrão, é proibido manter parâmetros opcionais legados, leitura dupla (*dual-read*) de formatos obsoletos ou ramificações de retrocompatibilidade.
 - **Proibição de Degradação Silenciosa e Engolimento de Erros**: É proibido usar blocos `try/except` genéricos que engulam exceções (`pass`, retorno de valores vazios/padrão mágicos) ou `except ImportError` para mascarar dependências ausentes ou acoplamento indevido entre módulos. Se uma pré-condição, dependência ou invariante falhar, o sistema DEVE lançar uma exceção clara imediatamente para que a falha seja capturada nos testes, no CI ou no Sentry.
+- **Observabilidade Obrigatória no Sentry**: Toda funcionalidade nova ou refatorada no Aresta Editor, compilador ou serviços auxiliares DEVE reportar explicitamente ao Sentry comportamentos inesperados, violações de contrato/invariante e falhas definitivas de rede/I/O, sendo proibido esconder falhas apenas em `print`/`logger.warning`. Mesmo quando uma contingência explícita (*escape hatch*) for autorizada, seu acionamento por falha operacional DEVE ser reportado ao Sentry.
 - **Exceção Explícita (*Escape Hatch*)**: Fallbacks (sejam de compatibilidade ou dentro da lógica de negócios) e degradações graciosas **SÓ** podem ser implementados quando **explicitamente solicitados pelo usuário** para um caso específico. Agentes autônomos jamais devem introduzir fallbacks por iniciativa própria; na dúvida se um cenário exige fallback ou erro explícito, o padrão é falhar explicitamente ou perguntar ao usuário.
 
 ## IX. Responsividade Inegociável da UI e Execução Pesada em Background (Orçamento de Meio Frame)
@@ -58,6 +59,15 @@ A thread principal de interface gráfica (Qt Event Loop / Main Thread) **JAMAIS*
 
 ## X. Edições de Estado via Comandos do Histórico (Undo/Redo)
 Toda e qualquer modificação no estado do croqui (seja no Protobuf, dados, imagens ou mapas) a partir da interface gráfica do editor deve ser realizada **obrigatoriamente** através do empilhamento de comandos na pilha global de histórico (`QUndoCommand` na pilha `historico`), e nunca por mutações diretas nos callbacks dos componentes gráficos. Isso garante que o estado do editor seja sempre passível de reversão (desfazer/refazer), auditoria e persistência no diário transacional de forma consistente e sincronizada.
+
+## XI. Governança de Propostas de Evolução do Aresta (PEAs) e Pull Requests
+- **PEA Aprovada antes de Funcionalidades Novas**: é proibido iniciar mudanças OpenSpec ou código de funcionalidades novas (no Aresta Editor, compilador ou pipelines) ou mudanças de contratos sem uma `PEA-NNNN` com `Status: Aprovada` em `aresta_api/peas/`. Caso não exista PEA aprovada, interrompa e conduza `/explorar-pea` (seguido de `/grill-me` e `/propor-pea`).
+- **Via Rápida para Correções e Dados de Croquis**: atualizações de croquis em `database/`, bugfixes, issues do Sentry, otimizações internas e refatorações sem alterar produto dispensam PEA (sendo o OpenSpec técnico opcional), com submissão orientada a Pull Requests (sem `git push` direto na `main`).
+
+## XII. Fronteiras de Repositório e Contratos Canônicos Obrigatórios em `aresta_api`
+- **Confinamento de Infraestrutura de Backend em `aresta_backend`**: É estritamente proibido manter diretórios `supabase/` ou `cloudflare/` (migrations PostgreSQL, Edge Functions, Cloudflare Workers, Durable Objects ou regras de sync) em `aresta_db` ou em qualquer repositório fora de `aresta_backend`.
+- **Fonte Única de Contratos em `aresta_api`**: Toda comunicação entre processos ou servidores próprios do ecossistema (REST/OpenAPI 3.1 em `aresta_api/openapi/`, esquemas binários `.proto` em `aresta_api/proto/` e schemas SQLite/D1 compartilhados em `aresta_api/sql/`) DEVE estar registrada e compilada no submódulo `aresta_api`.
+- **Zero Duplicação Manual de Transporte**: Módulos Python de `aresta_db` (Editor Desktop, compilador e `serving`) DEVEM importar URLs de servidores, rotas REST e `TypedDict`s/Protobufs diretamente de `aresta_api/openapi/generated/python/` e `aresta_api/proto/generated/`, sendo proibido codificar strings literais de hosts ou rotas próprias (`*.supabase.co`, `previa.arestaclimb.com`, `/rest/v1/`, `/functions/v1/`, `/auth/v1/`, `/storage/v1/`) fora dos artefatos gerados.
 
 ---
 > **Nota para Agentes Autônomos**: Vocês estão estritamente obrigados a considerar este documento como diretriz de mais alta prioridade ao planejar arquitetura, sugerir refatorações, ou implementar novas rotinas (incluindo o uso do OpenSpec).

@@ -15,6 +15,7 @@ from editor.legacy_views.area_principal import (
     PaginaHistorico,
     PaginaImagens,
     PaginaMapas,
+    PaginaNavegacao,
     PaginaPainel,
 )
 
@@ -36,6 +37,11 @@ def test_paginas_especializadas_nao_alocam_label_placeholder(qtbot):
     p_mapas = PaginaMapas()
     qtbot.addWidget(p_mapas)
     assert not hasattr(p_mapas, "label") or p_mapas.label is None
+
+    p_nav = PaginaNavegacao()
+    qtbot.addWidget(p_nav)
+    assert not hasattr(p_nav, "label") or p_nav.label is None
+    assert p_nav.editor is None
 
     p_betas = PaginaBetas()
     qtbot.addWidget(p_betas)
@@ -143,6 +149,7 @@ def test_toolbar_lateral_tem_navegacao_entre_visoes(janela_principal):
     assert "Dados" in textos_acoes
     assert "Imagens" in textos_acoes
     assert "Mapas" in textos_acoes
+    assert "Navegação" in textos_acoes
     assert "Histórico" in textos_acoes
 
 
@@ -162,6 +169,13 @@ def test_navegacao_lateral_troca_paginas(janela_principal):
     acao_mapas = next(a for a in acoes if a.toolTip() == "Mapas")
     acao_mapas.trigger()
     assert isinstance(stack.currentWidget(), PaginaMapas)
+
+    # Encontra ação de Navegação (lazy loading na primeira abertura)
+    assert janela.pagina_navegacao.editor is None
+    acao_nav = next(a for a in acoes if a.toolTip() == "Navegação")
+    acao_nav.trigger()
+    assert isinstance(stack.currentWidget(), PaginaNavegacao)
+    assert janela.pagina_navegacao.editor is not None
 
     # Encontra ação de Histórico
     acao_historico = next(a for a in acoes if a.toolTip() == "Histórico")
@@ -400,7 +414,9 @@ def test_recarregar_dados_apos_salvamento_reconstroi_dados_e_restaura_selecao(
     janela.pagina_dados = MagicMock()
 
     editor_dados_mock = MagicMock()
-    editor_dados_mock.obter_caminho_no_selecionado.return_value = "node:croqui/expando:picos/item:0"
+    editor_dados_mock.obter_caminho_no_selecionado.return_value = (
+        "node:croqui/expando:setores_ou_grupos/item:0"
+    )
     janela.pagina_dados.editor_dados = editor_dados_mock
 
     janela._recarregar_dados_apos_salvamento()
@@ -410,7 +426,7 @@ def test_recarregar_dados_apos_salvamento_reconstroi_dados_e_restaura_selecao(
         janela.croqui_model, janela.croqui_controller
     )
     editor_dados_mock.selecionar_por_caminho_no.assert_called_once_with(
-        "node:croqui/expando:picos/item:0"
+        "node:croqui/expando:setores_ou_grupos/item:0"
     )
 
 
@@ -723,14 +739,9 @@ def test_area_principal_regex_mapas_gerais(mock_carregar, qtbot):
     janela.pagina_mapas = MagicMock()
     janela.pagina_mapas.editor = MagicMock()
 
-    janela._on_foco_requisitado(
-        "page:mapas/expando:picos/item:0/mapas_gerais/conteudo/mapas/expando:mapas/item:0"
-    )
+    janela._on_foco_requisitado("page:mapas/mapas_gerais/conteudo/mapas/expando:mapas/item:0")
 
-    # It should call: self.pagina_mapas.editor.selecionar_mapa_por_indices(p_idx, sg_idx, m_idx, s_idx)
-    # But since it's mapas gerais, p_idx=0, m_idx=0, what about sg_idx and s_idx?
-    # Wait, the code sets sg_idx=-1 and s_idx=-1.
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, -1, 0, -1)
+    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(-1, 0, -1)
 
     janela.close()
 
@@ -751,11 +762,11 @@ def test_area_principal_foco_mapa_escalada_setor(mock_carregar, qtbot):
     janela.pagina_mapas = MagicMock()
     janela.pagina_mapas.editor = MagicMock()
 
-    uri = "page:mapas/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:1/node:setor/expando:escaladas/item:2/expando:mapas/item:0"
+    uri = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/node:setor/expando:escaladas/item:2/expando:mapas/item:0"
     janela._on_foco_requisitado(uri)
 
     janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(
-        0, 1, 0, -1, e_idx=2, tipo="escalada_setor"
+        1, 0, -1, e_idx=2, tipo="escalada_setor"
     )
     janela.close()
 
@@ -776,11 +787,11 @@ def test_area_principal_foco_mapa_escalada_subsetor(mock_carregar, qtbot):
     janela.pagina_mapas = MagicMock()
     janela.pagina_mapas.editor = MagicMock()
 
-    uri = "page:mapas/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:1/expando:setores/item:2/node:setor/expando:escaladas/item:3/expando:mapas/item:0"
+    uri = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/expando:setores/item:2/node:setor/expando:escaladas/item:3/expando:mapas/item:0"
     janela._on_foco_requisitado(uri)
 
     janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(
-        0, 1, 0, 2, e_idx=3, tipo="escalada_subsetor"
+        1, 0, 2, e_idx=3, tipo="escalada_subsetor"
     )
     janela.close()
 
@@ -801,8 +812,7 @@ def test_area_principal_foco_arquivo_mapa_escalada(mock_carregar, qtbot):
     qtbot.addWidget(janela)
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor"
     esc = sg.setor.conteudo.escaladas.add()
     mapa = esc.mapas.add()
@@ -817,7 +827,7 @@ def test_area_principal_foco_arquivo_mapa_escalada(mock_carregar, qtbot):
     janela._on_foco_requisitado("page:mapas/file:mapa_boulder_raro.webp")
 
     janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(
-        0, 0, 0, e_idx=0, tipo="escalada_setor"
+        0, 0, e_idx=0, tipo="escalada_setor"
     )
     janela.close()
 
@@ -838,8 +848,7 @@ def test_area_principal_foco_arquivo_mapa_grupo_e_subsetores(mock_carregar, qtbo
     qtbot.addWidget(janela)
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     grupo = sg.grupo
     mapa_grp = grupo.conteudo.mapas.add()
     mapa_grp.caminho_imagem_mapa = "imagens/mapa_grupo.webp"
@@ -860,16 +869,16 @@ def test_area_principal_foco_arquivo_mapa_grupo_e_subsetores(mock_carregar, qtbo
 
     # 1. Mapa do grupo
     janela._on_foco_requisitado("page:mapas/file:mapa_grupo.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0, 0)
+    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0)
 
     # 2. Mapa do subsetor
     janela._on_foco_requisitado("page:mapas/file:mapa_sub.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0, 0, s_idx=0)
+    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0, s_idx=0)
 
     # 3. Mapa de escalada no subsetor
     janela._on_foco_requisitado("page:mapas/file:mapa_esc_sub.webp")
     janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(
-        0, 0, 0, s_idx=0, e_idx=0, tipo="escalada_subsetor"
+        0, 0, s_idx=0, e_idx=0, tipo="escalada_subsetor"
     )
 
     janela.close()
@@ -892,21 +901,21 @@ def test_area_principal_foco_caminho_arvore_setor_e_subsetor(mock_carregar, qtbo
     janela.pagina_mapas.editor = MagicMock()
 
     # Sub-setor
-    uri_sub = "page:mapas/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:1/expando:setores/item:2/expando:mapas/item:0"
+    uri_sub = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/expando:setores/item:2/expando:mapas/item:0"
     janela._on_foco_requisitado(uri_sub)
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 1, 0, 2)
+    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(1, 0, 2)
 
     # Setor
-    uri_set = "page:mapas/node:Croqui/expando:picos/item:0/expando:setores_ou_grupos/item:1/expando:mapas/item:0"
+    uri_set = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/expando:mapas/item:0"
     janela._on_foco_requisitado(uri_set)
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 1, 0, -1)
+    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(1, 0, -1)
 
     janela.close()
 
 
 @patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
 def test_area_principal_foco_arquivo_mapa_geral_e_setor(mock_carregar, qtbot):
-    """[TDD] Verifica busca por ctx.arquivo_mapa em mapas gerais do pico e mapas de setor."""
+    """[TDD] Verifica busca por ctx.arquivo_mapa em mapas gerais do croqui e mapas de setor."""
     from unittest.mock import MagicMock
 
     from aresta_api.proto.generated import croqui_pb2
@@ -920,13 +929,12 @@ def test_area_principal_foco_arquivo_mapa_geral_e_setor(mock_carregar, qtbot):
     qtbot.addWidget(janela)
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    mg = pico.mapas_gerais.conteudo.mapas.add()
-    mg.caminho_imagem_mapa = "imagens/mapa_geral_pico.webp"
+    mg = croqui.mapas_gerais.conteudo.mapas.add()
+    mg.caminho_imagem_mapa = "imagens/mapa_geral_croqui.webp"
 
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     mapa_setor = sg.setor.conteudo.mapas.add()
-    mapa_setor.caminho_imagem_mapa = "imagens/mapa_setor_pico.webp"
+    mapa_setor.caminho_imagem_mapa = "imagens/mapa_setor_croqui.webp"
 
     janela.croqui_model = MagicMock()
     janela.croqui_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
@@ -935,12 +943,12 @@ def test_area_principal_foco_arquivo_mapa_geral_e_setor(mock_carregar, qtbot):
     janela.pagina_mapas.editor = MagicMock()
 
     # 1. Mapa Geral
-    janela._on_foco_requisitado("page:mapas/file:mapa_geral_pico.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, -1, 0)
+    janela._on_foco_requisitado("page:mapas/file:mapa_geral_croqui.webp")
+    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(-1, 0)
 
     # 2. Mapa de Setor
-    janela._on_foco_requisitado("page:mapas/file:mapa_setor_pico.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0, 0)
+    janela._on_foco_requisitado("page:mapas/file:mapa_setor_croqui.webp")
+    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0)
 
     janela.close()
 
@@ -968,18 +976,17 @@ def test_area_principal_foco_editor_fallback_set_mapa_atual(mock_carregar, qtbot
     qtbot.addWidget(janela)
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    mg = pico.mapas_gerais.conteudo.mapas.add()
+    mg = croqui.mapas_gerais.conteudo.mapas.add()
     mg.caminho_imagem_mapa = "imagens/mg_fb.webp"
 
-    sg_set = pico.setores_ou_grupos.add()
+    sg_set = croqui.setores_ou_grupos.add()
     m_set = sg_set.setor.conteudo.mapas.add()
     m_set.caminho_imagem_mapa = "imagens/m_set_fb.webp"
     esc_set = sg_set.setor.conteudo.escaladas.add()
     m_esc_set = esc_set.mapas.add()
     m_esc_set.caminho_imagem_mapa = "imagens/m_esc_set_fb.webp"
 
-    sg_grp = pico.setores_ou_grupos.add()
+    sg_grp = croqui.setores_ou_grupos.add()
     m_grp = sg_grp.grupo.conteudo.mapas.add()
     m_grp.caminho_imagem_mapa = "imagens/m_grp_fb.webp"
     sub = sg_grp.grupo.conteudo.setores.add()
@@ -998,11 +1005,11 @@ def test_area_principal_foco_editor_fallback_set_mapa_atual(mock_carregar, qtbot
 
     # Mapa Geral
     janela._on_foco_requisitado("page:mapas/file:mg_fb.webp")
-    assert editor_dummy.chamadas[-1][1] == (0, -1, 0)
+    assert editor_dummy.chamadas[-1][1] == (-1, 0)
 
     # Setor
     janela._on_foco_requisitado("page:mapas/file:m_set_fb.webp")
-    assert editor_dummy.chamadas[-1][1] == (0, 0, 0)
+    assert editor_dummy.chamadas[-1][1] == (0, 0)
 
     # Escalada em Setor
     janela._on_foco_requisitado("page:mapas/file:m_esc_set_fb.webp")
@@ -1010,7 +1017,7 @@ def test_area_principal_foco_editor_fallback_set_mapa_atual(mock_carregar, qtbot
 
     # Grupo
     janela._on_foco_requisitado("page:mapas/file:m_grp_fb.webp")
-    assert editor_dummy.chamadas[-1][1] == (0, 1, 0)
+    assert editor_dummy.chamadas[-1][1] == (1, 0)
 
     # Subsetor
     janela._on_foco_requisitado("page:mapas/file:m_sub_fb.webp")
@@ -1494,38 +1501,37 @@ def test_abrir_novo_sem_salvar_descarta_diario_pendente(qtbot, tmp_path):
 def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path):
     from aresta_api.proto.generated import croqui_pb2
     from editor.core.workspace import ExperimentalWorkspace
+    from scripts.migrador import obter_ultima_versao_migracao
 
     pasta_croqui = tmp_path / "croqui_3_acoes"
     pasta_db = pasta_croqui / "database"
     pasta_db.mkdir(parents=True)
     (pasta_db / "croqui.yaml").write_text(
-        "id: teste_3_acoes\nnome: Croqui Original\n", encoding="utf-8"
+        f"id: teste_3_acoes\nnome: Croqui Original\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
     )
 
     ws1 = ExperimentalWorkspace(pasta_croqui)
     janela1 = JanelaPrincipal(workspace=ws1)
     qtbot.addWidget(janela1)
 
-    # 1. Ação 1: Adiciona um Pico
-    pico = croqui_pb2.Pico(nome="Pico 1")
+    # 1. Ação 1: Adiciona um Botão
+    botao = croqui_pb2.Botao(uid="btn_rec_1", texto="Botão 1")
     janela1.croqui_controller.adicionar_repeated(
-        janela1.croqui_model.obter_croqui_readonly(), "picos", 0, pico
+        janela1.croqui_model.obter_croqui_readonly(), "botoes", 0, botao
     )
 
     # 2. Ação 2: Adiciona um Setor
     sg = croqui_pb2.SetorOuGrupo()
     sg.setor.conteudo.nome = "Setor 1"
     janela1.croqui_controller.adicionar_repeated(
-        janela1.croqui_model.obter_croqui_readonly().picos[0], "setores_ou_grupos", 0, sg
+        janela1.croqui_model.obter_croqui_readonly(), "setores_ou_grupos", 0, sg
     )
 
     # 3. Ação 3: Digita interativamente 7 caracteres no nome do setor
     for texto in ["S", "Se", "Set", "Seto", "Setor", "Setor ", "Setor Final"]:
         janela1.croqui_controller.alterar_primitivo(
-            janela1.croqui_model.obter_croqui_readonly()
-            .picos[0]
-            .setores_ou_grupos[0]
-            .setor.conteudo,
+            janela1.croqui_model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo,
             "nome",
             "Setor 1" if texto == "S" else "S",
             texto,
@@ -1559,25 +1565,25 @@ def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path):
 
         # O modelo restaurado possui os 3 passos aplicados
         croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert len(croqui_rec.picos) == 1
-        assert len(croqui_rec.picos[0].setores_ou_grupos) == 1
-        assert croqui_rec.picos[0].setores_ou_grupos[0].setor.conteudo.nome == "Setor Final"
+        assert len(croqui_rec.botoes) == 1
+        assert len(croqui_rec.setores_ou_grupos) == 1
+        assert croqui_rec.setores_ou_grupos[0].setor.conteudo.nome == "Setor Final"
         assert janela2.historico.obter_pilha().count() == 3
 
         # 1º Undo: Desfaz a Ação 3 (Setor volta a ter o nome 'Setor 1')
         janela2.historico.desfazer()
         croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert croqui_rec.picos[0].setores_ou_grupos[0].setor.conteudo.nome == "Setor 1"
+        assert croqui_rec.setores_ou_grupos[0].setor.conteudo.nome == "Setor 1"
 
         # 2º Undo: Desfaz a Ação 2 (Remove o Setor adicionado)
         janela2.historico.desfazer()
         croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert len(croqui_rec.picos[0].setores_ou_grupos) == 0
+        assert len(croqui_rec.setores_ou_grupos) == 0
 
-        # 3º Undo: Desfaz a Ação 1 (Remove o Pico adicionado)
+        # 3º Undo: Desfaz a Ação 1 (Remove o Botão adicionado)
         janela2.historico.desfazer()
         croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert len(croqui_rec.picos) == 0
+        assert len(croqui_rec.botoes) == 0
         assert not janela2.historico.obter_pilha().canUndo()
 
         janela2._forcar_fechamento = True
@@ -1589,12 +1595,14 @@ def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(qtb
     from PySide6.QtWidgets import QLineEdit
 
     from editor.core.workspace import ExperimentalWorkspace
+    from scripts.migrador import obter_ultima_versao_migracao
 
     pasta_croqui = tmp_path / "croqui_creditos"
     pasta_db = pasta_croqui / "database"
     pasta_db.mkdir(parents=True)
     (pasta_db / "croqui.yaml").write_text(
-        "id: teste_cred\nnome: Meu Croqui\ncreditos:\n  - Autor Original\n", encoding="utf-8"
+        f"id: teste_cred\nnome: Meu Croqui\nultima_migracao: {obter_ultima_versao_migracao()}\ncreditos:\n  - Autor Original\n",
+        encoding="utf-8",
     )
 
     ws1 = ExperimentalWorkspace(pasta_croqui)
@@ -1609,11 +1617,11 @@ def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(qtb
     ]
     QTest.keyClicks(nome_le, " Oficial")
 
-    # Ação 2: Digita em 'descricao'
-    desc_le = [
-        w for w in form1.findChildren(QLineEdit) if w.property("protobuf_field") == "descricao"
+    # Ação 2: Digita em 'cidade'
+    cidade_le = [
+        w for w in form1.findChildren(QLineEdit) if w.property("protobuf_field") == "cidade"
     ][0]
-    QTest.keyClicks(desc_le, "Minha Descricao")
+    QTest.keyClicks(cidade_le, "Igarape")
 
     # Ação 3: Digita no primeiro item de 'creditos'
     cred_le = [
@@ -1622,7 +1630,7 @@ def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(qtb
     QTest.keyClicks(cred_le, " Extra")
 
     assert nome_le.text() == "Meu Croqui Oficial"
-    assert desc_le.text() == "Minha Descricao"
+    assert cidade_le.text() == "Igarape"
     assert cred_le.text() == "Autor Original Extra"
     assert janela1.historico.obter_pilha().count() == 3
 
@@ -1640,8 +1648,8 @@ def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(qtb
         nome_le2 = [
             w for w in form2.findChildren(QLineEdit) if w.property("protobuf_field") == "nome"
         ][0]
-        desc_le2 = [
-            w for w in form2.findChildren(QLineEdit) if w.property("protobuf_field") == "descricao"
+        cidade_le2 = [
+            w for w in form2.findChildren(QLineEdit) if w.property("protobuf_field") == "cidade"
         ][0]
         cred_le2 = [
             w
@@ -1650,26 +1658,26 @@ def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(qtb
         ][0]
 
         assert nome_le2.text() == "Meu Croqui Oficial"
-        assert desc_le2.text() == "Minha Descricao"
+        assert cidade_le2.text() == "Igarape"
         assert cred_le2.text() == "Autor Original Extra"
         assert janela2.historico.obter_pilha().count() == 3
 
         # 1º Undo: Desfaz a Ação 3 (Crédito volta visualmente para 'Autor Original')
         janela2.historico.desfazer()
         assert cred_le2.text() == "Autor Original"
-        assert desc_le2.text() == "Minha Descricao"
+        assert cidade_le2.text() == "Igarape"
         assert nome_le2.text() == "Meu Croqui Oficial"
 
-        # 2º Undo: Desfaz a Ação 2 (Descrição volta para vazia)
+        # 2º Undo: Desfaz a Ação 2 (Cidade volta para vazia)
         janela2.historico.desfazer()
-        assert desc_le2.text() == ""
+        assert cidade_le2.text() == ""
         assert cred_le2.text() == "Autor Original"
         assert nome_le2.text() == "Meu Croqui Oficial"
 
         # 3º Undo: Desfaz a Ação 1 (Nome volta para 'Meu Croqui')
         janela2.historico.desfazer()
         assert nome_le2.text() == "Meu Croqui"
-        assert desc_le2.text() == ""
+        assert cidade_le2.text() == ""
         assert cred_le2.text() == "Autor Original"
         assert not janela2.historico.obter_pilha().canUndo()
 
@@ -1904,7 +1912,6 @@ def _criar_janela_com_workspace_sincronizavel(criar_janela, tmp_path, sufixo: st
                 "uid": "crq_bau_0001",
                 "nome": "Pedra do Baú Inicial",
                 "ultima_migracao": obter_ultima_versao_migracao(),
-                "picos": [{"nome": "Pico 1"}],
             }
         ),
         encoding="utf-8",
@@ -1944,7 +1951,6 @@ def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_manter_local(criar_ja
                 "uid": "crq_bau_0001",
                 "nome": "Pedra do Baú Resolvida Local",
                 "ultima_migracao": obter_ultima_versao_migracao(),
-                "picos": [{"nome": "Pico 1"}],
             }
         ),
         encoding="utf-8",
@@ -2003,7 +2009,6 @@ def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_usar_remoto(criar_jan
                 "uid": "crq_bau_0001",
                 "nome": "Pedra do Baú Do GitHub",
                 "ultima_migracao": obter_ultima_versao_migracao(),
-                "picos": [{"nome": "Pico 1"}],
             }
         ),
         encoding="utf-8",
@@ -2102,7 +2107,6 @@ def test_on_sincronizacao_sucesso_nao_silencioso_exibe_messagebox(criar_janela, 
                 "uid": "crq_bau_0001",
                 "nome": "Sincronizado Manualmente",
                 "ultima_migracao": obter_ultima_versao_migracao(),
-                "picos": [{"nome": "Pico 1"}],
             }
         ),
         encoding="utf-8",
@@ -2155,7 +2159,6 @@ def test_on_sincronizacao_sucesso_silencioso_exibe_notificacao(criar_janela, tmp
                 "uid": "crq_bau_0001",
                 "nome": "Sincronizado Silenciosamente",
                 "ultima_migracao": obter_ultima_versao_migracao(),
-                "picos": [{"nome": "Pico 1"}],
             }
         ),
         encoding="utf-8",
@@ -2277,6 +2280,72 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
     # Ao fechar a janela, o servidor MCP deve ser encerrado
     janela.close()
     assert janela.servidor_mcp is None
+
+
+def test_janela_secundaria_exibe_porta_primaria_no_dialogo_mcp(
+    criar_janela, tmp_path: Path
+) -> None:
+    """
+    Quando duas janelas estão abertas simultaneamente compartilhando o diretório de sessão MCP,
+    abrir Conectar Agente (MCP) na janela secundária deve exibir a porta da sessão primária.
+    """
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    from editor.core.workspace import LocalRepoWorkspace
+    from editor.mcp.sessao import alocar_porta_mcp
+    from editor.views.dialogos.dialogo_conexao_mcp import DialogoConexaoMcp
+
+    dir_sessao = tmp_path / "sessao_multi"
+    pasta_1 = tmp_path / "croqui_1"
+    pasta_2 = tmp_path / "croqui_2"
+    pasta_1.mkdir(parents=True)
+    pasta_2.mkdir(parents=True)
+    (pasta_1 / "croqui.yaml").write_text("id: croqui_1\nnome: Croqui 1\n", encoding="utf-8")
+    (pasta_2 / "croqui.yaml").write_text("id: croqui_2\nnome: Croqui 2\n", encoding="utf-8")
+
+    porta_primaria = alocar_porta_mcp()
+    janela_1 = criar_janela(
+        workspace=LocalRepoWorkspace(pasta_1),
+        iniciar_rede_mcp=False,
+        diretorio_sessao_mcp=dir_sessao,
+    )
+    janela_1.iniciar_servidor_mcp(
+        porta_preferencial=porta_primaria,
+        diretorio_sessao=dir_sessao,
+        iniciar_rede=True,
+    )
+    janela_2 = criar_janela(
+        workspace=LocalRepoWorkspace(pasta_2),
+        iniciar_rede_mcp=False,
+        diretorio_sessao_mcp=dir_sessao,
+    )
+    janela_2.iniciar_servidor_mcp(
+        porta_preferencial=porta_primaria + 1,
+        diretorio_sessao=dir_sessao,
+        iniciar_rede=True,
+    )
+
+    try:
+        assert janela_1.servidor_mcp is not None
+        assert janela_2.servidor_mcp is not None
+        assert janela_1.servidor_mcp.porta != janela_2.servidor_mcp.porta
+
+        portas_exibidas: list[int] = []
+
+        def _capturar_e_fechar() -> None:
+            for widget in QApplication.topLevelWidgets():
+                if isinstance(widget, DialogoConexaoMcp) and widget.isVisible():
+                    portas_exibidas.append(widget.porta)
+                    widget.btn_fechar.click()
+
+        QTimer.singleShot(50, _capturar_e_fechar)
+        janela_2.acao_mcp.trigger()
+
+        assert portas_exibidas == [janela_1.servidor_mcp.porta]
+    finally:
+        janela_2.close()
+        janela_1.close()
 
 
 @patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
@@ -2461,8 +2530,7 @@ def test_janela_principal_aba_betas_visivel_e_foco_requisitado_navega_para_escal
     assert janela.acao_nav_betas.isVisible() is True
 
     croqui = croqui_pb2.Croqui(uid="croqui_1", nome="Croqui Betas")
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_1"
     setor.nome = "Setor 1"
     esc = setor.escaladas.add(uid="esc_alvo")
@@ -2510,8 +2578,7 @@ def test_janela_principal_close_encerra_workers_e_fatias_de_pagina_betas(
 
     janela = criar_janela()
     croqui = croqui_pb2.Croqui(uid="croqui_leak", nome="Croqui Leak")
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_1"
     setor.nome = "Setor 1"
     esc = setor.escaladas.add(uid="esc_1")
@@ -2628,7 +2695,6 @@ def test_carregar_croqui_invalida_diarios_quando_migracao_executa_e_preserva_sem
                 "uid": "crq_atual_0001",
                 "nome": "Croqui Atualizado",
                 "ultima_migracao": ultima_versao,
-                "picos": [{"nome": "Pico Atual"}],
             }
         ),
         encoding="utf-8",
@@ -2660,6 +2726,60 @@ def test_carregar_croqui_invalida_diarios_quando_migracao_executa_e_preserva_sem
     assert janela2.historico.obter_pilha().count() == 1
     janela2._forcar_fechamento = True
     janela2.close()
+
+    # Caso 3: Croqui já atualizado no disco via Git (houve_migracao == False), mas com diário de versão anterior
+    pasta_exp_divergente = tmp_path / "exp_divergente"
+    pasta_db_divergente = pasta_exp_divergente / "database"
+    pasta_db_divergente.mkdir(parents=True, exist_ok=True)
+    (pasta_db_divergente / "croqui.yaml").write_text(
+        serializar_yaml(
+            {
+                "id": "br_mg_teste_divergente",
+                "uid": "crq_diverg_001",
+                "nome": "Croqui Sincronizado Externamente",
+                "ultima_migracao": ultima_versao,
+            }
+        ),
+        encoding="utf-8",
+    )
+    ws_divergente = ExperimentalWorkspace(pasta_exp_divergente)
+    diario_divergente = ws_divergente.obter_diario()
+    diario_divergente.definir_ultima_migracao(ultima_versao - 1)
+    diario_divergente.gravar_comando_pendente(
+        {
+            "classe": "CmdAlterarCampo",
+            "caminho_msg": "picos.0",
+            "campo_nome": "nome",
+            "valor_antigo": "A",
+            "valor_novo": "B",
+        }
+    )
+    diario_divergente.consolidar_salvamento()
+    diario_divergente.gravar_comando_pendente(
+        {
+            "classe": "CmdAlterarCampo",
+            "caminho_msg": "picos.0",
+            "campo_nome": "cidade",
+            "valor_antigo": "X",
+            "valor_novo": "Y",
+        }
+    )
+
+    janela3 = JanelaPrincipal(
+        workspace=ws_divergente,
+        auth=GerenciadorSessaoFake(),
+        iniciar_rede_mcp=False,
+        servico_submissao=ServicoSubmissaoFake(caminho_repo_base=repo_base),
+        fabrica_servidor_celular=ServidorCelularFake,
+        servico_loja=AdaptadorPlataformaFake(diretorio_dados=tmp_path / "loja3"),
+    )
+    qtbot.addWidget(janela3)
+
+    assert diario_divergente.ler_diario_salvo() == []
+    assert diario_divergente.ler_diario_pendente() == []
+    assert janela3.historico.obter_pilha().count() == 0
+    janela3._forcar_fechamento = True
+    janela3.close()
 
 
 def test_sincronizacao_externa_mesclada_invalida_diarios_e_recarrega_croqui_sem_recursao(
@@ -2693,7 +2813,6 @@ def test_sincronizacao_externa_mesclada_invalida_diarios_e_recarrega_croqui_sem_
                 "uid": "crq_sync_0001",
                 "nome": "Nome Antes do Merge",
                 "ultima_migracao": ultima_versao,
-                "picos": [{"nome": "Pico Local"}],
             }
         ),
         encoding="utf-8",
@@ -2746,7 +2865,6 @@ def test_sincronizacao_externa_mesclada_invalida_diarios_e_recarrega_croqui_sem_
                 "uid": "crq_sync_0001",
                 "nome": "Nome Trazido Pelo Merge Remoto",
                 "ultima_migracao": ultima_versao,
-                "picos": [{"nome": "Pico Remoto"}],
             }
         ),
         encoding="utf-8",
@@ -2766,3 +2884,594 @@ def test_sincronizacao_externa_mesclada_invalida_diarios_e_recarrega_croqui_sem_
     assert janela.croqui_model.obter_croqui_readonly().nome == "Nome Trazido Pelo Merge Remoto"
     janela._forcar_fechamento = True
     janela.close()
+
+
+def test_janela_principal_ciclo_vida_trava_por_croqui_e_renomeacao(
+    qtbot, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Valida em modo real (sem mocks internos) que duas JanelaPrincipal com croquis distintos
+    coexistem, cada uma responde à sua própria trava IPC, atualiza a trava ao renomear o ID
+    no salvamento e libera a trava ao fechar.
+    """
+    import uuid
+
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QDialog
+
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.instancia_unica import verificar_croqui_ja_aberto
+    from editor.core.servidor_celular_fake import ServidorCelularFake
+    from editor.core.storage import GerenciadorCaminhos
+    from editor.core.workspace import ExperimentalWorkspace
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+
+    monkeypatch.setenv("ARESTA_PREFIXO_IPC", f"JanTrava_{uuid.uuid4().hex[:8]}_")
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "appdata")
+    storage.inicializar_diretorios()
+    gerenciador = GerenciadorCroquiExperimental(storage)
+
+    pasta_a = gerenciador.criar_novo_croqui("croqui_trava_a", "Pico A", "MG", "Autor Teste")
+    pasta_b = gerenciador.criar_novo_croqui("croqui_trava_b", "Pico B", "SP", "Autor Teste")
+
+    janela_a = JanelaPrincipal(
+        storage=storage,
+        auth=GerenciadorSessaoFake(),
+        workspace=ExperimentalWorkspace(pasta_a),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=True,
+        fabrica_servidor_celular=ServidorCelularFake,
+        servico_loja=AdaptadorPlataformaFake(diretorio_dados=tmp_path / "loja_a"),
+    )
+    janela_b = JanelaPrincipal(
+        storage=storage,
+        auth=GerenciadorSessaoFake(),
+        workspace=ExperimentalWorkspace(pasta_b),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=True,
+        fabrica_servidor_celular=ServidorCelularFake,
+        servico_loja=AdaptadorPlataformaFake(diretorio_dados=tmp_path / "loja_b"),
+    )
+    qtbot.addWidget(janela_a)
+    qtbot.addWidget(janela_b)
+
+    modais_inesperados: list[str] = []
+    watchdog_modais = QTimer(janela_a)
+    watchdog_modais.setInterval(25)
+
+    def _fechar_modal_inesperado() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, QDialog):
+            modais_inesperados.append(modal.windowTitle())
+            modal.reject()
+
+    watchdog_modais.timeout.connect(_fechar_modal_inesperado)
+    watchdog_modais.start()
+
+    try:
+        janela_a.showMinimized()
+        janela_b.showMinimized()
+        assert janela_a.isMinimized() is True
+        assert janela_b.isMinimized() is True
+
+        # Ping no croqui A restaura apenas a janela A
+        assert verificar_croqui_ja_aberto("croqui_trava_a", timeout_ms=500) is True
+        assert janela_a.isMinimized() is False
+        assert janela_b.isMinimized() is True
+
+        # Ping no croqui B restaura a janela B
+        assert verificar_croqui_ja_aberto("croqui_trava_b", timeout_ms=500) is True
+        assert janela_b.isMinimized() is False
+
+        # Renomear ID no salvamento migra a trava para o novo ID
+        assert janela_a.croqui_controller is not None and janela_a.croqui_model is not None
+        janela_a.croqui_controller.alterar_campo(
+            janela_a.croqui_model.obter_croqui_readonly(),
+            campo_nome="id",
+            valor_novo="croqui_trava_a_novo",
+        )
+        with qtbot.waitSignal(janela_a.salvamento_finalizado, timeout=10000):
+            janela_a.salvar_croqui()
+
+        assert modais_inesperados == []
+        assert verificar_croqui_ja_aberto("croqui_trava_a", timeout_ms=80) is False
+        assert verificar_croqui_ja_aberto("croqui_trava_a_novo", timeout_ms=500) is True
+
+        # Chamada idempotente para o mesmo ID e para ID vazio mantém a trava ativa intacta
+        srv_atual = janela_a.servidor_trava_croqui
+        janela_a._atualizar_trava_croqui("croqui_trava_a_novo")
+        janela_a._atualizar_trava_croqui("")
+        assert janela_a.servidor_trava_croqui is srv_atual
+    finally:
+        watchdog_modais.stop()
+        janela_a._forcar_fechamento = True
+        janela_b._forcar_fechamento = True
+        janela_a.close()
+        janela_b.close()
+
+    assert verificar_croqui_ja_aberto("croqui_trava_a_novo", timeout_ms=80) is False
+    assert verificar_croqui_ja_aberto("croqui_trava_b", timeout_ms=80) is False
+
+
+def test_janela_principal_abas_lazy_pacote_precarregado_e_recuperacao_pos_show(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Valida que:
+    1. Ao abrir com `pacote_croqui` pré-carregado, `PaginaDados` e `PaginaImagens` permanecem
+       não instanciadas até navegação/acesso sob demanda.
+    2. Com `adiar_recuperacao_sessao=True`, `DialogoRecuperacaoSessao` só é acionado em
+       `processar_recuperacao_sessao_pendente()` após `janela.show()`.
+    3. `salvar_croqui()` funciona mesmo sem nunca ter aberto `PaginaDados` nem `PaginaImagens`.
+    """
+    from PIL import Image
+
+    from editor.core.carregador_croqui import carregar_pacote_croqui
+    from editor.core.diario import GerenciadorDiario
+    from editor.core.workspace import ExperimentalWorkspace
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta_croqui = tmp_path / "croqui_lazy"
+    pasta_db = pasta_croqui / "database"
+    (pasta_db / "imagens").mkdir(parents=True)
+    Image.new("RGB", (32, 32), (20, 40, 60)).save(pasta_db / "imagens" / "foto.webp", "WEBP")
+    uid_raiz = gerar_uid()
+    (pasta_db / "croqui.yaml").write_text(
+        f"id: croqui_lazy\nuid: {uid_raiz}\nnome: Nome Base\ncaminho_thumbnail: imagens/foto.webp\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    diario = GerenciadorDiario(pasta_croqui)
+    diario.gravar_comando_pendente(
+        {
+            "classe": "CmdAlterarCampo",
+            "caminho_msg": "node:root",
+            "campo_nome": "nome",
+            "valor_antigo": "Nome Base",
+            "valor_novo": "Nome Pos Show",
+            "context_path": None,
+        }
+    )
+
+    pacote = carregar_pacote_croqui(pasta_db, obter_commit_sha=lambda: "sha_lazy")
+    assert pacote is not None
+
+    visivel_no_dialogo: list[bool] = []
+
+    class _JanelaTeste(JanelaPrincipal):
+        def _perguntar_recuperacao_sessao(self, total_acoes: int) -> bool:
+            _ = total_acoes
+            visivel_no_dialogo.append(self.isVisible())
+            return True
+
+    ws = ExperimentalWorkspace(pasta_croqui)
+    janela = _JanelaTeste(
+        workspace=ws,
+        pacote_croqui=pacote,
+        adiar_recuperacao_sessao=True,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    qtbot.addWidget(janela)
+
+    try:
+        # Antes do show(): diálogo de recuperação ainda não foi exibido e abas secundárias estão lazy
+        assert visivel_no_dialogo == []
+        assert janela.pagina_dados.tem_editor_instanciado() is False
+        assert janela.pagina_imagens.tem_editor_instanciado() is False
+        assert janela.pagina_painel.painel.total_atualizacoes_painel == 1
+
+        janela.show()
+        janela.processar_recuperacao_sessao_pendente()
+
+        assert visivel_no_dialogo == [True]
+        assert janela.croqui_model is not None
+        assert janela.croqui_model.obter_croqui_readonly().nome == "Nome Pos Show"
+
+        # Salvar sem abrir Dados nem Imagens mantém ambas lazy e salva o novo nome
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=10000):
+            janela.salvar_croqui()
+        assert janela.pagina_dados.tem_editor_instanciado() is False
+        assert janela.pagina_imagens.tem_editor_instanciado() is False
+        assert "Nome Pos Show" in (pasta_db / "croqui.yaml").read_text(encoding="utf-8")
+
+        # Navegar para Dados (1) e Imagens (2) instancia cada editor sob demanda
+        janela._trocar_pagina(1)
+        assert janela.pagina_dados.tem_editor_instanciado() is True
+        janela._trocar_pagina(2)
+        assert janela.pagina_imagens.tem_editor_instanciado() is True
+        assert janela.pagina_imagens.editor.list_widget.count() == 1
+    finally:
+        janela._forcar_fechamento = True
+        janela.close()
+
+    # Caso complementar: usuário descarta recuperação pós-show
+    diario.gravar_comando_pendente(
+        {
+            "classe": "CmdAlterarCampo",
+            "caminho_msg": "node:root",
+            "campo_nome": "nome",
+            "valor_antigo": "Nome Pos Show",
+            "valor_novo": "Descartado",
+            "context_path": None,
+        }
+    )
+
+    class _JanelaRecusa(JanelaPrincipal):
+        def _perguntar_recuperacao_sessao(self, total_acoes: int) -> bool:
+            _ = total_acoes
+            return False
+
+    janela_recusa = _JanelaRecusa(
+        workspace=ExperimentalWorkspace(pasta_croqui),
+        adiar_recuperacao_sessao=True,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    qtbot.addWidget(janela_recusa)
+    try:
+        janela_recusa.show()
+        janela_recusa.processar_recuperacao_sessao_pendente()
+        assert diario.tem_alteracoes_pendentes() is False
+    finally:
+        janela_recusa._forcar_fechamento = True
+        janela_recusa.close()
+
+
+def test_primeiro_clique_acao_painel_com_pagina_dados_lazy_seleciona_pico_rola_e_foca_campo(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Garante que o primeiro clique em ações do Painel ('Adicionar link Google Maps' e
+    'Adicionar localização') com PaginaDados ainda não instanciada (lazy loading) seleciona
+    o Pico 0 imediatamente, rola o formulário e foca o campo correspondente sem exigir 2º clique.
+    """
+    from PySide6.QtWidgets import QApplication, QLineEdit, QScrollArea
+
+    from editor.core.workspace import LocalRepoWorkspace
+    from editor.views.widget_mensagem_coordenada import WidgetMensagemCoordenada
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    ultima_migracao = obter_ultima_versao_migracao()
+    desc_longa = "\n".join(f"  Linha {i} de instrucoes de acesso." for i in range(35))
+
+    # 1. Caso: Croqui com coordenadas, faltando apenas url_google_maps
+    pasta_gmaps = tmp_path / "croqui_gmaps"
+    pasta_gmaps.mkdir()
+    (pasta_gmaps / "croqui.yaml").write_text(
+        "id: br_mg_gmaps_lazy\n"
+        "nome: Croqui Lazy GMaps\n"
+        f"ultima_migracao: {ultima_migracao}\n"
+        "resumo: |\n"
+        f"{desc_longa}\n"
+        "localizacao:\n"
+        "  latitude: -201176660\n"
+        "  longitude: -443593480\n",
+        encoding="utf-8",
+    )
+
+    janela_gmaps = JanelaPrincipal(
+        workspace=LocalRepoWorkspace(pasta_gmaps),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    qtbot.addWidget(janela_gmaps)
+    try:
+        janela_gmaps.resize(900, 300)
+        janela_gmaps.show()
+        QApplication.processEvents()
+
+        assert janela_gmaps.stack.currentIndex() == 0
+        assert janela_gmaps.pagina_dados.tem_editor_instanciado() is False
+
+        card_loc = janela_gmaps.pagina_painel.painel.cards_tarefas["etapa1_localizacao_croqui"]
+        botoes_gmaps = [b for b in card_loc.botoes_acao if "Google Maps" in b.text()]
+        assert len(botoes_gmaps) == 1
+        qtbot.mouseClick(botoes_gmaps[0], Qt.MouseButton.LeftButton)
+
+        assert janela_gmaps.stack.currentIndex() == 1
+        assert janela_gmaps.pagina_dados.tem_editor_instanciado() is True
+        ed_gmaps = janela_gmaps.pagina_dados.editor_dados
+        assert ed_gmaps.obter_caminho_no_selecionado() == "node:root/node:Croqui"
+
+        def _gmaps_rolado_e_focado() -> None:
+            sa = ed_gmaps.form_padrao.currentWidget()
+            assert isinstance(sa, QScrollArea)
+            assert sa.verticalScrollBar().value() > 0
+            foco = QApplication.focusWidget()
+            assert isinstance(foco, QLineEdit)
+            assert foco.property("protobuf_field") == "url_google_maps"
+
+        qtbot.waitUntil(_gmaps_rolado_e_focado, timeout=3000)
+    finally:
+        janela_gmaps._forcar_fechamento = True
+        janela_gmaps.close()
+
+    # 2. Caso: Croqui sem coordenadas -> 1º clique em 'Adicionar localização'
+    pasta_loc = tmp_path / "croqui_loc"
+    pasta_loc.mkdir()
+    (pasta_loc / "croqui.yaml").write_text(
+        "id: br_mg_loc_lazy\n"
+        "nome: Croqui Lazy Loc\n"
+        f"ultima_migracao: {ultima_migracao}\n"
+        "resumo: |\n"
+        f"{desc_longa}\n",
+        encoding="utf-8",
+    )
+
+    janela_loc = JanelaPrincipal(
+        workspace=LocalRepoWorkspace(pasta_loc),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    qtbot.addWidget(janela_loc)
+    try:
+        janela_loc.resize(900, 260)
+        janela_loc.show()
+        QApplication.processEvents()
+
+        assert janela_loc.stack.currentIndex() == 0
+        assert janela_loc.pagina_dados.tem_editor_instanciado() is False
+
+        card_loc2 = janela_loc.pagina_painel.painel.cards_tarefas["etapa1_localizacao_croqui"]
+        botoes_loc = [b for b in card_loc2.botoes_acao if "localização" in b.text()]
+        assert len(botoes_loc) == 1
+        qtbot.mouseClick(botoes_loc[0], Qt.MouseButton.LeftButton)
+
+        assert janela_loc.stack.currentIndex() == 1
+        assert janela_loc.pagina_dados.tem_editor_instanciado() is True
+        ed_loc = janela_loc.pagina_dados.editor_dados
+        assert ed_loc.obter_caminho_no_selecionado() == "node:root/node:Croqui"
+
+        def _loc_rolado_e_focado() -> None:
+            sa = ed_loc.form_padrao.currentWidget()
+            assert isinstance(sa, QScrollArea)
+            assert sa.verticalScrollBar().value() > 0
+            foco = QApplication.focusWidget()
+            assert foco is not None
+            anc = foco.parentWidget()
+            while anc is not None and not isinstance(anc, WidgetMensagemCoordenada):
+                anc = anc.parentWidget()
+            assert isinstance(anc, WidgetMensagemCoordenada)
+
+        qtbot.waitUntil(_loc_rolado_e_focado, timeout=3000)
+    finally:
+        janela_loc._forcar_fechamento = True
+        janela_loc.close()
+
+
+def test_botoes_toolbar_lateral_exibem_rotulos_sem_elisao_especialmente_navegacao(
+    criar_janela,
+) -> None:
+    """Garante que nenhum botão da barra lateral trunque o rótulo (ex: 'Nav...ção')."""
+    from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionToolButton, QToolButton
+
+    janela = criar_janela()
+    janela.show()
+    QApplication.processEvents()
+
+    botoes_verificados: list[str] = []
+    for acao in janela.grupo_nav:
+        if not acao.isVisible():
+            continue
+        botao = janela.toolbar_lateral.widgetForAction(acao)
+        assert isinstance(botao, QToolButton)
+        texto = botao.text()
+        botoes_verificados.append(texto)
+
+        opt = QStyleOptionToolButton()
+        botao.initStyleOption(opt)
+        ret_interno = botao.style().subElementRect(
+            QStyle.SubElement.SE_ToolButtonLayoutItem, opt, botao
+        )
+        largura_disponivel = (
+            ret_interno.width() if ret_interno.width() > 0 else botao.contentsRect().width()
+        )
+        texto_elidido = opt.fontMetrics.elidedText(
+            texto, Qt.TextElideMode.ElideMiddle, largura_disponivel
+        )
+        largura_texto = opt.fontMetrics.horizontalAdvance(texto)
+        assert texto_elidido == texto, (
+            f"Rótulo '{texto}' sofreu elisão para '{texto_elidido}' "
+            f"(largura disponível={largura_disponivel}px, texto={largura_texto}px)"
+        )
+        assert largura_disponivel >= largura_texto + 6, (
+            f"Rótulo '{texto}' está sem folga lateral segura "
+            f"(largura disponível={largura_disponivel}px, texto={largura_texto}px)"
+        )
+
+    assert "Navegação" in botoes_verificados
+
+
+def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_e_isolamento_multi_croqui(
+    qtbot, tmp_path
+) -> None:
+    """
+    Valida de ponta a ponta na JanelaPrincipal:
+    1. Coleta de Betas e Mapa de Pontos Rodoviários rodando em janelas top-level sem bloquear o editor;
+    2. Pílulas ancoradas à extrema direita da toolbar_superior mesmo com ações contextuais de abas;
+    3. Retenção durante _salvando até salvamento_finalizado e isolamento entre duas JanelaPrincipal;
+    4. Encerramento cooperativo das janelas secundárias em carregar_croqui e close().
+    """
+    from PySide6.QtGui import QAction
+    from PySide6.QtWidgets import QApplication
+
+    from editor.core.workspace import LocalRepoWorkspace
+    from editor.views.widget_mensagem_coordenada import WidgetMensagemCoordenada
+    from geoespacial.cliente_overpass_fake import ClienteOverpassFake
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    ultima_migracao = obter_ultima_versao_migracao()
+    pasta_a = tmp_path / "croqui_bg_a"
+    pasta_a.mkdir()
+    (pasta_a / "setor_base.md").write_text(
+        "---\nuid: set_a\nnome: Setor Base\nescaladas:\n"
+        "  - uid: esc_a1\n    via_esportiva:\n      nome: Via Horizonte\n---\nTexto\n",
+        encoding="utf-8",
+    )
+    (pasta_a / "croqui.yaml").write_text(
+        "id: br_mg_bg_a\n"
+        "nome: Croqui Background A\n"
+        f"ultima_migracao: {ultima_migracao}\n"
+        "cidade: Ouro Preto\n"
+        "localizacao:\n"
+        "  latitude: -203850000\n"
+        "  longitude: -435030000\n"
+        "setores_ou_grupos:\n"
+        "  - setor:\n"
+        "      caminho: setor_base.md\n",
+        encoding="utf-8",
+    )
+
+    pasta_b = tmp_path / "croqui_bg_b"
+    pasta_b.mkdir()
+    (pasta_b / "croqui.yaml").write_text(
+        f"id: br_mg_bg_b\nnome: Croqui Background B\nultima_migracao: {ultima_migracao}\n",
+        encoding="utf-8",
+    )
+
+    janela_a = JanelaPrincipal(
+        workspace=LocalRepoWorkspace(pasta_a),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    janela_b = JanelaPrincipal(
+        workspace=LocalRepoWorkspace(pasta_b),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    qtbot.addWidget(janela_a)
+    qtbot.addWidget(janela_b)
+
+    try:
+        janela_a.show()
+        janela_b.show()
+        QApplication.processEvents()
+
+        # Inicialmente nenhuma pílula visível
+        assert janela_a.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
+        assert janela_b.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
+
+        # Abre Coleta de Betas no Croqui A (não-modal) -> Croqui B permanece sem tarefas
+        janela_a._trocar_pagina(5)  # Aba Betas
+        painel_betas = janela_a.pagina_betas.garantir_painel_criado()
+        dlg_betas = painel_betas.abrir_wizard_coleta()
+        assert dlg_betas is not None
+        assert QApplication.activeModalWidget() is None
+        assert janela_a.gerenciador_tarefas_bg.possui_tarefas_abertas() is True
+        assert janela_b.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
+        dlg_betas.extratores = []  # Coleta rápida determinística sem rede
+
+        # Enquanto a janela de Betas está aberta, usuário navega livremente para Dados e inicia Mapa de Pontos!
+        janela_a._trocar_pagina(1)  # Aba Dados
+        ed_dados = janela_a.pagina_dados.garantir_editor_criado()
+        ed_dados.selecionar_por_caminho_no("node:root/node:Croqui")
+        QApplication.processEvents()
+
+        widgets_coord = [
+            w
+            for w in ed_dados.findChildren(WidgetMensagemCoordenada)
+            if w.btn_gerar_malha is not None
+        ]
+        assert len(widgets_coord) == 1
+        w_coord = widgets_coord[0]
+        w_coord.cliente_overpass = ClienteOverpassFake(
+            elementos_padrao=[
+                {"type": "node", "id": 100, "lat": -20.3850, "lon": -43.5030},
+                {"type": "node", "id": 101, "lat": -20.4100, "lon": -43.5030},
+                {"type": "way", "id": 10, "nodes": [100, 101], "tags": {"highway": "primary"}},
+            ]
+        )
+
+        # Simula salvamento ativo no momento da conclusão das duas tarefas em background
+        janela_a._salvando = True
+        dlg_malha = w_coord.gerar_malha_pontos_estrada()
+        dlg_betas.btn_iniciar.click()
+        assert dlg_malha is not None
+
+        # Verifica que ações contextuais de página entram ANTES do espaçador direito (pílulas sempre à direita)
+        acao_ctx = QAction("Ação Contextual Teste", janela_a)
+        janela_a.pagina_painel.obter_acoes_contextuais = lambda: [acao_ctx]  # type: ignore[method-assign]
+        janela_a._trocar_pagina(0)
+        acoes_tb = janela_a.toolbar_superior.actions()
+        assert acoes_tb.index(acao_ctx) < acoes_tb.index(janela_a._acao_pilulas_background)
+
+        qtbot.waitUntil(
+            lambda: (not dlg_malha.worker.isRunning()) and (dlg_betas.worker_ativo is None),
+            timeout=3000,
+        )
+        croqui_a = janela_a.croqui_model.obter_croqui_readonly()
+        assert len(croqui_a.malha_estrada.conteudo.nos) == 0
+
+        # Fim do salvamento drena as mutações na ordem e atualiza as pílulas para concluído (✅)
+        janela_a._salvando = False
+        janela_a.salvamento_finalizado.emit()
+        assert len(croqui_a.malha_estrada.conteudo.nos) == 2
+
+        pilula_betas = janela_a.gerenciador_tarefas_bg.obter_pilula_tarefa("coleta_betas")
+        assert pilula_betas is not None
+        assert "✅" in pilula_betas.text()
+        pilula_betas.click()  # Traz janela de betas à frente; pílula só some ao clicar Fechar
+        assert janela_a.gerenciador_tarefas_bg.obter_pilula_tarefa("coleta_betas") is not None
+        dlg_betas.btn_finalizar.click()
+        assert janela_a.gerenciador_tarefas_bg.obter_pilula_tarefa("coleta_betas") is None
+
+        # A janela de malha ainda está aberta; recarregar o croqui (ou fechar a janela) encerra tudo limpo
+        assert dlg_malha.isVisible() is True
+        janela_a.historico.flush_diario_pendente()
+        janela_a._descartar_diario_pendente()
+        janela_a.carregar_croqui(sincronizar_remoto=False)
+        assert dlg_malha.isVisible() is False
+        assert janela_a.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
+    finally:
+        janela_a._forcar_fechamento = True
+        janela_a.close()
+        janela_b._forcar_fechamento = True
+        janela_b.close()
+
+
+def test_carregar_croqui_sem_diario_associado_limpa_historico_global(qtbot, tmp_path: Path) -> None:
+    """
+    Garante que JanelaPrincipal.carregar_croqui() limpa incondicionalmente self.historico
+    mesmo quando workspace.obter_diario() retorna None (ex.: HeadlessWorkspace), impedindo
+    que comandos referenciando um CroquiModel descartado sobrevivam na QUndoStack.
+    """
+    from editor.core.workspace import HeadlessWorkspace
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta_db = tmp_path / "database" / "croqui_sem_diario"
+    pasta_db.mkdir(parents=True)
+    (pasta_db / "croqui.yaml").write_text(
+        f"id: croqui_sem_diario\nuid: {gerar_uid()}\nnome: Inicial\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    with HeadlessWorkspace(pasta_db) as ws:
+        janela = JanelaPrincipal(
+            workspace=ws,
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+        )
+        qtbot.addWidget(janela)
+        try:
+            assert janela.croqui_model is not None
+            assert janela.croqui_controller is not None
+            janela.croqui_controller.alterar_campo(
+                janela.croqui_model.obter_croqui_readonly(),
+                "nome",
+                "Editado Antes Recarregar",
+            )
+            assert janela.historico.obter_pilha().count() == 1
+            janela.historico.desfazer()
+            assert janela.historico.obter_pilha().canRedo() is True
+
+            janela.carregar_croqui(sincronizar_remoto=False)
+
+            assert janela.historico.obter_pilha().count() == 0
+            assert janela.historico.obter_pilha().canUndo() is False
+            assert janela.historico.obter_pilha().canRedo() is False
+        finally:
+            janela._forcar_fechamento = True
+            janela.close()

@@ -44,7 +44,28 @@ def test_servidor_auth_supabase_local_fluxo_otp_e_erros() -> None:
             assert r_verify.status_code == 200
             dados = r_verify.json()
             assert dados["access_token"]
-            assert dados["user"]["user_metadata"]["nome_completo"] == "Escalador Smoke Test"
+            assert dados["user"]["user_metadata"]["autor_nome_publico"] == "Escalador Smoke Test"
+
+            r_perfis = client.get(
+                f"{srv.url_base}/rest/v1/perfis?user_id=eq.usr-smoke-001",
+                headers={"Authorization": f"Bearer {dados['access_token']}"},
+            )
+            assert r_perfis.status_code == 200
+            assert r_perfis.json()[0]["autor_nome_publico"] == "Escalador Smoke Test"
+
+            r_upsert = client.post(
+                f"{srv.url_base}/rest/v1/perfis?on_conflict=user_id",
+                json={"user_id": "usr-smoke-001", "autor_nome_publico": "Escalador Smoke Test"},
+            )
+            assert r_upsert.status_code == 201
+
+            r_put_user = client.put(
+                f"{srv.url_base}/auth/v1/user",
+                json={"data": {"autor_nome_publico": "Escalador Smoke Test"}},
+            )
+            assert r_put_user.status_code == 200
+            r_put_404 = client.put(f"{srv.url_base}/rota/inexistente", json={})
+            assert r_put_404.status_code == 404
 
             r_user = client.get(
                 f"{srv.url_base}/auth/v1/user",

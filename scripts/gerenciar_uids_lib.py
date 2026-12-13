@@ -194,16 +194,14 @@ def sanear_uids_croqui(
         id_slug = str(dados_croqui.get("id") or pico_path.name).strip()
         cidade_slug, estado_slug = extrair_localidade_do_slug(id_slug)
         if cidade_slug or estado_slug:
-            for pico in dados_croqui.get("picos", []):
-                if isinstance(pico, dict):
-                    cidade_atual = str(pico.get("cidade") or "").strip()
-                    if not cidade_atual and cidade_slug:
-                        pico["cidade"] = cidade_slug
-                        modificado_yaml = True
-                    estado_atual = str(pico.get("estado") or "").strip()
-                    if not estado_atual and estado_slug:
-                        pico["estado"] = estado_slug
-                        modificado_yaml = True
+            cidade_atual = str(dados_croqui.get("cidade") or "").strip()
+            if not cidade_atual and cidade_slug:
+                dados_croqui["cidade"] = cidade_slug
+                modificado_yaml = True
+            estado_atual = str(dados_croqui.get("estado") or "").strip()
+            if not estado_atual and estado_slug:
+                dados_croqui["estado"] = estado_slug
+                modificado_yaml = True
 
         if modificado_yaml:
             if persistir_no_disco:
@@ -238,6 +236,8 @@ def sanear_uids_croqui(
 
     for nome_md, (dados, corpo) in list(cache_md_memoria.items()):
         md_path = pico_path / nome_md
+        if md_path.suffix.lower() == ".yaml":
+            continue
         if dados is None or not isinstance(dados, dict):
             continue
 

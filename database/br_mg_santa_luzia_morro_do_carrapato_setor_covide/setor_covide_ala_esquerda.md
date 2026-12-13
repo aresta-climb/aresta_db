@@ -3,12 +3,6 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: 6w8zkp69MctGlM
 nome: Setor Covide (ala esquerda)
-localizacao_estacionamento:
-  latitude: -197584200
-  longitude: -438851100
-localizacao_escalada:
-  latitude: -197554800
-  longitude: -438896100
 mapas:
 - caminho_imagem_mapa: imagens/setor_covide_ala_esquerda_p0.webp
   largura_mapa: 1562

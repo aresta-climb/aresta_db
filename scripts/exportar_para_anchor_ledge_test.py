@@ -1,84 +1,137 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-"""
-Testes unitários para o script de exportação Anchor Ledge.
-Seguindo TDD: Os testes falham inicialmente pois a implementação ainda não existe.
-"""
+"""Testes comportamentais para o script de exportação Anchor Ledge."""
 
+import csv
+import tempfile
 import unittest
-from unittest.mock import MagicMock
+from pathlib import Path
 
+from aresta_api.proto.generated import croqui_pb2
 from scripts import exportar_para_anchor_ledge
 
 
 class TestExportarParaAnchorLedge(unittest.TestCase):
-    def test_converter_graduacao_br_6sup(self):
-        """Testa se a conversão do grau inteiro para string BR funciona corretamente."""
-        # Supondo que 13 seja o ID do BR_6SUP no proto (apenas um exemplo no teste)
-        # O mock do proto vai simular que o enum 13 chama-se BR_6SUP.
-        mock_enum_descriptor = MagicMock()
-        mock_value = MagicMock()
-        mock_value.name = "BR_6SUP"
-        mock_enum_descriptor.values_by_number = {13: mock_value}
+    def _obter_descritor_grau(self):
+        return croqui_pb2.GrauVia.DESCRIPTOR.enum_types_by_name["GrauVia"]
 
-        resultado = exportar_para_anchor_ledge.converter_graduacao(13, mock_enum_descriptor)
+    def test_converter_graduacao_br_6sup(self) -> None:
+        """Converte o grau inteiro real de GrauVia para string brasileira."""
+        resultado = exportar_para_anchor_ledge.converter_graduacao(
+            croqui_pb2.GrauVia.BR_6SUP,
+            self._obter_descritor_grau(),
+        )
         self.assertEqual(resultado, "6sup")
 
-    def test_converter_graduacao_br_8a_barra_8b(self):
-        """Testa conversão com barra."""
-        mock_enum_descriptor = MagicMock()
-        mock_value = MagicMock()
-        mock_value.name = "BR_8A_BARRA_8B"
-        mock_enum_descriptor.values_by_number = {50: mock_value}
-
-        resultado = exportar_para_anchor_ledge.converter_graduacao(50, mock_enum_descriptor)
+    def test_converter_graduacao_br_8a_barra_8b(self) -> None:
+        """Converte graduações compostas com barra."""
+        resultado = exportar_para_anchor_ledge.converter_graduacao(
+            croqui_pb2.GrauVia.BR_8A_BARRA_8B,
+            self._obter_descritor_grau(),
+        )
         self.assertEqual(resultado, "8a/8b")
 
-    def test_converter_graduacao_desconhecida(self):
-        """Testa o comportamento com uma graduação não mapeada ou sem prefixo BR."""
-        mock_enum_descriptor = MagicMock()
-        mock_value = MagicMock()
-        mock_value.name = "OUTRO_TIPO"
-        mock_enum_descriptor.values_by_number = {99: mock_value}
+    def test_converter_graduacao_desconhecida(self) -> None:
+        """Retorna string vazia para grau não especificado ou inexistente."""
+        self.assertEqual(
+            exportar_para_anchor_ledge.converter_graduacao(
+                0,
+                self._obter_descritor_grau(),
+            ),
+            "",
+        )
+        self.assertEqual(
+            exportar_para_anchor_ledge.converter_graduacao(
+                999999,
+                self._obter_descritor_grau(),
+            ),
+            "",
+        )
 
-        resultado = exportar_para_anchor_ledge.converter_graduacao(99, mock_enum_descriptor)
-        self.assertEqual(resultado, "")
-
-    def test_extrair_ano_abertura(self):
-        """Testa a extração do ano da data de abertura (formato YYYY...)."""
+    def test_extrair_ano_abertura(self) -> None:
+        """Extrai o ano da data de abertura nos formatos YYYY e DD/MM/YYYY."""
         self.assertEqual(exportar_para_anchor_ledge.extrair_ano_abertura("1994"), "1994")
         self.assertEqual(exportar_para_anchor_ledge.extrair_ano_abertura("1994-06"), "1994")
-        self.assertEqual(exportar_para_anchor_ledge.extrair_ano_abertura("1994-06-30"), "1994")
+        self.assertEqual(exportar_para_anchor_ledge.extrair_ano_abertura("30/06/1994"), "1994")
+        self.assertEqual(exportar_para_anchor_ledge.extrair_ano_abertura("sem-ano"), "")
         self.assertEqual(exportar_para_anchor_ledge.extrair_ano_abertura(""), "")
 
-    def test_extrair_ano_manutencao(self):
-        """Testa a extração do ano da data de manutenção (formato DD/MM/YYYY)."""
+    def test_extrair_ano_manutencao(self) -> None:
+        """Extrai o ano da data de manutenção nos formatos DD/MM/YYYY e YYYY-MM-DD."""
         self.assertEqual(exportar_para_anchor_ledge.extrair_ano_manutencao("27/05/2022"), "2022")
-        self.assertEqual(exportar_para_anchor_ledge.extrair_ano_manutencao("04/07/2026"), "2026")
+        self.assertEqual(exportar_para_anchor_ledge.extrair_ano_manutencao("2026-07-04"), "2026")
+        self.assertEqual(exportar_para_anchor_ledge.extrair_ano_manutencao("sem-ano"), "")
         self.assertEqual(exportar_para_anchor_ledge.extrair_ano_manutencao(""), "")
 
-    def test_mapear_estrelas(self):
-        """Testa o mapeamento de estrelas baseado no campo destaque."""
+    def test_mapear_estrelas(self) -> None:
+        """Mapeia o destaque para 3 ou 0 estrelas."""
         self.assertEqual(exportar_para_anchor_ledge.mapear_estrelas(True), "3")
         self.assertEqual(exportar_para_anchor_ledge.mapear_estrelas(False), "0")
 
-    def test_determinar_status_e_material(self):
-        """Testa o preenchimento de status e material baseado no tipo da via."""
-        # Via esportiva
-        status, mat = exportar_para_anchor_ledge.determinar_status_e_material("via_esportiva")
-        self.assertEqual(status, "OPEN")
-        self.assertEqual(mat, "UNKNOWN")
+    def test_determinar_status_e_material(self) -> None:
+        """Determina status e material conforme o tipo da via."""
+        self.assertEqual(
+            exportar_para_anchor_ledge.determinar_status_e_material("via_esportiva"),
+            ("OPEN", "UNKNOWN"),
+        )
+        self.assertEqual(
+            exportar_para_anchor_ledge.determinar_status_e_material("via_movel"),
+            ("OPEN", "TRAD"),
+        )
+        self.assertEqual(
+            exportar_para_anchor_ledge.determinar_status_e_material("projeto"),
+            ("CLOSED", ""),
+        )
 
-        # Via movel
-        status, mat = exportar_para_anchor_ledge.determinar_status_e_material("via_movel")
-        self.assertEqual(status, "OPEN")
-        self.assertEqual(mat, "TRAD")
+    def test_processar_croqui_unificado_exporta_csv(self) -> None:
+        """Exporta vias diretamente de setores_ou_grupos e mapas_gerais na raiz do Croqui."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            base = Path(tmp_dir)
+            pasta_croqui = base / "br_mg_teste"
+            pasta_croqui.mkdir(parents=True)
 
-        # Projeto
-        status, mat = exportar_para_anchor_ledge.determinar_status_e_material("projeto")
-        self.assertEqual(status, "CLOSED")
-        self.assertEqual(mat, "")
+            croqui = croqui_pb2.Croqui(id="br_mg_teste", nome="Pedra Teste")
+            mapa_geral = croqui.mapas_gerais.conteudo.mapas.add(
+                caminho_imagem_mapa="imagens/geral.webp"
+            )
+            ref_geral = mapa_geral.referencias.add(alvo_uid="uid_via_1")
+            ref_geral.pontos_uids.append("poi_1")
+
+            sg = croqui.setores_ou_grupos.add()
+            setor = sg.setor.conteudo
+            setor.nome = "Setor Principal"
+            esc = setor.escaladas.add(uid="uid_via_1")
+            esc.via_esportiva.nome = "Aresta Clássica"
+            esc.via_esportiva.dificuldade = croqui_pb2.GrauVia.BR_7A
+            esc.via_esportiva.extensao = 25
+            esc.via_esportiva.quantidade_protecoes_intermediarias = 8
+            esc.via_esportiva.conquistadores.append("Fulano")
+            esc.via_esportiva.data_abertura = "2010-05"
+            esc.via_esportiva.data_manutencao = "10/08/2023"
+            esc.via_esportiva.destaque = True
+            esc.via_esportiva.descricao = "Linha aérea."
+
+            (pasta_croqui / "compilado.binarypb").write_bytes(croqui.SerializeToString())
+            csv_saida = base / "saida.csv"
+
+            exportar_para_anchor_ledge.processar_croqui(
+                "br_mg_teste",
+                database_dir=str(base),
+                output_path=csv_saida,
+            )
+
+            self.assertTrue(csv_saida.is_file())
+            with open(csv_saida, encoding="utf-8", newline="") as f:
+                linhas = list(csv.DictReader(f))
+            self.assertEqual(len(linhas), 1)
+            self.assertEqual(linhas[0]["id"], "poi_1")
+            self.assertEqual(linhas[0]["name"], "Aresta Clássica")
+            self.assertEqual(linhas[0]["grade"], "7a")
+            self.assertEqual(linhas[0]["height"], "25")
+            self.assertEqual(linhas[0]["bolts"], "8")
+            self.assertEqual(linhas[0]["stars"], "3")
+            self.assertEqual(linhas[0]["sectorId"], "Setor Principal")
 
 
 if __name__ == "__main__":

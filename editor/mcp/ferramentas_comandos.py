@@ -3,6 +3,7 @@
 
 import base64
 import json
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,29 @@ from editor.controllers.croqui_controller import CroquiController
 from editor.controllers.mapas_controller import MapasController
 from editor.mcp.resolvedor_alvo import resolver_alvo_mcp
 from editor.mcp.servidor import ServidorMCP
+from editor.models.croqui_model import CAMPOS_REPEATED_COM_UID_INDEXADO
+
+_CAMPOS_QUE_AFETAM_INDICE_UIDS: frozenset[str] = CAMPOS_REPEATED_COM_UID_INDEXADO | {
+    "nome",
+    "texto",
+    "uid",
+    "tipo",
+    "via_esportiva",
+    "via_movel",
+    "boulder",
+    "via_multiplas_enfiadas",
+    "highline",
+    "setor",
+    "grupo",
+    "conteudo",
+}
+
+
+def _campos_exigem_reindexacao_uids(nomes_campos: Iterable[str]) -> bool:
+    """Retorna True se algum campo alterado puder criar, remover ou renomear entidades indexadas."""
+    return any(
+        str(nome).split(".", 1)[0] in _CAMPOS_QUE_AFETAM_INDICE_UIDS for nome in nomes_campos
+    )
 
 
 def _decodificar_bytes_entrada(
@@ -289,7 +313,8 @@ def registrar_ferramentas_comandos(
             operacoes=operacoes,
             preservar_campos_compativeis=bool(args.get("preservar_campos_compativeis", False)),
         )
-        model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
+        if _campos_exigem_reindexacao_uids(nomes_alterados):
+            model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
         return {
             "status": "ok",
             "alvo": alvo,
@@ -305,11 +330,13 @@ def registrar_ferramentas_comandos(
         preservar_padrao = bool(args.get("preservar_campos_compativeis", False))
         operacoes_coagidas: list[dict[str, Any]] = []
         alvos_alterados: list[str] = []
+        nomes_alterados_lote: list[str] = []
         total_campos = 0
         for item in operacoes_brutas:
             alvo_op, _, nomes_item, ops_item = _preparar_operacoes_coagidas(item, preservar_padrao)
             operacoes_coagidas.extend(ops_item)
             alvos_alterados.append(alvo_op)
+            nomes_alterados_lote.extend(nomes_item)
             total_campos += len(nomes_item)
 
         croqui_controller.alterar_em_lote(
@@ -317,7 +344,8 @@ def registrar_ferramentas_comandos(
             texto_macro=args.get("descricao_macro"),
             preservar_campos_compativeis=preservar_padrao,
         )
-        model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
+        if _campos_exigem_reindexacao_uids(nomes_alterados_lote):
+            model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
         return {
             "status": "ok",
             "quantidade_operacoes": len(operacoes_brutas),
@@ -350,7 +378,8 @@ def registrar_ferramentas_comandos(
         colecao = getattr(msg, campo)
         idx_final = len(colecao) if indice is None or int(indice) < 0 else int(indice)
         croqui_controller.adicionar_multiplos_repeated(msg, campo, idx_final, itens_proto)
-        model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
+        if _campos_exigem_reindexacao_uids([campo]):
+            model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
         caminho_item = f"{caminho}.{campo}.{idx_final}" if caminho else f"{campo}.{idx_final}"
         resposta: dict[str, Any] = {
             "status": "ok",
@@ -376,7 +405,8 @@ def registrar_ferramentas_comandos(
                 f"Índice fora de alcance ({indice}) para o campo '{campo}' de tamanho {len(colecao)}."
             )
         croqui_controller.remover_repeated(msg, campo, indice, colecao[indice])
-        model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
+        if _campos_exigem_reindexacao_uids([campo]):
+            model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
         return {
             "status": "ok",
             "caminho": caminho,
@@ -582,40 +612,36 @@ def registrar_ferramentas_comandos(
     def _gerar_malha_estrada(args: dict[str, Any]) -> dict[str, Any]:
         from scripts.gerar_malha_estrada_lib import (
             ClienteOverpass,
-            construir_malha_estrada_pico_proto,
+            construir_malha_estrada_proto,
         )
 
         alvo_bruto = str(args.get("alvo") or "").strip()
-        if alvo_bruto in ("", "root"):
-            alvo_bruto = "picos.0"
-        raiz_ro = model.obter_croqui_readonly()
-        if alvo_bruto == "picos.0" and len(raiz_ro.picos) == 0:
-            raise ValueError("O croqui atual não possui picos cadastrados.")
-
-        msg_alvo, caminho_pico = resolver_alvo_mcp(model, alvo_bruto)
-        if msg_alvo.DESCRIPTOR.name != "Pico":
-            raise ValueError(f"O alvo '{alvo_bruto}' ('{caminho_pico}') não corresponde a um Pico.")
+        msg_alvo, caminho_croqui = resolver_alvo_mcp(model, alvo_bruto)
+        if msg_alvo.DESCRIPTOR.name != "Croqui":
+            raise ValueError(
+                f"O alvo '{alvo_bruto}' ('{caminho_croqui}') não corresponde ao Croqui."
+            )
 
         lat_e7 = int(msg_alvo.localizacao.latitude or 0)
         lon_e7 = int(msg_alvo.localizacao.longitude or 0)
         if lat_e7 == 0 and lon_e7 == 0:
             raise ValueError(
-                "O pico não possui coordenadas de localização válidas (latitude/longitude) "
+                "O croqui não possui coordenadas de localização válidas (latitude/longitude) "
                 "para gerar o mapa de pontos de estrada."
             )
 
         cliente = cliente_overpass or ClienteOverpass()
-        malha_proto = construir_malha_estrada_pico_proto(lat_e7, lon_e7, cliente)
+        malha_proto = construir_malha_estrada_proto(lat_e7, lon_e7, cliente)
         arq_malha = croqui_pb2.ArquivoMalhaEstrada()
         arq_malha.conteudo.CopyFrom(malha_proto)
 
         croqui_controller.alterar_campo(
-            alvo=caminho_pico,
+            alvo=caminho_croqui,
             campos={"malha_estrada": arq_malha},
         )
         return {
             "status": "ok",
-            "alvo": caminho_pico,
+            "alvo": caminho_croqui,
             "latitude_referencia_e7": int(malha_proto.latitude_referencia_e7),
             "longitude_referencia_e7": int(malha_proto.longitude_referencia_e7),
             "quantidade_nos": len(malha_proto.nos),
@@ -704,7 +730,7 @@ def registrar_ferramentas_comandos(
             "properties": {
                 "alvo": {
                     "type": "string",
-                    "description": "UID NanoID ou caminho da mensagem pai (ex: UID do Grupo, Pico ou Setor).",
+                    "description": "UID NanoID ou caminho da mensagem pai (ex: UID do Croqui, Grupo ou Setor).",
                 },
                 "campo": {
                     "type": "string",
@@ -779,13 +805,13 @@ def registrar_ferramentas_comandos(
     )
     servidor.registrar_ferramenta(
         nome="aresta_migrar_setor",
-        descricao="Migra atomicamente um setor entre um Pico e um Grupo.",
+        descricao="Migra atomicamente um setor entre a raiz do Croqui e um Grupo.",
         esquema_entrada={
             "type": "object",
             "properties": {
                 "alvo_origem": {
                     "type": "string",
-                    "description": "UID ou caminho do Pico/Grupo de origem.",
+                    "description": "UID ou caminho do Croqui/Grupo de origem (vazio para raiz).",
                 },
                 "campo_origem": {
                     "type": "string",
@@ -794,7 +820,7 @@ def registrar_ferramentas_comandos(
                 "indice_origem": {"type": "integer", "description": "Índice 0-based na origem."},
                 "alvo_destino": {
                     "type": "string",
-                    "description": "UID ou caminho do Pico/Grupo de destino.",
+                    "description": "UID ou caminho do Croqui/Grupo de destino (vazio para raiz).",
                 },
                 "campo_destino": {
                     "type": "string",
@@ -962,15 +988,15 @@ def registrar_ferramentas_comandos(
         nome="aresta_gerar_malha_estrada",
         descricao=(
             "Gera ou atualiza o mapa de pontos de estrada (Overpass/OSM com Dijkstra por tempo "
-            "`duracao_minutos` e `distancia_metros`) para um Pico do croqui e registra na pilha "
-            "de Undo/Redo (`pico.malha_estrada`)."
+            "`duracao_minutos` e `distancia_metros`) para o Croqui e registra na pilha "
+            "de Undo/Redo (`croqui.malha_estrada`)."
         ),
         esquema_entrada={
             "type": "object",
             "properties": {
                 "alvo": {
                     "type": "string",
-                    "description": "Caminho do Pico alvo (opcional; padrão 'picos.0').",
+                    "description": "UID ou caminho do Croqui raiz (opcional; padrão '').",
                 },
             },
         },

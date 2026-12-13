@@ -69,6 +69,7 @@ jobs:
             database
             editor
             coleta_de_betas
+            geoespacial
             serving
             scripts
             migracoes

@@ -6,6 +6,7 @@ Controlador da Arquitetura MVC para o Croqui.
 Orquestra intenções da UI gerando comandos canônicos no QUndoStack / histórico.
 """
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,13 @@ from editor.core.geometrias_poi import redimensionar_pois_proporcionalmente
 from editor.core.imagens_croqui import extrair_caminhos_imagens
 from editor.models.croqui_model import CroquiModel
 from editor.models.readonly_proxy import _copia_segura
+
+# Limiares canônicos únicos de confiança da LLM para triagem de betas e cores na UI:
+# - Verde (>= 80): aprovação automática em Escalada.betas
+# - Amarelo (30..79): enviado para betas_nao_revisados (revisão humana)
+# - Vermelho (< 30): rejeição automática em betas_rejeitados
+LIMIAR_APROVACAO_AUTO_BETA: int = 80
+LIMIAR_REJEICAO_AUTO_BETA: int = 30
 
 
 def _eh_campo_compativel_oneof(f_orig: Any, f_dest: Any | None) -> bool:
@@ -176,10 +184,16 @@ class CroquiController:
                         c for item_novo in val_c for c in extrair_caminhos_imagens(item_novo)
                     }
                     colecao_atual = getattr(msg_alvo, nome_c)
+                    raiz_raw = getattr(
+                        self.model.obter_croqui_readonly(),
+                        "_obj",
+                        self.model.obter_croqui_readonly(),
+                    )
+                    alvo_cmd = caminho_res if (caminho_res or msg_alvo is raiz_raw) else msg_alvo
                     for idx_rem in range(len(colecao_atual) - 1, -1, -1):
                         cmd_rem = CmdRemoverRepeated(
                             model=self.model,
-                            alvo=msg_alvo,
+                            alvo=alvo_cmd,
                             campo_nome=nome_c,
                             index=idx_rem,
                             valor_removido=colecao_atual[idx_rem],
@@ -192,7 +206,7 @@ class CroquiController:
                         comandos.append(
                             CmdAdicionarRepeated(
                                 model=self.model,
-                                alvo=msg_alvo,
+                                alvo=alvo_cmd,
                                 campo_nome=nome_c,
                                 index=idx_add,
                                 valor=item_novo,
@@ -450,10 +464,18 @@ class CroquiController:
         """Adiciona um ou mais itens consecutivos em coleção repeated (em CmdMacro quando múltiplos)."""
         if not valores:
             return
+        caminho_alvo = validar_pertence_ao_croqui(
+            self.model, msg, campo_nome, nome_comando="CmdAdicionarRepeated"
+        )
+        raiz_raw = getattr(
+            self.model.obter_croqui_readonly(), "_obj", self.model.obter_croqui_readonly()
+        )
+        msg_raw = getattr(msg, "_obj", msg)
+        alvo_cmd = caminho_alvo if (caminho_alvo or msg_raw is raiz_raw) else msg
         comandos: list[ComandoEditor] = [
             CmdAdicionarRepeated(
                 model=self.model,
-                alvo=msg,
+                alvo=alvo_cmd,
                 campo_nome=campo_nome,
                 index=index_inicial + offset,
                 valor=item,
@@ -512,10 +534,18 @@ class CroquiController:
         """Altera múltiplos itens de uma coleção repeated simultaneamente via CmdMacro."""
         if not alteracoes:
             return
+        caminho_alvo = validar_pertence_ao_croqui(
+            self.model, msg, campo_nome, nome_comando="CmdAlterarCampo"
+        )
+        raiz_raw = getattr(
+            self.model.obter_croqui_readonly(), "_obj", self.model.obter_croqui_readonly()
+        )
+        msg_raw = getattr(msg, "_obj", msg)
+        alvo_cmd = caminho_alvo if (caminho_alvo or msg_raw is raiz_raw) else msg
         comandos: list[ComandoEditor] = [
             CmdAlterarCampo(
                 model=self.model,
-                alvo=msg,
+                alvo=alvo_cmd,
                 campo_nome=f"{campo_nome}.{idx}",
                 valor_novo=v_novo,
                 valor_antigo=v_antigo,
@@ -993,24 +1023,30 @@ class CroquiController:
     ) -> int:
         """
         Adiciona candidatos recém-coletados em betas_nao_scorados da escalada,
-        descartando URLs já presentes nas 4 listas da via e empilhando um único comando Undo/Redo.
+        descartando mídias já presentes nas 4 listas da via (por chave de identidade)
+        e empilhando um único comando Undo/Redo.
         """
         from aresta_api.proto.generated import beta_pb2
         from coleta_de_betas.extratores.deduplicador import (
+            chave_identidade_midia,
             normalizar_url,
             obter_urls_conhecidas_escalada,
         )
 
         esc_raw = self._obter_escalada_por_uid(escalada_uid)
         curadoria_atual = self._obter_curadoria_escalada(escalada_uid)
-        urls_conhecidas = obter_urls_conhecidas_escalada(esc_raw, curadoria_atual)
+        chaves_conhecidas = {
+            chave_identidade_midia(u)
+            for u in obter_urls_conhecidas_escalada(esc_raw, curadoria_atual)
+        }
 
         novos: list[beta_pb2.CandidatoMidiaBeta] = []
         for cand in candidatos:
             url_norm = normalizar_url(cand.midia.url)
-            if not url_norm or url_norm in urls_conhecidas:
+            chave = chave_identidade_midia(url_norm)
+            if not url_norm or not chave or chave in chaves_conhecidas:
                 continue
-            urls_conhecidas.add(url_norm)
+            chaves_conhecidas.add(chave)
             copia = beta_pb2.CandidatoMidiaBeta()
             copia.CopyFrom(cand)
             copia.midia.url = url_norm
@@ -1031,60 +1067,6 @@ class CroquiController:
                     alvo=caminho_cur,
                     campo_nome="betas_nao_scorados",
                     index=len(curadoria_esc.betas_nao_scorados),
-                    valor=item,
-                    context_path=ctx,
-                )
-                self._executar_comando(cmd_add)
-        finally:
-            self.finalizar_grupo_undo()
-        return len(novos)
-
-    def adicionar_betas_rejeitados_lote(
-        self,
-        escalada_uid: str,
-        midias_rejeitadas: Any,
-        context_path: str | None = None,
-    ) -> int:
-        """
-        Adiciona itens auto-filtrados em lote em betas_rejeitados da escalada,
-        descartando URLs já presentes nas 4 listas da via e empilhando comandos Undo/Redo.
-        """
-        from aresta_api.proto.generated import beta_pb2
-        from coleta_de_betas.extratores.deduplicador import (
-            normalizar_url,
-            obter_urls_conhecidas_escalada,
-        )
-
-        esc_raw = self._obter_escalada_por_uid(escalada_uid)
-        curadoria_atual = self._obter_curadoria_escalada(escalada_uid)
-        urls_conhecidas = obter_urls_conhecidas_escalada(esc_raw, curadoria_atual)
-
-        novos: list[beta_pb2.MidiaBeta] = []
-        for midia in midias_rejeitadas:
-            url_norm = normalizar_url(midia.url)
-            if not url_norm or url_norm in urls_conhecidas:
-                continue
-            urls_conhecidas.add(url_norm)
-            copia = beta_pb2.MidiaBeta()
-            copia.CopyFrom(midia)
-            copia.url = url_norm
-            novos.append(copia)
-
-        if not novos:
-            return 0
-
-        ctx = context_path or self.contexto_atual_path
-        self.iniciar_grupo_undo("Registrar Betas Auto-Filtrados")
-        try:
-            caminho_cur, curadoria_esc = self._garantir_caminho_e_curadoria_escalada(
-                escalada_uid, ctx
-            )
-            for item in novos:
-                cmd_add = CmdAdicionarRepeated(
-                    model=self.model,
-                    alvo=caminho_cur,
-                    campo_nome="betas_rejeitados",
-                    index=len(curadoria_esc.betas_rejeitados),
                     valor=item,
                     context_path=ctx,
                 )
@@ -1342,10 +1324,11 @@ class CroquiController:
         score_minimo: int,
         escalada_uid: str = "",
         context_path: str | None = None,
+        alvos_filtrados: set[tuple[str, int]] | None = None,
     ) -> int:
         """
         Aprova em lote todos os candidatos de betas_nao_revisados com llm_confidence_score >= score_minimo
-        (restritos a escalada_uid se informado), empilhando um único grupo Undo/Redo.
+        (restritos a escalada_uid e/ou alvos_filtrados se informados), empilhando um único grupo Undo/Redo.
         """
         from aresta_api.proto.generated import beta_pb2
 
@@ -1368,6 +1351,7 @@ class CroquiController:
                 (idx, cand)
                 for idx, cand in enumerate(cur_esc.betas_nao_revisados)
                 if int(cand.resultado_llm.llm_confidence_score) >= limiar
+                and (alvos_filtrados is None or (cur_esc.escalada_uid, idx) in alvos_filtrados)
             ]
             if itens_match:
                 alvos.append(
@@ -1421,10 +1405,11 @@ class CroquiController:
         score_maximo_exclusivo: int,
         escalada_uid: str = "",
         context_path: str | None = None,
+        alvos_filtrados: set[tuple[str, int]] | None = None,
     ) -> int:
         """
         Rejeita em lote todos os candidatos de betas_nao_revisados com llm_confidence_score < score_maximo_exclusivo
-        (restritos a escalada_uid se informado), movendo-os para betas_rejeitados em um único grupo Undo/Redo.
+        (restritos a escalada_uid e/ou alvos_filtrados se informados), movendo-os para betas_rejeitados em um único grupo Undo/Redo.
         """
         from aresta_api.proto.generated import beta_pb2
 
@@ -1445,6 +1430,7 @@ class CroquiController:
                 (idx, cand)
                 for idx, cand in enumerate(cur_esc.betas_nao_revisados)
                 if int(cand.resultado_llm.llm_confidence_score) < limiar
+                and (alvos_filtrados is None or (cur_esc.escalada_uid, idx) in alvos_filtrados)
             ]
             if itens_match:
                 alvos.append(
@@ -1492,3 +1478,620 @@ class CroquiController:
         finally:
             self.finalizar_grupo_undo()
         return total_rejeitados
+
+    def pontuar_betas_em_lote(
+        self,
+        escaladas: Sequence[dict[str, Any]],
+        context_path: str | None = None,
+    ) -> dict[str, int]:
+        """
+        Avalia candidatos de `betas_nao_scorados` em múltiplas escaladas de forma atômica
+        via um único `CmdMacro`, aplicando triagem automática nos limiares canônicos:
+        - `>= LIMIAR_APROVACAO_AUTO_BETA` (80): aprovado automaticamente em `Escalada.betas` (deduplicado);
+        - `LIMIAR_REJEICAO_AUTO_BETA .. LIMIAR_APROVACAO_AUTO_BETA - 1` (30..79): enviado para
+          `betas_nao_revisados` em ordem decrescente de score (revisão humana);
+        - `< LIMIAR_REJEICAO_AUTO_BETA` (30): rejeitado automaticamente em `betas_rejeitados` (deduplicado).
+        """
+        from aresta_api.proto.generated import beta_pb2
+        from coleta_de_betas.extratores.deduplicador import chave_identidade_midia, normalizar_url
+
+        if (
+            not isinstance(escaladas, Sequence)
+            or isinstance(escaladas, (str, bytes))
+            or not escaladas
+        ):
+            raise ValueError("Informe uma lista não vazia em 'escaladas' para pontuar betas.")
+
+        operacoes: list[dict[str, Any]] = []
+        total_candidatos = 0
+        aprovados_automaticamente = 0
+        enviados_revisao_humana = 0
+        rejeitados_automaticamente = 0
+
+        for item_esc in escaladas:
+            esc_uid = str(item_esc.get("escalada_uid") or "").strip()
+            esc_raw = self._obter_escalada_por_uid(esc_uid)
+            caminho_cur, curadoria_esc = self._obter_caminho_e_curadoria_escalada(esc_uid)
+            if caminho_cur is None or curadoria_esc is None:
+                raise ValueError(f"Escalada '{esc_uid}' não possui candidatos em curadoria_betas.")
+
+            avaliacoes = item_esc.get("avaliacoes")
+            if (
+                not isinstance(avaliacoes, Sequence)
+                or isinstance(avaliacoes, (str, bytes))
+                or not avaliacoes
+            ):
+                raise ValueError(
+                    f"Informe uma lista não vazia em 'avaliacoes' para a escalada '{esc_uid}'."
+                )
+
+            mapa_indices_por_url: dict[str, int] = {}
+            for idx_cand, cand in enumerate(curadoria_esc.betas_nao_scorados):
+                chave_url = normalizar_url(cand.midia.url)
+                if chave_url and chave_url not in mapa_indices_por_url:
+                    mapa_indices_por_url[chave_url] = idx_cand
+
+            indices_promovidos: dict[int, tuple[int, str]] = {}
+            for av in avaliacoes:
+                url_raw = str(av.get("url") or "").strip()
+                url_norm = normalizar_url(url_raw)
+                idx_cand = mapa_indices_por_url.get(url_norm, -1)
+                if idx_cand < 0:
+                    raise ValueError(
+                        f"Candidato com URL '{url_raw}' não encontrado em betas_nao_scorados "
+                        f"da escalada '{esc_uid}'."
+                    )
+                if idx_cand in indices_promovidos:
+                    raise ValueError(
+                        f"Avaliação duplicada para a URL '{url_raw}' na escalada '{esc_uid}'."
+                    )
+
+                score_bruto = av.get("llm_confidence_score")
+                if (
+                    isinstance(score_bruto, bool)
+                    or not isinstance(score_bruto, int)
+                    or not (0 <= score_bruto <= 100)
+                ):
+                    raise ValueError(
+                        f"Score 'llm_confidence_score' inválido ({score_bruto!r}) para '{url_raw}'; "
+                        "informe um inteiro entre 0 e 100."
+                    )
+
+                justificativa = str(av.get("llm_reasoning") or "").strip()
+                if not justificativa:
+                    raise ValueError(
+                        f"Campo 'llm_reasoning' obrigatório e não vazio para '{url_raw}' "
+                        f"na escalada '{esc_uid}'."
+                    )
+
+                indices_promovidos[idx_cand] = (score_bruto, justificativa)
+
+            novos_nao_scorados: list[beta_pb2.CandidatoMidiaBeta] = []
+            recem_pontuados_revisao: list[beta_pb2.CandidatoMidiaBeta] = []
+            novos_betas_aprovados: list[beta_pb2.MidiaBeta] = []
+            for b_ex in esc_raw.betas:
+                copia_b = beta_pb2.MidiaBeta()
+                copia_b.CopyFrom(b_ex)
+                novos_betas_aprovados.append(copia_b)
+            urls_aprovadas = {chave_identidade_midia(b.url) for b in novos_betas_aprovados}
+            houve_auto_aprovacao = False
+
+            novos_rejeitados: list[beta_pb2.MidiaBeta] = []
+            for r_ex in curadoria_esc.betas_rejeitados:
+                copia_r = beta_pb2.MidiaBeta()
+                copia_r.CopyFrom(r_ex)
+                novos_rejeitados.append(copia_r)
+            urls_rejeitadas = {chave_identidade_midia(r.url) for r in novos_rejeitados}
+            houve_auto_rejeicao = False
+
+            for idx_cand, cand_orig in enumerate(curadoria_esc.betas_nao_scorados):
+                if idx_cand not in indices_promovidos:
+                    copia_mantida = beta_pb2.CandidatoMidiaBeta()
+                    copia_mantida.CopyFrom(cand_orig)
+                    novos_nao_scorados.append(copia_mantida)
+                    continue
+
+                score_val, justif_val = indices_promovidos[idx_cand]
+                chave_midia = chave_identidade_midia(cand_orig.midia.url)
+                if score_val >= LIMIAR_APROVACAO_AUTO_BETA:
+                    aprovados_automaticamente += 1
+                    if chave_midia not in urls_aprovadas:
+                        novos_betas_aprovados.append(
+                            beta_pb2.MidiaBeta(
+                                url=cand_orig.midia.url,
+                                titulo=cand_orig.midia.titulo,
+                                fonte=cand_orig.midia.fonte,
+                            )
+                        )
+                        urls_aprovadas.add(chave_midia)
+                        houve_auto_aprovacao = True
+                elif score_val < LIMIAR_REJEICAO_AUTO_BETA:
+                    rejeitados_automaticamente += 1
+                    if chave_midia not in urls_rejeitadas:
+                        novos_rejeitados.append(
+                            beta_pb2.MidiaBeta(
+                                url=cand_orig.midia.url,
+                                titulo=cand_orig.midia.titulo,
+                                fonte=cand_orig.midia.fonte,
+                            )
+                        )
+                        urls_rejeitadas.add(chave_midia)
+                        houve_auto_rejeicao = True
+                else:
+                    enviados_revisao_humana += 1
+                    copia_pont = beta_pb2.CandidatoMidiaBeta()
+                    copia_pont.CopyFrom(cand_orig)
+                    copia_pont.resultado_llm.llm_confidence_score = score_val
+                    copia_pont.resultado_llm.llm_reasoning = justif_val
+                    recem_pontuados_revisao.append(copia_pont)
+
+            novos_nao_revisados: list[beta_pb2.CandidatoMidiaBeta] = []
+            for item_existente in curadoria_esc.betas_nao_revisados:
+                copia_ex = beta_pb2.CandidatoMidiaBeta()
+                copia_ex.CopyFrom(item_existente)
+                novos_nao_revisados.append(copia_ex)
+            novos_nao_revisados.extend(recem_pontuados_revisao)
+            novos_nao_revisados.sort(
+                key=lambda c: int(c.resultado_llm.llm_confidence_score),
+                reverse=True,
+            )
+
+            campos_curadoria: dict[str, Any] = {
+                "betas_nao_scorados": novos_nao_scorados,
+                "betas_nao_revisados": novos_nao_revisados,
+            }
+            if houve_auto_rejeicao:
+                campos_curadoria["betas_rejeitados"] = novos_rejeitados
+            operacoes.append({"alvo": caminho_cur, "campos": campos_curadoria})
+            if houve_auto_aprovacao:
+                operacoes.append({"alvo": esc_uid, "campos": {"betas": novos_betas_aprovados}})
+            total_candidatos += len(indices_promovidos)
+
+        ctx_anterior = self.contexto_atual_path
+        if context_path is not None:
+            self.contexto_atual_path = context_path
+        try:
+            self.alterar_em_lote(operacoes, texto_macro="Pontuar Betas (MCP)")
+        finally:
+            self.contexto_atual_path = ctx_anterior
+
+        return {
+            "escaladas_atualizadas": len(escaladas),
+            "candidatos_pontuados": total_candidatos,
+            "aprovados_automaticamente": aprovados_automaticamente,
+            "enviados_revisao_humana": enviados_revisao_humana,
+            "rejeitados_automaticamente": rejeitados_automaticamente,
+        }
+
+    @staticmethod
+    def _resolver_fonte_midia_beta(fonte_bruta: Any, url_bruta: str) -> int:
+        from aresta_api.proto.generated import beta_pb2
+        from coleta_de_betas.extratores.blog import classificar_fonte_url
+
+        if fonte_bruta is not None and fonte_bruta != "":
+            desc_enum = beta_pb2.FonteMidia.Enum.DESCRIPTOR
+            if isinstance(fonte_bruta, str):
+                val_enum = desc_enum.values_by_name.get(fonte_bruta.strip().upper())
+                if val_enum is not None and val_enum.number != beta_pb2.FonteMidia.INDEFINIDO:
+                    return int(val_enum.number)
+            elif (
+                isinstance(fonte_bruta, int)
+                and not isinstance(fonte_bruta, bool)
+                and fonte_bruta in desc_enum.values_by_number
+                and fonte_bruta != beta_pb2.FonteMidia.INDEFINIDO
+            ):
+                return int(fonte_bruta)
+            raise ValueError(f"Fonte de mídia '{fonte_bruta}' inválida.")
+
+        inferida = classificar_fonte_url(url_bruta)
+        if inferida is None:
+            raise ValueError(f"Não foi possível inferir a fonte da mídia pela URL '{url_bruta}'.")
+        return int(inferida)
+
+    @staticmethod
+    def _indice_url_em_lista_curadoria(
+        colecao: Sequence[Any], url_norm: str, eh_candidato: bool
+    ) -> int:
+        from coleta_de_betas.extratores.deduplicador import chave_identidade_midia
+
+        chave_alvo = chave_identidade_midia(url_norm)
+        for idx, item in enumerate(colecao):
+            url_item = item.midia.url if eh_candidato else item.url
+            if chave_identidade_midia(url_item) == chave_alvo:
+                return idx
+        return -1
+
+    def adicionar_betas_para_revisao(
+        self,
+        itens: Sequence[dict[str, Any]],
+        context_path: str | None = None,
+    ) -> dict[str, int]:
+        """
+        Adiciona ou atualiza candidatos a beta para revisão humana por `(escalada_uid, url)`.
+        Resgata itens presentes em `betas_rejeitados`, preserva itens já aprovados em
+        `Escalada.betas` e roteia para `betas_nao_revisados` (com score) ou `betas_nao_scorados`.
+        """
+        from aresta_api.proto.generated import beta_pb2
+        from coleta_de_betas.extratores.deduplicador import (
+            chave_identidade_midia,
+            normalizar_url,
+        )
+
+        if not isinstance(itens, Sequence) or isinstance(itens, (str, bytes)) or not itens:
+            raise ValueError("Informe uma lista não vazia em 'itens' para adicionar betas.")
+
+        itens_validados: list[dict[str, Any]] = []
+        pares_vistos: set[tuple[str, str]] = set()
+        for item in itens:
+            esc_uid = str(item.get("escalada_uid") or "").strip()
+            esc_raw = self._obter_escalada_por_uid(esc_uid)
+            url_bruta = str(item.get("url") or "").strip()
+            url_norm = normalizar_url(url_bruta)
+            chave_midia = chave_identidade_midia(url_norm)
+            if not url_norm or not chave_midia:
+                raise ValueError(f"URL inválida '{url_bruta}' para a escalada '{esc_uid}'.")
+            if (esc_uid, chave_midia) in pares_vistos:
+                raise ValueError(
+                    f"URL duplicada '{url_bruta}' para a escalada '{esc_uid}' no mesmo lote."
+                )
+            pares_vistos.add((esc_uid, chave_midia))
+
+            fonte_num = self._resolver_fonte_midia_beta(item.get("fonte"), url_bruta)
+
+            snippets_brutos = item.get("snippets")
+            if snippets_brutos is None:
+                snippets_limpos: list[str] = []
+            elif isinstance(snippets_brutos, Sequence) and not isinstance(
+                snippets_brutos, (str, bytes)
+            ):
+                snippets_limpos = [str(s).strip() for s in snippets_brutos if str(s).strip()]
+            else:
+                raise ValueError(f"O campo 'snippets' de '{url_bruta}' deve ser uma lista.")
+
+            score_bruto = item.get("llm_confidence_score")
+            justif_bruta = str(item.get("llm_reasoning") or "").strip()
+            if (score_bruto is not None) != bool(justif_bruta):
+                raise ValueError(
+                    f"Informe ambos 'llm_confidence_score' e 'llm_reasoning' juntos para '{url_bruta}'."
+                )
+            if score_bruto is not None and (
+                isinstance(score_bruto, bool)
+                or not isinstance(score_bruto, int)
+                or not (0 <= score_bruto <= 100)
+            ):
+                raise ValueError(
+                    f"Score 'llm_confidence_score' inválido ({score_bruto!r}) para '{url_bruta}'; "
+                    "informe um inteiro entre 0 e 100."
+                )
+
+            itens_validados.append(
+                {
+                    "escalada_uid": esc_uid,
+                    "esc_raw": esc_raw,
+                    "url_norm": url_norm,
+                    "titulo": str(item.get("titulo") or "").strip(),
+                    "fonte": fonte_num,
+                    "snippets": snippets_limpos,
+                    "score": score_bruto,
+                    "justificativa": justif_bruta,
+                }
+            )
+
+        resumo = {
+            "adicionados_nao_revisados": 0,
+            "adicionados_nao_scorados": 0,
+            "resgatados_de_rejeitados": 0,
+            "ja_aprovados": 0,
+        }
+        pendentes_mutacao: list[dict[str, Any]] = []
+        for entrada in itens_validados:
+            if (
+                self._indice_url_em_lista_curadoria(
+                    entrada["esc_raw"].betas, entrada["url_norm"], eh_candidato=False
+                )
+                >= 0
+            ):
+                resumo["ja_aprovados"] += 1
+            else:
+                pendentes_mutacao.append(entrada)
+
+        if not pendentes_mutacao:
+            return resumo
+
+        ctx = context_path or self.contexto_atual_path
+        self.iniciar_grupo_undo("Adicionar Betas para Revisão")
+        try:
+            for entrada in pendentes_mutacao:
+                esc_uid = entrada["escalada_uid"]
+                url_norm = entrada["url_norm"]
+                caminho_cur, curadoria_esc = self._garantir_caminho_e_curadoria_escalada(
+                    esc_uid, ctx
+                )
+
+                novo_cand = beta_pb2.CandidatoMidiaBeta()
+                novo_cand.midia.url = url_norm
+                novo_cand.midia.fonte = entrada["fonte"]
+
+                idx_rej = self._indice_url_em_lista_curadoria(
+                    curadoria_esc.betas_rejeitados, url_norm, eh_candidato=False
+                )
+                idx_ns = self._indice_url_em_lista_curadoria(
+                    curadoria_esc.betas_nao_scorados, url_norm, eh_candidato=True
+                )
+                idx_nr = self._indice_url_em_lista_curadoria(
+                    curadoria_esc.betas_nao_revisados, url_norm, eh_candidato=True
+                )
+
+                titulo_herdado = ""
+                snippets_herdados: list[str] = []
+                score_herdado: int | None = None
+                justif_herdada = ""
+
+                if idx_rej >= 0:
+                    midia_rej = curadoria_esc.betas_rejeitados[idx_rej]
+                    titulo_herdado = str(midia_rej.titulo)
+                    self._executar_comando(
+                        CmdRemoverRepeated(
+                            model=self.model,
+                            alvo=caminho_cur,
+                            campo_nome="betas_rejeitados",
+                            index=idx_rej,
+                            valor_removido=midia_rej,
+                            context_path=ctx,
+                        )
+                    )
+                    resumo["resgatados_de_rejeitados"] += 1
+
+                if idx_ns >= 0:
+                    cand_ns = curadoria_esc.betas_nao_scorados[idx_ns]
+                    titulo_herdado = titulo_herdado or str(cand_ns.midia.titulo)
+                    snippets_herdados.extend(cand_ns.snippets)
+                    self._executar_comando(
+                        CmdRemoverRepeated(
+                            model=self.model,
+                            alvo=caminho_cur,
+                            campo_nome="betas_nao_scorados",
+                            index=idx_ns,
+                            valor_removido=cand_ns,
+                            context_path=ctx,
+                        )
+                    )
+
+                estava_em_nr = idx_nr >= 0
+                if estava_em_nr:
+                    cand_nr = curadoria_esc.betas_nao_revisados[idx_nr]
+                    titulo_herdado = titulo_herdado or str(cand_nr.midia.titulo)
+                    snippets_herdados.extend(cand_nr.snippets)
+                    score_herdado = int(cand_nr.resultado_llm.llm_confidence_score)
+                    justif_herdada = str(cand_nr.resultado_llm.llm_reasoning)
+                    self._executar_comando(
+                        CmdRemoverRepeated(
+                            model=self.model,
+                            alvo=caminho_cur,
+                            campo_nome="betas_nao_revisados",
+                            index=idx_nr,
+                            valor_removido=cand_nr,
+                            context_path=ctx,
+                        )
+                    )
+
+                novo_cand.midia.titulo = entrada["titulo"] or titulo_herdado
+                for trecho in [*snippets_herdados, *entrada["snippets"]]:
+                    if trecho not in novo_cand.snippets:
+                        novo_cand.snippets.append(trecho)
+
+                score_final = entrada["score"] if entrada["score"] is not None else score_herdado
+                justif_final = entrada["justificativa"] or justif_herdada
+
+                if score_final is not None:
+                    novo_cand.resultado_llm.llm_confidence_score = int(score_final)
+                    novo_cand.resultado_llm.llm_reasoning = justif_final
+                    idx_ins = len(curadoria_esc.betas_nao_revisados)
+                    for i, existente in enumerate(curadoria_esc.betas_nao_revisados):
+                        if int(score_final) > existente.resultado_llm.llm_confidence_score:
+                            idx_ins = i
+                            break
+                    self._executar_comando(
+                        CmdAdicionarRepeated(
+                            model=self.model,
+                            alvo=caminho_cur,
+                            campo_nome="betas_nao_revisados",
+                            index=idx_ins,
+                            valor=novo_cand,
+                            context_path=ctx,
+                        )
+                    )
+                    if not estava_em_nr:
+                        resumo["adicionados_nao_revisados"] += 1
+                else:
+                    self._executar_comando(
+                        CmdAdicionarRepeated(
+                            model=self.model,
+                            alvo=caminho_cur,
+                            campo_nome="betas_nao_scorados",
+                            index=len(curadoria_esc.betas_nao_scorados),
+                            valor=novo_cand,
+                            context_path=ctx,
+                        )
+                    )
+                    resumo["adicionados_nao_scorados"] += 1
+        finally:
+            self.finalizar_grupo_undo()
+        return resumo
+
+    def remover_betas_por_url(
+        self,
+        itens: Sequence[dict[str, Any]],
+        bloquear_futura_coleta: bool = True,
+        context_path: str | None = None,
+    ) -> dict[str, int]:
+        """
+        Remove betas de uma escalada por `(escalada_uid, url)` de `Escalada.betas` ou das filas
+        pendentes, movendo-os para `betas_rejeitados` quando `bloquear_futura_coleta=True`.
+        """
+        from aresta_api.proto.generated import beta_pb2
+        from coleta_de_betas.extratores.deduplicador import (
+            chave_identidade_midia,
+            normalizar_url,
+        )
+
+        if not isinstance(itens, Sequence) or isinstance(itens, (str, bytes)) or not itens:
+            raise ValueError("Informe uma lista não vazia em 'itens' para remover betas.")
+
+        itens_validados: list[dict[str, Any]] = []
+        pares_vistos: set[tuple[str, str]] = set()
+        for item in itens:
+            esc_uid = str(item.get("escalada_uid") or "").strip()
+            esc_raw = self._obter_escalada_por_uid(esc_uid)
+            url_bruta = str(item.get("url") or "").strip()
+            url_norm = normalizar_url(url_bruta)
+            chave_midia = chave_identidade_midia(url_norm)
+            if not url_norm or not chave_midia:
+                raise ValueError(f"URL inválida '{url_bruta}' para a escalada '{esc_uid}'.")
+            if (esc_uid, chave_midia) in pares_vistos:
+                raise ValueError(
+                    f"URL duplicada '{url_bruta}' para a escalada '{esc_uid}' no mesmo lote."
+                )
+            pares_vistos.add((esc_uid, chave_midia))
+
+            bloquear_item = bool(item.get("bloquear_futura_coleta", bloquear_futura_coleta))
+            cur_esc = self._obter_curadoria_escalada(esc_uid)
+            encontrada = (
+                self._indice_url_em_lista_curadoria(esc_raw.betas, url_norm, eh_candidato=False)
+                >= 0
+            )
+            if not encontrada and cur_esc is not None:
+                encontrada = (
+                    self._indice_url_em_lista_curadoria(
+                        cur_esc.betas_nao_revisados, url_norm, eh_candidato=True
+                    )
+                    >= 0
+                    or self._indice_url_em_lista_curadoria(
+                        cur_esc.betas_nao_scorados, url_norm, eh_candidato=True
+                    )
+                    >= 0
+                    or (
+                        not bloquear_item
+                        and self._indice_url_em_lista_curadoria(
+                            cur_esc.betas_rejeitados, url_norm, eh_candidato=False
+                        )
+                        >= 0
+                    )
+                )
+            if not encontrada:
+                raise ValueError(
+                    f"Mídia com URL '{url_bruta}' não encontrada na escalada '{esc_uid}'."
+                )
+
+            itens_validados.append(
+                {
+                    "escalada_uid": esc_uid,
+                    "esc_raw": esc_raw,
+                    "url_norm": url_norm,
+                    "bloquear": bloquear_item,
+                }
+            )
+
+        resumo = {
+            "removidos_de_aprovados": 0,
+            "removidos_de_pendentes": 0,
+            "movidos_para_rejeitados": 0,
+        }
+        ctx = context_path or self.contexto_atual_path
+        self.iniciar_grupo_undo("Remover Betas")
+        try:
+            for entrada in itens_validados:
+                esc_uid = entrada["escalada_uid"]
+                esc_raw = entrada["esc_raw"]
+                url_norm = entrada["url_norm"]
+                bloquear_item = entrada["bloquear"]
+
+                titulo_cap = ""
+                fonte_cap = beta_pb2.FonteMidia.INDEFINIDO
+
+                idx_ap = self._indice_url_em_lista_curadoria(
+                    esc_raw.betas, url_norm, eh_candidato=False
+                )
+                if idx_ap >= 0:
+                    midia_ap = esc_raw.betas[idx_ap]
+                    titulo_cap = str(midia_ap.titulo)
+                    fonte_cap = midia_ap.fonte
+                    self._executar_comando(
+                        CmdRemoverRepeated(
+                            model=self.model,
+                            alvo=esc_uid,
+                            campo_nome="betas",
+                            index=idx_ap,
+                            valor_removido=midia_ap,
+                            context_path=ctx,
+                        )
+                    )
+                    resumo["removidos_de_aprovados"] += 1
+
+                caminho_cur, cur_esc = self._obter_caminho_e_curadoria_escalada(esc_uid)
+                if caminho_cur is not None and cur_esc is not None:
+                    for campo_pend in ("betas_nao_revisados", "betas_nao_scorados"):
+                        colecao = getattr(cur_esc, campo_pend)
+                        idx_p = self._indice_url_em_lista_curadoria(
+                            colecao, url_norm, eh_candidato=True
+                        )
+                        if idx_p >= 0:
+                            cand_p = colecao[idx_p]
+                            titulo_cap = titulo_cap or str(cand_p.midia.titulo)
+                            if fonte_cap == beta_pb2.FonteMidia.INDEFINIDO:
+                                fonte_cap = cand_p.midia.fonte
+                            self._executar_comando(
+                                CmdRemoverRepeated(
+                                    model=self.model,
+                                    alvo=caminho_cur,
+                                    campo_nome=campo_pend,
+                                    index=idx_p,
+                                    valor_removido=cand_p,
+                                    context_path=ctx,
+                                )
+                            )
+                            resumo["removidos_de_pendentes"] += 1
+
+                    if not bloquear_item:
+                        idx_rej = self._indice_url_em_lista_curadoria(
+                            cur_esc.betas_rejeitados, url_norm, eh_candidato=False
+                        )
+                        if idx_rej >= 0:
+                            midia_rej = cur_esc.betas_rejeitados[idx_rej]
+                            self._executar_comando(
+                                CmdRemoverRepeated(
+                                    model=self.model,
+                                    alvo=caminho_cur,
+                                    campo_nome="betas_rejeitados",
+                                    index=idx_rej,
+                                    valor_removido=midia_rej,
+                                    context_path=ctx,
+                                )
+                            )
+
+                if bloquear_item:
+                    caminho_cur, cur_esc = self._garantir_caminho_e_curadoria_escalada(esc_uid, ctx)
+                    if (
+                        self._indice_url_em_lista_curadoria(
+                            cur_esc.betas_rejeitados, url_norm, eh_candidato=False
+                        )
+                        < 0
+                    ):
+                        self._executar_comando(
+                            CmdAdicionarRepeated(
+                                model=self.model,
+                                alvo=caminho_cur,
+                                campo_nome="betas_rejeitados",
+                                index=len(cur_esc.betas_rejeitados),
+                                valor=beta_pb2.MidiaBeta(
+                                    url=url_norm,
+                                    titulo=titulo_cap,
+                                    fonte=fonte_cap,
+                                ),
+                                context_path=ctx,
+                            )
+                        )
+                        resumo["movidos_para_rejeitados"] += 1
+        finally:
+            self.finalizar_grupo_undo()
+        return resumo

@@ -6,7 +6,7 @@ class ContextoUIPath:
     """
     Classe utilitária para analisar strings globais de contexto de foco na UI.
     A string (URI) segue o formato: page:<pagina>/<restante>
-    Ex: 'page:dados/node:root/node:Croqui/expando:Picos'
+    Ex: 'page:dados/node:root/node:Croqui/expando:botoes'
     Ex: 'page:mapas/file:setor_principal.md'
     """
 

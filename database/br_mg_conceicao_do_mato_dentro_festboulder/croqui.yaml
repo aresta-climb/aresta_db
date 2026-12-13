@@ -3,9 +3,16 @@
 uid: 0tnE9prPHVg380
 id: br_mg_conceicao_do_mato_dentro_festboulder
 nome: Fest Boulder
-descricao: Croqui do evento Fest Boulder 2023 em Conceição do Mato Dentro, Minas Gerais.
+cidade: Conceição do Mato Dentro
+estado: MG
+resumo: Croqui do evento Fest Boulder 2023 em Conceição do Mato Dentro, Minas Gerais.
   Localizado na Serra do Espinhaço, reconhecido como um dos melhores lugares para
   a prática de boulder no Brasil.
+localizacao:
+  latitude: -190464720
+  longitude: -434401570
+url_google_maps: https://www.google.com/maps/d/u/0/edit?mid=1HoFEc0r-nrO6aur5x8pNNyp6eR1KmJs&usp=sharing
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Gabriel Vargas Mendonça
 - Carlos Oliveira
@@ -13,27 +20,7 @@ creditos:
 - Alexandre Vasconcelos Levy
 - Nayara Meireles
 - Alexandre Fei
-caminho_thumbnail: imagens/capa_p0.webp
-status_desenho_extraivel: DESENHO_EXTRAIDO
-picos:
-- nome: Conceição do Mato Dentro
-  url_google_maps: https://www.google.com/maps/d/u/0/edit?mid=1HoFEc0r-nrO6aur5x8pNNyp6eR1KmJs&usp=sharing
-  setores_ou_grupos:
-  - grupo:
-      caminho: grupo_salao_de_pedras.md
-  - grupo:
-      caminho: grupo_colina.md
-  - grupo:
-      caminho: grupo_jk.md
-  - grupo:
-      caminho: grupo_pedreira.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -190464720
-    longitude: -434401570
-  cidade: Conceição do Mato Dentro
-  estado: MG
+publicar_croqui: true
 botoes:
 - uid: hjxudqiZogE6MK
   texto: Capa
@@ -50,7 +37,20 @@ botoes:
   destino:
     secao_textual:
       caminho: secao_rupestre.md
-ultima_migracao: 5
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- grupo:
+    caminho: grupo_salao_de_pedras.md
+- grupo:
+    caminho: grupo_colina.md
+- grupo:
+    caminho: grupo_jk.md
+- grupo:
+    caminho: grupo_pedreira.md
 revisado_manualmente: true
 revisado_bounding_circle: true
-publicar_croqui: true
+status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

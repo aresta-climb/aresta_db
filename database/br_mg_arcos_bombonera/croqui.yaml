@@ -3,30 +3,18 @@
 uid: Cj7ql1orkaqEyg
 id: br_mg_arcos_bombonera
 nome: Arcos - Bombonera
-descricao: Afloramento de calcário situado em Pains, no estado de Minas Gerais, com
-  diversos setores de escalada esportiva.
+cidade: Arcos
+estado: MG
+resumo: Afloramento de calcário situado em Pains, no estado de Minas Gerais, com diversos
+  setores de escalada esportiva.
+localizacao:
+  latitude: -203962230
+  longitude: -456497250
+url_google_maps: https://maps.app.goo.gl/tGRSEPsRVVn2Ru6n9
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Alexsandro Martins
-caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Bombonera
-  estado: MG
-  url_google_maps: https://maps.app.goo.gl/tGRSEPsRVVn2Ru6n9
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_bosque.md
-  - setor:
-      caminho: setor_bombonera.md
-  - setor:
-      caminho: setor_esquerda.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -203962230
-    longitude: -456497250
-  cidade: Arcos
+publicar_croqui: true
 botoes:
 - uid: N98fj8cENR6UWj
   texto: Capa
@@ -43,6 +31,18 @@ botoes:
   destino:
     secao_textual:
       caminho: parcerias_e_contato.md
-ultima_migracao: 5
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_bosque.md
+- setor:
+    caminho: setor_bombonera.md
+- setor:
+    caminho: setor_esquerda.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

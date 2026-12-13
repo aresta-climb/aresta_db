@@ -7,6 +7,9 @@ on:
       - '**.md'
 
 jobs:
+  governanca:
+    uses: aresta-climb/.github/.github/workflows/validar-governanca-pea.yml@main
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -34,6 +37,7 @@ jobs:
             migracoes
             aresta_api
             coleta_de_betas
+            geoespacial
             pytest.ini
             conftest.py
             pyproject.toml

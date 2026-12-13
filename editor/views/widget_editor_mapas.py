@@ -20,7 +20,6 @@ from PySide6.QtGui import (
     QFont,
     QPainter,
     QPainterPath,
-    QPainterPathStroker,
     QPen,
     QPixmap,
     QPolygonF,
@@ -760,9 +759,16 @@ class ItemBoundingRetangulo(QGraphicsRectItem, BaseItemPOI):
             )
             evento.accept()
         else:
+            self._arrastando_mouse = True
+            self._alt_suspenso = bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
             super().mousePressEvent(evento)
 
     def mouseMoveEvent(self, evento: Any) -> None:
+        self._alt_suspenso = (
+            bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
+            if hasattr(evento, "modifiers")
+            else False
+        )
         if hasattr(self, "redimensionando") and self.redimensionando:
             mouse_cena = evento.scenePos()
             delta_cena = mouse_cena - self.centro_cena_inicio_redim
@@ -793,12 +799,28 @@ class ItemBoundingRetangulo(QGraphicsRectItem, BaseItemPOI):
     def mouseReleaseEvent(self, evento: Any) -> None:
         self.redimensionando = False
         self.rotacionando = False
+        self._arrastando_mouse = False
+        cena_atual = self.scene()
+        if cena_atual is not None and hasattr(cena_atual, "widget_editor"):
+            cena_atual.widget_editor.ocultar_mira_snap()
         super().mouseReleaseEvent(evento)
         registrar_movimento_final(self, getattr(self, "_estado_inicial", None))
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsRectItem.GraphicsItemChange.ItemPositionChange:
-            if self.scene():
+            cena_atual = self.scene()
+            if cena_atual:
+                if getattr(self, "_arrastando_mouse", False) and hasattr(
+                    cena_atual, "widget_editor"
+                ):
+                    centro_prop = valor + self.rect().center()
+                    centro_snap = cena_atual.widget_editor.aplicar_snap_poi_discreto(
+                        centro_prop,
+                        uid_ignorar=self.obter_uid(),
+                        alt_pressionado=getattr(self, "_alt_suspenso", False),
+                    )
+                    pos_ajustada = centro_snap - self.rect().center()
+                    return QPointF(round(pos_ajustada.x()), round(pos_ajustada.y()))
                 return QPointF(round(valor.x()), round(valor.y()))
         elif mudanca == QGraphicsRectItem.GraphicsItemChange.ItemPositionHasChanged:
             self.marcar_alterado()
@@ -913,9 +935,16 @@ class ItemBoundingQuadrado(QGraphicsRectItem, BaseItemPOI):
 
             evento.accept()
         else:
+            self._arrastando_mouse = True
+            self._alt_suspenso = bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
             super().mousePressEvent(evento)
 
     def mouseMoveEvent(self, evento: Any) -> None:
+        self._alt_suspenso = (
+            bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
+            if hasattr(evento, "modifiers")
+            else False
+        )
         if hasattr(self, "redimensionando") and self.redimensionando:
             mouse_cena = evento.scenePos()
             delta_cena = mouse_cena - self.centro_cena_inicio_redim
@@ -937,12 +966,28 @@ class ItemBoundingQuadrado(QGraphicsRectItem, BaseItemPOI):
 
     def mouseReleaseEvent(self, evento: Any) -> None:
         self.redimensionando = False
+        self._arrastando_mouse = False
+        cena_atual = self.scene()
+        if cena_atual is not None and hasattr(cena_atual, "widget_editor"):
+            cena_atual.widget_editor.ocultar_mira_snap()
         super().mouseReleaseEvent(evento)
         registrar_movimento_final(self, getattr(self, "_estado_inicial", None))
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsRectItem.GraphicsItemChange.ItemPositionChange:
-            if self.scene():
+            cena_atual = self.scene()
+            if cena_atual:
+                if getattr(self, "_arrastando_mouse", False) and hasattr(
+                    cena_atual, "widget_editor"
+                ):
+                    centro_prop = valor + self.rect().center()
+                    centro_snap = cena_atual.widget_editor.aplicar_snap_poi_discreto(
+                        centro_prop,
+                        uid_ignorar=self.obter_uid(),
+                        alt_pressionado=getattr(self, "_alt_suspenso", False),
+                    )
+                    pos_ajustada = centro_snap - self.rect().center()
+                    return QPointF(round(pos_ajustada.x()), round(pos_ajustada.y()))
                 return QPointF(round(valor.x()), round(valor.y()))
         elif mudanca == QGraphicsRectItem.GraphicsItemChange.ItemPositionHasChanged:
             self.marcar_alterado()
@@ -1035,9 +1080,16 @@ class ItemBoundingCirculo(QGraphicsEllipseItem, BaseItemPOI):
             self.rect_inicio_redim = self.rect()
             evento.accept()
         else:
+            self._arrastando_mouse = True
+            self._alt_suspenso = bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
             super().mousePressEvent(evento)
 
     def mouseMoveEvent(self, evento: Any) -> None:
+        self._alt_suspenso = (
+            bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
+            if hasattr(evento, "modifiers")
+            else False
+        )
         if hasattr(self, "redimensionando") and self.redimensionando:
             delta = evento.pos() - self.pos_inicio_redim
             r = max(5, round(self.rect_inicio_redim.width() / 2 + delta.x()))
@@ -1049,12 +1101,26 @@ class ItemBoundingCirculo(QGraphicsEllipseItem, BaseItemPOI):
 
     def mouseReleaseEvent(self, evento: Any) -> None:
         self.redimensionando = False
+        self._arrastando_mouse = False
+        cena_atual = self.scene()
+        if cena_atual is not None and hasattr(cena_atual, "widget_editor"):
+            cena_atual.widget_editor.ocultar_mira_snap()
         super().mouseReleaseEvent(evento)
         registrar_movimento_final(self, getattr(self, "_estado_inicial", None))
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsEllipseItem.GraphicsItemChange.ItemPositionChange:
-            if self.scene():
+            cena_atual = self.scene()
+            if cena_atual:
+                if getattr(self, "_arrastando_mouse", False) and hasattr(
+                    cena_atual, "widget_editor"
+                ):
+                    centro_snap = cena_atual.widget_editor.aplicar_snap_poi_discreto(
+                        valor,
+                        uid_ignorar=self.obter_uid(),
+                        alt_pressionado=getattr(self, "_alt_suspenso", False),
+                    )
+                    return QPointF(round(centro_snap.x()), round(centro_snap.y()))
                 return QPointF(round(valor.x()), round(valor.y()))
         elif mudanca == QGraphicsEllipseItem.GraphicsItemChange.ItemPositionHasChanged:
             self.marcar_alterado()
@@ -1088,8 +1154,23 @@ class AlcaVertice(QGraphicsEllipseItem):
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsEllipseItem.GraphicsItemChange.ItemPositionChange:
-            if self.scene():
-                novo_valor = QPointF(round(valor.x()), round(valor.y()))
+            cena_atual = self.scene()
+            if cena_atual:
+                alvo_pos = valor
+                if getattr(self, "_arrastando_mouse", False) and hasattr(
+                    cena_atual, "widget_editor"
+                ):
+                    uid_pai = (
+                        self.item_pai.obter_uid() if hasattr(self.item_pai, "obter_uid") else ""
+                    )
+                    pos_cena = self.item_pai.pos() + valor
+                    snap_cena = cena_atual.widget_editor.aplicar_snap_poi_discreto(
+                        pos_cena,
+                        uid_ignorar=uid_pai,
+                        alt_pressionado=getattr(self, "_alt_suspenso", False),
+                    )
+                    alvo_pos = snap_cena - self.item_pai.pos()
+                novo_valor = QPointF(round(alvo_pos.x()), round(alvo_pos.y()))
                 self.item_pai.atualizar_ponto(self.indice, novo_valor)
                 return novo_valor
             else:
@@ -1106,10 +1187,24 @@ class AlcaVertice(QGraphicsEllipseItem):
             if self.clique_handler(uid):
                 evento.accept()
                 return
+        self._arrastando_mouse = True
+        self._alt_suspenso = bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
         self.item_pai._estado_inicial = copy.deepcopy(self.item_pai.obter_dict_atualizado())
         super().mousePressEvent(evento)
 
+    def mouseMoveEvent(self, evento: Any) -> None:
+        self._alt_suspenso = (
+            bool(evento.modifiers() & Qt.KeyboardModifier.AltModifier)
+            if hasattr(evento, "modifiers")
+            else False
+        )
+        super().mouseMoveEvent(evento)
+
     def mouseReleaseEvent(self, evento: Any) -> None:
+        self._arrastando_mouse = False
+        cena_atual = self.scene()
+        if cena_atual is not None and hasattr(cena_atual, "widget_editor"):
+            cena_atual.widget_editor.ocultar_mira_snap()
         super().mouseReleaseEvent(evento)
         registrar_movimento_final(self.item_pai, getattr(self.item_pai, "_estado_inicial", None))
 
@@ -1975,34 +2070,21 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
             self.setPath(QPainterPath())
             return
 
-        from editor.core.spline_catmull_rom import converter_pontos_para_bezier
+        from editor.views.componentes.motor_spline_interativa import (
+            construir_caminho_spline_catmull_rom,
+        )
 
-        segmentos = converter_pontos_para_bezier(nos)
-
-        path = QPainterPath()
-        if segmentos:
-            path.moveTo(segmentos[0].p0.x, segmentos[0].p0.y)
-            for seg in segmentos:
-                path.cubicTo(seg.c1.x, seg.c1.y, seg.c2.x, seg.c2.y, seg.p3.x, seg.p3.y)
-        elif len(nos) == 1:
-            path.moveTo(nos[0].get("x", 0), nos[0].get("y", 0))
-
-        self.setPath(path)
+        self.setPath(construir_caminho_spline_catmull_rom(nos))
         if nos:
             self.atualizar_pos_texto(nos[0].get("x", 0), nos[0].get("y", 0))
         self.marcar_alterado()
 
     def shape(self) -> QPainterPath:
-        path = self.path()
-        if path.isEmpty():
-            return path
-        stroker = QPainterPathStroker()
-        espessura = float(self.pen().widthF())
-        largura_hit = max(14.0, espessura + 8.0)
-        stroker.setWidth(largura_hit)
-        stroker.setCapStyle(Qt.PenCapStyle.RoundCap)
-        stroker.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-        return stroker.createStroke(path)
+        from editor.views.componentes.motor_spline_interativa import (
+            construir_shape_hit_test_curva,
+        )
+
+        return construir_shape_hit_test_curva(self.path(), float(self.pen().widthF()))
 
     def paint(self, painter: QPainter, option: Any, widget: QWidget | None = None) -> None:
         esta_selecionado = False
@@ -2011,16 +2093,12 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
         esta_selecionado = esta_selecionado or self.isSelected()
 
         if esta_selecionado and not self.path().isEmpty():
-            painter.save()
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            from editor.views.componentes.motor_spline_interativa import (
+                pintar_halo_selecao_curva,
+            )
+
             espessura = int(self.pt_dict.get("linha", {}).get("espessura", 3))
-            pen_halo = QPen(QColor(255, 255, 255, 180), espessura + 6)
-            pen_halo.setCapStyle(Qt.PenCapStyle.RoundCap)
-            pen_halo.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-            painter.setPen(pen_halo)
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawPath(self.path())
-            painter.restore()
+            pintar_halo_selecao_curva(painter, self.path(), float(espessura))
 
         opt = QStyleOptionGraphicsItem(option) if option is not None else QStyleOptionGraphicsItem()
         opt.state &= ~QStyle.StateFlag.State_Selected
@@ -2702,7 +2780,6 @@ class WidgetEditorMapas(QWidget):
         self.origem_selecao: QPointF | None = None
         self.item_selecao_conversao: QGraphicsRectItem | None = None
         self.dados_atuais: dict[str, Any] | None = None
-        self.pico_idx: int | None = -1
         self.sg_idx: int | None = -1
         self.mapa_idx: int | None = -1
         self.s_idx: int | None = -1
@@ -3228,7 +3305,6 @@ class WidgetEditorMapas(QWidget):
         self.item_hover_camera_overlay = None
         self.item_camera_overlay = None
         self.msg_mapa_proxy = None
-        self.pico_idx = -1
         self.sg_idx = -1
         self.mapa_idx = -1
         self.s_idx = -1
@@ -3281,7 +3357,6 @@ class WidgetEditorMapas(QWidget):
         campos_em_escopo = (
             "caminho_imagem_mapa",
             "mapas",
-            "picos",
             "setores_ou_grupos",
             "setores",
             "mapas_gerais",
@@ -3308,30 +3383,61 @@ class WidgetEditorMapas(QWidget):
 
         croqui_msg = model.obter_croqui_readonly()
 
-        for p_idx, pico in enumerate(croqui_msg.picos):
-            # Mapas Gerais do Pico
-            if pico.HasField("mapas_gerais"):
-                for m_idx, mapa in enumerate(pico.mapas_gerais.conteudo.mapas):
+        # Mapas Gerais do Croqui
+        if croqui_msg.HasField("mapas_gerais"):
+            for m_idx, mapa in enumerate(croqui_msg.mapas_gerais.conteudo.mapas):
+                if not mapa.caminho_imagem_mapa:
+                    continue
+                nome = Path(mapa.caminho_imagem_mapa).name
+                item = QListWidgetItem(nome)
+                item.setData(Qt.ItemDataRole.UserRole, ("mapa_geral", -1, m_idx))
+                self.list_widget.addItem(item)
+
+        for sg_idx, sg in enumerate(croqui_msg.setores_ou_grupos):
+            # Mapas do Setor
+            if getattr(sg, "setor", None):
+                for m_idx, mapa in enumerate(sg.setor.conteudo.mapas):
                     if not mapa.caminho_imagem_mapa:
                         continue
                     nome = Path(mapa.caminho_imagem_mapa).name
                     item = QListWidgetItem(nome)
-                    item.setData(Qt.ItemDataRole.UserRole, ("mapa_geral", p_idx, -1, m_idx))
+                    item.setData(Qt.ItemDataRole.UserRole, ("setor", sg_idx, m_idx))
                     self.list_widget.addItem(item)
 
-            for sg_idx, sg in enumerate(pico.setores_ou_grupos):
-                # Mapas do Setor
-                if getattr(sg, "setor", None):
-                    for m_idx, mapa in enumerate(sg.setor.conteudo.mapas):
+                # Mapas de Escaladas do Setor
+                for e_idx, escalada in enumerate(sg.setor.conteudo.escaladas):
+                    for m_idx, mapa in enumerate(escalada.mapas):
                         if not mapa.caminho_imagem_mapa:
                             continue
                         nome = Path(mapa.caminho_imagem_mapa).name
                         item = QListWidgetItem(nome)
-                        item.setData(Qt.ItemDataRole.UserRole, ("setor", p_idx, sg_idx, m_idx))
+                        item.setData(
+                            Qt.ItemDataRole.UserRole,
+                            ("escalada_setor", sg_idx, e_idx, m_idx),
+                        )
                         self.list_widget.addItem(item)
 
-                    # Mapas de Escaladas do Setor
-                    for e_idx, escalada in enumerate(sg.setor.conteudo.escaladas):
+            # Mapas do Grupo e seus Sub-setores
+            if getattr(sg, "grupo", None):
+                for m_idx, mapa in enumerate(sg.grupo.conteudo.mapas):
+                    if not mapa.caminho_imagem_mapa:
+                        continue
+                    nome = Path(mapa.caminho_imagem_mapa).name
+                    item = QListWidgetItem(nome)
+                    item.setData(Qt.ItemDataRole.UserRole, ("grupo", sg_idx, m_idx))
+                    self.list_widget.addItem(item)
+
+                for s_idx, subsetor in enumerate(sg.grupo.conteudo.setores):
+                    for m_idx, mapa in enumerate(subsetor.conteudo.mapas):
+                        if not mapa.caminho_imagem_mapa:
+                            continue
+                        nome = Path(mapa.caminho_imagem_mapa).name
+                        item = QListWidgetItem(nome)
+                        item.setData(Qt.ItemDataRole.UserRole, ("subsetor", sg_idx, s_idx, m_idx))
+                        self.list_widget.addItem(item)
+
+                    # Mapas de Escaladas do Sub-setor
+                    for e_idx, escalada in enumerate(subsetor.conteudo.escaladas):
                         for m_idx, mapa in enumerate(escalada.mapas):
                             if not mapa.caminho_imagem_mapa:
                                 continue
@@ -3339,43 +3445,9 @@ class WidgetEditorMapas(QWidget):
                             item = QListWidgetItem(nome)
                             item.setData(
                                 Qt.ItemDataRole.UserRole,
-                                ("escalada_setor", p_idx, sg_idx, e_idx, m_idx),
+                                ("escalada_subsetor", sg_idx, s_idx, e_idx, m_idx),
                             )
                             self.list_widget.addItem(item)
-
-                # Mapas do Grupo e seus Sub-setores
-                if getattr(sg, "grupo", None):
-                    for m_idx, mapa in enumerate(sg.grupo.conteudo.mapas):
-                        if not mapa.caminho_imagem_mapa:
-                            continue
-                        nome = Path(mapa.caminho_imagem_mapa).name
-                        item = QListWidgetItem(nome)
-                        item.setData(Qt.ItemDataRole.UserRole, ("grupo", p_idx, sg_idx, m_idx))
-                        self.list_widget.addItem(item)
-
-                    for s_idx, subsetor in enumerate(sg.grupo.conteudo.setores):
-                        for m_idx, mapa in enumerate(subsetor.conteudo.mapas):
-                            if not mapa.caminho_imagem_mapa:
-                                continue
-                            nome = Path(mapa.caminho_imagem_mapa).name
-                            item = QListWidgetItem(nome)
-                            item.setData(
-                                Qt.ItemDataRole.UserRole, ("subsetor", p_idx, sg_idx, s_idx, m_idx)
-                            )
-                            self.list_widget.addItem(item)
-
-                        # Mapas de Escaladas do Sub-setor
-                        for e_idx, escalada in enumerate(subsetor.conteudo.escaladas):
-                            for m_idx, mapa in enumerate(escalada.mapas):
-                                if not mapa.caminho_imagem_mapa:
-                                    continue
-                                nome = Path(mapa.caminho_imagem_mapa).name
-                                item = QListWidgetItem(nome)
-                                item.setData(
-                                    Qt.ItemDataRole.UserRole,
-                                    ("escalada_subsetor", p_idx, sg_idx, s_idx, e_idx, m_idx),
-                                )
-                                self.list_widget.addItem(item)
 
         # Restaura a seleção da lista
         if selected_data:
@@ -3387,19 +3459,12 @@ class WidgetEditorMapas(QWidget):
                     self.list_widget.scrollToItem(item)
                     self.list_widget.blockSignals(False)
                     break
-        elif (
-            hasattr(self, "pico_idx")
-            and self.pico_idx is not None
-            and self.pico_idx >= 0
-            and self.mapa_idx is not None
-            and self.mapa_idx >= 0
-        ):
+        elif self.mapa_idx is not None and self.mapa_idx >= 0:
             self.list_widget.blockSignals(True)
             s_idx = getattr(self, "s_idx", -1)
             e_idx = getattr(self, "e_idx", -1)
             tipo = getattr(self, "tipo", None)
             self.selecionar_mapa_por_indices(
-                self.pico_idx,
                 self.sg_idx,
                 self.mapa_idx,
                 s_idx=s_idx if s_idx is not None else -1,
@@ -3422,21 +3487,16 @@ class WidgetEditorMapas(QWidget):
             return
 
         e_idx = -1
-        if len(indices) == 3:
-            # Compatibilidade com índices antigos por segurança, assumindo setor
-            p_idx, sg_idx, m_idx = indices
-            tipo = "setor"
-            s_idx = -1
-        elif len(indices) == 5:
+        if len(indices) == 4:
             if indices[0] == "escalada_setor":
-                tipo, p_idx, sg_idx, e_idx, m_idx = indices
+                tipo, sg_idx, e_idx, m_idx = indices
                 s_idx = -1
             else:
-                tipo, p_idx, sg_idx, s_idx, m_idx = indices
-        elif len(indices) == 6:
-            tipo, p_idx, sg_idx, s_idx, e_idx, m_idx = indices
+                tipo, sg_idx, s_idx, m_idx = indices
+        elif len(indices) == 5:
+            tipo, sg_idx, s_idx, e_idx, m_idx = indices
         else:
-            tipo, p_idx, sg_idx, m_idx = indices
+            tipo, sg_idx, m_idx = indices
             s_idx = -1
 
         if not self.mapas_controller or not self.mapas_controller.model:
@@ -3445,41 +3505,37 @@ class WidgetEditorMapas(QWidget):
         croqui_msg = self.mapas_controller.model.obter_croqui_readonly()
         try:
             if tipo == "mapa_geral":
-                mapa = croqui_msg.picos[p_idx].mapas_gerais.conteudo.mapas[m_idx]
+                mapa = croqui_msg.mapas_gerais.conteudo.mapas[m_idx]
             elif tipo == "grupo":
-                mapa = croqui_msg.picos[p_idx].setores_ou_grupos[sg_idx].grupo.conteudo.mapas[m_idx]
+                mapa = croqui_msg.setores_ou_grupos[sg_idx].grupo.conteudo.mapas[m_idx]
             elif tipo == "subsetor":
                 mapa = (
-                    croqui_msg.picos[p_idx]
-                    .setores_ou_grupos[sg_idx]
+                    croqui_msg.setores_ou_grupos[sg_idx]
                     .grupo.conteudo.setores[s_idx]
                     .conteudo.mapas[m_idx]
                 )
             elif tipo == "escalada_setor":
                 mapa = (
-                    croqui_msg.picos[p_idx]
-                    .setores_ou_grupos[sg_idx]
+                    croqui_msg.setores_ou_grupos[sg_idx]
                     .setor.conteudo.escaladas[e_idx]
                     .mapas[m_idx]
                 )
             elif tipo == "escalada_subsetor":
                 mapa = (
-                    croqui_msg.picos[p_idx]
-                    .setores_ou_grupos[sg_idx]
+                    croqui_msg.setores_ou_grupos[sg_idx]
                     .grupo.conteudo.setores[s_idx]
                     .conteudo.escaladas[e_idx]
                     .mapas[m_idx]
                 )
             else:  # setor
-                mapa = croqui_msg.picos[p_idx].setores_ou_grupos[sg_idx].setor.conteudo.mapas[m_idx]
+                mapa = croqui_msg.setores_ou_grupos[sg_idx].setor.conteudo.mapas[m_idx]
 
-            self.set_mapa_atual(mapa, p_idx, sg_idx, m_idx, s_idx=s_idx, e_idx=e_idx, tipo=tipo)
+            self.set_mapa_atual(mapa, sg_idx, m_idx, s_idx=s_idx, e_idx=e_idx, tipo=tipo)
         except IndexError:
             pass  # Prevenção de falhas de sincronia na deleção
 
     def selecionar_mapa_por_indices(
         self,
-        pico_idx: int | None = None,
         grupo_idx: int | None = None,
         mapa_idx: int | None = None,
         s_idx: int | None = -1,
@@ -3497,107 +3553,84 @@ class WidgetEditorMapas(QWidget):
             if tipo is not None:
                 if tipo == "mapa_geral":
                     match = (
-                        len(indices) == 4
-                        and indices[0] == "mapa_geral"
-                        and indices[1] == pico_idx
-                        and indices[3] == mapa_idx
+                        len(indices) == 3 and indices[0] == "mapa_geral" and indices[2] == mapa_idx
                     )
                 elif tipo == "setor":
                     match = (
-                        len(indices) == 4
+                        len(indices) == 3
                         and indices[0] == "setor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == mapa_idx
                     )
                 elif tipo == "grupo":
                     match = (
-                        len(indices) == 4
+                        len(indices) == 3
                         and indices[0] == "grupo"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == mapa_idx
                     )
                 elif tipo == "subsetor":
                     match = (
-                        len(indices) == 5
+                        len(indices) == 4
                         and indices[0] == "subsetor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == s_idx
-                        and indices[4] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == s_idx
+                        and indices[3] == mapa_idx
                     )
                 elif tipo == "escalada_setor":
                     match = (
-                        len(indices) == 5
+                        len(indices) == 4
                         and indices[0] == "escalada_setor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == e_idx
-                        and indices[4] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == e_idx
+                        and indices[3] == mapa_idx
                     )
                 elif tipo == "escalada_subsetor":
                     match = (
-                        len(indices) == 6
+                        len(indices) == 5
                         and indices[0] == "escalada_subsetor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == s_idx
-                        and indices[4] == e_idx
-                        and indices[5] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == s_idx
+                        and indices[3] == e_idx
+                        and indices[4] == mapa_idx
                     )
             else:
                 if e_idx is not None and e_idx >= 0:
                     if s_idx is not None and s_idx >= 0:
                         match = (
-                            len(indices) == 6
-                            and indices[0] == "escalada_subsetor"
-                            and indices[1] == pico_idx
-                            and indices[2] == grupo_idx
-                            and indices[3] == s_idx
-                            and indices[4] == e_idx
-                            and indices[5] == mapa_idx
-                        )
-                    else:
-                        match = (
                             len(indices) == 5
-                            and indices[0] == "escalada_setor"
-                            and indices[1] == pico_idx
-                            and indices[2] == grupo_idx
+                            and indices[0] == "escalada_subsetor"
+                            and indices[1] == grupo_idx
+                            and indices[2] == s_idx
                             and indices[3] == e_idx
                             and indices[4] == mapa_idx
                         )
+                    else:
+                        match = (
+                            len(indices) == 4
+                            and indices[0] == "escalada_setor"
+                            and indices[1] == grupo_idx
+                            and indices[2] == e_idx
+                            and indices[3] == mapa_idx
+                        )
                 elif s_idx is not None and s_idx >= 0:
                     match = (
-                        len(indices) == 5
+                        len(indices) == 4
                         and indices[0] == "subsetor"
-                        and indices[1] == pico_idx
-                        and indices[2] == grupo_idx
-                        and indices[3] == s_idx
-                        and indices[4] == mapa_idx
+                        and indices[1] == grupo_idx
+                        and indices[2] == s_idx
+                        and indices[3] == mapa_idx
                     )
                 elif grupo_idx == -1:
                     match = (
-                        len(indices) == 4
-                        and indices[0] == "mapa_geral"
-                        and indices[1] == pico_idx
-                        and indices[3] == mapa_idx
-                    ) or (len(indices) == 3 and indices == (pico_idx, -1, mapa_idx))
+                        len(indices) == 3 and indices[0] == "mapa_geral" and indices[2] == mapa_idx
+                    )
                 else:
                     match = (
-                        (
-                            len(indices) == 4
-                            and indices[0] in ("setor", "grupo")
-                            and indices[1] == pico_idx
-                            and indices[2] == grupo_idx
-                            and indices[3] == mapa_idx
-                        )
-                        or (len(indices) == 3 and indices == (pico_idx, grupo_idx, mapa_idx))
-                        or (
-                            len(indices) == 4
-                            and indices[1:] == (pico_idx, grupo_idx, mapa_idx)
-                            and s_idx == -1
-                        )
+                        len(indices) == 3
+                        and indices[0] in ("setor", "grupo")
+                        and indices[1] == grupo_idx
+                        and indices[2] == mapa_idx
                     )
 
             if match:
@@ -3609,7 +3642,6 @@ class WidgetEditorMapas(QWidget):
     def set_mapa_atual(
         self,
         msg_mapa_proxy: Any,
-        pico_idx: int | None = -1,
         grupo_idx: int | None = -1,
         mapa_idx: int | None = -1,
         s_idx: int | None = -1,
@@ -3621,7 +3653,6 @@ class WidgetEditorMapas(QWidget):
         self.item_hover_camera_overlay = None
         self.item_camera_overlay = None
         self.msg_mapa_proxy = msg_mapa_proxy
-        self.pico_idx = pico_idx
         self.sg_idx = grupo_idx
         self.mapa_idx = mapa_idx
         self.s_idx = s_idx
@@ -3632,7 +3663,6 @@ class WidgetEditorMapas(QWidget):
             "cena": CenaDesenho(self),
             "itens_bb": [],
             "mapa_msg": msg_mapa_proxy,
-            "pico_idx": pico_idx,
             "sg_idx": grupo_idx,
             "mapa_idx": mapa_idx,
             "s_idx": s_idx,
@@ -3645,23 +3675,23 @@ class WidgetEditorMapas(QWidget):
         if self.mapas_controller and self.mapas_controller.model:
             if (
                 hasattr(self.mapas_controller, "set_contexto")
-                and pico_idx is not None
-                and pico_idx >= 0
                 and mapa_idx is not None
                 and mapa_idx >= 0
             ):
                 if tipo == "mapa_geral":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:mapas_gerais/expando:mapas/item:{mapa_idx}"
+                    path = (
+                        f"page:mapas/node:Croqui/expando:mapas_gerais/expando:mapas/item:{mapa_idx}"
+                    )
                 elif tipo == "grupo":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:mapas/item:{mapa_idx}"
                 elif tipo == "subsetor":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:setores/item:{s_idx}/expando:setor/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:setores/item:{s_idx}/expando:setor/expando:mapas/item:{mapa_idx}"
                 elif tipo == "escalada_setor":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:setor/expando:escaladas/item:{e_idx}/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:setor/expando:escaladas/item:{e_idx}/expando:mapas/item:{mapa_idx}"
                 elif tipo == "escalada_subsetor":
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:setores/item:{s_idx}/expando:setor/expando:escaladas/item:{e_idx}/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:grupo/expando:setores/item:{s_idx}/expando:setor/expando:escaladas/item:{e_idx}/expando:mapas/item:{mapa_idx}"
                 else:
-                    path = f"page:mapas/node:Croqui/expando:picos/item:{pico_idx}/expando:setores_ou_grupos/item:{grupo_idx}/expando:setor/expando:mapas/item:{mapa_idx}"
+                    path = f"page:mapas/node:Croqui/expando:setores_ou_grupos/item:{grupo_idx}/expando:setor/expando:mapas/item:{mapa_idx}"
                 self.mapas_controller.set_contexto(path)
 
             model = self.croqui_model or (
@@ -3759,12 +3789,7 @@ class WidgetEditorMapas(QWidget):
             self.visualizador.verticalScrollBar().setValue(old_v_scroll)
 
         # Sincroniza a seleção na lista se os índices foram passados
-        if (
-            getattr(self, "pico_idx", -1) is not None
-            and getattr(self, "pico_idx", -1) >= 0
-            and getattr(self, "mapa_idx", -1) is not None
-            and getattr(self, "mapa_idx", -1) >= 0
-        ):
+        if getattr(self, "mapa_idx", -1) is not None and getattr(self, "mapa_idx", -1) >= 0:
             s_idx = getattr(self, "s_idx", -1)
             e_idx = getattr(self, "e_idx", -1)
             tipo = getattr(self, "tipo", None)
@@ -3776,59 +3801,53 @@ class WidgetEditorMapas(QWidget):
                 if c_data:
                     if (
                         tipo == "mapa_geral"
-                        and len(c_data) == 4
+                        and len(c_data) == 3
                         and c_data[0] == "mapa_geral"
-                        and c_data[1] == self.pico_idx
-                        and c_data[3] == self.mapa_idx
+                        and c_data[2] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "setor"
-                        and len(c_data) == 4
+                        and len(c_data) == 3
                         and c_data[0] == "setor"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "grupo"
-                        and len(c_data) == 4
+                        and len(c_data) == 3
                         and c_data[0] == "grupo"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "subsetor"
-                        and len(c_data) == 5
+                        and len(c_data) == 4
                         and c_data[0] == "subsetor"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == s_idx
-                        and c_data[4] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == s_idx
+                        and c_data[3] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "escalada_setor"
-                        and len(c_data) == 5
+                        and len(c_data) == 4
                         and c_data[0] == "escalada_setor"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == e_idx
-                        and c_data[4] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == e_idx
+                        and c_data[3] == self.mapa_idx
                     ):
                         ja_selecionado = True
                     elif (
                         tipo == "escalada_subsetor"
-                        and len(c_data) == 6
+                        and len(c_data) == 5
                         and c_data[0] == "escalada_subsetor"
-                        and c_data[1] == self.pico_idx
-                        and c_data[2] == self.sg_idx
-                        and c_data[3] == s_idx
-                        and c_data[4] == e_idx
-                        and c_data[5] == self.mapa_idx
+                        and c_data[1] == self.sg_idx
+                        and c_data[2] == s_idx
+                        and c_data[3] == e_idx
+                        and c_data[4] == self.mapa_idx
                     ):
                         ja_selecionado = True
 
@@ -3837,7 +3856,6 @@ class WidgetEditorMapas(QWidget):
             else:
                 self.list_widget.blockSignals(True)
                 self.selecionar_mapa_por_indices(
-                    self.pico_idx,
                     self.sg_idx,
                     self.mapa_idx,
                     s_idx=s_idx if s_idx is not None else -1,
@@ -4399,7 +4417,11 @@ class WidgetEditorMapas(QWidget):
         if not model or not hasattr(model, "obter_croqui_readonly"):
             return None
         croqui_msg = model.obter_croqui_readonly()
-        if not croqui_msg or not hasattr(croqui_msg, "picos") or not croqui_msg.picos:
+        if (
+            not croqui_msg
+            or not hasattr(croqui_msg, "setores_ou_grupos")
+            or not croqui_msg.setores_ou_grupos
+        ):
             return None
 
         def extrair_conteudo_setor(obj_setor: Any) -> Any:
@@ -4407,14 +4429,10 @@ class WidgetEditorMapas(QWidget):
                 return obj_setor.conteudo
             return obj_setor
 
-        p_idx = self.pico_idx if (self.pico_idx is not None and self.pico_idx >= 0) else 0
         sg_idx = self.sg_idx if (self.sg_idx is not None and self.sg_idx >= 0) else 0
         s_idx = self.s_idx if (self.s_idx is not None and self.s_idx >= 0) else -1
         tipo = "setor"
         if self.dados_atuais:
-            p_cand = self.dados_atuais.get("pico_idx")
-            if p_cand is not None and p_cand >= 0:
-                p_idx = p_cand
             sg_cand = self.dados_atuais.get("sg_idx")
             if sg_cand is not None and sg_cand >= 0:
                 sg_idx = sg_cand
@@ -4424,8 +4442,7 @@ class WidgetEditorMapas(QWidget):
             tipo = self.dados_atuais.get("tipo", tipo)
 
         try:
-            pico = croqui_msg.picos[p_idx]
-            sg = pico.setores_ou_grupos[sg_idx]
+            sg = croqui_msg.setores_ou_grupos[sg_idx]
             if tipo == "subsetor" and s_idx >= 0:
                 return extrair_conteudo_setor(sg.grupo.conteudo.setores[s_idx])
             if hasattr(sg, "setor") and (sg.HasField("setor") if hasattr(sg, "HasField") else True):
@@ -4436,38 +4453,35 @@ class WidgetEditorMapas(QWidget):
         # Fallback de busca caso o índice não coincida
         if self.msg_mapa_proxy:
             caminho_alvo = getattr(self.msg_mapa_proxy, "caminho_imagem_mapa", None)
-            for pico in croqui_msg.picos:
-                for sg in pico.setores_ou_grupos:
-                    if hasattr(sg, "setor") and (
-                        sg.HasField("setor") if hasattr(sg, "HasField") else True
-                    ):
-                        conteudo = extrair_conteudo_setor(sg.setor)
+            for sg in croqui_msg.setores_ou_grupos:
+                if hasattr(sg, "setor") and (
+                    sg.HasField("setor") if hasattr(sg, "HasField") else True
+                ):
+                    conteudo = extrair_conteudo_setor(sg.setor)
+                    for m in getattr(conteudo, "mapas", []):
+                        if m == self.msg_mapa_proxy or (
+                            caminho_alvo and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
+                        ):
+                            return conteudo
+                elif hasattr(sg, "grupo") and (
+                    sg.HasField("grupo") if hasattr(sg, "HasField") else True
+                ):
+                    grupo_cont = getattr(sg.grupo, "conteudo", sg.grupo)
+                    for s in getattr(grupo_cont, "setores", []):
+                        conteudo = extrair_conteudo_setor(s)
                         for m in getattr(conteudo, "mapas", []):
                             if m == self.msg_mapa_proxy or (
                                 caminho_alvo
                                 and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
                             ):
                                 return conteudo
-                    elif hasattr(sg, "grupo") and (
-                        sg.HasField("grupo") if hasattr(sg, "HasField") else True
-                    ):
-                        grupo_cont = getattr(sg.grupo, "conteudo", sg.grupo)
-                        for s in getattr(grupo_cont, "setores", []):
-                            conteudo = extrair_conteudo_setor(s)
-                            for m in getattr(conteudo, "mapas", []):
-                                if m == self.msg_mapa_proxy or (
-                                    caminho_alvo
-                                    and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
-                                ):
-                                    return conteudo
-                        for m in getattr(grupo_cont, "mapas", []):
-                            if m == self.msg_mapa_proxy or (
-                                caminho_alvo
-                                and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
-                            ):
-                                setores_grupo = getattr(grupo_cont, "setores", [])
-                                if setores_grupo:
-                                    return extrair_conteudo_setor(setores_grupo[0])
+                    for m in getattr(grupo_cont, "mapas", []):
+                        if m == self.msg_mapa_proxy or (
+                            caminho_alvo and getattr(m, "caminho_imagem_mapa", None) == caminho_alvo
+                        ):
+                            setores_grupo = getattr(grupo_cont, "setores", [])
+                            if setores_grupo:
+                                return extrair_conteudo_setor(setores_grupo[0])
         return None
 
     def iniciar_modo_nova_rota(
@@ -4563,6 +4577,86 @@ class WidgetEditorMapas(QWidget):
             if self.item_mira_snap is not None:
                 self.item_mira_snap.setVisible(False)
             return pos
+
+    def ocultar_mira_snap(self) -> None:
+        """Oculta o anel visual do indicador magnético de snap caso esteja visível."""
+        if self.item_mira_snap is not None:
+            valido = True
+            if shiboken6 is not None and hasattr(shiboken6, "isValid"):
+                valido = shiboken6.isValid(self.item_mira_snap)
+            if valido:
+                self.item_mira_snap.setVisible(False)
+            else:
+                self.item_mira_snap = None
+
+    def aplicar_snap_poi_discreto(
+        self,
+        pos_cena: QPointF,
+        *,
+        uid_ignorar: str = "",
+        alt_pressionado: bool = False,
+        raio_snap: float = 15.0,
+    ) -> QPointF:
+        """
+        Aplica snap magnético (usando `topologia_2d`) ao arrastar POIs discretos
+        (`circulo`, `quadrado`, `retangulo`, vértices de `poligono`) contra outros POIs
+        e nós/segmentos de `LinhaTrajeto`, suspendendo a atração quando `Alt` está ativo.
+        """
+        if not self.dados_atuais or "cena" not in self.dados_atuais:
+            return pos_cena
+        from PySide6.QtGui import QGuiApplication
+
+        modificadores_globais = QGuiApplication.keyboardModifiers()
+        suspender = alt_pressionado or bool(modificadores_globais & Qt.KeyboardModifier.AltModifier)
+        if suspender:
+            self.ocultar_mira_snap()
+            return pos_cena
+
+        from editor.core.spline_catmull_rom import Ponto2D
+        from editor.core.topologia_2d import (
+            TipoSnap2D,
+            calcular_snap_2d,
+            extrair_alvos_snap_mapa_pois,
+        )
+
+        pois_mapa = (
+            list(self.msg_mapa_proxy.pontos_de_interesse)
+            if self.msg_mapa_proxy and hasattr(self.msg_mapa_proxy, "pontos_de_interesse")
+            else []
+        )
+        alvos = extrair_alvos_snap_mapa_pois(pois_mapa, ignorar_uid=uid_ignorar)
+        res = calcular_snap_2d(
+            Ponto2D(pos_cena.x(), pos_cena.y()),
+            alvos,
+            raio_snap=raio_snap,
+            snap_ativo=True,
+        )
+        cena = self.dados_atuais["cena"]
+        if res.tipo != TipoSnap2D.LIVRE:
+            coord = QPointF(res.coordenada.x, res.coordenada.y)
+            cor_mira = (
+                QColor(255, 109, 0) if res.tipo == TipoSnap2D.VERTICE else QColor(0, 229, 255)
+            )
+            if self.item_mira_snap is None or (
+                shiboken6 is not None
+                and hasattr(shiboken6, "isValid")
+                and not shiboken6.isValid(self.item_mira_snap)
+            ):
+                self.item_mira_snap = QGraphicsEllipseItem(-8, -8, 16, 16)
+                self.item_mira_snap.setZValue(2000)
+                cena.addItem(self.item_mira_snap)
+            elif self.item_mira_snap.scene() != cena:
+                cena.addItem(self.item_mira_snap)
+            self.item_mira_snap.setPen(QPen(cor_mira, 2, Qt.PenStyle.DashLine))
+            self.item_mira_snap.setBrush(
+                QBrush(QColor(cor_mira.red(), cor_mira.green(), cor_mira.blue(), 60))
+            )
+            self.item_mira_snap.setPos(coord)
+            self.item_mira_snap.setVisible(True)
+            return coord
+
+        self.ocultar_mira_snap()
+        return pos_cena
 
     def atualizar_ghost_preview_confluencia(self, opcao: Any | None) -> None:
         """Renderiza ou atualiza a spline translúcida do Ghost Preview para a opção de confluência em foco."""
@@ -4776,18 +4870,11 @@ class WidgetEditorMapas(QWidget):
 
         self.pontos_nova_rota.append(pos_ajustada)
 
-        pts_dicts = [{"x": p.x(), "y": p.y()} for p in self.pontos_nova_rota]
-        from editor.core.spline_catmull_rom import converter_pontos_para_bezier
+        from editor.views.componentes.motor_spline_interativa import (
+            construir_caminho_spline_catmull_rom,
+        )
 
-        segmentos = converter_pontos_para_bezier(pts_dicts)
-        path = QPainterPath()
-        if segmentos:
-            path.moveTo(segmentos[0].p0.x, segmentos[0].p0.y)
-            for seg in segmentos:
-                path.cubicTo(seg.c1.x, seg.c1.y, seg.c2.x, seg.c2.y, seg.p3.x, seg.p3.y)
-        elif len(self.pontos_nova_rota) == 1:
-            path.moveTo(self.pontos_nova_rota[0])
-
+        path = construir_caminho_spline_catmull_rom(self.pontos_nova_rota)
         if self.item_desenho_nova_rota_temp is not None:
             self.item_desenho_nova_rota_temp.setPath(path)
 
@@ -4809,17 +4896,11 @@ class WidgetEditorMapas(QWidget):
             if not self.pontos_nova_rota:
                 self.cancelar_modo_nova_rota()
             else:
-                pts_dicts = [{"x": p.x(), "y": p.y()} for p in self.pontos_nova_rota]
-                from editor.core.spline_catmull_rom import converter_pontos_para_bezier
+                from editor.views.componentes.motor_spline_interativa import (
+                    construir_caminho_spline_catmull_rom,
+                )
 
-                segmentos = converter_pontos_para_bezier(pts_dicts)
-                path = QPainterPath()
-                if segmentos:
-                    path.moveTo(segmentos[0].p0.x, segmentos[0].p0.y)
-                    for seg in segmentos:
-                        path.cubicTo(seg.c1.x, seg.c1.y, seg.c2.x, seg.c2.y, seg.p3.x, seg.p3.y)
-                elif len(self.pontos_nova_rota) == 1:
-                    path.moveTo(self.pontos_nova_rota[0])
+                path = construir_caminho_spline_catmull_rom(self.pontos_nova_rota)
                 if self.item_desenho_nova_rota_temp is not None:
                     valido = True
                     if shiboken6 is not None and hasattr(shiboken6, "isValid"):

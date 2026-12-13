@@ -3,27 +3,29 @@
 uid: XTlcdWHJASykL5
 id: br_mg_santana_do_riacho_serra_do_cipo_rock_master
 nome: Serra do Cipó - Setor Rock Master
+cidade: Santana do Riacho
+estado: Minas Gerais
+resumo: O Setor Rock Master, localizado na Serra do Cipó (Santana do Riacho - MG),
+  é um clássico setor de escalada esportiva com vias de 5b a 10b.
+localizacao:
+  latitude: -193155830
+  longitude: -436135000
+url_google_maps: https://maps.app.goo.gl/cxF1NYUhuZw7AWQr9
+caminho_thumbnail: imagens/setor_rock_master_p0_i0.webp
 creditos:
 - Associação de Escaladores da Serra do Cipó (AESC)
-descricao: O Setor Rock Master, localizado na Serra do Cipó (Santana do Riacho - MG),
-  é um clássico setor de escalada esportiva com vias de 5b a 10b.
-caminho_thumbnail: imagens/setor_rock_master_p0_i0.webp
-picos:
-- nome: Serra do Cipó
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_rock_master.md
-  estado: Minas Gerais
-  localizacao:
-    latitude: -193155830
-    longitude: -436135000
-  url_google_maps: https://maps.app.goo.gl/cxF1NYUhuZw7AWQr9
-  cidade: Santana do Riacho
-ultima_migracao: 5
+publicar_croqui: true
 botoes:
 - uid: KtB6o8ERrNpaVd
   texto: Acesso
   destino:
     secao_textual:
       caminho: acesso.md
-publicar_croqui: true
+mapa_navegacao:
+  caminho: mapa_navegacao.yaml
+setores_ou_grupos:
+- setor:
+    caminho: setor_rock_master.md
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

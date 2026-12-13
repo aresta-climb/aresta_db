@@ -433,10 +433,7 @@ def criar_croqui_teste_pb(raiz: Path, pico_id: str = "pico_teste") -> Path:
     croqui = croqui_pb2.Croqui()
     croqui.nome = "Pedra Grande de Teste"
 
-    pico = croqui.picos.add()
-    pico.nome = "Pedra Grande"
-
-    elem_setor = pico.setores_ou_grupos.add()
+    elem_setor = croqui.setores_ou_grupos.add()
     setor = elem_setor.setor.conteudo
     setor.nome = "Savassinha"
 
@@ -448,7 +445,7 @@ def criar_croqui_teste_pb(raiz: Path, pico_id: str = "pico_teste") -> Path:
     boulder.boulder.nome = "Boulder Teste"
     boulder.boulder.dificuldade = croqui_pb2.GrauBoulder.V3
 
-    elem_grupo = pico.setores_ou_grupos.add()
+    elem_grupo = croqui.setores_ou_grupos.add()
     grupo = elem_grupo.grupo.conteudo
     grupo.nome = "Grupo Estacionamento"
 

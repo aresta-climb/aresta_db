@@ -225,6 +225,13 @@ escaladas:
     - Joviney Miguel
     - Wilson
     - Márcio Vasconcelos
+  betas:
+  - url: https://youtube.com/watch?v=dCadushxhEw
+    titulo: Os Babás - 7a - Gruta do Baú em Pedro Leopoldo/MG
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=i8I0hFXVMMo
+    titulo: Gruta do Baú - Os Babás - VIIa
+    fonte: YOUTUBE
 - uid: BGbNE1PXFfBXso
   via_esportiva:
     nome: Lanterninha
@@ -242,6 +249,10 @@ escaladas:
     conquistadores:
     - Marcelo Novais
     - Roberto Lincoln
+  betas:
+  - url: https://instagram.com/reel/DNyi6uCYiVv
+    titulo: Instagram
+    fonte: INSTAGRAM
 - uid: ZopKzjlQ9wbEqt
   via_esportiva:
     nome: Pata Afiada

@@ -21,7 +21,7 @@ def resolver_alvo_mcp(
     1. Raiz (`""`, `"root"`, `"node:root"` ou `uid` do `Croqui`).
     2. `UID` direto cadastrado na árvore / `IndiceUidsModel`.
     3. `<uid>.<subcaminho>` (ex: `"V1StGXR8.mapas.0"`).
-    4. Caminho posicional desde a raiz (ex: `"picos.0"`).
+    4. Caminho posicional desde a raiz (ex: `"patrocinadores.0"`).
 
     Retorna `(mensagem_proto, caminho_canonico)`.
     Lança `MensagemAlvoNaoEncontradaError` caso o alvo não exista.

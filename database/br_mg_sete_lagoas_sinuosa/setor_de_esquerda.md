@@ -74,6 +74,10 @@ escaladas:
     dificuldade: BR_5
     quantidade_protecoes_intermediarias: 5
     extensao: 15
+  betas:
+  - url: https://facebook.com/sinuosaclimb/posts/a-via-milicianos-5º-é-uma-nova-opção-para-os-iniciantes-na-sinuosa-a-via-faz-par/1861584337492063
+    titulo: Sinuosa - A via Milicianos - 5º é uma nova opção para os...
+    fonte: FACEBOOK
 - uid: Iv6LZSwx9Zu7I1
   via_esportiva:
     nome: Inimigos do Estado
@@ -81,6 +85,10 @@ escaladas:
     quantidade_protecoes_intermediarias: 6
     extensao: 15
     descricao: A primeira via do setor.
+  betas:
+  - url: https://facebook.com/sinuosaclimb/posts/inimigos-do-estado-é-uma-queridinha-dos-escaladores-locais-a-via-tem-um-lance-de/1860123547638142
+    titulo: Sinuosa - Inimigos do Estado é uma queridinha dos... - Facebook
+    fonte: FACEBOOK
 - uid: 0KyvQpBMAGSwjA
   via_esportiva:
     nome: Libera a Moça

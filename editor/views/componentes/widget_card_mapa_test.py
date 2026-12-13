@@ -36,9 +36,8 @@ class _FormularioStub:
 
 
 def test_widget_card_mapa_inicializacao_com_imagem(qapp):
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    croqui = croqui_pb2.Croqui(nome="Croqui 1")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     mapa = setor.mapas.add(
         caminho_imagem_mapa="imagens/parede_principal_p0.webp",
         largura_mapa=1920,
@@ -113,9 +112,8 @@ def test_widget_card_mapa_definir_indice(qapp):
 
 
 def test_widget_card_mapa_abrir_no_editor_de_mapas(qapp, monkeypatch):
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    croqui = croqui_pb2.Croqui(nome="Croqui 1")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     mapa = setor.mapas.add(caminho_imagem_mapa="imagens/setor.webp")
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
@@ -146,9 +144,8 @@ def test_widget_card_mapa_abrir_no_editor_de_mapas(qapp, monkeypatch):
 
 
 def test_widget_card_mapa_substituir_imagem_com_reescala_pois_e_undo(qapp, tmp_path, monkeypatch):
-    croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    croqui = croqui_pb2.Croqui(nome="Croqui 1")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     mapa = setor.mapas.add(
         caminho_imagem_mapa="imagens/setor_p0.webp",
         largura_mapa=100,
@@ -166,7 +163,7 @@ def test_widget_card_mapa_substituir_imagem_com_reescala_pois_e_undo(qapp, tmp_p
     controller = CroquiController(model, undo_stack)
     form = _FormularioStub()
 
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     card = WidgetCardMapa(
         msg_mapa=proxy_mapa,
         indice=0,

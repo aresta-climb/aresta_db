@@ -18,14 +18,18 @@ O Editor Aresta MUST disponibilizar um servidor local compatível com a especifi
 - **THEN** a ponte descobre a porta ativa do editor e repassa mensagens JSON-RPC de forma bidirecional e transparente
 
 ### Requirement: Diálogo de Conexão de Agentes na Interface
-O Editor Aresta MUST exibir na interface gráfica uma opção para abrir o diálogo `Conectar Agente de IA (MCP)`, apresentando o status de execução do servidor local, o endereço ativo e botões para copiar a configuração pronta para os principais clientes MCP.
+O Editor Aresta MUST exibir na interface gráfica uma opção para abrir o diálogo `Conectar Agente de IA (MCP)`, apresentando o status de execução do servidor local, o endereço ativo da sessão primária e botões para copiar a configuração pronta para os principais clientes MCP.
 
 #### Scenario: Cópia de configuração de agente em um clique
 - **WHEN** o usuário abre o diálogo `Conectar Agente de IA (MCP)` e aciona o botão de copiar configuração para Antigravity, Codex, Claude Desktop ou Cursor
 - **THEN** o sistema copia para a área de transferência o bloco de configuração formatado com os caminhos e a porta correspondentes ao ambiente em execução
 
+#### Scenario: Priorização da porta primária ativa em múltiplas janelas abertas
+- **WHEN** existem múltiplas janelas do Editor Aresta abertas (`27378` como sessão primária em `mcp_sessao.json` e `27379` como janela secundária) e o usuário abre `Conectar Agente de IA (MCP)` a partir da janela secundária (ou da `TelaDeCarregamento`)
+- **THEN** o diálogo MUST exibir e copiar a URL da porta da sessão primária ativa (`mcp_sessao.json`), recorrendo à porta local apenas quando não existir sessão primária registrada
+
 ### Requirement: Despacho Thread-Safe Qt e Blindagem do Histórico contra Comandos Inválidos
-Toda requisição de execução de ferramenta recebida pelo servidor MCP que envolva consulta ou alteração do estado da aplicação (`CroquiModel`, `IndiceUidsModel`, `QUndoStack` ou widgets da interface) MUST ser despachada para a thread principal da interface gráfica do PySide6. O `GerenciadorHistorico` MUST registrar seu slot `_on_index_changed` com `@Slot(int)` e proteger `__getattr__` contra atributos privados/internos. O `CmdAlterarCampo` MUST validar os tipos e rejeitar campos `repeated` sem índice no `__init__` antes de qualquer empilhamento em `QUndoStack`.
+Toda requisição de execução de ferramenta recebida pelo servidor MCP que envolva consulta ou alteração do estado da aplicação (`CroquiModel`, `IndiceUidsModel`, `QUndoStack` ou widgets da interface) MUST ser despachada para a thread principal da interface gráfica do PySide6. O `GerenciadorHistorico` MUST registrar seu slot `_on_index_changed` com `@Slot(int)` e proteger `__getattr__` contra atributos privados/internos. O `CmdAlterarCampo` MUST validar os tipos e rejeitar campos `repeated` sem índice no `__init__` antes de qualquer empilhamento em `QUndoStack`. Para evitar *split-brain* entre cliente MCP e histórico local, o `DespachanteQt` MUST distinguir o tempo limite de espera na fila (`timeout`) do tempo limite máximo de conclusão (`timeout_execucao`): se `timeout` expirar e `futuro.cancel()` retornar `True` (tarefa ainda pendente na fila), MUST cancelar e lançar `TimeoutError` sem mutar o modelo; se `futuro.cancel()` retornar `False` porque a execução já iniciou na thread principal do Qt, MUST aguardar até `timeout_execucao` para retornar o resultado real cometido.
 
 #### Scenario: Execução de comando a partir da thread do servidor MCP
 - **WHEN** o cliente MCP invoca uma ferramenta de mutação enquanto o loop de eventos Qt está ativo na thread principal
@@ -34,6 +38,14 @@ Toda requisição de execução de ferramenta recebida pelo servidor MCP que env
 #### Scenario: Rejeição fail-fast de campo repeated sem índice ou tipo inválido antes do QUndoStack
 - **WHEN** o cliente MCP ou chamador tenta alterar um campo `repeated` sem especificar `.indice` em `CmdAlterarCampo` (ex: `campo="creditos"`) ou envia um valor incompatível com o `FieldDescriptor`
 - **THEN** a exceção `ValueError` ou `TypeError` é lançada durante a instanciação do comando antes de `QUndoStack.push`, nenhum comando é empilhado no histórico e o servidor MCP retorna `isError: True` com mensagem descritiva
+
+#### Scenario: Cancelamento limpo quando a fila Qt está bloqueada antes de iniciar a tarefa
+- **WHEN** o `DespachanteQt` enfileira uma tarefa que ainda está pendente na fila quando `timeout` expira
+- **THEN** `futuro.cancel()` retorna `True`, o despachante lança `TimeoutError` imediatamente e a função nunca é executada quando o loop Qt drena a fila posteriormente
+
+#### Scenario: Prevenção de split-brain quando a execução já iniciou na thread principal do Qt
+- **WHEN** uma tarefa já iniciou sua execução na thread principal do Qt, ultrapassa o `timeout` de enfileiramento, mas conclui dentro de `timeout_execucao`
+- **THEN** o `DespachanteQt` identifica que `futuro.cancel()` retornou `False`, aguarda a conclusão até `timeout_execucao` e retorna o resultado real cometido sem emitir falso `TimeoutError`
 
 ### Requirement: Catálogo de Ferramentas MCP Canônicas via Controllers e Coerção JSON-Protobuf
 O servidor MCP MUST expor ferramentas mapeadas à interface canônica de `CroquiController` e `MapasController`, aceitando endereçamento híbrido por `UID` universal (`IndiceUidsModel`), `<uid>.<subcaminho>` ou caminho posicional. A ferramenta `aresta_alterar_campo` MUST suportar tanto a alteração de um único campo quanto de um dicionário `campos` em lote (agrupado internamente em um `CmdMacro` pelo `CroquiController`), convertendo automaticamente dicionários JSON em submensagens Protobuf (ou variantes `oneof`), nomes de `Enum` em seus valores inteiros correspondentes, e listas JSON em substituição declarativa completa de campos `repeated` (removendo itens anteriores e adicionando os novos dentro do mesmo `CmdMacro`, preservando `uid`s fornecidos e gerando NanoIDs para novos itens). O servidor MCP MUST NOT expor ferramentas manuais de abertura/fechamento de macro (`iniciar_macro`/`finalizar_macro`) nem ferramentas de desfazer/refazer (`aresta_desfazer`/`aresta_refazer`).
@@ -108,7 +120,7 @@ O servidor MCP primário MUST ser iniciado logo na abertura da `TelaDeCarregamen
 - **THEN** o sistema extrai os sub-PDFs, imagens `.webp` e metadados vetoriais via `PyMuPDF`, cria na árvore Protobuf os esqueletos ausentes (`Botao`, `Setor`, `Grupo`, `ColecaoDeMapas`) com `UID`s NanoID válidos (preservando os `UID`s existentes em caso de atualização) e retorna o mapeamento `parte -> {uid, caminho_pdf, imagens}`
 
 ### Requirement: Suporte a Múltiplas Janelas por Croqui e Roteamento Proxy MCP
-O Editor Aresta MUST substituir a trava global de instância única por uma trava escopada por croqui (`ArestaEditorCroqui_<id_croqui>`), permitindo múltiplas janelas abertas simultaneamente em croquis distintos. Cada instância MUST registrar sua porta e `id_croqui` em `mcp_sessoes.json`. O servidor MCP na porta principal `27378` MUST aceitar o parâmetro opcional `id_croqui` em todas as ferramentas de croqui e encaminhar transparentemente via proxy local as chamadas destinadas a outras janelas abertas.
+O Editor Aresta MUST substituir a trava global de instância única por uma trava escopada por croqui (`ArestaEditorCroqui_<id_croqui>`), permitindo múltiplas janelas abertas simultaneamente em croquis distintos. Cada instância MUST registrar sua porta e `id_croqui` em `mcp_sessoes.json`, preservando atomicamente a sessão primária ativa em `mcp_sessao.json` enquanto o processo primário permanecer ativo. O servidor MCP na porta principal `27378` MUST aceitar o parâmetro opcional `id_croqui` em todas as ferramentas de croqui e encaminhar transparentemente via proxy local as chamadas destinadas a outras janelas abertas.
 
 #### Scenario: Abertura de um segundo croqui enquanto outro já está aberto
 - **WHEN** a Janela #1 já está aberta com o croqui `"A"` e o cliente MCP chama `aresta_abrir_croqui_existente`, `aresta_importar_croqui_oficial` ou `aresta_criar_novo_croqui` para um croqui `"B"` diferente de `"A"`
@@ -121,6 +133,10 @@ O Editor Aresta MUST substituir a trava global de instância única por uma trav
 #### Scenario: Roteamento proxy transparente por id_croqui na porta 27378
 - **WHEN** há múltiplas janelas abertas (`"A"` na porta `27378` e `"B"` na porta `27379`) e o cliente MCP envia uma chamada na porta `27378` informando `id_croqui="B"`
 - **THEN** o servidor na porta `27378` encaminha a requisição JSON-RPC para a porta `27379` e retorna a resposta ao cliente; se `id_croqui` for omitido havendo mais de um croqui aberto, retorna erro listando os `id_croqui` abertos
+
+#### Scenario: Preservação da sessão primária em mcp_sessao.json com múltiplos processos ativos
+- **WHEN** um segundo processo do editor inicia seu servidor MCP em uma porta secundária (`27379+`) enquanto o processo primário (`27378`) continua registrado e ativo em `mcp_sessoes.json`
+- **THEN** o arquivo `mcp_sessoes.json` passa a listar ambas as sessões de forma atômica sob lock e `mcp_sessao.json` continua apontando para a sessão primária ativa até que ela seja encerrada
 
 ### Requirement: Renderização de Mapa com Grade Métrica e Recortes de POIs em Lista Intercalada
 O servidor MCP MUST disponibilizar a ferramenta `aresta_renderizar_mapa` para inspecionar mapas sem dependência de `PaddleOCR`. A ferramenta MUST retornar uma sequência intercalada de blocos `[Texto, Imagem]` no array `content`: primeiro o bloco de texto com metadados (`largura`, `altura`, candidatos vetoriais extraídos pelo `PyMuPDF`) seguido da imagem completa do mapa com grade métrica semitransparente (`100px`), réguas graduadas nas bordas (`X`/`Y`) e POIs atuais desenhados em vermelho; em seguida, pares `[Texto, Imagem]` para cada POI com seu `uid`, `rotulo`, coordenadas atuais e o recorte ampliado (`120x120px`) com mira central `(0,0)` e eixos relativos (`-50px` a `+50px`).
@@ -195,19 +211,30 @@ As ferramentas `aresta_alterar_campo` e `aresta_alterar_em_lote` MUST aceitar o 
 - **THEN** a nova submensagem da variante contém apenas os campos explicitamente enviados na chamada, mantendo o comportamento padrão do Protobuf
 
 ### Requirement: Coleta Assíncrona de Betas em Background via MCP com Persistência Incremental por Micro-Lote
-O servidor MCP MUST disponibilizar a ferramenta `aresta_coletar_betas` para gerenciar a coleta multi-fonte de candidatos a beta (`acao`: `"iniciar"`, `"status"` ou `"cancelar"`). A execução das buscas de rede MUST ocorrer integralmente fora da thread principal da interface gráfica (Qt Event Loop), despachando para a thread principal exclusivamente a leitura inicial das escaladas e a gravação atômica de cada micro-lote concluído no histórico (`QUndoStack`) via `CroquiController`. A ferramenta MUST suportar filtragem opcional por `alvo_setor`, `escaladas_uids` e `apenas_sem_coleta` (padrão `True`, ignorando escaladas que já possuam entrada em `curadoria_betas.conteudo` ou betas aprovados), além de *long-polling* limitado por `aguardar_segundos` (máximo `20.0s`) fora da thread principal do Qt, retornando sempre um resumo estruturado leve sem despejar as listas completas de candidatos ou rejeitados.
+O servidor MCP MUST disponibilizar `aresta_coletar_betas` (`"iniciar"`, `"status"`, `"cancelar"`) despachando buscas em pools concorrentes por provedor e roteamento multi-via fora da UI thread, gravando micro-lotes em `betas_nao_scorados` via `CroquiController` sem salvar auto-filtrados em `betas_rejeitados`, pulando com `apenas_sem_coleta=True` apenas vias com betas ou pendentes, ignorando placeholders e reportando falhas em até `aguardar_segundos` (`<= 20.0s`).
 
 #### Scenario: Coleta completa rápida dentro da janela de long-polling
 - **WHEN** o cliente MCP chama `aresta_coletar_betas(acao="iniciar", aguardar_segundos=15)` para um conjunto de escaladas cuja busca termina antes do tempo limite de espera
-- **THEN** o servidor executa a busca multi-fonte fora da thread principal do Qt, grava os novos candidatos em `betas_nao_scorados` e os itens auto-filtrados em `betas_rejeitados` via `CroquiController` e retorna imediatamente na mesma chamada `status: "concluido"` com os contadores `total_escaladas`, `escaladas_processadas`, `novos_candidatos_adicionados` e `novos_rejeitados_adicionados`
+- **THEN** o servidor despacha concorrentemente em pools separados por provedor as queries desacopladas (`<via> <pico>` e `<via> <cidade>`) fora da thread principal do Qt, roteia as URLs válidas contra todas as escaladas não-placeholder do croqui, grava os novos candidatos em `betas_nao_scorados` das escaladas correspondentes via `CroquiController` sem poluir `betas_rejeitados` e retorna imediatamente na mesma chamada `status: "concluido"` com os contadores `total_escaladas`, `escaladas_processadas`, `escaladas_restantes`, `novos_candidatos_adicionados`, `total_escaladas_com_nao_scorados` e `total_candidatos_nao_scorados`
 
 #### Scenario: Coleta de grande porte (1.000+ vias) com retorno parcial e persistência incremental por micro-lote
 - **WHEN** o cliente MCP inicia uma coleta para um croqui com centenas ou milhares de escaladas que excede `aguardar_segundos` e depois consulta `aresta_coletar_betas(acao="status")` ou solicita `aresta_coletar_betas(acao="cancelar")`
-- **THEN** a chamada retorna `status: "em_andamento"` dentro do limite de `aguardar_segundos` sem bloquear a UI nem estourar o timeout da ponte MCP, cada micro-lote concluído em segundo plano é gravado incrementalmente em `curadoria_betas.conteudo` via `CroquiController`, e caso a coleta seja cancelada, todo o progresso dos micro-lotes já processados permanece preservado no modelo
+- **THEN** a chamada retorna `status: "em_andamento"` dentro do limite de `aguardar_segundos` sem bloquear a UI nem estourar o timeout da ponte MCP, cada micro-lote de escaladas cujas queries concluíram nos pools é gravado incrementalmente em `curadoria_betas.conteudo` via `CroquiController`, e caso a coleta seja cancelada, as queries pendentes em todos os pools são canceladas e todo o progresso dos micro-lotes já processados permanece preservado no modelo
 
 #### Scenario: Filtragem automática de escaladas já coletadas com apenas_sem_coleta ativado
-- **WHEN** o cliente MCP chama `aresta_coletar_betas(acao="iniciar", apenas_sem_coleta=True)` em um croqui onde parte das escaladas já possui entrada em `curadoria_betas.conteudo` (com candidatos ou rejeitados) ou betas publicados em `Escalada.betas`
-- **THEN** o sistema ignora as escaladas já coletadas e executa as buscas web exclusivamente para as escaladas ainda sem coleta registrada
+- **WHEN** o cliente MCP chama `aresta_coletar_betas(acao="iniciar", apenas_sem_coleta=True)` em um croqui onde parte das escaladas já possui betas publicados em `Escalada.betas` ou candidatos pendentes em `betas_nao_scorados` / `betas_nao_revisados`, enquanto outras escaladas não possuem candidatos (ou possuem apenas rejeições humanas em `betas_rejeitados`)
+- **THEN** o sistema executa buscas web exclusivamente para as escaladas que ainda não possuem betas aprovados nem candidatos pendentes (e não têm nome placeholder), preservando `betas_rejeitados` como blocklist contra re-importação de mídias já rejeitadas manualmente
+
+### Requirement: Pontuação Atômica e Enxuta de Betas via MCP (aresta_pontuar_betas)
+O servidor MCP MUST disponibilizar `aresta_pontuar_betas`, delegando a `CroquiController.pontuar_betas_em_lote` para pontuar `betas_nao_scorados` em um `CmdMacro` aplicando triagem automática nos limiares canônicos (`>= 80` aprova, `30..79` revisão humana, `< 30` rejeita) e explicitando as três faixas na descrição da ferramenta.
+
+#### Scenario: Pontuação em lote de múltiplas escaladas preservando snippets e ordenação decrescente
+- **WHEN** o cliente MCP chama `aresta_pontuar_betas` informando candidatos com scores `>= 80`, entre `30` e `79`, e `< 30` junto com `llm_reasoning`
+- **THEN** o servidor valida todos os UIDs, URLs e scores antecipadamente, promove candidatos `>= 80` diretamente para `Escalada.betas` (deduplicando por URL normalizada), move candidatos `30..79` para `betas_nao_revisados` em ordem decrescente de score preservando `midia`, `snippets`, `match_multiplas_fontes` e `match_nome_no_snippet` da RAM, move candidatos `< 30` para `betas_rejeitados`, remove os itens avaliados de `betas_nao_scorados` em um único `CmdMacro` reversível por `undo()` e retorna os contadores atualizados incluindo `aprovados_automaticamente`, `enviados_revisao_humana` e `rejeitados_automaticamente`
+
+#### Scenario: Rejeição fail-fast ao receber UID, URL, score ou justificativa inválidos
+- **WHEN** `aresta_pontuar_betas` recebe `escalada_uid` inexistente, `url` ausente de `betas_nao_scorados`, `llm_confidence_score` fora de `0..100` (ou booleano) ou `llm_reasoning` vazio em qualquer item
+- **THEN** a chamada lança erro antes de empilhar qualquer comando no histórico e o `CroquiModel` permanece inalterado
 
 ### Requirement: Listagem Paginada e Enriquecida de Betas Não Scorados via MCP
 O servidor MCP MUST disponibilizar a ferramenta `aresta_listar_betas_nao_scorados` (aceitando `offset`, `limite` e `alvo_setor` opcionais) que retorna apenas as escaladas que possuem itens pendentes em `betas_nao_scorados`, enriquecidas com os metadados da escalada (`indice_curadoria`, `escalada_uid`, `nome`, `dificuldade`, `modalidade`, `setor_uid`, `setor_nome`, `pico_nome`, `conquistadores`, `betas_nao_scorados`, `betas_nao_revisados`) e omitindo a lista `betas_rejeitados`.
@@ -227,3 +254,94 @@ O Editor Aresta MUST centralizar o registro das ferramentas MCP de comandos, vis
 #### Scenario: Retorno descritivo ao capturar viewport de janela em modo headless
 - **WHEN** um cliente invoca `aresta_capturar_canvas` em uma sessão *headless* onde não há widgets de interface gráfica instanciados
 - **THEN** o servidor MCP retorna `isError: True` com mensagem clara informando que o viewport gráfico não está disponível em modo *headless* e orientando o uso de `aresta_renderizar_mapa` ou `aresta_obter_arvore`
+
+### Requirement: Adição e Remoção de Betas por URL na Curadoria via MCP
+O servidor MCP MUST disponibilizar `aresta_adicionar_betas_revisao` e `aresta_remover_betas`, operando por `(escalada_uid, url)` com normalização/identidade canônica de URL e reversibilidade atômica via `QUndoStack`.
+
+#### Scenario: Adição de beta para revisão sem nota e com nota (incluindo resgate de rejeitados)
+- **WHEN** o cliente MCP chama `aresta_adicionar_betas_revisao` com itens contendo `escalada_uid`, `url` e opcionalmente `titulo`, `fonte`, `snippets`, `llm_confidence_score` e `llm_reasoning`
+- **THEN** o sistema valida todos os itens previamente (*fail-fast*), normaliza a URL, infere `FonteMidia` quando omitida, resgata o item caso esteja em `betas_rejeitados`, mantém intacto se já aprovado em `Escalada.betas`, e insere/atualiza o item em `betas_nao_revisados` (ordenado por score decrescente quando informado score + justificativa) ou em `betas_nao_scorados` (quando sem nota) em um único `CmdMacro`
+
+#### Scenario: Rejeição fail-fast ao informar parâmetros inválidos em aresta_adicionar_betas_revisao
+- **WHEN** um item em `aresta_adicionar_betas_revisao` informa `escalada_uid` inexistente, URL inválida/não classificável, `fonte` inválida, apenas um entre `llm_confidence_score` e `llm_reasoning`, ou score fora de `0..100`
+- **THEN** a chamada falha antes de empilhar qualquer comando no histórico e o `CroquiModel` permanece inalterado
+
+#### Scenario: Remoção de beta por URL com bloqueio contra re-scraping ou exclusão definitiva
+- **WHEN** o cliente MCP chama `aresta_remover_betas` informando `escalada_uid` e `url` (com `bloquear_futura_coleta=True` padrão ou `False`)
+- **THEN** o sistema remove a mídia correspondente de `Escalada.betas`, `betas_nao_revisados` ou `betas_nao_scorados`, movendo-a para `betas_rejeitados` quando `bloquear_futura_coleta=True` ou excluindo-a também de `betas_rejeitados` quando `bloquear_futura_coleta=False`, em um único `CmdMacro` reversível por `undo()`/`redo()`
+
+#### Scenario: Rejeição fail-fast ao tentar remover URL ausente em aresta_remover_betas
+- **WHEN** `aresta_remover_betas` recebe `escalada_uid` inexistente ou `url` não encontrada nas listas aplicáveis da escalada
+- **THEN** a chamada falha antes de alterar qualquer estado no `CroquiModel` e retorna `isError: True`
+
+### Requirement: Failover Automático da Porta Primária e Saneamento de Sessões MCP Órfãs
+Quando a janela detentora da porta MCP primária (`27378` ou `ARESTA_MCP_PORTA`) for encerrada limpa ou abruptamente, uma janela sobrevivente em porta secundária MUST adquirir automaticamente a porta primária em segundo plano, promovendo sua sessão em `mcp_sessao.json` e `mcp_sessoes.json` sem interromper sua porta secundária nem exigir reconfiguração do cliente. Sessões cujas portas locais não estejam mais ativas MUST ser podadas no roteamento, na listagem e na ponte `stdio`.
+
+#### Scenario: Reaquisição automática da porta 27378 após fechamento ou morte abrupta da primeira janela
+- **WHEN** a Janela #1 (na porta primária `27378` com o croqui `"A"`) é fechada ou encerrada abruptamente (`kill`) enquanto a Janela #2 (iniciada em porta secundária `27379+` com o croqui `"B"`) permanece aberta
+- **THEN** a Janela #2 adquire automaticamente o listener HTTP/SSE na porta `27378` (mantendo também sua porta secundária ativa), remove o registro órfão de `"A"`, atualiza `mcp_sessao.json` e `mcp_sessoes.json` para apontar para `"B"` na porta `27378`, e responde às chamadas MCP enviadas a `127.0.0.1:27378` sem exigir `id_croqui` quando restar apenas `"B"` aberto
+
+#### Scenario: Eleição entre múltiplas janelas sobreviventes e manutenção do proxy
+- **WHEN** três janelas estão abertas (`"A"` em `27378`, `"B"` em `27379` e `"C"` em `27380`) e a Janela #1 (`"A"`) é encerrada
+- **THEN** exatamente uma das janelas sobreviventes assume a porta `27378`, atualiza o registro de sessões ativas apenas com `"B"` e `"C"`, e passa a encaminhar via proxy local as chamadas na porta `27378` destinadas ao `id_croqui` da outra janela sobrevivente
+
+#### Scenario: Poda automática de sessão secundária encerrada abruptamente
+- **WHEN** uma janela secundária (`"B"` na porta `27379`) é encerrada abruptamente sem desregistrar sua sessão enquanto a Janela #1 (`"A"` na porta `27378`) continua aberta
+- **THEN** o servidor MCP e a listagem `aresta_listar_croquis` descartam a sessão inativa da porta `27379`, removem-na de `mcp_sessoes.json` e voltam a operar sobre `"A"` sem exigir desambiguação por `id_croqui`
+
+#### Scenario: Failover automático da ponte stdio quando mcp_sessao.json aponta para porta inativa
+- **WHEN** um cliente conectado via ponte `stdio` envia uma requisição JSON-RPC enquanto `mcp_sessao.json` ainda referencia uma porta recém-encerrada, mas existe outra sessão ativa em `mcp_sessoes.json`
+- **THEN** a ponte `stdio` descobre a sessão sobrevivente ativa, promove-a em `mcp_sessao.json`, poda a entrada morta e entrega a resposta JSON-RPC sem erro de conexão
+
+#### Scenario: Fechamento da primeira janela quando múltiplas janelas coexistem no mesmo processo
+- **WHEN** duas janelas estão abertas dentro do mesmo processo do aplicativo e o usuário fecha a primeira janela mantendo a segunda aberta
+- **THEN** o aplicativo promove a janela sobrevivente sem encerrar o loop de eventos e mantém o servidor MCP respondendo normalmente na porta primária para o croqui da segunda janela
+
+### Requirement: Ferramentas MCP de Importação, Sincronização e Edição de Navegação
+O servidor MCP MUST disponibilizar ferramentas thread-safe integradas ao `QUndoStack` para importar arquivos `.gpx` (`aresta_importar_gpx_navegacao`), sincronizar OSM e relevo Terrarium `z=14` (`aresta_sincronizar_base_navegacao`), dividir/juntar trechos (`aresta_dividir_trecho_navegacao`, `aresta_juntar_trechos_navegacao`) e resolver conflitos (`aresta_resolver_conflito_waypoint`).
+
+#### Scenario: Importação de lote GPX e resolução de conflito via MCP
+- **WHEN** um agente invoca `aresta_importar_gpx_navegacao` para um pico e em seguida chama `aresta_resolver_conflito_waypoint` em um ponto sinalizado
+- **THEN** o servidor deduplica os trechos e consolida o ponto único no modelo via comandos reversíveis na `QUndoStack`
+
+### Requirement: Ferramentas MCP de Validação e Renderização Visual de Navegação
+O servidor MCP MUST expor `aresta_validar_navegacao_pico` (retornando diagnóstico de conectividade, conflitos pendentes e setores desvinculados) e `aresta_renderizar_mapa_navegacao` (retornando metadados JSON e imagem PNG Base64 do mapa geográfico renderizado com grade graduada).
+
+#### Scenario: Renderização visual e diagnóstico topológico via MCP
+- **WHEN** o cliente MCP chama `aresta_validar_navegacao_pico` e `aresta_renderizar_mapa_navegacao` para um pico
+- **THEN** o servidor retorna o relatório estruturado de saúde topológica e os blocos intercalados `[Texto JSON, Imagem PNG Base64]` com curvas de nível, trilhas, destinos e grade geográfica
+
+### Requirement: Criação e Atualização de Pull Request via MCP Acoplada à Interface Gráfica
+O servidor MCP MUST expor `aresta_criar_pull_request` (`requer_croqui=True`, `executar_na_thread_qt=False`) operando apenas em `ExperimentalWorkspace`, com progresso visível na GUI, diálogo de sucesso não-modal e timeout estendido no proxy multi-janela.
+
+#### Scenario: Criação de nova Pull Request via MCP com feedback visual não-modal na GUI
+- **WHEN** o cliente MCP chama `aresta_criar_pull_request` em um croqui aberto em `ExperimentalWorkspace` com sessão autenticada válida, `titulo` e `descricao`
+- **THEN** o sistema salva alterações pendentes (quando `salvar_antes=True`), valida compilação limpa, executa `TarefaPublicacao` exibindo o progresso na janela do Editor sem congelar a UI, atualiza `croqui_experimental.yaml`, exibe `DialogoSucessoPR` em modo não-modal (`show()`) e retorna imediatamente `{status, modo, pr_number, pr_url, nome_branch, arquivos_modificados}`
+
+#### Scenario: Escape gate para erros de compilação em aresta_criar_pull_request
+- **WHEN** o croqui possui erros de compilação e o cliente MCP chama `aresta_criar_pull_request` com `permitir_com_erros_compilacao=False` (padrão)
+- **THEN** o servidor MCP recusa o envio retornando `isError: True` com a lista de erros de compilação e orientação para confirmar explicitamente com `permitir_com_erros_compilacao=True` caso deseje enviar para revisão remota
+- **AND** quando chamado novamente com `permitir_com_erros_compilacao=True`, a publicação prossegue normalmente
+
+#### Scenario: Pré-visualização segura com dry_run ativado
+- **WHEN** o cliente MCP chama `aresta_criar_pull_request(dry_run=True)`
+- **THEN** o sistema executa as validações de workspace, loja, sessão, compilação e diff de arquivos, retornando `{status: "previa", modo_previsto, arquivos_modificados, pr_existente_url}` sem executar commit, push ou criação de PR
+
+#### Scenario: Rejeição fail-fast em modos sem suporte ou sem sessão autenticada
+- **WHEN** `aresta_criar_pull_request` é invocada em `LocalRepoWorkspace`, `HeadlessWorkspace`, sem sessão autenticada válida ou com atualização pendente na loja
+- **THEN** o servidor MCP retorna `isError: True` com mensagem descritiva antes de iniciar qualquer operação Git ou HTTP
+
+#### Scenario: Retorno estruturado em caso de conflito remoto na branch da PR existente
+- **WHEN** o croqui possui uma PR aberta cuja branch remota diverge com conflito de merge das alterações locais durante `aresta_criar_pull_request`
+- **THEN** o sistema interrompe o push sem abrir diálogo modal bloqueante e retorna `{status: "conflito", nome_branch, arquivos_conflito, mensagem}`
+
+### Requirement: Diagnóstico Enriquecido de Qualidade para Hillclimb e Roteamento Multi-Janela
+A ferramenta `aresta_avaliar_qualidade` MUST operar com `requer_croqui=True` (com roteamento proxy multi-janela) e retornar regras, metas, autonomia de IA, lista completa de ferramentas MCP e skills, `detalhes` por sub-critério e `pendencias` paginadas por `UID`.
+
+#### Scenario: Roteamento multi-janela e avaliação do croqui em memória por aresta_avaliar_qualidade
+- **WHEN** dois croquis distintos estão abertos em janelas separadas e o cliente MCP chama `aresta_avaliar_qualidade(id_croqui="<croqui_secundario>")` na porta primária
+- **THEN** o servidor encaminha a chamada via proxy para a janela dona de `<croqui_secundario>` e avalia o estado atual em memória daquele croqui (e quando chamado sem croqui aberto, retorna erro da guarda defensiva)
+
+#### Scenario: Diagnóstico completo por UID, regras, ferramentas MCP e autonomia para hillclimb
+- **WHEN** o cliente MCP chama `aresta_avaliar_qualidade` (com ou sem `id_tarefa`, `offset_pendencias` e `limite_pendencias`)
+- **THEN** cada tarefa retornada inclui `tipo_pontuacao`, `meta_proporcao`, `minimo_para_concluir`, `faltam_para_concluir`, `ganho_por_item_aprox`, `regra_pontuacao`, `autonomia_ia`, `ferramentas_mcp`, `skills_recomendadas`, `orientacao_handoff_humano`, `detalhes` específicos dos sub-critérios e a fatia paginada de `pendencias` com `uid`, `nome`, `campos_faltantes`, `alvo_mcp`, `total_pendencias` e `tem_mais_pendencias`

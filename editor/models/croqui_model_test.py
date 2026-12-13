@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 from PySide6.QtCore import QObject
 
-from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico
+from aresta_api.proto.generated.croqui_pb2 import Croqui, Patrocinador
 from editor.models.croqui_model import CroquiModel
 
 
@@ -17,14 +17,13 @@ def test_croqui_model_is_qobject(qapp):
 
 def test_croqui_model_obter_readonly_protege_mutacoes(qapp):
     croqui = Croqui(nome="Original")
-    pico = croqui.picos.add(nome="Pico Original")
+    croqui.patrocinadores.add(nome="Patrocinador Original")
 
     model = CroquiModel(croqui)
     proxy = model.obter_croqui_readonly()
 
-    # Leitura funciona
     assert proxy.nome == "Original"
-    assert proxy.picos[0].nome == "Pico Original"
+    assert proxy.patrocinadores[0].nome == "Patrocinador Original"
 
     import pytest
 
@@ -32,50 +31,42 @@ def test_croqui_model_obter_readonly_protege_mutacoes(qapp):
         proxy.nome = "Mutei"
 
     with pytest.raises(RuntimeError):
-        proxy.picos[0].nome = "Baguncei"
+        proxy.patrocinadores[0].nome = "Baguncei"
 
 
 def test_croqui_model_readonly_reflete_mudancas(qapp):
     croqui = Croqui(nome="Inicial")
-    croqui.picos.add(nome="Pico 1")
+    croqui.patrocinadores.add(nome="Patrocinador 1")
 
     model = CroquiModel(croqui)
     proxy = model.obter_croqui_readonly()
 
     assert proxy.nome == "Inicial"
-    assert proxy.picos[0].nome == "Pico 1"
+    assert proxy.patrocinadores[0].nome == "Patrocinador 1"
 
-    # Vamos trocar a sub-mensagem por baixo dos panos e mudar dados do croqui
     model._set_primitivo(croqui, "nome", "Novo Nome Modificado")
 
-    novo_pico = Pico(nome="Pico 2 (Novo Objeto)")
-    model._alterar_repeated_item(croqui, "picos", 0, novo_pico)
+    novo_patr = Patrocinador(nome="Patrocinador 2 (Novo Objeto)")
+    model._alterar_repeated_item(croqui, "patrocinadores", 0, novo_patr)
 
-    # O proxy original que cacheamos no início DEVE conseguir ler os novos dados perfeitamente
-    # pois ele sempre busca a referência real no getattr
     assert proxy.nome == "Novo Nome Modificado"
-    assert proxy.picos[0].nome == "Pico 2 (Novo Objeto)"
+    assert proxy.patrocinadores[0].nome == "Patrocinador 2 (Novo Objeto)"
 
 
 def test_croqui_model_emite_sinal_dado_alterado(qapp):
     croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Antigo"
+    patr = croqui.patrocinadores.add()
+    patr.nome = "Antigo"
 
     model = CroquiModel(croqui)
 
-    # Mock do slot para ouvir o sinal
     slot_mock = MagicMock()
     model.dado_alterado.connect(slot_mock)
 
-    # Executa a mutação encapsulada (acessível apenas via AST a commands/ e models/)
-    model._set_primitivo(pico, "nome", "Novo")
+    model._set_primitivo(patr, "nome", "Novo")
 
-    # Verifica a mutação no Protobuf
-    assert pico.nome == "Novo"
-
-    # Verifica a emissão do sinal
-    slot_mock.assert_called_once_with(pico, "nome")
+    assert patr.nome == "Novo"
+    slot_mock.assert_called_once_with(patr, "nome")
 
 
 def test_croqui_model_adicionar_repeated(qapp):
@@ -85,145 +76,60 @@ def test_croqui_model_adicionar_repeated(qapp):
     slot_mock = MagicMock()
     model.repeated_adicionado.connect(slot_mock)
 
-    novo_pico = Pico(nome="Pico 1")
-    model._adicionar_repeated(croqui, "picos", 0, novo_pico)
+    novo_patr = Patrocinador(nome="Patrocinador 1")
+    model._adicionar_repeated(croqui, "patrocinadores", 0, novo_patr)
 
-    assert len(croqui.picos) == 1
-    assert croqui.picos[0].nome == "Pico 1"
-    slot_mock.assert_called_once_with(croqui, "picos", 0)
+    assert len(croqui.patrocinadores) == 1
+    assert croqui.patrocinadores[0].nome == "Patrocinador 1"
+    slot_mock.assert_called_once_with(croqui, "patrocinadores", 0)
 
 
 def test_croqui_model_remover_repeated(qapp):
     croqui = Croqui()
-    croqui.picos.add(nome="Pico A")
+    croqui.patrocinadores.add(nome="Patrocinador A")
     model = CroquiModel(croqui)
 
     slot_mock = MagicMock()
     model.repeated_removido.connect(slot_mock)
 
-    model._remover_repeated(croqui, "picos", 0)
+    model._remover_repeated(croqui, "patrocinadores", 0)
 
-    assert len(croqui.picos) == 0
-    slot_mock.assert_called_once_with(croqui, "picos", 0)
+    assert len(croqui.patrocinadores) == 0
+    slot_mock.assert_called_once_with(croqui, "patrocinadores", 0)
 
 
 def test_croqui_model_alterar_repeated_item(qapp):
     croqui = Croqui()
-    croqui.picos.add(nome="Pico Antigo")
+    croqui.patrocinadores.add(nome="Patrocinador Antigo")
     model = CroquiModel(croqui)
 
     slot_mock = MagicMock()
     model.repeated_item_alterado.connect(slot_mock)
 
-    novo_pico = Pico(nome="Pico Atualizado")
-    model._alterar_repeated_item(croqui, "picos", 0, novo_pico)
+    novo_patr = Patrocinador(nome="Patrocinador Atualizado")
+    model._alterar_repeated_item(croqui, "patrocinadores", 0, novo_patr)
 
-    assert croqui.picos[0].nome == "Pico Atualizado"
-    slot_mock.assert_called_once_with(croqui, "picos", 0)
-
-
-def test_croqui_model_alterar_oneof(qapp):
-    from aresta_api.proto.generated.croqui_pb2 import ArquivoGrupo
-
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
-    sg.setor.conteudo.nome = "Setor Antigo"
-
-    model = CroquiModel(croqui)
-
-    slot_mock = MagicMock()
-    model.oneof_alterado.connect(slot_mock)
-
-    grupo_arq = ArquivoGrupo()
-    grupo_arq.conteudo.nome = "Grupo Novo"
-    model._alterar_oneof(sg, "tipo", "setor", "grupo", grupo_arq)
-
-    assert sg.WhichOneof("tipo") == "grupo"
-    assert sg.grupo.conteudo.nome == "Grupo Novo"
-    slot_mock.assert_called_once_with(sg, "tipo")
-
-
-def test_croqui_model_carrega_e_salva_arquivos_externos_shadow_state(tmp_path):
-    from aresta_api.proto.generated import croqui_pb2
-
-    # Setup de arquivos simulados
-    db_path = tmp_path / "database"
-    db_path.mkdir()
-
-    # Arquivo original existente
-    (db_path / "setor_teste.md").write_text(
-        "---\nnome: 'Setor Teste'\n---\nDescricao setor", encoding="utf-8"
-    )
-
-    # Cria o Croqui referenciando o arquivo via shadow state manual
-    croqui = Croqui()
-    p = croqui.picos.add()
-    sg = p.setores_ou_grupos.add()
-    sg.setor.conteudo.nome = "Setor Modificado"
-
-    # Simula as extensões preenchidas pelo Editor
-    sg.setor.Extensions[
-        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-    ].caminho_original = "setor_teste.md"
-    sg.setor.Extensions[
-        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-    ].caminho_novo = "setor_renomeado.md"
-
-    model = CroquiModel(croqui)
-
-    # Extrai sem depender de dicionários externos
-    dict_salvo = model.extrair_arquivos_e_serializar(db_path)
-
-    # O dict resultante não deve ter 'conteudo', apenas 'caminho'
-    sg_salvo = dict_salvo["picos"][0]["setores_ou_grupos"][0]["setor"]
-    assert "caminho" in sg_salvo
-    assert "conteudo" not in sg_salvo
-
-    # O caminho deve ser o novo
-    assert sg_salvo["caminho"] == "setor_renomeado.md"
-
-    # Verifica que o novo arquivo no disco foi criado e atualizado
-    caminho_salvo = db_path / "setor_renomeado.md"
-    assert caminho_salvo.exists(), "Novo arquivo deveria ter sido criado"
-    conteudo_salvo = caminho_salvo.read_text(encoding="utf-8")
-    assert "Setor Modificado" in conteudo_salvo
-
-    # Verifica que o original foi deletado, afinal mudou de nome
-    assert not (db_path / "setor_teste.md").exists(), "Arquivo antigo deveria ter sido deletado"
-
-    # Verifica que as extensões do original (em memória) foram atualizadas para o novo caminho
-    assert (
-        sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo].caminho_original
-        == "setor_renomeado.md"
-    )
-    assert (
-        sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo].caminho_novo
-        == "setor_renomeado.md"
-    )
+    assert croqui.patrocinadores[0].nome == "Patrocinador Atualizado"
+    slot_mock.assert_called_once_with(croqui, "patrocinadores", 0)
 
 
 def test_croqui_model_alterar_repeated_item_message():
     croqui = Croqui()
-    p1 = Pico(nome="P1")
-    croqui.picos.extend([p1])
+    p1 = Patrocinador(nome="P1")
+    croqui.patrocinadores.extend([p1])
 
     model = CroquiModel(croqui)
     proxy = model.obter_croqui_readonly()
 
-    p2_proxy = proxy.picos[0]  # vamos fingir que p2_proxy é o valor_novo sendo passado
-    # na verdade queremos passar um novo proxy de mensagem
-    p2 = Pico(nome="P2")
-    model2 = CroquiModel(p2)  # Criamos um fake model só para pegar um proxy do p2
+    p2 = Patrocinador(nome="P2")
+    model2 = CroquiModel(p2)
     p2_proxy_novo = model2.obter_croqui_readonly()
 
-    model._alterar_repeated_item(proxy, "picos", 0, p2_proxy_novo)
+    model._alterar_repeated_item(proxy, "patrocinadores", 0, p2_proxy_novo)
 
-    # Verifica se o nativo foi alterado
-    assert croqui.picos[0].nome == "P2"
-    # Garante que p2 não foi apenas referenciado, mas copiado (CopyFrom)
+    assert croqui.patrocinadores[0].nome == "P2"
     p2.nome = "P2 Alterado"
-    assert croqui.picos[0].nome == "P2"
+    assert croqui.patrocinadores[0].nome == "P2"
 
 
 def test_croqui_model_alterar_repeated_item_primitivo():
@@ -233,26 +139,20 @@ def test_croqui_model_alterar_repeated_item_primitivo():
     model = CroquiModel(croqui)
     proxy = model.obter_croqui_readonly()
 
-    # Primitivo não tem proxy, então é passado direto
     model._alterar_repeated_item(proxy, "creditos", 0, "B")
 
     assert croqui.creditos[0] == "B"
 
 
 def test_croqui_model_alterar_oneof():
+    from aresta_api.proto.generated.croqui_pb2 import ArquivoGrupo
+
     croqui = Croqui()
-    pico = Pico(nome="P1")
-    croqui.picos.extend([pico])
-    sg = croqui.picos[0].setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.caminho = "S1.md"
 
     model = CroquiModel(croqui)
-
-    # Crio proxy de sg
-    proxy_sg = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0]
-
-    # Criar um grupo para botar no oneof
-    from aresta_api.proto.generated.croqui_pb2 import ArquivoGrupo
+    proxy_sg = model.obter_croqui_readonly().setores_ou_grupos[0]
 
     grupo = ArquivoGrupo(caminho="G1.md")
     model2 = CroquiModel(grupo)
@@ -260,17 +160,15 @@ def test_croqui_model_alterar_oneof():
 
     model._alterar_oneof(proxy_sg, "tipo", "setor", "grupo", grupo_proxy)
 
-    # Verifica no original
     assert sg.WhichOneof("tipo") == "grupo"
     assert sg.grupo.caminho == "G1.md"
 
-    # Testa alterar pra None (limpar)
     model._alterar_oneof(proxy_sg, "tipo", "grupo", None, None)
     assert sg.WhichOneof("tipo") is None
 
 
 def test_croqui_model_alterar_oneof_emite_campo_afetado_correto(qapp):
-    from aresta_api.proto.generated.croqui_pb2 import Setor
+    from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor, Croqui, Setor
 
     setor = Setor()
     model = CroquiModel(setor)
@@ -278,63 +176,41 @@ def test_croqui_model_alterar_oneof_emite_campo_afetado_correto(qapp):
     slot_mock = MagicMock()
     model.oneof_alterado.connect(slot_mock)
 
-    # Adiciona campo opcional
     model._alterar_oneof(setor, None, None, "amigavel_a_criancas", True)
     slot_mock.assert_called_with(setor, "amigavel_a_criancas")
 
+    model._alterar_oneof(setor, None, "amigavel_a_criancas", None, None)
+    slot_mock.assert_called_with(setor, "amigavel_a_criancas")
 
-def test_croqui_model_adicionar_repeated(qapp):
     croqui = Croqui()
-    model = CroquiModel(croqui)
+    sg = croqui.setores_ou_grupos.add()
+    arq_setor = ArquivoSetor()
+    model2 = CroquiModel(arq_setor)
+    arq_setor_proxy = model2.obter_croqui_readonly()
 
-    slot_mock = MagicMock()
-    model.repeated_adicionado.connect(slot_mock)
-
-    novo_pico = Pico(nome="Pico 1")
-    model._adicionar_repeated(croqui, "picos", 0, novo_pico)
-
-    assert len(croqui.picos) == 1
-    assert croqui.picos[0].nome == "Pico 1"
-    slot_mock.assert_called_once_with(croqui, "picos", 0)
+    model._alterar_oneof(sg, "tipo", None, "setor", arq_setor_proxy)
+    slot_mock.assert_called_with(sg, "tipo")
 
 
-def test_croqui_model_remover_repeated(qapp):
+def test_croqui_model_mover_repeated(qapp):
     croqui = Croqui()
-    croqui.picos.add(nome="Pico A")
+    croqui.creditos.extend(["A", "B", "C"])
     model = CroquiModel(croqui)
+    mock_slot = MagicMock()
+    model.repeated_movido.connect(mock_slot)
 
-    slot_mock = MagicMock()
-    model.repeated_removido.connect(slot_mock)
-
-    model._remover_repeated(croqui, "picos", 0)
-
-    assert len(croqui.picos) == 0
-    slot_mock.assert_called_once_with(croqui, "picos", 0)
-
-
-def test_croqui_model_alterar_repeated_item(qapp):
-    croqui = Croqui()
-    croqui.picos.add(nome="Pico Antigo")
-    model = CroquiModel(croqui)
-
-    slot_mock = MagicMock()
-    model.repeated_item_alterado.connect(slot_mock)
-
-    novo_pico = Pico(nome="Pico Atualizado")
-    model._alterar_repeated_item(croqui, "picos", 0, novo_pico)
-
-    assert croqui.picos[0].nome == "Pico Atualizado"
-    slot_mock.assert_called_once_with(croqui, "picos", 0)
+    model._mover_repeated(croqui, "creditos", 0, 2)
+    assert croqui.creditos == ["B", "C", "A"]
+    mock_slot.assert_called_once_with(croqui, "creditos", 0, 2)
 
 
 def test_croqui_model_migrar_setor(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg_setor = pico.setores_ou_grupos.add()
+    croqui = Croqui(nome="Croqui 1")
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Setor A"
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo G"
 
     model = CroquiModel(croqui)
@@ -343,9 +219,9 @@ def test_croqui_model_migrar_setor(qapp):
     model.repeated_removido.connect(removido_mock)
     model.repeated_adicionado.connect(adicionado_mock)
 
-    # 1. Pico -> Grupo com novo caminho
+    # 1. Raiz do Croqui -> Grupo com novo caminho
     model._migrar_setor(
-        pai_origem=pico,
+        pai_origem=croqui,
         campo_origem="setores_ou_grupos",
         indice_origem=0,
         pai_destino=sg_grupo.grupo.conteudo,
@@ -354,7 +230,7 @@ def test_croqui_model_migrar_setor(qapp):
         novo_caminho="grupo_g_setor_a.md",
     )
 
-    assert len(pico.setores_ou_grupos) == 1
+    assert len(croqui.setores_ou_grupos) == 1
     assert len(sg_grupo.grupo.conteudo.setores) == 1
     assert sg_grupo.grupo.conteudo.setores[0].conteudo.nome == "Setor A"
     assert (
@@ -363,497 +239,74 @@ def test_croqui_model_migrar_setor(qapp):
         .caminho_novo
         == "grupo_g_setor_a.md"
     )
-    removido_mock.assert_called_once_with(pico, "setores_ou_grupos", 0)
+    removido_mock.assert_called_once_with(croqui, "setores_ou_grupos", 0)
     adicionado_mock.assert_called_once_with(sg_grupo.grupo.conteudo, "setores", 0)
 
-    # 2. Grupo -> Pico sem alterar novo caminho (novo_caminho=None)
+    # 2. Grupo -> Raiz do Croqui sem alterar novo caminho (novo_caminho=None)
     removido_mock.reset_mock()
     adicionado_mock.reset_mock()
     model._migrar_setor(
         pai_origem=sg_grupo.grupo.conteudo,
         campo_origem="setores",
         indice_origem=0,
-        pai_destino=pico,
+        pai_destino=croqui,
         campo_destino="setores_ou_grupos",
         indice_destino=0,
         novo_caminho=None,
     )
     assert len(sg_grupo.grupo.conteudo.setores) == 0
-    assert len(pico.setores_ou_grupos) == 2
-    assert pico.setores_ou_grupos[0].setor.conteudo.nome == "Setor A"
+    assert len(croqui.setores_ou_grupos) == 2
+    assert croqui.setores_ou_grupos[0].setor.conteudo.nome == "Setor A"
     removido_mock.assert_called_once_with(sg_grupo.grupo.conteudo, "setores", 0)
-    adicionado_mock.assert_called_once_with(pico, "setores_ou_grupos", 0)
-
-
-def test_croqui_model_alterar_oneof(qapp):
-    from aresta_api.proto.generated.croqui_pb2 import ArquivoGrupo
-
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
-    sg.setor.conteudo.nome = "Setor Antigo"
-
-    model = CroquiModel(croqui)
-
-    slot_mock = MagicMock()
-    model.oneof_alterado.connect(slot_mock)
-
-    grupo_arq = ArquivoGrupo()
-    grupo_arq.conteudo.nome = "Grupo Novo"
-    model._alterar_oneof(sg, "tipo", "setor", "grupo", grupo_arq)
-
-    assert sg.WhichOneof("tipo") == "grupo"
-    assert sg.grupo.conteudo.nome == "Grupo Novo"
-    slot_mock.assert_called_once_with(sg, "tipo")
+    adicionado_mock.assert_called_once_with(croqui, "setores_ou_grupos", 0)
 
 
 def test_croqui_model_carrega_e_salva_arquivos_externos_shadow_state(tmp_path):
+    import json
+
     from aresta_api.proto.generated import croqui_pb2
-
-    # Setup de arquivos simulados
-    db_path = tmp_path / "database"
-    db_path.mkdir()
-
-    # Arquivo original existente
-    (db_path / "setor_teste.md").write_text(
-        "---\nnome: 'Setor Teste'\n---\nDescricao setor", encoding="utf-8"
-    )
-
-    # Cria o Croqui referenciando o arquivo via shadow state manual
-    croqui = Croqui()
-    p = croqui.picos.add()
-    sg = p.setores_ou_grupos.add()
-    sg.setor.conteudo.nome = "Setor Modificado"
-
-    # Simula as extensões preenchidas pelo Editor
-    sg.setor.Extensions[
-        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-    ].caminho_original = "setor_teste.md"
-    sg.setor.Extensions[
-        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-    ].caminho_novo = "setor_renomeado.md"
-
-    model = CroquiModel(croqui)
-
-    # Extrai sem depender de dicionários externos
-    dict_salvo = model.extrair_arquivos_e_serializar(db_path)
-
-    # O dict resultante não deve ter 'conteudo', apenas 'caminho'
-    sg_salvo = dict_salvo["picos"][0]["setores_ou_grupos"][0]["setor"]
-    assert "caminho" in sg_salvo
-    assert "conteudo" not in sg_salvo
-
-    # O caminho deve ser o novo
-    assert sg_salvo["caminho"] == "setor_renomeado.md"
-
-    # Verifica que o novo arquivo no disco foi criado e atualizado
-    caminho_salvo = db_path / "setor_renomeado.md"
-    assert caminho_salvo.exists(), "Novo arquivo deveria ter sido criado"
-    conteudo_salvo = caminho_salvo.read_text(encoding="utf-8")
-    assert "Setor Modificado" in conteudo_salvo
-
-    # Verifica que o original foi deletado, afinal mudou de nome
-    assert not (db_path / "setor_teste.md").exists(), "Arquivo antigo deveria ter sido deletado"
-
-    # Verifica que as extensões do original (em memória) foram atualizadas para o novo caminho
-    assert (
-        sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo].caminho_original
-        == "setor_renomeado.md"
-    )
-    assert (
-        sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo].caminho_novo
-        == "setor_renomeado.md"
-    )
-
-
-def test_croqui_model_alterar_repeated_item_message():
-    croqui = Croqui()
-    p1 = Pico(nome="P1")
-    croqui.picos.extend([p1])
-
-    model = CroquiModel(croqui)
-    proxy = model.obter_croqui_readonly()
-
-    p2_proxy = proxy.picos[0]  # vamos fingir que p2_proxy é o valor_novo sendo passado
-    # na verdade queremos passar um novo proxy de mensagem
-    p2 = Pico(nome="P2")
-    model2 = CroquiModel(p2)  # Criamos um fake model só para pegar um proxy do p2
-    p2_proxy_novo = model2.obter_croqui_readonly()
-
-    model._alterar_repeated_item(proxy, "picos", 0, p2_proxy_novo)
-
-    # Verifica se o nativo foi alterado
-    assert croqui.picos[0].nome == "P2"
-    # Garante que p2 não foi apenas referenciado, mas copiado (CopyFrom)
-    p2.nome = "P2 Alterado"
-    assert croqui.picos[0].nome == "P2"
-
-
-def test_croqui_model_alterar_repeated_item_primitivo():
-    croqui = Croqui()
-    croqui.creditos.extend(["A"])
-
-    model = CroquiModel(croqui)
-    proxy = model.obter_croqui_readonly()
-
-    # Primitivo não tem proxy, então é passado direto
-    model._alterar_repeated_item(proxy, "creditos", 0, "B")
-
-    assert croqui.creditos[0] == "B"
-
-
-def test_croqui_model_alterar_oneof():
-    croqui = Croqui()
-    pico = Pico(nome="P1")
-    croqui.picos.extend([pico])
-    sg = croqui.picos[0].setores_ou_grupos.add()
-    sg.setor.caminho = "S1.md"
-
-    model = CroquiModel(croqui)
-
-    # Crio proxy de sg
-    proxy_sg = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0]
-
-    # Criar um grupo para botar no oneof
-    from aresta_api.proto.generated.croqui_pb2 import ArquivoGrupo
-
-    grupo = ArquivoGrupo(caminho="G1.md")
-    model2 = CroquiModel(grupo)
-    grupo_proxy = model2.obter_croqui_readonly()
-
-    model._alterar_oneof(proxy_sg, "tipo", "setor", "grupo", grupo_proxy)
-
-    # Verifica no original
-    assert sg.WhichOneof("tipo") == "grupo"
-    assert sg.grupo.caminho == "G1.md"
-
-    # Testa alterar pra None (limpar)
-    model._alterar_oneof(proxy_sg, "tipo", "grupo", None, None)
-    assert sg.WhichOneof("tipo") is None
-
-
-def test_croqui_model_alterar_oneof_emite_campo_afetado_correto(qapp):
-    from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
-
-    setor = Setor()
-    model = CroquiModel(setor)
-
-    slot_mock = MagicMock()
-    model.oneof_alterado.connect(slot_mock)
-
-    # Adiciona campo opcional
-    model._alterar_oneof(setor, None, None, "amigavel_a_criancas", True)
-    slot_mock.assert_called_with(setor, "amigavel_a_criancas")
-
-    # Remove campo opcional
-    model._alterar_oneof(setor, None, "amigavel_a_criancas", None, None)
-    slot_mock.assert_called_with(setor, "amigavel_a_criancas")
-
-    # Altera oneof normal
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
-
-    from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor
-
-    arq_setor = ArquivoSetor()
-    model2 = CroquiModel(arq_setor)
-    arq_setor_proxy = model2.obter_croqui_readonly()
-
-    model._alterar_oneof(sg, "tipo", None, "setor", arq_setor_proxy)
-    slot_mock.assert_called_with(sg, "tipo")
-
-
-def test_croqui_model_mover_repeated(qapp):
-    from unittest.mock import MagicMock
-
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.models.croqui_model import CroquiModel
-
-    croqui = Croqui()
-    croqui.creditos.extend(["A", "B", "C"])
-    model = CroquiModel(croqui)
-    mock_slot = MagicMock()
-    model.repeated_movido.connect(mock_slot)
-
-    model._mover_repeated(croqui, "creditos", 0, 2)
-    assert croqui.creditos == ["B", "C", "A"]
-    mock_slot.assert_called_once_with(croqui, "creditos", 0, 2)
-
-
-def test_croqui_model_salva_setores_dentro_de_grupo(tmp_path):
-    from aresta_api.proto.generated import croqui_pb2
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.core.serializacao_util import carregar_yaml
-    from editor.models.croqui_model import CroquiModel
 
     db_path = tmp_path / "database"
     db_path.mkdir()
 
-    croqui = Croqui()
-    p = croqui.picos.add()
-    sg = p.setores_ou_grupos.add()
-
-    sg.grupo.conteudo.nome = "Grupo Teste"
-    sg.grupo.Extensions[
-        croqui_pb2.ArquivoGrupo.ext_metadados_arquivo
-    ].caminho_original = "grupo_teste.md"
-    sg.grupo.Extensions[
-        croqui_pb2.ArquivoGrupo.ext_metadados_arquivo
-    ].caminho_novo = "grupo_teste.md"
-
-    # Add a Setor inside the Grupo
-    setor_interno = sg.grupo.conteudo.setores.add()
-    setor_interno.conteudo.nome = "Setor Interno"
-    setor_interno.Extensions[
-        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-    ].caminho_original = "setor_interno.md"
-    setor_interno.Extensions[
-        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-    ].caminho_novo = "setor_interno.md"
-
-    model = CroquiModel(croqui)
-    dict_salvo = model.extrair_arquivos_e_serializar(db_path)
-
-    # 1. Verifica no grupo (retornado na raiz serializada)
-    sg_salvo = dict_salvo["picos"][0]["setores_ou_grupos"][0]["grupo"]
-    assert "caminho" in sg_salvo
-    assert "conteudo" not in sg_salvo
-
-    # 2. Verifica os arquivos criados
-    caminho_grupo = db_path / "grupo_teste.md"
-    assert caminho_grupo.exists()
-
-    caminho_setor = db_path / "setor_interno.md"
-    assert caminho_setor.exists()
-
-    # 3. Verifica o conteúdo do arquivo do grupo
-    with open(caminho_grupo, encoding="utf-8") as f:
-        content = f.read()
-        parts = content.split("---")
-        yaml_grupo = carregar_yaml(parts[1])
-
-        # O grupo não deve ter o 'conteudo' do setor, apenas o 'caminho'
-        assert "setores" in yaml_grupo
-        setor_serializado = yaml_grupo["setores"][0]
-        assert "caminho" in setor_serializado
-    (db_path / "setor_teste.md").write_text(
-        "---\nnome: 'Setor Teste'\n---\nDescricao setor", encoding="utf-8"
-    )
-
-    # Cria o Croqui referenciando o arquivo via shadow state manual
-    croqui = Croqui()
-    p = croqui.picos.add()
-    sg = p.setores_ou_grupos.add()
-    sg.setor.conteudo.nome = "Setor Modificado"
-
-    # Simula as extensões preenchidas pelo Editor
-    sg.setor.Extensions[
-        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-    ].caminho_original = "setor_teste.md"
-    sg.setor.Extensions[
-        croqui_pb2.ArquivoSetor.ext_metadados_arquivo
-    ].caminho_novo = "setor_renomeado.md"
-
-    model = CroquiModel(croqui)
-
-    # Extrai sem depender de dicionários externos
-    dict_salvo = model.extrair_arquivos_e_serializar(db_path)
-
-    # O dict resultante não deve ter 'conteudo', apenas 'caminho'
-    sg_salvo = dict_salvo["picos"][0]["setores_ou_grupos"][0]["setor"]
-    assert "caminho" in sg_salvo
-    assert "conteudo" not in sg_salvo
-
-    # O caminho deve ser o novo
-    assert sg_salvo["caminho"] == "setor_renomeado.md"
-
-    # Verifica que o novo arquivo no disco foi criado e atualizado
-    caminho_salvo = db_path / "setor_renomeado.md"
-    assert caminho_salvo.exists(), "Novo arquivo deveria ter sido criado"
-    conteudo_salvo = caminho_salvo.read_text(encoding="utf-8")
-    assert "Setor Modificado" in conteudo_salvo
-
-    # Verifica que o original foi deletado, afinal mudou de nome
-    assert not (db_path / "setor_teste.md").exists(), "Arquivo antigo deveria ter sido deletado"
-
-    # Verifica que as extensões do original (em memória) foram atualizadas para o novo caminho
-    assert (
-        sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo].caminho_original
-        == "setor_renomeado.md"
-    )
-    assert (
-        sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo].caminho_novo
-        == "setor_renomeado.md"
-    )
-
-
-def test_croqui_model_alterar_repeated_item_message():
-    croqui = Croqui()
-    p1 = Pico(nome="P1")
-    croqui.picos.extend([p1])
-
-    model = CroquiModel(croqui)
-    proxy = model.obter_croqui_readonly()
-
-    p2_proxy = proxy.picos[0]  # vamos fingir que p2_proxy é o valor_novo sendo passado
-    # na verdade queremos passar um novo proxy de mensagem
-    p2 = Pico(nome="P2")
-    model2 = CroquiModel(p2)  # Criamos um fake model só para pegar um proxy do p2
-    p2_proxy_novo = model2.obter_croqui_readonly()
-
-    model._alterar_repeated_item(proxy, "picos", 0, p2_proxy_novo)
-
-    # Verifica se o nativo foi alterado
-    assert croqui.picos[0].nome == "P2"
-    # Garante que p2 não foi apenas referenciado, mas copiado (CopyFrom)
-    p2.nome = "P2 Alterado"
-    assert croqui.picos[0].nome == "P2"
-
-
-def test_croqui_model_alterar_repeated_item_primitivo():
-    croqui = Croqui()
-    croqui.creditos.extend(["A"])
-
-    model = CroquiModel(croqui)
-    proxy = model.obter_croqui_readonly()
-
-    # Primitivo não tem proxy, então é passado direto
-    model._alterar_repeated_item(proxy, "creditos", 0, "B")
-
-    assert croqui.creditos[0] == "B"
-
-
-def test_croqui_model_alterar_oneof():
-    croqui = Croqui()
-    pico = Pico(nome="P1")
-    croqui.picos.extend([pico])
-    sg = croqui.picos[0].setores_ou_grupos.add()
-    sg.setor.caminho = "S1.md"
-
-    model = CroquiModel(croqui)
-
-    # Crio proxy de sg
-    proxy_sg = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0]
-
-    # Criar um grupo para botar no oneof
-    from aresta_api.proto.generated.croqui_pb2 import ArquivoGrupo
-
-    grupo = ArquivoGrupo(caminho="G1.md")
-    model2 = CroquiModel(grupo)
-    grupo_proxy = model2.obter_croqui_readonly()
-
-    model._alterar_oneof(proxy_sg, "tipo", "setor", "grupo", grupo_proxy)
-
-    # Verifica no original
-    assert sg.WhichOneof("tipo") == "grupo"
-    assert sg.grupo.caminho == "G1.md"
-
-    # Testa alterar pra None (limpar)
-    model._alterar_oneof(proxy_sg, "tipo", "grupo", None, None)
-    assert sg.WhichOneof("tipo") is None
-
-
-def test_croqui_model_alterar_oneof_emite_campo_afetado_correto(qapp):
-    from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
-
-    setor = Setor()
-    model = CroquiModel(setor)
-
-    slot_mock = MagicMock()
-    model.oneof_alterado.connect(slot_mock)
-
-    # Adiciona campo opcional
-    model._alterar_oneof(setor, None, None, "amigavel_a_criancas", True)
-    slot_mock.assert_called_with(setor, "amigavel_a_criancas")
-
-    # Remove campo opcional
-    model._alterar_oneof(setor, None, "amigavel_a_criancas", None, None)
-    slot_mock.assert_called_with(setor, "amigavel_a_criancas")
-
-    # Altera oneof normal
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
-
-    from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor
-
-    arq_setor = ArquivoSetor()
-    model2 = CroquiModel(arq_setor)
-    arq_setor_proxy = model2.obter_croqui_readonly()
-
-    model._alterar_oneof(sg, "tipo", None, "setor", arq_setor_proxy)
-    slot_mock.assert_called_with(sg, "tipo")
-
-
-def test_croqui_model_mover_repeated(qapp):
-    from unittest.mock import MagicMock
-
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.models.croqui_model import CroquiModel
-
-    croqui = Croqui()
-    croqui.creditos.extend(["A", "B", "C"])
-    model = CroquiModel(croqui)
-    mock_slot = MagicMock()
-    model.repeated_movido.connect(mock_slot)
-
-    model._mover_repeated(croqui, "creditos", 0, 2)
-    assert croqui.creditos == ["B", "C", "A"]
-    mock_slot.assert_called_once_with(croqui, "creditos", 0, 2)
-
-
-def test_croqui_model_carrega_e_salva_arquivos_externos_shadow_state(tmp_path):
-
-    from aresta_api.proto.generated import croqui_pb2
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.models.croqui_model import CroquiModel
-
-    db_path = tmp_path / "database"
-    db_path.mkdir()
-
-    # ... create dummy file ...
     caminho_setor = db_path / "setor_teste.md"
     caminho_setor.write_text("---\nnome: 'Setor Teste'\n---\nDescricao setor", encoding="utf-8")
 
     croqui = Croqui()
-    p = croqui.picos.add()
-    sg = p.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.caminho = "setor_teste.md"
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(db_path)
 
-    # 1. Verifica se o shadow_state do Setor foi populado corretamente
     assert sg.setor.HasExtension(croqui_pb2.ArquivoSetor.ext_metadados_arquivo)
     ext = sg.setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo]
     assert ext.caminho_original == "setor_teste.md"
     assert ext.caminho_novo == "setor_teste.md"
-    import json
-
     assert json.loads(ext.dados_json_originais) == {"nome": "Setor Teste"}
 
-    # Muda o caminho e simula salvamento
+    sg.setor.conteudo.nome = "Setor Modificado"
     ext.caminho_novo = "setor_renomeado.md"
     dict_salvo = model.extrair_arquivos_e_serializar(db_path)
 
-    # O arquivo antigo deve ter sido deletado
+    sg_salvo = dict_salvo["setores_ou_grupos"][0]["setor"]
+    assert sg_salvo == {"caminho": "setor_renomeado.md"}
     assert not (db_path / "setor_teste.md").exists()
-    assert (db_path / "setor_renomeado.md").exists()
+    caminho_salvo = db_path / "setor_renomeado.md"
+    assert caminho_salvo.exists()
+    assert "Setor Modificado" in caminho_salvo.read_text(encoding="utf-8")
+    assert ext.caminho_original == "setor_renomeado.md"
 
 
 def test_croqui_model_salva_setores_dentro_de_grupo(tmp_path):
     from aresta_api.proto.generated import croqui_pb2
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.core.serializacao_util import carregar_yaml
-    from editor.models.croqui_model import CroquiModel
 
     db_path = tmp_path / "database"
     db_path.mkdir()
 
     croqui = Croqui()
-    p = croqui.picos.add()
-    sg = p.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
 
     sg.grupo.conteudo.nome = "Grupo Teste"
     sg.grupo.Extensions[
@@ -863,7 +316,6 @@ def test_croqui_model_salva_setores_dentro_de_grupo(tmp_path):
         croqui_pb2.ArquivoGrupo.ext_metadados_arquivo
     ].caminho_novo = "grupo_teste.md"
 
-    # Add a Setor inside the Grupo
     setor_interno = sg.grupo.conteudo.setores.add()
     setor_interno.conteudo.nome = "Setor Interno"
     setor_interno.Extensions[
@@ -876,25 +328,21 @@ def test_croqui_model_salva_setores_dentro_de_grupo(tmp_path):
     model = CroquiModel(croqui)
     dict_salvo = model.extrair_arquivos_e_serializar(db_path)
 
-    # 1. Verifica no grupo (retornado na raiz serializada)
-    sg_salvo = dict_salvo["picos"][0]["setores_ou_grupos"][0]["grupo"]
+    sg_salvo = dict_salvo["setores_ou_grupos"][0]["grupo"]
     assert "caminho" in sg_salvo
     assert "conteudo" not in sg_salvo
 
-    # 2. Verifica os arquivos criados
     caminho_grupo = db_path / "grupo_teste.md"
     assert caminho_grupo.exists()
 
     caminho_setor = db_path / "setor_interno.md"
     assert caminho_setor.exists()
 
-    # 3. Verifica o conteúdo do arquivo do grupo
     with open(caminho_grupo, encoding="utf-8") as f:
         content = f.read()
         parts = content.split("---")
         yaml_grupo = carregar_yaml(parts[1])
 
-        # O grupo não deve ter o 'conteudo' do setor, apenas o 'caminho'
         assert "setores" in yaml_grupo
         setor_serializado = yaml_grupo["setores"][0]
         assert "caminho" in setor_serializado
@@ -913,9 +361,8 @@ def test_croqui_model_salva_setores_dentro_de_grupo(tmp_path):
 
 
 def test_croqui_model_preserva_ordem_dos_campos(tmp_path):
-    from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico, SetorOuGrupo
+    from aresta_api.proto.generated.croqui_pb2 import Croqui, SetorOuGrupo
 
-    # DADO um arquivo YAML em disco com uma ordem peculiar de campos e dicionários aninhados (escaladas)
     db_path = tmp_path / "database"
     db_path.mkdir(parents=True)
     caminho_setor = db_path / "setor_ordem.md"
@@ -932,24 +379,20 @@ def test_croqui_model_preserva_ordem_dos_campos(tmp_path):
         encoding="utf-8",
     )
 
-    croqui = Croqui()
-    pico = Pico(nome="Pico 1")
+    croqui = Croqui(nome="Pico 1")
     sg = SetorOuGrupo()
     sg.setor.caminho = "setor_ordem.md"
-    pico.setores_ou_grupos.append(sg)
-    croqui.picos.append(pico)
+    croqui.setores_ou_grupos.append(sg)
 
     from editor.models.croqui_model import CroquiModel
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(db_path)
 
-    # Injetamos um campo novo no meio da raiz e do boulder
-    sg_real = croqui.picos[0].setores_ou_grupos[0]
+    sg_real = croqui.setores_ou_grupos[0]
     sg_real.setor.conteudo.amigavel_a_criancas = True
     sg_real.setor.conteudo.escaladas[0].boulder.data_abertura = "2024"
 
-    # QUANDO salvamos de volta
     model.extrair_arquivos_e_serializar(db_path)
 
     texto_salvo = caminho_setor.read_text(encoding="utf-8")
@@ -959,26 +402,21 @@ def test_croqui_model_preserva_ordem_dos_campos(tmp_path):
     frontmatter = carregar_yaml(parts[1])
 
     chaves = list(frontmatter.keys())
-    # UID obrigatório no topo, e os originais mantém a ordem. O novo campo vai pro fim.
     assert chaves[0] == "uid"
     assert chaves[1:4] == ["sinal_de_celular", "nome", "amigavel_a_bebes"]
     assert "amigavel_a_criancas" in chaves[4:]
 
-    # A ordem aninhada das chaves de boulder deve ter sido mantida recursivamente
     boulder_keys = list(frontmatter["escaladas"][0]["boulder"].keys())
     assert boulder_keys[:1] == ["nome"]
     assert "data_abertura" in boulder_keys[1:]
 
 
 def test_croqui_model_nao_vaza_extensoes_no_croqui_raiz(tmp_path):
-    from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico
+    from aresta_api.proto.generated import croqui_pb2
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.models.croqui_model import CroquiModel
 
-    croqui = Croqui(id="meu-croqui", descricao="Teste")
-    croqui.picos.append(Pico(nome="Pico Root"))
-
-    # Injetamos a extensão no Root, fingindo que foi carregado com metadados do editor
-    from aresta_api.proto.generated import croqui_pb2
+    croqui = Croqui(id="meu-croqui", nome="Pico Root", resumo="Teste")
 
     ext = croqui.Extensions[croqui_pb2.Croqui.ext_metadados_arquivo]
     ext.caminho_original = "teste"
@@ -990,13 +428,11 @@ def test_croqui_model_nao_vaza_extensoes_no_croqui_raiz(tmp_path):
 
     resultado = model.extrair_arquivos_e_serializar(db_path)
 
-    # A extensão NÂO pode vazar pro dicionário serializado
     assert "ext_metadados_arquivo" not in resultado
     assert "[aresta.MetadadosArquivoNoEditor]" not in resultado
 
     from editor.core.serializacao_util import serializar_yaml
 
-    # Simula o dump que ocorreria no deploy
     yaml_dump = serializar_yaml(resultado)
     assert "ext_metadados" not in yaml_dump
 
@@ -1004,48 +440,43 @@ def test_croqui_model_nao_vaza_extensoes_no_croqui_raiz(tmp_path):
 def test_croqui_model_preserva_ordem_croqui_raiz(tmp_path):
     import json
 
+    from google.protobuf.json_format import ParseDict
+
+    from aresta_api.proto.generated import croqui_pb2
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.models.croqui_model import CroquiModel
 
     dict_original = {
         "id": "meu-croqui",
         "nome": "Meu Croqui",
+        "url_google_maps": "http://maps.com",
         "botoes": [{"destino": {"url": "http://google.com"}, "texto": "Botao 1"}],
-        "picos": [{"url_google_maps": "http://maps.com", "nome": "Pico Root"}],
     }
 
-    from google.protobuf.json_format import ParseDict
-
     croqui_msg = ParseDict(dict_original, Croqui(), ignore_unknown_fields=True)
-
-    from aresta_api.proto.generated import croqui_pb2
 
     ext = croqui_msg.Extensions[croqui_pb2.Croqui.ext_metadados_arquivo]
     ext.dados_json_originais = json.dumps(dict_original, ensure_ascii=False)
 
     model = CroquiModel(croqui_msg)
 
-    croqui_msg.picos[0].descricao = "Adicionado pelo UI"
+    croqui_msg.resumo = "Adicionado pelo UI"
 
-    # Serializa de volta simulando salvar
     db_path = tmp_path / "database"
     resultado = model.extrair_arquivos_e_serializar(db_path)
 
     chaves_raiz = list(resultado.keys())
     assert chaves_raiz[0] == "uid"
-    assert chaves_raiz[1:5] == ["id", "nome", "botoes", "picos"]
+    assert chaves_raiz[1:5] == ["id", "nome", "url_google_maps", "botoes"]
+    assert "resumo" in chaves_raiz[5:]
 
     chaves_botao = list(resultado["botoes"][0].keys())
     assert chaves_botao[0] == "uid"
     assert chaves_botao[1:] == ["destino", "texto"]
 
-    chaves_pico = list(resultado["picos"][0].keys())
-    assert chaves_pico[:2] == ["url_google_maps", "nome"]
-    assert "descricao" in chaves_pico[2:]
-
 
 def test_croqui_model_preserva_ordem_grupo(tmp_path):
-    from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico, SetorOuGrupo
+    from aresta_api.proto.generated.croqui_pb2 import Croqui, SetorOuGrupo
 
     db_path = tmp_path / "database"
     db_path.mkdir(parents=True)
@@ -1061,21 +492,18 @@ def test_croqui_model_preserva_ordem_grupo(tmp_path):
         encoding="utf-8",
     )
 
-    croqui = Croqui()
-    pico = Pico(nome="Pico 1")
+    croqui = Croqui(nome="Pico 1")
     sg = SetorOuGrupo()
     sg.grupo.caminho = "grupo_ordem.md"
-    pico.setores_ou_grupos.append(sg)
-    croqui.picos.append(pico)
+    croqui.setores_ou_grupos.append(sg)
 
     from editor.models.croqui_model import CroquiModel
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(db_path)
 
-    sg_real = croqui.picos[0].setores_ou_grupos[0]
-    sg_real.grupo.conteudo.localizacao_escalada.latitude = -10
-    sg_real.grupo.conteudo.localizacao_escalada.longitude = -20
+    sg_real = croqui.setores_ou_grupos[0]
+    sg_real.grupo.conteudo.caminho_imagem_capa = "imagens/capa_grupo.webp"
 
     model.extrair_arquivos_e_serializar(db_path)
 
@@ -1087,48 +515,41 @@ def test_croqui_model_preserva_ordem_grupo(tmp_path):
     chaves_grupo = list(frontmatter.keys())
     assert chaves_grupo[0] == "uid"
     assert chaves_grupo[1:3] == ["nome", "mapas"]
-    assert "localizacao_escalada" in chaves_grupo[3:]
+    assert "caminho_imagem_capa" in chaves_grupo[3:]
 
     chaves_mapa = list(frontmatter["mapas"][0].keys())
     assert chaves_mapa == ["largura_mapa", "caminho_imagem_mapa"]
 
 
 def test_croqui_model_preserva_formatacao_corpo_markdown(tmp_path):
-    from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico, SetorOuGrupo
+    from aresta_api.proto.generated.croqui_pb2 import Croqui, SetorOuGrupo
 
     db_path = tmp_path / "database"
     db_path.mkdir(parents=True)
     caminho_setor = db_path / "setor_corpo.md"
 
-    # Arquivo original SEM linha em branco antes do corpo, e SEM linha em branco no final
     conteudo_original = "---\nnome: 'Setor 1'\n---\nMeu corpo markdown"
     caminho_setor.write_text(conteudo_original, encoding="utf-8")
 
-    croqui = Croqui()
-    pico = Pico(nome="Pico 1")
+    croqui = Croqui(nome="Pico 1")
     sg = SetorOuGrupo()
     sg.setor.caminho = "setor_corpo.md"
-    pico.setores_ou_grupos.append(sg)
-    croqui.picos.append(pico)
+    croqui.setores_ou_grupos.append(sg)
 
     from editor.models.croqui_model import CroquiModel
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(db_path)
 
-    # Modificamos o YAML apenas
-    sg_real = croqui.picos[0].setores_ou_grupos[0]
+    sg_real = croqui.setores_ou_grupos[0]
     sg_real.setor.conteudo.sinal_de_celular = True
 
     model.extrair_arquivos_e_serializar(db_path)
 
     texto_salvo = caminho_setor.read_text(encoding="utf-8")
-
-    # Não deve ter linha extra antes do corpo, nem linha extra no final
     assert "---" in texto_salvo
     partes = texto_salvo.split("---")
     corpo = partes[-1]
-
     assert corpo == "\nMeu corpo markdown"
 
 
@@ -1146,21 +567,19 @@ def test_croqui_model_carrega_arquivo_mapas(tmp_path):
     )
 
     croqui = Croqui()
-    p = croqui.picos.add()
-    p.mapas_gerais.caminho = "mapas_gerais.md"
+    croqui.mapas_gerais.caminho = "mapas_gerais.md"
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(db_path)
 
-    assert p.mapas_gerais.HasExtension(croqui_pb2.ArquivoMapas.ext_metadados_arquivo)
-    ext = p.mapas_gerais.Extensions[croqui_pb2.ArquivoMapas.ext_metadados_arquivo]
+    assert croqui.mapas_gerais.HasExtension(croqui_pb2.ArquivoMapas.ext_metadados_arquivo)
+    ext = croqui.mapas_gerais.Extensions[croqui_pb2.ArquivoMapas.ext_metadados_arquivo]
     assert ext.caminho_original == "mapas_gerais.md"
 
-    # Must have populated 'conteudo'
-    assert not p.mapas_gerais.HasField("caminho")
-    assert p.mapas_gerais.HasField("conteudo")
-    assert len(p.mapas_gerais.conteudo.mapas) == 1
-    assert p.mapas_gerais.conteudo.mapas[0].caminho_imagem_mapa == "mapa1.webp"
+    assert not croqui.mapas_gerais.HasField("caminho")
+    assert croqui.mapas_gerais.HasField("conteudo")
+    assert len(croqui.mapas_gerais.conteudo.mapas) == 1
+    assert croqui.mapas_gerais.conteudo.mapas[0].caminho_imagem_mapa == "mapa1.webp"
 
 
 def test_croqui_model_extrai_arquivo_mapas(tmp_path):
@@ -1173,23 +592,20 @@ def test_croqui_model_extrai_arquivo_mapas(tmp_path):
     db_path.mkdir()
 
     croqui = Croqui()
-    p = croqui.picos.add()
-
-    p.mapas_gerais.conteudo.mapas.add().caminho_imagem_mapa = "mapa_salvo.webp"
-    p.mapas_gerais.Extensions[
+    croqui.mapas_gerais.conteudo.mapas.add().caminho_imagem_mapa = "mapa_salvo.webp"
+    croqui.mapas_gerais.Extensions[
         croqui_pb2.ArquivoMapas.ext_metadados_arquivo
     ].caminho_original = "mapas_gerais.md"
-    p.mapas_gerais.Extensions[
+    croqui.mapas_gerais.Extensions[
         croqui_pb2.ArquivoMapas.ext_metadados_arquivo
     ].caminho_novo = "mapas_gerais.md"
 
     model = CroquiModel(croqui)
     dict_salvo = model.extrair_arquivos_e_serializar(db_path)
 
-    assert "mapas_gerais" in dict_salvo["picos"][0]
-    assert dict_salvo["picos"][0]["mapas_gerais"]["caminho"] == "mapas_gerais.md"
+    assert "mapas_gerais" in dict_salvo
+    assert dict_salvo["mapas_gerais"]["caminho"] == "mapas_gerais.md"
 
-    # The file must have been created
     caminho_mapas = db_path / "mapas_gerais.md"
     assert caminho_mapas.exists()
 
@@ -1200,9 +616,8 @@ def test_croqui_model_extrai_arquivo_mapas(tmp_path):
 
 
 def test_salvar_croqui_quotes_string_digits(tmp_path):
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    croqui = Croqui(nome="Pico 1")
+    sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add(caminho_imagem_mapa="mapa.webp")
     poi = mapa.pontos_de_interesse.add()
     poi.uid = "poi_1"
@@ -1294,8 +709,7 @@ def test_extrair_arquivos_e_serializar_grava_imagens_em_memoria(tmp_path):
 
 def test_extrair_arquivos_e_serializar_salva_com_quebras_lf(tmp_path):
     croqui = Croqui(nome="Croqui Teste LF")
-    pico = croqui.picos.add(nome="Pico Teste")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor A"
     sg.setor.conteudo.descricao = "Linha 1\r\nLinha 2\r\nLinha 3"
 
@@ -1314,21 +728,20 @@ def test_extrair_arquivos_e_serializar_salva_com_quebras_lf(tmp_path):
 
 def test_extrair_arquivos_e_serializar_grava_comentarios_spdx_e_copyright_no_topo(tmp_path):
     croqui = Croqui(nome="Croqui Teste SPDX")
-    pico = croqui.picos.add(nome="Pico Teste")
 
     # 1. Setor
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor A"
     sg.setor.conteudo.descricao = "Descricao do setor"
 
     # 2. Grupo
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo B"
     setor_interno = sg_grupo.grupo.conteudo.setores.add()
     setor_interno.conteudo.nome = "Setor Interno"
 
     # 3. Mapas Gerais
-    pico.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
+    croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
 
     # 4. Botao de secao textual
     botao = croqui.botoes.add(texto="Informacoes")
@@ -1451,8 +864,7 @@ def test_extrair_arquivos_e_serializar_garante_uids_e_rotulos(tmp_path):
     from scripts.preparar_submissao_lib import parse_md_com_frontmatter
 
     croqui = Croqui(nome="Croqui Teste UIDs")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor_arq = sg.setor
     setor_arq.caminho = "setor_1.md"
     from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor
@@ -1535,8 +947,7 @@ escaladas:
     (caminho_db / "setor_ext.md").write_text(md_conteudo, encoding="utf-8")
 
     croqui = Croqui(uid="croq_1234567890")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.caminho = "setor_ext.md"
 
     model = CroquiModel(croqui)
@@ -1566,15 +977,14 @@ def test_croqui_model_extrair_arquivos_sem_extensoes_vazadas_em_nos_somente_cami
     croqui = Croqui(nome="Croqui Teste", uid=gerar_uid())
     croqui.Extensions[Croqui.ext_metadados_arquivo].caminho_original = "croqui.yaml"
 
-    pico = croqui.picos.add(nome="Pico 1")
-    pico.mapas_gerais.caminho = "mapas.md"
-    pico.mapas_gerais.Extensions[ArquivoMapas.ext_metadados_arquivo].caminho_original = "mapas.md"
+    croqui.mapas_gerais.caminho = "mapas.md"
+    croqui.mapas_gerais.Extensions[ArquivoMapas.ext_metadados_arquivo].caminho_original = "mapas.md"
 
-    sg1 = pico.setores_ou_grupos.add()
+    sg1 = croqui.setores_ou_grupos.add()
     sg1.setor.caminho = "setor.md"
     sg1.setor.Extensions[ArquivoSetor.ext_metadados_arquivo].caminho_original = "setor.md"
 
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     sg2.grupo.caminho = "grupo.md"
     sg2.grupo.Extensions[ArquivoGrupo.ext_metadados_arquivo].caminho_original = "grupo.md"
 
@@ -1623,14 +1033,12 @@ def test_croqui_model_carregar_arquivos_externos_limpa_extensoes_em_erro_ou_cont
     (caminho_db / "dir_como_md.md").mkdir()
 
     croqui = Croqui(uid=gerar_uid())
-    pico = croqui.picos.add(nome="Pico 1")
+    croqui.mapas_gerais.caminho = "mapas_vazio.md"
 
-    pico.mapas_gerais.caminho = "mapas_vazio.md"
-
-    sg1 = pico.setores_ou_grupos.add()
+    sg1 = croqui.setores_ou_grupos.add()
     sg1.setor.caminho = "setor_vazio.md"
 
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     sg2.grupo.caminho = "grupo_invalido.md"
 
     btn = croqui.botoes.add(texto="Sobre", uid=gerar_uid())
@@ -1639,8 +1047,7 @@ def test_croqui_model_carregar_arquivos_externos_limpa_extensoes_em_erro_ou_cont
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(caminho_db)
 
-    # Verifica que nenhum nó reteve a extensão de shadow state
-    assert not pico.mapas_gerais.HasExtension(ArquivoMapas.ext_metadados_arquivo)
+    assert not croqui.mapas_gerais.HasExtension(ArquivoMapas.ext_metadados_arquivo)
     assert not sg1.setor.HasExtension(ArquivoSetor.ext_metadados_arquivo)
     assert not sg2.grupo.HasExtension(ArquivoGrupo.ext_metadados_arquivo)
     assert not btn.destino.secao_textual.HasExtension(ArquivoMarkdown.ext_metadados_arquivo)
@@ -1704,10 +1111,9 @@ def test_croqui_model_extrair_arquivos_preserva_mtime_nao_modificados_e_usa_bloc
     arq_secao.write_bytes(conteudo_secao.encode("utf-8"))
 
     croqui = Croqui(uid="croq_1234567890", nome="Croqui Teste")
-    pico = croqui.picos.add(nome="Pico Principal")
-    sg1 = pico.setores_ou_grupos.add()
+    sg1 = croqui.setores_ou_grupos.add()
     sg1.setor.caminho = "setor_1.md"
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     sg2.setor.caminho = "setor_2.md"
     btn = croqui.botoes.add(uid="bota_1234567890", texto="Sobre")
     btn.destino.secao_textual.caminho = "secao_sobre.md"
@@ -1720,7 +1126,7 @@ def test_croqui_model_extrair_arquivos_preserva_mtime_nao_modificados_e_usa_bloc
     os.utime(arq_secao, (mtime_antigo, mtime_antigo))
 
     # Edita apenas a descrição da via no setor 2
-    via_editada = pico.setores_ou_grupos[1].setor.conteudo.escaladas[0].via_esportiva
+    via_editada = croqui.setores_ou_grupos[1].setor.conteudo.escaladas[0].via_esportiva
     via_editada.descricao = "Linha A\n\nLinha B"
 
     model.extrair_arquivos_e_serializar(caminho_db)
@@ -1742,8 +1148,7 @@ def test_croqui_model_extrair_arquivos_em_memoria_sem_persistir_no_disco(tmp_pat
     caminho_db.mkdir()
 
     croqui = Croqui(uid="croq_1234567890", nome="Croqui RAM")
-    pico = croqui.picos.add(nome="Pico RAM")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.uid = "set11234567890"
     sg.setor.conteudo.nome = "Setor RAM"
     sg.setor.conteudo.descricao = "Corpo do setor em RAM\n"
@@ -1780,8 +1185,7 @@ def test_croqui_model_obter_objeto_por_uid():
     from aresta_api.proto.generated.croqui_pb2 import Croqui
 
     croqui = Croqui(nome="Croqui Teste")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.uid = "set_1234567890"
     sg.setor.conteudo.nome = "Setor A"
 
@@ -1811,23 +1215,22 @@ def test_extrair_arquivos_e_serializar_higieniza_nomes_toxicos_em_setor_grupo_ma
     from aresta_api.proto.generated.croqui_pb2 import Croqui
 
     croqui = Croqui(nome="Croqui Caos")
-    pico = croqui.picos.add(nome="Pico 1")
 
     # 1. Mapas gerais com caminho_novo tóxico (Issue #87)
-    pico.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
-    pico.mapas_gerais.Extensions[
+    croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
+    croqui.mapas_gerais.Extensions[
         croqui_pb2.ArquivoMapas.ext_metadados_arquivo
     ].caminho_novo = "<script>alert('caos')</script>"
 
     # 2. Setor com caminho_novo tóxico (Issue #86) e nome com caracteres especiais
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Setor: Fenda / Principal?"
     sg_setor.setor.Extensions[
         croqui_pb2.ArquivoSetor.ext_metadados_arquivo
     ].caminho_novo = "YAML: 'aspas' \"duplas\" : # --- | > @ `"
 
     # 3. Grupo com caminho_novo tóxico e nome apenas com símbolos
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "???: *** ///"
     sg_grupo.grupo.Extensions[
         croqui_pb2.ArquivoGrupo.ext_metadados_arquivo
@@ -1843,15 +1246,13 @@ def test_extrair_arquivos_e_serializar_higieniza_nomes_toxicos_em_setor_grupo_ma
     model = CroquiModel(croqui)
     dados = model.extrair_arquivos_e_serializar(tmp_path)
 
-    assert dados["picos"][0]["mapas_gerais"]["caminho"] == "mapas_gerais.md"
+    assert dados["mapas_gerais"]["caminho"] == "mapas_gerais.md"
     assert (tmp_path / "mapas_gerais.md").exists()
 
-    assert (
-        dados["picos"][0]["setores_ou_grupos"][0]["setor"]["caminho"] == "setor_fenda_principal.md"
-    )
+    assert dados["setores_ou_grupos"][0]["setor"]["caminho"] == "setor_fenda_principal.md"
     assert (tmp_path / "setor_fenda_principal.md").exists()
 
-    assert dados["picos"][0]["setores_ou_grupos"][1]["grupo"]["caminho"] == "grupo.md"
+    assert dados["setores_ou_grupos"][1]["grupo"]["caminho"] == "grupo.md"
     assert (tmp_path / "grupo.md").exists()
 
     assert dados["botoes"][0]["destino"]["secao_textual"]["caminho"] == "secao_sobre_acesso.md"
@@ -1923,7 +1324,7 @@ def test_croqui_model_carrega_e_extrai_curadoria_betas_omitindo_entradas_vazias(
 
 def test_croqui_model_carrega_e_extrai_malha_estrada_yaml(tmp_path):
     """
-    Valida que CroquiModel extrai pico.malha_estrada.conteudo para malha_estrada.yaml separado,
+    Valida que CroquiModel extrai croqui.malha_estrada.conteudo para malha_estrada.yaml separado,
     mantém apenas caminho: malha_estrada.yaml no croqui.yaml, hidrata de volta em carregar_arquivos_externos
     e remove o arquivo quando os nós são esvaziados.
     """
@@ -1933,10 +1334,9 @@ def test_croqui_model_carrega_e_extrai_malha_estrada_yaml(tmp_path):
     db_path.mkdir()
 
     croqui = Croqui(id="br_mg_lapinha", nome="Gruta da Lapinha")
-    pico = croqui.picos.add(nome="Gruta da Lapinha")
-    pico.malha_estrada.conteudo.latitude_referencia_e7 = -195622616
-    pico.malha_estrada.conteudo.longitude_referencia_e7 = -439595684
-    no = pico.malha_estrada.conteudo.nos.add()
+    croqui.malha_estrada.conteudo.latitude_referencia_e7 = -195622616
+    croqui.malha_estrada.conteudo.longitude_referencia_e7 = -439595684
+    no = croqui.malha_estrada.conteudo.nos.add()
     no.no_osm_id = 123456789
     no.latitude_e7 = -195600000
     no.longitude_e7 = -439580000
@@ -1947,7 +1347,7 @@ def test_croqui_model_carrega_e_extrai_malha_estrada_yaml(tmp_path):
     cache_md: dict = {}
     dados = model.extrair_arquivos_e_serializar(db_path, cache_md_out=cache_md)
 
-    assert dados["picos"][0]["malha_estrada"] == {"caminho": "malha_estrada.yaml"}
+    assert dados["malha_estrada"] == {"caminho": "malha_estrada.yaml"}
     arquivo_malha = db_path / "malha_estrada.yaml"
     assert arquivo_malha.exists()
     texto_malha = arquivo_malha.read_text(encoding="utf-8")
@@ -1956,21 +1356,20 @@ def test_croqui_model_carrega_e_extrai_malha_estrada_yaml(tmp_path):
 
     # Recarrega em uma nova instância de Croqui a partir do caminho
     croqui_recarregado = Croqui(id="br_mg_lapinha", nome="Gruta da Lapinha")
-    pico_rec = croqui_recarregado.picos.add(nome="Gruta da Lapinha")
-    pico_rec.malha_estrada.caminho = "malha_estrada.yaml"
+    croqui_recarregado.malha_estrada.caminho = "malha_estrada.yaml"
     model_recarregado = CroquiModel(croqui_recarregado)
     model_recarregado.carregar_arquivos_externos(db_path)
 
-    assert pico_rec.malha_estrada.WhichOneof("arquivo") == "conteudo"
-    assert pico_rec.malha_estrada.conteudo.latitude_referencia_e7 == -195622616
-    assert len(pico_rec.malha_estrada.conteudo.nos) == 1
-    assert pico_rec.malha_estrada.conteudo.nos[0].no_osm_id == 123456789
-    assert pico_rec.malha_estrada.conteudo.nos[0].distancia_metros == 450
+    assert croqui_recarregado.malha_estrada.WhichOneof("arquivo") == "conteudo"
+    assert croqui_recarregado.malha_estrada.conteudo.latitude_referencia_e7 == -195622616
+    assert len(croqui_recarregado.malha_estrada.conteudo.nos) == 1
+    assert croqui_recarregado.malha_estrada.conteudo.nos[0].no_osm_id == 123456789
+    assert croqui_recarregado.malha_estrada.conteudo.nos[0].distancia_metros == 450
 
     # Esvaziando os nós, o arquivo deve ser removido e omitido do croqui.yaml
-    del pico_rec.malha_estrada.conteudo.nos[:]
+    del croqui_recarregado.malha_estrada.conteudo.nos[:]
     dados_limpo = model_recarregado.extrair_arquivos_e_serializar(db_path)
-    assert "malha_estrada" not in dados_limpo["picos"][0]
+    assert "malha_estrada" not in dados_limpo
     assert not arquivo_malha.exists()
 
 
@@ -2003,16 +1402,187 @@ def test_croqui_model_carrega_frontmatter_com_tres_hifens_embutidos_em_strings_y
     croqui = Croqui(id="br_mg_hifens", nome="Croqui Hífens")
     botao = croqui.botoes.add()
     botao.destino.secao_textual.caminho = "acesso_hifens.md"
-    pico = croqui.picos.add(nome="Pico Hífens")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.caminho = "setor_hifens.md"
 
     model = CroquiModel(croqui)
     model.carregar_arquivos_externos(db_path)
 
-    setor = croqui.picos[0].setores_ou_grupos[0].setor.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
     assert setor.nome == "Setor --- Com Três Hífens"
     assert len(setor.escaladas) == 1
     assert setor.escaladas[0].via_esportiva.nome == "Via --- Crucial"
     assert setor.descricao == "Descrição em markdown --- com travessão triplo."
     assert croqui.botoes[0].destino.secao_textual.conteudo == "Trilha principal --- seguir placas."
+
+
+def test_croqui_model_reconstroi_indice_uids_apenas_para_colecoes_indexadas(qapp):
+    """
+    Mutação repeated em coleções sem UIDs indexados (ex: curadoria_betas) não deve reconstruir
+    IndiceUidsModel nem emitir indice_alterado; mutações em escaladas devem atualizar o índice.
+    """
+    from aresta_api.proto.generated import beta_pb2
+
+    croqui = Croqui(uid="croqui_idx_seletivo")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_idx_sel"
+    esc = setor.escaladas.add(uid="esc_idx_sel_1")
+    esc.via_esportiva.nome = "Via 1"
+    cur = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_idx_sel_1")
+
+    model = CroquiModel(croqui)
+    emissoes_indice: list[bool] = []
+    model.indice_uids.indice_alterado.connect(lambda: emissoes_indice.append(True))
+
+    cand1 = beta_pb2.CandidatoMidiaBeta()
+    cand1.midia.url = "https://youtube.com/watch?v=abc"
+    cand2 = beta_pb2.CandidatoMidiaBeta()
+    cand2.midia.url = "https://youtube.com/watch?v=def"
+
+    model._adicionar_repeated(cur, "betas_nao_scorados", 0, cand1)
+    model._adicionar_repeated(cur, "betas_nao_scorados", 1, cand2)
+    model._mover_repeated(cur, "betas_nao_scorados", 0, 1)
+    cand_alt = beta_pb2.CandidatoMidiaBeta()
+    cand_alt.midia.url = "https://youtube.com/watch?v=xyz"
+    model._alterar_repeated_item(cur, "betas_nao_scorados", 0, cand_alt)
+    model._remover_repeated(cur, "betas_nao_scorados", 0)
+    assert len(emissoes_indice) == 0
+
+    nova_esc = setor.escaladas.add(uid="esc_idx_sel_2")
+    nova_esc.via_esportiva.nome = "Via 2"
+    setor.escaladas.pop()
+    model._adicionar_repeated(setor, "escaladas", 1, nova_esc)
+    assert len(emissoes_indice) == 1
+    assert model.indice_uids.existe("esc_idx_sel_2") is True
+
+
+def test_croqui_model_hidrata_salva_e_compila_mapa_navegacao_e_base_vetorial(
+    qapp, tmp_path
+) -> None:
+    """
+    Valida o ciclo completo ONEOF_CONTEUDO recursivo para Croqui.mapa_navegacao:
+    1. Extrai mapa_navegacao.yaml e base_navegacao.yaml em LF com SPDX ODbL-1.0 sem mutar a RAM.
+    2. Hidrata recursivamente de volta ambos os arquivos ao recarregar.
+    3. Compila inline em compilado.binarypb via compilar_croqui.
+    4. Remove arquivos obsoletos quando mapa_navegacao ou base_vetorial ficam vazios.
+    """
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.core.serializacao_util import carregar_yaml, serializar_yaml
+    from scripts.preparar_submissao_lib import compilar_croqui
+
+    db_dir = tmp_path / "br_mg_nav_teste"
+    db_dir.mkdir()
+
+    croqui = Croqui(id="br_mg_nav_teste", uid="CroquiNav00001", nome="Pedra Grande")
+    sg = croqui.setores_ou_grupos.add()
+    sg.setor.conteudo.uid = "SetorNav000001"
+    sg.setor.conteudo.nome = "Setor Totem"
+
+    nav = croqui.mapa_navegacao.conteudo
+    est = nav.estacionamentos.add(
+        nome="Estacionamento Principal",
+        tipo_veiculo=croqui_pb2.TipoAcessoVeiculo.PASSEIO,
+    )
+    est.localizacao.latitude = -200680000
+    est.localizacao.longitude = -443160000
+
+    trecho = nav.trechos.add(
+        nome="Trilha Tronco",
+        modalidade=croqui_pb2.ModalidadeTrecho.TRILHA_FACIL,
+    )
+    trecho.pontos.add(latitude=-200680000, longitude=-443160000)
+    trecho.pontos.add(latitude=-200650000, longitude=-443150000)
+
+    dest = nav.destinos.add(alvo_uid="SetorNav000001")
+    dest.localizacao.latitude = -200650000
+    dest.localizacao.longitude = -443150000
+
+    base = nav.base_vetorial.conteudo
+    base.versao = 1
+    base.envelope.min_latitude_e7 = -200800000
+    base.envelope.min_longitude_e7 = -443300000
+    base.envelope.max_latitude_e7 = -200500000
+    base.envelope.max_longitude_e7 = -443000000
+    base.curvas_nivel.add(
+        cota_metros=1200,
+        mestra=True,
+        lat_inicial_e7=-200660000,
+        lon_inicial_e7=-443155000,
+        deltas_lat_lon_e7=[100, 120, 80, 90],
+    )
+
+    model = CroquiModel(croqui)
+    cache_md: dict[str, tuple[dict[str, object] | None, str]] = {}
+    dados_croqui = model.extrair_arquivos_e_serializar(db_dir, cache_md_out=cache_md)
+    (db_dir / "croqui.yaml").write_text(
+        serializar_yaml(dados_croqui, incluir_cabecalho_spdx=True), encoding="utf-8"
+    )
+
+    # 1. Em memória (RAM), o modelo original permanece hidratado intacto
+    ro = model.obter_croqui_readonly()
+    assert ro.mapa_navegacao.WhichOneof("arquivo") == "conteudo"
+    assert ro.mapa_navegacao.conteudo.base_vetorial.WhichOneof("arquivo") == "conteudo"
+
+    # 2. No disco, croqui.yaml aponta para mapa_navegacao.yaml e este para base_navegacao.yaml
+    assert dados_croqui["mapa_navegacao"] == {"caminho": "mapa_navegacao.yaml"}
+    arq_mapa_nav = db_dir / "mapa_navegacao.yaml"
+    arq_base_nav = db_dir / "base_navegacao.yaml"
+    assert arq_mapa_nav.is_file()
+    assert arq_base_nav.is_file()
+    assert "mapa_navegacao.yaml" in cache_md
+    assert "base_navegacao.yaml" in cache_md
+
+    raw_mapa_bytes = arq_mapa_nav.read_bytes()
+    raw_base_bytes = arq_base_nav.read_bytes()
+    assert b"\r\n" not in raw_mapa_bytes
+    assert b"\r\n" not in raw_base_bytes
+    assert b"SPDX-License-Identifier: ODbL-1.0" in raw_mapa_bytes
+    assert b"SPDX-License-Identifier: ODbL-1.0" in raw_base_bytes
+
+    dict_mapa = carregar_yaml(arq_mapa_nav.read_text(encoding="utf-8"))
+    assert dict_mapa["base_vetorial"] == {"caminho": "base_navegacao.yaml"}
+
+    # 3. Hidratação recursiva ao reabrir do disco
+    from google.protobuf import json_format
+
+    croqui_reaberto = Croqui()
+    json_format.ParseDict(
+        carregar_yaml((db_dir / "croqui.yaml").read_text(encoding="utf-8")),
+        croqui_reaberto,
+        ignore_unknown_fields=True,
+    )
+    model_reaberto = CroquiModel(croqui_reaberto)
+    model_reaberto.carregar_arquivos_externos(db_dir)
+
+    ro_reab = model_reaberto.obter_croqui_readonly()
+    nav_reab = ro_reab.mapa_navegacao.conteudo
+    assert len(nav_reab.estacionamentos) == 1
+    assert len(nav_reab.trechos) == 1
+    assert len(nav_reab.destinos) == 1
+    assert len(nav_reab.base_vetorial.conteudo.curvas_nivel) == 1
+    assert nav_reab.base_vetorial.conteudo.curvas_nivel[0].cota_metros == 1200
+
+    # 4. Compilação inline para compilado.binarypb
+    out_dir = tmp_path / "generated" / "br_mg_nav_teste"
+    compilar_croqui(
+        db_dir,
+        out_dir / "compilado.yaml",
+        out_dir / "compilado.binarypb",
+    )
+    compilado_pb = Croqui()
+    compilado_pb.ParseFromString((out_dir / "compilado.binarypb").read_bytes())
+    nav_pb = compilado_pb.mapa_navegacao.conteudo
+    assert len(nav_pb.trechos) == 1
+    assert nav_pb.destinos[0].alvo_uid == "SetorNav000001"
+    assert len(nav_pb.base_vetorial.conteudo.curvas_nivel) == 1
+
+    # 5. Limpeza automática quando esvaziado
+    del croqui_reaberto.mapa_navegacao.conteudo.base_vetorial.conteudo.curvas_nivel[:]
+    croqui_reaberto.mapa_navegacao.conteudo.base_vetorial.conteudo.ClearField("envelope")
+    del croqui_reaberto.mapa_navegacao.conteudo.estacionamentos[:]
+    del croqui_reaberto.mapa_navegacao.conteudo.trechos[:]
+    del croqui_reaberto.mapa_navegacao.conteudo.destinos[:]
+    dados_vazio = model_reaberto.extrair_arquivos_e_serializar(db_dir)
+    assert "mapa_navegacao" not in dados_vazio
+    assert not arq_mapa_nav.exists()
+    assert not arq_base_nav.exists()

@@ -6,4 +6,3 @@ mapas:
   largura_mapa: 1768
   altura_mapa: 605
 ---
-

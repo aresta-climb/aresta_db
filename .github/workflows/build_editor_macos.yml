@@ -61,6 +61,7 @@ jobs:
             migracoes
             aresta_api
             coleta_de_betas
+            geoespacial
             pytest.ini
             conftest.py
             pyproject.toml

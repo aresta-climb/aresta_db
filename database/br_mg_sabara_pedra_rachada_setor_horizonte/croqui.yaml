@@ -3,36 +3,13 @@
 uid: 4onIN9Ga05O9Kr
 id: br_mg_sabara_pedra_rachada_setor_horizonte
 nome: Sabará - Pedra Rachada - Setor Horizonte
-picos:
-- nome: Pedra Rachada
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_floresta_de_pedra.md
-  - grupo:
-      caminho: grupo_conjunto_por_do_sol.md
-  - setor:
-      caminho: setor_brinquedos.md
-  - setor:
-      caminho: setor_beija_flor.md
-  - setor:
-      caminho: setor_bacurau.md
-  - setor:
-      caminho: setor_moctezuma.md
-  - setor:
-      caminho: setor_molestia.md
-  - setor:
-      caminho: setor_outros_blocos.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -198396970
-    longitude: -437722740
-  cidade: Sabará
-  estado: MG
+cidade: Sabará
+estado: MG
+localizacao:
+  latitude: -198396970
+  longitude: -437722740
 caminho_thumbnail: imagens/capa_p0_i1.webp
-revisado_manualmente: true
-revisado_bounding_circle: true
-status_desenho_extraivel: DESENHO_EXTRAIDO
+publicar_croqui: true
 botoes:
 - uid: hy6gQDrMk9hCKZ
   texto: Capa
@@ -54,5 +31,28 @@ botoes:
   destino:
     secao_textual:
       caminho: como_chegar.md
-ultima_migracao: 5
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_floresta_de_pedra.md
+- grupo:
+    caminho: grupo_conjunto_por_do_sol.md
+- setor:
+    caminho: setor_brinquedos.md
+- setor:
+    caminho: setor_beija_flor.md
+- setor:
+    caminho: setor_bacurau.md
+- setor:
+    caminho: setor_moctezuma.md
+- setor:
+    caminho: setor_molestia.md
+- setor:
+    caminho: setor_outros_blocos.md
+revisado_manualmente: true
+revisado_bounding_circle: true
+status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

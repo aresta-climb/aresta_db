@@ -231,3 +231,96 @@ def test_serializacao_desserializacao_uids() -> None:
     assert mapa_lido.referencias[0].alvo_uid == "p9Ab8CxY34cD56"
     assert list(mapa_lido.referencias[0].pontos_uids) == ["k1A2b3C4d5E6f7"]
     assert mapa_lido.referencias[0].escalada == "Via Teste"
+
+
+def test_ponto_destino_escalada_alvo_uid_sem_uid_proprio() -> None:
+    """Valida que PontoDestinoEscalada usa alvo_uid (INVISIVEL na UI) e não declara uid próprio."""
+    desc = croqui_pb2.PontoDestinoEscalada.DESCRIPTOR
+    assert desc.fields_by_name.get("uid") is None
+
+    campo_alvo = desc.fields_by_name.get("alvo_uid")
+    assert campo_alvo is not None
+    assert campo_alvo.number == 1
+    assert campo_alvo.type == descriptor.FieldDescriptor.TYPE_STRING
+    assert (
+        campo_alvo.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    )
+
+
+def test_croqui_unificado_ordem_ergonomica_opcoes_e_submensagens() -> None:
+    """Valida ordem ergonômica na raiz de Croqui, opções avancado/INVISIVEL e nomes (aresta.mensagem)."""
+    desc_croqui = croqui_pb2.Croqui.DESCRIPTOR
+
+    visiveis_principais = [
+        f.name
+        for f in desc_croqui.fields
+        if f.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        != croqui_pb2.CampoFormatoUi.INVISIVEL
+        and not f.GetOptions().Extensions[croqui_pb2.avancado]
+    ]
+    assert visiveis_principais == [
+        "nome",
+        "cidade",
+        "estado",
+        "resumo",
+        "localizacao",
+        "url_google_maps",
+        "caminho_thumbnail",
+        "creditos",
+        "publicar_croqui",
+        "botoes",
+        "mapas_gerais",
+        "mapa_navegacao",
+        "setores_ou_grupos",
+    ]
+
+    avancados = {
+        f.name for f in desc_croqui.fields if f.GetOptions().Extensions[croqui_pb2.avancado]
+    }
+    assert avancados == {
+        "id",
+        "nome_associacao",
+        "url_filiacao_associacao",
+        "chave_pix_manutencao",
+        "patrocinadores",
+        "revisado_manualmente",
+        "revisado_bounding_circle",
+        "status_desenho_extraivel",
+    }
+
+    invisiveis = {
+        f.name
+        for f in desc_croqui.fields
+        if f.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+        == croqui_pb2.CampoFormatoUi.INVISIVEL
+    }
+    assert {
+        "uid",
+        "precomputados",
+        "malha_estrada",
+        "curadoria_betas",
+        "arquivos_externos",
+        "ultima_migracao",
+        "descricao",
+        "picos",
+    }.issubset(invisiveis)
+
+    assert (
+        croqui_pb2.ArquivoMapaNavegacao.DESCRIPTOR.fields_by_name["caminho"]
+        .GetOptions()
+        .Extensions[croqui_pb2.mensagem]
+        == "aresta.MapaNavegacao"
+    )
+    assert (
+        croqui_pb2.ArquivoMalhaEstrada.DESCRIPTOR.fields_by_name["caminho"]
+        .GetOptions()
+        .Extensions[croqui_pb2.mensagem]
+        == "aresta.MalhaEstrada"
+    )
+
+    desc_resumo = indice_pb2.ResumoCroqui.DESCRIPTOR
+    for nome_campo, tag in (("resumo", 13), ("cidade", 14), ("estado", 15)):
+        f_res = desc_resumo.fields_by_name.get(nome_campo)
+        assert f_res is not None
+        assert f_res.number == tag

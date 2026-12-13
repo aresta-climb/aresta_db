@@ -17,7 +17,7 @@ import pytest
 import zstandard
 
 from aresta_api.proto.generated import croqui_pb2
-from scripts.cliente_overpass_fake import ClienteOverpassFake
+from geoespacial.cliente_overpass_fake import ClienteOverpassFake
 from scripts.gerar_malha_estrada_lib import (
     DISTANCIA_MAXIMA_ESTRADA_METROS,
     ESPELHOS_OVERPASS_PADRAO,
@@ -27,13 +27,13 @@ from scripts.gerar_malha_estrada_lib import (
     ErroMalhaEstradaCancelada,
     _calcular_bbox_graus,
     calcular_velocidade_sem_transito_kmh,
-    construir_malha_estrada_pico_proto,
+    construir_malha_estrada_proto,
     construir_query_overpass,
-    extrair_linhas_malha_de_pico_proto,
-    gerar_malha_estrada_pico,
-    malha_estrada_pico_atualizada,
-    malha_estrada_pico_sincronizada,
-    obter_versao_malha_estrada_pico,
+    extrair_linhas_malha_de_croqui_proto,
+    gerar_malha_estrada_croqui,
+    malha_estrada_croqui_atualizada,
+    malha_estrada_croqui_sincronizada,
+    obter_versao_malha_estrada_croqui,
     prioridade_intrinseca_no,
 )
 
@@ -219,7 +219,7 @@ def test_cliente_overpass_negocia_e_descomprime_zstd_br_gzip_deflate_e_aciona_ki
     ]
 
 
-def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
+def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
     elementos: list[dict[str, Any]] = [
         {"type": "node", "id": 100, "lat": -20.0010, "lon": -44.0010},
         {"type": "node", "id": 101, "lat": -20.0300, "lon": -44.0010},
@@ -227,16 +227,16 @@ def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
     ]
     fake = ClienteOverpassFake(elementos_padrao=elementos)
 
-    pico = croqui_pb2.Pico(nome="Pico Teste")
-    assert malha_estrada_pico_atualizada(pico) is False
-    assert extrair_linhas_malha_de_pico_proto("uid_1", pico) == ([], [])
+    croqui = croqui_pb2.Croqui(nome="Croqui Teste")
+    assert malha_estrada_croqui_atualizada(croqui) is False
+    assert extrair_linhas_malha_de_croqui_proto("uid_1", croqui) == ([], [])
 
-    pico.localizacao.latitude = -200000000
-    pico.localizacao.longitude = -440000000
-    assert malha_estrada_pico_atualizada(pico) is False
+    croqui.localizacao.latitude = -200000000
+    croqui.localizacao.longitude = -440000000
+    assert malha_estrada_croqui_atualizada(croqui) is False
 
     etapas_progresso: list[tuple[str, int]] = []
-    malha_proto = construir_malha_estrada_pico_proto(
+    malha_proto = construir_malha_estrada_proto(
         -200000000,
         -440000000,
         fake,
@@ -245,58 +245,58 @@ def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
     assert len(etapas_progresso) >= 4
     assert etapas_progresso[-1][1] == 100
 
-    pico.malha_estrada.conteudo.CopyFrom(malha_proto)
+    croqui.malha_estrada.conteudo.CopyFrom(malha_proto)
     assert VERSAO_ATUAL_MALHA_ESTRADA == 3
-    assert pico.malha_estrada.conteudo.versao == 3
-    assert obter_versao_malha_estrada_pico(pico) == 3
-    assert malha_estrada_pico_sincronizada(pico) is True
-    assert malha_estrada_pico_atualizada(pico) is True
+    assert croqui.malha_estrada.conteudo.versao == 3
+    assert obter_versao_malha_estrada_croqui(croqui) == 3
+    assert malha_estrada_croqui_sincronizada(croqui) is True
+    assert malha_estrada_croqui_atualizada(croqui) is True
 
-    nos, dists = extrair_linhas_malha_de_pico_proto("uid_1", pico)
+    nos, dists = extrair_linhas_malha_de_croqui_proto("uid_1", croqui)
     assert [n["no_osm_id"] for n in nos] == [100, 101]
     assert [d["croqui_uid"] for d in dists] == ["uid_1", "uid_1"]
     assert dists[0]["distancia_metros"] == 0
     assert dists[1]["na_borda"] == 1
 
     # Se a versão for anterior (< 3), continua sincronizada (exportando para o catálogo), mas NÃO atualizada
-    pico.malha_estrada.conteudo.versao = 2
-    assert obter_versao_malha_estrada_pico(pico) == 2
-    assert malha_estrada_pico_sincronizada(pico) is True
-    assert malha_estrada_pico_atualizada(pico) is False
-    nos_v2, dists_v2 = extrair_linhas_malha_de_pico_proto("uid_1", pico)
+    croqui.malha_estrada.conteudo.versao = 2
+    assert obter_versao_malha_estrada_croqui(croqui) == 2
+    assert malha_estrada_croqui_sincronizada(croqui) is True
+    assert malha_estrada_croqui_atualizada(croqui) is False
+    nos_v2, dists_v2 = extrair_linhas_malha_de_croqui_proto("uid_1", croqui)
     assert len(nos_v2) == 2
     assert len(dists_v2) == 2
-    pico.malha_estrada.conteudo.versao = 3
+    croqui.malha_estrada.conteudo.versao = 3
 
-    # Ao alterar a coordenada do pico sem regerar a malha, ela passa a ser detectada como defasada
-    pico.localizacao.latitude = -201000000
-    assert malha_estrada_pico_sincronizada(pico) is False
-    assert malha_estrada_pico_atualizada(pico) is False
-    assert extrair_linhas_malha_de_pico_proto("uid_1", pico) == ([], [])
+    # Ao alterar a coordenada do croqui sem regerar a malha, ela passa a ser detectada como defasada
+    croqui.localizacao.latitude = -201000000
+    assert malha_estrada_croqui_sincronizada(croqui) is False
+    assert malha_estrada_croqui_atualizada(croqui) is False
+    assert extrair_linhas_malha_de_croqui_proto("uid_1", croqui) == ([], [])
 
     # Se a coordenada bater, mas algum nó com distancia_metros > 0 estiver sem duracao_minutos (> 0), também é detectada como defasada
-    pico.localizacao.latitude = -200000000
-    assert malha_estrada_pico_atualizada(pico) is True
-    for no_proto in pico.malha_estrada.conteudo.nos:
+    croqui.localizacao.latitude = -200000000
+    assert malha_estrada_croqui_atualizada(croqui) is True
+    for no_proto in croqui.malha_estrada.conteudo.nos:
         if no_proto.distancia_metros > 0:
             no_proto.duracao_minutos = 0
-    assert malha_estrada_pico_sincronizada(pico) is False
-    assert malha_estrada_pico_atualizada(pico) is False
+    assert malha_estrada_croqui_sincronizada(croqui) is False
+    assert malha_estrada_croqui_atualizada(croqui) is False
 
     # Cancelamento cooperativo levanta ErroMalhaEstradaCancelada
     with pytest.raises(ErroMalhaEstradaCancelada, match="cancelada"):
-        construir_malha_estrada_pico_proto(
+        construir_malha_estrada_proto(
             -200000000,
             -440000000,
             fake,
             verificador_cancelamento=lambda: True,
         )
 
-    # Também funciona quando o pico está em formato dict compilado (usado por deploy_generated.py)
-    assert obter_versao_malha_estrada_pico({"nome": "Sem Malha"}) == 0
-    assert malha_estrada_pico_atualizada({"nome": "Sem Localizacao"}) is False
+    # Também funciona quando o croqui está em formato dict compilado (usado por deploy_generated.py)
+    assert obter_versao_malha_estrada_croqui({"nome": "Sem Malha"}) == 0
+    assert malha_estrada_croqui_atualizada({"nome": "Sem Localizacao"}) is False
     assert (
-        malha_estrada_pico_atualizada(
+        malha_estrada_croqui_atualizada(
             {
                 "localizacao": {"latitude": 0, "longitude": 0},
                 "malha_estrada": {"conteudo": {"nos": [{"no_osm_id": 1}]}},
@@ -305,7 +305,7 @@ def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
         is False
     )
     assert (
-        malha_estrada_pico_atualizada(
+        malha_estrada_croqui_atualizada(
             {
                 "localizacao": {"latitude": -200000000, "longitude": -440000000},
                 "malha_estrada": {
@@ -320,7 +320,7 @@ def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
         is False
     )
     assert (
-        malha_estrada_pico_atualizada(
+        malha_estrada_croqui_atualizada(
             {
                 "localizacao": {"latitude": -200000000, "longitude": -440000000},
                 "malha_estrada": {
@@ -335,7 +335,7 @@ def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
         is False
     )
     assert (
-        malha_estrada_pico_atualizada(
+        malha_estrada_croqui_atualizada(
             {
                 "localizacao": {"latitude": -200000000, "longitude": -440000000},
                 "malha_estrada": {
@@ -350,7 +350,7 @@ def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
         )
         is False
     )
-    # Em dict, se versao < 3, malha_estrada_pico_sincronizada é True mas malha_estrada_pico_atualizada é False
+    # Em dict, se versao < 3, malha_estrada_croqui_sincronizada é True mas malha_estrada_croqui_atualizada é False
     dict_v2_antigo = {
         "localizacao": {"latitude": -200000000, "longitude": -440000000},
         "malha_estrada": {
@@ -365,9 +365,9 @@ def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
             }
         },
     }
-    assert obter_versao_malha_estrada_pico(dict_v2_antigo) == 2
-    assert malha_estrada_pico_sincronizada(dict_v2_antigo) is True
-    assert malha_estrada_pico_atualizada(dict_v2_antigo) is False
+    assert obter_versao_malha_estrada_croqui(dict_v2_antigo) == 2
+    assert malha_estrada_croqui_sincronizada(dict_v2_antigo) is True
+    assert malha_estrada_croqui_atualizada(dict_v2_antigo) is False
 
     dict_v3 = {
         "localizacao": {"latitude": -200000000, "longitude": -440000000},
@@ -383,20 +383,20 @@ def test_malha_estrada_pico_proto_conversao_e_deteccao_de_defasagem() -> None:
             }
         },
     }
-    assert obter_versao_malha_estrada_pico(dict_v3) == 3
-    assert malha_estrada_pico_sincronizada(dict_v3) is True
-    assert malha_estrada_pico_atualizada(dict_v3) is True
+    assert obter_versao_malha_estrada_croqui(dict_v3) == 3
+    assert malha_estrada_croqui_sincronizada(dict_v3) is True
+    assert malha_estrada_croqui_atualizada(dict_v3) is True
 
 
 def test_gerar_malha_retorna_vazio_para_coordenada_zero_ou_resposta_vazia() -> None:
     fake = ClienteOverpassFake(elementos_padrao=[])
 
-    nos_zero, dists_zero = gerar_malha_estrada_pico("uid_pico", 0, 0, fake)
+    nos_zero, dists_zero = gerar_malha_estrada_croqui("uid_croqui", 0, 0, fake)
     assert nos_zero == []
     assert dists_zero == []
     assert fake.historico_consultas == []
 
-    nos_vazio, dists_vazio = gerar_malha_estrada_pico("uid_pico", -195000000, -439000000, fake)
+    nos_vazio, dists_vazio = gerar_malha_estrada_croqui("uid_croqui", -195000000, -439000000, fake)
     assert nos_vazio == []
     assert dists_vazio == []
 
@@ -431,7 +431,7 @@ def test_gerar_malha_descarta_ilha_isolada_e_inclui_estacionamento_com_distancia
     ]
     fake = ClienteOverpassFake(elementos_padrao=elementos)
 
-    nos, distancias = gerar_malha_estrada_pico("uid_lapinha", -200000000, -440000000, fake)
+    nos, distancias = gerar_malha_estrada_croqui("uid_lapinha", -200000000, -440000000, fake)
 
     ids_nos = {n["no_osm_id"] for n in nos}
     assert 900 not in ids_nos
@@ -476,7 +476,7 @@ def test_amostragem_tres_aneis_deduplica_pela_prioridade_intrinseca_e_marca_port
     ]
     fake = ClienteOverpassFake(elementos_padrao=elementos)
 
-    nos, distancias = gerar_malha_estrada_pico("uid_pico", 0, 100, fake)
+    nos, distancias = gerar_malha_estrada_croqui("uid_pico", 0, 100, fake)
 
     ids_escolhidos = {d["no_osm_id"] for d in distancias}
     # Nó 1 (estacionamento) incluído
@@ -598,13 +598,13 @@ def test_calcular_velocidade_sem_transito_e_dijkstra_escolhe_caminho_mais_rapido
     ]
     fake = ClienteOverpassFake(elementos_padrao=elementos)
 
-    pico = croqui_pb2.Pico(nome="Pico Rápido")
-    pico.localizacao.latitude = 0
-    pico.localizacao.longitude = 100
-    malha_proto = construir_malha_estrada_pico_proto(0, 100, fake)
-    pico.malha_estrada.conteudo.CopyFrom(malha_proto)
+    croqui = croqui_pb2.Croqui(nome="Croqui Rápido")
+    croqui.localizacao.latitude = 0
+    croqui.localizacao.longitude = 100
+    malha_proto = construir_malha_estrada_proto(0, 100, fake)
+    croqui.malha_estrada.conteudo.CopyFrom(malha_proto)
 
-    _, dists = extrair_linhas_malha_de_pico_proto("uid_rapido", pico)
+    _, dists = extrair_linhas_malha_de_croqui_proto("uid_rapido", croqui)
     mapa_dist = {d["no_osm_id"]: d for d in dists}
 
     assert mapa_dist[1]["distancia_metros"] == 0
@@ -656,7 +656,7 @@ def test_penalidade_cruzamentos_favorece_contorno_sem_intersecoes() -> None:
     )
 
     fake = ClienteOverpassFake(elementos_padrao=elementos)
-    _, dists = gerar_malha_estrada_pico("uid_cruzamentos", 0, 100, fake)
+    _, dists = gerar_malha_estrada_croqui("uid_cruzamentos", 0, 100, fake)
     mapa = {d["no_osm_id"]: d for d in dists}
     # A Rota Norte (~11.55 km) é ligeiramente mais longa em metros que a Rota Sul (~11.12 km),
     # mas vence em tempo graças aos 24 cruzamentos (+96s) da Rota Sul!
@@ -723,7 +723,7 @@ def test_eleicao_por_quadrante_inteiro_e_grau_estavel_por_camada() -> None:
         },
     ]
     fake = ClienteOverpassFake(elementos_padrao=elementos)
-    _, distancias = gerar_malha_estrada_pico("uid_quadrante", 0, 100, fake)
+    _, distancias = gerar_malha_estrada_croqui("uid_quadrante", 0, 100, fake)
     ids_escolhidos = {d["no_osm_id"] for d in distancias}
 
     # Caso 1: Nó 21 (motorway) vence o quadrante (1, 6, 0) inteiro

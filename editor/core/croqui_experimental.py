@@ -97,13 +97,13 @@ class GerenciadorCroquiExperimental:
             commit_base_sha=commit_base_sha,
         )
 
-        # 2. Cria o arquivo database/croqui.yaml seguindo a estrutura do proto
+        # 2. Cria o arquivo database/croqui.yaml seguindo a estrutura unificada do proto
         croqui_data = {
             "id": id_croqui,
             "uid": gerar_uid(),
             "nome": pico,
+            "estado": estado,
             "ultima_migracao": obter_ultima_versao_migracao(),
-            "picos": [{"nome": pico, "estado": estado}],
         }
 
         caminho_database = caminho_raiz / "database"

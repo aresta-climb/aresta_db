@@ -47,4 +47,3 @@ mapas:
     pontos_uids:
     - Bx5QJWxXYpuJJ8
 ---
-

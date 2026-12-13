@@ -228,8 +228,8 @@ class MotorRoboCaoticoQt:
     def _interagir_e_fechar_dialogo_generico(self, dialogo: QDialog) -> None:
         nome_cls = type(dialogo).__name__
         if nome_cls == "DialogoPerfilAutor":
-            for edit in dialogo.findChildren(QLineEdit):
-                edit.setText("Escalador Caótico Silva")
+            if hasattr(dialogo, "edit_nome"):
+                dialogo.edit_nome.setText("Escalador Caótico")
             dialogo.accept()
             return
 
@@ -264,32 +264,33 @@ class MotorRoboCaoticoQt:
 
     def _conduzir_modal_tela_carregamento(self, tela: Any) -> None:
         """Executa ações da Fase A na TelaDeCarregamento e seleciona o croqui para abrir a JanelaPrincipal."""
-        if not getattr(tela, "_fase_a_exercitada", False):
-            tela._fase_a_exercitada = True
-            # 1. Exercita abertura rápida e fechamento do DialogoNovoCroqui
-            if hasattr(tela, "ao_clicar_novo"):
-                tela.ao_clicar_novo()
-                self._fila_passos_fase_a.append(
-                    PassoRobo(
-                        indice=len(self._passos_executados) + len(self._fila_passos_fase_a) + 1,
-                        tipo_acao="fase_a_dialogo_novo_croqui",
-                        seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="Novo croqui"),
-                        mutou_estado=False,
-                    )
+        if getattr(tela, "_fase_a_exercitada", False):
+            return
+        tela._fase_a_exercitada = True
+        # 1. Exercita abertura rápida e fechamento do DialogoNovoCroqui
+        if hasattr(tela, "ao_clicar_novo"):
+            tela.ao_clicar_novo()
+            self._fila_passos_fase_a.append(
+                PassoRobo(
+                    indice=len(self._passos_executados) + len(self._fila_passos_fase_a) + 1,
+                    tipo_acao="fase_a_dialogo_novo_croqui",
+                    seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="Novo croqui"),
+                    mutou_estado=False,
                 )
-            # 2. Exercita abertura rápida e fechamento do DialogoBuscaCroqui
-            if hasattr(tela, "ao_clicar_oficial"):
-                tela.ao_clicar_oficial()
-                self._fila_passos_fase_a.append(
-                    PassoRobo(
-                        indice=len(self._passos_executados) + len(self._fila_passos_fase_a) + 1,
-                        tipo_acao="fase_a_dialogo_busca_oficial",
-                        seletor=SeletorAlvoQt(
-                            estrategia="objeto_ou_texto", valor="Editar croqui oficial"
-                        ),
-                        mutou_estado=False,
-                    )
+            )
+        # 2. Exercita abertura rápida e fechamento do DialogoBuscaCroqui
+        if hasattr(tela, "ao_clicar_oficial"):
+            tela.ao_clicar_oficial()
+            self._fila_passos_fase_a.append(
+                PassoRobo(
+                    indice=len(self._passos_executados) + len(self._fila_passos_fase_a) + 1,
+                    tipo_acao="fase_a_dialogo_busca_oficial",
+                    seletor=SeletorAlvoQt(
+                        estrategia="objeto_ou_texto", valor="Editar croqui oficial"
+                    ),
+                    mutou_estado=False,
                 )
+            )
 
         # 3. Seleciona o primeiro item do histórico de croquis experimentais e abre a JanelaPrincipal
         item = tela.lista_croquis.item(0)
@@ -740,7 +741,7 @@ class MotorRoboCaoticoQt:
             )
 
         if tipo_acao == "interagir_painel_betas":
-            janela._trocar_pagina(4)
+            janela._trocar_pagina(janela.stack.indexOf(janela.pagina_betas))
             painel = janela.pagina_betas.garantir_painel_criado()
             if painel is not None and hasattr(painel, "btn_aprovar_lote_score"):
                 painel.btn_aprovar_lote_score.click()
@@ -830,13 +831,12 @@ class MotorRoboCaoticoQt:
             if janela.croqui_model is not None and janela.croqui_controller is not None:
                 croqui_ro = janela.croqui_model.obter_croqui_readonly()
                 setores: list[Any] = []
-                for pico in croqui_ro.picos:
-                    for sg in pico.setores_ou_grupos:
-                        if sg.HasField("setor"):
-                            setores.append(sg.setor.conteudo)
-                        elif sg.HasField("grupo"):
-                            for sub in sg.grupo.conteudo.setores:
-                                setores.append(sub.conteudo)
+                for sg in croqui_ro.setores_ou_grupos:
+                    if sg.HasField("setor"):
+                        setores.append(sg.setor.conteudo)
+                    elif sg.HasField("grupo"):
+                        for sub in sg.grupo.conteudo.setores:
+                            setores.append(sub.conteudo)
                 if setores:
                     op_estrutural = (
                         str(parametros_fixos["op_estrutural"])

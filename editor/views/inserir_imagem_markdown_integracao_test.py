@@ -29,11 +29,11 @@ def test_integracao_inserir_imagem_markdown_salvar_limpar_e_reabrir(qapp, tmp_pa
 
     croqui = Croqui()
     croqui.nome = "Pico dos Três Irmãos"
-    croqui.descricao = "Área clássica de escalada esportiva."
+    croqui.resumo = "Área clássica de escalada esportiva."
 
-    pico = croqui.picos.add()
-    pico.nome = "Setor Central"
-    pico.descricao = "Acesso pela trilha principal."
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Central"
+    setor.descricao = "Acesso pela trilha principal."
 
     model = CroquiModel(croqui)
     model._caminho_db_atual = caminho_db
@@ -41,7 +41,7 @@ def test_integracao_inserir_imagem_markdown_salvar_limpar_e_reabrir(qapp, tmp_pa
     controller = CroquiController(model, pilha)
 
     widget_dados = WidgetEditorDados(model, controller)
-    campo_desc = croqui.DESCRIPTOR.fields_by_name["descricao"]
+    campo_desc = croqui.DESCRIPTOR.fields_by_name["resumo"]
     md_editor = WidgetEditorMarkdown(
         croqui, campo_desc, widget_dados.form_padrao, parent=widget_dados.form_padrao
     )
@@ -77,7 +77,7 @@ def test_integracao_inserir_imagem_markdown_salvar_limpar_e_reabrir(qapp, tmp_pa
 
     controller.inserir_imagem_markdown(
         croqui,
-        "descricao",
+        "resumo",
         texto_antigo,
         texto_novo,
         caminho_imagem="imagens/vista_aerea_drone.webp",
@@ -85,13 +85,13 @@ def test_integracao_inserir_imagem_markdown_salvar_limpar_e_reabrir(qapp, tmp_pa
     )
 
     # Verifica se o estado em memória está consistente
-    assert "![Vista panorâmica de drone](imagens/vista_aerea_drone.webp)" in croqui.descricao
+    assert "![Vista panorâmica de drone](imagens/vista_aerea_drone.webp)" in croqui.resumo
     assert "imagens/vista_aerea_drone.webp" in model.obter_imagens_em_memoria()
 
     # 4. Salva o croqui (extrair_arquivos_e_serializar grava as imagens em memória no disco)
     croqui_yaml_data = model.extrair_arquivos_e_serializar(caminho_db)
     assert isinstance(croqui_yaml_data, dict)
-    assert "descricao" in croqui_yaml_data
+    assert "resumo" in croqui_yaml_data
 
     arquivo_disco = pasta_imagens / "vista_aerea_drone.webp"
     assert arquivo_disco.exists(), "O arquivo WebP deve ter sido gravado na pasta imagens/"

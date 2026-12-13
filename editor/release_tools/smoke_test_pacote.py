@@ -39,6 +39,14 @@ _raiz_repo = str(Path(__file__).resolve().parents[2])
 if _raiz_repo not in sys.path:  # pragma: no cover
     sys.path.insert(0, _raiz_repo)
 
+from aresta_api.openapi.generated.python.perfil import (
+    ROTA_ATUALIZAR_USUARIO_AUTH,
+    ROTA_CONSULTAR_PERFIS,
+    ROTA_OBTER_USUARIO_AUTH,
+    ROTA_SOLICITAR_OTP_AUTH,
+    ROTA_UPSERT_PERFIL,
+    ROTA_VERIFICAR_OTP_AUTH,
+)
 from scripts.gerenciar_uids_lib import gerar_uid
 from scripts.migrador import obter_ultima_versao_migracao
 
@@ -117,7 +125,7 @@ class ServidorAuthSupabaseLocal:
             def log_message(self, format: str, *args: object) -> None:
                 return
 
-            def _responder_json(self, status: int, corpo: dict[str, Any]) -> None:
+            def _responder_json(self, status: int, corpo: Any) -> None:
                 dados = json.dumps(corpo, ensure_ascii=False).encode("utf-8")
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -137,12 +145,12 @@ class ServidorAuthSupabaseLocal:
             def do_POST(self) -> None:
                 caminho = self.path.split("?", 1)[0]
                 corpo = self._ler_json()
-                if caminho == "/auth/v1/otp":
+                if caminho == ROTA_SOLICITAR_OTP_AUTH:
                     servidor_pai.contagem_otp += 1
                     self._responder_json(200, {"ok": True})
                     return
 
-                if caminho == "/auth/v1/verify":
+                if caminho == ROTA_VERIFICAR_OTP_AUTH:
                     token = str(corpo.get("token") or "").strip()
                     email = str(corpo.get("email") or EMAIL_SMOKE).strip()
                     if token != CODIGO_OTP_SMOKE:
@@ -157,24 +165,56 @@ class ServidorAuthSupabaseLocal:
                             "user": {
                                 "id": "usr-smoke-001",
                                 "email": email,
-                                "user_metadata": {"nome_completo": "Escalador Smoke Test"},
+                                "user_metadata": {
+                                    "autor_id_publico": "smkEditor00001",
+                                    "autor_nome_publico": "Escalador Smoke Test",
+                                },
                             },
                         },
                     )
                     return
 
+                if caminho == ROTA_UPSERT_PERFIL:
+                    self._responder_json(201, [])
+                    return
+
+                self._responder_json(404, {"msg": "Rota não encontrada"})
+
+            def do_PUT(self) -> None:
+                caminho = self.path.split("?", 1)[0]
+                self._ler_json()
+                if caminho == ROTA_ATUALIZAR_USUARIO_AUTH:
+                    self._responder_json(200, {"id": "usr-smoke-001"})
+                    return
                 self._responder_json(404, {"msg": "Rota não encontrada"})
 
             def do_GET(self) -> None:
                 caminho = self.path.split("?", 1)[0]
-                if caminho == "/auth/v1/user":
+                if caminho == ROTA_OBTER_USUARIO_AUTH:
                     self._responder_json(
                         200,
                         {
                             "id": "usr-smoke-001",
                             "email": EMAIL_SMOKE,
-                            "user_metadata": {"nome_completo": "Escalador Smoke Test"},
+                            "user_metadata": {
+                                "autor_id_publico": "smkEditor00001",
+                                "autor_nome_publico": "Escalador Smoke Test",
+                            },
                         },
+                    )
+                    return
+                if caminho == ROTA_CONSULTAR_PERFIS:
+                    self._responder_json(
+                        200,
+                        [
+                            {
+                                "user_id": "usr-smoke-001",
+                                "autor_id_publico": "smkEditor00001",
+                                "autor_nome_publico": "Escalador Smoke Test",
+                                "avatar_url": None,
+                                "clube_associacao": None,
+                            }
+                        ],
                     )
                     return
                 self._responder_json(404, {"msg": "Rota não encontrada"})
@@ -330,10 +370,8 @@ def preparar_ambiente_smoke_test(diretorio_base: Path) -> AmbienteSmokeTest:
         f"id: {ID_CROQUI_SMOKE_PADRAO}\n"
         f"uid: {gerar_uid()}\n"
         f"nome: Serra do Smoke Test\n"
-        f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
-        f"picos:\n"
-        f"  - nome: Pico Smoke\n"
-        f"    estado: MG\n",
+        f"estado: MG\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
         encoding="utf-8",
     )
 

@@ -90,25 +90,43 @@ def test_sanitizar_evento_sentry():
     assert user_dir not in evento_limpo["breadcrumbs"]["values"][0]["message"]
 
 
-@patch.dict(os.environ, {"ARESTA_DESATIVAR_TELEMETRIA": "0"})
-@patch("editor.core.telemetria.sentry_sdk")
-def test_inicializar_telemetria(mock_sentry):
-    sucesso = inicializar_telemetria()
-    assert sucesso is True
-    mock_sentry.init.assert_called_once()
+def test_inicializar_telemetria() -> None:
+    import sentry_sdk as sdk_real
 
-    # Verifica que chamou com before_send=sanitizar_evento_sentry e auto_enabling_integrations=False
-    kwargs = mock_sentry.init.call_args[1]
-    assert kwargs["before_send"] == sanitizar_evento_sentry
-    assert kwargs["auto_enabling_integrations"] is False
+    from editor.core.telemetria import encerrar_telemetria
+
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    anterior_ambiente = os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    try:
+        sucesso = inicializar_telemetria(dsn="https://public@example.com/1")
+        assert sucesso is True
+        cliente = sdk_real.get_client()
+        assert cliente.is_active() is True
+        assert cliente.options["before_send"] == sanitizar_evento_sentry
+        assert cliente.options["auto_enabling_integrations"] is False
+        assert cliente.options["environment"] == "development"
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+        if anterior_ambiente is not None:
+            os.environ["ARESTA_SENTRY_AMBIENTE"] = anterior_ambiente
 
 
-@patch.dict(os.environ, {"ARESTA_DESATIVAR_TELEMETRIA": "1"})
-@patch("editor.core.telemetria.sentry_sdk")
-def test_inicializar_telemetria_desativada_por_variavel_ambiente(mock_sentry):
-    sucesso = inicializar_telemetria()
-    assert sucesso is False
-    mock_sentry.init.assert_not_called()
+def test_inicializar_telemetria_desativada_por_variavel_ambiente() -> None:
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "1"
+    try:
+        sucesso = inicializar_telemetria(dsn="https://public@example.com/1")
+        assert sucesso is False
+    finally:
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
 
 
 @patch("editor.core.telemetria.sentry_sdk")
@@ -176,7 +194,7 @@ def test_registrar_breadcrumb_comando(mock_sentry):
 
     mock_cmd = MagicMock()
     mock_cmd.campo_nome = "nome"
-    mock_cmd.context_path = "picos.0"
+    mock_cmd.context_path = "setores_ou_grupos.0"
     type(mock_cmd).__name__ = "CmdAlterarCampo"
 
     registrar_breadcrumb_comando(mock_cmd)
@@ -596,7 +614,7 @@ def test_sessao_continua_robo_caotico_preserva_breadcrumbs_isola_ddmin_e_anexa_j
             diario_original = _DiarioFalso(tmp_path, "semente_777")
             anexar_diario_escopo(diario_original)
             registrar_breadcrumb_comando(_CmdFalso("nome", "croqui"))
-            registrar_breadcrumb_comando(_CmdFalso("altura", "picos.0"))
+            registrar_breadcrumb_comando(_CmdFalso("altura", "setores_ou_grupos.0"))
 
             # Chamada intermediária de capturar_excecao também é enviada ao Sentry em tempo real (Sentry liberado o tempo todo)
             capturar_excecao(RuntimeError("Erro intermediário em tempo real"))
@@ -666,3 +684,95 @@ def test_inicializar_telemetria_define_release_explicita_do_editor() -> None:
 
     assert len(eventos_capturados) == 1
     assert eventos_capturados[0].get("release") == f"aresta-editor@{VERSION}"
+    assert eventos_capturados[0].get("environment") == "robo_caotico"
+
+
+def test_resolver_ambiente_telemetria_e_sobrescrita_por_variavel() -> None:
+    """
+    Valida a classificação determinística do environment no Sentry entre código-fonte
+    ('development'), binário congelado ('production'), sessão do Robô Caótico ('robo_caotico')
+    e sobrescrita explícita por ARESTA_SENTRY_AMBIENTE.
+    """
+    import sentry_sdk as sdk_real
+
+    from editor.core.telemetria import encerrar_telemetria, resolver_ambiente_telemetria
+
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    anterior_ambiente = os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
+    try:
+        assert (
+            resolver_ambiente_telemetria(congelado=False, sessao_robo_caotico=False)
+            == "development"
+        )
+        assert (
+            resolver_ambiente_telemetria(
+                congelado=True, sessao_robo_caotico=False, canal="producao"
+            )
+            == "production"
+        )
+        assert (
+            resolver_ambiente_telemetria(congelado=True, sessao_robo_caotico=False, canal="beta")
+            == "beta"
+        )
+        assert (
+            resolver_ambiente_telemetria(congelado=False, sessao_robo_caotico=False, canal="beta")
+            == "development"
+        )
+        assert (
+            resolver_ambiente_telemetria(congelado=True, sessao_robo_caotico=True) == "robo_caotico"
+        )
+        assert (
+            resolver_ambiente_telemetria(
+                ambiente_explicito="smoke_ci",
+                congelado=True,
+                sessao_robo_caotico=False,
+                canal="beta",
+            )
+            == "smoke_ci"
+        )
+
+        os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+        eventos_capturados: list[dict] = []
+        try:
+            assert (
+                inicializar_telemetria(
+                    dsn="https://public@example.com/1",
+                    ambiente="smoke_ci",
+                    canal="beta",
+                )
+                is True
+            )
+            cliente = sdk_real.get_client()
+            assert cliente.options["environment"] == "smoke_ci"
+
+            def _capturar_before_send(event: dict, hint: dict) -> None:
+                limpo = sanitizar_evento_sentry(event, hint)
+                if limpo is not None:
+                    eventos_capturados.append(limpo)
+                return None
+
+            cliente.options["before_send"] = _capturar_before_send
+            from editor.core.telemetria import capturar_excecao
+
+            capturar_excecao(RuntimeError("Falha simulada no canal Beta / Smoke CI"))
+            assert len(eventos_capturados) == 1
+            assert eventos_capturados[0]["environment"] == "smoke_ci"
+            assert eventos_capturados[0]["tags"]["canal"] == "beta"
+        finally:
+            encerrar_telemetria(timeout=0.5)
+
+        os.environ["ARESTA_SENTRY_AMBIENTE"] = "homologacao"
+        try:
+            assert inicializar_telemetria(dsn="https://public@example.com/1") is True
+            assert sdk_real.get_client().options["environment"] == "homologacao"
+        finally:
+            encerrar_telemetria(timeout=0.5)
+    finally:
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+        if anterior_ambiente is None:
+            os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
+        else:
+            os.environ["ARESTA_SENTRY_AMBIENTE"] = anterior_ambiente

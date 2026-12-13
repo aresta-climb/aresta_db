@@ -3,12 +3,6 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: XfBdBMDd0eH2Ii
 nome: Mont Blanc
-localizacao_estacionamento:
-  latitude: -203677334
-  longitude: -435075136
-localizacao_escalada:
-  latitude: -203694658
-  longitude: -435034308
 mapas:
 - caminho_imagem_mapa: imagens/grupo_mont_blanc_p1.webp
   largura_mapa: 1527
@@ -102,3 +96,4 @@ setores:
 - caminho: grupo_mont_blanc_setor_bloco_silencio_da_mutuca.md
 - caminho: grupo_mont_blanc_setor_bloco_espreguicadeira.md
 ---
+

@@ -223,8 +223,8 @@ def test_sanear_uids_croqui_com_cache_em_memoria(tmp_path: Path) -> None:
     assert validar_uid(str(fm_setor.get("uid"))) is True
 
 
-def test_sanear_uids_croqui_preenche_cidade_e_estado_nos_picos(tmp_path: Path) -> None:
-    """Garante que sanear_uids_croqui faz backfill de cidade e estado a partir do slug quando ausentes."""
+def test_sanear_uids_croqui_preenche_cidade_e_estado_na_raiz(tmp_path: Path) -> None:
+    """Garante que sanear_uids_croqui faz backfill de cidade e estado na raiz a partir do slug quando ausentes."""
     from editor.core.serializacao_util import carregar_yaml
     from scripts.gerenciar_uids_lib import sanear_uids_croqui
 
@@ -234,11 +234,6 @@ def test_sanear_uids_croqui_preenche_cidade_e_estado_nos_picos(tmp_path: Path) -
         """uid: Zazz5il9mKvyUZ
 id: br_mg_pedro_leopoldo_gruta_do_bau
 nome: Gruta do Baú
-picos:
-  - nome: Gruta do Baú
-  - nome: Segundo Pico Com Cidade
-    cidade: Matozinhos
-    estado: MG
 """,
         encoding="utf-8",
     )
@@ -247,10 +242,37 @@ picos:
     assert modificado is True
 
     dados = carregar_yaml((pico_dir / "croqui.yaml").read_text(encoding="utf-8"))
-    assert dados["picos"][0]["cidade"] == "Pedro Leopoldo"
-    assert dados["picos"][0]["estado"] == "MG"
-    assert dados["picos"][1]["cidade"] == "Matozinhos"
-    assert dados["picos"][1]["estado"] == "MG"
+    assert dados["cidade"] == "Pedro Leopoldo"
+    assert dados["estado"] == "MG"
 
-    # Idempotente na segunda execução
+    # Idempotente na segunda execução e preserva valores customizados existentes
     assert sanear_uids_croqui(pico_dir) is False
+
+
+def test_sanear_uids_croqui_ignora_arquivos_yaml_estruturais_no_cache(tmp_path: Path) -> None:
+    """Garante que sanear_uids_croqui nunca trata .yaml estruturais como Markdown com frontmatter."""
+    from scripts.gerenciar_uids_lib import sanear_uids_croqui
+
+    pico_dir = tmp_path / "br_mg_igarape_yaml"
+    pico_dir.mkdir(parents=True)
+    dados_croqui: dict[str, Any] = {
+        "uid": gerar_uid(),
+        "id": "br_mg_igarape_yaml",
+        "nome": "Teste YAML",
+        "cidade": "Igarapé",
+        "estado": "MG",
+    }
+    cache_md: dict[str, tuple[dict[str, Any] | None, str]] = {
+        "mapa_navegacao.yaml": ({"id": "manter_intacto", "trechos": []}, ""),
+    }
+    assert (
+        sanear_uids_croqui(
+            pico_dir,
+            dados_croqui_memoria=dados_croqui,
+            cache_md_memoria=cache_md,
+            persistir_no_disco=True,
+        )
+        is False
+    )
+    assert cache_md["mapa_navegacao.yaml"][0] == {"id": "manter_intacto", "trechos": []}
+    assert not (pico_dir / "mapa_navegacao.yaml").exists()

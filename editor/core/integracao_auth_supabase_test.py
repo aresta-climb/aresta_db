@@ -76,38 +76,60 @@ class TesteIntegracaoAuthSupabase:
         assert dados_sessao["user"]["email"] == email_teste
         assert "nome_completo" not in dados_sessao["user"].get("user_metadata", {})
 
-        # 3. Mock da atualização do nome do autor
-        nome_completo_autor = "Renato Utsch"
+        # 3. Consulta inicial a public.perfis retorna vazio (1º login) e salva perfil público unificado
+        responses.add(
+            responses.GET,
+            f"{url_supabase}/rest/v1/perfis?user_id=eq.usuario-uuid-1&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,clube_associacao",
+            json=[],
+            status=200,
+        )
+        assert cliente_auth.consultar_perfil_publico(jwt_mock, "usuario-uuid-1") is None
+
+        nome_publico_autor = "Tonico"
+        responses.add(
+            responses.POST,
+            f"{url_supabase}/rest/v1/perfis?on_conflict=user_id",
+            json=[],
+            status=201,
+        )
         responses.add(
             responses.PUT,
             f"{url_supabase}/auth/v1/user",
             json={
                 "id": "usuario-uuid-1",
                 "email": email_teste,
-                "user_metadata": {"nome_completo": nome_completo_autor},
+                "user_metadata": {"autor_nome_publico": nome_publico_autor},
             },
             status=200,
         )
 
-        sucesso_nome = cliente_auth.atualizar_nome_autor(
-            jwt=jwt_mock, nome_completo=nome_completo_autor
+        perfil_salvo = cliente_auth.salvar_perfil_publico(
+            jwt=jwt_mock,
+            user_id="usuario-uuid-1",
+            autor_nome_publico=nome_publico_autor,
+            clube_associacao="FEMERJ",
         )
-        assert sucesso_nome is True
+        assert perfil_salvo["autor_nome_publico"] == nome_publico_autor
+        assert perfil_salvo["clube_associacao"] == "FEMERJ"
 
         # 4. Persistência na Sessão Unificada
         sessao = SessaoUsuario(
             email=email_teste,
-            nome_completo=nome_completo_autor,
+            nome_completo=nome_publico_autor,
             jwt_supabase=jwt_mock,
             token_atualizacao=refresh_mock,
             token_github=None,
+            user_id="usuario-uuid-1",
+            autor_id_publico=perfil_salvo["autor_id_publico"],
+            clube_associacao="FEMERJ",
         )
         gerenciador_sessao.salvar_sessao(sessao)
 
         sessao_recuperada = gerenciador_sessao.obter_sessao()
         assert sessao_recuperada is not None
         assert sessao_recuperada.email == email_teste
-        assert sessao_recuperada.nome_completo == nome_completo_autor
+        assert sessao_recuperada.nome_completo == nome_publico_autor
+        assert sessao_recuperada.clube_associacao == "FEMERJ"
         assert sessao_recuperada.jwt_supabase == jwt_mock
         assert sessao_recuperada.eh_mantenedor is False
 

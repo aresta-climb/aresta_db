@@ -290,6 +290,15 @@ def configurar_identidade_git_bot(
     return nome_bot, email_bot
 
 
+def _atualizar_submodulos_se_presentes(diretorio_repo: Path) -> None:
+    if (diretorio_repo / ".gitmodules").is_file():
+        subprocess.run(
+            ["git", "submodule", "update", "--init", "--recursive"],
+            cwd=diretorio_repo,
+            check=True,
+        )
+
+
 def sincronizar_branch_com_base(
     branch_base: str,
     diretorio_repo: Path,
@@ -311,6 +320,7 @@ def sincronizar_branch_com_base(
         check=False,
     )
     if res_merge.returncode == 0:
+        _atualizar_submodulos_se_presentes(diretorio_repo)
         return 0
 
     print(f"Verificando conflitos de merge com origin/{branch_base}...")
@@ -386,6 +396,7 @@ def sincronizar_branch_com_base(
         print(f"❌ ERRO: Conflitos reais não resolvidos automaticamente: {restantes}")
         return 1
 
+    _atualizar_submodulos_se_presentes(diretorio_repo)
     return 0
 
 

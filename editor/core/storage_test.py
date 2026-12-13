@@ -130,3 +130,12 @@ def test_obter_caminho_recurso_interno_canal_beta_faz_fallback_quando_ausente(
         Path(storage.__file__).resolve().parent.parent / "recursos/arquivo_inexistente_beta.png"
     )
     assert caminho == esperado
+
+
+def test_obter_nomes_arquivos_navegacao() -> None:
+    from editor.core.storage import obter_nomes_arquivos_navegacao
+
+    assert obter_nomes_arquivos_navegacao() == (
+        "mapa_navegacao.yaml",
+        "base_navegacao.yaml",
+    )

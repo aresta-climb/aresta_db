@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import contextlib
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QProgressDialog,
     QPushButton,
+    QSizePolicy,
     QStackedWidget,
     QTextEdit,
     QToolBar,
@@ -27,11 +29,17 @@ from PySide6.QtWidgets import (
 
 from editor.controllers.compilacao_controller import CompilacaoController
 from editor.controllers.croqui_controller import CroquiController
+from editor.core.instancia_unica import (
+    ativar_janela_existente,
+    encerrar_servidor_local,
+    iniciar_trava_croqui,
+)
 from editor.core.serializacao_util import carregar_yaml
 from editor.legacy_views.widget_editor_imagens import WidgetEditorImagens
 from editor.models.compilacao_log import CompilacaoLog
 from editor.models.croqui_model import CroquiModel
 from editor.views.estilo import Icones
+from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
 from editor.views.notificacao import NotificacaoToast
 from editor.views.widget_saida_compilacao import WidgetSaidaCompilacao
 
@@ -112,53 +120,127 @@ class PaginaPainel(PaginaBase):
             layout.addWidget(self.painel)
 
     def carregar_painel(
-        self, model: CroquiModel, controller: CroquiController | None = None
+        self,
+        model: CroquiModel,
+        controller: CroquiController | None = None,
+        resultado_inicial: Any | None = None,
     ) -> None:
-        self.painel.set_model_e_controller(model, controller)
+        self.painel.set_model_e_controller(model, controller, resultado_inicial=resultado_inicial)
 
 
 class PaginaDados(PaginaBase):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__("Dados", parent, criar_placeholder=False)
-        self.editor_dados: Any | None = None
+        self._editor_dados: Any | None = None
+        self._dados_pendentes: tuple[CroquiModel, CroquiController] | None = None
+        self._foco_pendente_conectado: bool = False
+
+    def tem_editor_instanciado(self) -> bool:
+        return self._editor_dados is not None
+
+    def garantir_editor_criado(self) -> Any:
+        """Instancia `WidgetEditorDados` sob demanda na primeira abertura da aba Dados."""
+        if self._editor_dados is None and self._dados_pendentes is not None:
+            from editor.views.widget_editor_dados import WidgetEditorDados
+
+            model, controller = self._dados_pendentes
+            if self._foco_pendente_conectado:
+                with contextlib.suppress(RuntimeError, TypeError):
+                    model.foco_requisitado.disconnect(self._ao_foco_pendente_requisitado)
+                self._foco_pendente_conectado = False
+            self._editor_dados = WidgetEditorDados(model, controller, parent=self)
+            layout = self.layout()
+            if layout:
+                layout.addWidget(self._editor_dados)
+        return self._editor_dados
+
+    @property
+    def editor_dados(self) -> Any:
+        return self.garantir_editor_criado()
 
     def carregar_dados(self, model: CroquiModel, controller: CroquiController) -> None:
+        if self._dados_pendentes is not None and self._foco_pendente_conectado:
+            model_antigo, _ = self._dados_pendentes
+            with contextlib.suppress(RuntimeError, TypeError):
+                model_antigo.foco_requisitado.disconnect(self._ao_foco_pendente_requisitado)
+            self._foco_pendente_conectado = False
+        self._dados_pendentes = (model, controller)
+        if self._editor_dados is None:
+            model.foco_requisitado.connect(self._ao_foco_pendente_requisitado)
+            self._foco_pendente_conectado = True
+            return
         from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
 
         layout = self.layout()
-        if self.editor_dados and layout:
-            for w_md in self.editor_dados.findChildren(WidgetEditorMarkdown):
-                w_md.temporizador.descartar()
-            layout.removeWidget(self.editor_dados)
-            self.editor_dados.deleteLater()
-
-        self.editor_dados = WidgetEditorDados(model, controller, parent=self)
         if layout:
-            layout.addWidget(self.editor_dados)
+            for w_md in self._editor_dados.findChildren(WidgetEditorMarkdown):
+                w_md.temporizador.descartar()
+            layout.removeWidget(self._editor_dados)
+            self._editor_dados.deleteLater()
+
+        self._editor_dados = WidgetEditorDados(model, controller, parent=self)
+        if layout:
+            layout.addWidget(self._editor_dados)
+
+    def _ao_foco_pendente_requisitado(self, uri: str) -> None:
+        if self._editor_dados is None and uri.startswith("page:dados"):
+            editor = self.garantir_editor_criado()
+            if editor is not None:
+                editor._on_foco_requisitado(uri)
 
 
 class PaginaImagens(PaginaBase):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__("Imagens", parent, criar_placeholder=False)
-        layout = self.layout()
+        self._editor: WidgetEditorImagens | None = None
+        self._dados_pendentes: tuple[str | Path | None, Any | None, Any | None] | None = None
 
-        # O folder_path inicial é vazio, será carregado em carregar_imagens
-        self.editor: WidgetEditorImagens = WidgetEditorImagens("", modo_integrado=True, parent=self)
-        if layout:
-            layout.addWidget(self.editor)
+    def tem_editor_instanciado(self) -> bool:
+        return self._editor is not None
+
+    def garantir_editor_criado(self) -> WidgetEditorImagens:
+        """Instancia `WidgetEditorImagens` sob demanda na primeira abertura da aba Imagens."""
+        if self._editor is None:
+            self._editor = WidgetEditorImagens("", modo_integrado=True, parent=self)
+            layout = self.layout()
+            if layout:
+                layout.addWidget(self._editor)
+            if self._dados_pendentes is not None:
+                caminho_db, model, controller = self._dados_pendentes
+                self._aplicar_carregamento(caminho_db, model, controller)
+        return self._editor
+
+    @property
+    def editor(self) -> WidgetEditorImagens:
+        return self.garantir_editor_criado()
+
+    @editor.setter
+    def editor(self, valor: WidgetEditorImagens | None) -> None:
+        self._editor = valor
+
+    def _aplicar_carregamento(
+        self, caminho_db: str | Path | None, model: Any | None = None, controller: Any | None = None
+    ) -> None:
+        assert self._editor is not None
+        if model:
+            self._editor.croqui_model = model
+        if controller:
+            self._editor.croqui_controller = controller
+        if caminho_db:
+            self._editor.folder_path = str(caminho_db)
+            self._editor.imagens_path = str(Path(caminho_db) / "imagens")
+        self._editor.load_images_list()
 
     def carregar_imagens(
         self, caminho_db: str | Path | None, model: Any | None = None, controller: Any | None = None
     ) -> None:
-        if model:
-            self.editor.croqui_model = model
-        if controller:
-            self.editor.croqui_controller = controller
-
-        if caminho_db:
-            self.editor.folder_path = str(caminho_db)
-            self.editor.imagens_path = str(Path(caminho_db) / "imagens")
-        self.editor.load_images_list()
+        if self._editor is None:
+            antigo = self._dados_pendentes
+            model_efetivo = model if model is not None else (antigo[1] if antigo else None)
+            ctrl_efetivo = controller if controller is not None else (antigo[2] if antigo else None)
+            self._dados_pendentes = (caminho_db, model_efetivo, ctrl_efetivo)
+            return
+        self._aplicar_carregamento(caminho_db, model, controller)
 
 
 class PaginaMapas(PaginaBase):
@@ -236,6 +318,51 @@ class PaginaMapas(PaginaBase):
             self.editor.configurar_lista_mapas()
 
 
+class PaginaNavegacao(PaginaBase):
+    """Página geográfica de navegação offline do pico instanciada sob demanda (lazy loading)."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__("Navegação", parent, criar_placeholder=False)
+        self.editor: Any | None = None
+        self._dados_pendentes: tuple[Any, Any] | None = None
+
+    def garantir_editor_criado(self) -> Any:
+        """Instancia `WidgetEditorNavegacao` apenas no primeiro acesso à aba Navegação."""
+        if self.editor is None:
+            from PySide6.QtGui import QUndoStack
+
+            from aresta_api.proto.generated import croqui_pb2
+            from editor.views.widget_editor_navegacao import WidgetEditorNavegacao
+
+            if self._dados_pendentes is not None:
+                model, undo_stack = self._dados_pendentes
+            else:
+                model = CroquiModel(croqui_pb2.Croqui())
+                undo_stack = QUndoStack(self)
+            self.editor = WidgetEditorNavegacao(model=model, undo_stack=undo_stack, parent=self)
+            layout = self.layout()
+            if layout:
+                layout.addWidget(self.editor)
+        return self.editor
+
+    def carregar_navegacao(self, model: Any | None, undo_stack: Any | None) -> None:
+        if model is None or undo_stack is None:
+            return
+        self._dados_pendentes = (model, undo_stack)
+        if self.editor is not None:
+            self.editor.encerrar_recursos()
+            layout = self.layout()
+            if layout:
+                layout.removeWidget(self.editor)
+            self.editor.deleteLater()
+            self.editor = None
+            self.garantir_editor_criado()
+
+    def encerrar_recursos(self) -> None:
+        if self.editor is not None and hasattr(self.editor, "encerrar_recursos"):
+            self.editor.encerrar_recursos()
+
+
 class PaginaBetas(PaginaBase):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__("Betas", parent, criar_placeholder=False)
@@ -287,6 +414,7 @@ class JanelaPrincipal(QMainWindow):
     # Sinal emitido quando o usuário deseja voltar para a tela de carregamento
     solicitar_abrir_novo = Signal()
     salvamento_finalizado = Signal()
+    janela_fechada = Signal(object)
 
     def __init__(
         self,
@@ -301,9 +429,16 @@ class JanelaPrincipal(QMainWindow):
         servico_submissao: Any | None = None,
         fabrica_servidor_celular: Callable[..., Any] | None = None,
         servico_loja: Any | None = None,
+        ativar_trava_croqui: bool | None = None,
+        pacote_croqui: Any | None = None,
+        adiar_recuperacao_sessao: bool = False,
     ) -> None:
         super().__init__(parent)
         self.setFont(QFont("Segoe UI", 9))
+        self._pacote_croqui_inicial: Any | None = pacote_croqui
+        self._adiar_recuperacao_sessao: bool = bool(adiar_recuperacao_sessao)
+        self._recuperacao_sessao_pendente: tuple[Any, int] | None = None
+        self._inicializando_janela: bool = True
         self.storage: Any | None = storage
         if auth is None:
             from editor.core.gerenciador_sessao import GerenciadorSessao
@@ -333,6 +468,11 @@ class JanelaPrincipal(QMainWindow):
         )
         self._diretorio_sessao_mcp: Path | None = diretorio_sessao_mcp
         self._iniciar_rede_mcp: bool = iniciar_rede_mcp
+        self._ativar_trava_croqui: bool = (
+            iniciar_rede_mcp if ativar_trava_croqui is None else bool(ativar_trava_croqui)
+        )
+        self.servidor_trava_croqui: Any | None = None
+        self._id_trava_croqui: str = ""
         self.historico: GerenciadorHistorico = GerenciadorHistorico(self)
         self.historico.obter_pilha().cleanChanged.connect(self._on_clean_changed)
 
@@ -342,6 +482,13 @@ class JanelaPrincipal(QMainWindow):
         self._callback_sucesso_salvar: Callable[[], None] | None = None
         self.label_status_salvamento: QLabel | None = None
         self.dlg_espera: QProgressDialog | None = None
+        self.gerenciador_tarefas_bg: GerenciadorTarefasBackground = GerenciadorTarefasBackground(
+            janela_dona=self,
+            esta_salvando=lambda: self._salvando,
+            ao_notificar=self.exibir_notificacao,
+            parent=self,
+        )
+        self.salvamento_finalizado.connect(self.gerenciador_tarefas_bg.drenar_mutacoes_pendentes)
 
         self.atualizar_titulo()
         self.resize(1200, 800)
@@ -430,11 +577,14 @@ class JanelaPrincipal(QMainWindow):
         self._setup_ui()
 
         if self.workspace:
-            self.carregar_croqui()
+            self.carregar_croqui(pacote_precarregado=self._pacote_croqui_inicial)
+            self._pacote_croqui_inicial = None
 
+        self._inicializando_janela = False
         self.iniciar_servidor_mcp(
             diretorio_sessao=self._diretorio_sessao_mcp,
             iniciar_rede=self._iniciar_rede_mcp,
+            aguardar_pronto=False,
         )
 
     def _setup_ui(self) -> None:
@@ -466,7 +616,7 @@ class JanelaPrincipal(QMainWindow):
 
         # Logo do aplicativo (montanha verde musgo / azul no beta)
         self.espacador_superior = QLabel()
-        self.espacador_superior.setFixedWidth(63)
+        self.espacador_superior.setFixedWidth(93)
         self.espacador_superior.setAlignment(Qt.AlignmentFlag.AlignCenter)
         from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
 
@@ -503,6 +653,7 @@ class JanelaPrincipal(QMainWindow):
 
         # Define o ícone da janela
         caminho_icone_janela = config_canal.obter_caminho_icone_aplicacao()
+        self._caminho_icone_janela = caminho_icone_janela
         self.setWindowIcon(QIcon(str(caminho_icone_janela)))
 
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, self.toolbar_superior)
@@ -511,7 +662,7 @@ class JanelaPrincipal(QMainWindow):
         self.toolbar_lateral.setObjectName("toolbar_lateral")
         self.toolbar_lateral.setMovable(False)
         self.toolbar_lateral.setIconSize(QSize(28, 28))
-        self.toolbar_lateral.setMinimumWidth(82)
+        self.toolbar_lateral.setMinimumWidth(112)
         self.toolbar_lateral.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         self.toolbar_lateral.setStyleSheet(Icones.QSS_BARRA_LATERAL)
         self.addToolBar(Qt.ToolBarArea.LeftToolBarArea, self.toolbar_lateral)
@@ -615,6 +766,22 @@ class JanelaPrincipal(QMainWindow):
         self.toolbar_superior.addAction(self.acao_publicar)
         self.toolbar_superior.addAction(self.acao_sincronizar)
 
+        self.espacador_direita_toolbar = QWidget(self)
+        self.espacador_direita_toolbar.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Preferred,
+        )
+        self._acao_espacador_direita_toolbar = self.toolbar_superior.addWidget(
+            self.espacador_direita_toolbar
+        )
+        self._acao_pilulas_background = self.toolbar_superior.addWidget(
+            self.gerenciador_tarefas_bg.container_pilulas
+        )
+        self._acao_pilulas_background.setVisible(False)
+        self.gerenciador_tarefas_bg.visibilidade_pilulas_alterada.connect(
+            self._acao_pilulas_background.setVisible
+        )
+
     def _setup_navegacao_lateral(self) -> None:
         self.acao_nav_painel = QAction(Icones.obter("painel"), "Painel", self)
         self.acao_nav_painel.setToolTip("Painel")
@@ -637,22 +804,28 @@ class JanelaPrincipal(QMainWindow):
         self.acao_nav_mapas.setCheckable(True)
         self.acao_nav_mapas.triggered.connect(lambda: self._trocar_pagina(3))
 
+        self.acao_nav_navegacao = QAction(Icones.obter("navegacao"), "Navegação", self)
+        self.acao_nav_navegacao.setToolTip("Navegação")
+        self.acao_nav_navegacao.setCheckable(True)
+        self.acao_nav_navegacao.triggered.connect(lambda: self._trocar_pagina(4))
+
         self.acao_nav_betas = QAction(Icones.obter("betas"), "Betas", self)
         self.acao_nav_betas.setToolTip("Betas")
         self.acao_nav_betas.setCheckable(True)
-        self.acao_nav_betas.triggered.connect(lambda: self._trocar_pagina(4))
+        self.acao_nav_betas.triggered.connect(lambda: self._trocar_pagina(5))
 
         self.acao_nav_historico = QAction(Icones.obter("historico"), "Histórico", self)
         self.acao_nav_historico.setToolTip("Histórico")
         self.acao_nav_historico.setCheckable(True)
         self.acao_nav_historico.setVisible(False)  # TODO: Habilitar quando for implementado
-        self.acao_nav_historico.triggered.connect(lambda: self._trocar_pagina(5))
+        self.acao_nav_historico.triggered.connect(lambda: self._trocar_pagina(6))
 
         self.grupo_nav: list[QAction] = [
             self.acao_nav_painel,
             self.acao_nav_dados,
             self.acao_nav_imagens,
             self.acao_nav_mapas,
+            self.acao_nav_navegacao,
             self.acao_nav_betas,
             self.acao_nav_historico,
         ]
@@ -664,7 +837,7 @@ class JanelaPrincipal(QMainWindow):
         for acao in self.grupo_nav:
             botao = self.toolbar_lateral.widgetForAction(acao)
             if botao:
-                botao.setFixedSize(70, 62)
+                botao.setFixedSize(100, 62)
 
         # Garante o estilo de texto sob o ícone após adicionar as ações
         self.toolbar_lateral.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -674,6 +847,7 @@ class JanelaPrincipal(QMainWindow):
         self.pagina_dados: PaginaDados = PaginaDados(self)
         self.pagina_imagens: PaginaImagens = PaginaImagens(self)
         self.pagina_mapas: PaginaMapas = PaginaMapas(self)
+        self.pagina_navegacao: PaginaNavegacao = PaginaNavegacao(self)
         self.pagina_betas: PaginaBetas = PaginaBetas(self)
         self.pagina_historico: PaginaHistorico = PaginaHistorico(self)
 
@@ -681,6 +855,7 @@ class JanelaPrincipal(QMainWindow):
         self.stack.addWidget(self.pagina_dados)
         self.stack.addWidget(self.pagina_imagens)
         self.stack.addWidget(self.pagina_mapas)
+        self.stack.addWidget(self.pagina_navegacao)
         self.stack.addWidget(self.pagina_betas)
         self.stack.addWidget(self.pagina_historico)
 
@@ -690,9 +865,15 @@ class JanelaPrincipal(QMainWindow):
         for i, acao in enumerate(self.grupo_nav):
             acao.setChecked(i == indice)
 
-        if indice == 3:
+        if indice == 1:
+            self.pagina_dados.garantir_editor_criado()
+        elif indice == 2:
+            self.pagina_imagens.garantir_editor_criado()
+        elif indice == 3:
             self.pagina_mapas.garantir_editor_criado()
         elif indice == 4:
+            self.pagina_navegacao.garantir_editor_criado()
+        elif indice == 5:
             self.pagina_betas.garantir_painel_criado()
 
         self.stack.setCurrentIndex(indice)
@@ -704,8 +885,9 @@ class JanelaPrincipal(QMainWindow):
                 1: "page:dados",
                 2: "page:imagens",
                 3: "page:mapas",
-                4: "page:betas",
-                5: "page:historico",
+                4: "page:navegacao",
+                5: "page:betas",
+                6: "page:historico",
             }
             self.croqui_controller.set_contexto(mapa_paginas.get(indice, "page:dados"))
 
@@ -722,7 +904,7 @@ class JanelaPrincipal(QMainWindow):
             acoes = pagina_ativa.obter_acoes_contextuais()
             self._acoes_contextuais = acoes
             for acao in acoes:
-                self.toolbar_superior.addAction(acao)
+                self.toolbar_superior.insertAction(self._acao_espacador_direita_toolbar, acao)
 
     def _on_foco_requisitado(self, uri: str) -> None:
         if not uri:
@@ -737,6 +919,9 @@ class JanelaPrincipal(QMainWindow):
         elif ctx.pagina == "dados":
             if self.stack.currentIndex() != 1:
                 self._trocar_pagina(1)
+            editor_dados = self.pagina_dados.garantir_editor_criado()
+            if editor_dados is not None:
+                editor_dados._on_foco_requisitado(uri)
         elif ctx.pagina == "imagens":
             if self.stack.currentIndex() != 2:
                 self._trocar_pagina(2)
@@ -763,26 +948,22 @@ class JanelaPrincipal(QMainWindow):
                 )
                 if croqui_ro:
                     encontrou = False
-                    for p_idx, pico in enumerate(croqui_ro.picos):
-                        if encontrou:
-                            break
-                        if pico.HasField("mapas_gerais"):
-                            for m_idx, mapa in enumerate(pico.mapas_gerais.conteudo.mapas):
-                                from pathlib import Path
+                    if hasattr(croqui_ro, "HasField") and croqui_ro.HasField("mapas_gerais"):
+                        for m_idx, mapa in enumerate(croqui_ro.mapas_gerais.conteudo.mapas):
+                            from pathlib import Path
 
-                                if (
-                                    mapa.caminho_imagem_mapa
-                                    and Path(mapa.caminho_imagem_mapa).name == ctx.arquivo_mapa
-                                ):
-                                    if hasattr(editor, "selecionar_mapa_por_indices"):
-                                        editor.selecionar_mapa_por_indices(p_idx, -1, m_idx)
-                                    else:
-                                        editor.set_mapa_atual(mapa, p_idx, -1, m_idx)
-                                    encontrou = True
-                                    break
-                        if encontrou:
-                            break
-                        for sg_idx, sg in enumerate(pico.setores_ou_grupos):
+                            if (
+                                mapa.caminho_imagem_mapa
+                                and Path(mapa.caminho_imagem_mapa).name == ctx.arquivo_mapa
+                            ):
+                                if hasattr(editor, "selecionar_mapa_por_indices"):
+                                    editor.selecionar_mapa_por_indices(-1, m_idx)
+                                else:
+                                    editor.set_mapa_atual(mapa, -1, m_idx)
+                                encontrou = True
+                                break
+                    if not encontrou:
+                        for sg_idx, sg in enumerate(croqui_ro.setores_ou_grupos):
                             if encontrou:
                                 break
                             if getattr(sg, "setor", None) and (
@@ -796,9 +977,9 @@ class JanelaPrincipal(QMainWindow):
                                         and Path(mapa.caminho_imagem_mapa).name == ctx.arquivo_mapa
                                     ):
                                         if hasattr(editor, "selecionar_mapa_por_indices"):
-                                            editor.selecionar_mapa_por_indices(p_idx, sg_idx, m_idx)
+                                            editor.selecionar_mapa_por_indices(sg_idx, m_idx)
                                         else:
-                                            editor.set_mapa_atual(mapa, p_idx, sg_idx, m_idx)
+                                            editor.set_mapa_atual(mapa, sg_idx, m_idx)
                                         encontrou = True
                                         break
                                 if encontrou:
@@ -814,7 +995,6 @@ class JanelaPrincipal(QMainWindow):
                                         ):
                                             if hasattr(editor, "selecionar_mapa_por_indices"):
                                                 editor.selecionar_mapa_por_indices(
-                                                    p_idx,
                                                     sg_idx,
                                                     m_idx,
                                                     e_idx=e_idx,
@@ -823,7 +1003,6 @@ class JanelaPrincipal(QMainWindow):
                                             else:
                                                 editor.set_mapa_atual(
                                                     mapa,
-                                                    p_idx,
                                                     sg_idx,
                                                     m_idx,
                                                     e_idx=e_idx,
@@ -844,9 +1023,9 @@ class JanelaPrincipal(QMainWindow):
                                         and Path(mapa.caminho_imagem_mapa).name == ctx.arquivo_mapa
                                     ):
                                         if hasattr(editor, "selecionar_mapa_por_indices"):
-                                            editor.selecionar_mapa_por_indices(p_idx, sg_idx, m_idx)
+                                            editor.selecionar_mapa_por_indices(sg_idx, m_idx)
                                         else:
-                                            editor.set_mapa_atual(mapa, p_idx, sg_idx, m_idx)
+                                            editor.set_mapa_atual(mapa, sg_idx, m_idx)
                                         encontrou = True
                                         break
                                 if encontrou:
@@ -862,11 +1041,11 @@ class JanelaPrincipal(QMainWindow):
                                         ):
                                             if hasattr(editor, "selecionar_mapa_por_indices"):
                                                 editor.selecionar_mapa_por_indices(
-                                                    p_idx, sg_idx, m_idx, s_idx=s_idx
+                                                    sg_idx, m_idx, s_idx=s_idx
                                                 )
                                             else:
                                                 editor.set_mapa_atual(
-                                                    mapa, p_idx, sg_idx, m_idx, s_idx=s_idx
+                                                    mapa, sg_idx, m_idx, s_idx=s_idx
                                                 )
                                             encontrou = True
                                             break
@@ -883,7 +1062,6 @@ class JanelaPrincipal(QMainWindow):
                                             ):
                                                 if hasattr(editor, "selecionar_mapa_por_indices"):
                                                     editor.selecionar_mapa_por_indices(
-                                                        p_idx,
                                                         sg_idx,
                                                         m_idx,
                                                         s_idx=s_idx,
@@ -893,7 +1071,6 @@ class JanelaPrincipal(QMainWindow):
                                                 else:
                                                     editor.set_mapa_atual(
                                                         mapa,
-                                                        p_idx,
                                                         sg_idx,
                                                         m_idx,
                                                         s_idx=s_idx,
@@ -911,81 +1088,84 @@ class JanelaPrincipal(QMainWindow):
                     # Busca via node path
                     import re
 
-                    p_idx, sg_idx, s_idx, e_idx, m_idx = -1, -1, -1, -1, -1
+                    sg_idx, s_idx, e_idx, m_idx = -1, -1, -1, -1
                     tipo = None
 
                     # 1. Escalada em Sub-setor de Grupo
                     match_esc_sub = re.search(
-                        r"expando:picos/item:(\d+)/expando:setores_ou_grupos/item:(\d+).*?expando:setores/item:(\d+).*?expando:escaladas/item:(\d+).*?expando:mapas/item:(\d+)",
+                        r"expando:setores_ou_grupos/item:(\d+).*?expando:setores/item:(\d+).*?expando:escaladas/item:(\d+).*?expando:mapas/item:(\d+)",
                         ctx.caminho_local_arvore,
                     )
                     if match_esc_sub:
-                        p_idx, sg_idx, s_idx, e_idx, m_idx = (
+                        sg_idx, s_idx, e_idx, m_idx = (
                             int(match_esc_sub.group(1)),
                             int(match_esc_sub.group(2)),
                             int(match_esc_sub.group(3)),
                             int(match_esc_sub.group(4)),
-                            int(match_esc_sub.group(5)),
                         )
                         tipo = "escalada_subsetor"
                     else:
                         # 2. Escalada em Setor
                         match_esc_set = re.search(
-                            r"expando:picos/item:(\d+)/expando:setores_ou_grupos/item:(\d+).*?expando:escaladas/item:(\d+).*?expando:mapas/item:(\d+)",
+                            r"expando:setores_ou_grupos/item:(\d+).*?expando:escaladas/item:(\d+).*?expando:mapas/item:(\d+)",
                             ctx.caminho_local_arvore,
                         )
                         if match_esc_set:
-                            p_idx, sg_idx, e_idx, m_idx = (
+                            sg_idx, e_idx, m_idx = (
                                 int(match_esc_set.group(1)),
                                 int(match_esc_set.group(2)),
                                 int(match_esc_set.group(3)),
-                                int(match_esc_set.group(4)),
                             )
                             tipo = "escalada_setor"
                         else:
                             # 3. Sub-setor de Grupo
                             match_s = re.search(
-                                r"expando:picos/item:(\d+)/expando:setores_ou_grupos/item:(\d+).*?expando:setores/item:(\d+).*?expando:mapas/item:(\d+)",
+                                r"expando:setores_ou_grupos/item:(\d+).*?expando:setores/item:(\d+).*?expando:mapas/item:(\d+)",
                                 ctx.caminho_local_arvore,
                             )
                             if match_s:
-                                p_idx, sg_idx, s_idx, m_idx = (
+                                sg_idx, s_idx, m_idx = (
                                     int(match_s.group(1)),
                                     int(match_s.group(2)),
                                     int(match_s.group(3)),
-                                    int(match_s.group(4)),
                                 )
                                 tipo = "subsetor"
                             else:
-                                # 4. Mapas Gerais do Pico
+                                # 4. Mapas Gerais do Croqui
                                 match_mg = re.search(
-                                    r"expando:picos/item:(\d+).*?mapas_gerais.*?item:(\d+)",
+                                    r"mapas_gerais.*?item:(\d+)",
                                     ctx.caminho_local_arvore,
                                 )
                                 if match_mg:
-                                    p_idx, m_idx = int(match_mg.group(1)), int(match_mg.group(2))
+                                    m_idx = int(match_mg.group(1))
                                     tipo = "mapa_geral"
                                 else:
                                     # 5. Setor ou Grupo
                                     match = re.search(
-                                        r"expando:picos/item:(\d+)/expando:setores_ou_grupos/item:(\d+).*?expando:mapas/item:(\d+)",
+                                        r"expando:setores_ou_grupos/item:(\d+).*?expando:mapas/item:(\d+)",
                                         ctx.caminho_local_arvore,
                                     )
                                     if match:
-                                        p_idx, sg_idx, m_idx = (
+                                        sg_idx, m_idx = (
                                             int(match.group(1)),
                                             int(match.group(2)),
-                                            int(match.group(3)),
                                         )
                                         tipo = "setor"
 
-                    if p_idx >= 0 and hasattr(editor, "selecionar_mapa_por_indices"):
+                    if m_idx >= 0 and hasattr(editor, "selecionar_mapa_por_indices"):
                         if e_idx >= 0:
                             editor.selecionar_mapa_por_indices(
-                                p_idx, sg_idx, m_idx, s_idx, e_idx=e_idx, tipo=tipo
+                                sg_idx, m_idx, s_idx, e_idx=e_idx, tipo=tipo
                             )
                         else:
-                            editor.selecionar_mapa_por_indices(p_idx, sg_idx, m_idx, s_idx)
+                            editor.selecionar_mapa_por_indices(sg_idx, m_idx, s_idx)
+        elif ctx.pagina == "navegacao":
+            idx_nav = self.stack.indexOf(self.pagina_navegacao)
+            if self.stack.currentIndex() != idx_nav:
+                self._trocar_pagina(idx_nav)
+            editor_nav = self.pagina_navegacao.garantir_editor_criado()
+            if editor_nav is not None and hasattr(editor_nav, "aplicar_contexto"):
+                editor_nav.aplicar_contexto(uri)
         elif ctx.pagina == "betas":
             idx_betas = self.stack.indexOf(self.pagina_betas)
             if self.stack.currentIndex() != idx_betas:
@@ -1000,8 +1180,9 @@ class JanelaPrincipal(QMainWindow):
             ):
                 painel.selecionar_escalada_por_uid(ctx.caminho_local_arvore)
         elif ctx.pagina == "historico":
-            if self.stack.currentIndex() != 5:
-                self._trocar_pagina(5)
+            idx_hist = self.stack.indexOf(self.pagina_historico)
+            if self.stack.currentIndex() != idx_hist:
+                self._trocar_pagina(idx_hist)
 
     def _perguntar_recuperacao_sessao(self, total_acoes: int) -> bool:
         from PySide6.QtWidgets import QDialog
@@ -1011,106 +1192,116 @@ class JanelaPrincipal(QMainWindow):
         dialogo = DialogoRecuperacaoSessao(total_acoes=total_acoes, parent=self)
         return bool(dialogo.exec() == QDialog.DialogCode.Accepted)
 
-    def carregar_croqui(self, sincronizar_remoto: bool = True) -> None:
-        """Carrega os dados do croqui a partir do sistema de arquivos."""
+    def processar_recuperacao_sessao_pendente(self) -> None:
+        """Exibe o `DialogoRecuperacaoSessao` pendente quando a janela principal já está visível."""
+        if self._recuperacao_sessao_pendente is None or self.croqui_model is None:
+            return
+        diario, total_acoes = self._recuperacao_sessao_pendente
+        self._recuperacao_sessao_pendente = None
+        if self._perguntar_recuperacao_sessao(total_acoes):
+            self.historico.restaurar_do_diario(self.croqui_model, diario)
+            self.pagina_painel.painel.atualizar_painel()
+        else:
+            diario.descartar_pendente()
+
+    def carregar_croqui(
+        self,
+        sincronizar_remoto: bool = True,
+        pacote_precarregado: Any | None = None,
+    ) -> None:
+        """Carrega os dados do croqui reutilizando pacote pré-carregado ou lendo do disco."""
         if not self.workspace:
             return
 
+        self.gerenciador_tarefas_bg.encerrar_tudo()
+
+        from editor.core.carregador_croqui import PacoteCroquiCarregado, carregar_pacote_croqui
+
         caminho_db = self.workspace.obter_caminho_database()
+        pacote = (
+            pacote_precarregado if isinstance(pacote_precarregado, PacoteCroquiCarregado) else None
+        )
+        if pacote is None:
+            obter_sha = (
+                self.workspace.obter_commit_base_sha
+                if hasattr(self.workspace, "obter_commit_base_sha")
+                else None
+            )
+            pacote = carregar_pacote_croqui(caminho_db, obter_commit_sha=obter_sha)
 
-        # Roda as migrações no banco de dados antes de carregar
-        from scripts.migrador import aplicar_migracoes
+        if pacote is not None:
+            houve_migracao = pacote.houve_migracao
+            self.croqui_data = pacote.croqui_data
+            self.croqui_model = CroquiModel.criar_de_pacote_carregado(pacote)
+            if hasattr(self.croqui_model, "foco_requisitado"):
+                self.croqui_model.foco_requisitado.connect(self._on_foco_requisitado)
+            self.croqui_controller = CroquiController(self.croqui_model, self.historico)
+            resultado_qualidade_inicial: Any | None = pacote.resultado_qualidade_inicial
 
-        houve_migracao = aplicar_migracoes(caminho_db)
+            diario = (
+                self.workspace.obter_diario() if hasattr(self.workspace, "obter_diario") else None
+            )
+            from editor.core.diario import GerenciadorDiario
 
-        yaml_path = caminho_db / "croqui.yaml"
-        if yaml_path.exists():
-            with open(yaml_path, encoding="utf-8") as f:
-                self.croqui_data = carregar_yaml(f.read())
+            if isinstance(diario, GerenciadorDiario):
+                versao_croqui = int(self.croqui_model.obter_croqui_readonly().ultima_migracao)
+                if houve_migracao or not diario.validar_ou_invalidar_versao_migracao(versao_croqui):
+                    diario.invalidar_historico_completo()
+                    diario.definir_ultima_migracao(versao_croqui)
+                    self.historico.limpar()
+                else:
+                    self.historico.carregar_diario_salvo(self.croqui_model, diario)
+                    if diario.tem_alteracoes_pendentes():
+                        comandos_pendentes = diario.ler_diario_pendente()
+                        if comandos_pendentes:
+                            if self._adiar_recuperacao_sessao and not self.isVisible():
+                                self._recuperacao_sessao_pendente = (
+                                    diario,
+                                    len(comandos_pendentes),
+                                )
+                            elif self._perguntar_recuperacao_sessao(len(comandos_pendentes)):
+                                self.historico.restaurar_do_diario(self.croqui_model, diario)
+                                resultado_qualidade_inicial = None
+                            else:
+                                diario.descartar_pendente()
 
-                from google.protobuf.json_format import ParseDict
+                self.historico.definir_gerenciador_diario(diario)
+            else:
+                self.historico.definir_gerenciador_diario(None)
+                self.historico.limpar()
 
-                from aresta_api.proto.generated.croqui_pb2 import Croqui
+            self.pagina_painel.carregar_painel(
+                self.croqui_model,
+                self.croqui_controller,
+                resultado_inicial=resultado_qualidade_inicial,
+            )
+            self.pagina_dados.carregar_dados(self.croqui_model, self.croqui_controller)
+            self.pagina_imagens.carregar_imagens(
+                caminho_db, model=self.croqui_model, controller=self.croqui_controller
+            )
+            self.pagina_mapas.carregar_mapas(
+                self.croqui_model, self.historico, caminho_db, controller=self.croqui_controller
+            )
+            self.pagina_navegacao.carregar_navegacao(self.croqui_model, self.historico)
+            self.pagina_betas.carregar_betas(
+                caminho_db, model=self.croqui_model, controller=self.croqui_controller
+            )
 
-                croqui_msg = ParseDict(self.croqui_data, Croqui(), ignore_unknown_fields=True)
-                import json
+            from editor.core.telemetria import anexar_diario_escopo, registrar_contexto_croqui
 
-                from scripts.deploy_generated import registrar_snapshot_disco_arquivo
+            id_croqui = self.croqui_data.get("id", "") if self.croqui_data else ""
+            registrar_contexto_croqui(id_croqui=id_croqui, commit_base_sha=pacote.commit_base_sha)
+            self._atualizar_trava_croqui(id_croqui)
+            if isinstance(diario, GerenciadorDiario):
+                anexar_diario_escopo(diario)
 
-                croqui_msg.Extensions[
-                    Croqui.ext_metadados_arquivo
-                ].dados_json_originais = json.dumps(self.croqui_data, ensure_ascii=False)
-                registrar_snapshot_disco_arquivo(yaml_path, self.croqui_data, None)
+            if self.servidor_mcp is not None and not self._inicializando_janela:
+                self._registrar_ferramentas_mcp()
 
-                self.croqui_model = CroquiModel(croqui_msg)
-                self.croqui_model.definir_caminho_db(caminho_db)
-                if hasattr(self.croqui_model, "foco_requisitado"):
-                    self.croqui_model.foco_requisitado.connect(self._on_foco_requisitado)
-                self.croqui_controller = CroquiController(self.croqui_model, self.historico)
-
-                # Inicializa/limpa rastreadores
-                self.croqui_model.carregar_arquivos_externos(caminho_db)
-
-                # Verifica recuperação de sessão e histórico no diário
-                diario = (
-                    self.workspace.obter_diario()
-                    if hasattr(self.workspace, "obter_diario")
-                    else None
-                )
-                from editor.core.diario import GerenciadorDiario
-
-                if isinstance(diario, GerenciadorDiario):
-                    if houve_migracao:
-                        diario.invalidar_historico_completo()
-                        self.historico.limpar()
-                    else:
-                        # 1. Carrega comandos salvos na pilha de Undo (permitindo Ctrl+Z entre sessões)
-                        self.historico.carregar_diario_salvo(self.croqui_model, diario)
-
-                        # 2. Verifica se há alterações pendentes de crash
-                        if diario.tem_alteracoes_pendentes():
-                            comandos_pendentes = diario.ler_diario_pendente()
-                            if comandos_pendentes:
-                                if self._perguntar_recuperacao_sessao(len(comandos_pendentes)):
-                                    self.historico.restaurar_do_diario(self.croqui_model, diario)
-                                else:
-                                    diario.descartar_pendente()
-
-                    self.historico.definir_gerenciador_diario(diario)
-
-                # Atualiza os componentes com os dados carregados
-                self.pagina_painel.carregar_painel(self.croqui_model, self.croqui_controller)
-                self.pagina_dados.carregar_dados(self.croqui_model, self.croqui_controller)
-                self.pagina_imagens.carregar_imagens(
-                    caminho_db, model=self.croqui_model, controller=self.croqui_controller
-                )
-                self.pagina_mapas.carregar_mapas(
-                    self.croqui_model, self.historico, caminho_db, controller=self.croqui_controller
-                )
-                self.pagina_betas.carregar_betas(
-                    caminho_db, model=self.croqui_model, controller=self.croqui_controller
-                )
-
-                # Registra contexto no escopo de telemetria
-                from editor.core.telemetria import anexar_diario_escopo, registrar_contexto_croqui
-
-                id_croqui = self.croqui_data.get("id", "") if self.croqui_data else ""
-                commit_base_sha = (
-                    self.workspace.obter_commit_base_sha()
-                    if hasattr(self.workspace, "obter_commit_base_sha")
-                    else ""
-                )
-                registrar_contexto_croqui(id_croqui=id_croqui, commit_base_sha=commit_base_sha)
-                if isinstance(diario, GerenciadorDiario):
-                    anexar_diario_escopo(diario)
-
-                if self.servidor_mcp is not None:
-                    self._registrar_ferramentas_mcp()
-
-                self.atualizar_titulo()
-                self.atualizar_estado_sincronizacao()
-                if sincronizar_remoto:
-                    self.sincronizar_croqui(silencioso=True)
+            self.atualizar_titulo()
+            self.atualizar_estado_sincronizacao()
+            if sincronizar_remoto:
+                self.sincronizar_croqui(silencioso=True)
 
     def salvar_croqui(self, callback_sucesso: Callable[[], None] | None = None) -> None:
         """Salva as alterações, compila e faz commit no git local se aplicável."""
@@ -1125,7 +1316,7 @@ class JanelaPrincipal(QMainWindow):
             foco_atual.clearFocus()
 
         if (
-            hasattr(self.pagina_dados, "editor_dados")
+            self.pagina_dados.tem_editor_instanciado()
             and self.pagina_dados.editor_dados
             and hasattr(self.pagina_dados.editor_dados, "form_padrao")
             and self.pagina_dados.editor_dados.form_padrao
@@ -1137,11 +1328,7 @@ class JanelaPrincipal(QMainWindow):
         try:
             cache_md_memoria: dict[str, tuple[dict[str, Any] | None, str]] = {}
             corpos_brutos_md: dict[str, str] = {}
-            if (
-                hasattr(self.pagina_dados, "editor_dados")
-                and self.pagina_dados.editor_dados
-                and self.croqui_model
-            ):
+            if self.croqui_model is not None:
                 self.croqui_data = self.croqui_model.extrair_arquivos_e_serializar(
                     caminho_db,
                     cache_md_out=cache_md_memoria,
@@ -1154,7 +1341,8 @@ class JanelaPrincipal(QMainWindow):
             ):
                 self.pagina_mapas.editor.salvar_todas_mudancas(mostrar_mensagem=False)
 
-            self.pagina_imagens.editor.salvar_alteracoes(mostrar_mensagem=False)
+            if self.pagina_imagens.tem_editor_instanciado():
+                self.pagina_imagens.editor.salvar_alteracoes(mostrar_mensagem=False)
 
             novo_id = str(self.croqui_data.get("id", "")) if self.croqui_data else ""
             id_atual_ws = (
@@ -1225,7 +1413,7 @@ class JanelaPrincipal(QMainWindow):
 
         # 1. Guarda a seleção atual da árvore
         caminho_selecionado = None
-        if hasattr(self.pagina_dados, "editor_dados") and self.pagina_dados.editor_dados:
+        if self.pagina_dados.tem_editor_instanciado() and self.pagina_dados.editor_dados:
             if hasattr(self.pagina_dados.editor_dados, "obter_caminho_no_selecionado"):
                 caminho_selecionado = self.pagina_dados.editor_dados.obter_caminho_no_selecionado()
 
@@ -1257,6 +1445,7 @@ class JanelaPrincipal(QMainWindow):
             self.pagina_mapas.carregar_mapas(
                 self.croqui_model, self.historico, caminho_db, controller=self.croqui_controller
             )
+            self.pagina_navegacao.carregar_navegacao(self.croqui_model, self.historico)
             self.pagina_betas.carregar_betas(
                 caminho_db, model=self.croqui_model, controller=self.croqui_controller
             )
@@ -1299,6 +1488,15 @@ class JanelaPrincipal(QMainWindow):
                 self.pagina_mapas.carregar_mapas(self.croqui_model, self.historico, caminho_db)
             self.pagina_imagens.carregar_imagens(caminho_db)
 
+        id_atualizado = str(self.croqui_data.get("id", "")) if self.croqui_data else ""
+        self._atualizar_trava_croqui(id_atualizado)
+        if self.servidor_mcp is not None and self.workspace is not None and id_atualizado:
+            self.servidor_mcp.definir_croqui_ativo(
+                id_atualizado,
+                str(self.workspace.obter_caminho_database()),
+                croqui_aberto=True,
+            )
+
         if hasattr(self, "salvamento_finalizado"):
             self.salvamento_finalizado.emit()
 
@@ -1329,11 +1527,8 @@ class JanelaPrincipal(QMainWindow):
             if hasattr(self, "dlg_fechamento") and self.dlg_fechamento:
                 self.dlg_fechamento.reject()
 
-    def publicar_croqui(self) -> None:
-        """Inicia o fluxo de publicação do croqui."""
-        if not self.workspace:
-            return
-
+    def _obter_publish_controller_mcp(self) -> Any:
+        """Instancia e mantém referência ao PublishController vinculado à janela para uso do MCP."""
         from editor.controllers.publish_controller import PublishController
 
         kwargs_extras: dict[str, Any] = {}
@@ -1342,7 +1537,7 @@ class JanelaPrincipal(QMainWindow):
         if self.servico_submissao is not None:
             kwargs_extras["servico_submissao"] = self.servico_submissao
 
-        self._publish_controller: PublishController = PublishController(
+        self._publish_controller = PublishController(
             workspace=self.workspace,
             auth=self.auth,
             historico=self.historico,
@@ -1350,7 +1545,13 @@ class JanelaPrincipal(QMainWindow):
             parent=self,
             **kwargs_extras,
         )
-        self._publish_controller.iniciar_publicacao()
+        return self._publish_controller
+
+    def publicar_croqui(self) -> None:
+        """Inicia o fluxo de publicação do croqui."""
+        if not self.workspace:
+            return
+        self._obter_publish_controller_mcp().iniciar_publicacao()
 
     def atualizar_estado_sincronizacao(self) -> None:
         """Controla a habilitação contextual do botão de sincronização remota."""
@@ -1565,14 +1766,46 @@ class JanelaPrincipal(QMainWindow):
         self.solicitar_abrir_novo.emit()
         self.close()
 
+    def _atualizar_trava_croqui(self, id_croqui: str) -> None:
+        """Mantém a trava IPC local sincronizada com o `id_croqui` atualmente aberto nesta janela."""
+        id_limpo = str(id_croqui or "").strip()
+        if not self._ativar_trava_croqui or not id_limpo:
+            return
+        if (
+            self._id_trava_croqui == id_limpo
+            and self.servidor_trava_croqui is not None
+            and self.servidor_trava_croqui.isListening()
+        ):
+            return
+        self.encerrar_trava_croqui()
+
+        def _ativar_esta_janela() -> None:
+            ativar_janela_existente(self)
+
+        self.servidor_trava_croqui = iniciar_trava_croqui(
+            id_limpo,
+            callback_ativacao=_ativar_esta_janela,
+        )
+        self._id_trava_croqui = id_limpo if self.servidor_trava_croqui is not None else ""
+
+    def encerrar_trava_croqui(self) -> None:
+        """Libera a trava IPC local associada ao croqui desta janela."""
+        encerrar_servidor_local(self.servidor_trava_croqui)
+        self.servidor_trava_croqui = None
+        self._id_trava_croqui = ""
+
     def _encerrar_recursos_janela(self) -> None:
         """Encerra servidores locais e worker threads de curadoria antes da destruição da janela."""
+        self.gerenciador_tarefas_bg.encerrar_tudo()
+        self.encerrar_trava_croqui()
         self._encerrar_servidor_celular()
         tarefa_sync = getattr(self, "_tarefa_sincronizacao", None)
         if tarefa_sync is not None and tarefa_sync.isRunning():
             tarefa_sync.wait(2000)
         if hasattr(self, "pagina_painel") and self.pagina_painel is not None:
             self.pagina_painel.painel.desconectar_sinais()
+        if hasattr(self, "pagina_navegacao") and self.pagina_navegacao is not None:
+            self.pagina_navegacao.encerrar_recursos()
         if hasattr(self, "pagina_betas") and self.pagina_betas is not None:
             self.pagina_betas.encerrar_recursos()
 
@@ -1616,6 +1849,7 @@ class JanelaPrincipal(QMainWindow):
                 self._encerrar_recursos_janela()
                 self.encerrar_servidor_mcp()
                 event.accept()
+                self.janela_fechada.emit(self)
             else:
                 event.ignore()
         else:
@@ -1623,12 +1857,14 @@ class JanelaPrincipal(QMainWindow):
             self._encerrar_recursos_janela()
             self.encerrar_servidor_mcp()
             event.accept()
+            self.janela_fechada.emit(self)
 
     def iniciar_servidor_mcp(
         self,
         porta_preferencial: int | None = None,
         diretorio_sessao: Path | None = None,
         iniciar_rede: bool = True,
+        aguardar_pronto: bool = True,
     ) -> Any:
         """Inicializa (se necessário) o servidor MCP local e registra as ferramentas ativas."""
         from editor.mcp.despachante import DespachanteQt
@@ -1658,7 +1894,7 @@ class JanelaPrincipal(QMainWindow):
             )
             self.servidor_mcp.definir_croqui_ativo(id_croqui, caminho_db, croqui_aberto=True)
         if iniciar_rede and not self.servidor_mcp.esta_ativo:
-            self.servidor_mcp.iniciar()
+            self.servidor_mcp.iniciar(aguardar_pronto=aguardar_pronto)
         return self.servidor_mcp
 
     def _registrar_ferramentas_mcp(self) -> None:
@@ -1677,6 +1913,7 @@ class JanelaPrincipal(QMainWindow):
             provedor_widget_alvo=self._obter_widget_alvo_mcp,
             provedor_selecao_atual=self._obter_selecao_mcp,
             callback_abrir_croqui=self._callback_abrir_croqui_mcp,
+            provedor_publish_controller=self._obter_publish_controller_mcp,
         )
 
     def _obter_widget_alvo_mcp(self, alvo: str) -> QWidget | None:
@@ -1686,6 +1923,9 @@ class JanelaPrincipal(QMainWindow):
         if alvo == "mapas":
             widget_mapa: QWidget | None = self.pagina_mapas.garantir_editor_criado()
             return widget_mapa
+        if alvo == "navegacao":
+            widget_nav: QWidget | None = self.pagina_navegacao.garantir_editor_criado()
+            return widget_nav
         if alvo == "imagens":
             return self.pagina_imagens.editor
         if alvo == "dados":
@@ -1699,13 +1939,14 @@ class JanelaPrincipal(QMainWindow):
             1: "dados",
             2: "imagens",
             3: "mapas",
-            4: "betas",
-            5: "historico",
+            4: "navegacao",
+            5: "betas",
+            6: "historico",
         }
         pagina = mapa_paginas.get(self.stack.currentIndex(), "dados")
         caminho = ""
         if (
-            hasattr(self.pagina_dados, "editor_dados")
+            self.pagina_dados.tem_editor_instanciado()
             and self.pagina_dados.editor_dados
             and hasattr(self.pagina_dados.editor_dados, "obter_caminho_no_selecionado")
         ):
@@ -1714,12 +1955,18 @@ class JanelaPrincipal(QMainWindow):
 
     def _exibir_conexao_mcp(self) -> None:
         """Garante que o servidor MCP está ativo e exibe o diálogo de configuração para agentes."""
+        from editor.mcp.sessao import obter_porta_primaria_ativa
         from editor.views.dialogos.dialogo_conexao_mcp import DialogoConexaoMcp
 
         servidor = self.iniciar_servidor_mcp(iniciar_rede=True)
+        porta_exibida, ativo = obter_porta_primaria_ativa(
+            porta_fallback=servidor.porta if servidor.esta_ativo else None,
+            diretorio_base=servidor.diretorio_sessao,
+        )
         dialogo = DialogoConexaoMcp(
-            porta=servidor.porta,
-            servidor_ativo=servidor.esta_ativo,
+            porta=porta_exibida,
+            servidor_ativo=ativo,
+            dir_sessao=servidor.diretorio_sessao,
             parent=self,
         )
         dialogo.exec()
@@ -1852,6 +2099,12 @@ class JanelaPrincipal(QMainWindow):
             x = self.width() - self.label_status_salvamento.width() - margem
             y = self.height() - self.label_status_salvamento.height() - margem
             self.label_status_salvamento.move(x, y)
+
+    def showEvent(self, event: Any) -> None:
+        super().showEvent(event)
+        from editor.plataforma import aplicar_icone_janela_nativa
+
+        aplicar_icone_janela_nativa(int(self.winId()), getattr(self, "_caminho_icone_janela", None))
 
     def resizeEvent(self, event: Any) -> None:
         super().resizeEvent(event)

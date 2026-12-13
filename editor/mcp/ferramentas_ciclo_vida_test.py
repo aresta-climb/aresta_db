@@ -56,8 +56,7 @@ def _chamar(servidor: ServidorMCP, nome: str, argumentos: dict) -> dict:
 def test_ciclo_vida_status_foco_salvar_compilar_sem_expor_undo_redo(qapp, tmp_path: Path):
     """Valida aresta_status_workspace, aresta_focar_elemento, aresta_salvar, aresta_compilar e ausência de undo/redo."""
     croqui = croqui_pb2.Croqui(uid="uid_croqui_cv1", id="cipo_teste", nome="Serra do Cipó")
-    pico = croqui.picos.add(nome="Pico 1")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "uid_setor_cv01"
     setor.nome = "Setor Central"
 
@@ -106,11 +105,11 @@ def test_ciclo_vida_status_foco_salvar_compilar_sem_expor_undo_redo(qapp, tmp_pa
         "aresta_focar_elemento",
         {"alvo": "uid_setor_cv01", "pagina": "dados"},
     )
-    assert res_foco["caminho"] == "picos.0.setores_ou_grupos.0.setor.conteudo"
-    assert res_foco["uri"] == "page:dados/picos.0.setores_ou_grupos.0.setor.conteudo"
-    assert uris_focadas[-1] == "page:dados/picos.0.setores_ou_grupos.0.setor.conteudo"
+    assert res_foco["caminho"] == "setores_ou_grupos.0.setor.conteudo"
+    assert res_foco["uri"] == "page:dados/setores_ou_grupos.0.setor.conteudo"
+    assert uris_focadas[-1] == "page:dados/setores_ou_grupos.0.setor.conteudo"
     assert focos_custom[-1] == (
-        "picos.0.setores_ou_grupos.0.setor.conteudo",
+        "setores_ou_grupos.0.setor.conteudo",
         "dados",
     )
 
@@ -121,7 +120,8 @@ def test_ciclo_vida_status_foco_salvar_compilar_sem_expor_undo_redo(qapp, tmp_pa
     )
     assert res_foco_raiz["uri"] == "page:mapas"
 
-    # 4. Salvar e compilar no workspace
+    # 4. Salvar e compilar no workspace (incluindo caso em que o id no modelo mudou em relação ao workspace)
+    controller.alterar_primitivo(model.obter_croqui_readonly(), "id", "cipo_teste", "cipo_novo")
     res_salvar = _chamar(servidor, "aresta_salvar", {})
     assert res_salvar["status"] == "ok"
     assert workspace.compilacoes == 1
@@ -291,6 +291,66 @@ def test_gestao_croquis_listar_criar_importar_e_abrir(qapp, tmp_path: Path):
     assert res_abrir["id_croqui"] == "br_mg_cipo_setor_sol"
 
 
+def test_gestao_croquis_poda_sessao_zumbi_quando_servidor_rede_ativo(qapp, tmp_path: Path) -> None:
+    """
+    Quando o ServidorMCP está em execução na rede, aresta_listar_croquis e aresta_abrir_croqui_existente
+    devem descartar sessões órfãs cujas portas morreram abruptamente sem desregistro.
+    """
+    from editor.mcp.ferramentas_ciclo_vida import registrar_ferramentas_gestao_croquis
+    from editor.mcp.sessao import DadosSessaoMcp, alocar_porta_mcp, registrar_sessao_multi_mcp
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    storage = _StorageFake(tmp_path)
+    pasta_exp = storage.obter_caminho_croquis_experimentais() / "br_mg_zumbi_teste"
+    (pasta_exp / "database").mkdir(parents=True, exist_ok=True)
+    (pasta_exp / "database" / "croqui.yaml").write_text(
+        f"id: br_mg_zumbi_teste\nuid: {gerar_uid()}\nnome: Zumbi Teste\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    porta_base = alocar_porta_mcp(porta_preferencial=38410)
+    servidor = ServidorMCP(
+        despachante=DespachanteQt(),
+        porta_preferencial=porta_base,
+        diretorio_sessao=tmp_path,
+    )
+    servidor.definir_croqui_ativo("br_mg_ativo", "/db/ativo", croqui_aberto=True)
+    registrar_ferramentas_gestao_croquis(
+        servidor=servidor,
+        storage=storage,
+        usuario="Agente Teste",
+        callback_abrir_croqui=lambda _p: {"janela_aberta": True},
+    )
+    servidor.iniciar()
+    try:
+        # Injeta uma sessão morta (porta 65428 sem socket vinculado) em mcp_sessoes.json
+        registrar_sessao_multi_mcp(
+            DadosSessaoMcp(
+                porta=65428,
+                pid=999998,
+                token="tok_morto",
+                id_croqui="br_mg_zumbi_teste",
+                caminho_database=str(pasta_exp / "database"),
+            ),
+            diretorio_base=tmp_path,
+        )
+
+        res_lista = _chamar(servidor, "aresta_listar_croquis", {})
+        ids_abertos = [item["id_croqui"] for item in res_lista["abertos"]]
+        assert ids_abertos == ["br_mg_ativo"]
+
+        # Como br_mg_zumbi_teste foi podado das sessões vivas, abri-lo abre de verdade (status 'aberto', não 'ja_aberto')
+        res_abrir = _chamar(
+            servidor,
+            "aresta_abrir_croqui_existente",
+            {"identificador": "br_mg_zumbi_teste"},
+        )
+        assert res_abrir["status"] == "aberto"
+    finally:
+        servidor.parar()
+
+
 def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
     """
     Valida aresta_particionar_pdf_croqui extraindo sub-PDFs e imagens WebP via repartir_pdf,
@@ -373,5 +433,146 @@ def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
     assert proc2["01_setor_principal"]["uid"] == uid_setor_1
     assert proc2["02_grupo_leste"]["uid"] == uid_grupo_1
     assert proc2["03_mapas_gerais"]["uid"] == uid_mapas_1
+    assert uid_mapas_1 == "mapas_gerais.conteudo"
     assert len(model.obter_croqui_readonly().botoes) == 1
-    assert len(model.obter_croqui_readonly().picos[0].setores_ou_grupos) == 2
+    assert len(model.obter_croqui_readonly().setores_ou_grupos) == 2
+
+
+def test_aresta_criar_pull_request_via_mcp_acoplada_a_gui_sem_bloquear(qtbot, tmp_path: Path):
+    """Valida aresta_criar_pull_request com dry_run, escape gate, criação real com diálogo não-modal, conflito e rejeição sem suporte."""
+    import threading
+
+    import pytest
+    from PySide6.QtWidgets import QWidget
+
+    from editor.controllers.publish_controller import PublishController
+    from editor.core.gerenciador_sessao import SessaoUsuario
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.servico_submissao import StatusSincronizacao
+    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+
+    class _WorkspacePrFake(_WorkspaceFake):
+        def __init__(self, pasta_raiz: Path) -> None:
+            super().__init__(pasta_raiz, id_croqui_atual="cipo_pr_mcp")
+            self.erros_compilacao: list[str] = []
+
+        def can_publish_pr(self) -> bool:
+            return True
+
+        def processar_renomeacao_e_compilacao(self, novo_id: str, id_atual: str, _storage: object):
+            self.compilacoes += 1
+            return self.caminho_raiz, list(self.erros_compilacao), False
+
+    pasta_exp = tmp_path / "exp_mcp_pr"
+    pasta_repo = tmp_path / "repo_mcp_pr"
+    pasta_repo.mkdir()
+    ws = _WorkspacePrFake(pasta_exp)
+    croqui = croqui_pb2.Croqui(uid="uid_croqui_pr1", id="cipo_pr_mcp", nome="Serra do Cipó PR")
+    model = CroquiModel(croqui)
+    historico = GerenciadorHistorico()
+    (ws.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: cipo_pr_mcp\nnome: Serra do Cipó PR\n", encoding="utf-8"
+    )
+
+    janela_parent = QWidget()
+    janela_parent.croqui_data = {"id": "cipo_pr_mcp", "nome": "Serra do Cipó PR"}  # type: ignore[attr-defined]
+    qtbot.addWidget(janela_parent)
+
+    sessao = SessaoUsuario(
+        email="agente@arestaclimb.com",
+        nome_completo="Agente Hillclimb",
+        jwt_supabase="jwt_mcp_123",
+        token_atualizacao="ref_mcp_123",
+    )
+    servico = ServicoSubmissaoFake(caminho_repo_base=pasta_repo)
+    auth = GerenciadorSessaoFake(sessao_inicial=sessao)
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    publish_ctrl = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=historico,
+        parent=janela_parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+        verificador_pr_aberta=lambda _url: True,
+    )
+
+    servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
+    servidor.definir_croqui_ativo("cipo_pr_mcp", str(ws.obter_caminho_database()))
+    registrar_ferramentas_ciclo_vida(
+        servidor=servidor,
+        model=model,
+        undo_stack=historico,
+        workspace=ws,
+        provedor_publish_controller=lambda: publish_ctrl,
+    )
+
+    assert servidor.ferramentas["aresta_criar_pull_request"].executar_na_thread_qt is False
+    assert servidor.ferramentas["aresta_criar_pull_request"].timeout_proxy_s >= 120.0
+
+    def _chamar_em_thread(argumentos: dict) -> dict:
+        caixa: dict = {}
+
+        def _rodar() -> None:
+            try:
+                caixa["ok"] = _chamar(servidor, "aresta_criar_pull_request", argumentos)
+            except Exception as exc:
+                caixa["erro"] = exc
+
+        th = threading.Thread(target=_rodar, daemon=True)
+        th.start()
+        qtbot.waitUntil(lambda: not th.is_alive(), timeout=5000)
+        if "erro" in caixa:
+            raise caixa["erro"]
+        return caixa["ok"]
+
+    # 1. dry_run retorna prévia sem submeter
+    previa = _chamar_em_thread({"dry_run": True})
+    assert previa["status"] == "previa"
+    assert previa["modo_previsto"] == "nova_pr"
+    assert previa["arquivos_modificados"] == ["croqui.yaml"]
+    assert servico.submissoes_registradas == []
+
+    # 2. Escape gate de compilação: falha com False, prossegue com True
+    ws.erros_compilacao = ["ERRO: referência inválida no mapa"]
+    with pytest.raises(RuntimeError, match="permitir_com_erros_compilacao=True"):
+        _chamar_em_thread({"titulo": "PR com erro"})
+
+    res_ok = _chamar_em_thread(
+        {
+            "titulo": "Melhoria automática",
+            "descricao": "Hillclimb de qualidade",
+            "permitir_com_erros_compilacao": True,
+        }
+    )
+    assert res_ok["status"] == "ok"
+    assert res_ok["modo"] == "criada"
+    assert res_ok["pr_number"] == 1
+    assert res_ok["pr_url"] == "http://127.0.0.1/pull/1"
+    assert publish_ctrl._dialogo_sucesso_ativo is not None
+    assert publish_ctrl._dialogo_sucesso_ativo.isVisible() is True
+    assert publish_ctrl._dialogo_sucesso_ativo.isModal() is False
+    publish_ctrl._dialogo_sucesso_ativo.close()
+
+    # 3. Conflito remoto na PR aberta retorna estruturado
+    ws.erros_compilacao = []
+    servico.configurar_proxima_sincronizacao(
+        StatusSincronizacao.CONFLITO,
+        arquivos_conflito=["database/cipo_pr_mcp/croqui.yaml"],
+    )
+    res_conflito = _chamar_em_thread({"titulo": "Update"})
+    assert res_conflito["status"] == "conflito"
+    assert res_conflito["arquivos_conflito"] == ["database/cipo_pr_mcp/croqui.yaml"]
+
+    # 4. Sem provedor_publish_controller (ex.: modo local/headless) falha explicitamente
+    servidor_sem_pr = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
+    registrar_ferramentas_ciclo_vida(
+        servidor=servidor_sem_pr,
+        model=model,
+        undo_stack=historico,
+        workspace=ws,
+        provedor_publish_controller=None,
+    )
+    with pytest.raises(RuntimeError, match="ExperimentalWorkspace"):
+        _chamar(servidor_sem_pr, "aresta_criar_pull_request", {})

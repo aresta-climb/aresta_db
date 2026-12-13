@@ -3,7 +3,7 @@
 
 from PySide6.QtGui import QUndoStack
 
-from aresta_api.proto.generated.croqui_pb2 import Croqui, Pico
+from aresta_api.proto.generated.croqui_pb2 import Croqui, Patrocinador
 from editor.controllers.croqui_controller import CroquiController
 from editor.models.croqui_model import CroquiModel
 from editor.models.referencias_util import resolver_caminho_referencia
@@ -42,14 +42,14 @@ def test_croqui_controller_adicionar_repeated(qapp):
 
     proxy = model.obter_croqui_readonly()
 
-    pico = Pico(nome="Novo Pico")
-    controller.adicionar_repeated(proxy, "picos", 0, pico)
+    patrocinador = Patrocinador(nome="Novo Patrocinador")
+    controller.adicionar_repeated(proxy, "patrocinadores", 0, patrocinador)
 
-    assert len(proxy.picos) == 1
-    assert proxy.picos[0].nome == "Novo Pico"
+    assert len(proxy.patrocinadores) == 1
+    assert proxy.patrocinadores[0].nome == "Novo Patrocinador"
 
     undo_stack.undo()
-    assert len(proxy.picos) == 0
+    assert len(proxy.patrocinadores) == 0
 
     # adicionar_multiplos_repeated: lista vazia não empilha, 1 item empilha direto, N itens empilham CmdMacro
     controller.adicionar_multiplos_repeated(proxy, "creditos", 0, [])
@@ -71,29 +71,28 @@ def test_croqui_controller_adicionar_repeated(qapp):
 
 def test_croqui_controller_remover_repeated(qapp):
     croqui = Croqui()
-    croqui.picos.add(nome="A Remover")
+    croqui.patrocinadores.add(nome="A Remover")
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
     proxy = model.obter_croqui_readonly()
 
-    pico_removido = proxy.picos[0]
-    controller.remover_repeated(proxy, "picos", 0, pico_removido)
+    item_removido = proxy.patrocinadores[0]
+    controller.remover_repeated(proxy, "patrocinadores", 0, item_removido)
 
-    assert len(proxy.picos) == 0
+    assert len(proxy.patrocinadores) == 0
 
     undo_stack.undo()
-    assert len(proxy.picos) == 1
-    assert proxy.picos[0].nome == "A Remover"
+    assert len(proxy.patrocinadores) == 1
+    assert proxy.patrocinadores[0].nome == "A Remover"
 
 
 def test_croqui_controller_remover_repeated_com_imagens_em_memoria(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Sul"
     mapa = setor.mapas.add()
@@ -104,7 +103,7 @@ def test_croqui_controller_remover_repeated_com_imagens_em_memoria(qapp):
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
-    proxy_setor = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    proxy_setor = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     mapa_removido = proxy_setor.mapas[0]
 
     controller.remover_repeated(proxy_setor, "mapas", 0, mapa_removido)
@@ -122,8 +121,7 @@ def test_croqui_controller_alterar_oneof(qapp):
     from aresta_api.proto.generated.croqui_pb2 import ArquivoGrupo, ArquivoSetor
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.caminho = "Setor"
 
     model = CroquiModel(croqui)
@@ -131,7 +129,7 @@ def test_croqui_controller_alterar_oneof(qapp):
     controller = CroquiController(model, undo_stack)
 
     proxy = model.obter_croqui_readonly()
-    proxy_sg = proxy.picos[0].setores_ou_grupos[0]
+    proxy_sg = proxy.setores_ou_grupos[0]
 
     novo_grupo = ArquivoGrupo()
     novo_grupo.caminho = "Grupo"
@@ -176,7 +174,7 @@ def test_croqui_controller_alterar_metadados_caminho_novo(qapp):
     from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor
 
     croqui = Croqui()
-    sg = croqui.picos.add().setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor"
 
     model = CroquiModel(croqui)
@@ -184,7 +182,7 @@ def test_croqui_controller_alterar_metadados_caminho_novo(qapp):
     controller = CroquiController(model, undo_stack)
 
     proxy = model.obter_croqui_readonly()
-    proxy_setor = proxy.picos[0].setores_ou_grupos[0].setor
+    proxy_setor = proxy.setores_ou_grupos[0].setor
 
     controller.alterar_metadados_caminho_novo(
         proxy_setor, ArquivoSetor.ext_metadados_arquivo, "", "novo_caminho.md"
@@ -285,8 +283,7 @@ def test_croqui_controller_adicionar_mapa_com_arquivo(qapp, tmp_path):
     from editor.commands.comandos_protobuf import CmdMacro
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor Mapa"
 
     model = CroquiModel(croqui)
@@ -294,7 +291,7 @@ def test_croqui_controller_adicionar_mapa_com_arquivo(qapp, tmp_path):
     controller = CroquiController(model, undo_stack)
 
     proxy = model.obter_croqui_readonly()
-    proxy_setor = proxy.picos[0].setores_ou_grupos[0].setor.conteudo
+    proxy_setor = proxy.setores_ou_grupos[0].setor.conteudo
 
     img_bytes = b"fake_webp_bytes"
     caminho_absoluto = tmp_path / "mapa.webp"
@@ -364,17 +361,17 @@ def test_croqui_controller_alterar_campo_imagem(qapp):
 
 def test_croqui_controller_alterar_repeated_item(qapp):
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
+    pat = croqui.patrocinadores.add(nome="Patrocinador 1")
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
-    pico_novo = Pico(nome="Pico 1 Modificado")
-    controller.alterar_repeated_item(croqui, "picos", 0, pico, pico_novo)
-    assert croqui.picos[0].nome == "Pico 1 Modificado"
+    pat_novo = Patrocinador(nome="Patrocinador 1 Modificado")
+    controller.alterar_repeated_item(croqui, "patrocinadores", 0, pat, pat_novo)
+    assert croqui.patrocinadores[0].nome == "Patrocinador 1 Modificado"
 
     undo_stack.undo()
-    assert croqui.picos[0].nome == "Pico 1"
+    assert croqui.patrocinadores[0].nome == "Patrocinador 1"
 
 
 def test_croqui_controller_alterar_multiplos_repeated_items(qapp):
@@ -480,8 +477,7 @@ def test_croqui_controller_alterar_primitivo_escalada_cria_cmd_renomear_escalada
     from editor.commands.comandos_protobuf import CmdAlterarCampo
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor 1"
 
@@ -497,18 +493,10 @@ def test_croqui_controller_alterar_primitivo_escalada_cria_cmd_renomear_escalada
     controller = CroquiController(model, undo_stack)
 
     proxy_via = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[0]
-        .via_esportiva
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[0].via_esportiva
     )
     proxy_ref = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.mapas[0]
-        .referencias[0]
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0].referencias[0]
     )
 
     # Altera o nome da via pelo alterar_primitivo
@@ -542,8 +530,7 @@ def test_croqui_controller_renomear_escalada_direto(qapp):
     from editor.commands.comandos_protobuf import CmdAlterarCampo
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor 1"
 
@@ -559,18 +546,10 @@ def test_croqui_controller_renomear_escalada_direto(qapp):
     controller = CroquiController(model, undo_stack)
 
     proxy_boulder = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[0]
-        .boulder
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[0].boulder
     )
     proxy_ref = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.mapas[0]
-        .referencias[0]
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0].referencias[0]
     )
 
     controller.renomear_escalada(
@@ -602,7 +581,7 @@ def test_croqui_controller_inserir_imagem_markdown(qapp):
     from editor.commands.comandos_protobuf import CmdMacro
 
     croqui = Croqui()
-    croqui.descricao = "Descricao antes"
+    croqui.resumo = "Descricao antes"
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
@@ -610,20 +589,20 @@ def test_croqui_controller_inserir_imagem_markdown(qapp):
     proxy = model.obter_croqui_readonly()
     controller.inserir_imagem_markdown(
         proxy,
-        "descricao",
+        "resumo",
         "Descricao antes",
         "Descricao antes\n![Foto](imagens/via.webp)",
         caminho_imagem="imagens/via.webp",
         bytes_imagem=b"bytes_da_imagem",
     )
 
-    assert proxy.descricao == "Descricao antes\n![Foto](imagens/via.webp)"
+    assert proxy.resumo == "Descricao antes\n![Foto](imagens/via.webp)"
     assert model.obter_imagens_em_memoria().get("imagens/via.webp") == b"bytes_da_imagem"
     assert undo_stack.count() == 1
     assert isinstance(undo_stack.command(0), CmdMacro)
 
     undo_stack.undo()
-    assert proxy.descricao == "Descricao antes"
+    assert proxy.resumo == "Descricao antes"
     assert "imagens/via.webp" not in model.obter_imagens_em_memoria()
 
 
@@ -631,7 +610,7 @@ def test_croqui_controller_inserir_botao_markdown(qapp):
     from editor.commands.comandos_protobuf import CmdMacro
 
     croqui = Croqui()
-    croqui.descricao = "Texto base"
+    croqui.resumo = "Texto base"
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
@@ -639,19 +618,19 @@ def test_croqui_controller_inserir_botao_markdown(qapp):
     proxy = model.obter_croqui_readonly()
     controller.inserir_botao_markdown(
         proxy,
-        "descricao",
+        "resumo",
         "Texto base",
         "Texto base\n[Guia PDF](anexos/guia.pdf)",
         caminho_anexo="anexos/guia.pdf",
         bytes_anexo=b"pdf_bytes",
     )
 
-    assert proxy.descricao == "Texto base\n[Guia PDF](anexos/guia.pdf)"
+    assert proxy.resumo == "Texto base\n[Guia PDF](anexos/guia.pdf)"
     assert undo_stack.count() == 1
     assert isinstance(undo_stack.command(0), CmdMacro)
 
     undo_stack.undo()
-    assert proxy.descricao == "Texto base"
+    assert proxy.resumo == "Texto base"
 
 
 def test_croqui_controller_alterar_primitivo_escalada_mescla_mesma_sessao(qapp):
@@ -659,8 +638,7 @@ def test_croqui_controller_alterar_primitivo_escalada_mescla_mesma_sessao(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor 1"
 
@@ -680,25 +658,13 @@ def test_croqui_controller_alterar_primitivo_escalada_mescla_mesma_sessao(qapp):
     controller = CroquiController(model, undo_stack)
 
     proxy_via = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[0]
-        .via_esportiva
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[0].via_esportiva
     )
     proxy_via2 = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.escaladas[1]
-        .via_esportiva
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas[1].via_esportiva
     )
     proxy_ref = (
-        model.obter_croqui_readonly()
-        .picos[0]
-        .setores_ou_grupos[0]
-        .setor.conteudo.mapas[0]
-        .referencias[0]
+        model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0].referencias[0]
     )
 
     # 1ª digitação: Inicializa sessão com session_id=99
@@ -746,13 +712,11 @@ def test_croqui_controller_alterar_primitivo_escalada_mescla_mesma_sessao(qapp):
 
 def test_croqui_controller_migrar_setor(qapp):
     """Testa que controller despacha CmdMacro na pilha de undo."""
-    croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico Central"
+    croqui = Croqui(nome="Croqui Central")
 
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Savassinha"
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Vale Oculto"
 
     model = CroquiModel(croqui)
@@ -760,7 +724,7 @@ def test_croqui_controller_migrar_setor(qapp):
     controller = CroquiController(model, undo_stack)
 
     controller.migrar_setor(
-        pai_origem=pico,
+        pai_origem=croqui,
         campo_origem="setores_ou_grupos",
         indice_origem=0,
         pai_destino=sg_grupo.grupo.conteudo,
@@ -771,17 +735,16 @@ def test_croqui_controller_migrar_setor(qapp):
     )
 
     assert undo_stack.count() == 1
-    assert len(pico.setores_ou_grupos) == 1
+    assert len(croqui.setores_ou_grupos) == 1
     assert len(sg_grupo.grupo.conteudo.setores) == 1
 
 
 def test_croqui_controller_comandos_individuais_e_migracao_reversa(qapp):
-    """Cobre branches de comando único (len==1) e migração de Grupo para Pico."""
+    """Cobre branches de comando único (len==1) e migração de Grupo para raiz do Croqui."""
     from aresta_api.proto.generated.croqui_pb2 import Mapa
 
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg_grupo = pico.setores_ou_grupos.add()
+    croqui = Croqui(nome="Croqui 1")
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo 1"
     setor_grupo = sg_grupo.grupo.conteudo.setores.add()
     setor_grupo.conteudo.nome = "Setor no Grupo"
@@ -795,12 +758,12 @@ def test_croqui_controller_comandos_individuais_e_migracao_reversa(qapp):
     assert croqui.caminho_thumbnail == "thumb.webp"
 
     # 2. inserir_imagem_markdown sem bytes
-    controller.inserir_imagem_markdown(croqui, "descricao", "", "Novo Markdown")
-    assert croqui.descricao == "Novo Markdown"
+    controller.inserir_imagem_markdown(croqui, "resumo", "", "Novo Markdown")
+    assert croqui.resumo == "Novo Markdown"
 
     # 3. inserir_botao_markdown sem bytes
-    controller.inserir_botao_markdown(croqui, "descricao", "Novo Markdown", "Botao Markdown")
-    assert croqui.descricao == "Botao Markdown"
+    controller.inserir_botao_markdown(croqui, "resumo", "Novo Markdown", "Botao Markdown")
+    assert croqui.resumo == "Botao Markdown"
 
     # 4. alterar_multiplos_repeated_items com apenas 1 item
     croqui.creditos.append("Antigo")
@@ -812,19 +775,19 @@ def test_croqui_controller_comandos_individuais_e_migracao_reversa(qapp):
     controller.adicionar_mapa_com_arquivo(setor_grupo.conteudo, "mapas", 0, mapa, None, None)
     assert len(setor_grupo.conteudo.mapas) == 1
 
-    # 6. migrar_setor de Grupo para Pico (campo_origem != setores_ou_grupos e campo_destino == setores_ou_grupos)
+    # 6. migrar_setor de Grupo para raiz do Croqui
     controller.migrar_setor(
         pai_origem=sg_grupo.grupo.conteudo,
         campo_origem="setores",
         indice_origem=0,
-        pai_destino=pico,
+        pai_destino=croqui,
         campo_destino="setores_ou_grupos",
         indice_destino=1,
         caminho_novo="setor_migrado.md",
     )
     assert len(sg_grupo.grupo.conteudo.setores) == 0
-    assert len(pico.setores_ou_grupos) == 2
-    assert pico.setores_ou_grupos[1].setor.conteudo.nome == "Setor no Grupo"
+    assert len(croqui.setores_ou_grupos) == 2
+    assert croqui.setores_ou_grupos[1].setor.conteudo.nome == "Setor no Grupo"
 
 
 def test_croqui_controller_alterar_campo_unico_e_lote_atomico(qapp):
@@ -833,7 +796,7 @@ def test_croqui_controller_alterar_campo_unico_e_lote_atomico(qapp):
 
     from editor.commands.comandos_protobuf import CmdAlterarCampo, CmdMacro
 
-    croqui = Croqui(nome="Inicial", descricao="Desc Inicial")
+    croqui = Croqui(nome="Inicial", resumo="Desc Inicial")
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
@@ -854,17 +817,17 @@ def test_croqui_controller_alterar_campo_unico_e_lote_atomico(qapp):
     # 3. Lote de múltiplos campos empilha 1 CmdMacro e reverte atomicamente
     controller.alterar_campo(
         croqui,
-        campos={"nome": "Nome Lote", "descricao": "Desc Lote", "publicar_croqui": True},
+        campos={"nome": "Nome Lote", "resumo": "Desc Lote", "publicar_croqui": True},
     )
     assert undo_stack.count() == 1
     assert isinstance(undo_stack.command(0), CmdMacro)
     assert croqui.nome == "Nome Lote"
-    assert croqui.descricao == "Desc Lote"
+    assert croqui.resumo == "Desc Lote"
     assert croqui.publicar_croqui is True
 
     undo_stack.undo()
     assert croqui.nome == "Inicial"
-    assert croqui.descricao == "Desc Inicial"
+    assert croqui.resumo == "Desc Inicial"
     assert croqui.publicar_croqui is False
 
     # 4. Erro em qualquer campo do lote aborta antes de empilhar ou alterar qualquer campo
@@ -884,8 +847,7 @@ def test_croqui_controller_alterar_campo_substituicao_declarativa_repeated(qapp)
 
     croqui = croqui_pb2.Croqui(nome="Croqui Base")
     croqui.creditos.extend(["Antigo 1", "Antigo 2"])
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_uid_1"
     setor.nome = "Setor Original"
@@ -974,8 +936,7 @@ def test_croqui_controller_substituir_imagem_mapa_com_reescala_pois_e_undo(qapp)
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui(nome="Croqui Mapa")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.uid = "setor_uid_1"
     mapa = sg.setor.conteudo.mapas.add(
         caminho_imagem_mapa="imagens/mapa_antigo.webp",
@@ -992,7 +953,7 @@ def test_croqui_controller_substituir_imagem_mapa_com_reescala_pois_e_undo(qapp)
     undo_stack = QUndoStack()
     controller = CroquiController(model, undo_stack)
 
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
 
     # 1. Substituir por nova imagem com dobro da resolução e reescalar POIs
     controller.substituir_imagem_mapa(
@@ -1058,14 +1019,13 @@ def test_croqui_controller_migrar_escalada_preserva_uid_e_imagens_ram(qapp):
     from editor.commands.comandos_protobuf import CmdMacro
 
     croqui = croqui_pb2.Croqui(nome="Croqui Migracao")
-    pico = croqui.picos.add(nome="Pico 1")
 
-    sg1 = pico.setores_ou_grupos.add()
+    sg1 = croqui.setores_ou_grupos.add()
     setor1 = sg1.setor.conteudo
     setor1.uid = "setor_1_uid"
     setor1.nome = "Setor 1"
 
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     setor2 = sg2.setor.conteudo
     setor2.uid = "setor_2_uid"
     setor2.nome = "Setor 2"
@@ -1144,8 +1104,7 @@ def test_croqui_controller_alterar_em_lote_multi_alvo_atomico(qapp):
     from editor.commands.comandos_protobuf import CmdAlterarCampo, CmdMacro
 
     croqui = croqui_pb2.Croqui(uid="croqui_uid", nome="Croqui Inicial")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_uid"
     setor.nome = "Setor 1"
@@ -1232,8 +1191,7 @@ def test_croqui_controller_ciclo_completo_curadoria_betas_undo_redo(qapp):
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_uid", nome="Croqui Betas")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_uid"
     setor.nome = "Setor 1"
@@ -1264,8 +1222,12 @@ def test_croqui_controller_ciclo_completo_curadoria_betas_undo_redo(qapp):
     assert curadoria_esc.escalada_uid == "esc_1"
     assert len(curadoria_esc.betas_nao_scorados) == 2
 
-    # Tentar adicionar novamente as mesmas URLs ignora duplicatas e não empilha comando
-    assert controller.adicionar_candidatos_nao_scorados("esc_1", [c1]) == 0
+    # Tentar adicionar novamente as mesmas URLs (ou variante /shorts/ do mesmo ID YouTube) ignora duplicatas e não empilha comando
+    c1_shorts = beta_pb2.CandidatoMidiaBeta()
+    c1_shorts.midia.url = "https://www.youtube.com/shorts/vid1"
+    c1_shorts.midia.titulo = "Vídeo 1 Shorts"
+    c1_shorts.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    assert controller.adicionar_candidatos_nao_scorados("esc_1", [c1, c1_shorts]) == 0
     assert undo_stack.count() == 1
 
     # Undo e Redo da coleta
@@ -1329,28 +1291,9 @@ def test_croqui_controller_ciclo_completo_curadoria_betas_undo_redo(qapp):
     assert len(curadoria_esc.betas_rejeitados) == 1
     assert curadoria_esc.betas_rejeitados[0].url == "https://blogescalada.com/via-classica"
 
-    # 7. Adicionar betas auto-rejeitados em lote (adicionar_betas_rejeitados_lote) com deduplicação e Undo/Redo
-    m_rej_novo = beta_pb2.MidiaBeta(
-        url="https://pt.scribd.com/document/123/Croqui-PDF",
-        titulo="[Query: geral | Auto-filtrado: domínio bloqueado] Croqui PDF",
-        fonte=beta_pb2.FonteMidia.BLOG,
-    )
-    m_rej_dup = beta_pb2.MidiaBeta(
-        url="https://blogescalada.com/via-classica",
-        titulo="Duplicata já rejeitada",
-        fonte=beta_pb2.FonteMidia.BLOG,
-    )
-    rej_adicionados = controller.adicionar_betas_rejeitados_lote("esc_1", [m_rej_novo, m_rej_dup])
-    assert rej_adicionados == 1
-    assert len(curadoria_esc.betas_rejeitados) == 2
-    assert curadoria_esc.betas_rejeitados[1].titulo.startswith(
-        "[Query: geral | Auto-filtrado: domínio bloqueado]"
-    )
-    assert controller.adicionar_betas_rejeitados_lote("esc_1", [m_rej_novo]) == 0
-    undo_stack.undo()
-    assert len(curadoria_esc.betas_rejeitados) == 1
-    undo_stack.redo()
-    assert len(curadoria_esc.betas_rejeitados) == 2
+    # 7. APIs legadas de auto-filtro não devem mais existir no controlador
+    assert not hasattr(controller, "adicionar_betas_rejeitados_lote")
+    assert not hasattr(controller, "reavaliar_betas_auto_filtrados")
 
     # Validação de erro para origem inválida ou escalada inexistente
     with pytest.raises(ValueError):
@@ -1383,7 +1326,7 @@ def test_croqui_controller_aprovar_e_rejeitar_betas_nao_revisados_por_score_em_l
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_lote_score")
-    setor = croqui.picos.add(nome="Pico 1").setores_ou_grupos.add().setor.conteudo
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_1"
     esc1 = setor.escaladas.add(uid="esc_1")
     esc1.via_esportiva.nome = "Via 1"
@@ -1456,8 +1399,8 @@ def test_croqui_controller_curadoria_endereca_caminho_direto_em_o1(qapp):
 
     from aresta_api.proto.generated import beta_pb2, croqui_pb2
 
-    croqui = croqui_pb2.Croqui(uid="croqui_grande_o1")
-    setor = croqui.picos.add(nome="Pico Grande").setores_ou_grupos.add().setor.conteudo
+    croqui = croqui_pb2.Croqui(uid="croqui_grande_o1", nome="Pico Grande")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_grande"
     for i in range(150):
         esc_i = setor.escaladas.add(uid=f"esc_{i}")
@@ -1494,8 +1437,7 @@ def test_croqui_controller_preservar_campos_compativeis_na_troca_de_oneof(qapp):
     from aresta_api.proto.generated import croqui_pb2
 
     croqui = croqui_pb2.Croqui(uid="croqui_oneof")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_oneof"
 
@@ -1560,3 +1502,758 @@ def test_croqui_controller_preservar_campos_compativeis_na_troca_de_oneof(qapp):
     assert esc.boulder.nome == "Meio Cubanos"
     assert not esc.boulder.HasField("dificuldade")
     assert list(esc.boulder.conquistadores) == ["Sobrescrito"]
+
+
+def test_croqui_controller_lote_curadoria_reutiliza_caminhos_em_o1_sem_reconstruir_indice(qapp):
+    """
+    Lote com dezenas de CuradoriaBetasEscalada e lotes repeated deve reutilizar caminho_res
+    em O(1), não disparar reconstrução de IndiceUidsModel e concluir em menos de 250ms.
+    """
+    import time
+
+    from aresta_api.proto.generated import beta_pb2, croqui_pb2
+
+    croqui = croqui_pb2.Croqui(uid="croqui_perf_lote", nome="Pico Grande")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_perf_lote"
+
+    operacoes: list[dict[str, object]] = []
+    for i in range(85):
+        esc = setor.escaladas.add(uid=f"esc_perf_{i:03d}")
+        esc.via_esportiva.nome = f"Via {i}"
+        cur = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid=f"esc_perf_{i:03d}")
+        for r in range(50):
+            cur.betas_rejeitados.add(
+                url=f"https://instagram.com/p/rej_{i}_{r}",
+                titulo=f"Rejeitado manual {r}",
+                fonte=beta_pb2.FonteMidia.INSTAGRAM,
+            )
+        cand = cur.betas_nao_scorados.add()
+        cand.midia.url = f"https://youtube.com/watch?v=vid_{i:03d}"
+        cand.midia.titulo = f"Via {i} Pico Grande"
+        cand.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+
+        promovido = beta_pb2.CandidatoMidiaBeta()
+        promovido.CopyFrom(cand)
+        promovido.resultado_llm.llm_confidence_score = 92
+        promovido.resultado_llm.llm_reasoning = "Correspondência exata"
+        operacoes.append(
+            {
+                "alvo": f"curadoria_betas.conteudo.escaladas.{i}",
+                "campos": {
+                    "betas_nao_scorados": [],
+                    "betas_nao_revisados": [promovido],
+                },
+            }
+        )
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+    emissoes_indice: list[bool] = []
+    model.indice_uids.indice_alterado.connect(lambda: emissoes_indice.append(True))
+
+    t0 = time.perf_counter()
+    controller.alterar_em_lote(operacoes, texto_macro="Pontuar Lote O(1)")
+    dt_ms = (time.perf_counter() - t0) * 1000.0
+
+    assert dt_ms < 250.0, f"Lote levou {dt_ms:.1f}ms (esperado < 250ms)"
+    assert len(emissoes_indice) == 0
+    assert undo_stack.count() == 1
+    assert len(croqui.curadoria_betas.conteudo.escaladas[0].betas_nao_scorados) == 0
+    assert len(croqui.curadoria_betas.conteudo.escaladas[84].betas_nao_revisados) == 1
+
+    undo_stack.undo()
+    assert len(croqui.curadoria_betas.conteudo.escaladas[0].betas_nao_scorados) == 1
+    assert len(croqui.curadoria_betas.conteudo.escaladas[84].betas_nao_revisados) == 0
+
+    # Também valida adicionar_multiplos_repeated e alterar_multiplos_repeated_items com objeto Message
+    controller.adicionar_multiplos_repeated(croqui, "creditos", 0, ["Autor A", "Autor B"])
+    controller.alterar_multiplos_repeated_items(
+        croqui,
+        "creditos",
+        [(0, "Autor A", "Autor A2"), (1, "Autor B", "Autor B2")],
+    )
+    assert list(croqui.creditos) == ["Autor A2", "Autor B2"]
+    assert len(emissoes_indice) == 0
+
+
+def test_croqui_controller_pontuar_betas_em_lote_preserva_snippets_ordena_e_falha_cedo(qapp):
+    """
+    Valida que pontuar_betas_em_lote promove candidatos de betas_nao_scorados para
+    betas_nao_revisados preservando snippets e metadados originais, mesclando em ordem
+    decrescente com itens existentes, revertendo em 1 undo e validando erros fail-fast.
+    """
+    import pytest
+
+    from aresta_api.proto.generated import beta_pb2, croqui_pb2
+
+    croqui = croqui_pb2.Croqui(uid="croqui_pontuar_lote", nome="Pedra Grande")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_pontuar"
+    esc1 = setor.escaladas.add(uid="esc_pont_1")
+    esc1.via_esportiva.nome = "Via Inanição"
+    esc2 = setor.escaladas.add(uid="esc_pont_2")
+    esc2.boulder.nome = "Via Sem Curadoria"
+
+    cur1 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_pont_1")
+    cand_a = cur1.betas_nao_scorados.add()
+    cand_a.midia.url = "https://www.youtube.com/watch?v=JZsMiVEl8YA&t=5s"
+    cand_a.midia.titulo = "Inanição Pedra Grande de Igarapé"
+    cand_a.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    cand_a.match_multiplas_fontes = True
+    cand_a.match_nome_no_snippet = True
+    cand_a.snippets.extend(["Cadena na via Inanição em Igarapé", "Snippet 2"])
+
+    cand_b = cur1.betas_nao_scorados.add()
+    cand_b.midia.url = "https://instagram.com/p/CandB"
+    cand_b.midia.titulo = "Menção ambígua"
+    cand_b.midia.fonte = beta_pb2.FonteMidia.INSTAGRAM
+    cand_b.snippets.append("Foto na base")
+
+    cand_restante = cur1.betas_nao_scorados.add()
+    cand_restante.midia.url = "https://tiktok.com/@user/video/999"
+    cand_restante.midia.titulo = "Não avaliado agora"
+    cand_restante.midia.fonte = beta_pb2.FonteMidia.TIKTOK
+
+    existente = cur1.betas_nao_revisados.add()
+    existente.midia.url = "https://blog.exemplo.com/antigo"
+    existente.midia.titulo = "Existente 80"
+    existente.midia.fonte = beta_pb2.FonteMidia.BLOG
+    existente.resultado_llm.llm_confidence_score = 80
+    existente.resultado_llm.llm_reasoning = "Antigo 80"
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # Erros fail-fast não devem mutar o modelo
+    with pytest.raises(ValueError, match="não vazia"):
+        controller.pontuar_betas_em_lote([])
+
+    with pytest.raises(KeyError, match="esc_inexistente"):
+        controller.pontuar_betas_em_lote(
+            [
+                {
+                    "escalada_uid": "esc_inexistente",
+                    "avaliacoes": [
+                        {
+                            "url": "https://youtube.com/watch?v=JZsMiVEl8YA",
+                            "llm_confidence_score": 90,
+                            "llm_reasoning": "Ok",
+                        }
+                    ],
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="não possui candidatos"):
+        controller.pontuar_betas_em_lote(
+            [
+                {
+                    "escalada_uid": "esc_pont_2",
+                    "avaliacoes": [
+                        {
+                            "url": "https://youtube.com/watch?v=abc",
+                            "llm_confidence_score": 90,
+                            "llm_reasoning": "Ok",
+                        }
+                    ],
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="não vazia"):
+        controller.pontuar_betas_em_lote([{"escalada_uid": "esc_pont_1", "avaliacoes": []}])
+
+    with pytest.raises(ValueError, match="não encontrado em betas_nao_scorados"):
+        controller.pontuar_betas_em_lote(
+            [
+                {
+                    "escalada_uid": "esc_pont_1",
+                    "avaliacoes": [
+                        {
+                            "url": "https://youtube.com/watch?v=DESCONHECIDO",
+                            "llm_confidence_score": 90,
+                            "llm_reasoning": "Ok",
+                        }
+                    ],
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="duplicada"):
+        controller.pontuar_betas_em_lote(
+            [
+                {
+                    "escalada_uid": "esc_pont_1",
+                    "avaliacoes": [
+                        {
+                            "url": "https://youtube.com/watch?v=JZsMiVEl8YA",
+                            "llm_confidence_score": 95,
+                            "llm_reasoning": "Ok",
+                        },
+                        {
+                            "url": "https://youtube.com/watch?v=JZsMiVEl8YA",
+                            "llm_confidence_score": 90,
+                            "llm_reasoning": "Dup",
+                        },
+                    ],
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="0 e 100"):
+        controller.pontuar_betas_em_lote(
+            [
+                {
+                    "escalada_uid": "esc_pont_1",
+                    "avaliacoes": [
+                        {
+                            "url": "https://youtube.com/watch?v=JZsMiVEl8YA",
+                            "llm_confidence_score": True,
+                            "llm_reasoning": "Booleano inválido",
+                        }
+                    ],
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="llm_reasoning"):
+        controller.pontuar_betas_em_lote(
+            [
+                {
+                    "escalada_uid": "esc_pont_1",
+                    "avaliacoes": [
+                        {
+                            "url": "https://youtube.com/watch?v=JZsMiVEl8YA",
+                            "llm_confidence_score": 95,
+                            "llm_reasoning": "   ",
+                        }
+                    ],
+                }
+            ]
+        )
+
+    assert undo_stack.count() == 0
+
+    # Execução válida cobrindo as 3 faixas canônicas (>= 80 auto-aprova, 30..79 revisão humana, < 30 auto-rejeita)
+    cand_c = cur1.betas_nao_scorados.add()
+    cand_c.midia.url = "https://pt.scribd.com/document/999/Guia"
+    cand_c.midia.titulo = "PDF Scribd Ruído"
+    cand_c.midia.fonte = beta_pb2.FonteMidia.OUTRO_UGC
+
+    cand_dup_aprov = cur1.betas_nao_scorados.add()
+    cand_dup_aprov.midia.url = "https://youtube.com/watch?v=JaAprovado1"
+    cand_dup_aprov.midia.titulo = "Já aprovado antes"
+    cand_dup_aprov.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    esc1.betas.add(
+        url="https://youtube.com/shorts/JaAprovado1",
+        titulo="Já aprovado antes",
+        fonte=beta_pb2.FonteMidia.YOUTUBE,
+    )
+
+    cand_dup_rej = cur1.betas_nao_scorados.add()
+    cand_dup_rej.midia.url = "https://pt.scribd.com/document/888/JaRejeitado"
+    cand_dup_rej.midia.titulo = "PDF já rejeitado antes"
+    cand_dup_rej.midia.fonte = beta_pb2.FonteMidia.OUTRO_UGC
+    cur1.betas_rejeitados.add(
+        url="https://pt.scribd.com/document/888/JaRejeitado",
+        titulo="Já rejeitado antes",
+        fonte=beta_pb2.FonteMidia.OUTRO_UGC,
+    )
+
+    resumo = controller.pontuar_betas_em_lote(
+        [
+            {
+                "escalada_uid": "esc_pont_1",
+                "avaliacoes": [
+                    {
+                        "url": "https://instagram.com/p/CandB",
+                        "llm_confidence_score": 60,
+                        "llm_reasoning": "Apenas foto na base (faixa amarela).",
+                    },
+                    {
+                        "url": "https://youtube.com/watch?v=JZsMiVEl8YA",
+                        "llm_confidence_score": 98,
+                        "llm_reasoning": "Vídeo exato da via Inanição em Igarapé.",
+                    },
+                    {
+                        "url": "https://youtube.com/watch?v=JaAprovado1",
+                        "llm_confidence_score": 80,
+                        "llm_reasoning": "Mesmo vídeo já aprovado (deduplicado).",
+                    },
+                    {
+                        "url": "https://pt.scribd.com/document/999/Guia",
+                        "llm_confidence_score": 20,
+                        "llm_reasoning": "Apenas PDF no Scribd.",
+                    },
+                    {
+                        "url": "https://pt.scribd.com/document/888/JaRejeitado",
+                        "llm_confidence_score": 10,
+                        "llm_reasoning": "PDF duplicado já rejeitado.",
+                    },
+                ],
+            }
+        ],
+        context_path="mcp_contexto_teste",
+    )
+    assert resumo == {
+        "escaladas_atualizadas": 1,
+        "candidatos_pontuados": 5,
+        "aprovados_automaticamente": 2,
+        "enviados_revisao_humana": 1,
+        "rejeitados_automaticamente": 2,
+    }
+    assert undo_stack.count() == 1
+    assert [c.midia.url for c in cur1.betas_nao_scorados] == ["https://tiktok.com/@user/video/999"]
+    # >= 80 foi aprovado direto em Escalada.betas (deduplicando shorts == watch?v=)
+    assert [b.url for b in esc1.betas] == [
+        "https://youtube.com/shorts/JaAprovado1",
+        "https://www.youtube.com/watch?v=JZsMiVEl8YA&t=5s",
+    ]
+    # 30..79 foi para betas_nao_revisados mesclado e ordenado decrescente preservando snippets
+    assert [c.resultado_llm.llm_confidence_score for c in cur1.betas_nao_revisados] == [80, 60]
+    amarelo = cur1.betas_nao_revisados[1]
+    assert list(amarelo.snippets) == ["Foto na base"]
+    assert amarelo.resultado_llm.llm_reasoning == "Apenas foto na base (faixa amarela)."
+    # < 30 foi rejeitado direto para betas_rejeitados (sem duplicar existente)
+    assert len(cur1.betas_rejeitados) == 2
+    assert "https://pt.scribd.com/document/999/Guia" in [r.url for r in cur1.betas_rejeitados]
+
+    # 1 Undo reverte tudo atomicamente (betas aprovados, não scorados, não revisados e rejeitados)
+    undo_stack.undo()
+    assert len(esc1.betas) == 1
+    assert len(cur1.betas_nao_scorados) == 6
+    assert len(cur1.betas_nao_revisados) == 1
+    assert len(cur1.betas_rejeitados) == 1
+    assert cur1.betas_nao_revisados[0].midia.url == "https://blog.exemplo.com/antigo"
+
+    # Testa fronteiras exatas 30 (amarelo) e 29 (vermelho)
+    resumo_fronteiras = controller.pontuar_betas_em_lote(
+        [
+            {
+                "escalada_uid": "esc_pont_1",
+                "avaliacoes": [
+                    {
+                        "url": "https://instagram.com/p/CandB",
+                        "llm_confidence_score": 30,
+                        "llm_reasoning": "Fronteira inferior do amarelo.",
+                    },
+                    {
+                        "url": "https://pt.scribd.com/document/999/Guia",
+                        "llm_confidence_score": 29,
+                        "llm_reasoning": "Fronteira superior do vermelho.",
+                    },
+                ],
+            }
+        ]
+    )
+    assert resumo_fronteiras["enviados_revisao_humana"] == 1
+    assert resumo_fronteiras["rejeitados_automaticamente"] == 1
+    assert resumo_fronteiras["aprovados_automaticamente"] == 0
+    assert any(c.midia.url == "https://instagram.com/p/CandB" for c in cur1.betas_nao_revisados)
+    assert any(r.url == "https://pt.scribd.com/document/999/Guia" for r in cur1.betas_rejeitados)
+
+
+def test_adicionar_betas_para_revisao_e_remover_por_url_com_undo_redo_e_resgate(qapp):
+    """
+    Valida CroquiController.adicionar_betas_para_revisao e remover_betas_por_url cobrindo:
+    - Adição sem score (betas_nao_scorados) e com score (betas_nao_revisados ordenado)
+    - Inferência automática de FonteMidia e aceitação de fonte explícita
+    - Resgate incondicional de betas_rejeitados preservando metadados
+    - Preservação de item já aprovado em Escalada.betas sem duplicar (inclusive /shorts/ vs /watch?v=)
+    - Atualização/promoção de item já pendente sem duplicar
+    - Remoção por URL de aprovados/pendentes com bloqueio ou exclusão definitiva
+    - Reversibilidade integral via Undo/Redo e validações fail-fast
+    """
+    from aresta_api.proto.generated import beta_pb2, croqui_pb2
+
+    croqui = croqui_pb2.Croqui(uid="croqui_cur_mcp", id="br_mg_teste", nome="Pico Teste")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_cur_1"
+    esc = setor.escaladas.add(uid="esc_cur_1")
+    esc.via_esportiva.nome = "Via Clássica"
+    esc.betas.add(
+        url="https://youtube.com/watch?v=ja_aprovada",
+        titulo="Já Aprovada",
+        fonte=beta_pb2.FonteMidia.YOUTUBE,
+    )
+
+    cur = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_cur_1")
+    cur.betas_rejeitados.add(
+        url="https://youtube.com/watch?v=rejeitada_manual",
+        titulo="Rejeitada Manual",
+        fonte=beta_pb2.FonteMidia.YOUTUBE,
+    )
+    cur.betas_rejeitados.add(
+        url="https://instagram.com/reel/CreelAuto1",
+        titulo="Reel Rejeitado",
+        fonte=beta_pb2.FonteMidia.INSTAGRAM,
+    )
+    cand_nr_ex = cur.betas_nao_revisados.add()
+    cand_nr_ex.midia.url = "https://blog.com/post-existente"
+    cand_nr_ex.midia.titulo = "Post Existente"
+    cand_nr_ex.midia.fonte = beta_pb2.FonteMidia.BLOG
+    cand_nr_ex.resultado_llm.llm_confidence_score = 70
+    cand_nr_ex.resultado_llm.llm_reasoning = "Menção razoável."
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # 1. Lote de adições variado (sem score, com score, resgate de rejeitados, /shorts/ já aprovada, atualização)
+    res_add = controller.adicionar_betas_para_revisao(
+        [
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://youtu.be/novo_sem_score?si=tracking",
+                "titulo": "Vídeo Sem Score",
+                "snippets": ["Trecho 1"],
+            },
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://youtube.com/watch?v=rejeitada_manual",
+                "llm_confidence_score": 92,
+                "llm_reasoning": "Beta real resgatado manualmente.",
+            },
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://instagram.com/reels/CreelAuto1/",
+            },
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://youtube.com/shorts/ja_aprovada",
+                "titulo": "Tentativa Duplicada Shorts",
+            },
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://instagram.com/escalador_generico",
+                "titulo": "Perfil Escalador",
+                "fonte": "INSTAGRAM",
+                "llm_confidence_score": 55,
+                "llm_reasoning": "Perfil do conquistador.",
+            },
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://blog.com/post-existente",
+                "snippets": ["Trecho extra"],
+            },
+        ]
+    )
+    assert res_add == {
+        "adicionados_nao_revisados": 2,
+        "adicionados_nao_scorados": 2,
+        "resgatados_de_rejeitados": 2,
+        "ja_aprovados": 1,
+    }
+    assert undo_stack.count() == 1
+    assert len(cur.betas_rejeitados) == 0
+    assert [c.midia.url for c in cur.betas_nao_scorados] == [
+        "https://youtube.com/watch?v=novo_sem_score",
+        "https://instagram.com/reel/CreelAuto1",
+    ]
+    assert cur.betas_nao_scorados[1].midia.titulo == "Reel Rejeitado"
+    assert [
+        (c.midia.url, c.resultado_llm.llm_confidence_score) for c in cur.betas_nao_revisados
+    ] == [
+        ("https://youtube.com/watch?v=rejeitada_manual", 92),
+        ("https://blog.com/post-existente", 70),
+        ("https://instagram.com/escalador_generico", 55),
+    ]
+    assert cur.betas_nao_revisados[0].midia.titulo == "Rejeitada Manual"
+    assert list(cur.betas_nao_revisados[1].snippets) == ["Trecho extra"]
+
+    # 2. Promover item existente em betas_nao_scorados com score via adicionar_betas_para_revisao
+    res_prom = controller.adicionar_betas_para_revisao(
+        [
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://youtube.com/watch?v=novo_sem_score",
+                "snippets": ["Trecho 2"],
+                "llm_confidence_score": 88,
+                "llm_reasoning": "Mostra a via inteira.",
+            }
+        ]
+    )
+    assert res_prom["adicionados_nao_revisados"] == 1
+    assert [c.midia.url for c in cur.betas_nao_scorados] == [
+        "https://instagram.com/reel/CreelAuto1"
+    ]
+    promovido = next(
+        c
+        for c in cur.betas_nao_revisados
+        if c.midia.url == "https://youtube.com/watch?v=novo_sem_score"
+    )
+    assert list(promovido.snippets) == ["Trecho 1", "Trecho 2"]
+    assert promovido.resultado_llm.llm_confidence_score == 88
+
+    # 3. Remover beta aprovado (com bloqueio padrão -> betas_rejeitados) e beta pendente (sem bloqueio)
+    res_rem = controller.remover_betas_por_url(
+        [
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://youtube.com/watch?v=ja_aprovada",
+            },
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://instagram.com/reel/CreelAuto1",
+                "bloquear_futura_coleta": False,
+            },
+        ]
+    )
+    assert res_rem == {
+        "removidos_de_aprovados": 1,
+        "removidos_de_pendentes": 1,
+        "movidos_para_rejeitados": 1,
+    }
+    assert len(esc.betas) == 0
+    assert len(cur.betas_nao_scorados) == 0
+    assert [m.url for m in cur.betas_rejeitados] == ["https://youtube.com/watch?v=ja_aprovada"]
+
+    # 4. Remover definitivamente um item que está em betas_rejeitados (bloquear_futura_coleta=False)
+    res_rem_rej = controller.remover_betas_por_url(
+        [
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://youtube.com/watch?v=ja_aprovada",
+                "bloquear_futura_coleta": False,
+            }
+        ]
+    )
+    assert res_rem_rej["movidos_para_rejeitados"] == 0
+    assert len(cur.betas_rejeitados) == 0
+
+    # 5. Undo / Redo integral até o estado inicial
+    while undo_stack.canUndo():
+        undo_stack.undo()
+    assert len(esc.betas) == 1
+    assert len(cur.betas_rejeitados) == 2
+    assert len(cur.betas_nao_scorados) == 0
+    assert len(cur.betas_nao_revisados) == 1
+
+    while undo_stack.canRedo():
+        undo_stack.redo()
+    assert len(esc.betas) == 0
+    assert len(cur.betas_rejeitados) == 0
+
+    # 6. Apenas itens já aprovados não empilha macro vazio no histórico
+    qtd_hist = undo_stack.count()
+    res_noop = controller.adicionar_betas_para_revisao(
+        [
+            {
+                "escalada_uid": "esc_cur_1",
+                "url": "https://youtube.com/watch?v=inexistente",
+                "fonte": beta_pb2.FonteMidia.YOUTUBE,
+            }
+        ]
+    )
+    assert res_noop["adicionados_nao_scorados"] == 1
+    assert undo_stack.count() == qtd_hist + 1
+
+    # Escalar nova adição em nova via que ainda não tinha entrada em curadoria_betas e já aprovada -> no-op
+    esc2 = setor.escaladas.add(uid="esc_cur_2")
+    esc2.betas.add(url="https://youtube.com/watch?v=so_aprovada", fonte=beta_pb2.FonteMidia.YOUTUBE)
+    idx_antes_noop = undo_stack.count()
+    assert controller.adicionar_betas_para_revisao(
+        [{"escalada_uid": "esc_cur_2", "url": "https://youtube.com/watch?v=so_aprovada"}]
+    ) == {
+        "adicionados_nao_revisados": 0,
+        "adicionados_nao_scorados": 0,
+        "resgatados_de_rejeitados": 0,
+        "ja_aprovados": 1,
+    }
+    assert undo_stack.count() == idx_antes_noop
+
+
+def test_adicionar_e_remover_betas_validacoes_fail_fast(qapp):
+    """Garante rejeição fail-fast antes de mutar o modelo em parâmetros inválidos."""
+    import pytest
+
+    from aresta_api.proto.generated import croqui_pb2
+
+    croqui = croqui_pb2.Croqui(uid="croqui_ff", id="br_mg_ff", nome="FF")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_ff"
+    esc_ff = setor.escaladas.add(uid="esc_ff")
+    esc_ff.via_esportiva.nome = "Via FF"
+    esc_ff.betas.add(url="https://youtube.com/watch?v=existente_ff")
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    with pytest.raises(ValueError, match="lista não vazia"):
+        controller.adicionar_betas_para_revisao([])
+
+    with pytest.raises(ValueError, match="URL inválida"):
+        controller.adicionar_betas_para_revisao([{"escalada_uid": "esc_ff", "url": "sem_dominio"}])
+
+    with pytest.raises(ValueError, match="duplicada"):
+        controller.adicionar_betas_para_revisao(
+            [
+                {"escalada_uid": "esc_ff", "url": "https://youtube.com/watch?v=abc"},
+                {"escalada_uid": "esc_ff", "url": "https://youtu.be/abc"},
+            ]
+        )
+
+    with pytest.raises(ValueError, match="Fonte"):
+        controller.adicionar_betas_para_revisao(
+            [
+                {
+                    "escalada_uid": "esc_ff",
+                    "url": "https://youtube.com/watch?v=abc",
+                    "fonte": "INVALIDA",
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="Não foi possível inferir"):
+        controller.adicionar_betas_para_revisao(
+            [{"escalada_uid": "esc_ff", "url": "https://instagram.com/apenas_perfil"}]
+        )
+
+    with pytest.raises(ValueError, match="snippets"):
+        controller.adicionar_betas_para_revisao(
+            [
+                {
+                    "escalada_uid": "esc_ff",
+                    "url": "https://youtube.com/watch?v=abc",
+                    "snippets": "texto_solto",
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="llm_confidence_score"):
+        controller.adicionar_betas_para_revisao(
+            [
+                {
+                    "escalada_uid": "esc_ff",
+                    "url": "https://youtube.com/watch?v=abc",
+                    "llm_confidence_score": 85,
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="llm_confidence_score"):
+        controller.adicionar_betas_para_revisao(
+            [
+                {
+                    "escalada_uid": "esc_ff",
+                    "url": "https://youtube.com/watch?v=abc",
+                    "llm_confidence_score": 150,
+                    "llm_reasoning": "Inválido",
+                }
+            ]
+        )
+
+    with pytest.raises(ValueError, match="lista não vazia"):
+        controller.remover_betas_por_url([])
+
+    with pytest.raises(ValueError, match="URL inválida"):
+        controller.remover_betas_por_url([{"escalada_uid": "esc_ff", "url": ""}])
+
+    with pytest.raises(ValueError, match="duplicada"):
+        controller.remover_betas_por_url(
+            [
+                {"escalada_uid": "esc_ff", "url": "https://youtube.com/watch?v=existente_ff"},
+                {"escalada_uid": "esc_ff", "url": "https://youtu.be/existente_ff"},
+            ]
+        )
+
+    with pytest.raises(ValueError, match="não encontrada"):
+        controller.remover_betas_por_url(
+            [{"escalada_uid": "esc_ff", "url": "https://youtube.com/watch?v=nao_existe"}]
+        )
+
+    assert undo_stack.count() == 0
+    assert len(esc_ff.betas) == 1
+
+
+def test_croqui_controller_lote_por_score_respeita_alvos_filtrados_com_undo_redo(qapp):
+    """Garante que aprovar/rejeitar em lote por score restringe a mutação a alvos_filtrados quando informado."""
+    from aresta_api.proto.generated import beta_pb2, croqui_pb2
+
+    croqui = croqui_pb2.Croqui(uid="croqui_lote_filtrado")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "setor_1"
+    esc1 = setor.escaladas.add(uid="esc_1")
+    esc1.via_esportiva.nome = "Via 1"
+    esc2 = setor.escaladas.add(uid="esc_2")
+    esc2.via_esportiva.nome = "Via 2"
+
+    cur1 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_1")
+    for score, url in [
+        (95, "https://yt.com/ignorado_95"),
+        (85, "https://yt.com/alvo_85"),
+        (40, "https://yt.com/ignorado_40"),
+        (30, "https://yt.com/alvo_30"),
+    ]:
+        cand = cur1.betas_nao_revisados.add()
+        cand.midia.url = url
+        cand.midia.titulo = url
+        cand.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+        cand.resultado_llm.llm_confidence_score = score
+
+    cur2 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_2")
+    for score, url in [
+        (90, "https://ig.com/ignorado_90"),
+        (25, "https://ig.com/alvo_25"),
+    ]:
+        cand = cur2.betas_nao_revisados.add()
+        cand.midia.url = url
+        cand.midia.titulo = url
+        cand.midia.fonte = beta_pb2.FonteMidia.INSTAGRAM
+        cand.resultado_llm.llm_confidence_score = score
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # Conjunto vazio não altera nada nem empilha comando
+    assert controller.aprovar_betas_nao_revisados_por_score(80, alvos_filtrados=set()) == 0
+    assert controller.rejeitar_betas_nao_revisados_por_score(80, alvos_filtrados=set()) == 0
+    assert undo_stack.count() == 0
+
+    # 1. Aprova apenas ("esc_1", 1) -> alvo_85, preservando ignorado_95 e ignorado_90
+    aprovados = controller.aprovar_betas_nao_revisados_por_score(
+        80,
+        alvos_filtrados={("esc_1", 1)},
+    )
+    assert aprovados == 1
+    assert undo_stack.count() == 1
+    assert [b.url for b in esc1.betas] == ["https://yt.com/alvo_85"]
+    assert [c.midia.url for c in cur1.betas_nao_revisados] == [
+        "https://yt.com/ignorado_95",
+        "https://yt.com/ignorado_40",
+        "https://yt.com/alvo_30",
+    ]
+    assert len(esc2.betas) == 0
+
+    # 2. Rejeita apenas ("esc_1", 2) -> alvo_30 e ("esc_2", 1) -> alvo_25, preservando ignorado_40
+    rejeitados = controller.rejeitar_betas_nao_revisados_por_score(
+        80,
+        alvos_filtrados={("esc_1", 2), ("esc_2", 1)},
+    )
+    assert rejeitados == 2
+    assert undo_stack.count() == 2
+    assert [c.midia.url for c in cur1.betas_nao_revisados] == [
+        "https://yt.com/ignorado_95",
+        "https://yt.com/ignorado_40",
+    ]
+    assert [r.url for r in cur1.betas_rejeitados] == ["https://yt.com/alvo_30"]
+    assert [c.midia.url for c in cur2.betas_nao_revisados] == ["https://ig.com/ignorado_90"]
+    assert [r.url for r in cur2.betas_rejeitados] == ["https://ig.com/alvo_25"]
+
+    # Undo/Redo atômico de ambas as operações filtradas
+    undo_stack.undo()
+    assert len(cur1.betas_rejeitados) == 0
+    assert len(cur2.betas_rejeitados) == 0
+    assert len(cur1.betas_nao_revisados) == 3
+    undo_stack.undo()
+    assert len(esc1.betas) == 0
+    assert len(cur1.betas_nao_revisados) == 4
+    undo_stack.redo()
+    undo_stack.redo()
+    assert [b.url for b in esc1.betas] == ["https://yt.com/alvo_85"]
+    assert [r.url for r in cur1.betas_rejeitados] == ["https://yt.com/alvo_30"]

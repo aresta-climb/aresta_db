@@ -280,51 +280,50 @@ def registrar_ferramentas_visao(
         croqui_proto = _desembrulhar_proto(model.obter_croqui_readonly())
 
         escaladas_lista: list[dict[str, Any]] = []
-        for pico in croqui_proto.picos:
-            mapas_pico = list(pico.mapas_gerais.conteudo.mapas)
-            for sg in pico.setores_ou_grupos:
-                eh_grupo = sg.HasField("grupo")
-                setores_sg = (
-                    [arq_s.conteudo for arq_s in sg.grupo.conteudo.setores]
-                    if eh_grupo
-                    else [sg.setor.conteudo]
+        mapas_croqui = list(croqui_proto.mapas_gerais.conteudo.mapas)
+        for sg in croqui_proto.setores_ou_grupos:
+            eh_grupo = sg.HasField("grupo")
+            setores_sg = (
+                [arq_s.conteudo for arq_s in sg.grupo.conteudo.setores]
+                if eh_grupo
+                else [sg.setor.conteudo]
+            )
+            mapas_grupo = list(sg.grupo.conteudo.mapas) if eh_grupo else []
+            for setor in setores_sg:
+                if setor_filtrado is not None and setor is not setor_filtrado:
+                    continue
+                refs_por_uid = _coletar_referencias_por_alvo(
+                    [*mapas_croqui, *mapas_grupo, *setor.mapas]
                 )
-                mapas_grupo = list(sg.grupo.conteudo.mapas) if eh_grupo else []
-                for setor in setores_sg:
-                    if setor_filtrado is not None and setor is not setor_filtrado:
+                for idx_esc, esc in enumerate(setor.escaladas):
+                    tipo_esc = str(esc.WhichOneof("tipo") or "")
+                    sub = getattr(esc, tipo_esc)
+                    nome_via = str(getattr(sub, "nome", "") or "")
+                    if filtro_nome and filtro_nome not in nome_via.lower():
                         continue
-                    refs_por_uid = _coletar_referencias_por_alvo(
-                        [*mapas_pico, *mapas_grupo, *setor.mapas]
+                    campo_dif = sub.DESCRIPTOR.fields_by_name.get("dificuldade")
+                    val_dif = int(getattr(sub, "dificuldade", 0) or 0)
+                    nome_dif = (
+                        campo_dif.enum_type.values_by_number[val_dif].name
+                        if campo_dif is not None and val_dif
+                        else ""
                     )
-                    for idx_esc, esc in enumerate(setor.escaladas):
-                        tipo_esc = str(esc.WhichOneof("tipo") or "")
-                        sub = getattr(esc, tipo_esc)
-                        nome_via = str(getattr(sub, "nome", "") or "")
-                        if filtro_nome and filtro_nome not in nome_via.lower():
-                            continue
-                        campo_dif = sub.DESCRIPTOR.fields_by_name.get("dificuldade")
-                        val_dif = int(getattr(sub, "dificuldade", 0) or 0)
-                        nome_dif = (
-                            campo_dif.enum_type.values_by_number[val_dif].name
-                            if campo_dif is not None and val_dif
-                            else ""
-                        )
-                        rotulos_mapa, pontos_uids = refs_por_uid.get(str(esc.uid), ([], []))
-                        escaladas_lista.append(
-                            {
-                                "uid": str(esc.uid),
-                                "indice_no_setor": idx_esc,
-                                "setor_uid": str(setor.uid),
-                                "setor_nome": str(setor.nome),
-                                "rotulos_mapa": rotulos_mapa,
-                                "pontos_uids": pontos_uids,
-                                "tipo": tipo_esc,
-                                "nome": nome_via,
-                                "dificuldade": nome_dif,
-                                "data_abertura": str(getattr(sub, "data_abertura", "") or ""),
-                                "conquistadores": list(getattr(sub, "conquistadores", [])),
-                            }
-                        )
+                    rotulos_mapa, pontos_uids = refs_por_uid.get(str(esc.uid), ([], []))
+                    escaladas_lista.append(
+                        {
+                            "uid": str(esc.uid),
+                            "indice_no_setor": idx_esc,
+                            "setor_uid": str(setor.uid),
+                            "setor_nome": str(setor.nome),
+                            "rotulos_mapa": rotulos_mapa,
+                            "pontos_uids": pontos_uids,
+                            "tipo": tipo_esc,
+                            "nome": nome_via,
+                            "dificuldade": nome_dif,
+                            "data_abertura": str(getattr(sub, "data_abertura", "") or ""),
+                            "conquistadores": list(getattr(sub, "conquistadores", [])),
+                        }
+                    )
         return {
             "total_escaladas": len(escaladas_lista),
             "escaladas": escaladas_lista,

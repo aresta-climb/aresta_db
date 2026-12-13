@@ -12,9 +12,9 @@ from aresta_api.proto.generated.croqui_pb2 import (
     Boulder,
     Coordenada,
     Croqui,
+    Mapa,
     Patrocinador,
-    Pico,
-    Trilha,
+    TrechoNavegacao,
 )
 from editor.commands.comandos_protobuf import (
     CmdAdicionarRepeated,
@@ -45,8 +45,7 @@ from editor.models.readonly_proxy import ReadOnlyProxy
 def test_cmd_alterar_campo_primitivo_e_renomeacao_com_merge():
     """Valida alteração de primitivos, renomeação com sincronização de UID e mergeWith."""
     croqui = Croqui(nome="Croqui Original")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_001"
     setor.nome = "Setor Antigo"
@@ -91,31 +90,31 @@ def test_cmd_alterar_campo_primitivo_e_renomeacao_com_merge():
     # 3. Teste de mergeWith com session_id
     cmd_merge1 = CmdAlterarCampo(
         model=model,
-        alvo=pico,
-        campo_nome="descricao",
+        alvo=croqui,
+        campo_nome="resumo",
         valor_novo="A",
         pode_mesclar=True,
         session_id="sess_123",
     )
     cmd_merge1.executar_redo()
-    assert pico.descricao == "A"
+    assert croqui.resumo == "A"
 
     cmd_merge2 = CmdAlterarCampo(
         model=model,
-        alvo=pico,
-        campo_nome="descricao",
+        alvo=croqui,
+        campo_nome="resumo",
         valor_novo="AB",
         pode_mesclar=True,
         session_id="sess_123",
     )
     assert cmd_merge1.mergeWith(cmd_merge2) is True
-    assert pico.descricao == "AB"
+    assert croqui.resumo == "AB"
 
     # Incompatibilidades de merge
     cmd_incompativel_session = CmdAlterarCampo(
         model=model,
-        alvo=pico,
-        campo_nome="descricao",
+        alvo=croqui,
+        campo_nome="resumo",
         valor_novo="ABC",
         pode_mesclar=True,
         session_id="sess_outra",
@@ -124,7 +123,7 @@ def test_cmd_alterar_campo_primitivo_e_renomeacao_com_merge():
 
     cmd_incompativel_campo = CmdAlterarCampo(
         model=model,
-        alvo=pico,
+        alvo=croqui,
         campo_nome="nome",
         valor_novo="Outro",
         pode_mesclar=True,
@@ -134,14 +133,13 @@ def test_cmd_alterar_campo_primitivo_e_renomeacao_com_merge():
 
     # Undo deve reverter para o estado anterior a toda a sessão
     cmd_merge1.undo()
-    assert pico.descricao == ""
+    assert croqui.resumo == ""
 
 
 def test_cmd_alterar_campo_tipos_primitivos_e_nulos():
     """Valida alteração de primitivos opcionais/nulos (strings vazias, booleanos tri-state, inteiros)."""
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Estacionamento"
     setor.sinal_de_celular = True
@@ -181,11 +179,10 @@ def test_cmd_alterar_campo_repeated_item_indexado():
     croqui = Croqui()
     croqui.creditos.extend(["Credito 1", "Credito 2"])
 
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_rep_001"
-    setor.trilhas.add(nome="Trilha A", tempo_aproximacao="15min")
+    setor.mapas.add(caminho_imagem_mapa="mapa_a.webp", largura_mapa=100)
 
     model = CroquiModel(croqui)
 
@@ -203,29 +200,28 @@ def test_cmd_alterar_campo_repeated_item_indexado():
     cmd_prim.undo()
     assert croqui.creditos[0] == "Credito 1"
 
-    # 2. Item composto em repeated ("trilhas.0")
-    nova_trilha = Trilha(nome="Trilha B", tempo_aproximacao="25min")
+    # 2. Item composto em repeated ("mapas.0")
+    novo_mapa = Mapa(caminho_imagem_mapa="mapa_b.webp", largura_mapa=250)
     cmd_comp = CmdAlterarCampo(
         model=model,
         alvo="set_rep_001",
-        campo_nome="trilhas.0",
-        valor_novo=nova_trilha,
+        campo_nome="mapas.0",
+        valor_novo=novo_mapa,
     )
-    assert cmd_comp.valor_antigo.nome == "Trilha A"
+    assert cmd_comp.valor_antigo.caminho_imagem_mapa == "mapa_a.webp"
     cmd_comp.executar_redo()
-    assert setor.trilhas[0].nome == "Trilha B"
-    assert setor.trilhas[0].tempo_aproximacao == "25min"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_b.webp"
+    assert setor.mapas[0].largura_mapa == 250
 
     cmd_comp.undo()
-    assert setor.trilhas[0].nome == "Trilha A"
-    assert setor.trilhas[0].tempo_aproximacao == "15min"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_a.webp"
+    assert setor.mapas[0].largura_mapa == 100
 
 
 def test_cmd_alterar_campo_oneof_e_submensagem():
     """Valida alteração e reversão de oneofs e submensagens singulares."""
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_oneof_001"
     esc = setor.escaladas.add(uid="esc_oneof_001")
@@ -249,42 +245,41 @@ def test_cmd_alterar_campo_oneof_e_submensagem():
     assert esc.WhichOneof("tipo") == "via_esportiva"
     assert esc.via_esportiva.nome == "Via Teste"
 
-    # 2. Submensagem singular (Coordenada em Pico)
+    # 2. Submensagem singular (Coordenada em Croqui)
     coord = Coordenada(latitude=-200000000, longitude=-440000000)
     cmd_sub = CmdAlterarCampo(
         model=model,
-        alvo=pico,
+        alvo=croqui,
         campo_nome="localizacao",
         valor_novo=coord,
     )
     assert cmd_sub.valor_antigo is None
     cmd_sub.executar_redo()
-    assert pico.HasField("localizacao")
-    assert pico.localizacao.latitude == -200000000
+    assert croqui.HasField("localizacao")
+    assert croqui.localizacao.latitude == -200000000
 
     cmd_sub.undo()
-    assert not pico.HasField("localizacao")
+    assert not croqui.HasField("localizacao")
 
     # 3. Limpeza de submensagem singular para None
     cmd_sub.executar_redo()
-    assert pico.HasField("localizacao")
+    assert croqui.HasField("localizacao")
     cmd_sub_limpa = CmdAlterarCampo(
         model=model,
-        alvo=pico,
+        alvo=croqui,
         campo_nome="localizacao",
         valor_novo=None,
     )
     cmd_sub_limpa.executar_redo()
-    assert not pico.HasField("localizacao")
+    assert not croqui.HasField("localizacao")
     cmd_sub_limpa.undo()
-    assert pico.HasField("localizacao")
+    assert croqui.HasField("localizacao")
 
 
 def test_cmd_alterar_campo_serializacao_deserializacao():
     """Valida serialização e deserialização para o diário de CmdAlterarCampo."""
     croqui = Croqui(nome="Croqui Serializar")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_ser_001"
     setor.nome = "Setor Original"
@@ -478,34 +473,33 @@ def test_cmd_adicionar_remover_repeated_primitives():
 def test_cmd_adicionar_remover_repeated_composite():
     """Valida adição e remoção em campos repeated compostos."""
     croqui = Croqui()
-    pico = Pico(nome="Pico Falso")
+    patrocinador = Patrocinador(nome="Patrocinador Falso")
     model = CroquiModel(croqui)
 
-    cmd_add = CmdAdicionarRepeated(model, croqui, "picos", 0, pico)
+    cmd_add = CmdAdicionarRepeated(model, croqui, "patrocinadores", 0, patrocinador)
     cmd_add.redo()
-    assert len(croqui.picos) == 1
-    assert croqui.picos[0].nome == "Pico Falso"
+    assert len(croqui.patrocinadores) == 1
+    assert croqui.patrocinadores[0].nome == "Patrocinador Falso"
 
     cmd_add.undo()
-    assert len(croqui.picos) == 0
+    assert len(croqui.patrocinadores) == 0
 
     # recoloca para poder testar remoção
     cmd_add.redo()
 
-    cmd_rem = CmdRemoverRepeated(model, croqui, "picos", 0, croqui.picos[0])
+    cmd_rem = CmdRemoverRepeated(model, croqui, "patrocinadores", 0, croqui.patrocinadores[0])
     cmd_rem.redo()
-    assert len(croqui.picos) == 0
+    assert len(croqui.patrocinadores) == 0
 
     cmd_rem.undo()
-    assert len(croqui.picos) == 1
-    assert croqui.picos[0].nome == "Pico Falso"
+    assert len(croqui.patrocinadores) == 1
+    assert croqui.patrocinadores[0].nome == "Patrocinador Falso"
 
 
 def test_cmd_remover_repeated_limpa_imagens_orfas_da_ram_e_restaura_no_undo():
     """Garante que ao remover uma subárvore com imagens na memória, elas são limpas e restauradas no undo."""
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Fugitivos"
     mapa = setor.mapas.add()
@@ -531,8 +525,7 @@ def test_cmd_remover_repeated_limpa_imagens_orfas_da_ram_e_restaura_no_undo():
 def test_cmd_remover_repeated_preserva_imagem_compartilhada_em_ram():
     """Garante que imagem compartilhada por mais de uma mensagem não seja removida da RAM."""
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     mapa1 = setor.mapas.add()
     mapa1.caminho_imagem_mapa = "imagens/compartilhada.webp"
@@ -553,8 +546,7 @@ def test_cmd_remover_repeated_preserva_imagem_compartilhada_em_ram():
 def test_cmd_remover_repeated_serializacao_com_imagens_em_ram():
     """Valida serialização e deserialização com imagens de RAM em CmdRemoverRepeated."""
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     mapa = setor.mapas.add()
     mapa.caminho_imagem_mapa = "imagens/mapa.webp"
@@ -591,8 +583,7 @@ def test_cmd_mover_repeated():
 def test_cmd_repeated_com_alvo_str_e_uid():
     """Valida CmdAdicionarRepeated, CmdRemoverRepeated e CmdMoverRepeated com alvos por UID string."""
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_rep_uid"
     setor.nome = "Setor Repeated"
@@ -600,102 +591,101 @@ def test_cmd_repeated_com_alvo_str_e_uid():
     model = CroquiModel(croqui)
 
     # 1. CmdAdicionarRepeated com alvo UID string
-    t1 = Trilha(nome="Trilha 1", tempo_aproximacao="10min")
+    m1 = Mapa(caminho_imagem_mapa="mapa_1.webp", largura_mapa=100)
     cmd_add = CmdAdicionarRepeated(
         model=model,
         alvo="set_rep_uid",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
-        valor=t1,
+        valor=m1,
     )
     cmd_add.executar_redo()
-    assert len(setor.trilhas) == 1
-    assert setor.trilhas[0].nome == "Trilha 1"
+    assert len(setor.mapas) == 1
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_1.webp"
 
     cmd_add.undo()
-    assert len(setor.trilhas) == 0
+    assert len(setor.mapas) == 0
 
     cmd_add.executar_redo()
 
-    # Adiciona segunda trilha
-    t2 = Trilha(nome="Trilha 2", tempo_aproximacao="20min")
+    # Adiciona segundo mapa
+    m2 = Mapa(caminho_imagem_mapa="mapa_2.webp", largura_mapa=200)
     cmd_add2 = CmdAdicionarRepeated(
         model=model,
         alvo="set_rep_uid",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=1,
-        valor=t2,
+        valor=m2,
     )
     cmd_add2.executar_redo()
-    assert len(setor.trilhas) == 2
+    assert len(setor.mapas) == 2
 
     # 2. CmdMoverRepeated com alvo UID string
     cmd_mov = CmdMoverRepeated(
         model=model,
         alvo="set_rep_uid",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index_from=0,
         index_to=1,
     )
     cmd_mov.executar_redo()
-    assert setor.trilhas[0].nome == "Trilha 2"
-    assert setor.trilhas[1].nome == "Trilha 1"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_2.webp"
+    assert setor.mapas[1].caminho_imagem_mapa == "mapa_1.webp"
 
     cmd_mov.undo()
-    assert setor.trilhas[0].nome == "Trilha 1"
-    assert setor.trilhas[1].nome == "Trilha 2"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_1.webp"
+    assert setor.mapas[1].caminho_imagem_mapa == "mapa_2.webp"
 
     # 3. CmdRemoverRepeated com alvo UID string (valor_removido capturado automaticamente)
     cmd_rem = CmdRemoverRepeated(
         model=model,
         alvo="set_rep_uid",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
     )
     cmd_rem.executar_redo()
-    assert len(setor.trilhas) == 1
-    assert setor.trilhas[0].nome == "Trilha 2"
+    assert len(setor.mapas) == 1
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_2.webp"
 
     cmd_rem.undo()
-    assert len(setor.trilhas) == 2
-    assert setor.trilhas[0].nome == "Trilha 1"
+    assert len(setor.mapas) == 2
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_1.webp"
 
 
 def test_cmd_repeated_serializacao_deserializacao():
     """Valida serialização e deserialização de CmdAdicionarRepeated e CmdMoverRepeated."""
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_ser_rep"
     setor.nome = "Setor Ser Rep"
 
     model = CroquiModel(croqui)
 
-    t1 = Trilha(nome="Trilha Serializada")
+    m1 = Mapa(caminho_imagem_mapa="mapa_serializado.webp")
     cmd_add = CmdAdicionarRepeated(
         model=model,
         alvo="set_ser_rep",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
-        valor=t1,
+        valor=m1,
     )
     dados_add = cmd_add.serializar()
     assert dados_add["classe"] == "CmdAdicionarRepeated"
     cmd_add_recriado = deserializar_comando(dados_add, model)
     assert isinstance(cmd_add_recriado, CmdAdicionarRepeated)
     cmd_add_recriado.executar_redo()
-    assert len(setor.trilhas) == 1
-    assert setor.trilhas[0].nome == "Trilha Serializada"
+    assert len(setor.mapas) == 1
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_serializado.webp"
 
-    t2 = Trilha(nome="Trilha Dois")
-    setor.trilhas.append(t2)
-    assert len(setor.trilhas) == 2
+    m2 = Mapa(caminho_imagem_mapa="mapa_dois.webp")
+    setor.mapas.append(m2)
+    assert len(setor.mapas) == 2
 
     cmd_mov = CmdMoverRepeated(
         model=model,
         alvo="set_ser_rep",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index_from=0,
         index_to=1,
     )
@@ -704,8 +694,8 @@ def test_cmd_repeated_serializacao_deserializacao():
     cmd_mov_recriado = deserializar_comando(dados_mov, model)
     assert isinstance(cmd_mov_recriado, CmdMoverRepeated)
     cmd_mov_recriado.executar_redo()
-    assert setor.trilhas[0].nome == "Trilha Dois"
-    assert setor.trilhas[1].nome == "Trilha Serializada"
+    assert setor.mapas[0].caminho_imagem_mapa == "mapa_dois.webp"
+    assert setor.mapas[1].caminho_imagem_mapa == "mapa_serializado.webp"
 
 
 # ==============================================================================
@@ -716,8 +706,7 @@ def test_cmd_repeated_serializacao_deserializacao():
 def test_resolucao_alvo_3_niveis_e_navegacao_tardia():
     """Valida resolução e navegação tardia de alvos nos 3 níveis (UID, ancestral com UID, fallback posicional)."""
     croqui = Croqui(nome="Croqui Teste")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_1234567890"
     setor.nome = "Setor A"
@@ -726,8 +715,8 @@ def test_resolucao_alvo_3_niveis_e_navegacao_tardia():
     esc = setor.escaladas.add(uid="esc_1234567890")
     esc.via_esportiva.nome = "Via 1"
 
-    patr = pico.patrocinadores.add(nome="Aresta Equipamentos")
-    pico.localizacao.latitude = -200000000
+    patr = croqui.patrocinadores.add(nome="Aresta Equipamentos")
+    croqui.localizacao.latitude = -200000000
 
     model = CroquiModel(croqui)
     indice_uids = model.indice_uids
@@ -744,9 +733,9 @@ def test_resolucao_alvo_3_niveis_e_navegacao_tardia():
         == "esc_1234567890.via_esportiva"
     )
     # Nível 3: Fallback posicional desde a raiz
-    assert resolver_alvo_mensagem(croqui, pico, indice_uids) == "picos.0"
-    assert resolver_alvo_mensagem(croqui, patr, indice_uids) == "picos.0.patrocinadores.0"
-    assert resolver_alvo_mensagem(croqui, pico.localizacao, indice_uids) == "picos.0.localizacao"
+    assert resolver_alvo_mensagem(croqui, sg, indice_uids) == "setores_ou_grupos.0"
+    assert resolver_alvo_mensagem(croqui, patr, indice_uids) == "patrocinadores.0"
+    assert resolver_alvo_mensagem(croqui, croqui.localizacao, indice_uids) == "localizacao"
 
     # 2. Testes de navegar_para_alvo
     assert navegar_para_alvo(croqui, "", indice_uids) is croqui
@@ -757,15 +746,15 @@ def test_resolucao_alvo_3_niveis_e_navegacao_tardia():
     assert (
         navegar_para_alvo(croqui, "esc_1234567890.via_esportiva", indice_uids) is esc.via_esportiva
     )
-    assert navegar_para_alvo(croqui, "picos.0", indice_uids) is pico
-    assert navegar_para_alvo(croqui, "picos.0.patrocinadores.0", indice_uids) is patr
-    assert navegar_para_alvo(croqui, "picos.0.localizacao", indice_uids) is pico.localizacao
+    assert navegar_para_alvo(croqui, "setores_ou_grupos.0", indice_uids) is sg
+    assert navegar_para_alvo(croqui, "patrocinadores.0", indice_uids) is patr
+    assert navegar_para_alvo(croqui, "localizacao", indice_uids) is croqui.localizacao
 
     # Casos limites de navegação
     assert navegar_para_alvo(croqui, "uid_inexistente", indice_uids) is None
     assert navegar_para_alvo(croqui, "set_1234567890.campo_inexistente", indice_uids) is None
-    assert navegar_para_alvo(croqui, "picos.99", indice_uids) is None
-    assert navegar_para_alvo(None, "picos.0", indice_uids) is None
+    assert navegar_para_alvo(croqui, "patrocinadores.99", indice_uids) is None
+    assert navegar_para_alvo(None, "patrocinadores.0", indice_uids) is None
 
     # 3. Teste da propriedade alvo em ComandoEditor
     cmd = ComandoEditor()
@@ -779,10 +768,10 @@ def test_resolucao_alvo_3_niveis_e_navegacao_tardia():
     assert validar_pertence_ao_croqui(model, setor) == "set_1234567890"
     assert validar_pertence_ao_croqui(model, "set_1234567890") == "set_1234567890"
     assert validar_pertence_ao_croqui(model, "set_1234567890.mapas.0") == "set_1234567890.mapas.0"
-    assert validar_pertence_ao_croqui(model, "picos.0") == "picos.0"
+    assert validar_pertence_ao_croqui(model, "patrocinadores.0") == "patrocinadores.0"
 
     # Mensagem órfã e string inválida rejeitadas
-    setor_orfa = Croqui().picos.add().setores_ou_grupos.add().setor.conteudo
+    setor_orfa = Croqui().setores_ou_grupos.add().setor.conteudo
     setor_orfa.uid = "orfa_12345"
     with pytest.raises(ValueError, match="órfã"):
         validar_pertence_ao_croqui(model, setor_orfa)
@@ -796,14 +785,13 @@ def test_buscar_mensagem_por_uid_casos_borda():
     assert _buscar_mensagem_por_uid(None, "uid_qualquer") is None
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_uid_1"
     achado = _buscar_mensagem_por_uid(croqui, "set_uid_1")
     assert achado is not None
     assert achado[0] is setor
-    assert achado[1] == "picos.0.setores_ou_grupos.0.setor.conteudo"
+    assert achado[1] == "setores_ou_grupos.0.setor.conteudo"
 
     assert _buscar_mensagem_por_uid(croqui, "uid_inexistente") is None
 
@@ -839,19 +827,19 @@ def test_guarda_integridade_mensagem_orfa_rejeitada():
     """Garante que comandos sobre mensagens desconectadas da árvore são rejeitados na instanciação."""
     croqui = Croqui(nome="Croqui Teste")
     model = CroquiModel(croqui)
-    pico_orfa = Pico(nome="Pico Órfão")
+    croqui_orfao = Croqui(nome="Croqui Órfão")
 
     with pytest.raises(ValueError, match="órfã|árvore"):
-        CmdAlterarCampo(model, pico_orfa, "nome", "Novo")
+        CmdAlterarCampo(model, croqui_orfao, "nome", "Novo")
 
     with pytest.raises(ValueError, match="órfã|árvore"):
-        CmdAdicionarRepeated(model, pico_orfa, "patrocinadores", 0, Patrocinador(nome="P1"))
+        CmdAdicionarRepeated(model, croqui_orfao, "patrocinadores", 0, Patrocinador(nome="P1"))
 
     with pytest.raises(ValueError, match="órfã|árvore"):
-        CmdRemoverRepeated(model, pico_orfa, "patrocinadores", 0, Patrocinador(nome="P1"))
+        CmdRemoverRepeated(model, croqui_orfao, "patrocinadores", 0, Patrocinador(nome="P1"))
 
     with pytest.raises(ValueError, match="órfã|árvore"):
-        CmdMoverRepeated(model, pico_orfa, "patrocinadores", 0, 1)
+        CmdMoverRepeated(model, croqui_orfao, "patrocinadores", 0, 1)
 
 
 def test_guarda_integridade_campo_invalido_rejeitado():
@@ -869,14 +857,17 @@ def test_guarda_integridade_campo_invalido_rejeitado():
 def test_guarda_integridade_mensagem_conectada_valida():
     """Garante que mensagem conectada na árvore é aceita sem erro."""
     croqui = Croqui(nome="Croqui Teste")
-    croqui.picos.add(nome="Pico Legítimo")
+    croqui.patrocinadores.add(nome="Patrocinador Legítimo")
     model = CroquiModel(croqui)
 
-    proxy_pico = model.obter_croqui_readonly().picos[0]
-    cmd_alt = CmdAlterarCampo(model, proxy_pico, "nome", "Pico Modificado")
+    proxy_croqui = model.obter_croqui_readonly()
+    proxy_patr = proxy_croqui.patrocinadores[0]
+    cmd_alt = CmdAlterarCampo(model, proxy_patr, "nome", "Patrocinador Modificado")
     assert cmd_alt is not None
 
-    cmd_add = CmdAdicionarRepeated(model, proxy_pico, "patrocinadores", 0, Patrocinador(nome="P1"))
+    cmd_add = CmdAdicionarRepeated(
+        model, proxy_croqui, "patrocinadores", 1, Patrocinador(nome="P1")
+    )
     assert cmd_add is not None
 
 
@@ -905,75 +896,72 @@ def test_navegar_para_mensagem_limites_e_oneofs():
     assert navegar_para_mensagem(croqui, "root") is croqui
 
     # 2. Índice fora de limite em lista vazia deve retornar None com segurança
-    assert navegar_para_mensagem(croqui, "picos.0") is None
+    assert navegar_para_mensagem(croqui, "setores_ou_grupos.0") is None
 
-    # Adiciona um pico e setor com caminho (variante externa do oneof)
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    # Adiciona setor com caminho (variante externa do oneof)
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.caminho = "setores/setor1.md"
 
     # 3. Índice dentro do limite
-    assert navegar_para_mensagem(croqui, "picos.0") is pico
-    assert navegar_para_mensagem(croqui, "picos.0.setores_ou_grupos.0.setor") is sg.setor
+    assert navegar_para_mensagem(croqui, "setores_ou_grupos.0") is sg
+    assert navegar_para_mensagem(croqui, "setores_ou_grupos.0.setor") is sg.setor
 
     # 4. Índice além do tamanho da lista
-    assert navegar_para_mensagem(croqui, "picos.1") is None
-    assert navegar_para_mensagem(croqui, "picos.0.setores_ou_grupos.5") is None
+    assert navegar_para_mensagem(croqui, "setores_ou_grupos.1") is None
+    assert navegar_para_mensagem(croqui, "setores_ou_grupos.5") is None
 
     # 5. Oneof inativo: sg.setor tem 'caminho', então acessar 'conteudo' deve retornar None
     assert sg.setor.WhichOneof("arquivo") == "caminho"
-    assert navegar_para_mensagem(croqui, "picos.0.setores_ou_grupos.0.setor.conteudo") is None
-    assert (
-        navegar_para_mensagem(croqui, "picos.0.setores_ou_grupos.0.setor.conteudo.mapas.0") is None
-    )
+    assert navegar_para_mensagem(croqui, "setores_ou_grupos.0.setor.conteudo") is None
+    assert navegar_para_mensagem(croqui, "setores_ou_grupos.0.setor.conteudo.mapas.0") is None
 
     # 6. Campo inexistente
     assert navegar_para_mensagem(croqui, "campo_que_nao_existe") is None
-    assert navegar_para_mensagem(croqui, "picos.0.campo_que_nao_existe") is None
+    assert navegar_para_mensagem(croqui, "setores_ou_grupos.0.campo_que_nao_existe") is None
 
 
 def test_comando_editor_resolucao_tardia_e_alvo_inexistente(caplog):
     """Garante que comando instanciado com caminho tardio trata graciosamente alvo apagado."""
     croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico Antigo"
+    patr = croqui.patrocinadores.add()
+    patr.nome = "Patrocinador Antigo"
     model = CroquiModel(croqui)
 
     # 1. Instanciação direta com caminho_msg (resolução tardia)
     cmd = CmdAlterarCampo(
         model=model,
-        alvo="picos.0",
+        alvo="patrocinadores.0",
         campo_nome="nome",
-        valor_antigo="Pico Antigo",
-        valor_novo="Pico Novo",
+        valor_antigo="Patrocinador Antigo",
+        valor_novo="Patrocinador Novo",
     )
-    assert cmd.caminho_msg == "picos.0"
-    assert cmd.msg is pico
+    assert cmd.caminho_msg == "patrocinadores.0"
+    assert cmd.msg is patr
 
     # 2. Executa redo e undo normalmente
     cmd.executar_redo()
-    assert pico.nome == "Pico Novo"
+    assert patr.nome == "Patrocinador Novo"
     cmd.undo()
-    assert pico.nome == "Pico Antigo"
+    assert patr.nome == "Patrocinador Antigo"
 
-    # 3. Remove o pico da árvore do croqui tornando o caminho inválido
-    croqui.ClearField("picos")
-    assert len(croqui.picos) == 0
+    # 3. Remove o patrocinador da árvore do croqui tornando o caminho inválido
+    croqui.ClearField("patrocinadores")
+    assert len(croqui.patrocinadores) == 0
 
     # 4. Tentar executar undo() com alvo inexistente deve registrar erro e abortar com segurança
     with caplog.at_level(logging.ERROR):
         cmd.undo()
-    assert "Falha ao resolver mensagem alvo no caminho 'picos.0'" in caplog.text
+    assert "Falha ao resolver mensagem alvo no caminho 'patrocinadores.0'" in caplog.text
 
 
 def test_deserializar_comando_sem_navegacao_ansiosa(caplog):
     """Garante que a deserialização não tenta acessar a mensagem ansiosamente na carga nem loga erro."""
-    croqui = Croqui()  # Sem picos cadastrados
+    croqui = Croqui()
     model = CroquiModel(croqui)
 
     dados = {
         "classe": "CmdAlterarCampo",
-        "alvo": "picos.5.setores_ou_grupos.0",
+        "alvo": "setores_ou_grupos.5.setor.conteudo",
         "campo_nome": "nome",
         "valor_antigo": "Antigo",
         "valor_novo": "Novo",
@@ -983,7 +971,7 @@ def test_deserializar_comando_sem_navegacao_ansiosa(caplog):
     with caplog.at_level(logging.WARNING):
         cmd = deserializar_comando(dados, model)
     assert isinstance(cmd, CmdAlterarCampo)
-    assert cmd.caminho_msg == "picos.5.setores_ou_grupos.0"
+    assert cmd.caminho_msg == "setores_ou_grupos.5.setor.conteudo"
     assert caplog.records == []
 
 
@@ -992,28 +980,28 @@ def test_mensagem_alvo_nao_encontrada_error_e_msg_cache(caplog):
     assert issubclass(MensagemAlvoNaoEncontradaError, LookupError)
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico A"
+    patr = croqui.patrocinadores.add()
+    patr.nome = "Patrocinador A"
     model = CroquiModel(croqui)
 
     # 1. Comando instanciado com mensagem viva (popula _msg_cache)
     cmd = CmdAlterarCampo(
         model=model,
-        alvo=pico,
+        alvo=patr,
         campo_nome="nome",
-        valor_antigo="Pico A",
-        valor_novo="Pico B",
+        valor_antigo="Patrocinador A",
+        valor_novo="Patrocinador B",
     )
-    assert cmd._msg_cache is pico
+    assert cmd._msg_cache is patr
 
     # Se a árvore for alterada mas _msg_cache estiver presente:
-    croqui.ClearField("picos")
-    assert len(croqui.picos) == 0
+    croqui.ClearField("patrocinadores")
+    assert len(croqui.patrocinadores) == 0
 
     caplog.clear()
     with caplog.at_level(logging.ERROR):
         msg_resolvida = cmd.msg
-    assert msg_resolvida is pico
+    assert msg_resolvida is patr
     assert "Falha ao resolver mensagem alvo" not in caplog.text
 
     # 2. Quando _msg_cache é None e o caminho não existe no modelo:
@@ -1071,38 +1059,37 @@ def test_deserializar_comando_desconhecido_lanca_erro():
 
 def test_cmd_macro_completo():
     """Valida o ciclo de vida completo de CmdMacro."""
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico Inicial")
+    croqui = Croqui(nome="Croqui Inicial")
     model = CroquiModel(croqui)
 
     macro = CmdMacro(texto="Macro Teste")
     assert macro.text() == "Macro Teste"
     assert len(macro.comandos) == 0
 
-    cmd1 = CmdAlterarCampo(model, pico, "nome", "Pico Intermediário")
-    cmd2 = CmdAlterarCampo(model, pico, "descricao", "Nova Descrição")
+    cmd1 = CmdAlterarCampo(model, croqui, "nome", "Croqui Intermediário")
+    cmd2 = CmdAlterarCampo(model, croqui, "resumo", "Novo Resumo")
     macro.adicionar_comando(cmd1)
     macro.adicionar_comando(cmd2)
     assert len(macro.comandos) == 2
 
     # Redo
     macro.executar_redo()
-    assert pico.nome == "Pico Intermediário"
-    assert pico.descricao == "Nova Descrição"
+    assert croqui.nome == "Croqui Intermediário"
+    assert croqui.resumo == "Novo Resumo"
 
     # Undo
     macro.undo()
-    assert pico.nome == "Pico Inicial"
-    assert pico.descricao == ""
+    assert croqui.nome == "Croqui Inicial"
+    assert croqui.resumo == ""
 
     # Armar carregamento silencioso
     macro.armar_carregamento_silencioso()
     macro.redo()
     # Primeiro redo com a flag não altera
-    assert pico.nome == "Pico Inicial"
+    assert croqui.nome == "Croqui Inicial"
     macro.undo()
     macro.redo()
-    assert pico.nome == "Pico Intermediário"
+    assert croqui.nome == "Croqui Intermediário"
 
     # Serialização e Deserialização
     dados = macro.serializar()
@@ -1217,8 +1204,7 @@ def test_cmd_alterar_campo_oneof_nome_direto_e_extensao():
     from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor, Boulder
 
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_oneof_dir"
     esc = setor.escaladas.add(uid="esc_oneof_dir")
@@ -1269,8 +1255,7 @@ def test_cmd_alterar_campo_oneof_nome_direto_e_extensao():
 def test_cmd_repeated_context_path_e_casos_alvo_nulo():
     """Valida foco_requisitado e tratamento gracioso de alvo apagado em comandos de repeated."""
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_rep_ctx"
 
@@ -1279,42 +1264,42 @@ def test_cmd_repeated_context_path_e_casos_alvo_nulo():
     focos: list[str] = []
     model.foco_requisitado.connect(lambda ctx: focos.append(ctx))
 
-    t = Trilha(nome="Trilha Foco")
+    m = Mapa(caminho_imagem_mapa="mapa_foco.webp")
     cmd_add = CmdAdicionarRepeated(
         model=model,
         alvo="set_rep_ctx",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
-        valor=t,
-        context_path="trilhas.0.foco",
+        valor=m,
+        context_path="mapas.0.foco",
     )
     cmd_add.executar_redo()
-    assert "trilhas.0.foco" in focos
+    assert "mapas.0.foco" in focos
     cmd_add.undo()
-    assert len(setor.trilhas) == 0
+    assert len(setor.mapas) == 0
 
     cmd_add.executar_redo()
     cmd_rem = CmdRemoverRepeated(
         model=model,
         alvo="set_rep_ctx",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index=0,
-        context_path="trilhas.removida",
+        context_path="mapas.removida",
     )
     cmd_rem.executar_redo()
-    assert "trilhas.removida" in focos
+    assert "mapas.removida" in focos
     cmd_rem.undo()
 
     cmd_mov = CmdMoverRepeated(
         model=model,
         alvo="set_rep_ctx",
-        campo_nome="trilhas",
+        campo_nome="mapas",
         index_from=0,
         index_to=0,
-        context_path="trilhas.movida",
+        context_path="mapas.movida",
     )
     cmd_mov.executar_redo()
-    assert "trilhas.movida" in focos
+    assert "mapas.movida" in focos
     cmd_mov.undo()
 
     # Alvo nulo / apagado não quebra nem propaga exceção
@@ -1342,48 +1327,47 @@ def test_resolver_caminho_mensagem_direto():
     croqui = Croqui()
     assert resolver_caminho_mensagem(croqui, croqui) == ""
 
-    pico = croqui.picos.add(nome="Pico")
-    sg = pico.setores_ou_grupos.add()
+    patr = croqui.patrocinadores.add(nome="Patrocinador")
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     esc = setor.escaladas.add(uid="esc_res")
     via = esc.via_esportiva
     via.nome = "Via Res"
 
-    assert resolver_caminho_mensagem(croqui, pico) == "picos.0"
-    assert resolver_caminho_mensagem(croqui, sg) == "picos.0.setores_ou_grupos.0"
-    assert resolver_caminho_mensagem(croqui, sg.setor) == "picos.0.setores_ou_grupos.0.setor"
-    assert resolver_caminho_mensagem(croqui, setor) == "picos.0.setores_ou_grupos.0.setor.conteudo"
+    assert resolver_caminho_mensagem(croqui, patr) == "patrocinadores.0"
+    assert resolver_caminho_mensagem(croqui, sg) == "setores_ou_grupos.0"
+    assert resolver_caminho_mensagem(croqui, sg.setor) == "setores_ou_grupos.0.setor"
+    assert resolver_caminho_mensagem(croqui, setor) == "setores_ou_grupos.0.setor.conteudo"
     assert (
-        resolver_caminho_mensagem(croqui, esc)
-        == "picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0"
+        resolver_caminho_mensagem(croqui, esc) == "setores_ou_grupos.0.setor.conteudo.escaladas.0"
     )
     assert (
         resolver_caminho_mensagem(croqui, via)
-        == "picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva"
+        == "setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva"
     )
 
     # Alvo não contido na árvore retorna ""
-    outro_pico = Pico(nome="Outro")
-    assert resolver_caminho_mensagem(croqui, outro_pico) == ""
+    outro_patr = Patrocinador(nome="Outro")
+    assert resolver_caminho_mensagem(croqui, outro_patr) == ""
 
 
 def test_deserializar_comando_legado_delegado():
     """Garante que deserializar_comando aceita e delega para comandos legados em COMANDOS_LEGADOS_MAP."""
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico Antigo")
+    patr = croqui.patrocinadores.add(nome="Patrocinador Antigo")
     model = CroquiModel(croqui)
 
     dados_legado = {
         "classe": "CmdAlterarPrimitivo",
-        "caminho_msg": "picos.0",
+        "caminho_msg": "patrocinadores.0",
         "campo_nome": "nome",
-        "valor_antigo": "Pico Antigo",
-        "valor_novo": "Pico Moderno",
+        "valor_antigo": "Patrocinador Antigo",
+        "valor_novo": "Patrocinador Moderno",
     }
     cmd = deserializar_comando(dados_legado, model)
     assert cmd.__class__.__name__ == "CmdAlterarPrimitivo"
     cmd.executar_redo()
-    assert pico.nome == "Pico Moderno"
+    assert patr.nome == "Patrocinador Moderno"
 
 
 def test_comandos_protobuf_cobertura_casos_borda():
@@ -1406,15 +1390,15 @@ def test_comandos_protobuf_cobertura_casos_borda():
 
     # 2. ReadOnlyProxy em resoluções
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico Proxy")
+    patr = croqui.patrocinadores.add(nome="Patrocinador Proxy")
     proxy_croqui = ReadOnlyProxy(croqui)
-    proxy_pico = ReadOnlyProxy(pico)
+    proxy_patr = ReadOnlyProxy(patr)
 
     assert resolver_alvo_mensagem(proxy_croqui, proxy_croqui) == ""
-    assert resolver_alvo_mensagem(proxy_croqui, proxy_pico) == "picos.0"
+    assert resolver_alvo_mensagem(proxy_croqui, proxy_patr) == "patrocinadores.0"
     assert resolver_alvo_mensagem(None, None) == ""
     assert resolver_caminho_mensagem(proxy_croqui, proxy_croqui) == ""
-    assert resolver_caminho_mensagem(proxy_croqui, proxy_pico) == "picos.0"
+    assert resolver_caminho_mensagem(proxy_croqui, proxy_patr) == "patrocinadores.0"
     assert resolver_caminho_mensagem(croqui, "objeto_sem_descriptor") == ""
 
     assert _buscar_mensagem_por_uid(proxy_croqui, "uid_inexistente") is None
@@ -1428,7 +1412,7 @@ def test_comandos_protobuf_cobertura_casos_borda():
         validar_pertence_ao_croqui(model, croqui, "campo_invalido.0")
 
     # 4. navegar_para_alvo com índice uids None e busca por prefixo na árvore
-    pico.setores_ou_grupos.add().setor.conteudo.uid = "set_busca_dir"
+    croqui.setores_ou_grupos.add().setor.conteudo.uid = "set_busca_dir"
     assert navegar_para_alvo(croqui, "set_busca_dir", indice_uids=None) is not None
     assert navegar_para_alvo(croqui, "set_busca_dir.mapas.99", indice_uids=None) is None
 
@@ -1436,8 +1420,7 @@ def test_comandos_protobuf_cobertura_casos_borda():
 def test_cmd_alterar_campo_casos_borda_merge_e_variantes():
     """Valida redirecionamento de variante, repeated além do limite e mergeWith."""
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_borda_001"
     esc = setor.escaladas.add(uid="esc_borda_001")
@@ -1511,8 +1494,8 @@ def test_cmd_alterar_campo_casos_borda_merge_e_variantes():
     # 5. mergeWith com context_path, tipos incompatíveis e alvo nulo
     cmd1 = CmdAlterarCampo(
         model=model,
-        alvo=pico,
-        campo_nome="descricao",
+        alvo=croqui,
+        campo_nome="resumo",
         valor_novo="A",
         pode_mesclar=True,
         session_id="s1",
@@ -1521,8 +1504,8 @@ def test_cmd_alterar_campo_casos_borda_merge_e_variantes():
 
     cmd_sem_merge = CmdAlterarCampo(
         model=model,
-        alvo=pico,
-        campo_nome="descricao",
+        alvo=croqui,
+        campo_nome="resumo",
         valor_novo="A",
         pode_mesclar=False,
     )
@@ -1530,8 +1513,8 @@ def test_cmd_alterar_campo_casos_borda_merge_e_variantes():
 
     cmd2 = CmdAlterarCampo(
         model=model,
-        alvo=pico,
-        campo_nome="descricao",
+        alvo=croqui,
+        campo_nome="resumo",
         valor_novo="AB",
         pode_mesclar=True,
         session_id="s1",
@@ -1543,8 +1526,8 @@ def test_cmd_alterar_campo_casos_borda_merge_e_variantes():
     # mergeWith quando outro não pode mesclar
     cmd2_sem_merge = CmdAlterarCampo(
         model=model,
-        alvo=pico,
-        campo_nome="descricao",
+        alvo=croqui,
+        campo_nome="resumo",
         valor_novo="ABC",
         pode_mesclar=False,
         session_id=None,
@@ -1572,8 +1555,8 @@ def test_cmd_alterar_campo_casos_borda_merge_e_variantes():
     cmd1._msg_cache = None
     cmd_alvo_nulo2 = CmdAlterarCampo(
         model=model,
-        alvo=pico,
-        campo_nome="descricao",
+        alvo=croqui,
+        campo_nome="resumo",
         valor_novo="ABC",
         pode_mesclar=True,
         session_id="s1",
@@ -1615,11 +1598,11 @@ def test_cmd_alterar_campo_casos_borda_merge_e_variantes():
 
     # Resolução de caminho e alvo com submensagens aninhadas e proxy
     assert resolver_caminho_mensagem(sg, sg.setor.conteudo) == "setor.conteudo"
-    assert resolver_caminho_mensagem("string_sem_descriptor", pico) == ""
+    assert resolver_caminho_mensagem("string_sem_descriptor", croqui) == ""
     proxy_croqui = ReadOnlyProxy(croqui)
     assert (
         resolver_caminho_mensagem(proxy_croqui, sg.setor.conteudo)
-        == "picos.0.setores_ou_grupos.0.setor.conteudo"
+        == "setores_ou_grupos.0.setor.conteudo"
     )
 
     class IndiceComProxy:
@@ -1631,23 +1614,23 @@ def test_cmd_alterar_campo_casos_borda_merge_e_variantes():
     assert (
         navegar_para_alvo(croqui, "set_proxy_ancora.nome", indice_uids=IndiceComProxy()) is not None
     )
-    assert navegar_para_mensagem(None, "picos.0") is None
-    assert navegar_para_mensagem(proxy_croqui, "picos.0") is pico
+    assert navegar_para_mensagem(None, "setores_ou_grupos.0") is None
+    assert navegar_para_mensagem(proxy_croqui, "setores_ou_grupos.0") is sg
     assert navegar_para_mensagem(object(), "campo_totalmente_inexistente") is None
 
     # Primitivo escalar sem has_presence (sint32 latitude em Coordenada)
-    pico.localizacao.latitude = -200000000
+    croqui.localizacao.latitude = -200000000
     cmd_coord = CmdAlterarCampo(
         model=model,
-        alvo=pico.localizacao,
+        alvo=croqui.localizacao,
         campo_nome="latitude",
         valor_novo=-210000000,
     )
     assert cmd_coord.valor_antigo == -200000000
     cmd_coord.executar_redo()
-    assert pico.localizacao.latitude == -210000000
+    assert croqui.localizacao.latitude == -210000000
     cmd_coord.undo()
-    assert pico.localizacao.latitude == -200000000
+    assert croqui.localizacao.latitude == -200000000
 
 
 def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
@@ -1667,15 +1650,15 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
     assert garantir_uids_em_mensagem(123) == ""
 
     # 2. Mensagem sem campo uid e com submensagem singular opcional vazia (HasField preservado False)
-    pico_isolado = croqui_pb2.Pico(nome="Pico Sem Localização")
-    assert not pico_isolado.HasField("localizacao")
-    assert garantir_uids_em_mensagem(pico_isolado) == ""
-    assert not pico_isolado.HasField("localizacao")
+    ref_isolada = croqui_pb2.Mapa.Referencia(alvo_uid="esc_1")
+    assert not ref_isolada.HasField("ajuste_de_camera")
+    assert garantir_uids_em_mensagem(ref_isolada) == ""
+    assert not ref_isolada.HasField("ajuste_de_camera")
 
     # E quando a submensagem singular opcional está preenchida, percorre-a sem erro
-    pico_isolado.localizacao.latitude = -200000000
-    assert pico_isolado.HasField("localizacao")
-    assert garantir_uids_em_mensagem(pico_isolado) == ""
+    ref_isolada.ajuste_de_camera.zoom = 1.5
+    assert ref_isolada.HasField("ajuste_de_camera")
+    assert garantir_uids_em_mensagem(ref_isolada) == ""
 
     # 3. ArquivoSetor / ArquivoGrupo com caminho externo não devem ter `.conteudo` ativado
     arq_setor_caminho = croqui_pb2.ArquivoSetor(caminho="setor_externo.md")
@@ -1694,7 +1677,6 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
 
     # 4. Criação de modelo e adição via CmdAdicionarRepeated
     croqui = croqui_pb2.Croqui(uid="crq_uid_auto01", nome="Croqui Teste UIDs")
-    pico = croqui.picos.add(nome="Pico Principal")
     model = CroquiModel(croqui)
 
     # 4a. Adição de SetorOuGrupo (variante grupo e variante setor) sem UID prévio
@@ -1702,7 +1684,7 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
     novo_sg_grupo.grupo.conteudo.nome = "Grupo Novo"
     cmd_add_grupo = CmdAdicionarRepeated(
         model=model,
-        alvo=pico,
+        alvo=croqui,
         campo_nome="setores_ou_grupos",
         index=0,
         valor=novo_sg_grupo,
@@ -1717,19 +1699,19 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
     novo_sg_setor.setor.conteudo.nome = "Setor Raiz Novo"
     cmd_add_setor_raiz = CmdAdicionarRepeated(
         model=model,
-        alvo=pico,
+        alvo=croqui,
         campo_nome="setores_ou_grupos",
         index=1,
         valor=novo_sg_setor,
     )
     uid_setor_raiz = novo_sg_setor.setor.conteudo.uid
     assert validar_uid(uid_setor_raiz)
-    assert not novo_sg_setor.setor.conteudo.HasField("localizacao_escalada")
+    assert not novo_sg_setor.setor.conteudo.HasField("precomputados")
     cmd_add_setor_raiz.executar_redo()
     assert model.indice_uids.obter_objeto(uid_setor_raiz) is not None
 
     # 4b. Adição de ArquivoSetor dentro de Grupo.setores
-    grupo_no_modelo = pico.setores_ou_grupos[0].grupo.conteudo
+    grupo_no_modelo = croqui.setores_ou_grupos[0].grupo.conteudo
     novo_arq_setor = croqui_pb2.ArquivoSetor()
     novo_arq_setor.conteudo.nome = "Setor Interno"
     cmd_add_setor_interno = CmdAdicionarRepeated(
@@ -1745,7 +1727,7 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
     assert model.indice_uids.obter_objeto(uid_setor_interno) is not None
 
     # 4c. Adição de Escalada com múltiplas enfiadas aninhadas sem UIDs prévios
-    setor_no_modelo = pico.setores_ou_grupos[1].setor.conteudo
+    setor_no_modelo = croqui.setores_ou_grupos[1].setor.conteudo
     nova_via = croqui_pb2.Escalada()
     nova_via.via_multiplas_enfiadas.nome = "Via Paredão"
     enf1 = nova_via.via_multiplas_enfiadas.enfiadas.add()
@@ -1848,17 +1830,17 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
     arq_grupo_novo.conteudo.nome = "Convertido em Grupo"
     cmd_alt_oneof_direto = CmdAlterarCampo(
         model=model,
-        alvo=pico.setores_ou_grupos[1],
+        alvo=croqui.setores_ou_grupos[1],
         campo_nome="grupo",
         valor_novo=arq_grupo_novo,
     )
     uid_grupo_convertido = arq_grupo_novo.conteudo.uid
     assert validar_uid(uid_grupo_convertido)
     cmd_alt_oneof_direto.executar_redo()
-    assert pico.setores_ou_grupos[1].grupo.conteudo.uid == uid_grupo_convertido
+    assert croqui.setores_ou_grupos[1].grupo.conteudo.uid == uid_grupo_convertido
     assert model.indice_uids.obter_objeto(uid_grupo_convertido) is not None
     cmd_alt_oneof_direto.undo()
-    assert pico.setores_ou_grupos[1].setor.conteudo.uid == uid_setor_raiz
+    assert croqui.setores_ou_grupos[1].setor.conteudo.uid == uid_setor_raiz
 
 
 def test_cmd_alterar_campo_rejeita_repeated_sem_indice_e_tipos_incompativeis_fail_fast():
@@ -1868,8 +1850,7 @@ def test_cmd_alterar_campo_rejeita_repeated_sem_indice_e_tipos_incompativeis_fai
     """
     croqui = croqui_pb2.Croqui(nome="Croqui Blindado")
     croqui.creditos.append("Autor 1")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_val_01"
     esc = setor.escaladas.add(uid="esc_val_01")
@@ -1881,7 +1862,7 @@ def test_cmd_alterar_campo_rejeita_repeated_sem_indice_e_tipos_incompativeis_fai
         CmdAlterarCampo(model, croqui, "creditos", ["Autor A", "Autor B"])
 
     with pytest.raises(ValueError, match="repeated"):
-        CmdAlterarCampo(model, croqui, "picos", [])
+        CmdAlterarCampo(model, croqui, "patrocinadores", [])
 
     # 2. Índice em campo que não é repeated ou índice não numérico
     with pytest.raises(ValueError, match="não é uma lista"):
@@ -1916,10 +1897,10 @@ def test_cmd_alterar_campo_rejeita_repeated_sem_indice_e_tipos_incompativeis_fai
 
     # 4. Submensagem e Oneof com dict ou classe de mensagem incorreta
     with pytest.raises(TypeError, match="Coordenada"):
-        CmdAlterarCampo(model, pico, "localizacao", {"latitude": -20, "longitude": -44})
+        CmdAlterarCampo(model, croqui, "localizacao", {"latitude": -20, "longitude": -44})
 
     with pytest.raises(TypeError, match="Coordenada"):
-        CmdAlterarCampo(model, pico, "localizacao", croqui_pb2.Trilha(nome="Errada"))
+        CmdAlterarCampo(model, croqui, "localizacao", croqui_pb2.Patrocinador(nome="Errada"))
 
     with pytest.raises(TypeError, match="oneof"):
         CmdAlterarCampo(model, esc, "tipo", "boulder")
@@ -1931,19 +1912,19 @@ def test_cmd_alterar_campo_rejeita_repeated_sem_indice_e_tipos_incompativeis_fai
 def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
     """
     Valida que mensagens aninhadas (`Mapa.PontoDeInteresse`, `Mapa.Referencia`, `Mapa.AjusteDeCamera`)
-    e mensagens homônimas de nível superior (`PontoDeInteresse` de `Trilha`) são serializadas com
+    e mensagens de navegação (`TrechoNavegacao`) são serializadas com
     nomes qualificados, deserializadas sem colisão (inclusive registros legados com nomes curtos) e
     executam `undo()` e `redo()` sem TypeError no MergeFrom.
     """
     from aresta_api.proto.generated import indice_pb2
 
     croqui = croqui_pb2.Croqui(nome="Croqui Mapas")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_mapa_01"
     mapa = setor.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
-    trilha = setor.trilhas.add(nome="Trilha Principal")
+    mapa_nav = croqui.mapa_navegacao.conteudo
+    mapa_nav.SetInParent()
     model = CroquiModel(croqui)
 
     # 1. Mapa.PontoDeInteresse em CmdAdicionarRepeated, CmdAlterarCampo e CmdRemoverRepeated
@@ -2083,23 +2064,23 @@ def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
     cmd_ajuste_legado.executar_redo()
     assert round(mapa.referencias[0].ajuste_de_camera.zoom, 2) == 2.0
 
-    # 3. PontoDeInteresse de Trilha (nível superior) continua resolvendo para croqui_pb2.PontoDeInteresse
-    poi_trilha = croqui_pb2.PontoDeInteresse(nome="Bifurcação")
-    cmd_add_poi_trilha = CmdAdicionarRepeated(
+    # 3. TrechoNavegacao resolve para croqui_pb2.TrechoNavegacao
+    trecho_nav = TrechoNavegacao(nome="Trecho Principal")
+    cmd_add_trecho = CmdAdicionarRepeated(
         model=model,
-        alvo=trilha,
-        campo_nome="pontos",
+        alvo=mapa_nav,
+        campo_nome="trechos",
         index=0,
-        valor=poi_trilha,
+        valor=trecho_nav,
     )
-    cmd_add_poi_trilha.executar_redo()
-    dados_poi_trilha = cmd_add_poi_trilha.serializar()
-    assert dados_poi_trilha["valor"]["__tipo_protobuf__"] == "PontoDeInteresse"
-    cmd_poi_trilha_recriado = deserializar_comando(dados_poi_trilha, model)
-    cmd_poi_trilha_recriado.undo()
-    assert len(trilha.pontos) == 0
-    cmd_poi_trilha_recriado.executar_redo()
-    assert trilha.pontos[0].nome == "Bifurcação"
+    cmd_add_trecho.executar_redo()
+    dados_trecho = cmd_add_trecho.serializar()
+    assert dados_trecho["valor"]["__tipo_protobuf__"] == "TrechoNavegacao"
+    cmd_trecho_recriado = deserializar_comando(dados_trecho, model)
+    cmd_trecho_recriado.undo()
+    assert len(mapa_nav.trechos) == 0
+    cmd_trecho_recriado.executar_redo()
+    assert mapa_nav.trechos[0].nome == "Trecho Principal"
 
     # 4. Resolução de mensagem de indice_pb2 e rejeição de tipo Protobuf inexistente
     from editor.commands.comandos_protobuf import _deserializar_valor, _serializar_valor
@@ -2120,7 +2101,7 @@ def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
             alvo=mapa,
             campo_nome="pontos_de_interesse",
             index=0,
-            valor=croqui_pb2.PontoDeInteresse(nome="Errado de Trilha"),
+            valor=TrechoNavegacao(nome="Errado de Navegacao"),
         )
 
     with pytest.raises(TypeError, match="Mapa.PontoDeInteresse"):
@@ -2129,26 +2110,21 @@ def test_serializacao_e_deserializacao_mensagens_aninhadas_e_homonimas_mapa():
             alvo=mapa,
             campo_nome="pontos_de_interesse",
             index=0,
-            valor_removido=croqui_pb2.PontoDeInteresse(nome="Errado de Trilha"),
+            valor_removido=TrechoNavegacao(nome="Errado de Navegacao"),
         )
 
 
 def test_cmd_alterar_campo_poda_submensagem_singular_vazia_no_undo_e_redo() -> None:
     """Garante simetria binária determinística ao editar e desfazer campo em submensagem singular inicialmente ausente."""
     croqui = croqui_pb2.Croqui(id="crq_simetria", nome="Croqui Simetria")
-    pico = croqui.picos.add(nome="Pico Simetria")
-    sg = pico.setores_ou_grupos.add()
-    setor = sg.setor.conteudo
-    setor.uid = "setor_00000001"
-    setor.nome = "Subsetor Sombra"
 
     model = CroquiModel(croqui)
-    assert not setor.HasField("localizacao_estacionamento")
+    assert not croqui.HasField("localizacao")
     bytes_iniciais = croqui.SerializeToString(deterministic=True)
 
     # Acessar getattr na submensagem não ativa HasField no pai
-    sub_coord = setor.localizacao_estacionamento
-    assert not setor.HasField("localizacao_estacionamento")
+    sub_coord = croqui.localizacao
+    assert not croqui.HasField("localizacao")
 
     sinais_pai: list[tuple[object, str]] = []
     model.dado_alterado.connect(lambda m, c: sinais_pai.append((m, c)))
@@ -2160,26 +2136,25 @@ def test_cmd_alterar_campo_poda_submensagem_singular_vazia_no_undo_e_redo() -> N
         valor_novo=31415927,
     )
     cmd.executar_redo()
-    assert setor.HasField("localizacao_estacionamento")
-    assert setor.localizacao_estacionamento.latitude == 31415927
+    assert croqui.HasField("localizacao")
+    assert croqui.localizacao.latitude == 31415927
 
-    # Ao desfazer, deve limpar o campo escalar E podar a submensagem vazia no Setor pai
+    # Ao desfazer, deve limpar o campo escalar E podar a submensagem vazia no Croqui pai
     cmd.undo()
-    assert not setor.HasField("localizacao_estacionamento")
+    assert not croqui.HasField("localizacao")
     assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
-    assert any(c == "localizacao_estacionamento" for _, c in sinais_pai)
+    assert any(c == "localizacao" for _, c in sinais_pai)
 
     # Ao refazer após ClearField no pai, deve re-resolver a nova submensagem viva e aplicar o valor
     cmd.executar_redo()
-    assert setor.HasField("localizacao_estacionamento")
-    assert setor.localizacao_estacionamento.latitude == 31415927
+    assert croqui.HasField("localizacao")
+    assert croqui.localizacao.latitude == 31415927
 
 
 def test_cmd_alterar_campo_nao_poda_submensagem_pertencente_a_oneof_quando_vazia() -> None:
     """Garante que limpar todos os campos de uma variante ativa de oneof não desativa a variante no pai."""
     croqui = croqui_pb2.Croqui(id="crq_oneof", nome="Croqui Oneof")
-    pico = croqui.picos.add(nome="Pico Oneof")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_00000002"
     esc = setor.escaladas.add(uid="esc_0000000001")
@@ -2202,21 +2177,23 @@ def test_cmd_alterar_campo_nao_poda_submensagem_pertencente_a_oneof_quando_vazia
 def test_comandos_canonicos_definem_texto_descritivo_nao_vazio() -> None:
     """Garante que todos os 6 comandos folha canônicos definem QUndoCommand.text() descritivo."""
     croqui = croqui_pb2.Croqui(id="crq_txt", nome="Croqui Texto")
-    p1 = croqui.picos.add(nome="Pico 1")
-    croqui.picos.add(nome="Pico 2")
+    p1 = croqui.patrocinadores.add(nome="Patrocinador 1")
+    croqui.patrocinadores.add(nome="Patrocinador 2")
     model = CroquiModel(croqui)
 
-    cmd_campo = CmdAlterarCampo(model=model, alvo=p1, campo_nome="nome", valor_novo="Pico Editado")
+    cmd_campo = CmdAlterarCampo(
+        model=model, alvo=p1, campo_nome="nome", valor_novo="Patrocinador Editado"
+    )
     cmd_add = CmdAdicionarRepeated(
         model=model,
         alvo=croqui,
-        campo_nome="picos",
+        campo_nome="patrocinadores",
         index=2,
-        valor=croqui_pb2.Pico(nome="Pico 3"),
+        valor=croqui_pb2.Patrocinador(nome="Patrocinador 3"),
     )
-    cmd_rem = CmdRemoverRepeated(model=model, alvo=croqui, campo_nome="picos", index=1)
+    cmd_rem = CmdRemoverRepeated(model=model, alvo=croqui, campo_nome="patrocinadores", index=1)
     cmd_mov = CmdMoverRepeated(
-        model=model, alvo=croqui, campo_nome="picos", index_from=0, index_to=1
+        model=model, alvo=croqui, campo_nome="patrocinadores", index_from=0, index_to=1
     )
     cmd_img = CmdAlterarImagem(model=model, nome_arquivo="imagens/teste.webp", bytes_novos=b"123")
     cmd_anx = CmdAlterarAnexo(model=model, nome_arquivo="anexos/guia.pdf", bytes_novos=b"pdf")
@@ -2228,8 +2205,7 @@ def test_comandos_canonicos_definem_texto_descritivo_nao_vazio() -> None:
 def test_validar_campo_inexistente_lista_campos_validos_no_erro() -> None:
     """Garante que erros de campo inexistente listam em ordem alfabética os campos válidos do DESCRIPTOR."""
     croqui = croqui_pb2.Croqui(id="crq_err", nome="Croqui Erro")
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_err_1"
     esc = setor.escaladas.add(uid="esc_err_1")
@@ -2270,7 +2246,7 @@ def test_deserializar_todos_comandos_canonicos_100_por_cento_lazy_sem_tocar_mode
     payloads = [
         {
             "classe": "CmdAlterarCampo",
-            "caminho_msg": "picos.0.setores_ou_grupos.2.setor.conteudo.escaladas.21.via_esportiva",
+            "caminho_msg": "setores_ou_grupos.2.setor.conteudo.escaladas.21.via_esportiva",
             "campo_nome": "nome",
             "valor_antigo": "Antiga",
             "valor_novo": "Nova",
@@ -2280,14 +2256,14 @@ def test_deserializar_todos_comandos_canonicos_100_por_cento_lazy_sem_tocar_mode
         },
         {
             "classe": "CmdAlterarCampo",
-            "caminho_msg": "picos.0",
+            "caminho_msg": "",
             "campo_nome": "localizacao",
             "valor_antigo": None,
             "valor_novo": _serializar_valor(coord),
         },
         {
             "classe": "CmdAlterarCampo",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0",
+            "caminho_msg": "setores_ou_grupos.0.setor.conteudo.escaladas.0",
             "campo_nome": "boulder",
             "modalidade": "oneof",
             "var_antiga": "via_esportiva",
@@ -2313,7 +2289,7 @@ def test_deserializar_todos_comandos_canonicos_100_por_cento_lazy_sem_tocar_mode
         },
         {
             "classe": "CmdAdicionarRepeated",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo",
+            "caminho_msg": "setores_ou_grupos.0.setor.conteudo",
             "campo_nome": "escaladas",
             "index": 0,
             "valor": _serializar_valor(esc_sem_uid),
@@ -2321,7 +2297,7 @@ def test_deserializar_todos_comandos_canonicos_100_por_cento_lazy_sem_tocar_mode
         },
         {
             "classe": "CmdRemoverRepeated",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo",
+            "caminho_msg": "setores_ou_grupos.0.setor.conteudo",
             "campo_nome": "escaladas",
             "index": 0,
             "valor_removido": _serializar_valor(esc_sem_uid),
@@ -2330,7 +2306,7 @@ def test_deserializar_todos_comandos_canonicos_100_por_cento_lazy_sem_tocar_mode
         },
         {
             "classe": "CmdMoverRepeated",
-            "caminho_msg": "picos.0.setores_ou_grupos.0.setor.conteudo",
+            "caminho_msg": "setores_ou_grupos.0.setor.conteudo",
             "campo_nome": "escaladas",
             "index_from": 0,
             "index_to": 1,
@@ -2355,7 +2331,7 @@ def test_deserializar_todos_comandos_canonicos_100_por_cento_lazy_sem_tocar_mode
     cmd_add_deser = comandos[5]
     assert isinstance(cmd_add_deser, CmdAdicionarRepeated)
     assert cmd_add_deser.valor.uid == ""
-    assert cmd_add_deser.caminho_msg == "picos.0.setores_ou_grupos.0.setor.conteudo"
+    assert cmd_add_deser.caminho_msg == "setores_ou_grupos.0.setor.conteudo"
 
 
 def test_cmd_alterar_campo_oneof_serializacao_deserializacao_e_inferencia_tardia(caplog) -> None:
@@ -2366,7 +2342,7 @@ def test_cmd_alterar_campo_oneof_serializacao_deserializacao_e_inferencia_tardia
     from editor.commands.comandos_protobuf import _serializar_valor
 
     croqui_orig = Croqui()
-    setor_orig = croqui_orig.picos.add().setores_ou_grupos.add().setor.conteudo
+    setor_orig = croqui_orig.setores_ou_grupos.add().setor.conteudo
     setor_orig.uid = "set_oneof_ser"
     esc_orig = setor_orig.escaladas.add(uid="esc_oneof_ser")
     esc_orig.via_esportiva.nome = "Via Original"
@@ -2395,7 +2371,7 @@ def test_cmd_alterar_campo_oneof_serializacao_deserializacao_e_inferencia_tardia
 
     # 3. Novo modelo simulando reabertura do editor no estado final (com a escalada removida primeiro!)
     croqui_reaberto = Croqui()
-    setor_reaberto = croqui_reaberto.picos.add().setores_ou_grupos.add().setor.conteudo
+    setor_reaberto = croqui_reaberto.setores_ou_grupos.add().setor.conteudo
     setor_reaberto.uid = "set_oneof_ser"
     model_reaberto = CroquiModel(croqui_reaberto)
 
@@ -2428,14 +2404,14 @@ def test_cmd_alterar_campo_oneof_serializacao_deserializacao_e_inferencia_tardia
     # 4. Diários antigos sem chave 'modalidade' (inferência tardia para submensagem, extensão e oneof)
     dados_ext_sem_mod = {
         "classe": "CmdAlterarCampo",
-        "caminho_msg": "picos.0.setores_ou_grupos.0.setor",
+        "caminho_msg": "setores_ou_grupos.0.setor",
         "campo_nome": "ext_metadados_arquivo",
         "valor_antigo": "antigo.md",
         "valor_novo": "novo.md",
     }
     cmd_ext_lazy = deserializar_comando(dados_ext_sem_mod, model_reaberto)
     cmd_ext_lazy.executar_redo()
-    arq_setor = croqui_reaberto.picos[0].setores_ou_grupos[0].setor
+    arq_setor = croqui_reaberto.setores_ou_grupos[0].setor
     assert (
         arq_setor.Extensions[croqui_pb2.ArquivoSetor.ext_metadados_arquivo].caminho_novo
         == "novo.md"
@@ -2473,16 +2449,16 @@ def test_cmd_alterar_campo_oneof_serializacao_deserializacao_e_inferencia_tardia
 
     dados_sub_sem_mod = {
         "classe": "CmdAlterarCampo",
-        "caminho_msg": "picos.0",
+        "caminho_msg": "",
         "campo_nome": "localizacao",
         "valor_antigo": None,
         "valor_novo": _serializar_valor(Coordenada(latitude=-210000000, longitude=-440000000)),
     }
     cmd_sub_lazy = deserializar_comando(dados_sub_sem_mod, model_reaberto)
     cmd_sub_lazy.executar_redo()
-    assert croqui_reaberto.picos[0].localizacao.latitude == -210000000
+    assert croqui_reaberto.localizacao.latitude == -210000000
     cmd_sub_lazy.undo()
-    assert not croqui_reaberto.picos[0].HasField("localizacao")
+    assert not croqui_reaberto.HasField("localizacao")
 
 
 def test_canonizacao_permanente_lazy_somente_ao_executar_undo_ou_redo() -> None:
@@ -2492,15 +2468,14 @@ def test_canonizacao_permanente_lazy_somente_ao_executar_undo_ou_redo() -> None:
     undo(), executar_redo() ou mergeWith() é executado.
     """
     croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "set_canon_0001"
     esc = setor.escaladas.add(uid="esc_canon_0001")
     esc.via_esportiva.nome = "Via Antes"
     model = CroquiModel(croqui)
 
-    caminho_posicional = "picos.0.setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva"
+    caminho_posicional = "setores_ou_grupos.0.setor.conteudo.escaladas.0.via_esportiva"
     cmd = deserializar_comando(
         {
             "classe": "CmdAlterarCampo",
@@ -2524,7 +2499,7 @@ def test_canonizacao_permanente_lazy_somente_ao_executar_undo_ou_redo() -> None:
     # o comando já canonizado continua funcionando no undo!
     sg_novo = croqui_pb2.SetorOuGrupo()
     sg_novo.setor.conteudo.uid = "set_intruso_01"
-    pico.setores_ou_grupos.insert(0, sg_novo)
+    croqui.setores_ou_grupos.insert(0, sg_novo)
     model.indice_uids.carregar_do_croqui(croqui)
 
     cmd.undo()
@@ -2538,9 +2513,8 @@ def test_deserializar_comando_suporta_mensagens_curadoria_beta_pb2() -> None:
     """
     from aresta_api.proto.generated import beta_pb2
 
-    croqui = Croqui()
-    pico = croqui.picos.add(nome="Pico Betas")
-    setor = pico.setores_ou_grupos.add().setor.conteudo
+    croqui = Croqui(nome="Croqui Betas")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "set_beta_0001"
     esc = setor.escaladas.add(uid="esc_beta_0001")
     esc.via_esportiva.nome = "Via com Beta"

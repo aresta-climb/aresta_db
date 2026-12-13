@@ -20,6 +20,7 @@ from editor.mcp.ferramentas_betas import registrar_ferramentas_betas
 from editor.mcp.ferramentas_ciclo_vida import registrar_ferramentas_ciclo_vida
 from editor.mcp.ferramentas_comandos import registrar_ferramentas_comandos
 from editor.mcp.ferramentas_conhecimento import registrar_ferramentas_conhecimento
+from editor.mcp.ferramentas_navegacao import registrar_ferramentas_navegacao
 from editor.mcp.ferramentas_visao import registrar_ferramentas_visao
 from editor.mcp.servidor import ServidorMCP
 from editor.models.croqui_model import CroquiModel
@@ -36,7 +37,9 @@ def registrar_catalogo_ferramentas_croqui(
     provedor_selecao_atual: Callable[[], dict[str, Any]] | None = None,
     callback_foco: Callable[[str, str], None] | None = None,
     callback_abrir_croqui: Callable[[Path], dict[str, Any] | None] | None = None,
+    provedor_publish_controller: Callable[[], Any] | None = None,
     cliente_overpass: Any = None,
+    cliente_terrarium: Any = None,
 ) -> MapasController:
     """
     Registra em `servidor` todas as ferramentas MCP de comandos, visão/mapas,
@@ -68,11 +71,19 @@ def registrar_catalogo_ferramentas_croqui(
         storage=storage,
         callback_foco=callback_foco,
         callback_abrir_croqui=callback_abrir_croqui,
+        provedor_publish_controller=provedor_publish_controller,
     )
     registrar_ferramentas_conhecimento(servidor, model=croqui_model)
     registrar_ferramentas_betas(
         servidor,
         croqui_model,
         croqui_controller,
+    )
+    registrar_ferramentas_navegacao(
+        servidor,
+        croqui_model,
+        historico,
+        cliente_overpass=cliente_overpass,
+        cliente_terrarium=cliente_terrarium,
     )
     return mapas_controller

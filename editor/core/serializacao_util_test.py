@@ -53,17 +53,13 @@ def test_sanitizar_dicionario_sem_extensoes_aninhados_e_listas():
     """Garante a sanitização recursiva em árvores profundas com dicionários e listas."""
     dados = {
         "croqui": {
-            "picos": [
+            "nome": "Croqui Principal",
+            "[aresta.ArquivoMapas.ext_metadados_arquivo]": {"caminho_original": "mapas.md"},
+            "setores": [
                 {
-                    "nome": "Pico Principal",
-                    "[aresta.ArquivoMapas.ext_metadados_arquivo]": {"caminho_original": "mapas.md"},
-                    "setores": [
-                        {
-                            "nome": "Setor 1",
-                            "ext_metadados_arquivo": {"shadow": True},
-                            "escaladas": [{"nome": "Via 1", "uid": "via12345678901"}],
-                        }
-                    ],
+                    "nome": "Setor 1",
+                    "ext_metadados_arquivo": {"shadow": True},
+                    "escaladas": [{"nome": "Via 1", "uid": "via12345678901"}],
                 }
             ],
             "[aresta.Croqui.ext_metadados_arquivo]": {"caminho_original": "croqui.yaml"},
@@ -74,17 +70,13 @@ def test_sanitizar_dicionario_sem_extensoes_aninhados_e_listas():
 
     assert resultado == {
         "croqui": {
-            "picos": [
+            "nome": "Croqui Principal",
+            "setores": [
                 {
-                    "nome": "Pico Principal",
-                    "setores": [
-                        {
-                            "nome": "Setor 1",
-                            "escaladas": [{"nome": "Via 1", "uid": "via12345678901"}],
-                        }
-                    ],
+                    "nome": "Setor 1",
+                    "escaladas": [{"nome": "Via 1", "uid": "via12345678901"}],
                 }
-            ]
+            ],
         }
     }
 
@@ -225,7 +217,15 @@ def test_arquitetura_proibe_import_yaml_fora_dos_modulos_autorizados():
         "editor/core/serializacao_util.py",
         "scripts/markdown_frontmatter_lib.py",
     }
-    pastas_monitoradas = ("editor", "scripts", "serving", "coleta_de_betas", "migracoes", "tests")
+    pastas_monitoradas = (
+        "editor",
+        "geoespacial",
+        "scripts",
+        "serving",
+        "coleta_de_betas",
+        "migracoes",
+        "tests",
+    )
 
     violacoes: list[str] = []
     for nome_pasta in pastas_monitoradas:

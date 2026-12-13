@@ -23,11 +23,10 @@ def qapp():
 
 
 def _criar_croqui_teste():
-    croqui = croqui_pb2.Croqui(nome="Croqui Completo")
+    croqui = croqui_pb2.Croqui(nome="Pedra Grande")
 
-    # Pico 1 com Grupo e Sub-setor
-    pico1 = croqui.picos.add(nome="Pedra Grande")
-    sg1 = pico1.setores_ou_grupos.add()
+    # Grupo e Sub-setor na raiz do Croqui
+    sg1 = croqui.setores_ou_grupos.add()
     grupo = sg1.grupo.conteudo
     grupo.nome = "Complexo Pedra Grande"
 
@@ -47,9 +46,8 @@ def _criar_croqui_teste():
     # Escalada vazia no Sub-setor
     setor1.escaladas.add()
 
-    # Pico 2 com Setor direto (sem Grupo)
-    pico2 = croqui.picos.add(nome="Pico Isolado")
-    sg2 = pico2.setores_ou_grupos.add()
+    # Setor direto na raiz do Croqui (sem Grupo)
+    sg2 = croqui.setores_ou_grupos.add()
     setor2 = sg2.setor.conteudo
     setor2.nome = "Setor das Sombras"
 

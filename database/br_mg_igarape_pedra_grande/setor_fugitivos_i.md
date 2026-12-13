@@ -8,10 +8,18 @@ escaladas:
   boulder:
     nome: Polydance
     dificuldade: V4
+  betas:
+  - url: https://youtube.com/watch?v=h8u-yZyH0i0
+    titulo: Pole Dance V3 - Igarapé - Setor Fugitivos
+    fonte: YOUTUBE
 - uid: 4Fg4D2G7fatIQu
   boulder:
     nome: Bigdance
     dificuldade: V5_BARRA_V6
+  betas:
+  - url: https://youtube.com/shorts/s14NUozogZg
+    titulo: Big Dance - V6 / 7a - Igarapé
+    fonte: YOUTUBE
 - uid: 5UWi9FU93v9Wn7
   boulder:
     nome: Boulder do Bola
@@ -20,18 +28,58 @@ escaladas:
   boulder:
     nome: Trolls
     dificuldade: V1
+  betas:
+  - url: https://instagram.com/reel/DdkcaB-huOn
+    titulo: Bem-te-vi Boulder | Trolls V1 - Bloco Fugitivos (Igarapé/MG ...
+    fonte: INSTAGRAM
 - uid: JRWNVEWv9PW7cT
   boulder:
     nome: Calcinha Larga
     dificuldade: V2_BARRA_V3
+  betas:
+  - url: https://youtube.com/shorts/_WKwv8c06RY
+    titulo: Boulder Calcinha Larga V3 - Bloco Fugitivos l / Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/LQetcjrQYiY
+    titulo: Calcinha Larga V2/3 - Igarape - Setor Fugitivos
+    fonte: YOUTUBE
 - uid: DR9Kr2iM95wsLA
   boulder:
     nome: Tanga Frouxa
     dificuldade: V2
+  betas:
+  - url: https://youtube.com/shorts/5qP4Yxr_WsY
+    titulo: Boulder Canga Frouxa V2 - Setor Fugitivos l / Igarapé
+    fonte: YOUTUBE
 - uid: dVJ3EOevp6RUsJ
   boulder:
     nome: Barriga de Aluguel
     dificuldade: V5
+  betas:
+  - url: https://youtube.com/shorts/wHoDhY6QaR0
+    titulo: Boulder Barriga de Aluguel V5 - Igarameca - Igarapé - MG
+    fonte: YOUTUBE
+  - url: https://instagram.com/reel/C7M64l_ux5g
+    titulo: Reinaldo Maia | Boulder “Barriga de Aluguel - V5” ...
+    fonte: INSTAGRAM
+  - url: https://youtube.com/shorts/6UqWriclvNg
+    titulo: Boulder Barriga de Aluguel V5 | Igarapé - MG
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/nBNEDS4-fto
+    titulo: Barriga de Aluguel V4/5 - Igarapé - Setor Fugitivos
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=iieyPY5VH54
+    titulo: Boulder Barriga de Aluguel V4 hard Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/shorts/vWpqZkzswk0
+    titulo: Barriga de aluguel V4 - Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=HpPFn-lxVBI
+    titulo: Boulder Barriga de aluguel V5                   Igarapé/ Igarameca
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=Yxkh0mpvMxk
+    titulo: Barriga de aluguel, V5. Igarapé MG
+    fonte: YOUTUBE
 - uid: OM7GKqux35ulMX
   boulder:
     nome: Primeiro de todos
@@ -56,6 +104,17 @@ escaladas:
   boulder:
     nome: Inseminação Artificial
     dificuldade: V4
+  betas:
+  - url: https://youtube.com/shorts/NJD37NGljtg
+    titulo: 'Boulder Inseminação Artificial V4 - Igarameca - Igarapé- MG #rockclimbing  #climbing
+      #bouldering'
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=pnL7uLUi_qU
+    titulo: Inseminação Artificial V4 - Igarapé
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=CF0NoxaApxo
+    titulo: Inseminação Artificial V4 - Igarapé - Setor Fugitivos
+    fonte: YOUTUBE
 mapas:
 - caminho_imagem_mapa: imagens/setor_fugitivos_i_p0.webp
   largura_mapa: 1847

@@ -17,27 +17,25 @@ def _criar_croqui_etapa1_completa() -> croqui_pb2.Croqui:
         id="br_mg_painel_teste",
         uid="uid_croqui_0001",
         nome="Serra da Qualidade",
-        descricao="Croqui completo de teste para validação da nota de qualidade.",
+        cidade="Santana do Riacho",
+        estado="MG",
+        resumo="Croqui completo de teste para validação da nota de qualidade.",
         caminho_thumbnail="imagens/thumbnail.webp",
-    )
-    pico = croqui.picos.add(
-        nome="Pico Principal",
-        descricao="Acesso pela rodovia MG-010, estacionamento ao lado da portaria.",
         url_google_maps="https://maps.google.com/?q=-19.5,-43.5",
     )
-    pico.localizacao.latitude = -195000000
-    pico.localizacao.longitude = -435000000
-    pico.malha_estrada.conteudo.latitude_referencia_e7 = -195000000
-    pico.malha_estrada.conteudo.longitude_referencia_e7 = -435000000
-    pico.malha_estrada.conteudo.versao = VERSAO_ATUAL_MALHA_ESTRADA
-    no_malha = pico.malha_estrada.conteudo.nos.add()
+    croqui.localizacao.latitude = -195000000
+    croqui.localizacao.longitude = -435000000
+    croqui.malha_estrada.conteudo.latitude_referencia_e7 = -195000000
+    croqui.malha_estrada.conteudo.longitude_referencia_e7 = -435000000
+    croqui.malha_estrada.conteudo.versao = VERSAO_ATUAL_MALHA_ESTRADA
+    no_malha = croqui.malha_estrada.conteudo.nos.add()
     no_malha.no_osm_id = 1001
     no_malha.latitude_e7 = -195000000
     no_malha.longitude_e7 = -435000000
     no_malha.distancia_metros = 0
     no_malha.duracao_minutos = 0
 
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "uid_setor_00001"
     setor.nome = "Setor Principal"
@@ -58,6 +56,9 @@ def _criar_croqui_etapa1_completa() -> croqui_pb2.Croqui:
 
     ref = mapa.referencias.add(alvo_uid="uid_esc_0000001")
     ref.pontos_uids.append("uid_ponto_00001")
+
+    botao = croqui.botoes.add(uid="uid_botao_00001", texto="Como Chegar")
+    botao.destino.secao_textual.conteudo = "Acesso pela estrada principal."
 
     return croqui
 
@@ -81,7 +82,7 @@ def test_painel_exibe_nota_cascata_etapa1_e_bloqueia_publicacao_em_rascunho_inco
     qtbot.addWidget(painel)
     painel.show()
 
-    assert "333" in painel.label_nota_qualidade.text()
+    assert "200" in painel.label_nota_qualidade.text()
     assert "Rascunho" in painel.label_status_publicacao.text()
     assert not painel.label_aviso_legado.isVisible()
     assert not painel.botao_publicar.isEnabled()
@@ -99,7 +100,7 @@ def test_painel_exibe_nota_cascata_etapa1_e_bloqueia_publicacao_em_rascunho_inco
         "",
         "imagens/capa.webp",
     )
-    assert "667" in painel.label_nota_qualidade.text()
+    assert "400" in painel.label_nota_qualidade.text()
     assert painel.secoes_etapas[2].esta_expandida() is True
 
 
@@ -139,24 +140,24 @@ def test_cascata_automatica_etapas_1_2_3_e_publicacao_via_undo_redo(qtbot) -> No
 
     # Agora completa a Etapa 2 no modelo e verifica transição da cascata para a Etapa 3
     croqui.status_desenho_extraivel = croqui_pb2.Croqui.StatusDesenhoExtraivel.DESENHO_EXTRAIDO
-    pico = croqui.picos[0]
-    setor = pico.setores_ou_grupos[0].setor.conteudo
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
     setor.caminho_imagem_capa = "imagens/capa.webp"
-    setor.localizacao_estacionamento.latitude = -195000000
-    setor.localizacao_estacionamento.longitude = -435000000
-    setor.localizacao_escalada.latitude = -195001000
-    setor.localizacao_escalada.longitude = -435001000
     setor.sinal_de_celular = True
     setor.amigavel_a_criancas = True
     setor.amigavel_a_bebes = False
-    trilha = setor.trilhas.add(
+    nav = croqui.mapa_navegacao.conteudo
+    est = nav.estacionamentos.add(nome="Estacionamento")
+    est.localizacao.latitude = -195000000
+    est.localizacao.longitude = -435000000
+    dest = nav.destinos.add(alvo_uid="uid_setor_00001")
+    dest.localizacao.latitude = -195001000
+    dest.localizacao.longitude = -435001000
+    trilha = nav.trechos.add(
         nome="Trilha Principal",
-        descricao="Caminhada leve por 5 minutos.",
-        tempo_aproximacao="5 min",
+        modalidade=croqui_pb2.ModalidadeTrecho.TRILHA_FACIL,
     )
-    pt_trilha = trilha.pontos.add(nome="Início")
-    pt_trilha.localizacao.latitude = -195000000
-    pt_trilha.localizacao.longitude = -435000000
+    trilha.pontos.add(latitude=-195000000, longitude=-435000000)
+    trilha.pontos.add(latitude=-195001000, longitude=-435001000)
 
     ponto_mapa = setor.mapas[0].pontos_de_interesse[0]
     ponto_mapa.ClearField("circulo")
@@ -177,7 +178,7 @@ def test_cascata_automatica_etapas_1_2_3_e_publicacao_via_undo_redo(qtbot) -> No
     beta.url = "https://youtube.com/watch?v=dQw4w9WgXcQ"
 
     # Notifica mudança no modelo
-    model.dado_alterado.emit(croqui, "descricao")
+    model.dado_alterado.emit(croqui, "resumo")
 
     assert painel.secoes_etapas[1].esta_expandida() is False
     assert painel.secoes_etapas[2].esta_expandida() is False
@@ -217,8 +218,9 @@ def test_clique_acao_rapida_emite_foco_requisitado_e_aviso_croqui_legado_publica
     card_identidade = painel.cards_tarefas["etapa1_identidade_capa"]
     assert [b.text() for b in card_identidade.botoes_acao] == [
         "Definir nome do croqui",
-        "Adicionar descrição do croqui",
-        "Adicionar imagem de capa",
+        "Informar cidade",
+        "Informar estado",
+        "Adicionar resumo do croqui",
     ]
     qtbot.mouseClick(card_identidade.botoes_acao[0], Qt.MouseButton.LeftButton)
 
@@ -241,15 +243,17 @@ def test_painel_qualidade_coalesce_atualizacoes_durante_lote_curadoria_betas(qtb
     qtbot.addWidget(painel)
     ct_inicial = painel.total_atualizacoes_painel
 
-    rejeitados = [
-        beta_pb2.MidiaBeta(
-            url=f"https://example.com/rej/{i}",
-            titulo=f"[Query: geral | Auto-filtrado: sem menção à via] Post {i}",
-            fonte=beta_pb2.FonteMidia.BLOG,
+    candidatos = [
+        beta_pb2.CandidatoMidiaBeta(
+            midia=beta_pb2.MidiaBeta(
+                url=f"https://example.com/cand/{i}",
+                titulo=f"Post Candidato {i}",
+                fonte=beta_pb2.FonteMidia.BLOG,
+            )
         )
         for i in range(40)
     ]
-    controller.adicionar_betas_rejeitados_lote("uid_esc_0000001", rejeitados)
+    controller.adicionar_candidatos_nao_scorados("uid_esc_0000001", candidatos)
 
     assert painel.total_atualizacoes_painel == ct_inicial + 1
 
@@ -280,14 +284,16 @@ def test_painel_qualidade_adia_recalculo_quando_aba_oculta_e_atualiza_no_show_ev
     qtbot.waitExposed(abas)
 
     ct_antes = painel.total_atualizacoes_painel
-    rejeitados = [
-        beta_pb2.MidiaBeta(
-            url="https://example.com/rej/oculto",
-            titulo="Post Oculto",
-            fonte=beta_pb2.FonteMidia.BLOG,
+    candidatos = [
+        beta_pb2.CandidatoMidiaBeta(
+            midia=beta_pb2.MidiaBeta(
+                url="https://example.com/cand/oculto",
+                titulo="Post Oculto",
+                fonte=beta_pb2.FonteMidia.BLOG,
+            )
         )
     ]
-    controller.adicionar_betas_rejeitados_lote("uid_esc_0000001", rejeitados)
+    controller.adicionar_candidatos_nao_scorados("uid_esc_0000001", candidatos)
     assert painel.total_atualizacoes_painel == ct_antes
 
     abas.setCurrentWidget(painel)
@@ -359,3 +365,20 @@ def test_painel_qualidade_desconecta_modelo_anterior_e_suporta_destruicao_cpp_co
 
     # Destrói a janela C++ diretamente (QWidget::~QWidget destrói os filhos visuais antes de ~QUndoStack)
     shiboken6.delete(janela)
+
+
+def test_card_painel_qualidade_limita_botoes_visuais_mesmo_com_muitas_pendencias(qtbot) -> None:
+    """Garante que o truncamento visual de botões rápidos ocorre na View mesmo quando o motor retorna 10+ pendências."""
+    croqui = _criar_croqui_etapa1_completa()
+    setor = croqui.setores_ou_grupos[0].setor.conteudo
+    setor.ClearField("escaladas")
+    for i in range(10):
+        esc = setor.escaladas.add(uid=f"uid_view_p_{i:02d}")
+        esc.via_esportiva.nome = f"Via Sem Grau {i + 1}"
+
+    model = CroquiModel(croqui)
+    painel = WidgetPainelQualidade(model, CroquiController(model, QUndoStack()))
+    qtbot.addWidget(painel)
+
+    card_grau = painel.cards_tarefas["etapa1_grau_dificuldade"]
+    assert len(card_grau.botoes_acao) == 4

@@ -178,38 +178,35 @@ def _montar_indice_e_candidatos_foco(
     assert raiz is not None
 
     linhas: list[str] = [
-        f"- Croqui id={raiz.id!r} | uid={raiz.uid} | nome={raiz.nome!r} | botoes={len(raiz.botoes)}"
+        f"- Croqui id={raiz.id!r} | uid={raiz.uid} | nome={raiz.nome!r} | "
+        f"cidade={raiz.cidade!r} | estado={raiz.estado} | botoes={len(raiz.botoes)}"
     ]
     for idx_b, botao in enumerate(raiz.botoes):
         linhas.append(f"  - Botao[{idx_b}] uid={botao.uid} | texto={botao.texto!r}")
 
     candidatos_setor: list[tuple[str, str, list[str]]] = []
-    for idx_p, pico in enumerate(raiz.picos):
-        linhas.append(
-            f"- Pico picos.{idx_p} | nome={pico.nome!r} | cidade={pico.cidade!r} | estado={pico.estado}"
-        )
-        for idx_sg, sg in enumerate(pico.setores_ou_grupos):
-            if sg.HasField("grupo"):
-                grp = sg.grupo.conteudo
-                linhas.append(
-                    f"  - Grupo uid={grp.uid} (picos.{idx_p}.setores_ou_grupos.{idx_sg}) | "
-                    f"nome={grp.nome!r} | mapas={len(grp.mapas)} | setores={len(grp.setores)}"
-                )
-                setores_iter = [arq_s.conteudo for arq_s in grp.setores]
-            else:
-                setores_iter = [sg.setor.conteudo]
+    for idx_sg, sg in enumerate(raiz.setores_ou_grupos):
+        if sg.HasField("grupo"):
+            grp = sg.grupo.conteudo
+            linhas.append(
+                f"  - Grupo uid={grp.uid} (setores_ou_grupos.{idx_sg}) | "
+                f"nome={grp.nome!r} | mapas={len(grp.mapas)} | setores={len(grp.setores)}"
+            )
+            setores_iter = [arq_s.conteudo for arq_s in grp.setores]
+        else:
+            setores_iter = [sg.setor.conteudo]
 
-            for setor in setores_iter:
-                linhas.append(
-                    f"    - Setor uid={setor.uid} | nome={setor.nome!r} | "
-                    f"mapas={len(setor.mapas)} | escaladas={len(setor.escaladas)}"
-                )
-                nomes_vias: list[str] = []
-                for esc in setor.escaladas:
-                    nome_v, linha_esc = _descrever_escalada_linha(esc)
-                    nomes_vias.append(nome_v)
-                    linhas.append(linha_esc)
-                candidatos_setor.append((str(setor.uid), str(setor.nome), nomes_vias))
+        for setor in setores_iter:
+            linhas.append(
+                f"    - Setor uid={setor.uid} | nome={setor.nome!r} | "
+                f"mapas={len(setor.mapas)} | escaladas={len(setor.escaladas)}"
+            )
+            nomes_vias: list[str] = []
+            for esc in setor.escaladas:
+                nome_v, linha_esc = _descrever_escalada_linha(esc)
+                nomes_vias.append(nome_v)
+                linhas.append(linha_esc)
+            candidatos_setor.append((str(setor.uid), str(setor.nome), nomes_vias))
 
     return "\n".join(linhas), candidatos_setor
 

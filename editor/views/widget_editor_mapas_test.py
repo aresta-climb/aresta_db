@@ -113,10 +113,9 @@ def test_configurar_lista_mapas_todos_niveis(qtbot):
 
     # Construção de um Croqui real para testar campos
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
 
     # Grupo com Mapa
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo Teste"
     mapa_grupo = sg_grupo.grupo.conteudo.mapas.add()
     mapa_grupo.caminho_imagem_mapa = "mapa_grupo.webp"
@@ -128,7 +127,7 @@ def test_configurar_lista_mapas_todos_niveis(qtbot):
     mapa_subsetor.caminho_imagem_mapa = "mapa_subsetor.webp"
 
     # Setor raiz com Mapa
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Setor Teste"
     mapa_setor = sg_setor.setor.conteudo.mapas.add()
     mapa_setor.caminho_imagem_mapa = "mapa_setor.webp"
@@ -145,17 +144,17 @@ def test_configurar_lista_mapas_todos_niveis(qtbot):
     # Mapa do Grupo
     item_grupo = widget.list_widget.item(0)
     assert item_grupo.text() == "mapa_grupo.webp"
-    assert item_grupo.data(Qt.ItemDataRole.UserRole) == ("grupo", 0, 0, 0)
+    assert item_grupo.data(Qt.ItemDataRole.UserRole) == ("grupo", 0, 0)
 
     # Mapa do Sub-Setor (dentro do Grupo)
     item_subsetor = widget.list_widget.item(1)
     assert item_subsetor.text() == "mapa_subsetor.webp"
-    assert item_subsetor.data(Qt.ItemDataRole.UserRole) == ("subsetor", 0, 0, 0, 0)
+    assert item_subsetor.data(Qt.ItemDataRole.UserRole) == ("subsetor", 0, 0, 0)
 
     # Mapa do Setor
     item_setor = widget.list_widget.item(2)
     assert item_setor.text() == "mapa_setor.webp"
-    assert item_setor.data(Qt.ItemDataRole.UserRole) == ("setor", 0, 1, 0)
+    assert item_setor.data(Qt.ItemDataRole.UserRole) == ("setor", 1, 0)
 
 
 def test_configurar_lista_mapas_inclui_escaladas_e_permite_selecao(qtbot):
@@ -176,10 +175,9 @@ def test_configurar_lista_mapas_inclui_escaladas_e_permite_selecao(qtbot):
     widget.mapas_controller = mock_controller
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
 
     # 1. Escalada dentro de Setor direto
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Bloco da Entrada"
     escalada_boulder = sg_setor.setor.conteudo.escaladas.add()
     escalada_boulder.boulder.nome = "Sit Start do Bloco"
@@ -189,7 +187,7 @@ def test_configurar_lista_mapas_inclui_escaladas_e_permite_selecao(qtbot):
     mapa_boulder.altura_mapa = 800
 
     # 2. Escalada dentro de Sub-setor de um Grupo
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo Alto"
     subsetor = sg_grupo.grupo.conteudo.setores.add()
     subsetor.conteudo.nome = "Parede Principal"
@@ -210,7 +208,7 @@ def test_configurar_lista_mapas_inclui_escaladas_e_permite_selecao(qtbot):
     # Verifica item 0 (boulder no setor)
     item_boulder = widget.list_widget.item(0)
     assert item_boulder.text() == "boulder_sit_start_p0.webp"
-    assert item_boulder.data(Qt.ItemDataRole.UserRole) == ("escalada_setor", 0, 0, 0, 0)
+    assert item_boulder.data(Qt.ItemDataRole.UserRole) == ("escalada_setor", 0, 0, 0)
 
     # Seleciona o boulder e verifica que carregou o mapa
     widget.list_widget.setCurrentItem(item_boulder)
@@ -220,7 +218,7 @@ def test_configurar_lista_mapas_inclui_escaladas_e_permite_selecao(qtbot):
     # Verifica item 1 (via no sub-setor do grupo)
     item_via = widget.list_widget.item(1)
     assert item_via.text() == "via_fissura_p0.webp"
-    assert item_via.data(Qt.ItemDataRole.UserRole) == ("escalada_subsetor", 0, 1, 0, 0, 0)
+    assert item_via.data(Qt.ItemDataRole.UserRole) == ("escalada_subsetor", 1, 0, 0, 0)
 
     # Seleciona a via e verifica que carregou o mapa
     widget.list_widget.setCurrentItem(item_via)
@@ -246,8 +244,7 @@ def test_selecao_mantida_apos_atualizacao(qtbot):
     mock_model = MagicMock()
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "mapa.png"
 
@@ -257,7 +254,7 @@ def test_selecao_mantida_apos_atualizacao(qtbot):
 
     # Preenche manualmente a lista e seleciona
     item = QListWidgetItem("mapa.png")
-    item.setData(Qt.ItemDataRole.UserRole, ("setor", 0, 0, 0))
+    item.setData(Qt.ItemDataRole.UserRole, ("setor", 0, 0))
     widget.list_widget.addItem(item)
     widget.list_widget.setCurrentItem(item)
 
@@ -267,7 +264,7 @@ def test_selecao_mantida_apos_atualizacao(qtbot):
     assert widget.list_widget.count() == 1
     current = widget.list_widget.currentItem()
     assert current is not None
-    assert current.data(Qt.ItemDataRole.UserRole) == ("setor", 0, 0, 0)
+    assert current.data(Qt.ItemDataRole.UserRole) == ("setor", 0, 0)
 
 
 def test_zoom_nao_reseta_ao_alterar_pontos(qtbot):
@@ -358,10 +355,9 @@ def test_configurar_lista_mapas_todos_niveis(qtbot):
 
     # Construção de um Croqui real para testar campos
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
 
     # Grupo com Mapa
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Grupo Teste"
     mapa_grupo = sg_grupo.grupo.conteudo.mapas.add()
     mapa_grupo.caminho_imagem_mapa = "mapa_grupo.webp"
@@ -373,7 +369,7 @@ def test_configurar_lista_mapas_todos_niveis(qtbot):
     mapa_subsetor.caminho_imagem_mapa = "mapa_subsetor.webp"
 
     # Setor raiz com Mapa
-    sg_setor = pico.setores_ou_grupos.add()
+    sg_setor = croqui.setores_ou_grupos.add()
     sg_setor.setor.conteudo.nome = "Setor Teste"
     mapa_setor = sg_setor.setor.conteudo.mapas.add()
     mapa_setor.caminho_imagem_mapa = "mapa_setor.webp"
@@ -390,17 +386,17 @@ def test_configurar_lista_mapas_todos_niveis(qtbot):
     # Mapa do Grupo
     item_grupo = widget.list_widget.item(0)
     assert item_grupo.text() == "mapa_grupo.webp"
-    assert item_grupo.data(Qt.ItemDataRole.UserRole) == ("grupo", 0, 0, 0)
+    assert item_grupo.data(Qt.ItemDataRole.UserRole) == ("grupo", 0, 0)
 
     # Mapa do Sub-Setor (dentro do Grupo)
     item_subsetor = widget.list_widget.item(1)
     assert item_subsetor.text() == "mapa_subsetor.webp"
-    assert item_subsetor.data(Qt.ItemDataRole.UserRole) == ("subsetor", 0, 0, 0, 0)
+    assert item_subsetor.data(Qt.ItemDataRole.UserRole) == ("subsetor", 0, 0, 0)
 
     # Mapa do Setor
     item_setor = widget.list_widget.item(2)
     assert item_setor.text() == "mapa_setor.webp"
-    assert item_setor.data(Qt.ItemDataRole.UserRole) == ("setor", 0, 1, 0)
+    assert item_setor.data(Qt.ItemDataRole.UserRole) == ("setor", 1, 0)
 
 
 def test_selecao_mantida_apos_atualizacao(qtbot):
@@ -421,8 +417,7 @@ def test_selecao_mantida_apos_atualizacao(qtbot):
     mock_model = MagicMock()
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "mapa.png"
 
@@ -432,7 +427,7 @@ def test_selecao_mantida_apos_atualizacao(qtbot):
 
     # Preenche manualmente a lista e seleciona
     item = QListWidgetItem("mapa.png")
-    item.setData(Qt.ItemDataRole.UserRole, ("setor", 0, 0, 0))
+    item.setData(Qt.ItemDataRole.UserRole, ("setor", 0, 0))
     widget.list_widget.addItem(item)
     widget.list_widget.setCurrentItem(item)
 
@@ -442,7 +437,7 @@ def test_selecao_mantida_apos_atualizacao(qtbot):
     assert widget.list_widget.count() == 1
     current = widget.list_widget.currentItem()
     assert current is not None
-    assert current.data(Qt.ItemDataRole.UserRole) == ("setor", 0, 0, 0)
+    assert current.data(Qt.ItemDataRole.UserRole) == ("setor", 0, 0)
 
 
 def test_zoom_nao_reseta_ao_alterar_pontos(qtbot):
@@ -653,8 +648,7 @@ def test_mapas_gerais_sao_listados_e_carregados(qtbot):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    mapa_geral = pico.mapas_gerais.conteudo.mapas.add()
+    mapa_geral = croqui.mapas_gerais.conteudo.mapas.add()
     mapa_geral.caminho_imagem_mapa = "mapa_geral_1.jpg"
 
     class MockSignal:
@@ -679,7 +673,7 @@ def test_mapas_gerais_sao_listados_e_carregados(qtbot):
     assert "mapa_geral_1.jpg" in items
 
     # Simulate clicking on it
-    widget.selecionar_mapa_por_indices(0, -1, 0)
+    widget.selecionar_mapa_por_indices(-1, 0)
     assert widget.msg_mapa_proxy is not None
     assert widget.msg_mapa_proxy.caminho_imagem_mapa == "mapa_geral_1.jpg"
 
@@ -3173,8 +3167,8 @@ def test_remocao_reativa_de_mapa_ativo_descarrega_cena_e_limpa_selecao(qtbot, tm
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico Teste")
-    sg = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico Teste"
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor A"
 
@@ -3192,8 +3186,8 @@ def test_remocao_reativa_de_mapa_ativo_descarrega_cena_e_limpa_selecao(qtbot, tm
     widget.configurar_lista_mapas()
 
     # Seleciona o mapa ativo
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    widget.set_mapa_atual(proxy_mapa, pico_idx=0, grupo_idx=0, mapa_idx=0, tipo="setor")
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
     assert widget.msg_mapa_proxy is not None
     assert widget.list_widget.count() == 1
 
@@ -3219,8 +3213,8 @@ def test_adicao_reativa_de_mapa_atualiza_lista(qtbot, tmp_path):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico Teste")
-    sg = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico Teste"
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor A"
 
@@ -3251,8 +3245,8 @@ def test_mapa_ativo_valido_com_mapa_conectado_e_desconectado(qtbot, tmp_path):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico Teste")
-    sg = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico Teste"
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor A"
     mapa = setor.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
@@ -3270,7 +3264,7 @@ def test_mapa_ativo_valido_com_mapa_conectado_e_desconectado(qtbot, tmp_path):
     assert widget._mapa_ativo_valido() is False
 
     # 2. Com mapa pertencente à árvore -> True
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.msg_mapa_proxy = proxy_mapa
     assert widget._mapa_ativo_valido() is True
 
@@ -3291,8 +3285,8 @@ def test_operacoes_de_mutacao_abortam_quando_mapa_invalido(qtbot, tmp_path, mock
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico Teste")
-    sg = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico Teste"
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.mapas.add(caminho_imagem_mapa="imagens/mapa.webp")
 
@@ -3597,21 +3591,21 @@ def test_obter_setor_atual_fluxos(qtbot):
     assert widget._obter_setor_atual() is None
 
     # 3. Com subsetor dentro de grupo
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico 1"
+    sg = croqui.setores_ou_grupos.add()
     grupo = sg.grupo.conteudo
     subsetor = grupo.setores.add()
     subsetor.conteudo.nome = "Subsetor A"
     mapa_sub = subsetor.conteudo.mapas.add(caminho_imagem_mapa="sub.webp")
 
     widget.msg_mapa_proxy = mapa_sub
-    widget.dados_atuais = {"pico_idx": 0, "sg_idx": 0, "s_idx": 0, "tipo": "subsetor"}
+    widget.dados_atuais = {"sg_idx": 0, "s_idx": 0, "tipo": "subsetor"}
     setor_obtido = widget._obter_setor_atual()
     assert setor_obtido is not None
     assert setor_obtido.nome == "Subsetor A"
 
     # 4. Fallback: índices não batem, mas mapa existe em grupo
-    widget.dados_atuais = {"pico_idx": 99, "sg_idx": 99, "s_idx": 99, "tipo": "subsetor"}
+    widget.dados_atuais = {"sg_idx": 99, "s_idx": 99, "tipo": "subsetor"}
     setor_fb = widget._obter_setor_atual()
     assert setor_fb is not None
     assert setor_fb.nome == "Subsetor A"
@@ -3816,8 +3810,8 @@ def test_cobertura_restante_novos_metodos(qtbot, mocker):
 
     # 2. _obter_setor_atual com fallback em setor padrão e quando mapa não existe em nenhum setor
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico 1")
-    sg = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico 1"
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Normal"
     mapa_sec = setor.mapas.add(caminho_imagem_mapa="normal.webp")
@@ -3826,7 +3820,7 @@ def test_cobertura_restante_novos_metodos(qtbot, mocker):
     widget.croqui_model = model
     # Mapa associado está no Setor Normal, mas índices estão errados -> usa fallback em sg.setor
     widget.msg_mapa_proxy = mapa_sec
-    widget.dados_atuais = {"pico_idx": 99, "sg_idx": 99}
+    widget.dados_atuais = {"sg_idx": 99}
     setor_fb = widget._obter_setor_atual()
     assert setor_fb is not None
     assert setor_fb.nome == "Setor Normal"
@@ -3850,11 +3844,11 @@ def test_cobertura_restante_novos_metodos(qtbot, mocker):
     mock_sg = MagicMock()
     mock_sg.setor = "SetorDireto"
     mock_croqui_plano = MagicMock()
-    mock_croqui_plano.picos = [MagicMock(setores_ou_grupos=[mock_sg])]
+    mock_croqui_plano.setores_ou_grupos = [mock_sg]
     mock_model_plano = MagicMock()
     mock_model_plano.obter_croqui_readonly.return_value = mock_croqui_plano
     widget.croqui_model = mock_model_plano
-    widget.dados_atuais = {"pico_idx": 0, "sg_idx": 0, "tipo": "setor"}
+    widget.dados_atuais = {"sg_idx": 0, "tipo": "setor"}
     assert widget._obter_setor_atual() == "SetorDireto"
 
 
@@ -4518,8 +4512,7 @@ def test_alteracao_rotulo_no_atualiza_painel_referencias_em_tempo_real(qtbot):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "mapa.png"
 
@@ -4541,7 +4534,7 @@ def test_alteracao_rotulo_no_atualiza_painel_referencias_em_tempo_real(qtbot):
     widget = WidgetEditorMapas(mapas_controller=controller)
     qtbot.addWidget(widget)
 
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     card = widget.painel_referencias.layout_cards.itemAt(0).widget()
@@ -4570,8 +4563,7 @@ def test_renomear_poi_no_mapa_atualiza_referencias_em_tempo_real(qtbot, mocker):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "mapa.png"
 
@@ -4593,7 +4585,7 @@ def test_renomear_poi_no_mapa_atualiza_referencias_em_tempo_real(qtbot, mocker):
     widget = WidgetEditorMapas(mapas_controller=controller)
     qtbot.addWidget(widget)
 
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     card = widget.painel_referencias.layout_cards.itemAt(0).widget()
@@ -4631,7 +4623,7 @@ def test_renomear_poi_no_mapa_atualiza_referencias_em_tempo_real(qtbot, mocker):
 
     # Verifica se o ID no mapa foi alterado
     croqui_atual = model.obter_croqui_readonly()
-    mapa_atual = croqui_atual.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    mapa_atual = croqui_atual.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert mapa_atual.pontos_de_interesse[0].uid == "poi_setor_renomeado"
     assert mapa_atual.pontos_de_interesse[0].rotulo == "Setor Novo Bloco"
     # Verifica se a referência no mapa foi atualizada em cascata
@@ -4643,7 +4635,7 @@ def test_renomear_poi_no_mapa_atualiza_referencias_em_tempo_real(qtbot, mocker):
 
     # Testa Undo
     stack.undo()
-    mapa_undo = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    mapa_undo = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert mapa_undo.pontos_de_interesse[0].uid == "poi_setor_1"
     assert list(mapa_undo.referencias[0].pontos_uids) == ["poi_setor_1"]
     card_undo = widget.painel_referencias.layout_cards.itemAt(0).widget()
@@ -5034,9 +5026,8 @@ def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot, monkeypatch):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = Croqui()
-    pico = croqui.picos.add()
-    pico.nome = "Pico Teste"
-    sg = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico Teste"
+    sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "mapa.png"
 
@@ -5054,7 +5045,7 @@ def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot, monkeypatch):
     widget = WidgetEditorMapas(mapas_controller=controller)
     qtbot.addWidget(widget)
 
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     item_poi = widget.itens_poi.get(0)
@@ -5087,21 +5078,21 @@ def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot, monkeypatch):
     assert item_poi.pt_dict.get("cor") == "#FFD600"
     assert item_poi.pen().color().name().upper() == "#FFD600"
     croqui_atual = model.obter_croqui_readonly()
-    mapa_atual = croqui_atual.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    mapa_atual = croqui_atual.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert mapa_atual.pontos_de_interesse[0].cor == "#FFD600"
 
     # Testa Undo
     stack.undo()
     assert item_poi.pen().color() == QColor(100, 255, 100)
     croqui_undo = model.obter_croqui_readonly()
-    mapa_undo = croqui_undo.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    mapa_undo = croqui_undo.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert mapa_undo.pontos_de_interesse[0].cor == ""
 
     # Testa Redo
     stack.redo()
     assert item_poi.pen().color().name().upper() == "#FFD600"
     croqui_redo = model.obter_croqui_readonly()
-    mapa_redo = croqui_redo.picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    mapa_redo = croqui_redo.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert mapa_redo.pontos_de_interesse[0].cor == "#FFD600"
 
 
@@ -5185,8 +5176,7 @@ def test_atualizar_lista_mapas_allowlist(mocker, qtbot):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    mapa = pico.mapas_gerais.conteudo.mapas.add()
+    mapa = croqui.mapas_gerais.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "mapa_teste.png"
 
     model = CroquiModel(croqui)
@@ -5211,7 +5201,7 @@ def test_atualizar_lista_mapas_allowlist(mocker, qtbot):
     assert spy_clear.call_count == 1
 
     # Campo em escopo (ex: 'mapas') deve reconstruir
-    widget._atualizar_lista_mapas(pico.mapas_gerais.conteudo, "mapas")
+    widget._atualizar_lista_mapas(croqui.mapas_gerais.conteudo, "mapas")
     assert spy_clear.call_count == 2
 
     # Chamada sem argumentos (ex: inicialização direta) deve reconstruir
@@ -5229,8 +5219,8 @@ def test_adicionar_rotas_sequenciais_selecao_independente_e_undo_limpo(qtbot):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico Teste")
-    sg = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico Teste"
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.nome = "Setor Teste"
     mapa = setor.mapas.add(largura_mapa=1000, altura_mapa=1000)
@@ -5241,8 +5231,8 @@ def test_adicionar_rotas_sequenciais_selecao_independente_e_undo_limpo(qtbot):
     widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
     qtbot.addWidget(widget)
 
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
-    proxy_setor = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_setor = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     widget.set_mapa_atual(proxy_mapa)
 
     # Adiciona rota 1
@@ -5290,13 +5280,13 @@ def test_finalizar_modo_nova_rota_usa_setor_do_mapa_ativo(qtbot):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add(nome="Pico Teste")
-    sg1 = pico.setores_ou_grupos.add()
+    croqui.nome = "Pico Teste"
+    sg1 = croqui.setores_ou_grupos.add()
     setor_ativo = sg1.setor.conteudo
     setor_ativo.nome = "Setor Ativo"
     mapa_ativo = setor_ativo.mapas.add(largura_mapa=1000, altura_mapa=1000)
 
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     setor_estrangeiro = sg2.setor.conteudo
     setor_estrangeiro.nome = "Setor Estrangeiro"
 
@@ -5306,7 +5296,7 @@ def test_finalizar_modo_nova_rota_usa_setor_do_mapa_ativo(qtbot):
     widget = WidgetEditorMapas(mapas_controller=mock_controller, croqui_model=model)
     qtbot.addWidget(widget)
 
-    proxy_setor_ativo = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    proxy_setor_ativo = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     proxy_mapa_ativo = proxy_setor_ativo.mapas[0]
     widget.set_mapa_atual(proxy_mapa_ativo)
 
@@ -5345,8 +5335,7 @@ def test_selecao_mapa_escalada_em_setor_com_mapas_proprios_mantem_item_destacado
     widget.mapas_controller = mock_controller
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor com Mapa Próprio"
 
     # Mapa próprio do setor
@@ -5395,10 +5384,9 @@ def test_navegacao_teclado_passa_por_mapas_de_escalada_sem_ciclo(qtbot):
     widget.mapas_controller = mock_controller
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
 
     # Setor 1: com mapa próprio e uma escalada com mapa
-    sg1 = pico.setores_ou_grupos.add()
+    sg1 = croqui.setores_ou_grupos.add()
     sg1.setor.conteudo.nome = "Setor 1"
     mapa1 = sg1.setor.conteudo.mapas.add()
     mapa1.caminho_imagem_mapa = "imagens/s1_mapa.webp"
@@ -5408,7 +5396,7 @@ def test_navegacao_teclado_passa_por_mapas_de_escalada_sem_ciclo(qtbot):
     mapa_esc1.caminho_imagem_mapa = "imagens/s1_via_mapa.webp"
 
     # Setor 2: com mapa próprio
-    sg2 = pico.setores_ou_grupos.add()
+    sg2 = croqui.setores_ou_grupos.add()
     sg2.setor.conteudo.nome = "Setor 2"
     mapa2 = sg2.setor.conteudo.mapas.add()
     mapa2.caminho_imagem_mapa = "imagens/s2_mapa.webp"
@@ -5450,8 +5438,7 @@ def test_selecionar_mapa_invoca_scroll_to_item(qtbot):
     widget.mapas_controller = mock_controller
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "imagens/mapa_scroll.webp"
 
@@ -5459,7 +5446,7 @@ def test_selecionar_mapa_invoca_scroll_to_item(qtbot):
     widget.configurar_lista_mapas()
 
     with patch.object(widget.list_widget, "scrollToItem") as mock_scroll:
-        sucesso = widget.selecionar_mapa_por_indices(0, 0, 0, tipo="setor")
+        sucesso = widget.selecionar_mapa_por_indices(0, 0, tipo="setor")
         assert sucesso is True
         assert mock_scroll.call_count >= 1
 
@@ -5476,15 +5463,12 @@ def test_selecionar_mapa_por_indices_todos_tipos_e_fallbacks(qtbot):
 
     itens_dados = [
         ("Item sem dados", None),
-        ("Mapa Geral", ("mapa_geral", 0, -1, 0)),
-        ("Setor", ("setor", 0, 1, 0)),
-        ("Grupo", ("grupo", 0, 2, 0)),
-        ("Subsetor", ("subsetor", 0, 2, 0, 0)),
-        ("Escalada Setor", ("escalada_setor", 0, 1, 0, 0)),
-        ("Escalada Subsetor", ("escalada_subsetor", 0, 2, 0, 0, 0)),
-        ("Legado Geral 3", (0, -1, 1)),
-        ("Legado Setor 3", (0, 1, 1)),
-        ("Legado Setor 4", ("setor", 0, 1, 2)),
+        ("Mapa Geral", ("mapa_geral", -1, 0)),
+        ("Setor", ("setor", 1, 0)),
+        ("Grupo", ("grupo", 2, 0)),
+        ("Subsetor", ("subsetor", 2, 0, 0)),
+        ("Escalada Setor", ("escalada_setor", 1, 0, 0)),
+        ("Escalada Subsetor", ("escalada_subsetor", 2, 0, 0, 0)),
     ]
     for texto, dados in itens_dados:
         item = QListWidgetItem(texto)
@@ -5493,28 +5477,25 @@ def test_selecionar_mapa_por_indices_todos_tipos_e_fallbacks(qtbot):
         widget.list_widget.addItem(item)
 
     # 1. Casamento com tipo explícito
-    assert widget.selecionar_mapa_por_indices(0, -1, 0, tipo="mapa_geral") is True
-    assert widget.selecionar_mapa_por_indices(0, 1, 0, tipo="setor") is True
-    assert widget.selecionar_mapa_por_indices(0, 2, 0, tipo="grupo") is True
-    assert widget.selecionar_mapa_por_indices(0, 2, 0, s_idx=0, tipo="subsetor") is True
-    assert widget.selecionar_mapa_por_indices(0, 1, 0, e_idx=0, tipo="escalada_setor") is True
+    assert widget.selecionar_mapa_por_indices(-1, 0, tipo="mapa_geral") is True
+    assert widget.selecionar_mapa_por_indices(1, 0, tipo="setor") is True
+    assert widget.selecionar_mapa_por_indices(2, 0, tipo="grupo") is True
+    assert widget.selecionar_mapa_por_indices(2, 0, s_idx=0, tipo="subsetor") is True
+    assert widget.selecionar_mapa_por_indices(1, 0, e_idx=0, tipo="escalada_setor") is True
     assert (
-        widget.selecionar_mapa_por_indices(0, 2, 0, s_idx=0, e_idx=0, tipo="escalada_subsetor")
-        is True
+        widget.selecionar_mapa_por_indices(2, 0, s_idx=0, e_idx=0, tipo="escalada_subsetor") is True
     )
 
     # 2. Casamento com inferência (tipo is None)
-    assert widget.selecionar_mapa_por_indices(0, 2, 0, s_idx=0, e_idx=0) is True
-    assert widget.selecionar_mapa_por_indices(0, 1, 0, e_idx=0) is True
-    assert widget.selecionar_mapa_por_indices(0, 2, 0, s_idx=0) is True
-    assert widget.selecionar_mapa_por_indices(0, -1, 0) is True
-    assert widget.selecionar_mapa_por_indices(0, -1, 1) is True
-    assert widget.selecionar_mapa_por_indices(0, 1, 0) is True
-    assert widget.selecionar_mapa_por_indices(0, 1, 1) is True
-    assert widget.selecionar_mapa_por_indices(0, 1, 2) is True
+    assert widget.selecionar_mapa_por_indices(2, 0, s_idx=0, e_idx=0) is True
+    assert widget.selecionar_mapa_por_indices(1, 0, e_idx=0) is True
+    assert widget.selecionar_mapa_por_indices(2, 0, s_idx=0) is True
+    assert widget.selecionar_mapa_por_indices(-1, 0) is True
+    assert widget.selecionar_mapa_por_indices(1, 0) is True
+    assert widget.selecionar_mapa_por_indices(2, 0) is True
 
     # 3. Item inexistente retorna False
-    assert widget.selecionar_mapa_por_indices(99, 99, 99) is False
+    assert widget.selecionar_mapa_por_indices(99, 99) is False
 
 
 def test_remover_destaque_pois_restaura_referencia_selecionada(qtbot):
@@ -6176,8 +6157,7 @@ def _criar_widget_com_rota_base_para_confluencia(qtbot):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_1"
     setor.nome = "Setor Teste"
@@ -6190,7 +6170,7 @@ def _criar_widget_com_rota_base_para_confluencia(qtbot):
     widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
     qtbot.addWidget(widget)
 
-    proxy_setor = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo
+    proxy_setor = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     proxy_mapa = proxy_setor.mapas[0]
 
     controller.adicionar_rota_com_tracado(
@@ -6200,7 +6180,6 @@ def _criar_widget_com_rota_base_para_confluencia(qtbot):
         [(100.0, 500.0), (100.0, 300.0), (100.0, 100.0)],
     )
 
-    widget.pico_idx = 0
     widget.sg_idx = 0
     widget.mapa_idx = 0
     widget.set_mapa_atual(proxy_mapa)
@@ -6413,8 +6392,7 @@ def test_poi_definir_e_restaurar_tamanho_fonte_manual_com_undo_redo(qtbot):
     from editor.views.widget_editor_mapas import DialogoEdicaoPOI, WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_1"
     mapa = setor.mapas.add()
@@ -6433,7 +6411,7 @@ def test_poi_definir_e_restaurar_tamanho_fonte_manual_com_undo_redo(qtbot):
 
     widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
     qtbot.addWidget(widget)
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     item = widget.itens_poi[0]
@@ -6481,8 +6459,7 @@ def test_poi_preenchido_contraste_texto_highlight_e_preservacao_cor(qtbot):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_1"
     esc = setor.escaladas.add()
@@ -6519,7 +6496,7 @@ def test_poi_preenchido_contraste_texto_highlight_e_preservacao_cor(qtbot):
 
     widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
     qtbot.addWidget(widget)
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     item_box = widget.itens_poi[0]
@@ -6585,8 +6562,7 @@ def test_alca_no_trajeto_redimensionar_ctrl_drag_e_escala_todos_os_marcadores(qt
     from editor.views.widget_editor_mapas import ItemTrajetoLinha, WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_1"
     mapa = setor.mapas.add()
@@ -6615,7 +6591,7 @@ def test_alca_no_trajeto_redimensionar_ctrl_drag_e_escala_todos_os_marcadores(qt
 
     widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
     qtbot.addWidget(widget)
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     item_linha = widget.itens_poi[0]
@@ -6702,8 +6678,7 @@ def test_sliders_bulk_nos_linha_espessura_linha_e_quadrado_undo_redo(qtbot):
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_1"
     mapa = setor.mapas.add()
@@ -6736,7 +6711,7 @@ def test_sliders_bulk_nos_linha_espessura_linha_e_quadrado_undo_redo(qtbot):
 
     widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
     qtbot.addWidget(widget)
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     # 1. Slider de Nós de Linha (+50%)
@@ -6791,8 +6766,7 @@ def test_criacao_rapida_ponto_opaco_autovinculacao_duplicar_e_memoria_estilo(qtb
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
-    pico = croqui.picos.add()
-    sg = pico.setores_ou_grupos.add()
+    sg = croqui.setores_ou_grupos.add()
     setor = sg.setor.conteudo
     setor.uid = "setor_1"
     esc = setor.escaladas.add()
@@ -6809,7 +6783,7 @@ def test_criacao_rapida_ponto_opaco_autovinculacao_duplicar_e_memoria_estilo(qtb
 
     widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
     qtbot.addWidget(widget)
-    proxy_mapa = model.obter_croqui_readonly().picos[0].setores_ou_grupos[0].setor.conteudo.mapas[0]
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
     # 1. Seleciona a referência no painel (ou via callback de seleção)
@@ -6877,3 +6851,100 @@ def test_criacao_rapida_ponto_opaco_autovinculacao_duplicar_e_memoria_estilo(qtb
     assert mapa.pontos_de_interesse[0].circulo.x == 180
     assert mapa.pontos_de_interesse[0].circulo.y == 220
     assert mapa.pontos_de_interesse[0].preenchido is True
+
+
+def test_snap_magnetico_em_pois_discretos_e_suspensao_com_alt(qapp, tmp_path):
+    """
+    Valida que arrastar um POI discreto (circulo) para perto de outro POI ou nó de linha
+    atrai magneticamente as coordenadas (x, y) registrando no histórico, e que segurar Alt
+    suspende temporariamente o snap magnético.
+    """
+    from PIL import Image
+    from PySide6.QtGui import QUndoStack
+
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.widget_editor_mapas import (
+        ItemBoundingCirculo,
+        WidgetEditorMapas,
+        registrar_movimento_final,
+    )
+
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    Image.new("RGB", (400, 300), (80, 80, 80)).save(pasta_img / "parede.webp", "WEBP")
+
+    croqui = Croqui(uid="crq_snap_poi01", nome="Croqui Snap POI")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "set_snap_poi01"
+    setor.nome = "Setor Snap"
+    mapa = setor.mapas.add(
+        caminho_imagem_mapa="imagens/parede.webp", largura_mapa=400, altura_mapa=300
+    )
+
+    poi_alvo = mapa.pontos_de_interesse.add(uid="poi_alvo_00001", rotulo="1")
+    poi_alvo.linha.conteudo.nos.add(x=150, y=150)
+    poi_alvo.linha.conteudo.nos.add(x=250, y=150)
+
+    poi_movel = mapa.pontos_de_interesse.add(uid="poi_movel_0002", rotulo="2")
+    poi_movel.circulo.x = 50
+    poi_movel.circulo.y = 50
+    poi_movel.circulo.raio = 12
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+    mapas_controller = MapasController(model, undo_stack)
+
+    widget = WidgetEditorMapas(
+        mapas_controller,
+        croqui_model=model,
+        croqui_controller=controller,
+    )
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
+    widget.set_mapa_atual(proxy_mapa)
+
+    cena = widget.visualizador.scene()
+    item_circ = next(
+        it
+        for it in cena.items()
+        if isinstance(it, ItemBoundingCirculo) and it.obter_uid() == "poi_movel_0002"
+    )
+
+    # 1. Simula arraste sem Alt até (156, 145) -> dentro do raio de 15px do nó (150, 150)
+    item_circ._estado_inicial = dict(item_circ.obter_dict_atualizado())
+    item_circ._arrastando_mouse = True
+    item_circ._alt_suspenso = False
+    item_circ.setPos(156, 145)
+    assert (item_circ.x(), item_circ.y()) == (150.0, 150.0)
+    assert widget.item_mira_snap is not None and widget.item_mira_snap.isVisible()
+
+    item_circ._arrastando_mouse = False
+    widget.ocultar_mira_snap()
+    registrar_movimento_final(item_circ, item_circ._estado_inicial)
+    assert (mapa.pontos_de_interesse[1].circulo.x, mapa.pontos_de_interesse[1].circulo.y) == (
+        150,
+        150,
+    )
+
+    # Undo reverte o movimento
+    undo_stack.undo()
+    assert (mapa.pontos_de_interesse[1].circulo.x, mapa.pontos_de_interesse[1].circulo.y) == (
+        50,
+        50,
+    )
+
+    # 2. Simula arraste segurando Alt -> posiciona livremente em (156, 145) sem snap
+    item_circ = next(
+        it
+        for it in cena.items()
+        if isinstance(it, ItemBoundingCirculo) and it.obter_uid() == "poi_movel_0002"
+    )
+    item_circ._arrastando_mouse = True
+    item_circ._alt_suspenso = True
+    item_circ.setPos(156, 145)
+    assert (item_circ.x(), item_circ.y()) == (156.0, 145.0)
+    item_circ._arrastando_mouse = False

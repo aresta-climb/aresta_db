@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx creator="Wikiloc - https://www.wikiloc.com" version="1.1" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>Wikiloc - Setor Tramontina - Saindo do Fugitivos II - Pedra Grande - Igarapé - MG</name>
+    <author>
+      <name>Renato Utsch</name>
+      <link href="https://www.wikiloc.com/wikiloc/user.do?id=12609229">
+        <text>Renato Utsch on Wikiloc</text>
+      </link>
+    </author>
+    <link href="https://www.wikiloc.com/rock-climbing-trails/setor-tramontina-saindo-do-fugitivos-ii-pedra-grande-igarape-mg-287028747">
+      <text>Setor Tramontina - Saindo do Fugitivos II - Pedra Grande - Igarapé - MG on Wikiloc</text>
+    </link>
+    <time>2026-09-20T15:47:04Z</time>
+  </metadata>
+  <trk>
+    <name>Setor Tramontina - Saindo do Fugitivos II - Pedra Grande - Igarapé - MG - Wikiloc</name>
+    <cmt>Bloco Tramontina, com boulders de graus extremamente variados. Trilha saindo do setor Fugitivos II, início da trilha em frente ao Olha a Jaca.</cmt>
+    <desc>Bloco Tramontina, com boulders de graus extremamente variados. Trilha saindo do setor Fugitivos II, início da trilha em frente ao Olha a Jaca.</desc>
+    <trkseg>
+      <trkpt lat="-20.116367" lon="-44.359512">
+        <ele>1074.175</ele>
+        <time>2026-09-20T15:45:01Z</time>
+      </trkpt>
+      <trkpt lat="-20.116362" lon="-44.359503">
+        <ele>1074.328</ele>
+        <time>2026-09-20T15:45:05Z</time>
+      </trkpt>
+      <trkpt lat="-20.116357" lon="-44.359493">
+        <ele>1074.120</ele>
+        <time>2026-09-20T15:45:07Z</time>
+      </trkpt>
+      <trkpt lat="-20.116344" lon="-44.359486">
+        <ele>1074.109</ele>
+        <time>2026-09-20T15:45:12Z</time>
+      </trkpt>
+      <trkpt lat="-20.116327" lon="-44.359489">
+        <ele>1074.199</ele>
+        <time>2026-09-20T15:45:14Z</time>
+      </trkpt>
+      <trkpt lat="-20.116313" lon="-44.359492">
+        <ele>1073.785</ele>
+        <time>2026-09-20T15:45:16Z</time>
+      </trkpt>
+      <trkpt lat="-20.116298" lon="-44.359498">
+        <ele>1073.254</ele>
+        <time>2026-09-20T15:45:18Z</time>
+      </trkpt>
+      <trkpt lat="-20.116283" lon="-44.359501">
+        <ele>1072.997</ele>
+        <time>2026-09-20T15:45:20Z</time>
+      </trkpt>
+      <trkpt lat="-20.116274" lon="-44.359497">
+        <ele>1072.689</ele>
+        <time>2026-09-20T15:45:23Z</time>
+      </trkpt>
+      <trkpt lat="-20.116264" lon="-44.359501">
+        <ele>1072.635</ele>
+        <time>2026-09-20T15:45:32Z</time>
+      </trkpt>
+      <trkpt lat="-20.116265" lon="-44.359517">
+        <ele>1072.674</ele>
+        <time>2026-09-20T15:45:33Z</time>
+      </trkpt>
+      <trkpt lat="-20.116256" lon="-44.359529">
+        <ele>1072.651</ele>
+        <time>2026-09-20T15:45:35Z</time>
+      </trkpt>
+      <trkpt lat="-20.116243" lon="-44.359528">
+        <ele>1072.654</ele>
+        <time>2026-09-20T15:45:37Z</time>
+      </trkpt>
+      <trkpt lat="-20.116209" lon="-44.359532">
+        <ele>1072.524</ele>
+        <time>2026-09-20T15:45:39Z</time>
+      </trkpt>
+      <trkpt lat="-20.116172" lon="-44.359533">
+        <ele>1072.504</ele>
+        <time>2026-09-20T15:45:41Z</time>
+      </trkpt>
+      <trkpt lat="-20.116161" lon="-44.359533">
+        <ele>1072.514</ele>
+        <time>2026-09-20T15:45:42Z</time>
+      </trkpt>
+      <trkpt lat="-20.116157" lon="-44.359519">
+        <ele>1072.509</ele>
+        <time>2026-09-20T15:45:44Z</time>
+      </trkpt>
+      <trkpt lat="-20.116164" lon="-44.359502">
+        <ele>1072.544</ele>
+        <time>2026-09-20T15:45:46Z</time>
+      </trkpt>
+      <trkpt lat="-20.116169" lon="-44.359492">
+        <ele>1072.520</ele>
+        <time>2026-09-20T15:45:48Z</time>
+      </trkpt>
+      <trkpt lat="-20.116178" lon="-44.359489">
+        <ele>1072.599</ele>
+        <time>2026-09-20T15:45:56Z</time>
+      </trkpt>
+      <trkpt lat="-20.116197" lon="-44.359460">
+        <ele>1072.572</ele>
+        <time>2026-09-20T15:45:58Z</time>
+      </trkpt>
+      <trkpt lat="-20.116203" lon="-44.359452">
+        <ele>1072.574</ele>
+        <time>2026-09-20T15:45:59Z</time>
+      </trkpt>
+      <trkpt lat="-20.116205" lon="-44.359425">
+        <ele>1072.570</ele>
+        <time>2026-09-20T15:46:01Z</time>
+      </trkpt>
+      <trkpt lat="-20.116205" lon="-44.359406">
+        <ele>1072.569</ele>
+        <time>2026-09-20T15:46:04Z</time>
+      </trkpt>
+      <trkpt lat="-20.116205" lon="-44.359395">
+        <ele>1072.526</ele>
+        <time>2026-09-20T15:46:06Z</time>
+      </trkpt>
+      <trkpt lat="-20.116201" lon="-44.359387">
+        <ele>1072.559</ele>
+        <time>2026-09-20T15:46:07Z</time>
+      </trkpt>
+      <trkpt lat="-20.116211" lon="-44.359378">
+        <ele>1072.593</ele>
+        <time>2026-09-20T15:46:09Z</time>
+      </trkpt>
+      <trkpt lat="-20.116214" lon="-44.359366">
+        <ele>1072.565</ele>
+        <time>2026-09-20T15:46:11Z</time>
+      </trkpt>
+      <trkpt lat="-20.116227" lon="-44.359363">
+        <ele>1072.521</ele>
+        <time>2026-09-20T15:46:13Z</time>
+      </trkpt>
+      <trkpt lat="-20.116206" lon="-44.359373">
+        <ele>1072.409</ele>
+        <time>2026-09-20T15:46:17Z</time>
+      </trkpt>
+      <trkpt lat="-20.116197" lon="-44.359382">
+        <ele>1072.211</ele>
+        <time>2026-09-20T15:46:18Z</time>
+      </trkpt>
+      <trkpt lat="-20.116190" lon="-44.359393">
+        <ele>1072.127</ele>
+        <time>2026-09-20T15:46:20Z</time>
+      </trkpt>
+      <trkpt lat="-20.116177" lon="-44.359394">
+        <ele>1071.996</ele>
+        <time>2026-09-20T15:46:22Z</time>
+      </trkpt>
+      <trkpt lat="-20.116169" lon="-44.359389">
+        <ele>1071.959</ele>
+        <time>2026-09-20T15:46:24Z</time>
+      </trkpt>
+      <trkpt lat="-20.116164" lon="-44.359376">
+        <ele>1071.751</ele>
+        <time>2026-09-20T15:46:26Z</time>
+      </trkpt>
+      <trkpt lat="-20.116153" lon="-44.359369">
+        <ele>1071.687</ele>
+        <time>2026-09-20T15:46:28Z</time>
+      </trkpt>
+      <trkpt lat="-20.116140" lon="-44.359373">
+        <ele>1071.516</ele>
+        <time>2026-09-20T15:46:30Z</time>
+      </trkpt>
+      <trkpt lat="-20.116129" lon="-44.359380">
+        <ele>1071.573</ele>
+        <time>2026-09-20T15:46:32Z</time>
+      </trkpt>
+      <trkpt lat="-20.116119" lon="-44.359381">
+        <ele>1071.446</ele>
+        <time>2026-09-20T15:46:43Z</time>
+      </trkpt>
+      <trkpt lat="-20.116107" lon="-44.359383">
+        <ele>1071.376</ele>
+        <time>2026-09-20T15:46:45Z</time>
+      </trkpt>
+      <trkpt lat="-20.116102" lon="-44.359392">
+        <ele>1071.290</ele>
+        <time>2026-09-20T15:46:52Z</time>
+      </trkpt>
+      <trkpt lat="-20.116096" lon="-44.359400">
+        <ele>1071.119</ele>
+        <time>2026-09-20T15:47:04Z</time>
+      </trkpt>
+    </trkseg>
+  </trk></gpx>

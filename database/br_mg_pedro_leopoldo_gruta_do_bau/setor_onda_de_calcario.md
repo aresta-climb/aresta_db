@@ -199,6 +199,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - GT Baú 2021
+  betas:
+  - url: https://youtube.com/watch?v=LecdHaA5-mk
+    titulo: Gruta do Baú - Entidade da Natureza (7B) - MG
+    fonte: YOUTUBE
 - uid: wiWGZvPjOFR0x1
   via_esportiva:
     nome: Mundo Verde
@@ -236,6 +240,20 @@ escaladas:
     - Emerson
     - Fabiano
     - Andrezão
+  betas:
+  - url: https://youtube.com/watch?v=DitmzDorVQ4
+    titulo: Escalada na Gruta do Baú, José Ricardo escalando a Via Eternamente Jovem,
+      VIIIb.
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=LMZNJtZCl-0
+    titulo: Eternamente Jovem 8a/b - Crux, Gustavo de Souza
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=NqqCy9ok5Og
+    titulo: Eternamente jovem 7b fr, Marcella Romanelli
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=25f803BTfeg
+    titulo: Eternamente Jovem 7b fr
+    fonte: YOUTUBE
 - uid: MqGhRzWZ03U3Lh
   via_esportiva:
     nome: Highlander
@@ -256,6 +274,20 @@ escaladas:
     conquistadores:
     - Yan Ouriques
     - Ricardo
+  betas:
+  - url: https://youtube.com/watch?v=wMVr5Q4Ygyg
+    titulo: Klauss Castanheira na cadena da Rayovac (8c Br) na Gruta do Baú -MG
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=T5pvY64Zm_0
+    titulo: Mateus Fiuza - cadena da Rayovac (8c Br) Gruta do Baú - MG
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=QojDoe_80oE
+    titulo: Via Rayovac 8C Br. setor Onda de calcário. Gruta do baú em Pedro Leopoldo
+      - MG.
+    fonte: YOUTUBE
+  - url: https://youtube.com/watch?v=rEwbss5RY5A
+    titulo: Rayovac 8c Br - Gruta do Baú - Camila Reis
+    fonte: YOUTUBE
 - uid: mGQcToEnRIXuvZ
   via_esportiva:
     nome: O Corpo Ainda é Pouco
@@ -276,6 +308,10 @@ escaladas:
     - Emerson
     - Felipe Belisário
     - Sandro Almeida
+  betas:
+  - url: https://youtube.com/watch?v=P2HPlF903Io
+    titulo: Felipe Belisário malhando a via Belos e Malditos 8b fr
+    fonte: YOUTUBE
 - uid: 0Ahv2dfyyJfdST
   via_esportiva:
     nome: Green Wood
@@ -305,6 +341,10 @@ escaladas:
     - Ralf Cortes
     - Christian Costa
     - Felipe Belisário
+  betas:
+  - url: https://youtube.com/watch?v=ZkZGSpP5l-E
+    titulo: Gruta do Baú - Via Ação Mutante (8b-br) - MG
+    fonte: YOUTUBE
 - uid: qifzMyF7ALDb3X
   via_esportiva:
     nome: Sagrada Família

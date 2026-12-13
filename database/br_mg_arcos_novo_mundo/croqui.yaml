@@ -3,34 +3,19 @@
 uid: lK5vPq7hG9LKIk
 id: br_mg_arcos_novo_mundo
 nome: Afloramento Novo Mundo
-descricao: Um belo afloramento de calcário localizado entre Arcos e Pains, com vias
-  que variam do 5º ao 9º grau.
+cidade: Arcos
+estado: MG
+resumo: Um belo afloramento de calcário localizado entre Arcos e Pains, com vias que
+  variam do 5º ao 9º grau.
+localizacao:
+  latitude: -203449420
+  longitude: -455770310
+url_google_maps: https://maps.app.goo.gl/NH7WxKaFaBwgPk5CA
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - alexsandro martins
 - Grupo de Trabalho
-caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Novo Mundo
-  descricao: Corumbá entre Arcos e Pains
-  estado: MG
-  url_google_maps: https://maps.app.goo.gl/NH7WxKaFaBwgPk5CA
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_cemiterio_dos_ossos.md
-  - setor:
-      caminho: setor_aristoteles.md
-  - setor:
-      caminho: setor_corredor_polones.md
-  - setor:
-      caminho: setor_barceloneta.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -203449420
-    longitude: -455770310
-  cidade: Arcos
+publicar_croqui: true
 botoes:
 - uid: hHVvMfTWi09mCB
   texto: Capa
@@ -47,6 +32,20 @@ botoes:
   destino:
     secao_textual:
       caminho: parcerias.md
-ultima_migracao: 5
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_cemiterio_dos_ossos.md
+- setor:
+    caminho: setor_aristoteles.md
+- setor:
+    caminho: setor_corredor_polones.md
+- setor:
+    caminho: setor_barceloneta.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

@@ -36,17 +36,15 @@ def _criar_croqui_compilavel(pasta_db: Path) -> Path:
 uid: Ygo9aN5g9LtcLo
 id: br_mg_teste
 nome: Pico Teste
-descricao: Descrição do pico
+cidade: Araxá
+estado: MG
+resumo: Descrição do pico
 caminho_thumbnail: imagens/capa.webp
-ultima_migracao: 5
+ultima_migracao: 7
 publicar_croqui: true
-picos:
-- nome: Pico Teste
-  cidade: Araxá
-  estado: MG
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_a.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_a.md
 """,
         encoding="utf-8",
     )

@@ -96,6 +96,7 @@ modules:
       - cp -r aresta_api /app/share/aresta-editor/
       - cp -r scripts /app/share/aresta-editor/
       - cp -r coleta_de_betas /app/share/aresta-editor/
+      - cp -r geoespacial /app/share/aresta-editor/
       - cp -r migracoes /app/share/aresta-editor/
       - cp -r serving /app/share/aresta-editor/
       - cp uv.lock /app/share/aresta-editor/
@@ -139,6 +140,13 @@ modules:
       - type: dir
         path: ../../coleta_de_betas
         dest: coleta_de_betas
+        skip:
+          - __pycache__
+          - "*.pyc"
+          - "*_test.py"
+      - type: dir
+        path: ../../geoespacial
+        dest: geoespacial
         skip:
           - __pycache__
           - "*.pyc"

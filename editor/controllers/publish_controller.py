@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+from collections.abc import Callable
+from concurrent.futures import Future
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import requests
@@ -17,11 +21,71 @@ from PySide6.QtWidgets import (
 )
 
 from editor.core.classificador_mensagens import eh_linha_de_erro
-from editor.core.servico_submissao import ServicoSubmissao
+from editor.core.gerenciador_sessao import SessaoUsuario
+from editor.core.servico_submissao import ServicoSubmissao, StatusSincronizacao
+from editor.core.telemetria import capturar_falha_submissao
 from editor.core.worker import TarefaPublicacao
 from editor.plataforma import AdaptadorPlataforma, obter_adaptador_plataforma
 from editor.views.estilo import Icones
 from editor.views.publish_dialog import PublishDialog
+
+
+@dataclass(frozen=True)
+class PreparacaoPublicacaoProgramatica:
+    """Snapshot validado na thread Qt para disparar publicação de PR sem diálogos modais."""
+
+    id_croqui: str
+    caminho_database: Path
+    titulo: str
+    descricao: str
+    sessao: SessaoUsuario
+    arquivos_modificados: list[str]
+    erros_compilacao: list[str]
+    pr_branch_registrada: str
+    pr_url_registrada: str
+
+
+@dataclass(frozen=True)
+class ResultadoPreVerificacaoPR:
+    """Resultado da etapa de rede/Git executada fora da UI thread antes do push da PR."""
+
+    modo_atualizacao: bool
+    pr_branch: str | None = None
+    pr_url: str | None = None
+    conflito: bool = False
+    arquivos_conflito: list[str] = field(default_factory=list)
+    mensagem_conflito: str = ""
+
+
+def extrair_numero_pr(pr_url: str | None) -> int | None:
+    """Extrai o número inteiro da Pull Request a partir de uma URL contendo `/pull/<n>`."""
+    if not pr_url:
+        return None
+    partes = pr_url.rstrip("/").split("/")
+    if "pull" in partes and partes[-1].isdigit():
+        return int(partes[-1])
+    return None
+
+
+def _verificar_pr_aberta_no_github(pr_url: str) -> bool:
+    """Consulta a API pública do GitHub para checar se a PR vinculada ainda está aberta."""
+    pr_number = extrair_numero_pr(pr_url)
+    if pr_number is None:
+        return True
+    try:
+        resp = requests.get(
+            f"https://api.github.com/repos/aresta-climb/aresta_db/pulls/{pr_number}",
+            headers={"User-Agent": "Aresta-Editor"},
+            timeout=5,
+        )
+        if resp.status_code == 200:
+            dados = resp.json()
+            return bool(dados.get("state") == "open")
+        if resp.status_code == 404:
+            return False
+    except Exception as e:
+        print(f"[AVISO] Erro ao verificar status do PR: {e}")
+    return True
 
 
 class DialogoSucessoPR(QDialog):
@@ -89,6 +153,7 @@ class PublishController:
         parent: Any = None,
         servico_loja: AdaptadorPlataforma | None = None,
         servico_submissao: ServicoSubmissao | None = None,
+        verificador_pr_aberta: Callable[[str], bool] | None = None,
     ) -> None:
         self.workspace: Any = workspace
         if auth is None:
@@ -101,9 +166,13 @@ class PublishController:
         self.parent: Any = parent
         self.servico_loja: AdaptadorPlataforma = servico_loja or obter_adaptador_plataforma()
         self.servico_submissao: ServicoSubmissao | None = servico_submissao
+        self._verificador_pr_aberta: Callable[[str], bool] = (
+            verificador_pr_aberta or _verificar_pr_aberta_no_github
+        )
         self.croqui_data: Any = getattr(parent, "croqui_data", None)
         self._worker_pr: TarefaPublicacao | None = None
         self.progresso_pr: QProgressDialog | None = None
+        self._dialogo_sucesso_ativo: DialogoSucessoPR | None = None
 
     def _ler_meta_experimental(self) -> dict[str, Any]:
         if not hasattr(self.workspace, "caminho_raiz") or not self.workspace.caminho_raiz:
@@ -249,25 +318,7 @@ class PublishController:
 
         pr_aberto = False
         if pr_branch:
-            pr_aberto = True
-            if pr_url:
-                try:
-                    partes = pr_url.split("/")
-                    if "pull" in partes:
-                        pr_number = int(partes[-1])
-                        resp = requests.get(
-                            f"https://api.github.com/repos/aresta-climb/aresta_db/pulls/{pr_number}",
-                            headers={"User-Agent": "Aresta-Editor"},
-                            timeout=5,
-                        )
-                        if resp.status_code == 200:
-                            dados = resp.json()
-                            if dados.get("state") != "open":
-                                pr_aberto = False
-                        elif resp.status_code == 404:
-                            pr_aberto = False
-                except Exception as e:
-                    print(f"[AVISO] Erro ao verificar status do PR: {e}")
+            pr_aberto = self._verificador_pr_aberta(pr_url) if pr_url else True
 
         if pr_aberto and isinstance(pr_branch, str):
             if not self._sincronizar_pre_publicacao(pr_branch):
@@ -313,10 +364,7 @@ class PublishController:
         if not id_croqui:
             return True
 
-        servico = self.servico_submissao
-        if not servico and hasattr(self.storage, "obter_caminho_base_repo"):
-            caminho_repo = self.storage.obter_caminho_base_repo()
-            servico = ServicoSubmissao(caminho_repo_base=caminho_repo)
+        servico = self._obter_servico_submissao_efetivo()
 
         if not servico:
             return True
@@ -480,3 +528,301 @@ class PublishController:
             QMessageBox.critical(
                 self.parent, "Erro na Publicação", f"Falha ao enviar proposta de mudança:\n{erro}"
             )
+
+    def _obter_servico_submissao_efetivo(self) -> ServicoSubmissao | None:
+        if self.servico_submissao is not None:
+            return self.servico_submissao
+        if self.storage is not None and hasattr(self.storage, "obter_caminho_base_repo"):
+            return ServicoSubmissao(caminho_repo_base=self.storage.obter_caminho_base_repo())
+        return None
+
+    def _resolver_id_croqui_programatico(self) -> str:
+        if self.croqui_data and self.croqui_data.get("id"):
+            return str(self.croqui_data["id"]).strip()
+        return str(self.workspace.obter_id_croqui_atual()).strip()
+
+    def _resolver_titulo_padrao(self, id_croqui: str) -> str:
+        nome = str(self.croqui_data.get("nome") or "").strip() if self.croqui_data else ""
+        return f"Croqui: {nome or id_croqui}"
+
+    def preparar_publicacao_programatica(
+        self,
+        *,
+        titulo: str = "",
+        descricao: str = "",
+        salvar_antes: bool = True,
+        permitir_com_erros_compilacao: bool = False,
+        callback_salvar: Callable[[], dict[str, Any]] | None = None,
+    ) -> PreparacaoPublicacaoProgramatica:
+        """
+        Executa validações rápidas na thread Qt para criação/atualização de PR via MCP,
+        sem abrir diálogos modais bloqueantes.
+        """
+        if not self.workspace or not self.workspace.can_publish_pr():
+            raise ValueError(
+                "A criação de Pull Request via MCP está disponível apenas no modo padrão desktop "
+                "(ExperimentalWorkspace). No modo local ou headless, utilize git/gh diretamente."
+            )
+
+        resultado_update = self.servico_loja.verificar_atualizacoes_disponiveis()
+        if resultado_update.tem_atualizacao:
+            versao_txt = (
+                f" (versão {resultado_update.versao_disponivel})"
+                if resultado_update.versao_disponivel
+                else ""
+            )
+            raise RuntimeError(
+                f"Existe uma nova versão do Aresta Editor{versao_txt} disponível na loja. "
+                "Atualize o aplicativo antes de publicar alterações."
+            )
+
+        sessao = self.auth.obter_sessao() if hasattr(self.auth, "obter_sessao") else None
+        if sessao is None or not str(sessao.jwt_supabase or "").strip():
+            raise RuntimeError(
+                "Autenticação necessária: faça login no Aresta Editor antes de publicar uma Pull Request."
+            )
+
+        mensagens: list[str] | None = None
+        pilha = (
+            self.historico.obter_pilha()
+            if self.historico is not None and hasattr(self.historico, "obter_pilha")
+            else self.historico
+        )
+        if pilha is not None and not pilha.isClean():
+            if not salvar_antes:
+                raise ValueError(
+                    "Existem alterações não salvas no croqui. Salve antes com 'aresta_salvar' "
+                    "ou informe salvar_antes=True."
+                )
+            if callback_salvar is not None:
+                res_salvar = callback_salvar()
+                mensagens = list(res_salvar.get("mensagens") or [])
+
+        id_croqui = self._resolver_id_croqui_programatico()
+        if mensagens is None:
+            try:
+                resultado_comp = self.workspace.processar_renomeacao_e_compilacao(
+                    id_croqui, id_croqui, self.storage
+                )
+                mensagens = list(resultado_comp[1]) if len(resultado_comp) > 1 else []
+            except Exception as exc:
+                mensagens = [f"ERRO ao validar compilação do croqui: {exc}"]
+
+        erros_compilacao = [m for m in mensagens if eh_linha_de_erro(m)]
+        if erros_compilacao and not permitir_com_erros_compilacao:
+            resumo_erros = "\n".join(erros_compilacao[:10])
+            raise ValueError(
+                "O croqui possui erros de compilação:\n"
+                f"{resumo_erros}\n\n"
+                "Corrija os erros antes de abrir a Pull Request ou confirme explicitamente "
+                "passando permitir_com_erros_compilacao=True para enviar para revisão remota."
+            )
+
+        meta = self._ler_meta_experimental()
+        caminho_db = Path(self.workspace.obter_caminho_database())
+        arquivos_modificados = self._obter_resumo_arquivos()
+
+        return PreparacaoPublicacaoProgramatica(
+            id_croqui=id_croqui,
+            caminho_database=caminho_db,
+            titulo=titulo.strip() or self._resolver_titulo_padrao(id_croqui),
+            descricao=descricao.strip() or "Alterações enviadas via Aresta Editor",
+            sessao=sessao,
+            arquivos_modificados=arquivos_modificados,
+            erros_compilacao=erros_compilacao,
+            pr_branch_registrada=str(meta.get("pull_request_branch") or "").strip(),
+            pr_url_registrada=str(meta.get("pull_request_url") or "").strip(),
+        )
+
+    def sincronizar_e_verificar_pr_programatica(
+        self,
+        prep: PreparacaoPublicacaoProgramatica,
+        *,
+        dry_run: bool = False,
+    ) -> ResultadoPreVerificacaoPR:
+        """
+        Verifica fora da UI thread se a PR registrada ainda está aberta e sincroniza
+        commits remotos antes do envio (retornando conflito estruturado sem diálogo modal).
+        """
+        pr_aberto = False
+        if prep.pr_branch_registrada:
+            pr_aberto = (
+                self._verificador_pr_aberta(prep.pr_url_registrada)
+                if prep.pr_url_registrada
+                else True
+            )
+
+        if dry_run:
+            return ResultadoPreVerificacaoPR(
+                modo_atualizacao=pr_aberto,
+                pr_branch=prep.pr_branch_registrada if pr_aberto else None,
+                pr_url=prep.pr_url_registrada if pr_aberto else None,
+            )
+
+        if pr_aberto:
+            servico = self._obter_servico_submissao_efetivo()
+            if servico is not None:
+                try:
+                    res_sync = servico.sincronizar_pr_remota(
+                        id_croqui=prep.id_croqui,
+                        nome_branch=prep.pr_branch_registrada,
+                        caminho_database_croqui=prep.caminho_database,
+                        sessao=prep.sessao,
+                    )
+                except Exception as exc:
+                    capturar_falha_submissao(
+                        erro=exc,
+                        id_croqui=prep.id_croqui,
+                        etapa="sincronizacao_pre_publicacao_mcp",
+                        categoria="git_proxy",
+                        contexto_extra={"branch": prep.pr_branch_registrada},
+                    )
+                    raise
+                if res_sync.status == StatusSincronizacao.CONFLITO:
+                    return ResultadoPreVerificacaoPR(
+                        modo_atualizacao=True,
+                        pr_branch=prep.pr_branch_registrada,
+                        pr_url=prep.pr_url_registrada or None,
+                        conflito=True,
+                        arquivos_conflito=list(res_sync.arquivos_conflito),
+                        mensagem_conflito=res_sync.mensagem,
+                    )
+            return ResultadoPreVerificacaoPR(
+                modo_atualizacao=True,
+                pr_branch=prep.pr_branch_registrada,
+                pr_url=prep.pr_url_registrada or None,
+            )
+
+        if prep.pr_branch_registrada:
+            meta = self._ler_meta_experimental()
+            meta.pop("pull_request_branch", None)
+            meta.pop("pull_request_url", None)
+            meta.pop("pull_request_fork_owner", None)
+            self._salvar_meta_experimental(meta)
+
+        return ResultadoPreVerificacaoPR(modo_atualizacao=False)
+
+    def _exibir_dialogo_sucesso_nao_modal(self, pr_url: str, *, titulo: str, mensagem: str) -> None:
+        dialogo = DialogoSucessoPR(
+            pr_url,
+            self.parent,
+            titulo=titulo,
+            mensagem_personalizada=mensagem,
+        )
+        dialogo.setModal(False)
+        self._dialogo_sucesso_ativo = dialogo
+        dialogo.finished.connect(lambda _code: setattr(self, "_dialogo_sucesso_ativo", None))
+        dialogo.show()
+        dialogo.raise_()
+
+    def disparar_publicacao_programatica(
+        self,
+        prep: PreparacaoPublicacaoProgramatica,
+        pre_verificacao: ResultadoPreVerificacaoPR,
+    ) -> Future[dict[str, Any]]:
+        """
+        Inicia `TarefaPublicacao` (`QThread`) na thread Qt com progresso visível na GUI e
+        `DialogoSucessoPR` não-modal ao final, retornando um `Future` resolvido ao término.
+        """
+        futuro: Future[dict[str, Any]] = Future()
+        texto = (
+            "Atualizando Pull Request..."
+            if pre_verificacao.modo_atualizacao
+            else "Iniciando publicação..."
+        )
+        self.progresso_pr = QProgressDialog(texto, "", 0, 100, self.parent)
+        self.progresso_pr.setCancelButton(None)
+        self.progresso_pr.setWindowTitle("Enviando Sugestão")
+        self.progresso_pr.setWindowModality(Qt.WindowModality.NonModal)
+        self.progresso_pr.setAutoClose(True)
+        self.progresso_pr.show()
+
+        self._worker_pr = TarefaPublicacao(
+            sessao=prep.sessao,
+            storage=self.storage,
+            caminho_database_croqui=prep.caminho_database,
+            id_croqui=prep.id_croqui,
+            dados_pr={"titulo": prep.titulo, "descricao": prep.descricao},
+            modo_atualizacao=pre_verificacao.modo_atualizacao,
+            pr_branch=pre_verificacao.pr_branch,
+            servico_submissao=self.servico_submissao,
+        )
+
+        def _ao_sucesso(pr_url: str, pr_branch: str, pr_owner: str) -> None:
+            if self.progresso_pr:
+                self.progresso_pr.close()
+            meta = self._ler_meta_experimental()
+            if pr_url and pr_url != "atualizado":
+                meta["pull_request_url"] = pr_url
+            if pr_branch:
+                meta["pull_request_branch"] = pr_branch
+            if pr_owner:
+                meta["pull_request_fork_owner"] = pr_owner
+            self._salvar_meta_experimental(meta)
+
+            if self.parent is not None and hasattr(self.parent, "atualizar_estado_sincronizacao"):
+                self.parent.atualizar_estado_sincronizacao()
+
+            url_final = str(
+                meta.get("pull_request_url") or (pr_url if pr_url != "atualizado" else "")
+            )
+            modo = "atualizada" if pre_verificacao.modo_atualizacao else "criada"
+            mensagem = (
+                "Proposta de mudança atualizada com sucesso!"
+                if pre_verificacao.modo_atualizacao
+                else "Proposta de mudança publicada com sucesso!"
+            )
+            self._exibir_dialogo_sucesso_nao_modal(url_final, titulo="Sucesso", mensagem=mensagem)
+            if not futuro.done():
+                futuro.set_result(
+                    {
+                        "status": "ok",
+                        "modo": modo,
+                        "id_croqui": prep.id_croqui,
+                        "pr_number": extrair_numero_pr(url_final),
+                        "pr_url": url_final,
+                        "nome_branch": pr_branch,
+                        "arquivos_modificados": list(prep.arquivos_modificados),
+                        "mensagem": mensagem,
+                    }
+                )
+
+        def _ao_aviso(mensagem: str) -> None:
+            if self.progresso_pr:
+                self.progresso_pr.close()
+            meta = self._ler_meta_experimental()
+            url_pr = str(meta.get("pull_request_url") or "")
+            branch_pr = str(meta.get("pull_request_branch") or pre_verificacao.pr_branch or "")
+            if url_pr:
+                self._exibir_dialogo_sucesso_nao_modal(
+                    url_pr, titulo="Tudo Atualizado", mensagem=mensagem
+                )
+            if not futuro.done():
+                futuro.set_result(
+                    {
+                        "status": "sem_alteracoes",
+                        "modo": "sem_alteracoes",
+                        "id_croqui": prep.id_croqui,
+                        "pr_number": extrair_numero_pr(url_pr),
+                        "pr_url": url_pr or None,
+                        "nome_branch": branch_pr,
+                        "arquivos_modificados": [],
+                        "mensagem": mensagem,
+                    }
+                )
+
+        def _ao_erro(erro: str) -> None:
+            if self.progresso_pr:
+                self.progresso_pr.close()
+            if self.parent is not None and hasattr(self.parent, "exibir_notificacao"):
+                self.parent.exibir_notificacao(f"Falha ao enviar Pull Request: {erro}")
+            if not futuro.done():
+                futuro.set_exception(RuntimeError(erro))
+
+        self._worker_pr.status.connect(self.progresso_pr.setLabelText)
+        self._worker_pr.progresso.connect(self.progresso_pr.setValue)
+        self._worker_pr.sucesso.connect(_ao_sucesso)
+        self._worker_pr.aviso.connect(_ao_aviso)
+        self._worker_pr.erro.connect(_ao_erro)
+        self._worker_pr.start()
+        return futuro

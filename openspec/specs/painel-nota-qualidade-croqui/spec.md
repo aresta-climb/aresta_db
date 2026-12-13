@@ -37,7 +37,7 @@ Quando uma tarefa avaliar um subconjunto específico de entidades (como múltipl
 - **THEN** a tarefa de extensão e proteções de vias da Etapa 2 SHALL conceder automaticamente `100` pontos e constar como concluída.
 
 ### Requirement: Critérios da Etapa 1 (Essenciais para Publicação)
-O sistema SHALL avaliar na Etapa 1 (`1000` pontos cada): (1) Identidade e capa do croqui (`nome`, `descricao` e `caminho_thumbnail`), (2) Localização e `url_google_maps` nos picos, (3) Instruções de chegada/acesso nos picos, (4) Mapa Geral referenciando $\ge 90\%$ dos setores/grupos, (5) $\ge 90\%$ dos setores com mapa, (6) $\ge 90\%$ das escaladas referenciadas em mapas, (7) $\ge 90\%$ das escaladas com grau de dificuldade (incluindo `PROJETO` em vias e boulders), e (8) Mapa de pontos de estrada dos picos (`etapa1_malha_estrada_picos`), concedendo `1000` pontos (`concluida = true`) quando todos os picos possuem malha atualizada na `VERSAO_ATUAL_MALHA_ESTRADA` (`2`), `700` pontos parciais por pico (`concluida = false`, com ação `"Atualizar mapa de pontos"`) quando a malha está sincronizada com a coordenada e possui `duracao_minutos` mas tem `versao < 2`, e `0` pontos (`concluida = false`, com ação `"Gerar mapa de pontos"`) quando ausente ou com coordenada divergente.
+O sistema SHALL avaliar na Etapa 1 (`1000` pontos cada), nesta ordem: (1) Identidade e capa do croqui (`nome`, `descricao` e `caminho_thumbnail`), (2) Localização e `url_google_maps` nos picos, (3) Mapa de pontos de estrada dos picos (`etapa1_malha_estrada_picos`), (4) Instruções de chegada/acesso nos picos, (5) Mapa Geral referenciando $\ge 90\%$ dos setores/grupos, (6) $\ge 90\%$ dos setores com mapa, (7) $\ge 90\%$ das escaladas referenciadas em mapas, e (8) $\ge 90\%$ das escaladas com grau de dificuldade (incluindo `PROJETO` em vias e boulders). Para `etapa1_malha_estrada_picos`, o sistema SHALL conceder `1000` pontos (`concluida = true`) quando todos os picos possuem malha atualizada na `VERSAO_ATUAL_MALHA_ESTRADA` (`2`), `700` pontos parciais por pico (`concluida = false`, com ação `"Atualizar mapa de pontos"` apontando para `.../campo:malha_estrada`) quando a malha está sincronizada com a coordenada e possui `duracao_minutos` mas tem `versao < 2`, e `0` pontos (`concluida = false`, com ação `"Gerar mapa de pontos"` apontando para `.../campo:malha_estrada` quando o pico já possui coordenada válida, ou `"Adicionar localização"` apontando para `.../campo:localizacao` quando ausente).
 
 #### Scenario: Grau Projeto contabilizado como grau válido
 - **WHEN** uma via ou boulder está classificado com dificuldade `PROJETO`
@@ -49,18 +49,26 @@ O sistema SHALL avaliar na Etapa 1 (`1000` pontos cada): (1) Identidade e capa d
 
 #### Scenario: Mapa de pontos de estrada em versão anterior concede 700 pontos e permanece pendente
 - **WHEN** um croqui possui um pico com `malha_estrada` sincronizada com `localizacao` e com `duracao_minutos`, mas com `versao < 2`
-- **THEN** a tarefa `etapa1_malha_estrada_picos` SHALL conceder `700` de `1000` pontos (`ganho_potencial = 300`), constar com `concluida = false` e disponibilizar a ação `"Atualizar mapa de pontos"`.
+- **THEN** a tarefa `etapa1_malha_estrada_picos` SHALL conceder `700` de `1000` pontos (`ganho_potencial = 300`), constar com `concluida = false` e disponibilizar a ação `"Atualizar mapa de pontos"` com URI terminando em `/campo:malha_estrada`.
+
+#### Scenario: Posição da tarefa de mapa de pontos de estrada logo após localização dos picos
+- **WHEN** o diagnóstico da Etapa 1 é gerado para o Painel de Qualidade e exportado para o relatório de saúde (`STATUS_CROQUIS.md`)
+- **THEN** a tarefa `etapa1_malha_estrada_picos` SHALL figurar na 3ª posição (`1.3 Malha Estrada`), imediatamente após `etapa1_localizacao_picos` (`1.2 Localização e Maps`), mantendo as colunas subsequentes numeradas sequencialmente de `1.4` a `1.8`.
 
 ### Requirement: Critérios da Etapa 2 e Etapa 3
-O sistema SHALL avaliar na Etapa 2 (`100` pontos cada): coordenadas de estacionamento e escalada nos setores/grupos ($\ge 90\%$), trilhas de aproximação, extensão e proteções nas vias encordadas ($\ge 90\%$), traçados vetoriais (`LinhaTrajeto`) ou desenhos extraídos nos mapas, destaques nos setores, descrições/betas nas escaladas ($\ge 50\%$), fotos de capa nos setores/grupos ($\ge 90\%$) e vídeos de beta vinculados às escaladas sem candidatos pendentes em `curadoria_betas` (`betas_nao_scorados` e `betas_nao_revisados`). Na Etapa 3 (`10` pontos cada), SHALL avaliar créditos, conquistadores/data de abertura, tipo de parede, indicadores de família/celular, associação/Pix e flags de revisão.
+O sistema SHALL avaliar na Etapa 2 (`100` pontos cada): estacionamentos/destinos ($\ge 90\%$) em `Croqui.mapa_navegacao`, trilhas conectadas sem conflitos, extensão/proteções ($\ge 90\%$), traçados vetoriais, destaques, descrições ($\ge 50\%$), capas ($\ge 90\%$) e betas em 3 camadas (`+50` mídia aprovada, `+25` sem não scorados, `+25` sem não revisados). Na Etapa 3 (`10` pontos cada), SHALL avaliar créditos, abertura, parede, família/celular, associação/Pix e revisão.
 
 #### Scenario: Avaliação completa das Etapas 2 e 3
-- **WHEN** um croqui preenche gradualmente coordenadas de setores, trilhas, fichas técnicas de vias, vídeos de beta sem pendências de curadoria, créditos e conquistadores
+- **WHEN** um croqui preenche gradualmente o grafo de navegação do croqui (estacionamentos, destinos de setores conectados e trilhas sem conflitos), fichas técnicas de vias, vídeos de beta sem pendências de curadoria, créditos e conquistadores
 - **THEN** cada critério das Etapas 2 e 3 SHALL somar até `100` e `10` pontos respectivamente à `nota_qualidade` total.
 
+#### Scenario: Detecção de conflitos de waypoints ou setores desconectados na Etapa 2
+- **WHEN** `Croqui.mapa_navegacao` possui waypoints com conflito de texto aberto ou setores com destino desconectado de qualquer `Estacionamento`
+- **THEN** a tarefa de trilhas e conectividade de navegação da Etapa 2 (`100` pontos) SHALL constar como pendente e exibir ação rápida direcionada para `"page:navegacao"`.
+
 #### Scenario: Detecção de betas pendentes em curadoria_betas na Etapa 2
-- **WHEN** um croqui possui vídeos de beta aprovados nas escaladas, mas ainda possui candidatos em `betas_nao_scorados` ou `betas_nao_revisados` dentro de `curadoria_betas`
-- **THEN** a tarefa `"Vídeos de beta e curadoria em dia"` na Etapa 2 (`100` pontos) SHALL constar como não concluída (`0` pontos) e exibir a ação rápida `"Revisar betas pendentes"` apontando para `"page:betas"`.
+- **WHEN** um croqui possui vídeos de beta aprovados nas escaladas, mas ainda possui candidatos pendentes em `curadoria_betas`
+- **THEN** a tarefa `"Vídeos de beta e curadoria em dia"` na Etapa 2 (`100` pontos) SHALL conceder `50` pontos quando houver candidatos em `betas_nao_scorados` e `betas_nao_revisados`, `75` pontos quando restar apenas uma das filas pendentes (como candidatos na faixa amarela `30..79` aguardando revisão humana), e `100` pontos (`concluida = true`) apenas quando ambas as filas estiverem vazias, mantendo a ação rápida `"Revisar betas pendentes"` apontando para `"page:betas"` enquanto não concluída.
 
 ### Requirement: Exibição em Cascata de Etapas Colapsáveis no Painel
 A página "Painel" SHALL exibir as três etapas em seções colapsáveis (expandos) que se abrem em cascata automática conforme o progresso: a primeira etapa que ainda possuir tarefas pendentes SHALL iniciar expandida, enquanto as etapas anteriores já $100\%$ concluídas e as etapas posteriores SHALL iniciar recolhidas, permitindo expansão manual pelo usuário a qualquer momento.
@@ -75,9 +83,9 @@ A página "Painel" SHALL exibir as três etapas em seções colapsáveis (expand
 - **THEN** as Etapas 1 e 2 SHALL apresentar-se recolhidas e a Etapa 3 SHALL apresentar-se expandida.
 
 ### Requirement: Ações Rápidas de Navegação Direta por Tarefa
-Cada tarefa pendente exibida no Painel SHALL informar o ganho potencial de pontos (ex: `+500 pts`) e disponibilizar botões de ação rápida com verbos imperativos diretos (sem o prefixo `"Ir para: "`) que emitam a URI de contexto correspondente (`ContextoUIPath`), incluindo o sufixo `/campo:<nome_campo>` quando a pendência referir-se a um campo ou seção específica do formulário na aba "Dados", ou apontando para o mapa/aba correspondente nas abas "Mapas" e "Betas".
-- **Desmembramento por Campo Pendente**: Quando uma tarefa avaliar múltiplos campos independentes de uma mesma entidade (como `nome`, `descricao` e `caminho_thumbnail` no croqui; `localizacao` e `url_google_maps` nos picos; `localizacao_estacionamento` e `localizacao_escalada` nos setores; extensão e proteções nas vias; associação e chave Pix nos picos; ou `revisado_manualmente` e `revisado_bounding_circle` no croqui), o avaliador SHALL gerar uma ação específica para cada campo efetivamente pendente com o respectivo sufixo `/campo:<nome_campo>`.
-- **Omissão do Nome do Pico em Croqui de Pico Único**: Nas tarefas avaliadas por pico (localização/Google Maps, instruções de acesso, Mapa Geral, malha de pontos de estrada e associação/Pix), os rótulos das ações SHALL omitir o sufixo `(<Nome do Pico>)` quando o croqui possuir apenas 1 pico cadastrado (ex: `"Adicionar localização"`, `"Adicionar link Google Maps"`), e SHALL incluir `(<Nome do Pico>)` quando o croqui possuir 2 ou mais picos.
+Cada tarefa pendente exibida no Painel SHALL informar o ganho potencial de pontos (ex: `+500 pts`) e disponibilizar botões de ação rápida com verbos imperativos diretos (sem o prefixo `"Ir para: "`) que emitam a URI de contexto correspondente (`ContextoUIPath`), incluindo o sufixo `/campo:<nome_campo>` quando a pendência referir-se a um campo ou seção específica do formulário na aba "Dados", ou apontando para o mapa/aba correspondente nas abas "Mapas", "Navegação" e "Betas".
+- **Desmembramento por Campo Pendente**: Quando uma tarefa avaliar múltiplos campos independentes de uma mesma entidade (como `nome`, `descricao` e `caminho_thumbnail` no croqui; `localizacao` e `url_google_maps` nos picos; extensão e proteções nas vias; associação e chave Pix nos picos; ou `revisado_manualmente` e `revisado_bounding_circle` no croqui), o avaliador SHALL gerar uma ação específica para cada campo efetivamente pendente com o respectivo sufixo `/campo:<nome_campo>`. Quando apenas `url_google_maps` estiver pendente no pico, a tarefa `etapa1_localizacao_picos` SHALL exibir apenas `"Adicionar link Google Maps"`.
+- **Omissão do Nome do Pico em Croqui de Pico Único**: Nas tarefas avaliadas por pico (localização/Google Maps, instruções de acesso, Mapa Geral, malha de pontos de estrada, navegação do pico e associação/Pix), os rótulos das ações SHALL omitir o sufixo `(<Nome do Pico>)` quando o croqui possuir apenas 1 pico cadastrado (ex: `"Adicionar localização"`, `"Adicionar link Google Maps"`, `"Gerar mapa de pontos"`, `"Mapear navegação"`), e SHALL incluir `(<Nome do Pico>)` quando o croqui possuir 2 ou mais picos.
 - **Navegação ao Campo de Destaque em Setores**: Na tarefa de escaladas de destaque nos setores (Etapa 2), quando um setor com escaladas não possuir nenhuma escalada marcada como destaque, a ação rápida SHALL apontar diretamente para o campo `destaque` da primeira escalada do setor (`.../expando:escaladas/item:0/campo:destaque`).
 
 #### Scenario: Ações desmembradas de localização e Google Maps em croqui com um único pico
@@ -88,9 +96,17 @@ Cada tarefa pendente exibida no Painel SHALL informar o ganho potencial de ponto
 - **WHEN** um croqui possui 2 picos (`"Pico Norte"` e `"Pico Sul"`) e ambos estão sem `url_google_maps`
 - **THEN** os botões de ação SHALL identificar cada pico no rótulo (`"Adicionar link Google Maps (Pico Norte)"` e `"Adicionar link Google Maps (Pico Sul)"`).
 
+#### Scenario: Clique em ação rápida para gerar ou atualizar mapa de pontos de estrada
+- **WHEN** um pico possui `localizacao` válida mas está sem malha atualizada e o usuário clica em `"Gerar mapa de pontos"` (ou `"Atualizar mapa de pontos"`)
+- **THEN** o Painel SHALL emitir a URI `page:dados/node:root/node:Croqui/expando:picos/item:<idx>/campo:malha_estrada` para que a aba "Dados" role até o card `localizacao` do pico e foque diretamente no botão `"Gerar Mapa de Pontos"`.
+
 #### Scenario: Clique em ação rápida para editar setor na aba Dados
-- **WHEN** o usuário clica no botão `"Adicionar estacionamento (Setor Principal)"` de uma tarefa da Etapa 2
-- **THEN** o editor SHALL alternar para a aba "Dados", selecionar o nó do setor na árvore e posicionar o formulário com scroll e foco diretamente no campo `localizacao_estacionamento`.
+- **WHEN** o usuário clica no botão `"Adicionar foto de capa (Setor Principal)"` de uma tarefa da Etapa 2
+- **THEN** o editor SHALL alternar para a aba "Dados", selecionar o nó do setor na árvore e posicionar o formulário com scroll e foco diretamente no campo `caminho_imagem_capa`.
+
+#### Scenario: Clique em ação rápida para mapear destinos ou trilhas na aba Navegação
+- **WHEN** o usuário clica no botão de ação rápida de uma tarefa de estacionamento, destino de setor ou conflito de trilha da Etapa 2
+- **THEN** o editor SHALL alternar para a aba `"Navegação"` (`page:navegacao/pico:<idx>`) selecionando o respectivo pico para edição imediata no mapa geográfico.
 
 #### Scenario: Clique em ação rápida para escolher destaque em um setor
 - **WHEN** um setor possui escaladas cadastradas mas nenhuma marcada com `destaque = true` e o usuário aciona o botão `"Escolher destaque em <Setor>"`
@@ -131,3 +147,16 @@ O pipeline de compilação e deploy do índice SHALL calcular a `nota_qualidade`
 #### Scenario: Exibição da nota_qualidade no relatório STATUS_CROQUIS.md
 - **WHEN** o relatório de saúde dos croquis (`STATUS_CROQUIS.md`) é gerado
 - **THEN** a tabela Markdown inclui a coluna `Nota Qualidade` exibindo a pontuação calculada para cada croqui da base.
+
+### Requirement: Catálogo Declarativo Único e Pendências Completas por UID no Avaliador
+O avaliador de qualidade MUST manter catálogo declarativo único das tarefas (regras, metas, autonomia de IA, ferramentas MCP e skills), gerar dinamicamente o resumo da escala para eliminar drift e retornar todas as pendências acionáveis por `UID` sem truncamento no motor.
+
+#### Scenario: Sincronização garantida entre motor de qualidade, ferramentas MCP e skills
+- **WHEN** o catálogo declarativo do motor de qualidade é inspecionado pelo servidor MCP ou pela suíte de testes
+- **THEN** a descrição dinâmica de `aresta_avaliar_qualidade` reflete exatamente a contagem e `nota_maxima` reais do catálogo
+- **AND** todas as ferramentas MCP referenciadas existem no catálogo registrado do `ServidorMCP` e todas as skills referenciadas existem em `.agents/skills/`
+
+#### Scenario: Lista integral de pendências por UID no motor com truncamento apenas na View
+- **WHEN** um croqui possui `10` escaladas sem grau de dificuldade
+- **THEN** `avaliar_nota_qualidade_croqui` SHALL retornar as `10` pendências acionáveis com `uid`, `nome`, `setor_uid`, `alvo_mcp` e `campos_faltantes`
+- **AND** o card visual no `WidgetPainelQualidade` SHALL continuar exibindo apenas os primeiros botões rápidos sem poluir a interface

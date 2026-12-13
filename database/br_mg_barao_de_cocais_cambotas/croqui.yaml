@@ -3,43 +3,15 @@
 uid: JYMtnrbfS1HJEI
 id: br_mg_barao_de_cocais_cambotas
 nome: Cambotas
-descricao: O complexo de escalada de Cambotas, localizado em Barão de Cocais, MG,
-  é um dos mais tradicionais e desafiadores do estado, oferecendo vias de alta qualidade
+cidade: Barão de Cocais
+estado: MG
+resumo: O complexo de escalada de Cambotas, localizado em Barão de Cocais, MG, é um
+  dos mais tradicionais e desafiadores do estado, oferecendo vias de alta qualidade
   em quartzito.
+localizacao:
+  latitude: -198980280
+  longitude: -435366330
 caminho_thumbnail: imagens/capa_p0.webp
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Cambotas
-  estado: MG
-  localizacao:
-    latitude: -198980280
-    longitude: -435366330
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_chamine.md
-  - setor:
-      caminho: setor_caverninha.md
-  - setor:
-      caminho: setor_torres.md
-  - setor:
-      caminho: setor_felinas.md
-  - setor:
-      caminho: setor_fendas.md
-  - setor:
-      caminho: setor_arco.md
-  - setor:
-      caminho: setor_aresta.md
-  - setor:
-      caminho: setor_polegar.md
-  - setor:
-      caminho: setor_totem.md
-  - setor:
-      caminho: setor_enigma_da_esfinge.md
-  - setor:
-      caminho: setor_jardim_da_fantasia.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Barão de Cocais
 botoes:
 - uid: 2jeJKqJkP8YH0f
   texto: Capa
@@ -61,4 +33,32 @@ botoes:
   destino:
     secao_textual:
       caminho: contato.md
-ultima_migracao: 5
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_chamine.md
+- setor:
+    caminho: setor_caverninha.md
+- setor:
+    caminho: setor_torres.md
+- setor:
+    caminho: setor_felinas.md
+- setor:
+    caminho: setor_fendas.md
+- setor:
+    caminho: setor_arco.md
+- setor:
+    caminho: setor_aresta.md
+- setor:
+    caminho: setor_polegar.md
+- setor:
+    caminho: setor_totem.md
+- setor:
+    caminho: setor_enigma_da_esfinge.md
+- setor:
+    caminho: setor_jardim_da_fantasia.md
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

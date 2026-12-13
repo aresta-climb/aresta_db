@@ -403,8 +403,9 @@ def test_tela_de_carregamento_alterar_nome_usuario(qtbot):
     gerenciador_sessao = GerenciadorSessaoFake(sessao_inicial=sessao_inicial)
     cliente_auth = ClienteAuthSupabaseFake()
     cliente_auth.usuarios_por_jwt["jwt_fake_1"] = {
+        "id": "usr_fake_1",
         "email": "renato@exemplo.com",
-        "user_metadata": {"nome_completo": "Renato Antigo"},
+        "user_metadata": {"autor_nome_publico": "Renato Antigo"},
     }
 
     tela = TelaDeCarregamento(
@@ -419,20 +420,20 @@ def test_tela_de_carregamento_alterar_nome_usuario(qtbot):
 
     def _preencher_novo_nome(modal: QWidget) -> None:
         assert isinstance(modal, DialogoPerfilAutor)
-        modal.edit_nome.setText("Renato Novo")
+        modal.edit_nome.setText("Tonico")
         modal.confirmar_e_fechar()
 
     _interagir_com_modal_ativo(tela, _preencher_novo_nome)
     qtbot.mouseClick(tela.btn_alterar_nome, Qt.MouseButton.LeftButton)
 
-    assert tela.usuario == "Renato Novo"
-    assert "Renato Novo" in tela.label_usuario_logado.text()
+    assert tela.usuario == "Tonico"
+    assert "Tonico" in tela.label_usuario_logado.text()
     sessao_salva = gerenciador_sessao.obter_sessao()
     assert sessao_salva is not None
-    assert sessao_salva.nome_completo == "Renato Novo"
+    assert sessao_salva.nome_completo == "Tonico"
     assert (
-        cliente_auth.usuarios_por_jwt["jwt_fake_1"]["user_metadata"]["nome_completo"]
-        == "Renato Novo"
+        cliente_auth.usuarios_por_jwt["jwt_fake_1"]["user_metadata"]["autor_nome_publico"]
+        == "Tonico"
     )
 
 
@@ -484,6 +485,48 @@ def test_tela_de_carregamento_possui_botao_conectar_mcp_e_abre_croqui_via_mcp(qt
     res = tela._abrir_croqui_via_mcp(pasta_croqui)
     assert res["janela_aberta"] is True
     assert tela.caminho_croqui_selecionado == pasta_croqui
+
+
+def test_tela_de_carregamento_dialogo_mcp_prioriza_porta_primaria(qtbot, tmp_path):
+    """Garante que ao clicar em Conectar MCP na TelaDeCarregamento a porta primária em mcp_sessao.json é exibida."""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    from editor.mcp.despachante import DespachanteQt
+    from editor.mcp.servidor import ServidorMCP
+    from editor.mcp.sessao import alocar_porta_mcp
+    from editor.views.dialogos.dialogo_conexao_mcp import DialogoConexaoMcp
+
+    porta_primaria = alocar_porta_mcp()
+    servidor_primario = ServidorMCP(
+        despachante=DespachanteQt(),
+        porta_preferencial=porta_primaria,
+        diretorio_sessao=tmp_path,
+    )
+    servidor_primario.iniciar()
+
+    tela = TelaDeCarregamento(diretorio_sessao_mcp=tmp_path)
+    qtbot.addWidget(tela)
+
+    portas_exibidas: list[int] = []
+
+    def _capturar_e_fechar() -> None:
+        for widget in QApplication.topLevelWidgets():
+            if isinstance(widget, DialogoConexaoMcp) and widget.isVisible():
+                portas_exibidas.append(widget.porta)
+                widget.btn_fechar.click()
+
+    try:
+        QTimer.singleShot(50, _capturar_e_fechar)
+        tela.ao_clicar_conectar_mcp()
+
+        assert tela.servidor_mcp is not None
+        assert tela.servidor_mcp.porta != porta_primaria
+        assert portas_exibidas == [porta_primaria]
+    finally:
+        if tela.servidor_mcp is not None:
+            tela.servidor_mcp.parar()
+        servidor_primario.parar()
 
 
 def test_dialogo_novo_croqui_detecta_id_duplicado_e_campos_vazios(
@@ -632,3 +675,194 @@ def test_tela_de_carregamento_alterar_nome_offline_e_dialogo_mcp(qtbot, tmp_path
         assert servidor_injetado.esta_ativo is True
     finally:
         servidor_injetado.parar()
+
+
+def test_tela_de_carregamento_bloqueia_e_eleva_croqui_ja_aberto_nos_tres_fluxos(
+    qtbot, storage_real: GerenciadorCaminhos, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Garante que Novo, Oficial e Histórico bloqueiam e elevam croqui já aberto quando verificar_trava_croqui=True."""
+    import time
+    import uuid
+
+    from editor.core.instancia_unica import encerrar_servidor_local, iniciar_trava_croqui
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    monkeypatch.setenv("ARESTA_PREFIXO_IPC", f"TelaSel_{uuid.uuid4().hex[:8]}_")
+
+    id_novo = "br_sp_sao_bento_do_sapucai_pedra_do_bau"
+    id_oficial = "br_mg_oficial_aberto"
+    id_hist_aberto = "br_mg_hist_aberto"
+    id_hist_livre = "br_mg_hist_livre"
+
+    # Prepara oficial e histórico
+    pasta_oficial = storage_real.obter_caminho_base_repo() / "database" / id_oficial
+    pasta_oficial.mkdir(parents=True, exist_ok=True)
+    (pasta_oficial / "croqui.yaml").write_text(
+        f"id: {id_oficial}\nuid: {gerar_uid()}\nnome: Oficial Aberto\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
+        "picos:\n  - nome: Pico Oficial\n    estado: MG\n",
+        encoding="utf-8",
+    )
+
+    pasta_hist_aberto = storage_real.obter_caminho_croquis_experimentais() / "001_hist_aberto"
+    (pasta_hist_aberto / "database").mkdir(parents=True, exist_ok=True)
+    (pasta_hist_aberto / "database" / "croqui.yaml").write_text(
+        f"id: {id_hist_aberto}\nuid: {gerar_uid()}\nnome: Hist Aberto\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    (pasta_hist_aberto / "croqui_experimental.yaml").write_text(
+        'ultima_edicao: "2026-05-02T10:00:00Z"\n', encoding="utf-8"
+    )
+
+    pasta_hist_livre = storage_real.obter_caminho_croquis_experimentais() / "002_hist_livre"
+    (pasta_hist_livre / "database").mkdir(parents=True, exist_ok=True)
+    (pasta_hist_livre / "database" / "croqui.yaml").write_text(
+        f"id: {id_hist_livre}\nuid: {gerar_uid()}\nnome: Hist Livre\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    (pasta_hist_livre / "croqui_experimental.yaml").write_text(
+        'ultima_edicao: "2026-05-01T10:00:00Z"\n', encoding="utf-8"
+    )
+
+    ativacoes: list[str] = []
+    srv_novo = iniciar_trava_croqui(id_novo, callback_ativacao=lambda: ativacoes.append(id_novo))
+    srv_oficial = iniciar_trava_croqui(
+        id_oficial, callback_ativacao=lambda: ativacoes.append(id_oficial)
+    )
+    srv_hist = iniciar_trava_croqui(
+        id_hist_aberto, callback_ativacao=lambda: ativacoes.append(id_hist_aberto)
+    )
+    assert srv_novo is not None and srv_oficial is not None and srv_hist is not None
+
+    tela = TelaDeCarregamento(
+        storage=storage_real,
+        usuario="TesteUser",
+        verificar_trava_croqui=True,
+    )
+    qtbot.addWidget(tela)
+    avisos_exibidos: list[str] = []
+    modais_tratados: list[QWidget] = []
+    prazo = time.monotonic() + 5.0
+
+    timer_modais = QTimer(tela)
+    timer_modais.setInterval(15)
+
+    def _tratar_modais() -> None:
+        modal = QApplication.activeModalWidget()
+        if time.monotonic() > prazo:
+            timer_modais.stop()
+            if modal is not None and modal is not tela:
+                modal.reject()
+            return
+        if modal is None or modal is tela or any(m is modal for m in modais_tratados):
+            return
+        modais_tratados.append(modal)
+        if isinstance(modal, DialogoNovoCroqui):
+            modal.edit_pico.setText("Pedra do Baú")
+            modal.edit_cidade.setText("São Bento do Sapucaí")
+            modal.edit_estado.setText("SP")
+            modal.edit_pais.setText("BR")
+            modal.accept()
+        elif isinstance(modal, DialogoBuscaCroqui):
+            modal.accept()
+        elif isinstance(modal, QMessageBox):
+            avisos_exibidos.append(modal.text())
+            modal.accept()
+
+    timer_modais.timeout.connect(_tratar_modais)
+    timer_modais.start()
+
+    try:
+        # 1. Novo croqui bloqueado
+        qtbot.mouseClick(tela.btn_novo, Qt.MouseButton.LeftButton)
+        assert tela.caminho_croqui_selecionado is None
+
+        # 2. Oficial bloqueado
+        qtbot.mouseClick(tela.btn_oficial, Qt.MouseButton.LeftButton)
+        assert tela.caminho_croqui_selecionado is None
+
+        # 3. Histórico já aberto bloqueado
+        tela.lista_croquis.itemDoubleClicked.emit(tela.lista_croquis.item(0))
+        assert tela.caminho_croqui_selecionado is None
+
+        assert ativacoes == [id_novo, id_oficial, id_hist_aberto]
+        assert len(avisos_exibidos) == 3
+
+        # 4. Histórico livre abre normalmente mesmo com verificar_trava_croqui=True
+        tela.lista_croquis.itemDoubleClicked.emit(tela.lista_croquis.item(1))
+        assert tela.caminho_croqui_selecionado == pasta_hist_livre
+        assert len(avisos_exibidos) == 3
+    finally:
+        timer_modais.stop()
+        encerrar_servidor_local(srv_novo)
+        encerrar_servidor_local(srv_oficial)
+        encerrar_servidor_local(srv_hist)
+
+
+def test_tela_de_carregamento_exec_modal_carrega_pacote_em_qthread(
+    qtbot, storage_real: GerenciadorCaminhos
+) -> None:
+    """Garante que durante `exec()` modal, selecionar um croqui carrega `pacote_croqui_selecionado` via QThread."""
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta = storage_real.obter_caminho_croquis_experimentais() / "croqui_async_modal"
+    (pasta / "database").mkdir(parents=True, exist_ok=True)
+    (pasta / "database" / "croqui.yaml").write_text(
+        f"id: croqui_async_modal\nuid: {gerar_uid()}\nnome: Croqui Modal Async\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    tela = TelaDeCarregamento(storage=storage_real, verificar_trava_croqui=False)
+    qtbot.addWidget(tela)
+
+    QTimer.singleShot(
+        20, lambda: tela.lista_croquis.itemDoubleClicked.emit(tela.lista_croquis.item(0))
+    )
+    codigo = tela.exec()
+
+    assert codigo == QDialog.DialogCode.Accepted
+    assert tela.caminho_croqui_selecionado == pasta
+    assert tela.pacote_croqui_selecionado is not None
+    assert tela.pacote_croqui_selecionado.croqui_data["nome"] == "Croqui Modal Async"
+
+    # Cenário de erro assíncrono durante exec() modal exibe QMessageBox.critical e reabilita a lista
+    pasta_ruim = storage_real.obter_caminho_croquis_experimentais() / "croqui_ruim_modal"
+    (pasta_ruim / "database").mkdir(parents=True, exist_ok=True)
+    (pasta_ruim / "database" / "croqui.yaml").write_text(": [yaml_invalido", encoding="utf-8")
+
+    tela_erro = TelaDeCarregamento(storage=storage_real, verificar_trava_croqui=False)
+    qtbot.addWidget(tela_erro)
+    erros_vistos: list[str] = []
+
+    timer_err = QTimer(tela_erro)
+    timer_err.setInterval(15)
+
+    def _fechar_erro() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, QMessageBox):
+            erros_vistos.append(modal.text())
+            timer_err.stop()
+            modal.accept()
+            tela_erro.reject()
+
+    timer_err.timeout.connect(_fechar_erro)
+    timer_err.start()
+
+    idx_ruim = next(
+        i
+        for i in range(tela_erro.lista_croquis.count())
+        if Path(tela_erro.lista_croquis.item(i).data(Qt.ItemDataRole.UserRole)) == pasta_ruim
+    )
+    QTimer.singleShot(
+        20,
+        lambda: tela_erro.lista_croquis.itemDoubleClicked.emit(
+            tela_erro.lista_croquis.item(idx_ruim)
+        ),
+    )
+    assert tela_erro.exec() == QDialog.DialogCode.Rejected
+    assert len(erros_vistos) == 1
+    assert tela_erro.lista_croquis.isEnabled() is True

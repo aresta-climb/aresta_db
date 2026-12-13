@@ -5,6 +5,11 @@ import os
 from pathlib import Path
 
 
+def obter_nomes_arquivos_navegacao() -> tuple[str, str]:
+    """Retorna os nomes canônicos `(mapa_navegacao, base_navegacao)` do croqui."""
+    return "mapa_navegacao.yaml", "base_navegacao.yaml"
+
+
 def obter_diretorio_base_app() -> Path:
     """
     Retorna o caminho canônico do diretório de dados do aplicativo para o sistema operacional ativo,

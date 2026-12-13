@@ -18,7 +18,7 @@ Seja **direto**: não gaste turnos lendo seções textuais, skills não relacion
    - Não chame `aresta_salvar` manualmente: `finalizar_resolucao(acao="abrir_pr", ...)` já executa e valida `aresta_salvar` automaticamente.
 
 2. **Criar Novo Setor e Migrar Via (Exatamente 2 Turnos):**
-   - **Turno 1:** Crie o setor no Grupo (`campo="setores"`) ou Pico (`campo="setores_ou_grupos"`) passando `valor={"nome": "Nome do Setor"}` em `aresta_adicionar_repeated` — e já aplique em paralelo quaisquer ajustes de campos na via (`aresta_alterar_campo`). **Não** chame `finalizar_resolucao` no Turno 1 pois você precisa do `uid` gerado.
+   - **Turno 1:** Crie o setor no Grupo (`campo="setores"`) ou na raiz do Croqui (`alvo=""` ou `uid` raiz, `campo="setores_ou_grupos"`) passando `valor={"nome": "Nome do Setor"}` em `aresta_adicionar_repeated` — e já aplique em paralelo quaisquer ajustes de campos na via (`aresta_alterar_campo`). **Não** chame `finalizar_resolucao` no Turno 1 pois você precisa do `uid` gerado.
      - Exemplo em Grupo: `aresta_adicionar_repeated(alvo="<uid_grupo>", campo="setores", valor={"nome": "Setor do Palanque"})`
    - **Turno 2:** Com o `uid` retornado em `structuredContent.uid`, chame `aresta_migrar_escalada(alvo_escalada="<uid_via>", alvo_setor_destino="<uid_novo_setor>")` **em paralelo com** `finalizar_resolucao(acao="abrir_pr", titulo_pr="...", resumo_mudanca="...")` no **mesmo Turno 2**!
 
@@ -39,7 +39,10 @@ Seja **direto**: não gaste turnos lendo seções textuais, skills não relacion
    - **Boulders (`DificuldadeBoulder`):** `PROJETO`, `V0` até `V16`.
 4. **Campos de Revisão Humana:**
    - **NUNCA** altere campos `revisado_*` para `true`.
-5. **Títulos de Pull Request:**
+5. **Betas de Escalada (`aresta_remover_betas` / `aresta_adicionar_betas_revisao`):**
+   - Para remover um vídeo/beta incorreto citado no feedback, **SEMPRE** use `aresta_remover_betas(itens=[{"escalada_uid": "<uid_via>", "url": "<url>"}])` em vez de `aresta_remover_repeated`, para que a URL seja movida para `betas_rejeitados` e não volte em futuras coletas.
+   - Para encaminhar um novo link sugerido no feedback para revisão humana na aba **Betas**, use `aresta_adicionar_betas_revisao(itens=[{"escalada_uid": "<uid_via>", "url": "<url>", ...}])`.
+6. **Títulos de Pull Request:**
    - Formato curto e descritivo em português: `fix(<id_croqui>): <resumo conciso da correção>`.
 
 ---

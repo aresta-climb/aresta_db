@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 
 from editor.core.croqui_experimental import GerenciadorCroquiExperimental
 from editor.core.formatacao import para_snake_case
+from editor.core.instancia_unica import extrair_id_croqui_de_pasta, verificar_croqui_ja_aberto
 from editor.core.serializacao_util import carregar_yaml
 from editor.legacy_views.dialogo_busca_croqui import DialogoBuscaCroqui
 
@@ -320,6 +321,7 @@ class TelaDeCarregamento(QDialog):
         diretorio_sessao_mcp: Path | None = None,
         gerenciador_sessao: Any | None = None,
         cliente_auth: Any | None = None,
+        verificar_trava_croqui: bool = False,
     ) -> None:
         super().__init__(parent)
         self.storage: Any | None = storage
@@ -328,23 +330,28 @@ class TelaDeCarregamento(QDialog):
         self._diretorio_sessao_mcp: Path | None = diretorio_sessao_mcp
         self.gerenciador_sessao: Any | None = gerenciador_sessao
         self.cliente_auth: Any | None = cliente_auth
+        self._verificar_trava_croqui: bool = bool(verificar_trava_croqui)
         self.gerenciador: GerenciadorCroquiExperimental | None = (
             GerenciadorCroquiExperimental(storage) if storage else None
         )
         self.caminho_croqui_selecionado: Path | None = None
+        self.pacote_croqui_selecionado: Any | None = None
+        self._em_execucao_modal: bool = False
+        self._worker_abertura: Any | None = None
         from editor.core.configuracao_canal import obter_configuracao_canal
 
         config_canal = obter_configuracao_canal()
         self.setWindowTitle(f"Iniciar {config_canal.nome_aplicativo}")
         self.setMinimumSize(650, 600)
         self.resize(750, 700)
+        # Habilitar botões de minimizar/maximizar em QDialog antes de aplicar o ícone
+        self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowMinMaxButtonsHint)
+
         from PySide6.QtGui import QIcon
 
         caminho_logo_app = config_canal.obter_caminho_icone_aplicacao()
+        self._caminho_icone_janela = caminho_logo_app
         self.setWindowIcon(QIcon(str(caminho_logo_app)))
-
-        # Habilitar botões de minimizar/maximizar em QDialog
-        self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowMinMaxButtonsHint)
 
         # Estilização
         self.setStyleSheet("""
@@ -525,28 +532,68 @@ class TelaDeCarregamento(QDialog):
             self.garantir_servidor_mcp(iniciar_rede=False)
 
     def ao_clicar_alterar_nome(self) -> None:
-        """Abre o diálogo de identificação do autor para renomear e persiste a alteração."""
+        """Abre o diálogo unificado de edição de perfil público e sincroniza com public.perfis / R2."""
         from editor.core.cliente_auth_supabase import ClienteAuthSupabase
         from editor.core.gerenciador_sessao import GerenciadorSessao
+        from editor.core.registro_log import obter_logger
         from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
 
-        dialogo = DialogoPerfilAutor(nome_sugerido=self.usuario, parent=self)
+        logger = obter_logger(__name__)
+        gerenciador = self.gerenciador_sessao or GerenciadorSessao()
+        sessao = gerenciador.obter_sessao()
+
+        clube_atual = sessao.clube_associacao if sessao else None
+        avatar_atual = sessao.avatar_url if sessao else None
+
+        dialogo = DialogoPerfilAutor(
+            nome_sugerido=self.usuario,
+            clube_atual=clube_atual,
+            avatar_url_atual=avatar_atual,
+            modo_edicao=True,
+            parent=self,
+        )
         if dialogo.exec() == QDialog.DialogCode.Accepted:
-            novo_nome = dialogo.obter_nome_completo()
+            novo_nome = dialogo.obter_nome_publico()
+            novo_clube = dialogo.obter_clube_associacao()
+            bytes_avatar = dialogo.obter_bytes_avatar_webp()
+            remover_avatar = dialogo.deseja_remover_avatar()
+
             self.usuario = novo_nome
             self.label_usuario_logado.setText(f"👤 Conectado como: <b>{novo_nome}</b>")
 
-            gerenciador = self.gerenciador_sessao or GerenciadorSessao()
-            sessao = gerenciador.obter_sessao()
             if sessao:
                 sessao.nome_completo = novo_nome
-                gerenciador.salvar_sessao(sessao)
+                sessao.clube_associacao = novo_clube
+                if remover_avatar:
+                    sessao.avatar_url = None
+
                 if sessao.jwt_supabase and sessao.jwt_supabase != "legado":
                     try:
                         cliente_auth = self.cliente_auth or ClienteAuthSupabase()
-                        cliente_auth.atualizar_nome_autor(sessao.jwt_supabase, novo_nome)
-                    except Exception:
-                        pass
+                        uid = sessao.user_id
+                        if not uid:
+                            dados_usr = cliente_auth.obter_usuario_atual(sessao.jwt_supabase)
+                            uid = str(dados_usr.get("id") or "usr_local")
+                        salvo = cliente_auth.salvar_perfil_publico(
+                            jwt=sessao.jwt_supabase,
+                            user_id=uid,
+                            autor_id_publico=sessao.autor_id_publico or None,
+                            autor_nome_publico=novo_nome,
+                            clube_associacao=novo_clube,
+                            bytes_avatar_webp=bytes_avatar,
+                            avatar_url_atual=sessao.avatar_url,
+                            remover_avatar=remover_avatar,
+                        )
+                        sessao.user_id = salvo["user_id"]
+                        sessao.autor_id_publico = salvo["autor_id_publico"]
+                        sessao.avatar_url = salvo["avatar_url"]
+                        sessao.clube_associacao = salvo["clube_associacao"]
+                    except Exception as exc:
+                        logger.warning(
+                            "Não foi possível sincronizar perfil público com o servidor (modo offline): %s",
+                            exc,
+                        )
+                gerenciador.salvar_sessao(sessao)
 
     def ao_clicar_desconectar(self) -> None:
         """Confirma a saída e limpa os tokens/sessão salvos localmente."""
@@ -659,12 +706,31 @@ class TelaDeCarregamento(QDialog):
             self.gerenciador.excluir_croqui(caminho)
             self.carregar_croquis()
 
+    def _bloquear_se_croqui_ja_aberto(self, id_croqui: str) -> bool:
+        """
+        Verifica se o croqui `id_croqui` já está aberto em outra janela.
+        Caso esteja, eleva a janela existente, informa o usuário e retorna True.
+        """
+        if not self._verificar_trava_croqui or not id_croqui:
+            return False
+        if verificar_croqui_ja_aberto(id_croqui):
+            QMessageBox.information(
+                self,
+                "Croqui já Aberto",
+                f"O croqui '{id_croqui}' já está aberto no Aresta Editor. "
+                "A janela correspondente foi trazida para o primeiro plano.",
+            )
+            return True
+        return False
+
     def ao_clicar_novo(self) -> None:
         if not self.gerenciador:
             return
         dialogo = DialogoNovoCroqui(self.storage, self)
         if dialogo.exec() == QDialog.DialogCode.Accepted:
             metadados = dialogo.obter_dados()
+            if self._bloquear_se_croqui_ja_aberto(metadados["id"]):
+                return
 
             log_dialog = DialogoProgressoLog(f"Criando Croqui: {metadados['id']}", self)
             log_dialog.show()
@@ -680,7 +746,10 @@ class TelaDeCarregamento(QDialog):
                     log_dialog,
                 )
 
+                from editor.core.carregador_croqui import carregar_pacote_croqui
+
                 self.caminho_croqui_selecionado = caminho
+                self.pacote_croqui_selecionado = carregar_pacote_croqui(caminho / "database")
                 self.carregar_croquis()
                 log_dialog.adicionar_log("\n[SUCESSO] Croqui criado e compilado!")
                 log_dialog.accept()
@@ -696,16 +765,21 @@ class TelaDeCarregamento(QDialog):
         if dialogo.exec():
             id_oficial = dialogo.obter_id_selecionado()
             if id_oficial:
+                if self._bloquear_se_croqui_ja_aberto(id_oficial):
+                    return
                 log_dialog = DialogoProgressoLog(f"Importando Oficial: {id_oficial}", self)
                 log_dialog.show()
 
                 old_stdout = sys.stdout
                 sys.stdout = StreamToCallback(log_dialog.adicionar_log)
                 try:
+                    from editor.core.carregador_croqui import carregar_pacote_croqui
+
                     caminho = self.gerenciador.criar_croqui_a_partir_de_oficial(
                         id_oficial, self.usuario
                     )
                     self.caminho_croqui_selecionado = caminho
+                    self.pacote_croqui_selecionado = carregar_pacote_croqui(caminho / "database")
                     log_dialog.adicionar_log(
                         "\n[SUCESSO] Croqui oficial importado e compilado com sucesso!"
                     )
@@ -720,14 +794,60 @@ class TelaDeCarregamento(QDialog):
                     sys.stdout = old_stdout
                     log_dialog.btn_fechar.setEnabled(True)
 
+    def exec(self) -> int:
+        self._em_execucao_modal = True
+        try:
+            return int(super().exec())
+        finally:
+            self._em_execucao_modal = False
+
     def ao_clicar_item(self, item: QListWidgetItem) -> None:
         assert self.gerenciador is not None
         caminho_str = item.data(Qt.ItemDataRole.UserRole)
         if caminho_str:
             caminho = Path(caminho_str)
+            if self._bloquear_se_croqui_ja_aberto(extrair_id_croqui_de_pasta(caminho)):
+                return
             try:
                 self.gerenciador.abrir_croqui(caminho, self.usuario)
                 self.caminho_croqui_selecionado = caminho
+                if self._em_execucao_modal:
+                    from editor.core.worker import TarefaCarregamentoCroqui
+                    from editor.core.workspace import ExperimentalWorkspace
+
+                    ws_temp = ExperimentalWorkspace(caminho)
+                    self.lista_croquis.setEnabled(False)
+                    worker = TarefaCarregamentoCroqui(
+                        ws_temp.obter_caminho_database(),
+                        obter_commit_sha=ws_temp.obter_commit_base_sha,
+                        parent=self,
+                    )
+                    self._worker_abertura = worker
+
+                    def _ao_concluir(pacote: Any) -> None:
+                        self.pacote_croqui_selecionado = pacote
+                        self.lista_croquis.setEnabled(True)
+                        self._worker_abertura = None
+                        self.accept()
+
+                    def _ao_falhar(msg_erro: str) -> None:
+                        self.lista_croquis.setEnabled(True)
+                        self._worker_abertura = None
+                        QMessageBox.critical(self, "Erro", f"Falha ao abrir croqui: {msg_erro}")
+
+                    worker.sucesso.connect(_ao_concluir)
+                    worker.erro.connect(_ao_falhar)
+                    worker.start()
+                    return
+
+                from editor.core.carregador_croqui import carregar_pacote_croqui
+                from editor.core.workspace import ExperimentalWorkspace
+
+                ws_sync = ExperimentalWorkspace(caminho)
+                self.pacote_croqui_selecionado = carregar_pacote_croqui(
+                    ws_sync.obter_caminho_database(),
+                    obter_commit_sha=ws_sync.obter_commit_base_sha,
+                )
                 self.accept()
             except Exception as e:
                 QMessageBox.critical(self, "Erro", f"Falha ao abrir croqui: {e}")
@@ -736,6 +856,12 @@ class TelaDeCarregamento(QDialog):
         tem_itens = self.lista_croquis.count() > 0
         self.lista_croquis.setVisible(tem_itens)
         self.label_historico_vazio.setVisible(not tem_itens)
+
+    def showEvent(self, event: Any) -> None:
+        super().showEvent(event)
+        from editor.plataforma import aplicar_icone_janela_nativa
+
+        aplicar_icone_janela_nativa(int(self.winId()), self._caminho_icone_janela)
 
     def _abrir_croqui_via_mcp(self, caminho: Path) -> dict[str, Any]:
         """Seleciona o croqui solicitado via MCP e aceita o diálogo de carregamento."""
@@ -769,12 +895,18 @@ class TelaDeCarregamento(QDialog):
 
     def ao_clicar_conectar_mcp(self) -> None:
         """Inicia o servidor MCP (se necessário) e abre o diálogo de instruções de conexão."""
+        from editor.mcp.sessao import obter_porta_primaria_ativa
         from editor.views.dialogos.dialogo_conexao_mcp import DialogoConexaoMcp
 
         servidor = self.garantir_servidor_mcp(iniciar_rede=True)
+        porta_exibida, ativo = obter_porta_primaria_ativa(
+            porta_fallback=servidor.porta if servidor.esta_ativo else None,
+            diretorio_base=servidor.diretorio_sessao,
+        )
         dialogo = DialogoConexaoMcp(
-            porta=servidor.porta,
-            servidor_ativo=servidor.esta_ativo,
+            porta=porta_exibida,
+            servidor_ativo=ativo,
+            dir_sessao=servidor.diretorio_sessao,
             parent=self,
         )
         dialogo.exec()

@@ -69,6 +69,21 @@ class TestWorkflowReleaseEditor(unittest.TestCase):
                 linhas_sparse,
                 f"A pasta '.agents' deve constar no sparse-checkout ({nome_wf}).",
             )
+            self.assertIn(
+                "geoespacial",
+                linhas_sparse,
+                f"A pasta 'geoespacial' deve constar no sparse-checkout ({nome_wf}).",
+            )
+            self.assertIn(
+                "coleta_de_betas",
+                linhas_sparse,
+                f"A pasta 'coleta_de_betas' deve constar no sparse-checkout ({nome_wf}).",
+            )
+
+        manifesto_flatpak = self.raiz_projeto / "editor" / "flatpak" / "com.arestaclimb.Editor.yaml"
+        texto_flatpak = manifesto_flatpak.read_text(encoding="utf-8")
+        self.assertIn("cp -r geoespacial /app/share/aresta-editor/", texto_flatpak)
+        self.assertIn("path: ../../geoespacial", texto_flatpak)
 
     def test_workflow_possui_supressao_werfault(self) -> None:
         """Garante que o passo de supressão do Windows Error Reporting está configurado no build Windows."""

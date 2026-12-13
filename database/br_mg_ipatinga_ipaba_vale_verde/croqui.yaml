@@ -3,26 +3,15 @@
 uid: yKMLLtA07tG8RO
 id: br_mg_ipatinga_ipaba_vale_verde
 nome: Vale Verde
-descricao: O Vale Verde é uma falésia de Tonalito localizada no Vale do Aço, Minas
-  Gerais, com vias técnicas em regletes.
+cidade: Ipatinga / Ipaba
+estado: MG
+resumo: O Vale Verde é uma falésia de Tonalito localizada no Vale do Aço, Minas Gerais,
+  com vias técnicas em regletes.
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Renato Miranda (Toba)
 - Gustavo Soares (Poul)
 - João Santana (TG)
-picos:
-- nome: Falésia do Vale Verde
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_1_andar.md
-  - setor:
-      caminho: setor_2_andar.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Ipatinga / Ipaba
-  estado: MG
-caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
 botoes:
 - uid: CbDHL3NEvF1xjL
   texto: Capa
@@ -54,5 +43,14 @@ botoes:
   destino:
     secao_textual:
       caminho: betas_de_ouro.md
-ultima_migracao: 5
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_1_andar.md
+- setor:
+    caminho: setor_2_andar.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+ultima_migracao: 7

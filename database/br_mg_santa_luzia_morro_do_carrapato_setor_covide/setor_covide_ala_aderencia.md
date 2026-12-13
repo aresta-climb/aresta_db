@@ -3,12 +3,6 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: BCV6smMUbf9DZM
 nome: Setor Covide (ala aderência)
-localizacao_estacionamento:
-  latitude: -197584200
-  longitude: -438851100
-localizacao_escalada:
-  latitude: -197554800
-  longitude: -438896100
 mapas:
 - caminho_imagem_mapa: imagens/setor_covide_ala_aderencia_p0.webp
   largura_mapa: 2067

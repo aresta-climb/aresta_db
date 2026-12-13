@@ -3,39 +3,19 @@
 uid: j1xEFSrZQm7IFN
 id: br_mg_januaria_salao_encantado
 nome: Salão Encantado
-descricao: Croqui do Salão Encantado em Januária, MG.
+cidade: Januária
+estado: MG
+resumo: Croqui do Salão Encantado em Januária, MG.
+localizacao:
+  latitude: -154711340
+  longitude: -444448810
+url_google_maps: https://maps.app.goo.gl/FjzfV9Hur82qwP2b8
+caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - ACEC-MG
 - AENMG
 - Equilíbrio Natural
-caminho_thumbnail: imagens/capa_p0_i0.webp
-revisado_manualmente: true
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Salão Encantado
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_parede_principal.md
-  - setor:
-      caminho: setor_da_pracinha.md
-  - setor:
-      caminho: setor_do_plato.md
-  - setor:
-      caminho: setor_da_claraboia.md
-  - setor:
-      caminho: setor_do_sertao.md
-  - setor:
-      caminho: setor_do_moco.md
-  - setor:
-      caminho: setor_do_abrigo.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -154711340
-    longitude: -444448810
-  url_google_maps: https://maps.app.goo.gl/FjzfV9Hur82qwP2b8
-  cidade: Januária
-  estado: MG
+publicar_croqui: true
 botoes:
 - uid: lunWvP28wQh9dx
   texto: Capa
@@ -47,6 +27,26 @@ botoes:
   destino:
     secao_textual:
       caminho: infos.md
-ultima_migracao: 5
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_parede_principal.md
+- setor:
+    caminho: setor_da_pracinha.md
+- setor:
+    caminho: setor_do_plato.md
+- setor:
+    caminho: setor_da_claraboia.md
+- setor:
+    caminho: setor_do_sertao.md
+- setor:
+    caminho: setor_do_moco.md
+- setor:
+    caminho: setor_do_abrigo.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: NAO_TEM_DESENHO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

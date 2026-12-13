@@ -1,0 +1,30 @@
+{
+  "avisos": [
+    2
+  ],
+  "capa": [
+    0
+  ],
+  "mapas_gerais": [
+    1
+  ],
+  "setor_ilhas": [
+    10,
+    11,
+    12,
+    13
+  ],
+  "setor_mare_alta": [
+    3,
+    4,
+    5
+  ],
+  "setor_mare_baixa": [
+    8,
+    9
+  ],
+  "setor_tsunami": [
+    6,
+    7
+  ]
+}

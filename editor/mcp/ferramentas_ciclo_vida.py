@@ -17,7 +17,6 @@ from editor.core.serializacao_util import carregar_yaml
 from editor.core.storage import GerenciadorCaminhos
 from editor.mcp.resolvedor_alvo import resolver_alvo_mcp
 from editor.mcp.servidor import ServidorMCP
-from editor.mcp.sessao import listar_sessoes_mcp
 from editor.models.croqui_model import CroquiModel
 from scripts.deploy_generated import (
     persistir_contexto_memoria_no_disco,
@@ -145,7 +144,7 @@ def registrar_ferramentas_gestao_croquis(
 
     def _listar_croquis(args: dict[str, Any]) -> dict[str, Any]:
         filtro = str(args.get("filtro") or "").strip()
-        sessoes = listar_sessoes_mcp(servidor.diretorio_sessao)
+        sessoes = servidor.obter_sessoes_registradas()
         abertos = [
             {
                 "id_croqui": s.id_croqui,
@@ -202,7 +201,7 @@ def registrar_ferramentas_gestao_croquis(
         }
 
     def _procurar_sessao_ja_aberta(id_alvo: str) -> dict[str, Any] | None:
-        for s in listar_sessoes_mcp(servidor.diretorio_sessao):
+        for s in servidor.obter_sessoes_registradas():
             if s.id_croqui == id_alvo:
                 verificar_croqui_ja_aberto(id_alvo)
                 return {
@@ -412,45 +411,40 @@ def _alocar_ou_obter_uid_parte(
         )
         return str(novo_botao.uid)
 
-    if len(raiz.picos) == 0:
-        novo_pico = croqui_pb2.Pico(nome=str(raiz.nome or "Pico Principal"))
-        controller.adicionar_repeated(raiz, "picos", 0, novo_pico)
-    pico = model.obter_croqui_readonly().picos[0]
-
     if tipo_parte == "mapas_gerais":
-        if not pico.mapas_gerais.HasField("conteudo"):
+        if not raiz.mapas_gerais.HasField("conteudo"):
             controller.alterar_campo(
-                pico,
+                raiz,
                 campo_nome="mapas_gerais",
                 valor_novo=croqui_pb2.ArquivoMapas(conteudo=croqui_pb2.ColecaoDeMapas()),
             )
-        return "picos[0].mapas_gerais.conteudo"
+        return "mapas_gerais.conteudo"
 
     if tipo_parte == "grupo":
-        for sg in pico.setores_ou_grupos:
+        for sg in raiz.setores_ou_grupos:
             if sg.HasField("grupo") and sg.grupo.conteudo.nome == titulo:
                 return str(sg.grupo.conteudo.uid)
         novo_sg_grupo = croqui_pb2.SetorOuGrupo()
         novo_sg_grupo.grupo.conteudo.uid = gerar_uid()
         novo_sg_grupo.grupo.conteudo.nome = titulo
         controller.adicionar_repeated(
-            pico,
+            raiz,
             "setores_ou_grupos",
-            len(pico.setores_ou_grupos),
+            len(raiz.setores_ou_grupos),
             novo_sg_grupo,
         )
         return str(novo_sg_grupo.grupo.conteudo.uid)
 
-    for sg in pico.setores_ou_grupos:
+    for sg in raiz.setores_ou_grupos:
         if sg.HasField("setor") and sg.setor.conteudo.nome == titulo:
             return str(sg.setor.conteudo.uid)
     novo_sg_setor = croqui_pb2.SetorOuGrupo()
     novo_sg_setor.setor.conteudo.uid = gerar_uid()
     novo_sg_setor.setor.conteudo.nome = titulo
     controller.adicionar_repeated(
-        pico,
+        raiz,
         "setores_ou_grupos",
-        len(pico.setores_ou_grupos),
+        len(raiz.setores_ou_grupos),
         novo_sg_setor,
     )
     return str(novo_sg_setor.setor.conteudo.uid)
@@ -464,11 +458,12 @@ def registrar_ferramentas_ciclo_vida(
     storage: Any | None = None,
     callback_foco: Callable[[str, str], None] | None = None,
     callback_abrir_croqui: Callable[[Path], dict[str, Any] | None] | None = None,
+    provedor_publish_controller: Callable[[], Any] | None = None,
 ) -> None:
     """
-    Registra no `ServidorMCP` as ferramentas de ciclo de vida, gestão de croquis e PDF:
+    Registra no `ServidorMCP` as ferramentas de ciclo de vida, gestão de croquis, PR e PDF:
     `aresta_compilar`, `aresta_salvar`, `aresta_focar_elemento`, `aresta_status_workspace`,
-    `aresta_particionar_pdf_croqui` e as ferramentas globais de gestão de croquis.
+    `aresta_criar_pull_request`, `aresta_particionar_pdf_croqui` e gestão de croquis.
     """
     registrar_ferramentas_gestao_croquis(
         servidor=servidor,
@@ -510,6 +505,61 @@ def registrar_ferramentas_ciclo_vida(
 
     def _salvar_ou_compilar(_args: dict[str, Any]) -> dict[str, Any]:
         return _executar_salvamento_e_compilacao(model, undo_stack, workspace, storage)
+
+    def _criar_pull_request(args: dict[str, Any]) -> dict[str, Any]:
+        _exigir(
+            provedor_publish_controller is not None,
+            "A criação de Pull Request via MCP está disponível apenas no modo padrão desktop "
+            "(ExperimentalWorkspace). No modo local ou headless, utilize git/gh diretamente.",
+        )
+        assert provedor_publish_controller is not None
+
+        titulo = str(args.get("titulo") or "")
+        descricao = str(args.get("descricao") or "")
+        salvar_antes = bool(args.get("salvar_antes", True))
+        permitir_erros = bool(args.get("permitir_com_erros_compilacao", False))
+        dry_run = bool(args.get("dry_run", False))
+
+        def _preparar_na_thread_qt() -> tuple[Any, Any]:
+            ctrl = provedor_publish_controller()
+            prep = ctrl.preparar_publicacao_programatica(
+                titulo=titulo,
+                descricao=descricao,
+                salvar_antes=salvar_antes,
+                permitir_com_erros_compilacao=permitir_erros,
+                callback_salvar=lambda: _executar_salvamento_e_compilacao(
+                    model, undo_stack, workspace, storage
+                ),
+            )
+            return ctrl, prep
+
+        ctrl, prep = servidor.despachante.executar(_preparar_na_thread_qt)
+        pre_ver = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=dry_run)
+
+        if dry_run:
+            return {
+                "status": "previa",
+                "id_croqui": prep.id_croqui,
+                "modo_previsto": "atualizar_pr" if pre_ver.modo_atualizacao else "nova_pr",
+                "arquivos_modificados": list(prep.arquivos_modificados),
+                "pr_existente_branch": pre_ver.pr_branch,
+                "pr_existente_url": pre_ver.pr_url,
+                "erros_compilacao": list(prep.erros_compilacao),
+            }
+
+        if pre_ver.conflito:
+            return {
+                "status": "conflito",
+                "id_croqui": prep.id_croqui,
+                "nome_branch": pre_ver.pr_branch,
+                "pr_url": pre_ver.pr_url,
+                "arquivos_conflito": list(pre_ver.arquivos_conflito),
+                "mensagem": pre_ver.mensagem_conflito,
+            }
+
+        futuro = servidor.despachante.executar(ctrl.disparar_publicacao_programatica, prep, pre_ver)
+        resultado: dict[str, Any] = futuro.result(timeout=120.0)
+        return resultado
 
     def _particionar_pdf_croqui(args: dict[str, Any]) -> dict[str, Any]:
         _exigir(
@@ -626,6 +676,49 @@ def registrar_ferramentas_ciclo_vida(
         descricao="Retorna metadados do workspace ativo, estado de modificação e contadores da pilha de histórico.",
         esquema_entrada={"type": "object", "properties": {}},
         manipulador=_status_workspace,
+    )
+    servidor.registrar_ferramenta(
+        nome="aresta_criar_pull_request",
+        descricao=(
+            "Cria ou atualiza a Pull Request do croqui aberto no repositório `aresta_db` pelo "
+            "fluxo autenticado do Editor Desktop (`ExperimentalWorkspace`), exibindo o progresso "
+            "ao vivo e o diálogo de sucesso não-modal na interface sem bloquear a chamada MCP."
+        ),
+        esquema_entrada={
+            "type": "object",
+            "properties": {
+                "titulo": {
+                    "type": "string",
+                    "description": "Título da Pull Request (padrão: 'Croqui: <nome>').",
+                },
+                "descricao": {
+                    "type": "string",
+                    "description": "Descrição das alterações incluídas na Pull Request.",
+                },
+                "salvar_antes": {
+                    "type": "boolean",
+                    "description": "Se True (padrão), salva e compila alterações pendentes antes de enviar.",
+                },
+                "permitir_com_erros_compilacao": {
+                    "type": "boolean",
+                    "description": (
+                        "Escape gate explícito: se False (padrão), recusa envio quando há erros de "
+                        "compilação; se True, prossegue para permitir revisão/ajuda remota."
+                    ),
+                },
+                "dry_run": {
+                    "type": "boolean",
+                    "description": (
+                        "Se True, valida ambiente/compilação e retorna prévia dos arquivos "
+                        "modificados e modo previsto ('nova_pr' ou 'atualizar_pr') sem fazer push."
+                    ),
+                },
+            },
+        },
+        manipulador=_criar_pull_request,
+        requer_croqui=True,
+        executar_na_thread_qt=False,
+        timeout_proxy_s=150.0,
     )
     servidor.registrar_ferramenta(
         nome="aresta_particionar_pdf_croqui",

@@ -3,23 +3,29 @@
 
 """
 Componente visual especializado para a mensagem Coordenada (MensagemFormatoUi.COORDENADA).
-Exibe na primeira linha os botões de ação ('Colar', 'Abrir no Maps' e, em Pico.localizacao,
+Exibe na primeira linha os botões de ação ('Colar', 'Abrir no Maps' e, em Croqui.localizacao,
 'Gerar Mapa de Pontos') unificados para a mensagem, e na segunda linha os campos de
-Latitude e Longitude na mesma linha horizontal.
+Latitude e Longitude na mesma linha horizontal, executando a geração de malha rodoviária OSM
+em janela top-level independente não-modal desacoplada do ciclo de vida do formulário.
 """
 
+import threading
 import time
+import weakref
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
-from PySide6.QtCore import QThread, QTimer, QUrl, Signal
-from PySide6.QtGui import QDesktopServices
+import shiboken6
+from PySide6.QtCore import QObject, QUrl, Signal
+from PySide6.QtGui import QCloseEvent, QDesktopServices, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
@@ -38,11 +44,25 @@ from editor.core.coordenadas import (
     validar_latitude,
     validar_longitude,
 )
+from editor.core.instancia_unica import ativar_janela_existente
+from editor.plataforma import AdaptadorPlataforma
+from editor.views.gerenciador_tarefas_background import (
+    FaixaVinculoCroqui,
+    GerenciadorTarefasBackground,
+    configurar_janela_independente_top_level,
+    formatar_titulo_janela_background,
+    reforcar_icone_nativo_janela,
+)
 from editor.views.widget_campo_coordenada_e7 import DialogoConfirmarCoordenadas
 
+_WORKERS_MALHA_EM_VOO: set["WorkerGeracaoMalhaEstrada"] = set()
 
-class WorkerGeracaoMalhaEstrada(QThread):
-    """Worker em background (QThread) para consulta Overpass e cálculo da malha rodoviária OSM."""
+
+class WorkerGeracaoMalhaEstrada(QObject):
+    """
+    Worker em background (thread daemon com sinais Qt) para consulta Overpass e cálculo da
+    malha rodoviária OSM, desacoplado de `QThread` C++ para encerramento limpo ao cancelar.
+    """
 
     progresso_alterado = Signal(str, int)
     concluido_com_sucesso = Signal(object)
@@ -56,11 +76,39 @@ class WorkerGeracaoMalhaEstrada(QThread):
         cliente: Any,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        _ = parent
+        super().__init__(None)
         self.latitude_e7 = latitude_e7
         self.longitude_e7 = longitude_e7
         self.cliente = cliente
         self._cancelamento_solicitado = False
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        """Inicia a extração da malha rodoviária em thread daemon retendo o worker até o término."""
+        _WORKERS_MALHA_EM_VOO.add(self)
+        self._thread = threading.Thread(
+            target=self._executar_em_thread,
+            name="aresta-malha-estrada",
+            daemon=True,
+        )
+        self._thread.start()
+
+    def _executar_em_thread(self) -> None:
+        try:
+            self.run()
+        finally:
+            _WORKERS_MALHA_EM_VOO.discard(self)
+
+    def isRunning(self) -> bool:
+        """Retorna True enquanto a thread daemon da malha rodoviária estiver em execução."""
+        return self._thread is not None and self._thread.is_alive()
+
+    def wait(self, timeout_ms: int = 150) -> bool:
+        """Aguarda até `timeout_ms` pelo término da thread e retorna True se finalizou."""
+        assert self._thread is not None
+        self._thread.join(timeout=max(0.0, timeout_ms / 1000.0))
+        return not self._thread.is_alive()
 
     def solicitar_cancelamento(self) -> None:
         """Marca a flag de cancelamento cooperativo para interromper o processamento."""
@@ -74,11 +122,11 @@ class WorkerGeracaoMalhaEstrada(QThread):
         """Executa a extração da malha rodoviária em background emitindo sinais de progresso."""
         from scripts.gerar_malha_estrada_lib import (
             ErroMalhaEstradaCancelada,
-            construir_malha_estrada_pico_proto,
+            construir_malha_estrada_proto,
         )
 
         try:
-            malha = construir_malha_estrada_pico_proto(
+            malha = construir_malha_estrada_proto(
                 self.latitude_e7,
                 self.longitude_e7,
                 self.cliente,
@@ -93,26 +141,54 @@ class WorkerGeracaoMalhaEstrada(QThread):
 
 
 class DialogoProgressoMalhaEstrada(QDialog):
-    """Janela modal de progresso com log detalhado das etapas e botão Cancelar."""
+    """
+    Janela top-level independente não-modal de progresso da malha rodoviária OSM com faixa de
+    vínculo ao croqui/pico, log detalhado em tempo real, gravação imediata e botão Fechar.
+    """
 
     def __init__(
         self,
         worker: WorkerGeracaoMalhaEstrada,
+        nome_croqui: str = "",
+        gerenciador_bg: GerenciadorTarefasBackground | None = None,
+        chave_tarefa: str = "",
+        ao_gravar_malha: Callable[[Any], tuple[bool, str | None]] | None = None,
+        confirmador_cancelamento: Callable[[], bool] | None = None,
+        adaptador_plataforma: AdaptadorPlataforma | None = None,
         parent: QWidget | None = None,
     ) -> None:
-        super().__init__(parent)
+        _ = parent
+        super().__init__(None)
+        self._caminho_icone = configurar_janela_independente_top_level(self)
+        self._adaptador_plataforma = adaptador_plataforma
         self.worker = worker
+        self._nome_croqui = nome_croqui.strip()
+        self._gerenciador_bg = gerenciador_bg
+        self._chave_tarefa = chave_tarefa
+        self._ao_gravar_malha = ao_gravar_malha
+        self._confirmador_cancelamento = confirmador_cancelamento
+        self._fechamento_forcado = False
+        self._cancelamento_direto = False
+        self._aceito_ao_fechar = False
         self.resultado_malha: Any | None = None
         self.mensagem_erro: str | None = None
         self._ultima_linha_eh_recebimento = False
         self._instante_inicio = time.monotonic()
 
-        self.setWindowTitle("Gerando Mapa de Pontos Rodoviários (OpenStreetMap)")
-        self.setMinimumWidth(480)
-        self.setModal(True)
+        self.setMinimumWidth(500)
 
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
+
+        self.faixa_vinculo = FaixaVinculoCroqui(
+            nome_croqui=self._nome_croqui,
+            subtitulo="",
+            ao_focar_editor=(
+                self._gerenciador_bg.focar_janela_dona if self._gerenciador_bg is not None else None
+            ),
+            parent=self,
+        )
+        layout.addWidget(self.faixa_vinculo)
 
         self.rotulo_etapa = QLabel("Iniciando consulta ao OpenStreetMap...")
         self.rotulo_etapa.setWordWrap(True)
@@ -129,25 +205,64 @@ class DialogoProgressoMalhaEstrada(QDialog):
         linha_botoes.addStretch()
         self.btn_cancelar = QPushButton("Cancelar")
         self.btn_cancelar.clicked.connect(self.cancelar_geracao)
-        self.btn_concluir = QPushButton("Concluir")
-        self.btn_concluir.setEnabled(False)
-        self.btn_concluir.clicked.connect(self.accept)
+        self.btn_fechar = QPushButton("Fechar")
+        self.btn_fechar.setVisible(False)
+        self.btn_fechar.clicked.connect(self._ao_clicar_fechar)
         linha_botoes.addWidget(self.btn_cancelar)
-        linha_botoes.addWidget(self.btn_concluir)
+        linha_botoes.addWidget(self.btn_fechar)
 
         layout.addWidget(self.rotulo_etapa)
         layout.addWidget(self.barra_progresso)
         layout.addWidget(self.lista_etapas)
         layout.addLayout(linha_botoes)
 
+        self._atualizar_titulo("Gerando Mapa de Pontos Rodoviários")
         self.worker.progresso_alterado.connect(self._ao_progresso)
         self.worker.concluido_com_sucesso.connect(self._ao_concluir)
         self.worker.falhou.connect(self._ao_falhar)
-        self.worker.cancelado.connect(self.reject)
+        self.worker.cancelado.connect(self._ao_cancelar_worker)
+
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        reforcar_icone_nativo_janela(
+            self,
+            self._caminho_icone,
+            adaptador_plataforma=self._adaptador_plataforma,
+        )
+
+    def _rotulo_pilula_curto(self) -> str:
+        return f"Estrada: {self._nome_croqui}" if self._nome_croqui else "Mapa de Pontos"
+
+    def _atualizar_titulo(self, titulo_base: str) -> None:
+        self.setWindowTitle(
+            formatar_titulo_janela_background(
+                titulo_base,
+                nome_croqui=self._nome_croqui,
+            )
+        )
+
+    def _exibir_botao_fechar(self) -> None:
+        self.btn_cancelar.setVisible(False)
+        self.btn_fechar.setVisible(True)
+        self.btn_fechar.setDefault(True)
+        self.btn_fechar.setFocus()
+
+    def _executar_ou_agendar(self, acao: Callable[[], Any]) -> None:
+        if self._gerenciador_bg is not None:
+            self._gerenciador_bg.executar_ou_agendar_mutacao(acao)
+            return
+        acao()
 
     def _ao_progresso(self, mensagem: str, percentual: int) -> None:
         self.rotulo_etapa.setText(mensagem)
         self.barra_progresso.setValue(percentual)
+        self._atualizar_titulo(f"Mapa de Pontos ({percentual}%)")
+        if self._gerenciador_bg is not None and self._chave_tarefa:
+            self._gerenciador_bg.atualizar_pilula(
+                self._chave_tarefa,
+                f"⏳ {self._rotulo_pilula_curto()} ({percentual}%)",
+                "rodando",
+            )
         decorrido = max(0.0, time.monotonic() - self._instante_inicio)
         horario = datetime.now().strftime("%H:%M:%S")
         nova_linha = f"[{horario} +{decorrido:.1f}s] [{percentual}%] {mensagem}"
@@ -163,27 +278,154 @@ class DialogoProgressoMalhaEstrada(QDialog):
         self._ultima_linha_eh_recebimento = eh_recebimento
 
     def _ao_concluir(self, malha: Any) -> None:
-        self.resultado_malha = malha
-        self.btn_cancelar.setEnabled(False)
-        self.btn_concluir.setEnabled(True)
-        self.btn_concluir.setDefault(True)
-        self.btn_concluir.setFocus()
+        def _aplicar_conclusao() -> None:
+            if self._ao_gravar_malha is not None:
+                gravou, erro_validacao = self._ao_gravar_malha(malha)
+                if not gravou:
+                    self._registrar_erro_final(erro_validacao or "Falha ao gravar malha.")
+                    return
+
+            self.resultado_malha = malha
+            qtd_nos = len(getattr(malha, "nos", []))
+            self.barra_progresso.setValue(100)
+            self.rotulo_etapa.setText(f"Concluído: mapa de pontos gerado ({qtd_nos} nós).")
+            self._atualizar_titulo(f"Mapa de Pontos — Concluído ({qtd_nos} nós)")
+            self._exibir_botao_fechar()
+            if self._gerenciador_bg is not None and self._chave_tarefa:
+                self._gerenciador_bg.atualizar_pilula(
+                    self._chave_tarefa,
+                    f"✅ {self._rotulo_pilula_curto()} ({qtd_nos} nós)",
+                    "concluido",
+                )
+                self._gerenciador_bg.notificar(f"Mapa de pontos gerado ({qtd_nos} nós).")
+
+        self._executar_ou_agendar(_aplicar_conclusao)
 
     def _ao_falhar(self, erro_msg: str) -> None:
+        self._executar_ou_agendar(lambda: self._registrar_erro_final(erro_msg))
+
+    def _registrar_erro_final(self, erro_msg: str) -> None:
         self.mensagem_erro = erro_msg
-        self.reject()
+        self.rotulo_etapa.setText(f"⚠️ {erro_msg}")
+        self.lista_etapas.appendPlainText(f"[ERRO] {erro_msg}")
+        self._atualizar_titulo("Mapa de Pontos — Falha")
+        self._exibir_botao_fechar()
+        if self._gerenciador_bg is not None and self._chave_tarefa:
+            self._gerenciador_bg.atualizar_pilula(
+                self._chave_tarefa,
+                f"⚠️ {self._rotulo_pilula_curto()} (erro)",
+                "erro",
+            )
+            self._gerenciador_bg.notificar(f"Mapa de pontos: {erro_msg}")
+
+    def _ao_cancelar_worker(self) -> None:
+        self._cancelamento_direto = True
+        self.close()
+
+    def _ao_clicar_fechar(self) -> None:
+        self._aceito_ao_fechar = True
+        self.close()
+
+    def _confirmar_cancelamento(self) -> bool:
+        if self._confirmador_cancelamento is not None:
+            return bool(self._confirmador_cancelamento())
+        resposta = QMessageBox.question(
+            self,
+            "Cancelar Geração",
+            "Deseja realmente interromper a geração do mapa de pontos em andamento?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return resposta == QMessageBox.StandardButton.Yes
+
+    def _desconectar_sinais_worker(self) -> None:
+        self.worker.progresso_alterado.disconnect(self._ao_progresso)
+        self.worker.concluido_com_sucesso.disconnect(self._ao_concluir)
+        self.worker.falhou.disconnect(self._ao_falhar)
+        self.worker.cancelado.disconnect(self._ao_cancelar_worker)
+
+    def iniciar_em_background(self) -> None:
+        """Inicia o worker de extração da malha rodoviária em background sem bloquear o editor."""
+        self.worker.start()
 
     def cancelar_geracao(self) -> None:
-        """Solicita o cancelamento ao worker e fecha a janela de progresso."""
+        """Solicita o cancelamento cooperativo ao worker e fecha a janela de progresso."""
+        self._cancelamento_direto = True
         self.worker.solicitar_cancelamento()
-        self.reject()
+        self.close()
 
-    def executar_em_background(self) -> bool:
-        """Inicia o worker no loop de eventos do diálogo e aguarda sua conclusão sem travar a UI."""
-        QTimer.singleShot(0, self.worker.start)
-        codigo = self.exec()
-        self.worker.wait(2000)
-        return codigo == QDialog.DialogCode.Accepted and self.resultado_malha is not None
+    def encerrar_cooperativamente(self) -> None:
+        """Cancela e aguarda o worker sem diálogo de confirmação ao encerrar a sessão do croqui."""
+        self._fechamento_forcado = True
+        self.worker.solicitar_cancelamento()
+        self.close()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if (
+            self.worker.isRunning()
+            and not self._fechamento_forcado
+            and not self._cancelamento_direto
+            and not self._confirmar_cancelamento()
+        ):
+            event.ignore()
+            return
+
+        if self.worker.isRunning():
+            self._desconectar_sinais_worker()
+            self.worker.solicitar_cancelamento()
+            self.worker.wait(150)
+
+        if self._gerenciador_bg is not None and self._chave_tarefa:
+            self._gerenciador_bg.remover_tarefa(self._chave_tarefa)
+
+        super().closeEvent(event)
+        if self._aceito_ao_fechar:
+            self.setResult(QDialog.DialogCode.Accepted)
+        else:
+            self.setResult(QDialog.DialogCode.Rejected)
+
+
+def _construir_gravador_malha_croqui(
+    croqui_raw: Any,
+    lat_inicial_e7: int,
+    lon_inicial_e7: int,
+    controller: Any | None,
+    ref_widget: weakref.ReferenceType["WidgetMensagemCoordenada"],
+) -> Callable[[Any], tuple[bool, str | None]]:
+    """
+    Cria callback independente do ciclo de vida do widget que valida se o `Croqui` continua
+    com as mesmas coordenadas iniciais antes de persistir `malha_estrada`.
+    """
+
+    def _gravar(malha: Any) -> tuple[bool, str | None]:
+        from aresta_api.proto.generated import croqui_pb2
+
+        coordenada_inalterada = (
+            croqui_raw.HasField("localizacao")
+            and int(croqui_raw.localizacao.latitude) == lat_inicial_e7
+            and int(croqui_raw.localizacao.longitude) == lon_inicial_e7
+        )
+        if not coordenada_inalterada:
+            return (
+                False,
+                "A localização do croqui foi alterada durante a geração. "
+                "Nenhum dado foi gravado — gere novamente.",
+            )
+
+        arq_malha = croqui_pb2.ArquivoMalhaEstrada()
+        arq_malha.conteudo.CopyFrom(malha)
+
+        if controller is not None:
+            controller.alterar_campo(croqui_raw, "malha_estrada", arq_malha)
+        else:
+            croqui_raw.malha_estrada.CopyFrom(arq_malha)
+            widget_vivo = ref_widget()
+            if widget_vivo is not None and shiboken6.isValid(widget_vivo):
+                widget_vivo._atualizar_status_malha_croqui()
+
+        return True, None
+
+    return _gravar
 
 
 class WidgetMensagemCoordenada(QWidget):
@@ -216,6 +458,7 @@ class WidgetMensagemCoordenada(QWidget):
         self.btn_gerar_malha: QPushButton | None = None
         self.rotulo_status_malha: QLabel | None = None
         self.ultimo_dialogo_progresso: DialogoProgressoMalhaEstrada | None = None
+        self._janela_malha_local: DialogoProgressoMalhaEstrada | None = None
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -238,7 +481,7 @@ class WidgetMensagemCoordenada(QWidget):
         linha_acoes.addWidget(self.btn_colar)
         linha_acoes.addWidget(self.btn_maps)
 
-        if self._eh_localizacao_pico():
+        if self._eh_localizacao_croqui():
             self.btn_gerar_malha = QPushButton("Gerar Mapa de Pontos")
             self.btn_gerar_malha.setToolTip(
                 "Consultar OpenStreetMap e pré-computar o mapa de pontos de estrada para esta localização"
@@ -296,11 +539,11 @@ class WidgetMensagemCoordenada(QWidget):
 
         self._carregar_da_mensagem()
 
-    def _eh_localizacao_pico(self) -> bool:
+    def _eh_localizacao_croqui(self) -> bool:
         return (
             self.msg_pai is not None
             and self.campo_pai == "localizacao"
-            and getattr(getattr(self.msg_pai, "DESCRIPTOR", None), "name", None) == "Pico"
+            and getattr(getattr(self.msg_pai, "DESCRIPTOR", None), "name", None) == "Croqui"
         )
 
     def _resolver_msg_atual(self) -> Any:
@@ -312,7 +555,7 @@ class WidgetMensagemCoordenada(QWidget):
         from editor.models.readonly_proxy import ReadOnlyProxy
 
         if campo_nome == "malha_estrada":
-            self._atualizar_status_malha_pico()
+            self._atualizar_status_malha_croqui()
             return
 
         msg_atual = self._resolver_msg_atual()
@@ -367,7 +610,7 @@ class WidgetMensagemCoordenada(QWidget):
 
         self.edit_lat.blockSignals(False)
         self.edit_lon.blockSignals(False)
-        self._atualizar_status_malha_pico()
+        self._atualizar_status_malha_croqui()
 
     def obter_latitude_e7(self) -> int | None:
         txt = self.edit_lat.text().strip().replace(",", ".")
@@ -445,9 +688,9 @@ class WidgetMensagemCoordenada(QWidget):
         lat = self.obter_latitude_e7()
         lon = self.obter_longitude_e7()
         self.btn_maps.setEnabled(lat is not None or lon is not None)
-        self._atualizar_status_malha_pico()
+        self._atualizar_status_malha_croqui()
 
-    def _atualizar_status_malha_pico(self) -> None:
+    def _atualizar_status_malha_croqui(self) -> None:
         if self.btn_gerar_malha is None or self.rotulo_status_malha is None:
             return
 
@@ -464,28 +707,28 @@ class WidgetMensagemCoordenada(QWidget):
 
         from scripts.gerar_malha_estrada_lib import (
             VERSAO_ATUAL_MALHA_ESTRADA,
-            malha_estrada_pico_atualizada,
-            malha_estrada_pico_sincronizada,
-            obter_versao_malha_estrada_pico,
+            malha_estrada_croqui_atualizada,
+            malha_estrada_croqui_sincronizada,
+            obter_versao_malha_estrada_croqui,
         )
 
         if (
-            malha_estrada_pico_atualizada(self.msg_pai)
+            malha_estrada_croqui_atualizada(self.msg_pai)
             and self.msg_pai.malha_estrada.conteudo.latitude_referencia_e7 == lat_e7
             and self.msg_pai.malha_estrada.conteudo.longitude_referencia_e7 == lon_e7
         ):
             qtd_nos = len(self.msg_pai.malha_estrada.conteudo.nos)
-            versao_atual = obter_versao_malha_estrada_pico(self.msg_pai)
+            versao_atual = obter_versao_malha_estrada_croqui(self.msg_pai)
             self.rotulo_status_malha.setText(
                 f"✅ Mapa de pontos de estrada gerado ({qtd_nos} nós, v{versao_atual})."
             )
             self.rotulo_status_malha.setStyleSheet("color: #2e7d32; font-size: 11px;")
         elif (
-            malha_estrada_pico_sincronizada(self.msg_pai)
+            malha_estrada_croqui_sincronizada(self.msg_pai)
             and self.msg_pai.malha_estrada.conteudo.latitude_referencia_e7 == lat_e7
             and self.msg_pai.malha_estrada.conteudo.longitude_referencia_e7 == lon_e7
         ):
-            versao_antiga = obter_versao_malha_estrada_pico(self.msg_pai)
+            versao_antiga = obter_versao_malha_estrada_croqui(self.msg_pai)
             self.rotulo_status_malha.setText(
                 f"⚠️ Mapa de pontos de estrada desatualizado (v{versao_antiga} → v{VERSAO_ATUAL_MALHA_ESTRADA}) — clique em Gerar Mapa de Pontos."
             )
@@ -511,39 +754,80 @@ class WidgetMensagemCoordenada(QWidget):
             )
         self.rotulo_status_malha.setVisible(True)
 
-    def gerar_malha_pontos_estrada(self) -> bool:
-        """Consulta a Overpass API em background com janela de progresso e persiste em Pico.malha_estrada."""
+    def _obter_nome_croqui(self, croqui_raw: Any) -> str:
+        return str(getattr(croqui_raw, "nome", "") or "").strip()
+
+    def gerar_malha_pontos_estrada(self) -> DialogoProgressoMalhaEstrada | None:
+        """
+        Abre (ou foca) a janela independente não-modal de geração da malha rodoviária OSM em
+        segundo plano e persiste automaticamente em `Croqui.malha_estrada` ao concluir.
+        """
         lat_e7 = self.obter_latitude_e7()
         lon_e7 = self.obter_longitude_e7()
-        if not self._eh_localizacao_pico() or lat_e7 is None or lon_e7 is None:
-            return False
+        if not self._eh_localizacao_croqui() or lat_e7 is None or lon_e7 is None:
+            return None
 
-        from aresta_api.proto.generated import croqui_pb2
         from scripts.gerar_malha_estrada_lib import ClienteOverpass
 
+        croqui_raw = getattr(self.msg_pai, "_obj", self.msg_pai)
+        nome_croqui = self._obter_nome_croqui(croqui_raw)
+        uid_croqui = str(getattr(croqui_raw, "uid", "") or "").strip()
+        chave_tarefa = f"malha_estrada:{uid_croqui or id(croqui_raw)}"
+        gravador = _construir_gravador_malha_croqui(
+            croqui_raw=croqui_raw,
+            lat_inicial_e7=lat_e7,
+            lon_inicial_e7=lon_e7,
+            controller=self.controller,
+            ref_widget=weakref.ref(self),
+        )
+
+        gerenciador_bg = getattr(self.window(), "gerenciador_tarefas_bg", None)
+        if isinstance(gerenciador_bg, GerenciadorTarefasBackground):
+            rotulo_curto = f"Estrada: {nome_croqui}" if nome_croqui else "Mapa de Pontos"
+            janela, eh_nova = gerenciador_bg.abrir_ou_focar_tarefa(
+                chave=chave_tarefa,
+                fabrica_janela=lambda: DialogoProgressoMalhaEstrada(
+                    worker=WorkerGeracaoMalhaEstrada(
+                        lat_e7,
+                        lon_e7,
+                        self.cliente_overpass
+                        if self.cliente_overpass is not None
+                        else ClienteOverpass(),
+                    ),
+                    nome_croqui=nome_croqui,
+                    gerenciador_bg=gerenciador_bg,
+                    chave_tarefa=chave_tarefa,
+                    ao_gravar_malha=gravador,
+                ),
+                texto_pilula_inicial=f"⏳ {rotulo_curto} (0%)",
+                estado_inicial="rodando",
+            )
+            assert isinstance(janela, DialogoProgressoMalhaEstrada)
+            self.ultimo_dialogo_progresso = janela
+            if eh_nova:
+                janela.iniciar_em_background()
+            return janela
+
+        if self._janela_malha_local is not None and self._janela_malha_local.isVisible():
+            ativar_janela_existente(self._janela_malha_local)
+            return self._janela_malha_local
+
         cliente = self.cliente_overpass if self.cliente_overpass is not None else ClienteOverpass()
-        worker = WorkerGeracaoMalhaEstrada(lat_e7, lon_e7, cliente, parent=self)
-        dialogo = DialogoProgressoMalhaEstrada(worker, parent=self)
+        worker = WorkerGeracaoMalhaEstrada(lat_e7, lon_e7, cliente)
+        dialogo = DialogoProgressoMalhaEstrada(
+            worker=worker,
+            nome_croqui=nome_croqui,
+            ao_gravar_malha=gravador,
+        )
+        self._janela_malha_local = dialogo
         self.ultimo_dialogo_progresso = dialogo
+        dialogo.show()
+        ativar_janela_existente(dialogo)
+        dialogo.iniciar_em_background()
+        return dialogo
 
-        sucesso = dialogo.executar_em_background()
-        if not sucesso or dialogo.resultado_malha is None:
-            self._atualizar_status_malha_pico()
-            return False
-
-        arq_malha = croqui_pb2.ArquivoMalhaEstrada()
-        arq_malha.conteudo.CopyFrom(dialogo.resultado_malha)
-
-        if self.controller is not None:
-            self.controller.alterar_campo(self.msg_pai, "malha_estrada", arq_malha)
-        else:
-            self.msg_pai.malha_estrada.CopyFrom(arq_malha)
-
-        self._atualizar_status_malha_pico()
-        return True
-
-    def _sincronizar_malha_apos_edicao_pico(self) -> None:
-        if not self._eh_localizacao_pico():
+    def _sincronizar_malha_apos_edicao_croqui(self) -> None:
+        if not self._eh_localizacao_croqui():
             return
         if (
             self.cliente_overpass is not None
@@ -552,7 +836,7 @@ class WidgetMensagemCoordenada(QWidget):
         ):
             self.gerar_malha_pontos_estrada()
         else:
-            self._atualizar_status_malha_pico()
+            self._atualizar_status_malha_croqui()
 
     def _confirmar_edicao_lat(self) -> None:
         msg = self._resolver_msg_atual()
@@ -572,7 +856,7 @@ class WidgetMensagemCoordenada(QWidget):
                 else:
                     msg.latitude = lat_novo
             self.sinal_coordenadas_alteradas.emit(lat_novo, self.obter_longitude_e7())
-            self._sincronizar_malha_apos_edicao_pico()
+            self._sincronizar_malha_apos_edicao_croqui()
 
     def _confirmar_edicao_lon(self) -> None:
         msg = self._resolver_msg_atual()
@@ -592,7 +876,7 @@ class WidgetMensagemCoordenada(QWidget):
                 else:
                     msg.longitude = lon_novo
             self.sinal_coordenadas_alteradas.emit(self.obter_latitude_e7(), lon_novo)
-            self._sincronizar_malha_apos_edicao_pico()
+            self._sincronizar_malha_apos_edicao_croqui()
 
     def _ao_clicar_colar(self) -> None:
         clipboard = QApplication.clipboard()
@@ -635,7 +919,7 @@ class WidgetMensagemCoordenada(QWidget):
                     msg.longitude = lon_e7
 
                 self.sinal_coordenadas_alteradas.emit(lat_e7, lon_e7)
-                self._sincronizar_malha_apos_edicao_pico()
+                self._sincronizar_malha_apos_edicao_croqui()
                 return True
             return False
 

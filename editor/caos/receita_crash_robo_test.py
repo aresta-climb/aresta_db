@@ -16,7 +16,7 @@ def test_serializacao_e_desserializacao_receita_crash_robo_em_json(
 ) -> None:
     seletor_arvore = SeletorAlvoQt(
         estrategia="caminho_no_arvore",
-        valor="croqui/expando:picos/item:0",
+        valor="croqui/expando:setores_ou_grupos/item:0",
         classe_widget="QTreeView",
         indice=0,
     )

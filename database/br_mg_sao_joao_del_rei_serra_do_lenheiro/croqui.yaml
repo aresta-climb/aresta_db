@@ -3,53 +3,16 @@
 uid: uOsWZu0uqFRB4r
 id: br_mg_sao_joao_del_rei_serra_do_lenheiro
 nome: Serra do Lenheiro - São João Del Rei
-descricao: Guia de escalada da Serra do Lenheiro em São João Del Rei - MG (5ª Edição,
+cidade: São João del-Rei
+estado: MG
+resumo: Guia de escalada da Serra do Lenheiro em São João Del Rei - MG (5ª Edição,
   2025).
+localizacao:
+  latitude: -211406830
+  longitude: -442847810
+url_google_maps: https://maps.app.goo.gl/an6b45Wq8bGkwSFy6
 caminho_thumbnail: imagens/capa_p0_i2.webp
-ultima_migracao: 5
-picos:
-- nome: Serra do Lenheiro
-  estado: MG
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  setores_ou_grupos:
-  - grupo:
-      caminho: grupo_tres_pontoes.md
-  - setor:
-      caminho: setor_ave_maria.md
-  - setor:
-      caminho: setor_acidos.md
-  - setor:
-      caminho: setor_bloco_dos_dois_dedos.md
-  - setor:
-      caminho: setor_toca_do_coelho.md
-  - setor:
-      caminho: setor_teatro_de_operacoes.md
-  - setor:
-      caminho: setor_grutinha.md
-  - setor:
-      caminho: setor_falesias_do_lenheiro.md
-  - setor:
-      caminho: setor_pedra_negra.md
-  - setor:
-      caminho: setor_cruz_credo.md
-  - setor:
-      caminho: setor_rapadura.md
-  - setor:
-      caminho: setor_pedra_do_livro.md
-  - setor:
-      caminho: setor_pedra_da_boina.md
-  - grupo:
-      caminho: grupo_rio_das_mortes.md
-  - grupo:
-      caminho: grupo_caburu.md
-  - grupo:
-      caminho: grupo_serra_de_sao_jose.md
-  localizacao:
-    latitude: -211406830
-    longitude: -442847810
-  url_google_maps: https://maps.app.goo.gl/an6b45Wq8bGkwSFy6
-  cidade: São João del-Rei
+publicar_croqui: true
 botoes:
 - uid: 8gvL63K937ZAL2
   texto: Capa
@@ -86,5 +49,42 @@ botoes:
   destino:
     secao_textual:
       caminho: anexo_regras_cemonta.md
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- grupo:
+    caminho: grupo_tres_pontoes.md
+- setor:
+    caminho: setor_ave_maria.md
+- setor:
+    caminho: setor_acidos.md
+- setor:
+    caminho: setor_bloco_dos_dois_dedos.md
+- setor:
+    caminho: setor_toca_do_coelho.md
+- setor:
+    caminho: setor_teatro_de_operacoes.md
+- setor:
+    caminho: setor_grutinha.md
+- setor:
+    caminho: setor_falesias_do_lenheiro.md
+- setor:
+    caminho: setor_pedra_negra.md
+- setor:
+    caminho: setor_cruz_credo.md
+- setor:
+    caminho: setor_rapadura.md
+- setor:
+    caminho: setor_pedra_do_livro.md
+- setor:
+    caminho: setor_pedra_da_boina.md
+- grupo:
+    caminho: grupo_rio_das_mortes.md
+- grupo:
+    caminho: grupo_caburu.md
+- grupo:
+    caminho: grupo_serra_de_sao_jose.md
 revisado_manualmente: true
-publicar_croqui: true
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

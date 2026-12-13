@@ -1,13 +1,296 @@
 uid: m9esZhpM9rhbCf
 id: br_mg_montes_claros_tia_tina
 nome: Setor Tia Tina (Montes Claros)
-descricao: Guia de escalada do Setor Tia Tina em Montes Claros, MG.
+cidade: Montes Claros
+estado: MG
+resumo: Guia de escalada do Setor Tia Tina em Montes Claros, MG.
+caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - AENMG - Associação de Escaladores do Norte de Minas Gerais
-caminho_thumbnail: imagens/capa_p0_i0.webp
+botoes:
+- uid: DKZDgB8FG7TXOj
+  texto: Capa
+  destino:
+    secao_textual:
+      conteudo: |-
+        # Setor Tia Tina
+
+        | ![Capa](imagens/capa_p0_i0.webp) |
+        | :--: |
+        | *Capa* |
+
+        **Croqui - Abril 2015**
+        **Montes Claros - MG**
+
+        AENMG - ASSOCIAÇÃO DE ESCALADORES DO NORTE DE MINAS GERAIS
+mapas_gerais:
+  conteudo:
+    mapas:
+    - caminho_imagem_mapa: imagens/mapas_gerais_p0_i0.webp
+      largura_mapa: 2048
+      altura_mapa: 1056
+    - caminho_imagem_mapa: imagens/mapas_gerais_p1_i0.webp
+      largura_mapa: 2048
+      altura_mapa: 1100
+setores_ou_grupos:
+- setor:
+    conteudo:
+      uid: XOrXzE2PMerfgh
+      nome: Setor Saara
+      mapas:
+      - caminho_imagem_mapa: imagens/setor_saara_p0_i0.webp
+        largura_mapa: 2048
+        altura_mapa: 998
+      escaladas:
+      - uid: gSjU20GZ9QDinR
+        via_esportiva:
+          nome: 48 °C
+          dificuldade: BR_7A
+      - uid: tC587jdaU2E9yZ
+        via_esportiva:
+          nome: Mutação
+          dificuldade: PROJETO
+      - uid: rwb8DC3STVE2TW
+        via_esportiva:
+          nome: Abibá Pretá
+          dificuldade: BR_8A
+      - uid: tqKZG95438Cb3v
+        via_esportiva:
+          nome: Aiatolá Khomeiniinguem
+          dificuldade: BR_7A_BARRA_7B
+      - uid: eL3bKau6ua4DOa
+        via_esportiva:
+          nome: Mulher Feia
+          dificuldade: PROJETO
+      - uid: XkeTo4ow4Uju3b
+        via_esportiva:
+          nome: Terere
+          dificuldade: BR_8C
+      - uid: OB5j4aTeYkXp9r
+        via_esportiva:
+          nome: Vai Quem Quer Sobe Pode
+          dificuldade: BR_7C
+      - uid: QIlGUTW3p9qox1
+        via_esportiva:
+          nome: Pica Pau
+          dificuldade: BR_7B
+      descricao: ATENÇÃO COM OS BURACOS NESTE SETOR!!! CUIDADO!!!
+      precomputados:
+        total_escaladas: 8
+        total_esportivas: 8
+- setor:
+    conteudo:
+      uid: 8X36q6hBkc4VW8
+      nome: Setor Fenda
+      mapas:
+      - caminho_imagem_mapa: imagens/setor_fenda_p0_i0.webp
+        largura_mapa: 2048
+        altura_mapa: 797
+      escaladas:
+      - uid: tawkB1EQARbdDn
+        via_esportiva:
+          nome: Chuva de Verão
+          dificuldade: BR_8A
+      - uid: u4Xj1oZQGHeV5l
+        via_esportiva:
+          nome: Na Crista da Onda
+          dificuldade: BR_8B
+      - uid: dDprv8qDxnDC28
+        via_esportiva:
+          nome: Produto da Parceria
+          dificuldade: PROJETO
+      descricao: ''
+      precomputados:
+        total_escaladas: 3
+        total_esportivas: 3
+- setor:
+    conteudo:
+      uid: 4VN8VKp1nfx0Pl
+      nome: Setor do Buraco
+      mapas:
+      - caminho_imagem_mapa: imagens/setor_do_buraco_p0_i0.webp
+        largura_mapa: 2048
+        altura_mapa: 1100
+      escaladas:
+      - uid: FRkmtEDoCXWfsh
+        via_esportiva:
+          nome: Caverna do Dragão
+          dificuldade: BR_6SUP
+      - uid: NckXoWKtSpJuBn
+        via_esportiva:
+          nome: Cactus Solitário
+          dificuldade: BR_6SUP_BARRA_7A
+      - uid: u8Dn1XugW5KFBY
+        via_esportiva:
+          nome: Rala Coco
+          dificuldade: BR_7A
+      - uid: bmWw5crqjAfhN5
+        via_esportiva:
+          nome: Sakaia
+          dificuldade: BR_7B
+      - uid: zOV1QLPZC90Md1
+        via_esportiva:
+          nome: Tiza
+          dificuldade: BR_6SUP_BARRA_7A
+      - uid: npczMMc7kxHkE6
+        via_esportiva:
+          nome: Esporão
+          dificuldade: BR_7C
+      - uid: 3h2XLIUpErdoII
+        via_esportiva:
+          nome: Espanha
+          dificuldade: BR_8B
+      - uid: LaWmoqQxaRSmvy
+        via_esportiva:
+          nome: Furadinha
+          dificuldade: BR_7A
+      descricao: ''
+      precomputados:
+        total_escaladas: 8
+        total_esportivas: 8
+- setor:
+    conteudo:
+      uid: JqY0W1wGxzihQ4
+      nome: Setor da Frente
+      mapas:
+      - caminho_imagem_mapa: imagens/setor_da_frente_p0_i0.webp
+        largura_mapa: 2048
+        altura_mapa: 1122
+      escaladas:
+      - uid: tp2kyzC4JmcKoe
+        via_esportiva:
+          nome: Via Yughes
+          dificuldade: PROJETO
+      - uid: exlcGMoro7zAc8
+        via_esportiva:
+          nome: Proteção Viva
+          dificuldade: BR_8B_BARRA_8C
+      - uid: N9SoDTNJVYk8HA
+        via_esportiva:
+          nome: Ganja Real
+          dificuldade: BR_7B
+      - uid: 4EmJq3MbugMXY4
+        via_esportiva:
+          nome: Barão Abençoado
+          dificuldade: BR_9C
+      - uid: XipbKhxzlEopf4
+        via_esportiva:
+          nome: 6 de Dezembro
+          dificuldade: BR_9B
+          descricao: ATENÇÃO!!! ESTÁ INTERDITADA - CASA DE ABELHA CACHORRO
+      - uid: s8kwFo3l0uSl8L
+        via_esportiva:
+          nome: Lado Grone
+          dificuldade: BR_8C
+      - uid: BNYQECKgsXKVxl
+        via_esportiva:
+          nome: Aparição
+          dificuldade: BR_7B
+      - uid: G79en15uCtOyZj
+        via_esportiva:
+          nome: Cascavel
+          dificuldade: BR_7B
+      descricao: ''
+      precomputados:
+        total_escaladas: 8
+        total_esportivas: 8
+- setor:
+    conteudo:
+      uid: eNceaiVBDSO2JM
+      nome: Setor Passagem
+      mapas:
+      - caminho_imagem_mapa: imagens/setor_passagem_p0_i0.webp
+        largura_mapa: 2048
+        altura_mapa: 1100
+      escaladas:
+      - uid: KgU4J7YitY1oQa
+        via_esportiva:
+          nome: Via Só na Aresta
+          dificuldade: PROJETO
+      descricao: ''
+      precomputados:
+        total_escaladas: 1
+        total_esportivas: 1
+- setor:
+    conteudo:
+      uid: NY4UBwvaNXetKK
+      nome: Setor Árvore da Vida
+      mapas:
+      - caminho_imagem_mapa: imagens/setor_arvore_da_vida_p0_i0.webp
+        largura_mapa: 2048
+        altura_mapa: 1100
+      escaladas: []
+      descricao: ''
+      precomputados: {}
+- setor:
+    conteudo:
+      uid: OkCP3KYAvNBQ7d
+      nome: Setor Planeta dos Macacos
+      mapas:
+      - caminho_imagem_mapa: imagens/setor_planeta_dos_macacos_p0_i0.webp
+        largura_mapa: 2048
+        altura_mapa: 1100
+      escaladas:
+      - uid: Kz26CMkwCMbG5n
+        via_esportiva:
+          nome: Chimpanzé
+          dificuldade: BR_7C
+      - uid: oTvY3n8662xyGI
+        via_esportiva:
+          nome: Los Macacos
+          dificuldade: BR_7C
+      - uid: 8T3EsEg0lLdryw
+        via_esportiva:
+          nome: Macaco Loco
+          dificuldade: BR_8C
+      - uid: JhBx5q788vi6YV
+        via_esportiva:
+          nome: Macaco Prego
+          dificuldade: PROJETO
+      - uid: h9l4zgOm8LyaIO
+        via_esportiva:
+          nome: Chita
+          dificuldade: BR_8A
+      - uid: EKRnnrxAjXrTtL
+        via_esportiva:
+          nome: Monga
+          dificuldade: BR_6SUP_BARRA_7A
+      descricao: ''
+      precomputados:
+        total_escaladas: 6
+        total_esportivas: 6
 status_desenho_extraivel: NAO_TEM_DESENHO
+ultima_migracao: 7
+precomputados:
+  total_escaladas: 34
+  total_setores: 7
+  total_esportivas: 34
+arquivos_externos:
+- caminho: imagens/capa_p0_i0.webp
+  checksum_sha256: fd9dad9574cb6806a22df45be2404f16a7063c7547f83e299242a64da0dd706d
+- caminho: imagens/mapas_gerais_p0_i0.webp
+  checksum_sha256: 82620405655e34314223b92aea36c812e93b2a48ec8aae7a2109d372b0fc5ad7
+- caminho: imagens/mapas_gerais_p1_i0.webp
+  checksum_sha256: fb5cb89d2b8ad38b3e3d419f4308bf93e47542a3a26835da08a0253016c7de09
+- caminho: imagens/setor_arvore_da_vida_p0_i0.webp
+  checksum_sha256: f28f8d3f7750b6a787e191e5e0b4016639effcff92eaebaa42e8f7f77e10e9c5
+- caminho: imagens/setor_da_frente_p0_i0.webp
+  checksum_sha256: f1709d94c6a1eca1053b0e22481da17bc0cce899023f1f1e250758b5256e4e07
+- caminho: imagens/setor_do_buraco_p0_i0.webp
+  checksum_sha256: 14129e7634888031a10ff7763bffee6e89ce7585fadca3f21d56dce88c01e286
+- caminho: imagens/setor_fenda_p0_i0.webp
+  checksum_sha256: 5ed6c64ac5cd5d7b8f6e42dfca35b2de2b9fce1256f67c614a9438882b474389
+- caminho: imagens/setor_passagem_p0_i0.webp
+  checksum_sha256: 31ac1e0738ef4d7be4a0c195abdba284da5c576cfa35c9c0b27d714a669c5dc4
+- caminho: imagens/setor_planeta_dos_macacos_p0_i0.webp
+  checksum_sha256: f28f8d3f7750b6a787e191e5e0b4016639effcff92eaebaa42e8f7f77e10e9c5
+- caminho: imagens/setor_saara_p0_i0.webp
+  checksum_sha256: fd951007c5af5d19b0a0f4fc16e93f2f6337d064ee882978176a9528bc665fbe
+descricao: Guia de escalada do Setor Tia Tina em Montes Claros, MG.
 picos:
-- nome: Setor Tia Tina
+- nome: Setor Tia Tina (Montes Claros)
+  cidade: Montes Claros
+  estado: MG
   setores_ou_grupos:
   - setor:
       conteudo:
@@ -244,47 +527,7 @@ picos:
       - caminho_imagem_mapa: imagens/mapas_gerais_p1_i0.webp
         largura_mapa: 2048
         altura_mapa: 1100
-  cidade: Montes Claros
-  estado: MG
   precomputados:
     total_escaladas: 34
     total_setores: 7
     total_esportivas: 34
-botoes:
-- uid: DKZDgB8FG7TXOj
-  texto: Capa
-  destino:
-    secao_textual:
-      conteudo: |-
-        # Setor Tia Tina
-
-        | ![Capa](imagens/capa_p0_i0.webp) |
-        | :--: |
-        | *Capa* |
-
-        **Croqui - Abril 2015**
-        **Montes Claros - MG**
-
-        AENMG - ASSOCIAÇÃO DE ESCALADORES DO NORTE DE MINAS GERAIS
-ultima_migracao: 5
-arquivos_externos:
-- caminho: imagens/capa_p0_i0.webp
-  checksum_sha256: fd9dad9574cb6806a22df45be2404f16a7063c7547f83e299242a64da0dd706d
-- caminho: imagens/mapas_gerais_p0_i0.webp
-  checksum_sha256: 82620405655e34314223b92aea36c812e93b2a48ec8aae7a2109d372b0fc5ad7
-- caminho: imagens/mapas_gerais_p1_i0.webp
-  checksum_sha256: fb5cb89d2b8ad38b3e3d419f4308bf93e47542a3a26835da08a0253016c7de09
-- caminho: imagens/setor_arvore_da_vida_p0_i0.webp
-  checksum_sha256: f28f8d3f7750b6a787e191e5e0b4016639effcff92eaebaa42e8f7f77e10e9c5
-- caminho: imagens/setor_da_frente_p0_i0.webp
-  checksum_sha256: f1709d94c6a1eca1053b0e22481da17bc0cce899023f1f1e250758b5256e4e07
-- caminho: imagens/setor_do_buraco_p0_i0.webp
-  checksum_sha256: 14129e7634888031a10ff7763bffee6e89ce7585fadca3f21d56dce88c01e286
-- caminho: imagens/setor_fenda_p0_i0.webp
-  checksum_sha256: 5ed6c64ac5cd5d7b8f6e42dfca35b2de2b9fce1256f67c614a9438882b474389
-- caminho: imagens/setor_passagem_p0_i0.webp
-  checksum_sha256: 31ac1e0738ef4d7be4a0c195abdba284da5c576cfa35c9c0b27d714a669c5dc4
-- caminho: imagens/setor_planeta_dos_macacos_p0_i0.webp
-  checksum_sha256: f28f8d3f7750b6a787e191e5e0b4016639effcff92eaebaa42e8f7f77e10e9c5
-- caminho: imagens/setor_saara_p0_i0.webp
-  checksum_sha256: fd951007c5af5d19b0a0f4fc16e93f2f6337d064ee882978176a9528bc665fbe

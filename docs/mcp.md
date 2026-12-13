@@ -35,7 +35,7 @@ Todas as ferramentas que recebem o parâmetro `alvo` aceitam três formatos comp
    - Exemplo: `"V1StGXR8_Z5jdH.mapas.0"` ou `"V1StGXR8_Z5jdH.enfiadas.0"`
    - Resolve a entidade base pelo `UID` e navega pelo sub-caminho relativo.
 3. **Caminho Posicional desde a Raiz**:
-   - Exemplo: `""` (raiz do `Croqui`), `"picos.0"`, `"picos[0].mapas_gerais.conteudo"`.
+   - Exemplo: `""` (raiz do `Croqui`), `"patrocinadores.0"`, `"mapas_gerais.conteudo"`.
 
 ---
 
@@ -156,10 +156,19 @@ Para agentes em segundo plano (como a GitHub Action de resolução de feedbacks)
 | `aresta_obter_esquema_proto` | Retorna a definição estruturada de `croqui.proto` (campos, tipos, `oneofs`, valores de `Enum`, comentários) ou a visão geral com guia de uso MCP. |
 | `aresta_listar_skills` | Lista todas as skills de domínio em `.agents/skills/` com nome e descrição. |
 | `aresta_ler_skill` | Lê o conteúdo completo (`SKILL.md`) e lista os arquivos auxiliares de uma skill específica. |
+| `aresta_avaliar_qualidade` | *(Requer croqui aberto)* Avalia a `nota_qualidade` do croqui em memória retornando regras, metas, `minimo_para_concluir`, `faltam_para_concluir`, `ganho_por_item_aprox`, `autonomia_ia`, `ferramentas_mcp`, `skills_recomendadas`, `orientacao_handoff_humano`, `detalhes` por sub-critério e `pendencias` paginadas por `UID` (`id_tarefa`, `offset_pendencias`, `limite_pendencias`). |
 | `aresta://esquema/proto` | Recurso MCP (`resources/read`) com o esquema e guia rápido de `croqui.proto`. |
 | `aresta://skills` | Recurso MCP (`resources/read`) com o catálogo de skills disponíveis. |
 
-### 4.5. Compilação, Salvamento e Navegação (`editor.mcp.ferramentas_ciclo_vida`)
+### 4.5. Coleta e Triagem Automática de Betas (`editor.mcp.ferramentas_betas`)
+
+| Ferramenta | Descrição |
+| :--- | :--- |
+| `aresta_coletar_betas` | Executa ou monitora a coleta multi-fonte de candidatos a beta em background (`iniciar`, `status`, `cancelar`). |
+| `aresta_obter_betas_pendentes` | Retorna os candidatos em `betas_nao_scorados` paginados por lote para avaliação por LLM. |
+| `aresta_pontuar_betas` | Pontua candidatos em `betas_nao_scorados` dentro de um único `CmdMacro` aplicando triagem automática nos limiares canônicos: `>= 80` (verde) aprova direto em `Escalada.betas` (deduplicado), `30..79` (amarelo) envia para `betas_nao_revisados` (revisão humana) e `< 30` (vermelho) rejeita automaticamente em `betas_rejeitados`. |
+
+### 4.6. Compilação, Salvamento, Navegação e Publicação (`editor.mcp.ferramentas_ciclo_vida`)
 
 | Ferramenta | Descrição |
 | :--- | :--- |
@@ -167,3 +176,4 @@ Para agentes em segundo plano (como a GitHub Action de resolução de feedbacks)
 | `aresta_salvar` | Salva e compila o croqui no disco através do pipeline unificado do workspace e marca o histórico como limpo. |
 | `aresta_focar_elemento` | Navega e destaca visualmente na interface do editor o elemento identificado por `UID` ou caminho. |
 | `aresta_status_workspace` | Retorna o estado atual do croqui, `id_croqui`, caminho do banco de dados, estado `sujo` (`dirty`) e contadores de `Undo/Redo`. |
+| `aresta_criar_pull_request` | Cria ou atualiza a Pull Request do croqui aberto em `ExperimentalWorkspace` (modo padrão desktop) exibindo progresso ao vivo e diálogo de sucesso não-modal na GUI; suporta `titulo`, `descricao`, `salvar_antes`, `permitir_com_erros_compilacao` e `dry_run`. |

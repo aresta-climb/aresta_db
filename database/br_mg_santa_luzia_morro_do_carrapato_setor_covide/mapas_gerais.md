@@ -34,4 +34,3 @@ mapas:
       largura: 144
       angulo_graus_x100: 820
 ---
-

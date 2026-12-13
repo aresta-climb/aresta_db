@@ -583,6 +583,10 @@ escaladas:
     conquistadores:
     - Roberto Lincoln
     - Marco Durães
+  betas:
+  - url: https://youtube.com/watch?v=bVi2FVjS7xs
+    titulo: The Boys - Gruta do Baú
+    fonte: YOUTUBE
 - uid: U7wclJgofaXELB
   via_esportiva:
     nome: Ainda é Tempo
@@ -601,6 +605,10 @@ escaladas:
     conquistadores:
     - Roberto Lincoln
     - Marco Durães
+  betas:
+  - url: https://youtube.com/watch?v=OAtkAUPTfzI
+    titulo: 'Escalada na Gruta do Baú - Via : A espera de um milagre'
+    fonte: YOUTUBE
 - uid: mTjtxSxfyna4Wr
   via_esportiva:
     nome: Gangue Voadora
@@ -619,6 +627,10 @@ escaladas:
     conquistadores:
     - Roberto Lincoln
     - Marco Durães
+  betas:
+  - url: https://instagram.com/p/DVFMJOGDR07
+    titulo: Instagram
+    fonte: INSTAGRAM
 - uid: qeC3s4lzrRjQlQ
   via_esportiva:
     nome: Edward Teacher
@@ -704,6 +716,10 @@ escaladas:
     - Negão
     - Cerqueirinha
     - Leandro
+  betas:
+  - url: https://youtube.com/watch?v=W_X75YR5agM
+    titulo: Escalada via West and Girls - Gruta do Baú - VI
+    fonte: YOUTUBE
 - uid: jF4ZrT6BivTrT0
   via_esportiva:
     nome: Port Royal
@@ -732,6 +748,10 @@ escaladas:
     - Vinicinho
     - Roberto Lincoln
     - Marco Durães
+  betas:
+  - url: https://youtube.com/watch?v=atKs92wHQDQ
+    titulo: Cadena em Flash via Faraó 8a br, Gruta do Baú
+    fonte: YOUTUBE
 - uid: jBYpzOL5YjBEee
   via_esportiva:
     nome: Marreta Voadora

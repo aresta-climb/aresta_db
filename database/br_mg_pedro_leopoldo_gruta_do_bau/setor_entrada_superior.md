@@ -455,6 +455,13 @@ escaladas:
     protecoes_moveis: Móvel
     conquistadores:
     - Roberto e Rômulo
+  betas:
+  - url: https://youtube.com/watch?v=BL9aXB1vi_s
+    titulo: Climb - Fenda da Discordia - Gruta do Bau - Fidalgo/MG
+    fonte: YOUTUBE
+  - url: https://facebook.com/oxvideosbh/videos/escalada-da-via-fenda-da-discórdia-no-clássico-pico-de-pedro-leopoldomg/322390405377429
+    titulo: Escalada da via Fenda da Discórdia no clássico pico de Pedro ...
+    fonte: FACEBOOK
 - uid: 4TjptxQUqpgSq5
   via_esportiva:
     nome: Brenfisema (Sai na 5ª proteção da via 25)
@@ -636,6 +643,10 @@ escaladas:
     quantidade_protecoes_parada: 2
     conquistadores:
     - Marco Durães
+  betas:
+  - url: https://youtube.com/watch?v=QDJ__kSSYEQ
+    titulo: Aresta de Sangue
+    fonte: YOUTUBE
 - uid: oNeyTwOVvZj9Cg
   via_esportiva:
     nome: Caverna do Dragão
@@ -685,6 +696,10 @@ escaladas:
     conquistadores:
     - Marco Durães
     - Roberto Lincoln
+  betas:
+  - url: https://youtube.com/watch?v=GJvrBatjVso
+    titulo: Um Lugar Para Ser Feliz 6sup - Gruta do Baú
+    fonte: YOUTUBE
 - uid: ZKurPbjTb4w7Fe
   via_esportiva:
     nome: Diedro de Thanos

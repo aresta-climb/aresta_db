@@ -202,7 +202,6 @@ def registrar_ferramentas_conhecimento(
     diretorio_skills: Path | None = None,
     caminho_proto: Path | None = None,
     model: Any = None,
-    diretorio_database: Path | None = None,
 ) -> None:
     """
     Registra no `ServidorMCP` as ferramentas e recursos de descoberta de esquema Protobuf
@@ -210,10 +209,14 @@ def registrar_ferramentas_conhecimento(
     (`aresta_listar_skills`, `aresta_ler_skill`, `aresta://skills`) e de diagnóstico do painel
     de qualidade (`aresta_avaliar_qualidade`).
     """
+    from editor.core.avaliador_nota_qualidade import (
+        avaliar_nota_qualidade_croqui,
+        obter_resumo_escala_qualidade,
+    )
+
     raiz_repo = Path(__file__).resolve().parents[2]
     dir_skills = diretorio_skills or (raiz_repo / ".agents" / "skills")
     arq_proto = caminho_proto or (raiz_repo / "aresta_api" / "proto" / "croqui.proto")
-    dir_db = diretorio_database or (raiz_repo / "database")
 
     mensagens_por_nome, enums_por_nome = _coletar_descritores_proto()
 
@@ -309,53 +312,88 @@ def registrar_ferramentas_conhecimento(
             "arquivos_auxiliares": arquivos_auxiliares,
         }
 
+    def _serializar_tarefa_qualidade(
+        tarefa: Any,
+        offset_pendencias: int,
+        limite_pendencias: int,
+    ) -> dict[str, Any]:
+        total_pendencias = len(tarefa.pendencias)
+        pendencias_fatiadas = tarefa.pendencias[
+            offset_pendencias : offset_pendencias + limite_pendencias
+        ]
+        tem_mais_pendencias = (offset_pendencias + len(pendencias_fatiadas)) < total_pendencias
+        return {
+            "id_tarefa": tarefa.id_tarefa,
+            "titulo": tarefa.titulo,
+            "descricao": tarefa.descricao,
+            "etapa": tarefa.etapa,
+            "pontos_obtidos": tarefa.pontos_obtidos,
+            "pontos_maximos": tarefa.pontos_maximos,
+            "ganho_potencial": tarefa.ganho_potencial,
+            "concluida": tarefa.concluida,
+            "progresso_atual": tarefa.progresso_atual,
+            "progresso_total": tarefa.progresso_total,
+            "tipo_pontuacao": tarefa.tipo_pontuacao,
+            "meta_proporcao": tarefa.meta_proporcao,
+            "minimo_para_concluir": tarefa.minimo_para_concluir,
+            "faltam_para_concluir": tarefa.faltam_para_concluir,
+            "ganho_por_item_aprox": tarefa.ganho_por_item_aprox,
+            "regra_pontuacao": tarefa.regra_pontuacao,
+            "autonomia_ia": tarefa.autonomia_ia,
+            "ferramentas_mcp": list(tarefa.ferramentas_mcp),
+            "skills_recomendadas": list(tarefa.skills_recomendadas),
+            "orientacao_handoff_humano": tarefa.orientacao_handoff_humano,
+            "detalhes": dict(tarefa.detalhes),
+            "acoes": [{"rotulo": a.rotulo, "uri_contexto": a.uri_contexto} for a in tarefa.acoes],
+            "total_pendencias": total_pendencias,
+            "tem_mais_pendencias": tem_mais_pendencias,
+            "pendencias": [
+                {
+                    "uid": p.uid,
+                    "nome": p.nome,
+                    "tipo_entidade": p.tipo_entidade,
+                    "alvo_mcp": p.alvo_mcp,
+                    "campos_faltantes": list(p.campos_faltantes),
+                    "setor_uid": p.setor_uid,
+                    "setor_nome": p.setor_nome,
+                    "motivo": p.motivo,
+                }
+                for p in pendencias_fatiadas
+            ],
+        }
+
     def _avaliar_qualidade(args: dict[str, Any]) -> dict[str, Any]:
-        from editor.core.avaliador_nota_qualidade import avaliar_nota_qualidade_croqui
-
-        id_solicitado = str(args.get("id_croqui") or "").strip()
-        usar_modelo_em_memoria = model is not None and (
-            not id_solicitado
-            or id_solicitado == servidor.id_croqui_ativo
-            or id_solicitado == str(getattr(model.obter_croqui_readonly(), "id", ""))
+        caminho_db_ativo = (
+            Path(servidor.caminho_database_ativo) if servidor.caminho_database_ativo else None
         )
+        resultado = avaliar_nota_qualidade_croqui(model, croqui_path=caminho_db_ativo)
 
-        if usar_modelo_em_memoria:
-            caminho_db_ativo = (
-                Path(servidor.caminho_database_ativo) if servidor.caminho_database_ativo else None
-            )
-            resultado = avaliar_nota_qualidade_croqui(model, croqui_path=caminho_db_ativo)
-        else:
-            id_alvo = id_solicitado or servidor.id_croqui_ativo
-            pasta_croqui = dir_db / id_alvo if id_alvo else None
-            if pasta_croqui is None or not (pasta_croqui / "croqui.yaml").is_file():
+        id_tarefa_filtro = str(args.get("id_tarefa") or "").strip()
+        offset_pendencias = max(0, int(args.get("offset_pendencias") or 0))
+        limite_bruto = args.get("limite_pendencias")
+        limite_pendencias = 50 if limite_bruto is None else max(1, min(200, int(limite_bruto)))
+
+        if id_tarefa_filtro:
+            ids_validos = {t.id_tarefa for etapa in resultado.etapas for t in etapa.tarefas}
+            if id_tarefa_filtro not in ids_validos:
                 raise ValueError(
-                    f"Não foi possível localizar o croqui '{id_alvo}' para avaliação de qualidade."
+                    f"Tarefa de qualidade '{id_tarefa_filtro}' não encontrada. "
+                    f"Tarefas disponíveis: {sorted(ids_validos)}."
                 )
-            resultado = avaliar_nota_qualidade_croqui(None, croqui_path=pasta_croqui)
 
         etapas_json: list[dict[str, Any]] = []
         tarefas_pendentes: list[dict[str, Any]] = []
         for etapa in resultado.etapas:
             tarefas_etapa_json: list[dict[str, Any]] = []
             for t in etapa.tarefas:
-                dict_t = {
-                    "id_tarefa": t.id_tarefa,
-                    "titulo": t.titulo,
-                    "descricao": t.descricao,
-                    "etapa": t.etapa,
-                    "pontos_obtidos": t.pontos_obtidos,
-                    "pontos_maximos": t.pontos_maximos,
-                    "ganho_potencial": t.ganho_potencial,
-                    "concluida": t.concluida,
-                    "progresso_atual": t.progresso_atual,
-                    "progresso_total": t.progresso_total,
-                    "acoes": [
-                        {"rotulo": a.rotulo, "uri_contexto": a.uri_contexto} for a in t.acoes
-                    ],
-                }
+                if id_tarefa_filtro and t.id_tarefa != id_tarefa_filtro:
+                    continue
+                dict_t = _serializar_tarefa_qualidade(t, offset_pendencias, limite_pendencias)
                 tarefas_etapa_json.append(dict_t)
                 if not t.concluida:
                     tarefas_pendentes.append(dict_t)
+            if id_tarefa_filtro and not tarefas_etapa_json:
+                continue
 
             etapas_json.append(
                 {
@@ -434,24 +472,44 @@ def registrar_ferramentas_conhecimento(
         requer_croqui=False,
     )
 
+    resumo_escala = obter_resumo_escala_qualidade()
     servidor.registrar_ferramenta(
         nome="aresta_avaliar_qualidade",
         descricao=(
-            "Avalia a nota de qualidade do croqui (escala aditiva até 8860 pontos nas Etapas 1, 2 e 3) "
-            "e retorna o diagnóstico estruturado com o progresso de cada tarefa, pontos obtidos, "
-            "ganho potencial e lista priorizada de `tarefas_pendentes` com `acoes` (`uri_contexto`)."
+            f"Avalia a nota de qualidade do croqui aberto em memória ({resumo_escala['texto_resumo']}) "
+            "e retorna diagnóstico completo para hillclimb autônomo e handoff humano: progresso, "
+            "regras, metas (`minimo_para_concluir`, `faltam_para_concluir`, `ganho_por_item_aprox`), "
+            "`autonomia_ia`, `ferramentas_mcp`, `skills_recomendadas`, `orientacao_handoff_humano`, "
+            "`detalhes` por sub-critério e `pendencias` acionáveis por UID (com paginação opcional)."
         ),
         esquema_entrada={
             "type": "object",
             "properties": {
-                "id_croqui": {
+                "id_tarefa": {
                     "type": "string",
-                    "description": "ID opcional do croqui a avaliar (se omitido, avalia o croqui aberto na sessão).",
-                }
+                    "description": (
+                        "ID opcional de uma tarefa específica para filtrar o diagnóstico e paginar "
+                        "suas pendências sob demanda (ex: 'etapa1_grau_dificuldade')."
+                    ),
+                },
+                "offset_pendencias": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Deslocamento inicial da lista de `pendencias` (padrão: 0).",
+                },
+                "limite_pendencias": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "description": (
+                        "Quantidade máxima de itens retornados em `pendencias` por tarefa "
+                        "(padrão: 50, máximo: 200)."
+                    ),
+                },
             },
         },
         manipulador=_avaliar_qualidade,
-        requer_croqui=False,
+        requer_croqui=True,
     )
 
     servidor.registrar_recurso(

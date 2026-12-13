@@ -17,6 +17,7 @@ from editor.mcp.sessao import (
     listar_sessoes_mcp,
     obter_caminho_sessao_mcp,
     obter_caminho_sessoes_mcp,
+    obter_porta_primaria_ativa,
     porta_disponivel_local,
     registrar_sessao_multi_mcp,
     remover_sessao_mcp,
@@ -177,3 +178,170 @@ def test_registro_multi_sessao_mcp(tmp_path: Path):
     # Arquivo mcp_sessoes.json corrompido retorna lista vazia de forma resiliente
     obter_caminho_sessoes_mcp(tmp_path).write_text("{corrompido", encoding="utf-8")
     assert listar_sessoes_mcp(tmp_path) == []
+
+
+def test_gravar_sessao_preserva_primaria_e_sincroniza_atualizacao(tmp_path: Path) -> None:
+    """Garante que sessões secundárias não sobrescrevem mcp_sessao.json e que updates da primária propagam."""
+    s_prim = gravar_sessao_mcp(
+        porta=27378,
+        token="tok_prim",
+        diretorio_base=tmp_path,
+        id_croqui="croqui_prim",
+        caminho_database="/db/prim",
+    )
+    gravar_sessao_mcp(
+        porta=27379,
+        token="tok_sec",
+        diretorio_base=tmp_path,
+        id_croqui="croqui_sec",
+        caminho_database="/db/sec",
+    )
+
+    principal_atual = ler_sessao_mcp(tmp_path)
+    assert principal_atual is not None
+    assert principal_atual.porta == 27378
+    assert principal_atual.id_croqui == "croqui_prim"
+
+    # Atualizar a sessão primária via registrar_sessao_multi_mcp sincroniza também mcp_sessao.json
+    registrar_sessao_multi_mcp(
+        DadosSessaoMcp(
+            porta=27378,
+            pid=s_prim.pid,
+            token="tok_prim",
+            id_croqui="croqui_prim_atualizado",
+            caminho_database="/db/prim2",
+        ),
+        diretorio_base=tmp_path,
+    )
+    principal_apos_update = ler_sessao_mcp(tmp_path)
+    assert principal_apos_update is not None
+    assert principal_apos_update.porta == 27378
+    assert principal_apos_update.id_croqui == "croqui_prim_atualizado"
+
+    # Atualizar a sessão secundária mantém mcp_sessao.json na primária
+    registrar_sessao_multi_mcp(
+        DadosSessaoMcp(
+            porta=27379,
+            pid=s_prim.pid,
+            token="tok_sec",
+            id_croqui="croqui_sec_atualizado",
+            caminho_database="/db/sec2",
+        ),
+        diretorio_base=tmp_path,
+    )
+    principal_preservada = ler_sessao_mcp(tmp_path)
+    assert principal_preservada is not None
+    assert principal_preservada.porta == 27378
+    assert principal_preservada.id_croqui == "croqui_prim_atualizado"
+
+
+def test_obter_porta_primaria_ativa_prioriza_sessao_principal_com_fallbacks(tmp_path: Path) -> None:
+    """Garante que obter_porta_primaria_ativa prioriza mcp_sessao.json e usa fallbacks apenas se ausente."""
+    # 1. Sem sessão e sem fallback -> porta padrão inativa
+    assert obter_porta_primaria_ativa(diretorio_base=tmp_path) == (PORTA_MCP_PADRAO, False)
+
+    # 2. Sem sessão mas com porta fallback local -> retorna fallback ativo
+    assert obter_porta_primaria_ativa(porta_fallback=27399, diretorio_base=tmp_path) == (
+        27399,
+        True,
+    )
+
+    # 3. Com sessão primária ativa -> ignora porta fallback da janela secundária e retorna a primária
+    gravar_sessao_mcp(porta=27381, token="tok_prim", diretorio_base=tmp_path, id_croqui="croqui_1")
+    gravar_sessao_mcp(porta=27382, token="tok_sec", diretorio_base=tmp_path, id_croqui="croqui_2")
+    assert obter_porta_primaria_ativa(porta_fallback=27382, diretorio_base=tmp_path) == (
+        27381,
+        True,
+    )
+
+
+def test_listar_sessoes_mcp_ativas_poda_portas_mortas_e_promove_sobrevivente(
+    tmp_path: Path,
+) -> None:
+    """
+    Quando a janela primária morre abruptamente (sem remover_sessao_mcp), listar_sessoes_mcp_ativas
+    e obter_porta_primaria_ativa devem podar a porta morta e promover a janela sobrevivente real.
+    """
+    from editor.mcp.sessao import (
+        listar_sessoes_mcp_ativas,
+        obter_porta_alvo_primaria_mcp,
+        promover_sessao_porta_mcp,
+        vincular_porta_especifica_mcp,
+    )
+
+    assert obter_porta_alvo_primaria_mcp(porta_preferencial=28001) == 28001
+    assert obter_porta_alvo_primaria_mcp(env={"ARESTA_MCP_PORTA": "28002"}) == 28002
+    assert obter_porta_alvo_primaria_mcp(env={}) == PORTA_MCP_PADRAO
+
+    # Sem sessões -> lista vazia
+    assert listar_sessoes_mcp_ativas(tmp_path) == []
+
+    # Abre dois sockets reais simulando Janela 1 (primária) e Janela 2 (secundária)
+    sock_j1, porta_j1 = alocar_porta_com_socket()
+    sock_j2, porta_j2 = alocar_porta_com_socket()
+    try:
+        # Enquanto sock_j1 segura porta_j1, vincular_porta_especifica_mcp deve retornar None
+        assert vincular_porta_especifica_mcp(porta_j1) is None
+
+        gravar_sessao_mcp(
+            porta=porta_j1,
+            token="tok_j1",
+            diretorio_base=tmp_path,
+            id_croqui="croqui_j1",
+        )
+        s_j2 = gravar_sessao_mcp(
+            porta=porta_j2,
+            token="tok_j2",
+            diretorio_base=tmp_path,
+            id_croqui="croqui_j2",
+        )
+
+        # Ambas vivas -> preserva as duas sem podar
+        ativas_ambas = listar_sessoes_mcp_ativas(tmp_path, porta_local_ativa=porta_j2)
+        assert [s.porta for s in ativas_ambas] == [porta_j1, porta_j2]
+
+        # Simula kill abrupto da Janela 1 fechando apenas o socket (sem chamar remover_sessao_mcp!)
+        sock_j1.close()
+
+        # obter_porta_primaria_ativa deve detectar que porta_j1 morreu e promover porta_j2
+        assert obter_porta_primaria_ativa(porta_fallback=porta_j2, diretorio_base=tmp_path) == (
+            porta_j2,
+            True,
+        )
+        sessao_principal = ler_sessao_mcp(tmp_path)
+        assert sessao_principal is not None
+        assert sessao_principal.porta == porta_j2
+        assert [s.porta for s in listar_sessoes_mcp(tmp_path)] == [porta_j2]
+
+        # Agora Janela 2 readquire a porta_j1 livre e promove seu registro para porta_j1
+        sock_rebind = vincular_porta_especifica_mcp(porta_j1)
+        assert sock_rebind is not None
+        try:
+            promovida = promover_sessao_porta_mcp(s_j2, porta_j1, diretorio_base=tmp_path)
+            assert promovida.porta == porta_j1
+            assert promovida.id_croqui == "croqui_j2"
+            assert ler_sessao_mcp(tmp_path) == promovida
+            assert [s.porta for s in listar_sessoes_mcp(tmp_path)] == [porta_j1]
+
+            # Se o desregistro tardio da janela 1 rodar depois da promoção, o token diferente impede apagar a promovida
+            remover_sessao_mcp(tmp_path, porta=porta_j1, token="tok_j1")
+            assert ler_sessao_mcp(tmp_path) == promovida
+            assert [s.porta for s in listar_sessoes_mcp(tmp_path)] == [porta_j1]
+        finally:
+            sock_rebind.close()
+    finally:
+        sock_j1.close()
+        sock_j2.close()
+
+    # Com ambos os sockets fechados (todas mortas), listar_sessoes_mcp_ativas limpa ambos os arquivos
+    assert listar_sessoes_mcp_ativas(tmp_path) == []
+    assert ler_sessao_mcp(tmp_path) is None
+    assert not obter_caminho_sessoes_mcp(tmp_path).exists()
+
+
+def alocar_porta_com_socket() -> tuple[socket.socket, int]:
+    from editor.mcp.sessao import vincular_socket_mcp
+
+    sock, porta = vincular_socket_mcp(porta_preferencial=38100)
+    sock.listen(1)
+    return sock, porta

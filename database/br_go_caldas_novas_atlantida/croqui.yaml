@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+uid: nLi2reFD2tK41e
+id: br_go_caldas_novas_atlantida
+nome: Atlântida
+cidade: Caldas Novas
+estado: GO
+resumo: Pico de escalada esportiva e tradicional localizado em propriedade privada
+  em Caldas Novas (GO), às margens da Represa de Corumbá. Conta com 50 vias distribuídas
+  nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a e
+  projetos.
+localizacao:
+  latitude: -177097617
+  longitude: -484926283
+url_google_maps: https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9
+caminho_thumbnail: imagens/thumbnail.webp
+publicar_croqui: true
+botoes:
+- uid: c16CAmwxAytnR5
+  texto: Avisos e Regras
+  destino:
+    secao_textual:
+      caminho: secao_avisos_e_regras.md
+- uid: mTtZJjq7WnqGNZ
+  texto: Como Chegar
+  destino:
+    secao_textual:
+      caminho: secao_como_chegar.md
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_mare_alta.md
+- setor:
+    caminho: setor_tsunami.md
+- setor:
+    caminho: setor_mare_baixa.md
+- setor:
+    caminho: setor_ilhas.md
+chave_pix_manutencao: (31) 97153-3742
+malha_estrada:
+  caminho: malha_estrada.yaml
+curadoria_betas:
+  caminho: curadoria_betas.yaml
+ultima_migracao: 7

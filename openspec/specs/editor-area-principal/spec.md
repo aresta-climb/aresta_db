@@ -2,7 +2,7 @@
 Define a estrutura e o comportamento da janela principal do editor de croquis, incluindo as barras de ferramentas e a navegação entre as visões do sistema.
 ## Requirements
 ### Requirement: Moldura Principal da Janela
-A Janela Principal do editor SHALL ser dividida em três regiões distintas: uma barra de ferramentas superior (Top Toolbar), uma barra de ferramentas lateral esquerda (Side Toolbar) e uma área de conteúdo central. A área central atuará como âncora principal para o Painel de qualidade e os editores de dados, imagens e mapas.
+A Janela Principal do editor SHALL ser dividida em três regiões distintas: uma barra de ferramentas superior (Top Toolbar), uma barra de ferramentas lateral esquerda (Side Toolbar) e uma área de conteúdo central. A área central atuará como âncora principal para o Painel de qualidade e os editores de dados, imagens, mapas e navegação.
 
 #### Scenario: Visualização inicial da Janela Principal
 - **WHEN** o aplicativo é inicializado após a seleção de um croqui
@@ -10,7 +10,7 @@ A Janela Principal do editor SHALL ser dividida em três regiões distintas: uma
 
 ### Requirement: Barra de Ferramentas Superior (Top Toolbar)
 A Top Toolbar SHALL conter ícones premium (via QtAwesome) para ações globais e um logo de montanha no canto esquerdo.
-- **Alinhamento**: SHALL possuir um espaçador inicial de 63px para alinhar o conteúdo com a área central.
+- **Alinhamento**: SHALL possuir um espaçador inicial de 93px para alinhar o conteúdo com a área central.
 
 #### Scenario: Interação com botão Publicar
 - **WHEN** o usuário clica no botão "Publicar" na barra superior
@@ -44,12 +44,12 @@ A Top Toolbar SHALL conter ícones premium (via QtAwesome) para ações globais 
 - **THEN** a barra superior SHALL não exibir botão de exportação para formato .croqui
 
 ### Requirement: Barra de Ferramentas Lateral (Side Toolbar)
-A Side Toolbar SHALL conter ícones premium (via QtAwesome) dispostos verticalmente na lateral esquerda, permitindo alternar entre as visões na ordem: Painel (`fa5s.tachometer-alt`), Dados, Imagens, Mapas, Betas e Histórico.
-- **Dimensões**: SHALL possuir 82px de largura total.
-- **Botões**: SHALL possuir margens de 6px em todos os lados.
+A Side Toolbar SHALL conter ícones premium (via QtAwesome) dispostos verticalmente na lateral esquerda, permitindo alternar entre as visões na ordem: Painel (`fa5s.tachometer-alt`), Dados, Imagens, Mapas, Navegação, Betas e Histórico.
+- **Dimensões**: SHALL possuir 112px de largura mínima e botões de 100x62px para exibir todos os rótulos (incluindo `"Navegação"`) integralmente sem elisão (`"..."`).
+- **Botões**: SHALL possuir margens de 6px nas laterais e no topo.
 
 #### Scenario: Seleção de visão na barra lateral
-- **WHEN** o usuário clica em um dos ícones da barra lateral (Painel, Dados, Imagens, Mapas, Betas ou Histórico)
+- **WHEN** o usuário clica em um dos ícones da barra lateral (Painel, Dados, Imagens, Mapas, Navegação, Betas ou Histórico)
 - **THEN** o conteúdo da área central SHALL ser atualizado para exibir a visão correspondente.
 
 #### Scenario: Seleção de visão na barra lateral (Painel)
@@ -64,6 +64,10 @@ A Side Toolbar SHALL conter ícones premium (via QtAwesome) dispostos verticalme
 - **WHEN** o usuário clica no ícone de "Mapas" na barra lateral
 - **THEN** o conteúdo da área central SHALL ser atualizado para exibir o editor de mapas integrado, permitindo a edição visual dos POIs dos mapas do croqui atual.
 
+#### Scenario: Seleção de visão na barra lateral (Navegação)
+- **WHEN** o usuário clica no ícone de "Navegação" na barra lateral
+- **THEN** o conteúdo da área central SHALL ser atualizado para exibir o editor geográfico de navegação do pico (`PaginaNavegacao`).
+
 ### Requirement: Gerenciamento de Croqui Experimental
 A Área Principal SHALL carregar os dados do croqui a partir da pasta `<croqui_experimental>/database/` e manter uma instância da mensagem `Croqui` em memória durante a sessão.
 
@@ -72,11 +76,15 @@ A Área Principal SHALL carregar os dados do croqui a partir da pasta `<croqui_e
 - **THEN** ela SHALL ler o estado atual do croqui da pasta de banco de dados experimental configurada
 
 ### Requirement: Contexto Dinâmico da Toolbar Superior
-As páginas exibidas na área central SHALL ter a capacidade de adicionar e remover botões específicos de seu contexto na Toolbar Superior.
+As páginas exibidas na área central SHALL ter a capacidade de adicionar e remover botões específicos de seu contexto na Toolbar Superior antes do espaçador de alinhamento direito, preservando as pílulas de tarefas em segundo plano ancoradas na extrema direita.
 
 #### Scenario: Mudança de contexto limpa botões específicos
 - **WHEN** o usuário troca de uma página que adicionou botões para uma página padrão
 - **THEN** os botões específicos da página anterior SHALL ser removidos da Toolbar Superior
+
+#### Scenario: Ações contextuais não deslocam pílulas de segundo plano da extrema direita
+- **WHEN** uma página adiciona ações contextuais na Toolbar Superior enquanto existem pílulas de tarefas em segundo plano visíveis
+- **THEN** as ações contextuais SHALL ser inseridas à esquerda do espaçador expansível direito e as pílulas de tarefas em segundo plano SHALL permanecer fixas na extrema direita da barra.
 
 ### Requirement: Carregamento e Escrita de Arquivos Externos
 A Área Principal SHALL ler e persistir recursivamente os arquivos externos com a extensão `.md` contidos no diretório `database/` para setores, grupos e arquivos markdown associados.
@@ -129,16 +137,62 @@ Quando o salvamento do croqui falhar durante a persistência em disco ou compila
 - **THEN** a mensagem principal e orientativa da caixa de diálogo não SHALL culpar a existência de picos, grupos ou setores vazios ou incompletos, tratando estruturas em progresso como estados normais do editor.
 
 ### Requirement: Carregamento Sob Demanda das Visões Secundárias da Janela Principal
-A Janela Principal SHALL carregar e instanciar os componentes pesados de suas visões (como o editor interativo de mapas e painéis auxiliares experimentais) sob demanda (lazy loading), instanciando-os somente quando o usuário navegar para a aba correspondente ou quando o recurso for explicitamente habilitado.
+A Janela Principal SHALL abrir na aba inicial ("Painel") reutilizando dados pré-carregados quando fornecidos, instanciando sob demanda (*lazy loading*) os componentes pesados das abas secundárias (**Dados**, **Imagens**, **Mapas**, **Navegação** e **Betas**) apenas quando o usuário navegar até elas ou quando uma ação de foco/MCP exigir acesso direto, e iniciando o servidor MCP sem bloquear a thread principal.
 
 #### Scenario: Acesso inicial com página de Dados ativa
-- **WHEN** a Janela Principal é exibida inicialmente com a visão inicial ("Painel" ou "Dados") selecionada
-- **THEN** os componentes pesados da página de Mapas (`WidgetEditorMapas`) não SHALL ser instanciados previamente na inicialização
-- **AND** painéis de abas desativadas ou ocultas (como Betas) não SHALL ser instanciados antecipadamente.
+- **WHEN** a `JanelaPrincipal` é exibida inicialmente com a visão inicial ("Painel") selecionada
+- **THEN** os componentes pesados das abas secundárias (`WidgetEditorDados`, `WidgetEditorImagens`, `WidgetEditorMapas`, `WidgetEditorNavegacao` e `PainelCuradoria`) NÃO SHALL ser instanciados nem decodificar imagens na abertura inicial
+- **AND** se um pacote de croqui pré-carregado com `ResultadoNotaQualidade` for fornecido, o painel inicial SHALL renderizar diretamente sem reexecutar I/O de disco nem `git rev-parse` na thread de UI
+- **AND** caso existam alterações pendentes de recuperação no diário (`diario_pendente.bin`), o `DialogoRecuperacaoSessao` SHALL ser exibido somente após a `JanelaPrincipal` já estar visível na tela com seu ícone aplicado.
 
 #### Scenario: Navegação para a visão de Mapas
-- **WHEN** o usuário clica no ícone "Mapas" na barra lateral pela primeira vez
-- **THEN** a página de Mapas SHALL instanciar o componente do editor de mapas sob demanda e integrá-lo à visualização.
+- **WHEN** o usuário clica no ícone "Dados", "Imagens", "Mapas" ou "Betas" na barra lateral pela primeira vez, ou quando uma navegação de contexto/ferramenta MCP solicita o widget daquela página
+- **THEN** a página correspondente SHALL instanciar seu editor sob demanda, hidratá-lo com o `CroquiModel` e `CroquiController` ativos e integrá-lo imediatamente à visualização.
+
+#### Scenario: Navegação para a visão de Navegação
+- **WHEN** o usuário clica no ícone "Navegação" na barra lateral pela primeira vez
+- **THEN** a página de Navegação SHALL instanciar o componente do editor de navegação sob demanda e integrá-lo à visualização.
+
+#### Scenario: Partida não-bloqueante do ServidorMCP na abertura da janela
+- **WHEN** a `JanelaPrincipal` inicializa o `ServidorMCP` com `iniciar_rede=True` durante a abertura da janela
+- **THEN** o catálogo de ferramentas do croqui MUST ser registrado uma única vez por carregamento e o servidor Uvicorn MUST vincular o socket/gravar a sessão imediatamente e iniciar sua thread em segundo plano sem bloquear a thread de UI em loops de espera (`sleep`).
+
+### Requirement: Hidratação e Salvamento Externo de Mapas de Navegação YAML
+A Área Principal SHALL ler e persistir recursivamente os wrappers `ONEOF_CONTEUDO` em `.yaml` referenciados por `Pico.mapa_navegacao` (`mapa_navegacao.yaml` e cache topográfico `base_navegacao.yaml`), hidratando `conteudo` em memória ao abrir e mantendo apenas o `caminho` relativo em `croqui.yaml` ao salvar.
+
+#### Scenario: Carregamento e salvamento de mapa_navegacao.yaml sem mutar objetos em tela
+- **WHEN** um croqui contendo `mapa_navegacao: { caminho: mapa_navegacao.yaml }` é aberto, editado e salvo na Janela Principal
+- **THEN** o editor hidrata `pico.mapa_navegacao.conteudo` na abertura e grava `mapa_navegacao.yaml` por cópia profunda no salvamento mantendo o estado em memória intacto
+
+### Requirement: Coordenação de Janelas em Segundo Plano e Pílulas na Barra Superior
+Cada instância de `JanelaPrincipal` SHALL coordenar de forma isolada suas janelas independentes de processamento em segundo plano (como Coleta de Betas e Geração de Mapa de Pontos Rodoviários), garantindo instância única por chave de tarefa dentro daquele croqui, exibindo pílulas clicáveis de status no canto direito da `toolbar_superior` e encerrando cooperativamente todas as janelas e threads filhas ao fechar a `JanelaPrincipal` ou recarregar outro croqui.
+
+#### Scenario: Instância única por tarefa dentro da mesma JanelaPrincipal e isolamento entre croquis
+- **WHEN** uma tarefa em segundo plano já possui janela aberta em uma `JanelaPrincipal` e o usuário aciona novamente o ponto de entrada da mesma tarefa naquele croqui
+- **THEN** o sistema SHALL restaurar e trazer para frente a janela existente (`showNormal`, `raise_` e `activateWindow`) sem iniciar uma segunda execução concorrente, mantendo independentes eventuais janelas de outros croquis abertos em outras instâncias de `JanelaPrincipal`.
+
+#### Scenario: Atualização em tempo real e foco pela pílula na Barra Superior
+- **WHEN** uma janela de tarefa em segundo plano é aberta ou emite progresso na `JanelaPrincipal`
+- **THEN** a `toolbar_superior` SHALL exibir à direita uma pílula clicável correspondente atualizando o estado/progresso em tempo real e, ao ser clicada pelo usuário em qualquer aba do editor, SHALL restaurar e trazer a respectiva janela secundária para o primeiro plano.
+
+#### Scenario: Persistência do aviso na pílula após conclusão ou falha até o fechamento da janela
+- **WHEN** uma tarefa em segundo plano conclui com sucesso ou falha com erro
+- **THEN** a `JanelaPrincipal` SHALL disparar imediatamente um `NotificacaoToast` informativo e manter a pílula visível na `toolbar_superior` no estado concluído ou de alerta até que o usuário feche explicitamente a janela secundária correspondente (pelo botão `"Fechar"` ou pelo botão de fechar da moldura).
+
+#### Scenario: Adiamento seguro de mutações em segundo plano durante salvamento ativo
+- **WHEN** um lote ou resultado de tarefa em segundo plano fica pronto enquanto a `JanelaPrincipal` está executando um salvamento assíncrono (`_salvando == True`)
+- **THEN** o coordenador SHALL reter a mutação em memória na thread principal e aplicá-la imediatamente após o sinal `salvamento_finalizado`, evitando sobrescrita pelo recarregamento pós-salvamento sem bloquear a interface.
+
+#### Scenario: Encerramento limpo de janelas secundárias ao fechar o croqui
+- **WHEN** a `JanelaPrincipal` é fechada ou recarrega outro croqui
+- **THEN** o sistema SHALL solicitar cancelamento cooperativo às threads em segundo plano vinculadas àquela janela, aguardar seu término limitado e fechar suas janelas secundárias top-level para não manter o processo ativo indevidamente.
+
+### Requirement: Isolamento do Histórico Global ao Recarregar Croqui
+Ao carregar ou recarregar um croqui na Janela Principal substituindo a instância ativa do modelo de dados, o sistema SHALL limpar incondicionalmente a pilha global de desfazer/refazer mesmo quando o workspace ativo não fornecer um gerenciador de diário transacional.
+
+#### Scenario: Limpeza de comandos órfãos ao recarregar croqui sem diário associado
+- **WHEN** o usuário realiza edições em um croqui aberto em um workspace sem gerenciador de diário (`None`) e um novo carregamento de croqui é executado na mesma Janela Principal
+- **THEN** a pilha global de histórico SHALL ser limpa e zerada, garantindo que nenhum comando referenciando a instância anterior do modelo permaneça disponível para Desfazer ou Refazer.
 
 
 

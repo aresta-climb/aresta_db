@@ -65,12 +65,13 @@ from editor.core.serializacao_util import (
 )
 from editor.plataforma import normalizar_caminho_estendido
 from scripts.calcular_tamanho_croqui_lib import calcular_tamanho_croqui_bytes
-from scripts.gerar_malha_estrada_lib import malha_estrada_pico_atualizada
+from scripts.gerar_malha_estrada_lib import malha_estrada_croqui_atualizada
 from scripts.preparar_submissao_lib import (
     CacheMd,
     compilar_croqui,
     corrigir_database,
     sincronizar_dimensoes_mapas_database,
+    sintetizar_retrocompatibilidade_resumo_v4,
 )
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -477,13 +478,10 @@ def validar_sem_extensoes_vazadas(
                 pass
 
 
-def extrair_descricao(croqui_data: dict[str, Any]) -> str:
-    """Descrição de alto nível do croqui; fallback em picos[0].descricao."""
-    if croqui_data.get("descricao"):
-        return str(croqui_data["descricao"])
-    picos = croqui_data.get("picos", [])
-    if picos and isinstance(picos, list) and picos[0].get("descricao"):
-        return str(picos[0]["descricao"]).strip()
+def extrair_resumo(croqui_data: dict[str, Any]) -> str:
+    """Retorna o resumo descritivo de alto nível na raiz do croqui."""
+    if croqui_data.get("resumo"):
+        return str(croqui_data["resumo"]).strip()
     return ""
 
 
@@ -517,7 +515,9 @@ def verificar_nomes_duplicados_de_escalada(croqui_id: str, compiled_data: dict[s
                                     duplicados.add(nome)
                                 else:
                                     nomes_vistos.add(nome)
-            for v in obj.values():
+            for k, v in obj.items():
+                if k == "picos":
+                    continue
                 _buscar_escaladas(v)
         elif isinstance(obj, list):
             for item in obj:
@@ -562,7 +562,9 @@ def verificar_escaladas_sem_mapa(croqui_id: str, compiled_data: dict[str, Any]) 
                     if isinstance(ref, dict) and "alvo_uid" in ref:
                         alvos_referenciados.add(str(ref["alvo_uid"]))
 
-            for v in obj.values():
+            for k, v in obj.items():
+                if k == "picos":
+                    continue
                 _buscar(v)
         elif isinstance(obj, list):
             for item in obj:
@@ -592,6 +594,8 @@ def verificar_imagens_inexistentes(
     def _coletar_imagens(obj: Any) -> None:
         if isinstance(obj, dict):
             for k, v in obj.items():
+                if k == "picos":
+                    continue
                 if k in (
                     "caminho_imagem_mapa",
                     "caminho_thumbnail",
@@ -637,41 +641,33 @@ def verificar_mapas_duplicados(croqui_id: str, compiled_data: dict[str, Any]) ->
                 if caminho and isinstance(caminho, str):
                     locais_por_imagem[caminho].append(f"{contexto} (Mapa {idx + 1})")
 
-    for pico in compiled_data.get("picos", []):
-        pico_nome = pico.get("nome", "Pico Sem Nome")
-        registrar_mapas(pico.get("mapas", []), f"Pico '{pico_nome}'")
+    croqui_nome = str(compiled_data.get("nome") or croqui_id)
+    registrar_mapas(compiled_data.get("mapas", []), f"Croqui '{croqui_nome}'")
 
-        if "mapas_gerais" in pico and isinstance(pico["mapas_gerais"], dict):
-            conteudo_mg = pico["mapas_gerais"].get("conteudo", pico["mapas_gerais"])
-            if isinstance(conteudo_mg, dict):
-                registrar_mapas(conteudo_mg.get("mapas", []), f"Pico '{pico_nome}' (Mapas Gerais)")
+    if "mapas_gerais" in compiled_data and isinstance(compiled_data["mapas_gerais"], dict):
+        conteudo_mg = compiled_data["mapas_gerais"].get("conteudo", compiled_data["mapas_gerais"])
+        if isinstance(conteudo_mg, dict):
+            registrar_mapas(conteudo_mg.get("mapas", []), f"Croqui '{croqui_nome}' (Mapas Gerais)")
 
-        for obj_sg in pico.get("setores_ou_grupos", []):
-            if "grupo" in obj_sg:
-                grupo = obj_sg["grupo"].get("conteudo", obj_sg["grupo"])
-                grupo_nome = grupo.get("nome", "Grupo Sem Nome")
-                registrar_mapas(grupo.get("mapas", []), f"Grupo '{grupo_nome}'")
-                for obj_s in grupo.get("setores", []):
-                    setor = obj_s.get("conteudo", obj_s)
-                    setor_nome = setor.get("nome", "Setor Sem Nome")
-                    registrar_mapas(
-                        setor.get("mapas", []), f"Setor '{setor_nome}' (no Grupo '{grupo_nome}')"
-                    )
-                    for esc in setor.get("escaladas", []):
-                        if isinstance(esc, dict):
-                            nome_esc = "Sem Nome"
-                            for v in esc.values():
-                                if isinstance(v, dict) and "nome" in v:
-                                    nome_esc = v["nome"]
-                                    break
-                            registrar_mapas(
-                                esc.get("mapas", []),
-                                f"Escalada '{nome_esc}' (no Setor '{setor_nome}')",
-                            )
-            elif "setor" in obj_sg:
-                setor = obj_sg["setor"].get("conteudo", obj_sg["setor"])
+    for obj_sg in compiled_data.get("setores_ou_grupos", []):
+        if not isinstance(obj_sg, dict):
+            continue
+        if "grupo" in obj_sg and isinstance(obj_sg["grupo"], dict):
+            grupo = obj_sg["grupo"].get("conteudo", obj_sg["grupo"])
+            if not isinstance(grupo, dict):
+                continue
+            grupo_nome = grupo.get("nome", "Grupo Sem Nome")
+            registrar_mapas(grupo.get("mapas", []), f"Grupo '{grupo_nome}'")
+            for obj_s in grupo.get("setores", []):
+                if not isinstance(obj_s, dict):
+                    continue
+                setor = obj_s.get("conteudo", obj_s)
+                if not isinstance(setor, dict):
+                    continue
                 setor_nome = setor.get("nome", "Setor Sem Nome")
-                registrar_mapas(setor.get("mapas", []), f"Setor '{setor_nome}'")
+                registrar_mapas(
+                    setor.get("mapas", []), f"Setor '{setor_nome}' (no Grupo '{grupo_nome}')"
+                )
                 for esc in setor.get("escaladas", []):
                     if isinstance(esc, dict):
                         nome_esc = "Sem Nome"
@@ -680,8 +676,25 @@ def verificar_mapas_duplicados(croqui_id: str, compiled_data: dict[str, Any]) ->
                                 nome_esc = v["nome"]
                                 break
                         registrar_mapas(
-                            esc.get("mapas", []), f"Escalada '{nome_esc}' (no Setor '{setor_nome}')"
+                            esc.get("mapas", []),
+                            f"Escalada '{nome_esc}' (no Setor '{setor_nome}')",
                         )
+        elif "setor" in obj_sg and isinstance(obj_sg["setor"], dict):
+            setor = obj_sg["setor"].get("conteudo", obj_sg["setor"])
+            if not isinstance(setor, dict):
+                continue
+            setor_nome = setor.get("nome", "Setor Sem Nome")
+            registrar_mapas(setor.get("mapas", []), f"Setor '{setor_nome}'")
+            for esc in setor.get("escaladas", []):
+                if isinstance(esc, dict):
+                    nome_esc = "Sem Nome"
+                    for v in esc.values():
+                        if isinstance(v, dict) and "nome" in v:
+                            nome_esc = v["nome"]
+                            break
+                    registrar_mapas(
+                        esc.get("mapas", []), f"Escalada '{nome_esc}' (no Setor '{setor_nome}')"
+                    )
 
     for caminho, locais in sorted(locais_por_imagem.items()):
         if len(locais) > 1:
@@ -721,40 +734,34 @@ def verificar_titulos_em_descricao_setor_grupo(
                 if isinstance(setor, dict):
                     _verificar_entidade("setor", setor)
 
-    for pico in compiled_data.get("picos", []):
-        if not isinstance(pico, dict):
+    for obj_sg in compiled_data.get("setores_ou_grupos", []):
+        if not isinstance(obj_sg, dict):
             continue
-        for obj_sg in pico.get("setores_ou_grupos", []):
-            if not isinstance(obj_sg, dict):
-                continue
-            if "grupo" in obj_sg:
-                grupo = obj_sg["grupo"].get("conteudo", obj_sg["grupo"])
-                if isinstance(grupo, dict):
-                    _verificar_entidade("grupo", grupo)
-                    _percorrer_setores(grupo.get("setores", []))
-            elif "setor" in obj_sg:
-                setor = obj_sg["setor"].get("conteudo", obj_sg["setor"])
-                if isinstance(setor, dict):
-                    _verificar_entidade("setor", setor)
+        if "grupo" in obj_sg and isinstance(obj_sg["grupo"], dict):
+            grupo = obj_sg["grupo"].get("conteudo", obj_sg["grupo"])
+            if isinstance(grupo, dict):
+                _verificar_entidade("grupo", grupo)
+                _percorrer_setores(grupo.get("setores", []))
+        elif "setor" in obj_sg and isinstance(obj_sg["setor"], dict):
+            setor = obj_sg["setor"].get("conteudo", obj_sg["setor"])
+            if isinstance(setor, dict):
+                _verificar_entidade("setor", setor)
 
 
-def verificar_malha_estrada_pico(croqui_id: str, compiled_data: dict[str, Any]) -> None:
-    """Emite aviso se um Pico possuir localização válida mas não tiver malha rodoviária atualizada."""
-    for pico in compiled_data.get("picos", []):
-        if not isinstance(pico, dict):
-            continue
-        loc = pico.get("localizacao")
-        if not isinstance(loc, dict):
-            continue
-        lat = int(loc.get("latitude", 0) or 0)
-        lon = int(loc.get("longitude", 0) or 0)
-        if lat == 0 and lon == 0:
-            continue
-        if not malha_estrada_pico_atualizada(pico):
-            nome_pico = pico.get("nome", "Pico Sem Nome")
-            print(
-                f"\nAviso: O pico '{nome_pico}' no croqui '{croqui_id}' está sem mapa de pontos de estrada atualizado para sua localização."
-            )
+def verificar_malha_estrada_croqui(croqui_id: str, compiled_data: dict[str, Any]) -> None:
+    """Emite aviso se o Croqui possuir localização válida mas não tiver malha rodoviária atualizada."""
+    loc = compiled_data.get("localizacao")
+    if not isinstance(loc, dict):
+        return
+    lat = int(loc.get("latitude", 0) or 0)
+    lon = int(loc.get("longitude", 0) or 0)
+    if lat == 0 and lon == 0:
+        return
+    if not malha_estrada_croqui_atualizada(compiled_data):
+        nome_croqui = compiled_data.get("nome", "Croqui Sem Nome")
+        print(
+            f"\nAviso: O croqui '{nome_croqui}' ('{croqui_id}') está sem mapa de pontos de estrada atualizado para sua localização."
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -1116,7 +1123,9 @@ def passo_a_compilar_croquis(
                                 print(
                                     f"\nAviso: O ID de mapa '{ponto['id']}' no croqui '{croqui_id}' foi parseado como INTEIRO. Recomenda-se adicionar aspas simples no ID (ex: '{ponto['id']}')."
                                 )
-                    for v in obj.values():
+                    for k, v in obj.items():
+                        if k == "picos":
+                            continue
                         _check_integer_ids(v)
                 elif isinstance(obj, list):
                     for item in obj:
@@ -1128,7 +1137,7 @@ def passo_a_compilar_croquis(
             verificar_imagens_inexistentes(croqui_dir, croqui_id, croqui_compilado)
             verificar_mapas_duplicados(croqui_id, croqui_compilado)
             verificar_titulos_em_descricao_setor_grupo(croqui_id, croqui_compilado)
-            verificar_malha_estrada_pico(croqui_id, croqui_compilado)
+            verificar_malha_estrada_croqui(croqui_id, croqui_compilado)
         except Exception as e:
             import traceback
 
@@ -1221,44 +1230,27 @@ def passo_c_gerar_indice(
         resumo.id = croqui_id
         resumo.croqui_uid = croqui_data.get("uid", "")
         resumo.nome = croqui_data.get("nome", croqui_id)
-        resumo.descricao = extrair_descricao(croqui_data)
+        resumo.resumo = extrair_resumo(croqui_data)
+        resumo.cidade = str(croqui_data.get("cidade") or "").strip()
+        resumo.estado = str(croqui_data.get("estado") or "").strip()
+        sintetizar_retrocompatibilidade_resumo_v4(resumo)
         resumo.caminho_relativo = f"{croqui_id}/compilado.binarypb"
         resumo.checksum_sha256_croqui = new_checksum
 
-        picos = croqui_data.get("picos", [])
+        pre = croqui_data.get("precomputados", {})
+        if not isinstance(pre, dict):
+            pre = {}
 
-        # Injeta estatísticas pré-computadas agregando todos os picos
-        total_escaladas = 0
-        total_setores = 0
-        total_grupos = 0
-        total_esportivas = 0
-        total_moveis = 0
-        total_boulders = 0
-        total_multiplas_enfiadas = 0
-        total_highlines = 0
-
-        if isinstance(picos, list):
-            for pico in picos:
-                if isinstance(pico, dict):
-                    pre = pico.get("precomputados", {})
-                    if isinstance(pre, dict):
-                        total_escaladas += pre.get("total_escaladas", 0)
-                        total_setores += pre.get("total_setores", 0)
-                        total_grupos += pre.get("total_grupos", 0)
-                        total_esportivas += pre.get("total_esportivas", 0)
-                        total_moveis += pre.get("total_moveis", 0)
-                        total_boulders += pre.get("total_boulders", 0)
-                        total_multiplas_enfiadas += pre.get("total_multiplas_enfiadas", 0)
-                        total_highlines += pre.get("total_highlines", 0)
-
-        resumo.precomputados.total_escaladas = total_escaladas
-        resumo.precomputados.total_setores = total_setores
-        resumo.precomputados.total_grupos = total_grupos
-        resumo.precomputados.total_esportivas = total_esportivas
-        resumo.precomputados.total_moveis = total_moveis
-        resumo.precomputados.total_boulders = total_boulders
-        resumo.precomputados.total_multiplas_enfiadas = total_multiplas_enfiadas
-        resumo.precomputados.total_highlines = total_highlines
+        resumo.precomputados.total_escaladas = int(pre.get("total_escaladas", 0) or 0)
+        resumo.precomputados.total_setores = int(pre.get("total_setores", 0) or 0)
+        resumo.precomputados.total_grupos = int(pre.get("total_grupos", 0) or 0)
+        resumo.precomputados.total_esportivas = int(pre.get("total_esportivas", 0) or 0)
+        resumo.precomputados.total_moveis = int(pre.get("total_moveis", 0) or 0)
+        resumo.precomputados.total_boulders = int(pre.get("total_boulders", 0) or 0)
+        resumo.precomputados.total_multiplas_enfiadas = int(
+            pre.get("total_multiplas_enfiadas", 0) or 0
+        )
+        resumo.precomputados.total_highlines = int(pre.get("total_highlines", 0) or 0)
         resumo.precomputados.nota_qualidade = avaliar_nota_qualidade_croqui(
             croqui_data,
             croqui_path=DATABASE_DIR / croqui_id,
@@ -1274,16 +1266,10 @@ def passo_c_gerar_indice(
             pasta_anexos=pasta_anexos,
         )
 
-        if (
-            isinstance(picos, list)
-            and len(picos) > 0
-            and isinstance(picos[0], dict)
-            and "localizacao" in picos[0]
-        ):
-            loc = picos[0]["localizacao"]
-            if isinstance(loc, dict):
-                resumo.localizacao.latitude = loc.get("latitude", 0)
-                resumo.localizacao.longitude = loc.get("longitude", 0)
+        loc = croqui_data.get("localizacao")
+        if isinstance(loc, dict):
+            resumo.localizacao.latitude = loc.get("latitude", 0)
+            resumo.localizacao.longitude = loc.get("longitude", 0)
 
         # Thumbnail Checksum
         thumb_path = GENERATED_DIR / "thumbnails" / f"{croqui_id}.webp"
@@ -1324,12 +1310,21 @@ def passo_c_gerar_indice(
             "id": resumo.id,
             "croqui_uid": resumo.croqui_uid,
             "nome": resumo.nome,
-            "descricao": resumo.descricao,
-            "caminho_relativo": resumo.caminho_relativo,
-            "checksum_sha256_croqui": resumo.checksum_sha256_croqui,
-            "checksum_sha256_thumbnail": resumo.checksum_sha256_thumbnail,
-            "timestamp_update": resumo.timestamp_update.ToDatetime().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "resumo": resumo.resumo,
+            "cidade": resumo.cidade,
+            "estado": resumo.estado,
         }
+        sintetizar_retrocompatibilidade_resumo_v4(resumo, item_yaml)
+        item_yaml.update(
+            {
+                "caminho_relativo": resumo.caminho_relativo,
+                "checksum_sha256_croqui": resumo.checksum_sha256_croqui,
+                "checksum_sha256_thumbnail": resumo.checksum_sha256_thumbnail,
+                "timestamp_update": resumo.timestamp_update.ToDatetime().strftime(
+                    "%Y-%m-%dT%H:%M:%SZ"
+                ),
+            }
+        )
         if resumo.HasField("precomputados"):
             pre_yaml: dict[str, Any] = {
                 "total_escaladas": resumo.precomputados.total_escaladas,

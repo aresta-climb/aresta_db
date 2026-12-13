@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from editor.core.gerenciador_sessao import SessaoUsuario
-from editor.core.servico_submissao import ErroSubmissao, ResultadoSubmissao
+from editor.core.servico_submissao import ResultadoSubmissao
 from editor.core.sync import ErroSincronizacaoGit
 from editor.core.worker import TarefaInicializacao, TarefaPublicacao
 
@@ -161,19 +161,29 @@ class TestWorker(unittest.TestCase):
         self, mock_logger, mock_capturar
     ):
         """Testa emissão de sinal de erro, logging crítico e telemetria em caso de exceção."""
-        mock_servico = MagicMock()
-        mock_servico.submeter_sugestao.side_effect = ErroSubmissao("Falha de rede")
+        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+
+        sessao = SessaoUsuario(
+            email="dev@arestaclimb.com",
+            nome_completo="Dev Aresta",
+            jwt_supabase="jwt_valido",
+            token_atualizacao="ref_valido",
+        )
+        servico_fake = ServicoSubmissaoFake(caminho_repo_base=Path(self.tmp_dir_obj.name))
+        servico_fake.configurar_falha_proxima_chamada("Falha de rede")
 
         tarefa = TarefaPublicacao(
-            caminho_database_croqui=Path("/fake"),
+            sessao=sessao,
+            caminho_database_croqui=self.caminho_fake_db,
             id_croqui="teste",
-            servico_submissao=mock_servico,
+            servico_submissao=servico_fake,
         )
 
-        tarefa.erro = MagicMock()
+        erros_emitidos: list[str] = []
+        tarefa.erro.connect(erros_emitidos.append)
         tarefa.run()
 
-        tarefa.erro.emit.assert_called_once_with("Falha de rede")
+        self.assertEqual(erros_emitidos, ["Falha de rede"])
         mock_logger.assert_called_once()
         self.assertIn("teste", mock_logger.call_args[0][0])
         mock_capturar.assert_called_once()
@@ -1220,38 +1230,149 @@ class TestWorker(unittest.TestCase):
         self.assertEqual(sucesso_emitido, [True])
         self.assertEqual(tarefa.sessao_usuario, nova_sessao)
 
+    def test_tarefa_publicacao_falha_explicitamente_sem_sessao_autenticada(self):
+        """Dado nenhuma sessão autenticada válida, quando TarefaPublicacao executa, então falha explicitamente sem criar sessão anônima."""
+        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+
+        servico_fake = ServicoSubmissaoFake(caminho_repo_base=Path(self.tmp_dir_obj.name))
+        erros: list[str] = []
+        sucessos: list[tuple[str, str, str]] = []
+
+        tarefa = TarefaPublicacao(
+            sessao=None,
+            gerenciador_sessao=GerenciadorSessaoFake(sessao_inicial=None),
+            caminho_database_croqui=self.caminho_fake_db,
+            id_croqui="teste",
+            servico_submissao=servico_fake,
+        )
+        tarefa.erro.connect(erros.append)
+        tarefa.sucesso.connect(lambda u, b, o: sucessos.append((u, b, o)))
+        tarefa.run()
+
+        self.assertIsNone(tarefa.sessao)
+        self.assertEqual(len(erros), 1)
+        self.assertIn("Autenticação necessária", erros[0])
+        self.assertEqual(sucessos, [])
+        self.assertEqual(servico_fake.submissoes_registradas, [])
+
+        # Também falha quando a sessão existe mas não possui jwt_supabase preenchido
+        erros_sem_jwt: list[str] = []
+        sessao_sem_jwt = SessaoUsuario(
+            email="dev@arestaclimb.com",
+            nome_completo="Dev",
+            jwt_supabase="",
+            token_atualizacao="",
+        )
+        tarefa_sem_jwt = TarefaPublicacao(
+            sessao=sessao_sem_jwt,
+            caminho_database_croqui=self.caminho_fake_db,
+            id_croqui="teste",
+            servico_submissao=servico_fake,
+        )
+        tarefa_sem_jwt.erro.connect(erros_sem_jwt.append)
+        tarefa_sem_jwt.run()
+        self.assertEqual(len(erros_sem_jwt), 1)
+        self.assertIn("Autenticação necessária", erros_sem_jwt[0])
+
     def test_tarefa_publicacao_callback_progresso_e_validacao_caminho_ausente(self):
         """Valida emissão de erro quando caminho_database_croqui é None e repasse do callback_progresso."""
+        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+
+        sessao = SessaoUsuario(
+            email="dev@arestaclimb.com",
+            nome_completo="Dev Aresta",
+            jwt_supabase="jwt_valido",
+            token_atualizacao="ref_valido",
+        )
         erros: list[str] = []
-        tarefa_sem_caminho = TarefaPublicacao(caminho_database_croqui=None, id_croqui="teste")
+        tarefa_sem_caminho = TarefaPublicacao(
+            sessao=sessao,
+            caminho_database_croqui=None,
+            id_croqui="teste",
+        )
         tarefa_sem_caminho.erro.connect(erros.append)
         tarefa_sem_caminho.run()
         self.assertEqual(len(erros), 1)
         self.assertIn("Caminho do banco de dados", erros[0])
 
-        class _ServicoComProgresso:
-            def submeter_sugestao(self, **kwargs):
-                cb = kwargs["callback_progresso"]
-                cb(50, "Enviando arquivos...")
-                return ResultadoSubmissao(
-                    sucesso=True,
-                    pr_number=10,
-                    pr_url="https://github.com/aresta-climb/aresta_db/pull/10",
-                    nome_branch="branch-10",
-                    mensagem="OK",
-                )
-
+        (self.caminho_fake_db / "croqui.yaml").write_text("id: teste\n", encoding="utf-8")
+        servico_fake = ServicoSubmissaoFake(caminho_repo_base=Path(self.tmp_dir_obj.name) / "repo")
         progressos: list[tuple[int, str]] = []
         tarefa_prog = TarefaPublicacao(
+            sessao=sessao,
             caminho_database_croqui=self.caminho_fake_db,
             id_croqui="teste",
-            servico_submissao=_ServicoComProgresso(),  # type: ignore[arg-type]
+            servico_submissao=servico_fake,
         )
         tarefa_prog.progresso.connect(lambda p: progressos.append((p, "")))
         tarefa_prog.status.connect(lambda s: progressos.append((-1, s)))
         tarefa_prog.run()
         self.assertIn((50, ""), progressos)
-        self.assertIn((-1, "Enviando arquivos..."), progressos)
+        self.assertIn((-1, "Verificando arquivos modificados..."), progressos)
+
+    def test_tarefa_inicializacao_pre_carrega_pacote_croqui_local_e_tarefa_carregamento(self):
+        """Valida pré-carregamento em background na TarefaInicializacao (modo CLI) e TarefaCarregamentoCroqui."""
+        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+        from editor.core.storage import GerenciadorCaminhos
+        from editor.core.worker import TarefaCarregamentoCroqui
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        pasta_repo = Path(self.tmp_dir_obj.name) / "aresta_db"
+        pasta_croqui = pasta_repo / "database" / "br_mg_local"
+        pasta_croqui.mkdir(parents=True, exist_ok=True)
+        (pasta_croqui / "croqui.yaml").write_text(
+            f"id: br_mg_local\nuid: {gerar_uid()}\nnome: Local CLI\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+            encoding="utf-8",
+        )
+
+        sessao = SessaoUsuario(
+            email="cli@arestaclimb.com",
+            nome_completo="Dev CLI",
+            jwt_supabase="jwt_cli",
+            token_atualizacao="ref_cli",
+        )
+        ger_sessao = GerenciadorSessaoFake(sessao_inicial=sessao)
+        cli_auth = ClienteAuthSupabaseFake()
+        cli_auth.usuarios_por_jwt["jwt_cli"] = {"email": sessao.email}
+        storage = GerenciadorCaminhos(diretorio_base=Path(self.tmp_dir_obj.name) / "dados_app")
+
+        tarefa_init = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=cli_auth,
+            intervalo_espera_cofre=0.0,
+            sincronizar_git=False,
+            caminho_croqui_local=pasta_croqui,
+        )
+        mensagens_status: list[str] = []
+        tarefa_init.status.connect(mensagens_status.append)
+        tarefa_init.run()
+
+        self.assertIsNotNone(tarefa_init.pacote_croqui_inicial)
+        assert tarefa_init.pacote_croqui_inicial is not None
+        self.assertEqual(tarefa_init.pacote_croqui_inicial.croqui_data["nome"], "Local CLI")
+        self.assertTrue(any("Carregando dados do croqui" in m for m in mensagens_status))
+
+        # TarefaCarregamentoCroqui: sucesso e erro determinístico
+        pacotes: list[object] = []
+        tarefa_carga = TarefaCarregamentoCroqui(pasta_croqui, obter_commit_sha=lambda: "sha_teste")
+        tarefa_carga.sucesso.connect(pacotes.append)
+        tarefa_carga.run()
+        self.assertEqual(len(pacotes), 1)
+
+        erros_carga: list[str] = []
+
+        def _falhar_sha() -> str:
+            raise RuntimeError("Falha git determinística")
+
+        tarefa_erro = TarefaCarregamentoCroqui(pasta_croqui, obter_commit_sha=_falhar_sha)
+        tarefa_erro.erro.connect(erros_carga.append)
+        tarefa_erro.run()
+        self.assertEqual(len(erros_carga), 1)
+        self.assertIn("Falha git determinística", erros_carga[0])
 
 
 if __name__ == "__main__":

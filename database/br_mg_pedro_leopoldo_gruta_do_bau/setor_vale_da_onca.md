@@ -449,6 +449,10 @@ escaladas:
     conquistadores:
     - Otto
     - Lu
+  betas:
+  - url: https://youtube.com/watch?v=ih_tb509RyA
+    titulo: 'Escalada na Gruta do Baú. Via: Mis Cosas Cuido Yo'
+    fonte: YOUTUBE
 - uid: q7HmX1XcrTIOM0
   via_esportiva:
     nome: Fugindo da Jiboia
@@ -577,6 +581,11 @@ escaladas:
     conquistadores:
     - Marcus Rufino
     - Renato Utsch
+  betas:
+  - url: https://youtube.com/watch?v=0KYq9E1XH7U
+    titulo: Escalada Gruta do Baú - Setor Vale da Onça - Fissurados 7b - Marcelinho
+      (FA)
+    fonte: YOUTUBE
 - uid: ToGrTt89BKxjE2
   via_esportiva:
     nome: Olho de Hórus

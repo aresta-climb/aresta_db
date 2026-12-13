@@ -3,36 +3,34 @@
 uid: m9esZhpM9rhbCf
 id: br_mg_montes_claros_tia_tina
 nome: Setor Tia Tina (Montes Claros)
-descricao: Guia de escalada do Setor Tia Tina em Montes Claros, MG.
+cidade: Montes Claros
+estado: MG
+resumo: Guia de escalada do Setor Tia Tina em Montes Claros, MG.
+caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - AENMG - Associação de Escaladores do Norte de Minas Gerais
-caminho_thumbnail: imagens/capa_p0_i0.webp
-status_desenho_extraivel: NAO_TEM_DESENHO
-picos:
-- nome: Setor Tia Tina
-  setores_ou_grupos:
-  - setor:
-      caminho: setor_saara.md
-  - setor:
-      caminho: setor_fenda.md
-  - setor:
-      caminho: setor_do_buraco.md
-  - setor:
-      caminho: setor_da_frente.md
-  - setor:
-      caminho: setor_passagem.md
-  - setor:
-      caminho: setor_arvore_da_vida.md
-  - setor:
-      caminho: setor_planeta_dos_macacos.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  cidade: Montes Claros
-  estado: MG
 botoes:
 - uid: DKZDgB8FG7TXOj
   texto: Capa
   destino:
     secao_textual:
       caminho: capa.md
-ultima_migracao: 5
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- setor:
+    caminho: setor_saara.md
+- setor:
+    caminho: setor_fenda.md
+- setor:
+    caminho: setor_do_buraco.md
+- setor:
+    caminho: setor_da_frente.md
+- setor:
+    caminho: setor_passagem.md
+- setor:
+    caminho: setor_arvore_da_vida.md
+- setor:
+    caminho: setor_planeta_dos_macacos.md
+status_desenho_extraivel: NAO_TEM_DESENHO
+ultima_migracao: 7

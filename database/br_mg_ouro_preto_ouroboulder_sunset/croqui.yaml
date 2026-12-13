@@ -3,23 +3,15 @@
 uid: 37b8pZznCQRql0
 id: br_mg_ouro_preto_ouroboulder_sunset
 nome: OuroBoulder Sunset
+cidade: Ouro Preto
+estado: MG
+localizacao:
+  latitude: -203600960
+  longitude: -435035650
+caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - OuroBoulder 2020
-caminho_thumbnail: imagens/capa_p0.webp
-revisado_manualmente: true
-status_desenho_extraivel: DESENHO_EXTRAIDO
-picos:
-- nome: Sunset
-  setores_ou_grupos:
-  - grupo:
-      caminho: grupo_sunset.md
-  mapas_gerais:
-    caminho: mapas_gerais.md
-  localizacao:
-    latitude: -203600960
-    longitude: -435035650
-  cidade: Ouro Preto
-  estado: MG
+publicar_croqui: true
 botoes:
 - uid: hknS4iyr6zfaaA
   texto: Capa
@@ -41,6 +33,14 @@ botoes:
   destino:
     secao_textual:
       caminho: responsabilidade_e_orientacoes.md
-ultima_migracao: 5
-publicar_croqui: true
+mapas_gerais:
+  caminho: mapas_gerais.md
+setores_ou_grupos:
+- grupo:
+    caminho: grupo_sunset.md
+revisado_manualmente: true
 revisado_bounding_circle: true
+status_desenho_extraivel: DESENHO_EXTRAIDO
+malha_estrada:
+  caminho: malha_estrada.yaml
+ultima_migracao: 7

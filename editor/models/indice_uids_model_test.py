@@ -134,10 +134,8 @@ def _criar_croqui_teste() -> croqui_pb2.Croqui:
     b.uid = "bota_0000000001"
     b.texto = "Apoio e Doações"
 
-    pico = croqui.picos.add(nome="Pico Central")
-
     # 1. Grupo Alfa com Setor Sul e duas escaladas
-    sg_grupo = pico.setores_ou_grupos.add()
+    sg_grupo = croqui.setores_ou_grupos.add()
     grupo = sg_grupo.grupo.conteudo
     grupo.nome = "Grupo Alfa"
     grupo.uid = "grup_0000000001"
@@ -161,8 +159,8 @@ def _criar_croqui_teste() -> croqui_pb2.Croqui:
     enf2.uid = "enfi_0000000002"
     enf2.via_esportiva.nome = "P2"
 
-    # 2. Setor Isolado (Norte) direto no Pico
-    sg_setor = pico.setores_ou_grupos.add()
+    # 2. Setor Isolado (Norte) direto na raiz do Croqui
+    sg_setor = croqui.setores_ou_grupos.add()
     setor_norte = sg_setor.setor.conteudo
     setor_norte.nome = "Setor Norte"
     setor_norte.uid = "setr_0000000002"
@@ -422,7 +420,7 @@ def test_historico_undo_redo_renomear_escalada_sincroniza_indice(qapp):
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
 
-    esc1 = croqui.picos[0].setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo.escaladas[0]
+    esc1 = croqui.setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo.escaladas[0]
 
     # 1. Executa comando de renomeação de primitivo (nome da via)
     cmd = CmdAlterarCampo(
@@ -461,7 +459,7 @@ def test_historico_undo_redo_renomear_setor_sincroniza_indice_e_filhos(qapp):
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
 
-    setor = croqui.picos[0].setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo
+    setor = croqui.setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo
 
     cmd = CmdAlterarCampo(
         model=model,
@@ -500,7 +498,7 @@ def test_historico_undo_redo_renomear_grupo_sincroniza_indice_e_subarvore(qapp):
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
 
-    grupo = croqui.picos[0].setores_ou_grupos[0].grupo.conteudo
+    grupo = croqui.setores_ou_grupos[0].grupo.conteudo
 
     cmd = CmdAlterarCampo(
         model=model,
@@ -529,7 +527,7 @@ def test_historico_undo_redo_adicionar_e_remover_escalada(qapp):
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
 
-    setor = croqui.picos[0].setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo
+    setor = croqui.setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo
 
     nova_esc = croqui_pb2.Escalada(uid="esca_novissima1")
     nova_esc.via_esportiva.nome = "Rota Recém Aberta"
@@ -583,19 +581,18 @@ def test_historico_undo_redo_adicionar_e_remover_escalada(qapp):
 
 
 def test_historico_undo_redo_migrar_setor_sincroniza_indice(qapp):
-    """Testa migração de setor de pico isolado para dentro de um grupo e vice-versa."""
+    """Testa migração de setor isolado na raiz do Croqui para dentro de um grupo e vice-versa."""
     croqui = _criar_croqui_teste()
     model = CroquiModel(croqui)
     undo_stack = QUndoStack()
 
-    pico = croqui.picos[0]
-    grupo = pico.setores_ou_grupos[0].grupo.conteudo
+    grupo = croqui.setores_ou_grupos[0].grupo.conteudo
 
-    # Setor Norte está no índice 1 de setores_ou_grupos (isolado no Pico)
+    # Setor Norte está no índice 1 de setores_ou_grupos (isolado no Croqui)
     # Vamos migrá-lo para dentro de grupo.setores (índice 1)
     controller = CroquiController(model, undo_stack)
     controller.migrar_setor(
-        pai_origem=pico,
+        pai_origem=croqui,
         campo_origem="setores_ou_grupos",
         indice_origem=1,
         pai_destino=grupo,
