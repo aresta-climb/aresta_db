@@ -955,16 +955,10 @@ setores_ou_grupos:
               dificuldade: BR_7B
               conquistadores:
               - Macena, Samuel
-          - uid: sQsm7pQMj1n0ZP
-            via_esportiva:
-              nome: PSICOSE
-              dificuldade: BR_7B
-              conquistadores:
-              - Macena, Samuel
           descricao: ''
           precomputados:
-            total_escaladas: 8
-            total_esportivas: 8
+            total_escaladas: 7
+            total_esportivas: 7
       - conteudo:
           uid: JORez2rgpIIxQa
           nome: Setor do Palanque
@@ -976,10 +970,16 @@ setores_ou_grupos:
               conquistadores:
               - Macena
               - Samuel
+          - uid: sQsm7pQMj1n0ZP
+            via_esportiva:
+              nome: PSICOSE
+              dificuldade: BR_7B
+              conquistadores:
+              - Macena, Samuel
           descricao: ''
           precomputados:
-            total_escaladas: 1
-            total_esportivas: 1
+            total_escaladas: 2
+            total_esportivas: 2
       descricao: ''
       precomputados:
         total_escaladas: 31
@@ -5298,16 +5298,10 @@ picos:
                 dificuldade: BR_7B
                 conquistadores:
                 - Macena, Samuel
-            - uid: sQsm7pQMj1n0ZP
-              via_esportiva:
-                nome: PSICOSE
-                dificuldade: BR_7B
-                conquistadores:
-                - Macena, Samuel
             descricao: ''
             precomputados:
-              total_escaladas: 8
-              total_esportivas: 8
+              total_escaladas: 7
+              total_esportivas: 7
         - conteudo:
             uid: JORez2rgpIIxQa
             nome: Setor do Palanque
@@ -5319,10 +5313,16 @@ picos:
                 conquistadores:
                 - Macena
                 - Samuel
+            - uid: sQsm7pQMj1n0ZP
+              via_esportiva:
+                nome: PSICOSE
+                dificuldade: BR_7B
+                conquistadores:
+                - Macena, Samuel
             descricao: ''
             precomputados:
-              total_escaladas: 1
-              total_esportivas: 1
+              total_escaladas: 2
+              total_esportivas: 2
         descricao: ''
         precomputados:
           total_escaladas: 31

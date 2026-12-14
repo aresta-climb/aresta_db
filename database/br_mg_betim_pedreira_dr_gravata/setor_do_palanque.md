@@ -11,4 +11,10 @@ escaladas:
     conquistadores:
     - Macena
     - Samuel
+- uid: sQsm7pQMj1n0ZP
+  via_esportiva:
+    nome: PSICOSE
+    dificuldade: BR_7B
+    conquistadores:
+    - Macena, Samuel
 ---
