@@ -2195,6 +2195,9 @@ def precompilar_linhas_mapas_recursivo(obj: Any) -> None:
                                     marcador_dict["raio"] = int(no["raio"])
                                 if no.get("tamanho_fonte"):
                                     marcador_dict["tamanho_fonte"] = int(no["tamanho_fonte"])
+                                cor_no = str(no.get("cor", "") or "").strip()
+                                if cor_no:
+                                    marcador_dict["cor"] = cor_no
                                 marcadores.append(marcador_dict)
                             linha["compilado"] = {
                                 "caminho_svg": res["caminho_svg"],

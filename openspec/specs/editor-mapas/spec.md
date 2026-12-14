@@ -90,11 +90,19 @@ O sistema SHALL fornecer uma ferramenta visual ("Nova Linha" / Caneta) no painel
 - **THEN** o sistema SHALL cancelar a operação, remover a linha temporária da cena e restaurar o cursor padrão de navegação.
 
 ### Requirement: Seletor de Cores de Alto Contraste para Elementos do Mapa
-O sistema SHALL fornecer um seletor visual de cores no diálogo de edição e no menu de contexto dos elementos do mapa (linhas, círculos, retângulos, quadrados e polígonos), disponibilizando a paleta recomendada de alto contraste para rocha (Vermelho, Laranja, Amarelo, Verde Lima, Ciano, Roxo, Branco, Cinza), opção de cor personalizada e opção de restauração para a cor padrão do sistema, com suporte a `QUndoCommand`. O sistema SHALL preservar a cor customizada e o estado de preenchimento (`preenchido`) do elemento após eventos de passagem de mouse (`hoverLeaveEvent`) e após a remoção de destaques temporários de referências (`remover_destaque_pois`).
+O sistema SHALL fornecer seletor visual de cores (paleta de alto contraste, cor personalizada e restauração para o padrão, via `QUndoCommand`) para linhas, nós visíveis de linha e formas geométricas do mapa. Para nós de linha, a cor efetiva SHALL ser `no.cor` se definida ou `linha.cor` se ausente (sem fallback `#FFD600`), preservando o padrão vermelho para `CRUX` e fundo `#1A1A1A` para círculos identificadores quando `no.cor` estiver ausente, bem como a cor e `preenchido` após `hoverLeaveEvent` e `remover_destaque_pois`.
 
 #### Scenario: Alteração de Cor de Traçado
 - **WHEN** o usuário seleciona uma nova cor na paleta para uma linha existente
-- **THEN** o sistema SHALL atualizar a cor da linha e de seus marcadores na cena imediatamente e registrar o comando de alteração de cor na pilha de histórico.
+- **THEN** o sistema SHALL atualizar a cor da linha e de seus marcadores sem cor própria (incluindo `TOP_PARADA` e `PARADA_INTERMEDIARIA`) na cena imediatamente e registrar o comando de alteração de cor na pilha de histórico.
+
+#### Scenario: Alteração de Cor Individual de Nó via Menu de Contexto
+- **WHEN** o usuário clica com o botão direito sobre um nó visível de linha (ex.: `TOP_PARADA`, `PARADA_INTERMEDIARIA`, `PROTECAO_FIXA`, `CRUX`, `CIRCULO_IDENTIFICADOR`, `SETA_DIRECIONAL`) e seleciona uma cor no submenu `"Mudar Cor"`
+- **THEN** o sistema SHALL gravar `cor` exclusivamente naquele `NoTrajeto` via `QUndoCommand` e renderizar o símbolo com a cor escolhida sem alterar a cor da linha pai nem dos demais nós.
+
+#### Scenario: Restauração de Cor do Nó para a Cor da Linha
+- **WHEN** o usuário seleciona `"Cor da Linha (Padrão)"` no submenu `"Mudar Cor"` de um nó que possuía `cor` customizada
+- **THEN** o sistema SHALL limpar o campo `cor` daquele `NoTrajeto` via `QUndoCommand` e voltar a renderizar o símbolo herdando `linha.cor` (ou vermelho `#FF1744` para `CRUX` e fundo `#1A1A1A` para círculos identificadores).
 
 #### Scenario: Alteração de Cor de Formas Geométricas via Menu de Contexto
 - **WHEN** o usuário clica com botão direito sobre um círculo, retângulo, quadrado ou polígono e seleciona uma cor da paleta ou uma cor personalizada
@@ -109,11 +117,11 @@ O sistema SHALL fornecer um seletor visual de cores no diálogo de edição e no
 - **THEN** o sistema SHALL restaurar a cor customizada e o estilo de preenchimento configurados no POI em vez de sobrescrevê-lo com verde padrão.
 
 #### Scenario: Desfazer e Refazer Alteração de Cor
-- **WHEN** o usuário executa desfazer (Undo) ou refazer (Redo) após alterar a cor de uma forma geométrica
+- **WHEN** o usuário executa desfazer (Undo) ou refazer (Redo) após alterar a cor de uma forma geométrica ou de um nó de linha
 - **THEN** o sistema SHALL atualizar a renderização do elemento na cena imediatamente para refletir a cor correspondente ao estado restaurado.
 
 ### Requirement: Manipulação e Alteração de Tipos de Nós com Undo/Redo
-O sistema SHALL permitir a seleção, movimentação interativa e alteração do tipo semântico de nós individuais em uma linha existente no Editor de Mapas, com atualização instantânea da curva na cena e registro estrito na pilha de histórico `QUndoStack`.
+O sistema SHALL permitir selecionar, mover, alterar o tipo e remover nós de linhas no Editor de Mapas via `QUndoStack`. Converter para `PASSAGEM` SHALL limpar `raio`, `rotulo`, `tamanho_fonte` e `cor` e renderizar sempre com raio fixo `4px`; trocar entre famílias incompatíveis SHALL resetar `raio` sem preencher `rotulo` com `uid`. Em linhas com `<= 2` nós, a ação de remoção e `Delete`/`Backspace` no nó SHALL oferecer e executar a deleção da linha inteira.
 
 #### Scenario: Movimentação de Nó de Traçado com Recálculo em Tempo Real
 - **WHEN** o usuário clica e arrasta uma alça de nó de uma linha existente na cena
@@ -121,7 +129,19 @@ O sistema SHALL permitir a seleção, movimentação interativa e alteração do
 
 #### Scenario: Alteração de Tipo de Nó via Menu de Contexto
 - **WHEN** o usuário clica com botão direito sobre um nó da linha e seleciona um tipo semântico (ex: "Proteção Fixa", "Crux", "Parada / Top")
-- **THEN** o sistema SHALL atualizar a renderização do nó para o ícone correspondente e registrar a modificação no modelo via comando de histórico.
+- **THEN** o sistema SHALL atualizar a renderização do nó para o ícone correspondente com a escala adequada ao novo tipo e registrar a modificação no modelo via comando de histórico.
+
+#### Scenario: Conversão de Círculo Identificador para Invisível (PASSAGEM)
+- **WHEN** o usuário altera um nó do tipo `CIRCULO_IDENTIFICADOR` (inclusive com `raio` customizado, `rotulo`, `tamanho_fonte` e `cor`) para `PASSAGEM` (`Invisível (Curva)`)
+- **THEN** o sistema SHALL remover `raio`, `rotulo`, `tamanho_fonte` e `cor` do nó no modelo Protobuf via `QUndoCommand` e renderizá-lo imediatamente como um ponto discreto de `4px` no editor, sem permanecer como círculo grande e sem reservar seu rótulo antigo na numeração do setor.
+
+#### Scenario: Remoção de Nó em Linha com Mais de 2 Nós
+- **WHEN** uma linha possui 3 ou mais nós e o usuário aciona `"Remover este Nó"` no menu de contexto ou pressiona `Delete`/`Backspace` com o nó selecionado
+- **THEN** o sistema SHALL remover o nó selecionado, recalcular a spline e registrar a alteração no histórico.
+
+#### Scenario: Deleção da Linha Inteira ao Remover Nó em Linha com 2 Nós
+- **WHEN** uma linha possui apenas 2 nós e o usuário abre o menu de contexto de um nó ou pressiona `Delete`/`Backspace` com o nó selecionado
+- **THEN** o menu de contexto SHALL exibir `"Deletar Linha Inteira"` em vez de `"Remover este Nó"` e acionar essa ação (ou a tecla `Delete`/`Backspace`) SHALL deletar o POI da linha inteira via `QUndoCommand` reversível.
 
 #### Scenario: Inserção de Nó Intermediário
 - **WHEN** o usuário clica com o botão direito sobre um segmento da linha e seleciona "Inserir Nó"
@@ -142,25 +162,6 @@ O `WidgetEditorMapas` SHALL reagir imediatamente a alterações estruturais na l
 - **WHEN** o usuário desfaz a remoção de um mapa no histórico
 - **THEN** o `WidgetEditorMapas` SHALL atualizar a lista lateral incluindo o mapa restaurado e permitir sua seleção e edição normal
 
-### Requirement: Desambiguação Seletiva de Topos Sob Demanda Topológica
-O sistema SHALL aplicar desambiguação automática de nós finais de rotas de escalada no Editor de Mapas exclusivamente sob demanda topológica real. Círculos identificadores de final (`FIM_TOP`) com letras sequenciais (`A`, `B`, `C`...) SHALL ser gerados apenas quando duas ou mais rotas convergirem no mesmo ponto final ou quando duas ou mais rotas compartilharem trecho/início e se bifurcarem para finais distintos. Rotas isoladas sem nenhuma junção ou separação com outras rotas SHALL permanecer com o nó final configurado como nó de passagem (`PASSAGEM`) sem rótulo textual.
-
-#### Scenario: Criação de múltiplas rotas isoladas no mesmo mapa
-- **WHEN** o usuário cria duas ou mais rotas no mesmo mapa que não compartilham nós, linhas, inícios ou finais entre si
-- **THEN** o sistema SHALL configurar o nó inicial de cada rota com seu respectivo número sequencial e SHALL manter o nó final de todas essas rotas isoladas como `PASSAGEM` com rótulo vazio, sem adicionar círculos ou letras de topo.
-
-#### Scenario: Convergência de rotas no mesmo topo
-- **WHEN** duas ou mais rotas com inícios distintos terminam exatamente no mesmo ponto final de topo (distância $\le 5.0\text{px}$)
-- **THEN** o sistema SHALL atribuir a esse nó final compartilhado o tipo `FIM_TOP` com uma letra identificadora única (ex: "A") e atualizar as referências vinculadas.
-
-#### Scenario: Bifurcação de rotas a partir de início ou tronco compartilhado
-- **WHEN** duas ou mais rotas compartilham o início ou um segmento de linha e se dividem para pontos finais distintos (distância $> 5.0\text{px}$)
-- **THEN** o sistema SHALL atribuir a cada um dos pontos finais distintos o tipo `FIM_TOP` com letras sequenciais distintas (ex: "A" e "B").
-
-#### Scenario: Restauração de rota isolada após exclusão ou reversão de variante
-- **WHEN** uma rota que possuía variante com identificadores de topo volta a ser a única rota do seu tronco após exclusão ou reversão (Undo) da variante
-- **THEN** o sistema SHALL remover a letra identificadora do seu nó final e reverter o tipo do nó para `PASSAGEM` com rótulo vazio.
-
 ### Requirement: Unicidade Estrita de Identificadores de POI e Rótulo Inicial de Rotas
 O sistema SHALL garantir identificadores de POI estritamente únicos para cada novo traçado ou elemento inserido no mapa ativo e no setor, impedindo colisões de chaves e referências duplicadas. Ao criar uma nova rota, o sistema SHALL calcular o próximo número de início sequencial disponível e gerar um ID de linha único considerando prioritariamente os POIs do mapa ativo e os mapas do setor desembrulhado, garantindo reversão completa e remoção de todos os itens gráficos da cena no histórico (Undo/Redo).
 
@@ -177,7 +178,11 @@ O sistema SHALL garantir identificadores de POI estritamente únicos para cada n
 - **THEN** apenas os segmentos pertencentes àquela rota específica SHALL ser destacados visualmente, sem selecionar ou destacar rotas vizinhas.
 
 ### Requirement: Preservação de POIs Não-Linha e Reversibilidade Atômica no Undo/Redo
-O sistema SHALL garantir que operações de atualização de nós (como desambiguação de topos) localizem os índices reais e absolutos no array `pontos_de_interesse` do mapa ativo, preservando intactos todos os demais pontos de interesse existentes (como círculos de início ou retângulos) e permitindo que o histórico (`QUndoStack`) reverta a adição de forma limpa.
+O sistema SHALL garantir que operações de criação ou edição de rotas preservem intactos todos os demais pontos de interesse existentes (incluindo círculos, retângulos e os nós finais de todas as demais linhas não fatiadas do mapa), sem alterar automaticamente tipos ou rótulos finais de outras rotas, e permitindo que o histórico (`QUndoStack`) reverta a adição de forma limpa.
+
+#### Scenario: Adição de nova rota preservando finais de outras rotas no mapa
+- **WHEN** o usuário adiciona uma nova rota em um mapa que já possui outras linhas com símbolos finais configurados (ex.: `TOP_PARADA [XX]`, `CIRCULO_IDENTIFICADOR`, `SETA_DIRECIONAL`)
+- **THEN** o sistema SHALL manter inalterados o tipo, o rótulo, o raio e a cor dos nós finais de todas as demais linhas do mapa.
 
 #### Scenario: Adição de nova rota em mapa contendo círculos ou outros POIs pré-existentes
 - **WHEN** o usuário adiciona uma nova rota em um mapa que já contém círculos ou retângulos intercalados antes da nova linha
@@ -258,15 +263,15 @@ O diálogo de edição de Ponto de Interesse SHALL permitir confirmar a criaçã
 - **THEN** cada ícone SHALL apresentar um tooltip claro explicando sua finalidade e a diferença entre o identificador lógico da referência (`rotulo`) e o texto desenhado sobre a arte do mapa (`texto_visivel`).
 
 ### Requirement: Redimensionamento Interativo e em Lote de Nós e Espessura de Linhas
-O sistema SHALL permitir redimensionar interativamente qualquer nó de linha (`AlcaNoTrajeto`) via `Ctrl + arrastar` no mapa, escalando proporcionalmente o desenho de todos os tipos semânticos de nó pelo campo `raio` (e a fonte quando `tamanho_fonte` for `0`) com registro no histórico. O painel lateral SHALL fornecer sliders de redimensionamento em lote (`-50%` a `+50%`) para `Nós de Linha` e `Espessura de Linhas`, além de atualizar posição e fonte em tempo real nos sliders de `Retângulos` e `Quadrados`.
+O sistema SHALL permitir redimensionar nós visíveis de linha (`tipo != PASSAGEM`) via `Ctrl + arrastar` no mapa, escalando o símbolo por `raio` (e fonte automática) via histórico. O painel lateral SHALL fornecer sliders em lote (`-50%` a `+50%`) para `Nós de Linha` (ignorando nós `PASSAGEM`) e `Espessura de Linhas`, atualizando também posição e fonte nos sliders de `Retângulos` e `Quadrados`.
 
 #### Scenario: Redimensionamento de nó de linha com Ctrl + arrastar
-- **WHEN** o usuário segura `Ctrl`, clica e arrasta sobre qualquer nó de uma linha (`CIRCULO_IDENTIFICADOR`, `PROTECAO_FIXA`, `PARADA_INTERMEDIARIA`, `TOP_PARADA`, `CRUX`, `PROTECAO_MOVEL`, `SETA_DIRECIONAL`, etc.)
+- **WHEN** o usuário segura `Ctrl`, clica e arrasta sobre qualquer nó visível de uma linha (`CIRCULO_IDENTIFICADOR`, `PROTECAO_FIXA`, `PARADA_INTERMEDIARIA`, `TOP_PARADA`, `CRUX`, `PROTECAO_MOVEL`, `SETA_DIRECIONAL`, etc.)
 - **THEN** o sistema SHALL redimensionar o raio visual do nó (e o tamanho da fonte quando automático) em tempo real durante o arraste e registrar um único comando reversível no `QUndoStack` ao soltar o mouse.
 
 #### Scenario: Redimensionamento em lote de Nós de Linha e Espessura de Linhas via sliders
 - **WHEN** o usuário move e solta o slider bulk de `Nós de Linha` ou `Espessura Linhas` no painel lateral
-- **THEN** o sistema SHALL escalar em tempo real os raios de todos os nós de linha ou a espessura de todas as linhas do mapa ativo, registrar as alterações agrupadas em `CmdMacro` no histórico e retornar o slider para `0%`.
+- **THEN** o sistema SHALL escalar em tempo real os raios apenas dos nós visíveis (`tipo != PASSAGEM`) — mantendo nós `PASSAGEM` intactos sem gravar `raio` — ou a espessura de todas as linhas do mapa ativo, registrar as alterações agrupadas em `CmdMacro` no histórico e retornar o slider para `0%`.
 
 #### Scenario: Atualização de texto e reset do slider bulk de Quadrados e Retângulos
 - **WHEN** o usuário move e solta os sliders bulk de `Retângulos` ou `Quadrados`

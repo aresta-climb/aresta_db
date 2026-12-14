@@ -12,7 +12,6 @@ Este módulo é independente de frameworks visuais e implementa a lógica pura d
 - Escopo unificado de setor e garantia de IDs mutuamente disjuntos.
 """
 
-import math
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -185,8 +184,20 @@ def _adicionar_no_copia(
     no = linha_dst.linha.conteudo.nos.add()
     no.x = int(round(float(no_src.x)))
     no.y = int(round(float(no_src.y)))
-    no.tipo = tipo_sobrescrever if tipo_sobrescrever is not None else no_src.tipo
+    tipo_final = tipo_sobrescrever if tipo_sobrescrever is not None else no_src.tipo
+    no.tipo = tipo_final
     no.rotulo = rotulo_sobrescrever if rotulo_sobrescrever is not None else str(no_src.rotulo or "")
+    # Quando o nó de corte vira PASSAGEM (invisível), mantém raio/fonte/cor limpos.
+    if tipo_sobrescrever != croqui_pb2.NoTrajeto.TipoNo.PASSAGEM:
+        raio_src = int(getattr(no_src, "raio", 0) or 0)
+        if raio_src > 0:
+            no.raio = raio_src
+        fonte_src = int(getattr(no_src, "tamanho_fonte", 0) or 0)
+        if fonte_src > 0:
+            no.tamanho_fonte = fonte_src
+        cor_src = str(getattr(no_src, "cor", "") or "").strip()
+        if cor_src:
+            no.cor = cor_src
     return no
 
 
@@ -368,18 +379,6 @@ def remover_numero_inicio(rotulo_atual: str, numero_a_remover: int) -> str:
     return formatar_rotulo_inicio(numeros_restantes)
 
 
-def obter_proxima_letra_top(letras_em_uso: Sequence[str]) -> str:
-    """
-    Determina a próxima letra disponível para topo ('A', 'B', 'C', ...).
-    """
-    letras_set = {letra.strip().upper() for letra in letras_em_uso if letra.strip()}
-    for codigo in range(ord("A"), ord("Z") + 1):
-        c = chr(codigo)
-        if c not in letras_set:
-            return c
-    return "Z"
-
-
 def desembrulhar_setor(setor_msg: Any) -> Any | None:
     """
     Extrai seguramente a mensagem de Setor de qualquer envoltório
@@ -395,122 +394,6 @@ def desembrulhar_setor(setor_msg: Any) -> Any | None:
         obj = obj.conteudo
         obj = getattr(obj, "_obj", obj)
     return obj
-
-
-def desambiguar_topos(linhas: Sequence[Any], referencias: Sequence[Any]) -> None:
-    """
-    Aplica a regra de desambiguação sob demanda para topos:
-    - Rotas isoladas permanecem com nó de término tipo PASSAGEM e rótulo vazio.
-    - Rotas que compartilham traçados e se bifurcam recebem letras sequenciais ('A', 'B'...).
-    - Rotas que convergem no mesmo topo compartilham o mesmo rótulo de topo.
-    """
-    linhas_por_id = {
-        str(getattr(linha, "uid", "")): linha for linha in linhas if getattr(linha, "uid", "")
-    }
-
-    info_rotas: list[dict[str, Any]] = []
-    for ref in referencias:
-        if not ref.pontos_uids:
-            continue
-        ids_rota = [str(i) for i in ref.pontos_uids]
-        nos_rota = []
-        for lid in ids_rota:
-            if lid in linhas_por_id:
-                linha = linhas_por_id[lid]
-                if hasattr(linha, "HasField") and linha.HasField("linha"):
-                    nos_rota.extend(linha.linha.conteudo.nos)
-        if not nos_rota:
-            continue
-
-        no_inicio = nos_rota[0]
-        no_fim = nos_rota[-1]
-        p_inicio = (float(no_inicio.x), float(no_inicio.y))
-        p_fim = (float(no_fim.x), float(no_fim.y))
-        pts = [(float(n.x), float(n.y)) for n in nos_rota]
-
-        info_rotas.append(
-            {
-                "ref": ref,
-                "escalada": getattr(ref, "alvo_uid", ""),
-                "ids": set(ids_rota),
-                "no_inicio": no_inicio,
-                "no_fim": no_fim,
-                "p_inicio": p_inicio,
-                "p_fim": p_fim,
-                "pts": pts,
-            }
-        )
-
-    if not info_rotas:
-        # Se não há referências válidas, garante que qualquer linha com FIM_TOP seja normalizada
-        for linha in linhas:
-            if hasattr(linha, "HasField") and linha.HasField("linha") and linha.linha.conteudo.nos:
-                ultimo_no = linha.linha.conteudo.nos[-1]
-                if ultimo_no.tipo == croqui_pb2.NoTrajeto.TipoNo.FIM_TOP:
-                    ultimo_no.tipo = croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
-                    ultimo_no.rotulo = ""
-        return
-
-    def estao_conectadas(r1: dict[str, Any], r2: dict[str, Any]) -> bool:
-        dist_fim = math.hypot(r1["p_fim"][0] - r2["p_fim"][0], r1["p_fim"][1] - r2["p_fim"][1])
-        if dist_fim <= 5.0:
-            return True
-
-        if bool(r1["ids"] & r2["ids"]):
-            return True
-
-        dist_inicio = math.hypot(
-            r1["p_inicio"][0] - r2["p_inicio"][0], r1["p_inicio"][1] - r2["p_inicio"][1]
-        )
-        if dist_inicio <= 5.0:
-            return True
-
-        for p1 in r1["pts"][:-1]:
-            for p2 in r2["pts"][:-1]:
-                if math.hypot(p1[0] - p2[0], p1[1] - p2[1]) <= 5.0:
-                    return True
-
-        return False
-
-    n = len(info_rotas)
-    rotas_conectadas: set[int] = set()
-    for i in range(n):
-        for j in range(i + 1, n):
-            if estao_conectadas(info_rotas[i], info_rotas[j]):
-                rotas_conectadas.add(i)
-                rotas_conectadas.add(j)
-
-    # 1. Rotas isoladas: término PASSAGEM e rótulo vazio
-    for i in range(n):
-        if i not in rotas_conectadas:
-            no_fim = info_rotas[i]["no_fim"]
-            no_fim.tipo = croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
-            no_fim.rotulo = ""
-
-    # 2. Rotas conectadas: agrupa topos em clusters por proximidade e atribui letras
-    clusters_topo: list[list[int]] = []
-    for i in range(n):
-        if i not in rotas_conectadas:
-            continue
-        p_fim_i = info_rotas[i]["p_fim"]
-        encontrou_cluster = False
-        for cluster in clusters_topo:
-            p_rep = info_rotas[cluster[0]]["p_fim"]
-            if math.hypot(p_fim_i[0] - p_rep[0], p_fim_i[1] - p_rep[1]) <= 5.0:
-                cluster.append(i)
-                encontrou_cluster = True
-                break
-        if not encontrou_cluster:
-            clusters_topo.append([i])
-
-    letras_em_uso: list[str] = []
-    for cluster in clusters_topo:
-        letra = obter_proxima_letra_top(letras_em_uso)
-        letras_em_uso.append(letra)
-        for idx_rota in cluster:
-            no_fim = info_rotas[idx_rota]["no_fim"]
-            no_fim.tipo = croqui_pb2.NoTrajeto.TipoNo.FIM_TOP
-            no_fim.rotulo = letra
 
 
 def obter_rotulo_escalada_no_setor(
@@ -572,7 +455,7 @@ def calcular_proximo_numero_inicio_setor(setor_msg: Any, mapa_ativo: Any | None 
         for p in mapa.pontos_de_interesse:
             if hasattr(p, "HasField") and p.HasField("linha"):
                 nos = p.linha.conteudo.nos
-                if nos:
+                if nos and nos[0].tipo != croqui_pb2.NoTrajeto.TipoNo.PASSAGEM:
                     rotulo = str(nos[0].rotulo)
                     for pedaco in re.split(r"[^\d]+", rotulo):
                         if pedaco.isdigit():

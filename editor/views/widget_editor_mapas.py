@@ -124,6 +124,7 @@ def montar_submenu_cores(
     callback_personalizada: Callable[[], None],
     callback_padrao: Callable[[], None] | None = None,
     titulo_menu: str = "Mudar Cor",
+    rotulo_padrao: str = "Padrão do Sistema",
 ) -> QMenu:
     """Monta um submenu de seleção de cores padronizado para elementos do mapa."""
     menu_cores = menu.addMenu(titulo_menu)
@@ -132,7 +133,7 @@ def montar_submenu_cores(
     if callback_padrao is not None:
         is_padrao = not cor_norm
         prefixo_padrao = "● " if is_padrao else "   "
-        acao_padrao = menu_cores.addAction(f"{prefixo_padrao}Padrão do Sistema")
+        acao_padrao = menu_cores.addAction(f"{prefixo_padrao}{rotulo_padrao}")
         acao_padrao.setCheckable(True)
         if is_padrao:
             acao_padrao.setChecked(True)
@@ -1406,6 +1407,15 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
         self.atualizar_estilo()
 
     @classmethod
+    def obter_familia_tipo(cls, tipo: int) -> str:
+        """Agrupa tipos de nós por família de escala visual para resetar raios incompatíveis."""
+        if tipo == 0:
+            return "passagem"
+        if tipo in (1, 2, 11):
+            return "circulo"
+        return "simbolo"
+
+    @classmethod
     def obter_raio_padrao_tipo(cls, tipo: int) -> int:
         if tipo in (1, 2, 11):
             return 19
@@ -1420,10 +1430,24 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
         return 4
 
     def obter_raio(self) -> int:
+        tipo = self.obter_tipo_int()
+        if tipo == 0:
+            return 4
         r = int(self.no_dict.get("raio", 0) or 0)
         if r > 0:
             return r
-        return self.obter_raio_padrao_tipo(self.obter_tipo_int())
+        return self.obter_raio_padrao_tipo(tipo)
+
+    def obter_cor_no(self) -> str:
+        """Retorna a cor individual do nó em formato hexadecimal, ou string vazia se herdar da linha."""
+        return str(self.no_dict.get("cor", "") or "").strip()
+
+    def obter_cor_efetiva(self) -> QColor:
+        """Resolve a cor do símbolo estritamente como no.cor se definida, senão linha.cor (sem fallback fixo)."""
+        cor_no = self.obter_cor_no()
+        if cor_no:
+            return QColor(cor_no)
+        return QColor(self.item_pai.cor_hex)
 
     def obter_tamanho_fonte(self) -> int:
         tf = int(self.no_dict.get("tamanho_fonte", 0) or 0)
@@ -1515,19 +1539,26 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
     def paint(self, painter: QPainter, option: Any, widget: QWidget | None = None) -> None:
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         tipo = self.obter_tipo_int()
-        cor_base = QColor(self.item_pai.cor_hex if self.item_pai.cor_hex else "#FFD600")
+        cor_no = self.obter_cor_no()
+        cor_linha = QColor(self.item_pai.cor_hex)
+        cor_base = self.obter_cor_efetiva()
         rect = self.rect()
         r = self.obter_raio()
 
         if tipo in (1, 2, 11):
             # Círculo Identificador no padrão Ouroboulder:
-            # - Repouso: Fundo preto neutro (#1A1A1A), texto branco, contorno preto fino (1.0px a 1.2px)
-            # - Selecionado: Fundo cor da via (amarelo/cor_base), texto branco, contorno fino e halo suave
+            # - Sem cor própria: fundo preto neutro (#1A1A1A) e texto branco
+            # - Com cor individual definida: fundo na cor do nó e texto com contraste automático
             esta_selecionado = self.isSelected()
             if hasattr(self, "item_pai") and self.item_pai and self.item_pai.isSelected():
                 esta_selecionado = True
 
-            cor_fundo = QColor(26, 26, 26)  # #1A1A1A sempre no preenchimento
+            if cor_no:
+                cor_fundo = QColor(cor_no)
+                cor_texto = QColor(calcular_cor_texto_contraste(cor_fundo.name().upper(), True))
+            else:
+                cor_fundo = QColor(26, 26, 26)
+                cor_texto = QColor(255, 255, 255)
 
             estilo_borda = Qt.PenStyle.DashLine if tipo == 2 else Qt.PenStyle.SolidLine
             if esta_selecionado:
@@ -1545,7 +1576,7 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
 
             rotulo = self.obter_rotulo_exibicao()
             if rotulo:
-                painter.setPen(QPen(QColor(255, 255, 255)))
+                painter.setPen(QPen(cor_texto))
                 tam_fonte = self.obter_tamanho_fonte()
                 fonte = QFont("Arial")
                 fonte.setPixelSize(tam_fonte)
@@ -1588,12 +1619,11 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
             painter.drawLine(-d, d, d, -d)
 
         elif tipo in (4, 5):
-            # Parada Intermediária / Top (XX): Dois "X"s lado a lado
+            # Parada Intermediária / Top (XX): Dois "X"s lado a lado na cor efetiva do nó/linha
             fator = r / 8.0
             x1 = max(3, int(round(9 * fator)))
             x2 = max(1, int(round(2 * fator)))
             y1 = max(2, int(round(4 * fator)))
-            cor_destaque = QColor(255, 215, 0) if tipo == 5 else QColor(255, 255, 255)
             # Sombra
             painter.setPen(
                 QPen(
@@ -1610,7 +1640,7 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
             # Traço principal
             painter.setPen(
                 QPen(
-                    cor_destaque,
+                    cor_base,
                     max(1.2, 2.2 * fator),
                     Qt.PenStyle.SolidLine,
                     Qt.PenCapStyle.RoundCap,
@@ -1689,21 +1719,28 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
             painter.drawLine(lx1, 0, lx2, ey)
 
         elif tipo == 10:
-            # Buraco de Cliff - FEMEMG B3-f: Ponto sólido
+            # Buraco de Cliff - FEMEMG B3-f: Ponto sólido na cor efetiva com contorno contrastante
             fator = r / 5.0
             rc = max(2, int(round(3 * fator)))
-            painter.setPen(QPen(QColor(255, 255, 255), max(1.0, 1.0 * fator)))
-            painter.setBrush(QBrush(QColor(20, 20, 20)))
+            cor_contorno_cliff = QColor(calcular_cor_texto_contraste(cor_base.name().upper(), True))
+            painter.setPen(QPen(cor_contorno_cliff, max(1.0, 1.0 * fator)))
+            painter.setBrush(QBrush(cor_base))
             painter.drawEllipse(-rc, -rc, 2 * rc, 2 * rc)
 
         elif tipo == 6:
-            # Crux: Losango / círculo vermelho vibrante com X branco
+            # Crux: vermelho padrão (#FF1744) quando sem cor própria, ou cor customizada do nó
             fator = r / 10.0
+            if cor_no:
+                cor_crux = QColor(cor_no)
+                cor_txt_crux = QColor(calcular_cor_texto_contraste(cor_crux.name().upper(), True))
+            else:
+                cor_crux = QColor(255, 23, 68)
+                cor_txt_crux = QColor(255, 255, 255)
             painter.setPen(QPen(QColor(0, 0, 0, 200), max(1.0, 2.0 * fator)))
-            painter.setBrush(QBrush(QColor(255, 23, 68)))
+            painter.setBrush(QBrush(cor_crux))
             painter.drawEllipse(rect.adjusted(1, 1, -1, -1))
 
-            painter.setPen(QPen(QColor(255, 255, 255), max(1.0, 2.0 * fator)))
+            painter.setPen(QPen(cor_txt_crux, max(1.0, 2.0 * fator)))
             tam_f = int(self.no_dict.get("tamanho_fonte", 0) or 0)
             if tam_f <= 0:
                 tam_f = max(6, int(round(8 * fator)))
@@ -1739,9 +1776,11 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
             painter.restore()
 
         else:
-            # Invisível (0) - Ponto discreto apenas no editor
+            # Invisível (0) - Ponto discreto fixo apenas no editor
             painter.setPen(QPen(QColor(255, 255, 255), 1.2))
-            painter.setBrush(QBrush(QColor(cor_base.red(), cor_base.green(), cor_base.blue(), 120)))
+            painter.setBrush(
+                QBrush(QColor(cor_linha.red(), cor_linha.green(), cor_linha.blue(), 120))
+            )
             painter.drawEllipse(rect.adjusted(1, 1, -1, -1))
 
     def contextMenuEvent(self, evento: Any) -> None:
@@ -1779,6 +1818,17 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
                 acao.setChecked(True)
             acao.triggered.connect(lambda checked=False, v=valor: self._definir_tipo(v))
 
+        if tipo_atual != 0:
+            menu.addSeparator()
+            montar_submenu_cores(
+                menu=menu,
+                cor_atual=self.obter_cor_no(),
+                callback_definir=self._definir_cor,
+                callback_personalizada=self._solicitar_cor_personalizada,
+                callback_padrao=self._definir_cor_padrao,
+                rotulo_padrao="Cor da Linha (Padrão)",
+            )
+
         menu.addSeparator()
         acao_rotulo = menu.addAction("Definir Rótulo / Número do Nó...")
         acao_rotulo.triggered.connect(self._editar_rotulo)
@@ -1799,11 +1849,19 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
                 acao_fonte.triggered.connect(self._editar_tamanho_fonte)
 
         menu.addSeparator()
-        acao_remover = menu.addAction("Remover este Nó")
-        acao_remover.triggered.connect(self._remover_no)
+        total_alcas = (
+            len(self.item_pai.alcas)
+            if hasattr(self, "item_pai") and self.item_pai and hasattr(self.item_pai, "alcas")
+            else 0
+        )
+        if total_alcas > 2:
+            acao_remover = menu.addAction("Remover este Nó")
+            acao_remover.triggered.connect(self._remover_no)
+        else:
+            acao_deletar_linha = menu.addAction("Deletar Linha Inteira")
+            acao_deletar_linha.triggered.connect(self._deletar_linha)
 
         if hasattr(self, "item_pai") and self.item_pai and hasattr(self.item_pai, "alcas"):
-            total_alcas = len(self.item_pai.alcas)
             if 0 < self.indice < total_alcas - 1:
                 menu.addSeparator()
                 acao_separar = menu.addAction("Separar Traços neste Nó")
@@ -1897,6 +1955,25 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
     def _remover_no(self) -> None:
         self.item_pai.remover_no(self.indice)
 
+    def _deletar_linha(self) -> None:
+        if hasattr(self, "item_pai") and self.item_pai and self.item_pai.callback_deletar:
+            self.item_pai.callback_deletar(self.item_pai)
+
+    def _definir_cor(self, nova_cor: str) -> None:
+        self.item_pai.definir_cor_no(self.indice, nova_cor)
+
+    def _definir_cor_padrao(self) -> None:
+        self.item_pai.definir_cor_no(self.indice, "")
+
+    def _solicitar_cor_personalizada(self) -> None:
+        cor_inicial = self.obter_cor_efetiva()
+        nova_cor = self._obter_cor_dialogo(cor_inicial)
+        if nova_cor.isValid():
+            self._definir_cor(nova_cor.name().upper())
+
+    def _obter_cor_dialogo(self, cor_inicial: QColor) -> QColor:
+        return QColorDialog.getColor(cor_inicial, None, "Escolher Cor do Nó")
+
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsEllipseItem.GraphicsItemChange.ItemPositionChange:
             novo_valor = QPointF(round(valor.x()), round(valor.y()))
@@ -1950,8 +2027,10 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
             float(self.no_dict.get("x", 0)), float(self.no_dict.get("y", 0))
         )
         self._estado_inicial = copy.deepcopy(self.item_pai.obter_dict_atualizado())
-        if evento.button() == Qt.MouseButton.LeftButton and bool(
-            evento.modifiers() & Qt.KeyboardModifier.ControlModifier
+        if (
+            evento.button() == Qt.MouseButton.LeftButton
+            and bool(evento.modifiers() & Qt.KeyboardModifier.ControlModifier)
+            and self.obter_tipo_int() != 0
         ):
             self.redimensionando_no = True
             self.pos_inicio_redim = evento.scenePos()
@@ -2032,7 +2111,9 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
 
     def carregar_de_dict(self, pt_dict: dict[str, Any]) -> None:
         self.inicializando = True
-        self.pt_dict.update(pt_dict)
+        copia_dict = dict(pt_dict)
+        self.pt_dict.clear()
+        self.pt_dict.update(copia_dict)
         self.cor_hex = self.pt_dict.get("cor", "#FFD600") or "#FFD600"
         self.setPos(0, 0)
 
@@ -2152,13 +2233,39 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
         nos = self.pt_dict.get("linha", {}).get("conteudo", {}).get("nos", [])
         if 0 <= indice < len(nos):
             estado_inicial = copy.deepcopy(self.obter_dict_atualizado())
+            tipo_antigo = AlcaNoTrajeto.normalizar_tipo_int(nos[indice].get("tipo", 0))
+            familia_antiga = AlcaNoTrajeto.obter_familia_tipo(tipo_antigo)
+            familia_nova = AlcaNoTrajeto.obter_familia_tipo(novo_tipo)
+
             nos[indice]["tipo"] = novo_tipo
             self.alcas[indice].no_dict["tipo"] = novo_tipo
-            if novo_tipo in (1, 2, 11) and not nos[indice].get("rotulo"):
-                id_via = str(self.pt_dict.get("uid") or self.pt_dict.get("id", "") or "")
-                if id_via:
-                    nos[indice]["rotulo"] = id_via
-                    self.alcas[indice].no_dict["rotulo"] = id_via
+
+            if novo_tipo == 0:
+                for campo in ("raio", "rotulo", "tamanho_fonte", "cor"):
+                    nos[indice].pop(campo, None)
+                    self.alcas[indice].no_dict.pop(campo, None)
+            elif familia_antiga != familia_nova:
+                nos[indice].pop("raio", None)
+                self.alcas[indice].no_dict.pop("raio", None)
+                if familia_nova != "circulo" and novo_tipo != 6:
+                    nos[indice].pop("tamanho_fonte", None)
+                    self.alcas[indice].no_dict.pop("tamanho_fonte", None)
+
+            self.alcas[indice].atualizar_estilo()
+            self.alcas[indice].update()
+            registrar_movimento_final(self, estado_inicial)
+
+    def definir_cor_no(self, indice: int, nova_cor: str) -> None:
+        nos = self.pt_dict.get("linha", {}).get("conteudo", {}).get("nos", [])
+        if 0 <= indice < len(nos):
+            estado_inicial = copy.deepcopy(self.obter_dict_atualizado())
+            cor_limpa = str(nova_cor or "").strip()
+            if cor_limpa:
+                nos[indice]["cor"] = cor_limpa
+                self.alcas[indice].no_dict["cor"] = cor_limpa
+            else:
+                nos[indice].pop("cor", None)
+                self.alcas[indice].no_dict.pop("cor", None)
             self.alcas[indice].atualizar_estilo()
             self.alcas[indice].update()
             registrar_movimento_final(self, estado_inicial)
@@ -2475,12 +2582,27 @@ class VisualizadorMapa(QGraphicsView):
             cena = self.scene()
             if cena:
                 deletado = False
-                for item in cena.selectedItems():
-                    if (
+                itens_deletados: set[int] = set()
+                for item in list(cena.selectedItems()):
+                    if isinstance(item, AlcaNoTrajeto) and item.item_pai is not None:
+                        pai = item.item_pai
+                        if id(pai) in itens_deletados or item not in pai.alcas:
+                            continue
+                        if len(pai.alcas) > 2:
+                            item._remover_no()
+                            deletado = True
+                        elif pai.callback_deletar:
+                            itens_deletados.add(id(pai))
+                            item._deletar_linha()
+                            deletado = True
+                    elif (
                         isinstance(item, BaseItemPOI)
                         and hasattr(item, "callback_deletar")
                         and item.callback_deletar
                     ):
+                        if id(item) in itens_deletados:
+                            continue
+                        itens_deletados.add(id(item))
                         item.callback_deletar(item)
                         deletado = True
                 if deletado:
@@ -5196,6 +5318,8 @@ class WidgetEditorMapas(QWidget):
                     fontes_base = self.bulk_base_dims[id(gui_item)]["fontes"]
                     nos = gui_item.pt_dict.get("linha", {}).get("conteudo", {}).get("nos", [])
                     for i, alca in enumerate(gui_item.alcas):
+                        if alca.obter_tipo_int() == 0:
+                            continue
                         if i < len(raios_base):
                             novo_r = max(3, int(round(raios_base[i] * fator)))
                             alca.no_dict["raio"] = novo_r

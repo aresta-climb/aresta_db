@@ -215,15 +215,15 @@ def test_02_variante_fatiamento_meio_curva_e_desambiguacao_top(qtbot, tmp_path):
     # Início compartilhado atualizado para '1, 2'
     assert nos_comuns[0].rotulo == "1, 2"
 
-    # Desambiguação de topos: topo original vira 'A', topo novo vira 'B'
+    # Sem desambiguação automática: nós finais mantêm tipo PASSAGEM sem rótulos automáticos A/B
     seg_fim_central = pois_por_id[ids_central[1]]
     seg_fim_variante = pois_por_id[ids_variante[1]]
 
-    assert seg_fim_central.linha.conteudo.nos[-1].tipo == croqui_pb2.NoTrajeto.TipoNo.FIM_TOP
-    assert seg_fim_central.linha.conteudo.nos[-1].rotulo == "A"
+    assert seg_fim_central.linha.conteudo.nos[-1].tipo == croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
+    assert seg_fim_central.linha.conteudo.nos[-1].rotulo == ""
 
-    assert seg_fim_variante.linha.conteudo.nos[-1].tipo == croqui_pb2.NoTrajeto.TipoNo.FIM_TOP
-    assert seg_fim_variante.linha.conteudo.nos[-1].rotulo == "B"
+    assert seg_fim_variante.linha.conteudo.nos[-1].tipo == croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
+    assert seg_fim_variante.linha.conteudo.nos[-1].rotulo == ""
 
 
 def test_03_convergencia_mesmo_top_compartilhado(qtbot, tmp_path):
@@ -275,14 +275,14 @@ def test_03_convergencia_mesmo_top_compartilhado(qtbot, tmp_path):
     # Início da Entrada Esquerda deve ser '2'
     assert linha_esq.linha.conteudo.nos[0].rotulo == "2"
 
-    # Ambas convergem para topo compartilhado 'A'
+    # Ambas convergem nas mesmas coordenadas finais preservando os nós sem sobrescrita automática
     top_central = linha_central.linha.conteudo.nos[-1]
     top_esq = linha_esq.linha.conteudo.nos[-1]
 
-    assert top_central.rotulo == "A"
-    assert top_esq.rotulo == "A"
-    assert top_central.tipo == croqui_pb2.NoTrajeto.TipoNo.FIM_TOP
-    assert top_esq.tipo == croqui_pb2.NoTrajeto.TipoNo.FIM_TOP
+    assert top_central.rotulo == ""
+    assert top_esq.rotulo == ""
+    assert top_central.tipo == croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
+    assert top_esq.tipo == croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
     assert top_central.x == top_esq.x == 140
     assert top_central.y == top_esq.y == 100
 
@@ -974,8 +974,8 @@ def test_14_confluencia_interativa_com_multiplas_saidas_ghost_preview_e_undo_red
     popover = widget.popover_confluencia_ativo
     assert popover is not None
     assert len(popover.botoes_opcoes) == 3
-    assert "Topo A" in popover.botoes_opcoes[0].text()
-    assert "Topo B" in popover.botoes_opcoes[1].text()
+    assert "Via Principal" in popover.botoes_opcoes[0].text()
+    assert "Variante Direita" in popover.botoes_opcoes[1].text()
     assert widget.item_ghost_preview_temp is not None
 
     # Navega para a 2ª opção (Topo B via "Variante Direita") e confirma com Enter
