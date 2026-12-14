@@ -6284,10 +6284,11 @@ def test_confluencia_direta_no_topo_final_sem_popover(qtbot):
     assert widget.popover_confluencia_ativo is None
     assert widget.modo_nova_rota is False
     assert len(mapa.pontos_de_interesse) == 2
+    # Sem desambiguação automática: nós finais preservam tipo original sem receber FIM_TOP 'A'
     for poi in mapa.pontos_de_interesse:
         no_fim = poi.linha.conteudo.nos[-1]
-        assert no_fim.tipo == croqui_pb2.NoTrajeto.TipoNo.FIM_TOP
-        assert no_fim.rotulo == "A"
+        assert no_fim.tipo == croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
+        assert no_fim.rotulo == ""
 
 
 def test_poi_escala_fonte_automaticamente_ao_criar_e_redimensionar(qtbot):
@@ -6948,3 +6949,369 @@ def test_snap_magnetico_em_pois_discretos_e_suspensao_com_alt(qapp, tmp_path):
     item_circ.setPos(156, 145)
     assert (item_circ.x(), item_circ.y()) == (156.0, 145.0)
     item_circ._arrastando_mouse = False
+
+
+def _criar_widget_editor_com_linha_real(qtbot, nos_config: list[dict], cor_linha: str = "#FFD600"):
+    from PySide6.QtGui import QUndoStack
+
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.widget_editor_mapas import WidgetEditorMapas
+
+    croqui = croqui_pb2.Croqui(uid="crq_nos_teste1")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "set_nos_teste1"
+    mapa = setor.mapas.add(largura_mapa=500, altura_mapa=500)
+
+    poi = mapa.pontos_de_interesse.add(uid="lin_nos_teste1", cor=cor_linha)
+    poi.linha.espessura = 3
+    for cfg in nos_config:
+        n = poi.linha.conteudo.nos.add(x=cfg["x"], y=cfg["y"], tipo=cfg.get("tipo", 0))
+        if cfg.get("rotulo"):
+            n.rotulo = cfg["rotulo"]
+        if cfg.get("raio"):
+            n.raio = cfg["raio"]
+        if cfg.get("tamanho_fonte"):
+            n.tamanho_fonte = cfg["tamanho_fonte"]
+        if cfg.get("cor"):
+            n.cor = cfg["cor"]
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    ctrl = MapasController(model, undo_stack)
+    widget = WidgetEditorMapas(mapas_controller=ctrl, croqui_model=model)
+    qtbot.addWidget(widget)
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
+    widget.set_mapa_atual(proxy_mapa)
+    return widget, mapa, undo_stack
+
+
+def test_alterar_circulo_identificador_para_invisivel_limpa_metadados_e_usa_raio_4px(qtbot):
+    """Mudar de Círculo Identificador para Invisível (PASSAGEM) limpa raio/rotulo/fonte/cor e encolhe para 4px."""
+    from aresta_api.proto.generated import croqui_pb2
+
+    widget, mapa, undo_stack = _criar_widget_editor_com_linha_real(
+        qtbot,
+        [
+            {
+                "x": 100,
+                "y": 300,
+                "tipo": croqui_pb2.NoTrajeto.TipoNo.CIRCULO_IDENTIFICADOR,
+                "rotulo": "9",
+                "raio": 28,
+                "tamanho_fonte": 22,
+                "cor": "#00E5FF",
+            },
+            {"x": 100, "y": 100, "tipo": croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA},
+        ],
+    )
+
+    item = widget.itens_poi[0]
+    assert item.alcas[0].obter_raio() == 28
+    assert item.alcas[0].rect().width() == 56
+
+    item.alterar_tipo_no(0, croqui_pb2.NoTrajeto.TipoNo.PASSAGEM)
+
+    no_pb = mapa.pontos_de_interesse[0].linha.conteudo.nos[0]
+    assert no_pb.tipo == croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
+    assert no_pb.raio == 0
+    assert no_pb.rotulo == ""
+    assert no_pb.tamanho_fonte == 0
+    assert not no_pb.HasField("cor")
+
+    alca_atual = widget.itens_poi[0].alcas[0]
+    assert alca_atual.obter_raio() == 4
+    assert alca_atual.rect().width() == 8
+
+    # Mesmo se existir raio residual no dicionário, PASSAGEM sempre usa raio fixo 4px
+    alca_atual.no_dict["raio"] = 30
+    assert alca_atual.obter_raio() == 4
+
+    # Undo restaura o círculo original completo
+    undo_stack.undo()
+    no_restaurado = mapa.pontos_de_interesse[0].linha.conteudo.nos[0]
+    assert no_restaurado.tipo == croqui_pb2.NoTrajeto.TipoNo.CIRCULO_IDENTIFICADOR
+    assert no_restaurado.raio == 28
+    assert no_restaurado.rotulo == "9"
+    assert no_restaurado.cor == "#00E5FF"
+
+
+def test_alterar_tipo_entre_familias_reseta_raio_e_nao_preenche_rotulo_com_uid(qtbot):
+    """Trocar entre famílias de marcadores reseta raio incompatível e não grava UID técnico como rótulo."""
+    from aresta_api.proto.generated import croqui_pb2
+
+    widget, mapa, _undo = _criar_widget_editor_com_linha_real(
+        qtbot,
+        [
+            {
+                "x": 100,
+                "y": 300,
+                "tipo": croqui_pb2.NoTrajeto.TipoNo.CIRCULO_IDENTIFICADOR,
+                "rotulo": "4",
+                "raio": 26,
+            },
+            {"x": 100, "y": 100, "tipo": croqui_pb2.NoTrajeto.TipoNo.PASSAGEM},
+        ],
+    )
+
+    # Círculo (raio 26) -> TOP_PARADA (família símbolo): deve resetar raio para padrão do símbolo (8px)
+    widget.itens_poi[0].alterar_tipo_no(0, croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA)
+    assert mapa.pontos_de_interesse[0].linha.conteudo.nos[0].raio == 0
+    assert widget.itens_poi[0].alcas[0].obter_raio() == 8
+
+    # PASSAGEM -> CIRCULO_IDENTIFICADOR: não deve colocar o UID técnico no rótulo
+    widget.itens_poi[0].alterar_tipo_no(1, croqui_pb2.NoTrajeto.TipoNo.CIRCULO_IDENTIFICADOR)
+    assert mapa.pontos_de_interesse[0].linha.conteudo.nos[1].rotulo == ""
+
+
+def test_slider_bulk_nos_linha_e_ctrl_drag_ignoram_nos_passagem(qtbot):
+    """Slider em lote Nós de Linha e Ctrl+arrastar não modificam nem gravam raio em nós PASSAGEM."""
+    from PySide6.QtCore import QPointF, Qt
+
+    from aresta_api.proto.generated import croqui_pb2
+
+    widget, mapa, _undo = _criar_widget_editor_com_linha_real(
+        qtbot,
+        [
+            {
+                "x": 100,
+                "y": 300,
+                "tipo": croqui_pb2.NoTrajeto.TipoNo.CIRCULO_IDENTIFICADOR,
+                "raio": 20,
+            },
+            {"x": 100, "y": 200, "tipo": croqui_pb2.NoTrajeto.TipoNo.PASSAGEM},
+            {"x": 100, "y": 100, "tipo": croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA, "raio": 8},
+        ],
+    )
+
+    widget.ao_pressionar_slider_bulk("nos_linha")
+    widget.slider_nos_linha.setValue(50)
+    widget.ao_soltar_slider_bulk("nos_linha")
+
+    nos = mapa.pontos_de_interesse[0].linha.conteudo.nos
+    assert nos[0].raio == 30
+    assert nos[1].raio == 0  # PASSAGEM permanece intacto
+    assert nos[2].raio == 12
+
+    # Ctrl + arrastar sobre nó PASSAGEM não inicia redimensionamento (usa evento Qt real)
+    from PySide6.QtWidgets import QGraphicsSceneMouseEvent
+
+    ev_ctrl = QGraphicsSceneMouseEvent(QGraphicsSceneMouseEvent.Type.GraphicsSceneMousePress)
+    ev_ctrl.setButton(Qt.MouseButton.LeftButton)
+    ev_ctrl.setModifiers(Qt.KeyboardModifier.ControlModifier)
+    ev_ctrl.setScenePos(QPointF(100, 200))
+
+    alca_passagem = widget.itens_poi[0].alcas[1]
+    alca_passagem.mousePressEvent(ev_ctrl)
+    assert alca_passagem.redimensionando_no is False
+
+
+def test_menu_contexto_e_tecla_delete_no_remove_no_ou_deleta_linha_inteira(qtbot):
+    """Com >2 nós remove o nó; com <=2 nós oferece e executa Deletar Linha Inteira com Undo/Redo."""
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtGui import QKeyEvent
+
+    from aresta_api.proto.generated import croqui_pb2
+
+    widget, mapa, undo_stack = _criar_widget_editor_com_linha_real(
+        qtbot,
+        [
+            {"x": 100, "y": 300, "tipo": croqui_pb2.NoTrajeto.TipoNo.CIRCULO_IDENTIFICADOR},
+            {"x": 100, "y": 200, "tipo": croqui_pb2.NoTrajeto.TipoNo.PASSAGEM},
+            {"x": 100, "y": 100, "tipo": croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA},
+        ],
+    )
+
+    class EventoContexto:
+        def screenPos(self):
+            return QPoint(50, 50)
+
+    def _capturar_acoes_menu(alca):
+        textos: list[str] = []
+        orig = alca._executar_menu
+
+        def _fake_exec(menu, _pos):
+            textos.extend([a.text() for a in menu.actions() if a.text()])
+            return None
+
+        alca._executar_menu = _fake_exec
+        try:
+            alca.contextMenuEvent(EventoContexto())
+        finally:
+            alca._executar_menu = orig
+        return textos
+
+    # 3 nós: menu oferece "Remover este Nó" (e não "Deletar Linha Inteira")
+    acoes_3 = _capturar_acoes_menu(widget.itens_poi[0].alcas[1])
+    assert "Remover este Nó" in acoes_3
+    assert "Deletar Linha Inteira" not in acoes_3
+
+    # Seleciona nó intermediário e pressiona Delete -> remove o nó (fica com 2 nós)
+    widget.itens_poi[0].alcas[1].setSelected(True)
+    ev_del = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_Delete, Qt.KeyboardModifier.NoModifier)
+    widget.visualizador.keyPressEvent(ev_del)
+    assert len(mapa.pontos_de_interesse) == 1
+    assert len(mapa.pontos_de_interesse[0].linha.conteudo.nos) == 2
+
+    # 2 nós: menu oferece "Deletar Linha Inteira" (e não "Remover este Nó")
+    acoes_2 = _capturar_acoes_menu(widget.itens_poi[0].alcas[0])
+    assert "Deletar Linha Inteira" in acoes_2
+    assert "Remover este Nó" not in acoes_2
+
+    # Aciona Deleção via tecla Delete com nó selecionado -> deleta a linha inteira
+    widget.itens_poi[0].alcas[0].setSelected(True)
+    widget.visualizador.keyPressEvent(ev_del)
+    assert len(mapa.pontos_de_interesse) == 0
+
+    # Undo restaura a linha inteira com 2 nós
+    undo_stack.undo()
+    assert len(mapa.pontos_de_interesse) == 1
+    assert len(mapa.pontos_de_interesse[0].linha.conteudo.nos) == 2
+
+    # Aciona diretamente a ação "Deletar Linha Inteira" do menu de contexto
+    alca_menu = widget.itens_poi[0].alcas[0]
+    orig_exec_del = alca_menu._executar_menu
+
+    def _disparar_deletar_linha(menu, _pos):
+        for acao in menu.actions():
+            if acao.text() == "Deletar Linha Inteira":
+                acao.trigger()
+                return acao
+        return None
+
+    alca_menu._executar_menu = _disparar_deletar_linha
+    try:
+        alca_menu.contextMenuEvent(EventoContexto())
+    finally:
+        alca_menu._executar_menu = orig_exec_del
+    assert len(mapa.pontos_de_interesse) == 0
+    undo_stack.undo()
+    assert len(mapa.pontos_de_interesse) == 1
+
+
+def test_cor_individual_no_heranca_linha_sem_fallback_e_padroes_crux_circulo(qtbot):
+    """Valida resolução estrita no.cor -> linha.cor, renderização de TOP_PARADA/CRUX/Círculo e menu Mudar Cor com Undo/Redo."""
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtGui import QColor, QImage, QPainter
+    from PySide6.QtWidgets import QStyleOptionGraphicsItem
+
+    from aresta_api.proto.generated import croqui_pb2
+
+    widget, mapa, undo_stack = _criar_widget_editor_com_linha_real(
+        qtbot,
+        [
+            {
+                "x": 100,
+                "y": 300,
+                "tipo": croqui_pb2.NoTrajeto.TipoNo.CIRCULO_IDENTIFICADOR,
+                "rotulo": "7",
+            },
+            {"x": 100, "y": 200, "tipo": croqui_pb2.NoTrajeto.TipoNo.CRUX},
+            {"x": 100, "y": 100, "tipo": croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA},
+        ],
+        cor_linha="#00E5FF",
+    )
+
+    alca_circ = widget.itens_poi[0].alcas[0]
+    alca_crux = widget.itens_poi[0].alcas[1]
+    alca_top = widget.itens_poi[0].alcas[2]
+
+    # Sem cor individual: herda estritamente linha.cor (#00E5FF) sem cair para #FFD600
+    assert alca_top.obter_cor_no() == ""
+    assert alca_top.obter_cor_efetiva() == QColor("#00E5FF")
+
+    def _pintar_alca(alca) -> QImage:
+        img = QImage(60, 60, QImage.Format.Format_ARGB32)
+        img.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(img)
+        painter.translate(30, 30)
+        alca.paint(painter, QStyleOptionGraphicsItem(), None)
+        painter.end()
+        return img
+
+    def _contem_cor_aproximada(img: QImage, alvo: QColor, tol: int = 25) -> bool:
+        for x in range(img.width()):
+            for y in range(img.height()):
+                c = img.pixelColor(x, y)
+                if (
+                    c.alpha() > 200
+                    and abs(c.red() - alvo.red()) <= tol
+                    and abs(c.green() - alvo.green()) <= tol
+                    and abs(c.blue() - alvo.blue()) <= tol
+                ):
+                    return True
+        return False
+
+    # TOP_PARADA [XX] herda a cor ciano da linha (#00E5FF) em vez do dourado fixo (#FFD700)
+    img_top_herdado = _pintar_alca(alca_top)
+    assert _contem_cor_aproximada(img_top_herdado, QColor("#00E5FF"))
+    assert not _contem_cor_aproximada(img_top_herdado, QColor(255, 215, 0))
+
+    # CRUX sem cor própria mantém vermelho padrão (#FF1744)
+    assert _contem_cor_aproximada(_pintar_alca(alca_crux), QColor("#FF1744"))
+
+    # Círculo identificador sem cor própria mantém fundo preto (#1A1A1A)
+    assert _contem_cor_aproximada(_pintar_alca(alca_circ), QColor("#1A1A1A"))
+
+    # Menu de contexto do nó visível possui submenu "Mudar Cor" com "Cor da Linha (Padrão)"
+    class EventoContexto:
+        def screenPos(self):
+            return QPoint(50, 50)
+
+    submenus_titulos: list[str] = []
+    acoes_cor: list[str] = []
+    orig_exec = alca_top._executar_menu
+
+    def _capturar_submenu_cor(menu, _pos):
+        for acao in menu.actions():
+            sub = acao.menu()
+            if sub is not None:
+                submenus_titulos.append(acao.text())
+                acoes_cor.extend([a.text() for a in sub.actions() if a.text()])
+        return None
+
+    alca_top._executar_menu = _capturar_submenu_cor
+    try:
+        alca_top.contextMenuEvent(EventoContexto())
+    finally:
+        alca_top._executar_menu = orig_exec
+
+    assert "Mudar Cor" in submenus_titulos
+    assert any("Cor da Linha (Padrão)" in t for t in acoes_cor)
+
+    # Define cor individual no TOP_PARADA via item_pai.definir_cor_no -> persiste no proto sem mudar linha.cor
+    widget.itens_poi[0].definir_cor_no(2, "#D500F9")
+    assert mapa.pontos_de_interesse[0].cor == "#00E5FF"
+    assert mapa.pontos_de_interesse[0].linha.conteudo.nos[2].cor == "#D500F9"
+    assert _contem_cor_aproximada(_pintar_alca(widget.itens_poi[0].alcas[2]), QColor("#D500F9"))
+
+    # Define cor customizada no CRUX e no Círculo Identificador -> sobrescreve padrão
+    widget.itens_poi[0].definir_cor_no(1, "#00E676")
+    assert _contem_cor_aproximada(_pintar_alca(widget.itens_poi[0].alcas[1]), QColor("#00E676"))
+    widget.itens_poi[0].definir_cor_no(0, "#FF6D00")
+    assert _contem_cor_aproximada(_pintar_alca(widget.itens_poi[0].alcas[0]), QColor("#FF6D00"))
+
+    # Restaura TOP_PARADA para "Cor da Linha (Padrão)" via callback do menu -> limpa no.cor
+    widget.itens_poi[0].alcas[2]._definir_cor("#00E676")
+    assert mapa.pontos_de_interesse[0].linha.conteudo.nos[2].cor == "#00E676"
+    widget.itens_poi[0].alcas[2]._definir_cor_padrao()
+    assert not mapa.pontos_de_interesse[0].linha.conteudo.nos[2].HasField("cor")
+    assert widget.itens_poi[0].alcas[2].obter_cor_efetiva() == QColor("#00E5FF")
+
+    # Cor personalizada via diálogo em AlcaNoTrajeto
+    alca_custom = widget.itens_poi[0].alcas[2]
+    orig_dialogo = alca_custom._obter_cor_dialogo
+    alca_custom._obter_cor_dialogo = lambda _cor_ini: QColor("#FF1744")
+    try:
+        alca_custom._solicitar_cor_personalizada()
+    finally:
+        alca_custom._obter_cor_dialogo = orig_dialogo
+    assert mapa.pontos_de_interesse[0].linha.conteudo.nos[2].cor == "#FF1744"
+
+    # Undo restaura sem cor (e segundo undo restaura "#00E676")
+    undo_stack.undo()
+    assert not mapa.pontos_de_interesse[0].linha.conteudo.nos[2].HasField("cor")
+    undo_stack.undo()
+    assert mapa.pontos_de_interesse[0].linha.conteudo.nos[2].cor == "#00E676"
+    assert widget.itens_poi[0].alcas[2].obter_cor_efetiva() == QColor("#00E676")

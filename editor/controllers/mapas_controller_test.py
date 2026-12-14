@@ -539,17 +539,20 @@ class MapasControllerTest(unittest.TestCase):
         self.assertEqual(len(self.mapa.referencias), 1)
         self.assertEqual(self.mapa.referencias[0].alvo_uid, setor.escaladas[0].uid)
 
-    def test_adicionar_rota_com_tracado_fatiamento_em_no_e_desambiguacao(self):
+    def test_adicionar_rota_com_tracado_fatiamento_em_no_preserva_finais(self):
         setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
-        # Rota 1
-        dados_1 = {"nome": "Via 1", "tipo": "boulder", "grau": "V4", "nova": True}
+        # Rota 1 com parada final TOP_PARADA configurada manualmente
+        dados_1 = {"nome": "Via 1", "tipo": "via_esportiva", "grau": "7a", "nova": True}
         pontos_1 = [(100.0, 500.0), (100.0, 300.0), (100.0, 100.0)]
         self.controller.adicionar_rota_com_tracado(
             self.msg_mapa_proxy, setor_proxy, dados_1, pontos_1
         )
+        self.controller.alterar_tipo_no(
+            self.msg_mapa_proxy, 0, 2, croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA
+        )
 
         # Rota 2 compartilha (100, 500) e (100, 300) e bifurca para (150, 100)
-        dados_2 = {"nome": "Via 2", "tipo": "boulder", "grau": "V6", "nova": True}
+        dados_2 = {"nome": "Via 2", "tipo": "via_esportiva", "grau": "7b", "nova": True}
         pontos_2 = [(100.0, 500.0), (100.0, 300.0), (150.0, 100.0)]
         self.controller.adicionar_rota_com_tracado(
             self.msg_mapa_proxy, setor_proxy, dados_2, pontos_2
@@ -557,7 +560,6 @@ class MapasControllerTest(unittest.TestCase):
 
         # Verifica fatiamento: a linha original foi fatiada em 2 e a variante é a 3ª linha
         self.assertEqual(len(self.mapa.pontos_de_interesse), 3)
-        # Referências
         refs = self._obter_mapa_referencias_por_nome()
         self.assertEqual(len(refs["Via 1"]), 2)
         self.assertEqual(len(refs["Via 2"]), 2)
@@ -568,13 +570,17 @@ class MapasControllerTest(unittest.TestCase):
         seg_comum = pois_por_id[refs["Via 1"][0]]
         self.assertEqual(seg_comum.linha.conteudo.nos[0].rotulo, "1, 2")
 
-        # Topos desambiguados
+        # Finais preservados sem desambiguação automática: Via 1 mantém TOP_PARADA e Via 2 fica PASSAGEM
         seg_fim_1 = pois_por_id[refs["Via 1"][1]]
         seg_fim_2 = pois_por_id[refs["Via 2"][1]]
-        self.assertEqual(seg_fim_1.linha.conteudo.nos[-1].tipo, croqui_pb2.NoTrajeto.TipoNo.FIM_TOP)
-        self.assertEqual(seg_fim_1.linha.conteudo.nos[-1].rotulo, "A")
-        self.assertEqual(seg_fim_2.linha.conteudo.nos[-1].tipo, croqui_pb2.NoTrajeto.TipoNo.FIM_TOP)
-        self.assertEqual(seg_fim_2.linha.conteudo.nos[-1].rotulo, "B")
+        self.assertEqual(
+            seg_fim_1.linha.conteudo.nos[-1].tipo, croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA
+        )
+        self.assertEqual(seg_fim_1.linha.conteudo.nos[-1].rotulo, "")
+        self.assertEqual(
+            seg_fim_2.linha.conteudo.nos[-1].tipo, croqui_pb2.NoTrajeto.TipoNo.PASSAGEM
+        )
+        self.assertEqual(seg_fim_2.linha.conteudo.nos[-1].rotulo, "")
 
         # Undo atômico
         self.undo_stack.undo()
@@ -582,7 +588,47 @@ class MapasControllerTest(unittest.TestCase):
         self.assertEqual(self.mapa.pontos_de_interesse[0].linha.conteudo.nos[0].rotulo, "1")
         self.assertEqual(
             self.mapa.pontos_de_interesse[0].linha.conteudo.nos[-1].tipo,
-            croqui_pb2.NoTrajeto.TipoNo.PASSAGEM,
+            croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA,
+        )
+
+    def test_adicionar_rota_nao_altera_finais_de_outras_linhas_do_mapa(self):
+        setor_proxy = self.model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
+        # Cria duas rotas pré-existentes com símbolos finais explícitos (TOP_PARADA e SETA_DIRECIONAL)
+        self.controller.adicionar_rota_com_tracado(
+            self.msg_mapa_proxy,
+            setor_proxy,
+            {"nome": "Via Esportiva 1", "tipo": "via_esportiva", "nova": True},
+            [(50.0, 500.0), (50.0, 100.0)],
+        )
+        self.controller.alterar_tipo_no(
+            self.msg_mapa_proxy, 0, 1, croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA
+        )
+        self.controller.adicionar_rota_com_tracado(
+            self.msg_mapa_proxy,
+            setor_proxy,
+            {"nome": "Via Esportiva 2", "tipo": "via_esportiva", "nova": True},
+            [(150.0, 500.0), (150.0, 100.0)],
+        )
+        self.controller.alterar_tipo_no(
+            self.msg_mapa_proxy, 1, 1, croqui_pb2.NoTrajeto.TipoNo.SETA_DIRECIONAL
+        )
+
+        # Adiciona terceira rota completamente independente
+        self.controller.adicionar_rota_com_tracado(
+            self.msg_mapa_proxy,
+            setor_proxy,
+            {"nome": "Via Nova 3", "tipo": "via_esportiva", "nova": True},
+            [(250.0, 500.0), (250.0, 100.0)],
+        )
+
+        # As linhas pré-existentes não podem ter seus nós finais modificados
+        self.assertEqual(
+            self.mapa.pontos_de_interesse[0].linha.conteudo.nos[-1].tipo,
+            croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA,
+        )
+        self.assertEqual(
+            self.mapa.pontos_de_interesse[1].linha.conteudo.nos[-1].tipo,
+            croqui_pb2.NoTrajeto.TipoNo.SETA_DIRECIONAL,
         )
 
     def test_adicionar_rota_com_tracado_fatiamento_no_meio_da_curva(self):
@@ -1122,6 +1168,9 @@ class MapasControllerTest(unittest.TestCase):
             {"nome": "Via Direita", "tipo": "boulder", "nova": True},
             [(100.0, 500.0), (100.0, 100.0)],
         )
+        self.controller.alterar_tipo_no(
+            self.msg_mapa_proxy, 0, 1, croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA
+        )
         uid_base = self.mapa.pontos_de_interesse[0].uid
 
         snap_topo = ResultadoSnap(
@@ -1140,11 +1189,16 @@ class MapasControllerTest(unittest.TestCase):
         )
 
         self.assertEqual(len(self.mapa.pontos_de_interesse), 2)
-        # Ambas terminam em (100, 100) e recebem o topo compartilhado 'A'
-        for poi in self.mapa.pontos_de_interesse:
-            no_fim = poi.linha.conteudo.nos[-1]
-            self.assertEqual(no_fim.tipo, croqui_pb2.NoTrajeto.TipoNo.FIM_TOP)
-            self.assertEqual(no_fim.rotulo, "A")
+        # A linha base preserva seu TOP_PARADA original sem ser sobrescrita por FIM_TOP 'A'
+        self.assertEqual(
+            self.mapa.pontos_de_interesse[0].linha.conteudo.nos[-1].tipo,
+            croqui_pb2.NoTrajeto.TipoNo.TOP_PARADA,
+        )
+        self.assertEqual(self.mapa.pontos_de_interesse[0].linha.conteudo.nos[-1].rotulo, "")
+        self.assertEqual(
+            self.mapa.pontos_de_interesse[1].linha.conteudo.nos[-1].tipo,
+            croqui_pb2.NoTrajeto.TipoNo.PASSAGEM,
+        )
 
     def test_confluir_rota_em_tracado_linha_alvo_inexistente_dispara_erro(self):
         """[TDD] Passar snap apontando para linha inexistente dispara ValueError."""

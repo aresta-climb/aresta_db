@@ -1705,6 +1705,76 @@ def test_precompilar_linhas_mapas_seta_direcional():
     assert marcador_recuperado.angulo_graus_x100 == marcador_seta["angulo_graus_x100"]
 
 
+def test_precompilar_linhas_mapas_recursivo_propaga_cor_individual_no():
+    """Valida que precompilar_linhas_mapas_recursivo propaga cor de NoTrajeto para MarcadorCompilado."""
+    from google.protobuf import json_format
+
+    from aresta_api.proto.generated import croqui_pb2
+
+    croqui_data = {
+        "id": "teste_croqui_cor_no",
+        "nome": "Croqui Cor No",
+        "setores_ou_grupos": [
+            {
+                "setor": {
+                    "conteudo": {
+                        "nome": "Setor 1",
+                        "mapas": [
+                            {
+                                "pontos_de_interesse": [
+                                    {
+                                        "uid": "lin_cor_123456",
+                                        "cor": "#FFD600",
+                                        "linha": {
+                                            "conteudo": {
+                                                "nos": [
+                                                    {
+                                                        "x": 10,
+                                                        "y": 100,
+                                                        "tipo": "CIRCULO_IDENTIFICADOR",
+                                                        "rotulo": "1",
+                                                    },
+                                                    {
+                                                        "x": 10,
+                                                        "y": 10,
+                                                        "tipo": "TOP_PARADA",
+                                                        "cor": "#00E5FF",
+                                                    },
+                                                ]
+                                            }
+                                        },
+                                    }
+                                ]
+                            }
+                        ],
+                    }
+                }
+            }
+        ],
+    }
+
+    precompilar_linhas_mapas_recursivo(croqui_data)
+
+    marcadores = croqui_data["setores_ou_grupos"][0]["setor"]["conteudo"]["mapas"][0][
+        "pontos_de_interesse"
+    ][0]["linha"]["compilado"]["marcadores"]
+    assert len(marcadores) == 2
+    assert "cor" not in marcadores[0]
+    assert marcadores[1]["cor"] == "#00E5FF"
+
+    msg = croqui_pb2.Croqui()
+    json_format.ParseDict(croqui_data, msg, ignore_unknown_fields=False)
+    m0, m1 = (
+        msg.setores_ou_grupos[0]
+        .setor.conteudo.mapas[0]
+        .pontos_de_interesse[0]
+        .linha.compilado.marcadores
+    )
+    assert not m0.HasField("cor")
+    assert m1.HasField("cor")
+    assert m1.cor == "#00E5FF"
+
+
 def test_expandir_arquivo_generico_grupo_com_lista_setores_vazia(tmp_path):
     arquivo_grupo = tmp_path / "grupo_boulders.md"
     arquivo_grupo.write_text(

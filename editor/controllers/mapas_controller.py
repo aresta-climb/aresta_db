@@ -614,21 +614,6 @@ class MapasController:
 
         return rotulo_inicio, alvo_uid
 
-    def _aplicar_desambiguacao_topos(self, msg_mapa_proxy: Any) -> None:
-        """Executa `desambiguar_topos` sobre as linhas do mapa e aplica diferenças via comando Undo."""
-        from editor.core.topologia_trajeto import desambiguar_topos
-        from editor.models.readonly_proxy import _copia_segura
-
-        linhas_atuais = [p for p in msg_mapa_proxy.pontos_de_interesse if p.HasField("linha")]
-        refs_atuais = list(msg_mapa_proxy.referencias)
-        linhas_copia = [_copia_segura(l) for l in linhas_atuais]
-        desambiguar_topos(linhas_copia, refs_atuais)
-
-        for l_original, l_modificada in zip(linhas_atuais, linhas_copia):
-            if l_original != l_modificada:
-                idx_real = list(msg_mapa_proxy.pontos_de_interesse).index(l_original)
-                self.mover_poi(msg_mapa_proxy, idx_real, l_original, l_modificada)
-
     def adicionar_rota_com_tracado(
         self,
         msg_mapa_proxy: Any,
@@ -938,9 +923,6 @@ class MapasController:
                 )
                 self.adicionar_referencia(msg_mapa_proxy, nova_ref)
 
-            # 5. Desambiguação de topos sob demanda
-            self._aplicar_desambiguacao_topos(msg_mapa_proxy)
-
         finally:
             self.finalizar_grupo_undo()
 
@@ -960,8 +942,8 @@ class MapasController:
           referências existentes;
         - Caso contrário (`requer_fatiamento=False` ou `opcao is None`), reaproveita a
           junção ou topo final existente sem refatiar;
-        - Cria o segmento inicial exclusivo da nova rota, vincula sua `Referencia` e
-          executa `desambiguar_topos`, agrupando tudo em uma única macro de Undo.
+        - Cria o segmento inicial exclusivo da nova rota e vincula sua `Referencia`,
+          agrupando tudo em uma única macro de Undo.
         """
         import math
 
@@ -1069,8 +1051,6 @@ class MapasController:
                 pontos_uids=[id_nova_linha, *uids_compartilhados],
             )
             self.adicionar_referencia(msg_mapa_proxy, nova_ref)
-
-            self._aplicar_desambiguacao_topos(msg_mapa_proxy)
         finally:
             self.finalizar_grupo_undo()
 
