@@ -370,7 +370,7 @@ arquivos:
 - caminho_relativo: br_mg_arcos_rastro/compilado.yaml
   checksum_sha256: 5240787a231505ab872eb85069567b9fcf582d692407a25d7b4c09c8c0a32ddd
 - caminho_relativo: br_mg_betim_pedreira_dr_gravata/compilado.binarypb
-  checksum_sha256: 638a3b8dd2224f4464c44ac7fe143e210fc9151446aaf74d2e25c2e7a57e1c30
+  checksum_sha256: c959630cb024c73baa1f6742c762ef0f2774a7cb93cf573c6585a14e4ea36d7b
 - caminho_relativo: thumbnails/br_mg_betim_pedreira_dr_gravata.webp
   checksum_sha256: 4e80464b26764e6d96408614ce015d40358956c95eedf4fa73e906bfcb258ebe
 - caminho_relativo: br_mg_betim_pedreira_dr_gravata/imagens/capa_pedreira_gravata_gigante.webp
@@ -394,7 +394,7 @@ arquivos:
 - caminho_relativo: br_mg_betim_pedreira_dr_gravata/imagens/thumbnail.webp
   checksum_sha256: 8a3e945c9a8f54736ddfd7128453bedb362cfdb978c9d48f418c08ef9281e247
 - caminho_relativo: br_mg_betim_pedreira_dr_gravata/compilado.yaml
-  checksum_sha256: 21445b093602ef1fde91eac3d612554b913349e82c4dd62fa50f7f743d7e800a
+  checksum_sha256: eac8edaa3a9ef74c67fd9d384bf1990db2a26094761dcaafbe2f25f5a34050bc
 - caminho_relativo: br_mg_caete_monte_alvao/compilado.binarypb
   checksum_sha256: c22c8bc7c1fee3ea6c710eaa9393842992dc4c3cf85eec4d320608eb9ed8a500
 - caminho_relativo: thumbnails/br_mg_caete_monte_alvao.webp
@@ -2246,8 +2246,8 @@ arquivos:
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.yaml
   checksum_sha256: fb366681f682666f8b76f8c24f02e19d11c7ca5044e481340aa25ad69941d0a1
 - caminho_relativo: indice.binarypb
-  checksum_sha256: a2a87603729cd9ac689ed47acfac967bd80e8ac5164dd4ea875d06bed9857d2e
+  checksum_sha256: ad137e2e1d551a1b5c7aa49ec89e34b4618f50debb4cd0c953e577d5600bd586
 - caminho_relativo: indice.yaml
-  checksum_sha256: 3453d2c070a8ac63d58e24128d6b2c84dc5ebdff169002e52754666e88794033
+  checksum_sha256: 5914b1108555ef77f60556bf0d7b4f98b6593467cec5b2ea8dc2fda00739f411
 - caminho_relativo: catalogo.db
-  checksum_sha256: 07ee1847f2db1c2184cfdaacbfc7e29c1982be7c1039f7db12514ba4ddb36339
+  checksum_sha256: 5f95ddcd9179a2c98911ea54ad2771ea3e26f9c58e323cfd6d025e09ece30e83
