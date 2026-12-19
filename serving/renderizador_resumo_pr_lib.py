@@ -26,6 +26,7 @@ from serving.diff_croqui_pr_lib import (
     DiffImagem,
     DiffMapa,
     DiffPontoMapa,
+    MarcadorLinhaVisual,
     PontoMapaVisual,
     ResumoDiffPullRequest,
 )
@@ -54,14 +55,113 @@ def gerar_qr_code_svg(url: str) -> str:
     )
 
 
+def _renderizar_marcador_linha_svg(marcador: MarcadorLinhaVisual, cor: str) -> str:
+    """
+    Renderiza um marcador compilado de `LinhaTrajeto` em SVG mantendo paridade visual
+    com o renderizador do aplicativo (`mapa_interativo.dart`) e preservando a cor da
+    camada de diff (adicionado, removido, modificado ou inalterado).
+    """
+    if marcador.tipo in ("CIRCULO_IDENTIFICADOR", "INICIO_AGACHADO", "FIM_TOP"):
+        raio = marcador.raio if marcador.raio > 0 else 19
+        circulo = (
+            f'<circle cx="{marcador.x}" cy="{marcador.y}" r="{raio}" '
+            f'fill="#1A1A1A" stroke="{cor}" stroke-width="2.5"/>'
+        )
+        if not marcador.rotulo:
+            return circulo
+        rotulo_esc = html.escape(marcador.rotulo)
+        if marcador.tamanho_fonte > 0:
+            tamanho_fonte = marcador.tamanho_fonte
+        else:
+            fator = (
+                1.50 if len(marcador.rotulo) <= 1 else (1.30 if len(marcador.rotulo) == 2 else 1.15)
+            )
+            tamanho_fonte = max(9, round(raio * fator))
+        texto = (
+            f'<text x="{marcador.x}" y="{marcador.y}" fill="#ffffff" '
+            f'font-size="{tamanho_fonte}" font-weight="bold" '
+            f'text-anchor="middle" dominant-baseline="central">{rotulo_esc}</text>'
+        )
+        return circulo + texto
+
+    if marcador.tipo == "SETA_DIRECIONAL":
+        raio = marcador.raio if marcador.raio > 0 else 12
+        fator = raio / 12.0
+        angulo_graus = marcador.angulo_graus_x100 / 100.0
+        d_seta = (
+            f"M {8.0 * fator:.1f} 0 "
+            f"L {-6.0 * fator:.1f} {-6.0 * fator:.1f} "
+            f"L {-3.0 * fator:.1f} 0 "
+            f"L {-6.0 * fator:.1f} {6.0 * fator:.1f} Z"
+        )
+        return (
+            f'<path d="{d_seta}" fill="{cor}" stroke="#000000" '
+            f'stroke-width="{max(1.0, 1.8 * fator):.1f}" stroke-linejoin="round" '
+            f'transform="translate({marcador.x} {marcador.y}) rotate({angulo_graus:.2f})"/>'
+        )
+
+    if marcador.tipo == "PROTECAO_FIXA":
+        d = 5
+        return (
+            f'<line x1="{marcador.x - d}" y1="{marcador.y - d}" '
+            f'x2="{marcador.x + d}" y2="{marcador.y + d}" '
+            f'stroke="{cor}" stroke-width="2.5" stroke-linecap="round"/>'
+            f'<line x1="{marcador.x - d}" y1="{marcador.y + d}" '
+            f'x2="{marcador.x + d}" y2="{marcador.y - d}" '
+            f'stroke="{cor}" stroke-width="2.5" stroke-linecap="round"/>'
+        )
+
+    if marcador.tipo in ("PARADA_INTERMEDIARIA", "TOP_PARADA"):
+        d = 4
+        cx1 = marcador.x - 5
+        cx2 = marcador.x + 5
+        return (
+            f'<line x1="{cx1 - d}" y1="{marcador.y - d}" x2="{cx1 + d}" y2="{marcador.y + d}" '
+            f'stroke="{cor}" stroke-width="2.5" stroke-linecap="round"/>'
+            f'<line x1="{cx1 - d}" y1="{marcador.y + d}" x2="{cx1 + d}" y2="{marcador.y - d}" '
+            f'stroke="{cor}" stroke-width="2.5" stroke-linecap="round"/>'
+            f'<line x1="{cx2 - d}" y1="{marcador.y - d}" x2="{cx2 + d}" y2="{marcador.y + d}" '
+            f'stroke="{cor}" stroke-width="2.5" stroke-linecap="round"/>'
+            f'<line x1="{cx2 - d}" y1="{marcador.y + d}" x2="{cx2 + d}" y2="{marcador.y - d}" '
+            f'stroke="{cor}" stroke-width="2.5" stroke-linecap="round"/>'
+        )
+
+    if marcador.tipo == "CRUX":
+        cd = 6
+        pts = (
+            f"{marcador.x},{marcador.y - cd} "
+            f"{marcador.x + cd},{marcador.y} "
+            f"{marcador.x},{marcador.y + cd} "
+            f"{marcador.x - cd},{marcador.y}"
+        )
+        return f'<polygon points="{pts}" fill="#FF1744" stroke="{cor}" stroke-width="1.5"/>'
+
+    return ""
+
+
 def _renderizar_geometria_svg(ponto: PontoMapaVisual, cor: str, classe_camada: str) -> str:
     rotulo_esc = html.escape(ponto.rotulo)
     if ponto.tipo_geometria == "linha":
         d_esc = html.escape(ponto.caminho_svg_linha)
+        espessura = ponto.espessura_linha if ponto.espessura_linha > 0 else 4
+        if ponto.estilo_linha == "SOLIDO":
+            attr_traco = ""
+        elif ponto.estilo_linha == "PONTILHADO":
+            attr_traco = ' stroke-dasharray="2,6"'
+        else:
+            attr_traco = ' stroke-dasharray="8,5"'
+        marcadores_svg = "".join(
+            _renderizar_marcador_linha_svg(m, cor) for m in ponto.marcadores_linha
+        )
         return (
             f'<g class="{classe_camada}">'
-            f'<path d="{d_esc}" fill="none" stroke="{cor}" stroke-width="4" '
-            f'stroke-dasharray="8,5" stroke-linecap="round"/>'
+            f'<path d="{d_esc}" fill="none" stroke="rgba(0,0,0,0.45)" '
+            f'stroke-width="{espessura + 2}"{attr_traco} '
+            f'stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{d_esc}" fill="none" stroke="{cor}" '
+            f'stroke-width="{espessura}"{attr_traco} '
+            f'stroke-linecap="round" stroke-linejoin="round"/>'
+            f"{marcadores_svg}"
             f"</g>"
         )
     if ponto.tipo_geometria == "poligono":
