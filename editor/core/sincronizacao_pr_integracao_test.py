@@ -109,7 +109,7 @@ class TestIntegracaoSincronizacaoPR:
         controller_pub.croqui_data = dados_croqui
 
         with (
-            patch("editor.controllers.publish_controller.QMessageBox") as mock_mb,
+            patch("editor.views.dialogos_mensagem.QMessageBox") as mock_mb,
             patch.object(controller_pub, "_prosseguir_publicacao") as mock_prosseguir,
         ):
             mock_mb.StandardButton = QMessageBox.StandardButton

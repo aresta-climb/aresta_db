@@ -28,8 +28,10 @@ def garantir_suporte_heif() -> bool:
         if callable(abridor_heif):
             abridor_heif()
             return True
-    except Exception:  # pragma: no cover
-        pass
+    except Exception as exc:  # pragma: no cover
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("processamento_imagem").warning("Suporte HEIF indisponível: %s", exc)
     return False
 
 
@@ -151,7 +153,10 @@ def obter_metadados_imagem(
             str_tamanho = f"{tamanho_bytes / (1024 * 1024):.2f} MB"
 
         return w, h, tamanho_bytes, str_tamanho
-    except Exception:
+    except Exception as exc:
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("processamento_imagem").warning("Falha ao ler metadados de imagem: %s", exc)
         return 0, 0, 0, "0 KB"
     finally:
         if img_stream is not None and hasattr(img_stream, "close"):

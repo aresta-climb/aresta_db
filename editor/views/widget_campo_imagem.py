@@ -24,8 +24,11 @@ from editor.core.processamento_imagem_campo import (
     AREA_MAXIMA_PADRAO,
     obter_metadados_imagem,
 )
+from editor.core.registro_log import obter_logger
 from editor.models.croqui_model import CroquiModel
 from editor.views.dialogos.dialogo_adicionar_mapa import DialogoAdicionarMapa
+
+logger = obter_logger("views.campo_imagem")
 
 
 class WidgetCampoImagem(QWidget):
@@ -145,6 +148,10 @@ class WidgetCampoImagem(QWidget):
                 )
                 self.rotulo_preview.setPixmap(pixmap_redimensionado)
             else:
+                logger.error(
+                    "Falha ao decodificar bytes de imagem em WidgetCampoImagem: %s",
+                    self._caminho_atual,
+                )
                 self.rotulo_preview.setText("Erro Img")
 
             w, h, _, tam_fmt = obter_metadados_imagem(bytes_img)
@@ -154,6 +161,10 @@ class WidgetCampoImagem(QWidget):
             self.btn_remover.setEnabled(True)
             self.btn_abrir_editor.setEnabled(True)
         else:
+            logger.warning(
+                "Imagem referenciada ausente em WidgetCampoImagem: %s",
+                self._caminho_atual,
+            )
             self.rotulo_preview.setText("Ausente")
             nome_arquivo = Path(self._caminho_atual).name
             self.rotulo_status.setText(f"{nome_arquivo} (Não encontrada)")

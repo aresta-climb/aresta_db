@@ -2557,3 +2557,40 @@ def test_deserializar_comando_suporta_mensagens_curadoria_beta_pb2() -> None:
     assert len(esc.betas) == 0
     assert len(cur_esc.betas_nao_revisados) == 1
     assert cur_esc.betas_nao_revisados[0].midia.url == "https://www.youtube.com/watch?v=beta123"
+
+
+def test_cmd_remover_repeated_remove_imagem_orfa_do_disco_e_restaura_no_undo_pos_salvamento(
+    tmp_path,
+) -> None:
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    arq_mapa = pasta_img / "mapa_no_disco.webp"
+    arq_mapa.write_bytes(b"bytes_disco_reversivel")
+
+    croqui = Croqui(nome="Croqui Disco")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "set_disco_01"
+    setor.mapas.add(caminho_imagem_mapa="imagens/mapa_no_disco.webp")
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+
+    cmd_rem = CmdRemoverRepeated(model, setor, "mapas", 0, setor.mapas[0])
+    assert cmd_rem.imagens_removidas_ram == {
+        "imagens/mapa_no_disco.webp": b"bytes_disco_reversivel"
+    }
+
+    cmd_rem.redo()
+    assert len(setor.mapas) == 0
+    assert model.obter_bytes_imagem("imagens/mapa_no_disco.webp") is None
+    assert "imagens/mapa_no_disco.webp" in model.obter_imagens_removidas()
+
+    model.extrair_arquivos_e_serializar(tmp_path)
+    assert not arq_mapa.exists()
+
+    cmd_rem.undo()
+    assert len(setor.mapas) == 1
+    assert model.obter_bytes_imagem("imagens/mapa_no_disco.webp") == b"bytes_disco_reversivel"
+
+    model.extrair_arquivos_e_serializar(tmp_path)
+    assert arq_mapa.read_bytes() == b"bytes_disco_reversivel"

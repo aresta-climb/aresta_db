@@ -61,6 +61,10 @@ from editor.core.geometrias_poi import (
     calcular_cor_texto_contraste,
     calcular_tamanho_fonte_poi,
 )
+from editor.core.registro_log import obter_logger
+from editor.core.telemetria import reportar_erro
+
+logger = obter_logger("views.editor_mapas")
 
 shiboken6: Any
 try:
@@ -101,7 +105,7 @@ def registrar_movimento_final(item: Any, estado_inicial: dict[str, Any] | None) 
                         )
                         return
                     except Exception as e:
-                        print(f"Erro ao registrar movimento do POI: {e}")
+                        reportar_erro(e, etapa="editor.mapas.mover_poi")
     item.marcar_alterado()
 
 
@@ -2931,6 +2935,9 @@ class WidgetEditorMapas(QWidget):
         else:
             self._model_imagem_conectado = None
         self._model_repeated_conectado = None
+        self._model_lista_conectado: Any | None = None
+        self._caminho_imagem_renderizado: str = ""
+        self._dimensoes_imagem_renderizadas: tuple[int, int] = (0, 0)
 
         if self.croqui_model:
             self._conectar_model_repeated(self.croqui_model)
@@ -3324,8 +3331,8 @@ class WidgetEditorMapas(QWidget):
                 cast(Any, self._model_repeated_conectado).repeated_removido.disconnect(
                     self._on_repeated_removido
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Falha ao desconectar sinais repeated do CroquiModel: %s", exc)
         if hasattr(model, "repeated_item_alterado"):
             cast(Any, model).repeated_item_alterado.connect(self._on_repeated_item_alterado)
         if hasattr(model, "repeated_adicionado"):
@@ -3345,7 +3352,8 @@ class WidgetEditorMapas(QWidget):
             return True
         try:
             croqui_root = model.obter_croqui_readonly()
-        except Exception:
+        except Exception as exc:
+            logger.warning("Falha ao consultar croqui readonly em _mapa_ativo_valido: %s", exc)
             return True
         from editor.models.readonly_proxy import ReadOnlyProxy
 
@@ -3380,7 +3388,8 @@ class WidgetEditorMapas(QWidget):
                 if cena_item is not None and cena_item != cena_esperada:
                     return False
             return True
-        except Exception:
+        except Exception as exc:
+            logger.warning("Falha ao validar item gráfico na cena do mapa: %s", exc)
             return False
 
     def _remover_item_seguro(self, item: Any, cena: Any | None = None) -> None:
@@ -3399,8 +3408,8 @@ class WidgetEditorMapas(QWidget):
             if target_cena is not None:
                 if hasattr(item, "scene") and item.scene() == target_cena:
                     target_cena.removeItem(item)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Falha ao remover item gráfico da cena do mapa: %s", exc)
 
     def cancelar_modos_interativos(self) -> None:
         """Encerra com segurança quaisquer modos temporários ou interativos ativos."""
@@ -3427,6 +3436,8 @@ class WidgetEditorMapas(QWidget):
         self.item_hover_camera_overlay = None
         self.item_camera_overlay = None
         self.msg_mapa_proxy = None
+        self._caminho_imagem_renderizado = ""
+        self._dimensoes_imagem_renderizadas = (0, 0)
         self.sg_idx = -1
         self.mapa_idx = -1
         self.s_idx = -1
@@ -3456,26 +3467,86 @@ class WidgetEditorMapas(QWidget):
             return
 
         self._conectar_model_repeated(model)
-        if hasattr(model, "dado_alterado"):
-            try:
-                model.dado_alterado.connect(self._atualizar_lista_mapas)
-            except Exception:
-                pass
-        if hasattr(model, "repeated_adicionado"):
-            try:
-                model.repeated_adicionado.connect(self._atualizar_lista_mapas)
-            except Exception:
-                pass
-        if hasattr(model, "repeated_removido"):
-            try:
-                model.repeated_removido.connect(self._atualizar_lista_mapas)
-            except Exception:
-                pass
+        if self._model_imagem_conectado is not model:
+            if self._model_imagem_conectado is not None and hasattr(
+                self._model_imagem_conectado, "imagem_alterada"
+            ):
+                try:
+                    self._model_imagem_conectado.imagem_alterada.disconnect(
+                        self._on_imagem_alterada
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "Falha ao desconectar imagem_alterada no WidgetEditorMapas: %s", exc
+                    )
+            if hasattr(model, "imagem_alterada"):
+                model.imagem_alterada.connect(self._on_imagem_alterada)
+                self._model_imagem_conectado = model
+
+        if self._model_lista_conectado is not model:
+            antigo = self._model_lista_conectado
+            if antigo is not None:
+                for nome_sinal, slot in (
+                    ("dado_alterado", self._atualizar_lista_mapas),
+                    ("repeated_adicionado", self._atualizar_lista_mapas),
+                    ("repeated_removido", self._atualizar_lista_mapas),
+                    ("croqui_salvo", self._on_croqui_salvo),
+                ):
+                    if hasattr(antigo, nome_sinal):
+                        try:
+                            getattr(antigo, nome_sinal).disconnect(slot)
+                        except Exception as exc:
+                            logger.warning(
+                                "Falha ao desconectar %s no WidgetEditorMapas: %s",
+                                nome_sinal,
+                                exc,
+                            )
+            for nome_sinal, slot in (
+                ("dado_alterado", self._atualizar_lista_mapas),
+                ("repeated_adicionado", self._atualizar_lista_mapas),
+                ("repeated_removido", self._atualizar_lista_mapas),
+                ("croqui_salvo", self._on_croqui_salvo),
+            ):
+                if hasattr(model, nome_sinal):
+                    try:
+                        getattr(model, nome_sinal).connect(slot)
+                    except Exception as exc:
+                        logger.warning(
+                            "Falha ao conectar %s no WidgetEditorMapas: %s",
+                            nome_sinal,
+                            exc,
+                        )
+            self._model_lista_conectado = model
 
         self._atualizar_lista_mapas()
 
+    def _ressincronizar_mapa_ativo_se_alterado(self) -> None:
+        """Re-renderiza automaticamente o mapa ativo caso caminho ou dimensões tenham mudado."""
+        if self.msg_mapa_proxy is None or not self._mapa_ativo_valido():
+            return
+        caminho_atual = str(getattr(self.msg_mapa_proxy, "caminho_imagem_mapa", "") or "").replace(
+            "\\", "/"
+        )
+        dims_atuais = (
+            int(getattr(self.msg_mapa_proxy, "largura_mapa", 0) or 0),
+            int(getattr(self.msg_mapa_proxy, "altura_mapa", 0) or 0),
+        )
+        mudou_caminho = caminho_atual != self._caminho_imagem_renderizado
+        mudou_dims = dims_atuais != (0, 0) and dims_atuais != self._dimensoes_imagem_renderizadas
+        if mudou_caminho or mudou_dims:
+            self.carregar_mapa(self.msg_mapa_proxy, reset_zoom=mudou_caminho or mudou_dims)
+
+    def _on_croqui_salvo(self) -> None:
+        """Ressincroniza lista e cena do mapa ativo após salvamento (UI ou MCP)."""
+        self._atualizar_lista_mapas()
+        if self.msg_mapa_proxy is not None and self._mapa_ativo_valido():
+            self.carregar_mapa(self.msg_mapa_proxy, reset_zoom=False)
+
     def _atualizar_lista_mapas(self, *args: Any) -> None:
         """Reconstrói a lista lendo do CroquiModel."""
+        if len(args) >= 2 and args[1] in ("largura_mapa", "altura_mapa"):
+            self._ressincronizar_mapa_ativo_se_alterado()
+            return
         campos_em_escopo = (
             "caminho_imagem_mapa",
             "mapas",
@@ -3595,9 +3666,13 @@ class WidgetEditorMapas(QWidget):
             )
             self.list_widget.blockSignals(False)
 
-        # Se havia mapa ativo mas ele não é mais válido na árvore ativa, descarrega
-        if self.msg_mapa_proxy is not None and not self._mapa_ativo_valido():
-            self.descarregar_mapa()
+        # Se havia mapa ativo mas ele não é mais válido na árvore ativa, descarrega;
+        # caso contrário, re-renderiza automaticamente se imagem ou dimensões mudaram.
+        if self.msg_mapa_proxy is not None:
+            if not self._mapa_ativo_valido():
+                self.descarregar_mapa()
+            else:
+                self._ressincronizar_mapa_ativo_se_alterado()
 
     def _on_mapa_selecionado(self) -> None:
         item = self.list_widget.currentItem()
@@ -3864,6 +3939,11 @@ class WidgetEditorMapas(QWidget):
 
         img_bytes = None
         caminho_rel = getattr(self.msg_mapa_proxy, "caminho_imagem_mapa", None)
+        self._caminho_imagem_renderizado = str(caminho_rel or "").replace("\\", "/")
+        self._dimensoes_imagem_renderizadas = (
+            int(getattr(self.msg_mapa_proxy, "largura_mapa", 0) or 0),
+            int(getattr(self.msg_mapa_proxy, "altura_mapa", 0) or 0),
+        )
         if self.croqui_model and caminho_rel:
             img_bytes = self.croqui_model.obter_bytes_imagem(caminho_rel)
 
@@ -3872,6 +3952,11 @@ class WidgetEditorMapas(QWidget):
             if pixmap.loadFromData(img_bytes):
                 item_img = cena.addPixmap(pixmap)
                 item_img.setZValue(-100)
+            else:
+                logger.error(
+                    "Falha ao decodificar bytes em memória da imagem do mapa '%s'",
+                    caminho_rel,
+                )
         else:
             img_path = None
             if self.mapas_controller:
@@ -3886,8 +3971,19 @@ class WidgetEditorMapas(QWidget):
 
             if img_path and Path(img_path).exists():
                 pixmap = QPixmap(str(img_path))
-                item_img = cena.addPixmap(pixmap)
-                item_img.setZValue(-100)
+                if not pixmap.isNull():
+                    item_img = cena.addPixmap(pixmap)
+                    item_img.setZValue(-100)
+                else:
+                    logger.error(
+                        "Falha ao decodificar arquivo de imagem do mapa '%s'",
+                        caminho_rel or img_path,
+                    )
+            elif caminho_rel:
+                logger.warning(
+                    "Imagem do mapa '%s' não encontrada em memória nem em disco",
+                    caminho_rel,
+                )
 
         for i, poi in enumerate(self.msg_mapa_proxy.pontos_de_interesse):
             self._adicionar_item_cena(poi, i, cena)

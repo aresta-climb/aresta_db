@@ -121,7 +121,10 @@ class TarefaInicializacao(QThread):
                 try:
                     self.cliente_auth.obter_usuario_atual(sessao.jwt_supabase)
                     self.sessao_usuario = sessao
-                except Exception:
+                except Exception as exc_validar:
+                    logger.warning(
+                        "Sessão salva indisponível ou expirada; tentando renovar: %s", exc_validar
+                    )
                     try:
                         novos_dados = self.cliente_auth.renovar_sessao(sessao.token_atualizacao)
                         sessao.jwt_supabase = novos_dados["access_token"]
@@ -130,7 +133,8 @@ class TarefaInicializacao(QThread):
                         )
                         self.gerenciador_sessao.salvar_sessao(sessao)
                         self.sessao_usuario = sessao
-                    except Exception:
+                    except Exception as exc_renovar:
+                        logger.warning("Não foi possível renovar a sessão salva: %s", exc_renovar)
                         sessao = None
 
             if not self.sessao_usuario:
@@ -217,9 +221,14 @@ class TarefaInicializacao(QThread):
             self.sucesso.emit()
 
         except Exception as e:
-            from editor.core.registro_log import logger
+            from editor.core.telemetria import reportar_erro
 
-            logger.critical(f"Erro durante a inicialização: {e}", exc_info=True)
+            reportar_erro(
+                e,
+                etapa="tarefa_inicializacao",
+                mensagem=f"Erro durante a inicialização: {e}",
+                fatal=True,
+            )
             self.erro.emit(str(e))
 
 
@@ -249,6 +258,14 @@ class TarefaCarregamentoCroqui(QThread):
             )
             self.sucesso.emit(pacote)
         except Exception as exc:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                exc,
+                etapa="tarefa_carregamento_croqui",
+                mensagem=f"Falha ao carregar pacote do croqui em {self.caminho_db}",
+                contexto_extra={"caminho_db": str(self.caminho_db)},
+            )
             self.erro.emit(str(exc))
 
 
@@ -344,9 +361,6 @@ class TarefaPublicacao(QThread):
             from editor.core.registro_log import logger
             from editor.core.telemetria import capturar_falha_submissao
 
-            logger.critical(
-                f"Erro durante a publicação do croqui {self.id_croqui}: {e}", exc_info=True
-            )
             capturar_falha_submissao(
                 erro=e,
                 id_croqui=self.id_croqui,
@@ -356,6 +370,11 @@ class TarefaPublicacao(QThread):
                     "id_croqui": self.id_croqui,
                     "modo_atualizacao": self.modo_atualizacao,
                 },
+            )
+            logger.critical(
+                f"Erro durante a publicação do croqui {self.id_croqui}: {e}",
+                exc_info=True,
+                extra={"_sentry_ja_capturado": True},
             )
             self.erro.emit(str(e))
 
@@ -409,7 +428,13 @@ class TarefaDadosConexao(QThread):
             if not self._cancelado:
                 self.concluido.emit(url, qr_bytes, codigo_formatado)
         except Exception as e:
-            traceback.print_exc()
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                e,
+                etapa="tarefa_dados_conexao",
+                mensagem="Falha ao preparar dados de conexão com o celular",
+            )
             if not self._cancelado:
                 self.erro.emit(str(e))
 
@@ -483,6 +508,23 @@ class TarefaSalvamento(QThread):
                         caminho_retornado, erros = resultado_proc
                         database_modificado = False
                 except Exception as e:
+                    from editor.core.workspace import eh_erro_validacao_compilacao_croqui
+
+                    if eh_erro_validacao_compilacao_croqui(e):
+                        from editor.core.registro_log import obter_logger
+
+                        obter_logger("worker.salvamento").warning(
+                            "Compilação durante salvamento encontrou erros de validação: %s", e
+                        )
+                    else:
+                        from editor.core.telemetria import reportar_erro
+
+                        reportar_erro(
+                            e,
+                            etapa="compilacao_salvamento",
+                            id_croqui=self.novo_id or self.id_atual,
+                            mensagem=f"Erro inesperado na compilação durante o salvamento: {e}",
+                        )
                     caminho_retornado = (
                         self.caminho_db.parent
                         if self.caminho_db.name == "database"
@@ -504,14 +546,9 @@ class TarefaSalvamento(QThread):
             )
         except BaseException as e:
             tb_str = traceback.format_exc()
-            traceback.print_exc()
             from editor.core.registro_log import logger
             from editor.core.telemetria import capturar_excecao
 
-            logger.critical(
-                f"Erro durante o salvamento do croqui {self.novo_id or self.id_atual}: {e}",
-                exc_info=True,
-            )
             capturar_excecao(
                 erro=e,
                 id_croqui=self.novo_id or self.id_atual,
@@ -521,6 +558,11 @@ class TarefaSalvamento(QThread):
                     "id_atual": self.id_atual,
                     "caminho_db": str(self.caminho_db),
                 },
+            )
+            logger.critical(
+                f"Erro durante o salvamento do croqui {self.novo_id or self.id_atual}: {e}",
+                exc_info=True,
+                extra={"_sentry_ja_capturado": True},
             )
             self.erro.emit(str(e), tb_str)
 
@@ -570,4 +612,12 @@ class TarefaSincronizacaoPR(QThread):
             else:
                 self.sucesso.emit(resultado)
         except Exception as e:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                e,
+                etapa="tarefa_sincronizacao_pr",
+                id_croqui=self.id_croqui,
+                mensagem=f"Falha ao sincronizar branch remota '{self.nome_branch}'",
+            )
             self.erro.emit(str(e))

@@ -63,7 +63,10 @@ class ServicoLoja:
         try:
             pacote = obter_pacote_atual()
             return pacote is not None and hasattr(pacote, "id") and bool(pacote.id.name)
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("servico_loja").warning("Pacote MSIX não detectado: %s", exc)
             return False
 
     def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
@@ -99,8 +102,12 @@ class ServicoLoja:
             try:
                 pkg_version = primeiro_update.package.id.version
                 versao_str = f"{pkg_version.major}.{pkg_version.minor}.{pkg_version.build}.{pkg_version.revision}"
-            except Exception:
-                pass
+            except Exception as exc_ver:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("servico_loja").warning(
+                    "Falha ao ler versão do pacote na Microsoft Store: %s", exc_ver
+                )
 
             status = (
                 StatusAtualizacao.ATUALIZACAO_OBRIGATORIA
@@ -116,6 +123,13 @@ class ServicoLoja:
             )
 
         except Exception as e:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                e,
+                etapa="microsoft_store_verificar_atualizacao",
+                mensagem="Erro ao consultar atualizações na Microsoft Store",
+            )
             return ResultadoAtualizacao(
                 status=StatusAtualizacao.ERRO_CHECAGEM,
                 mensagem=f"Erro ao consultar a Microsoft Store: {e!s}",
@@ -145,7 +159,13 @@ class ServicoLoja:
                     return True
 
             return self.abrir_pagina_na_loja()
-        except Exception:
+        except Exception as exc_inst:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("servico_loja").warning(
+                "Falha ao instalar atualização diretamente pela Store; abrindo página: %s",
+                exc_inst,
+            )
             return self.abrir_pagina_na_loja()
 
     def abrir_pagina_na_loja(self, id_produto: str | None = None) -> bool:

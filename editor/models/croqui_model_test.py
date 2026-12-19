@@ -1583,3 +1583,49 @@ def test_croqui_model_hidrata_salva_e_compila_mapa_navegacao_e_base_vetorial(
     assert "mapa_navegacao" not in dados_vazio
     assert not arq_mapa_nav.exists()
     assert not arq_base_nav.exists()
+
+
+def test_tombstones_imagem_ocultam_disco_removem_no_salvamento_e_restauram_ao_definir(
+    tmp_path,
+):
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    arq_antigo = pasta_img / "antiga.webp"
+    arq_antigo.write_bytes(b"bytes_antigos_disco")
+    arq_fora = tmp_path / "croqui.yaml"
+    arq_fora.write_text("nome: Seguro\n", encoding="utf-8")
+
+    model = CroquiModel(Croqui(nome="Teste Tombstone"))
+    model.definir_caminho_db(tmp_path)
+
+    alteracoes: list[str] = []
+    salvos: list[bool] = []
+    model.imagem_alterada.connect(alteracoes.append)
+    model.croqui_salvo.connect(lambda: salvos.append(True))
+
+    # 1. Remover imagem do disco cria tombstone e oculta imediatamente de obter_bytes_imagem
+    model.remover_imagem_memoria("imagens/antiga.webp")
+    assert model.obter_bytes_imagem("imagens/antiga.webp") is None
+    assert "imagens/antiga.webp" in model.obter_imagens_removidas()
+    assert alteracoes == ["imagens/antiga.webp"]
+
+    # 2. Definir novamente limpa tombstone e restaura bytes
+    model.definir_imagem_memoria("imagens/antiga.webp", b"bytes_restaurados")
+    assert "imagens/antiga.webp" not in model.obter_imagens_removidas()
+    assert model.obter_bytes_imagem("imagens/antiga.webp") == b"bytes_restaurados"
+
+    # 3. Remover novamente e tentar traversal (deve ser bloqueado no salvamento)
+    model.remover_imagem_memoria("imagens/antiga.webp")
+    model.remover_imagem_memoria("imagens/../croqui.yaml")
+    model.definir_imagem_memoria("imagens/nova.webp", b"bytes_nova")
+
+    model.extrair_arquivos_e_serializar(tmp_path)
+    assert not arq_antigo.exists()
+    assert arq_fora.exists()
+    assert (pasta_img / "nova.webp").read_bytes() == b"bytes_nova"
+    assert model.obter_imagens_removidas() == set()
+    assert "imagens/nova.webp" not in model.obter_imagens_em_memoria()
+
+    # 4. Sinal croqui_salvo
+    model.notificar_croqui_salvo()
+    assert salvos == [True]

@@ -247,3 +247,227 @@ class TestWidgetEditorImagensSubstituicao:
         widget_sem_model = WidgetEditorImagens(imagens_path=str(pasta_img))
         qtbot.addWidget(widget_sem_model)
         assert widget_sem_model.imagem_pertence_a_mapa("mapa_grupo.webp") is False
+
+    def test_invalida_cache_de_imagem_alterada_mesmo_nao_selecionada(self, qtbot, tmp_path):
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (200, 150), color=(220, 20, 20)).save(
+            pasta_img / "img_a.webp", format="WEBP"
+        )
+        Image.new("RGB", (200, 150), color=(20, 20, 220)).save(
+            pasta_img / "img_b.webp", format="WEBP"
+        )
+
+        model = CroquiModel(croqui_pb2.Croqui())
+        model.definir_caminho_db(tmp_path)
+
+        widget = WidgetEditorImagens(imagens_path=str(pasta_img), croqui_model=model)
+        qtbot.addWidget(widget)
+
+        # Popula cache de img_a e muda seleção para img_b
+        widget.select_image_by_name("img_a.webp")
+        assert str(pasta_img / "img_a.webp") in widget.states
+        widget.select_image_by_name("img_b.webp")
+        assert Path(widget.current_file).name == "img_b.webp"
+
+        # Altera img_a no modelo enquanto img_b está selecionada
+        buf = io.BytesIO()
+        Image.new("RGB", (320, 240), color=(20, 210, 40)).save(buf, format="WEBP")
+        model.definir_imagem_memoria("imagens/img_a.webp", buf.getvalue())
+
+        assert str(pasta_img / "img_a.webp") not in widget.states
+
+        # Ao voltar para img_a, deve carregar a nova versão (320x240)
+        widget.select_image_by_name("img_a.webp")
+        assert widget.states[str(pasta_img / "img_a.webp")].working_image.size == (320, 240)
+        assert widget.viewer.scene().sceneRect().width() == 320.0
+        assert widget.viewer.scene().sceneRect().height() == 240.0
+
+    def test_remocao_tombstone_remove_da_lista_e_limpa_visualizador_sem_erro(self, qtbot, tmp_path):
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (180, 120), color=(100, 40, 200)).save(
+            pasta_img / "mapa_antigo.webp", format="WEBP"
+        )
+        Image.new("RGB", (150, 150), color=(40, 180, 120)).save(
+            pasta_img / "foto_outra.webp", format="WEBP"
+        )
+        bytes_mapa_antigo = (pasta_img / "mapa_antigo.webp").read_bytes()
+
+        model = CroquiModel(croqui_pb2.Croqui())
+        model.definir_caminho_db(tmp_path)
+
+        widget = WidgetEditorImagens(imagens_path=str(pasta_img), croqui_model=model)
+        qtbot.addWidget(widget)
+        widget.select_image_by_name("mapa_antigo.webp")
+
+        # Remove a imagem atualmente selecionada (cria tombstone)
+        model.remover_imagem_memoria("imagens/mapa_antigo.webp")
+
+        nomes = [widget.list_widget.item(i).text() for i in range(widget.list_widget.count())]
+        assert nomes == ["foto_outra.webp"]
+        assert str(pasta_img / "mapa_antigo.webp") not in widget.states
+        assert widget.current_file is not None
+        assert Path(widget.current_file).name == "foto_outra.webp"
+
+        # Remove também a última imagem restante -> limpa visualizador sem erro
+        model.remover_imagem_memoria("imagens/foto_outra.webp")
+        assert widget.list_widget.count() == 0
+        assert widget.current_file is None
+        assert widget.viewer.scene() is not None
+        assert widget.viewer.scene().sceneRect().isEmpty()
+        assert widget.btn_abrir_no_editor_mapas.isEnabled() is False
+
+        # Restaura imagem (como ocorre no Undo) -> reaparece e seleciona automaticamente
+        model.definir_imagem_memoria("imagens/mapa_antigo.webp", bytes_mapa_antigo)
+        nomes_restaurados = [
+            widget.list_widget.item(i).text() for i in range(widget.list_widget.count())
+        ]
+        assert nomes_restaurados == ["mapa_antigo.webp"]
+        assert widget.current_file is not None
+        assert Path(widget.current_file).name == "mapa_antigo.webp"
+
+    def test_substituicao_de_mapa_via_controller_remove_antiga_e_exibe_nova_no_editor_imagens(
+        self, qtbot, tmp_path
+    ):
+        croqui = croqui_pb2.Croqui(nome="Croqui Mapa")
+        mapa = croqui.mapas_gerais.conteudo.mapas.add()
+        mapa.caminho_imagem_mapa = "imagens/mapa_v1.webp"
+        mapa.largura_mapa = 200
+        mapa.altura_mapa = 150
+
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (200, 150), color=(80, 90, 100)).save(
+            pasta_img / "mapa_v1.webp", format="WEBP"
+        )
+
+        model = CroquiModel(croqui)
+        model.definir_caminho_db(tmp_path)
+        undo_stack = QUndoStack()
+        controller = CroquiController(model, undo_stack)
+
+        widget = WidgetEditorImagens(
+            imagens_path=str(pasta_img), croqui_model=model, croqui_controller=controller
+        )
+        qtbot.addWidget(widget)
+        widget.select_image_by_name("mapa_v1.webp")
+        assert widget.btn_abrir_no_editor_mapas.isEnabled() is True
+
+        buf_v2 = io.BytesIO()
+        Image.new("RGB", (400, 300), color=(20, 190, 90)).save(buf_v2, format="WEBP")
+        controller.alterar_campo_imagem(
+            mapa,
+            "caminho_imagem_mapa",
+            "imagens/mapa_v1.webp",
+            None,
+            "imagens/mapa_v2.webp",
+            buf_v2.getvalue(),
+        )
+
+        nomes = [widget.list_widget.item(i).text() for i in range(widget.list_widget.count())]
+        assert nomes == ["mapa_v2.webp"]
+        assert widget.current_file is not None
+        assert Path(widget.current_file).name == "mapa_v2.webp"
+        assert widget.viewer.scene().sceneRect().width() == 400.0
+        assert widget.btn_abrir_no_editor_mapas.isEnabled() is True
+
+        # Undo restaura mapa_v1 e remove mapa_v2
+        undo_stack.undo()
+        nomes_undo = [widget.list_widget.item(i).text() for i in range(widget.list_widget.count())]
+        assert nomes_undo == ["mapa_v1.webp"]
+        assert Path(widget.current_file).name == "mapa_v1.webp"
+        assert widget.btn_abrir_no_editor_mapas.isEnabled() is True
+
+    def test_atualiza_botao_abrir_no_editor_mapas_reativamente_ao_alterar_vinculo(
+        self, qtbot, tmp_path
+    ):
+        croqui = croqui_pb2.Croqui(nome="Croqui Vinculo")
+        mapa = croqui.mapas_gerais.conteudo.mapas.add()
+        mapa.caminho_imagem_mapa = "imagens/outro.webp"
+
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (120, 120), color=(30, 30, 30)).save(
+            pasta_img / "foto_x.webp", format="WEBP"
+        )
+        Image.new("RGB", (120, 120), color=(70, 70, 70)).save(
+            pasta_img / "outro.webp", format="WEBP"
+        )
+
+        model = CroquiModel(croqui)
+        model.definir_caminho_db(tmp_path)
+        undo_stack = QUndoStack()
+        controller = CroquiController(model, undo_stack)
+
+        widget = WidgetEditorImagens(
+            imagens_path=str(pasta_img), croqui_model=model, croqui_controller=controller
+        )
+        qtbot.addWidget(widget)
+        widget.select_image_by_name("foto_x.webp")
+        assert widget.btn_abrir_no_editor_mapas.isEnabled() is False
+
+        controller.alterar_primitivo(
+            mapa, "caminho_imagem_mapa", "imagens/outro.webp", "imagens/foto_x.webp"
+        )
+        assert widget.btn_abrir_no_editor_mapas.isEnabled() is True
+
+        undo_stack.undo()
+        assert widget.btn_abrir_no_editor_mapas.isEnabled() is False
+
+    def test_sincronizar_com_disco_detecta_adicao_remocao_e_modificacao_externa(
+        self, qtbot, tmp_path
+    ):
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(parents=True, exist_ok=True)
+        caminho_f1 = pasta_img / "foto_1.webp"
+        Image.new("RGB", (100, 100), color=(10, 10, 10)).save(caminho_f1, format="WEBP")
+
+        model = CroquiModel(croqui_pb2.Croqui())
+        model.definir_caminho_db(tmp_path)
+
+        widget = WidgetEditorImagens(imagens_path=str(pasta_img), croqui_model=model)
+        qtbot.addWidget(widget)
+        widget.select_image_by_name("foto_1.webp")
+        assert widget.viewer.scene().sceneRect().width() == 100.0
+
+        # Modifica foto_1 no disco com tamanho diferente e adiciona foto_2
+        Image.new("RGB", (240, 160), color=(200, 150, 50)).save(caminho_f1, format="WEBP")
+        Image.new("RGB", (120, 120), color=(50, 100, 200)).save(
+            pasta_img / "foto_2.webp", format="WEBP"
+        )
+
+        widget.sincronizar_com_disco()
+        nomes = [widget.list_widget.item(i).text() for i in range(widget.list_widget.count())]
+        assert nomes == ["foto_1.webp", "foto_2.webp"]
+        assert widget.viewer.scene().sceneRect().width() == 240.0
+        assert widget.viewer.scene().sceneRect().height() == 160.0
+
+        # Remove foto_1 diretamente do disco -> muda para foto_2 sem erro
+        caminho_f1.unlink()
+        widget.sincronizar_com_disco()
+        nomes_pos = [widget.list_widget.item(i).text() for i in range(widget.list_widget.count())]
+        assert nomes_pos == ["foto_2.webp"]
+        assert Path(widget.current_file).name == "foto_2.webp"
+
+    def test_croqui_salvo_reconcilia_editor_imagens_apos_persistencia(self, qtbot, tmp_path):
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (100, 100), color=(255, 0, 0)).save(pasta_img / "capa.webp", format="WEBP")
+
+        model = CroquiModel(croqui_pb2.Croqui(id="teste", nome="Teste"))
+        model.definir_caminho_db(tmp_path)
+
+        widget = WidgetEditorImagens(imagens_path=str(pasta_img), croqui_model=model)
+        qtbot.addWidget(widget)
+        widget.select_image_by_name("capa.webp")
+
+        # Atualiza imagem em RAM, persiste no disco e dispara croqui_salvo
+        buf = io.BytesIO()
+        Image.new("RGB", (310, 210), color=(0, 255, 0)).save(buf, format="WEBP")
+        model.definir_imagem_memoria("imagens/capa.webp", buf.getvalue())
+        model.extrair_arquivos_e_serializar(tmp_path, persistir_no_disco=True)
+        model.notificar_croqui_salvo()
+
+        assert widget.viewer.scene().sceneRect().width() == 310.0
+        assert widget.viewer.scene().sceneRect().height() == 210.0

@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from unittest.mock import patch
-
 import pytest
+from PIL import Image
 
 from editor.legacy_views.widget_editor_imagens import WidgetEditorImagens
 
@@ -12,46 +11,42 @@ from editor.legacy_views.widget_editor_imagens import WidgetEditorImagens
 def mock_folder(tmp_path):
     imagens_dir = tmp_path / "imagens"
     imagens_dir.mkdir()
-    (imagens_dir / "imagem1.webp").write_text("dummy")
+    Image.new("RGB", (10, 10), color=(25, 50, 75)).save(imagens_dir / "imagem1.webp", format="WEBP")
     return str(tmp_path)
 
 
 def test_widget_inicializa_em_modo_integrado(qtbot, mock_folder):
     # O widget deve aceitar o modo_integrado no construtor
-    with patch("editor.legacy_views.widget_editor_imagens.QMessageBox.critical") as mock_critical:
-        widget = WidgetEditorImagens(mock_folder, modo_integrado=True)
-        qtbot.addWidget(widget)
+    widget = WidgetEditorImagens(mock_folder, modo_integrado=True)
+    qtbot.addWidget(widget)
 
-        # Verifica se o botão de salvar está oculto
-        assert widget.save_btn.isHidden()
+    # Verifica se o botão de salvar está oculto
+    assert widget.save_btn.isHidden()
 
 
 def test_widget_inicializa_em_modo_autonomo(qtbot, mock_folder):
-    with patch("editor.legacy_views.widget_editor_imagens.QMessageBox.critical") as mock_critical:
-        widget = WidgetEditorImagens(mock_folder, modo_integrado=False)
-        qtbot.addWidget(widget)
+    widget = WidgetEditorImagens(mock_folder, modo_integrado=False)
+    qtbot.addWidget(widget)
 
-        # Verifica se o botão de salvar está visível
-        assert not widget.save_btn.isHidden()
+    # Verifica se o botão de salvar está visível
+    assert not widget.save_btn.isHidden()
 
 
 def test_widget_lista_imagens_da_pasta(qtbot, mock_folder):
-    with patch("editor.legacy_views.widget_editor_imagens.QMessageBox.critical") as mock_critical:
-        widget = WidgetEditorImagens(mock_folder)
-        qtbot.addWidget(widget)
+    widget = WidgetEditorImagens(mock_folder)
+    qtbot.addWidget(widget)
 
-        assert widget.list_widget.count() == 1
-        assert "imagem1.webp" in widget.list_widget.item(0).text()
+    assert widget.list_widget.count() == 1
+    assert "imagem1.webp" in widget.list_widget.item(0).text()
 
 
 def test_widget_expoe_metodo_salvar_alteracoes(qtbot, mock_folder):
-    with patch("editor.legacy_views.widget_editor_imagens.QMessageBox.critical") as mock_critical:
-        widget = WidgetEditorImagens(mock_folder)
-        qtbot.addWidget(widget)
+    widget = WidgetEditorImagens(mock_folder)
+    qtbot.addWidget(widget)
 
-        # Verifica se o método existe
-        assert hasattr(widget, "salvar_alteracoes")
-        assert callable(widget.salvar_alteracoes)
+    # Verifica se o método existe
+    assert hasattr(widget, "salvar_alteracoes")
+    assert callable(widget.salvar_alteracoes)
 
 
 def test_rotacao_horaria_com_controller_e_undo_redo(qtbot, tmp_path):

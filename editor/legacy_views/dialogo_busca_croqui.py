@@ -13,7 +13,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from editor.core.registro_log import obter_logger
 from editor.core.serializacao_util import carregar_yaml
+
+logger = obter_logger("views.busca_croqui")
 
 
 class DialogoBuscaCroqui(QDialog):
@@ -108,8 +111,12 @@ class DialogoBuscaCroqui(QDialog):
                     dados = carregar_yaml(croqui_yaml.read_text(encoding="utf-8"))
                     if isinstance(dados, dict) and "nome" in dados:
                         nome = dados["nome"]
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning(
+                        "Falha ao ler nome do croqui em %s: %s",
+                        croqui_yaml,
+                        exc,
+                    )
 
             texto = f"{nome} ({id_croqui})"
             self.lista_croquis.addItem(texto)

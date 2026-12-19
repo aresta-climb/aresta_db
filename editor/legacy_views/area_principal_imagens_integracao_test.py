@@ -98,10 +98,13 @@ class TestAreaPrincipalImagensIntegracao:
         monkeypatch.setattr(area_principal.pagina_mapas, "carregar_mapas", mock_carregar_mapas)
 
         # Simula resposta de sucesso do salvamento
+        sinais_salvo: list[bool] = []
+        area_principal.croqui_model.croqui_salvo.connect(lambda: sinais_salvo.append(True))
         area_principal._on_salvar_sucesso(pasta_db, [], False, 0)
 
         assert recarregou_imagens is True
         assert recarregou_mapas is True
+        assert sinais_salvo == [True]
 
     def test_substituir_imagem_no_editor_imagens_mantem_pagina_imagens(
         self, qtbot, tmp_path, monkeypatch
@@ -141,7 +144,7 @@ class TestAreaPrincipalImagensIntegracao:
         from editor.views.dialogos.dialogo_adicionar_mapa import DialogoAdicionarMapa
 
         monkeypatch.setattr(
-            "editor.legacy_views.area_principal.QMessageBox.question",
+            "editor.views.dialogos_mensagem.QMessageBox.question",
             lambda *a, **k: QMessageBox.StandardButton.Discard,
         )
 
@@ -325,3 +328,41 @@ class TestAreaPrincipalImagensIntegracao:
         with Image.open(io.BytesIO(bytes_redo)) as img_r:
             assert all(abs(a - b) <= 3 for a, b in zip(img_r.getpixel((25, 25))[:3], (255, 0, 0)))
         pilha.setClean()
+
+    def test_trocar_para_aba_imagens_sincroniza_alteracoes_externas_no_disco(self, qtbot, tmp_path):
+        pasta_raiz = tmp_path / "croqui_sync_aba_img"
+        pasta_db = pasta_raiz / "database"
+        pasta_db.mkdir(parents=True)
+        pasta_imagens = pasta_db / "imagens"
+        pasta_imagens.mkdir()
+
+        Image.new("RGB", (100, 100), color=(255, 0, 0)).save(
+            pasta_imagens / "inicial.webp", format="WEBP"
+        )
+        (pasta_db / "croqui.yaml").write_text("id: teste\nnome: Teste\n", encoding="utf-8")
+
+        workspace = ExperimentalWorkspace(pasta_raiz)
+        area_principal = JanelaPrincipal(workspace=workspace)
+        qtbot.addWidget(area_principal)
+        area_principal.carregar_croqui()
+
+        # Abre aba Imagens (instancia editor) e depois sai para Painel
+        area_principal._trocar_pagina(2)
+        editor = area_principal.pagina_imagens.editor
+        assert editor.list_widget.count() == 1
+        area_principal._trocar_pagina(0)
+
+        # Altera imagem no disco e adiciona outra enquanto usuário está em outra aba
+        Image.new("RGB", (260, 180), color=(0, 180, 90)).save(
+            pasta_imagens / "inicial.webp", format="WEBP"
+        )
+        Image.new("RGB", (120, 120), color=(90, 90, 220)).save(
+            pasta_imagens / "externa_nova.webp", format="WEBP"
+        )
+
+        # Retorna à aba Imagens -> deve sincronizar automaticamente
+        area_principal._trocar_pagina(2)
+        nomes = [editor.list_widget.item(i).text() for i in range(editor.list_widget.count())]
+        assert nomes == ["externa_nova.webp", "inicial.webp"]
+        assert editor.viewer.scene().sceneRect().width() == 260.0
+        assert editor.viewer.scene().sceneRect().height() == 180.0

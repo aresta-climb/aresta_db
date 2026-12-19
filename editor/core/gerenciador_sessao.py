@@ -34,7 +34,7 @@ def token_jwt_expirado(token: str, margem_segundos: int = 60) -> bool:
 
             agora = time.time()
             return agora >= (exp - margem_segundos)
-    except Exception:
+    except (ValueError, KeyError, TypeError):
         return True
     return False
 
@@ -141,10 +141,14 @@ class GerenciadorSessao:
                     chave = base64.b64decode(chave_b64.encode("ascii"))
                     if len(chave) == 32:
                         return chave
-                except Exception:
-                    pass
-        except Exception:
-            pass
+                except Exception as exc_b64:
+                    obter_logger("sessao").warning(
+                        "Chave de sessão em formato inválido no keyring: %s", exc_b64
+                    )
+        except Exception as exc_kr:
+            obter_logger("sessao").warning(
+                "Falha ao consultar chave de sessão no keyring: %s", exc_kr
+            )
 
         # Gera nova chave AES-256 (32 bytes) e armazena estritamente no Keyring do SO
         chave = AESGCM.generate_key(bit_length=256)
@@ -181,8 +185,10 @@ class GerenciadorSessao:
         if self._sessao_memoria:
             try:
                 return SessaoUsuario.de_dicionario(json.loads(self._sessao_memoria))
-            except Exception:
-                pass
+            except Exception as exc_mem:
+                obter_logger("sessao").warning(
+                    "Sessão em memória corrompida; ignorando: %s", exc_mem
+                )
 
         if self.usar_memoria:
             return None
@@ -201,7 +207,10 @@ class GerenciadorSessao:
             if len(chave) != 32:
                 self.limpar_sessao()
                 return None
-        except Exception:
+        except Exception as exc_chave:
+            obter_logger("sessao").warning(
+                "Falha ao obter chave de criptografia da sessão: %s", exc_chave
+            )
             self.limpar_sessao()
             return None
 
@@ -218,8 +227,11 @@ class GerenciadorSessao:
             plaintext = aesgcm.decrypt(nonce, ciphertext_com_tag, associated_data=None)
             dados_sessao = json.loads(plaintext.decode("utf-8"))
             return SessaoUsuario.de_dicionario(dados_sessao)
-        except Exception:
+        except Exception as exc_dec:
             # Qualquer falha de integridade, chave inválida ou arquivo corrompido limpa a sessão
+            obter_logger("sessao").warning(
+                "Falha ao decifrar sessão salva; limpando credenciais: %s", exc_dec
+            )
             self.limpar_sessao()
             return None
 
@@ -246,8 +258,10 @@ class GerenciadorSessao:
                         )
                         self.salvar_sessao(sessao)
                         return sessao.jwt_supabase
-                except Exception:
-                    pass
+                except Exception as exc_ren:
+                    obter_logger("sessao").warning(
+                        "Falha ao auto-renovar JWT da sessão: %s", exc_ren
+                    )
 
         return sessao.jwt_supabase
 
@@ -257,8 +271,10 @@ class GerenciadorSessao:
         if not self.usar_memoria:
             try:
                 keyring.delete_password(self.nome_servico, self.IDENTIFICADOR_CHAVE_CRIPTOGRAFIA)
-            except Exception:
-                pass
+            except Exception as exc_del:
+                obter_logger("sessao").warning(
+                    "Chave principal ausente ou erro ao remover do keyring: %s", exc_del
+                )
 
             # Limpeza preventiva de chaves e identificadores legados
             for chave_legada in (
@@ -268,11 +284,15 @@ class GerenciadorSessao:
             ):
                 try:
                     keyring.delete_password(self.nome_servico, chave_legada)
-                except Exception:
-                    pass
+                except Exception as exc_leg:
+                    obter_logger("sessao").warning(
+                        "Chave legada '%s' ausente no keyring: %s", chave_legada, exc_leg
+                    )
 
             if self._caminho_arquivo.exists():
                 try:
                     self._caminho_arquivo.unlink()
-                except Exception:
-                    pass
+                except OSError as exc_arq:
+                    obter_logger("sessao").warning(
+                        "Falha ao remover arquivo de sessão: %s", exc_arq
+                    )

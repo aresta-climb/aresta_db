@@ -1470,16 +1470,18 @@ class CmdRemoverRepeated(ComandoEditor):
                 and hasattr(self.model, "obter_croqui_readonly")
             ):
                 imagens_ram = self.model.obter_imagens_em_memoria()
-                if imagens_ram:
+                resolvedor = getattr(self.model, "obter_bytes_imagem", None)
+                if imagens_ram or callable(resolvedor):
                     from editor.core.imagens_croqui import obter_imagens_orfas_ao_remover
 
                     croqui_raiz = self.model.obter_croqui_readonly()
                     orfas = obter_imagens_orfas_ao_remover(
-                        croqui_raiz, self.valor_removido, imagens_ram
+                        croqui_raiz,
+                        self.valor_removido,
+                        imagens_ram,
+                        resolvedor_bytes=resolvedor if callable(resolvedor) else None,
                     )
-                    for caminho in orfas:
-                        if caminho in imagens_ram:
-                            self.imagens_removidas_ram[caminho] = imagens_ram[caminho]
+                    self.imagens_removidas_ram.update(orfas)
         self.context_path: str | None = context_path
         self.setText(f"Remover de {self.campo_nome}")
 

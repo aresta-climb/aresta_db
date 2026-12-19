@@ -46,7 +46,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMenu,
-    QMessageBox,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -300,8 +299,13 @@ class EditorTextoMarkdown(QTextEdit):
         if self._completer:
             try:
                 self._completer.activated.disconnect(self._insert_completion)
-            except Exception:
-                pass
+            except Exception as exc:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("views.editor_dados").warning(
+                    "Falha ao desconectar completer Markdown: %s",
+                    exc,
+                )
         self._completer = completer
         if self._completer:
             self._completer.setWidget(self)
@@ -1587,7 +1591,13 @@ class ContainerRepeatedWidget(QWidget):
             if len(partes) == 3:
                 msg_id_str, campo_nome, idx_str = partes
                 return msg_id_str, campo_nome, int(idx_str)
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("views.editor_dados").warning(
+                "Falha ao interpretar MIME de drag-and-drop repeated: %s",
+                exc,
+            )
             return None
         return None
 
@@ -3529,8 +3539,13 @@ class ArvoreDadosTreeView(QTreeView):
                     idx = cast(QModelIndex, tree_model.find_index_for_message_id(id_nativo))
                     if isinstance(idx, QModelIndex) and idx.isValid():
                         return idx
-            except Exception:
-                pass
+            except Exception as exc:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("views.editor_dados").warning(
+                    "Falha ao restaurar índice de seleção da árvore: %s",
+                    exc,
+                )
         return self.currentIndex()
 
     def dragEnterEvent(self, event: Any) -> None:
@@ -4494,8 +4509,13 @@ class WidgetEditorDados(QWidget):
             try:
                 for f in caminho_db.glob("*.md"):
                     caminhos.add(f.name)
-            except Exception:
-                pass
+            except Exception as exc:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("views.editor_dados").warning(
+                    "Falha ao listar arquivos .md no diretório do croqui: %s",
+                    exc,
+                )
         return caminhos
 
     def _executar_soltura_arvore(
@@ -4707,10 +4727,13 @@ class WidgetEditorDados(QWidget):
         # Verificação de colisão
         caminhos_existentes = self._obter_caminhos_arquivos_existentes()
         if verificar_colisao_nome_arquivo(novo_caminho, caminhos_existentes, caminho_antigo):
-            QMessageBox.warning(
+            from editor.views.dialogos_mensagem import exibir_aviso
+
+            exibir_aviso(
                 self,
                 "Conflito de Nome de Arquivo",
                 f"Não é possível mover o setor: já existe um arquivo com o nome '{novo_caminho}'.",
+                etapa="editor.dados.migrar_setor",
             )
             return False
 

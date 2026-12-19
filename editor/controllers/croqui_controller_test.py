@@ -2257,3 +2257,172 @@ def test_croqui_controller_lote_por_score_respeita_alvos_filtrados_com_undo_redo
     undo_stack.redo()
     assert [b.url for b in esc1.betas] == ["https://yt.com/alvo_85"]
     assert [r.url for r in cur1.betas_rejeitados] == ["https://yt.com/alvo_30"]
+
+
+def test_substituir_imagem_mapa_remove_antiga_orfa_no_disco_e_restaura_no_undo_pos_salvamento(
+    qapp, tmp_path
+):
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.commands.comandos_protobuf import deserializar_comando
+    from editor.core.diario import GerenciadorDiario
+
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    bytes_v1 = b"RIFF_v1_antigo"
+    bytes_v2 = b"RIFF_v2_novo"
+    arq_v1 = pasta_img / "mapa_v1.webp"
+    arq_v1.write_bytes(bytes_v1)
+
+    croqui = croqui_pb2.Croqui(uid="crq_sub_orfa", nome="Teste")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "set_sub_orfa"
+    mapa = setor.mapas.add(
+        caminho_imagem_mapa="imagens/mapa_v1.webp",
+        largura_mapa=800,
+        altura_mapa=600,
+    )
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    controller.substituir_imagem_mapa(
+        mapa,
+        "imagens/mapa_v2.webp",
+        bytes_v2,
+        1000,
+        750,
+    )
+
+    # 1. Antes do salvamento: tombstone imediato oculta mapa_v1
+    assert mapa.caminho_imagem_mapa == "imagens/mapa_v2.webp"
+    assert model.obter_bytes_imagem("imagens/mapa_v1.webp") is None
+    assert "imagens/mapa_v1.webp" in model.obter_imagens_removidas()
+    assert model.obter_bytes_imagem("imagens/mapa_v2.webp") == bytes_v2
+
+    # 2. Grava comando no diário (como ocorreria em produção antes/depois do salvamento)
+    diario = GerenciadorDiario(tmp_path)
+    diario.gravar_comando_pendente(undo_stack.command(0))
+    diario.consolidar_salvamento()
+
+    # 3. Salvamento remove mapa_v1.webp do disco e grava mapa_v2.webp
+    model.extrair_arquivos_e_serializar(tmp_path)
+    assert not arq_v1.exists()
+    assert (pasta_img / "mapa_v2.webp").read_bytes() == bytes_v2
+
+    # 4. Undo após salvamento restaura mapa_v1 em RAM e remove mapa_v2 (tombstone)
+    undo_stack.undo()
+    assert mapa.caminho_imagem_mapa == "imagens/mapa_v1.webp"
+    assert model.obter_bytes_imagem("imagens/mapa_v1.webp") == bytes_v1
+    assert model.obter_bytes_imagem("imagens/mapa_v2.webp") is None
+
+    # 5. Re-salvar restaura mapa_v1.webp no disco e remove mapa_v2.webp do disco
+    model.extrair_arquivos_e_serializar(tmp_path)
+    assert arq_v1.read_bytes() == bytes_v1
+    assert not (pasta_img / "mapa_v2.webp").exists()
+
+    # 6. Redo remove mapa_v1 novamente e deserialização do diário preserva restauração
+    undo_stack.redo()
+    model.extrair_arquivos_e_serializar(tmp_path)
+    assert not arq_v1.exists()
+    assert (pasta_img / "mapa_v2.webp").read_bytes() == bytes_v2
+
+    comandos_salvos = diario.ler_diario_salvo()
+    assert len(comandos_salvos) == 1
+    cmd_reidratado = deserializar_comando(comandos_salvos[0], model)
+    cmd_reidratado.undo()
+    assert mapa.caminho_imagem_mapa == "imagens/mapa_v1.webp"
+    assert model.obter_bytes_imagem("imagens/mapa_v1.webp") == bytes_v1
+
+
+def test_alterar_campo_imagem_preserva_imagem_compartilhada_e_remove_exclusiva(qapp, tmp_path):
+    from aresta_api.proto.generated import croqui_pb2
+
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    arq_comp = pasta_img / "compartilhada.webp"
+    arq_comp.write_bytes(b"bytes_comp")
+    arq_excl = pasta_img / "exclusiva.webp"
+    arq_excl.write_bytes(b"bytes_excl")
+
+    croqui = croqui_pb2.Croqui(
+        uid="crq_campo_img",
+        nome="Teste",
+        caminho_thumbnail="imagens/compartilhada.webp",
+    )
+    croqui.paginas.capa.conteudo = "Usada também no markdown: ![Capa](imagens/compartilhada.webp)"
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "set_capa"
+    setor.caminho_imagem_capa = "imagens/exclusiva.webp"
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # 1. Trocar thumbnail cuja imagem ainda é referenciada no Markdown NÃO remove a antiga
+    controller.alterar_campo_imagem(
+        croqui,
+        "caminho_thumbnail",
+        "imagens/compartilhada.webp",
+        b"bytes_comp",
+        "imagens/nova_thumb.webp",
+        b"bytes_nova_thumb",
+    )
+    assert "imagens/compartilhada.webp" not in model.obter_imagens_removidas()
+    assert model.obter_bytes_imagem("imagens/compartilhada.webp") == b"bytes_comp"
+
+    # 2. Limpar capa exclusiva do setor remove reversivelmente do disco
+    controller.alterar_campo_imagem(
+        setor,
+        "caminho_imagem_capa",
+        "imagens/exclusiva.webp",
+        None,
+        "",
+        None,
+    )
+    assert "imagens/exclusiva.webp" in model.obter_imagens_removidas()
+    model.extrair_arquivos_e_serializar(tmp_path)
+    assert arq_comp.exists()
+    assert not arq_excl.exists()
+
+    undo_stack.undo()
+    assert setor.caminho_imagem_capa == "imagens/exclusiva.webp"
+    assert model.obter_bytes_imagem("imagens/exclusiva.webp") == b"bytes_excl"
+
+
+def test_migrar_setor_nao_remove_imagens_do_disco(qapp, tmp_path):
+    from aresta_api.proto.generated import croqui_pb2
+
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    arq_mapa = pasta_img / "mapa_migrado.webp"
+    arq_mapa.write_bytes(b"bytes_mapa_migrado")
+
+    croqui = croqui_pb2.Croqui(uid="crq_mig_img", nome="Teste")
+    sg_setor = croqui.setores_ou_grupos.add()
+    sg_setor.setor.conteudo.uid = "set_mig_1"
+    sg_setor.setor.conteudo.nome = "Setor Origem"
+    sg_setor.setor.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapa_migrado.webp")
+    sg_grupo = croqui.setores_ou_grupos.add()
+    sg_grupo.grupo.conteudo.uid = "grp_mig_1"
+    sg_grupo.grupo.conteudo.nome = "Grupo Destino"
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    controller.migrar_setor(
+        pai_origem=croqui,
+        campo_origem="setores_ou_grupos",
+        indice_origem=0,
+        pai_destino=sg_grupo.grupo.conteudo,
+        campo_destino="setores",
+        indice_destino=0,
+    )
+
+    assert "imagens/mapa_migrado.webp" not in model.obter_imagens_removidas()
+    model.extrair_arquivos_e_serializar(tmp_path)
+    assert arq_mapa.exists()

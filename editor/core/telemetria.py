@@ -8,7 +8,9 @@ import sys
 import threading
 from collections.abc import Iterator, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+
+from editor.core.classificador_erros import classificar_erro
 
 sentry_sdk: Any
 try:
@@ -18,8 +20,13 @@ except ImportError:
 
 DSN_PADRAO = "https://a632ff22a93532930ea95f849b4a796b@o4511980548849664.ingest.us.sentry.io/4511980560515072"
 
+_PADRAO_TOKENS_SENSIVEIS = re.compile(
+    r"(?:github_pat_[A-Za-z0-9_]+|gh[pouser]_[A-Za-z0-9_]+|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})"
+)
+
 _caminhos_extras_sanitizacao: list[tuple[str, str]] = []
 _sessao_robo_caotico_ativa: bool = False
+_diario_ativo: Any = None
 
 
 def registrar_caminho_repo_local(caminho_repo: Path | str) -> None:
@@ -49,11 +56,9 @@ def _obter_mapeamento_sanitizacao() -> list[tuple[str, str]]:
     """Gera lista ordenada de prefixos de caminhos locais e suas respectivas substituições anônimas."""
     mapeamentos: list[tuple[str, str]] = []
 
-    # 1. Caminhos de repositórios locais registrados
     for caminho, substituto in _caminhos_extras_sanitizacao:
         mapeamentos.append((caminho, substituto))
 
-    # 2. Diretório Base do Aplicativo (EditorAresta)
     try:
         from editor.core.storage import obter_diretorio_base_app
 
@@ -63,7 +68,6 @@ def _obter_mapeamento_sanitizacao() -> list[tuple[str, str]]:
     except Exception:
         pass
 
-    # 3. APPDATA e LOCALAPPDATA
     appdata = os.environ.get("APPDATA")
     if appdata:
         mapeamentos.append((appdata, "%appdata%"))
@@ -71,7 +75,6 @@ def _obter_mapeamento_sanitizacao() -> list[tuple[str, str]]:
     if localappdata:
         mapeamentos.append((localappdata, "%localappdata%"))
 
-    # 3. Diretório Home / UserProfile
     home = str(Path.home())
     if home:
         mapeamentos.append((home, "%userprofile%"))
@@ -80,25 +83,25 @@ def _obter_mapeamento_sanitizacao() -> list[tuple[str, str]]:
     if userprofile and userprofile != home:
         mapeamentos.append((userprofile, "%userprofile%"))
 
-    # 4. Diretório Temporário
     temp = os.environ.get("TEMP")
     if temp:
         mapeamentos.append((temp, "%temp%"))
 
-    # Ordena pelos mais longos primeiro para substituição precisa
     mapeamentos.sort(key=lambda item: len(item[0]), reverse=True)
     return mapeamentos
 
 
 def sanitizar_texto_caminhos(texto: str) -> str:
-    """Substitui caminhos locais de usuários por variáveis de ambiente genéricas (%appdata%, %userprofile%, <aresta_db>, etc.)."""
+    """
+    Substitui caminhos locais de usuários por variáveis de ambiente genéricas
+    (%appdata%, %userprofile%, <aresta_db>, etc.) e oculta tokens sensíveis (GitHub e JWT).
+    """
     if not isinstance(texto, str) or not texto:
         return texto
 
     resultado = texto
     mapeamentos = _obter_mapeamento_sanitizacao()
     for caminho_original, substituto in mapeamentos:
-        # Substitui versão com barras duplas escapadas (\\), barras invertidas (\) e barras normais (/)
         caminho_barras_invertidas = caminho_original.replace("/", "\\")
         caminho_barras_duplas = caminho_barras_invertidas.replace("\\", "\\\\")
         caminho_barras_normais = caminho_original.replace("\\", "/")
@@ -106,11 +109,9 @@ def sanitizar_texto_caminhos(texto: str) -> str:
         substituto_barras_duplas = substituto.replace("\\", "\\\\")
         substituto_barras_normais = substituto.replace("\\", "/")
 
-        # Helper com tipagem explícita para evitar erro de inferência em lambda
         def _fazer_subst(val_subst: str) -> Any:
-            return lambda m: val_subst
+            return lambda _m: val_subst
 
-        # Regex case-insensitive escapando caracteres especiais
         padrao_duplas = re.compile(re.escape(caminho_barras_duplas), re.IGNORECASE)
         resultado = padrao_duplas.sub(_fazer_subst(substituto_barras_duplas), resultado)
 
@@ -120,7 +121,7 @@ def sanitizar_texto_caminhos(texto: str) -> str:
         padrao_norm = re.compile(re.escape(caminho_barras_normais), re.IGNORECASE)
         resultado = padrao_norm.sub(_fazer_subst(substituto_barras_normais), resultado)
 
-    return resultado
+    return _PADRAO_TOKENS_SENSIVEIS.sub("[TOKEN_OCULTADO]", resultado)
 
 
 def _sanitizar_objeto_recursivo(obj: Any) -> Any:
@@ -137,9 +138,76 @@ def _sanitizar_objeto_recursivo(obj: Any) -> Any:
 
 
 def sanitizar_evento_sentry(event: Any, hint: Any) -> Any:
-    """Hook before_send do Sentry para sanitizar qualquer caminho local em eventos, stacktraces e breadcrumbs."""
+    """Hook before_send do Sentry para sanitizar caminhos locais e tokens em eventos."""
     _ = hint
     return _sanitizar_objeto_recursivo(event)
+
+
+def sanitizar_metrica_sentry(metric: Any, hint: Any) -> Any:
+    """Hook before_send_metric do Sentry para sanitizar atributos de métricas."""
+    _ = hint
+    return _sanitizar_objeto_recursivo(metric)
+
+
+def _obter_anexos_diario_ativos() -> list[tuple[str, Path]]:
+    """Retorna os pares (nome_arquivo, caminho) dos arquivos de diário existentes e não vazios."""
+    if not _diario_ativo:
+        return []
+    resultado: list[tuple[str, Path]] = []
+    for attr_caminho, nome_anexo in (
+        ("caminho_pendente", "diario_pendente.bin"),
+        ("caminho_salvo", "diario_salvo.bin"),
+    ):
+        caminho = getattr(_diario_ativo, attr_caminho, None)
+        if caminho is None:
+            continue
+        caminho_path = Path(caminho)
+        if caminho_path.is_file() and caminho_path.stat().st_size > 0:
+            resultado.append((nome_anexo, caminho_path))
+    return resultado
+
+
+def _processar_evento_telemetria(event: Any, hint: Any) -> Any:
+    """
+    Event processor global do Sentry:
+    1. Evita duplicação quando `reportar_erro` já emitiu o evento rico e também logou no console.
+    2. Anexa automaticamente `diario_pendente.bin` e `diario_salvo.bin` em todo evento `error`/`fatal`
+       (incluindo eventos vindos da `LoggingIntegration`, `excepthook` e `qInstallMessageHandler`).
+    """
+    try:
+        if isinstance(hint, dict):
+            log_record = hint.get("log_record")
+            if log_record is not None and getattr(log_record, "_sentry_ja_capturado", False):
+                return None
+
+            nivel = str(event.get("level") or "") if isinstance(event, dict) else ""
+            if nivel in ("error", "fatal"):
+                pares_diario = _obter_anexos_diario_ativos()
+                if pares_diario:
+                    from sentry_sdk.attachments import Attachment
+
+                    anexos = hint.setdefault("attachments", [])
+                    nomes_presentes = {getattr(a, "filename", None) for a in anexos}
+                    for nome_anexo, caminho_anexo in pares_diario:
+                        if nome_anexo not in nomes_presentes:
+                            anexos.append(Attachment(path=str(caminho_anexo), filename=nome_anexo))
+                            nomes_presentes.add(nome_anexo)
+    except Exception:
+        pass
+    return event
+
+
+def _garantir_processador_eventos_registrado() -> None:
+    """Registra `_processar_evento_telemetria` uma única vez no escopo global do Sentry."""
+    if not sentry_sdk or not hasattr(sentry_sdk, "get_global_scope"):
+        return
+    try:
+        escopo_global = sentry_sdk.get_global_scope()
+        processadores = getattr(escopo_global, "_event_processors", ())
+        if _processar_evento_telemetria not in processadores:
+            escopo_global.add_event_processor(_processar_evento_telemetria)
+    except Exception:
+        pass
 
 
 def _resolver_canal_padrao(canal_explicito: str | None = None) -> str:
@@ -182,10 +250,11 @@ def inicializar_telemetria(
     ambiente: str | None = None,
     *,
     canal: str | None = None,
+    transporte: Any | None = None,
 ) -> bool:
     """
-    Inicializa o Sentry SDK com telemetria silenciosa automática e sanitização de dados.
-    Retorna True se inicializado com sucesso.
+    Inicializa o Sentry SDK com telemetria silenciosa automática, sanitização de dados
+    e anexo automático do diário em eventos de erro/fatal. Retorna True se inicializado.
     """
     if not sentry_sdk:
         return False
@@ -201,16 +270,22 @@ def inicializar_telemetria(
         from editor.core.version import VERSION
 
         canal_efetivo = _resolver_canal_padrao(canal)
-        sentry_sdk.init(
-            dsn=dsn_usado,
-            release=f"aresta-editor@{VERSION}",
-            environment=resolver_ambiente_telemetria(ambiente, canal=canal_efetivo),
-            send_default_pii=True,
-            traces_sample_rate=1.0,
-            profile_session_sample_rate=1.0,
-            auto_enabling_integrations=False,
-            before_send=sanitizar_evento_sentry,
-        )
+        opcoes_init: dict[str, Any] = {
+            "dsn": dsn_usado,
+            "release": f"aresta-editor@{VERSION}",
+            "environment": resolver_ambiente_telemetria(ambiente, canal=canal_efetivo),
+            "send_default_pii": True,
+            "traces_sample_rate": 1.0,
+            "profile_session_sample_rate": 1.0,
+            "auto_enabling_integrations": False,
+            "before_send": sanitizar_evento_sentry,
+            "before_send_metric": sanitizar_metrica_sentry,
+        }
+        if transporte is not None:
+            opcoes_init["transport"] = transporte
+
+        sentry_sdk.init(**opcoes_init)
+        _garantir_processador_eventos_registrado()
         sentry_sdk.set_tag("canal", canal_efetivo)
         if hasattr(sentry_sdk, "start_transaction"):
             try:
@@ -225,9 +300,7 @@ def inicializar_telemetria(
 
 
 def encerrar_telemetria(timeout: float = 2.0) -> None:
-    """
-    Encerra o cliente do Sentry e aguarda o término das threads de envio e monitoramento.
-    """
+    """Encerra o cliente do Sentry e aguarda o término das threads de envio e monitoramento."""
     if not sentry_sdk:
         return
     try:
@@ -253,9 +326,6 @@ def registrar_contexto_croqui(id_croqui: str = "", commit_base_sha: str = "") ->
         pass
 
 
-_diario_ativo: Any = None
-
-
 def anexar_diario_escopo(diario: Any) -> None:
     """Anexa os comandos recentes do diário (anonimizados) ao contexto do escopo Sentry."""
     global _diario_ativo
@@ -269,68 +339,21 @@ def anexar_diario_escopo(diario: Any) -> None:
         pass
 
 
-def _anexar_arquivos_diario_no_escopo(
+def _anexar_arquivos_extras_no_escopo(
+    escopo: Any,
     arquivos_extras: Sequence[Path | str] | None = None,
 ) -> None:
-    """Anexa os arquivos .bin do diário e eventuais arquivos extras ao escopo no momento do envio do crash."""
-    if not sentry_sdk or (not _diario_ativo and not arquivos_extras):
+    """Anexa arquivos JSON extras ao escopo isolado do evento atual."""
+    if not arquivos_extras or not hasattr(escopo, "add_attachment"):
         return
-    try:
-        # Limpa anexos de todos os escopos do Sentry para garantir unicidade absoluta
-        for obter_escopo in (
-            getattr(sentry_sdk, "get_current_scope", None),
-            getattr(sentry_sdk, "get_isolation_scope", None),
-            getattr(sentry_sdk, "get_global_scope", None),
-        ):
-            if obter_escopo:
-                try:
-                    s = obter_escopo()
-                    if s:
-                        if hasattr(s, "clear_attachments"):
-                            s.clear_attachments()
-                        elif hasattr(s, "_attachments"):
-                            s._attachments = []
-                except Exception:
-                    pass
-
-        scope = (
-            sentry_sdk.get_current_scope()
-            if hasattr(sentry_sdk, "get_current_scope")
-            else (
-                getattr(getattr(sentry_sdk, "Hub", None), "current", None)
-                and getattr(sentry_sdk.Hub.current, "scope", None)
+    for item_extra in arquivos_extras:
+        caminho_extra = Path(item_extra)
+        if caminho_extra.is_file():
+            escopo.add_attachment(
+                path=str(caminho_extra),
+                filename=caminho_extra.name,
+                content_type="application/json",
             )
-        )
-        if scope and hasattr(scope, "add_attachment"):
-            if (
-                _diario_ativo
-                and hasattr(_diario_ativo, "caminho_pendente")
-                and _diario_ativo.caminho_pendente.exists()
-                and _diario_ativo.caminho_pendente.stat().st_size > 0
-            ):
-                scope.add_attachment(
-                    path=str(_diario_ativo.caminho_pendente), filename="diario_pendente.bin"
-                )
-            if (
-                _diario_ativo
-                and hasattr(_diario_ativo, "caminho_salvo")
-                and _diario_ativo.caminho_salvo.exists()
-                and _diario_ativo.caminho_salvo.stat().st_size > 0
-            ):
-                scope.add_attachment(
-                    path=str(_diario_ativo.caminho_salvo), filename="diario_salvo.bin"
-                )
-            if arquivos_extras:
-                for item_extra in arquivos_extras:
-                    caminho_extra = Path(item_extra)
-                    if caminho_extra.is_file():
-                        scope.add_attachment(
-                            path=str(caminho_extra),
-                            filename=caminho_extra.name,
-                            content_type="application/json",
-                        )
-    except Exception:
-        pass
 
 
 def registrar_breadcrumb_comando(cmd: Any) -> None:
@@ -353,7 +376,7 @@ def registrar_breadcrumb_comando(cmd: Any) -> None:
 
 
 def configurar_tratamento_excecoes_globais() -> None:
-    """Configura ganchos sys.excepthook e threading.excepthook para envio silencioso ao Sentry."""
+    """Configura ganchos sys.excepthook e threading.excepthook para envio fatal com flush ao Sentry."""
     if not sentry_sdk:
         return
 
@@ -363,7 +386,6 @@ def configurar_tratamento_excecoes_globais() -> None:
         exc_type: type[BaseException], exc_value: BaseException, exc_traceback: Any
     ) -> None:
         try:
-            _anexar_arquivos_diario_no_escopo()
             sentry_sdk.capture_exception((exc_type, exc_value, exc_traceback))
             if hasattr(sentry_sdk, "flush"):
                 sentry_sdk.flush(timeout=5.0)
@@ -379,7 +401,6 @@ def configurar_tratamento_excecoes_globais() -> None:
 
         def _tratar_excecao_thread(args: Any) -> None:
             try:
-                _anexar_arquivos_diario_no_escopo()
                 sentry_sdk.capture_exception((args.exc_type, args.exc_value, args.exc_traceback))
                 if hasattr(sentry_sdk, "flush"):
                     sentry_sdk.flush(timeout=5.0)
@@ -412,58 +433,98 @@ def registrar_breadcrumb_submissao(
         pass
 
 
+def registrar_falha_externa(
+    etapa: str,
+    categoria: str = "offline_rede",
+    erro: BaseException | str | None = None,
+    contexto: dict[str, Any] | None = None,
+    mensagem: str = "",
+) -> None:
+    """
+    Registra uma falha externa/ambiental (rede, timeout, HTTP transitório, arquivo externo inválido)
+    exclusivamente como breadcrumb WARNING no log e métrica de contagem no Sentry (sem abrir Issue).
+    """
+    from editor.core.registro_log import obter_logger
+
+    detalhe = mensagem.strip() if mensagem else f"Falha externa em '{etapa}' ({categoria})"
+    if erro is not None:
+        detalhe = f"{detalhe}: {erro}"
+    obter_logger("telemetria").warning("%s", sanitizar_texto_caminhos(detalhe))
+
+    if not sentry_sdk:
+        return
+    try:
+        metrics_mod = getattr(sentry_sdk, "metrics", None)
+        if metrics_mod is not None and hasattr(metrics_mod, "count"):
+            atributos: dict[str, Any] = {
+                "etapa": sanitizar_texto_caminhos(etapa or "desconhecida"),
+                "categoria": sanitizar_texto_caminhos(categoria or "externa"),
+            }
+            if contexto:
+                for chave, valor in contexto.items():
+                    if isinstance(valor, (str, int, float, bool)):
+                        atributos[str(chave)] = (
+                            sanitizar_texto_caminhos(valor) if isinstance(valor, str) else valor
+                        )
+            metrics_mod.count("editor.falha_externa", 1, attributes=atributos)
+    except Exception:
+        pass
+
+
 def capturar_falha_submissao(
     erro: Exception,
     id_croqui: str = "",
     etapa: str = "",
     categoria: str = "inesperado",
     contexto_extra: Any = None,
+    *,
+    aguardar_envio: bool = False,
 ) -> Any:
     """
-    Captura e despacha uma falha de submissão de Pull Request para o Sentry com severidade,
-    tags taxonômicas, diário de comandos anexado e contexto operacional sanitizado.
-    Retorna o event_id do Sentry se enviado com sucesso, ou None.
+    Captura uma falha de submissão de Pull Request em escopo isolado.
+    Falhas de categoria `rede` são contabilizadas apenas via métrica + breadcrumb (sem Issue).
     """
+    if categoria == "rede":
+        registrar_falha_externa(
+            etapa=etapa or "submissao_pr",
+            categoria="rede",
+            erro=erro,
+            contexto={"id_croqui": id_croqui} if id_croqui else None,
+        )
+        return None
+
     if not sentry_sdk:
         return None
 
     try:
-        # Mapeamento taxonômico de severidade
         mapa_severidade = {
             "git_proxy": "fatal",
             "github_api": "fatal",
             "git_local": "fatal",
             "inesperado": "fatal",
             "autenticacao": "error",
-            "rede": "warning",
         }
         severidade = mapa_severidade.get(categoria, "fatal")
 
-        # Configura tags no escopo
-        if hasattr(sentry_sdk, "set_tag"):
-            sentry_sdk.set_tag("tipo_evento", "falha_publicacao_pr")
-            sentry_sdk.set_tag("categoria_erro", categoria)
-            sentry_sdk.set_tag("nivel_severidade", severidade)
+        with sentry_sdk.new_scope() as escopo:
+            escopo.set_tag("tipo_evento", "falha_publicacao_pr")
+            escopo.set_tag("categoria_erro", categoria)
+            escopo.set_tag("nivel_severidade", severidade)
             if id_croqui:
-                sentry_sdk.set_tag("id_croqui", id_croqui)
+                escopo.set_tag("id_croqui", id_croqui)
             if etapa:
-                sentry_sdk.set_tag("etapa_falha", etapa)
+                escopo.set_tag("etapa_falha", etapa)
+            escopo.set_level(severidade)
 
-        # Contexto operacional detalhado sanitizado
-        if contexto_extra and hasattr(sentry_sdk, "set_context"):
-            contexto_sanitizado = _sanitizar_objeto_recursivo(contexto_extra)
-            sentry_sdk.set_context("detalhes_submissao", contexto_sanitizado)
+            if contexto_extra:
+                escopo.set_context(
+                    "detalhes_submissao", _sanitizar_objeto_recursivo(contexto_extra)
+                )
 
-        # Anexa os binários de diário recente se disponíveis
-        _anexar_arquivos_diario_no_escopo()
+            event_id = escopo.capture_exception(erro)
 
-        # Dispara captura de exceção
-        event_id = None
-        if hasattr(sentry_sdk, "capture_exception"):
-            event_id = sentry_sdk.capture_exception(erro)
-            if hasattr(sentry_sdk, "flush"):
-                sentry_sdk.flush(timeout=5.0)
-
+        if aguardar_envio and hasattr(sentry_sdk, "flush"):
+            sentry_sdk.flush(timeout=5.0)
         return event_id
     except Exception:
         return None
@@ -478,54 +539,123 @@ def capturar_excecao(
     nivel_severidade: str | None = None,
     tags_extras: dict[str, str] | None = None,
     arquivos_anexos: Sequence[Path | str] | None = None,
+    *,
+    aguardar_envio: bool = False,
 ) -> Any:
     """
-    Captura qualquer exceção (incluindo falhas de salvamento e compilação),
-    registra tags, anexa o diário local sanitizado e envia silenciosamente ao Sentry com flush imediato.
-    Retorna o event_id se enviado com sucesso, ou None.
+    Captura uma exceção em escopo isolado (`new_scope()`), garantindo sanitização e anexo
+    automático do diário pelo event processor global. Por padrão despacha de forma assíncrona
+    sem bloquear a UI (`aguardar_envio=False`); passe `aguardar_envio=True` em crashes fatais.
     """
     if not sentry_sdk:
         return None
 
     try:
-        if hasattr(sentry_sdk, "set_tag"):
-            sentry_sdk.set_tag("tipo_evento", "excecao_editor")
+        with sentry_sdk.new_scope() as escopo:
+            escopo.set_tag("tipo_evento", "excecao_editor")
             if id_croqui:
-                sentry_sdk.set_tag("id_croqui", id_croqui)
+                escopo.set_tag("id_croqui", id_croqui)
             if etapa:
-                sentry_sdk.set_tag("etapa_falha", etapa)
+                escopo.set_tag("etapa_falha", etapa)
             if nivel_severidade:
-                sentry_sdk.set_tag("nivel_severidade", nivel_severidade)
+                escopo.set_tag("nivel_severidade", nivel_severidade)
+                escopo.set_level(nivel_severidade)
             if tags_extras:
                 for chave_tag, valor_tag in tags_extras.items():
-                    sentry_sdk.set_tag(chave_tag, valor_tag)
+                    escopo.set_tag(chave_tag, valor_tag)
 
-        if nivel_severidade and hasattr(sentry_sdk, "set_level"):
-            sentry_sdk.set_level(nivel_severidade)
+            if contexto_extra:
+                escopo.set_context("detalhes_erro", _sanitizar_objeto_recursivo(contexto_extra))
 
-        if contexto_extra and hasattr(sentry_sdk, "set_context"):
-            contexto_sanitizado = _sanitizar_objeto_recursivo(contexto_extra)
-            sentry_sdk.set_context("detalhes_erro", contexto_sanitizado)
+            if contextos_extras:
+                for nome_ctx, dados_ctx in contextos_extras.items():
+                    escopo.set_context(nome_ctx, _sanitizar_objeto_recursivo(dados_ctx))
 
-        if contextos_extras and hasattr(sentry_sdk, "set_context"):
-            for nome_ctx, dados_ctx in contextos_extras.items():
-                sentry_sdk.set_context(nome_ctx, _sanitizar_objeto_recursivo(dados_ctx))
+            _anexar_arquivos_extras_no_escopo(escopo, arquivos_anexos)
+            event_id = escopo.capture_exception(erro)
 
-        _anexar_arquivos_diario_no_escopo(arquivos_extras=arquivos_anexos)
-
-        event_id = None
-        if hasattr(sentry_sdk, "capture_exception"):
-            event_id = sentry_sdk.capture_exception(erro)
-            if hasattr(sentry_sdk, "flush"):
-                sentry_sdk.flush(timeout=5.0)
-
+        if aguardar_envio and hasattr(sentry_sdk, "flush"):
+            sentry_sdk.flush(timeout=5.0)
         return event_id
     except Exception:
         return None
 
 
+def reportar_erro(
+    erro: BaseException | str,
+    *,
+    etapa: str,
+    mensagem: str = "",
+    id_croqui: str = "",
+    contexto_extra: dict[str, Any] | None = None,
+    origem: Literal["auto", "interna_editor", "externa_ambiental"] = "auto",
+    arquivo_externo: bool = False,
+    fatal: bool = False,
+    aguardar_envio: bool = False,
+) -> Any:
+    """
+    Funil unificado de observabilidade para estados anormais e exceções recuperáveis/fatais:
+    - Classifica automaticamente entre `externa_ambiental` (breadcrumb WARNING + métrica sem Issue)
+      e `interna_editor` (log ERROR/CRITICAL no terminal + Robô Caótico + exatamente 1 evento rico no Sentry).
+    """
+    classificacao = classificar_erro(erro, arquivo_externo=arquivo_externo)
+    origem_efetiva = classificacao.origem if origem == "auto" else origem
+
+    if origem_efetiva == "externa_ambiental":
+        ctx_metrica: dict[str, Any] = dict(contexto_extra or {})
+        if classificacao.codigo_http is not None:
+            ctx_metrica["codigo_http"] = classificacao.codigo_http
+        if id_croqui:
+            ctx_metrica["id_croqui"] = id_croqui
+        registrar_falha_externa(
+            etapa=etapa,
+            categoria=classificacao.categoria,
+            erro=erro,
+            contexto=ctx_metrica,
+            mensagem=mensagem,
+        )
+        return None
+
+    from editor.core.registro_log import obter_logger
+
+    texto_log = mensagem.strip() if mensagem else f"Erro em '{etapa}'"
+    texto_completo = (
+        f"{texto_log}: {erro}" if str(erro) and str(erro) not in texto_log else texto_log
+    )
+    excecao_captura: BaseException = (
+        erro if isinstance(erro, BaseException) else RuntimeError(texto_completo)
+    )
+    ctx_envio = dict(contexto_extra or {})
+    if mensagem:
+        ctx_envio.setdefault("mensagem", mensagem)
+    event_id = capturar_excecao(
+        erro=excecao_captura,
+        id_croqui=id_croqui,
+        etapa=etapa,
+        contexto_extra=ctx_envio or None,
+        nivel_severidade="fatal" if fatal else "error",
+        aguardar_envio=aguardar_envio,
+    )
+
+    logger_etapa = obter_logger(etapa or "editor")
+    exc_info_arg: Any = (
+        (type(erro), erro, erro.__traceback__) if isinstance(erro, BaseException) else None
+    )
+    extra_flag = {"_sentry_ja_capturado": True}
+    if fatal:
+        logger_etapa.critical("%s", texto_completo, exc_info=exc_info_arg, extra=extra_flag)
+    else:
+        logger_etapa.error("%s", texto_completo, exc_info=exc_info_arg, extra=extra_flag)
+
+    return event_id
+
+
 @contextlib.contextmanager
-def ativar_sessao_sentry_robo_caotico(dsn: str | None = None) -> Iterator[None]:
+def ativar_sessao_sentry_robo_caotico(
+    dsn: str | None = None,
+    *,
+    transporte: Any | None = None,
+) -> Iterator[None]:
     """
     Mantém o Sentry continuamente ativo e liberado do início ao fim de uma campanha
     do Robô Caótico, permitindo que erros, breadcrumbs de comandos, logs e diário
@@ -537,7 +667,7 @@ def ativar_sessao_sentry_robo_caotico(dsn: str | None = None) -> Iterator[None]:
     hook_thread_anterior = getattr(threading, "excepthook", None)
     sessao_anterior = _sessao_robo_caotico_ativa
     _sessao_robo_caotico_ativa = True
-    inicializado = inicializar_telemetria(dsn=dsn)
+    inicializado = inicializar_telemetria(dsn=dsn, transporte=transporte)
     try:
         yield
     finally:
@@ -639,4 +769,5 @@ def capturar_crash_robo_caotico(
             nivel_severidade="fatal",
             tags_extras={"origem_crash": "robo_caotico"},
             arquivos_anexos=anexos,
+            aguardar_envio=True,
         )

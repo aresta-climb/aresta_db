@@ -233,7 +233,7 @@ def test_salvar_croqui_exibe_notificacao(qtbot, tmp_path, criar_janela):
     db_path.mkdir()
     with (
         patch.object(GerenciadorCroquiExperimental, "compilar_croqui"),
-        patch("editor.legacy_views.area_principal.QMessageBox.information") as mock_info,
+        patch("editor.views.dialogos_mensagem.QMessageBox.information") as mock_info,
     ):
         mock_workspace = MagicMock()
         mock_workspace.obter_caminho_database.return_value = db_path
@@ -249,7 +249,7 @@ def test_salvar_croqui_exibe_notificacao(qtbot, tmp_path, criar_janela):
         janela.pagina_imagens = MagicMock()
 
         with (
-            patch("editor.legacy_views.area_principal.QMessageBox.critical") as mock_crit,
+            patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit,
             patch.object(janela, "exibir_notificacao") as mock_notif,
         ):
             from PySide6.QtCore import QEventLoop, QTimer
@@ -289,7 +289,7 @@ def test_salvar_croqui_assincrono_nao_trava_ui(qtbot, tmp_path, criar_janela):
 
         with (
             patch.object(janela, "exibir_notificacao"),
-            patch("editor.legacy_views.area_principal.QMessageBox.critical") as mock_crit,
+            patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit,
         ):
             event_loop_ran = False
 
@@ -475,7 +475,7 @@ def test_salvar_croqui_remove_foco_do_widget_ativo(qtbot, tmp_path, criar_janela
         with (
             patch.object(QApplication, "focusWidget", return_value=edit),
             patch.object(edit, "clearFocus") as mock_clear,
-            patch("editor.legacy_views.area_principal.QMessageBox.critical") as mock_crit,
+            patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit,
             patch.object(janela.pagina_imagens.editor, "salvar_alteracoes"),
         ):
             from PySide6.QtCore import QEventLoop, QTimer
@@ -505,7 +505,7 @@ def test_salvar_croqui_renomeia_pasta_se_id_alterado(qtbot, tmp_path, criar_jane
 
     # Mocks para não chamar métodos pesados/reais do UI e Worker
     with (
-        patch("editor.legacy_views.area_principal.QMessageBox.information"),
+        patch("editor.views.dialogos_mensagem.QMessageBox.information"),
         patch("editor.legacy_views.area_principal.NotificacaoToast"),
     ):
         nova_pasta = croquis_dir / "20260501_new_id"
@@ -527,7 +527,7 @@ def test_salvar_croqui_renomeia_pasta_se_id_alterado(qtbot, tmp_path, criar_jane
         janela.pagina_imagens.carregar_imagens = MagicMock()
         janela.croqui_model.carregar_arquivos_externos = MagicMock()
 
-        with patch("editor.legacy_views.area_principal.QMessageBox.critical") as mock_crit:
+        with patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit:
             # Executar a ação alvo
             from PySide6.QtCore import QEventLoop, QTimer
 
@@ -700,7 +700,7 @@ def test_cancelar_fechamento_nao_deleta_undo_stack(mock_carregar, qtbot):
 
     # Chama o closeEvent simulando o usuário clicando em "Cancel" no alerta
     with patch(
-        "editor.legacy_views.area_principal.QMessageBox.question",
+        "editor.views.dialogos_mensagem.QMessageBox.question",
         return_value=QMessageBox.StandardButton.Cancel,
     ):
         event = MagicMock(spec=QCloseEvent)
@@ -1214,7 +1214,7 @@ def test_edicao_na_janela_principal_grava_diario_e_salva_consolida(qtbot, tmp_pa
     # Simula salvamento
     with (
         patch("editor.core.croqui_experimental.GerenciadorCroquiExperimental") as mock_cls,
-        patch("editor.legacy_views.area_principal.QMessageBox.critical") as mock_crit,
+        patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit,
         patch("editor.legacy_views.area_principal.NotificacaoToast"),
     ):
         mock_gerenciador = mock_cls.return_value

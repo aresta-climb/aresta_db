@@ -207,7 +207,10 @@ class ClienteAuthSupabase:
         try:
             res_json = resposta.json()
             dados = res_json if isinstance(res_json, dict) else {"resultado": res_json}
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("auth_supabase").warning("Resposta não-JSON do Supabase Auth: %s", exc)
             dados = {"msg": resposta.text}
 
         if not resposta.ok:

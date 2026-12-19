@@ -590,3 +590,87 @@ def test_aresta_criar_pull_request_via_mcp_acoplada_a_gui_sem_bloquear(qtbot, tm
     )
     with pytest.raises(RuntimeError, match="ExperimentalWorkspace"):
         _chamar(servidor_sem_pr, "aresta_criar_pull_request", {})
+
+
+def test_aresta_salvar_emite_croqui_salvo_e_sincroniza_editores_vivos(qtbot, tmp_path: Path):
+    """Valida que aresta_salvar emite croqui_salvo, apaga imagem órfã no disco e sincroniza Mapas e Imagens."""
+    import io
+
+    from PIL import Image
+    from PySide6.QtWidgets import QGraphicsPixmapItem
+
+    from editor.legacy_views.widget_editor_imagens import WidgetEditorImagens
+    from editor.views.widget_editor_mapas import WidgetEditorMapas
+
+    workspace = _WorkspaceFake(tmp_path, id_croqui_atual="cipo_sync_mcp")
+    caminho_db = workspace.obter_caminho_database()
+    pasta_imagens = caminho_db / "imagens"
+    pasta_imagens.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (200, 150), color=(200, 30, 30)).save(
+        pasta_imagens / "mapa_antigo.webp", format="WEBP"
+    )
+
+    croqui = croqui_pb2.Croqui(uid="uid_croqui_sync", id="cipo_sync_mcp", nome="Sync MCP")
+    mapa = croqui.mapas_gerais.conteudo.mapas.add()
+    mapa.caminho_imagem_mapa = "imagens/mapa_antigo.webp"
+    mapa.largura_mapa = 200
+    mapa.altura_mapa = 150
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(caminho_db)
+    historico = GerenciadorHistorico()
+    controller = CroquiController(model, historico)
+
+    widget_mapas = WidgetEditorMapas(croqui_model=model, croqui_controller=controller)
+    widget_imagens = WidgetEditorImagens(
+        imagens_path=str(pasta_imagens),
+        croqui_model=model,
+        croqui_controller=controller,
+    )
+    qtbot.addWidget(widget_mapas)
+    qtbot.addWidget(widget_imagens)
+    widget_mapas.configurar_lista_mapas()
+    widget_mapas.carregar_mapa(mapa)
+    widget_imagens.select_image_by_name("mapa_antigo.webp")
+
+    servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
+    registrar_ferramentas_ciclo_vida(
+        servidor=servidor,
+        model=model,
+        undo_stack=historico,
+        workspace=workspace,
+    )
+
+    sinais_salvo: list[bool] = []
+    model.croqui_salvo.connect(lambda: sinais_salvo.append(True))
+
+    # Troca a imagem do mapa (como faz aresta_alterar_campo_imagem) e salva via MCP
+    buf_novo = io.BytesIO()
+    Image.new("RGB", (480, 360), color=(20, 180, 90)).save(buf_novo, format="WEBP")
+    controller.alterar_campo_imagem(
+        mapa,
+        "caminho_imagem_mapa",
+        "imagens/mapa_antigo.webp",
+        None,
+        "imagens/mapa_novo.webp",
+        buf_novo.getvalue(),
+    )
+
+    res_salvar = _chamar(servidor, "aresta_salvar", {})
+    assert res_salvar["status"] == "ok"
+    assert sinais_salvo == [True]
+    assert not (pasta_imagens / "mapa_antigo.webp").exists()
+    assert (pasta_imagens / "mapa_novo.webp").is_file()
+
+    # Ambos os editores refletem apenas a imagem nova sem erro
+    nomes_imagens = [
+        widget_imagens.list_widget.item(i).text() for i in range(widget_imagens.list_widget.count())
+    ]
+    assert nomes_imagens == ["mapa_novo.webp"]
+    assert widget_imagens.viewer.scene().sceneRect().width() == 480.0
+    cena_mapas = widget_mapas.visualizador.scene()
+    assert cena_mapas is not None
+    pix_itens = [it for it in cena_mapas.items() if isinstance(it, QGraphicsPixmapItem)]
+    assert len(pix_itens) == 1
+    assert pix_itens[0].pixmap().width() == 480
+    assert pix_itens[0].pixmap().height() == 360

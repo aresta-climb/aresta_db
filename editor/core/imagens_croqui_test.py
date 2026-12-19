@@ -4,6 +4,7 @@
 from aresta_api.proto.generated import croqui_pb2
 from editor.core.imagens_croqui import (
     extrair_caminhos_imagens,
+    imagem_esta_referenciada_no_croqui,
     obter_imagens_orfas_ao_remover,
 )
 from editor.models.readonly_proxy import ReadOnlyProxy
@@ -131,3 +132,54 @@ class TestImagensCroqui:
         imagens_ram = {"imagens/capa_exclusiva.webp": b"bytes_da_capa"}
         orfas = obter_imagens_orfas_ao_remover(croqui, sg, imagens_ram)
         assert orfas == {"imagens/capa_exclusiva.webp": b"bytes_da_capa"}
+
+    def test_extrair_caminhos_imagens_em_markdown_de_paginas_e_descricoes(self):
+        croqui = croqui_pb2.Croqui()
+        croqui.paginas.capa.conteudo = (
+            "Veja a entrada ![Entrada](imagens/entrada_setor.webp) e "
+            'também ![Croqui](./imagens/croqui_antigo.webp "Legenda") '
+            "além de ![Ext](https://example.com/foto.png)."
+        )
+        croqui.creditos.append("Foto por ![Autor](imagens/credito_autor.webp)")
+        sg = croqui.setores_ou_grupos.add()
+        sg.setor.conteudo.descricao = "Aproximação por ![Trilha](imagens\\trilha_sul.webp)"
+
+        caminhos = extrair_caminhos_imagens(croqui)
+        assert "imagens/entrada_setor.webp" in caminhos
+        assert "imagens/croqui_antigo.webp" in caminhos
+        assert "imagens/credito_autor.webp" in caminhos
+        assert "imagens/trilha_sul.webp" in caminhos
+        assert all("example.com" not in c for c in caminhos)
+
+    def test_imagem_esta_referenciada_no_croqui_considera_mapas_e_markdown(self):
+        croqui = croqui_pb2.Croqui()
+        croqui.paginas.capa.conteudo = "Referência em markdown: ![Foto](imagens/foto_md.webp)"
+        croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapa_a.webp")
+
+        assert imagem_esta_referenciada_no_croqui(croqui, "imagens/foto_md.webp") is True
+        assert imagem_esta_referenciada_no_croqui(croqui, "imagens\\mapa_a.webp") is True
+        assert imagem_esta_referenciada_no_croqui(croqui, "./imagens/foto_md.webp") is True
+        assert imagem_esta_referenciada_no_croqui(croqui, "imagens/nao_usada.webp") is False
+        assert imagem_esta_referenciada_no_croqui(None, "imagens/foto_md.webp") is False
+        assert imagem_esta_referenciada_no_croqui(croqui, "") is False
+
+    def test_obter_imagens_orfas_ao_remover_inclui_imagens_do_disco_e_protege_markdown(self):
+        croqui = croqui_pb2.Croqui()
+        sg = croqui.setores_ou_grupos.add()
+        setor = sg.setor.conteudo
+        setor.mapas.add(caminho_imagem_mapa="imagens/mapa_disco.webp")
+        setor.mapas.add(caminho_imagem_mapa="imagens/mapa_tambem_no_md.webp")
+        croqui.paginas.capa.conteudo = "Usado também aqui: ![Mapa](imagens/mapa_tambem_no_md.webp)"
+
+        banco_disco = {
+            "imagens/mapa_disco.webp": b"bytes_do_disco",
+            "imagens/mapa_tambem_no_md.webp": b"bytes_compartilhados",
+        }
+
+        orfas = obter_imagens_orfas_ao_remover(
+            croqui,
+            sg,
+            imagens_em_ram={},
+            resolvedor_bytes=lambda c: banco_disco.get(c),
+        )
+        assert orfas == {"imagens/mapa_disco.webp": b"bytes_do_disco"}

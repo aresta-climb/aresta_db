@@ -150,7 +150,10 @@ def eh_tile_placeholder_sem_dados(dados_imagem: bytes) -> bool:
                 if hist_alpha[0] == img.width * img.height:
                     return True
             rgb = img.convert("RGB")
-    except Exception:
+    except Exception as exc:
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("satelite").warning("Falha ao decodificar tile de satélite: %s", exc)
         return True
 
     total_pixels = max(1, rgb.width * rgb.height)
@@ -202,6 +205,13 @@ class _TarefaTileSatelite:
             if not self._cancelado:
                 self._provedor.tile_indisponivel.emit(self._zoom, self._x, self._y)
         except Exception as erro:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                erro,
+                etapa="satelite_tiles",
+                mensagem=f"Falha ao baixar tile de satélite ({self._zoom}/{self._x}/{self._y})",
+            )
             if not self._cancelado:
                 self._provedor.erro_tile.emit(self._zoom, self._x, self._y, str(erro))
         finally:

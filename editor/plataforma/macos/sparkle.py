@@ -57,7 +57,10 @@ def carregar_biblioteca_sparkle(
 
     try:
         return ctypes.CDLL(str(binario))
-    except (OSError, Exception):
+    except Exception as exc:
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("plataforma.sparkle").warning("Falha ao carregar binário Sparkle: %s", exc)
         return None
 
 
@@ -86,7 +89,10 @@ def obter_controlador_sparkle() -> Any | None:
         sel_shared = objc.sel_registerName(b"sharedUpdaterController")
         controlador = objc.objc_msgSend(cls, sel_shared)
         return controlador
-    except Exception:
+    except Exception as exc:
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("plataforma.sparkle").warning("Controlador Sparkle indisponível: %s", exc)
         return None
 
 
@@ -108,5 +114,10 @@ def solicitar_verificacao_sparkle(controlador: Any | None = None) -> bool:
         sel_check = objc.sel_registerName(b"checkForUpdates:")
         objc.objc_msgSend(instancia, sel_check, None)
         return True
-    except Exception:
+    except Exception as exc:
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("plataforma.sparkle").warning(
+            "Falha ao invocar checkForUpdates no Sparkle: %s", exc
+        )
         return False

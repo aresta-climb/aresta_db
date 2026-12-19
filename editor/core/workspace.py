@@ -13,6 +13,14 @@ from typing import Protocol
 from editor.core.classificador_mensagens import filtrar_mensagens_de_log
 
 
+def eh_erro_validacao_compilacao_croqui(erro: BaseException) -> bool:
+    """Identifica erros esperados de validação do conteúdo do croqui reportados pelo compilador."""
+    if not isinstance(erro, RuntimeError):
+        return False
+    texto = str(erro).lower()
+    return "erros durante o deploy" in texto or "erro durante a compilação do croqui" in texto
+
+
 def _filtrar_mensagens(saida_str: str) -> list[str]:
     return filtrar_mensagens_de_log(saida_str)
 
@@ -98,8 +106,12 @@ class ExperimentalWorkspace:
                 with open(meta_path, encoding="utf-8") as f:
                     dados = json.load(f)
                     return str(dados.get("commit_base_sha", ""))
-            except Exception:
-                pass
+            except Exception as exc:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("workspace").warning(
+                    "Falha ao ler metadados de commit base do croqui: %s", exc
+                )
         return ""
 
     def obter_id_croqui_atual(self) -> str:
@@ -145,7 +157,21 @@ class ExperimentalWorkspace:
                 resultado_compilacao = gerenciador.compilar_croqui(caminho)
                 database_modificado = bool(resultado_compilacao)
             except Exception as e:
-                print(f"Erro ao compilar croqui: {e}")
+                if eh_erro_validacao_compilacao_croqui(e):
+                    from editor.core.registro_log import obter_logger
+
+                    obter_logger("workspace").warning(
+                        "Compilação do croqui experimental encontrou erros de validação: %s", e
+                    )
+                else:
+                    from editor.core.telemetria import reportar_erro
+
+                    reportar_erro(
+                        e,
+                        etapa="compilacao_croqui_experimental",
+                        mensagem=f"Erro ao compilar croqui experimental: {e}",
+                    )
+                out.write(f"Erro ao compilar croqui: {e}\n")
 
         mensagens = _filtrar_mensagens(out.getvalue())
         if self.diario:
@@ -284,7 +310,21 @@ class LocalRepoWorkspace:
                         )
                     )
                 except Exception as e:
-                    print(f"Erro ao compilar croqui: {e}")
+                    if eh_erro_validacao_compilacao_croqui(e):
+                        from editor.core.registro_log import obter_logger
+
+                        obter_logger("workspace").warning(
+                            "Compilação do croqui local encontrou erros de validação: %s", e
+                        )
+                    else:
+                        from editor.core.telemetria import reportar_erro
+
+                        reportar_erro(
+                            e,
+                            etapa="compilacao_croqui_local",
+                            mensagem=f"Erro ao compilar croqui local: {e}",
+                        )
+                    out.write(f"Erro ao compilar croqui: {e}\n")
 
                 # Atualiza a saúde dos croquis em memória sem invocar subprocesso
                 raiz_repo = self.caminho_raiz.parent.parent
@@ -404,7 +444,21 @@ class HeadlessWorkspace:
                     )
                 )
             except Exception as e:
-                print(f"Erro ao compilar croqui: {e}")
+                if eh_erro_validacao_compilacao_croqui(e):
+                    from editor.core.registro_log import obter_logger
+
+                    obter_logger("workspace").warning(
+                        "Compilação headless do croqui encontrou erros de validação: %s", e
+                    )
+                else:
+                    from editor.core.telemetria import reportar_erro
+
+                    reportar_erro(
+                        e,
+                        etapa="compilacao_croqui_local_unitario",
+                        mensagem=f"Erro ao compilar croqui local: {e}",
+                    )
+                out.write(f"Erro ao compilar croqui: {e}\n")
 
         mensagens = _filtrar_mensagens(out.getvalue())
         return caminho, mensagens, database_modificado

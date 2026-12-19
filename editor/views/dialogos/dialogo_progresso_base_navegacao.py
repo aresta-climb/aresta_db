@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from aresta_api.proto.generated import croqui_pb2
+from editor.core.telemetria import reportar_erro
 from geoespacial.cliente_overpass import ClienteOverpass
 from geoespacial.cliente_terrarium import ClienteTerrarium, GradeElevacaoTerrarium
 from geoespacial.extrator_contexto_osm import (
@@ -175,6 +176,7 @@ class DialogoProgressoBaseNavegacao(QDialog):
         except ErroOperacaoGeoespacialCancelada:
             self._emissor.cancelado.emit()
         except Exception as exc:
+            reportar_erro(exc, etapa="editor.navegacao.baixar_base")
             self._emissor.erro.emit(str(exc))
 
     def _registrar_progresso(self, mensagem: str, percentual: int) -> None:

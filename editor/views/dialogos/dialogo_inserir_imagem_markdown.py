@@ -22,7 +22,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
-    QMessageBox,
     QPushButton,
     QTabWidget,
     QVBoxLayout,
@@ -36,6 +35,7 @@ from editor.core.processamento_imagem_campo import (
     obter_metadados_imagem,
     sanitizar_nome_imagem,
 )
+from editor.core.registro_log import obter_logger
 from editor.core.transformacoes_imagem import cortar_imagem_bytes
 from editor.views.componentes.area_drop_imagem import (
     FILTRO_ARQUIVOS_IMAGEM,
@@ -44,6 +44,9 @@ from editor.views.componentes.area_drop_imagem import (
 from editor.views.dialogos.componentes_dialogo_imagem import (
     obter_icone_miniatura_imagem,
 )
+from editor.views.dialogos_mensagem import exibir_aviso
+
+logger = obter_logger("views.dialogo_inserir_imagem_markdown")
 
 
 class DialogoInserirImagemMarkdown(QDialog):
@@ -95,7 +98,11 @@ class DialogoInserirImagemMarkdown(QDialog):
                                 self.lista_imagens.setCurrentItem(item)
                                 self.nome_imagem_selecionada = p.name
                                 break
-                except Exception:
+                except Exception as exc:
+                    logger.warning(
+                        "Falha ao verificar se imagem inicial é interna ao croqui: %s",
+                        exc,
+                    )
                     eh_interna = False
 
             if not eh_interna:
@@ -262,7 +269,13 @@ class DialogoInserirImagemMarkdown(QDialog):
     def carregar_imagem_arquivo(self, caminho_arquivo: str | Path) -> None:
         caminho = Path(caminho_arquivo)
         if not caminho.exists() or not caminho.is_file():
-            QMessageBox.warning(self, "Erro", "Arquivo não encontrado.")
+            exibir_aviso(
+                self,
+                "Erro",
+                "Arquivo não encontrado.",
+                etapa="editor.inserir_imagem_markdown.arquivo_inexistente",
+                categoria_externa="arquivo_externo",
+            )
             return
 
         try:
@@ -270,7 +283,14 @@ class DialogoInserirImagemMarkdown(QDialog):
             self.carregar_imagem_bytes(bytes_originais, nome_sugerido_origem=caminho.name)
             self.fonte_imagem_importacao = str(caminho)
         except Exception as e:
-            QMessageBox.warning(self, "Erro", f"Falha ao ler arquivo: {e}")
+            exibir_aviso(
+                self,
+                "Erro",
+                f"Falha ao ler arquivo: {e}",
+                etapa="editor.inserir_imagem_markdown.ler_arquivo",
+                categoria_externa="arquivo_externo",
+                erro=e,
+            )
 
     def carregar_imagem_bytes(
         self, bytes_originais: bytes, nome_sugerido_origem: str | None = None
@@ -282,16 +302,19 @@ class DialogoInserirImagemMarkdown(QDialog):
                 len(bytes_originais) > 12 and b"ftyp" in bytes_originais[4:12]
             )
             if eh_heic and not garantir_suporte_heif():
-                QMessageBox.warning(
+                exibir_aviso(
                     self,
                     "Erro",
                     "O suporte a imagens HEIC/HEIF requer a biblioteca 'pillow-heif'.\n"
                     "Reinicie o editor ou instale via 'pip install pillow-heif'.",
+                    etapa="editor.inserir_imagem_markdown.heic_indisponivel",
+                    categoria_externa="dependencia_opcional",
                 )
                 return
             try:
                 bytes_webp, w_final, h_final = comprimir_imagem_para_bytes_webp(bytes_originais)
-            except Exception:
+            except Exception as exc:
+                logger.warning("Falha ao comprimir bytes externos para WebP: %s", exc)
                 bytes_webp = bytes_originais
                 w_final, h_final = (100, 100)
         else:
@@ -398,6 +421,11 @@ class DialogoInserirImagemMarkdown(QDialog):
         elif isinstance(objeto_imagem, bytes):
             self.carregar_imagem_bytes(objeto_imagem)
 
+    def _obter_imagens_removidas(self) -> set[str]:
+        if self.model and hasattr(self.model, "obter_imagens_removidas"):
+            return {str(rel).replace("\\", "/") for rel in self.model.obter_imagens_removidas()}
+        return set()
+
     def _gerar_nome_unico(self, nome_orig: str) -> str:
         nome_sanitizado = sanitizar_nome_imagem(nome_orig)
         stem = nome_sanitizado[:-5] if nome_sanitizado.endswith(".webp") else nome_sanitizado
@@ -407,9 +435,15 @@ class DialogoInserirImagemMarkdown(QDialog):
             if (self.model and hasattr(self.model, "obter_imagens_em_memoria"))
             else set()
         )
+        imagens_removidas = self._obter_imagens_removidas()
 
         def existe(nome: str) -> bool:
-            return (self.pasta_imagens / nome).exists() or f"imagens/{nome}" in imagens_memoria
+            chave_rel = f"imagens/{nome}"
+            if chave_rel in imagens_memoria:
+                return True
+            if chave_rel in imagens_removidas:
+                return False
+            return (self.pasta_imagens / nome).exists()
 
         if not existe(nome_sanitizado):
             return nome_sanitizado
@@ -424,10 +458,19 @@ class DialogoInserirImagemMarkdown(QDialog):
         self._galeria_carregada = True
         nomes_adicionados = set()
         extensoes = {".webp", ".png", ".jpg", ".jpeg", ".bmp"}
+        imagens_removidas = self._obter_imagens_removidas()
+        imagens_ram = (
+            {str(k).replace("\\", "/") for k in self.model.obter_imagens_em_memoria().keys()}
+            if (self.model and hasattr(self.model, "obter_imagens_em_memoria"))
+            else set()
+        )
 
         if self.pasta_imagens.exists():
             for arquivo in sorted(self.pasta_imagens.iterdir()):
                 if arquivo.is_file() and arquivo.suffix.lower() in extensoes:
+                    chave_rel = f"imagens/{arquivo.name}"
+                    if chave_rel in imagens_removidas and chave_rel not in imagens_ram:
+                        continue
                     icone = obter_icone_miniatura_imagem(
                         arquivo.name, pasta_imagens=self.pasta_imagens, model=self.model
                     )
@@ -539,10 +582,13 @@ class DialogoInserirImagemMarkdown(QDialog):
                 self.btn_inserir.setEnabled(False)
                 return
 
-        # 3. Verifica se o nome já existe no disco
+        # 3. Verifica se o nome já existe no disco (ignorando imagens marcadas como removidas)
         if self.caminho_db:
             caminho_abs = self.pasta_imagens / nome_arquivo
-            if caminho_abs.exists():
+            if (
+                caminho_abs.exists()
+                and f"imagens/{nome_arquivo}" not in self._obter_imagens_removidas()
+            ):
                 self.rotulo_aviso.setText(
                     f"⚠ O arquivo '{nome_arquivo}' já existe na pasta imagens/. Escolha outro nome."
                 )
@@ -555,10 +601,11 @@ class DialogoInserirImagemMarkdown(QDialog):
     def accept(self) -> None:
         legenda = self.input_legenda.text().strip()
         if not legenda:
-            QMessageBox.warning(
+            exibir_aviso(
                 self,
                 "Legenda Obrigatória",
                 "Por favor, informe a legenda da imagem antes de inserir.",
+                etapa="editor.inserir_imagem_markdown.validacao",
             )
             self.input_legenda.setFocus()
             return

@@ -780,3 +780,34 @@ class TestDialogoAdicionarMapa:
         dialogo._ao_selecionar_item_galeria()
         assert dialogo.obter_bytes_imagem_processada() is None
         assert dialogo.btn_ok.isEnabled() is False
+
+    def test_ignora_imagens_marcadas_como_removidas_na_galeria_e_validacao(
+        self, qtbot, tmp_path, imagem_png_teste
+    ):
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (200, 150), color=(40, 80, 120)).save(
+            pasta_img / "antiga.webp", format="WEBP"
+        )
+        Image.new("RGB", (200, 150), color=(120, 80, 40)).save(
+            pasta_img / "ativa.webp", format="WEBP"
+        )
+
+        model = CroquiModel(Croqui())
+        model.definir_caminho_db(tmp_path)
+        model.remover_imagem_memoria("imagens/antiga.webp")
+
+        dialogo = DialogoAdicionarMapa("antiga.webp", db_dir=tmp_path, model=model)
+        qtbot.addWidget(dialogo)
+
+        # Na galeria, a imagem marcada como removida (tombstone) não aparece
+        dialogo.tab_widget.setCurrentIndex(1)
+        nomes = [dialogo.lista_imagens.item(i).text() for i in range(dialogo.lista_imagens.count())]
+        assert nomes == ["ativa.webp"]
+
+        # Na aba importar, reutilizar o nome da imagem tombstonada não gera erro de conflito
+        dialogo.tab_widget.setCurrentIndex(0)
+        dialogo.carregar_imagem_arquivo(str(imagem_png_teste))
+        dialogo.input_nome.setText("antiga.webp")
+        assert dialogo.btn_ok.isEnabled() is True
+        assert dialogo.rotulo_aviso.text() == ""

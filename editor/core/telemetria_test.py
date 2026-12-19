@@ -1,24 +1,85 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import logging
 import os
 import sys
+import threading
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from typing import Any
 
+import pytest
+import sentry_sdk as sdk_real
+
+import editor.core.telemetria as telemetria_mod
+from editor.core.registro_log import obter_logger
 from editor.core.telemetria import (
     anexar_diario_escopo,
+    ativar_sessao_sentry_robo_caotico,
+    capturar_crash_robo_caotico,
+    capturar_excecao,
+    capturar_falha_submissao,
     configurar_tratamento_excecoes_globais,
+    encerrar_telemetria,
+    escopo_isolado_semente_sentry,
+    escopo_silencioso_ddmin_sentry,
     inicializar_telemetria,
     limpar_caminhos_extras_sanitizacao,
+    registrar_breadcrumb_comando,
+    registrar_breadcrumb_submissao,
     registrar_caminho_repo_local,
     registrar_contexto_croqui,
+    registrar_falha_externa,
+    reportar_erro,
+    resolver_ambiente_telemetria,
     sanitizar_evento_sentry,
+    sanitizar_metrica_sentry,
     sanitizar_texto_caminhos,
 )
+from editor.core.telemetria_fake import TransporteSentryFake
 
 
-def test_sanitizar_texto_caminhos():
+class _CapturadorLog(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(level=logging.DEBUG)
+        self.registros: list[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.registros.append(record)
+
+
+@pytest.fixture
+def sessao_sentry_fake() -> Any:
+    transporte = TransporteSentryFake()
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    anterior_ambiente = os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
+    hook_sys_orig = sys.excepthook
+    hook_thread_orig = threading.excepthook
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    anexar_diario_escopo(None)
+    assert (
+        inicializar_telemetria(
+            dsn="https://public@example.com/1",
+            transporte=transporte,
+        )
+        is True
+    )
+    try:
+        yield transporte
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        anexar_diario_escopo(None)
+        sys.excepthook = hook_sys_orig
+        threading.excepthook = hook_thread_orig
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+        if anterior_ambiente is not None:
+            os.environ["ARESTA_SENTRY_AMBIENTE"] = anterior_ambiente
+
+
+def test_sanitizar_texto_caminhos() -> None:
     user_dir = str(Path.home())
     appdata_dir = os.environ.get("APPDATA", user_dir)
 
@@ -29,12 +90,11 @@ def test_sanitizar_texto_caminhos():
     assert "%appdata%" in sanitizado or "%userprofile%" in sanitizado
 
 
-def test_sanitizar_texto_caminhos_barras_duplas_escapadas():
+def test_sanitizar_texto_caminhos_barras_duplas_escapadas() -> None:
     user_dir = str(Path.home())
     localappdata_dir = os.environ.get("LOCALAPPDATA", user_dir)
     appdata_dir = os.environ.get("APPDATA", user_dir)
 
-    # Simula repr() de tuplas de erro como em exceções shutil.Error
     localappdata_escapado = localappdata_dir.replace("\\", "\\\\")
     appdata_escapado = appdata_dir.replace("\\", "\\\\")
 
@@ -51,7 +111,20 @@ def test_sanitizar_texto_caminhos_barras_duplas_escapadas():
     assert "%appdata%" in sanitizado or "%userprofile%" in sanitizado
 
 
-def test_sanitizar_caminho_repo_local():
+def test_sanitizar_tokens_github_e_jwt() -> None:
+    texto = (
+        "Falha com ghp_1234567890abcdefghijklmnop e gho_AbCdEfGhIjKlMnOpQrSt "
+        "e github_pat_11AA22BB_33CC44DD e Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.assinatura_xyz"
+    )
+    sanitizado = sanitizar_texto_caminhos(texto)
+    assert "ghp_" not in sanitizado
+    assert "gho_" not in sanitizado
+    assert "github_pat_" not in sanitizado
+    assert "eyJhbGciOiJIUzI1NiJ9" not in sanitizado
+    assert sanitizado.count("[TOKEN_OCULTADO]") == 4
+
+
+def test_sanitizar_caminho_repo_local() -> None:
     limpar_caminhos_extras_sanitizacao()
     repo_ficticio = r"D:\Projetos\EmpresaX\aresta_db"
     registrar_caminho_repo_local(repo_ficticio)
@@ -64,10 +137,10 @@ def test_sanitizar_caminho_repo_local():
     limpar_caminhos_extras_sanitizacao()
 
 
-def test_sanitizar_evento_sentry():
+def test_sanitizar_evento_e_metrica_sentry() -> None:
     user_dir = str(Path.home())
     evento = {
-        "message": f"Falha ao carregar {user_dir}\\aresta\\db",
+        "message": f"Falha ao carregar {user_dir}\\aresta\\db com ghp_secret1234567890",
         "exception": {
             "values": [
                 {
@@ -80,8 +153,9 @@ def test_sanitizar_evento_sentry():
     }
 
     evento_limpo = sanitizar_evento_sentry(evento, hint={})
-
     assert user_dir not in evento_limpo["message"]
+    assert "ghp_secret1234567890" not in evento_limpo["message"]
+    assert "[TOKEN_OCULTADO]" in evento_limpo["message"]
     assert user_dir not in evento_limpo["exception"]["values"][0]["value"]
     assert (
         user_dir
@@ -89,31 +163,23 @@ def test_sanitizar_evento_sentry():
     )
     assert user_dir not in evento_limpo["breadcrumbs"]["values"][0]["message"]
 
+    metrica = {
+        "name": "editor.falha_externa",
+        "attributes": {"detalhe": f"Erro em {user_dir}\\arq.webp token gho_abcdef123456"},
+    }
+    metrica_limpa = sanitizar_metrica_sentry(metrica, hint={})
+    assert user_dir not in metrica_limpa["attributes"]["detalhe"]
+    assert "[TOKEN_OCULTADO]" in metrica_limpa["attributes"]["detalhe"]
 
-def test_inicializar_telemetria() -> None:
-    import sentry_sdk as sdk_real
 
-    from editor.core.telemetria import encerrar_telemetria
-
-    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
-    anterior_ambiente = os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
-    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
-    try:
-        sucesso = inicializar_telemetria(dsn="https://public@example.com/1")
-        assert sucesso is True
-        cliente = sdk_real.get_client()
-        assert cliente.is_active() is True
-        assert cliente.options["before_send"] == sanitizar_evento_sentry
-        assert cliente.options["auto_enabling_integrations"] is False
-        assert cliente.options["environment"] == "development"
-    finally:
-        encerrar_telemetria(timeout=0.5)
-        if anterior_desativar is None:
-            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
-        else:
-            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
-        if anterior_ambiente is not None:
-            os.environ["ARESTA_SENTRY_AMBIENTE"] = anterior_ambiente
+def test_inicializar_telemetria(sessao_sentry_fake: TransporteSentryFake) -> None:
+    _ = sessao_sentry_fake
+    cliente = sdk_real.get_client()
+    assert cliente.is_active() is True
+    assert cliente.options["before_send"] == sanitizar_evento_sentry
+    assert cliente.options["before_send_metric"] == sanitizar_metrica_sentry
+    assert cliente.options["auto_enabling_integrations"] is False
+    assert cliente.options["environment"] == "development"
 
 
 def test_inicializar_telemetria_desativada_por_variavel_ambiente() -> None:
@@ -129,112 +195,188 @@ def test_inicializar_telemetria_desativada_por_variavel_ambiente() -> None:
             os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
 
 
-@patch("editor.core.telemetria.sentry_sdk")
-def test_encerrar_telemetria(mock_sentry):
-    mock_cliente = MagicMock()
-    mock_sentry.get_client.return_value = mock_cliente
+def test_logging_integration_anexa_diario_automaticamente_sem_duplicar(
+    sessao_sentry_fake: TransporteSentryFake, tmp_path: Path
+) -> None:
+    from editor.core.diario import GerenciadorDiario
 
-    from editor.core.telemetria import encerrar_telemetria
+    diario = GerenciadorDiario(tmp_path)
+    diario.caminho_pendente.write_bytes(b"dados_pendente_real")
+    diario.caminho_salvo.write_bytes(b"dados_salvo_real")
+    anexar_diario_escopo(diario)
 
-    encerrar_telemetria(timeout=1.5)
+    log = obter_logger("teste_logging_diario")
+    log.info("Acao informativa gera apenas breadcrumb")
+    log.warning("Aviso operacional gera apenas breadcrumb")
+    assert len(sessao_sentry_fake.eventos) == 0
 
-    mock_sentry.get_client.assert_called_once()
-    mock_cliente.close.assert_called_once_with(timeout=1.5)
+    log.error("Anomalia real capturada via logger.error")
 
-
-@patch("editor.core.telemetria.sentry_sdk")
-def test_registrar_contexto_croqui(mock_sentry):
-    registrar_contexto_croqui(id_croqui="croqui_123", commit_base_sha="abc12345")
-    mock_sentry.set_tag.assert_any_call("id_croqui", "croqui_123")
-    mock_sentry.set_tag.assert_any_call("commit_base_sha", "abc12345")
-
-
-@patch("editor.core.telemetria.sentry_sdk")
-def test_anexar_diario_escopo(mock_sentry, tmp_path):
-    mock_diario = MagicMock()
-    mock_diario.exportar_diario_anonimizado.return_value = [
-        {"classe": "CmdAlterarCampo", "campo": "nome"}
-    ]
-
-    anexar_diario_escopo(mock_diario)
-
-    mock_sentry.set_context.assert_called_once()
-    nome_contexto, dados = mock_sentry.set_context.call_args[0]
-    assert nome_contexto == "historico_comandos"
-    assert len(dados["comandos"]) == 1
+    assert len(sessao_sentry_fake.eventos) == 1
+    evento = sessao_sentry_fake.eventos[0]
+    assert evento["level"] == "error"
+    nomes_anexos = [nome for nome, _ in sessao_sentry_fake.anexos_por_evento[0]]
+    assert nomes_anexos.count("diario_pendente.bin") == 1
+    assert nomes_anexos.count("diario_salvo.bin") == 1
 
 
-@patch("editor.core.telemetria.sentry_sdk")
-def test_anexar_arquivos_diario_no_momento_do_crash(mock_sentry, tmp_path):
-    from editor.core.telemetria import _anexar_arquivos_diario_no_escopo
+def test_capturar_excecao_isola_escopo_e_nao_bloqueia_com_flush_por_padrao(
+    sessao_sentry_fake: TransporteSentryFake,
+) -> None:
+    registrar_contexto_croqui(id_croqui="croqui_padrao", commit_base_sha="sha123")
 
-    mock_diario = MagicMock()
-    p_pend = tmp_path / "diario_pendente.bin"
-    p_pend.write_bytes(b"bytes_pendente")
-    p_salv = tmp_path / "diario_salvo.bin"
-    p_salv.write_bytes(b"bytes_salvo")
-    mock_diario.caminho_pendente = p_pend
-    mock_diario.caminho_salvo = p_salv
+    ev_fatal = capturar_excecao(
+        RuntimeError("falha fatal de boot"),
+        etapa="boot",
+        nivel_severidade="fatal",
+        aguardar_envio=True,
+    )
+    assert ev_fatal is not None
+    assert sessao_sentry_fake.chamadas_flush == 1
 
-    mock_scope = MagicMock()
-    mock_sentry.get_current_scope.return_value = mock_scope
+    ev_recuperavel = capturar_excecao(
+        ValueError("falha recuperavel na UI"),
+        etapa="editor_imagens",
+        contexto_extra={"caminho": f"{Path.home()}\\foto.webp"},
+    )
+    assert ev_recuperavel is not None
+    # Envio assíncrono não chama flush síncrono
+    assert sessao_sentry_fake.chamadas_flush == 1
 
-    anexar_diario_escopo(mock_diario)
-    _anexar_arquivos_diario_no_escopo()
-
-    assert mock_scope.add_attachment.call_count == 2
-    chamadas_anexos = [c[1]["filename"] for c in mock_scope.add_attachment.call_args_list]
-    assert "diario_pendente.bin" in chamadas_anexos
-    assert "diario_salvo.bin" in chamadas_anexos
-
-
-@patch("editor.core.telemetria.sentry_sdk")
-def test_registrar_breadcrumb_comando(mock_sentry):
-    from editor.core.telemetria import registrar_breadcrumb_comando
-
-    mock_cmd = MagicMock()
-    mock_cmd.campo_nome = "nome"
-    mock_cmd.context_path = "setores_ou_grupos.0"
-    type(mock_cmd).__name__ = "CmdAlterarCampo"
-
-    registrar_breadcrumb_comando(mock_cmd)
-
-    mock_sentry.add_breadcrumb.assert_called_once()
-    kwargs = mock_sentry.add_breadcrumb.call_args[1]
-    assert kwargs["category"] == "historico"
-    assert kwargs["data"]["campo"] == "nome"
+    assert len(sessao_sentry_fake.eventos) == 2
+    e1, e2 = sessao_sentry_fake.eventos
+    assert e1["level"] == "fatal"
+    assert e1["tags"]["etapa_falha"] == "boot"
+    assert e2["level"] == "error"
+    assert e2["tags"]["etapa_falha"] == "editor_imagens"
+    assert e2["tags"]["id_croqui"] == "croqui_padrao"
+    assert str(Path.home()) not in str(e2["contexts"]["detalhes_erro"]["caminho"])
 
 
-@patch("editor.core.telemetria.sentry_sdk")
-def test_configurar_tratamento_excecoes_globais(mock_sentry):
-    mock_orig = MagicMock()
-    original_excepthook = sys.excepthook
-    sys.excepthook = mock_orig
+def test_reportar_erro_interno_gera_um_unico_evento_e_loga_no_terminal(
+    sessao_sentry_fake: TransporteSentryFake, tmp_path: Path
+) -> None:
+    from editor.core.diario import GerenciadorDiario
+
+    diario = GerenciadorDiario(tmp_path)
+    diario.caminho_pendente.write_bytes(b"cmd_bin")
+    anexar_diario_escopo(diario)
+
+    capturador = _CapturadorLog()
+    logger_raiz = obter_logger()
+    logger_raiz.addHandler(capturador)
     try:
-        configurar_tratamento_excecoes_globais()
-        assert sys.excepthook != mock_orig
-
-        # Simula chamada do sys.excepthook com dados de erro
-        try:
-            raise ValueError("Erro teste global")
-        except ValueError:
-            exc_info = sys.exc_info()
-            sys.excepthook(*exc_info)
-
-        mock_sentry.capture_exception.assert_called_once()
-        mock_sentry.flush.assert_called_once_with(timeout=5.0)
-        mock_orig.assert_called_once()
+        ev_id = reportar_erro(
+            FileNotFoundError("imagens/ausente.webp"),
+            etapa="editor_imagens_carregar",
+            mensagem="Falha ao carregar imagem no editor",
+            contexto_extra={"arquivo": f"{Path.home()}\\imagens\\ausente.webp"},
+        )
     finally:
-        sys.excepthook = original_excepthook
+        logger_raiz.removeHandler(capturador)
+
+    assert ev_id is not None
+    assert sessao_sentry_fake.chamadas_flush == 0
+    # Exatamente 1 evento no Sentry (sem duplicação com LoggingIntegration)
+    assert len(sessao_sentry_fake.eventos) == 1
+    evento = sessao_sentry_fake.eventos[0]
+    assert evento["tags"]["etapa_falha"] == "editor_imagens_carregar"
+    assert evento["level"] == "error"
+    nomes_anexos = [nome for nome, _ in sessao_sentry_fake.anexos_por_evento[0]]
+    assert "diario_pendente.bin" in nomes_anexos
+
+    # Log local emitido em nível ERROR (visível no terminal e interceptável pelo Robô Caótico)
+    erros_log = [r for r in capturador.registros if r.levelno == logging.ERROR]
+    assert len(erros_log) == 1
+    assert "Falha ao carregar imagem no editor" in erros_log[0].getMessage()
 
 
-@patch("editor.core.telemetria.sentry_sdk")
-def test_excecao_global_anexa_diario_e_envia_ao_sentry(mock_sentry, tmp_path):
+def test_reportar_erro_externo_e_registrar_falha_externa_viram_metricas_sem_issue(
+    sessao_sentry_fake: TransporteSentryFake,
+) -> None:
+    capturador = _CapturadorLog()
+    logger_raiz = obter_logger()
+    logger_raiz.addHandler(capturador)
+    try:
+        ev_rede = reportar_erro(
+            TimeoutError("Connection timed out"),
+            etapa="sync_overpass",
+            mensagem="Timeout no Overpass",
+        )
+        registrar_falha_externa(
+            etapa="satelite_tiles",
+            categoria="http_transitorio",
+            erro=RuntimeError(f"HTTP 503 em {Path.home()}\\cache"),
+            contexto={"codigo_http": 503},
+        )
+        sdk_real.flush(timeout=1.0)
+    finally:
+        logger_raiz.removeHandler(capturador)
+
+    assert ev_rede is None
+    assert sessao_sentry_fake.eventos == []
+    assert len(sessao_sentry_fake.metricas) == 2
+
+    m1, m2 = sessao_sentry_fake.metricas
+    assert m1["name"] == "editor.falha_externa"
+    assert m1["attributes"]["etapa"]["value"] == "sync_overpass"
+    assert m1["attributes"]["categoria"]["value"] == "timeout"
+
+    assert m2["name"] == "editor.falha_externa"
+    assert m2["attributes"]["etapa"]["value"] == "satelite_tiles"
+    assert m2["attributes"]["categoria"]["value"] == "http_transitorio"
+
+    avisos = [r for r in capturador.registros if r.levelno == logging.WARNING]
+    assert len(avisos) == 2
+
+
+def test_capturar_falha_submissao_separa_rede_como_metrica_e_falhas_internas_como_evento(
+    sessao_sentry_fake: TransporteSentryFake, tmp_path: Path
+) -> None:
+    from editor.core.diario import GerenciadorDiario
+
+    diario = GerenciadorDiario(tmp_path)
+    diario.caminho_pendente.write_bytes(b"123")
+    anexar_diario_escopo(diario)
+
+    ev_proxy = capturar_falha_submissao(
+        erro=RuntimeError("Erro 500 no git proxy"),
+        id_croqui="setor_norte",
+        etapa="push_proxy",
+        categoria="git_proxy",
+        contexto_extra={"url": f"https://proxy.local/{Path.home()}/repo"},
+    )
+    assert ev_proxy is not None
+
+    ev_rede = capturar_falha_submissao(
+        erro=ConnectionError("DNS Timeout"),
+        id_croqui="setor_norte",
+        etapa="conexao_remota",
+        categoria="rede",
+    )
+    sdk_real.flush(timeout=1.0)
+
+    assert ev_rede is None
+    assert len(sessao_sentry_fake.eventos) == 1
+    ev = sessao_sentry_fake.eventos[0]
+    assert ev["tags"]["tipo_evento"] == "falha_publicacao_pr"
+    assert ev["tags"]["categoria_erro"] == "git_proxy"
+    assert ev["tags"]["nivel_severidade"] == "fatal"
+    assert ev["level"] == "fatal"
+    assert str(Path.home()) not in str(ev["contexts"]["detalhes_submissao"]["url"])
+    assert any(n == "diario_pendente.bin" for n, _ in sessao_sentry_fake.anexos_por_evento[0])
+
+    assert len(sessao_sentry_fake.metricas) == 1
+    assert sessao_sentry_fake.metricas[0]["attributes"]["categoria"]["value"] == "rede"
+
+
+def test_excecao_global_anexa_diario_e_faz_flush(
+    sessao_sentry_fake: TransporteSentryFake, tmp_path: Path
+) -> None:
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.core.diario import GerenciadorDiario
     from editor.core.historico import GerenciadorHistorico
-    from editor.core.telemetria import configurar_tratamento_excecoes_globais
     from editor.models.croqui_model import CroquiModel
 
     croqui_proto = croqui_pb2.Croqui(id="teste_e2e_sentry", nome="Croqui Original")
@@ -244,290 +386,115 @@ def test_excecao_global_anexa_diario_e_envia_ao_sentry(mock_sentry, tmp_path):
     historico.definir_gerenciador_diario(diario)
     controller = CroquiController(model, historico)
 
-    mock_scope = MagicMock()
-    mock_sentry.get_current_scope.return_value = mock_scope
-
-    # Ação 1: Altera o nome
     controller.alterar_primitivo(croqui_proto, "nome", "Croqui Original", "Nome Alterado")
-
-    # Ação 2: Adiciona crédito
     controller.adicionar_repeated(croqui_proto, "creditos", 0, "Autor Teste")
 
-    # Verifica que o escopo do Sentry foi atualizado com o histórico de comandos
-    assert mock_sentry.set_context.called
-    ult_chamada = mock_sentry.set_context.call_args[0]
-    assert ult_chamada[0] == "historico_comandos"
-    comandos = ult_chamada[1]["comandos"]
-    assert len(comandos) == 2
+    chamadas_orig: list[tuple[Any, ...]] = []
+    sys.excepthook = lambda t, v, tb: chamadas_orig.append((t, v, tb))
+    configurar_tratamento_excecoes_globais()
 
-    # Simula ocorrência de exceção não tratada capturada pelo sys.excepthook
-    mock_orig = MagicMock()
-    original_excepthook = sys.excepthook
-    sys.excepthook = mock_orig
     try:
-        configurar_tratamento_excecoes_globais()
-        exc = RuntimeError("Falha inesperada no editor")
-        sys.excepthook(RuntimeError, exc, None)
+        raise RuntimeError("Falha inesperada global no editor")
+    except RuntimeError:
+        exc_info = sys.exc_info()
+        sys.excepthook(*exc_info)
 
-        mock_sentry.capture_exception.assert_called()
-        mock_sentry.flush.assert_called_with(timeout=5.0)
-        assert mock_scope.add_attachment.called
-    finally:
-        sys.excepthook = original_excepthook
+    assert len(chamadas_orig) == 1
+    assert sessao_sentry_fake.chamadas_flush >= 1
+    assert len(sessao_sentry_fake.eventos) == 1
+    ev = sessao_sentry_fake.eventos[0]
+    assert len(ev["contexts"]["historico_comandos"]["comandos"]) == 2
+    assert any(n == "diario_pendente.bin" for n, _ in sessao_sentry_fake.anexos_por_evento[0])
 
+    # Exercita também threading.excepthook
+    chamadas_thread: list[Any] = []
+    threading.excepthook = chamadas_thread.append
+    configurar_tratamento_excecoes_globais()
 
-@patch("editor.core.telemetria.sentry_sdk")
-def test_capturar_falha_submissao_git_proxy_fatal(mock_sentry, tmp_path):
-    from editor.core.telemetria import anexar_diario_escopo, capturar_falha_submissao
+    class _ArgsThread:
+        def __init__(self, exc: BaseException) -> None:
+            self.exc_type = type(exc)
+            self.exc_value = exc
+            self.exc_traceback = exc.__traceback__
 
-    mock_diario = MagicMock()
-    mock_diario.caminho_pendente = tmp_path / "pend.bin"
-    mock_diario.caminho_pendente.write_bytes(b"123")
-    mock_diario.caminho_salvo = tmp_path / "salv.bin"
-    mock_diario.caminho_salvo.write_bytes(b"456")
-    anexar_diario_escopo(mock_diario)
-
-    mock_scope = MagicMock()
-    mock_sentry.get_current_scope.return_value = mock_scope
-    mock_sentry.capture_exception.return_value = "evento_123"
-
-    erro = RuntimeError("Erro 500 no git proxy")
-    user_home = str(Path.home())
-    contexto = {
-        "url": f"https://proxy.local/{user_home}/repo",
-        "codigo_status_http": 500,
-    }
-
-    event_id = capturar_falha_submissao(
-        erro=erro,
-        id_croqui="setor_norte",
-        etapa="push_proxy",
-        categoria="git_proxy",
-        contexto_extra=contexto,
-    )
-
-    assert event_id == "evento_123"
-    mock_sentry.set_tag.assert_any_call("id_croqui", "setor_norte")
-    mock_sentry.set_tag.assert_any_call("etapa_falha", "push_proxy")
-    mock_sentry.set_tag.assert_any_call("categoria_erro", "git_proxy")
-    mock_sentry.set_tag.assert_any_call("tipo_evento", "falha_publicacao_pr")
-    mock_sentry.set_tag.assert_any_call("nivel_severidade", "fatal")
-
-    mock_sentry.capture_exception.assert_called_once_with(erro)
-    mock_sentry.set_context.assert_called()
-    nome_ctx, dados_ctx = mock_sentry.set_context.call_args[0]
-    assert nome_ctx == "detalhes_submissao"
-    assert user_home not in str(dados_ctx["url"])
+    threading.excepthook(_ArgsThread(ValueError("Erro em thread secundaria")))  # type: ignore[arg-type]
+    assert len(chamadas_thread) == 1
+    assert len(sessao_sentry_fake.eventos) == 2
 
 
-@patch("editor.core.telemetria.sentry_sdk")
-def test_capturar_falha_submissao_autenticacao_e_rede(mock_sentry):
-    from editor.core.telemetria import capturar_falha_submissao
+def test_registrar_breadcrumbs_comando_e_submissao(
+    sessao_sentry_fake: TransporteSentryFake,
+) -> None:
+    class _CmdSimples:
+        campo_nome = "nome"
+        context_path = "setores_ou_grupos.0"
 
-    mock_sentry.capture_exception.return_value = "ev_auth"
-
-    capturar_falha_submissao(
-        erro=Exception("Sessão revogada"),
-        id_croqui="bau",
-        etapa="verificacao_auth",
-        categoria="autenticacao",
-    )
-    mock_sentry.set_tag.assert_any_call("nivel_severidade", "error")
-
-    capturar_falha_submissao(
-        erro=Exception("DNS Timeout"),
-        id_croqui="bau",
-        etapa="conexao",
-        categoria="rede",
-    )
-    mock_sentry.set_tag.assert_any_call("nivel_severidade", "warning")
-
-
-def test_capturar_falha_submissao_sem_sentry():
-    import editor.core.telemetria as telemetria_mod
-
-    original_sentry = telemetria_mod.sentry_sdk
-    try:
-        telemetria_mod.sentry_sdk = None
-        resultado = telemetria_mod.capturar_falha_submissao(
-            erro=Exception("Erro"),
-            id_croqui="bau",
-            etapa="push",
-            categoria="inesperado",
-        )
-        assert resultado is None
-    finally:
-        telemetria_mod.sentry_sdk = original_sentry
-
-
-@patch("editor.core.telemetria.sentry_sdk")
-def test_capturar_falha_submissao_resiliente_a_erros_internos(mock_sentry):
-    from editor.core.telemetria import capturar_falha_submissao
-
-    mock_sentry.set_tag.side_effect = RuntimeError("Falha no Sentry SDK")
-
-    resultado = capturar_falha_submissao(
-        erro=Exception("Erro original"),
-        id_croqui="bau",
-        etapa="push",
-        categoria="git_proxy",
-    )
-    assert resultado is None
-
-
-@patch("editor.core.telemetria.sentry_sdk")
-def test_registrar_breadcrumb_submissao(mock_sentry):
-    from editor.core.telemetria import registrar_breadcrumb_submissao
-
-    user_home = str(Path.home())
-    dados = {"caminho": f"{user_home}/db/croqui.yaml", "porcentagem": 40}
-
+    registrar_breadcrumb_comando(_CmdSimples())
     registrar_breadcrumb_submissao(
         mensagem="Sincronizando arquivos",
         categoria="submissao_pr",
-        dados=dados,
+        dados={"caminho": f"{Path.home()}/db/croqui.yaml", "porcentagem": 40},
     )
+    capturar_excecao(RuntimeError("disparo para inspecionar breadcrumbs"), etapa="teste_bc")
 
-    mock_sentry.add_breadcrumb.assert_called_once()
-    kwargs = mock_sentry.add_breadcrumb.call_args[1]
-    assert kwargs["category"] == "submissao_pr"
-    assert kwargs["message"] == "Sincronizando arquivos"
-    assert user_home not in str(kwargs["data"]["caminho"])
-
-
-@patch("editor.core.telemetria.sentry_sdk")
-def test_capturar_excecao_envia_tags_e_flush(mock_sentry):
-    from editor.core.telemetria import capturar_excecao
-
-    mock_sentry.capture_exception.return_value = "evento_crash_123"
-    erro = ValueError("Erro de validação Protobuf")
-
-    ev_id = capturar_excecao(
-        erro=erro,
-        id_croqui="ouroboulder",
-        etapa="tarefa_salvamento",
-        contexto_extra={"caminho": str(Path.home())},
-    )
-
-    assert ev_id == "evento_crash_123"
-    mock_sentry.set_tag.assert_any_call("id_croqui", "ouroboulder")
-    mock_sentry.set_tag.assert_any_call("etapa_falha", "tarefa_salvamento")
-    mock_sentry.capture_exception.assert_called_once_with(erro)
-    mock_sentry.flush.assert_called_once()
-
-    # Verifica sanitização do contexto extra
-    mock_sentry.set_context.assert_called()
-    nome_ctx, dados_ctx = mock_sentry.set_context.call_args[0]
-    assert nome_ctx == "detalhes_erro"
-    assert str(Path.home()) not in str(dados_ctx["caminho"])
+    bcs = sessao_sentry_fake.eventos[0]["breadcrumbs"]["values"]
+    bc_cmd = [b for b in bcs if b.get("category") == "historico"]
+    bc_sub = [b for b in bcs if b.get("category") == "submissao_pr"]
+    assert bc_cmd and bc_cmd[-1]["data"]["campo"] == "nome"
+    assert bc_sub and str(Path.home()) not in str(bc_sub[-1]["data"]["caminho"])
 
 
-def test_capturar_excecao_sem_sentry():
-    import editor.core.telemetria as telemetria_mod
-
+def test_funcoes_telemetria_sem_sentry_instalado() -> None:
     original_sentry = telemetria_mod.sentry_sdk
     try:
         telemetria_mod.sentry_sdk = None
+        assert telemetria_mod.inicializar_telemetria(dsn="https://public@example.com/1") is False
         assert telemetria_mod.capturar_excecao(ValueError("teste")) is None
+        assert (
+            telemetria_mod.capturar_falha_submissao(
+                erro=Exception("Erro"),
+                id_croqui="bau",
+                etapa="push",
+                categoria="inesperado",
+            )
+            is None
+        )
         assert (
             telemetria_mod.capturar_crash_robo_caotico(
                 ValueError("teste"), {"seed": 42, "dataset": "toxico"}
             )
             is None
         )
+        assert telemetria_mod.reportar_erro(RuntimeError("x"), etapa="sem_sdk") is None
+        telemetria_mod.registrar_falha_externa(etapa="rede", categoria="timeout")
+        telemetria_mod.encerrar_telemetria()
     finally:
         telemetria_mod.sentry_sdk = original_sentry
-
-
-class _EscopoSentryEspiao:
-    def __init__(self) -> None:
-        self.anexos: list[dict[str, str | None]] = []
-
-    def clear_attachments(self) -> None:
-        self.anexos.clear()
-
-    def add_attachment(
-        self,
-        path: str | None = None,
-        filename: str | None = None,
-        content_type: str | None = None,
-    ) -> None:
-        self.anexos.append({"path": path, "filename": filename, "content_type": content_type})
-
-
-class _ClienteSentryEspiao:
-    def __init__(self) -> None:
-        self.fechado: bool = False
-        self.ultimo_timeout: float | None = None
-
-    def close(self, timeout: float = 2.0) -> None:
-        self.fechado = True
-        self.ultimo_timeout = timeout
-
-
-class _SentryEspiao:
-    def __init__(self) -> None:
-        self.inicializado: bool = False
-        self.tags: dict[str, str] = {}
-        self.contextos: dict[str, dict] = {}
-        self.nivel: str | None = None
-        self.excecoes_capturadas: list[BaseException] = []
-        self.flushes: list[float] = []
-        self.escopo = _EscopoSentryEspiao()
-        self.cliente = _ClienteSentryEspiao()
-
-    def init(self, **kwargs: object) -> None:
-        _ = kwargs
-        self.inicializado = True
-
-    def get_current_scope(self) -> _EscopoSentryEspiao:
-        return self.escopo
-
-    def get_client(self) -> _ClienteSentryEspiao:
-        return self.cliente
-
-    def set_tag(self, chave: str, valor: str) -> None:
-        self.tags[chave] = valor
-
-    def set_context(self, nome: str, dados: dict) -> None:
-        self.contextos[nome] = dados
-
-    def set_level(self, nivel: str) -> None:
-        self.nivel = nivel
-
-    def capture_exception(self, erro: BaseException) -> str:
-        self.excecoes_capturadas.append(erro)
-        return "ev_robo_999"
-
-    def flush(self, timeout: float = 2.0) -> None:
-        self.flushes.append(timeout)
 
 
 def test_capturar_crash_robo_caotico_anexa_receita_json_e_reabilita_telemetria(
     tmp_path: Path,
 ) -> None:
-    import editor.core.telemetria as telemetria_mod
     import tests.bloqueador_rede as mod_rede
-    from editor.core.telemetria import anexar_diario_escopo, capturar_crash_robo_caotico
 
-    espiao = _SentryEspiao()
-    original_sentry = telemetria_mod.sentry_sdk
+    transporte = TransporteSentryFake()
     anexar_diario_escopo(None)
     mod_rede.bloquear_acesso_externo()
     os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "1"
-    try:
-        telemetria_mod.sentry_sdk = espiao
-        caminho_sensivel = f"{Path.home()}\\croquis\\toxico.yaml"
-        receita = {
-            "seed": 4242,
-            "dataset": "toxico",
-            "passos_minimos": [{"acao": "digitar_fuzz", "valor_texto": caminho_sensivel}],
-            "passos_originais": [{"acao": "digitar_fuzz", "valor_texto": caminho_sensivel}],
-        }
-        arquivo_json = tmp_path / "crash_seed_4242_runtimeerror.json"
-        arquivo_json.write_text('{"seed": 4242}\n', encoding="utf-8")
-        erro = RuntimeError("Crash descoberto pelo Robô Caótico")
+    caminho_sensivel = f"{Path.home()}\\croquis\\toxico.yaml"
+    receita = {
+        "seed": 4242,
+        "dataset": "toxico",
+        "passos_minimos": [{"acao": "digitar_fuzz", "valor_texto": caminho_sensivel}],
+        "passos_originais": [{"acao": "digitar_fuzz", "valor_texto": caminho_sensivel}],
+    }
+    arquivo_json = tmp_path / "crash_seed_4242_runtimeerror.json"
+    arquivo_json.write_text('{"seed": 4242}\n', encoding="utf-8")
+    erro = RuntimeError("Crash descoberto pelo Robô Caótico")
 
+    with ativar_sessao_sentry_robo_caotico(
+        dsn="https://public@example.com/1", transporte=transporte
+    ):
         event_id = capturar_crash_robo_caotico(
             erro=erro,
             receita_robo_caotico=receita,
@@ -535,49 +502,31 @@ def test_capturar_crash_robo_caotico_anexa_receita_json_e_reabilita_telemetria(
             caminho_arquivo_json=arquivo_json,
         )
 
-        assert event_id == "ev_robo_999"
-        assert espiao.inicializado is True
-        assert espiao.cliente.fechado is True
-        assert espiao.nivel == "fatal"
-        assert espiao.tags["nivel_severidade"] == "fatal"
-        assert espiao.tags["origem_crash"] == "robo_caotico"
-        assert espiao.tags["id_croqui"] == "croqui_toxico"
-        assert espiao.tags["etapa_falha"] == "robo_caotico"
-        assert "receita_robo_caotico" in espiao.contextos
-        ctx_receita = espiao.contextos["receita_robo_caotico"]
-        assert ctx_receita["seed"] == 4242
-        assert ctx_receita["dataset"] == "toxico"
-        assert str(Path.home()) not in ctx_receita["passos_minimos"][0]["valor_texto"]
-        assert espiao.excecoes_capturadas == [erro]
-        assert espiao.flushes == [5.0]
-        assert espiao.escopo.anexos == [
-            {
-                "path": str(arquivo_json),
-                "filename": "crash_seed_4242_runtimeerror.json",
-                "content_type": "application/json",
-            }
-        ]
-        assert os.environ.get("ARESTA_DESATIVAR_TELEMETRIA") == "1"
-        assert mod_rede._bloqueio_ativo is True
-    finally:
-        telemetria_mod.sentry_sdk = original_sentry
+    assert event_id is not None
+    assert len(transporte.eventos) == 1
+    ev = transporte.eventos[0]
+    assert ev["level"] == "fatal"
+    assert ev["tags"]["nivel_severidade"] == "fatal"
+    assert ev["tags"]["origem_crash"] == "robo_caotico"
+    assert ev["tags"]["id_croqui"] == "croqui_toxico"
+    assert ev["tags"]["etapa_falha"] == "robo_caotico"
+    assert ev["contexts"]["receita_robo_caotico"]["seed"] == 4242
+    assert (
+        str(Path.home())
+        not in ev["contexts"]["receita_robo_caotico"]["passos_minimos"][0]["valor_texto"]
+    )
+    assert transporte.chamadas_flush >= 1
+    assert any(
+        nome == "crash_seed_4242_runtimeerror.json" for nome, _ in transporte.anexos_por_evento[0]
+    )
+    assert os.environ.get("ARESTA_DESATIVAR_TELEMETRIA") == "1"
+    assert mod_rede._bloqueio_ativo is True
 
 
 def test_sessao_continua_robo_caotico_preserva_breadcrumbs_isola_ddmin_e_anexa_json(
     tmp_path: Path,
 ) -> None:
-    from editor.core.telemetria import (
-        anexar_diario_escopo,
-        ativar_sessao_sentry_robo_caotico,
-        capturar_crash_robo_caotico,
-        capturar_excecao,
-        escopo_isolado_semente_sentry,
-        escopo_silencioso_ddmin_sentry,
-        registrar_breadcrumb_comando,
-        sanitizar_evento_sentry,
-    )
-
-    eventos_enviados: list[tuple[dict, dict]] = []
+    transporte = TransporteSentryFake()
 
     class _CmdFalso:
         def __init__(self, campo: str, caminho: str) -> None:
@@ -596,31 +545,18 @@ def test_sessao_continua_robo_caotico_preserva_breadcrumbs_isola_ddmin_e_anexa_j
             return [{"etiqueta": self.etiqueta}]
 
     os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "1"
-    with ativar_sessao_sentry_robo_caotico(dsn="https://public@example.com/1"):
-        import sentry_sdk as sdk_real
-
-        cliente = sdk_real.get_client()
-        opcoes = cliente.options
-
-        def _interceptar_before_send(event: dict, hint: dict) -> None:
-            limpo = sanitizar_evento_sentry(event, hint)
-            if limpo is not None:
-                eventos_enviados.append((limpo, hint))
-            return None
-
-        opcoes["before_send"] = _interceptar_before_send
-
+    with ativar_sessao_sentry_robo_caotico(
+        dsn="https://public@example.com/1", transporte=transporte
+    ):
         with escopo_isolado_semente_sentry(seed=777, dataset="toxico", escopo="completo"):
             diario_original = _DiarioFalso(tmp_path, "semente_777")
             anexar_diario_escopo(diario_original)
             registrar_breadcrumb_comando(_CmdFalso("nome", "croqui"))
             registrar_breadcrumb_comando(_CmdFalso("altura", "setores_ou_grupos.0"))
 
-            # Chamada intermediária de capturar_excecao também é enviada ao Sentry em tempo real (Sentry liberado o tempo todo)
             capturar_excecao(RuntimeError("Erro intermediário em tempo real"))
-            assert len(eventos_enviados) == 1
+            assert len(transporte.eventos) == 1
 
-            # Replays do ddmin não devem poluir os breadcrumbs nem substituir o diário da semente original
             with escopo_silencioso_ddmin_sentry():
                 diario_ddmin = _DiarioFalso(tmp_path, "ddmin_temporario")
                 anexar_diario_escopo(diario_ddmin)
@@ -639,8 +575,8 @@ def test_sessao_continua_robo_caotico_preserva_breadcrumbs_isola_ddmin_e_anexa_j
                     caminho_arquivo_json=arquivo_json,
                 )
 
-    assert len(eventos_enviados) == 2
-    evento, hint = eventos_enviados[-1]
+    assert len(transporte.eventos) == 2
+    evento = transporte.eventos[-1]
     mensagens_breadcrumbs = [b["message"] for b in evento["breadcrumbs"]["values"]]
     assert "_CmdFalso: nome" in mensagens_breadcrumbs
     assert "_CmdFalso: altura" in mensagens_breadcrumbs
@@ -649,54 +585,29 @@ def test_sessao_continua_robo_caotico_preserva_breadcrumbs_isola_ddmin_e_anexa_j
     frames = evento["exception"]["values"][0]["stacktrace"]["frames"]
     assert len(frames) >= 1
 
-    nomes_anexos = [a.filename for a in hint.get("attachments", [])]
+    nomes_anexos = [nome for nome, _ in transporte.anexos_por_evento[-1]]
     assert "crash_seed_777_oserror.json" in nomes_anexos
     assert "diario_pendente.bin" in nomes_anexos
     assert evento["contexts"]["historico_comandos"]["comandos"] == [{"etiqueta": "semente_777"}]
 
 
 def test_inicializar_telemetria_define_release_explicita_do_editor() -> None:
-    """
-    Garante que inicializar_telemetria registra release='aresta-editor@<VERSION>' nos eventos,
-    permitindo que o Sentry distinga ocorrências de binários antigos empacotados sem pasta .git.
-    """
-    import sentry_sdk as sdk_real
-
-    from editor.core.telemetria import (
-        ativar_sessao_sentry_robo_caotico,
-        capturar_excecao,
-    )
     from editor.core.version import VERSION
 
-    eventos_capturados: list[dict] = []
-    with ativar_sessao_sentry_robo_caotico(dsn="https://public@example.com/1"):
+    transporte = TransporteSentryFake()
+    with ativar_sessao_sentry_robo_caotico(
+        dsn="https://public@example.com/1", transporte=transporte
+    ):
         cliente = sdk_real.get_client()
         assert cliente.options.get("release") == f"aresta-editor@{VERSION}"
-
-        def _capturar_before_send(event: dict, hint: dict) -> None:
-            limpo = sanitizar_evento_sentry(event, hint)
-            if limpo is not None:
-                eventos_capturados.append(limpo)
-            return None
-
-        cliente.options["before_send"] = _capturar_before_send
         capturar_excecao(ValueError("Teste release Sentry"))
 
-    assert len(eventos_capturados) == 1
-    assert eventos_capturados[0].get("release") == f"aresta-editor@{VERSION}"
-    assert eventos_capturados[0].get("environment") == "robo_caotico"
+    assert len(transporte.eventos) == 1
+    assert transporte.eventos[0].get("release") == f"aresta-editor@{VERSION}"
+    assert transporte.eventos[0].get("environment") == "robo_caotico"
 
 
 def test_resolver_ambiente_telemetria_e_sobrescrita_por_variavel() -> None:
-    """
-    Valida a classificação determinística do environment no Sentry entre código-fonte
-    ('development'), binário congelado ('production'), sessão do Robô Caótico ('robo_caotico')
-    e sobrescrita explícita por ARESTA_SENTRY_AMBIENTE.
-    """
-    import sentry_sdk as sdk_real
-
-    from editor.core.telemetria import encerrar_telemetria, resolver_ambiente_telemetria
-
     anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
     anterior_ambiente = os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
     try:
@@ -732,38 +643,33 @@ def test_resolver_ambiente_telemetria_e_sobrescrita_por_variavel() -> None:
         )
 
         os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
-        eventos_capturados: list[dict] = []
+        transporte = TransporteSentryFake()
         try:
             assert (
                 inicializar_telemetria(
                     dsn="https://public@example.com/1",
                     ambiente="smoke_ci",
                     canal="beta",
+                    transporte=transporte,
                 )
                 is True
             )
-            cliente = sdk_real.get_client()
-            assert cliente.options["environment"] == "smoke_ci"
-
-            def _capturar_before_send(event: dict, hint: dict) -> None:
-                limpo = sanitizar_evento_sentry(event, hint)
-                if limpo is not None:
-                    eventos_capturados.append(limpo)
-                return None
-
-            cliente.options["before_send"] = _capturar_before_send
-            from editor.core.telemetria import capturar_excecao
-
             capturar_excecao(RuntimeError("Falha simulada no canal Beta / Smoke CI"))
-            assert len(eventos_capturados) == 1
-            assert eventos_capturados[0]["environment"] == "smoke_ci"
-            assert eventos_capturados[0]["tags"]["canal"] == "beta"
+            assert len(transporte.eventos) == 1
+            assert transporte.eventos[0]["environment"] == "smoke_ci"
+            assert transporte.eventos[0]["tags"]["canal"] == "beta"
         finally:
             encerrar_telemetria(timeout=0.5)
 
         os.environ["ARESTA_SENTRY_AMBIENTE"] = "homologacao"
         try:
-            assert inicializar_telemetria(dsn="https://public@example.com/1") is True
+            assert (
+                inicializar_telemetria(
+                    dsn="https://public@example.com/1",
+                    transporte=TransporteSentryFake(),
+                )
+                is True
+            )
             assert sdk_real.get_client().options["environment"] == "homologacao"
         finally:
             encerrar_telemetria(timeout=0.5)
@@ -772,7 +678,5 @@ def test_resolver_ambiente_telemetria_e_sobrescrita_por_variavel() -> None:
             os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
         else:
             os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
-        if anterior_ambiente is None:
-            os.environ.pop("ARESTA_SENTRY_AMBIENTE", None)
-        else:
+        if anterior_ambiente is not None:
             os.environ["ARESTA_SENTRY_AMBIENTE"] = anterior_ambiente

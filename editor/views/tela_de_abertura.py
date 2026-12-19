@@ -27,7 +27,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QMessageBox,
     QProgressBar,
     QPushButton,
     QVBoxLayout,
@@ -38,13 +37,18 @@ from editor.core.cliente_auth_supabase import (
     ClienteAuthSupabase,
 )
 from editor.core.gerenciador_sessao import SessaoUsuario
+from editor.core.registro_log import obter_logger
 from editor.core.servidor_oauth_callback import ServidorCallbackOAuth
+from editor.core.telemetria import reportar_erro
 from editor.plataforma import (
     aplicar_icone_janela_nativa,
     configurar_presenca_barra_de_tarefas,
 )
 from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+from editor.views.dialogos_mensagem import exibir_aviso, exibir_erro
 from editor.views.estilo import Icones
+
+logger = obter_logger("views.tela_de_abertura")
 
 
 class TarefaAssincrona(QThread):
@@ -64,6 +68,7 @@ class TarefaAssincrona(QThread):
             resultado = self.funcao(*self.args, **self.kwargs)
             self.sucesso.emit(resultado)
         except Exception as e:
+            logger.warning("Exceção em TarefaAssincrona encaminhada para UI: %s", e)
             self.erro.emit(e)
 
 
@@ -93,7 +98,8 @@ class TelaDeAbertura(QWidget):
                 from editor.core.gerenciador_sessao import GerenciadorSessao
 
                 self.gerenciador_sessao = GerenciadorSessao()
-            except Exception:
+            except Exception as exc:
+                logger.warning("Falha ao instanciar GerenciadorSessao na abertura: %s", exc)
                 self.gerenciador_sessao = None
         self.servidor_oauth: ServidorCallbackOAuth | None = None
         self._email_atual: str = ""
@@ -583,7 +589,8 @@ class TelaDeAbertura(QWidget):
             ):
                 try:
                     cofre_disponivel = bool(self.gerenciador_sessao.cofre_disponivel())
-                except Exception:
+                except Exception as exc:
+                    logger.warning("Falha ao consultar disponibilidade do cofre: %s", exc)
                     cofre_disponivel = False
             else:
                 cofre_disponivel = True
@@ -613,7 +620,12 @@ class TelaDeAbertura(QWidget):
     def solicitar_otp(self) -> None:
         email = self.edit_email.text().strip()
         if not email or "@" not in email:
-            QMessageBox.warning(self, "E-mail Inválido", "Por favor, digite um e-mail válido.")
+            exibir_aviso(
+                self,
+                "E-mail Inválido",
+                "Por favor, digite um e-mail válido.",
+                etapa="editor.abertura.solicitar_otp",
+            )
             return
 
         self._email_atual = email
@@ -644,8 +656,12 @@ class TelaDeAbertura(QWidget):
         self.btn_enviar_otp.setText("Enviar Código de Acesso")
         self.btn_reenviar_codigo.setEnabled(True)
         self.btn_reenviar_codigo.setText("Reenviar código")
-        QMessageBox.critical(
-            self, "Falha no Envio", f"Não foi possível enviar o código:\n{excecao!s}"
+        exibir_erro(
+            self,
+            "Falha no Envio",
+            f"Não foi possível enviar o código:\n{excecao!s}",
+            etapa="editor.abertura.solicitar_otp",
+            erro=excecao,
         )
 
     def _iniciar_temporizador_reenvio(self) -> None:
@@ -680,8 +696,11 @@ class TelaDeAbertura(QWidget):
     def validar_otp(self) -> None:
         codigo = self.edit_codigo.text().strip()
         if len(codigo) < 6 or len(codigo) > 8:
-            QMessageBox.warning(
-                self, "Código Inválido", "O código deve conter entre 6 e 8 dígitos."
+            exibir_aviso(
+                self,
+                "Código Inválido",
+                "O código deve conter entre 6 e 8 dígitos.",
+                etapa="editor.abertura.validar_otp",
             )
             return
 
@@ -815,8 +834,12 @@ class TelaDeAbertura(QWidget):
     def _ao_erro_validar_otp(self, excecao: Exception) -> None:
         self.btn_validar_codigo.setEnabled(True)
         self.btn_validar_codigo.setText("Validar e Entrar")
-        QMessageBox.critical(
-            self, "Falha na Validação", f"Código incorreto ou expirado:\n{excecao!s}"
+        exibir_erro(
+            self,
+            "Falha na Validação",
+            f"Código incorreto ou expirado:\n{excecao!s}",
+            etapa="editor.abertura.validar_otp",
+            erro=excecao,
         )
 
     def iniciar_login_github(self) -> None:
@@ -829,8 +852,8 @@ class TelaDeAbertura(QWidget):
         self.container_auth_github.show()
 
         url_auth = self.cliente_auth.obter_url_autorizacao_github(url_callback)
-        print(f"🐙 [OAuth GitHub] Servidor de callback escutando em: {url_callback}")
-        print(f"🐙 [OAuth GitHub] Abrindo navegador: {url_auth}")
+        logger.info("Servidor de callback OAuth GitHub escutando em: %s", url_callback)
+        logger.info("Abrindo navegador para OAuth GitHub")
         QDesktopServices.openUrl(QUrl(url_auth))
 
     def _ao_receber_tokens_github(self, tokens: Any) -> None:
@@ -842,11 +865,13 @@ class TelaDeAbertura(QWidget):
             self.servidor_oauth = None
 
         if "erro" in tokens:
-            print(f"❌ [OAuth GitHub] Falha na autorização: {tokens['erro']}")
-            QMessageBox.warning(
+            exibir_aviso(
                 self,
                 "Falha no Login com GitHub",
                 f"Não foi possível autenticar com o GitHub:\n{tokens['erro']}",
+                etapa="editor.abertura.oauth_github",
+                categoria_externa="oauth_github",
+                erro=str(tokens["erro"]),
             )
             self.voltar_para_selecao()
             return
@@ -863,7 +888,7 @@ class TelaDeAbertura(QWidget):
                 usuario = obtido
                 email = str(usuario.get("email", ""))
         except Exception as e:
-            print(f"⚠️ [OAuth GitHub] Falha ao obter usuário atual: {e}")
+            reportar_erro(e, etapa="editor.abertura.oauth_github_usuario")
 
         reconciliado = self._reconciliar_perfil_login(jwt, usuario, sugerir_de_oauth=True)
         if reconciliado is None:

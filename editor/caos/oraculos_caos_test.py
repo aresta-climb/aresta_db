@@ -250,3 +250,38 @@ def test_oraculo_captura_erros_e_excecoes_registrados_no_logger() -> None:
     assert falha_root is not None
     assert falha_root.oraculo == "erro_registrado_log"
     assert "fora de aresta_editor" in falha_root.mensagem
+
+
+def test_calcular_hash_estado_modelo_inclui_tombstones_e_preserva_simetria_undo_disco(
+    tmp_path: Path,
+) -> None:
+    from editor.caos.oraculos_caos import calcular_hash_estado_modelo
+    from editor.commands.comandos_protobuf import CmdAlterarImagem
+
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    bytes_disco = b"bytes_originais_mapa_disco"
+    (pasta_img / "mapa_antigo.webp").write_bytes(bytes_disco)
+
+    croqui = croqui_pb2.Croqui(id="br_mg_hash", uid=gerar_uid(), nome="Teste Hash")
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    historico = GerenciadorHistorico()
+    oraculos = OraculosCaos()
+    oraculos.ressincronizar_estado_base(model, historico)
+
+    hash_inicial = calcular_hash_estado_modelo(model)
+
+    cmd_remover = CmdAlterarImagem(
+        model,
+        "imagens/mapa_antigo.webp",
+        bytes_novos=None,
+        bytes_antigos=bytes_disco,
+    )
+    historico.executar(cmd_remover)
+    assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=False) is None
+    assert calcular_hash_estado_modelo(model) != hash_inicial
+
+    historico.desfazer()
+    assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=True) is None
+    assert calcular_hash_estado_modelo(model) == hash_inicial

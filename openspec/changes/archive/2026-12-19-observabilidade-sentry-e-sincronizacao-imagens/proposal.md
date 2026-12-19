@@ -1,0 +1,43 @@
+# Proposal
+
+## Why
+
+O Editor Aresta possui hoje dois problemas correlacionados que afetam diretamente a confiabilidade e a diagnosabilidade em produção:
+1. **Pontos cegos de observabilidade no Sentry:** exceções capturadas por `QMessageBox.critical`/`warning`, workers assíncronos que emitem `erro.emit(str)`, blocos `except Exception` silenciosos, mensagens de erro em `print(...)`, estados degradados sem exceção, falhas C++ do Qt (`qWarning`/`qCritical`) e erros inesperados em ferramentas MCP nunca chegam ao Sentry nem ao terminal. Além disso, eventos capturados via `LoggingIntegration` não anexam o diário transacional (`diario_pendente.bin`/`diario_salvo.bin`), `capturar_excecao` muta o escopo global e bloqueia a UI thread com `flush(timeout=5.0)`, e falhas externas/ambientais não possuem separação por telemetria de frequência sem poluir a fila de issues.
+2. **Dessincronização reativa de imagens e mapas via MCP/UI:** ao substituir a imagem de um mapa (especialmente trocando o nome de arquivo via MCP), o `WidgetEditorMapas` atualiza a lista lateral mas não re-renderiza automaticamente o mapa aberto (exigindo alternar para outro mapa e voltar), enquanto o `WidgetEditorImagens` mantém caches obsoletos (`self.states`) e entradas de imagens antigas/removidas — levando a `FileNotFoundError` silencioso ao tentar abrir uma imagem substituída ou removida. Ademais, imagens substituídas não são removidas do disco de forma reversível pelo histórico de comandos.
+
+**Dispensa de PEA (Princípio XI):** Esta mudança é uma correção de bugs de sincronização MVC/mídia e um endurecimento técnico interno de observabilidade previsto pelo Princípio VIII do `AGENTS.md` e pelas especificações já existentes (`editor-telemetria-crash`, `editor-mapas`, `editor-imagens`, `undo-redo-protobuf`), sem introduzir funcionalidade nova de produto nem alterar contratos externos em `aresta_api`.
+
+## What Changes
+
+- **Observabilidade Universal no Sentry (`editor/core/telemetria.py`, `classificador_erros.py`, `captura_qt.py`):**
+  - Registrar processador global de eventos do Sentry para anexar automaticamente `diario_pendente.bin` e `diario_salvo.bin` (sem duplicação) em todo evento de nível `error` ou `fatal`, incluindo os capturados via `LoggingIntegration`.
+  - Isolar tags, nível e contexto em `sentry_sdk.new_scope()` e despachar eventos recuperáveis de forma assíncrona pela thread de transporte do SDK (`aguardar_envio=False`), mantendo `flush` síncrono apenas para crashes fatais (`excepthook`, erro fatal de boot, Robô Caótico e encerramento).
+  - Unificar o funil de reporte (`reportar_erro` e `registrar_falha_externa`) eliminando eventos duplicados quando log e Sentry são acionados juntos, completando a sanitização de tokens sensíveis (`ghp_`/`gho_`/JWT) e contabilizando falhas externas/ambientais (rede, timeout, HTTP transitório `408/429/502/503/504`, arquivo externo inválido) via `sentry_sdk.metrics.count(...)` + breadcrumb `WARNING` sem abrir issues de erro.
+  - Instalar `qInstallMessageHandler` em `editor/core/captura_qt.py` para rotear `QtCriticalMsg`/`QtFatalMsg` para `logger.error` (Sentry Issue) e `QtWarningMsg` para `logger.warning` (breadcrumb).
+- **Funil Central de Diálogos e Guardas Arquiteturais AST (`editor/views/dialogos_mensagem.py`, `editor/arquitetura_mvc_test.py`):**
+  - Centralizar todas as caixas de mensagem (`exibir_erro`, `exibir_aviso`, `exibir_informacao`, `confirmar_acao`), migrando todos os usos diretos de `QMessageBox`, `print(...)` de erro, workers em segundo plano, estados degradados de imagem e erros internos inesperados em ferramentas MCP.
+  - Adicionar guardas AST em `editor/arquitetura_mvc_test.py` proibindo: (1) uso direto de `QMessageBox` fora de `editor/views/dialogos_mensagem.py`, (2) blocos `except:`/`except Exception`/`except BaseException` sem propagação ou observabilidade (exceto no próprio subsistema de telemetria/log), e (3) uso de `print(...)` fora de CLIs explícitas.
+- **Sincronização Reativa de Imagens/Mapas e Remoção Reversível em Disco (*Tombstones*):**
+  - Introduzir rastreamento de imagens marcadas para remoção (`_imagens_removidas`) e sinal `croqui_salvo` no `CroquiModel`, ocultando imediatamente imagens removidas da UI/leituras e aplicando `unlink()` seguro restrito à pasta `imagens/` no salvamento (tanto pela UI quanto via `aresta_salvar` no MCP), enquanto `CmdAlterarImagem` mantém os bytes originais completos no histórico e no diário para restauração total em `Undo` (antes ou depois de salvar).
+  - Estender `editor/core/imagens_croqui.py` para detectar também referências de imagem em campos Markdown (`![...](imagens/...)`) antes de classificar uma imagem como órfã, atualizar `CroquiController.alterar_campo_imagem` e `substituir_imagem_mapa` para empilhar a remoção reversível de imagens órfãs no mesmo `CmdMacro`, corrigir a anonimização das chaves plurais `"bytes_antigos"`/`"bytes_novos"` no `GerenciadorDiario` e incluir `_imagens_removidas` no hash de simetria do Robô Caótico.
+  - Atualizar `WidgetEditorMapas` para re-renderizar automaticamente o mapa aberto sempre que `caminho_imagem_mapa`, dimensões ou bytes da imagem ativa mudarem (sem exigir troca manual de item na lista).
+  - Atualizar `WidgetEditorImagens` e `PaginaImagens` para invalidar `self.states` de qualquer imagem alterada, reconciliar a lista tanto em adições quanto em remoções, limpar o visualizador sem erro quando a imagem selecionada deixar de existir, atualizar o botão *"Abrir no Editor de Mapas"* reativamente e executar sincronização leve ao entrar na aba Imagens ou após `croqui_salvo`.
+
+## Capabilities
+
+### New Capabilities
+
+### Modified Capabilities
+- `editor-telemetria-crash`: Anexo automático de `diario_*.bin` em eventos `error`/`fatal` (inclusive `LoggingIntegration`), isolamento de escopo, envio assíncrono não-bloqueante para erros recuperáveis, telemetria de frequência sem issue para falhas externas/ambientais (`metrics.count`), captura de mensagens Qt C++ (`qInstallMessageHandler`), funil central de diálogos de mensagem e guardas AST contra pontos cegos.
+- `editor-mapas`: Re-renderização automática imediata do mapa ativo quando `caminho_imagem_mapa`, dimensões ou bytes da imagem mudarem via UI ou MCP (inclusive após `croqui_salvo`), sem exigir troca manual de seleção na lista.
+- `editor-imagens`: Invalidação global de cache `self.states`, reconciliação reativa para adições e remoções (incluindo *tombstones* em memória e remoções no disco), limpeza segura do visualizador quando a imagem ativa sumir, atualização reativa do vínculo com o Editor de Mapas e sincronização leve ao abrir a aba ou após salvamento.
+- `undo-redo-protobuf`: Suporte a *tombstones* (`_imagens_removidas`) no `CroquiModel` com remoção efetiva em disco no salvamento e restauração integral dos bytes originais via `CmdAlterarImagem` no histórico/diário (antes e depois do salvamento), além de limpeza reversível de imagens órfãs (verificando mapas, thumbnails, capa e Markdown) em `alterar_campo_imagem`, `substituir_imagem_mapa` e `CmdRemoverRepeated`.
+
+## Impact
+
+- **Core e Telemetria:** `editor/core/telemetria.py`, `editor/core/telemetria_fake.py`, `editor/core/classificador_erros.py`, `editor/core/captura_qt.py`, `editor/core/diario.py`, `editor/core/imagens_croqui.py`, `editor/core/worker.py`, `editor/core/workspace.py`, `editor/core/servidor_celular.py`, `editor/core/tunel_retransmissor.py`, `editor/core/provedor_tiles_satelite.py`, `editor/core/servico_submissao.py`.
+- **Model, Controller e MCP:** `editor/models/croqui_model.py`, `editor/controllers/croqui_controller.py`, `editor/controllers/publish_controller.py`, `editor/commands/comandos_protobuf.py`, `editor/mcp/servidor.py`, `editor/mcp/ferramentas_ciclo_vida.py`.
+- **Views e Diálogos:** `editor/views/dialogos_mensagem.py`, `editor/views/dialogo_erro_salvamento.py`, `editor/views/widget_editor_mapas.py`, `editor/views/widget_campo_imagem.py`, `editor/views/tela_de_abertura.py`, `editor/views/widget_editor_dados.py`, `editor/views/widget_editor_navegacao.py`, `editor/views/widget_mensagem_coordenada.py`, `editor/views/widget_painel_referencias.py`, `editor/views/componentes/area_drop_imagem.py`, `editor/views/dialogos/*.py`, `editor/legacy_views/widget_editor_imagens.py`, `editor/legacy_views/area_principal.py`, `editor/legacy_views/tela_de_carregamento.py`, `editor/legacy_views/dialogo_busca_croqui.py`, `coleta_de_betas/curadoria/dialogo_coletar_betas.py`, `editor/main.py`.
+- **Qualidade e Caos:** `editor/arquitetura_mvc_test.py`, `editor/caos/oraculos_caos.py` e suítes `*_test.py` espelhadas 1:1.
+- **Dependências:** Nenhuma nova dependência externa (`sentry-sdk 2.71.0` já inclui `metrics` e `Attachment`, e `PySide6` já fornece `qInstallMessageHandler`).

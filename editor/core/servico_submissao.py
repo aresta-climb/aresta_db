@@ -419,8 +419,12 @@ class ServicoSubmissao:
                         msg = f"{msg}\n\nArquivos fora do escopo permitidos:\n{itens}"
                     else:
                         msg = f"{msg}\n\n(Nenhum arquivo modificado foi detectado pelo servidor na branch)."
-            except Exception:
-                pass
+            except Exception as exc_json:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("servico_submissao").warning(
+                    "Corpo de erro HTTP não-JSON ao criar PR: %s", exc_json
+                )
             erro_http = ErroSubmissao(
                 f"Erro ao formalizar proposta de mudança no GitHub ({resposta.status_code}):\n{msg}"
             )
@@ -491,8 +495,12 @@ class ServicoSubmissao:
         if not repo.is_empty and not repo.head_is_unborn:
             try:
                 return cast(pygit2.Commit, repo.head.peel())
-            except Exception:
-                pass
+            except Exception as exc_head:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("servico_submissao").warning(
+                    "Falha ao resolver HEAD do repositório: %s", exc_head
+                )
 
         raise ErroSubmissao("Não foi possível determinar o commit base do repositório.")
 

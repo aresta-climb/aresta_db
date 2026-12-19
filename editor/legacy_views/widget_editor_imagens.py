@@ -16,6 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import contextlib
 import glob
 import os
 from collections.abc import Callable
@@ -33,12 +34,21 @@ from PySide6.QtWidgets import (
     QLabel,
     QListWidget,
     QListWidgetItem,
-    QMessageBox,
     QPushButton,
     QSplitter,
     QVBoxLayout,
     QWidget,
 )
+
+from editor.core.registro_log import obter_logger
+from editor.views.dialogos_mensagem import (
+    BotaoPadrao,
+    confirmar_acao,
+    exibir_erro,
+    exibir_informacao,
+)
+
+logger = obter_logger("views.editor_imagens")
 
 
 class CmdMoverImagem(QUndoCommand):
@@ -516,6 +526,8 @@ class WidgetEditorImagens(QWidget):
         self._despachando_transformacao: bool = False
 
         self.states: dict[str, PageState] = {}  # Dict: file_path -> PageState
+        self._assinatura_disco: dict[str, tuple[int, int]] = {}
+        self._assinatura_cache: dict[str, tuple[int, int] | None] = {}
 
         self.setup_ui()
         self.load_images_list()
@@ -528,14 +540,28 @@ class WidgetEditorImagens(QWidget):
     def croqui_model(self, model: Any | None) -> None:
         antigo = getattr(self, "_croqui_model", None)
         if antigo is not model:
-            if antigo is not None and hasattr(antigo, "imagem_alterada"):
-                try:
-                    antigo.imagem_alterada.disconnect(self._on_imagem_alterada)
-                except Exception:
-                    pass
+            if antigo is not None:
+                for nome_sinal, slot in (
+                    ("imagem_alterada", self._on_imagem_alterada),
+                    ("dado_alterado", self._on_dado_modelo_alterado),
+                    ("repeated_adicionado", self._on_estrutura_modelo_alterada),
+                    ("repeated_removido", self._on_estrutura_modelo_alterada),
+                    ("croqui_salvo", self._on_croqui_salvo),
+                ):
+                    if hasattr(antigo, nome_sinal):
+                        with contextlib.suppress(RuntimeError, TypeError):
+                            getattr(antigo, nome_sinal).disconnect(slot)
             self._croqui_model = model
-            if self._croqui_model and hasattr(self._croqui_model, "imagem_alterada"):
-                self._croqui_model.imagem_alterada.connect(self._on_imagem_alterada)
+            if self._croqui_model is not None:
+                for nome_sinal, slot in (
+                    ("imagem_alterada", self._on_imagem_alterada),
+                    ("dado_alterado", self._on_dado_modelo_alterado),
+                    ("repeated_adicionado", self._on_estrutura_modelo_alterada),
+                    ("repeated_removido", self._on_estrutura_modelo_alterada),
+                    ("croqui_salvo", self._on_croqui_salvo),
+                ):
+                    if hasattr(self._croqui_model, nome_sinal):
+                        getattr(self._croqui_model, nome_sinal).connect(slot)
 
     def setup_ui(self) -> None:
         self.setObjectName("WidgetEditorImagens")
@@ -693,16 +719,53 @@ class WidgetEditorImagens(QWidget):
 
         main_layout.addWidget(self.splitter)
 
-    def load_images_list(self) -> None:
-        caminho_selecionado = self.current_file
-        self.list_widget.blockSignals(True)
-        self.list_widget.clear()
+    def _obter_nomes_removidos(self) -> set[str]:
+        if self.croqui_model and hasattr(self.croqui_model, "obter_imagens_removidas"):
+            return {Path(rel).name for rel in self.croqui_model.obter_imagens_removidas()}
+        return set()
 
-        arquivos = set()
+    def _obter_nomes_em_memoria(self) -> set[str]:
+        if self.croqui_model and hasattr(self.croqui_model, "obter_imagens_em_memoria"):
+            return {Path(rel).name for rel in self.croqui_model.obter_imagens_em_memoria().keys()}
+        return set()
+
+    def _imagem_esta_removida(self, file_path: str) -> bool:
+        nome = Path(file_path).name
+        return nome in self._obter_nomes_removidos() and nome not in self._obter_nomes_em_memoria()
+
+    def _imagem_disponivel(self, nome_arquivo: str) -> bool:
+        if nome_arquivo in self._obter_nomes_em_memoria():
+            return True
+        if nome_arquivo in self._obter_nomes_removidos():
+            return False
+        if self.imagens_path:
+            return os.path.isfile(os.path.join(self.imagens_path, nome_arquivo))
+        return False
+
+    def _obter_assinatura_arquivo_disco(self, file_path: str) -> tuple[int, int] | None:
+        try:
+            st = os.stat(file_path)
+            return (st.st_mtime_ns, st.st_size)
+        except OSError:
+            return None
+
+    def _coletar_arquivos_disponiveis(self) -> tuple[list[str], dict[str, tuple[int, int]]]:
+        arquivos: set[str] = set()
+        assinaturas: dict[str, tuple[int, int]] = {}
+        nomes_removidos = self._obter_nomes_removidos()
+        nomes_ram = self._obter_nomes_em_memoria()
+
         if self.imagens_path and os.path.exists(self.imagens_path):
             extensions = ["*.webp", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tiff", "*.tif"]
             for ext in extensions:
-                arquivos.update(glob.glob(os.path.join(self.imagens_path, ext)))
+                for caminho in glob.glob(os.path.join(self.imagens_path, ext)):
+                    nome = os.path.basename(caminho)
+                    if nome in nomes_removidos and nome not in nomes_ram:
+                        continue
+                    arquivos.add(caminho)
+                    assinatura = self._obter_assinatura_arquivo_disco(caminho)
+                    if assinatura is not None:
+                        assinaturas[caminho] = assinatura
 
         if self.croqui_model and hasattr(self.croqui_model, "obter_imagens_em_memoria"):
             for rel in self.croqui_model.obter_imagens_em_memoria().keys():
@@ -712,14 +775,59 @@ class WidgetEditorImagens(QWidget):
                 else:
                     arquivos.add(rel)
 
-        image_files = sorted(arquivos)
+        return sorted(arquivos), assinaturas
+
+    def _invalidar_cache_por_nome(self, nome_alvo: str, caminho_relativo: str = "") -> None:
+        chaves_remover = [
+            chave
+            for chave in list(self.states.keys())
+            if Path(chave).name == nome_alvo or (caminho_relativo and chave == caminho_relativo)
+        ]
+        for chave in chaves_remover:
+            self.states.pop(chave, None)
+            self._assinatura_cache.pop(chave, None)
+
+    def _limpar_visualizador(self) -> None:
+        """Limpa o visualizador de imagens e os modos ativos quando não há imagem selecionável."""
+        if hasattr(self, "crop_btn") and hasattr(self, "viewer"):
+            self.cancelar_selecao()
+        self.current_file = None
+        self.crop_item = None
+        self.mask_items = []
+        if hasattr(self, "viewer"):
+            self.scene = QGraphicsScene()
+            self.viewer.setScene(self.scene)
+        self._atualizar_estado_botao_mapa()
+
+    def load_images_list(self) -> None:
+        caminho_selecionado = self.current_file
+        linha_anterior = self.list_widget.currentRow()
+        self.list_widget.blockSignals(True)
+        self.list_widget.clear()
+
+        image_files, assinaturas = self._coletar_arquivos_disponiveis()
+        self._assinatura_disco = assinaturas
+        arquivos_validos = set(image_files)
+        nomes_ram = self._obter_nomes_em_memoria()
+
+        # Purga cache de imagens removidas ou modificadas no disco
+        for chave in list(self.states.keys()):
+            if chave not in arquivos_validos:
+                self.states.pop(chave, None)
+                self._assinatura_cache.pop(chave, None)
+            elif Path(chave).name not in nomes_ram:
+                assinatura_disco = assinaturas.get(chave)
+                assinatura_cache = self._assinatura_cache.get(chave)
+                if assinatura_disco is not None and assinatura_cache != assinatura_disco:
+                    self.states.pop(chave, None)
+                    self._assinatura_cache.pop(chave, None)
+
         if not image_files:
-            self.current_file = None
             self.list_widget.blockSignals(False)
-            self._atualizar_estado_botao_mapa()
+            self._limpar_visualizador()
             return
 
-        linha_para_selecionar = 0
+        linha_para_selecionar: int | None = None
         for idx, path in enumerate(image_files):
             nome = os.path.basename(path)
             item = QListWidgetItem(nome)
@@ -730,12 +838,57 @@ class WidgetEditorImagens(QWidget):
             ):
                 linha_para_selecionar = idx
 
+        if linha_para_selecionar is None:
+            self.current_file = None
+            linha_para_selecionar = min(max(linha_anterior, 0), len(image_files) - 1)
+
         self.list_widget.blockSignals(False)
         if self.list_widget.count() > 0:
             if self.list_widget.currentRow() == linha_para_selecionar:
                 self.on_image_selected(linha_para_selecionar)
             else:
                 self.list_widget.setCurrentRow(linha_para_selecionar)
+
+    def sincronizar_com_disco(self) -> None:
+        """Executa sincronização leve entre disco, RAM e tombstones sem recarregar imagens inalteradas."""
+        image_files, assinaturas = self._coletar_arquivos_disponiveis()
+        nomes_ram = self._obter_nomes_em_memoria()
+
+        arquivos_atuais = [
+            str(self.list_widget.item(i).data(Qt.ItemDataRole.UserRole) or "")
+            for i in range(self.list_widget.count())
+        ]
+        lista_mudou = arquivos_atuais != image_files
+
+        arquivo_atual_invalidado = False
+        for chave in list(self.states.keys()):
+            if chave not in image_files:
+                self.states.pop(chave, None)
+                self._assinatura_cache.pop(chave, None)
+                if chave == self.current_file:
+                    arquivo_atual_invalidado = True
+            elif Path(chave).name not in nomes_ram:
+                assinatura_disco = assinaturas.get(chave)
+                assinatura_cache = self._assinatura_cache.get(chave)
+                if assinatura_disco is not None and assinatura_cache != assinatura_disco:
+                    self.states.pop(chave, None)
+                    self._assinatura_cache.pop(chave, None)
+                    if chave == self.current_file:
+                        arquivo_atual_invalidado = True
+
+        self._assinatura_disco = assinaturas
+
+        if lista_mudou:
+            if self.current_file and self.current_file not in image_files:
+                self.current_file = None
+            self.load_images_list()
+            return
+
+        if arquivo_atual_invalidado and self.current_file:
+            self.load_image(self.current_file)
+            return
+
+        self._atualizar_estado_botao_mapa()
 
     def select_image_by_name(self, filename_or_path: str) -> None:
         """Seleciona uma imagem na lista pelo nome do arquivo."""
@@ -797,19 +950,49 @@ class WidgetEditorImagens(QWidget):
                         img.convert("RGB") if img.mode not in ("RGB", "RGBA") else img.copy()
                     )
                 self.states[file_path] = PageState(working_image, file_path)
+                self._assinatura_cache[file_path] = None
             except Exception as e:
-                QMessageBox.critical(self, "Erro", f"Falha ao carregar imagem {file_path}: {e}")
+                exibir_erro(
+                    self,
+                    "Erro",
+                    f"Falha ao carregar imagem {file_path}: {e}",
+                    etapa="editor.imagens.carregar_ram",
+                    erro=e,
+                )
                 return
-        elif file_path not in self.states:
-            try:
-                with Image.open(file_path) as img:
-                    working_image = (
-                        img.convert("RGB") if img.mode not in ("RGB", "RGBA") else img.copy()
+        elif self._imagem_esta_removida(file_path):
+            self.states.pop(file_path, None)
+            self._assinatura_cache.pop(file_path, None)
+            if self.current_file == file_path:
+                self._limpar_visualizador()
+            return
+        else:
+            assinatura_disco = self._obter_assinatura_arquivo_disco(file_path)
+            if (
+                file_path in self.states
+                and assinatura_disco is not None
+                and self._assinatura_cache.get(file_path) != assinatura_disco
+            ):
+                self.states.pop(file_path, None)
+                self._assinatura_cache.pop(file_path, None)
+
+            if file_path not in self.states:
+                try:
+                    with Image.open(file_path) as img:
+                        working_image = (
+                            img.convert("RGB") if img.mode not in ("RGB", "RGBA") else img.copy()
+                        )
+                    self.states[file_path] = PageState(working_image, file_path)
+                    self._assinatura_cache[file_path] = assinatura_disco
+                except Exception as e:
+                    exibir_erro(
+                        self,
+                        "Erro",
+                        f"Falha ao carregar imagem {file_path}: {e}",
+                        etapa="editor.imagens.carregar_disco",
+                        erro=e,
                     )
-                self.states[file_path] = PageState(working_image, file_path)
-            except Exception as e:
-                QMessageBox.critical(self, "Erro", f"Falha ao carregar imagem {file_path}: {e}")
-                return
+                    return
 
         self.current_file = file_path
         if hasattr(self, "viewer"):
@@ -949,27 +1132,63 @@ class WidgetEditorImagens(QWidget):
         self.load_image(self.current_file)
 
     def _on_imagem_alterada(self, caminho_relativo: str) -> None:
-        """Atualiza a lista e visualizador quando uma imagem for alterada externamente ou por histórico."""
+        """Atualiza lista, cache e visualizador quando uma imagem for adicionada, alterada ou removida."""
         if getattr(self, "_despachando_transformacao", False):
             return
 
         nome_alt = Path(caminho_relativo).name
+        self._invalidar_cache_por_nome(nome_alt, caminho_relativo)
 
-        # Só executa varredura de disco se for um arquivo novo não presente na lista
         esta_na_lista = False
         for i in range(self.list_widget.count()):
             item = self.list_widget.item(i)
             if item and Path(item.data(Qt.ItemDataRole.UserRole) or "").name == nome_alt:
                 esta_na_lista = True
                 break
-        if not esta_na_lista:
-            self.load_images_list()
 
-        if self.current_file:
+        disponivel = self._imagem_disponivel(nome_alt)
+
+        if esta_na_lista and not disponivel:
+            if self.current_file and (
+                Path(self.current_file).name == nome_alt or self.current_file == caminho_relativo
+            ):
+                self.current_file = None
+            self.load_images_list()
+            return
+
+        if not esta_na_lista and disponivel:
+            self.load_images_list()
+            if (
+                self.current_file
+                and (
+                    Path(self.current_file).name == nome_alt
+                    or self.current_file == caminho_relativo
+                )
+                and self.current_file not in self.states
+            ):
+                self.load_image(self.current_file)
+            return
+
+        if disponivel and self.current_file:
             nome_atual = Path(self.current_file).name
             if nome_atual == nome_alt or self.current_file == caminho_relativo:
-                self.states.pop(self.current_file, None)
                 self.load_image(self.current_file)
+
+    def _on_dado_modelo_alterado(self, _msg: Any, campo: str) -> None:
+        if campo == "caminho_imagem_mapa":
+            self._atualizar_estado_botao_mapa()
+
+    def _on_estrutura_modelo_alterada(self, _msg: Any, campo: str, *_args: Any) -> None:
+        if campo in ("mapas", "setores_ou_grupos", "setores"):
+            self._atualizar_estado_botao_mapa()
+
+    def _on_croqui_salvo(self) -> None:
+        """Reconcilia o editor de imagens após o salvamento e limpeza de tombstones/RAM no disco."""
+        for chave in list(self._assinatura_cache.keys()):
+            if self._assinatura_cache.get(chave) is None:
+                self.states.pop(chave, None)
+                self._assinatura_cache.pop(chave, None)
+        self.sincronizar_com_disco()
 
     def mark_modified(self) -> None:
         if self.current_file in self.states:
@@ -1072,7 +1291,13 @@ class WidgetEditorImagens(QWidget):
             bytes_cortados = cortar_imagem_bytes(bytes_atuais, (x1, y1, x2, y2))
             self._despachar_transformacao_imagem(bytes_cortados)
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao cortar imagem: {e}")
+            exibir_erro(
+                self,
+                "Erro",
+                f"Erro ao cortar imagem: {e}",
+                etapa="editor.imagens.cortar",
+                erro=e,
+            )
         finally:
             self.desativar_modo_corte()
 
@@ -1147,7 +1372,13 @@ class WidgetEditorImagens(QWidget):
                 self._ao_finalizar_selecao_mascara, cor_borda=QColor(r, g, b)
             )
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao capturar cor: {e}")
+            exibir_erro(
+                self,
+                "Erro",
+                f"Erro ao capturar cor: {e}",
+                etapa="editor.imagens.capturar_cor",
+                erro=e,
+            )
             self.desativar_modo_mascara()
 
     def _ao_finalizar_selecao_mascara(self, rect: QRectF) -> None:
@@ -1184,7 +1415,13 @@ class WidgetEditorImagens(QWidget):
                     self._ao_finalizar_selecao_mascara, cor_borda=QColor(r, g, b)
                 )
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao aplicar máscara: {e}")
+            exibir_erro(
+                self,
+                "Erro",
+                f"Erro ao aplicar máscara: {e}",
+                etapa="editor.imagens.aplicar_mascara",
+                erro=e,
+            )
             self.desativar_modo_mascara()
 
     def clear_masks(self) -> None:
@@ -1205,7 +1442,8 @@ class WidgetEditorImagens(QWidget):
         if bytes_img is None and os.path.exists(self.current_file):
             try:
                 bytes_img = Path(self.current_file).read_bytes()
-            except Exception:
+            except Exception as exc:
+                logger.warning("Falha ao ler imagem do disco em %s: %s", self.current_file, exc)
                 bytes_img = None
         if bytes_img is None and self.current_file in self.states:
             import io
@@ -1266,7 +1504,13 @@ class WidgetEditorImagens(QWidget):
             bytes_rotacionados = rotacionar_imagem_bytes(bytes_atuais, angle)
             self._despachar_transformacao_imagem(bytes_rotacionados)
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao rotacionar: {e}")
+            exibir_erro(
+                self,
+                "Erro",
+                f"Erro ao rotacionar: {e}",
+                etapa="editor.imagens.rotacionar",
+                erro=e,
+            )
 
     def apply_crop(self) -> None:
         """Legado: ativa o modo de corte interativo."""
@@ -1278,17 +1522,22 @@ class WidgetEditorImagens(QWidget):
         modified_states = [s for s in self.states.values() if s.is_modified]
         if not modified_states:
             if mostrar_mensagem:
-                QMessageBox.information(self, "Aviso", "Nenhuma imagem foi modificada.")
+                exibir_informacao(
+                    self,
+                    "Aviso",
+                    "Nenhuma imagem foi modificada.",
+                    etapa="editor.imagens.salvar",
+                )
             return True
 
         if mostrar_mensagem:
-            reply = QMessageBox.question(
+            reply = confirmar_acao(
                 self,
                 "Confirmar Salvar Tudo",
                 f"Deseja salvar as alterações em {len(modified_states)} imagem(ns)?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                botoes=BotaoPadrao.Yes | BotaoPadrao.No,
             )
-            if reply != QMessageBox.StandardButton.Yes:
+            if reply != BotaoPadrao.Yes:
                 return False
 
         success_count = 0
@@ -1304,8 +1553,12 @@ class WidgetEditorImagens(QWidget):
                 state.is_modified = False
                 success_count += 1
             except Exception as e:
-                QMessageBox.critical(
-                    self, "Erro", f"Erro ao salvar {Path(state.file_path).name}: {e}"
+                exibir_erro(
+                    self,
+                    "Erro",
+                    f"Erro ao salvar {Path(state.file_path).name}: {e}",
+                    etapa="editor.imagens.salvar_arquivo",
+                    erro=e,
                 )
 
         for i in range(self.list_widget.count()):
@@ -1314,7 +1567,10 @@ class WidgetEditorImagens(QWidget):
                 item.setText(item.text()[2:])
 
         if mostrar_mensagem:
-            QMessageBox.information(
-                self, "Sucesso", f"{success_count} imagem(ns) salva(s) com sucesso!"
+            exibir_informacao(
+                self,
+                "Sucesso",
+                f"{success_count} imagem(ns) salva(s) com sucesso!",
+                etapa="editor.imagens.salvar",
             )
         return True

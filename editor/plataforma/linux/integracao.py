@@ -49,7 +49,8 @@ class AdaptadorLinux(AdaptadorPlataforma):
 
             QGuiApplication.setDesktopFileName(identificador_app)
             return True
-        except Exception:
+        except Exception as exc:
+            log.warning("Falha ao configurar identidade do processo Linux: %s", exc)
             return False
 
     def aplicar_icone_janela_nativa(
@@ -72,7 +73,8 @@ class AdaptadorLinux(AdaptadorPlataforma):
                 janela.raise_()
                 janela.activateWindow()
             return True
-        except Exception:
+        except Exception as exc:
+            log.warning("Falha ao trazer janela para frente no Linux: %s", exc)
             return False
 
     def obter_diretorio_dados_usuario(self) -> Path:
@@ -172,7 +174,8 @@ class AdaptadorLinux(AdaptadorPlataforma):
             if not isinstance(backend_atual, fail.Keyring):
                 log.info("Usando backend de keyring padrão: %s", backend_atual)
                 return True
-        except Exception:
+        except Exception as exc:
+            log.warning("Falha ao consultar backend de keyring padrão no Linux: %s", exc)
             return False
 
         try:
@@ -181,8 +184,8 @@ class AdaptadorLinux(AdaptadorPlataforma):
             keyring.set_keyring(SecretService.Keyring())  # type: ignore[no-untyped-call]
             log.info("Cofre de credenciais configurado com SecretService")
             return True
-        except Exception:
-            pass
+        except Exception as exc:
+            log.warning("SecretService indisponível no Linux: %s", exc)
 
         try:
             from keyring.backends import kwallet
@@ -190,8 +193,8 @@ class AdaptadorLinux(AdaptadorPlataforma):
             keyring.set_keyring(kwallet.DBusKeyring())  # type: ignore[no-untyped-call]
             log.info("Cofre de credenciais configurado com KWallet")
             return True
-        except Exception:
-            pass
+        except Exception as exc:
+            log.warning("KWallet indisponível no Linux: %s", exc)
 
         return False
 

@@ -6,6 +6,7 @@ Provedor de previews visuais estilo WhatsApp para mídias de beta com cache offl
 """
 
 import hashlib
+import logging
 import re
 import threading
 from collections.abc import Callable
@@ -25,6 +26,7 @@ from coleta_de_betas.extratores.deduplicador import normalizar_url
 
 DIRETORIO_CACHE_PADRAO = Path.home() / ".cache" / "aresta" / "thumbnails_betas"
 MAX_WORKERS_THUMBNAIL = 4
+logger = logging.getLogger("coleta_de_betas.curadoria.provedor_imagem_aresta")
 
 
 _ESTILO_FALLBACK_POR_FONTE: dict[int, tuple[str, str]] = {
@@ -170,7 +172,8 @@ class ProvedorImagemAresta:
             )
             if resp_html.status_code == 200 and resp_html.text:
                 return extrair_url_opengraph_html(resp_html.text, url_midia)
-        except Exception:
+        except Exception as exc:
+            logger.warning("Falha ao resolver OpenGraph para thumbnail: %s", exc)
             return ""
         return ""
 
@@ -225,8 +228,8 @@ class ProvedorImagemAresta:
                         self.diretorio_cache.mkdir(parents=True, exist_ok=True)
                         arq_cache.write_bytes(resp_img.content)
                         return imagem
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Falha ao baixar imagem de thumbnail de beta: %s", exc)
 
         with self._lock:
             self._urls_sem_thumbnail.add(chave)

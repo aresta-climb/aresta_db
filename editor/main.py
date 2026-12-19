@@ -486,12 +486,15 @@ class ControladorAplicativo:
         from editor.core.telemetria import capturar_excecao
 
         traceback.print_exc(file=sys.stderr)
-        capturar_excecao(erro, etapa=etapa, nivel_severidade="fatal")
+        capturar_excecao(erro, etapa=etapa, nivel_severidade="fatal", aguardar_envio=True)
         self.encerrar_servidores_locais()
         self.app.setQuitOnLastWindowClosed(True)
-        self.mostrar_erro(f"Falha crítica ao iniciar o Editor ({etapa}):\n{erro}")
+        self.mostrar_erro(
+            f"Falha crítica ao iniciar o Editor ({etapa}):\n{erro}",
+            ja_reportado=True,
+        )
 
-    def mostrar_erro(self, mensagem: str) -> None:
+    def mostrar_erro(self, mensagem: str, *, ja_reportado: bool = False) -> None:
         if self.abertura:
             self.abertura.hide()
         if self._modo_smoke_test:
@@ -504,7 +507,15 @@ class ControladorAplicativo:
             self.encerrar_servidores_locais()
             self.app.exit(1)
             return
-        QMessageBox.critical(None, "Erro de Inicialização", mensagem)
+        from editor.views.dialogos_mensagem import exibir_erro
+
+        exibir_erro(
+            None,
+            "Erro de Inicialização",
+            mensagem,
+            etapa="editor.main.inicializacao",
+            ja_reportado=ja_reportado,
+        )
         if self.abertura:
             self.abertura.close()
         QApplication.quit()
@@ -687,6 +698,7 @@ def main(
     argumentos_posicionais = [arg for arg in args_brutos if arg != "--smoke-test"]
 
     # Inicializa telemetria Sentry com sanitização universal de dados e canal de distribuição
+    from editor.core.captura_qt import instalar_captura_mensagens_qt
     from editor.core.configuracao_canal import obter_configuracao_canal
     from editor.core.telemetria import inicializar_telemetria
 
@@ -695,6 +707,7 @@ def main(
         ambiente="smoke_ci" if modo_smoke_test else None,
         canal=config_canal.nome_canal,
     )
+    instalar_captura_mensagens_qt()
     caminho_icone_app = config_canal.obter_caminho_icone_aplicacao()
     configurar_identidade_processo(
         config_canal.app_user_model_id,
@@ -724,11 +737,19 @@ def main(
         if caminho_path.is_dir() and (caminho_path / "croqui.yaml").exists():
             caminho_croqui_local = caminho_path
         elif "database" in caminho_str or caminho_str.endswith("croqui.yaml"):
+            from editor.views.dialogos_mensagem import exibir_erro
+
             msg_erro = (
                 f"Erro: O caminho especificado '{caminho_str}' não contém um croqui.yaml válido."
             )
             print(msg_erro, file=sys.stderr)
-            QMessageBox.critical(None, "Erro ao Abrir Croqui", msg_erro)
+            exibir_erro(
+                None,
+                "Erro ao Abrir Croqui",
+                msg_erro,
+                etapa="editor.main.abrir_croqui_cli",
+                origem="externa_ambiental",
+            )
             sys.exit(1)
 
     # Previne duplicação por tela de seleção ou por croqui usando QLocalServer / QLocalSocket
@@ -749,22 +770,26 @@ def main(
     elif caminho_croqui_local is not None:
         id_croqui_local = extrair_id_croqui_de_pasta(caminho_croqui_local)
         if verificar_croqui_ja_aberto(id_croqui_local):
+            from editor.views.dialogos_mensagem import exibir_informacao
+
             msg = (
                 f"O croqui '{id_croqui_local}' já está aberto no Aresta Editor. "
                 "A janela correspondente foi trazida para o primeiro plano."
             )
             print(msg, file=sys.stderr)
-            QMessageBox.information(None, "Aresta Editor", msg)
+            exibir_informacao(None, "Aresta Editor", msg, etapa="editor.main.instancia_unica")
             sys.exit(0)
         servidor_local = iniciar_trava_croqui(id_croqui_local)
     else:
         if verificar_selecao_ja_aberta():
+            from editor.views.dialogos_mensagem import exibir_informacao
+
             msg = (
                 "A tela de seleção do Aresta Editor já está aberta e foi trazida "
                 "para o primeiro plano."
             )
             print(msg, file=sys.stderr)
-            QMessageBox.information(None, "Aresta Editor", msg)
+            exibir_informacao(None, "Aresta Editor", msg, etapa="editor.main.instancia_unica")
             sys.exit(0)
         servidor_local = iniciar_trava_selecao()
 

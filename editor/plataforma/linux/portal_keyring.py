@@ -66,7 +66,7 @@ class PortalKeyring(keyring.backend.KeyringBackend):
             if cls.is_available():
                 return 6.0
         except Exception as exc:
-            log.debug("PortalKeyring availability check failed: %s", exc)
+            log.warning("PortalKeyring availability check failed: %s", exc)
         return 0.0
 
     @classmethod

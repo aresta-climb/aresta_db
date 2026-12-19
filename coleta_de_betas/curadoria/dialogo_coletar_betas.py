@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
     QLabel,
-    QMessageBox,
     QProgressBar,
     QPushButton,
     QScrollArea,
@@ -39,7 +38,9 @@ from coleta_de_betas.extratores.deduplicador import (
     obter_urls_conhecidas_escalada,
 )
 from coleta_de_betas.extratores.roteador_croqui import AlvoEscaladaRoteador
+from editor.core.telemetria import reportar_erro
 from editor.plataforma import AdaptadorPlataforma
+from editor.views.dialogos_mensagem import BotaoPadrao, confirmar_acao
 from editor.views.gerenciador_tarefas_background import (
     FaixaVinculoCroqui,
     GerenciadorTarefasBackground,
@@ -314,6 +315,7 @@ class WorkerColetaBetas(QObject):
         try:
             self.coordenador.executar(ao_concluir_escalada=_ao_concluir_escalada)
         except Exception as exc:
+            reportar_erro(exc, etapa="coleta_betas.worker")
             self._cancelado = True
             self.erro_fatal = str(exc) or type(exc).__name__
 
@@ -541,14 +543,14 @@ class DialogoColetarBetas(QDialog):
     def _confirmar_cancelamento_coleta(self) -> bool:
         if self._confirmador_cancelamento is not None:
             return bool(self._confirmador_cancelamento())
-        resposta = QMessageBox.question(
+        resposta = confirmar_acao(
             self,
             "Cancelar Coleta",
             "Deseja realmente interromper a coleta em andamento?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            botoes=BotaoPadrao.Yes | BotaoPadrao.No,
+            botao_padrao=BotaoPadrao.No,
         )
-        return resposta == QMessageBox.StandardButton.Yes
+        return bool(resposta == BotaoPadrao.Yes)
 
     def solicitar_cancelamento(self) -> None:
         self.cancelado = True
