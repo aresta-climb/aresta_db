@@ -27,6 +27,40 @@ mapas:
       y: 771
       raio: 23
     cor: ''
+  - uid: dnRFOqqnbCRxU1
+    rotulo: '4'
+    cor: '#E6A800'
+    linha:
+      estilo: SOLIDO
+      conteudo:
+        nos:
+        - x: 2005
+          y: 835
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '4'
+          raio: 23
+        - x: 1910
+          y: 745
+          tipo: PASSAGEM
+        - x: 1800
+          y: 630
+          tipo: PASSAGEM
+        - x: 1705
+          y: 505
+          tipo: PASSAGEM
+        - x: 1600
+          y: 390
+          tipo: PASSAGEM
+        - x: 1530
+          y: 285
+          tipo: PASSAGEM
+        - x: 1585
+          y: 150
+          tipo: PASSAGEM
+        - x: 1630
+          y: 35
+          tipo: PASSAGEM
+      espessura: 8
   referencias:
   - alvo_uid: PlVKHlZbgKz0mt
     pontos_uids:
@@ -37,6 +71,9 @@ mapas:
   - alvo_uid: zE7myiPldtvlKi
     pontos_uids:
     - 7pN6DVwdYe8dGL
+  - alvo_uid: 907rN8s2gDHlN6
+    pontos_uids:
+    - dnRFOqqnbCRxU1
 escaladas:
 - uid: PlVKHlZbgKz0mt
   via_esportiva:
