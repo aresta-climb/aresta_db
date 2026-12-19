@@ -47,6 +47,20 @@ class AlteracaoCampo:
 
 
 @dataclass(frozen=True)
+class MarcadorLinhaVisual:
+    """Representação normalizada de um marcador compilado ao longo de uma linha no mapa."""
+
+    tipo: str
+    x: int
+    y: int
+    rotulo: str = ""
+    raio: int = 0
+    tamanho_fonte: int = 0
+    angulo_graus_x100: int = 0
+    cor: str = ""
+
+
+@dataclass(frozen=True)
 class PontoMapaVisual:
     """Representação geométrica normalizada de um PontoDeInteresse para overlay SVG."""
 
@@ -61,6 +75,9 @@ class PontoMapaVisual:
     coordenadas_poligono: tuple[tuple[int, int], ...] = ()
     caminho_svg_linha: str = ""
     cor: str = ""
+    marcadores_linha: tuple[MarcadorLinhaVisual, ...] = ()
+    espessura_linha: int = 0
+    estilo_linha: str = ""
 
 
 @dataclass(frozen=True)
@@ -346,15 +363,31 @@ def _converter_ponto_visual(ponto: croqui_pb2.Mapa.PontoDeInteresse) -> PontoMap
             coordenadas_poligono=pares,
             cor=ponto.cor,
         )
-    caminho_svg = ponto.linha.compilado.caminho_svg
+    compilado = ponto.linha.compilado
+    marcadores = tuple(
+        MarcadorLinhaVisual(
+            tipo=croqui_pb2.NoTrajeto.TipoNo.Name(m.tipo),
+            x=m.x,
+            y=m.y,
+            rotulo=m.rotulo,
+            raio=m.raio,
+            tamanho_fonte=m.tamanho_fonte,
+            angulo_graus_x100=m.angulo_graus_x100,
+            cor=m.cor,
+        )
+        for m in compilado.marcadores
+    )
     return PontoMapaVisual(
         uid=uid,
         rotulo=rotulo,
         tipo_geometria="linha",
         x=0,
         y=0,
-        caminho_svg_linha=caminho_svg,
+        caminho_svg_linha=compilado.caminho_svg,
         cor=ponto.cor,
+        marcadores_linha=marcadores,
+        espessura_linha=ponto.linha.espessura,
+        estilo_linha=croqui_pb2.LinhaTrajeto.EstiloTraco.Name(ponto.linha.estilo),
     )
 
 
@@ -456,6 +489,12 @@ def _comparar_pontos_mapa(
                 "Traçado SVG",
                 antes.caminho_svg_linha,
                 depois.caminho_svg_linha,
+            )
+            _comparar_valores(
+                alteracoes,
+                "Marcadores",
+                tuple(f"{m.tipo}:{m.rotulo}@({m.x},{m.y})" for m in antes.marcadores_linha),
+                tuple(f"{m.tipo}:{m.rotulo}@({m.x},{m.y})" for m in depois.marcadores_linha),
             )
             resultado.append(
                 DiffPontoMapa(

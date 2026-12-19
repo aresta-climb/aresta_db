@@ -10,6 +10,7 @@ from serving.diff_croqui_pr_lib import (
     DiffImagem,
     DiffMapa,
     DiffPontoMapa,
+    MarcadorLinhaVisual,
     PontoMapaVisual,
     ResumoDiffPullRequest,
 )
@@ -308,3 +309,168 @@ def test_renderiza_comentario_markdown_com_assinatura_links_qrcode_e_aviso_sem_r
     md_falha = renderizar_comentario_falha_pr_markdown(["Erro de schema no croqui X"])
     assert md_falha.startswith(ASSINATURA_COMENTARIO_PR)
     assert "Erro de schema no croqui X" in md_falha
+
+
+def test_renderiza_marcadores_compilados_e_estilos_de_linha_no_overlay_svg() -> None:
+    """
+    Dado um mapa com linhas vetoriais de estilos distintos (sólido, pontilhado, tracejado)
+    contendo marcadores compilados (círculo identificador com rótulo, início agachado,
+    fim/top sem rótulo, seta direcional, proteção fixa, parada final, crux e passagem),
+    quando `renderizar_resumo_html` é chamado,
+    então o overlay SVG renderiza os traços com estilo/espessura corretos e desenha
+    cada marcador visualmente (incluindo o círculo numerado no início da via).
+    """
+    linha_solida_com_marcadores = PontoMapaVisual(
+        uid="linha_coronavaco",
+        rotulo="4",
+        tipo_geometria="linha",
+        x=0,
+        y=0,
+        caminho_svg_linha="M 2005 835 L 1630 35",
+        cor="#E6A800",
+        estilo_linha="SOLIDO",
+        espessura_linha=8,
+        marcadores_linha=(
+            MarcadorLinhaVisual(
+                tipo="CIRCULO_IDENTIFICADOR",
+                x=2005,
+                y=835,
+                rotulo="4",
+                raio=23,
+            ),
+            MarcadorLinhaVisual(
+                tipo="INICIO_AGACHADO",
+                x=1950,
+                y=780,
+                rotulo="SS",
+                raio=0,
+            ),
+            MarcadorLinhaVisual(
+                tipo="FIM_TOP",
+                x=1900,
+                y=700,
+                rotulo="TOP",
+                raio=20,
+            ),
+            MarcadorLinhaVisual(
+                tipo="CIRCULO_IDENTIFICADOR",
+                x=1880,
+                y=660,
+                rotulo="",
+                raio=15,
+                tamanho_fonte=22,
+            ),
+            MarcadorLinhaVisual(
+                tipo="CIRCULO_IDENTIFICADOR",
+                x=1860,
+                y=620,
+                rotulo="12",
+                raio=18,
+                tamanho_fonte=26,
+            ),
+            MarcadorLinhaVisual(
+                tipo="SETA_DIRECIONAL",
+                x=1800,
+                y=500,
+                angulo_graus_x100=-9000,
+                raio=12,
+            ),
+            MarcadorLinhaVisual(
+                tipo="PROTECAO_FIXA",
+                x=1750,
+                y=400,
+            ),
+            MarcadorLinhaVisual(
+                tipo="PARADA_INTERMEDIARIA",
+                x=1700,
+                y=250,
+            ),
+            MarcadorLinhaVisual(
+                tipo="TOP_PARADA",
+                x=1630,
+                y=35,
+            ),
+            MarcadorLinhaVisual(
+                tipo="CRUX",
+                x=1660,
+                y=150,
+            ),
+            MarcadorLinhaVisual(
+                tipo="PASSAGEM",
+                x=1690,
+                y=200,
+            ),
+        ),
+    )
+    linha_pontilhada = PontoMapaVisual(
+        uid="linha_art",
+        rotulo="5",
+        tipo_geometria="linha",
+        x=0,
+        y=0,
+        caminho_svg_linha="M 100 200 L 120 50",
+        estilo_linha="PONTILHADO",
+        espessura_linha=5,
+    )
+
+    mapa = DiffMapa(
+        caminho_imagem="imagens/ala.webp",
+        contexto="Carrapato > Ala Aderência",
+        status="modificado",
+        imagem_alterada=False,
+        caminho_imagem_base_relativo=None,
+        largura_antes=2067,
+        altura_antes=1209,
+        largura_depois=2067,
+        altura_depois=1209,
+        tamanho_kb_antes=100.0,
+        tamanho_kb_depois=100.0,
+        pontos=[
+            DiffPontoMapa(
+                uid="linha_coronavaco",
+                status="adicionado",
+                ponto_antes=None,
+                ponto_depois=linha_solida_com_marcadores,
+            ),
+            DiffPontoMapa(
+                uid="linha_art",
+                status="inalterado",
+                ponto_antes=linha_pontilhada,
+                ponto_depois=linha_pontilhada,
+            ),
+        ],
+    )
+    resumo = ResumoDiffPullRequest(
+        croquis=[
+            DiffCroqui(
+                id_croqui="covide",
+                uid="uid_covide0001",
+                nome="Setor Covide",
+                status="modificado",
+                mapas=[mapa],
+            )
+        ]
+    )
+
+    html = renderizar_resumo_html(resumo=resumo, numero_pr=132)
+
+    # Linha sólida com espessura 8 (sem dasharray) e pontilhada com dasharray 2,6
+    assert 'd="M 2005 835 L 1630 35" fill="none" stroke="#2ea043" stroke-width="8"' in html
+    assert 'stroke-dasharray="2,6"' in html
+    # Círculo identificador "4" na base da Coronavaco (fundo #1A1A1A + borda verde do diff + texto "4")
+    assert '<circle cx="2005" cy="835" r="23" fill="#1A1A1A" stroke="#2ea043"' in html
+    assert ">4</text>" in html
+    # Início agachado com raio padrão 19 e rótulo "SS"
+    assert '<circle cx="1950" cy="780" r="19" fill="#1A1A1A" stroke="#2ea043"' in html
+    assert ">SS</text>" in html
+    # FIM_TOP com rótulo "TOP" e fonte explícita 26 em "12"
+    assert ">TOP</text>" in html
+    assert 'font-size="26"' in html
+    assert ">12</text>" in html
+    # Seta direcional rotacionada em -90.0 graus
+    assert 'transform="translate(1800 500) rotate(-90.00)"' in html
+    # Proteção fixa (X) e paradas (XX)
+    assert '<line x1="1745" y1="395" x2="1755" y2="405"' in html
+    assert '<line x1="1621" y1="31" x2="1629" y2="39"' in html
+    # Crux (losango vermelho #FF1744)
+    assert '<polygon points="1660,144 1666,150 1660,156 1654,150" fill="#FF1744"' in html

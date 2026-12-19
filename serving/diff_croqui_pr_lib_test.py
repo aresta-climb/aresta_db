@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from aresta_api.proto.generated import croqui_pb2
-from serving.diff_croqui_pr_lib import calcular_diff_pull_request
+from serving.diff_croqui_pr_lib import MarcadorLinhaVisual, calcular_diff_pull_request
 
 
 def _criar_imagem_webp(caminho: Path, largura: int, altura: int, cor: tuple[int, int, int]) -> None:
@@ -615,3 +615,106 @@ def test_calcular_diff_pull_request_suporta_anexos_pdf_em_arquivos_externos(
     assert diffs_arq[0].status == "modificado"
     assert (diffs_arq[0].largura_depois, diffs_arq[0].altura_depois) == (0, 0)
     assert diffs_arq[0].tamanho_kb_depois > 0.0
+
+
+def test_extrai_marcadores_compilados_estilo_e_espessura_de_linha_e_detecta_alteracao_em_marcador(
+    tmp_path: Path,
+) -> None:
+    """
+    Dado um mapa com uma via desenhada em `LinhaTrajeto` contendo marcadores compilados
+    (círculo identificador, seta direcional e parada final),
+    quando o traçado SVG permanece igual mas o marcador muda na PR,
+    então `calcular_diff_pull_request` preserva `estilo_linha`, `espessura_linha` e `marcadores_linha`
+    e classifica o ponto e o mapa como modificados.
+    """
+    dir_base = tmp_path / "base_linha"
+    dir_pr = tmp_path / "pr_linha"
+    dir_base.mkdir()
+    dir_pr.mkdir()
+
+    def _criar_croqui(rotulo_circulo: str, incluir_seta: bool) -> croqui_pb2.Croqui:
+        croqui = croqui_pb2.Croqui(id="covide", uid="uid_covide0001", nome="Setor Covide")
+        setor = croqui.setores_ou_grupos.add().setor.conteudo
+        setor.uid = "uid_setor00001"
+        setor.nome = "Ala Aderência"
+        mapa = setor.mapas.add(
+            caminho_imagem_mapa="imagens/ala.webp",
+            largura_mapa=2067,
+            altura_mapa=1209,
+        )
+        ponto = mapa.pontos_de_interesse.add(uid="dnRFOqqnbCRxU1", rotulo="4", cor="#E6A800")
+        ponto.linha.estilo = croqui_pb2.LinhaTrajeto.SOLIDO
+        ponto.linha.espessura = 8
+        ponto.linha.compilado.caminho_svg = "M 2005 835 L 1630 35"
+        m1 = ponto.linha.compilado.marcadores.add(
+            x=2005,
+            y=835,
+            tipo=croqui_pb2.NoTrajeto.CIRCULO_IDENTIFICADOR,
+            rotulo=rotulo_circulo,
+            raio=23,
+            tamanho_fonte=30,
+        )
+        m1.angulo_graus_x100 = -13655
+        if incluir_seta:
+            ponto.linha.compilado.marcadores.add(
+                x=1800,
+                y=500,
+                angulo_graus_x100=-9000,
+                tipo=croqui_pb2.NoTrajeto.SETA_DIRECIONAL,
+                raio=14,
+            )
+        ponto.linha.compilado.marcadores.add(
+            x=1630,
+            y=35,
+            tipo=croqui_pb2.NoTrajeto.TOP_PARADA,
+        )
+        return croqui
+
+    _salvar_croqui_compilado(dir_base, _criar_croqui(rotulo_circulo="4", incluir_seta=False))
+    _salvar_croqui_compilado(dir_pr, _criar_croqui(rotulo_circulo="4A", incluir_seta=True))
+
+    resumo = calcular_diff_pull_request(dir_base=dir_base, dir_pr=dir_pr)
+    assert len(resumo.croquis) == 1
+    mapa_diff = resumo.croquis[0].mapas[0]
+    assert mapa_diff.status == "modificado"
+    assert len(mapa_diff.pontos) == 1
+
+    dp = mapa_diff.pontos[0]
+    assert dp.status == "modificado"
+    assert dp.ponto_depois is not None
+    assert dp.ponto_depois.estilo_linha == "SOLIDO"
+    assert dp.ponto_depois.espessura_linha == 8
+    assert dp.ponto_depois.marcadores_linha == (
+        MarcadorLinhaVisual(
+            tipo="CIRCULO_IDENTIFICADOR",
+            x=2005,
+            y=835,
+            rotulo="4A",
+            raio=23,
+            tamanho_fonte=30,
+            angulo_graus_x100=-13655,
+            cor="",
+        ),
+        MarcadorLinhaVisual(
+            tipo="SETA_DIRECIONAL",
+            x=1800,
+            y=500,
+            rotulo="",
+            raio=14,
+            tamanho_fonte=0,
+            angulo_graus_x100=-9000,
+            cor="",
+        ),
+        MarcadorLinhaVisual(
+            tipo="TOP_PARADA",
+            x=1630,
+            y=35,
+            rotulo="",
+            raio=0,
+            tamanho_fonte=0,
+            angulo_graus_x100=0,
+            cor="",
+        ),
+    )
+    nomes_alteracoes = {a.nome_campo for a in dp.alteracoes_campos}
+    assert "Marcadores" in nomes_alteracoes
