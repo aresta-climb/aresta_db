@@ -98,9 +98,19 @@ class GerenciadorDiario:
     @staticmethod
     def _anonimizar_comando(cmd: dict[str, Any]) -> dict[str, Any]:
         cmd_copia = dict(cmd)
-        for chave in ("bytes_antigo", "bytes_novo", "img_bytes"):
+        for chave in ("bytes_antigo", "bytes_novo", "bytes_antigos", "bytes_novos", "img_bytes"):
             if chave in cmd_copia and isinstance(cmd_copia[chave], (bytes, bytearray)):
-                cmd_copia[chave] = gerar_webp_anonimizado(cmd_copia[chave])
+                cmd_copia[chave] = gerar_webp_anonimizado(bytes(cmd_copia[chave]))
+        if isinstance(cmd_copia.get("imagens_removidas_ram"), dict):
+            cmd_copia["imagens_removidas_ram"] = {
+                k: gerar_webp_anonimizado(bytes(v)) if isinstance(v, (bytes, bytearray)) else v
+                for k, v in cmd_copia["imagens_removidas_ram"].items()
+            }
+        if isinstance(cmd_copia.get("comandos"), list):
+            cmd_copia["comandos"] = [
+                GerenciadorDiario._anonimizar_comando(sub) if isinstance(sub, dict) else sub
+                for sub in cmd_copia["comandos"]
+            ]
         return cmd_copia
 
     @staticmethod
@@ -246,8 +256,13 @@ class GerenciadorDiario:
                     comandos.append(pickle.load(f))
                 except EOFError:
                     break
-                except Exception:
+                except Exception as exc:
+                    from editor.core.registro_log import obter_logger
+
                     # Final corrompido ou erro de deserialização; encerra preservando registros lidos
+                    obter_logger("diario").warning(
+                        "Registro corrompido ao ler diário %s: %s", caminho.name, exc
+                    )
                     break
         return comandos
 

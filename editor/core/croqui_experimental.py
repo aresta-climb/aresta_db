@@ -78,8 +78,12 @@ class GerenciadorCroquiExperimental:
                 repo = pygit2.Repository(str(caminho_repo))
                 if not repo.head_is_unborn:
                     return str(repo.head.target)
-        except Exception:
-            pass
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("croqui_experimental").warning(
+                "Não foi possível obter commit HEAD do repositório base: %s", exc
+            )
         return ""
 
     def criar_novo_croqui(

@@ -116,17 +116,19 @@ O sistema SHALL proibir qualquer chamada direta aos métodos `beginMacro` ou `en
 - **THEN** o teste de arquitetura SHALL falhar imediatamente com mensagem explicativa instruindo o uso de `CmdMacro`
 
 ### Requirement: Comandos Atômicos de Buffers em Memória (CmdAlterarImagem e CmdAlterarAnexo)
-O sistema SHALL fornecer dois comandos canônicos separados e simétricos em `editor/commands/comandos_protobuf.py` para gerenciar artefatos binários nos buffers em memória RAM do `CroquiModel`:
-- `CmdAlterarImagem(model, nome_arquivo, bytes_novos, bytes_antigos=...)`: gerencia a adição (`bytes_antigos=None` -> `bytes_novos=bytes`), substituição (`bytes_antigos=bytes` -> `bytes_novos=bytes`) ou remoção (`bytes_antigos=bytes` -> `bytes_novos=None`) de imagens `.webp` em `_imagens_em_memoria`, emitindo o sinal `imagem_alterada(nome_arquivo)` e aplicando anonimização visual em imagens WebP na serialização de telemetria (`anonimizar=True`).
-- `CmdAlterarAnexo(model, nome_arquivo, bytes_novos, bytes_antigos=...)`: gerencia a adição, substituição ou remoção de documentos anexos em `_anexos_em_memoria`.
-
-Ambos os comandos SHALL capturar automaticamente os bytes anteriores presentes no `CroquiModel` caso `bytes_antigos` não seja explicitamente fornecido na instanciação.
+O sistema SHALL prover `CmdAlterarImagem` e `CmdAlterarAnexo` em `editor/commands/comandos_protobuf.py` capturando `bytes_antigos` automaticamente (de RAM ou disco). O `CroquiModel` SHALL manter *tombstones* em `_imagens_removidas` (ocultando imagens removidas imediatamente e aplicando `unlink` seguro na subpasta `imagens/` no salvamento, emitindo `croqui_salvo`), permitindo restauração integral via `Undo` antes e depois de salvar, com anonimização das chaves plurais no diário e inclusão de `_imagens_removidas` no oráculo de simetria.
 
 #### Scenario: Adição e reversão de imagem no buffer em memória via CmdAlterarImagem
 - **WHEN** `CmdAlterarImagem` for executado para registrar uma nova imagem `"foto.webp"` que ainda não existia no `CroquiModel`
 - **THEN** o comando captura `bytes_antigos=None`, armazena os novos bytes no buffer `_imagens_em_memoria` e faz o `CroquiModel` emitir `imagem_alterada("foto.webp")`
 - **WHEN** o usuário aciona Desfazer (Undo)
 - **THEN** o comando remove `"foto.webp"` do buffer `_imagens_em_memoria` e faz o `CroquiModel` emitir `imagem_alterada("foto.webp")`
+
+#### Scenario: Remoção de imagem existente em disco com persistência e restauração via Undo pós-salvamento
+- **WHEN** `CmdAlterarImagem` é executado com `bytes_novos=None` para uma imagem `"imagens/antiga.webp"` previamente salva em disco
+- **THEN** o comando retém os bytes originais em `bytes_antigos`, marca `"imagens/antiga.webp"` em `_imagens_removidas` (fazendo `obter_bytes_imagem` retornar `None` e emitindo `imagem_alterada`) e, ao salvar o croqui, remove o arquivo `"imagens/antiga.webp"` do disco
+- **WHEN** o usuário aciona Desfazer (`Undo`) após o salvamento
+- **THEN** `CmdAlterarImagem.undo()` reinjeta os `bytes_antigos` originais no `CroquiModel`, remove o *tombstone* e permite que o próximo salvamento recrie o arquivo `"imagens/antiga.webp"` intacto no disco.
 
 #### Scenario: Substituição e reversão de anexo no buffer em memória via CmdAlterarAnexo
 - **WHEN** `CmdAlterarAnexo` for executado para substituir os bytes de `"guia.pdf"` no `CroquiModel`
@@ -135,13 +137,7 @@ Ambos os comandos SHALL capturar automaticamente os bytes anteriores presentes n
 - **THEN** os bytes originais de `"guia.pdf"` são integralmente restaurados em `_anexos_em_memoria`
 
 ### Requirement: Operações de Alto Nível via Composição em CmdMacro
-As operações compostas de alto nível nos Controllers (`CroquiController` e `MapasController`) e nas ferramentas de intenção do servidor MCP (`editor/mcp/ferramentas_comandos.py`) SHALL ser implementadas construindo e empilhando instâncias de `CmdMacro` formadas exclusivamente pelos 6 comandos folha canônicos (`CmdAlterarCampo`, `CmdAdicionarRepeated`, `CmdRemoverRepeated`, `CmdMoverRepeated`, `CmdAlterarImagem`, `CmdAlterarAnexo`). Isso inclui:
-- Alteração de campo de imagem (`CmdAlterarImagem` + `CmdAlterarCampo` + remoção opcional de imagem órfã via `CmdAlterarImagem`).
-- Inserção de imagem em Markdown (`CmdAlterarImagem` + `CmdAlterarCampo`).
-- Inserção de botão de anexo em Markdown (`CmdAlterarAnexo` + `CmdAlterarCampo`).
-- Adição de mapa com arquivo (`CmdAlterarImagem` + `CmdAdicionarRepeated`).
-- Alteração em lote de múltiplos itens de lista (`CmdMacro` com múltiplos `CmdAlterarCampo`).
-- Migração de setor entre picos (`CmdMacro` contendo `CmdRemoverRepeated` na origem, `CmdAdicionarRepeated` no destino e `CmdAlterarCampo` para reajustar referências ou variantes afetadas).
+As operações compostas nos Controllers (`CroquiController` e `MapasController`) e no servidor MCP SHALL compor `CmdMacro` exclusivamente com os 6 comandos folha canônicos. Em `alterar_campo_imagem` e `substituir_imagem_mapa`, quando a imagem anterior (em RAM ou disco) ficar sem referências em mapas, thumbnails, capa ou textos Markdown, o Controller SHALL empilhar sua remoção reversível via `CmdAlterarImagem(bytes_novos=None, bytes_antigos=...)` no mesmo `CmdMacro`.
 
 #### Scenario: Migração de setor executada e desfeita como CmdMacro atômico
 - **WHEN** o usuário ou ferramenta MCP invoca a migração de um setor de um pico de origem para um pico de destino
@@ -150,10 +146,14 @@ As operações compostas de alto nível nos Controllers (`CroquiController` e `M
 - **THEN** todos os passos do `CmdMacro` são revertidos na ordem inversa em uma única transição atômica, restaurando o setor ao pico e índice originais com seu `UID` intacto
 
 #### Scenario: Alteração de campo de imagem com limpeza de imagem órfã via CmdMacro
-- **WHEN** o usuário substitui a imagem de um objeto cuja imagem anterior não é referenciada por mais nenhum item do croqui
-- **THEN** o Controller empilha um `CmdMacro` combinando a adição da nova imagem (`CmdAlterarImagem`), a atualização do campo `imagem` (`CmdAlterarCampo`) e a remoção da imagem órfã anterior (`CmdAlterarImagem` com `bytes_novos=None`)
-- **WHEN** o usuário aciona Desfazer (Undo)
-- **THEN** a imagem anterior é restaurada na memória RAM, o campo volta ao valor antigo e a nova imagem é removida da memória RAM
+- **WHEN** o usuário ou ferramenta MCP substitui a imagem de um objeto (`imagens/antiga.webp` -> `imagens/nova.webp`) e a imagem anterior (em RAM ou disco) não é referenciada por mais nenhum mapa, thumbnail, capa ou texto Markdown do croqui
+- **THEN** o Controller empilha um `CmdMacro` combinando a adição da nova imagem (`CmdAlterarImagem`), a atualização do campo (`CmdAlterarCampo`) e a remoção reversível da imagem órfã anterior (`CmdAlterarImagem` com `bytes_novos=None` e `bytes_antigos` preservados), marcando-a em `_imagens_removidas` para remoção no disco ao salvar
+- **WHEN** o usuário aciona Desfazer (Undo) (antes ou depois de salvar)
+- **THEN** a imagem anterior é restaurada integralmente na memória RAM, o campo volta ao valor antigo e a nova imagem é marcada como removida
+
+#### Scenario: Preservação de imagem anterior quando ainda referenciada em Markdown ou outro mapa
+- **WHEN** a imagem anterior `imagens/compartilhada.webp` é substituída em um mapa mas continua referenciada em outro mapa ou em um campo Markdown (`![Foto](imagens/compartilhada.webp)`)
+- **THEN** o Controller não empilha remoção de `imagens/compartilhada.webp`, mantendo o arquivo intacto em RAM e no disco.
 
 ### Requirement: Isolamento de Comandos Legados para Retrocompatibilidade de Diários
 As 12 classes de comando descontinuadas (`CmdAlterarPrimitivo`, `CmdRenomearEscalada`, `CmdAlterarOneof`, `CmdAlterarRepeatedItem`, `CmdAlterarMultiplosRepeatedItems`, `CmdAlterarMetadadosCaminhoNovo`, `CmdAlterarCampoImagem`, `CmdInserirImagemMarkdown`, `CmdInserirBotaoMarkdown`, `CmdAdicionarMapaArquivo`, `CmdSubstituirImagemMemoria`, `CmdMigrarSetor`) SHALL ser isoladas no módulo `editor/commands/comandos_legados.py` e mantidas registradas no despachante `deserializar_comando`. Nenhum código novo de produção ou ferramenta MCP SHALL instanciar essas classes.

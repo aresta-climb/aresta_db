@@ -25,5 +25,8 @@ def gerar_webp_anonimizado(img_bytes: bytes | None) -> bytes:
             buffer = io.BytesIO()
             dummy.save(buffer, format="WEBP", lossless=True, quality=1)
             return buffer.getvalue()
-    except Exception:
+    except Exception as exc:
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("imagem_anonimizada").warning("Falha ao anonimizar imagem WebP: %s", exc)
         return b""

@@ -283,6 +283,21 @@ class ServidorMCP:
                 else:
                     resultado = ferramenta.manipulador(argumentos)
             except Exception as exc:
+                if isinstance(exc, (ValueError, KeyError, LookupError, FileNotFoundError)):
+                    from editor.core.registro_log import obter_logger
+
+                    obter_logger("mcp").warning(
+                        "Erro de validação na ferramenta MCP '%s': %s", nome_ferramenta, exc
+                    )
+                else:
+                    from editor.core.telemetria import reportar_erro
+
+                    reportar_erro(
+                        exc,
+                        etapa=f"mcp_{nome_ferramenta}",
+                        mensagem=f"Exceção interna inesperada na ferramenta MCP '{nome_ferramenta}'",
+                        contexto_extra={"ferramenta": nome_ferramenta},
+                    )
                 texto_erro = json.dumps(
                     {"erro": str(exc), "tipo": type(exc).__name__}, ensure_ascii=False
                 )

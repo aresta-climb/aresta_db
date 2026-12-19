@@ -15,8 +15,11 @@ from typing import Any, Protocol
 
 from PySide6.QtCore import QStandardPaths
 
+from editor.core.registro_log import obter_logger
 from editor.plataforma.contrato import AdaptadorPlataforma, ResultadoAtualizacao
 from editor.plataforma.windows.servico_loja import ServicoLoja
+
+log = obter_logger("plataforma.windows")
 
 # Constantes da API Win32 para manipulação de estilos e moldura de janela
 INDICE_ESTILO_ESTENDIDO: int = -20  # GWL_EXSTYLE
@@ -214,7 +217,8 @@ def _esta_executando_em_pacote_msix(api_win32: ProvedorApiWin32 | None = None) -
         return False
     try:
         return api.esta_em_pacote_msix()
-    except Exception:
+    except Exception as exc:
+        log.warning("Falha ao verificar execução em pacote MSIX: %s", exc)
         return False
 
 
@@ -237,7 +241,8 @@ def aplicar_icone_janela_nativa(
             else _resolver_caminho_icone_padrao_windows()
         )
         return api.aplicar_icone_hwnd(identificador_janela, caminho_str)
-    except Exception:
+    except Exception as exc:
+        log.warning("Falha ao aplicar ícone nativo na janela Windows: %s", exc)
         return False
 
 
@@ -275,7 +280,8 @@ def configurar_presenca_barra_de_tarefas(
             identificador_janela, caminho_icone=caminho_icone, api_win32=api
         )
         return True
-    except Exception:
+    except Exception as exc:
+        log.warning("Falha ao configurar presença na barra de tarefas Windows: %s", exc)
         return False
 
 
@@ -311,7 +317,8 @@ def configurar_identidade_processo_windows(
 
         api.registrar_metadados_aumid_usuario(app_user_model_id, nome_final, caminho_str)
         return api.definir_app_user_model_id(app_user_model_id)
-    except Exception:
+    except Exception as exc:
+        log.warning("Falha ao configurar identidade do processo Windows: %s", exc)
         return False
 
 
@@ -327,7 +334,8 @@ def trazer_janela_para_frente(
     try:
         api.restaurar_e_focar_janela(identificador_janela)
         return True
-    except Exception:
+    except Exception as exc:
+        log.warning("Falha ao trazer janela para frente no Windows: %s", exc)
         return False
 
 
@@ -432,13 +440,15 @@ class AdaptadorWindows(AdaptadorPlataforma):
         try:
             if self._provedor_keyring.backend_atual_eh_operacional():
                 return True
-        except Exception:
+        except Exception as exc:
+            log.warning("Falha ao consultar backend de keyring padrão no Windows: %s", exc)
             return False
 
         try:
             self._provedor_keyring.instalar_win_vault_keyring()
             return True
-        except Exception:
+        except Exception as exc:
+            log.warning("Falha ao instalar WinVaultKeyring no Windows: %s", exc)
             return False
 
     def normalizar_caminho_estendido(self, caminho: Path | str) -> str:

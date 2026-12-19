@@ -46,7 +46,12 @@ class AdaptadorMacOS(AdaptadorPlataforma):
 
             QGuiApplication.setDesktopFileName(identificador_app)
             return True
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("plataforma.macos").warning(
+                "Falha ao definir desktopFileName no macOS: %s", exc
+            )
             return False
 
     def aplicar_icone_janela_nativa(
@@ -69,7 +74,10 @@ class AdaptadorMacOS(AdaptadorPlataforma):
                 janela.raise_()
                 janela.activateWindow()
             return True
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("plataforma.macos").warning("Falha ao ativar janela no macOS: %s", exc)
             return False
 
     def obter_diretorio_dados_usuario(self) -> Path:
@@ -152,7 +160,12 @@ class AdaptadorMacOS(AdaptadorPlataforma):
                 )
 
             return ResultadoAtualizacao(status=StatusAtualizacao.SEM_ATUALIZACAO)
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("plataforma.macos").warning(
+                "Falha ao verificar atualizações no macOS: %s", exc
+            )
             return ResultadoAtualizacao(status=StatusAtualizacao.SEM_ATUALIZACAO)
 
     def solicitar_instalacao_atualizacao(
@@ -163,7 +176,12 @@ class AdaptadorMacOS(AdaptadorPlataforma):
             from editor.plataforma.macos.sparkle import solicitar_verificacao_sparkle
 
             return bool(solicitar_verificacao_sparkle())
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("plataforma.macos").warning(
+                "Falha ao solicitar verificação Sparkle no macOS: %s", exc
+            )
             return False
 
     def obter_nome_icone_preferencial(self) -> str:
@@ -179,7 +197,12 @@ class AdaptadorMacOS(AdaptadorPlataforma):
             backend_atual = keyring.get_keyring()
             if not isinstance(backend_atual, fail.Keyring):
                 return True
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("plataforma.macos").warning(
+                "Falha ao inspecionar backend padrão do keyring no macOS: %s", exc
+            )
             return False
 
         try:
@@ -187,7 +210,10 @@ class AdaptadorMacOS(AdaptadorPlataforma):
 
             keyring.set_keyring(macOS.Keyring())  # type: ignore[no-untyped-call]
             return True
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("plataforma.macos").warning("Falha ao configurar Keyring macOS: %s", exc)
             return False
 
     def normalizar_caminho_estendido(self, caminho: Path | str) -> str:

@@ -63,14 +63,24 @@ def _vincular_traceback_completo(
 
 
 def calcular_hash_estado_modelo(model: CroquiModel) -> str:
-    """Calcula um digest SHA-256 determinístico do Protobuf e buffers em memória do CroquiModel."""
+    """Calcula um digest SHA-256 determinístico do Protobuf, buffers em memória e tombstones do CroquiModel."""
     hasher = hashlib.sha256()
     proto = model.obter_croqui_readonly()
     hasher.update(proto.SerializeToString(deterministic=True))
+    caminho_db = getattr(model, "_caminho_db_atual", None)
     for k_img, v_img in sorted(model.obter_imagens_em_memoria().items()):
+        if caminho_db is not None:
+            arq_disco = caminho_db / k_img
+            if arq_disco.is_file() and arq_disco.read_bytes() == v_img:
+                continue
+        hasher.update(b"img:")
         hasher.update(k_img.encode("utf-8"))
         hasher.update(v_img)
+    for k_rem in sorted(model.obter_imagens_removidas()):
+        hasher.update(b"rem:")
+        hasher.update(k_rem.encode("utf-8"))
     for k_anx, v_anx in sorted(model.obter_anexos_em_memoria().items()):
+        hasher.update(b"anx:")
         hasher.update(k_anx.encode("utf-8"))
         hasher.update(v_anx)
     return hasher.hexdigest()

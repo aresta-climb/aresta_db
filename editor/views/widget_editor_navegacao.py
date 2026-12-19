@@ -35,7 +35,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
-    QMessageBox,
     QPlainTextEdit,
     QPushButton,
     QScrollArea,
@@ -61,6 +60,7 @@ from editor.views.dialogos.dialogo_progresso_base_navegacao import (
 from editor.views.dialogos.dialogo_wizard_integracao_gpx import (
     DialogoWizardIntegracaoGpx,
 )
+from editor.views.dialogos_mensagem import exibir_aviso
 from geoespacial.cliente_overpass import ClienteOverpass
 from geoespacial.cliente_terrarium import ClienteTerrarium
 from geoespacial.deduplicador_gpx import EntradaArquivoGpx
@@ -79,7 +79,12 @@ def _notificar_aviso_padrao(
     parent: QWidget,
     mensagem: str,
 ) -> None:  # pragma: no cover - wrapper modal nativo QMessageBox
-    QMessageBox.warning(parent, "Base de Navegação", mensagem)
+    exibir_aviso(
+        parent,
+        "Base de Navegação",
+        mensagem,
+        etapa="editor.navegacao.base",
+    )
 
 
 def coletar_pontos_referencia_croqui_e7(

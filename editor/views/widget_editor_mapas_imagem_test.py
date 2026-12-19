@@ -188,3 +188,85 @@ class TestWidgetEditorMapasImagem:
         widget.substituir_imagem_mapa()
 
         widget._on_imagem_alterada("imagens/outro_mapa.webp")
+
+    def test_alterar_campo_imagem_externo_rerenderiza_mapa_ativo_automaticamente(
+        self, qtbot, croqui_com_mapa
+    ):
+        from PySide6.QtWidgets import QGraphicsPixmapItem
+
+        model, mapa, bytes_iniciais = croqui_com_mapa
+        undo_stack = QUndoStack()
+        controller = CroquiController(model, undo_stack)
+        widget = WidgetEditorMapas(croqui_model=model, croqui_controller=controller)
+        qtbot.addWidget(widget)
+        widget.configurar_lista_mapas()
+        widget.carregar_mapa(mapa)
+
+        def _dimensoes_pixmap_cena() -> tuple[int, int]:
+            cena = widget.visualizador.scene()
+            assert cena is not None
+            pix_itens = [it for it in cena.items() if isinstance(it, QGraphicsPixmapItem)]
+            assert len(pix_itens) == 1
+            px = pix_itens[0].pixmap()
+            return (px.width(), px.height())
+
+        assert _dimensoes_pixmap_cena() == (400, 300)
+
+        buf = io.BytesIO()
+        Image.new("RGB", (600, 450), color=(255, 10, 10)).save(buf, format="WEBP")
+        bytes_novo = buf.getvalue()
+
+        # Simula exatamente aresta_alterar_campo_imagem trocando caminho_imagem_mapa via MCP
+        controller.alterar_campo_imagem(
+            mapa,
+            "caminho_imagem_mapa",
+            "imagens/mapa_setor_a.webp",
+            bytes_iniciais,
+            "imagens/mapa_setor_b.webp",
+            bytes_novo,
+        )
+
+        # Sem trocar manualmente de item na lista, a cena deve já exibir a nova imagem 600x450
+        assert widget.list_widget.count() == 1
+        assert widget.list_widget.item(0).text() == "mapa_setor_b.webp"
+        assert _dimensoes_pixmap_cena() == (600, 450)
+
+        # Undo deve restaurar automaticamente a imagem 400x300 na cena
+        undo_stack.undo()
+        assert widget.list_widget.item(0).text() == "mapa_setor_a.webp"
+        assert _dimensoes_pixmap_cena() == (400, 300)
+
+    def test_croqui_salvo_ressincroniza_imagem_ativa_do_disco(
+        self, qtbot, croqui_com_mapa, tmp_path
+    ):
+        from PySide6.QtWidgets import QGraphicsPixmapItem
+
+        model, mapa, _ = croqui_com_mapa
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(exist_ok=True)
+        Image.new("RGB", (400, 300), color=(20, 40, 60)).save(
+            pasta_img / "mapa_setor_a.webp", format="WEBP"
+        )
+        model.limpar_imagens_em_memoria()
+
+        widget = WidgetEditorMapas(croqui_model=model)
+        qtbot.addWidget(widget)
+        widget.configurar_lista_mapas()
+        widget.carregar_mapa(mapa)
+
+        def _dimensoes_pixmap_cena() -> tuple[int, int]:
+            cena = widget.visualizador.scene()
+            assert cena is not None
+            pix_itens = [it for it in cena.items() if isinstance(it, QGraphicsPixmapItem)]
+            assert len(pix_itens) == 1
+            px = pix_itens[0].pixmap()
+            return (px.width(), px.height())
+
+        assert _dimensoes_pixmap_cena() == (400, 300)
+
+        # Atualiza o arquivo no disco e notifica croqui_salvo (como faz aresta_salvar / UI)
+        Image.new("RGB", (520, 360), color=(10, 220, 30)).save(
+            pasta_img / "mapa_setor_a.webp", format="WEBP"
+        )
+        model.notificar_croqui_salvo()
+        assert _dimensoes_pixmap_cena() == (520, 360)

@@ -110,7 +110,7 @@ def test_fluxo_inicializacao_transicao(qtbot):
 
 def test_mostrar_erro_esconde_abertura_antes(qtbot):
     with patch("editor.main.TarefaInicializacao"):
-        with patch("editor.main.QMessageBox.critical") as mock_critical:
+        with patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_critical:
             with patch("editor.main.QApplication.quit"):
                 controlador = ControladorAplicativo()
                 qtbot.addWidget(controlador.abertura)

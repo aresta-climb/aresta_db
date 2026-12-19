@@ -73,7 +73,12 @@ def _ler_objeto_com_frontmatter(
         body_str = _remover_quebra_inicial(match_fm.group(2))
         try:
             carregado_fm = carregar_yaml(frontmatter_str) or {}
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("carregador_croqui").warning(
+                "Frontmatter YAML inválido ao carregar croqui: %s", exc
+            )
             carregado_fm = {}
         dados = dict(carregado_fm) if isinstance(carregado_fm, dict) else {}
 
@@ -91,7 +96,10 @@ def _ler_objeto_com_frontmatter(
 
     try:
         carregado = carregar_yaml(conteudo) or {}
-    except Exception:
+    except Exception as exc:
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("carregador_croqui").warning("YAML inválido ao carregar conteúdo: %s", exc)
         return {}
     return dict(carregado) if isinstance(carregado, dict) else {}
 
@@ -161,7 +169,12 @@ def hidratar_arquivos_externos_protobuf(
             bloco.ClearField("caminho")
             if pos_hidratar is not None:
                 pos_hidratar(bloco)
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("carregador_croqui").warning(
+                "Falha ao hidratar bloco externo do croqui: %s", exc
+            )
             _limpar_extensao_se_presente(bloco, ext_descriptor)
 
     def _hidratar_setor(arq_setor: Any) -> None:
@@ -206,7 +219,12 @@ def hidratar_arquivos_externos_protobuf(
                             ArquivoMarkdown.ext_metadados_arquivo
                         ].dados_json_originais = frontmatter_bloco
                     md.ClearField("caminho")
-                except Exception:
+                except Exception as exc:
+                    from editor.core.registro_log import obter_logger
+
+                    obter_logger("carregador_croqui").warning(
+                        "Falha ao hidratar arquivo Markdown do croqui: %s", exc
+                    )
                     _limpar_extensao_se_presente(md, ArquivoMarkdown.ext_metadados_arquivo)
 
     if croqui_msg.HasField("paginas"):

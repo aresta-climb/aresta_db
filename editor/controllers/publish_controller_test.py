@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from PySide6.QtWidgets import QApplication, QLabel, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QWidget
 
 from editor.controllers.publish_controller import DialogoSucessoPR, PublishController
 from editor.views.publish_dialog import PublishDialog
@@ -76,29 +76,29 @@ class TestPublishController(unittest.TestCase):
             lido = self.controller._ler_meta_experimental()
             self.assertEqual(lido, meta_dados)
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_nao_deve_publicar_se_nao_autenticado(self, messagebox_mock):
         """Se auth ou workspace não existirem, não deve prosseguir."""
         self.controller.auth = None
         self.controller.iniciar_publicacao()
         self.historico_mock.obter_pilha().isClean.assert_not_called()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_deve_perguntar_salvamento_se_historico_sujo(self, messagebox_mock):
         """Se o histórico tiver modificações, deve perguntar se quer salvar."""
         self.historico_mock.obter_pilha().isClean.return_value = False
-        messagebox_mock.question.return_value = messagebox_mock.StandardButton.Cancel
+        messagebox_mock.question.return_value = QMessageBox.StandardButton.Cancel
 
         self.controller.iniciar_publicacao()
 
         messagebox_mock.question.assert_called_once()
         self.parent_mock.salvar_croqui.assert_not_called()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_deve_salvar_e_prosseguir_se_usuario_confirmar_salvamento(self, messagebox_mock):
         """Se o usuário clicar em Salvar no diálogo de histórico sujo, deve acionar salvar_croqui."""
         self.historico_mock.obter_pilha().isClean.return_value = False
-        messagebox_mock.question.return_value = messagebox_mock.StandardButton.Save
+        messagebox_mock.question.return_value = QMessageBox.StandardButton.Save
 
         with patch.object(self.controller, "_prosseguir_publicacao") as mock_prosseguir:
 
@@ -302,7 +302,7 @@ class TestPublishController(unittest.TestCase):
         dialog_mock.exec.assert_called_once()
 
     @patch("editor.controllers.publish_controller.DialogoSucessoPR")
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     @patch("editor.controllers.publish_controller.PublishController._ler_meta_experimental")
     def test_on_aviso_sem_pr_url_exibe_information(
         self, ler_meta_mock, messagebox_mock, dialog_mock_class
@@ -317,7 +317,7 @@ class TestPublishController(unittest.TestCase):
             self.parent_mock, "Tudo Atualizado", "Aviso sem PR"
         )
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_on_erro_exibe_critical(self, messagebox_mock):
         """Testa exibição de erro crítico no callback _on_erro."""
         self.controller.progresso_pr = MagicMock()
@@ -328,7 +328,7 @@ class TestPublishController(unittest.TestCase):
             "Falha ao enviar proposta de mudança:\nErro de teste na publicação",
         )
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_on_erro_exibe_critical_com_arquivos_fora_do_escopo(self, messagebox_mock):
         """Testa exibição de erro crítico enriquecido com arquivos fora do escopo."""
         self.controller.progresso_pr = MagicMock()
@@ -346,7 +346,7 @@ class TestPublishController(unittest.TestCase):
         self.assertIn("• README.md", texto_exibido)
         self.assertIn("• uv.lock", texto_exibido)
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_on_erro_sessao_expirada_exibe_warning(self, messagebox_mock):
         """Testa exibição de warning quando a sessão do usuário estiver expirada."""
         self.controller.progresso_pr = MagicMock()
@@ -354,7 +354,7 @@ class TestPublishController(unittest.TestCase):
         messagebox_mock.warning.assert_called_once()
         self.assertIn("Sessão Expirada", messagebox_mock.warning.call_args[0][1])
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_iniciar_publicacao_bloqueia_quando_detectada_atualizacao_na_store(
         self, messagebox_mock
     ):
@@ -368,7 +368,7 @@ class TestPublishController(unittest.TestCase):
         self.controller.servico_loja.verificar_atualizacoes_disponiveis.return_value = res
 
         # Simula usuário clicando no botão de atualizar (Sim/Ok)
-        messagebox_mock.warning.return_value = messagebox_mock.StandardButton.Ok
+        messagebox_mock.warning.return_value = QMessageBox.StandardButton.Ok
 
         self.controller.iniciar_publicacao()
 
@@ -378,7 +378,7 @@ class TestPublishController(unittest.TestCase):
         # O histórico nem deve ter sido checado para salvar
         self.historico_mock.obter_pilha().isClean.assert_not_called()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_iniciar_publicacao_bloqueia_e_cancela_se_usuario_recusar_atualizar(
         self, messagebox_mock
     ):
@@ -392,7 +392,7 @@ class TestPublishController(unittest.TestCase):
         self.controller.servico_loja.verificar_atualizacoes_disponiveis.return_value = res
 
         # Simula usuário clicando em Cancelar
-        messagebox_mock.warning.return_value = messagebox_mock.StandardButton.Cancel
+        messagebox_mock.warning.return_value = QMessageBox.StandardButton.Cancel
 
         self.controller.iniciar_publicacao()
 
@@ -401,7 +401,7 @@ class TestPublishController(unittest.TestCase):
         self.historico_mock.obter_pilha().isClean.assert_not_called()
 
     @patch.object(PublishController, "_prosseguir_publicacao")
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_iniciar_publicacao_bypass_quando_fora_da_store(self, messagebox_mock, mock_prosseguir):
         """Quando fora da Store (NAO_APLICAVEL), deve prosseguir com a verificação de histórico/salvamento."""
         from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
@@ -419,7 +419,7 @@ class TestPublishController(unittest.TestCase):
         mock_prosseguir.assert_called_once()
 
     @patch.object(PublishController, "_prosseguir_publicacao")
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_iniciar_publicacao_bypass_em_erro_de_conexao(self, messagebox_mock, mock_prosseguir):
         """Em caso de falha de conexão na checagem da Store (ERRO_CHECAGEM), concede fallback aberto."""
         from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
@@ -435,7 +435,7 @@ class TestPublishController(unittest.TestCase):
         self.historico_mock.obter_pilha().isClean.assert_called_once()
         mock_prosseguir.assert_called_once()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_iniciar_publicacao_bloqueia_se_houver_erro_de_compilacao_e_usuario_recusar(
         self, messagebox_mock
     ):
@@ -458,7 +458,7 @@ class TestPublishController(unittest.TestCase):
             self.assertIn("possui erros de compilação", messagebox_mock.question.call_args[0][2])
             mock_prosseguir.assert_not_called()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_iniciar_publicacao_prossegue_se_houver_erro_mas_usuario_confirmar(
         self, messagebox_mock
     ):
@@ -480,7 +480,7 @@ class TestPublishController(unittest.TestCase):
             messagebox_mock.question.assert_called_once()
             mock_prosseguir.assert_called_once()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_iniciar_publicacao_bloqueia_se_compilacao_lancar_excecao_e_usuario_recusar(
         self, messagebox_mock
     ):
@@ -504,7 +504,7 @@ class TestPublishController(unittest.TestCase):
             )
             mock_prosseguir.assert_not_called()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_validar_compilacao_limpa_com_retorno_triplo(self, messagebox_mock):
         """Valida que o retorno de 3 elementos (Path, list[str], bool) é tratado sem erro de desempacotamento."""
         self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
@@ -516,7 +516,7 @@ class TestPublishController(unittest.TestCase):
         self.assertTrue(self.controller._validar_compilacao_limpa())
         messagebox_mock.critical.assert_not_called()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_validar_compilacao_limpa_com_retorno_triplo_com_erros(self, messagebox_mock):
         """Valida que erros na lista solicitam confirmação e retornam False se o usuário cancelar."""
         from PySide6.QtWidgets import QMessageBox
@@ -534,7 +534,7 @@ class TestPublishController(unittest.TestCase):
         messagebox_mock.question.assert_called_once()
         self.assertIn("possui erros de compilação", messagebox_mock.question.call_args[0][2])
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_validar_compilacao_limpa_com_erros_usuario_confirma_envio(self, messagebox_mock):
         """Valida que se o usuário confirmar o envio com erros de compilação, o método retorna True."""
         from PySide6.QtWidgets import QMessageBox
@@ -551,7 +551,7 @@ class TestPublishController(unittest.TestCase):
         self.assertTrue(self.controller._validar_compilacao_limpa())
         messagebox_mock.question.assert_called_once()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_validar_compilacao_limpa_com_ferros_sem_erro(self, messagebox_mock):
         """Valida que menção a 'ferros' em mensagens normais não bloqueia a submissão."""
         self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
@@ -563,7 +563,7 @@ class TestPublishController(unittest.TestCase):
         self.assertTrue(self.controller._validar_compilacao_limpa())
         messagebox_mock.critical.assert_not_called()
 
-    @patch("editor.controllers.publish_controller.QMessageBox")
+    @patch("editor.views.dialogos_mensagem.QMessageBox")
     def test_validar_compilacao_limpa_com_retorno_duplo(self, messagebox_mock):
         """Garante compatibilidade retroativa com workspaces que retornam tupla de 2 elementos."""
         self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (

@@ -75,8 +75,10 @@ class ServidorCelular(QObject):
                 self.jwt_token = self._recuperar_jwt()
 
             if not self.jwt_token:
-                print(
-                    "[WARN] ServidorCelular: Nenhum token JWT de autenticação disponível para o Cloudflare Relay."
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("servidor_celular").warning(
+                    "Nenhum token JWT de autenticação disponível para o Cloudflare Relay."
                 )
                 return False
 
@@ -92,7 +94,13 @@ class ServidorCelular(QObject):
                     self.url_retransmissor_ws = dados.get("ws_url")
                     return True
             except Exception as e:
-                print(f"[WARN] Falha ao solicitar sessão ao Cloudflare Worker: {e}")
+                from editor.core.telemetria import reportar_erro
+
+                reportar_erro(
+                    e,
+                    etapa="servidor_celular_sessao",
+                    mensagem="Falha ao solicitar sessão ao Cloudflare Worker",
+                )
             return False
 
     def obter_url_previa_canonica(self) -> str:
@@ -126,7 +134,12 @@ class ServidorCelular(QObject):
         try:
             s.connect(("8.8.8.8", 80))
             ip = str(s.getsockname()[0])
-        except Exception:
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("servidor_celular").warning(
+                "Não foi possível detectar o IP local (%s); usando 127.0.0.1.", exc
+            )
             ip = "127.0.0.1"
         finally:
             s.close()
@@ -207,13 +220,18 @@ class ServidorCelular(QObject):
 
                 self.server = uvicorn.Server(config)
 
-                print(f"[INFO] Servidor Celular rodando em http://0.0.0.0:{self.porta}")
+                from editor.core.registro_log import obter_logger
+
+                logger_srv = obter_logger("servidor_celular")
+                logger_srv.info("Servidor Celular rodando em http://0.0.0.0:%s", self.porta)
                 self.server.run()
-                print("[INFO] Loop ASGI do servidor celular encerrado com sucesso.")
+                logger_srv.info("Loop ASGI do servidor celular encerrado com sucesso.")
             finally:
                 self._servindo = False
                 self.server = None
-                print("[DEBUG] Thread do servidor celular finalizada.")
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("servidor_celular").debug("Thread do servidor celular finalizada.")
 
         self._thread_servidor = threading.Thread(target=run_server, daemon=True)
         self._thread_servidor.start()
@@ -244,11 +262,19 @@ class ServidorCelular(QObject):
                 self.url_previa_canonica = obter_url_previa(self.codigo_sessao)
 
             if not self.codigo_sessao:
-                print("[WARN] Túnel retransmissor não iniciado: código de sessão ausente.")
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("servidor_celular").warning(
+                    "Túnel retransmissor não iniciado: código de sessão ausente."
+                )
                 return
 
-            print(
-                f"[DEBUG TUNEL] Conectando túnel WebSocket para sessão {self.codigo_sessao} em {self.url_retransmissor_ws}"
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("servidor_celular").debug(
+                "Conectando túnel WebSocket para sessão %s em %s",
+                self.codigo_sessao,
+                self.url_retransmissor_ws,
             )
             self.cliente_tunel = ClienteTunelRetransmissor(
                 codigo_sessao=self.codigo_sessao,
@@ -280,8 +306,14 @@ class ServidorCelular(QObject):
 
     def emitir_recarregamento(self, setor_id: str) -> None:
         """Dispara evento de recarregamento em tempo real para os clientes conectados."""
-        print(
-            f"⚡ [ServidorCelular] emitir_recarregamento({setor_id=}) | cliente_tunel={self.cliente_tunel is not None} | loop_running={self._loop_tunel.is_running() if self._loop_tunel else False}"
+        from editor.core.registro_log import obter_logger
+
+        logger_srv = obter_logger("servidor_celular")
+        logger_srv.info(
+            "emitir_recarregamento(setor_id=%r) | cliente_tunel=%s | loop_running=%s",
+            setor_id,
+            self.cliente_tunel is not None,
+            self._loop_tunel.is_running() if self._loop_tunel else False,
         )
         if self.cliente_tunel and self._loop_tunel and self._loop_tunel.is_running():
             asyncio.run_coroutine_threadsafe(
@@ -289,8 +321,10 @@ class ServidorCelular(QObject):
                 self._loop_tunel,
             )
         else:
-            print(
-                f"⚠️ [ServidorCelular] Não foi possível despachar live reload: cliente_tunel={self.cliente_tunel}, loop={self._loop_tunel}"
+            logger_srv.warning(
+                "Não foi possível despachar live reload: cliente_tunel=%s, loop=%s",
+                self.cliente_tunel,
+                self._loop_tunel,
             )
 
     def parar(self) -> None:
@@ -298,12 +332,15 @@ class ServidorCelular(QObject):
         if not self._servindo:
             return
 
-        print("[DEBUG] Solicitando encerramento do servidor celular...")
+        from editor.core.registro_log import obter_logger
+
+        logger_srv = obter_logger("servidor_celular")
+        logger_srv.debug("Solicitando encerramento do servidor celular...")
         self._servindo = False
         self.conectado = False
 
         if self.server:
-            print("[DEBUG] Setando should_exit = True no Uvicorn...")
+            logger_srv.debug("Setando should_exit = True no Uvicorn...")
             self.server.should_exit = True
 
         if self.cliente_tunel and self._loop_tunel and self._loop_tunel.is_running():

@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
-    QMessageBox,
     QPlainTextEdit,
     QPushButton,
     QStyle,
@@ -30,8 +29,17 @@ from PySide6.QtWidgets import (
 from editor.core.croqui_experimental import GerenciadorCroquiExperimental
 from editor.core.formatacao import para_snake_case
 from editor.core.instancia_unica import extrair_id_croqui_de_pasta, verificar_croqui_ja_aberto
+from editor.core.registro_log import obter_logger
 from editor.core.serializacao_util import carregar_yaml
 from editor.legacy_views.dialogo_busca_croqui import DialogoBuscaCroqui
+from editor.views.dialogos_mensagem import (
+    BotaoPadrao,
+    confirmar_acao,
+    exibir_erro,
+    exibir_informacao,
+)
+
+logger = obter_logger("views.tela_de_carregamento")
 
 
 class StreamToCallback(io.TextIOBase):
@@ -597,14 +605,14 @@ class TelaDeCarregamento(QDialog):
 
     def ao_clicar_desconectar(self) -> None:
         """Confirma a saída e limpa os tokens/sessão salvos localmente."""
-        resposta = QMessageBox.question(
+        resposta = confirmar_acao(
             self,
             "Desconectar Conta",
             "Deseja realmente sair da sua conta e limpar as credenciais salvas neste computador?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            botoes=BotaoPadrao.Yes | BotaoPadrao.No,
+            botao_padrao=BotaoPadrao.No,
         )
-        if resposta == QMessageBox.StandardButton.Yes:
+        if resposta == BotaoPadrao.Yes:
             from editor.core.gerenciador_sessao import GerenciadorSessao
 
             gerenciador = self.gerenciador_sessao or GerenciadorSessao()
@@ -648,8 +656,12 @@ class TelaDeCarregamento(QDialog):
                                 dados_historico["nome"] = c_yml["nome"]
                             if "id" in c_yml:
                                 dados_historico["id_logico"] = c_yml["id"]
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        logger.warning(
+                            "Falha ao ler metadados de croqui em %s: %s",
+                            croqui_yaml_path,
+                            exc,
+                        )
 
                 # 2. Tenta ler os metadados experimentais
                 yaml_path = pasta / "croqui_experimental.yaml"
@@ -664,7 +676,12 @@ class TelaDeCarregamento(QDialog):
                             dados_historico["dt_edicao_raw"] = dt
                             dt_local = dt.astimezone()
                             dados_historico["edicao"] = dt_local.strftime("%d/%m/%Y %H:%M")
-                    except Exception:
+                    except Exception as exc:
+                        logger.warning(
+                            "Falha ao ler data de última edição em %s: %s",
+                            yaml_path,
+                            exc,
+                        )
                         if isinstance(yml, dict) and "ultima_edicao" in yml:
                             dados_historico["edicao"] = str(yml["ultima_edicao"])
 
@@ -694,15 +711,15 @@ class TelaDeCarregamento(QDialog):
         nome_pasta = partes[1] if len(partes) > 1 and partes[0].isdigit() else caminho.name
         nome_exibicao = nome_pasta.replace("_", " ").title()
 
-        resposta = QMessageBox.question(
+        resposta = confirmar_acao(
             self,
             "Excluir Croqui",
             f"Tem certeza que deseja excluir '{nome_exibicao}' permanentemente?\n\nEsta ação não pode ser desfeita.",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            botoes=BotaoPadrao.Yes | BotaoPadrao.No,
+            botao_padrao=BotaoPadrao.No,
         )
 
-        if resposta == QMessageBox.StandardButton.Yes:
+        if resposta == BotaoPadrao.Yes:
             self.gerenciador.excluir_croqui(caminho)
             self.carregar_croquis()
 
@@ -714,11 +731,12 @@ class TelaDeCarregamento(QDialog):
         if not self._verificar_trava_croqui or not id_croqui:
             return False
         if verificar_croqui_ja_aberto(id_croqui):
-            QMessageBox.information(
+            exibir_informacao(
                 self,
                 "Croqui já Aberto",
                 f"O croqui '{id_croqui}' já está aberto no Aresta Editor. "
                 "A janela correspondente foi trazida para o primeiro plano.",
+                etapa="editor.tela_carregamento.instancia_unica",
             )
             return True
         return False
@@ -787,8 +805,13 @@ class TelaDeCarregamento(QDialog):
                     self.accept()
                 except Exception as e:
                     log_dialog.adicionar_log(f"\n[ERRO] {e}")
-                    QMessageBox.critical(
-                        self, "Erro", f"Falha ao criar croqui a partir de oficial: {e}"
+                    exibir_erro(
+                        self,
+                        "Erro",
+                        f"Falha ao criar croqui a partir de oficial: {e}",
+                        etapa="editor.tela_carregamento.importar_oficial",
+                        erro=e,
+                        id_croqui=id_oficial,
                     )
                 finally:
                     sys.stdout = old_stdout
@@ -833,7 +856,13 @@ class TelaDeCarregamento(QDialog):
                     def _ao_falhar(msg_erro: str) -> None:
                         self.lista_croquis.setEnabled(True)
                         self._worker_abertura = None
-                        QMessageBox.critical(self, "Erro", f"Falha ao abrir croqui: {msg_erro}")
+                        exibir_erro(
+                            self,
+                            "Erro",
+                            f"Falha ao abrir croqui: {msg_erro}",
+                            etapa="editor.tela_carregamento.abrir_croqui",
+                            ja_reportado=True,
+                        )
 
                     worker.sucesso.connect(_ao_concluir)
                     worker.erro.connect(_ao_falhar)
@@ -850,7 +879,13 @@ class TelaDeCarregamento(QDialog):
                 )
                 self.accept()
             except Exception as e:
-                QMessageBox.critical(self, "Erro", f"Falha ao abrir croqui: {e}")
+                exibir_erro(
+                    self,
+                    "Erro",
+                    f"Falha ao abrir croqui: {e}",
+                    etapa="editor.tela_carregamento.abrir_croqui",
+                    erro=e,
+                )
 
     def atualizar_estado_vazio(self) -> None:
         tem_itens = self.lista_croquis.count() > 0

@@ -25,7 +25,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QMessageBox,
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
@@ -45,7 +44,9 @@ from editor.core.coordenadas import (
     validar_longitude,
 )
 from editor.core.instancia_unica import ativar_janela_existente
+from editor.core.telemetria import reportar_erro
 from editor.plataforma import AdaptadorPlataforma
+from editor.views.dialogos_mensagem import BotaoPadrao, confirmar_acao
 from editor.views.gerenciador_tarefas_background import (
     FaixaVinculoCroqui,
     GerenciadorTarefasBackground,
@@ -137,6 +138,7 @@ class WorkerGeracaoMalhaEstrada(QObject):
         except ErroMalhaEstradaCancelada:
             self.cancelado.emit()
         except Exception as erro:
+            reportar_erro(erro, etapa="editor.coordenada.malha_estrada")
             self.falhou.emit(str(erro))
 
 
@@ -329,14 +331,14 @@ class DialogoProgressoMalhaEstrada(QDialog):
     def _confirmar_cancelamento(self) -> bool:
         if self._confirmador_cancelamento is not None:
             return bool(self._confirmador_cancelamento())
-        resposta = QMessageBox.question(
+        resposta = confirmar_acao(
             self,
             "Cancelar Geração",
             "Deseja realmente interromper a geração do mapa de pontos em andamento?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            botoes=BotaoPadrao.Yes | BotaoPadrao.No,
+            botao_padrao=BotaoPadrao.No,
         )
-        return resposta == QMessageBox.StandardButton.Yes
+        return bool(resposta == BotaoPadrao.Yes)
 
     def _desconectar_sinais_worker(self) -> None:
         self.worker.progresso_alterado.disconnect(self._ao_progresso)

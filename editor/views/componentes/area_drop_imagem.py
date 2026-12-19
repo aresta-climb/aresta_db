@@ -9,7 +9,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QPoint, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QImage, QMouseEvent, QPixmap
-from PySide6.QtWidgets import QFileDialog, QLabel, QMessageBox, QRubberBand, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QLabel, QRubberBand, QVBoxLayout, QWidget
+
+from editor.core.telemetria import reportar_erro
+from editor.views.dialogos_mensagem import exibir_aviso
 
 EXTENSOES_IMAGEM_SUPORTADAS: tuple[str, ...] = (
     ".png",
@@ -188,20 +191,32 @@ class AreaDropImagem(QWidget):
     def processar_caminho(self, caminho_arquivo: str | Path) -> None:
         caminho = Path(caminho_arquivo)
         if not caminho.exists() or not caminho.is_file():
-            QMessageBox.warning(
-                self, "Erro", "Não foi possível carregar o arquivo de imagem selecionado."
+            exibir_aviso(
+                self,
+                "Erro",
+                "Não foi possível carregar o arquivo de imagem selecionado.",
+                etapa="editor.area_drop_imagem.arquivo_inexistente",
+                categoria_externa="arquivo_externo",
             )
             return
         pixmap = QPixmap(str(caminho_arquivo))
         if pixmap.isNull():
-            QMessageBox.warning(
-                self, "Erro", "Não foi possível carregar o arquivo de imagem selecionado."
+            exibir_aviso(
+                self,
+                "Erro",
+                "Não foi possível carregar o arquivo de imagem selecionado.",
+                etapa="editor.area_drop_imagem.imagem_invalida",
+                categoria_externa="arquivo_externo",
             )
             return
         try:
             self.definir_preview_bytes(caminho.read_bytes())
-        except Exception:
-            pass
+        except Exception as exc:
+            reportar_erro(
+                exc,
+                etapa="editor.area_drop_imagem.ler_preview",
+                arquivo_externo=True,
+            )
         self.imagem_selecionada.emit(str(caminho_arquivo))
 
     def processar_qimage(self, qimage: QImage) -> None:

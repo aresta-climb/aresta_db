@@ -705,6 +705,11 @@ class TestWorker(unittest.TestCase):
         from editor.core.worker import TarefaSalvamento
 
         mock_ws = MagicMock()
+        mock_ws.processar_renomeacao_e_compilacao.return_value = (
+            self.caminho_fake_db,
+            [],
+            False,
+        )
 
         tarefa = TarefaSalvamento(
             workspace=mock_ws,

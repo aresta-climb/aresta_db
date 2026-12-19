@@ -359,3 +359,184 @@ def test_proibicao_instanciacao_logger_fora_de_registro_log():
     assert not violacoes, "Violações de padronização de logger encontradas:\n" + "\n".join(
         violacoes
     )
+
+
+def _iterar_arquivos_producao(
+    diretorios: list[Path], ignorar_partes: set[str], ignorar_nomes: set[str]
+):
+    for diretorio in diretorios:
+        if not diretorio.exists():
+            continue
+        for filepath in get_python_files(diretorio):
+            path_obj = Path(filepath)
+            if (
+                path_obj.name.endswith("_test.py")
+                or path_obj.name.endswith("_fake.py")
+                or path_obj.name in ignorar_nomes
+                or "venv" in path_obj.parts
+                or ".venv" in path_obj.parts
+                or any(parte in path_obj.parts for parte in ignorar_partes)
+            ):
+                continue
+            yield path_obj
+
+
+def test_proibicao_qmessagebox_fora_de_dialogos_mensagem():
+    """
+    Guarda AST estrita:
+    Proíbe invocação ou uso de QMessageBox fora de `editor/views/dialogos_mensagem.py`
+    (exceto checagem `isinstance(..., QMessageBox)`). Todo diálogo modal de aviso, erro,
+    informação ou confirmação deve passar pelo funil central em `dialogos_mensagem.py`.
+    """
+    raiz_repo = Path(__file__).parent.parent
+    diretorios = [raiz_repo / "editor", raiz_repo / "coleta_de_betas" / "curadoria"]
+    violacoes: list[str] = []
+
+    for path_obj in _iterar_arquivos_producao(
+        diretorios,
+        ignorar_partes={"caos", "release_tools"},
+        ignorar_nomes={"dialogos_mensagem.py"},
+    ):
+        with open(path_obj, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), filename=str(path_obj))
+
+        rel_path = path_obj.relative_to(raiz_repo)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                if isinstance(node.func, ast.Name) and node.func.id == "QMessageBox":
+                    violacoes.append(
+                        f"{rel_path}:{node.lineno} - Instanciação direta de 'QMessageBox'. "
+                        f"Use 'editor.views.dialogos_mensagem'."
+                    )
+                elif (
+                    isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id == "QMessageBox"
+                ):
+                    violacoes.append(
+                        f"{rel_path}:{node.lineno} - Chamada direta a 'QMessageBox.{node.func.attr}'. "
+                        f"Use 'editor.views.dialogos_mensagem'."
+                    )
+            elif (
+                isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Name)
+                and node.value.id == "QMessageBox"
+            ):
+                violacoes.append(
+                    f"{rel_path}:{node.lineno} - Referência direta a 'QMessageBox.{node.attr}'. "
+                    f"Use 'BotaoPadrao' ou funções de 'editor.views.dialogos_mensagem'."
+                )
+
+    assert not violacoes, (
+        "Violações de uso direto de QMessageBox fora de dialogos_mensagem.py:\n"
+        + "\n".join(violacoes)
+    )
+
+
+def _handler_eh_except_amplo(handler: ast.ExceptHandler) -> bool:
+    if handler.type is None:
+        return True
+    if isinstance(handler.type, ast.Name) and handler.type.id in ("Exception", "BaseException"):
+        return True
+    if isinstance(handler.type, ast.Tuple):
+        return any(
+            isinstance(el, ast.Name) and el.id in ("Exception", "BaseException")
+            for el in handler.type.elts
+        )
+    return False
+
+
+def _bloco_tem_observabilidade_ou_propagacao(stmts: list[ast.stmt]) -> bool:
+    metodos_validos = {
+        "warning",
+        "error",
+        "critical",
+        "exception",
+        "set_exception",
+        "reportar_erro",
+        "registrar_falha_externa",
+        "capturar_excecao",
+        "capturar_falha_submissao",
+        "exibir_erro",
+        "exibir_aviso",
+        "exibir_dialogo_erro_salvamento",
+        "_tratar_falha_fatal_transicao",
+    }
+    for stmt in stmts:
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.Raise):
+                return True
+            if isinstance(node, ast.Call):
+                if isinstance(node.func, ast.Name) and node.func.id in metodos_validos:
+                    return True
+                if isinstance(node.func, ast.Attribute) and node.func.attr in metodos_validos:
+                    return True
+    return False
+
+
+def test_proibicao_except_amplo_sem_observabilidade():
+    """
+    Guarda AST estrita:
+    Proíbe `except:`, `except Exception` e `except BaseException` que engulam exceções
+    sem propagar (`raise`/`set_exception`) nem registrar observabilidade (`logger.warning/error`,
+    `reportar_erro`, `registrar_falha_externa`, `capturar_*`, `exibir_erro/aviso`).
+    """
+    raiz_repo = Path(__file__).parent.parent
+    diretorios = [raiz_repo / "editor", raiz_repo / "coleta_de_betas" / "curadoria"]
+    violacoes: list[str] = []
+
+    for path_obj in _iterar_arquivos_producao(
+        diretorios,
+        ignorar_partes={"caos", "release_tools"},
+        ignorar_nomes={"telemetria.py", "registro_log.py", "captura_qt.py"},
+    ):
+        with open(path_obj, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), filename=str(path_obj))
+
+        rel_path = path_obj.relative_to(raiz_repo)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ExceptHandler) and _handler_eh_except_amplo(node):
+                if not _bloco_tem_observabilidade_ou_propagacao(node.body):
+                    violacoes.append(
+                        f"{rel_path}:{node.lineno} - Bloco except amplo sem observabilidade ou propagação. "
+                        f"Use logger.warning/error, reportar_erro, registrar_falha_externa ou propague a exceção."
+                    )
+
+    assert not violacoes, "Violações de except amplo silencioso encontradas:\n" + "\n".join(
+        violacoes
+    )
+
+
+def test_proibicao_print_fora_de_cli():
+    """
+    Guarda AST estrita:
+    Proíbe chamadas a `print(...)` em módulos de produção sob `editor/` fora de pontos CLI explícitos.
+    Use `obter_logger(...)` de `editor.core.registro_log`.
+    """
+    raiz_repo = Path(__file__).parent.parent
+    editor_dir = raiz_repo / "editor"
+    violacoes: list[str] = []
+
+    for path_obj in _iterar_arquivos_producao(
+        [editor_dir],
+        ignorar_partes={"caos", "release_tools"},
+        ignorar_nomes={"build.py", "main.py"},
+    ):
+        with open(path_obj, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), filename=str(path_obj))
+
+        rel_path = path_obj.relative_to(raiz_repo)
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "print"
+            ):
+                violacoes.append(
+                    f"{rel_path}:{node.lineno} - Chamada proibida a 'print(...)'. "
+                    f"Use 'obter_logger' de 'editor.core.registro_log'."
+                )
+
+    assert not violacoes, "Violações de uso de print(...) fora de CLI encontradas:\n" + "\n".join(
+        violacoes
+    )

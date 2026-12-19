@@ -703,3 +703,31 @@ def test_dialogo_markdown_recorte_interativo_e_reversao(qapp, tmp_path, monkeypa
     dialogo.reverter_corte()
     assert dialogo.obter_dimensoes_imagem() == (300, 200)
     assert dialogo.btn_reverter_corte.isEnabled() is False
+
+
+def test_dialogo_markdown_ignora_imagens_tombstonadas_na_galeria_e_nome_unico(qapp, tmp_path):
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.models.croqui_model import CroquiModel
+
+    pasta_imagens = tmp_path / "imagens"
+    pasta_imagens.mkdir(parents=True, exist_ok=True)
+    img = QImage(30, 30, QImage.Format.Format_RGB32)
+    img.fill(0x112233)
+    img.save(str(pasta_imagens / "removida.webp"), "WEBP")
+    img.save(str(pasta_imagens / "vigente.webp"), "WEBP")
+
+    model = CroquiModel(Croqui())
+    model.definir_caminho_db(tmp_path)
+    model.remover_imagem_memoria("imagens/removida.webp")
+
+    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path, model=model, imagem_inicial=img)
+    dialogo.tab_widget.setCurrentIndex(1)
+    nomes = [dialogo.lista_imagens.item(i).text() for i in range(dialogo.lista_imagens.count())]
+    assert nomes == ["vigente.webp"]
+
+    dialogo.tab_widget.setCurrentIndex(0)
+    assert dialogo._gerar_nome_unico("removida.webp") == "removida.webp"
+    dialogo.input_nome_arquivo.setText("removida.webp")
+    dialogo.input_legenda.setText("Nova foto")
+    assert dialogo.btn_inserir.isEnabled() is True
+    assert dialogo.rotulo_aviso.text() == ""

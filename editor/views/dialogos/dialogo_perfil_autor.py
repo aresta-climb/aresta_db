@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QMessageBox,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -29,6 +28,8 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     normalizar_clube_associacao,
 )
 from editor.core.cliente_auth_supabase import converter_imagem_para_avatar_webp
+from editor.core.telemetria import reportar_erro
+from editor.views.dialogos_mensagem import exibir_aviso
 
 URL_POLITICA_PRIVACIDADE_EDITOR = "https://arestaclimb.com/politica-de-privacidade-editor"
 
@@ -49,6 +50,11 @@ class TarefaConversaoAvatarWebp(QThread):
             webp = converter_imagem_para_avatar_webp(dados_brutos)
             self.concluida.emit(webp)
         except Exception as exc:
+            reportar_erro(
+                exc,
+                etapa="editor.perfil_autor.converter_avatar",
+                arquivo_externo=True,
+            )
             self.falhou.emit(str(exc))
 
 
@@ -345,7 +351,13 @@ class DialogoPerfilAutor(QDialog):
         self.btn_escolher_foto.setEnabled(True)
         self.btn_confirmar.setEnabled(True)
         self.label_status_avatar.setText("Falha ao processar imagem")
-        QMessageBox.warning(self, "Imagem Inválida", mensagem_erro)
+        exibir_aviso(
+            self,
+            "Imagem Inválida",
+            mensagem_erro,
+            etapa="editor.perfil_autor.imagem_invalida",
+            categoria_externa="arquivo_externo",
+        )
 
     def usar_avatar_padrao(self) -> None:
         """Remove foto personalizada e reverte para o avatar padrão do Aresta."""
@@ -359,10 +371,11 @@ class DialogoPerfilAutor(QDialog):
     def confirmar_e_fechar(self) -> None:
         nome = self.obter_nome_publico()
         if not nome:
-            QMessageBox.warning(
+            exibir_aviso(
                 self,
                 "Nome Obrigatório",
                 "Por favor, informe seu nome público de exibição (até 50 caracteres).",
+                etapa="editor.perfil_autor.validacao",
             )
             return
 
@@ -370,10 +383,11 @@ class DialogoPerfilAutor(QDialog):
             self.combo_clube.currentText() == OPCAO_OUTRO_CLUBE
             and not self.edit_clube_outro.text().strip()
         ):
-            QMessageBox.warning(
+            exibir_aviso(
                 self,
                 "Clube / Associação",
                 "Informe o nome do clube ou selecione 'Não sou associado'.",
+                etapa="editor.perfil_autor.validacao",
             )
             return
 

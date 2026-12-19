@@ -5,12 +5,17 @@ Para garantir estabilidade, testabilidade e separação de responsabilidades (ev
 
 ## Estrutura de Diretórios
 - **`models/`**: O estado real da aplicação. Encapsula o Protobuf e expõe sinais e métodos públicos apenas para leitura. Métodos que mutam o Model são protegidos (`_set_*`) e exclusivos da camada `commands/`.
-- **`views/`**: Componentes da interface visual. São "Views burras". Não mutam o Model. Apenas leem do Model para se renderizar e disparam intenções para os Controllers ao sofrer interação do usuário.
+- **`core/`**: Bibliotecas de domínio e infraestrutura desacopladas da UI, incluindo o motor determinístico de avaliação da `nota_qualidade` e diagnóstico de tarefas (`avaliador_nota_qualidade.py`), o funil de observabilidade/telemetria Sentry (`telemetria.py`, `classificador_erros.py`, `captura_qt.py`) e a análise de referências de imagens (`imagens_croqui.py`).
+- **`views/`**: Componentes da interface visual. São "Views burras". Não mutam o Model. Apenas leem do Model para se renderizar e disparam intenções para os Controllers ao sofrer interação do usuário. Diálogos de erro, aviso, informação e confirmação passam obrigatoriamente pelo funil central [`views/dialogos_mensagem.py`](views/dialogos_mensagem.py).
 - **`controllers/`**: Orquestradores. Recebem intenções das Views, instanciam `QUndoCommand`s e os enviam para o Gerenciador de Histórico.
-- **`commands/`**: Único lugar permitido a alterar o estado do Model e do Protobuf através dos métodos `_set_*`. Garantem que cada mudança é rastreável e passível de Undo/Redo.
-- **`core/`**: Bibliotecas de domínio e infraestrutura desacopladas da UI, incluindo o motor determinístico de avaliação da `nota_qualidade` e diagnóstico de tarefas (`avaliador_nota_qualidade.py`).
+- **`commands/`**: Único lugar permitido a alterar o estado do Model e do Protobuf através dos métodos `_set_*`. Garantem que cada mudança é rastreável e passível de Undo/Redo — incluindo a remoção reversível de imagens órfãs via *tombstones* (`_imagens_removidas`) no `CroquiModel`.
 - **`caos/`**: Robô Caótico do Editor Aresta (`MotorRoboCaoticoQt`, oráculos de C++/logs/simetria de `Undo`/`Redo`/diário transacional, shrinking `ddmin` e reprodução de receitas `.json`). Consulte [`caos/README.md`](caos/README.md) para instruções de execução (`uv run editor/caos/executar_campanha_cli.py`).
 - **`legacy_views/`**: Componentes de interface que ainda não foram migrados para o padrão MVC. Não devem ser tomados como exemplo para novos desenvolvimentos.
+
+## Observabilidade e Guardas Arquiteturais
+
+- **Observabilidade universal no Sentry**: erros internos do editor (`ERROR`+) geram *Issues* com anexo automático de `diario_pendente.bin`/`diario_salvo.bin` sem bloquear a thread de UI; falhas externas/ambientais (rede/offline, DNS, timeout, HTTP `408`/`429`/`502`/`503`/`504`, arquivo externo inválido) geram apenas métrica `editor.falha_externa` e *breadcrumb* `WARNING`.
+- **Guardas AST em [`arquitetura_mvc_test.py`](arquitetura_mvc_test.py)**: impedem o uso direto de `QMessageBox` fora de `editor/views/dialogos_mensagem.py`, blocos `except` amplos silenciosos sem observabilidade e `print(...)` fora de CLIs.
 
 ## Arquitetura de Fluxo de Dados (MVC)
 

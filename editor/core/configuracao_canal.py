@@ -114,8 +114,10 @@ class ConfiguracaoCanal:
             caminho_icone = self.obter_caminho_recurso(nome_icone)
             if caminho_icone.exists():
                 return caminho_icone
-        except Exception:
-            pass
+        except Exception as exc:
+            from editor.core.registro_log import obter_logger
+
+            obter_logger("configuracao_canal").warning("Falha ao localizar ícone do canal: %s", exc)
         return self.obter_caminho_recurso("logo_app.png")
 
 

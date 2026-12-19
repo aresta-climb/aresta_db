@@ -347,6 +347,54 @@ class CroquiController:
         )
         self._executar_comando(cmd)
 
+    def _criar_comando_remocao_imagem_orfa(
+        self,
+        caminho_antigo: str | None,
+        caminho_novo: str | None,
+        *,
+        bytes_antigos_hint: bytes | None = None,
+        context_path: str | None = None,
+    ) -> CmdAlterarImagem | None:
+        """
+        Retorna `CmdAlterarImagem(bytes_novos=None, bytes_antigos=...)` quando `caminho_antigo`
+        deixará de ter qualquer outra referência no croqui (mapas, capas, thumbnails ou Markdown)
+        e possui bytes recuperáveis em RAM ou disco; caso contrário retorna None.
+        """
+        if not caminho_antigo:
+            return None
+        antigo_norm = str(caminho_antigo).strip().replace("\\", "/")
+        novo_norm = str(caminho_novo or "").strip().replace("\\", "/")
+        while antigo_norm.startswith("./"):
+            antigo_norm = antigo_norm[2:]
+        while novo_norm.startswith("./"):
+            novo_norm = novo_norm[2:]
+        if not antigo_norm or antigo_norm == novo_norm:
+            return None
+        if not hasattr(self.model, "obter_croqui_readonly"):
+            return None
+
+        from editor.core.imagens_croqui import extrair_caminhos_imagens
+
+        ocorrencias = extrair_caminhos_imagens(self.model.obter_croqui_readonly()).count(
+            antigo_norm
+        )
+        if ocorrencias > 1:
+            return None
+        bytes_orfa = (
+            bytes_antigos_hint
+            if bytes_antigos_hint is not None
+            else self.model.obter_bytes_imagem(antigo_norm)
+        )
+        if bytes_orfa is None:
+            return None
+        return CmdAlterarImagem(
+            model=self.model,
+            caminho_relativo=antigo_norm,
+            bytes_novos=None,
+            bytes_antigos=bytes_orfa,
+            context_path=context_path,
+        )
+
     def alterar_campo_imagem(
         self,
         msg: Any,
@@ -356,15 +404,20 @@ class CroquiController:
         caminho_novo: str | None,
         bytes_novo: bytes | None,
     ) -> None:
-        """Despacha comando de alteração de imagem com gerenciamento em RAM via CmdMacro/CmdAlterarImagem."""
+        """Despacha comando de alteração de imagem com limpeza reversível de órfãs via CmdMacro/CmdAlterarImagem."""
         comandos: list[ComandoEditor] = []
         if caminho_novo and bytes_novo is not None:
+            bytes_anteriores_destino = (
+                bytes_antigo
+                if caminho_novo == caminho_antigo
+                else self.model.obter_bytes_imagem(caminho_novo)
+            )
             comandos.append(
                 CmdAlterarImagem(
                     model=self.model,
                     caminho_relativo=caminho_novo,
                     bytes_novos=bytes_novo,
-                    bytes_antigos=bytes_antigo if caminho_novo == caminho_antigo else None,
+                    bytes_antigos=bytes_anteriores_destino,
                     context_path=self.contexto_atual_path,
                 )
             )
@@ -379,6 +432,14 @@ class CroquiController:
                     context_path=self.contexto_atual_path,
                 )
             )
+            cmd_rem_orfa = self._criar_comando_remocao_imagem_orfa(
+                caminho_antigo,
+                caminho_novo,
+                bytes_antigos_hint=bytes_antigo,
+                context_path=self.contexto_atual_path,
+            )
+            if cmd_rem_orfa is not None:
+                comandos.append(cmd_rem_orfa)
         if len(comandos) == 1:
             self._executar_comando(comandos[0])
         elif comandos:
@@ -768,6 +829,13 @@ class CroquiController:
                     context_path=ctx,
                 )
             )
+            cmd_rem_orfa = self._criar_comando_remocao_imagem_orfa(
+                caminho_antigo,
+                caminho_relativo_novo,
+                context_path=ctx,
+            )
+            if cmd_rem_orfa is not None:
+                comandos.append(cmd_rem_orfa)
 
         if largura_nova > 0 and largura_nova != largura_antiga:
             comandos.append(
@@ -877,6 +945,7 @@ class CroquiController:
             campo_nome=campo_origem,
             index=indice_origem,
             valor_removido=item_origem,
+            imagens_removidas_ram={},
             context_path=ctx,
         )
         cmd_adicionar = CmdAdicionarRepeated(

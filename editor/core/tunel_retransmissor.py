@@ -107,8 +107,12 @@ class ClienteTunelRetransmissor:
         if self.obter_jwt_atualizado:
             try:
                 token_atual = self.obter_jwt_atualizado()
-            except Exception:
-                pass
+            except Exception as exc_jwt:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("tunel_retransmissor").warning(
+                    "Falha ao atualizar JWT para túnel retransmissor: %s", exc_jwt
+                )
         if not token_atual and self.jwt_token:
             token_atual = self.jwt_token
 
@@ -132,7 +136,14 @@ class ClienteTunelRetransmissor:
             try:
                 await asyncio.sleep(intervalo)
                 await ws.send(json.dumps({"tipo": "ping"}))
-            except (asyncio.CancelledError, Exception):
+            except asyncio.CancelledError:
+                break
+            except Exception as exc_hb:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("tunel_retransmissor").warning(
+                    "Heartbeat do túnel interrompido: %s", exc_hb
+                )
                 break
 
     async def executar(self, intervalo_heartbeat: float = 30.0) -> None:
@@ -199,12 +210,27 @@ class ClienteTunelRetransmissor:
                                 try:
                                     dados = json.loads(mensagem)
                                     await self._tratar_mensagem(dados, ws)
-                                except Exception:
-                                    pass
+                                except Exception as exc_msg:
+                                    from editor.core.telemetria import reportar_erro
+
+                                    reportar_erro(
+                                        exc_msg,
+                                        etapa="tunel_retransmissor_mensagem",
+                                        mensagem="Falha ao processar mensagem do túnel retransmissor",
+                                    )
                     finally:
                         tarefa_heartbeat.cancel()
                         await tarefa_heartbeat
-            except (ConnectionClosed, asyncio.CancelledError, Exception):
+            except asyncio.CancelledError:
+                break
+            except (ConnectionClosed, Exception) as exc_ws:
+                from editor.core.telemetria import registrar_falha_externa
+
+                registrar_falha_externa(
+                    etapa="tunel_retransmissor_conexao",
+                    categoria="offline_rede",
+                    erro=exc_ws,
+                )
                 tentativas_falhas += 1
                 tempo_espera = min(5.0, 0.2 * (2 ** min(tentativas_falhas, 4)))
                 if not self._evento_parada.is_set():
@@ -216,8 +242,14 @@ class ClienteTunelRetransmissor:
 
     async def emitir_recarregamento(self, setor_id: str) -> None:
         """Envia uma notificação push de recarregamento em tempo real para os clientes conectados."""
-        print(
-            f"⚡ [TunelRetransmissor] emitir_recarregamento('{setor_id}') | ws={self._websocket is not None}, rodando={self._rodando}"
+        from editor.core.registro_log import obter_logger
+
+        logger_tunel = obter_logger("tunel_retransmissor")
+        logger_tunel.info(
+            "emitir_recarregamento('%s') | ws=%s, rodando=%s",
+            setor_id,
+            self._websocket is not None,
+            self._rodando,
         )
         if self._websocket and self._rodando:
             try:
@@ -229,14 +261,22 @@ class ClienteTunelRetransmissor:
                     },
                 }
                 await self._websocket.send(json.dumps(payload))
-                print(
-                    f"⚡ [TunelRetransmissor] ✅ Push de recarga enviado para o Cloudflare com sucesso: {payload}"
+                logger_tunel.info(
+                    "Push de recarga enviado para o Cloudflare com sucesso: %s", payload
                 )
             except Exception as e:
-                print(f"🛑 [TunelRetransmissor] Falha ao enviar payload de recarga: {e}")
+                from editor.core.telemetria import reportar_erro
+
+                reportar_erro(
+                    e,
+                    etapa="tunel_retransmissor_push",
+                    mensagem="Falha ao enviar payload de recarga pelo túnel",
+                )
         else:
-            print(
-                f"⚠️ [TunelRetransmissor] WebSocket não conectado ou túnel inativo (ws={self._websocket}, rodando={self._rodando})"
+            logger_tunel.warning(
+                "WebSocket não conectado ou túnel inativo (ws=%s, rodando=%s)",
+                self._websocket,
+                self._rodando,
             )
 
     async def _tratar_mensagem(self, dados: dict[str, Any], ws: Any) -> None:
@@ -247,8 +287,14 @@ class ClienteTunelRetransmissor:
             if self.ao_conectar_dispositivo:
                 try:
                     self.ao_conectar_dispositivo()
-                except Exception:
-                    pass
+                except Exception as exc_cb:
+                    from editor.core.telemetria import reportar_erro
+
+                    reportar_erro(
+                        exc_cb,
+                        etapa="tunel_retransmissor_callback_conexao",
+                        mensagem="Erro no callback ao conectar dispositivo no túnel",
+                    )
 
             req = dados.get("dados", {})
             req_id = req.get("id")
@@ -380,6 +426,13 @@ class ClienteTunelRetransmissor:
                 "corpoBase64": base64.b64encode(conteudo_bytes).decode(),
             }
         except Exception as e:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                e,
+                etapa="tunel_retransmissor_proxy_http",
+                mensagem="Falha ao atender requisição HTTP via túnel retransmissor",
+            )
             return {
                 "id": req_id,
                 "status": 500,
@@ -394,5 +447,9 @@ class ClienteTunelRetransmissor:
         if self._websocket:
             try:
                 await self._websocket.close(1000, "Editor desconectado")
-            except Exception:
-                pass
+            except Exception as exc_fechar:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("tunel_retransmissor").warning(
+                    "Erro ao encerrar WebSocket do túnel: %s", exc_fechar
+                )

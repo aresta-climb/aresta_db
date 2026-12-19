@@ -16,7 +16,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMainWindow,
-    QMessageBox,
     QProgressDialog,
     QPushButton,
     QSizePolicy,
@@ -34,10 +33,17 @@ from editor.core.instancia_unica import (
     encerrar_servidor_local,
     iniciar_trava_croqui,
 )
+from editor.core.registro_log import obter_logger
 from editor.core.serializacao_util import carregar_yaml
 from editor.legacy_views.widget_editor_imagens import WidgetEditorImagens
 from editor.models.compilacao_log import CompilacaoLog
 from editor.models.croqui_model import CroquiModel
+from editor.views.dialogos_mensagem import (
+    BotaoPadrao,
+    confirmar_acao,
+    exibir_aviso,
+    exibir_informacao,
+)
 from editor.views.estilo import Icones
 from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
 from editor.views.notificacao import NotificacaoToast
@@ -47,6 +53,8 @@ from ..core.historico import GerenciadorHistorico
 from ..core.monitor_inatividade import MonitorInatividade
 from ..core.servidor_celular import ServidorCelular
 from .dialogo_conexao_celular import DialogoConexaoCelular
+
+logger = obter_logger("views.area_principal")
 
 
 class DialogoPublicar(QDialog):
@@ -308,8 +316,11 @@ class PaginaMapas(PaginaBase):
                 if conectado_img is not None and hasattr(conectado_img, "imagem_alterada"):
                     try:
                         conectado_img.imagem_alterada.disconnect(self.editor._on_imagem_alterada)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        logger.warning(
+                            "Falha ao desconectar imagem_alterada no PaginaMapas: %s",
+                            exc,
+                        )
                 if hasattr(model, "imagem_alterada"):
                     model.imagem_alterada.connect(self.editor._on_imagem_alterada)
                     self.editor._model_imagem_conectado = model
@@ -868,7 +879,10 @@ class JanelaPrincipal(QMainWindow):
         if indice == 1:
             self.pagina_dados.garantir_editor_criado()
         elif indice == 2:
-            self.pagina_imagens.garantir_editor_criado()
+            ja_instanciado = self.pagina_imagens.tem_editor_instanciado()
+            editor_imagens = self.pagina_imagens.garantir_editor_criado()
+            if ja_instanciado:
+                editor_imagens.sincronizar_com_disco()
         elif indice == 3:
             self.pagina_mapas.garantir_editor_criado()
         elif indice == 4:
@@ -1403,7 +1417,9 @@ class JanelaPrincipal(QMainWindow):
 
             from editor.views.dialogo_erro_salvamento import exibir_dialogo_erro_salvamento
 
-            exibir_dialogo_erro_salvamento(self, e, traceback.format_exc())
+            exibir_dialogo_erro_salvamento(
+                self, e, traceback.format_exc(), reportar_telemetria=True
+            )
 
     def _recarregar_dados_apos_salvamento(self) -> None:
         """Recarrega os dados do disco preservando a seleção do nó ativo na árvore."""
@@ -1473,12 +1489,13 @@ class JanelaPrincipal(QMainWindow):
 
         if self.servidor_celular:
             id_croqui = str(self.croqui_data.get("id", "")) if self.croqui_data else ""
-            print(
-                f"⚡ [HotReload] Salvamento finalizado. Disparando recarregamento para o croqui: '{id_croqui}'..."
+            logger.info(
+                "Salvamento finalizado. Disparando recarregamento para o croqui: '%s'",
+                id_croqui,
             )
             self.servidor_celular.emitir_recarregamento(id_croqui)
         else:
-            print("⚡ [HotReload] Servidor celular não está ativo neste momento.")
+            logger.info("Servidor celular não está ativo neste momento.")
 
         if database_modificado:
             self._recarregar_dados_apos_salvamento()
@@ -1487,6 +1504,9 @@ class JanelaPrincipal(QMainWindow):
             if getattr(self, "croqui_model", None):
                 self.pagina_mapas.carregar_mapas(self.croqui_model, self.historico, caminho_db)
             self.pagina_imagens.carregar_imagens(caminho_db)
+
+        if self.croqui_model is not None and hasattr(self.croqui_model, "notificar_croqui_salvo"):
+            self.croqui_model.notificar_croqui_salvo()
 
         id_atualizado = str(self.croqui_data.get("id", "")) if self.croqui_data else ""
         self._atualizar_trava_croqui(id_atualizado)
@@ -1663,12 +1683,11 @@ class JanelaPrincipal(QMainWindow):
         """Callback executado quando novos commits remotos são mesclados com sucesso."""
         self._recarregar_apos_sincronizacao_externa()
         if not silencioso:
-            from PySide6.QtWidgets import QMessageBox
-
-            QMessageBox.information(
+            exibir_informacao(
                 self,
                 "Sincronização Concluída",
                 getattr(resultado, "mensagem", "Atualizações remotas aplicadas com sucesso."),
+                etapa="editor.sincronizacao_pr",
             )
         elif hasattr(self, "exibir_notificacao"):
             self.exibir_notificacao("Atualizações da Pull Request aplicadas com sucesso.")
@@ -1676,19 +1695,21 @@ class JanelaPrincipal(QMainWindow):
     def _on_sincronizacao_aviso(self, mensagem: str, silencioso: bool) -> None:
         """Callback quando o croqui já está atualizado."""
         if not silencioso:
-            from PySide6.QtWidgets import QMessageBox
-
-            QMessageBox.information(self, "Sincronização", mensagem)
+            exibir_informacao(
+                self,
+                "Sincronização",
+                mensagem,
+                etapa="editor.sincronizacao_pr",
+            )
 
     def _on_sincronizacao_erro(self, erro_msg: str, silencioso: bool) -> None:
         """Callback em falha de conexão ou erro git na sincronização."""
         if not silencioso:
-            from PySide6.QtWidgets import QMessageBox
-
-            QMessageBox.warning(
+            exibir_aviso(
                 self,
                 "Falha na Sincronização",
                 f"Não foi possível sincronizar com a branch remota:\n{erro_msg}",
+                etapa="editor.sincronizacao_pr",
             )
 
     def _on_sincronizacao_conflito(
@@ -1724,12 +1745,11 @@ class JanelaPrincipal(QMainWindow):
                     sessao=sessao,
                 )
                 self._recarregar_apos_sincronizacao_externa()
-                from PySide6.QtWidgets import QMessageBox
-
-                QMessageBox.information(
+                exibir_informacao(
                     self,
                     "Conflito Resolvido",
                     getattr(res_conflito, "mensagem", "Conflito resolvido."),
+                    etapa="editor.sincronizacao_pr.conflito",
                 )
 
     def _descartar_diario_pendente(self) -> None:
@@ -1742,19 +1762,17 @@ class JanelaPrincipal(QMainWindow):
     def _on_abrir_novo_clicado(self) -> None:
         """Trata o clique no botão de voltar para a tela de carregamento."""
         if not self.historico.obter_pilha().isClean():
-            resposta = QMessageBox.question(
+            resposta = confirmar_acao(
                 self,
                 "Modificações Pendentes",
                 "Existem modificações não salvas. Deseja salvar antes de sair?",
-                QMessageBox.StandardButton.Save
-                | QMessageBox.StandardButton.Discard
-                | QMessageBox.StandardButton.Cancel,
+                botoes=BotaoPadrao.Save | BotaoPadrao.Discard | BotaoPadrao.Cancel,
             )
 
-            if resposta == QMessageBox.StandardButton.Save:
+            if resposta == BotaoPadrao.Save:
                 self._callback_sucesso_salvar = self._concluir_abrir_novo
                 self.salvar_croqui()
-            elif resposta == QMessageBox.StandardButton.Discard:
+            elif resposta == BotaoPadrao.Discard:
                 self._descartar_diario_pendente()
                 self._concluir_abrir_novo()
         else:
@@ -1830,21 +1848,19 @@ class JanelaPrincipal(QMainWindow):
             return
 
         if not self.historico.obter_pilha().isClean():
-            resposta = QMessageBox.question(
+            resposta = confirmar_acao(
                 self,
                 "Sair do Editor",
                 "Existem modificações não salvas. Deseja salvar antes de sair?",
-                QMessageBox.StandardButton.Save
-                | QMessageBox.StandardButton.Discard
-                | QMessageBox.StandardButton.Cancel,
+                botoes=BotaoPadrao.Save | BotaoPadrao.Discard | BotaoPadrao.Cancel,
             )
 
-            if resposta == QMessageBox.StandardButton.Save:
+            if resposta == BotaoPadrao.Save:
                 self._fechar_apos_salvar = True
                 self.salvar_croqui()
                 self._mostrar_modal_espera("Finalizando salvamento...")
                 event.ignore()
-            elif resposta == QMessageBox.StandardButton.Discard:
+            elif resposta == BotaoPadrao.Discard:
                 self._descartar_diario_pendente()
                 self._encerrar_recursos_janela()
                 self.encerrar_servidor_mcp()
@@ -2009,7 +2025,12 @@ class JanelaPrincipal(QMainWindow):
     def _exibir_conexao_celular(self) -> None:
         """Salva/compila se necessário e inicia o servidor para conexão com o celular."""
         if not self.workspace:
-            QMessageBox.warning(self, "Aviso", "Abra um croqui antes de conectar ao celular.")
+            exibir_aviso(
+                self,
+                "Aviso",
+                "Abra um croqui antes de conectar ao celular.",
+                etapa="editor.servidor_celular.abrir",
+            )
             return
 
         if self._precisa_salvar_para_servidor_celular() and self.croqui_data:

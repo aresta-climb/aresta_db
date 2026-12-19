@@ -3,7 +3,6 @@
 
 import contextlib
 import os
-import sys
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -123,10 +122,11 @@ def verificar_se_ja_em_execucao(nome_servidor: str, timeout_ms: int = 500) -> bo
             if b"SEM_JANELA" in resposta:
                 break
 
-    print(
-        f"Aviso: Detectada trava de instância anterior não responsiva ('{nome_servidor}'). "
-        "Limpando trava órfã...",
-        file=sys.stderr,
+    from editor.core.registro_log import obter_logger
+
+    obter_logger("instancia_unica").warning(
+        "Detectada trava de instância anterior não responsiva ('%s'). Limpando trava órfã...",
+        nome_servidor,
     )
     socket.abort()
     QLocalServer.removeServer(nome_servidor)
@@ -145,9 +145,12 @@ def iniciar_servidor_instancia_unica(
     QLocalServer.removeServer(nome_servidor)
     servidor = QLocalServer()
     if not servidor.listen(nome_servidor):
-        print(
-            f"Aviso: Não foi possível escutar no servidor local '{nome_servidor}': {servidor.errorString()}",
-            file=sys.stderr,
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("instancia_unica").warning(
+            "Não foi possível escutar no servidor local '%s': %s",
+            nome_servidor,
+            servidor.errorString(),
         )
         return None
 

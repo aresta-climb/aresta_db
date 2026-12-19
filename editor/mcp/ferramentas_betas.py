@@ -257,6 +257,13 @@ class GerenciadorColetaBetasMcp:
         try:
             coordenador.executar(ao_concluir_escalada=_ao_concluir_escalada)
         except Exception as exc:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                exc,
+                etapa="mcp_coleta_betas",
+                mensagem="Falha durante a execução assíncrona de coleta de betas via MCP",
+            )
             erro_capturado = str(exc) or type(exc).__name__
         finally:
             restantes_roteados = coordenador.roteador.drenar_novos_candidatos()

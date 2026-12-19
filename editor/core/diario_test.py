@@ -317,3 +317,49 @@ def test_gerenciador_diario_carimbo_e_validacao_versao_migracao(tmp_path):
     diario_direto = GerenciadorDiario(pasta_direta)
     diario_direto.gravar_comando_pendente({"classe": "CmdSemInt"})
     assert diario_direto.validar_ou_invalidar_versao_migracao(7) is False
+
+
+def test_gerenciador_diario_anonimiza_chaves_plurais_e_comandos_aninhados(tmp_path):
+    import io
+
+    from PIL import Image
+
+    img = Image.new("RGB", (120, 80), color="red")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    img_bytes = buf.getvalue()
+
+    diario = GerenciadorDiario(tmp_path)
+    cmd_macro = {
+        "classe": "CmdMacro",
+        "comandos": [
+            {
+                "classe": "CmdAlterarImagem",
+                "nome_arquivo": "imagens/antiga.webp",
+                "bytes_antigos": img_bytes,
+                "bytes_novos": None,
+            },
+            {
+                "classe": "CmdAlterarImagem",
+                "nome_arquivo": "imagens/nova.webp",
+                "bytes_antigos": None,
+                "bytes_novos": img_bytes,
+            },
+            {
+                "classe": "CmdRemoverRepeated",
+                "imagens_removidas_ram": {"imagens/orfa.webp": img_bytes},
+            },
+        ],
+    }
+    diario.gravar_comando_pendente(cmd_macro)
+
+    exportados = diario.exportar_diario_anonimizado()
+    assert len(exportados) == 1
+    subcmds = exportados[0]["comandos"]
+    assert subcmds[0]["bytes_antigos"] != img_bytes
+    assert subcmds[0]["bytes_antigos"].startswith(b"RIFF")
+    assert subcmds[0]["bytes_novos"] is None
+    assert subcmds[1]["bytes_novos"] != img_bytes
+    assert subcmds[1]["bytes_novos"].startswith(b"RIFF")
+    assert subcmds[2]["imagens_removidas_ram"]["imagens/orfa.webp"] != img_bytes
+    assert subcmds[2]["imagens_removidas_ram"]["imagens/orfa.webp"].startswith(b"RIFF")

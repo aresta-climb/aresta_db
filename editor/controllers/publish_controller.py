@@ -13,7 +13,6 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QDialog,
     QLabel,
-    QMessageBox,
     QProgressDialog,
     QPushButton,
     QVBoxLayout,
@@ -23,9 +22,16 @@ from PySide6.QtWidgets import (
 from editor.core.classificador_mensagens import eh_linha_de_erro
 from editor.core.gerenciador_sessao import SessaoUsuario
 from editor.core.servico_submissao import ServicoSubmissao, StatusSincronizacao
-from editor.core.telemetria import capturar_falha_submissao
+from editor.core.telemetria import capturar_falha_submissao, reportar_erro
 from editor.core.worker import TarefaPublicacao
 from editor.plataforma import AdaptadorPlataforma, obter_adaptador_plataforma
+from editor.views.dialogos_mensagem import (
+    BotaoPadrao,
+    confirmar_acao,
+    exibir_aviso,
+    exibir_erro,
+    exibir_informacao,
+)
 from editor.views.estilo import Icones
 from editor.views.publish_dialog import PublishDialog
 
@@ -84,7 +90,11 @@ def _verificar_pr_aberta_no_github(pr_url: str) -> bool:
         if resp.status_code == 404:
             return False
     except Exception as e:
-        print(f"[AVISO] Erro ao verificar status do PR: {e}")
+        reportar_erro(
+            e,
+            etapa="verificar_pr_aberta_github",
+            mensagem="Erro ao verificar status do PR no GitHub",
+        )
     return True
 
 
@@ -239,27 +249,32 @@ class PublishController:
                 mensagens = resultado_compilacao[1] if len(resultado_compilacao) > 1 else []
                 erros = [m for m in mensagens if eh_linha_de_erro(m)]
                 if erros:
-                    resposta = QMessageBox.question(
+                    resposta = confirmar_acao(
                         self.parent,
                         "Erros de Compilação",
                         "O croqui possui erros de compilação:\n\n"
                         + "\n".join(erros[:5])
                         + ("\n..." if len(erros) > 5 else "")
                         + "\n\nDeseja enviar a proposta de mudança mesmo assim para solicitar ajuda ou revisão remota?",
-                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                        QMessageBox.StandardButton.No,
+                        botoes=BotaoPadrao.Yes | BotaoPadrao.No,
+                        botao_padrao=BotaoPadrao.No,
                     )
-                    return resposta == QMessageBox.StandardButton.Yes
+                    return bool(resposta == BotaoPadrao.Yes)
             return True
         except Exception as e:
-            resposta = QMessageBox.question(
+            reportar_erro(
+                e,
+                etapa="validar_compilacao_publicacao",
+                mensagem="Erro inesperado ao validar a compilação do croqui antes da publicação",
+            )
+            resposta = confirmar_acao(
                 self.parent,
                 "Aviso de Compilação",
                 f"Ocorreu um erro ao validar a compilação do croqui:\n{e}\n\nDeseja prosseguir com o envio mesmo assim?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
+                botoes=BotaoPadrao.Yes | BotaoPadrao.No,
+                botao_padrao=BotaoPadrao.No,
             )
-            return resposta == QMessageBox.StandardButton.Yes
+            return bool(resposta == BotaoPadrao.Yes)
 
     def iniciar_publicacao(self) -> None:
         """
@@ -277,26 +292,27 @@ class PublishController:
                 if resultado_update.versao_disponivel
                 else ""
             )
-            resposta = QMessageBox.warning(
+            resposta = exibir_aviso(
                 self.parent,
                 "Atualização Necessária",
                 f"Existe uma nova versão do Aresta Editor{versao_txt} disponível na Microsoft Store.\n\n"
                 "Para manter a integridade do banco de dados, é necessário atualizar o aplicativo antes de publicar alterações.\n\n"
                 "Deseja atualizar agora?",
-                QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel,
+                etapa="guarda_atualizacao_publicacao",
+                botoes=BotaoPadrao.Ok | BotaoPadrao.Cancel,
             )
-            if resposta == QMessageBox.StandardButton.Ok:
+            if resposta == BotaoPadrao.Ok:
                 self.servico_loja.solicitar_instalacao_atualizacao(resultado_update)
             return
 
         if not self.historico.obter_pilha().isClean():
-            resposta = QMessageBox.question(
+            resposta = confirmar_acao(
                 self.parent,
                 "Salvar Necessário",
                 "Você precisa salvar suas alterações antes de publicar. Deseja salvar agora?",
-                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Cancel,
+                botoes=BotaoPadrao.Save | BotaoPadrao.Cancel,
             )
-            if resposta == QMessageBox.StandardButton.Save:
+            if resposta == BotaoPadrao.Save:
                 self.parent.salvar_croqui(callback_sucesso=self._prosseguir_publicacao)
                 return
             else:
@@ -414,7 +430,11 @@ class PublishController:
                         return True
                 return False
         except Exception as e:
-            print(f"[AVISO] Não foi possível verificar novidades remotas antes da publicação: {e}")
+            reportar_erro(
+                e,
+                etapa="verificar_novidades_remotas_pr",
+                mensagem="Não foi possível verificar novidades remotas antes da publicação",
+            )
 
         return True
 
@@ -486,7 +506,9 @@ class PublishController:
             )
             dialogo.exec()
         else:
-            QMessageBox.information(self.parent, "Tudo Atualizado", mensagem)
+            exibir_informacao(
+                self.parent, "Tudo Atualizado", mensagem, etapa="publicacao_tudo_atualizado"
+            )
 
     def _on_sucesso(self, pr_url: str, pr_branch: str, pr_owner: str) -> None:
         """Callback acionado pelo sucesso do worker."""
@@ -519,14 +541,19 @@ class PublishController:
         if self.progresso_pr:
             self.progresso_pr.close()
         if "sessão expirada" in erro.lower() or "sessao expirada" in erro.lower():
-            QMessageBox.warning(
+            exibir_aviso(
                 self.parent,
                 "Sessão Expirada",
                 "Sua sessão de login expirou.\n\nPor favor, salve suas alterações locais e faça login novamente no aplicativo para enviar sua proposta de mudança.",
+                etapa="publicacao_sessao_expirada",
             )
         else:
-            QMessageBox.critical(
-                self.parent, "Erro na Publicação", f"Falha ao enviar proposta de mudança:\n{erro}"
+            exibir_erro(
+                self.parent,
+                "Erro na Publicação",
+                f"Falha ao enviar proposta de mudança:\n{erro}",
+                etapa="publicacao_pr_ui",
+                erro=erro,
             )
 
     def _obter_servico_submissao_efetivo(self) -> ServicoSubmissao | None:
@@ -606,6 +633,12 @@ class PublishController:
                 )
                 mensagens = list(resultado_comp[1]) if len(resultado_comp) > 1 else []
             except Exception as exc:
+                reportar_erro(
+                    exc,
+                    etapa="validar_compilacao_programatica_pr",
+                    id_croqui=id_croqui,
+                    mensagem="Erro ao validar compilação do croqui para publicação programática",
+                )
                 mensagens = [f"ERRO ao validar compilação do croqui: {exc}"]
 
         erros_compilacao = [m for m in mensagens if eh_linha_de_erro(m)]

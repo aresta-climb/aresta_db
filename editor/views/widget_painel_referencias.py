@@ -15,10 +15,14 @@ from PySide6.QtWidgets import (
 )
 
 from aresta_api.proto.generated import croqui_pb2
+from editor.core.registro_log import obter_logger
 from editor.core.rotulos_referencia import extrair_rotulo_referencia
 from editor.models.referencias_util import resolver_caminho_referencia
 from editor.views.dialogos.dialogo_busca_referencia import DialogoBuscaReferencia
+from editor.views.dialogos_mensagem import exibir_aviso
 from editor.views.estilo import Icones
+
+logger = obter_logger("views.painel_referencias")
 
 ESTILO_CARD_PADRAO = """
     CardReferencia {
@@ -394,8 +398,8 @@ class PainelReferencias(QWidget):
         if valor and hasattr(valor, "indice_uids") and valor.indice_uids:
             try:
                 valor.indice_uids.indice_alterado.connect(self.atualizar_previews)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Falha ao conectar indice_alterado no PainelReferencias: %s", exc)
         if self.msg_mapa_proxy:
             self.atualizar_cards()
 
@@ -600,9 +604,12 @@ class PainelReferencias(QWidget):
             ref = dialogo.obter_referencia()
             if ref:
                 if self._referencia_ja_existe(ref):
-                    from PySide6.QtWidgets import QMessageBox
-
-                    QMessageBox.warning(self, "Aviso", "Esta referência já existe neste mapa!")
+                    exibir_aviso(
+                        self,
+                        "Aviso",
+                        "Esta referência já existe neste mapa!",
+                        etapa="editor.painel_referencias.duplicada",
+                    )
                     return
                 self.mapas_controller.adicionar_referencia(self.msg_mapa_proxy, ref)
 
@@ -616,9 +623,12 @@ class PainelReferencias(QWidget):
                 if not self._referencias_iguais(
                     ref_nova, ref_antiga
                 ) and self._referencia_ja_existe(ref_nova):
-                    from PySide6.QtWidgets import QMessageBox
-
-                    QMessageBox.warning(self, "Aviso", "Esta referência já existe neste mapa!")
+                    exibir_aviso(
+                        self,
+                        "Aviso",
+                        "Esta referência já existe neste mapa!",
+                        etapa="editor.painel_referencias.duplicada",
+                    )
                     return
 
                 from aresta_api.proto.generated import croqui_pb2

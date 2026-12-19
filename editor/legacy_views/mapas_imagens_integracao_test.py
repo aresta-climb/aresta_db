@@ -199,7 +199,7 @@ setores_ou_grupos:
         from editor.legacy_views.area_principal import JanelaPrincipal
 
         monkeypatch.setattr(
-            "editor.legacy_views.area_principal.QMessageBox.question",
+            "editor.views.dialogos_mensagem.QMessageBox.question",
             lambda *a, **k: QMessageBox.StandardButton.Discard,
         )
 

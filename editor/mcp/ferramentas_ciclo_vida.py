@@ -78,6 +78,8 @@ def _executar_salvamento_e_compilacao(
 
     pilha = _obter_pilha_qt(undo_stack)
     pilha.setClean()
+    if hasattr(model, "notificar_croqui_salvo"):
+        model.notificar_croqui_salvo()
 
     return {
         "status": "ok",

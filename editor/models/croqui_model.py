@@ -31,6 +31,7 @@ class CroquiModel(QObject):
     oneof_alterado = Signal(object, str)  # msg_pai, oneof_nome
     foco_requisitado = Signal(object)  # msg_id
     imagem_alterada = Signal(str)  # caminho_relativo_imagem
+    croqui_salvo = Signal()
 
     @staticmethod
     def __desembrulhar_proxy(obj: Any) -> Any:
@@ -55,6 +56,7 @@ class CroquiModel(QObject):
 
         self.__croqui_proxy: Any = ReadOnlyProxy(self.__croqui)
         self._imagens_em_memoria: dict[str, bytes] = {}
+        self._imagens_removidas: set[str] = set()
         self._anexos_em_memoria: dict[str, bytes] = {}
         self._cache_json_original: dict[str, dict[str, Any]] = {}
         self._caminho_db_atual: Any = None
@@ -110,45 +112,81 @@ class CroquiModel(QObject):
 
         self._caminho_db_atual = Path(caminho_db) if caminho_db else None
 
+    @staticmethod
+    def _normalizar_caminho_imagem(caminho_relativo: str) -> str:
+        caminho_padrao = str(caminho_relativo).strip().replace("\\", "/")
+        while caminho_padrao.startswith("./"):
+            caminho_padrao = caminho_padrao[2:]
+        return caminho_padrao
+
     def obter_bytes_imagem(self, caminho_relativo: str) -> Any:
         """
         Obtém os bytes da imagem.
-        Verifica primeiro o buffer em memória; se não encontrar, tenta ler do disco no caminho_db_atual.
+        Verifica primeiro o buffer em memória; respeita tombstones de remoção pendente;
+        se não encontrar, tenta ler do disco no caminho_db_atual.
         """
         if not caminho_relativo:
             return None
-        caminho_padrao = str(caminho_relativo).replace("\\", "/")
+        caminho_padrao = self._normalizar_caminho_imagem(caminho_relativo)
         if caminho_padrao in self._imagens_em_memoria:
             return self._imagens_em_memoria[caminho_padrao]
+        if caminho_padrao in self._imagens_removidas:
+            return None
         if self._caminho_db_atual:
             caminho_disco = self._caminho_db_atual / caminho_padrao
             if caminho_disco.exists() and caminho_disco.is_file():
                 try:
                     return caminho_disco.read_bytes()
-                except Exception:
+                except OSError as exc:
+                    from editor.core.telemetria import reportar_erro
+
+                    reportar_erro(
+                        exc,
+                        etapa="croqui_model_ler_imagem",
+                        mensagem=f"Falha ao ler bytes da imagem '{caminho_padrao}' no disco",
+                    )
                     return None
         return None
 
     def definir_imagem_memoria(self, caminho_relativo: str, bytes_conteudo: bytes) -> None:
-        """Armazena os bytes de uma imagem no buffer em memória RAM e emite sinal de alteração."""
-        caminho_padrao = str(caminho_relativo).replace("\\", "/")
+        """Armazena os bytes de uma imagem no buffer em memória RAM, limpa tombstone e emite sinal."""
+        caminho_padrao = self._normalizar_caminho_imagem(caminho_relativo)
+        self._imagens_removidas.discard(caminho_padrao)
         self._imagens_em_memoria[caminho_padrao] = bytes_conteudo
         self.imagem_alterada.emit(caminho_padrao)
 
     def remover_imagem_memoria(self, caminho_relativo: str) -> None:
-        """Remove os bytes de uma imagem do buffer em memória RAM e emite sinal de alteração."""
-        caminho_padrao = str(caminho_relativo).replace("\\", "/")
-        if caminho_padrao in self._imagens_em_memoria:
-            self._imagens_em_memoria.pop(caminho_padrao, None)
+        """
+        Remove os bytes de uma imagem da memória RAM e, se o arquivo existir no disco,
+        marca um tombstone reversível para ocultá-lo imediatamente e removê-lo no salvamento.
+        """
+        caminho_padrao = self._normalizar_caminho_imagem(caminho_relativo)
+        estava_em_ram = caminho_padrao in self._imagens_em_memoria
+        estava_removida = caminho_padrao in self._imagens_removidas
+        existe_no_disco = bool(
+            self._caminho_db_atual and (self._caminho_db_atual / caminho_padrao).is_file()
+        )
+        self._imagens_em_memoria.pop(caminho_padrao, None)
+        if existe_no_disco:
+            self._imagens_removidas.add(caminho_padrao)
+        if estava_em_ram or existe_no_disco or estava_removida:
             self.imagem_alterada.emit(caminho_padrao)
 
     def obter_imagens_em_memoria(self) -> dict[str, bytes]:
         """Retorna uma cópia do dicionário de imagens no buffer de memória."""
         return dict(self._imagens_em_memoria)
 
+    def obter_imagens_removidas(self) -> set[str]:
+        """Retorna uma cópia do conjunto de imagens marcadas para remoção (tombstones)."""
+        return set(self._imagens_removidas)
+
     def limpar_imagens_em_memoria(self) -> None:
         """Limpa o buffer de imagens em memória."""
         self._imagens_em_memoria.clear()
+
+    def notificar_croqui_salvo(self) -> None:
+        """Notifica as views conectadas que o croqui foi salvo e sincronizado com o disco."""
+        self.croqui_salvo.emit()
 
     def obter_bytes_anexo(self, caminho_relativo: str) -> bytes | None:
         """
@@ -165,7 +203,14 @@ class CroquiModel(QObject):
             if caminho_disco.exists() and caminho_disco.is_file():
                 try:
                     return cast(bytes, caminho_disco.read_bytes())
-                except Exception:
+                except OSError as exc:
+                    from editor.core.telemetria import reportar_erro
+
+                    reportar_erro(
+                        exc,
+                        etapa="croqui_model_ler_anexo",
+                        mensagem=f"Falha ao ler bytes do anexo '{caminho_padrao}' no disco",
+                    )
                     return None
         return None
 
@@ -415,8 +460,14 @@ class CroquiModel(QObject):
         )
 
         caminho_db_path = Path(caminho_db)
+        mesmo_db = (
+            self._caminho_db_atual is not None
+            and self._caminho_db_atual.resolve() == caminho_db_path.resolve()
+        )
         if self._imagens_em_memoria:
-            for caminho_rel, bytes_img in self._imagens_em_memoria.items():
+            imagens_para_gravar = dict(self._imagens_em_memoria)
+            for caminho_rel, bytes_orig in imagens_para_gravar.items():
+                bytes_img = bytes_orig
                 destino = caminho_db_path / caminho_rel
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 if (
@@ -429,6 +480,33 @@ class CroquiModel(QObject):
 
                     bytes_img = converter_para_webp_disco(bytes_img, qualidade=90)
                 destino.write_bytes(bytes_img)
+                if mesmo_db and self._imagens_em_memoria.get(caminho_rel) is bytes_orig:
+                    self._imagens_em_memoria.pop(caminho_rel, None)
+
+        if self._imagens_removidas:
+            pasta_imagens_resolvida = (caminho_db_path / "imagens").resolve()
+            for caminho_rem in set(self._imagens_removidas):
+                if caminho_rem in self._imagens_em_memoria:
+                    self._imagens_removidas.discard(caminho_rem)
+                    continue
+                alvo_rem = (caminho_db_path / caminho_rem).resolve()
+                try:
+                    alvo_rem.relative_to(pasta_imagens_resolvida)
+                    dentro_de_imagens = alvo_rem != pasta_imagens_resolvida
+                except ValueError:
+                    dentro_de_imagens = False
+                if not dentro_de_imagens:
+                    from editor.core.registro_log import obter_logger
+
+                    obter_logger("croqui_model").warning(
+                        "Ignorando remoção de imagem fora de imagens/: %s",
+                        caminho_rem,
+                    )
+                    self._imagens_removidas.discard(caminho_rem)
+                    continue
+                if alvo_rem.is_file():
+                    alvo_rem.unlink(missing_ok=True)
+                self._imagens_removidas.discard(caminho_rem)
 
         if self._anexos_em_memoria:
             for caminho_rel, bytes_anexo in self._anexos_em_memoria.items():
@@ -552,7 +630,11 @@ class CroquiModel(QObject):
                     d_original = self._obter_dict_json_original(json_original)
                     dados = _reordenar_recursivamente(dados, d_original)
                 except Exception as e:
-                    print(f"Aviso: falha ao decodificar JSON original: {e}")
+                    from editor.core.registro_log import obter_logger
+
+                    obter_logger("croqui_model").warning(
+                        "Falha ao decodificar JSON original do arquivo externo: %s", e
+                    )
 
             if "uid" in dados:
                 uid_val = dados.pop("uid")
@@ -660,8 +742,14 @@ class CroquiModel(QObject):
                 if old_file_path.exists():
                     try:
                         old_file_path.unlink()
-                    except Exception:
-                        pass
+                    except OSError as exc_unlink:
+                        from editor.core.registro_log import obter_logger
+
+                        obter_logger("croqui_model").warning(
+                            "Falha ao remover arquivo antigo '%s': %s",
+                            old_file_path.name,
+                            exc_unlink,
+                        )
 
             nome_para_uid = _garantir_uids_setor(arq_setor.conteudo, arq_setor_ref)
             conteudo_dict = MessageToDict(arq_setor.conteudo, preserving_proto_field_name=True)
@@ -701,8 +789,14 @@ class CroquiModel(QObject):
                 if old_file_path.exists():
                     try:
                         old_file_path.unlink()
-                    except Exception:
-                        pass
+                    except OSError as exc_unlink:
+                        from editor.core.registro_log import obter_logger
+
+                        obter_logger("croqui_model").warning(
+                            "Falha ao remover arquivo antigo '%s': %s",
+                            old_file_path.name,
+                            exc_unlink,
+                        )
 
             for mapa in arq_mapas.conteudo.mapas:
                 for poi in mapa.pontos_de_interesse:
@@ -766,8 +860,14 @@ class CroquiModel(QObject):
                                 if arq_disco.exists():
                                     try:
                                         arq_disco.unlink()
-                                    except Exception:
-                                        pass
+                                    except OSError as exc_cur_unlink:
+                                        from editor.core.registro_log import obter_logger
+
+                                        obter_logger("croqui_model").warning(
+                                            "Falha ao remover arquivo de curadoria '%s': %s",
+                                            arq_disco.name,
+                                            exc_cur_unlink,
+                                        )
                     croqui_msg_copy.ClearField("curadoria_betas")
                     if arq_cur_ref.HasExtension(ArquivoCuradoriaBetas.ext_metadados_arquivo):
                         arq_cur_ref.ClearExtension(ArquivoCuradoriaBetas.ext_metadados_arquivo)
@@ -778,8 +878,14 @@ class CroquiModel(QObject):
                             if old_cur_path.exists():
                                 try:
                                     old_cur_path.unlink()
-                                except Exception:
-                                    pass
+                                except OSError as exc_old_cur:
+                                    from editor.core.registro_log import obter_logger
+
+                                    obter_logger("croqui_model").warning(
+                                        "Falha ao remover curadoria obsoleta '%s': %s",
+                                        old_cur_path.name,
+                                        exc_old_cur,
+                                    )
 
                     conteudo_cur_dict = sanitizar_dicionario_sem_extensoes(
                         MessageToDict(arq_cur.conteudo, preserving_proto_field_name=True)
@@ -1090,8 +1196,14 @@ class CroquiModel(QObject):
                     if old_file_path.exists():
                         try:
                             old_file_path.unlink()
-                        except Exception:
-                            pass
+                        except OSError as exc_md_unlink:
+                            from editor.core.registro_log import obter_logger
+
+                            obter_logger("croqui_model").warning(
+                                "Falha ao remover markdown antigo '%s': %s",
+                                old_file_path.name,
+                                exc_md_unlink,
+                            )
 
                 frontmatter_bloco = (
                     ext_md.dados_json_originais if ext_md and ext_md.dados_json_originais else ""
@@ -1172,7 +1284,11 @@ class CroquiModel(QObject):
                 d_original = self._obter_dict_json_original(ext.dados_json_originais)
                 resultado = _reordenar_recursivamente(resultado, d_original)
             except Exception as e:
-                print(f"Aviso: falha ao decodificar JSON original do root: {e}")
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("croqui_model").warning(
+                    "Falha ao decodificar JSON original do root: %s", e
+                )
 
         resultado = sanitizar_dicionario_sem_extensoes(resultado)
 

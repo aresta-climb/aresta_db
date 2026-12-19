@@ -27,7 +27,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
-    QMessageBox,
     QPushButton,
     QTabWidget,
     QVBoxLayout,
@@ -57,6 +56,7 @@ from editor.views.dialogos.componentes_dialogo_imagem import (
     obter_bytes_imagem_croqui,
     obter_icone_miniatura_imagem,
 )
+from editor.views.dialogos_mensagem import exibir_aviso
 
 
 class DialogoAdicionarMapa(QDialog):
@@ -282,16 +282,30 @@ class DialogoAdicionarMapa(QDialog):
         self.resize(560, 520)
         self._validar_estado()
 
+    def _obter_imagens_removidas(self) -> set[str]:
+        if self.model and hasattr(self.model, "obter_imagens_removidas"):
+            return {str(rel).replace("\\", "/") for rel in self.model.obter_imagens_removidas()}
+        return set()
+
     def _carregar_imagens_existentes(self) -> None:
         self.lista_imagens.clear()
         self._galeria_carregada = True
         nomes_adicionados: set[str] = set()
         extensoes = {".webp", ".png", ".jpg", ".jpeg", ".bmp"}
         pasta_imagens = (self.db_dir / "imagens") if self.db_dir else None
+        imagens_removidas = self._obter_imagens_removidas()
+        imagens_ram = (
+            {str(k).replace("\\", "/") for k in self.model.obter_imagens_em_memoria().keys()}
+            if (self.model and hasattr(self.model, "obter_imagens_em_memoria"))
+            else set()
+        )
 
         if pasta_imagens and pasta_imagens.exists():
             for arquivo in sorted(pasta_imagens.iterdir()):
                 if arquivo.is_file() and arquivo.suffix.lower() in extensoes:
+                    chave_rel = f"imagens/{arquivo.name}"
+                    if chave_rel in imagens_removidas and chave_rel not in imagens_ram:
+                        continue
                     icone = obter_icone_miniatura_imagem(
                         arquivo.name, pasta_imagens=pasta_imagens, model=self.model
                     )
@@ -378,14 +392,27 @@ class DialogoAdicionarMapa(QDialog):
     def carregar_imagem_arquivo(self, caminho_arquivo: str) -> None:
         caminho = Path(caminho_arquivo)
         if not caminho.exists() or not caminho.is_file():
-            QMessageBox.warning(self, "Erro", "Arquivo não encontrado.")
+            exibir_aviso(
+                self,
+                "Erro",
+                "Arquivo não encontrado.",
+                etapa="editor.adicionar_mapa.arquivo_inexistente",
+                categoria_externa="arquivo_externo",
+            )
             return
 
         try:
             bytes_originais = caminho.read_bytes()
             self.carregar_imagem_bytes(bytes_originais, nome_sugerido_origem=caminho.name)
         except Exception as e:
-            QMessageBox.warning(self, "Erro", f"Falha ao ler arquivo: {e}")
+            exibir_aviso(
+                self,
+                "Erro",
+                f"Falha ao ler arquivo: {e}",
+                etapa="editor.adicionar_mapa.ler_arquivo",
+                categoria_externa="arquivo_externo",
+                erro=e,
+            )
 
     def carregar_imagem_bytes(
         self, bytes_originais: bytes, nome_sugerido_origem: str | None = None
@@ -397,14 +424,22 @@ class DialogoAdicionarMapa(QDialog):
                 len(bytes_originais) > 12 and b"ftyp" in bytes_originais[4:12]
             )
             if eh_heic and not garantir_suporte_heif():
-                QMessageBox.warning(
+                exibir_aviso(
                     self,
                     "Erro",
                     "O suporte a imagens HEIC/HEIF requer a biblioteca 'pillow-heif'.\n"
                     "Reinicie o editor ou instale via 'pip install pillow-heif'.",
+                    etapa="editor.adicionar_mapa.heic_indisponivel",
+                    categoria_externa="dependencia_opcional",
                 )
                 return
-            QMessageBox.warning(self, "Erro", "Formato de imagem inválido ou não suportado.")
+            exibir_aviso(
+                self,
+                "Erro",
+                "Formato de imagem inválido ou não suportado.",
+                etapa="editor.adicionar_mapa.formato_invalido",
+                categoria_externa="arquivo_externo",
+            )
             return
 
         self.bytes_originais_carregados = bytes_originais
@@ -604,10 +639,10 @@ class DialogoAdicionarMapa(QDialog):
                 self.btn_ok.setEnabled(False)
                 return
 
-        # 3. Verifica se o nome já existe no disco
+        # 3. Verifica se o nome já existe no disco (ignorando imagens marcadas como removidas)
         if not eh_mesmo_permitido and self.db_dir:
             caminho_abs = self.db_dir / caminho_rel
-            if caminho_abs.exists():
+            if caminho_abs.exists() and caminho_padrao not in self._obter_imagens_removidas():
                 self.rotulo_aviso.setText(
                     f"⚠ O arquivo '{caminho_abs.name}' já existe na pasta imagens/. Escolha outro nome."
                 )
@@ -620,7 +655,12 @@ class DialogoAdicionarMapa(QDialog):
 
     def accept(self) -> None:
         if not self.obter_bytes_imagem_processada():
-            QMessageBox.warning(self, "Aviso", "Por favor, selecione uma imagem.")
+            exibir_aviso(
+                self,
+                "Aviso",
+                "Por favor, selecione uma imagem.",
+                etapa="editor.adicionar_mapa.validacao",
+            )
             return
 
         self._validar_estado()

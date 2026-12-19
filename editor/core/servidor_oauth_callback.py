@@ -200,8 +200,12 @@ class ServidorCallbackOAuth(QObject):
             try:
                 self._servidor_http.shutdown()
                 self._servidor_http.server_close()
-            except Exception:
-                pass
+            except OSError as exc:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("oauth_callback").warning(
+                    "Falha ao encerrar servidor OAuth local: %s", exc
+                )
             self._servidor_http = None
 
         if self._thread and self._thread.is_alive():

@@ -108,6 +108,11 @@ def test_botao_copiar_detalhes_clicado(qtbot: Any) -> None:
 
 
 def test_exibir_dialogo_erro_salvamento_chama_exec(monkeypatch: Any) -> None:
+    import os
+
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+
     chamou_exec = False
 
     def fake_exec(self: Any) -> int:
@@ -117,6 +122,24 @@ def test_exibir_dialogo_erro_salvamento_chama_exec(monkeypatch: Any) -> None:
 
     monkeypatch.setattr(QMessageBox, "exec", fake_exec)
 
-    res = exibir_dialogo_erro_salvamento(None, "Erro teste")
-    assert chamou_exec is True
-    assert res == 1
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+    try:
+        res = exibir_dialogo_erro_salvamento(
+            None,
+            RuntimeError("Erro sincrono no save"),
+            traceback_detalhado="Traceback...",
+            reportar_telemetria=True,
+        )
+        assert chamou_exec is True
+        assert res == 1
+        assert len(transporte.eventos) == 1
+        assert transporte.eventos[0]["tags"]["etapa_falha"] == "salvamento_croqui"
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
