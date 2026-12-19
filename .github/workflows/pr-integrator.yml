@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
 name: Integrador de Pull Requests
 
 on:
@@ -8,10 +11,11 @@ on:
 
 jobs:
   integrate:
-    # Só roda se for um review 'approved' OU se for um comentário '/approve' (apenas de administradores/colaboradores)
+    # Filtro inicial: review 'approved' ou comentário contendo '/approve' / '/aprovar' em PR.
+    # A verificação estrita (linha própria + permissão real admin/write via API) roda com código confiável da main.
     if: >-
       (github.event_name == 'pull_request_review' && github.event.review.state == 'approved') ||
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '/approve') && contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, '/approve') || contains(github.event.comment.body, '/aprovar')))
     runs-on: ubuntu-latest
     steps:
       - name: Gerar Token do GitHub App
@@ -21,7 +25,33 @@ jobs:
           client-id: ${{ secrets.BOT_CLIENT_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
 
+      - name: Checkout Confiável do Validador (main)
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: .integrador-confiavel
+          sparse-checkout: serving
+          persist-credentials: false
+
+      - name: Validar Permissão Real e Comando em Linha Própria
+        id: gatilho
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          EVENTO: ${{ github.event_name }}
+          AUTOR_GATILHO: ${{ github.event.comment.user.login || github.event.review.user.login }}
+          CORPO_COMENTARIO: ${{ github.event.comment.body }}
+          REPO: ${{ github.repository }}
+        run: |
+          PYTHONPATH=.integrador-confiavel python3 .integrador-confiavel/serving/integrador_pr_lib.py validar-gatilho \
+            --evento "$EVENTO" \
+            --autor "$AUTOR_GATILHO" \
+            --corpo "$CORPO_COMENTARIO" \
+            --repo "$REPO" \
+            --github-output "$GITHUB_OUTPUT"
+          rm -rf .integrador-confiavel
+
       - name: Obter Informações do PR
+        if: steps.gatilho.outputs.autorizado == 'true'
         id: pr-info
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -34,6 +64,7 @@ jobs:
           echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
 
       - name: Checkout do Repositório
+        if: steps.gatilho.outputs.autorizado == 'true'
         uses: actions/checkout@v7
         with:
           token: ${{ steps.app-token.outputs.token }}
@@ -42,6 +73,7 @@ jobs:
           ref: ${{ steps.pr-info.outputs.branch }}
 
       - name: Configurar uv e Python
+        if: steps.gatilho.outputs.autorizado == 'true'
         uses: astral-sh/setup-uv@v10.0.1
         with:
           version: "latest"
@@ -50,6 +82,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Aguardar e Validar Checagens do Pull Request
+        if: steps.gatilho.outputs.autorizado == 'true'
         id: validacao_checks
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -60,16 +93,18 @@ jobs:
             --github-output "$GITHUB_OUTPUT"
 
       - name: Erro Interno no Script de Validação
-        if: always() && steps.validacao_checks.outputs.codigo_saida != '' && steps.validacao_checks.outputs.codigo_saida != '0' && steps.validacao_checks.outputs.codigo_saida != '1'
+        if: always() && steps.gatilho.outputs.autorizado == 'true' && steps.validacao_checks.outputs.codigo_saida != '' && steps.validacao_checks.outputs.codigo_saida != '0' && steps.validacao_checks.outputs.codigo_saida != '1'
         run: |
           echo "🚨 ERRO INTERNO NO INTEGRADOR DE PR (exit code ${{ steps.validacao_checks.outputs.codigo_saida }})"
           exit 2
 
       - name: Instalar Dependências
+        if: steps.gatilho.outputs.autorizado == 'true'
         run: |
           uv sync --frozen --only-group deploy
 
       - name: Obter Arquivos Alterados
+        if: steps.gatilho.outputs.autorizado == 'true'
         id: changed-files
         uses: tj-actions/changed-files@v47
         with:
@@ -80,6 +115,7 @@ jobs:
           base_sha: origin/${{ steps.pr-info.outputs.base_branch }}
 
       - name: Sincronizar Branch com a Branch Base
+        if: steps.gatilho.outputs.autorizado == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
@@ -90,11 +126,12 @@ jobs:
           git submodule update --init --recursive
 
       - name: Executar Deploy Generated
-        if: steps.changed-files.outputs.any_changed == 'true'
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.changed-files.outputs.any_changed == 'true'
         run: |
           PYTHONPATH=. uv run scripts/deploy_generated.py --target ${{ steps.changed-files.outputs.all_changed_files }}
 
       - name: Commitar e Enviar Alterações
+        if: steps.gatilho.outputs.autorizado == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
@@ -103,6 +140,7 @@ jobs:
             --repo "${{ github.repository }}"
 
       - name: Aguardar e Verificar Check do DCO
+        if: steps.gatilho.outputs.autorizado == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
@@ -111,6 +149,7 @@ jobs:
             --repo "${{ github.repository }}"
 
       - name: Realizar Merge do PR
+        if: steps.gatilho.outputs.autorizado == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |

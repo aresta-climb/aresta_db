@@ -71,3 +71,15 @@ def test_id_bot_estados_merge_e_execucao_merge() -> None:
     assert fake.realizar_merge_pr(78) is True
     assert fake.realizar_merge_pr(78) is True
     assert fake.merges_solicitados == [78, 78, 78, 78]
+
+
+def test_permissao_usuario_fake_retorna_nivel_e_simula_erro() -> None:
+    """Garante que o Fake armazena permissões de usuários e propaga erro simulado."""
+    fake = ClienteGhIntegradorFake()
+    assert fake.obter_permissao_usuario("visitante") == "none"
+    fake.registrar_permissao("RenatoUtsch", "admin")
+    assert fake.obter_permissao_usuario("renatoutsch") == "admin"
+
+    fake_erro = ClienteGhIntegradorFake(erro_simulado="Erro de API")
+    with pytest.raises(ErroClienteGhIntegrador, match="Erro de API"):
+        fake_erro.obter_permissao_usuario("RenatoUtsch")

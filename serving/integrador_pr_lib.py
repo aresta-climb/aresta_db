@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -26,6 +27,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
+
+_PADRAO_COMANDO_APROVACAO = re.compile(r"^\s*/(approve|aprovar)\s*$", re.IGNORECASE)
 
 _RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent
 if str(_RAIZ_REPOSITORIO) not in sys.path:  # pragma: no cover
@@ -70,6 +73,8 @@ class InterfaceClienteGhIntegrador(Protocol):
     def listar_checks_pr(self, numero_pr: int) -> list[CheckPullRequest]: ...
 
     def obter_id_usuario_bot(self, nome_bot: str) -> str: ...
+
+    def obter_permissao_usuario(self, usuario: str) -> str: ...
 
     def obter_estado_merge_pr(self, numero_pr: int) -> EstadoMergePullRequest: ...
 
@@ -152,6 +157,20 @@ class ClienteGhIntegrador:
             return ""
         return res.stdout.strip()
 
+    def obter_permissao_usuario(self, usuario: str) -> str:
+        """Consulta a permissão efetiva (`admin`, `write`, `read`, `none`) na API REST."""
+        res = self._executor(
+            ["gh", "api", f"repos/{self._repositorio}/collaborators/{usuario}/permission"]
+        )
+        if res.returncode != 0:
+            if "404" in res.stderr:
+                return "none"
+            raise ErroClienteGhIntegrador(
+                f"Falha ao consultar permissão de @{usuario}: {res.stderr.strip()}"
+            )
+        dados = json.loads(res.stdout)
+        return str(dados.get("permission", "none"))
+
     def obter_estado_merge_pr(self, numero_pr: int) -> EstadoMergePullRequest:
         """Consulta `mergeable` e `mergeStateStatus` da Pull Request."""
         res = self._executor(
@@ -195,6 +214,40 @@ def _registrar_github_output(caminho: Path | None, chave: str, valor: str) -> No
     if caminho is not None:
         with open(caminho, "a", encoding="utf-8") as arq:
             arq.write(f"{chave}={valor}\n")
+
+
+def comando_aprovacao_em_linha_propria(corpo_comentario: str) -> bool:
+    """Retorna True somente se alguma linha isolada contiver `/approve` ou `/aprovar`."""
+    return any(_PADRAO_COMANDO_APROVACAO.match(linha) for linha in corpo_comentario.splitlines())
+
+
+def validar_gatilho_integracao(
+    *,
+    evento: str,
+    autor: str,
+    corpo_comentario: str,
+    cliente_gh: InterfaceClienteGhIntegrador,
+    caminho_github_output: Path | None = None,
+) -> bool:
+    """
+    Valida se o evento (`issue_comment` ou `pull_request_review`) deve acionar a integração:
+    exige comando `/approve` ou `/aprovar` em linha própria (para comentários) e permissão
+    efetiva de escrita (`admin` ou `write`) na API do GitHub.
+    """
+    if evento == "issue_comment" and not comando_aprovacao_em_linha_propria(corpo_comentario):
+        print("Comentário ignorado: não contém `/approve` ou `/aprovar` em linha própria.")
+        _registrar_github_output(caminho_github_output, "autorizado", "false")
+        return False
+
+    permissao = cliente_gh.obter_permissao_usuario(autor)
+    if permissao.strip().lower() not in {"admin", "write"}:
+        print(f"Gatilho recusado: @{autor} possui permissão '{permissao}' (exigido admin/write).")
+        _registrar_github_output(caminho_github_output, "autorizado", "false")
+        return False
+
+    print(f"Gatilho autorizado para @{autor} (permissão='{permissao}', evento='{evento}').")
+    _registrar_github_output(caminho_github_output, "autorizado", "true")
+    return True
 
 
 def obter_informacoes_pr(
@@ -546,6 +599,13 @@ def executar_cli(
     parser = argparse.ArgumentParser(description="Integrador automatizado de Pull Requests Aresta.")
     subparsers = parser.add_subparsers(dest="subcomando", required=True)
 
+    p_gatilho = subparsers.add_parser("validar-gatilho")
+    p_gatilho.add_argument("--evento", required=True)
+    p_gatilho.add_argument("--autor", required=True)
+    p_gatilho.add_argument("--corpo", default="")
+    p_gatilho.add_argument("--repo", type=str, required=True)
+    p_gatilho.add_argument("--github-output", type=str, default=None)
+
     p_info = subparsers.add_parser("obter-info")
     p_info.add_argument("--pr", type=int, required=True)
     p_info.add_argument("--repo", type=str, required=True)
@@ -578,6 +638,17 @@ def executar_cli(
     args = parser.parse_args(argv)
     gh_inst = cliente_gh or ClienteGhIntegrador(repositorio=args.repo)  # pragma: no cover
     repo_dir = diretorio_repo or _RAIZ_REPOSITORIO
+
+    if args.subcomando == "validar-gatilho":
+        caminho_out = Path(args.github_output) if args.github_output else None
+        validar_gatilho_integracao(
+            evento=args.evento,
+            autor=args.autor,
+            corpo_comentario=args.corpo,
+            cliente_gh=gh_inst,
+            caminho_github_output=caminho_out,
+        )
+        return 0
 
     if args.subcomando == "obter-info":
         caminho_out = Path(args.github_output) if args.github_output else None
