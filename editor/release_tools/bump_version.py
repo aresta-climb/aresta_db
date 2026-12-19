@@ -23,11 +23,19 @@ def validar_semver(versao: str) -> None:
 
 
 def compare_semver(v1: str, v2: str) -> int:
+    """Compara duas versões SemVer ou PEP 440 (ex.: ``0.6.10.dev0``, ``0.6.10rc1``)."""
+
     def parse(v: str) -> tuple[int, int, int, str | None] | None:
-        m = re.match(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([a-zA-Z0-9.-]+))?", v)
+        m = re.match(
+            r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+            r"(?:(?:-|\.)([a-zA-Z0-9.-]+)|((?:a|b|rc|dev)\d+))?"
+            r"(?:\+[0-9a-zA-Z.-]+)?$",
+            v,
+        )
         if not m:
             return None
-        return int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4)
+        pre = m.group(4) or m.group(5)
+        return int(m.group(1)), int(m.group(2)), int(m.group(3)), pre
 
     p1 = parse(v1)
     p2 = parse(v2)

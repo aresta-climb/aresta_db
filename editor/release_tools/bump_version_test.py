@@ -396,3 +396,66 @@ def test_main_cli_com_flag_descricao(tmp_path: Path) -> None:
     assert codigo == 0
     assert 'VERSION = "1.2.0"' in arquivo_version.read_text(encoding="utf-8")
     assert "<p>Melhorias no traçado de vias.</p>" in arquivo_metainfo.read_text(encoding="utf-8")
+
+
+def test_bump_version_lockfile_promove_pep440_dev0_para_versao_final(tmp_path: Path) -> None:
+    """Deve permitir promover versão PEP 440 '0.6.10.dev0' do uv.lock para '0.6.10'."""
+    arquivo_lock = tmp_path / "uv.lock"
+    arquivo_lock.write_text(
+        '[[package]]\nname = "aresta-db"\nversion = "0.6.10.dev0"\nsource = { virtual = "." }\n',
+        encoding="utf-8",
+    )
+
+    bump_version_lockfile(arquivo_lock, "0.6.10")
+
+    assert 'version = "0.6.10"' in arquivo_lock.read_text(encoding="utf-8")
+
+
+def test_bump_version_lockfile_promove_pep440_rc_para_versao_final(tmp_path: Path) -> None:
+    """Deve permitir promover pré-lançamento PEP 440 '0.6.10rc1' para '0.6.10'."""
+    arquivo_lock = tmp_path / "uv.lock"
+    arquivo_lock.write_text(
+        '[[package]]\nname = "aresta-db"\nversion = "0.6.10rc1"\nsource = { virtual = "." }\n',
+        encoding="utf-8",
+    )
+
+    bump_version_lockfile(arquivo_lock, "0.6.10")
+
+    assert 'version = "0.6.10"' in arquivo_lock.read_text(encoding="utf-8")
+
+
+def test_bump_version_lockfile_rejeita_rebaixamento_de_final_para_dev(tmp_path: Path) -> None:
+    """Não deve permitir rebaixar versão estável '0.6.10' para '0.6.10-dev'."""
+    arquivo_lock = tmp_path / "uv.lock"
+    arquivo_lock.write_text(
+        '[[package]]\nname = "aresta-db"\nversion = "0.6.10"\nsource = { virtual = "." }\n',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(SemVerError):
+        bump_version_lockfile(arquivo_lock, "0.6.10-dev")
+
+
+def test_sincronizar_versoes_com_uv_lock_pep440_dev0(tmp_path: Path) -> None:
+    """Sincroniza version.py (-dev), pyproject.toml (-dev) e uv.lock (.dev0) para a release oficial."""
+    pasta_core = tmp_path / "editor" / "core"
+    pasta_core.mkdir(parents=True)
+    arquivo_version = pasta_core / "version.py"
+    arquivo_pyproject = tmp_path / "pyproject.toml"
+    arquivo_uv_lock = tmp_path / "uv.lock"
+
+    arquivo_version.write_text('VERSION: str = "0.6.10-dev"\n', encoding="utf-8")
+    arquivo_pyproject.write_text(
+        '[project]\nname = "aresta-db"\nversion = "0.6.10-dev"\n', encoding="utf-8"
+    )
+    arquivo_uv_lock.write_text(
+        '[[package]]\nname = "aresta-db"\nversion = "0.6.10.dev0"\nsource = { virtual = "." }\n',
+        encoding="utf-8",
+    )
+
+    atualizados = sincronizar_versoes("0.6.10", raiz=tmp_path)
+
+    assert len(atualizados) == 3
+    assert 'VERSION: str = "0.6.10"' in arquivo_version.read_text(encoding="utf-8")
+    assert 'version = "0.6.10"' in arquivo_pyproject.read_text(encoding="utf-8")
+    assert 'version = "0.6.10"' in arquivo_uv_lock.read_text(encoding="utf-8")
