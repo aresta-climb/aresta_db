@@ -901,7 +901,10 @@ def auditar_uids_database(
     paginas_dict = croqui_data.get("paginas")
     if isinstance(paginas_dict, dict):
         for secao_nome in ("regras", "explorar", "comunidade"):
-            for pagina in paginas_dict.get(secao_nome) or []:
+            secao_dict = paginas_dict.get(secao_nome)
+            if not isinstance(secao_dict, dict):
+                continue
+            for pagina in secao_dict.get("subpaginas") or []:
                 if isinstance(pagina, dict):
                     p_uid = pagina.get("uid")
                     if not validar_uid(p_uid):
@@ -1184,9 +1187,12 @@ def corrigir_database(
 
     paginas_dict = croqui_data.get("paginas")
     if isinstance(paginas_dict, dict):
-        _corrigir_markdown_arquivo(paginas_dict.get("capa"))
         for secao_nome in ("regras", "explorar", "comunidade"):
-            for pagina in paginas_dict.get(secao_nome) or []:
+            secao_dict = paginas_dict.get(secao_nome)
+            if not isinstance(secao_dict, dict):
+                continue
+            _corrigir_markdown_arquivo(secao_dict.get("conteudo"))
+            for pagina in secao_dict.get("subpaginas") or []:
                 if isinstance(pagina, dict):
                     _corrigir_markdown_arquivo(pagina.get("conteudo"))
 
@@ -2213,7 +2219,7 @@ def precompilar_linhas_mapas_recursivo(obj: Any) -> None:
 def sintetizar_retrocompatibilidade_paginas_v4(croqui_data: dict[str, Any]) -> None:
     """
     Sintetiza no último instante da compilação o campo legado `botoes` a partir de
-    `Croqui.paginas` (`capa`, `regras`, `explorar`, `comunidade`), preservando
+    `Croqui.paginas` (`regras`, `explorar`, `comunidade`), preservando
     compatibilidade binária `v4` para clientes móveis anteriores e paridade 1:1 entre
     `compilado.binarypb` e `compilado.yaml`.
     """
@@ -2223,17 +2229,25 @@ def sintetizar_retrocompatibilidade_paginas_v4(croqui_data: dict[str, Any]) -> N
         return
 
     botoes_sintetizados: list[dict[str, Any]] = []
-    capa = paginas.get("capa")
-    if isinstance(capa, dict) and (capa.get("conteudo") or capa.get("caminho")):
-        botoes_sintetizados.append(
-            {
-                "texto": "Capa",
-                "destino": {"secao_textual": copy.deepcopy(capa)},
-            }
-        )
 
-    for secao_nome in ("regras", "explorar", "comunidade"):
-        for pagina in paginas.get(secao_nome) or []:
+    def _adicionar_conteudo_base(secao_dict: Any, rotulo: str) -> None:
+        if not isinstance(secao_dict, dict):
+            return
+        conteudo_base = secao_dict.get("conteudo")
+        if isinstance(conteudo_base, dict) and (
+            conteudo_base.get("conteudo") or conteudo_base.get("caminho")
+        ):
+            botoes_sintetizados.append(
+                {
+                    "texto": rotulo,
+                    "destino": {"secao_textual": copy.deepcopy(conteudo_base)},
+                }
+            )
+
+    def _adicionar_subpaginas(secao_dict: Any) -> None:
+        if not isinstance(secao_dict, dict):
+            return
+        for pagina in secao_dict.get("subpaginas") or []:
             if not isinstance(pagina, dict):
                 continue
             btn: dict[str, Any] = {
@@ -2246,6 +2260,13 @@ def sintetizar_retrocompatibilidade_paginas_v4(croqui_data: dict[str, Any]) -> N
             if isinstance(conteudo, dict) and conteudo:
                 btn["destino"] = {"secao_textual": copy.deepcopy(conteudo)}
             botoes_sintetizados.append(btn)
+
+    _adicionar_conteudo_base(paginas.get("explorar"), "Capa")
+    _adicionar_conteudo_base(paginas.get("regras"), "Regras")
+    _adicionar_subpaginas(paginas.get("regras"))
+    _adicionar_subpaginas(paginas.get("explorar"))
+    _adicionar_conteudo_base(paginas.get("comunidade"), "Comunidade")
+    _adicionar_subpaginas(paginas.get("comunidade"))
 
     if botoes_sintetizados:
         croqui_data["botoes"] = botoes_sintetizados
@@ -2323,12 +2344,16 @@ def compilar_croqui(
     paginas_raw = croqui_data.get("paginas")
     if isinstance(paginas_raw, dict):
         paginas_processadas: dict[str, Any] = {}
-        if "capa" in paginas_raw:
-            paginas_processadas["capa"] = _expandir_arquivo_markdown(paginas_raw["capa"])
         for secao_nome in ("regras", "explorar", "comunidade"):
-            if secao_nome in paginas_raw:
+            secao_raw = paginas_raw.get(secao_nome)
+            if not isinstance(secao_raw, dict):
+                continue
+            secao_processada: dict[str, Any] = {}
+            if "conteudo" in secao_raw:
+                secao_processada["conteudo"] = _expandir_arquivo_markdown(secao_raw["conteudo"])
+            if "subpaginas" in secao_raw:
                 itens_processados: list[Any] = []
-                for pagina in paginas_raw.get(secao_nome) or []:
+                for pagina in secao_raw.get("subpaginas") or []:
                     if isinstance(pagina, dict):
                         nova_pagina = dict(pagina)
                         if "conteudo" in nova_pagina:
@@ -2338,7 +2363,9 @@ def compilar_croqui(
                         itens_processados.append(nova_pagina)
                     else:
                         itens_processados.append(pagina)
-                paginas_processadas[secao_nome] = itens_processados
+                secao_processada["subpaginas"] = itens_processados
+            if secao_processada:
+                paginas_processadas[secao_nome] = secao_processada
         croqui_data["paginas"] = paginas_processadas
 
     # 2. Expande setores ou grupos na raiz do croqui

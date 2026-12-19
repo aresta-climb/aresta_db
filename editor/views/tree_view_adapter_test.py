@@ -8,11 +8,12 @@ from editor.views.tree_view_adapter import ProtobufTreeViewAdapter
 
 
 def _obter_expando(model, parent_index, nome_expando):
-    """Auxiliar para localizar um nó expando pelo nome exibido."""
+    """Auxiliar para localizar um nó filho pelo nome exibido (exato ou com contador '(N)')."""
     total = model.rowCount(parent_index)
     for r in range(total):
         idx = model.index(r, 0, parent_index)
-        if model.data(idx, Qt.ItemDataRole.DisplayRole) == nome_expando:
+        texto = model.data(idx, Qt.ItemDataRole.DisplayRole) or ""
+        if texto == nome_expando or texto.startswith(f"{nome_expando} ("):
             return idx
     return QModelIndex()
 
@@ -25,8 +26,8 @@ def test_protobuf_tree_model_empty():
     assert model.rowCount(root_index) == 1
     croqui_index = model.index(0, 0, root_index)
 
-    # Mesmo com coleções vazias, o nó Croqui deve conter "Páginas do Croqui" e "Setores ou grupos"
-    assert model.rowCount(croqui_index) == 2
+    # PaginasCroqui é TRANSPARENTE: promove Regras, Explorar e Comunidade diretamente sob Croqui antes de Setores ou grupos
+    assert model.rowCount(croqui_index) == 4
 
     nomes_filhos = [
         model.data(model.index(r, 0, croqui_index), Qt.ItemDataRole.DisplayRole)
@@ -34,16 +35,18 @@ def test_protobuf_tree_model_empty():
     ]
     assert "Picos" not in nomes_filhos
     assert "Botões" not in nomes_filhos
-    assert "Páginas do Croqui" in nomes_filhos
-    assert "Setores ou grupos" in nomes_filhos
+    assert "Páginas do Croqui" not in nomes_filhos
+    assert nomes_filhos == ["Regras", "Explorar", "Comunidade", "Setores ou grupos (0)"]
 
-    # Sob "Páginas do Croqui" devem existir os 3 expandos: Regras, Explorar e Comunidade
-    paginas_idx = _obter_expando(model, croqui_index, "Páginas do Croqui")
-    assert paginas_idx.isValid()
-    assert [
-        model.data(model.index(r, 0, paginas_idx), Qt.ItemDataRole.DisplayRole)
-        for r in range(model.rowCount(paginas_idx))
-    ] == ["Regras", "Explorar", "Comunidade"]
+    # Cada SecaoPaginas exibe "+ Adicionar Página" diretamente (sem expando intermediário "Subpáginas")
+    for nome_sec in ("Regras", "Explorar", "Comunidade"):
+        sec_idx = _obter_expando(model, croqui_index, nome_sec)
+        assert sec_idx.isValid()
+        assert sec_idx.internalPointer().is_expando is False
+        assert model.rowCount(sec_idx) == 1
+        no_add_pag = model.index(0, 0, sec_idx)
+        assert no_add_pag.internalPointer().eh_no_adicao is True
+        assert model.data(no_add_pag, Qt.ItemDataRole.DisplayRole) == "+ Adicionar Página"
 
     # O expando Setores ou grupos vazio deve conter exatamente 1 nó virtual de adição
     expando_sg_idx = _obter_expando(model, croqui_index, "Setores ou grupos")
@@ -90,7 +93,7 @@ def test_protobuf_tree_model_root_categories():
     sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor Grande"
 
-    pagina = croqui.paginas.explorar.add()
+    pagina = croqui.paginas.explorar.subpaginas.add()
     pagina.titulo = "Como chegar"
     pagina.conteudo.caminho = "como_chegar.md"
 
@@ -101,14 +104,16 @@ def test_protobuf_tree_model_root_categories():
     assert model.rowCount(root_index) == 1
     croqui_index = model.index(0, 0, root_index)
 
-    # O nó Croqui deve conter 2 filhos: "Páginas do Croqui" e "Setores ou grupos"
-    assert model.rowCount(croqui_index) == 2
+    # O nó Croqui deve conter 4 filhos: Regras, Explorar (1), Comunidade, Setores ou grupos (1)
+    assert model.rowCount(croqui_index) == 4
 
-    no_paginas = _obter_expando(model, croqui_index, "Páginas do Croqui")
+    no_explorar = _obter_expando(model, croqui_index, "Explorar")
     expando_sg = _obter_expando(model, croqui_index, "Setores ou grupos")
 
-    assert no_paginas.isValid()
+    assert no_explorar.isValid()
+    assert model.data(no_explorar, Qt.ItemDataRole.DisplayRole) == "Explorar (1)"
     assert expando_sg.isValid()
+    assert model.data(expando_sg, Qt.ItemDataRole.DisplayRole) == "Setores ou grupos (1)"
 
     # Sob o expando setores_ou_grupos deve ter "Setor Grande" + o nó virtual de adição
     assert model.rowCount(expando_sg) == 2
@@ -118,11 +123,9 @@ def test_protobuf_tree_model_root_categories():
     no_virtual_sg = model.index(1, 0, expando_sg)
     assert no_virtual_sg.internalPointer().eh_no_adicao is True
 
-    # Sob Páginas do Croqui -> Explorar deve ter a página "Como chegar" + nó virtual
-    expando_explorar = _obter_expando(model, no_paginas, "Explorar")
-    assert expando_explorar.isValid()
-    assert model.rowCount(expando_explorar) == 2
-    pagina_node = model.index(0, 0, expando_explorar)
+    # Sob Explorar deve ter diretamente a página "Como chegar" + nó virtual (sem expando "Subpáginas")
+    assert model.rowCount(no_explorar) == 2
+    pagina_node = model.index(0, 0, no_explorar)
     assert model.data(pagina_node, Qt.ItemDataRole.DisplayRole) == "Como chegar"
     # ArquivoMarkdown é editado inline: PaginaTexto não deve gerar nó filho redundante
     assert model.rowCount(pagina_node) == 0
@@ -170,10 +173,10 @@ def test_protobuf_tree_model_escalada_oneof():
     sg_exp = _obter_expando(model, croqui_index, "Setores ou grupos")
     setor_node = model.index(0, 0, sg_exp)
 
-    # Sob o setor, deve ter o expando "Escaladas"
+    # Sob o setor, deve ter o expando "Escaladas (1)"
     assert model.rowCount(setor_node) == 1
     escaladas_exp = model.index(0, 0, setor_node)
-    assert model.data(escaladas_exp, Qt.ItemDataRole.DisplayRole) == "Escaladas"
+    assert model.data(escaladas_exp, Qt.ItemDataRole.DisplayRole) == "Escaladas (1)"
 
     # Sob o expando "Escaladas", deve ter a Escalada + o nó virtual
     assert model.rowCount(escaladas_exp) == 2
@@ -215,29 +218,28 @@ def test_protobuf_tree_model_arquivo_markdown_titulo():
     croqui = Croqui()
 
     # 1. Com conteudo contendo H1
-    pag1 = croqui.paginas.explorar.add()
+    pag1 = croqui.paginas.explorar.subpaginas.add()
     pag1.titulo = "Título Bacana"
     pag1.conteudo.conteudo = "# Título Bacana\nEste é o corpo do texto"
 
     # 2. Com conteudo sem H1
-    pag2 = croqui.paginas.explorar.add()
+    pag2 = croqui.paginas.explorar.subpaginas.add()
     pag2.titulo = "Conteúdo Markdown"
     pag2.conteudo.conteudo = "Este é um texto sem título H1"
 
     # 3. Com caminho
-    pag3 = croqui.paginas.explorar.add()
+    pag3 = croqui.paginas.explorar.subpaginas.add()
     pag3.titulo = "Recomendacoes e regras"
     pag3.conteudo.caminho = "recomendacoes_e_regras.md"
 
     model = ProtobufTreeViewAdapter(croqui)
     root_index = QModelIndex()
     croqui_index = model.index(0, 0, root_index)
-    paginas_idx = _obter_expando(model, croqui_index, "Páginas do Croqui")
-    expando_md = _obter_expando(model, paginas_idx, "Explorar")
+    secao_explorar = _obter_expando(model, croqui_index, "Explorar")
 
-    node_1 = model.index(0, 0, expando_md)
-    node_2 = model.index(1, 0, expando_md)
-    node_3 = model.index(2, 0, expando_md)
+    node_1 = model.index(0, 0, secao_explorar)
+    node_2 = model.index(1, 0, secao_explorar)
+    node_3 = model.index(2, 0, secao_explorar)
 
     assert model.data(node_1, Qt.ItemDataRole.DisplayRole) == "Título Bacana"
     assert model.data(node_2, Qt.ItemDataRole.DisplayRole) == "Conteúdo Markdown"
@@ -282,18 +284,17 @@ def test_protobuf_tree_model_oneof_invisible():
 def test_no_virtual_nome_usa_espacos_em_vez_de_camel_case():
     """O nome do no virtual de adicao deve usar o rótulo amigável da mensagem."""
     croqui = Croqui()
-    pag = croqui.paginas.explorar.add()
+    pag = croqui.paginas.explorar.subpaginas.add()
     pag.titulo = "Introdução"
     pag.conteudo.caminho = "intro.md"
 
     model = ProtobufTreeViewAdapter(croqui)
     root_index = QModelIndex()
     croqui_index = model.index(0, 0, root_index)
-    paginas_idx = _obter_expando(model, croqui_index, "Páginas do Croqui")
-    expando_md = _obter_expando(model, paginas_idx, "Explorar")
+    secao_explorar = _obter_expando(model, croqui_index, "Explorar")
 
-    total_filhos = model.rowCount(expando_md)
-    no_virtual_idx = model.index(total_filhos - 1, 0, expando_md)
+    total_filhos = model.rowCount(secao_explorar)
+    no_virtual_idx = model.index(total_filhos - 1, 0, secao_explorar)
     no_virtual = no_virtual_idx.internalPointer()
     assert no_virtual.eh_no_adicao is True
 
@@ -367,16 +368,16 @@ def test_oneof_conteudo_arquivo_markdown_retorna_wrapper():
 
 def test_protobuf_tree_model_reactive_updates():
     croqui = Croqui()
-    pagina = croqui.paginas.explorar.add(titulo="Página A")
+    pagina = croqui.paginas.explorar.subpaginas.add(titulo="Página A")
 
     model = ProtobufTreeViewAdapter(croqui)
     root_idx = QModelIndex()
     croqui_idx = model.index(0, 0, root_idx)
-    paginas_idx = _obter_expando(model, croqui_idx, "Páginas do Croqui")
-    explorar_exp_idx = _obter_expando(model, paginas_idx, "Explorar")
+    explorar_idx = _obter_expando(model, croqui_idx, "Explorar")
 
     # Garante que os filhos de explorar estão populados na árvore
-    model.rowCount(explorar_exp_idx)
+    model.rowCount(explorar_idx)
+    assert model.data(explorar_idx) == "Explorar (1)"
 
     # 1. Teste _on_campo_alterado (renomeia Página A)
     sinais = []
@@ -386,36 +387,38 @@ def test_protobuf_tree_model_reactive_updates():
     model._on_campo_alterado(id(pagina), "titulo", "Página Alterada")
 
     assert len(sinais) == 1
-    pagina_node_idx = model.index(0, 0, explorar_exp_idx)
+    pagina_node_idx = model.index(0, 0, explorar_idx)
     assert sinais[0][0] == pagina_node_idx
     assert model.data(pagina_node_idx) == "Página Alterada"
 
     # 2. Teste _on_item_adicionado (insere uma página no indice 0)
     pagina_nova = PaginaTexto(titulo="Página Nova")
-    croqui.paginas.explorar.insert(0, pagina_nova)
+    croqui.paginas.explorar.subpaginas.insert(0, pagina_nova)
 
     insercoes = []
     model.rowsInserted.connect(lambda parent, start, end: insercoes.append((parent, start, end)))
 
-    model._on_item_adicionado(id(croqui.paginas), "explorar", 0)
+    model._on_item_adicionado(id(croqui.paginas.explorar), "subpaginas", 0)
 
     assert len(insercoes) == 1
-    assert insercoes[0] == (explorar_exp_idx, 0, 0)
+    assert insercoes[0] == (explorar_idx, 0, 0)
+    assert model.data(explorar_idx) == "Explorar (2)"
 
     # Verifica que a Página Nova está no índice 0 e a Página Alterada foi para o índice 1
-    assert model.data(model.index(0, 0, explorar_exp_idx)) == "Página Nova"
-    assert model.data(model.index(1, 0, explorar_exp_idx)) == "Página Alterada"
+    assert model.data(model.index(0, 0, explorar_idx)) == "Página Nova"
+    assert model.data(model.index(1, 0, explorar_idx)) == "Página Alterada"
 
     # 3. Teste _on_item_removido
     remocoes = []
     model.rowsRemoved.connect(lambda parent, start, end: remocoes.append((parent, start, end)))
 
-    croqui.paginas.explorar.pop(0)
-    model._on_item_removido(id(croqui.paginas), "explorar", 0)
+    croqui.paginas.explorar.subpaginas.pop(0)
+    model._on_item_removido(id(croqui.paginas.explorar), "subpaginas", 0)
 
     assert len(remocoes) == 1
-    assert remocoes[0] == (explorar_exp_idx, 0, 0)
-    assert model.data(model.index(0, 0, explorar_exp_idx)) == "Página Alterada"
+    assert remocoes[0] == (explorar_idx, 0, 0)
+    assert model.data(explorar_idx) == "Explorar (1)"
+    assert model.data(model.index(0, 0, explorar_idx)) == "Página Alterada"
 
 
 def test_protobuf_tree_model_oneof_generico():
@@ -468,25 +471,24 @@ def test_tree_view_adapter_on_item_adicionado_resolve_transparency(qapp):
 
 def test_tree_view_adapter_on_item_movido(qapp):
     croqui = Croqui()
-    p1 = croqui.paginas.explorar.add(titulo="A")
-    p2 = croqui.paginas.explorar.add(titulo="B")
-    p3 = croqui.paginas.explorar.add(titulo="C")
+    p1 = croqui.paginas.explorar.subpaginas.add(titulo="A")
+    p2 = croqui.paginas.explorar.subpaginas.add(titulo="B")
+    p3 = croqui.paginas.explorar.subpaginas.add(titulo="C")
     assert (p1.titulo, p2.titulo, p3.titulo) == ("A", "B", "C")
 
     adapter = ProtobufTreeViewAdapter(croqui)
 
     root_idx = QModelIndex()
     croqui_idx = adapter.index(0, 0, root_idx)
-    paginas_idx = _obter_expando(adapter, croqui_idx, "Páginas do Croqui")
-    explorar_idx = _obter_expando(adapter, paginas_idx, "Explorar")
+    explorar_idx = _obter_expando(adapter, croqui_idx, "Explorar")
     assert explorar_idx.isValid()
     adapter.rowCount(explorar_idx)
     explorar_node = explorar_idx.internalPointer()
 
     # Move 0 para 2
-    p = croqui.paginas.explorar.pop(0)
-    croqui.paginas.explorar.insert(2, p)
-    adapter._on_item_movido(id(croqui.paginas), "explorar", 0, 2)
+    p = croqui.paginas.explorar.subpaginas.pop(0)
+    croqui.paginas.explorar.subpaginas.insert(2, p)
+    adapter._on_item_movido(id(croqui.paginas.explorar), "subpaginas", 0, 2)
 
     assert [
         c.message.titulo for c in explorar_node.children if hasattr(c, "message") and c.message
@@ -656,13 +658,36 @@ def test_tree_view_adapter_drag_drop_flags_e_mime():
     assert bool(flags_grupo & Qt.ItemFlag.ItemIsDragEnabled)
     assert bool(flags_grupo & Qt.ItemFlag.ItemIsDropEnabled)
 
-    # 5. Flags do Expando "Setores ou grupos": ItemIsDropEnabled (mas não drag)
+    # 5. Flags do Expando puro "Setores ou grupos": DropEnabled, mas NÃO selecionável e NÃO draggable
     flags_exp = adapter.flags(idx_sog_exp)
+    assert not bool(flags_exp & Qt.ItemFlag.ItemIsSelectable)
     assert not bool(flags_exp & Qt.ItemFlag.ItemIsDragEnabled)
     assert bool(flags_exp & Qt.ItemFlag.ItemIsDropEnabled)
 
-    # 6. Flags do nó virtual de adição: nem drag nem drop
+    # 5b. Flags da SecaoPaginas (Explorar) e de suas PaginaTexto filhas
+    pag_exp = croqui.paginas.explorar.subpaginas.add(titulo="Acesso")
+    adapter.rebuild_tree()
+    idx_croqui_b = adapter.index(0, 0, QModelIndex())
+    idx_explorar = _obter_expando(adapter, idx_croqui_b, "Explorar")
+    idx_pagina = adapter.index(0, 0, idx_explorar)
+    flags_sec = adapter.flags(idx_explorar)
+    assert bool(flags_sec & Qt.ItemFlag.ItemIsSelectable)
+    assert bool(flags_sec & Qt.ItemFlag.ItemIsDropEnabled)
+    assert not bool(flags_sec & Qt.ItemFlag.ItemIsDragEnabled)
+    flags_pag = adapter.flags(idx_pagina)
+    assert bool(flags_pag & Qt.ItemFlag.ItemIsSelectable)
+    assert bool(flags_pag & Qt.ItemFlag.ItemIsDragEnabled)
+    assert not bool(flags_pag & Qt.ItemFlag.ItemIsDropEnabled)
+    assert pag_exp.titulo == "Acesso"
+
+    # Re-resolve índices após rebuild_tree para verificar add e mimeData
+    idx_sog_exp = _obter_expando(adapter, idx_croqui_b, "Setores ou grupos")
+    idx_setor = adapter.index(0, 0, idx_sog_exp)
+    idx_add = adapter.index(2, 0, idx_sog_exp)
+
+    # 6. Flags do nó virtual de adição: nem drag, nem drop, nem selecionável
     flags_add = adapter.flags(idx_add)
+    assert not bool(flags_add & Qt.ItemFlag.ItemIsSelectable)
     assert not bool(flags_add & Qt.ItemFlag.ItemIsDragEnabled)
     assert not bool(flags_add & Qt.ItemFlag.ItemIsDropEnabled)
 
@@ -678,3 +703,63 @@ def test_tree_view_adapter_drag_drop_flags_e_mime():
     assert not mime_vazio.hasFormat(ProtobufTreeViewAdapter.MIME_TYPE)
     mime_add = adapter.mimeData([idx_add])
     assert not mime_add.hasFormat(ProtobufTreeViewAdapter.MIME_TYPE)
+
+
+def test_tree_view_adapter_distincao_visual_icones_cores_e_contadores(qapp):
+    """Valida DecorationRole (QIcon), ForegroundRole e contadores inline nas 3 categorias de nós."""
+    from PySide6.QtGui import QBrush, QIcon
+
+    from editor.views.estilo import Icones
+
+    croqui = Croqui(nome="Croqui Visual")
+    croqui.paginas.explorar.subpaginas.add(titulo="Acesso")
+    sg = croqui.setores_ou_grupos.add()
+    sg.setor.conteudo.nome = "Setor Alfa"
+    esc = sg.setor.conteudo.escaladas.add()
+    esc.via_esportiva.nome = "Via Alfa"
+
+    adapter = ProtobufTreeViewAdapter(croqui)
+    idx_croqui = adapter.index(0, 0, QModelIndex())
+    idx_regras = _obter_expando(adapter, idx_croqui, "Regras")
+    idx_explorar = _obter_expando(adapter, idx_croqui, "Explorar")
+    idx_comunidade = _obter_expando(adapter, idx_croqui, "Comunidade")
+    idx_sog = _obter_expando(adapter, idx_croqui, "Setores ou grupos")
+    idx_pagina = adapter.index(0, 0, idx_explorar)
+    idx_add_pag = adapter.index(1, 0, idx_explorar)
+    idx_setor = adapter.index(0, 0, idx_sog)
+    idx_esc_exp = adapter.index(0, 0, idx_setor)
+    idx_via = adapter.index(0, 0, idx_esc_exp)
+
+    # 1. Ícones temáticos não nulos para todas as categorias
+    for idx in (
+        idx_croqui,
+        idx_regras,
+        idx_explorar,
+        idx_comunidade,
+        idx_pagina,
+        idx_add_pag,
+        idx_sog,
+        idx_setor,
+        idx_esc_exp,
+        idx_via,
+    ):
+        icone = adapter.data(idx, Qt.ItemDataRole.DecorationRole)
+        assert isinstance(icone, QIcon) and not icone.isNull()
+
+    # 2. Cores distintas em ForegroundRole (editável, expando puro e + Adicionar)
+    cor_editavel = adapter.data(idx_croqui, Qt.ItemDataRole.ForegroundRole)
+    cor_expando = adapter.data(idx_sog, Qt.ItemDataRole.ForegroundRole)
+    cor_add = adapter.data(idx_add_pag, Qt.ItemDataRole.ForegroundRole)
+    assert isinstance(cor_editavel, QBrush)
+    assert isinstance(cor_expando, QBrush)
+    assert isinstance(cor_add, QBrush)
+    assert cor_editavel.color().name().lower() == Icones.COR_ARVORE_TEXTO.lower()
+    assert cor_expando.color().name().lower() == Icones.COR_EXPANDO_TEXTO.lower()
+    assert cor_add.color().name().lower() == Icones.COR_DESTAQUE.lower()
+
+    # 3. Contadores inline em SecaoPaginas (apenas quando > 0) e em expandos puros (sempre)
+    assert adapter.data(idx_regras) == "Regras"
+    assert adapter.data(idx_explorar) == "Explorar (1)"
+    assert adapter.data(idx_comunidade) == "Comunidade"
+    assert adapter.data(idx_sog) == "Setores ou grupos (1)"
+    assert adapter.data(idx_esc_exp) == "Escaladas (1)"

@@ -39,13 +39,14 @@ nome: Bocaina Park (Esportivas)
 cidade: Araxá
 estado: MG
 caminho_thumbnail: imagens/capa.webp
-ultima_migracao: 8
+ultima_migracao: 9
 paginas:
   explorar:
-  - uid: btnComoChegar01
-    titulo: Como Chegar
-    conteudo:
-      conteudo: Texto de acesso
+    subpaginas:
+    - uid: btnComoChegar01
+      titulo: Como Chegar
+      conteudo:
+        conteudo: Texto de acesso
 setores_ou_grupos:
 - setor:
     caminho: setor_bem_vindo.md

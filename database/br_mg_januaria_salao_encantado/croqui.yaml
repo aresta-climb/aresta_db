@@ -17,13 +17,14 @@ creditos:
 - Equilíbrio Natural
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   explorar:
-  - uid: Ci8Cw1vDC8e6ay
-    titulo: Informações
     conteudo:
-      caminho: infos.md
+      caminho: capa.md
+    subpaginas:
+    - uid: Ci8Cw1vDC8e6ay
+      titulo: Informações
+      conteudo:
+        caminho: infos.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -46,4 +47,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

@@ -12,55 +12,55 @@ url_google_maps: https://www.google.com/maps/d/u/0/edit?mid=1S2eJ09mMtWbyWYJ3ng4
 caminho_thumbnail: imagens/capa_p0_i0.webp
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: PP4tm5IVd53toE
-    titulo: Regras e Boa Convivência
     conteudo:
       caminho: regras_para_boa_convivencia.md
   explorar:
-  - uid: v0gRBOvfwCOHLw
-    titulo: Introdução
     conteudo:
-      caminho: introducao.md
-  - uid: rklvsHWw4vHkHd
-    titulo: Sobre Ouro Preto
-    conteudo:
-      caminho: sobre_ouro_preto.md
-  - uid: J06LujAbhZbcXN
-    titulo: Parque Municipal das Andorinhas
-    conteudo:
-      caminho: parque_municipal_das_andorinhas.md
-  - uid: IGVTaj2bBBeW4C
-    titulo: Geologia e História
-    conteudo:
-      caminho: geologia_e_historia.md
+      caminho: capa.md
+    subpaginas:
+    - uid: v0gRBOvfwCOHLw
+      titulo: Introdução
+      conteudo:
+        caminho: introducao.md
+    - uid: rklvsHWw4vHkHd
+      titulo: Sobre Ouro Preto
+      conteudo:
+        caminho: sobre_ouro_preto.md
+    - uid: J06LujAbhZbcXN
+      titulo: Parque Municipal das Andorinhas
+      conteudo:
+        caminho: parque_municipal_das_andorinhas.md
+    - uid: IGVTaj2bBBeW4C
+      titulo: Geologia e História
+      conteudo:
+        caminho: geologia_e_historia.md
   comunidade:
-  - uid: nLdWlOHmCpCaS2
-    titulo: Apoio
-    conteudo:
-      caminho: apoio.md
-  - uid: q2lbnCpN6AFs1e
-    titulo: Agradecimentos
-    conteudo:
-      caminho: agradecimentos.md
-  - uid: YHUNjCcXQFDInl
-    titulo: A Artista e a Arte
-    conteudo:
-      caminho: a_artista_e_a_arte.md
-  - uid: YSUOSbUzASExPt
-    titulo: Créditos
-    conteudo:
-      caminho: creditos.md
-  - uid: 65NMfBDwSfnQPI
-    titulo: Telefones Úteis
-    conteudo:
-      caminho: telefones_uteis.md
-  - uid: 0YtXO4ialEj82m
-    titulo: Contatos
-    conteudo:
-      caminho: contatos.md
+    subpaginas:
+    - uid: nLdWlOHmCpCaS2
+      titulo: Apoio
+      conteudo:
+        caminho: apoio.md
+    - uid: q2lbnCpN6AFs1e
+      titulo: Agradecimentos
+      conteudo:
+        caminho: agradecimentos.md
+    - uid: YHUNjCcXQFDInl
+      titulo: A Artista e a Arte
+      conteudo:
+        caminho: a_artista_e_a_arte.md
+    - uid: YSUOSbUzASExPt
+      titulo: Créditos
+      conteudo:
+        caminho: creditos.md
+    - uid: 65NMfBDwSfnQPI
+      titulo: Telefones Úteis
+      conteudo:
+        caminho: telefones_uteis.md
+    - uid: 0YtXO4ialEj82m
+      titulo: Contatos
+      conteudo:
+        caminho: contatos.md
 mapas_gerais:
   caminho: mapas_gerais.md
 mapa_navegacao:
@@ -77,4 +77,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

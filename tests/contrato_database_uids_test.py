@@ -79,19 +79,26 @@ def test_contrato_database_todas_entidades_possuem_uid_14c_base62():
             )
         paginas_data = croqui_data.get("paginas")
         if isinstance(paginas_data, dict):
+            if "capa" in paginas_data:
+                erros.append(
+                    f"Croqui '{pasta_croqui.name}/croqui.yaml' ainda contém chave legada 'paginas.capa'"
+                )
             for secao_pag in ("regras", "explorar", "comunidade"):
-                for pagina in paginas_data.get(secao_pag, []) or []:
+                secao_dict = paginas_data.get(secao_pag)
+                if not isinstance(secao_dict, dict):
+                    continue
+                for pagina in secao_dict.get("subpaginas", []) or []:
                     if isinstance(pagina, dict):
                         p_uid = pagina.get("uid")
                         if not validar_uid(p_uid):
                             erros.append(
                                 f"Página '{pagina.get('titulo')}' em '{pasta_croqui.name}/croqui.yaml' "
-                                f"(paginas.{secao_pag}) sem UID 14c válido: '{p_uid}'"
+                                f"(paginas.{secao_pag}.subpaginas) sem UID 14c válido: '{p_uid}'"
                             )
                         elif list(pagina.keys())[0] != "uid":
                             erros.append(
                                 f"Página '{pagina.get('titulo')}' em '{pasta_croqui.name}/croqui.yaml' "
-                                f"(paginas.{secao_pag}): 'uid' deve ser o primeiro campo"
+                                f"(paginas.{secao_pag}.subpaginas): 'uid' deve ser o primeiro campo"
                             )
 
         # 2. Valida UIDs em todos os arquivos Markdown do croqui
@@ -311,12 +318,21 @@ def test_contrato_compilado_retrocompatibilidade_preenche_id_e_ids():
             dados = carregar_yaml(f) or {}
         _validar_mapas_compilados(dados, pasta.name)
         paginas_comp = dados.get("paginas")
-        tem_capa_sintetica = isinstance(paginas_comp, dict) and isinstance(
-            paginas_comp.get("capa"), dict
-        )
+        rotulos_base_sinteticos: set[str] = set()
         if isinstance(paginas_comp, dict):
-            for secao_pag in ("regras", "explorar", "comunidade"):
-                for pag in paginas_comp.get(secao_pag, []) or []:
+            for secao_pag, rotulo_base in (
+                ("regras", "Regras"),
+                ("explorar", "Capa"),
+                ("comunidade", "Comunidade"),
+            ):
+                secao_dict = paginas_comp.get(secao_pag)
+                if not isinstance(secao_dict, dict):
+                    continue
+                if isinstance(secao_dict.get("conteudo"), dict) and (
+                    secao_dict["conteudo"].get("conteudo") or secao_dict["conteudo"].get("caminho")
+                ):
+                    rotulos_base_sinteticos.add(rotulo_base)
+                for pag in secao_dict.get("subpaginas", []) or []:
                     if isinstance(pag, dict):
                         p_uid = pag.get("uid")
                         if not validar_uid(p_uid):
@@ -325,7 +341,7 @@ def test_contrato_compilado_retrocompatibilidade_preenche_id_e_ids():
                             )
         for b in dados.get("botoes", []):
             if isinstance(b, dict):
-                if tem_capa_sintetica and b.get("texto") == "Capa" and not b.get("uid"):
+                if b.get("texto") in rotulos_base_sinteticos and not b.get("uid"):
                     continue
                 b_uid = b.get("uid")
                 if not validar_uid(b_uid):

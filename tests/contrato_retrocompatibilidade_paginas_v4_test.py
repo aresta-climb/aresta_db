@@ -43,6 +43,10 @@ def _montar_croqui_com_paginas_estruturadas(pasta_croqui: Path) -> None:
         "![Capa](imagens/capa.webp)\n\nBem-vindo ao Pico Estruturado!\n",
         encoding="utf-8",
     )
+    (pasta_croqui / "regras_base.md").write_text(
+        "Regras gerais obrigatórias do parque.\n",
+        encoding="utf-8",
+    )
     (pasta_croqui / "regras_etica.md").write_text(
         "Respeite as trilhas e leve todo o lixo de volta.\n",
         encoding="utf-8",
@@ -57,6 +61,10 @@ def _montar_croqui_com_paginas_estruturadas(pasta_croqui: Path) -> None:
     )
     (pasta_croqui / "historia.md").write_text(
         "Primeiras conquistas realizadas em 1998.\n",
+        encoding="utf-8",
+    )
+    (pasta_croqui / "comunidade_base.md").write_text(
+        "Apresentação da comunidade local de escaladores.\n",
         encoding="utf-8",
     )
     (pasta_croqui / "hospedagem_e_creditos.md").write_text(
@@ -75,41 +83,49 @@ def _montar_croqui_com_paginas_estruturadas(pasta_croqui: Path) -> None:
         "caminho_thumbnail": "imagens/capa.webp",
         "publicar_croqui": True,
         "paginas": {
-            "capa": {"caminho": "capa.md"},
-            "regras": [
-                {
-                    "uid": "PagRegra000001",
-                    "titulo": "Regras e Ética",
-                    "subtitulo": "Conduta no local",
-                    "conteudo": {"caminho": "regras_etica.md"},
-                },
-                {
-                    "uid": "PagRegra000002",
-                    "titulo": "Avisos de Segurança",
-                    "conteudo": {"caminho": "avisos.md"},
-                },
-            ],
-            "explorar": [
-                {
-                    "uid": "PagExplo000001",
-                    "titulo": "Como Chegar",
-                    "subtitulo": "Acesso e estacionamento",
-                    "conteudo": {"caminho": "como_chegar.md"},
-                },
-                {
-                    "uid": "PagExplo000002",
-                    "titulo": "História",
-                    "conteudo": {"caminho": "historia.md"},
-                },
-            ],
-            "comunidade": [
-                {
-                    "uid": "PagComun000001",
-                    "titulo": "Hospedagem e Créditos",
-                    "subtitulo": "Apoie a economia local",
-                    "conteudo": {"caminho": "hospedagem_e_creditos.md"},
-                }
-            ],
+            "regras": {
+                "conteudo": {"caminho": "regras_base.md"},
+                "subpaginas": [
+                    {
+                        "uid": "PagRegra000001",
+                        "titulo": "Regras e Ética",
+                        "subtitulo": "Conduta no local",
+                        "conteudo": {"caminho": "regras_etica.md"},
+                    },
+                    {
+                        "uid": "PagRegra000002",
+                        "titulo": "Avisos de Segurança",
+                        "conteudo": {"caminho": "avisos.md"},
+                    },
+                ],
+            },
+            "explorar": {
+                "conteudo": {"caminho": "capa.md"},
+                "subpaginas": [
+                    {
+                        "uid": "PagExplo000001",
+                        "titulo": "Como Chegar",
+                        "subtitulo": "Acesso e estacionamento",
+                        "conteudo": {"caminho": "como_chegar.md"},
+                    },
+                    {
+                        "uid": "PagExplo000002",
+                        "titulo": "História",
+                        "conteudo": {"caminho": "historia.md"},
+                    },
+                ],
+            },
+            "comunidade": {
+                "conteudo": {"caminho": "comunidade_base.md"},
+                "subpaginas": [
+                    {
+                        "uid": "PagComun000001",
+                        "titulo": "Hospedagem e Créditos",
+                        "subtitulo": "Apoie a economia local",
+                        "conteudo": {"caminho": "hospedagem_e_creditos.md"},
+                    }
+                ],
+            },
         },
         "ultima_migracao": obter_ultima_versao_migracao(),
     }
@@ -138,32 +154,48 @@ def test_contrato_dual_write_paginas_para_botoes_v4_paridade_yaml_e_binarypb(
     croqui_bin = croqui_pb2.Croqui()
     croqui_bin.ParseFromString(destino_binarypb.read_bytes())
 
-    # 1. PaginasCroqui integralmente expandido inline
-    assert "Bem-vindo ao Pico Estruturado!" in croqui_bin.paginas.capa.conteudo
-    assert [p.uid for p in croqui_bin.paginas.regras] == ["PagRegra000001", "PagRegra000002"]
-    assert [p.titulo for p in croqui_bin.paginas.regras] == [
+    # 1. PaginasCroqui / SecaoPaginas integralmente expandido inline
+    assert "Bem-vindo ao Pico Estruturado!" in croqui_bin.paginas.explorar.conteudo.conteudo
+    assert "Regras gerais obrigatórias" in croqui_bin.paginas.regras.conteudo.conteudo
+    assert "comunidade local" in croqui_bin.paginas.comunidade.conteudo.conteudo
+    assert [p.uid for p in croqui_bin.paginas.regras.subpaginas] == [
+        "PagRegra000001",
+        "PagRegra000002",
+    ]
+    assert [p.titulo for p in croqui_bin.paginas.regras.subpaginas] == [
         "Regras e Ética",
         "Avisos de Segurança",
     ]
-    assert croqui_bin.paginas.regras[0].subtitulo == "Conduta no local"
-    assert [p.uid for p in croqui_bin.paginas.explorar] == ["PagExplo000001", "PagExplo000002"]
-    assert [p.uid for p in croqui_bin.paginas.comunidade] == ["PagComun000001"]
+    assert croqui_bin.paginas.regras.subpaginas[0].subtitulo == "Conduta no local"
+    assert [p.uid for p in croqui_bin.paginas.explorar.subpaginas] == [
+        "PagExplo000001",
+        "PagExplo000002",
+    ]
+    assert [p.uid for p in croqui_bin.paginas.comunidade.subpaginas] == ["PagComun000001"]
 
-    # 2. Dual-write v4: botoes sintetizado em ordem canônica (Capa -> regras -> explorar -> comunidade)
-    assert len(croqui_bin.botoes) == 6
+    # 2. Dual-write v4: botoes sintetizado em ordem canônica (Capa -> Regras + sub -> explorar sub -> Comunidade + sub)
+    assert len(croqui_bin.botoes) == 8
     assert croqui_bin.botoes[0].texto == "Capa"
-    assert croqui_bin.botoes[0].destino.secao_textual.conteudo == croqui_bin.paginas.capa.conteudo
-
-    paginas_ordenadas = (
-        list(croqui_bin.paginas.regras)
-        + list(croqui_bin.paginas.explorar)
-        + list(croqui_bin.paginas.comunidade)
+    assert (
+        croqui_bin.botoes[0].destino.secao_textual.conteudo
+        == croqui_bin.paginas.explorar.conteudo.conteudo
     )
-    for idx, pag in enumerate(paginas_ordenadas, start=1):
-        btn = croqui_bin.botoes[idx]
-        assert btn.uid == pag.uid
-        assert btn.texto == pag.titulo
-        assert btn.destino.secao_textual.conteudo == pag.conteudo.conteudo
+    assert croqui_bin.botoes[1].texto == "Regras"
+    assert (
+        croqui_bin.botoes[1].destino.secao_textual.conteudo
+        == croqui_bin.paginas.regras.conteudo.conteudo
+    )
+    assert croqui_bin.botoes[2].uid == "PagRegra000001"
+    assert croqui_bin.botoes[3].uid == "PagRegra000002"
+    assert croqui_bin.botoes[4].uid == "PagExplo000001"
+    assert croqui_bin.botoes[5].uid == "PagExplo000002"
+    assert croqui_bin.botoes[6].texto == "Comunidade"
+    assert (
+        croqui_bin.botoes[6].destino.secao_textual.conteudo
+        == croqui_bin.paginas.comunidade.conteudo.conteudo
+    )
+    assert croqui_bin.botoes[7].uid == "PagComun000001"
+    assert croqui_bin.botoes[7].texto == "Hospedagem e Créditos"
 
     # 3. Paridade 1:1 determinística entre compilado.yaml e compilado.binarypb
     dados_yaml = carregar_yaml(destino_yaml.read_text(encoding="utf-8"))

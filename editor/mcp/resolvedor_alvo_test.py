@@ -11,7 +11,7 @@ from editor.models.croqui_model import CroquiModel
 
 def _criar_modelo_completo() -> CroquiModel:
     croqui = croqui_pb2.Croqui(uid="uid_croqui_001", nome="Serra do Cipó")
-    pagina = croqui.paginas.explorar.add(uid="uid_pagina_0001", titulo="Guia PDF")
+    pagina = croqui.paginas.explorar.subpaginas.add(uid="uid_pagina_0001", titulo="Guia PDF")
     _ = pagina
     croqui.patrocinadores.add(nome="Patrocinador Principal")
 
@@ -66,7 +66,7 @@ def test_resolver_alvo_por_uid_direto():
 
     msg_pagina, cam_pagina = resolver_alvo_mcp(model, "uid_pagina_0001")
     assert msg_pagina.titulo == "Guia PDF"
-    assert cam_pagina == "paginas.explorar.0"
+    assert cam_pagina == "paginas.explorar.subpaginas.0"
 
     msg_poi, cam_poi = resolver_alvo_mcp(model, "uid_poi_000001")
     assert msg_poi.rotulo == "P1"

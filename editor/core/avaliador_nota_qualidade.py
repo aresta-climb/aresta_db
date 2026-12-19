@@ -107,7 +107,10 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         pontos_maximos=1000,
         tipo_pontuacao="binaria",
         meta_proporcao=None,
-        regra_pontuacao="1000 pts ao existir ao menos 1 página textual não vazia em Croqui.paginas.explorar.",
+        regra_pontuacao=(
+            "1000 pts ao existir conteúdo base ou ao menos 1 subpágina textual não vazia "
+            "em Croqui.paginas.explorar."
+        ),
         autonomia_ia="parcial",
         ferramentas_mcp=(
             "aresta_obter_arvore",
@@ -117,8 +120,8 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         ),
         orientacao_handoff_humano=(
             "Se não houver instruções de chegada/estacionamento no material de referência, peça "
-            "os detalhes de acesso ao humano para criar a página em Croqui.paginas.explorar com "
-            "aresta_criar_pagina_croqui."
+            "os detalhes de acesso ao humano para criar conteúdo ou subpágina em "
+            "Croqui.paginas.explorar com aresta_criar_pagina_croqui."
         ),
     ),
     EspecificacaoTarefaQualidade(
@@ -254,7 +257,10 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         pontos_maximos=100,
         tipo_pontuacao="binaria",
         meta_proporcao=None,
-        regra_pontuacao="100 pts ao existir ao menos 1 página textual não vazia em Croqui.paginas.regras.",
+        regra_pontuacao=(
+            "100 pts ao existir conteúdo base ou ao menos 1 subpágina textual não vazia "
+            "em Croqui.paginas.regras."
+        ),
         autonomia_ia="parcial",
         ferramentas_mcp=(
             "aresta_obter_arvore",
@@ -263,7 +269,7 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         ),
         orientacao_handoff_humano=(
             "Se não houver regras de conduta, ética ou avisos no material de referência, confirme "
-            "com o humano as orientações locais para criar uma página em Croqui.paginas.regras "
+            "com o humano as orientações locais para preencher Croqui.paginas.regras "
             "com aresta_criar_pagina_croqui."
         ),
     ),
@@ -405,7 +411,10 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         pontos_maximos=10,
         tipo_pontuacao="binaria",
         meta_proporcao=None,
-        regra_pontuacao="10 pts ao preencher o conteúdo Markdown de apresentação em Croqui.paginas.capa.",
+        regra_pontuacao=(
+            "10 pts ao preencher o conteúdo Markdown base de apresentação em "
+            "Croqui.paginas.explorar.conteudo."
+        ),
         autonomia_ia="parcial",
         ferramentas_mcp=(
             "aresta_obter_arvore",
@@ -413,8 +422,10 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
             "aresta_alterar_campo",
         ),
         orientacao_handoff_humano=(
-            "Crie uma capa de boas-vindas com fotos ou apresentação em Croqui.paginas.capa "
-            "usando aresta_criar_pagina_croqui(secao='capa', ...) ou peça texto/fotos ao humano."
+            "Crie uma apresentação de boas-vindas com fotos ou contexto em "
+            "Croqui.paginas.explorar.conteudo usando "
+            "aresta_criar_pagina_croqui(secao='explorar', destino='conteudo_base', ...) "
+            "ou peça texto/fotos ao humano."
         ),
     ),
     EspecificacaoTarefaQualidade(
@@ -423,7 +434,10 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         pontos_maximos=10,
         tipo_pontuacao="binaria",
         meta_proporcao=None,
-        regra_pontuacao="10 pts ao existir ao menos 1 página textual não vazia em Croqui.paginas.comunidade.",
+        regra_pontuacao=(
+            "10 pts ao existir conteúdo base ou ao menos 1 subpágina textual não vazia "
+            "em Croqui.paginas.comunidade."
+        ),
         autonomia_ia="parcial",
         ferramentas_mcp=(
             "aresta_obter_arvore",
@@ -432,7 +446,7 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
         ),
         orientacao_handoff_humano=(
             "Confirme com o humano informações sobre guias locais, hospedagem, comércio, contatos "
-            "úteis ou agradecimentos para criar uma página em Croqui.paginas.comunidade com "
+            "úteis ou agradecimentos para preencher Croqui.paginas.comunidade com "
             "aresta_criar_pagina_croqui."
         ),
     ),
@@ -1197,20 +1211,32 @@ def avaliar_nota_qualidade_croqui(
         pendencias=pend_loc,
     )
 
-    # 1.4 Instruções de chegada e acesso (página textual em Croqui.paginas.explorar)
+    # 1.4 Instruções de chegada e acesso (conteúdo base ou subpágina em Croqui.paginas.explorar)
     paginas_dict: Mapping[str, Any] = (
         dados["paginas"] if isinstance(dados.get("paginas"), Mapping) else {}
     )
-    paginas_explorar = list(paginas_dict.get("explorar") or [])
-    tem_pagina_explorar = any(
-        isinstance(p, Mapping)
-        and bool(_extrair_texto_arquivo_markdown(p.get("conteudo"), croqui_path, cache_md))
-        for p in paginas_explorar
-    )
+
+    def _inspecionar_secao(nome_secao: str) -> tuple[bool, int, bool]:
+        secao_raw = paginas_dict.get(nome_secao)
+        if not isinstance(secao_raw, Mapping):
+            return False, 0, False
+        tem_base = bool(
+            _extrair_texto_arquivo_markdown(secao_raw.get("conteudo"), croqui_path, cache_md)
+        )
+        subpaginas = list(secao_raw.get("subpaginas") or [])
+        tem_sub = any(
+            isinstance(p, Mapping)
+            and bool(_extrair_texto_arquivo_markdown(p.get("conteudo"), croqui_path, cache_md))
+            for p in subpaginas
+        )
+        return tem_base, len(subpaginas), tem_sub
+
+    tem_base_explorar, total_sub_explorar, tem_sub_explorar = _inspecionar_secao("explorar")
+    tem_pagina_explorar = tem_base_explorar or tem_sub_explorar
     t1_acesso = _construir_tarefa(
         "etapa1_instrucoes_acesso",
         titulo="Instruções de chegada e acesso",
-        descricao="Detalhar como chegar e acessar o local em Páginas do Croqui > Explorar.",
+        descricao="Detalhar como chegar e acessar o local na seção Explorar (conteúdo base ou subpágina).",
         pontos_obtidos=1000 if tem_pagina_explorar else 0,
         concluida=tem_pagina_explorar,
         progresso_atual=1 if tem_pagina_explorar else 0,
@@ -1218,22 +1244,23 @@ def avaliar_nota_qualidade_croqui(
         acoes=(
             AcaoTarefaQualidade(
                 "Adicionar instruções de acesso",
-                f"{uri_croqui}/node:paginas/expando:explorar",
+                f"{uri_croqui}/node:explorar",
             ),
         ),
         detalhes={
-            "total_paginas_explorar": len(paginas_explorar),
+            "tem_conteudo_base_explorar": tem_base_explorar,
+            "total_paginas_explorar": total_sub_explorar,
             "tem_pagina_explorar": tem_pagina_explorar,
         },
         pendencias=(
             PendenciaQualidade(
                 uid=uid_croqui,
                 nome=nome_croqui_label,
-                tipo_entidade="PaginasCroqui",
-                alvo_mcp="paginas",
-                campos_faltantes=("explorar",),
+                tipo_entidade="SecaoPaginas",
+                alvo_mcp="paginas.explorar",
+                campos_faltantes=("conteudo", "subpaginas"),
                 motivo=(
-                    "Nenhuma página textual não vazia em Croqui.paginas.explorar; "
+                    "Nenhum conteúdo base nem subpágina textual não vazia em Croqui.paginas.explorar; "
                     "use aresta_criar_pagina_croqui(secao='explorar', ...)."
                 ),
             ),
@@ -1718,16 +1745,12 @@ def avaliar_nota_qualidade_croqui(
     )
 
     # 2.3 Página de regras e ética local (Croqui.paginas.regras)
-    paginas_regras = list(paginas_dict.get("regras") or [])
-    tem_pagina_regras = any(
-        isinstance(p, Mapping)
-        and bool(_extrair_texto_arquivo_markdown(p.get("conteudo"), croqui_path, cache_md))
-        for p in paginas_regras
-    )
+    tem_base_regras, total_sub_regras, tem_sub_regras = _inspecionar_secao("regras")
+    tem_pagina_regras = tem_base_regras or tem_sub_regras
     t2_pagina_regras = _construir_tarefa(
         "etapa2_pagina_regras",
         titulo="Página de regras e ética local",
-        descricao="Documentar regras de visitação, ética, segurança ou avisos importantes em Páginas do Croqui > Regras.",
+        descricao="Documentar regras de visitação, ética, segurança ou avisos importantes na seção Regras.",
         pontos_obtidos=100 if tem_pagina_regras else 0,
         concluida=tem_pagina_regras,
         progresso_atual=1 if tem_pagina_regras else 0,
@@ -1735,22 +1758,23 @@ def avaliar_nota_qualidade_croqui(
         acoes=(
             AcaoTarefaQualidade(
                 "Adicionar página de regras",
-                f"{uri_croqui}/node:paginas/expando:regras",
+                f"{uri_croqui}/node:regras",
             ),
         ),
         detalhes={
-            "total_paginas_regras": len(paginas_regras),
+            "tem_conteudo_base_regras": tem_base_regras,
+            "total_paginas_regras": total_sub_regras,
             "tem_pagina_regras": tem_pagina_regras,
         },
         pendencias=(
             PendenciaQualidade(
                 uid=uid_croqui,
                 nome=nome_croqui_label,
-                tipo_entidade="PaginasCroqui",
-                alvo_mcp="paginas",
-                campos_faltantes=("regras",),
+                tipo_entidade="SecaoPaginas",
+                alvo_mcp="paginas.regras",
+                campos_faltantes=("conteudo", "subpaginas"),
                 motivo=(
-                    "Nenhuma página textual não vazia em Croqui.paginas.regras; "
+                    "Nenhum conteúdo base nem subpágina textual não vazia em Croqui.paginas.regras; "
                     "use aresta_criar_pagina_croqui(secao='regras', ...)."
                 ),
             ),
@@ -2216,22 +2240,20 @@ def avaliar_nota_qualidade_croqui(
         ),
     )
 
-    # 3.2 Capa de apresentação em Explorar (Croqui.paginas.capa)
-    tem_capa_explorar = bool(
-        _extrair_texto_arquivo_markdown(paginas_dict.get("capa"), croqui_path, cache_md)
-    )
+    # 3.2 Apresentação base em Explorar (Croqui.paginas.explorar.conteudo)
+    tem_capa_explorar = tem_base_explorar
     t3_capa_explorar = _construir_tarefa(
         "etapa3_capa_explorar",
-        titulo="Capa de apresentação em Explorar",
-        descricao="Adicionar conteúdo de boas-vindas em Páginas do Croqui > Capa, exibido no topo da aba Explorar.",
+        titulo="Apresentação base em Explorar",
+        descricao="Adicionar conteúdo base de boas-vindas em Explorar, exibido no topo da aba Explorar no aplicativo.",
         pontos_obtidos=10 if tem_capa_explorar else 0,
         concluida=tem_capa_explorar,
         progresso_atual=1 if tem_capa_explorar else 0,
         progresso_total=1,
         acoes=(
             AcaoTarefaQualidade(
-                "Adicionar capa em Explorar",
-                f"{uri_croqui}/node:paginas/campo:capa",
+                "Editar apresentação em Explorar",
+                f"{uri_croqui}/node:explorar/campo:conteudo",
             ),
         ),
         detalhes={"tem_capa_explorar": tem_capa_explorar},
@@ -2239,51 +2261,48 @@ def avaliar_nota_qualidade_croqui(
             PendenciaQualidade(
                 uid=uid_croqui,
                 nome=nome_croqui_label,
-                tipo_entidade="PaginasCroqui",
-                alvo_mcp="paginas",
-                campos_faltantes=("capa",),
+                tipo_entidade="SecaoPaginas",
+                alvo_mcp="paginas.explorar",
+                campos_faltantes=("conteudo",),
                 motivo=(
-                    "Conteúdo de Croqui.paginas.capa vazio; "
-                    "use aresta_criar_pagina_croqui(secao='capa', ...)."
+                    "Conteúdo base de Croqui.paginas.explorar.conteudo vazio; "
+                    "use aresta_criar_pagina_croqui(secao='explorar', destino='conteudo_base', ...)."
                 ),
             ),
         ),
     )
 
     # 3.3 Páginas de comunidade, guias e apoio local (Croqui.paginas.comunidade)
-    paginas_comunidade = list(paginas_dict.get("comunidade") or [])
-    tem_pagina_comunidade = any(
-        isinstance(p, Mapping)
-        and bool(_extrair_texto_arquivo_markdown(p.get("conteudo"), croqui_path, cache_md))
-        for p in paginas_comunidade
-    )
+    tem_base_comunidade, total_sub_comunidade, tem_sub_comunidade = _inspecionar_secao("comunidade")
+    tem_pagina_comunidade = tem_base_comunidade or tem_sub_comunidade
     t3_comunidade = _construir_tarefa(
         "etapa3_paginas_comunidade",
         titulo="Páginas de comunidade, guias e apoio local",
-        descricao="Adicionar páginas de créditos, guias locais, hospedagem, comércio ou contatos em Páginas do Croqui > Comunidade.",
+        descricao="Adicionar conteúdo base ou subpáginas de créditos, guias locais, hospedagem, comércio ou contatos na seção Comunidade.",
         pontos_obtidos=10 if tem_pagina_comunidade else 0,
         concluida=tem_pagina_comunidade,
         progresso_atual=1 if tem_pagina_comunidade else 0,
         progresso_total=1,
         acoes=(
             AcaoTarefaQualidade(
-                "Adicionar página em Comunidade",
-                f"{uri_croqui}/node:paginas/expando:comunidade",
+                "Adicionar conteúdo em Comunidade",
+                f"{uri_croqui}/node:comunidade",
             ),
         ),
         detalhes={
-            "total_paginas_comunidade": len(paginas_comunidade),
+            "tem_conteudo_base_comunidade": tem_base_comunidade,
+            "total_paginas_comunidade": total_sub_comunidade,
             "tem_pagina_comunidade": tem_pagina_comunidade,
         },
         pendencias=(
             PendenciaQualidade(
                 uid=uid_croqui,
                 nome=nome_croqui_label,
-                tipo_entidade="PaginasCroqui",
-                alvo_mcp="paginas",
-                campos_faltantes=("comunidade",),
+                tipo_entidade="SecaoPaginas",
+                alvo_mcp="paginas.comunidade",
+                campos_faltantes=("conteudo", "subpaginas"),
                 motivo=(
-                    "Nenhuma página textual não vazia em Croqui.paginas.comunidade; "
+                    "Nenhum conteúdo base nem subpágina textual não vazia em Croqui.paginas.comunidade; "
                     "use aresta_criar_pagina_croqui(secao='comunidade', ...)."
                 ),
             ),

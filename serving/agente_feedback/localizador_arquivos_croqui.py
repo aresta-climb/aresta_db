@@ -178,7 +178,15 @@ def _montar_indice_e_candidatos_foco(
     assert raiz is not None
 
     total_paginas = (
-        len(raiz.paginas.regras) + len(raiz.paginas.explorar) + len(raiz.paginas.comunidade)
+        sum(
+            (1 if secao.HasField("conteudo") and bool(secao.conteudo.conteudo.strip()) else 0)
+            + len(secao.subpaginas)
+            for secao in (
+                raiz.paginas.regras,
+                raiz.paginas.explorar,
+                raiz.paginas.comunidade,
+            )
+        )
         if raiz.HasField("paginas")
         else 0
     )
@@ -188,9 +196,12 @@ def _montar_indice_e_candidatos_foco(
     ]
     if raiz.HasField("paginas"):
         for nome_sec in ("regras", "explorar", "comunidade"):
-            for idx_p, pagina in enumerate(getattr(raiz.paginas, nome_sec)):
+            secao_msg = getattr(raiz.paginas, nome_sec)
+            if secao_msg.HasField("conteudo") and secao_msg.conteudo.conteudo.strip():
+                linhas.append(f"  - SecaoPaginas[{nome_sec}.conteudo] (conteúdo base)")
+            for idx_p, pagina in enumerate(secao_msg.subpaginas):
                 linhas.append(
-                    f"  - PaginaTexto[{nome_sec}.{idx_p}] uid={pagina.uid} | titulo={pagina.titulo!r}"
+                    f"  - PaginaTexto[{nome_sec}.subpaginas.{idx_p}] uid={pagina.uid} | titulo={pagina.titulo!r}"
                 )
 
     candidatos_setor: list[tuple[str, str, list[str]]] = []

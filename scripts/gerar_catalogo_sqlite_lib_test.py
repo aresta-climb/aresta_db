@@ -30,7 +30,7 @@ def _criar_croqui_exemplo() -> croqui_pb2.Croqui:
     croqui.nome = "Pico dos Ferros"
 
     # Página no croqui
-    pagina = croqui.paginas.comunidade.add()
+    pagina = croqui.paginas.comunidade.subpaginas.add()
     pagina.uid = "botao_pix_1234"
     pagina.titulo = "Chave Pix"
 
@@ -640,7 +640,7 @@ def test_gerar_catalogo_completo(tmp_path: Path) -> None:
     croqui2.nome = "Segundo Croqui"
     uid_counter = 0
     for secao in (croqui2.paginas.regras, croqui2.paginas.explorar, croqui2.paginas.comunidade):
-        for p in secao:
+        for p in secao.subpaginas:
             p.uid = f"c2_botao_{uid_counter}"
             uid_counter += 1
     for sg in croqui2.setores_ou_grupos:
@@ -707,7 +707,7 @@ def test_extrair_dados_setores_e_escaladas_incompletos() -> None:
     croqui = croqui_pb2.Croqui()
 
     # Página sem uid
-    p_invalida = croqui.paginas.explorar.add()
+    p_invalida = croqui.paginas.explorar.subpaginas.add()
     p_invalida.titulo = "Sem UID"
 
     # Setor sem conteudo
@@ -785,13 +785,13 @@ def test_gerar_catalogo_completo_remove_orfaos_por_id_slug_e_sincroniza_ids_perm
 
     c1 = croqui_pb2.Croqui(uid="uid_c1_antigo", id="br_mg_ferros_c1", nome="Croqui 1")
     c1.publicar_croqui = True
-    p1 = c1.paginas.explorar.add()
+    p1 = c1.paginas.explorar.subpaginas.add()
     p1.uid = "botao_c1_antigo"
     p1.titulo = "Botão Antigo"
 
     c2 = croqui_pb2.Croqui(uid="uid_c2", id="br_mg_araxa_c2", nome="Croqui 2")
     c2.publicar_croqui = True
-    p2 = c2.paginas.explorar.add()
+    p2 = c2.paginas.explorar.subpaginas.add()
     p2.uid = "botao_c2"
     p2.titulo = "Botão C2"
 
@@ -804,7 +804,7 @@ def test_gerar_catalogo_completo_remove_orfaos_por_id_slug_e_sincroniza_ids_perm
     # 1. Croqui 1 muda de croqui_uid mantendo o mesmo id_slug (br_mg_ferros_c1)
     c1_novo = croqui_pb2.Croqui(uid="uid_c1_novo", id="br_mg_ferros_c1", nome="Croqui 1")
     c1_novo.publicar_croqui = True
-    p1_novo = c1_novo.paginas.explorar.add()
+    p1_novo = c1_novo.paginas.explorar.subpaginas.add()
     p1_novo.uid = "botao_c1_novo"
     p1_novo.titulo = "Botão Novo"
     (c1_dir / "compilado.binarypb").write_bytes(c1_novo.SerializeToString())
@@ -874,7 +874,7 @@ def test_gerar_catalogo_completo_remove_croqui_orfao_em_compilacao_total(
     c1.publicar_croqui = True
     c2 = croqui_pb2.Croqui(uid="uid_c2", id="br_mg_araxa_c2", nome="Croqui 2")
     c2.publicar_croqui = True
-    p2 = c2.paginas.explorar.add()
+    p2 = c2.paginas.explorar.subpaginas.add()
     p2.uid = "uid_botao_c2"
     p2.titulo = "Botão C2"
 
@@ -932,7 +932,7 @@ def test_gerar_catalogo_completo_exporta_tres_csvs_ordenados_e_preserva_quando_i
 
     c2 = croqui_pb2.Croqui(uid="croqui_a", id="br_mg_araxa_c2", nome="Croqui Araxá")
     c2.publicar_croqui = True
-    p2 = c2.paginas.explorar.add()
+    p2 = c2.paginas.explorar.subpaginas.add()
     p2.uid = "z_botao_c2"
     p2.titulo = "Botão C2"
     (c2_dir / "compilado.binarypb").write_bytes(c2.SerializeToString())

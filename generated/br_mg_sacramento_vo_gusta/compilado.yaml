@@ -13,23 +13,24 @@ creditos:
 - Autores do Croqui Original
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # Pico da Vó Gusta
+  explorar:
+    conteudo:
+      conteudo: |-
+        # Pico da Vó Gusta
 
-      | ![Pico da Vó Gusta](imagens/capa_p0_i0.webp) |
-      | :--: |
-      | *Pico da Vó Gusta* |
+        | ![Pico da Vó Gusta](imagens/capa_p0_i0.webp) |
+        | :--: |
+        | *Pico da Vó Gusta* |
 
-      ## Observações
+        ## Observações
 
-      Pico da Vó Gusta localizado em Sacramento, MG, próximo a Rifaina.
+        Pico da Vó Gusta localizado em Sacramento, MG, próximo a Rifaina.
 
-      ## Apoio
+        ## Apoio
 
-      Pico da Vó Gusta
+        Pico da Vó Gusta
 
-      Pico da Vó Gusta em Sacramento, MG. Próximo a Rifaina.
+        Pico da Vó Gusta em Sacramento, MG. Próximo a Rifaina.
 mapas_gerais:
   conteudo:
     mapas:
@@ -3037,7 +3038,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 180
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 11
   total_setores: 1

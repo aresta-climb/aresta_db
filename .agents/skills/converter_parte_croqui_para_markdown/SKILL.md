@@ -38,12 +38,12 @@ Nesta skill, você recebe os metadados de uma parte específica do croqui já pa
 Primeiro, leia visualmente o sub-PDF da sua parte (`caminho_pdf`) e as imagens listadas em `imagens` usando `view_file` / `read_file`. Se tiver qualquer dúvida sobre nomes de campos ou valores de `Enum`, consulte `aresta_obter_esquema_proto(tipo_mensagem="Setor")` (ou `"Escalada"`, `"GrauVia"`, `"GrauBoulder"`, `"Grupo"`, `"ColecaoDeMapas"`).
 
 ### 2.1. Capa (`nome_parte == "capa"`)
-Atualize os metadados gerais diretamente na raiz do `Croqui` (`alvo=""` ou `alvo=uid` da raiz) e, se houver conteúdo introdutório/capa em Markdown, defina `paginas.capa` via `aresta_criar_pagina_croqui(secao="capa", conteudo_markdown=..., id_croqui=id_croqui)`:
+Atualize os metadados gerais diretamente na raiz do `Croqui` (`alvo=""` ou `alvo=uid` da raiz) e, se houver conteúdo introdutório/apresentação em Markdown, defina `paginas.explorar.conteudo` via `aresta_criar_pagina_croqui(secao="explorar", destino="conteudo_base", conteudo_markdown=..., id_croqui=id_croqui)`:
 - `caminho_thumbnail`: escolha a imagem representativa da capa em `imagens/...`.
 - `nome`, `cidade`, `estado`, `resumo`, `creditos` (conforme constarem na capa).
 
-### 2.2. Páginas Informativas (`PaginaTexto` em `Croqui.paginas.{regras,explorar,comunidade}`)
-Para partes textuais que não são setores nem grupos (`introducao`, `como_chegar`, `historia`, `hospedagem`, `regras_de_visitacao`, `creditos`, etc.), o `uid` recebido aponta para a `PaginaTexto` pré-alocada na seção adequada de `Croqui.paginas` (ou crie uma nova página via `aresta_criar_pagina_croqui(secao="regras"|"explorar"|"comunidade", titulo=..., subtitulo=..., conteudo_markdown=...)`, sem informar `uid`):
+### 2.2. Páginas Informativas (`SecaoPaginas` e `PaginaTexto` em `Croqui.paginas.{regras,explorar,comunidade}`)
+Para partes textuais que não são setores nem grupos (`introducao`, `como_chegar`, `historia`, `hospedagem`, `regras_de_visitacao`, `creditos`, etc.), o `uid` recebido aponta para a `PaginaTexto` pré-alocada em `Croqui.paginas.<secao>.subpaginas` (ou crie uma nova subpágina via `aresta_criar_pagina_croqui(secao="regras"|"explorar"|"comunidade", titulo=..., subtitulo=..., conteudo_markdown=...)`, ou preencha o conteúdo base da seção com `destino="conteudo_base"`, sem informar `uid`):
 - Transcreva **100% do conteúdo textual** presente nas páginas do sub-PDF para `conteudo.conteudo` (e ajuste `titulo` e opcionalmente `subtitulo`). Não resuma nem omita nenhuma informação.
 - Se a página contiver imagens contextuais/ilustrativas em `imagens`, inclua-as no Markdown usando `![Legenda da imagem](imagens/pX_iY.webp)` (ou use `aresta_inserir_imagem_markdown`).
 - Garanta sempre uma linha em branco antes e depois de cada tag de imagem no Markdown.

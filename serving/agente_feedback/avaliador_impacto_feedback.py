@@ -62,7 +62,7 @@ def avaliar_impacto_alteracao_feedback(
             croqui_msg.paginas.explorar,
             croqui_msg.paginas.comunidade,
         ):
-            for pag in secao:
+            for pag in secao.subpaginas:
                 if pag.uid:
                     uids.add(str(pag.uid))
         return uids

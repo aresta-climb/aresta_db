@@ -11,22 +11,21 @@ localizacao:
 caminho_thumbnail: imagens/capa_p0_i1.webp
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: rMSZAii4s4VMaY
-    titulo: Aviso
     conteudo:
       caminho: aviso.md
   explorar:
-  - uid: oVYpBeff2FDcNn
-    titulo: Introdução
     conteudo:
-      caminho: introducao.md
-  - uid: AuajRB5vjKPVvb
-    titulo: Como chegar
-    conteudo:
-      caminho: como_chegar.md
+      caminho: capa.md
+    subpaginas:
+    - uid: oVYpBeff2FDcNn
+      titulo: Introdução
+      conteudo:
+        caminho: introducao.md
+    - uid: AuajRB5vjKPVvb
+      titulo: Como chegar
+      conteudo:
+        caminho: como_chegar.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -51,4 +50,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

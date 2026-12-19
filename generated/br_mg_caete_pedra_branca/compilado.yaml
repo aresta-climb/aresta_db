@@ -12,22 +12,23 @@ creditos:
 - Danilo Stehling
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # Capa
+  explorar:
+    conteudo:
+      conteudo: |-
+        # Capa
 
-      | ![Pedra Branca](imagens/pagina_0_imagem_0.webp) |
-      | :--: |
-      | *Pedra Branca* |
+        | ![Pedra Branca](imagens/pagina_0_imagem_0.webp) |
+        | :--: |
+        | *Pedra Branca* |
 
-      **Pedra Branca**
-      Caeté - MG
+        **Pedra Branca**
+        Caeté - MG
 
-      **Autores:**
-      Mauricio Juntolli
-      Danilo Stehling
+        **Autores:**
+        Mauricio Juntolli
+        Danilo Stehling
 
-      Atualizado em: 2010
+        Atualizado em: 2010
 setores_ou_grupos:
 - setor:
     conteudo:
@@ -3607,7 +3608,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 199
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 40
   total_setores: 2

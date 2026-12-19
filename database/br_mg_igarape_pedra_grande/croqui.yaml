@@ -17,33 +17,30 @@ creditos:
 - Alexsandro
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: vwBbHXq9wO2MXn
-    titulo: Recomendações e Regras
     conteudo:
       caminho: regras.md
   explorar:
-  - uid: 6hlPaF0ggRKKsj
-    titulo: Introdução
     conteudo:
-      caminho: introducao.md
-  - uid: rrXbjlSk8nFJGB
-    titulo: História de Igarapé
-    conteudo:
-      caminho: historia.md
-  - uid: WtedtNvmgS6M60
-    titulo: Sobre o Complexo Pedra Grande
-    conteudo:
-      caminho: complexo_pedra_grande.md
-  - uid: WGEft5sbQ0xBVt
-    titulo: Sobre o Igarameca
-    conteudo:
-      caminho: igarameca_info.md
+      caminho: capa.md
+    subpaginas:
+    - uid: 6hlPaF0ggRKKsj
+      titulo: Introdução
+      conteudo:
+        caminho: introducao.md
+    - uid: rrXbjlSk8nFJGB
+      titulo: História de Igarapé
+      conteudo:
+        caminho: historia.md
+    - uid: WtedtNvmgS6M60
+      titulo: Sobre o Complexo Pedra Grande
+      conteudo:
+        caminho: complexo_pedra_grande.md
+    - uid: WGEft5sbQ0xBVt
+      titulo: Sobre o Igarameca
+      conteudo:
+        caminho: igarameca_info.md
   comunidade:
-  - uid: 8pNS03RiiaTjUa
-    titulo: Patrocinadores
     conteudo:
       caminho: patrocinadores.md
 mapas_gerais:
@@ -88,4 +85,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 8
+ultima_migracao: 9

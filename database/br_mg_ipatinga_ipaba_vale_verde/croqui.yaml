@@ -13,29 +13,30 @@ creditos:
 - Gustavo Soares (Poul)
 - João Santana (TG)
 paginas:
-  capa:
-    caminho: capa.md
   explorar:
-  - uid: 35mrJPL74dK83o
-    titulo: Betas
     conteudo:
-      caminho: betas.md
-  - uid: l4dUCKAyuM0OvG
-    titulo: Localização
-    conteudo:
-      caminho: localizacao.md
-  - uid: beY4vQ4BFIyrhP
-    titulo: História
-    conteudo:
-      caminho: historia.md
-  - uid: 5CFe0PQq1onWRd
-    titulo: Geologia
-    conteudo:
-      caminho: geologia.md
-  - uid: GwmsOSig8BQx2v
-    titulo: Os Betas de Ouro
-    conteudo:
-      caminho: betas_de_ouro.md
+      caminho: capa.md
+    subpaginas:
+    - uid: 35mrJPL74dK83o
+      titulo: Betas
+      conteudo:
+        caminho: betas.md
+    - uid: l4dUCKAyuM0OvG
+      titulo: Localização
+      conteudo:
+        caminho: localizacao.md
+    - uid: beY4vQ4BFIyrhP
+      titulo: História
+      conteudo:
+        caminho: historia.md
+    - uid: 5CFe0PQq1onWRd
+      titulo: Geologia
+      conteudo:
+        caminho: geologia.md
+    - uid: GwmsOSig8BQx2v
+      titulo: Os Betas de Ouro
+      conteudo:
+        caminho: betas_de_ouro.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -46,4 +47,4 @@ setores_ou_grupos:
 revisado_manualmente: true
 revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 8
+ultima_migracao: 9

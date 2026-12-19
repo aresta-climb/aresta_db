@@ -49,13 +49,16 @@ def validar_movimento_permitido(
             if origem_tipo in tipos_setor:
                 return campo_destino in ("setores", "setores_ou_grupos")
             if origem_tipo == "paginatexto":
-                return campo_destino in ("regras", "explorar", "comunidade")
+                return campo_destino == "subpaginas"
         return True
 
     if destino_tipo == "expando":
         return bool(
             eh_sobre_item and origem_tipo == "escalada" and campo_destino in ("", "escaladas")
         )
+
+    if origem_tipo == "paginatexto" and destino_tipo == "secaopaginas":
+        return eh_sobre_item
 
     if destino_tipo not in TIPOS_VALIDOS_REORDENACAO:
         return False

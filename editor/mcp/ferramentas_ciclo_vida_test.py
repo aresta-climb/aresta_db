@@ -446,9 +446,9 @@ def test_particionar_pdf_croqui_aloca_e_preserva_uids(qapp, tmp_path: Path):
     assert proc2["03_mapas_gerais"]["uid"] == uid_mapas_1
     assert uid_mapas_1 == "mapas_gerais.conteudo"
     paginas_raiz = model.obter_croqui_readonly().paginas
-    assert len(paginas_raiz.explorar) == 1
-    assert len(paginas_raiz.regras) == 1
-    assert len(paginas_raiz.comunidade) == 1
+    assert len(paginas_raiz.explorar.subpaginas) == 1
+    assert len(paginas_raiz.regras.subpaginas) == 1
+    assert len(paginas_raiz.comunidade.subpaginas) == 1
     assert len(model.obter_croqui_readonly().setores_ou_grupos) == 2
 
 

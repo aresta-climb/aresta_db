@@ -206,7 +206,16 @@ def resolver_alvo_mensagem(root_msg: Any, target_msg: Any, indice_uids: Any = No
                         if ativo is not None and ativo != descriptor.name:
                             continue
                     val = getattr(atual, descriptor.name)
-                    if not atual.HasField(descriptor.name) and val is not target_msg:
+                    msg_type = getattr(descriptor, "message_type", None)
+                    eh_container_lazy = msg_type is not None and msg_type.name in (
+                        "PaginasCroqui",
+                        "SecaoPaginas",
+                    )
+                    if (
+                        not atual.HasField(descriptor.name)
+                        and val is not target_msg
+                        and not eh_container_lazy
+                    ):
                         continue
                     prox_sub = (
                         f"{novo_subcaminho}.{descriptor.name}"
@@ -271,7 +280,12 @@ def resolver_caminho_mensagem(root_msg: Any, target_msg: Any) -> str:
                 val = getattr(root_msg, descriptor.name)
                 if val is target_msg:
                     return str(descriptor.name)
-                if not root_msg.HasField(descriptor.name):
+                msg_type = getattr(descriptor, "message_type", None)
+                eh_container_lazy = msg_type is not None and msg_type.name in (
+                    "PaginasCroqui",
+                    "SecaoPaginas",
+                )
+                if not root_msg.HasField(descriptor.name) and not eh_container_lazy:
                     continue
                 sub_caminho = resolver_caminho_mensagem(val, target_msg)
                 if sub_caminho:

@@ -42,7 +42,7 @@ def _construir_croqui_base() -> croqui_pb2.Croqui:
         caminho_thumbnail="imagens/capa.webp",
         publicar_croqui=True,
     )
-    p = c.paginas.explorar.add(uid="uid_botao_01", titulo="Como Chegar")
+    p = c.paginas.explorar.subpaginas.add(uid="uid_botao_01", titulo="Como Chegar")
     p.conteudo.conteudo = "Acesso fácil"
 
     g = c.setores_ou_grupos.add().grupo.conteudo
@@ -120,7 +120,7 @@ def test_detecta_exclusoes_liquidas_blast_radius_e_mudancas_raiz(tmp_path: Path)
     c_del_mapa_btn = croqui_pb2.Croqui()
     c_del_mapa_btn.CopyFrom(base)
     del c_del_mapa_btn.setores_ou_grupos[0].grupo.conteudo.setores[0].conteudo.mapas[0]
-    del c_del_mapa_btn.paginas.explorar[0]
+    del c_del_mapa_btn.paginas.explorar.subpaginas[0]
     aval_del_mb = avaliar_impacto_alteracao_feedback(
         dir_base, _gravar_compilado(tmp_path / "del_mb", c_del_mapa_btn), base, c_del_mapa_btn
     )

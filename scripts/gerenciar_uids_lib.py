@@ -184,7 +184,10 @@ def sanear_uids_croqui(
         paginas = dados_croqui.get("paginas")
         if isinstance(paginas, dict):
             for secao_nome in ("regras", "explorar", "comunidade"):
-                for pagina in paginas.get(secao_nome) or []:
+                secao_dict = paginas.get(secao_nome)
+                if not isinstance(secao_dict, dict):
+                    continue
+                for pagina in secao_dict.get("subpaginas") or []:
                     if isinstance(pagina, dict):
                         pagina_uid = pagina.get("uid")
                         if pagina_uid is None or str(pagina_uid).strip() == "":

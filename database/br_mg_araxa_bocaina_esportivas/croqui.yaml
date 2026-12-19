@@ -15,8 +15,9 @@ url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
 caminho_thumbnail: imagens/capa_p0.webp
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
+  explorar:
+    conteudo:
+      caminho: capa.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -55,4 +56,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

@@ -163,7 +163,7 @@ class TestCamposCustomizadosIntegracao:
         from editor.views.widget_editor_dados import WidgetEditorMarkdown
 
         croqui = Croqui()
-        pagina = croqui.paginas.explorar.add()
+        pagina = croqui.paginas.explorar.subpaginas.add()
         pagina.titulo = "Sobre"
         pagina.conteudo.conteudo = "# Capa Original"
 
@@ -177,17 +177,12 @@ class TestCamposCustomizadosIntegracao:
         # Seleciona a Página na árvore para renderizar seu formulário
         modelo = widget_editor.tree_model
         croqui_idx = modelo.index(0, 0)
-        paginas_idx = next(
+        secao_explorar = next(
             modelo.index(r, 0, croqui_idx)
             for r in range(modelo.rowCount(croqui_idx))
-            if modelo.data(modelo.index(r, 0, croqui_idx)) == "Páginas do Croqui"
+            if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Explorar")
         )
-        expando_explorar = next(
-            modelo.index(r, 0, paginas_idx)
-            for r in range(modelo.rowCount(paginas_idx))
-            if modelo.data(modelo.index(r, 0, paginas_idx)) == "Explorar"
-        )
-        pagina_idx = modelo.index(0, 0, expando_explorar)
+        pagina_idx = modelo.index(0, 0, secao_explorar)
         widget_editor.tree_view.selectionModel().setCurrentIndex(
             pagina_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
         )

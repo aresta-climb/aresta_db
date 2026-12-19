@@ -39,7 +39,7 @@ cidade: Araxá
 estado: MG
 resumo: Descrição do pico
 caminho_thumbnail: imagens/capa.webp
-ultima_migracao: 8
+ultima_migracao: 9
 publicar_croqui: true
 setores_ou_grupos:
 - setor:

@@ -22,8 +22,13 @@ def verify_pb(pb_file: str | Path) -> None:
 
     print(f"ID: {croqui.id}")
     print(f"Nome: {croqui.nome}")
-    total_paginas = (
-        len(croqui.paginas.regras) + len(croqui.paginas.explorar) + len(croqui.paginas.comunidade)
+    total_paginas = sum(
+        (1 if secao.HasField("conteudo") else 0) + len(secao.subpaginas)
+        for secao in (
+            croqui.paginas.regras,
+            croqui.paginas.explorar,
+            croqui.paginas.comunidade,
+        )
     )
     print(f"Páginas: {total_paginas}")
     print(f"Elementos: {len(croqui.setores_ou_grupos)}")

@@ -162,7 +162,8 @@ class IndiceUidsModel(QObject):
         # 1. Páginas estruturadas no Croqui
         if hasattr(croqui, "paginas") and croqui.HasField("paginas"):
             for secao_nome in ("regras", "explorar", "comunidade"):
-                for p in getattr(croqui.paginas, secao_nome, []):
+                secao_msg = getattr(croqui.paginas, secao_nome)
+                for p in secao_msg.subpaginas:
                     p = _desembrulhar(p)
                     uid_p = getattr(p, "uid", "")
                     if uid_p:

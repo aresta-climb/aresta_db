@@ -14,34 +14,36 @@ url_google_maps: https://maps.app.goo.gl/an6b45Wq8bGkwSFy6
 caminho_thumbnail: imagens/capa_p0_i2.webp
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: 30BizbauIszT3n
-    titulo: Ética
-    conteudo:
-      caminho: etica.md
-  - uid: mjJF31lc8mRkBy
-    titulo: Regras CEMONTA
-    conteudo:
-      caminho: anexo_regras_cemonta.md
+    subpaginas:
+    - uid: 30BizbauIszT3n
+      titulo: Ética
+      conteudo:
+        caminho: etica.md
+    - uid: mjJF31lc8mRkBy
+      titulo: Regras CEMONTA
+      conteudo:
+        caminho: anexo_regras_cemonta.md
   explorar:
-  - uid: 5TwqFVNnblyrkV
-    titulo: Apresentação
     conteudo:
-      caminho: apresentacao.md
-  - uid: QDo013G64e2lNr
-    titulo: A Cidade
-    conteudo:
-      caminho: a_cidade.md
-  - uid: v1gNv6E48u1d5T
-    titulo: Legenda
-    conteudo:
-      caminho: legenda.md
-  - uid: GnobcSHEQEGsCe
-    titulo: Áreas de Escalada
-    conteudo:
-      caminho: areas_de_escalada.md
+      caminho: capa.md
+    subpaginas:
+    - uid: 5TwqFVNnblyrkV
+      titulo: Apresentação
+      conteudo:
+        caminho: apresentacao.md
+    - uid: QDo013G64e2lNr
+      titulo: A Cidade
+      conteudo:
+        caminho: a_cidade.md
+    - uid: v1gNv6E48u1d5T
+      titulo: Legenda
+      conteudo:
+        caminho: legenda.md
+    - uid: GnobcSHEQEGsCe
+      titulo: Áreas de Escalada
+      conteudo:
+        caminho: areas_de_escalada.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -80,4 +82,4 @@ setores_ou_grupos:
 revisado_manualmente: true
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

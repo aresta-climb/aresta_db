@@ -14,22 +14,7 @@ creditos:
 - alexsandro martins
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # afloramento CORUMBÁ
-
-      entre Arcos e Pains - MG - Brasil
-
-      **CROQUI - JUNHO - 2023**
-
-      | ![Capa](imagens/capa_p0.webp) |
-      | :--: |
-      | *Capa* |
-
-      desenvolvido por alexsandro
   regras:
-  - uid: VcEYp7pOIOCNQU
-    titulo: Atenção e Regras
     conteudo:
       conteudo: |-
         # Atenção e Observações
@@ -62,9 +47,21 @@ paginas:
         - Utilize equipamentos de segurança e verifique seu estado de conservação;
         - Cuidado com pedras soltas principalmente em setores e vias novas;
         - Antes de conquistar uma via de escalada entre em contato com o GT.
+  explorar:
+    conteudo:
+      conteudo: |-
+        # afloramento CORUMBÁ
+
+        entre Arcos e Pains - MG - Brasil
+
+        **CROQUI - JUNHO - 2023**
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        desenvolvido por alexsandro
   comunidade:
-  - uid: b0H0q7uldTH330
-    titulo: Parcerias e Contato
     conteudo:
       conteudo: |-
         # Parcerias e Contato
@@ -4332,7 +4329,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 116
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 53
   total_setores: 4
@@ -4378,8 +4375,7 @@ botoes:
         | *Capa* |
 
         desenvolvido por alexsandro
-- texto: Atenção e Regras
-  uid: VcEYp7pOIOCNQU
+- texto: Regras
   destino:
     secao_textual:
       conteudo: |-
@@ -4413,8 +4409,7 @@ botoes:
         - Utilize equipamentos de segurança e verifique seu estado de conservação;
         - Cuidado com pedras soltas principalmente em setores e vias novas;
         - Antes de conquistar uma via de escalada entre em contato com o GT.
-- texto: Parcerias e Contato
-  uid: b0H0q7uldTH330
+- texto: Comunidade
   destino:
     secao_textual:
       conteudo: |-

@@ -297,7 +297,8 @@ def extrair_dados_croqui_para_catalogo(
     # 1. Extração de Páginas do croqui (indexadas com tipo="botao" para compatibilidade de deep links)
     if croqui.HasField("paginas"):
         for secao_nome in ("regras", "explorar", "comunidade"):
-            for pagina in getattr(croqui.paginas, secao_nome, []):
+            secao_msg = getattr(croqui.paginas, secao_nome)
+            for pagina in secao_msg.subpaginas:
                 p_uid = getattr(pagina, "uid", "").strip()
                 if not p_uid:
                     continue

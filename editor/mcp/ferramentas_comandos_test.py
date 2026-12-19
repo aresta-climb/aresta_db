@@ -1036,14 +1036,15 @@ def test_ferramentas_comandos_nao_reconstroem_indice_uids_para_campos_sem_uid(qa
 
 def test_aresta_criar_pagina_croqui_e_rejeicao_fail_fast_de_uid(qapp, tmp_path: Path):
     """
-    Valida aresta_criar_pagina_croqui para capa/regras/explorar/comunidade (NanoID CSPRNG,
-    caminho_novo sanitizado, QUndoStack, IndiceUidsModel) e rejeição fail-fast de qualquer
-    uid enviado pelo agente na criação via aresta_criar_pagina_croqui ou aresta_adicionar_repeated.
+    Valida aresta_criar_pagina_croqui para seções simétricas regras/explorar/comunidade
+    (tanto destino='subpagina' quanto destino='conteudo_base', NanoID CSPRNG, caminho_novo
+    sanitizado, QUndoStack, IndiceUidsModel) e rejeição fail-fast de qualquer uid enviado
+    pelo agente ou seção/destino inválidos.
     """
     model, undo_stack, _, _, servidor = _montar_ambiente_comandos(tmp_path)
     raiz = model.obter_croqui_readonly()
 
-    # 1. Criar página em 'regras' com nome de arquivo automático a partir do título
+    # 1. Criar subpágina em 'regras' com nome de arquivo automático a partir do título
     res_regras = _chamar(
         servidor,
         "aresta_criar_pagina_croqui",
@@ -1056,11 +1057,12 @@ def test_aresta_criar_pagina_croqui_e_rejeicao_fail_fast_de_uid(qapp, tmp_path: 
     )
     assert res_regras["status"] == "ok"
     assert res_regras["secao"] == "regras"
+    assert res_regras["destino"] == "subpagina"
     assert len(res_regras["uid"]) == 14
-    assert res_regras["caminho"] == "paginas.regras.0"
+    assert res_regras["caminho"] == "paginas.regras.subpaginas.0"
     assert res_regras["arquivo"] == "codigo_de_conduta.md"
-    assert len(raiz.paginas.regras) == 1
-    pag_regras = raiz.paginas.regras[0]
+    assert len(raiz.paginas.regras.subpaginas) == 1
+    pag_regras = raiz.paginas.regras.subpaginas[0]
     assert pag_regras.uid == res_regras["uid"]
     assert pag_regras.titulo == "Código de Conduta"
     assert pag_regras.subtitulo == "Boas práticas"
@@ -1075,35 +1077,39 @@ def test_aresta_criar_pagina_croqui_e_rejeicao_fail_fast_de_uid(qapp, tmp_path: 
 
     # Undo/Redo reverte e reaplica a criação da página
     undo_stack.undo()
-    assert len(raiz.paginas.regras) == 0
+    assert len(raiz.paginas.regras.subpaginas) == 0
     assert model.indice_uids.existe(res_regras["uid"]) is False
     undo_stack.redo()
-    assert len(raiz.paginas.regras) == 1
+    assert len(raiz.paginas.regras.subpaginas) == 1
     assert model.indice_uids.existe(res_regras["uid"]) is True
 
-    # 2. Definir capa inline em Explorar com caminho_novo padrão capa.md
-    res_capa = _chamar(
+    # 2. Definir conteúdo base inline em Explorar com caminho_novo padrão explorar.md
+    res_base_exp = _chamar(
         servidor,
         "aresta_criar_pagina_croqui",
         {
-            "secao": "capa",
+            "secao": "explorar",
+            "destino": "conteudo_base",
             "conteudo_markdown": "![Capa](imagens/capa.webp)\nBem-vindo!",
         },
     )
-    assert res_capa == {
+    assert res_base_exp == {
         "status": "ok",
-        "secao": "capa",
+        "secao": "explorar",
+        "destino": "conteudo_base",
         "uid": "",
-        "caminho": "paginas.capa",
-        "arquivo": "capa.md",
+        "caminho": "paginas.explorar.conteudo",
+        "arquivo": "explorar.md",
     }
-    assert raiz.paginas.capa.conteudo == "![Capa](imagens/capa.webp)\nBem-vindo!"
+    assert raiz.paginas.explorar.conteudo.conteudo == "![Capa](imagens/capa.webp)\nBem-vindo!"
     assert (
-        raiz.paginas.capa.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo].caminho_novo
-        == "capa.md"
+        raiz.paginas.explorar.conteudo.Extensions[
+            croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
+        ].caminho_novo
+        == "explorar.md"
     )
 
-    # 3. Criar páginas em 'explorar' e 'comunidade' com nome_arquivo personalizado e sanitizado
+    # 3. Criar subpáginas em 'explorar' e 'comunidade' com nome_arquivo personalizado e sanitizado
     res_exp = _chamar(
         servidor,
         "aresta_criar_pagina_croqui",
@@ -1114,7 +1120,7 @@ def test_aresta_criar_pagina_croqui_e_rejeicao_fail_fast_de_uid(qapp, tmp_path: 
             "nome_arquivo": "Acesso Principal",
         },
     )
-    assert res_exp["caminho"] == "paginas.explorar.0"
+    assert res_exp["caminho"] == "paginas.explorar.subpaginas.0"
     assert res_exp["arquivo"] == "acesso_principal.md"
     assert len(res_exp["uid"]) == 14
 
@@ -1127,17 +1133,17 @@ def test_aresta_criar_pagina_croqui_e_rejeicao_fail_fast_de_uid(qapp, tmp_path: 
             "conteudo_markdown": "Agradecimentos à comunidade local.",
         },
     )
-    assert res_com["caminho"] == "paginas.comunidade.0"
+    assert res_com["caminho"] == "paginas.comunidade.subpaginas.0"
     assert res_com["arquivo"] == "creditos.md"
     assert len(res_com["uid"]) == 14
 
-    # 4. Criação limpa via aresta_adicionar_repeated em PaginasCroqui gera UID e retorna caminho
+    # 4. Criação limpa via aresta_adicionar_repeated em SecaoPaginas gera UID e retorna caminho
     res_add_pag = _chamar(
         servidor,
         "aresta_adicionar_repeated",
         {
-            "alvo": "paginas",
-            "campo": "explorar",
+            "alvo": "paginas.explorar",
+            "campo": "subpaginas",
             "valor": {
                 "titulo": "História",
                 "conteudo": {"conteudo": "Primeiras conquistas nos anos 90."},
@@ -1146,16 +1152,22 @@ def test_aresta_criar_pagina_croqui_e_rejeicao_fail_fast_de_uid(qapp, tmp_path: 
     )
     assert len(res_add_pag["uid"]) == 14
     assert res_add_pag["uid_gerado"] == res_add_pag["uid"]
-    assert res_add_pag["caminho"] == "paginas.explorar.1"
+    assert res_add_pag["caminho"] == "paginas.explorar.subpaginas.1"
     assert model.indice_uids.existe(res_add_pag["uid"]) is True
 
     # 5. Validações fail-fast em aresta_criar_pagina_croqui sem empilhar comandos na QUndoStack
     comandos_antes = undo_stack.count()
-    with pytest.raises(RuntimeError, match="Seção 'invalida' inválida"):
+    with pytest.raises(RuntimeError, match="Seção 'capa' inválida"):
         _chamar(
             servidor,
             "aresta_criar_pagina_croqui",
-            {"secao": "invalida", "titulo": "X", "conteudo_markdown": "Texto"},
+            {"secao": "capa", "conteudo_markdown": "Legado proibido"},
+        )
+    with pytest.raises(RuntimeError, match="Destino 'invalido' inválido"):
+        _chamar(
+            servidor,
+            "aresta_criar_pagina_croqui",
+            {"secao": "regras", "destino": "invalido", "conteudo_markdown": "Texto"},
         )
     with pytest.raises(RuntimeError, match="obrigatório"):
         _chamar(
@@ -1179,8 +1191,8 @@ def test_aresta_criar_pagina_croqui_e_rejeicao_fail_fast_de_uid(qapp, tmp_path: 
     # 6. Rejeição fail-fast de UID enviado pelo agente em aresta_adicionar_repeated (direto e aninhado)
     payloads_uid_proibidos = [
         (
-            "paginas",
-            "regras",
+            "paginas.regras",
+            "subpaginas",
             {"valor": {"uid": "uid_forjado_01", "titulo": "Regra Forjada"}},
         ),
         (

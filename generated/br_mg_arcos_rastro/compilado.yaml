@@ -12,20 +12,7 @@ creditos:
 - Alexsandro
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      | ![capa](imagens/capa_p0.webp) |
-      | :--: |
-      | *capa* |
-
-      # afloramento RASTRO
-      ## Arcos - MG - Brasil
-      ## CROQUI - JUNHO - 2023
-
-      Desenvolvido por: alexsandro
   regras:
-  - uid: agrY39DIz2w9ol
-    titulo: Atenção e Regras
     conteudo:
       conteudo: |-
         # Atenção e Regras
@@ -53,9 +40,19 @@ paginas:
         - Utilize equipamentos de segurança e verifique seu estado de conservação;
         - Cuidado com pedras soltas principalmente em setores e vias novas;
         - Antes de conquistar uma via de escalada entre em contato com o GT.
+  explorar:
+    conteudo:
+      conteudo: |-
+        | ![capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *capa* |
+
+        # afloramento RASTRO
+        ## Arcos - MG - Brasil
+        ## CROQUI - JUNHO - 2023
+
+        Desenvolvido por: alexsandro
   comunidade:
-  - uid: 4EQponVBX9RJRA
-    titulo: Parcerias e Contato
     conteudo:
       conteudo: |-
         # Parcerias e Contato
@@ -10014,7 +10011,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 119
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 247
   total_setores: 17
@@ -10078,8 +10075,7 @@ botoes:
         ## CROQUI - JUNHO - 2023
 
         Desenvolvido por: alexsandro
-- texto: Atenção e Regras
-  uid: agrY39DIz2w9ol
+- texto: Regras
   destino:
     secao_textual:
       conteudo: |-
@@ -10108,8 +10104,7 @@ botoes:
         - Utilize equipamentos de segurança e verifique seu estado de conservação;
         - Cuidado com pedras soltas principalmente em setores e vias novas;
         - Antes de conquistar uma via de escalada entre em contato com o GT.
-- texto: Parcerias e Contato
-  uid: 4EQponVBX9RJRA
+- texto: Comunidade
   destino:
     secao_textual:
       conteudo: |-

@@ -41,14 +41,17 @@ def test_validar_movimento_permitido_grupo_entre_itens_no_croqui():
 
 
 def test_validar_movimento_permitido_paginas_texto():
-    """Páginas podem ser reordenadas entre si ou soltas no fim de regras/explorar/comunidade, nunca aninhadas."""
+    """Páginas podem ser reordenadas entre si, soltas sobre SecaoPaginas ou antes de + Adicionar Página."""
     assert validar_movimento_permitido("paginatexto", "paginatexto", eh_sobre_item=False) is True
     assert validar_movimento_permitido("paginatexto", "paginatexto", eh_sobre_item=True) is False
+    assert validar_movimento_permitido("paginatexto", "secaopaginas", eh_sobre_item=True) is True
+    assert validar_movimento_permitido("paginatexto", "secaopaginas", eh_sobre_item=False) is False
+    assert validar_movimento_permitido("secaopaginas", "secaopaginas", eh_sobre_item=False) is False
     assert validar_movimento_permitido("paginatexto", "setor", eh_sobre_item=False) is False
     assert validar_movimento_permitido("paginatexto", "grupo", eh_sobre_item=False) is False
     assert (
         validar_movimento_permitido(
-            "paginatexto", "no_adicao", eh_sobre_item=False, campo_destino="regras"
+            "paginatexto", "no_adicao", eh_sobre_item=False, campo_destino="subpaginas"
         )
         is True
     )

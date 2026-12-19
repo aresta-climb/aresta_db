@@ -17,16 +17,13 @@ creditos:
 - Grupo de Trabalho
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: OEeCUqkFvVxFfV
-    titulo: Observações Importantes
     conteudo:
       caminho: observacoes_importantes.md
+  explorar:
+    conteudo:
+      caminho: capa.md
   comunidade:
-  - uid: UDV8TEtryl2lxI
-    titulo: Parcerias
     conteudo:
       caminho: parcerias.md
 mapas_gerais:
@@ -45,4 +42,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

@@ -12,199 +12,203 @@ url_google_maps: https://maps.app.goo.gl/an6b45Wq8bGkwSFy6
 caminho_thumbnail: imagens/capa_p0_i2.webp
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: "# GUIA DE ESCALADA DA SERRA DO LENHEIRO\n\n## 5ª Edição\n\n| ![Capa
-      do Guia de Escalada da Serra do Lenheiro](imagens/capa_p0_i2.webp) |\n| :--:
-      |\n| *Capa do Guia de Escalada da Serra do Lenheiro* |\n\n**São João Del Rei
-      – MG**  \n\n**Atenção:** Para escalar no CEMONTA é necessário pegar autorização
-      prévia!"
   regras:
-  - uid: 30BizbauIszT3n
-    titulo: Ética
-    conteudo:
-      conteudo: |-
-        # Ética
+    subpaginas:
+    - uid: 30BizbauIszT3n
+      titulo: Ética
+      conteudo:
+        conteudo: |-
+          # Ética
 
-        | ![FEMERJ - Federação de Esportes de Montanha do Estado do Rio de Janeiro](imagens/etica_p0_i3.webp) |
-        | :--: |
-        | *FEMERJ - Federação de Esportes de Montanha do Estado do Rio de Janeiro* |
+          | ![FEMERJ - Federação de Esportes de Montanha do Estado do Rio de Janeiro](imagens/etica_p0_i3.webp) |
+          | :--: |
+          | *FEMERJ - Federação de Esportes de Montanha do Estado do Rio de Janeiro* |
 
-        - Como visto acima, a escalada na região tem suas raízes na escalada móvel. Portanto, deve-se preservar este estilo ao máximo, priorizando o uso de proteções móveis sempre que possível.
-        - De qualquer forma, sempre que for abrir alguma via consulte, além deste Guia, algum escalador local pois podem haver restrições, projetos ou até mesmo vias antigas que ainda não foram catalogadas.
-        - Em hipótese alguma pode-se cavar ou acrescentar agarras para facilitar a escalada.
-        - Evitar uso excessivo de magnésio, limpe as agarras caso tenha deixado marcas. Um dos encantos da escalada é desvendar os movimentos, não tire esse privilégio dos outros.
-        - As áreas de escalada estão em propriedades privadas, portanto respeite essas pessoas ao máximo e não faça nada que não faria em sua casa. Deixe porteiras e tronqueiras conforme as encontrou, não obstrua passagens com o veículo, não acampe sem permissão, não faça fogueiras, não deixe rastros. Siga à risca as regras de uso do CEMONTA quando for nos Três Pontões, sempre com autorização e uso do capacete.
-        - Preserve a natureza, leve todo o lixo embora.
-        - Não fazer necessidade fisiológica próximo das trilhas ou áreas de escalada. Em caso de necessidade afastar-se ao máximo e enterrar os resíduos.
-        - Caso encontre costuras ou outro equipamento em alguma via, não remova! Com certeza é de algum escalador que está malhando a via e vai retirar depois.
-        - Escaladores de fora se possível fazer contato com alguém local antes de ir escalar.
-  - uid: mjJF31lc8mRkBy
-    titulo: Regras CEMONTA
-    conteudo:
-      conteudo: "# NORMAS DE CONDUTA E AUTORIZAÇÃO PARA USO DO CAMPO ESCOLA DE MONTANHISMO
-        (CEMONTA)\n\n## SERRA DO LENHEIRO – TRÊS PONTÕES\n[\U0001F4E5 Baixar Ficha
-        para Autorização de Uso do CEMONTA (PDF)](anexos/ficha_autorizacao_cemonta.pdf)\n\n[\U0001F4E5
-        Baixar Termo de Reconhecimento de Riscos (PDF)](anexos/termo_reconhecimento_riscos_cemonta.pdf)\n\nO
-        Campo Escola de Montanhismo (CEMONTA), mais conhecido como Lenheiro ou Três
-        Pontões, está localizado na cidade de São João del – Rei, MG, em uma Área
-        Militar, de propriedade do Exército Brasileiro. Por esta razão e para o bom
-        relacionamento entre escaladores e o 11º Batalhão de Infantaria de Montanha
-        (11º BI Mth), responsável pela área, as regras abaixo devem ser seguidas:\n\n1.
-        O 11º BI Mth tem atividades práticas no CEMONTA durante todo o ano. É proibida
-        a prática da escalada por civis nos dias em que houver atividades militares
-        no local.\n2. Antes de solicitar autorização, o escalador deverá se certificar
-        de que não haverá atividades militares no local, verificando os períodos disponibilizados
-        à Federação de Escalada e Montanhismo de Minas Gerais (FEMEMG) – Em caráter
-        excepcional, poderá haver a utilização do CEMONTA fora destes períodos estipulados,
-        fazendo-se importante o contato prévio com o Batalhão.\n3. Para solicitar
-        autorização, o escalador responsável pelo grupo deverá preencher a “Ficha
-        para Autorização de uso do CEMONTA”, e remetê-la para o 11º BIMth, com o mínimo
-        de sete dias de antecedência, através do e-mail: ciopmth@gmail.com . O Batalhão
-        responderá ao remetente, no e-mail do escalador, se foi ou não autorizada
-        sua solicitação. Caso tenha sido autorizada, todos os participantes do grupo
-        deverão se dirigir ao 11º Batalhão de Infantaria de Montanha, entre às 08:00
-        e às 18:00 horas, para assinar o “Termo de Reconhecimento de Riscos” e pegar
-        as chaves das instalações sanitárias do CEMONTA.\n4. Após a atividade de escalada,
-        o grupo deverá deixar as instalações sanitárias nas mesmas condições de limpeza
-        que receberam e entregar as chaves no 11º BIMth.\n5. É proibida a equipagem
-        de vias ou grampeação.\n6. Todo lixo produzido deverá ser conduzido de volta
-        pelo escalador e depositado em local adequado, fora do CEMONTA.\n7. Leve seu
-        material de escalada. O Batalhão não possui qualquer material para empréstimo.\n8.
-        Tenha certeza de deixar o local tão limpo quanto o encontrou.\n9. É proibida
-        a prática isolada da atividade, devendo ser realizada, no mínimo, em dupla.\n10.
-        É obrigatório o uso de capacete durante a prática de qualquer modalidade de
-        escalada.\n11. Não deve ser dispensada, sob qualquer pretexto, a segurança
-        durante as escaladas, seja ela proporcionada por cordas e outros meios, seja
-        pelos próprios praticantes (segurança aproximada).\n12. É proibida a utilização
-        do galpão de instrução.\n13. As necessidades fisiológicas deverão ser realizadas
-        junto às instalações sanitárias, existentes no CEMONTA.\n14. É proibido o
-        corte ou derrubada de qualquer árvore ou arbusto no local, bem como a retirada
-        de grama.\n\n15. É proibido o consumo de bebidas alcoólicas no local.\n16.
-        É proibido o acendimento de fogueiras no local.\n17. É proibida a transposição
-        da cerca de isolamento das pinturas rupestres.\n18. A autorização de uso do
-        CEMONTA não inclui permissão para acessar outras áreas de propriedade particular.\n19.
-        Durante a escalada no CEMONTA, você pode ser interpelado por militares do
-        11º BIMth que realizam rondas no local. Nesta situação, basta identificar-se
-        e apresentar a autorização recebida.\n20. É proibido gravar nomes, datas ou
-        sinais em pedras, árvores, imóveis, placas ou outros bens do CEMONTA;\n21.
-        É proibido provocar qualquer tipo de barulho que possa perturbar a fauna local
-        (Ex: estampidos, gritos ou utilização de aparelhos de som de qualquer espécie).\n22.
-        Para a visita de grupos com a finalidade de realizar cursos de escalada, deve
-        ser apresentada a carteira de guia ou instrutor de algum clube, ou entidade
-        ligada às federações ou associações que compõem a Confederação Brasileira
-        de Montanhismo e Escalada (CBME).\n23. O uso ou posse de drogas em ambiente
-        militar (CEMONTA) será tratado com o mesmo rigor que o tráfico de drogas,
-        não havendo distinção, no Direito Penal Militar, da figura do usuário e do
-        traficante, conforme artigo 290 do Decreto-Lei Nº 1.001/69.\n24. Na ocorrência
-        do descumprimento de qualquer uma destas regras, ou de qualquer outra conduta
-        que traga consequências negativas para a preservação do local, o responsável
-        será retirado do CEMONTA, e poderá ser negada sua entrada no local em solicitações
-        posteriores, sem prejuízo das responsabilidades cíveis, administrativas e
-        penais aplicáveis.\n\nGUSTAVO TIYODI NAKASHIMA - TC  \nComandante do 11º Batalhão
-        de Infantaria de Montanha"
+          - Como visto acima, a escalada na região tem suas raízes na escalada móvel. Portanto, deve-se preservar este estilo ao máximo, priorizando o uso de proteções móveis sempre que possível.
+          - De qualquer forma, sempre que for abrir alguma via consulte, além deste Guia, algum escalador local pois podem haver restrições, projetos ou até mesmo vias antigas que ainda não foram catalogadas.
+          - Em hipótese alguma pode-se cavar ou acrescentar agarras para facilitar a escalada.
+          - Evitar uso excessivo de magnésio, limpe as agarras caso tenha deixado marcas. Um dos encantos da escalada é desvendar os movimentos, não tire esse privilégio dos outros.
+          - As áreas de escalada estão em propriedades privadas, portanto respeite essas pessoas ao máximo e não faça nada que não faria em sua casa. Deixe porteiras e tronqueiras conforme as encontrou, não obstrua passagens com o veículo, não acampe sem permissão, não faça fogueiras, não deixe rastros. Siga à risca as regras de uso do CEMONTA quando for nos Três Pontões, sempre com autorização e uso do capacete.
+          - Preserve a natureza, leve todo o lixo embora.
+          - Não fazer necessidade fisiológica próximo das trilhas ou áreas de escalada. Em caso de necessidade afastar-se ao máximo e enterrar os resíduos.
+          - Caso encontre costuras ou outro equipamento em alguma via, não remova! Com certeza é de algum escalador que está malhando a via e vai retirar depois.
+          - Escaladores de fora se possível fazer contato com alguém local antes de ir escalar.
+    - uid: mjJF31lc8mRkBy
+      titulo: Regras CEMONTA
+      conteudo:
+        conteudo: "# NORMAS DE CONDUTA E AUTORIZAÇÃO PARA USO DO CAMPO ESCOLA DE MONTANHISMO
+          (CEMONTA)\n\n## SERRA DO LENHEIRO – TRÊS PONTÕES\n[\U0001F4E5 Baixar Ficha
+          para Autorização de Uso do CEMONTA (PDF)](anexos/ficha_autorizacao_cemonta.pdf)\n\n[\U0001F4E5
+          Baixar Termo de Reconhecimento de Riscos (PDF)](anexos/termo_reconhecimento_riscos_cemonta.pdf)\n\nO
+          Campo Escola de Montanhismo (CEMONTA), mais conhecido como Lenheiro ou Três
+          Pontões, está localizado na cidade de São João del – Rei, MG, em uma Área
+          Militar, de propriedade do Exército Brasileiro. Por esta razão e para o
+          bom relacionamento entre escaladores e o 11º Batalhão de Infantaria de Montanha
+          (11º BI Mth), responsável pela área, as regras abaixo devem ser seguidas:\n\n1.
+          O 11º BI Mth tem atividades práticas no CEMONTA durante todo o ano. É proibida
+          a prática da escalada por civis nos dias em que houver atividades militares
+          no local.\n2. Antes de solicitar autorização, o escalador deverá se certificar
+          de que não haverá atividades militares no local, verificando os períodos
+          disponibilizados à Federação de Escalada e Montanhismo de Minas Gerais (FEMEMG)
+          – Em caráter excepcional, poderá haver a utilização do CEMONTA fora destes
+          períodos estipulados, fazendo-se importante o contato prévio com o Batalhão.\n3.
+          Para solicitar autorização, o escalador responsável pelo grupo deverá preencher
+          a “Ficha para Autorização de uso do CEMONTA”, e remetê-la para o 11º BIMth,
+          com o mínimo de sete dias de antecedência, através do e-mail: ciopmth@gmail.com
+          . O Batalhão responderá ao remetente, no e-mail do escalador, se foi ou
+          não autorizada sua solicitação. Caso tenha sido autorizada, todos os participantes
+          do grupo deverão se dirigir ao 11º Batalhão de Infantaria de Montanha, entre
+          às 08:00 e às 18:00 horas, para assinar o “Termo de Reconhecimento de Riscos”
+          e pegar as chaves das instalações sanitárias do CEMONTA.\n4. Após a atividade
+          de escalada, o grupo deverá deixar as instalações sanitárias nas mesmas
+          condições de limpeza que receberam e entregar as chaves no 11º BIMth.\n5.
+          É proibida a equipagem de vias ou grampeação.\n6. Todo lixo produzido deverá
+          ser conduzido de volta pelo escalador e depositado em local adequado, fora
+          do CEMONTA.\n7. Leve seu material de escalada. O Batalhão não possui qualquer
+          material para empréstimo.\n8. Tenha certeza de deixar o local tão limpo
+          quanto o encontrou.\n9. É proibida a prática isolada da atividade, devendo
+          ser realizada, no mínimo, em dupla.\n10. É obrigatório o uso de capacete
+          durante a prática de qualquer modalidade de escalada.\n11. Não deve ser
+          dispensada, sob qualquer pretexto, a segurança durante as escaladas, seja
+          ela proporcionada por cordas e outros meios, seja pelos próprios praticantes
+          (segurança aproximada).\n12. É proibida a utilização do galpão de instrução.\n13.
+          As necessidades fisiológicas deverão ser realizadas junto às instalações
+          sanitárias, existentes no CEMONTA.\n14. É proibido o corte ou derrubada
+          de qualquer árvore ou arbusto no local, bem como a retirada de grama.\n\n15.
+          É proibido o consumo de bebidas alcoólicas no local.\n16. É proibido o acendimento
+          de fogueiras no local.\n17. É proibida a transposição da cerca de isolamento
+          das pinturas rupestres.\n18. A autorização de uso do CEMONTA não inclui
+          permissão para acessar outras áreas de propriedade particular.\n19. Durante
+          a escalada no CEMONTA, você pode ser interpelado por militares do 11º BIMth
+          que realizam rondas no local. Nesta situação, basta identificar-se e apresentar
+          a autorização recebida.\n20. É proibido gravar nomes, datas ou sinais em
+          pedras, árvores, imóveis, placas ou outros bens do CEMONTA;\n21. É proibido
+          provocar qualquer tipo de barulho que possa perturbar a fauna local (Ex:
+          estampidos, gritos ou utilização de aparelhos de som de qualquer espécie).\n22.
+          Para a visita de grupos com a finalidade de realizar cursos de escalada,
+          deve ser apresentada a carteira de guia ou instrutor de algum clube, ou
+          entidade ligada às federações ou associações que compõem a Confederação
+          Brasileira de Montanhismo e Escalada (CBME).\n23. O uso ou posse de drogas
+          em ambiente militar (CEMONTA) será tratado com o mesmo rigor que o tráfico
+          de drogas, não havendo distinção, no Direito Penal Militar, da figura do
+          usuário e do traficante, conforme artigo 290 do Decreto-Lei Nº 1.001/69.\n24.
+          Na ocorrência do descumprimento de qualquer uma destas regras, ou de qualquer
+          outra conduta que traga consequências negativas para a preservação do local,
+          o responsável será retirado do CEMONTA, e poderá ser negada sua entrada
+          no local em solicitações posteriores, sem prejuízo das responsabilidades
+          cíveis, administrativas e penais aplicáveis.\n\nGUSTAVO TIYODI NAKASHIMA
+          - TC  \nComandante do 11º Batalhão de Infantaria de Montanha"
   explorar:
-  - uid: 5TwqFVNnblyrkV
-    titulo: Apresentação
     conteudo:
-      conteudo: |-
-        # Apresentação
+      conteudo: "# GUIA DE ESCALADA DA SERRA DO LENHEIRO\n\n## 5ª Edição\n\n| ![Capa
+        do Guia de Escalada da Serra do Lenheiro](imagens/capa_p0_i2.webp) |\n| :--:
+        |\n| *Capa do Guia de Escalada da Serra do Lenheiro* |\n\n**São João Del Rei
+        – MG**  \n\n**Atenção:** Para escalar no CEMONTA é necessário pegar autorização
+        prévia!"
+    subpaginas:
+    - uid: 5TwqFVNnblyrkV
+      titulo: Apresentação
+      conteudo:
+        conteudo: |-
+          # Apresentação
 
-        ## O Guia
+          ## O Guia
 
-        Este guia foi feito através de um trabalho colaborativo de alguns escaladores com o intuito de servir como orientação para os praticantes que desejam escalar na Serra do Lenheiro, assim como organizar e eternizar as informações que estavam espalhadas em arquivos antigos e na cabeça dos escaladores, correndo o risco de se perderem no tempo.
+          Este guia foi feito através de um trabalho colaborativo de alguns escaladores com o intuito de servir como orientação para os praticantes que desejam escalar na Serra do Lenheiro, assim como organizar e eternizar as informações que estavam espalhadas em arquivos antigos e na cabeça dos escaladores, correndo o risco de se perderem no tempo.
 
-        Este trabalho teve início com uma grande catalogação de vias feito pelo então capitão do 11BIMth Douglas Oliveira, que serviu de base para tudo. Partindo desse levantamento, em 2015 o próprio Douglas se juntou com o instrutor de escalada Jonatas Lima que além de seu conhecimento, veio a somar com repetição de várias vias, fotos e outros materiais que foram digitalizados pelo atual presidente da FEMERJ Pedro Bugim que também contribuiu com material próprio. Após uma paralisação de alguns anos, em 2020 foi dado continuidade no trabalho pelos escaladores sanjoanenses Pedro Naves e Michel Rodrigues que levantaram mais informações faltantes para então finalizar o trabalho, contando com grande ajuda de Luiz Cláudio e Leonardo Rodrigues que compartilharam conhecimentos.
+          Este trabalho teve início com uma grande catalogação de vias feito pelo então capitão do 11BIMth Douglas Oliveira, que serviu de base para tudo. Partindo desse levantamento, em 2015 o próprio Douglas se juntou com o instrutor de escalada Jonatas Lima que além de seu conhecimento, veio a somar com repetição de várias vias, fotos e outros materiais que foram digitalizados pelo atual presidente da FEMERJ Pedro Bugim que também contribuiu com material próprio. Após uma paralisação de alguns anos, em 2020 foi dado continuidade no trabalho pelos escaladores sanjoanenses Pedro Naves e Michel Rodrigues que levantaram mais informações faltantes para então finalizar o trabalho, contando com grande ajuda de Luiz Cláudio e Leonardo Rodrigues que compartilharam conhecimentos.
 
-        Por se tratar de um guia voltado mais pra escalada recreativa, também não foram incluídas muitas das rotas de treinamento do exército.
+          Por se tratar de um guia voltado mais pra escalada recreativa, também não foram incluídas muitas das rotas de treinamento do exército.
 
-        Por possuir vias com quase 40 anos conquistadas por escaladores de várias regiões, catalogá-las não foi tarefa fácil e por isso podem haver erros. Qualquer observação será sempre bem-vinda para que correções possam ser feitas ao longo do tempo. Para isso, favor fazer contato com Pedro Naves no (32) 9 9945-7715 ou Michel (32) 9 9932-5359.
+          Por possuir vias com quase 40 anos conquistadas por escaladores de várias regiões, catalogá-las não foi tarefa fácil e por isso podem haver erros. Qualquer observação será sempre bem-vinda para que correções possam ser feitas ao longo do tempo. Para isso, favor fazer contato com Pedro Naves no (32) 9 9945-7715 ou Michel (32) 9 9932-5359.
 
-        A escalada é um esporte de risco e este guia não capacita o leitor a praticar o esporte de forma segura. Para isso, procure por instrutores/guias capacitados. Além de ser um esporte de alta intensidade que requer uma boa preparação e cuidados com o corpo.
+          A escalada é um esporte de risco e este guia não capacita o leitor a praticar o esporte de forma segura. Para isso, procure por instrutores/guias capacitados. Além de ser um esporte de alta intensidade que requer uma boa preparação e cuidados com o corpo.
 
-        Portanto, pratique de forma responsável, seguindo a ética local e não tome nenhuma atitude sem comunicar com escaladores locais. Boas escaladas!
+          Portanto, pratique de forma responsável, seguindo a ética local e não tome nenhuma atitude sem comunicar com escaladores locais. Boas escaladas!
 
-        | ![Abrigo Lagos e Jonatas Lima](imagens/apresentacao_p0_i2.webp) |
-        | :--: |
-        | *Abrigo Lagos e Jonatas Lima* |
+          | ![Abrigo Lagos e Jonatas Lima](imagens/apresentacao_p0_i2.webp) |
+          | :--: |
+          | *Abrigo Lagos e Jonatas Lima* |
 
-        | ![Espaço Amari - Fisioterapia e Pilates](imagens/apresentacao_p0_i3.webp) |
-        | :--: |
-        | *Espaço Amari - Fisioterapia e Pilates* |
-  - uid: QDo013G64e2lNr
-    titulo: A Cidade
-    conteudo:
-      conteudo: |-
-        # A cidade
+          | ![Espaço Amari - Fisioterapia e Pilates](imagens/apresentacao_p0_i3.webp) |
+          | :--: |
+          | *Espaço Amari - Fisioterapia e Pilates* |
+    - uid: QDo013G64e2lNr
+      titulo: A Cidade
+      conteudo:
+        conteudo: |-
+          # A cidade
 
-        O município de São João Del Rei está localizado na região do Campo das Vertentes no sudeste de Minas Gerais e possui uma população estimada em torno de 90.000 habitantes. Cidade histórica, teve sua ocupação iniciada em 1701 e conta com um rico patrimônio arquitetônico/cultural. É também considerada uma cidade universitária devido à presença da UFSJ. Possui um batalhão do Exército especializado em operações de montanha, o 11º Batalhão de Infantaria e Montanha (11BIMth) que tem como um dos centros de treinamentos a própria serra tratada neste guia. Os principais atrativos de São João são as belas igrejas no estilo barroco com seus famosos “sinos que falam”, passeio de trem, ótima gastronomia, sua vizinha Tiradentes e belezas naturais como cachoeiras e a Serra do Lenheiro.
+          O município de São João Del Rei está localizado na região do Campo das Vertentes no sudeste de Minas Gerais e possui uma população estimada em torno de 90.000 habitantes. Cidade histórica, teve sua ocupação iniciada em 1701 e conta com um rico patrimônio arquitetônico/cultural. É também considerada uma cidade universitária devido à presença da UFSJ. Possui um batalhão do Exército especializado em operações de montanha, o 11º Batalhão de Infantaria e Montanha (11BIMth) que tem como um dos centros de treinamentos a própria serra tratada neste guia. Os principais atrativos de São João são as belas igrejas no estilo barroco com seus famosos “sinos que falam”, passeio de trem, ótima gastronomia, sua vizinha Tiradentes e belezas naturais como cachoeiras e a Serra do Lenheiro.
 
-        | ![Sino de igreja barroca com vista da cidade histórica de São João Del Rei](imagens/a_cidade_p0_i2.webp) |
-        | :--: |
-        | *Sino de igreja barroca com vista da cidade histórica de São João Del Rei* |
+          | ![Sino de igreja barroca com vista da cidade histórica de São João Del Rei](imagens/a_cidade_p0_i2.webp) |
+          | :--: |
+          | *Sino de igreja barroca com vista da cidade histórica de São João Del Rei* |
 
-        # Hospedagem
+          # Hospedagem
 
-        A cidade por ser histórica conta com muitos hotéis. Mas também tem o @AbrigoLagos, voltado para escaladores com quarto e camping, fone (32) 99945-7715.
+          A cidade por ser histórica conta com muitos hotéis. Mas também tem o @AbrigoLagos, voltado para escaladores com quarto e camping, fone (32) 99945-7715.
 
-        # Serra do Lenheiro
+          # Serra do Lenheiro
 
-        Geograficamente, a Serra do Lenheiro é a continuação da Serra de São José. Com altitude máxima de 1.218 metros, ela é uma formação cuja origem remonta a 1,6 bilhões de anos e é constituída principalmente por Quartzito. A lenha das árvores provenientes da Serra e as pedras nela encontradas serviram para construir igrejas e pontes da cidade, daí a origem de seu nome. Na Serra do Lenheiro, há atrativos como: pinturas rupestres, canal dos ingleses, gruta do catitú, cachoeira dos sete metros e poço olho d’agua.
+          Geograficamente, a Serra do Lenheiro é a continuação da Serra de São José. Com altitude máxima de 1.218 metros, ela é uma formação cuja origem remonta a 1,6 bilhões de anos e é constituída principalmente por Quartzito. A lenha das árvores provenientes da Serra e as pedras nela encontradas serviram para construir igrejas e pontes da cidade, daí a origem de seu nome. Na Serra do Lenheiro, há atrativos como: pinturas rupestres, canal dos ingleses, gruta do catitú, cachoeira dos sete metros e poço olho d’agua.
 
-        # Escalada
+          # Escalada
 
-        A conquista das primeiras vias se deu no final dos anos 70 por militares que passaram a usar os Três Pontões para treinamentos e no início da década de 80, através principalmente dos escaladores cariocas André Ilha, Tonico Magalhães e Lúcia Duarte. Estes encontraram nas fendas de ótima qualidade da Serra do Lenheiro um local para praticar escalada móvel, uma vez que as rochas do Rio de Janeiro não possuem a mesma característica. Nesse início a escalada da região se desenvolveu basicamente em torno da escalada móvel e assim tomou fama, chegando a ganhar destaque até em revistas internacionais como *Mountain* e *Climbing*, sendo reconhecida como primeiro pólo de escalada móvel do Brasil.
+          A conquista das primeiras vias se deu no final dos anos 70 por militares que passaram a usar os Três Pontões para treinamentos e no início da década de 80, através principalmente dos escaladores cariocas André Ilha, Tonico Magalhães e Lúcia Duarte. Estes encontraram nas fendas de ótima qualidade da Serra do Lenheiro um local para praticar escalada móvel, uma vez que as rochas do Rio de Janeiro não possuem a mesma característica. Nesse início a escalada da região se desenvolveu basicamente em torno da escalada móvel e assim tomou fama, chegando a ganhar destaque até em revistas internacionais como *Mountain* e *Climbing*, sendo reconhecida como primeiro pólo de escalada móvel do Brasil.
 
-        Já nos anos 90, começaram a surgir os primeiros escaladores locais que, seguindo uma tendência do país na época, se organizaram em grupos e clubes como Tripon Aventuras, CSM (Centro Sanjoanense de Montanhismo) e Centro Excursionista Lenheiro. Nesse mesmo período organizaram vários encontros de escalada que foram importantes para trazer conhecimento através de escaladores de outras cidades e visibilidade pro esporte que passou a crescer em São João desde então, deixando assim um legado.
+          Já nos anos 90, começaram a surgir os primeiros escaladores locais que, seguindo uma tendência do país na época, se organizaram em grupos e clubes como Tripon Aventuras, CSM (Centro Sanjoanense de Montanhismo) e Centro Excursionista Lenheiro. Nesse mesmo período organizaram vários encontros de escalada que foram importantes para trazer conhecimento através de escaladores de outras cidades e visibilidade pro esporte que passou a crescer em São João desde então, deixando assim um legado.
 
-        Com a virada do século, seguindo uma tendência da época, setores de escalada esportiva e boulder começaram a ser desenvolvidos através de mais escaladores locais, mostrando que a cidade também possui enorme potencial para estes tipos de escalada. Nascendo assim alguns setores incríveis como a Ave Maria, que depois viria a se tornar famosa país afora.
+          Com a virada do século, seguindo uma tendência da época, setores de escalada esportiva e boulder começaram a ser desenvolvidos através de mais escaladores locais, mostrando que a cidade também possui enorme potencial para estes tipos de escalada. Nascendo assim alguns setores incríveis como a Ave Maria, que depois viria a se tornar famosa país afora.
 
-        Mas o potencial dessa serra parece não ter fim. Recentemente foi descoberto mais um setor, o Rio das Mortes no outro extremo da serra e tem se tornado bastante popular.
+          Mas o potencial dessa serra parece não ter fim. Recentemente foi descoberto mais um setor, o Rio das Mortes no outro extremo da serra e tem se tornado bastante popular.
 
-        Com certeza essa história não acaba por aqui, pois ainda há muito o que se desenvolver em termos de novas vias e quem sabe até novos setores.
-  - uid: v1gNv6E48u1d5T
-    titulo: Legenda
-    conteudo:
-      conteudo: |-
-        # Legenda
+          Com certeza essa história não acaba por aqui, pois ainda há muito o que se desenvolver em termos de novas vias e quem sabe até novos setores.
+    - uid: v1gNv6E48u1d5T
+      titulo: Legenda
+      conteudo:
+        conteudo: |-
+          # Legenda
 
-        | ![Legenda](imagens/legenda_p0_i2.webp) |
-        | :--: |
-        | *Legenda* |
+          | ![Legenda](imagens/legenda_p0_i2.webp) |
+          | :--: |
+          | *Legenda* |
 
-        - **Via Fixa** (linha vermelha)
-        - **Via Móvel** (linha amarela)
-        - **Via Mista** (linha azul)
-        - **Parada Fixa** (círculo vermelho)
-        - **Parada Móvel** (círculo amarelo)
-        - **Via segue além da foto** (seta preta)
-  - uid: GnobcSHEQEGsCe
-    titulo: Áreas de Escalada
-    conteudo:
-      conteudo: "# Áreas de Escalada\n\nAtualmente a cidade conta com aproximadamente
-        200 vias de escalada, divididas em 18 setores com uma grande variedade de
-        estilos, todos no afloramento rochoso da Serra do Lenheiro, portanto em rocha
-        de quartzito. Devido ao comprimento de mais de 10km desta serra, eles foram
-        divididos em 3 grupos para melhor visualização na imagem abaixo:\n\n| ![Áreas
-        de Escalada](imagens/legenda_p0_i3.webp) |\n| :--: |\n| *Áreas de Escalada*
-        |\n\nObs: Os alfinetes são localizações aproximadas de cada grupo de setores
-        para uma visão geral da Serra do Lenheiro, não reflete o local exato de cada
-        setor, este detalhe estará nos capítulos específicos de cada um.\n\n## Setores
-        do Lenheiro\n\nEsta é a área mais antiga e com maior quantidade de setores
-        e vias. É a mais próxima de São João em termos de estrada (máximo 2km), porém
-        as trilhas para cada setor variam de alguns metros da estrada até 30 minutos
-        de caminhada. Consequentemente com menos de 10 minutos da saída da cidade
-        é possível estar na base de algumas vias.\n\n| ![Setores do Lenheiro](imagens/setores_do_lenheiro_p0_i2.webp)
-        |\n| :--: |\n| *Setores do Lenheiro* |\n\nPara acessar estes setores basta
-        pegar a estrada de terra que dá acesso ao povoado da Trindade, que tem início
-        na **Rua Geraldo Batista Alves** no bairro **Tejuco**, pode-se perguntar pela
-        área do exército (**Cemonta**). As trilhas para os setores estão ao longo
-        desta estrada. Portanto a descrição de cada setor vai partir da saída do Tejuco
-        (início da estrada de terra).\n\n| ![QR Code Google Maps início estrada](imagens/setores_do_lenheiro_p0_i3.webp)
-        |\n| :--: |\n| *QR Code Google Maps início estrada* |\n\n**QR Code Google
-        Maps início estrada**  \n<https://www.google.com.br/maps/@-21.1397043,-44.2836832,334m/data=!3m1!1e3?hl=pt-BR>\n\n|
-        ![FEMEMG - Federação de Montanhismo e Escalada de Minas Gerais](imagens/setores_do_lenheiro_p0_i4.webp)
-        |\n| :--: |\n| *FEMEMG - Federação de Montanhismo e Escalada de Minas Gerais*
-        |"
+          - **Via Fixa** (linha vermelha)
+          - **Via Móvel** (linha amarela)
+          - **Via Mista** (linha azul)
+          - **Parada Fixa** (círculo vermelho)
+          - **Parada Móvel** (círculo amarelo)
+          - **Via segue além da foto** (seta preta)
+    - uid: GnobcSHEQEGsCe
+      titulo: Áreas de Escalada
+      conteudo:
+        conteudo: "# Áreas de Escalada\n\nAtualmente a cidade conta com aproximadamente
+          200 vias de escalada, divididas em 18 setores com uma grande variedade de
+          estilos, todos no afloramento rochoso da Serra do Lenheiro, portanto em
+          rocha de quartzito. Devido ao comprimento de mais de 10km desta serra, eles
+          foram divididos em 3 grupos para melhor visualização na imagem abaixo:\n\n|
+          ![Áreas de Escalada](imagens/legenda_p0_i3.webp) |\n| :--: |\n| *Áreas de
+          Escalada* |\n\nObs: Os alfinetes são localizações aproximadas de cada grupo
+          de setores para uma visão geral da Serra do Lenheiro, não reflete o local
+          exato de cada setor, este detalhe estará nos capítulos específicos de cada
+          um.\n\n## Setores do Lenheiro\n\nEsta é a área mais antiga e com maior quantidade
+          de setores e vias. É a mais próxima de São João em termos de estrada (máximo
+          2km), porém as trilhas para cada setor variam de alguns metros da estrada
+          até 30 minutos de caminhada. Consequentemente com menos de 10 minutos da
+          saída da cidade é possível estar na base de algumas vias.\n\n| ![Setores
+          do Lenheiro](imagens/setores_do_lenheiro_p0_i2.webp) |\n| :--: |\n| *Setores
+          do Lenheiro* |\n\nPara acessar estes setores basta pegar a estrada de terra
+          que dá acesso ao povoado da Trindade, que tem início na **Rua Geraldo Batista
+          Alves** no bairro **Tejuco**, pode-se perguntar pela área do exército (**Cemonta**).
+          As trilhas para os setores estão ao longo desta estrada. Portanto a descrição
+          de cada setor vai partir da saída do Tejuco (início da estrada de terra).\n\n|
+          ![QR Code Google Maps início estrada](imagens/setores_do_lenheiro_p0_i3.webp)
+          |\n| :--: |\n| *QR Code Google Maps início estrada* |\n\n**QR Code Google
+          Maps início estrada**  \n<https://www.google.com.br/maps/@-21.1397043,-44.2836832,334m/data=!3m1!1e3?hl=pt-BR>\n\n|
+          ![FEMEMG - Federação de Montanhismo e Escalada de Minas Gerais](imagens/setores_do_lenheiro_p0_i4.webp)
+          |\n| :--: |\n| *FEMEMG - Federação de Montanhismo e Escalada de Minas Gerais*
+          |"
 mapas_gerais:
   conteudo:
     mapas:
@@ -13242,7 +13246,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 116
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 310
   total_setores: 26

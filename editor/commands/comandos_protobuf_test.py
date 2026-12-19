@@ -1768,18 +1768,28 @@ def test_garantir_uids_em_mensagem_e_comandos_geram_uid_automatico():
     cmd_deser.executar_redo()
     assert setor_no_modelo.escaladas[0].uid == uid_via
 
-    # 4e. PaginaTexto e Mapa.PontoDeInteresse recebem UID automaticamente
+    # 4e. PaginaTexto e Mapa.PontoDeInteresse recebem UID automaticamente (incluindo SecaoPaginas lazy antes de HasField)
     nova_pagina = croqui_pb2.PaginaTexto(titulo="Guia de Bolso")
     cmd_add_pagina = CmdAdicionarRepeated(
         model=model,
-        alvo=croqui.paginas,
-        campo_nome="explorar",
+        alvo=croqui.paginas.explorar,
+        campo_nome="subpaginas",
         index=0,
         valor=nova_pagina,
     )
     assert validar_uid(nova_pagina.uid)
     cmd_add_pagina.executar_redo()
-    assert croqui.paginas.explorar[0].uid == nova_pagina.uid
+    assert croqui.paginas.explorar.subpaginas[0].uid == nova_pagina.uid
+
+    # Alterar conteudo base de SecaoPaginas lazy (antes de HasField("regras")) resolve sem erro de órfão
+    cmd_alt_regras = CmdAlterarCampo(
+        model=model,
+        alvo=croqui.paginas.regras.conteudo,
+        campo_nome="conteudo",
+        valor_novo="# Regras base",
+    )
+    cmd_alt_regras.executar_redo()
+    assert croqui.paginas.regras.conteudo.conteudo == "# Regras base"
 
     mapa = setor_no_modelo.mapas.add(caminho_imagem_mapa="imagens/parede.webp")
     novo_poi = croqui_pb2.Mapa.PontoDeInteresse(rotulo="P1")

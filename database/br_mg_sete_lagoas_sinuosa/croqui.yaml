@@ -22,29 +22,26 @@ creditos:
 - Carlos Souza
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: 2T3JPY6L85n0k0
-    titulo: Regras e Segurança
     conteudo:
       caminho: regras_e_seguranca.md
   explorar:
-  - uid: gx7Ewcn5YCbgCs
-    titulo: Turismo e Equipamentos
     conteudo:
-      caminho: turismo_e_equipamentos.md
-  - uid: o4WxaBe8QFiyJ4
-    titulo: Curiosidades
-    conteudo:
-      caminho: curiosidades.md
-  - uid: y5spqBYWeiVQxh
-    titulo: Considerações Finais
-    conteudo:
-      caminho: consideracoes_finais.md
+      caminho: capa.md
+    subpaginas:
+    - uid: gx7Ewcn5YCbgCs
+      titulo: Turismo e Equipamentos
+      conteudo:
+        caminho: turismo_e_equipamentos.md
+    - uid: o4WxaBe8QFiyJ4
+      titulo: Curiosidades
+      conteudo:
+        caminho: curiosidades.md
+    - uid: y5spqBYWeiVQxh
+      titulo: Considerações Finais
+      conteudo:
+        caminho: consideracoes_finais.md
   comunidade:
-  - uid: rOYRb92wSEHenV
-    titulo: Ficha Técnica
     conteudo:
       caminho: ficha_tecnica.md
 mapas_gerais:
@@ -83,4 +80,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 8
+ultima_migracao: 9

@@ -11,7 +11,7 @@ from editor.models.readonly_proxy import _copia_segura
 from scripts.gerenciar_uids_lib import gerar_uid, validar_uid
 
 CAMPOS_REPEATED_COM_UID_INDEXADO: frozenset[str] = frozenset(
-    {"regras", "explorar", "comunidade", "setores_ou_grupos", "setores", "escaladas", "enfiadas"}
+    {"subpaginas", "setores_ou_grupos", "setores", "escaladas", "enfiadas"}
 )
 
 
@@ -523,9 +523,9 @@ class CroquiModel(QObject):
 
         if croqui_msg_copy.HasField("paginas"):
             for secao_nome in ("regras", "explorar", "comunidade"):
-                lista_copia = getattr(croqui_msg_copy.paginas, secao_nome)
+                lista_copia = getattr(croqui_msg_copy.paginas, secao_nome).subpaginas
                 lista_orig = (
-                    getattr(self.__croqui.paginas, secao_nome)
+                    getattr(self.__croqui.paginas, secao_nome).subpaginas
                     if self.__croqui.HasField("paginas")
                     else []
                 )
@@ -1245,16 +1245,23 @@ class CroquiModel(QObject):
         if croqui_msg_copy.HasField("paginas"):
             paginas_copy = croqui_msg_copy.paginas
             paginas_ref = self.__croqui.paginas if self.__croqui.HasField("paginas") else None
-            if paginas_copy.HasField("capa"):
-                capa_ref = (
-                    paginas_ref.capa
-                    if paginas_ref is not None and paginas_ref.HasField("capa")
-                    else None
-                )
-                _serializar_arquivo_markdown(paginas_copy.capa, capa_ref, "capa", "capa")
             for secao_nome in ("regras", "explorar", "comunidade"):
-                lista_p_copy = getattr(paginas_copy, secao_nome)
-                lista_p_ref = getattr(paginas_ref, secao_nome) if paginas_ref is not None else []
+                secao_copy = getattr(paginas_copy, secao_nome)
+                secao_ref = getattr(paginas_ref, secao_nome) if paginas_ref is not None else None
+                if secao_copy.HasField("conteudo"):
+                    conteudo_ref = (
+                        secao_ref.conteudo
+                        if secao_ref is not None and secao_ref.HasField("conteudo")
+                        else None
+                    )
+                    _serializar_arquivo_markdown(
+                        secao_copy.conteudo,
+                        conteudo_ref,
+                        secao_nome,
+                        secao_nome,
+                    )
+                lista_p_copy = secao_copy.subpaginas
+                lista_p_ref = secao_ref.subpaginas if secao_ref is not None else []
                 for idx_pag, pagina in enumerate(lista_p_copy):
                     if pagina.HasField("conteudo"):
                         pag_ref = lista_p_ref[idx_pag] if len(lista_p_ref) > idx_pag else None
@@ -1301,7 +1308,10 @@ class CroquiModel(QObject):
             paginas_res = resultado.get("paginas")
             if isinstance(paginas_res, dict):
                 for secao_nome in ("regras", "explorar", "comunidade"):
-                    for p in paginas_res.get(secao_nome) or []:
+                    secao_res = paginas_res.get(secao_nome)
+                    if not isinstance(secao_res, dict):
+                        continue
+                    for p in secao_res.get("subpaginas") or []:
                         if isinstance(p, dict) and "uid" in p:
                             p_uid = p.pop("uid")
                             novo_p = {"uid": p_uid}

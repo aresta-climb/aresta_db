@@ -2383,6 +2383,50 @@ class WidgetFormularioPadrao(QStackedWidget):
                 parent_layout.addWidget(widget_coord)
                 return
 
+        # Nota explicativa contextual para seções simétricas de páginas (Regras, Explorar, Comunidade)
+        if msg.DESCRIPTOR.name == "SecaoPaginas":
+            nome_secao_atual = (
+                getattr(self.current_node, "name", "") if self.current_node is not None else ""
+            )
+            notas_secao = {
+                "regras": (
+                    "Regras — Exibida primeiro no hub do croqui. Se houver apenas o conteúdo base "
+                    "(ou apenas 1 subpágina), o app abre o texto diretamente; com mais itens, exibe "
+                    "o conteúdo base no topo seguido dos cartões das subpáginas."
+                ),
+                "explorar": (
+                    "Explorar — O conteúdo base aparece no topo da aba Explorar, seguido pelo botão "
+                    "do Google Maps e pelos cartões das subpáginas na ordem listada na árvore."
+                ),
+                "comunidade": (
+                    "Comunidade — Se houver apenas o conteúdo base (ou apenas 1 subpágina, sem "
+                    "associação local), o app abre o texto diretamente; caso contrário, exibe o "
+                    "conteúdo base no topo seguido das subpáginas e da associação local."
+                ),
+            }
+            texto_nota = notas_secao.get(nome_secao_atual)
+            if texto_nota:
+                frame_nota = QFrame()
+                frame_nota.setObjectName("NotaContextualSecaoPaginas")
+                frame_nota.setStyleSheet(
+                    "QFrame#NotaContextualSecaoPaginas {"
+                    " background-color: #eef3f9;"
+                    " border: 1px solid #c5d6ec;"
+                    " border-radius: 6px;"
+                    " padding: 8px 10px;"
+                    "}"
+                )
+                layout_nota = QVBoxLayout(frame_nota)
+                layout_nota.setContentsMargins(8, 6, 8, 6)
+                lbl_nota = QLabel(texto_nota)
+                lbl_nota.setWordWrap(True)
+                lbl_nota.setStyleSheet(
+                    "color: #1f3b64; font-size: 9pt; border: none; background: transparent;"
+                )
+                layout_nota.addWidget(lbl_nota)
+                parent_layout.addWidget(frame_nota)
+                parent_layout.addSpacing(8)
+
         # Mapeia campos contidos em oneofs para não renderizá-los duplicados
         oneofs = msg.DESCRIPTOR.oneofs
         oneof_fields = set()
@@ -2423,7 +2467,7 @@ class WidgetFormularioPadrao(QStackedWidget):
                 if formato_campo == croqui_pb2.CampoFormatoUi.INVISIVEL:
                     continue
 
-            # Ignora sub-mensagens que são exibidas separadamente na árvore (SEPARADO, ONEOF ou ONEOF_CONTEUDO)
+            # Ignora sub-mensagens exibidas separadamente ou promovidas de forma transparente na árvore
             if field.type == FieldDescriptor.TYPE_MESSAGE:
                 options = field.message_type.GetOptions()
                 if options.HasExtension(croqui_pb2.mensagem_formato_na_ui):
@@ -2431,6 +2475,7 @@ class WidgetFormularioPadrao(QStackedWidget):
                     if formato in (
                         croqui_pb2.MensagemFormatoUi.SEPARADO,
                         croqui_pb2.MensagemFormatoUi.ONEOF,
+                        croqui_pb2.MensagemFormatoUi.TRANSPARENTE,
                     ):
                         continue
 
@@ -3603,12 +3648,15 @@ class ArvoreDadosTreeView(QTreeView):
         campo_dest = ""
         if getattr(node_destino, "is_expando", False) and getattr(node_destino, "descriptor", None):
             campo_dest = node_destino.descriptor.name
-        elif (
-            getattr(node_destino, "parent_node", None)
-            and getattr(node_destino.parent_node, "is_expando", False)
-            and getattr(node_destino.parent_node, "descriptor", None)
-        ):
-            campo_dest = node_destino.parent_node.descriptor.name
+        elif getattr(node_destino, "campo_repeated_direto", None) is not None:
+            campo_dest = node_destino.campo_repeated_direto.name
+        elif getattr(node_destino, "parent_node", None):
+            if getattr(node_destino.parent_node, "is_expando", False) and getattr(
+                node_destino.parent_node, "descriptor", None
+            ):
+                campo_dest = node_destino.parent_node.descriptor.name
+            elif getattr(node_destino.parent_node, "campo_repeated_direto", None) is not None:
+                campo_dest = node_destino.parent_node.campo_repeated_direto.name
 
         if validar_movimento_permitido(
             tipo_origem, tipo_destino, eh_sobre, campo_destino=campo_dest
@@ -3695,8 +3743,13 @@ class WidgetEditorDados(QWidget):
         if not index.isValid():
             return
         node = index.internalPointer()
-        if node and node.eh_no_adicao:
+        if not node:
+            return
+        if node.eh_no_adicao:
             self._executar_adicionar_item(index)
+        elif node.is_expando:
+            # Expando puro não é selecionável: clique simples apenas expande/recolhe
+            self.tree_view.setExpanded(index, not self.tree_view.isExpanded(index))
 
     def _on_tree_selection_changed(self, selected: Any, deselected: Any) -> None:
         indexes = self.tree_view.selectionModel().selectedIndexes()
@@ -3726,6 +3779,7 @@ class WidgetEditorDados(QWidget):
             return
 
         self.stacked_widget.setCurrentIndex(0)
+        self.form_padrao.widget_editor = self
         self.form_padrao.load_node(node)
 
         if hasattr(self.controller, "set_contexto"):
@@ -3758,6 +3812,11 @@ class WidgetEditorDados(QWidget):
             while ancestral.isValid():
                 self.tree_view.expand(ancestral)
                 ancestral = ancestral.parent()
+            alvo_node = idx.internalPointer()
+            if alvo_node and getattr(alvo_node, "is_expando", False):
+                self.tree_view.expand(idx)
+                self.tree_view.scrollTo(idx)
+                return
             self.tree_view.selectionModel().setCurrentIndex(
                 idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
             )
@@ -3835,28 +3894,42 @@ class WidgetEditorDados(QWidget):
                 self.tree_view.scrollTo(novo_idx)
                 self._on_tree_selection_changed(None, None)
 
+    @staticmethod
+    def _obter_msg_pai_de_container(container_node: Any) -> Any | None:
+        """Retorna a mensagem dona da coleção repeated para um nó expando ou SecaoPaginas."""
+        if container_node is None:
+            return None
+        if getattr(container_node, "campo_repeated_direto", None) is not None:
+            return container_node.message
+        if container_node.parent_node is not None:
+            return container_node.parent_node.message
+        return None
+
     def _encontrar_parent_expando_e_campo(
         self, index: QModelIndex
     ) -> tuple[Any | None, Any | None, Any | None, int | None]:
-        """Retorna (parent_expando_node, campo_field, repeated_container, indice_no_pai) para um índice."""
+        """Retorna (parent_container_node, campo_field, repeated_container, indice_no_pai) para um índice."""
         node = index.internalPointer()
         if node is None:
             return None, None, None, None
 
         parent_node = node.parent_node
-        if parent_node is None or not parent_node.is_expando:
+        if parent_node is None:
             return None, None, None, None
 
-        campo = parent_node.descriptor
-        if campo is None:
+        if getattr(parent_node, "campo_repeated_direto", None) is not None:
+            campo = parent_node.campo_repeated_direto
+            msg_dona = parent_node.message
+        elif parent_node.is_expando:
+            campo = parent_node.descriptor
+            msg_dona = parent_node.parent_node.message if parent_node.parent_node else None
+        else:
             return None, None, None, None
 
-        # Sobe mais um nível para achar a mensagem dona da coleção
-        avo_node = parent_node.parent_node
-        if avo_node is None or avo_node.message is None:
+        if campo is None or msg_dona is None:
             return None, None, None, None
 
-        repeated_container = getattr(avo_node.message, campo.name, None)
+        repeated_container = getattr(msg_dona, campo.name, None)
         if repeated_container is None:
             return None, None, None, None
 
@@ -3878,10 +3951,11 @@ class WidgetEditorDados(QWidget):
                     arquivos.add(novo.lower())
 
         if self.croqui.HasField("paginas"):
-            if self.croqui.paginas.HasField("capa"):
-                _registrar_md(self.croqui.paginas.capa)
             for secao_nome in ("regras", "explorar", "comunidade"):
-                for pag in getattr(self.croqui.paginas, secao_nome):
+                secao_msg = getattr(self.croqui.paginas, secao_nome)
+                if secao_msg.HasField("conteudo"):
+                    _registrar_md(secao_msg.conteudo)
+                for pag in secao_msg.subpaginas:
                     if pag.HasField("conteudo"):
                         _registrar_md(pag.conteudo)
 
@@ -3946,10 +4020,8 @@ class WidgetEditorDados(QWidget):
         arquivos_existentes = self._coletar_todos_arquivos_croqui()
 
         val: Any = None
-        if campo_nome in ("regras", "explorar", "comunidade") and (
-            msg_pai.DESCRIPTOR.name == "PaginasCroqui"
-        ):
-            textos_existentes = [p.titulo for p in getattr(msg_pai, campo_nome) if p.titulo]
+        if campo_nome == "subpaginas" and msg_pai.DESCRIPTOR.name == "SecaoPaginas":
+            textos_existentes = [p.titulo for p in msg_pai.subpaginas if p.titulo]
             texto, arquivo, ok = DialogoCriarBotao.obter_dados(
                 parent=self,
                 textos_existentes=textos_existentes,
@@ -4082,28 +4154,32 @@ class WidgetEditorDados(QWidget):
                     self.form_padrao.load_node(novo_node)
 
     def _executar_adicionar_item(self, index: QModelIndex) -> None:
-        """Adiciona novo item na coleção referenciada pelo nó expando ou nó virtual."""
+        """Adiciona novo item na coleção referenciada pelo nó expando, SecaoPaginas ou nó virtual."""
         node = index.internalPointer()
         if node is None:
             return
 
-        # O nó pode ser o expando ou um nó virtual de adição (filho do expando)
         if node.eh_no_adicao:
-            expando_node = node.parent_node
-        elif node.is_expando:
-            expando_node = node
+            container_node = node.parent_node
+        elif node.is_expando or getattr(node, "campo_repeated_direto", None) is not None:
+            container_node = node
         else:
             return
 
-        campo = expando_node.descriptor
-        if campo is None:
+        if container_node is None:
             return
 
-        avo_node = expando_node.parent_node
-        if avo_node is None or avo_node.message is None:
+        if getattr(container_node, "campo_repeated_direto", None) is not None:
+            campo = container_node.campo_repeated_direto
+            msg_pai = container_node.message
+        else:
+            campo = container_node.descriptor
+            avo_node = container_node.parent_node
+            msg_pai = avo_node.message if avo_node is not None else None
+
+        if campo is None or msg_pai is None:
             return
 
-        msg_pai = avo_node.message
         self.executar_adicionar_subelemento(msg_pai, campo.name)
 
     def _executar_remover_item(self, index: QModelIndex) -> None:
@@ -4111,9 +4187,10 @@ class WidgetEditorDados(QWidget):
         expando_node, campo, repeated_container, idx_no_pai = (
             self._encontrar_parent_expando_e_campo(index)
         )
+        msg_pai = self._obter_msg_pai_de_container(expando_node)
         if (
             expando_node is None
-            or expando_node.parent_node is None
+            or msg_pai is None
             or campo is None
             or repeated_container is None
             or idx_no_pai is None
@@ -4126,8 +4203,6 @@ class WidgetEditorDados(QWidget):
         from PySide6.QtCore import QModelIndex
 
         self.tree_view.setCurrentIndex(QModelIndex())
-
-        msg_pai = expando_node.parent_node.message
 
         self._removendo_item = True
         try:
@@ -4150,17 +4225,16 @@ class WidgetEditorDados(QWidget):
         expando_node, campo, repeated_container, idx_no_pai = (
             self._encontrar_parent_expando_e_campo(index)
         )
+        msg_pai = self._obter_msg_pai_de_container(expando_node)
         if (
             expando_node is None
-            or expando_node.parent_node is None
+            or msg_pai is None
             or campo is None
             or repeated_container is None
             or idx_no_pai is None
             or idx_no_pai == 0
         ):
             return
-
-        msg_pai = expando_node.parent_node.message
 
         # Salva o QModelIndex do pai antes da mutação, pois o 'index' atual será invalidado (removido)
         parent_idx = index.parent()
@@ -4194,9 +4268,10 @@ class WidgetEditorDados(QWidget):
         expando_node, campo, repeated_container, idx_no_pai = (
             self._encontrar_parent_expando_e_campo(index)
         )
+        msg_pai = self._obter_msg_pai_de_container(expando_node)
         if (
             expando_node is None
-            or expando_node.parent_node is None
+            or msg_pai is None
             or campo is None
             or repeated_container is None
             or idx_no_pai is None
@@ -4204,8 +4279,6 @@ class WidgetEditorDados(QWidget):
             return
         if idx_no_pai >= len(repeated_container) - 1:
             return
-
-        msg_pai = expando_node.parent_node.message
 
         # Salva o QModelIndex do pai antes da mutação, pois o 'index' atual será invalidado (removido)
         parent_idx = index.parent()
@@ -4243,9 +4316,19 @@ class WidgetEditorDados(QWidget):
 
         menu = QMenu(self)
 
-        # 1. Se for um nó de mensagem estrutural pai (Croqui, Grupo, Setor), adiciona ações para criar filhos
+        # 1. Se for um nó de mensagem estrutural pai (Croqui, Grupo, Setor, SecaoPaginas), adiciona ações para criar filhos
         if node.message is not None and not node.eh_no_adicao:
             node._populate_children()
+            if getattr(node, "campo_repeated_direto", None) is not None:
+                label_adicao = "Página"
+                for sub in node.children:
+                    if sub.eh_no_adicao:
+                        label_adicao = sub.name.lstrip("+ ").removeprefix("Adicionar ").strip()
+                        break
+                acao_add_dir = menu.addAction(f"Adicionar {label_adicao}...")
+                acao_add_dir.triggered.connect(
+                    lambda checked=False, idx=index: self._executar_adicionar_item(idx)
+                )
             for r in range(len(node.children)):
                 child = node.children[r]
                 if child.is_expando:
@@ -4274,8 +4357,15 @@ class WidgetEditorDados(QWidget):
                 lambda checked=False, idx=index: self._executar_adicionar_item(idx)
             )
 
-        # 3. Se for um nó filho pertencente a um expando: ações de excluir e mover
-        elif not node.eh_no_adicao and node.parent_node and node.parent_node.is_expando:
+        # 3. Se for um nó filho pertencente a um expando ou SecaoPaginas: ações de excluir e mover
+        elif (
+            not node.eh_no_adicao
+            and node.parent_node
+            and (
+                node.parent_node.is_expando
+                or getattr(node.parent_node, "campo_repeated_direto", None) is not None
+            )
+        ):
             _, campo, repeated_container, idx_no_pai = self._encontrar_parent_expando_e_campo(index)
             if repeated_container is not None:
                 acao_remover = menu.addAction("Excluir item")
@@ -4317,15 +4407,14 @@ class WidgetEditorDados(QWidget):
                 # Nós de mensagem estruturais
                 if node.message is not None:
                     nome_msg = node.message.DESCRIPTOR.name
-                    if nome_msg in ("Croqui", "Grupo", "PaginasCroqui"):
+                    if nome_msg in ("Croqui", "Grupo"):
+                        deve_expandir = True
+                    elif nome_msg == "SecaoPaginas" and len(node.message.subpaginas) > 0:
                         deve_expandir = True
 
                 # Nós expandores (coleções repetidas)
                 elif node.is_expando:
                     if node.name in (
-                        "Regras",
-                        "Explorar",
-                        "Comunidade",
                         "Setores ou grupos",
                         "Setores",
                     ):
@@ -4572,27 +4661,38 @@ class WidgetEditorDados(QWidget):
         campo_dest_val = ""
         if getattr(node_destino, "is_expando", False) and getattr(node_destino, "descriptor", None):
             campo_dest_val = node_destino.descriptor.name
-        elif (
-            getattr(node_destino, "parent_node", None)
-            and getattr(node_destino.parent_node, "is_expando", False)
-            and getattr(node_destino.parent_node, "descriptor", None)
-        ):
-            campo_dest_val = node_destino.parent_node.descriptor.name
+        elif getattr(node_destino, "campo_repeated_direto", None) is not None:
+            campo_dest_val = node_destino.campo_repeated_direto.name
+        elif getattr(node_destino, "parent_node", None):
+            if getattr(node_destino.parent_node, "is_expando", False) and getattr(
+                node_destino.parent_node, "descriptor", None
+            ):
+                campo_dest_val = node_destino.parent_node.descriptor.name
+            elif getattr(node_destino.parent_node, "campo_repeated_direto", None) is not None:
+                campo_dest_val = node_destino.parent_node.campo_repeated_direto.name
 
         if not validar_movimento_permitido(
             origem_tipo, destino_tipo, eh_sobre_item, campo_destino=campo_dest_val
         ):
             return False
 
-        # Extrai pai e coleção de origem
+        # Extrai pai e coleção de origem (expando ou SecaoPaginas com campo_repeated_direto)
         exp_origem = node_origem.parent_node
-        if not exp_origem or not exp_origem.descriptor:
+        if exp_origem is None:
             return False
-        campo_origem = exp_origem.descriptor.name
-        ancestor_origem = exp_origem.parent_node
-        if not ancestor_origem or ancestor_origem.message is None:
-            return False
-        pai_origem = ancestor_origem._resolve_transparency(ancestor_origem.message)
+        if getattr(exp_origem, "campo_repeated_direto", None) is not None:
+            campo_origem = exp_origem.campo_repeated_direto.name
+            if exp_origem.message is None:
+                return False
+            pai_origem = exp_origem._resolve_transparency(exp_origem.message)
+        else:
+            if not exp_origem.descriptor:
+                return False
+            campo_origem = exp_origem.descriptor.name
+            ancestor_origem = exp_origem.parent_node
+            if not ancestor_origem or ancestor_origem.message is None:
+                return False
+            pai_origem = ancestor_origem._resolve_transparency(ancestor_origem.message)
         indice_origem = node_origem.row()
 
         # Extrai pai e coleção de destino
@@ -4611,9 +4711,14 @@ class WidgetEditorDados(QWidget):
             else:
                 indice_destino = target_row
         elif eh_sobre_item:
-            # Soltura diretamente sobre grupo (para setor) ou sobre setor (para escalada)
+            # Soltura diretamente sobre grupo (setor), sobre setor (escalada) ou sobre SecaoPaginas (paginatexto)
             pai_destino = node_destino._resolve_transparency(node_destino.message)
-            campo_destino = "escaladas" if origem_tipo == "escalada" else "setores"
+            if origem_tipo == "paginatexto":
+                campo_destino = "subpaginas"
+            elif origem_tipo == "escalada":
+                campo_destino = "escaladas"
+            else:
+                campo_destino = "setores"
             target_row = len(getattr(pai_destino, campo_destino))
             if _get_id(pai_origem) == _get_id(pai_destino) and campo_origem == campo_destino:
                 indice_destino = target_row - 1 if indice_origem < target_row else target_row
@@ -4621,13 +4726,21 @@ class WidgetEditorDados(QWidget):
                 indice_destino = target_row
         elif getattr(node_destino, "eh_no_adicao", False):
             exp_destino = node_destino.parent_node
-            if not exp_destino or not exp_destino.descriptor:
+            if exp_destino is None:
                 return False
-            campo_destino = exp_destino.descriptor.name
-            ancestor_destino = exp_destino.parent_node
-            if not ancestor_destino or ancestor_destino.message is None:
-                return False
-            pai_destino = ancestor_destino._resolve_transparency(ancestor_destino.message)
+            if getattr(exp_destino, "campo_repeated_direto", None) is not None:
+                campo_destino = exp_destino.campo_repeated_direto.name
+                if exp_destino.message is None:
+                    return False
+                pai_destino = exp_destino._resolve_transparency(exp_destino.message)
+            else:
+                if not exp_destino.descriptor:
+                    return False
+                campo_destino = exp_destino.descriptor.name
+                ancestor_destino = exp_destino.parent_node
+                if not ancestor_destino or ancestor_destino.message is None:
+                    return False
+                pai_destino = ancestor_destino._resolve_transparency(ancestor_destino.message)
             target_row = len(getattr(pai_destino, campo_destino))
             if _get_id(pai_origem) == _get_id(pai_destino) and campo_origem == campo_destino:
                 indice_destino = target_row - 1 if indice_origem < target_row else target_row
@@ -4635,13 +4748,21 @@ class WidgetEditorDados(QWidget):
                 indice_destino = target_row
         else:
             exp_destino = node_destino.parent_node
-            if not exp_destino or not exp_destino.descriptor:
+            if exp_destino is None:
                 return False
-            campo_destino = exp_destino.descriptor.name
-            ancestor_destino = exp_destino.parent_node
-            if not ancestor_destino or ancestor_destino.message is None:
-                return False
-            pai_destino = ancestor_destino._resolve_transparency(ancestor_destino.message)
+            if getattr(exp_destino, "campo_repeated_direto", None) is not None:
+                campo_destino = exp_destino.campo_repeated_direto.name
+                if exp_destino.message is None:
+                    return False
+                pai_destino = exp_destino._resolve_transparency(exp_destino.message)
+            else:
+                if not exp_destino.descriptor:
+                    return False
+                campo_destino = exp_destino.descriptor.name
+                ancestor_destino = exp_destino.parent_node
+                if not ancestor_destino or ancestor_destino.message is None:
+                    return False
+                pai_destino = ancestor_destino._resolve_transparency(ancestor_destino.message)
             target_row = node_destino.row()
 
             if _get_id(pai_origem) == _get_id(pai_destino) and campo_origem == campo_destino:
@@ -4671,6 +4792,31 @@ class WidgetEditorDados(QWidget):
             idx_novo = self.tree_model.find_index_for_message_id(_get_id(node_origem.message))
             if idx_novo.isValid():
                 self.tree_view.setCurrentIndex(idx_novo)
+            return True
+
+        # Caso 2: Migração de página entre seções (Regras <-> Explorar <-> Comunidade)
+        if origem_tipo == "paginatexto":
+            if campo_destino != "subpaginas":
+                return False
+            self._descartar_cache_recursivo(node_origem)
+            idx_final = self.controller.migrar_pagina(
+                secao_origem=pai_origem,
+                indice_origem=indice_origem,
+                secao_destino=pai_destino,
+                indice_destino=indice_destino,
+            )
+            idx_secao_destino = self.tree_model.find_index_for_message_id(_get_id(pai_destino))
+            if idx_secao_destino.isValid():
+                self.tree_model.rowCount(idx_secao_destino)
+                self.tree_view.expand(idx_secao_destino)
+                idx_pag_nova = self.tree_model.index(idx_final, 0, idx_secao_destino)
+                if idx_pag_nova.isValid():
+                    self.tree_view.setCurrentIndex(idx_pag_nova)
+                    self.tree_view.selectionModel().select(
+                        idx_pag_nova,
+                        self.tree_view.selectionModel().SelectionFlag.ClearAndSelect,
+                    )
+                    self.tree_view.scrollTo(idx_pag_nova)
             return True
 
         # Caso 2: Migração de escalada entre setores

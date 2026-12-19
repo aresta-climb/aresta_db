@@ -427,7 +427,7 @@ setores_ou_grupos:
       precomputados:
         total_escaladas: 37
         total_esportivas: 32
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 37
   total_setores: 1

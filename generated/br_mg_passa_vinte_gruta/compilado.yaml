@@ -13,19 +13,7 @@ creditos:
 - Jobson Pereira
 - Juliano Magalhães
 paginas:
-  capa:
-    conteudo: |-
-      # Guia de Escalada da Gruta de Passa Vinte - MG
-
-      | ![Felipe Camargo Via Cavalo de Tróia. Foto: Fábio Moreira](imagens/capa_p0.webp) |
-      | :--: |
-      | *Felipe Camargo Via Cavalo de Tróia. Foto: Fábio Moreira* |
-
-      Jobson Pereira & Juliano Magalhães
-      Março 2023
   regras:
-  - uid: LDReczQyUAkHI0
-    titulo: Advertência
     conteudo:
       conteudo: |-
         # ADVERTÊNCIA
@@ -39,43 +27,52 @@ paginas:
         - Respeite o silêncio. Evite levar equipamentos sonoros para os locais de escalada.
         - O acesso aos setores de escalada é feito através de propriedade particular. Dessa forma, tenha cuidado com os animais no pasto, feche todas as porteiras que abrir e cuidado ao estacionar seu veículo para não fechar o trânsito.
   explorar:
-  - uid: 3K5RAqqILNw0k2
-    titulo: Apresentação
     conteudo:
       conteudo: |-
-        # APRESENTAÇÃO
+        # Guia de Escalada da Gruta de Passa Vinte - MG
 
-        | ![Juliano Magalhães na Via Pau Mandado. Foto: Jobson Pereira](imagens/lista_de_setores_p0.webp) |
+        | ![Felipe Camargo Via Cavalo de Tróia. Foto: Fábio Moreira](imagens/capa_p0.webp) |
         | :--: |
-        | *Juliano Magalhães na Via Pau Mandado. Foto: Jobson Pereira* |
+        | *Felipe Camargo Via Cavalo de Tróia. Foto: Fábio Moreira* |
 
-        A Gruta de Passa Vinte começou a se tornar um destinos dos amantes da escalada esportiva em Novembro de 2008, quando um grupo de amigos iniciaram as primeiras conquistas no local. Desde então, os trabalhos de abertura de novas vias se tornaram incessantes pela qualidade da rocha, negatividade das vias abrigadas das chuvas e acesso relativamente tranquilo, com uma caminhada de 20 a 30 minutos.
+        Jobson Pereira & Juliano Magalhães
+        Março 2023
+    subpaginas:
+    - uid: 3K5RAqqILNw0k2
+      titulo: Apresentação
+      conteudo:
+        conteudo: |-
+          # APRESENTAÇÃO
 
-        Atualmente, o setor possui aproximadamente 150 vias, com graduações que vão do IV a 11c, além de vários projetos de alto grau de dificuldade. Dentre essas rotas, há uma diversidade de estilos de escalada que tornam o local completo com vias verticais, negativas, positivas e tetos. A rocha predominante é o gnaisse que proporcionada uma diversidade de formações de agarras.
+          | ![Juliano Magalhães na Via Pau Mandado. Foto: Jobson Pereira](imagens/lista_de_setores_p0.webp) |
+          | :--: |
+          | *Juliano Magalhães na Via Pau Mandado. Foto: Jobson Pereira* |
 
-        No inverno o sol demora um pouco mais para sair da parede, ficando no positivo central até por volta de 11h e no setor vertical da chegada até 13h. Já no verão, o sol sai do positivo central por volta das 9h e no vertical da chegada por volta das 11h. Assim, planeje os horários e setores da sua escalada se quer fugir do sol.
-  - uid: TkMCJs4HxzXsq5
-    titulo: Como Chegar
-    conteudo:
-      conteudo: |-
-        # COMO CHEGAR
+          A Gruta de Passa Vinte começou a se tornar um destinos dos amantes da escalada esportiva em Novembro de 2008, quando um grupo de amigos iniciaram as primeiras conquistas no local. Desde então, os trabalhos de abertura de novas vias se tornaram incessantes pela qualidade da rocha, negatividade das vias abrigadas das chuvas e acesso relativamente tranquilo, com uma caminhada de 20 a 30 minutos.
 
-        Coordenada geográfica e link do Google Maps da entrada da estrada de terra que dá acesso ao setor de escalada, que está a aproximadamente a 2,5 km do centro da cidade de Passa Vinte - MG.
+          Atualmente, o setor possui aproximadamente 150 vias, com graduações que vão do IV a 11c, além de vários projetos de alto grau de dificuldade. Dentre essas rotas, há uma diversidade de estilos de escalada que tornam o local completo com vias verticais, negativas, positivas e tetos. A rocha predominante é o gnaisse que proporcionada uma diversidade de formações de agarras.
 
-        Coordenadas: -22.192972, -44.236583
+          No inverno o sol demora um pouco mais para sair da parede, ficando no positivo central até por volta de 11h e no setor vertical da chegada até 13h. Já no verão, o sol sai do positivo central por volta das 9h e no vertical da chegada por volta das 11h. Assim, planeje os horários e setores da sua escalada se quer fugir do sol.
+    - uid: TkMCJs4HxzXsq5
+      titulo: Como Chegar
+      conteudo:
+        conteudo: |-
+          # COMO CHEGAR
 
-        [https://goo.gl/maps/GV6WQ7tfJhWc2RxP7](https://goo.gl/maps/GV6WQ7tfJhWc2RxP7)
+          Coordenada geográfica e link do Google Maps da entrada da estrada de terra que dá acesso ao setor de escalada, que está a aproximadamente a 2,5 km do centro da cidade de Passa Vinte - MG.
 
-        Ao chegar nesse ponto do link acima seguir por aproximadamente 1 km na estrada de terra até a placa indicativa de acesso a trilha da Gruta de Passa Vinte.
-  - uid: nEICJEnWjyxFOj
-    titulo: Sobre o Local
-    conteudo:
-      conteudo: A Gruta de Passa Vinte começou a se tornar um destinos dos amantes
-        da escalada esportiva em Novembro de 2008. Atualmente, o setor possui aproximadamente
-        150 vias, com graduações que vão do IV a 11c.
+          Coordenadas: -22.192972, -44.236583
+
+          [https://goo.gl/maps/GV6WQ7tfJhWc2RxP7](https://goo.gl/maps/GV6WQ7tfJhWc2RxP7)
+
+          Ao chegar nesse ponto do link acima seguir por aproximadamente 1 km na estrada de terra até a placa indicativa de acesso a trilha da Gruta de Passa Vinte.
+    - uid: nEICJEnWjyxFOj
+      titulo: Sobre o Local
+      conteudo:
+        conteudo: A Gruta de Passa Vinte começou a se tornar um destinos dos amantes
+          da escalada esportiva em Novembro de 2008. Atualmente, o setor possui aproximadamente
+          150 vias, com graduações que vão do IV a 11c.
   comunidade:
-  - uid: W2Rva54M0yb1Ca
-    titulo: Contatos
     conteudo:
       conteudo: |-
         # CONTATOS
@@ -6184,7 +6181,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 20
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 154
   total_setores: 7
@@ -6225,8 +6222,7 @@ botoes:
 
         Jobson Pereira & Juliano Magalhães
         Março 2023
-- texto: Advertência
-  uid: LDReczQyUAkHI0
+- texto: Regras
   destino:
     secao_textual:
       conteudo: |-
@@ -6277,8 +6273,7 @@ botoes:
       conteudo: A Gruta de Passa Vinte começou a se tornar um destinos dos amantes
         da escalada esportiva em Novembro de 2008. Atualmente, o setor possui aproximadamente
         150 vias, com graduações que vão do IV a 11c.
-- texto: Contatos
-  uid: W2Rva54M0yb1Ca
+- texto: Comunidade
   destino:
     secao_textual:
       conteudo: |-

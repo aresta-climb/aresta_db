@@ -16,18 +16,7 @@ creditos:
 - Eliseu Frechou
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # Pedra da Divisa - Face MG
-
-      v.03.21
-
-      | ![Pedra da Divisa - Face MG](imagens/capa_p0_i0.webp) |
-      | :--: |
-      | *Pedra da Divisa - Face MG* |
   regras:
-  - uid: gAqfBllOohHoSU
-    titulo: Regras
     conteudo:
       conteudo: |-
         # AS REGRAS DESTE LOCAL
@@ -55,86 +44,96 @@ paginas:
         | :--: |
         | *Rocx e Deuter logos* |
   explorar:
-  - uid: v85C7ppp4gd9jt
-    titulo: Introdução
     conteudo:
       conteudo: |-
-        # Pedra da Divisa face MG
+        # Pedra da Divisa - Face MG
 
-        Seja bem-vindo à face mineira da Pedra da Divisa. Desejamos que você curta ao máximo este lugar e aproveite as escaladas antigas e recém abertas desta montanha.
+        v.03.21
 
-        As primeiras vias desta face, foram abertas nos anos 90. Após um longo período de esquecimento com raríssimas incursões, em janeiro de 2018, após permissão dos novos proprietários, resolvemos (Ana e Eliseu) dar um empurrão para o desenvolvimento destas paredes, o que em tempos de pandemia, se transformou rapidamente num dos points mais frequentados e populares da região.
-
-        Com o importante suporte dos nossos patrocinadores DEUTER, SOLO, SBI Outdoor. ROCX e SIMOND, mais o apoio da BONIER e ÂNCORA, pudemos em um curto espaço de tempo abrir as primeiras rotas esportivas nessas lindas paredes coloridas. No primeiro momento, estabelecemos o padrão de ancoragens, espaço entre vias e sistemas proteção, abrindo o caminho para a comunidade contribuir na abertura de novas linhas e na manutenção das já existentes, mantendo nossa comunidade motivada e diluindo o tráfego nas falésias e setores mais freqüentados da nossa região.
-
-        Na segunda fase de desenvolvimento, Carlos "Charlie" Alves, Antônio "Tonhão" Calvo e Leonard "Leo" Moreira contribuiram na abertura de mais de uma dezena de novas vias.
-
-        Este lugar, assim como outros, requer um bom entrosamento com os proprietários para que a porteira continue aberta para todos nós. Pedimos que você respeite as regras e ajude a fiscalizá-las.
-
-        ## AQUI É PROIBIDO:
-
-        - Entrar com o carro no bananal. Estacione no pasto, antes da porteira de arame;
-        - Coletar bananas dos pés;
-        - Trazer animais;
-        - Fazer barulho em demasia;
-        - Acender qualquer tipo de fogo ou fogareiro;
-        - Acampar ou permanecer na área após as 18h00.
-
-        | ![Solo e Âncora logos](imagens/introducao_p0_i0.webp) |
+        | ![Pedra da Divisa - Face MG](imagens/capa_p0_i0.webp) |
         | :--: |
-        | *Solo e Âncora logos* |
+        | *Pedra da Divisa - Face MG* |
+    subpaginas:
+    - uid: v85C7ppp4gd9jt
+      titulo: Introdução
+      conteudo:
+        conteudo: |-
+          # Pedra da Divisa face MG
 
-        ---
+          Seja bem-vindo à face mineira da Pedra da Divisa. Desejamos que você curta ao máximo este lugar e aproveite as escaladas antigas e recém abertas desta montanha.
 
-        | ![Ana Fujita na via Primogênito, 7a, Setor Cangaço](imagens/introducao_p1_i0.webp) |
-        | :--: |
-        | *Ana Fujita na via Primogênito, 7a, Setor Cangaço* |
+          As primeiras vias desta face, foram abertas nos anos 90. Após um longo período de esquecimento com raríssimas incursões, em janeiro de 2018, após permissão dos novos proprietários, resolvemos (Ana e Eliseu) dar um empurrão para o desenvolvimento destas paredes, o que em tempos de pandemia, se transformou rapidamente num dos points mais frequentados e populares da região.
 
-        Ana Fujita
-        **Primogênito**, 7a
-        Setor Cangaço
-  - uid: kB41f6G4dsKkE1
-    titulo: Como Chegar e Aproximação
-    conteudo:
-      conteudo: |-
-        # COMO CHEGAR
+          Com o importante suporte dos nossos patrocinadores DEUTER, SOLO, SBI Outdoor. ROCX e SIMOND, mais o apoio da BONIER e ÂNCORA, pudemos em um curto espaço de tempo abrir as primeiras rotas esportivas nessas lindas paredes coloridas. No primeiro momento, estabelecemos o padrão de ancoragens, espaço entre vias e sistemas proteção, abrindo o caminho para a comunidade contribuir na abertura de novas linhas e na manutenção das já existentes, mantendo nossa comunidade motivada e diluindo o tráfego nas falésias e setores mais freqüentados da nossa região.
 
-        Partindo do trevo de entrada de São Bento do Sapucaí, zere o odômetro do seu carro e siga em direção Sul de Minas/Paraisópolis. No bairro Córrego da Foice, a exatos 5km do trevo, entre a esquerda, na estrada de terra.
+          Na segunda fase de desenvolvimento, Carlos "Charlie" Alves, Antônio "Tonhão" Calvo e Leonard "Leo" Moreira contribuiram na abertura de mais de uma dezena de novas vias.
 
-        Siga pela estrada principal até a marca de 9,8km, onde você deve virar a esquerda.
+          Este lugar, assim como outros, requer um bom entrosamento com os proprietários para que a porteira continue aberta para todos nós. Pedimos que você respeite as regras e ajude a fiscalizá-las.
 
-        Após a porteira dos 12,8km a estrada fica bem ruim, e caso seu carro seja baixo, melhor andar a pé o último quilômetro até a entrada do bananal.
+          ## AQUI É PROIBIDO:
 
-        Estacione seu carro no pasto antes do bananal. Não tente entrar no bananal, pois pode prejudicar o acesso dos carros do proprietário da plantação.
+          - Entrar com o carro no bananal. Estacione no pasto, antes da porteira de arame;
+          - Coletar bananas dos pés;
+          - Trazer animais;
+          - Fazer barulho em demasia;
+          - Acender qualquer tipo de fogo ou fogareiro;
+          - Acampar ou permanecer na área após as 18h00.
 
-        | ![Mapa de Acesso](imagens/como_chegar_e_aproximacao_p0_i0.webp) |
-        | :--: |
-        | *Mapa de Acesso* |
+          | ![Solo e Âncora logos](imagens/introducao_p0_i0.webp) |
+          | :--: |
+          | *Solo e Âncora logos* |
 
-        # APROXIMAÇÃO
+          ---
 
-        Após estacionar o carro, passe a porteira de arame e siga a pé pelo bananal.
+          | ![Ana Fujita na via Primogênito, 7a, Setor Cangaço](imagens/introducao_p1_i0.webp) |
+          | :--: |
+          | *Ana Fujita na via Primogênito, 7a, Setor Cangaço* |
 
-        Mantenha-se sempre reto nas bifurcações, com a parede a sua direita, até onde termina a plantação de bananas e começa uma floresta. Neste ponto há uma trilha a direita, que segue até o setor Cangaço.
+          Ana Fujita
+          **Primogênito**, 7a
+          Setor Cangaço
+    - uid: kB41f6G4dsKkE1
+      titulo: Como Chegar e Aproximação
+      conteudo:
+        conteudo: |-
+          # COMO CHEGAR
 
-        Procure pelas plaquinhas metálicas de identificação das vias que em geral, estão abaixo da altura da cintura e oriente-se por elas para encontrar as demais vias.
+          Partindo do trevo de entrada de São Bento do Sapucaí, zere o odômetro do seu carro e siga em direção Sul de Minas/Paraisópolis. No bairro Córrego da Foice, a exatos 5km do trevo, entre a esquerda, na estrada de terra.
 
-        | ![Plaquinha de identificação da via](imagens/como_chegar_e_aproximacao_p1_i0.webp) |
-        | :--: |
-        | *Plaquinha de identificação da via* |
+          Siga pela estrada principal até a marca de 9,8km, onde você deve virar a esquerda.
 
-        # ANIMAIS SELVAGENS
+          Após a porteira dos 12,8km a estrada fica bem ruim, e caso seu carro seja baixo, melhor andar a pé o último quilômetro até a entrada do bananal.
 
-        Cuidado com animais selvagens neste setor. Além de uma irara que mora no platô acima do setor Cervejas, lobos-guará e javaporcos não são raros perto do anoitecer, e como qualquer porco selvagem, irá atacar caso se sinta encurralado. Portanto se avistar um deles, dê meia-volta ou suba numa árvore.
+          Estacione seu carro no pasto antes do bananal. Não tente entrar no bananal, pois pode prejudicar o acesso dos carros do proprietário da plantação.
 
-        No passado já foram avistadas cobras venenosas, mas hoje é bastante raro cruzar com alguma. A Santa Casa de São Bento do Sapucaí possui soro anti-ofídico para tratar eventuais acidentes com animais peçonhentos.
-  - uid: L6x6rEH5pGTtxb
-    titulo: Contracapa
-    conteudo:
-      conteudo: |-
-        | ![Foto de escalada na contracapa](imagens/contracapa_p0_i0.webp) |
-        | :--: |
-        | *Foto de escalada na contracapa* |
+          | ![Mapa de Acesso](imagens/como_chegar_e_aproximacao_p0_i0.webp) |
+          | :--: |
+          | *Mapa de Acesso* |
+
+          # APROXIMAÇÃO
+
+          Após estacionar o carro, passe a porteira de arame e siga a pé pelo bananal.
+
+          Mantenha-se sempre reto nas bifurcações, com a parede a sua direita, até onde termina a plantação de bananas e começa uma floresta. Neste ponto há uma trilha a direita, que segue até o setor Cangaço.
+
+          Procure pelas plaquinhas metálicas de identificação das vias que em geral, estão abaixo da altura da cintura e oriente-se por elas para encontrar as demais vias.
+
+          | ![Plaquinha de identificação da via](imagens/como_chegar_e_aproximacao_p1_i0.webp) |
+          | :--: |
+          | *Plaquinha de identificação da via* |
+
+          # ANIMAIS SELVAGENS
+
+          Cuidado com animais selvagens neste setor. Além de uma irara que mora no platô acima do setor Cervejas, lobos-guará e javaporcos não são raros perto do anoitecer, e como qualquer porco selvagem, irá atacar caso se sinta encurralado. Portanto se avistar um deles, dê meia-volta ou suba numa árvore.
+
+          No passado já foram avistadas cobras venenosas, mas hoje é bastante raro cruzar com alguma. A Santa Casa de São Bento do Sapucaí possui soro anti-ofídico para tratar eventuais acidentes com animais peçonhentos.
+    - uid: L6x6rEH5pGTtxb
+      titulo: Contracapa
+      conteudo:
+        conteudo: |-
+          | ![Foto de escalada na contracapa](imagens/contracapa_p0_i0.webp) |
+          | :--: |
+          | *Foto de escalada na contracapa* |
 mapas_gerais:
   conteudo:
     mapas:
@@ -4545,7 +4544,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 130
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 43
   total_setores: 5
@@ -4602,7 +4601,6 @@ botoes:
         | :--: |
         | *Pedra da Divisa - Face MG* |
 - texto: Regras
-  uid: gAqfBllOohHoSU
   destino:
     secao_textual:
       conteudo: |-
