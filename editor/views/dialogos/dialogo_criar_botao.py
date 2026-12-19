@@ -19,7 +19,7 @@ from editor.core.nomes_arquivos import validar_nome_arquivo_md
 
 
 class DialogoCriarBotao(QDialog):
-    """Diálogo modal para criação de um novo Botão com página de Seção Textual (.md)."""
+    """Diálogo modal para criação de uma nova Subpágina Markdown (.md) em uma seção do croqui."""
 
     def __init__(
         self,
@@ -29,7 +29,7 @@ class DialogoCriarBotao(QDialog):
         arquivos_existentes: list[str] | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Novo Botão / Seção Textual")
+        self.setWindowTitle("Nova Subpágina")
         self.setMinimumWidth(400)
 
         self.textos_existentes: list[str] = [
@@ -44,8 +44,8 @@ class DialogoCriarBotao(QDialog):
         layout_principal = QVBoxLayout(self)
         layout_principal.setSpacing(12)
 
-        # 1. Texto do Botão
-        lbl_texto = QLabel("Texto do botão:", self)
+        # 1. Título da Subpágina
+        lbl_texto = QLabel("Título da subpágina:", self)
         lbl_texto.setStyleSheet("font-weight: bold;")
         self.edit_texto = QLineEdit(self)
         self.edit_texto.setPlaceholderText("Ex: Como Chegar, Sobre o Croqui, História...")
@@ -56,7 +56,7 @@ class DialogoCriarBotao(QDialog):
         lbl_arquivo = QLabel("Nome do arquivo (.md):", self)
         lbl_arquivo.setStyleSheet("font-weight: bold;")
         self.edit_arquivo = QLineEdit(self)
-        self.edit_arquivo.setPlaceholderText("Ex: secao_como_chegar.md")
+        self.edit_arquivo.setPlaceholderText("Ex: como_chegar.md")
         layout_principal.addWidget(lbl_arquivo)
         layout_principal.addWidget(self.edit_arquivo)
 
@@ -133,7 +133,7 @@ class DialogoCriarBotao(QDialog):
             if slug:
                 self.edit_arquivo.setText(f"{slug}.md")
             else:
-                self.edit_arquivo.setText("botao.md")
+                self.edit_arquivo.setText("subpagina.md")
         finally:
             self._atualizando_internamente = False
 
@@ -147,7 +147,7 @@ class DialogoCriarBotao(QDialog):
             return
 
         if texto.lower() in self.textos_existentes:
-            self.lbl_aviso.setText("Já existe um botão com este texto no croqui.")
+            self.lbl_aviso.setText("Já existe uma subpágina com este título nesta seção.")
             self.btn_criar.setEnabled(False)
             return
 

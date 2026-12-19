@@ -194,7 +194,7 @@ class ProtobufNode:
                             is_expando=False,
                         )
                     ProtobufNode(
-                        name="+ Adicionar Página",
+                        name="+ Adicionar Subpágina",
                         parent=self,
                         descriptor=campo_sub,
                         message=None,
@@ -564,7 +564,7 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
             if hasattr(msg, "nome") and msg.nome:
                 return msg.nome
             if hasattr(msg, "DESCRIPTOR") and msg.DESCRIPTOR.name == "PaginaTexto":
-                return "Nova Página"
+                return "Nova Subpágina"
 
         if node.descriptor:
             from editor.views.protobuf_widget_factory import ProtobufWidgetFactory

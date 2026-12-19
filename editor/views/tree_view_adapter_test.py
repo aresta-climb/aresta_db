@@ -38,7 +38,7 @@ def test_protobuf_tree_model_empty():
     assert "Páginas do Croqui" not in nomes_filhos
     assert nomes_filhos == ["Regras", "Explorar", "Comunidade", "Setores ou grupos (0)"]
 
-    # Cada SecaoPaginas exibe "+ Adicionar Página" diretamente (sem expando intermediário "Subpáginas")
+    # Cada SecaoPaginas exibe "+ Adicionar Subpágina" diretamente (sem expando intermediário "Subpáginas")
     for nome_sec in ("Regras", "Explorar", "Comunidade"):
         sec_idx = _obter_expando(model, croqui_index, nome_sec)
         assert sec_idx.isValid()
@@ -46,7 +46,7 @@ def test_protobuf_tree_model_empty():
         assert model.rowCount(sec_idx) == 1
         no_add_pag = model.index(0, 0, sec_idx)
         assert no_add_pag.internalPointer().eh_no_adicao is True
-        assert model.data(no_add_pag, Qt.ItemDataRole.DisplayRole) == "+ Adicionar Página"
+        assert model.data(no_add_pag, Qt.ItemDataRole.DisplayRole) == "+ Adicionar Subpágina"
 
     # O expando Setores ou grupos vazio deve conter exatamente 1 nó virtual de adição
     expando_sg_idx = _obter_expando(model, croqui_index, "Setores ou grupos")
@@ -299,7 +299,7 @@ def test_no_virtual_nome_usa_espacos_em_vez_de_camel_case():
     assert no_virtual.eh_no_adicao is True
 
     texto = model.data(no_virtual_idx, Qt.ItemDataRole.DisplayRole)
-    assert texto == "+ Adicionar Página"
+    assert texto == "+ Adicionar Subpágina"
 
 
 def test_no_virtual_fonte_em_italico():
