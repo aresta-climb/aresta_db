@@ -10,8 +10,9 @@ caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - AENMG - Associação de Escaladores do Norte de Minas Gerais
 paginas:
-  capa:
-    caminho: capa.md
+  explorar:
+    conteudo:
+      caminho: capa.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -30,4 +31,4 @@ setores_ou_grupos:
 - setor:
     caminho: setor_planeta_dos_macacos.md
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 8
+ultima_migracao: 9

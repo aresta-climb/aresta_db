@@ -57,7 +57,9 @@ def _criar_croqui_etapa1_completa() -> croqui_pb2.Croqui:
     ref = mapa.referencias.add(alvo_uid="uid_esc_0000001")
     ref.pontos_uids.append("uid_ponto_00001")
 
-    pagina_acesso = croqui.paginas.explorar.add(uid="uid_pagina_00001", titulo="Como Chegar")
+    pagina_acesso = croqui.paginas.explorar.subpaginas.add(
+        uid="uid_pagina_00001", titulo="Como Chegar"
+    )
     pagina_acesso.conteudo.conteudo = "Acesso pela estrada principal."
 
     return croqui
@@ -140,7 +142,7 @@ def test_cascata_automatica_etapas_1_2_3_e_publicacao_via_undo_redo(qtbot) -> No
 
     # Agora completa a Etapa 2 no modelo e verifica transição da cascata para a Etapa 3
     croqui.status_desenho_extraivel = croqui_pb2.Croqui.StatusDesenhoExtraivel.DESENHO_EXTRAIDO
-    pag_regras = croqui.paginas.regras.add(uid="uid_regras_0001", titulo="Regras")
+    pag_regras = croqui.paginas.regras.subpaginas.add(uid="uid_regras_0001", titulo="Regras")
     pag_regras.conteudo.conteudo = "Respeite o local."
     setor = croqui.setores_ou_grupos[0].setor.conteudo
     setor.caminho_imagem_capa = "imagens/capa.webp"

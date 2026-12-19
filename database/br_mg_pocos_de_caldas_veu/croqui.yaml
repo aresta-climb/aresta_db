@@ -14,13 +14,14 @@ creditos:
 - ACEC-MG
 - Serras Montanhismo
 paginas:
-  capa:
-    caminho: capa.md
   explorar:
-  - uid: KOxDHyVAot199V
-    titulo: Informações
     conteudo:
-      caminho: como_chegar.md
+      caminho: capa.md
+    subpaginas:
+    - uid: KOxDHyVAot199V
+      titulo: Informações
+      conteudo:
+        caminho: como_chegar.md
 setores_ou_grupos:
 - setor:
     caminho: setor_bloco_casamento.md
@@ -40,4 +41,4 @@ revisado_manualmente: false
 revisado_bounding_circle: false
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

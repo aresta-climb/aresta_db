@@ -15,43 +15,46 @@ creditos:
 - Christian Costa
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: Ia5LL26e7nQI3C
-    titulo: Aviso
-    conteudo:
-      caminho: aviso.md
-  - uid: DVZ0GM3BEwI9eE
-    titulo: Regras de Visitação
-    conteudo:
-      caminho: regras_visitacao.md
+    subpaginas:
+    - uid: Ia5LL26e7nQI3C
+      titulo: Aviso
+      conteudo:
+        caminho: aviso.md
+    - uid: DVZ0GM3BEwI9eE
+      titulo: Regras de Visitação
+      conteudo:
+        caminho: regras_visitacao.md
   explorar:
-  - uid: ayvGfM7D9EHQTW
-    titulo: História
     conteudo:
-      caminho: historia.md
-  - uid: 6LbPkX9724vbfU
-    titulo: Acesso
-    conteudo:
-      caminho: acesso.md
-  - uid: Wk76BKCNh2qEbR
-    titulo: Outras atrações
-    conteudo:
-      caminho: outras_atracoes.md
-  - uid: MWGEnWkb4GnUIy
-    titulo: Sobre o Local
-    conteudo:
-      caminho: sobre_o_local.md
+      caminho: capa.md
+    subpaginas:
+    - uid: ayvGfM7D9EHQTW
+      titulo: História
+      conteudo:
+        caminho: historia.md
+    - uid: 6LbPkX9724vbfU
+      titulo: Acesso
+      conteudo:
+        caminho: acesso.md
+    - uid: Wk76BKCNh2qEbR
+      titulo: Outras atrações
+      conteudo:
+        caminho: outras_atracoes.md
+    - uid: MWGEnWkb4GnUIy
+      titulo: Sobre o Local
+      conteudo:
+        caminho: sobre_o_local.md
   comunidade:
-  - uid: mPjshOotMbaQC3
-    titulo: Opções de Hospedagem
-    conteudo:
-      caminho: opcoes_hospedagem.md
-  - uid: h6QXGsOVtXQxkL
-    titulo: Manutenção
-    conteudo:
-      caminho: manutencao.md
+    subpaginas:
+    - uid: mPjshOotMbaQC3
+      titulo: Opções de Hospedagem
+      conteudo:
+        caminho: opcoes_hospedagem.md
+    - uid: h6QXGsOVtXQxkL
+      titulo: Manutenção
+      conteudo:
+        caminho: manutencao.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -88,4 +91,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 8
+ultima_migracao: 9

@@ -22,17 +22,18 @@ creditos:
 - Alexandre Fei
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   explorar:
-  - uid: 5CvpSELqOUKRch
-    titulo: Introdução
     conteudo:
-      caminho: introducao.md
-  - uid: H18HjJh2aHerGf
-    titulo: Pintura Rupestre
-    conteudo:
-      caminho: secao_rupestre.md
+      caminho: capa.md
+    subpaginas:
+    - uid: 5CvpSELqOUKRch
+      titulo: Introdução
+      conteudo:
+        caminho: introducao.md
+    - uid: H18HjJh2aHerGf
+      titulo: Pintura Rupestre
+      conteudo:
+        caminho: secao_rupestre.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -49,4 +50,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

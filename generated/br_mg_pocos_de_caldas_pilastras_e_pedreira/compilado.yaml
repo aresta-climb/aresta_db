@@ -6,25 +6,7 @@ estado: MG
 resumo: Croqui das Pilastras e Pedreira em Poços de Caldas, MG.
 caminho_thumbnail: imagens/capa_p0_i1.webp
 paginas:
-  capa:
-    conteudo: "# Croqui Pilastras + Pedreira – Poços de Caldas - MG\n\n| ![Croqui
-      Pilastras + Pedreira](imagens/capa_p0_i1.webp) |\n| :--: |\n| *Croqui Pilastras
-      + Pedreira* |\n\n## Importante:\n\n* Você é responsável pelos seus atos;\n*
-      Esteja consciente que a escalada é um esporte de risco;\n* Este guia não tem
-      como base o ensinamento de técnicas de escalada, nem das boas práticas do esporte,
-      apenas orientar praticantes já experientes a se localizar nas linhas dos setores;\n*
-      Use Capacete, eventuais pedras soltas podem rolar do cume, assim como agarras
-      se soltarem;\n* Cuidado com animais peçonhentos;\n* Seja responsável pelo seu
-      LIXO;\n* Contribua para a preservação do Meio Ambiente.\n* Cuidado com Abelha,
-      evite fazer barulho e escalar em horários de muito sol, elas estão localizadas
-      na segunda pilastra de todos os lados; \n* Por se tratar de uma área Urbana
-      e em constante crescimento evite algazarras e seja cordial com a vizinhança;\n*
-      Está é uma área muito frágil, cuide para que as próximas gerações possam também
-      usufruir deste belo local que é tão belo e conta um pouco da história de Poços
-      de Caldas."
   regras:
-  - uid: qU2C62AZ2WLOJ1
-    titulo: Avisos
     conteudo:
       conteudo: "# Croqui Pilastras + Pedreira – Poços de Caldas - MG\n\n| ![Croqui
         Pilastras + Pedreira](imagens/capa_p0_i1.webp) |\n| :--: |\n| *Croqui Pilastras
@@ -42,38 +24,55 @@ paginas:
         gerações possam também usufruir deste belo local que é tão belo e conta um
         pouco da história de Poços de Caldas."
   explorar:
-  - uid: OrRYW6sD2zPU8s
-    titulo: Como chegar
     conteudo:
-      conteudo: |-
-        # Como chegar:
+      conteudo: "# Croqui Pilastras + Pedreira – Poços de Caldas - MG\n\n| ![Croqui
+        Pilastras + Pedreira](imagens/capa_p0_i1.webp) |\n| :--: |\n| *Croqui Pilastras
+        + Pedreira* |\n\n## Importante:\n\n* Você é responsável pelos seus atos;\n*
+        Esteja consciente que a escalada é um esporte de risco;\n* Este guia não tem
+        como base o ensinamento de técnicas de escalada, nem das boas práticas do
+        esporte, apenas orientar praticantes já experientes a se localizar nas linhas
+        dos setores;\n* Use Capacete, eventuais pedras soltas podem rolar do cume,
+        assim como agarras se soltarem;\n* Cuidado com animais peçonhentos;\n* Seja
+        responsável pelo seu LIXO;\n* Contribua para a preservação do Meio Ambiente.\n*
+        Cuidado com Abelha, evite fazer barulho e escalar em horários de muito sol,
+        elas estão localizadas na segunda pilastra de todos os lados; \n* Por se tratar
+        de uma área Urbana e em constante crescimento evite algazarras e seja cordial
+        com a vizinhança;\n* Está é uma área muito frágil, cuide para que as próximas
+        gerações possam também usufruir deste belo local que é tão belo e conta um
+        pouco da história de Poços de Caldas."
+    subpaginas:
+    - uid: OrRYW6sD2zPU8s
+      titulo: Como chegar
+      conteudo:
+        conteudo: |-
+          # Como chegar:
 
-        ## Coordenadas Pilastras
-        -21.796521, -46.591156
+          ## Coordenadas Pilastras
+          -21.796521, -46.591156
 
-        ## Coordenadas Estacionamento
-        Av. Buenos Aires, 452 - Jardim Novo Mundo
-        Poços de Caldas - MG, 37701-367 - -21.793883, -46.589829
+          ## Coordenadas Estacionamento
+          Av. Buenos Aires, 452 - Jardim Novo Mundo
+          Poços de Caldas - MG, 37701-367 - -21.793883, -46.589829
 
-        ## Mapa saindo do Parque Municipal de Poços de Caldas
+          ## Mapa saindo do Parque Municipal de Poços de Caldas
 
-        | ![Mapa de acesso](imagens/como_chegar_p0_i1.webp) |
-        | :--: |
-        | *Mapa de acesso* |
+          | ![Mapa de acesso](imagens/como_chegar_p0_i1.webp) |
+          | :--: |
+          | *Mapa de acesso* |
 
-        Suba a rua a esquerda do parque Country Club (Rua Francisco Jesualdi) ao final dela encontrará a caixa d´água do bairro como da foto a seguir:
+          Suba a rua a esquerda do parque Country Club (Rua Francisco Jesualdi) ao final dela encontrará a caixa d´água do bairro como da foto a seguir:
 
-        | ![Caixa d'água](imagens/como_chegar_p1_i1.webp) |
-        | :--: |
-        | *Caixa d'água* |
+          | ![Caixa d'água](imagens/como_chegar_p1_i1.webp) |
+          | :--: |
+          | *Caixa d'água* |
 
-        Vire a primeira a direita logo após o reservatório (Av. Buenos Aires) e estacione próximo ao número 452 quase ao final da rua:
+          Vire a primeira a direita logo após o reservatório (Av. Buenos Aires) e estacione próximo ao número 452 quase ao final da rua:
 
-        | ![Estacionamento e início da trilha](imagens/como_chegar_p1_i2.webp) |
-        | :--: |
-        | *Estacionamento e início da trilha* |
+          | ![Estacionamento e início da trilha](imagens/como_chegar_p1_i2.webp) |
+          | :--: |
+          | *Estacionamento e início da trilha* |
 
-        A trilha é toda de cascalho sem dificuldades de acesso e locomoção. Após descer o primeiro trecho, vire à esquerda e siga reto, na próxima bifurcação vire à esquerda novamente e já encontrara o primeiro setor, o Vale.
+          A trilha é toda de cascalho sem dificuldades de acesso e locomoção. Após descer o primeiro trecho, vire à esquerda e siga reto, na próxima bifurcação vire à esquerda novamente e já encontrara o primeiro setor, o Vale.
 setores_ou_grupos:
 - setor:
     conteudo:
@@ -246,7 +245,7 @@ setores_ou_grupos:
       precomputados:
         total_escaladas: 5
         total_esportivas: 5
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 27
   total_setores: 3
@@ -297,8 +296,7 @@ botoes:
         com a vizinhança;\n* Está é uma área muito frágil, cuide para que as próximas
         gerações possam também usufruir deste belo local que é tão belo e conta um
         pouco da história de Poços de Caldas."
-- texto: Avisos
-  uid: qU2C62AZ2WLOJ1
+- texto: Regras
   destino:
     secao_textual:
       conteudo: "# Croqui Pilastras + Pedreira – Poços de Caldas - MG\n\n| ![Croqui

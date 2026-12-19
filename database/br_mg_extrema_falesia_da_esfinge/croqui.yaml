@@ -10,29 +10,29 @@ resumo: Um belíssimo vale localizado no município de Extrema/MG, com mais de 2
 url_google_maps: https://goo.gl/maps/rGeBpLYkDVM2
 caminho_thumbnail: imagens/capa_p0_i0.webp
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: y2WlF13w7RYJkG
-    titulo: Segurança
-    conteudo:
-      caminho: seguranca.md
-  - uid: eAVNH4zNi1uWb8
-    titulo: Código de Conduta
-    conteudo:
-      caminho: codigo_conduta.md
+    subpaginas:
+    - uid: y2WlF13w7RYJkG
+      titulo: Segurança
+      conteudo:
+        caminho: seguranca.md
+    - uid: eAVNH4zNi1uWb8
+      titulo: Código de Conduta
+      conteudo:
+        caminho: codigo_conduta.md
   explorar:
-  - uid: TewDHbelMGIAZf
-    titulo: Introdução
     conteudo:
-      caminho: introducao.md
-  - uid: H6hj2WwUzyHjpN
-    titulo: Localização
-    conteudo:
-      caminho: localizacao.md
+      caminho: capa.md
+    subpaginas:
+    - uid: TewDHbelMGIAZf
+      titulo: Introdução
+      conteudo:
+        caminho: introducao.md
+    - uid: H6hj2WwUzyHjpN
+      titulo: Localização
+      conteudo:
+        caminho: localizacao.md
   comunidade:
-  - uid: HSFXbptxLlomkt
-    titulo: Apoio
     conteudo:
       caminho: apoio.md
 mapas_gerais:
@@ -45,4 +45,4 @@ setores_ou_grupos:
 - setor:
     caminho: setor_ecumenico.md
 status_desenho_extraivel: TEM_DESENHO_MAS_NAO_EXTRAIDO
-ultima_migracao: 8
+ultima_migracao: 9

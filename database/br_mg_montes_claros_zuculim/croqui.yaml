@@ -7,13 +7,12 @@ cidade: Montes Claros
 estado: MG
 caminho_thumbnail: imagens/capa_p0.webp
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: AWSBKz21uEb40D
-    titulo: Regras Importantes
     conteudo:
       caminho: regras_importantes.md
+  explorar:
+    conteudo:
+      caminho: capa.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -26,4 +25,4 @@ setores_ou_grupos:
 - setor:
     caminho: setor_4_da_caverna.md
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 8
+ultima_migracao: 9

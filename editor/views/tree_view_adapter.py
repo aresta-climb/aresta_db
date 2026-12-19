@@ -8,9 +8,10 @@ from typing import Any, Optional
 
 from google.protobuf.descriptor import FieldDescriptor
 from PySide6.QtCore import QAbstractItemModel, QByteArray, QMimeData, QModelIndex, QObject, Qt
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QBrush, QColor, QFont, QIcon
 
 from aresta_api.proto.generated import croqui_pb2
+from editor.views.estilo import Icones
 
 
 class ProtobufNode:
@@ -23,6 +24,7 @@ class ProtobufNode:
         index_in_repeated: int | None = None,
         is_expando: bool = False,
         eh_no_adicao: bool = False,
+        campo_repeated_direto: Any | None = None,
     ) -> None:
         self.name: str = name
         self.parent_node: ProtobufNode | None = parent
@@ -32,6 +34,7 @@ class ProtobufNode:
         self.index_in_repeated: int | None = index_in_repeated
         self.is_expando: bool = is_expando
         self.eh_no_adicao: bool = eh_no_adicao
+        self.campo_repeated_direto: Any | None = campo_repeated_direto
         self._is_populated: bool = False
 
         if parent:
@@ -143,9 +146,11 @@ class ProtobufNode:
                 if eligible_items or self._is_descriptor_eligible(field.message_type):
                     results.append({"field": field, "is_repeated": True, "items": eligible_items})
             else:
-                if msg.HasField(field.name) or (
-                    field.message_type is not None and field.message_type.name == "PaginasCroqui"
-                ):
+                eh_lazy_paginas = field.message_type is not None and field.message_type.name in (
+                    "PaginasCroqui",
+                    "SecaoPaginas",
+                )
+                if msg.HasField(field.name) or eh_lazy_paginas:
                     sub_msg = getattr(msg, field.name)
                     resolved_msg = self._resolve_transparency(sub_msg)
                     if resolved_msg is not None and hasattr(resolved_msg, "DESCRIPTOR"):
@@ -154,7 +159,7 @@ class ProtobufNode:
                                 {"field": field, "is_repeated": False, "message": resolved_msg}
                             )
                         elif not self._is_descriptor_inline_or_leaf(resolved_msg.DESCRIPTOR):
-                            # Busca recursiva
+                            # Busca recursiva (inclui mensagens TRANSPARENTE como PaginasCroqui)
                             recursive_results = self._collect_eligible_under_message(resolved_msg)
                             for rec_item in recursive_results:
                                 results.append(rec_item)
@@ -172,6 +177,30 @@ class ProtobufNode:
         if self.message is not None:
             resolved_msg = self._resolve_transparency(self.message)
             if resolved_msg is None or not hasattr(resolved_msg, "DESCRIPTOR"):
+                return
+
+            # SecaoPaginas exibe suas subpaginas diretamente como filhos (sem expando "Subpáginas")
+            if resolved_msg.DESCRIPTOR.name == "SecaoPaginas":
+                campo_sub = resolved_msg.DESCRIPTOR.fields_by_name.get("subpaginas")
+                if campo_sub is not None:
+                    self.campo_repeated_direto = campo_sub
+                    for i, pagina in enumerate(resolved_msg.subpaginas):
+                        ProtobufNode(
+                            name=f"[{i}]",
+                            parent=self,
+                            descriptor=campo_sub,
+                            message=pagina,
+                            index_in_repeated=i,
+                            is_expando=False,
+                        )
+                    ProtobufNode(
+                        name="+ Adicionar Página",
+                        parent=self,
+                        descriptor=campo_sub,
+                        message=None,
+                        is_expando=False,
+                        eh_no_adicao=True,
+                    )
                 return
 
             eligible_children = self._collect_eligible_under_message(resolved_msg)
@@ -250,6 +279,7 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
     def __init__(self, root_message: Any, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.root_message: Any = root_message
+        self._icones_cache: dict[tuple[str, str], QIcon] = {}
         self.root_node: ProtobufNode = ProtobufNode(name="root", message=None)
         self.croqui_node: ProtobufNode = ProtobufNode(
             name="Croqui",
@@ -260,6 +290,48 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
             message=self.root_message,
             is_expando=False,
         )
+
+    def _obter_icone_arvore(self, chave: str, cor: str) -> QIcon:
+        par = (chave, cor)
+        if par not in self._icones_cache:
+            self._icones_cache[par] = Icones.obter(chave, cor=cor)
+        return self._icones_cache[par]
+
+    def _resolver_icone_no(self, node: ProtobufNode) -> QIcon | None:
+        if node.eh_no_adicao:
+            return self._obter_icone_arvore("arvore_adicionar", Icones.COR_DESTAQUE)
+        if node.is_expando:
+            return self._obter_icone_arvore("arvore_expando", Icones.COR_EXPANDO_ICONE)
+        if node is self.croqui_node:
+            return self._obter_icone_arvore("arvore_croqui", Icones.COR_DESTAQUE)
+        if node.message is not None:
+            resolved = node._resolve_transparency(node.message)
+            nome_tipo = (
+                resolved.DESCRIPTOR.name
+                if resolved is not None and hasattr(resolved, "DESCRIPTOR")
+                else ""
+            )
+            if nome_tipo == "SecaoPaginas":
+                mapa_secao = {
+                    "regras": "arvore_regras",
+                    "explorar": "arvore_explorar",
+                    "comunidade": "arvore_comunidade",
+                }
+                return self._obter_icone_arvore(
+                    mapa_secao.get(node.name, "arvore_pagina"), Icones.COR_NORMAL
+                )
+            mapa_entidades = {
+                "PaginaTexto": "arvore_pagina",
+                "Grupo": "arvore_grupo",
+                "Setor": "arvore_setor",
+                "Escalada": "arvore_escalada",
+                "ArquivoMapas": "arvore_mapas",
+                "ColecaoDeMapas": "arvore_mapas",
+            }
+            chave = mapa_entidades.get(nome_tipo)
+            if chave:
+                return self._obter_icone_arvore(chave, Icones.COR_NORMAL)
+        return None
 
     def supportedDropActions(self) -> Qt.DropAction:
         return Qt.DropAction.MoveAction
@@ -304,19 +376,28 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
         node = index.internalPointer()
         padrao = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
 
-        if node is None or getattr(node, "eh_no_adicao", False):
-            return padrao
+        if node is None:
+            return Qt.ItemFlag.ItemIsEnabled
+
+        if getattr(node, "eh_no_adicao", False):
+            return Qt.ItemFlag.ItemIsEnabled
 
         if getattr(node, "is_expando", False):
-            return padrao | Qt.ItemFlag.ItemIsDropEnabled
+            # Expando puro não é selecionável (clique apenas expande/recolhe), mas aceita drop
+            return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsDropEnabled
 
         if node.message is not None:
             resolved = node._resolve_transparency(node.message)
             if resolved is not None and hasattr(resolved, "DESCRIPTOR"):
                 tipo = resolved.DESCRIPTOR.name
+                if tipo == "SecaoPaginas":
+                    return padrao | Qt.ItemFlag.ItemIsDropEnabled
                 if tipo in ("Grupo", "ArquivoGrupo", "Setor", "ArquivoSetor"):
                     return padrao | Qt.ItemFlag.ItemIsDragEnabled | Qt.ItemFlag.ItemIsDropEnabled
-                if node.parent_node and getattr(node.parent_node, "is_expando", False):
+                if node.parent_node and (
+                    getattr(node.parent_node, "is_expando", False)
+                    or getattr(node.parent_node, "campo_repeated_direto", None) is not None
+                ):
                     return padrao | Qt.ItemFlag.ItemIsDragEnabled
 
         return padrao
@@ -360,6 +441,16 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                 return fonte
             return None
 
+        if role == Qt.ItemDataRole.ForegroundRole:
+            if node.eh_no_adicao:
+                return QBrush(QColor(Icones.COR_DESTAQUE))
+            if node.is_expando:
+                return QBrush(QColor(Icones.COR_EXPANDO_TEXTO))
+            return QBrush(QColor(Icones.COR_ARVORE_TEXTO))
+
+        if role == Qt.ItemDataRole.DecorationRole:
+            return self._resolver_icone_no(node)
+
         if role != Qt.ItemDataRole.DisplayRole:
             return None
 
@@ -372,11 +463,27 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
             return "Croqui"
 
         if node.is_expando:
-            return node.name
+            node._populate_children()
+            qtd_itens = sum(1 for c in node.children if not getattr(c, "eh_no_adicao", False))
+            return f"{node.name} ({qtd_itens})"
 
         msg = node.message
         if msg is not None:
             resolved_msg = node._resolve_transparency(msg)
+
+            if (
+                hasattr(resolved_msg, "DESCRIPTOR")
+                and resolved_msg.DESCRIPTOR.name == "SecaoPaginas"
+            ):
+                from editor.views.protobuf_widget_factory import ProtobufWidgetFactory
+
+                rotulo = (
+                    ProtobufWidgetFactory.get_label(node.descriptor)
+                    if node.descriptor is not None
+                    else node.name.capitalize()
+                )
+                qtd_sub = len(resolved_msg.subpaginas)
+                return f"{rotulo} ({qtd_sub})" if qtd_sub > 0 else rotulo
 
             # 1. Verifica se a mensagem resolvida possui algum campo com a extensão 'titulo_na_ui' setado como True
             titulo_final = None
@@ -546,12 +653,28 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
         parent_node = parent_idx.internalPointer()
         parent_node._populate_children()
 
+        if (
+            getattr(parent_node, "campo_repeated_direto", None) is not None
+            and parent_node.campo_repeated_direto.name == campo
+        ):
+            return parent_idx
+
         for r in range(len(parent_node.children)):
             child = parent_node.children[r]
             if child.is_expando and child.descriptor and child.descriptor.name == campo:
                 return self.index(r, 0, parent_idx)
 
         return QModelIndex()
+
+    @staticmethod
+    def _obter_dono_e_descritor_container(exp_node: ProtobufNode) -> tuple[Any | None, Any | None]:
+        """Retorna (mensagem_dona, field_descriptor) para um nó expando ou SecaoPaginas."""
+        if getattr(exp_node, "campo_repeated_direto", None) is not None:
+            return exp_node.message, exp_node.campo_repeated_direto
+        parent_node = exp_node.parent_node
+        if parent_node is not None:
+            return parent_node.message, exp_node.descriptor
+        return None, None
 
     def _on_campo_alterado(self, msg_id: Any, campo: str, novo_valor: Any) -> None:
         # Atualiza o nó se o campo modificado for relevante para o rótulo
@@ -576,12 +699,13 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
         exp_node = exp_idx.internalPointer()
         if not exp_node._is_populated:
             exp_node._populate_children()
+            self.dataChanged.emit(exp_idx, exp_idx)
             return
 
-        parent_node = exp_node.parent_node
-        if parent_node and parent_node.message:
+        owner_msg, desc_campo = self._obter_dono_e_descritor_container(exp_node)
+        if owner_msg is not None:
             try:
-                repeated_field = getattr(parent_node.message, campo)
+                repeated_field = getattr(owner_msg, campo)
                 item_msg = repeated_field[idx]
             except (AttributeError, IndexError):
                 return
@@ -598,7 +722,7 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
             new_node = ProtobufNode(
                 name=f"[{idx}]",
                 parent=None,
-                descriptor=exp_node.descriptor,
+                descriptor=desc_campo,
                 message=resolved_msg,
                 index_in_repeated=idx,
                 is_expando=False,
@@ -610,7 +734,8 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
             exp_node.children.insert(idx, new_node)
             self.endInsertRows()
 
-            # 4. Atualiza visualmente os rótulos deslocados
+            # 4. Atualiza contador do contêiner e rótulos deslocados
+            self.dataChanged.emit(exp_idx, exp_idx)
             row_count = len(exp_node.children)
             if row_count > idx + 1:
                 first_changed = self.index(idx + 1, 0, exp_idx)
@@ -624,6 +749,7 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
 
         exp_node = exp_idx.internalPointer()
         if not exp_node._is_populated:
+            self.dataChanged.emit(exp_idx, exp_idx)
             return
 
         # 1. Encontra e remove o filho correspondente ao índice
@@ -645,7 +771,8 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                     child.index_in_repeated -= 1
                     child.name = f"[{child.index_in_repeated}]"
 
-            # 3. Atualiza os rótulos
+            # 3. Atualiza o contador do contêiner e os rótulos
+            self.dataChanged.emit(exp_idx, exp_idx)
             row_count = len(exp_node.children)
             if row_count > row_to_remove:
                 first_changed = self.index(row_to_remove, 0, exp_idx)
@@ -659,6 +786,7 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
 
         exp_node = exp_idx.internalPointer()
         if not exp_node._is_populated:
+            self.dataChanged.emit(exp_idx, exp_idx)
             return
 
         # QAbstractItemModel has beginMoveRows/endMoveRows.
@@ -673,10 +801,8 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
         self.endMoveRows()
 
         # Atualiza os labels, index_in_repeated e referências de mensagens vivas
-        parent_node = exp_node.parent_node
-        repeated_field = (
-            getattr(parent_node.message, campo) if parent_node and parent_node.message else None
-        )
+        owner_msg, _ = self._obter_dono_e_descritor_container(exp_node)
+        repeated_field = getattr(owner_msg, campo) if owner_msg is not None else None
 
         min_idx = min(index_from, index_to)
         max_idx = max(index_from, index_to)
@@ -702,6 +828,23 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
         """
         node.message = nova_msg
         if not node._is_populated or nova_msg is None:
+            return
+
+        campo_dir = getattr(node, "campo_repeated_direto", None)
+        if campo_dir is not None:
+            nome_campo_dir = campo_dir.name
+            if hasattr(nova_msg, nome_campo_dir):
+                sub_repeated = getattr(nova_msg, nome_campo_dir)
+                for sub_child in node.children:
+                    if sub_child.eh_no_adicao:
+                        continue
+                    if (
+                        sub_child.index_in_repeated is not None
+                        and 0 <= sub_child.index_in_repeated < len(sub_repeated)
+                    ):
+                        item_raw = sub_repeated[sub_child.index_in_repeated]
+                        sub_nova_msg = node._resolve_transparency(item_raw)
+                        self._sincronizar_mensagem_recursiva(sub_child, sub_nova_msg)
             return
 
         for child in node.children:

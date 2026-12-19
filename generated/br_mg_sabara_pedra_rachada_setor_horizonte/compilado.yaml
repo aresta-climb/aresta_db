@@ -9,17 +9,7 @@ localizacao:
 caminho_thumbnail: imagens/capa_p0_i1.webp
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # SETOR HORIZONTE
-      # PEDRA RACHADA BOULDERING
-
-      | ![Foto: Eric Dornellas - Escalador: João Francischetto](imagens/capa_p0_i1.webp) |
-      | :--: |
-      | *Foto: Eric Dornellas - Escalador: João Francischetto* |
   regras:
-  - uid: rMSZAii4s4VMaY
-    titulo: Aviso
     conteudo:
       conteudo: |-
         # AVISO
@@ -30,29 +20,38 @@ paginas:
 
         Os blocos do setor Horizonte ainda não foram moldados para a atividade de escalada, de modo que muitos blocos ainda apresentam agarras quebradiças e pontos de atenção. Nós tentamos avaliar todas as possibilidades e remover agarras que não oferecem segurança, mas com a atividade de escalada intensa, novos betas são tirados e novas agarras utilizadas, bem como mais força é aplicada sobre elas. Por isso, pedimos a todos MUITA ATENÇÃO durante a escalada no novo setor. Sempre teste todas a possibilidades antes e veja se ela aparenta estar firme e boa para utilização. Segurança sempre em primeiro lugar!
   explorar:
-  - uid: oVYpBeff2FDcNn
-    titulo: Introdução
     conteudo:
       conteudo: |-
         # SETOR HORIZONTE
+        # PEDRA RACHADA BOULDERING
 
-        | ![Foto: Eric Dornellas - Escalador: Davi Oliveira](imagens/introducao_p0_i0.webp) |
+        | ![Foto: Eric Dornellas - Escalador: João Francischetto](imagens/capa_p0_i1.webp) |
         | :--: |
-        | *Foto: Eric Dornellas - Escalador: Davi Oliveira* |
+        | *Foto: Eric Dornellas - Escalador: João Francischetto* |
+    subpaginas:
+    - uid: oVYpBeff2FDcNn
+      titulo: Introdução
+      conteudo:
+        conteudo: |-
+          # SETOR HORIZONTE
 
-        Todos os boulders neste guia estavam, no momento da abertura das linhas, sem resquícios de escalada, sendo todas as ascensões consideradas como “novas”. Caso quaisquer linhas apresentadas já tenham sido escaladas anteriormente e sejam reconhecidas, pedimos que contate algum dos responsáveis:
+          | ![Foto: Eric Dornellas - Escalador: Davi Oliveira](imagens/introducao_p0_i0.webp) |
+          | :--: |
+          | *Foto: Eric Dornellas - Escalador: Davi Oliveira* |
 
-        @davi.oliverna
-        @jpfrancischetto
-  - uid: AuajRB5vjKPVvb
-    titulo: Como chegar
-    conteudo:
-      conteudo: |-
-        # Como chegar
+          Todos os boulders neste guia estavam, no momento da abertura das linhas, sem resquícios de escalada, sendo todas as ascensões consideradas como “novas”. Caso quaisquer linhas apresentadas já tenham sido escaladas anteriormente e sejam reconhecidas, pedimos que contate algum dos responsáveis:
 
-        Trilha do Wikiloc do estacionamento aos blocos:
+          @davi.oliverna
+          @jpfrancischetto
+    - uid: AuajRB5vjKPVvb
+      titulo: Como chegar
+      conteudo:
+        conteudo: |-
+          # Como chegar
 
-        https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
+          Trilha do Wikiloc do estacionamento aos blocos:
+
+          https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
 mapas_gerais:
   conteudo:
     mapas:
@@ -4698,7 +4697,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 47
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 61
   total_setores: 10
@@ -4776,8 +4775,7 @@ botoes:
         | ![Foto: Eric Dornellas - Escalador: João Francischetto](imagens/capa_p0_i1.webp) |
         | :--: |
         | *Foto: Eric Dornellas - Escalador: João Francischetto* |
-- texto: Aviso
-  uid: rMSZAii4s4VMaY
+- texto: Regras
   destino:
     secao_textual:
       conteudo: |-

@@ -15,29 +15,26 @@ creditos:
 - Jobson Pereira
 - Juliano Magalhães
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: LDReczQyUAkHI0
-    titulo: Advertência
     conteudo:
       caminho: advertencia.md
   explorar:
-  - uid: 3K5RAqqILNw0k2
-    titulo: Apresentação
     conteudo:
-      caminho: apresentacao.md
-  - uid: TkMCJs4HxzXsq5
-    titulo: Como Chegar
-    conteudo:
-      caminho: como_chegar.md
-  - uid: nEICJEnWjyxFOj
-    titulo: Sobre o Local
-    conteudo:
-      caminho: sobre_o_local.md
+      caminho: capa.md
+    subpaginas:
+    - uid: 3K5RAqqILNw0k2
+      titulo: Apresentação
+      conteudo:
+        caminho: apresentacao.md
+    - uid: TkMCJs4HxzXsq5
+      titulo: Como Chegar
+      conteudo:
+        caminho: como_chegar.md
+    - uid: nEICJEnWjyxFOj
+      titulo: Sobre o Local
+      conteudo:
+        caminho: sobre_o_local.md
   comunidade:
-  - uid: W2Rva54M0yb1Ca
-    titulo: Contatos
     conteudo:
       caminho: contatos.md
 mapas_gerais:
@@ -60,4 +57,4 @@ setores_ou_grupos:
 status_desenho_extraivel: TEM_DESENHO_MAS_NAO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

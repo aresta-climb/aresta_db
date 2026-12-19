@@ -17,10 +17,11 @@ creditos:
 publicar_croqui: true
 paginas:
   explorar:
-  - uid: KtB6o8ERrNpaVd
-    titulo: Acesso
-    conteudo:
-      caminho: acesso.md
+    subpaginas:
+    - uid: KtB6o8ERrNpaVd
+      titulo: Acesso
+      conteudo:
+        caminho: acesso.md
 mapa_navegacao:
   caminho: mapa_navegacao.yaml
 setores_ou_grupos:
@@ -28,4 +29,4 @@ setores_ou_grupos:
     caminho: setor_rock_master.md
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

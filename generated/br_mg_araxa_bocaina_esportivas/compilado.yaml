@@ -13,15 +13,16 @@ url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
 caminho_thumbnail: imagens/capa_p0.webp
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # Bocaina Park - Araxá, MG
+  explorar:
+    conteudo:
+      conteudo: |-
+        # Bocaina Park - Araxá, MG
 
-      | ![Capa](imagens/capa_p0.webp) |
-      | :--: |
-      | *Capa* |
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
 
-      ## Croqui 220 Vias
+        ## Croqui 220 Vias
 mapas_gerais:
   conteudo:
     mapas:
@@ -9253,7 +9254,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 131
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 240
   total_setores: 15

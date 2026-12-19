@@ -16,6 +16,9 @@ class Icones:
     COR_ERRO: str = "#dc3545"
     COR_MUTED: str = "#777777"
     COR_DESABILITADO: str = "#adb5bd"
+    COR_ARVORE_TEXTO: str = "#212529"
+    COR_EXPANDO_TEXTO: str = "#57606a"
+    COR_EXPANDO_ICONE: str = "#6e7781"
 
     # Mapeamento de ações para identificadores do QtAwesome (FontAwesome 5 Solid/Brands)
     MAPA: dict[str, str] = {
@@ -44,6 +47,17 @@ class Icones:
         "lapis": "fa5s.pencil-alt",
         "inverter": "fa5s.exchange-alt",
         "sincronizar": "fa5s.sync-alt",
+        "arvore_croqui": "fa5s.mountain",
+        "arvore_regras": "fa5s.shield-alt",
+        "arvore_explorar": "fa5s.compass",
+        "arvore_comunidade": "fa5s.users",
+        "arvore_pagina": "fa5s.file-alt",
+        "arvore_grupo": "fa5s.layer-group",
+        "arvore_setor": "fa5s.map-pin",
+        "arvore_escalada": "fa5s.route",
+        "arvore_mapas": "fa5s.map-marked-alt",
+        "arvore_expando": "fa5s.folder",
+        "arvore_adicionar": "fa5s.plus-circle",
     }
 
     # Estilo CSS para botão de remoção discreto (ghost icon)

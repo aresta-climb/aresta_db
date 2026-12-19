@@ -2540,16 +2540,18 @@ Descrição do setor
         "id": "croqui_teste",
         "uid": croqui_uid,
         "nome": "Croqui Teste",
-        "ultima_migracao": 8,
+        "ultima_migracao": 9,
         "paginas": {
-            "capa": {"caminho": "capa.md"},
-            "explorar": [
-                {
-                    "uid": gerar_uid(),
-                    "titulo": "Como Chegar",
-                    "conteudo": {"caminho": "como_chegar.md"},
-                }
-            ],
+            "explorar": {
+                "conteudo": {"caminho": "capa.md"},
+                "subpaginas": [
+                    {
+                        "uid": gerar_uid(),
+                        "titulo": "Como Chegar",
+                        "conteudo": {"caminho": "como_chegar.md"},
+                    }
+                ],
+            },
         },
         "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
@@ -2571,15 +2573,17 @@ def test_corrigir_database_pagina_com_uid_invalido_lanca_erro(tmp_path: Path):
         "id": "croqui_teste",
         "uid": gerar_uid(),
         "nome": "Croqui Teste",
-        "ultima_migracao": 8,
+        "ultima_migracao": 9,
         "paginas": {
-            "regras": [
-                {
-                    "titulo": "Avisos",
-                    "uid": "invalido",
-                    "conteudo": {"caminho": "avisos.md"},
-                }
-            ]
+            "regras": {
+                "subpaginas": [
+                    {
+                        "titulo": "Avisos",
+                        "uid": "invalido",
+                        "conteudo": {"caminho": "avisos.md"},
+                    }
+                ]
+            }
         },
     }
     with open(tmp_path / "croqui.yaml", "w", encoding="utf-8") as f:
@@ -2755,17 +2759,19 @@ Descrição do setor
         "id": "croqui_teste",
         "uid": croqui_uid,
         "nome": "Croqui Teste",
-        "ultima_migracao": 8,
+        "ultima_migracao": 9,
         "paginas": {
-            "capa": {"caminho": "capa.md"},
-            "regras": [
-                {
-                    "uid": botao_uid,
-                    "titulo": "Regras",
-                    "subtitulo": "Conduta local",
-                    "conteudo": {"caminho": "regras.md"},
-                }
-            ],
+            "explorar": {"conteudo": {"caminho": "capa.md"}},
+            "regras": {
+                "subpaginas": [
+                    {
+                        "uid": botao_uid,
+                        "titulo": "Regras",
+                        "subtitulo": "Conduta local",
+                        "conteudo": {"caminho": "regras.md"},
+                    }
+                ]
+            },
         },
         "setores_ou_grupos": [{"setor": {"caminho": "setor.md"}}],
     }
@@ -2783,12 +2789,12 @@ Descrição do setor
 
     # Validações dos novos UIDs e dual-write v4 em botoes
     assert croqui_proto.uid == croqui_uid
-    assert croqui_proto.paginas.capa.conteudo == "# Capa de Teste"
-    assert len(croqui_proto.paginas.regras) == 1
-    assert croqui_proto.paginas.regras[0].uid == botao_uid
-    assert croqui_proto.paginas.regras[0].titulo == "Regras"
-    assert croqui_proto.paginas.regras[0].subtitulo == "Conduta local"
-    assert croqui_proto.paginas.regras[0].conteudo.conteudo == "# Regras de Teste"
+    assert croqui_proto.paginas.explorar.conteudo.conteudo == "# Capa de Teste"
+    assert len(croqui_proto.paginas.regras.subpaginas) == 1
+    assert croqui_proto.paginas.regras.subpaginas[0].uid == botao_uid
+    assert croqui_proto.paginas.regras.subpaginas[0].titulo == "Regras"
+    assert croqui_proto.paginas.regras.subpaginas[0].subtitulo == "Conduta local"
+    assert croqui_proto.paginas.regras.subpaginas[0].conteudo.conteudo == "# Regras de Teste"
     # Dual-write v4 sintetizado
     assert len(croqui_proto.botoes) == 2
     assert croqui_proto.botoes[0].texto == "Capa"

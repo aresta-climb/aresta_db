@@ -40,13 +40,15 @@ class TestMedirSaudeCroquis(unittest.TestCase):
             "caminho_thumbnail": "imagens/thumb.webp",
             "creditos": ["Equipe Aresta"],
             "paginas": {
-                "explorar": [
-                    {
-                        "uid": "uid_pagina_1",
-                        "titulo": "Acesso",
-                        "conteudo": {"conteudo": "Acesso pela trilha principal."},
-                    }
-                ]
+                "explorar": {
+                    "subpaginas": [
+                        {
+                            "uid": "uid_pagina_1",
+                            "titulo": "Acesso",
+                            "conteudo": {"conteudo": "Acesso pela trilha principal."},
+                        }
+                    ]
+                }
             },
             "localizacao": {"latitude": -210000000, "longitude": -440000000},
             "url_google_maps": "https://maps.app.goo.gl/xyz",

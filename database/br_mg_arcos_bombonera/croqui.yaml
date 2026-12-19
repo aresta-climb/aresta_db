@@ -16,16 +16,13 @@ creditos:
 - Alexsandro Martins
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: OhCbRpO7eqgFVt
-    titulo: Atenção e Regras
     conteudo:
       caminho: atencao_e_regras.md
+  explorar:
+    conteudo:
+      caminho: capa.md
   comunidade:
-  - uid: 7vECZW8NTtJtEu
-    titulo: Parcerias e Contato
     conteudo:
       caminho: parcerias_e_contato.md
 mapas_gerais:
@@ -42,4 +39,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

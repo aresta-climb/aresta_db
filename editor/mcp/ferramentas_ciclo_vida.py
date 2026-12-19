@@ -410,7 +410,7 @@ def _alocar_ou_obter_uid_parte(
 
     if tipo_parte in _SECOES_PAGINA_PARTE:
         secao = _SECOES_PAGINA_PARTE[tipo_parte]
-        colecao_paginas = getattr(raiz.paginas, secao)
+        colecao_paginas = getattr(raiz.paginas, secao).subpaginas
         for pagina in colecao_paginas:
             if pagina.titulo == titulo:
                 return str(pagina.uid)
@@ -419,8 +419,8 @@ def _alocar_ou_obter_uid_parte(
             titulo=titulo,
         )
         controller.adicionar_repeated(
-            "paginas",
-            secao,
+            f"paginas.{secao}",
+            "subpaginas",
             len(colecao_paginas),
             nova_pagina,
         )

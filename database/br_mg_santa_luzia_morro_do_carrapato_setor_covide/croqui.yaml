@@ -13,20 +13,19 @@ creditos:
 - Rubens Weil
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   explorar:
-  - uid: VpZOS8iIsleXDY
-    titulo: Introdução
     conteudo:
-      caminho: introducao.md
-  - uid: urABKQijot49Lk
-    titulo: Acesso
-    conteudo:
-      caminho: acesso.md
+      caminho: capa.md
+    subpaginas:
+    - uid: VpZOS8iIsleXDY
+      titulo: Introdução
+      conteudo:
+        caminho: introducao.md
+    - uid: urABKQijot49Lk
+      titulo: Acesso
+      conteudo:
+        caminho: acesso.md
   comunidade:
-  - uid: Y5qcFSoeRPrKwE
-    titulo: Referências
     conteudo:
       caminho: referencias.md
 mapas_gerais:
@@ -45,4 +44,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

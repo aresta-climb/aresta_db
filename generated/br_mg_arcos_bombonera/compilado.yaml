@@ -14,22 +14,7 @@ creditos:
 - Alexsandro Martins
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # afloramento LA BOMBONERA
-
-      Pains - Minas Gerais - Brasil
-
-      **CROQUI - JUNHO - 2023**
-
-      | ![Capa](imagens/capa_p0.webp) |
-      | :--: |
-      | *Capa* |
-
-      desenvolvido por alexsandro
   regras:
-  - uid: OhCbRpO7eqgFVt
-    titulo: Atenção e Regras
     conteudo:
       conteudo: |-
         # ATENÇÃO
@@ -47,9 +32,21 @@ paginas:
         # SEJA CONSCIENTE!
 
         **UTILIZE APENAS AS TRILHAS PRINCIPAIS; As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra; **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...); Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados; Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice versa; Fogueiras além de provocar queimadas, danificam o local; Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos; Utilize equipamentos de segurança e verifique seu estado de conservação; Cuidado com pedras soltas principalmente em setores e vias novas; Antes de conquistar uma via de escalada entre em contato com o GT.
+  explorar:
+    conteudo:
+      conteudo: |-
+        # afloramento LA BOMBONERA
+
+        Pains - Minas Gerais - Brasil
+
+        **CROQUI - JUNHO - 2023**
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        desenvolvido por alexsandro
   comunidade:
-  - uid: 7vECZW8NTtJtEu
-    titulo: Parcerias e Contato
     conteudo:
       conteudo: |-
         # Parcerias na atualização do ano de 2023 dos croquis dos Afloramentos, Setores e Vias de Escalada Esportiva em Arcos, Pains e Região - MG
@@ -4047,7 +4044,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 148
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 29
   total_setores: 3
@@ -4097,8 +4094,7 @@ botoes:
         | *Capa* |
 
         desenvolvido por alexsandro
-- texto: Atenção e Regras
-  uid: OhCbRpO7eqgFVt
+- texto: Regras
   destino:
     secao_textual:
       conteudo: |-
@@ -4117,8 +4113,7 @@ botoes:
         # SEJA CONSCIENTE!
 
         **UTILIZE APENAS AS TRILHAS PRINCIPAIS; As grutas não são banheiros!** Faça suas necessidades fisiológicas em casa, caso não consiga segurar, faça longe das pedras e cubra com folhas ou terra; **Leve todo seu lixo de volta** e o lixo de outros visitantes descuidados (inclusive papel higiênico, garrafas plásticas, bitucas, pontas, papel de bala...); Os animais locais e plantas nativas devem permanecer em seus lugares. Lembre-se que eles estão em seu habitat natural e precisam ser respeitados; Os animais domésticos (ex. cães) não devem ser trazidos a este local, desta forma, você os protege de doenças silvestres e vice versa; Fogueiras além de provocar queimadas, danificam o local; Estacione de maneira adequada e no local adequado a fim de não atrapalhar o fluxo de outros veículos; Utilize equipamentos de segurança e verifique seu estado de conservação; Cuidado com pedras soltas principalmente em setores e vias novas; Antes de conquistar uma via de escalada entre em contato com o GT.
-- texto: Parcerias e Contato
-  uid: 7vECZW8NTtJtEu
+- texto: Comunidade
   destino:
     secao_textual:
       conteudo: |-

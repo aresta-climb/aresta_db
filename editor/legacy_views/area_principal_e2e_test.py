@@ -111,10 +111,14 @@ Texto da capa do croqui.
     croqui_yaml = {
         "id": "test_croqui",
         "nome": "Test Croqui",
-        "ultima_migracao": 8,
+        "ultima_migracao": 9,
         "paginas": {
-            "capa": {"caminho": "doc_capa.md"},
-            "explorar": [{"titulo": "Sobre Principal", "conteudo": {"caminho": "doc_capa.md"}}],
+            "explorar": {
+                "conteudo": {"caminho": "doc_capa.md"},
+                "subpaginas": [
+                    {"titulo": "Sobre Principal", "conteudo": {"caminho": "doc_capa.md"}}
+                ],
+            },
         },
         "setores_ou_grupos": [{"setor": {"caminho": "setor_teste.md"}}],
     }
@@ -129,8 +133,8 @@ Texto da capa do croqui.
     croqui_msg = janela.pagina_dados.editor_dados.croqui
 
     # Verifica resolução em memória do Markdown
-    assert "Capa Principal" in croqui_msg.paginas.capa.conteudo
-    assert "Capa Principal" in croqui_msg.paginas.explorar[0].conteudo.conteudo
+    assert "Capa Principal" in croqui_msg.paginas.explorar.conteudo.conteudo
+    assert "Capa Principal" in croqui_msg.paginas.explorar.subpaginas[0].conteudo.conteudo
 
     # Verifica resolução em memória do Setor
     setor_msg = croqui_msg.setores_ou_grupos[0].setor.conteudo
@@ -141,13 +145,13 @@ Texto da capa do croqui.
     from aresta_api.proto.generated import croqui_pb2
 
     assert (
-        croqui_msg.paginas.capa.Extensions[
+        croqui_msg.paginas.explorar.conteudo.Extensions[
             croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
         ].caminho_novo
         == "doc_capa.md"
     )
     assert (
-        croqui_msg.paginas.explorar[0]
+        croqui_msg.paginas.explorar.subpaginas[0]
         .conteudo.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo]
         .caminho_novo
         == "doc_capa.md"
@@ -269,17 +273,17 @@ Texto da capa do croqui.
     janela = JanelaPrincipal(workspace=ExperimentalWorkspace(tmp_path))
     janela.carregar_croqui()
 
-    # 4. Verifica se os dados em memória e no arquivo foram migrados com sucesso até a 0008
+    # 4. Verifica se os dados em memória e no arquivo foram migrados com sucesso até a 0009
     croqui_msg = janela.pagina_dados.editor_dados.croqui
     assert croqui_msg.HasField("paginas")
-    assert "Capa Principal" in croqui_msg.paginas.capa.conteudo
+    assert "Capa Principal" in croqui_msg.paginas.explorar.conteudo.conteudo
 
     with open(db_path / "croqui.yaml", encoding="utf-8") as f:
         dados_yaml = carregar_yaml(f)
     assert "secoes_textuais" not in dados_yaml
     assert "botoes" not in dados_yaml
     assert "paginas" in dados_yaml
-    assert dados_yaml["ultima_migracao"] >= 8
+    assert dados_yaml["ultima_migracao"] >= 9
 
 
 def test_carregar_croqui_experimental_aplica_migracao_5(tmp_path, qapp):

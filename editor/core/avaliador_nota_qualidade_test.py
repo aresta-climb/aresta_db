@@ -26,7 +26,9 @@ def _criar_croqui_etapa1_completa_setor_unico() -> croqui_pb2.Croqui:
     croqui.localizacao.latitude = -195000000
     croqui.localizacao.longitude = -435000000
 
-    pagina_acesso = croqui.paginas.explorar.add(uid="uid_pagina_00001", titulo="Como Chegar")
+    pagina_acesso = croqui.paginas.explorar.subpaginas.add(
+        uid="uid_pagina_00001", titulo="Como Chegar"
+    )
     pagina_acesso.conteudo.conteudo = (
         "Acesso pela rodovia MG-010, estacionamento ao lado da portaria."
     )
@@ -262,11 +264,11 @@ def test_avaliacao_completa_todas_etapas_e_suporte_a_dicionario_e_disco(tmp_path
     croqui.revisado_bounding_circle = True
     croqui.status_desenho_extraivel = croqui_pb2.Croqui.StatusDesenhoExtraivel.DESENHO_EXTRAIDO
     croqui.creditos.append("Equipe Aresta")
-    croqui.paginas.capa.conteudo = "![Capa](imagens/thumbnail.webp)\nBem-vindo à Serra!"
-    pag_regras = croqui.paginas.regras.add(uid="uid_regras_0001", titulo="Regras")
-    pag_regras.conteudo.conteudo = "Leve todo o seu lixo de volta."
-    pag_com = croqui.paginas.comunidade.add(uid="uid_comun_00001", titulo="Comunidade")
-    pag_com.conteudo.conteudo = "Guias locais e pousadas da região."
+    croqui.paginas.explorar.conteudo.conteudo = (
+        "![Capa](imagens/thumbnail.webp)\nBem-vindo à Serra!"
+    )
+    croqui.paginas.regras.conteudo.conteudo = "Leve todo o seu lixo de volta."
+    croqui.paginas.comunidade.conteudo.conteudo = "Guias locais e pousadas da região."
 
     croqui.nome_associacao = "Associação Mineira de Escalada"
     croqui.url_filiacao_associacao = "https://associacao.org.br"
@@ -347,28 +349,34 @@ nos:
         "status_desenho_extraivel": "DESENHO_EXTRAIDO",
         "creditos": ["Equipe Aresta"],
         "paginas": {
-            "capa": {"caminho": "capa.md"},
-            "regras": [
-                {
-                    "uid": "uid_regras_0001",
-                    "titulo": "Regras",
-                    "conteudo": {"caminho": "regras.md"},
-                }
-            ],
-            "explorar": [
-                {
-                    "uid": "uid_expl_000001",
-                    "titulo": "Acesso",
-                    "conteudo": {"conteudo": "Acesso fácil."},
-                }
-            ],
-            "comunidade": [
-                {
-                    "uid": "uid_com_0000001",
-                    "titulo": "Comunidade",
-                    "conteudo": {"caminho": "comunidade.md"},
-                }
-            ],
+            "regras": {
+                "subpaginas": [
+                    {
+                        "uid": "uid_regras_0001",
+                        "titulo": "Regras",
+                        "conteudo": {"caminho": "regras.md"},
+                    }
+                ]
+            },
+            "explorar": {
+                "conteudo": {"caminho": "capa.md"},
+                "subpaginas": [
+                    {
+                        "uid": "uid_expl_000001",
+                        "titulo": "Acesso",
+                        "conteudo": {"conteudo": "Acesso fácil."},
+                    }
+                ],
+            },
+            "comunidade": {
+                "subpaginas": [
+                    {
+                        "uid": "uid_com_0000001",
+                        "titulo": "Comunidade",
+                        "conteudo": {"caminho": "comunidade.md"},
+                    }
+                ]
+            },
         },
         "url_google_maps": "https://maps.google.com/?q=-19.5,-43.5",
         "localizacao": {"latitude": -195000000, "longitude": -435000000},
@@ -644,12 +652,15 @@ def test_acoes_diretas_desmembradas_por_campo_na_raiz_do_croqui(
     assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_instrucoes_acesso"].acoes] == [
         (
             "Adicionar instruções de acesso",
-            "page:dados/node:root/node:Croqui/node:paginas/expando:explorar",
+            "page:dados/node:root/node:Croqui/node:explorar",
         ),
     ]
     assert "aresta_criar_pagina_croqui" in t_e1["etapa1_instrucoes_acesso"].ferramentas_mcp
-    assert t_e1["etapa1_instrucoes_acesso"].pendencias[0].alvo_mcp == "paginas"
-    assert t_e1["etapa1_instrucoes_acesso"].pendencias[0].campos_faltantes == ("explorar",)
+    assert t_e1["etapa1_instrucoes_acesso"].pendencias[0].alvo_mcp == "paginas.explorar"
+    assert t_e1["etapa1_instrucoes_acesso"].pendencias[0].campos_faltantes == (
+        "conteudo",
+        "subpaginas",
+    )
 
     # 1.5 Mapa Geral (sem mapa geral -> Adicionar Mapa Geral no campo:mapas_gerais)
     assert [(a.rotulo, a.uri_contexto) for a in t_e1["etapa1_mapa_geral"].acoes] == [
@@ -700,16 +711,19 @@ def test_acoes_diretas_desmembradas_por_campo_na_raiz_do_croqui(
         ("Conectar trilhas na navegação", "page:navegacao"),
     ]
 
-    # 2.3 Página de regras em PaginasCroqui -> expando:regras
+    # 2.3 Página de regras em SecaoPaginas -> node:regras
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_pagina_regras"].acoes] == [
         (
             "Adicionar página de regras",
-            "page:dados/node:root/node:Croqui/node:paginas/expando:regras",
+            "page:dados/node:root/node:Croqui/node:regras",
         ),
     ]
     assert "aresta_criar_pagina_croqui" in t_e2["etapa2_pagina_regras"].ferramentas_mcp
-    assert t_e2["etapa2_pagina_regras"].pendencias[0].alvo_mcp == "paginas"
-    assert t_e2["etapa2_pagina_regras"].pendencias[0].campos_faltantes == ("regras",)
+    assert t_e2["etapa2_pagina_regras"].pendencias[0].alvo_mcp == "paginas.regras"
+    assert t_e2["etapa2_pagina_regras"].pendencias[0].campos_faltantes == (
+        "conteudo",
+        "subpaginas",
+    )
 
     # 2.3 Extensão e proteções (via esportiva)
     assert [(a.rotulo, a.uri_contexto) for a in t_e2["etapa2_extensao_protecoes_vias"].acoes] == [
@@ -757,25 +771,28 @@ def test_acoes_diretas_desmembradas_por_campo_na_raiz_do_croqui(
         ("Adicionar créditos", "page:dados/node:root/node:Croqui/campo:creditos"),
     ]
 
-    # 3.2 Capa em Explorar -> /node:paginas/campo:capa
+    # 3.2 Apresentação base em Explorar -> /node:explorar/campo:conteudo
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_capa_explorar"].acoes] == [
         (
-            "Adicionar capa em Explorar",
-            "page:dados/node:root/node:Croqui/node:paginas/campo:capa",
+            "Editar apresentação em Explorar",
+            "page:dados/node:root/node:Croqui/node:explorar/campo:conteudo",
         ),
     ]
     assert "aresta_criar_pagina_croqui" in t_e3["etapa3_capa_explorar"].ferramentas_mcp
-    assert t_e3["etapa3_capa_explorar"].pendencias[0].campos_faltantes == ("capa",)
+    assert t_e3["etapa3_capa_explorar"].pendencias[0].campos_faltantes == ("conteudo",)
 
-    # 3.3 Comunidade -> /node:paginas/expando:comunidade
+    # 3.3 Comunidade -> /node:comunidade
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_paginas_comunidade"].acoes] == [
         (
-            "Adicionar página em Comunidade",
-            "page:dados/node:root/node:Croqui/node:paginas/expando:comunidade",
+            "Adicionar conteúdo em Comunidade",
+            "page:dados/node:root/node:Croqui/node:comunidade",
         ),
     ]
     assert "aresta_criar_pagina_croqui" in t_e3["etapa3_paginas_comunidade"].ferramentas_mcp
-    assert t_e3["etapa3_paginas_comunidade"].pendencias[0].campos_faltantes == ("comunidade",)
+    assert t_e3["etapa3_paginas_comunidade"].pendencias[0].campos_faltantes == (
+        "conteudo",
+        "subpaginas",
+    )
 
     # 3.2 Conquistadores -> Adicionar conquistadores (Via 1) (/campo:conquistadores)
     assert [(a.rotulo, a.uri_contexto) for a in t_e3["etapa3_conquistadores_datas"].acoes] == [

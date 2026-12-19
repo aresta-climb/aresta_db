@@ -11,36 +11,35 @@ localizacao:
   longitude: -435366330
 caminho_thumbnail: imagens/capa_p0.webp
 paginas:
-  capa:
-    conteudo: |-
-      # CAMBOTAS
-
-      ## Serra de Ita-marãen ou Serra do Garimpo
-      ### Canela de Ema Adventure Park
-
-      | ![Capa](imagens/capa_p0.webp) |
-      | :--: |
-      | *Capa* |
-
-      **Croquiteca edição 07/2019**
-
-      **GPS:** 19º53'5290'' 43º32'1188''
-
-      **Fotos e Croquis:** Aloysio Carvalho e Gustavo Vianna, exceto onde indicado
   explorar:
-  - uid: H6VsxaHsJN9tbq
-    titulo: Principais Vias I
     conteudo:
-      conteudo: Esta lista apresenta as principais vias do complexo de Cambotas, abrangendo
-        diferentes setores e estilos.
-  - uid: PM4SkeC8D2GimQ
-    titulo: Principais Vias II
-    conteudo:
-      conteudo: Este mapa ilustra a localização das principais vias em relação às
-        paredes e setores da Serra da Cambota.
+      conteudo: |-
+        # CAMBOTAS
+
+        ## Serra de Ita-marãen ou Serra do Garimpo
+        ### Canela de Ema Adventure Park
+
+        | ![Capa](imagens/capa_p0.webp) |
+        | :--: |
+        | *Capa* |
+
+        **Croquiteca edição 07/2019**
+
+        **GPS:** 19º53'5290'' 43º32'1188''
+
+        **Fotos e Croquis:** Aloysio Carvalho e Gustavo Vianna, exceto onde indicado
+    subpaginas:
+    - uid: H6VsxaHsJN9tbq
+      titulo: Principais Vias I
+      conteudo:
+        conteudo: Esta lista apresenta as principais vias do complexo de Cambotas,
+          abrangendo diferentes setores e estilos.
+    - uid: PM4SkeC8D2GimQ
+      titulo: Principais Vias II
+      conteudo:
+        conteudo: Este mapa ilustra a localização das principais vias em relação às
+          paredes e setores da Serra da Cambota.
   comunidade:
-  - uid: 3k6IEbv8h5qQTu
-    titulo: Contato
     conteudo:
       conteudo: |-
         # Contato
@@ -3567,7 +3566,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 30
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 45
   total_setores: 11
@@ -3647,8 +3646,7 @@ botoes:
     secao_textual:
       conteudo: Este mapa ilustra a localização das principais vias em relação às
         paredes e setores da Serra da Cambota.
-- texto: Contato
-  uid: 3k6IEbv8h5qQTu
+- texto: Comunidade
   destino:
     secao_textual:
       conteudo: |-

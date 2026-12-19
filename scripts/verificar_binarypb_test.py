@@ -17,7 +17,7 @@ def test_verificacao_de_pb(tmp_path: Path, capsys):
         id="br_mg_bh",
         nome="Serra do Curral",
     )
-    pag = croqui.paginas.explorar.add(titulo="Sobre")
+    pag = croqui.paginas.explorar.subpaginas.add(titulo="Sobre")
     pag.conteudo.conteudo = "# Sobre"
     elemento = croqui.setores_ou_grupos.add()
     elemento.setor.conteudo.nome = "Setor Ficticio"

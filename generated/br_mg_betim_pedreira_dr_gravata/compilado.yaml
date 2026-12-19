@@ -17,8 +17,6 @@ caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
 paginas:
   regras:
-  - uid: jv0X4dVg1IZYuq
-    titulo: Conduta, segurança e mínimo impacto
     conteudo:
       conteudo: "## Conduta, segurança e mínimo impacto\n\n**A continuidade da escalada
         depende de como cuidamos do pico.**\n\n\n| ![Restrições](imagens/guia_de_conduta_no_vale_dos_ossos.webp)
@@ -60,144 +58,144 @@ paginas:
         que encontrou.**\n\nEscalar também é cuidar.\n\n**Preserve a rocha. Preserve
         a vegetação. Respeite a fauna. Respeite quem vive ao redor.**"
   explorar:
-  - uid: TPwpXHpSFVkDEy
-    titulo: Como Chegar
-    conteudo:
-      conteudo: "**Pedreira Dr. Gravatá**  \n**R. Rio Doce, 508 — Pedreira, Betim
-        — MG, 32600-450**\n\nA área de escalada está inserida na malha urbana de Betim,
-        com chegada pela **Rua Rio Doce**.\n\nPara quem parte de **Belo Horizonte
-        ou Contagem**, o principal eixo regional é o sistema **BR-381 / BR-262**,
-        seguindo em direção a Betim.\n\nJá dentro do município, utilize a navegação
-        até a Rua Rio Doce e o ponto indicado para a Pedreira Dr. Gravatá.\n\n**Endereço
-        de referência:**  \nR. Rio Doce, 508 — Pedreira  \nBetim — Minas Gerais  \nCEP
-        32600-450\n\n**Coordenada pública de referência da área de escalada:**  \n-19.9732747,
-        -44.2163477\n\n[Pesquisar rota no Google Maps](https://www.google.com/maps/search/?api=1&query=Pedreira+Dr.+Gravata%2C+Rua+Rio+Doce+508%2C+Betim+MG)\n\nAo
-        chegar, utilize somente **entradas, áreas de estacionamento e aproximações
-        validadas pelos responsáveis locais**.\n\nEvite abrir atalhos, atravessar
-        propriedades sem autorização ou estacionar de maneira que prejudique moradores,
-        circulação de veículos ou o acesso ao local.\n\nA aproximação detalhada para
-        cada setor será registrada conforme entrada, estacionamento, trilhas e pontos
-        de referência forem definitivamente validados em campo.\n\n## Emergência\n\nSAMU:
-        **192**  \nCorpo de Bombeiros: **193**\n\nAo pedir socorro, informe o endereço
-        de referência, as coordenadas disponíveis e as condições de acesso até a pessoa
-        acidentada."
-  - uid: cZMJKmq2xfDotq
-    titulo: A escalada na Pedreira
-    conteudo:
-      conteudo: "**Conhecer o pico é mais do que conhecer as vias.**\n\nLocalizada
-        em **Betim, Minas Gerais**, a Pedreira Dr. Gravatá reúne hoje **mais de 50
-        vias de escalada esportiva**, linhas de rapel e diferentes setores em desenvolvimento.\n\n|
-        ![Vale dos Ossos - Pedreira Gravatá](imagens/setor_vale_dos_ossos.webp) |\n|
-        :--: |\n| *Vale dos Ossos - Pedreira Gravatá* |\n\nA organização atual da
-        área, a abertura de novas linhas e a consolidação das informações são conduzidas
-        por **Marcio Macena e Samuel Lucas**, responsáveis pelo desenvolvimento do
-        pico e por grande parte do conhecimento contemporâneo reunido neste registro.\n\nA
-        escalada, porém, é o capítulo mais recente de uma paisagem marcada por transformações
-        anteriores.\n\nNo início do século XX, quando Betim ainda era conhecida como
-        **Capela Nova do Betim**, a região passou por mudanças ligadas à exploração
-        de pedreiras, à implantação da ferrovia e à geração de energia. Pesquisas
-        históricas registram a importância das pedreiras locais no fornecimento de
-        materiais para o crescimento de Belo Horizonte e mostram como pedra, trabalho
-        e infraestrutura conectaram Capela Nova à nova capital mineira.\n\n| ![Usina
-        Dr. Gravatá](imagens/imagem_do_chatgpt_8_de_out_de_2026_16_14_27_2.webp) |\n|
-        :--: |\n| *Usina Dr. Gravatá* |\n\nEm **1914**, entrou em funcionamento a
-        **Usina Hidrelétrica Dr. Gravatá**, instalada no Rio Betim e associada ao
-        engenheiro Antônio Gonçalves Gravatá. O complexo utilizava aproximadamente
-        **84 metros de desnível** e incluía barragem, canais, reservatório, tubulações
-        e Casa de Máquinas. Há registros de que parte da energia produzida foi destinada
-        à operação de uma pedreira localizada na mesma **Fazenda Cachoeira**.\n\n|
-        ![Casa de Máquinas](imagens/imagem_do_chatgpt_8_de_out_de_2026_16_14_25_1.webp)
-        |\n| :--: |\n| *Casa de Máquinas* |\n\nA usina permaneceu em atividade até
-        a década de 1950 e foi **tombada pelo município de Betim em 2001**, preservando
-        parte importante da memória industrial da cidade.\n\nHoje, a escalada acrescenta
-        uma nova camada a esse território. Setores como **Vale dos Ossos** e **Palanque**
-        já possuem vias documentadas, enquanto novas linhas continuam sendo abertas,
-        mantidas e consolidadas.\n\n| ![Vale dos Ossos](imagens/capa_pedreira_gravata_gigante.webp)
-        |\n| :--: |\n| *Vale dos Ossos* |\n\nEste croqui reúne diferentes tipos de
-        informação em um único lugar:\n\n**acesso, localização, setores, vias, graduações,
-        conquistadores, manutenção, segurança, história e fontes.**\n\nO objetivo
-        é permitir que quem chega hoje encontre informações confiáveis — e que quem
-        chegar no futuro consiga entender como esse pico foi construído.\n\n*Um croqui
-        ajuda a encontrar uma via. Um bom registro ajuda a compreender o lugar inteiro.*\n\n**Pedreira
-        Dr. Gravatá — Betim, Minas Gerais.**  \n**Mais de 50 vias e uma história que
-        começou muito antes da primeira conquista.**"
-  - uid: M7wyGM0Zj2ATwz
-    titulo: Linha do Tempo
-    conteudo:
-      conteudo: |-
-        # Linha do tempo
+    subpaginas:
+    - uid: TPwpXHpSFVkDEy
+      titulo: Como Chegar
+      conteudo:
+        conteudo: "**Pedreira Dr. Gravatá**  \n**R. Rio Doce, 508 — Pedreira, Betim
+          — MG, 32600-450**\n\nA área de escalada está inserida na malha urbana de
+          Betim, com chegada pela **Rua Rio Doce**.\n\nPara quem parte de **Belo Horizonte
+          ou Contagem**, o principal eixo regional é o sistema **BR-381 / BR-262**,
+          seguindo em direção a Betim.\n\nJá dentro do município, utilize a navegação
+          até a Rua Rio Doce e o ponto indicado para a Pedreira Dr. Gravatá.\n\n**Endereço
+          de referência:**  \nR. Rio Doce, 508 — Pedreira  \nBetim — Minas Gerais
+          \ \nCEP 32600-450\n\n**Coordenada pública de referência da área de escalada:**
+          \ \n-19.9732747, -44.2163477\n\n[Pesquisar rota no Google Maps](https://www.google.com/maps/search/?api=1&query=Pedreira+Dr.+Gravata%2C+Rua+Rio+Doce+508%2C+Betim+MG)\n\nAo
+          chegar, utilize somente **entradas, áreas de estacionamento e aproximações
+          validadas pelos responsáveis locais**.\n\nEvite abrir atalhos, atravessar
+          propriedades sem autorização ou estacionar de maneira que prejudique moradores,
+          circulação de veículos ou o acesso ao local.\n\nA aproximação detalhada
+          para cada setor será registrada conforme entrada, estacionamento, trilhas
+          e pontos de referência forem definitivamente validados em campo.\n\n## Emergência\n\nSAMU:
+          **192**  \nCorpo de Bombeiros: **193**\n\nAo pedir socorro, informe o endereço
+          de referência, as coordenadas disponíveis e as condições de acesso até a
+          pessoa acidentada."
+    - uid: cZMJKmq2xfDotq
+      titulo: A escalada na Pedreira
+      conteudo:
+        conteudo: "**Conhecer o pico é mais do que conhecer as vias.**\n\nLocalizada
+          em **Betim, Minas Gerais**, a Pedreira Dr. Gravatá reúne hoje **mais de
+          50 vias de escalada esportiva**, linhas de rapel e diferentes setores em
+          desenvolvimento.\n\n| ![Vale dos Ossos - Pedreira Gravatá](imagens/setor_vale_dos_ossos.webp)
+          |\n| :--: |\n| *Vale dos Ossos - Pedreira Gravatá* |\n\nA organização atual
+          da área, a abertura de novas linhas e a consolidação das informações são
+          conduzidas por **Marcio Macena e Samuel Lucas**, responsáveis pelo desenvolvimento
+          do pico e por grande parte do conhecimento contemporâneo reunido neste registro.\n\nA
+          escalada, porém, é o capítulo mais recente de uma paisagem marcada por transformações
+          anteriores.\n\nNo início do século XX, quando Betim ainda era conhecida
+          como **Capela Nova do Betim**, a região passou por mudanças ligadas à exploração
+          de pedreiras, à implantação da ferrovia e à geração de energia. Pesquisas
+          históricas registram a importância das pedreiras locais no fornecimento
+          de materiais para o crescimento de Belo Horizonte e mostram como pedra,
+          trabalho e infraestrutura conectaram Capela Nova à nova capital mineira.\n\n|
+          ![Usina Dr. Gravatá](imagens/imagem_do_chatgpt_8_de_out_de_2026_16_14_27_2.webp)
+          |\n| :--: |\n| *Usina Dr. Gravatá* |\n\nEm **1914**, entrou em funcionamento
+          a **Usina Hidrelétrica Dr. Gravatá**, instalada no Rio Betim e associada
+          ao engenheiro Antônio Gonçalves Gravatá. O complexo utilizava aproximadamente
+          **84 metros de desnível** e incluía barragem, canais, reservatório, tubulações
+          e Casa de Máquinas. Há registros de que parte da energia produzida foi destinada
+          à operação de uma pedreira localizada na mesma **Fazenda Cachoeira**.\n\n|
+          ![Casa de Máquinas](imagens/imagem_do_chatgpt_8_de_out_de_2026_16_14_25_1.webp)
+          |\n| :--: |\n| *Casa de Máquinas* |\n\nA usina permaneceu em atividade até
+          a década de 1950 e foi **tombada pelo município de Betim em 2001**, preservando
+          parte importante da memória industrial da cidade.\n\nHoje, a escalada acrescenta
+          uma nova camada a esse território. Setores como **Vale dos Ossos** e **Palanque**
+          já possuem vias documentadas, enquanto novas linhas continuam sendo abertas,
+          mantidas e consolidadas.\n\n| ![Vale dos Ossos](imagens/capa_pedreira_gravata_gigante.webp)
+          |\n| :--: |\n| *Vale dos Ossos* |\n\nEste croqui reúne diferentes tipos
+          de informação em um único lugar:\n\n**acesso, localização, setores, vias,
+          graduações, conquistadores, manutenção, segurança, história e fontes.**\n\nO
+          objetivo é permitir que quem chega hoje encontre informações confiáveis
+          — e que quem chegar no futuro consiga entender como esse pico foi construído.\n\n*Um
+          croqui ajuda a encontrar uma via. Um bom registro ajuda a compreender o
+          lugar inteiro.*\n\n**Pedreira Dr. Gravatá — Betim, Minas Gerais.**  \n**Mais
+          de 50 vias e uma história que começou muito antes da primeira conquista.**"
+    - uid: M7wyGM0Zj2ATwz
+      titulo: Linha do Tempo
+      conteudo:
+        conteudo: |-
+          # Linha do tempo
 
-        **1711** — Registros territoriais ligados à sesmaria de Joseph Rodrigues Betim mencionam o Ribeirão da Cachoeira.
+          **1711** — Registros territoriais ligados à sesmaria de Joseph Rodrigues Betim mencionam o Ribeirão da Cachoeira.
 
-        **1754** — Estabelecimento da Capela de Nossa Senhora do Monte do Carmo, referência para a formação de Capela Nova do Betim.
+          **1754** — Estabelecimento da Capela de Nossa Senhora do Monte do Carmo, referência para a formação de Capela Nova do Betim.
 
-        **1801** — O arraial é elevado a distrito.
+          **1801** — O arraial é elevado a distrito.
 
-        **1851** — Capela Nova do Betim é elevada a freguesia/paróquia.
+          **1851** — Capela Nova do Betim é elevada a freguesia/paróquia.
 
-        **Fim do século XIX / início do século XX** — Pedreiras de gnaisse ganham importância no fornecimento de materiais e na transformação econômica regional.
+          **Fim do século XIX / início do século XX** — Pedreiras de gnaisse ganham importância no fornecimento de materiais e na transformação econômica regional.
 
-        **1909–1910** — A atuação ferroviária da Schnoor e de Antônio Gonçalves Gravatá aproxima o engenheiro de Capela Nova e do potencial hidráulico do Rio Betim.
+          **1909–1910** — A atuação ferroviária da Schnoor e de Antônio Gonçalves Gravatá aproxima o engenheiro de Capela Nova e do potencial hidráulico do Rio Betim.
 
-        **1914** — Início definitivo da operação da **Usina Hidrelétrica Dr. Gravatá**.
+          **1914** — Início definitivo da operação da **Usina Hidrelétrica Dr. Gravatá**.
 
-        **1922** — Inauguração do obelisco da Praça Sete. Fontes históricas vinculam sua produção a pedra e trabalhadores de pedreiras de Betim e associam Gravatá a esse contexto.
+          **1922** — Inauguração do obelisco da Praça Sete. Fontes históricas vinculam sua produção a pedra e trabalhadores de pedreiras de Betim e associam Gravatá a esse contexto.
 
-        **Década de 1940** — Registros históricos indicam expansão do fornecimento de energia para além de Betim.
+          **Década de 1940** — Registros históricos indicam expansão do fornecimento de energia para além de Betim.
 
-        **1950** — Morte de Antônio Gonçalves Gravatá, em Belo Horizonte.
+          **1950** — Morte de Antônio Gonçalves Gravatá, em Belo Horizonte.
 
-        **Década de 1950** — Desativação progressiva da usina no contexto da reorganização do fornecimento de energia e expansão da Cemig.
+          **Década de 1950** — Desativação progressiva da usina no contexto da reorganização do fornecimento de energia e expansão da Cemig.
 
-        **2001** — Tombamento municipal da Usina Hidrelétrica Dr. Gravatá.
+          **2001** — Tombamento municipal da Usina Hidrelétrica Dr. Gravatá.
 
-        **Década de 2010** — Fontes públicas registram processo de restauração da Casa de Máquinas.
+          **Década de 2010** — Fontes públicas registram processo de restauração da Casa de Máquinas.
 
-        **2026** — Fase pública atual de documentação da escalada: **mais de 50 vias**, setores em desenvolvimento e registros individualizados de **Vale dos Ossos** e **Palanque**.
+          **2026** — Fase pública atual de documentação da escalada: **mais de 50 vias**, setores em desenvolvimento e registros individualizados de **Vale dos Ossos** e **Palanque**.
 
-        _A linha do tempo deve continuar sendo ampliada conforme novas fontes, entrevistas e registros de campo forem incorporados._
-  - uid: UXRIjR75HPW5hP
-    titulo: Sobre o Local
-    conteudo:
-      conteudo: "# Pedreira Dr. Gravatá\n\n**Conhecer o pico é mais do que conhecer
-        as vias.**\n\nLocalizada em **Betim, Minas Gerais**, a Pedreira Dr. Gravatá
-        reúne hoje **mais de 50 vias de escalada esportiva**, linhas de rapel e diferentes
-        setores em desenvolvimento.\n\nA organização atual da área, a abertura de
-        novas linhas e a consolidação das informações são conduzidas por **Marcio
-        Macena e Samuel Lucas**, responsáveis pelo desenvolvimento do pico e por grande
-        parte do conhecimento contemporâneo reunido neste registro.\n\nA escalada,
-        porém, é o capítulo mais recente de uma paisagem marcada por transformações
-        anteriores.\n\nNo início do século XX, quando Betim ainda era conhecida como
-        **Capela Nova do Betim**, a região passou por mudanças ligadas à exploração
-        de pedreiras, à implantação da ferrovia e à geração de energia. Pesquisas
-        históricas registram a importância das pedreiras locais no fornecimento de
-        materiais para o crescimento de Belo Horizonte e mostram como pedra, trabalho
-        e infraestrutura conectaram Capela Nova à nova capital mineira.\n\nEm **1914**,
-        entrou em funcionamento a **Usina Hidrelétrica Dr. Gravatá**, instalada no
-        Rio Betim e associada ao engenheiro Antônio Gonçalves Gravatá. O complexo
-        utilizava aproximadamente **84 metros de desnível** e incluía barragem, canais,
-        reservatório, tubulações e Casa de Máquinas. Há registros de que parte da
-        energia produzida foi destinada à operação de uma pedreira localizada na mesma
-        **Fazenda Cachoeira**.\n\nA usina permaneceu em atividade até a década de
-        1950 e foi **tombada pelo município de Betim em 2001**, preservando parte
-        importante da memória industrial da cidade.\n\nAinda não há documentação suficiente
-        para afirmar que a parede atualmente utilizada pelos escaladores corresponde
-        exatamente à frente histórica de extração mencionada nesses registros. Essa
-        relação permanece aberta à pesquisa e deve ser atualizada conforme novos mapas,
-        documentos, relatos e evidências de campo forem incorporados.\n\nHoje, a escalada
-        acrescenta uma nova camada a esse território. Setores como **Vale dos Ossos**
-        e **Palanque** já possuem vias documentadas, enquanto novas linhas continuam
-        sendo abertas, mantidas e consolidadas.\n\nEste croqui reúne diferentes tipos
-        de informação em um único lugar:\n\n**acesso, localização, setores, vias,
-        graduações, conquistadores, manutenção, segurança, história e fontes.**\n\nO
-        objetivo é permitir que quem chega hoje encontre informações confiáveis —
-        e que quem chegar no futuro consiga entender como esse pico foi construído.\n\n*Um
-        croqui ajuda a encontrar uma via. Um bom registro ajuda a compreender o lugar
-        inteiro.*\n\n**Pedreira Dr. Gravatá — Betim, Minas Gerais.**  \n**Mais de
-        50 vias e uma história que começou muito antes da primeira conquista.**"
+          _A linha do tempo deve continuar sendo ampliada conforme novas fontes, entrevistas e registros de campo forem incorporados._
+    - uid: UXRIjR75HPW5hP
+      titulo: Sobre o Local
+      conteudo:
+        conteudo: "# Pedreira Dr. Gravatá\n\n**Conhecer o pico é mais do que conhecer
+          as vias.**\n\nLocalizada em **Betim, Minas Gerais**, a Pedreira Dr. Gravatá
+          reúne hoje **mais de 50 vias de escalada esportiva**, linhas de rapel e
+          diferentes setores em desenvolvimento.\n\nA organização atual da área, a
+          abertura de novas linhas e a consolidação das informações são conduzidas
+          por **Marcio Macena e Samuel Lucas**, responsáveis pelo desenvolvimento
+          do pico e por grande parte do conhecimento contemporâneo reunido neste registro.\n\nA
+          escalada, porém, é o capítulo mais recente de uma paisagem marcada por transformações
+          anteriores.\n\nNo início do século XX, quando Betim ainda era conhecida
+          como **Capela Nova do Betim**, a região passou por mudanças ligadas à exploração
+          de pedreiras, à implantação da ferrovia e à geração de energia. Pesquisas
+          históricas registram a importância das pedreiras locais no fornecimento
+          de materiais para o crescimento de Belo Horizonte e mostram como pedra,
+          trabalho e infraestrutura conectaram Capela Nova à nova capital mineira.\n\nEm
+          **1914**, entrou em funcionamento a **Usina Hidrelétrica Dr. Gravatá**,
+          instalada no Rio Betim e associada ao engenheiro Antônio Gonçalves Gravatá.
+          O complexo utilizava aproximadamente **84 metros de desnível** e incluía
+          barragem, canais, reservatório, tubulações e Casa de Máquinas. Há registros
+          de que parte da energia produzida foi destinada à operação de uma pedreira
+          localizada na mesma **Fazenda Cachoeira**.\n\nA usina permaneceu em atividade
+          até a década de 1950 e foi **tombada pelo município de Betim em 2001**,
+          preservando parte importante da memória industrial da cidade.\n\nAinda não
+          há documentação suficiente para afirmar que a parede atualmente utilizada
+          pelos escaladores corresponde exatamente à frente histórica de extração
+          mencionada nesses registros. Essa relação permanece aberta à pesquisa e
+          deve ser atualizada conforme novos mapas, documentos, relatos e evidências
+          de campo forem incorporados.\n\nHoje, a escalada acrescenta uma nova camada
+          a esse território. Setores como **Vale dos Ossos** e **Palanque** já possuem
+          vias documentadas, enquanto novas linhas continuam sendo abertas, mantidas
+          e consolidadas.\n\nEste croqui reúne diferentes tipos de informação em um
+          único lugar:\n\n**acesso, localização, setores, vias, graduações, conquistadores,
+          manutenção, segurança, história e fontes.**\n\nO objetivo é permitir que
+          quem chega hoje encontre informações confiáveis — e que quem chegar no futuro
+          consiga entender como esse pico foi construído.\n\n*Um croqui ajuda a encontrar
+          uma via. Um bom registro ajuda a compreender o lugar inteiro.*\n\n**Pedreira
+          Dr. Gravatá — Betim, Minas Gerais.**  \n**Mais de 50 vias e uma história
+          que começou muito antes da primeira conquista.**"
   comunidade:
-  - uid: X5O8WBMCtflzBq
-    titulo: Fontes e referências
     conteudo:
       conteudo: "Este registro utiliza fontes diferentes para tipos diferentes de
         informação.\n\n## História urbana, pedreiras, ferrovia e Antônio Gonçalves
@@ -4326,7 +4324,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 56
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 31
   total_setores: 3
@@ -4354,8 +4352,7 @@ arquivos_externos:
 - caminho: imagens/thumbnail.webp
   checksum_sha256: 8a3e945c9a8f54736ddfd7128453bedb362cfdb978c9d48f418c08ef9281e247
 botoes:
-- texto: Conduta, segurança e mínimo impacto
-  uid: jv0X4dVg1IZYuq
+- texto: Regras
   destino:
     secao_textual:
       conteudo: "## Conduta, segurança e mínimo impacto\n\n**A continuidade da escalada
@@ -4536,8 +4533,7 @@ botoes:
         croqui ajuda a encontrar uma via. Um bom registro ajuda a compreender o lugar
         inteiro.*\n\n**Pedreira Dr. Gravatá — Betim, Minas Gerais.**  \n**Mais de
         50 vias e uma história que começou muito antes da primeira conquista.**"
-- texto: Fontes e referências
-  uid: X5O8WBMCtflzBq
+- texto: Comunidade
   destino:
     secao_textual:
       conteudo: "Este registro utiliza fontes diferentes para tipos diferentes de

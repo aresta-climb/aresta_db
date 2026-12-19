@@ -21,7 +21,8 @@ from editor.mcp.servidor import ServidorMCP
 from editor.models.croqui_model import CAMPOS_REPEATED_COM_UID_INDEXADO
 from scripts.gerenciar_uids_lib import gerar_uid
 
-_SECOES_PAGINA_CROQUI: tuple[str, ...] = ("capa", "regras", "explorar", "comunidade")
+_SECOES_PAGINA_CROQUI: tuple[str, ...] = ("regras", "explorar", "comunidade")
+_DESTINOS_PAGINA_CROQUI: tuple[str, ...] = ("subpagina", "conteudo_base")
 
 _CAMPOS_QUE_AFETAM_INDICE_UIDS: frozenset[str] = CAMPOS_REPEATED_COM_UID_INDEXADO | {
     "nome",
@@ -148,15 +149,17 @@ def _validar_ausencia_uid_em_criacao(
                     )
 
 
-def _gerar_nome_arquivo_pagina(secao: str, titulo: str, nome_arquivo: str) -> str:
+def _gerar_nome_arquivo_pagina(
+    secao: str, titulo: str, nome_arquivo: str, destino: str = "subpagina"
+) -> str:
     """Deriva um nome de arquivo `.md` seguro em snake_case para uma página do croqui."""
     bruto = nome_arquivo.strip()
     if bruto:
         sem_ext = bruto[:-3] if bruto.lower().endswith(".md") else bruto
         slug = para_snake_case(sem_ext)
         proposto = f"{slug}.md" if slug else ""
-    elif secao == "capa":
-        proposto = "capa.md"
+    elif destino == "conteudo_base":
+        proposto = f"{secao}.md"
     else:
         slug = para_snake_case(titulo)
         proposto = f"{slug}.md" if slug else ""
@@ -467,31 +470,39 @@ def registrar_ferramentas_comandos(
                 f"Seção '{secao}' inválida para aresta_criar_pagina_croqui. "
                 f"Opções válidas: {opcoes}."
             )
+        destino = str(args.get("destino") or "subpagina").strip().lower()
+        if destino not in _DESTINOS_PAGINA_CROQUI:
+            opcoes_dest = ", ".join(_DESTINOS_PAGINA_CROQUI)
+            raise ValueError(
+                f"Destino '{destino}' inválido para aresta_criar_pagina_croqui. "
+                f"Opções válidas: {opcoes_dest}."
+            )
         titulo = str(args.get("titulo") or "").strip()
         subtitulo = str(args.get("subtitulo") or "").strip()
         conteudo_markdown = str(args.get("conteudo_markdown") or "")
         nome_arquivo = str(args.get("nome_arquivo") or "").strip()
 
-        if secao != "capa" and not titulo:
+        if destino == "subpagina" and not titulo:
             raise ValueError(
-                f"O parâmetro 'titulo' é obrigatório para criar página na seção '{secao}'."
+                f"O parâmetro 'titulo' é obrigatório para criar subpágina na seção '{secao}'."
             )
 
-        arquivo = _gerar_nome_arquivo_pagina(secao, titulo, nome_arquivo)
+        arquivo = _gerar_nome_arquivo_pagina(secao, titulo, nome_arquivo, destino=destino)
         arq_md = croqui_pb2.ArquivoMarkdown(conteudo=conteudo_markdown)
         arq_md.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo].caminho_novo = arquivo
 
-        if secao == "capa":
+        if destino == "conteudo_base":
             croqui_controller.alterar_campo(
-                alvo="paginas",
-                campo_nome="capa",
+                alvo=f"paginas.{secao}",
+                campo_nome="conteudo",
                 valor_novo=arq_md,
             )
             return {
                 "status": "ok",
-                "secao": "capa",
+                "secao": secao,
+                "destino": "conteudo_base",
                 "uid": "",
-                "caminho": "paginas.capa",
+                "caminho": f"paginas.{secao}.conteudo",
                 "arquivo": arquivo,
             }
 
@@ -503,15 +514,18 @@ def registrar_ferramentas_comandos(
             conteudo=arq_md,
         )
         raiz = model.obter_croqui_readonly()
-        colecao = getattr(raiz.paginas, secao)
+        colecao = getattr(raiz.paginas, secao).subpaginas
         idx_insercao = len(colecao)
-        croqui_controller.adicionar_repeated("paginas", secao, idx_insercao, nova_pagina)
+        croqui_controller.adicionar_repeated(
+            f"paginas.{secao}", "subpaginas", idx_insercao, nova_pagina
+        )
         model.indice_uids.carregar_do_croqui(model.obter_croqui_readonly())
         return {
             "status": "ok",
             "secao": secao,
+            "destino": "subpagina",
             "uid": uid_gerado,
-            "caminho": f"paginas.{secao}.{idx_insercao}",
+            "caminho": f"paginas.{secao}.subpaginas.{idx_insercao}",
             "arquivo": arquivo,
         }
 
@@ -878,21 +892,29 @@ def registrar_ferramentas_comandos(
     servidor.registrar_ferramenta(
         nome="aresta_criar_pagina_croqui",
         descricao=(
-            "Cria ou atualiza uma página estruturada em Croqui.paginas ('capa', 'regras', "
-            "'explorar' ou 'comunidade'), gerando automaticamente o nome de arquivo .md seguro "
-            "e o UID NanoID (via CSPRNG) no servidor sem aceitar 'uid' do chamador."
+            "Cria uma subpágina ou define o conteúdo base de uma seção simétrica em Croqui.paginas "
+            "('regras', 'explorar' ou 'comunidade'), gerando automaticamente o nome de arquivo .md "
+            "seguro e o UID NanoID (via CSPRNG) no servidor sem aceitar 'uid' do chamador."
         ),
         esquema_entrada={
             "type": "object",
             "properties": {
                 "secao": {
                     "type": "string",
-                    "enum": ["capa", "regras", "explorar", "comunidade"],
-                    "description": "Seção de destino em Croqui.paginas: 'capa', 'regras', 'explorar' ou 'comunidade'.",
+                    "enum": ["regras", "explorar", "comunidade"],
+                    "description": "Seção de destino em Croqui.paginas: 'regras', 'explorar' ou 'comunidade'.",
+                },
+                "destino": {
+                    "type": "string",
+                    "enum": ["subpagina", "conteudo_base"],
+                    "description": (
+                        "Define se a escrita adiciona uma subpágina em `subpaginas` (padrão 'subpagina') "
+                        "ou define o conteúdo Markdown base da seção em `conteudo` ('conteudo_base')."
+                    ),
                 },
                 "titulo": {
                     "type": "string",
-                    "description": "Título exibido no card/página (obrigatório para regras, explorar e comunidade; ignorado para capa).",
+                    "description": "Título exibido no card/página (obrigatório quando destino='subpagina'; ignorado em 'conteudo_base').",
                 },
                 "subtitulo": {
                     "type": "string",
@@ -900,11 +922,11 @@ def registrar_ferramentas_comandos(
                 },
                 "conteudo_markdown": {
                     "type": "string",
-                    "description": "Conteúdo Markdown completo da página.",
+                    "description": "Conteúdo Markdown completo da página ou seção.",
                 },
                 "nome_arquivo": {
                     "type": "string",
-                    "description": "Nome opcional do arquivo .md (derivado e sanitizado automaticamente do título quando omitido).",
+                    "description": "Nome opcional do arquivo .md (derivado e sanitizado automaticamente quando omitido).",
                 },
             },
             "required": ["secao", "conteudo_markdown"],

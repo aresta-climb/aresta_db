@@ -8,18 +8,19 @@ caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - AENMG - Associação de Escaladores do Norte de Minas Gerais
 paginas:
-  capa:
-    conteudo: |-
-      # Setor Tia Tina
+  explorar:
+    conteudo:
+      conteudo: |-
+        # Setor Tia Tina
 
-      | ![Capa](imagens/capa_p0_i0.webp) |
-      | :--: |
-      | *Capa* |
+        | ![Capa](imagens/capa_p0_i0.webp) |
+        | :--: |
+        | *Capa* |
 
-      **Croqui - Abril 2015**
-      **Montes Claros - MG**
+        **Croqui - Abril 2015**
+        **Montes Claros - MG**
 
-      AENMG - ASSOCIAÇÃO DE ESCALADORES DO NORTE DE MINAS GERAIS
+        AENMG - ASSOCIAÇÃO DE ESCALADORES DO NORTE DE MINAS GERAIS
 mapas_gerais:
   conteudo:
     mapas:
@@ -257,7 +258,7 @@ setores_ou_grupos:
         total_escaladas: 6
         total_esportivas: 6
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 34
   total_setores: 7

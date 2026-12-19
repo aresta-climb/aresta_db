@@ -131,7 +131,7 @@ def _criar_croqui_teste() -> croqui_pb2.Croqui:
     croqui = croqui_pb2.Croqui(uid="croq_1234567890")
 
     # Página no croqui
-    p = croqui.paginas.comunidade.add()
+    p = croqui.paginas.comunidade.subpaginas.add()
     p.uid = "bota_0000000001"
     p.titulo = "Apoio e Doações"
 

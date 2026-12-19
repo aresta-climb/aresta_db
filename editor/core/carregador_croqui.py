@@ -228,10 +228,11 @@ def hidratar_arquivos_externos_protobuf(
                     _limpar_extensao_se_presente(md, ArquivoMarkdown.ext_metadados_arquivo)
 
     if croqui_msg.HasField("paginas"):
-        if croqui_msg.paginas.HasField("capa"):
-            _hidratar_arquivo_markdown(croqui_msg.paginas.capa)
         for secao_nome in ("regras", "explorar", "comunidade"):
-            for pagina in getattr(croqui_msg.paginas, secao_nome):
+            secao_msg = getattr(croqui_msg.paginas, secao_nome)
+            if secao_msg.HasField("conteudo"):
+                _hidratar_arquivo_markdown(secao_msg.conteudo)
+            for pagina in secao_msg.subpaginas:
                 if pagina.HasField("conteudo"):
                     _hidratar_arquivo_markdown(pagina.conteudo)
 

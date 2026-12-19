@@ -96,8 +96,8 @@ class FabricaDatasetCaos:
         croqui.ultima_migracao = obter_ultima_versao_migracao()
         croqui.publicar_croqui = True
 
-        croqui.paginas.capa.conteudo = "# Ouroboulder Normal\n\nBem-vindo ao setor."
-        pagina = croqui.paginas.explorar.add()
+        croqui.paginas.explorar.conteudo.conteudo = "# Ouroboulder Normal\n\nBem-vindo ao setor."
+        pagina = croqui.paginas.explorar.subpaginas.add()
         pagina.uid = gerar_uid()
         pagina.titulo = "Guia de Acesso"
         pagina.conteudo.conteudo = "# Acesso Normal\n\nTrilha tranquila de 10 minutos."
@@ -220,7 +220,7 @@ class FabricaDatasetCaos:
         croqui.ultima_migracao = obter_ultima_versao_migracao()
 
         for idx_p in range(2):
-            pagina = croqui.paginas.explorar.add()
+            pagina = croqui.paginas.explorar.subpaginas.add()
             pagina.uid = gerar_uid()
             pagina.titulo = f"Seção Tóxica {idx_p + 1}"
             pagina.conteudo.conteudo = f"# Seção {idx_p + 1}\n\nTexto com caracteres especiais: `code`, *italico*, **negrito**."

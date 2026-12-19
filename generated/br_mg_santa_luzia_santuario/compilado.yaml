@@ -13,86 +13,85 @@ creditos:
 - Lucas Rocha
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # Guia de Escalada Santuário
-
-      Edição Dezembro/2024 - Versão 2
-
-      Produção:
-      - Felipe Alvares
-      - Júlia Lima
-      - Lucas Rocha
-
-      | ![Capa do Guia de Escalada Santuário](imagens/capa_p0.webp) |
-      | :--: |
-      | *Capa do Guia de Escalada Santuário* |
   explorar:
-  - uid: Pr6xqr71EQEfG4
-    titulo: Como Chegar
     conteudo:
       conteudo: |-
-        # Como Chegar
+        # Guia de Escalada Santuário
 
-        ## Coordenadas
-        - **Bar do Sr. João:** [R. Santo Antônio - Ribeirão da Mata, Santa Luzia - MG](https://www.google.com.br/maps/place/Bar+do+Sr.+Jo%C3%A3o/@-19.7032219,-43.8773559,15z/data=!4m15!1m8!3m7!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!2sBar+do+Sr.+Jo%C3%A3o!8m2!3d-19.7032219!4d-43.8773559!10e5!16s%2Fg%2F11jkp0_0jc!3m5!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!8m2!3d-19.7032219!4d-43.8773559!16s%2Fg%2F11jkp0_0jc?entry=ttu)
-        - **Santuário:** [19°42'25.0"S, 43°52'17.3"W](https://www.google.com.br/maps/place/C%C3%A2nion+Ribeir%C3%A3o+da+Mata/@-19.7047782,-43.8847028,15.09z/data=!4m14!1m7!3m6!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!2sBar+do+Sr.+Jo%C3%A3o!8m2!3d-19.7032219!4d-43.8773559!16s%2Fg%2F11jkp0_0jc!3m5!1s0xa6874a22e9ebd5:0x9b1dc0f7515349e0!8m2!3d-19.7069444!4d-43.871488!16s%2Fg%2F11hzhqzrz1?entry=ttu)
+        Edição Dezembro/2024 - Versão 2
 
-        ## Distâncias
-        - Belo Horizonte (centro) - 33 km
-        - Confins - 24 km
+        Produção:
+        - Felipe Alvares
+        - Júlia Lima
+        - Lucas Rocha
 
-        ## Descrição do Acesso
-        Estacione o carro perto do **Bar do Sr. João**, e faça o restante da trilha a pé. Desça a rua principal até encontrar a linha de trem, e comece uma trilha rápida de 900 m. O Santuário encontra-se à direita da linha de trem.
-
-        | ![Mapa de acesso](imagens/como_chegar_p0_i1.webp) |
+        | ![Capa do Guia de Escalada Santuário](imagens/capa_p0.webp) |
         | :--: |
-        | *Mapa de acesso* |
+        | *Capa do Guia de Escalada Santuário* |
+    subpaginas:
+    - uid: Pr6xqr71EQEfG4
+      titulo: Como Chegar
+      conteudo:
+        conteudo: |-
+          # Como Chegar
 
-        | ![Trilha pela linha de trem](imagens/como_chegar_p0_i2.webp) |
-        | :--: |
-        | *Trilha pela linha de trem* |
+          ## Coordenadas
+          - **Bar do Sr. João:** [R. Santo Antônio - Ribeirão da Mata, Santa Luzia - MG](https://www.google.com.br/maps/place/Bar+do+Sr.+Jo%C3%A3o/@-19.7032219,-43.8773559,15z/data=!4m15!1m8!3m7!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!2sBar+do+Sr.+Jo%C3%A3o!8m2!3d-19.7032219!4d-43.8773559!10e5!16s%2Fg%2F11jkp0_0jc!3m5!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!8m2!3d-19.7032219!4d-43.8773559!16s%2Fg%2F11jkp0_0jc?entry=ttu)
+          - **Santuário:** [19°42'25.0"S, 43°52'17.3"W](https://www.google.com.br/maps/place/C%C3%A2nion+Ribeir%C3%A3o+da+Mata/@-19.7047782,-43.8847028,15.09z/data=!4m14!1m7!3m6!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!2sBar+do+Sr.+Jo%C3%A3o!8m2!3d-19.7032219!4d-43.8773559!16s%2Fg%2F11jkp0_0jc!3m5!1s0xa6874a22e9ebd5:0x9b1dc0f7515349e0!8m2!3d-19.7069444!4d-43.871488!16s%2Fg%2F11hzhqzrz1?entry=ttu)
 
-        | ![Sinalização no cruzamento ferroviário](imagens/como_chegar_p0_i0.webp) |
-        | :--: |
-        | *Sinalização no cruzamento ferroviário* |
-  - uid: pnpP6dwgPFY0AC
-    titulo: Informações Gerais
-    conteudo:
-      conteudo: |-
-        # Informações Gerais
+          ## Distâncias
+          - Belo Horizonte (centro) - 33 km
+          - Confins - 24 km
 
-        Dentro do domo do Santuário não chove, e só bate sol no início da manhã, por isso é um local perfeito para escalada durante todo o ano.
+          ## Descrição do Acesso
+          Estacione o carro perto do **Bar do Sr. João**, e faça o restante da trilha a pé. Desça a rua principal até encontrar a linha de trem, e comece uma trilha rápida de 900 m. O Santuário encontra-se à direita da linha de trem.
 
-        | ![Vista do domo do Santuário](imagens/informacoes_p0_i0.webp) |
-        | :--: |
-        | *Vista do domo do Santuário* |
+          | ![Mapa de acesso](imagens/como_chegar_p0_i1.webp) |
+          | :--: |
+          | *Mapa de acesso* |
 
-        ## Regras de Conduta
-        - **Respeite o local:** Ele é sagrado para a comunidade.
-        - **Lixo:** Leve o seu lixo ao sair. Respeite a fauna e flora do lugar.
-        - **Preservação:** Não escreva nas pedras.
-        - **Segurança:** Somente pratique escalada se tiver o domínio da técnica e do uso dos equipamentos.
+          | ![Trilha pela linha de trem](imagens/como_chegar_p0_i2.webp) |
+          | :--: |
+          | *Trilha pela linha de trem* |
 
-        | ![Logos de apoiadores](imagens/informacoes_p0.webp) |
-        | :--: |
-        | *Logos de apoiadores* |
-  - uid: mAERK0HWcVMaFE
-    titulo: Como Usar Este Guia
-    conteudo:
-      conteudo: |-
-        # Como Usar Este Guia
+          | ![Sinalização no cruzamento ferroviário](imagens/como_chegar_p0_i0.webp) |
+          | :--: |
+          | *Sinalização no cruzamento ferroviário* |
+    - uid: pnpP6dwgPFY0AC
+      titulo: Informações Gerais
+      conteudo:
+        conteudo: |-
+          # Informações Gerais
 
-        Este Guia tem a função de informar, facilitar e divulgar as vias de escalada do Santuário.
+          Dentro do domo do Santuário não chove, e só bate sol no início da manhã, por isso é um local perfeito para escalada durante todo o ano.
 
-        Todas as vias possuem placas de identificação em sua base. As vias são divididas em partes (P1, P2, P3, P4, P5), cada uma tem um grau que é cumulativo com a parte anterior.
+          | ![Vista do domo do Santuário](imagens/informacoes_p0_i0.webp) |
+          | :--: |
+          | *Vista do domo do Santuário* |
 
-        | ![Instruções sobre a estrutura do guia](imagens/como_usar_este_guia_p0.webp) |
-        | :--: |
-        | *Instruções sobre a estrutura do guia* |
+          ## Regras de Conduta
+          - **Respeite o local:** Ele é sagrado para a comunidade.
+          - **Lixo:** Leve o seu lixo ao sair. Respeite a fauna e flora do lugar.
+          - **Preservação:** Não escreva nas pedras.
+          - **Segurança:** Somente pratique escalada se tiver o domínio da técnica e do uso dos equipamentos.
+
+          | ![Logos de apoiadores](imagens/informacoes_p0.webp) |
+          | :--: |
+          | *Logos de apoiadores* |
+    - uid: mAERK0HWcVMaFE
+      titulo: Como Usar Este Guia
+      conteudo:
+        conteudo: |-
+          # Como Usar Este Guia
+
+          Este Guia tem a função de informar, facilitar e divulgar as vias de escalada do Santuário.
+
+          Todas as vias possuem placas de identificação em sua base. As vias são divididas em partes (P1, P2, P3, P4, P5), cada uma tem um grau que é cumulativo com a parte anterior.
+
+          | ![Instruções sobre a estrutura do guia](imagens/como_usar_este_guia_p0.webp) |
+          | :--: |
+          | *Instruções sobre a estrutura do guia* |
   comunidade:
-  - uid: 9muGkyYUuICy6N
-    titulo: Comércio Local
     conteudo:
       conteudo: |-
         # Comércio Local
@@ -4475,7 +4474,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 112
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 46
   total_setores: 3
@@ -4598,8 +4597,7 @@ botoes:
         | ![Instruções sobre a estrutura do guia](imagens/como_usar_este_guia_p0.webp) |
         | :--: |
         | *Instruções sobre a estrutura do guia* |
-- texto: Comércio Local
-  uid: 9muGkyYUuICy6N
+- texto: Comunidade
   destino:
     secao_textual:
       conteudo: |-

@@ -8,18 +8,17 @@ estado: MG
 resumo: Croqui das Pilastras e Pedreira em Poços de Caldas, MG.
 caminho_thumbnail: imagens/capa_p0_i1.webp
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: qU2C62AZ2WLOJ1
-    titulo: Avisos
     conteudo:
       caminho: avisos.md
   explorar:
-  - uid: OrRYW6sD2zPU8s
-    titulo: Como chegar
     conteudo:
-      caminho: como_chegar.md
+      caminho: capa.md
+    subpaginas:
+    - uid: OrRYW6sD2zPU8s
+      titulo: Como chegar
+      conteudo:
+        caminho: como_chegar.md
 setores_ou_grupos:
 - setor:
     caminho: setor_o_vale.md
@@ -27,4 +26,4 @@ setores_ou_grupos:
     caminho: setor_as_pilastras.md
 - setor:
     caminho: setor_a_pedreira.md
-ultima_migracao: 8
+ultima_migracao: 9

@@ -17,15 +17,14 @@ caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
 paginas:
   regras:
-  - uid: c16CAmwxAytnR5
-    titulo: Avisos e Regras
     conteudo:
       caminho: secao_avisos_e_regras.md
   explorar:
-  - uid: mTtZJjq7WnqGNZ
-    titulo: Como Chegar
-    conteudo:
-      caminho: secao_como_chegar.md
+    subpaginas:
+    - uid: mTtZJjq7WnqGNZ
+      titulo: Como Chegar
+      conteudo:
+        caminho: secao_como_chegar.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -38,9 +37,9 @@ setores_ou_grupos:
 - setor:
     caminho: setor_ilhas.md
 chave_pix_manutencao: (31) 97153-3742
+status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 8
-status_desenho_extraivel: DESENHO_EXTRAIDO
+ultima_migracao: 9

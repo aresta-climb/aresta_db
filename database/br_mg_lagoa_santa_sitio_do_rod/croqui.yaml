@@ -16,63 +16,66 @@ creditos:
 - Marcus Vinicius de Souza
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: En6hH15FE6DPWX
-    titulo: Aviso
-    conteudo:
-      caminho: aviso.md
-  - uid: x7kOUotY0RpBOE
-    titulo: Regras e Código de Conduta
-    conteudo:
-      caminho: regras_e_conduta.md
+    subpaginas:
+    - uid: En6hH15FE6DPWX
+      titulo: Aviso
+      conteudo:
+        caminho: aviso.md
+    - uid: x7kOUotY0RpBOE
+      titulo: Regras e Código de Conduta
+      conteudo:
+        caminho: regras_e_conduta.md
   explorar:
-  - uid: LVNkAWuN1OlOp0
-    titulo: A Escalada
     conteudo:
-      caminho: a_escalada.md
-  - uid: 7nybNF05xQYbRX
-    titulo: Parque Estadual do Sumidouro
-    conteudo:
-      caminho: parque_sumidouro.md
-  - uid: xrYOAKjIwocFrx
-    titulo: APA Carste Lagoa Santa
-    conteudo:
-      caminho: apa_carste.md
-  - uid: dJbYISnaFEJIfM
-    titulo: Como Chegar
-    conteudo:
-      caminho: como_chegar.md
-  - uid: tIkjbHplijPzVA
-    titulo: Como usar este guia
-    conteudo:
-      caminho: como_usar_guia.md
-  - uid: Y0NrTIFiRzfWyv
-    titulo: Contra Capa
-    conteudo:
-      caminho: contra_capa.md
+      caminho: capa.md
+    subpaginas:
+    - uid: LVNkAWuN1OlOp0
+      titulo: A Escalada
+      conteudo:
+        caminho: a_escalada.md
+    - uid: 7nybNF05xQYbRX
+      titulo: Parque Estadual do Sumidouro
+      conteudo:
+        caminho: parque_sumidouro.md
+    - uid: xrYOAKjIwocFrx
+      titulo: APA Carste Lagoa Santa
+      conteudo:
+        caminho: apa_carste.md
+    - uid: dJbYISnaFEJIfM
+      titulo: Como Chegar
+      conteudo:
+        caminho: como_chegar.md
+    - uid: tIkjbHplijPzVA
+      titulo: Como usar este guia
+      conteudo:
+        caminho: como_usar_guia.md
+    - uid: Y0NrTIFiRzfWyv
+      titulo: Contra Capa
+      conteudo:
+        caminho: contra_capa.md
   comunidade:
-  - uid: X9fM5E9OoSKQgA
-    titulo: Créditos
-    conteudo:
-      caminho: creditos.md
-  - uid: 9wSCMa5V5bcx4V
-    titulo: Agradecimentos
-    conteudo:
-      caminho: agradecimentos.md
-  - uid: iOeGFNkYEKjVST
-    titulo: O Sítio do Rod e Hospedagem
-    conteudo:
-      caminho: sitio_do_rod_e_hospedagem.md
-  - uid: Ls5enbN1v5jD5v
-    titulo: Comércio Local
-    conteudo:
-      caminho: comercio_local.md
-  - uid: UQIevlK7ZL0xkM
-    titulo: Telefones Úteis
-    conteudo:
-      caminho: telefones_uteis.md
+    subpaginas:
+    - uid: X9fM5E9OoSKQgA
+      titulo: Créditos
+      conteudo:
+        caminho: creditos.md
+    - uid: 9wSCMa5V5bcx4V
+      titulo: Agradecimentos
+      conteudo:
+        caminho: agradecimentos.md
+    - uid: iOeGFNkYEKjVST
+      titulo: O Sítio do Rod e Hospedagem
+      conteudo:
+        caminho: sitio_do_rod_e_hospedagem.md
+    - uid: Ls5enbN1v5jD5v
+      titulo: Comércio Local
+      conteudo:
+        caminho: comercio_local.md
+    - uid: UQIevlK7ZL0xkM
+      titulo: Telefones Úteis
+      conteudo:
+        caminho: telefones_uteis.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -87,4 +90,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

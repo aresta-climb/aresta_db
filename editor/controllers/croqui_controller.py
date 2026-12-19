@@ -1035,6 +1035,83 @@ class CroquiController:
         self._executar_comando(CmdMacro([cmd_remover, cmd_adicionar], texto="Migrar Escalada"))
         return idx_final
 
+    def migrar_pagina(
+        self,
+        secao_origem: Any,
+        indice_origem: int,
+        secao_destino: Any,
+        indice_destino: int | None = None,
+        context_path: str | None = None,
+    ) -> int:
+        """
+        Migra atomicamente uma PaginaTexto de secao_origem.subpaginas[indice_origem]
+        para secao_destino.subpaginas[indice_destino] via CmdMacro, preservando seu UID,
+        conteúdo e metadados de arquivo (ArquivoMarkdown.ext_metadados_arquivo).
+        Retorna o índice final na seção de destino.
+        """
+        caminho_orig = validar_pertence_ao_croqui(
+            self.model, secao_origem, "subpaginas", nome_comando="CmdRemoverRepeated"
+        )
+        caminho_dest = validar_pertence_ao_croqui(
+            self.model, secao_destino, "subpaginas", nome_comando="CmdAdicionarRepeated"
+        )
+        raiz = self.model.obter_croqui_readonly()
+        msg_orig = (
+            navegar_para_alvo(raiz, caminho_orig, self.model.indice_uids)
+            if isinstance(secao_origem, str)
+            else secao_origem
+        )
+        msg_dest = (
+            navegar_para_alvo(raiz, caminho_dest, self.model.indice_uids)
+            if isinstance(secao_destino, str)
+            else secao_destino
+        )
+        secao_orig_raw = getattr(msg_orig, "_obj", msg_orig)
+        secao_dest_raw = getattr(msg_dest, "_obj", msg_dest)
+
+        subpaginas_orig = secao_orig_raw.subpaginas
+        if indice_origem < 0 or indice_origem >= len(subpaginas_orig):
+            raise IndexError(
+                f"Índice de origem fora de alcance ({indice_origem}) em 'subpaginas' "
+                f"(tamanho {len(subpaginas_orig)})."
+            )
+
+        from aresta_api.proto.generated import croqui_pb2
+
+        item_origem = subpaginas_orig[indice_origem]
+        item_destino = croqui_pb2.PaginaTexto()
+        item_destino.CopyFrom(item_origem)
+
+        tamanho_apos_remocao = len(secao_dest_raw.subpaginas) - (
+            1 if secao_orig_raw is secao_dest_raw else 0
+        )
+        idx_final = (
+            tamanho_apos_remocao
+            if indice_destino is None or int(indice_destino) < 0
+            else min(max(0, int(indice_destino)), tamanho_apos_remocao)
+        )
+
+        ctx = context_path or self.contexto_atual_path
+        cmd_remover = CmdRemoverRepeated(
+            model=self.model,
+            alvo=secao_orig_raw,
+            campo_nome="subpaginas",
+            index=indice_origem,
+            valor_removido=item_origem,
+            context_path=ctx,
+        )
+        cmd_remover.imagens_removidas_ram.clear()
+        cmd_adicionar = CmdAdicionarRepeated(
+            model=self.model,
+            alvo=secao_dest_raw,
+            campo_nome="subpaginas",
+            index=idx_final,
+            valor=item_destino,
+            context_path=ctx,
+        )
+        self._executar_comando(CmdMacro([cmd_remover, cmd_adicionar], texto="Migrar Página"))
+        return idx_final
+
     def _obter_escalada_por_uid(self, escalada_uid: str) -> Any:
         alvo = self.model.obter_objeto_por_uid(escalada_uid)
         if alvo is None:

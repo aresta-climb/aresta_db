@@ -109,12 +109,22 @@ def test_pagina_texto_e_paginas_croqui_schema() -> None:
     desc_paginas = croqui_pb2.PaginasCroqui.DESCRIPTOR
     assert (
         desc_paginas.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
+        == croqui_pb2.MensagemFormatoUi.TRANSPARENTE
+    )
+    assert "capa" not in desc_paginas.fields_by_name
+    assert desc_paginas.fields_by_name["regras"].number == 5
+    assert desc_paginas.fields_by_name["explorar"].number == 6
+    assert desc_paginas.fields_by_name["comunidade"].number == 7
+    for nome_secao in ("regras", "explorar", "comunidade"):
+        assert desc_paginas.fields_by_name[nome_secao].message_type.name == "SecaoPaginas"
+
+    desc_secao = croqui_pb2.SecaoPaginas.DESCRIPTOR
+    assert (
+        desc_secao.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
         == croqui_pb2.MensagemFormatoUi.SEPARADO
     )
-    assert desc_paginas.fields_by_name["capa"].number == 1
-    assert desc_paginas.fields_by_name["regras"].number == 2
-    assert desc_paginas.fields_by_name["explorar"].number == 3
-    assert desc_paginas.fields_by_name["comunidade"].number == 4
+    assert desc_secao.fields_by_name["conteudo"].number == 1
+    assert desc_secao.fields_by_name["subpaginas"].number == 2
 
     # Mensagens legadas deprecadas e invisíveis
     for nome_leg in ("Botao", "DestinoBotao"):

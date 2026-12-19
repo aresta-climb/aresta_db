@@ -1096,6 +1096,78 @@ def test_croqui_controller_migrar_escalada_preserva_uid_e_imagens_ram(qapp):
         )
 
 
+def test_croqui_controller_migrar_pagina_entre_secoes_e_undo_redo(qapp):
+    """Valida que migrar_pagina move PaginaTexto entre seções em 1 CmdMacro preservando UID e shadow state."""
+    import pytest
+
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.commands.comandos_protobuf import CmdMacro
+
+    croqui = croqui_pb2.Croqui(uid="croqui_pag_uid", nome="Croqui Páginas")
+    p1 = croqui.paginas.explorar.subpaginas.add(uid="pag_uid_000001", titulo="Como Chegar")
+    p1.subtitulo = "Acesso"
+    p1.conteudo.conteudo = "# Acesso\nSiga pela estrada."
+    p1.conteudo.Extensions[
+        croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
+    ].caminho_original = "como_chegar.md"
+    p1.conteudo.Extensions[
+        croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
+    ].caminho_novo = "como_chegar.md"
+    p2 = croqui.paginas.explorar.subpaginas.add(uid="pag_uid_000002", titulo="História")
+    p2.conteudo.conteudo = "# História"
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # 1. Migrar de Explorar[0] para Comunidade (padrão ao final)
+    idx_final = controller.migrar_pagina(
+        secao_origem=croqui.paginas.explorar,
+        indice_origem=0,
+        secao_destino="paginas.comunidade",
+    )
+    assert idx_final == 0
+    assert undo_stack.count() == 1
+    assert isinstance(undo_stack.command(0), CmdMacro)
+    assert [p.uid for p in croqui.paginas.explorar.subpaginas] == ["pag_uid_000002"]
+    assert [p.uid for p in croqui.paginas.comunidade.subpaginas] == ["pag_uid_000001"]
+    movida = croqui.paginas.comunidade.subpaginas[0]
+    assert movida.titulo == "Como Chegar"
+    assert movida.subtitulo == "Acesso"
+    assert (
+        movida.conteudo.Extensions[croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo].caminho_novo
+        == "como_chegar.md"
+    )
+    assert model.indice_uids.obter("pag_uid_000001").secao_pagina == "comunidade"
+
+    # 2. Um único Undo restaura na seção original com UID e metadados preservados
+    undo_stack.undo()
+    assert [p.uid for p in croqui.paginas.explorar.subpaginas] == [
+        "pag_uid_000001",
+        "pag_uid_000002",
+    ]
+    assert len(croqui.paginas.comunidade.subpaginas) == 0
+    assert model.indice_uids.obter("pag_uid_000001").secao_pagina == "explorar"
+
+    # 3. Migrar com índice explícito usando caminho string na origem
+    idx_dest = controller.migrar_pagina(
+        secao_origem="paginas.explorar",
+        indice_origem=1,
+        secao_destino=croqui.paginas.regras,
+        indice_destino=0,
+    )
+    assert idx_dest == 0
+    assert [p.uid for p in croqui.paginas.regras.subpaginas] == ["pag_uid_000002"]
+
+    # 4. Índice fora de alcance lança IndexError sem empilhar comando
+    with pytest.raises(IndexError):
+        controller.migrar_pagina(
+            secao_origem=croqui.paginas.regras,
+            indice_origem=5,
+            secao_destino=croqui.paginas.comunidade,
+        )
+
+
 def test_croqui_controller_alterar_em_lote_multi_alvo_atomico(qapp):
     """Valida que alterar_em_lote aplica mutações em múltiplos alvos em 1 CmdMacro com fail-fast."""
     import pytest
@@ -2351,7 +2423,9 @@ def test_alterar_campo_imagem_preserva_imagem_compartilhada_e_remove_exclusiva(q
         nome="Teste",
         caminho_thumbnail="imagens/compartilhada.webp",
     )
-    croqui.paginas.capa.conteudo = "Usada também no markdown: ![Capa](imagens/compartilhada.webp)"
+    croqui.paginas.explorar.conteudo.conteudo = (
+        "Usada também no markdown: ![Capa](imagens/compartilhada.webp)"
+    )
     setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "set_capa"
     setor.caminho_imagem_capa = "imagens/exclusiva.webp"

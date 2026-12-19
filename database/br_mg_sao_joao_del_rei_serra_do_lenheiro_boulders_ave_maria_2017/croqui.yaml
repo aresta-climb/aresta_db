@@ -19,25 +19,22 @@ creditos:
 - Webert Resende (Beto)
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: Z7o5R9q53NarqA
-    titulo: Ética e Regras
     conteudo:
       caminho: etica_e_regras.md
   explorar:
-  - uid: E4523NeHY2Doqh
-    titulo: Apresentação
     conteudo:
-      caminho: apresentacao.md
-  - uid: VoKkrjwISahAVx
-    titulo: Como Chegar
-    conteudo:
-      caminho: como_chegar.md
+      caminho: capa.md
+    subpaginas:
+    - uid: E4523NeHY2Doqh
+      titulo: Apresentação
+      conteudo:
+        caminho: apresentacao.md
+    - uid: VoKkrjwISahAVx
+      titulo: Como Chegar
+      conteudo:
+        caminho: como_chegar.md
   comunidade:
-  - uid: hfW2o15CJtyT99
-    titulo: Apoiadores
     conteudo:
       caminho: apoiadores.md
 mapas_gerais:
@@ -58,4 +55,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

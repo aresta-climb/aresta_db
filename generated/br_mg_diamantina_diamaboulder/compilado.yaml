@@ -13,14 +13,15 @@ creditos:
 - Danilo Barbosa
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # Diamaboulder
-      ## Cerrado Groove
+  explorar:
+    conteudo:
+      conteudo: |-
+        # Diamaboulder
+        ## Cerrado Groove
 
-      | ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp) |
-      | :--: |
-      | *Diamaboulder - Cerrado Groove* |
+        | ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp) |
+        | :--: |
+        | *Diamaboulder - Cerrado Groove* |
 mapas_gerais:
   conteudo:
     mapas:
@@ -4905,7 +4906,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 197
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 89
   total_setores: 22

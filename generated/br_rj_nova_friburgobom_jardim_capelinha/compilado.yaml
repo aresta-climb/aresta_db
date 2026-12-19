@@ -13,8 +13,6 @@ caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
 paginas:
   regras:
-  - uid: Z4VnEWSooZWKq6
-    titulo: Recomendações
     conteudo:
       conteudo: |-
         - Na parte de cima do setor, quando foram abertas as vias quebraram diversas agarras, mas ainda existe risco de quebrar alguma agarra que não foi utilizada. Desta forma recomendamos que o seg utilize capacete.
@@ -27,30 +25,30 @@ paginas:
 
         - A trilha para a entrada do setor fica em uma porteira de arame, ao passar por baixo da porteira, pegue a trilha para a direita junto a cerca.
   explorar:
-  - uid: CIgnz3LJQNYA5u
-    titulo: Como chegar
-    conteudo:
-      conteudo: '[Localização Google Maps](https://www.google.com/maps/place/22%C2%B013''43.3%22S+42%C2%B025''26.0%22W/@-22.228703,-42.423876,807m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-22.228703!4d-42.423876!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDkyMC4wIKXMDSoASAFQAw%3D%3D)'
-  - uid: 5ce5v8OCqIbJFo
-    titulo: Informações úteis
-    conteudo:
-      conteudo: |-
-        O melhor horário para escalar na capelinha é na parte da manhã que tem sombra em todas as vias.
-        Na parte da tarde as vias de cima pegam sol e um pouco nas vias de baixo também (mas é possível continuar escalando).
+    subpaginas:
+    - uid: CIgnz3LJQNYA5u
+      titulo: Como chegar
+      conteudo:
+        conteudo: '[Localização Google Maps](https://www.google.com/maps/place/22%C2%B013''43.3%22S+42%C2%B025''26.0%22W/@-22.228703,-42.423876,807m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-22.228703!4d-42.423876!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDkyMC4wIKXMDSoASAFQAw%3D%3D)'
+    - uid: 5ce5v8OCqIbJFo
+      titulo: Informações úteis
+      conteudo:
+        conteudo: |-
+          O melhor horário para escalar na capelinha é na parte da manhã que tem sombra em todas as vias.
+          Na parte da tarde as vias de cima pegam sol e um pouco nas vias de baixo também (mas é possível continuar escalando).
 
-        Em dias de chuva fraca da para escalar sem problemas, só molha quando chove bem forte.
-        As vias secam bem rápido também após chuvas.
-  - uid: q4zNem7eJit9hr
-    titulo: Sobre o Local
-    conteudo:
-      conteudo: "| ![Foto aérea](imagens/foto_drone.webp) |\n| :--: |\n| *Foto aérea*
-        |\n\nEm uma área de extração e exploração de pedreiras o setor mantém-se ainda
-        intacto devido a sua história de missas realizadas no local. Ainda podemos
-        observar resquícios como janelas, muretas, altar... \nO setor fica localizado
-        entre as cidades de Nova Friburgo e Bom Jardim, tendo acesso pelas duas cidades."
+          Em dias de chuva fraca da para escalar sem problemas, só molha quando chove bem forte.
+          As vias secam bem rápido também após chuvas.
+    - uid: q4zNem7eJit9hr
+      titulo: Sobre o Local
+      conteudo:
+        conteudo: "| ![Foto aérea](imagens/foto_drone.webp) |\n| :--: |\n| *Foto aérea*
+          |\n\nEm uma área de extração e exploração de pedreiras o setor mantém-se
+          ainda intacto devido a sua história de missas realizadas no local. Ainda
+          podemos observar resquícios como janelas, muretas, altar... \nO setor fica
+          localizado entre as cidades de Nova Friburgo e Bom Jardim, tendo acesso
+          pelas duas cidades."
   comunidade:
-  - uid: A99FtoPDDEpd1l
-    titulo: Comunidade
     conteudo:
       conteudo: '[Instagram @friburgo_climb](https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt)'
 mapa_navegacao:
@@ -4806,7 +4804,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 278
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 15
   total_setores: 1
@@ -4827,8 +4825,7 @@ arquivos_externos:
 - caminho: imagens/visao_geral.webp
   checksum_sha256: 267c796b2bf24127596f64720faa4026e4a282a1fa1aa8053f7e902cd5fb3257
 botoes:
-- texto: Recomendações
-  uid: Z4VnEWSooZWKq6
+- texto: Regras
   destino:
     secao_textual:
       conteudo: |-
@@ -4866,7 +4863,6 @@ botoes:
         observar resquícios como janelas, muretas, altar... \nO setor fica localizado
         entre as cidades de Nova Friburgo e Bom Jardim, tendo acesso pelas duas cidades."
 - texto: Comunidade
-  uid: A99FtoPDDEpd1l
   destino:
     secao_textual:
       conteudo: '[Instagram @friburgo_climb](https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt)'

@@ -15,26 +15,23 @@ caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
 paginas:
   regras:
-  - uid: Z4VnEWSooZWKq6
-    titulo: Recomendações
     conteudo:
       caminho: recomendacoes.md
   explorar:
-  - uid: CIgnz3LJQNYA5u
-    titulo: Como chegar
-    conteudo:
-      caminho: como_chegar.md
-  - uid: 5ce5v8OCqIbJFo
-    titulo: Informações úteis
-    conteudo:
-      caminho: informacoes_uteis.md
-  - uid: q4zNem7eJit9hr
-    titulo: Sobre o Local
-    conteudo:
-      caminho: sobre_o_local.md
+    subpaginas:
+    - uid: CIgnz3LJQNYA5u
+      titulo: Como chegar
+      conteudo:
+        caminho: como_chegar.md
+    - uid: 5ce5v8OCqIbJFo
+      titulo: Informações úteis
+      conteudo:
+        caminho: informacoes_uteis.md
+    - uid: q4zNem7eJit9hr
+      titulo: Sobre o Local
+      conteudo:
+        caminho: sobre_o_local.md
   comunidade:
-  - uid: A99FtoPDDEpd1l
-    titulo: Comunidade
     conteudo:
       caminho: comunidade.md
 mapa_navegacao:
@@ -46,4 +43,4 @@ url_filiacao_associacao: https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c
 revisado_manualmente: true
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

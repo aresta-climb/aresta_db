@@ -12,4 +12,4 @@ setores_ou_grupos:
 - setor:
     caminho: setor_vieiras.md
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 8
+ultima_migracao: 9

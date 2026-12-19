@@ -15,24 +15,23 @@ creditos:
 - Lucas Rocha
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   explorar:
-  - uid: Pr6xqr71EQEfG4
-    titulo: Como Chegar
     conteudo:
-      caminho: como_chegar.md
-  - uid: pnpP6dwgPFY0AC
-    titulo: Informações Gerais
-    conteudo:
-      caminho: informacoes.md
-  - uid: mAERK0HWcVMaFE
-    titulo: Como Usar Este Guia
-    conteudo:
-      caminho: como_usar_este_guia.md
+      caminho: capa.md
+    subpaginas:
+    - uid: Pr6xqr71EQEfG4
+      titulo: Como Chegar
+      conteudo:
+        caminho: como_chegar.md
+    - uid: pnpP6dwgPFY0AC
+      titulo: Informações Gerais
+      conteudo:
+        caminho: informacoes.md
+    - uid: mAERK0HWcVMaFE
+      titulo: Como Usar Este Guia
+      conteudo:
+        caminho: como_usar_este_guia.md
   comunidade:
-  - uid: 9muGkyYUuICy6N
-    titulo: Comércio Local
     conteudo:
       caminho: comercio_local.md
 mapas_gerais:
@@ -49,4 +48,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 8
+ultima_migracao: 9

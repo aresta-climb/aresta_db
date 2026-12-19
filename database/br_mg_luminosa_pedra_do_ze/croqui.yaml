@@ -9,30 +9,30 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Bruno Matta (Kbeça)
 paginas:
-  capa:
-    caminho: capa.md
   regras:
-  - uid: ol9dU8La9F6Bo7
-    titulo: Orientações aos Escaladores
     conteudo:
       caminho: orientacoes_aos_escaladores.md
   explorar:
-  - uid: Qd1JNW6aH0R2Na
-    titulo: Localização & Acesso
     conteudo:
-      caminho: estacionamento_e_acesso.md
+      caminho: capa.md
+    subpaginas:
+    - uid: Qd1JNW6aH0R2Na
+      titulo: Localização & Acesso
+      conteudo:
+        caminho: estacionamento_e_acesso.md
   comunidade:
-  - uid: 5TRykzQ8XG8LU8
-    titulo: Agradecimentos
-    conteudo:
-      caminho: agradecimentos.md
-  - uid: SQPqMKcqQz34R7
-    titulo: Créditos
-    conteudo:
-      caminho: creditos.md
+    subpaginas:
+    - uid: 5TRykzQ8XG8LU8
+      titulo: Agradecimentos
+      conteudo:
+        caminho: agradecimentos.md
+    - uid: SQPqMKcqQz34R7
+      titulo: Créditos
+      conteudo:
+        caminho: creditos.md
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
 - setor:
     caminho: setor_principal.md
-ultima_migracao: 8
+ultima_migracao: 9

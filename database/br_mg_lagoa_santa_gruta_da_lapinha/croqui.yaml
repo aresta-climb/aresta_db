@@ -18,16 +18,15 @@ creditos:
 - Rupestre da Lapa Aventuras
 publicar_croqui: true
 paginas:
-  capa:
-    caminho: capa.md
   explorar:
-  - uid: iWOg4w8A2SEK6c
-    titulo: Sobre o Local
     conteudo:
-      caminho: sobre_o_local.md
+      caminho: capa.md
+    subpaginas:
+    - uid: iWOg4w8A2SEK6c
+      titulo: Sobre o Local
+      conteudo:
+        caminho: sobre_o_local.md
   comunidade:
-  - uid: PR5VXagPRY4PKz
-    titulo: Créditos
     conteudo:
       caminho: creditos.md
 mapas_gerais:
@@ -60,4 +59,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 8
+ultima_migracao: 9

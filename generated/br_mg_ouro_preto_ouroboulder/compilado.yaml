@@ -10,16 +10,7 @@ url_google_maps: https://www.google.com/maps/d/u/0/edit?mid=1S2eJ09mMtWbyWYJ3ng4
 caminho_thumbnail: imagens/capa_p0_i0.webp
 publicar_croqui: true
 paginas:
-  capa:
-    conteudo: |-
-      # CROQUI 2025 OUROBOULDER
-
-      | ![SIME MINAS GERAIS - BRASIL](imagens/capa_p0_i0.webp) |
-      | :--: |
-      | *SIME MINAS GERAIS - BRASIL* |
   regras:
-  - uid: PP4tm5IVd53toE
-    titulo: Regras e Boa Convivência
     conteudo:
       conteudo: |-
         # REGRAS PARA BOA CONVIVÊNCIA
@@ -48,227 +39,237 @@ paginas:
 
         > "As montanhas estão chamando, e eu preciso ir." — John Muir
   explorar:
-  - uid: v0gRBOvfwCOHLw
-    titulo: Introdução
     conteudo:
       conteudo: |-
-        # OUROBOULDER 20 ANOS
+        # CROQUI 2025 OUROBOULDER
 
-        Em 2026, o OUROBOULDER celebra uma marca histórica: 20 anos de existência, consolidando-se como um dos mais tradicionais encontros de escalada em boulder do Brasil. Ao longo de duas décadas, o evento transformou-se em muito mais do que um festival esportivo, tornando-se um espaço de integração, amizade, cultura e valorização das montanhas e paisagens de Ouro Preto.
-
-        Nascido da paixão pela escalada e do espírito de comunidade que caracteriza os praticantes do esporte, o OUROBOULDER construiu uma trajetória marcada por desafios, superação e momentos inesquecíveis. A cada edição, atletas, iniciantes, famílias e amantes da natureza se reúnem para compartilhar experiências, celebrar conquistas e fortalecer os laços que unem a comunidade da escalada.
-
-        Realizado em um dos mais importantes patrimônios históricos e culturais do país, o evento combina a beleza singular das formações rochosas da região com a riqueza histórica de Ouro Preto, proporcionando uma experiência única aos participantes. O ambiente descontraído, a convivência ao ar livre, as atividades culturais, as ações de educação ambiental e o incentivo à prática esportiva fazem parte da identidade que tornou o OUROBOULDER uma referência nacional.
-
-        A edição comemorativa de 2026 serve para homenagear todos aqueles que ajudaram a construir essa história.
-  - uid: rklvsHWw4vHkHd
-    titulo: Sobre Ouro Preto
-    conteudo:
-      conteudo: |-
-        # Ouro Preto
-
-        Ouro Preto é um tesouro histórico e cultural do Brasil, reconhecida como Patrimônio Cultural da Humanidade pela UNESCO em 1980. Sua origem remonta ao final do século XVII, com a descoberta de ouro de aluvião por bandeirantes paulistas, o que impulsionou o desenvolvimento da região e a transformou em um dos principais centros econômicos do Brasil Colônia. Inicialmente conhecida como Vila Rica, a cidade foi elevada à categoria de vila em 1711 e tornou-se capital da Capitania de Minas Gerais em 1720. Em 1823, após a Independência do Brasil, recebeu o título de Imperial Cidade de Ouro Preto.
-
-        A arquitetura de Ouro Preto é um dos seus maiores atrativos, com um conjunto homogêneo de construções barrocas que refletem a riqueza e o esplendor da época do ouro. As igrejas, muitas delas projetadas e adornadas por artistas renomados como Aleijadinho e Mestre Ataíde, são verdadeiras obras de arte, destacando-se pela riqueza de detalhes, adornos e o uso abundante de ouro em seu interior. Exemplos notáveis incluem a Basílica Nossa Senhora do Pilar, com mais de 400 quilos de ouro, e a Igreja de São Francisco de Assis, considerada uma das mais importantes obras coloniais do Brasil.
-
-        Além de sua importância histórica e arquitetônica, Ouro Preto oferece uma rica vida cultural e turística, com diversos museus, teatro, festivais ao ar livre, restaurantes, bares e inúmeras outras atividades que atraem visitantes de todo o mundo interessados em sua história, arte e paisagens montanhosas.
-
-        | ![Igreja](imagens/sobre_ouro_preto_p0_i0.webp) |
+        | ![SIME MINAS GERAIS - BRASIL](imagens/capa_p0_i0.webp) |
         | :--: |
-        | *Igreja* |
+        | *SIME MINAS GERAIS - BRASIL* |
+    subpaginas:
+    - uid: v0gRBOvfwCOHLw
+      titulo: Introdução
+      conteudo:
+        conteudo: |-
+          # OUROBOULDER 20 ANOS
 
-        O OUROBOULDER é realizado dentro do Parque Natural Municipal das Andorinhas (PNMA), e da Área de Proteção Ambiental da Cachoeira das Andorinhas (APA-Andorinhas), refúgio ecológico de grande beleza cênica. Criado em 2005, abrange uma área de mais de 550 hectares, caracterizada por formações rochosas impressionantes e uma rica biodiversidade, marcando a transição entre a Mata Atlântica e o Cerrado.
+          Em 2026, o OUROBOULDER celebra uma marca histórica: 20 anos de existência, consolidando-se como um dos mais tradicionais encontros de escalada em boulder do Brasil. Ao longo de duas décadas, o evento transformou-se em muito mais do que um festival esportivo, tornando-se um espaço de integração, amizade, cultura e valorização das montanhas e paisagens de Ouro Preto.
 
-        | ![Sapo](imagens/sobre_ouro_preto_p1_i0.webp) |
-        | :--: |
-        | *Sapo* |
+          Nascido da paixão pela escalada e do espírito de comunidade que caracteriza os praticantes do esporte, o OUROBOULDER construiu uma trajetória marcada por desafios, superação e momentos inesquecíveis. A cada edição, atletas, iniciantes, famílias e amantes da natureza se reúnem para compartilhar experiências, celebrar conquistas e fortalecer os laços que unem a comunidade da escalada.
 
-        Um dos grandes atrativos do PNMA é a presença de diversas cachoeiras e trilhas bem sinalizadas, que convidam os visitantes à prática do ecoturismo. A nascente do Rio das Velhas, um dos mais importantes de Minas Gerais, encontra-se dentro dos limites do parque, adicionando um valor hídrico e ambiental significativo à região.
+          Realizado em um dos mais importantes patrimônios históricos e culturais do país, o evento combina a beleza singular das formações rochosas da região com a riqueza histórica de Ouro Preto, proporcionando uma experiência única aos participantes. O ambiente descontraído, a convivência ao ar livre, as atividades culturais, as ações de educação ambiental e o incentivo à prática esportiva fazem parte da identidade que tornou o OUROBOULDER uma referência nacional.
 
-        | ![Planta](imagens/sobre_ouro_preto_p1_i1.webp) |
-        | :--: |
-        | *Planta* |
+          A edição comemorativa de 2026 serve para homenagear todos aqueles que ajudaram a construir essa história.
+    - uid: rklvsHWw4vHkHd
+      titulo: Sobre Ouro Preto
+      conteudo:
+        conteudo: |-
+          # Ouro Preto
 
-        Além de sua importância natural, o Parque das Andorinhas também se destaca por seu potencial para o geoturismo, com elementos abióticos que contam a história geológica local. A paisagem de campos rupestres quartzíticos e cursos d'água oferece um cenário único para estudos e apreciação da natureza.
-  - uid: J06LujAbhZbcXN
-    titulo: Parque Municipal das Andorinhas
-    conteudo:
-      conteudo: |-
-        # PARQUE MUNICIPAL DAS ANDORINHAS
+          Ouro Preto é um tesouro histórico e cultural do Brasil, reconhecida como Patrimônio Cultural da Humanidade pela UNESCO em 1980. Sua origem remonta ao final do século XVII, com a descoberta de ouro de aluvião por bandeirantes paulistas, o que impulsionou o desenvolvimento da região e a transformou em um dos principais centros econômicos do Brasil Colônia. Inicialmente conhecida como Vila Rica, a cidade foi elevada à categoria de vila em 1711 e tornou-se capital da Capitania de Minas Gerais em 1720. Em 1823, após a Independência do Brasil, recebeu o título de Imperial Cidade de Ouro Preto.
 
-        | ![mapa unidade de conservação](imagens/mapas_gerais_p0.webp) |
-        | :--: |
-        | *mapa unidade de conservação* |
+          A arquitetura de Ouro Preto é um dos seus maiores atrativos, com um conjunto homogêneo de construções barrocas que refletem a riqueza e o esplendor da época do ouro. As igrejas, muitas delas projetadas e adornadas por artistas renomados como Aleijadinho e Mestre Ataíde, são verdadeiras obras de arte, destacando-se pela riqueza de detalhes, adornos e o uso abundante de ouro em seu interior. Exemplos notáveis incluem a Basílica Nossa Senhora do Pilar, com mais de 400 quilos de ouro, e a Igreja de São Francisco de Assis, considerada uma das mais importantes obras coloniais do Brasil.
 
-        O Parque Municipal Natural das Andorinhas (PNMA), localizado em Ouro Preto, é um refúgio ecológico de grande beleza cênica. Criado em 2005, o parque abrange uma área de mais de 550 hectares, caracterizada por formações rochosas impressionantes e uma rica biodiversidade, marcando a transição entre a Mata Atlântica e o Cerrado.
+          Além de sua importância histórica e arquitetônica, Ouro Preto oferece uma rica vida cultural e turística, com diversos museus, teatro, festivais ao ar livre, restaurantes, bares e inúmeras outras atividades que atraem visitantes de todo o mundo interessados em sua história, arte e paisagens montanhosas.
 
-        Um dos grandes atrativos do PNMA é a presença de diversas cachoeiras e trilhas bem sinalizadas, que convidam os visitantes à prática do ecoturismo. A nascente do Rio das Velhas, um dos mais importantes de Minas Gerais, encontra-se dentro dos limites do parque, adicionando um valor hídrico e ambiental significativo à região.
+          | ![Igreja](imagens/sobre_ouro_preto_p0_i0.webp) |
+          | :--: |
+          | *Igreja* |
 
-        Além de sua importância natural, o Parque das Andorinhas também se destaca por seu potencial para o geoturismo, com elementos abióticos que contam a história geológica local. A paisagem de campos rupestres quartzíticos e cursos d'água oferece um cenário único para estudos e apreciação da natureza.
-  - uid: IGVTaj2bBBeW4C
-    titulo: Geologia e História
-    conteudo:
-      conteudo: |-
-        # A Pedreira do Morro São Sebastião: Geologia, História e Revalorização Social
+          O OUROBOULDER é realizado dentro do Parque Natural Municipal das Andorinhas (PNMA), e da Área de Proteção Ambiental da Cachoeira das Andorinhas (APA-Andorinhas), refúgio ecológico de grande beleza cênica. Criado em 2005, abrange uma área de mais de 550 hectares, caracterizada por formações rochosas impressionantes e uma rica biodiversidade, marcando a transição entre a Mata Atlântica e o Cerrado.
 
-        Por Artur Simões e Gabriel Amora
+          | ![Sapo](imagens/sobre_ouro_preto_p1_i0.webp) |
+          | :--: |
+          | *Sapo* |
 
-        ## A Paisagem Forjada ao longo de Bilhões de Anos
+          Um dos grandes atrativos do PNMA é a presença de diversas cachoeiras e trilhas bem sinalizadas, que convidam os visitantes à prática do ecoturismo. A nascente do Rio das Velhas, um dos mais importantes de Minas Gerais, encontra-se dentro dos limites do parque, adicionando um valor hídrico e ambiental significativo à região.
 
-        Os setores de escalada acessados pelo Morro São Sebastião em Ouro Preto (MG) são localizados na área do Parque Natural Municipal da Andorinhas. É um espaço que reúne um passado geológico complexo, uma história de exploração mineral intensa e uma recente transformação social e ambiental.
+          | ![Planta](imagens/sobre_ouro_preto_p1_i1.webp) |
+          | :--: |
+          | *Planta* |
 
-        As rochas que formam a pedreira do Morro São Sebastião pertencem à Formação Moeda, unidade geológica registrada no Quadrilátero Ferrífero. Há aproximadamente 2,5 bilhões de anos, a crosta terrestre dessa região foi alongada e fragmentada por grandes falhas, formando depressões chamadas bacias rifte.
+          Além de sua importância natural, o Parque das Andorinhas também se destaca por seu potencial para o geoturismo, com elementos abióticos que contam a história geológica local. A paisagem de campos rupestres quartzíticos e cursos d'água oferece um cenário único para estudos e apreciação da natureza.
+    - uid: J06LujAbhZbcXN
+      titulo: Parque Municipal das Andorinhas
+      conteudo:
+        conteudo: |-
+          # PARQUE MUNICIPAL DAS ANDORINHAS
 
-        Ao longo de milhões de anos, essas bacias foram preenchidas por sedimentos trazidos por rios e leques aluviais. Esses sedimentos, inicialmente arenosos, passaram por processos de compactação, acumulando um volume significativo de material ao ponto de atingir condições de temperatura e pressão que favoreceram a cimentação e recristalização mineral, etapas da litificação: nome dado ao conjunto de processos que permitem a “transformação” de sedimentos em rochas sedimentares.
+          | ![mapa unidade de conservação](imagens/mapas_gerais_p0.webp) |
+          | :--: |
+          | *mapa unidade de conservação* |
 
-        Esses processos deram origem a uma série de rochas sedimentares, dentre elas, arenitos que posteriormente passaram por processos de metamorfismo que resultaram nos quartzitos que observamos hoje.
+          O Parque Municipal Natural das Andorinhas (PNMA), localizado em Ouro Preto, é um refúgio ecológico de grande beleza cênica. Criado em 2005, o parque abrange uma área de mais de 550 hectares, caracterizada por formações rochosas impressionantes e uma rica biodiversidade, marcando a transição entre a Mata Atlântica e o Cerrado.
 
-        Dois eventos tectônicos são descritos na literatura como os principais processos responsáveis pelo metamorfismo observado na região do QF: A Orogênese Transamazônica, que ocorreu entre 2,2 e 2,0 bilhões de anos (Renger & Chemale Jr., 1989; Noce et al., 2007), e a Orogênese Brasiliana, ocorrida entre 650 e 500 milhões de anos (Alkmim & Marshak, 1998; Noce et al., 2007).
+          Um dos grandes atrativos do PNMA é a presença de diversas cachoeiras e trilhas bem sinalizadas, que convidam os visitantes à prática do ecoturismo. A nascente do Rio das Velhas, um dos mais importantes de Minas Gerais, encontra-se dentro dos limites do parque, adicionando um valor hídrico e ambiental significativo à região.
 
-        Os processos metamórficos deformam as rochas, conferindo-lhes planos naturais denominados foliações. Essas estruturas são responsáveis pela inclinação dos blocos que observamos, por exemplo, na área da Pedreira – os famosos “tetos ouropretanos” representados na logo do evento.
+          Além de sua importância natural, o Parque das Andorinhas também se destaca por seu potencial para o geoturismo, com elementos abióticos que contam a história geológica local. A paisagem de campos rupestres quartzíticos e cursos d'água oferece um cenário único para estudos e apreciação da natureza.
+    - uid: IGVTaj2bBBeW4C
+      titulo: Geologia e História
+      conteudo:
+        conteudo: |-
+          # A Pedreira do Morro São Sebastião: Geologia, História e Revalorização Social
 
-        Pela mesma razão é comum que os blocos, em sua grande maioria compostos por afloramentos naturais, apresentem agarras em posições similares uma vez que essas mesmas foliações são também planos naturais por onde normalmente as agarras são formadas. Também por isso o quartzito da região se destaca pela formação de placas, muito valorizadas como revestimento ornamental e amplamente exploradas pela mineração local na segunda metade do século XX.
+          Por Artur Simões e Gabriel Amora
 
-        ## A Exploração Mineral e Seus Impactos
+          ## A Paisagem Forjada ao longo de Bilhões de Anos
 
-        Durante muitos anos, o quartzito do Morro São Sebastião foi amplamente explorado como rocha ornamental, sendo utilizado na construção civil, especialmente para revestimentos e calçamentos. A extração mineral foi uma importante fonte de renda para as comunidades locais, mas também trouxe consequências ambientais. O desmatamento, a degradação do solo e o assoreamento do Rio das Velhas, um dos principais rios da região, foram alguns dos impactos diretos causados pela mineração desordenada.
+          Os setores de escalada acessados pelo Morro São Sebastião em Ouro Preto (MG) são localizados na área do Parque Natural Municipal da Andorinhas. É um espaço que reúne um passado geológico complexo, uma história de exploração mineral intensa e uma recente transformação social e ambiental.
 
-        Com a criação da Área de Proteção Ambiental (APA) Cachoeira das Andorinhas, a extração mineral foi progressivamente restringida, o que gerou tensões sociais. Muitas famílias que dependiam da atividade se viram obrigadas a buscar novas formas de sustento, e surgiram movimentos comunitários reivindicando alternativas econômicas viáveis.
+          As rochas que formam a pedreira do Morro São Sebastião pertencem à Formação Moeda, unidade geológica registrada no Quadrilátero Ferrífero. Há aproximadamente 2,5 bilhões de anos, a crosta terrestre dessa região foi alongada e fragmentada por grandes falhas, formando depressões chamadas bacias rifte.
 
-        ## A Ressignificação da Pedreira: Esporte e Sustentabilidade
+          Ao longo de milhões de anos, essas bacias foram preenchidas por sedimentos trazidos por rios e leques aluviais. Esses sedimentos, inicialmente arenosos, passaram por processos de compactação, acumulando um volume significativo de material ao ponto de atingir condições de temperatura e pressão que favoreceram a cimentação e recristalização mineral, etapas da litificação: nome dado ao conjunto de processos que permitem a “transformação” de sedimentos em rochas sedimentares.
 
-        Após o encerramento das atividades mineradoras, a antiga pedreira foi gradualmente transformada em um espaço de convivência e prática esportiva. A partir de meados dos anos 2000, o local se tornou um dos principais pontos de escalada no estilo boulder da região e do Brasil, atraindo escaladores de todo o mundo, especialmente devido à proximidade com Belo Horizonte e à facilidade de acesso.
+          Esses processos deram origem a uma série de rochas sedimentares, dentre elas, arenitos que posteriormente passaram por processos de metamorfismo que resultaram nos quartzitos que observamos hoje.
 
-        A escalada no Morro São Sebastião representa um exemplo de uso sustentável de áreas degradadas, promovendo a valorização ambiental e social do espaço. A atividade contribui para o turismo local, incentiva a conservação e aproxima as pessoas da natureza, despertando o interesse pela geologia e pela proteção ambiental. Ressalta-se, no entanto, a importância dessa prática continuar sendo realizada com responsabilidade, respeitando os princípios do mínimo impacto e contribuindo para a preservação da vegetação e fauna locais.
+          Dois eventos tectônicos são descritos na literatura como os principais processos responsáveis pelo metamorfismo observado na região do QF: A Orogênese Transamazônica, que ocorreu entre 2,2 e 2,0 bilhões de anos (Renger & Chemale Jr., 1989; Noce et al., 2007), e a Orogênese Brasiliana, ocorrida entre 650 e 500 milhões de anos (Alkmim & Marshak, 1998; Noce et al., 2007).
 
-        ## Um Espaço de Memória e Convivência
+          Os processos metamórficos deformam as rochas, conferindo-lhes planos naturais denominados foliações. Essas estruturas são responsáveis pela inclinação dos blocos que observamos, por exemplo, na área da Pedreira – os famosos “tetos ouropretanos” representados na logo do evento.
 
-        A história do Morro São Sebastião é marcada por transformações profundas. De uma área formada por processos geológicos de bilhões de anos, a um espaço de intensa exploração mineral, o local passou por um ciclo de degradação e hoje se destaca como um exemplo de reaproveitamento positivo. A escalada trouxe uma nova identidade para a antiga pedreira, integrando o esporte, a educação ambiental e o lazer de forma harmônica com a natureza.
+          Pela mesma razão é comum que os blocos, em sua grande maioria compostos por afloramentos naturais, apresentem agarras em posições similares uma vez que essas mesmas foliações são também planos naturais por onde normalmente as agarras são formadas. Também por isso o quartzito da região se destaca pela formação de placas, muito valorizadas como revestimento ornamental e amplamente exploradas pela mineração local na segunda metade do século XX.
 
-        Os autores são geólogos formados pela Universidade Federal de Ouro Preto (UFOP). Ambos tiveram a pedreira como uma segunda casa em Ouro Preto, espaço que proporcionou encontros, experiências e memórias clássicas!
+          ## A Exploração Mineral e Seus Impactos
 
-        **Viva a escalada ouropretana!**
+          Durante muitos anos, o quartzito do Morro São Sebastião foi amplamente explorado como rocha ornamental, sendo utilizado na construção civil, especialmente para revestimentos e calçamentos. A extração mineral foi uma importante fonte de renda para as comunidades locais, mas também trouxe consequências ambientais. O desmatamento, a degradação do solo e o assoreamento do Rio das Velhas, um dos principais rios da região, foram alguns dos impactos diretos causados pela mineração desordenada.
+
+          Com a criação da Área de Proteção Ambiental (APA) Cachoeira das Andorinhas, a extração mineral foi progressivamente restringida, o que gerou tensões sociais. Muitas famílias que dependiam da atividade se viram obrigadas a buscar novas formas de sustento, e surgiram movimentos comunitários reivindicando alternativas econômicas viáveis.
+
+          ## A Ressignificação da Pedreira: Esporte e Sustentabilidade
+
+          Após o encerramento das atividades mineradoras, a antiga pedreira foi gradualmente transformada em um espaço de convivência e prática esportiva. A partir de meados dos anos 2000, o local se tornou um dos principais pontos de escalada no estilo boulder da região e do Brasil, atraindo escaladores de todo o mundo, especialmente devido à proximidade com Belo Horizonte e à facilidade de acesso.
+
+          A escalada no Morro São Sebastião representa um exemplo de uso sustentável de áreas degradadas, promovendo a valorização ambiental e social do espaço. A atividade contribui para o turismo local, incentiva a conservação e aproxima as pessoas da natureza, despertando o interesse pela geologia e pela proteção ambiental. Ressalta-se, no entanto, a importância dessa prática continuar sendo realizada com responsabilidade, respeitando os princípios do mínimo impacto e contribuindo para a preservação da vegetação e fauna locais.
+
+          ## Um Espaço de Memória e Convivência
+
+          A história do Morro São Sebastião é marcada por transformações profundas. De uma área formada por processos geológicos de bilhões de anos, a um espaço de intensa exploração mineral, o local passou por um ciclo de degradação e hoje se destaca como um exemplo de reaproveitamento positivo. A escalada trouxe uma nova identidade para a antiga pedreira, integrando o esporte, a educação ambiental e o lazer de forma harmônica com a natureza.
+
+          Os autores são geólogos formados pela Universidade Federal de Ouro Preto (UFOP). Ambos tiveram a pedreira como uma segunda casa em Ouro Preto, espaço que proporcionou encontros, experiências e memórias clássicas!
+
+          **Viva a escalada ouropretana!**
   comunidade:
-  - uid: nLdWlOHmCpCaS2
-    titulo: Apoio
-    conteudo:
-      conteudo: |-
-        # APOIO
+    subpaginas:
+    - uid: nLdWlOHmCpCaS2
+      titulo: Apoio
+      conteudo:
+        conteudo: |-
+          # APOIO
 
-        | ![Logos de apoiadores](imagens/apoio_p0_i0.webp) |
-        | :--: |
-        | *Logos de apoiadores* |
-  - uid: q2lbnCpN6AFs1e
-    titulo: Agradecimentos
-    conteudo:
-      conteudo: "# AGRADECIMENTOS\n\nDuas décadas de história.\n\nMilhares de movimentos,
-        incontáveis tentativas, amizades construídas sobre a rocha e um legado escrito
-        coletivamente por pessoas apaixonadas pela escalada.\n\nAo longo desses 20
-        anos, o OUROBOULDER acompanhou o crescimento da escalada no Brasil, fortaleceu
-        os laços entre diferentes gerações e reafirmou o compromisso da comunidade
-        com a conservação das áreas naturais que tornam essa experiência possível,
-        consolidando-se como um espaço de convivência, aprendizado, celebração e respeito
-        à natureza.\n\nEsta edição comemorativa presta homenagem a todos aqueles que
-        fizeram parte dessa caminhada: aos pioneiros que enxergaram potencial onde
-        muitos viam apenas pedras; aos conquistadores de novas linhas; aos voluntários
-        que dedicaram seu tempo e sua energia para manter vivo o evento; aos gestores
-        das áreas que tornaram possível a prática responsável da escalada; aos patrocinadores
-        e apoiadores; e a cada participante que, em algum momento destas duas décadas,
-        contribuiu para fortalecer a comunidade da escalada em Ouro Preto.\n\nRegistramos
-        também nosso agradecimento especial às pessoas que contribuíram diretamente
-        para a elaboração deste croqui e para a realização desta edição comemorativa,
-        dando continuidade ao trabalho coletivo que tornou possível preservar, organizar
-        e compartilhar este patrimônio da escalada.\n\nQue este croqui seja mais do
-        que um guia de blocos: que seja um registro vivo da memória construída por
-        centenas de mãos e uma homenagem àqueles que fizeram do OUROBOULDER uma referência
-        para a escalada brasileira. Que ele inspire as próximas gerações a continuar
-        escrevendo essa história.\n\nObrigado por fazer parte destes 20 anos. Que
-        venham os próximos 20.\n\nDiretoria da SIME  \nGestão 2026-27"
-  - uid: YHUNjCcXQFDInl
-    titulo: A Artista e a Arte
-    conteudo:
-      conteudo: |-
-        # A Artista e A Arte
+          | ![Logos de apoiadores](imagens/apoio_p0_i0.webp) |
+          | :--: |
+          | *Logos de apoiadores* |
+    - uid: q2lbnCpN6AFs1e
+      titulo: Agradecimentos
+      conteudo:
+        conteudo: "# AGRADECIMENTOS\n\nDuas décadas de história.\n\nMilhares de movimentos,
+          incontáveis tentativas, amizades construídas sobre a rocha e um legado escrito
+          coletivamente por pessoas apaixonadas pela escalada.\n\nAo longo desses
+          20 anos, o OUROBOULDER acompanhou o crescimento da escalada no Brasil, fortaleceu
+          os laços entre diferentes gerações e reafirmou o compromisso da comunidade
+          com a conservação das áreas naturais que tornam essa experiência possível,
+          consolidando-se como um espaço de convivência, aprendizado, celebração e
+          respeito à natureza.\n\nEsta edição comemorativa presta homenagem a todos
+          aqueles que fizeram parte dessa caminhada: aos pioneiros que enxergaram
+          potencial onde muitos viam apenas pedras; aos conquistadores de novas linhas;
+          aos voluntários que dedicaram seu tempo e sua energia para manter vivo o
+          evento; aos gestores das áreas que tornaram possível a prática responsável
+          da escalada; aos patrocinadores e apoiadores; e a cada participante que,
+          em algum momento destas duas décadas, contribuiu para fortalecer a comunidade
+          da escalada em Ouro Preto.\n\nRegistramos também nosso agradecimento especial
+          às pessoas que contribuíram diretamente para a elaboração deste croqui e
+          para a realização desta edição comemorativa, dando continuidade ao trabalho
+          coletivo que tornou possível preservar, organizar e compartilhar este patrimônio
+          da escalada.\n\nQue este croqui seja mais do que um guia de blocos: que
+          seja um registro vivo da memória construída por centenas de mãos e uma homenagem
+          àqueles que fizeram do OUROBOULDER uma referência para a escalada brasileira.
+          Que ele inspire as próximas gerações a continuar escrevendo essa história.\n\nObrigado
+          por fazer parte destes 20 anos. Que venham os próximos 20.\n\nDiretoria
+          da SIME  \nGestão 2026-27"
+    - uid: YHUNjCcXQFDInl
+      titulo: A Artista e a Arte
+      conteudo:
+        conteudo: |-
+          # A Artista e A Arte
 
-        | ![Pâm Bergamini](imagens/a_artista_e_a_arte_p0_i0.webp) |
-        | :--: |
-        | *Pâm Bergamini* |
+          | ![Pâm Bergamini](imagens/a_artista_e_a_arte_p0_i0.webp) |
+          | :--: |
+          | *Pâm Bergamini* |
 
-        Pâm Bergamini (1997, João Monlevade, MG) é multiartista independente e pesquisadora em arte. Residente em Ouro Preto, MG, desenvolve uma produção atravessada pelo corpo, pela memória, pela natureza e pelos processos artesanais, utilizando tintas naturais extraídas da terra como parte de sua pesquisa poética e visual.
+          Pâm Bergamini (1997, João Monlevade, MG) é multiartista independente e pesquisadora em arte. Residente em Ouro Preto, MG, desenvolve uma produção atravessada pelo corpo, pela memória, pela natureza e pelos processos artesanais, utilizando tintas naturais extraídas da terra como parte de sua pesquisa poética e visual.
 
-        | ![Arte Ouro Boulder 20 Anos](imagens/a_artista_e_a_arte_p0_i1.webp) |
-        | :--: |
-        | *Arte Ouro Boulder 20 Anos* |
+          | ![Arte Ouro Boulder 20 Anos](imagens/a_artista_e_a_arte_p0_i1.webp) |
+          | :--: |
+          | *Arte Ouro Boulder 20 Anos* |
 
-        Transita entre pintura, murais, fotografia, xilogravura, design e tatuagem, desenvolvendo projetos que unem arte, identidade visual e território. É autora da arte comemorativa dos 20 anos do evento Ouro Boulder, aplicada também na camisa oficial, com uma paleta inspirada em sua pesquisa com tintas de terra e na paisagem do Parque das Andorinhas. Moradora do bairro São Sebastião, onde o evento acontece, estabelece em seu trabalho uma relação direta entre criação, pertencimento e memória local.
-  - uid: YSUOSbUzASExPt
-    titulo: Créditos
-    conteudo:
-      conteudo: |-
-        # CRÉDITOS
+          Transita entre pintura, murais, fotografia, xilogravura, design e tatuagem, desenvolvendo projetos que unem arte, identidade visual e território. É autora da arte comemorativa dos 20 anos do evento Ouro Boulder, aplicada também na camisa oficial, com uma paleta inspirada em sua pesquisa com tintas de terra e na paisagem do Parque das Andorinhas. Moradora do bairro São Sebastião, onde o evento acontece, estabelece em seu trabalho uma relação direta entre criação, pertencimento e memória local.
+    - uid: YSUOSbUzASExPt
+      titulo: Créditos
+      conteudo:
+        conteudo: |-
+          # CRÉDITOS
 
-        **Arte Especial 20 Anos:**
-        Pâmela Bergamini (@pambergaminii)
+          **Arte Especial 20 Anos:**
+          Pâmela Bergamini (@pambergaminii)
 
-        **Fotografia documental:**
-        Inaê Magalhães
-        Lincoln Turati
-        Mariane Miranda
-        Nathan Monge
+          **Fotografia documental:**
+          Inaê Magalhães
+          Lincoln Turati
+          Mariane Miranda
+          Nathan Monge
 
-        **Fotografia esportiva:**
-        Gustavo Broglio (@gustavobroglio)
-        Gabriel Trindade (@gabriel.st.jpg)
+          **Fotografia esportiva:**
+          Gustavo Broglio (@gustavobroglio)
+          Gabriel Trindade (@gabriel.st.jpg)
 
-        **Arte Gráfica:**
-        Gustavo Broglio
-        Lincoln Turati
+          **Arte Gráfica:**
+          Gustavo Broglio
+          Lincoln Turati
 
-        **Revisão:**
-        Artur Simões
-        Rodrigo Figueiredo
-        Renato Utsch
-        Maria Luiza Machado Roman
+          **Revisão:**
+          Artur Simões
+          Rodrigo Figueiredo
+          Renato Utsch
+          Maria Luiza Machado Roman
 
-        **Textos:**
-        Artur Simões
-        Gabriel Amora
-        Lincoln Turati
+          **Textos:**
+          Artur Simões
+          Gabriel Amora
+          Lincoln Turati
 
-        **Mapas:**
-        Ana Carla Favero
-        Lucas Dorini
-  - uid: 65NMfBDwSfnQPI
-    titulo: Telefones Úteis
-    conteudo:
-      conteudo: |-
-        # TELEFONES ÚTEIS
+          **Mapas:**
+          Ana Carla Favero
+          Lucas Dorini
+    - uid: 65NMfBDwSfnQPI
+      titulo: Telefones Úteis
+      conteudo:
+        conteudo: |-
+          # TELEFONES ÚTEIS
 
-        *   **POLÍCIA MILITAR:** 190
-        *   **SAMU:** 192
-        *   **BOMBEIROS:** 193
+          *   **POLÍCIA MILITAR:** 190
+          *   **SAMU:** 192
+          *   **BOMBEIROS:** 193
 
-        ## ATENDIMENTO MÉDICO
+          ## ATENDIMENTO MÉDICO
 
-        *   **Unidade de Pronto Atendimento (UPA) - 24 horas**
-            Av. Américo Renê Gianetti, 555 - Saramenha, Ouro Preto - MG
-        *   **Hospital Santa Casa Misericórdia - 24 horas**
-            Rua José Moringa, 620 - Bauxita, Ouro Preto - MG
-  - uid: 0YtXO4ialEj82m
-    titulo: Contatos
-    conteudo:
-      conteudo: |-
-        # CONTATOS
+          *   **Unidade de Pronto Atendimento (UPA) - 24 horas**
+              Av. Américo Renê Gianetti, 555 - Saramenha, Ouro Preto - MG
+          *   **Hospital Santa Casa Misericórdia - 24 horas**
+              Rua José Moringa, 620 - Bauxita, Ouro Preto - MG
+    - uid: 0YtXO4ialEj82m
+      titulo: Contatos
+      conteudo:
+        conteudo: |-
+          # CONTATOS
 
-        | ![Logo SIME](imagens/contatos_p0_i0.webp) |
-        | :--: |
-        | *Logo SIME* |
+          | ![Logo SIME](imagens/contatos_p0_i0.webp) |
+          | :--: |
+          | *Logo SIME* |
 
-        - **Instagram:** [@sime.mg](https://www.instagram.com/sime.mg/)
-        - **Email:** simeouropreto@gmail.com
+          - **Instagram:** [@sime.mg](https://www.instagram.com/sime.mg/)
+          - **Email:** simeouropreto@gmail.com
 
-        - **Instagram:** [@ouroboulder](https://www.instagram.com/ouroboulder/)
-        - **Email:** sime.ouroboulder@gmail.com
+          - **Instagram:** [@ouroboulder](https://www.instagram.com/ouroboulder/)
+          - **Email:** sime.ouroboulder@gmail.com
 mapas_gerais:
   conteudo:
     mapas:
@@ -12937,7 +12938,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 33
     versao: 3
-ultima_migracao: 8
+ultima_migracao: 9
 precomputados:
   total_escaladas: 302
   total_setores: 43
@@ -13176,8 +13177,7 @@ botoes:
         | ![SIME MINAS GERAIS - BRASIL](imagens/capa_p0_i0.webp) |
         | :--: |
         | *SIME MINAS GERAIS - BRASIL* |
-- texto: Regras e Boa Convivência
-  uid: PP4tm5IVd53toE
+- texto: Regras
   destino:
     secao_textual:
       conteudo: |-

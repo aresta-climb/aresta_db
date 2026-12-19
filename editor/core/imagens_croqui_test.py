@@ -135,7 +135,7 @@ class TestImagensCroqui:
 
     def test_extrair_caminhos_imagens_em_markdown_de_paginas_e_descricoes(self):
         croqui = croqui_pb2.Croqui()
-        croqui.paginas.capa.conteudo = (
+        croqui.paginas.explorar.conteudo.conteudo = (
             "Veja a entrada ![Entrada](imagens/entrada_setor.webp) e "
             'também ![Croqui](./imagens/croqui_antigo.webp "Legenda") '
             "além de ![Ext](https://example.com/foto.png)."
@@ -153,7 +153,9 @@ class TestImagensCroqui:
 
     def test_imagem_esta_referenciada_no_croqui_considera_mapas_e_markdown(self):
         croqui = croqui_pb2.Croqui()
-        croqui.paginas.capa.conteudo = "Referência em markdown: ![Foto](imagens/foto_md.webp)"
+        croqui.paginas.explorar.conteudo.conteudo = (
+            "Referência em markdown: ![Foto](imagens/foto_md.webp)"
+        )
         croqui.mapas_gerais.conteudo.mapas.add(caminho_imagem_mapa="imagens/mapa_a.webp")
 
         assert imagem_esta_referenciada_no_croqui(croqui, "imagens/foto_md.webp") is True
@@ -169,7 +171,9 @@ class TestImagensCroqui:
         setor = sg.setor.conteudo
         setor.mapas.add(caminho_imagem_mapa="imagens/mapa_disco.webp")
         setor.mapas.add(caminho_imagem_mapa="imagens/mapa_tambem_no_md.webp")
-        croqui.paginas.capa.conteudo = "Usado também aqui: ![Mapa](imagens/mapa_tambem_no_md.webp)"
+        croqui.paginas.explorar.conteudo.conteudo = (
+            "Usado também aqui: ![Mapa](imagens/mapa_tambem_no_md.webp)"
+        )
 
         banco_disco = {
             "imagens/mapa_disco.webp": b"bytes_do_disco",
