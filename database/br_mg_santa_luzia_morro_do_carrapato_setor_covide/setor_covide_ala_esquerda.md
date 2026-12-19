@@ -103,7 +103,7 @@ escaladas:
 - uid: 907rN8s2gDHlN6
   via_esportiva:
     nome: Coronavaco
-    dificuldade: BR_4
+    dificuldade: BR_3SUP_BARRA_4
     extensao: 8
     quantidade_protecoes_intermediarias: 1
     quantidade_protecoes_parada: 2
@@ -306,7 +306,7 @@ escaladas:
 
 | Nº | Nome da via | P1 |
 |---|---|---|
-| 4 | Coronavaco | IV (1+2) |
+| 4 | Coronavaco | IIIsup/IV (1+2) |
 | 5 | Exclusão social | V (3+2) |
 | 6 | Expunick | Vsup (5+2) |
 | 7 | Y de Covide | VIsup (5+2) |
