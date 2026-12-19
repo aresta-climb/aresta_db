@@ -15,6 +15,7 @@ from PySide6.QtCore import (
     QMimeData,
     QModelIndex,
     QObject,
+    QPersistentModelIndex,
     QPoint,
     Qt,
     QTimer,
@@ -2778,7 +2779,9 @@ class WidgetFormularioPadrao(QStackedWidget):
         self.card_containers[(_get_id(msg), field.name)] = (lbl_contador, msg, field)
 
         # Determina o rótulo amigável do botão de adição
-        if hasattr(field, "message_type") and field.message_type:
+        if field.name == "subpaginas" and msg.DESCRIPTOR.name == "SecaoPaginas":
+            label_tipo = "Subpágina"
+        elif hasattr(field, "message_type") and field.message_type:
             nome_tipo = field.message_type.name
             if nome_tipo.startswith("Arquivo") and len(nome_tipo) > 7:
                 nome_tipo = nome_tipo[7:]
@@ -3553,6 +3556,45 @@ class ArvoreDadosTreeView(QTreeView):
         self.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
         self.setDefaultDropAction(Qt.DropAction.MoveAction)
 
+    def selectionCommand(
+        self, index: QModelIndex | QPersistentModelIndex, event: Any = None
+    ) -> QItemSelectionModel.SelectionFlag:
+        """Impede que expandos puros e nós virtuais '+ Adicionar' alterem ou limpem a seleção ativa."""
+        if index.isValid():
+            node = index.internalPointer()
+            if node is not None and (node.is_expando or node.eh_no_adicao):
+                return QItemSelectionModel.SelectionFlag.NoUpdate
+        return super().selectionCommand(index, event)
+
+    def mousePressEvent(self, event: Any) -> None:
+        """Intercepta cliques em expandos puros e '+ Adicionar' para nunca limpar o formulário ativo."""
+        pos = event.position().toPoint() if hasattr(event, "position") else event.pos()
+        index = self.indexAt(pos)
+        if index.isValid():
+            node = index.internalPointer()
+            if node is not None and (node.is_expando or node.eh_no_adicao):
+                if event.button() == Qt.MouseButton.LeftButton:
+                    if node.is_expando:
+                        self.setExpanded(index, not self.isExpanded(index))
+                    else:
+                        self.widget_editor._executar_adicionar_item(index)
+                event.accept()
+                return
+        super().mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event: Any) -> None:
+        """Mantém seleção e formulário intactos ao dar duplo clique em expandos puros ou '+ Adicionar'."""
+        pos = event.position().toPoint() if hasattr(event, "position") else event.pos()
+        index = self.indexAt(pos)
+        if index.isValid():
+            node = index.internalPointer()
+            if node is not None and (node.is_expando or node.eh_no_adicao):
+                if event.button() == Qt.MouseButton.LeftButton and node.is_expando:
+                    self.setExpanded(index, not self.isExpanded(index))
+                event.accept()
+                return
+        super().mouseDoubleClickEvent(event)
+
     def startDrag(self, supportedActions: Qt.DropAction) -> None:
         indexes = self.selectedIndexes()
         self._idx_arrastado = indexes[0] if indexes else self.currentIndex()
@@ -4320,7 +4362,7 @@ class WidgetEditorDados(QWidget):
         if node.message is not None and not node.eh_no_adicao:
             node._populate_children()
             if getattr(node, "campo_repeated_direto", None) is not None:
-                label_adicao = "Página"
+                label_adicao = "Subpágina"
                 for sub in node.children:
                     if sub.eh_no_adicao:
                         label_adicao = sub.name.lstrip("+ ").removeprefix("Adicionar ").strip()

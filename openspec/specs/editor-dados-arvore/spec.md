@@ -28,7 +28,7 @@ A árvore de dados SHALL exibir mensagens `SEPARADO` e `ONEOF`, ocultar mensagen
 
 #### Scenario: Menu de Contexto - Adição em Nó Estrutural Pai
 - **WHEN** o usuário clica com o botão direito sobre um nó de mensagem estrutural pai (ex: `Grupo`, `Setor`, `Croqui`, `SecaoPaginas`)
-- **THEN** o sistema SHALL exibir opções de menu para adicionar diretamente cada um dos seus sub-elementos elegíveis (ex: "Adicionar Setor ou Grupo...", "Adicionar Escalada...", "Adicionar Página...").
+- **THEN** o sistema SHALL exibir opções de menu para adicionar diretamente cada um dos seus sub-elementos elegíveis (ex: "Adicionar Setor ou Grupo...", "Adicionar Escalada...", "Adicionar Subpágina...").
 
 #### Scenario: Menu de Contexto - Remoção e Reordenação
 - **WHEN** o usuário clica com o botão direito sobre um item pertencente a um campo repetido na árvore
@@ -49,11 +49,11 @@ A árvore de dados SHALL exibir mensagens `SEPARADO` e `ONEOF`, ocultar mensagen
 #### Scenario: Promoção transparente de Regras, Explorar e Comunidade diretamente sob Croqui
 - **WHEN** a página de Editor de Dados é aberta para qualquer croqui (mesmo sem `paginas` preenchido)
 - **THEN** o sistema SHALL renderizar `Regras`, `Explorar` e `Comunidade` diretamente como filhos de `Croqui` antes de `Setores ou grupos`, sem exibir nó `"Páginas do Croqui"` na árvore nem no formulário de `Croqui`
-- **AND** sob cada seção `SecaoPaginas`, suas `subpaginas` aparecem diretamente como filhos seguidas por `+ Adicionar Página`, sem nó intermediário `"Subpáginas"`.
+- **AND** sob cada seção `SecaoPaginas`, suas `subpaginas` aparecem diretamente como filhos seguidas por `+ Adicionar Subpágina`, sem nó intermediário `"Subpáginas"`.
 
 #### Scenario: Edição do conteúdo base da seção ao selecionar Regras, Explorar ou Comunidade
 - **WHEN** o usuário seleciona `Regras`, `Explorar` ou `Comunidade` na árvore de dados
-- **THEN** o painel à direita SHALL exibir uma nota explicativa contextual daquela seção no aplicativo, o editor Markdown de `Conteúdo da Seção` e o cartão `Subpáginas` com o botão `+ Adicionar Página`
+- **THEN** o painel à direita SHALL exibir uma nota explicativa contextual daquela seção no aplicativo, o editor Markdown de `Conteúdo da Seção` e o cartão `Subpáginas` com o botão `+ Adicionar Subpágina`
 - **AND** editar o conteúdo base ou adicionar uma subpágina em um croqui ainda sem `paginas` definido grava atomicamente via histórico de Undo/Redo sem erro de mensagem órfã.
 
 ### Requirement: Transparência de Wrappers de Arquivo
@@ -169,7 +169,7 @@ A árvore de dados SHALL diferenciar visualmente (ícone `QtAwesome` em `Decorat
 - **THEN** cada categoria fornece `DecorationRole` (`QIcon` não nulo), `ForegroundRole` distinto para expando puro (`#57606a`) e ação virtual (`#2b579a`), e `FontRole` itálico apenas para `+ Adicionar ...`.
 
 ### Requirement: Migração de Páginas entre Seções por Arrastar e Soltar
-O sistema SHALL permitir arrastar e soltar uma `PaginaTexto` para reordenar na mesma `SecaoPaginas` ou mover entre `Regras`, `Explorar` e `Comunidade` (soltando sobre `SecaoPaginas`, entre `PaginaTexto` ou antes de `+ Adicionar Página`), executando atomicamente via `CmdMacro` (Undo/Redo), preservando `uid` e metadados `.md`, expandindo o destino e selecionando a página movida.
+O sistema SHALL permitir arrastar e soltar uma `PaginaTexto` para reordenar na mesma `SecaoPaginas` ou mover entre `Regras`, `Explorar` e `Comunidade` (soltando sobre `SecaoPaginas`, entre `PaginaTexto` ou antes de `+ Adicionar Subpágina`), executando atomicamente via `CmdMacro` (Undo/Redo), preservando `uid` e metadados `.md`, expandindo o destino e selecionando a página movida.
 
 #### Scenario: Mover PaginaTexto de Explorar para Comunidade soltando sobre o nó Comunidade
 - **WHEN** o usuário arrasta uma `PaginaTexto` de `Explorar` e a solta diretamente sobre o nó `Comunidade`

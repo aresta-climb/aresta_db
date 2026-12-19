@@ -20,6 +20,7 @@ def test_dialogo_criar_botao_inicializacao(qapp):
     dialogo = DialogoCriarBotao()
     dialogo.show()
 
+    assert dialogo.windowTitle() == "Nova Subpágina"
     assert dialogo.edit_texto.text() == ""
     assert dialogo.edit_arquivo.text() == ""
     assert dialogo.btn_criar.isEnabled() is False
@@ -109,7 +110,7 @@ def test_dialogo_criar_botao_texto_vazio_e_caracteres_especiais(qapp):
     assert dialogo.btn_criar.isEnabled() is False
 
     dialogo.edit_texto.setText("!!!")
-    assert dialogo.edit_arquivo.text() == "botao.md"
+    assert dialogo.edit_arquivo.text() == "subpagina.md"
 
 
 def test_dialogo_criar_botao_valida_nome_arquivo_contra_vazio_invalidos_e_limite_100(qapp):

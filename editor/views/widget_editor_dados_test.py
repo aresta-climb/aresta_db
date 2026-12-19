@@ -2294,7 +2294,7 @@ def test_menu_contexto_no_estrutural_adicao_filhos(qapp):
     )
     assert menu_regras is not None
     acoes_regras = [a.text() for a in menu_regras.actions()]
-    assert any("Página" in a for a in acoes_regras)
+    assert any("Subpágina" in a for a in acoes_regras)
 
 
 def test_cartoes_subelementos_no_formulario(qapp):
@@ -2496,7 +2496,7 @@ def test_cartao_adicao_croqui(qapp, monkeypatch):
     form.load_node(node_explorar)
     qapp.processEvents()
 
-    btns_pagina = [b for b in form.findChildren(QPushButton) if "Adicionar Página" in b.text()]
+    btns_pagina = [b for b in form.findChildren(QPushButton) if "Adicionar Subpágina" in b.text()]
     assert len(btns_pagina) == 1
 
     monkeypatch.setattr(
@@ -6256,44 +6256,92 @@ def test_remover_ultima_escalada_selecionada_descarta_cache_orfao_e_exibe_empty_
     assert widget.form_padrao.currentWidget() is widget.form_padrao.empty_widget
 
 
-def test_clique_em_expando_puro_alterna_expansao_sem_limpar_formulario_ativo(qapp):
+def test_clique_em_expando_puro_alterna_expansao_sem_limpar_formulario_ativo(qtbot, monkeypatch):
     """
-    Dado o nó raiz Croqui selecionado com formulário ativo no painel direito,
-    quando o usuário clica em um expando puro ('Setores ou grupos'),
-    então a árvore apenas alterna expandir/recolher e mantém o formulário do Croqui intacto.
+    Dado o nó raiz Croqui (ou Grupo/Setor) selecionado com formulário ativo no painel direito,
+    quando o usuário clica com o mouse (esquerdo, direito ou duplo), navega por seta sobre
+    expandos puros ('Setores ou grupos', 'Setores', 'Escaladas') ou cancela '+ Adicionar Subpágina',
+    então a seleção e o formulário aberto permanecem intactos e o expando apenas alterna expandir/recolher.
     """
+    from PySide6.QtCore import Qt
+
+    from editor.views.dialogos.dialogo_criar_botao import DialogoCriarBotao
     from editor.views.widget_editor_dados import _get_id
 
     croqui = Croqui(nome="Croqui Expando")
-    croqui.setores_ou_grupos.add().setor.conteudo.nome = "Setor Alfa"
+    grupo = croqui.setores_ou_grupos.add().grupo.conteudo
+    grupo.nome = "Grupo Alfa"
+    setor = grupo.setores.add().conteudo
+    setor.nome = "Setor Alfa"
+    esc = setor.escaladas.add()
+    esc.via_esportiva.nome = "Via Teste"
 
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
     widget = WidgetEditorDados(model, controller)
+    qtbot.addWidget(widget)
+    widget.resize(900, 600)
     widget.show()
-    qapp.processEvents()
+    qtbot.waitExposed(widget)
 
     form_inicial = widget.form_padrao.currentWidget()
     no_inicial = widget.form_padrao.current_node
     assert no_inicial is not None
     assert no_inicial.name == "Croqui"
+    assert form_inicial is not widget.form_padrao.empty_widget
 
     exp_sg = widget.tree_model.find_expando_index(_get_id(croqui), "setores_ou_grupos")
-    assert exp_sg.isValid()
-    assert widget.tree_view.isExpanded(exp_sg) is True
+    exp_setores = widget.tree_model.find_expando_index(_get_id(grupo), "setores")
+    idx_setor = widget.tree_model.index(0, 0, exp_setores)
+    widget.tree_view.expand(idx_setor)
+    exp_escaladas = widget.tree_model.find_expando_index(_get_id(setor), "escaladas")
+    assert exp_sg.isValid() and exp_setores.isValid() and exp_escaladas.isValid()
 
-    # Clique simples recolhe o expando sem limpar o formulário ativo
-    widget._on_tree_clicked(exp_sg)
-    qapp.processEvents()
-    assert widget.tree_view.isExpanded(exp_sg) is False
+    # 1. Clique real de mouse no expando puro 'Setores (1)' recolhe sem limpar o formulário ativo
+    assert widget.tree_view.isExpanded(exp_setores) is True
+    pos_setores = widget.tree_view.visualRect(exp_setores).center()
+    qtbot.mouseClick(widget.tree_view.viewport(), Qt.MouseButton.LeftButton, pos=pos_setores)
+    assert widget.tree_view.isExpanded(exp_setores) is False
     assert widget.form_padrao.currentWidget() is form_inicial
     assert widget.form_padrao.current_node is no_inicial
+    assert len(widget.tree_view.selectionModel().selectedIndexes()) == 1
 
-    # Segundo clique simples expande novamente preservando o formulário ativo
-    widget._on_tree_clicked(exp_sg)
-    qapp.processEvents()
-    assert widget.tree_view.isExpanded(exp_sg) is True
+    # 2. Duplo clique real de mouse em 'Setores (1)' preserva o formulário ativo
+    qtbot.mouseDClick(widget.tree_view.viewport(), Qt.MouseButton.LeftButton, pos=pos_setores)
     assert widget.form_padrao.currentWidget() is form_inicial
+    assert widget.form_padrao.current_node is no_inicial
+    widget.tree_view.expand(exp_setores)
+
+    # 3. Clique real em 'Escaladas (1)' (esquerdo e direito) não limpa seleção nem formulário
+    widget.tree_view.expand(idx_setor)
+    pos_escaladas = widget.tree_view.visualRect(exp_escaladas).center()
+    qtbot.mouseClick(widget.tree_view.viewport(), Qt.MouseButton.LeftButton, pos=pos_escaladas)
+    assert widget.tree_view.isExpanded(exp_escaladas) is True
+    assert widget.form_padrao.currentWidget() is form_inicial
+    qtbot.mouseClick(widget.tree_view.viewport(), Qt.MouseButton.RightButton, pos=pos_escaladas)
+    assert widget.form_padrao.currentWidget() is form_inicial
+
+    # 4. Navegação por teclado (Key_Down de Grupo Alfa sobre expando 'Setores (1)') mantém formulário
+    idx_grupo = widget.tree_model.index(0, 0, exp_sg)
+    widget.tree_view.selectionModel().setCurrentIndex(
+        idx_grupo, QItemSelectionModel.SelectionFlag.ClearAndSelect
+    )
+    form_grupo = widget.form_padrao.currentWidget()
+    assert form_grupo is not widget.form_padrao.empty_widget
+    qtbot.keyClick(widget.tree_view, Qt.Key.Key_Down)
+    assert widget.form_padrao.currentWidget() is form_grupo
+    assert widget.form_padrao.currentWidget() is not widget.form_padrao.empty_widget
+
+    # 5. Clique real em '+ Adicionar Subpágina' cancelado pelo usuário mantém o formulário intacto
+    croqui_idx = widget.tree_model.index(0, 0)
+    regras_idx = widget.tree_model.index(0, 0, croqui_idx)
+    widget.tree_view.expand(regras_idx)
+    no_add_sub = widget.tree_model.index(0, 0, regras_idx)
+    assert widget.tree_model.data(no_add_sub) == "+ Adicionar Subpágina"
+    monkeypatch.setattr(DialogoCriarBotao, "obter_dados", lambda *a, **kw: ("", "", False))
+    pos_add = widget.tree_view.visualRect(no_add_sub).center()
+    qtbot.mouseClick(widget.tree_view.viewport(), Qt.MouseButton.LeftButton, pos=pos_add)
+    assert widget.form_padrao.currentWidget() is form_grupo
 
 
 def test_foco_requisitado_em_expando_puro_expande_sem_limpar_formulario(qapp):
@@ -6365,7 +6413,9 @@ def test_secao_paginas_renderiza_nota_contextual_e_edita_conteudo_base_em_croqui
     assert len(notas) == 1
     assert "Regras" in " ".join(lbl.text() for lbl in notas[0].findChildren(QLabel))
 
-    botoes_add = [b for b in form_atual.findChildren(QPushButton) if "Adicionar Página" in b.text()]
+    botoes_add = [
+        b for b in form_atual.findChildren(QPushButton) if "Adicionar Subpágina" in b.text()
+    ]
     assert len(botoes_add) == 1
 
     editores_md = form_atual.findChildren(WidgetEditorMarkdown)
