@@ -23,9 +23,14 @@ class ClienteGhIntegradorFake:
         self._infos_pr: dict[int, InfoPullRequest] = {}
         self._filas_checks: dict[int, list[list[CheckPullRequest]]] = {}
         self._ids_bots: dict[str, str] = {}
+        self._permissoes: dict[str, str] = {}
         self._filas_estados_merge: dict[int, list[EstadoMergePullRequest]] = {}
         self._filas_resultados_merge: dict[int, list[bool]] = {}
         self.merges_solicitados: list[int] = []
+
+    def registrar_permissao(self, usuario: str, permissao: str) -> None:
+        """Define a permissão efetiva retornada para `usuario`."""
+        self._permissoes[usuario.lower()] = permissao
 
     def registrar_info_pr(self, info: InfoPullRequest) -> None:
         """Registra metadados de uma Pull Request em memória."""
@@ -77,6 +82,12 @@ class ClienteGhIntegradorFake:
     def obter_id_usuario_bot(self, nome_bot: str) -> str:
         """Retorna o ID numérico registrado para `nome_bot` ou string vazia."""
         return self._ids_bots.get(nome_bot, "")
+
+    def obter_permissao_usuario(self, usuario: str) -> str:
+        """Retorna a permissão registrada para `usuario` (padrão `none`) ou lança erro simulado."""
+        if self._erro_simulado:
+            raise ErroClienteGhIntegrador(self._erro_simulado)
+        return self._permissoes.get(usuario.lower(), "none")
 
     def obter_estado_merge_pr(self, numero_pr: int) -> EstadoMergePullRequest:
         """Consome o próximo estado de mergeabilidade da fila (padrão MERGEABLE/CLEAN)."""

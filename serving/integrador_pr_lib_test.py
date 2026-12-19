@@ -24,12 +24,14 @@ from serving.integrador_pr_lib import (
     InfoPullRequest,
     aguardar_check_dco,
     aguardar_e_validar_checks_pr,
+    comando_aprovacao_em_linha_propria,
     commitar_e_enviar_alteracoes,
     configurar_identidade_git_bot,
     executar_cli,
     obter_informacoes_pr,
     realizar_merge_com_ressincronizacao,
     sincronizar_branch_com_base,
+    validar_gatilho_integracao,
 )
 
 
@@ -856,3 +858,123 @@ def test_executar_cli_reconfigura_stdout_cp1252_para_utf8(
     )
     assert codigo == 0
     assert stream_cp1252.encoding.lower() == "utf-8"
+
+
+def test_comando_aprovacao_em_linha_propria_aceita_approve_e_aprovar() -> None:
+    """Garante que apenas `/approve` ou `/aprovar` em linha própria disparam o integrador."""
+    assert comando_aprovacao_em_linha_propria("/approve") is True
+    assert comando_aprovacao_em_linha_propria("/aprovar") is True
+    assert comando_aprovacao_em_linha_propria("Tudo certo!\n  /Aprovar  \n") is True
+    assert comando_aprovacao_em_linha_propria("Não rode /approve ainda") is False
+    assert comando_aprovacao_em_linha_propria("Podemos /aprovar amanhã") is False
+    assert comando_aprovacao_em_linha_propria("") is False
+
+
+def test_validar_gatilho_integracao_exige_permissao_escrita_e_linha_propria(tmp_path: Path) -> None:
+    """Valida permissão real da API em issue_comment e pull_request_review e grava GITHUB_OUTPUT."""
+    fake = ClienteGhIntegradorFake()
+    fake.registrar_permissao("RenatoUtsch", "admin")
+    fake.registrar_permissao("eduardoutsch", "write")
+    fake.registrar_permissao("leitor", "read")
+
+    arq_ok = tmp_path / "out_ok.txt"
+    assert (
+        validar_gatilho_integracao(
+            evento="issue_comment",
+            autor="RenatoUtsch",
+            corpo_comentario="/aprovar",
+            cliente_gh=fake,
+            caminho_github_output=arq_ok,
+        )
+        is True
+    )
+    assert "autorizado=true\n" in arq_ok.read_text(encoding="utf-8")
+
+    # Comentário sem comando em linha própria é recusado
+    arq_frase = tmp_path / "out_frase.txt"
+    assert (
+        validar_gatilho_integracao(
+            evento="issue_comment",
+            autor="RenatoUtsch",
+            corpo_comentario="não use /approve agora",
+            cliente_gh=fake,
+            caminho_github_output=arq_frase,
+        )
+        is False
+    )
+    assert "autorizado=false\n" in arq_frase.read_text(encoding="utf-8")
+
+    # Usuário somente-leitura é recusado mesmo com comando válido
+    assert (
+        validar_gatilho_integracao(
+            evento="issue_comment",
+            autor="leitor",
+            corpo_comentario="/approve",
+            cliente_gh=fake,
+        )
+        is False
+    )
+
+    # Revisão aprovada exige permissão de escrita
+    assert (
+        validar_gatilho_integracao(
+            evento="pull_request_review",
+            autor="eduardoutsch",
+            corpo_comentario="",
+            cliente_gh=fake,
+        )
+        is True
+    )
+    assert (
+        validar_gatilho_integracao(
+            evento="pull_request_review",
+            autor="leitor",
+            corpo_comentario="",
+            cliente_gh=fake,
+        )
+        is False
+    )
+
+
+def test_cliente_gh_integrador_obter_permissao_usuario_e_cli_validar_gatilho(
+    tmp_path: Path,
+) -> None:
+    """Garante tradução de /collaborators/{user}/permission e despacho CLI de validar-gatilho."""
+
+    def executor(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+        if any("RenatoUtsch" in arg for arg in cmd):
+            return subprocess.CompletedProcess(
+                cmd, 0, stdout=json.dumps({"permission": "admin"}), stderr=""
+            )
+        if any("externo" in arg for arg in cmd):
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="HTTP 404 Not Found")
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="HTTP 500 Erro")
+
+    cliente = ClienteGhIntegrador("aresta-climb/aresta_db", executor_comando=executor)
+    assert cliente.obter_permissao_usuario("RenatoUtsch") == "admin"
+    assert cliente.obter_permissao_usuario("externo") == "none"
+    with pytest.raises(ErroClienteGhIntegrador, match="HTTP 500"):
+        cliente.obter_permissao_usuario("falha")
+
+    fake = ClienteGhIntegradorFake()
+    fake.registrar_permissao("RenatoUtsch", "write")
+    arq_out = tmp_path / "cli_gatilho.txt"
+    codigo = executar_cli(
+        [
+            "validar-gatilho",
+            "--repo",
+            "aresta-climb/aresta_db",
+            "--evento",
+            "issue_comment",
+            "--autor",
+            "RenatoUtsch",
+            "--corpo",
+            "/aprovar",
+            "--github-output",
+            str(arq_out),
+        ],
+        cliente_gh=fake,
+        diretorio_repo=tmp_path,
+    )
+    assert codigo == 0
+    assert "autorizado=true\n" in arq_out.read_text(encoding="utf-8")
