@@ -3401,7 +3401,7 @@ def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_
             lambda: (
                 (not dlg_malha.worker.isRunning())
                 and (dlg_betas.worker_ativo is None)
-                and bool(janela_a.gerenciador_tarefas_bg._mutacoes_pendentes)
+                and len(janela_a.gerenciador_tarefas_bg._mutacoes_pendentes) >= 2
             ),
             timeout=3000,
         )
