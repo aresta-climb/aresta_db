@@ -26,6 +26,7 @@ from geoespacial.cliente_overpass import (
 )
 from geoespacial.cliente_overpass import (
     RAIO_ANEL_3_KM_PADRAO,
+    RAIO_ANEL_4_KM_PADRAO,
     calcular_bbox_graus_por_raio,
     construir_query_overpass_malha_viaria,
 )
@@ -40,8 +41,9 @@ from geoespacial.transporte_http_streaming import (
 
 RAIO_TERRA_METROS = 6371000.0
 RAIO_ANEL_3_KM = RAIO_ANEL_3_KM_PADRAO
-DISTANCIA_MAXIMA_ESTRADA_METROS = 200_000.0
-VERSAO_ATUAL_MALHA_ESTRADA = 4
+RAIO_ANEL_4_KM = RAIO_ANEL_4_KM_PADRAO
+DISTANCIA_MAXIMA_ESTRADA_METROS = 300_000.0
+VERSAO_ATUAL_MALHA_ESTRADA = 5
 ACELERACAO_LATERAL_CURVA_MS2 = 0.60
 MEIA_JANELA_CURVATURA_METROS = 120.0
 
@@ -225,7 +227,7 @@ def calcular_velocidade_sem_transito_kmh(tags: dict[str, Any]) -> float:
         )
         vel = max(15.0, min(teto_classe, round(limite_placa * 0.58, 1)))
     elif maxspeed_num is not None:
-        vel = max(15.0, min(95.0, round(maxspeed_num * 0.92, 1)))
+        vel = max(15.0, min(98.0, round(maxspeed_num, 1)))
     else:
         vel = teto_classe
 
@@ -577,11 +579,11 @@ def gerar_malha_estrada_croqui(
     _notificar_progresso(
         ao_progresso,
         verificador_cancelamento,
-        "Amostrando células nos 3 anéis e identificando portais de borda...",
+        "Amostrando células nos 4 anéis e identificando portais de borda...",
         85,
     )
 
-    # 3. Amostragem determinística por quadrante inteiro nos 3 anéis concêntricos ancorados em (0°, 0°)
+    # 3. Amostragem determinística por quadrante inteiro nos 4 anéis concêntricos ancorados em (0°, 0°)
     # Chave da célula: (anel, ix, iy) -> (prioridade_tupla, no_osm_id, anel, dist_reta_km)
     vencedores_intrinsecos_celula: dict[
         tuple[int, int, int], tuple[tuple[int, int, int], int, int, float]
@@ -591,6 +593,7 @@ def gerar_malha_estrada_croqui(
         (1, 0.02, 6),
         (2, 0.06, 4),
         (3, 0.18, 3),
+        (4, 0.36, 2),
     )
 
     for nid in distancias_estrada:
@@ -599,7 +602,7 @@ def gerar_malha_estrada_croqui(
             calcular_distancia_haversine_metros(lat_pico, lon_pico, lat_no, lon_no) / 1000.0
         )
         rank = rank_rodovia[nid]
-        limite_rank_grau = 3 if rank <= 3 else (4 if rank == 4 else 6)
+        limite_rank_grau = 2 if rank <= 2 else (3 if rank == 3 else (4 if rank == 4 else 6))
         grau_estavel = sum(1 for viz in adjacencia[nid] if rank_rodovia[viz] <= limite_rank_grau)
         prio = prioridade_intrinseca_no(nid, rank, grau_estavel)
 
@@ -635,6 +638,10 @@ def gerar_malha_estrada_croqui(
             anel = 3
             passo = 0.18
             rank_max = 3
+        elif dist_reta_km <= RAIO_ANEL_4_KM:
+            anel = 4
+            passo = 0.36
+            rank_max = 2
         else:
             continue
 

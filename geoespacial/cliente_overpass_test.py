@@ -12,7 +12,11 @@ import pytest
 
 from geoespacial.cliente_overpass import (
     ESPELHOS_OVERPASS_PADRAO,
+    RAIO_ANEL_3_KM_PADRAO,
+    RAIO_ANEL_4_KM_PADRAO,
     ClienteOverpass,
+    calcular_bbox_graus_por_raio,
+    construir_query_overpass_malha_viaria,
 )
 from geoespacial.transporte_http_streaming import ErroOperacaoGeoespacialCancelada
 from geoespacial.transporte_http_streaming_fake import (
@@ -57,6 +61,16 @@ def test_executar_query_ql_com_failover_descompressao_e_progresso() -> None:
         url_endpoint=["https://espelho.malha/api/interpreter"],
         transporte=transporte,
     )
+    assert cliente_malha.timeout_segundos == 90
+    assert RAIO_ANEL_3_KM_PADRAO == 150.0
+    assert RAIO_ANEL_4_KM_PADRAO == 250.0
+    query_malha = construir_query_overpass_malha_viaria(-20.0, -44.0)
+    bbox_150 = calcular_bbox_graus_por_raio(-20.0, -44.0, 150.0)
+    bbox_250 = calcular_bbox_graus_por_raio(-20.0, -44.0, 250.0)
+    assert "[out:json][timeout:90];" in query_malha
+    assert f'way["highway"="secondary"]({bbox_150});' in query_malha
+    assert f'way["highway"="primary"]({bbox_250});' in query_malha
+    assert f'way["highway"="motorway"]({bbox_250});' in query_malha
     assert len(cliente_malha.consultar_malha(-20.0, -44.0)) == 1
 
 

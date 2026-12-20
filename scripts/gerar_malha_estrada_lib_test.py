@@ -22,6 +22,7 @@ from scripts.gerar_malha_estrada_lib import (
     DISTANCIA_MAXIMA_ESTRADA_METROS,
     ESPELHOS_OVERPASS_PADRAO,
     RAIO_ANEL_3_KM,
+    RAIO_ANEL_4_KM,
     VERSAO_ATUAL_MALHA_ESTRADA,
     ClienteOverpass,
     ErroMalhaEstradaCancelada,
@@ -39,21 +40,25 @@ from scripts.gerar_malha_estrada_lib import (
 )
 
 
-def test_construir_query_overpass_inclui_tres_bboxes_disjuntas_e_out_body_qt() -> None:
+def test_construir_query_overpass_inclui_quatro_bboxes_disjuntas_e_timeout_90() -> None:
     query = construir_query_overpass(-19.5622616, -43.9595684)
     bbox_60 = _calcular_bbox_graus(-19.5622616, -43.9595684, 60.0)
     bbox_150 = _calcular_bbox_graus(-19.5622616, -43.9595684, 150.0)
+    bbox_250 = _calcular_bbox_graus(-19.5622616, -43.9595684, 250.0)
 
     assert "around:" not in query
-    assert "[out:json][timeout:60];" in query
+    assert "[out:json][timeout:90];" in query
     assert "residential|living_street|road|track|service|unclassified" in query
     assert query.count("unclassified") == 1
     assert f'way["highway"="tertiary"]({bbox_60});' in query
     assert f'way["highway"="tertiary_link"]({bbox_60});' in query
-    assert f'way["highway"="motorway"]({bbox_150});' in query
+    assert f'way["highway"="secondary"]({bbox_150});' in query
     assert f'way["highway"="secondary_link"]({bbox_150});' in query
+    assert f'way["highway"="motorway"]({bbox_250});' in query
+    assert f'way["highway"="primary_link"]({bbox_250});' in query
     assert RAIO_ANEL_3_KM == 150.0
-    assert DISTANCIA_MAXIMA_ESTRADA_METROS == 200_000.0
+    assert RAIO_ANEL_4_KM == 250.0
+    assert DISTANCIA_MAXIMA_ESTRADA_METROS == 300_000.0
     assert "out geom qt;" in query
     assert "out skel qt;" not in query
     assert ">;" not in query
@@ -146,7 +151,7 @@ def test_cliente_overpass_realiza_failover_entre_espelhos_publicos() -> None:
 
     cliente_padrao = ClienteOverpass(abridor_url=abridor_com_failover)
     assert cliente_padrao.urls_endpoints == ESPELHOS_OVERPASS_PADRAO
-    assert cliente_padrao.timeout_segundos == 60
+    assert cliente_padrao.timeout_segundos == 90
 
 
 def test_cliente_overpass_negocia_e_descomprime_zstd_br_gzip_deflate_e_aciona_kill_my_queries() -> (
@@ -247,9 +252,9 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
     assert etapas_progresso[-1][1] == 100
 
     croqui.malha_estrada.conteudo.CopyFrom(malha_proto)
-    assert VERSAO_ATUAL_MALHA_ESTRADA == 4
-    assert croqui.malha_estrada.conteudo.versao == 4
-    assert obter_versao_malha_estrada_croqui(croqui) == 4
+    assert VERSAO_ATUAL_MALHA_ESTRADA == 5
+    assert croqui.malha_estrada.conteudo.versao == 5
+    assert obter_versao_malha_estrada_croqui(croqui) == 5
     assert malha_estrada_croqui_sincronizada(croqui) is True
     assert malha_estrada_croqui_atualizada(croqui) is True
 
@@ -259,15 +264,15 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
     assert dists[0]["distancia_metros"] == 0
     assert dists[1]["na_borda"] == 1
 
-    # Se a versão for anterior (< 4), continua sincronizada (exportando para o catálogo), mas NÃO atualizada
-    croqui.malha_estrada.conteudo.versao = 3
-    assert obter_versao_malha_estrada_croqui(croqui) == 3
+    # Se a versão for anterior (< 5), continua sincronizada (exportando para o catálogo), mas NÃO atualizada
+    croqui.malha_estrada.conteudo.versao = 4
+    assert obter_versao_malha_estrada_croqui(croqui) == 4
     assert malha_estrada_croqui_sincronizada(croqui) is True
     assert malha_estrada_croqui_atualizada(croqui) is False
-    nos_v3, dists_v3 = extrair_linhas_malha_de_croqui_proto("uid_1", croqui)
-    assert len(nos_v3) == 2
-    assert len(dists_v3) == 2
-    croqui.malha_estrada.conteudo.versao = 4
+    nos_v4, dists_v4 = extrair_linhas_malha_de_croqui_proto("uid_1", croqui)
+    assert len(nos_v4) == 2
+    assert len(dists_v4) == 2
+    croqui.malha_estrada.conteudo.versao = 5
 
     # Ao alterar a coordenada do croqui sem regerar a malha, ela passa a ser detectada como defasada
     croqui.localizacao.latitude = -201000000
@@ -351,14 +356,14 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
         )
         is False
     )
-    # Em dict, se versao < 4, malha_estrada_croqui_sincronizada é True mas malha_estrada_croqui_atualizada é False
-    dict_v3_antigo = {
+    # Em dict, se versao < 5, malha_estrada_croqui_sincronizada é True mas malha_estrada_croqui_atualizada é False
+    dict_v4_antigo = {
         "localizacao": {"latitude": -200000000, "longitude": -440000000},
         "malha_estrada": {
             "conteudo": {
                 "latitude_referencia_e7": -200000000,
                 "longitude_referencia_e7": -440000000,
-                "versao": 3,
+                "versao": 4,
                 "nos": [
                     {"no_osm_id": 100, "distancia_metros": 0, "duracao_minutos": 0},
                     {"no_osm_id": 101, "distancia_metros": 3500, "duracao_minutos": 5},
@@ -366,11 +371,11 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
             }
         },
     }
-    assert obter_versao_malha_estrada_croqui(dict_v3_antigo) == 3
-    assert malha_estrada_croqui_sincronizada(dict_v3_antigo) is True
-    assert malha_estrada_croqui_atualizada(dict_v3_antigo) is False
+    assert obter_versao_malha_estrada_croqui(dict_v4_antigo) == 4
+    assert malha_estrada_croqui_sincronizada(dict_v4_antigo) is True
+    assert malha_estrada_croqui_atualizada(dict_v4_antigo) is False
 
-    dict_v4 = {
+    dict_v5 = {
         "localizacao": {"latitude": -200000000, "longitude": -440000000},
         "malha_estrada": {
             "conteudo": {
@@ -384,9 +389,9 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
             }
         },
     }
-    assert obter_versao_malha_estrada_croqui(dict_v4) == 4
-    assert malha_estrada_croqui_sincronizada(dict_v4) is True
-    assert malha_estrada_croqui_atualizada(dict_v4) is True
+    assert obter_versao_malha_estrada_croqui(dict_v5) == 5
+    assert malha_estrada_croqui_sincronizada(dict_v5) is True
+    assert malha_estrada_croqui_atualizada(dict_v5) is True
 
 
 def test_gerar_malha_retorna_vazio_para_coordenada_zero_ou_resposta_vazia() -> None:
@@ -446,17 +451,20 @@ def test_gerar_malha_descarta_ilha_isolada_e_inclui_estacionamento_com_distancia
     assert mapa_dist[103]["distancia_metros"] > mapa_dist[102]["distancia_metros"]
 
 
-def test_amostragem_tres_aneis_deduplica_pela_prioridade_intrinseca_e_marca_portais() -> None:
+def test_amostragem_quatro_aneis_deduplica_pela_prioridade_intrinseca_e_marca_portais() -> None:
     # Pico em (0.0, 0.0) para facilitar contas de graus (1° lat ~= 111.195 km):
     # - Nó 1 (0.0, 0.0): estacionamento (Anel 1)
     # - Nós 2 e 3 na mesma célula de 0.02° do Anel 1 (~5.5 km -> lat 0.05, lon 0.01):
     #   Nó 2 está num cruzamento de motorway (rank 1, grau 3)
     #   Nó 3 está numa via residential (rank 5, grau 2) -> Nó 2 deve vencer na célula!
     # - Nó 4 no Anel 2 (~33 km -> lat 0.30, lon 0.0): secondary (rank 3)
-    # - Nó 5 no Anel 2 (~33 km -> lat 0.31, lon 0.0): residential (rank 5, ignorado no Anel 2 pois rank > 4)
-    # - Nó 6 no Anel 3 (~100 km -> lat 0.90, lon 0.0): primary (rank 2, Norte -> Portal de Borda!)
-    # - Nó 7 no Anel 3 (~100 km -> lat -0.90, lon 0.0): motorway (rank 1, Sul -> Portal de Borda!)
-    # - Nó 8 fora de 180 km (~200 km -> lat 1.85, lon 0.0): ignorado
+    # - Nó 5 no Anel 2 (~33 km -> lat 0.31, lon 0.0): service (rank 6, ignorado no Anel 2 pois rank > 4)
+    # - Nó 6 no Anel 3 (~100 km -> lat 0.90, lon 0.0): primary (rank 2, Norte)
+    # - Nó 7 no Anel 4 (~200 km -> lat -1.80, lon 0.0): motorway (rank 1, Sul -> Portal de Borda do Anel 4!)
+    # - Nó 11 no Anel 4 (~200 km -> lat 1.80, lon 0.0): motorway (rank 1, Norte -> Portal de Borda do Anel 4!)
+    # - Nó 12 no Anel 4 (~201 km -> lat 1.81, lon 0.40): secondary (rank 3 > 2, ignorado no Anel 4!)
+    # - Nó 8 fora de 250 km em linha reta (~267 km -> lat 2.40, lon 0.0): ignorado
+    # - Nó 10 dentro de 250 km em linha reta (~235 km), porém > 300 km por estrada via Nó 11 (~322 km): ignorado
     elementos: list[dict[str, Any]] = [
         {"type": "node", "id": 1, "lat": 0.0, "lon": 0.0},
         {"type": "node", "id": 2, "lat": 0.050, "lon": 0.010},
@@ -465,11 +473,19 @@ def test_amostragem_tres_aneis_deduplica_pela_prioridade_intrinseca_e_marca_port
         {"type": "node", "id": 4, "lat": 0.300, "lon": 0.000},
         {"type": "node", "id": 5, "lat": 0.310, "lon": 0.000},
         {"type": "node", "id": 6, "lat": 0.900, "lon": 0.000},
-        {"type": "node", "id": 7, "lat": -0.900, "lon": 0.000},
-        {"type": "node", "id": 8, "lat": 1.400, "lon": 0.000},
-        {"type": "node", "id": 10, "lat": 0.900, "lon": 1.000},
-        {"type": "way", "id": 100, "nodes": [7, 1, 2, 4, 6, 8], "tags": {"highway": "motorway"}},
-        {"type": "way", "id": 105, "nodes": [6, 10], "tags": {"highway": "motorway"}},
+        {"type": "node", "id": 7, "lat": -1.800, "lon": 0.000},
+        {"type": "node", "id": 11, "lat": 1.800, "lon": 0.000},
+        {"type": "node", "id": 12, "lat": 1.810, "lon": 0.400},
+        {"type": "node", "id": 8, "lat": 2.400, "lon": 0.000},
+        {"type": "node", "id": 10, "lat": 1.800, "lon": 1.100},
+        {
+            "type": "way",
+            "id": 100,
+            "nodes": [7, 1, 2, 4, 6, 11, 8],
+            "tags": {"highway": "motorway"},
+        },
+        {"type": "way", "id": 105, "nodes": [11, 10], "tags": {"highway": "motorway"}},
+        {"type": "way", "id": 106, "nodes": [11, 12], "tags": {"highway": "secondary"}},
         {"type": "way", "id": 101, "nodes": [2, 3, 4], "tags": {"highway": "residential"}},
         {"type": "way", "id": 102, "nodes": [4, 5], "tags": {"highway": "service"}},
         {"type": "way", "id": 103, "nodes": [1, 9, 4], "tags": {"highway": "tertiary"}},
@@ -480,23 +496,22 @@ def test_amostragem_tres_aneis_deduplica_pela_prioridade_intrinseca_e_marca_port
     nos, distancias = gerar_malha_estrada_croqui("uid_pico", 0, 100, fake)
 
     ids_escolhidos = {d["no_osm_id"] for d in distancias}
-    # Nó 1 (estacionamento) incluído
     assert 1 in ids_escolhidos
-    # Na célula (floor(0.05/0.02)=2, floor(0.01/0.02)=0), Nó 2 vence Nó 3
     assert 2 in ids_escolhidos
     assert 3 not in ids_escolhidos
-    # No Anel 2, Nó 4 entra e Nó 5 (service, rank 6 > 4) é filtrado
     assert 4 in ids_escolhidos
     assert 5 not in ids_escolhidos
-    # No Anel 3, Nós 6 e 7 entram e são marcados como portais de borda;
-    # Nó 8 (>150 km em linha reta: ~155.6 km) e Nó 10 (~149 km em linha reta, mas >211 km por estrada via Nó 6) ficam de fora!
     assert 6 in ids_escolhidos
+    # No Anel 4 (150-250 km, 0.36°, rank <= 2), Nós 7 e 11 entram e são portais; Nó 12 (secondary) fica fora!
     assert 7 in ids_escolhidos
+    assert 11 in ids_escolhidos
+    assert 12 not in ids_escolhidos
+    # Nó 8 (>250 km reta) e Nó 10 (>300 km estrada) ficam de fora!
     assert 8 not in ids_escolhidos
     assert 10 not in ids_escolhidos
 
     portais = {d["no_osm_id"] for d in distancias if d["na_borda"] == 1}
-    assert portais == {6, 7}
+    assert portais == {7, 11}
 
     # Verifica que prioridade_intrinseca_no é determinística
     assert prioridade_intrinseca_no(2, 1, 3) < prioridade_intrinseca_no(3, 5, 1)
@@ -570,20 +585,20 @@ def test_calcular_velocidade_sem_transito_e_dijkstra_escolhe_caminho_mais_rapido
         calcular_velocidade_sem_transito_kmh({"highway": "tertiary", "tracktype": "grade3"}) == 24.0
     )
 
-    # Autoestradas (motorway/motorway_link) iluminadas e rodovias rurais com maxspeed <= 60 preservam regime rodoviário
+    # Autoestradas (motorway/motorway_link) iluminadas e rodovias rurais com maxspeed preservam regime rodoviário sem desconto duplo
     assert eh_via_urbana({"highway": "motorway", "lit": "yes", "maxspeed": "100 km/h"}) is False
     assert (
         calcular_velocidade_sem_transito_kmh(
             {"highway": "motorway", "lit": "yes", "maxspeed": "100 km/h"}
         )
-        == 92.0
+        == 98.0
     )
     assert eh_via_urbana({"highway": "trunk", "maxspeed": "60"}) is False
-    assert calcular_velocidade_sem_transito_kmh({"highway": "trunk", "maxspeed": "60"}) == 55.2
+    assert calcular_velocidade_sem_transito_kmh({"highway": "trunk", "maxspeed": "60"}) == 60.0
     assert eh_via_urbana({"highway": "primary", "lit": "yes", "maxspeed": "80"}) is False
     assert (
         calcular_velocidade_sem_transito_kmh({"highway": "primary", "lit": "yes", "maxspeed": "80"})
-        == 73.6
+        == 80.0
     )
 
     # Vias urbanas: iluminadas com maxspeed <= 70 (ou ausente), logradouros urbanos sem ref ou ruas locais
@@ -803,14 +818,14 @@ def test_eleicao_por_quadrante_inteiro_e_grau_estavel_por_camada() -> None:
         {"type": "node", "id": 21, "lat": 0.138, "lon": 0.010},
         {"type": "way", "id": 200, "nodes": [1, 20, 22], "tags": {"highway": "secondary"}},
         {"type": "way", "id": 201, "nodes": [22, 21], "tags": {"highway": "motorway"}},
-        # Caso 2: quadrante (3, 5, 0) [0.90°, 1.08°) na borda de 200 km por estrada
-        # Nó 30 (secondary, rank 3) em (0.91, 0.01) alcançado via Nó 29 (0.45, 0.70) a ~186 km (<= 200 km)
-        # Nó 32 (intermediário em 1.10°, fora do quadrante 5) leva ao Nó 31 (motorway, rank 1) em (0.95, 0.05) a ~225 km (> 200 km)
-        {"type": "node", "id": 29, "lat": 0.450, "lon": 0.700},
-        {"type": "node", "id": 30, "lat": 0.910, "lon": 0.010},
-        {"type": "node", "id": 32, "lat": 1.100, "lon": 0.010},
-        {"type": "node", "id": 31, "lat": 0.950, "lon": 0.050},
-        {"type": "way", "id": 300, "nodes": [1, 29, 30, 32], "tags": {"highway": "secondary"}},
+        # Caso 2: quadrante (4, 4, 0) [1.44°, 1.80°) na borda de 300 km por estrada
+        # Nó 30 (primary, rank 2) em (1.50, 0.01) alcançado via Nó 29 (0.75, 1.05) a ~286 km (<= 300 km)
+        # Nó 32 (intermediário em 1.85°, fora do quadrante 4) leva ao Nó 31 (motorway, rank 1) em (1.60, 0.05) a ~340 km (> 300 km)
+        {"type": "node", "id": 29, "lat": 0.750, "lon": 1.050},
+        {"type": "node", "id": 30, "lat": 1.500, "lon": 0.010},
+        {"type": "node", "id": 32, "lat": 1.850, "lon": 0.010},
+        {"type": "node", "id": 31, "lat": 1.600, "lon": 0.050},
+        {"type": "way", "id": 300, "nodes": [1, 29, 30, 32], "tags": {"highway": "primary"}},
         {"type": "way", "id": 301, "nodes": [32, 31], "tags": {"highway": "motorway"}},
         # Caso 3: quadrante (1, 2, 0) com via tertiary (rank 4) + rua residential (rank 5)
         {"type": "node", "id": 39, "lat": 0.035, "lon": 0.005},
@@ -838,7 +853,7 @@ def test_eleicao_por_quadrante_inteiro_e_grau_estavel_por_camada() -> None:
     # Caso 1: Nó 21 (motorway) vence o quadrante (1, 6, 0) inteiro
     assert 21 in ids_escolhidos
     assert 20 not in ids_escolhidos
-    # Caso 2: Nó 31 (motorway, ~202 km por estrada) vence o quadrante (3, 5, 0) ativado pelo Nó 30 (~198 km)
+    # Caso 2: Nó 31 (motorway, > 300 km por estrada) vence o quadrante (4, 4, 0) ativado pelo Nó 30 (~286 km)
     assert 31 in ids_escolhidos
     assert 30 not in ids_escolhidos
     # Caso 3: id_melhor_crc vence id_pior_crc pois a rua residential (rank 5) não infla o grau do nó tertiary (rank 4)

@@ -1,4 +1,4 @@
-versao_catalogo: 32a4a502d075e205
+versao_catalogo: a7143908d91bd89a
 croquis:
 - id: br_go_caldas_novas_atlantida
   croqui_uid: nLi2reFD2tK41e
@@ -14,16 +14,16 @@ croquis:
     nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a
     e projetos.
   caminho_relativo: br_go_caldas_novas_atlantida/compilado.binarypb
-  checksum_sha256_croqui: 8d33fb09d48684bcbb0d9dc38375f8a48b826357bae835b42fe797bb98c12f53
+  checksum_sha256_croqui: c99e8e5e5759fb1459e1e974df4d6f42f0142bf3b47c84009df61bc0eafcef00
   checksum_sha256_thumbnail: 5c4ad23319bddb62ee0eabfd110cbf5ea4bf039c5bb836dd8d5d32a544f77fb5
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 50
     total_setores: 4
     total_grupos: 0
     nota_qualidade: 7525
     total_esportivas: 47
-    tamanho_download_bytes: 10706914
+    tamanho_download_bytes: 10711258
   localizacao:
     latitude: -177097617
     longitude: -484926283
@@ -37,16 +37,16 @@ croquis:
   descricao: O Bocaina Park é um parque particular de esportes, lazer e bem estar
     localizado a 30 km do de Araxá aos pés da serra da Bocaina.
   caminho_relativo: br_mg_araxa_bocaina_boulders/compilado.binarypb
-  checksum_sha256_croqui: 27e7022903845e98736f560d09869c4cfc8ae0ca05997d4df0222244dba3d830
+  checksum_sha256_croqui: f286de19f0c2a8a632af0e94ea27e4c5f4dec3346d18dd7846aecc2879f6f48f
   checksum_sha256_thumbnail: 470aeac79c6fb93c1f0521b4bb5893477c221bf3a09f9b1a0131abf9f324e461
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 101
     total_setores: 12
     total_grupos: 0
     nota_qualidade: 8330
     total_boulders: 101
-    tamanho_download_bytes: 6219307
+    tamanho_download_bytes: 6224579
   localizacao:
     latitude: -197151450
     longitude: -467975110
@@ -62,9 +62,9 @@ croquis:
     de escalada esportiva da região. \nEste croqui cobre as 220 vias do parque, distribuídas
     em diversos setores com graduações que vão do 4º ao 10º grau."
   caminho_relativo: br_mg_araxa_bocaina_esportivas/compilado.binarypb
-  checksum_sha256_croqui: 4677e2f2a4e28c2563cd14fdbd15808d794284e7f337dc6c22af7b6f4d38aaa4
+  checksum_sha256_croqui: 709ee7c8fa04200c08f85d6ba8dd456f2625c5905c66024379944bd9345b634e
   checksum_sha256_thumbnail: f07945364407d969d520d40ad78d646d07e0dba72a51f85285903b356efdd8ef
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 240
     total_setores: 15
@@ -72,7 +72,7 @@ croquis:
     nota_qualidade: 8336
     total_esportivas: 235
     total_highlines: 5
-    tamanho_download_bytes: 22916262
+    tamanho_download_bytes: 22921534
   localizacao:
     latitude: -197151110
     longitude: -467977210
@@ -86,16 +86,16 @@ croquis:
   descricao: Afloramento de calcário situado em Pains, no estado de Minas Gerais,
     com diversos setores de escalada esportiva.
   caminho_relativo: br_mg_arcos_bombonera/compilado.binarypb
-  checksum_sha256_croqui: ff7f60f94742821e62e14fd8950adff633af8640671b5b48d9a4fe4c3cc763c8
+  checksum_sha256_croqui: 3bf1e7c5f7cbb49e9342b1b61430c68b8e68b2c02e3eb5ee8fa7fbba2fc1b114
   checksum_sha256_thumbnail: a7d62c5c5f8654d611b3560f86f35ccf7443d9f70ea0cff8add685cd3bc914e2
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 29
     total_setores: 3
     total_grupos: 0
     nota_qualidade: 8266
     total_esportivas: 29
-    tamanho_download_bytes: 4344579
+    tamanho_download_bytes: 4349619
   localizacao:
     latitude: -203962230
     longitude: -456497250
@@ -109,16 +109,16 @@ croquis:
   descricao: Afloramento de calcário situado entre Arcos e Pains em Minas Gerais,
     com diversos setores de escalada esportiva.
   caminho_relativo: br_mg_arcos_corumba/compilado.binarypb
-  checksum_sha256_croqui: 2d5068ea8be35c279be53e23d6fb6f0e2a326f9cf790bbc4adcc7e12e50915b6
+  checksum_sha256_croqui: 68206cdc912dee7874f3d3541fd7b4730f23d9428da5bc1fd7908516327fc497
   checksum_sha256_thumbnail: 9e23a1e5fba3d47bd4b7840fc10b22664b461c5feb72d56bd966277f1a8a53ea
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 53
     total_setores: 4
     total_grupos: 0
     nota_qualidade: 8429
     total_esportivas: 51
-    tamanho_download_bytes: 3112726
+    tamanho_download_bytes: 3117702
   localizacao:
     latitude: -203283130
     longitude: -456115750
@@ -132,16 +132,16 @@ croquis:
   descricao: Um belo afloramento de calcário localizado entre Arcos e Pains, com vias
     que variam do 5º ao 9º grau.
   caminho_relativo: br_mg_arcos_novo_mundo/compilado.binarypb
-  checksum_sha256_croqui: f7f285ae0f8a92cec4b9fd640a7d9288534f840b0910be5a1e83a42495926acb
+  checksum_sha256_croqui: c9b97d7c7bd7d1001926fdef3450e30dc8a01a1de312b4dabe3879a7ae0ec6cf
   checksum_sha256_thumbnail: 0f598698530f9bbda980757e782ca7c2e0daff379ab69a7740fa765830111fc9
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 29
     total_setores: 4
     total_grupos: 0
     nota_qualidade: 8111
     total_esportivas: 27
-    tamanho_download_bytes: 920090
+    tamanho_download_bytes: 924958
   localizacao:
     latitude: -203449420
     longitude: -455770310
@@ -153,16 +153,16 @@ croquis:
   estado: MG
   descricao: Croqui do Afloramento Rastro em Arcos, Minas Gerais.
   caminho_relativo: br_mg_arcos_rastro/compilado.binarypb
-  checksum_sha256_croqui: 9137c18aede01d2077ca5f37ef936e7d42e8fe286e5bb5374f5cadc684ca1b1d
+  checksum_sha256_croqui: 49601ce528737d0413dac6a72d7e125f2b72b7f8a8c554cf526b0cc2e2985334
   checksum_sha256_thumbnail: cd2a88b34c86579c7cf631e5773abb272835706f5b45e49bb0f1e362bca7ce39
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 247
     total_setores: 17
     total_grupos: 0
     nota_qualidade: 7844
     total_esportivas: 242
-    tamanho_download_bytes: 2218177
+    tamanho_download_bytes: 2223269
   localizacao:
     latitude: -202953470
     longitude: -456009710
@@ -184,16 +184,16 @@ croquis:
     e à Usina Hidrelétrica Dr. Gravatá, inaugurada em 1914. Um croqui para escalar
     hoje e preservar conhecimento para quem vier depois.
   caminho_relativo: br_mg_betim_pedreira_dr_gravata/compilado.binarypb
-  checksum_sha256_croqui: 8cd7af081a68e8af0dce2eefe789807bd86c055d5accc5181d2200d73b98df8f
+  checksum_sha256_croqui: f6799a0b7ac489ec68b44c1c6d6c960ad62091a2f3a8e7a8fc486130c0e95557
   checksum_sha256_thumbnail: 4e80464b26764e6d96408614ce015d40358956c95eedf4fa73e906bfcb258ebe
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 31
     total_setores: 3
     total_grupos: 1
     nota_qualidade: 5984
     total_esportivas: 31
-    tamanho_download_bytes: 3902851
+    tamanho_download_bytes: 3907081
   localizacao:
     latitude: -199732747
     longitude: -442163477
@@ -209,9 +209,9 @@ croquis:
     mais tradicionais e belas da região, oferecendo vias de diversos estilos e dificuldades
     em quartzito de alta qualidade.
   caminho_relativo: br_mg_caete_monte_alvao/compilado.binarypb
-  checksum_sha256_croqui: 56216e7b6cecdb631cb3d22f8fec8519b47ac0dc3885eb9c394d27d359f434a5
+  checksum_sha256_croqui: df83944263e43f098d2b2c88e40d7ff461889a55d5e235b64961117733c50c60
   checksum_sha256_thumbnail: 03f79ad397717faec98f8288a15d55635b103c61f9b2be5cf92a56b1d804df95
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 55
     total_setores: 9
@@ -219,7 +219,7 @@ croquis:
     nota_qualidade: 5878
     total_esportivas: 44
     total_multiplas_enfiadas: 7
-    tamanho_download_bytes: 406108
+    tamanho_download_bytes: 412764
   localizacao:
     latitude: -199102878
     longitude: -435758238
@@ -231,16 +231,16 @@ croquis:
   estado: MG
   descricao: ''
   caminho_relativo: br_mg_caete_pedra_branca/compilado.binarypb
-  checksum_sha256_croqui: 176ee2c407e18e41fd632a872205cb413247bbb230561dd225a21a0c8fd6b2ca
+  checksum_sha256_croqui: 80dc285ace2e4f2cbae525023ea88643bc250aabcb124b3724898b87489faa51
   checksum_sha256_thumbnail: 5595e0ed31526cb50b44acf14574b4c203e4435e10dbd102f3006ab744f71145
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 40
     total_setores: 2
     total_grupos: 0
     nota_qualidade: 6430
     total_esportivas: 40
-    tamanho_download_bytes: 256646
+    tamanho_download_bytes: 262378
   localizacao:
     latitude: -198897720
     longitude: -436539390
@@ -254,16 +254,16 @@ croquis:
   descricao: Croqui da Pedra Filha, localizada em Caeté, MG. Oferece vias esportivas
     técnicas em dois setores principais.
   caminho_relativo: br_mg_caete_pedra_filha/compilado.binarypb
-  checksum_sha256_croqui: f953e620f82c68d8b4cdc196210faaa3ae846d705ff71aabc8b453c06a93da05
+  checksum_sha256_croqui: f23ef224b02a1c5551ee8098f55ab25117b3e852f03c527e1bd6b154f42a5d20
   checksum_sha256_thumbnail: 86ebad5aaf4e224f8ae16f15622cd24e33922939de8c4909b5ab598c8444a8f2
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 22
     total_setores: 2
     total_grupos: 0
     nota_qualidade: 5610
     total_esportivas: 22
-    tamanho_download_bytes: 107139
+    tamanho_download_bytes: 112871
   localizacao:
     latitude: -198960870
     longitude: -436547850
@@ -279,16 +279,16 @@ croquis:
     Gerais. Localizado na Serra do Espinhaço, reconhecido como um dos melhores lugares
     para a prática de boulder no Brasil.
   caminho_relativo: br_mg_conceicao_do_mato_dentro_festboulder/compilado.binarypb
-  checksum_sha256_croqui: c8c4c940073788e7261ca22851cd412d1b3343e7c7dd6ea2cf6b7ffb5fe35f70
+  checksum_sha256_croqui: cea173a86c35613dd6a8cdf9626b4a79268fba7c8a6cbee61ba6fbdc6187813a
   checksum_sha256_thumbnail: 2286cc0d32c56c598adff448e1a883d58691a861959b5c59e1ad39c0434e4c19
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 221
     total_setores: 32
     total_grupos: 4
     nota_qualidade: 8230
     total_boulders: 221
-    tamanho_download_bytes: 8104058
+    tamanho_download_bytes: 8109916
   localizacao:
     latitude: -190464720
     longitude: -434401570
@@ -302,16 +302,16 @@ croquis:
   descricao: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG,
     com blocos de quartzito de alta qualidade.
   caminho_relativo: br_mg_diamantina_diamaboulder/compilado.binarypb
-  checksum_sha256_croqui: 580dc9fffd690937f5023eacfcec3f14275a50df80bb5bcebffb260096126053
+  checksum_sha256_croqui: db7584d393743201f7400d48107092877f8229054d7ac9b63a017d7b2257ec0a
   checksum_sha256_thumbnail: e4949482a525177c4c86644c29d5d3d840c617994b759fe639817c383053bddb
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 89
     total_setores: 22
     total_grupos: 4
     nota_qualidade: 7786
     total_boulders: 89
-    tamanho_download_bytes: 15955963
+    tamanho_download_bytes: 15960833
   localizacao:
     latitude: -182821730
     longitude: -435199450
@@ -327,9 +327,9 @@ croquis:
     escalada tradicional, esportiva e de aderência como a Parede Principal, Parede
     das Aderências, Pedra do Neri e outras.
   caminho_relativo: br_mg_ferros_ferros/compilado.binarypb
-  checksum_sha256_croqui: 53159d753fd6864ab97ffa691b6ad5a9abd0a4a3e2832320aeea48659d50715f
+  checksum_sha256_croqui: b63fd7031415537b96e6b9ff31a8dd4f9070b24097ef7bffba35f606404f9462
   checksum_sha256_thumbnail: 84902a86389e5ffd380d2584588e2ddcb820bb3b96b90fb6d8cc7ae3feabbb48
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 160
     total_setores: 18
@@ -337,7 +337,7 @@ croquis:
     nota_qualidade: 8146
     total_esportivas: 71
     total_multiplas_enfiadas: 72
-    tamanho_download_bytes: 15052698
+    tamanho_download_bytes: 15058258
   localizacao:
     latitude: -192905010
     longitude: -429844990
@@ -351,9 +351,9 @@ croquis:
   descricao: Este croqui documenta e divulga a prática da escalada no Complexo da
     Pedra Grande em Igarapé/MG, reunindo informações sobre diversos setores e vias.
   caminho_relativo: br_mg_igarape_pedra_grande/compilado.binarypb
-  checksum_sha256_croqui: 1c7a83fb3e18e7461b4beb8c892e2e6d2eea5c3274e0f75cd8461bf4462de7a2
+  checksum_sha256_croqui: 8347d0bdf4ed921ce61737940c5d69669540978240f3fe16f95baf3779b99933
   checksum_sha256_thumbnail: d490580138c1b7f24c772f2d6672e895406739da51bd1880ecabb49cd28b7409
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 241
     total_setores: 21
@@ -362,7 +362,7 @@ croquis:
     total_esportivas: 95
     total_boulders: 104
     total_multiplas_enfiadas: 1
-    tamanho_download_bytes: 53414032
+    tamanho_download_bytes: 53418550
   localizacao:
     latitude: -201176660
     longitude: -443593480
@@ -374,16 +374,16 @@ croquis:
   estado: MG
   descricao: Croqui do Salão Encantado em Januária, MG.
   caminho_relativo: br_mg_januaria_salao_encantado/compilado.binarypb
-  checksum_sha256_croqui: 1baddb3241f901c874d9bd1abcb8b6f58888173821ad7586dddfed7915c5c293
+  checksum_sha256_croqui: 157f9aa0d4ec4f5d706d0a623ab729eeb23a28839b5c3f1155df60b11a8b38a7
   checksum_sha256_thumbnail: 7d240fdac4920b32a566c3b13e7e95a4b953405d284d9e9b43930e2f0fa1a71c
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 45
     total_setores: 7
     total_grupos: 0
     nota_qualidade: 8277
     total_esportivas: 45
-    tamanho_download_bytes: 2738869
+    tamanho_download_bytes: 2741765
   localizacao:
     latitude: -154711340
     longitude: -444448810
@@ -395,16 +395,16 @@ croquis:
   estado: MG
   descricao: Guia de escalada da Gruta da Lapinha em Lagoa Santa, MG.
   caminho_relativo: br_mg_lagoa_santa_gruta_da_lapinha/compilado.binarypb
-  checksum_sha256_croqui: bb02adb76004755b80ea8079f1e15fcb709c0af33b5ac305977fc33fe875d311
+  checksum_sha256_croqui: 3b8800b8323c12e9ddbd6d499c36afa26d1cad0a4cd62f7bedeaf9730dc84cb6
   checksum_sha256_thumbnail: 76c57c2b9159772355858ad8f40ba79a8584dfdda215379031adc9afff1f1416
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 132
     total_setores: 10
     total_grupos: 0
     nota_qualidade: 8306
     total_esportivas: 108
-    tamanho_download_bytes: 593619
+    tamanho_download_bytes: 598203
   localizacao:
     latitude: -195622616
     longitude: -439595684
@@ -420,16 +420,16 @@ croquis:
     Lagoa Santa, MG.  Com cerca de 70 vias, oferece opções para iniciantes e veteranos,
     com acesso fácil e rápido.
   caminho_relativo: br_mg_lagoa_santa_sitio_do_rod/compilado.binarypb
-  checksum_sha256_croqui: fecce37b7c7e23588b86ae7f2e8d37fb4d612fa9a2c55048132f72e252d0c707
+  checksum_sha256_croqui: e9c713e17d904e406214ae1b3c0c4761419ac5ac37d6f6b3eee90d695eaab02e
   checksum_sha256_thumbnail: 65ab5d85f5fb6a078f77306984a141ff013581a8494997c5f77f783c997d4451
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 85
     total_setores: 3
     total_grupos: 0
     nota_qualidade: 7924
     total_esportivas: 74
-    tamanho_download_bytes: 3822946
+    tamanho_download_bytes: 3827520
   localizacao:
     latitude: -195686709
     longitude: -439561783
@@ -441,16 +441,16 @@ croquis:
   estado: MG
   descricao: ''
   caminho_relativo: br_mg_ouro_preto_andorinhas/compilado.binarypb
-  checksum_sha256_croqui: aaf7576b00282f400040293f26cc3b326a94603b0b1c552cabd327fdeea0c564
+  checksum_sha256_croqui: cc111207b76e4dbd583ae9f60c18c9ba8fd3196985570f753452e6b731a92d2d
   checksum_sha256_thumbnail: f6fd316f2dd6ae610fac6ee9137a0b4c2ab388860175d167b03b7bae36efbac0
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 44
     total_setores: 4
     total_grupos: 0
     nota_qualidade: 6515
     total_esportivas: 36
-    tamanho_download_bytes: 2910055
+    tamanho_download_bytes: 2915391
   localizacao:
     latitude: -203703540
     longitude: -434619586
@@ -462,16 +462,16 @@ croquis:
   estado: MG
   descricao: ''
   caminho_relativo: br_mg_ouro_preto_ouroboulder/compilado.binarypb
-  checksum_sha256_croqui: b8650878795495944aa5b08eaafdc149baaa24de99587428390dfd40226d5449
+  checksum_sha256_croqui: 244d1fd0cb2b6760e79dadef48a61fca79be1e5b81ba0f79afd704014ac2984f
   checksum_sha256_thumbnail: 5b0b8c71c7b5ef828d33cb18ce7d7e0f04668f27b9cee4458c05e2ee772ac4c9
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 302
     total_setores: 43
     total_grupos: 3
     nota_qualidade: 8257
     total_boulders: 302
-    tamanho_download_bytes: 78436538
+    tamanho_download_bytes: 78441752
   localizacao:
     latitude: -203677334
     longitude: -435075136
@@ -483,16 +483,16 @@ croquis:
   estado: MG
   descricao: ''
   caminho_relativo: br_mg_ouro_preto_ouroboulder_sunset/compilado.binarypb
-  checksum_sha256_croqui: d8c55e76b2e36211f530c702d3f584f3053820dac3b806611f9c13fe8ed30df7
+  checksum_sha256_croqui: 961932e06a364d5d7131c3b2688a08963191a97260ed73eca1d6ddb768293e91
   checksum_sha256_thumbnail: 6e6baa3651753e1c62ba612181a8b62509dbe7ea04e07fe12b33b560f0d45c96
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 36
     total_setores: 8
     total_grupos: 1
     nota_qualidade: 7755
     total_boulders: 36
-    tamanho_download_bytes: 2748360
+    tamanho_download_bytes: 2753630
   localizacao:
     latitude: -203600960
     longitude: -435035650
@@ -508,16 +508,16 @@ croquis:
     Guia de escalada da face mineira da Pedra da Divisa, em Paraisópolis, MG.
     Contém vias esportivas e móveis em diversos setores como Cangaço, Ditados, Cervejas, Questão de Tempo e Hospício.
   caminho_relativo: br_mg_paraisopolis_pedra_da_divisa/compilado.binarypb
-  checksum_sha256_croqui: 409daae5e8184906fd749c969f7e6275f911c880d4139d96998e8d5a4a549bf0
+  checksum_sha256_croqui: 8d0c4d2e056363081f1c43d76f9efbca36c63bac1a094dd2056da92c446e4520
   checksum_sha256_thumbnail: be6561976a3ef2c0f957fc3c72cdb7f0572b912d2d1e74ed1aa23fa1a8d0ebbd
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 43
     total_setores: 5
     total_grupos: 0
     nota_qualidade: 7329
     total_esportivas: 29
-    tamanho_download_bytes: 3593933
+    tamanho_download_bytes: 3598767
   localizacao:
     latitude: -226888190
     longitude: -457863610
@@ -530,9 +530,9 @@ croquis:
   descricao: Pico de escalada em calcário clássico da região, com vias esportivas
     e móveis.
   caminho_relativo: br_mg_pedro_leopoldo_gruta_do_bau/compilado.binarypb
-  checksum_sha256_croqui: 28cf824a351d268fb66b5bad90a59bcdb63ba8a23b35020459e76dc4f84ec6c2
+  checksum_sha256_croqui: ccf5a569641cd39ab2815b85d64cfae39e8c41e0211abece7d4966e582649e33
   checksum_sha256_thumbnail: dd7a58f4b98506504be378b79117fe97b45fcd5fc927d31680d4c20a54b59052
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 339
     total_setores: 13
@@ -540,7 +540,7 @@ croquis:
     nota_qualidade: 8376
     total_esportivas: 292
     total_multiplas_enfiadas: 2
-    tamanho_download_bytes: 3114752
+    tamanho_download_bytes: 3119326
   localizacao:
     latitude: -195534530
     longitude: -439898860
@@ -552,16 +552,16 @@ croquis:
   estado: MG
   descricao: ''
   caminho_relativo: br_mg_sabara_pedra_rachada_setor_horizonte/compilado.binarypb
-  checksum_sha256_croqui: 0c0154f17262a16c89872c16a82b0e53086dbbc0bcbb5bd4fef9e4f578d61cd3
+  checksum_sha256_croqui: cf067a47c0b3e32e93c772fecea7a1929554f7cbce06f4647b5cde19e599acea
   checksum_sha256_thumbnail: aa6f7fb7f45880dafaba9758e1926aacf072a9b77fec3dda5d336b1404ce2ba9
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 61
     total_setores: 10
     total_grupos: 1
     nota_qualidade: 7137
     total_boulders: 61
-    tamanho_download_bytes: 11762808
+    tamanho_download_bytes: 11768194
   localizacao:
     latitude: -198396970
     longitude: -437722740
@@ -573,16 +573,16 @@ croquis:
   estado: MG
   descricao: Pico da Vó Gusta em Sacramento, MG. Próximo a Rifaina.
   caminho_relativo: br_mg_sacramento_vo_gusta/compilado.binarypb
-  checksum_sha256_croqui: 3301c17ffebe52d68c4c19a706025271c7955a9235871903272732be98ea71ed
+  checksum_sha256_croqui: fb58fef9693791d46ba219bb7fc3676e8e4922a6dd98b16dd8d74948a751a1b4
   checksum_sha256_thumbnail: 83839077a1e4d6e4fd3c794ca5d5c9db433e6e933db95d3cc185f8b24e99c539
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 11
     total_setores: 1
     total_grupos: 0
     nota_qualidade: 8331
     total_esportivas: 11
-    tamanho_download_bytes: 2183488
+    tamanho_download_bytes: 2189151
   localizacao:
     latitude: -199973890
     longitude: -473989720
@@ -594,16 +594,16 @@ croquis:
   estado: MG
   descricao: ''
   caminho_relativo: br_mg_santa_luzia_morro_do_carrapato_setor_covide/compilado.binarypb
-  checksum_sha256_croqui: 3df492cab56b7ccf17e1f86e2c42390287c0887fffded2cf031c0bab38831c1b
+  checksum_sha256_croqui: 558207804501e6d1fe2b5904e9a1bbe92b6285551daab32b753f645c1b8b891d
   checksum_sha256_thumbnail: 0c93f073dc2a415f562f1f237494c4b1f939f50bd050323fc9e073bc69a1d8f1
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 31
     total_setores: 3
     total_grupos: 0
     nota_qualidade: 6750
     total_esportivas: 31
-    tamanho_download_bytes: 12964900
+    tamanho_download_bytes: 12969776
   localizacao:
     latitude: -197584200
     longitude: -438851100
@@ -615,9 +615,9 @@ croquis:
   estado: MG
   descricao: ''
   caminho_relativo: br_mg_santa_luzia_santuario/compilado.binarypb
-  checksum_sha256_croqui: 02471e78aa0b32c10d176e758db6f131bfa90d2de3c4bca0f533a8e8bd5d86a0
+  checksum_sha256_croqui: 927d894ac7443ceaf9ca5e54b2292e393767c960a4501efb01535be0ab373265
   checksum_sha256_thumbnail: cd072d8437c4155c6b8fcebbaaaa568e742daa5ed12c64a6c63ccbdfc1b9a951
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 46
     total_setores: 3
@@ -625,7 +625,7 @@ croquis:
     nota_qualidade: 7540
     total_esportivas: 21
     total_multiplas_enfiadas: 25
-    tamanho_download_bytes: 2317791
+    tamanho_download_bytes: 2322543
   localizacao:
     latitude: -197022921
     longitude: -438754158
@@ -639,16 +639,16 @@ croquis:
   descricao: O Setor Rock Master, localizado na Serra do Cipó (Santana do Riacho -
     MG), é um clássico setor de escalada esportiva com vias de 5b a 10b.
   caminho_relativo: br_mg_santana_do_riacho_serra_do_cipo_rock_master/compilado.binarypb
-  checksum_sha256_croqui: 0a528c71e3c65abc8aed236a698379330e11c1078098ba7522d8e577343a91a6
+  checksum_sha256_croqui: 4ccf70099395fba7d54459edebb8a61dbe2b1559837c646f985778f0c1f493ef
   checksum_sha256_thumbnail: 4b48ba5cddb5e36d05bf933205a865c923dea6c9df28926e97ebdae19da210de
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 35
     total_setores: 1
     total_grupos: 0
     nota_qualidade: 8120
     total_esportivas: 35
-    tamanho_download_bytes: 525420
+    tamanho_download_bytes: 530818
   localizacao:
     latitude: -193155830
     longitude: -436135000
@@ -662,16 +662,16 @@ croquis:
   descricao: Guia de escalada da Serra do Lenheiro em São João Del Rei - MG (5ª Edição,
     2025).
   caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro/compilado.binarypb
-  checksum_sha256_croqui: e29b1ed3860d20b32fcdba5d9f62f1354f8d67a0841d006e1a13af01d3062d01
+  checksum_sha256_croqui: a2fa62db68ee5f0893720d3063188000abc2666a7e7f8d78483ade1338bbc3d0
   checksum_sha256_thumbnail: 6b567bf0f04a055be1ddde56cc1f36e7fe4b908fd8fdbab98564099e3bc429ab
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 310
     total_setores: 26
     total_grupos: 4
     nota_qualidade: 8342
     total_esportivas: 207
-    tamanho_download_bytes: 15360289
+    tamanho_download_bytes: 15365149
   localizacao:
     latitude: -211406830
     longitude: -442847810
@@ -685,16 +685,16 @@ croquis:
   descricao: Guia de escalada em boulder do setor Ave Maria, na Serra do Lenheiro
     em São João del Rei - MG (1ª Edição, 2017).
   caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017/compilado.binarypb
-  checksum_sha256_croqui: 8f4da074542e018dd6e37d0a3ed1c72aeb699b4d11910bdb8e25b4c73b88e99e
+  checksum_sha256_croqui: 865663dc53f3823079661b8715ba879c99fe9bb1895bf7828600b9ffdee45ca4
   checksum_sha256_thumbnail: 8bea9a58c1af2476bf89e447d5fb1b46ea51e0f6e3cd31a90b6b0c420a683752
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 127
     total_setores: 38
     total_grupos: 5
     nota_qualidade: 8326
     total_boulders: 127
-    tamanho_download_bytes: 7968842
+    tamanho_download_bytes: 7973702
   localizacao:
     latitude: -211406830
     longitude: -442847810
@@ -706,16 +706,16 @@ croquis:
   estado: MG
   descricao: ''
   caminho_relativo: br_mg_sete_lagoas_sinuosa/compilado.binarypb
-  checksum_sha256_croqui: cad55ecaf94c1be36b4c493903edb87a7ad1ab8b6a67b23896321795c2f43a20
+  checksum_sha256_croqui: 99fb3144d77d740779487c30173f721d1d274349bd4e172a5ecd50646116291a
   checksum_sha256_thumbnail: 2bc1ee7c1538698d4dfbd8014b198048449e9541e08c05ee71469c1354d72bed
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 141
     total_setores: 15
     total_grupos: 1
     nota_qualidade: 8270
     total_esportivas: 135
-    tamanho_download_bytes: 18315932
+    tamanho_download_bytes: 18320626
   localizacao:
     latitude: -194618320
     longitude: -442793680
@@ -729,16 +729,16 @@ croquis:
   descricao: Setor Capelinha localizado entre os municipios de Nova Friburgo e Bom
     Jardim /RJ
   caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.binarypb
-  checksum_sha256_croqui: 0b63711d1247e990d9ea1e87a5ba5cdb1deacb6ad0d65b21ae58bc20ed36c180
+  checksum_sha256_croqui: b0b8e56ead138d3050653d5f2c2b29dc83f6ca94bc04c1781500d6e20d2905eb
   checksum_sha256_thumbnail: e188f6665ef5d9916e72701bdfd1677c2cf22f480d626f8d6ac7d9d1fbff1230
-  timestamp_update: '2026-12-20T13:59:17Z'
+  timestamp_update: '2026-12-20T16:12:35Z'
   precomputados:
     total_escaladas: 15
     total_setores: 1
     total_grupos: 0
     nota_qualidade: 8408
     total_esportivas: 15
-    tamanho_download_bytes: 9988645
+    tamanho_download_bytes: 9991997
   localizacao:
     latitude: -222285860
     longitude: -424249510
