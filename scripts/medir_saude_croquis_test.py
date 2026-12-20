@@ -56,7 +56,7 @@ class TestMedirSaudeCroquis(unittest.TestCase):
                 "conteudo": {
                     "latitude_referencia_e7": -210000000,
                     "longitude_referencia_e7": -440000000,
-                    "versao": 3,
+                    "versao": 4,
                     "nos": [
                         {
                             "no_osm_id": 10,

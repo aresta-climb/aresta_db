@@ -4040,7 +4040,7 @@ def test_compilar_croqui_sintetiza_dual_write_v4_no_ultimo_instante_com_paridade
     (croqui_dir / "malha_estrada.yaml").write_text(
         serializar_yaml(
             {
-                "versao": 3,
+                "versao": 4,
                 "latitude_referencia_e7": -200800000,
                 "longitude_referencia_e7": -443200000,
                 "nos": [

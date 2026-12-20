@@ -29,6 +29,7 @@ from scripts.gerar_malha_estrada_lib import (
     calcular_velocidade_sem_transito_kmh,
     construir_malha_estrada_proto,
     construir_query_overpass,
+    eh_via_urbana,
     extrair_linhas_malha_de_croqui_proto,
     gerar_malha_estrada_croqui,
     malha_estrada_croqui_atualizada,
@@ -246,9 +247,9 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
     assert etapas_progresso[-1][1] == 100
 
     croqui.malha_estrada.conteudo.CopyFrom(malha_proto)
-    assert VERSAO_ATUAL_MALHA_ESTRADA == 3
-    assert croqui.malha_estrada.conteudo.versao == 3
-    assert obter_versao_malha_estrada_croqui(croqui) == 3
+    assert VERSAO_ATUAL_MALHA_ESTRADA == 4
+    assert croqui.malha_estrada.conteudo.versao == 4
+    assert obter_versao_malha_estrada_croqui(croqui) == 4
     assert malha_estrada_croqui_sincronizada(croqui) is True
     assert malha_estrada_croqui_atualizada(croqui) is True
 
@@ -258,15 +259,15 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
     assert dists[0]["distancia_metros"] == 0
     assert dists[1]["na_borda"] == 1
 
-    # Se a versão for anterior (< 3), continua sincronizada (exportando para o catálogo), mas NÃO atualizada
-    croqui.malha_estrada.conteudo.versao = 2
-    assert obter_versao_malha_estrada_croqui(croqui) == 2
+    # Se a versão for anterior (< 4), continua sincronizada (exportando para o catálogo), mas NÃO atualizada
+    croqui.malha_estrada.conteudo.versao = 3
+    assert obter_versao_malha_estrada_croqui(croqui) == 3
     assert malha_estrada_croqui_sincronizada(croqui) is True
     assert malha_estrada_croqui_atualizada(croqui) is False
-    nos_v2, dists_v2 = extrair_linhas_malha_de_croqui_proto("uid_1", croqui)
-    assert len(nos_v2) == 2
-    assert len(dists_v2) == 2
-    croqui.malha_estrada.conteudo.versao = 3
+    nos_v3, dists_v3 = extrair_linhas_malha_de_croqui_proto("uid_1", croqui)
+    assert len(nos_v3) == 2
+    assert len(dists_v3) == 2
+    croqui.malha_estrada.conteudo.versao = 4
 
     # Ao alterar a coordenada do croqui sem regerar a malha, ela passa a ser detectada como defasada
     croqui.localizacao.latitude = -201000000
@@ -350,14 +351,14 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
         )
         is False
     )
-    # Em dict, se versao < 3, malha_estrada_croqui_sincronizada é True mas malha_estrada_croqui_atualizada é False
-    dict_v2_antigo = {
+    # Em dict, se versao < 4, malha_estrada_croqui_sincronizada é True mas malha_estrada_croqui_atualizada é False
+    dict_v3_antigo = {
         "localizacao": {"latitude": -200000000, "longitude": -440000000},
         "malha_estrada": {
             "conteudo": {
                 "latitude_referencia_e7": -200000000,
                 "longitude_referencia_e7": -440000000,
-                "versao": 2,
+                "versao": 3,
                 "nos": [
                     {"no_osm_id": 100, "distancia_metros": 0, "duracao_minutos": 0},
                     {"no_osm_id": 101, "distancia_metros": 3500, "duracao_minutos": 5},
@@ -365,11 +366,11 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
             }
         },
     }
-    assert obter_versao_malha_estrada_croqui(dict_v2_antigo) == 2
-    assert malha_estrada_croqui_sincronizada(dict_v2_antigo) is True
-    assert malha_estrada_croqui_atualizada(dict_v2_antigo) is False
+    assert obter_versao_malha_estrada_croqui(dict_v3_antigo) == 3
+    assert malha_estrada_croqui_sincronizada(dict_v3_antigo) is True
+    assert malha_estrada_croqui_atualizada(dict_v3_antigo) is False
 
-    dict_v3 = {
+    dict_v4 = {
         "localizacao": {"latitude": -200000000, "longitude": -440000000},
         "malha_estrada": {
             "conteudo": {
@@ -383,9 +384,9 @@ def test_malha_estrada_croqui_proto_conversao_e_deteccao_de_defasagem() -> None:
             }
         },
     }
-    assert obter_versao_malha_estrada_croqui(dict_v3) == 3
-    assert malha_estrada_croqui_sincronizada(dict_v3) is True
-    assert malha_estrada_croqui_atualizada(dict_v3) is True
+    assert obter_versao_malha_estrada_croqui(dict_v4) == 4
+    assert malha_estrada_croqui_sincronizada(dict_v4) is True
+    assert malha_estrada_croqui_atualizada(dict_v4) is True
 
 
 def test_gerar_malha_retorna_vazio_para_coordenada_zero_ou_resposta_vazia() -> None:
@@ -546,17 +547,18 @@ def test_cliente_overpass_streaming_progresso_em_mb_e_cancelamento_entre_blocos(
 
 
 def test_calcular_velocidade_sem_transito_e_dijkstra_escolhe_caminho_mais_rapido() -> None:
-    assert calcular_velocidade_sem_transito_kmh({"highway": "motorway"}) == 82.0
-    assert calcular_velocidade_sem_transito_kmh({"highway": "trunk"}) == 68.0
-    assert calcular_velocidade_sem_transito_kmh({"highway": "primary"}) == 58.0
-    assert calcular_velocidade_sem_transito_kmh({"highway": "secondary"}) == 46.0
-    assert calcular_velocidade_sem_transito_kmh({"highway": "tertiary"}) == 36.0
+    # Rodovias rurais abertas sem maxspeed usam o teto calibrado por classe
+    assert calcular_velocidade_sem_transito_kmh({"highway": "motorway"}) == 90.0
+    assert calcular_velocidade_sem_transito_kmh({"highway": "trunk"}) == 78.0
+    assert calcular_velocidade_sem_transito_kmh({"highway": "primary"}) == 68.0
+    assert calcular_velocidade_sem_transito_kmh({"highway": "secondary"}) == 55.0
+    assert calcular_velocidade_sem_transito_kmh({"highway": "tertiary"}) == 42.0
     assert calcular_velocidade_sem_transito_kmh({"highway": "unclassified"}) == 22.0
     assert (
         calcular_velocidade_sem_transito_kmh({"highway": "unclassified", "surface": "asphalt"})
-        == 30.0
+        == 35.0
     )
-    assert calcular_velocidade_sem_transito_kmh({"highway": "residential"}) == 19.8
+    assert calcular_velocidade_sem_transito_kmh({"highway": "residential"}) == 18.6
     assert calcular_velocidade_sem_transito_kmh({"highway": "track"}) == 15.0
     assert (
         calcular_velocidade_sem_transito_kmh({"highway": "secondary", "surface": "unpaved"}) == 24.0
@@ -567,28 +569,56 @@ def test_calcular_velocidade_sem_transito_e_dijkstra_escolhe_caminho_mais_rapido
     assert (
         calcular_velocidade_sem_transito_kmh({"highway": "tertiary", "tracktype": "grade3"}) == 24.0
     )
-    assert calcular_velocidade_sem_transito_kmh({"highway": "trunk", "maxspeed": "60"}) == 37.2
+
+    # Autoestradas (motorway/motorway_link) iluminadas e rodovias rurais com maxspeed <= 60 preservam regime rodoviário
+    assert eh_via_urbana({"highway": "motorway", "lit": "yes", "maxspeed": "100 km/h"}) is False
+    assert (
+        calcular_velocidade_sem_transito_kmh(
+            {"highway": "motorway", "lit": "yes", "maxspeed": "100 km/h"}
+        )
+        == 92.0
+    )
+    assert eh_via_urbana({"highway": "trunk", "maxspeed": "60"}) is False
+    assert calcular_velocidade_sem_transito_kmh({"highway": "trunk", "maxspeed": "60"}) == 55.2
+    assert eh_via_urbana({"highway": "primary", "lit": "yes", "maxspeed": "80"}) is False
     assert (
         calcular_velocidade_sem_transito_kmh({"highway": "primary", "lit": "yes", "maxspeed": "80"})
-        == 37.2
+        == 73.6
     )
-    assert calcular_velocidade_sem_transito_kmh({"highway": "primary", "lit": "yes"}) == 34.1
+
+    # Vias urbanas: iluminadas com maxspeed <= 70 (ou ausente), logradouros urbanos sem ref ou ruas locais
+    assert eh_via_urbana({"highway": "primary", "lit": "yes", "maxspeed": "60"}) is True
+    assert (
+        calcular_velocidade_sem_transito_kmh({"highway": "primary", "lit": "yes", "maxspeed": "60"})
+        == 34.8
+    )
+    assert eh_via_urbana({"highway": "primary", "lit": "yes"}) is True
+    assert calcular_velocidade_sem_transito_kmh({"highway": "primary", "lit": "yes"}) == 31.9
+    assert eh_via_urbana({"highway": "secondary", "name": "Avenida Antônio Carlos"}) is True
+    assert (
+        calcular_velocidade_sem_transito_kmh(
+            {"highway": "secondary", "name": "Avenida Antônio Carlos"}
+        )
+        == 27.8
+    )
+    assert (
+        eh_via_urbana(
+            {"highway": "trunk", "ref": "BR-356", "name": "Avenida Nossa Senhora do Carmo"}
+        )
+        is False
+    )
     assert (
         calcular_velocidade_sem_transito_kmh({"highway": "primary", "junction": "roundabout"})
         == 25.0
     )
     assert (
-        calcular_velocidade_sem_transito_kmh({"highway": "motorway", "maxspeed": "100 km/h"})
-        == 74.0
-    )
-    assert (
-        calcular_velocidade_sem_transito_kmh({"highway": "primary", "maxspeed": "signals"}) == 58.0
+        calcular_velocidade_sem_transito_kmh({"highway": "primary", "maxspeed": "signals"}) == 68.0
     )
 
     # Pico em (0.0, 0.0) -> nó 1
     # Nó de origem 2 em (0.09, 0.0) (~10 km em linha reta):
     # - Rota A (direta por track de terra, ~10 km a 15 km/h => ~40 min): 1 -> 2
-    # - Rota B (desvio por motorway via nó 3 em (0.045, 0.07), ~18.7 km a 82 km/h => ~14 min): 1 -> 3 -> 2
+    # - Rota B (desvio por motorway via nó 3 em (0.045, 0.07), ~18.7 km a 90 km/h => ~12-13 min): 1 -> 3 -> 2
     elementos: list[dict[str, Any]] = [
         {"type": "node", "id": 1, "lat": 0.0, "lon": 0.0},
         {"type": "node", "id": 2, "lat": 0.09, "lon": 0.0},
@@ -609,30 +639,83 @@ def test_calcular_velocidade_sem_transito_e_dijkstra_escolhe_caminho_mais_rapido
 
     assert mapa_dist[1]["distancia_metros"] == 0
     assert mapa_dist[1]["duracao_minutos"] == 0
-    # Nó 2 deve ter sido alcançado pela Rota B (motorway: ~18.7 km e ~14 min, em vez de ~10 km e ~40 min)
+    # Nó 2 deve ter sido alcançado pela Rota B (motorway: ~18.7 km e ~12-14 min, em vez de ~10 km e ~40 min)
     assert mapa_dist[2]["distancia_metros"] > 15000
-    assert 12 <= mapa_dist[2]["duracao_minutos"] <= 16
+    assert 11 <= mapa_dist[2]["duracao_minutos"] <= 15
 
 
-def test_penalidade_cruzamentos_favorece_contorno_sem_intersecoes() -> None:
-    # Dois caminhos secondary de comprimento praticamente idêntico entre Nó 1 (0.0, 0.0) e Nó 2 (0.10, 0.0):
-    # - Rota Norte (via lon=+0.001): livre de cruzamentos intermediários
-    # - Rota Sul (via lon=-0.001): atravessa 20 cruzamentos de grau >= 3 com ruas transversais
-    # O Dijkstra deve preferir a Rota Norte e registrar menor tempo do que se usasse a Rota Sul!
-    elementos: list[dict[str, Any]] = [
+def test_limitacao_fisica_por_raio_de_curvatura_desacelera_serra_sinuosa() -> None:
+    # Compara duas rodovias `primary` (68 km/h nominal) ligando (0.0, 0.0) a (0.105, 0.0) (~11.7 km):
+    # - Cenário A: reta perfeita (~11.7 km a 68 km/h => ~10 min)
+    # - Cenário B: zigue-zague serrano com curvas fechadas a cada ~100 m e deflexões fortes
+    #   (incluindo vértice duplicado para validar robustez contra segmento de comprimento zero)
+    elementos_reta: list[dict[str, Any]] = [
+        {"type": "node", "id": 1, "lat": 0.0, "lon": 0.0},
+        {"type": "node", "id": 2, "lat": 0.0525, "lon": 0.0},
+        {"type": "node", "id": 3, "lat": 0.105, "lon": 0.0},
+        {"type": "way", "id": 10, "nodes": [1, 2, 3], "tags": {"highway": "primary"}},
+    ]
+    _, dists_reta = gerar_malha_estrada_croqui(
+        "uid_reta", 0, 100, ClienteOverpassFake(elementos_padrao=elementos_reta)
+    )
+    mapa_reta = {d["no_osm_id"]: d for d in dists_reta}
+
+    elementos_serra: list[dict[str, Any]] = [
+        {"type": "node", "id": 1, "lat": 0.0, "lon": 0.0},
+    ]
+    nos_serra = [1]
+    # 100 passos de ~100 m em latitude (0..0.099°, mantendo o nó 3 isolado na célula [0.10, 0.12))
+    # alternando ±0.0005° em longitude (~55 m), gerando curvas fechadas contínuas
+    for idx in range(1, 100):
+        nid = 100 + idx
+        lat = idx * 0.00099
+        lon = 0.0005 if idx % 2 == 1 else -0.0005
+        elementos_serra.append({"type": "node", "id": nid, "lat": lat, "lon": lon})
+        nos_serra.append(nid)
+        if idx == 50:
+            # Nó duplicado na mesma coordenada testa robustez contra vetor nulo na curvatura
+            elementos_serra.append({"type": "node", "id": 999, "lat": lat, "lon": lon})
+            nos_serra.append(999)
+    elementos_serra.append({"type": "node", "id": 3, "lat": 0.105, "lon": 0.0})
+    nos_serra.append(3)
+    elementos_serra.append(
+        {"type": "way", "id": 20, "nodes": nos_serra, "tags": {"highway": "primary"}}
+    )
+
+    _, dists_serra = gerar_malha_estrada_croqui(
+        "uid_serra", 0, 100, ClienteOverpassFake(elementos_padrao=elementos_serra)
+    )
+    mapa_serra = {d["no_osm_id"]: d for d in dists_serra}
+
+    # Na reta ~11.7 km leva ~10 min; na serra sinuosa (mesmo marcada como primary 68 km/h) a velocidade
+    # média efetiva cai drasticamente pela aceleração lateral máxima, levando bem mais que o dobro!
+    assert 9 <= mapa_reta[3]["duracao_minutos"] <= 11
+    assert mapa_serra[3]["duracao_minutos"] >= mapa_reta[3]["duracao_minutos"] * 2
+
+
+def test_penalidade_cruzamentos_aplica_apenas_em_nos_urbanos() -> None:
+    # 1) Em malha urbana (`lit=yes` + transversais `residential`), o contorno livre vence a avenida com 24 cruzamentos:
+    #    - Rota Norte (via lon=+0.015): ligeiramente mais longa (~11.61 km, +60s de trajeto), sem cruzamentos urbanos
+    #    - Rota Sul (via lon=-0.001): mais curta (~11.15 km), porém atravessa 24 cruzamentos urbanos (+96s)
+    elementos_urbano: list[dict[str, Any]] = [
         {"type": "node", "id": 1, "lat": 0.0, "lon": 0.0},
         {"type": "node", "id": 2, "lat": 0.10, "lon": 0.0},
-        {"type": "node", "id": 10, "lat": 0.05, "lon": 0.02},
-        {"type": "way", "id": 100, "nodes": [1, 10, 2], "tags": {"highway": "secondary"}},
+        {"type": "node", "id": 10, "lat": 0.05, "lon": 0.015},
+        {
+            "type": "way",
+            "id": 100,
+            "nodes": [1, 10, 2],
+            "tags": {"highway": "secondary", "lit": "yes"},
+        },
     ]
     nos_sul = [1]
     for idx in range(1, 25):
         nid_cruz = 1000 + idx
         nid_ramo = 2000 + idx
         lat_cruz = idx * (0.10 / 25.0)
-        elementos.append({"type": "node", "id": nid_cruz, "lat": lat_cruz, "lon": -0.001})
-        elementos.append({"type": "node", "id": nid_ramo, "lat": lat_cruz, "lon": -0.003})
-        elementos.append(
+        elementos_urbano.append({"type": "node", "id": nid_cruz, "lat": lat_cruz, "lon": -0.001})
+        elementos_urbano.append({"type": "node", "id": nid_ramo, "lat": lat_cruz, "lon": -0.003})
+        elementos_urbano.append(
             {
                 "type": "way",
                 "id": 3000 + idx,
@@ -642,25 +725,51 @@ def test_penalidade_cruzamentos_favorece_contorno_sem_intersecoes() -> None:
         )
         nos_sul.append(nid_cruz)
     nos_sul.append(2)
-    elementos.append({"type": "way", "id": 200, "nodes": nos_sul, "tags": {"highway": "secondary"}})
-
-    # Também inclui cruzamento de rank 1 (trunk) para cobrir penalidade reduzida de trevo
-    elementos.extend(
-        [
-            {"type": "node", "id": 50, "lat": -0.05, "lon": 0.0},
-            {"type": "node", "id": 51, "lat": -0.05, "lon": 0.01},
-            {"type": "node", "id": 52, "lat": -0.10, "lon": 0.0},
-            {"type": "way", "id": 500, "nodes": [1, 50, 52], "tags": {"highway": "trunk"}},
-            {"type": "way", "id": 501, "nodes": [50, 51], "tags": {"highway": "trunk_link"}},
-        ]
+    elementos_urbano.append(
+        {"type": "way", "id": 200, "nodes": nos_sul, "tags": {"highway": "secondary", "lit": "yes"}}
     )
 
-    fake = ClienteOverpassFake(elementos_padrao=elementos)
-    _, dists = gerar_malha_estrada_croqui("uid_cruzamentos", 0, 100, fake)
-    mapa = {d["no_osm_id"]: d for d in dists}
-    # A Rota Norte (~11.55 km) é ligeiramente mais longa em metros que a Rota Sul (~11.12 km),
-    # mas vence em tempo graças aos 24 cruzamentos (+96s) da Rota Sul!
-    assert mapa[2]["distancia_metros"] > 11400
+    _, dists_urb = gerar_malha_estrada_croqui(
+        "uid_cruz_urbano", 0, 100, ClienteOverpassFake(elementos_padrao=elementos_urbano)
+    )
+    mapa_urb = {d["no_osm_id"]: d for d in dists_urb}
+    # A Rota Norte (~11.61 km) vence a Rota Sul (~11.15 km) graças aos 24 cruzamentos urbanos (+96s)
+    assert mapa_urb[2]["distancia_metros"] > 11400
+
+    # 2) Em rodovia rural aberta (primary sem `lit` cruzando vicinais `tertiary` rurais), NÃO há penalidade
+    #    de semáforo/esquina, então a Rota Sul mais curta (~11.15 km) vence a Rota Norte (~11.61 km)!
+    elementos_rural: list[dict[str, Any]] = [
+        {"type": "node", "id": 1, "lat": 0.0, "lon": 0.0},
+        {"type": "node", "id": 2, "lat": 0.10, "lon": 0.0},
+        {"type": "node", "id": 10, "lat": 0.05, "lon": 0.015},
+        {"type": "way", "id": 100, "nodes": [1, 10, 2], "tags": {"highway": "primary"}},
+    ]
+    nos_sul_rural = [1]
+    for idx in range(1, 25):
+        nid_cruz = 1000 + idx
+        nid_ramo = 2000 + idx
+        lat_cruz = idx * (0.10 / 25.0)
+        elementos_rural.append({"type": "node", "id": nid_cruz, "lat": lat_cruz, "lon": -0.001})
+        elementos_rural.append({"type": "node", "id": nid_ramo, "lat": lat_cruz, "lon": -0.003})
+        elementos_rural.append(
+            {
+                "type": "way",
+                "id": 3000 + idx,
+                "nodes": [nid_cruz, nid_ramo],
+                "tags": {"highway": "tertiary"},
+            }
+        )
+        nos_sul_rural.append(nid_cruz)
+    nos_sul_rural.append(2)
+    elementos_rural.append(
+        {"type": "way", "id": 200, "nodes": nos_sul_rural, "tags": {"highway": "primary"}}
+    )
+
+    _, dists_rural = gerar_malha_estrada_croqui(
+        "uid_cruz_rural", 0, 100, ClienteOverpassFake(elementos_padrao=elementos_rural)
+    )
+    mapa_rural = {d["no_osm_id"]: d for d in dists_rural}
+    assert mapa_rural[2]["distancia_metros"] < 11300
 
 
 def test_eleicao_por_quadrante_inteiro_e_grau_estavel_por_camada() -> None:
