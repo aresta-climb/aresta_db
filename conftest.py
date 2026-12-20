@@ -92,6 +92,8 @@ def _limpar_janelas_qt_apos_teste() -> Any:
 
 
 def pytest_configure(config: Any) -> None:
+    prof = int(os.environ.get("ARESTA_PYTEST_PROFUNDIDADE", "0")) + 1
+    os.environ["ARESTA_PYTEST_PROFUNDIDADE"] = str(prof)
     if "QT_QPA_PLATFORM" not in os.environ:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     os.environ["PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK"] = "True"
@@ -109,6 +111,8 @@ def pytest_configure(config: Any) -> None:
 def pytest_sessionfinish(session: Any, exitstatus: int) -> None:
     if hasattr(session, "config"):
         session.config._aresta_exitstatus = exitstatus
+    if int(os.environ.get("ARESTA_PYTEST_PROFUNDIDADE", "1")) > 1:
+        return
 
     try:
         from tests.bloqueador_rede import restaurar_acesso_rede
@@ -144,6 +148,11 @@ def pytest_unconfigure(config: Any) -> None:
     Em execuções locais sem xdist, destrói ordenadamente widgets órfãos e a QApplication após todos os
     plugins (pytest-qt, pytest-cov) concluírem seus relatórios.
     """
+    prof = max(0, int(os.environ.get("ARESTA_PYTEST_PROFUNDIDADE", "1")) - 1)
+    os.environ["ARESTA_PYTEST_PROFUNDIDADE"] = str(prof)
+    if prof > 0:
+        return
+
     if os.environ.get("CI") or os.environ.get("ARESTA_FAST_EXIT"):
         try:
             import faulthandler
