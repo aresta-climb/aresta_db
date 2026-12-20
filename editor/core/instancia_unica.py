@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-import contextlib
 import os
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +16,26 @@ from editor.core.serializacao_util import (
 from editor.core.serializacao_util import (
     carregar_yaml,
 )
+from editor.core.trava_arquivo import trava_arquivo_operacao
 from editor.plataforma import trazer_janela_para_frente
+
+__all__ = [
+    "NOME_SERVIDOR_SELECAO",
+    "PREFIXO_SERVIDOR_CROQUI",
+    "VARIAVEL_AMBIENTE_PREFIXO_IPC",
+    "ativar_janela_existente",
+    "encerrar_servidor_local",
+    "extrair_id_croqui_de_pasta",
+    "iniciar_servidor_instancia_unica",
+    "iniciar_trava_croqui",
+    "iniciar_trava_selecao",
+    "obter_nome_servidor_croqui",
+    "obter_nome_servidor_selecao",
+    "trava_arquivo_operacao",
+    "verificar_croqui_ja_aberto",
+    "verificar_se_ja_em_execucao",
+    "verificar_selecao_ja_aberta",
+]
 
 NOME_SERVIDOR_SELECAO = "ArestaEditorTelaSelecao"
 PREFIXO_SERVIDOR_CROQUI = "ArestaEditorCroqui_"
@@ -246,40 +264,3 @@ def encerrar_servidor_local(servidor: QLocalServer | None) -> None:
     servidor.close()
     if nome_servidor:
         QLocalServer.removeServer(nome_servidor)
-
-
-@contextlib.contextmanager
-def trava_arquivo_operacao(
-    caminho_lock: Path, timeout_s: float = 10.0, idade_maxima_orfao_s: float = 120.0
-) -> Iterator[None]:
-    """
-    Gerenciador de contexto que garante exclusão mútua via arquivo de lock atômico (`O_CREAT | O_EXCL`),
-    útil para proteger operações Git compartilhadas entre múltiplas janelas do Editor.
-    """
-    caminho_lock.parent.mkdir(parents=True, exist_ok=True)
-    inicio = time.monotonic()
-    fd: int | None = None
-
-    while True:
-        try:
-            fd = os.open(str(caminho_lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, f"{os.getpid()}\n".encode("ascii"))
-            os.close(fd)
-            fd = None
-            break
-        except FileExistsError:
-            if caminho_lock.exists():
-                idade = time.time() - caminho_lock.stat().st_mtime
-                if idade > idade_maxima_orfao_s:
-                    caminho_lock.unlink(missing_ok=True)
-                    continue
-            if (time.monotonic() - inicio) >= timeout_s:
-                raise TimeoutError(
-                    f"Não foi possível adquirir trava em '{caminho_lock}' após {timeout_s}s."
-                )
-            time.sleep(0.01)
-
-    try:
-        yield
-    finally:
-        caminho_lock.unlink(missing_ok=True)

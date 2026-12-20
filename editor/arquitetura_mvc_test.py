@@ -454,6 +454,7 @@ def _bloco_tem_observabilidade_ou_propagacao(stmts: list[ast.stmt]) -> bool:
         "exception",
         "set_exception",
         "reportar_erro",
+        "reportar_erro_acp",
         "registrar_falha_externa",
         "capturar_excecao",
         "capturar_falha_submissao",

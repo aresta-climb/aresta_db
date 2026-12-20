@@ -200,3 +200,66 @@ def test_despachante_lanca_timeout_quando_execucao_iniciada_excede_timeout_execu
     assert len(erro_box) == 1
     assert isinstance(erro_box[0], TimeoutError)
     assert "já iniciada" in str(erro_box[0])
+
+
+def test_despachante_retem_chamadas_worker_durante_salvamento_sem_deadlock_e_trata_timeout(qapp):
+    """
+    Durante salvamento ativo, chamadas de threads worker aguardam fora da thread Qt até a retomada
+    sem bloquear a UI thread, e lançam TimeoutError se a barreira não liberar no prazo.
+    """
+    despachante = DespachanteQt()
+    assert despachante.esta_pausado_para_salvamento() is False
+
+    despachante.pausar_durante_salvamento()
+    assert despachante.esta_pausado_para_salvamento() is True
+
+    executou_em: list[float] = []
+    concluido = threading.Event()
+    resultado_box: dict[str, object] = {}
+
+    def _mutacao() -> str:
+        executou_em.append(time.monotonic())
+        return "apos_salvamento"
+
+    def _worker() -> None:
+        resultado_box["res"] = despachante.executar(_mutacao, timeout=2.0)
+        concluido.set()
+
+    t = threading.Thread(target=_worker, daemon=True)
+    t.start()
+    time.sleep(0.05)
+    # Enquanto pausado, a mutação ainda não foi despachada para a thread Qt
+    QCoreApplication.processEvents()
+    assert executou_em == []
+
+    # Retoma salvamento a partir da thread Qt -> worker desbloqueia e executa sem deadlock
+    t_retomada = time.monotonic()
+    despachante.retomar_apos_salvamento()
+    assert despachante.esta_pausado_para_salvamento() is False
+
+    prazo = time.monotonic() + 2.0
+    while not concluido.is_set() and time.monotonic() < prazo:
+        QCoreApplication.processEvents()
+        time.sleep(0.005)
+    t.join(timeout=1.0)
+    assert concluido.is_set()
+    assert resultado_box["res"] == "apos_salvamento"
+    assert executou_em[0] >= t_retomada - 0.005
+
+    # Timeout quando barreira permanece fechada
+    despachante.pausar_durante_salvamento()
+    erros: list[Exception] = []
+
+    def _worker_timeout() -> None:
+        try:
+            despachante.executar(_mutacao, timeout=0.03)
+        except Exception as exc:
+            erros.append(exc)
+
+    t2 = threading.Thread(target=_worker_timeout, daemon=True)
+    t2.start()
+    t2.join(timeout=1.0)
+    despachante.retomar_apos_salvamento()
+    assert len(erros) == 1
+    assert isinstance(erros[0], TimeoutError)
+    assert "salvamento" in str(erros[0]).lower()

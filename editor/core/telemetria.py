@@ -21,8 +21,38 @@ except ImportError:
 DSN_PADRAO = "https://a632ff22a93532930ea95f849b4a796b@o4511980548849664.ingest.us.sentry.io/4511980560515072"
 
 _PADRAO_TOKENS_SENSIVEIS = re.compile(
-    r"(?:github_pat_[A-Za-z0-9_]+|gh[pouser]_[A-Za-z0-9_]+|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})"
+    r"(?:"
+    r"github_pat_[A-Za-z0-9_]+"
+    r"|gh[pouser]_[A-Za-z0-9_]+"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
+    r"|ya29\.[A-Za-z0-9._-]+"
+    r"|Bearer\s+[A-Za-z0-9._~+/=-]+"
+    r"|sk-[A-Za-z0-9_-]{16,}"
+    r"|AIza[A-Za-z0-9_-]{20,}"
+    r")"
 )
+
+_CHAVES_PROIBIDAS_TELEMETRIA_ACP: frozenset[str] = frozenset(
+    {
+        "prompt",
+        "mensagem_usuario",
+        "resposta",
+        "conteudo_pdf",
+        "stderr_bruto",
+        "stderr",
+        "stdout",
+        "token",
+        "api_key",
+        "chave_api",
+        "credencial",
+        "credenciais",
+    }
+)
+
+
+class ErroAcpSanitizado(RuntimeError):
+    """Exceção sanitizada sem traceback/f_locals originais para reporte seguro do ACP ao Sentry."""
+
 
 _caminhos_extras_sanitizacao: list[tuple[str, str]] = []
 _sessao_robo_caotico_ativa: bool = False
@@ -648,6 +678,64 @@ def reportar_erro(
         logger_etapa.error("%s", texto_completo, exc_info=exc_info_arg, extra=extra_flag)
 
     return event_id
+
+
+def reportar_erro_acp(
+    erro: BaseException | str,
+    *,
+    etapa: str,
+    agente_id: str = "",
+    codigo_saida: int | None = None,
+    categoria_falha: str = "protocolo",
+    id_croqui: str = "",
+    contexto_extra: dict[str, Any] | None = None,
+    falha_rede_registry: bool = False,
+    aguardar_envio: bool = False,
+) -> Any:
+    """
+    Reporta falhas operacionais do subsistema ACP ao Sentry garantindo:
+    - `origem="interna_editor"` para falhas locais de protocolo/handshake/timeout/crash/SHA-256
+      (impedindo silenciamento indevido pelo classificador genérico de rede);
+    - `origem="externa_ambiental"` exclusivamente para falhas de rede/offline do ACP Registry;
+    - Exceção sintetizada (`ErroAcpSanitizado`) sem `__traceback__`/`f_locals` originais nem
+      payload bruto de conversas, prompts, PDFs, `stderr` ou credenciais.
+    """
+    tipo_erro = type(erro).__name__ if isinstance(erro, BaseException) else "ErroAcp"
+    agente_seguro = sanitizar_texto_caminhos(agente_id.strip() or "desconhecido")
+    etapa_segura = sanitizar_texto_caminhos(etapa.strip() or "acp")
+    categoria_segura = sanitizar_texto_caminhos(categoria_falha.strip() or "protocolo")
+
+    resumo = f"Falha ACP [{etapa_segura}] ({agente_seguro}/{categoria_segura}): {tipo_erro}"
+    if codigo_saida is not None:
+        resumo = f"{resumo} (codigo_saida={codigo_saida})"
+
+    ctx_seguro: dict[str, Any] = {
+        "agente_id": agente_seguro,
+        "categoria_falha": categoria_segura,
+        "tipo_erro_original": tipo_erro,
+    }
+    if codigo_saida is not None:
+        ctx_seguro["codigo_saida"] = int(codigo_saida)
+    if contexto_extra:
+        for chave, valor in contexto_extra.items():
+            chave_norm = str(chave).strip().lower()
+            if chave_norm in _CHAVES_PROIBIDAS_TELEMETRIA_ACP:
+                continue
+            if isinstance(valor, (int, float, bool)):
+                ctx_seguro[str(chave)] = valor
+            elif isinstance(valor, str):
+                ctx_seguro[str(chave)] = sanitizar_texto_caminhos(valor)[:200]
+
+    excecao_limpa = ErroAcpSanitizado(resumo)
+    return reportar_erro(
+        excecao_limpa,
+        etapa=etapa_segura,
+        mensagem=resumo,
+        id_croqui=id_croqui,
+        contexto_extra=ctx_seguro,
+        origem="externa_ambiental" if falha_rede_registry else "interna_editor",
+        aguardar_envio=aguardar_envio,
+    )
 
 
 @contextlib.contextmanager

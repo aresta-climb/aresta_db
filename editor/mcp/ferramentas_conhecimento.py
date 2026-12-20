@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,51 @@ _GUIA_USO_MCP = (
     "item já existente na lista, use `aresta_alterar_campo` apontando para o UID ou item indexado.\n"
     "4. Guias passo a passo de domínio: consulte `aresta_listar_skills` e `aresta_ler_skill`."
 )
+
+SKILLS_DOMINIO_CROQUI: tuple[str, ...] = (
+    "separar_croqui_pdf_em_partes",
+    "converter_parte_croqui_para_markdown",
+    "preencher_croqui_yaml",
+    "mapa_extrair_pontos_de_interesse",
+    "mapa_corrigir_pontos_de_interesse",
+    "coletar_betas_croqui",
+    "avaliar_betas_croqui",
+)
+
+
+def _obter_base_congelada(modulo_sys: Any = sys) -> Path | None:
+    if getattr(modulo_sys, "frozen", False) and getattr(modulo_sys, "_MEIPASS", None):
+        return Path(str(modulo_sys._MEIPASS))
+    return None
+
+
+def resolver_diretorio_skills_padrao(
+    *,
+    raiz_repositorio: Path | None = None,
+    modulo_sys: Any = sys,
+) -> Path:
+    """Resolve o diretório das skills de domínio em PyInstaller (`_MEIPASS`), Flatpak ou checkout dev."""
+    base_frozen = _obter_base_congelada(modulo_sys)
+    if base_frozen is not None:
+        return base_frozen / "skills_croqui"
+    raiz = raiz_repositorio if raiz_repositorio is not None else Path(__file__).resolve().parents[2]
+    dir_empacotado = raiz / "skills_croqui"
+    if dir_empacotado.is_dir():
+        return dir_empacotado
+    return raiz / ".agents" / "skills"
+
+
+def resolver_caminho_proto_padrao(
+    *,
+    raiz_repositorio: Path | None = None,
+    modulo_sys: Any = sys,
+) -> Path:
+    """Resolve o caminho de `croqui.proto` em PyInstaller (`_MEIPASS`), Flatpak ou checkout dev."""
+    base_frozen = _obter_base_congelada(modulo_sys)
+    if base_frozen is not None:
+        return base_frozen / "aresta_api" / "proto" / "croqui.proto"
+    raiz = raiz_repositorio if raiz_repositorio is not None else Path(__file__).resolve().parents[2]
+    return raiz / "aresta_api" / "proto" / "croqui.proto"
 
 
 def _coletar_descritores_proto() -> tuple[dict[str, Descriptor], dict[str, EnumDescriptor]]:
@@ -215,9 +261,8 @@ def registrar_ferramentas_conhecimento(
         obter_resumo_escala_qualidade,
     )
 
-    raiz_repo = Path(__file__).resolve().parents[2]
-    dir_skills = diretorio_skills or (raiz_repo / ".agents" / "skills")
-    arq_proto = caminho_proto or (raiz_repo / "aresta_api" / "proto" / "croqui.proto")
+    dir_skills = diretorio_skills or resolver_diretorio_skills_padrao()
+    arq_proto = caminho_proto or resolver_caminho_proto_padrao()
 
     mensagens_por_nome, enums_por_nome = _coletar_descritores_proto()
 

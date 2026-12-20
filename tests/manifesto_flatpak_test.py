@@ -117,3 +117,33 @@ def test_manifesto_flatpak_contem_precompilacao_e_limpeza_testes() -> None:
     assert any("*_test.py" in cmd and "-delete" in cmd for cmd in build_commands), (
         "Deve conter remoção de arquivos de teste"
     )
+    assert any("*_fake.py" in cmd and "-delete" in cmd for cmd in build_commands), (
+        "Deve conter remoção de arquivos *_fake.py"
+    )
+
+
+def test_manifesto_flatpak_mantem_sandbox_fechado_e_empacota_estritamente_7_skills() -> None:
+    """Garante sandbox Flatpak sem org.freedesktop.Flatpak e empacotamento restrito das 7 skills."""
+    from editor.mcp.ferramentas_conhecimento import SKILLS_DOMINIO_CROQUI
+
+    conteudo = ARQUIVO_MANIFESTO.read_text(encoding="utf-8")
+    dados = carregar_yaml(conteudo)
+    finish_args = dados.get("finish-args", [])
+    assert not any("org.freedesktop.Flatpak" in arg for arg in finish_args)
+
+    modulos = dados.get("modules", [])
+    modulo_editor = next(
+        m for m in modulos if isinstance(m, dict) and m.get("name") == "aresta-editor"
+    )
+    build_commands = modulo_editor.get("build-commands", [])
+    assert any("skills_croqui" in cmd for cmd in build_commands)
+
+    sources = modulo_editor.get("sources", [])
+    dests_skills = [
+        src.get("dest", "")
+        for src in sources
+        if isinstance(src, dict) and str(src.get("dest", "")).startswith("skills_croqui/")
+    ]
+    assert set(dests_skills) == {f"skills_croqui/{s}" for s in SKILLS_DOMINIO_CROQUI}
+    assert "openspec" not in conteudo
+    assert "triagem-de-feedbacks" not in conteudo

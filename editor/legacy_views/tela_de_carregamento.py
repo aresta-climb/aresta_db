@@ -3,6 +3,7 @@
 
 import io
 import sys
+import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -330,6 +331,8 @@ class TelaDeCarregamento(QDialog):
         gerenciador_sessao: Any | None = None,
         cliente_auth: Any | None = None,
         verificar_trava_croqui: bool = False,
+        gerenciador_agente_ia: Any | None = None,
+        carregar_catalogo_ia_automatico: bool = False,
     ) -> None:
         super().__init__(parent)
         self.storage: Any | None = storage
@@ -339,6 +342,12 @@ class TelaDeCarregamento(QDialog):
         self.gerenciador_sessao: Any | None = gerenciador_sessao
         self.cliente_auth: Any | None = cliente_auth
         self._verificar_trava_croqui: bool = bool(verificar_trava_croqui)
+        self._gerenciador_agente_ia: Any | None = gerenciador_agente_ia
+        self._gerenciador_agente_ia_proprio: bool = False
+        self._carregar_catalogo_ia_automatico: bool = bool(carregar_catalogo_ia_automatico)
+        self._chave_sessao_ia: str = f"tela-carregamento-{uuid.uuid4().hex[:8]}"
+        self._handoff_preparado: bool = False
+        self.painel_agente_ia: Any | None = None
         self.gerenciador: GerenciadorCroquiExperimental | None = (
             GerenciadorCroquiExperimental(storage) if storage else None
         )
@@ -401,9 +410,22 @@ class TelaDeCarregamento(QDialog):
             }
         """)
 
-        self.layout_principal: QVBoxLayout = QVBoxLayout(self)
-        self.layout_principal.setContentsMargins(20, 20, 20, 20)
+        self._layout_externo: QHBoxLayout = QHBoxLayout(self)
+        self._layout_externo.setContentsMargins(20, 20, 20, 20)
+        self._layout_externo.setSpacing(15)
+
+        self._container_esquerda: QWidget = QWidget(self)
+        self.layout_principal: QVBoxLayout = QVBoxLayout(self._container_esquerda)
+        self.layout_principal.setContentsMargins(0, 0, 0, 0)
         self.layout_principal.setSpacing(15)
+        self._layout_externo.addWidget(self._container_esquerda, stretch=1)
+
+        self.container_agente_ia: QWidget = QWidget(self)
+        self.container_agente_ia.setMinimumWidth(360)
+        self._layout_agente_ia: QVBoxLayout = QVBoxLayout(self.container_agente_ia)
+        self._layout_agente_ia.setContentsMargins(8, 0, 0, 0)
+        self.container_agente_ia.hide()
+        self._layout_externo.addWidget(self.container_agente_ia)
 
         # 1. Topo: Grupo de Ações Principais
         self.grupo_acoes: QGroupBox = QGroupBox("Começar Novo Trabalho")
@@ -413,10 +435,12 @@ class TelaDeCarregamento(QDialog):
 
         self.btn_novo: QPushButton = QPushButton("Novo croqui")
         self.btn_oficial: QPushButton = QPushButton("Editar croqui oficial")
+        self.btn_criar_com_ia: QPushButton = QPushButton("✨ Criar croqui com IA / a partir de PDF")
         self.btn_mcp: QPushButton = QPushButton("Conectar Agente de IA (MCP)...")
 
         self.layout_acoes.addWidget(self.btn_novo)
         self.layout_acoes.addWidget(self.btn_oficial)
+        self.layout_acoes.addWidget(self.btn_criar_com_ia)
         self.layout_acoes.addWidget(self.btn_mcp)
 
         self.layout_principal.addWidget(self.grupo_acoes)
@@ -527,6 +551,7 @@ class TelaDeCarregamento(QDialog):
         # Conecta sinais
         self.btn_novo.clicked.connect(self.ao_clicar_novo)
         self.btn_oficial.clicked.connect(self.ao_clicar_oficial)
+        self.btn_criar_com_ia.clicked.connect(self.ao_clicar_criar_com_ia)
         self.btn_mcp.clicked.connect(self.ao_clicar_conectar_mcp)
         self.lista_croquis.itemDoubleClicked.connect(self.ao_clicar_item)
 
@@ -898,8 +923,80 @@ class TelaDeCarregamento(QDialog):
 
         aplicar_icone_janela_nativa(int(self.winId()), self._caminho_icone_janela)
 
+    def ao_clicar_criar_com_ia(self, *, iniciar_rede_mcp: bool = True) -> Any:
+        """
+        Abre o painel de chat ACP integrado à Tela de Abertura (conectado ao ServidorMCP local)
+        para criar croquis ou importar PDFs antes mesmo de abrir a JanelaPrincipal.
+        """
+        from editor.ia.catalogo_acp import GestorCatalogoAcp
+        from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+        from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+        from editor.mcp.sessao import PORTA_MCP_PADRAO
+        from editor.views.painel_agente_ia import WidgetPainelAgenteIa
+
+        servidor = self.garantir_servidor_mcp(iniciar_rede=iniciar_rede_mcp)
+        porta_mcp = (
+            int(servidor.porta) if servidor is not None and servidor.porta else PORTA_MCP_PADRAO
+        )
+
+        if self._gerenciador_agente_ia is None:
+            dir_base: Path | None = None
+            if self.storage is not None and hasattr(self.storage, "obter_diretorio_base"):
+                cand = self.storage.obter_diretorio_base()
+                if isinstance(cand, Path):
+                    dir_base = cand
+            if dir_base is None and isinstance(self._diretorio_sessao_mcp, Path):
+                dir_base = self._diretorio_sessao_mcp
+            self._gerenciador_agente_ia = GerenciadorAgenteIa(
+                catalogo=GestorCatalogoAcp(diretorio_base=dir_base),
+                repositorio_preferencias=RepositorioPreferenciasIa(diretorio_base=dir_base),
+                parent=self,
+            )
+            self._gerenciador_agente_ia_proprio = True
+
+        if self.painel_agente_ia is None:
+            self.painel_agente_ia = WidgetPainelAgenteIa(
+                gerenciador=self._gerenciador_agente_ia,
+                chave_janela=self._chave_sessao_ia,
+                porta_mcp=porta_mcp,
+                id_croqui="",
+                ao_solicitar_conexao_mcp=self.ao_clicar_conectar_mcp,
+                carregar_catalogo_automatico=self._carregar_catalogo_ia_automatico,
+                parent=self.container_agente_ia,
+            )
+            self._layout_agente_ia.addWidget(self.painel_agente_ia)
+
+        self.container_agente_ia.show()
+        self.resize(max(self.width(), 1120), self.height())
+        return self.painel_agente_ia
+
+    def _encerrar_recursos_agente_ia(self) -> None:
+        """Encerra o painel ACP e limpa a pasta temporária `cwd` caso não tenha havido handoff."""
+        if self.painel_agente_ia is not None:
+            self.painel_agente_ia.encerrar()
+        if self._gerenciador_agente_ia is not None and not self._handoff_preparado:
+            self._gerenciador_agente_ia.encerrar_sessao_janela(self._chave_sessao_ia)
+            if self._gerenciador_agente_ia_proprio:
+                self._gerenciador_agente_ia.encerrar()
+
+    def reject(self) -> None:
+        self._encerrar_recursos_agente_ia()
+        super().reject()
+
+    def accept(self) -> None:
+        self._encerrar_recursos_agente_ia()
+        super().accept()
+
+    def closeEvent(self, event: Any) -> None:
+        self._encerrar_recursos_agente_ia()
+        super().closeEvent(event)
+
     def _abrir_croqui_via_mcp(self, caminho: Path) -> dict[str, Any]:
-        """Seleciona o croqui solicitado via MCP e aceita o diálogo de carregamento."""
+        """Seleciona o croqui solicitado via MCP, prepara handoff da sessão ACP e aceita o diálogo."""
+        if self._gerenciador_agente_ia is not None and self.painel_agente_ia is not None:
+            self._handoff_preparado = bool(
+                self._gerenciador_agente_ia.preparar_handoff(self._chave_sessao_ia)
+            )
         self.caminho_croqui_selecionado = caminho
         self.accept()
         return {"janela_aberta": True}

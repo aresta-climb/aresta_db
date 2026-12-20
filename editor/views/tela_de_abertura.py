@@ -109,6 +109,7 @@ class TelaDeAbertura(QWidget):
         self._timer_reenvio.timeout.connect(self._atualizar_contador_reenvio)
         self._drag_pos: Any | None = None
         self._callback_atualizar: Callable[[], None] | None = None
+        self._tarefas_ativas: list[TarefaAssincrona] = []
 
         from editor.core.configuracao_canal import obter_configuracao_canal
 
@@ -617,6 +618,21 @@ class TelaDeAbertura(QWidget):
         self.container_auth_email.show()
         self.edit_email.setFocus()
 
+    def _iniciar_tarefa_assincrona(
+        self,
+        funcao: Callable[..., Any],
+        *args: Any,
+        ao_sucesso: Callable[[Any], None],
+        ao_erro: Callable[[Exception], None],
+    ) -> TarefaAssincrona:
+        self._tarefas_ativas = [t for t in self._tarefas_ativas if t.isRunning()]
+        tarefa = TarefaAssincrona(funcao, *args)
+        tarefa.sucesso.connect(ao_sucesso)
+        tarefa.erro.connect(ao_erro)
+        self._tarefas_ativas.append(tarefa)
+        tarefa.start()
+        return tarefa
+
     def solicitar_otp(self) -> None:
         email = self.edit_email.text().strip()
         if not email or "@" not in email:
@@ -634,10 +650,12 @@ class TelaDeAbertura(QWidget):
         self.btn_reenviar_codigo.setEnabled(False)
         self.btn_reenviar_codigo.setText("Reenviando...")
 
-        self._tarefa_otp = TarefaAssincrona(self.cliente_auth.solicitar_codigo_otp, email)
-        self._tarefa_otp.sucesso.connect(self._ao_sucesso_solicitar_otp)
-        self._tarefa_otp.erro.connect(self._ao_erro_solicitar_otp)
-        self._tarefa_otp.start()
+        self._tarefa_otp = self._iniciar_tarefa_assincrona(
+            self.cliente_auth.solicitar_codigo_otp,
+            email,
+            ao_sucesso=self._ao_sucesso_solicitar_otp,
+            ao_erro=self._ao_erro_solicitar_otp,
+        )
 
     def _ao_sucesso_solicitar_otp(self, _resultado: Any) -> None:
         self.btn_enviar_otp.setEnabled(True)
@@ -707,12 +725,13 @@ class TelaDeAbertura(QWidget):
         self.btn_validar_codigo.setEnabled(False)
         self.btn_validar_codigo.setText("Validando código...")
 
-        self._tarefa_validar = TarefaAssincrona(
-            self.cliente_auth.verificar_codigo_otp, self._email_atual, codigo
+        self._tarefa_validar = self._iniciar_tarefa_assincrona(
+            self.cliente_auth.verificar_codigo_otp,
+            self._email_atual,
+            codigo,
+            ao_sucesso=self._ao_sucesso_validar_otp,
+            ao_erro=self._ao_erro_validar_otp,
         )
-        self._tarefa_validar.sucesso.connect(self._ao_sucesso_validar_otp)
-        self._tarefa_validar.erro.connect(self._ao_erro_validar_otp)
-        self._tarefa_validar.start()
 
     def _reconciliar_perfil_login(
         self,
@@ -933,6 +952,10 @@ class TelaDeAbertura(QWidget):
             event.accept()
 
     def closeEvent(self, event: Any) -> None:
+        self._timer_reenvio.stop()
+        for tarefa in self._tarefas_ativas:
+            tarefa.wait(2000)
+        self._tarefas_ativas.clear()
         if self.servidor_oauth:
             self.servidor_oauth.encerrar()
             self.servidor_oauth = None

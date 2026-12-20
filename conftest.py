@@ -175,6 +175,7 @@ def pytest_unconfigure(config: Any) -> None:
             except Exception:
                 pass
         os._exit(status)
+        return
 
     if not os.environ.get("PYTEST_XDIST_WORKER") and isinstance(
         getattr(config, "_aresta_exitstatus", None), int

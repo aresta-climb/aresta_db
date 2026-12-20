@@ -23,6 +23,7 @@ from editor.plataforma import (
     normalizar_caminho_estendido,
     obter_adaptador_plataforma,
     obter_diretorio_dados_usuario,
+    obter_identificador_plataforma,
     obter_nome_icone_preferencial,
     solicitar_instalacao_atualizacao,
     trazer_janela_para_frente,
@@ -39,6 +40,7 @@ def test_obter_adaptador_plataforma_despacho_e_cache(monkeypatch: pytest.MonkeyP
         mod_plataforma._ADAPTADORES_POR_PLATAFORMA.clear()
         for plat in ("win32", "linux", "darwin", "freebsd"):
             monkeypatch.setattr(sys, "platform", plat)
+            assert obter_identificador_plataforma() == plat
             primeiro = obter_adaptador_plataforma()
             segundo = obter_adaptador_plataforma()
             assert primeiro is segundo

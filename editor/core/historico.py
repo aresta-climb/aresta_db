@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import contextlib
+import contextvars
+from collections.abc import Iterator
+from dataclasses import dataclass
+from enum import Enum
 from typing import Any
 
 from PySide6.QtCore import QObject, QTimer, Signal, Slot
@@ -10,6 +15,128 @@ from editor.core.registro_log import obter_logger
 from editor.core.telemetria import anexar_diario_escopo, registrar_breadcrumb_comando
 
 logger = obter_logger("historico")
+
+_EM_EXECUCAO_MCP: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "aresta_em_execucao_mcp", default=False
+)
+
+
+def esta_em_execucao_mcp() -> bool:
+    """Indica se o código atual está executando dentro de uma chamada `tools/call` do MCP."""
+    return bool(_EM_EXECUCAO_MCP.get())
+
+
+@contextlib.contextmanager
+def contexto_execucao_mcp() -> Iterator[None]:
+    """Marca temporariamente o escopo de execução como originado por uma ferramenta MCP."""
+    token = _EM_EXECUCAO_MCP.set(True)
+    try:
+        yield
+    finally:
+        _EM_EXECUCAO_MCP.reset(token)
+
+
+class StatusDesfazerTurnoIa(Enum):
+    """Resultado possível ao tentar reverter as ações de um turno do agente de IA."""
+
+    DESFEITO = "desfeito"
+    NADA_A_DESFAZER = "nada_a_desfazer"
+    REQUER_CONFIRMACAO_EDICAO_HUMANA = "requer_confirmacao_edicao_humana"
+    RECUO_MANUAL_ALEM_DO_TURNO = "recuo_manual_alem_do_turno"
+
+
+@dataclass(frozen=True)
+class ResultadoDesfazerTurnoIa:
+    """Relatório estruturado da reversão de um turno da IA no `GerenciadorHistorico`."""
+
+    status: StatusDesfazerTurnoIa
+    passos_desfeitos: int = 0
+    mensagem: str = ""
+
+
+class RastreadorTurnoHistorico:
+    """
+    Acompanha um turno de execução da IA sobre o `GerenciadorHistorico`, detectando com
+    precisão edições humanas intercaladas, mesclagens (`mergeWith`) entre humano e MCP e
+    recuos manuais (`Ctrl+Z`) abaixo do índice inicial do turno.
+    """
+
+    def __init__(self, historico: "GerenciadorHistorico") -> None:
+        self._historico = historico
+        self._pilha = historico.obter_pilha()
+        self.indice_inicio: int = self._pilha.index()
+        self.indice_minimo_atingido: int = self.indice_inicio
+        self.comandos_mcp: int = 0
+        self.houve_edicao_humana_intercalada: bool = False
+        self.houve_merge_com_humano: bool = False
+        self._ativo: bool = True
+        self._historico.sinal_comando_executado.connect(self._ao_executar_comando)
+        self._pilha.indexChanged.connect(self._ao_alterar_indice)
+
+    @property
+    def tem_alteracoes_mcp(self) -> bool:
+        return self.comandos_mcp > 0
+
+    def _ao_executar_comando(self, origem: str, novo_indice: int, houve_merge: bool) -> None:
+        if origem == "mcp":
+            self.comandos_mcp += 1
+            if houve_merge and self._historico.obter_origem_comando(novo_indice - 1) == "misto":
+                self.houve_merge_com_humano = True
+        else:
+            self.houve_edicao_humana_intercalada = True
+
+    def _ao_alterar_indice(self, novo_indice: int) -> None:
+        if novo_indice < self.indice_minimo_atingido:
+            self.indice_minimo_atingido = novo_indice
+
+    def desfazer_turno(self, *, forcar_com_intercalacao: bool = False) -> ResultadoDesfazerTurnoIa:
+        """
+        Reverte os comandos aplicados desde `indice_inicio`.
+        Recusa automaticamente se o usuário já recuou manualmente além do início do turno
+        e solicita confirmação caso haja edições humanas intercaladas ou mescladas.
+        """
+        if self.comandos_mcp == 0:
+            return ResultadoDesfazerTurnoIa(
+                status=StatusDesfazerTurnoIa.NADA_A_DESFAZER,
+                mensagem="Este turno não realizou alterações no croqui.",
+            )
+        if self.indice_minimo_atingido < self.indice_inicio:
+            return ResultadoDesfazerTurnoIa(
+                status=StatusDesfazerTurnoIa.RECUO_MANUAL_ALEM_DO_TURNO,
+                mensagem=(
+                    "O histórico já foi recuado manualmente além do início deste turno; "
+                    "use Desfazer/Refazer manualmente para evitar perder alterações anteriores."
+                ),
+            )
+        if (
+            self.houve_edicao_humana_intercalada or self.houve_merge_com_humano
+        ) and not forcar_com_intercalacao:
+            return ResultadoDesfazerTurnoIa(
+                status=StatusDesfazerTurnoIa.REQUER_CONFIRMACAO_EDICAO_HUMANA,
+                mensagem=(
+                    "Foram detectadas edições manuais intercaladas ou mescladas com este turno. "
+                    "Confirme se deseja desfazer todas as alterações até o início do turno."
+                ),
+            )
+
+        alvo = self.indice_inicio
+        passos = 0
+        while self._pilha.index() > alvo and self._pilha.canUndo():
+            self._historico.desfazer()
+            passos += 1
+        return ResultadoDesfazerTurnoIa(
+            status=StatusDesfazerTurnoIa.DESFEITO,
+            passos_desfeitos=passos,
+            mensagem=f"{passos} {'ação desfeita' if passos == 1 else 'ações desfeitas'}.",
+        )
+
+    def encerrar(self) -> None:
+        """Desconecta os sinais do histórico ao descartar o rastreador."""
+        if not self._ativo:
+            return
+        self._ativo = False
+        self._historico.sinal_comando_executado.disconnect(self._ao_executar_comando)
+        self._pilha.indexChanged.disconnect(self._ao_alterar_indice)
 
 
 class GerenciadorHistorico(QObject):
@@ -23,11 +150,13 @@ class GerenciadorHistorico(QObject):
     sinal_item_adicionado: Signal = Signal(object, str, int)  # id_msg, campo, indice
     sinal_item_removido: Signal = Signal(object, str, int)  # id_msg, campo, indice
     sinal_foco_requisitado: Signal = Signal(str)  # contexto_ui
+    sinal_comando_executado: Signal = Signal(str, int, bool)  # origem, novo_index, houve_merge
 
     def __init__(self, parent: QObject | None = None, diario: Any = None) -> None:
         super().__init__(parent)
         self._pilha: QUndoStack = QUndoStack(self)
         self._ultimo_index: int = 0
+        self._origens_por_indice: list[str] = []
         self._total_base_salva: int = 0
         self._prefixo_salvo_intacto: int = 0
         self._base_salva_efemera: list[dict[str, Any]] = []
@@ -62,8 +191,19 @@ class GerenciadorHistorico(QObject):
         """Retorna a pilha interna do QUndoStack."""
         return self._pilha
 
+    def obter_origem_comando(self, indice: int) -> str:
+        """Retorna a origem registrada ('humano', 'mcp' ou 'misto') para o comando em `indice`."""
+        if 0 <= indice < len(self._origens_por_indice):
+            return self._origens_por_indice[indice]
+        return "humano"
+
+    def iniciar_rastreamento_turno_ia(self) -> RastreadorTurnoHistorico:
+        """Cria um rastreador de turno acoplado a este histórico para Undo seguro da IA."""
+        return RastreadorTurnoHistorico(self)
+
     def executar(self, comando: QUndoCommand) -> None:
         """Executa um comando e o empilha no histórico, persistindo no diário se ativo."""
+        origem = "mcp" if esta_em_execucao_mcp() else "humano"
         idx_antes = self._pilha.index()
         count_antes = self._pilha.count()
         descartou_ramo_redo = idx_antes < count_antes
@@ -71,6 +211,18 @@ class GerenciadorHistorico(QObject):
             self._prefixo_salvo_intacto = idx_antes
         self._pilha.push(comando)
         count_depois = self._pilha.count()
+        idx_depois = self._pilha.index()
+
+        houve_merge = count_depois == count_antes and count_depois > 0 and not descartou_ramo_redo
+        if descartou_ramo_redo:
+            self._origens_por_indice = self._origens_por_indice[:idx_antes]
+        if houve_merge or (len(self._origens_por_indice) == count_depois and count_depois > 0):
+            pos_merge = idx_depois - 1
+            if self._origens_por_indice[pos_merge] != origem:
+                self._origens_por_indice[pos_merge] = "misto"
+        else:
+            self._origens_por_indice.append(origem)
+        self.sinal_comando_executado.emit(origem, idx_depois, houve_merge)
 
         registrar_breadcrumb_comando(comando)
 
@@ -207,6 +359,7 @@ class GerenciadorHistorico(QObject):
                     logger.error("Erro inesperado ao deserializar comando salvo: %s", e)
                     continue
         finally:
+            self._origens_por_indice = ["humano"] * self._pilha.count()
             self._total_base_salva = total_carregados
             self._prefixo_salvo_intacto = total_carregados
             self._pilha.setClean()
@@ -266,6 +419,7 @@ class GerenciadorHistorico(QObject):
                     logger.error("Erro inesperado ao restaurar comando do diário pendente: %s", e)
                     continue
         finally:
+            self._origens_por_indice = ["humano"] * self._pilha.count()
             self._gravacao_pausada = False
             self.definir_gerenciador_diario(diario)
             self._sincronizar_diario_pendente_imediato()
@@ -294,6 +448,7 @@ class GerenciadorHistorico(QObject):
             self._timer_sincronizacao.stop()
         self._pilha.clear()
         self._ultimo_index = 0
+        self._origens_por_indice.clear()
         self._total_base_salva = 0
         self._prefixo_salvo_intacto = 0
         self._base_salva_efemera.clear()

@@ -1344,6 +1344,7 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
     assert res_deps["status"] == "ok"
     assert "lxml" in res_deps["modulos_verificados"]
     assert "pymupdf" in res_deps["modulos_verificados"]
+    assert "acp" in res_deps["modulos_verificados"]
 
     monkeypatch.setenv("ARESTA_DIRETORIO_DADOS", str(tmp_path / "smoke_unit"))
     (tmp_path / "smoke_unit").mkdir(parents=True, exist_ok=True)
@@ -1545,6 +1546,114 @@ def test_main_modo_headless_sucesso_e_erros_argumento(monkeypatch, tmp_path: Pat
     assert resposta["result"]["structuredContent"]["id_croqui"] == "br_mg_headless_main"
 
 
+def test_main_modo_mcp_bridge_sem_carregar_qt_e_com_stdin_utf8(tmp_path: Path) -> None:
+    """Valida que --mcp-bridge roda sobre stdio UTF-8 sem carregar PySide6 e encaminha JSON-RPC ao ServidorMCP."""
+    import io
+    import json
+    import os
+    import subprocess
+    import sys
+
+    from editor.main import configurar_streams_utf8, main
+    from editor.mcp.servidor import ServidorMCP
+
+    # 1. configurar_streams_utf8(incluir_stdin=True) reconfigura stdin além de stdout/stderr
+    buf_in = io.BytesIO("olá\n".encode())
+    stdin_cp1252 = io.TextIOWrapper(buf_in, encoding="cp1252", errors="strict")
+    stdin_orig = sys.stdin
+    try:
+        sys.stdin = stdin_cp1252
+        configurar_streams_utf8(incluir_stdin=True)
+        assert stdin_cp1252.encoding.lower() == "utf-8"
+    finally:
+        sys.stdin = stdin_orig
+
+    # 2. Execução via main(["--mcp-bridge"]) contra ServidorMCP real
+    servidor = ServidorMCP(porta_preferencial=0, diretorio_sessao=tmp_path / "sess_bridge")
+    servidor.registrar_ferramenta(
+        nome="aresta_eco_bridge",
+        descricao="Eco",
+        esquema_entrada={"type": "object", "properties": {"txt": {"type": "string"}}},
+        manipulador=lambda args: {"txt": args.get("txt", "")},
+        requer_croqui=False,
+        executar_na_thread_qt=False,
+    )
+    sessao = servidor.iniciar()
+    env_orig_porta = os.environ.get("ARESTA_MCP_PORTA")
+    env_orig_dir = os.environ.get("ARESTA_DIRETORIO_DADOS")
+    stdout_orig = sys.stdout
+    try:
+        os.environ["ARESTA_MCP_PORTA"] = str(sessao.porta)
+        os.environ["ARESTA_DIRETORIO_DADOS"] = str(tmp_path / "sess_bridge")
+        entrada = io.StringIO(
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 7,
+                    "method": "tools/call",
+                    "params": {"name": "aresta_eco_bridge", "arguments": {"txt": "Ação UTF-8"}},
+                }
+            )
+            + "\n"
+        )
+        saida = io.StringIO()
+        sys.stdin = entrada
+        sys.stdout = saida
+        with pytest.raises(SystemExit) as exc_bridge:
+            main(["--mcp-bridge"])
+        assert exc_bridge.value.code == 0
+        resp = json.loads(saida.getvalue().strip())
+        assert resp["result"]["structuredContent"] == {"txt": "Ação UTF-8"}
+
+        # 3. Subprocesso real `python -m editor.main --mcp-bridge` NÃO importa PySide6
+        env_sub = os.environ.copy()
+        env_sub["ARESTA_MCP_PORTA"] = str(sessao.porta)
+        env_sub["ARESTA_DIRETORIO_DADOS"] = str(tmp_path / "sess_bridge")
+        payload_sub = (
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 8,
+                    "method": "tools/call",
+                    "params": {"name": "aresta_eco_bridge", "arguments": {"txt": "Subprocesso"}},
+                }
+            )
+            + "\n"
+        )
+        script_verificacao_sem_qt = (
+            "import atexit, runpy, sys; "
+            "atexit.register(lambda: sys.stderr.write('QT_CARREGADO=' + str(any(m.startswith('PySide6') for m in sys.modules)) + '\\n')); "
+            "sys.argv = ['editor/main.py', '--mcp-bridge']; "
+            "runpy.run_module('editor.main', run_name='__main__')"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", script_verificacao_sem_qt],
+            input=payload_sub,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=env_sub,
+            timeout=15,
+            check=False,
+        )
+        assert proc.returncode == 0, proc.stderr
+        assert "QT_CARREGADO=False" in proc.stderr
+        resp_sub = json.loads(proc.stdout.strip())
+        assert resp_sub["result"]["structuredContent"] == {"txt": "Subprocesso"}
+    finally:
+        sys.stdin = stdin_orig
+        sys.stdout = stdout_orig
+        if env_orig_porta is None:
+            os.environ.pop("ARESTA_MCP_PORTA", None)
+        else:
+            os.environ["ARESTA_MCP_PORTA"] = env_orig_porta
+        if env_orig_dir is None:
+            os.environ.pop("ARESTA_DIRETORIO_DADOS", None)
+        else:
+            os.environ["ARESTA_DIRETORIO_DADOS"] = env_orig_dir
+        servidor.parar()
+
+
 def test_controlador_app_multi_janela_promove_secundaria_e_mantem_mcp_ao_fechar_primeira(
     qtbot, tmp_path: Path, monkeypatch
 ) -> None:
@@ -1680,6 +1789,253 @@ def test_controlador_app_multi_janela_promove_secundaria_e_mantem_mcp_ao_fechar_
         for j in list(controlador.janelas_secundarias):
             j.close()
         if controlador.janela_principal is not None:
+            controlador.janela_principal.close()
+        controlador.encerrar_servidores_locais()
+        controlador.abertura.close()
+
+
+def test_controlador_aplicativo_aquece_agente_acp_em_paralelo_e_encerra_limpamente(
+    qtbot, tmp_path: Path
+) -> None:
+    """Valida aquecimento paralelo do agente ACP configurado e encerramento cooperativo ao sair."""
+    from PySide6.QtCore import QObject, Signal
+
+    from editor.ia.catalogo_acp import GestorCatalogoAcp
+    from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+    from editor.ia.preferencias_ia import PreferenciasIa, RepositorioPreferenciasIa
+    from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake, RegistroAcpFake
+    from editor.ia.servidor_acp_fake import ServidorAcpFake
+
+    class _TarefaInerte(QObject):
+        status = Signal(str)
+        progresso = Signal(int)
+        mostrar_progresso = Signal(bool)
+        solicitar_login_ui = Signal()
+        atualizacao_disponivel = Signal(object)
+        sucesso = Signal()
+        erro = Signal(str)
+        storage = None
+        gerenciador_sessao = None
+        sessao_usuario = None
+
+        def start(self) -> None:
+            pass
+
+    dir_dados = tmp_path / "appdata_warm"
+    bin_dir = tmp_path / "bin_warm"
+    bin_dir.mkdir()
+    (bin_dir / "agy.exe").write_text("stub", encoding="utf-8")
+
+    repo_pref = RepositorioPreferenciasIa(diretorio_base=dir_dados)
+    repo_pref.salvar(PreferenciasIa(agente_selecionado_id="antigravity-acp"))
+    catalogo = GestorCatalogoAcp(
+        diretorio_base=dir_dados,
+        cliente_http=RegistroAcpFake(
+            manifesto={
+                "version": "1.0.0",
+                "agents": [
+                    {
+                        "id": "antigravity-acp",
+                        "name": "Google Antigravity",
+                        "version": "1.6.1",
+                        "description": "Local",
+                        "distribution": {},
+                    }
+                ],
+            }
+        ),
+        ambiente=AmbienteSistemaAcpFake(
+            sistema="win32",
+            arquitetura="amd64",
+            diretorios_busca=[bin_dir],
+        ),
+    )
+    fake_acp = ServidorAcpFake()
+    gerenciador = GerenciadorAgenteIa(
+        catalogo=catalogo,
+        repositorio_preferencias=repo_pref,
+        fabrica_conexao=fake_acp.fabrica_conexao,
+    )
+
+    controlador = ControladorAplicativo(
+        tarefa=_TarefaInerte(),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        gerenciador_agente_ia=gerenciador,
+    )
+    try:
+        qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
+        assert len(fake_acp.comandos_iniciados) == 1
+    finally:
+        controlador.encerrar_servidores_locais()
+        controlador.abertura.close()
+    assert fake_acp.fechado is True
+
+
+def test_handoff_continuo_tela_de_carregamento_para_janela_principal_preserva_sessao_e_transcript(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Valida ponta a ponta o handoff contínuo da sessão ACP + transcript + PDF anexado
+    da `TelaDeCarregamento` para o `PainelAgenteIa` da `JanelaPrincipal` ao criar/abrir croqui via MCP.
+    """
+    from PySide6.QtCore import QObject, Signal
+
+    from editor.core.storage import GerenciadorCaminhos
+    from editor.ia.catalogo_acp import ComandoAgenteResolvido, GestorCatalogoAcp
+    from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+    from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+    from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake, RegistroAcpFake
+    from editor.ia.servidor_acp_fake import AcaoPromptFake, ServidorAcpFake
+    from editor.legacy_views.tela_de_carregamento import TelaDeCarregamento
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "appdata_ho")
+    storage.inicializar_diretorios()
+    pasta_croqui = storage.obter_caminho_croquis_experimentais() / "001_br_mg_pdf_novo"
+    (pasta_croqui / "database").mkdir(parents=True, exist_ok=True)
+    (pasta_croqui / "database" / "croqui.yaml").write_text(
+        f"id: br_mg_pdf_novo\nuid: {gerar_uid()}\nnome: Croqui PDF Novo\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    fake_acp = ServidorAcpFake(
+        acoes_prompt=[
+            AcaoPromptFake(
+                chunks_texto=["Criei o croqui Croqui PDF Novo. "],
+                aguardar_liberacao_meio_turno=True,
+                chunks_pos_liberacao=["Finalizei a importação das vias na JanelaPrincipal!"],
+            )
+        ]
+    )
+    dir_ia = tmp_path / "ia_ho"
+    gerenciador = GerenciadorAgenteIa(
+        catalogo=GestorCatalogoAcp(
+            diretorio_base=dir_ia,
+            cliente_http=RegistroAcpFake(),
+            ambiente=AmbienteSistemaAcpFake(sistema="win32", arquitetura="amd64"),
+        ),
+        repositorio_preferencias=RepositorioPreferenciasIa(diretorio_base=dir_ia),
+        fabrica_conexao=fake_acp.fabrica_conexao,
+    )
+    gerenciador.conectar_agente(
+        ComandoAgenteResolvido(
+            agente_id="antigravity-acp",
+            nome_exibicao="Google Antigravity",
+            comando="agy",
+            args=["acp"],
+        )
+    )
+    qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
+
+    class _TarefaInerte(QObject):
+        status = Signal(str)
+        progresso = Signal(int)
+        mostrar_progresso = Signal(bool)
+        solicitar_login_ui = Signal()
+        atualizacao_disponivel = Signal(object)
+        sucesso = Signal()
+        erro = Signal(str)
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.storage = storage
+            self.gerenciador_sessao = None
+            self.sessao_usuario = None
+
+        def start(self) -> None:
+            pass
+
+    controlador = ControladorAplicativo(
+        tarefa=_TarefaInerte(),
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        gerenciador_agente_ia=gerenciador,
+    )
+    try:
+        from PySide6.QtGui import QUndoCommand
+        from PySide6.QtWidgets import QTextBrowser
+
+        from editor.core.historico import contexto_execucao_mcp
+
+        tela = TelaDeCarregamento(
+            storage=storage,
+            diretorio_sessao_mcp=tmp_path / "mcp_ho",
+            gerenciador_agente_ia=gerenciador,
+        )
+        controlador.tela_carregamento = tela
+        painel_tela = tela.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
+        qtbot.waitUntil(
+            lambda: gerenciador.obter_sessao_janela(tela._chave_sessao_ia) is not None,
+            timeout=3000,
+        )
+        sessao_inicial = gerenciador.obter_sessao_janela(tela._chave_sessao_ia)
+        assert sessao_inicial is not None
+        sid_original = sessao_inicial.session_id
+
+        # Anexa PDF e dispara turno na TelaDeCarregamento, pausando NO MEIO DO TURNO
+        pdf = tmp_path / "guia_original.pdf"
+        pdf.write_bytes(b"%PDF-1.4")
+        anexo = gerenciador.anexar_arquivo(tela._chave_sessao_ia, pdf)
+        painel_tela.despachar_prompt_programatico("Converta este PDF em croqui")
+        qtbot.waitUntil(lambda: fake_acp.pausado_meio_turno_evento.is_set(), timeout=3000)
+        qtbot.waitUntil(
+            lambda: bool("".join(sessao_inicial.buffer_resposta_atual)),
+            timeout=3000,
+        )
+        assert sessao_inicial.em_andamento is True
+
+        # Agente abre o croqui via MCP DURANTE o turno em andamento -> handoff contínuo para JanelaPrincipal
+        tela._abrir_croqui_via_mcp(pasta_croqui)
+        controlador.mostrar_janela_principal()
+
+        janela = controlador.janela_principal
+        assert janela is not None
+        sessao_transferida = gerenciador.obter_sessao_janela(janela._chave_sessao_ia)
+        assert sessao_transferida is not None
+        assert sessao_transferida.session_id == sid_original
+        assert sessao_transferida.politica.id_croqui_sessao == "br_mg_pdf_novo"
+        assert sessao_transferida.em_andamento is True
+        assert sessao_transferida.rastreador_ativo is not None
+        assert anexo.is_file()
+
+        widget_ia = janela.painel_agente_ia.widget_conteudo
+        assert widget_ia.paginas.currentIndex() == 1
+        assert not widget_ia.btn_parar.isHidden()
+
+        # Resto do turno executa edição MCP na JanelaPrincipal e finaliza preservando resposta + Undo
+        estado_cmd = {"valor": 0}
+
+        class _CmdHandoff(QUndoCommand):
+            def redo(self) -> None:
+                estado_cmd["valor"] = 99
+
+            def undo(self) -> None:
+                estado_cmd["valor"] = 0
+
+            def serializar(self, anonimizado: bool = False) -> dict[str, str]:
+                _ = anonimizado
+                return {"tipo": "handoff_teste"}
+
+        with contexto_execucao_mcp():
+            janela.historico.executar(_CmdHandoff("Editar via após handoff"))
+        fake_acp.liberar_meio_turno()
+        qtbot.waitUntil(
+            lambda: widget_ia.btn_parar.isHidden() and len(widget_ia.botoes_desfazer_turno) == 1,
+            timeout=3000,
+        )
+        textos_janela = " ".join(
+            b.toPlainText() for b in widget_ia.area_mensagens.findChildren(QTextBrowser)
+        )
+        assert "Criei o croqui Croqui PDF Novo." in textos_janela
+        assert "Finalizei a importação das vias na JanelaPrincipal!" in textos_janela
+        widget_ia.botoes_desfazer_turno[0].click()
+        assert estado_cmd["valor"] == 0
+    finally:
+        if controlador.janela_principal is not None:
+            controlador.janela_principal._forcar_fechamento = True
             controlador.janela_principal.close()
         controlador.encerrar_servidores_locais()
         controlador.abertura.close()

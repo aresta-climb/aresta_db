@@ -363,3 +363,51 @@ def test_filtrar_dict_mcp_remove_campos_invisiveis_e_extensoes_recursivamente():
     conteudo_setor = filtrado["setores_ou_grupos"][0]["setor"]["conteudo"]
     assert conteudo_setor["uid"] == "uid_s1"
     assert "precomputados" not in conteudo_setor
+
+
+def test_resolucao_skills_e_proto_em_ambiente_congelado_flatpak_e_dev(tmp_path: Path) -> None:
+    """Valida a lista estrita de 7 skills de domínio e a resolução em _MEIPASS, Flatpak e dev."""
+    from editor.mcp.ferramentas_conhecimento import (
+        SKILLS_DOMINIO_CROQUI,
+        resolver_caminho_proto_padrao,
+        resolver_diretorio_skills_padrao,
+    )
+
+    assert set(SKILLS_DOMINIO_CROQUI) == {
+        "separar_croqui_pdf_em_partes",
+        "converter_parte_croqui_para_markdown",
+        "preencher_croqui_yaml",
+        "mapa_extrair_pontos_de_interesse",
+        "mapa_corrigir_pontos_de_interesse",
+        "coletar_betas_croqui",
+        "avaliar_betas_croqui",
+    }
+
+    # 1. Ambiente congelado (_MEIPASS)
+    from types import SimpleNamespace
+
+    base_frozen = tmp_path / "meipass"
+    sys_congelado = SimpleNamespace(frozen=True, _MEIPASS=str(base_frozen))
+    assert resolver_diretorio_skills_padrao(modulo_sys=sys_congelado) == (
+        base_frozen / "skills_croqui"
+    )
+    assert resolver_caminho_proto_padrao(modulo_sys=sys_congelado) == (
+        base_frozen / "aresta_api" / "proto" / "croqui.proto"
+    )
+
+    # 2. Ambiente empacotado sem _MEIPASS (Flatpak com /app/share/aresta-editor/skills_croqui)
+    raiz_flatpak = tmp_path / "flatpak_share"
+    (raiz_flatpak / "skills_croqui").mkdir(parents=True)
+    assert resolver_diretorio_skills_padrao(raiz_repositorio=raiz_flatpak) == (
+        raiz_flatpak / "skills_croqui"
+    )
+    assert resolver_caminho_proto_padrao(raiz_repositorio=raiz_flatpak) == (
+        raiz_flatpak / "aresta_api" / "proto" / "croqui.proto"
+    )
+
+    # 3. Ambiente de desenvolvimento (.agents/skills)
+    raiz_dev = tmp_path / "repo_dev"
+    (raiz_dev / ".agents" / "skills").mkdir(parents=True)
+    assert resolver_diretorio_skills_padrao(raiz_repositorio=raiz_dev) == (
+        raiz_dev / ".agents" / "skills"
+    )

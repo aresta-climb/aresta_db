@@ -21,6 +21,7 @@ try:
         obter_modulos_excluidos,
         filtrar_binarios_desnecessarios,
         filtrar_datas_desnecessarios,
+        obter_datas_conhecimento_croqui,
     )
     modulos_excluidos = obter_modulos_excluidos()
 except Exception:
@@ -29,6 +30,8 @@ except Exception:
         return b
     def filtrar_datas_desnecessarios(d):
         return d
+    def obter_datas_conhecimento_croqui(_raiz):
+        return []
 
 eh_beta = os.environ.get("ARESTA_CANAL", "").strip().lower() == "beta"
 
@@ -55,6 +58,7 @@ if (repo_root / 'migracoes').exists():
     for arq_migracao in sorted((repo_root / 'migracoes').iterdir()):
         if arq_migracao.is_file() and arq_migracao.suffix == '.py' and not arq_migracao.name.endswith('_test.py'):
             datas.append((str(arq_migracao), 'migracoes'))
+datas.extend(obter_datas_conhecimento_croqui(repo_root))
 binaries = []
 hiddenimports = [
     'sentry_sdk',
@@ -62,7 +66,7 @@ hiddenimports = [
     'scripts.markdown_frontmatter_lib',
 ]
 
-pacotes_para_coletar = ['pygit2', 'keyring', 'qtawesome', 'pymupdf', 'ddgs']
+pacotes_para_coletar = ['pygit2', 'keyring', 'qtawesome', 'pymupdf', 'ddgs', 'acp']
 if sys.platform.startswith("linux"):
     pacotes_para_coletar += ['secretstorage', 'jeepney']
 elif sys.platform == "darwin":

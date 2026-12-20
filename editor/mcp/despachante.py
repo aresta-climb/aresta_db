@@ -28,7 +28,21 @@ class DespachanteQt(QObject):
         super().__init__(parent)
         self._id_thread_principal = threading.get_ident()
         self._timeout_execucao_padrao = float(timeout_execucao_padrao)
+        self._salvamento_livre = threading.Event()
+        self._salvamento_livre.set()
         self._sinal_executar.connect(self._processar_pacote, Qt.ConnectionType.QueuedConnection)
+
+    def pausar_durante_salvamento(self) -> None:
+        """Retém chamadas MCP vindas de threads worker fora da UI thread enquanto o salvamento ocorre."""
+        self._salvamento_livre.clear()
+
+    def retomar_apos_salvamento(self) -> None:
+        """Libera a barreira de salvamento para que chamadas MCP pendentes prossigam na UI thread."""
+        self._salvamento_livre.set()
+
+    def esta_pausado_para_salvamento(self) -> bool:
+        """Indica se há um salvamento ativo retendo chamadas MCP de threads secundárias."""
+        return not self._salvamento_livre.is_set()
 
     @Slot(object)
     def _processar_pacote(
@@ -59,6 +73,11 @@ class DespachanteQt(QObject):
         """
         if threading.get_ident() == self._id_thread_principal:
             return fn(*args, **kwargs)
+
+        if not self._salvamento_livre.wait(timeout=timeout):
+            raise TimeoutError(
+                "Tempo limite excedido aguardando a conclusão do salvamento em andamento."
+            )
 
         futuro: Future[T] = Future()
         self._sinal_executar.emit((futuro, fn, args, kwargs))

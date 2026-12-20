@@ -8,19 +8,27 @@ import sys
 os.environ.setdefault("QT_API", "pyside6")
 
 
-def configurar_streams_utf8(streams: tuple[object, ...] | None = None) -> None:
+def configurar_streams_utf8(
+    streams: tuple[object, ...] | None = None,
+    *,
+    incluir_stdin: bool = False,
+) -> None:
     """
     Garante que sys.stdout e sys.stderr nunca sejam None (como ocorre em executáveis GUI com
     console=False abertos pelo Menu Iniciar / MSIX no Windows) e utilizem UTF-8 com substituição
     segura ('replace'), evitando AttributeError ('NoneType' has no attribute 'isatty' no Uvicorn)
-    e UnicodeEncodeError (cp1252).
+    e UnicodeEncodeError (cp1252). Quando `incluir_stdin=True`, também reconfigura `sys.stdin`
+    para UTF-8 (indispensável na ponte `--mcp-bridge`).
     """
     if streams is None:
         if sys.stdout is None:
             sys.stdout = open(os.devnull, "w", encoding="utf-8", errors="replace")
         if sys.stderr is None:
             sys.stderr = open(os.devnull, "w", encoding="utf-8", errors="replace")
-        alvos: tuple[object, ...] = (sys.stdout, sys.stderr)
+        alvos_lista: list[object] = [sys.stdout, sys.stderr]
+        if incluir_stdin and sys.stdin is not None:
+            alvos_lista.insert(0, sys.stdin)
+        alvos: tuple[object, ...] = tuple(alvos_lista)
     else:
         alvos = streams
 
@@ -38,6 +46,13 @@ from pathlib import Path
 parent_dir = str(Path(__file__).resolve().parent.parent)
 if parent_dir not in sys.path:  # pragma: no cover
     sys.path.insert(0, parent_dir)
+
+# Via expressa para ponte MCP stdio: executa antes de qualquer configuração/import do Qt
+if __name__ == "__main__" and "--mcp-bridge" in sys.argv[1:]:  # pragma: no cover
+    configurar_streams_utf8(incluir_stdin=True)
+    from editor.mcp.bridge import executar_ponte_stdio
+
+    sys.exit(executar_ponte_stdio())
 
 from editor.plataforma import (
     configurar_ambiente_plataforma,
@@ -105,6 +120,7 @@ class ControladorAplicativo:
         caminho_croqui_local: Path | None = None,
         ativar_trava_croqui: bool | None = None,
         gerenciar_trava_selecao: bool = False,
+        gerenciador_agente_ia: Any | None = None,
     ) -> None:
         inst = QApplication.instance()
         self.app: QApplication = inst if isinstance(inst, QApplication) else QApplication(sys.argv)
@@ -150,9 +166,34 @@ class ControladorAplicativo:
         self.servidor_mcp: Any | None = None
         self._logout_em_andamento: bool = False
         self._modo_smoke_test: bool = False
+        self.gerenciador_agente_ia: Any = self._inicializar_gerenciador_agente_ia(
+            gerenciador_agente_ia
+        )
 
         self.app.aboutToQuit.connect(self.encerrar_servidores_locais)
+        if self._iniciar_rede_mcp or gerenciador_agente_ia is not None:
+            self.gerenciador_agente_ia.aquecer_se_configurado()
         self.iniciar_inicializacao()
+
+    def _inicializar_gerenciador_agente_ia(self, injetado: Any | None) -> Any:
+        if injetado is not None:
+            return injetado
+        from editor.ia.catalogo_acp import GestorCatalogoAcp
+        from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+        from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+
+        dir_base: Path | None = None
+        if self._storage is not None and hasattr(self._storage, "obter_diretorio_base"):
+            cand = self._storage.obter_diretorio_base()
+            if isinstance(cand, Path):
+                dir_base = cand
+        if dir_base is None and isinstance(self._diretorio_sessao_mcp, Path):
+            dir_base = self._diretorio_sessao_mcp
+        return GerenciadorAgenteIa(
+            catalogo=GestorCatalogoAcp(diretorio_base=dir_base),
+            repositorio_preferencias=RepositorioPreferenciasIa(diretorio_base=dir_base),
+            parent=self.app,
+        )
 
     def iniciar_inicializacao(self) -> None:
         """Inicia ou reinicia a tarefa de inicialização e sincronização."""
@@ -269,6 +310,8 @@ class ControladorAplicativo:
                 servidor_mcp=self.servidor_mcp,
                 diretorio_sessao_mcp=self._diretorio_sessao_mcp,
                 verificar_trava_croqui=self._ativar_trava_croqui,
+                gerenciador_agente_ia=self.gerenciador_agente_ia,
+                carregar_catalogo_ia_automatico=self._iniciar_rede_mcp,
             )
 
             if hasattr(self.tela_carregamento, "garantir_servidor_mcp"):
@@ -355,6 +398,7 @@ class ControladorAplicativo:
                 ativar_trava_croqui=self._ativar_trava_croqui,
                 pacote_croqui=pacote_inicial,
                 adiar_recuperacao_sessao=True,
+                gerenciador_agente_ia=self.gerenciador_agente_ia,
             )
             if getattr(self.janela_principal, "servidor_mcp", None) is not None:
                 self.servidor_mcp = self.janela_principal.servidor_mcp
@@ -422,6 +466,7 @@ class ControladorAplicativo:
                     fabrica_servidor_celular=self._fabrica_servidor_celular,
                     servico_loja=self._servico_loja,
                     ativar_trava_croqui=self._ativar_trava_croqui,
+                    gerenciador_agente_ia=self.gerenciador_agente_ia,
                 )
                 if getattr(self.janela_principal, "servidor_mcp", None) is not None:
                     self.servidor_mcp = self.janela_principal.servidor_mcp
@@ -442,6 +487,7 @@ class ControladorAplicativo:
             fabrica_servidor_celular=self._fabrica_servidor_celular,
             servico_loja=self._servico_loja,
             ativar_trava_croqui=self._ativar_trava_croqui,
+            gerenciador_agente_ia=self.gerenciador_agente_ia,
         )
         self._conectar_janela_gerenciada(nova_janela)
         self.janelas_secundarias.append(nova_janela)
@@ -472,7 +518,9 @@ class ControladorAplicativo:
         setattr(self.app, "servidor_local", None)
 
     def encerrar_servidores_locais(self) -> None:
-        """Encerra o servidor MCP e libera a trava IPC local se presente."""
+        """Encerra o agente ACP compartilhado, o servidor MCP e libera a trava IPC local."""
+        if getattr(self, "gerenciador_agente_ia", None) is not None:
+            self.gerenciador_agente_ia.encerrar()
         self.encerrar_servidor_mcp()
         self._liberar_servidor_local_app()
 
@@ -529,6 +577,7 @@ def _validar_dependencias_internas_smoke() -> dict[str, Any]:
     Valida em tempo de execução dentro do interpretador empacotado que todas as extensões
     C/C++/Rust críticas do Editor importam e executam suas operações base sem erro.
     """
+    import acp
     import brotli  # type: ignore[import-untyped]
     import pillow_heif
     import pymupdf as _pymupdf
@@ -539,7 +588,7 @@ def _validar_dependencias_internas_smoke() -> dict[str, Any]:
     from editor.core.serializacao_util import carregar_yaml, serializar_yaml
 
     pymupdf_mod: Any = _pymupdf
-    _ = (pillow_heif.__name__, DDGS.__name__)
+    _ = (acp.__name__, pillow_heif.__name__, DDGS.__name__)
     doc = pymupdf_mod.open()
     pagina = doc.new_page(width=120, height=80)
     _ = pagina.rect
@@ -569,6 +618,7 @@ def _validar_dependencias_internas_smoke() -> dict[str, Any]:
             "zstandard",
             "brotli",
             "libyaml",
+            "acp",
         ],
     }
 
@@ -670,8 +720,14 @@ def main(
     argv: list[str] | None = None,
     fabrica_controlador: Callable[..., ControladorAplicativo] | None = None,
 ) -> None:
-    configurar_streams_utf8()
     args_brutos = list(argv) if argv is not None else sys.argv[1:]
+    if "--mcp-bridge" in args_brutos:
+        configurar_streams_utf8(incluir_stdin=True)
+        from editor.mcp.bridge import executar_ponte_stdio
+
+        sys.exit(executar_ponte_stdio())
+
+    configurar_streams_utf8()
     if "--headless" in args_brutos:
         args_headless = [arg for arg in args_brutos if arg not in ("--headless", "--smoke-test")]
         if not args_headless:

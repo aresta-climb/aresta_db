@@ -1123,3 +1123,33 @@ def test_card_beta_curadoria_cores_score_fronteiras_80_e_30(qtbot, tmp_path: Pat
         assert card.label_score is not None
         assert card.label_score.objectName() == objeto_esperado
     provedor.encerrar_workers(esperar=True)
+
+
+def test_painel_curadoria_botao_avaliar_betas_com_ia_desacoplado_despacha_prompt(
+    qtbot, tmp_path: Path
+) -> None:
+    """Valida que '✨ Avaliar Betas com IA' invoca o callback desacoplado com prompt contextualizado."""
+    croqui = _criar_croqui_curadoria()
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, QUndoStack())
+    provedor = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_ia",
+        cliente_http=ClienteHttpFake(),
+    )
+    prompts_recebidos: list[str] = []
+    painel = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+        ao_solicitar_avaliacao_ia=prompts_recebidos.append,
+    )
+    qtbot.addWidget(painel)
+    painel.carregar_dados(model, controller)
+
+    assert painel.btn_avaliar_betas_ia.text() == "✨ Avaliar Betas com IA"
+    painel.btn_avaliar_betas_ia.click()
+    assert len(prompts_recebidos) == 1
+    assert prompts_recebidos[0] == gerar_prompt_mcp_avaliacao_betas(
+        id_croqui="serra_cipo",
+        nome_croqui="Serra do Cipó",
+    )
+    provedor.encerrar_workers(esperar=True)

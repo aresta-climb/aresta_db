@@ -680,3 +680,118 @@ def test_resolver_ambiente_telemetria_e_sobrescrita_por_variavel() -> None:
             os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
         if anterior_ambiente is not None:
             os.environ["ARESTA_SENTRY_AMBIENTE"] = anterior_ambiente
+
+
+def test_sanitizar_texto_caminhos_oculta_tokens_oauth_bearer_e_api_keys() -> None:
+    texto = (
+        "oauth=ya29.a0AfH6SMBxSecretToken12345 "
+        "auth=Bearer secreto_bearer_token_98765 "
+        "openai=sk-proj-1234567890abcdef123456 "
+        "google=AIzaSyDaGmWKa4JsXZ-HjGw7ISLn_3namBGqe"
+    )
+
+    sanitizado = sanitizar_texto_caminhos(texto)
+
+    assert "ya29." not in sanitizado
+    assert "secreto_bearer_token_98765" not in sanitizado
+    assert "sk-proj-1234567890abcdef123456" not in sanitizado
+    assert "AIzaSyDaGmWKa4JsXZ" not in sanitizado
+    assert sanitizado.count("[TOKEN_OCULTADO]") == 4
+
+
+def test_reportar_erro_acp_forca_interna_editor_para_handshake_e_timeout_sem_vazar_f_locals() -> (
+    None
+):
+    import json
+
+    from editor.core.telemetria import ErroAcpSanitizado, reportar_erro_acp
+
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    transporte = TransporteSentryFake()
+
+    def _disparar_falha_com_segredo_local() -> BaseException:
+        prompt_privado = "SEGREDO_CONVERSA_NAO_PODE_VAZAR"
+        _ = prompt_privado
+        try:
+            raise TimeoutError("ACP handshake timeout com prompt SEGREDO_CONVERSA_NAO_PODE_VAZAR")
+        except TimeoutError as exc:
+            return exc
+
+    try:
+        assert inicializar_telemetria(
+            dsn="https://public@example.com/1",
+            ambiente="development",
+            transporte=transporte,
+        )
+        erro_real = _disparar_falha_com_segredo_local()
+        event_id = reportar_erro_acp(
+            erro_real,
+            etapa="acp.handshake",
+            agente_id="antigravity-acp",
+            codigo_saida=137,
+            categoria_falha="handshake",
+            id_croqui="pedra_da_gavea",
+            contexto_extra={
+                "prompt": "TEXTO_PROIBIDO_PROMPT",
+                "resposta": "TEXTO_PROIBIDO_RESPOSTA",
+                "stderr_bruto": "ya29.segredo_total",
+                "transporte": "http",
+                "tentativa": 1,
+                "objeto_ignorado": {"nested": "nao_entra"},
+            },
+        )
+        assert event_id is not None
+        assert len(transporte.eventos) == 1
+        evento = transporte.eventos[0]
+        serializado = json.dumps(evento, ensure_ascii=False)
+        assert "SEGREDO_CONVERSA_NAO_PODE_VAZAR" not in serializado
+        assert "TEXTO_PROIBIDO_PROMPT" not in serializado
+        assert "TEXTO_PROIBIDO_RESPOSTA" not in serializado
+        assert "ya29.segredo_total" not in serializado
+        assert "ErroAcpSanitizado" in serializado
+        assert evento["tags"]["etapa_falha"] == "acp.handshake"
+        assert evento["tags"]["id_croqui"] == "pedra_da_gavea"
+        detalhes = evento["contexts"]["detalhes_erro"]
+        assert detalhes["agente_id"] == "antigravity-acp"
+        assert detalhes["codigo_saida"] == 137
+        assert detalhes["categoria_falha"] == "handshake"
+        assert detalhes["transporte"] == "http"
+        assert detalhes["tentativa"] == 1
+        assert "objeto_ignorado" not in detalhes
+        assert isinstance(ErroAcpSanitizado("x"), RuntimeError)
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+
+
+def test_reportar_erro_acp_falha_rede_registry_classifica_como_externa_ambiental() -> None:
+    from editor.core.telemetria import reportar_erro_acp
+
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    transporte = TransporteSentryFake()
+    try:
+        assert inicializar_telemetria(
+            dsn="https://public@example.com/1",
+            ambiente="development",
+            transporte=transporte,
+        )
+        event_id = reportar_erro_acp(
+            "Falha de rede no Registry",
+            etapa="acp.registry",
+            agente_id="antigravity-acp",
+            categoria_falha="rede_registry",
+            falha_rede_registry=True,
+        )
+        assert event_id is None
+        assert transporte.eventos == []
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar

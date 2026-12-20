@@ -2233,8 +2233,10 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
         diretorio_sessao_mcp=dir_sessao,
     )
 
-    assert hasattr(janela, "acao_mcp")
-    assert janela.acao_mcp.toolTip() == "Conectar Agente de IA (MCP)..."
+    assert not hasattr(janela, "acao_mcp")
+    assert hasattr(janela, "acao_agente_ia")
+    assert janela.acao_agente_ia.isCheckable() is True
+    assert janela.painel_agente_ia is not None
     assert janela.servidor_mcp is not None
     assert janela.servidor_mcp.esta_ativo
 
@@ -2271,7 +2273,7 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
                 widget.btn_fechar.click()
 
     QTimer.singleShot(50, _fechar_dialogo_mcp)
-    janela.acao_mcp.trigger()
+    janela.painel_agente_ia.widget_conteudo.acao_mcp_externo.trigger()
     assert len(dialogos_abertos) == 1
     assert dialogos_abertos[0].servidor_ativo is True
 
@@ -2338,7 +2340,7 @@ def test_janela_secundaria_exibe_porta_primaria_no_dialogo_mcp(
                     widget.btn_fechar.click()
 
         QTimer.singleShot(50, _capturar_e_fechar)
-        janela_2.acao_mcp.trigger()
+        janela_2.painel_agente_ia.widget_conteudo.acao_mcp_externo.trigger()
 
         assert portas_exibidas == [janela_1.servidor_mcp.porta]
     finally:
@@ -2947,8 +2949,8 @@ def test_janela_principal_ciclo_vida_trava_por_croqui_e_renomeacao(
     watchdog_modais.start()
 
     try:
-        janela_a.showMinimized()
-        janela_b.showMinimized()
+        janela_a.setWindowState(Qt.WindowState.WindowMinimized)
+        janela_b.setWindowState(Qt.WindowState.WindowMinimized)
         assert janela_a.isMinimized() is True
         assert janela_b.isMinimized() is True
 
@@ -3396,7 +3398,11 @@ def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_
         assert acoes_tb.index(acao_ctx) < acoes_tb.index(janela_a._acao_pilulas_background)
 
         qtbot.waitUntil(
-            lambda: (not dlg_malha.worker.isRunning()) and (dlg_betas.worker_ativo is None),
+            lambda: (
+                (not dlg_malha.worker.isRunning())
+                and (dlg_betas.worker_ativo is None)
+                and len(janela_a.gerenciador_tarefas_bg._mutacoes_pendentes) >= 2
+            ),
             timeout=3000,
         )
         croqui_a = janela_a.croqui_model.obter_croqui_readonly()
@@ -3473,3 +3479,114 @@ def test_carregar_croqui_sem_diario_associado_limpa_historico_global(qtbot, tmp_
         finally:
             janela._forcar_fechamento = True
             janela.close()
+
+
+def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_limpeza_forcada(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Valida a integração completa do PainelAgenteIa na JanelaPrincipal:
+    1. Aberto por padrão na primeira execução com botão alternável `acao_agente_ia` persistido.
+    2. Reabertura respeita a preferência `painel_agente_visivel=False`.
+    3. Limpeza de sessão ACP e pasta `cwd` isolada garantida mesmo com `_forcar_fechamento=True`.
+    4. Barreira de salvamento no `DespachanteQt` pausa e retoma corretamente no ciclo de salvamento.
+    """
+    from editor.core.workspace import HeadlessWorkspace
+    from editor.ia.catalogo_acp import ComandoAgenteResolvido, GestorCatalogoAcp
+    from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+    from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+    from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake, RegistroAcpFake
+    from editor.ia.servidor_acp_fake import ServidorAcpFake
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta_db = tmp_path / "database" / "croqui_ia"
+    pasta_db.mkdir(parents=True)
+    (pasta_db / "croqui.yaml").write_text(
+        f"id: croqui_ia\nuid: {gerar_uid()}\nnome: Croqui IA\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    dir_dados = tmp_path / "dados_ia"
+    repo_pref = RepositorioPreferenciasIa(diretorio_base=dir_dados)
+    catalogo = GestorCatalogoAcp(
+        diretorio_base=dir_dados,
+        cliente_http=RegistroAcpFake(),
+        ambiente=AmbienteSistemaAcpFake(sistema="win32", arquitetura="amd64"),
+    )
+    fake_acp = ServidorAcpFake()
+    gerenciador = GerenciadorAgenteIa(
+        catalogo=catalogo,
+        repositorio_preferencias=repo_pref,
+        fabrica_conexao=fake_acp.fabrica_conexao,
+    )
+    gerenciador.conectar_agente(
+        ComandoAgenteResolvido(
+            agente_id="antigravity-acp",
+            nome_exibicao="Google Antigravity",
+            comando="agy",
+            args=["acp"],
+        )
+    )
+    qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
+
+    try:
+        with HeadlessWorkspace(pasta_db) as ws:
+            janela = JanelaPrincipal(
+                workspace=ws,
+                iniciar_rede_mcp=False,
+                ativar_trava_croqui=False,
+                gerenciador_agente_ia=gerenciador,
+                carregar_catalogo_ia_automatico=False,
+            )
+            qtbot.addWidget(janela)
+            janela.show()
+            assert janela.acao_agente_ia.isChecked() is True
+            assert janela.painel_agente_ia.isVisible() is True
+            qtbot.waitUntil(
+                lambda: gerenciador.obter_sessao_janela(janela._chave_sessao_ia) is not None,
+                timeout=3000,
+            )
+            sessao = gerenciador.obter_sessao_janela(janela._chave_sessao_ia)
+            assert sessao is not None
+            cwd_sessao = sessao.pasta_isolada.caminho
+            assert cwd_sessao.is_dir()
+
+            # Alterna visibilidade na toolbar e persiste preferência = False
+            janela.acao_agente_ia.setChecked(False)
+            assert janela.painel_agente_ia.isVisible() is False
+            assert repo_pref.carregar().painel_agente_visivel is False
+
+            # Valida barreira de salvamento no DespachanteQt
+            assert janela.despachante_mcp is not None
+            assert janela.despachante_mcp.esta_pausado_para_salvamento() is False
+            janela._pausar_despachante_mcp_salvamento()
+            assert janela.despachante_mcp.esta_pausado_para_salvamento() is True
+            janela._retomar_despachante_mcp_salvamento()
+            assert janela.despachante_mcp.esta_pausado_para_salvamento() is False
+
+            # Fechamento forçado (_forcar_fechamento=True) DEVE limpar sessão ACP e cwd isolado
+            janela._forcar_fechamento = True
+            janela.close()
+            assert not cwd_sessao.exists()
+            assert gerenciador.obter_sessao_janela(janela._chave_sessao_ia) is None
+
+            # Nova janela respeita preferência persistida (painel oculto)
+            janela2 = JanelaPrincipal(
+                workspace=ws,
+                iniciar_rede_mcp=False,
+                ativar_trava_croqui=False,
+                gerenciador_agente_ia=gerenciador,
+                carregar_catalogo_ia_automatico=False,
+            )
+            qtbot.addWidget(janela2)
+            assert janela2.acao_agente_ia.isChecked() is False
+            # Botão "✨ Avaliar Betas com IA" na aba Betas abre o PainelAgenteIa e envia o prompt
+            painel_betas = janela2.pagina_betas.garantir_painel_criado()
+            painel_betas.btn_avaliar_betas_ia.click()
+            assert janela2.acao_agente_ia.isChecked() is True
+            qtbot.waitUntil(lambda: len(fake_acp.prompts_recebidos) >= 1, timeout=3000)
+            janela2._forcar_fechamento = True
+            janela2.close()
+    finally:
+        gerenciador.encerrar()

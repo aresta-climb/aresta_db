@@ -54,7 +54,7 @@ def executar_ponte_stdio(
     saida: TextIO | None = None,
     diretorio_sessao: Path | None = None,
     env: Mapping[str, str] | None = None,
-    timeout: float = 30.0,
+    timeout: float = 180.0,
 ) -> int:
     """
     Executa o loop de ponte MCP sobre `stdio`, lendo pacotes JSON-RPC 2.0 linha a linha
