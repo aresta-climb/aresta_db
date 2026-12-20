@@ -754,3 +754,42 @@ def test_proxy_multi_janela_respeita_timeout_proxy_s_customizado(qapp, tmp_path:
     finally:
         srv_b.parar()
         srv_a.parar()
+
+
+def test_servidor_mcp_ativa_contexto_execucao_mcp_ao_chamar_ferramentas(
+    qapp, tmp_path: Path
+) -> None:
+    """Garante que `tools/call` ativa `esta_em_execucao_mcp()` tanto na thread Qt quanto fora dela."""
+    from editor.core.historico import esta_em_execucao_mcp
+
+    servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
+    servidor.registrar_ferramenta(
+        nome="aresta_checar_ctx_qt",
+        descricao="Verifica contexto MCP na thread Qt",
+        esquema_entrada={"type": "object", "properties": {}},
+        manipulador=lambda _args: {"em_mcp": esta_em_execucao_mcp()},
+        requer_croqui=False,
+        executar_na_thread_qt=True,
+    )
+    servidor.registrar_ferramenta(
+        nome="aresta_checar_ctx_bg",
+        descricao="Verifica contexto MCP fora da thread Qt",
+        esquema_entrada={"type": "object", "properties": {}},
+        manipulador=lambda _args: {"em_mcp": esta_em_execucao_mcp()},
+        requer_croqui=False,
+        executar_na_thread_qt=False,
+    )
+
+    assert esta_em_execucao_mcp() is False
+    for nome in ("aresta_checar_ctx_qt", "aresta_checar_ctx_bg"):
+        resp = servidor.processar_mensagem_jsonrpc(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {"name": nome, "arguments": {}},
+            }
+        )
+        assert resp is not None
+        assert resp["result"]["structuredContent"] == {"em_mcp": True}
+    assert esta_em_execucao_mcp() is False

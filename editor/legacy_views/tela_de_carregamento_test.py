@@ -866,3 +866,73 @@ def test_tela_de_carregamento_exec_modal_carrega_pacote_em_qthread(
     assert tela_erro.exec() == QDialog.DialogCode.Rejected
     assert len(erros_vistos) == 1
     assert tela_erro.lista_croquis.isEnabled() is True
+
+
+def test_tela_de_carregamento_criar_com_ia_anexa_pdf_e_limpa_cwd_ao_cancelar(
+    qtbot, storage_real: GerenciadorCaminhos, tmp_path: Path
+) -> None:
+    """
+    Valida o botão 'Criar croqui com IA / a partir de PDF' na TelaDeCarregamento:
+    1. Abre o chat ACP integrado conectado ao ServidorMCP da tela de abertura.
+    2. Permite anexar PDF na pasta isolada da sessão.
+    3. Ao cancelar (`reject()`), encerra a sessão ACP e apaga o diretório temporário `cwd`.
+    """
+    from editor.ia.catalogo_acp import ComandoAgenteResolvido, GestorCatalogoAcp
+    from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+    from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+    from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake, RegistroAcpFake
+    from editor.ia.servidor_acp_fake import AcaoPromptFake, ServidorAcpFake
+
+    dir_ia = tmp_path / "dados_ia_tela"
+    gerenciador = GerenciadorAgenteIa(
+        catalogo=GestorCatalogoAcp(
+            diretorio_base=dir_ia,
+            cliente_http=RegistroAcpFake(),
+            ambiente=AmbienteSistemaAcpFake(sistema="win32", arquitetura="amd64"),
+        ),
+        repositorio_preferencias=RepositorioPreferenciasIa(diretorio_base=dir_ia),
+        fabrica_conexao=ServidorAcpFake(
+            acoes_prompt=[AcaoPromptFake(chunks_texto=["PDF recebido!"])]
+        ).fabrica_conexao,
+    )
+    gerenciador.conectar_agente(
+        ComandoAgenteResolvido(
+            agente_id="antigravity-acp",
+            nome_exibicao="Google Antigravity",
+            comando="agy",
+            args=["acp"],
+        )
+    )
+    qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
+
+    tela = TelaDeCarregamento(
+        storage=storage_real,
+        diretorio_sessao_mcp=tmp_path / "mcp_tela",
+        gerenciador_agente_ia=gerenciador,
+    )
+    qtbot.addWidget(tela)
+
+    try:
+        assert "PDF" in tela.btn_criar_com_ia.text()
+        painel = tela.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
+        assert not tela.container_agente_ia.isHidden()
+        assert painel is not None
+
+        qtbot.waitUntil(
+            lambda: gerenciador.obter_sessao_janela(tela._chave_sessao_ia) is not None,
+            timeout=3000,
+        )
+        sessao = gerenciador.obter_sessao_janela(tela._chave_sessao_ia)
+        assert sessao is not None
+        pdf_teste = tmp_path / "setor_novo.pdf"
+        pdf_teste.write_bytes(b"%PDF-1.4")
+        anexo = gerenciador.anexar_arquivo(tela._chave_sessao_ia, pdf_teste)
+        assert anexo.is_file()
+        cwd_tela = sessao.pasta_isolada.caminho
+
+        # Cancelar sem abrir croqui limpa a sessão e a pasta isolada
+        tela.reject()
+        assert not cwd_tela.exists()
+        assert gerenciador.obter_sessao_janela(tela._chave_sessao_ia) is None
+    finally:
+        gerenciador.encerrar()

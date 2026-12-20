@@ -579,6 +579,7 @@ class PainelCuradoria(QWidget):
         provedor_imagem: ProvedorImagemAresta | None = None,
         carregar_assincrono: bool = True,
         ao_solicitar_conexao_mcp: Callable[[], Any] | None = None,
+        ao_solicitar_avaliacao_ia: Callable[[str], Any] | None = None,
         tamanho_fatia_cards: int | None = None,
         tamanho_pagina: int = TAMANHO_PAGINA_CURADORIA,
         parent: QWidget | None = None,
@@ -589,6 +590,7 @@ class PainelCuradoria(QWidget):
         self.provedor_imagem = provedor_imagem or ProvedorImagemAresta()
         self.carregar_assincrono = carregar_assincrono
         self.ao_solicitar_conexao_mcp = ao_solicitar_conexao_mcp
+        self.ao_solicitar_avaliacao_ia = ao_solicitar_avaliacao_ia
         self.tamanho_fatia_cards: int = (
             (TAMANHO_FATIA_CARDS_PADRAO if carregar_assincrono else 0)
             if tamanho_fatia_cards is None
@@ -682,6 +684,16 @@ class PainelCuradoria(QWidget):
         layout_banner.addWidget(self.label_instrucoes_mcp, stretch=1)
 
         layout_botoes_mcp = QVBoxLayout()
+        self.btn_avaliar_betas_ia = QPushButton("✨ Avaliar Betas com IA")
+        self.btn_avaliar_betas_ia.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_avaliar_betas_ia.setStyleSheet(
+            "QPushButton { background-color: #2b579a; color: #ffffff; font-weight: bold; "
+            "border-radius: 4px; padding: 5px 10px; }"
+            "QPushButton:hover { background-color: #1e4079; }"
+        )
+        self.btn_avaliar_betas_ia.clicked.connect(self.avaliar_betas_com_ia)
+        layout_botoes_mcp.addWidget(self.btn_avaliar_betas_ia)
+
         self.btn_conectar_mcp = QPushButton("🔌 Conectar Agente (MCP)...")
         self.btn_conectar_mcp.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_conectar_mcp.clicked.connect(self.abrir_conexao_mcp)
@@ -794,6 +806,18 @@ class PainelCuradoria(QWidget):
         exibir_mcp = getattr(janela, "_exibir_conexao_mcp", None)
         if callable(exibir_mcp):
             exibir_mcp()
+
+    def avaliar_betas_com_ia(self) -> None:
+        """Despacha o prompt contextualizado de avaliação de betas para o callback desacoplado de IA."""
+        id_croqui, nome_croqui = self._obter_identificacao_croqui_ativo()
+        prompt = gerar_prompt_mcp_avaliacao_betas(id_croqui=id_croqui, nome_croqui=nome_croqui)
+        if self.ao_solicitar_avaliacao_ia is not None:
+            self.ao_solicitar_avaliacao_ia(prompt)
+            return
+        janela = self.window()
+        despachar_ia = getattr(janela, "abrir_e_enviar_prompt_agente_ia", None)
+        if callable(despachar_ia):
+            despachar_ia(prompt)
 
     def _obter_identificacao_croqui_ativo(self) -> tuple[str, str]:
         if self.model is None:

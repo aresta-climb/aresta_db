@@ -216,6 +216,8 @@ def test_spec_possui_hiddenimports_e_pacotes_coletados_validos() -> None:
 
     assert "pymupdf" in pacotes_coletados
     assert "ddgs" in pacotes_coletados
+    assert "acp" in pacotes_coletados
+    assert "obter_datas_conhecimento_croqui" in conteudo_spec
     for pkg in pacotes_coletados:
         assert importlib.util.find_spec(pkg) is not None, (
             f"O pacote '{pkg}' em pacotes_para_coletar de EditorAresta.spec não está instalado!"
@@ -607,6 +609,41 @@ def test_gerar_tarball_codigo_fonte_e_cli_main(tmp_path: Path) -> None:
     for sub in ("aresta_api", "scripts", "coleta_de_betas", "geoespacial", "migracoes", "serving"):
         (raiz / sub).mkdir()
         (raiz / sub / "mod.py").write_text("# ok", encoding="utf-8")
+    (raiz / "aresta_api" / "proto").mkdir(parents=True)
+    (raiz / "aresta_api" / "proto" / "croqui.proto").write_text(
+        'syntax = "proto3";\n', encoding="utf-8"
+    )
+    from editor.build import obter_datas_conhecimento_croqui
+    from editor.mcp.ferramentas_conhecimento import SKILLS_DOMINIO_CROQUI
+
+    for nome_skill in SKILLS_DOMINIO_CROQUI:
+        pasta_sk = raiz / ".agents" / "skills" / nome_skill
+        pasta_sk.mkdir(parents=True)
+        (pasta_sk / "SKILL.md").write_text(f"# {nome_skill}\n", encoding="utf-8")
+    (raiz / ".agents" / "skills" / "openspec-propose").mkdir(parents=True)
+    (raiz / ".agents" / "skills" / "openspec-propose" / "SKILL.md").write_text(
+        "# dev", encoding="utf-8"
+    )
+    (raiz / ".agents" / "skills" / "triagem-de-feedbacks").mkdir(parents=True)
+    (raiz / ".agents" / "skills" / "triagem-de-feedbacks" / "SKILL.md").write_text(
+        "# dev", encoding="utf-8"
+    )
+
+    datas_conhecimento = obter_datas_conhecimento_croqui(raiz)
+    destinos_conhecimento = {dest for _orig, dest in datas_conhecimento}
+    assert "aresta_api/proto" in destinos_conhecimento
+    for nome_skill in SKILLS_DOMINIO_CROQUI:
+        assert f"skills_croqui/{nome_skill}" in destinos_conhecimento
+    assert not any("openspec" in d or "triagem" in d for d in destinos_conhecimento)
+
+    with pytest.raises(FileNotFoundError, match="Skill de domínio obrigatória"):
+        obter_datas_conhecimento_croqui(tmp_path / "repo_vazio")
+
+    raiz_sem_proto = tmp_path / "repo_sem_proto"
+    for nome_skill in SKILLS_DOMINIO_CROQUI:
+        (raiz_sem_proto / "skills_croqui" / nome_skill).mkdir(parents=True)
+    with pytest.raises(FileNotFoundError, match="croqui.proto não encontrado"):
+        obter_datas_conhecimento_croqui(raiz_sem_proto)
 
     fake_cli = ExecutorBuildFake()
 
@@ -623,6 +660,11 @@ def test_gerar_tarball_codigo_fonte_e_cli_main(tmp_path: Path) -> None:
         nomes = [n.replace("\\", "/") for n in tar.getnames()]
         assert "editor/main.py" in nomes
         assert "geoespacial/mod.py" in nomes
+        assert "aresta_api/proto/croqui.proto" in nomes
+        for nome_skill in SKILLS_DOMINIO_CROQUI:
+            assert f"skills_croqui/{nome_skill}/SKILL.md" in nomes
+        assert not any("openspec" in n for n in nomes)
+        assert not any("triagem-de-feedbacks" in n for n in nomes)
         assert not any("database" in n for n in nomes)
         assert not any("_test.py" in n for n in nomes)
         assert not any("_fake.py" in n for n in nomes)

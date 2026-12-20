@@ -122,6 +122,13 @@ def test_ponte_stdio_retorna_erro_jsonrpc_quando_editor_offline(tmp_path: Path):
     assert resp_sem_vivas["error"]["code"] == -32000
 
 
+def test_ponte_stdio_usa_timeout_padrao_longo_para_operacoes_pesadas() -> None:
+    """Garante timeout padrão de 180s para operações MCP longas como coleta de betas e renderização."""
+    import inspect
+
+    assert inspect.signature(executar_ponte_stdio).parameters["timeout"].default == 180.0
+
+
 def test_ponte_stdio_faz_failover_quando_sessao_primaria_morre_abruptamente(
     qapp, tmp_path: Path
 ) -> None:

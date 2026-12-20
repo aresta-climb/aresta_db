@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QDialog,
     QFormLayout,
@@ -21,7 +23,8 @@ from PySide6.QtWidgets import (
 class PublishDialog(QDialog):
     """
     Diálogo para coletar informações para a submissão da sugestão de Pull Request.
-    Permite ao usuário definir o título, descrição e visualizar resumo das alterações.
+    Permite ao usuário definir o título, descrição, visualizar resumo das alterações e,
+    sob demanda, gerar sugestões com IA via sessão ACP descartável em segundo plano.
     """
 
     def __init__(
@@ -29,10 +32,13 @@ class PublishDialog(QDialog):
         titulo_padrao: str = "",
         resumo_arquivos: Sequence[str] | None = None,
         parent: QWidget | None = None,
+        fabrica_gerador_ia: Callable[[], Any] | None = None,
     ) -> None:
         super().__init__(parent)
+        self._fabrica_gerador_ia: Callable[[], Any] | None = fabrica_gerador_ia
+        self._worker_ia: Any | None = None
         self.setWindowTitle("Enviar Proposta de Mudança")
-        self.setMinimumWidth(450)
+        self.setMinimumWidth(460)
 
         layout = QVBoxLayout(self)
         layout.setSpacing(12)
@@ -63,6 +69,23 @@ class PublishDialog(QDialog):
             """)
             layout.addWidget(texto_arquivos)
 
+        linha_ia = QHBoxLayout()
+        self.btn_gerar_ia = QPushButton("✨ Gerar com IA")
+        self.btn_gerar_ia.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_gerar_ia.setStyleSheet(
+            "QPushButton { background: #eef3f9; color: #2b579a; border: 1px solid #bfdbfe; "
+            "border-radius: 4px; padding: 4px 10px; font-weight: bold; }"
+            "QPushButton:hover { background: #dbeafe; }"
+        )
+        self.btn_gerar_ia.clicked.connect(self._ao_clicar_gerar_com_ia)
+        self.label_status_ia = QLabel("")
+        self.label_status_ia.setWordWrap(True)
+        self.label_status_ia.setStyleSheet("color: #475569; font-size: 11px;")
+        self.label_status_ia.hide()
+        linha_ia.addWidget(self.btn_gerar_ia)
+        linha_ia.addWidget(self.label_status_ia, stretch=1)
+        layout.addLayout(linha_ia)
+
         form = QFormLayout()
         self.edit_titulo = QLineEdit(f"Croqui: {titulo_padrao}")
         self.edit_descricao = QTextEdit()
@@ -91,6 +114,71 @@ class PublishDialog(QDialog):
         botoes.addWidget(self.btn_cancelar)
         botoes.addWidget(self.btn_publicar)
         layout.addLayout(botoes)
+
+    def _ao_clicar_gerar_com_ia(self) -> None:
+        if self._fabrica_gerador_ia is None:
+            self.label_status_ia.setStyleSheet("color: #b45309; font-size: 11px;")
+            self.label_status_ia.setText(
+                "Nenhum agente de IA está conectado. Conecte um agente no painel lateral ou preencha manualmente."
+            )
+            self.label_status_ia.show()
+            return
+
+        self._encerrar_worker_ia()
+        self.btn_gerar_ia.setEnabled(False)
+        self.btn_gerar_ia.setText("⏳ Gerando com IA...")
+        self.label_status_ia.setStyleSheet("color: #475569; font-size: 11px;")
+        self.label_status_ia.setText("Analisando alterações em segundo plano...")
+        self.label_status_ia.show()
+
+        worker = self._fabrica_gerador_ia()
+        self._worker_ia = worker
+        worker.concluido.connect(self._ao_sugestao_ia_concluida)
+        worker.erro.connect(self._ao_sugestao_ia_erro)
+        worker.iniciar()
+
+    def _desconectar_worker_atual(self) -> Any | None:
+        worker = self._worker_ia
+        self._worker_ia = None
+        if worker is not None:
+            worker.concluido.disconnect(self._ao_sugestao_ia_concluida)
+            worker.erro.disconnect(self._ao_sugestao_ia_erro)
+        return worker
+
+    def _encerrar_worker_ia(self) -> None:
+        worker = self._desconectar_worker_atual()
+        if worker is not None:
+            worker.cancelar()
+
+    def _ao_sugestao_ia_concluida(self, titulo: str, descricao: str) -> None:
+        self._desconectar_worker_atual()
+        self.edit_titulo.setText(titulo)
+        self.edit_descricao.setPlainText(descricao)
+        self.btn_gerar_ia.setText("✨ Gerar com IA")
+        self.btn_gerar_ia.setEnabled(True)
+        self.label_status_ia.setStyleSheet("color: #15803d; font-size: 11px;")
+        self.label_status_ia.setText("Sugestão gerada — revise antes de enviar.")
+        self.label_status_ia.show()
+
+    def _ao_sugestao_ia_erro(self, mensagem: str) -> None:
+        self._desconectar_worker_atual()
+        self.btn_gerar_ia.setText("✨ Gerar com IA")
+        self.btn_gerar_ia.setEnabled(True)
+        self.label_status_ia.setStyleSheet("color: #b91c1c; font-size: 11px;")
+        self.label_status_ia.setText(mensagem)
+        self.label_status_ia.show()
+
+    def reject(self) -> None:
+        self._encerrar_worker_ia()
+        super().reject()
+
+    def accept(self) -> None:
+        self._encerrar_worker_ia()
+        super().accept()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self._encerrar_worker_ia()
+        super().closeEvent(event)
 
     def obter_dados(self) -> dict[str, str]:
         """

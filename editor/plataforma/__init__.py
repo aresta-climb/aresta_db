@@ -27,6 +27,7 @@ __all__ = [
     "normalizar_caminho_estendido",
     "obter_adaptador_plataforma",
     "obter_diretorio_dados_usuario",
+    "obter_identificador_plataforma",
     "obter_nome_icone_preferencial",
     "solicitar_instalacao_atualizacao",
     "trazer_janela_para_frente",
@@ -94,6 +95,11 @@ class _AdaptadorPadraoFallback:
 
 
 _ADAPTADORES_POR_PLATAFORMA: dict[str, AdaptadorPlataforma] = {}
+
+
+def obter_identificador_plataforma() -> str:
+    """Retorna o identificador canônico da plataforma em execução (`sys.platform`)."""
+    return sys.platform
 
 
 def obter_adaptador_plataforma() -> AdaptadorPlataforma:

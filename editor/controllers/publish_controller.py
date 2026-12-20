@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -164,6 +164,7 @@ class PublishController:
         servico_loja: AdaptadorPlataforma | None = None,
         servico_submissao: ServicoSubmissao | None = None,
         verificador_pr_aberta: Callable[[str], bool] | None = None,
+        gerenciador_agente_ia: Any | None = None,
     ) -> None:
         self.workspace: Any = workspace
         if auth is None:
@@ -176,6 +177,7 @@ class PublishController:
         self.parent: Any = parent
         self.servico_loja: AdaptadorPlataforma = servico_loja or obter_adaptador_plataforma()
         self.servico_submissao: ServicoSubmissao | None = servico_submissao
+        self.gerenciador_agente_ia: Any | None = gerenciador_agente_ia
         self._verificador_pr_aberta: Callable[[str], bool] = (
             verificador_pr_aberta or _verificar_pr_aberta_no_github
         )
@@ -356,12 +358,83 @@ class PublishController:
             if not titulo_sugerido and getattr(self.workspace, "caminho_raiz", None):
                 titulo_sugerido = self.workspace.caminho_raiz.name
             resumo_arquivos = self._obter_resumo_arquivos()
-            dialogo = PublishDialog(
-                titulo_padrao=titulo_sugerido, resumo_arquivos=resumo_arquivos, parent=self.parent
+            fabrica_ia = self.criar_fabrica_gerador_ia_pr(
+                resumo_arquivos=resumo_arquivos,
+                titulo_padrao=titulo_sugerido,
             )
+            kwargs_dialogo: dict[str, Any] = {
+                "titulo_padrao": titulo_sugerido,
+                "resumo_arquivos": resumo_arquivos,
+                "parent": self.parent,
+            }
+            if fabrica_ia is not None:
+                kwargs_dialogo["fabrica_gerador_ia"] = fabrica_ia
+            dialogo = PublishDialog(**kwargs_dialogo)
             if dialogo.exec() == 1:  # QDialog.DialogCode.Accepted
                 dados_pr = dialogo.obter_dados()
                 self._iniciar_worker(dados_pr=dados_pr, modo_atualizacao=False)
+
+    def criar_fabrica_gerador_ia_pr(
+        self,
+        *,
+        resumo_arquivos: Sequence[str],
+        titulo_padrao: str,
+    ) -> Callable[[], Any] | None:
+        """
+        Constrói a fábrica sob demanda de `WorkerGeracaoResumoPr` caso exista um
+        `GerenciadorAgenteIa` disponível no controlador ou na janela pai.
+        """
+        from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+
+        gerenciador = self.gerenciador_agente_ia
+        if gerenciador is None and self.parent is not None:
+            cand = getattr(self.parent, "gerenciador_agente_ia", None)
+            if isinstance(cand, GerenciadorAgenteIa):
+                gerenciador = cand
+        if gerenciador is None or not hasattr(self.workspace, "obter_caminho_database"):
+            return None
+
+        caminho_db_atual = Path(self.workspace.obter_caminho_database())
+        id_croqui = (
+            str(self.croqui_data.get("id") or "")
+            if self.croqui_data
+            else (
+                self.workspace.caminho_raiz.name
+                if getattr(self.workspace, "caminho_raiz", None)
+                else ""
+            )
+        )
+        base_repo = (
+            self.storage.obter_caminho_base_repo()
+            if self.storage is not None and hasattr(self.storage, "obter_caminho_base_repo")
+            else None
+        )
+        cand_base = (
+            base_repo / "database" / id_croqui
+            if isinstance(base_repo, Path) and id_croqui
+            else None
+        )
+        caminho_db_base = cand_base if cand_base is not None and cand_base.is_dir() else None
+
+        historico_comandos: list[str] = []
+        if self.historico is not None and hasattr(self.historico, "obter_pilha"):
+            pilha = self.historico.obter_pilha()
+            indice_atual = int(pilha.index())
+            for idx in range(max(0, indice_atual - 20), indice_atual):
+                cmd = pilha.command(idx)
+                texto_cmd = str(cmd.text()).strip() if cmd is not None else ""
+                if texto_cmd:
+                    historico_comandos.append(texto_cmd)
+
+        arquivos_lista = list(resumo_arquivos)
+
+        return lambda: gerenciador.criar_gerador_resumo_pr(
+            caminho_db_atual=caminho_db_atual,
+            caminho_db_base=caminho_db_base,
+            arquivos_modificados=arquivos_lista,
+            titulo_padrao=titulo_padrao,
+            historico_comandos=historico_comandos,
+        )
 
     def _sincronizar_pre_publicacao(self, pr_branch: str) -> bool:
         """

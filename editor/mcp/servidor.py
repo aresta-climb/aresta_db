@@ -17,6 +17,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from PySide6.QtCore import QCoreApplication
 
+from editor.core.historico import contexto_execucao_mcp
 from editor.mcp.despachante import DespachanteQt
 from editor.mcp.sessao import (
     DadosSessaoMcp,
@@ -277,11 +278,15 @@ class ServidorMCP:
                 if resposta_roteamento is not None:
                     return resposta_roteamento
 
+            def _invocar_com_contexto_mcp() -> Any:
+                with contexto_execucao_mcp():
+                    return ferramenta.manipulador(argumentos)
+
             try:
                 if ferramenta.executar_na_thread_qt:
-                    resultado = self.despachante.executar(ferramenta.manipulador, argumentos)
+                    resultado = self.despachante.executar(_invocar_com_contexto_mcp)
                 else:
-                    resultado = ferramenta.manipulador(argumentos)
+                    resultado = _invocar_com_contexto_mcp()
             except Exception as exc:
                 if isinstance(exc, (ValueError, KeyError, LookupError, FileNotFoundError)):
                     from editor.core.registro_log import obter_logger

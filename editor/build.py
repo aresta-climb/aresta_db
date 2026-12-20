@@ -22,6 +22,7 @@ if _raiz_repositorio not in sys.path:  # pragma: no cover
     sys.path.insert(0, _raiz_repositorio)
 
 from editor.executor_build_fake import ExecutorBuildProtocolo
+from editor.mcp.ferramentas_conhecimento import SKILLS_DOMINIO_CROQUI
 
 # Caminhos padrão do pacote do editor
 DIRETORIO_EDITOR = Path(__file__).parent.resolve()
@@ -251,6 +252,30 @@ def filtrar_datas_desnecessarios(
             continue
         resultado.append(item)
     return resultado
+
+
+def obter_datas_conhecimento_croqui(raiz_projeto: Path | None = None) -> list[tuple[str, str]]:
+    """
+    Retorna os pares `(origem, destino)` contendo estritamente as 7 skills de domínio de croqui
+    e o arquivo `aresta_api/proto/croqui.proto` para empacotamento no PyInstaller.
+    """
+    raiz = raiz_projeto or DIRETORIO_EDITOR.parent
+    datas: list[tuple[str, str]] = []
+    for nome_skill in SKILLS_DOMINIO_CROQUI:
+        origem_agents = raiz / ".agents" / "skills" / nome_skill
+        origem_empacotada = raiz / "skills_croqui" / nome_skill
+        origem = origem_agents if origem_agents.is_dir() else origem_empacotada
+        if not origem.is_dir():
+            raise FileNotFoundError(
+                f"Skill de domínio obrigatória '{nome_skill}' não encontrada em '{origem_agents}'."
+            )
+        datas.append((str(origem), f"skills_croqui/{nome_skill}"))
+
+    caminho_proto = raiz / "aresta_api" / "proto" / "croqui.proto"
+    if not caminho_proto.is_file():
+        raise FileNotFoundError(f"Arquivo croqui.proto não encontrado em '{caminho_proto}'.")
+    datas.append((str(caminho_proto), "aresta_api/proto"))
+    return datas
 
 
 def obter_argumentos_pyinstaller(
@@ -722,6 +747,14 @@ def gerar_tarball_codigo_fonte(
             origem = raiz / item
             if origem.exists():
                 tar.add(str(origem), arcname=item, filter=filtro_exclusao)
+        for nome_skill in SKILLS_DOMINIO_CROQUI:
+            origem_skill = raiz / ".agents" / "skills" / nome_skill
+            if origem_skill.is_dir():
+                tar.add(
+                    str(origem_skill),
+                    arcname=f"skills_croqui/{nome_skill}",
+                    filter=filtro_exclusao,
+                )
 
     hasher = hashlib.sha256()
     with open(caminho_tarball, "rb") as f:

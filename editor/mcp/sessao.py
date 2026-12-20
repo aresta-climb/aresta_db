@@ -9,8 +9,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from editor.core.instancia_unica import trava_arquivo_operacao
 from editor.core.storage import obter_diretorio_base_app
+from editor.core.trava_arquivo import trava_arquivo_operacao
 
 PORTA_MCP_PADRAO = 27378
 NOME_ARQUIVO_SESSAO_MCP = "mcp_sessao.json"

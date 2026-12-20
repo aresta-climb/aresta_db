@@ -56,6 +56,7 @@ editor = [
     "winrt-Windows.Services.Store; sys_platform == 'win32'",
     "winrt-Windows.ApplicationModel; sys_platform == 'win32'",
     "sentry-sdk>=2.68.1",
+    "agent-client-protocol>=1.1.0",
 ]
 
 # Ferramentas de empacotamento, distribuição e deploy do Editor

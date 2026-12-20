@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import contextlib
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -388,8 +389,10 @@ class PaginaBetas(PaginaBase):
 
             janela = self.window()
             callback_mcp = getattr(janela, "_exibir_conexao_mcp", None)
+            callback_ia = getattr(janela, "abrir_e_enviar_prompt_agente_ia", None)
             self.painel = PainelCuradoria(
                 ao_solicitar_conexao_mcp=callback_mcp if callable(callback_mcp) else None,
+                ao_solicitar_avaliacao_ia=callback_ia if callable(callback_ia) else None,
                 parent=self,
             )
             if layout:
@@ -443,6 +446,8 @@ class JanelaPrincipal(QMainWindow):
         ativar_trava_croqui: bool | None = None,
         pacote_croqui: Any | None = None,
         adiar_recuperacao_sessao: bool = False,
+        gerenciador_agente_ia: Any | None = None,
+        carregar_catalogo_ia_automatico: bool | None = None,
     ) -> None:
         super().__init__(parent)
         self.setFont(QFont("Segoe UI", 9))
@@ -490,6 +495,14 @@ class JanelaPrincipal(QMainWindow):
         self._salvando: bool = False
         self._fechar_apos_salvar: bool = False
         self._forcar_fechamento: bool = False
+        self._fechando_janela: bool = False
+        self._sincronizando_painel_ia: bool = False
+        self._chave_sessao_ia: str = f"janela-{uuid.uuid4().hex[:8]}"
+        self._gerenciador_agente_ia_injetado: Any | None = gerenciador_agente_ia
+        self._carregar_catalogo_ia_automatico: bool | None = carregar_catalogo_ia_automatico
+        self._gerenciador_agente_ia_proprio: bool = False
+        self.gerenciador_agente_ia: Any | None = None
+        self.painel_agente_ia: Any | None = None
         self._callback_sucesso_salvar: Callable[[], None] | None = None
         self.label_status_salvamento: QLabel | None = None
         self.dlg_espera: QProgressDialog | None = None
@@ -597,6 +610,7 @@ class JanelaPrincipal(QMainWindow):
             iniciar_rede=self._iniciar_rede_mcp,
             aguardar_pronto=False,
         )
+        self._inicializar_painel_agente_ia()
 
     def _setup_ui(self) -> None:
         # 1. Configura as Toolbars (Superior e Lateral)
@@ -737,9 +751,10 @@ class JanelaPrincipal(QMainWindow):
         self.acao_celular.setToolTip("Conectar com celular...")
         self.acao_celular.triggered.connect(self._exibir_conexao_celular)
 
-        self.acao_mcp = QAction(Icones.obter("ciencia"), "Conectar Agente de IA (MCP)...", self)
-        self.acao_mcp.setToolTip("Conectar Agente de IA (MCP)...")
-        self.acao_mcp.triggered.connect(self._exibir_conexao_mcp)
+        self.acao_agente_ia = QAction(Icones.obter("ciencia"), "Agente IA", self)
+        self.acao_agente_ia.setToolTip("Mostrar ou ocultar o painel do Agente de IA")
+        self.acao_agente_ia.setCheckable(True)
+        self.acao_agente_ia.toggled.connect(self._ao_alternar_painel_agente_ia)
 
         self.acao_publicar = QAction(Icones.obter("publicar"), "Propor Mudança", self)
         self.acao_publicar.setToolTip("Enviar proposta de mudança no croqui")
@@ -772,7 +787,7 @@ class JanelaPrincipal(QMainWindow):
         self.toolbar_superior.addAction(self.acao_refazer)
         self.addAction(self.acao_refazer)
         self.toolbar_superior.addAction(self.acao_celular)
-        self.toolbar_superior.addAction(self.acao_mcp)
+        self.toolbar_superior.addAction(self.acao_agente_ia)
         self.toolbar_superior.addSeparator()
         self.toolbar_superior.addAction(self.acao_publicar)
         self.toolbar_superior.addAction(self.acao_sincronizar)
@@ -1393,6 +1408,7 @@ class JanelaPrincipal(QMainWindow):
             self._worker_salvar.erro.connect(self._on_salvar_erro)
 
             self._salvando = True
+            self._pausar_despachante_mcp_salvamento()
             self._callback_sucesso_salvar = callback_sucesso
 
             if not self.label_status_salvamento:
@@ -1413,6 +1429,8 @@ class JanelaPrincipal(QMainWindow):
             self._worker_salvar.start()
 
         except Exception as e:
+            self._salvando = False
+            self._retomar_despachante_mcp_salvamento()
             import traceback
 
             from editor.views.dialogo_erro_salvamento import exibir_dialogo_erro_salvamento
@@ -1517,6 +1535,7 @@ class JanelaPrincipal(QMainWindow):
                 croqui_aberto=True,
             )
 
+        self._retomar_despachante_mcp_salvamento()
         if hasattr(self, "salvamento_finalizado"):
             self.salvamento_finalizado.emit()
 
@@ -1539,6 +1558,7 @@ class JanelaPrincipal(QMainWindow):
 
         exibir_dialogo_erro_salvamento(self, erro_msg, traceback_detalhado)
 
+        self._retomar_despachante_mcp_salvamento()
         if hasattr(self, "salvamento_finalizado"):
             self.salvamento_finalizado.emit()
 
@@ -1812,8 +1832,132 @@ class JanelaPrincipal(QMainWindow):
         self.servidor_trava_croqui = None
         self._id_trava_croqui = ""
 
+    def _pausar_despachante_mcp_salvamento(self) -> None:
+        if self.despachante_mcp is not None and hasattr(
+            self.despachante_mcp, "pausar_durante_salvamento"
+        ):
+            self.despachante_mcp.pausar_durante_salvamento()
+
+    def _retomar_despachante_mcp_salvamento(self) -> None:
+        if self.despachante_mcp is not None and hasattr(
+            self.despachante_mcp, "retomar_apos_salvamento"
+        ):
+            self.despachante_mcp.retomar_apos_salvamento()
+
+    def _inicializar_painel_agente_ia(self) -> None:
+        """Instancia e acopla o dock direito `PainelAgenteIa` persistindo sua visibilidade."""
+        from editor.ia.catalogo_acp import GestorCatalogoAcp
+        from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+        from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+        from editor.mcp.sessao import PORTA_MCP_PADRAO
+        from editor.views.painel_agente_ia import PainelAgenteIa
+
+        if self._gerenciador_agente_ia_injetado is not None:
+            self.gerenciador_agente_ia = self._gerenciador_agente_ia_injetado
+            self._gerenciador_agente_ia_proprio = False
+        else:
+            dir_base_ia: Path | None = None
+            if self.storage is not None and hasattr(self.storage, "obter_diretorio_base"):
+                cand = self.storage.obter_diretorio_base()
+                if isinstance(cand, Path):
+                    dir_base_ia = cand
+            if dir_base_ia is None and isinstance(self._diretorio_sessao_mcp, Path):
+                dir_base_ia = self._diretorio_sessao_mcp
+            repo_pref = RepositorioPreferenciasIa(diretorio_base=dir_base_ia)
+            catalogo = GestorCatalogoAcp(diretorio_base=dir_base_ia)
+            self.gerenciador_agente_ia = GerenciadorAgenteIa(
+                catalogo=catalogo,
+                repositorio_preferencias=repo_pref,
+                parent=self,
+            )
+            self._gerenciador_agente_ia_proprio = True
+
+        id_croqui = str(self.croqui_data.get("id", "")) if self.croqui_data else ""
+        nome_croqui = str(self.croqui_data.get("nome", "")) if self.croqui_data else ""
+        porta_mcp = (
+            int(self.servidor_mcp.porta)
+            if self.servidor_mcp is not None and self.servidor_mcp.porta
+            else PORTA_MCP_PADRAO
+        )
+
+        sessao_handoff = self.gerenciador_agente_ia.consumir_handoff(
+            chave_destino=self._chave_sessao_ia,
+            id_croqui=id_croqui,
+            nome_croqui=nome_croqui,
+            porta_mcp=porta_mcp,
+            historico=self.historico,
+        )
+
+        carregar_auto = (
+            self._iniciar_rede_mcp
+            if self._carregar_catalogo_ia_automatico is None
+            else bool(self._carregar_catalogo_ia_automatico)
+        )
+        self.painel_agente_ia = PainelAgenteIa(
+            gerenciador=self.gerenciador_agente_ia,
+            chave_janela=self._chave_sessao_ia,
+            porta_mcp=porta_mcp,
+            id_croqui=id_croqui,
+            nome_croqui=nome_croqui,
+            historico=self.historico,
+            ao_solicitar_conexao_mcp=self._exibir_conexao_mcp,
+            carregar_catalogo_automatico=carregar_auto,
+            parent=self,
+        )
+        if sessao_handoff is not None:
+            self.painel_agente_ia.anexar_sessao_existente(sessao_handoff)
+
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.painel_agente_ia)
+        visivel_inicial = bool(self.gerenciador_agente_ia.preferencias.painel_agente_visivel)
+        self._sincronizando_painel_ia = True
+        try:
+            self.painel_agente_ia.setVisible(visivel_inicial)
+            self.acao_agente_ia.setChecked(visivel_inicial)
+        finally:
+            self._sincronizando_painel_ia = False
+        self.painel_agente_ia.visibilityChanged.connect(self._ao_visibilidade_painel_ia_alterada)
+
+    def _ao_alternar_painel_agente_ia(self, visivel: bool) -> None:
+        if self._sincronizando_painel_ia or self.painel_agente_ia is None:
+            return
+        self._sincronizando_painel_ia = True
+        try:
+            self.painel_agente_ia.setVisible(visivel)
+            if self.gerenciador_agente_ia is not None:
+                self.gerenciador_agente_ia.repositorio_preferencias.definir_painel_visivel(visivel)
+        finally:
+            self._sincronizando_painel_ia = False
+
+    def _ao_visibilidade_painel_ia_alterada(self, visivel: bool) -> None:
+        if self._sincronizando_painel_ia or self._fechando_janela or not self.isVisible():
+            return
+        self._sincronizando_painel_ia = True
+        try:
+            self.acao_agente_ia.setChecked(visivel)
+            if self.gerenciador_agente_ia is not None:
+                self.gerenciador_agente_ia.repositorio_preferencias.definir_painel_visivel(visivel)
+        finally:
+            self._sincronizando_painel_ia = False
+
+    def abrir_e_enviar_prompt_agente_ia(self, prompt: str) -> None:
+        """Exibe o painel do Agente IA e despacha um prompt contextualizado no chat."""
+        if self.painel_agente_ia is None:
+            return
+        self.acao_agente_ia.setChecked(True)
+        self.painel_agente_ia.setVisible(True)
+        self.painel_agente_ia.raise_()
+        self.painel_agente_ia.despachar_prompt_programatico(prompt)
+
     def _encerrar_recursos_janela(self) -> None:
-        """Encerra servidores locais e worker threads de curadoria antes da destruição da janela."""
+        """Encerra servidores locais, sessão ACP/cwd isolado e workers antes da destruição da janela."""
+        self._fechando_janela = True
+        self._retomar_despachante_mcp_salvamento()
+        if self.painel_agente_ia is not None:
+            self.painel_agente_ia.encerrar()
+        if self.gerenciador_agente_ia is not None:
+            self.gerenciador_agente_ia.encerrar_sessao_janela(self._chave_sessao_ia)
+            if self._gerenciador_agente_ia_proprio:
+                self.gerenciador_agente_ia.encerrar()
         self.gerenciador_tarefas_bg.encerrar_tudo()
         self.encerrar_trava_croqui()
         self._encerrar_servidor_celular()

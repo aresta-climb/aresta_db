@@ -1268,3 +1268,91 @@ class TestGerenciadorHistorico(unittest.TestCase):
             self.assertTrue(hist.obter_pilha().isClean())
             self.assertFalse(diario.tem_alteracoes_pendentes())
             self.assertEqual(diario.ler_diario_pendente(), [])
+
+    def test_rastreamento_origem_mcp_merge_intercalacao_e_recuo_manual(self):
+        """
+        Valida a instrumentação de origem (humano vs. MCP) no GerenciadorHistorico:
+        1. Reversão exata de turno puro MCP.
+        2. Detecção de merge de CmdAlterarCampo entre humano e MCP.
+        3. Detecção de edição humana intercalada após ações MCP (exigindo confirmação).
+        4. Bloqueio seguro quando o usuário já recuou manualmente via Ctrl+Z abaixo do início do turno.
+        """
+        from editor.core.historico import (
+            StatusDesfazerTurnoIa,
+            contexto_execucao_mcp,
+            esta_em_execucao_mcp,
+        )
+
+        self.assertFalse(esta_em_execucao_mcp())
+        croqui = Croqui(nome="Original", cidade="Belo Horizonte")
+        model = CroquiModel(croqui)
+        hist = GerenciadorHistorico()
+
+        # 1. Turno puro MCP com 2 comandos distintos -> desfaz exatamente os 2 passos
+        rastreador_puro = hist.iniciar_rastreamento_turno_ia()
+        with contexto_execucao_mcp():
+            self.assertTrue(esta_em_execucao_mcp())
+            hist.executar(CmdAlterarCampo(model, croqui, "nome", "Serra do Cipó"))
+            hist.executar(CmdAlterarCampo(model, croqui, "cidade", "Santana do Riacho"))
+        self.assertFalse(esta_em_execucao_mcp())
+        self.assertEqual(hist.obter_origem_comando(0), "mcp")
+        self.assertEqual(hist.obter_origem_comando(1), "mcp")
+        self.assertEqual(hist.obter_origem_comando(99), "humano")
+
+        self.assertTrue(rastreador_puro.tem_alteracoes_mcp)
+        res_puro = rastreador_puro.desfazer_turno()
+        self.assertEqual(res_puro.status, StatusDesfazerTurnoIa.DESFEITO)
+        self.assertEqual(res_puro.passos_desfeitos, 2)
+        self.assertEqual(croqui.nome, "Original")
+        self.assertEqual(croqui.cidade, "Belo Horizonte")
+
+        # 2. Merge de comando humano + MCP no mesmo campo -> detectado como 'misto'
+        estado = {"valor": 0}
+        hist.limpar()
+        hist.executar(ComandoTeste(estado, 0, 1, id_merge=77))
+        rastreador_merge = hist.iniciar_rastreamento_turno_ia()
+        with contexto_execucao_mcp():
+            hist.executar(ComandoTeste(estado, 1, 2, id_merge=77))
+        self.assertEqual(hist.obter_origem_comando(0), "misto")
+        res_merge = rastreador_merge.desfazer_turno()
+        self.assertEqual(res_merge.status, StatusDesfazerTurnoIa.REQUER_CONFIRMACAO_EDICAO_HUMANA)
+        self.assertEqual(estado["valor"], 2)
+
+        # 3. Edição humana intercalada após ação MCP -> exige confirmação; com forcar=True desfaz tudo
+        hist.limpar()
+        rastreador_intercalado = hist.iniciar_rastreamento_turno_ia()
+        with contexto_execucao_mcp():
+            hist.executar(ComandoTeste(estado, 2, 10))
+        hist.executar(ComandoTeste(estado, 10, 20))
+        res_bloq = rastreador_intercalado.desfazer_turno()
+        self.assertEqual(res_bloq.status, StatusDesfazerTurnoIa.REQUER_CONFIRMACAO_EDICAO_HUMANA)
+        self.assertEqual(estado["valor"], 20)
+        res_forcado = rastreador_intercalado.desfazer_turno(forcar_com_intercalacao=True)
+        self.assertEqual(res_forcado.status, StatusDesfazerTurnoIa.DESFEITO)
+        self.assertEqual(res_forcado.passos_desfeitos, 2)
+        self.assertEqual(estado["valor"], 2)
+
+        # 4. Recuo manual via Ctrl+Z abaixo do início do turno -> recusa desfazer novamente
+        hist.limpar()
+        hist.executar(ComandoTeste(estado, 2, 3))
+        rastreador_recuo = hist.iniciar_rastreamento_turno_ia()
+        with contexto_execucao_mcp():
+            hist.executar(ComandoTeste(estado, 3, 4))
+        hist.desfazer()
+        hist.desfazer()  # recuou abaixo de indice_inicio=1
+        res_recuo = rastreador_recuo.desfazer_turno()
+        self.assertEqual(res_recuo.status, StatusDesfazerTurnoIa.RECUO_MANUAL_ALEM_DO_TURNO)
+        rastreador_recuo.encerrar()
+        rastreador_intercalado.encerrar()
+        rastreador_merge.encerrar()
+        rastreador_puro.encerrar()
+
+        # 5. Turno sem mutações MCP -> NADA_A_DESFAZER + idempotência de encerrar()
+        rastreador_vazio = hist.iniciar_rastreamento_turno_ia()
+        self.assertFalse(rastreador_vazio.tem_alteracoes_mcp)
+        self.assertEqual(
+            rastreador_vazio.desfazer_turno().status,
+            StatusDesfazerTurnoIa.NADA_A_DESFAZER,
+        )
+        rastreador_vazio.encerrar()
+        rastreador_vazio.encerrar()

@@ -99,10 +99,11 @@ modules:
       - cp -r geoespacial /app/share/aresta-editor/
       - cp -r migracoes /app/share/aresta-editor/
       - cp -r serving /app/share/aresta-editor/
+      - cp -r skills_croqui /app/share/aresta-editor/
       - cp uv.lock /app/share/aresta-editor/
       - echo "producao" > /app/share/aresta-editor/canal.txt
-      # Limpeza de testes unitários do pacote final
-      - find /app/share/aresta-editor -name "*_test.py" -delete
+      # Limpeza de testes unitários e bibliotecas test-only (*_fake.py) do pacote final
+      - find /app/share/aresta-editor \( -name "*_test.py" -o -name "*_fake.py" \) -delete
       # Pré-compilação de bytecode Python (.pyc) para acelerar inicialização
       - python3 -m compileall -q /app/share/aresta-editor
       # Native launcher
@@ -122,6 +123,7 @@ modules:
           - __pycache__
           - "*.pyc"
           - "*_test.py"
+          - "*_fake.py"
       - type: dir
         path: ../../aresta_api
         dest: aresta_api
@@ -130,6 +132,7 @@ modules:
           - __pycache__
           - "*.pyc"
           - "*_test.py"
+          - "*_fake.py"
       - type: dir
         path: ../../scripts
         dest: scripts
@@ -137,6 +140,7 @@ modules:
           - __pycache__
           - "*.pyc"
           - "*_test.py"
+          - "*_fake.py"
       - type: dir
         path: ../../coleta_de_betas
         dest: coleta_de_betas
@@ -144,6 +148,7 @@ modules:
           - __pycache__
           - "*.pyc"
           - "*_test.py"
+          - "*_fake.py"
       - type: dir
         path: ../../geoespacial
         dest: geoespacial
@@ -151,6 +156,7 @@ modules:
           - __pycache__
           - "*.pyc"
           - "*_test.py"
+          - "*_fake.py"
       - type: dir
         path: ../../migracoes
         dest: migracoes
@@ -158,6 +164,7 @@ modules:
           - __pycache__
           - "*.pyc"
           - "*_test.py"
+          - "*_fake.py"
       - type: dir
         path: ../../serving
         dest: serving
@@ -165,5 +172,27 @@ modules:
           - __pycache__
           - "*.pyc"
           - "*_test.py"
+          - "*_fake.py"
+      - type: dir
+        path: ../../.agents/skills/separar_croqui_pdf_em_partes
+        dest: skills_croqui/separar_croqui_pdf_em_partes
+      - type: dir
+        path: ../../.agents/skills/converter_parte_croqui_para_markdown
+        dest: skills_croqui/converter_parte_croqui_para_markdown
+      - type: dir
+        path: ../../.agents/skills/preencher_croqui_yaml
+        dest: skills_croqui/preencher_croqui_yaml
+      - type: dir
+        path: ../../.agents/skills/mapa_extrair_pontos_de_interesse
+        dest: skills_croqui/mapa_extrair_pontos_de_interesse
+      - type: dir
+        path: ../../.agents/skills/mapa_corrigir_pontos_de_interesse
+        dest: skills_croqui/mapa_corrigir_pontos_de_interesse
+      - type: dir
+        path: ../../.agents/skills/coletar_betas_croqui
+        dest: skills_croqui/coletar_betas_croqui
+      - type: dir
+        path: ../../.agents/skills/avaliar_betas_croqui
+        dest: skills_croqui/avaliar_betas_croqui
       - type: file
         path: ../../uv.lock

@@ -1249,5 +1249,156 @@ def test_extrair_numero_pr_casos_validos_e_invalidos() -> None:
     assert extrair_numero_pr("https://github.com/aresta-climb/aresta_db/issues/9") is None
 
 
+def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """
+    Valida sem MagicMock/patch a geração sob demanda de título e descrição no PublishController
+    e PublishDialog usando ServidorAcpFake e ExperimentalWorkspace real em tmp_path.
+    """
+    from editor.core.gerenciador_sessao import SessaoUsuario
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.historico import GerenciadorHistorico
+    from editor.core.storage import GerenciadorCaminhos
+    from editor.ia.catalogo_acp import ComandoAgenteResolvido, GestorCatalogoAcp
+    from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+    from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+    from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake, RegistroAcpFake
+    from editor.ia.servidor_acp_fake import AcaoPromptFake, ServidorAcpFake
+
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "appdata")
+    storage.inicializar_diretorios()
+    base_croqui = storage.obter_caminho_base_repo() / "database" / "br_mg_cipo"
+    base_croqui.mkdir(parents=True)
+    (base_croqui / "croqui.yaml").write_text("id: br_mg_cipo\nnome: Antigo\n", encoding="utf-8")
+
+    pasta_exp = storage.obter_caminho_croquis_experimentais() / "001_br_mg_cipo"
+    ws = _WorkspaceExperimentalComMensagens(pasta_exp, id_croqui="br_mg_cipo")
+    (pasta_exp / "database" / "imagens").mkdir(parents=True, exist_ok=True)
+    (pasta_exp / "database" / "croqui.yaml").write_text(
+        "id: br_mg_cipo\nnome: Serra do Cipó Atualizada\n", encoding="utf-8"
+    )
+    (pasta_exp / "database" / "imagens" / "capa.webp").write_bytes(b"\x00\xffBIN")
+    (pasta_exp / "database" / "base_navegacao.yaml").write_text("cache: pesado\n", encoding="utf-8")
+
+    fake_acp = ServidorAcpFake(
+        acoes_prompt=[
+            AcaoPromptFake(
+                chunks_texto=[
+                    '{"titulo": "Croqui: Serra do Cipó — atualização de nome", '
+                    '"descricao": "Atualiza o nome do croqui e inclui nova capa."}'
+                ]
+            )
+        ]
+    )
+    dir_ia = tmp_path / "ia_ctrl"
+    gerenciador = GerenciadorAgenteIa(
+        catalogo=GestorCatalogoAcp(
+            diretorio_base=dir_ia,
+            cliente_http=RegistroAcpFake(),
+            ambiente=AmbienteSistemaAcpFake(sistema="win32", arquitetura="amd64"),
+        ),
+        repositorio_preferencias=RepositorioPreferenciasIa(diretorio_base=dir_ia),
+        fabrica_conexao=fake_acp.fabrica_conexao,
+    )
+    gerenciador.conectar_agente(
+        ComandoAgenteResolvido(
+            agente_id="antigravity-acp",
+            nome_exibicao="Google Antigravity",
+            comando="agy",
+            args=["acp"],
+        )
+    )
+    qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
+
+    auth = GerenciadorSessaoFake(
+        sessao_inicial=SessaoUsuario(
+            email="pr@arestaclimb.com",
+            nome_completo="Escalador PR",
+            jwt_supabase="jwt_pr",
+            token_atualizacao="ref_pr",
+        )
+    )
+    from PySide6.QtGui import QUndoCommand
+
+    historico_real = GerenciadorHistorico()
+    historico_real.executar(QUndoCommand("Renomear croqui para Serra do Cipó Atualizada"))
+    ctrl = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=historico_real,
+        storage=storage,
+        gerenciador_agente_ia=gerenciador,
+    )
+    ctrl.croqui_data = {"id": "br_mg_cipo", "nome": "Serra do Cipó Atualizada"}
+
+    try:
+        arquivos = ["croqui.yaml", "imagens/capa.webp", "base_navegacao.yaml"]
+        fabrica = ctrl.criar_fabrica_gerador_ia_pr(
+            resumo_arquivos=arquivos,
+            titulo_padrao="Serra do Cipó Atualizada",
+        )
+        assert fabrica is not None
+
+        dialogo = PublishDialog(
+            titulo_padrao="Serra do Cipó Atualizada",
+            resumo_arquivos=arquivos,
+            fabrica_gerador_ia=fabrica,
+        )
+        qtbot.addWidget(dialogo)
+        assert fake_acp.prompts_recebidos == []
+
+        dialogo.btn_gerar_ia.click()
+        qtbot.waitUntil(lambda: dialogo.btn_gerar_ia.isEnabled(), timeout=3000)
+        assert dialogo.edit_titulo.text() == "Croqui: Serra do Cipó — atualização de nome"
+        assert "nova capa" in dialogo.edit_descricao.toPlainText()
+        # Confirma diff textual, lista de arquivos não textuais, histórico recente e ZERO servidores MCP
+        sid_pr, blocos_pr = fake_acp.prompts_recebidos[0]
+        assert fake_acp.sessoes_criadas[sid_pr]["mcp_servers"] == []
+        prompt_enviado = str(blocos_pr[0].text)
+        assert "Serra do Cipó Atualizada" in prompt_enviado
+        assert "imagens/capa.webp" in prompt_enviado
+        assert "Renomear croqui para Serra do Cipó Atualizada" in prompt_enviado
+        assert "cache: pesado" not in prompt_enviado
+        dialogo.accept()
+
+        # Também resolve GerenciadorAgenteIa via janela pai para croqui novo (sem base_repo)
+        # e integra com PublishDialog real aberto por iniciar_publicacao()
+        from PySide6.QtCore import QTimer
+
+        parent_com_ia = _JanelaParentFake(
+            croqui_data={"id": "br_mg_cipo", "nome": "Serra do Cipó Atualizada"}
+        )
+        setattr(parent_com_ia, "gerenciador_agente_ia", gerenciador)
+        qtbot.addWidget(parent_com_ia)
+        ctrl_via_parent = PublishController(
+            workspace=ws,
+            auth=auth,
+            historico=GerenciadorHistorico(),
+            storage=None,
+            parent=parent_com_ia,
+        )
+        assert (
+            ctrl_via_parent.criar_fabrica_gerador_ia_pr(
+                resumo_arquivos=arquivos,
+                titulo_padrao="Serra do Cipó Atualizada",
+            )
+            is not None
+        )
+        visibilidade_botao_ia: list[bool] = []
+
+        def _fechar_dialogo_modal() -> None:
+            ativo = QApplication.activeModalWidget()
+            if isinstance(ativo, PublishDialog):
+                visibilidade_botao_ia.append(ativo.btn_gerar_ia.isVisible())
+                ativo.reject()
+
+        QTimer.singleShot(50, _fechar_dialogo_modal)
+        ctrl_via_parent.iniciar_publicacao()
+        assert visibilidade_botao_ia == [True]
+    finally:
+        gerenciador.encerrar()
+
+
 if __name__ == "__main__":
     unittest.main()
