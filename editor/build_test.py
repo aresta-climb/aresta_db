@@ -709,7 +709,12 @@ def test_gerar_tarball_codigo_fonte_e_cli_main(tmp_path: Path) -> None:
     assert res_cmd.returncode == 0
     assert (
         padrao.executar_pytest(
-            ["-o", "addopts=", str(DIRETORIO_EDITOR / "executor_build_fake_test.py")]
+            [
+                "--noconftest",
+                "-o",
+                "addopts=",
+                str(DIRETORIO_EDITOR / "executor_build_fake_test.py"),
+            ]
         )
         == 0
     )
