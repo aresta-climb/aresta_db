@@ -843,3 +843,9 @@ class ClienteAcp(QObject):
     async def _aguardar_tarefa_conexao(self) -> None:
         assert self._tarefa_conexao is not None
         await asyncio.gather(self._tarefa_conexao, return_exceptions=True)
+        atual = asyncio.current_task()
+        restantes = [t for t in asyncio.all_tasks() if t is not atual and not t.done()]
+        for tarefa in restantes:
+            tarefa.cancel()
+        if restantes:
+            await asyncio.gather(*restantes, return_exceptions=True)

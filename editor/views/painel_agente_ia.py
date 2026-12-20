@@ -296,6 +296,7 @@ class WidgetPainelAgenteIa(QWidget):
         self._metodos_auth_pendentes: list[MetodoAuthAcp] = []
         self._atualizando_modelos: bool = False
         self._encerrado: bool = False
+        self._threads_bg: list[threading.Thread] = []
         self._emissor_bg = _EmissorBackgroundPainel()
 
         self.setAcceptDrops(True)
@@ -557,7 +558,9 @@ class WidgetPainelAgenteIa(QWidget):
             )
             emissor.catalogo_carregado.emit(agentes, aviso)
 
-        threading.Thread(target=_carregar, daemon=True).start()
+        thread = threading.Thread(target=_carregar, name="aresta-catalogo-acp", daemon=True)
+        self._threads_bg.append(thread)
+        thread.start()
 
     def _ao_catalogo_carregado(self, agentes: list[InfoAgenteAcp], aviso: str | None) -> None:
         self.agentes_catalogo = list(agentes)
@@ -665,7 +668,9 @@ class WidgetPainelAgenteIa(QWidget):
             except ErroCatalogoAcp as exc:
                 emissor.instalacao_concluida.emit(agente.id, str(exc), [])
 
-        threading.Thread(target=_baixar, daemon=True).start()
+        thread = threading.Thread(target=_baixar, name="aresta-instalar-acp", daemon=True)
+        self._threads_bg.append(thread)
+        thread.start()
 
     def _ao_progresso_instalacao(self, lidos: int, total: int) -> None:
         pct = int((lidos * 100) / total) if total > 0 else 50
@@ -1083,11 +1088,14 @@ class WidgetPainelAgenteIa(QWidget):
             w.deleteLater()
 
     def encerrar(self) -> None:
-        """Desconecta sinais e para timers antes da destruição do widget/janela."""
+        """Desconecta sinais, aguarda threads de catálogo/instalação e para timers antes da destruição."""
         if self._encerrado:
             return
         self._encerrado = True
         self._emissor_bg.blockSignals(True)
+        for thread in self._threads_bg:
+            thread.join(timeout=2.0)
+        self._threads_bg.clear()
         self._emissor_bg.catalogo_carregado.disconnect(self._ao_catalogo_carregado)
         self._emissor_bg.instalacao_progresso.disconnect(self._ao_progresso_instalacao)
         self._emissor_bg.instalacao_concluida.disconnect(self._ao_instalacao_concluida)

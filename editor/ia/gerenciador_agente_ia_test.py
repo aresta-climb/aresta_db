@@ -344,6 +344,7 @@ def test_gerenciador_agente_ia_resumo_pr_background_cancelamento_auth_e_erros(
         )
         worker_off.erro.connect(erros_offline.append)
         worker_off.iniciar()
+        worker_off.cancelar()
         assert len(erros_offline) == 1
 
         # Conectar agente customizado e autenticar (também valida aquecimento instantâneo de comando customizado)
@@ -627,12 +628,20 @@ def test_gerenciador_agente_ia_cobre_reconexao_erros_sessao_handoff_sobrescrito_
         qtbot.wait(100)
         assert gerenciador.obter_sessao_janela("j_voo") is None
 
-        # Sinal tardio quando não há pedido pendente é ignorado com segurança; pedido pendente limpo em encerrar()
+        # Sinal tardio quando não há pedido pendente é ignorado com segurança; pedido pendente e worker ativo limpos em encerrar()
         gerenciador.cliente.sessao_criada.emit("sid-tardio", [])
         gerenciador.iniciar_sessao_janela(
             chave_janela="j_pendente", porta_mcp=27378, id_croqui="c_p"
         )
+        w_encerrar = gerenciador.criar_gerador_resumo_pr(
+            caminho_db_atual=db_atual,
+            caminho_db_base=None,
+            arquivos_modificados=["croqui.yaml"],
+            titulo_padrao="X",
+        )
+        w_encerrar.iniciar()
     finally:
+        gerenciador.encerrar()
         gerenciador.encerrar()
     qtbot.wait(80)
 

@@ -288,6 +288,7 @@ class WorkerGeracaoResumoPr(QObject):
         self._pasta_isolada: PastaIsoladaSessaoAcp | None = None
         self._pedido_pendente: _PedidoSessaoJanela | None = None
         self._chunks: list[str] = []
+        self._thread_diff: threading.Thread | None = None
         self._diff_pronto.connect(
             self._iniciar_sessao_descartavel, Qt.ConnectionType.QueuedConnection
         )
@@ -300,15 +301,23 @@ class WorkerGeracaoResumoPr(QObject):
             )
             return
 
+        caminho_atual = self._caminho_db_atual
+        caminho_base = self._caminho_db_base
+        arquivos = list(self._arquivos_modificados)
+        sinal_diff_pronto = self._diff_pronto
+        self._gerenciador._workers_resumo_pr.add(self)
+
         def _calcular_diff() -> None:
             texto_diff = coletar_diff_textual_croqui(
-                caminho_db_atual=self._caminho_db_atual,
-                caminho_db_base=self._caminho_db_base,
-                arquivos_modificados=self._arquivos_modificados,
+                caminho_db_atual=caminho_atual,
+                caminho_db_base=caminho_base,
+                arquivos_modificados=arquivos,
             )
-            self._diff_pronto.emit(texto_diff)
+            sinal_diff_pronto.emit(texto_diff)
 
-        threading.Thread(target=_calcular_diff, daemon=True).start()
+        thread = threading.Thread(target=_calcular_diff, name="aresta-diff-pr", daemon=True)
+        self._thread_diff = thread
+        thread.start()
 
     def _iniciar_sessao_descartavel(self, texto_diff: str) -> None:
         if self._cancelado:
@@ -370,6 +379,10 @@ class WorkerGeracaoResumoPr(QObject):
         self.erro.emit(mensagem)
 
     def _limpar_recursos(self) -> None:
+        self._gerenciador._workers_resumo_pr.discard(self)
+        if self._thread_diff is not None:
+            self._thread_diff.join(timeout=2.0)
+            self._thread_diff = None
         if self._pedido_pendente is not None:
             self._pedido_pendente.cancelado = True
             self._pedido_pendente = None
@@ -432,6 +445,9 @@ class GerenciadorAgenteIa(QObject):
         ] = {}
         self._sessao_handoff: SessaoChatJanela | None = None
         self._ultimo_comando: ComandoAgenteResolvido | None = None
+        self._threads_aquecimento: list[threading.Thread] = []
+        self._workers_resumo_pr: set[WorkerGeracaoResumoPr] = set()
+        self._encerrado: bool = False
         self._emissor_aquecimento = _EmissorAquecimentoIa()
         self._emissor_aquecimento.comando_resolvido.connect(
             self._ao_comando_aquecimento_resolvido, Qt.ConnectionType.QueuedConnection
@@ -497,7 +513,13 @@ class GerenciadorAgenteIa(QObject):
                 return
             emissor.comando_resolvido.emit(comando_bg)
 
-        threading.Thread(target=_resolver_em_background, daemon=True).start()
+        thread = threading.Thread(
+            target=_resolver_em_background,
+            name="aresta-aquecimento-ia",
+            daemon=True,
+        )
+        self._threads_aquecimento.append(thread)
+        thread.start()
         return True
 
     def _ao_comando_aquecimento_resolvido(self, comando: ComandoAgenteResolvido) -> None:
@@ -780,8 +802,16 @@ class GerenciadorAgenteIa(QObject):
 
     def encerrar(self) -> None:
         """Encerra todas as sessões, limpa pastas temporárias isoladas e para o cliente ACP."""
+        if self._encerrado:
+            return
+        self._encerrado = True
         self._emissor_aquecimento.blockSignals(True)
+        for thread in self._threads_aquecimento:
+            thread.join(timeout=2.0)
+        self._threads_aquecimento.clear()
         self._emissor_aquecimento.disconnect(self)
+        for worker in list(self._workers_resumo_pr):
+            worker.cancelar()
         self.cliente.blockSignals(True)
         for chave in list(self._sessoes_por_janela):
             self.encerrar_sessao_janela(chave)
