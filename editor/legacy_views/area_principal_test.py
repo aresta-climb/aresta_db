@@ -2949,8 +2949,8 @@ def test_janela_principal_ciclo_vida_trava_por_croqui_e_renomeacao(
     watchdog_modais.start()
 
     try:
-        janela_a.showMinimized()
-        janela_b.showMinimized()
+        janela_a.setWindowState(Qt.WindowState.WindowMinimized)
+        janela_b.setWindowState(Qt.WindowState.WindowMinimized)
         assert janela_a.isMinimized() is True
         assert janela_b.isMinimized() is True
 
@@ -3398,7 +3398,11 @@ def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_
         assert acoes_tb.index(acao_ctx) < acoes_tb.index(janela_a._acao_pilulas_background)
 
         qtbot.waitUntil(
-            lambda: (not dlg_malha.worker.isRunning()) and (dlg_betas.worker_ativo is None),
+            lambda: (
+                (not dlg_malha.worker.isRunning())
+                and (dlg_betas.worker_ativo is None)
+                and bool(janela_a.gerenciador_tarefas_bg._mutacoes_pendentes)
+            ),
             timeout=3000,
         )
         croqui_a = janela_a.croqui_model.obter_croqui_readonly()

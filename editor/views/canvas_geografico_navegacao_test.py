@@ -308,6 +308,9 @@ def test_spline_elastica_arraste_ao_vivo_60fps_e_pan_fundo(qtbot: Any) -> None:
     )
 
     # 3. Arraste ao vivo dos 3 tipos de marcadores (pelo RÓTULO de Destino e pelos pinos de Est/Marco)
+    # Aplica leve zoom para garantir que o rótulo do Destino nunca colida por variação de métricas de fonte offscreen
+    canvas.scale(1.5, 1.5)
+    canvas.atualizar_decluttering_rotulos()
     pos_rotulo_destino = canvas.mapFromScene(
         canvas.e7_para_cena(
             ctrl.obter_mapa_navegacao().destinos[0].localizacao.latitude,

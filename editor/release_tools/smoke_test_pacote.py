@@ -327,7 +327,8 @@ def montar_kwargs_popen_smoke(
     Menu Iniciar / MSIX (onde sys.stdout e sys.stderr nascem como None).
     """
     plat = plataforma or sys.platform
-    eh_gui_win = plat.startswith("win") and Path(comando_final[0]).name.lower() in {
+    nome_executavel = comando_final[0].replace("\\", "/").rsplit("/", 1)[-1].lower()
+    eh_gui_win = plat.startswith("win") and nome_executavel in {
         "editoraresta.exe",
         "pythonw.exe",
     }
