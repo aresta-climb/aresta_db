@@ -4,7 +4,7 @@
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QDialog,
@@ -150,6 +150,7 @@ class PublishDialog(QDialog):
         if worker is not None:
             worker.cancelar()
 
+    @Slot(str, str)
     def _ao_sugestao_ia_concluida(self, titulo: str, descricao: str) -> None:
         self._desconectar_worker_atual()
         self.edit_titulo.setText(titulo)
@@ -160,6 +161,7 @@ class PublishDialog(QDialog):
         self.label_status_ia.setText("Sugestão gerada — revise antes de enviar.")
         self.label_status_ia.show()
 
+    @Slot(str)
     def _ao_sugestao_ia_erro(self, mensagem: str) -> None:
         self._desconectar_worker_atual()
         self.btn_gerar_ia.setText("✨ Gerar com IA")

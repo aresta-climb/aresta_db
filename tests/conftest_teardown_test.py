@@ -292,3 +292,98 @@ class TestConftestTeardown(unittest.TestCase):
         self.assertIsNotNone(gerenciador.obter_sessao())
         gerenciador.limpar_sessao()
         self.assertIsNone(gerenciador.obter_sessao())
+
+    def test_limpar_janelas_qt_ativas_encerra_e_destroi_janelas_top_level_fechadas(self) -> None:
+        """Valida que limpar_janelas_qt_ativas aciona encerrar() e remove janelas top-level zumbis."""
+        from PySide6.QtWidgets import QApplication, QWidget
+
+        app = QApplication.instance()
+        if app is None:
+            app = QApplication([])
+
+        encerrado = {"chamado": False}
+
+        class _JanelaComEncerrar(QWidget):
+            def __init__(self) -> None:
+                super().__init__()
+                self._forcar_fechamento = False
+
+            def encerrar(self) -> None:
+                encerrado["chamado"] = True
+
+        janela = _JanelaComEncerrar()
+        janela.show()
+        janela.close()
+        assert isinstance(app, QApplication)
+        assert janela in app.topLevelWidgets()
+
+        import shiboken6
+
+        conftest.limpar_janelas_qt_ativas()
+        app.processEvents()
+
+        self.assertTrue(encerrado["chamado"])
+        self.assertFalse(shiboken6.isValid(janela))
+
+    def test_limpar_janelas_qt_ativas_nao_destroi_popup_interno_de_completer_nem_widget_auxiliar(
+        self,
+    ) -> None:
+        """
+        Valida que limpar_janelas_qt_ativas não agenda deleteLater em popups C++ internos
+        (como o QListView de QCompleter) nem em widgets auxiliares não-janela, evitando
+        double-free / SIGSEGV durante DeferredDelete.
+        """
+        import shiboken6
+        from PySide6.QtWidgets import QApplication, QCompleter, QLineEdit, QWidget
+
+        app = QApplication.instance()
+        if app is None:
+            app = QApplication([])
+        assert isinstance(app, QApplication)
+
+        widget_auxiliar = QWidget()
+        campo = QLineEdit(widget_auxiliar)
+        completer = QCompleter(["via_lactea.webp", "bloco_central.webp"], widget_auxiliar)
+        completer.setWidget(campo)
+        popup = completer.popup()
+        completer.complete()
+
+        assert popup.parent() is None
+        assert popup in app.topLevelWidgets()
+
+        conftest.limpar_janelas_qt_ativas()
+
+        self.assertTrue(shiboken6.isValid(widget_auxiliar))
+        self.assertTrue(shiboken6.isValid(popup))
+
+        widget_auxiliar.deleteLater()
+        app.processEvents()
+
+    def test_limpar_janelas_qt_ativas_destroi_qmainwindow_com_completer_ativo_sem_double_free(
+        self,
+    ) -> None:
+        """
+        Valida que uma QMainWindow contendo QCompleter com popup ativo é destruída
+        limpamente (levando o popup junto pelo destrutor C++ do QCompleter) sem double-free.
+        """
+        import shiboken6
+        from PySide6.QtWidgets import QApplication, QCompleter, QLineEdit, QMainWindow
+
+        app = QApplication.instance()
+        if app is None:
+            app = QApplication([])
+        assert isinstance(app, QApplication)
+
+        janela = QMainWindow()
+        campo = QLineEdit(janela)
+        janela.setCentralWidget(campo)
+        completer = QCompleter(["imagem_a.webp", "imagem_b.webp"], janela)
+        completer.setWidget(campo)
+        popup = completer.popup()
+        janela.show()
+        completer.complete()
+
+        conftest.limpar_janelas_qt_ativas()
+
+        self.assertFalse(shiboken6.isValid(janela))
+        self.assertFalse(shiboken6.isValid(popup))

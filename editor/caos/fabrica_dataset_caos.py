@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pygit2
-from PySide6.QtGui import QColor, QImage
+from PIL import Image
 
 from aresta_api.proto.generated import beta_pb2, croqui_pb2
 from editor.core.serializacao_util import serializar_yaml
@@ -39,11 +39,10 @@ def gerar_texto_fuzz(rng: random.Random) -> str:
     return rng.choice(DICT_ENTRADAS_FUZZ)
 
 
-def _salvar_png_sintetico(caminho: Path, largura: int, altura: int, cor_hex: str) -> None:
+def _salvar_webp_sintetico(caminho: Path, largura: int, altura: int, cor_hex: str) -> None:
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    imagem = QImage(largura, altura, QImage.Format.Format_RGBA8888)
-    imagem.fill(QColor(cor_hex))
-    imagem.save(str(caminho))
+    imagem = Image.new("RGBA", (largura, altura), cor_hex)
+    imagem.save(caminho, format="WEBP")
 
 
 def _persistir_croqui_no_disco(croqui: croqui_pb2.Croqui, pasta_db: Path) -> None:
@@ -80,8 +79,8 @@ class FabricaDatasetCaos:
     ) -> croqui_pb2.Croqui:
         """Gera um croqui válido e completo com pico, setor, grupo, mapas, imagens e betas."""
         pasta_db.mkdir(parents=True, exist_ok=True)
-        _salvar_png_sintetico(pasta_db / "imagens" / "mapa_setor.png", 320, 240, "#4a6fa5")
-        _salvar_png_sintetico(pasta_db / "imagens" / "thumbnail.png", 160, 120, "#2b580c")
+        _salvar_webp_sintetico(pasta_db / "imagens" / "mapa_setor.webp", 320, 240, "#4a6fa5")
+        _salvar_webp_sintetico(pasta_db / "imagens" / "thumbnail.webp", 160, 120, "#2b580c")
 
         croqui = croqui_pb2.Croqui()
         croqui.id = id_croqui
@@ -103,7 +102,7 @@ class FabricaDatasetCaos:
         pagina.conteudo.conteudo = "# Acesso Normal\n\nTrilha tranquila de 10 minutos."
 
         mapa_geral = croqui.mapas_gerais.conteudo.mapas.add()
-        mapa_geral.caminho_imagem_mapa = "imagens/mapa_setor.png"
+        mapa_geral.caminho_imagem_mapa = "imagens/mapa_setor.webp"
         mapa_geral.largura_mapa = 320
         mapa_geral.altura_mapa = 240
         ponto_mg = mapa_geral.pontos_de_interesse.add()
@@ -135,7 +134,7 @@ class FabricaDatasetCaos:
         esc_boulder.boulder.tipo_parede = croqui_pb2.TipoParede.VERTICAL
 
         mapa_setor = setor.mapas.add()
-        mapa_setor.caminho_imagem_mapa = "imagens/mapa_setor.png"
+        mapa_setor.caminho_imagem_mapa = "imagens/mapa_setor.webp"
         mapa_setor.largura_mapa = 320
         mapa_setor.altura_mapa = 240
 
@@ -204,8 +203,8 @@ class FabricaDatasetCaos:
     ) -> croqui_pb2.Croqui:
         """Gera um croqui tóxico com casos de borda extremos de Unicode, geometria e aninhamento."""
         pasta_db.mkdir(parents=True, exist_ok=True)
-        _salvar_png_sintetico(pasta_db / "imagens" / "parede_toxica.png", 320, 240, "#8b2635")
-        _salvar_png_sintetico(pasta_db / "imagens" / "micro_4x4.png", 4, 4, "#f4a261")
+        _salvar_webp_sintetico(pasta_db / "imagens" / "parede_toxica.webp", 320, 240, "#8b2635")
+        _salvar_webp_sintetico(pasta_db / "imagens" / "micro_4x4.webp", 4, 4, "#f4a261")
 
         croqui = croqui_pb2.Croqui()
         croqui.id = id_croqui
@@ -251,7 +250,7 @@ class FabricaDatasetCaos:
         esc3.highline.altura = 95
 
         mapa_tox = setor_cheio.mapas.add()
-        mapa_tox.caminho_imagem_mapa = "imagens/parede_toxica.png"
+        mapa_tox.caminho_imagem_mapa = "imagens/parede_toxica.webp"
         mapa_tox.largura_mapa = 320
         mapa_tox.altura_mapa = 240
 

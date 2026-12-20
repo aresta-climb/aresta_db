@@ -501,7 +501,7 @@ class DeployGeneratedTest(unittest.TestCase):
                 sys.stdout = sys.__stdout__
 
             saida = captured_output.getvalue()
-            self.assertIn("ValueError", saida)
+            self.assertIn("ErroValidacaoCroqui", saida)
             self.assertIn("Traceback", saida)
 
             self.assertEqual(len(resultado), 4)
@@ -1850,6 +1850,98 @@ class DeployGeneratedTest(unittest.TestCase):
             "Aviso: A escalada 'Via Sem Mapa' não está referenciada em nenhum mapa no croqui 'croqui_teste'.",
             saida,
         )
+
+    def test_deploy_diferencia_erro_validacao_compilacao_de_erro_interno(self):
+        import tempfile
+
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+        from scripts.preparar_submissao_lib import ErroValidacaoCroqui
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            db_dir = tmp_path / "database"
+            out_dir = tmp_path / "generated"
+
+            # Croqui válido
+            c_ok = db_dir / "croqui_ok"
+            c_ok.mkdir(parents=True)
+            (c_ok / "croqui.yaml").write_text(
+                f"uid: {gerar_uid()}\n"
+                "id: croqui_ok\n"
+                "nome: Ok\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+
+            # Croqui com erro genuíno de validação (PNG proibido)
+            c_png = db_dir / "croqui_png"
+            c_png.mkdir(parents=True)
+            (c_png / "croqui.yaml").write_text(
+                f"uid: {gerar_uid()}\n"
+                "id: croqui_png\n"
+                "nome: PNG\n"
+                "caminho_thumbnail: imagens/capa.png\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+
+            # Croqui com erro interno (vazamento de Shadow State ext_metadados)
+            c_shadow = db_dir / "croqui_shadow"
+            c_shadow.mkdir(parents=True)
+            (c_shadow / "croqui.yaml").write_text(
+                f"uid: {gerar_uid()}\n"
+                "id: croqui_shadow\n"
+                "nome: Shadow\n"
+                "ext_metadados:\n  caminho: vazado\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+
+            # 1. Somente erro genuíno de validação (nenhum compilado) -> ErroValidacaoCompilacao
+            with self.assertRaises(deploy_generated.ErroValidacaoCompilacao) as ctx_val:
+                deploy_generated.deploy(
+                    out_dir,
+                    target_paths=[c_png],
+                    database_dir=db_dir,
+                    is_producao=False,
+                    sair_ao_falhar=False,
+                )
+            self.assertIsInstance(ctx_val.exception.__cause__, ErroValidacaoCroqui)
+
+            # 2. Somente erro genuíno de validação acompanhado de outro croqui válido -> ErroValidacaoCompilacao
+            with self.assertRaises(deploy_generated.ErroValidacaoCompilacao) as ctx_val_parcial:
+                deploy_generated.deploy(
+                    out_dir,
+                    target_paths=[c_ok, c_png],
+                    database_dir=db_dir,
+                    is_producao=False,
+                    sair_ao_falhar=False,
+                )
+            self.assertIsInstance(ctx_val_parcial.exception.__cause__, ErroValidacaoCroqui)
+
+            # 3. Erro interno (Shadow State) -> RuntimeError comum (NÃO ErroValidacaoCompilacao)
+            with self.assertRaises(RuntimeError) as ctx_shadow:
+                deploy_generated.deploy(
+                    out_dir,
+                    target_paths=[c_shadow],
+                    database_dir=db_dir,
+                    is_producao=False,
+                    sair_ao_falhar=False,
+                )
+            self.assertNotIsInstance(ctx_shadow.exception, deploy_generated.ErroValidacaoCompilacao)
+
+            # 4. Mistura de erro de validação + erro interno -> RuntimeError com causa interna
+            with self.assertRaises(RuntimeError) as ctx_misto:
+                deploy_generated.deploy(
+                    out_dir,
+                    target_paths=[c_png, c_shadow],
+                    database_dir=db_dir,
+                    is_producao=False,
+                    sair_ao_falhar=False,
+                )
+            self.assertNotIsInstance(ctx_misto.exception, deploy_generated.ErroValidacaoCompilacao)
+            self.assertNotIsInstance(ctx_misto.exception.__cause__, ErroValidacaoCroqui)
 
 
 if __name__ == "__main__":

@@ -157,3 +157,12 @@ def test_publish_dialog_cancela_geracao_em_andamento_ao_rejeitar_aceitar_ou_fech
             assert dlg.edit_titulo.text() == "Croqui: C1"
     finally:
         ger.encerrar()
+
+
+def test_publish_dialog_registra_slots_nativos_para_sinais_do_worker_ia() -> None:
+    """Garante que os receptores do worker assíncrono em PublishDialog são @Slot nativos Qt."""
+    dlg = PublishDialog(titulo_padrao="C1")
+    meta = dlg.metaObject()
+    assert meta.indexOfSlot("_ao_sugestao_ia_concluida(QString,QString)") >= 0
+    assert meta.indexOfSlot("_ao_sugestao_ia_erro(QString)") >= 0
+    dlg.close()

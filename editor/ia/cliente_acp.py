@@ -11,6 +11,7 @@ import mimetypes
 import sys
 import threading
 import uuid
+import weakref
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass, field
@@ -40,7 +41,7 @@ from acp.schema import (
     ToolCallUpdate,
     UsageUpdate,
 )
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QThread, Signal
 
 from editor.core.telemetria import reportar_erro_acp
 from editor.core.version import VERSION
@@ -303,7 +304,7 @@ class _AdaptadorClienteSdk:
     """Ponte entre callbacks assíncronos do protocolo ACP e o `ClienteAcp` Qt."""
 
     def __init__(self, dono: ClienteAcp) -> None:
-        self._dono = dono
+        self._dono_ref = weakref.ref(dono)
 
     async def request_permission(
         self,
@@ -313,7 +314,9 @@ class _AdaptadorClienteSdk:
         **kwargs: Any,
     ) -> RequestPermissionResponse:
         _ = kwargs
-        return await self._dono._tratar_request_permission(session_id, tool_call, options)
+        dono = self._dono_ref()
+        assert dono is not None
+        return await dono._tratar_request_permission(session_id, tool_call, options)
 
     async def session_update(
         self,
@@ -322,7 +325,29 @@ class _AdaptadorClienteSdk:
         **kwargs: Any,
     ) -> None:
         _ = kwargs
-        self._dono._tratar_session_update(session_id, update)
+        dono = self._dono_ref()
+        assert dono is not None
+        dono._tratar_session_update(session_id, update)
+
+
+class _ThreadEventLoopAcp(QThread):
+    """Thread Qt dedicada ao event loop `asyncio` do `ClienteAcp` (sem `QAdoptedThread`)."""
+
+    def __init__(
+        self,
+        loop: asyncio.AbstractEventLoop,
+        evento_pronto: threading.Event,
+    ) -> None:
+        super().__init__()
+        self.setObjectName("aresta-cliente-acp")
+        self._loop = loop
+        self._evento_pronto = evento_pronto
+
+    def run(self) -> None:
+        asyncio.set_event_loop(self._loop)
+        self._evento_pronto.set()
+        self._loop.run_forever()
+        self._loop.close()
 
 
 class ClienteAcp(QObject):
@@ -357,7 +382,7 @@ class ClienteAcp(QObject):
         )
         self._diretorio_dados: Path | None = diretorio_dados
         self._loop: asyncio.AbstractEventLoop | None = None
-        self._thread: threading.Thread | None = None
+        self._thread: _ThreadEventLoopAcp | None = None
         self._evento_loop_pronto = threading.Event()
         self._lock = threading.Lock()
 
@@ -385,23 +410,12 @@ class ClienteAcp(QObject):
 
     def _garantir_thread_loop(self) -> asyncio.AbstractEventLoop:
         with self._lock:
-            if self._loop is not None and self._thread is not None and self._thread.is_alive():
+            if self._loop is not None and self._thread is not None and self._thread.isRunning():
                 return self._loop
             self._evento_loop_pronto.clear()
             loop = asyncio.new_event_loop()
             self._loop = loop
-
-            def _executar_loop() -> None:
-                asyncio.set_event_loop(loop)
-                self._evento_loop_pronto.set()
-                loop.run_forever()
-                loop.close()
-
-            self._thread = threading.Thread(
-                target=_executar_loop,
-                name="aresta-cliente-acp",
-                daemon=True,
-            )
+            self._thread = _ThreadEventLoopAcp(loop, self._evento_loop_pronto)
             self._thread.start()
         self._evento_loop_pronto.wait(timeout=5.0)
         return loop
@@ -820,10 +834,10 @@ class ClienteAcp(QObject):
             self.uso_contexto_atualizado.emit(session_id, int(update.used), int(update.size))
 
     def encerrar(self) -> None:
-        """Encerra cooperativamente o processo ACP e a thread do event loop."""
+        """Encerra cooperativamente o processo ACP e a `QThread` do event loop."""
         loop = self._loop
         thread = self._thread
-        if loop is not None and thread is not None and thread.is_alive():
+        if loop is not None and thread is not None and thread.isRunning():
 
             def _parar() -> None:
                 self._cancelar_confirmacoes_pendentes()
@@ -834,9 +848,11 @@ class ClienteAcp(QObject):
             fut = asyncio.run_coroutine_threadsafe(self._aguardar_tarefa_conexao(), loop)
             fut.result(timeout=3.0)
             loop.call_soon_threadsafe(loop.stop)
-            thread.join(timeout=3.0)
+            thread.wait(3000)
         self._loop = None
         self._thread = None
+        self._tarefa_conexao = None
+        self._evento_encerrar = None
         self._conexao = None
         self._estado_conexao = None
 

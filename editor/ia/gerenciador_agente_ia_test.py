@@ -777,3 +777,136 @@ def test_gerenciador_handoff_no_meio_do_turno_erro_por_janela_e_queda_de_process
         qtbot.waitUntil(lambda: any(msg == "erro sessao orfa" for _, _, msg in erros), timeout=3000)
     finally:
         gerenciador.encerrar()
+
+
+def test_gerenciador_agente_ia_usa_qthread_e_libera_sem_ciclos_apos_encerrar(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Garante QThread no aquecimento/PR e coleta imediata de GerenciadorAgenteIa e ClienteAcp sem ciclos."""
+    import threading
+    import weakref
+
+    from PySide6.QtWidgets import QApplication
+
+    from editor.ia.cliente_acp import ClienteAcp
+    from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake
+
+    def _executar() -> tuple[weakref.ref[GerenciadorAgenteIa], weakref.ref[ClienteAcp]]:
+        bin_dir = tmp_path / "bin_qthread"
+        bin_dir.mkdir()
+        (bin_dir / "agy.exe").write_text("stub", encoding="utf-8")
+        registro = RegistroAcpFake(
+            manifesto={
+                "version": "1.0.0",
+                "agents": [
+                    {
+                        "id": "antigravity-acp",
+                        "name": "Google Antigravity",
+                        "version": "1.0.0",
+                        "description": "Local",
+                        "distribution": {},
+                    }
+                ],
+            }
+        )
+        catalogo = GestorCatalogoAcp(
+            diretorio_base=tmp_path / "appdata_qt",
+            cliente_http=registro,
+            ambiente=AmbienteSistemaAcpFake(
+                sistema="win32",
+                arquitetura="amd64",
+                diretorios_busca=[bin_dir],
+            ),
+        )
+        repo_pref = RepositorioPreferenciasIa(diretorio_base=tmp_path / "appdata_qt")
+        repo_pref.salvar(PreferenciasIa(agente_selecionado_id="antigravity-acp"))
+        fake = ServidorAcpFake(
+            acoes_prompt=[AcaoPromptFake(chunks_texto=['{"titulo": "T", "descricao": "D"}'])]
+        )
+
+        ger = GerenciadorAgenteIa(
+            catalogo=catalogo,
+            repositorio_preferencias=repo_pref,
+            fabrica_conexao=fake.fabrica_conexao,
+        )
+        ref_g = weakref.ref(ger)
+        ref_c = weakref.ref(ger.cliente)
+        try:
+            assert ger.aquecer_se_configurado() is True
+            assert not any(t.name == "aresta-aquecimento-ia" for t in threading.enumerate())
+            qtbot.waitUntil(lambda: ger.esta_conectado, timeout=3000)
+
+            db_tmp = tmp_path / "db_qt"
+            db_tmp.mkdir()
+            (db_tmp / "croqui.yaml").write_text("id: qt\n", encoding="utf-8")
+            res_pr: list[tuple[str, str]] = []
+            worker = ger.criar_gerador_resumo_pr(
+                caminho_db_atual=db_tmp,
+                caminho_db_base=None,
+                arquivos_modificados=["croqui.yaml"],
+                titulo_padrao="T",
+            )
+            worker.concluido.connect(lambda t, d: res_pr.append((t, d)))
+            worker.iniciar()
+            assert not any(t.name == "aresta-diff-pr" for t in threading.enumerate())
+            qtbot.waitUntil(lambda: len(res_pr) == 1, timeout=3000)
+        finally:
+            ger.encerrar()
+        return ref_g, ref_c
+
+    ref_ger, ref_cli = _executar()
+    QApplication.processEvents()
+    assert ref_ger() is None
+    assert ref_cli() is None
+
+
+def test_gerenciador_esta_conectado_sincronizado_com_sinal_em_queued_connection(
+    tmp_path: Path,
+) -> None:
+    """
+    Garante que `gerenciador.esta_conectado` só retorna True depois que `_ao_conectado`
+    executa na UI thread e emite `estado_conexao_alterado`, evitando corrida em testes e UI.
+    """
+    import time
+
+    from PySide6.QtWidgets import QApplication
+
+    catalogo = GestorCatalogoAcp(
+        diretorio_base=tmp_path / "appdata_sync",
+        cliente_http=RegistroAcpFake(),
+        ambiente=AmbienteSistemaAcpFake(sistema="win32", arquitetura="amd64"),
+    )
+    repo_pref = RepositorioPreferenciasIa(diretorio_base=tmp_path / "appdata_sync")
+    fake = ServidorAcpFake()
+    ger = GerenciadorAgenteIa(
+        catalogo=catalogo,
+        repositorio_preferencias=repo_pref,
+        fabrica_conexao=fake.fabrica_conexao,
+    )
+    eventos: list[tuple[bool, str]] = []
+    ger.estado_conexao_alterado.connect(lambda ok, nome: eventos.append((ok, nome)))
+    try:
+        ger.conectar_agente(
+            ComandoAgenteResolvido(
+                agente_id="antigravity-acp",
+                nome_exibicao="Agente Sync",
+                comando="agy",
+                args=["acp"],
+            )
+        )
+        # Aguarda a thread de fundo concluir o handshake SEM drenar o event loop da UI
+        prazo = time.monotonic() + 3.0
+        while not ger.cliente.esta_conectado and time.monotonic() < prazo:
+            time.sleep(0.005)
+        assert ger.cliente.esta_conectado is True
+        # Antes da entrega em fila na UI thread, estado_conexao_alterado ainda não foi emitido
+        assert eventos == []
+        assert ger.esta_conectado is False
+
+        QApplication.processEvents()
+        assert ger.esta_conectado is True
+        assert len(eventos) == 1
+        assert eventos[0][0] is True
+    finally:
+        ger.encerrar()
+        assert ger.esta_conectado is False

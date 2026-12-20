@@ -17,7 +17,7 @@ from editor.core.serializacao_util import (
     serializar_yaml,
 )
 from editor.core.storage import GerenciadorCaminhos
-from scripts.deploy_generated import deploy
+from scripts.deploy_generated import ErroValidacaoCompilacao, deploy
 from scripts.gerenciar_uids_lib import gerar_uid
 from scripts.migrador import obter_ultima_versao_migracao
 
@@ -245,9 +245,11 @@ class GerenciadorCroquiExperimental:
                 shutil.rmtree(pasta_croqui, ignore_errors=True)
 
             return bool(database_modificado)
+        except ErroValidacaoCompilacao as e:
+            raise ErroValidacaoCompilacao(f"Erro durante a compilação do croqui: {e!s}") from e
         except Exception as e:
-            # Re-lança como RuntimeError para ser capturado pela UI
-            raise RuntimeError(f"Erro durante a compilação do croqui: {e!s}")
+            # Re-lança como RuntimeError preservando a causa original para telemetria
+            raise RuntimeError(f"Erro durante a compilação do croqui: {e!s}") from e
 
     def excluir_croqui(self, caminho_raiz: Path) -> None:
         """

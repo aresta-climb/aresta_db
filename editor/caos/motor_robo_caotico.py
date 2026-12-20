@@ -364,9 +364,6 @@ class MotorRoboCaoticoQt:
                     ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL)
                 )
                 _aguardar_thread_se_ativa(tarefa)
-                with contextlib.suppress(RuntimeError, TypeError):
-                    abertura.login_concluido.disconnect(self.controlador_app.ao_login_concluido)
-                    abertura.login_cancelado.disconnect(self.controlador_app.ao_login_cancelado)
                 self.controlador_app._tarefa_injetada = TarefaInicializacao(
                     storage=self.ambiente.storage,
                     gerenciador_sessao=self.sessao_fake,
@@ -942,7 +939,7 @@ class MotorRoboCaoticoQt:
             self.janela = None
         if self.controlador_app is not None:
             _aguardar_thread_se_ativa(getattr(self.controlador_app, "tarefa", None))
-            self.controlador_app.encerrar_servidor_mcp()
+            self.controlador_app.encerrar_servidores_locais()
             if self.controlador_app.abertura is not None:
                 if hasattr(self.controlador_app.abertura, "_timer_reenvio"):
                     self.controlador_app.abertura._timer_reenvio.stop()

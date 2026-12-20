@@ -13,6 +13,7 @@ from PySide6.QtCore import (
     QTimer,
     QUrl,
     Signal,
+    Slot,
 )
 from PySide6.QtGui import (
     QDesktopServices,
@@ -109,7 +110,9 @@ class TelaDeAbertura(QWidget):
         self._timer_reenvio.timeout.connect(self._atualizar_contador_reenvio)
         self._drag_pos: Any | None = None
         self._callback_atualizar: Callable[[], None] | None = None
-        self._tarefas_ativas: list[TarefaAssincrona] = []
+        self._tarefas_ativas: list[
+            tuple[TarefaAssincrona, Callable[[Any], None], Callable[[Exception], None]]
+        ] = []
 
         from editor.core.configuracao_canal import obter_configuracao_canal
 
@@ -625,11 +628,20 @@ class TelaDeAbertura(QWidget):
         ao_sucesso: Callable[[Any], None],
         ao_erro: Callable[[Exception], None],
     ) -> TarefaAssincrona:
-        self._tarefas_ativas = [t for t in self._tarefas_ativas if t.isRunning()]
+        restantes: list[
+            tuple[TarefaAssincrona, Callable[[Any], None], Callable[[Exception], None]]
+        ] = []
+        for t, cb_ok, cb_err in self._tarefas_ativas:
+            if t.isRunning():
+                restantes.append((t, cb_ok, cb_err))
+            else:
+                t.sucesso.disconnect(cb_ok)
+                t.erro.disconnect(cb_err)
+        self._tarefas_ativas = restantes
         tarefa = TarefaAssincrona(funcao, *args)
-        tarefa.sucesso.connect(ao_sucesso)
-        tarefa.erro.connect(ao_erro)
-        self._tarefas_ativas.append(tarefa)
+        tarefa.sucesso.connect(ao_sucesso, Qt.ConnectionType.QueuedConnection)
+        tarefa.erro.connect(ao_erro, Qt.ConnectionType.QueuedConnection)
+        self._tarefas_ativas.append((tarefa, ao_sucesso, ao_erro))
         tarefa.start()
         return tarefa
 
@@ -657,6 +669,7 @@ class TelaDeAbertura(QWidget):
             ao_erro=self._ao_erro_solicitar_otp,
         )
 
+    @Slot(object)
     def _ao_sucesso_solicitar_otp(self, _resultado: Any) -> None:
         self.btn_enviar_otp.setEnabled(True)
         self.btn_enviar_otp.setText("Enviar Código de Acesso")
@@ -669,6 +682,7 @@ class TelaDeAbertura(QWidget):
         self.edit_codigo.setFocus()
         self._iniciar_temporizador_reenvio()
 
+    @Slot(Exception)
     def _ao_erro_solicitar_otp(self, excecao: Exception) -> None:
         self.btn_enviar_otp.setEnabled(True)
         self.btn_enviar_otp.setText("Enviar Código de Acesso")
@@ -701,6 +715,7 @@ class TelaDeAbertura(QWidget):
         self.btn_reenviar_codigo.setText(f"Reenviar em ({self._segundos_reenvio}s)")
         self._timer_reenvio.start(1000)
 
+    @Slot()
     def _atualizar_contador_reenvio(self) -> None:
         self._segundos_reenvio -= 1
         if self._segundos_reenvio <= 0:
@@ -821,6 +836,7 @@ class TelaDeAbertura(QWidget):
 
         return (nome_escolhido, autor_id_salvo, avatar_final, clube_escolhido)
 
+    @Slot(object)
     def _ao_sucesso_validar_otp(self, dados: Any) -> None:
         self.btn_validar_codigo.setEnabled(True)
         self.btn_validar_codigo.setText("Validar e Entrar")
@@ -850,6 +866,7 @@ class TelaDeAbertura(QWidget):
         )
         self._finalizar_login(sessao)
 
+    @Slot(Exception)
     def _ao_erro_validar_otp(self, excecao: Exception) -> None:
         self.btn_validar_codigo.setEnabled(True)
         self.btn_validar_codigo.setText("Validar e Entrar")
@@ -875,6 +892,7 @@ class TelaDeAbertura(QWidget):
         logger.info("Abrindo navegador para OAuth GitHub")
         QDesktopServices.openUrl(QUrl(url_auth))
 
+    @Slot(object)
     def _ao_receber_tokens_github(self, tokens: Any) -> None:
         if not tokens or not isinstance(tokens, dict):
             return
@@ -951,12 +969,19 @@ class TelaDeAbertura(QWidget):
             self.move(event.globalPosition().toPoint() - self._drag_pos)
             event.accept()
 
-    def closeEvent(self, event: Any) -> None:
+    def encerrar(self) -> None:
+        """Para timers, desconecta e aguarda tarefas assíncronas e encerra o OAuth local."""
         self._timer_reenvio.stop()
-        for tarefa in self._tarefas_ativas:
+        for tarefa, ao_sucesso, ao_erro in self._tarefas_ativas:
+            tarefa.blockSignals(True)
             tarefa.wait(2000)
+            tarefa.sucesso.disconnect(ao_sucesso)
+            tarefa.erro.disconnect(ao_erro)
         self._tarefas_ativas.clear()
         if self.servidor_oauth:
             self.servidor_oauth.encerrar()
             self.servidor_oauth = None
+
+    def closeEvent(self, event: Any) -> None:
+        self.encerrar()
         super().closeEvent(event)

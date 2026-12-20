@@ -51,7 +51,7 @@ from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
@@ -68,11 +68,26 @@ from scripts.calcular_tamanho_croqui_lib import calcular_tamanho_croqui_bytes
 from scripts.gerar_malha_estrada_lib import malha_estrada_croqui_atualizada
 from scripts.preparar_submissao_lib import (
     CacheMd,
+    ErroValidacaoCroqui,
     compilar_croqui,
     corrigir_database,
     sincronizar_dimensoes_mapas_database,
     sintetizar_retrocompatibilidade_resumo_v4,
 )
+
+
+class ErroValidacaoCompilacao(RuntimeError):
+    """Erro agregado quando a compilação falha exclusivamente por erros de validação de croqui."""
+
+
+def _levantar_erro_deploy(erros: list[str], excecoes: list[Exception]) -> NoReturn:
+    """Levanta ErroValidacaoCompilacao apenas se todas as causas forem ErroValidacaoCroqui."""
+    msg_erro = f"Ocorreram {len(erros)} erros durante o deploy:\n" + "\n".join(erros)
+    causas_internas = [exc for exc in excecoes if not isinstance(exc, ErroValidacaoCroqui)]
+    if not causas_internas:
+        raise ErroValidacaoCompilacao(msg_erro) from excecoes[0]
+    raise RuntimeError(msg_erro) from causas_internas[0]
+
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATABASE_DIR = ROOT_DIR / "database"
@@ -1499,11 +1514,7 @@ def deploy(
             if sair_ao_falhar:
                 sys.exit(1)
             else:
-                msg_erro = f"Ocorreram {len(erros)} erros durante o deploy:\n" + "\n".join(erros)
-                if excecoes:
-                    raise RuntimeError(msg_erro) from excecoes[0]
-                else:
-                    raise RuntimeError(msg_erro)
+                _levantar_erro_deploy(erros, excecoes)
         if not target_paths:
             return False
         else:
@@ -1547,9 +1558,7 @@ def deploy(
         if sair_ao_falhar:
             sys.exit(1)
         else:
-            raise RuntimeError(
-                f"Ocorreram {len(erros)} erros durante o deploy:\n" + "\n".join(erros)
-            )
+            _levantar_erro_deploy(erros, excecoes)
 
     return database_modificado
 

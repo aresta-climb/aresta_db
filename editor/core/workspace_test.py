@@ -408,3 +408,116 @@ def test_local_repo_workspace_serializa_compilacao_via_lock_fora_do_repo(tmp_pat
     assert eventos == ["lock_inicio", "lock_fim", "compilacao_fim"]
     assert not lock_compilacao.exists()
     assert not list(aresta_db.rglob("*.lock"))
+
+
+def test_workspace_diferencia_validacao_croqui_de_erro_interno_no_sentry(tmp_path: Path) -> None:
+    """Apenas erros genuínos de validação ficam fora do Sentry; bugs internos sempre abrem evento."""
+    import os
+
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+    from editor.core.workspace import eh_erro_validacao_compilacao_croqui
+    from scripts.deploy_generated import ErroValidacaoCompilacao
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+    from scripts.preparar_submissao_lib import ErroValidacaoCroqui
+
+    # Classificação estritamente tipada (sem heurística de substring)
+    assert eh_erro_validacao_compilacao_croqui(ErroValidacaoCroqui("PNG")) is True
+    assert eh_erro_validacao_compilacao_croqui(ErroValidacaoCompilacao("validação")) is True
+    assert (
+        eh_erro_validacao_compilacao_croqui(
+            RuntimeError("Erro durante a compilação do croqui: KeyError interno")
+        )
+        is False
+    )
+    assert (
+        eh_erro_validacao_compilacao_croqui(
+            RuntimeError("Ocorreram 1 erros durante o deploy: ext_metadados")
+        )
+        is False
+    )
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte) is True
+    try:
+        storage = CaminhosTemp(tmp_path / "appdata")
+
+        # 1. ExperimentalWorkspace com erro genuíno de validação (PNG) -> 0 eventos Sentry
+        raiz_png = storage.obter_caminho_croquis_experimentais() / "exp_png"
+        (raiz_png / "database").mkdir(parents=True)
+        (raiz_png / "database" / "croqui.yaml").write_text(
+            f"uid: {gerar_uid()}\n"
+            "id: exp_png\n"
+            "nome: PNG\n"
+            "caminho_thumbnail: imagens/capa.png\n"
+            f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+            encoding="utf-8",
+        )
+        ws_exp_png = ExperimentalWorkspace(raiz_png)
+        _, msgs_png, _ = ws_exp_png.processar_renomeacao_e_compilacao("exp_png", "exp_png", storage)
+        assert any("PNG" in m for m in msgs_png)
+        assert len(transporte.eventos) == 0
+
+        # 2. ExperimentalWorkspace com erro interno (Shadow State) -> 1 evento Sentry
+        raiz_bug = storage.obter_caminho_croquis_experimentais() / "exp_bug"
+        (raiz_bug / "database").mkdir(parents=True)
+        (raiz_bug / "database" / "croqui.yaml").write_text(
+            f"uid: {gerar_uid()}\n"
+            "id: exp_bug\n"
+            "nome: Bug\n"
+            "ext_metadados:\n  vazou: true\n"
+            f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+            encoding="utf-8",
+        )
+        ws_exp_bug = ExperimentalWorkspace(raiz_bug)
+        _, msgs_bug, _ = ws_exp_bug.processar_renomeacao_e_compilacao("exp_bug", "exp_bug", storage)
+        assert any("Erro" in m for m in msgs_bug)
+        assert len(transporte.eventos) == 1
+
+        # 3. LocalRepoWorkspace: PNG -> 0 novos eventos; Shadow State -> +1 evento
+        aresta_db = tmp_path / "aresta_db"
+        local_png = aresta_db / "database" / "local_png"
+        local_png.mkdir(parents=True)
+        (local_png / "croqui.yaml").write_text(
+            f"uid: {gerar_uid()}\n"
+            "id: local_png\n"
+            "nome: Local PNG\n"
+            "caminho_thumbnail: imagens/capa.png\n"
+            f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+            encoding="utf-8",
+        )
+        ws_loc_png = LocalRepoWorkspace(local_png, storage=storage)
+        ws_loc_png.processar_renomeacao_e_compilacao("local_png", "local_png", storage)
+        assert len(transporte.eventos) == 1
+
+        local_bug = aresta_db / "database" / "local_bug"
+        local_bug.mkdir(parents=True)
+        (local_bug / "croqui.yaml").write_text(
+            f"uid: {gerar_uid()}\n"
+            "id: local_bug\n"
+            "nome: Local Bug\n"
+            "ext_metadados:\n  vazou: true\n"
+            f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+            encoding="utf-8",
+        )
+        ws_loc_bug = LocalRepoWorkspace(local_bug, storage=storage)
+        ws_loc_bug.processar_renomeacao_e_compilacao("local_bug", "local_bug", storage)
+        assert len(transporte.eventos) == 2
+
+        # 4. HeadlessWorkspace: PNG -> 0 novos eventos; Shadow State -> +1 evento
+        with HeadlessWorkspace(local_png) as ws_hl_png:
+            ws_hl_png.processar_renomeacao_e_compilacao("local_png", "local_png", None)
+        assert len(transporte.eventos) == 2
+
+        with HeadlessWorkspace(local_bug) as ws_hl_bug:
+            ws_hl_bug.processar_renomeacao_e_compilacao("local_bug", "local_bug", None)
+        assert len(transporte.eventos) == 3
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior

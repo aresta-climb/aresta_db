@@ -40,6 +40,7 @@ def test_fluxo_inicializacao_cria_janela_principal(qtbot, tmp_path):
             assert controlador.janela_principal is not None
             assert hasattr(controlador.janela_principal, "workspace")
             controlador.janela_principal.close()
+            controlador.encerrar_servidores_locais()
             controlador.abertura.close()
 
 
@@ -82,6 +83,8 @@ def test_controlador_app_ao_detectar_atualizacao(qtbot):
         controlador.tarefa.servico_loja.solicitar_instalacao_atualizacao.assert_called_once_with(
             mock_resultado
         )
+        controlador.encerrar_servidores_locais()
+        controlador.abertura.close()
 
 
 def test_fluxo_inicializacao_transicao(qtbot):
@@ -106,6 +109,8 @@ def test_fluxo_inicializacao_transicao(qtbot):
 
             qtbot.addWidget(controlador.janela_principal)
             controlador.janela_principal.close()
+            controlador.encerrar_servidores_locais()
+            controlador.abertura.close()
 
 
 def test_mostrar_erro_esconde_abertura_antes(qtbot):
@@ -123,6 +128,8 @@ def test_mostrar_erro_esconde_abertura_antes(qtbot):
                 # Verifica se hide foi chamado ANTES de critical
                 assert controlador.abertura.hide.called
                 assert mock_critical.called
+                controlador.encerrar_servidores_locais()
+                controlador.abertura.close()
 
 
 def test_controlador_app_define_icone_global(qtbot):
@@ -130,6 +137,7 @@ def test_controlador_app_define_icone_global(qtbot):
     with patch("editor.main.TarefaInicializacao"):
         controlador = ControladorAplicativo()
         assert not controlador.app.windowIcon().isNull()
+        controlador.encerrar_servidores_locais()
         controlador.abertura.close()
 
 
@@ -150,6 +158,7 @@ def test_application_version_is_set(qtbot):
     with patch("editor.main.TarefaInicializacao"):
         controlador = ControladorAplicativo()
         assert controlador.app.applicationVersion() == VERSION
+        controlador.encerrar_servidores_locais()
         controlador.abertura.close()
 
 
@@ -619,6 +628,7 @@ def test_executar_selecao_fecha_janela_principal_anterior_se_existir(qtbot):
                 janela_mock.close.assert_called_once()
                 assert controlador.janela_principal is None
                 mock_quit.assert_called_once()
+                controlador.encerrar_servidores_locais()
                 controlador.abertura.close()
 
 
@@ -628,6 +638,7 @@ def test_controlador_app_configura_tema_claro_na_inicializacao(qtbot):
         with patch("editor.main.TarefaInicializacao"):
             controlador = ControladorAplicativo()
             mock_config.assert_called_once_with(controlador.app)
+            controlador.encerrar_servidores_locais()
             controlador.abertura.close()
 
 
@@ -650,6 +661,7 @@ def test_controlador_app_configura_canal_beta(qtbot, monkeypatch):
         controlador = ControladorAplicativo()
         assert controlador.app.applicationName() == "Editor Aresta (Beta)"
         assert not controlador.app.windowIcon().isNull()
+        controlador.encerrar_servidores_locais()
         controlador.abertura.close()
 
 
@@ -678,6 +690,7 @@ def test_controlador_app_ao_login_concluido(qtbot):
         controlador.ao_login_concluido(sessao_mock)
         controlador.tarefa.gerenciador_sessao.salvar_sessao.assert_called_once_with(sessao_mock)
         controlador.tarefa.definir_sessao_concluida.assert_called_once_with(sessao_mock)
+        controlador.encerrar_servidores_locais()
         controlador.abertura.close()
 
 
@@ -686,6 +699,7 @@ def test_controlador_app_ao_login_cancelado(qtbot):
         controlador = ControladorAplicativo()
         controlador.ao_login_cancelado()
         controlador.tarefa.definir_sessao_concluida.assert_called_once_with(None)
+        controlador.encerrar_servidores_locais()
         controlador.abertura.close()
 
 
@@ -695,6 +709,7 @@ def test_controlador_app_mostrar_janela_principal_sem_selecao(qtbot):
         controlador.tela_carregamento = None
         controlador.mostrar_janela_principal()
         assert controlador.janela_principal is None
+        controlador.encerrar_servidores_locais()
         controlador.abertura.close()
 
 
@@ -738,10 +753,11 @@ def test_controlador_app_abrir_croqui_via_mcp_atual_e_multi_janela(qtbot, tmp_pa
             assert res2["nova_janela"] is True
             assert len(controlador.janelas_secundarias) == 1
         finally:
-            for j in controlador.janelas_secundarias:
+            for j in list(controlador.janelas_secundarias):
                 j.close()
             if controlador.janela_principal:
                 controlador.janela_principal.close()
+            controlador.encerrar_servidores_locais()
             controlador.abertura.close()
 
 
@@ -956,8 +972,7 @@ def test_integracao_abertura_croqui_oficial_mantem_app_vivo_e_mesmo_servidor_mcp
         timer_inspecao.stop()
         timer_timeout.stop()
         app.aboutToQuit.disconnect(_ao_about_to_quit)
-        if hasattr(controlador, "encerrar_servidor_mcp"):
-            controlador.encerrar_servidor_mcp()
+        controlador.encerrar_servidores_locais()
         if controlador.janela_principal:
             controlador.janela_principal.close()
         if controlador.abertura:
@@ -1014,6 +1029,7 @@ def test_controlador_aplicativo_repassa_dependencias_injetadas(qtbot, tmp_path: 
         finally:
             if controlador.janela_principal:
                 controlador.janela_principal.close()
+            controlador.encerrar_servidores_locais()
             if controlador.abertura:
                 controlador.abertura.close()
 
@@ -1068,6 +1084,7 @@ def test_controlador_aplicativo_modo_local_abre_janela_com_auth_sem_tela_carrega
             controlador.tarefa.wait(1000)
         if controlador.janela_principal:
             controlador.janela_principal.close()
+        controlador.encerrar_servidores_locais()
         if controlador.abertura:
             controlador.abertura.close()
 
@@ -1121,6 +1138,7 @@ def test_controlador_aplicativo_logout_e_transicoes_janela(qtbot, tmp_path: Path
             finally:
                 if controlador.janela_principal:
                     controlador.janela_principal.close()
+                controlador.encerrar_servidores_locais()
                 if controlador.abertura:
                     controlador.abertura.close()
 
@@ -1219,6 +1237,7 @@ def test_controlador_aplicativo_registra_ferramentas_mcp_sem_abrir_rede(
         timer.stop()
         if controlador.janela_principal:
             controlador.janela_principal.close()
+        controlador.encerrar_servidores_locais()
         if controlador.abertura:
             controlador.abertura.close()
 
@@ -1287,6 +1306,9 @@ def test_executar_selecao_captura_falha_fatal_exibe_erro_e_evita_processo_zumbi(
 
     if controlador.tela_carregamento is not None:
         controlador.tela_carregamento.close()
+    controlador.encerrar_servidores_locais()
+    if controlador.abertura is not None:
+        controlador.abertura.close()
 
     assert len(mensagens_erro) == 1
     assert "Falha crítica ao iniciar o Editor (executar_selecao):" in mensagens_erro[0]
@@ -1427,6 +1449,7 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
             t_exp = _instalar_condutor_smoke_test(ctrl_timeout, timeout_segundos=-1.0)
             qtbot.wait_until(lambda: codigos_timeout == [2], timeout=2000)
             t_exp.stop()
+        ctrl_timeout.encerrar_servidores_locais()
         ctrl_timeout.abertura.close()
 
         from PySide6.QtWidgets import QMessageBox
@@ -1441,12 +1464,15 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
             t_mod = _instalar_condutor_smoke_test(ctrl_modal, timeout_segundos=10.0)
             qtbot.wait_until(lambda: codigos_modal == [1], timeout=2000)
             t_mod.stop()
+        msg_box.close()
+        ctrl_modal.encerrar_servidores_locais()
         ctrl_modal.abertura.close()
 
         timer.stop()
         if controlador.janela_principal:
             controlador.janela_principal.close()
             controlador.janela_principal = None
+        controlador.encerrar_servidores_locais()
         if controlador.abertura:
             controlador.abertura.close()
 
@@ -1483,6 +1509,7 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
         timer.stop()
         if controlador.janela_principal:
             controlador.janela_principal.close()
+        controlador.encerrar_servidores_locais()
         if controlador.abertura:
             controlador.abertura.close()
 
@@ -2039,3 +2066,58 @@ def test_handoff_continuo_tela_de_carregamento_para_janela_principal_preserva_se
             controlador.janela_principal.close()
         controlador.encerrar_servidores_locais()
         controlador.abertura.close()
+
+
+def test_controlador_aplicativo_encerrar_desvincula_gerenciador_ia_e_about_to_quit(
+    qtbot, tmp_path: Path
+) -> None:
+    """Garante que encerrar_servidores_locais desvincula GerenciadorAgenteIa próprio e aboutToQuit."""
+    import weakref
+
+    from PySide6.QtCore import QObject, Signal
+    from PySide6.QtWidgets import QApplication
+
+    from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+
+    class _TarefaInerteLimpeza(QObject):
+        status = Signal(str)
+        progresso = Signal(int)
+        mostrar_progresso = Signal(bool)
+        solicitar_login_ui = Signal()
+        atualizacao_disponivel = Signal(object)
+        sucesso = Signal()
+        erro = Signal(str)
+        storage = None
+        gerenciador_sessao = None
+        sessao_usuario = None
+
+        def start(self) -> None:
+            pass
+
+    app = QApplication.instance()
+    assert app is not None
+    antes = len(app.findChildren(GerenciadorAgenteIa))
+
+    def _executar() -> tuple[weakref.ref[ControladorAplicativo], weakref.ref[GerenciadorAgenteIa]]:
+        controlador = ControladorAplicativo(
+            tarefa=_TarefaInerteLimpeza(),
+            iniciar_rede_mcp=False,
+            diretorio_sessao_mcp=tmp_path / "mcp_limpo",
+        )
+        ger_proprio = controlador.gerenciador_agente_ia
+        assert ger_proprio is not None
+        ref_c = weakref.ref(controlador)
+        ref_g = weakref.ref(ger_proprio)
+
+        controlador.abertura.close()
+        controlador.encerrar_servidores_locais()
+        # Idempotente
+        controlador.encerrar_servidores_locais()
+        assert controlador.gerenciador_agente_ia is None
+        return ref_c, ref_g
+
+    ref_ctrl, ref_ger = _executar()
+    QApplication.processEvents()
+    assert len(app.findChildren(GerenciadorAgenteIa)) == antes
+    assert ref_ctrl() is None
+    assert ref_ger() is None

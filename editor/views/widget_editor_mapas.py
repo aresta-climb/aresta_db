@@ -13,7 +13,7 @@ from typing import Any, cast
 
 from google.protobuf.json_format import ParseDict
 from google.protobuf.message import Message
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (
     QBrush,
     QColor,
@@ -2740,8 +2740,8 @@ def criar_item_visual_poi(
 
 
 class CenaDesenho(QGraphicsScene):
-    def __init__(self, widget_editor: Any) -> None:
-        super().__init__()
+    def __init__(self, widget_editor: Any, parent: QObject | None = None) -> None:
+        super().__init__(parent)
         self.widget_editor = widget_editor
         self.item_selecao: QGraphicsRectItem | None = None
         # Alias para compatibilidade com testes antigos
@@ -3856,8 +3856,13 @@ class WidgetEditorMapas(QWidget):
         self.e_idx = e_idx
         self.tipo = tipo
         self.referencia_selecionada = None
+        cena_anterior = self.dados_atuais.get("cena") if self.dados_atuais else None
+        if cena_anterior is not None:
+            self.visualizador.setScene(None)
+            cena_anterior.clear()
+            cena_anterior.deleteLater()
         self.dados_atuais = {
-            "cena": CenaDesenho(self),
+            "cena": CenaDesenho(self, parent=self),
             "itens_bb": [],
             "mapa_msg": msg_mapa_proxy,
             "sg_idx": grupo_idx,
@@ -3907,7 +3912,7 @@ class WidgetEditorMapas(QWidget):
             return
         self.msg_mapa_proxy = msg_mapa_proxy
         if not self.dados_atuais:
-            self.dados_atuais = {"cena": CenaDesenho(self), "itens_bb": []}
+            self.dados_atuais = {"cena": CenaDesenho(self, parent=self), "itens_bb": []}
         self.painel_referencias.carregar_mapa(msg_mapa_proxy)
         self._renderizar_mapa(reset_zoom=reset_zoom)
 

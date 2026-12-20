@@ -787,6 +787,17 @@ class WidgetEditorImagens(QWidget):
             self.states.pop(chave, None)
             self._assinatura_cache.pop(chave, None)
 
+    def _substituir_cena_visualizador(self) -> QGraphicsScene:
+        """Descarta a QGraphicsScene anterior (se existir) e cria uma nova vinculada ao widget."""
+        cena_anterior = self.scene
+        nova_cena = QGraphicsScene(self)
+        self.scene = nova_cena
+        self.viewer.setScene(nova_cena)
+        if cena_anterior is not None:
+            cena_anterior.clear()
+            cena_anterior.deleteLater()
+        return nova_cena
+
     def _limpar_visualizador(self) -> None:
         """Limpa o visualizador de imagens e os modos ativos quando não há imagem selecionável."""
         if hasattr(self, "crop_btn") and hasattr(self, "viewer"):
@@ -795,8 +806,7 @@ class WidgetEditorImagens(QWidget):
         self.crop_item = None
         self.mask_items = []
         if hasattr(self, "viewer"):
-            self.scene = QGraphicsScene()
-            self.viewer.setScene(self.scene)
+            self._substituir_cena_visualizador()
         self._atualizar_estado_botao_mapa()
 
     def load_images_list(self) -> None:
@@ -1215,11 +1225,9 @@ class WidgetEditorImagens(QWidget):
 
         state = self.states[self.current_file]
         pixmap = self.pil_to_pixmap(state.working_image)
-        self.scene = QGraphicsScene()
-        self.scene.addPixmap(pixmap)
-        self.scene.setSceneRect(0, 0, pixmap.width(), pixmap.height())
-
-        self.viewer.setScene(self.scene)
+        cena = self._substituir_cena_visualizador()
+        cena.addPixmap(pixmap)
+        cena.setSceneRect(0, 0, pixmap.width(), pixmap.height())
         self.viewer.ajustar_ao_visualizador()
 
     def alternar_modo_corte(self) -> None:

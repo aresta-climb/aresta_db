@@ -428,3 +428,41 @@ def test_casos_borda_log_dialog_abrir_sem_yaml_e_compilar_sem_git(gerenciador, s
     gerenciador.compilar_croqui(pasta_sem_git)
     assert not (pasta_sem_git / ".git").exists()
     assert (pasta_sem_git / "compilado" / "compilado.binarypb").is_file()
+
+
+def test_compilar_croqui_preserva_erro_validacao_e_nao_mascara_erro_interno(
+    gerenciador, storage_temp
+) -> None:
+    """Preserva ErroValidacaoCompilacao para erros de validação e RuntimeError comum para erros internos."""
+    from scripts.deploy_generated import ErroValidacaoCompilacao
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    # 1. Erro genuíno de validação (PNG proibido) -> ErroValidacaoCompilacao
+    pasta_png = gerenciador._criar_estrutura_croqui("br_mg_png", "User")
+    (pasta_png / "database" / "croqui.yaml").write_text(
+        f"uid: {gerar_uid()}\n"
+        "id: br_mg_png\n"
+        "nome: Croqui PNG\n"
+        "caminho_thumbnail: imagens/capa.png\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ErroValidacaoCompilacao) as exc_val:
+        gerenciador.compilar_croqui(pasta_png)
+    assert "Erro durante a compilação" in str(exc_val.value)
+
+    # 2. Erro interno (vazamento de Shadow State) -> RuntimeError comum (NÃO ErroValidacaoCompilacao)
+    pasta_shadow = gerenciador._criar_estrutura_croqui("br_mg_shadow", "User")
+    (pasta_shadow / "database" / "croqui.yaml").write_text(
+        f"uid: {gerar_uid()}\n"
+        "id: br_mg_shadow\n"
+        "nome: Croqui Shadow\n"
+        "ext_metadados:\n  caminho: vazado\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError) as exc_interno:
+        gerenciador.compilar_croqui(pasta_shadow)
+    assert not isinstance(exc_interno.value, ErroValidacaoCompilacao)
+    assert exc_interno.value.__cause__ is not None

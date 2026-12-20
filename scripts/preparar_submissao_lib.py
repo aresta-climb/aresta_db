@@ -52,6 +52,10 @@ from scripts.markdown_frontmatter_lib import (
 CacheMd = dict[str, tuple[dict[str, Any] | None, str]]
 
 
+class ErroValidacaoCroqui(ValueError):
+    """Erro esperado de validação do conteúdo ou schema de um croqui durante a compilação."""
+
+
 def _chave_cache_md(md_path: Path, pico_path: Path) -> str:
     """Retorna a chave normalizada relativa ao diretório do croqui para o cache em memória."""
     return md_path.relative_to(pico_path).as_posix()
@@ -101,7 +105,7 @@ def processar_caminho_imagem(
     """
     caminho_img_original = caminho_img_original.replace("\\", "/")
     if caminho_img_original.lower().endswith(".png"):
-        raise ValueError(
+        raise ErroValidacaoCroqui(
             f"Imagens no formato PNG não são permitidas: {caminho_img_original}. Por favor converta para WebP ou JPEG."
         )
 
@@ -889,11 +893,11 @@ def auditar_uids_database(
     """
     Audita e valida que todas as entidades do banco de dados (Croqui, Picos/Grupos/Setores,
     Escaladas e Pontos de Interesse) possuem UIDs válidos de 14 caracteres Base62.
-    Lança ValueError caso qualquer entidade possua UID ausente ou inválido.
+    Lança ErroValidacaoCroqui caso qualquer entidade possua UID ausente ou inválido.
     """
     croqui_uid = croqui_data.get("uid")
     if not validar_uid(croqui_uid):
-        raise ValueError(
+        raise ErroValidacaoCroqui(
             f"Croqui em {pico_path.name} possui UID ausente ou inválido: '{croqui_uid}'. "
             f"Esperado NanoID de 14 caracteres Base62."
         )
@@ -909,7 +913,7 @@ def auditar_uids_database(
                     p_uid = pagina.get("uid")
                     if not validar_uid(p_uid):
                         titulo_pag = pagina.get("titulo", "Sem Título")
-                        raise ValueError(
+                        raise ErroValidacaoCroqui(
                             f"Página '{titulo_pag}' ({secao_nome}) no croqui '{pico_path.name}' "
                             f"possui UID ausente ou inválido: '{p_uid}'"
                         )
@@ -935,7 +939,7 @@ def auditar_uids_database(
                 if isinstance(poi, dict):
                     p_uid = poi.get("uid")
                     if not validar_uid(p_uid):
-                        raise ValueError(
+                        raise ErroValidacaoCroqui(
                             f"Ponto de interesse '{poi.get('id')}' no croqui '{croqui_nome}' possui UID ausente ou inválido: '{p_uid}'"
                         )
 
@@ -963,7 +967,7 @@ def auditar_uids_database(
         ent_uid = dados.get("uid")
         if not validar_uid(ent_uid):
             nome_ent = dados.get("nome", "Sem Nome")
-            raise ValueError(
+            raise ErroValidacaoCroqui(
                 f"Entidade '{nome_ent}' em {origem} possui UID ausente ou inválido: '{ent_uid}'"
             )
 
@@ -972,7 +976,7 @@ def auditar_uids_database(
                 esc_uid = esc.get("uid")
                 if not validar_uid(esc_uid):
                     nome_esc = _extrair_nome_escalada(esc) or "Sem Nome"
-                    raise ValueError(
+                    raise ErroValidacaoCroqui(
                         f"Escalada '{nome_esc}' em {origem} possui UID ausente ou inválido: '{esc_uid}'"
                     )
 
@@ -982,7 +986,7 @@ def auditar_uids_database(
                     if isinstance(poi, dict):
                         poi_uid = poi.get("uid")
                         if not validar_uid(poi_uid):
-                            raise ValueError(
+                            raise ErroValidacaoCroqui(
                                 f"Ponto de interesse '{poi.get('id')}' em {origem} possui UID ausente ou inválido: '{poi_uid}'"
                             )
 
@@ -1139,8 +1143,10 @@ def corrigir_database(
         ):
             houve_modificacao = True
             arquivos_sem_spdx.discard(croqui_yaml_path)
+    except ErroValidacaoCroqui:
+        raise
     except Exception as e:
-        raise RuntimeError(f"Erro ao processar thumbnail em {croqui_yaml_path}: {e}")
+        raise RuntimeError(f"Erro ao processar thumbnail em {croqui_yaml_path}: {e}") from e
 
     # 2. Corrige imagens nos markdowns das páginas estruturadas do croqui
     def _corrigir_markdown_arquivo(arq_md: Any) -> None:
@@ -1500,7 +1506,7 @@ def validar_pontos_de_interesse_recursivo(obj: Any, path: str = "") -> None:
                 poi_path = f"{path}.pontos_de_interesse[{i}]"
                 poi_id = str(pt.get("uid") or pt.get("id") or "").strip()
                 if not poi_id:
-                    raise ValueError(
+                    raise ErroValidacaoCroqui(
                         f"Ponto de interesse em {poi_path}: campo obrigatório 'uid' (ou 'id') não informado ou vazio"
                     )
 
@@ -1510,44 +1516,44 @@ def validar_pontos_de_interesse_recursivo(obj: Any, path: str = "") -> None:
                     circ = pt["circulo"]
                     for req in ["x", "y", "raio"]:
                         if req not in circ:
-                            raise ValueError(
+                            raise ErroValidacaoCroqui(
                                 f"POI '{label}' em {poi_path}: Círculo faltando campo '{req}'"
                             )
                 elif "retangulo" in pt:
                     ret = pt["retangulo"]
                     for req in ["x", "y", "comprimento", "largura"]:
                         if req not in ret:
-                            raise ValueError(
+                            raise ErroValidacaoCroqui(
                                 f"POI '{label}' em {poi_path}: Retângulo faltando campo '{req}'"
                             )
                     if "angulo_graus_x100" in ret:
                         ang = ret["angulo_graus_x100"]
                         if not (-36000 <= ang <= 36000):
-                            raise ValueError(
+                            raise ErroValidacaoCroqui(
                                 f"POI '{label}' em {poi_path}: angulo_graus_x100 ({ang}) deve estar entre -36000 e 36000"
                             )
                 elif "quadrado" in pt:
                     quad = pt["quadrado"]
                     for req in ["x", "y", "lado"]:
                         if req not in quad:
-                            raise ValueError(
+                            raise ErroValidacaoCroqui(
                                 f"POI '{label}' em {poi_path}: Quadrado faltando campo '{req}'"
                             )
                     if "angulo_graus_x100" in quad:
                         ang = quad["angulo_graus_x100"]
                         if not (-36000 <= ang <= 36000):
-                            raise ValueError(
+                            raise ErroValidacaoCroqui(
                                 f"POI '{label}' em {poi_path}: angulo_graus_x100 ({ang}) deve estar entre -36000 e 36000"
                             )
                 elif "poligono" in pt:
                     pol = pt["poligono"]
                     if "coordenadas" not in pol:
-                        raise ValueError(
+                        raise ErroValidacaoCroqui(
                             f"POI '{label}' em {poi_path}: Polígono faltando 'coordenadas'"
                         )
                     coords = pol["coordenadas"]
                     if not isinstance(coords, list) or len(coords) % 2 != 0:
-                        raise ValueError(
+                        raise ErroValidacaoCroqui(
                             f"POI '{label}' em {poi_path}: Polígono deve ter um número par de coordenadas (x,y pairs). Encontrado {len(coords)} elementos."
                         )
                 elif "linha" in pt:
@@ -1556,22 +1562,22 @@ def validar_pontos_de_interesse_recursivo(obj: Any, path: str = "") -> None:
                         conteudo = linha["conteudo"]
                         nos = conteudo.get("nos", [])
                         if not isinstance(nos, list) or len(nos) < 2:
-                            raise ValueError(
+                            raise ErroValidacaoCroqui(
                                 f"POI '{label}' em {poi_path}: Linha deve conter pelo menos 2 nós em 'conteudo.nos'"
                             )
                     elif "compilado" in linha:
                         compilado = linha["compilado"]
                         if "caminho_svg" not in compilado:
-                            raise ValueError(
+                            raise ErroValidacaoCroqui(
                                 f"POI '{label}' em {poi_path}: Linha compilada faltando 'caminho_svg'"
                             )
                     else:
-                        raise ValueError(
+                        raise ErroValidacaoCroqui(
                             f"POI '{label}' em {poi_path}: Linha faltando 'conteudo' ou 'compilado'"
                         )
                 else:
                     # Se não tem nenhum dos 5 tipos, é inválido no novo esquema
-                    raise ValueError(
+                    raise ErroValidacaoCroqui(
                         f"POI '{label}' em {poi_path}: Tipo de área não especificado ou inválido (esperado circulo, quadrado, retangulo, poligono ou linha)"
                     )
 
@@ -2546,10 +2552,12 @@ def compilar_croqui(
     except Exception as e:
         err_msg = str(e)
         if "Failed to parse" in err_msg or "has no field named" in err_msg:
-            raise ValueError(
+            raise ErroValidacaoCroqui(
                 f"Erro de validação Protobuf em {pico_path.name}/croqui.yaml: {err_msg}"
-            )
-        raise ValueError(f"Erro de estrutura em {pico_path.name}/croqui.yaml: {err_msg}")
+            ) from e
+        raise ErroValidacaoCroqui(
+            f"Erro de estrutura em {pico_path.name}/croqui.yaml: {err_msg}"
+        ) from e
 
     # Remove dados transitórios de curadoria antes de publicar os artefatos compilados
     croqui_data.pop("curadoria_betas", None)

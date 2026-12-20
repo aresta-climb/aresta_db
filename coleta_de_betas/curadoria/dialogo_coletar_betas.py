@@ -13,7 +13,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QCloseEvent, QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -699,11 +699,14 @@ class DialogoColetarBetas(QDialog):
             parent=self,
         )
         self.worker_ativo = worker
-        worker.progresso_alterado.connect(self._ao_progresso_worker)
-        worker.lote_pronto.connect(self._ao_receber_lote_worker)
-        worker.concluido.connect(self._ao_concluir_worker)
+        worker.progresso_alterado.connect(
+            self._ao_progresso_worker, Qt.ConnectionType.QueuedConnection
+        )
+        worker.lote_pronto.connect(self._ao_receber_lote_worker, Qt.ConnectionType.QueuedConnection)
+        worker.concluido.connect(self._ao_concluir_worker, Qt.ConnectionType.QueuedConnection)
         worker.start()
 
+    @Slot(int, int, str)
     def _ao_progresso_worker(self, idx: int, total: int, nome_escalada: str) -> None:
         self.label_progresso.setText(f"Coletando ({idx}/{total}): {nome_escalada}...")
         self.barra_progresso.setValue(idx)
@@ -713,6 +716,7 @@ class DialogoColetarBetas(QDialog):
                 self._chave_tarefa, f"⏳ Betas ({idx}/{total})", "rodando"
             )
 
+    @Slot(object)
     def _ao_receber_lote_worker(
         self,
         lote: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]],
@@ -722,6 +726,7 @@ class DialogoColetarBetas(QDialog):
 
         self._executar_ou_agendar(_gravar_lote)
 
+    @Slot(object, bool)
     def _ao_concluir_worker(
         self,
         resultados_por_uid: list[tuple[str, list[beta_pb2.CandidatoMidiaBeta]]],
@@ -788,6 +793,7 @@ class DialogoColetarBetas(QDialog):
         worker = WorkerColetaBetas(
             escaladas=alvos_rede,
             extratores=self.extratores,
+            max_workers=1,
             alvos_roteador=alvos_roteador,
             tamanho_lote_flush=self._tamanho_lote_flush,
         )

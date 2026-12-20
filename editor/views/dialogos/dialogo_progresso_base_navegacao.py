@@ -14,7 +14,7 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal, Slot
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import (
     QDialog,
@@ -124,10 +124,14 @@ class DialogoProgressoBaseNavegacao(QDialog):
         rodape.addWidget(self.btn_concluir)
         layout.addLayout(rodape)
 
-        self._emissor.progresso.connect(self._registrar_progresso)
-        self._emissor.sucesso.connect(self._ao_concluir_sucesso)
-        self._emissor.cancelado.connect(self._ao_concluir_cancelado)
-        self._emissor.erro.connect(self._ao_concluir_erro)
+        self._emissor.progresso.connect(
+            self._registrar_progresso, Qt.ConnectionType.QueuedConnection
+        )
+        self._emissor.sucesso.connect(self._ao_concluir_sucesso, Qt.ConnectionType.QueuedConnection)
+        self._emissor.cancelado.connect(
+            self._ao_concluir_cancelado, Qt.ConnectionType.QueuedConnection
+        )
+        self._emissor.erro.connect(self._ao_concluir_erro, Qt.ConnectionType.QueuedConnection)
 
     def _iniciar_worker(self) -> None:
         self._inicio_execucao = time.perf_counter()
@@ -179,6 +183,7 @@ class DialogoProgressoBaseNavegacao(QDialog):
             reportar_erro(exc, etapa="editor.navegacao.baixar_base")
             self._emissor.erro.emit(str(exc))
 
+    @Slot(str, int)
     def _registrar_progresso(self, mensagem: str, percentual: int) -> None:
         self.rotulo_etapa.setText(mensagem)
         pct = max(0, min(100, int(percentual)))
@@ -202,6 +207,7 @@ class DialogoProgressoBaseNavegacao(QDialog):
             self.lista_etapas.appendPlainText(linha)
         self._ultima_linha_streaming = eh_streaming
 
+    @Slot(object)
     def _ao_concluir_sucesso(self, resultado: object) -> None:
         self._finalizado = True
         if isinstance(resultado, ResultadoSincronizacaoBaseModal):
@@ -213,11 +219,13 @@ class DialogoProgressoBaseNavegacao(QDialog):
         self.btn_concluir.setEnabled(True)
         self.btn_concluir.setFocus()
 
+    @Slot()
     def _ao_concluir_cancelado(self) -> None:
         self._finalizado = True
         self.foi_cancelado = True
         self.reject()
 
+    @Slot(str)
     def _ao_concluir_erro(self, mensagem_erro: str) -> None:
         self._finalizado = True
         self.erro_ocorrido = mensagem_erro

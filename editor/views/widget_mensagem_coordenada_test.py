@@ -840,6 +840,7 @@ class TestWidgetMensagemCoordenada:
         ctrl = CroquiController(model, QUndoStack())
 
         anterior = qInstallMessageHandler(_capturar_msg)
+        worker_ativo = None
         try:
             widget = WidgetMensagemCoordenada(
                 croqui.localizacao,
@@ -851,6 +852,7 @@ class TestWidgetMensagemCoordenada:
             )
             dlg = widget.gerar_malha_pontos_estrada()
             assert dlg is not None
+            worker_ativo = dlg.worker
             assert ev_entrou.wait(timeout=2.0)
 
             # Cancela e destrói widget + diálogo ANTES do Overpass lento responder (simulando fechar o app)
@@ -867,8 +869,11 @@ class TestWidgetMensagemCoordenada:
                 mensagens_qt
             )
             ev_liberar.set()
+            assert worker_ativo.wait(2000)
             QApplication.processEvents()
             assert len(croqui.malha_estrada.conteudo.nos) == 0
         finally:
             ev_liberar.set()
+            if worker_ativo is not None and worker_ativo.isRunning():
+                worker_ativo.wait(2000)
             qInstallMessageHandler(anterior)

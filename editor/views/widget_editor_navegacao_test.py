@@ -451,3 +451,44 @@ def test_fluxos_borda_fonte_satelite_croqui_sem_coordenadas_e_falha_no_dialogo_s
     w_padrao.encerrar_recursos()
     w_vazio.encerrar_recursos()
     widget.encerrar_recursos()
+
+
+def test_widget_editor_navegacao_libera_sem_ciclos_com_notificador_padrao_e_undo_stack(
+    qapp: Any,
+) -> None:
+    """
+    Garante que WidgetEditorNavegacao com notificador padrão e comandos empilhados na
+    QUndoStack não retém ciclos de referência nem corrompe o heap durante GC após
+    encerrar_recursos() e deleteLater().
+    """
+    import gc
+    import weakref
+
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    def _criar_e_descartar() -> tuple[weakref.ref[Any], weakref.ref[Any]]:
+        croqui = croqui_pb2.Croqui(id="ciclo", nome="Ciclo", uid="croquiCiclo0001")
+        croqui.localizacao.latitude = -200800000
+        croqui.localizacao.longitude = -443200000
+        model = CroquiModel(croqui)
+        stack = QUndoStack()
+        w = WidgetEditorNavegacao(
+            model=model,
+            undo_stack=stack,
+            provedor_satelite=ProvedorTilesSateliteFake(),
+        )
+        w.controller.aplicar_base_vetorial_sincronizada(croqui_pb2.BaseContextoVetorial(versao=1))
+        assert stack.count() == 1
+        ref_w: weakref.ref[Any] = weakref.ref(w)
+        ref_s: weakref.ref[Any] = weakref.ref(stack)
+        w.encerrar_recursos()
+        w.close()
+        w.deleteLater()
+        QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
+        qapp.processEvents()
+        return ref_w, ref_s
+
+    ref_widget, ref_stack = _criar_e_descartar()
+    assert ref_widget() is None
+    assert ref_stack() is None
+    gc.collect()

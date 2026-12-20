@@ -145,11 +145,10 @@ class WidgetEditorNavegacao(QWidget):
         self._executor_dialogo_progresso: Callable[[DialogoProgressoBaseNavegacao], bool] = (
             executor_dialogo_progresso or _executar_dialogo_progresso_padrao
         )
-        self._notificador_aviso: Callable[[str], None] = notificador_aviso or (
-            lambda msg: _notificar_aviso_padrao(self, msg)
-        )
+        self._notificador_aviso_custom: Callable[[str], None] | None = notificador_aviso
         self._margem_metros_base = float(margem_metros_base)
         self.ultimo_dialogo_progresso: DialogoProgressoBaseNavegacao | None = None
+        self._sinais_modelo_conectados: bool = True
         self.canvas: CanvasGeograficoNavegacao
 
         self._construir_ui()
@@ -158,6 +157,12 @@ class WidgetEditorNavegacao(QWidget):
         self.model.repeated_adicionado.connect(self._ao_alterar_modelo)
         self.model.repeated_removido.connect(self._ao_alterar_modelo)
         self._recarregar_paineis()
+
+    def _notificar_aviso(self, mensagem: str) -> None:
+        if self._notificador_aviso_custom is not None:
+            self._notificador_aviso_custom(mensagem)
+        else:  # pragma: no cover - wrapper modal nativo QMessageBox
+            _notificar_aviso_padrao(self, mensagem)
 
     def _ao_alterar_modelo(self, *_args: object) -> None:
         self._recarregar_paineis()
@@ -841,7 +846,7 @@ class WidgetEditorNavegacao(QWidget):
         pts = self._coletar_pontos_referencia_croqui()
         if not pts:
             msg = "Cadastre a localização do Croqui ou importe trilhas antes de baixar a base."
-            self._notificador_aviso(msg)
+            self._notificar_aviso(msg)
             self.sincronizacao_falhou.emit(msg)
             return
 
@@ -866,6 +871,13 @@ class WidgetEditorNavegacao(QWidget):
             self.sincronizacao_falhou.emit(dlg.erro_ocorrido)
 
     def encerrar_recursos(self) -> None:
-        """Encerra workers de satélite de forma segura ao destruir a página."""
+        """Encerra workers de satélite e desconecta sinais do modelo ao destruir a página."""
+        if self._sinais_modelo_conectados:
+            self._sinais_modelo_conectados = False
+            self.model.dado_alterado.disconnect(self._ao_alterar_modelo)
+            self.model.oneof_alterado.disconnect(self._ao_alterar_modelo)
+            self.model.repeated_adicionado.disconnect(self._ao_alterar_modelo)
+            self.model.repeated_removido.disconnect(self._ao_alterar_modelo)
+        self.ultimo_dialogo_progresso = None
         if hasattr(self._provedor_satelite, "encerrar"):
             self._provedor_satelite.encerrar()

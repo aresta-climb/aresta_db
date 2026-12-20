@@ -4139,3 +4139,83 @@ def test_compilar_croqui_sintetiza_dual_write_v4_no_ultimo_instante_com_paridade
     msg_from_yaml = croqui_pb2.Croqui()
     json_format.ParseDict(dados_yaml_compilado, msg_from_yaml, ignore_unknown_fields=False)
     assert msg_from_yaml == msg_bin
+
+
+def test_erros_validacao_croqui_tipados_vs_erros_internos(tmp_path: Path) -> None:
+    """Garante que apenas erros genuínos de validação de conteúdo/schema levantam ErroValidacaoCroqui."""
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+    from scripts.preparar_submissao_lib import (
+        ErroValidacaoCroqui,
+        auditar_uids_database,
+        compilar_croqui,
+        corrigir_database,
+        processar_caminho_imagem,
+        validar_pontos_de_interesse_recursivo,
+    )
+
+    assert issubclass(ErroValidacaoCroqui, ValueError)
+
+    # 1. Imagem PNG proibida (diretamente e via thumbnail em corrigir_database)
+    with pytest.raises(ErroValidacaoCroqui, match="PNG"):
+        processar_caminho_imagem("imagens/foto.png", tmp_path)
+
+    croqui_png = tmp_path / "croqui_png"
+    croqui_png.mkdir()
+    (croqui_png / "croqui.yaml").write_text(
+        f"uid: {gerar_uid()}\n"
+        "id: croqui_png\n"
+        "nome: Croqui PNG\n"
+        "caminho_thumbnail: imagens/capa.png\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ErroValidacaoCroqui, match="PNG"):
+        corrigir_database(croqui_png)
+
+    # 2. Auditoria de UID inválido
+    with pytest.raises(ErroValidacaoCroqui, match="UID ausente ou inválido"):
+        auditar_uids_database(tmp_path, {"uid": "invalido"})
+
+    # 3. Ponto de interesse inválido
+    with pytest.raises(ErroValidacaoCroqui, match="Tipo de área não especificado"):
+        validar_pontos_de_interesse_recursivo(
+            {"pontos_de_interesse": [{"uid": gerar_uid(), "rotulo": "P1"}]}
+        )
+
+    # 4. Campo desconhecido na validação Protobuf
+    croqui_proto_invalido = tmp_path / "croqui_proto_invalido"
+    croqui_proto_invalido.mkdir()
+    (croqui_proto_invalido / "croqui.yaml").write_text(
+        f"uid: {gerar_uid()}\n"
+        "id: croqui_proto_invalido\n"
+        "nome: Croqui Invalido\n"
+        "campo_inexistente_proto: 123\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ErroValidacaoCroqui, match="validação Protobuf"):
+        compilar_croqui(
+            croqui_proto_invalido,
+            tmp_path / "out.yaml",
+            tmp_path / "out.binarypb",
+        )
+
+    # 5. Recurso gerenciado ausente NÃO é ErroValidacaoCroqui
+    croqui_sem_malha = tmp_path / "croqui_sem_malha"
+    croqui_sem_malha.mkdir()
+    (croqui_sem_malha / "croqui.yaml").write_text(
+        f"uid: {gerar_uid()}\n"
+        "id: croqui_sem_malha\n"
+        "nome: Sem Malha\n"
+        "malha_estrada:\n  caminho: malha_inexistente.yaml\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(FileNotFoundError) as exc_fnf:
+        compilar_croqui(
+            croqui_sem_malha,
+            tmp_path / "out_fnf.yaml",
+            tmp_path / "out_fnf.binarypb",
+        )
+    assert not isinstance(exc_fnf.value, ErroValidacaoCroqui)

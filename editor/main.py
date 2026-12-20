@@ -65,6 +65,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from PySide6.QtCore import QObject
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
@@ -166,9 +167,13 @@ class ControladorAplicativo:
         self.servidor_mcp: Any | None = None
         self._logout_em_andamento: bool = False
         self._modo_smoke_test: bool = False
+        self._gerenciador_agente_ia_proprio: bool = gerenciador_agente_ia is None
         self.gerenciador_agente_ia: Any = self._inicializar_gerenciador_agente_ia(
             gerenciador_agente_ia
         )
+        self._conectado_about_to_quit: bool = True
+        self._abertura_conectada: bool = False
+        self._tarefa_conectada: QObject | None = None
 
         self.app.aboutToQuit.connect(self.encerrar_servidores_locais)
         if self._iniciar_rede_mcp or gerenciador_agente_ia is not None:
@@ -227,6 +232,7 @@ class ControladorAplicativo:
             self.abertura.gerenciador_sessao = self.tarefa.gerenciador_sessao
         if hasattr(self.tarefa, "cliente_auth") and self.tarefa.cliente_auth is not None:
             self.abertura.cliente_auth = self.tarefa.cliente_auth
+        self._desconectar_tarefa_atual()
         self.tarefa.status.connect(self.abertura.atualizar_status)
         self.tarefa.progresso.connect(self.abertura.atualizar_progresso)
         self.tarefa.mostrar_progresso.connect(self.abertura.exibir_barra_progresso)
@@ -234,12 +240,25 @@ class ControladorAplicativo:
         self.tarefa.atualizacao_disponivel.connect(self.ao_detectar_atualizacao)
         self.tarefa.sucesso.connect(self.executar_selecao)
         self.tarefa.erro.connect(self.mostrar_erro)
+        if isinstance(self.tarefa, QObject):
+            self._tarefa_conectada = self.tarefa
 
-        self.abertura.login_concluido.connect(self.ao_login_concluido)
-        self.abertura.login_cancelado.connect(self.ao_login_cancelado)
+        if not self._abertura_conectada:
+            self.abertura.login_concluido.connect(self.ao_login_concluido)
+            self.abertura.login_cancelado.connect(self.ao_login_cancelado)
+            self._abertura_conectada = True
 
         self.abertura.show()
         self.tarefa.start()
+
+    def _desconectar_tarefa_atual(self) -> None:
+        tarefa = self._tarefa_conectada
+        if tarefa is None:
+            return
+        self._tarefa_conectada = None
+        tarefa.atualizacao_disponivel.disconnect(self.ao_detectar_atualizacao)  # type: ignore[attr-defined]
+        tarefa.sucesso.disconnect(self.executar_selecao)  # type: ignore[attr-defined]
+        tarefa.erro.disconnect(self.mostrar_erro)  # type: ignore[attr-defined]
 
     def ao_login_concluido(self, sessao: Any | None) -> None:
         """Persiste a sessão e desbloqueia a tarefa de inicialização."""
@@ -519,8 +538,20 @@ class ControladorAplicativo:
 
     def encerrar_servidores_locais(self) -> None:
         """Encerra o agente ACP compartilhado, o servidor MCP e libera a trava IPC local."""
-        if getattr(self, "gerenciador_agente_ia", None) is not None:
-            self.gerenciador_agente_ia.encerrar()
+        if self._conectado_about_to_quit:
+            self._conectado_about_to_quit = False
+            self.app.aboutToQuit.disconnect(self.encerrar_servidores_locais)
+        self._desconectar_tarefa_atual()
+        if self._abertura_conectada and self.abertura is not None:
+            self._abertura_conectada = False
+            self.abertura.login_concluido.disconnect(self.ao_login_concluido)
+            self.abertura.login_cancelado.disconnect(self.ao_login_cancelado)
+        ger_ia = getattr(self, "gerenciador_agente_ia", None)
+        if ger_ia is not None:
+            ger_ia.encerrar()
+            if self._gerenciador_agente_ia_proprio:
+                ger_ia.setParent(None)
+                self.gerenciador_agente_ia = None
         self.encerrar_servidor_mcp()
         self._liberar_servidor_local_app()
 
