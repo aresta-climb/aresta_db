@@ -1379,6 +1379,63 @@ class TestWorker(unittest.TestCase):
         self.assertEqual(len(erros_carga), 1)
         self.assertIn("Falha git determinística", erros_carga[0])
 
+    def test_tarefa_salvamento_reporta_erro_interno_compilacao_e_ignora_validacao_no_sentry(self):
+        """Valida que TarefaSalvamento envia bug interno ao Sentry mas silencia ErroValidacaoCompilacao."""
+        import os
+
+        from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+        from editor.core.telemetria_fake import TransporteSentryFake
+        from editor.core.worker import TarefaSalvamento
+        from scripts.deploy_generated import ErroValidacaoCompilacao
+
+        class WorkspaceErroFake:
+            def __init__(self, erro_para_lancar: Exception) -> None:
+                self._erro = erro_para_lancar
+
+            def processar_renomeacao_e_compilacao(self, novo_id, id_atual, storage):
+                raise self._erro
+
+        transporte = TransporteSentryFake()
+        anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+        os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+        self.assertTrue(
+            inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+        )
+        try:
+            # 1. Erro genuíno de validação -> NÃO envia evento ao Sentry
+            tarefa_val = TarefaSalvamento(
+                workspace=WorkspaceErroFake(ErroValidacaoCompilacao("PNG proibido")),
+                storage=None,
+                caminho_db=self.caminho_fake_db,
+                croqui_data={"id": "teste", "nome": "Teste"},
+                novo_id="teste",
+                id_atual="teste",
+                undo_index=1,
+            )
+            tarefa_val.run()
+            self.assertEqual(len(transporte.eventos), 0)
+
+            # 2. RuntimeError interno com mensagem semelhante -> ENVIA evento ao Sentry
+            tarefa_bug = TarefaSalvamento(
+                workspace=WorkspaceErroFake(
+                    RuntimeError("Erro durante a compilação do croqui: KeyError interno")
+                ),
+                storage=None,
+                caminho_db=self.caminho_fake_db,
+                croqui_data={"id": "teste", "nome": "Teste"},
+                novo_id="teste",
+                id_atual="teste",
+                undo_index=1,
+            )
+            tarefa_bug.run()
+            self.assertEqual(len(transporte.eventos), 1)
+        finally:
+            encerrar_telemetria(timeout=0.5)
+            if anterior is None:
+                os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+            else:
+                os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
 
 if __name__ == "__main__":
     unittest.main()

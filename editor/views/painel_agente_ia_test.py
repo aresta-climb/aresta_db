@@ -398,7 +398,14 @@ def test_painel_agente_ia_offline_auth_expirada_crash_comando_custom_e_handoff(
         qtbot.waitUntil(lambda: "Reiniciar" in painel_err.btn_acao_banner.text(), timeout=3000)
         fake_err.erro_initialize = None
         painel_err.btn_acao_banner.click()
-        qtbot.waitUntil(lambda: gerenciador_err.esta_conectado, timeout=3000)
+        qtbot.waitUntil(
+            lambda: (
+                gerenciador_err.esta_conectado
+                and gerenciador_err.obter_sessao_janela("j_err") is not None
+                and painel_err.banner_alerta.isHidden()
+            ),
+            timeout=3000,
+        )
     finally:
         painel_err.encerrar()
         gerenciador_err.encerrar()
@@ -765,10 +772,83 @@ def test_painel_aplica_modelo_preferido_handoff_meio_turno_e_banner_crash_proces
         )
         painel_destino.btn_acao_banner.click()
         qtbot.waitUntil(
-            lambda: len(fake.comandos_iniciados) >= 2 and gerenciador.esta_conectado,
+            lambda: (
+                len(fake.comandos_iniciados) >= 2
+                and gerenciador.esta_conectado
+                and painel_destino.banner_alerta.isHidden()
+            ),
             timeout=3000,
         )
     finally:
         painel_origem.encerrar()
         painel_destino.encerrar()
         gerenciador.encerrar()
+
+
+def test_painel_agente_ia_usa_qthread_close_event_e_coleta_sem_ciclos(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Garante QThread no painel, closeEvent seguro (standalone vs docked) e coleta sem ciclos."""
+    import threading
+    import weakref
+
+    from PySide6.QtWidgets import QApplication, QMainWindow
+
+    def _executar() -> tuple[
+        weakref.ref[WidgetPainelAgenteIa],
+        weakref.ref[PainelAgenteIa],
+        weakref.ref[GerenciadorAgenteIa],
+    ]:
+        ger, _fake = _criar_ambiente_teste(tmp_path / "ciclo", com_agy_local=True)
+        painel = WidgetPainelAgenteIa(
+            gerenciador=ger,
+            chave_janela="j_ciclo",
+            porta_mcp=27378,
+            carregar_catalogo_automatico=True,
+        )
+        assert not any(t.name == "aresta-catalogo-acp" for t in threading.enumerate())
+        qtbot.waitUntil(lambda: len(painel.agentes_catalogo) == 2, timeout=3000)
+
+        # closeEvent em WidgetPainelAgenteIa encerra e desconecta sinais de forma determinística
+        ref_p = weakref.ref(painel)
+        painel.close()
+        ger.erro_ocorrido.emit("j_ciclo", "prompt", "Erro ignorado pós-close")
+        assert painel.label_banner.text() == ""
+
+        # PainelAgenteIa acoplado em QMainWindow NÃO se desconecta ao ser ocultado via close()
+        janela = QMainWindow()
+        dock_acoplado = PainelAgenteIa(
+            gerenciador=ger,
+            chave_janela="j_dock_acoplado",
+            porta_mcp=27378,
+            carregar_catalogo_automatico=False,
+            parent=janela,
+        )
+        dock_acoplado.close()
+        ger.erro_ocorrido.emit("j_dock_acoplado", "prompt", "Dock acoplado continua conectado")
+        assert (
+            dock_acoplado.widget_conteudo.label_banner.text() == "Dock acoplado continua conectado"
+        )
+        dock_acoplado.encerrar()
+        janela.close()
+
+        # PainelAgenteIa top-level (sem pai) encerra via closeEvent
+        dock_avulso = PainelAgenteIa(
+            gerenciador=ger,
+            chave_janela="j_dock_avulso",
+            porta_mcp=27378,
+            carregar_catalogo_automatico=False,
+        )
+        ref_d = weakref.ref(dock_avulso)
+        dock_avulso.close()
+        ger.erro_ocorrido.emit("j_dock_avulso", "prompt", "Erro ignorado dock avulso")
+        assert dock_avulso.widget_conteudo.label_banner.text() == ""
+
+        ger.encerrar()
+        return ref_p, ref_d, weakref.ref(ger)
+
+    ref_painel, ref_dock, ref_ger = _executar()
+    QApplication.processEvents()
+    assert ref_painel() is None
+    assert ref_dock() is None
+    assert ref_ger() is None

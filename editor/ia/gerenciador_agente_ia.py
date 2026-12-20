@@ -8,14 +8,13 @@ from __future__ import annotations
 import difflib
 import json
 import re
-import threading
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QObject, Qt, QThread, Signal, Slot
 
 from editor.core.historico import GerenciadorHistorico, RastreadorTurnoHistorico
 from editor.core.telemetria import reportar_erro_acp
@@ -248,10 +247,56 @@ class _PedidoSessaoJanela:
     cancelado: bool = False
 
 
-class _EmissorAquecimentoIa(QObject):
-    """Emissor desacoplado de parentesco C++ para entrega segura da resolução de aquecimento."""
+class _ThreadDiffPr(QThread):
+    """Thread Qt dedicada ao cálculo do diff textual do croqui para resumo de PR."""
+
+    diff_pronto = Signal(str)
+
+    def __init__(
+        self,
+        *,
+        caminho_db_atual: Path,
+        caminho_db_base: Path | None,
+        arquivos_modificados: Sequence[str],
+    ) -> None:
+        super().__init__()
+        self.setObjectName("aresta-diff-pr")
+        self._caminho_db_atual = caminho_db_atual
+        self._caminho_db_base = caminho_db_base
+        self._arquivos_modificados = list(arquivos_modificados)
+
+    def run(self) -> None:
+        texto_diff = coletar_diff_textual_croqui(
+            caminho_db_atual=self._caminho_db_atual,
+            caminho_db_base=self._caminho_db_base,
+            arquivos_modificados=self._arquivos_modificados,
+        )
+        self.diff_pronto.emit(texto_diff)
+
+
+class _ThreadAquecimentoIa(QThread):
+    """Thread Qt dedicada à resolução de catálogo e comando de aquecimento ACP."""
 
     comando_resolvido = Signal(object)
+
+    def __init__(
+        self,
+        *,
+        catalogo: GestorCatalogoAcp,
+        preferencias: PreferenciasIa,
+    ) -> None:
+        super().__init__()
+        self.setObjectName("aresta-aquecimento-ia")
+        self._catalogo = catalogo
+        self._preferencias = preferencias
+
+    def run(self) -> None:
+        agentes, _aviso = self._catalogo.carregar_catalogo(forcar_atualizacao=False)
+        try:
+            comando_bg = self._catalogo.resolver_execucao_agente(self._preferencias, agentes)
+        except ErroCatalogoAcp:
+            return
+        self.comando_resolvido.emit(comando_bg)
 
 
 class WorkerGeracaoResumoPr(QObject):
@@ -263,7 +308,6 @@ class WorkerGeracaoResumoPr(QObject):
 
     concluido = Signal(str, str)  # (titulo, descricao)
     erro = Signal(str)
-    _diff_pronto = Signal(str)
 
     def __init__(
         self,
@@ -288,40 +332,30 @@ class WorkerGeracaoResumoPr(QObject):
         self._pasta_isolada: PastaIsoladaSessaoAcp | None = None
         self._pedido_pendente: _PedidoSessaoJanela | None = None
         self._chunks: list[str] = []
-        self._thread_diff: threading.Thread | None = None
-        self._diff_pronto.connect(
-            self._iniciar_sessao_descartavel, Qt.ConnectionType.QueuedConnection
-        )
+        self._thread_diff: _ThreadDiffPr | None = None
 
     def iniciar(self) -> None:
-        """Inicia o cálculo do diff em thread dedicada fora da UI thread."""
+        """Inicia o cálculo do diff em `QThread` dedicada fora da UI thread."""
         if not self._gerenciador.esta_conectado:
             self.erro.emit(
                 "Conecte um agente de IA no painel lateral para gerar título e descrição."
             )
             return
 
-        caminho_atual = self._caminho_db_atual
-        caminho_base = self._caminho_db_base
-        arquivos = list(self._arquivos_modificados)
-        sinal_diff_pronto = self._diff_pronto
         self._gerenciador._workers_resumo_pr.add(self)
-
-        def _calcular_diff() -> None:
-            texto_diff = coletar_diff_textual_croqui(
-                caminho_db_atual=caminho_atual,
-                caminho_db_base=caminho_base,
-                arquivos_modificados=arquivos,
-            )
-            sinal_diff_pronto.emit(texto_diff)
-
-        thread = threading.Thread(target=_calcular_diff, name="aresta-diff-pr", daemon=True)
+        thread = _ThreadDiffPr(
+            caminho_db_atual=self._caminho_db_atual,
+            caminho_db_base=self._caminho_db_base,
+            arquivos_modificados=self._arquivos_modificados,
+        )
+        thread.diff_pronto.connect(
+            self._iniciar_sessao_descartavel, Qt.ConnectionType.QueuedConnection
+        )
         self._thread_diff = thread
         thread.start()
 
+    @Slot(str)
     def _iniciar_sessao_descartavel(self, texto_diff: str) -> None:
-        if self._cancelado:
-            return
         self._pasta_isolada = PastaIsoladaSessaoAcp(id_sessao=f"pr-{uuid.uuid4().hex[:8]}")
         bloco_arquivos = (
             "\n".join(f"- {arq}" for arq in self._arquivos_modificados)
@@ -381,7 +415,9 @@ class WorkerGeracaoResumoPr(QObject):
     def _limpar_recursos(self) -> None:
         self._gerenciador._workers_resumo_pr.discard(self)
         if self._thread_diff is not None:
-            self._thread_diff.join(timeout=2.0)
+            self._thread_diff.blockSignals(True)
+            self._thread_diff.wait(2000)
+            self._thread_diff.diff_pronto.disconnect(self._iniciar_sessao_descartavel)
             self._thread_diff = None
         if self._pedido_pendente is not None:
             self._pedido_pendente.cancelado = True
@@ -445,26 +481,42 @@ class GerenciadorAgenteIa(QObject):
         ] = {}
         self._sessao_handoff: SessaoChatJanela | None = None
         self._ultimo_comando: ComandoAgenteResolvido | None = None
-        self._threads_aquecimento: list[threading.Thread] = []
+        self._threads_aquecimento: list[_ThreadAquecimentoIa] = []
         self._workers_resumo_pr: set[WorkerGeracaoResumoPr] = set()
         self._encerrado: bool = False
-        self._emissor_aquecimento = _EmissorAquecimentoIa()
-        self._emissor_aquecimento.comando_resolvido.connect(
-            self._ao_comando_aquecimento_resolvido, Qt.ConnectionType.QueuedConnection
-        )
 
-        self.cliente.conectado.connect(self._ao_conectado)
-        self.cliente.desconectado.connect(self._ao_desconectado)
-        self.cliente.sessao_criada.connect(self._ao_sessao_criada)
-        self.cliente.texto_recebido.connect(self._ao_texto_recebido)
-        self.cliente.pensamento_recebido.connect(self._ao_pensamento_recebido)
-        self.cliente.ferramenta_atualizada.connect(self._ao_ferramenta_atualizada)
-        self.cliente.confirmacao_requerida.connect(self._ao_confirmacao_requerida)
-        self.cliente.uso_contexto_atualizado.connect(self._ao_uso_contexto)
-        self.cliente.turno_concluido.connect(self._ao_turno_concluido)
-        self.cliente.autenticacao_necessaria.connect(self._ao_autenticacao_necessaria)
-        self.cliente.autenticacao_concluida.connect(self.autenticacao_concluida.emit)
-        self.cliente.erro_ocorrido.connect(self._ao_erro_cliente)
+        self.cliente.conectado.connect(self._ao_conectado, Qt.ConnectionType.QueuedConnection)
+        self.cliente.desconectado.connect(self._ao_desconectado, Qt.ConnectionType.QueuedConnection)
+        self.cliente.sessao_criada.connect(
+            self._ao_sessao_criada, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.texto_recebido.connect(
+            self._ao_texto_recebido, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.pensamento_recebido.connect(
+            self._ao_pensamento_recebido, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.ferramenta_atualizada.connect(
+            self._ao_ferramenta_atualizada, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.confirmacao_requerida.connect(
+            self._ao_confirmacao_requerida, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.uso_contexto_atualizado.connect(
+            self._ao_uso_contexto, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.turno_concluido.connect(
+            self._ao_turno_concluido, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.autenticacao_necessaria.connect(
+            self._ao_autenticacao_necessaria, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.autenticacao_concluida.connect(
+            self._ao_autenticacao_concluida, Qt.ConnectionType.QueuedConnection
+        )
+        self.cliente.erro_ocorrido.connect(
+            self._ao_erro_cliente, Qt.ConnectionType.QueuedConnection
+        )
 
     @property
     def esta_conectado(self) -> bool:
@@ -502,26 +554,15 @@ class GerenciadorAgenteIa(QObject):
             self.conectar_agente(comando, persistir_preferencia=False)
             return True
 
-        emissor = self._emissor_aquecimento
-        catalogo = self.catalogo
-
-        def _resolver_em_background() -> None:
-            agentes, _aviso = catalogo.carregar_catalogo(forcar_atualizacao=False)
-            try:
-                comando_bg = catalogo.resolver_execucao_agente(prefs, agentes)
-            except ErroCatalogoAcp:
-                return
-            emissor.comando_resolvido.emit(comando_bg)
-
-        thread = threading.Thread(
-            target=_resolver_em_background,
-            name="aresta-aquecimento-ia",
-            daemon=True,
+        thread = _ThreadAquecimentoIa(catalogo=self.catalogo, preferencias=prefs)
+        thread.comando_resolvido.connect(
+            self._ao_comando_aquecimento_resolvido, Qt.ConnectionType.QueuedConnection
         )
         self._threads_aquecimento.append(thread)
         thread.start()
         return True
 
+    @Slot(object)
     def _ao_comando_aquecimento_resolvido(self, comando: ComandoAgenteResolvido) -> None:
         self.conectar_agente(comando, persistir_preferencia=False)
 
@@ -805,14 +846,26 @@ class GerenciadorAgenteIa(QObject):
         if self._encerrado:
             return
         self._encerrado = True
-        self._emissor_aquecimento.blockSignals(True)
         for thread in self._threads_aquecimento:
-            thread.join(timeout=2.0)
+            thread.blockSignals(True)
+            thread.wait(2000)
+            thread.comando_resolvido.disconnect(self._ao_comando_aquecimento_resolvido)
         self._threads_aquecimento.clear()
-        self._emissor_aquecimento.disconnect(self)
         for worker in list(self._workers_resumo_pr):
             worker.cancelar()
         self.cliente.blockSignals(True)
+        self.cliente.conectado.disconnect(self._ao_conectado)
+        self.cliente.desconectado.disconnect(self._ao_desconectado)
+        self.cliente.sessao_criada.disconnect(self._ao_sessao_criada)
+        self.cliente.texto_recebido.disconnect(self._ao_texto_recebido)
+        self.cliente.pensamento_recebido.disconnect(self._ao_pensamento_recebido)
+        self.cliente.ferramenta_atualizada.disconnect(self._ao_ferramenta_atualizada)
+        self.cliente.confirmacao_requerida.disconnect(self._ao_confirmacao_requerida)
+        self.cliente.uso_contexto_atualizado.disconnect(self._ao_uso_contexto)
+        self.cliente.turno_concluido.disconnect(self._ao_turno_concluido)
+        self.cliente.autenticacao_necessaria.disconnect(self._ao_autenticacao_necessaria)
+        self.cliente.autenticacao_concluida.disconnect(self._ao_autenticacao_concluida)
+        self.cliente.erro_ocorrido.disconnect(self._ao_erro_cliente)
         for chave in list(self._sessoes_por_janela):
             self.encerrar_sessao_janela(chave)
         if self._sessao_handoff is not None:
@@ -826,12 +879,15 @@ class GerenciadorAgenteIa(QObject):
 
     # -- Slots de tradução ClienteAcp -> sinais roteados por chave_janela --
 
+    @Slot(object)
     def _ao_conectado(self, estado: EstadoConexaoAcp) -> None:
         self.estado_conexao_alterado.emit(True, estado.nome_agente)
 
-    def _ao_desconectado(self) -> None:
+    @Slot(str)
+    def _ao_desconectado(self, _motivo: str = "") -> None:
         self.estado_conexao_alterado.emit(False, "")
 
+    @Slot(str, list)
     def _ao_sessao_criada(self, session_id: str, modelos: list[ModeloDisponivelAcp]) -> None:
         if not self._pedidos_pendentes:
             return
@@ -863,6 +919,7 @@ class GerenciadorAgenteIa(QObject):
         if chave is not None:
             sinal.emit(chave, *args)
 
+    @Slot(str, str)
     def _ao_texto_recebido(self, session_id: str, pedaco: str) -> None:
         consumidor = self._consumidores_descartaveis.get(session_id)
         if consumidor is not None:
@@ -875,15 +932,19 @@ class GerenciadorAgenteIa(QObject):
         elif self._sessao_handoff is not None and self._sessao_handoff.session_id == session_id:
             self._sessao_handoff.buffer_resposta_atual.append(pedaco)
 
+    @Slot(str, str)
     def _ao_pensamento_recebido(self, session_id: str, pedaco: str) -> None:
         self._emitir_para_janela(session_id, self.pensamento_recebido, pedaco)
 
+    @Slot(str, object)
     def _ao_ferramenta_atualizada(self, session_id: str, evento: Any) -> None:
         self._emitir_para_janela(session_id, self.ferramenta_atualizada, evento)
 
+    @Slot(str, object)
     def _ao_confirmacao_requerida(self, session_id: str, pedido: Any) -> None:
         self._emitir_para_janela(session_id, self.confirmacao_requerida, pedido)
 
+    @Slot(str, int, int)
     def _ao_uso_contexto(self, session_id: str, usados: int, limite: int) -> None:
         self._emitir_para_janela(session_id, self.uso_contexto_atualizado, usados, limite)
 
@@ -905,6 +966,7 @@ class GerenciadorAgenteIa(QObject):
         )
         return rastreador
 
+    @Slot(str, str)
     def _ao_turno_concluido(self, session_id: str, razao: str) -> None:
         consumidor = self._consumidores_descartaveis.get(session_id)
         if consumidor is not None:
@@ -919,11 +981,16 @@ class GerenciadorAgenteIa(QObject):
         rastreador = self._finalizar_turno_sessao(sessao, razao)
         self.turno_concluido.emit(chave, razao, rastreador)
 
+    @Slot(list)
     def _ao_autenticacao_necessaria(self, metodos: list[Any]) -> None:
         if self._pedidos_pendentes:
             pedido = self._pedidos_pendentes.pop(0)
             pedido.pasta_isolada.limpar()
         self.autenticacao_necessaria.emit(metodos)
+
+    @Slot()
+    def _ao_autenticacao_concluida(self) -> None:
+        self.autenticacao_concluida.emit()
 
     def _interromper_turno_em_erro(self, sessao: SessaoChatJanela) -> None:
         sessao.em_andamento = False
@@ -931,6 +998,7 @@ class GerenciadorAgenteIa(QObject):
             sessao.rastreador_ativo.encerrar()
             sessao.rastreador_ativo = None
 
+    @Slot(str, str, str)
     def _ao_erro_cliente(self, categoria: str, mensagem: str, session_id: str) -> None:
         if categoria == "sessao" and self._pedidos_pendentes:
             pedido = self._pedidos_pendentes.pop(0)

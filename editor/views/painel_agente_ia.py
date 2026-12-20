@@ -6,13 +6,12 @@
 from __future__ import annotations
 
 import shlex
-import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeyEvent
+from PySide6.QtCore import Qt, QThread, QTimer, Signal, Slot
+from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent, QKeyEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QDockWidget,
@@ -43,6 +42,7 @@ from editor.ia.catalogo_acp import (
     ID_AGENTE_RECOMENDADO,
     ComandoAgenteResolvido,
     ErroCatalogoAcp,
+    GestorCatalogoAcp,
     InfoAgenteAcp,
     preparar_comando_subprocesso,
 )
@@ -241,12 +241,59 @@ class _CardMensagemAssistente(QFrame):
         self._layout.addWidget(widget)
 
 
-class _EmissorBackgroundPainel(QObject):
-    """Ponte de sinais desacoplada da árvore de deleção C++ para workers em background."""
+class _ThreadCarregarCatalogoAcp(QThread):
+    """Thread Qt dedicada à consulta assíncrona do catálogo ACP."""
 
     catalogo_carregado = Signal(list, object)
+
+    def __init__(
+        self,
+        *,
+        gerenciador: GerenciadorAgenteIa,
+        forcar_atualizacao: bool,
+    ) -> None:
+        super().__init__()
+        self.setObjectName("aresta-catalogo-acp")
+        self._gerenciador = gerenciador
+        self._forcar_atualizacao = forcar_atualizacao
+
+    def run(self) -> None:
+        agentes, aviso = self._gerenciador.carregar_catalogo_agentes(
+            forcar_atualizacao=self._forcar_atualizacao
+        )
+        self.catalogo_carregado.emit(agentes, aviso)
+
+
+class _ThreadInstalarAgenteAcp(QThread):
+    """Thread Qt dedicada ao download e verificação SHA-256 de agente ACP."""
+
     instalacao_progresso = Signal(int, int)
     instalacao_concluida = Signal(str, str, list)
+
+    def __init__(
+        self,
+        *,
+        catalogo: GestorCatalogoAcp,
+        agente: InfoAgenteAcp,
+    ) -> None:
+        super().__init__()
+        self.setObjectName("aresta-instalar-acp")
+        self._catalogo = catalogo
+        self._agente = agente
+
+    def _emitir_progresso(self, lidos: int, total: int) -> None:
+        self.instalacao_progresso.emit(lidos, total)
+
+    def run(self) -> None:
+        try:
+            self._catalogo.instalar_agente_binario(
+                self._agente,
+                ao_progresso=self._emitir_progresso,
+            )
+            agentes_atualizados, _aviso = self._catalogo.carregar_catalogo(forcar_atualizacao=False)
+            self.instalacao_concluida.emit(self._agente.id, "", agentes_atualizados)
+        except ErroCatalogoAcp as exc:
+            self.instalacao_concluida.emit(self._agente.id, str(exc), [])
 
 
 class WidgetPainelAgenteIa(QWidget):
@@ -278,10 +325,10 @@ class WidgetPainelAgenteIa(QWidget):
         self.nome_croqui = nome_croqui
         self.historico = historico
         self._ao_solicitar_conexao_mcp = ao_solicitar_conexao_mcp
-        self._selecionador_arquivo = selecionador_arquivo or (
+        self._selecionador_arquivo: Callable[[], str] | None = selecionador_arquivo or (
             lambda: _selecionar_arquivo_anexo_padrao(self)
         )
-        self._confirmador_undo = confirmador_undo_intercalado or (
+        self._confirmador_undo: Callable[[str], bool] | None = confirmador_undo_intercalado or (
             lambda msg: _confirmar_undo_intercalado_padrao(self, msg)
         )
 
@@ -296,8 +343,8 @@ class WidgetPainelAgenteIa(QWidget):
         self._metodos_auth_pendentes: list[MetodoAuthAcp] = []
         self._atualizando_modelos: bool = False
         self._encerrado: bool = False
-        self._threads_bg: list[threading.Thread] = []
-        self._emissor_bg = _EmissorBackgroundPainel()
+        self._threads_catalogo: list[_ThreadCarregarCatalogoAcp] = []
+        self._threads_instalacao: list[_ThreadInstalarAgenteAcp] = []
 
         self.setAcceptDrops(True)
         self._timer_stream = QTimer(self)
@@ -524,15 +571,6 @@ class WidgetPainelAgenteIa(QWidget):
         lay.addLayout(linha_envio)
 
     def _conectar_sinais(self) -> None:
-        self._emissor_bg.catalogo_carregado.connect(
-            self._ao_catalogo_carregado, Qt.ConnectionType.QueuedConnection
-        )
-        self._emissor_bg.instalacao_progresso.connect(
-            self._ao_progresso_instalacao, Qt.ConnectionType.QueuedConnection
-        )
-        self._emissor_bg.instalacao_concluida.connect(
-            self._ao_instalacao_concluida, Qt.ConnectionType.QueuedConnection
-        )
         self.gerenciador.estado_conexao_alterado.connect(self._ao_estado_conexao_alterado)
         self.gerenciador.sessao_pronta.connect(self._ao_sessao_pronta)
         self.gerenciador.texto_recebido.connect(self._ao_texto_recebido)
@@ -548,20 +586,18 @@ class WidgetPainelAgenteIa(QWidget):
     # -- Gestão de catálogo e instalação em background --
 
     def carregar_catalogo_async(self, *, forcar_atualizacao: bool = False) -> None:
-        """Consulta o catálogo ACP fora da thread principal Qt (`< 8 ms`)."""
-        gerenciador = self.gerenciador
-        emissor = self._emissor_bg
-
-        def _carregar() -> None:
-            agentes, aviso = gerenciador.carregar_catalogo_agentes(
-                forcar_atualizacao=forcar_atualizacao
-            )
-            emissor.catalogo_carregado.emit(agentes, aviso)
-
-        thread = threading.Thread(target=_carregar, name="aresta-catalogo-acp", daemon=True)
-        self._threads_bg.append(thread)
+        """Consulta o catálogo ACP em `QThread` fora da thread principal Qt (`< 8 ms`)."""
+        thread = _ThreadCarregarCatalogoAcp(
+            gerenciador=self.gerenciador,
+            forcar_atualizacao=forcar_atualizacao,
+        )
+        thread.catalogo_carregado.connect(
+            self._ao_catalogo_carregado, Qt.ConnectionType.QueuedConnection
+        )
+        self._threads_catalogo.append(thread)
         thread.start()
 
+    @Slot(list, object)
     def _ao_catalogo_carregado(self, agentes: list[InfoAgenteAcp], aviso: str | None) -> None:
         self.agentes_catalogo = list(agentes)
         if aviso:
@@ -652,30 +688,25 @@ class WidgetPainelAgenteIa(QWidget):
         self.barra_instalacao.setValue(0)
         self.barra_instalacao.show()
 
-        catalogo = self.gerenciador.catalogo
-        emissor = self._emissor_bg
-
-        def _baixar() -> None:
-            try:
-                catalogo.instalar_agente_binario(
-                    agente,
-                    ao_progresso=lambda lidos, total: emissor.instalacao_progresso.emit(
-                        lidos, total
-                    ),
-                )
-                agentes_atualizados, _aviso = catalogo.carregar_catalogo(forcar_atualizacao=False)
-                emissor.instalacao_concluida.emit(agente.id, "", agentes_atualizados)
-            except ErroCatalogoAcp as exc:
-                emissor.instalacao_concluida.emit(agente.id, str(exc), [])
-
-        thread = threading.Thread(target=_baixar, name="aresta-instalar-acp", daemon=True)
-        self._threads_bg.append(thread)
+        thread = _ThreadInstalarAgenteAcp(
+            catalogo=self.gerenciador.catalogo,
+            agente=agente,
+        )
+        thread.instalacao_progresso.connect(
+            self._ao_progresso_instalacao, Qt.ConnectionType.QueuedConnection
+        )
+        thread.instalacao_concluida.connect(
+            self._ao_instalacao_concluida, Qt.ConnectionType.QueuedConnection
+        )
+        self._threads_instalacao.append(thread)
         thread.start()
 
+    @Slot(int, int)
     def _ao_progresso_instalacao(self, lidos: int, total: int) -> None:
         pct = int((lidos * 100) / total) if total > 0 else 50
         self.barra_instalacao.setValue(min(100, pct))
 
+    @Slot(str, str, list)
     def _ao_instalacao_concluida(
         self, agente_id: str, erro: str, agentes: list[InfoAgenteAcp]
     ) -> None:
@@ -761,6 +792,7 @@ class WidgetPainelAgenteIa(QWidget):
             return
         self._enviar_texto_direto(texto)
 
+    @Slot(bool, str)
     def _ao_estado_conexao_alterado(self, conectado: bool, nome_agente: str) -> None:
         if conectado:
             self.label_status_agente.setText(nome_agente or "Conectado")
@@ -778,6 +810,7 @@ class WidgetPainelAgenteIa(QWidget):
             self.label_status_agente.setText("Desconectado")
             self.btn_nova_conversa.setEnabled(False)
 
+    @Slot(str, str, list)
     def _ao_sessao_pronta(
         self, chave_janela: str, _session_id: str, modelos: list[ModeloDisponivelAcp]
     ) -> None:
@@ -822,6 +855,7 @@ class WidgetPainelAgenteIa(QWidget):
         self.gerenciador.selecionar_modelo(self.chave_janela, model_id)
 
     def _ao_clicar_anexar(self) -> None:
+        assert self._selecionador_arquivo is not None
         caminho = self._selecionador_arquivo().strip()
         if caminho:
             self._anexar_caminho(Path(caminho))
@@ -872,6 +906,7 @@ class WidgetPainelAgenteIa(QWidget):
         self.barra_uso_contexto.hide()
         self.gerenciador.reiniciar_conversa(self.chave_janela)
 
+    @Slot(str, str)
     def _ao_texto_recebido(self, chave_janela: str, pedaco: str) -> None:
         if chave_janela != self.chave_janela:
             return
@@ -879,6 +914,7 @@ class WidgetPainelAgenteIa(QWidget):
         if not self._timer_stream.isActive():
             self._timer_stream.start()
 
+    @Slot()
     def _descarregar_buffer_stream(self) -> None:
         if not self._buffer_stream or self._card_assistente_atual is None:
             return
@@ -888,10 +924,12 @@ class WidgetPainelAgenteIa(QWidget):
         barra = self.area_mensagens.verticalScrollBar()
         barra.setValue(barra.maximum())
 
+    @Slot(str, str)
     def _ao_pensamento_recebido(self, chave_janela: str, pedaco: str) -> None:
         if chave_janela == self.chave_janela and self._card_assistente_atual is not None:
             self._card_assistente_atual.acrescentar_pensamento(pedaco)
 
+    @Slot(str, object)
     def _ao_ferramenta_atualizada(self, chave_janela: str, evento: EventoFerramentaAcp) -> None:
         if chave_janela != self.chave_janela:
             return
@@ -903,16 +941,20 @@ class WidgetPainelAgenteIa(QWidget):
         else:
             card.atualizar(evento)
 
+    @Slot(str, bool)
+    def _ao_decisao_confirmacao(self, id_pedido: str, aprovado: bool) -> None:
+        self.gerenciador.responder_confirmacao(id_pedido, aprovado=aprovado)
+
+    @Slot(str, object)
     def _ao_confirmacao_requerida(self, chave_janela: str, pedido: PedidoConfirmacaoAcp) -> None:
         if chave_janela != self.chave_janela:
             return
         card = CardConfirmacaoAcp(pedido)
-        card.decidido.connect(
-            lambda pid, ok: self.gerenciador.responder_confirmacao(pid, aprovado=ok)
-        )
+        card.decidido.connect(self._ao_decisao_confirmacao)
         self.cards_confirmacao.append(card)
         self._inserir_widget_mensagem(card)
 
+    @Slot(str, int, int)
     def _ao_uso_contexto(self, chave_janela: str, usados: int, limite: int) -> None:
         if chave_janela != self.chave_janela or limite <= 0:
             return
@@ -924,6 +966,7 @@ class WidgetPainelAgenteIa(QWidget):
         self.label_uso_contexto.show()
         self.barra_uso_contexto.show()
 
+    @Slot(str, str, object)
     def _ao_turno_concluido(
         self, chave_janela: str, razao: str, rastreador: RastreadorTurnoHistorico | None
     ) -> None:
@@ -963,6 +1006,7 @@ class WidgetPainelAgenteIa(QWidget):
         def _executar_undo() -> None:
             res = rastreador.desfazer_turno()
             if res.status == StatusDesfazerTurnoIa.REQUER_CONFIRMACAO_EDICAO_HUMANA:
+                assert self._confirmador_undo is not None
                 if self._confirmador_undo(res.mensagem):
                     res = rastreador.desfazer_turno(forcar_com_intercalacao=True)
                 else:
@@ -979,6 +1023,7 @@ class WidgetPainelAgenteIa(QWidget):
 
     # -- Autenticação, erros, banners e limpeza --
 
+    @Slot(list)
     def _ao_autenticacao_necessaria(self, metodos: list[MetodoAuthAcp]) -> None:
         self._metodos_auth_pendentes = list(metodos)
         self.label_status_agente.setText("Autenticação necessária")
@@ -995,6 +1040,7 @@ class WidgetPainelAgenteIa(QWidget):
         self._ocultar_banner()
         self.gerenciador.autenticar(method_id)
 
+    @Slot()
     def _ao_autenticacao_concluida(self) -> None:
         if self.gerenciador.obter_sessao_janela(self.chave_janela) is None:
             self.gerenciador.iniciar_sessao_janela(
@@ -1005,6 +1051,7 @@ class WidgetPainelAgenteIa(QWidget):
                 historico=self.historico,
             )
 
+    @Slot(str, str, str)
     def _ao_erro_ocorrido(self, chave_janela: str, categoria: str, mensagem: str) -> None:
         if chave_janela and chave_janela != self.chave_janela:
             return
@@ -1087,18 +1134,26 @@ class WidgetPainelAgenteIa(QWidget):
             assert w is not None
             w.deleteLater()
 
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self.encerrar()
+        super().closeEvent(event)
+
     def encerrar(self) -> None:
-        """Desconecta sinais, aguarda threads de catálogo/instalação e para timers antes da destruição."""
+        """Desconecta sinais, aguarda `QThread`s de catálogo/instalação e para timers antes da destruição."""
         if self._encerrado:
             return
         self._encerrado = True
-        self._emissor_bg.blockSignals(True)
-        for thread in self._threads_bg:
-            thread.join(timeout=2.0)
-        self._threads_bg.clear()
-        self._emissor_bg.catalogo_carregado.disconnect(self._ao_catalogo_carregado)
-        self._emissor_bg.instalacao_progresso.disconnect(self._ao_progresso_instalacao)
-        self._emissor_bg.instalacao_concluida.disconnect(self._ao_instalacao_concluida)
+        for thread_cat in self._threads_catalogo:
+            thread_cat.blockSignals(True)
+            thread_cat.wait(2000)
+            thread_cat.catalogo_carregado.disconnect(self._ao_catalogo_carregado)
+        self._threads_catalogo.clear()
+        for thread_inst in self._threads_instalacao:
+            thread_inst.blockSignals(True)
+            thread_inst.wait(2000)
+            thread_inst.instalacao_progresso.disconnect(self._ao_progresso_instalacao)
+            thread_inst.instalacao_concluida.disconnect(self._ao_instalacao_concluida)
+        self._threads_instalacao.clear()
         self.blockSignals(True)
         self._timer_stream.stop()
         self.gerenciador.estado_conexao_alterado.disconnect(self._ao_estado_conexao_alterado)
@@ -1112,6 +1167,16 @@ class WidgetPainelAgenteIa(QWidget):
         self.gerenciador.autenticacao_necessaria.disconnect(self._ao_autenticacao_necessaria)
         self.gerenciador.autenticacao_concluida.disconnect(self._ao_autenticacao_concluida)
         self.gerenciador.erro_ocorrido.disconnect(self._ao_erro_ocorrido)
+        for btn_undo in self.botoes_desfazer_turno:
+            btn_undo.clicked.disconnect()
+        self.botoes_desfazer_turno.clear()
+        self.cards_confirmacao.clear()
+        self._cards_ferramentas.clear()
+        self._card_assistente_atual = None
+        self._acao_banner_atual = None
+        self._selecionador_arquivo = None
+        self._confirmador_undo = None
+        self._ao_solicitar_conexao_mcp = None
 
 
 class PainelAgenteIa(QDockWidget):
@@ -1158,6 +1223,11 @@ class PainelAgenteIa(QDockWidget):
 
     def despachar_prompt_programatico(self, texto: str) -> None:
         self.widget_conteudo.despachar_prompt_programatico(texto)
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if self.parent() is None:
+            self.encerrar()
+        super().closeEvent(event)
 
     def encerrar(self) -> None:
         self.widget_conteudo.encerrar()

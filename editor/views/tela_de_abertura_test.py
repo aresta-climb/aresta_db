@@ -42,6 +42,7 @@ def test_tela_abertura_componentes_iniciais(qtbot):
     assert not abertura.progress_bar.isVisible()
     assert not abertura.auth_container.isVisible()
     assert not abertura.update_container.isVisible()
+    abertura.close()
 
 
 def test_tela_abertura_exibir_barra_progresso(qtbot):
@@ -54,6 +55,7 @@ def test_tela_abertura_exibir_barra_progresso(qtbot):
 
     abertura.exibir_barra_progresso(False)
     assert not abertura.progress_bar.isVisible()
+    abertura.close()
 
 
 def test_tela_abertura_iniciar_fluxo_login_exibe_selecao(qtbot):
@@ -68,6 +70,7 @@ def test_tela_abertura_iniciar_fluxo_login_exibe_selecao(qtbot):
     assert not abertura.container_auth_email.isVisible()
     assert not abertura.container_auth_codigo.isVisible()
     assert not abertura.label_status.isVisible()
+    abertura.close()
 
 
 def test_tela_abertura_transicao_para_formulario_email(qtbot):
@@ -81,6 +84,7 @@ def test_tela_abertura_transicao_para_formulario_email(qtbot):
     assert not abertura.container_auth_selecao.isVisible()
     assert abertura.container_auth_email.isVisible()
     assert abertura.edit_email.text() == ""
+    abertura.close()
 
 
 def test_tela_abertura_solicitar_otp_transicao_para_codigo(qtbot, mock_cliente_auth):
@@ -99,6 +103,7 @@ def test_tela_abertura_solicitar_otp_transicao_para_codigo(qtbot, mock_cliente_a
     assert not abertura.container_auth_email.isVisible()
     assert abertura.container_auth_codigo.isVisible()
     assert "escalador@arestaclimb.com" in abertura.label_info_codigo.text()
+    abertura.close()
 
 
 def test_tela_abertura_validador_apenas_digitos(qtbot):
@@ -115,6 +120,7 @@ def test_tela_abertura_validador_apenas_digitos(qtbot):
 
     assert validator.validate("12345678", 0)[0] == QValidator.State.Acceptable
     assert validator.validate("123abc", 0)[0] == QValidator.State.Invalid
+    abertura.close()
 
 
 def test_tela_abertura_validar_codigo_otp_8_digitos_sucesso(qtbot, mock_cliente_auth):
@@ -138,6 +144,7 @@ def test_tela_abertura_validar_codigo_otp_8_digitos_sucesso(qtbot, mock_cliente_
     assert sessao.nome_completo == "Renato Utsch"
     assert not abertura.auth_container.isVisible()
     assert abertura.label_status.isVisible()
+    abertura.close()
 
 
 def test_tela_abertura_voltar_para_selecao(qtbot):
@@ -152,6 +159,7 @@ def test_tela_abertura_voltar_para_selecao(qtbot):
     qtbot.mouseClick(abertura.btn_voltar_email, Qt.MouseButton.LeftButton)
     assert abertura.container_auth_selecao.isVisible()
     assert not abertura.container_auth_email.isVisible()
+    abertura.close()
 
 
 def test_tela_abertura_feedback_reenviar_codigo(qtbot, mock_cliente_auth):
@@ -177,6 +185,7 @@ def test_tela_abertura_feedback_reenviar_codigo(qtbot, mock_cliente_auth):
     assert "Reenviando..." in abertura.btn_reenviar_codigo.text()
 
     qtbot.waitUntil(lambda: "Reenviar em" in abertura.btn_reenviar_codigo.text(), timeout=2000)
+    abertura.close()
 
 
 def test_tela_abertura_erro_solicitar_otp(qtbot, mock_cliente_auth):
@@ -193,6 +202,7 @@ def test_tela_abertura_erro_solicitar_otp(qtbot, mock_cliente_auth):
         abertura.solicitar_otp()
         qtbot.waitUntil(lambda: mock_erro.called, timeout=2000)
         assert abertura.container_auth_email.isVisible()
+    abertura.close()
 
 
 def test_tela_abertura_botao_fechar(qtbot):
@@ -201,6 +211,7 @@ def test_tela_abertura_botao_fechar(qtbot):
         qtbot.addWidget(abertura)
         qtbot.mouseClick(abertura.btn_close, Qt.MouseButton.LeftButton)
         mock_quit.assert_called_once()
+        abertura.close()
 
 
 def test_tela_abertura_nao_fica_no_topo(qtbot):
@@ -210,6 +221,7 @@ def test_tela_abertura_nao_fica_no_topo(qtbot):
     flags = abertura.windowFlags()
     assert not (flags & Qt.WindowType.WindowStaysOnTopHint)
     assert flags & Qt.WindowType.FramelessWindowHint
+    abertura.close()
 
 
 def test_tela_abertura_logo_oficial(qtbot):
@@ -219,6 +231,7 @@ def test_tela_abertura_logo_oficial(qtbot):
     pixmap = abertura.label_logo.pixmap()
     assert pixmap is not None
     assert not pixmap.isNull()
+    abertura.close()
 
 
 def test_tela_abertura_logo_canal_beta(qtbot, monkeypatch):
@@ -230,6 +243,7 @@ def test_tela_abertura_logo_canal_beta(qtbot, monkeypatch):
     assert pixmap is not None
     assert not pixmap.isNull()
     assert abertura.windowTitle() == "Editor Aresta (Beta)"
+    abertura.close()
 
 
 def test_tela_abertura_exibir_aviso_atualizacao(qtbot):
@@ -258,6 +272,7 @@ def test_tela_abertura_exibir_aviso_atualizacao(qtbot):
 
     abertura.esconder_aviso_atualizacao()
     assert not abertura.update_container.isVisible()
+    abertura.close()
 
 
 def test_tela_abertura_iniciar_login_github_configuracao_url(qtbot):
@@ -311,6 +326,7 @@ def test_tela_abertura_login_github_retorna_erro_trata_e_volta_para_selecao(qtbo
         mock_aviso.assert_called_once()
         assert abertura.container_auth_selecao.isVisible()
         assert not abertura.container_auth_github.isVisible()
+    abertura.close()
 
 
 def test_tela_abertura_drag_and_drop(qtbot):
@@ -352,6 +368,7 @@ def test_tela_abertura_drag_and_drop(qtbot):
     nova_pos = abertura.pos()
     assert nova_pos.x() == pos_inicial.x() + 50
     assert nova_pos.y() == pos_inicial.y() + 50
+    abertura.close()
 
 
 def test_tela_abertura_solicitar_otp_com_cliente_padrao_chama_url_absoluta(
@@ -380,6 +397,7 @@ def test_tela_abertura_solicitar_otp_com_cliente_padrao_chama_url_absoluta(
         assert abertura.container_auth_codigo.isVisible()
         assert len(rsps.calls) == 1
         assert rsps.calls[0].request.url == "https://yzkhiaoqtxvvcyyuwmqg.supabase.co/auth/v1/otp"
+        abertura.close()
 
 
 def test_tela_abertura_define_titulo_e_configura_barra_de_tarefas(qtbot):
@@ -389,6 +407,7 @@ def test_tela_abertura_define_titulo_e_configura_barra_de_tarefas(qtbot):
 
         assert abertura.windowTitle() == "Editor Aresta"
         mock_config.assert_called_once_with(int(abertura.winId()))
+        abertura.close()
 
 
 def test_tela_abertura_estilo_campos_entrada_fundo_claro(qtbot):
@@ -405,6 +424,7 @@ def test_tela_abertura_estilo_campos_entrada_fundo_claro(qtbot):
     assert "background-color" in folha_codigo
     assert "#ffffff" in folha_codigo
     assert "color:" in folha_codigo
+    abertura.close()
 
 
 def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, mock_cliente_auth):
@@ -431,6 +451,7 @@ def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, mock_client
         abertura._atualizar_contador_reenvio()
     assert abertura.btn_reenviar_codigo.isEnabled()
     assert abertura.btn_reenviar_codigo.text() == "Reenviar código"
+    abertura.close()
 
 
 def test_tela_abertura_janela_deslizante_bloqueia_no_sexto_envio(qtbot, mock_cliente_auth):
@@ -456,6 +477,7 @@ def test_tela_abertura_janela_deslizante_bloqueia_no_sexto_envio(qtbot, mock_cli
     assert abertura._segundos_reenvio == 30
     assert not abertura.btn_reenviar_codigo.isEnabled()
     assert abertura.btn_reenviar_codigo.text() == "Reenviar em (30s)"
+    abertura.close()
 
 
 def test_tela_abertura_janela_deslizante_limpeza_expirados(qtbot, mock_cliente_auth):
@@ -481,6 +503,7 @@ def test_tela_abertura_janela_deslizante_limpeza_expirados(qtbot, mock_cliente_a
     # Como são 3 (< 6), cooldown padrão de 3s
     assert abertura._segundos_reenvio == 3
     assert abertura.btn_reenviar_codigo.text() == "Reenviar em (3s)"
+    abertura.close()
 
 
 def test_tela_abertura_banner_cofre_trancado_visivel_quando_cofre_indisponivel(qtbot):
@@ -956,3 +979,57 @@ def test_tela_abertura_cancelar_login_github(qtbot):
     abertura.cancelar_login_github()
     assert not abertura.container_auth_selecao.isHidden()
     abertura.close()
+
+
+def test_tela_abertura_encerrar_desconecta_tarefas_para_timer_e_fecha_oauth(
+    qtbot, mock_cliente_auth
+):
+    """Valida encerramento determinístico de timer, tarefas assíncronas e servidor OAuth via encerrar()/closeEvent."""
+    import threading
+
+    liberador = threading.Event()
+
+    def _otp_lento(_email: str) -> bool:
+        liberador.wait(timeout=2.0)
+        return True
+
+    mock_cliente_auth.solicitar_codigo_otp.side_effect = _otp_lento
+    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    abertura.show()
+    abertura.iniciar_fluxo_login()
+    abertura.mostrar_formulario_email()
+    abertura.edit_email.setText("escalador@arestaclimb.com")
+    abertura.solicitar_otp()
+    abertura._iniciar_temporizador_reenvio()
+    mock_servidor = MagicMock()
+    abertura.servidor_oauth = mock_servidor
+
+    assert abertura._timer_reenvio.isActive()
+    assert len(abertura._tarefas_ativas) == 1
+
+    # Segunda tarefa concorrente mantém a primeira na lista enquanto ainda ativa
+    abertura.solicitar_otp()
+    assert len(abertura._tarefas_ativas) == 2
+
+    liberador.set()
+    abertura.close()
+
+    assert not abertura._timer_reenvio.isActive()
+    assert abertura._tarefas_ativas == []
+    assert abertura.servidor_oauth is None
+    mock_servidor.encerrar.assert_called_once()
+    # Chamada idempotente
+    abertura.encerrar()
+
+    # Cobertura de metadados/usuário não-dict em validação OTP
+    abertura_meta = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    abertura_meta._email_atual = "escalador@arestaclimb.com"
+    with patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dlg_cls:
+        from PySide6.QtWidgets import QDialog
+
+        mock_dlg_cls.return_value.exec.return_value = QDialog.DialogCode.Rejected
+        abertura_meta._ao_sucesso_validar_otp({"access_token": "", "user": "invalido"})
+        abertura_meta._reconciliar_perfil_login(
+            "", {"id": "", "user_metadata": "invalido"}, sugerir_de_oauth=True
+        )
+    abertura_meta.close()

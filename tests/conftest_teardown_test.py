@@ -292,3 +292,34 @@ class TestConftestTeardown(unittest.TestCase):
         self.assertIsNotNone(gerenciador.obter_sessao())
         gerenciador.limpar_sessao()
         self.assertIsNone(gerenciador.obter_sessao())
+
+    def test_limpar_janelas_qt_ativas_encerra_e_destroi_janelas_top_level_fechadas(self) -> None:
+        """Valida que limpar_janelas_qt_ativas aciona encerrar() e remove janelas top-level zumbis."""
+        from PySide6.QtWidgets import QApplication, QWidget
+
+        app = QApplication.instance()
+        if app is None:
+            app = QApplication([])
+
+        encerrado = {"chamado": False}
+
+        class _JanelaComEncerrar(QWidget):
+            def __init__(self) -> None:
+                super().__init__()
+                self._forcar_fechamento = False
+
+            def encerrar(self) -> None:
+                encerrado["chamado"] = True
+
+        janela = _JanelaComEncerrar()
+        janela.show()
+        janela.close()
+        assert isinstance(app, QApplication)
+        assert janela in app.topLevelWidgets()
+
+        conftest.limpar_janelas_qt_ativas()
+        del janela
+        app.processEvents()
+
+        self.assertTrue(encerrado["chamado"])
+        self.assertEqual(app.topLevelWidgets(), [])

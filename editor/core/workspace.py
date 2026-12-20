@@ -11,14 +11,13 @@ from types import TracebackType
 from typing import Protocol
 
 from editor.core.classificador_mensagens import filtrar_mensagens_de_log
+from scripts.deploy_generated import ErroValidacaoCompilacao, atualizar_saude_croquis, deploy
+from scripts.preparar_submissao_lib import ErroValidacaoCroqui
 
 
 def eh_erro_validacao_compilacao_croqui(erro: BaseException) -> bool:
-    """Identifica erros esperados de validação do conteúdo do croqui reportados pelo compilador."""
-    if not isinstance(erro, RuntimeError):
-        return False
-    texto = str(erro).lower()
-    return "erros durante o deploy" in texto or "erro durante a compilação do croqui" in texto
+    """Identifica erros genuínos de validação de conteúdo/schema do croqui pela tipagem."""
+    return isinstance(erro, (ErroValidacaoCroqui, ErroValidacaoCompilacao))
 
 
 def _filtrar_mensagens(saida_str: str) -> list[str]:
@@ -31,7 +30,6 @@ from editor.core.croqui_experimental import GerenciadorCroquiExperimental
 from editor.core.diario import GerenciadorDiario
 from editor.core.instancia_unica import trava_arquivo_operacao
 from editor.core.storage import GerenciadorCaminhos
-from scripts.deploy_generated import atualizar_saude_croquis, deploy
 
 
 @contextlib.contextmanager

@@ -39,10 +39,15 @@ def limpar_janelas_qt_ativas() -> None:
         app = QApplication.instance()
         if isinstance(app, QApplication):
             app.setQuitOnLastWindowClosed(False)
-            for w in app.topLevelWidgets():
+            for w in list(app.topLevelWidgets()):
                 if hasattr(w, "_forcar_fechamento"):
                     setattr(w, "_forcar_fechamento", True)
+                if hasattr(w, "encerrar"):
+                    w.encerrar()
             app.closeAllWindows()
+            for w in list(app.topLevelWidgets()):
+                if w.parent() is None:
+                    w.deleteLater()
             QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
             app.processEvents()
             if type(app) is QApplication:

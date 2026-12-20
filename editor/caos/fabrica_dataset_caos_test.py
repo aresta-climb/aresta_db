@@ -11,6 +11,8 @@ from editor.caos.fabrica_dataset_caos import (
     FabricaDatasetCaos,
     gerar_texto_fuzz,
 )
+from editor.core.croqui_experimental import GerenciadorCroquiExperimental
+from editor.core.storage import GerenciadorCaminhos
 from editor.core.sync import GerenciadorSincronizacao
 from editor.core.workspace import ExperimentalWorkspace
 
@@ -18,6 +20,9 @@ from editor.core.workspace import ExperimentalWorkspace
 def test_criar_croqui_normal_e_toxico_carregam_no_workspace_e_compilam(
     tmp_path: Path,
 ) -> None:
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "appdata")
+    gerenciador = GerenciadorCroquiExperimental(storage)
+
     for variante in ("normal", "toxico"):
         pasta_exp = tmp_path / f"exp_{variante}"
         pasta_db = pasta_exp / "database"
@@ -29,10 +34,15 @@ def test_criar_croqui_normal_e_toxico_carregam_no_workspace_e_compilam(
         assert proto.id != ""
         assert (pasta_db / "croqui.yaml").is_file()
         assert (pasta_db / "curadoria_betas.yaml").is_file()
-        assert any((pasta_db / "imagens").glob("*.png"))
+        assert any((pasta_db / "imagens").glob("*.webp"))
+        assert not list((pasta_db / "imagens").glob("*.png"))
 
         ws = ExperimentalWorkspace(pasta_exp)
         assert ws.obter_id_croqui_atual() == proto.id
+
+        # Deve compilar sem erros de validação (ex.: PNG proibido)
+        gerenciador.compilar_croqui(pasta_exp)
+        assert (pasta_exp / "compilado" / "compilado.binarypb").is_file()
 
 
 def test_inicializar_ambiente_instalacao_caos_cria_git_upstream_clonavel(

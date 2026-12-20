@@ -576,3 +576,26 @@ def test_cliente_acp_negocia_tres_vias_system_prompt_cache_tool_call_sem_mcp_e_q
             os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
         else:
             os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+
+
+def test_cliente_acp_usa_qthread_e_libera_sem_ciclos_apos_encerrar(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Garante uso exclusivo de QThread (sem threading.Thread) e coleta imediata sem ciclos após encerrar()."""
+    import threading
+    import weakref
+
+    def _executar() -> weakref.ref[ClienteAcp]:
+        fake = ServidorAcpFake()
+        cli = ClienteAcp(fabrica_conexao=fake.fabrica_conexao)
+        ref = weakref.ref(cli)
+        try:
+            cli.iniciar_conexao(_comando_fake())
+            qtbot.waitUntil(lambda: cli.esta_conectado, timeout=3000)
+            assert not any(t.name == "aresta-cliente-acp" for t in threading.enumerate())
+        finally:
+            cli.encerrar()
+        return ref
+
+    ref_cli = _executar()
+    assert ref_cli() is None
