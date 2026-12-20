@@ -41,7 +41,9 @@ from geoespacial.transporte_http_streaming import (
 RAIO_TERRA_METROS = 6371000.0
 RAIO_ANEL_3_KM = RAIO_ANEL_3_KM_PADRAO
 DISTANCIA_MAXIMA_ESTRADA_METROS = 200_000.0
-VERSAO_ATUAL_MALHA_ESTRADA = 3
+VERSAO_ATUAL_MALHA_ESTRADA = 4
+ACELERACAO_LATERAL_CURVA_MS2 = 0.60
+MEIA_JANELA_CURVATURA_METROS = 120.0
 
 USER_AGENT_OVERPASS = USER_AGENT_GEOESPACIAL
 ACCEPT_ENCODING_OVERPASS = ACCEPT_ENCODING_PADRAO
@@ -66,27 +68,25 @@ RANK_POR_HIGHWAY: dict[str, int] = {
 }
 
 VELOCIDADE_PAVIMENTADA_POR_HIGHWAY: dict[str, float] = {
-    "motorway": 82.0,
-    "motorway_link": 45.0,
-    "trunk": 68.0,
-    "trunk_link": 40.0,
-    "primary": 58.0,
-    "primary_link": 38.0,
-    "secondary": 46.0,
-    "secondary_link": 34.0,
-    "tertiary": 36.0,
-    "tertiary_link": 28.0,
-    "unclassified": 30.0,
-    "residential": 20.0,
+    "motorway": 90.0,
+    "motorway_link": 50.0,
+    "trunk": 78.0,
+    "trunk_link": 45.0,
+    "primary": 68.0,
+    "primary_link": 42.0,
+    "secondary": 55.0,
+    "secondary_link": 38.0,
+    "tertiary": 42.0,
+    "tertiary_link": 32.0,
+    "unclassified": 35.0,
+    "residential": 22.0,
     "living_street": 16.0,
-    "road": 20.0,
+    "road": 22.0,
     "service": 18.0,
     "track": 15.0,
 }
 
 LIMITE_PLACA_URBANA_POR_HIGHWAY: dict[str, float] = {
-    "motorway": 60.0,
-    "motorway_link": 45.0,
     "trunk": 60.0,
     "trunk_link": 40.0,
     "primary": 55.0,
@@ -97,7 +97,7 @@ LIMITE_PLACA_URBANA_POR_HIGHWAY: dict[str, float] = {
     "tertiary_link": 32.0,
     "unclassified": 35.0,
     "residential": 32.0,
-    "living_street": 25.0,
+    "living_street": 24.0,
     "road": 32.0,
     "service": 28.0,
 }
@@ -138,6 +138,18 @@ VALORES_LIT_URBANO: frozenset[str] = frozenset({"yes", "true", "24/7", "automati
 HIGHWAYS_SEMPRE_URBANAS: frozenset[str] = frozenset(
     {"residential", "living_street", "service", "road"}
 )
+HIGHWAYS_EXPRESSAS_NAO_URBANAS: frozenset[str] = frozenset({"motorway", "motorway_link"})
+PREFIXOS_VIA_URBANA: tuple[str, ...] = (
+    "avenida ",
+    "av. ",
+    "av ",
+    "rua ",
+    "r. ",
+    "alameda ",
+    "praça ",
+    "praca ",
+    "travessa ",
+)
 JUNCOES_ROTATORIA: frozenset[str] = frozenset({"roundabout", "circular"})
 
 VIAS_PRINCIPAIS_NAO_PAVIMENTADAS: frozenset[str] = frozenset(
@@ -152,12 +164,40 @@ VIAS_PRINCIPAIS_NAO_PAVIMENTADAS: frozenset[str] = frozenset(
 )
 
 
+def _extrair_maxspeed_kmh(tags: dict[str, Any]) -> float | None:
+    """Extrai o valor numérico inicial de `maxspeed` (em km/h) quando presente nas tags OSM."""
+    maxspeed_bruto = str(tags.get("maxspeed", "")).strip()
+    correspondencia = re.match(r"^(\d+(?:\.\d+)?)", maxspeed_bruto)
+    return float(correspondencia.group(1)) if correspondencia else None
+
+
+def eh_via_urbana(tags: dict[str, Any]) -> bool:
+    """
+    Identifica se um segmento OSM (`way`) se comporta como via urbana semaforizada/de bairro,
+    preservando autoestradas (`motorway`/`motorway_link`) e rodovias rurais com `maxspeed <= 60`
+    sem iluminação urbana nem nomenclatura de logradouro sem `ref`.
+    """
+    highway = str(tags.get("highway", "")).strip()
+    if highway in HIGHWAYS_EXPRESSAS_NAO_URBANAS:
+        return False
+    if highway in HIGHWAYS_SEMPRE_URBANAS:
+        return True
+    maxspeed_num = _extrair_maxspeed_kmh(tags)
+    if maxspeed_num is not None and maxspeed_num > 70.0:
+        return False
+    if str(tags.get("lit", "")).strip().lower() in VALORES_LIT_URBANO:
+        return True
+    ref_via = str(tags.get("ref", "")).strip()
+    nome_via = str(tags.get("name", "")).strip().lower()
+    return not ref_via and nome_via.startswith(PREFIXOS_VIA_URBANA)
+
+
 def calcular_velocidade_sem_transito_kmh(tags: dict[str, Any]) -> float:
     """
     Estima a velocidade média efetiva em fluxo normal (em km/h) de um segmento OSM (`way`)
-    combinando `highway`, `surface`, `tracktype`, `lit`, `junction` e `maxspeed` para
-    distinguir rodovias intermunicipais, vias urbanas iluminadas/semaforizadas, rotatórias
-    e estradas rurais ou de terra.
+    combinando `highway`, `surface`, `tracktype`, `lit`, `ref`, `name`, `junction` e `maxspeed`
+    para distinguir autoestradas, rodovias intermunicipais, vias urbanas semaforizadas,
+    rotatórias e estradas rurais ou de terra.
     """
     highway = str(tags.get("highway", "")).strip()
     if highway == "track":
@@ -174,32 +214,90 @@ def calcular_velocidade_sem_transito_kmh(tags: dict[str, Any]) -> float:
     if highway == "unclassified" and surface not in SUPERFICIES_PAVIMENTADAS and not eh_iluminada:
         return 22.0
 
-    maxspeed_bruto = str(tags.get("maxspeed", "")).strip()
-    correspondencia = re.match(r"^(\d+(?:\.\d+)?)", maxspeed_bruto)
-    maxspeed_num = float(correspondencia.group(1)) if correspondencia else None
+    maxspeed_num = _extrair_maxspeed_kmh(tags)
+    teto_classe = VELOCIDADE_PAVIMENTADA_POR_HIGHWAY.get(highway, 35.0)
 
-    eh_urbana = (
-        eh_iluminada
-        or highway in HIGHWAYS_SEMPRE_URBANAS
-        or (maxspeed_num is not None and maxspeed_num <= 60.0)
-    )
-    teto_classe = VELOCIDADE_PAVIMENTADA_POR_HIGHWAY.get(highway, 30.0)
-
-    if eh_urbana:
+    if eh_via_urbana(tags):
         limite_placa = (
             min(60.0, maxspeed_num)
             if maxspeed_num is not None
             else LIMITE_PLACA_URBANA_POR_HIGHWAY.get(highway, 40.0)
         )
-        vel = max(15.0, min(teto_classe, round(limite_placa * 0.62, 1)))
+        vel = max(15.0, min(teto_classe, round(limite_placa * 0.58, 1)))
     elif maxspeed_num is not None:
-        vel = max(15.0, min(teto_classe, round(maxspeed_num * 0.74, 1)))
+        vel = max(15.0, min(95.0, round(maxspeed_num * 0.92, 1)))
     else:
         vel = teto_classe
 
     if eh_rotatoria:
         vel = min(vel, 25.0)
     return vel
+
+
+def _calcular_angulo_deflexao_rad(
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+) -> float:
+    """Calcula o ângulo de deflexão (em radianos, 0 a pi) no vértice interno `p1`."""
+    cos_lat = math.cos(math.radians(p1[0]))
+    ax = (p1[1] - p0[1]) * cos_lat
+    ay = p1[0] - p0[0]
+    bx = (p2[1] - p1[1]) * cos_lat
+    by = p2[0] - p1[0]
+    denom = math.hypot(ax, ay) * math.hypot(bx, by)
+    if denom == 0.0:
+        return 0.0
+    cos_angulo = max(-1.0, min(1.0, (ax * bx + ay * by) / denom))
+    return math.acos(cos_angulo)
+
+
+def _calcular_raios_curvatura_segmentos(
+    coords_way: list[tuple[float, float]],
+    dists_segmentos: list[float],
+) -> list[float]:
+    """
+    Estima o raio de curvatura local (em metros) de cada segmento de um `way` usando
+    uma janela deslizante de `±MEIA_JANELA_CURVATURA_METROS` sobre as somas prefixadas
+    de distância e ângulo de deflexão (`R = delta_s / delta_theta`).
+    """
+    n_segs = len(dists_segmentos)
+    if n_segs < 2:
+        return [math.inf] * n_segs
+
+    n_nos = len(coords_way)
+    pos_vertice = [0.0] * n_nos
+    for i, dist in enumerate(dists_segmentos):
+        pos_vertice[i + 1] = pos_vertice[i] + dist
+
+    pref_ang = [0.0] * (n_nos + 1)
+    for k in range(1, n_nos - 1):
+        deflexao = _calcular_angulo_deflexao_rad(
+            coords_way[k - 1], coords_way[k], coords_way[k + 1]
+        )
+        pref_ang[k + 1] = pref_ang[k] + deflexao
+    pref_ang[n_nos] = pref_ang[n_nos - 1]
+
+    comprimento_total = pos_vertice[-1]
+    raios: list[float] = []
+    esq = 0
+    dir_idx = 0
+
+    for i in range(n_segs):
+        centro = 0.5 * (pos_vertice[i] + pos_vertice[i + 1])
+        inicio_m = centro - MEIA_JANELA_CURVATURA_METROS
+        fim_m = centro + MEIA_JANELA_CURVATURA_METROS
+        while esq < n_nos and pos_vertice[esq] < inicio_m:
+            esq += 1
+        while dir_idx < n_nos and pos_vertice[dir_idx] < fim_m:
+            dir_idx += 1
+        angulo_total = pref_ang[dir_idx] - pref_ang[esq] if dir_idx > esq else 0.0
+        if angulo_total <= 1e-4:
+            raios.append(math.inf)
+        else:
+            arco_m = min(comprimento_total, fim_m) - max(0.0, inicio_m)
+            raios.append(arco_m / angulo_total)
+    return raios
 
 
 def calcular_distancia_haversine_metros(
@@ -306,6 +404,7 @@ def _extrair_grafo_maior_componente(
 
     adjacencia: dict[int, dict[int, tuple[float, float]]] = {}
     melhor_rank: dict[int, int] = {}
+    nos_urbanos: set[int] = set()
 
     for elem in elementos:
         if elem.get("type") != "way":
@@ -321,30 +420,46 @@ def _extrair_grafo_maior_componente(
             continue
 
         vel_kmh = calcular_velocidade_sem_transito_kmh(tags)
-        vel_ms = vel_kmh / 3.6
+        if eh_via_urbana(tags):
+            nos_urbanos.update(nos_way)
 
         for nid in nos_way:
             rank_ant = melhor_rank.get(nid)
             if rank_ant is None or rank < rank_ant:
                 melhor_rank[nid] = rank
 
+        coords_way = [coordenadas[nid] for nid in nos_way]
+        dists_way = [
+            calcular_distancia_haversine_metros(
+                coords_way[i][0],
+                coords_way[i][1],
+                coords_way[i + 1][0],
+                coords_way[i + 1][1],
+            )
+            for i in range(len(nos_way) - 1)
+        ]
+        raios_way = _calcular_raios_curvatura_segmentos(coords_way, dists_way)
+
         for i in range(len(nos_way) - 1):
             u = nos_way[i]
             v = nos_way[i + 1]
-            lat_u, lon_u = coordenadas[u]
-            lat_v, lon_v = coordenadas[v]
-            dist = calcular_distancia_haversine_metros(lat_u, lon_u, lat_v, lon_v)
-            tempo_seg = dist / vel_ms
+            dist = dists_way[i]
+            raio_curva = raios_way[i]
+            vel_seg_kmh = vel_kmh
+            if math.isfinite(raio_curva):
+                vel_curva_kmh = math.sqrt(ACELERACAO_LATERAL_CURVA_MS2 * raio_curva) * 3.6
+                vel_seg_kmh = max(15.0, min(vel_kmh, vel_curva_kmh))
+            tempo_seg = dist / (vel_seg_kmh / 3.6)
             for orig, dest in ((u, v), (v, u)):
                 anterior = adjacencia.setdefault(orig, {}).get(dest)
                 if anterior is None or tempo_seg < anterior[0]:
                     adjacencia[orig][dest] = (tempo_seg, dist)
 
-    # Penalidade simétrica de cruzamento em nós com 3+ conexões (atrito de esquinas/semáforos/trevos)
+    # Penalidade simétrica de cruzamento apenas em nós urbanos com 3+ conexões (semáforos/esquinas)
     atraso_meia_intersecao: dict[int, float] = {
-        nid: (2.0 if melhor_rank[nid] >= 2 else 1.0)
+        nid: 2.0
         for nid, vizinhos in adjacencia.items()
-        if len(vizinhos) >= 3
+        if nid in nos_urbanos and len(vizinhos) >= 3
     }
     if atraso_meia_intersecao:
         for u, vizinhos_u in adjacencia.items():

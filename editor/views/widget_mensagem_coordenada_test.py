@@ -494,13 +494,13 @@ class TestWidgetMensagemCoordenada:
         undo_stack.redo()
         assert len(croqui.malha_estrada.conteudo.nos) == 2
         assert "✅" in widget.rotulo_status_malha.text()
-        assert "v3" in widget.rotulo_status_malha.text()
+        assert "v4" in widget.rotulo_status_malha.text()
 
-        # Se a malha estiver sincronizada e com tempo em minutos, mas em versão antiga (< 3), avisa para atualizar!
+        # Se a malha estiver sincronizada e com tempo em minutos, mas em versão antiga (< 4), avisa para atualizar!
         croqui.malha_estrada.conteudo.versao = 2
         widget._atualizar_status_malha_croqui()
         assert "⚠️" in widget.rotulo_status_malha.text()
-        assert "desatualizado (v2 → v3)" in widget.rotulo_status_malha.text()
+        assert "desatualizado (v2 → v4)" in widget.rotulo_status_malha.text()
 
         # Se a malha existente não tiver duracao_minutos (> 0) para nós com distancia_metros > 0, reclama!
         for no_malha in croqui.malha_estrada.conteudo.nos:
