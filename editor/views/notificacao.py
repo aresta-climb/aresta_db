@@ -3,6 +3,7 @@
 
 
 from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, Qt, QTimer
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QGraphicsOpacityEffect, QHBoxLayout, QLabel, QWidget
 
 from .estilo import Icones
@@ -74,13 +75,20 @@ class NotificacaoToast(QWidget):
 
     def fechar_com_animacao(self) -> None:
         """Inicia a animação de fade-out e fecha o widget."""
-        self.animacao = QPropertyAnimation(self.efeito_opacidade, b"opacity")
+        self.animacao = QPropertyAnimation(self.efeito_opacidade, b"opacity", self)
         self.animacao.setDuration(400)
         self.animacao.setStartValue(1.0)
         self.animacao.setEndValue(0.0)
         self.animacao.setEasingCurve(QEasingCurve.Type.OutCubic)
         self.animacao.finished.connect(self.close)
         self.animacao.start()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        """Interrompe timer e animação ativos antes do descarte C++ (WA_DeleteOnClose)."""
+        self.timer.stop()
+        if self.animacao is not None:
+            self.animacao.stop()
+        super().closeEvent(event)
 
     def posicionar_no_canto(self, widget_pai: QWidget | None) -> None:
         """Posiciona o toast no canto inferior direito do widget pai (coordenadas globais)."""

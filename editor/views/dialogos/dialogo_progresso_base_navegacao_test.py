@@ -121,3 +121,31 @@ def test_falha_rede_e_cancelamento_cooperativo_no_dialogo_progresso(qtbot: Any) 
     assert codigo_canc == QDialog.DialogCode.Rejected
     assert dlg_canc.foi_cancelado is True
     assert dlg_canc.resultado is None
+
+
+def test_dialogo_progresso_base_registra_slots_nativos_para_descarte_seguro(qtbot: Any) -> None:
+    """
+    Garante que os receptores de sinais do worker em DialogoProgressoBaseNavegacao usam
+    QueuedConnection e @Slot nativos, permitindo cancelamento seguro de eventos em fila
+    se o diálogo for destruído antes do processamento do event loop.
+    """
+    import shiboken6
+    from PySide6.QtWidgets import QApplication
+
+    dlg = DialogoProgressoBaseNavegacao(
+        pontos_referencia_e7=[(-200800000, -443200000)],
+        cliente_overpass=ClienteOverpassFake(),
+        cliente_terrarium=ClienteTerrariumFake(),
+    )
+    meta = dlg.metaObject()
+    assert meta.indexOfSlot("_registrar_progresso(QString,int)") >= 0
+    assert meta.indexOfSlot("_ao_concluir_sucesso(PyObject)") >= 0
+    assert meta.indexOfSlot("_ao_concluir_cancelado()") >= 0
+    assert meta.indexOfSlot("_ao_concluir_erro(QString)") >= 0
+
+    texto_inicial = dlg.rotulo_etapa.text()
+    dlg._emissor.progresso.emit("Mensagem em fila", 50)
+    # Com QueuedConnection, a atualização não ocorre sincronamente durante emit()
+    assert dlg.rotulo_etapa.text() == texto_inicial
+    shiboken6.delete(dlg)
+    QApplication.processEvents()

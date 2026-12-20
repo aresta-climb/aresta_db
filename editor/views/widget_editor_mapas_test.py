@@ -7315,3 +7315,53 @@ def test_cor_individual_no_heranca_linha_sem_fallback_e_padroes_crux_circulo(qtb
     undo_stack.undo()
     assert mapa.pontos_de_interesse[0].linha.conteudo.nos[2].cor == "#00E676"
     assert widget.itens_poi[0].alcas[2].obter_cor_efetiva() == QColor("#00E676")
+
+
+def test_cena_desenho_vincula_parent_ao_widget_editor_e_descarta_cena_anterior(
+    qtbot, tmp_path
+) -> None:
+    """
+    Garante que CenaDesenho recebe WidgetEditorMapas como parent QObject (evitando
+    cenas órfãs em ciclo de GC) e que trocar de mapa descarta a cena anterior.
+    """
+    import shiboken6
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtGui import QUndoStack
+
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
+
+    croqui = croqui_pb2.Croqui(nome="Teste Cena")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor 1"
+    m1 = setor.mapas.add(caminho_imagem_mapa="m1.webp", largura_mapa=400)
+    m2 = setor.mapas.add(caminho_imagem_mapa="m2.webp", largura_mapa=400)
+    (tmp_path / "m1.webp").write_bytes(b"\x00")
+    (tmp_path / "m2.webp").write_bytes(b"\x00")
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    stack = QUndoStack()
+    ctrl = MapasController(model, stack)
+    ctrl.set_caminho_db(tmp_path)
+
+    widget = WidgetEditorMapas(croqui_model=model, mapas_controller=ctrl)
+    qtbot.addWidget(widget)
+
+    widget.set_mapa_atual(m1, grupo_idx=0, mapa_idx=0, tipo="setor")
+    cena1 = widget.dados_atuais["cena"]
+    assert cena1.parent() is widget
+
+    widget.set_mapa_atual(m2, grupo_idx=0, mapa_idx=1, tipo="setor")
+    cena2 = widget.dados_atuais["cena"]
+    assert cena2 is not cena1
+    assert cena2.parent() is widget
+
+    QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
+    QApplication.processEvents()
+    assert not shiboken6.isValid(cena1)
+
+    widget_direto = WidgetEditorMapas(croqui_model=model, mapas_controller=ctrl)
+    qtbot.addWidget(widget_direto)
+    widget_direto.carregar_mapa(m1)
+    assert widget_direto.dados_atuais["cena"].parent() is widget_direto

@@ -483,6 +483,7 @@ class GerenciadorAgenteIa(QObject):
         self._ultimo_comando: ComandoAgenteResolvido | None = None
         self._threads_aquecimento: list[_ThreadAquecimentoIa] = []
         self._workers_resumo_pr: set[WorkerGeracaoResumoPr] = set()
+        self._conectado: bool = False
         self._encerrado: bool = False
 
         self.cliente.conectado.connect(self._ao_conectado, Qt.ConnectionType.QueuedConnection)
@@ -520,7 +521,7 @@ class GerenciadorAgenteIa(QObject):
 
     @property
     def esta_conectado(self) -> bool:
-        return self.cliente.esta_conectado
+        return self._conectado and self.cliente.esta_conectado
 
     @property
     def nome_agente_ativo(self) -> str:
@@ -846,6 +847,7 @@ class GerenciadorAgenteIa(QObject):
         if self._encerrado:
             return
         self._encerrado = True
+        self._conectado = False
         for thread in self._threads_aquecimento:
             thread.blockSignals(True)
             thread.wait(2000)
@@ -881,10 +883,12 @@ class GerenciadorAgenteIa(QObject):
 
     @Slot(object)
     def _ao_conectado(self, estado: EstadoConexaoAcp) -> None:
+        self._conectado = True
         self.estado_conexao_alterado.emit(True, estado.nome_agente)
 
     @Slot(str)
     def _ao_desconectado(self, _motivo: str = "") -> None:
+        self._conectado = False
         self.estado_conexao_alterado.emit(False, "")
 
     @Slot(str, list)

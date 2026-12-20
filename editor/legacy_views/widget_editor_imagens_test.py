@@ -466,3 +466,47 @@ def test_botoes_transformacao_atualizam_cena_e_visualizador(qtbot, tmp_path):
     undo_stack.undo()
     assert widget.viewer.scene().sceneRect().width() == 200.0
     assert widget.viewer.scene().sceneRect().height() == 100.0
+
+
+def test_widget_editor_imagens_vincula_parent_da_cena_e_descarta_cena_anterior(
+    qtbot, tmp_path
+) -> None:
+    """
+    Garante que QGraphicsScene criada por WidgetEditorImagens é filha do widget e que
+    atualizações/limpezas da cena descartam a instância anterior em vez de vazar órfãs.
+    """
+    import shiboken6
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtGui import QUndoStack
+    from PySide6.QtWidgets import QApplication
+
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.models.croqui_model import CroquiModel
+
+    pasta_img = tmp_path / "imagens"
+    pasta_img.mkdir()
+    Image.new("RGBA", (80, 60), color=(0, 128, 255, 255)).save(pasta_img / "a.webp", format="WEBP")
+
+    croqui = croqui_pb2.Croqui()
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    controller = CroquiController(model, stack)
+
+    widget = WidgetEditorImagens(
+        imagens_path=str(pasta_img), croqui_model=model, croqui_controller=controller
+    )
+    qtbot.addWidget(widget)
+    widget.select_image_by_name("a.webp")
+
+    cena_inicial = widget.scene
+    assert cena_inicial.parent() is widget
+
+    widget._limpar_visualizador()
+    cena_vazia = widget.scene
+    assert cena_vazia is not cena_inicial
+    assert cena_vazia.parent() is widget
+
+    QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
+    QApplication.processEvents()
+    assert not shiboken6.isValid(cena_inicial)

@@ -858,3 +858,55 @@ def test_gerenciador_agente_ia_usa_qthread_e_libera_sem_ciclos_apos_encerrar(
     QApplication.processEvents()
     assert ref_ger() is None
     assert ref_cli() is None
+
+
+def test_gerenciador_esta_conectado_sincronizado_com_sinal_em_queued_connection(
+    tmp_path: Path,
+) -> None:
+    """
+    Garante que `gerenciador.esta_conectado` só retorna True depois que `_ao_conectado`
+    executa na UI thread e emite `estado_conexao_alterado`, evitando corrida em testes e UI.
+    """
+    import time
+
+    from PySide6.QtWidgets import QApplication
+
+    catalogo = GestorCatalogoAcp(
+        diretorio_base=tmp_path / "appdata_sync",
+        cliente_http=RegistroAcpFake(),
+        ambiente=AmbienteSistemaAcpFake(sistema="win32", arquitetura="amd64"),
+    )
+    repo_pref = RepositorioPreferenciasIa(diretorio_base=tmp_path / "appdata_sync")
+    fake = ServidorAcpFake()
+    ger = GerenciadorAgenteIa(
+        catalogo=catalogo,
+        repositorio_preferencias=repo_pref,
+        fabrica_conexao=fake.fabrica_conexao,
+    )
+    eventos: list[tuple[bool, str]] = []
+    ger.estado_conexao_alterado.connect(lambda ok, nome: eventos.append((ok, nome)))
+    try:
+        ger.conectar_agente(
+            ComandoAgenteResolvido(
+                agente_id="antigravity-acp",
+                nome_exibicao="Agente Sync",
+                comando="agy",
+                args=["acp"],
+            )
+        )
+        # Aguarda a thread de fundo concluir o handshake SEM drenar o event loop da UI
+        prazo = time.monotonic() + 3.0
+        while not ger.cliente.esta_conectado and time.monotonic() < prazo:
+            time.sleep(0.005)
+        assert ger.cliente.esta_conectado is True
+        # Antes da entrega em fila na UI thread, estado_conexao_alterado ainda não foi emitido
+        assert eventos == []
+        assert ger.esta_conectado is False
+
+        QApplication.processEvents()
+        assert ger.esta_conectado is True
+        assert len(eventos) == 1
+        assert eventos[0][0] is True
+    finally:
+        ger.encerrar()
+        assert ger.esta_conectado is False
