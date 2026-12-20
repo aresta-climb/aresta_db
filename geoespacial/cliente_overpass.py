@@ -25,6 +25,8 @@ ESPELHOS_OVERPASS_PADRAO: tuple[str, ...] = (
 )
 
 RAIO_ANEL_3_KM_PADRAO = 150.0
+RAIO_ANEL_4_KM_PADRAO = 250.0
+TIMEOUT_OVERPASS_PADRAO_SEGUNDOS = 90
 
 
 def calcular_bbox_graus_por_raio(latitude: float, longitude: float, raio_km: float) -> str:
@@ -41,31 +43,37 @@ def calcular_bbox_graus_por_raio(latitude: float, longitude: float, raio_km: flo
 
 def construir_query_overpass_malha_viaria(latitude: float, longitude: float) -> str:
     """
-    Constrói a query Overpass QL particionada em 3 Bounding Boxes disjuntas
-    (4 km local, 60 km tertiary e 150 km motorway..secondary) com `out geom qt;`.
+    Constrói a query Overpass QL particionada em 4 Bounding Boxes disjuntas
+    (4 km local, 60 km tertiary, 150 km secondary e 250 km motorway..primary) com `out geom qt;`.
     """
     bbox_4km = calcular_bbox_graus_por_raio(latitude, longitude, 4.0)
     bbox_60km = calcular_bbox_graus_por_raio(latitude, longitude, 60.0)
     bbox_150km = calcular_bbox_graus_por_raio(latitude, longitude, RAIO_ANEL_3_KM_PADRAO)
+    bbox_250km = calcular_bbox_graus_por_raio(latitude, longitude, RAIO_ANEL_4_KM_PADRAO)
     vias_locais = "residential|living_street|road|track|service|unclassified"
     tipos_60km = ("tertiary", "tertiary_link")
-    tipos_150km = (
+    tipos_150km = ("secondary", "secondary_link")
+    tipos_250km = (
         "motorway",
         "motorway_link",
         "trunk",
         "trunk_link",
         "primary",
         "primary_link",
-        "secondary",
-        "secondary_link",
     )
     clausulas = [f'  way["highway"~"^({vias_locais})$"]({bbox_4km});']
     for tipo in tipos_60km:
         clausulas.append(f'  way["highway"="{tipo}"]({bbox_60km});')
     for tipo in tipos_150km:
         clausulas.append(f'  way["highway"="{tipo}"]({bbox_150km});')
+    for tipo in tipos_250km:
+        clausulas.append(f'  way["highway"="{tipo}"]({bbox_250km});')
     corpo_clausulas = "\n".join(clausulas)
-    return f"[out:json][timeout:60];\n(\n{corpo_clausulas}\n);\nout geom qt;\n"
+    return (
+        f"[out:json][timeout:{TIMEOUT_OVERPASS_PADRAO_SEGUNDOS}];\n"
+        f"(\n{corpo_clausulas}\n);\n"
+        "out geom qt;\n"
+    )
 
 
 class ClienteOverpass:
@@ -74,7 +82,7 @@ class ClienteOverpass:
     def __init__(
         self,
         url_endpoint: str | Sequence[str] | None = None,
-        timeout_segundos: int = 60,
+        timeout_segundos: int = TIMEOUT_OVERPASS_PADRAO_SEGUNDOS,
         abridor_url: Callable[..., Any] | None = None,
         transporte: TransporteHttpStreaming | None = None,
     ) -> None:
