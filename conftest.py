@@ -30,9 +30,27 @@ if not hasattr(ctypes, "windll"):
     setattr(ctypes, "windll", MagicMock())
 
 
+def _eh_janela_top_level_destrutivel(widget: Any) -> bool:
+    """
+    Identifica janelas top-level da aplicação de propriedade Python (`QMainWindow`, `QDialog`
+    ou janelas com `encerrar()`), ignorando popups internos gerenciados em C++ pelo Qt
+    (como o `QListView` de `QCompleter` ou `QFrame` de `QComboBox`) e widgets auxiliares
+    sem janela própria cujo descarte fora de ordem causa double-free no Shiboken6.
+    """
+    import shiboken6
+    from PySide6.QtWidgets import QDialog, QMainWindow
+
+    if not shiboken6.isValid(widget) or widget.parent() is not None:
+        return False
+    if not shiboken6.ownedByPython(widget):
+        return False
+    return isinstance(widget, (QMainWindow, QDialog)) or hasattr(widget, "encerrar")
+
+
 def limpar_janelas_qt_ativas() -> None:
     """Fecha todas as janelas ativas da QApplication, limpa quitNow residual e drena eventos."""
     try:
+        import shiboken6
         from PySide6.QtCore import QCoreApplication, QEvent, QEventLoop, QTimer
         from PySide6.QtWidgets import QApplication
 
@@ -40,13 +58,15 @@ def limpar_janelas_qt_ativas() -> None:
         if isinstance(app, QApplication):
             app.setQuitOnLastWindowClosed(False)
             for w in list(app.topLevelWidgets()):
+                if not shiboken6.isValid(w):
+                    continue
                 if hasattr(w, "_forcar_fechamento"):
                     setattr(w, "_forcar_fechamento", True)
                 if hasattr(w, "encerrar"):
                     w.encerrar()
             app.closeAllWindows()
             for w in list(app.topLevelWidgets()):
-                if w.parent() is None:
+                if _eh_janela_top_level_destrutivel(w):
                     w.deleteLater()
             QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
             app.processEvents()
@@ -197,7 +217,7 @@ def pytest_unconfigure(config: Any) -> None:
             app = QApplication.instance()
             if isinstance(app, QApplication):
                 for widget_restante in list(app.topLevelWidgets()):
-                    if shiboken6.isValid(widget_restante):
+                    if _eh_janela_top_level_destrutivel(widget_restante):
                         shiboken6.delete(widget_restante)
                 QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
                 app.processEvents()

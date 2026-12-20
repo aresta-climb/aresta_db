@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Any
 
 import shiboken6
-from PySide6.QtCore import QObject, QUrl, Signal
+from PySide6.QtCore import QObject, QUrl, Signal, Slot
 from PySide6.QtGui import QCloseEvent, QDesktopServices, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
@@ -255,6 +255,7 @@ class DialogoProgressoMalhaEstrada(QDialog):
             return
         acao()
 
+    @Slot(str, int)
     def _ao_progresso(self, mensagem: str, percentual: int) -> None:
         self.rotulo_etapa.setText(mensagem)
         self.barra_progresso.setValue(percentual)
@@ -279,6 +280,7 @@ class DialogoProgressoMalhaEstrada(QDialog):
             self.lista_etapas.appendPlainText(nova_linha)
         self._ultima_linha_eh_recebimento = eh_recebimento
 
+    @Slot(object)
     def _ao_concluir(self, malha: Any) -> None:
         def _aplicar_conclusao() -> None:
             if self._ao_gravar_malha is not None:
@@ -303,6 +305,7 @@ class DialogoProgressoMalhaEstrada(QDialog):
 
         self._executar_ou_agendar(_aplicar_conclusao)
 
+    @Slot(str)
     def _ao_falhar(self, erro_msg: str) -> None:
         self._executar_ou_agendar(lambda: self._registrar_erro_final(erro_msg))
 
@@ -320,6 +323,7 @@ class DialogoProgressoMalhaEstrada(QDialog):
             )
             self._gerenciador_bg.notificar(f"Mapa de pontos: {erro_msg}")
 
+    @Slot()
     def _ao_cancelar_worker(self) -> None:
         self._cancelamento_direto = True
         self.close()
