@@ -793,6 +793,7 @@ class DialogoColetarBetas(QDialog):
         worker = WorkerColetaBetas(
             escaladas=alvos_rede,
             extratores=self.extratores,
+            max_workers=1,
             alvos_roteador=alvos_roteador,
             tamanho_lote_flush=self._tamanho_lote_flush,
         )
