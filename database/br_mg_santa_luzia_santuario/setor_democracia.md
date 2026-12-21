@@ -151,13 +151,16 @@ escaladas:
     nome: O PODER DO ROCAMBOLE
     dificuldade_maxima: BR_10A
     enfiadas:
-    - via_esportiva:
+    - uid: 4IocqpCcwam21G
+      via_esportiva:
         nome: P1
         dificuldade: BR_10A
-    - via_esportiva:
+    - uid: bvtwiyZB4jl4OO
+      via_esportiva:
         nome: P2
         dificuldade: PROJETO
-    - via_esportiva:
+    - uid: FJVoO5SZZCaCRc
+      via_esportiva:
         nome: P3
         dificuldade: PROJETO
 - uid: W18n7Ow1KIsRVh
@@ -188,13 +191,16 @@ escaladas:
     nome: BUFFALO BILL
     dificuldade_maxima: BR_9A
     enfiadas:
-    - via_esportiva:
+    - uid: HHJJLFp37H2Ikh
+      via_esportiva:
         nome: P1
         dificuldade: BR_9A
-    - via_esportiva:
+    - uid: b8KmexW1MUEU57
+      via_esportiva:
         nome: P2
         dificuldade: PROJETO
-    - via_esportiva:
+    - uid: EyZyG9RhpiNPBs
+      via_esportiva:
         nome: P3
         dificuldade: PROJETO
 - uid: gOH21l7Miy0t42
@@ -202,10 +208,12 @@ escaladas:
     nome: HANIBALL
     dificuldade_maxima: BR_9B
     enfiadas:
-    - via_esportiva:
+    - uid: zyfLRZwrODX1vU
+      via_esportiva:
         nome: P1
         dificuldade: BR_7A
-    - via_esportiva:
+    - uid: QVqyJ3m18aFi38
+      via_esportiva:
         nome: P2
         dificuldade: BR_9B
 - uid: cN0nIbp3fXQLMC
@@ -213,16 +221,20 @@ escaladas:
     nome: DEMOCRACIA
     dificuldade_maxima: BR_9C
     enfiadas:
-    - via_esportiva:
+    - uid: OODqONvBrLp0ZK
+      via_esportiva:
         nome: P1
         dificuldade: BR_7A
-    - via_esportiva:
+    - uid: f3orOKH9PziDLs
+      via_esportiva:
         nome: P2
         dificuldade: BR_8A
-    - via_esportiva:
+    - uid: y1vIZMby3YVgwC
+      via_esportiva:
         nome: P3
         dificuldade: BR_9A
-    - via_esportiva:
+    - uid: y8UeoGAwJHkVa2
+      via_esportiva:
         nome: P4
         dificuldade: BR_9C
 - uid: YlWtchVcWaq3Ok
@@ -230,10 +242,12 @@ escaladas:
     nome: DIA DE REIS
     dificuldade_maxima: BR_8B
     enfiadas:
-    - via_esportiva:
+    - uid: Ezac5VEaLjqI7k
+      via_esportiva:
         nome: P1
         dificuldade: BR_7C
-    - via_esportiva:
+    - uid: rLGCKJC0rWr1rK
+      via_esportiva:
         nome: P2
         dificuldade: BR_8B
 - uid: t0coRpDPRfYxoq
@@ -241,10 +255,12 @@ escaladas:
     nome: JOANA D'ARC
     dificuldade_maxima: BR_8C
     enfiadas:
-    - via_esportiva:
+    - uid: VZSXO7EPEf1Jhr
+      via_esportiva:
         nome: P1
         dificuldade: BR_7B
-    - via_esportiva:
+    - uid: EYknxJRW0T9bRC
+      via_esportiva:
         nome: P2
         dificuldade: BR_8C
 - uid: k9R2FthEIOK4bG
@@ -256,10 +272,12 @@ escaladas:
     nome: SANTA FÉ
     dificuldade_maxima: BR_8B
     enfiadas:
-    - via_esportiva:
+    - uid: 4XKi9qVA3DIQOM
+      via_esportiva:
         nome: P1
         dificuldade: BR_7C
-    - via_esportiva:
+    - uid: G4gJjIVJzzqw0M
+      via_esportiva:
         nome: P2
         dificuldade: BR_8B
 - uid: mQeQkGR44hEDrz

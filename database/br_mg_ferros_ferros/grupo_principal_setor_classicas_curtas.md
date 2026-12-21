@@ -403,14 +403,16 @@ escaladas:
     descricao: Interessante via que inicia em um lance levemente atlético e evolui
       para abaulados e aderência, sempre bem protegida.
     enfiadas:
-    - via_esportiva:
+    - uid: lXvdwv6PBTRUkL
+      via_esportiva:
         nome: 1ª Enfiada (P1)
         dificuldade: BR_4SUP
         extensao: 35
         quantidade_protecoes_intermediarias: 6
         quantidade_protecoes_parada: 2
         tipo_ancoragem: Parada dupla
-    - via_esportiva:
+    - uid: JIf2DbGxNLq30W
+      via_esportiva:
         nome: 2ª Enfiada (P2)
         dificuldade: BR_3SUP
         extensao: 30

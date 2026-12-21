@@ -549,12 +549,14 @@ escaladas:
     - Pilão
     data_abertura: '2022'
     enfiadas:
-    - via_esportiva:
+    - uid: dAd5WEWqioIDCk
+      via_esportiva:
         nome: Enfiada 1
         dificuldade: BR_7B
         quantidade_protecoes_intermediarias: 5
         quantidade_protecoes_parada: 2
-    - via_esportiva:
+    - uid: Vp1RIXhfmE8ZdC
+      via_esportiva:
         nome: Enfiada 2
         dificuldade: BR_9A
         quantidade_protecoes_intermediarias: 5

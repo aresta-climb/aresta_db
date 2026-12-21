@@ -607,12 +607,14 @@ escaladas:
   via_multiplas_enfiadas:
     nome: Duplo Sentido
     enfiadas:
-    - via_esportiva:
+    - uid: IMHrPcuZMvJIaP
+      via_esportiva:
         nome: 1ª Enfiada
         dificuldade: BR_7A
         quantidade_protecoes_intermediarias: 9
         quantidade_protecoes_parada: 2
-    - via_esportiva:
+    - uid: Wx0huxdTPh3kud
+      via_esportiva:
         nome: 2ª Enfiada
         dificuldade: BR_6SUP
         quantidade_protecoes_intermediarias: 4

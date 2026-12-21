@@ -138,13 +138,15 @@ escaladas:
       generosa, enquanto que a segunda enfiada, bem mais fácil, possui proteções mais
       espaçadas até atingir o topo da parede.
     enfiadas:
-    - via_esportiva:
+    - uid: Kt5JQ2zNBk3rQn
+      via_esportiva:
         nome: 1ª Enfiada (P1)
         dificuldade: BR_6
         extensao: 60
         quantidade_protecoes_intermediarias: 8
         quantidade_protecoes_parada: 2
-    - via_esportiva:
+    - uid: 02NErm73xGgC3t
+      via_esportiva:
         nome: 2ª Enfiada (P2)
         dificuldade: BR_3
         extensao: 60
@@ -174,13 +176,15 @@ escaladas:
     data_abertura: '2011-06-23'
     descricao: Via fácil e com grampeação próxima. O crux encontra-se no meio da via.
     enfiadas:
-    - via_esportiva:
+    - uid: UibcXxdiVa3Kch
+      via_esportiva:
         nome: 1ª Enfiada (P1)
         dificuldade: BR_3SUP
         extensao: 60
         quantidade_protecoes_intermediarias: 4
         quantidade_protecoes_parada: 2
-    - via_esportiva:
+    - uid: 5h9i24688uZbo9
+      via_esportiva:
         nome: 2ª Enfiada (P2)
         dificuldade: BR_3
         extensao: 60

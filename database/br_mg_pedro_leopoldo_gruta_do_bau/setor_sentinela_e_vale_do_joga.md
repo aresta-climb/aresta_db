@@ -481,12 +481,14 @@ escaladas:
   via_multiplas_enfiadas:
     nome: Dose Dupla
     enfiadas:
-    - via_esportiva:
+    - uid: MJHEZ4MItjsMLH
+      via_esportiva:
         nome: 1ª Enfiada
         dificuldade: BR_5
         quantidade_protecoes_intermediarias: 4
         quantidade_protecoes_parada: 2
-    - via_esportiva:
+    - uid: HUkr1z0wq6VBnf
+      via_esportiva:
         nome: 2ª Enfiada
         dificuldade: BR_6SUP
         quantidade_protecoes_intermediarias: 5

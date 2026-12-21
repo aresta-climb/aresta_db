@@ -386,6 +386,19 @@ def sanear_uids_croqui(
                             mapa_escaladas_com_setor[(nome_entidade, nome_via)] = escalada["uid"]
                         mapa_escaladas_simples[nome_via] = escalada["uid"]
 
+                    vme = escalada.get("via_multiplas_enfiadas")
+                    if isinstance(vme, dict):
+                        for enfiada in (
+                            el for el in (vme.get("enfiadas") or []) if isinstance(el, dict)
+                        ):
+                            enf_uid = enfiada.get("uid")
+                            if not validar_uid(enf_uid):
+                                _inserir_ou_mover_para_posicao(enfiada, "uid", gerar_uid(), 0)
+                                modificado_md = True
+                            elif list(enfiada.keys())[0] != "uid":
+                                _inserir_ou_mover_para_posicao(enfiada, "uid", str(enf_uid), 0)
+                                modificado_md = True
+
         dados_md_carregados[md_path] = (dados, corpo, modificado_md)
 
     # 3. Segunda passagem pelos arquivos .md: migra mapas (POIs e referências)
