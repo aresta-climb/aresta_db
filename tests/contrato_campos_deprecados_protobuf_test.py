@@ -35,7 +35,6 @@ PASTAS_AUDITADAS: list[Path] = [
 FUNCOES_SINTESE_DUAL_WRITE_V4: frozenset[str] = frozenset(
     {
         "sintetizar_retrocompatibilidade_pico_v4",
-        "sintetizar_retrocompatibilidade_resumo_v4",
         "sintetizar_retrocompatibilidade_paginas_v4",
     }
 )
@@ -133,13 +132,18 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
             )
 
         if func_name in ("Croqui", "ResumoCroqui") and not self._dentro_de_sintese_v4():
+            campos_proibidos = (
+                ("picos", "descricao", "botoes")
+                if func_name == "Croqui"
+                else ("descricao", "resumo")
+            )
             for keyword in node.keywords:
-                if keyword.arg in ("picos", "descricao", "botoes"):
+                if keyword.arg in campos_proibidos:
                     self.violacoes.append(
                         (
                             node.lineno,
                             keyword.arg,
-                            f"Passagem do campo deprecado '{keyword.arg}' ao instanciar {func_name}",
+                            f"Passagem do campo removido/deprecado '{keyword.arg}' ao instanciar {func_name}",
                         )
                     )
 
@@ -227,9 +231,17 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
                     (
                         node.lineno,
                         attr,
-                        f"Acesso ao campo deprecado '{nome_base}.descricao' fora da síntese v4 (use '.resumo')",
+                        f"Acesso ao campo removido/deprecado '{nome_base}.descricao' fora da síntese v4",
                     )
                 )
+        elif attr == "resumo" and (nome_base == "resumo" or nome_base.startswith("resumo_")):
+            self.violacoes.append(
+                (
+                    node.lineno,
+                    attr,
+                    f"Acesso ao campo removido '{nome_base}.resumo' em ResumoCroqui (PEA-0023)",
+                )
+            )
 
         # 1. Checagem de PontoDeInteresse: .label ou .id (quando nome_base é POI)
         elif attr == "label" and (
@@ -330,10 +342,11 @@ def test_proibicao_campos_deprecados_protobuf() -> None:
             opcoes_campo.Extensions[croqui_pb2.formato_na_ui] == croqui_pb2.CampoFormatoUi.INVISIVEL
         )
 
-    assert "ResumoCroqui" in campos_deprecados
-    assert "descricao" in campos_deprecados["ResumoCroqui"]
-    opcoes_resumo_desc = indice_pb2.ResumoCroqui.DESCRIPTOR.fields_by_name["descricao"].GetOptions()
-    assert opcoes_resumo_desc.deprecated is True
+    desc_resumo = indice_pb2.ResumoCroqui.DESCRIPTOR
+    assert "descricao" not in desc_resumo.fields_by_name
+    assert "resumo" not in desc_resumo.fields_by_name
+    assert desc_resumo.fields_by_number.get(3) is None
+    assert desc_resumo.fields_by_number.get(13) is None
 
     # Descritores de POI e Referencia
     assert "PontoDeInteresse" in campos_deprecados
@@ -381,10 +394,12 @@ def test_visitante_ast_detecta_acessos_indevidos_a_picos_pico_e_descricao(tmp_pa
         "    x = croqui.picos[0]\n"
         "    y = croqui.descricao\n"
         "    z = resumo_croqui.descricao\n"
+        "    w = resumo_croqui.resumo\n"
         "    p = Pico(nome='Legado')\n"
         "    c = Croqui(descricao='Antiga')\n"
+        "    r = ResumoCroqui(resumo='Removido')\n"
         "    dados['picos'] = []\n"
-        "    return x, y, z, p, c\n"
+        "    return x, y, z, w, p, c, r\n"
     )
     arvore = ast.parse(codigo, filename=str(arq_falso))
     visitante = VisitanteASTCamposDeprecados(arq_falso)
@@ -395,8 +410,10 @@ def test_visitante_ast_detecta_acessos_indevidos_a_picos_pico_e_descricao(tmp_pa
         "picos",
         "descricao",
         "descricao",
+        "resumo",
         "Pico",
         "descricao",
+        "resumo",
         "picos",
     ]
 

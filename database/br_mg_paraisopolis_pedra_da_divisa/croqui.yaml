@@ -17,6 +17,7 @@ creditos:
 - Ana Fujita
 - Eliseu Frechou
 publicar_croqui: true
+idioma_original: pt
 paginas:
   regras:
     conteudo:
@@ -55,4 +56,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

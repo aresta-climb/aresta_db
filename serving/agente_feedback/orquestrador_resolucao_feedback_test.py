@@ -24,6 +24,8 @@ from serving.agente_feedback.orquestrador_resolucao_feedback import (
 
 
 def _criar_croqui_minimo(pasta_db: Path, croqui_id: str = "br_mg_teste") -> Path:
+    from scripts.migrador import obter_ultima_versao_migracao
+
     pasta_croqui = pasta_db / croqui_id
     (pasta_croqui / "imagens").mkdir(parents=True, exist_ok=True)
     Image.new("RGB", (80, 80), color=(40, 80, 120)).save(
@@ -37,9 +39,10 @@ id: {croqui_id}
 nome: Pico Teste
 cidade: Araxá
 estado: MG
+idioma_original: pt
 resumo: Descrição do pico
 caminho_thumbnail: imagens/capa.webp
-ultima_migracao: 9
+ultima_migracao: {obter_ultima_versao_migracao()}
 publicar_croqui: true
 setores_ou_grupos:
 - setor:

@@ -13,6 +13,7 @@ caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - ACEC-MG
 - Serras Montanhismo
+idioma_original: pt
 paginas:
   explorar:
     conteudo:
@@ -41,4 +42,4 @@ revisado_manualmente: false
 revisado_bounding_circle: false
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

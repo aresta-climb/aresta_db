@@ -3590,3 +3590,82 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
             janela2.close()
     finally:
         gerenciador.encerrar()
+
+
+def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_path):
+    """
+    Garante que `PaginaTraducoes` é lazy-loaded no índice 7 sem deslocar índices 0..6,
+    integra `_on_foco_requisitado('page:traducoes')`, `_obter_widget_alvo_mcp('traducoes')`,
+    `_obter_selecao_mcp()`, `aresta_focar_elemento`, e que `ServicoSubmissao` inclui `i18n/*.yaml`.
+    """
+    from editor.core.servico_submissao import ServicoSubmissao
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        calcular_hash_origem,
+        salvar_sidecar_traducao,
+    )
+    from editor.core.workspace import HeadlessWorkspace
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta_db = tmp_path / "database" / "br_mg_trad_ui"
+    pasta_db.mkdir(parents=True)
+    uid_c = gerar_uid()
+    (pasta_db / "croqui.yaml").write_text(
+        f"uid: {uid_c}\n"
+        "id: br_mg_trad_ui\n"
+        "nome: Serra UI Trad\n"
+        "idioma_original: pt\n"
+        "resumo: Resumo para traduzir.\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    salvar_sidecar_traducao(
+        pasta_db / "i18n" / "en.yaml",
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                uid_c: {
+                    "resumo": EntradaTraducao(
+                        texto="Summary to translate.",
+                        hash_origem=calcular_hash_origem("Resumo para traduzir."),
+                        origem="humano",
+                    )
+                }
+            },
+        ),
+    )
+
+    with HeadlessWorkspace(pasta_db) as ws:
+        janela = JanelaPrincipal(
+            workspace=ws,
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+            carregar_catalogo_ia_automatico=False,
+        )
+        qtbot.addWidget(janela)
+
+        # Lazy loading: editor de traduções não instanciado antes da aba ser aberta
+        assert janela.pagina_traducoes.tem_editor_instanciado() is False
+        assert janela.stack.indexOf(janela.pagina_historico) == 6
+        assert janela.stack.indexOf(janela.pagina_traducoes) == 7
+
+        # Navegação via URI page:traducoes e introspecção MCP
+        janela._on_foco_requisitado("page:traducoes/ja")
+        assert janela.stack.currentIndex() == 7
+        assert janela.pagina_traducoes.tem_editor_instanciado() is True
+        assert janela._obter_selecao_mcp()["pagina"] == "traducoes"
+        widget_alvo = janela._obter_widget_alvo_mcp("traducoes")
+        assert widget_alvo is janela.pagina_traducoes.editor
+        assert janela.pagina_traducoes.editor.combo_idioma.currentData() == "ja"
+
+        # Integração com ServicoSubmissao.sincronizar_arquivos_croqui preserva i18n/*.yaml
+        destino_repo = tmp_path / "repo_base"
+        (destino_repo / "database").mkdir(parents=True)
+        svc = ServicoSubmissao(caminho_repo_base=destino_repo)
+        pasta_espelhada = svc.sincronizar_arquivos_croqui(pasta_db, destino_repo, "br_mg_trad_ui")
+        assert (pasta_espelhada / "i18n" / "en.yaml").is_file()
+
+        janela._forcar_fechamento = True
+        janela.close()

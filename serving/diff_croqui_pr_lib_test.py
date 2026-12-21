@@ -718,3 +718,48 @@ def test_extrai_marcadores_compilados_estilo_e_espessura_de_linha_e_detecta_alte
     )
     nomes_alteracoes = {a.nome_campo for a in dp.alteracoes_campos}
     assert "Marcadores" in nomes_alteracoes
+
+
+def test_separa_pacotes_traducao_em_diff_dedicado_sem_classificar_como_imagem(
+    tmp_path: Path,
+) -> None:
+    """Pacotes `traducoes/<locale>.binarypb` devem ir para `diff_croqui.traducoes` e nunca para `imagens`."""
+    dir_base = tmp_path / "base"
+    dir_pr = tmp_path / "pr"
+    dir_base.mkdir()
+    dir_pr.mkdir()
+
+    # Base: en (será modificado) e fr (será removido)
+    croqui_base = croqui_pb2.Croqui(id="cipo_trad", uid="uid_cipo_trad", nome="Cipó")
+    croqui_base.arquivos_externos.add(caminho="traducoes/en.binarypb", checksum_sha256="sha_en_v1")
+    croqui_base.arquivos_externos.add(caminho="traducoes/fr.binarypb", checksum_sha256="sha_fr_v1")
+    _salvar_croqui_compilado(dir_base, croqui_base)
+    (dir_base / "cipo_trad" / "traducoes").mkdir(parents=True)
+    (dir_base / "cipo_trad" / "traducoes" / "en.binarypb").write_bytes(b"a" * 1024)
+    (dir_base / "cipo_trad" / "traducoes" / "fr.binarypb").write_bytes(b"b" * 512)
+
+    # PR: en (modificado) e ja (adicionado); fr foi removido
+    croqui_pr = croqui_pb2.Croqui(id="cipo_trad", uid="uid_cipo_trad", nome="Cipó")
+    croqui_pr.arquivos_externos.add(caminho="traducoes/en.binarypb", checksum_sha256="sha_en_v2")
+    croqui_pr.arquivos_externos.add(caminho="traducoes/ja.binarypb", checksum_sha256="sha_ja_v1")
+    _salvar_croqui_compilado(dir_pr, croqui_pr)
+    (dir_pr / "cipo_trad" / "traducoes").mkdir(parents=True)
+    (dir_pr / "cipo_trad" / "traducoes" / "en.binarypb").write_bytes(b"a" * 2048)
+    (dir_pr / "cipo_trad" / "traducoes" / "ja.binarypb").write_bytes(b"c" * 1536)
+
+    resumo = calcular_diff_pull_request(dir_base=dir_base, dir_pr=dir_pr)
+    assert len(resumo.croquis) == 1
+    diff_croqui = resumo.croquis[0]
+    assert diff_croqui.status == "modificado"
+    assert diff_croqui.imagens == []
+    assert resumo.total_imagens_alteradas == 0
+    assert resumo.total_traducoes_alteradas == 3
+
+    por_idioma = {t.idioma: t for t in diff_croqui.traducoes}
+    assert por_idioma["en"].status == "modificado"
+    assert por_idioma["en"].tamanho_kb_antes == 1.0
+    assert por_idioma["en"].tamanho_kb_depois == 2.0
+    assert por_idioma["ja"].status == "adicionado"
+    assert por_idioma["ja"].tamanho_kb_depois == 1.5
+    assert por_idioma["fr"].status == "removido"
+    assert por_idioma["fr"].tamanho_kb_antes == 0.5

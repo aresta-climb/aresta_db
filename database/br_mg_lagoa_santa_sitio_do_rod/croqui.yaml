@@ -15,6 +15,7 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Marcus Vinicius de Souza
 publicar_croqui: true
+idioma_original: pt
 paginas:
   regras:
     subpaginas:
@@ -90,4 +91,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

@@ -13,6 +13,7 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/ehxMtrACYudb1sxY7?g_st=aw
 caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
+idioma_original: pt
 paginas:
   regras:
     conteudo:
@@ -43,4 +44,4 @@ url_filiacao_associacao: https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c
 revisado_manualmente: true
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

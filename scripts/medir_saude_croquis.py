@@ -40,6 +40,7 @@ COLUNAS_TAREFAS_PAINEL: tuple[tuple[str, str], ...] = (
     ("etapa2_descricoes_escaladas", "2.7 Descrições Vias"),
     ("etapa2_fotos_capa_setores", "2.8 Fotos Capa Setores"),
     ("etapa2_videos_betas", "2.9 Vídeos Beta"),
+    ("etapa2_traducoes_croqui", "2.10 Traduções"),
     ("etapa3_creditos", "3.1 Créditos"),
     ("etapa3_capa_explorar", "3.2 Capa Explorar"),
     ("etapa3_paginas_comunidade", "3.3 Comunidade"),

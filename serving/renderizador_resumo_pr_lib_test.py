@@ -10,6 +10,7 @@ from serving.diff_croqui_pr_lib import (
     DiffImagem,
     DiffMapa,
     DiffPontoMapa,
+    DiffTraducao,
     MarcadorLinhaVisual,
     PontoMapaVisual,
     ResumoDiffPullRequest,
@@ -474,3 +475,51 @@ def test_renderiza_marcadores_compilados_e_estilos_de_linha_no_overlay_svg() -> 
     assert '<line x1="1621" y1="31" x2="1629" y2="39"' in html
     # Crux (losango vermelho #FF1744)
     assert '<polygon points="1660,144 1666,150 1660,156 1654,150" fill="#FF1744"' in html
+
+
+def test_renderiza_pacotes_traducao_sem_tags_img_e_com_contadores_dedicados() -> None:
+    """Pacotes de tradução devem aparecer na categoria dedicada sem gerar tags `<img>` quebradas."""
+    resumo = ResumoDiffPullRequest(
+        croquis=[
+            DiffCroqui(
+                id_croqui="serra_cipo",
+                uid="uid_cipo",
+                nome="Serra do Cipó",
+                status="modificado",
+                traducoes=[
+                    DiffTraducao(
+                        caminho_relativo="traducoes/en.binarypb",
+                        idioma="en",
+                        status="modificado",
+                        tamanho_kb_antes=1.2,
+                        tamanho_kb_depois=1.8,
+                    ),
+                    DiffTraducao(
+                        caminho_relativo="traducoes/ja.binarypb",
+                        idioma="ja",
+                        status="adicionado",
+                        tamanho_kb_depois=2.1,
+                    ),
+                    DiffTraducao(
+                        caminho_relativo="traducoes/fr.binarypb",
+                        idioma="fr",
+                        status="removido",
+                        tamanho_kb_antes=0.9,
+                    ),
+                ],
+            )
+        ]
+    )
+
+    html = renderizar_resumo_html(resumo=resumo, numero_pr=88)
+    assert 'data-categoria="traducao"' in html
+    assert "Traduções (3)" in html
+    assert "Traduções: 3" in html
+    assert "traducoes/en.binarypb" in html
+    assert "Antes: 1.2 KB → Depois: 1.8 KB" in html
+    assert "Adicionado (2.1 KB)" in html
+    assert "Removido (0.9 KB)" in html
+    assert ".binarypb" not in "".join(parte.split(">")[0] for parte in html.split("<img")[1:])
+
+    md = renderizar_comentario_pr_markdown(resumo=resumo, numero_pr=88)
+    assert "Traduções alteradas:** 3" in md

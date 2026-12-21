@@ -1,0 +1,32 @@
+# Tasks
+
+## 1. Biblioteca Pura de Traduções (`editor/core/traducoes_croqui.py`)
+- [x] 1.1 Escrever testes comportamentais (TDD Red) em `editor/core/traducoes_croqui_test.py` cobrindo catálogo de 9 idiomas, `validar_idioma_original`, `calcular_hash_origem` (pré-`aplicar_tabela_nas_imagens`), extração da matriz canônica (10 entidades + preservação de nomes próprios + Markdowns/YAMLs externos + flag `aplica_tabela_imagens`), validador de integridade Markdown (links/imagens/parênteses/blocos de código), leitura/escrita fail-fast de sidecars SPDX ODbL-1.0 (rejeitando chaves/origens/idiomas inválidos), compilação `PacoteTraducaoCroqui` (com `aplicar_tabela_nas_imagens`, `desatualizada` e rejeição de órfãos) e diagnóstico unificado (em memória e em disco, ignorando órfãs no denominador).
+- [x] 1.2 Implementar `editor/core/traducoes_croqui.py` passando todos os testes com 100% de cobertura comportamental.
+
+## 2. Migração `0010`, Ciclo de Vida Contínuo de UIDs e Base `database/`
+- [x] 2.1 Escrever testes comportamentais (TDD Red) em `migracoes/0010_idioma_original_e_uids_traducao_test.py` cobrindo `AFETA_VERSAO_SERVING is False` (`v4`), `idioma_original: pt` padrão, preservação de idioma pré-existente, UIDs Base62 14c sem colisão em `Patrocinador`, `Estacionamento`, `TrechoNavegacao` e `MarcoNavegacao` (externo e inline) e idempotência.
+- [x] 2.2 Implementar `migracoes/0010_idioma_original_e_uids_traducao.py` e aplicá-la nos 53 croquis de `database/` via `scripts/migrar_banco.py`.
+- [x] 2.3 Estender geração, ordenação (`uid` como 1ª chave), indexação, saneamento e auditoria de UIDs das 4 novas entidades (com testes TDD 1:1) em `editor/controllers/navegacao_controller.py`, `geoespacial/deduplicador_gpx.py`, `editor/models/croqui_model.py`, `editor/models/indice_uids_model.py`, `scripts/gerenciar_uids_lib.py`, `scripts/preparar_submissao_lib.py` e `tests/contrato_database_uids_test.py`.
+
+## 3. Compilador, Serving, PR Diff/Preview e Corte Limpo de `ResumoCroqui`
+- [x] 3.1 Escrever/atualizar testes comportamentais (TDD Red) em `scripts/calcular_tamanho_croqui_lib_test.py`, `scripts/deploy_generated_test.py`, `serving/diff_croqui_pr_lib_test.py`, `serving/renderizador_resumo_pr_lib_test.py`, `tests/contrato_campos_deprecados_protobuf_test.py`, `tests/contrato_retrocompatibilidade_pico_v4_test.py` e `tests/esquema_proto_test.py`.
+- [x] 3.2 Implementar `sincronizar_traducoes_exportaveis` (com reporte ao Sentry e validação de `idioma_original`/sidecars/`i18n/*.yaml` em `validar_sem_extensoes_vazadas`), propagação de `db_dir` em `passo_c_gerar_indice`, `pasta_anexos`+`pasta_traducoes` em `calcular_tamanho_croqui_bytes` (inclusive preservados), SPDX `ODbL-1.0` em `i18n/*.yaml` no `corrigir_database`, remoção de `ResumoCroqui.resumo`/`descricao` e `sintetizar_retrocompatibilidade_resumo_v4`, e suporte dedicado a `traducoes/*.binarypb` em `serving/diff_croqui_pr_lib.py` e `serving/renderizador_resumo_pr_lib.py`.
+
+## 4. Buffer Transacional, `ComandoEditor` e Painel de Qualidade / Saúde
+- [x] 4.1 Escrever testes comportamentais (TDD Red) para o buffer `_traducoes_em_memoria` + persistência apenas em `extrair_arquivos_e_serializar` (`croqui_model_test.py` e `carregador_croqui_test.py`) e para `ComandoSalvarTraducao` / `ComandoSalvarLoteTraducoes` (`editor/commands/comandos_traducao_test.py` incluindo `serializar`, `deserializar_comando`, `GerenciadorDiario`, Undo/Redo e descarte `Discard`).
+- [x] 4.2 Implementar o buffer transacional em `editor/models/croqui_model.py` + carregamento em background em `editor/core/carregador_croqui.py` e implementar `editor/commands/comandos_traducao.py` registrado em `editor/commands/comandos_protobuf.py`.
+- [x] 4.3 Escrever/atualizar testes comportamentais (TDD Red) em `editor/core/avaliador_nota_qualidade_test.py`, `editor/views/widget_painel_qualidade_test.py` e `scripts/medir_saude_croquis_test.py` para `etapa2_traducoes_croqui` (`100` pts, `nota_maxima == 9080`, leitura em memória sem I/O na UI thread, reatividade via `traducoes_alteradas` e coluna em `STATUS_CROQUIS.md`).
+- [x] 4.4 Implementar `etapa2_traducoes_croqui` em `editor/core/avaliador_nota_qualidade.py`, conectar `traducoes_alteradas` e buffer em memória em `editor/views/widget_painel_qualidade.py` e atualizar `scripts/medir_saude_croquis.py`.
+
+## 5. Aba `page:traducoes`, `ComboBoxSemScroll` e Introspecção na `JanelaPrincipal`
+- [x] 5.1 Escrever testes comportamentais Qt (TDD Red) em `editor/views/widget_editor_traducoes_test.py`, `editor/views/protobuf_widget_factory_test.py` e `editor/legacy_views/area_principal_test.py` cobrindo seletor dos 8 idiomas-alvo (ISO + autônimo), filtros (`Todos`/`Faltando`/`Desatualizada`/`IA`/`Humano`), editor lado a lado com preview Markdown único, salvamento via `ComandoSalvarTraducao` (`origem: humano`), erro de integridade Markdown, `ComboBoxSemScroll` para `idioma_original`, navegação `page:traducoes`, introspecção MCP (`_obter_widget_alvo_mcp`/`_obter_selecao_mcp`/`aresta_focar_elemento`) e inclusão de `i18n/*.yaml` em `servico_submissao`.
+- [x] 5.2 Implementar ícone `"traducoes"` em `editor/views/estilo.py`, `ComboBoxSemScroll` para `idioma_original` em `editor/views/protobuf_widget_factory.py`, `editor/views/widget_editor_traducoes.py` e `PaginaTraducoes` + roteamento/MCP em `editor/legacy_views/area_principal.py` e `editor/mcp/ferramentas_ciclo_vida.py`.
+
+## 6. Ferramentas MCP de Tradução
+- [x] 6.1 Escrever testes comportamentais (TDD Red) em `editor/mcp/ferramentas_traducao_test.py` cobrindo `aresta_listar_traducoes_pendentes` (em memória, filtros e `traducao_anterior`/`origem_anterior` em entradas desatualizadas) e `aresta_salvar_traducoes_croqui` (validação fail-fast de idioma/UID/campo/Markdown, `hash_origem` automático, `origem` `ia`/`humano`, `ComandoSalvarLoteTraducoes` no `GerenciadorHistorico`/diário e registro no catálogo unificado).
+- [x] 6.2 Implementar `editor/mcp/ferramentas_traducao.py` e registrá-lo em `editor/mcp/registro_ferramentas.py`.
+
+## 7. Documentação e Validação Completa
+- [x] 7.1 Atualizar `README.md`, `editor/views/README.md` e `editor/mcp/README.md` documentando sidecars `i18n/`, aba `Traduções`, migração `0010` e ferramentas MCP.
+- [x] 7.2 Executar `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy` nos módulos alterados, `uv run pytest -n 0` completo (com `QT_QPA_PLATFORM=offscreen`) e validar 100% de cobertura comportamental nos módulos novos/alterados.

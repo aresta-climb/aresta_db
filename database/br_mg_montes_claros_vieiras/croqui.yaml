@@ -6,10 +6,11 @@ nome: Montes Claros - Vieiras
 cidade: Montes Claros
 estado: MG
 caminho_thumbnail: imagens/mapas_gerais_p0_i0.webp
+idioma_original: pt
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
 - setor:
     caminho: setor_vieiras.md
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 9
+ultima_migracao: 10

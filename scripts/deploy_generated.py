@@ -63,16 +63,25 @@ from editor.core.serializacao_util import (
     escrever_texto_se_modificado,
     serializar_yaml,
 )
+from editor.core.telemetria import reportar_erro
+from editor.core.traducoes_croqui import (
+    IDIOMA_ORIGINAL_PADRAO,
+    ErroValidacaoTraducao,
+    carregar_todos_sidecars_disco,
+    compilar_pacote_traducao,
+    extrair_campos_traduziveis_croqui,
+    validar_idioma_original,
+)
 from editor.plataforma import normalizar_caminho_estendido
 from scripts.calcular_tamanho_croqui_lib import calcular_tamanho_croqui_bytes
 from scripts.gerar_malha_estrada_lib import malha_estrada_croqui_atualizada
 from scripts.preparar_submissao_lib import (
     CacheMd,
     ErroValidacaoCroqui,
+    aplicar_tabela_nas_imagens,
     compilar_croqui,
     corrigir_database,
     sincronizar_dimensoes_mapas_database,
-    sintetizar_retrocompatibilidade_resumo_v4,
 )
 
 
@@ -81,9 +90,11 @@ class ErroValidacaoCompilacao(RuntimeError):
 
 
 def _levantar_erro_deploy(erros: list[str], excecoes: list[Exception]) -> NoReturn:
-    """Levanta ErroValidacaoCompilacao apenas se todas as causas forem ErroValidacaoCroqui."""
+    """Levanta ErroValidacaoCompilacao apenas se todas as causas forem erros genuínos de validação."""
     msg_erro = f"Ocorreram {len(erros)} erros durante o deploy:\n" + "\n".join(erros)
-    causas_internas = [exc for exc in excecoes if not isinstance(exc, ErroValidacaoCroqui)]
+    causas_internas = [
+        exc for exc in excecoes if not isinstance(exc, (ErroValidacaoCroqui, ErroValidacaoTraducao))
+    ]
     if not causas_internas:
         raise ErroValidacaoCompilacao(msg_erro) from excecoes[0]
     raise RuntimeError(msg_erro) from causas_internas[0]
@@ -478,6 +489,16 @@ def validar_sem_extensoes_vazadas(
                     raise ValueError(
                         f"Extensão de Shadow State '{ext}' vazada detectada no arquivo {pico_dir / rel_path}"
                     )
+        pasta_i18n = pico_dir / "i18n"
+        if pasta_i18n.is_dir():
+            for arq_i18n in sorted(pasta_i18n.glob("*.yaml")):
+                if arq_i18n.is_file():
+                    conteudo_i18n = arq_i18n.read_text(encoding="utf-8")
+                    for ext in extensoes_vazadas:
+                        if ext in conteudo_i18n:
+                            raise ValueError(
+                                f"Extensão de Shadow State '{ext}' vazada detectada no arquivo {arq_i18n}"
+                            )
         return
 
     for f in pico_dir.rglob("*"):
@@ -491,13 +512,6 @@ def validar_sem_extensoes_vazadas(
                         )
             except UnicodeDecodeError:
                 pass
-
-
-def extrair_resumo(croqui_data: dict[str, Any]) -> str:
-    """Retorna o resumo descritivo de alto nível na raiz do croqui."""
-    if croqui_data.get("resumo"):
-        return str(croqui_data["resumo"]).strip()
-    return ""
 
 
 _NOMES_PLACEHOLDER_ESCALADA = frozenset(
@@ -997,6 +1011,79 @@ def sincronizar_anexos_exportaveis(
     return arquivos_externos
 
 
+def sincronizar_traducoes_exportaveis(
+    croqui_dir: Path,
+    dest_dir: Path,
+    croqui_data: dict[str, Any],
+    cache_md: CacheMd,
+) -> list[dict[str, str]]:
+    """
+    Valida e compila os sidecars `i18n/<locale>.yaml` de um croqui em pacotes binários leves
+    `<dest_dir>/traducoes/<locale>.binarypb`, limpando pacotes órfãos e retornando as entradas
+    prontas para inclusão em `Croqui.arquivos_externos`.
+    """
+    idioma_bruto = str(croqui_data.get("idioma_original") or "").strip()
+    pasta_i18n = croqui_dir / "i18n"
+    dest_traducoes = dest_dir / "traducoes"
+
+    if idioma_bruto:
+        idioma_orig = validar_idioma_original(idioma_bruto)
+    elif pasta_i18n.is_dir() and any(pasta_i18n.glob("*.yaml")):
+        raise ErroValidacaoTraducao(
+            f"Croqui '{croqui_data.get('id', croqui_dir.name)}' possui sidecars em i18n/ mas não declara idioma_original."
+        )
+    else:
+        idioma_orig = IDIOMA_ORIGINAL_PADRAO
+
+    sidecars = carregar_todos_sidecars_disco(croqui_dir, idioma_original=idioma_orig)
+    if not sidecars:
+        if dest_traducoes.is_dir():
+            for arq_antigo in dest_traducoes.glob("*.binarypb"):
+                arq_antigo.unlink(missing_ok=True)
+            if not any(dest_traducoes.iterdir()):
+                dest_traducoes.rmdir()
+        return []
+
+    campos_originais = extrair_campos_traduziveis_croqui(
+        croqui_data,
+        croqui_path=croqui_dir,
+        cache_md=cache_md,
+    )
+    croqui_uid = str(croqui_data.get("uid") or "").strip()
+    dest_traducoes.mkdir(parents=True, exist_ok=True)
+
+    nomes_validos: set[str] = set()
+    arquivos_externos: list[dict[str, str]] = []
+    for locale, sidecar in sorted(sidecars.items()):
+        pacote = compilar_pacote_traducao(
+            croqui_uid=croqui_uid,
+            idioma_original=idioma_orig,
+            campos_originais=campos_originais,
+            sidecar=sidecar,
+            validar_uids_orfaos=True,
+            transformador_markdown=aplicar_tabela_nas_imagens,
+        )
+        dados_bin = pacote.SerializeToString(deterministic=True)
+        nome_bin = f"{locale}.binarypb"
+        nomes_validos.add(nome_bin)
+        dest_arq = dest_traducoes / nome_bin
+        if not dest_arq.is_file() or dest_arq.read_bytes() != dados_bin:
+            dest_arq.write_bytes(dados_bin)
+        checksum = hashlib.sha256(dados_bin).hexdigest()
+        arquivos_externos.append(
+            {
+                "caminho": f"traducoes/{nome_bin}",
+                "checksum_sha256": checksum,
+            }
+        )
+
+    for arq_dest in dest_traducoes.glob("*.binarypb"):
+        if arq_dest.name not in nomes_validos:
+            arq_dest.unlink(missing_ok=True)
+
+    return arquivos_externos
+
+
 # ---------------------------------------------------------------------------
 # Pipeline principal
 # ---------------------------------------------------------------------------
@@ -1118,6 +1205,17 @@ def passo_a_compilar_croquis(
                 dados_croqui_memoria=croqui_data,
                 cache_md_memoria=cache_md,
             )
+            traducoes_externas = sincronizar_traducoes_exportaveis(
+                croqui_dir,
+                dest_dir,
+                croqui_data,
+                cache_md,
+            )
+            if traducoes_externas:
+                arquivos_externos.extend(traducoes_externas)
+                print(
+                    f"  {len(traducoes_externas)} pacote(s) de tradução indexado(s) em arquivos_externos"
+                )
             croqui_compilado = compilar_croqui(
                 croqui_dir,
                 destino_yaml=dest_yaml,
@@ -1154,6 +1252,12 @@ def passo_a_compilar_croquis(
             verificar_titulos_em_descricao_setor_grupo(croqui_id, croqui_compilado)
             verificar_malha_estrada_croqui(croqui_id, croqui_compilado)
         except Exception as e:
+            if isinstance(e, ErroValidacaoTraducao):
+                reportar_erro(
+                    e,
+                    etapa="compilacao_traducoes",
+                    id_croqui=croqui_id,
+                )
             import traceback
 
             print(traceback.format_exc())
@@ -1195,6 +1299,8 @@ def passo_c_gerar_indice(
     preservados: list[indice_pb2.ResumoCroqui] | None = None,
     is_producao: bool = True,
     verbose: bool = False,
+    *,
+    db_dir: Path | None = None,
 ) -> indice_pb2.Indice:
     """
     Passo C: Gera generated/indice.binarypb (e indice.yaml para debug).
@@ -1245,10 +1351,8 @@ def passo_c_gerar_indice(
         resumo.id = croqui_id
         resumo.croqui_uid = croqui_data.get("uid", "")
         resumo.nome = croqui_data.get("nome", croqui_id)
-        resumo.resumo = extrair_resumo(croqui_data)
         resumo.cidade = str(croqui_data.get("cidade") or "").strip()
         resumo.estado = str(croqui_data.get("estado") or "").strip()
-        sintetizar_retrocompatibilidade_resumo_v4(resumo)
         resumo.caminho_relativo = f"{croqui_id}/compilado.binarypb"
         resumo.checksum_sha256_croqui = new_checksum
 
@@ -1266,19 +1370,22 @@ def passo_c_gerar_indice(
             pre.get("total_multiplas_enfiadas", 0) or 0
         )
         resumo.precomputados.total_highlines = int(pre.get("total_highlines", 0) or 0)
+        pasta_base_db = db_dir if db_dir is not None else DATABASE_DIR
         resumo.precomputados.nota_qualidade = avaliar_nota_qualidade_croqui(
             croqui_data,
-            croqui_path=DATABASE_DIR / croqui_id,
+            croqui_path=pasta_base_db / croqui_id,
         ).nota_qualidade
 
-        # Injeta tamanho estimado de download para modo offline
+        # Injeta tamanho estimado de download para modo offline (incluindo anexos e traduções)
         pasta_imagens = caminho_compilado_pb.parent / "imagens"
         pasta_anexos = caminho_compilado_pb.parent / "anexos"
+        pasta_traducoes = caminho_compilado_pb.parent / "traducoes"
         resumo.precomputados.tamanho_download_bytes = calcular_tamanho_croqui_bytes(
             caminho_compilado=caminho_compilado_pb,
             pasta_imagens=pasta_imagens,
             pastas_excluidas=IMAGENS_SUBDIRS_EXCLUIDOS,
             pasta_anexos=pasta_anexos,
+            pasta_traducoes=pasta_traducoes,
         )
 
         loc = croqui_data.get("localizacao")
@@ -1311,6 +1418,8 @@ def passo_c_gerar_indice(
                 caminho_compilado=caminho_pb,
                 pasta_imagens=pasta_img,
                 pastas_excluidas=IMAGENS_SUBDIRS_EXCLUIDOS,
+                pasta_anexos=caminho_pb.parent / "anexos",
+                pasta_traducoes=caminho_pb.parent / "traducoes",
             )
 
         if verbose:
@@ -1325,11 +1434,9 @@ def passo_c_gerar_indice(
             "id": resumo.id,
             "croqui_uid": resumo.croqui_uid,
             "nome": resumo.nome,
-            "resumo": resumo.resumo,
             "cidade": resumo.cidade,
             "estado": resumo.estado,
         }
-        sintetizar_retrocompatibilidade_resumo_v4(resumo, item_yaml)
         item_yaml.update(
             {
                 "caminho_relativo": resumo.caminho_relativo,
@@ -1543,6 +1650,7 @@ def deploy(
         preservados=preservados_metadados,
         is_producao=is_producao,
         verbose=verbose,
+        db_dir=db_dir,
     )
     passo_d_gerar_manifesto_serving(
         indice,

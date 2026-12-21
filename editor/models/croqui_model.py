@@ -31,6 +31,7 @@ class CroquiModel(QObject):
     oneof_alterado = Signal(object, str)  # msg_pai, oneof_nome
     foco_requisitado = Signal(object)  # msg_id
     imagem_alterada = Signal(str)  # caminho_relativo_imagem
+    traducoes_alteradas = Signal(str)  # codigo_idioma_iso
     croqui_salvo = Signal()
 
     @staticmethod
@@ -58,6 +59,9 @@ class CroquiModel(QObject):
         self._imagens_em_memoria: dict[str, bytes] = {}
         self._imagens_removidas: set[str] = set()
         self._anexos_em_memoria: dict[str, bytes] = {}
+        self._traducoes_em_memoria: dict[str, Any] = {}
+        self._traducoes_modificadas: set[str] = set()
+        self._traducoes_removidas: set[str] = set()
         self._cache_json_original: dict[str, dict[str, Any]] = {}
         self._caminho_db_atual: Any = None
         from editor.models.indice_uids_model import IndiceUidsModel
@@ -73,6 +77,8 @@ class CroquiModel(QObject):
         instancia = cls(pacote.croqui_msg, parent=parent)
         instancia.definir_caminho_db(pacote.caminho_db)
         instancia._cache_json_original.update(pacote.cache_json_original)
+        if getattr(pacote, "traducoes_em_memoria", None):
+            instancia._traducoes_em_memoria.update(pacote.traducoes_em_memoria)
         return instancia
 
     def _obter_dict_json_original(self, json_str: str) -> dict[str, Any]:
@@ -231,6 +237,79 @@ class CroquiModel(QObject):
     def limpar_anexos_em_memoria(self) -> None:
         """Limpa o buffer de anexos em memória."""
         self._anexos_em_memoria.clear()
+
+    def obter_sidecar_traducao(self, idioma: str) -> Any | None:
+        """Retorna o `SidecarTraducao` de um idioma a partir do buffer em memória (zero I/O)."""
+        return self._traducoes_em_memoria.get(idioma.strip().lower())
+
+    def obter_traducoes_em_memoria(self) -> dict[str, Any]:
+        """Retorna uma cópia rasa do mapa `{idioma: SidecarTraducao}` mantido em memória."""
+        return dict(self._traducoes_em_memoria)
+
+    def obter_entrada_traducao_memoria(self, idioma: str, uid: str, campo: str) -> Any | None:
+        """Obtém uma `EntradaTraducao` específica no buffer em memória ou `None`."""
+        sidecar = self.obter_sidecar_traducao(idioma)
+        if sidecar is None:
+            return None
+        return sidecar.entidades.get(uid, {}).get(campo)
+
+    def definir_sidecar_traducao_memoria(self, idioma: str, sidecar: Any | None) -> None:
+        """Substitui ou remove o sidecar de um idioma no buffer em memória e emite `traducoes_alteradas`."""
+        loc = idioma.strip().lower()
+        if sidecar is None or not getattr(sidecar, "entidades", None):
+            self._traducoes_em_memoria.pop(loc, None)
+            self._traducoes_modificadas.discard(loc)
+            self._traducoes_removidas.add(loc)
+        else:
+            self._traducoes_removidas.discard(loc)
+            self._traducoes_em_memoria[loc] = sidecar
+            self._traducoes_modificadas.add(loc)
+        self.traducoes_alteradas.emit(loc)
+
+    def definir_entrada_traducao_memoria(
+        self, idioma: str, uid: str, campo: str, entrada: Any | None
+    ) -> None:
+        """Atualiza ou remove uma única entrada `(uid, campo)` em memória e emite `traducoes_alteradas`."""
+        self.aplicar_lote_traducoes_memoria(idioma, [(uid, campo, entrada)])
+
+    def aplicar_lote_traducoes_memoria(
+        self,
+        idioma: str,
+        mutacoes: list[tuple[str, str, Any | None]],
+    ) -> None:
+        """Aplica em lote atualizações/remoções no sidecar em memória com uma única emissão de sinal."""
+        from editor.core.traducoes_croqui import SidecarTraducao
+
+        loc = idioma.strip().lower()
+        atual = self._traducoes_em_memoria.get(loc)
+        entidades: dict[str, dict[str, Any]] = (
+            {u: dict(campos) for u, campos in atual.entidades.items()} if atual is not None else {}
+        )
+        for uid, campo, entrada in mutacoes:
+            if entrada is None:
+                campos_u = entidades.get(uid)
+                if campos_u is not None:
+                    campos_u.pop(campo, None)
+                    if not campos_u:
+                        entidades.pop(uid, None)
+            else:
+                entidades.setdefault(uid, {})[campo] = entrada
+
+        if entidades:
+            self._traducoes_removidas.discard(loc)
+            self._traducoes_em_memoria[loc] = SidecarTraducao(idioma=loc, entidades=entidades)
+            self._traducoes_modificadas.add(loc)
+        else:
+            self._traducoes_em_memoria.pop(loc, None)
+            self._traducoes_modificadas.discard(loc)
+            self._traducoes_removidas.add(loc)
+        self.traducoes_alteradas.emit(loc)
+
+    def limpar_traducoes_em_memoria(self) -> None:
+        """Limpa completamente o buffer transacional de traduções em memória."""
+        self._traducoes_em_memoria.clear()
+        self._traducoes_modificadas.clear()
+        self._traducoes_removidas.clear()
 
     def obter_croqui_readonly(self) -> Any:
         """Retorna uma view somente leitura do Croqui encapsulado."""
@@ -431,6 +510,36 @@ class CroquiModel(QObject):
             self._cache_json_original,
         )
 
+        from editor.core.traducoes_croqui import (
+            IDIOMA_ORIGINAL_PADRAO,
+            ErroValidacaoTraducao,
+            carregar_todos_sidecars_disco,
+            validar_idioma_original,
+        )
+
+        idioma_orig_bruto = str(getattr(self.__croqui, "idioma_original", "") or "").strip()
+        try:
+            idioma_orig = (
+                validar_idioma_original(idioma_orig_bruto)
+                if idioma_orig_bruto
+                else IDIOMA_ORIGINAL_PADRAO
+            )
+            sidecars_disco = carregar_todos_sidecars_disco(
+                caminho_db_path, idioma_original=idioma_orig
+            )
+        except ErroValidacaoTraducao as exc_trad:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                exc_trad,
+                etapa="carregar_traducoes_croqui",
+                id_croqui=str(getattr(self.__croqui, "id", "") or ""),
+            )
+            sidecars_disco = {}
+        self._traducoes_em_memoria = dict(sidecars_disco)
+        self._traducoes_modificadas.clear()
+        self._traducoes_removidas.clear()
+
         if hasattr(self, "_indice_uids") and self._indice_uids is not None:
             self._indice_uids.carregar_do_croqui(self.__croqui)
 
@@ -514,6 +623,35 @@ class CroquiModel(QObject):
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 destino.write_bytes(bytes_anexo)
 
+        if (
+            self._traducoes_modificadas
+            or self._traducoes_removidas
+            or (persistir_no_disco and self._traducoes_em_memoria)
+        ):
+            from editor.core.traducoes_croqui import salvar_sidecar_traducao
+
+            pasta_i18n = caminho_db_path / "i18n"
+            alvos_salvar = (
+                sorted(self._traducoes_em_memoria.keys())
+                if persistir_no_disco
+                else sorted(self._traducoes_modificadas)
+            )
+            for loc_salvo in alvos_salvar:
+                sidecar = self._traducoes_em_memoria.get(loc_salvo)
+                if sidecar is not None:
+                    salvar_sidecar_traducao(pasta_i18n / f"{loc_salvo}.yaml", sidecar)
+                if mesmo_db:
+                    self._traducoes_modificadas.discard(loc_salvo)
+            for loc_rem in list(self._traducoes_removidas):
+                if loc_rem not in self._traducoes_em_memoria:
+                    arq_rem = pasta_i18n / f"{loc_rem}.yaml"
+                    if arq_rem.is_file():
+                        arq_rem.unlink(missing_ok=True)
+                if mesmo_db:
+                    self._traducoes_removidas.discard(loc_rem)
+            if pasta_i18n.is_dir() and not any(pasta_i18n.iterdir()):
+                pasta_i18n.rmdir()
+
         croqui_msg_copy = Croqui()
         croqui_msg_copy.CopyFrom(self.__croqui)
 
@@ -534,6 +672,12 @@ class CroquiModel(QObject):
                         pag.uid = gerar_uid()
                         if len(lista_orig) > idx_p:
                             lista_orig[idx_p].uid = pag.uid
+
+        for idx_pat, pat in enumerate(croqui_msg_copy.patrocinadores):
+            if not validar_uid(pat.uid):
+                pat.uid = gerar_uid()
+                if len(self.__croqui.patrocinadores) > idx_pat:
+                    self.__croqui.patrocinadores[idx_pat].uid = pat.uid
 
         def _reordenar_recursivamente(d_novo: Any, d_original: Any) -> Any:
             if isinstance(d_novo, list) and isinstance(d_original, list):
@@ -1067,6 +1211,19 @@ class CroquiModel(QObject):
                     novo_cam_nav = f"{Path(novo_cam_nav).stem}.yaml"
 
                 nav_c = arq_nav.conteudo
+                nav_ref = (
+                    arq_nav_ref.conteudo
+                    if arq_nav_ref.WhichOneof("arquivo") == "conteudo"
+                    else None
+                )
+                for col_nav in ("estacionamentos", "trechos", "marcos"):
+                    lista_nav_copy = getattr(nav_c, col_nav)
+                    lista_nav_ref = getattr(nav_ref, col_nav) if nav_ref is not None else []
+                    for idx_n, item_n in enumerate(lista_nav_copy):
+                        if not validar_uid(item_n.uid):
+                            item_n.uid = gerar_uid()
+                            if len(lista_nav_ref) > idx_n:
+                                lista_nav_ref[idx_n].uid = item_n.uid
                 possui_nav = bool(
                     len(nav_c.trechos) > 0
                     or len(nav_c.estacionamentos) > 0
@@ -1090,6 +1247,15 @@ class CroquiModel(QObject):
                     nav_dict = sanitizar_dicionario_sem_extensoes(
                         MessageToDict(nav_c, preserving_proto_field_name=True)
                     )
+                    if isinstance(nav_dict, dict):
+                        for col_nav in ("estacionamentos", "trechos", "marcos"):
+                            for item_d in nav_dict.get(col_nav) or []:
+                                if isinstance(item_d, dict) and "uid" in item_d:
+                                    n_uid = item_d.pop("uid")
+                                    novo_n = {"uid": n_uid}
+                                    novo_n.update(item_d)
+                                    item_d.clear()
+                                    item_d.update(novo_n)
                     if cache_md_out is not None:
                         cache_md_out[novo_cam_nav] = (nav_dict, "")
                     if persistir_no_disco:
@@ -1318,6 +1484,14 @@ class CroquiModel(QObject):
                             novo_p.update(p)
                             p.clear()
                             p.update(novo_p)
+
+            for pat_d in resultado.get("patrocinadores") or []:
+                if isinstance(pat_d, dict) and "uid" in pat_d:
+                    pat_uid = pat_d.pop("uid")
+                    novo_pat = {"uid": pat_uid}
+                    novo_pat.update(pat_d)
+                    pat_d.clear()
+                    pat_d.update(novo_pat)
 
         return resultado if isinstance(resultado, dict) else {}
 

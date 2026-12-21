@@ -1,0 +1,68 @@
+# Especificação: Traduções Offline-First de Croquis (`traducoes-croquis`)
+
+## Purpose
+
+Define o formato canônico de sidecars de tradução (`database/<croqui_id>/i18n/<locale>.yaml`), o ciclo de vida de UIDs permanentes para entidades traduzíveis, a compilação determinística em pacotes binários leves (`traducoes/<locale>.binarypb`), a aba de Traduções no Editor Desktop, o critério de qualidade e as ferramentas MCP da PEA-0023.
+
+## Requirements
+
+### Requirement: Extração canônica de campos traduzíveis e hash determinístico
+O sistema SHALL extrair deterministicamente todos os campos textuais não vazios da matriz canônica da PEA-0023 (`Croqui`, `PaginaTexto`, `Grupo`, `Setor`, `Escalada` e enfiadas, `PontoDeInteresse.texto_visivel`, `Estacionamento`, `TrechoNavegacao.nome`, `MarcoNavegacao` e `Patrocinador.mensagem`), preservando nomes próprios sem tradução e calculando `hash_origem` de 16 caracteres hexadecimais sobre o texto bruto pré-`aplicar_tabela_nas_imagens`.
+
+#### Scenario: Extração completa preservando nomes próprios e hash pré-tabela
+- **WHEN** um croqui contém resumo, páginas Markdown com imagens `![legenda](imagens/foto.webp)` em `regras`/`explorar`/`comunidade` (base e subpáginas), grupos, setores, vias com enfiadas, POI com `texto_visivel` e `rotulo`, estacionamento, trecho, marco de navegação e patrocinador
+- **THEN** a extração inclui exatamente os campos traduzíveis não vazios indexados por `(uid, campo)`, exclui nomes próprios/rótulos/URLs e calcula o mesmo `hash_origem` sobre o Markdown bruto independentemente de `\r\n` ou `\n`
+
+### Requirement: Migração 0010 e ciclo de vida contínuo de UIDs permanentes
+A migração `0010_idioma_original_e_uids_traducao.py` (`MIGRATION_ID = 10`, `AFETA_VERSAO_SERVING = False`) SHALL preencher `idioma_original: pt` em croquis sem idioma definido, gerar `uid` NanoID 14c Base62 único para `Patrocinador`, `Estacionamento`, `TrechoNavegacao` e `MarcoNavegacao` de forma idempotente, e o Editor/pipeline SHALL gerar, indexar, sanear e auditar UIDs dessas 4 entidades em toda criação ou edição posterior.
+
+#### Scenario: Migração idempotente e preservação de idioma já definido
+- **WHEN** a migração `0010` é aplicada duas vezes sobre um croqui sem `idioma_original` (e outro com `idioma_original: fr`) contendo entidades de navegação e patrocinador sem `uid`
+- **THEN** o primeiro recebe `idioma_original: pt`, o segundo preserva `idioma_original: fr`, todos ganham UIDs Base62 de 14 caracteres únicos sem colisão e `ultima_migracao: 10`, e a segunda execução não altera arquivos nem muda `get_db_version()` (`v4`)
+
+#### Scenario: Novas entidades de navegação e patrocinador sempre recebem UID permanente
+- **WHEN** um estacionamento, trecho (incluindo divisão/junção ou importação GPX), marco ou patrocinador é criado após a migração `0010`
+- **THEN** a entidade recebe automaticamente um `uid` Base62 de 14 caracteres indexado no `CroquiModel`, gravado como primeira chave no YAML e validado por `sanear_uids_croqui` e `auditar_uids_database`
+
+### Requirement: Sidecars YAML por idioma, validação Fail-Fast e compilação
+O sistema SHALL armazenar traduções em `database/<croqui_id>/i18n/<locale>.yaml` (SPDX ODbL-1.0), validando fail-fast `idioma_original`, catálogo de 9 idiomas (`idioma != idioma_original`), `origem` em `ia`/`humano`, integridade de links/imagens Markdown e ausência de chaves órfãs no build, aplicando `aplicar_tabela_nas_imagens` ao texto compilado nos campos Markdown compatíveis com `compilar_croqui`.
+
+#### Scenario: Validador bloqueia alteração acidental de imagem ou URL pela IA
+- **WHEN** uma tradução Markdown altera ou omite um caminho `imagens/mapa.webp` ou uma URL `https://...` presente no texto original
+- **THEN** o validador de integridade Markdown levanta `ErroValidacaoTraducao` explicitamente, reporta ao Sentry no build e impede a persistência ou compilação
+
+#### Scenario: Compilação gera pacote binário leve com legendas preservadas e diff de PR limpo
+- **WHEN** um sidecar `i18n/ja.yaml` possui uma entrada em dia (`origem: humano`) com imagem Markdown e outra desatualizada (`origem: ia`)
+- **THEN** a compilação gera `traducoes/ja.binarypb` com `desatualizada=False` (`OrigemTraducao.HUMANO`) e legenda convertida por `aplicar_tabela_nas_imagens`, `desatualizada=True` (`OrigemTraducao.IA`), registra o arquivo em `Croqui.arquivos_externos` e `arquivos_serving.yaml`, e o diff/resumo de PR exibe traduções em seção própria sem tratá-las como `DiffImagem`
+
+#### Scenario: Chaves órfãs em sidecars falham no build mas não travam diagnóstico do Editor
+- **WHEN** um sidecar `i18n/en.yaml` referencia um `(uid, campo)` removido do croqui
+- **THEN** `compilar_pacote_traducao(validar_uids_orfaos=True)` falha ruidosamente no build/CI, enquanto `diagnosticar_traducoes_croqui` ignora a chave órfã no denominador e a reporta separadamente sem impedir a abertura do croqui no Editor
+
+### Requirement: Corte limpo de ResumoCroqui.resumo e ResumoCroqui.descricao no índice
+O pipeline de compilação (`deploy_generated.py` e `preparar_submissao_lib.py`) SHALL deixar de popular `ResumoCroqui.resumo` e `ResumoCroqui.descricao` ao construir `indice.binarypb` e `indice.yaml`, removendo `sintetizar_retrocompatibilidade_resumo_v4`, propagando `db_dir` em `passo_c_gerar_indice` e incluindo `pasta_anexos` e `pasta_traducoes` em `tamanho_download_bytes`.
+
+#### Scenario: Índice compilado sem campos removidos e com tamanho incluindo traduções
+- **WHEN** `deploy_generated.py` compila um croqui com pacotes `traducoes/*.binarypb` usando um diretório de banco temporário
+- **THEN** `indice.binarypb` não popula `resumo`/`descricao`, `nota_qualidade` é calculada a partir do `db_dir` informado, `tamanho_download_bytes` soma `traducoes/` e `anexos/`, e o teste AST bloqueia novas referências a `ResumoCroqui.resumo` ou `ResumoCroqui.descricao`
+
+### Requirement: Tarefa proporcional de traduções no Painel de Qualidade sem bloquear UI
+O motor `avaliador_nota_qualidade.py` SHALL registrar `etapa2_traducoes_croqui` (Etapa 2, `100` pts, `meta_proporcao = 1.0`, `autonomia_ia = "autonoma"`), avaliando a partir do buffer em memória na GUI (sem I/O na UI thread) e do disco no CLI/deploy, com ação rápida para `page:traducoes` e coluna correspondente em `medir_saude_croquis.py`.
+
+#### Scenario: Pontuação proporcional reativa em memória na GUI
+- **WHEN** um croqui com 2 campos traduzíveis (16 pares nos 8 idiomas-alvo) tem 8 pares atualizados no buffer em memória do `CroquiModel` (2 desatualizados e 6 faltando)
+- **THEN** `etapa2_traducoes_croqui` pontua `50/100` sem ler o disco na UI thread, atualiza imediatamente o `WidgetPainelQualidade` via sinal `traducoes_alteradas` e eleva `nota_maxima` do catálogo para `9080`
+
+### Requirement: Buffer transacional, ComandoEditor e aba Traduções no Editor Desktop
+O Editor Desktop SHALL manter traduções em buffer de memória no `CroquiModel` (carregado em background em `carregador_croqui.py` e persistido somente no salvamento explícito), executar toda edição via subclasses de `ComandoEditor` serializáveis no `GerenciadorDiario` e oferecer a aba lazy-loaded `page:traducoes` com revisão lado a lado e preview Markdown único.
+
+#### Scenario: Edição, Undo/Redo, recuperação de diário e Descartar alterações
+- **WHEN** o usuário edita uma tradução na aba `page:traducoes`, aciona Desfazer/Refazer ou fecha descartando alterações (`Discard`)
+- **THEN** o comando grava no `GerenciadorDiario` sem erro e é restaurável por `deserializar_comando`, o arquivo `i18n/<locale>.yaml` só é escrito em disco ao salvar o croqui (nunca corrompendo `Discard`), e o `Croqui.idioma_original` na aba Dados usa seletor fechado com os 9 idiomas suportados
+
+### Requirement: Ferramentas MCP para listagem e gravação segura de traduções
+O `ServidorMCP` SHALL expor `aresta_listar_traducoes_pendentes` e `aresta_salvar_traducoes_croqui` no catálogo unificado (`registro_ferramentas.py`), retornando `traducao_anterior` e `origem_anterior` para entradas desatualizadas e gravando traduções em lote no buffer do `CroquiModel` via `ComandoSalvarLoteTraducoes` após validar integridade Markdown e calcular `hash_origem`.
+
+#### Scenario: Atualização via MCP preserva referência humana prévia e integra com histórico
+- **WHEN** o texto original de uma regra revisada anteriormente por humano (`origem: humano`) é alterado e o agente invoca `aresta_listar_traducoes_pendentes` seguido de `aresta_salvar_traducoes_croqui(..., origem="ia")`
+- **THEN** a listagem expõe `status: "desatualizada"` com `traducao_anterior` e `origem_anterior: "humano"`, a gravação valida links/imagens Markdown e empilha um único `ComandoSalvarLoteTraducoes` serializável no diário com `origem: ia` e o novo `hash_origem`, persistindo no disco apenas ao salvar (`aresta_salvar`)

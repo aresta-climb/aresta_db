@@ -40,6 +40,7 @@ class Icones:
         "mapas": "fa5s.map-marked-alt",
         "navegacao": "fa5s.route",
         "betas": "fa5s.video",
+        "traducoes": "fa5s.language",
         "historico": "fa5s.history",
         "ciencia": "fa5s.flask",
         "lixeira": "fa5s.trash-alt",

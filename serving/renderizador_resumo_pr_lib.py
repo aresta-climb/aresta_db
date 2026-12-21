@@ -26,6 +26,7 @@ from serving.diff_croqui_pr_lib import (
     DiffImagem,
     DiffMapa,
     DiffPontoMapa,
+    DiffTraducao,
     MarcadorLinhaVisual,
     PontoMapaVisual,
     ResumoDiffPullRequest,
@@ -441,6 +442,28 @@ def _renderizar_cartao_imagem(
     """
 
 
+def _renderizar_cartao_traducao(trad: DiffTraducao) -> str:
+    """Renderiza um pacote de tradução binário alterado sem gerar tag `<img>`."""
+    if trad.status == "modificado":
+        detalhe = f"Antes: {trad.tamanho_kb_antes} KB → Depois: {trad.tamanho_kb_depois} KB"
+    elif trad.status == "adicionado":
+        detalhe = f"Adicionado ({trad.tamanho_kb_depois} KB)"
+    else:
+        detalhe = f"Removido ({trad.tamanho_kb_antes} KB)"
+
+    return f"""
+    <div class="cartao-item item-filtravel" data-categoria="traducao" data-status="{trad.status}">
+      <div class="cabecalho-cartao">
+        <div>
+          <span class="badge badge-{trad.status}">TRADUÇÃO {trad.status.upper()}</span>
+          <strong>{html.escape(trad.idioma.upper())}</strong>
+          <span class="subtexto">({html.escape(trad.caminho_relativo)} · {detalhe})</span>
+        </div>
+      </div>
+    </div>
+    """
+
+
 def _renderizar_bloco_croqui(
     croqui: DiffCroqui,
     numero_pr: int,
@@ -459,6 +482,7 @@ def _renderizar_bloco_croqui(
     imagens_html = "".join(
         _renderizar_cartao_imagem(img, numero_pr, url_base_serving) for img in croqui.imagens
     )
+    traducoes_html = "".join(_renderizar_cartao_traducao(t) for t in croqui.traducoes)
     entidades_html = "".join(_renderizar_cartao_entidade(e) for e in croqui.entidades)
 
     return f"""
@@ -470,6 +494,7 @@ def _renderizar_bloco_croqui(
       {meta_html}
       {mapas_html}
       {imagens_html}
+      {traducoes_html}
       {entidades_html}
     </section>
     """
@@ -790,7 +815,7 @@ def renderizar_resumo_html(
       <div>
         <div class="etiqueta">Resumo Visual de Alterações</div>
         <h1>Prévia da Pull Request #{numero_pr}</h1>
-        <p class="subtexto" style="margin-left: 0;">Commit: <code>{html.escape(commit_curto)}</code> · Escaladas: +{resumo.total_escaladas_adicionadas} / ~{resumo.total_escaladas_modificadas} / -{resumo.total_escaladas_removidas} · Mapas: {resumo.total_mapas_alterados} · Imagens: {resumo.total_imagens_alteradas}</p>
+        <p class="subtexto" style="margin-left: 0;">Commit: <code>{html.escape(commit_curto)}</code> · Escaladas: +{resumo.total_escaladas_adicionadas} / ~{resumo.total_escaladas_modificadas} / -{resumo.total_escaladas_removidas} · Mapas: {resumo.total_mapas_alterados} · Imagens: {resumo.total_imagens_alteradas} · Traduções: {resumo.total_traducoes_alteradas}</p>
         <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
           <span class="codigo-box" id="codigo-pr">{codigo_formatado}</span>
           <button type="button" class="btn-secundario" onclick="navigator.clipboard.writeText('{codigo_formatado}')">Copiar Código</button>
@@ -813,6 +838,7 @@ def renderizar_resumo_html(
       <button type="button" class="btn-modo" onclick="filtrarItens('removido', this)">Removidas (-{resumo.total_escaladas_removidas})</button>
       <button type="button" class="btn-modo" onclick="filtrarCategoria('mapa', this)">Mapas ({resumo.total_mapas_alterados})</button>
       <button type="button" class="btn-modo" onclick="filtrarCategoria('imagem', this)">Imagens ({resumo.total_imagens_alteradas})</button>
+      <button type="button" class="btn-modo" onclick="filtrarCategoria('traducao', this)">Traduções ({resumo.total_traducoes_alteradas})</button>
     </nav>
 
     {blocos_croquis}
@@ -904,7 +930,7 @@ def renderizar_comentario_pr_markdown(
         f"| **Escaladas** | +{resumo.total_escaladas_adicionadas} | ~{resumo.total_escaladas_modificadas} | -{resumo.total_escaladas_removidas} |",
         f"| **Setores** | +{resumo.total_setores_adicionados} | ~{resumo.total_setores_modificados} | -{resumo.total_setores_removidos} |",
         "",
-        f"- 🗺️ **Mapas alterados:** {resumo.total_mapas_alterados} · 🖼️ **Imagens alteradas:** {resumo.total_imagens_alteradas}",
+        f"- 🗺️ **Mapas alterados:** {resumo.total_mapas_alterados} · 🖼️ **Imagens alteradas:** {resumo.total_imagens_alteradas} · 🌐 **Traduções alteradas:** {resumo.total_traducoes_alteradas}",
         f"- 🔑 **Código de pareamento no App:** `{codigo_formatado}`",
         f"- 📱 **Abrir direto no App Aresta Climb:** [{link_app}]({link_app})",
         f"- 🔍 **Ver Resumo Visual e Diff Interativo:** [{link_resumo}]({link_resumo})",

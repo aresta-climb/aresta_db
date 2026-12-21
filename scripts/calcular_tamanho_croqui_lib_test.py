@@ -126,6 +126,25 @@ class CalcularTamanhoCroquiLibTest(unittest.TestCase):
             # 100 + 200 + 350 + 150 = 800
             self.assertEqual(tamanho, 800)
 
+    def test_calcular_tamanho_com_pasta_traducoes(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            base_dir = Path(tmp_dir)
+            compilado_pb = base_dir / "compilado.binarypb"
+            compilado_pb.write_bytes(b"x" * 100)
+
+            traducoes_dir = base_dir / "traducoes"
+            traducoes_dir.mkdir()
+            (traducoes_dir / "en.binarypb").write_bytes(b"e" * 240)
+            (traducoes_dir / "ja.binarypb").write_bytes(b"j" * 160)
+
+            tamanho = calcular_tamanho_croqui_bytes(
+                caminho_compilado=compilado_pb,
+                pasta_imagens=None,
+                pasta_traducoes=traducoes_dir,
+            )
+            # 100 + 240 + 160 = 500
+            self.assertEqual(tamanho, 500)
+
 
 if __name__ == "__main__":
     unittest.main()

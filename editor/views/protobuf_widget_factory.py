@@ -208,6 +208,19 @@ class ProtobufWidgetFactory:
             combo.setMaximumWidth(200)
             return combo
 
+        if (
+            field_descriptor.type == FieldDescriptor.TYPE_STRING
+            and field_descriptor.name == "idioma_original"
+            and getattr(field_descriptor.containing_type, "name", "") == "Croqui"
+        ):
+            from editor.core.traducoes_croqui import IDIOMAS_SUPORTADOS, rotulo_idioma
+
+            combo_idioma = ComboBoxSemScroll()
+            for codigo in IDIOMAS_SUPORTADOS:
+                combo_idioma.addItem(rotulo_idioma(codigo), codigo)
+            combo_idioma.setMaximumWidth(240)
+            return combo_idioma
+
         line_edit_str = QLineEdit()
         line_edit_str.setMaximumWidth(450)
         return line_edit_str

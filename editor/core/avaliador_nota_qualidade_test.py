@@ -75,7 +75,7 @@ def test_croqui_vazio_retorna_nota_zero_e_nao_pronto_para_publicar() -> None:
     resultado = avaliar_nota_qualidade_croqui(croqui)
 
     assert resultado.nota_qualidade == 0
-    assert resultado.nota_maxima == 8980
+    assert resultado.nota_maxima == 9080
     assert resultado.pronto_para_publicar is False
     assert resultado.publicado is False
     assert len(resultado.etapas) == 3
@@ -256,7 +256,7 @@ def test_aplicabilidade_automatica_boulder_dispensa_extensao_protecoes_e_aceita_
 def test_avaliacao_completa_todas_etapas_e_suporte_a_dicionario_e_disco(tmp_path: Path) -> None:
     """
     Dado um croqui que cumpre todos os critérios das Etapas 1, 2 e 3 (tanto via Protobuf
-    quanto via dicionário YAML + arquivos .md no disco), então atinge a nota máxima 8980.
+    quanto via dicionário YAML + arquivos .md no disco), então atinge a nota máxima 9080.
     """
     croqui = _criar_croqui_etapa1_completa_setor_unico()
     croqui.publicar_croqui = True
@@ -315,9 +315,34 @@ def test_avaliacao_completa_todas_etapas_e_suporte_a_dicionario_e_disco(tmp_path
     beta.fonte = beta_pb2.FonteMidia.YOUTUBE
     beta.url = "https://youtube.com/watch?v=dQw4w9WgXcQ"
 
-    resultado_proto = avaliar_nota_qualidade_croqui(croqui)
-    assert resultado_proto.nota_qualidade == 8980
-    assert resultado_proto.nota_maxima == 8980
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        extrair_campos_traduziveis_croqui,
+        idiomas_alvo_para,
+        salvar_sidecar_traducao,
+    )
+
+    croqui.idioma_original = "pt"
+    campos_proto = extrair_campos_traduziveis_croqui(croqui)
+    sidecars_proto = {
+        loc: SidecarTraducao(
+            idioma=loc,
+            entidades={c.uid: {} for c in campos_proto},
+        )
+        for loc in idiomas_alvo_para("pt")
+    }
+    for loc, sc in sidecars_proto.items():
+        for c in campos_proto:
+            sc.entidades[c.uid][c.campo] = EntradaTraducao(
+                texto=f"[{loc}] {c.texto_original}",
+                hash_origem=c.hash_origem,
+                origem="humano",
+            )
+
+    resultado_proto = avaliar_nota_qualidade_croqui(croqui, traducoes_em_memoria=sidecars_proto)
+    assert resultado_proto.nota_qualidade == 9080
+    assert resultado_proto.nota_maxima == 9080
     assert resultado_proto.pronto_para_publicar is True
     assert resultado_proto.publicado is True
     assert all(etapa.concluida for etapa in resultado_proto.etapas)
@@ -482,10 +507,27 @@ nos:
         ),
     }
 
+    dados_yaml["idioma_original"] = "pt"
+    campos_yaml = extrair_campos_traduziveis_croqui(
+        dados_yaml, croqui_path=tmp_path, cache_md=cache_md
+    )
+    for loc in idiomas_alvo_para("pt"):
+        ent_loc: dict[str, dict[str, EntradaTraducao]] = {}
+        for c in campos_yaml:
+            ent_loc.setdefault(c.uid, {})[c.campo] = EntradaTraducao(
+                texto=f"[{loc}] {c.texto_original}",
+                hash_origem=c.hash_origem,
+                origem="ia",
+            )
+        salvar_sidecar_traducao(
+            tmp_path / "i18n" / f"{loc}.yaml",
+            SidecarTraducao(idioma=loc, entidades=ent_loc),
+        )
+
     resultado_dict = avaliar_nota_qualidade_croqui(
         dados_yaml, croqui_path=tmp_path, cache_md=cache_md
     )
-    assert resultado_dict.nota_qualidade == 8980
+    assert resultado_dict.nota_qualidade == 9080
     assert resultado_dict.pronto_para_publicar is True
 
     # Se malha_estrada.yaml tiver nó com distancia_metros > 0 sem duracao_minutos > 0, considera desatualizada
@@ -1083,3 +1125,80 @@ def test_catalogo_declarativo_pendencias_completas_por_uid_e_detalhes_hillclimb(
     t_rev = todas_tarefas["etapa3_revisao_final"]
     assert t_rev.autonomia_ia == "requer_humano"
     assert "NUNCA" in t_rev.orientacao_handoff_humano
+
+
+def test_etapa2_traducoes_croqui_pontuacao_proporcional_desatualizadas_e_zero_io_memoria(
+    tmp_path: Path,
+) -> None:
+    """Valida a tarefa etapa2_traducoes_croqui (100 pts, 100% meta, desatualizada=0, memória sem disco)."""
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        calcular_hash_origem,
+    )
+
+    croqui = croqui_pb2.Croqui(
+        uid="CrqQualTrad001",
+        id="br_mg_qt",
+        nome="Serra QT",
+        idioma_original="pt",
+        resumo="Resumo original.",
+    )
+    h_ok = calcular_hash_origem("Resumo original.")
+
+    # 1. Sem traduções -> 0 pts, 8 pendentes (8 idiomas x 1 campo)
+    res0 = avaliar_nota_qualidade_croqui(croqui, traducoes_em_memoria={})
+    t0 = {t.id_tarefa: t for t in res0.etapas[1].tarefas}["etapa2_traducoes_croqui"]
+    assert t0.pontos_obtidos == 0
+    assert t0.concluida is False
+    assert t0.progresso_atual == 0
+    assert t0.progresso_total == 8
+    assert t0.autonomia_ia == "autonoma"
+    assert t0.acoes[0].uri_contexto == "page:traducoes"
+
+    # 2. Metade atualizada (4/8) + 1 desatualizada (não conta) -> 50 pts
+    sidecars_parciais = {
+        loc: SidecarTraducao(
+            idioma=loc,
+            entidades={
+                "CrqQualTrad001": {
+                    "resumo": EntradaTraducao(texto=f"Ok {loc}", hash_origem=h_ok, origem="ia")
+                }
+            },
+        )
+        for loc in ("en", "es", "fr", "de")
+    }
+    sidecars_parciais["it"] = SidecarTraducao(
+        idioma="it",
+        entidades={
+            "CrqQualTrad001": {
+                "resumo": EntradaTraducao(
+                    texto="Vecchio", hash_origem="0000000000000000", origem="ia"
+                )
+            }
+        },
+    )
+    res50 = avaliar_nota_qualidade_croqui(croqui, traducoes_em_memoria=sidecars_parciais)
+    t50 = {t.id_tarefa: t for t in res50.etapas[1].tarefas}["etapa2_traducoes_croqui"]
+    assert t50.pontos_obtidos == 50
+    assert t50.concluida is False
+    assert t50.detalhes["desatualizadas"] == 1
+    assert t50.detalhes["faltando"] == 3
+
+    # 3. 100% traduzido em memória (mesmo sem nenhum arquivo em tmp_path/i18n/) -> 100 pts e concluída
+    for loc in ("it", "nl", "ja", "ar"):
+        sidecars_parciais[loc] = SidecarTraducao(
+            idioma=loc,
+            entidades={
+                "CrqQualTrad001": {
+                    "resumo": EntradaTraducao(texto=f"Ok {loc}", hash_origem=h_ok, origem="humano")
+                }
+            },
+        )
+    res100 = avaliar_nota_qualidade_croqui(
+        croqui, croqui_path=tmp_path, traducoes_em_memoria=sidecars_parciais
+    )
+    t100 = {t.id_tarefa: t for t in res100.etapas[1].tarefas}["etapa2_traducoes_croqui"]
+    assert t100.pontos_obtidos == 100
+    assert t100.concluida is True
+    assert t100.pendencias == ()

@@ -202,6 +202,23 @@ def test_booleano_e_enum_usam_combobox_sem_scroll(qapp):
     assert isinstance(widget_enum, ComboBoxSemScroll)
 
 
+def test_idioma_original_croqui_usa_combobox_sem_scroll_com_9_idiomas_autonimos(qapp):
+    """Garante que Croqui.idioma_original renderiza ComboBoxSemScroll com os 9 idiomas (SIGLA · Autônimo)."""
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.core.traducoes_croqui import IDIOMAS_SUPORTADOS, rotulo_idioma
+    from editor.views.protobuf_widget_factory import ComboBoxSemScroll
+
+    campo_idioma = Croqui.DESCRIPTOR.fields_by_name["idioma_original"]
+    widget = ProtobufWidgetFactory.create_widget(campo_idioma)
+
+    assert isinstance(widget, ComboBoxSemScroll)
+    assert widget.count() == 9
+    codigos = tuple(widget.itemData(i) for i in range(widget.count()))
+    rotulos = [widget.itemText(i) for i in range(widget.count())]
+    assert codigos == IDIOMAS_SUPORTADOS
+    assert rotulos == [rotulo_idioma(c) for c in IDIOMAS_SUPORTADOS]
+
+
 def test_spinbox_vazio_apagar_com_backspace_mantem_vazio_ao_perder_foco(qapp):
     """Garante que apagar o texto de um spinbox (deixando vazio) mantém o estado nulo/vazio
     ao perder o foco, em vez de reverter para o valor anterior ou 0."""

@@ -21,6 +21,7 @@ from editor.core.topologia_2d import juntar_polilinhas_adjacentes_2d
 from editor.models.croqui_model import CroquiModel
 from editor.models.readonly_proxy import _copia_segura
 from geoespacial.extrator_curvas_nivel import calcular_precomputados_trecho_tobler
+from scripts.gerenciar_uids_lib import gerar_uid, validar_uid
 
 
 def _normalizar_trecho_e_precomputados(
@@ -184,6 +185,7 @@ class NavegacaoController:
             raise ValueError("Um trecho de navegação exige pelo menos 2 pontos.")
         mapa = self.obter_mapa_navegacao()
         novo = mapa.trechos.add(
+            uid=gerar_uid(),
             nome=nome,
             modalidade=modalidade,
             sentido=sentido,
@@ -343,8 +345,12 @@ class NavegacaoController:
             if pts_2[-1] != pt:
                 pts_2.append(pt)
 
-        def _criar_sub(pontos_sub: Sequence[tuple[int, int]]) -> croqui_pb2.TrechoNavegacao:
+        def _criar_sub(
+            pontos_sub: Sequence[tuple[int, int]],
+            uid_sub: str,
+        ) -> croqui_pb2.TrechoNavegacao:
             sub = croqui_pb2.TrechoNavegacao(
+                uid=uid_sub,
                 nome=tr.nome,
                 modalidade=tr.modalidade,
                 sentido=tr.sentido,
@@ -355,10 +361,11 @@ class NavegacaoController:
             _normalizar_trecho_e_precomputados(sub)
             return sub
 
+        uid_parte_1 = tr.uid if validar_uid(tr.uid) else gerar_uid()
         novos_trechos = [
             *mapa.trechos[:indice_trecho],
-            _criar_sub(pts_1),
-            _criar_sub(pts_2),
+            _criar_sub(pts_1, uid_parte_1),
+            _criar_sub(pts_2, gerar_uid()),
             *mapa.trechos[indice_trecho + 1 :],
         ]
         del mapa.trechos[:]
@@ -382,7 +389,11 @@ class NavegacaoController:
             )
         unidos = [(round(pt.x), round(pt.y)) for pt in unidos_2d]
 
+        uid_fundido = (
+            ta.uid if validar_uid(ta.uid) else (tb.uid if validar_uid(tb.uid) else gerar_uid())
+        )
         fundido = croqui_pb2.TrechoNavegacao(
+            uid=uid_fundido,
             nome=ta.nome or tb.nome,
             modalidade=ta.modalidade,
             sentido=ta.sentido,
@@ -413,6 +424,7 @@ class NavegacaoController:
         """Adiciona um `Estacionamento` e retorna seu índice."""
         mapa = self.obter_mapa_navegacao()
         est = mapa.estacionamentos.add(
+            uid=gerar_uid(),
             nome=nome,
             tipo_veiculo=tipo_veiculo,
             url_google_maps=url_google_maps,
@@ -517,6 +529,7 @@ class NavegacaoController:
         """Adiciona um `MarcoNavegacao` (com foto WebP opcional em memória) e retorna seu índice."""
         mapa = self.obter_mapa_navegacao()
         marco = mapa.marcos.add(
+            uid=gerar_uid(),
             tipo=tipo,
             titulo=titulo,
             descricao=descricao,

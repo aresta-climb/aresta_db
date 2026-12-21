@@ -12,6 +12,7 @@ localizacao:
   latitude: -198980280
   longitude: -435366330
 caminho_thumbnail: imagens/capa_p0.webp
+idioma_original: pt
 paginas:
   explorar:
     conteudo:
@@ -56,4 +57,4 @@ setores_ou_grupos:
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

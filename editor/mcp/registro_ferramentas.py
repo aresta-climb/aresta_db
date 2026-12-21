@@ -21,6 +21,7 @@ from editor.mcp.ferramentas_ciclo_vida import registrar_ferramentas_ciclo_vida
 from editor.mcp.ferramentas_comandos import registrar_ferramentas_comandos
 from editor.mcp.ferramentas_conhecimento import registrar_ferramentas_conhecimento
 from editor.mcp.ferramentas_navegacao import registrar_ferramentas_navegacao
+from editor.mcp.ferramentas_traducao import registrar_ferramentas_traducao
 from editor.mcp.ferramentas_visao import registrar_ferramentas_visao
 from editor.mcp.servidor import ServidorMCP
 from editor.models.croqui_model import CroquiModel
@@ -85,5 +86,10 @@ def registrar_catalogo_ferramentas_croqui(
         historico,
         cliente_overpass=cliente_overpass,
         cliente_terrarium=cliente_terrarium,
+    )
+    registrar_ferramentas_traducao(
+        servidor,
+        croqui_model,
+        historico,
     )
     return mapas_controller

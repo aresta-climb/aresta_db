@@ -20,6 +20,7 @@ from editor.core.topologia_2d import (
     projetar_ponto_em_segmento_2d,
     simplificar_polilinha_rdp_2d,
 )
+from scripts.gerenciar_uids_lib import gerar_uid, validar_uid
 
 RAIO_PARADA_METROS = 5.0
 PASSO_AMOSTRAGEM_METROS = 4.0
@@ -70,6 +71,7 @@ class _ArestaMutavel:
     pontos_e7: list[tuple[int, int]]
     pontos_xy: list[Ponto2D]
     eh_nova: bool
+    uid: str = ""
 
 
 def _remover_acentos(texto: str) -> str:
@@ -365,6 +367,7 @@ def deduplicar_lote_gpx(
                         pontos_e7=pts_e7,
                         pontos_xy=[proj.para_xy(la, lo) for la, lo in pts_e7],
                         eh_nova=False,
+                        uid=str(t.uid or ""),
                     )
                 )
 
@@ -463,6 +466,7 @@ def deduplicar_lote_gpx(
                 pontos_e7=e7_1,
                 pontos_xy=xy_1,
                 eh_nova=ar_alvo.eh_nova,
+                uid=ar_alvo.uid,
             )
             sub2 = _ArestaMutavel(
                 nome=ar_alvo.nome,
@@ -578,8 +582,14 @@ def deduplicar_lote_gpx(
             mapa_out.base_vetorial.CopyFrom(mapa_existente.base_vetorial)
 
     indices_novos: list[int] = []
+    uids_trechos_usados: set[str] = set()
     for idx_t, ar in enumerate(arestas):
+        uid_trecho = (
+            ar.uid if validar_uid(ar.uid) and ar.uid not in uids_trechos_usados else gerar_uid()
+        )
+        uids_trechos_usados.add(uid_trecho)
         t_pb = mapa_out.trechos.add(
+            uid=uid_trecho,
             nome=ar.nome,
             modalidade=ar.modalidade,
             sentido=ar.sentido,
@@ -665,6 +675,7 @@ def deduplicar_lote_gpx(
             xy_cl = cl[0][0]
             if not any(xy_cl.distancia_ate(ex) <= 20.0 for ex in coords_est_existentes):
                 est_novo = mapa_out.estacionamentos.add(
+                    uid=gerar_uid(),
                     nome=titulo_limpo or "Estacionamento",
                     descricao=desc_limpa,
                 )
@@ -693,6 +704,7 @@ def deduplicar_lote_gpx(
 
         # 3. Marco intermediário de navegação (ponto único, com variantes_conflito se divergir)
         marco_novo = mapa_out.marcos.add(
+            uid=gerar_uid(),
             tipo=_inferir_tipo_marco(titulo_limpo, desc_limpa),
             titulo=titulo_limpo or "Marco",
             descricao=desc_limpa,

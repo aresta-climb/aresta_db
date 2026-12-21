@@ -317,6 +317,7 @@ def test_croqui_unificado_ordem_ergonomica_opcoes_e_submensagens() -> None:
         "caminho_thumbnail",
         "creditos",
         "publicar_croqui",
+        "idioma_original",
         "paginas",
         "mapas_gerais",
         "mapa_navegacao",
@@ -369,7 +370,36 @@ def test_croqui_unificado_ordem_ergonomica_opcoes_e_submensagens() -> None:
     )
 
     desc_resumo = indice_pb2.ResumoCroqui.DESCRIPTOR
-    for nome_campo, tag in (("resumo", 13), ("cidade", 14), ("estado", 15)):
+    assert desc_resumo.fields_by_name.get("descricao") is None
+    assert desc_resumo.fields_by_name.get("resumo") is None
+    assert desc_resumo.fields_by_number.get(3) is None
+    assert desc_resumo.fields_by_number.get(13) is None
+    for nome_campo, tag in (("cidade", 14), ("estado", 15)):
         f_res = desc_resumo.fields_by_name.get(nome_campo)
         assert f_res is not None
         assert f_res.number == tag
+
+    # Valida UIDs das 4 novas entidades traduzíveis e contrato de PacoteTraducaoCroqui
+    for msg_cls, tag_uid in (
+        (croqui_pb2.TrechoNavegacao, 7),
+        (croqui_pb2.Estacionamento, 6),
+        (croqui_pb2.MarcoNavegacao, 7),
+        (croqui_pb2.Patrocinador, 5),
+    ):
+        f_uid = msg_cls.DESCRIPTOR.fields_by_name.get("uid")
+        assert f_uid is not None
+        assert f_uid.number == tag_uid
+        assert (
+            f_uid.GetOptions().Extensions[croqui_pb2.formato_na_ui]
+            == croqui_pb2.CampoFormatoUi.INVISIVEL
+        )
+
+    for msg_trad in (
+        croqui_pb2.CampoTraduzido,
+        croqui_pb2.TraducaoEntidade,
+        croqui_pb2.PacoteTraducaoCroqui,
+    ):
+        assert (
+            msg_trad.DESCRIPTOR.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
+            == croqui_pb2.MensagemFormatoUi.INVISIVEL
+        )

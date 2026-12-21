@@ -424,6 +424,38 @@ class PaginaHistorico(PaginaBase):
         super().__init__("Histórico", parent, criar_placeholder=True)
 
 
+class PaginaTraducoes(PaginaBase):
+    """Página dedicada para traduções offline-first do croqui com instanciação lazy."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__("Traduções", parent, criar_placeholder=False)
+        self.editor: Any | None = None
+        self._dados_pendentes: tuple[Any, Any] | None = None
+
+    def tem_editor_instanciado(self) -> bool:
+        """Retorna True se o WidgetEditorTraducoes já foi construído sob demanda."""
+        return self.editor is not None
+
+    def garantir_editor_criado(self) -> Any:
+        """Instancia e conecta o WidgetEditorTraducoes sob demanda (lazy loading)."""
+        if self.editor is None:
+            layout = self.layout()
+            from editor.views.widget_editor_traducoes import WidgetEditorTraducoes
+
+            self.editor = WidgetEditorTraducoes(parent=self)
+            if layout:
+                layout.addWidget(self.editor)
+            if self._dados_pendentes is not None:
+                self.editor.carregar_dados(self._dados_pendentes[0], self._dados_pendentes[1])
+        return self.editor
+
+    def carregar_traducoes(self, model: Any, historico: Any) -> None:
+        """Armazena referências e atualiza o editor caso já instanciado."""
+        self._dados_pendentes = (model, historico)
+        if self.editor is not None:
+            self.editor.carregar_dados(model, historico)
+
+
 class JanelaPrincipal(QMainWindow):
     # Sinal emitido quando o usuário deseja voltar para a tela de carregamento
     solicitar_abrir_novo = Signal()
@@ -846,6 +878,11 @@ class JanelaPrincipal(QMainWindow):
         self.acao_nav_historico.setVisible(False)  # TODO: Habilitar quando for implementado
         self.acao_nav_historico.triggered.connect(lambda: self._trocar_pagina(6))
 
+        self.acao_nav_traducoes = QAction(Icones.obter("traducoes"), "Traduções", self)
+        self.acao_nav_traducoes.setToolTip("Traduções")
+        self.acao_nav_traducoes.setCheckable(True)
+        self.acao_nav_traducoes.triggered.connect(lambda: self._trocar_pagina(7))
+
         self.grupo_nav: list[QAction] = [
             self.acao_nav_painel,
             self.acao_nav_dados,
@@ -854,6 +891,7 @@ class JanelaPrincipal(QMainWindow):
             self.acao_nav_navegacao,
             self.acao_nav_betas,
             self.acao_nav_historico,
+            self.acao_nav_traducoes,
         ]
 
         # Adiciona ações na toolbar lateral (setSpacing(4) cuidará do gap)
@@ -876,6 +914,7 @@ class JanelaPrincipal(QMainWindow):
         self.pagina_navegacao: PaginaNavegacao = PaginaNavegacao(self)
         self.pagina_betas: PaginaBetas = PaginaBetas(self)
         self.pagina_historico: PaginaHistorico = PaginaHistorico(self)
+        self.pagina_traducoes: PaginaTraducoes = PaginaTraducoes(self)
 
         self.stack.addWidget(self.pagina_painel)
         self.stack.addWidget(self.pagina_dados)
@@ -884,6 +923,7 @@ class JanelaPrincipal(QMainWindow):
         self.stack.addWidget(self.pagina_navegacao)
         self.stack.addWidget(self.pagina_betas)
         self.stack.addWidget(self.pagina_historico)
+        self.stack.addWidget(self.pagina_traducoes)
 
         self.stack.setCurrentWidget(self.pagina_painel)
 
@@ -904,6 +944,8 @@ class JanelaPrincipal(QMainWindow):
             self.pagina_navegacao.garantir_editor_criado()
         elif indice == 5:
             self.pagina_betas.garantir_painel_criado()
+        elif indice == 7:
+            self.pagina_traducoes.garantir_editor_criado()
 
         self.stack.setCurrentIndex(indice)
         self._atualizar_acoes_contextuais()
@@ -917,6 +959,7 @@ class JanelaPrincipal(QMainWindow):
                 4: "page:navegacao",
                 5: "page:betas",
                 6: "page:historico",
+                7: "page:traducoes",
             }
             self.croqui_controller.set_contexto(mapa_paginas.get(indice, "page:dados"))
 
@@ -1212,6 +1255,13 @@ class JanelaPrincipal(QMainWindow):
             idx_hist = self.stack.indexOf(self.pagina_historico)
             if self.stack.currentIndex() != idx_hist:
                 self._trocar_pagina(idx_hist)
+        elif ctx.pagina == "traducoes":
+            idx_trad = self.stack.indexOf(self.pagina_traducoes)
+            if self.stack.currentIndex() != idx_trad:
+                self._trocar_pagina(idx_trad)
+            editor_trad = self.pagina_traducoes.garantir_editor_criado()
+            if editor_trad is not None and hasattr(editor_trad, "aplicar_contexto"):
+                editor_trad.aplicar_contexto(uri)
 
     def _perguntar_recuperacao_sessao(self, total_acoes: int) -> bool:
         from PySide6.QtWidgets import QDialog
@@ -1315,6 +1365,7 @@ class JanelaPrincipal(QMainWindow):
             self.pagina_betas.carregar_betas(
                 caminho_db, model=self.croqui_model, controller=self.croqui_controller
             )
+            self.pagina_traducoes.carregar_traducoes(self.croqui_model, self.historico)
 
             from editor.core.telemetria import anexar_diario_escopo, registrar_contexto_croqui
 
@@ -1483,6 +1534,7 @@ class JanelaPrincipal(QMainWindow):
             self.pagina_betas.carregar_betas(
                 caminho_db, model=self.croqui_model, controller=self.croqui_controller
             )
+            self.pagina_traducoes.carregar_traducoes(self.croqui_model, self.historico)
 
     def _on_salvar_sucesso(
         self,
@@ -2090,6 +2142,9 @@ class JanelaPrincipal(QMainWindow):
             return self.pagina_imagens.editor
         if alvo == "dados":
             return self.pagina_dados.editor_dados or self.pagina_dados
+        if alvo == "traducoes":
+            widget_trad: QWidget | None = self.pagina_traducoes.garantir_editor_criado()
+            return widget_trad
         return self
 
     def _obter_selecao_mcp(self) -> dict[str, Any]:
@@ -2102,6 +2157,7 @@ class JanelaPrincipal(QMainWindow):
             4: "navegacao",
             5: "betas",
             6: "historico",
+            7: "traducoes",
         }
         pagina = mapa_paginas.get(self.stack.currentIndex(), "dados")
         caminho = ""

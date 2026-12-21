@@ -143,6 +143,17 @@ class DiffImagem:
     tamanho_kb_depois: float = 0.0
 
 
+@dataclass(frozen=True)
+class DiffTraducao:
+    """Resultado da comparação de um pacote binário de tradução (`traducoes/<locale>.binarypb`)."""
+
+    idioma: str
+    caminho_relativo: str
+    status: str
+    tamanho_kb_antes: float = 0.0
+    tamanho_kb_depois: float = 0.0
+
+
 @dataclass
 class DiffCroqui:
     """Resumo completo de alterações de um croqui individual na Pull Request."""
@@ -155,6 +166,7 @@ class DiffCroqui:
     entidades: list[DiffEntidade] = field(default_factory=list)
     mapas: list[DiffMapa] = field(default_factory=list)
     imagens: list[DiffImagem] = field(default_factory=list)
+    traducoes: list[DiffTraducao] = field(default_factory=list)
     arquivos_base_copiados: list[str] = field(default_factory=list)
 
 
@@ -205,6 +217,10 @@ class ResumoDiffPullRequest:
     @property
     def total_imagens_alteradas(self) -> int:
         return sum(len(croqui.imagens) for croqui in self.croquis)
+
+    @property
+    def total_traducoes_alteradas(self) -> int:
+        return sum(len(croqui.traducoes) for croqui in self.croquis)
 
 
 def _carregar_croqui(caminho_pb: Path) -> croqui_pb2.Croqui:
@@ -743,6 +759,7 @@ def _processar_diff_croqui(
         dict.fromkeys(list(checksums_base.keys()) + list(checksums_pr.keys()))
     )
     diffs_imagens: list[DiffImagem] = []
+    diffs_traducoes: list[DiffTraducao] = []
     imagens_alteradas_set: set[str] = set()
     caminhos_base_por_img: dict[str, str] = {}
 
@@ -750,6 +767,25 @@ def _processar_diff_croqui(
         sha_b = checksums_base.get(caminho_rel)
         sha_p = checksums_pr.get(caminho_rel)
         if sha_b == sha_p:
+            continue
+        if caminho_rel.startswith("traducoes/"):
+            arq_b = dir_base / id_croqui / caminho_rel
+            arq_p = dir_pr / id_croqui / caminho_rel
+            kb_b = round(arq_b.stat().st_size / 1024.0, 1) if arq_b.is_file() else 0.0
+            kb_p = round(arq_p.stat().st_size / 1024.0, 1) if arq_p.is_file() else 0.0
+            idioma_pac = Path(caminho_rel).stem
+            status_trad = (
+                "adicionado" if sha_b is None else ("removido" if sha_p is None else "modificado")
+            )
+            diffs_traducoes.append(
+                DiffTraducao(
+                    idioma=idioma_pac,
+                    caminho_relativo=caminho_rel,
+                    status=status_trad,
+                    tamanho_kb_antes=kb_b,
+                    tamanho_kb_depois=kb_p,
+                )
+            )
             continue
         cat, onde = col_pr.usos_imagens.get(
             caminho_rel,
@@ -893,6 +929,7 @@ def _processar_diff_croqui(
         or alteracoes_meta
         or entidades
         or diffs_imagens
+        or diffs_traducoes
         or any(m.status != "inalterado" for m in diffs_mapas)
     )
     status_croqui = "novo" if eh_novo else ("modificado" if tem_mudanca else "inalterado")
@@ -906,6 +943,7 @@ def _processar_diff_croqui(
         entidades=entidades,
         mapas=diffs_mapas,
         imagens=diffs_imagens,
+        traducoes=diffs_traducoes,
         arquivos_base_copiados=copiados_base,
     )
 

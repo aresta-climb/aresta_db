@@ -120,11 +120,9 @@ class DeployGeneratedTest(unittest.TestCase):
             # Chama a função passo_c_gerar_indice e verifica o índice gerado
             indice = deploy_generated.passo_c_gerar_indice(compilados, checksums, is_producao=False)
 
-            # Verifica se o resumo foi criado com resumo, cidade, estado, espelho descricao v4 e precomputados
+            # Verifica se o resumo foi criado com cidade, estado e precomputados (sem resumo/descricao)
             self.assertEqual(len(indice.croquis), 1)
             resumo = indice.croquis[0]
-            self.assertEqual(resumo.resumo, "Falésia de quartzito clássica.")
-            self.assertEqual(resumo.descricao, "Falésia de quartzito clássica.")
             self.assertEqual(resumo.cidade, "Igarapé")
             self.assertEqual(resumo.estado, "MG")
             self.assertEqual(resumo.localizacao.latitude, -200800000)
@@ -139,7 +137,7 @@ class DeployGeneratedTest(unittest.TestCase):
             self.assertEqual(resumo.precomputados.total_highlines, 0)
             self.assertGreater(resumo.precomputados.nota_qualidade, 0)
 
-            # Verifica que o indice.yaml foi gravado estritamente com quebras LF (\n) e inclui resumo, cidade, estado e nota_qualidade
+            # Verifica que o indice.yaml foi gravado estritamente com quebras LF (\n), inclui cidade, estado e nota_qualidade, e omite resumo/descricao
             indice_yaml = Path(tmp_dir) / "indice.yaml"
             self.assertTrue(indice_yaml.is_file())
             self.assertNotIn(b"\r\n", indice_yaml.read_bytes())
@@ -150,10 +148,8 @@ class DeployGeneratedTest(unittest.TestCase):
                 dados_indice_yaml["croquis"][0]["precomputados"]["nota_qualidade"],
                 resumo.precomputados.nota_qualidade,
             )
-            self.assertEqual(
-                dados_indice_yaml["croquis"][0]["resumo"],
-                "Falésia de quartzito clássica.",
-            )
+            self.assertNotIn("resumo", dados_indice_yaml["croquis"][0])
+            self.assertNotIn("descricao", dados_indice_yaml["croquis"][0])
             self.assertEqual(dados_indice_yaml["croquis"][0]["cidade"], "Igarapé")
             self.assertEqual(dados_indice_yaml["croquis"][0]["estado"], "MG")
 
@@ -1942,6 +1938,265 @@ class DeployGeneratedTest(unittest.TestCase):
                 )
             self.assertNotIsInstance(ctx_misto.exception, deploy_generated.ErroValidacaoCompilacao)
             self.assertNotIsInstance(ctx_misto.exception.__cause__, ErroValidacaoCroqui)
+
+    def test_deploy_compila_sidecars_traducao_em_pacotes_binarios_manifesto_e_tamanho(self):
+        import tempfile
+
+        from aresta_api.proto.generated import croqui_pb2
+        from editor.core.traducoes_croqui import (
+            EntradaTraducao,
+            SidecarTraducao,
+            calcular_hash_origem,
+            salvar_sidecar_traducao,
+        )
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raiz = Path(tmp_dir)
+            db_dir = raiz / "database"
+            out_dir = raiz / "generated"
+            c_dir = db_dir / "croqui_i18n"
+            c_dir.mkdir(parents=True)
+
+            uid_croqui = gerar_uid()
+            uid_setor = gerar_uid()
+            desc_setor_orig = "Parede clássica.\n\n![Foto](imagens/foto.webp)"
+            (c_dir / "imagens").mkdir(parents=True)
+            from PIL import Image
+
+            Image.new("RGB", (64, 64), (10, 20, 30)).save(c_dir / "imagens" / "foto.webp", "WEBP")
+            (c_dir / "setor_1.md").write_text(
+                f"---\nuid: {uid_setor}\nnome: Setor Sul\n---\n{desc_setor_orig}\n",
+                encoding="utf-8",
+            )
+            (c_dir / "croqui.yaml").write_text(
+                f"uid: {uid_croqui}\n"
+                "id: croqui_i18n\n"
+                "nome: Serra Global\n"
+                "idioma_original: pt\n"
+                "resumo: Falésia internacional.\n"
+                "publicar_croqui: true\n"
+                "setores_ou_grupos:\n"
+                "  - setor:\n"
+                "      caminho: setor_1.md\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            sidecar_en = SidecarTraducao(
+                idioma="en",
+                entidades={
+                    uid_croqui: {
+                        "resumo": EntradaTraducao(
+                            texto="International crag.",
+                            hash_origem=calcular_hash_origem("Falésia internacional."),
+                            origem="humano",
+                        )
+                    },
+                    uid_setor: {
+                        "descricao": EntradaTraducao(
+                            texto="Classic wall.\n\n![Photo](imagens/foto.webp)",
+                            hash_origem=calcular_hash_origem(desc_setor_orig),
+                            origem="ia",
+                        )
+                    },
+                },
+            )
+            salvar_sidecar_traducao(c_dir / "i18n" / "en.yaml", sidecar_en)
+            # Pacote órfão pré-existente deve ser removido na compilação incremental (force=False)
+            (out_dir / "croqui_i18n" / "traducoes").mkdir(parents=True)
+            (out_dir / "croqui_i18n" / "traducoes" / "fr.binarypb").write_bytes(b"orfao")
+
+            deploy_generated.deploy(
+                out_dir,
+                database_dir=db_dir,
+                is_producao=True,
+                force=False,
+                sair_ao_falhar=False,
+            )
+
+            pacote_en_path = out_dir / "croqui_i18n" / "traducoes" / "en.binarypb"
+            self.assertTrue(pacote_en_path.is_file())
+            self.assertFalse((out_dir / "croqui_i18n" / "traducoes" / "fr.binarypb").exists())
+
+            pacote_en = croqui_pb2.PacoteTraducaoCroqui()
+            pacote_en.ParseFromString(pacote_en_path.read_bytes())
+            self.assertEqual(pacote_en.croqui_uid, uid_croqui)
+            self.assertEqual(pacote_en.idioma, "en")
+            self.assertEqual(
+                pacote_en.entidades[uid_croqui].campos["resumo"].texto,
+                "International crag.",
+            )
+            # Markdown traduzido recebe aplicar_tabela_nas_imagens mantendo paridade com compilado
+            self.assertIn(
+                "![Photo](imagens/foto.webp)",
+                pacote_en.entidades[uid_setor].campos["descricao"].texto,
+            )
+            self.assertIn("|", pacote_en.entidades[uid_setor].campos["descricao"].texto)
+
+            # Registrado em arquivos_externos e arquivos_serving.yaml
+            croqui_comp = croqui_pb2.Croqui()
+            croqui_comp.ParseFromString(
+                (out_dir / "croqui_i18n" / "compilado.binarypb").read_bytes()
+            )
+            caminhos_ext = {e.caminho: e.checksum_sha256 for e in croqui_comp.arquivos_externos}
+            self.assertIn("traducoes/en.binarypb", caminhos_ext)
+
+            manifesto = carregar_yaml(
+                (out_dir / "arquivos_serving.yaml").read_text(encoding="utf-8")
+            )
+            caminhos_serving = {item["caminho_relativo"] for item in manifesto["arquivos"]}
+            self.assertIn("croqui_i18n/traducoes/en.binarypb", caminhos_serving)
+
+            # Tamanho de download contabiliza traduções compiladas
+            from aresta_api.proto.generated import indice_pb2
+
+            indice_bin = indice_pb2.Indice()
+            indice_bin.ParseFromString((out_dir / "indice.binarypb").read_bytes())
+            tamanho_pb = (out_dir / "croqui_i18n" / "compilado.binarypb").stat().st_size
+            tamanho_img = (out_dir / "croqui_i18n" / "imagens" / "foto.webp").stat().st_size
+            tamanho_trad = pacote_en_path.stat().st_size
+            self.assertEqual(
+                indice_bin.croquis[0].precomputados.tamanho_download_bytes,
+                tamanho_pb + tamanho_img + tamanho_trad,
+            )
+
+            # Remover sidecars deve limpar pasta traducoes/ na próxima compilação incremental
+            (c_dir / "i18n" / "en.yaml").unlink()
+            deploy_generated.deploy(
+                out_dir,
+                database_dir=db_dir,
+                is_producao=True,
+                force=False,
+                sair_ao_falhar=False,
+            )
+            self.assertFalse(pacote_en_path.exists())
+            self.assertFalse((out_dir / "croqui_i18n" / "traducoes").exists())
+
+    def test_deploy_falha_fail_fast_em_sidecar_invalido_ou_vazamento_shadow_state_i18n(self):
+        import tempfile
+
+        from editor.core.traducoes_croqui import ErroValidacaoTraducao
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raiz = Path(tmp_dir)
+            db_dir = raiz / "database"
+            out_dir = raiz / "generated"
+
+            # 1. Sidecar com UID órfão -> ErroValidacaoCompilacao causada por ErroValidacaoTraducao
+            c_orfao = db_dir / "croqui_orfao"
+            (c_orfao / "i18n").mkdir(parents=True)
+            (c_orfao / "croqui.yaml").write_text(
+                f"uid: {gerar_uid()}\n"
+                "id: croqui_orfao\n"
+                "nome: Orfao\n"
+                "idioma_original: pt\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            (c_orfao / "i18n" / "en.yaml").write_text(
+                "# SPDX-License-Identifier: ODbL-1.0\n"
+                "idioma: en\n"
+                "entidades:\n"
+                "  UidOrfao000001:\n"
+                "    resumo:\n"
+                "      texto: Orphan\n"
+                "      hash_origem: 0123456789abcdef\n"
+                "      origem: ia\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(deploy_generated.ErroValidacaoCompilacao) as ctx_orfao:
+                deploy_generated.deploy(
+                    out_dir,
+                    target_paths=[c_orfao],
+                    database_dir=db_dir,
+                    is_producao=False,
+                    sair_ao_falhar=False,
+                )
+            self.assertIsInstance(ctx_orfao.exception.__cause__, ErroValidacaoTraducao)
+
+            # 2. Croqui com sidecar i18n/ mas sem idioma_original -> ErroValidacaoTraducao
+            c_sem_idioma = db_dir / "croqui_sem_idioma"
+            (c_sem_idioma / "i18n").mkdir(parents=True)
+            (c_sem_idioma / "croqui.yaml").write_text(
+                f"uid: {gerar_uid()}\n"
+                "id: croqui_sem_idioma\n"
+                "nome: Sem Idioma\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            (c_sem_idioma / "i18n" / "en.yaml").write_text(
+                "# SPDX-License-Identifier: ODbL-1.0\nidioma: en\nentidades: {}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(deploy_generated.ErroValidacaoCompilacao) as ctx_sem_idioma:
+                deploy_generated.deploy(
+                    out_dir,
+                    target_paths=[c_sem_idioma],
+                    database_dir=db_dir,
+                    is_producao=False,
+                    sair_ao_falhar=False,
+                )
+            self.assertIsInstance(ctx_sem_idioma.exception.__cause__, ErroValidacaoTraducao)
+
+            # 3. Vazamento de Shadow State dentro de i18n/*.yaml (modo RAM) -> ValueError / RuntimeError
+            c_vazado = db_dir / "croqui_vazado_i18n"
+            (c_vazado / "i18n").mkdir(parents=True)
+            (c_vazado / "croqui.yaml").write_text(
+                f"uid: {gerar_uid()}\n"
+                "id: croqui_vazado_i18n\n"
+                "nome: Vazado\n"
+                "idioma_original: pt\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            (c_vazado / "i18n" / "en.yaml").write_text(
+                "# SPDX-License-Identifier: ODbL-1.0\n"
+                "idioma: en\n"
+                "entidades:\n"
+                "  ext_metadados: vazado\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                deploy_generated.validar_sem_extensoes_vazadas(
+                    c_vazado,
+                    dados_croqui_memoria={"id": "croqui_vazado_i18n"},
+                    cache_md_memoria={},
+                )
+
+    def test_passo_c_recalcula_tamanho_download_preservado_com_anexos_e_traducoes(self):
+        import tempfile
+
+        from aresta_api.proto.generated import indice_pb2
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_dir = Path(tmp_dir)
+            deploy_generated.GENERATED_DIR = out_dir
+            c_dir = out_dir / "croqui_pres"
+            (c_dir / "imagens").mkdir(parents=True)
+            (c_dir / "anexos").mkdir(parents=True)
+            (c_dir / "traducoes").mkdir(parents=True)
+            (c_dir / "compilado.binarypb").write_bytes(b"p" * 100)
+            (c_dir / "imagens" / "foto.webp").write_bytes(b"i" * 200)
+            (c_dir / "anexos" / "doc.pdf").write_bytes(b"a" * 300)
+            (c_dir / "traducoes" / "en.binarypb").write_bytes(b"t" * 400)
+
+            resumo_pres = indice_pb2.ResumoCroqui(
+                id="croqui_pres",
+                croqui_uid="CrqPres0000001",
+                nome="Preservado",
+                caminho_relativo="croqui_pres/compilado.binarypb",
+            )
+            indice = deploy_generated.passo_c_gerar_indice(
+                compilados=[],
+                checksums={},
+                preservados=[resumo_pres],
+                is_producao=True,
+            )
+            self.assertEqual(len(indice.croquis), 1)
+            self.assertEqual(indice.croquis[0].precomputados.tamanho_download_bytes, 1000)
 
 
 if __name__ == "__main__":
