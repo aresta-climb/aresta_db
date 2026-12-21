@@ -795,3 +795,98 @@ def test_reportar_erro_acp_falha_rede_registry_classifica_como_externa_ambiental
             os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
         else:
             os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+
+
+def _listar_threads_sentry_ativas() -> list[threading.Thread]:
+    """Retorna threads vivas de monitoramento ou batcher criadas pelo Sentry SDK."""
+    ativas: list[threading.Thread] = []
+    for thread in threading.enumerate():
+        if thread is threading.main_thread() or not thread.is_alive():
+            continue
+        alvo = repr(getattr(thread, "_target", ""))
+        if (
+            thread.name == "sentry.monitor"
+            or "Batcher._flush_loop" in alvo
+            or "Monitor._ensure_running" in alvo
+        ):
+            ativas.append(thread)
+    return ativas
+
+
+def test_encerrar_telemetria_desinstala_cliente_e_evita_threads_zumbis_em_metricas_tardias() -> (
+    None
+):
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    transporte = TransporteSentryFake()
+    try:
+        assert (
+            inicializar_telemetria(
+                dsn="https://public@example.com/1",
+                transporte=transporte,
+            )
+            is True
+        )
+        # Com transporte injetado em memória, o monitor periódico de backpressure HTTP não deve ser criado
+        assert _listar_threads_sentry_ativas() == []
+
+        encerrar_telemetria(timeout=0.5)
+        assert sdk_real.get_client().is_active() is False
+
+        # Chamada tardia de métrica (como em testes subsequentes com telemetria desligada)
+        # não pode reativar Batcher._flush_loop sobre cliente fechado
+        os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "1"
+        registrar_falha_externa(
+            etapa="satelite",
+            categoria="timeout",
+            mensagem="Falha externa após encerrar telemetria",
+        )
+        assert _listar_threads_sentry_ativas() == []
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+
+
+def test_encerrar_telemetria_encerra_thread_batcher_reinicializacao_e_restaura_excepthooks() -> (
+    None
+):
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    hook_sys_antes = sys.excepthook
+    hook_thread_antes = threading.excepthook
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    try:
+        transporte_1 = TransporteSentryFake()
+        assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte_1)
+        registrar_falha_externa(etapa="rede", categoria="timeout", mensagem="Primeira metrica")
+        assert len(_listar_threads_sentry_ativas()) == 1
+
+        # Reinicializar sem encerrar explicitamente deve fechar e finalizar a thread da 1ª sessão
+        transporte_2 = TransporteSentryFake()
+        assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte_2)
+        assert _listar_threads_sentry_ativas() == []
+
+        # Chamada repetida de configurar_tratamento_excecoes_globais deve ser idempotente
+        hook_sys_instalado = sys.excepthook
+        hook_thread_instalado = threading.excepthook
+        configurar_tratamento_excecoes_globais()
+        assert sys.excepthook is hook_sys_instalado
+        assert threading.excepthook is hook_thread_instalado
+
+        registrar_falha_externa(etapa="rede", categoria="http_503", mensagem="Segunda metrica")
+        assert len(_listar_threads_sentry_ativas()) == 1
+
+        encerrar_telemetria(timeout=0.5)
+        assert _listar_threads_sentry_ativas() == []
+        assert sys.excepthook is hook_sys_antes
+        assert threading.excepthook is hook_thread_antes
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        sys.excepthook = hook_sys_antes
+        threading.excepthook = hook_thread_antes
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
