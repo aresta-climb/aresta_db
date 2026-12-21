@@ -57,6 +57,10 @@ class ErroAcpSanitizado(RuntimeError):
 _caminhos_extras_sanitizacao: list[tuple[str, str]] = []
 _sessao_robo_caotico_ativa: bool = False
 _diario_ativo: Any = None
+_hook_sys_original: Any = None
+_hook_sys_instalado: Any = None
+_hook_thread_original: Any = None
+_hook_thread_instalado: Any = None
 
 
 def registrar_caminho_repo_local(caminho_repo: Path | str) -> None:
@@ -299,6 +303,7 @@ def inicializar_telemetria(
     try:
         from editor.core.version import VERSION
 
+        encerrar_telemetria(timeout=0.5)
         canal_efetivo = _resolver_canal_padrao(canal)
         opcoes_init: dict[str, Any] = {
             "dsn": dsn_usado,
@@ -313,6 +318,9 @@ def inicializar_telemetria(
         }
         if transporte is not None:
             opcoes_init["transport"] = transporte
+            # Transporte injetado em memória não sofre rate-limit HTTP; desativar o monitor
+            # evita threads `sentry.monitor` bloqueadas em `time.sleep(10)` após o close().
+            opcoes_init["enable_backpressure_handling"] = False
 
         sentry_sdk.init(**opcoes_init)
         _garantir_processador_eventos_registrado()
@@ -329,16 +337,47 @@ def inicializar_telemetria(
         return False
 
 
+def _restaurar_tratamento_excecoes_globais() -> None:
+    """Restaura `sys.excepthook` e `threading.excepthook` se estiverem instalados por este módulo."""
+    global _hook_sys_original, _hook_sys_instalado
+    global _hook_thread_original, _hook_thread_instalado
+    if sys.excepthook is _hook_sys_instalado and _hook_sys_original is not None:
+        sys.excepthook = _hook_sys_original
+    _hook_sys_original = None
+    _hook_sys_instalado = None
+    if threading.excepthook is _hook_thread_instalado and _hook_thread_original is not None:
+        threading.excepthook = _hook_thread_original
+    _hook_thread_original = None
+    _hook_thread_instalado = None
+
+
 def encerrar_telemetria(timeout: float = 2.0) -> None:
-    """Encerra o cliente do Sentry e aguarda o término das threads de envio e monitoramento."""
+    """
+    Encerra o cliente ativo do Sentry, aguarda as threads de batcher, reinstala o
+    `NonRecordingClient` no escopo global (impedindo threads zumbis em métricas tardias)
+    e restaura os ganchos globais de exceção.
+    """
+    _restaurar_tratamento_excecoes_globais()
     if not sentry_sdk:
         return
     try:
         obter_cliente = getattr(sentry_sdk, "get_client", None)
         if obter_cliente:
             cliente = obter_cliente()
+            threads_batcher = [
+                flusher
+                for batcher in getattr(cliente, "_batchers", ())
+                if isinstance((flusher := getattr(batcher, "_flusher", None)), threading.Thread)
+            ]
             if cliente and hasattr(cliente, "close"):
                 cliente.close(timeout=timeout)
+            for thread_batcher in threads_batcher:
+                thread_batcher.join(timeout=min(timeout, 0.5))
+        obter_escopo_global = getattr(sentry_sdk, "get_global_scope", None)
+        if obter_escopo_global:
+            escopo_global = obter_escopo_global()
+            if escopo_global and hasattr(escopo_global, "set_client"):
+                escopo_global.set_client(None)
     except Exception:
         pass
 
@@ -407,26 +446,31 @@ def registrar_breadcrumb_comando(cmd: Any) -> None:
 
 def configurar_tratamento_excecoes_globais() -> None:
     """Configura ganchos sys.excepthook e threading.excepthook para envio fatal com flush ao Sentry."""
+    global _hook_sys_original, _hook_sys_instalado
+    global _hook_thread_original, _hook_thread_instalado
     if not sentry_sdk:
         return
 
-    hook_original_sys = sys.excepthook
+    if sys.excepthook is not _hook_sys_instalado:
+        hook_original_sys = sys.excepthook
 
-    def _tratar_excecao_sys(
-        exc_type: type[BaseException], exc_value: BaseException, exc_traceback: Any
-    ) -> None:
-        try:
-            sentry_sdk.capture_exception((exc_type, exc_value, exc_traceback))
-            if hasattr(sentry_sdk, "flush"):
-                sentry_sdk.flush(timeout=5.0)
-        except Exception:
-            pass
-        if hook_original_sys is not None:
-            hook_original_sys(exc_type, exc_value, exc_traceback)
+        def _tratar_excecao_sys(
+            exc_type: type[BaseException], exc_value: BaseException, exc_traceback: Any
+        ) -> None:
+            try:
+                sentry_sdk.capture_exception((exc_type, exc_value, exc_traceback))
+                if hasattr(sentry_sdk, "flush"):
+                    sentry_sdk.flush(timeout=5.0)
+            except Exception:
+                pass
+            if hook_original_sys is not None:
+                hook_original_sys(exc_type, exc_value, exc_traceback)
 
-    sys.excepthook = _tratar_excecao_sys
+        _hook_sys_original = hook_original_sys
+        _hook_sys_instalado = _tratar_excecao_sys
+        sys.excepthook = _tratar_excecao_sys
 
-    if hasattr(threading, "excepthook"):
+    if threading.excepthook is not _hook_thread_instalado:
         hook_original_thread = threading.excepthook
 
         def _tratar_excecao_thread(args: Any) -> None:
@@ -439,6 +483,8 @@ def configurar_tratamento_excecoes_globais() -> None:
             if hook_original_thread is not None:
                 hook_original_thread(args)
 
+        _hook_thread_original = hook_original_thread
+        _hook_thread_instalado = _tratar_excecao_thread
         threading.excepthook = _tratar_excecao_thread
 
 
