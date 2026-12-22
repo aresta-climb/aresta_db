@@ -1,0 +1,848 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  07pscabGabeyhu:
+    descricao:
+      texto: ルート07（Route Setter）からスタートする。
+      hash_origem: 2407d0e5e7aa41a0
+      origem: ia
+  1VqHY87h91c02o:
+    nome:
+      texto: 「Me Leve ao Cume」へのアプローチトレイル（Pedra Grande）
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  1g1CrSzJzHeyrv:
+    descricao:
+      texto: 終日日陰（季節により変動あり）。
+      hash_origem: 638410e2ad242261
+      origem: ia
+  1ryocjLWXB4RXe:
+    descricao:
+      texto: 左へ曲がると、TotemエリアおよびIgaramecaエリアの取り付きへ直接下れます。
+      hash_origem: 0fe3ddb03934b48a
+      origem: ia
+    titulo:
+      texto: Totemエリア分岐点（左へ進む）
+      hash_origem: 9beaaf6073aa7ba4
+      origem: ia
+  2gcIWybXBAMF5m:
+    nome:
+      texto: Sherpaエリア（Curva da Serpente経由）
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  3LJyhlH8K7HUwD:
+    descricao:
+      texto: 隣にあるボルダー課題に比べて、トップアウト（マントル）がややデリケート。
+      hash_origem: e07e33567c3d79b0
+      origem: ia
+  3ej89a13Pihs0S:
+    nome:
+      texto: Família 1エリア
+      hash_origem: 05852a0985bac38f
+      origem: ia
+  40jrMi3Dkpbx4i:
+    descricao:
+      texto: Sherpaエリアへ向かう西側トレイル沿いの目印となるブロックです。
+      hash_origem: 1db68fe356874d35
+      origem: ia
+    titulo:
+      texto: 目印：Sunsetブロック
+      hash_origem: 82bf98c04a12a4d9
+      origem: ia
+  4DbyAWAa8bvCd4:
+    nome:
+      texto: Me Leve ao Cume〜駐車場 代替トレイル
+      hash_origem: a6ce6575eca67da7
+      origem: ia
+  4GJDAcwWEJb4Ca:
+    descricao:
+      texto: |-
+        14時以降日陰（季節により変動あり）。
+
+        Família IIへのアプローチトレイル（Família I起点・WikiLoc）：https://loc.wiki/t/157623201?wa=sc
+      hash_origem: dc5be629ac04e97d
+      origem: ia
+  5WTdKmCXEyajZi:
+    nome:
+      texto: 鉱山の未舗装路（ダート道）
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  69SNaHZD6f7ICq:
+    nome:
+      texto: フィックスロープ通過箇所（Passageiro Sombrioブロック）
+      hash_origem: 26130fa254dd14d6
+      origem: ia
+  6Oi4mBqwN4oZ92:
+    nome:
+      texto: Micosエリア
+      hash_origem: edd876fcbba9d79a
+      origem: ia
+  6hlPaF0ggRKKsj:
+    conteudo:
+      texto: |-
+        # はじめに
+
+        本トポはエリアやルートの位置を確認するための参考資料であり、クライミングの技術指導を目的としたものではありません。
+        掲載されている情報はあくまで制作者の見解に基づくものであり、内容に関して一切の責任を負いかねます。
+
+        ## ご注意
+
+        各ルートの名称、初登者・開拓者、および推奨グレードは、この岩場に通うクライマーたちへの聞き取り調査と、断片的に残っていた記録をもとにまとめたものです。
+
+        そのため誤りが含まれている可能性がありますが、決して誰かへの敬意を欠く意図ではないことをご理解ください。
+
+        本書の目的は、ミナスジェライス州中西部におけるクライミング文化をできる限り正確に記録し、広く紹介することにあります。
+
+        ## 補足事項
+
+        開拓者が不明な一部のルートについては、識別のために通称名に「(*)」を付しています。
+
+        本トポの記載内容に誤りを見つけた場合は、ぜひ修正情報をお寄せください。
+
+        喜んで対応いたします。本トポの精度向上は、クライミングに携わるすべての人にとって大きな財産になります。
+
+        [@igarameca](https://www.instagram.com/igarameca)
+
+        素晴らしいライン（ルート）を切り拓いてくださったすべての開拓者の皆さまに、心からの**感謝**を捧げます！！！
+
+        この比類なき自然のクライミングパークの発展に力を尽くしてくださったすべての方々に御礼申し上げます。
+
+        特にルートの現地収集とカタログ化にご尽力いただいた **Bruno Berbari** 氏と **Warleson Campos (Bunitin)** 氏に深く感謝いたします。
+
+        > ルートの構成・監修・推奨グレード設定：**Equipe Igarameca**
+        > アート／イラスト／制作：**alexsandro**
+        > 第1版 - 2024年6月（スポーツルート編）全24ページ
+      hash_origem: 041748d86d484fae
+      origem: ia
+    titulo:
+      texto: はじめに
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  73M08SrDrT3jUW:
+    nome:
+      texto: Curva da Serpente〜Me Leve ao Cume 連絡トレイル
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  7TPrkAyBIkfebu:
+    descricao:
+      texto: エリアへのアプローチトレイル（Wikiloc）：https://loc.wiki/t/169742661?wa=sc
+      hash_origem: fcc95c42b03dd3da
+      origem: ia
+  86nFPbmZHTbTYz:
+    descricao:
+      texto: 「Low Rider」から入り、「Fugitivos」でトップアウトする。
+      hash_origem: afc1ec84f3a8e2aa
+      origem: ia
+  87P77MmSbz0nCQ:
+    descricao:
+      texto: 木の裏側へ回り込み、Passageiro Sombrioブロックの右側にあるフィックスロープを使って通過してください。
+      hash_origem: 1ee8de913c56488f
+      origem: ia
+    titulo:
+      texto: Passageiro Sombrioブロックのフィックスロープ通過箇所
+      hash_origem: b66773edfd925630
+      origem: ia
+  8CUeyL0A3dX1EL:
+    descricao:
+      texto: |-
+        11時まで、および15時以降が日陰。
+        ホールドの欠損や浮石のリスクがあるため、登攀中およびルート取り付きでのヘルメット着用を推奨。
+        スポーツルートは1本目のボルトにロープをプリクリップ（事前掛け）してから登ること。
+        駐車場からトレイルを進み、倒木が道を横切る地点まで行くと、すぐ右手に岩場がある。
+
+        エリアへのアプローチトレイル（WikiLoc）：https://loc.wiki/t/157666336?wa=sc
+      hash_origem: 5545953f2d83749d
+      origem: ia
+  8bY2zKcMz4Rkl6:
+    descricao:
+      texto: 岩の下からシットスタート（SD）し、左へ登って岩の上へトップアウトする。
+      hash_origem: dd84228395d9ef8b
+      origem: ia
+  8r0NgWYmApDTKh:
+    descricao:
+      texto: クラック（割れ目）の入ったフェイスを登る。
+      hash_origem: cb5509651476d791
+      origem: ia
+  9FOTxju26napvJ:
+    descricao:
+      texto: 両手を広げたスタンドスタート。
+      hash_origem: 79d18fb6c457da9f
+      origem: ia
+  B5WXuRZsA1V1sv:
+    nome:
+      texto: Curva da Serpente〜Me Leve ao Cume 連絡トレイル
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  B70in7mhtc7bin:
+    descricao:
+      texto: 各ブロックへのアプローチトレイル：https://loc.wiki/t/283472918?wa=share&og=4EnP4vijgDE
+      hash_origem: fd4f09382db6f6e5
+      origem: ia
+  BVZ1UjMtLg5NQp:
+    descricao:
+      texto: |-
+        10時まで、および16時以降が日陰。
+
+        エリアへのアプローチトレイル（WikiLoc）：https://loc.wiki/t/160199352?wa=sc
+      hash_origem: 5e8e8b89dc54bcd4
+      origem: ia
+  CAU2HdknKsAFjY:
+    descricao:
+      texto: ルート06（Cirque du Soleil）に合流して終了する。
+      hash_origem: 858c5e1cda619de2
+      origem: ia
+  FWKMVo2XPTCgfu:
+    descricao:
+      texto: プロジェクト（初登未確認、V12前後か）。
+      hash_origem: d8875fc4eb62a2c0
+      origem: ia
+  GtV1xXFHyjL2e1:
+    descricao:
+      texto: アンダーホールドからスタートし、左上へ斜めに登る。
+      hash_origem: 481f0fb319bcf28a
+      origem: ia
+  ILJ785LLhC7IEo:
+    descricao:
+      texto: 「Fugitivos」と同じスタートから、ブロック右側のオーバーハング（前傾壁）を登る。
+      hash_origem: 5bb63b9a2802815a
+      origem: ia
+  ILcojFVMoCYO3G:
+    nome:
+      texto: Família 2エリア
+      hash_origem: e691004fd3364fa6
+      origem: ia
+  IUPAj39P2qlFfY:
+    nome:
+      texto: Sherpaエリア（Curva da Serpente経由）
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  JHRZaxp9pGyuAR:
+    descricao:
+      texto: このブロックの右側から岩の上へ登ってください。トレイルは岩の頂部の裏側へ続いています。
+      hash_origem: be5e4a2a59726fdc
+      origem: ia
+    titulo:
+      texto: ブロック右側から上へ登るポイント
+      hash_origem: 322eb6bf9c04558a
+      origem: ia
+  JMLOmX3AdUsyoc:
+    descricao:
+      texto: 左右に大きく手を広げてスタートする。
+      hash_origem: 275421c60e2db706
+      origem: ia
+  JjEgrE7ENnpH5O:
+    descricao:
+      texto: 内側ボルダー分岐ルートの中央にある目印となる岩です。
+      hash_origem: 8ec61a8c895a0211
+      origem: ia
+    titulo:
+      texto: 目印：BadBomブロック
+      hash_origem: b870afc40c24ef2e
+      origem: ia
+  LGdkbkKaNxAOvn:
+    descricao:
+      texto: |-
+        頂上から歩いて下山（ウォークオフ）できるルートで、懸垂下降（ラペル）は不要。
+
+        頂上から取り付きへ戻る下山トレイル：https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  NDFVln4VVyzyhx:
+    descricao:
+      texto: 岩場での短いスクランブリング（簡単な岩登り）：右へ進むとCurva da Serpenteの取り付きへ、左へ進むとMe Leve ao Cumeへ向かいます。
+      hash_origem: 109ef2c688427fda
+      origem: ia
+    titulo:
+      texto: 分岐点：Curva da Serpente（右）／Me Leve ao Cume（左）
+      hash_origem: 31e3a0207addd21b
+      origem: ia
+  NGFJC7ykiPLGB5:
+    descricao:
+      texto: ルート「Franzinha」と同じ終了点（アンカー）で終了する。
+      hash_origem: 3ea9e8ac7fa097f8
+      origem: ia
+  Nj1FTueB1enlTt:
+    descricao:
+      texto: 右側の壁からスタートし、課題の中盤で左側の壁へ移る。
+      hash_origem: f40a2fc86bc8e9d2
+      origem: ia
+  OV9SjzbBbUUQXR:
+    nome:
+      texto: Totem・Igaramecaエリア（Totemが先）
+      hash_origem: 3067e5fef78524d1
+      origem: ia
+  Ohy2TINc7ezjKq:
+    nome:
+      texto: Pedra Grande ボルダー＆ルート各エリア - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  Phv5IF0aAMRxI1:
+    nome:
+      texto: Pedra Grande ボルダー＆ルート各エリア - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  Qqxx0DB6T4r3t3:
+    descricao:
+      texto: ルート「Pau Oco」と同じ終了点（アンカー）で終了する。
+      hash_origem: d93807c252db9c83
+      origem: ia
+  R3LmaFilfwC67R:
+    descricao:
+      texto: 倒れた木の幹の右側を抜けて進んでください。その数メートル先、右手にMicosエリアへの入口があります。
+      hash_origem: 3fd4b79b8ffec3d6
+      origem: ia
+    titulo:
+      texto: 倒木とMicosエリア入口
+      hash_origem: 578e616c93146464
+      origem: ia
+  RGk4q6PpnB31gN:
+    nome:
+      texto: Curva da Serpente〜Me Leve ao Cume 連絡トレイル
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  Ru7Fj5VbCELomE:
+    nome:
+      texto: Tramontinaエリア（Fugitivos II起点）
+      hash_origem: a46577a8b225d43a
+      origem: ia
+  S7YRSKG6Em7Nod:
+    descricao:
+      texto: 標識に従い、右へ曲がるとFamília I・Família II・Democracia・Sherpa各エリアへ、そのまま直進するとMicos・Totem・Igarameca方面へ向かいます。
+      hash_origem: eace66980195fcc0
+      origem: ia
+    titulo:
+      texto: 分岐点：Famíliaエリア（右）／東トレイル・Micos（直進）
+      hash_origem: 437bd44d259f4c60
+      origem: ia
+  SS5kn15JBXfnej:
+    descricao:
+      texto: Pedra Grandeへのトレイル入口の駐車場すぐ脇、道路沿いに位置するエリア。ルート「Route Setter」と「Teto Preto」は出だしの数本のボルト・ハンガーを共有している。エリアの左側は11時以降日陰、右側は10時まで日陰となる。
+      hash_origem: 50b41a539717a307
+      origem: ia
+  SVJHIQiu6zlXnj:
+    nome:
+      texto: Família 1エリア
+      hash_origem: 05852a0985bac38f
+      origem: ia
+  TFOYFkALRbT7EE:
+    nome:
+      texto: 鉱山の未舗装路（ダート道）
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  TT5jscP5lXr9jv:
+    descricao:
+      texto: 「Olha a Jaca」から「Low Rider」へつなぐリンク課題。
+      hash_origem: 4ac2c97bfd2fa2f2
+      origem: ia
+  UMBlT3ScLVyPS0:
+    descricao:
+      texto: 登攀禁止：終了点（アンカー）が盗難に遭っています
+      hash_origem: 5c4fc2c8becbb325
+      origem: ia
+  VKFGC0xTLdRrzR:
+    descricao:
+      texto: Democraciaエリアを通過した先の西側トレイル沿いにある目印となるブロックです。
+      hash_origem: f8168179abd04c6f
+      origem: ia
+    titulo:
+      texto: 目印：TCCブロック
+      hash_origem: 1540e0f5e464dea5
+      origem: ia
+  WGDaduRz5068iW:
+    descricao:
+      texto: Família IIエリアおよびSilvio Santosブロックへ向かう左手の分岐道です。
+      hash_origem: 3e86c4719a35e42f
+      origem: ia
+    titulo:
+      texto: Família IIエリア・Silvio Santosブロック入口
+      hash_origem: b69035b5932a84dc
+      origem: ia
+  WGEft5sbQ0xBVt:
+    conteudo:
+      texto: |-
+        # IGARAMECA
+
+        この地域でいつクライミングが始まったのか正確な時期は定かではありませんが、現在進められている調査では1980〜90年代頃とみられています。3年前、Belo Horizonteのクライマー仲間が集まり、Pedra Grande岩場群を地域屈指のクライミングエリアへ育てようという構想を語り合いました。岩のふもとで一日たっぷり登った後の語らいから、こうして @igarameca が誕生したのです。
+
+        その夢は、地道な作業と情熱、そして何より充実したクライミングの積み重ねによって、日々現実のものとなっています。現在、この岩場群には150本以上のスポーツルートと500課題を超えるボルダーに加え、トラッドおよびナチュラルプロテクション（カム・ナッツ）のルートも揃っており、そのすべてが独特なイタビライト（Itabirito）の岩盤に刻まれています。
+
+        トポは岩場でクライマーを導く「地図」であり、クライミングを安全かつ快適に楽しむための大切なツールとして、すべての人にとって価値あるものだと私たちは信じています。より多くのクライマーがこの岩場のポテンシャルを存分に味わい、開拓していけるよう、まずはIgarapé（ミナスジェライス州）のPedra Grande岩場群で整理された**スポーツクライミング・エリア＆ルート トポ**を公開します。プロジェクトの進行に合わせて情報は順次アップデートしていく予定です……「じゃあ、トラッドやナチュラルプロテクションのルート、ボルダーは!?」——あわてず待っててね、みんな！何年にもわたる開拓と膨大な情報を収集中です。もうすぐ情報とディテールがぎっしり詰まった分厚いガイドブックが完成しますよ！！！さあ行こう！！！
+
+        ![初期のメモと手描きトポ](imagens/igarameca_info_p0.webp)
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: b00fd4afd6f51cfe
+      origem: ia
+    titulo:
+      texto: Igaramecaについて
+      hash_origem: e23832b866403792
+      origem: ia
+  WVQC6bQetKztOL:
+    descricao:
+      texto: 14時以降日陰。
+      hash_origem: 469827e8379048b9
+      origem: ia
+  WVn9cRbuoJKTJe:
+    descricao:
+      texto: 「Utopia」と同じスタート。
+      hash_origem: 7f8ec7610cb16ed0
+      origem: ia
+  WWT7rt1BNI74Sp:
+    nome:
+      texto: 懸垂下降点からTotemエリアへの急坂下り
+      hash_origem: 0e1abb34e8598c23
+      origem: ia
+  WtedtNvmgS6M60:
+    conteudo:
+      texto: |-
+        # Pedra Grande岩場群
+
+        Igarapéの歴史的かつ地理的な象徴であるPedra Grandeは、長年にわたり旅人にとって重要な目印となってきました。20世紀に入ると、鉄鉱石の採掘がSerra do Itatiaiuçu山系の自然を脅かすようになり、生活用水の水源を保全する目的で特別保護区（APE）、続いてIgarapé市環境保護区（APA）が設立されました。
+
+        自然が彫り上げた独特の岩の造形を誇るPedra Grandeは多くの人々を惹きつけ、森林や湧き水などの豊かな自然景観によって観光やアウトドア・アドベンチャー活動を育んでいます。一方で、無秩序な来訪による自然破壊やゴミの投棄も深刻化しています。こうした行為に対し、この岩場に通うクライマーたちは強く反対し、自分たちのゴミだけでなく心ない訪問者が捨てたゴミの回収にも積極的に取り組んでいます。
+
+        Igarapé市は、Serra do Itatiaiuçuに位置しIgarapé、Itatiaiuçu、Mateus Lemeの三市の境界域を成す、地図学上も重要な「Pedra Grande自然景観群（Conjunto Natural e Paisagístico da Pedra Grande）」を市の文化財保護対象に指定しました。一帯は鉄鉱石やマンガン鉱床を有する経済的重要地域であると同時に、優れた景観美と教育的価値でも高く評価されています。
+
+        さらにこの自然遺産は、Belo Horizonte都市圏へ水を供給する帯水層を涵養する複数の水源地を抱えており、地域全体にとって戦略的な価値を持っています。このエリアは、鉄・マンガン・金・石灰岩・ボーキサイトなどの豊富な鉱床と鉱山で知られる地質区「鉄の四角形（Quadrilátero Ferrífero）」の一部であり、周辺に進出した鉱山会社によって広く開発が行われてきました。
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: e26dc64605a403f9
+      origem: ia
+    titulo:
+      texto: Pedra Grande岩場群について
+      hash_origem: 3d98ff4a9923641d
+      origem: ia
+  X5nhKdNqflEi1P:
+    nome:
+      texto: Curva da Serpente〜Me Leve ao Cume 連絡トレイル
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  YXiP3wNF9xQaJP:
+    nome:
+      texto: 「Me Leve ao Cume」へのアプローチトレイル（Pedra Grande）
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  ZTPu3KeCXIJisV:
+    descricao:
+      texto: |-
+        Pedra Grandeへのトレイル取り付き右側に位置するエリア。終日日陰（季節により変動あり）。
+
+        エリアへのアプローチトレイル（Wikiloc）：https://loc.wiki/t/169745893?wa=sc
+      hash_origem: 4565995bb35188c2
+      origem: ia
+  Zipc6BN0iJ5AJB:
+    nome:
+      texto: Curva da Serpente〜Me Leve ao Cume 連絡トレイル
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  aTlMGNm7L6A6yH:
+    nome:
+      texto: Pedra Grande ボルダー＆ルート各エリア - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  bOfpIKMe0a5nL3:
+    descricao:
+      texto: SherpaエリアとBadBomブロックを結ぶボルダー周回ルート上の目印となる岩です。
+      hash_origem: 638466bb727d56da
+      origem: ia
+    titulo:
+      texto: 目印：Bigornaブロック
+      hash_origem: edc8c31d734bb94b
+      origem: ia
+  bRrzddzoiPPiRK:
+    descricao:
+      texto: 旧鉱山の未舗装路沿いにある広い駐車場。Estacionamentoエリアのボルダーや岩壁のすぐ隣に位置します。
+      hash_origem: 66fb533d75f83a37
+      origem: ia
+    nome:
+      texto: Pedra Grande メイン駐車場
+      hash_origem: 637e57c0325781c1
+      origem: ia
+  cJzFnD4vy9LxJP:
+    descricao:
+      texto: ハチ（アシナガバチ等）発生中！！！登攀禁止。
+      hash_origem: 6e55f280c9106fa9
+      origem: ia
+  cqT5nqQ4pvPub7:
+    descricao:
+      texto: 各ブロックへのアプローチトレイル：https://loc.wiki/t/283472918?wa=share&og=4EnP4vijgDE
+      hash_origem: fd4f09382db6f6e5
+      origem: ia
+  dLvFTaSbTEvo1x:
+    descricao:
+      texto: 「Fugitivos」から入り、「Low Rider」でトップアウトする。
+      hash_origem: 420e28ac684e0610
+      origem: ia
+  fEB2sh15G6486N:
+    descricao:
+      texto: |-
+        頂上から歩いて下山（ウォークオフ）できるルートで、懸垂下降（ラペル）は不要。
+
+        頂上から取り付きへ戻る下山トレイル：https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  gGBlxEOEf7ukhk:
+    descricao:
+      texto: Pedra Grande南壁の取り付きへ向かうメイントレイル上を右寄りに進んでください。
+      hash_origem: 55b697f927a4d7ab
+      origem: ia
+    titulo:
+      texto: 東トレイル分岐点（右へ進む）
+      hash_origem: 3605f73eb503e5e3
+      origem: ia
+  gxhuXLy1cLVh22:
+    nome:
+      texto: Me Leve ao Cume〜駐車場 代替トレイル
+      hash_origem: a6ce6575eca67da7
+      origem: ia
+  hpBqh2gLLqgR2w:
+    nome:
+      texto: 鉱山の未舗装路（ダート道）
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  iLwqTfjvxeqmQK:
+    descricao:
+      texto: 低いホールドをたどるトラバースで、ブロック最右端からトップアウトする。
+      hash_origem: 79eddb3f4fbf8007
+      origem: ia
+  jGt3wUqr2UdYcj:
+    descricao:
+      texto: リップ（棚状の縁）を持ってシットスタート（SD）。
+      hash_origem: 1e57b72b4a882b2e
+      origem: ia
+  jPzv6byW0dO0Gj:
+    descricao:
+      texto: エリアへのアプローチトレイル（Wikiloc）：https://loc.wiki/t/169742661?wa=sc
+      hash_origem: fcc95c42b03dd3da
+      origem: ia
+  kGM0034v2495s9:
+    descricao:
+      texto: 「Boneis Malditos」のバリエーションルート。
+      hash_origem: 66f23616f16c7f35
+      origem: ia
+  lIX9mz9JLzhwaq:
+    nome:
+      texto: Sherpaエリア（Curva da Serpente経由）
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  llOvMPmdrjsshP:
+    nome:
+      texto: Curva da Serpente〜Me Leve ao Cume 連絡トレイル
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  mDcU22oAiBX1zq:
+    nome:
+      texto: Fugitivos 1・2エリア
+      hash_origem: 24800f38a927797c
+      origem: ia
+  mILNNSalWWJfQq:
+    nome:
+      texto: Pedra Grande ボルダー＆ルート各エリア - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  n1e6iVt9d4ovzb:
+    descricao:
+      texto: 未完成のルート。
+      hash_origem: 62e2f5920177c68b
+      origem: ia
+  nCQSzKgamHLJAF:
+    nome:
+      texto: Fugitivos 1・2エリア
+      hash_origem: 24800f38a927797c
+      origem: ia
+  nTt7CckR83PXNl:
+    descricao:
+      texto: |-
+        Pedra Grande岩場群のトラッドルートおよびナチュラルプロテクション（カム・ナッツ）ルートをまとめたエリアです。掲載情報は暫定版であり、カタログの精査に合わせて順次更新されます。
+
+        Pedra Grande岩場群のトラッド／ナチュラルプロテクション・ルート暫定カタログ。
+      hash_origem: 16c6a0a2504439ac
+      origem: ia
+  na0WIdi45QkrOY:
+    nome:
+      texto: 「Me Leve ao Cume」へのアプローチトレイル（Pedra Grande）
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  nhS6GChOzGTwOE:
+    descricao:
+      texto: 鉱山の未舗装路から外れ、各エリアへ向かうメイントレイルに入る分岐点です。
+      hash_origem: 2b900ebd3d6c6a9e
+      origem: ia
+    titulo:
+      texto: Pedra Grande メイントレイル入口
+      hash_origem: 8b79f461a8fe6042
+      origem: ia
+  nxZd44LfKUlR1H:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # スポンサー
+
+        以下のブランド・団体の皆さまが、この地域のクライミング活動およびIgarameca 2024年版トポを応援してくださっています：
+
+        ![地域のクライミングを支援するスポンサー一覧](imagens/patrocinadores_p0.webp)
+
+        - JGariglio
+        - Grupo Abaco
+        - Cíclica
+        - Dinamic Boulder
+        - Grimpi Aventura
+        - Bolinha Plotagens
+        - Valverde Consultoria Online
+        - La Plata
+        - Aprender
+        - Cajumel Terapias
+        - Abrigo Base
+        - Heringer Fitness
+        - Mandala Climb
+        - AET (Associação de Escalada Tradicional MG)
+        - Cadena Ouro Preto
+        - Igarameca Climb
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: 624cde5004f1962d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Igarameca Climb
+
+        ![2024年版トポ表紙 - スポーツクライミング - Pedra Grande](imagens/capa_p0.webp)
+
+        **2024年版トポ - スポーツクライミング - Pedra Grande**
+
+        Alexsandro
+      hash_origem: 23db7ffec62e93a0
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # マナーを守って登りましょう！
+
+        - **必ずメインのトレイル（アプローチ道）のみを通行してください。**
+        - **洞窟や岩陰はトイレではありません！** 用はなるべく自宅で済ませ、どうしても我慢できない場合は岩場から離れた場所で行い、落ち葉や土でしっかり覆ってください。
+        - **自分のゴミはすべて持ち帰りましょう。** 心ない訪問者が残したゴミも積極的に回収してください（トイレットペーパー、ペットボトル、タバコの吸い殻、お菓子の包み紙などを含みます）。
+        - 現地の野生動物や在来植物はそのままにしておきましょう。ここは彼らの本来の生息地であることを忘れず、敬意を持って接してください。
+        - ペット（犬など）の同伴はご遠慮ください。野生動物由来の病気からペットを守り、また野生動物へ病気を持ち込まないための大切な配慮です。
+        - たき火は山火事の原因になるだけでなく、岩場周辺の自然環境を傷つけますので禁止です。
+        - 他の車両やトラックの通行を妨げないよう、指定された場所に適切に駐車してください。
+        - 適切な安全装備を使用し、登攀前にギアの劣化や状態を必ず点検してください。
+        - 特に新しいエリアや新ルートでは、浮石（落石）に十分注意してください。
+        - 新しいルートを開拓する前には、必ずEquipe Igaramecaへご連絡ください。
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: a74735be2d1a580d
+      origem: ia
+    resumo:
+      texto: 本トポは、ブラジル・ミナスジェライス州Igarapé（イガラペ）に位置するPedra Grande岩場群でのクライミングを記録・紹介するもので、複数のエリアとルートに関する情報をまとめています。
+      hash_origem: 4625ccae4086e90b
+      origem: ia
+  p6YRQc1HMShng0:
+    nome:
+      texto: Pedra Grande ボルダー＆ルート各エリア - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  peUVBl9Xkv9yIw:
+    descricao:
+      texto: 頂上から南壁の取り付きへ戻る懸垂下降（ラペル）のアンカーおよび下降開始点です。
+      hash_origem: 972f9e0cf9813be7
+      origem: ia
+    titulo:
+      texto: Pedra Grande頂上（Cascão・Pacha Mama抜け口）
+      hash_origem: 9ae47dc751d8ea9d
+      origem: ia
+  qxmpyKciOg1OIt:
+    nome:
+      texto: Sherpaエリア（Curva da Serpente経由）
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  qzJk3jLJiw9ibf:
+    descricao:
+      texto: |-
+        Tramontinaブロックのトップからの下降は、ボルダー課題「Sobe e desce」を使用する。
+
+        幅広いグレードのボルダー課題が揃うエリアで、特にクライミング初心者でも取り組みやすい課題が充実しているのが魅力。
+
+        アプローチはFugitivos IIエリアから始まり、Fugitivos IIのボルダー「Olha a Jaca」から徒歩約2分。トレイルリンク：https://loc.wiki/t/287028747?wa=sc
+      hash_origem: 509d19f211c6429e
+      origem: ia
+  rdMF3EdVWbCT4B:
+    descricao:
+      texto: スポーツルートが並ぶ駐車場メインブロックのボルダー課題群。
+      hash_origem: f4b9699ca3b7d974
+      origem: ia
+  rrXbjlSk8nFJGB:
+    conteudo:
+      texto: |-
+        # Igarapé（ミナスジェライス州）の歴史
+
+        IgarapéはBelo Horizonte都市圏に位置する、ブラジル・ミナスジェライス州の自治体です。その名はトゥピ・グアラニー語に由来し、「カヌーの道」を意味します。町の初期の定住基盤は、São Joaquim de Bicas地区での砂金採掘（ガリンポ）に始まり、その後は農牧業へと発展しました。もっとも、それより数百年も前からこの地には農場が点在し、多くの家族が定住していたことは確かです。
+
+        歴史文書によれば、1830年頃にはすでに、のちにBarreiroと呼ばれる場所（当時は本格的な集落というよりも、古い小規模農園が点在して寄り添うような景観でした）に多くの人々が暮らしており、この地が後のIgarapé市へと発展していきました。
+
+        しかし、町の起源をこうした古い農園にだけ求めることは、Igarapéの真の始まりとは言えません。それよりもはるか昔からこの地には先住民が暮らしており、彼らこそがこの地域、ひいてはアメリカ大陸全体の本来の住民だからです。
+
+        ![Igarapéの眺望](imagens/historia_p0.webp)
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: 938a2afc81c9dcfe
+      origem: ia
+    titulo:
+      texto: Igarapéの歴史
+      hash_origem: 49be4c29c1c815cc
+      origem: ia
+  sIe5O02lheR33Z:
+    descricao:
+      texto: |-
+        12時以降日陰（季節により変動あり）。
+
+        エリアへのアプローチトレイル（WikiLoc）：https://loc.wiki/t/160199352?wa=sc
+      hash_origem: cc1f5a99f138f1c3
+      origem: ia
+  sQ7YgEG6ONsPXt:
+    descricao:
+      texto: エリアへのアプローチトレイル：https://loc.wiki/t/169745893?wa=sc
+      hash_origem: cbd137606b283df3
+      origem: ia
+  sQBuyJX4kDFb7M:
+    descricao:
+      texto: |-
+        ルートへのメインアプローチトレイル（WikiLoc）：https://loc.wiki/t/142136363?wa=sc
+
+        Sherpaエリア経由の代替トレイル（ヤブや草が生い茂っている場合あり）：https://loc.wiki/t/255009916?wa=sc
+      hash_origem: cf6e8f03817b402c
+      origem: ia
+  tQ6mCOffU1yNAJ:
+    descricao:
+      texto: |-
+        ブロックの上から降りるための下降用ボルダー。岩に体を向けてクライムダウンすること。
+
+        ![「Sobe e desce」のスタートホールド](imagens/setor_tramontina_sobe_e_desce_p0.webp)
+      hash_origem: 10bee86533b8d36c
+      origem: ia
+  tS7TrVU7B8E10y:
+    descricao:
+      texto: カチ（クリンプ）からのスタンドスタートで、真っすぐ登る。
+      hash_origem: f5f7dd55c5b5c94f
+      origem: ia
+  trUUnqjlQZWJYn:
+    nome:
+      texto: 南壁ベース・トレイル（Totem・Igarameca・Pracinha・Tetos）
+      hash_origem: e3b28851176f8d02
+      origem: ia
+  uGvMvqInmren8X:
+    descricao:
+      texto: 核心（クラックス）が厳しく、その後は左へ抜ける。
+      hash_origem: 17deb06e35a9dd08
+      origem: ia
+  uf2l3zT6T8eWNn:
+    descricao:
+      texto: 左へ進むとBadBom・Bigornaブロックの周回ルートに入り、右へ進むとSherpaエリアのトレイルが続きます。
+      hash_origem: 450f37688f4d67d5
+      origem: ia
+    titulo:
+      texto: BadBom・Bigornaブロック周回ルート分岐点
+      hash_origem: d2a7b3ccc4889fb1
+      origem: ia
+  vFTU5spDu48Ta1:
+    descricao:
+      texto: 登攀禁止：終了点（アンカー）が盗難に遭っています
+      hash_origem: 5c4fc2c8becbb325
+      origem: ia
+  vPdU7tcHsAHVup:
+    descricao:
+      texto: |-
+        左右に大きく開いたスタートで、両手を向かい合う岩のフィン（突起）にかける。2本のラインの間で向かい合うホールドのオポジション（対向力）を保ちながら、トップアウトまで登っていく課題！
+
+        ![スタートホールド](imagens/whatsapp_image_2026_09_20_at_230736.webp)
+      hash_origem: 55e335bda4bddd2f
+      origem: ia
+  vzjFGaS12wn5JP:
+    nome:
+      texto: 鉱山の未舗装路（ダート道）
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  wDUwRaBP1Cfy61:
+    nome:
+      texto: 南壁ベース：Tetosエリア〜メイントレイル
+      hash_origem: 338419b7fd756042
+      origem: ia
+  wPn9DzZAWC1rr2:
+    descricao:
+      texto: |-
+        頂上から歩いて下山（ウォークオフ）できるルートで、懸垂下降（ラペル）は不要。
+
+        頂上から取り付きへ戻る下山トレイル：https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  wTRPIkDd9RyNXa:
+    nome:
+      texto: Curva da Serpente〜Me Leve ao Cume 連絡トレイル
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  wXbl37XaiEDQzH:
+    nome:
+      texto: Família 1・Democraciaエリア
+      hash_origem: 4d6224a411d13cd8
+      origem: ia
+  woERfweaFycFQA:
+    descricao:
+      texto: 「Olha a Jaca」からスタートし、上部をトラバースして「Audácia」でトップアウトする。
+      hash_origem: 99328df3ed2c8129
+      origem: ia
+  ws72JtIc4smkwU:
+    nome:
+      texto: Pedra Grande ボルダー＆ルート各エリア - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  x1weP9ox0cMcaK:
+    nome:
+      texto: Família 1・Democraciaエリア
+      hash_origem: 4d6224a411d13cd8
+      origem: ia
+  x5ECm5Fw7p2LYM:
+    nome:
+      texto: 「Me Leve ao Cume」へのアプローチトレイル（Pedra Grande）
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  xNOT4evG3tUx7A:
+    descricao:
+      texto: |-
+        エリアへのアプローチトレイル（Wikiloc）：https://loc.wiki/t/169742661?wa=sc
+
+        Viva o Climbブロックは、Fugitivos IブロックとFugitivos IIブロックの間に位置している。
+      hash_origem: 9a5f0d343ea35be6
+      origem: ia
+  yl2Y3f1sAKWJTm:
+    descricao:
+      texto: 「Malandro não para」と同じスタートだが、そのまま真っすぐ登る。
+      hash_origem: ad427cba690be315
+      origem: ia
+  yov6Qw0QOGaj8z:
+    nome:
+      texto: Família 2エリア
+      hash_origem: e691004fd3364fa6
+      origem: ia
+  z3KipWEcj3JaZO:
+    nome:
+      texto: Curva da Serpente〜Me Leve ao Cume 連絡トレイル
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  zCTnYcA3fTzwd2:
+    nome:
+      texto: 新トレイル
+      hash_origem: ba07840ea35a135d
+      origem: ia
+  zaAJVs4xv3P7kV:
+    nome:
+      texto: 頂上からの懸垂下降（Cascão・Pacha Mama）
+      hash_origem: 8512e98a1decde9f
+      origem: ia
+  zgR3vibnGQxtyD:
+    nome:
+      texto: 道路＆トレイル：Fugitivos II〜Tramontinaエリア
+      hash_origem: ffc875e55593728a
+      origem: ia
+  znMosS9QDi4vTK:
+    descricao:
+      texto: 未完成のルート。
+      hash_origem: 62e2f5920177c68b
+      origem: ia

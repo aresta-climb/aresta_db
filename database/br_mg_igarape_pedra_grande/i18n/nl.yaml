@@ -1,0 +1,866 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  07pscabGabeyhu:
+    descricao:
+      texto: Instap via route 07 (Route Setter).
+      hash_origem: 2407d0e5e7aa41a0
+      origem: ia
+  1VqHY87h91c02o:
+    nome:
+      texto: Pad naar de klimroute 'Me Leve ao Cume' - Pedra Grande
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  1g1CrSzJzHeyrv:
+    descricao:
+      texto: De hele dag schaduw (afhankelijk van het seizoen).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  1ryocjLWXB4RXe:
+    descricao:
+      texto: Ga linksaf om direct af te dalen naar Sector Totem en de voet van Sector
+        Igarameca.
+      hash_origem: 0fe3ddb03934b48a
+      origem: ia
+    titulo:
+      texto: Splitsing naar Sector Totem (links aanhouden)
+      hash_origem: 9beaaf6073aa7ba4
+      origem: ia
+  2gcIWybXBAMF5m:
+    nome:
+      texto: Sector Sherpa - via Curva da Serpente
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  3LJyhlH8K7HUwD:
+    descricao:
+      texto: De uitklim is iets delicater dan bij de boulders ernaast.
+      hash_origem: e07e33567c3d79b0
+      origem: ia
+  3ej89a13Pihs0S:
+    nome:
+      texto: Sector Família 1
+      hash_origem: 05852a0985bac38f
+      origem: ia
+  40jrMi3Dkpbx4i:
+    descricao:
+      texto: Oriëntatieblok langs het westelijke pad naar Sector Sherpa.
+      hash_origem: 1db68fe356874d35
+      origem: ia
+    titulo:
+      texto: 'Oriëntatiepunt: Blok Sunset'
+      hash_origem: 82bf98c04a12a4d9
+      origem: ia
+  4DbyAWAa8bvCd4:
+    nome:
+      texto: Alternatief pad van Me Leve ao Cume naar de parkeerplaats
+      hash_origem: a6ce6575eca67da7
+      origem: ia
+  4GJDAcwWEJb4Ca:
+    descricao:
+      texto: |-
+        Schaduw na 14:00 uur (afhankelijk van het seizoen).
+
+        Bekijk het pad naar Família II op Wikiloc (vanaf Família I): https://loc.wiki/t/157623201?wa=sc
+      hash_origem: dc5be629ac04e97d
+      origem: ia
+  5WTdKmCXEyajZi:
+    nome:
+      texto: Onverharde mijnweg
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  69SNaHZD6f7ICq:
+    nome:
+      texto: Passage met vast touw (Blok Passageiro Sombrio)
+      hash_origem: 26130fa254dd14d6
+      origem: ia
+  6Oi4mBqwN4oZ92:
+    nome:
+      texto: Sector Micos
+      hash_origem: edd876fcbba9d79a
+      origem: ia
+  6hlPaF0ggRKKsj:
+    conteudo:
+      texto: |-
+        # Inleiding
+
+        Deze topo dient uitsluitend als hulpmiddel bij de oriëntatie ter plaatse en niet als instructie voor het beoefenen van de klimsport.
+        Wij aanvaarden geen aansprakelijkheid voor de hier opgenomen informatie; deze geeft slechts een persoonlijk overzicht weer.
+
+        ## LET OP
+
+        De namen van de routes, de bijbehorende routeopeners en de voorgestelde waardering voor elke route zijn het resultaat van mondeling onderzoek onder klimmers die het gebied bezoeken, aangevuld met fragmentarische aantekeningen over het gebied.
+
+        Het resultaat van dit werk kan fouten bevatten; we vragen je vriendelijk om die niet als gebrek aan respect op te vatten.
+
+        Het doel is om het klimmen in het midden-westen van Minas Gerais zo nauwkeurig mogelijk vast te leggen en onder de aandacht te brengen.
+
+        ## OPMERKINGEN
+
+        Omdat van sommige routes de routeopeners onbekend zijn, is een bijnaam + (*) gebruikt om deze routes aan te duiden.
+
+        Mocht je een fout ontdekken in de gegevens in deze topo, stuur mij dan gerust de correctie.
+
+        Ik pas dit met plezier aan, want iedereen binnen de klimwereld profiteert ervan als dit werk steeds verder wordt verbeterd.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+
+        Hartelijk dank aan alle routeopeners van de klimlijnen (routes) — **DANKBAARHEID** voor jullie, altijd!!!
+
+        Bedankt aan iedereen die heeft bijgedragen aan de ontwikkeling van dit buitengewone natuurlijke klimpark.
+
+        In het bijzonder dank aan **Bruno Berbari** en **Warleson Campos (Bunitin)** voor het verzamelen en catalogiseren van de routes.
+
+        > Organisatie, revisie en voorgestelde waardering van de routes: **Equipe Igarameca**
+        > vormgeving/tekeningen/productie: **alexsandro**
+        > 1e versie - juni 2024 (sportklimroutes) 24 pagina's
+      hash_origem: 041748d86d484fae
+      origem: ia
+    titulo:
+      texto: Inleiding
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  73M08SrDrT3jUW:
+    nome:
+      texto: Pad van Curva da Serpente naar Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  7TPrkAyBIkfebu:
+    descricao:
+      texto: 'Bekijk het aanlooppad naar de sector op Wikiloc: https://loc.wiki/t/169742661?wa=sc'
+      hash_origem: fcc95c42b03dd3da
+      origem: ia
+  86nFPbmZHTbTYz:
+    descricao:
+      texto: Low Rider met uitklim via Fugitivos.
+      hash_origem: afc1ec84f3a8e2aa
+      origem: ia
+  87P77MmSbz0nCQ:
+    descricao:
+      texto: Loop achter de boom langs en gebruik de passage met het vaste touw aan
+        de rechterkant van Blok Passageiro Sombrio.
+      hash_origem: 1ee8de913c56488f
+      origem: ia
+    titulo:
+      texto: Passage met vast touw bij Blok Passageiro Sombrio
+      hash_origem: b66773edfd925630
+      origem: ia
+  8CUeyL0A3dX1EL:
+    descricao:
+      texto: |-
+        Schaduw tot 11:00 uur en na 15:00 uur.
+        Risico op afbrekende grepen en los gesteente; het dragen van een helm wordt aanbevolen tijdens het klimmen en aan de voet van de routes.
+        Klim op de sportroutes met het touw al ingeklipt in de eerste boorhaak.
+        Volg het pad vanaf de parkeerplaats tot de omgevallen boomstam dwars over het pad ligt. De rots ligt direct aan de rechterkant.
+
+        Bekijk het aanlooppad naar de sector op Wikiloc: https://loc.wiki/t/157666336?wa=sc
+      hash_origem: 5545953f2d83749d
+      origem: ia
+  8bY2zKcMz4Rkl6:
+    descricao:
+      texto: Zitstart onder het blok, klimt naar links en klimt uit boven op het blok.
+      hash_origem: dd84228395d9ef8b
+      origem: ia
+  8r0NgWYmApDTKh:
+    descricao:
+      texto: Klimt over de gespleten wand.
+      hash_origem: cb5509651476d791
+      origem: ia
+  9FOTxju26napvJ:
+    descricao:
+      texto: Staande start met de handen wijd uit elkaar.
+      hash_origem: 79d18fb6c457da9f
+      origem: ia
+  B5WXuRZsA1V1sv:
+    nome:
+      texto: Pad van Curva da Serpente naar Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  B70in7mhtc7bin:
+    descricao:
+      texto: 'Pad naar de blokken: https://loc.wiki/t/283472918?wa=share&og=4EnP4vijgDE'
+      hash_origem: fd4f09382db6f6e5
+      origem: ia
+  BVZ1UjMtLg5NQp:
+    descricao:
+      texto: |-
+        Schaduw tot 10:00 uur en na 16:00 uur.
+
+        Bekijk het aanlooppad naar de sector op Wikiloc: https://loc.wiki/t/160199352?wa=sc
+      hash_origem: 5e8e8b89dc54bcd4
+      origem: ia
+  CAU2HdknKsAFjY:
+    descricao:
+      texto: Eindigt op route 06 (Cirque du Soleil).
+      hash_origem: 858c5e1cda619de2
+      origem: ia
+  FWKMVo2XPTCgfu:
+    descricao:
+      texto: Project, nog geen eerste beklimming (FA), mogelijk V12.
+      hash_origem: d8875fc4eb62a2c0
+      origem: ia
+  GtV1xXFHyjL2e1:
+    descricao:
+      texto: Start vanuit een onderhandgreep en klimt diagonaal naar links.
+      hash_origem: 481f0fb319bcf28a
+      origem: ia
+  ILJ785LLhC7IEo:
+    descricao:
+      texto: Klimt de overhangende wand aan de rechterkant van het blok, met dezelfde
+        start als Fugitivos.
+      hash_origem: 5bb63b9a2802815a
+      origem: ia
+  ILcojFVMoCYO3G:
+    nome:
+      texto: Sector Família 2
+      hash_origem: e691004fd3364fa6
+      origem: ia
+  IUPAj39P2qlFfY:
+    nome:
+      texto: Sector Sherpa - via Curva da Serpente
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  JHRZaxp9pGyuAR:
+    descricao:
+      texto: Klim rechts omhoog tot op dit blok; het pad loopt verder achter de top
+        van de rots langs.
+      hash_origem: be5e4a2a59726fdc
+      origem: ia
+    titulo:
+      texto: Opklimmen op het blok aan de rechterkant
+      hash_origem: 322eb6bf9c04558a
+      origem: ia
+  JMLOmX3AdUsyoc:
+    descricao:
+      texto: Start met de handen ver uit elkaar, links en rechts.
+      hash_origem: 275421c60e2db706
+      origem: ia
+  JjEgrE7ENnpH5O:
+    descricao:
+      texto: Centraal oriëntatiepunt op het binnenzijpad langs de boulderblokken.
+      hash_origem: 8ec61a8c895a0211
+      origem: ia
+    titulo:
+      texto: 'Oriëntatiepunt: Blok BadBom'
+      hash_origem: b870afc40c24ef2e
+      origem: ia
+  LGdkbkKaNxAOvn:
+    descricao:
+      texto: |-
+        Afdaling te voet vanaf de top, abseilen is niet nodig.
+
+        Bekijk het afdalingspad van de top van de route terug naar de voet van de wand: https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  NDFVln4VVyzyhx:
+    descricao:
+      texto: 'Korte klauterpassage over het blok: rechts kom je bij de voet van Curva
+        da Serpente; links ga je verder naar Me Leve ao Cume.'
+      hash_origem: 109ef2c688427fda
+      origem: ia
+    titulo:
+      texto: 'Splitsing: Curva da Serpente (rechts) en Me Leve ao Cume (links)'
+      hash_origem: 31e3a0207addd21b
+      origem: ia
+  NGFJC7ykiPLGB5:
+    descricao:
+      texto: Eindigt bij hetzelfde relais als de route Franzinha.
+      hash_origem: 3ea9e8ac7fa097f8
+      origem: ia
+  Nj1FTueB1enlTt:
+    descricao:
+      texto: Start op de rechterwand en gaat halverwege de boulder over op de linkerwand.
+      hash_origem: f40a2fc86bc8e9d2
+      origem: ia
+  OV9SjzbBbUUQXR:
+    nome:
+      texto: Sectoren Totem en Igarameca (eerst Totem)
+      hash_origem: 3067e5fef78524d1
+      origem: ia
+  Ohy2TINc7ezjKq:
+    nome:
+      texto: Sectoren - Boulders en Routes - Pedra Grande - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  Phv5IF0aAMRxI1:
+    nome:
+      texto: Sectoren - Boulders en Routes - Pedra Grande - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  Qqxx0DB6T4r3t3:
+    descricao:
+      texto: Eindigt bij hetzelfde relais als de route Pau Oco.
+      hash_origem: d93807c252db9c83
+      origem: ia
+  R3LmaFilfwC67R:
+    descricao:
+      texto: Ga rechts langs de omgevallen boomstam; de afslag naar Sector Micos ligt
+        enkele meters verderop aan de rechterkant.
+      hash_origem: 3fd4b79b8ffec3d6
+      origem: ia
+    titulo:
+      texto: Omgevallen boom en afslag naar Sector Micos
+      hash_origem: 578e616c93146464
+      origem: ia
+  RGk4q6PpnB31gN:
+    nome:
+      texto: Pad van Curva da Serpente naar Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  Ru7Fj5VbCELomE:
+    nome:
+      texto: Sector Tramontina - Vanaf Fugitivos II
+      hash_origem: a46577a8b225d43a
+      origem: ia
+  S7YRSKG6Em7Nod:
+    descricao:
+      texto: Een bord wijst rechtsaf naar de sectoren Família I, Família II, Democracia
+        en Sherpa; rechtdoor ga je naar Micos, Totem en Igarameca.
+      hash_origem: eace66980195fcc0
+      origem: ia
+    titulo:
+      texto: 'Splitsing: Sectoren Família (rechts) en Oostelijk Pad / Micos (rechtdoor)'
+      hash_origem: 437bd44d259f4c60
+      origem: ia
+  SS5kn15JBXfnej:
+    descricao:
+      texto: De sector ligt langs de kant van de weg, naast de parkeerplaats bij het
+        pad naar Pedra Grande. De routes "Route Setter" en "Teto Preto" delen de eerste
+        boorhaken bij de instap. De linkerkant van de sector heeft schaduw na 11:00
+        uur en de rechterkant tot 10:00 uur.
+      hash_origem: 50b41a539717a307
+      origem: ia
+  SVJHIQiu6zlXnj:
+    nome:
+      texto: Sector Família 1
+      hash_origem: 05852a0985bac38f
+      origem: ia
+  TFOYFkALRbT7EE:
+    nome:
+      texto: Onverharde mijnweg
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  TT5jscP5lXr9jv:
+    descricao:
+      texto: Combinatie van Olha a Jaca naar Low Rider.
+      hash_origem: 4ac2c97bfd2fa2f2
+      origem: ia
+  UMBlT3ScLVyPS0:
+    descricao:
+      texto: 'GESLOTEN: DE ANKERS ZIJN GESTOLEN'
+      hash_origem: 5c4fc2c8becbb325
+      origem: ia
+  VKFGC0xTLdRrzR:
+    descricao:
+      texto: Oriëntatieblok langs het westelijke pad voorbij Sector Democracia.
+      hash_origem: f8168179abd04c6f
+      origem: ia
+    titulo:
+      texto: 'Oriëntatiepunt: Blok TCC'
+      hash_origem: 1540e0f5e464dea5
+      origem: ia
+  WGDaduRz5068iW:
+    descricao:
+      texto: Zijpad naar links dat leidt naar de blokken van Sector Família II en
+        Silvio Santos.
+      hash_origem: 3e86c4719a35e42f
+      origem: ia
+    titulo:
+      texto: Afslag naar Sector Família II en Blok Silvio Santos
+      hash_origem: b69035b5932a84dc
+      origem: ia
+  WGEft5sbQ0xBVt:
+    conteudo:
+      texto: |-
+        # IGARAMECA
+
+        Het is niet precies bekend wanneer het klimmen in de regio begon; lopend onderzoek wijst op de jaren 80 en 90. Drie jaar geleden kwam een groep klimmers uit Belo Horizonte bij elkaar met het idee om het Complexo da Pedra Grande uit te bouwen tot een van de belangrijkste klimgebieden van de regio. Zo ontstond @igarameca, tijdens een praatje aan de voet van de rots na een lange dag klimmen.
+
+        Die droom wordt dag na dag werkelijkheid, met veel werk, toewijding en natuurlijk heel veel mooi klimwerk. Momenteel telt het complex meer dan 150 sportklimroutes en 500 boulders, naast traditionele routes en routes op mobiele zekeringen — allemaal uitgehouwen in het unieke itabirietgesteente.
+
+        Topo's zijn de "kaarten" die klimmers ter plaatse de weg wijzen, de sport toegankelijker maken en daarmee winst opleveren voor iedereen. Om steeds meer klimmers de kans te geven het potentieel van dit gebied te ontdekken en ervan te genieten, brengen we om te beginnen deze **TOPO VAN DE SECTOREN EN SPORTKLIMROUTES** uit die in het Complexo da Pedra Grande in Igarapé/MG zijn gecatalogiseerd. Updates volgen naarmate het project groeit... "en hoe zit het met de trad-routes, mobiele zekeringen en boulders!?". R U S T I G aan allemaal, jaren en jaren van ontwikkeling, nog bergen informatie om te verwerken en binnenkort hebben we een gigantisch boek vol details en informatie!!! Kom maar op!!!
+
+        ![Eerste aantekeningen en schetsen](imagens/igarameca_info_p0.webp)
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: b00fd4afd6f51cfe
+      origem: ia
+    titulo:
+      texto: Over Igarameca
+      hash_origem: e23832b866403792
+      origem: ia
+  WVQC6bQetKztOL:
+    descricao:
+      texto: Schaduw na 14:00 uur.
+      hash_origem: 469827e8379048b9
+      origem: ia
+  WVn9cRbuoJKTJe:
+    descricao:
+      texto: Zelfde start als Utopia.
+      hash_origem: 7f8ec7610cb16ed0
+      origem: ia
+  WWT7rt1BNI74Sp:
+    nome:
+      texto: Steile afdaling van de voet van de abseil naar Sector Totem
+      hash_origem: 0e1abb34e8598c23
+      origem: ia
+  WtedtNvmgS6M60:
+    conteudo:
+      texto: |-
+        # COMPLEXO PEDRA GRANDE
+
+        De Pedra Grande, een historisch en geografisch herkenningspunt van Igarapé, is door de jaren heen een belangrijk oriëntatiepunt geweest voor reizigers. In de 20e eeuw bedreigde de ijzerertsmijnbouw de integriteit van de Serra do Itatiaiuçu, wat leidde tot de oprichting van het Speciaal Beschermd Gebied (APE) en later het Gemeentelijk Milieubeschermingsgebied (APA) van Igarapé, gericht op het beschermen van de drinkwaterbronnen.
+
+        De Pedra Grande heeft natuurlijke, sculpturale rotsvormen die bezoekers aantrekken en biedt natuurschoon zoals bossen en waterbronnen die het toerisme en de buitensport in de regio stimuleren. Ongecontroleerd bezoek heeft echter geleid tot vernieling en vervuiling. Dit gedrag wordt scherp afgekeurd door de klimmers die het gebied bezoeken en zich inzetten om zowel hun eigen afval als dat van onachtzame bezoekers op te ruimen.
+
+        De gemeente Igarapé heeft het culturele erfgoed onder de naam "Conjunto Natural e Paisagístico da Pedra Grande" (Natuur- en Landschapsensemble van Pedra Grande) onder gemeentelijke monumentenbescherming geplaatst. Het gebied is ook cartografisch van belang en ligt in de Serra do Itatiaiuçu, op de grens tussen Igarapé, Itatiaiuçu en Mateus Leme. De regio is economisch belangrijk vanwege de afzettingen van ijzer en mangaan en valt op door haar landschappelijke schoonheid en educatieve waarde.
+
+        Dit natuurgebied heeft een strategisch regionaal belang als brongebied dat een van de grondwaterreservoirs voedt die de metropoolregio Belo Horizonte van water voorzien. Het maakt deel uit van het Quadrilátero Ferrífero, een geologische provincie die bekendstaat om haar afzettingen en mijnen van ijzer, mangaan, goud, kalksteen en bauxiet — natuurlijke hulpbronnen die op grote schaal worden ontgonnen door de mijnbouwbedrijven in de streek.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: e26dc64605a403f9
+      origem: ia
+    titulo:
+      texto: Over het Complexo Pedra Grande
+      hash_origem: 3d98ff4a9923641d
+      origem: ia
+  X5nhKdNqflEi1P:
+    nome:
+      texto: Pad van Curva da Serpente naar Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  YXiP3wNF9xQaJP:
+    nome:
+      texto: Pad naar de klimroute 'Me Leve ao Cume' - Pedra Grande
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  ZTPu3KeCXIJisV:
+    descricao:
+      texto: |-
+        De sector ligt aan de rechterkant bij het begin van het pad naar Pedra Grande. De hele dag schaduw (afhankelijk van het seizoen).
+
+        Bekijk het aanlooppad naar de sector op Wikiloc: https://loc.wiki/t/169745893?wa=sc
+      hash_origem: 4565995bb35188c2
+      origem: ia
+  Zipc6BN0iJ5AJB:
+    nome:
+      texto: Pad van Curva da Serpente naar Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  aTlMGNm7L6A6yH:
+    nome:
+      texto: Sectoren - Boulders en Routes - Pedra Grande - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  bOfpIKMe0a5nL3:
+    descricao:
+      texto: Oriëntatiepunt in het bouldercircuit tussen Sherpa en BadBom.
+      hash_origem: 638466bb727d56da
+      origem: ia
+    titulo:
+      texto: 'Oriëntatiepunt: Blok Bigorna'
+      hash_origem: edc8c31d734bb94b
+      origem: ia
+  bRrzddzoiPPiRK:
+    descricao:
+      texto: Ruime parkeerplaats aan de onverharde weg van de voormalige mijn, direct
+        naast de blokken en wanden van Sector Estacionamento.
+      hash_origem: 66fb533d75f83a37
+      origem: ia
+    nome:
+      texto: Hoofdparkeerplaats Pedra Grande
+      hash_origem: 637e57c0325781c1
+      origem: ia
+  cJzFnD4vy9LxJP:
+    descricao:
+      texto: Route met wespen!!! GESLOTEN.
+      hash_origem: 6e55f280c9106fa9
+      origem: ia
+  cqT5nqQ4pvPub7:
+    descricao:
+      texto: 'Pad naar de blokken: https://loc.wiki/t/283472918?wa=share&og=4EnP4vijgDE'
+      hash_origem: fd4f09382db6f6e5
+      origem: ia
+  dLvFTaSbTEvo1x:
+    descricao:
+      texto: Fugitivos met uitklim via Low Rider.
+      hash_origem: 420e28ac684e0610
+      origem: ia
+  fEB2sh15G6486N:
+    descricao:
+      texto: |-
+        Afdaling te voet vanaf de top, abseilen is niet nodig.
+
+        Bekijk het afdalingspad van de top van de route terug naar de voet van de wand: https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  gGBlxEOEf7ukhk:
+    descricao:
+      texto: Houd rechts aan op het hoofdpad richting de zuidvoet van Pedra Grande.
+      hash_origem: 55b697f927a4d7ab
+      origem: ia
+    titulo:
+      texto: Splitsing op het oostelijke pad (rechts aanhouden)
+      hash_origem: 3605f73eb503e5e3
+      origem: ia
+  gxhuXLy1cLVh22:
+    nome:
+      texto: Alternatief pad van Me Leve ao Cume naar de parkeerplaats
+      hash_origem: a6ce6575eca67da7
+      origem: ia
+  hpBqh2gLLqgR2w:
+    nome:
+      texto: Onverharde mijnweg
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  iLwqTfjvxeqmQK:
+    descricao:
+      texto: Traverse over de lage grepen met uitklim aan de uiterste rechterkant
+        van het blok.
+      hash_origem: 79eddb3f4fbf8007
+      origem: ia
+  jGt3wUqr2UdYcj:
+    descricao:
+      texto: Zitstart met de handen aan de rand.
+      hash_origem: 1e57b72b4a882b2e
+      origem: ia
+  jPzv6byW0dO0Gj:
+    descricao:
+      texto: 'Bekijk het aanlooppad naar de sector op Wikiloc: https://loc.wiki/t/169742661?wa=sc'
+      hash_origem: fcc95c42b03dd3da
+      origem: ia
+  kGM0034v2495s9:
+    descricao:
+      texto: Variant op Boneis Malditos.
+      hash_origem: 66f23616f16c7f35
+      origem: ia
+  lIX9mz9JLzhwaq:
+    nome:
+      texto: Sector Sherpa - via Curva da Serpente
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  llOvMPmdrjsshP:
+    nome:
+      texto: Pad van Curva da Serpente naar Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  mDcU22oAiBX1zq:
+    nome:
+      texto: Sectoren Fugitivos 1 en 2
+      hash_origem: 24800f38a927797c
+      origem: ia
+  mILNNSalWWJfQq:
+    nome:
+      texto: Sectoren - Boulders en Routes - Pedra Grande - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  n1e6iVt9d4ovzb:
+    descricao:
+      texto: Onvoltooide route.
+      hash_origem: 62e2f5920177c68b
+      origem: ia
+  nCQSzKgamHLJAF:
+    nome:
+      texto: Sectoren Fugitivos 1 en 2
+      hash_origem: 24800f38a927797c
+      origem: ia
+  nTt7CckR83PXNl:
+    descricao:
+      texto: |-
+        Deze sector omvat de traditionele routes en routes op mobiele zekeringen van het Complexo Pedra Grande. De informatie hier is voorlopig en wordt bijgewerkt naarmate de catalogus verder wordt verfijnd.
+
+        Voorlopige catalogus van de traditionele routes en/of routes op mobiele zekeringen van het Complexo Pedra Grande.
+      hash_origem: 16c6a0a2504439ac
+      origem: ia
+  na0WIdi45QkrOY:
+    nome:
+      texto: Pad naar de klimroute 'Me Leve ao Cume' - Pedra Grande
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  nhS6GChOzGTwOE:
+    descricao:
+      texto: Verlaat de onverharde mijnweg en sla het hoofdpad in richting de klimsectoren.
+      hash_origem: 2b900ebd3d6c6a9e
+      origem: ia
+    titulo:
+      texto: Begin van het hoofdpad naar Pedra Grande
+      hash_origem: 8b79f461a8fe6042
+      origem: ia
+  nxZd44LfKUlR1H:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Sponsoren
+
+        Deze merken ondersteunen het klimmen in de regio en de Igarameca-topo 2024:
+
+        ![Merken die het klimmen in de regio ondersteunen](imagens/patrocinadores_p0.webp)
+
+        - JGariglio
+        - Grupo Abaco
+        - Cíclica
+        - Dinamic Boulder
+        - Grimpi Aventura
+        - Bolinha Plotagens
+        - Valverde Consultoria Online
+        - La Plata
+        - Aprender
+        - Cajumel Terapias
+        - Abrigo Base
+        - Heringer Fitness
+        - Mandala Climb
+        - AET (Associação de Escalada Tradicional MG)
+        - Cadena Ouro Preto
+        - Igarameca Climb
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: 624cde5004f1962d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Igarameca Climb
+
+        ![Omslag van de topo 2024 - Sportklimmen - Pedra Grande](imagens/capa_p0.webp)
+
+        **TOPO 2024 - SPORTKLIMMEN - PEDRA GRANDE**
+
+        Alexsandro
+      hash_origem: 23db7ffec62e93a0
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # WEES BEWUST!
+
+        - **GEBRUIK UITSLUITEND DE HOOFDPADEN;**
+        - **De grotten zijn geen toilet!** Doe je behoefte thuis; lukt het echt niet om het op te houden, ga dan ver weg van de rotsen en bedek alles met bladeren of aarde;
+        - **Neem al je afval weer mee terug**, net als het afval van onachtzame bezoekers (inclusief toiletpapier, plastic flessen, peuken, filters, snoeppapiertjes...);
+        - De lokale dieren en inheemse planten moeten met rust worden gelaten. Onthoud dat dit hun natuurlijke leefomgeving is en toon respect;
+        - Breng geen huisdieren (zoals honden) mee naar dit gebied; zo bescherm je hen tegen ziekten uit het wild en andersom;
+        - Kampvuren kunnen niet alleen bosbranden veroorzaken, maar brengen ook schade toe aan het gebied;
+        - Parkeer netjes en op de daarvoor bestemde plekken, zodat je de doorgang voor andere voertuigen en/of vrachtwagens niet blokkeert;
+        - Gebruik veiligheidsuitrusting en controleer altijd de staat van je materiaal;
+        - Pas op voor los gesteente, vooral in nieuwe sectoren en op recent geopende routes;
+        - Neem contact op met Equipe Igarameca voordat je een nieuwe klimroute opent.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: a74735be2d1a580d
+      origem: ia
+    resumo:
+      texto: Deze topo documenteert en promoot het klimmen in het Complexo da Pedra
+        Grande in Igarapé/MG en bundelt informatie over uiteenlopende sectoren en
+        routes.
+      hash_origem: 4625ccae4086e90b
+      origem: ia
+  p6YRQc1HMShng0:
+    nome:
+      texto: Sectoren - Boulders en Routes - Pedra Grande - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  peUVBl9Xkv9yIw:
+    descricao:
+      texto: Relais en startpunt van de abseil vanaf de top terug naar de voet van
+        de zuidwand.
+      hash_origem: 972f9e0cf9813be7
+      origem: ia
+    titulo:
+      texto: Top van Pedra Grande (uitklim Cascão en Pacha Mama)
+      hash_origem: 9ae47dc751d8ea9d
+      origem: ia
+  qxmpyKciOg1OIt:
+    nome:
+      texto: Sector Sherpa - via Curva da Serpente
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  qzJk3jLJiw9ibf:
+    descricao:
+      texto: |-
+        De afdaling vanaf de top van het blok Tramontina gaat via de boulder "Sobe e desce".
+
+        Sector met talrijke boulders in uiteenlopende moeilijkheidsgraden, met opvallend veel toegankelijke problemen voor beginnende klimmers.
+
+        Het pad naar de sector begint bij sector Fugitivos II, op ongeveer 2 minuten lopen van de boulder Olha a Jaca in Fugitivos II. Link naar het pad: https://loc.wiki/t/287028747?wa=sc
+      hash_origem: 509d19f211c6429e
+      origem: ia
+  rdMF3EdVWbCT4B:
+    descricao:
+      texto: Boulders op het hoofdblok bij de parkeerplaats, waar ook de sportklimroutes
+        liggen.
+      hash_origem: f4b9699ca3b7d974
+      origem: ia
+  rrXbjlSk8nFJGB:
+    conteudo:
+      texto: |-
+        # Geschiedenis van Igarapé - MG
+
+        Igarapé ligt in de metropoolregio Belo Horizonte en is een Braziliaanse gemeente in de deelstaat Minas Gerais. De naam komt uit het Tupi-Guarani en betekent "pad van de kano". Als plaats kende de vroege bewoning van het gebied haar oorsprong in de goudwinning in het district São Joaquim de Bicas en later in de landbouw en veeteelt. Zeker honderden jaren eerder bevonden zich hier al boerderijen en diverse families met vaste woonplaatsen.
+
+        Op basis van historische documenten kunnen we vaststellen dat er rond 1830 al veel mensen woonden op de plek die later Barreiro zou heten (destijds was Barreiro nog geen echt dorp, maar een eenvoudige verzameling kleine, oude boerderijen min of meer bij elkaar in de buurt) en naderhand de stad Igarapé werd genoemd.
+
+        Daarom kan het idee dat de oorsprong van de stad teruggaat tot deze oude boerderijen niet als het eigenlijke stichtingsmoment van Igarapé worden beschouwd; in veel verder vervlogen tijden leefden hier immers de inheemse volkeren, de ware oorspronkelijke bewoners van deze regio en van het hele continent.
+
+        ![Uitzicht op Igarapé](imagens/historia_p0.webp)
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: 938a2afc81c9dcfe
+      origem: ia
+    titulo:
+      texto: Geschiedenis van Igarapé
+      hash_origem: 49be4c29c1c815cc
+      origem: ia
+  sIe5O02lheR33Z:
+    descricao:
+      texto: |-
+        Schaduw na 12:00 uur (afhankelijk van het seizoen).
+
+        Bekijk het aanlooppad naar de sector op Wikiloc: https://loc.wiki/t/160199352?wa=sc
+      hash_origem: cc1f5a99f138f1c3
+      origem: ia
+  sQ7YgEG6ONsPXt:
+    descricao:
+      texto: 'Aanlooppad naar de sector: https://loc.wiki/t/169745893?wa=sc'
+      hash_origem: cbd137606b283df3
+      origem: ia
+  sQBuyJX4kDFb7M:
+    descricao:
+      texto: |-
+        Hoofdpad naar de route op Wikiloc: https://loc.wiki/t/142136363?wa=sc
+
+        Alternatief pad via sector Sherpa (kan meer overgroeid zijn): https://loc.wiki/t/255009916?wa=sc
+      hash_origem: cf6e8f03817b402c
+      origem: ia
+  tQ6mCOffU1yNAJ:
+    descricao:
+      texto: |-
+        Boulder die wordt gebruikt om van de top van het blok af te dalen. Daal af met je gezicht naar de rots door af te klimmen.
+
+        ![Startgreep van Sobe e desce](imagens/setor_tramontina_sobe_e_desce_p0.webp)
+      hash_origem: 10bee86533b8d36c
+      origem: ia
+  tS7TrVU7B8E10y:
+    descricao:
+      texto: Staande start op crimps en recht omhoog klimmen.
+      hash_origem: f5f7dd55c5b5c94f
+      origem: ia
+  trUUnqjlQZWJYn:
+    nome:
+      texto: Pad langs de voet van de zuidwand (Totem, Igarameca, Pracinha en Tetos)
+      hash_origem: e3b28851176f8d02
+      origem: ia
+  uGvMvqInmren8X:
+    descricao:
+      texto: Harde crux en daarna door naar links.
+      hash_origem: 17deb06e35a9dd08
+      origem: ia
+  uf2l3zT6T8eWNn:
+    descricao:
+      texto: Linksaf kom je op het circuit van de blokken BadBom en Bigorna; rechtsaf
+        volg je het pad naar Sector Sherpa.
+      hash_origem: 450f37688f4d67d5
+      origem: ia
+    titulo:
+      texto: Splitsing naar het bouldercircuit BadBom en Bigorna
+      hash_origem: d2a7b3ccc4889fb1
+      origem: ia
+  vFTU5spDu48Ta1:
+    descricao:
+      texto: 'GESLOTEN: DE ANKERS ZIJN GESTOLEN'
+      hash_origem: 5c4fc2c8becbb325
+      origem: ia
+  vPdU7tcHsAHVup:
+    descricao:
+      texto: |-
+        De boulder start heel wijd, met beide handen op tegenoverliggende richels. Het idee is om omhoog te klimmen door tegendruk te houden op tegenovergestelde grepen tussen beide lijnen tot aan de uitklim!
+
+        ![Startgrepen](imagens/whatsapp_image_2026_09_20_at_230736.webp)
+      hash_origem: 55e335bda4bddd2f
+      origem: ia
+  vzjFGaS12wn5JP:
+    nome:
+      texto: Onverharde mijnweg
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  wDUwRaBP1Cfy61:
+    nome:
+      texto: 'Voet van de zuidwand: van Sector dos Tetos naar het hoofdpad'
+      hash_origem: 338419b7fd756042
+      origem: ia
+  wPn9DzZAWC1rr2:
+    descricao:
+      texto: |-
+        Afdaling te voet vanaf de top, abseilen is niet nodig.
+
+        Bekijk het afdalingspad van de top van de route terug naar de voet van de wand: https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  wTRPIkDd9RyNXa:
+    nome:
+      texto: Pad van Curva da Serpente naar Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  wXbl37XaiEDQzH:
+    nome:
+      texto: Sectoren Família 1 en Democracia
+      hash_origem: 4d6224a411d13cd8
+      origem: ia
+  woERfweaFycFQA:
+    descricao:
+      texto: Start op Olha a Jaca en klimt uit via Audácia, een hoge traverse.
+      hash_origem: 99328df3ed2c8129
+      origem: ia
+  ws72JtIc4smkwU:
+    nome:
+      texto: Sectoren - Boulders en Routes - Pedra Grande - 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  x1weP9ox0cMcaK:
+    nome:
+      texto: Sectoren Família 1 en Democracia
+      hash_origem: 4d6224a411d13cd8
+      origem: ia
+  x5ECm5Fw7p2LYM:
+    nome:
+      texto: Pad naar de klimroute 'Me Leve ao Cume' - Pedra Grande
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  xNOT4evG3tUx7A:
+    descricao:
+      texto: |-
+        Bekijk het aanlooppad naar de sector op Wikiloc: https://loc.wiki/t/169742661?wa=sc
+
+        Het blok Viva o Climb ligt tussen de blokken Fugitivos I en Fugitivos II.
+      hash_origem: 9a5f0d343ea35be6
+      origem: ia
+  yl2Y3f1sAKWJTm:
+    descricao:
+      texto: Zelfde start als Malandro não para, maar dan rechtdoor.
+      hash_origem: ad427cba690be315
+      origem: ia
+  yov6Qw0QOGaj8z:
+    nome:
+      texto: Sector Família 2
+      hash_origem: e691004fd3364fa6
+      origem: ia
+  z3KipWEcj3JaZO:
+    nome:
+      texto: Pad van Curva da Serpente naar Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  zCTnYcA3fTzwd2:
+    nome:
+      texto: Nieuw Pad
+      hash_origem: ba07840ea35a135d
+      origem: ia
+  zaAJVs4xv3P7kV:
+    nome:
+      texto: Abseilafdaling vanaf de top (Cascão en Pacha Mama)
+      hash_origem: 8512e98a1decde9f
+      origem: ia
+  zgR3vibnGQxtyD:
+    nome:
+      texto: 'Weg en pad: van Fugitivos II naar Sector Tramontina'
+      hash_origem: ffc875e55593728a
+      origem: ia
+  znMosS9QDi4vTK:
+    descricao:
+      texto: Onvoltooide route.
+      hash_origem: 62e2f5920177c68b
+      origem: ia
