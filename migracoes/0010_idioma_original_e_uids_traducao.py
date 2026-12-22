@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-"""Migração 0010: Preenche `idioma_original` e gera `uid` permanente nas 4 entidades de tradução.
+"""Migração 0010: Preenche `idioma_original` em BCP 47 (`pt-BR`) e gera `uid` permanente nas 4 entidades de tradução.
 
 Implementa a migração prevista na PEA-0023 (Seção 4.1 do Anexo Técnico), sem alterar a
 versão de serving (`v4`, wire-compatible):
-- Preenche `idioma_original: pt` em `croqui.yaml` quando ausente ou vazio;
+- Preenche `idioma_original: pt-BR` em `croqui.yaml` quando ausente, vazio ou legado (`pt`),
+  preservando outras tags BCP 47 válidas normalizadas;
 - Atribui `uid` NanoID 14c Base62 único no escopo do croqui (como primeira chave) para
   todo `Patrocinador`, `Estacionamento`, `TrechoNavegacao` e `MarcoNavegacao` sem `uid` válido;
 - Atualiza `ultima_migracao: 10` de forma estritamente idempotente.
@@ -21,7 +22,7 @@ from editor.core.serializacao_util import (
     escrever_texto_se_modificado,
     serializar_yaml,
 )
-from editor.core.traducoes_croqui import IDIOMA_ORIGINAL_PADRAO
+from editor.core.traducoes_croqui import IDIOMA_ORIGINAL_PADRAO, normalizar_tag_bcp47
 from scripts.gerenciar_uids_lib import (
     _inserir_ou_mover_para_posicao,
     gerar_uid_unico,
@@ -107,8 +108,12 @@ def transformar_dados_croqui(
     """Aplica a migração 0010 sobre os dados de `croqui.yaml` de forma idempotente."""
     dados = dict(croqui_data)
 
-    idioma_atual = str(dados.get("idioma_original") or "").strip().lower()
-    dados["idioma_original"] = idioma_atual if idioma_atual else IDIOMA_ORIGINAL_PADRAO
+    idioma_bruto = str(dados.get("idioma_original") or "").strip()
+    idioma_norm = normalizar_tag_bcp47(idioma_bruto)
+    if not idioma_norm or idioma_norm == "pt":
+        dados["idioma_original"] = IDIOMA_ORIGINAL_PADRAO
+    else:
+        dados["idioma_original"] = idioma_norm
 
     _garantir_uid_lista_entidades(dados.get("patrocinadores"), uids_existentes)
 

@@ -10,7 +10,7 @@ localizacao:
   longitude: -437722740
 caminho_thumbnail: imagens/capa_p0_i1.webp
 publicar_croqui: true
-idioma_original: pt
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:

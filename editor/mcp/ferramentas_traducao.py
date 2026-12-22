@@ -16,12 +16,12 @@ from typing import Any
 from editor.commands.comandos_traducao import ComandoSalvarLoteTraducoes
 from editor.core.traducoes_croqui import (
     IDIOMA_ORIGINAL_PADRAO,
-    IDIOMAS_SUPORTADOS_SET,
     ORIGENS_TRADUCAO,
     ErroValidacaoTraducao,
     diagnosticar_traducoes_croqui,
     extrair_campos_traduziveis_croqui,
     idiomas_alvo_para,
+    normalizar_tag_bcp47,
     validar_integridade_markdown,
 )
 from editor.mcp.servidor import ServidorMCP
@@ -34,8 +34,9 @@ _STATUS_FILTRO_VALIDOS: frozenset[str] = frozenset(
 
 def _obter_idioma_original_modelo(model: CroquiModel) -> str:
     croqui_ro = model.obter_croqui_readonly()
-    bruto = str(getattr(croqui_ro, "idioma_original", "") or "").strip().lower()
-    return bruto if bruto in IDIOMAS_SUPORTADOS_SET else IDIOMA_ORIGINAL_PADRAO
+    bruto = str(getattr(croqui_ro, "idioma_original", "") or "").strip()
+    norm = normalizar_tag_bcp47(bruto)
+    return norm if norm else IDIOMA_ORIGINAL_PADRAO
 
 
 def _executar_no_historico(historico: Any, cmd: ComandoSalvarLoteTraducoes) -> None:
@@ -53,7 +54,10 @@ def registrar_ferramentas_traducao(
     """Registra `aresta_listar_traducoes_pendentes` e `aresta_salvar_traducoes_croqui` no servidor MCP."""
 
     def _listar_traducoes_pendentes(args: dict[str, Any]) -> dict[str, Any]:
-        idioma_filtro = str(args.get("idioma") or "").strip().lower()
+        idioma_bruto = str(args.get("idioma") or "").strip()
+        idioma_filtro = normalizar_tag_bcp47(idioma_bruto) if idioma_bruto else ""
+        if idioma_bruto and not idioma_filtro:
+            idioma_filtro = idioma_bruto
         status_filtro = str(args.get("status") or "pendentes").strip().lower()
         limite_raw = args.get("limite")
 
@@ -119,7 +123,8 @@ def registrar_ferramentas_traducao(
     def _salvar_traducoes_croqui(args: dict[str, Any]) -> dict[str, Any]:
         idioma_orig = _obter_idioma_original_modelo(model)
         idiomas_validos = idiomas_alvo_para(idioma_orig)
-        idioma = str(args.get("idioma") or "").strip().lower()
+        idioma_bruto = str(args.get("idioma") or "").strip()
+        idioma = normalizar_tag_bcp47(idioma_bruto) or idioma_bruto
         if idioma not in idiomas_validos:
             raise ValueError(
                 f"Parâmetro 'idioma' inválido ('{idioma}'). "
@@ -205,7 +210,7 @@ def registrar_ferramentas_traducao(
             "properties": {
                 "idioma": {
                     "type": "string",
-                    "description": "Código ISO 639-1 opcional de um dos 8 idiomas-alvo para filtrar.",
+                    "description": "Tag BCP 47 opcional de um dos idiomas-alvo para filtrar (ex.: 'en', 'pt-BR', 'ja', 'ar').",
                 },
                 "status": {
                     "type": "string",
@@ -235,7 +240,7 @@ def registrar_ferramentas_traducao(
             "properties": {
                 "idioma": {
                     "type": "string",
-                    "description": "Código ISO 639-1 de um dos 8 idiomas-alvo do croqui.",
+                    "description": "Tag BCP 47 de um dos idiomas-alvo do croqui (ex.: 'en', 'pt-BR', 'ja', 'ar').",
                 },
                 "traducoes": {
                     "type": "array",

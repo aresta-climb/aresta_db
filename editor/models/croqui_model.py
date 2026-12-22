@@ -240,7 +240,10 @@ class CroquiModel(QObject):
 
     def obter_sidecar_traducao(self, idioma: str) -> Any | None:
         """Retorna o `SidecarTraducao` de um idioma a partir do buffer em memória (zero I/O)."""
-        return self._traducoes_em_memoria.get(idioma.strip().lower())
+        from editor.core.traducoes_croqui import normalizar_tag_bcp47
+
+        loc = normalizar_tag_bcp47(idioma) or idioma.strip()
+        return self._traducoes_em_memoria.get(loc)
 
     def obter_traducoes_em_memoria(self) -> dict[str, Any]:
         """Retorna uma cópia rasa do mapa `{idioma: SidecarTraducao}` mantido em memória."""
@@ -255,7 +258,9 @@ class CroquiModel(QObject):
 
     def definir_sidecar_traducao_memoria(self, idioma: str, sidecar: Any | None) -> None:
         """Substitui ou remove o sidecar de um idioma no buffer em memória e emite `traducoes_alteradas`."""
-        loc = idioma.strip().lower()
+        from editor.core.traducoes_croqui import normalizar_tag_bcp47
+
+        loc = normalizar_tag_bcp47(idioma) or idioma.strip()
         if sidecar is None or not getattr(sidecar, "entidades", None):
             self._traducoes_em_memoria.pop(loc, None)
             self._traducoes_modificadas.discard(loc)
@@ -278,9 +283,9 @@ class CroquiModel(QObject):
         mutacoes: list[tuple[str, str, Any | None]],
     ) -> None:
         """Aplica em lote atualizações/remoções no sidecar em memória com uma única emissão de sinal."""
-        from editor.core.traducoes_croqui import SidecarTraducao
+        from editor.core.traducoes_croqui import SidecarTraducao, normalizar_tag_bcp47
 
-        loc = idioma.strip().lower()
+        loc = normalizar_tag_bcp47(idioma) or idioma.strip()
         atual = self._traducoes_em_memoria.get(loc)
         entidades: dict[str, dict[str, Any]] = (
             {u: dict(campos) for u, campos in atual.entidades.items()} if atual is not None else {}

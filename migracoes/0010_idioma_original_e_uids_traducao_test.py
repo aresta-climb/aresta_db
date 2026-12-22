@@ -61,7 +61,7 @@ def test_migracao_0010_preenche_idioma_original_uids_externo_e_idempotente(tmp_p
     croqui_pos = carregar_yaml((pico_dir / "croqui.yaml").read_text(encoding="utf-8"))
     nav_pos = carregar_yaml((pico_dir / "mapa_navegacao.yaml").read_text(encoding="utf-8"))
 
-    assert croqui_pos["idioma_original"] == "pt"
+    assert croqui_pos["idioma_original"] == "pt-BR"
     assert croqui_pos["ultima_migracao"] == 10
 
     # Patrocinador 1 ganhou UID como 1ª chave; patrocinador 2 preservou UID existente
@@ -133,3 +133,18 @@ def test_migracao_0010_preserva_idioma_existente_e_suporta_navegacao_inline_ou_a
     assert validar_uid(nav_inline["estacionamentos"][0]["uid"])
     assert validar_uid(nav_inline["trechos"][0]["uid"])
     assert validar_uid(nav_inline["marcos"][0]["uid"])
+
+    # Código legado 'pt' é promovido para 'pt-BR'
+    pico_legado = tmp_path / "br_mg_legado"
+    pico_legado.mkdir()
+    (pico_legado / "croqui.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "uid: CrqLeg00000001\n"
+        "id: br_mg_legado\n"
+        "nome: Legado\n"
+        "idioma_original: pt\n",
+        encoding="utf-8",
+    )
+    mig.migrar(pico_legado)
+    dados_leg = carregar_yaml((pico_legado / "croqui.yaml").read_text(encoding="utf-8"))
+    assert dados_leg["idioma_original"] == "pt-BR"

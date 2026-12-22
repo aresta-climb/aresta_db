@@ -14,7 +14,7 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/ph75hb2UY3xD4Y7CA
 caminho_thumbnail: imagens/capa_p0.webp
 publicar_croqui: true
-idioma_original: pt
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:

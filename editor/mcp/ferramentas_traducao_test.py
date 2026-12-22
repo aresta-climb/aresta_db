@@ -52,7 +52,7 @@ def _montar_servidor_mcp_traducao(tmp_path):
         uid="CrqMcpTrad0001",
         id="br_mg_mcp_trad",
         nome="Serra MCP",
-        idioma_original="pt",
+        idioma_original="pt-BR",
         resumo="Falésia clássica.",
     )
     setor = croqui.setores_ou_grupos.add().setor.conteudo
@@ -101,7 +101,7 @@ def test_mcp_listar_e_salvar_traducoes_em_memoria_com_desatualizada_undo_e_diari
         "aresta_listar_traducoes_pendentes",
         {"idioma": "en", "status": "pendentes"},
     )
-    assert res_lista["idioma_original"] == "pt"
+    assert res_lista["idioma_original"] == "pt-BR"
     assert res_lista["total_retornados"] == 2
     itens_en = {(i["uid"], i["campo"]): i for i in res_lista["itens"]}
     assert itens_en[("CrqMcpTrad0001", "resumo")]["status"] == "desatualizada"
@@ -178,7 +178,12 @@ def test_mcp_traducoes_rejeita_fail_fast_e_suporta_qundostack_direto(qapp, tmp_p
     _ = qapp
     servidor, model, historico, _ = _montar_servidor_mcp_traducao(tmp_path)
 
-    assert "idioma" in _chamar_erro(servidor, "aresta_listar_traducoes_pendentes", {"idioma": "pt"})
+    assert "idioma" in _chamar_erro(
+        servidor, "aresta_listar_traducoes_pendentes", {"idioma": "pt-BR"}
+    )
+    assert "idioma" in _chamar_erro(
+        servidor, "aresta_listar_traducoes_pendentes", {"idioma": "123!"}
+    )
     assert "status" in _chamar_erro(
         servidor, "aresta_listar_traducoes_pendentes", {"status": "qualquer"}
     )
@@ -186,7 +191,7 @@ def test_mcp_traducoes_rejeita_fail_fast_e_suporta_qundostack_direto(qapp, tmp_p
         servidor,
         "aresta_salvar_traducoes_croqui",
         {
-            "idioma": "pt",
+            "idioma": "pt-BR",
             "traducoes": [{"uid": "CrqMcpTrad0001", "campo": "resumo", "texto": "X"}],
         },
     )

@@ -15,7 +15,7 @@ caminho_thumbnail: imagens/mapas_gerais_p0.webp
 creditos:
 - Gabriel Franco Ferreira
 publicar_croqui: true
-idioma_original: pt
+idioma_original: pt-BR
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:

@@ -18,7 +18,7 @@ from typing import Any
 from PySide6.QtGui import QUndoCommand
 
 from editor.commands.comandos_protobuf import ComandoEditor
-from editor.core.traducoes_croqui import EntradaTraducao
+from editor.core.traducoes_croqui import EntradaTraducao, normalizar_tag_bcp47
 from editor.models.croqui_model import CroquiModel
 
 
@@ -54,7 +54,7 @@ class ComandoSalvarTraducao(ComandoEditor):
     ) -> None:
         super().__init__(parent)
         self.model = model
-        self.idioma = idioma.strip().lower()
+        self.idioma = normalizar_tag_bcp47(idioma) or idioma.strip()
         self.uid = uid.strip()
         self.campo = campo.strip()
         self.texto_novo = texto_novo
@@ -163,7 +163,7 @@ class ComandoSalvarLoteTraducoes(ComandoEditor):
     ) -> None:
         super().__init__(parent)
         self.model = model
-        self.idioma = idioma.strip().lower()
+        self.idioma = normalizar_tag_bcp47(idioma) or idioma.strip()
         self.itens: list[dict[str, Any]] = [
             {
                 "uid": str(item["uid"]).strip(),

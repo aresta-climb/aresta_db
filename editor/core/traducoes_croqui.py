@@ -5,7 +5,8 @@
 Biblioteca pura central de traduções offline-first de croquis (PEA-0023).
 
 Concentra em uma única fonte de verdade:
-- Catálogo oficial de 9 idiomas (ISO 639-1) e rótulos autônimos;
+- Catálogo oficial de 9 idiomas em tags IETF BCP 47 (`pt-BR`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar`),
+  normalização/negociação hierárquica BCP 47 e rótulos autônimos;
 - Cálculo determinístico de `hash_origem` sobre texto bruto pré-tabela de imagens;
 - Extração canônica de campos traduzíveis (matriz de 10 entidades da PEA-0023);
 - Validação fail-fast de integridade Markdown (links e imagens) e schema dos sidecars `i18n/<locale>.yaml`;
@@ -35,11 +36,11 @@ from scripts.markdown_frontmatter_lib import (
     parse_texto_md_com_frontmatter,
 )
 
-IDIOMAS_SUPORTADOS: tuple[str, ...] = ("pt", "en", "es", "fr", "de", "it", "nl", "ja", "ar")
+IDIOMAS_SUPORTADOS: tuple[str, ...] = ("pt-BR", "en", "es", "fr", "de", "it", "nl", "ja", "ar")
 IDIOMAS_SUPORTADOS_SET: frozenset[str] = frozenset(IDIOMAS_SUPORTADOS)
 
 NOMES_AUTONIMOS_IDIOMAS: dict[str, str] = {
-    "pt": "Português",
+    "pt-BR": "Português",
     "en": "English",
     "es": "Español",
     "fr": "Français",
@@ -52,8 +53,11 @@ NOMES_AUTONIMOS_IDIOMAS: dict[str, str] = {
 
 ORIGENS_TRADUCAO: frozenset[str] = frozenset({"ia", "humano"})
 TAMANHO_HASH_ORIGEM: int = 16
-IDIOMA_ORIGINAL_PADRAO: str = "pt"
+IDIOMA_ORIGINAL_PADRAO: str = "pt-BR"
 
+_REGEX_BCP47 = re.compile(
+    r"^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|\d{3}))?(?:-(?:[A-Za-z0-9]{5,8}|\d[A-Za-z0-9]{3}))*$"
+)
 _REGEX_HEX_HASH = re.compile(r"^[0-9a-f]{8,64}$")
 _REGEX_BLOCO_CODIGO = re.compile(r"```[\s\S]*?```|~~~[\s\S]*?~~~")
 _REGEX_CODIGO_INLINE = re.compile(r"`[^`\n]+`")
@@ -131,27 +135,73 @@ class RelatorioTraducoesCroqui:
     chaves_orfas: tuple[tuple[str, str, str], ...]
 
 
+def normalizar_tag_bcp47(tag: str) -> str:
+    """Normaliza uma tag IETF BCP 47 (`lang[-Script][-REGION]`) para capitalização canônica ou `''` se inválida."""
+    bruto = str(tag or "").strip().replace("_", "-")
+    if not bruto or not _REGEX_BCP47.match(bruto):
+        return ""
+    partes = bruto.split("-")
+    saida: list[str] = [partes[0].lower()]
+    for subtag in partes[1:]:
+        if len(subtag) == 4 and subtag.isalpha():
+            saida.append(subtag[0].upper() + subtag[1:].lower())
+        elif (len(subtag) == 2 and subtag.isalpha()) or (len(subtag) == 3 and subtag.isdigit()):
+            saida.append(subtag.upper())
+        else:
+            saida.append(subtag.lower())
+    return "-".join(saida)
+
+
+def resolver_idioma_suportado(codigo: str) -> str | None:
+    """
+    Resolve uma tag BCP 47 para o idioma oficial correspondente em `IDIOMAS_SUPORTADOS`
+    via negociação hierárquica (ex.: `pt-BR` → `pt-BR`, `pt-PT` ou `pt` → `pt-BR`, `en-US` → `en`).
+    """
+    norm = normalizar_tag_bcp47(codigo)
+    if not norm:
+        return None
+    partes = norm.lower().split("-")
+    mapa_exato = {cod.lower(): cod for cod in IDIOMAS_SUPORTADOS}
+    mapa_base = {cod.split("-")[0].lower(): cod for cod in IDIOMAS_SUPORTADOS}
+    for tamanho in range(len(partes), 0, -1):
+        candidato = "-".join(partes[:tamanho])
+        if candidato in mapa_exato:
+            return mapa_exato[candidato]
+        if tamanho == 1 and candidato in mapa_base:
+            return mapa_base[candidato]
+    return None
+
+
 def rotulo_idioma(codigo: str) -> str:
-    """Retorna o rótulo padronizado `SIGLA · Autônimo` sem bandeiras (ex.: `JA · 日本語`)."""
-    norm = codigo.strip().lower()
-    autonimo = NOMES_AUTONIMOS_IDIOMAS.get(norm, norm)
-    return f"{norm.upper()} · {autonimo}"
+    """Retorna o rótulo padronizado `SIGLA · Autônimo` sem bandeiras (ex.: `PT · Português`, `JA · 日本語`)."""
+    norm = normalizar_tag_bcp47(codigo) or str(codigo or "").strip()
+    if norm in NOMES_AUTONIMOS_IDIOMAS:
+        sigla = norm.split("-")[0].upper()
+        return f"{sigla} · {NOMES_AUTONIMOS_IDIOMAS[norm]}"
+    return f"{norm.upper()} · {norm}"
 
 
 def validar_idioma_original(idioma: str) -> str:
-    """Valida e normaliza o código ISO 639-1 do idioma original contra os 9 idiomas suportados."""
-    norm = str(idioma or "").strip().lower()
-    if norm not in IDIOMAS_SUPORTADOS_SET:
+    """Valida e normaliza `Croqui.idioma_original` como tag IETF BCP 47 canônica."""
+    norm = normalizar_tag_bcp47(idioma)
+    if not norm:
         raise ErroValidacaoTraducao(
-            f"Idioma original inválido: '{idioma}'. Permitidos: {', '.join(IDIOMAS_SUPORTADOS)}."
+            f"Idioma original inválido (esperada tag BCP 47 válida, ex.: 'pt-BR', 'en', 'fr'): '{idioma}'."
         )
     return norm
 
 
 def idiomas_alvo_para(idioma_original: str) -> tuple[str, ...]:
-    """Retorna os 8 idiomas-alvo oficiais diferentes do `idioma_original` informado."""
+    """
+    Retorna os idiomas-alvo oficiais diferentes do `idioma_original` (via negociação hierárquica BCP 47).
+
+    Quando `idioma_original` pertence (ou negocia) para um dos 9 idiomas oficiais (ex.: `pt-BR` ou `pt-PT`),
+    retorna os outros 8 idiomas-alvo; quando pertence a um idioma fora dos 9 (ex.: `ca` ou `zh-Hans`),
+    retorna todos os 9 idiomas oficiais.
+    """
     orig = validar_idioma_original(idioma_original)
-    return tuple(cod for cod in IDIOMAS_SUPORTADOS if cod != orig)
+    equivalente = resolver_idioma_suportado(orig)
+    return tuple(cod for cod in IDIOMAS_SUPORTADOS if cod != equivalente)
 
 
 def normalizar_texto_origem(texto: str) -> str:
@@ -827,19 +877,21 @@ def validar_dict_sidecar(
             f"{origem_contexto}: chaves desconhecidas no topo: {sorted(chaves_extra)}."
         )
 
-    idioma = str(dados.get("idioma") or "").strip().lower()
+    idioma = normalizar_tag_bcp47(str(dados.get("idioma") or ""))
     if idioma not in IDIOMAS_SUPORTADOS_SET:
         raise ErroValidacaoTraducao(
             f"{origem_contexto}: idioma '{dados.get('idioma')}' não suportado."
         )
-    if idioma_esperado is not None and idioma != idioma_esperado.strip().lower():
+    if idioma_esperado is not None and idioma != normalizar_tag_bcp47(idioma_esperado):
         raise ErroValidacaoTraducao(
             f"{origem_contexto}: idioma '{idioma}' diverge do nome esperado '{idioma_esperado}'."
         )
-    if idioma_original is not None and idioma == idioma_original.strip().lower():
-        raise ErroValidacaoTraducao(
-            f"{origem_contexto}: sidecar não pode ter o mesmo idioma do original ('{idioma}')."
-        )
+    if idioma_original is not None:
+        orig_equiv = resolver_idioma_suportado(idioma_original)
+        if orig_equiv is not None and idioma == orig_equiv:
+            raise ErroValidacaoTraducao(
+                f"{origem_contexto}: sidecar não pode ter o mesmo idioma do original ('{idioma}')."
+            )
 
     entidades_raw = dados.get("entidades")
     if not isinstance(entidades_raw, Mapping):
@@ -926,8 +978,8 @@ def carregar_todos_sidecars_disco(
         return {}
     resultado: dict[str, SidecarTraducao] = {}
     for arq in sorted(pasta_i18n.glob("*.yaml")):
-        locale = arq.stem.strip().lower()
-        if locale not in IDIOMAS_SUPORTADOS_SET:
+        locale = normalizar_tag_bcp47(arq.stem)
+        if locale not in IDIOMAS_SUPORTADOS_SET or arq.stem != locale:
             raise ErroValidacaoTraducao(
                 f"Arquivo de tradução com idioma não suportado: 'i18n/{arq.name}'."
             )
@@ -956,9 +1008,9 @@ def compilar_pacote_traducao(
     comparado sempre contra o texto bruto pré-tabela.
     """
     orig_valido = validar_idioma_original(idioma_original)
-    if sidecar.idioma == orig_valido:
+    if resolver_idioma_suportado(orig_valido) == sidecar.idioma:
         raise ErroValidacaoTraducao(
-            f"Pacote de tradução '{sidecar.idioma}' não pode coincidir com idioma_original."
+            f"Pacote de tradução '{sidecar.idioma}' não pode coincidir com idioma_original ('{orig_valido}')."
         )
 
     mapa_originais = {(c.uid, c.campo): c for c in campos_originais}
@@ -1022,8 +1074,9 @@ def diagnosticar_traducoes_croqui(
     ignoradas no denominador de pontuação.
     """
     dados = _desembrulhar_dados_croqui(dados_croqui)
-    idioma_bruto = str(dados.get("idioma_original") or "").strip().lower()
-    idioma_orig = idioma_bruto if idioma_bruto in IDIOMAS_SUPORTADOS_SET else IDIOMA_ORIGINAL_PADRAO
+    idioma_bruto = str(dados.get("idioma_original") or "").strip()
+    idioma_norm = normalizar_tag_bcp47(idioma_bruto)
+    idioma_orig = idioma_norm if idioma_norm else IDIOMA_ORIGINAL_PADRAO
     alvos = idiomas_alvo_para(idioma_orig)
 
     campos = extrair_campos_traduziveis_croqui(

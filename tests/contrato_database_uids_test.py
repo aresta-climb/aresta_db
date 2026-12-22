@@ -18,6 +18,7 @@ from typing import Any
 import pytest
 
 from editor.core.serializacao_util import carregar_yaml
+from editor.core.traducoes_croqui import normalizar_tag_bcp47
 from scripts.gerenciar_uids_lib import validar_uid
 from scripts.preparar_submissao_lib import parse_md_com_frontmatter
 
@@ -101,11 +102,12 @@ def test_contrato_database_todas_entidades_possuem_uid_14c_base62():
                                 f"(paginas.{secao_pag}.subpaginas): 'uid' deve ser o primeiro campo"
                             )
 
-        # 1.2 Valida idioma_original, patrocinadores e entidades de navegação (PEA-0023)
-        idioma_orig = str(croqui_data.get("idioma_original") or "").strip().lower()
-        if idioma_orig not in {"pt", "en", "es", "fr", "de", "it", "nl", "ja", "ar"}:
+        # 1.2 Valida idioma_original (tag BCP 47 canônica; proíbe código legado 'pt'), patrocinadores e navegação (PEA-0023)
+        idioma_orig = str(croqui_data.get("idioma_original") or "").strip()
+        idioma_norm = normalizar_tag_bcp47(idioma_orig)
+        if not idioma_norm or idioma_orig != idioma_norm or idioma_orig == "pt":
             erros.append(
-                f"Croqui '{pasta_croqui.name}/croqui.yaml' sem idioma_original válido: '{idioma_orig}'"
+                f"Croqui '{pasta_croqui.name}/croqui.yaml' sem idioma_original BCP 47 válido: '{idioma_orig}'"
             )
 
         for idx_pat, pat in enumerate(croqui_data.get("patrocinadores") or []):

@@ -12,7 +12,7 @@ localizacao:
   longitude: -436547850
 caminho_thumbnail: imagens/setor_de_cima_p0.webp
 publicar_croqui: true
-idioma_original: pt
+idioma_original: pt-BR
 setores_ou_grupos:
 - setor:
     caminho: setor_de_cima.md

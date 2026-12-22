@@ -23,7 +23,7 @@ def _criar_croqui_traducoes() -> tuple[CroquiModel, GerenciadorHistorico]:
         uid="CrqUiTrad00001",
         id="br_mg_ui_trad",
         nome="Serra Visual",
-        idioma_original="pt",
+        idioma_original="pt-BR",
         resumo="Falésia clássica de calcário.",
     )
     setor = croqui.setores_ou_grupos.add().setor.conteudo
@@ -70,9 +70,9 @@ def test_widget_editor_traducoes_idiomas_filtros_salvar_humano_undo_e_erro_markd
     qtbot.addWidget(widget)
     widget.show()
 
-    # 1. Exatamente 8 idiomas-alvo (exclui pt), com rótulos SIGLA · Autônimo sem bandeiras
+    # 1. Exatamente 8 idiomas-alvo (exclui pt-BR), com rótulos SIGLA · Autônimo sem bandeiras
     idiomas_combo = [widget.combo_idioma.itemData(i) for i in range(widget.combo_idioma.count())]
-    assert tuple(idiomas_combo) == idiomas_alvo_para("pt")
+    assert tuple(idiomas_combo) == idiomas_alvo_para("pt-BR")
     assert widget.combo_idioma.itemText(0) == "EN · English"
     idx_ar = widget.combo_idioma.findData("ar")
     assert widget.combo_idioma.itemText(idx_ar) == "AR · العربية"

@@ -22,6 +22,8 @@ from editor.core.traducoes_croqui import (
     diagnosticar_traducoes_croqui,
     extrair_campos_traduziveis_croqui,
     idiomas_alvo_para,
+    normalizar_tag_bcp47,
+    resolver_idioma_suportado,
     rotulo_idioma,
     salvar_sidecar_traducao,
     serializar_sidecar_traducao_yaml,
@@ -123,7 +125,7 @@ def _construir_croqui_completo_em_disco(tmp_path: Path) -> tuple[Path, dict]:
         "nome": "Serra Teste",
         "cidade": "Pains",
         "estado": "MG",
-        "idioma_original": "pt",
+        "idioma_original": "pt-BR",
         "resumo": "Calcário clássico de Minas Gerais.",
         "paginas": {
             "regras": {
@@ -192,16 +194,35 @@ def _construir_croqui_completo_em_disco(tmp_path: Path) -> tuple[Path, dict]:
 
 
 def test_catalogo_idiomas_e_hash_origem_deterministico() -> None:
-    """Valida catálogo de 9 idiomas, idioma original e determinismo do hash_origem entre CRLF e LF."""
-    assert IDIOMAS_SUPORTADOS == ("pt", "en", "es", "fr", "de", "it", "nl", "ja", "ar")
+    """Valida catálogo BCP 47 de 9 idiomas, negociação hierárquica e determinismo do hash_origem entre CRLF e LF."""
+    assert IDIOMAS_SUPORTADOS == ("pt-BR", "en", "es", "fr", "de", "it", "nl", "ja", "ar")
     assert set(NOMES_AUTONIMOS_IDIOMAS.keys()) == set(IDIOMAS_SUPORTADOS)
+    assert rotulo_idioma("pt-BR") == "PT · Português"
     assert rotulo_idioma("ja") == "JA · 日本語"
     assert rotulo_idioma("ar") == "AR · العربية"
-    assert idiomas_alvo_para("pt") == ("en", "es", "fr", "de", "it", "nl", "ja", "ar")
+    assert rotulo_idioma("ca") == "CA · ca"
+    assert normalizar_tag_bcp47("pt_br") == "pt-BR"
+    assert normalizar_tag_bcp47("zh_hans_cn") == "zh-Hans-CN"
+    assert normalizar_tag_bcp47("es-419") == "es-419"
+    assert normalizar_tag_bcp47("de-DE-1996") == "de-DE-1996"
+    assert normalizar_tag_bcp47("invalido!") == ""
+    assert resolver_idioma_suportado("pt-BR") == "pt-BR"
+    assert resolver_idioma_suportado("pt-PT") == "pt-BR"
+    assert resolver_idioma_suportado("pt") == "pt-BR"
+    assert resolver_idioma_suportado("en-US") == "en"
+    assert resolver_idioma_suportado("ca") is None
+    assert resolver_idioma_suportado("") is None
+
+    assert idiomas_alvo_para("pt-BR") == ("en", "es", "fr", "de", "it", "nl", "ja", "ar")
+    assert idiomas_alvo_para("pt-PT") == ("en", "es", "fr", "de", "it", "nl", "ja", "ar")
+    assert idiomas_alvo_para("en-US") == ("pt-BR", "es", "fr", "de", "it", "nl", "ja", "ar")
+    assert idiomas_alvo_para("ca") == IDIOMAS_SUPORTADOS
     assert validar_idioma_original("JA") == "ja"
+    assert validar_idioma_original("pt_br") == "pt-BR"
+    assert validar_idioma_original("zh-hans") == "zh-Hans"
 
     with pytest.raises(ErroValidacaoTraducao, match="Idioma original inválido"):
-        validar_idioma_original("zh")
+        validar_idioma_original("123_invalido")
 
     h_lf = calcular_hash_origem("Linha 1\nLinha 2\n")
     h_crlf = calcular_hash_origem("  Linha 1  \r\nLinha 2   \r\n  ")
@@ -275,7 +296,7 @@ def test_extrair_campos_traduziveis_aceita_protobuf_croqui_direto(tmp_path: Path
     croqui = croqui_pb2.Croqui(
         uid="CrqPb000000001",
         nome="Pico Direto",
-        idioma_original="pt",
+        idioma_original="pt-BR",
         resumo="Resumo via Protobuf.",
     )
     # Páginas: conteudo, caminho e vazio
@@ -376,7 +397,7 @@ def test_extrair_campos_traduziveis_aceita_protobuf_croqui_direto(tmp_path: Path
     assert ("PatPb000000001", "mensagem") in chaves
 
     # Também cobre mapas_gerais e mapa_navegacao via `caminho` em Protobuf
-    croqui_cam = croqui_pb2.Croqui(uid="CrqCam00000001", idioma_original="pt")
+    croqui_cam = croqui_pb2.Croqui(uid="CrqCam00000001", idioma_original="pt-BR")
     croqui_cam.mapas_gerais.caminho = "mg_cam.md"
     croqui_cam.mapa_navegacao.caminho = "nav_cam.yaml"
     (tmp_path / "mg_cam.md").write_text(
@@ -447,43 +468,44 @@ def test_sidecar_yaml_salvar_carregar_spdx_e_validacoes_fail_fast(tmp_path: Path
     assert conteudo.startswith("# SPDX-License-Identifier: ODbL-1.0\n")
     assert conteudo == serializar_sidecar_traducao_yaml(sidecar)
 
-    carregado = carregar_sidecar_traducao(arq, idioma_esperado="ja", idioma_original="pt")
+    carregado = carregar_sidecar_traducao(arq, idioma_esperado="ja", idioma_original="pt-BR")
     assert carregado == sidecar
 
     # Erros fail-fast de schema
     casos_invalidos = [
-        ("yaml malformado", "idioma: [nao_fecha\n", "ja", "pt"),
-        ("nao dict", "- item\n", "ja", "pt"),
-        ("chave desconhecida", "idioma: ja\nextra: 1\nentidades: {}\n", "ja", "pt"),
-        ("idioma invalido", "idioma: zz\nentidades: {}\n", None, "pt"),
-        ("idioma diverge do arquivo", "idioma: en\nentidades: {}\n", "ja", "pt"),
-        ("idioma igual original", "idioma: pt\nentidades: {}\n", "pt", "pt"),
-        ("entidades nao dict", "idioma: ja\nentidades: []\n", "ja", "pt"),
-        ("uid campos nao dict", "idioma: ja\nentidades:\n  U1: texto\n", "ja", "pt"),
-        ("entrada nao dict", "idioma: ja\nentidades:\n  U1:\n    resumo: x\n", "ja", "pt"),
+        ("yaml malformado", "idioma: [nao_fecha\n", "ja", "pt-BR"),
+        ("nao dict", "- item\n", "ja", "pt-BR"),
+        ("chave desconhecida", "idioma: ja\nextra: 1\nentidades: {}\n", "ja", "pt-BR"),
+        ("idioma invalido", "idioma: zz\nentidades: {}\n", None, "pt-BR"),
+        ("idioma diverge do arquivo", "idioma: en\nentidades: {}\n", "ja", "pt-BR"),
+        ("idioma igual original", "idioma: pt-BR\nentidades: {}\n", "pt-BR", "pt-BR"),
+        ("idioma equivalente original", "idioma: pt-BR\nentidades: {}\n", "pt-BR", "pt-PT"),
+        ("entidades nao dict", "idioma: ja\nentidades: []\n", "ja", "pt-BR"),
+        ("uid campos nao dict", "idioma: ja\nentidades:\n  U1: texto\n", "ja", "pt-BR"),
+        ("entrada nao dict", "idioma: ja\nentidades:\n  U1:\n    resumo: x\n", "ja", "pt-BR"),
         (
             "chave extra entrada",
             f"idioma: ja\nentidades:\n  U1:\n    resumo:\n      texto: ok\n      hash_origem: '{h_resumo}'\n      origem: ia\n      extra: 1\n",
             "ja",
-            "pt",
+            "pt-BR",
         ),
         (
             "texto vazio",
             f"idioma: ja\nentidades:\n  U1:\n    resumo:\n      texto: '   '\n      hash_origem: '{h_resumo}'\n      origem: ia\n",
             "ja",
-            "pt",
+            "pt-BR",
         ),
         (
             "origem invalida",
             f"idioma: ja\nentidades:\n  U1:\n    resumo:\n      texto: ok\n      hash_origem: '{h_resumo}'\n      origem: robo\n",
             "ja",
-            "pt",
+            "pt-BR",
         ),
         (
             "hash invalido",
             "idioma: ja\nentidades:\n  U1:\n    resumo:\n      texto: ok\n      hash_origem: 'zzz'\n      origem: ia\n",
             "ja",
-            "pt",
+            "pt-BR",
         ),
     ]
     for nome_caso, raw_yaml, id_esp, id_orig in casos_invalidos:
@@ -495,7 +517,7 @@ def test_sidecar_yaml_salvar_carregar_spdx_e_validacoes_fail_fast(tmp_path: Path
     # Carregamento de pasta i18n do disco rejeita nome de arquivo fora do catálogo
     (tmp_path / "i18n" / "xx.yaml").write_text("idioma: xx\nentidades: {}\n", encoding="utf-8")
     with pytest.raises(ErroValidacaoTraducao, match="não suportado"):
-        carregar_todos_sidecars_disco(tmp_path, idioma_original="pt")
+        carregar_todos_sidecars_disco(tmp_path, idioma_original="pt-BR")
 
 
 def test_compilar_pacote_traducao_aplica_tabela_imagens_marca_desatualizada_e_rejeita_orfaos(
@@ -529,13 +551,13 @@ def test_compilar_pacote_traducao_aplica_tabela_imagens_marca_desatualizada_e_re
 
     pacote = compilar_pacote_traducao(
         croqui_uid="CrqUid00000001",
-        idioma_original="pt",
+        idioma_original="pt-BR",
         campos_originais=campos,
         sidecar=sidecar,
     )
     assert pacote.croqui_uid == "CrqUid00000001"
     assert pacote.idioma == "en"
-    assert pacote.idioma_original == "pt"
+    assert pacote.idioma_original == "pt-BR"
 
     c_regras = pacote.entidades["CrqUid00000001"].campos["paginas.regras.conteudo"]
     assert c_regras.origem == croqui_pb2.OrigemTraducao.HUMANO
@@ -563,7 +585,7 @@ def test_compilar_pacote_traducao_aplica_tabela_imagens_marca_desatualizada_e_re
     with pytest.raises(ErroValidacaoTraducao, match="órfã"):
         compilar_pacote_traducao(
             croqui_uid="CrqUid00000001",
-            idioma_original="pt",
+            idioma_original="pt-BR",
             campos_originais=campos,
             sidecar=sidecar_orfao,
             validar_uids_orfaos=True,
@@ -574,7 +596,7 @@ def test_diagnosticar_traducoes_croqui_em_memoria_e_orfas(tmp_path: Path) -> Non
     """Valida diagnóstico unificado: em dia, desatualizada (com referência anterior), faltando e órfãs."""
     dados = {
         "uid": "CrqDiag0000001",
-        "idioma_original": "pt",
+        "idioma_original": "pt-BR",
         "resumo": "Texto atualizado.",
     }
     h_atual = calcular_hash_origem("Texto atualizado.")
@@ -605,7 +627,7 @@ def test_diagnosticar_traducoes_croqui_em_memoria_e_orfas(tmp_path: Path) -> Non
     }
 
     rel = diagnosticar_traducoes_croqui(dados, traducoes_em_memoria=sidecars_mem)
-    assert rel.idioma_original == "pt"
+    assert rel.idioma_original == "pt-BR"
     assert rel.total_campos == 1
     assert rel.total_esperado == 8
     assert rel.atualizados == 1
@@ -635,7 +657,7 @@ def test_casos_borda_cache_md_markdown_tabela_orfaos_e_leitura_disco(tmp_path: P
     (tmp_path / "yaml_lista.yaml").write_text("- item1\n- item2\n", encoding="utf-8")
     dados_cache = {
         "uid": "CrqCache000001",
-        "idioma_original": "pt",
+        "idioma_original": "pt-BR",
         "paginas": {
             "regras": {
                 "conteudo": {"caminho": "a.md"},
@@ -715,7 +737,7 @@ def test_casos_borda_cache_md_markdown_tabela_orfaos_e_leitura_disco(tmp_path: P
 
     pacote = compilar_pacote_traducao(
         croqui_uid="CrqCache000001",
-        idioma_original="pt",
+        idioma_original="pt-BR",
         campos_originais=campos,
         sidecar=sidecar_en,
         validar_uids_orfaos=False,
@@ -728,13 +750,13 @@ def test_casos_borda_cache_md_markdown_tabela_orfaos_e_leitura_disco(tmp_path: P
     with pytest.raises(ErroValidacaoTraducao, match="não pode coincidir"):
         compilar_pacote_traducao(
             croqui_uid="CrqCache000001",
-            idioma_original="pt",
+            idioma_original="pt-BR",
             campos_originais=campos,
-            sidecar=SidecarTraducao(idioma="pt", entidades={}),
+            sidecar=SidecarTraducao(idioma="pt-BR", entidades={}),
         )
 
     # Pasta sem i18n/ e diagnóstico lendo direto do disco
-    assert carregar_todos_sidecars_disco(tmp_path, idioma_original="pt") == {}
+    assert carregar_todos_sidecars_disco(tmp_path, idioma_original="pt-BR") == {}
     salvar_sidecar_traducao(tmp_path / "i18n" / "en.yaml", sidecar_en)
     rel_disco = diagnosticar_traducoes_croqui(
         dados_cache,

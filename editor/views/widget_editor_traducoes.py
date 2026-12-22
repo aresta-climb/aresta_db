@@ -32,6 +32,7 @@ from editor.core.traducoes_croqui import (
     ErroValidacaoTraducao,
     ItemDiagnosticoTraducao,
     diagnosticar_traducoes_croqui,
+    normalizar_tag_bcp47,
     rotulo_idioma,
     validar_integridade_markdown,
 )
@@ -220,7 +221,7 @@ class WidgetEditorTraducoes(QWidget):
         """Aplica contexto `page:traducoes` ou `page:traducoes/<idioma>` selecionando o idioma."""
         partes = [p for p in str(uri or "").split("/") if p]
         if len(partes) >= 2:
-            codigo = partes[1].strip().lower()
+            codigo = normalizar_tag_bcp47(partes[1]) or partes[1].strip()
             idx = self.combo_idioma.findData(codigo)
             if idx >= 0:
                 self.combo_idioma.setCurrentIndex(idx)
@@ -272,7 +273,7 @@ class WidgetEditorTraducoes(QWidget):
 
             self.editor_traducao.setLayoutDirection(
                 Qt.LayoutDirection.RightToLeft
-                if idioma_ativo == "ar"
+                if idioma_ativo.split("-")[0] == "ar"
                 else Qt.LayoutDirection.LeftToRight
             )
 

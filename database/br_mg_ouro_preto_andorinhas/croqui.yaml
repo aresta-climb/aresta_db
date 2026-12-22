@@ -12,7 +12,7 @@ caminho_thumbnail: imagens/setor_pedra_branca_p0_i0.webp
 creditos:
 - ATM 2018
 publicar_croqui: true
-idioma_original: pt
+idioma_original: pt-BR
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:

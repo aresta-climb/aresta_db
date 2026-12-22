@@ -14,18 +14,18 @@ O sistema SHALL extrair deterministicamente todos os campos textuais não vazios
 - **THEN** a extração inclui exatamente os campos traduzíveis não vazios indexados por `(uid, campo)`, exclui nomes próprios/rótulos/URLs e calcula o mesmo `hash_origem` sobre o Markdown bruto independentemente de `\r\n` ou `\n`
 
 ### Requirement: Migração 0010 e ciclo de vida contínuo de UIDs permanentes
-A migração `0010_idioma_original_e_uids_traducao.py` (`MIGRATION_ID = 10`, `AFETA_VERSAO_SERVING = False`) SHALL preencher `idioma_original: pt` em croquis sem idioma definido, gerar `uid` NanoID 14c Base62 único para `Patrocinador`, `Estacionamento`, `TrechoNavegacao` e `MarcoNavegacao` de forma idempotente, e o Editor/pipeline SHALL gerar, indexar, sanear e auditar UIDs dessas 4 entidades em toda criação ou edição posterior.
+A migração `0010_idioma_original_e_uids_traducao.py` (`MIGRATION_ID = 10`, `AFETA_VERSAO_SERVING = False`) SHALL preencher `idioma_original: pt-BR` (BCP 47) em croquis sem idioma definido ou com código legado `pt`, gerar `uid` NanoID 14c Base62 único para `Patrocinador`, `Estacionamento`, `TrechoNavegacao` e `MarcoNavegacao` de forma idempotente, e o Editor/pipeline SHALL gerar, indexar, sanear e auditar UIDs dessas 4 entidades em toda criação ou edição posterior.
 
 #### Scenario: Migração idempotente e preservação de idioma já definido
 - **WHEN** a migração `0010` é aplicada duas vezes sobre um croqui sem `idioma_original` (e outro com `idioma_original: fr`) contendo entidades de navegação e patrocinador sem `uid`
-- **THEN** o primeiro recebe `idioma_original: pt`, o segundo preserva `idioma_original: fr`, todos ganham UIDs Base62 de 14 caracteres únicos sem colisão e `ultima_migracao: 10`, e a segunda execução não altera arquivos nem muda `get_db_version()` (`v4`)
+- **THEN** o primeiro recebe `idioma_original: pt-BR`, o segundo preserva `idioma_original: fr`, todos ganham UIDs Base62 de 14 caracteres únicos sem colisão e `ultima_migracao: 10`, e a segunda execução não altera arquivos nem muda `get_db_version()` (`v4`)
 
 #### Scenario: Novas entidades de navegação e patrocinador sempre recebem UID permanente
 - **WHEN** um estacionamento, trecho (incluindo divisão/junção ou importação GPX), marco ou patrocinador é criado após a migração `0010`
 - **THEN** a entidade recebe automaticamente um `uid` Base62 de 14 caracteres indexado no `CroquiModel`, gravado como primeira chave no YAML e validado por `sanear_uids_croqui` e `auditar_uids_database`
 
 ### Requirement: Sidecars YAML por idioma, validação Fail-Fast e compilação
-O sistema SHALL armazenar traduções em `database/<croqui_id>/i18n/<locale>.yaml` (SPDX ODbL-1.0), validando fail-fast `idioma_original`, catálogo de 9 idiomas (`idioma != idioma_original`), `origem` em `ia`/`humano`, integridade de links/imagens Markdown e ausência de chaves órfãs no build, aplicando `aplicar_tabela_nas_imagens` ao texto compilado nos campos Markdown compatíveis com `compilar_croqui`.
+O sistema SHALL armazenar traduções em `database/<croqui_id>/i18n/<locale>.yaml` (SPDX ODbL-1.0) usando tags BCP 47 canônicas (`pt-BR`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar`), validando fail-fast `idioma_original` (qualquer tag BCP 47 válida), negociação hierárquica BCP 47 (impedindo sidecar equivalente ao idioma original), `origem` em `ia`/`humano`, integridade de links/imagens Markdown e ausência de chaves órfãs no build, aplicando `aplicar_tabela_nas_imagens` ao texto compilado nos campos Markdown compatíveis com `compilar_croqui`.
 
 #### Scenario: Validador bloqueia alteração acidental de imagem ou URL pela IA
 - **WHEN** uma tradução Markdown altera ou omite um caminho `imagens/mapa.webp` ou uma URL `https://...` presente no texto original
