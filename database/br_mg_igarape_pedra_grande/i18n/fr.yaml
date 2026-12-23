@@ -1,0 +1,870 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  07pscabGabeyhu:
+    descricao:
+      texto: Départ par la voie 07 (Route Setter).
+      hash_origem: 2407d0e5e7aa41a0
+      origem: ia
+  1VqHY87h91c02o:
+    nome:
+      texto: Sentier vers la voie d'escalade « Me Leve ao Cume » – Pedra Grande
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  1g1CrSzJzHeyrv:
+    descricao:
+      texto: À l'ombre toute la journée (variable selon la saison).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  1ryocjLWXB4RXe:
+    descricao:
+      texto: Prenez à gauche pour descendre directement au secteur Totem et au pied
+        du secteur Igarameca.
+      hash_origem: 0fe3ddb03934b48a
+      origem: ia
+    titulo:
+      texto: Bifurcation vers le secteur Totem (prendre à gauche)
+      hash_origem: 9beaaf6073aa7ba4
+      origem: ia
+  2gcIWybXBAMF5m:
+    nome:
+      texto: Secteur Sherpa – via Curva da Serpente
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  3LJyhlH8K7HUwD:
+    descricao:
+      texto: Rétablissement un peu plus délicat que sur les blocs voisins.
+      hash_origem: e07e33567c3d79b0
+      origem: ia
+  3ej89a13Pihs0S:
+    nome:
+      texto: Secteur Família 1
+      hash_origem: 05852a0985bac38f
+      origem: ia
+  40jrMi3Dkpbx4i:
+    descricao:
+      texto: Bloc de repère le long du sentier Ouest menant au secteur Sherpa.
+      hash_origem: 1db68fe356874d35
+      origem: ia
+    titulo:
+      texto: 'Repère : bloc Sunset'
+      hash_origem: 82bf98c04a12a4d9
+      origem: ia
+  4DbyAWAa8bvCd4:
+    nome:
+      texto: Sentier alternatif de Me Leve ao Cume au parking
+      hash_origem: a6ce6575eca67da7
+      origem: ia
+  4GJDAcwWEJb4Ca:
+    descricao:
+      texto: |-
+        À l'ombre après 14 h (variable selon la saison).
+
+        Voir le tracé sur Wikiloc pour rejoindre Família II (au départ de Família I) : https://loc.wiki/t/157623201?wa=sc
+      hash_origem: dc5be629ac04e97d
+      origem: ia
+  5WTdKmCXEyajZi:
+    nome:
+      texto: Piste en terre de l'ancienne mine
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  69SNaHZD6f7ICq:
+    nome:
+      texto: Passage à la corde fixe (bloc Passageiro Sombrio)
+      hash_origem: 26130fa254dd14d6
+      origem: ia
+  6Oi4mBqwN4oZ92:
+    nome:
+      texto: Secteur Micos
+      hash_origem: edd876fcbba9d79a
+      origem: ia
+  6hlPaF0ggRKKsj:
+    conteudo:
+      texto: |-
+        # Introduction
+
+        Ce topo est uniquement une aide à l'orientation et à la consultation ; il ne constitue en aucun cas un manuel d'apprentissage de l'escalade.
+        Nous déclinons toute responsabilité quant aux informations contenues ici, qui reflètent uniquement notre point de vue.
+
+        ## ATTENTION
+
+        Les noms des voies, leurs ouvreurs respectifs et les cotations proposées résultent d'une enquête orale menée auprès des grimpeurs qui fréquentent le site, complétée par des archives fragmentaires.
+
+        Ce travail peut éventuellement comporter des erreurs ; merci de ne pas les percevoir comme un manque de respect.
+
+        L'objectif est de documenter et de promouvoir la pratique de l'escalade dans le centre-ouest du Minas Gerais aussi fidèlement que possible.
+
+        ## REMARQUES
+
+        Pour certaines voies dont l'ouvreur ou l'ouvreuse reste inconnu(e), un surnom suivi de (*) a été utilisé afin de les identifier.
+
+        Si vous relevez une erreur dans les informations de ce topo, n'hésitez pas à me transmettre la correction.
+
+        C'est avec grand plaisir que je la prendrai en compte, car toute la communauté de l'escalade a à gagner à l'amélioration de ce travail.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+
+        Un immense merci aux ouvreurs et ouvreuses de ces lignes d'escalade, **GRATITUDE** infinie à vous tous !!!
+
+        Merci à toutes les personnes qui ont contribué au développement de ce parc naturel d'escalade exceptionnel.
+
+        Remerciements tout particuliers à **Bruno Berbari** et **Warleson Campos (Bunitin)** pour le recensement et le catalogage des voies.
+
+        > Organisation, révision et cotations proposées : **Équipe Igarameca**
+        > illustrations / graphisme / production : **alexsandro**
+        > 1re version - Juin 2024 (voies sportives) 24 pages
+      hash_origem: 041748d86d484fae
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  73M08SrDrT3jUW:
+    nome:
+      texto: Sentier de Curva da Serpente vers Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  7TPrkAyBIkfebu:
+    descricao:
+      texto: 'Voir le tracé du sentier d''accès au secteur sur Wikiloc : https://loc.wiki/t/169742661?wa=sc'
+      hash_origem: fcc95c42b03dd3da
+      origem: ia
+  86nFPbmZHTbTYz:
+    descricao:
+      texto: Low Rider avec sortie par Fugitivos.
+      hash_origem: afc1ec84f3a8e2aa
+      origem: ia
+  87P77MmSbz0nCQ:
+    descricao:
+      texto: Contournez par l'arrière de l'arbre et utilisez le passage équipé d'une
+        corde fixe à droite du bloc Passageiro Sombrio.
+      hash_origem: 1ee8de913c56488f
+      origem: ia
+    titulo:
+      texto: Passage à la corde fixe au bloc Passageiro Sombrio
+      hash_origem: b66773edfd925630
+      origem: ia
+  8CUeyL0A3dX1EL:
+    descricao:
+      texto: |-
+        À l'ombre jusqu'à 11 h et après 15 h.
+        Risque de prises qui cassent et de pierres instables : le port du casque est recommandé en grimpant comme au pied des voies.
+        Pré-mousquetonnez la première protection (première plaquette) dans les voies sportives.
+        Depuis le parking, suivez le sentier jusqu'au tronc d'arbre qui traverse le chemin. La paroi se trouve juste sur la droite.
+
+        Voir le tracé du sentier d'accès au secteur sur Wikiloc : https://loc.wiki/t/157666336?wa=sc
+      hash_origem: 5545953f2d83749d
+      origem: ia
+  8bY2zKcMz4Rkl6:
+    descricao:
+      texto: Départ assis sous le bloc, grimpe vers la gauche puis rétablit au sommet
+        du rocher.
+      hash_origem: dd84228395d9ef8b
+      origem: ia
+  8r0NgWYmApDTKh:
+    descricao:
+      texto: Grimpe la face fissurée.
+      hash_origem: cb5509651476d791
+      origem: ia
+  9FOTxju26napvJ:
+    descricao:
+      texto: Départ debout, mains écartées.
+      hash_origem: 79d18fb6c457da9f
+      origem: ia
+  B5WXuRZsA1V1sv:
+    nome:
+      texto: Sentier de Curva da Serpente vers Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  B70in7mhtc7bin:
+    descricao:
+      texto: 'Sentier vers les blocs : https://loc.wiki/t/283472918?wa=share&og=4EnP4vijgDE'
+      hash_origem: fd4f09382db6f6e5
+      origem: ia
+  BVZ1UjMtLg5NQp:
+    descricao:
+      texto: |-
+        À l'ombre jusqu'à 10 h et après 16 h.
+
+        Voir le tracé du sentier d'accès au secteur sur Wikiloc : https://loc.wiki/t/160199352?wa=sc
+      hash_origem: 5e8e8b89dc54bcd4
+      origem: ia
+  CAU2HdknKsAFjY:
+    descricao:
+      texto: Se termine sur la voie 06 (Cirque du Soleil).
+      hash_origem: 858c5e1cda619de2
+      origem: ia
+  FWKMVo2XPTCgfu:
+    descricao:
+      texto: Projet, sans première ascension (FA), peut-être V12.
+      hash_origem: d8875fc4eb62a2c0
+      origem: ia
+  GtV1xXFHyjL2e1:
+    descricao:
+      texto: Départ sur une inversée, puis remonte en diagonale vers la gauche.
+      hash_origem: 481f0fb319bcf28a
+      origem: ia
+  ILJ785LLhC7IEo:
+    descricao:
+      texto: Grimpe la face déversante à droite du bloc, avec le même départ que Fugitivos.
+      hash_origem: 5bb63b9a2802815a
+      origem: ia
+  ILcojFVMoCYO3G:
+    nome:
+      texto: Secteur Família 2
+      hash_origem: e691004fd3364fa6
+      origem: ia
+  IUPAj39P2qlFfY:
+    nome:
+      texto: Secteur Sherpa – via Curva da Serpente
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  JHRZaxp9pGyuAR:
+    descricao:
+      texto: Montez au sommet de ce bloc par la droite ; le sentier se poursuit derrière
+        le haut du rocher.
+      hash_origem: be5e4a2a59726fdc
+      origem: ia
+    titulo:
+      texto: Montée sur le bloc par la droite
+      hash_origem: 322eb6bf9c04558a
+      origem: ia
+  JMLOmX3AdUsyoc:
+    descricao:
+      texto: Départ mains très écartées à gauche et à droite.
+      hash_origem: 275421c60e2db706
+      origem: ia
+  JjEgrE7ENnpH5O:
+    descricao:
+      texto: Point de repère central de la boucle interne de blocs.
+      hash_origem: 8ec61a8c895a0211
+      origem: ia
+    titulo:
+      texto: 'Repère : bloc BadBom'
+      hash_origem: b870afc40c24ef2e
+      origem: ia
+  LGdkbkKaNxAOvn:
+    descricao:
+      texto: |-
+        Voie avec descente à pied depuis le sommet ; aucun rappel n'est nécessaire.
+
+        Voir le tracé du sentier de retour du sommet au pied de la voie : https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  NDFVln4VVyzyhx:
+    descricao:
+      texto: 'Court passage d''escalade facile sur le bloc : à droite, accès au pied
+        de Curva da Serpente ; à gauche, direction Me Leve ao Cume.'
+      hash_origem: 109ef2c688427fda
+      origem: ia
+    titulo:
+      texto: 'Bifurcation : Curva da Serpente (droite) et Me Leve ao Cume (gauche)'
+      hash_origem: 31e3a0207addd21b
+      origem: ia
+  NGFJC7ykiPLGB5:
+    descricao:
+      texto: Se termine au même relais que la voie Franzinha.
+      hash_origem: 3ea9e8ac7fa097f8
+      origem: ia
+  Nj1FTueB1enlTt:
+    descricao:
+      texto: Démarre sur la face de droite et passe sur la face de gauche au milieu
+        du bloc.
+      hash_origem: f40a2fc86bc8e9d2
+      origem: ia
+  OV9SjzbBbUUQXR:
+    nome:
+      texto: Secteurs Totem et Igarameca (Totem en premier)
+      hash_origem: 3067e5fef78524d1
+      origem: ia
+  Ohy2TINc7ezjKq:
+    nome:
+      texto: Secteurs – Blocs et Voies – Pedra Grande – 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  Phv5IF0aAMRxI1:
+    nome:
+      texto: Secteurs – Blocs et Voies – Pedra Grande – 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  Qqxx0DB6T4r3t3:
+    descricao:
+      texto: Se termine au même relais que la voie Pau Oco.
+      hash_origem: d93807c252db9c83
+      origem: ia
+  R3LmaFilfwC67R:
+    descricao:
+      texto: Passez par la droite du tronc couché ; l'accès au secteur Micos bifurque
+        sur la droite quelques mètres plus loin.
+      hash_origem: 3fd4b79b8ffec3d6
+      origem: ia
+    titulo:
+      texto: Arbre couché et entrée du secteur Micos
+      hash_origem: 578e616c93146464
+      origem: ia
+  RGk4q6PpnB31gN:
+    nome:
+      texto: Sentier de Curva da Serpente vers Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  Ru7Fj5VbCELomE:
+    nome:
+      texto: Secteur Tramontina – au départ de Fugitivos II
+      hash_origem: a46577a8b225d43a
+      origem: ia
+  S7YRSKG6Em7Nod:
+    descricao:
+      texto: Un panneau indique à droite l'accès aux secteurs Família I, Família II,
+        Democracia et Sherpa ; tout droit, le sentier mène vers Micos, Totem et Igarameca.
+      hash_origem: eace66980195fcc0
+      origem: ia
+    titulo:
+      texto: 'Bifurcation : secteurs Família (droite) et sentier Est / Micos (tout
+        droit)'
+      hash_origem: 437bd44d259f4c60
+      origem: ia
+  SS5kn15JBXfnej:
+    descricao:
+      texto: Le secteur se trouve en bord de piste, juste à côté du parking du sentier
+        menant à la Pedra Grande. Les voies « Route Setter » et « Teto Preto » partagent
+        les premières plaquettes au départ. Le côté gauche du secteur passe à l'ombre
+        après 11 h, et le côté droit reste à l'ombre jusqu'à 10 h.
+      hash_origem: 50b41a539717a307
+      origem: ia
+  SVJHIQiu6zlXnj:
+    nome:
+      texto: Secteur Família 1
+      hash_origem: 05852a0985bac38f
+      origem: ia
+  TFOYFkALRbT7EE:
+    nome:
+      texto: Piste en terre de l'ancienne mine
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  TT5jscP5lXr9jv:
+    descricao:
+      texto: Enchaînement d'Olha a Jaca dans Low Rider.
+      hash_origem: 4ac2c97bfd2fa2f2
+      origem: ia
+  UMBlT3ScLVyPS0:
+    descricao:
+      texto: 'INTERDITE : LES RELAIS ONT ÉTÉ VOLÉS'
+      hash_origem: 5c4fc2c8becbb325
+      origem: ia
+  VKFGC0xTLdRrzR:
+    descricao:
+      texto: Bloc de repère le long du sentier Ouest après le secteur Democracia.
+      hash_origem: f8168179abd04c6f
+      origem: ia
+    titulo:
+      texto: 'Repère : bloc TCC'
+      hash_origem: 1540e0f5e464dea5
+      origem: ia
+  WGDaduRz5068iW:
+    descricao:
+      texto: Bifurcation sur la gauche menant aux blocs du secteur Família II et au
+        bloc Silvio Santos.
+      hash_origem: 3e86c4719a35e42f
+      origem: ia
+    titulo:
+      texto: Entrée vers le secteur Família II et le bloc Silvio Santos
+      hash_origem: b69035b5932a84dc
+      origem: ia
+  WGEft5sbQ0xBVt:
+    conteudo:
+      texto: |-
+        # IGARAMECA
+
+        On ne sait pas exactement quand l'escalade a débuté dans la région, mais les recherches en cours situent les premières ascensions entre les années 1980 et 1990. Il y a trois ans, un groupe de grimpeurs de Belo Horizonte s'est réuni avec l'ambition de faire du Complexo da Pedra Grande l'un des principaux sites d'escalade de la région. C'est ainsi qu'est né @igarameca, au fil d'une discussion conviviale après une belle journée de grimpe au pied du rocher.
+
+        Ce rêve devient réalité jour après jour grâce à beaucoup de travail, d'engagement et, bien sûr, de superbes longueurs. Le massif compte aujourd'hui plus de 150 voies sportives et 500 blocs, ainsi que des voies traditionnelles et en terrain d'aventure (protection sur coinceurs), toutes sculptées dans une roche unique d'itabirite.
+
+        Les topos sont les « cartes » qui guident les grimpeurs sur le terrain : ils facilitent la pratique et profitent à l'ensemble de la communauté. Pour permettre à toujours plus de grimpeurs de découvrir et d'explorer le potentiel du massif, nous publions dans un premier temps ce **TOPO DES SECTEURS ET VOIES D'ESCALADE SPORTIVE** recensés au Complexo da Pedra Grande à Igarapé (MG). Des mises à jour viendront enrichir le projet au fil du temps... « Et les voies trad, sur coinceurs et les blocs ?! » C A L M E les amis : ce sont des années de développement et énormément d'informations à rassembler, et nous aurons bientôt un énorme topo regorgeant de détails !!! C'est partiiii !!!
+
+        ![Notes et croquis initiaux](imagens/igarameca_info_p0.webp)
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: b00fd4afd6f51cfe
+      origem: ia
+    titulo:
+      texto: À propos d'Igarameca
+      hash_origem: e23832b866403792
+      origem: ia
+  WVQC6bQetKztOL:
+    descricao:
+      texto: À l'ombre après 14 h.
+      hash_origem: 469827e8379048b9
+      origem: ia
+  WVn9cRbuoJKTJe:
+    descricao:
+      texto: Même départ que Utopia.
+      hash_origem: 7f8ec7610cb16ed0
+      origem: ia
+  WWT7rt1BNI74Sp:
+    nome:
+      texto: Descente raide du pied du rappel vers le secteur Totem
+      hash_origem: 0e1abb34e8598c23
+      origem: ia
+  WtedtNvmgS6M60:
+    conteudo:
+      texto: |-
+        # COMPLEXO PEDRA GRANDE
+
+        Repère historique et géographique majeur d'Igarapé, la Pedra Grande sert depuis toujours de point de référence aux voyageurs. Au XXe siècle, l'exploitation minière du fer a menacé l'intégrité de la Serra do Itatiaiuçu, conduisant à la création de la Zone de Protection Spéciale (APE), puis de la Zone de Protection Environnementale (APA) municipale d'Igarapé, afin de préserver les sources alimentant la population en eau.
+
+        La Pedra Grande se distingue par ses formes rocheuses naturellement sculptées qui attirent les visiteurs, ainsi que par ses richesses naturelles — forêts et sources d'eau — qui dynamisent le tourisme et les activités de plein air dans la région. Toutefois, une fréquentation non encadrée a entraîné des dégradations et de la pollution. Ces comportements sont fermement condamnés par les grimpeurs locaux, qui s'engagent à ramasser leurs propres déchets ainsi que ceux laissés par des visiteurs peu scrupuleux.
+
+        La municipalité d'Igarapé a classé sous protection municipale ce bien culturel baptisé « Ensemble naturel et paysager de la Pedra Grande » (*Conjunto Natural e Paisagístico da Pedra Grande*). Important repère cartographique situé dans la Serra do Itatiaiuçu, à la limite entre Igarapé, Itatiaiuçu et Mateus Leme, le massif revêt aussi une importance économique liée aux gisements de fer et de manganèse, tout en étant remarquable par sa beauté paysagère et sa valeur pédagogique.
+
+        Ce patrimoine naturel joue un rôle stratégique à l'échelle régionale : il abrite les sources qui rechargent l'un des aquifères alimentant la région métropolitaine de Belo Horizonte. Le site appartient au Quadrilatère ferrifère (*Quadrilátero Ferrífero*), une province géologique réputée pour ses gisements et mines de fer, manganèse, or, calcaire et bauxite, des ressources largement exploitées par les compagnies minières implantées dans la région.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: e26dc64605a403f9
+      origem: ia
+    titulo:
+      texto: À propos du Complexo Pedra Grande
+      hash_origem: 3d98ff4a9923641d
+      origem: ia
+  X5nhKdNqflEi1P:
+    nome:
+      texto: Sentier de Curva da Serpente vers Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  YXiP3wNF9xQaJP:
+    nome:
+      texto: Sentier vers la voie d'escalade « Me Leve ao Cume » – Pedra Grande
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  ZTPu3KeCXIJisV:
+    descricao:
+      texto: |-
+        Le secteur se situe à droite du début du sentier vers la Pedra Grande. À l'ombre toute la journée (variable selon la saison).
+
+        Voir le tracé du sentier d'accès au secteur sur Wikiloc : https://loc.wiki/t/169745893?wa=sc
+      hash_origem: 4565995bb35188c2
+      origem: ia
+  Zipc6BN0iJ5AJB:
+    nome:
+      texto: Sentier de Curva da Serpente vers Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  aTlMGNm7L6A6yH:
+    nome:
+      texto: Secteurs – Blocs et Voies – Pedra Grande – 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  bOfpIKMe0a5nL3:
+    descricao:
+      texto: Point de repère sur le circuit de blocs entre Sherpa et BadBom.
+      hash_origem: 638466bb727d56da
+      origem: ia
+    titulo:
+      texto: 'Repère : bloc Bigorna'
+      hash_origem: edc8c31d734bb94b
+      origem: ia
+  bRrzddzoiPPiRK:
+    descricao:
+      texto: Grand parking en bord de la piste en terre de l'ancienne mine, juste
+        à côté des blocs et des parois du secteur Estacionamento.
+      hash_origem: 66fb533d75f83a37
+      origem: ia
+    nome:
+      texto: Parking principal de Pedra Grande
+      hash_origem: 637e57c0325781c1
+      origem: ia
+  cJzFnD4vy9LxJP:
+    descricao:
+      texto: Présence de guêpes dans la voie !!! INTERDITE.
+      hash_origem: 6e55f280c9106fa9
+      origem: ia
+  cqT5nqQ4pvPub7:
+    descricao:
+      texto: 'Sentier vers les blocs : https://loc.wiki/t/283472918?wa=share&og=4EnP4vijgDE'
+      hash_origem: fd4f09382db6f6e5
+      origem: ia
+  dLvFTaSbTEvo1x:
+    descricao:
+      texto: Fugitivos avec sortie par Low Rider.
+      hash_origem: 420e28ac684e0610
+      origem: ia
+  fEB2sh15G6486N:
+    descricao:
+      texto: |-
+        Voie avec descente à pied depuis le sommet ; aucun rappel n'est nécessaire.
+
+        Voir le tracé du sentier de retour du sommet au pied de la voie : https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  gGBlxEOEf7ukhk:
+    descricao:
+      texto: Restez sur la droite du sentier principal en direction du pied de la
+        face sud de la Pedra Grande.
+      hash_origem: 55b697f927a4d7ab
+      origem: ia
+    titulo:
+      texto: Bifurcation sur le sentier Est (tenir la droite)
+      hash_origem: 3605f73eb503e5e3
+      origem: ia
+  gxhuXLy1cLVh22:
+    nome:
+      texto: Sentier alternatif de Me Leve ao Cume au parking
+      hash_origem: a6ce6575eca67da7
+      origem: ia
+  hpBqh2gLLqgR2w:
+    nome:
+      texto: Piste en terre de l'ancienne mine
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  iLwqTfjvxeqmQK:
+    descricao:
+      texto: Traversée sur les prises basses avec rétablissement tout à droite du
+        bloc.
+      hash_origem: 79eddb3f4fbf8007
+      origem: ia
+  jGt3wUqr2UdYcj:
+    descricao:
+      texto: Départ assis mains sur le rebord.
+      hash_origem: 1e57b72b4a882b2e
+      origem: ia
+  jPzv6byW0dO0Gj:
+    descricao:
+      texto: 'Voir le tracé du sentier d''accès au secteur sur Wikiloc : https://loc.wiki/t/169742661?wa=sc'
+      hash_origem: fcc95c42b03dd3da
+      origem: ia
+  kGM0034v2495s9:
+    descricao:
+      texto: Variante de Boneis Malditos.
+      hash_origem: 66f23616f16c7f35
+      origem: ia
+  lIX9mz9JLzhwaq:
+    nome:
+      texto: Secteur Sherpa – via Curva da Serpente
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  llOvMPmdrjsshP:
+    nome:
+      texto: Sentier de Curva da Serpente vers Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  mDcU22oAiBX1zq:
+    nome:
+      texto: Secteurs Fugitivos 1 et 2
+      hash_origem: 24800f38a927797c
+      origem: ia
+  mILNNSalWWJfQq:
+    nome:
+      texto: Secteurs – Blocs et Voies – Pedra Grande – 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  n1e6iVt9d4ovzb:
+    descricao:
+      texto: Voie inachevée.
+      hash_origem: 62e2f5920177c68b
+      origem: ia
+  nCQSzKgamHLJAF:
+    nome:
+      texto: Secteurs Fugitivos 1 et 2
+      hash_origem: 24800f38a927797c
+      origem: ia
+  nTt7CckR83PXNl:
+    descricao:
+      texto: |-
+        Ce secteur regroupe les voies traditionnelles et en protection sur coinceurs (terrain d'aventure) du Complexo Pedra Grande. Les informations présentées ici sont provisoires et seront mises à jour au fur et à mesure de l'affinement du catalogue.
+
+        Catalogue provisoire des voies traditionnelles et/ou sur coinceurs du Complexo Pedra Grande.
+      hash_origem: 16c6a0a2504439ac
+      origem: ia
+  na0WIdi45QkrOY:
+    nome:
+      texto: Sentier vers la voie d'escalade « Me Leve ao Cume » – Pedra Grande
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  nhS6GChOzGTwOE:
+    descricao:
+      texto: Quittez la piste en terre de la mine pour vous engager sur le sentier
+        principal en direction des secteurs.
+      hash_origem: 2b900ebd3d6c6a9e
+      origem: ia
+    titulo:
+      texto: Entrée du sentier principal de Pedra Grande
+      hash_origem: 8b79f461a8fe6042
+      origem: ia
+  nxZd44LfKUlR1H:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partenaires
+
+        Ces marques soutiennent l'escalade dans la région et le topo d'Igarameca 2024 :
+
+        ![Marques soutenant l'escalade dans la région](imagens/patrocinadores_p0.webp)
+
+        - JGariglio
+        - Grupo Abaco
+        - Cíclica
+        - Dinamic Boulder
+        - Grimpi Aventura
+        - Bolinha Plotagens
+        - Valverde Consultoria Online
+        - La Plata
+        - Aprender
+        - Cajumel Terapias
+        - Abrigo Base
+        - Heringer Fitness
+        - Mandala Climb
+        - AET (Associação de Escalada Tradicional MG)
+        - Cadena Ouro Preto
+        - Igarameca Climb
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: 624cde5004f1962d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Igarameca Climb
+
+        ![Couverture du topo 2024 - Escalade sportive - Pedra Grande](imagens/capa_p0.webp)
+
+        **TOPO 2024 - ESCALADE SPORTIVE - PEDRA GRANDE**
+
+        Alexsandro
+      hash_origem: 23db7ffec62e93a0
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # SOYEZ RESPONSABLE !
+
+        - **UTILISEZ UNIQUEMENT LES SENTIERS PRINCIPAUX ;**
+        - **Les grottes ne sont pas des toilettes !** Faites vos besoins avant de partir ; en cas d'urgence, éloignez-vous des rochers et recouvrez le tout de feuilles ou de terre ;
+        - **Remportez tous vos déchets** ainsi que ceux laissés par d'autres visiteurs négligents (y compris papier toilette, bouteilles en plastique, mégots, papiers de bonbons...) ;
+        - La faune locale et la flore indigène doivent rester intactes. N'oubliez pas que vous êtes dans leur habitat naturel et qu'il convient de le respecter ;
+        - Les animaux domestiques (chiens, etc.) ne doivent pas être amenés sur le site : vous les protégez ainsi des maladies de la faune sauvage, et inversement ;
+        - Les feux de camp provoquent des incendies de végétation et dégradent le site ;
+        - Garez-vous correctement et aux emplacements prévus afin de ne pas gêner la circulation des autres véhicules et/ou camions ;
+        - Utilisez un équipement de sécurité adapté et vérifiez son état d'usure ;
+        - Attention aux pierres instables, en particulier dans les secteurs et les voies récentes ;
+        - Avant d'ouvrir une nouvelle voie d'escalade, contactez l'équipe Igarameca.
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: a74735be2d1a580d
+      origem: ia
+    resumo:
+      texto: Ce topo documente et fait découvrir la pratique de l'escalade sur le
+        site du Complexo da Pedra Grande à Igarapé (MG), en rassemblant des informations
+        sur ses différents secteurs et voies.
+      hash_origem: 4625ccae4086e90b
+      origem: ia
+  p6YRQc1HMShng0:
+    nome:
+      texto: Secteurs – Blocs et Voies – Pedra Grande – 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  peUVBl9Xkv9yIw:
+    descricao:
+      texto: Relais d'ancrage et départ de la descente en rappel depuis le sommet
+        pour regagner le pied de la face sud.
+      hash_origem: 972f9e0cf9813be7
+      origem: ia
+    titulo:
+      texto: Sommet de la Pedra Grande (sortie de Cascão et Pacha Mama)
+      hash_origem: 9ae47dc751d8ea9d
+      origem: ia
+  qxmpyKciOg1OIt:
+    nome:
+      texto: Secteur Sherpa – via Curva da Serpente
+      hash_origem: 36661fb2b96d72be
+      origem: ia
+  qzJk3jLJiw9ibf:
+    descricao:
+      texto: |-
+        La descente du sommet du bloc Tramontina s'effectue par le bloc « Sobe e desce ».
+
+        Secteur proposant de nombreux blocs de tous niveaux, avec en particulier des passages très accessibles pour les débutants en bloc.
+
+        Le sentier vers le secteur démarre au secteur Fugitivos II, à environ 2 minutes de marche du bloc Olha a Jaca à Fugitivos II. Lien vers le tracé : https://loc.wiki/t/287028747?wa=sc
+      hash_origem: 509d19f211c6429e
+      origem: ia
+  rdMF3EdVWbCT4B:
+    descricao:
+      texto: Blocs situés sur le rocher principal du parking, là où se trouvent les
+        voies sportives.
+      hash_origem: f4b9699ca3b7d974
+      origem: ia
+  rrXbjlSk8nFJGB:
+    conteudo:
+      texto: |-
+        # Histoire d'Igarapé - MG
+
+        Située dans la région métropolitaine de Belo Horizonte, Igarapé est une municipalité brésilienne de l'État du Minas Gerais. Son nom, issu du tupi-guarani, signifie « chemin de la pirogue ». L'occupation historique du territoire a d'abord été marquée par l'orpaillage dans le district de São Joaquim de Bicas, puis par l'agriculture et l'élevage. Des centaines d'années auparavant, plusieurs fermes et familles y étaient déjà installées de façon permanente.
+
+        Les archives historiques permettent d'affirmer que vers 1830, de nombreux habitants vivaient déjà sur le lieu qui deviendrait plus tard Barreiro (qui n'était alors pas encore un véritable village, mais un simple ensemble de petites fermes anciennes plus ou moins proches les unes des autres), avant de prendre le nom de ville d'Igarapé.
+
+        L'idée que l'origine de la ville remonte à ces anciennes fermes ne saurait toutefois être considérée comme le point de départ absolu d'Igarapé : bien plus tôt encore vivaient ici les peuples autochtones, véritables premiers habitants de la région comme de l'ensemble du continent.
+
+        ![Vue d'Igarapé](imagens/historia_p0.webp)
+
+        [@igarameca](https://www.instagram.com/igarameca)
+      hash_origem: 938a2afc81c9dcfe
+      origem: ia
+    titulo:
+      texto: Histoire d'Igarapé
+      hash_origem: 49be4c29c1c815cc
+      origem: ia
+  sIe5O02lheR33Z:
+    descricao:
+      texto: |-
+        À l'ombre après 12 h (variable selon la saison).
+
+        Voir le tracé du sentier d'accès au secteur sur Wikiloc : https://loc.wiki/t/160199352?wa=sc
+      hash_origem: cc1f5a99f138f1c3
+      origem: ia
+  sQ7YgEG6ONsPXt:
+    descricao:
+      texto: 'Sentier d''accès au secteur : https://loc.wiki/t/169745893?wa=sc'
+      hash_origem: cbd137606b283df3
+      origem: ia
+  sQBuyJX4kDFb7M:
+    descricao:
+      texto: |-
+        Sentier principal vers la voie sur Wikiloc : https://loc.wiki/t/142136363?wa=sc
+
+        Sentier alternatif par le secteur Sherpa (peut être plus envahi par la végétation) : https://loc.wiki/t/255009916?wa=sc
+      hash_origem: cf6e8f03817b402c
+      origem: ia
+  tQ6mCOffU1yNAJ:
+    descricao:
+      texto: |-
+        Bloc utilisé pour redescendre du sommet du rocher. Descendez face à la paroi en désescalade.
+
+        ![Prise de départ de Sobe e desce](imagens/setor_tramontina_sobe_e_desce_p0.webp)
+      hash_origem: 10bee86533b8d36c
+      origem: ia
+  tS7TrVU7B8E10y:
+    descricao:
+      texto: Départ debout sur des réglettes, puis grimpe tout droit.
+      hash_origem: f5f7dd55c5b5c94f
+      origem: ia
+  trUUnqjlQZWJYn:
+    nome:
+      texto: Sentier au pied de la face sud (Totem, Igarameca, Pracinha et Tetos)
+      hash_origem: e3b28851176f8d02
+      origem: ia
+  uGvMvqInmren8X:
+    descricao:
+      texto: Crux exigeant, puis poursuit vers la gauche.
+      hash_origem: 17deb06e35a9dd08
+      origem: ia
+  uf2l3zT6T8eWNn:
+    descricao:
+      texto: À gauche, accès au circuit des blocs BadBom et Bigorna ; à droite, suite
+        du sentier vers le secteur Sherpa.
+      hash_origem: 450f37688f4d67d5
+      origem: ia
+    titulo:
+      texto: Bifurcation vers le circuit des blocs BadBom et Bigorna
+      hash_origem: d2a7b3ccc4889fb1
+      origem: ia
+  vFTU5spDu48Ta1:
+    descricao:
+      texto: 'INTERDITE : LES RELAIS ONT ÉTÉ VOLÉS'
+      hash_origem: 5c4fc2c8becbb325
+      origem: ia
+  vPdU7tcHsAHVup:
+    descricao:
+      texto: |-
+        Le bloc démarre très écarté, les deux mains sur des écailles opposées. L'idée est de monter en gardant l'opposition sur des prises opposées entre les deux lignes jusqu'au rétablissement !
+
+        ![Prises de départ](imagens/whatsapp_image_2026_09_20_at_230736.webp)
+      hash_origem: 55e335bda4bddd2f
+      origem: ia
+  vzjFGaS12wn5JP:
+    nome:
+      texto: Piste en terre de l'ancienne mine
+      hash_origem: 355ec9b4e575e9c5
+      origem: ia
+  wDUwRaBP1Cfy61:
+    nome:
+      texto: 'Pied de la face sud : du secteur dos Tetos au sentier principal'
+      hash_origem: 338419b7fd756042
+      origem: ia
+  wPn9DzZAWC1rr2:
+    descricao:
+      texto: |-
+        Voie avec descente à pied depuis le sommet ; aucun rappel n'est nécessaire.
+
+        Voir le tracé du sentier de retour du sommet au pied de la voie : https://loc.wiki/t/162907398?wa=sc
+      hash_origem: 7a501d42b170f787
+      origem: ia
+  wTRPIkDd9RyNXa:
+    nome:
+      texto: Sentier de Curva da Serpente vers Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  wXbl37XaiEDQzH:
+    nome:
+      texto: Secteurs Família 1 et Democracia
+      hash_origem: 4d6224a411d13cd8
+      origem: ia
+  woERfweaFycFQA:
+    descricao:
+      texto: Départ dans Olha a Jaca et sortie dans Audácia par une traversée haute.
+      hash_origem: 99328df3ed2c8129
+      origem: ia
+  ws72JtIc4smkwU:
+    nome:
+      texto: Secteurs – Blocs et Voies – Pedra Grande – 2026
+      hash_origem: 64879deb9cb0fd22
+      origem: ia
+  x1weP9ox0cMcaK:
+    nome:
+      texto: Secteurs Família 1 et Democracia
+      hash_origem: 4d6224a411d13cd8
+      origem: ia
+  x5ECm5Fw7p2LYM:
+    nome:
+      texto: Sentier vers la voie d'escalade « Me Leve ao Cume » – Pedra Grande
+      hash_origem: ea72fc41fabf8984
+      origem: ia
+  xNOT4evG3tUx7A:
+    descricao:
+      texto: |-
+        Voir le tracé du sentier d'accès au secteur sur Wikiloc : https://loc.wiki/t/169742661?wa=sc
+
+        Le bloc Viva o Climb se situe entre les blocs Fugitivos I et Fugitivos II.
+      hash_origem: 9a5f0d343ea35be6
+      origem: ia
+  yl2Y3f1sAKWJTm:
+    descricao:
+      texto: Même départ que Malandro não para, mais continue tout droit.
+      hash_origem: ad427cba690be315
+      origem: ia
+  yov6Qw0QOGaj8z:
+    nome:
+      texto: Secteur Família 2
+      hash_origem: e691004fd3364fa6
+      origem: ia
+  z3KipWEcj3JaZO:
+    nome:
+      texto: Sentier de Curva da Serpente vers Me Leve ao Cume
+      hash_origem: fc48e95a1acc33a3
+      origem: ia
+  zCTnYcA3fTzwd2:
+    nome:
+      texto: Nouveau sentier
+      hash_origem: ba07840ea35a135d
+      origem: ia
+  zaAJVs4xv3P7kV:
+    nome:
+      texto: Rappel de descente du sommet (Cascão et Pacha Mama)
+      hash_origem: 8512e98a1decde9f
+      origem: ia
+  zgR3vibnGQxtyD:
+    nome:
+      texto: 'Piste et sentier : de Fugitivos II au secteur Tramontina'
+      hash_origem: ffc875e55593728a
+      origem: ia
+  znMosS9QDi4vTK:
+    descricao:
+      texto: Voie inachevée.
+      hash_origem: 62e2f5920177c68b
+      origem: ia

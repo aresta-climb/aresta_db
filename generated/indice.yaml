@@ -275,18 +275,18 @@ croquis:
   cidade: Igarapé
   estado: MG
   caminho_relativo: br_mg_igarape_pedra_grande/compilado.binarypb
-  checksum_sha256_croqui: 7dbfdc324ed89bd1b6b2c394e3d32e2a5c4166a6055a440702de94ead41d916a
+  checksum_sha256_croqui: 04533ea54c995fd66e22a345ed0ce101f56f3267ba96e36eca350d9824816519
   checksum_sha256_thumbnail: d490580138c1b7f24c772f2d6672e895406739da51bd1880ecabb49cd28b7409
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-23T03:17:16Z'
   precomputados:
     total_escaladas: 241
     total_setores: 21
     total_grupos: 2
-    nota_qualidade: 8515
+    nota_qualidade: 8612
     total_esportivas: 95
     total_boulders: 104
     total_multiplas_enfiadas: 1
-    tamanho_download_bytes: 53420622
+    tamanho_download_bytes: 53613354
   localizacao:
     latitude: -201176660
     longitude: -443593480
