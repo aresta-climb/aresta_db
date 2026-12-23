@@ -1677,6 +1677,11 @@ class CmdMacro(ComandoEditor):
 
 def deserializar_comando(dados: dict[str, Any], model: CroquiModel) -> ComandoEditor:
     """Factory global para deserializar qualquer ComandoEditor a partir de seu dicionário serializado."""
+    from editor.commands.comandos_traducao import (
+        ComandoSalvarLoteTraducoes,
+        ComandoSalvarTraducao,
+    )
+
     classe_nome = dados.get("classe")
     mapa_canonicos: dict[str, Any] = {
         "CmdAlterarCampo": CmdAlterarCampo,
@@ -1686,6 +1691,8 @@ def deserializar_comando(dados: dict[str, Any], model: CroquiModel) -> ComandoEd
         "CmdRemoverRepeated": CmdRemoverRepeated,
         "CmdMoverRepeated": CmdMoverRepeated,
         "CmdMacro": CmdMacro,
+        "ComandoSalvarTraducao": ComandoSalvarTraducao,
+        "ComandoSalvarLoteTraducoes": ComandoSalvarLoteTraducoes,
     }
 
     if isinstance(classe_nome, str) and classe_nome in mapa_canonicos:

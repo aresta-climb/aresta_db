@@ -385,6 +385,7 @@ class WidgetPainelQualidade(QWidget):
             self._model.repeated_item_alterado.disconnect(self._ao_mutar_modelo)
             self._model.repeated_movido.disconnect(self._ao_mutar_modelo)
             self._model.oneof_alterado.disconnect(self._ao_mutar_modelo)
+            self._model.traducoes_alteradas.disconnect(self._ao_mutar_modelo)
         if self._pilha_conectada is not None and shiboken6.isValid(self._pilha_conectada):
             self._pilha_conectada.indexChanged.disconnect(self._ao_alterar_indice_undo)
         self._model = None
@@ -411,6 +412,7 @@ class WidgetPainelQualidade(QWidget):
         model.repeated_item_alterado.connect(self._ao_mutar_modelo)
         model.repeated_movido.connect(self._ao_mutar_modelo)
         model.oneof_alterado.connect(self._ao_mutar_modelo)
+        model.traducoes_alteradas.connect(self._ao_mutar_modelo)
 
         pilha_nova = self._obter_pilha_undo(self._controller)
         if pilha_nova is not None:
@@ -489,7 +491,10 @@ class WidgetPainelQualidade(QWidget):
         resultado = (
             resultado_precomputado
             if resultado_precomputado is not None
-            else avaliar_nota_qualidade_croqui(croqui_ro)
+            else avaliar_nota_qualidade_croqui(
+                croqui_ro,
+                traducoes_em_memoria=self._model.obter_traducoes_em_memoria(),
+            )
         )
         publicado = bool(croqui_ro.publicar_croqui)
 

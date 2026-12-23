@@ -233,3 +233,42 @@ def test_casos_borda_rte_marcos_semanticos_conflito_em_destino_e_lote_vazio() ->
         croqui_pb2.TipoMarco.SINAL_CELULAR,
         croqui_pb2.TipoMarco.TRECHO_TECNICO,
     }
+
+
+def test_deduplicar_lote_gpx_gera_e_preserva_uids_unicos_14c() -> None:
+    """Valida que deduplicar_lote_gpx preserva UIDs existentes válidos e gera UIDs 14c sem colisão para novos itens."""
+    from scripts.gerenciar_uids_lib import validar_uid
+
+    base = croqui_pb2.MapaNavegacao()
+    t_exist = base.trechos.add(uid="TrcExist000001", nome="Tronco Existente")
+    t_exist.pontos.add(latitude=-200680000, longitude=-443150000)
+    t_exist.pontos.add(latitude=-200650000, longitude=-443150000)
+    e_exist = base.estacionamentos.add(uid="EstExist000001", nome="Est Existente")
+    e_exist.localizacao.latitude = -200680000
+    e_exist.localizacao.longitude = -443150000
+    m_exist = base.marcos.add(uid="MrcExist000001", titulo="Marco Existente")
+    m_exist.localizacao.latitude = -200670000
+    m_exist.localizacao.longitude = -443150000
+
+    gpx_novo = _montar_gpx(
+        [(-20.0680, -44.3150), (-20.0665, -44.3150), (-20.0665, -44.3120)],
+        waypoints=[
+            (-20.0695, -44.3160, "Estacionamento Novo", "Vagas extras"),
+            (-20.0665, -44.3130, "Bifurcação Nova", "Pegar direita"),
+        ],
+    )
+    res = deduplicar_lote_gpx(
+        [EntradaArquivoGpx("novo.gpx", gpx_novo)],
+        mapa_existente=base,
+    )
+    mapa = res.mapa_proposto
+    uids_trechos = [t.uid for t in mapa.trechos]
+    uids_ests = [e.uid for e in mapa.estacionamentos]
+    uids_marcos = [m.uid for m in mapa.marcos]
+    todos = uids_trechos + uids_ests + uids_marcos
+
+    assert "TrcExist000001" in uids_trechos
+    assert "EstExist000001" in uids_ests
+    assert "MrcExist000001" in uids_marcos
+    assert all(validar_uid(u) for u in todos)
+    assert len(todos) == len(set(todos))

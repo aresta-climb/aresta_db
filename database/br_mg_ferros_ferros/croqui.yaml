@@ -18,6 +18,7 @@ creditos:
 - Antonio Carlos Magalhães
 - Celso José Ferreira Gomes
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -68,4 +69,4 @@ revisado_bounding_circle: false
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

@@ -1639,3 +1639,93 @@ def test_tombstones_imagem_ocultam_disco_removem_no_salvamento_e_restauram_ao_de
     # 4. Sinal croqui_salvo
     model.notificar_croqui_salvo()
     assert salvos == [True]
+
+
+def test_buffer_traducoes_em_memoria_persiste_e_remove_i18n_apenas_ao_serializar(
+    qapp, tmp_path
+) -> None:
+    """
+    Dado um CroquiModel com traduções alteradas no buffer em memória,
+    então `i18n/<locale>.yaml` só é escrito ou removido em `extrair_arquivos_e_serializar(persistir_no_disco=True)`,
+    preservando descarte limpo e emitindo `traducoes_alteradas`.
+    """
+    _ = qapp
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        calcular_hash_origem,
+        carregar_sidecar_traducao,
+    )
+
+    uid_c = "CrqTradBuf0001"
+    croqui = Croqui(
+        uid=uid_c, id="br_mg_trad", nome="Serra Trad", idioma_original="pt", resumo="Olá"
+    )
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+
+    sinais: list[str] = []
+    model.traducoes_alteradas.connect(sinais.append)
+
+    h = calcular_hash_origem("Olá")
+    model.definir_entrada_traducao_memoria(
+        "en", uid_c, "resumo", EntradaTraducao(texto="Hello", hash_origem=h, origem="humano")
+    )
+    assert sinais == ["en"]
+    # Antes de salvar/extrair, nenhum arquivo existe no disco (garante Discard limpo)
+    assert not (tmp_path / "i18n").exists()
+
+    # extrair_arquivos_e_serializar persiste sidecars modificados (mesmo com persistir_no_disco=False usado por salvar_croqui/aresta_salvar)
+    model.extrair_arquivos_e_serializar(tmp_path, persistir_no_disco=False)
+    arq_en = tmp_path / "i18n" / "en.yaml"
+    assert arq_en.is_file()
+    assert "# SPDX-License-Identifier: ODbL-1.0" in arq_en.read_text(encoding="utf-8")
+    carregado = carregar_sidecar_traducao(arq_en, idioma_original="pt")
+    assert carregado.entidades[uid_c]["resumo"].texto == "Hello"
+
+    # Novo model carrega sidecars de disco via carregar_arquivos_externos
+    model2 = CroquiModel(
+        Croqui(uid=uid_c, id="br_mg_trad", nome="Serra Trad", idioma_original="pt")
+    )
+    model2.carregar_arquivos_externos(tmp_path)
+    assert model2.obter_entrada_traducao_memoria("en", uid_c, "resumo") is not None
+    assert "en" in model2.obter_traducoes_em_memoria()
+
+    # Remover última entrada marca tombstone e remove arquivo + pasta i18n/ vazia no salvamento
+    model2.definir_entrada_traducao_memoria("en", uid_c, "resumo", None)
+    assert model2.obter_sidecar_traducao("en") is None
+    assert arq_en.is_file()  # disco intocado antes de salvar
+    model2.extrair_arquivos_e_serializar(tmp_path, persistir_no_disco=True)
+    assert not arq_en.exists()
+    assert not (tmp_path / "i18n").exists()
+
+    # Definir sidecar completo, remover via None e limpar buffer
+    sidecar_es = SidecarTraducao(
+        idioma="es",
+        entidades={uid_c: {"resumo": EntradaTraducao(texto="Hola", hash_origem=h, origem="ia")}},
+    )
+    model2.definir_sidecar_traducao_memoria("es", sidecar_es)
+    assert model2.obter_sidecar_traducao("es") is not None
+    model2.definir_sidecar_traducao_memoria("es", None)
+    assert model2.obter_sidecar_traducao("es") is None
+    model2.limpar_traducoes_em_memoria()
+    assert model2.obter_traducoes_em_memoria() == {}
+
+    # Carregar sidecar corrompido via carregar_arquivos_externos reporta erro sem travar
+    (tmp_path / "i18n").mkdir(exist_ok=True)
+    (tmp_path / "i18n" / "en.yaml").write_text(
+        "idioma: xx_invalido\nentidades: {}\n", encoding="utf-8"
+    )
+    model_err = CroquiModel(
+        Croqui(uid=uid_c, id="br_mg_trad", nome="Serra Trad", idioma_original="pt")
+    )
+    model_err.carregar_arquivos_externos(tmp_path)
+    assert model_err.obter_traducoes_em_memoria() == {}
+
+    # Patrocinador sem UID gera UID válido e o coloca como 1ª chave ao serializar
+    croqui_pat = Croqui(uid=uid_c, id="br_mg_pat", nome="Serra Pat", idioma_original="pt")
+    croqui_pat.patrocinadores.add(nome="Loja Local", mensagem="Apoio")
+    model_pat = CroquiModel(croqui_pat)
+    dados_pat = model_pat.extrair_arquivos_e_serializar(tmp_path, persistir_no_disco=False)
+    assert list(dados_pat["patrocinadores"][0].keys())[0] == "uid"
+    assert len(dados_pat["patrocinadores"][0]["uid"]) == 14

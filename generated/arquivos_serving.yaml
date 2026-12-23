@@ -1,6 +1,6 @@
 arquivos:
 - caminho_relativo: br_go_caldas_novas_atlantida/compilado.binarypb
-  checksum_sha256: c99e8e5e5759fb1459e1e974df4d6f42f0142bf3b47c84009df61bc0eafcef00
+  checksum_sha256: 5a9d06c1e9f34b94335241e0460b7da9d38a3931a1606f0944c43834a54d7dac
 - caminho_relativo: thumbnails/br_go_caldas_novas_atlantida.webp
   checksum_sha256: 5c4ad23319bddb62ee0eabfd110cbf5ea4bf039c5bb836dd8d5d32a544f77fb5
 - caminho_relativo: br_go_caldas_novas_atlantida/imagens/capa_setor_ilhas.webp
@@ -40,9 +40,9 @@ arquivos:
 - caminho_relativo: br_go_caldas_novas_atlantida/imagens/thumbnail.webp
   checksum_sha256: afdc1d8d2ee7b0ef8a0359e2d203033a3c5f32611936d39ffd28d1a09d006d45
 - caminho_relativo: br_go_caldas_novas_atlantida/compilado.yaml
-  checksum_sha256: dc9a17527d8a80b61196b4070921015d96a8a350061f253115dbd4b97f5e54ad
+  checksum_sha256: 973936f39bc5ae439c64c5e876cc647e6e3e99c13678d6be22bd2084e88db7e1
 - caminho_relativo: br_mg_araxa_bocaina_boulders/compilado.binarypb
-  checksum_sha256: f286de19f0c2a8a632af0e94ea27e4c5f4dec3346d18dd7846aecc2879f6f48f
+  checksum_sha256: 594b8e6d75d981221c9747a48a08673a95dceb47469460505c88581646cb27e2
 - caminho_relativo: thumbnails/br_mg_araxa_bocaina_boulders.webp
   checksum_sha256: 470aeac79c6fb93c1f0521b4bb5893477c221bf3a09f9b1a0131abf9f324e461
 - caminho_relativo: br_mg_araxa_bocaina_boulders/imagens/capa_p0.webp
@@ -96,9 +96,9 @@ arquivos:
 - caminho_relativo: br_mg_araxa_bocaina_boulders/imagens/setor_pressao_enrustida_p0.webp
   checksum_sha256: c894c3ad16831449a17c6e2481b7ba12b7b751abe7cff82f1b0fa483bcb2f837
 - caminho_relativo: br_mg_araxa_bocaina_boulders/compilado.yaml
-  checksum_sha256: af1effba4b92c16ac52fe9ab0ca43a408ce5cceb68dded5060bcd83c2b459827
+  checksum_sha256: a073837a587f4ec0e2ccce6d2b8244a818e1c2788b8579bd44c736dd188b7da1
 - caminho_relativo: br_mg_araxa_bocaina_esportivas/compilado.binarypb
-  checksum_sha256: 709ee7c8fa04200c08f85d6ba8dd456f2625c5905c66024379944bd9345b634e
+  checksum_sha256: 3bbd825d0c6eb87cb35cf06f4d7d333e4a0dad907788d5b6f2e012c991cd8872
 - caminho_relativo: thumbnails/br_mg_araxa_bocaina_esportivas.webp
   checksum_sha256: f07945364407d969d520d40ad78d646d07e0dba72a51f85285903b356efdd8ef
 - caminho_relativo: br_mg_araxa_bocaina_esportivas/imagens/capa_p0.webp
@@ -232,9 +232,9 @@ arquivos:
 - caminho_relativo: br_mg_araxa_bocaina_esportivas/imagens/setor_udao_p2.webp
   checksum_sha256: 179b635c8bcd811edaa32ae6d1adb9f2773231537704bdca908afa69d71c4dc6
 - caminho_relativo: br_mg_araxa_bocaina_esportivas/compilado.yaml
-  checksum_sha256: e2c712c66f96fbf09abd931e178ccbab5996cca92d90aa042c757895256837c6
+  checksum_sha256: 969cf4e2536bdc0ca2d60613eaf520719b99bae789d2c9ef6e6cca28fde885f1
 - caminho_relativo: br_mg_arcos_bombonera/compilado.binarypb
-  checksum_sha256: 3bf1e7c5f7cbb49e9342b1b61430c68b8e68b2c02e3eb5ee8fa7fbba2fc1b114
+  checksum_sha256: bcb79da5c0f07c7680e5bdf9c5cdc8cf074da315a20cde80d4a2b1af9ecd41e7
 - caminho_relativo: thumbnails/br_mg_arcos_bombonera.webp
   checksum_sha256: a7d62c5c5f8654d611b3560f86f35ccf7443d9f70ea0cff8add685cd3bc914e2
 - caminho_relativo: br_mg_arcos_bombonera/imagens/capa_p0.webp
@@ -266,9 +266,9 @@ arquivos:
 - caminho_relativo: br_mg_arcos_bombonera/imagens/setor_esquerda_p2_i0.webp
   checksum_sha256: 05c24e3cac4c06f65055600fa9b9b68edcaacd8bf98160880e6e0eabaa1aaa0c
 - caminho_relativo: br_mg_arcos_bombonera/compilado.yaml
-  checksum_sha256: c007300cfd59daa1729f3cab4935d9a46a503a29d54c0823adca198bee8488e1
+  checksum_sha256: 60e8eee5c79912a83961744425b4547bd2adc232656c2244c6676b58ac799ff0
 - caminho_relativo: br_mg_arcos_corumba/compilado.binarypb
-  checksum_sha256: 68206cdc912dee7874f3d3541fd7b4730f23d9428da5bc1fd7908516327fc497
+  checksum_sha256: ee863fb76490b62b77076716e02c1ca99a9e4554851bbda5d6ff0e1d6f7181b9
 - caminho_relativo: thumbnails/br_mg_arcos_corumba.webp
   checksum_sha256: 9e23a1e5fba3d47bd4b7840fc10b22664b461c5feb72d56bd966277f1a8a53ea
 - caminho_relativo: br_mg_arcos_corumba/imagens/capa_p0.webp
@@ -296,9 +296,9 @@ arquivos:
 - caminho_relativo: br_mg_arcos_corumba/imagens/setor_yanomami_p1_i0.webp
   checksum_sha256: 93c5cccad4cfe81af5c602cda086b56611da4ffcdabc05b018a5212b8dc0678c
 - caminho_relativo: br_mg_arcos_corumba/compilado.yaml
-  checksum_sha256: 55f959c66fd44a9bf2b2328f049bf4c955fa8389dfc1cbb3185d8959f65d67f4
+  checksum_sha256: b94a4c8411b9c9479e1d4132958f03adf474ad3573dd14f33316c69097ae9ed6
 - caminho_relativo: br_mg_arcos_novo_mundo/compilado.binarypb
-  checksum_sha256: c9b97d7c7bd7d1001926fdef3450e30dc8a01a1de312b4dabe3879a7ae0ec6cf
+  checksum_sha256: 680644bfa007f61d5ac50ebacf0410840d8b733ac182fd7fff6c8a0c50424444
 - caminho_relativo: thumbnails/br_mg_arcos_novo_mundo.webp
   checksum_sha256: 0f598698530f9bbda980757e782ca7c2e0daff379ab69a7740fa765830111fc9
 - caminho_relativo: br_mg_arcos_novo_mundo/imagens/capa_p0.webp
@@ -318,9 +318,9 @@ arquivos:
 - caminho_relativo: br_mg_arcos_novo_mundo/imagens/setor_corredor_polones_p0_i0.webp
   checksum_sha256: fc7610a0413cdd5ef0f98a49d85296c2fec2ba5acd16e95388af54c1039308a4
 - caminho_relativo: br_mg_arcos_novo_mundo/compilado.yaml
-  checksum_sha256: 5db2d3152f49ab85d20a509e5b837c2f4a3818d8b7158358fb3a27e21aa2d72a
+  checksum_sha256: a0135deacfe62cc05a74dbdcb7f33523ed889b7bf61cefa2877e7bd453b20731
 - caminho_relativo: br_mg_arcos_rastro/compilado.binarypb
-  checksum_sha256: 49601ce528737d0413dac6a72d7e125f2b72b7f8a8c554cf526b0cc2e2985334
+  checksum_sha256: 241137abc56d563f45ae8cb11f4bfb513da1e45797485ebc783e95b5cc0ea668
 - caminho_relativo: thumbnails/br_mg_arcos_rastro.webp
   checksum_sha256: cd2a88b34c86579c7cf631e5773abb272835706f5b45e49bb0f1e362bca7ce39
 - caminho_relativo: br_mg_arcos_rastro/imagens/capa_p0.webp
@@ -368,9 +368,9 @@ arquivos:
 - caminho_relativo: br_mg_arcos_rastro/imagens/setor_zona_leste_p0_i0.webp
   checksum_sha256: 427bbb0c15906e94687cc2bc6aa3fdd9fd0a3cf4292d40a6dd3b473129c5bc6d
 - caminho_relativo: br_mg_arcos_rastro/compilado.yaml
-  checksum_sha256: 85ac2a63e78f049cec3ce3f82f8c6ca0d98fd24e9bdb122ef8fbdec86aafdce1
+  checksum_sha256: df2ea355b2670a7916c87a6d0cfc25bf3f4b5bcaebdebd24ffa00adc4f0d7dd8
 - caminho_relativo: br_mg_betim_pedreira_dr_gravata/compilado.binarypb
-  checksum_sha256: f6799a0b7ac489ec68b44c1c6d6c960ad62091a2f3a8e7a8fc486130c0e95557
+  checksum_sha256: 5194febf4c79791211a01b0516f423a2c82eb3eb80f5c2e09a80e7940146ed2d
 - caminho_relativo: thumbnails/br_mg_betim_pedreira_dr_gravata.webp
   checksum_sha256: 4e80464b26764e6d96408614ce015d40358956c95eedf4fa73e906bfcb258ebe
 - caminho_relativo: br_mg_betim_pedreira_dr_gravata/imagens/capa_pedreira_gravata_gigante.webp
@@ -394,9 +394,9 @@ arquivos:
 - caminho_relativo: br_mg_betim_pedreira_dr_gravata/imagens/thumbnail.webp
   checksum_sha256: 8a3e945c9a8f54736ddfd7128453bedb362cfdb978c9d48f418c08ef9281e247
 - caminho_relativo: br_mg_betim_pedreira_dr_gravata/compilado.yaml
-  checksum_sha256: d406588e5da1b87fddd903cd747eadedc0ae435a5646e20c8085e188e3924807
+  checksum_sha256: 61139d37d007692959928e2a65cf81f43a0fb3b9938eefdbeabb03c3a907507f
 - caminho_relativo: br_mg_caete_monte_alvao/compilado.binarypb
-  checksum_sha256: df83944263e43f098d2b2c88e40d7ff461889a55d5e235b64961117733c50c60
+  checksum_sha256: 7f81afbbd72fa55269f799bb57674c573876ccc973e1c21ca86bc6d1ac9244d3
 - caminho_relativo: thumbnails/br_mg_caete_monte_alvao.webp
   checksum_sha256: 03f79ad397717faec98f8288a15d55635b103c61f9b2be5cf92a56b1d804df95
 - caminho_relativo: br_mg_caete_monte_alvao/imagens/mapas_gerais_p0.webp
@@ -410,9 +410,9 @@ arquivos:
 - caminho_relativo: br_mg_caete_monte_alvao/imagens/setor_vale_gaules_p0.webp
   checksum_sha256: 00b3eb6458969b4ac6a1809a657c5418768f7483869a14e36d2d62a86a0dc120
 - caminho_relativo: br_mg_caete_monte_alvao/compilado.yaml
-  checksum_sha256: 5af734dbaa5fd5f56cfac40f267a69af32fa905f3c6c37188b7f01900e8607fc
+  checksum_sha256: 5e6a2da16ef4d1856a55c46c35e3c2a7aed0c706dafcdc0473446772309bad93
 - caminho_relativo: br_mg_caete_pedra_branca/compilado.binarypb
-  checksum_sha256: 80dc285ace2e4f2cbae525023ea88643bc250aabcb124b3724898b87489faa51
+  checksum_sha256: a3252683dd22d595813c70fea611a5471da34c61e2bb809c980a2daeab25d178
 - caminho_relativo: thumbnails/br_mg_caete_pedra_branca.webp
   checksum_sha256: 5595e0ed31526cb50b44acf14574b4c203e4435e10dbd102f3006ab744f71145
 - caminho_relativo: br_mg_caete_pedra_branca/imagens/pagina_0_imagem_0.webp
@@ -422,9 +422,9 @@ arquivos:
 - caminho_relativo: br_mg_caete_pedra_branca/imagens/pagina_2_imagem_0.webp
   checksum_sha256: 2be1ba32f6bc4191dd1dfbb6c5cd9c12e12760cbac900bd67f3e855ff7e066a4
 - caminho_relativo: br_mg_caete_pedra_branca/compilado.yaml
-  checksum_sha256: 3a04c86c2c5b1c970fe5a67868131022cc90a3b909def1a1bfae127b82049fe8
+  checksum_sha256: 48b3fdc1ac07c5eed23cca21f2d3d2d2677cc9e8a7c8cff9a20ca7838ac8b58d
 - caminho_relativo: br_mg_caete_pedra_filha/compilado.binarypb
-  checksum_sha256: f23ef224b02a1c5551ee8098f55ab25117b3e852f03c527e1bd6b154f42a5d20
+  checksum_sha256: 0314401ddb0736055ebdfb93f66907e65489876bda80a50389ba31f84bf0839e
 - caminho_relativo: thumbnails/br_mg_caete_pedra_filha.webp
   checksum_sha256: 86ebad5aaf4e224f8ae16f15622cd24e33922939de8c4909b5ab598c8444a8f2
 - caminho_relativo: br_mg_caete_pedra_filha/imagens/setor_de_baixo_p1.webp
@@ -432,9 +432,9 @@ arquivos:
 - caminho_relativo: br_mg_caete_pedra_filha/imagens/setor_de_cima_p0.webp
   checksum_sha256: 89777869e4ce42931b2036452a129f7fc7c2208f06df31bbbf2df809cfdf5a77
 - caminho_relativo: br_mg_caete_pedra_filha/compilado.yaml
-  checksum_sha256: 7da49d31f0c9a9c87a6c82a40fe5a4b33cb270c5478d3d7502531145cf71cafc
+  checksum_sha256: 9b66c879c84c501a13d1fb8014c061c2c95bde8480db29f5724827580a34081c
 - caminho_relativo: br_mg_conceicao_do_mato_dentro_festboulder/compilado.binarypb
-  checksum_sha256: cea173a86c35613dd6a8cdf9626b4a79268fba7c8a6cbee61ba6fbdc6187813a
+  checksum_sha256: 0364b21843799da41fedbdd6ef3131c35ee22207bc40358c861edaeb9e6e452e
 - caminho_relativo: thumbnails/br_mg_conceicao_do_mato_dentro_festboulder.webp
   checksum_sha256: 2286cc0d32c56c598adff448e1a883d58691a861959b5c59e1ad39c0434e4c19
 - caminho_relativo: br_mg_conceicao_do_mato_dentro_festboulder/imagens/capa_p0.webp
@@ -578,9 +578,9 @@ arquivos:
 - caminho_relativo: br_mg_conceicao_do_mato_dentro_festboulder/imagens/secao_rupestre_p0_i0.webp
   checksum_sha256: 390c4ae0ca91d29bfac8ae77757e3b0bc333dca5fbc0b5051c2ba50b985c1f62
 - caminho_relativo: br_mg_conceicao_do_mato_dentro_festboulder/compilado.yaml
-  checksum_sha256: c04aaedbfcd3ad5a14eb1188731f9af4bfc93cbe2bbb5d9cbcbcb5a03c9dd4ee
+  checksum_sha256: 1201f35d22983459605b98a9b522a86cb7fcba90cbc09e0db995a7d8a2e93a9f
 - caminho_relativo: br_mg_diamantina_diamaboulder/compilado.binarypb
-  checksum_sha256: db7584d393743201f7400d48107092877f8229054d7ac9b63a017d7b2257ec0a
+  checksum_sha256: 76e0d50821cae8ae9e7c7ea5f135e7cbdadb854e292ccdee6d803734bff90c25
 - caminho_relativo: thumbnails/br_mg_diamantina_diamaboulder.webp
   checksum_sha256: e4949482a525177c4c86644c29d5d3d840c617994b759fe639817c383053bddb
 - caminho_relativo: br_mg_diamantina_diamaboulder/imagens/capa_p0_i0.webp
@@ -646,9 +646,9 @@ arquivos:
 - caminho_relativo: br_mg_diamantina_diamaboulder/imagens/mapas_gerais_p1_i0.webp
   checksum_sha256: 6ad872db4b9d5e03999754c13b1b357bcde74c3bfe208c8bb9c2e29d22d682f7
 - caminho_relativo: br_mg_diamantina_diamaboulder/compilado.yaml
-  checksum_sha256: 85942a1d638d1e78fa94abdb7705dbd4e7bfc968034c2e9d0a2af1b8a9236f43
+  checksum_sha256: e9fa3899d4d3081826cddc659c8c4c902a8aa9fb8abd752eaab35e0bfbab6b3c
 - caminho_relativo: br_mg_ferros_ferros/compilado.binarypb
-  checksum_sha256: b63fd7031415537b96e6b9ff31a8dd4f9070b24097ef7bffba35f606404f9462
+  checksum_sha256: dc073f6b266a824f895844c3e6eb14fe6318e95c5fe738943c07cb3633acefec
 - caminho_relativo: thumbnails/br_mg_ferros_ferros.webp
   checksum_sha256: 84902a86389e5ffd380d2584588e2ddcb820bb3b96b90fb6d8cc7ae3feabbb48
 - caminho_relativo: br_mg_ferros_ferros/imagens/capa_p0_i0.webp
@@ -872,9 +872,9 @@ arquivos:
 - caminho_relativo: br_mg_ferros_ferros/imagens/via_jardim_do_eden_p0.webp
   checksum_sha256: 1c76570fd31ae3ea325b8a3c84fc045dcf325ffe0f38df4a95c57e2a8ae939eb
 - caminho_relativo: br_mg_ferros_ferros/compilado.yaml
-  checksum_sha256: 8fb0d9690f280d43baa246dd149982526faee50977847367906bf4de18f15df7
+  checksum_sha256: 4f327cbf412ea79b858da79edc8295de55c9391dfb66cd4b417b64f887f8cf7d
 - caminho_relativo: br_mg_igarape_pedra_grande/compilado.binarypb
-  checksum_sha256: 8347d0bdf4ed921ce61737940c5d69669540978240f3fe16f95baf3779b99933
+  checksum_sha256: 7dbfdc324ed89bd1b6b2c394e3d32e2a5c4166a6055a440702de94ead41d916a
 - caminho_relativo: thumbnails/br_mg_igarape_pedra_grande.webp
   checksum_sha256: d490580138c1b7f24c772f2d6672e895406739da51bd1880ecabb49cd28b7409
 - caminho_relativo: br_mg_igarape_pedra_grande/imagens/capa_p0.webp
@@ -1018,9 +1018,9 @@ arquivos:
 - caminho_relativo: br_mg_igarape_pedra_grande/imagens/whatsapp_image_2026_09_20_at_230736.webp
   checksum_sha256: 39f87f0b083f245ee120402bc41beb2ba89c62aa9a4f44af8efccf47f8d60b3e
 - caminho_relativo: br_mg_igarape_pedra_grande/compilado.yaml
-  checksum_sha256: d84d3227ad2e642991800053b77f63a383dbcb20c2daf79d8c9124d6eda3edca
+  checksum_sha256: 8c82c6a095b87d9db19597ce45ea4ba3386a155987bddf84a756cf65c61ed606
 - caminho_relativo: br_mg_januaria_salao_encantado/compilado.binarypb
-  checksum_sha256: 157f9aa0d4ec4f5d706d0a623ab729eeb23a28839b5c3f1155df60b11a8b38a7
+  checksum_sha256: 696b209284331cbd832039814b6e7ad58c2e241025bd73ed7ec855459ea46e49
 - caminho_relativo: thumbnails/br_mg_januaria_salao_encantado.webp
   checksum_sha256: 7d240fdac4920b32a566c3b13e7e95a4b953405d284d9e9b43930e2f0fa1a71c
 - caminho_relativo: br_mg_januaria_salao_encantado/imagens/capa_p0_i0.webp
@@ -1060,9 +1060,9 @@ arquivos:
 - caminho_relativo: br_mg_januaria_salao_encantado/imagens/setor_parede_principal_p0_i0.webp
   checksum_sha256: 5774476d9339c1ad497498e763b55cb56ea641852a091b9b72005d59e7609bfe
 - caminho_relativo: br_mg_januaria_salao_encantado/compilado.yaml
-  checksum_sha256: 3bc880eadbc13d591cbc7fa47c219ba4599d20dcb669d2532bf0f0f62c5aed1c
+  checksum_sha256: a568ba25598946d2984d4ae84c9a854ca56d485172fce262ec6910201b4f9372
 - caminho_relativo: br_mg_lagoa_santa_gruta_da_lapinha/compilado.binarypb
-  checksum_sha256: 3b8800b8323c12e9ddbd6d499c36afa26d1cad0a4cd62f7bedeaf9730dc84cb6
+  checksum_sha256: 3c74a8946572f57ce2ce62cbc91a1a2280b7120cba563bb2c8ffa03861b728a9
 - caminho_relativo: thumbnails/br_mg_lagoa_santa_gruta_da_lapinha.webp
   checksum_sha256: 76c57c2b9159772355858ad8f40ba79a8584dfdda215379031adc9afff1f1416
 - caminho_relativo: br_mg_lagoa_santa_gruta_da_lapinha/imagens/capa_p0_i0.webp
@@ -1098,9 +1098,9 @@ arquivos:
 - caminho_relativo: br_mg_lagoa_santa_gruta_da_lapinha/imagens/setor_mapa_9_p0_i0.webp
   checksum_sha256: e9f415800c4e7311d2d7da6fbd76eafafba99ec58c1c3453a7131eaee20d5cae
 - caminho_relativo: br_mg_lagoa_santa_gruta_da_lapinha/compilado.yaml
-  checksum_sha256: 443d544fac3672fb7e9707beb929e93f14d60dcec8e495550f1aec7497882133
+  checksum_sha256: 606bd5ab13d9589fe3a60afc13072912bc405245417b01dc46434eb530cb29cd
 - caminho_relativo: br_mg_lagoa_santa_sitio_do_rod/compilado.binarypb
-  checksum_sha256: e9c713e17d904e406214ae1b3c0c4761419ac5ac37d6f6b3eee90d695eaab02e
+  checksum_sha256: 12fe3a7ef9ec4e2146c8025a4f45f2a8566a2c354db5e212144be3018a4ff91e
 - caminho_relativo: thumbnails/br_mg_lagoa_santa_sitio_do_rod.webp
   checksum_sha256: 65ab5d85f5fb6a078f77306984a141ff013581a8494997c5f77f783c997d4451
 - caminho_relativo: br_mg_lagoa_santa_sitio_do_rod/imagens/aviso_p0.webp
@@ -1144,9 +1144,9 @@ arquivos:
 - caminho_relativo: br_mg_lagoa_santa_sitio_do_rod/imagens/pagina_9_imagem_0.webp
   checksum_sha256: 7e414c19af5e57d238220b9808660b548d93e8cbc15793e72a8f98a813add20d
 - caminho_relativo: br_mg_lagoa_santa_sitio_do_rod/compilado.yaml
-  checksum_sha256: 85af9b1ea9376ec5a51b42d2e37762f31afa7b3c1f4eddd1849bf49909ea65cd
+  checksum_sha256: 286ed3e24e81ea5bb43a02b616322b372be7d2fb2e79d713063a8dbcd603dc47
 - caminho_relativo: br_mg_ouro_preto_andorinhas/compilado.binarypb
-  checksum_sha256: cc111207b76e4dbd583ae9f60c18c9ba8fd3196985570f753452e6b731a92d2d
+  checksum_sha256: c6429a0cd37ed43ab6f5b4bc4f33bc6dd282fd9711fbb21242b8644767810443
 - caminho_relativo: thumbnails/br_mg_ouro_preto_andorinhas.webp
   checksum_sha256: f6fd316f2dd6ae610fac6ee9137a0b4c2ab388860175d167b03b7bae36efbac0
 - caminho_relativo: br_mg_ouro_preto_andorinhas/imagens/mapas_gerais_p0.webp
@@ -1164,9 +1164,9 @@ arquivos:
 - caminho_relativo: br_mg_ouro_preto_andorinhas/imagens/setor_tchau_querida_p0.webp
   checksum_sha256: 1d38e55236e681b23e438e548a4d2b70fa0c4d6a265a33c9c7fc0acbfb8cbe94
 - caminho_relativo: br_mg_ouro_preto_andorinhas/compilado.yaml
-  checksum_sha256: e24b747f879b99b940d183991d646293243afe86a45c19f9cb15b93c14c0996c
+  checksum_sha256: 5f38477d6d31f8dcb0af0868947ee84a9f513d05abd5132b4852122315b8f9c0
 - caminho_relativo: br_mg_ouro_preto_ouroboulder/compilado.binarypb
-  checksum_sha256: 244d1fd0cb2b6760e79dadef48a61fca79be1e5b81ba0f79afd704014ac2984f
+  checksum_sha256: b0dccd9fdd5fbb53700abb504980af91e467756baa716c2a7da7b2023d692a0f
 - caminho_relativo: thumbnails/br_mg_ouro_preto_ouroboulder.webp
   checksum_sha256: 5b0b8c71c7b5ef828d33cb18ce7d7e0f04668f27b9cee4458c05e2ee772ac4c9
 - caminho_relativo: br_mg_ouro_preto_ouroboulder/imagens/a_artista_e_a_arte_p0_i0.webp
@@ -1392,9 +1392,9 @@ arquivos:
 - caminho_relativo: br_mg_ouro_preto_ouroboulder/imagens/sobre_ouro_preto_p1_i1.webp
   checksum_sha256: db70f068ad17cac698cf815163b5a909c7284c3f2bd3c5998fbbe28d9db29082
 - caminho_relativo: br_mg_ouro_preto_ouroboulder/compilado.yaml
-  checksum_sha256: f976f664b57784fd90dc189cce2ee9715f71269dc993b846b6d44884158528a0
+  checksum_sha256: 68cfe98c0e7632805d7908f38d34a359e26895915bd2b420869d4f264054668e
 - caminho_relativo: br_mg_ouro_preto_ouroboulder_sunset/compilado.binarypb
-  checksum_sha256: 961932e06a364d5d7131c3b2688a08963191a97260ed73eca1d6ddb768293e91
+  checksum_sha256: 2006e97f8cd74e8624f3b7c47705c098b9a23760e13f87885b4c331728b1536f
 - caminho_relativo: thumbnails/br_mg_ouro_preto_ouroboulder_sunset.webp
   checksum_sha256: 6e6baa3651753e1c62ba612181a8b62509dbe7ea04e07fe12b33b560f0d45c96
 - caminho_relativo: br_mg_ouro_preto_ouroboulder_sunset/imagens/capa_p0.webp
@@ -1442,9 +1442,9 @@ arquivos:
 - caminho_relativo: br_mg_ouro_preto_ouroboulder_sunset/imagens/mapas_gerais_p0.webp
   checksum_sha256: 76bf730bbb663e5e0907044c468a68cc1d80079a776eeab308e29d1f9a2ac852
 - caminho_relativo: br_mg_ouro_preto_ouroboulder_sunset/compilado.yaml
-  checksum_sha256: aa394ae90e4916d81b8076391457128c7669d23a335a3e790cc09787ee542b70
+  checksum_sha256: d88605956b4db085edc26bf0b0babf12aa4100318d9c9012b3e16c49b041817f
 - caminho_relativo: br_mg_paraisopolis_pedra_da_divisa/compilado.binarypb
-  checksum_sha256: 8d0c4d2e056363081f1c43d76f9efbca36c63bac1a094dd2056da92c446e4520
+  checksum_sha256: a5076850560cc44342600ec3a5f1066c5c8d5cf888c8734535acfc56470fc8bf
 - caminho_relativo: thumbnails/br_mg_paraisopolis_pedra_da_divisa.webp
   checksum_sha256: be6561976a3ef2c0f957fc3c72cdb7f0572b912d2d1e74ed1aa23fa1a8d0ebbd
 - caminho_relativo: br_mg_paraisopolis_pedra_da_divisa/imagens/capa_p0_i0.webp
@@ -1486,9 +1486,9 @@ arquivos:
 - caminho_relativo: br_mg_paraisopolis_pedra_da_divisa/imagens/setor_questao_de_tempo_p1_i0.webp
   checksum_sha256: 1b48c99d5d4fc8dfd779007b4e865ee99076faee6a8b78ecabb470441d902a44
 - caminho_relativo: br_mg_paraisopolis_pedra_da_divisa/compilado.yaml
-  checksum_sha256: d51068d0bb2c04eecd73cf664b542c6081b2fe60439ced67e0095cbaf8579bc4
+  checksum_sha256: 738b3df4121ef26aa32c2b5cc3b8ef441762c8d9a373b274315784f62f4e5a6c
 - caminho_relativo: br_mg_pedro_leopoldo_gruta_do_bau/compilado.binarypb
-  checksum_sha256: ccf5a569641cd39ab2815b85d64cfae39e8c41e0211abece7d4966e582649e33
+  checksum_sha256: db1f9e8cd9d0d00ce98a9bf7d774327b814bd12e178c9f0007bd1f96accea358
 - caminho_relativo: thumbnails/br_mg_pedro_leopoldo_gruta_do_bau.webp
   checksum_sha256: dd7a58f4b98506504be378b79117fe97b45fcd5fc927d31680d4c20a54b59052
 - caminho_relativo: br_mg_pedro_leopoldo_gruta_do_bau/imagens/acesso_p0_i10.webp
@@ -1564,9 +1564,9 @@ arquivos:
 - caminho_relativo: br_mg_pedro_leopoldo_gruta_do_bau/imagens/setor_vale_dos_espinhos_p0_i6.webp
   checksum_sha256: 4e9c73398fdcba3611a5fe93b973779f891ed008fea953df46f9e9796b44809d
 - caminho_relativo: br_mg_pedro_leopoldo_gruta_do_bau/compilado.yaml
-  checksum_sha256: 96ed40d3b4ba9ef4d869a4fde27bdea4b296ef3f935c891d660ac11e83a858c5
+  checksum_sha256: 6bc8c507609786ee1fd1322aede41d2ddb89444bb8bd30584985a8d225a6777d
 - caminho_relativo: br_mg_sabara_pedra_rachada_setor_horizonte/compilado.binarypb
-  checksum_sha256: cf067a47c0b3e32e93c772fecea7a1929554f7cbce06f4647b5cde19e599acea
+  checksum_sha256: 3967b133960df0efedf5602bca0760452dae058afeab162b66bff6ac03c29137
 - caminho_relativo: thumbnails/br_mg_sabara_pedra_rachada_setor_horizonte.webp
   checksum_sha256: aa6f7fb7f45880dafaba9758e1926aacf072a9b77fec3dda5d336b1404ce2ba9
 - caminho_relativo: br_mg_sabara_pedra_rachada_setor_horizonte/imagens/aviso_p0_i0.webp
@@ -1630,9 +1630,9 @@ arquivos:
 - caminho_relativo: br_mg_sabara_pedra_rachada_setor_horizonte/imagens/setor_outros_blocos_p4_i0.webp
   checksum_sha256: 3591c4fbeb69222c499cee37b74b2342169a5bdb507d986adc0688d054513e0b
 - caminho_relativo: br_mg_sabara_pedra_rachada_setor_horizonte/compilado.yaml
-  checksum_sha256: c5d6587cd94dea4f84d0e78ec0946d7e0f56b2ce4595860dd18f93f3bb89b162
+  checksum_sha256: 219cde9892b1db61d89d5665beaa38a070afc78db238c310d0c9b2035dc63549
 - caminho_relativo: br_mg_sacramento_vo_gusta/compilado.binarypb
-  checksum_sha256: fb58fef9693791d46ba219bb7fc3676e8e4922a6dd98b16dd8d74948a751a1b4
+  checksum_sha256: c36041f350136491e029eb98713102941b911b3482c3441e5976a579767d3350
 - caminho_relativo: thumbnails/br_mg_sacramento_vo_gusta.webp
   checksum_sha256: 83839077a1e4d6e4fd3c794ca5d5c9db433e6e933db95d3cc185f8b24e99c539
 - caminho_relativo: br_mg_sacramento_vo_gusta/imagens/capa_p0_i0.webp
@@ -1646,9 +1646,9 @@ arquivos:
 - caminho_relativo: br_mg_sacramento_vo_gusta/imagens/setor_quintal_p0_i0_2.webp
   checksum_sha256: 92badcdcb80b01edaffd43e2f62283157f32c1593705fed5730ce25807d054e8
 - caminho_relativo: br_mg_sacramento_vo_gusta/compilado.yaml
-  checksum_sha256: a0739e0d8bc72e66a5e5165f4eae2046610d959ad79d219f554198f46a43c218
+  checksum_sha256: 0407843f8cec3e539fafa61c637cdcf76a1df0cf16ccdfab5f0a7b47b1274b34
 - caminho_relativo: br_mg_santa_luzia_morro_do_carrapato_setor_covide/compilado.binarypb
-  checksum_sha256: 558207804501e6d1fe2b5904e9a1bbe92b6285551daab32b753f645c1b8b891d
+  checksum_sha256: 1dcbd33dd321fb011eeacea0086b056d5daed0bacf4d1bf555d5567e88c2af7e
 - caminho_relativo: thumbnails/br_mg_santa_luzia_morro_do_carrapato_setor_covide.webp
   checksum_sha256: 0c93f073dc2a415f562f1f237494c4b1f939f50bd050323fc9e073bc69a1d8f1
 - caminho_relativo: br_mg_santa_luzia_morro_do_carrapato_setor_covide/imagens/acesso_p0_i0.webp
@@ -1734,9 +1734,9 @@ arquivos:
 - caminho_relativo: br_mg_santa_luzia_morro_do_carrapato_setor_covide/imagens/setor_covide_ala_esquerda_p9.webp
   checksum_sha256: d20d914bb4e443baa4bf33957f89bc9cc24389e2215872bb4bbcc63cbfda25c3
 - caminho_relativo: br_mg_santa_luzia_morro_do_carrapato_setor_covide/compilado.yaml
-  checksum_sha256: 38550ee9655a130f213683efc7f029aba1f2826db896693b0ccada322e517dfc
+  checksum_sha256: be081098bfcdea84eb6a3569b40f71a42ea0d879c55478fde80f730adb767568
 - caminho_relativo: br_mg_santa_luzia_santuario/compilado.binarypb
-  checksum_sha256: 927d894ac7443ceaf9ca5e54b2292e393767c960a4501efb01535be0ab373265
+  checksum_sha256: 82808ba473ab46294c1f8ee5de8ee5286624e1cf84b84a9a07fd1e12196e5ea4
 - caminho_relativo: thumbnails/br_mg_santa_luzia_santuario.webp
   checksum_sha256: cd072d8437c4155c6b8fcebbaaaa568e742daa5ed12c64a6c63ccbdfc1b9a951
 - caminho_relativo: br_mg_santa_luzia_santuario/imagens/capa_p0.webp
@@ -1774,9 +1774,9 @@ arquivos:
 - caminho_relativo: br_mg_santa_luzia_santuario/imagens/setor_santa_linea_p1.webp
   checksum_sha256: f2e2ec352aae40f51d713d6d363d2a30156231806ed7751fec9011d923b79835
 - caminho_relativo: br_mg_santa_luzia_santuario/compilado.yaml
-  checksum_sha256: f044ffb2904ff2cb44e6079d9c3e9e5e1bfccda2cb035d83c0002f5ab52eac98
+  checksum_sha256: 4b7d808a3c502ac95b7989d7fd168fd9dae1faebc01bdb10b2ad920fb47e279c
 - caminho_relativo: br_mg_santana_do_riacho_serra_do_cipo_rock_master/compilado.binarypb
-  checksum_sha256: 4ccf70099395fba7d54459edebb8a61dbe2b1559837c646f985778f0c1f493ef
+  checksum_sha256: cd0d9d0376eebe1c015e1892f518b6fdec3e113ceefb488557660595997880a8
 - caminho_relativo: thumbnails/br_mg_santana_do_riacho_serra_do_cipo_rock_master.webp
   checksum_sha256: 4b48ba5cddb5e36d05bf933205a865c923dea6c9df28926e97ebdae19da210de
 - caminho_relativo: br_mg_santana_do_riacho_serra_do_cipo_rock_master/imagens/acesso_p0_i0.webp
@@ -1784,9 +1784,9 @@ arquivos:
 - caminho_relativo: br_mg_santana_do_riacho_serra_do_cipo_rock_master/imagens/setor_rock_master_p0_i0.webp
   checksum_sha256: 2f98291b008899f3e83f61a9bcfea55d93a61fdf0dca8a1970bd304bc15651dd
 - caminho_relativo: br_mg_santana_do_riacho_serra_do_cipo_rock_master/compilado.yaml
-  checksum_sha256: f3a0a00d0603abc7dbf8baf0448463e5eb735298a0b49a8204f506a1dfdc3459
+  checksum_sha256: 69c4bae69adcc467afd6f81d91175e9f96c0d58b409b41588974d29f44a5ccd7
 - caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro/compilado.binarypb
-  checksum_sha256: a2fa62db68ee5f0893720d3063188000abc2666a7e7f8d78483ade1338bbc3d0
+  checksum_sha256: 760445c4e66baf4c916d559ab42df0166bd256bb8aa696adddaf3580bcdf3188
 - caminho_relativo: thumbnails/br_mg_sao_joao_del_rei_serra_do_lenheiro.webp
   checksum_sha256: 6b567bf0f04a055be1ddde56cc1f36e7fe4b908fd8fdbab98564099e3bc429ab
 - caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro/imagens/a_cidade_p0_i2.webp
@@ -1960,9 +1960,9 @@ arquivos:
 - caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro/anexos/termo_reconhecimento_riscos_cemonta.pdf
   checksum_sha256: de3e2bb6918d2e08b58354e1f20e948a6ec47ef9d4547769b099d9f526d34ef1
 - caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro/compilado.yaml
-  checksum_sha256: aa07562b46f2b91caf3d7f82bf9b3e6eb57d5043dabfbe967155c1d965e59318
+  checksum_sha256: 543d197d602b6734b97bf6e71c183bf05d43d2910e19f86c103092e8f5d88104
 - caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017/compilado.binarypb
-  checksum_sha256: 865663dc53f3823079661b8715ba879c99fe9bb1895bf7828600b9ffdee45ca4
+  checksum_sha256: 9b502f1330aa6322788d876f700d85ea30ef54f72ce0ae413b1a30f10319ab9e
 - caminho_relativo: thumbnails/br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017.webp
   checksum_sha256: 8bea9a58c1af2476bf89e447d5fb1b46ea51e0f6e3cd31a90b6b0c420a683752
 - caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017/imagens/apoiador_alto_estilo.webp
@@ -2094,9 +2094,9 @@ arquivos:
 - caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017/imagens/mapas_gerais_p1_i0.webp
   checksum_sha256: 97f723b8ffea3acbcc79df60b932ddea9a9df919f609d2a17993f8d24784a880
 - caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017/compilado.yaml
-  checksum_sha256: ae537de479a588a512ac8084991ac359232fb40c7dc9239500455ac239d489d8
+  checksum_sha256: 5c077d465d0a1aa0e9b3e2acfcb82d4df5261a25377d0e66b2af3c17146a55e6
 - caminho_relativo: br_mg_sete_lagoas_sinuosa/compilado.binarypb
-  checksum_sha256: 99fb3144d77d740779487c30173f721d1d274349bd4e172a5ecd50646116291a
+  checksum_sha256: da184840b8c7601076f6136de4f4e81abc8d9cf966141bf5003373f98a9fca0b
 - caminho_relativo: thumbnails/br_mg_sete_lagoas_sinuosa.webp
   checksum_sha256: 2bc1ee7c1538698d4dfbd8014b198048449e9541e08c05ee71469c1354d72bed
 - caminho_relativo: br_mg_sete_lagoas_sinuosa/imagens/capa_p0_i0.webp
@@ -2224,9 +2224,9 @@ arquivos:
 - caminho_relativo: br_mg_sete_lagoas_sinuosa/imagens/setor_vale_zela_p0_i1.webp
   checksum_sha256: c691a3d668fd943642c6e4a667634d949ecb99510eaddab97f147be0481a9f4d
 - caminho_relativo: br_mg_sete_lagoas_sinuosa/compilado.yaml
-  checksum_sha256: cc5afb7f6bd1b961cb19eaada64ad46234ed132f60a9fc56dcdafc42fb7cfa84
+  checksum_sha256: ea591420e2ebf5034c17ead94d00607765404bca605d0fd0f2bdc89a4ef88f62
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.binarypb
-  checksum_sha256: b0b8e56ead138d3050653d5f2c2b29dc83f6ca94bc04c1781500d6e20d2905eb
+  checksum_sha256: 136f0b8a06e6a5441169f9cbbb17104495754547e92eada4b5c6d90e317fe6c2
 - caminho_relativo: thumbnails/br_rj_nova_friburgobom_jardim_capelinha.webp
   checksum_sha256: e188f6665ef5d9916e72701bdfd1677c2cf22f480d626f8d6ac7d9d1fbff1230
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/imagens/foto_drone.webp
@@ -2244,10 +2244,10 @@ arquivos:
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/imagens/visao_geral.webp
   checksum_sha256: 267c796b2bf24127596f64720faa4026e4a282a1fa1aa8053f7e902cd5fb3257
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.yaml
-  checksum_sha256: af229709408333dde731a64529294e87fc82a360af9a3ce05ddbe73df15b2479
+  checksum_sha256: f6140702a5d1e5ee165e9a6e2d99cf369d3bda77488011f45e0b36b2000a6f56
 - caminho_relativo: indice.binarypb
-  checksum_sha256: 55a2ba2ddf37ef351c847422b954175f7c0059a393936bf8416d77ba0dacc9aa
+  checksum_sha256: 8b6d2e65c4e0808f871aca19b0a94ae34a4b02515ab21b9b178426b9c993b1af
 - caminho_relativo: indice.yaml
-  checksum_sha256: aa7539dd9f94f9f9f97f3d6f0084ede054734fed7e3a855a436ddd1706d47794
+  checksum_sha256: 18382c950eabdb806496b965047e55251bd0e5e9d5e0c75302d735e04f2e27de
 - caminho_relativo: catalogo.db
   checksum_sha256: 4a36555dbfb8b57251fe70b7dcfe9e5b37ba477517bf1ed3029a82018a9ff626

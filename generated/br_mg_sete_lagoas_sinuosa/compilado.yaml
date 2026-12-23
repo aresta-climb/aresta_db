@@ -19,6 +19,7 @@ creditos:
 - Michel Ângelo
 - Carlos Souza
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -7436,7 +7437,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 178
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 141
   total_setores: 15

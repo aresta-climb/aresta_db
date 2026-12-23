@@ -11,6 +11,7 @@ from PySide6.QtGui import QUndoStack
 from aresta_api.proto.generated import croqui_pb2
 from editor.controllers.navegacao_controller import NavegacaoController
 from editor.models.croqui_model import CroquiModel
+from scripts.gerenciar_uids_lib import validar_uid
 
 
 def _criar_modelo_croqui() -> tuple[CroquiModel, QUndoStack, NavegacaoController]:
@@ -380,3 +381,45 @@ def test_inserir_e_remover_vertice_trecho_com_validacao_e_undo() -> None:
     assert len(ctrl.obter_mapa_navegacao().trechos[0].pontos) == 3
     stack.undo()
     assert len(ctrl.obter_mapa_navegacao().trechos[0].pontos) == 2
+
+
+def test_ciclo_de_vida_uids_navegacao_controller_geracao_divisao_e_juncao() -> None:
+    _, _, ctrl = _criar_modelo_croqui()
+    p0 = (-200800000, -443200000)
+    p1 = (-200805000, -443205000)
+    p2 = (-200810000, -443210000)
+
+    ctrl.adicionar_estacionamento(p0, nome="Estacionamento UID")
+    ctrl.adicionar_marco(p1, titulo="Marco UID")
+    ctrl.adicionar_trecho([p0, p2], nome="Trilha UID")
+
+    mapa = ctrl.obter_mapa_navegacao()
+    assert validar_uid(mapa.estacionamentos[0].uid)
+    assert validar_uid(mapa.marcos[0].uid)
+    uid_original = mapa.trechos[0].uid
+    assert validar_uid(uid_original)
+
+    # Dividir preserva o UID original no primeiro trecho e gera um novo distinto no segundo
+    ctrl.dividir_trecho(0, 0, p1)
+    mapa_dividido = ctrl.obter_mapa_navegacao()
+    assert mapa_dividido.trechos[0].uid == uid_original
+    uid_segunda_parte = mapa_dividido.trechos[1].uid
+    assert validar_uid(uid_segunda_parte)
+    assert uid_segunda_parte != uid_original
+
+    # Juntar preserva o UID do primeiro trecho quando válido
+    ctrl.juntar_trechos(0, 1)
+    assert ctrl.obter_mapa_navegacao().trechos[0].uid == uid_original
+
+    # Quando ambos os trechos adjacentes não têm UID válido, juntar gera novo UID válido
+    proposto = croqui_pb2.MapaNavegacao()
+    tr_a = proposto.trechos.add(nome="Sem UID A")
+    tr_a.pontos.add(latitude=p0[0], longitude=p0[1])
+    tr_a.pontos.add(latitude=p1[0], longitude=p1[1])
+    tr_b = proposto.trechos.add(nome="Sem UID B")
+    tr_b.pontos.add(latitude=p1[0], longitude=p1[1])
+    tr_b.pontos.add(latitude=p2[0], longitude=p2[1])
+    ctrl.integrar_mapa_proposto(proposto)
+
+    ctrl.juntar_trechos(0, 1)
+    assert validar_uid(ctrl.obter_mapa_navegacao().trechos[0].uid)

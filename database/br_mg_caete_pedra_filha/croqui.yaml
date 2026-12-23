@@ -12,6 +12,7 @@ localizacao:
   longitude: -436547850
 caminho_thumbnail: imagens/setor_de_cima_p0.webp
 publicar_croqui: true
+idioma_original: pt-BR
 setores_ou_grupos:
 - setor:
     caminho: setor_de_cima.md
@@ -22,4 +23,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

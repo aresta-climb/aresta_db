@@ -10,6 +10,7 @@ caminho_thumbnail: imagens/setor_pedra_branca_p0_i0.webp
 creditos:
 - ATM 2018
 publicar_croqui: true
+idioma_original: pt-BR
 mapas_gerais:
   conteudo:
     mapas:
@@ -4862,7 +4863,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 24
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 44
   total_setores: 4

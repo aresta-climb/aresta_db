@@ -10,6 +10,7 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Rubens Weil
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:
@@ -147,7 +148,8 @@ mapas_gerais:
 mapa_navegacao:
   conteudo:
     estacionamentos:
-    - nome: Estacionamento Principal
+    - uid: Z0u8jcOi23Rnn7
+      nome: Estacionamento Principal
       localizacao:
         latitude: -197584200
         longitude: -438851100
@@ -5028,7 +5030,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 116
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 31
   total_setores: 3
@@ -10128,7 +10130,8 @@ picos:
   mapa_navegacao:
     conteudo:
       estacionamentos:
-      - nome: Estacionamento Principal
+      - uid: Z0u8jcOi23Rnn7
+        nome: Estacionamento Principal
         localizacao:
           latitude: -197584200
           longitude: -438851100

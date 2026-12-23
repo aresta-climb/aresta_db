@@ -22,19 +22,23 @@ escaladas:
     comprimento_total: 65
     tipo_via_multiplas_enfiadas: TODA_FIXA
     enfiadas:
-    - via_esportiva:
+    - uid: vgesJfWmgYu5Ek
+      via_esportiva:
         nome: L1
         dificuldade: BR_6
         extensao: 18
-    - via_esportiva:
+    - uid: mkjvM9ynEDYaOQ
+      via_esportiva:
         nome: L2
         dificuldade: BR_3
         extensao: 15
-    - via_esportiva:
+    - uid: 24CcRFfK1olRuu
+      via_esportiva:
         nome: L3
         dificuldade: BR_7B
         extensao: 15
-    - via_esportiva:
+    - uid: LrD1gwvhjgRAqP
+      via_esportiva:
         nome: L4
         dificuldade: BR_2SUP
         extensao: 20
@@ -52,20 +56,24 @@ escaladas:
     comprimento_total: 65
     tipo_via_multiplas_enfiadas: MISTA
     enfiadas:
-    - via_esportiva:
+    - uid: AA99bpHNyC7RGL
+      via_esportiva:
         nome: L1
         dificuldade: BR_6
         extensao: 18
-    - via_esportiva:
+    - uid: oKhyhUGvBF0vwC
+      via_esportiva:
         nome: L2
         dificuldade: BR_3
         extensao: 15
-    - via_esportiva:
+    - uid: JqoyZ2Q6NPyr3W
+      via_esportiva:
         nome: L3
         dificuldade: BR_6
         extensao: 15
         descricao: mista
-    - via_esportiva:
+    - uid: rNbT4PEPEFmsbL
+      via_esportiva:
         nome: L4
         dificuldade: BR_2SUP
         extensao: 20

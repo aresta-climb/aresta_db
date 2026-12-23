@@ -151,13 +151,16 @@ escaladas:
     nome: MEU AMIGO CHARLIE BROWN
     dificuldade_maxima: BR_10A
     enfiadas:
-    - via_esportiva:
+    - uid: s1OxROD9g4P4Tc
+      via_esportiva:
         nome: P1
         dificuldade: BR_7C
-    - via_esportiva:
+    - uid: Tu0gBESQqNCbST
+      via_esportiva:
         nome: P2
         dificuldade: BR_9B
-    - via_esportiva:
+    - uid: k4674nBuPdMYy2
+      via_esportiva:
         nome: P3
         dificuldade: BR_10A
 - uid: kCLqk6HpbonTPt
@@ -165,13 +168,16 @@ escaladas:
     nome: PAI NOSSO
     dificuldade_maxima: BR_9B
     enfiadas:
-    - via_esportiva:
+    - uid: M8TVdnM4CZqm5c
+      via_esportiva:
         nome: P1
         dificuldade: BR_7C
-    - via_esportiva:
+    - uid: tiN9KwKGAAvgVM
+      via_esportiva:
         nome: P2
         dificuldade: BR_8C
-    - via_esportiva:
+    - uid: 03h21mNH647zJc
+      via_esportiva:
         nome: P3
         dificuldade: BR_9B
 - uid: fIUdmHpWRMjJuy
@@ -179,10 +185,12 @@ escaladas:
     nome: NEM TUDO É PERFEITO
     dificuldade_maxima: BR_9B
     enfiadas:
-    - via_esportiva:
+    - uid: uefRjopRPaIlXT
+      via_esportiva:
         nome: P1
         dificuldade: BR_8B
-    - via_esportiva:
+    - uid: pPVEwjzytmWvsa
+      via_esportiva:
         nome: P2
         dificuldade: BR_9B
 - uid: tPhRmjIMiCiMzm
@@ -190,10 +198,12 @@ escaladas:
     nome: DIAS DE LUTA DIAS DE GLÓRIA
     dificuldade_maxima: BR_10A
     enfiadas:
-    - via_esportiva:
+    - uid: qMWCcSsJwUJDyn
+      via_esportiva:
         nome: P1
         dificuldade: BR_9A
-    - via_esportiva:
+    - uid: usaI1HFkrPB88q
+      via_esportiva:
         nome: P2
         dificuldade: BR_10A
 - uid: 6BolXGNpTjwcr0
@@ -201,13 +211,16 @@ escaladas:
     nome: MADE IN BRAZIL
     dificuldade_maxima: BR_10B
     enfiadas:
-    - via_esportiva:
+    - uid: AxD8KjeJxO75Nf
+      via_esportiva:
         nome: P1
         dificuldade: BR_8A
-    - via_esportiva:
+    - uid: WiRcPBd5GBYToB
+      via_esportiva:
         nome: P2
         dificuldade: BR_9B
-    - via_esportiva:
+    - uid: jYSMLbIKSnzcyW
+      via_esportiva:
         nome: P3
         dificuldade: BR_10B
 - uid: EgwuJT9ibblC9i
@@ -215,13 +228,16 @@ escaladas:
     nome: SANTA KLAUSS
     dificuldade_maxima: BR_10C
     enfiadas:
-    - via_esportiva:
+    - uid: jO5UvazoEMwEJJ
+      via_esportiva:
         nome: P1
         dificuldade: BR_8C
-    - via_esportiva:
+    - uid: 3SaGZLO8ct0z4f
+      via_esportiva:
         nome: P2
         dificuldade: BR_9C
-    - via_esportiva:
+    - uid: SLmm5YmkBjEiff
+      via_esportiva:
         nome: P3
         dificuldade: BR_10C
 - uid: HKdDb12M23KTwi
@@ -241,19 +257,24 @@ escaladas:
     nome: TIRANOS DE PLANTÃO
     dificuldade_maxima: BR_9C
     enfiadas:
-    - via_esportiva:
+    - uid: SE2PrqRj7q6sLT
+      via_esportiva:
         nome: P1
         dificuldade: BR_7B
-    - via_esportiva:
+    - uid: kLqfFXMmIoDuKu
+      via_esportiva:
         nome: P2
         dificuldade: BR_8B
-    - via_esportiva:
+    - uid: wc47O5ex5esiFU
+      via_esportiva:
         nome: P3
         dificuldade: BR_9A
-    - via_esportiva:
+    - uid: MODJ8ZaYC8H5pN
+      via_esportiva:
         nome: P4
         dificuldade: BR_9B
-    - via_esportiva:
+    - uid: VKcRB0sgkYnkWs
+      via_esportiva:
         nome: P5
         dificuldade: BR_9C
 - uid: JlE3PwZzrMPvcV
@@ -261,10 +282,12 @@ escaladas:
     nome: SANTO GRAU
     dificuldade_maxima: PROJETO
     enfiadas:
-    - via_esportiva:
+    - uid: XP5UwREwD4vwlW
+      via_esportiva:
         nome: P1
         dificuldade: BR_9B
-    - via_esportiva:
+    - uid: G4xUB9DmqOvvvA
+      via_esportiva:
         nome: P2
         dificuldade: PROJETO
 - uid: lQvnKMNwGg6dFd
@@ -272,13 +295,16 @@ escaladas:
     nome: SANTA LINEA
     dificuldade_maxima: PROJETO
     enfiadas:
-    - via_esportiva:
+    - uid: GCg1O89wmFtXmg
+      via_esportiva:
         nome: P1
         dificuldade: BR_10A
-    - via_esportiva:
+    - uid: I19rOwNrbfek7H
+      via_esportiva:
         nome: P2
         dificuldade: BR_11A
-    - via_esportiva:
+    - uid: FL5ZTSMYFmDyT1
+      via_esportiva:
         nome: P3
         dificuldade: PROJETO
 - uid: IGmMi3yV7ad9c2
@@ -286,10 +312,12 @@ escaladas:
     nome: SÓ OS LOUCOS SABEM
     dificuldade_maxima: BR_9A
     enfiadas:
-    - via_esportiva:
+    - uid: uRKg6MFAneO1s3
+      via_esportiva:
         nome: P1
         dificuldade: BR_8A
-    - via_esportiva:
+    - uid: tS9CVRmEOBZM7e
+      via_esportiva:
         nome: P2
         dificuldade: BR_9A
 - uid: 2YqwWQY0jOtjCj
@@ -297,13 +325,16 @@ escaladas:
     nome: CHÁ NA CARTOLINA
     dificuldade_maxima: BR_9B
     enfiadas:
-    - via_esportiva:
+    - uid: yBOyDphpuMQrmi
+      via_esportiva:
         nome: P1
         dificuldade: BR_7B
-    - via_esportiva:
+    - uid: zwFTfgf8f6e8s7
+      via_esportiva:
         nome: P2
         dificuldade: BR_8B
-    - via_esportiva:
+    - uid: JQVzrUd5kxFD4i
+      via_esportiva:
         nome: P3
         dificuldade: BR_9B
 - uid: 9j3ZZ5BmAaVPSG
@@ -311,13 +342,16 @@ escaladas:
     nome: AVE MARIA
     dificuldade_maxima: BR_9C
     enfiadas:
-    - via_esportiva:
+    - uid: aD05rQKL6KpHc1
+      via_esportiva:
         nome: P1
         dificuldade: BR_7B
-    - via_esportiva:
+    - uid: e9RVRortJY2o4n
+      via_esportiva:
         nome: P2
         dificuldade: BR_8B
-    - via_esportiva:
+    - uid: Qyc3KRstQQacdq
+      via_esportiva:
         nome: P3
         dificuldade: BR_9C
 ---

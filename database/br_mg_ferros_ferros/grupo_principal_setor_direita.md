@@ -456,13 +456,15 @@ escaladas:
       assim como as proteções. Utiliza o último grampo da “Lobos do Caraça”, antes
       da fácil sequência final.
     enfiadas:
-    - via_esportiva:
+    - uid: MUCGfJygC29cqN
+      via_esportiva:
         nome: 1ª Enfiada (P1)
         dificuldade: BR_3
         extensao: 55
         quantidade_protecoes_intermediarias: 9
         quantidade_protecoes_parada: 2
-    - via_esportiva:
+    - uid: gsUTmvX2wBKLCu
+      via_esportiva:
         nome: 2ª Enfiada (P2)
         dificuldade: BR_2
         extensao: 45

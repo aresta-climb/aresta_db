@@ -15,6 +15,7 @@ creditos:
 - ACEC-MG
 - Rupestre da Lapa Aventuras
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:
@@ -7494,7 +7495,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 119
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 132
   total_setores: 10

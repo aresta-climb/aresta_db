@@ -13,6 +13,7 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9
 caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -4813,7 +4814,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 32
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 50
   total_setores: 4

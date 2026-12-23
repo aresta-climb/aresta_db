@@ -16,6 +16,7 @@ creditos:
 - Antonio Carlos Magalhães
 - Celso José Ferreira Gomes
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -4791,14 +4792,16 @@ setores_ou_grupos:
               descricao: Interessante via que inicia em um lance levemente atlético
                 e evolui para abaulados e aderência, sempre bem protegida.
               enfiadas:
-              - via_esportiva:
+              - uid: lXvdwv6PBTRUkL
+                via_esportiva:
                   nome: 1ª Enfiada (P1)
                   dificuldade: BR_4SUP
                   extensao: 35
                   quantidade_protecoes_intermediarias: 6
                   quantidade_protecoes_parada: 2
                   tipo_ancoragem: Parada dupla
-              - via_esportiva:
+              - uid: JIf2DbGxNLq30W
+                via_esportiva:
                   nome: 2ª Enfiada (P2)
                   dificuldade: BR_3SUP
                   extensao: 30
@@ -5786,13 +5789,15 @@ setores_ou_grupos:
                 a inclinação diminui, assim como as proteções. Utiliza o último grampo
                 da “Lobos do Caraça”, antes da fácil sequência final.
               enfiadas:
-              - via_esportiva:
+              - uid: MUCGfJygC29cqN
+                via_esportiva:
                   nome: 1ª Enfiada (P1)
                   dificuldade: BR_3
                   extensao: 55
                   quantidade_protecoes_intermediarias: 9
                   quantidade_protecoes_parada: 2
-              - via_esportiva:
+              - uid: gsUTmvX2wBKLCu
+                via_esportiva:
                   nome: 2ª Enfiada (P2)
                   dificuldade: BR_2
                   extensao: 45
@@ -7511,13 +7516,15 @@ setores_ou_grupos:
                 bem mais fácil, possui proteções mais espaçadas até atingir o topo
                 da parede.
               enfiadas:
-              - via_esportiva:
+              - uid: Kt5JQ2zNBk3rQn
+                via_esportiva:
                   nome: 1ª Enfiada (P1)
                   dificuldade: BR_6
                   extensao: 60
                   quantidade_protecoes_intermediarias: 8
                   quantidade_protecoes_parada: 2
-              - via_esportiva:
+              - uid: 02NErm73xGgC3t
+                via_esportiva:
                   nome: 2ª Enfiada (P2)
                   dificuldade: BR_3
                   extensao: 60
@@ -7548,13 +7555,15 @@ setores_ou_grupos:
               descricao: Via fácil e com grampeação próxima. O crux encontra-se no
                 meio da via.
               enfiadas:
-              - via_esportiva:
+              - uid: UibcXxdiVa3Kch
+                via_esportiva:
                   nome: 1ª Enfiada (P1)
                   dificuldade: BR_3SUP
                   extensao: 60
                   quantidade_protecoes_intermediarias: 4
                   quantidade_protecoes_parada: 2
-              - via_esportiva:
+              - uid: 5h9i24688uZbo9
+                via_esportiva:
                   nome: 2ª Enfiada (P2)
                   dificuldade: BR_3
                   extensao: 60
@@ -12374,7 +12383,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 298
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 160
   total_setores: 18
@@ -17054,14 +17063,16 @@ picos:
                 descricao: Interessante via que inicia em um lance levemente atlético
                   e evolui para abaulados e aderência, sempre bem protegida.
                 enfiadas:
-                - via_esportiva:
+                - uid: lXvdwv6PBTRUkL
+                  via_esportiva:
                     nome: 1ª Enfiada (P1)
                     dificuldade: BR_4SUP
                     extensao: 35
                     quantidade_protecoes_intermediarias: 6
                     quantidade_protecoes_parada: 2
                     tipo_ancoragem: Parada dupla
-                - via_esportiva:
+                - uid: JIf2DbGxNLq30W
+                  via_esportiva:
                     nome: 2ª Enfiada (P2)
                     dificuldade: BR_3SUP
                     extensao: 30
@@ -18049,13 +18060,15 @@ picos:
                   parada, a inclinação diminui, assim como as proteções. Utiliza o
                   último grampo da “Lobos do Caraça”, antes da fácil sequência final.
                 enfiadas:
-                - via_esportiva:
+                - uid: MUCGfJygC29cqN
+                  via_esportiva:
                     nome: 1ª Enfiada (P1)
                     dificuldade: BR_3
                     extensao: 55
                     quantidade_protecoes_intermediarias: 9
                     quantidade_protecoes_parada: 2
-                - via_esportiva:
+                - uid: gsUTmvX2wBKLCu
+                  via_esportiva:
                     nome: 2ª Enfiada (P2)
                     dificuldade: BR_2
                     extensao: 45
@@ -19776,13 +19789,15 @@ picos:
                   enfiada, bem mais fácil, possui proteções mais espaçadas até atingir
                   o topo da parede.
                 enfiadas:
-                - via_esportiva:
+                - uid: Kt5JQ2zNBk3rQn
+                  via_esportiva:
                     nome: 1ª Enfiada (P1)
                     dificuldade: BR_6
                     extensao: 60
                     quantidade_protecoes_intermediarias: 8
                     quantidade_protecoes_parada: 2
-                - via_esportiva:
+                - uid: 02NErm73xGgC3t
+                  via_esportiva:
                     nome: 2ª Enfiada (P2)
                     dificuldade: BR_3
                     extensao: 60
@@ -19813,13 +19828,15 @@ picos:
                 descricao: Via fácil e com grampeação próxima. O crux encontra-se
                   no meio da via.
                 enfiadas:
-                - via_esportiva:
+                - uid: UibcXxdiVa3Kch
+                  via_esportiva:
                     nome: 1ª Enfiada (P1)
                     dificuldade: BR_3SUP
                     extensao: 60
                     quantidade_protecoes_intermediarias: 4
                     quantidade_protecoes_parada: 2
-                - via_esportiva:
+                - uid: 5h9i24688uZbo9
+                  via_esportiva:
                     nome: 2ª Enfiada (P2)
                     dificuldade: BR_3
                     extensao: 60

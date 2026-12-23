@@ -18,6 +18,7 @@ from typing import Any
 import pytest
 
 from editor.core.serializacao_util import carregar_yaml
+from editor.core.traducoes_croqui import normalizar_tag_bcp47
 from scripts.gerenciar_uids_lib import validar_uid
 from scripts.preparar_submissao_lib import parse_md_com_frontmatter
 
@@ -99,6 +100,53 @@ def test_contrato_database_todas_entidades_possuem_uid_14c_base62():
                             erros.append(
                                 f"Página '{pagina.get('titulo')}' em '{pasta_croqui.name}/croqui.yaml' "
                                 f"(paginas.{secao_pag}.subpaginas): 'uid' deve ser o primeiro campo"
+                            )
+
+        # 1.2 Valida idioma_original (tag BCP 47 canônica; proíbe código legado 'pt'), patrocinadores e navegação (PEA-0023)
+        idioma_orig = str(croqui_data.get("idioma_original") or "").strip()
+        idioma_norm = normalizar_tag_bcp47(idioma_orig)
+        if not idioma_norm or idioma_orig != idioma_norm or idioma_orig == "pt":
+            erros.append(
+                f"Croqui '{pasta_croqui.name}/croqui.yaml' sem idioma_original BCP 47 válido: '{idioma_orig}'"
+            )
+
+        for idx_pat, pat in enumerate(croqui_data.get("patrocinadores") or []):
+            if isinstance(pat, dict):
+                pat_uid = pat.get("uid")
+                if not validar_uid(pat_uid):
+                    erros.append(
+                        f"Patrocinador #{idx_pat} em '{pasta_croqui.name}/croqui.yaml' sem UID 14c válido: '{pat_uid}'"
+                    )
+                elif list(pat.keys())[0] != "uid":
+                    erros.append(
+                        f"Patrocinador #{idx_pat} em '{pasta_croqui.name}/croqui.yaml': 'uid' deve ser o primeiro campo"
+                    )
+
+        mapa_nav_data = croqui_data.get("mapa_navegacao")
+        nav_auditado: dict[str, Any] | None = None
+        origem_nav = f"{pasta_croqui.name}/croqui.yaml"
+        if isinstance(mapa_nav_data, dict):
+            if isinstance(mapa_nav_data.get("conteudo"), dict):
+                nav_auditado = mapa_nav_data["conteudo"]
+            elif isinstance(mapa_nav_data.get("caminho"), str):
+                nav_arq = pasta_croqui / mapa_nav_data["caminho"].strip()
+                if nav_arq.is_file():
+                    origem_nav = f"{pasta_croqui.name}/{nav_arq.name}"
+                    lido_nav = carregar_yaml(nav_arq.read_text(encoding="utf-8"))
+                    if isinstance(lido_nav, dict):
+                        nav_auditado = lido_nav
+        if nav_auditado is not None:
+            for col_nav in ("estacionamentos", "trechos", "marcos"):
+                for idx_n, item_n in enumerate(nav_auditado.get(col_nav) or []):
+                    if isinstance(item_n, dict):
+                        n_uid = item_n.get("uid")
+                        if not validar_uid(n_uid):
+                            erros.append(
+                                f"{col_nav}[{idx_n}] em '{origem_nav}' sem UID 14c válido: '{n_uid}'"
+                            )
+                        elif list(item_n.keys())[0] != "uid":
+                            erros.append(
+                                f"{col_nav}[{idx_n}] em '{origem_nav}': 'uid' deve ser o primeiro campo"
                             )
 
         # 2. Valida UIDs em todos os arquivos Markdown do croqui

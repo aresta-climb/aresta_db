@@ -12,6 +12,7 @@ caminho_thumbnail: imagens/setor_pedra_branca_p0_i0.webp
 creditos:
 - ATM 2018
 publicar_croqui: true
+idioma_original: pt-BR
 mapas_gerais:
   caminho: mapas_gerais.md
 setores_ou_grupos:
@@ -28,4 +29,4 @@ revisado_bounding_circle: true
 status_desenho_extraivel: DESENHO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

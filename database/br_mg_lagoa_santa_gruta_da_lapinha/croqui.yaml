@@ -17,6 +17,7 @@ creditos:
 - ACEC-MG
 - Rupestre da Lapa Aventuras
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:
@@ -59,4 +60,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 9
+ultima_migracao: 10

@@ -4219,3 +4219,95 @@ def test_erros_validacao_croqui_tipados_vs_erros_internos(tmp_path: Path) -> Non
             tmp_path / "out_fnf.binarypb",
         )
     assert not isinstance(exc_fnf.value, ErroValidacaoCroqui)
+
+
+def test_auditar_uids_database_novas_entidades_enfiadas_e_spdx_i18n(tmp_path: Path) -> None:
+    """Valida auditoria de UIDs em patrocinadores, mapa_navegacao, enfiadas e SPDX ODbL-1.0 em i18n/*.yaml."""
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+    from scripts.preparar_submissao_lib import (
+        ErroValidacaoCroqui,
+        auditar_uids_database,
+        corrigir_database,
+    )
+
+    uid_c = gerar_uid()
+    uid_s = gerar_uid()
+    uid_e = gerar_uid()
+
+    # 1. Enfiada sem UID -> ErroValidacaoCroqui
+    with pytest.raises(ErroValidacaoCroqui, match="Enfiada"):
+        auditar_uids_database(
+            tmp_path,
+            {
+                "uid": uid_c,
+                "setores_ou_grupos": [
+                    {
+                        "setor": {
+                            "conteudo": {
+                                "uid": uid_s,
+                                "nome": "S1",
+                                "escaladas": [
+                                    {
+                                        "uid": uid_e,
+                                        "via_multiplas_enfiadas": {
+                                            "nome": "Parede",
+                                            "enfiadas": [{"via_esportiva": {"nome": "E1"}}],
+                                        },
+                                    }
+                                ],
+                            }
+                        }
+                    }
+                ],
+            },
+        )
+
+    # 2. Patrocinador sem UID -> ErroValidacaoCroqui
+    with pytest.raises(ErroValidacaoCroqui, match="Patrocinador"):
+        auditar_uids_database(tmp_path, {"uid": uid_c, "patrocinadores": [{"nome": "Loja"}]})
+
+    # 3. Mapa de navegação inline e externo (disco e cache_md) sem UID -> ErroValidacaoCroqui
+    with pytest.raises(ErroValidacaoCroqui, match="Estacionamento"):
+        auditar_uids_database(
+            tmp_path,
+            {"uid": uid_c, "mapa_navegacao": {"conteudo": {"estacionamentos": [{"nome": "Est"}]}}},
+        )
+
+    (tmp_path / "mapa_navegacao.yaml").write_text(
+        "trechos:\n  - nome: Trilha sem UID\n", encoding="utf-8"
+    )
+    with pytest.raises(ErroValidacaoCroqui, match="TrechoNavegacao"):
+        auditar_uids_database(
+            tmp_path,
+            {"uid": uid_c, "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"}},
+        )
+
+    cache_nav: dict[str, tuple[dict[str, object] | None, str]] = {
+        "mapa_navegacao.yaml": ({"marcos": [{"titulo": "Marco sem UID"}]}, "")
+    }
+    with pytest.raises(ErroValidacaoCroqui, match="MarcoNavegacao"):
+        auditar_uids_database(
+            tmp_path,
+            {"uid": uid_c, "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"}},
+            cache_md=cache_nav,
+        )
+
+    # 4. corrigir_database injeta cabeçalho SPDX ODbL-1.0 em i18n/*.yaml que estiver sem cabeçalho
+    c_dir = tmp_path / "croqui_spdx_i18n"
+    (c_dir / "i18n").mkdir(parents=True)
+    (c_dir / "croqui.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        f"uid: {uid_c}\n"
+        "id: croqui_spdx_i18n\n"
+        "nome: Croqui SPDX\n"
+        "idioma_original: pt\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    arq_i18n = c_dir / "i18n" / "en.yaml"
+    arq_i18n.write_text("idioma: en\nentidades: {}\n", encoding="utf-8")
+
+    assert corrigir_database(c_dir) is True
+    assert "SPDX-License-Identifier: ODbL-1.0" in arq_i18n.read_text(encoding="utf-8")

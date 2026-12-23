@@ -9,6 +9,7 @@ localizacao:
 url_google_maps: https://www.google.com/maps/d/u/0/edit?mid=1S2eJ09mMtWbyWYJ3ng4zF6-eVkWxbyE&usp=sharing
 caminho_thumbnail: imagens/capa_p0_i0.webp
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -399,11 +400,13 @@ mapas_gerais:
 mapa_navegacao:
   conteudo:
     estacionamentos:
-    - nome: Estacionamento Principal
+    - uid: BXdTIBemKUrkQj
+      nome: Estacionamento Principal
       localizacao:
         latitude: -203677334
         longitude: -435075136
-    - nome: Estacionamento 2
+    - uid: daRBzjk89KZzts
+      nome: Estacionamento 2
       localizacao:
         latitude: -203732472
         longitude: -435016976
@@ -13448,7 +13451,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 33
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 302
   total_setores: 43
@@ -27113,11 +27116,13 @@ picos:
   mapa_navegacao:
     conteudo:
       estacionamentos:
-      - nome: Estacionamento Principal
+      - uid: BXdTIBemKUrkQj
+        nome: Estacionamento Principal
         localizacao:
           latitude: -203677334
           longitude: -435075136
-      - nome: Estacionamento 2
+      - uid: daRBzjk89KZzts
+        nome: Estacionamento 2
         localizacao:
           latitude: -203732472
           longitude: -435016976

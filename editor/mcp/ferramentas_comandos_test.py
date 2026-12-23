@@ -758,14 +758,22 @@ def test_migrar_imagens_markdown_e_mapas_sem_expor_macro(qapp, tmp_path: Path):
         == "![Foto existente](imagens/foto_md.webp)"
     )
 
-    # Adicionar entidade sem campo uid (Patrocinador)
+    # Adicionar entidade com campo uid recém-promovido (Patrocinador, PEA-0023) gera uid automaticamente
     res_patr = _chamar(
         servidor,
         "aresta_adicionar_repeated",
         {"alvo": "uid_croqui_raiz", "campo": "patrocinadores", "valor": {"nome": "Patrocinador 2"}},
     )
-    assert res_patr["uid"] == ""
+    assert len(res_patr["uid"]) == 14
     assert len(raiz.patrocinadores) == 1
+
+    # Adicionar item sem campo uid (creditos na raiz do croqui) retorna uid vazio
+    res_cred = _chamar(
+        servidor,
+        "aresta_adicionar_repeated",
+        {"alvo": "uid_croqui_raiz", "campo": "creditos", "valor": "Colaborador Teste"},
+    )
+    assert res_cred["uid"] == ""
 
     _chamar(
         servidor,

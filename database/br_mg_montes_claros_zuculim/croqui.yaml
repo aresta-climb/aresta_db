@@ -6,6 +6,7 @@ nome: Fazenda Zuculin
 cidade: Montes Claros
 estado: MG
 caminho_thumbnail: imagens/capa_p0.webp
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -25,4 +26,4 @@ setores_ou_grupos:
 - setor:
     caminho: setor_4_da_caverna.md
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 9
+ultima_migracao: 10

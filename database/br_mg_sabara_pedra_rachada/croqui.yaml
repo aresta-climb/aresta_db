@@ -15,6 +15,7 @@ caminho_thumbnail: imagens/capa_capa.webp
 creditos:
 - Luca Portilho
 - Nathalia Daneliczin
+idioma_original: pt-BR
 paginas:
   regras:
     subpaginas:
@@ -117,4 +118,4 @@ setores_ou_grupos:
     caminho: grupo_cume.md
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

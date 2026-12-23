@@ -3,68 +3,50 @@ croquis:
 - id: br_go_caldas_novas_atlantida
   croqui_uid: nLi2reFD2tK41e
   nome: Atlântida
-  resumo: Pico de escalada esportiva e tradicional localizado em propriedade privada
-    em Caldas Novas (GO), às margens da Represa de Corumbá. Conta com 50 vias distribuídas
-    nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a
-    e projetos.
   cidade: Caldas Novas
   estado: GO
-  descricao: Pico de escalada esportiva e tradicional localizado em propriedade privada
-    em Caldas Novas (GO), às margens da Represa de Corumbá. Conta com 50 vias distribuídas
-    nos setores Maré Alta, Tsunami, Maré Baixa e Ilhas, com graduações do 4° ao 9a
-    e projetos.
   caminho_relativo: br_go_caldas_novas_atlantida/compilado.binarypb
-  checksum_sha256_croqui: c99e8e5e5759fb1459e1e974df4d6f42f0142bf3b47c84009df61bc0eafcef00
+  checksum_sha256_croqui: 5a9d06c1e9f34b94335241e0460b7da9d38a3931a1606f0944c43834a54d7dac
   checksum_sha256_thumbnail: 5c4ad23319bddb62ee0eabfd110cbf5ea4bf039c5bb836dd8d5d32a544f77fb5
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 50
     total_setores: 4
     total_grupos: 0
     nota_qualidade: 7525
     total_esportivas: 47
-    tamanho_download_bytes: 10711258
+    tamanho_download_bytes: 10711266
   localizacao:
     latitude: -177097617
     longitude: -484926283
 - id: br_mg_araxa_bocaina_boulders
   croqui_uid: oyCb72FtUENKNi
   nome: Guia de Boulders - Bocaina Park
-  resumo: O Bocaina Park é um parque particular de esportes, lazer e bem estar localizado
-    a 30 km do de Araxá aos pés da serra da Bocaina.
   cidade: Araxá
   estado: MG
-  descricao: O Bocaina Park é um parque particular de esportes, lazer e bem estar
-    localizado a 30 km do de Araxá aos pés da serra da Bocaina.
   caminho_relativo: br_mg_araxa_bocaina_boulders/compilado.binarypb
-  checksum_sha256_croqui: f286de19f0c2a8a632af0e94ea27e4c5f4dec3346d18dd7846aecc2879f6f48f
+  checksum_sha256_croqui: 594b8e6d75d981221c9747a48a08673a95dceb47469460505c88581646cb27e2
   checksum_sha256_thumbnail: 470aeac79c6fb93c1f0521b4bb5893477c221bf3a09f9b1a0131abf9f324e461
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 101
     total_setores: 12
     total_grupos: 0
     nota_qualidade: 8330
     total_boulders: 101
-    tamanho_download_bytes: 6224579
+    tamanho_download_bytes: 6224587
   localizacao:
     latitude: -197151450
     longitude: -467975110
 - id: br_mg_araxa_bocaina_esportivas
   croqui_uid: Ygo9aN5g9LtcLo
   nome: Bocaina Park (Esportivas)
-  resumo: "O Bocaina Park, localizado em Araxá - MG, é um dos principais polos de
-    escalada esportiva da região. \nEste croqui cobre as 220 vias do parque, distribuídas
-    em diversos setores com graduações que vão do 4º ao 10º grau."
   cidade: Araxá
   estado: MG
-  descricao: "O Bocaina Park, localizado em Araxá - MG, é um dos principais polos
-    de escalada esportiva da região. \nEste croqui cobre as 220 vias do parque, distribuídas
-    em diversos setores com graduações que vão do 4º ao 10º grau."
   caminho_relativo: br_mg_araxa_bocaina_esportivas/compilado.binarypb
-  checksum_sha256_croqui: 709ee7c8fa04200c08f85d6ba8dd456f2625c5905c66024379944bd9345b634e
+  checksum_sha256_croqui: 3bbd825d0c6eb87cb35cf06f4d7d333e4a0dad907788d5b6f2e012c991cd8872
   checksum_sha256_thumbnail: f07945364407d969d520d40ad78d646d07e0dba72a51f85285903b356efdd8ef
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 240
     total_setores: 15
@@ -72,146 +54,114 @@ croquis:
     nota_qualidade: 8336
     total_esportivas: 235
     total_highlines: 5
-    tamanho_download_bytes: 22921534
+    tamanho_download_bytes: 22921542
   localizacao:
     latitude: -197151110
     longitude: -467977210
 - id: br_mg_arcos_bombonera
   croqui_uid: Cj7ql1orkaqEyg
   nome: Arcos - Bombonera
-  resumo: Afloramento de calcário situado em Pains, no estado de Minas Gerais, com
-    diversos setores de escalada esportiva.
   cidade: Arcos
   estado: MG
-  descricao: Afloramento de calcário situado em Pains, no estado de Minas Gerais,
-    com diversos setores de escalada esportiva.
   caminho_relativo: br_mg_arcos_bombonera/compilado.binarypb
-  checksum_sha256_croqui: 3bf1e7c5f7cbb49e9342b1b61430c68b8e68b2c02e3eb5ee8fa7fbba2fc1b114
+  checksum_sha256_croqui: bcb79da5c0f07c7680e5bdf9c5cdc8cf074da315a20cde80d4a2b1af9ecd41e7
   checksum_sha256_thumbnail: a7d62c5c5f8654d611b3560f86f35ccf7443d9f70ea0cff8add685cd3bc914e2
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 29
     total_setores: 3
     total_grupos: 0
     nota_qualidade: 8266
     total_esportivas: 29
-    tamanho_download_bytes: 4349619
+    tamanho_download_bytes: 4349627
   localizacao:
     latitude: -203962230
     longitude: -456497250
 - id: br_mg_arcos_corumba
   croqui_uid: y9hp5TkJhwOAL7
   nome: Arcos - Corumbá
-  resumo: Afloramento de calcário situado entre Arcos e Pains em Minas Gerais, com
-    diversos setores de escalada esportiva.
   cidade: Arcos
   estado: MG
-  descricao: Afloramento de calcário situado entre Arcos e Pains em Minas Gerais,
-    com diversos setores de escalada esportiva.
   caminho_relativo: br_mg_arcos_corumba/compilado.binarypb
-  checksum_sha256_croqui: 68206cdc912dee7874f3d3541fd7b4730f23d9428da5bc1fd7908516327fc497
+  checksum_sha256_croqui: ee863fb76490b62b77076716e02c1ca99a9e4554851bbda5d6ff0e1d6f7181b9
   checksum_sha256_thumbnail: 9e23a1e5fba3d47bd4b7840fc10b22664b461c5feb72d56bd966277f1a8a53ea
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 53
     total_setores: 4
     total_grupos: 0
     nota_qualidade: 8429
     total_esportivas: 51
-    tamanho_download_bytes: 3117702
+    tamanho_download_bytes: 3117710
   localizacao:
     latitude: -203283130
     longitude: -456115750
 - id: br_mg_arcos_novo_mundo
   croqui_uid: lK5vPq7hG9LKIk
   nome: Afloramento Novo Mundo
-  resumo: Um belo afloramento de calcário localizado entre Arcos e Pains, com vias
-    que variam do 5º ao 9º grau.
   cidade: Arcos
   estado: MG
-  descricao: Um belo afloramento de calcário localizado entre Arcos e Pains, com vias
-    que variam do 5º ao 9º grau.
   caminho_relativo: br_mg_arcos_novo_mundo/compilado.binarypb
-  checksum_sha256_croqui: c9b97d7c7bd7d1001926fdef3450e30dc8a01a1de312b4dabe3879a7ae0ec6cf
+  checksum_sha256_croqui: 680644bfa007f61d5ac50ebacf0410840d8b733ac182fd7fff6c8a0c50424444
   checksum_sha256_thumbnail: 0f598698530f9bbda980757e782ca7c2e0daff379ab69a7740fa765830111fc9
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 29
     total_setores: 4
     total_grupos: 0
     nota_qualidade: 8111
     total_esportivas: 27
-    tamanho_download_bytes: 924958
+    tamanho_download_bytes: 924966
   localizacao:
     latitude: -203449420
     longitude: -455770310
 - id: br_mg_arcos_rastro
   croqui_uid: N5QCgyleMFU1Mb
   nome: Afloramento Rastro
-  resumo: Croqui do Afloramento Rastro em Arcos, Minas Gerais.
   cidade: Arcos
   estado: MG
-  descricao: Croqui do Afloramento Rastro em Arcos, Minas Gerais.
   caminho_relativo: br_mg_arcos_rastro/compilado.binarypb
-  checksum_sha256_croqui: 49601ce528737d0413dac6a72d7e125f2b72b7f8a8c554cf526b0cc2e2985334
+  checksum_sha256_croqui: 241137abc56d563f45ae8cb11f4bfb513da1e45797485ebc783e95b5cc0ea668
   checksum_sha256_thumbnail: cd2a88b34c86579c7cf631e5773abb272835706f5b45e49bb0f1e362bca7ce39
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 247
     total_setores: 17
     total_grupos: 0
     nota_qualidade: 7844
     total_esportivas: 242
-    tamanho_download_bytes: 2223269
+    tamanho_download_bytes: 2223277
   localizacao:
     latitude: -202953470
     longitude: -456009710
 - id: br_mg_betim_pedreira_dr_gravata
   croqui_uid: IueFHQqpIFT4cY
   nome: Pedreira Dr. Gravatá - "VALE DOS OSSOS"
-  resumo: A **Pedreira Dr. Gravatá**, em Betim/MG, reúne **mais de 50 vias de escalada
-    esportiva**, linhas de rapel e setores em desenvolvimento. O pico é conduzido
-    por **Marcio Macena e Samuel Lucas**. Este registro organiza acesso, setores,
-    vias, autoria e história de uma paisagem ligada às antigas pedreiras, à ferrovia
-    e à Usina Hidrelétrica Dr. Gravatá, inaugurada em 1914. Um croqui para escalar
-    hoje e preservar conhecimento para quem vier depois.
   cidade: Betim
   estado: MG
-  descricao: A **Pedreira Dr. Gravatá**, em Betim/MG, reúne **mais de 50 vias de escalada
-    esportiva**, linhas de rapel e setores em desenvolvimento. O pico é conduzido
-    por **Marcio Macena e Samuel Lucas**. Este registro organiza acesso, setores,
-    vias, autoria e história de uma paisagem ligada às antigas pedreiras, à ferrovia
-    e à Usina Hidrelétrica Dr. Gravatá, inaugurada em 1914. Um croqui para escalar
-    hoje e preservar conhecimento para quem vier depois.
   caminho_relativo: br_mg_betim_pedreira_dr_gravata/compilado.binarypb
-  checksum_sha256_croqui: f6799a0b7ac489ec68b44c1c6d6c960ad62091a2f3a8e7a8fc486130c0e95557
+  checksum_sha256_croqui: 5194febf4c79791211a01b0516f423a2c82eb3eb80f5c2e09a80e7940146ed2d
   checksum_sha256_thumbnail: 4e80464b26764e6d96408614ce015d40358956c95eedf4fa73e906bfcb258ebe
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 31
     total_setores: 3
     total_grupos: 1
     nota_qualidade: 5984
     total_esportivas: 31
-    tamanho_download_bytes: 3907081
+    tamanho_download_bytes: 3907121
   localizacao:
     latitude: -199732747
     longitude: -442163477
 - id: br_mg_caete_monte_alvao
   croqui_uid: hyRUkm1gfZRwSw
   nome: Monte Alvão - Caeté
-  resumo: O Alto Monte Alvão, localizado em Caeté, MG, é uma das áreas de escalada
-    mais tradicionais e belas da região, oferecendo vias de diversos estilos e dificuldades
-    em quartzito de alta qualidade.
   cidade: Caeté
   estado: Minas Gerais
-  descricao: O Alto Monte Alvão, localizado em Caeté, MG, é uma das áreas de escalada
-    mais tradicionais e belas da região, oferecendo vias de diversos estilos e dificuldades
-    em quartzito de alta qualidade.
   caminho_relativo: br_mg_caete_monte_alvao/compilado.binarypb
-  checksum_sha256_croqui: df83944263e43f098d2b2c88e40d7ff461889a55d5e235b64961117733c50c60
+  checksum_sha256_croqui: 7f81afbbd72fa55269f799bb57674c573876ccc973e1c21ca86bc6d1ac9244d3
   checksum_sha256_thumbnail: 03f79ad397717faec98f8288a15d55635b103c61f9b2be5cf92a56b1d804df95
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 55
     total_setores: 9
@@ -219,117 +169,95 @@ croquis:
     nota_qualidade: 5878
     total_esportivas: 44
     total_multiplas_enfiadas: 7
-    tamanho_download_bytes: 412764
+    tamanho_download_bytes: 413392
   localizacao:
     latitude: -199102878
     longitude: -435758238
 - id: br_mg_caete_pedra_branca
   croqui_uid: Snfxx6EhH9zy7o
   nome: Pedra Branca
-  resumo: ''
   cidade: Caeté
   estado: MG
-  descricao: ''
   caminho_relativo: br_mg_caete_pedra_branca/compilado.binarypb
-  checksum_sha256_croqui: 80dc285ace2e4f2cbae525023ea88643bc250aabcb124b3724898b87489faa51
+  checksum_sha256_croqui: a3252683dd22d595813c70fea611a5471da34c61e2bb809c980a2daeab25d178
   checksum_sha256_thumbnail: 5595e0ed31526cb50b44acf14574b4c203e4435e10dbd102f3006ab744f71145
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 40
     total_setores: 2
     total_grupos: 0
     nota_qualidade: 6430
     total_esportivas: 40
-    tamanho_download_bytes: 262378
+    tamanho_download_bytes: 262386
   localizacao:
     latitude: -198897720
     longitude: -436539390
 - id: br_mg_caete_pedra_filha
   croqui_uid: J7aXhhOuKqgLtF
   nome: Pedra Filha (Pedrinha)
-  resumo: Croqui da Pedra Filha, localizada em Caeté, MG. Oferece vias esportivas
-    técnicas em dois setores principais.
   cidade: Caeté
   estado: MG
-  descricao: Croqui da Pedra Filha, localizada em Caeté, MG. Oferece vias esportivas
-    técnicas em dois setores principais.
   caminho_relativo: br_mg_caete_pedra_filha/compilado.binarypb
-  checksum_sha256_croqui: f23ef224b02a1c5551ee8098f55ab25117b3e852f03c527e1bd6b154f42a5d20
+  checksum_sha256_croqui: 0314401ddb0736055ebdfb93f66907e65489876bda80a50389ba31f84bf0839e
   checksum_sha256_thumbnail: 86ebad5aaf4e224f8ae16f15622cd24e33922939de8c4909b5ab598c8444a8f2
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 22
     total_setores: 2
     total_grupos: 0
     nota_qualidade: 5610
     total_esportivas: 22
-    tamanho_download_bytes: 112871
+    tamanho_download_bytes: 112879
   localizacao:
     latitude: -198960870
     longitude: -436547850
 - id: br_mg_conceicao_do_mato_dentro_festboulder
   croqui_uid: 0tnE9prPHVg380
   nome: Fest Boulder
-  resumo: Croqui do evento Fest Boulder 2023 em Conceição do Mato Dentro, Minas Gerais.
-    Localizado na Serra do Espinhaço, reconhecido como um dos melhores lugares para
-    a prática de boulder no Brasil.
   cidade: Conceição do Mato Dentro
   estado: MG
-  descricao: Croqui do evento Fest Boulder 2023 em Conceição do Mato Dentro, Minas
-    Gerais. Localizado na Serra do Espinhaço, reconhecido como um dos melhores lugares
-    para a prática de boulder no Brasil.
   caminho_relativo: br_mg_conceicao_do_mato_dentro_festboulder/compilado.binarypb
-  checksum_sha256_croqui: cea173a86c35613dd6a8cdf9626b4a79268fba7c8a6cbee61ba6fbdc6187813a
+  checksum_sha256_croqui: 0364b21843799da41fedbdd6ef3131c35ee22207bc40358c861edaeb9e6e452e
   checksum_sha256_thumbnail: 2286cc0d32c56c598adff448e1a883d58691a861959b5c59e1ad39c0434e4c19
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 221
     total_setores: 32
     total_grupos: 4
     nota_qualidade: 8230
     total_boulders: 221
-    tamanho_download_bytes: 8109916
+    tamanho_download_bytes: 8109924
   localizacao:
     latitude: -190464720
     longitude: -434401570
 - id: br_mg_diamantina_diamaboulder
   croqui_uid: rULBV89pXI7Ibg
   nome: Diamaboulder (Cerrado Groove)
-  resumo: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG, com
-    blocos de quartzito de alta qualidade.
   cidade: Diamantina
   estado: MG
-  descricao: O Cerrado Groove é um setor de boulder localizado em Diamantina, MG,
-    com blocos de quartzito de alta qualidade.
   caminho_relativo: br_mg_diamantina_diamaboulder/compilado.binarypb
-  checksum_sha256_croqui: db7584d393743201f7400d48107092877f8229054d7ac9b63a017d7b2257ec0a
+  checksum_sha256_croqui: 76e0d50821cae8ae9e7c7ea5f135e7cbdadb854e292ccdee6d803734bff90c25
   checksum_sha256_thumbnail: e4949482a525177c4c86644c29d5d3d840c617994b759fe639817c383053bddb
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 89
     total_setores: 22
     total_grupos: 4
     nota_qualidade: 7786
     total_boulders: 89
-    tamanho_download_bytes: 15960833
+    tamanho_download_bytes: 15960841
   localizacao:
     latitude: -182821730
     longitude: -435199450
 - id: br_mg_ferros_ferros
   croqui_uid: Qk5OzgPaESC9GX
   nome: Ferros
-  resumo: Guia de escaladas de Ferros, Minas Gerais. Reúne setores e paredes de escalada
-    tradicional, esportiva e de aderência como a Parede Principal, Parede das Aderências,
-    Pedra do Neri e outras.
   cidade: Ferros
   estado: MG
-  descricao: Guia de escaladas de Ferros, Minas Gerais. Reúne setores e paredes de
-    escalada tradicional, esportiva e de aderência como a Parede Principal, Parede
-    das Aderências, Pedra do Neri e outras.
   caminho_relativo: br_mg_ferros_ferros/compilado.binarypb
-  checksum_sha256_croqui: b63fd7031415537b96e6b9ff31a8dd4f9070b24097ef7bffba35f606404f9462
+  checksum_sha256_croqui: dc073f6b266a824f895844c3e6eb14fe6318e95c5fe738943c07cb3633acefec
   checksum_sha256_thumbnail: 84902a86389e5ffd380d2584588e2ddcb820bb3b96b90fb6d8cc7ae3feabbb48
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 160
     total_setores: 18
@@ -337,23 +265,19 @@ croquis:
     nota_qualidade: 8146
     total_esportivas: 71
     total_multiplas_enfiadas: 72
-    tamanho_download_bytes: 15058258
+    tamanho_download_bytes: 15058522
   localizacao:
     latitude: -192905010
     longitude: -429844990
 - id: br_mg_igarape_pedra_grande
   croqui_uid: nxZd44LfKUlR1H
   nome: Igarameca - Complexo Pedra Grande
-  resumo: Este croqui documenta e divulga a prática da escalada no Complexo da Pedra
-    Grande em Igarapé/MG, reunindo informações sobre diversos setores e vias.
   cidade: Igarapé
   estado: MG
-  descricao: Este croqui documenta e divulga a prática da escalada no Complexo da
-    Pedra Grande em Igarapé/MG, reunindo informações sobre diversos setores e vias.
   caminho_relativo: br_mg_igarape_pedra_grande/compilado.binarypb
-  checksum_sha256_croqui: 8347d0bdf4ed921ce61737940c5d69669540978240f3fe16f95baf3779b99933
+  checksum_sha256_croqui: 7dbfdc324ed89bd1b6b2c394e3d32e2a5c4166a6055a440702de94ead41d916a
   checksum_sha256_thumbnail: d490580138c1b7f24c772f2d6672e895406739da51bd1880ecabb49cd28b7409
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 241
     total_setores: 21
@@ -362,177 +286,152 @@ croquis:
     total_esportivas: 95
     total_boulders: 104
     total_multiplas_enfiadas: 1
-    tamanho_download_bytes: 53418550
+    tamanho_download_bytes: 53420622
   localizacao:
     latitude: -201176660
     longitude: -443593480
 - id: br_mg_januaria_salao_encantado
   croqui_uid: j1xEFSrZQm7IFN
   nome: Salão Encantado
-  resumo: Croqui do Salão Encantado em Januária, MG.
   cidade: Januária
   estado: MG
-  descricao: Croqui do Salão Encantado em Januária, MG.
   caminho_relativo: br_mg_januaria_salao_encantado/compilado.binarypb
-  checksum_sha256_croqui: 157f9aa0d4ec4f5d706d0a623ab729eeb23a28839b5c3f1155df60b11a8b38a7
+  checksum_sha256_croqui: 696b209284331cbd832039814b6e7ad58c2e241025bd73ed7ec855459ea46e49
   checksum_sha256_thumbnail: 7d240fdac4920b32a566c3b13e7e95a4b953405d284d9e9b43930e2f0fa1a71c
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 45
     total_setores: 7
     total_grupos: 0
     nota_qualidade: 8277
     total_esportivas: 45
-    tamanho_download_bytes: 2741765
+    tamanho_download_bytes: 2741773
   localizacao:
     latitude: -154711340
     longitude: -444448810
 - id: br_mg_lagoa_santa_gruta_da_lapinha
   croqui_uid: 9jDSsMY9R5bPSY
   nome: Gruta da Lapinha
-  resumo: Guia de escalada da Gruta da Lapinha em Lagoa Santa, MG.
   cidade: Lagoa Santa
   estado: MG
-  descricao: Guia de escalada da Gruta da Lapinha em Lagoa Santa, MG.
   caminho_relativo: br_mg_lagoa_santa_gruta_da_lapinha/compilado.binarypb
-  checksum_sha256_croqui: 3b8800b8323c12e9ddbd6d499c36afa26d1cad0a4cd62f7bedeaf9730dc84cb6
+  checksum_sha256_croqui: 3c74a8946572f57ce2ce62cbc91a1a2280b7120cba563bb2c8ffa03861b728a9
   checksum_sha256_thumbnail: 76c57c2b9159772355858ad8f40ba79a8584dfdda215379031adc9afff1f1416
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 132
     total_setores: 10
     total_grupos: 0
     nota_qualidade: 8306
     total_esportivas: 108
-    tamanho_download_bytes: 598203
+    tamanho_download_bytes: 598211
   localizacao:
     latitude: -195622616
     longitude: -439595684
 - id: br_mg_lagoa_santa_sitio_do_rod
   croqui_uid: GrHAA4JNn9WUhF
   nome: Sítio do Rod
-  resumo: O Sítio do Rod é um importante campo escola de escalada localizado em Lagoa
-    Santa, MG.  Com cerca de 70 vias, oferece opções para iniciantes e veteranos,
-    com acesso fácil e rápido.
   cidade: Lagoa Santa
   estado: MG
-  descricao: O Sítio do Rod é um importante campo escola de escalada localizado em
-    Lagoa Santa, MG.  Com cerca de 70 vias, oferece opções para iniciantes e veteranos,
-    com acesso fácil e rápido.
   caminho_relativo: br_mg_lagoa_santa_sitio_do_rod/compilado.binarypb
-  checksum_sha256_croqui: e9c713e17d904e406214ae1b3c0c4761419ac5ac37d6f6b3eee90d695eaab02e
+  checksum_sha256_croqui: 12fe3a7ef9ec4e2146c8025a4f45f2a8566a2c354db5e212144be3018a4ff91e
   checksum_sha256_thumbnail: 65ab5d85f5fb6a078f77306984a141ff013581a8494997c5f77f783c997d4451
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 85
     total_setores: 3
     total_grupos: 0
     nota_qualidade: 7924
     total_esportivas: 74
-    tamanho_download_bytes: 3827520
+    tamanho_download_bytes: 3827528
   localizacao:
     latitude: -195686709
     longitude: -439561783
 - id: br_mg_ouro_preto_andorinhas
   croqui_uid: CiVmE57KaMXmNl
   nome: Parque Natural Municipal das Andorinhas
-  resumo: ''
   cidade: Ouro Preto
   estado: MG
-  descricao: ''
   caminho_relativo: br_mg_ouro_preto_andorinhas/compilado.binarypb
-  checksum_sha256_croqui: cc111207b76e4dbd583ae9f60c18c9ba8fd3196985570f753452e6b731a92d2d
+  checksum_sha256_croqui: c6429a0cd37ed43ab6f5b4bc4f33bc6dd282fd9711fbb21242b8644767810443
   checksum_sha256_thumbnail: f6fd316f2dd6ae610fac6ee9137a0b4c2ab388860175d167b03b7bae36efbac0
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 44
     total_setores: 4
     total_grupos: 0
     nota_qualidade: 6515
     total_esportivas: 36
-    tamanho_download_bytes: 2915391
+    tamanho_download_bytes: 2915399
   localizacao:
     latitude: -203703540
     longitude: -434619586
 - id: br_mg_ouro_preto_ouroboulder
   croqui_uid: 6d55ble314H5Q1
   nome: Ouroboulder
-  resumo: ''
   cidade: Ouro Preto
   estado: MG
-  descricao: ''
   caminho_relativo: br_mg_ouro_preto_ouroboulder/compilado.binarypb
-  checksum_sha256_croqui: 244d1fd0cb2b6760e79dadef48a61fca79be1e5b81ba0f79afd704014ac2984f
+  checksum_sha256_croqui: b0dccd9fdd5fbb53700abb504980af91e467756baa716c2a7da7b2023d692a0f
   checksum_sha256_thumbnail: 5b0b8c71c7b5ef828d33cb18ce7d7e0f04668f27b9cee4458c05e2ee772ac4c9
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 302
     total_setores: 43
     total_grupos: 3
     nota_qualidade: 8257
     total_boulders: 302
-    tamanho_download_bytes: 78441752
+    tamanho_download_bytes: 78441824
   localizacao:
     latitude: -203677334
     longitude: -435075136
 - id: br_mg_ouro_preto_ouroboulder_sunset
   croqui_uid: 37b8pZznCQRql0
   nome: OuroBoulder Sunset
-  resumo: ''
   cidade: Ouro Preto
   estado: MG
-  descricao: ''
   caminho_relativo: br_mg_ouro_preto_ouroboulder_sunset/compilado.binarypb
-  checksum_sha256_croqui: 961932e06a364d5d7131c3b2688a08963191a97260ed73eca1d6ddb768293e91
+  checksum_sha256_croqui: 2006e97f8cd74e8624f3b7c47705c098b9a23760e13f87885b4c331728b1536f
   checksum_sha256_thumbnail: 6e6baa3651753e1c62ba612181a8b62509dbe7ea04e07fe12b33b560f0d45c96
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 36
     total_setores: 8
     total_grupos: 1
     nota_qualidade: 7755
     total_boulders: 36
-    tamanho_download_bytes: 2753630
+    tamanho_download_bytes: 2753638
   localizacao:
     latitude: -203600960
     longitude: -435035650
 - id: br_mg_paraisopolis_pedra_da_divisa
   croqui_uid: qsh4FUA8apmN3B
   nome: Pedra da Divisa - Face MG
-  resumo: |-
-    Guia de escalada da face mineira da Pedra da Divisa, em Paraisópolis, MG.
-    Contém vias esportivas e móveis em diversos setores como Cangaço, Ditados, Cervejas, Questão de Tempo e Hospício.
   cidade: Paraisópolis
   estado: MG
-  descricao: |-
-    Guia de escalada da face mineira da Pedra da Divisa, em Paraisópolis, MG.
-    Contém vias esportivas e móveis em diversos setores como Cangaço, Ditados, Cervejas, Questão de Tempo e Hospício.
   caminho_relativo: br_mg_paraisopolis_pedra_da_divisa/compilado.binarypb
-  checksum_sha256_croqui: 8d0c4d2e056363081f1c43d76f9efbca36c63bac1a094dd2056da92c446e4520
+  checksum_sha256_croqui: a5076850560cc44342600ec3a5f1066c5c8d5cf888c8734535acfc56470fc8bf
   checksum_sha256_thumbnail: be6561976a3ef2c0f957fc3c72cdb7f0572b912d2d1e74ed1aa23fa1a8d0ebbd
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 43
     total_setores: 5
     total_grupos: 0
     nota_qualidade: 7329
     total_esportivas: 29
-    tamanho_download_bytes: 3598767
+    tamanho_download_bytes: 3598775
   localizacao:
     latitude: -226888190
     longitude: -457863610
 - id: br_mg_pedro_leopoldo_gruta_do_bau
   croqui_uid: Zazz5il9mKvyUZ
   nome: Gruta do Baú
-  resumo: Pico de escalada em calcário clássico da região, com vias esportivas e móveis.
   cidade: Pedro Leopoldo
   estado: Minas Gerais
-  descricao: Pico de escalada em calcário clássico da região, com vias esportivas
-    e móveis.
   caminho_relativo: br_mg_pedro_leopoldo_gruta_do_bau/compilado.binarypb
-  checksum_sha256_croqui: ccf5a569641cd39ab2815b85d64cfae39e8c41e0211abece7d4966e582649e33
+  checksum_sha256_croqui: db1f9e8cd9d0d00ce98a9bf7d774327b814bd12e178c9f0007bd1f96accea358
   checksum_sha256_thumbnail: dd7a58f4b98506504be378b79117fe97b45fcd5fc927d31680d4c20a54b59052
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 339
     total_setores: 13
@@ -540,84 +439,76 @@ croquis:
     nota_qualidade: 8376
     total_esportivas: 292
     total_multiplas_enfiadas: 2
-    tamanho_download_bytes: 3119326
+    tamanho_download_bytes: 3119470
   localizacao:
     latitude: -195534530
     longitude: -439898860
 - id: br_mg_sabara_pedra_rachada_setor_horizonte
   croqui_uid: 4onIN9Ga05O9Kr
   nome: Sabará - Pedra Rachada - Setor Horizonte
-  resumo: ''
   cidade: Sabará
   estado: MG
-  descricao: ''
   caminho_relativo: br_mg_sabara_pedra_rachada_setor_horizonte/compilado.binarypb
-  checksum_sha256_croqui: cf067a47c0b3e32e93c772fecea7a1929554f7cbce06f4647b5cde19e599acea
+  checksum_sha256_croqui: 3967b133960df0efedf5602bca0760452dae058afeab162b66bff6ac03c29137
   checksum_sha256_thumbnail: aa6f7fb7f45880dafaba9758e1926aacf072a9b77fec3dda5d336b1404ce2ba9
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 61
     total_setores: 10
     total_grupos: 1
     nota_qualidade: 7137
     total_boulders: 61
-    tamanho_download_bytes: 11768194
+    tamanho_download_bytes: 11768202
   localizacao:
     latitude: -198396970
     longitude: -437722740
 - id: br_mg_sacramento_vo_gusta
   croqui_uid: Jtg5MoeUOy5z93
   nome: Pico da Vó Gusta
-  resumo: Pico da Vó Gusta em Sacramento, MG. Próximo a Rifaina.
   cidade: Sacramento
   estado: MG
-  descricao: Pico da Vó Gusta em Sacramento, MG. Próximo a Rifaina.
   caminho_relativo: br_mg_sacramento_vo_gusta/compilado.binarypb
-  checksum_sha256_croqui: fb58fef9693791d46ba219bb7fc3676e8e4922a6dd98b16dd8d74948a751a1b4
+  checksum_sha256_croqui: c36041f350136491e029eb98713102941b911b3482c3441e5976a579767d3350
   checksum_sha256_thumbnail: 83839077a1e4d6e4fd3c794ca5d5c9db433e6e933db95d3cc185f8b24e99c539
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 11
     total_setores: 1
     total_grupos: 0
     nota_qualidade: 8331
     total_esportivas: 11
-    tamanho_download_bytes: 2189151
+    tamanho_download_bytes: 2189159
   localizacao:
     latitude: -199973890
     longitude: -473989720
 - id: br_mg_santa_luzia_morro_do_carrapato_setor_covide
   croqui_uid: 3YtzNWTuqBidGi
   nome: Morro do Carrapato - Setor Covide
-  resumo: ''
   cidade: Santa Luzia
   estado: MG
-  descricao: ''
   caminho_relativo: br_mg_santa_luzia_morro_do_carrapato_setor_covide/compilado.binarypb
-  checksum_sha256_croqui: 558207804501e6d1fe2b5904e9a1bbe92b6285551daab32b753f645c1b8b891d
+  checksum_sha256_croqui: 1dcbd33dd321fb011eeacea0086b056d5daed0bacf4d1bf555d5567e88c2af7e
   checksum_sha256_thumbnail: 0c93f073dc2a415f562f1f237494c4b1f939f50bd050323fc9e073bc69a1d8f1
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 31
     total_setores: 3
     total_grupos: 0
     nota_qualidade: 6750
     total_esportivas: 31
-    tamanho_download_bytes: 12969776
+    tamanho_download_bytes: 12969816
   localizacao:
     latitude: -197584200
     longitude: -438851100
 - id: br_mg_santa_luzia_santuario
   croqui_uid: lbNNTCh7zQ5FFx
   nome: Santuário de Santa Luzia
-  resumo: ''
   cidade: Santa Luzia
   estado: MG
-  descricao: ''
   caminho_relativo: br_mg_santa_luzia_santuario/compilado.binarypb
-  checksum_sha256_croqui: 927d894ac7443ceaf9ca5e54b2292e393767c960a4501efb01535be0ab373265
+  checksum_sha256_croqui: 82808ba473ab46294c1f8ee5de8ee5286624e1cf84b84a9a07fd1e12196e5ea4
   checksum_sha256_thumbnail: cd072d8437c4155c6b8fcebbaaaa568e742daa5ed12c64a6c63ccbdfc1b9a951
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 46
     total_setores: 3
@@ -625,120 +516,102 @@ croquis:
     nota_qualidade: 7540
     total_esportivas: 21
     total_multiplas_enfiadas: 25
-    tamanho_download_bytes: 2322543
+    tamanho_download_bytes: 2324637
   localizacao:
     latitude: -197022921
     longitude: -438754158
 - id: br_mg_santana_do_riacho_serra_do_cipo_rock_master
   croqui_uid: XTlcdWHJASykL5
   nome: Serra do Cipó - Setor Rock Master
-  resumo: O Setor Rock Master, localizado na Serra do Cipó (Santana do Riacho - MG),
-    é um clássico setor de escalada esportiva com vias de 5b a 10b.
   cidade: Santana do Riacho
   estado: Minas Gerais
-  descricao: O Setor Rock Master, localizado na Serra do Cipó (Santana do Riacho -
-    MG), é um clássico setor de escalada esportiva com vias de 5b a 10b.
   caminho_relativo: br_mg_santana_do_riacho_serra_do_cipo_rock_master/compilado.binarypb
-  checksum_sha256_croqui: 4ccf70099395fba7d54459edebb8a61dbe2b1559837c646f985778f0c1f493ef
+  checksum_sha256_croqui: cd0d9d0376eebe1c015e1892f518b6fdec3e113ceefb488557660595997880a8
   checksum_sha256_thumbnail: 4b48ba5cddb5e36d05bf933205a865c923dea6c9df28926e97ebdae19da210de
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 35
     total_setores: 1
     total_grupos: 0
     nota_qualidade: 8120
     total_esportivas: 35
-    tamanho_download_bytes: 530818
+    tamanho_download_bytes: 530858
   localizacao:
     latitude: -193155830
     longitude: -436135000
 - id: br_mg_sao_joao_del_rei_serra_do_lenheiro
   croqui_uid: uOsWZu0uqFRB4r
   nome: Serra do Lenheiro - São João Del Rei
-  resumo: Guia de escalada da Serra do Lenheiro em São João Del Rei - MG (5ª Edição,
-    2025).
   cidade: São João del-Rei
   estado: MG
-  descricao: Guia de escalada da Serra do Lenheiro em São João Del Rei - MG (5ª Edição,
-    2025).
   caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro/compilado.binarypb
-  checksum_sha256_croqui: a2fa62db68ee5f0893720d3063188000abc2666a7e7f8d78483ade1338bbc3d0
+  checksum_sha256_croqui: 760445c4e66baf4c916d559ab42df0166bd256bb8aa696adddaf3580bcdf3188
   checksum_sha256_thumbnail: 6b567bf0f04a055be1ddde56cc1f36e7fe4b908fd8fdbab98564099e3bc429ab
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 310
     total_setores: 26
     total_grupos: 4
     nota_qualidade: 8342
     total_esportivas: 207
-    tamanho_download_bytes: 15365149
+    tamanho_download_bytes: 15365157
   localizacao:
     latitude: -211406830
     longitude: -442847810
 - id: br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017
   croqui_uid: AIgxBVTTkHODSK
   nome: Boulders da Ave Maria - Serra do Lenheiro
-  resumo: Guia de escalada em boulder do setor Ave Maria, na Serra do Lenheiro em
-    São João del Rei - MG (1ª Edição, 2017).
   cidade: São João del-Rei
   estado: MG
-  descricao: Guia de escalada em boulder do setor Ave Maria, na Serra do Lenheiro
-    em São João del Rei - MG (1ª Edição, 2017).
   caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017/compilado.binarypb
-  checksum_sha256_croqui: 865663dc53f3823079661b8715ba879c99fe9bb1895bf7828600b9ffdee45ca4
+  checksum_sha256_croqui: 9b502f1330aa6322788d876f700d85ea30ef54f72ce0ae413b1a30f10319ab9e
   checksum_sha256_thumbnail: 8bea9a58c1af2476bf89e447d5fb1b46ea51e0f6e3cd31a90b6b0c420a683752
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 127
     total_setores: 38
     total_grupos: 5
     nota_qualidade: 8326
     total_boulders: 127
-    tamanho_download_bytes: 7973702
+    tamanho_download_bytes: 7973710
   localizacao:
     latitude: -211406830
     longitude: -442847810
 - id: br_mg_sete_lagoas_sinuosa
   croqui_uid: X6OTknRVmaiSvG
   nome: Sinuosa
-  resumo: ''
   cidade: Sete Lagoas
   estado: MG
-  descricao: ''
   caminho_relativo: br_mg_sete_lagoas_sinuosa/compilado.binarypb
-  checksum_sha256_croqui: 99fb3144d77d740779487c30173f721d1d274349bd4e172a5ecd50646116291a
+  checksum_sha256_croqui: da184840b8c7601076f6136de4f4e81abc8d9cf966141bf5003373f98a9fca0b
   checksum_sha256_thumbnail: 2bc1ee7c1538698d4dfbd8014b198048449e9541e08c05ee71469c1354d72bed
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 141
     total_setores: 15
     total_grupos: 1
     nota_qualidade: 8270
     total_esportivas: 135
-    tamanho_download_bytes: 18320626
+    tamanho_download_bytes: 18320634
   localizacao:
     latitude: -194618320
     longitude: -442793680
 - id: br_rj_nova_friburgobom_jardim_capelinha
   croqui_uid: VJpkI8Di29N8aZ
   nome: Capelinha
-  resumo: Setor Capelinha localizado entre os municipios de Nova Friburgo e Bom Jardim
-    /RJ
   cidade: Nova Friburgo / Bom Jardim
   estado: Rio de janeiro
-  descricao: Setor Capelinha localizado entre os municipios de Nova Friburgo e Bom
-    Jardim /RJ
   caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.binarypb
-  checksum_sha256_croqui: b0b8e56ead138d3050653d5f2c2b29dc83f6ca94bc04c1781500d6e20d2905eb
+  checksum_sha256_croqui: 136f0b8a06e6a5441169f9cbbb17104495754547e92eada4b5c6d90e317fe6c2
   checksum_sha256_thumbnail: e188f6665ef5d9916e72701bdfd1677c2cf22f480d626f8d6ac7d9d1fbff1230
-  timestamp_update: '2026-12-20T16:12:35Z'
+  timestamp_update: '2026-12-23T03:13:45Z'
   precomputados:
     total_escaladas: 15
     total_setores: 1
     total_grupos: 0
     nota_qualidade: 8408
     total_esportivas: 15
-    tamanho_download_bytes: 9991997
+    tamanho_download_bytes: 9992037
   localizacao:
     latitude: -222285860
     longitude: -424249510

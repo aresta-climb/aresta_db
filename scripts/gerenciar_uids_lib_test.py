@@ -276,3 +276,138 @@ def test_sanear_uids_croqui_ignora_arquivos_yaml_estruturais_no_cache(tmp_path: 
     )
     assert cache_md["mapa_navegacao.yaml"][0] == {"id": "manter_intacto", "trechos": []}
     assert not (pico_dir / "mapa_navegacao.yaml").exists()
+
+
+def test_sanear_uids_croqui_preenche_patrocinadores_e_mapa_navegacao_externo_e_inline(
+    tmp_path: Path,
+) -> None:
+    """Garante saneamento e ordenação de uid como 1ª chave em patrocinadores e mapa_navegacao."""
+    from scripts.gerenciar_uids_lib import sanear_uids_croqui, validar_uid
+
+    pico_dir = tmp_path / "br_mg_nav_uids"
+    pico_dir.mkdir(parents=True)
+    (pico_dir / "croqui.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        f"uid: {gerar_uid()}\n"
+        "id: br_mg_nav_uids\n"
+        "nome: Teste\n"
+        "cidade: Igarapé\n"
+        "estado: MG\n"
+        "patrocinadores:\n"
+        "  - nome: Loja X\n"
+        "    mensagem: Apoio\n"
+        f"  - nome: Loja Y\n    uid: {gerar_uid()}\n"
+        "mapa_navegacao:\n"
+        "  caminho: mapa_navegacao.yaml\n",
+        encoding="utf-8",
+    )
+    (pico_dir / "mapa_navegacao.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "estacionamentos:\n"
+        "  - nome: Est 1\n"
+        "trechos:\n"
+        f"  - nome: Tr 1\n    uid: {gerar_uid()}\n"
+        "marcos:\n"
+        "  - titulo: Marco 1\n",
+        encoding="utf-8",
+    )
+
+    assert sanear_uids_croqui(pico_dir) is True
+    assert sanear_uids_croqui(pico_dir) is False
+
+    from editor.core.serializacao_util import carregar_yaml
+
+    c_lido = carregar_yaml((pico_dir / "croqui.yaml").read_text(encoding="utf-8"))
+    n_lido = carregar_yaml((pico_dir / "mapa_navegacao.yaml").read_text(encoding="utf-8"))
+    for p in c_lido["patrocinadores"]:
+        assert list(p.keys())[0] == "uid"
+        assert validar_uid(p["uid"])
+    for col in ("estacionamentos", "trechos", "marcos"):
+        assert list(n_lido[col][0].keys())[0] == "uid"
+        assert validar_uid(n_lido[col][0]["uid"])
+
+    # Também cobre mapa_navegacao inline e cache em memória sem escrita em disco
+    dados_inline: dict[str, Any] = {
+        "uid": gerar_uid(),
+        "id": "br_mg_inline",
+        "cidade": "Pains",
+        "estado": "MG",
+        "mapa_navegacao": {"conteudo": {"marcos": [{"titulo": "Água"}]}},
+    }
+    assert (
+        sanear_uids_croqui(pico_dir, dados_croqui_memoria=dados_inline, persistir_no_disco=False)
+        is True
+    )
+    assert validar_uid(dados_inline["mapa_navegacao"]["conteudo"]["marcos"][0]["uid"])
+
+    # Ramo cache_md_memoria para mapa_navegacao.yaml externo sem ler do disco
+    nav_cache_dict: dict[str, Any] = {
+        "estacionamentos": [{"nome": "Est Cache"}],
+        "trechos": [{"nome": "Trilha Cache"}],
+    }
+    cache_md: dict[str, tuple[dict[str, Any] | None, str]] = {
+        "mapa_navegacao.yaml": (nav_cache_dict, ""),
+    }
+    dados_com_cache: dict[str, Any] = {
+        "uid": gerar_uid(),
+        "id": "br_mg_cache_nav",
+        "mapa_navegacao": {"caminho": "mapa_navegacao.yaml"},
+    }
+    assert (
+        sanear_uids_croqui(
+            pico_dir,
+            dados_croqui_memoria=dados_com_cache,
+            cache_md_memoria=cache_md,
+            persistir_no_disco=False,
+        )
+        is True
+    )
+    assert validar_uid(nav_cache_dict["estacionamentos"][0]["uid"])
+    assert validar_uid(nav_cache_dict["trechos"][0]["uid"])
+
+
+def test_gerar_uid_unico_descarta_colisoes_e_registra_novo_uid() -> None:
+    from scripts.gerenciar_uids_lib import gerar_uid_unico
+
+    existentes = {"DupUid00000001"}
+    sequencia = iter(["DupUid00000001", "UnicoUid000001"])
+    novo = gerar_uid_unico(existentes, gerador=lambda: next(sequencia))
+    assert novo == "UnicoUid000001"
+    assert "UnicoUid000001" in existentes
+
+
+def test_sanear_uids_croqui_gera_e_reposiciona_uids_de_enfiadas(tmp_path: Path) -> None:
+    from scripts.gerenciar_uids_lib import sanear_uids_croqui
+
+    pico_dir = tmp_path / "br_mg_enfiadas"
+    pico_dir.mkdir()
+    uid_existente = gerar_uid()
+    (pico_dir / "croqui.yaml").write_text(
+        f"# SPDX-License-Identifier: ODbL-1.0\nuid: {gerar_uid()}\nid: br_mg_enfiadas\nnome: Pico\n",
+        encoding="utf-8",
+    )
+    (pico_dir / "setor_parede.md").write_text(
+        f"---\nuid: {gerar_uid()}\nnome: Parede\nescaladas:\n"
+        f"  - uid: {gerar_uid()}\n"
+        "    via_multiplas_enfiadas:\n"
+        "      nome: Grande Parede\n"
+        "      enfiadas:\n"
+        "        - via_esportiva:\n"
+        "            nome: E1\n"
+        "        - via_esportiva:\n"
+        "            nome: E2\n"
+        f"          uid: {uid_existente}\n"
+        "---\nTexto.\n",
+        encoding="utf-8",
+    )
+    assert sanear_uids_croqui(pico_dir) is True
+    assert sanear_uids_croqui(pico_dir) is False
+    from scripts.markdown_frontmatter_lib import parse_md_com_frontmatter
+
+    fm, _ = parse_md_com_frontmatter(pico_dir / "setor_parede.md")
+    assert fm is not None
+    enfiadas = fm["escaladas"][0]["via_multiplas_enfiadas"]["enfiadas"]
+    assert list(enfiadas[0].keys())[0] == "uid"
+    assert validar_uid(enfiadas[0]["uid"])
+    assert list(enfiadas[1].keys())[0] == "uid"
+    assert enfiadas[1]["uid"] == uid_existente

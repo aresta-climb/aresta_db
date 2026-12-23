@@ -23,22 +23,25 @@ from serving.resolver_feedback_ia import executar_cli, executar_commit_e_push_gi
 
 
 def _criar_croqui_compilavel(pasta_db: Path) -> Path:
+    from scripts.migrador import obter_ultima_versao_migracao
+
     pasta_croqui = pasta_db / "br_mg_teste"
     (pasta_croqui / "imagens").mkdir(parents=True, exist_ok=True)
     Image.new("RGB", (80, 80), color=(30, 50, 70)).save(
         pasta_croqui / "imagens" / "capa.webp", format="WEBP"
     )
     (pasta_croqui / "croqui.yaml").write_text(
-        """# SPDX-License-Identifier: ODbL-1.0
+        f"""# SPDX-License-Identifier: ODbL-1.0
 # Copyright (C) 2026 Aresta Climb Contributors
 uid: Ygo9aN5g9LtcLo
 id: br_mg_teste
 nome: Pico Teste
 cidade: Araxá
 estado: MG
+idioma_original: pt
 resumo: Descrição do pico
 caminho_thumbnail: imagens/capa.webp
-ultima_migracao: 9
+ultima_migracao: {obter_ultima_versao_migracao()}
 publicar_croqui: true
 setores_ou_grupos:
 - setor:

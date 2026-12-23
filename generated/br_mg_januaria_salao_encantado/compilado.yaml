@@ -14,6 +14,7 @@ creditos:
 - AENMG
 - Equilíbrio Natural
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:
@@ -3421,7 +3422,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 284
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 45
   total_setores: 7

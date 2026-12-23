@@ -181,9 +181,29 @@ def test_cascata_automatica_etapas_1_2_3_e_publicacao_via_undo_redo(qtbot) -> No
     beta.fonte = beta_pb2.FonteMidia.YOUTUBE
     beta.url = "https://youtube.com/watch?v=dQw4w9WgXcQ"
 
-    # Notifica mudança no modelo
-    model.dado_alterado.emit(croqui, "resumo")
+    # Completa traduções no buffer em memória e valida reatividade automática via `traducoes_alteradas`
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        extrair_campos_traduziveis_croqui,
+        idiomas_alvo_para,
+    )
 
+    croqui.idioma_original = "pt"
+    nav.estacionamentos[0].uid = "EstPainel00001"
+    nav.trechos[0].uid = "TrcPainel00001"
+    campos_trad = extrair_campos_traduziveis_croqui(croqui)
+    for loc in idiomas_alvo_para("pt"):
+        ent_loc: dict[str, dict[str, EntradaTraducao]] = {}
+        for c in campos_trad:
+            ent_loc.setdefault(c.uid, {})[c.campo] = EntradaTraducao(
+                texto=f"[{loc}] {c.texto_original}",
+                hash_origem=c.hash_origem,
+                origem="ia",
+            )
+        model.definir_sidecar_traducao_memoria(loc, SidecarTraducao(idioma=loc, entidades=ent_loc))
+
+    assert painel.cards_tarefas["etapa2_traducoes_croqui"].label_pontos.text() == "+100 / 100 pts"
     assert painel.secoes_etapas[1].esta_expandida() is False
     assert painel.secoes_etapas[2].esta_expandida() is False
     assert painel.secoes_etapas[3].esta_expandida() is True

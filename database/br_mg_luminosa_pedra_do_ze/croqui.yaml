@@ -8,6 +8,7 @@ estado: MG
 caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Bruno Matta (Kbeça)
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -35,4 +36,4 @@ mapas_gerais:
 setores_ou_grupos:
 - setor:
     caminho: setor_principal.md
-ultima_migracao: 9
+ultima_migracao: 10

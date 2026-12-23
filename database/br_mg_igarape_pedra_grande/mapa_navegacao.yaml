@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: ODbL-1.0
 # Copyright (C) 2026 Aresta Climb Contributors
 trechos:
-- nome: Setor Tramontina - Saindo do Fugitivos II
+- uid: Ru7Fj5VbCELomE
+  nome: Setor Tramontina - Saindo do Fugitivos II
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -31,7 +32,8 @@ trechos:
     - 1064
     - 1063
     - 1061
-- nome: Setor Família 2
+- uid: ILcojFVMoCYO3G
+  nome: Setor Família 2
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -52,7 +54,8 @@ trechos:
     - 1136
     - 1145
     - 1149
-- nome: Setor Família 2
+- uid: yov6Qw0QOGaj8z
+  nome: Setor Família 2
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -70,7 +73,8 @@ trechos:
     cotas_metros:
     - 1149
     - 1145
-- nome: Estrada de terra da mineração
+- uid: 5WTdKmCXEyajZi
+  nome: Estrada de terra da mineração
   modalidade: ESTRADA_TERRA
   sentido: BIDIRECIONAL
   pontos:
@@ -88,7 +92,8 @@ trechos:
     cotas_metros:
     - 1099
     - 1096
-- nome: Setores Fugitivos 1 e 2
+- uid: mDcU22oAiBX1zq
+  nome: Setores Fugitivos 1 e 2
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -118,7 +123,8 @@ trechos:
     - 1092
     - 1090
     - 1089
-- nome: Setores Fugitivos 1 e 2
+- uid: nCQSzKgamHLJAF
+  nome: Setores Fugitivos 1 e 2
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -135,7 +141,8 @@ trechos:
     descida_ida_metros: 0
     duracao_ida_segundos: 57
     duracao_volta_segundos: 57
-- nome: Estrada de terra da mineração
+- uid: hpBqh2gLLqgR2w
+  nome: Estrada de terra da mineração
   modalidade: ESTRADA_TERRA
   sentido: BIDIRECIONAL
   pontos:
@@ -156,7 +163,8 @@ trechos:
     - 1098
     - 1099
     - 1099
-- nome: Estrada de terra da mineração
+- uid: vzjFGaS12wn5JP
+  nome: Estrada de terra da mineração
   modalidade: ESTRADA_TERRA
   sentido: BIDIRECIONAL
   pontos:
@@ -177,7 +185,8 @@ trechos:
     - 1096
     - 1097
     - 1098
-- nome: Setor Família 1
+- uid: 3ej89a13Pihs0S
+  nome: Setor Família 1
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -213,7 +222,8 @@ trechos:
     - 1118
     - 1118
     - 1118
-- nome: Setor Família 1
+- uid: SVJHIQiu6zlXnj
+  nome: Setor Família 1
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -240,7 +250,8 @@ trechos:
     - 1126
     - 1132
     - 1136
-- nome: Setores Família 1 e Democracia
+- uid: wXbl37XaiEDQzH
+  nome: Setores Família 1 e Democracia
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -273,7 +284,8 @@ trechos:
     - 1162
     - 1163
     - 1166
-- nome: Setores Família 1 e Democracia
+- uid: x1weP9ox0cMcaK
+  nome: Setores Família 1 e Democracia
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -291,7 +303,8 @@ trechos:
     cotas_metros:
     - 1166
     - 1165
-- nome: Rapel de descida do cume (Cascão e Pacha Mama)
+- uid: zaAJVs4xv3P7kV
+  nome: Rapel de descida do cume (Cascão e Pacha Mama)
   modalidade: RAPEL
   sentido: APENAS_ORIGEM_DESTINO
   pontos:
@@ -312,7 +325,8 @@ trechos:
     - 1372
     - 1371
     - 1378
-- nome: Descida íngreme da base do rapel ao Setor Totem
+- uid: WWT7rt1BNI74Sp
+  nome: Descida íngreme da base do rapel ao Setor Totem
   modalidade: TRILHA_INGREME
   sentido: BIDIRECIONAL
   pontos:
@@ -363,7 +377,8 @@ trechos:
     - 1347
     - 1346
     - 1348
-- nome: Trilha de base da parede sul (Totem, Igarameca, Pracinha e Tetos)
+- uid: trUUnqjlQZWJYn
+  nome: Trilha de base da parede sul (Totem, Igarameca, Pracinha e Tetos)
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -432,7 +447,8 @@ trechos:
     - 1331
     - 1333
     - 1331
-- nome: Setor Micos
+- uid: 6Oi4mBqwN4oZ92
+  nome: Setor Micos
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -492,7 +508,8 @@ trechos:
     - 1158
     - 1160
     - 1163
-- nome: Setor Sherpa - via Curva da Serpente
+- uid: IUPAj39P2qlFfY
+  nome: Setor Sherpa - via Curva da Serpente
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -540,7 +557,8 @@ trechos:
     - 1208
     - 1216
     - 1221
-- nome: Setor Sherpa - via Curva da Serpente
+- uid: 2gcIWybXBAMF5m
+  nome: Setor Sherpa - via Curva da Serpente
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -576,7 +594,8 @@ trechos:
     - 1250
     - 1256
     - 1258
-- nome: Passagem da corda (Bloco Passageiro Sombrio)
+- uid: 69SNaHZD6f7ICq
+  nome: Passagem da corda (Bloco Passageiro Sombrio)
   modalidade: TREPA_PEDRA_CABO
   sentido: BIDIRECIONAL
   pontos:
@@ -627,7 +646,8 @@ trechos:
     - 1293
     - 1300
     - 1304
-- nome: Setor Sherpa - via Curva da Serpente
+- uid: lIX9mz9JLzhwaq
+  nome: Setor Sherpa - via Curva da Serpente
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -654,7 +674,8 @@ trechos:
     - 1312
     - 1314
     - 1315
-- nome: Setor Sherpa - via Curva da Serpente
+- uid: qxmpyKciOg1OIt
+  nome: Setor Sherpa - via Curva da Serpente
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -681,7 +702,8 @@ trechos:
     - 1324
     - 1326
     - 1330
-- nome: Caminho da serpente a me leve ao cume
+- uid: X5nhKdNqflEi1P
+  nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -702,7 +724,8 @@ trechos:
     - 1327
     - 1329
     - 1327
-- nome: Caminho da serpente a me leve ao cume
+- uid: z3KipWEcj3JaZO
+  nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -720,7 +743,8 @@ trechos:
     cotas_metros:
     - 1327
     - 1320
-- nome: Caminho da serpente a me leve ao cume
+- uid: 73M08SrDrT3jUW
+  nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -750,7 +774,8 @@ trechos:
     - 1331
     - 1334
     - 1334
-- nome: Caminho da serpente a me leve ao cume
+- uid: wTRPIkDd9RyNXa
+  nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -771,7 +796,8 @@ trechos:
     - 1334
     - 1336
     - 1338
-- nome: Caminho da serpente a me leve ao cume
+- uid: llOvMPmdrjsshP
+  nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -798,7 +824,8 @@ trechos:
     - 1340
     - 1344
     - 1349
-- nome: Caminho da serpente a me leve ao cume
+- uid: Zipc6BN0iJ5AJB
+  nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -816,7 +843,8 @@ trechos:
     cotas_metros:
     - 1349
     - 1342
-- nome: Caminho da serpente a me leve ao cume
+- uid: B5WXuRZsA1V1sv
+  nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -837,7 +865,8 @@ trechos:
     - 1342
     - 1340
     - 1349
-- nome: Caminho da serpente a me leve ao cume
+- uid: RGk4q6PpnB31gN
+  nome: Caminho da serpente a me leve ao cume
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -864,7 +893,8 @@ trechos:
     - 1334
     - 1332
     - 1321
-- nome: Me leve ao cume ao estacionamento trilha alternativa
+- uid: 4DbyAWAa8bvCd4
+  nome: Me leve ao cume ao estacionamento trilha alternativa
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -891,7 +921,8 @@ trechos:
     - 1311
     - 1309
     - 1308
-- nome: Me leve ao cume ao estacionamento trilha alternativa
+- uid: gxhuXLy1cLVh22
+  nome: Me leve ao cume ao estacionamento trilha alternativa
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -909,7 +940,8 @@ trechos:
     cotas_metros:
     - 1308
     - 1320
-- nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
+- uid: 1VqHY87h91c02o
+  nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -957,7 +989,8 @@ trechos:
     - 1298
     - 1302
     - 1305
-- nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
+- uid: na0WIdi45QkrOY
+  nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -975,7 +1008,8 @@ trechos:
     cotas_metros:
     - 1305
     - 1318
-- nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
+- uid: YXiP3wNF9xQaJP
+  nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1020,7 +1054,8 @@ trechos:
     - 1282
     - 1277
     - 1276
-- nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
+- uid: x5ECm5Fw7p2LYM
+  nome: Trilha até a via de escalada 'Me Leve ao Cume' - Pedra Grand...
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1092,7 +1127,8 @@ trechos:
     - 1172
     - 1167
     - 1163
-- nome: Setores Totem e Igarameca (totem primeiro)
+- uid: OV9SjzbBbUUQXR
+  nome: Setores Totem e Igarameca (totem primeiro)
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1152,7 +1188,8 @@ trechos:
     - 1337
     - 1342
     - 1348
-- nome: Estrada de terra da mineração
+- uid: TFOYFkALRbT7EE
+  nome: Estrada de terra da mineração
   modalidade: ESTRADA_TERRA
   sentido: BIDIRECIONAL
   pontos:
@@ -1176,7 +1213,8 @@ trechos:
     - 1097
     - 1097
     - 1098
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
+- uid: mILNNSalWWJfQq
+  nome: Setores - Boulders e Vias - Pedra Grande - 2026
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1200,7 +1238,8 @@ trechos:
     - 1305
     - 1306
     - 1309
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
+- uid: Ohy2TINc7ezjKq
+  nome: Setores - Boulders e Vias - Pedra Grande - 2026
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1227,7 +1266,8 @@ trechos:
     - 1306
     - 1303
     - 1303
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
+- uid: aTlMGNm7L6A6yH
+  nome: Setores - Boulders e Vias - Pedra Grande - 2026
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1245,7 +1285,8 @@ trechos:
     cotas_metros:
     - 1303
     - 1308
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
+- uid: ws72JtIc4smkwU
+  nome: Setores - Boulders e Vias - Pedra Grande - 2026
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1275,7 +1316,8 @@ trechos:
     - 1258
     - 1260
     - 1261
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
+- uid: Phv5IF0aAMRxI1
+  nome: Setores - Boulders e Vias - Pedra Grande - 2026
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1326,7 +1368,8 @@ trechos:
     - 1218
     - 1219
     - 1221
-- nome: Setores - Boulders e Vias - Pedra Grande - 2026
+- uid: p6YRQc1HMShng0
+  nome: Setores - Boulders e Vias - Pedra Grande - 2026
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1347,7 +1390,8 @@ trechos:
     - 1145
     - 1146
     - 1145
-- nome: 'Estrada e trilha: Fugitivos II ao Setor Tramontina'
+- uid: zgR3vibnGQxtyD
+  nome: 'Estrada e trilha: Fugitivos II ao Setor Tramontina'
   modalidade: ESTRADA_TERRA
   sentido: BIDIRECIONAL
   pontos:
@@ -1364,7 +1408,8 @@ trechos:
     cotas_metros:
     - 1087
     - 1069
-- nome: 'Base da parede sul: Setor dos Tetos à trilha principal'
+- uid: wDUwRaBP1Cfy61
+  nome: 'Base da parede sul: Setor dos Tetos à trilha principal'
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1381,7 +1426,8 @@ trechos:
     cotas_metros:
     - 1331
     - 1318
-- nome: Nova Trilha
+- uid: zCTnYcA3fTzwd2
+  nome: Nova Trilha
   modalidade: TRILHA_FACIL
   sentido: BIDIRECIONAL
   pontos:
@@ -1397,7 +1443,8 @@ trechos:
     duracao_ida_segundos: 12
     duracao_volta_segundos: 12
 estacionamentos:
-- nome: Estacionamento Principal Pedra Grande
+- uid: bRrzddzoiPPiRK
+  nome: Estacionamento Principal Pedra Grande
   localizacao:
     latitude: -201175250
     longitude: -443591410
@@ -1515,99 +1562,114 @@ destinos:
     latitude: -201200285
     longitude: -443607662
 marcos:
-- localizacao:
+- uid: nhS6GChOzGTwOE
+  localizacao:
     latitude: -201173740
     longitude: -443598052
   tipo: ORIENTACAO_BIFURCACAO
   titulo: Entrada da trilha principal da Pedra Grande
   descricao: Saída da estrada de terra da mineração para entrar na trilha principal
     rumo aos setores.
-- localizacao:
+- uid: S7YRSKG6Em7Nod
+  localizacao:
     latitude: -201182443
     longitude: -443601886
   tipo: ORIENTACAO_BIFURCACAO
   titulo: 'Bifurcação: Setores Família (direita) e Trilha Leste / Micos (frente)'
   descricao: Placa indica à direita o acesso aos setores Família I, Família II, Democracia
     e Sherpa; seguindo em frente vai para Micos, Totem e Igarameca.
-- localizacao:
+- uid: WGDaduRz5068iW
+  localizacao:
     latitude: -201192773
     longitude: -443604530
   tipo: ORIENTACAO_BIFURCACAO
   titulo: Entrada para Setor Família II e Bloco Silvio Santos
   descricao: Ramal à esquerda que leva aos blocos do Setor Família II e Silvio Santos.
-- localizacao:
+- uid: R3LmaFilfwC67R
+  localizacao:
     latitude: -201198046
     longitude: -443582613
   tipo: ORIENTACAO_BIFURCACAO
   titulo: Árvore caída e entrada do Setor Micos
   descricao: Passe pela direita do tronco caído; a entrada do Setor Micos sai à direita
     poucos metros adiante.
-- localizacao:
+- uid: gGBlxEOEf7ukhk
+  localizacao:
     latitude: -201211054
     longitude: -443572437
   tipo: ORIENTACAO_BIFURCACAO
   titulo: Bifurcação na trilha leste (seguir à direita)
   descricao: Mantenha-se à direita na trilha principal rumo à base sul da Pedra Grande.
-- localizacao:
+- uid: 1ryocjLWXB4RXe
+  localizacao:
     latitude: -201219526
     longitude: -443564460
   tipo: ORIENTACAO_BIFURCACAO
   titulo: Bifurcação para o Setor Totem (seguir à esquerda)
   descricao: Siga à esquerda para descer diretamente ao Setor Totem e à base do Setor
     Igarameca.
-- localizacao:
+- uid: uf2l3zT6T8eWNn
+  localizacao:
     latitude: -201212474
     longitude: -443608550
   tipo: ORIENTACAO_BIFURCACAO
   titulo: Bifurcação para o circuito dos blocos BadBom e Bigorna
   descricao: À esquerda entra no circuito dos blocos BadBom e Bigorna; à direita segue
     pela trilha do Setor Sherpa.
-- localizacao:
+- uid: JHRZaxp9pGyuAR
+  localizacao:
     latitude: -201217177
     longitude: -443610866
   tipo: TRECHO_TECNICO
   titulo: Subida no bloco pela direita
   descricao: Suba no topo deste bloco pela direita; a trilha continua por trás do
     topo da pedra.
-- localizacao:
+- uid: 87P77MmSbz0nCQ
+  localizacao:
     latitude: -201218501
     longitude: -443610733
   tipo: TRECHO_TECNICO
   titulo: Passagem da corda no Bloco Passageiro Sombrio
   descricao: Contorne até atrás da árvore e utilize o lance com corda fixa à direita
     do Bloco Passageiro Sombrio.
-- localizacao:
+- uid: NDFVln4VVyzyhx
+  localizacao:
     latitude: -201226035
     longitude: -443605171
   tipo: ORIENTACAO_BIFURCACAO
   titulo: 'Bifurcação: Curva da Serpente (direita) e Me Leve ao Cume (esquerda)'
   descricao: 'Pequena escalaminhada no bloco: à direita acessa a base da Curva da
     Serpente; à esquerda segue para Me Leve ao Cume.'
-- localizacao:
+- uid: bOfpIKMe0a5nL3
+  localizacao:
     latitude: -201223272
     longitude: -443603248
   tipo: ORIENTACAO_BIFURCACAO
   titulo: 'Referência: Bloco Bigorna'
   descricao: Ponto de referência no circuito de boulders entre Sherpa e BadBom.
-- localizacao:
+- uid: JjEgrE7ENnpH5O
+  localizacao:
     latitude: -201218733
     longitude: -443598146
   tipo: ORIENTACAO_BIFURCACAO
   titulo: 'Referência: Bloco BadBom'
   descricao: Ponto de referência central do ramal interno de boulders.
-- localizacao:
+- uid: 40jrMi3Dkpbx4i
+  localizacao:
     latitude: -201210072
     longitude: -443607200
   tipo: ORIENTACAO_BIFURCACAO
   titulo: 'Referência: Bloco Sunset'
   descricao: Bloco de referência ao longo da trilha oeste para o Setor Sherpa.
-- localizacao:
+- uid: VKFGC0xTLdRrzR
+  localizacao:
     latitude: -201207773
     longitude: -443607255
   tipo: ORIENTACAO_BIFURCACAO
   titulo: 'Referência: Bloco TCC'
   descricao: Bloco de referência ao longo da trilha oeste após o Setor Democracia.
-- localizacao:
+- uid: peUVBl9Xkv9yIw
+  localizacao:
     latitude: -201228900
     longitude: -443573920
   tipo: ANCORAGEM_RAPEL

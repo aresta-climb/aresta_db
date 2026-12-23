@@ -180,10 +180,12 @@ escaladas:
     nome: O PECADOR
     dificuldade_maxima: BR_8B
     enfiadas:
-    - via_esportiva:
+    - uid: OLMZPMa5pPhbp6
+      via_esportiva:
         nome: P1
         dificuldade: BR_7B
-    - via_esportiva:
+    - uid: AAMbz7rJv7QEhx
+      via_esportiva:
         nome: P2
         dificuldade: BR_8B
 - uid: L8GtZBiK3uDSFm
@@ -191,10 +193,12 @@ escaladas:
     nome: PROMESSA É DÍVIDA
     dificuldade_maxima: BR_8A
     enfiadas:
-    - via_esportiva:
+    - uid: qNRAwDzchXRvcd
+      via_esportiva:
         nome: P1
         dificuldade: BR_7A
-    - via_esportiva:
+    - uid: tz3VnihYl2JwjM
+      via_esportiva:
         nome: P2
         dificuldade: BR_8A
 - uid: TjoEniIfdfE9Ud
@@ -202,10 +206,12 @@ escaladas:
     nome: RINS DE PEDRA
     dificuldade_maxima: BR_8B
     enfiadas:
-    - via_esportiva:
+    - uid: Tbqv6gE5UQmNzZ
+      via_esportiva:
         nome: P1
         dificuldade: BR_6
-    - via_esportiva:
+    - uid: Xy83D9oWwRMtFx
+      via_esportiva:
         nome: P2
         dificuldade: BR_8B
 - uid: QMZnb5VOgCJMcc
@@ -213,10 +219,12 @@ escaladas:
     nome: PAGADOR DE PROMESSA
     dificuldade_maxima: BR_8B
     enfiadas:
-    - via_esportiva:
+    - uid: 5S1Bxje0B6S0Hp
+      via_esportiva:
         nome: P1
         dificuldade: BR_8A
-    - via_esportiva:
+    - uid: nPDto2SWWUF2x2
+      via_esportiva:
         nome: P2
         dificuldade: BR_8B
 - uid: pmXoC5dyY42w4K
@@ -240,13 +248,16 @@ escaladas:
     nome: O ESPECIALISTA
     dificuldade_maxima: BR_9C
     enfiadas:
-    - via_esportiva:
+    - uid: M1ILqvVd5tBlWp
+      via_esportiva:
         nome: P1
         dificuldade: BR_9B
-    - via_esportiva:
+    - uid: hQeZc0uARwJ7x1
+      via_esportiva:
         nome: P2
         dificuldade: BR_9C
-    - via_esportiva:
+    - uid: mAXX7E44aldhNk
+      via_esportiva:
         nome: P3
         dificuldade: PROJETO
 - uid: AJcs2YBVhtjoFq
@@ -258,10 +269,12 @@ escaladas:
     nome: MARIA MADALENA
     dificuldade_maxima: PROJETO
     enfiadas:
-    - via_esportiva:
+    - uid: WmFwBZ9FW06Rdz
+      via_esportiva:
         nome: P1
         dificuldade: PROJETO
-    - via_esportiva:
+    - uid: D4tCNeS3UJ7gRE
+      via_esportiva:
         nome: P2
         dificuldade: PROJETO
 ---

@@ -680,7 +680,10 @@ def registrar_ferramentas_ciclo_vida(
                 "alvo": {"type": "string", "description": "UID ou caminho do elemento."},
                 "pagina": {
                     "type": "string",
-                    "description": "Página da interface: 'dados', 'imagens', 'mapas' ou 'historico'.",
+                    "description": (
+                        "Página da interface: 'painel', 'dados', 'imagens', 'mapas', "
+                        "'navegacao', 'betas', 'traducoes' ou 'historico'."
+                    ),
                 },
             },
         },

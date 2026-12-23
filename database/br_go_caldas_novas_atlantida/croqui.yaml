@@ -15,6 +15,7 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9
 caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -42,4 +43,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 9
+ultima_migracao: 10

@@ -12,7 +12,7 @@ import copy
 import json
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +54,7 @@ class PacoteCroquiCarregado:
     houve_migracao: bool
     commit_base_sha: str
     resultado_qualidade_inicial: ResultadoNotaQualidade
+    traducoes_em_memoria: dict[str, Any] = field(default_factory=dict)
 
 
 def _remover_quebra_inicial(texto: str) -> str:
@@ -304,7 +305,37 @@ def carregar_pacote_croqui(
 
     cache_json: dict[str, dict[str, Any]] = {}
     hidratar_arquivos_externos_protobuf(croqui_msg, caminho_db_path, cache_json)
-    resultado_qualidade = avaliar_nota_qualidade_croqui(croqui_msg)
+
+    from editor.core.traducoes_croqui import (
+        IDIOMA_ORIGINAL_PADRAO,
+        ErroValidacaoTraducao,
+        carregar_todos_sidecars_disco,
+        validar_idioma_original,
+    )
+
+    idioma_orig_bruto = str(croqui_msg.idioma_original or "").strip()
+    try:
+        idioma_orig = (
+            validar_idioma_original(idioma_orig_bruto)
+            if idioma_orig_bruto
+            else IDIOMA_ORIGINAL_PADRAO
+        )
+        traducoes_em_memoria = carregar_todos_sidecars_disco(
+            caminho_db_path, idioma_original=idioma_orig
+        )
+    except ErroValidacaoTraducao as exc_trad:
+        from editor.core.telemetria import reportar_erro
+
+        reportar_erro(
+            exc_trad,
+            etapa="carregar_traducoes_croqui",
+            id_croqui=str(croqui_msg.id or ""),
+        )
+        traducoes_em_memoria = {}
+
+    resultado_qualidade = avaliar_nota_qualidade_croqui(
+        croqui_msg, traducoes_em_memoria=traducoes_em_memoria
+    )
     commit_sha = obter_commit_sha() if callable(obter_commit_sha) else ""
 
     return PacoteCroquiCarregado(
@@ -315,6 +346,7 @@ def carregar_pacote_croqui(
         houve_migracao=houve_migracao,
         commit_base_sha=commit_sha,
         resultado_qualidade_inicial=resultado_qualidade,
+        traducoes_em_memoria=traducoes_em_memoria,
     )
 
 

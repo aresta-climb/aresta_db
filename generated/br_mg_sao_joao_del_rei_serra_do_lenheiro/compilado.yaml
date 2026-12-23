@@ -11,6 +11,7 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/an6b45Wq8bGkwSFy6
 caminho_thumbnail: imagens/capa_p0_i2.webp
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     subpaginas:
@@ -13750,7 +13751,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 100
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 310
   total_setores: 26

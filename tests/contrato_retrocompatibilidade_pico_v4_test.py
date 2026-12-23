@@ -343,13 +343,13 @@ def test_contrato_espelhamento_integral_pico_v4_e_paridade_yaml_binarypb(tmp_pat
     )
 
 
-def test_contrato_deploy_indice_resumo_croqui_dual_write_e_versao_serving_v4(
+def test_contrato_deploy_indice_resumo_croqui_enxuto_e_versao_serving_v4(
     tmp_path: Path,
 ) -> None:
     """
     Dado um diretório `database/` contendo um croqui unificado publicado,
     quando o pipeline `deploy()` gera `generated/indice.binarypb` e `generated/indice.yaml`,
-    então `ResumoCroqui` popula `resumo`, `cidade`, `estado`, espelha `descricao == resumo`,
+    então `ResumoCroqui` popula `cidade` e `estado` sem os campos removidos `resumo`/`descricao`,
     mantém paridade entre `indice.yaml` e `indice.binarypb` e preserva `get_db_version() == "v4"`.
     """
     assert get_db_version() == "v4"
@@ -377,16 +377,12 @@ def test_contrato_deploy_indice_resumo_croqui_dual_write_e_versao_serving_v4(
     assert resumo_pb.nome == "Serra do Contrato Unificado"
     assert resumo_pb.cidade == "Igarapé"
     assert resumo_pb.estado == "MG"
-    assert resumo_pb.resumo == (
-        "Falésia clássica de quartzito com acesso rápido e visual panorâmico."
-    )
-    assert resumo_pb.descricao == resumo_pb.resumo
 
     dados_indice_yaml = carregar_yaml((pasta_out / "indice.yaml").read_text(encoding="utf-8"))
+    assert "resumo" not in dados_indice_yaml["croquis"][0]
+    assert "descricao" not in dados_indice_yaml["croquis"][0]
     indice_de_yaml = indice_pb2.Indice()
     json_format.ParseDict(dados_indice_yaml, indice_de_yaml, ignore_unknown_fields=False)
     assert len(indice_de_yaml.croquis) == 1
-    assert indice_de_yaml.croquis[0].resumo == resumo_pb.resumo
-    assert indice_de_yaml.croquis[0].descricao == resumo_pb.descricao
     assert indice_de_yaml.croquis[0].cidade == "Igarapé"
     assert indice_de_yaml.croquis[0].estado == "MG"

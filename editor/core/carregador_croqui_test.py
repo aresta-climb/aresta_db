@@ -203,3 +203,63 @@ def test_carregar_pacote_croqui_ausente_vazio_e_arquivos_invalidos(tmp_path: Pat
     pacote_nav = carregar_pacote_croqui(pasta_err_nav, executar_migracoes=False)
     assert pacote_nav is not None
     assert not pacote_nav.croqui_msg.HasField("mapa_navegacao")
+
+
+def test_carregar_pacote_croqui_hidrata_sidecars_traducao_em_background(
+    qapp, tmp_path: Path
+) -> None:
+    """Sidecars `i18n/*.yaml` devem ser hidratados fora da UI thread e entregues ao CroquiModel e ao avaliador."""
+    _ = qapp
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        calcular_hash_origem,
+        salvar_sidecar_traducao,
+    )
+
+    pasta_db = tmp_path / "br_mg_bg_trad"
+    pasta_db.mkdir()
+    uid_c = gerar_uid()
+    (pasta_db / "croqui.yaml").write_text(
+        f"uid: {uid_c}\n"
+        "id: br_mg_bg_trad\n"
+        "nome: Serra BG\n"
+        "idioma_original: pt\n"
+        "resumo: Resumo único.\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    h = calcular_hash_origem("Resumo único.")
+    for loc in ("en", "es", "fr", "de", "it", "nl", "ja", "ar"):
+        salvar_sidecar_traducao(
+            pasta_db / "i18n" / f"{loc}.yaml",
+            SidecarTraducao(
+                idioma=loc,
+                entidades={
+                    uid_c: {
+                        "resumo": EntradaTraducao(texto=f"Trad {loc}", hash_origem=h, origem="ia")
+                    }
+                },
+            ),
+        )
+
+    pacote = carregar_pacote_croqui(pasta_db, executar_migracoes=False)
+    assert pacote is not None
+    assert len(pacote.traducoes_em_memoria) == 8
+    t_trad = {t.id_tarefa: t for e in pacote.resultado_qualidade_inicial.etapas for t in e.tarefas}[
+        "etapa2_traducoes_croqui"
+    ]
+    assert t_trad.pontos_obtidos == 100
+    assert t_trad.concluida is True
+
+    model = CroquiModel.criar_de_pacote_carregado(pacote)
+    assert len(model.obter_traducoes_em_memoria()) == 8
+    assert model.obter_entrada_traducao_memoria("ja", uid_c, "resumo") is not None
+
+    # Sidecar corrompido não bloqueia abertura do croqui (reporta erro e mantém carregamento funcional)
+    (pasta_db / "i18n" / "en.yaml").write_text(
+        "idioma: invalido_xx\nentidades: {}\n", encoding="utf-8"
+    )
+    pacote_err = carregar_pacote_croqui(pasta_db, executar_migracoes=False)
+    assert pacote_err is not None
+    assert pacote_err.traducoes_em_memoria == {}

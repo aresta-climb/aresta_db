@@ -28,6 +28,10 @@ class TipoEntidadeUid(IntEnum):
     SETOR = 2
     ESCALADA = 3
     PAGINA = 4
+    ESTACIONAMENTO = 5
+    TRECHO_NAVEGACAO = 6
+    MARCO_NAVEGACAO = 7
+    PATROCINADOR = 8
 
 
 @dataclass(slots=True)
@@ -48,6 +52,9 @@ class RegistroUid:
     secao_pagina: str | None = None  # Seção ('regras', 'explorar', 'comunidade') da página
     indice_enfiada: int | None = None  # Preenchido se for enfiada de via de múltiplas enfiadas
     escalada_pai_uid: str | None = None  # Preenchido se for enfiada, aponta para a escalada pai
+    rotulo_auxiliar: str | None = (
+        None  # Rótulo para estacionamentos, trechos, marcos e patrocinadores
+    )
 
     def obter_caminho_formatado(self) -> str:
         """Retorna o rótulo hierárquico legível pronto para exibição."""
@@ -73,6 +80,13 @@ class RegistroUid:
             return nome or prefixo
         elif self.tipo_id == TipoEntidadeUid.PAGINA:
             return f"📄 {self.titulo_pagina or 'Página'}"
+        elif self.tipo_id in (
+            TipoEntidadeUid.ESTACIONAMENTO,
+            TipoEntidadeUid.TRECHO_NAVEGACAO,
+            TipoEntidadeUid.MARCO_NAVEGACAO,
+            TipoEntidadeUid.PATROCINADOR,
+        ):
+            return self.rotulo_auxiliar or ""
         return ""
 
 
@@ -178,6 +192,43 @@ class IndiceUidsModel(QObject):
 
         # 2. Setores e grupos na raiz do Croqui
         self._carregar_setores_ou_grupos(croqui)
+
+        # 3. Patrocinadores e entidades traduzíveis do Mapa de Navegação (PEA-0023)
+        if hasattr(croqui, "patrocinadores"):
+            for pat in croqui.patrocinadores:
+                pat = _desembrulhar(pat)
+                uid_pat = getattr(pat, "uid", "")
+                if uid_pat:
+                    self._registros[uid_pat] = RegistroUid(
+                        uid=uid_pat,
+                        tipo_id=TipoEntidadeUid.PATROCINADOR,
+                        rotulo_auxiliar=str(getattr(pat, "nome", "") or "Patrocinador"),
+                    )
+                    self._obj_id_para_uid[id(pat)] = uid_pat
+                    self._uid_para_obj[uid_pat] = pat
+
+        if (
+            hasattr(croqui, "mapa_navegacao")
+            and croqui.HasField("mapa_navegacao")
+            and croqui.mapa_navegacao.HasField("conteudo")
+        ):
+            nav = _desembrulhar(croqui.mapa_navegacao.conteudo)
+            for colecao, tipo_ent, attr_rotulo, rotulo_padrao in (
+                ("estacionamentos", TipoEntidadeUid.ESTACIONAMENTO, "nome", "Estacionamento"),
+                ("trechos", TipoEntidadeUid.TRECHO_NAVEGACAO, "nome", "Trecho"),
+                ("marcos", TipoEntidadeUid.MARCO_NAVEGACAO, "titulo", "Marco"),
+            ):
+                for item in getattr(nav, colecao, ()):
+                    item = _desembrulhar(item)
+                    uid_item = getattr(item, "uid", "")
+                    if uid_item:
+                        self._registros[uid_item] = RegistroUid(
+                            uid=uid_item,
+                            tipo_id=tipo_ent,
+                            rotulo_auxiliar=str(getattr(item, attr_rotulo, "") or rotulo_padrao),
+                        )
+                        self._obj_id_para_uid[id(item)] = uid_item
+                        self._uid_para_obj[uid_item] = item
 
         self.indice_alterado.emit()
 

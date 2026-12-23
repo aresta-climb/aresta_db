@@ -14,6 +14,7 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Jobson Pereira
 - Juliano Magalhães
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -57,4 +58,4 @@ setores_ou_grupos:
 status_desenho_extraivel: TEM_DESENHO_MAS_NAO_EXTRAIDO
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

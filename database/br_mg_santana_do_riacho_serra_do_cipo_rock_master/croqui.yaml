@@ -15,6 +15,7 @@ caminho_thumbnail: imagens/setor_rock_master_p0_i0.webp
 creditos:
 - Associação de Escaladores da Serra do Cipó (AESC)
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   explorar:
     subpaginas:
@@ -29,4 +30,4 @@ setores_ou_grupos:
     caminho: setor_rock_master.md
 malha_estrada:
   caminho: malha_estrada.yaml
-ultima_migracao: 9
+ultima_migracao: 10

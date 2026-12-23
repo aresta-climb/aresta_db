@@ -16,6 +16,7 @@ creditos:
 - Equipe Igarameca
 - Alexsandro
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -85,4 +86,4 @@ malha_estrada:
   caminho: malha_estrada.yaml
 curadoria_betas:
   caminho: curadoria_betas.yaml
-ultima_migracao: 9
+ultima_migracao: 10

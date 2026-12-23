@@ -624,3 +624,26 @@ def test_historico_undo_redo_migrar_setor_sincroniza_indice(qapp):
         model.indice_uids.obter_caminho("esca_0000000003")
         == "Grupo Alfa > Setor Norte > Dinamico Supremo"
     )
+
+
+def test_indice_uids_indexa_patrocinadores_e_entidades_mapa_navegacao(qapp) -> None:
+    """Valida indexação O(1) de Patrocinador, Estacionamento, TrechoNavegacao e MarcoNavegacao."""
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.models.indice_uids_model import IndiceUidsModel, TipoEntidadeUid
+
+    croqui = croqui_pb2.Croqui(uid="CrqIdx00000001", nome="Pico")
+    croqui.patrocinadores.add(uid="PatIdx00000001", nome="Loja Rocha", mensagem="Apoio")
+    nav = croqui.mapa_navegacao.conteudo
+    nav.estacionamentos.add(uid="EstIdx00000001", nome="Estacionamento Sul")
+    nav.trechos.add(uid="TrcIdx00000001", nome="Trilha Principal")
+    nav.marcos.add(uid="MrcIdx00000001", titulo="Bifurcação")
+
+    indice = IndiceUidsModel(croqui)
+    assert indice.obter("PatIdx00000001").tipo_id == TipoEntidadeUid.PATROCINADOR
+    assert indice.obter_caminho("PatIdx00000001") == "Loja Rocha"
+    assert indice.obter("EstIdx00000001").tipo_id == TipoEntidadeUid.ESTACIONAMENTO
+    assert indice.obter_caminho("EstIdx00000001") == "Estacionamento Sul"
+    assert indice.obter("TrcIdx00000001").tipo_id == TipoEntidadeUid.TRECHO_NAVEGACAO
+    assert indice.obter_caminho("TrcIdx00000001") == "Trilha Principal"
+    assert indice.obter("MrcIdx00000001").tipo_id == TipoEntidadeUid.MARCO_NAVEGACAO
+    assert indice.obter_caminho("MrcIdx00000001") == "Bifurcação"

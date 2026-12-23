@@ -11,6 +11,7 @@ O uso da biblioteca externa 'nanoid' é estritamente encapsulado neste módulo.
 import re
 import string
 import urllib.parse
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +43,19 @@ def gerar_uid() -> str:
     e o alfabeto Base62 [0-9a-zA-Z].
     """
     return str(nanoid.generate(alphabet=ALFABETO_BASE62, size=TAMANHO_UID))
+
+
+def gerar_uid_unico(
+    uids_existentes: set[str],
+    *,
+    gerador: Callable[[], str] = gerar_uid,
+) -> str:
+    """Gera um UID válido ausente em `uids_existentes` e registra-o no conjunto."""
+    uid_final = gerador()
+    while uid_final in uids_existentes:
+        uid_final = gerador()
+    uids_existentes.add(uid_final)
+    return uid_final
 
 
 def validar_uid(uid: str | None) -> bool:
@@ -195,6 +209,58 @@ def sanear_uids_croqui(
                             _inserir_ou_mover_para_posicao(pagina, "uid", pagina_uid, 0)
                             modificado_yaml = True
 
+        for pat in dados_croqui.get("patrocinadores") or []:
+            if isinstance(pat, dict):
+                pat_uid = pat.get("uid")
+                if not validar_uid(pat_uid):
+                    _inserir_ou_mover_para_posicao(pat, "uid", gerar_uid(), 0)
+                    modificado_yaml = True
+                elif list(pat.keys())[0] != "uid":
+                    _inserir_ou_mover_para_posicao(pat, "uid", str(pat_uid), 0)
+                    modificado_yaml = True
+
+        def _sanear_colecoes_nav(nav_dict: dict[str, Any]) -> bool:
+            alterou_nav = False
+            for colecao_nav in ("estacionamentos", "trechos", "marcos"):
+                for item_nav in (
+                    el for el in (nav_dict.get(colecao_nav) or []) if isinstance(el, dict)
+                ):
+                    n_uid = item_nav.get("uid")
+                    if not validar_uid(n_uid):
+                        _inserir_ou_mover_para_posicao(item_nav, "uid", gerar_uid(), 0)
+                        alterou_nav = True
+                    elif list(item_nav.keys())[0] != "uid":
+                        _inserir_ou_mover_para_posicao(item_nav, "uid", str(n_uid), 0)
+                        alterou_nav = True
+            return alterou_nav
+
+        mapa_nav_raw = dados_croqui.get("mapa_navegacao")
+        if isinstance(mapa_nav_raw, dict):
+            if isinstance(mapa_nav_raw.get("conteudo"), dict):
+                if _sanear_colecoes_nav(mapa_nav_raw["conteudo"]):
+                    modificado_yaml = True
+            elif isinstance(mapa_nav_raw.get("caminho"), str):
+                nav_rel = mapa_nav_raw["caminho"].strip()
+                nav_path = pico_path / nav_rel
+                nav_dict_mem = None
+                if cache_md_memoria is not None and nav_rel in cache_md_memoria:
+                    fm_nav, _ = cache_md_memoria[nav_rel]
+                    if isinstance(fm_nav, dict):
+                        nav_dict_mem = fm_nav
+                elif nav_path.is_file():
+                    lido_nav = carregar_yaml(nav_path.read_text(encoding="utf-8"))
+                    if isinstance(lido_nav, dict):
+                        nav_dict_mem = lido_nav
+                if nav_dict_mem is not None and _sanear_colecoes_nav(nav_dict_mem):
+                    if persistir_no_disco and nav_path.is_file():
+                        if escrever_texto_se_modificado(
+                            nav_path,
+                            serializar_yaml(nav_dict_mem, incluir_cabecalho_spdx=True),
+                        ):
+                            houve_modificacao = True
+                    else:
+                        houve_modificacao = True
+
         from scripts.gerar_catalogo_sqlite_lib import extrair_localidade_do_slug
 
         id_slug = str(dados_croqui.get("id") or pico_path.name).strip()
@@ -319,6 +385,19 @@ def sanear_uids_croqui(
                         if nome_entidade:
                             mapa_escaladas_com_setor[(nome_entidade, nome_via)] = escalada["uid"]
                         mapa_escaladas_simples[nome_via] = escalada["uid"]
+
+                    vme = escalada.get("via_multiplas_enfiadas")
+                    if isinstance(vme, dict):
+                        for enfiada in (
+                            el for el in (vme.get("enfiadas") or []) if isinstance(el, dict)
+                        ):
+                            enf_uid = enfiada.get("uid")
+                            if not validar_uid(enf_uid):
+                                _inserir_ou_mover_para_posicao(enfiada, "uid", gerar_uid(), 0)
+                                modificado_md = True
+                            elif list(enfiada.keys())[0] != "uid":
+                                _inserir_ou_mover_para_posicao(enfiada, "uid", str(enf_uid), 0)
+                                modificado_md = True
 
         dados_md_carregados[md_path] = (dados, corpo, modificado_md)
 

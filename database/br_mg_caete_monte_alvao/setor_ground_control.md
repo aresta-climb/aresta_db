@@ -29,15 +29,18 @@ escaladas:
     comprimento_total: 70
     tipo_via_multiplas_enfiadas: TODA_FIXA
     enfiadas:
-    - via_esportiva:
+    - uid: YlM8n3L44WVVR2
+      via_esportiva:
         nome: L1
         dificuldade: BR_6
         extensao: 30
-    - via_esportiva:
+    - uid: T2bkybxOJHRuxh
+      via_esportiva:
         nome: L2
         dificuldade: BR_7A
         extensao: 18
-    - via_esportiva:
+    - uid: oPKdZlNVSL7hwS
+      via_esportiva:
         nome: L3
         dificuldade: BR_2SUP
         extensao: 22
@@ -100,11 +103,13 @@ escaladas:
     numero_enfiadas: 2
     comprimento_total: 50
     enfiadas:
-    - via_esportiva:
+    - uid: EAQYcC2uDEJ9Vv
+      via_esportiva:
         nome: L1
         dificuldade: BR_7B
         extensao: 30
-    - via_esportiva:
+    - uid: u6gK1m5eYSEFvc
+      via_esportiva:
         nome: L2
         dificuldade: BR_5SUP
         extensao: 20
@@ -130,11 +135,13 @@ escaladas:
     numero_enfiadas: 2
     comprimento_total: 55
     enfiadas:
-    - via_esportiva:
+    - uid: gmZ5iVZGmy6BGI
+      via_esportiva:
         nome: L1
         dificuldade: BR_4SUP
         extensao: 20
-    - via_esportiva:
+    - uid: 7y1tlwZplR54OM
+      via_esportiva:
         nome: L2
         dificuldade: BR_5SUP
         extensao: 35
@@ -151,11 +158,13 @@ escaladas:
     numero_enfiadas: 2
     comprimento_total: 55
     enfiadas:
-    - via_esportiva:
+    - uid: T6bDGkf9eEiRho
+      via_esportiva:
         nome: L1
         dificuldade: BR_4SUP
         extensao: 20
-    - via_esportiva:
+    - uid: 42MCdZ5Gx4dxqk
+      via_esportiva:
         nome: L2
         dificuldade: BR_6
         descricao: crux 7b

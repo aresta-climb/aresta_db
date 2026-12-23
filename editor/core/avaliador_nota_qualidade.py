@@ -387,6 +387,27 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
             "betas_nao_revisados, peça revisão humana na aba Betas pelos últimos +25 pts."
         ),
     ),
+    EspecificacaoTarefaQualidade(
+        id_tarefa="etapa2_traducoes_croqui",
+        etapa=2,
+        pontos_maximos=100,
+        tipo_pontuacao="proporcional",
+        meta_proporcao=1.0,
+        regra_pontuacao=(
+            "Proporcional até 100% dos campos traduzíveis da matriz canônica traduzidos e "
+            "atualizados (hash_origem idêntico) nos 8 idiomas-alvo."
+        ),
+        autonomia_ia="autonoma",
+        ferramentas_mcp=(
+            "aresta_listar_traducoes_pendentes",
+            "aresta_salvar_traducoes_croqui",
+        ),
+        orientacao_handoff_humano=(
+            "Totalmente autônoma: liste campos pendentes ou desatualizados com "
+            "aresta_listar_traducoes_pendentes e salve traduções de alta qualidade por idioma "
+            "usando aresta_salvar_traducoes_croqui preservando URLs e sintaxe Markdown."
+        ),
+    ),
     # Etapa 3: Lapidação, História e Comunidade (10 pontos cada)
     EspecificacaoTarefaQualidade(
         id_tarefa="etapa3_creditos",
@@ -986,11 +1007,14 @@ def avaliar_nota_qualidade_croqui(
     *,
     croqui_path: Path | None = None,
     cache_md: Mapping[str, tuple[dict[str, Any] | None, str]] | None = None,
+    traducoes_em_memoria: Mapping[str, Any] | None = None,
 ) -> ResultadoNotaQualidade:
     """
     Avalia um croqui (instância Protobuf `Croqui`, `CroquiModel` ou `dict` YAML/compilado)
     e retorna o `ResultadoNotaQualidade` com a pontuação total e o diagnóstico das 3 etapas.
     """
+    if traducoes_em_memoria is None and hasattr(croqui, "obter_traducoes_em_memoria"):
+        traducoes_em_memoria = croqui.obter_traducoes_em_memoria()
     dados = _converter_para_dicionario(croqui)
     if not dados and croqui_path is not None and (croqui_path / "croqui.yaml").is_file():
         from editor.core.serializacao_util import carregar_yaml
@@ -2195,6 +2219,67 @@ def avaliar_nota_qualidade_croqui(
         pendencias=tuple(pend_betas),
     )
 
+    # 2.10 Traduções do croqui nos 8 idiomas-alvo (100% meta, 100 pts)
+    from editor.core.traducoes_croqui import diagnosticar_traducoes_croqui
+
+    diag_trad = diagnosticar_traducoes_croqui(
+        dados,
+        croqui_path=croqui_path,
+        cache_md=cache_md,
+        traducoes_em_memoria=traducoes_em_memoria,
+    )
+    pts_trad, conc_trad = _pontuar_cobertura(
+        diag_trad.atualizados,
+        diag_trad.total_esperado,
+        100,
+        meta=1.0,
+        possui_estrutura_base=diag_trad.total_esperado > 0,
+    )
+    pend_trad: list[PendenciaQualidade] = []
+    contagem_por_idioma: dict[str, list[int]] = {loc: [0, 0] for loc in diag_trad.idiomas_alvo}
+    for item_t in diag_trad.itens:
+        if item_t.status == "faltando":
+            contagem_por_idioma[item_t.idioma][0] += 1
+        elif item_t.status == "desatualizada":
+            contagem_por_idioma[item_t.idioma][1] += 1
+    for loc_pend, (qtd_falt, qtd_desat) in contagem_por_idioma.items():
+        if qtd_falt > 0 or qtd_desat > 0:
+            pend_trad.append(
+                PendenciaQualidade(
+                    uid=uid_croqui,
+                    nome=f"Tradução ({loc_pend.upper()})",
+                    tipo_entidade="Traducao",
+                    alvo_mcp=f"i18n/{loc_pend}.yaml",
+                    campos_faltantes=(loc_pend,),
+                    motivo=(
+                        f"{qtd_falt} campo(s) faltando e "
+                        f"{qtd_desat} desatualizado(s) em '{loc_pend}'."
+                    ),
+                )
+            )
+    t2_traducoes = _construir_tarefa(
+        "etapa2_traducoes_croqui",
+        titulo="Traduções do croqui (8 idiomas-alvo)",
+        descricao=(
+            "Traduzir e manter atualizados todos os textos do croqui nos 8 idiomas-alvo "
+            "para suporte global offline-first."
+        ),
+        pontos_obtidos=pts_trad,
+        concluida=conc_trad,
+        progresso_atual=diag_trad.atualizados,
+        progresso_total=max(1, diag_trad.total_esperado),
+        acoes=(AcaoTarefaQualidade("Abrir traduções", "page:traducoes"),),
+        detalhes={
+            "idioma_original": diag_trad.idioma_original,
+            "total_campos_originais": diag_trad.total_campos,
+            "total_esperado": diag_trad.total_esperado,
+            "atualizados": diag_trad.atualizados,
+            "faltando": diag_trad.faltando,
+            "desatualizadas": diag_trad.desatualizados,
+        },
+        pendencias=tuple(pend_trad),
+    )
+
     tarefas_etapa2 = (
         t2_coord_setores,
         t2_trilhas,
@@ -2205,6 +2290,7 @@ def avaliar_nota_qualidade_croqui(
         t2_descricoes,
         t2_fotos_capa,
         t2_betas,
+        t2_traducoes,
     )
 
     # =========================================================================

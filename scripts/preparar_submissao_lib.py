@@ -979,6 +979,13 @@ def auditar_uids_database(
                     raise ErroValidacaoCroqui(
                         f"Escalada '{nome_esc}' em {origem} possui UID ausente ou inválido: '{esc_uid}'"
                     )
+                vme = esc.get("via_multiplas_enfiadas")
+                if isinstance(vme, dict):
+                    for idx_enf, enf in enumerate(vme.get("enfiadas") or [], 1):
+                        if isinstance(enf, dict) and not validar_uid(enf.get("uid")):
+                            raise ErroValidacaoCroqui(
+                                f"Enfiada #{idx_enf} em {origem} possui UID ausente ou inválido: '{enf.get('uid')}'"
+                            )
 
         for mapa in dados.get("mapas", []):
             if isinstance(mapa, dict):
@@ -1001,6 +1008,43 @@ def auditar_uids_database(
         tipo = "setor" if "setor" in sg else "grupo"
         obj = sg.get(tipo, {})
         _auditar_entidade(obj, tipo)
+
+    for idx_pat, pat in enumerate(croqui_data.get("patrocinadores") or [], 1):
+        if isinstance(pat, dict) and not validar_uid(pat.get("uid")):
+            nome_pat = pat.get("nome") or f"#{idx_pat}"
+            raise ErroValidacaoCroqui(
+                f"Patrocinador '{nome_pat}' em {pico_path.name} possui UID ausente ou inválido: '{pat.get('uid')}'"
+            )
+
+    mapa_nav = croqui_data.get("mapa_navegacao")
+    nav_dados: dict[str, Any] | None = None
+    nav_origem = f"{pico_path.name} (mapa_navegacao)"
+    if isinstance(mapa_nav, dict):
+        if isinstance(mapa_nav.get("conteudo"), dict):
+            nav_dados = mapa_nav["conteudo"]
+        elif isinstance(mapa_nav.get("caminho"), str) and mapa_nav["caminho"].strip():
+            nav_path = pico_path / mapa_nav["caminho"].strip()
+            nav_origem = nav_path.name
+            if cache_md is not None and _chave_cache_md(nav_path, pico_path) in cache_md:
+                fm_nav, _ = cache_md[_chave_cache_md(nav_path, pico_path)]
+                if isinstance(fm_nav, dict):
+                    nav_dados = fm_nav
+            elif nav_path.is_file():
+                carregado_nav = carregar_yaml(nav_path.read_text(encoding="utf-8"))
+                if isinstance(carregado_nav, dict):
+                    nav_dados = carregado_nav
+
+    if isinstance(nav_dados, dict):
+        for colecao, rotulo in (
+            ("estacionamentos", "Estacionamento"),
+            ("trechos", "TrechoNavegacao"),
+            ("marcos", "MarcoNavegacao"),
+        ):
+            for idx_ent, ent_nav in enumerate(nav_dados.get(colecao) or [], 1):
+                if isinstance(ent_nav, dict) and not validar_uid(ent_nav.get("uid")):
+                    raise ErroValidacaoCroqui(
+                        f"{rotulo} #{idx_ent} em {nav_origem} possui UID ausente ou inválido: '{ent_nav.get('uid')}'"
+                    )
 
 
 def sanear_uids_database(
@@ -1123,6 +1167,12 @@ def corrigir_database(
             texto_extra = yaml_extra.read_text(encoding="utf-8")
             if not _tem_cabecalho_spdx_valido(texto_extra, ".yaml"):
                 arquivos_sem_spdx.add(yaml_extra)
+        pasta_i18n = pico_path / "i18n"
+        if pasta_i18n.is_dir():
+            for yaml_i18n in sorted(p for p in pasta_i18n.glob("*.yaml") if p.is_file()):
+                texto_i18n = yaml_i18n.read_text(encoding="utf-8")
+                if not _tem_cabecalho_spdx_valido(texto_i18n, ".yaml"):
+                    arquivos_sem_spdx.add(yaml_i18n)
 
     # Saneamento contínuo e idempotente de UIDs e referências operando em memória
     if sanear_uids_database(
@@ -2303,19 +2353,6 @@ def sintetizar_retrocompatibilidade_pico_v4(croqui_data: dict[str, Any]) -> None
     croqui_data["picos"] = [pico_espelhado]
 
 
-def sintetizar_retrocompatibilidade_resumo_v4(
-    resumo_msg: Any, item_yaml: dict[str, Any] | None = None
-) -> None:
-    """
-    Espelha `ResumoCroqui.resumo` no campo legado `ResumoCroqui.descricao` (e no dicionário
-    de `indice.yaml` quando fornecido) para compatibilidade binária `v4`.
-    """
-    texto_resumo = str(resumo_msg.resumo or "")
-    resumo_msg.descricao = texto_resumo
-    if item_yaml is not None:
-        item_yaml["descricao"] = texto_resumo
-
-
 def compilar_croqui(
     pico_path: Path,
     destino_yaml: Path | None,
@@ -2537,6 +2574,17 @@ def compilar_croqui(
     # 4. Injeta metadados extras (ex: checksums de imagens)
     if dados_extras:
         croqui_data.update(dados_extras)
+
+    # 4.1. Anuncia idiomas de tradução disponíveis em `precomputados.idiomas_traducao_disponiveis`
+    idiomas_trad = sorted(
+        Path(str(arq.get("caminho", ""))).stem
+        for arq in croqui_data.get("arquivos_externos", [])
+        if isinstance(arq, dict)
+        and str(arq.get("caminho", "")).startswith("traducoes/")
+        and str(arq.get("caminho", "")).endswith(".binarypb")
+    )
+    if idiomas_trad:
+        croqui_data.setdefault("precomputados", {})["idiomas_traducao_disponiveis"] = idiomas_trad
 
     # 5. Síntese dual-write v4 no último instante e serialização de compilado.yaml / compilado.binarypb
     sintetizar_retrocompatibilidade_paginas_v4(croqui_data)

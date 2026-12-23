@@ -58,11 +58,13 @@ escaladas:
     comprimento_total: 50
     tipo_via_multiplas_enfiadas: MISTA
     enfiadas:
-    - via_esportiva:
+    - uid: NhJ5ThCogdAcrJ
+      via_esportiva:
         nome: L1
         dificuldade: BR_4
         extensao: 15
-    - via_esportiva:
+    - uid: v91PKPZ4YP43C0
+      via_esportiva:
         nome: L2
         dificuldade: BR_6
         extensao: 35
