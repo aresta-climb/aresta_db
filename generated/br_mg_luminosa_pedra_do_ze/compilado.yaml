@@ -6,6 +6,7 @@ estado: MG
 caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - Bruno Matta (Kbeça)
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -380,7 +381,7 @@ setores_ou_grupos:
         total_escaladas: 25
         total_esportivas: 12
         total_multiplas_enfiadas: 1
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 25
   total_setores: 1

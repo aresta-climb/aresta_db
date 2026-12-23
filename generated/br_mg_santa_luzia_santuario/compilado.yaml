@@ -12,6 +12,7 @@ creditos:
 - Júlia Lima
 - Lucas Rocha
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:
@@ -448,10 +449,12 @@ setores_ou_grupos:
           nome: O PECADOR
           dificuldade_maxima: BR_8B
           enfiadas:
-          - via_esportiva:
+          - uid: OLMZPMa5pPhbp6
+            via_esportiva:
               nome: P1
               dificuldade: BR_7B
-          - via_esportiva:
+          - uid: AAMbz7rJv7QEhx
+            via_esportiva:
               nome: P2
               dificuldade: BR_8B
       - uid: L8GtZBiK3uDSFm
@@ -459,10 +462,12 @@ setores_ou_grupos:
           nome: PROMESSA É DÍVIDA
           dificuldade_maxima: BR_8A
           enfiadas:
-          - via_esportiva:
+          - uid: qNRAwDzchXRvcd
+            via_esportiva:
               nome: P1
               dificuldade: BR_7A
-          - via_esportiva:
+          - uid: tz3VnihYl2JwjM
+            via_esportiva:
               nome: P2
               dificuldade: BR_8A
       - uid: TjoEniIfdfE9Ud
@@ -470,10 +475,12 @@ setores_ou_grupos:
           nome: RINS DE PEDRA
           dificuldade_maxima: BR_8B
           enfiadas:
-          - via_esportiva:
+          - uid: Tbqv6gE5UQmNzZ
+            via_esportiva:
               nome: P1
               dificuldade: BR_6
-          - via_esportiva:
+          - uid: Xy83D9oWwRMtFx
+            via_esportiva:
               nome: P2
               dificuldade: BR_8B
       - uid: QMZnb5VOgCJMcc
@@ -481,10 +488,12 @@ setores_ou_grupos:
           nome: PAGADOR DE PROMESSA
           dificuldade_maxima: BR_8B
           enfiadas:
-          - via_esportiva:
+          - uid: 5S1Bxje0B6S0Hp
+            via_esportiva:
               nome: P1
               dificuldade: BR_8A
-          - via_esportiva:
+          - uid: nPDto2SWWUF2x2
+            via_esportiva:
               nome: P2
               dificuldade: BR_8B
       - uid: pmXoC5dyY42w4K
@@ -508,13 +517,16 @@ setores_ou_grupos:
           nome: O ESPECIALISTA
           dificuldade_maxima: BR_9C
           enfiadas:
-          - via_esportiva:
+          - uid: M1ILqvVd5tBlWp
+            via_esportiva:
               nome: P1
               dificuldade: BR_9B
-          - via_esportiva:
+          - uid: hQeZc0uARwJ7x1
+            via_esportiva:
               nome: P2
               dificuldade: BR_9C
-          - via_esportiva:
+          - uid: mAXX7E44aldhNk
+            via_esportiva:
               nome: P3
               dificuldade: PROJETO
       - uid: AJcs2YBVhtjoFq
@@ -526,10 +538,12 @@ setores_ou_grupos:
           nome: MARIA MADALENA
           dificuldade_maxima: PROJETO
           enfiadas:
-          - via_esportiva:
+          - uid: WmFwBZ9FW06Rdz
+            via_esportiva:
               nome: P1
               dificuldade: PROJETO
-          - via_esportiva:
+          - uid: D4tCNeS3UJ7gRE
+            via_esportiva:
               nome: P2
               dificuldade: PROJETO
       descricao: ''
@@ -779,13 +793,16 @@ setores_ou_grupos:
           nome: MEU AMIGO CHARLIE BROWN
           dificuldade_maxima: BR_10A
           enfiadas:
-          - via_esportiva:
+          - uid: s1OxROD9g4P4Tc
+            via_esportiva:
               nome: P1
               dificuldade: BR_7C
-          - via_esportiva:
+          - uid: Tu0gBESQqNCbST
+            via_esportiva:
               nome: P2
               dificuldade: BR_9B
-          - via_esportiva:
+          - uid: k4674nBuPdMYy2
+            via_esportiva:
               nome: P3
               dificuldade: BR_10A
       - uid: kCLqk6HpbonTPt
@@ -793,13 +810,16 @@ setores_ou_grupos:
           nome: PAI NOSSO
           dificuldade_maxima: BR_9B
           enfiadas:
-          - via_esportiva:
+          - uid: M8TVdnM4CZqm5c
+            via_esportiva:
               nome: P1
               dificuldade: BR_7C
-          - via_esportiva:
+          - uid: tiN9KwKGAAvgVM
+            via_esportiva:
               nome: P2
               dificuldade: BR_8C
-          - via_esportiva:
+          - uid: 03h21mNH647zJc
+            via_esportiva:
               nome: P3
               dificuldade: BR_9B
       - uid: fIUdmHpWRMjJuy
@@ -807,10 +827,12 @@ setores_ou_grupos:
           nome: NEM TUDO É PERFEITO
           dificuldade_maxima: BR_9B
           enfiadas:
-          - via_esportiva:
+          - uid: uefRjopRPaIlXT
+            via_esportiva:
               nome: P1
               dificuldade: BR_8B
-          - via_esportiva:
+          - uid: pPVEwjzytmWvsa
+            via_esportiva:
               nome: P2
               dificuldade: BR_9B
       - uid: tPhRmjIMiCiMzm
@@ -818,10 +840,12 @@ setores_ou_grupos:
           nome: DIAS DE LUTA DIAS DE GLÓRIA
           dificuldade_maxima: BR_10A
           enfiadas:
-          - via_esportiva:
+          - uid: qMWCcSsJwUJDyn
+            via_esportiva:
               nome: P1
               dificuldade: BR_9A
-          - via_esportiva:
+          - uid: usaI1HFkrPB88q
+            via_esportiva:
               nome: P2
               dificuldade: BR_10A
       - uid: 6BolXGNpTjwcr0
@@ -829,13 +853,16 @@ setores_ou_grupos:
           nome: MADE IN BRAZIL
           dificuldade_maxima: BR_10B
           enfiadas:
-          - via_esportiva:
+          - uid: AxD8KjeJxO75Nf
+            via_esportiva:
               nome: P1
               dificuldade: BR_8A
-          - via_esportiva:
+          - uid: WiRcPBd5GBYToB
+            via_esportiva:
               nome: P2
               dificuldade: BR_9B
-          - via_esportiva:
+          - uid: jYSMLbIKSnzcyW
+            via_esportiva:
               nome: P3
               dificuldade: BR_10B
       - uid: EgwuJT9ibblC9i
@@ -843,13 +870,16 @@ setores_ou_grupos:
           nome: SANTA KLAUSS
           dificuldade_maxima: BR_10C
           enfiadas:
-          - via_esportiva:
+          - uid: jO5UvazoEMwEJJ
+            via_esportiva:
               nome: P1
               dificuldade: BR_8C
-          - via_esportiva:
+          - uid: 3SaGZLO8ct0z4f
+            via_esportiva:
               nome: P2
               dificuldade: BR_9C
-          - via_esportiva:
+          - uid: SLmm5YmkBjEiff
+            via_esportiva:
               nome: P3
               dificuldade: BR_10C
       - uid: HKdDb12M23KTwi
@@ -869,19 +899,24 @@ setores_ou_grupos:
           nome: TIRANOS DE PLANTÃO
           dificuldade_maxima: BR_9C
           enfiadas:
-          - via_esportiva:
+          - uid: SE2PrqRj7q6sLT
+            via_esportiva:
               nome: P1
               dificuldade: BR_7B
-          - via_esportiva:
+          - uid: kLqfFXMmIoDuKu
+            via_esportiva:
               nome: P2
               dificuldade: BR_8B
-          - via_esportiva:
+          - uid: wc47O5ex5esiFU
+            via_esportiva:
               nome: P3
               dificuldade: BR_9A
-          - via_esportiva:
+          - uid: MODJ8ZaYC8H5pN
+            via_esportiva:
               nome: P4
               dificuldade: BR_9B
-          - via_esportiva:
+          - uid: VKcRB0sgkYnkWs
+            via_esportiva:
               nome: P5
               dificuldade: BR_9C
       - uid: JlE3PwZzrMPvcV
@@ -889,10 +924,12 @@ setores_ou_grupos:
           nome: SANTO GRAU
           dificuldade_maxima: PROJETO
           enfiadas:
-          - via_esportiva:
+          - uid: XP5UwREwD4vwlW
+            via_esportiva:
               nome: P1
               dificuldade: BR_9B
-          - via_esportiva:
+          - uid: G4xUB9DmqOvvvA
+            via_esportiva:
               nome: P2
               dificuldade: PROJETO
       - uid: lQvnKMNwGg6dFd
@@ -900,13 +937,16 @@ setores_ou_grupos:
           nome: SANTA LINEA
           dificuldade_maxima: PROJETO
           enfiadas:
-          - via_esportiva:
+          - uid: GCg1O89wmFtXmg
+            via_esportiva:
               nome: P1
               dificuldade: BR_10A
-          - via_esportiva:
+          - uid: I19rOwNrbfek7H
+            via_esportiva:
               nome: P2
               dificuldade: BR_11A
-          - via_esportiva:
+          - uid: FL5ZTSMYFmDyT1
+            via_esportiva:
               nome: P3
               dificuldade: PROJETO
       - uid: IGmMi3yV7ad9c2
@@ -914,10 +954,12 @@ setores_ou_grupos:
           nome: SÓ OS LOUCOS SABEM
           dificuldade_maxima: BR_9A
           enfiadas:
-          - via_esportiva:
+          - uid: uRKg6MFAneO1s3
+            via_esportiva:
               nome: P1
               dificuldade: BR_8A
-          - via_esportiva:
+          - uid: tS9CVRmEOBZM7e
+            via_esportiva:
               nome: P2
               dificuldade: BR_9A
       - uid: 2YqwWQY0jOtjCj
@@ -925,13 +967,16 @@ setores_ou_grupos:
           nome: CHÁ NA CARTOLINA
           dificuldade_maxima: BR_9B
           enfiadas:
-          - via_esportiva:
+          - uid: yBOyDphpuMQrmi
+            via_esportiva:
               nome: P1
               dificuldade: BR_7B
-          - via_esportiva:
+          - uid: zwFTfgf8f6e8s7
+            via_esportiva:
               nome: P2
               dificuldade: BR_8B
-          - via_esportiva:
+          - uid: JQVzrUd5kxFD4i
+            via_esportiva:
               nome: P3
               dificuldade: BR_9B
       - uid: 9j3ZZ5BmAaVPSG
@@ -939,13 +984,16 @@ setores_ou_grupos:
           nome: AVE MARIA
           dificuldade_maxima: BR_9C
           enfiadas:
-          - via_esportiva:
+          - uid: aD05rQKL6KpHc1
+            via_esportiva:
               nome: P1
               dificuldade: BR_7B
-          - via_esportiva:
+          - uid: e9RVRortJY2o4n
+            via_esportiva:
               nome: P2
               dificuldade: BR_8B
-          - via_esportiva:
+          - uid: Qyc3KRstQQacdq
+            via_esportiva:
               nome: P3
               dificuldade: BR_9C
       descricao: |-
@@ -1214,13 +1262,16 @@ setores_ou_grupos:
           nome: O PODER DO ROCAMBOLE
           dificuldade_maxima: BR_10A
           enfiadas:
-          - via_esportiva:
+          - uid: 4IocqpCcwam21G
+            via_esportiva:
               nome: P1
               dificuldade: BR_10A
-          - via_esportiva:
+          - uid: bvtwiyZB4jl4OO
+            via_esportiva:
               nome: P2
               dificuldade: PROJETO
-          - via_esportiva:
+          - uid: FJVoO5SZZCaCRc
+            via_esportiva:
               nome: P3
               dificuldade: PROJETO
       - uid: W18n7Ow1KIsRVh
@@ -1251,13 +1302,16 @@ setores_ou_grupos:
           nome: BUFFALO BILL
           dificuldade_maxima: BR_9A
           enfiadas:
-          - via_esportiva:
+          - uid: HHJJLFp37H2Ikh
+            via_esportiva:
               nome: P1
               dificuldade: BR_9A
-          - via_esportiva:
+          - uid: b8KmexW1MUEU57
+            via_esportiva:
               nome: P2
               dificuldade: PROJETO
-          - via_esportiva:
+          - uid: EyZyG9RhpiNPBs
+            via_esportiva:
               nome: P3
               dificuldade: PROJETO
       - uid: gOH21l7Miy0t42
@@ -1265,10 +1319,12 @@ setores_ou_grupos:
           nome: HANIBALL
           dificuldade_maxima: BR_9B
           enfiadas:
-          - via_esportiva:
+          - uid: zyfLRZwrODX1vU
+            via_esportiva:
               nome: P1
               dificuldade: BR_7A
-          - via_esportiva:
+          - uid: QVqyJ3m18aFi38
+            via_esportiva:
               nome: P2
               dificuldade: BR_9B
       - uid: cN0nIbp3fXQLMC
@@ -1276,16 +1332,20 @@ setores_ou_grupos:
           nome: DEMOCRACIA
           dificuldade_maxima: BR_9C
           enfiadas:
-          - via_esportiva:
+          - uid: OODqONvBrLp0ZK
+            via_esportiva:
               nome: P1
               dificuldade: BR_7A
-          - via_esportiva:
+          - uid: f3orOKH9PziDLs
+            via_esportiva:
               nome: P2
               dificuldade: BR_8A
-          - via_esportiva:
+          - uid: y1vIZMby3YVgwC
+            via_esportiva:
               nome: P3
               dificuldade: BR_9A
-          - via_esportiva:
+          - uid: y8UeoGAwJHkVa2
+            via_esportiva:
               nome: P4
               dificuldade: BR_9C
       - uid: YlWtchVcWaq3Ok
@@ -1293,10 +1353,12 @@ setores_ou_grupos:
           nome: DIA DE REIS
           dificuldade_maxima: BR_8B
           enfiadas:
-          - via_esportiva:
+          - uid: Ezac5VEaLjqI7k
+            via_esportiva:
               nome: P1
               dificuldade: BR_7C
-          - via_esportiva:
+          - uid: rLGCKJC0rWr1rK
+            via_esportiva:
               nome: P2
               dificuldade: BR_8B
       - uid: t0coRpDPRfYxoq
@@ -1304,10 +1366,12 @@ setores_ou_grupos:
           nome: JOANA D'ARC
           dificuldade_maxima: BR_8C
           enfiadas:
-          - via_esportiva:
+          - uid: VZSXO7EPEf1Jhr
+            via_esportiva:
               nome: P1
               dificuldade: BR_7B
-          - via_esportiva:
+          - uid: EYknxJRW0T9bRC
+            via_esportiva:
               nome: P2
               dificuldade: BR_8C
       - uid: k9R2FthEIOK4bG
@@ -1319,10 +1383,12 @@ setores_ou_grupos:
           nome: SANTA FÉ
           dificuldade_maxima: BR_8B
           enfiadas:
-          - via_esportiva:
+          - uid: 4XKi9qVA3DIQOM
+            via_esportiva:
               nome: P1
               dificuldade: BR_7C
-          - via_esportiva:
+          - uid: G4gJjIVJzzqw0M
+            via_esportiva:
               nome: P2
               dificuldade: BR_8B
       - uid: mQeQkGR44hEDrz
@@ -4966,7 +5032,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 111
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 46
   total_setores: 3
@@ -5401,10 +5467,12 @@ picos:
             nome: O PECADOR
             dificuldade_maxima: BR_8B
             enfiadas:
-            - via_esportiva:
+            - uid: OLMZPMa5pPhbp6
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7B
-            - via_esportiva:
+            - uid: AAMbz7rJv7QEhx
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8B
         - uid: L8GtZBiK3uDSFm
@@ -5412,10 +5480,12 @@ picos:
             nome: PROMESSA É DÍVIDA
             dificuldade_maxima: BR_8A
             enfiadas:
-            - via_esportiva:
+            - uid: qNRAwDzchXRvcd
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7A
-            - via_esportiva:
+            - uid: tz3VnihYl2JwjM
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8A
         - uid: TjoEniIfdfE9Ud
@@ -5423,10 +5493,12 @@ picos:
             nome: RINS DE PEDRA
             dificuldade_maxima: BR_8B
             enfiadas:
-            - via_esportiva:
+            - uid: Tbqv6gE5UQmNzZ
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_6
-            - via_esportiva:
+            - uid: Xy83D9oWwRMtFx
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8B
         - uid: QMZnb5VOgCJMcc
@@ -5434,10 +5506,12 @@ picos:
             nome: PAGADOR DE PROMESSA
             dificuldade_maxima: BR_8B
             enfiadas:
-            - via_esportiva:
+            - uid: 5S1Bxje0B6S0Hp
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_8A
-            - via_esportiva:
+            - uid: nPDto2SWWUF2x2
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8B
         - uid: pmXoC5dyY42w4K
@@ -5461,13 +5535,16 @@ picos:
             nome: O ESPECIALISTA
             dificuldade_maxima: BR_9C
             enfiadas:
-            - via_esportiva:
+            - uid: M1ILqvVd5tBlWp
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_9B
-            - via_esportiva:
+            - uid: hQeZc0uARwJ7x1
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_9C
-            - via_esportiva:
+            - uid: mAXX7E44aldhNk
+              via_esportiva:
                 nome: P3
                 dificuldade: PROJETO
         - uid: AJcs2YBVhtjoFq
@@ -5479,10 +5556,12 @@ picos:
             nome: MARIA MADALENA
             dificuldade_maxima: PROJETO
             enfiadas:
-            - via_esportiva:
+            - uid: WmFwBZ9FW06Rdz
+              via_esportiva:
                 nome: P1
                 dificuldade: PROJETO
-            - via_esportiva:
+            - uid: D4tCNeS3UJ7gRE
+              via_esportiva:
                 nome: P2
                 dificuldade: PROJETO
         descricao: ''
@@ -5732,13 +5811,16 @@ picos:
             nome: MEU AMIGO CHARLIE BROWN
             dificuldade_maxima: BR_10A
             enfiadas:
-            - via_esportiva:
+            - uid: s1OxROD9g4P4Tc
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7C
-            - via_esportiva:
+            - uid: Tu0gBESQqNCbST
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_9B
-            - via_esportiva:
+            - uid: k4674nBuPdMYy2
+              via_esportiva:
                 nome: P3
                 dificuldade: BR_10A
         - uid: kCLqk6HpbonTPt
@@ -5746,13 +5828,16 @@ picos:
             nome: PAI NOSSO
             dificuldade_maxima: BR_9B
             enfiadas:
-            - via_esportiva:
+            - uid: M8TVdnM4CZqm5c
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7C
-            - via_esportiva:
+            - uid: tiN9KwKGAAvgVM
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8C
-            - via_esportiva:
+            - uid: 03h21mNH647zJc
+              via_esportiva:
                 nome: P3
                 dificuldade: BR_9B
         - uid: fIUdmHpWRMjJuy
@@ -5760,10 +5845,12 @@ picos:
             nome: NEM TUDO É PERFEITO
             dificuldade_maxima: BR_9B
             enfiadas:
-            - via_esportiva:
+            - uid: uefRjopRPaIlXT
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_8B
-            - via_esportiva:
+            - uid: pPVEwjzytmWvsa
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_9B
         - uid: tPhRmjIMiCiMzm
@@ -5771,10 +5858,12 @@ picos:
             nome: DIAS DE LUTA DIAS DE GLÓRIA
             dificuldade_maxima: BR_10A
             enfiadas:
-            - via_esportiva:
+            - uid: qMWCcSsJwUJDyn
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_9A
-            - via_esportiva:
+            - uid: usaI1HFkrPB88q
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_10A
         - uid: 6BolXGNpTjwcr0
@@ -5782,13 +5871,16 @@ picos:
             nome: MADE IN BRAZIL
             dificuldade_maxima: BR_10B
             enfiadas:
-            - via_esportiva:
+            - uid: AxD8KjeJxO75Nf
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_8A
-            - via_esportiva:
+            - uid: WiRcPBd5GBYToB
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_9B
-            - via_esportiva:
+            - uid: jYSMLbIKSnzcyW
+              via_esportiva:
                 nome: P3
                 dificuldade: BR_10B
         - uid: EgwuJT9ibblC9i
@@ -5796,13 +5888,16 @@ picos:
             nome: SANTA KLAUSS
             dificuldade_maxima: BR_10C
             enfiadas:
-            - via_esportiva:
+            - uid: jO5UvazoEMwEJJ
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_8C
-            - via_esportiva:
+            - uid: 3SaGZLO8ct0z4f
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_9C
-            - via_esportiva:
+            - uid: SLmm5YmkBjEiff
+              via_esportiva:
                 nome: P3
                 dificuldade: BR_10C
         - uid: HKdDb12M23KTwi
@@ -5822,19 +5917,24 @@ picos:
             nome: TIRANOS DE PLANTÃO
             dificuldade_maxima: BR_9C
             enfiadas:
-            - via_esportiva:
+            - uid: SE2PrqRj7q6sLT
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7B
-            - via_esportiva:
+            - uid: kLqfFXMmIoDuKu
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8B
-            - via_esportiva:
+            - uid: wc47O5ex5esiFU
+              via_esportiva:
                 nome: P3
                 dificuldade: BR_9A
-            - via_esportiva:
+            - uid: MODJ8ZaYC8H5pN
+              via_esportiva:
                 nome: P4
                 dificuldade: BR_9B
-            - via_esportiva:
+            - uid: VKcRB0sgkYnkWs
+              via_esportiva:
                 nome: P5
                 dificuldade: BR_9C
         - uid: JlE3PwZzrMPvcV
@@ -5842,10 +5942,12 @@ picos:
             nome: SANTO GRAU
             dificuldade_maxima: PROJETO
             enfiadas:
-            - via_esportiva:
+            - uid: XP5UwREwD4vwlW
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_9B
-            - via_esportiva:
+            - uid: G4xUB9DmqOvvvA
+              via_esportiva:
                 nome: P2
                 dificuldade: PROJETO
         - uid: lQvnKMNwGg6dFd
@@ -5853,13 +5955,16 @@ picos:
             nome: SANTA LINEA
             dificuldade_maxima: PROJETO
             enfiadas:
-            - via_esportiva:
+            - uid: GCg1O89wmFtXmg
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_10A
-            - via_esportiva:
+            - uid: I19rOwNrbfek7H
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_11A
-            - via_esportiva:
+            - uid: FL5ZTSMYFmDyT1
+              via_esportiva:
                 nome: P3
                 dificuldade: PROJETO
         - uid: IGmMi3yV7ad9c2
@@ -5867,10 +5972,12 @@ picos:
             nome: SÓ OS LOUCOS SABEM
             dificuldade_maxima: BR_9A
             enfiadas:
-            - via_esportiva:
+            - uid: uRKg6MFAneO1s3
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_8A
-            - via_esportiva:
+            - uid: tS9CVRmEOBZM7e
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_9A
         - uid: 2YqwWQY0jOtjCj
@@ -5878,13 +5985,16 @@ picos:
             nome: CHÁ NA CARTOLINA
             dificuldade_maxima: BR_9B
             enfiadas:
-            - via_esportiva:
+            - uid: yBOyDphpuMQrmi
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7B
-            - via_esportiva:
+            - uid: zwFTfgf8f6e8s7
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8B
-            - via_esportiva:
+            - uid: JQVzrUd5kxFD4i
+              via_esportiva:
                 nome: P3
                 dificuldade: BR_9B
         - uid: 9j3ZZ5BmAaVPSG
@@ -5892,13 +6002,16 @@ picos:
             nome: AVE MARIA
             dificuldade_maxima: BR_9C
             enfiadas:
-            - via_esportiva:
+            - uid: aD05rQKL6KpHc1
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7B
-            - via_esportiva:
+            - uid: e9RVRortJY2o4n
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8B
-            - via_esportiva:
+            - uid: Qyc3KRstQQacdq
+              via_esportiva:
                 nome: P3
                 dificuldade: BR_9C
         descricao: |-
@@ -6167,13 +6280,16 @@ picos:
             nome: O PODER DO ROCAMBOLE
             dificuldade_maxima: BR_10A
             enfiadas:
-            - via_esportiva:
+            - uid: 4IocqpCcwam21G
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_10A
-            - via_esportiva:
+            - uid: bvtwiyZB4jl4OO
+              via_esportiva:
                 nome: P2
                 dificuldade: PROJETO
-            - via_esportiva:
+            - uid: FJVoO5SZZCaCRc
+              via_esportiva:
                 nome: P3
                 dificuldade: PROJETO
         - uid: W18n7Ow1KIsRVh
@@ -6204,13 +6320,16 @@ picos:
             nome: BUFFALO BILL
             dificuldade_maxima: BR_9A
             enfiadas:
-            - via_esportiva:
+            - uid: HHJJLFp37H2Ikh
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_9A
-            - via_esportiva:
+            - uid: b8KmexW1MUEU57
+              via_esportiva:
                 nome: P2
                 dificuldade: PROJETO
-            - via_esportiva:
+            - uid: EyZyG9RhpiNPBs
+              via_esportiva:
                 nome: P3
                 dificuldade: PROJETO
         - uid: gOH21l7Miy0t42
@@ -6218,10 +6337,12 @@ picos:
             nome: HANIBALL
             dificuldade_maxima: BR_9B
             enfiadas:
-            - via_esportiva:
+            - uid: zyfLRZwrODX1vU
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7A
-            - via_esportiva:
+            - uid: QVqyJ3m18aFi38
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_9B
         - uid: cN0nIbp3fXQLMC
@@ -6229,16 +6350,20 @@ picos:
             nome: DEMOCRACIA
             dificuldade_maxima: BR_9C
             enfiadas:
-            - via_esportiva:
+            - uid: OODqONvBrLp0ZK
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7A
-            - via_esportiva:
+            - uid: f3orOKH9PziDLs
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8A
-            - via_esportiva:
+            - uid: y1vIZMby3YVgwC
+              via_esportiva:
                 nome: P3
                 dificuldade: BR_9A
-            - via_esportiva:
+            - uid: y8UeoGAwJHkVa2
+              via_esportiva:
                 nome: P4
                 dificuldade: BR_9C
         - uid: YlWtchVcWaq3Ok
@@ -6246,10 +6371,12 @@ picos:
             nome: DIA DE REIS
             dificuldade_maxima: BR_8B
             enfiadas:
-            - via_esportiva:
+            - uid: Ezac5VEaLjqI7k
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7C
-            - via_esportiva:
+            - uid: rLGCKJC0rWr1rK
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8B
         - uid: t0coRpDPRfYxoq
@@ -6257,10 +6384,12 @@ picos:
             nome: JOANA D'ARC
             dificuldade_maxima: BR_8C
             enfiadas:
-            - via_esportiva:
+            - uid: VZSXO7EPEf1Jhr
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7B
-            - via_esportiva:
+            - uid: EYknxJRW0T9bRC
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8C
         - uid: k9R2FthEIOK4bG
@@ -6272,10 +6401,12 @@ picos:
             nome: SANTA FÉ
             dificuldade_maxima: BR_8B
             enfiadas:
-            - via_esportiva:
+            - uid: 4XKi9qVA3DIQOM
+              via_esportiva:
                 nome: P1
                 dificuldade: BR_7C
-            - via_esportiva:
+            - uid: G4gJjIVJzzqw0M
+              via_esportiva:
                 nome: P2
                 dificuldade: BR_8B
         - uid: mQeQkGR44hEDrz

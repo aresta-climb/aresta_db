@@ -8,6 +8,7 @@ localizacao:
   longitude: -437722740
 caminho_thumbnail: imagens/capa_p0_i1.webp
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -5219,7 +5220,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 46
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 61
   total_setores: 10

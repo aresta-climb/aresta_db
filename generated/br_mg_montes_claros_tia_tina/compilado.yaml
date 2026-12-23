@@ -7,6 +7,7 @@ resumo: Guia de escalada do Setor Tia Tina em Montes Claros, MG.
 caminho_thumbnail: imagens/capa_p0_i0.webp
 creditos:
 - AENMG - Associação de Escaladores do Norte de Minas Gerais
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:
@@ -258,7 +259,7 @@ setores_ou_grupos:
         total_escaladas: 6
         total_esportivas: 6
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 34
   total_setores: 7

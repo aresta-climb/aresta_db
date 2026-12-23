@@ -4,6 +4,7 @@ nome: Bigorna ou Lapa da Zumba
 cidade: Santa Luzia
 estado: MG
 caminho_thumbnail: imagens/setor_bigorna_ou_lapa_da_zumba_p0_i0.webp
+idioma_original: pt-BR
 setores_ou_grupos:
 - setor:
     conteudo:
@@ -427,7 +428,7 @@ setores_ou_grupos:
       precomputados:
         total_escaladas: 37
         total_esportivas: 32
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 37
   total_setores: 1

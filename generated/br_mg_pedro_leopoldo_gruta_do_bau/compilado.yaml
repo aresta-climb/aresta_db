@@ -12,6 +12,7 @@ caminho_thumbnail: imagens/capa_p0_i15.webp
 creditos:
 - Christian Costa
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     subpaginas:
@@ -5136,12 +5137,14 @@ setores_ou_grupos:
         via_multiplas_enfiadas:
           nome: Dose Dupla
           enfiadas:
-          - via_esportiva:
+          - uid: MJHEZ4MItjsMLH
+            via_esportiva:
               nome: 1ª Enfiada
               dificuldade: BR_5
               quantidade_protecoes_intermediarias: 4
               quantidade_protecoes_parada: 2
-          - via_esportiva:
+          - uid: HUkr1z0wq6VBnf
+            via_esportiva:
               nome: 2ª Enfiada
               dificuldade: BR_6SUP
               quantidade_protecoes_intermediarias: 5
@@ -6105,12 +6108,14 @@ setores_ou_grupos:
         via_multiplas_enfiadas:
           nome: Duplo Sentido
           enfiadas:
-          - via_esportiva:
+          - uid: IMHrPcuZMvJIaP
+            via_esportiva:
               nome: 1ª Enfiada
               dificuldade: BR_7A
               quantidade_protecoes_intermediarias: 9
               quantidade_protecoes_parada: 2
-          - via_esportiva:
+          - uid: Wx0huxdTPh3kud
+            via_esportiva:
               nome: 2ª Enfiada
               dificuldade: BR_6SUP
               quantidade_protecoes_intermediarias: 4
@@ -13105,7 +13110,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 187
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 339
   total_setores: 13
@@ -18070,12 +18075,14 @@ picos:
           via_multiplas_enfiadas:
             nome: Dose Dupla
             enfiadas:
-            - via_esportiva:
+            - uid: MJHEZ4MItjsMLH
+              via_esportiva:
                 nome: 1ª Enfiada
                 dificuldade: BR_5
                 quantidade_protecoes_intermediarias: 4
                 quantidade_protecoes_parada: 2
-            - via_esportiva:
+            - uid: HUkr1z0wq6VBnf
+              via_esportiva:
                 nome: 2ª Enfiada
                 dificuldade: BR_6SUP
                 quantidade_protecoes_intermediarias: 5
@@ -19039,12 +19046,14 @@ picos:
           via_multiplas_enfiadas:
             nome: Duplo Sentido
             enfiadas:
-            - via_esportiva:
+            - uid: IMHrPcuZMvJIaP
+              via_esportiva:
                 nome: 1ª Enfiada
                 dificuldade: BR_7A
                 quantidade_protecoes_intermediarias: 9
                 quantidade_protecoes_parada: 2
-            - via_esportiva:
+            - uid: Wx0huxdTPh3kud
+              via_esportiva:
                 nome: 2ª Enfiada
                 dificuldade: BR_6SUP
                 quantidade_protecoes_intermediarias: 4

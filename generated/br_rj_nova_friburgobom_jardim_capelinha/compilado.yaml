@@ -11,6 +11,7 @@ localizacao:
 url_google_maps: https://maps.app.goo.gl/ehxMtrACYudb1sxY7?g_st=aw
 caminho_thumbnail: imagens/thumbnail.webp
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -54,7 +55,8 @@ paginas:
 mapa_navegacao:
   conteudo:
     estacionamentos:
-    - nome: Estacionamento Principal
+    - uid: oCb4YRbaxpPB21
+      nome: Estacionamento Principal
       localizacao:
         latitude: -222287030
         longitude: -424238760
@@ -5110,7 +5112,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 114
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 15
   total_setores: 1
@@ -10255,7 +10257,8 @@ picos:
   mapa_navegacao:
     conteudo:
       estacionamentos:
-      - nome: Estacionamento Principal
+      - uid: oCb4YRbaxpPB21
+        nome: Estacionamento Principal
         localizacao:
           latitude: -222287030
           longitude: -424238760
