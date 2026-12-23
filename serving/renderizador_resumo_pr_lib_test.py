@@ -493,18 +493,40 @@ def test_renderiza_pacotes_traducao_sem_tags_img_e_com_contadores_dedicados() ->
                         status="modificado",
                         tamanho_kb_antes=1.2,
                         tamanho_kb_depois=1.8,
+                        campos_adicionados=1,
+                        campos_modificados=2,
+                        campos_removidos=0,
+                        origem_geral="MISTA_IA_E_HUMANA",
+                        contem_traducao_desatualizada=True,
+                        alteracoes_campos=[
+                            AlteracaoCampo(
+                                nome_campo="Serra do Cipó · Resumo (resumo)",
+                                valor_antes="Old summary",
+                                valor_depois="New summary",
+                            )
+                        ],
                     ),
                     DiffTraducao(
-                        caminho_relativo="traducoes/ja.binarypb",
-                        idioma="ja",
+                        caminho_relativo="traducoes/ar.binarypb",
+                        idioma="ar",
                         status="adicionado",
                         tamanho_kb_depois=2.1,
+                        campos_adicionados=1,
+                        origem_geral="TOTALMENTE_IA",
+                        alteracoes_campos=[
+                            AlteracaoCampo(
+                                nome_campo="Serra do Cipó · Resumo (resumo)",
+                                valor_antes="",
+                                valor_depois="ملخص بالعربية",
+                            )
+                        ],
                     ),
                     DiffTraducao(
                         caminho_relativo="traducoes/fr.binarypb",
                         idioma="fr",
                         status="removido",
                         tamanho_kb_antes=0.9,
+                        origem_geral="TOTALMENTE_HUMANA",
                     ),
                 ],
             )
@@ -517,8 +539,16 @@ def test_renderiza_pacotes_traducao_sem_tags_img_e_com_contadores_dedicados() ->
     assert "Traduções: 3" in html
     assert "traducoes/en.binarypb" in html
     assert "Antes: 1.2 KB → Depois: 1.8 KB" in html
+    assert "+1 / ~2 / -0 campo(s)" in html
+    assert "Mista (IA + humana)" in html
+    assert "contém campos desatualizados" in html
+    assert "Old summary" in html
+    assert "New summary" in html
     assert "Adicionado (2.1 KB)" in html
+    assert 'dir="rtl"' in html
+    assert "ملخص بالعربية" in html
     assert "Removido (0.9 KB)" in html
+    assert "Totalmente humana" in html
     assert ".binarypb" not in "".join(parte.split(">")[0] for parte in html.split("<img")[1:])
 
     md = renderizar_comentario_pr_markdown(resumo=resumo, numero_pr=88)

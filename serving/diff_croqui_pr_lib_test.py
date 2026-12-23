@@ -723,29 +723,96 @@ def test_extrai_marcadores_compilados_estilo_e_espessura_de_linha_e_detecta_alte
 def test_separa_pacotes_traducao_em_diff_dedicado_sem_classificar_como_imagem(
     tmp_path: Path,
 ) -> None:
-    """Pacotes `traducoes/<locale>.binarypb` devem ir para `diff_croqui.traducoes` e nunca para `imagens`."""
+    """Pacotes `traducoes/<locale>.binarypb` geram diff semântico detalhado por campo e nunca vão para `imagens`."""
+    from aresta_api.proto.generated import traducao_croqui_pb2
+
     dir_base = tmp_path / "base"
     dir_pr = tmp_path / "pr"
     dir_base.mkdir()
     dir_pr.mkdir()
 
     # Base: en (será modificado) e fr (será removido)
-    croqui_base = croqui_pb2.Croqui(id="cipo_trad", uid="uid_cipo_trad", nome="Cipó")
+    croqui_base = croqui_pb2.Croqui(
+        id="cipo_trad",
+        uid="uid_cipo_trad",
+        nome="Cipó",
+        resumo="Resumo original",
+    )
     croqui_base.arquivos_externos.add(caminho="traducoes/en.binarypb", checksum_sha256="sha_en_v1")
     croqui_base.arquivos_externos.add(caminho="traducoes/fr.binarypb", checksum_sha256="sha_fr_v1")
     _salvar_croqui_compilado(dir_base, croqui_base)
     (dir_base / "cipo_trad" / "traducoes").mkdir(parents=True)
-    (dir_base / "cipo_trad" / "traducoes" / "en.binarypb").write_bytes(b"a" * 1024)
-    (dir_base / "cipo_trad" / "traducoes" / "fr.binarypb").write_bytes(b"b" * 512)
 
-    # PR: en (modificado) e ja (adicionado); fr foi removido
-    croqui_pr = croqui_pb2.Croqui(id="cipo_trad", uid="uid_cipo_trad", nome="Cipó")
+    pac_en_v1 = traducao_croqui_pb2.PacoteTraducaoCroqui(
+        croqui_uid="uid_cipo_trad",
+        idioma="en",
+        idioma_original="pt-BR",
+        precomputados=traducao_croqui_pb2.PrecomputadosTraducaoCroqui(
+            origem_geral=traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_IA,
+            contem_traducao_desatualizada=False,
+            total_campos_traduzidos=2,
+        ),
+    )
+    pac_en_v1.entidades["uid_cipo_trad"].campos["resumo"] = "Old summary"
+    pac_en_v1.entidades["uid_cipo_trad"].campos["paginas.regras.conteudo"] = "Unchanged rules"
+    pac_en_v1.entidades["uid_removido"].campos["descricao"] = "Old removed pitch"
+    (dir_base / "cipo_trad" / "traducoes" / "en.binarypb").write_bytes(
+        pac_en_v1.SerializeToString(deterministic=True)
+    )
+
+    pac_fr_v1 = traducao_croqui_pb2.PacoteTraducaoCroqui(
+        croqui_uid="uid_cipo_trad",
+        idioma="fr",
+        idioma_original="pt-BR",
+        precomputados=traducao_croqui_pb2.PrecomputadosTraducaoCroqui(
+            origem_geral=traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_HUMANA,
+            total_campos_traduzidos=1,
+        ),
+    )
+    pac_fr_v1.entidades["uid_cipo_trad"].campos["resumo"] = "Résumé FR"
+    (dir_base / "cipo_trad" / "traducoes" / "fr.binarypb").write_bytes(
+        pac_fr_v1.SerializeToString(deterministic=True)
+    )
+
+    # PR: en (modificado com campo alterado, removido e adicionado) e ja (adicionado); fr removido
+    croqui_pr = croqui_pb2.Croqui(
+        id="cipo_trad",
+        uid="uid_cipo_trad",
+        nome="Cipó",
+        resumo="Resumo original",
+    )
     croqui_pr.arquivos_externos.add(caminho="traducoes/en.binarypb", checksum_sha256="sha_en_v2")
     croqui_pr.arquivos_externos.add(caminho="traducoes/ja.binarypb", checksum_sha256="sha_ja_v1")
     _salvar_croqui_compilado(dir_pr, croqui_pr)
     (dir_pr / "cipo_trad" / "traducoes").mkdir(parents=True)
-    (dir_pr / "cipo_trad" / "traducoes" / "en.binarypb").write_bytes(b"a" * 2048)
-    (dir_pr / "cipo_trad" / "traducoes" / "ja.binarypb").write_bytes(b"c" * 1536)
+
+    pac_en_v2 = traducao_croqui_pb2.PacoteTraducaoCroqui(
+        croqui_uid="uid_cipo_trad",
+        idioma="en",
+        idioma_original="pt-BR",
+        precomputados=traducao_croqui_pb2.PrecomputadosTraducaoCroqui(
+            origem_geral=traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA,
+            contem_traducao_desatualizada=True,
+            total_campos_traduzidos=2,
+            total_campos_desatualizados=1,
+        ),
+    )
+    pac_en_v2.entidades["uid_cipo_trad"].campos["resumo"] = "Updated English summary"
+    pac_en_v2.entidades["uid_cipo_trad"].campos["paginas.regras.conteudo"] = "Unchanged rules"
+    pac_en_v2.entidades["uid_novo"].campos["descricao"] = "New route description\nSecond line"
+    (dir_pr / "cipo_trad" / "traducoes" / "en.binarypb").write_bytes(
+        pac_en_v2.SerializeToString(deterministic=True)
+    )
+
+    pac_ja_v1 = traducao_croqui_pb2.PacoteTraducaoCroqui(
+        croqui_uid="uid_cipo_trad",
+        idioma="ja",
+        idioma_original="pt-BR",
+    )
+    pac_ja_v1.entidades["uid_cipo_trad"].campos["resumo"] = "日本語の要約"
+    (dir_pr / "cipo_trad" / "traducoes" / "ja.binarypb").write_bytes(
+        pac_ja_v1.SerializeToString(deterministic=True)
+    )
 
     resumo = calcular_diff_pull_request(dir_base=dir_base, dir_pr=dir_pr)
     assert len(resumo.croquis) == 1
@@ -757,9 +824,20 @@ def test_separa_pacotes_traducao_em_diff_dedicado_sem_classificar_como_imagem(
 
     por_idioma = {t.idioma: t for t in diff_croqui.traducoes}
     assert por_idioma["en"].status == "modificado"
-    assert por_idioma["en"].tamanho_kb_antes == 1.0
-    assert por_idioma["en"].tamanho_kb_depois == 2.0
+    assert por_idioma["en"].origem_geral == "MISTA_IA_E_HUMANA"
+    assert por_idioma["en"].contem_traducao_desatualizada is True
+    assert por_idioma["en"].campos_adicionados == 1
+    assert por_idioma["en"].campos_modificados == 1
+    assert por_idioma["en"].campos_removidos == 1
+    assert len(por_idioma["en"].alteracoes_campos) == 3
+    assert any("Cipó · Resumo (resumo)" == a.nome_campo for a in por_idioma["en"].alteracoes_campos)
+
     assert por_idioma["ja"].status == "adicionado"
-    assert por_idioma["ja"].tamanho_kb_depois == 1.5
+    assert por_idioma["ja"].origem_geral == ""
+    assert por_idioma["ja"].campos_adicionados == 1
+    assert por_idioma["ja"].alteracoes_campos[0].valor_depois == "日本語の要約"
+
     assert por_idioma["fr"].status == "removido"
-    assert por_idioma["fr"].tamanho_kb_antes == 0.5
+    assert por_idioma["fr"].origem_geral == "TOTALMENTE_HUMANA"
+    assert por_idioma["fr"].campos_removidos == 1
+    assert por_idioma["fr"].alteracoes_campos[0].valor_antes == "Résumé FR"

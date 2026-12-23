@@ -2575,6 +2575,17 @@ def compilar_croqui(
     if dados_extras:
         croqui_data.update(dados_extras)
 
+    # 4.1. Anuncia idiomas de tradução disponíveis em `precomputados.idiomas_traducao_disponiveis`
+    idiomas_trad = sorted(
+        Path(str(arq.get("caminho", ""))).stem
+        for arq in croqui_data.get("arquivos_externos", [])
+        if isinstance(arq, dict)
+        and str(arq.get("caminho", "")).startswith("traducoes/")
+        and str(arq.get("caminho", "")).endswith(".binarypb")
+    )
+    if idiomas_trad:
+        croqui_data.setdefault("precomputados", {})["idiomas_traducao_disponiveis"] = idiomas_trad
+
     # 5. Síntese dual-write v4 no último instante e serialização de compilado.yaml / compilado.binarypb
     sintetizar_retrocompatibilidade_paginas_v4(croqui_data)
     sintetizar_retrocompatibilidade_pico_v4(croqui_data)

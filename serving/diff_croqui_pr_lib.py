@@ -16,7 +16,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from aresta_api.proto.generated import croqui_pb2
+from aresta_api.proto.generated import croqui_pb2, traducao_croqui_pb2
+from editor.core.traducoes_croqui import extrair_campos_traduziveis_croqui
 
 ValorCampoExtraido = str | tuple[str, ...]
 
@@ -145,13 +146,19 @@ class DiffImagem:
 
 @dataclass(frozen=True)
 class DiffTraducao:
-    """Resultado da comparação de um pacote binário de tradução (`traducoes/<locale>.binarypb`)."""
+    """Resultado da comparação semântica e de peso de um pacote binário de tradução (`traducoes/<locale>.binarypb`)."""
 
     idioma: str
     caminho_relativo: str
     status: str
     tamanho_kb_antes: float = 0.0
     tamanho_kb_depois: float = 0.0
+    campos_adicionados: int = 0
+    campos_modificados: int = 0
+    campos_removidos: int = 0
+    origem_geral: str = ""
+    contem_traducao_desatualizada: bool = False
+    alteracoes_campos: list[AlteracaoCampo] = field(default_factory=list)
 
 
 @dataclass
@@ -221,6 +228,112 @@ class ResumoDiffPullRequest:
     @property
     def total_traducoes_alteradas(self) -> int:
         return sum(len(croqui.traducoes) for croqui in self.croquis)
+
+
+def _carregar_pacote_traducao(caminho_pb: Path) -> traducao_croqui_pb2.PacoteTraducaoCroqui | None:
+    if not caminho_pb.is_file():
+        return None
+    pacote = traducao_croqui_pb2.PacoteTraducaoCroqui()
+    pacote.ParseFromString(caminho_pb.read_bytes())
+    return pacote
+
+
+def _mapear_campos_pacote_traducao(
+    pacote: traducao_croqui_pb2.PacoteTraducaoCroqui | None,
+) -> dict[tuple[str, str], str]:
+    if pacote is None:
+        return {}
+    mapa: dict[tuple[str, str], str] = {}
+    for uid, ent in sorted(pacote.entidades.items()):
+        for campo, texto in sorted(ent.campos.items()):
+            mapa[(uid, campo)] = texto
+    return mapa
+
+
+def _nome_origem_geral_pacote(
+    pacote: traducao_croqui_pb2.PacoteTraducaoCroqui | None,
+) -> tuple[str, bool]:
+    if pacote is None or not pacote.HasField("precomputados"):
+        return "", False
+    pre = pacote.precomputados
+    nomes = {
+        traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_HUMANA: "TOTALMENTE_HUMANA",
+        traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA: "MISTA_IA_E_HUMANA",
+        traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_IA: "TOTALMENTE_IA",
+    }
+    return nomes.get(pre.origem_geral, ""), bool(pre.contem_traducao_desatualizada)
+
+
+def _construir_mapa_contextos_traducao(
+    croqui_base: croqui_pb2.Croqui,
+    croqui_pr: croqui_pb2.Croqui,
+) -> dict[tuple[str, str], str]:
+    mapa: dict[tuple[str, str], str] = {}
+    for crq in (croqui_base, croqui_pr):
+        for campo in extrair_campos_traduziveis_croqui(crq):
+            mapa[(campo.uid, campo.campo)] = f"{campo.contexto_legivel} ({campo.campo})"
+    return mapa
+
+
+def _comparar_pacote_traducao(
+    *,
+    idioma: str,
+    caminho_relativo: str,
+    status: str,
+    arq_base: Path,
+    arq_pr: Path,
+    mapa_contextos: dict[tuple[str, str], str],
+) -> DiffTraducao:
+    kb_b = round(arq_base.stat().st_size / 1024.0, 1) if arq_base.is_file() else 0.0
+    kb_p = round(arq_pr.stat().st_size / 1024.0, 1) if arq_pr.is_file() else 0.0
+    pac_b = _carregar_pacote_traducao(arq_base)
+    pac_p = _carregar_pacote_traducao(arq_pr)
+
+    campos_b = _mapear_campos_pacote_traducao(pac_b)
+    campos_p = _mapear_campos_pacote_traducao(pac_p)
+    todas_chaves = sorted(set(campos_b) | set(campos_p))
+
+    adicionados = 0
+    modificados = 0
+    removidos = 0
+    alteracoes: list[AlteracaoCampo] = []
+    for chave in todas_chaves:
+        antes = campos_b.get(chave, "")
+        depois = campos_p.get(chave, "")
+        if antes == depois:
+            continue
+        if not antes and depois:
+            adicionados += 1
+        elif antes and not depois:
+            removidos += 1
+        else:
+            modificados += 1
+        uid, nome_campo = chave
+        rotulo = mapa_contextos.get(chave, f"{uid} · {nome_campo}")
+        eh_md = "\n" in antes or "\n" in depois or len(antes) > 120 or len(depois) > 120
+        alteracoes.append(
+            AlteracaoCampo(
+                nome_campo=rotulo,
+                valor_antes=antes,
+                valor_depois=depois,
+                eh_markdown=eh_md,
+            )
+        )
+
+    origem_geral, desatualizada = _nome_origem_geral_pacote(pac_p if pac_p is not None else pac_b)
+    return DiffTraducao(
+        idioma=idioma,
+        caminho_relativo=caminho_relativo,
+        status=status,
+        tamanho_kb_antes=kb_b,
+        tamanho_kb_depois=kb_p,
+        campos_adicionados=adicionados,
+        campos_modificados=modificados,
+        campos_removidos=removidos,
+        origem_geral=origem_geral,
+        contem_traducao_desatualizada=desatualizada,
+        alteracoes_campos=alteracoes,
+    )
 
 
 def _carregar_croqui(caminho_pb: Path) -> croqui_pb2.Croqui:
@@ -762,6 +875,7 @@ def _processar_diff_croqui(
     diffs_traducoes: list[DiffTraducao] = []
     imagens_alteradas_set: set[str] = set()
     caminhos_base_por_img: dict[str, str] = {}
+    mapa_contextos_trad: dict[tuple[str, str], str] | None = None
 
     for caminho_rel in todos_caminhos_arq:
         sha_b = checksums_base.get(caminho_rel)
@@ -769,21 +883,22 @@ def _processar_diff_croqui(
         if sha_b == sha_p:
             continue
         if caminho_rel.startswith("traducoes/"):
+            if mapa_contextos_trad is None:
+                mapa_contextos_trad = _construir_mapa_contextos_traducao(croqui_base, croqui_pr)
             arq_b = dir_base / id_croqui / caminho_rel
             arq_p = dir_pr / id_croqui / caminho_rel
-            kb_b = round(arq_b.stat().st_size / 1024.0, 1) if arq_b.is_file() else 0.0
-            kb_p = round(arq_p.stat().st_size / 1024.0, 1) if arq_p.is_file() else 0.0
             idioma_pac = Path(caminho_rel).stem
             status_trad = (
                 "adicionado" if sha_b is None else ("removido" if sha_p is None else "modificado")
             )
             diffs_traducoes.append(
-                DiffTraducao(
+                _comparar_pacote_traducao(
                     idioma=idioma_pac,
                     caminho_relativo=caminho_rel,
                     status=status_trad,
-                    tamanho_kb_antes=kb_b,
-                    tamanho_kb_depois=kb_p,
+                    arq_base=arq_b,
+                    arq_pr=arq_p,
+                    mapa_contextos=mapa_contextos_trad,
                 )
             )
             continue
