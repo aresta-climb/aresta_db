@@ -394,12 +394,19 @@ def test_croqui_unificado_ordem_ergonomica_opcoes_e_submensagens() -> None:
             == croqui_pb2.CampoFormatoUi.INVISIVEL
         )
 
-    for msg_trad in (
-        croqui_pb2.CampoTraduzido,
-        croqui_pb2.TraducaoEntidade,
-        croqui_pb2.PacoteTraducaoCroqui,
+    from aresta_api.proto.generated import traducao_croqui_pb2
+
+    assert (
+        croqui_pb2.PrecomputadosCroqui.DESCRIPTOR.fields_by_name[
+            "idiomas_traducao_disponiveis"
+        ].number
+        == 9
+    )
+    assert "PacoteTraducaoCroqui" not in croqui_pb2.DESCRIPTOR.message_types_by_name
+    for nome_msg in (
+        "OrigemTraducaoPacote",
+        "PrecomputadosTraducaoCroqui",
+        "TraducaoEntidade",
+        "PacoteTraducaoCroqui",
     ):
-        assert (
-            msg_trad.DESCRIPTOR.GetOptions().Extensions[croqui_pb2.mensagem_formato_na_ui]
-            == croqui_pb2.MensagemFormatoUi.INVISIVEL
-        )
+        assert nome_msg in traducao_croqui_pb2.DESCRIPTOR.message_types_by_name

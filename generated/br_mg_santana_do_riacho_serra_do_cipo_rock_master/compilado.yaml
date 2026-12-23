@@ -13,6 +13,7 @@ caminho_thumbnail: imagens/setor_rock_master_p0_i0.webp
 creditos:
 - Associação de Escaladores da Serra do Cipó (AESC)
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   explorar:
     subpaginas:
@@ -33,7 +34,8 @@ paginas:
 mapa_navegacao:
   conteudo:
     estacionamentos:
-    - nome: Estacionamento Principal
+    - uid: SZwI9lUZYvRn4X
+      nome: Estacionamento Principal
       localizacao:
         latitude: -193155830
         longitude: -436135000
@@ -3525,7 +3527,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 213
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 35
   total_setores: 1
@@ -7051,7 +7053,8 @@ picos:
   mapa_navegacao:
     conteudo:
       estacionamentos:
-      - nome: Estacionamento Principal
+      - uid: SZwI9lUZYvRn4X
+        nome: Estacionamento Principal
         localizacao:
           latitude: -193155830
           longitude: -436135000

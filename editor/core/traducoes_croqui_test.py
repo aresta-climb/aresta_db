@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from aresta_api.proto.generated import croqui_pb2
+from aresta_api.proto.generated import croqui_pb2, traducao_croqui_pb2
 from editor.core.traducoes_croqui import (
     IDIOMAS_SUPORTADOS,
     NOMES_AUTONIMOS_IDIOMAS,
@@ -558,18 +558,81 @@ def test_compilar_pacote_traducao_aplica_tabela_imagens_marca_desatualizada_e_re
     assert pacote.croqui_uid == "CrqUid00000001"
     assert pacote.idioma == "en"
     assert pacote.idioma_original == "pt-BR"
+    assert (
+        pacote.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA
+    )
+    assert pacote.precomputados.contem_traducao_desatualizada is True
+    assert pacote.precomputados.total_campos_traduzidos == 2
+    assert pacote.precomputados.total_campos_desatualizados == 1
 
     c_regras = pacote.entidades["CrqUid00000001"].campos["paginas.regras.conteudo"]
-    assert c_regras.origem == croqui_pb2.OrigemTraducao.HUMANO
-    assert c_regras.desatualizada is False
     # Legenda traduzida convertida em tabela Markdown igual ao compilar_croqui
-    assert "| ![Wall topo](imagens/parede.webp) |" in c_regras.texto
-    assert "| *Wall topo* |" in c_regras.texto
+    assert "| ![Wall topo](imagens/parede.webp) |" in c_regras
+    assert "| *Wall topo* |" in c_regras
 
     c_resumo = pacote.entidades["CrqUid00000001"].campos["resumo"]
-    assert c_resumo.origem == croqui_pb2.OrigemTraducao.IA
-    assert c_resumo.desatualizada is True
-    assert c_resumo.texto == "Old English summary."
+    assert c_resumo == "Old English summary."
+
+    # Pacote 100% humano e em dia
+    pacote_hum = compilar_pacote_traducao(
+        croqui_uid="CrqUid00000001",
+        idioma_original="pt-BR",
+        campos_originais=campos,
+        sidecar=SidecarTraducao(
+            idioma="en",
+            entidades={
+                "CrqUid00000001": {
+                    "resumo": EntradaTraducao(
+                        texto="Human summary.",
+                        hash_origem=campo_resumo.hash_origem,
+                        origem="humano",
+                    )
+                }
+            },
+        ),
+    )
+    assert (
+        pacote_hum.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_HUMANA
+    )
+    assert pacote_hum.precomputados.contem_traducao_desatualizada is False
+
+    # Pacote 100% IA e em dia
+    pacote_ia = compilar_pacote_traducao(
+        croqui_uid="CrqUid00000001",
+        idioma_original="pt-BR",
+        campos_originais=campos,
+        sidecar=SidecarTraducao(
+            idioma="en",
+            entidades={
+                "CrqUid00000001": {
+                    "resumo": EntradaTraducao(
+                        texto="AI summary.",
+                        hash_origem=campo_resumo.hash_origem,
+                        origem="ia",
+                    )
+                }
+            },
+        ),
+    )
+    assert (
+        pacote_ia.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_IA
+    )
+
+    # Pacote vazio (INDEFINIDO)
+    pacote_vazio = compilar_pacote_traducao(
+        croqui_uid="CrqUid00000001",
+        idioma_original="pt-BR",
+        campos_originais=campos,
+        sidecar=SidecarTraducao(idioma="en", entidades={}),
+    )
+    assert (
+        pacote_vazio.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.INDEFINIDO
+    )
+    assert pacote_vazio.precomputados.total_campos_traduzidos == 0
 
     # Órfão falha ruidosamente no build
     sidecar_orfao = SidecarTraducao(
@@ -743,7 +806,7 @@ def test_casos_borda_cache_md_markdown_tabela_orfaos_e_leitura_disco(tmp_path: P
         validar_uids_orfaos=False,
     )
     assert (
-        pacote.entidades["CrqCache000001"].campos["paginas.regras.conteudo"].texto
+        pacote.entidades["CrqCache000001"].campos["paginas.regras.conteudo"]
         == "| ![Already tabled](imagens/t.webp) |"
     )
 

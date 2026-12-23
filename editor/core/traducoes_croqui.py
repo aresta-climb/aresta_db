@@ -25,7 +25,7 @@ from typing import Any
 
 from google.protobuf.message import Message
 
-from aresta_api.proto.generated import croqui_pb2
+from aresta_api.proto.generated import traducao_croqui_pb2
 from editor.core.serializacao_util import (
     carregar_yaml,
     escrever_texto_se_modificado,
@@ -999,11 +999,12 @@ def compilar_pacote_traducao(
     *,
     validar_uids_orfaos: bool = True,
     transformador_markdown: Callable[[str], str] | None = None,
-) -> croqui_pb2.PacoteTraducaoCroqui:
+) -> traducao_croqui_pb2.PacoteTraducaoCroqui:
     """
-    Valida e compila um `SidecarTraducao` no contrato binário `PacoteTraducaoCroqui`.
+    Valida e compila um `SidecarTraducao` no contrato binário enxuto `PacoteTraducaoCroqui`.
 
-    Aplica `transformador_markdown` (padrão: tabela de legendas de imagens igual ao `compilar_croqui`)
+    Emite mapa direto `uid -> campo -> texto` e calcula `PrecomputadosTraducaoCroqui`
+    (origem agregada do pacote e flag/contagem de desatualização). Aplica `transformador_markdown`
     somente nos campos Markdown marcados com `aplica_tabela_imagens=True`, mantendo `hash_origem`
     comparado sempre contra o texto bruto pré-tabela.
     """
@@ -1020,11 +1021,16 @@ def compilar_pacote_traducao(
         else _aplicar_tabela_nas_imagens_padrao
     )
 
-    pacote = croqui_pb2.PacoteTraducaoCroqui(
+    pacote = traducao_croqui_pb2.PacoteTraducaoCroqui(
         croqui_uid=croqui_uid,
         idioma=sidecar.idioma,
         idioma_original=orig_valido,
     )
+
+    total_traduzidos = 0
+    total_desatualizados = 0
+    qtd_ia = 0
+    qtd_humano = 0
 
     for uid, campos_ent in sorted(sidecar.entidades.items()):
         for nome_campo, entrada in sorted(campos_ent.items()):
@@ -1041,20 +1047,32 @@ def compilar_pacote_traducao(
             texto_final = (
                 transformar(entrada.texto) if campo_orig.aplica_tabela_imagens else entrada.texto
             )
-            origem_pb = (
-                croqui_pb2.OrigemTraducao.HUMANO
-                if entrada.origem == "humano"
-                else croqui_pb2.OrigemTraducao.IA
-            )
-            desatualizada = entrada.hash_origem != campo_orig.hash_origem
+            pacote.entidades[uid].campos[nome_campo] = texto_final
+            total_traduzidos += 1
+            if entrada.origem == "humano":
+                qtd_humano += 1
+            else:
+                qtd_ia += 1
+            if entrada.hash_origem != campo_orig.hash_origem:
+                total_desatualizados += 1
 
-            pacote.entidades[uid].campos[nome_campo].CopyFrom(
-                croqui_pb2.CampoTraduzido(
-                    texto=texto_final,
-                    origem=origem_pb,
-                    desatualizada=desatualizada,
-                )
-            )
+    if total_traduzidos == 0:
+        origem_geral = traducao_croqui_pb2.OrigemTraducaoPacote.INDEFINIDO
+    elif qtd_ia == 0:
+        origem_geral = traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_HUMANA
+    elif qtd_humano == 0:
+        origem_geral = traducao_croqui_pb2.OrigemTraducaoPacote.TOTALMENTE_IA
+    else:
+        origem_geral = traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA
+
+    pacote.precomputados.CopyFrom(
+        traducao_croqui_pb2.PrecomputadosTraducaoCroqui(
+            origem_geral=origem_geral,
+            contem_traducao_desatualizada=total_desatualizados > 0,
+            total_campos_traduzidos=total_traduzidos,
+            total_campos_desatualizados=total_desatualizados,
+        )
+    )
 
     return pacote
 

@@ -19,6 +19,7 @@ creditos:
 - Nayara Meireles
 - Alexandre Fei
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:
@@ -8812,7 +8813,7 @@ malha_estrada:
       na_borda: true
       duracao_minutos: 354
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 221
   total_setores: 32

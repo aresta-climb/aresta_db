@@ -442,8 +442,15 @@ def _renderizar_cartao_imagem(
     """
 
 
+_ROTULOS_ORIGEM_TRADUCAO: dict[str, str] = {
+    "TOTALMENTE_HUMANA": "Totalmente humana",
+    "MISTA_IA_E_HUMANA": "Mista (IA + humana)",
+    "TOTALMENTE_IA": "Totalmente IA",
+}
+
+
 def _renderizar_cartao_traducao(trad: DiffTraducao) -> str:
-    """Renderiza um pacote de tradução binário alterado sem gerar tag `<img>`."""
+    """Renderiza um pacote de tradução binário alterado com resumo de campos e diff expansível."""
     if trad.status == "modificado":
         detalhe = f"Antes: {trad.tamanho_kb_antes} KB → Depois: {trad.tamanho_kb_depois} KB"
     elif trad.status == "adicionado":
@@ -451,15 +458,37 @@ def _renderizar_cartao_traducao(trad: DiffTraducao) -> str:
     else:
         detalhe = f"Removido ({trad.tamanho_kb_antes} KB)"
 
+    extras: list[str] = [detalhe]
+    total_alt = trad.campos_adicionados + trad.campos_modificados + trad.campos_removidos
+    if total_alt > 0:
+        extras.append(
+            f"+{trad.campos_adicionados} / ~{trad.campos_modificados} / -{trad.campos_removidos} campo(s)"
+        )
+    rotulo_origem = _ROTULOS_ORIGEM_TRADUCAO.get(trad.origem_geral, "")
+    if rotulo_origem:
+        extras.append(rotulo_origem)
+    if trad.contem_traducao_desatualizada:
+        extras.append("⚠️ contém campos desatualizados")
+
+    corpo_diff = ""
+    if trad.alteracoes_campos:
+        dir_attr = ' dir="rtl"' if trad.idioma.lower().startswith("ar") else ""
+        campos_html = _renderizar_alteracoes_campos(trad.alteracoes_campos)
+        corpo_diff = f"""
+      <details class="detalhes-traducao">
+        <summary>Ver {len(trad.alteracoes_campos)} alteração(ões) de tradução em {html.escape(trad.idioma.upper())}</summary>
+        <div{dir_attr}>{campos_html}</div>
+      </details>"""
+
     return f"""
     <div class="cartao-item item-filtravel" data-categoria="traducao" data-status="{trad.status}">
       <div class="cabecalho-cartao">
         <div>
           <span class="badge badge-{trad.status}">TRADUÇÃO {trad.status.upper()}</span>
           <strong>{html.escape(trad.idioma.upper())}</strong>
-          <span class="subtexto">({html.escape(trad.caminho_relativo)} · {detalhe})</span>
+          <span class="subtexto">({html.escape(trad.caminho_relativo)} · {" · ".join(extras)})</span>
         </div>
-      </div>
+      </div>{corpo_diff}
     </div>
     """
 

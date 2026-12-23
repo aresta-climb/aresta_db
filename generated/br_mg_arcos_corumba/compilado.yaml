@@ -13,6 +13,7 @@ caminho_thumbnail: imagens/capa_p0.webp
 creditos:
 - alexsandro martins
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -4851,7 +4852,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 62
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 53
   total_setores: 4

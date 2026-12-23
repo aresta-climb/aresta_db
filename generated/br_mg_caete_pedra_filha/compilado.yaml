@@ -10,6 +10,7 @@ localizacao:
   longitude: -436547850
 caminho_thumbnail: imagens/setor_de_cima_p0.webp
 publicar_croqui: true
+idioma_original: pt-BR
 setores_ou_grupos:
 - setor:
     conteudo:
@@ -3798,7 +3799,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 180
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 22
   total_setores: 2

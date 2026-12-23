@@ -13,6 +13,7 @@ caminho_thumbnail: imagens/mapas_gerais_p0.webp
 creditos:
 - Gabriel Franco Ferreira
 publicar_croqui: true
+idioma_original: pt-BR
 mapas_gerais:
   conteudo:
     mapas:
@@ -950,19 +951,23 @@ setores_ou_grupos:
               comprimento_total: 65
               tipo_via_multiplas_enfiadas: TODA_FIXA
               enfiadas:
-              - via_esportiva:
+              - uid: vgesJfWmgYu5Ek
+                via_esportiva:
                   nome: L1
                   dificuldade: BR_6
                   extensao: 18
-              - via_esportiva:
+              - uid: mkjvM9ynEDYaOQ
+                via_esportiva:
                   nome: L2
                   dificuldade: BR_3
                   extensao: 15
-              - via_esportiva:
+              - uid: 24CcRFfK1olRuu
+                via_esportiva:
                   nome: L3
                   dificuldade: BR_7B
                   extensao: 15
-              - via_esportiva:
+              - uid: LrD1gwvhjgRAqP
+                via_esportiva:
                   nome: L4
                   dificuldade: BR_2SUP
                   extensao: 20
@@ -980,20 +985,24 @@ setores_ou_grupos:
               comprimento_total: 65
               tipo_via_multiplas_enfiadas: MISTA
               enfiadas:
-              - via_esportiva:
+              - uid: AA99bpHNyC7RGL
+                via_esportiva:
                   nome: L1
                   dificuldade: BR_6
                   extensao: 18
-              - via_esportiva:
+              - uid: oKhyhUGvBF0vwC
+                via_esportiva:
                   nome: L2
                   dificuldade: BR_3
                   extensao: 15
-              - via_esportiva:
+              - uid: JqoyZ2Q6NPyr3W
+                via_esportiva:
                   nome: L3
                   dificuldade: BR_6
                   extensao: 15
                   descricao: mista
-              - via_esportiva:
+              - uid: rNbT4PEPEFmsbL
+                via_esportiva:
                   nome: L4
                   dificuldade: BR_2SUP
                   extensao: 20
@@ -1128,15 +1137,18 @@ setores_ou_grupos:
               comprimento_total: 70
               tipo_via_multiplas_enfiadas: TODA_FIXA
               enfiadas:
-              - via_esportiva:
+              - uid: YlM8n3L44WVVR2
+                via_esportiva:
                   nome: L1
                   dificuldade: BR_6
                   extensao: 30
-              - via_esportiva:
+              - uid: T2bkybxOJHRuxh
+                via_esportiva:
                   nome: L2
                   dificuldade: BR_7A
                   extensao: 18
-              - via_esportiva:
+              - uid: oPKdZlNVSL7hwS
+                via_esportiva:
                   nome: L3
                   dificuldade: BR_2SUP
                   extensao: 22
@@ -1199,11 +1211,13 @@ setores_ou_grupos:
               numero_enfiadas: 2
               comprimento_total: 50
               enfiadas:
-              - via_esportiva:
+              - uid: EAQYcC2uDEJ9Vv
+                via_esportiva:
                   nome: L1
                   dificuldade: BR_7B
                   extensao: 30
-              - via_esportiva:
+              - uid: u6gK1m5eYSEFvc
+                via_esportiva:
                   nome: L2
                   dificuldade: BR_5SUP
                   extensao: 20
@@ -1229,11 +1243,13 @@ setores_ou_grupos:
               numero_enfiadas: 2
               comprimento_total: 55
               enfiadas:
-              - via_esportiva:
+              - uid: gmZ5iVZGmy6BGI
+                via_esportiva:
                   nome: L1
                   dificuldade: BR_4SUP
                   extensao: 20
-              - via_esportiva:
+              - uid: 7y1tlwZplR54OM
+                via_esportiva:
                   nome: L2
                   dificuldade: BR_5SUP
                   extensao: 35
@@ -1250,11 +1266,13 @@ setores_ou_grupos:
               numero_enfiadas: 2
               comprimento_total: 55
               enfiadas:
-              - via_esportiva:
+              - uid: T6bDGkf9eEiRho
+                via_esportiva:
                   nome: L1
                   dificuldade: BR_4SUP
                   extensao: 20
-              - via_esportiva:
+              - uid: 42MCdZ5Gx4dxqk
+                via_esportiva:
                   nome: L2
                   dificuldade: BR_6
                   descricao: crux 7b
@@ -1563,11 +1581,13 @@ setores_ou_grupos:
               comprimento_total: 50
               tipo_via_multiplas_enfiadas: MISTA
               enfiadas:
-              - via_esportiva:
+              - uid: NhJ5ThCogdAcrJ
+                via_esportiva:
                   nome: L1
                   dificuldade: BR_4
                   extensao: 15
-              - via_esportiva:
+              - uid: v91PKPZ4YP43C0
+                via_esportiva:
                   nome: L2
                   dificuldade: BR_6
                   extensao: 35
@@ -5339,7 +5359,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 45
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 55
   total_setores: 9
@@ -6100,19 +6120,23 @@ picos:
                 comprimento_total: 65
                 tipo_via_multiplas_enfiadas: TODA_FIXA
                 enfiadas:
-                - via_esportiva:
+                - uid: vgesJfWmgYu5Ek
+                  via_esportiva:
                     nome: L1
                     dificuldade: BR_6
                     extensao: 18
-                - via_esportiva:
+                - uid: mkjvM9ynEDYaOQ
+                  via_esportiva:
                     nome: L2
                     dificuldade: BR_3
                     extensao: 15
-                - via_esportiva:
+                - uid: 24CcRFfK1olRuu
+                  via_esportiva:
                     nome: L3
                     dificuldade: BR_7B
                     extensao: 15
-                - via_esportiva:
+                - uid: LrD1gwvhjgRAqP
+                  via_esportiva:
                     nome: L4
                     dificuldade: BR_2SUP
                     extensao: 20
@@ -6130,20 +6154,24 @@ picos:
                 comprimento_total: 65
                 tipo_via_multiplas_enfiadas: MISTA
                 enfiadas:
-                - via_esportiva:
+                - uid: AA99bpHNyC7RGL
+                  via_esportiva:
                     nome: L1
                     dificuldade: BR_6
                     extensao: 18
-                - via_esportiva:
+                - uid: oKhyhUGvBF0vwC
+                  via_esportiva:
                     nome: L2
                     dificuldade: BR_3
                     extensao: 15
-                - via_esportiva:
+                - uid: JqoyZ2Q6NPyr3W
+                  via_esportiva:
                     nome: L3
                     dificuldade: BR_6
                     extensao: 15
                     descricao: mista
-                - via_esportiva:
+                - uid: rNbT4PEPEFmsbL
+                  via_esportiva:
                     nome: L4
                     dificuldade: BR_2SUP
                     extensao: 20
@@ -6278,15 +6306,18 @@ picos:
                 comprimento_total: 70
                 tipo_via_multiplas_enfiadas: TODA_FIXA
                 enfiadas:
-                - via_esportiva:
+                - uid: YlM8n3L44WVVR2
+                  via_esportiva:
                     nome: L1
                     dificuldade: BR_6
                     extensao: 30
-                - via_esportiva:
+                - uid: T2bkybxOJHRuxh
+                  via_esportiva:
                     nome: L2
                     dificuldade: BR_7A
                     extensao: 18
-                - via_esportiva:
+                - uid: oPKdZlNVSL7hwS
+                  via_esportiva:
                     nome: L3
                     dificuldade: BR_2SUP
                     extensao: 22
@@ -6349,11 +6380,13 @@ picos:
                 numero_enfiadas: 2
                 comprimento_total: 50
                 enfiadas:
-                - via_esportiva:
+                - uid: EAQYcC2uDEJ9Vv
+                  via_esportiva:
                     nome: L1
                     dificuldade: BR_7B
                     extensao: 30
-                - via_esportiva:
+                - uid: u6gK1m5eYSEFvc
+                  via_esportiva:
                     nome: L2
                     dificuldade: BR_5SUP
                     extensao: 20
@@ -6379,11 +6412,13 @@ picos:
                 numero_enfiadas: 2
                 comprimento_total: 55
                 enfiadas:
-                - via_esportiva:
+                - uid: gmZ5iVZGmy6BGI
+                  via_esportiva:
                     nome: L1
                     dificuldade: BR_4SUP
                     extensao: 20
-                - via_esportiva:
+                - uid: 7y1tlwZplR54OM
+                  via_esportiva:
                     nome: L2
                     dificuldade: BR_5SUP
                     extensao: 35
@@ -6400,11 +6435,13 @@ picos:
                 numero_enfiadas: 2
                 comprimento_total: 55
                 enfiadas:
-                - via_esportiva:
+                - uid: T6bDGkf9eEiRho
+                  via_esportiva:
                     nome: L1
                     dificuldade: BR_4SUP
                     extensao: 20
-                - via_esportiva:
+                - uid: 42MCdZ5Gx4dxqk
+                  via_esportiva:
                     nome: L2
                     dificuldade: BR_6
                     descricao: crux 7b
@@ -6713,11 +6750,13 @@ picos:
                 comprimento_total: 50
                 tipo_via_multiplas_enfiadas: MISTA
                 enfiadas:
-                - via_esportiva:
+                - uid: NhJ5ThCogdAcrJ
+                  via_esportiva:
                     nome: L1
                     dificuldade: BR_4
                     extensao: 15
-                - via_esportiva:
+                - uid: v91PKPZ4YP43C0
+                  via_esportiva:
                     nome: L2
                     dificuldade: BR_6
                     extensao: 35

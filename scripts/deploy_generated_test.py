@@ -2019,28 +2019,37 @@ class DeployGeneratedTest(unittest.TestCase):
             self.assertTrue(pacote_en_path.is_file())
             self.assertFalse((out_dir / "croqui_i18n" / "traducoes" / "fr.binarypb").exists())
 
-            pacote_en = croqui_pb2.PacoteTraducaoCroqui()
+            from aresta_api.proto.generated import traducao_croqui_pb2
+
+            pacote_en = traducao_croqui_pb2.PacoteTraducaoCroqui()
             pacote_en.ParseFromString(pacote_en_path.read_bytes())
             self.assertEqual(pacote_en.croqui_uid, uid_croqui)
             self.assertEqual(pacote_en.idioma, "en")
             self.assertEqual(
-                pacote_en.entidades[uid_croqui].campos["resumo"].texto,
+                pacote_en.precomputados.origem_geral,
+                traducao_croqui_pb2.OrigemTraducaoPacote.MISTA_IA_E_HUMANA,
+            )
+            self.assertFalse(pacote_en.precomputados.contem_traducao_desatualizada)
+            self.assertEqual(pacote_en.precomputados.total_campos_traduzidos, 2)
+            self.assertEqual(
+                pacote_en.entidades[uid_croqui].campos["resumo"],
                 "International crag.",
             )
             # Markdown traduzido recebe aplicar_tabela_nas_imagens mantendo paridade com compilado
             self.assertIn(
                 "![Photo](imagens/foto.webp)",
-                pacote_en.entidades[uid_setor].campos["descricao"].texto,
+                pacote_en.entidades[uid_setor].campos["descricao"],
             )
-            self.assertIn("|", pacote_en.entidades[uid_setor].campos["descricao"].texto)
+            self.assertIn("|", pacote_en.entidades[uid_setor].campos["descricao"])
 
-            # Registrado em arquivos_externos e arquivos_serving.yaml
+            # Registrado em arquivos_externos, precomputados.idiomas_traducao_disponiveis e arquivos_serving.yaml
             croqui_comp = croqui_pb2.Croqui()
             croqui_comp.ParseFromString(
                 (out_dir / "croqui_i18n" / "compilado.binarypb").read_bytes()
             )
             caminhos_ext = {e.caminho: e.checksum_sha256 for e in croqui_comp.arquivos_externos}
             self.assertIn("traducoes/en.binarypb", caminhos_ext)
+            self.assertEqual(list(croqui_comp.precomputados.idiomas_traducao_disponiveis), ["en"])
 
             manifesto = carregar_yaml(
                 (out_dir / "arquivos_serving.yaml").read_text(encoding="utf-8")

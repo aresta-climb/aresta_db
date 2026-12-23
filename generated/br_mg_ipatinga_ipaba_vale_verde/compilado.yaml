@@ -10,6 +10,7 @@ creditos:
 - Renato Miranda (Toba)
 - Gustavo Soares (Poul)
 - João Santana (TG)
+idioma_original: pt-BR
 paginas:
   explorar:
     conteudo:
@@ -1003,7 +1004,7 @@ setores_ou_grupos:
 revisado_manualmente: true
 revisado_bounding_circle: true
 status_desenho_extraivel: NAO_TEM_DESENHO
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 32
   total_setores: 2

@@ -15,6 +15,7 @@ creditos:
 - Ana Fujita
 - Eliseu Frechou
 publicar_croqui: true
+idioma_original: pt-BR
 paginas:
   regras:
     conteudo:
@@ -5042,7 +5043,7 @@ malha_estrada:
       na_borda: false
       duracao_minutos: 121
     versao: 5
-ultima_migracao: 9
+ultima_migracao: 10
 precomputados:
   total_escaladas: 43
   total_setores: 5
