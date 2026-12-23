@@ -1,0 +1,2235 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  0SlrOjrcioJ1ua:
+    descricao:
+      texto: |-
+        Caburuエリアは2つの主要ブロックに分かれており、トラッドルートとスポーツルートの両方があります。
+
+        山稜の上部かつ道路から離れた場所にあるため最も遠いエリアで、徒歩約40分かかります。アクセスはAve Mariaエリアの案内に従って木柵ゲート（トロンケイラ）の分岐まで進みます。ここでトレイルが分かれるので、緩やかに下る不明瞭なトレイルを直進してください。すぐに水路を横切り、山腹を斜めに登り始めます（この区間は分岐からも視認できます）。稜線付近でトレイルが下りに転じようとする手前で右手の枝道へ入り、稜線を越えて反対側へ下り始めます。少し下ると開けた草地に出るので、左手がBloco 1、右手がBloco 2です。トポ冒頭の地図も併せてご参照ください。
+
+        ![Campina do Caburuの各ブロックへのアクセスマップ](imagens/grupo_caburu_setor_campina_do_caburu_p0_i2.webp)
+
+        ## Bloco 1
+
+        Bloco 1にはやさしいグレードのルートが揃っており、初心者クライマーに最適です。ほとんどのルートでは終了点の懸垂下降用支点がボルト1本または単独支点となっています。また、早朝を除いて日中の大半は日が当たるため、曇りの日の登攀がおすすめです。
+
+        ## Bloco 2
+
+        Bloco 1の左隣に位置し、ルート数は少数です。メインのトレイルから開けた草地に出たら、右方向へ歩くとこのブロックに着きます。
+      hash_origem: d31523031e4842e0
+      origem: ia
+  0XH16FvyeUbcVN:
+    descricao:
+      texto: スタートに核心がある薄被りのルートで、途中にチムニーのムーブを交えます。各種カムを使用。終了点は立ち木で構築します。
+      hash_origem: 56384dc8d4c08bfc
+      origem: ia
+    protecoes_moveis:
+      texto: 各種カム
+      hash_origem: ad0c5115e148c62f
+      origem: ia
+    tipo_ancoragem:
+      texto: 立ち木による終了点
+      hash_origem: 6e5e68c12a0c788a
+      origem: ia
+  0kjSBjdMG9SUSp:
+    descricao:
+      texto: 前のルートと同じ終了点へ直上するラインです。ボルト4本＋終了点。
+      hash_origem: c7c64353897c2872
+      origem: ia
+  1B9siVIKYvU1gR:
+    descricao:
+      texto: Pontão Maiorの最右端に位置する低難度ライン。
+      hash_origem: ed5fa6fd3bed98b9
+      origem: ia
+  1CWrv3dUdqlm4Q:
+    descricao:
+      texto: スタート直後に核心（クラックス）と見どころが詰まった好ルート。中間部で手前のルートと交差し、その後は良いホールドを辿って左へ抜け頂上に至る。スモール〜ミディアムサイズのカム（フレンズ）とナッツで良好にプロテクションが取れる。
+      hash_origem: 94a81357772b614d
+      origem: ia
+    protecoes_moveis:
+      texto: スモール〜ミディアムサイズのカム（フレンズ）、ナッツ
+      hash_origem: 5c00b4914adc0b05
+      origem: ia
+  1LIiTvbH9HOBLB:
+    descricao:
+      texto: まだ完登者のいないルートです。ルート名の由来通りSika樹脂で接着されたホールドを使う、出だしの凝縮された厳しい核心が特徴です。テラスより上のパートにもボルダー的なムーブがあり、そこが本当の核心になる可能性があります。午前中は日陰、夏場は午後に日が当たります。
+      hash_origem: 165e4414dd80b8b5
+      origem: ia
+  1NPCalyvD0tm5J:
+    descricao:
+      texto: |-
+        前のルートと同じ出だしを共有するが、クラックをより真っすぐ登り、その後右斜めへと進む。
+
+        バリエーション：https://drive.google.com/file/d/1aKpRe22mwsIh3CWrPEbrDoHn82DnDWmj/view?usp=sharing
+      hash_origem: 309337a3ec16bdf3
+      origem: ia
+  1NmD2i60P71wEd:
+    descricao:
+      texto: 見事な景観を誇るカンテ（アレート）のルート。パワフルなカチとハイステップで始まり、見えない位置にある隠しホールドへとつなぐ。2本目と3本目のボルト・ハンガーの間が、繊細かつパワフルなムーブが求められる核心（クラックス）。
+      hash_origem: 43b7ea09edc8b445
+      origem: ia
+  1YZOdRGBHIn7Kq:
+    descricao:
+      texto: 核心を突破するには的確なオブザベーションが求められるルートです。
+      hash_origem: 10a32d39f7645a68
+      origem: ia
+  1h1ldSzDpYst89:
+    descricao:
+      texto: おそらくエリア最難クラスになるであろう未登・未命名のプロジェクト。Ave Mariaの1本目のボルトを使ってスタートし、そのまま真上へ直上して先行ルート群のダブルアンカーに至る。
+      hash_origem: 13fc3ae23708e91a
+      origem: ia
+  2YEgxW3oDkNBuR:
+    descricao:
+      texto: 前のルートと同じ出だしだが、ルーフまで直上して水平クラックを右へたどり、岩峰同士を隔てる大きなクラックへと入る。そのままPontão Médioのカンテまで登り、次のルートと合流する。
+      hash_origem: 18276d2d2542608a
+      origem: ia
+  2agRKBnvCDJ69Q:
+    descricao:
+      texto: 凝縮された核心を持ち、このエリアで最も人気のあるルートの1つです。ボルト5本＋終了点2本。
+      hash_origem: 3da0629501b18662
+      origem: ia
+  2ft0DlbhE0mCCl:
+    descricao:
+      texto: 高さが控えめで緩やかなオーバーハングのルートが揃い、グレードも幅広いエリアです。裏側から終了点へ簡単にアクセスできるため、クライミング技術や各種手順の練習に適しており、講習用の岩場としても優れています。日陰になるのは11:00までです。
+      hash_origem: aa3be10fca5ce5c6
+      origem: ia
+  2j1mBGzo4CSUxq:
+    descricao:
+      texto: 多彩なムーブが楽しめるロングルート。垂壁の出だしから左へ回り込み、両隣の2本のルートとボルトを1本共有する。続いて繊細なバルジの核心（クラックス）を越え、再び右へ戻ってバランス系の緩傾斜スラブを登り、最後は良好なホールドが続くオーバーハングへと抜ける。
+      hash_origem: ac0703c60c47c826
+      origem: ia
+  2qfl4BJKLsWxfn:
+    descricao:
+      texto: その美しさゆえ、オリジナルルート以上に多く再登されているクラシック。トレイルの終点ちょうどにある取り付きからクラックシステムをたどり、オリジナルルートと交差する小さなルーフへ達する。オリジナル側のステンレスボルトで保護できる核心（クラックス）を越えたら、右の見事なダイヒドラルへ進む。ダイヒドラル終了後、再びオリジナルラインと交差して軽いオーバーハングの美しいクラックを直上する。ロングドローと重複サイズのギアがあれば1ピッチで繋げることも、カム1セット・ナッツ1セットで2ピッチに分けて登ることも可能。
+      hash_origem: f4dcde5066151804
+      origem: ia
+    protecoes_moveis:
+      texto: カム1セット、ナッツ1セット（1ピッチで繋げる場合は重複サイズが必要）
+      hash_origem: 1a49122d19506d4d
+      origem: ia
+  30BizbauIszT3n:
+    conteudo:
+      texto: |-
+        # 倫理とマナー
+
+        ![FEMERJ - リオデジャネイロ州山岳スポーツ連盟](imagens/etica_p0_i3.webp)
+
+        - 前述のとおり、この地域のクライミングはトラッドクライミングにルーツを持っています。したがって、可能な限りカム・ナッツなどのナチュラルプロテクションを優先し、このスタイルを最大限に尊重・保全してください。
+        - 新ルートを開拓する際は、このトポを確認するだけでなく、必ずローカルクライマーに相談してください。アクセス制限や進行中のプロジェクト、あるいはまだカタログ化されていない古いルートが存在する場合があります。
+        - 登りやすくするためにホールドを削ったり、人工的に付け足したりする行為（チッピング・グルーイング）はいかなる場合も厳禁です。
+        - チョークの過度な使用は控え、チョーク跡を残した場合は必ずブラッシングして落としてください。ムーブを読み解くことはクライミングの醍醐味のひとつであり、他のクライマーからその楽しみを奪わないようにしましょう。
+        - 各クライミングエリアは私有地内に位置しています。地権者の方々に最大限の敬意を払い、自分の家でしたくないような行為は慎んでください。牧場の門や柵は通った後にもとの状態に戻し、車両で通路を塞がないこと、無断でキャンプや焚き火をしないこと、痕跡を残さないことを徹底してください。Três Pontõesへ入る際はCEMONTAの利用規則を厳守し、必ず事前許可を取得のうえヘルメットを着用してください。
+        - 自然を守り、ゴミはすべて持ち帰ってください。
+        - トレイルや岩場の近くで用を足さないでください。やむを得ない場合は岩場やトレイルから十分に離れ、排泄物を土に埋めてください。
+        - ルートにクイックドロー（ヌンチャク）やその他のギアが残置されているのを見つけても、回収しないでください。ルートをプロジェクト中のクライマーのものであり、後から本人が回収します。
+        - 市外から訪れるクライマーは、可能であれば登りに行く前にローカルクライマーへ連絡を取ってください。
+      hash_origem: 4f4030013f59bb4f
+      origem: ia
+    titulo:
+      texto: 倫理とマナー
+      hash_origem: 676ffae85b5ddc47
+      origem: ia
+  31HXzoxZScLDKf:
+    descricao:
+      texto: 良好なホールドのある薄被りの出だしから左へ進み、小型カムがしっかり決まる細いクラックの入ったバルジ（核心）を越えます。その後はホールドを繋ぎ、岩塊の頂上へ導くムーブの間にボルトが1本あります。頂上にビレイ／懸垂下降用のボルトあり。
+      hash_origem: 2fa24671ba37bd9b
+      origem: ia
+    protecoes_moveis:
+      texto: 小型カム
+      hash_origem: 3ea74129eebd48bb
+      origem: ia
+  3A6MZlVQTplO8F:
+    descricao:
+      texto: ホールの最も奥に位置し、パワフルなスタートから頂上まで複雑なムーブが続くルートです。
+      hash_origem: 703c6521df287256
+      origem: ia
+  3CbXllwRX8a62m:
+    descricao:
+      texto: テクニカルな序盤を持つ堂々としたラインです。黄色い垂壁を越えると、前のルートと共有の終了点に達します。
+      hash_origem: 6d142d0c9f7e60e8
+      origem: ia
+  3Si8wQcICXkLsG:
+    descricao:
+      texto: 非常にクラシックなチムニールート。狭くなったり広くなったり変化するクラックで確実にナチュラルプロテクションが取れる。ワイヤーケーブルの終点で終了する。
+      hash_origem: ba81123ebb592543
+      origem: ia
+  3jiGJ5sObqpVsh:
+    descricao:
+      texto: 前のルート（Solimões）のバリエーションで、より直線的なラインになっています。ボルト6本＋終了点にラペルリング2個。
+      hash_origem: 7c93429f18ebf11d
+      origem: ia
+    tipo_ancoragem:
+      texto: ラペルリング2個
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  3pf3CyqobgCAXB:
+    descricao:
+      texto: 左斜めに走るワイドクラックを大きなテラスまで登り、そこからカンテの左側をたどるライン。
+      hash_origem: b8e5daa30ff7dc13
+      origem: ia
+  3qYz3ixEr0LbQe:
+    descricao:
+      texto: 爆発的なスタートから繊細なムーブへと変化する、バリエーション豊かなルートです。ボルト3本＋2点終了点。
+      hash_origem: 9acdc0500b4a34e7
+      origem: ia
+  429svd4mQSpFQf:
+    descricao:
+      texto: 「横穴」の入口でのボルダー的なスタートから始まる短いルートです。レッジの後、美しいオレンジ色の岩盤にもう1つの核心があります。
+      hash_origem: c22b8c188ac57b73
+      origem: ia
+  4At4ETcm2r2RnW:
+    descricao:
+      texto: 短く薄被りのルートで、心地よいオポジション（ステミング／レイバック）のムーブが楽しめます。頂上にビレイおよび懸垂下降用のリングボルトがあります。
+      hash_origem: f2cff6acc67d8183
+      origem: ia
+  4KSvELdgaRmHdG:
+    descricao:
+      texto: ボルト6本＋終了点2本。
+      hash_origem: 7e16f9dff35fd88d
+      origem: ia
+  4gYD3G9I4kE4CX:
+    descricao:
+      texto: Cemontaで最も易しいスポーツルートで、初心者のトップロープ練習にもリード入門にも最適。次のルートのバリエーションにあたり、テラスで分岐した後、奥のカンテをたどって同じ終了点（トップ）に合流する。
+      hash_origem: 1b74f47c945282e6
+      origem: ia
+  4h1CafnoahccsZ:
+    descricao:
+      texto: |-
+        前のエリアのすぐ隣にあり、右側へ数メートル下った場所に位置します。美しいルートが2本あるだけですが、終了点からの眺めは抜群です。取り付きは終日日陰で、ルートには午後に日が当たります。
+
+        ## ルート一覧
+
+        ### 6 – Thundercats（5º・17m・ボルト）
+        **初登者・開拓者：** Pedro Naves、Mariana Fiche、Paulo Martins
+
+        初心者にとてもおすすめのルートです。登りやすいだけでなく景色も素晴らしく、Setor de Cimaへ登るトレイルから撮るとクライマーの映える写真が残せます。トップロープや初めてのリードにも最適。ボルト5本＋終了点2本。
+
+        ### 7 – Cracuda（VI・17m・トラッド）
+        **初登者・開拓者：** Pedro Naves、Mariana Fiche、Frederico Araújo
+
+        プロテクションの効きが良い魅力的なトラッドルート。カム1セットとナッツ（マイクロカムがない場合）を使用します。
+      hash_origem: 81509f591ada62e8
+      origem: ia
+  4q1PVnaeGBr1sa:
+    descricao:
+      texto: ワイヤーケーブルを越えた先にあるルート。ボルト・ハンガー3本分の繊細なスタートを抜け、高度を上げるにつれて幅が広がっていく美しいクラックを登り、ナチュラルプロテクションの終了点（ギアアンカー）で終了する。
+      hash_origem: 06b18ea382a09e0f
+      origem: ia
+  5IgNGk513d2HJe:
+    descricao:
+      texto: |-
+        最も歴史のあるエリアで、1970年代後半に軍人によって、続いて1980年代初頭に André Ilha や Tonico Magalhães ら Rio de Janeiro のクライマーによって初登・開拓が始まりました。
+
+        Três Pontões には、その雄大さ、美しさ、質の高さ、そしてブラジル国内のみならず国際的な歴史的価値から、この地域で最も多くのクラシックルートが集中しています。
+
+        岩体各所に極上のクラックが豊富にあるため、ルートの大部分はカム・ナッツなどのナチュラルプロテクションで登るトラッドルートです。多くのルートでは頂上に下降用の固定終了点（アンカー）が整備されており、終了点がないルートでも隣接ルートからの懸垂下降、または歩きとワイヤーケーブルを使って下山できます（Rota Interna エリアの図を参照）。
+
+        岩質は驚くほど高品質なクォーツァイトで、良好なクラックと強固なホールドに恵まれています。
+
+        **注意：** このエリアはブラジル陸軍の山岳訓練学校フィールドであるため、特別な利用規則が定められています。登る際は必ず数日前までに利用許可を申請し、本トポ巻末の付属資料1（案内・規則）および付属資料2・3（申請書類）、またはこちらのリンクに記載された手順に従ってください：https://drive.google.com/drive/folders/1ErE5HCYTzF5a017DwEURxrmlK9QOe2cS?usp=sharing
+
+        ## アクセス
+
+        未舗装路を2km進み、陸軍の標識がある鉄製の門から入るか、さらに150m先へ進んで左側のトレイルへ入ります。
+
+        CEMONTA 構内の Três Pontões の麓には、陸軍が訓練用に開拓した無数の短いルートがある小岩体が点在しています。本トポでは扱いませんが、大半にプレートや岩へのペイント表示があり、手軽なトップロープや各種技術の練習に活用できます。
+
+        ## 岩絵（壁画遺跡）
+
+        ![岩絵（壁画遺跡）](imagens/grupo_tres_pontoes_p0_i4.webp)
+
+        Pontão Maior の一部ルートの取り付き付近には、非常に興味深い岩絵が残る考古学遺跡もあります。約6,000〜10,000年前のものと推定されており、かつてこの山塊の岩穴で暮らしていた遊牧部族によって描かれたものです。
+      hash_origem: e4821f26e0db50f8
+      origem: ia
+  5N9CGfdnyvJOZg:
+    descricao:
+      texto: 大ルーフ基部のオーバーハングした出だしから始まり、次のルートのように斜上せず真っ直ぐ直上する。
+      hash_origem: d1b7e3135c3dbd85
+      origem: ia
+  5Ncp7kfdgzL87M:
+    descricao:
+      texto: こちらも「Guerra e Paz」の終了点に合流するルート。スタイルの変化と美しさからクラシックとされるスポーツルートで、オーバーハングの力強いムーブから始まり、中間部で美しいカンテへ移るとバランス重視のスラブへとスタイルが一変する。
+      hash_origem: 364cc010647d155f
+      origem: ia
+  5TwqFVNnblyrkV:
+    conteudo:
+      texto: |-
+        # はじめに
+
+        ## 本トポについて
+
+        このトポは、Serra do Lenheiro でクライミングを楽しみたい実践者のための案内として、また古い資料やクライマーたちの記憶の中に散らばり時の流れとともに失われかけていた情報を整理し後世へ残すことを目的に、有志のクライマーたちの共同作業によって制作されました。
+
+        この取り組みは、当時の 11º BI Mth 大尉であった Douglas Oliveira が行った大規模なルート調査を土台として始まりました。その資料をもとに、2015年には Douglas 自身がクライミングインストラクターの Jonatas Lima と協力し、Jonatas の豊富な知識に加えて数々のルートの再登、写真や各種資料が集められました。さらに、現 FEMERJ 会長の Pedro Bugim がこれらの資料をデジタル化するとともに、自身の所蔵資料も提供しました。数年間の中断を経て、2020年には São João Del Rei 出身のクライマーである Pedro Naves と Michel Rodrigues が作業を引き継ぎ、不足していた情報を補完して完成へと導きました。その過程では、貴重な知識を共有してくれた Luiz Cláudio と Leonardo Rodrigues の多大な協力もありました。
+
+        本トポはレクリエーションとしてのクライミングを主眼としているため、陸軍の訓練用ルートの多くは掲載していません。
+
+        各地のクライマーによって開拓されてから40年近く経つルートも含まれているため、すべてを網羅的に記録するのは容易ではなく、誤りが含まれている可能性があります。今後の修正に役立てるため、お気づきの点があればどんなことでも歓迎いたします。ご連絡は Pedro Naves（(32) 9 9945-7715）または Michel（(32) 9 9932-5359）までお願いいたします。
+
+        クライミングは危険を伴うスポーツであり、本トポは安全な実践能力を読者に保証するものではありません。安全に登るためには、資格を持つインストラクターやガイドの指導を受けてください。また、高い運動強度を伴うスポーツであるため、十分な準備と体調管理が不可欠です。
+
+        ローカルの倫理とマナーを守って責任ある行動を心がけ、地元のクライマーに相談せずに勝手な行動を取らないようにしましょう。良いクライミングを！
+
+        ![Abrigo Lagos および Jonatas Lima](imagens/apresentacao_p0_i2.webp)
+
+        ![Espaço Amari - 理学療法・ピラティス](imagens/apresentacao_p0_i3.webp)
+      hash_origem: 5223968494a2e1d5
+      origem: ia
+    titulo:
+      texto: はじめに
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  6oI61891aONN3g:
+    descricao:
+      texto: |-
+        # Pedra Negra
+
+        このセクターはCemontaの正面の谷底に位置しますが、岩壁が反対側を向いているため、現地に到達するまでどこからも見えません。岩質もSerra do Lenheiroの他の岩場とは異なり片麻岩（グナイス）ですが、一般的なグナイスに比べてフリクションによる皮膚へのダメージが少なく穏やかです。
+
+        ## アプローチ
+
+        Cemonta正面のアンテナ横を通る道路（Ave Mariaと同じアクセス）を進みます。アンテナを過ぎてすぐのゲートは以前駐車スペースとして使われていましたが、現在は変更されています。ゲートを入って本線を進み、道路の終点にある駐車場に停めてください。道案内板が設置されており、緩やかなトレイルを約10分歩くと岩場に着きます。
+
+        ## 特徴
+
+        木陰に覆われた快適な取り付きがあり、居心地のよい岩場です。全ルートが日陰になる午前中がベストですが、午後は壁面に正面から日が当たります。ただし木陰に入るルートもいくつかあるため、一日中クライミングを楽しめます。
+
+        グレードもスタイルも非常に多彩で、あらゆるタイプのクライマーが満足できます。プロテクションは全般的に良好ですが、ほとんどのルートで1本目のボルトが高い位置にあるため、1本目のプリクリップは必須です！
+
+        現地にクリップスティックが常備されています。使わずに事故が起きた事例があるため、必ず使用してください！！
+      hash_origem: 8f36b4c3d16b875f
+      origem: ia
+  70vNa1coN6FKBZ:
+    descricao:
+      texto: 美しさと登りやすさを兼ね備えたクラシック。最大の見どころは中盤にあり、巨大なガバが連なるオレンジ色のルーフ帯を抜ける際、コウモリの鳴き声がルート名の由来を実感させてくれる。キャメロット1セットを使用。
+      hash_origem: 795a3ef4a3dd759a
+      origem: ia
+    protecoes_moveis:
+      texto: キャメロット1セット
+      hash_origem: b6aaca55c918d889
+      origem: ia
+  748nNBqx4bedcn:
+    descricao:
+      texto: プロテクションの効きが良い魅力的なトラッドルート。カム1セットとナッツ（マイクロカムがない場合）を使用します。
+      hash_origem: 9af2b06164992ac1
+      origem: ia
+    protecoes_moveis:
+      texto: カム1セット、ナッツ（マイクロカムがない場合）
+      hash_origem: 8e5cec4bd294743f
+      origem: ia
+  76tbx90jDi2jbz:
+    descricao:
+      texto: この岩峰の中央を真っ二つに貫くルートで、クライミングの内容も岩質も圧倒的な美しさを誇る。出だしはボルト・ハンガー。カムはBD#4まで1セット、ナッツ1セットを推奨。70mロープで懸垂下降が可能。
+      hash_origem: 5d9566b6899c8165
+      origem: ia
+    protecoes_moveis:
+      texto: カム1セット（BD#4まで）、ナッツ1セット
+      hash_origem: 61dd08835f6f6613
+      origem: ia
+  7AHKXPPDpraost:
+    descricao:
+      texto: ボルダー要素が強く非常にテクニカルなルート。カチ、ダイナミックムーブ、オーバーハングなど多彩なテクニックが求められます。
+      hash_origem: 684ccc70655e997d
+      origem: ia
+  7BD9U7y8CbZMHq:
+    descricao:
+      texto: 2つの岩盤の剥離によって生まれた美しいワイドクラックです。大型カムでプロテクションを取る（キャメロット#5まででも登れますが、#6があるとより安心）ことからこのルート名が付きました。終盤にかけてクラックは徐々に狭くなります。
+      hash_origem: 8c07ba26767745ea
+      origem: ia
+  7So6yyPCmZbnWC:
+    descricao:
+      texto: 未初登（FAなし）。
+      hash_origem: 59e916115d492f28
+      origem: ia
+  85mUFGyzUMl0Fe:
+    descricao:
+      texto: ボルトを1本も追加せず、既存4本のルートを繋いで開拓されたリンクアップ・バリエーション。Purgatórioの出だしから核心（クラックス）を越え、Cheia
+        de Graçaへ合流してAve Mariaを素早く通過し、Ajoelhou Tem Que Rezarの終了点（トップ）で締めくくる。8グレード帯ではエリアで最も多く登られている。
+      hash_origem: 35924cf80aefe388
+      origem: ia
+  8ITuEE6qMLiCCA:
+    descricao:
+      texto: 短いながらも終始ハードなルートです。極小カチと1本指ポケット、そしてオブザベーションの難しいムーブにより、オンサイトには手応えのある挑戦となります。終盤は左側の別の岩面へ移ります。クリップホールドが非常に悪いため、クイックドローを掛けた状態で取り付くことをおすすめします。
+      hash_origem: b9b11e23c1f3d30a
+      origem: ia
+    tipo_ancoragem:
+      texto: 2点終了点（ダブルアンカー）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  95HAf8R75cyj9n:
+    descricao:
+      texto: 黒い岩帯に位置する短いルートで、終了点はCortina de Fumaçaと共有します。
+      hash_origem: 151cb7270b22167b
+      origem: ia
+  96RuVgqG9iSfiD:
+    descricao:
+      texto: 短く低グレードのルートで、トラッドクライミングを始めたばかりの人に最適です。
+      hash_origem: aa526fd40cce945e
+      origem: ia
+  9Hdc375xKOPmwv:
+    descricao:
+      texto: 美しく充実感のあるルート。前半はややランナウト気味だが、細いクラックを抜けると快適で壮大なダイヒドラルに出る。その後、ボルト2本で保護された軽いオーバーハングを越えると終盤の核心（クラックス）に入り、細いクラックからスローパーへのダイナミックムーブが待ち受ける。カムは.3〜1番を複数セット、ナッツ1セットを使用。
+      hash_origem: f3062fc4ab9a4d34
+      origem: ia
+    protecoes_moveis:
+      texto: カム.3〜1番（重複あり）、ナッツ1セット
+      hash_origem: af43795e9b8a9a93
+      origem: ia
+  9UMgh2AUmrgNdi:
+    descricao:
+      texto: セクター最難ルートで、現在までの完登者は1名のみです。完登された際は地元のクライマーへお知らせください。
+      hash_origem: fdfb5cea989568d5
+      origem: ia
+  9asyWU2OVlk2CB:
+    descricao:
+      texto: 短いながらも非常に爆発的でボルダーチックなルート。オーバーハングを越えた後も緩傾斜パートを少し登り、懸垂下降用のシングルボルトで終了する。
+      hash_origem: fb4d6b3d43199a60
+      origem: ia
+    tipo_ancoragem:
+      texto: ボルト1本
+      hash_origem: ed40c9368380e74f
+      origem: ia
+  9qcMpopuKfKOsK:
+    descricao:
+      texto: Macacos Ansiososの前半、テラスまでのピッチ。7グレード帯のルートを探しているクライマーにとって絶好の一本。美しいオレンジ色の岩質と複雑なムーブが、非常に味わい深いクライミングを生み出している。
+      hash_origem: 746732c14ac25e20
+      origem: ia
+  9x4q9zaA2tkdGf:
+    descricao:
+      texto: 本トポ公開時点で完登記録のないルートです。
+      hash_origem: 4376a55b0039d3e5
+      origem: ia
+  AAe3hVpk94LyvV:
+    descricao:
+      texto: まともなレストのないハードなカチが連続する爆発的なルート。
+      hash_origem: a3742c46e99f5839
+      origem: ia
+  ADVt3Vz9J5jRQH:
+    descricao:
+      texto: André Ilhaが着手ののち中断し、後に別のクライマーによって完成されたライン。極めて繊細なムーブが続く、左斜めのバランス系スラブ。取り付きは手前のルート群より一段上にある。
+      hash_origem: ea038a1c6a62bd43
+      origem: ia
+  AJWvBLBLzy8dDc:
+    descricao:
+      texto: 3本目のボルト以降、ランナウト（露出感）が強くなるルートです。
+      hash_origem: 0ead0edb7ab24db9
+      origem: ia
+  AQlWufueDPHatT:
+    descricao:
+      texto: 見事なコルネ（トゥファ）のシステムを登る美しいルートで、このエリアの一般的なスタイルとは一味違います。ボルト4本＋2点終了点。
+      hash_origem: a65d248968d840be
+      origem: ia
+    tipo_ancoragem:
+      texto: 2点終了点（ダブルアンカー）
+      hash_origem: 6617bf0748e4ef04
+      origem: ia
+  Aolt48rdPsS0kP:
+    descricao:
+      texto: このセクターで最も難しいルートです。距離は短いものの、ほぼすべてのムーブがボルダー的です。核心は1本目から2本目のボルトにかけてで、その後はボルダー的なムーブが少し和らぎますが、2点終了点まで持続的な登りが続きます。
+      hash_origem: 56003a0734795aef
+      origem: ia
+    tipo_ancoragem:
+      texto: 2点終了点（ダブルアンカー）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  As8VjAKpbALZz6:
+    descricao:
+      texto: 岩塊の最右端に位置するルート。カンテ沿いをたどりダブルアンカーで終了する。特に夕暮れ時には素晴らしい写真が撮れるロケーション。
+      hash_origem: 7ef3f50a2fad82a5
+      origem: ia
+  AuFLvxfTOFcXMU:
+    descricao:
+      texto: このエリアを代表する有名ルートの一つ。取り付きは岩絵の保護柵のすぐ左側だが、美しさからバリエーションの方が多く登られているため、オリジナルラインはやや汚れ気味。古いハーケンやボルトが残っており、カム1セットとナッツ1セットで再登できる。ステンレスボルトの核心（クラックス）を越えた後は左側へラインを取る。
+      hash_origem: f1672ed5b5b5236c
+      origem: ia
+    protecoes_moveis:
+      texto: カム1セット、ナッツ1セット（古いハーケンやボルトあり）
+      hash_origem: 78d6f83f043e9d0f
+      origem: ia
+  BAcot5zBcZggD4:
+    descricao:
+      texto: スモール〜ミディアムサイズのカム（フレンズ）とナッツ、さらに2本のピトンと1本のボルトでしっかりプロテクションを取りながら大ルーフの下を横断する魅力的なトラバース。ルーフの端でカンテを回り込んだ先にダブルアンカー（2点終了点）があり、ここでオリジナルルートに合流する。迫力ある写真撮影にも最適。
+      hash_origem: 963d0323e70b9c80
+      origem: ia
+    protecoes_moveis:
+      texto: スモール〜ミディアムサイズのカム（フレンズ）、ナッツ
+      hash_origem: b8885ff827c40595
+      origem: ia
+  C6wlniO3wE7oPg:
+    descricao:
+      texto: |-
+        本トポの主役はSerra do Lenheiroですが、隣接するSerra de São Joséのクライミングエリアも収録する価値があります。実際には同じ岩盤帯に属する別の露頭であり、São João Del Reiの市街地を挟んで数キロしか離れていません。
+
+        ## Cachoeira Pedra do Índio（Marco Zero）
+
+        Bom Despachoの滝群の中にあるPedra do Índioの滝のすぐ脇に位置するエリアです。入口にEstrada Realの道標があることから、Marco Zeroとしても知られています。
+
+        São João Del ReiとTiradentesを結ぶEstrada Velhaのすぐ脇にありますが、行政区画上はTiradentesから独立した自治体であるSanta Cruz de Minasに属しています。
+
+        市街地から非常に近く、出発地点によってはSerra do Lenheiro本体よりもアクセスしやすいほどです。行き方はGoogle Mapsで「Totem Marco Zero」と検索すれば簡単です。ルートへの短いアプローチは、最初の滝の左脇から始まります。
+      hash_origem: 1b110883bc0e177f
+      origem: ia
+  C9xzsW8pEoIGV8:
+    descricao:
+      texto: 手前の3本と同じ出だしを共有するが、テラスから右側のフェイスへ進み、奥の岩塔で終了する。オーバーハング区間とバランス系ムーブが交互に現れる多彩な内容。核心（クラックス）はリーチのあるクライマーに有利なため、小柄な場合はやや難しく感じられる。ボルト8本＋終了点2本。
+      hash_origem: c6ea9ed5cd368405
+      origem: ia
+  CoRUQgQOv3cywA:
+    descricao:
+      texto: 1本目のプロテクションがやや高めにあります。
+      hash_origem: acca2f083108b219
+      origem: ia
+  Cvcv1pT0Kd9oPn:
+    descricao:
+      texto: 中〜狭幅のとてもきれいなチムニーから始まり、ホールド主体のムーブへと展開します。
+      hash_origem: 0b5f4a27dc8a8be6
+      origem: ia
+  D0Hgc9pq0Fp9Dj:
+    descricao:
+      texto: 前のルートと同じ出だしだが、すぐ右へ分岐してPrimeira Comunhãoの終了点（トップ）まで直上する。
+      hash_origem: 635a66e61155853e
+      origem: ia
+  D3CGvJD7229Iqb:
+    descricao:
+      texto: 岩塊の一番左端に位置する、短く核心が凝縮されたルートです。
+      hash_origem: 2f1895c108c57a9a
+      origem: ia
+  D7Jfekfp3lcxvO:
+    descricao:
+      texto: このエリアで最もハードな一本。Esalianosと3本目のボルトまで出だしを共有した後、そのまま真っすぐ直上するとすぐ核心（クラックス）が現れる。正確かつ爆発的なムーブの先に持久戦が待ち受け、広めのボルト間隔がルート全体の緊張感を支配する。そのランナウトぶりがルート名の由来となっている。
+      hash_origem: 42a871963d6ec8d1
+      origem: ia
+  D94iMhPOI2XdH5:
+    descricao:
+      texto: 最も人気の高い Pontão にある、力強いムーブとテクニカルなムーブの両面で圧倒的な印象を残すライン。序盤はパワフルなカチが続き、素早くムーブを見極めないと腕がパンプしてしまうが、巧みな乗り込みでレッジ（テラス）に上がればひと息つける。続く後半パートはさらに繊細で、カチやピンチを的確に保持するテクニカルなセクションが待っている。ボルト・ハンガーは全9本。
+      hash_origem: 5c1bf90a9ace2cc7
+      origem: ia
+  DL8jr0gZC7x8gb:
+    descricao:
+      texto: 複雑なムーブが魅力のもう1つのクラシックです。スローパー上でのパワーと持久力を要する独特な核心があります。ボルト5本＋終了点2本。
+      hash_origem: 9875f358df4c5408
+      origem: ia
+  DLvifcgkrNyj9K:
+    descricao:
+      texto: やや分かりにくいボルダーチックな出だしを持ち、オンサイトでは実際のグレード以上に難しく感じられることがある。カチとホールドをつなぐ終盤のテクニカルなムーブがこのルートをクラシックたらしめている。ボルト・ハンガー9本＋終了点。
+      hash_origem: 1baa885211c02f27
+      origem: ia
+    tipo_ancoragem:
+      texto: 終了点（トップ）
+      hash_origem: d5cdfcf7ff75338f
+      origem: ia
+  DhnanbothkDDIb:
+    descricao:
+      texto: 美しさとムーブの洗練度から多くのクライマーに狙われるクラシックルート。わずかなミスも許されず、まるでダンスのようにムーブをつなぐ必要があります。途切れなく続く内容がクライマーの持久力を試します。
+      hash_origem: c724ad1d9b005008
+      origem: ia
+  DrKwEy7hXTbcMa:
+    descricao:
+      texto: 本トポの発行時点で未完登のプロジェクトです。
+      hash_origem: cace2a0f43739618
+      origem: ia
+  EDq6ou05loNIcu:
+    descricao:
+      texto: 非常に美しいルートだが、核心（クラックス）となる序盤はプロテクションが取りづらくランナウト気味で、リードクライマーにルート名どおりの強烈な緊張感（「高電圧」）を与える。そこを抜ければ快適なクラックとガバを満喫できる。
+      hash_origem: f715761eacb8c852
+      origem: ia
+  FI5BWj0YPOultg:
+    descricao:
+      texto: |-
+        Lenheiroでも屈指のフォトジェニックな2ピッチルート。1ピッチ目（グレード7b/c）は的確なオブザベーションが求められるテクニカルなムーブにカチやスローパーがスパイスを加え、ダブルアンカーのある大きなテラスへと至る。2ピッチ目は山塊屈指の美しいルーフを水平にトラバースした後、オーバーハングした垂壁を直上し、美しいルーフを越えてフィニッシュする。
+
+        動画：https://www.youtube.com/watch?v=jDrkC1YNgo4
+        バリエーション：https://drive.google.com/file/d/1HxcEPpiLX-5GXE2pLM_Vsu8SMjTGdOQZ/view?usp=sharing
+      hash_origem: de8f1309bda9db57
+      origem: ia
+  FJXIJjn7V6Z6Ir:
+    descricao:
+      texto: ボルト7本＋終了点にラペルリング2個。
+      hash_origem: 602bd819894b0804
+      origem: ia
+    tipo_ancoragem:
+      texto: ラペルリング2個
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  FREEWysu6vLXxM:
+    descricao:
+      texto: 変化に富んだスタイルのルート。前半はオーバーハングしたクラック、後半はバランス系のスラブへと切り替わり、O Miradorの終了点（トップ）で終わる。
+      hash_origem: c1cacc7c177d02a8
+      origem: ia
+  FZGuP8tuqqHp9x:
+    descricao:
+      texto: |-
+        メイントレイルが取り付きを通らないため、やや奥まった位置にある壁です。前述のメイントレイルを進み、「Tempos de Guerra」の数メートル手前で右へ分岐するトレイルを見落とさないよう注意してください。このトレイルはいくつか岩塊を登るとすぐに各ルートの取り付きへ出ます。また、このトレイルは Rota Interna の入口のひとつや、Pontão Médio 序盤のルート群の取り付きにも通じています。午前中は日陰です。
+
+        ![「Dança Macabra」を初登する Tonico Magalhães](imagens/grupo_tres_pontoes_setor_pontao_menor_face_oeste_p2_i2.webp)
+      hash_origem: f61de5e36688790e
+      origem: ia
+  FbiACCE0ffYprz:
+    descricao:
+      texto: 最も易しい部類でありながら長さもしっかりあるため、非常に再登数の多いルートです。トップロープにも最適。ボルト6本＋終了点2本。
+      hash_origem: 1852676c9acbb916
+      origem: ia
+  FzYoAcZmCjp3OW:
+    descricao:
+      texto: 複数のルートを繋ぐためにボルトを2本追加したバリエーション。O Pão Que o Diabo Amassouを登ってAve Mariaのダブルアンカーに到達したら右へ進み、ここからが本当の核心となる。ランジやダイナミックなボルダームーブを繋いでAjoelhou
+        Tem Que Rezarへ合流する。
+      hash_origem: 5263c6cb42d329ea
+      origem: ia
+  GBsEGEQohq7O6q:
+    descricao:
+      texto: |-
+        # Pedra do Livro
+
+        Cemontaへ上る道路から谷を挟んだ反対側、Pedra da Boinaの近くに位置する小さなセクターですが、山のより低い位置、シャレーの近くにあります。アクセスは下記のPedra da Boinaの案内を参考にし、小川を渡った後は低い位置を保ちながら左へ進んでください。
+      hash_origem: 06b0416dbd70645b
+      origem: ia
+  GC2tIE3EVzolIK:
+    descricao:
+      texto: その名の通り、非常に鋭く指に食い込むホールドが特徴で、長く保持しているのがつらいルート。右への水平トラバースで大きなテラスへ抜け、さらに数手登ると2連ラペルリングの終了点に達する。テラスの手前にはまだ欠ける恐れのある浮石・ホールドがあるため注意。
+      hash_origem: 4b492dc0a138c370
+      origem: ia
+    tipo_ancoragem:
+      texto: 2連ラペルリング終了点
+      hash_origem: 66cd1ef71ecdd93d
+      origem: ia
+  GK3F5D04VgMNHF:
+    descricao:
+      texto: 岩の自然なアーチに沿って登り、途中でテクニカルなムーブが連続します。
+      hash_origem: 5e1bb3955a6bda2b
+      origem: ia
+  GQIoffvFbH5c0U:
+    descricao:
+      texto: わずかに傾斜が緩く非常に滑らかな美しいフィンガークラックから始まるため、この種のクラッククライミングの十分な経験が求められる。この前半パートはボルト1本で区切られており、1987年の初登時はそこまでだった。1995年になってようやく頂上まで延長され「アップグレード」された。後半パートはルーフを左から回り込んだ後、より幅の広いクラックを擁するダイヒドラルを辿って頂上へ至る。
+      hash_origem: 7a1b2192606a2199
+      origem: ia
+  GScsIH6VXa2wNB:
+    descricao:
+      texto: 滝の反対側に位置するスラブルートです。
+      hash_origem: 436bf1e041e9e1a1
+      origem: ia
+  GZX25aIKBylFg7:
+    descricao:
+      texto: エリアのもう一つのクラシック。岩の盛り上がりからの出だしに続き、大きなフレークとクラック、ダイナミックムーブ、ヒールフックを駆使し、最後は左斜めに登ってAve
+        Mariaのダブルアンカーへ至る。このエリアに初挑戦するクライマーにとって絶好の一本。
+      hash_origem: 4613cc6248bed4fa
+      origem: ia
+  GkJ0idExKl5wJl:
+    descricao:
+      texto: 短いルートで、ホールド主体の核心となる出だしにボルトが1本設置されています。そのすぐ先からは中〜大型カムがしっかり決まる良好なクラックが続き、頂上の終了点ボルトへ至ります。
+      hash_origem: 35c4869c52a2734f
+      origem: ia
+    protecoes_moveis:
+      texto: 中〜大型カム
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  GnobcSHEQEGsCe:
+    conteudo:
+      texto: "# クライミングエリア\n\n現在、市内には18のエリアにわたって約200本のルートがあり、多彩なスタイルを楽しめます。いずれも Serra
+        do Lenheiro の岩壁群に位置するため、岩質はクォーツァイト（珪岩）です。山塊の全長が10km以上に及ぶため、下の地図で見やすく把握できるよう3つのグループに分けています：\n\n![クライミングエリア全体図](imagens/legenda_p0_i3.webp)\n\n注：地図上のピンは
+        Serra do Lenheiro 全体を俯瞰するための各グループの大まかな位置を示しており、個別エリアの正確な位置ではありません。各エリアの詳細はそれぞれの章を参照してください。\n\n##
+        Setores do Lenheiro\n\n最も歴史が古く、エリア数・ルート数ともに最多の区域です。車でのアクセスは São João Del Rei
+        市街から最も近く（最大2km）、各エリアへのアプローチトレイルは道路から数メートルのものから徒歩30分のものまで様々です。そのため、街を出て10分も経たずに取り付きへ着けるルートもあります。\n\n![Setores
+        do Lenheiro のエリア配置図](imagens/setores_do_lenheiro_p0_i2.webp)\n\nこれらのエリアへアクセスするには、**Tejuco**
+        地区の **Rua Geraldo Batista Alves** から始まる Trindade 集落方面の未舗装路（ダートロード）へ入ってください。道に迷った際は陸軍の施設（**CEMONTA**）の場所を尋ねるとわかりやすいです。各エリアへのアプローチトレイルはこの未舗装路沿いに点在しています。そのため、各エリアのアクセス案内はすべて
+        Tejuco 地区の出口（未舗装路の起点）を基準に記載しています。\n\n![未舗装路起点の Google Maps QRコード](imagens/setores_do_lenheiro_p0_i3.webp)\n\n**未舗装路起点の
+        Google Maps QRコード**  \n<https://www.google.com.br/maps/@-21.1397043,-44.2836832,334m/data=!3m1!1e3?hl=pt-BR>\n\n![FEMEMG
+        - ミナスジェライス州登山・クライミング連盟](imagens/setores_do_lenheiro_p0_i4.webp)"
+      hash_origem: 483d3ae46b3cea80
+      origem: ia
+    titulo:
+      texto: クライミングエリア
+      hash_origem: 84ac07ddc39e43b5
+      origem: ia
+  H1eyqF1sFbTcry:
+    descricao:
+      texto: ボルトと固定ピトン（ハーケン）が交互に配置されたルート。カンテを回り込んだ後、トラバースで奥のチムニーへ入り、そのまま頂上まで抜ける。
+      hash_origem: d0f4dfe40207d165
+      origem: ia
+  HGwOMDT91gDLi9:
+    descricao:
+      texto: ボルト6本＋終了点2本。
+      hash_origem: fb10fe5eaee3ba02
+      origem: ia
+  HSMZ9QG4YjIZWy:
+    descricao:
+      texto: 取り付きは手前のルート群よりかなり下にあり、メイントレイルを下った先にある。2つの岩の間からスタートし、ルーフの下を右斜め上に辿ってダブルアンカー（2点終了点）へ至るが、近年はバリエーションの方がよく登られるため、この1ピッチ目はあまり登られなくなっている。終了点の後はやや左へ伸びる圧巻のクオリティを誇るクラックシステムを登り、ここに核心（クラックス）がある。ナッツ1セット／キャメロット1セット。
+      hash_origem: 8fae86a71f1c425f
+      origem: ia
+    protecoes_moveis:
+      texto: ナッツ1セット、キャメロット1セット
+      hash_origem: 976d29f02349d82b
+      origem: ia
+  HiyHr9TmE8ncwe:
+    descricao:
+      texto: 出だしは黄色いボルトを使ってテラスへ上がり、そこから左側のフェイスへ移る。ボルト・ハンガー9本＋終了点2本。
+      hash_origem: 95f05da1e630f913
+      origem: ia
+  HvCXS2UYIBnMAy:
+    descricao:
+      texto: ラインの大半はCheia de Graçaと同じだが、出だしがやや右寄りになる点と、Ave Mariaの終了点（トップ）を越えた後に左へパワフルかつ高度感のある一手を出してAjoelhou
+        Tem Que Rezarのダブルアンカーで終わる点が異なる。
+      hash_origem: 18243f262f8116fa
+      origem: ia
+  Im1F1088CcKCec:
+    descricao:
+      texto: 美しい写真が撮れるこのセクター随一のクラシックルートです。1本目のボルトをプリクリップしてスタートすることをおすすめします。
+      hash_origem: f61aa2bb9854cfb8
+      origem: ia
+  Iox8hbfq6QbIzS:
+    descricao:
+      texto: 短く、プロテクション間隔の近いルートです。
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  J0Uz1hbcLo7T2m:
+    descricao:
+      texto: トップロープでも楽しめる短くて易しいチムニー。
+      hash_origem: 53618c04956748ed
+      origem: ia
+  J3HXLo67G2ku7B:
+    descricao:
+      texto: 全区間を人工登攀（エイド）で開拓されたライン。「Chá de Cadeira」の右側にある大きなルーフを貫き、壁の中盤で同ルートに合流する。ナチュラルプロテクションが非常に決まりやすく、クリーンエイドの練習にも最適なルート。
+      hash_origem: 4f2ebe6230771b1c
+      origem: ia
+    protecoes_moveis:
+      texto: ナチュラルプロテクションのセット箇所が非常に良好
+      hash_origem: c6da4fa5f8f3993f
+      origem: ia
+  J5K9K7QiUek8Be:
+    descricao:
+      texto: ムーブが読みにくく爆発的なボルダースタイルのルートです。
+      hash_origem: aaa07d72f2455004
+      origem: ia
+  JDQ2oA1zZMyay1:
+    descricao:
+      texto: |-
+        Ácidosエリアは、ジャミング、2本指ポケット、ヒールフック、ダイナミックムーブなどを織り交ぜた意外性あふれる垂壁ルートが特徴。いずれのラインも緻密なオブザベーションと豊かな発想力が求められる。すべてのルートがボルト整備済みで、終了点にはダブルアンカーが設置されている。
+
+        Serra do Lenheiroの岩場群の入り口、Bloco dos Dois Dedosの隣に位置し、アプローチの短さが大きな魅力。CEMONTAへ上る道路のすぐそば、左手に見える最初の垂直な岩峰がそれにあたる。午前中は全面に日が当たるが、午後は終日日陰になる。
+
+        ## ヒント
+
+        このエリアのルートはいずれも7グレード以上だが、もう少し易しいクライミングを楽しみたい場合は、Olho Clínicoの出だしから中盤でÁcido Láticoへ移るリンクアップがよく登られており、体感は6グレード前後になる。直線的なラインのためトップロープでも登りやすく、「Olho Lático」の愛称で親しまれている。
+      hash_origem: 9a134adf4f6c031d
+      origem: ia
+  JSrzGdQJdg5RmB:
+    descricao:
+      texto: 上からアクセスできるため、クライミング初体験やシステム・手順の練習に適したルートです。
+      hash_origem: 68820bccf3d36e11
+      origem: ia
+  JodSSrBvrsI5O5:
+    descricao:
+      texto: |-
+        出だしは比較的易しいスラブから始まるが、ダイヒドラルを越えると強烈なオーバーハングを斜めに貫くハードルートとなる。
+
+        動画：https://www.youtube.com/watch?v=W7DCQ7zbYJM&t=121s
+        バリエーション：https://drive.google.com/file/d/19MBOGl1C3KeN4_aXMetM4JE8E_dmJD7N/view?usp=sharing
+      hash_origem: bdee2a189d0fc937
+      origem: ia
+  Jsqr0PbnKh7i0h:
+    descricao:
+      texto: 短く、プロテクション間隔の近いルートです。
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  JuXUTWTm2mivZS:
+    descricao:
+      texto: |-
+        最も高さがありルート数も多いエリアで、メインのトレイルが最初に到着する場所です。森の中にあるため取り付きは終日日陰ですが、午後になるとルートの一部に日が当たります。
+
+        ![Corona Vírusのルーフを登るBeto](imagens/grupo_rio_das_mortes_setor_namata_p1_i4.webp)
+      hash_origem: a3a970fd59205d9d
+      origem: ia
+  K2f7thfkjNYMRE:
+    descricao:
+      texto: おそらくこの岩場で随一のクラシックルート。長いだけでなく、オーバーハング、バランス重視のスラブ、遠い一手、カンテなど多彩なスタイルが凝縮されています。ボルト7本＋終了点にラペルリング2個。
+      hash_origem: b282ed7fe2a18792
+      origem: ia
+    tipo_ancoragem:
+      texto: ラペルリング2個
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  K8z8Hzyp0aTcez:
+    descricao:
+      texto: |-
+        # Grutinha
+
+        山道を上る道路の右側、キャトルグリッド（家畜除けの溝）を過ぎてすぐの洞窟にある小さなセクターです。ルートは計3本のみで、内部にボルトルートが2本、外側の裏手にトラッドルートが1本あります。周辺には質の高いボルダー課題も点在しています。
+      hash_origem: 8f50aaf5b397c155
+      origem: ia
+  KHFPKEAXsjuF97:
+    descricao:
+      texto: Cemonta屈指のクラシック・スポーツルート。マイクロクラック、スローパー、大きなガバ棚を通過するカチ主体のムーブが続き、見た目にも美しく爆発的な内容。クイックドロー17本（うち数本はロングドロー）を持参。懸垂下降は60mロープなら中間アンカーでピッチを切る必要があり、70mロープなら1回で下降できる。
+      hash_origem: 48231ff17f5c9d9a
+      origem: ia
+  KKz4CPZGmoocVO:
+    descricao:
+      texto: 中盤が最も易しいもののプロテクションが乏しく、ランナウトによる緊張感が高いルート。下部には心理的な負担を和らげるボルトが1本打たれている。ナッツ1セット、中・小サイズのカムを使用。
+      hash_origem: ce315641893a3536
+      origem: ia
+    protecoes_moveis:
+      texto: ナッツ1セット、中・小サイズのカム
+      hash_origem: ded18813182ba0bc
+      origem: ia
+  KNWCnjRO9hpQ4C:
+    descricao:
+      texto: 長くて美しいルート。ダイヒドラルから取り付き、すぐにカンテへ移って回り込み、ホールドのあるスラブへと抜けます。ボルト9本＋終了点2本。
+      hash_origem: 9af17dc873eff143
+      origem: ia
+  KcfNNlwTSyWop1:
+    descricao:
+      texto: プロテクションがあまり良くない出だしが核心です。最初のクラックから始まり、途中で右側の別のクラックへ移ります。
+      hash_origem: 5e313eeccd3cd75b
+      origem: ia
+  Kj3yJFM1q0W9eT:
+    descricao:
+      texto: Paredão 2,5の訓練ルート群の右側に位置し、V字型に開く2本のクラックの間をホールドで登る非常に易しいルートです。
+      hash_origem: 284f0cc675cc64c8
+      origem: ia
+  KqUpniGlfDVB6g:
+    descricao:
+      texto: 前のルートのバリエーションです。出だしを共有し、レッジの上から左側のクラックへ分かれます。
+      hash_origem: a25f95affefd7b54
+      origem: ia
+  KspwsKtd3rF7vo:
+    descricao:
+      texto: 中くらいの幅から始まり上部で広くなる低グレードのチムニー。中間部にチョックストーン（挟まった岩塊）があり、終盤では穴の中をくぐり抜ける。
+      hash_origem: dab4cad0b7efa03b
+      origem: ia
+  KzHTNv5gusto5Y:
+    descricao:
+      texto: |-
+        Ave Mariaの近くにある小さな岩塊で、トラッドルートのみで構成されています。
+
+        アクセスは上記のSetor Ave Mariaと同じルートを辿りますが、石垣の後に右折せず、メイントレイルをさらに約200m直進してから左へ折れる点だけが異なります。訪れる人が少ないセクターのため、トレイルがかなり不明瞭になっている場合があります。
+      hash_origem: 012d79dc88c4ba69
+      origem: ia
+  L2ASFLHBJUJtbj:
+    descricao:
+      texto: スローパーのスタートから易しいランプを経て、より垂直な壁を2点終了点まで登るルートです。
+      hash_origem: ae5a35b060cc61ea
+      origem: ia
+  L2dyjqHSKTTCmp:
+    descricao:
+      texto: 非常にテクニカルな出だしと終盤のオーバーハングが特徴のルート。本版発行時点で未登。
+      hash_origem: ed0b8a4f3279eb0a
+      origem: ia
+  LMYwAatgaDGP6l:
+    descricao:
+      texto: ホールに入って左側に位置するルートです。全体的には易しいですが、終盤にはっきりとした核心があります。
+      hash_origem: ff59b3bfa1b295de
+      origem: ia
+  LMiWDgLud08Ifh:
+    descricao:
+      texto: 核心がはっきりと際立ったルートです。
+      hash_origem: 5e135679fd43e33a
+      origem: ia
+  LSs9oP23GTPXZT:
+    descricao:
+      texto: 溝（チャンネル）全体を辿るルートで、中程度のホールドを中心に、いくつかのスローパーやレッジを通過します。
+      hash_origem: 7fe717ec9d07a30c
+      origem: ia
+  LlSJ7DG4Hywok9:
+    descricao:
+      texto: Ajoelhou Tem que Rezarと出だしを共有し、中盤で右へ分岐して岩のリップを回り込み、Primeira Comunhãoの終了点（トップ）で終わる。
+      hash_origem: 6e253b03117ffb7a
+      origem: ia
+  LmMe8Tc6qziHnw:
+    descricao:
+      texto: このエリアで唯一、多彩なカチが豊富に現れるルート。前半は繊細でテクニカルなムーブが続き、見晴らしの素晴らしいテラスへと抜ける。ハイライトは後半で、ボルダーチックな出だしと正確なムーブがリズムを作り、ルート全体のグレードを決定づける。クイックドロー10本を持参。
+      hash_origem: 5b759a9c2b33bb3f
+      origem: ia
+  LmYGwiPfAcXm7x:
+    descricao:
+      texto: 前のルート群の右側にあり、序盤に美しいダイヒドラルを備えたルートです。
+      hash_origem: d3515ae3f4418b62
+      origem: ia
+  LnrP7rsJLcNckq:
+    descricao:
+      texto: |-
+        このセクターには多彩なスポーツルートが揃っており、その多くは11ºBiMthが実施する軍事訓練コースで活用する目的で開拓されました。さまざまな特徴とグレードのルートを楽しめます。クライミングに最適な時間帯は午前10時頃までの早朝と、午後4時以降の夕方です。また、一日の大半を日陰で過ごせる洞窟状のスペース（ホール）があり、優れたシェルターにもなります。
+
+        ## アプローチ
+
+        セクターは西向きで、山道を上る際に道路左側に見える岩塊群の中でも特に高い場所に位置します。アプローチは徒歩約10分のトレイルで、Dois Dedosセクターの先にあるToca do Coelhoセクターと同じ入口から入ります。Toca do Coelho付近まで来たら右方向へ約200m進むと、地図の通りトレイルの左側にセクターが見えてきます。道中のケルン（積み石）を目印に進んでください。
+      hash_origem: 623e214aaa1c02ed
+      origem: ia
+  LwYctNpsv2IVT1:
+    descricao:
+      texto: |-
+        前のルートの下部にあたり、ルーフ直下右側の終了点で終わる。非常にテクニカルな垂壁ルート。
+
+        バリエーション：https://drive.google.com/file/d/1vqplNsdg1yzDz798YHD4qzJiWkS1oDpk/view?usp=sharing
+      hash_origem: 1fc6ed414228f457
+      origem: ia
+  LzYFPCuheV4ifp:
+    descricao:
+      texto: 美しいフィンガークラックから始まり、ハンドジャムへと続く手応えのあるルート。初登時はチムニーを使って登られたため、そのラインを辿ればグレードはより易しくなる。
+      hash_origem: 5883bf387aebd9e7
+      origem: ia
+  M4pNHpXwIMQ5pz:
+    descricao:
+      texto: Cemonta初のスポーツスタイルルートとされるもう一つのクラシック。トラバース、繊細なバランスムーブ、そして所々のランナウトにより、非常にテクニカルで一目置かれる一本となっている。クイックドロー12本を持参。同じ取り付きからすぐ下を斜めに抜けるOlhos
+        de Águiaが始まるため、ラインを間違えないよう注意。70mロープなら本ルートから懸垂下降可能だが、60mロープの場合は頂上へ抜けてNova Eraから懸垂下降するか、岩峰裏手のトレイルを歩いて下山するのがよい。
+      hash_origem: 3ca2876dd1f6917d
+      origem: ia
+  MZztYEERyV5q7h:
+    descricao:
+      texto: 黒い岩帯からスタートするルートで、雨季は湿っていることがあります。
+      hash_origem: a07ee8ec8bd8711f
+      origem: ia
+  NFBguOBPOQb6FE:
+    descricao:
+      texto: 岩の間に挟まった大岩の左側をチムニーで登り始めます。大岩の上に立ったら、上部の左向きに走る明瞭なクラックへ進みます。クラックを抜けるとやや脆く砕けた区間に入り、短く易しいムーブを経て、美しく薄被りしたホールド主体の最終パートへ取り付きます。
+      hash_origem: 35ed481e1e748dd4
+      origem: ia
+  NJwxNF7vRX1WwJ:
+    descricao:
+      texto: スローパーの薄被りとバランス系のスラブが交互に現れる、多彩なムーブのルートです。ボルト3本＋終了点2本。
+      hash_origem: 465da3df43b94d9d
+      origem: ia
+  NPPzNmqTEcjtFf:
+    descricao:
+      texto: 溝（チャンネル）からスタートし、大きな岩塊の下をくぐり抜けて奥のクラック付きダイヒドラルを登ります。終盤は取り付きからは見えません。
+      hash_origem: 86ac9a05cc36d2eb
+      origem: ia
+  NThiQNbaTcMvnV:
+    descricao:
+      texto: テクニカルなスタートから始まり、終了点のある小さなレッジへと向かうルートです。
+      hash_origem: d0041d96976212d4
+      origem: ia
+  Nah4sIHsxB9AZA:
+    descricao:
+      texto: セクターで最も易しいルートです。いくつかのレッジを繋ぎながら頂上へ至ります。
+      hash_origem: ad462ba1c8f0b776
+      origem: ia
+  NeUxLotQlHLsEQ:
+    descricao:
+      texto: Cheia de Graçaと出だしを共有するもう一つのバリエーション。左への水平トラバースでPurgatórioの最初の核心ムーブに交差した後、さらに左斜めへ進みPelo
+        Amor de Deusの終盤へ合流する。
+      hash_origem: 3fc6592bb2f76865
+      origem: ia
+  NtAK1kbXEGIBlB:
+    descricao:
+      texto: 前のルートより手応えのある短い1本です。2本目のボルトのクリップは露出感（ランナウト）があるため注意してください。
+      hash_origem: 286e7b12fae81e3b
+      origem: ia
+  Nw0bOSKsk9IeoD:
+    descricao:
+      texto: 序盤はわずかに左斜め上へ進み、頂上付近にレッジがあるルートです。
+      hash_origem: b5fd9e6cb3667739
+      origem: ia
+  OEI5JMRATAxtmp:
+    descricao:
+      texto: 全編チムニー技術で登るルート。出だしにボルト3本、さらにミディアムサイズのカム1個を使用します。終了点付近にハチがいる場合は登攀を避けてください。
+      hash_origem: 5615fb2be9cb0ae0
+      origem: ia
+    protecoes_moveis:
+      texto: ミディアムサイズのカム1個
+      hash_origem: 312137f742717bf4
+      origem: ia
+  P3DGNFxbtCaH5O:
+    descricao:
+      texto: ボルトが2本だけの短い薄被りルートです。
+      hash_origem: bd6ca770d747c83b
+      origem: ia
+  PnQb5eJMbHIhWz:
+    descricao:
+      texto: 脆いホールドや浮石が多く、慎重さが求められるルートです。
+      hash_origem: f21b535d43855be6
+      origem: ia
+  Q2ZP3rueS0HypD:
+    descricao:
+      texto: 出だしに爆発的なムーブの核心が凝縮されたルートです。その後は2点終了点まで落ち着いて登れます。
+      hash_origem: a5aa580205cbd226
+      origem: ia
+  Q4TxEOxeOiifHh:
+    descricao:
+      texto: 出だしが核心でややランナウト（露出感）があります。クリップスティックの持参をおすすめします。
+      hash_origem: 3137dced9280d3f5
+      origem: ia
+  QDo013G64e2lNr:
+    conteudo:
+      texto: |-
+        # 街について
+
+        São João Del Rei 市は Minas Gerais 州南東部の Campo das Vertentes 地域に位置し、推定人口は約90,000人です。1701年に開かれた歴史都市であり、豊かな建築遺産と文化遺産を誇ります。また、UFSJ（サン・ジョアン・デル・レイ連邦大学）を擁する大学都市でもあります。市内には山岳作戦を専門とするブラジル陸軍部隊である第11山岳歩兵大隊（11BIMth）が駐屯しており、本トポで扱う山塊そのものが訓練拠点のひとつとなっています。São João Del Rei の主な見どころは、「語りかける鐘（sinos que falam）」で有名な美しいバロック様式の教会群、蒸気機関車、充実したグルメ、隣町の Tiradentes、そして滝や Serra do Lenheiro などの豊かな自然です。
+
+        ![歴史都市 São João Del Rei の街並みを望むバロック教会の鐘](imagens/a_cidade_p0_i2.webp)
+
+        # 宿泊
+
+        歴史観光都市であるためホテルは豊富にありますが、クライマー向けに個室とキャンプサイトを備えた @AbrigoLagos もあります（電話：(32) 99945-7715）。
+
+        # Serra do Lenheiro
+
+        地理的に Serra do Lenheiro は Serra de São José に連なる山系です。最高標高は1,218m、約16億年前に形成された岩体で、主にクォーツァイト（珪岩）で構成されています。かつてこの山から切り出された薪（lenha）や石材が街の教会や橋の建設に使われたことが、その名の由来となっています。Serra do Lenheiro には、岩絵（壁画遺跡）、Canal dos Ingleses、Gruta do Catitú、Cachoeira dos Sete Metros、Poço Olho d’Água といった見どころも点在しています。
+
+        # クライミングの歴史
+
+        最初のルート開拓は1970年代後半に Três Pontões を訓練に使い始めた軍人たちによって行われ、1980年代初頭には Rio de Janeiro のクライマーである André Ilha、Tonico Magalhães、Lúcia Duarte らを中心に本格化しました。彼らは Rio de Janeiro の岩場にはない優れたクラックを Serra do Lenheiro に見出し、トラッドクライミングを実践する絶好の場としたのです。こうしてこの地域のクライミングは当初トラッドクライミングを軸に発展して名声を博し、*Mountain* や *Climbing* といった海外専門誌でも紹介され、ブラジル初のトラッドクライミングの聖地として知られるようになりました。
+
+        1990年代に入ると地元のクライマーが誕生し始め、当時の国内の潮流に沿って Tripon Aventuras、CSM（Centro Sanjoanense de Montanhismo）、Centro Excursionista Lenheiro といったグループや山岳クラブが結成されました。この時期には数多くのクライミングミーティングが開催され、他都市のクライマーから技術や知識がもたらされたことで、São João Del Rei のクライミングの認知度と裾野が大きく広がり、大切な遺産が築かれました。
+
+        21世紀に入ると時代の流れとともに地元クライマーたちの手でスポーツクライミングやボルダリングのエリアも開拓され、この街があらゆるスタイルのクライミングに計り知れないポテンシャルを秘めていることが証明されました。こうして、のちに全国的な人気を誇るようになる Ave Maria のような素晴らしいエリアが誕生したのです。
+
+        しかし、この山塊の可能性に終わりはありません。近年では山塊の反対側の端で新たに Rio das Mortes エリアが発見され、急速に人気を集めています。
+
+        新ルート、さらには新エリアの開拓余地がまだまだ豊富に残されており、この歴史はこれからも続いていきます。
+      hash_origem: 4317c61a4f485d80
+      origem: ia
+    titulo:
+      texto: 街と岩場の紹介
+      hash_origem: 6b76881cbbe79477
+      origem: ia
+  QWhl1b4jnJRF9H:
+    descricao:
+      texto: |-
+        # Rota Interna
+
+        Rota Interna は、Três Pontões の巨大なクラック群を縫うように岩体の内部を辿る「スクランブリング（岩稜歩き）」ルートです。入口は2か所あり（ひとつは正面側の Pontão Médio と Pontão Menor の間、もうひとつは裏側の Pontão Menor 東壁）、終点は Pontão Maior の頂上です。途中に8本のルートがあり、下のトポに記されているほか、描かれたトレイルを使って CEMONTA 内の各エリアへの移動や頂上からの下山にも利用できます。
+
+        Rota Interna の入口は、各 Pontão の写真でより分かりやすく確認できます。
+      hash_origem: dad5e01ed2019b39
+      origem: ia
+  Qb34DL4OBFPanb:
+    descricao:
+      texto: 前のルートのバリエーションです。
+      hash_origem: a55a66be5c93d838
+      origem: ia
+  Qd1JQ4JPc1VETd:
+    descricao:
+      texto: 洞窟入口の柱状岩にあるルートです。出だしのみナチュラルプロテクションを使用します。
+      hash_origem: dd31c5420a7d6f9b
+      origem: ia
+    protecoes_moveis:
+      texto: 出だしのみナチュラルプロテクション
+      hash_origem: 0e5319d8147605eb
+      origem: ia
+  Qd7NgZYe4kI1rW:
+    descricao:
+      texto: 小さなホールドのスタートから、溝の側面を辿って登るルートです。
+      hash_origem: db35ec582cf87b4f
+      origem: ia
+  R0YRcWkzT7jWFq:
+    descricao:
+      texto: |-
+        市街地から最もアクセスしやすい岩場セクターで、CEMONTAへ向かって上る道路のまさに左脇、Ácidosセクターの隣にあります。市街地の出口から約1kmの距離です。
+
+        クライミングを初めて体験する人から、ボルトルートやトラッドルートのリードを始める人まで楽しめる充実したルートが揃っており、練習岩場（ゲレンデ）として最適です。
+
+        多くのトラッドルートには頂上に固定終了点がないため、ナチュラルプロテクションによる終了点構築の練習にも適しています。懸垂下降（ラペル）用の固定終了点があるルートはトポ上で赤い丸で示されています。
+
+        ![Jurassic Parkの開拓に参加するMárcio Andrade。奥には美しいクラックのMagnésio de Cheirarが見える](imagens/setor_bloco_dos_dois_dedos_p4_i2.webp)
+      hash_origem: 3fe6e091de030aad
+      origem: ia
+  RBHKmxFYp7XgyI:
+    descricao:
+      texto: プロテクションの乏しいトラッドの出だしから始まる。その後「Esquina da Alegria」に合流し、固定プロテクションの打たれた大きなレッジ（テラス）を辿る。数ムーブのトラバースの後、右へ移って隣の岩面へ回り込み、明瞭なクラックを登る（「Esquina
+        da Alegria」は奥の大きなクラックへ進む）。
+      hash_origem: c6bab0c6e8b9e36d
+      origem: ia
+  ROHoriE69QoCxr:
+    descricao:
+      texto: ルート名の由来（ポルトガル語で「まさに最初」を意味する「Aqui no início」）通り、取り付きに核心があるルートです。繊細なムーブで、小柄なクライマーには特に厳しくなります。そのすぐ上にもう一つ面白いムーブがあり、その後は終了点まで穏やかなクライミングが続きます。
+      hash_origem: f11553df6dcd9cdc
+      origem: ia
+  RWv162QWXRrp4G:
+    descricao:
+      texto: 良好なホールドが続く、持続的な薄被りのルートです。ボルト5本＋終了点2本。
+      hash_origem: af483f514bc0bdc8
+      origem: ia
+  SBbc5gg7IoRUhg:
+    descricao:
+      texto: 次のルートのバリエーションで、Erva do Diaboのクラックの裏側を通るため取り付きからは見えません。岩の背面に隠れるように完璧なハンドクラックが走っています。
+      hash_origem: fbc1f21e70253637
+      origem: ia
+  SFGOQuRU6wIHXQ:
+    descricao:
+      texto: 前のルートと同じ取り付きからスタートしますが、2手目付近ですぐ右へ抜け、核心が待つ美しいカンテへと向かいます。
+      hash_origem: a62f39bb9f2680cf
+      origem: ia
+  SKcluPfsLiwJ1N:
+    descricao:
+      texto: 前のルートのバリエーションです。
+      hash_origem: a55a66be5c93d838
+      origem: ia
+  SduZxDFiarMMAZ:
+    descricao:
+      texto: 美しく手応えのあるライン。A Profeciaの最初のボルト6本を共有した後、左斜めに走る見事なクラックへ移る。テラスに乗ってからが本番で、マイクロクラックやホールドをたどってルーフを攻略し、さらにオーバーハングを越えて緩傾斜パートへと抜ける。
+      hash_origem: 6d1162e03c4a6f25
+      origem: ia
+  TDSdj2F4h5vdQe:
+    descricao:
+      texto: 登りやすく美しく、プロテクションも充実しているため、この岩場で最も人気のあるルートです。ボルト5本＋終了点2本。
+      hash_origem: a5f7738e3452b8e3
+      origem: ia
+  TOjRbM51Mx3zVE:
+    descricao:
+      texto: 良いレストポイントがある易しいトラッドスタイルのルートですが、終盤にはややランナウト（露出感）があります。
+      hash_origem: 86acab80ef44e305
+      origem: ia
+  Tz5mcMHpFI7CdO:
+    descricao:
+      texto: 短くて易しいルートで、終盤はより緩やかなスラブになります。
+      hash_origem: d749c1f2fe8135c2
+      origem: ia
+  U1Qvu2xB7k2IHV:
+    descricao:
+      texto: 初登時はランナウトが激しかったため、後に1本目のボルトが出だしに追加された美しいルートです。この最初のボルト以降は頂上までナチュラルプロテクションで登り、やや見つけにくいものの、中型カムが効く良好なクラックやポケットがあります。頂上に終了点ボルトあり。
+      hash_origem: ab54eb15af77365b
+      origem: ia
+    protecoes_moveis:
+      texto: 中型カム
+      hash_origem: 2d6087007ddc0ea1
+      origem: ia
+  U9BPL5YC99IfIK:
+    descricao:
+      texto: ルート全体を通して良好なホールドで登れる1本です。
+      hash_origem: 5155f5b435ff6de1
+      origem: ia
+  UHsSeBJxFPJsd9:
+    descricao:
+      texto: 溝の横にある岩のアーチの下から取り付くルートです。
+      hash_origem: fa91c69feefdc749
+      origem: ia
+  UQQNyI4JCAmyR0:
+    descricao:
+      texto: 前のルートのバリエーションです。頂上に固定終了点があります。
+      hash_origem: affff09266d2c8b8
+      origem: ia
+  URpzo4mgyHb6SV:
+    descricao:
+      texto: 小さなカチのムーブと、体勢の悪いクリップが数か所あるルートです。ボルト6本＋終了点2本。
+      hash_origem: 1512bd8f7c6e88a2
+      origem: ia
+  UUDt1quFI4h8IE:
+    descricao:
+      texto: '短めながらも面白いムーブが楽しめるルート。カム2個（BD #0.3、#1）のみで保護できます。'
+      hash_origem: dfd59ad60d8af09e
+      origem: ia
+    protecoes_moveis:
+      texto: 'カム2個（BD #0.3、#1）'
+      hash_origem: a331e4e62a5a7121
+      origem: ia
+  UWmfQCQ8cdwfFO:
+    descricao:
+      texto: 本トポの発行時点で未完登のプロジェクトです。
+      hash_origem: f0353c5a0f7f35df
+      origem: ia
+  Uhe8uICg6YSr2Z:
+    descricao:
+      texto: ナチュラルプロテクションがよく決まるダイヒドラルからスタートし、ギアセットの練習にも好適。古くて不要なボルトがいくつか残っているが、全区間ナチュラルプロテクションのみで登攀可能。カンテを回り込んだ先のミックス終了点でピッチを切る2ピッチ構成。
+      hash_origem: 4f26d227ea94902a
+      origem: ia
+    protecoes_moveis:
+      texto: ナチュラルプロテクションのセット箇所が良好（古いボルト数本あり）
+      hash_origem: a1c98c4ee3594d7a
+      origem: ia
+  UlWDEIo5sYVYQJ:
+    descricao:
+      texto: 全体的にはホールドが良好で、核心がはっきりとしたルートです。ボルト5本＋終了点2本。
+      hash_origem: 62e7902c27c27715
+      origem: ia
+  V2UrBrKXwT54IR:
+    descricao:
+      texto: Bloco 3に位置する。右斜めに進んだ後、より垂直なラインをたどってダブルアンカーに至る。1ピン目が高いため出だしは要注意。
+      hash_origem: 122024a019f1c86e
+      origem: ia
+  V92DmOle0TI2PJ:
+    descricao:
+      texto: 「O Grande Encontro」と「Lúcifer」を結ぶバリエーション。プロテクションが乏しく繊細なライン。
+      hash_origem: aece50cc2ff34629
+      origem: ia
+  VcoBaUjANQqNqd:
+    descricao:
+      texto: ソロで開拓されたルート。現在、このルートにはハンガーが設置されていません。
+      hash_origem: 15090cd17ef1c315
+      origem: ia
+  WQ2LCVCVgYCo5z:
+    descricao:
+      texto: こちらも最近開拓された非常に面白いルートです。暗いクラックから取り付き、木のすぐ右横を通る溝のシステムを辿って大レッジへ達します。ここが核心で、ムーブに入る前にプロテクションを1つセットしておくと、突起を狙うダイナミックなムーブに安心感が出ます。その突起でロックオフしてキャメロット#4を決め、オーバーハングを乗り越えます。上部は白いクラックを経て完璧なクラックを頂上まで登ります。BD#4までのカム1セットとナッツ1セットを持参してください。
+      hash_origem: 8d36f103be95a0a0
+      origem: ia
+  WcNlBIzG2ccmt4:
+    descricao:
+      texto: この岩場で最も高く、最もクラシックなルート。ボルダー色の強い見事なオーバーハングのシークエンスで始まり、美しいカンテを辿って最後は強いオーバーハングで締めくくります。ボルト11本＋終了点にラペルリング2個。長めのクイックドロー（30cm・60cm）の使用をおすすめします。
+      hash_origem: 84cd1547a31a1551
+      origem: ia
+    tipo_ancoragem:
+      texto: ラペルリング2個
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  WwH6x69udOkQYr:
+    descricao:
+      texto: |-
+        この壁は、道路から見て一番左にある Pontão（Pontão Menor）の裏側に位置するため、CEMONTA の入口からは見えません。
+
+        東向きのため午前中は日が当たり、午後の大半は完全に日陰になります。
+
+        ルートが比較的短く、頂上へのアクセスも容易で、この Pontão の各ルートにトップロープを張りやすいため、Três Pontões を初めて訪れるクライマーによく登られています。
+
+        このエリアへ行くには、メイントレイル（小屋の横にある小さな鉄の門から出発）を辿るか、CEMONTA の構内へ入らずにメインの門から未舗装路を150m進んだところにある合流トレイル（上の図を参照）を利用します。このトレイルは Pontão Maior の取り付きに到着するので、そこから左へ進み、Pontão Médio を過ぎて岩体全体を回り込みます。
+
+        他の Pontão を経由せずに行けるより短いトレイルもあり、こちらは小屋の裏から始まっています。
+      hash_origem: 00d62fd80be22812
+      origem: ia
+  WyBWexfIBXeI9F:
+    descricao:
+      texto: このエリアで最も手前にあり、最もやさしいルートです。出だしにバランス系の核心があり、小柄なクライマーにはやや難しく感じられますが、その後は終了点までとても登りやすくなります。このルートと隣のルートは午後に日陰になります。
+      hash_origem: 6282a88697277af8
+      origem: ia
+  Wz8EiPQRlPgqsL:
+    descricao:
+      texto: 短いながらも最初から最後まで爆発的なパワーを要するルートです。クイックドローの回収が難しく、あらかじめ掛けておくと格段に登りやすくなります。
+      hash_origem: 3928fa8bed0218a8
+      origem: ia
+  XMD5WSSv5ZOaj7:
+    descricao:
+      texto: Dança Macabraの右隣、同じフェイスからスタートし、中盤でカンテの反対側へ回り込んでそのまま終了点まで続くルート。このエリアの標準的な傾向とは異なり、ホールドの少ないバランス重視のスラブ系クライミングで、緻密なフットワークが求められるマルチピッチ壁のような趣がある。ボルト9本＋終了点2本。
+      hash_origem: 84b77956a47ff347
+      origem: ia
+  XOgRGu8LuoJGVw:
+    descricao:
+      texto: このエリアで最初に開拓された最定番のクラシック！味わい深いテクニカルなムーブが続く。ポケット、スローパー、バランスムーブが織りなす独特の動きは手強く、初登当初は実際より高めにグレーディングされていた。Ácido
+        Clorídricoと同じ終了点（トップ）を共有する。ボルト5本＋終了点。
+      hash_origem: 2044a6cc18b77612
+      origem: ia
+    tipo_ancoragem:
+      texto: ダブルアンカー（2ボルト終了点）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  Xl8I4msI0U2U4D:
+    descricao:
+      texto: 薄被りながらホールドは良好です。2本目のクイックドローも事前に掛けてから取り付くことをおすすめします。ボルト5本＋終了点2本。
+      hash_origem: 9db499762edf95df
+      origem: ia
+  XwPg9HUTcnLZsb:
+    descricao:
+      texto: プロテクションが充実したスラブのルートです。バランス系ムーブの練習や、リードクライミングを始めたばかりの人に最適です。
+      hash_origem: d699f5176d1fe568
+      origem: ia
+  YWhcRaq2nVm1Pb:
+    descricao:
+      texto: 核心は出だしの美しいクラックにあり、大型カムとストッパー（ナッツ）でプロテクションを取ります。その後はホールドを繋いで登り、広くてやや汚れたクラックの隣を右斜め上に走る、易しくて美しいクラックでフィニッシュします。
+      hash_origem: 97df4b1fa748da64
+      origem: ia
+  YjBKPMikSzkipy:
+    descricao:
+      texto: |-
+        ## Caburuのエリア概要
+
+        この岩場には2つのエリアがあり、それぞれ2つのブロックに分かれています。Cemontaの谷を挟んだ向かい側の山稜の裏手に位置しています。
+
+        ## エリア紹介
+
+        良質で美しいクォーツァイト（珪岩）からなるエリアで、ルート長は10〜25m。スポーツルートとトラッドルートの両方があり、グレードの幅も広いため幅広いレベルのクライマーが楽しめます。木立に囲まれており取り付きはすべて終日日陰ですが、ルートには午後に日が当たります。
+
+        アプローチは2通りあります。1つはPovoado do Cunhaから下部へ入るルート、もう1つはLenheiro側からCampina do Caburuエリアのトレイルを使って稜線を越え、麓へ下るルートです。後者は車での移動距離が短い代わりに歩きがかなり長くなります。
+
+        ## アクセスとアプローチ
+
+        ### Trilha do Cunha（最短アプローチ）
+
+        São João Del Reiから国道BR494号線をRitápolis方面へ進み、道路の始点すぐ右手にあるガソリンスタンドでトリップメーターをゼロにします。3km走ったところで、Pousada Flor de IrisおよびCaburu/Fé/Cunhaの案内標識に従って左折します。国道を離れてすぐの交差点は直進してください。さらに3km進むとバス停のある分岐に出るので、Povoado do Cunhaの標識に従い左折します。本道をさらに3km進むと鉄製のゲートに着くので、ゲートの手前に駐車します。トレイルの入口はゲートすぐ左手の小さな林の中にあり、柵の下をくぐって進みます。ユーカリ林に向かって牧草地を登り、ユーカリ林の中を抜けて木柵ゲート（トロンケイラ）から出ます。牧草地に出たら柵沿いに歩いて次の木柵ゲートを越え、数メートル進んで別の柵を探すと、低地の水路沿いに柵の下を通れる箇所があります。柵を越えたら牧草地を左方向へ登ってトレイルに合流し、そのまま森へ入ります。森の中を約50m進み、小さな長方形の岩塊の脇を通る左側のトレイルに入るとエリアに到着します。迷いやすい場所には木にビニール紐の目印が結ばれています。
+
+        ![Trilha do Cunhaのアプローチ図](imagens/grupo_caburu_setor_caburu_debaixo_p0_i2.webp)
+
+        ## 写真
+
+        ![Verdinho Cabulosoを開拓中のTio Nem](imagens/grupo_caburu_setor_caburu_debaixo_p2_i2.webp)
+      hash_origem: 9566cd6bba5dbb69
+      origem: ia
+  YntDcwIw79LnMD:
+    descricao:
+      texto: 岩塊の一番左端にある短いルートです。ボルト2本と2点終了点を備えています。
+      hash_origem: d234c6afd46b44d7
+      origem: ia
+    tipo_ancoragem:
+      texto: 2点終了点（ダブルアンカー）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  YoOqE1jDgEp0iR:
+    descricao:
+      texto: このルートと続く4本のルートは、Rota Interna の序盤にある広間状のスペース（ホール）に位置している。
+      hash_origem: 088132bff97135d0
+      origem: ia
+  YoyRoeffCpnkiI:
+    descricao:
+      texto: |-
+        2017年に発見された市内最新の岩場です。グレード・長さ・スタイルのバリエーションが豊富で、心地よい森の中にあるため終日日陰で登れることから急速に人気を集めています。市街から舗装路のみで車で10分、軽いアプローチ20分というアクセスの良さも魅力で、各エリア同士もすぐ近くにまとまっています。
+
+        ## アクセス（行き方）
+
+        São João市街を出て、BR 265号線をLavras方面へ進みます。最後のロータリー（Tejuco）からちょうど5km先にあるRio das Mortesのジャンクションで降りて町へ入ります。集落に入ったら学校の先を右折し、さらに大通り（メインストリート）を右折します。中央分離帯が終わって未舗装路に切り替わるまで大通りを直進してください。未舗装路に入って150m先の左手がトレイルの入口です。この付近の路肩に駐車できます。
+
+        ![Rio das Mortes各エリアへのアクセスおよび位置マップ](imagens/grupo_rio_das_mortes_p0_i2.webp)
+
+        **マップ凡例：**
+        - **赤い実線：** トレイル
+        - **赤い破線：** 不明瞭なトレイル
+        - **黄色の線：** 柵（フェンス）
+        - **各エリアの位置：**
+          - **1：** Setor De Cima
+          - **2：** Setor Thundercats
+          - **3：** Setor Salão
+          - **4：** Setor Namata
+        - **目印：** Avenida Principal do Rio das Mortes（大通り）、舗装路、未舗装路（Estrada Real）、橋、小川、小さな牧場（Fazendinha）、柵、森、開けた草地
+
+        ## 各エリアへのアプローチ
+
+        **注意：** 小さな牧場（Fazendinha）を過ぎて50mほど進んだら柵から離れ、牧草地の中央寄りで傾斜のきつい丘を登るトレイルに入り、その後で上部の柵を回り込みます。森に入って200mほど進むと、太いツルが絡むぬかるみの脇から右へ登る分岐があり、そこを進むとSetor Namata（4）とSetor Salão（3）へ直接着きます。先にSetor De Cima（1）やSetor Thundercats（2）へ向かう場合はそのまま直進してください。後者のルートでは、エリア近くの牧草地に出たところで右手にあるやや不明瞭な踏み跡へ入ります。
+
+        なお、Setor Salão（3）とSetor Thundercats（2）を直接結ぶ連絡トレイルもあります。
+      hash_origem: 1218bed304039946
+      origem: ia
+  YuWr3n1ojM0zyV:
+    descricao:
+      texto: 特に終盤が素晴らしいルートです。取り付きは前のルートの終了点の裏手にあります。初登時は右側のカンテへ抜けましたが、現在は美しく明瞭なメインクラックをそのまま直上して再登されるのが一般的です。
+      hash_origem: f9c67e514dfde62b
+      origem: ia
+  Z3msjudWpVR1hv:
+    descricao:
+      texto: |-
+        Três Pontõesへ登るトレイルの左側、Pontão Maiorの取り付きの数メートル手前に位置する小さな岩塊。
+
+        短くパワフルなルートが特徴で、小さなホールドが最初から最後まで強度を高く保つ。岩塊全体が樹林の下に収まっているため、ルートも取り付きも一日中木陰になる。
+      hash_origem: 3de92a6c881d736b
+      origem: ia
+  ZH7Myboq6PyvOR:
+    descricao:
+      texto: フォール時に背後の岩壁へ接触するおそれがあるため、登る際は十分注意してください。
+      hash_origem: 57a5fe2011068900
+      origem: ia
+  Zb0d8qAFDkedRV:
+    descricao:
+      texto: 2本のボルトルートの間にある広くてやや汚れたクラックから始まり、岩の大きな洞穴状のくぼみに入って奥の完璧なクラックを登ります。雨季はかなり湿りやすいです。カム1セットを使用します。
+      hash_origem: bf84951e02ca320e
+      origem: ia
+  a5Oc0ewZ9NeK3R:
+    descricao:
+      texto: 短くて易しいルート。トラッドクライミングの初心者におすすめ。
+      hash_origem: 881bcd74b832ee45
+      origem: ia
+  a6UHt7Rsd4sjpy:
+    descricao:
+      texto: ボルダー的なスタートから、スローパーと複雑なムーブが続くテクニカルなルートです。
+      hash_origem: 8bd20cfbf222e20d
+      origem: ia
+  aIWpjyJkLYCxc4:
+    descricao:
+      texto: 甘いスローパー状のレッジを多用する独特なスタイルで、パワー系とバランス系のムーブが交互に現れます。ボルト5本＋終了点2本。
+      hash_origem: 5b76a04db77cb2ff
+      origem: ia
+  alYrB5snvEyngh:
+    descricao:
+      texto: 出だしに短いオーバーハングの通過があり、そこが核心（クラックス）となっています。
+      hash_origem: 0eadaa3757c80737
+      origem: ia
+  apAT5uQH8Ih7t7:
+    descricao:
+      texto: 美しいミックスルート。Esalianosと取り付きおよび最初のボルト・ハンガー2本を共有し、左へ分岐してさらにもう1本ボルトを通過した後は、終了点までナチュラルプロテクションで登る。連続するホールドからスタートし、プロテクションの取りにくいクラック群を抜けて、より大きなクラックへと合流する。
+      hash_origem: f1c2d0270e79decb
+      origem: ia
+    protecoes_moveis:
+      texto: 終了点までナチュラルプロテクション
+      hash_origem: ce580c3673c9bb5d
+      origem: ia
+  auYvOZ1jzPCJNJ:
+    descricao:
+      texto: '比較的最近開拓されたものの、すでにクラシックとして親しまれており、セクター屈指の難関トラッドルートです。終盤のボルダー的な核心に加え、随所にテクニカルなムーブが求められます。前のルートのバリエーションとして登られていた美しいクラックから取り付き、レッジからは岩塊の間を直上して、手強いオーバーハング気味の溝（チャンネル）へと抜けます。BD
+        #4（ルート終盤用）までのカム1セットとナッツ1セットを持参してください。'
+      hash_origem: b929769adb358d3c
+      origem: ia
+  awbwGbBqo6LKFD:
+    descricao:
+      texto: セクターを代表するクラシックであり、おそらく最も多く再登されているルートです。オブザベーションと持久力が問われるテクニカルな1本。ボルト6本＋終了点2本。
+      hash_origem: 07770f51cc6a7759
+      origem: ia
+  b1VeoIgizJTiXB:
+    descricao:
+      texto: 「Praga Divina」の核心を回避する短いバリエーションです。メインラインの右側にある快適な溝を辿り、中〜大型カムで良好なプロテクションが取れます。
+      hash_origem: 03448df57ba1aca0
+      origem: ia
+    protecoes_moveis:
+      texto: 中〜大型カム
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  b3OfcK5MuZIcaQ:
+    descricao:
+      texto: ルートの途中にいくつかのレッジがある登りです。
+      hash_origem: c734279cf9fe5067
+      origem: ia
+  b6lCh8sGzpgpMZ:
+    descricao:
+      texto: この岩場で最初に開拓され、エリア名の由来ともなったルート。ガバの連なる左斜めのラインをたどるが、3本目のボルト手前でのフォールはグラウンドフォールに繋がる恐れがあり（実際に事故例あり）、非常に危険なルートである。グレードに十分な余裕があるクライマーのみトライすること。
+      hash_origem: a833f57b91926f63
+      origem: ia
+  bESfwAWf4X0nFZ:
+    descricao:
+      texto: エリア唯一のトラッド（ナチュラルプロテクション）ルートで、Bloco 3のParabolts em Fúriaの左側に位置する。ナチュラルプロテクションで終了点を作り、徒歩で下山する。
+      hash_origem: 091729a40c036990
+      origem: ia
+    protecoes_moveis:
+      texto: ナチュラルプロテクション終了点
+      hash_origem: a5bc11a2ec325cde
+      origem: ia
+  bknMcI54CiVQeK:
+    descricao:
+      texto: Ato de Serviçoの近く、垂直なクラックの横から取り付き終了点へ至るルートです。左側にハチがいるので注意してください。
+      hash_origem: 03399fc96415e832
+      origem: ia
+  bxnlGD0vbwsDIU:
+    descricao:
+      texto: このセクターで最初に開拓されたルートであり、最も美しい1本で、フリーソロで初登されました。前のルートの隣から取り付き、ダイヒドラルを辿ってセクター名の由来となった岩塔の頂上へ抜けます。カム1セットで十分です。下降は右へ1ムーブクライムダウンしてからスクランブリングで登り、Portal
+        do Delírioの終了点にある固定アンカーを使うか、徒歩で下山します。
+      hash_origem: d434aa5ddeb7d0d5
+      origem: ia
+  cQ7NQ4tKg06v6E:
+    descricao:
+      texto: エリアで2番目に開拓された極めて爆発的なルート。遠いダイナミックムーブと正確な一手一手がクライマーの体力を容赦なく削り、終了点にクリップする直前にもさらにオーバーハングの攻略が待ち受ける。ボルト4本＋終了点2本。
+      hash_origem: 642bb1b76ef82a8c
+      origem: ia
+    tipo_ancoragem:
+      texto: ダブルアンカー（2ボルト終了点）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  cYIUCgfllUOf0j:
+    descricao:
+      texto: 'クラックの走る美しいダイヒドラルを登るルート。ダイヒドラルの終わりで岩の大きな空洞の内側へ入り、岩塊の間を抜けてボルトが1本ある頂上に出ます。カム1セット（BD
+        #5または#6があるとより確実に保護できます）。'
+      hash_origem: 4d37c90d49508b6f
+      origem: ia
+    protecoes_moveis:
+      texto: 'カム1セット（BD #5または#6があると保護に最適）'
+      hash_origem: b187de5023ba8d16
+      origem: ia
+    tipo_ancoragem:
+      texto: ボルト
+      hash_origem: ed40c9368380e74f
+      origem: ia
+  cmZcyr0NbpoG8M:
+    descricao:
+      texto: 序盤は易しく終盤が手強いルートです。1本目のプロテクションをプリクリップしてから取り付くことをおすすめします。
+      hash_origem: faafbf6a239dcf79
+      origem: ia
+  da9IBfGwU1vpzm:
+    descricao:
+      texto: 「Portal」の左側のカンテから取り付きますが、ラインの美しさとロープドラッグの軽減のため、Portalのすぐ横にある明瞭なクラックからスタートする登り方もよく行われます。その場合のグレードはブラジル6級前後になります。
+      hash_origem: c683ea0fdb488e02
+      origem: ia
+  defz621puWrWrN:
+    descricao:
+      texto: Nitroglicerinaと同じ出だしだが、2ピン目を通過すると左への水平トラバースに入り、小さなルーフへと至る。そこから終了点まで直上する。ボルト6本＋終了点2本。
+      hash_origem: 149ff4dff90c3be0
+      origem: ia
+    tipo_ancoragem:
+      texto: ダブルアンカー（2ボルト終了点）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  dwNixZMbG7bGzh:
+    descricao:
+      texto: Bloco 2で唯一開拓されているルート。
+      hash_origem: dfe79486abebaf32
+      origem: ia
+  eVtrkhD7Qkk8xL:
+    descricao:
+      texto: A Profeciaは本来、2つ目の終了点まで1ピッチとして開拓されたが、60mロープでの懸垂下降を可能にするため中間にラペル用アンカーが設置された。少し控えめな難度を求めるなら、このP1まで登るだけでも十分にクラシックな一本。クイックドロー11本を持参。
+      hash_origem: bb9974dd2a81325d
+      origem: ia
+  eWuJ7s5hxxkfVn:
+    descricao:
+      texto: 非常にテクニカルで読みにくい核心を持ち、メンタル面も少し試されるルートです。ボルト6本＋終了点2本。
+      hash_origem: 2a213e92163d9c88
+      origem: ia
+  emgWdzz8JCU5yM:
+    descricao:
+      texto: 短いながらも稀有な美しさを持つ一本！2本指・3本指ポケットなど個性豊かな多彩なホールドが揃う。短距離ながらグレード以上に手応えがある。1ピン目はプリクリップしてスタートすることを推奨。
+      hash_origem: 0f4ad7645d16c906
+      origem: ia
+    tipo_ancoragem:
+      texto: ダブルアンカー（2ボルト終了点）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  esQ4FNEDN9ZOp5:
+    descricao:
+      texto: |-
+        道路からもよく見える Pontão の北壁です。アクセスは前述の東壁（Face Leste）と同じトレイルを利用し、すぐ隣にある大きなカンテを回り込むだけで到着します。
+
+        *「Variante Teto da Guerra e Paz」を登る Vivianne Sawczuk*
+      hash_origem: 7e6ab81d964b06a0
+      origem: ia
+  fH9meA18Hte60z:
+    descricao:
+      texto: まっすぐでやや土や苔の付いたクラックを登る短くて易しいルートです。再登の記録はありません。
+      hash_origem: d4f9a27f10495c96
+      origem: ia
+  fN2YsfZ2WmDqbq:
+    descricao:
+      texto: 前半が厳しいルートで、ホールドを繋ぐオーバーハングに続いてマイクロカチとスメアリングのパートがあり、後半はやさしくなります。
+      hash_origem: 0b9de9c746bd1679
+      origem: ia
+  fylzvNWe5xIIyI:
+    descricao:
+      texto: 大きなカンテの外側を登るルート。Salãoの内側から美しい写真を撮ることができます。ボルト5本＋終了点にラペルリング2個。
+      hash_origem: a02b8c95c75293a8
+      origem: ia
+    tipo_ancoragem:
+      texto: ラペルリング2個
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  gDONrAguWy8waC:
+    descricao:
+      texto: このセクターならではの個性的なルートで、テクニカルな出だしの後、スラブ上で橋のような奇岩を通過します。
+      hash_origem: 0dc5a8f6b0415cad
+      origem: ia
+  gfKmwX2oBTDTnf:
+    descricao:
+      texto: 美しいクラックですが、終盤にボルトが1本あるのみです。隣のルートの2点終了点から懸垂下降できます。
+      hash_origem: 7a04dd3e5ee05327
+      origem: ia
+  giMVoI0nWe5p0I:
+    descricao:
+      texto: 小〜中型カムで抜群のプロテクションが取れる、オポジション主体の非常に美しいクラックの連続から始まります。続いて2本のボルトで守られた小さなホールドのセクションへと進み、最後は点在するクラックを辿る易しめのムーブで頂上の終了点ボルトへ抜けます。
+      hash_origem: 6fbd24f33863574e
+      origem: ia
+    protecoes_moveis:
+      texto: 小〜中型カム
+      hash_origem: 3bd3e9f721e2dc6d
+      origem: ia
+  hXBOv38NHafdlX:
+    descricao:
+      texto: Casikaの出だしパートを登ってテラスで終了し、歩いて下山するルートです。ギアを回収する場合は、右側からCasikaの終了点まで登って上から懸垂下降をセットできます。
+      hash_origem: 4965a0e36a7fddd7
+      origem: ia
+  hygQ0dLTh4zJoo:
+    descricao:
+      texto: ボルト6本＋終了点にダブルアンカー。
+      hash_origem: f78d34c36cb4b473
+      origem: ia
+    tipo_ancoragem:
+      texto: ダブルアンカー
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  iDNSzwPgA8Zr88:
+    descricao:
+      texto: オーバーハングでのヒールフック技術を練習するのに最適なルートです。
+      hash_origem: a65da4f6bb540a3f
+      origem: ia
+  iHAelGtTdppvx7:
+    descricao:
+      texto: |-
+        # Falésias do Lenheiro
+
+        厳密には単独のセクターではなく、Bloco dos Dois DedosからTrês Pontõesまで連なる岩壁帯全体を指し、小セクターや独立したルートが点在しています。ここにはParedão 1、2、2½、3、4と呼ばれる軍事訓練エリアもあり（Paredão 4は山の裏側に位置）、本トポ冒頭の地図で確認できます。訓練ルートは岩に1〜10の番号がペイントされており、多くが低グレードのトラッドやトップロープ／懸垂下降向けで、一般のクライマーも自由に利用できます。
+
+        ## Paredão 2,5
+
+        Falésias do Lenheiroを構成する岩塊の1つです。
+
+        ## Bloco Oculto
+
+        岩壁帯の上部にひっそりと隠れた美しい岩塊で、アプローチはやや複雑です。本トポ冒頭の地図を確認してください。Cemonta側からはParedão 1を左端まで進み、そこからスクランブリングで登り上げるルートか、Paredão 2から岩壁を右斜め上へ登り上がるルートでアクセスできます。
+      hash_origem: beb428c76e7d0278
+      origem: ia
+  iHcRkKegVCjszC:
+    descricao:
+      texto: ピンチとスローパーが主体のルート。
+      hash_origem: 29814775bf54ecfd
+      origem: ia
+  iKMWfLr3A4GDa2:
+    descricao:
+      texto: 取り付きが大岩の裏側にあるため外からは見えません。中幅のチムニーでレッジまで登り、そこからワイドチムニーへ移って岩塊の間を抜け出します。上部はホールドを辿ってフィニッシュします。
+      hash_origem: 1d36db2d9acebc1d
+      origem: ia
+  ifLpa0OgkXk5px:
+    descricao:
+      texto: 美しいクラックシステムを辿るルート。出だしはややテクニカルだが、その後は良好なホールドが続く。
+      hash_origem: 5d1763f8681d1b5e
+      origem: ia
+  ipFTQhbGFWfs7J:
+    descricao:
+      texto: 岩帯を登るルートですが、一部に浮石や脆いホールドがあるため注意が必要です。
+      hash_origem: b7073ab3f073949b
+      origem: ia
+  j1WimvhcUUp2HC:
+    descricao:
+      texto: このエリアの各ルートにトップロープを張るために Pontão Menor の頂上へ上がる最良の選択肢。短く低グレードなうえ、途中に固定プロテクション（ボルト）が2本打たれている。
+      hash_origem: 0f034bebbf3e1163
+      origem: ia
+  j84sNJONpBgkT4:
+    descricao:
+      texto: |-
+        # Cachoeira Pedra do Índio（Marco Zero）
+
+        Bom Despachoの滝群の中にあるPedra do Índioの滝のすぐ脇に位置するエリアです。入口にEstrada Realの道標があることから、Marco Zeroとしても知られています。
+
+        São João Del ReiとTiradentesを結ぶEstrada Velhaのすぐ脇にありますが、行政区画上はTiradentesから独立した自治体であるSanta Cruz de Minasに属しています。
+
+        市街地から非常に近く、出発地点によってはSerra do Lenheiro本体よりもアクセスしやすいほどです。行き方はGoogle Mapsで「Totem Marco Zero」と検索すれば簡単です。ルートへの短いアプローチは、最初の滝の左脇から始まります。
+
+        *Caciqueを登るLucas Agostini*
+      hash_origem: 3b3e5f6c4fc3c252
+      origem: ia
+  jOd7WTyEJz914k:
+    descricao:
+      texto: 黄色い岩帯を登るルートで、序盤は良好なホールドが揃っています。
+      hash_origem: fcdd7cfd58f8c21f
+      origem: ia
+  jPAltt7zZixKe7:
+    descricao:
+      texto: 明るい色をした垂直な岩壁のちょうど中央を登るルートです。上半分にボルトが2本あるのみで、頂上に2点終了点があります。トップロープを張る場合は、120cmのスリングを少なくとも2本持参してください。
+      hash_origem: c5e21b46cb3211dd
+      origem: ia
+  jPEpoghzQMxN8f:
+    descricao:
+      texto: ナチュラルプロテクションのセット練習に適したルートです。終了点もナチュラルプロテクションで構築し、下山は歩いて降りられます。
+      hash_origem: 6e79d14654f9e196
+      origem: ia
+  jTp3BZpqySaHl2:
+    descricao:
+      texto: ホールドを拾ってスタートし、良好なスローパーへと続く。カンテ全体を左斜めに回り込んでÁcido Láticoの終了点（トップ）に合流する。ボルト・ハンガー6本＋終了点。
+      hash_origem: 1a42f20982baf71f
+      origem: ia
+    tipo_ancoragem:
+      texto: ダブルアンカー（2ボルト終了点）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  jXD7YAegH5VhhV:
+    descricao:
+      texto: Serra do Lenheiroで最初期に開拓されたスポーツルートの1つです。ルーフを越える短く爆発的なムーブが魅力のクラシックで、快適かつ独特な雰囲気の場所にあります。雨の日のクライミング先としても重宝します。
+      hash_origem: a049757cc36f1acb
+      origem: ia
+  jaxYPnpEY00Sqg:
+    descricao:
+      texto: 本版発行時点で未登のルート。ワイドクラックの左側が取り付き。
+      hash_origem: 617a58b710e3ae84
+      origem: ia
+  jl1y5tI29Lmcde:
+    descricao:
+      texto: ボルダーチックで爆発的な出だしから始まり、ダイナミックムーブやガバへの遠い一手がつながる稀有な美しさのルート。終盤は3番ルートと合流する。
+      hash_origem: 8af9704b2dc97114
+      origem: ia
+  jpBkHvmdrR1mUK:
+    descricao:
+      texto: 出だしにテクニカルな核心あり。ボルト6本＋終了点2本。
+      hash_origem: d4d591b2801796d3
+      origem: ia
+  kGyssQFMIUILfF:
+    descricao:
+      texto: 本ガイド発行時点で未登のルート。
+      hash_origem: 226fb312f4dbdd24
+      origem: ia
+  kJNk7kWKseMZ5d:
+    descricao:
+      texto: |-
+        よりアスレチックなクライミングを求めるスポーツクライマーの間で人気を集めるエリア。全体的に強いオーバーハングが多く、フィジカルなルートが揃う。周辺にはボルダー課題も豊富にあり、本ガイド冒頭のリンクからアクセスできる別冊のボルダーガイドにまとめられている。
+
+        ### アクセスと駐車場
+
+        > **注意：** このエリアの駐車場が変更されました！メイン道路から来る場合、CEMONTAの数メートル手前で右折し、鉄塔を通過して以前駐車していたゲートへ向かいます。現在はそのゲートの中へ入り、メインの未舗装路を次のゲートまで進むと駐車スペースがあります。
+
+        アプローチトレイルは駐車場からそのまま始まり、ユーカリ並木沿いのフェンスに沿って進みます。すぐ先で旧トレイルと合流するので、この分岐から急な砂利道のトレイルを登ってください。上部にある石垣を過ぎたらメイントレイルから離れ、小さな林の中へ入る右手のトレイルを取ります。そのまま岩盤（スラブ）の間を緩やかに登り、登り切ったあたりでトレイルの左手にエリアが見えてきます。トレイルの全体像は本ガイド冒頭の地図で確認できますが、このエリアは山塊の頂上付近にあるため、基本は常に上を目指して進めば大丈夫です。
+
+        ## Bloco 1
+
+        エリアのメインとなる岩塊で、大半のルートがここに集中している。強い前傾壁を持つ点で市内の他エリアとは一線を画す。パワーと持久力が求められる一方、多くの場面でガバや良好なレストポイントがあるのが魅力。さらに大きな利点として、傾斜が強いため雨天時でも岩面が乾いたまま残り、雨の日でもクライミングが楽しめる。写真撮影のベストタイムは夕方。
+
+        ## Bloco 2
+
+        Bloco 1の左側に位置する岩塊で、ルートが1本と側面にいくつかのボルダー課題がある。メイントレイルから到着すると、2つの岩塊が並んで視界に入る。
+
+        ## Bloco 3
+
+        Bloco 1の左側にあるサイドウォール。アプローチはBloco 1とBloco 2の間を下るトレイルをたどるのが最も簡単。この岩塊からは背景にPedra da Rapaduraの山並みを望むことができる。
+
+        ![Apocalipseの終盤を登るJonatas Lima](imagens/setor_ave_maria_p2_i2.webp)
+      hash_origem: a3e2cf2643bb25eb
+      origem: ia
+  kZGCpTxmDMgAho:
+    descricao:
+      texto: 現時点でRio das Mortes最難のルート。大きなルーフの中央を突破し、その後は良いホールドを辿って登ります。
+      hash_origem: 2c423f9d208cc39a
+      origem: ia
+  kdbgW74YHDj4BR:
+    descricao:
+      texto: 前のルート群と交差するラインで、終盤に核心があります。
+      hash_origem: bff999746e2e79d5
+      origem: ia
+  l7prQT0ilIHWnZ:
+    descricao:
+      texto: このセクター屈指のクラシックルートで、最も印象的なムーブを備えています！
+      hash_origem: c1126eb2b4da652d
+      origem: ia
+  lNyqNwPcUEeMDj:
+    descricao:
+      texto: エリアの主要ルートを総繋ぎして壁全体を横断する大リンクアップ。推定グレードは9?。Pelo Amor de Deusからスタートし、終了点の手前でEstigmaを下ってPurgatórioの1本指ポケット（モノ）のムーブへ入る。さらにO
+        Pão que o Diabo Amassouのムーブをこなし、Apocalipseの終盤を登ってからAjoelhou Tem Que Rezarをすべて戻る。最後にOratórioを登り、Primeira
+        Comunhãoの終了点（トップ）で完了する。未登。
+      hash_origem: 0b959e21649fc43f
+      origem: ia
+  lsgRnVpwwaN83H:
+    descricao:
+      texto: 充実した内容でプロテクションも良好なロングルートです。セクター内でこのグレード唯一のルートであるため人気があります。ボルト7本＋終了点2本。
+      hash_origem: ef9555653a96f3f3
+      origem: ia
+  mG8iiXA5J4kTqN:
+    descricao:
+      texto: ルートの大部分を占める美しいクラックに、良好なホールドのパートが織り交ざる1本です。
+      hash_origem: 897d7236968edaee
+      origem: ia
+  mLM2vQ8V6yn52D:
+    descricao:
+      texto: Quatro e Vinteの左に位置するルートですが、同じ写真に収まらなかったため、下の写真（Setor Namata）にのみ掲載されています。この岩場の標準とはひと味違う非常に面白いスタイルで、バランス重視のスラブとマイクロカチはマルチピッチの大壁ルートを思わせます。短めながらムーブが緻密で、実際の長さ以上に登りごたえがあります。
+      hash_origem: 5eca8d77b642f5e8
+      origem: ia
+  maF0IeElb3n8gq:
+    descricao:
+      texto: 人工登攀（エイド）かつ単独で初登されたルートで、全ピッチ完全フリーでの再登記録はまだ報告されていない。Pontão Médioの「Ópera
+        Selvagem」のテラスからスタートし、ダイヒドラルを登って小さなルーフを越える。小型ストッパー、カム、ハーケンがよく決まる自然なライン。
+      hash_origem: d95bdf529c86473f
+      origem: ia
+    protecoes_moveis:
+      texto: 小型ストッパー、カム、ハーケン
+      hash_origem: a57ae8e4598b78fd
+      origem: ia
+  maFiAW3D3UqDEB:
+    descricao:
+      texto: Visão Além do Alcanceの下部からMacacos Ansiososのテラス終了点へ繋げるライン。この岩峰で少し易しめのスポーツルートを求める場合の唯一の選択肢。
+      hash_origem: 8380196c1fb71915
+      origem: ia
+  mjJF31lc8mRkBy:
+    conteudo:
+      texto: "# 山岳訓練学校フィールド（CEMONTA）行動規範および利用許可規則\n\n## SERRA DO LENHEIRO – TRÊS PONTÕES\n[\U0001F4E5
+        CEMONTA利用許可申請書をダウンロード（PDF）](anexos/ficha_autorizacao_cemonta.pdf)\n\n[\U0001F4E5
+        リスク認識同意書をダウンロード（PDF）](anexos/termo_reconhecimento_riscos_cemonta.pdf)\n\n山岳訓練学校フィールド（CEMONTA）、通称
+        Lenheiro または Três Pontões は、ミナスジェライス州（MG）São João Del Rei 市にあるブラジル陸軍所有の軍事区域内に位置しています。このため、クライマーと管轄部隊である第11山岳歩兵大隊（11º
+        Batalhão de Infantaria de Montanha / 11º BI Mth）との良好な関係を維持するため、以下の規則を厳守しなければなりません：\n\n1.
+        11º BI Mth は年間を通じて CEMONTA で実地訓練を行っています。現地で軍事訓練が実施されている日は、民間人によるクライミングは禁止です。\n2.
+        利用許可を申請する前に、ミナスジェライス州クライミング・登山連盟（FEMEMG）へ開放されている日程を確認し、現地で軍事活動がないことを必ず確かめてください。例外的な場合、定められた開放期間外でも
+        CEMONTA の利用が認められることがありますが、その際は大隊への事前連絡が不可欠です。\n3. 利用許可を申請するには、グループの代表クライマーが「CEMONTA利用許可申請書（Ficha
+        para Autorização de uso do CEMONTA）」に必要事項を記入し、利用日の最低7日前までにメール（ciopmth@gmail.com）で
+        11º BI Mth へ送付してください。大隊から申請者のメールアドレス宛に許可の可否が返信されます。許可が下りた場合、グループ全員で 08:00〜18:00
+        の間に第11山岳歩兵大隊（11º Batalhão de Infantaria de Montanha）へ出向き、「リスク認識同意書（Termo de
+        Reconhecimento de Riscos）」に署名して CEMONTA 内のトイレ施設の鍵を受け取ってください。\n4. クライミング終了後、グループはトイレ施設を受け取った時と同じ清潔な状態に戻し、11º
+        BI Mth へ鍵を返却しなければなりません。\n5. ルートの整備やボルト打ち（開拓）は禁止されています。\n6. 発生したゴミはすべてクライマー自身が持ち帰り、CEMONTA
+        の外にある適切な場所へ廃棄してください。\n7. クライミングギアは各自で持参してください。大隊には貸出用の装備は一切ありません。\n8. 訪れた時と同じくらい清潔な状態にして現地を離れることを徹底してください。\n9.
+        単独での活動は禁止されており、必ず最低2人以上のパーティーで行ってください。\n10. いかなるクライミング形態であっても、活動中はヘルメットの着用が義務付けられています。\n11.
+        ロープその他の手段による確保であれ、クライマー同士によるスポッティング（近接補助）であれ、いかなる理由があってもクライミング中の安全確保を省略してはなりません。\n12.
+        訓練用建屋（演習舎）の利用は禁止されています。\n13. 用を足す際は、CEMONTA 内に設置されているトイレ施設を利用してください。\n14.
+        現地での樹木・低木の伐採や切断、および芝生・草の引き抜きは禁止されています。\n\n15. 現地での飲酒は禁止されています。\n16. 現地での焚き火は禁止されています。\n17.
+        岩絵（壁画遺跡）の保護柵を越えることは禁止されています。\n18. CEMONTA の利用許可には、他の私有地へ立ち入る許可は含まれません。\n19.
+        CEMONTA でのクライミング中、現地を巡回している 11º BI Mth の隊員から声をかけられることがあります。その際は速やかに身分を名乗り、受け取った利用許可証を提示してください。\n20.
+        岩、樹木、建物、標識、その他 CEMONTA の所有物に名前・日付・印などを刻む行為は禁止されています。\n21. 現地の野生動物を驚かせるような騒音（爆発音、大声、あらゆる音響機器の使用など）を出すことは禁止されています。\n22.
+        クライミング講習会の実施を目的としてグループで訪問する場合は、ブラジル登山・クライミング連盟（CBME）を構成する連盟・協会に加盟するクラブまたは団体のガイド証もしくはインストラクター証を提示しなければなりません。\n23.
+        軍事区域内（CEMONTA）における違法薬物の使用または所持は、ブラジル軍事刑法（Decreto-Lei Nº 1.001/69 第290条）に基づき、使用者と密売人の区別なく薬物密売と同等の厳罰をもって処断されます。\n24.
+        これらの規則のいずれかに違反した場合、あるいは現地の保全に悪影響を及ぼす行為があった場合、責任者は CEMONTA から退去処分となり、以降の立ち入り申請が拒否されることがあるほか、民事・行政・刑事上の責任を問われる場合があります。\n\nGUSTAVO
+        TIYODI NAKASHIMA - 中佐（TC）  \n第11山岳歩兵大隊（11º Batalhão de Infantaria de Montanha）大隊長"
+      hash_origem: 06fe6b1975a386d8
+      origem: ia
+    titulo:
+      texto: CEMONTA利用規則
+      hash_origem: bd45569bb4355317
+      origem: ia
+  mxwrunWQkgF9UH:
+    descricao:
+      texto: セクターで最も易しく、一番右端に位置するルートです。クライミング初体験に最適です。ボルト2本＋2点終了点。
+      hash_origem: 74c1b5da905dd7b4
+      origem: ia
+    tipo_ancoragem:
+      texto: 2点終了点（ダブルアンカー）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  n6Sc3eii5O62Z2:
+    descricao:
+      texto: 溝の横の黄色い岩帯にあり、出だしには良好なホールドがあります。
+      hash_origem: 222a0f1f67ba69ad
+      origem: ia
+  n6ZHPedpjmiyC2:
+    descricao:
+      texto: 前のルート群と同じ溝から取り付き、その上部で大岩を右から回り込みます。
+      hash_origem: 682bd4428ab96acd
+      origem: ia
+  n82f98ZQcpnU8Q:
+    descricao:
+      texto: このセクターで最初に開拓されたルートです。完登を逃さないよう的確なオブザベーションが求められるテクニカルな1本。ボルト5本＋終了点2本。
+      hash_origem: 66fd2c812e24e17e
+      origem: ia
+  nHUi37zFgAR4vt:
+    descricao:
+      texto: ランナウト気味で露出感のあるルート。取り付き自体は難しくないが、最初のプロテクションが核心（クラックス）となるクラック内の高い位置にある。その後すぐ左側の別クラックへ移り、頂上まで辿る。
+      hash_origem: 597fd0638976dcce
+      origem: ia
+  nS6o4lP1ILgQlI:
+    descricao:
+      texto: オーバーハングの出だしから垂壁へと続く素晴らしいルートです。
+      hash_origem: 1243b392baf7e228
+      origem: ia
+  nUqojuI57sc0XE:
+    descricao:
+      texto: セクター内で唯一の完全ボルトルート（1/2インチのボルト）です。核心は取り付き直後にあり、良好なカチのあるオーバーハングを越えて右側のレッジへ達します。そこからは薄被りの壁に並んだ巨大なポケットをガバのように掴んで登ります。
+      hash_origem: f0fff16090cfe37f
+      origem: ia
+  nmYuLZHbYxst5I:
+    descricao:
+      texto: このエリアで最初に開拓されたルート。Ave Mariaエリアに似たスタイルで、その美しさに圧倒されるだけでなく、素晴らしい写真も撮れます。初登日は不明です。
+      hash_origem: 28873dc118391ba7
+      origem: ia
+  ny0mCBHG6xAzg2:
+    descricao:
+      texto: エリアで最も新しいライン。4本目のボルトまで直上してÁcido Clorídricoに合流し、Ácido Láticoの終了点で終わる。
+      hash_origem: 5f511801eac0239c
+      origem: ia
+    tipo_ancoragem:
+      texto: ダブルアンカー（2ボルト終了点）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  oCKkGc2VoqL1YW:
+    descricao:
+      texto: |-
+        Bloco dos Dois Dedosの右側上部にひっそりと位置するセクターです。アプローチのトレイル（徒歩約5分）はDois Dedosから100mほど先、道路を横切る排水溝の左脇から入ります。
+
+        幅広いグレードが揃い、取り付きも快適な気持ちのよい岩場です。午後は強い日差しが当たるため、早朝の訪問をおすすめします。
+      hash_origem: d70d5ed7ed575f73
+      origem: ia
+  oH6CsmHHu7qg2d:
+    descricao:
+      texto: このエリアで2番目に開拓された屈指のクラシック。巨大なフレークの出だしから斜めのムーブ、2本指ポケット、カチ、ガバが次々と現れ、エリア内でも特に人気が高いラインとなっている。
+      hash_origem: fb1cb2c8c503ba57
+      origem: ia
+  oVcU3617ZkSN4v:
+    descricao:
+      texto: 洞窟状のスペース（ホール）入口付近、大きなガバからスタートするルートです。
+      hash_origem: 31326cf5bffde416
+      origem: ia
+  oZLOe0dY4S37bb:
+    descricao:
+      texto: 左斜めに伸びる美しいダイヒドラルから始まり、壁のほぼ全面を縦断するワイドなチムニーへ抜ける。ただし取り付きに大きなミツバチの巣があるため、現在は登攀が避けられている。
+      hash_origem: d8af3aa4549b0cf5
+      origem: ia
+  oj5r0Mx9hCsctM:
+    descricao:
+      texto: |-
+        この岩場には2つのエリアがあり、それぞれ2つのブロックに分かれています。Cemontaの谷を挟んだ向かい側の山稜の裏手に位置しています。
+
+        ## Caburu Debaixo
+
+        良質で美しいクォーツァイト（珪岩）からなるエリアで、ルート長は10〜25m。スポーツルートとトラッドルートの両方があり、グレードの幅も広いため幅広いレベルのクライマーが楽しめます。木立に囲まれており取り付きはすべて終日日陰ですが、ルートには午後に日が当たります。
+
+        アプローチは2通りあります。1つはPovoado do Cunhaから下部へ入るルート、もう1つはLenheiro側からCampina do Caburuエリアのトレイルを使って稜線を越え、麓へ下るルートです。後者は車での移動距離が短い代わりに歩きがかなり長くなります。
+
+        ### Trilha do Cunha（最短アプローチ）
+
+        São João Del Reiから国道BR494号線をRitápolis方面へ進み、道路の始点すぐ右手にあるガソリンスタンドでトリップメーターをゼロにします。3km走ったところで、Pousada Flor de IrisおよびCaburu/Fé/Cunhaの案内標識に従って左折します。国道を離れてすぐの交差点は直進してください。さらに3km進むとバス停のある分岐に出るので、Povoado do Cunhaの標識に従い左折します。本道をさらに3km進むと鉄製のゲートに着くので、ゲートの手前に駐車します。トレイルの入口はゲートすぐ左手の小さな林の中にあり、柵の下をくぐって進みます。ユーカリ林に向かって牧草地を登り、ユーカリ林の中を抜けて木柵ゲート（トロンケイラ）から出ます。牧草地に出たら柵沿いに歩いて次の木柵ゲートを越え、数メートル進んで別の柵を探すと、低地の水路沿いに柵の下を通れる箇所があります。柵を越えたら牧草地を左方向へ登ってトレイルに合流し、そのまま森へ入ります。森の中を約50m進み、小さな長方形の岩塊の脇を通る左側のトレイルに入るとエリアに到着します。迷いやすい場所には木にビニール紐の目印が結ばれています。
+
+        ![Trilha do Cunhaからのアクセスルート図](imagens/grupo_caburu_p0_i2.webp)
+
+        **マップ凡例：**
+        - **薄茶色の線：** 道路
+        - **赤い実線：** 明瞭なトレイル
+        - **赤い破線：** 不明瞭なトレイル
+        - **目印：** 本道（Estrada Principal）、ゲート（Porteira）、トレイル入口／柵、ユーカリ林、木柵ゲート（Tronqueira）、柵、エリア
+      hash_origem: 92f34f05efa04355
+      origem: ia
+  pBNTFZMUleqnfd:
+    descricao:
+      texto: 厳しく小さなカチと複雑なムーブに核心がぎゅっと凝縮されたルートです。
+      hash_origem: b3c659451794eb2a
+      origem: ia
+  pPMinGu5DvNcnA:
+    descricao:
+      texto: 繊細なスタートと、抜け口（乗っ越し）の非常にテクニカルな核心が面白いルートです。ボルト3本＋2点終了点。
+      hash_origem: 0bcf7b6672091f93
+      origem: ia
+  pYvWVy3VjzEhM5:
+    descricao:
+      texto: 岩絵の保護柵すぐ脇からスタートし、上部でVisão Além do Alcanceに合流する。
+      hash_origem: e3e0949ee40fe367
+      origem: ia
+  paDq1IqUro5t2s:
+    descricao:
+      texto: |-
+        Cemontaを代表するクラシックルートの一つで、書籍『50 vias clássicas no Brasil』にも収録されている。取り付きから頂上まで続く美しいクラックライン。テラスを越えた中盤にある核心（クラックス）は初登時に左から巻いて突破されたが、そのラインの美しさから現在は明瞭なクラックを直上するスタイルで再登されている。ナッツ1セット、カムは.3〜4番を1セット。
+
+        動画：https://www.youtube.com/watch?v=_VfPH78NUYc&t=2s
+      hash_origem: 18b349c9b1ad294d
+      origem: ia
+    protecoes_moveis:
+      texto: ナッツ1セット、カム.3〜4番を1セット
+      hash_origem: 30020422360e7c72
+      origem: ia
+  pgp3zeThUVwlup:
+    descricao:
+      texto: 垂直なスタートからルーフの横を抜け、ルート全体を通して良好なホールドが続く登りです。
+      hash_origem: 75fffc312b2c4fd6
+      origem: ia
+  pzJ5XanlSgD79q:
+    descricao:
+      texto: Bloco dos Dois Dedosの岩壁の右端にある短いルートです。Suco de Laranjaの取り付きから岩壁に沿って右端まで進みます。道路から行く場合は、Dois
+        Dedosを少し過ぎた地点から左手の岩と草の斜面を登ります。
+      hash_origem: a244413e8ce8405f
+      origem: ia
+  q5TYx4GQxevQl2:
+    descricao:
+      texto: |-
+        美しいルート。良好なホールドが続く垂壁の出だしを登ったら、後半は一切息が抜けないためしっかりレストしてから挑みたい。
+
+        バリエーション：https://drive.google.com/file/d/1NNovnH65hs_07uiuxunn1jglOmNxuEIn/view?usp=sharing
+      hash_origem: b8ecaacd0b08ebde
+      origem: ia
+  rQOLkqflM8EZQY:
+    descricao:
+      texto: |-
+        # Pontão Médio
+
+        メイントレイルを登ってくるとPontão Menorの手前に位置する。方角の関係上、特に冬場は午後から日が当たるため、午前中のクライミングがおすすめ。垂壁で高度感のあるルートが多く、全長50mを超えるラインもある。下降はNova Eraからの懸垂下降（ラペル）、または裏手のトレイルを利用する。
+
+        ![Sinfonia Fantásticaを開拓中のAndré Ilha](imagens/grupo_tres_pontoes_setor_pontao_medio_p2_i3.webp)
+      hash_origem: b46974cda0f5d845
+      origem: ia
+  rUIWUEgjJXk84w:
+    descricao:
+      texto: 興味深いルート。出だしはポケットへのプロテクションが乏しいものの、その後は良好なクラックが続きます。終了点はBela da Tarde（ルート3）と共有します。
+      hash_origem: f804c1f60620fdc5
+      origem: ia
+    protecoes_moveis:
+      texto: 出だしはポケットへのプロテクションが乏しく、後半は良好なクラック
+      hash_origem: 67098446643201c9
+      origem: ia
+    tipo_ancoragem:
+      texto: ラペルリング（Bela da Tardeと終了点共有）
+      hash_origem: 1499bea72423df10
+      origem: ia
+  raCT0z6Xg8vzVJ:
+    descricao:
+      texto: ホールドを辿って快適なレッジへ達し、後半は易しいクラックを登ります。
+      hash_origem: 7d9ffce0bea4fc2f
+      origem: ia
+  rbZ2swQHZxNfvO:
+    descricao:
+      texto: 次のルートのバリエーション。最初のボルト2本を共有し、小ルーフの左へ抜けます。上部ではしっかりした大きなフレークを通過します。ボルト5本＋終了点2本。
+      hash_origem: 2c5ae4a557961279
+      origem: ia
+  s4dDOcEy2FX2ib:
+    descricao:
+      texto: 本ガイド発行時点で未登のルート。
+      hash_origem: 226fb312f4dbdd24
+      origem: ia
+  sEnEGzxrCSlyI9:
+    descricao:
+      texto: Ópera Selvagemの大きなテラスから始まるルートで、左側の簡単な岩場歩き（スクランブリング）で取り付きにアクセスできる。垂壁の出だしの後、水平クラックを左へたどり、回り込んで右斜めへと進み、Ópera
+        Selvagemのカンテに合流する。
+      hash_origem: 13a5161f188fd8d5
+      origem: ia
+  sMcKgfohGBxQ8A:
+    descricao:
+      texto: 短く、プロテクション間隔の近いルートです。
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  sOeHR8ZHlGg12P:
+    descricao:
+      texto: Fissura dos Dois Dedosと向かい合うダイヒドラルを登り、その後は右斜め上へ走る美しいクラックを辿ります。
+      hash_origem: d4a1a23bb965f6d3
+      origem: ia
+  sQfHujCQVREQJb:
+    descricao:
+      texto: 薄被りのスタートから右斜め上へ進むラインです。ボルト7本＋終了点。
+      hash_origem: 5e40f0e6ef8a6514
+      origem: ia
+  so6ZRPHt1SIMt9:
+    descricao:
+      texto: スローパーとエッジの連なりからガバへとつなぐライン。完全に一直線に伸びて「Guerra e Paz」の終了点に合流するため、1ピッチでそのまま頂上まで抜けることもできる。取り付きはメイントレイルのすぐ脇にあり、通りかかれば最初のボルト・ハンガーを容易に見つけられる。
+      hash_origem: b3b4bda251421d51
+      origem: ia
+  ssn2x8RGX21pbr:
+    descricao:
+      texto: 前のルートのすぐ隣にあり、スタイルもよく似ていますが、こちらはよりオーバーハングが強く、ムーブの読みにくい核心があります。
+      hash_origem: 8ca635841128ff1a
+      origem: ia
+  t5JIGOMCvUxTsN:
+    descricao:
+      texto: ポータルの右側のカンテをボルトで登り始めます。上半分はすべてナチュラルプロテクションとなり、壁の中段にある大きなレッジで「Portal do
+        Delírio」と交差します。頂上にはビレイおよび懸垂下降用の2点終了点があります。
+      hash_origem: 7f25b20a289b7de1
+      origem: ia
+  tDw3S21yVJarzL:
+    descricao:
+      texto: エリアの新たなクラシックになり得る一本。テクニカルな出だしから対抗ムーブ（オポジション）を経て大きなテラスへ至る。オンサイトで挑むなら、ルーフ下のオーバーハング区間からガバでのマントル・乗り越しにかけて的確なオブザベーションが不可欠。ボルト・ハンガー5本＋終了点にボルト2本。
+      hash_origem: 735f05d6b43d32a4
+      origem: ia
+    tipo_ancoragem:
+      texto: 終了点にボルト2本
+      hash_origem: 7109e294618774bf
+      origem: ia
+  talvMg3EOFViuJ:
+    descricao:
+      texto: 岩の大きな穴からスタートし、そこに核心（クラックス）がある。その後、Inimigo Mora ao Ladoに合流する。
+      hash_origem: 954423eb84aacd80
+      origem: ia
+  uOsWZu0uqFRB4r:
+    paginas.explorar.conteudo:
+      texto: "# SERRA DO LENHEIRO クライミングトポ\n\n## 第5版\n\n![Serra do Lenheiro クライミングトポ
+        表紙](imagens/capa_p0_i2.webp)\n\n**São João Del Rei – MG**  \n\n**注意：** CEMONTA
+        で登るには事前の利用許可が必要です！"
+      hash_origem: 0d7acba20b5e1804
+      origem: ia
+    resumo:
+      texto: São João Del Rei（MG）のSerra do Lenheiroクライミングトポ（第5版・2025年）。
+      hash_origem: 3a914d671ad1b492
+      origem: ia
+  ubz6AJfe7gdupR:
+    descricao:
+      texto: 初心者にとてもおすすめのルートです。登りやすいだけでなく景色も素晴らしく、Setor de Cimaへ登るトレイルから撮るとクライマーの映える写真が残せます。トップロープや初めてのリードにも最適。ボルト5本＋終了点2本。
+      hash_origem: c1cfa08bf8e1e86d
+      origem: ia
+  ukVO1ESortRS6D:
+    descricao:
+      texto: セクターのクラシック候補となる1本で、レッジを越えて快適なホールドを繋ぎながら登ります。
+      hash_origem: 493a21a93e9d7e78
+      origem: ia
+  ukW9GsuDoHfvxv:
+    descricao:
+      texto: Pontão Médio全体を横断する美しいルート。Esalianosのすぐ下から斜めにバランスムーブでスタートし、レストに最適なテラスまで直上する。その直後にやや垂直な核心（クラックス）を越え、Pontão
+        Médioの右カンテをたどってEsalianosと同じ終了点で終わる。ボルト・ハンガー12本＋ダブルアンカー。70mロープならロワーダウンまたは懸垂下降が可能。60mロープの場合は頂上へ抜けてNova
+        Eraから下降するか、裏手のトレイルを歩いて下るのがよい。
+      hash_origem: 694d458f6f573546
+      origem: ia
+    tipo_ancoragem:
+      texto: ダブルアンカー（2ボルト終了点）
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  ul6nnEmm6l3jfQ:
+    descricao:
+      texto: 前のルートのバリエーションです。序盤のボルトを共有し、その後は岩塊を辿って左へ抜けます。
+      hash_origem: 11cc9706adc66231
+      origem: ia
+  uw4N8al8drNvDw:
+    descricao:
+      texto: 手前のルートと同じ出だしだが、すぐに右側のクラックへ入る。終盤のレッジ（テラス）で左へ進み、草木のある別のレッジを横切って抜ける。
+      hash_origem: acd49e026b71ade7
+      origem: ia
+  uxxFAOJPfCw1AZ:
+    descricao:
+      texto: 1本目のプロテクションがやや高めにあります。
+      hash_origem: acca2f083108b219
+      origem: ia
+  v125u2uJQi4viQ:
+    descricao:
+      texto: 見た目より手強いテクニカルなルートです。最初から最後まで面白いムーブが続きます。
+      hash_origem: 42472c39dba8a8f2
+      origem: ia
+  v1gNv6E48u1d5T:
+    conteudo:
+      texto: |-
+        # 凡例
+
+        ![トポ凡例](imagens/legenda_p0_i2.webp)
+
+        - **ボルトルート（固定プロテクション）**（赤線）
+        - **トラッドルート（ナチュラルプロテクション）**（黄線）
+        - **ミックスルート（固定＋ナチュラル併用）**（青線）
+        - **固定終了点（アンカー）**（赤丸）
+        - **ナチュラル終了点（ギアアンカー）**（黄丸）
+        - **ルートが写真の範囲外へ継続**（黒矢印）
+      hash_origem: 265b7bf1384c6221
+      origem: ia
+    titulo:
+      texto: 凡例
+      hash_origem: 61154f2a8bab2dfc
+      origem: ia
+  v2LFpfev1WqKZ3:
+    descricao:
+      texto: ソロで初登されたルート。ホールドを拾って登り始め、頂上へ続くクラックに合流する。中・大サイズのカムを使用。
+      hash_origem: db6d6ff3329f42e5
+      origem: ia
+    protecoes_moveis:
+      texto: 中・大サイズのカム
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  vI8pyKLmKC3Fo1:
+    descricao:
+      texto: 「Sombra e Água Fresca」とのリンクアップ（4sup）。
+      hash_origem: e53343f2c1f7bd75
+      origem: ia
+  vKvu804eyaHo8k:
+    descricao:
+      texto: プロテクションが完璧に決まる美しいクラックです。BD#4までのカム1セットを使用します。頂上でナチュラルプロテクションの終了点を構築し、下山はトレイルから歩きます。
+      hash_origem: 8d4cd93617efee88
+      origem: ia
+    protecoes_moveis:
+      texto: BD#4までのカム1セット
+      hash_origem: 5bfdb84bc965fb57
+      origem: ia
+    tipo_ancoragem:
+      texto: 頂上でのナチュラルプロテクション終了点
+      hash_origem: 9db3aa46660377c8
+      origem: ia
+  vfS0JODUzUrKxf:
+    descricao:
+      texto: Bloco 3、Parabolts em Fúriaの隣に位置するルート。提案グレードは10a?。
+      hash_origem: a7903769ff528cb6
+      origem: ia
+  vjek1a9OUFbIco:
+    descricao:
+      texto: 鋭いホールドが続く強いオーバーハングの出だしがこのルートのグレードを決めており、その後は小さめのホールドを辿る垂壁へと続きます。
+      hash_origem: 759641840fae3f48
+      origem: ia
+  vrmqM3q4kQ4JNc:
+    descricao:
+      texto: 「Spartacus」のバリエーションルート。終盤でカンテを回り込み、東壁（Face Leste）側で終了する。
+      hash_origem: 1fb7a2ebff28487f
+      origem: ia
+  wNdEwMOA7GgIen:
+    descricao:
+      texto: |-
+        クラシック！複雑かつ多彩なムーブが詰まった美しいナチュラルライン。岩絵のすぐ右側からスタートし、極めてテクニカルな垂壁の出だしから左への水平トラバースを経て、強烈なオーバーハングで締めくくる。
+
+        動画：https://www.youtube.com/watch?v=w4cKssSq5kU
+        バリエーション：https://drive.google.com/file/d/1F_fCzvLYR0qUuU6vrYTdP-EHYXQLHru2/view?usp=sharing
+      hash_origem: cdac8db970e1f357
+      origem: ia
+  wWEcVw0QiNjgyw:
+    descricao:
+      texto: 開けたダイヒドラルから壮大なスケール感を見せる、息をのむほど美しいライン。全区間完全フリーでの完登はいまだなされていない手強いルートで、大量の水が流れ込むためクラックは一年の大半にわたって土で汚れている。
+      hash_origem: 3db9634f8f6a4226
+      origem: ia
+  wYbj5AVhygXZ1C:
+    descricao:
+      texto: |-
+        # Pontão Maior
+
+        Cemonta最大の岩塊であることからこの名がついた。強いオーバーハングが多いため、エリア内でも屈指の高難度ルートが揃う。Lúcifer、O Grande Encontro、Profeciaといった代表的なクラシックルートが集まるエリアでもある。アクセスはPontão Menorの説明にあるメイントレイルをたどればよく、トレイルはまずVariante da Lúciferの取り付きに到着する。
+
+        頂上へ抜けるルートからの一般的な下山方法は、裏手右側から始まる下降トレイルを使うこと。これらのトレイルは上部のトポ内マップで確認できる。
+
+        この岩塊には歴史的価値の高い岩絵（Pinturas Rupestres）もあり、Lúciferの右側に位置する。どのエリアで登るかにかかわらずアクセスが容易なので、ぜひ立ち寄る価値がある。
+
+        ![O Grande Encontroを開拓中のEliseu Frechou](imagens/grupo_tres_pontoes_setor_pontao_maior_p3_i3.webp)
+      hash_origem: 3152746ef55cf3b7
+      origem: ia
+  wlZ6ml53pLVTg2:
+    descricao:
+      texto: 未初登（FAなし）。本トポ公開時点で完登記録のないルートです。
+      hash_origem: 46a3598bb0594bdf
+      origem: ia
+  x4iWNduB6f7l6z:
+    descricao:
+      texto: |-
+        Setor Namataの裏手、2つの岩壁に挟まれたホール状の空間にあるエリアです。トポで見やすくするために両エリアを分けて掲載していますが、実際には同じ場所にあります。左側の上部から他のエリアへ通じるトレイルが延びています。
+
+        取り付きもルートも終日日陰です。岩の下には整備用の道具やプリクリップ棒（クリップスティック）が置かれています。
+      hash_origem: 8df176ab3d45d559
+      origem: ia
+  xA0Jj9h4p0CvOW:
+    descricao:
+      texto: セクター到着時の独立した低い岩塊にある最初のルートで、トップロープでも登れます。
+      hash_origem: 0e60f3ef8f648369
+      origem: ia
+  xIlBM9Yd3RYOXx:
+    descricao:
+      texto: エリアで最も長く高度感抜群のルート。ボルト間隔がやや広いため空中へのフォールが大きくなりやすい。岩塊のカンテ全体をたどり、エリア内の他のルートとは異なる多彩なクライミングスタイルを楽しめる。
+      hash_origem: e36cc849704c80fc
+      origem: ia
+  xLtZZxuggg8R0q:
+    descricao:
+      texto: 細かいカチから始まるスポーツルート。レストできるレッジ（テラス）を経てダブルアンカー（2点終了点）まで登る。
+      hash_origem: 5dd215b28494ff1d
+      origem: ia
+  xNzlyAJbg0RIUW:
+    descricao:
+      texto: クラシックルート！非常に個性的なラインで、立派な岩のホーンを縫うようにスラブとオーバーハングのムーブが交互に現れ、高度感のあるフィニッシュが絶妙なスパイスを加えます。このエリアの例に漏れず背の高いクライマーに有利で、特に出だしは小柄な人だと体感で1グレードほど上がります。終日日陰という利点もあります。ボルト5本＋終了点2本。
+      hash_origem: f17c3e39d49d82d9
+      origem: ia
+  xZjj9mvhsM0BYn:
+    descricao:
+      texto: 随所で薄被りになる美しいクラックシステムを辿るラインです。下山は右側へ歩いて降ります。
+      hash_origem: 308330aaaf78fe1b
+      origem: ia
+  xiAzRu2EWQTMeK:
+    descricao:
+      texto: 良好なホールドの垂壁から始まり、易しいスラブを経て、よりテクニカルな垂壁の核心でフィニッシュします。
+      hash_origem: 15ce8c17aa050e27
+      origem: ia
+  yOn34ChLotkzHT:
+    descricao:
+      texto: |-
+        Ave Mariaセクターの裏手に位置し、新ルート開拓のポテンシャルがまだ豊富に残るセクターです。現在はルート5本とバリエーション1本があり、そのほとんどがミックスルートで、完全なボルトルートは1本のみです。
+
+        特徴は大きなポケット（穴）が生み出すダイナミックなホールドで、薄被りのムーブがありながらもグレードはそれほど高くありません。プロテクションの設置場所は必ずしも分かりやすくなく、クラックやポケットを「掘り起こす」ように探す必要があります。比較的新しいセクターのため、ホールドの欠損や浮石には十分注意してください。全ルートとも頂上にビレイ、トップロープ、懸垂下降用のボルトが設置されています。
+
+        ## アプローチ
+
+        Cruz Credoセクターへは、Ave Mariaセクターの先へ延びるトレイルを左へ進みます。この地点からすでにCruz Credoの岩壁が見えます。トレイルが再び上りに転じる手前で小さな沢（通常は枯れ沢）を右へ進むと正面のメインセクターに着き、沢から左へ進むと隠れセクター（Setor Oculto）に到着します。
+
+        ## サブセクターと岩壁
+
+        ### メインセクター
+
+        以下のルートがある正面の大壁です：
+        1. **Quinto dos Infernos** (5º – 20m - ボルト)
+        2. **Deus me Livre** (IV – 15m - ミックス)
+        3. **Cruz Credo** (V – 25m - ミックス)
+
+        ### Setor Oculto do Cruz Credo
+
+        枯れ沢に沿って左側に位置するセクターです：
+        4. **Jesus Humilha o Satanás** (V – 20m - ミックス)
+        5. **Praga Divina** (V – 15m - ミックス)
+        6. **Variante Pedra na Cruz** (III – 8m - トラッド)
+      hash_origem: 888cd0e825690d16
+      origem: ia
+  yd863AEBhQpuv7:
+    descricao:
+      texto: |-
+        # Pedra da Boina
+
+        CEMONTAへ上る道路から谷の反対側を眺めると、今にも転がり落ちそうな独特の姿をした岩塊です。アプローチは上り坂のすぐ手前からで、鉄橋を渡った先にある砂地の小さなサッカーグラウンド付近に駐車し、グラウンドのすぐ脇から始まるトレイルに入ります。
+
+        小川を渡って少し進むとトレイルは左へ寄り、続いて右へ曲がりますが、すぐに再び左へ折れて山腹を斜めにしばらく登ります。上部まで上がり、右手にやや切り立った壁を過ぎると左手に2つの大岩が現れるので、その間を縫う不明瞭なトレイルを下ります。途中、岩をクライムダウンする箇所がいくつかあります。
+      hash_origem: 6947c57d962714d1
+      origem: ia
+  ypTPfm58pAGtjh:
+    descricao:
+      texto: 2本のクラックの間をホールドで繋いで登るバリエーションです。
+      hash_origem: 876edd4115507998
+      origem: ia
+  z8n5DB8ndi5eii:
+    descricao:
+      texto: '大ルーフ脇のワイドクラックからスタートし、キャメロット #5・#6 があると確実にプロテクションを固められる。その後左へ進み、「Rosa
+        de Hiroshima」と交差してから美しいクラックを辿って頂上へ至る。'
+      hash_origem: 4cc515a37f9edf89
+      origem: ia
+    protecoes_moveis:
+      texto: キャメロット
+      hash_origem: 0bbc610c38f96392
+      origem: ia
+  zPlutK7ctZ2JJH:
+    descricao:
+      texto: 良いホールドから始まる短いルートで、終了点はCarro de Combateと共有します。
+      hash_origem: 0105f959672d8c83
+      origem: ia
+  zTsT08fXXcl2I9:
+    descricao:
+      texto: セクターの左から右へ向かって最初のボルトルートです。非常に易しく、初めてのリードクライミングに適しています。
+      hash_origem: 2931a07988f9699a
+      origem: ia
+  zb5KnI6VSxwd8L:
+    descricao:
+      texto: 短くて登りやすいルートです。
+      hash_origem: 218906cf3412dda4
+      origem: ia
+  zbBoMKxGZP1b7N:
+    descricao:
+      texto: とても楽しいルートです。アプローチはCemontaのゲートから道路を下り、2つ目のトレイルに入ります。約50m進んだところでメイントレイルを外れ、右側のやや藪に覆われた水切り溝を辿って岩塊をいくつか越えます。
+      hash_origem: 0a3f69bd8103cfd1
+      origem: ia
+  zfzHhhS6LGjEzg:
+    descricao:
+      texto: 一日中ずっと日陰になっているルートです。
+      hash_origem: 9b6f72366dbf33fc
+      origem: ia
+  zmPEFqN96jQIrC:
+    descricao:
+      texto: 木陰の下からスタートします。序盤はスラブで、終盤の美しいオーバーハングのシークエンスが核心になります。
+      hash_origem: a9cd27b7c827e20e
+      origem: ia

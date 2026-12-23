@@ -1,0 +1,348 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  0XkrqDPEYpl2vw:
+    descricao:
+      texto: Spaced protection, especially between the 1st and 2nd bolt.
+      hash_origem: 446f66ba5021cfe0
+      origem: ia
+  0ea9JvzzJRmTMc:
+    descricao:
+      texto: Belay carefully between the 1st and 2nd bolt (longer runout near the
+        base).
+      hash_origem: e5045835ede73817
+      origem: ia
+  3YGXOKygemgTsz:
+    descricao:
+      texto: '**CLOSED:** Single-bolt anchor; undersized bolts awaiting replacement.'
+      hash_origem: 3584bb71c1f4dc4e
+      origem: ia
+  46pgZmHpsgEsde:
+    descricao:
+      texto: Use the anchor at the end of the route's original line (ignore the old
+        two-bolt anchor lower down to the left).
+      hash_origem: 04ae3e23cbe783d0
+      origem: ia
+  5de82BQO55DmG8:
+    descricao:
+      texto: '**CLOSED:** Narrow-eye bolts (hard to clip two carabiners); replacement
+        needed.'
+      hash_origem: c58929aa7a64546c
+      origem: ia
+  6laLGWjMZtyl5K:
+    descricao:
+      texto: '**CLOSED:** Unfinished route with no top anchor. Contains old spits
+        and flat-tab bolts.'
+      hash_origem: b0f4f81da85b1ef2
+      origem: ia
+  9jDSsMY9R5bPSY:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Credits
+
+        This guidebook was authored by:
+
+        - **Daniel Ferreira Mariano**
+        - **Eustáquio Macedo Melo Júnior**
+
+        **Year:** 2002
+
+        **Available at:** [www.rumos.net.br](http://www.rumos.net.br)
+
+        ![Rumos Navegação em Montanhas Logo](imagens/creditos_p0_i3.webp)
+
+        ![AltaMontanha.com Logo](imagens/creditos_p0_i1.webp)
+
+        ![Loja AltaMontanha.com Logo](imagens/creditos_p0_i2.webp)
+
+        ![FEMEMG Logo - Federação de Montanhismo e Escalada de Minas Gerais](imagens/creditos_p0_i0.webp)
+
+        ## Revitalization & Maintenance (2026+)
+
+        Technical inspections and rebolting/maintenance coordinated and carried out by:
+
+        - **ACEC-MG** (Associação Cultural e Esportiva do Carste de Minas Gerais)
+        - **Rupestre da Lapa Aventuras**
+
+        **Grupo de Trabalho de Escalada da Lapinha (GTEL):** Helon Brazil, André Portugal, Renato Utsch, Warleson Campos, William Cruz, Denise Brazil, Gi Reis, and Manassés.
+
+        For full technical details of the inspections, route-by-route interventions, and fixed hardware donation records, see the [Consolidated Inspection and Maintenance Report for Gruta da Lapinha](https://docs.google.com/document/d/1MDqztuc2f4zKHfUeX_xBjNso7Izohre6s53erApKYZY/edit).
+
+        In compliance with IEF Ordinance nº 72/2023, Parque Estadual do Sumidouro (PESU) operational protocols, and authorization from the first ascentionists.
+
+        > Climb safely, respect the area, and pack out all your trash.
+      hash_origem: 13701fb3d7925f46
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Lapinha Climbing Guidebook
+
+        Lagoa Santa - MG
+
+        ![Overview map of Gruta da Lapinha](imagens/capa_p0_i0.webp)
+
+        **Authors:** Daniel Ferreira Mariano and Eustáquio Macedo Melo Júnior
+
+        **Year:** 2002
+      hash_origem: edcfa1da50b24cde
+      origem: ia
+    resumo:
+      texto: Climbing guidebook for Gruta da Lapinha in Lagoa Santa, MG.
+      hash_origem: 0f7862d3cbb4fd6a
+      origem: ia
+  CDDjlHX6ZPFIfg:
+    descricao:
+      texto: Rappelling off is recommended for cleaning due to rope drag over the
+        arête. Belay carefully due to the risk of swinging/falling onto the arête.
+      hash_origem: 4fc0e510fe441241
+      origem: ia
+  CHeLwtTXSiOQCo:
+    descricao:
+      texto: Runout bolts; belay carefully between the 1st and 2nd bolt.
+      hash_origem: b50f0efd39e1fbf7
+      origem: ia
+  DzpVy5IyHcY19t:
+    descricao:
+      texto: |-
+        Sector with technical and athletic routes. The map is not to scale ("fora de escala").
+        Bloco do Raul Seixas is located near routes 73, 74, and 75.
+      hash_origem: 31081a5551d0c9f6
+      origem: ia
+  Edh9kZy5L2CndU:
+    descricao:
+      texto: 'Diagonal/traversing line: cleaning the route while following is recommended.'
+      hash_origem: 05cafa863b7d2c7c
+      origem: ia
+  GksFepQerd6kj3:
+    descricao:
+      texto: '**CLOSED:** Loose/unstable block in the trad gear placement section.'
+      hash_origem: 37f441981685ac1f
+      origem: ia
+  IOUnxnbFfZEGs4:
+    descricao:
+      texto: '**CLOSED:** Completely stripped route, with only chopped bolt stubs
+        remaining.'
+      hash_origem: 19585c1f7e85c320
+      origem: ia
+  IkF7tbLlAt5Zdz:
+    descricao:
+      texto: 'Mixed route: requires supplementing with trad gear on the middle section.
+        Check for possible bees on the route.'
+      hash_origem: 64a7461babb83bb9
+      origem: ia
+  IqzNu0BRjbdzLz:
+    descricao:
+      texto: 'WARNING: do not use the rock horn near the top-rope anchor as a hold!
+        Risk of rockfall!'
+      hash_origem: 5054ef4a2649a168
+      origem: ia
+  L69C6jL7Bphv5T:
+    descricao:
+      texto: Trad route with no fixed anchor (top rope) installed at the top.
+      hash_origem: c29ea7f920e120d1
+      origem: ia
+  LaIUgNNRmAfhqz:
+    descricao:
+      texto: Top-rope route.
+      hash_origem: 4333cf08be289909
+      origem: ia
+  LtbPet4uTXi7Pg:
+    descricao:
+      texto: '**CLOSED:** Very low first bolt; bolts in the roof/overhang require
+        load/sizing verification and replacement.'
+      hash_origem: 857da51db3b7bb2b
+      origem: ia
+  OXAvr0Rdr0rU5G:
+    descricao:
+      texto: Belay carefully between the 1st and 2nd bolt.
+      hash_origem: 0f516d47bc81b70a
+      origem: ia
+  PBMAKEwduou7iM:
+    descricao:
+      texto: '**CLOSED:** Block with a critical crack/fracture around the 2nd bolt,
+        posing a high risk of detachment.'
+      hash_origem: 664df83dc7c17d9e
+      origem: ia
+  PhAfEvHO25UiXj:
+    descricao:
+      texto: '**CLOSED:** High first hanger; undersized bolts that require full replacement.
+        Single-bolt anchor.'
+      hash_origem: b75902f320f78226
+      origem: ia
+  R4T6GZbgabQodt:
+    descricao:
+      texto: |-
+        Routes located in the Túnel de Pedra area.
+        This sector has a high concentration of sport routes across various grades.
+      hash_origem: ff9f0d9dce62864f
+      origem: ia
+  TAvEhL1wTI6EwM:
+    descricao:
+      texto: Narrow-eye bolts; top anchor is hard to see from the base.
+      hash_origem: 191477c3a9292a62
+      origem: ia
+  UOqpFYTCHoAXZp:
+    descricao:
+      texto: |-
+        Final sector of the guidebook, located near Túnel de Pedra and Teto.
+        Features predominantly sport routes.
+      hash_origem: fad6c82934476e89
+      origem: ia
+  Ugy016aDHDPI6Y:
+    descricao:
+      texto: Top-rope route (no fixed bolts on the line).
+      hash_origem: 83197e182b87143b
+      origem: ia
+  UlccfwkdM6gnf0:
+    descricao:
+      texto: |-
+        Sector with technically and physically demanding routes.
+        Located in one of the most popular climbing areas in Lapinha.
+      hash_origem: 3a052a54f8c23101
+      origem: ia
+  UsSUW7apVi41SD:
+    descricao:
+      texto: Routes located in the Sala de Aula area and heading toward the Savassinha
+        sector.
+      hash_origem: 34517f172e0f2e67
+      origem: ia
+  VkEBvFhsn3wGKo:
+    texto_visivel:
+      texto: '132'
+      hash_origem: dbb1ded63bc70732
+      origem: ia
+  VzHgiUIINvtKec:
+    descricao:
+      texto: |-
+        **CLOSED:** Old flat-tab bolts require replacement with new hardware. Single-bolt anchor needs to be upgraded to a two-bolt anchor.
+
+        Also known by some as *Homem Calcário*.
+      hash_origem: e1b41fd9c7e4116f
+      origem: ia
+  WACdTSW0GaT2WF:
+    descricao:
+      texto: |-
+        Routes located near the "Pasto" and "Mancha amarela" areas.
+        Check the map for exact locations.
+      hash_origem: b2309e9808b97b8c
+      origem: ia
+  WHJ53V0DkIbf7P:
+    descricao:
+      texto: Use the original anchor in line with the route (ignore the extra anchor
+        to the right).
+      hash_origem: a90e54f427c29099
+      origem: ia
+  WNnbACHqlufqB4:
+    descricao:
+      texto: Roof route.
+      hash_origem: 51adafafd0627519
+      origem: ia
+  YJo7r0hFIoOXTZ:
+    descricao:
+      texto: '**CLOSED:** Unfinished route with only 3 intermediate bolts and no anchor
+        at the top.'
+      hash_origem: cc051da580be7c01
+      origem: ia
+  ZX3E7xP5ZmQP0s:
+    descricao:
+      texto: Longer runout between the 3rd and 4th bolt.
+      hash_origem: b483852ed3538387
+      origem: ia
+  ZxeynNWtcoJYj9:
+    descricao:
+      texto: Inner and outer walls of the cave featuring sport and trad routes.
+      hash_origem: a982929435ba8983
+      origem: ia
+  afC111TsB5Shpo:
+    descricao:
+      texto: Runout move at the crux, between the 6th and 7th bolt.
+      hash_origem: e71735b3c18d9616
+      origem: ia
+  cQzxdvJXXi1bmC:
+    descricao:
+      texto: Formerly *Projeto Rodrigo do Paraná* (2002 guidebook).
+      hash_origem: 294191ab76d57e95
+      origem: ia
+  f8fyK7B3Fuo95O:
+    descricao:
+      texto: Belay carefully on the opening moves (up to the 3rd bolt) due to a rock
+        ledge jutting out below.
+      hash_origem: cf009b09e79d2dd9
+      origem: ia
+  fuAERj0RgZMLR5:
+    descricao:
+      texto: |-
+        Mixed route; sling the natural rock bridge with a 120 cm sling between the 3rd bolt and the anchor.
+
+        Watch out on the first three bolts because of a boulder at the base of the route (stick clip recommended).
+      hash_origem: 8955355d0a4f6b8e
+      origem: ia
+  gEn9QjBaACWP6y:
+    descricao:
+      texto: Mixed-protection route.
+      hash_origem: 35bf91c184b3ba16
+      origem: ia
+  iWOg4w8A2SEK6c:
+    conteudo:
+      texto: |-
+        The Lagoa Santa region boasts numerous limestone cliffs ideal for climbing, with Gruta da Lapinha standing out as one of the premier sport and trad climbing destinations in Minas Gerais.
+
+        **WARNING:** Gruta da Lapinha is located within a protected conservation area (Parque Estadual do Sumidouro / Wildlife Refuge). Respect park regulations, do not light fires, pack out all your trash, and protect the flora, fauna, and archaeological and speleological sites.
+      hash_origem: f33e703a582aa0f6
+      origem: ia
+    titulo:
+      texto: About the Crag
+      hash_origem: 61113423d8826255
+      origem: ia
+  k6xxkL2askccdr:
+    descricao:
+      texto: |-
+        Located near the cave entrance.
+        **Warning:** "Do not enter the caves."
+      hash_origem: 528dae385974431e
+      origem: ia
+  kulsF9JNdpDYC3:
+    descricao:
+      texto: Longer runout on the final section between the 4th bolt and the anchor.
+      hash_origem: af3cd877e33dd1df
+      origem: ia
+  n7TZtwIPFNeMNy:
+    descricao:
+      texto: This sector is home to the base of the route "Monte Calvário". Predominantly
+        sport climbing.
+      hash_origem: d86169e722eb9fa3
+      origem: ia
+  ntptButHFotLLK:
+    descricao:
+      texto: A starting hold broke off, making the opening move harder. The current
+        line ends before the roof at a single-bolt anchor.
+      hash_origem: 0a4590e77ed65f3c
+      origem: ia
+  nzc62lIrSNVui8:
+    descricao:
+      texto: '**CLOSED:** Unfinished route with 2 flat-tab bolts and no anchor at
+        the top.'
+      hash_origem: 4774deeaf9617c7f
+      origem: ia
+  p77Iy4sAShvmg2:
+    descricao:
+      texto: Temporarily shares its top anchor with the route Prestobarba.
+      hash_origem: a40eb409ec2f8575
+      origem: ia
+  pcQfnDIAUZk99g:
+    descricao:
+      texto: Sector located near Restaurante Castelinho. Features routes across a
+        range of grades, including several trad routes.
+      hash_origem: b42f9a20b49e4af0
+      origem: ia
+  s6aziD9QKGJOpP:
+    descricao:
+      texto: '**CLOSED:** Old flat-tab bolts in poor condition placed in an overhang.'
+      hash_origem: a7fbb930b817a382
+      origem: ia
+  yMYiuu4C1XwTsU:
+    descricao:
+      texto: '**CLOSED:** Unfinished route with only 1 flat-tab bolt and no top anchor.'
+      hash_origem: 225405ffe084ccf8
+      origem: ia

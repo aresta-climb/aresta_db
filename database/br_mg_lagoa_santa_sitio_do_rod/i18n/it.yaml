@@ -1,0 +1,832 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  2UGL7D8xOXoEC3:
+    descricao:
+      texto: '**Attenzione se ci sono api nei paraggi!**'
+      hash_origem: 30d4ae42619fc33d
+      origem: ia
+  3jAC5cfhd35TRz:
+    descricao:
+      texto: Classica, molto completa, con un passo boulder in uscita e movimenti
+        tecnici e d'equilibrio.
+      hash_origem: e6ea231e9ad28eae
+      origem: ia
+  49EHkJKF4z5uZY:
+    descricao:
+      texto: Molto frequentata, ottima per principianti e bambini.
+      hash_origem: ca96932fe46d218f
+      origem: ia
+  4UVLL2SGgFmJ0A:
+    descricao:
+      texto: Classica!!! Tra i settimi gradi è la più bella...
+      hash_origem: 909f98e1c53ab6a8
+      origem: ia
+  7fT9qRaUP4zohz:
+    descricao:
+      texto: Via chiusa. Api!
+      hash_origem: 2cc63424959fdabd
+      origem: ia
+  7gTRexxZCkE7NV:
+    descricao:
+      texto: Via interessante, ma poco frequentata; attenzione alla sosta scomoda.
+      hash_origem: 7c750e5d7073306f
+      origem: ia
+  7nybNF05xQYbRX:
+    conteudo:
+      texto: |-
+        # Parque Estadual do Sumidouro
+
+        ![Gli arrampicatori Dimitri e Bernado durante il corso base di arrampicata su roccia. Foto: Marcus "Rufino"](imagens/pagina_8_imagem_0.webp)
+
+        Classificato come Unità di Protezione Integrale, il Parco ha come obiettivo principale promuovere la tutela ambientale e culturale, favorendo attività di ricerca, conservazione, educazione ambientale e turismo.
+
+        L'area protetta prende questo nome dal suo lago, che presenta un punto di drenaggio delle acque del bacino tipico dei terreni carsici. Si tratta di un'apertura naturale verso una rete di gallerie attraverso cui un corso d'acqua penetra nel sottosuolo, detta "sumidouro" (inghiottitoio), termine che deriva dalla parola indigena "Anhanhonhacanhuva", ovvero "acqua ferma che scompare nel buco della terra".
+
+        **Alcune delle attività offerte dal Parco:**
+
+        Visita alla Gruta da Lapinha, accompagnati da una guida specializzata, dove turisti grandi e piccoli possono scoprire il fantastico mondo delle grotte e i dintorni, con ingresso al Museu Peter Lund; Circuito Lapinha; Trilha Sumidouro; Arrampicata; Trilha da Travessia.
+
+        Maggiori informazioni: www.pesumidouro.blogspot.com
+        Telefono: (31) 3689 8592
+      hash_origem: a114facc73637389
+      origem: ia
+    titulo:
+      texto: Parque Estadual do Sumidouro
+      hash_origem: e2ebb3c0991e6c13
+      origem: ia
+  8nz9fG1i2lvlHl:
+    descricao:
+      texto: Via corta ma con molti movimenti.
+      hash_origem: 9d4744bbe59cc5a9
+      origem: ia
+  9wSCMa5V5bcx4V:
+    conteudo:
+      texto: |-
+        # Ringraziamenti
+
+        ![Felipe Belisário attento alla sicura mentre Marcela Romanelli scala la via "Sublime Obsessão". Foto: Marcus "Rufino"](imagens/pagina_3_imagem_0.webp)
+
+        * André Portugal
+        * Diana Barbosa
+        * Diego Lara
+        * Felipe Belisário
+        * Frederico Moreira
+        * Frederico Gualberto
+        * Gabriel Fernandes
+        * Gustavo Vianna
+        * Luiz Francisco Fernandes
+        * Marcela Romanelli
+        * Paula Gualberto
+        * Rodrigo Gualberto
+        * Rodrigo "Tinoco"
+        * Tiago "Vá"
+      hash_origem: 58bde3c51248a790
+      origem: ia
+    titulo:
+      texto: Ringraziamenti
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  AAWIwSYiPEJ1wI:
+    descricao:
+      texto: Via corta, ma con molti movimenti.
+      hash_origem: c8e9202a391c3196
+      origem: ia
+  ABd6krn0uFe433:
+    descricao:
+      texto: Via incompiuta. Attenzione alle api!
+      hash_origem: f5325f9600f170d7
+      origem: ia
+  Abt28MEhC51Byp:
+    descricao:
+      texto: Buona opzione.
+      hash_origem: 52a227e2a9524d89
+      origem: ia
+  DDulHh7vXareS0:
+    descricao:
+      texto: Via interessante, con movimenti davvero insoliti.
+      hash_origem: 579be3819d259310
+      origem: ia
+  DpDFCaGAYmeIm5:
+    descricao:
+      texto: Bella fessura che taglia la parte superiore della parete. Protezioni
+        piccole e medie. Termina alla sosta della "Mapa". Ottima opzione!
+      hash_origem: 620c01d780e6d31a
+      origem: ia
+  Dpr13udQb9RUxa:
+    descricao:
+      texto: Dalla quarta protezione entra sulla Dinamicuzão.
+      hash_origem: 185513e0db7fc291
+      origem: ia
+  EEpet2HVBn69jA:
+    descricao:
+      texto: Parte dalla 3ª protezione della "Noiados do Maguina".
+      hash_origem: e4a093a16208a731
+      origem: ia
+  En6hH15FE6DPWX:
+    conteudo:
+      texto: |-
+        # AVVISO:
+
+        L'arrampicata su roccia è uno sport che comporta dei rischi. Praticarla implica l'accettazione della possibilità di incidenti gravi o persino mortali.
+
+        Le informazioni contenute in questa guida hanno lo scopo di assistere, informare e contribuire alla sicurezza dello sport; tali informazioni sono destinate ad arrampicatori che possiedono già una buona conoscenza delle tecniche di arrampicata su roccia e padronanza nell'uso dell'attrezzatura di sicurezza.
+
+        Ricordiamo che gli incidenti accadono tanto agli arrampicatori inesperti quanto a quelli esperti: per questo è fondamentale che tutti seguano le regole di sicurezza del **Sítio do ROD**.
+
+        Se non sai ancora scalare o se scali ma non padroneggi bene le tecniche verticali e l'uso dei materiali, è fondamentale l'accompagnamento di un istruttore di arrampicata qualificato.
+
+        Esistono corsi base, avanzati, di autosoccorso, di aggiornamento sulle tecniche verticali e di primo soccorso.
+
+        La tua sicurezza è una tua responsabilità: rispetta i tuoi limiti e sii prudente.
+
+        ![blogdeescalada.com](imagens/aviso_p0.webp)
+      hash_origem: 67abceccec3b2e2e
+      origem: ia
+    titulo:
+      texto: Avviso
+      hash_origem: 3e1da47705789333
+      origem: ia
+  FCv3yDH8sLbk7K:
+    descricao:
+      texto: Via cortina di bella arrampicata, con possibilità di fare la partenza
+        boulder.
+      hash_origem: e6568b76d9e47a0a
+      origem: ia
+  FjMCRvAXU0U6oZ:
+    descricao:
+      texto: Buona opzione, **attenzione** alla cengia.
+      hash_origem: ebe7bbf1874d4396
+      origem: ia
+  G2a7URYoDebtVu:
+    descricao:
+      texto: Dalla quarta protezione entra sulla El paseo.
+      hash_origem: 73ece35715008545
+      origem: ia
+  GrHAA4JNn9WUhF:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guida di Arrampicata SÍTIO do ROD
+        ## Minas Gerais / Brasile
+
+        ![Copertina](imagens/capa_p0.webp)
+
+        Arrampicatore: Rodrigo Tinoco
+        Foto: Diego Lara
+        Marcus Rufino
+      hash_origem: c72dab3b7e80dee7
+      origem: ia
+    resumo:
+      texto: Il Sítio do Rod è un'importante falesia scuola situata a Lagoa Santa,
+        MG. Con circa 70 vie, offre opzioni per principianti ed esperti, con accesso
+        facile e veloce.
+      hash_origem: 128935552744be2b
+      origem: ia
+  H3QghtOqkjRIfh:
+    descricao:
+      texto: Dalla quarta protezione entra sulla Catapulta.
+      hash_origem: b3152e806a18e0bf
+      origem: ia
+  HllGw2msTGMj1N:
+    descricao:
+      texto: Classica, strapiombante con buone prese.
+      hash_origem: 7e8a133b4acc0222
+      origem: ia
+  I5yOBuXwMObxQL:
+    descricao:
+      texto: Via corta.
+      hash_origem: cc0e3f5968b6dd7d
+      origem: ia
+  IEAibl84wLzVJB:
+    descricao:
+      texto: Buona opzione.
+      hash_origem: efcde4e26e5db0c4
+      origem: ia
+  IFcwEEy1ZZuKS3:
+    descricao:
+      texto: Molto frequentata, cortina, strapiombante con buone prese.
+      hash_origem: 873dcb5d8adfa73d
+      origem: ia
+  JQThCUNwxqH4AX:
+    descricao:
+      texto: |-
+        Il Setor G1 offre ottime vie e boulder. Tuttavia è necessario mantenere il silenzio e prestare molta attenzione alla presenza di api.
+
+        **Boulder:**
+        Boulder classici tra V0 e V4.
+      hash_origem: e570a54469d9a3a2
+      origem: ia
+  Jrk4GhgmwbHxph:
+    descricao:
+      texto: Molto frequentata. Ottima per principianti!
+      hash_origem: 2231665a96308717
+      origem: ia
+  KHljwh9Bno85vs:
+    descricao:
+      texto: Buona opzione per principianti.
+      hash_origem: 23328025c7ac36f7
+      origem: ia
+  KLsuh8RZ3FUONx:
+    descricao:
+      texto: Fessura diagonale, protezioni medie, calata su albero.
+      hash_origem: 517963b4096513d6
+      origem: ia
+  KihNxnY9ICSBIi:
+    descricao:
+      texto: Rimane un po' nascosta ma è un'ottima opzione.
+      hash_origem: e4d3537deaa00080
+      origem: ia
+  KlKw3sXIXE8qll:
+    descricao:
+      texto: Classica, con bei movimenti.
+      hash_origem: 2ff32e0cb26a2abb
+      origem: ia
+  LVNkAWuN1OlOp0:
+    conteudo:
+      texto: |-
+        # L'Arrampicata
+
+        ![Il Sítio do Rod è perfetto per avvicinare i bambini all'arrampicata e alle esperienze nella natura. Foto: Portugal Braga](imagens/pagina_5_imagem_0.webp)
+
+        Questo è uno sport affascinante, bello da vedere e incredibilmente appagante da praticare.
+
+        Per molti è una filosofia di vita, uno stile, una devozione verso questa disciplina che unisce forza e concentrazione, tecnica e resistenza, padronanza di manovre specifiche e uso dell'attrezzatura, oltre a offrire un contatto intimo con la natura.
+
+        Suddivisa in stili e modalità, l'arrampicata è personale: superamento dei propri limiti, unito alla ricerca dell'essenza di questo sport e del piacere che sa donare.
+
+        Che possiamo trovare questo flusso e sentire questa essenza...
+
+        Buone scalate...
+
+        Marcus Vinicius
+      hash_origem: 445158b9b468d814
+      origem: ia
+    titulo:
+      texto: L'Arrampicata
+      hash_origem: 97c5e77a5e57a353
+      origem: ia
+  Ls5enbN1v5jD5v:
+    conteudo:
+      texto: |-
+        # Attività locali:
+
+        * **Bar da Neri:**
+        Serve bevande, stuzzichini e pranzi. È aperto da oltre 20 anni e si trova a 200 metri dall'ingresso del Sítio; è il ritrovo più classico per gli arrampicatori, dove la Signora Neri accoglie sempre con grande calore! Aperto da martedì a domenica dalle 11:00 alle 22:00.
+
+        * **Casa da Jacque:**
+        Offre pranzi, prodotti artigianali, noleggio cavalli, UBER. Aperto dal lunedì al venerdì per pranzo e cena; nei weekend su prenotazione.
+        Indirizzo: Rua São Vicente de Paula 181
+
+        * **Mercado Caminho da Roça:** Alimentari e prodotti per l'igiene - R. Guillermina Pereira de Freitas 830.
+        Mar-Dom dalle 7:00 alle 18:00
+
+        * **Restaurante Gruta da Lapinha:** Piatti à la carte - R. do Rosario 831 Mar-Dom 11:00 - 16:00.
+
+        * **Tocaias Bar: Piatti pronti del giorno e bevande** - R. do Engenho 35
+        Gio-Mar dalle 10:00 alle 20:00
+
+        * **Tele Marmitex da Adriana:** Tel. 31. 99525.8869
+        Sabato e Domenica
+
+        * **Distribuidora Hudson:** Spiedini alla brace, porzioni e bevande - R Gulhermina Pereira de Freitas 866
+        Mar-Dom dalle 10:00 alle 22:00 Tel 31.3689.8078
+
+        * **Vila Real:** Panificio, Farmacia, Macelleria e Ortofrutta
+        Av São Sebastião 1650 Lun-Sab dalle 7:00 alle 19:30
+
+        ![L'arrampicatrice **Luciana dos Anjos** sulla via **"Cactos Talidomida"**, un'ottima opzione per bambini e principianti. Foto: **Jean Carlos**](imagens/pagina_10_imagem_0.webp)
+      hash_origem: 7edd355a45421fb7
+      origem: ia
+    titulo:
+      texto: Attività Locali
+      hash_origem: 71dffe6347fe1d39
+      origem: ia
+  N6hvfKwGBDHbG3:
+    descricao:
+      texto: Via d'equilibrio.
+      hash_origem: d45ed32fad46b608
+      origem: ia
+  Nl7xKy2GD1O6p6:
+    descricao:
+      texto: Termina alla sosta della SOS Mandacaru. Protezioni piccole e medie. Ottima
+        opzione per principianti nell'arrampicata trad.
+      hash_origem: a3bebd8999b14647
+      origem: ia
+  O6CLvjL2vx3MiH:
+    descricao:
+      texto: Molto frequentata, con ottimi movimenti, ideale per principianti.
+      hash_origem: d5b88bbc24495d77
+      origem: ia
+  OCTKiJdy4PEOYW:
+    descricao:
+      texto: 'Friend medi e tricam #5. Passo chiave dopo la cengia. 1 spit in cima.'
+      hash_origem: 6634a4691293031e
+      origem: ia
+  OfEMsjmlqyCUcS:
+    descricao:
+      texto: Attenzione sulla cengia.
+      hash_origem: fd723d054cb67590
+      origem: ia
+  OqcTCdARZIIrVo:
+    descricao:
+      texto: Ottima per principianti, prosegue leggermente a destra della Cactos;
+        protezioni piccole e medie, sosta doppia alla fine del canalino.
+      hash_origem: 97d4f32d8a1368a7
+      origem: ia
+  QfxHLbP8enlmjP:
+    descricao:
+      texto: Via molto boulderosa, corta e intensa.
+      hash_origem: 13b0625266b111c0
+      origem: ia
+  RPrekvCkw957V7:
+    descricao:
+      texto: Via chiusa. Api!
+      hash_origem: 2cc63424959fdabd
+      origem: ia
+  Stl18z42g4jTzV:
+    descricao:
+      texto: Corta, ma interessante. **Attenzione se ci sono api nei paraggi!**
+      hash_origem: 45235857b3c5633a
+      origem: ia
+  TASmZRqlj39ndT:
+    descricao:
+      texto: Attenzione alle api.
+      hash_origem: a5147da3bbcb9356
+      origem: ia
+  TaZQFKayl8mAeP:
+    descricao:
+      texto: Buona opzione, rimane un po' nascosta; partenza a destra della Gaibous.
+      hash_origem: 8630524e99a63a86
+      origem: ia
+  TlRQFwUmzTUKk4:
+    descricao:
+      texto: Corta e intensa!
+      hash_origem: 1c229ea012132b7a
+      origem: ia
+  TwXskHCUe8KvMm:
+    descricao:
+      texto: Via davvero incredibile, con un gran lancio e un passo boulder sul tetto
+        finale.
+      hash_origem: 5e88738c320f1133
+      origem: ia
+  UNirvrxDGNXKaF:
+    descricao:
+      texto: Classica, con ottimi movimenti.
+      hash_origem: 8401c8517a6c1dea
+      origem: ia
+  UQIevlK7ZL0xkM:
+    conteudo:
+      texto: |-
+        # Numeri utili:
+
+        **Numero di emergenza: 190**
+
+        **Polícia Militar de Pedro Leopoldo** - Rua Goianazes, nº 246 - Pedro Leopoldo MG - Telefono: (31) 3661-2601
+
+        **Centro Integrado de Operações da Polícia Militar Belo Horizonte** - Rua da Bahia, nº 2115 - Funcionários - Belo Horizonte MG - Telefono: (31) 3071-2554
+
+        **Corpo de Bombeiros Militar de Minas Gerais** - Avenida Amazonas, nº 3155 - Barroca - Belo Horizonte MG Telefono: (31) 3379-3641
+
+        **1º Batalhão de Operações em Desastres do Corpo de Bombeiros Comunitários** – Ribeirão das Neves MG
+        Rua Maria Das Neves Figueiredo Carlos, nº 53, Sevilha A, 1ª SEÇÃO - Telefono: (31) 3161-5040
+
+        **Ospedali 24h**
+
+        **Pronto Atendimento e Hospital Municipal de Pedro Leopoldo** - Rua Progresso, nº 985 - Centro - Pedro Leopoldo MG - Telefono: (31) 3660-2122
+
+        **Hospital João XXIII** - Avenida Prof. Alfredo Balena, nº 400 - Santa Efigênia - Belo Horizonte MG
+        Telefono: (31) 3239-9200
+
+        **Hospital Belo Horizonte** - Avenida Pres. Antônio Carlos, nº 1694 - Cachoeirinha - Belo Horizonte MG
+        Telefono: (31) 3449-7000
+
+        **Hospital Mater Dei** - Rua Mato Grosso, nº 1100 - Santo Agostinho - Belo Horizonte MG - Telefono: (31) 3292-6000
+
+        ![**Refúgio do Salto**](imagens/pagina_11_imagem_0.webp)
+        ALLOGGIO DI MONTAGNA
+        Contatto: 31 - 995141433 | Marcus "Rufino"
+        marcusbemmaisvertical@yahoo.com.br
+        refugiodosalto.com.br
+      hash_origem: 10d6280bca4c109a
+      origem: ia
+    titulo:
+      texto: Numeri Utili
+      hash_origem: 22c446036778aee2
+      origem: ia
+  Ul4jHQNWsBbTOS:
+    descricao:
+      texto: 1ª e 3ª protezione su fettucce attorno a clessidre, con un passo chiave
+        davvero bello.
+      hash_origem: 86e876bcbe5fe2a7
+      origem: ia
+  V7jBsQsEgKctEy:
+    descricao:
+      texto: Variante molto bella; per smontarla bisogna disarrampicare fino a una
+        sosta sottostante oppure far salire il secondo a pulire.
+      hash_origem: 722702af05799429
+      origem: ia
+  VHpfhs8NHBGw1v:
+    descricao:
+      texto: Classica, molto tecnica e d'equilibrio, splendida via.
+      hash_origem: 1634679917d014b0
+      origem: ia
+  VPpf4y493PsUF3:
+    descricao:
+      texto: Ottima per principianti.
+      hash_origem: 4717471d3cba2dbb
+      origem: ia
+  X9fM5E9OoSKQgA:
+    conteudo:
+      texto: |-
+        Copyright© 2017 Marcus Vinicius de Souza
+
+        **Disegno delle mappe:**
+        Frederico Moreira
+        Lívia Lages
+        Thiago Rodrigues
+        Marcus Vinicius
+
+        **Design:**
+        Natalia De Marco
+
+        **Testi:**
+        Marcus Vinicius
+        Paula Souza
+
+        **Revisione:**
+        Marcus Vinicius
+
+        ![L'arrampicatore francese **Louis Gerald** mentre scala la classica **"Atretas do climb"**. Foto **Portugal Braga**](imagens/pagina_2_imagem_0.webp)
+      hash_origem: 1af7a09d9d7bcbdb
+      origem: ia
+    titulo:
+      texto: Crediti
+      hash_origem: 49076adae25cec04
+      origem: ia
+  Y0NrTIFiRzfWyv:
+    conteudo:
+      texto: '![Quarta di copertina](imagens/contra_capa_p0.webp)'
+      hash_origem: 3330031b7073da46
+      origem: ia
+    titulo:
+      texto: Quarta di Copertina
+      hash_origem: eabc6ad031e3e93e
+      origem: ia
+  Y7ogpbrEfN5SDZ:
+    descricao:
+      texto: Buona opzione!
+      hash_origem: 817e5ddcb7f0b533
+      origem: ia
+  ZfLVIc0yOQIlox:
+    descricao:
+      texto: Bella via, partenza boulderosa seguita da un passo chiave piuttosto lungo.
+      hash_origem: 06dbd3c13523ea21
+      origem: ia
+  a9sOswMwnTVNXu:
+    descricao:
+      texto: Via cortina che combina forza e tecnica di incastro.
+      hash_origem: b77a93440ba3e121
+      origem: ia
+  aWoDk4WJmMfOGQ:
+    descricao:
+      texto: Via molto divertente, scivolosa...
+      hash_origem: 91f0f5ebcc8858d8
+      origem: ia
+  aaO9oUr9Rro5Zh:
+    descricao:
+      texto: Buona opzione.
+      hash_origem: efcde4e26e5db0c4
+      origem: ia
+  anxdB46ZVIXlQM:
+    descricao:
+      texto: Può essere salita sia a destra sia a sinistra delle protezioni.
+      hash_origem: c3ab40220fd07dd3
+      origem: ia
+  cUBWjKVDKP0SWw:
+    descricao:
+      texto: Molto frequentata, con ottimi movimenti, ideale per principianti.
+      hash_origem: d5b88bbc24495d77
+      origem: ia
+  dJbYISnaFEJIfM:
+    conteudo:
+      texto: |-
+        # Come arrivare:
+
+        R. Nossa Sra. do Rosário, 333 - Lapinha, Lagoa Santa - MG.
+
+        **Distanze:**
+        * Belo Horizonte (centro) - 50 km
+        * Rio de Janeiro - 494 km
+        * São Paulo - 630 km
+        * Brasília - 710 km
+
+        **In autobus:**
+        Partendo dalla Rodoviária di Belo Horizonte: prendere l'autobus 5782 fino alla Rodoviária di Lagoa Santa, quindi le linee 3003/3004 e scendere alla fermata più vicina alla Igreja Nossa Sra. do Rosário, a 100 m dal Sítio do Rod.
+
+        **Partendo dall'aeroporto:**
+        Prendere in direzione Lagoa Santa e proseguire verso Lapinha; il Sítio si trova a 1 km dalla Gruta da Lapinha.
+
+        ![Mappa Come Arrivare](imagens/pagina_12_imagem_0.webp)
+      hash_origem: 317c6c74504731f2
+      origem: ia
+    titulo:
+      texto: Come Arrivare
+      hash_origem: 77773621025edb69
+      origem: ia
+  eHmTU7FgrKO1h2:
+    descricao:
+      texto: |-
+        Il Setor G3 è il settore più grande del Sítio do Rod, con vie che vanno dal 3° al 10° grado.
+
+        **Boulder e traversi:**
+        * Boulder e traversi sulle colonne di questo settore.
+        * Boulder Tetinho: dal V3 al V8.
+      hash_origem: c6ad051f37d306d2
+      origem: ia
+  f96bqEmXGp4ICK:
+    descricao:
+      texto: 'Ottima via. Protezioni piccole e medie, Camalot #4, sosta doppia P.'
+      hash_origem: bebccbafbe12ae5c
+      origem: ia
+  gpZmZWq400vUe2:
+    descricao:
+      texto: Bella via, con passaggi d'equilibrio e molti movimenti.
+      hash_origem: 2eaae4c320354929
+      origem: ia
+  hIsCTCc8nlGpG6:
+    descricao:
+      texto: Molto frequentata.
+      hash_origem: 0fe87a46ea549538
+      origem: ia
+  hlYDTl2RiGslzC:
+    descricao:
+      texto: Via cortina, quasi un boulder.
+      hash_origem: 9982bd7facb83a9c
+      origem: ia
+  iOeGFNkYEKjVST:
+    conteudo:
+      texto: |-
+        # Sítio do Rod:
+
+        Il Sítio do Rod si trova nella regione considerata una delle culle dell'arrampicata sportiva nel Minas Gerais. Fin dall'apertura delle sue prime vie, nella seconda metà degli anni '90, si distingue come un'importante falesia scuola della zona.
+        Da allora il Sítio do Rod è stato e continua ad essere teatro di innumerevoli storie degli arrampicatori che passano di qui per godersi questo piccolo gioiello dell'arrampicata sportiva mineira.
+
+        Si trova a soli 50 km dal centro di Belo Horizonte e a 16 km dall'Aeroporto Internazionale di Confins.
+        Conta oggi circa 70 vie tra arrampicata sportiva e trad, con difficoltà dal 4° al 10° grado, grande qualità e varietà di stili; alcune vie restano asciutte anche nei giorni più piovosi.
+        L'accesso ai settori di arrampicata è molto agevole: circa cinque minuti di cammino dal parcheggio alla base della parete, il che lo rende perfetto anche per i bambini per avere i primi contatti con l'arrampicata e vivere esperienze nella natura.
+
+        La vicinanza ad altre aree di arrampicata come la Lapa do Seu Antão, le Grutas da Lapinha e do Baú e la Serra do Cipó forma il più grande circuito di arrampicata su calcare del Brasile, attirando arrampicatori da tutto il paese e dal mondo intero.
+
+        ![**DOVE DORMIRE**](imagens/pagina_7_imagem_0.webp)
+        Container Hostel & Camping
+        TEL 31. 99312-3748
+        Rua Nossa Senhora do Rosário, 333 - Lapinha - Lagoa Santa - MG
+
+        * Spogliatoi maschili e femminili
+        * Cucina in comune con frigorifero
+        * Barbecue
+        * Fornello a gas
+        * Punto ristoro
+        * Birre artigianali
+        * Cucina economica a legna
+        * Bagni
+      hash_origem: d74ebe4c66fdd4c2
+      origem: ia
+    titulo:
+      texto: Il Sítio do Rod e Alloggio
+      hash_origem: 415ba1b54db6ec03
+      origem: ia
+  igt0m7ZsV6rRh3:
+    descricao:
+      texto: Protezioni medie. Sosta sulla Despertar da curriola.
+      hash_origem: 3c7b0e3733fbdc7d
+      origem: ia
+  ioDz0EILNSXgu1:
+    descricao:
+      texto: Condivide la prima piastrina con la Sedativa.
+      hash_origem: 6bc319893f56e0b6
+      origem: ia
+  jcTf8bMTQSzdRI:
+    descricao:
+      texto: Su una linea magnifica che taglia la parte più strapiombante della parete,
+        è la più bella e anche la più difficile del Sítio.
+      hash_origem: fbd352d07e097c7a
+      origem: ia
+  kCmvzGsc9vclWr:
+    descricao:
+      texto: Una delle più dure.
+      hash_origem: 9ab8d36d92629dc3
+      origem: ia
+  kQYoMdRcHTt86X:
+    descricao:
+      texto: Buona opzione.
+      hash_origem: 52a227e2a9524d89
+      origem: ia
+  kQiXMWkmVpgdrB:
+    descricao:
+      texto: Fino al moschettone.
+      hash_origem: 20d7067e8bf11abd
+      origem: ia
+  lRkli5XRyIMCGk:
+    descricao:
+      texto: Boulderosa!
+      hash_origem: 44c7fd4c183b1ea1
+      origem: ia
+  lge5uD507M5WRB:
+    descricao:
+      texto: |-
+        **Traversi:**
+        * C: Buone opzioni di traversi, molto divertenti.
+        * D: Buone opzioni di traversi, molto divertenti.
+      hash_origem: cc177801bddf1f10
+      origem: ia
+  m28nBrsBUK99aP:
+    descricao:
+      texto: 'Via molto bella con buoni movimenti. Nota: allargando il piede sulla
+        parete laterale il grado scende a 6sup.'
+      hash_origem: 22a1db09a58096e3
+      origem: ia
+  mEOGgFtzxODOuN:
+    descricao:
+      texto: Via didattica (da corso).
+      hash_origem: 6dbf2c9e03937a05
+      origem: ia
+  mXLdsMtoJaNGgM:
+    descricao:
+      texto: Buona opzione.
+      hash_origem: efcde4e26e5db0c4
+      origem: ia
+  mvch2fD1K5KCmf:
+    descricao:
+      texto: 'Splendida via, uscita dalla Catapulta: va a destra e poi su.'
+      hash_origem: 87c8d7e4ba854bb3
+      origem: ia
+  nP301ZzemueFY4:
+    descricao:
+      texto: Passo chiave su una presa che fa male!
+      hash_origem: c887233dfe4e1d12
+      origem: ia
+  oPR3AQpEM2qAtk:
+    descricao:
+      texto: Via corta ma molto mossa, con un passo boulder in uscita.
+      hash_origem: 6f3abe6d3fad5d99
+      origem: ia
+  pKMhsAzTkKgith:
+    descricao:
+      texto: Ottima via, movimenti molto belli. **Attenzione se ci sono api nei paraggi!**
+      hash_origem: c6bd914c452eca74
+      origem: ia
+  pb0AZAzfCwQL0S:
+    descricao:
+      texto: Camino su tetto. Via davvero insolita; è necessario che il secondo di
+        cordata salga recuperando i rinvii.
+      hash_origem: 56e7a76f8891f867
+      origem: ia
+  phZGZQ88jJIPU3:
+    descricao:
+      texto: Protezioni medie e cordini/fettucce. Buona opzione per il fine giornata.
+        Sosta su albero in cima. Meglio che il secondo salga in moulinette (top-rope)
+        a pulire.
+      hash_origem: afc904983de853a2
+      origem: ia
+  qhv0kKI6eiFiFs:
+    descricao:
+      texto: Via corta con bei movimenti.
+      hash_origem: b155644bec5006b4
+      origem: ia
+  rJMPyYaNb5xKlc:
+    descricao:
+      texto: Buona opzione per principianti.
+      hash_origem: 23328025c7ac36f7
+      origem: ia
+  riZGNVTlHJpLyg:
+    descricao:
+      texto: Passo boulder in uscita.
+      hash_origem: 43414af7bb613c61
+      origem: ia
+  s6VUrdB017oKsO:
+    descricao:
+      texto: Bella via, consigliabile usare lo stick-clip sui primi 2 spit. **Attenzione
+        se ci sono api nei paraggi!**
+      hash_origem: 30c4aee61384517c
+      origem: ia
+  sVthQOrPafxnRM:
+    descricao:
+      texto: Classica, molto frequentata.
+      hash_origem: 9f0fdd03cad59020
+      origem: ia
+  sYAcnxiMbBA7RT:
+    descricao:
+      texto: Molto frequentata, con ottimi movimenti.
+      hash_origem: cb37e5c6233e8867
+      origem: ia
+  tIkjbHplijPzVA:
+    conteudo:
+      texto: |-
+        # Come usare questa guida:
+
+        * Questa guida nasce con lo scopo di facilitare, informare e far conoscere le vie di arrampicata del Sítio do Rod.
+        * Al suo interno le vie sono suddivise in circuiti per colore, dove ogni colore corrisponde a un grado di difficoltà.
+        * Fornisce inoltre indicazioni rapide sullo stile di protezione della via, sportiva o trad (protezioni veloci).
+
+        **Legenda:**
+        * 4° e 5° grado: Giallo
+        * 6° grado: Verde
+        * 7° grado: Blu
+        * 8° grado: Viola
+        * 9° grado: Rosso
+        * 10° grado: Nero
+        * V: Variante
+        * B: Boulder
+        * T: Traversi
+        * o: Vie sportive (ancoraggi fissi)
+        * +: Vie trad (protezioni veloci)
+
+        ![Come usare la guida](imagens/como_usar_guia_p0.webp)
+      hash_origem: 5ab40ea7a60aa38a
+      origem: ia
+    titulo:
+      texto: Come usare questa guida
+      hash_origem: 83b2c546a61566fe
+      origem: ia
+  tUnoeSk1oPFe02:
+    descricao:
+      texto: 'Offre due opzioni di salita: fino alla terza protezione in camino (5sup),
+        oppure sulla parete (7c). In questo caso risulta esposta; attenzione a un
+        blocco instabile vicino all''uscita.'
+      hash_origem: d7ae385cc3e124d0
+      origem: ia
+  vGhIO5NFcVnq8G:
+    descricao:
+      texto: Via chiusa. Api!
+      hash_origem: 2cc63424959fdabd
+      origem: ia
+  wXaHsI7pxZ2nsF:
+    descricao:
+      texto: Ottima scelta, via corta leggermente strapiombante con buone prese.
+      hash_origem: 021365d24b1b7858
+      origem: ia
+  wuIOHvNQg40cXT:
+    descricao:
+      texto: Piuttosto esposta.
+      hash_origem: e918aee71a0aa00c
+      origem: ia
+  wz3fi67AzYyAXK:
+    descricao:
+      texto: Classica, molto frequentata. Prolungamento di Felipe Belisario.
+      hash_origem: 5d7a55c14e20e375
+      origem: ia
+  x7kOUotY0RpBOE:
+    conteudo:
+      texto: |-
+        # Regole e Condotta
+
+        ![Marcus "Rufino" mentre scala la via "Fósseis do velho mundo", un'ottima opzione per chi ama le vie con protezioni veloci. Foto: Elton Soares](imagens/pagina_6_imagem_0.webp)
+
+        ### Regole di Sicurezza del Sítio Do Rod:
+
+        * Massima attenzione alla propria sicurezza e a quella del compagno
+        * È importante controllare la propria attrezzatura e quella del compagno prima di iniziare a scalare
+        * Indossate il casco
+        * Molta attenzione ad api, serpenti e ragni
+
+        Praticate l'arrampicata solo se padroneggiate già l'uso dell'attrezzatura o se accompagnati da un istruttore qualificato.
+
+        ### Codice di condotta del visitatore:
+
+        * Rispettate gli animali e l'ambiente circostante
+        * È vietato raccogliere piante e pietre
+        * Riportate indietro i vostri rifiuti
+        * È vietato l'uso di apparecchi sonori
+        * Utilizzate i bagni del campeggio
+        * È necessaria l'autorizzazione per entrare nelle grotte
+      hash_origem: d0b4fba4e289cfa2
+      origem: ia
+    titulo:
+      texto: Regole e Codice di Condotta
+      hash_origem: ca0d03a6a6ef2b35
+      origem: ia
+  xrYOAKjIwocFrx:
+    conteudo:
+      texto: |-
+        # APA Carste Lagoa Santa:
+
+        Il **Sítio do Rod** si trova a Lapinha, nel comune di Lagoa Santa (MG), una delle regioni brasiliane più importanti per i paesaggi carsici carbonatici e per la storia delle scienze naturali del Brasile.
+
+        In questa zona è stata rinvenuta una grande quantità di fossili di animali estinti della megafauna, come bradipi giganti e tigri dai denti a sciabola, nonché resti fossili umani dal profilo morfologico definito come Uomo di Lagoa Santa; questa fauna estinta visse nella regione tra 13,5 e 9,5 mila anni fa.
+
+        Gran parte di queste scoperte si deve al lavoro del naturalista danese Peter Wilhelm Lund e di altri studiosi che passarono di qui, oltre a coloro che studiano ancora oggi la regione.
+
+        ![Setor G1, offre ottime vie e boulder. Tuttavia è necessario mantenere il silenzio e prestare molta attenzione alla presenza di api. Foto: Jean Carlos](imagens/pagina_9_imagem_0.webp)
+      hash_origem: bbe428dd5616ca04
+      origem: ia
+    titulo:
+      texto: APA Carste Lagoa Santa
+      hash_origem: 1d8271d766b17d41
+      origem: ia
+  zDk3xEIjB9snXQ:
+    descricao:
+      texto: Splendida via in fessura. Serie completa di friend. Ottima opzione!
+      hash_origem: 7615226f1b7f05c6
+      origem: ia

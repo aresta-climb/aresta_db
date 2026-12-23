@@ -1,0 +1,408 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  0gK6PSdaPl9qXf:
+    descricao:
+      texto: Vrij makkelijk aan het begin, met een crux halverwege afgezekerd met
+        P-haken en daarna een cadeautje met mooie passages in een frontale spleet,
+        zeldzaam voor MG. Eindigt bij een lijmhaak. Kleine en middelgrote mobiele
+        zekeringen.
+      hash_origem: 08718199dddc6ce1
+      origem: ia
+  1X1ArvZT9eYcN6:
+    descricao:
+      texto: Zeer veeleisende route die de hoofdwand doorkruist op het meest overhangende
+        gedeelte. Begint op 'aresta que me resta' en eindigt op 'aresta eletrizante'.
+      hash_origem: f94d6531a1aaef88
+      origem: ia
+  4zI1KNdxPnidzX:
+    descricao:
+      texto: Interessante route met mooie bewegingen in een watergeul. Behoorlijk
+        technisch; wordt erg nat in de zomer, waardoor klimmen in de vochtigste maanden
+        onmogelijk is.
+      hash_origem: d146efe688647f20
+      origem: ia
+  6TD5wk3k9E6jBq:
+    descricao:
+      texto: Misschien wel de moeilijkste route van de wand. De crux is nog niet volledig
+        uitgepuzzeld. Heeft een spectaculair dak in het laatste deel van de route.
+        Erg mooi!
+      hash_origem: d3f56fb510cd1300
+      origem: ia
+  8GR3tfLMtGuw9c:
+    descricao:
+      texto: Onafgemaakte route.
+      hash_origem: 62e2f5920177c68b
+      origem: ia
+  9lWJ2n973Ae0r8:
+    descricao:
+      texto: Diagonale spleet die de twee vorige routes met elkaar verbindt. Middelgrote
+        mobiele zekeringen.
+      hash_origem: 68a4cf39bd64ae09
+      origem: ia
+  A3wPxvpokubpdS:
+    descricao:
+      texto: 'Eerste route van de wand. Volgt een natuurlijke lijn van spleten en
+        schoorstenen tot aan de basis van de boog. Middelgrote en grote mobiele zekeringen,
+        inclusief cams #3.5 en #4 of vergelijkbaar.'
+      hash_origem: 65faf5b44d0a0719
+      origem: ia
+  C1DmpuOYh9LLqC:
+    descricao:
+      texto: De sector Aresta is beroemd om de indrukwekkende "Aresta Eletrizante",
+        een 200 meter lange route die een mijlpaal vormt in het klimmen van Minas
+        Gerais.
+      hash_origem: c54538140c74a6af
+      origem: ia
+  Cj5gN710Q8itAd:
+    descricao:
+      texto: 'Route langs een horizontale boog. Middelgrote en grote mobiele zekeringen.
+        Cam #4 en #5 of vergelijkbaar.'
+      hash_origem: 01d4cd6907394ff7
+      origem: ia
+  F06OlJTlpuFPhU:
+    descricao:
+      texto: Onafgemaakte route die de hoofdwand doorkruist via een prachtige boog.
+        Zeer esthetische lijn die een van de mooiste beklimmingen van het gebied belooft
+        te worden.
+      hash_origem: 3ff3158a51fbdf9a
+      origem: ia
+  H6VsxaHsJN9tbq:
+    conteudo:
+      texto: Deze lijst toont de belangrijkste routes van het klimgebied Cambotas,
+        verspreid over verschillende sectoren en klimstijlen.
+      hash_origem: 5c927d71b8fbaf04
+      origem: ia
+    titulo:
+      texto: Belangrijkste Routes I
+      hash_origem: b0070b09e70cba74
+      origem: ia
+  HMw5kLT5pYwqkm:
+    descricao:
+      texto: Spectaculaire route. Een van de meest klassieke en mooiste beklimmingen
+        van de staat. Veeleisend aan het begin en geëxponeerd aan het einde. Volgt
+        de hoofdgraat van de wand met een adembenemend uitzicht. Vereist goed routelezen,
+        vooral vlak bij de top. Een topo is onmisbaar voor een herhaling. Boorhaken
+        met spits in de eerste touwlengte; in de overige lengtes 1/2-inch P-haken.
+        Grote eccentric (hex), een set cams en nuts voor de eerste touwlengte.
+      hash_origem: 3d99c6de107eddc7
+      origem: ia
+  HVeZ40s3BhupP1:
+    descricao:
+      texto: |-
+        De sector Torres heeft liggende platen met lange routes.
+
+        **Veiligheidstips:**
+        Neem 2 touwen van 70 m mee om te abseilen. Met slechts één touw kun je afdalen via de route Homens Verdes.
+      hash_origem: ccc6151989e0b2b6
+      origem: ia
+  HuJKJ3PukIFfsN:
+    descricao:
+      texto: Prachtige route langs spleten en grepen. Crux afgezekerd met lijmhaken.
+        Begint boven de kleine grot die als schuilplaats wordt gebruikt. Kleine en
+        middelgrote mobiele zekeringen.
+      hash_origem: f4f802e62eeb6205
+      origem: ia
+  IgnhOcrKCV3Y1z:
+    descricao:
+      texto: De sector Jardim da Fantasia bestaat uit de 180 meter lange route die
+        een indrukwekkende lijn over de wand volgt.
+      hash_origem: 0a3fb8be85278173
+      origem: ia
+  J5U3TnrZTphxt5:
+    descricao:
+      texto: Liggende plaat.
+      hash_origem: eda89783786ce457
+      origem: ia
+  JYMtnrbfS1HJEI:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Contact
+
+        **Canela de Ema Adventure Park**
+
+        ![Logo](imagens/contato_p0.webp)
+
+        - **Telefoon (Park):** (31) 99662-2006
+        - **WhatsApp:** (31) 99642-2006
+        - **Website:** [www.canelaema.com.br](http://www.canelaema.com.br)
+        - **E-mail:** comercial@canelaema.com.br
+        - **GPS:** 19º53'5290'' 43º32'1188''
+        - **Adres:** Estrada Povoado de Água Limpa / Rodovia MGC 262 (voormalige BR262), KM 2,5, Caeté - MG, CEP 34800-000
+      hash_origem: 30accae473fd7c8d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # CAMBOTAS
+
+        ## Serra de Ita-marãen of Serra do Garimpo
+        ### Canela de Ema Adventure Park
+
+        ![Omslag](imagens/capa_p0.webp)
+
+        **Croquiteca editie 07/2019**
+
+        **GPS:** 19º53'5290'' 43º32'1188''
+
+        **Foto's en Topo's:** Aloysio Carvalho en Gustavo Vianna, tenzij anders vermeld
+      hash_origem: 4b7b399dad83dd9d
+      origem: ia
+    resumo:
+      texto: Het klimgebied van Cambotas, gelegen in Barão de Cocais, MG, is een van
+        de meest traditionele en uitdagende van de staat, met hoogwaardige routes
+        op kwartsiet.
+      hash_origem: ee855ebfef17be7e
+      origem: ia
+  JfC7vWkEEp97jj:
+    descricao:
+      texto: Liggende plaat.
+      hash_origem: eda89783786ce457
+      origem: ia
+  JiJOjfrASe6fX5:
+    descricao:
+      texto: Prachtige route langs de rechtergraat van de Polegar. Laatste touwlengte
+        op mobiele zekeringen. Diverse maten, vooral middelgroot.
+      hash_origem: 22fd7385ad487d9f
+      origem: ia
+  KrqmBjegLoPqB1:
+    descricao:
+      texto: Technische en veeleisende route.
+      hash_origem: 025de6343adade2e
+      origem: ia
+    equipamento_recomendado:
+      texto: 'Diverse setjes waaronder lange setjes, 1 set Camalots van #0.3 t/m #4,
+        dubbele (niet verplicht) #0.5, #0.75, #1 en #2. Neem 2 touwen van 60 m mee.'
+      hash_origem: 94d425ba043e170c
+      origem: ia
+  Ky8DyINGvg3ULq:
+    descricao:
+      texto: Verticale route op kleine crimps. Goede keuze, maar wordt nat in de zomer.
+      hash_origem: 9123a194aa0ff049
+      origem: ia
+  KznNmsIOjLbh9p:
+    descricao:
+      texto: Project in de grote schoorsteen tussen de Polegar en de hoofdwand.
+      hash_origem: 62e9b91c5b0defcf
+      origem: ia
+  LPvWMOig17W7x6:
+    descricao:
+      texto: De sector Arco herbergt enkele van de langste en meest esthetische routes
+        van Cambotas, met lijnen die de klimmer uitdagen over indrukwekkende daken
+        en spleten.
+      hash_origem: 14a14d2183552bab
+      origem: ia
+  OlJj4kaU8sz8T2:
+    descricao:
+      texto: Interessant project. Heeft twee touwlengtes op mobiele zekeringen. Ook
+        de standplaatsen worden gebouwd met mobiele zekeringen. Volgt een systeem
+        van schoorstenen van verschillende breedtes.
+      hash_origem: e93d6da0df2b5520
+      origem: ia
+  P1jVHZ8UKRngnR:
+    descricao:
+      texto: Zeer interessante gemengde route. Heeft mooie spleten in zeer solide
+        rots. Kleine en middelgrote mobiele zekeringen. Sleutelpassage afgezekerd
+        met boorhaken.
+      hash_origem: 841b04766f799952
+      origem: ia
+  PM4SkeC8D2GimQ:
+    conteudo:
+      texto: Deze kaart toont de ligging van de belangrijkste routes ten opzichte
+        van de wanden en sectoren van de Serra da Cambota.
+      hash_origem: c1400ef4c20bcb82
+      origem: ia
+    titulo:
+      texto: Belangrijkste Routes II
+      hash_origem: f39c5d2aeaf2337e
+      origem: ia
+  QJvvterDa5npXb:
+    descricao:
+      texto: Moeilijke, technische route. Afgeronde grepen op een schaduwrijke plek
+        maken deze route extra delicaat. Geweldige keuze. Wordt erg nat in de zomer.
+      hash_origem: ee905bb0666b8d4f
+      origem: ia
+  RlBzSJCt7pVYnW:
+    descricao:
+      texto: Mooie route op goede grepen, behoorlijk overhangend. Heeft een interessante
+        sprong (dyno) aan het begin die vooraf afgezekerd kan worden vanuit de schoorsteen.
+        Afgezekerd met boorhaken.
+      hash_origem: 32abb3e30665f1c7
+      origem: ia
+  UjnnJllA2mZes5:
+    descricao:
+      texto: Combineert techniek en uithoudingsvermogen in mooie passages. Heeft twee
+        daken. De eerste haak na het tweede dak moet vervangen worden.
+      hash_origem: 3493302042fb57cb
+      origem: ia
+  YXlZhWNnM2a6Re:
+    descricao:
+      texto: Goede keuze voor een lange route aan het eind van de middag. Laat voor
+        de vierde touwlengte een vast touw hangen op standplaats P3. Gebruik lange
+        slings, vooral op de 3e en 4e touwlengte. De 4e touwlengte vereist veel aandacht.
+        Abseilen van P3 naar P1 met een 60 m touw. Met een 50 m touw moet je tussen
+        P3 en P2 een vast touw gebruiken of de abseil opsplitsen tot P1.
+      hash_origem: c707ac97dd3e094c
+      origem: ia
+  aBKOZtK8dH4QH0:
+    descricao:
+      texto: Technische route met passages technisch klimmen (artif).
+      hash_origem: 90c95262a94af509
+      origem: ia
+    equipamento_recomendado:
+      texto: '1 touw van 60 m, 10 setjes, materiaal voor 2 standplaatsen. Optioneel:
+        1 Talon skyhook, 1 paar klimladders (etriers).'
+      hash_origem: 5c887209f22ba00e
+      origem: ia
+  bPc9Jq02q2dbB5:
+    descricao:
+      texto: Meest toegankelijke afgezekerde (sport)route van het hele klimgebied.
+        Veel beklommen.
+      hash_origem: 03f34cede10bdd59
+      origem: ia
+  bzQuO68edMdtbU:
+    descricao:
+      texto: Perfecte diedre die links van het einde van 'macadame' begint. Kleine
+        en middelgrote cams (friends). Grote nuts.
+      hash_origem: 9ad9ae3d7f1cd6cb
+      origem: ia
+  cFZlT9nm111JlV:
+    descricao:
+      texto: Relais aan het einde van 'davi e golias'. De route begint rechts van
+        de waterpoel.
+      hash_origem: 7b8664c32a9a9e68
+      origem: ia
+  esM3GBTAv771rt:
+    descricao:
+      texto: Begint aan het einde van 'princesa léia'. Vereist goed routelezen en
+        beheersing van trad-techniek. Derde touwlengte is geëxponeerd. Middelgrote
+        en grote mobiele zekeringen.
+      hash_origem: f62a09063a72d53b
+      origem: ia
+  fLZ4sPn8jHcZ0A:
+    descricao:
+      texto: De sector Totem is een vrijstaande rotsformatie met technische en esthetische
+        routes.
+      hash_origem: 35c539fba49c907c
+      origem: ia
+  fYstxxQqp95Vg3:
+    descricao:
+      texto: Lange route van 5 touwlengtes, afwisselend vrijklimmen en mobiele zekeringen.
+      hash_origem: 8931b5721b55b7ed
+      origem: ia
+    equipamento_recomendado:
+      texto: 'Set Camalots tot #3/#4, 15 setjes, 1 touw van 60 m. Abseil 20 m, volg
+        daarna de geul helemaal tot het einde.'
+      hash_origem: a67faf3eed9093ab
+      origem: ia
+  gCQIZNzt5Tk1Ij:
+    descricao:
+      texto: De sector Polegar biedt routes die de graten en schoorstenen van deze
+        karakteristieke rotsformatie verkennen.
+      hash_origem: 89c5821156668acc
+      origem: ia
+  gWC4QzVF0P6SKn:
+    descricao:
+      texto: Begint aan het einde van 'Positive vibration'. Bereikt de vrijstaande
+        top rechts van de hoofdwand. Alleen haken op de standplaatsen.
+      hash_origem: 148610c11aa3aca9
+      origem: ia
+  hYU6hu6eD8yvW9:
+    descricao:
+      texto: 'Goede route met een spleet aan het einde die afgezekerd kan worden met
+        een cam #2 of vergelijkbaar. Let op voor bijen links naast de route.'
+      hash_origem: cf60e6651e8db27a
+      origem: ia
+  jAN1yqFbIBrHTW:
+    descricao:
+      texto: Veeleisende, boulderachtige route. Wordt nat in de zomer.
+      hash_origem: fdf19354f762c6ee
+      origem: ia
+  khsDbV0fo6W8uC:
+    descricao:
+      texto: Prachtige route die de boog doorsnijdt over een groot dak, afgezekerd
+        met boorhaken.
+      hash_origem: 10b06980d1100a69
+      origem: ia
+  ody56ZQLj76T1Z:
+    descricao:
+      texto: Technische route met een klein dak halverwege. Een van de meest beklommen
+        routes van de wand.
+      hash_origem: e1be9c239d95b4eb
+      origem: ia
+  qls0K2nLyxHfAe:
+    descricao:
+      texto: Interessante spleetroute. De crux is afgezekerd met P-haken. Diverse
+        middelgrote en grote mobiele zekeringen.
+      hash_origem: a3542b786b7d3c93
+      origem: ia
+  rdh2X3PbMuCkgA:
+    descricao:
+      texto: Mooie, zeer esthetische route. Deelt de eerste haak met 'canino quebrado'.
+        Loopt diagonaal naar links. Relais bij de zekering in het dak.
+      hash_origem: 460921ef204a4155
+      origem: ia
+  sG1a7RlV0nBFSb:
+    descricao:
+      texto: Gevaarlijke route met veel brokkelige rotsranden. Gebruik lange slings.
+        Wordt nat in het regenseizoen. Maakt gebruik van het relais van 'imagem e
+        ação'.
+      hash_origem: 7cd066daf46d5e06
+      origem: ia
+  sOZcRwsyTaRf81:
+    descricao:
+      texto: Technisch en krachtig. Misschien wel de populairste route van de wand.
+        Erg esthetisch!
+      hash_origem: 7d62c5880d9cf887
+      origem: ia
+  sg50P5yDvi08k5:
+    descricao:
+      texto: Mooie route met een dak halverwege. Het bovenste deel, na het dak, wordt
+        in bepaalde periodes van het jaar nat.
+      hash_origem: cde39198f92122fc
+      origem: ia
+  tfYUMKf8rtc3RA:
+    descricao:
+      texto: Krachtige uithoudingsroute. Kan in twee touwlengtes worden geklommen.
+        Beide standplaatsen zijn voorzien van stalen karabiners voor de afdaling.
+        Gebruik lange setjes.
+      hash_origem: 94f0646b44542b63
+      origem: ia
+  tl2CPmdD1uTutl:
+    descricao:
+      texto: Volgt het belangrijkste spleetsysteem van de wand. Vereist goed routelezen.
+      hash_origem: 58769d236427a64c
+      origem: ia
+    equipamento_recomendado:
+      texto: Volledig rack mobiele zekeringen.
+      hash_origem: b5c56dd18c1fe4bf
+      origem: ia
+  uIMV9d7vBeIkZO:
+    descricao:
+      texto: Prachtige route. Zeer esthetisch klimmen langs een overhangende graat.
+        Levert mooie foto's op. Omloopanker voorzien van stalen karabiners voor het
+        afbouwen van de route.
+      hash_origem: 539b860713579cfa
+      origem: ia
+  uOMGrsCrjUknHM:
+    descricao:
+      texto: Liggende plaat.
+      hash_origem: eda89783786ce457
+      origem: ia
+  wo6wwzFaS8yJkf:
+    descricao:
+      texto: De sector Caverninha heeft enkele van de meest uitdagende en interessante
+        routes van het gebied, waaronder de route "O doce e o amargo".
+      hash_origem: bdc70e3b9bf305e6
+      origem: ia
+  ymyhFTYSg2LHF3:
+    descricao:
+      texto: Goede, behoorlijk technische route op microgrepen.
+      hash_origem: f0b145011dade122
+      origem: ia
+  zPWCMfQPRNCLun:
+    descricao:
+      texto: De sector bestaat uit de gelijknamige route, een uitdagende lijn die
+        technisch vrijklimmen combineert met passages technisch klimmen (artif).
+      hash_origem: a763e1e5bac7a364
+      origem: ia

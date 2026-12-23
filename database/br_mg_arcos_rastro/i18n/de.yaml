@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  0wRwwt2zncNQw9:
+    descricao:
+      texto: Dieser Sektor liegt bis 13 Uhr im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  1TCXLdk6niZmLH:
+    descricao:
+      texto: Dieser Sektor liegt bis 12 Uhr im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  7WZuOZ1mTtHPAN:
+    descricao:
+      texto: Dieser Sektor bietet Routen vom 6º bis 7c (brasilianische Skala) und
+        liegt ganztägig im Schatten (variiert je nach Jahreszeit).
+      hash_origem: d7c66cfdc313e5b5
+      origem: ia
+  I8731IVGqI3fpV:
+    descricao:
+      texto: Dieser Sektor liegt ganztägig im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  IuQcqJF8uQ0xNz:
+    descricao:
+      texto: Dieser Sektor liegt ganztägig im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  N5QCgyleMFU1Mb:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partnerschaften und Kontakt
+
+        Partner der Aktualisierung 2023 der Topos der Felsmassive, Sektoren und Sportkletterrouten in Arcos, Pains und Umgebung - MG.
+
+        ![Partner](imagens/parcerias_e_contato_p0.webp)
+
+        ## Partner
+        - **Abrigo Base**
+        - **Magnésio 22**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ## Kontakt und Unterstützung
+        Um dieses Projekt und die nächste Aktualisierung zu unterstützen:
+
+        - **Kontakt/Informationen**: [@abrigobase](https://www.instagram.com/abrigobase)
+        - **Aktualisierungen/Vorschläge**: abrigobase@gmail.com
+        - **Beitrag/Partnerschaft (PIX)**: 37 99918-3634
+      hash_origem: 318da96531bbb08e
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        ![Titelbild](imagens/capa_p0.webp)
+
+        # Felsmassiv RASTRO
+        ## Arcos - MG - Brasilien
+        ## TOPO - JUNI - 2023
+
+        Entwickelt von: alexsandro
+      hash_origem: ef0f02895a90c124
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Hinweise und Regeln
+
+        Dieses Topo dient ausschließlich als Orientierungshilfe vor Ort und ist keine Anleitung für die Ausübung des Klettersports. Für die hier enthaltenen Informationen übernehmen wir keine Haftung; sie stellen lediglich eine persönliche Einschätzung dar.
+
+        ## ACHTUNG
+        Die Namen der Routen, die jeweiligen Erstbegeher und die vorgeschlagenen Schwierigkeitsgrade sind das Ergebnis mündlicher Recherchen unter den Kletterern vor Ort, da es zuvor keine schriftlichen Aufzeichnungen zu diesem Thema gab (abgesehen von früheren Führern). Diese Arbeit kann daher Fehler enthalten, die bitte nicht als mangelnden Respekt verstanden werden sollten. Ziel ist es, das Klettern im zentralen Westen von Minas Gerais so genau wie möglich zu dokumentieren und bekannt zu machen.
+
+        ## ANMERKUNG
+        Da bei einigen Routen die Erstbegeher unbekannt sind, wurde zur Kennzeichnung Spitzname + (*) verwendet. Sollten Ihnen Fehler in den Angaben dieses Topos auffallen, senden Sie mir bitte eine Korrektur. Ich nehme diese gerne auf, da alle Kletterinnen und Kletterer von der Weiterentwicklung dieses Werks profitieren.
+
+        Vielen Dank an alle Erstbegeherinnen und Erstbegeher – **DANKBARKEIT** gebührt euch jederzeit!!!
+
+        Grafik/Organisation/Produktion: **alexsandro martins** / 7. Version / Aktualisierung 2023 / Überprüfung und vorgeschlagene Routenbewertungen: **Grupo de Trabalho**
+
+        ## VERHALTE DICH RÜCKSICHTSVOLL!
+        - **BENUTZE NUR DIE HAUPTWEGE**;
+        - **Die Höhlen sind keine Toiletten!** Verrichte deine Notdurft zu Hause; falls es sich nicht vermeiden lässt, gehe weit weg von den Felsen und bedecke alles mit Laub oder Erde;
+        - **Nimm deinen gesamten Müll wieder mit** – ebenso den Müll unachtsamer Besucher (einschließlich Toilettenpapier, Plastikflaschen, Zigarettenstummel, Bonbonpapier...);
+        - Heimische Tiere und Pflanzen müssen an ihrem Platz bleiben. Denke daran, dass du dich in ihrem natürlichen Lebensraum befindest, der respektiert werden muss;
+        - Haustiere (z. B. Hunde) sollten nicht mitgebracht werden – so schützt du sie vor Wildtierkrankheiten und umgekehrt;
+        - Lagerfeuer können Brände auslösen und schädigen das Gebiet;
+        - Parke ordentlich und nur an den vorgesehenen Stellen, um den Verkehr anderer Fahrzeuge nicht zu behindern;
+        - Verwende geeignete Sicherheitsausrüstung und überprüfe ihren Zustand;
+        - Vorsicht vor losem Gestein, besonders in neueren Sektoren und Routen;
+        - Kontaktiere vor dem Einrichten einer neuen Kletterroute unbedingt die GT.
+      hash_origem: 4fb9a4bcab91dac1
+      origem: ia
+    resumo:
+      texto: Topo des Afloramento Rastro in Arcos, Minas Gerais.
+      hash_origem: 20d48b7063b3f382
+      origem: ia
+  Pi6c115axze0qS:
+    descricao:
+      texto: |-
+        Dieser Sektor bildet den ersten Kontakt mit dem Felsmassiv. Er liegt bis 12 Uhr im Schatten (variiert je nach Jahreszeit).
+
+        **Hinweise**:
+        - HINWEIS I: Bienenstock in der Nähe der Routen 07 und 08.
+      hash_origem: 303975c3ee8e2dfa
+      origem: ia
+  QpFeVnc7tU5y5O:
+    descricao:
+      texto: Dieser Sektor liegt ganztägig im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  RVnHesmJXyO5RN:
+    descricao:
+      texto: Dieser Sektor liegt ganztägig im Schatten (variiert je nach Jahreszeit).
+        Der Zugang erfolgt durch einen „Zugangstunnel“.
+      hash_origem: 8c45e561bfa71358
+      origem: ia
+  TWAauQTbQwW9BY:
+    descricao:
+      texto: Dieser Sektor liegt bis 12 Uhr im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  TcHknU1jv3PTI1:
+    descricao:
+      texto: Gemischt abgesicherte Route / mit mobilen Sicherungsmitteln.
+      hash_origem: 6eff5f527400f5b1
+      origem: ia
+  Xxlz6Srh7a9jQT:
+    descricao:
+      texto: Dieser Sektor liegt ganztägig im Schatten (variiert je nach Jahreszeit).
+        Der Zugang erfolgt über eine „Zugangsleiter“, die vom 2º Andar heraufkommt.
+      hash_origem: 5a12991541292562
+      origem: ia
+  Y0QxY20SyM5soE:
+    descricao:
+      texto: Dieser Sektor liegt bis 13 Uhr im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  dSynigSRiYv0uW:
+    descricao:
+      texto: |-
+        Dieser Sektor liegt bis 13 Uhr im Schatten (variiert je nach Jahreszeit).
+
+        **Hinweise**:
+        - HINWEIS !: Nest stachelloser Arapuã-Bienen rechts neben der Route 17.
+      hash_origem: 53cc0cf7fe3a59de
+      origem: ia
+  dzia3Nrh75O9WH:
+    descricao:
+      texto: Dieser Sektor liegt bis 13 Uhr im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  iP9J82iDvZhZKf:
+    descricao:
+      texto: Dieser Sektor liegt bis 13 Uhr im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  qy0X6QJOgb40Ys:
+    descricao:
+      texto: |-
+        Dieser Sektor liegt ab 13 Uhr im Schatten (variiert je nach Jahreszeit). Der Zugang erfolgt über das „Portal“, den „Tunnel“ oder die „Zugangsleiter“, die zum Jardim Suspenso führt.
+
+        **Hinweise**:
+        - HINWEIS I: Bienenstock zwischen den Routen 05 und 06.
+      hash_origem: 278c31e0c86d6b88
+      origem: ia
+  rTPz6f4oHTpzLr:
+    descricao:
+      texto: Dieser Sektor liegt ab 13 Uhr im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 7255e7c3c2012fae
+      origem: ia
+  tIBoBe0mUxwR0G:
+    descricao:
+      texto: Route mit mobilen Sicherungsmitteln.
+      hash_origem: 320bcbd487ba5f8a
+      origem: ia
+  xFIkaiWPCCAZxk:
+    descricao:
+      texto: Dieser Sektor liegt ganztägig im Schatten (variiert je nach Jahreszeit).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  y9AeoLrflmHZm0:
+    descricao:
+      texto: Gemischt abgesicherte Route (Bohrhaken und Klemmkeile/Friends).
+      hash_origem: 9e4456091127bc0a
+      origem: ia

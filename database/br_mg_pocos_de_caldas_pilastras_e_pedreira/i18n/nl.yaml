@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  5pN7yJIZtS7qQY:
+    descricao:
+      texto: |-
+        ![Toegangskaart voor A Pedreira](imagens/setor_a_pedreira_p0_i1.webp)
+
+        In de buurt van deze sectoren ligt ook een steengroeve (pedreira) met enkele klimroutes.
+
+        Routebeschrijving:
+        Volg de weg richting As Pilastras, maar sla na het waterreservoir niet rechtsaf — rijd rechtdoor, passeer twee verkeersdrempels en kijk bij de derde drempel naar links; daar zie je de steengroeve liggen.
+
+        Let op: neem de waarderingen in deze topo niet als absolute waarheid; het zijn slechts richtlijnen die kunnen variëren afhankelijk van de techniek en lengte van de klimmer.
+      hash_origem: e890f7555b07752b
+      origem: ia
+  FbReUotUDqxCUZ:
+    descricao:
+      texto: |-
+        Ontspannen klimmen met gemakkelijke routes, ideaal voor beginners en voor wie leert voorklimmen.
+        Route nummer 1 begint rechts op de wand als je het Vale binnenkomt, of links als je vanaf Pilastras komt zoals op de foto, en is te herkennen aan twee “P’s” bij het eerste zekeringspunt.
+      hash_origem: 4c022e47f4842fec
+      origem: ia
+  OrRYW6sD2zPU8s:
+    conteudo:
+      texto: |-
+        # Route:
+
+        ## Coördinaten Pilastras
+        -21.796521, -46.591156
+
+        ## Coördinaten Parkeerplaats
+        Av. Buenos Aires, 452 - Jardim Novo Mundo
+        Poços de Caldas - MG, 37701-367 - -21.793883, -46.589829
+
+        ## Kaart vanaf het Parque Municipal de Poços de Caldas
+
+        ![Toegangskaart](imagens/como_chegar_p0_i1.webp)
+
+        Ga omhoog via de straat links van het park Country Club (Rua Francisco Jesualdi); aan het einde daarvan zie je de watertoren van de wijk, zoals op de onderstaande foto:
+
+        ![Watertoren](imagens/como_chegar_p1_i1.webp)
+
+        Sla direct na het waterreservoir rechtsaf (Av. Buenos Aires) en parkeer vlak bij huisnummer 452, bijna aan het einde van de straat:
+
+        ![Parkeerplaats en begin van het pad](imagens/como_chegar_p1_i2.webp)
+
+        Het pad bestaat volledig uit grind en is gemakkelijk begaanbaar. Sla na het eerste dalende stuk linksaf en loop rechtdoor; sla bij de volgende splitsing opnieuw linksaf en je bereikt meteen de eerste sector, het Vale.
+      hash_origem: 275e9c987ff4df23
+      origem: ia
+    titulo:
+      texto: Route
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  RbH1VteSIhG0jE:
+    descricao:
+      texto: Standplaats op mobiele zekeringen of traverseren naar het naastgelegen
+        relais.
+      hash_origem: 670f450fc870b8c1
+      origem: ia
+  sfY0p9M4Sj3LDb:
+    descricao:
+      texto: Gemengde route.
+      hash_origem: 9e4456091127bc0a
+      origem: ia
+  wm4fz1NgPkbZEM:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Topo Pilastras + Pedreira – Poços de Caldas - MG
+
+        ![Topo Pilastras + Pedreira](imagens/capa_p0_i1.webp)
+
+        ## Belangrijk:
+
+        * Je bent zelf verantwoordelijk voor je handelen;
+        * Wees je ervan bewust dat klimmen een risicosport is;
+        * Deze gids is niet bedoeld om klimtechnieken of veiligheidsregels aan te leren, maar uitsluitend om ervaren klimmers te helpen de lijnen in de sectoren te vinden;
+        * Draag een helm: los gesteente kan van bovenaf vallen en grepen kunnen afbreken;
+        * Pas op voor giftige dieren;
+        * Neem je eigen AFVAL weer mee;
+        * Draag bij aan het behoud van de natuur;
+        * Pas op voor bijen: vermijd lawaai en klim niet op de heetste uren in de volle zon; ze zitten aan alle zijden van de tweede pilaar;
+        * Omdat dit een groeiend stedelijk gebied is, verzoeken we je geen geluidsoverlast te veroorzaken en vriendelijk te zijn voor de buurt;
+        * Dit is een zeer kwetsbaar gebied: draag er zorg voor zodat ook toekomstige generaties kunnen genieten van deze prachtige plek die een stukje geschiedenis van Poços de Caldas vertelt.
+      hash_origem: 57b85435db6ed795
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Topo Pilastras + Pedreira – Poços de Caldas - MG
+
+        ![Topo Pilastras + Pedreira](imagens/capa_p0_i1.webp)
+
+        ## Belangrijk:
+
+        * Je bent zelf verantwoordelijk voor je handelen;
+        * Wees je ervan bewust dat klimmen een risicosport is;
+        * Deze gids is niet bedoeld om klimtechnieken of veiligheidsregels aan te leren, maar uitsluitend om ervaren klimmers te helpen de lijnen in de sectoren te vinden;
+        * Draag een helm: los gesteente kan van bovenaf vallen en grepen kunnen afbreken;
+        * Pas op voor giftige dieren;
+        * Neem je eigen AFVAL weer mee;
+        * Draag bij aan het behoud van de natuur;
+        * Pas op voor bijen: vermijd lawaai en klim niet op de heetste uren in de volle zon; ze zitten aan alle zijden van de tweede pilaar;
+        * Omdat dit een groeiend stedelijk gebied is, verzoeken we je geen geluidsoverlast te veroorzaken en vriendelijk te zijn voor de buurt;
+        * Dit is een zeer kwetsbaar gebied: draag er zorg voor zodat ook toekomstige generaties kunnen genieten van deze prachtige plek die een stukje geschiedenis van Poços de Caldas vertelt.
+      hash_origem: 57b85435db6ed795
+      origem: ia
+    resumo:
+      texto: Topo van Pilastras en Pedreira in Poços de Caldas, MG.
+      hash_origem: 9882461efedf1bfc
+      origem: ia
+  zcuFQgu37KFBnD:
+    descricao:
+      texto: |-
+        Klassiek klimgebied met routes op rotspijlers.
+        Let op: bijen op alle wanden van de Segunda Pilastra.
+        De Terceira Pilastra heeft onvoltooide projecten vanwege de bijen.
+      hash_origem: 54906025a4cdbdb2
+      origem: ia

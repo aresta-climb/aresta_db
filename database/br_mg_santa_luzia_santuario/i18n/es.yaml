@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  Pr6xqr71EQEfG4:
+    conteudo:
+      texto: |-
+        # Cómo llegar
+
+        ## Coordenadas
+        - **Bar do Sr. João:** [R. Santo Antônio - Ribeirão da Mata, Santa Luzia - MG](https://www.google.com.br/maps/place/Bar+do+Sr.+Jo%C3%A3o/@-19.7032219,-43.8773559,15z/data=!4m15!1m8!3m7!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!2sBar+do+Sr.+Jo%C3%A3o!8m2!3d-19.7032219!4d-43.8773559!10e5!16s%2Fg%2F11jkp0_0jc!3m5!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!8m2!3d-19.7032219!4d-43.8773559!16s%2Fg%2F11jkp0_0jc?entry=ttu)
+        - **Santuário:** [19°42'25.0"S, 43°52'17.3"W](https://www.google.com.br/maps/place/C%C3%A2nion+Ribeir%C3%A3o+da+Mata/@-19.7047782,-43.8847028,15.09z/data=!4m14!1m7!3m6!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!2sBar+do+Sr.+Jo%C3%A3o!8m2!3d-19.7032219!4d-43.8773559!16s%2Fg%2F11jkp0_0jc!3m5!1s0xa6874a22e9ebd5:0x9b1dc0f7515349e0!8m2!3d-19.7069444!4d-43.871488!16s%2Fg%2F11hzhqzrz1?entry=ttu)
+
+        ## Distancias
+        - Belo Horizonte (centro) - 33 km
+        - Confins - 24 km
+
+        ## Descripción del acceso
+        Estaciona el coche cerca del **Bar do Sr. João** y haz el resto de la aproximación a pie. Baja por la calle principal hasta encontrar la vía del tren y toma un sendero corto de 900 m. El Santuário se encuentra a la derecha de la vía férrea.
+
+        ![Mapa de acceso](imagens/como_chegar_p0_i1.webp)
+
+        ![Sendero junto a la vía del tren](imagens/como_chegar_p0_i2.webp)
+
+        ![Señalización en el cruce ferroviario](imagens/como_chegar_p0_i0.webp)
+      hash_origem: 06bd4551b7ec7a17
+      origem: ia
+    titulo:
+      texto: Cómo llegar
+      hash_origem: 77773621025edb69
+      origem: ia
+  VKsk4hj1SNsgSN:
+    descricao:
+      texto: |-
+        ## Conexiones y Variantes
+
+        Este sector cuenta con diversas conexiones entre vías que permiten combinar distintos tramos (P1, P2, P3...) de líneas adyacentes.
+
+        | N.º | De (Vía / Tramo) | A (Vía / Tramo) | Grado |
+        |---|---|---|---|
+        | 7.1 | ÓPANGARÉ P1 | SANTA KLAUSS P2 | PROYECTO |
+        | 7.2 | ÓPANGARÉ P1 | SANTA KLAUSS P3 | PROYECTO |
+        | 11.1 | SANTO GRAU P2 | TIRANOS DE PLANTÃO P3 | PROYECTO |
+        | 11.2 | SANTO GRAU P2 | TIRANOS DE PLANTÃO P4 | PROYECTO |
+        | 11.3 | SANTO GRAU P2 | TIRANOS DE PLANTÃO P5 | PROYECTO |
+        | 13.1 | SÓ OS LOUCOS SABEM P2 | AVE MARIA P3 | PROYECTO |
+        | 13.2 | SÓ OS LOUCOS SABEM P2 | CHÁ NA CARTOLINA P3 | 9c |
+        | 13.3 | SÓ OS LOUCOS SABEM P2 | SANTA LINEA P2 | PROYECTO |
+        | 13.4 | SÓ OS LOUCOS SABEM P2 | SANTA LINEA P3 | PROYECTO |
+        | 14.1 | CHÁ NA CARTOLINA P2 | AVE MARIA P3 | 9c |
+        | 14.2 | CHÁ NA CARTOLINA P2 | SANTA LINEA P2 | 10b |
+        | 14.3 | CHÁ NA CARTOLINA P2 | SANTA LINEA P3 | PROYECTO |
+        | 15.1 | AVE MARIA P2 | CHÁ NA CARTOLINA P3 | 9b |
+      hash_origem: 2ae464f2224a280c
+      origem: ia
+  lbNNTCh7zQ5FFx:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Comercio Local
+
+        ## Bar do Sr. João
+
+        **Dirección:** Rua Santo Antônio - Ribeirão da Mata, Santa Luzia - MG
+
+        **Recomendaciones:**
+        - Pasteles brasileños recién fritos
+        - Jugos y açaí
+        - Refrescos y cerveza
+        - Almuerzo (requiere reserva previa)
+
+        ![Fachada del Bar do Sr. João](imagens/comercio_local_p0_i2.webp)
+
+        ![Pastel recién frito](imagens/comercio_local_p0_i1.webp)
+
+        ![Sr. João en el mostrador](imagens/comercio_local_p0_i0.webp)
+      hash_origem: 8c23e13838efb769
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guía de Escalada Santuário
+
+        Edición Diciembre/2024 - Versión 2
+
+        Producción:
+        - Felipe Alvares
+        - Júlia Lima
+        - Lucas Rocha
+
+        ![Portada de la Guía de Escalada Santuário](imagens/capa_p0.webp)
+      hash_origem: f0339502c37a2253
+      origem: ia
+  mAERK0HWcVMaFE:
+    conteudo:
+      texto: |-
+        # Cómo Usar Esta Guía
+
+        Esta guía tiene como objetivo informar, facilitar el acceso y difundir las vías de escalada del Santuário.
+
+        Todas las vías cuentan con placas de identificación en su base. Las vías están divididas en tramos (P1, P2, P3, P4, P5), cada uno con un grado acumulativo respecto al tramo anterior.
+
+        ![Instrucciones sobre la estructura de la guía](imagens/como_usar_este_guia_p0.webp)
+      hash_origem: 32053d5e22c0da67
+      origem: ia
+    titulo:
+      texto: Cómo Usar Esta Guía
+      hash_origem: ca0a6410b6079f90
+      origem: ia
+  pnpP6dwgPFY0AC:
+    conteudo:
+      texto: |-
+        # Información General
+
+        Dentro de la bóveda del Santuário no llueve y solo da el sol a primera hora de la mañana, por lo que es un lugar ideal para escalar durante todo el año.
+
+        ![Vista de la bóveda del Santuário](imagens/informacoes_p0_i0.webp)
+
+        ## Normas de conducta
+        - **Respeta el lugar:** Es sagrado para la comunidad local.
+        - **Basura:** Llévate tu basura al salir. Respeta la flora y la fauna del lugar.
+        - **Conservación:** No escribas ni pintes en las rocas.
+        - **Seguridad:** Practica la escalada únicamente si dominas la técnica y el uso del equipo.
+
+        ![Logotipos de colaboradores](imagens/informacoes_p0.webp)
+      hash_origem: 8f48a335f0e0ec84
+      origem: ia
+    titulo:
+      texto: Información General
+      hash_origem: f69f566412fd6ace
+      origem: ia

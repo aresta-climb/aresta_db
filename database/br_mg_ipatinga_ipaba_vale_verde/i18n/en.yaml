@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  35mrJPL74dK83o:
+    conteudo:
+      texto: |-
+        # Check out the beta!
+
+        This topo was created by Renato Miranda (Toba), Gustavo Soares (Poul), and João Santana (TG) together with the entire AMEVA team. Our goal is to share and keep climbing information for Falésia do Vale Verde up to date.
+
+        This climbing guide is continuously updated; we are not responsible for misuse of the guide or any inaccurate information. You are solely responsible for your own safety while climbing—use this guide wisely! If you notice any outdated or incorrect information, please contact AMEVA so we can correct and update it.
+
+        Falésia do Vale Verde sits on private property, and access is arranged between AMEVA and the landowner. Be respectful and courteous to local residents, pack out all your trash (including micro-trash), avoid campfires, avoid playing loud speakers, and protect the local flora and fauna. When in doubt, use common sense!
+
+        @associacao.ameva
+
+        ![Sponsors & Support](imagens/betas_p0.webp)
+      hash_origem: 1aa542d55a2c05a6
+      origem: ia
+    titulo:
+      texto: Beta
+      hash_origem: 4d1cbbcdc56bb30d
+      origem: ia
+  5CFe0PQq1onWRd:
+    conteudo:
+      texto: |-
+        # Wait, what rock is this?
+
+        The rocks of Vale Verde are classified as **Garnet-Biotite Tonalite**, corresponding to syntectonic magmatism of Neoproterozoic age (1,000 to 570 million years ago), known as the Bom Jesus do Galho Tonalite (CPRM, Folha Dom Cavati – 2014).
+
+        Put simply, these rocks are a type of granitoid (an igneous rock that crystallizes deep within the crust), rich in minerals such as garnet, biotite, plagioclase, kyanite, and other silica-rich minerals. After crystallizing, these rocks underwent metamorphism (increased pressure and temperature that alter mineral composition and structure), as evidenced by the foliation visible in the rock at Vale Verde.
+
+        ![View of the boulder faces at Vale Verde](imagens/geologia_p0_i5.webp)
+
+        ![Pyrope garnet crystals](imagens/geologia_p0_i4.webp)
+
+        The features preserved in these rocks tell part of the story of the formation of a supercontinent called Gondwana, which took place roughly 750 to 600 million years ago during the collision of what are now South America, Antarctica, Africa, India, and Oceania. That tectonic plate collision raised a massive mountain range comparable to today's Himalayas.
+
+        Granites and tonalites form deep inside such mountain belts through rock melting, magma migration, and cooling within the Earth's crust. When tectonic plates collide, the denser, thicker plates subduct into deeper levels of the crust, melting under intense heat and pressure and generating vast volumes of magma. If that magma rises and breaks all the way through the crust, it erupts volcanically; otherwise, it cools and crystallizes underground, forming intrusive igneous rocks such as granites and tonalites.
+
+        ![Schematic model of plate subduction](imagens/geologia_p1_i0.webp)
+
+        ![Paleogeographic reconstruction of Gondwana](imagens/geologia_p1_i6.webp)
+
+        Once that magma crystallized inside the crust, it simply took about 600 million years for nature to do its work—eroding away roughly 6 to 7 km of overlying rock to expose the roots of that ancient range, leaving behind stunning granite and tonalite monoliths begging to be climbed.
+
+        # Is it good for climbing?
+
+        The tonalite at Vale Verde offers great climbing, known for its abrasive texture driven by its coarse grain and mineral makeup rich in garnet, quartz, and feldspar. Because of the cliff's exposure, brittle holds are fairly common, so the route developers carefully glue fragile holds to improve safety and preserve key holds on the routes. If you spot any loose or fragile hold at risk of breaking, please report it to AMEVA immediately so action can be taken.
+
+        The routes are mostly vertical or slightly overhanging, featuring powerful crimps, slopers, and classic stemming/layback moves. Thanks to the rock's high friction, even tiny crystals make solid footholds, making climbing at Vale Verde technical and demanding on balance and crimp strength.
+      hash_origem: f795499c9ee88165
+      origem: ia
+    titulo:
+      texto: Geology
+      hash_origem: d49bfd37e533eea7
+      origem: ia
+  BZWZX8qQ061Nex:
+    descricao:
+      texto: 'Has an extension: 8c (10+2).'
+      hash_origem: 4bec1e3385086ce9
+      origem: ia
+  GwmsOSig8BQx2v:
+    conteudo:
+      texto: |-
+        # Golden Beta
+
+        Falésia do Vale Verde enjoys a prime southeast-facing aspect: the entire sector stays in the shade during the morning, and because surrounding trees cover much of the wall, there are plenty of shaded route options in the afternoon as well.
+
+        There is a moderate presence of mosquitoes and gnats, especially during the rainy season and mainly in the morning and late afternoon. Bringing bug spray is recommended, and some climbers burn egg cartons (under strict control) at the base of the routes to keep mosquitoes away. If you do this, take EVERY NECESSARY PRECAUTION to prevent wildfires and pack out all unburned remains. This is private property, and continued climbing access depends on our community's behavior—be courteous to everyone and follow all rules.
+
+        Overall, the Vale do Aço region has a warm, humid climate, with high summer temperatures and a rainy season from October to April (peaking between November and March). Since Falésia do Vale Verde is quite exposed to the elements, give the rock a moderate drying window after heavy rains or extended wet spells before climbing.
+
+        After your session, if you want to celebrate a send, we recommend the bar by the soccer field or Ponto Caipira at the highway (BR) entrance. If you're heading into Ipatinga, check out our local temple, TG Rock Climb Bar—guaranteed good conversation, great music, and ice-cold beer.
+
+        Below are two hospitals in the region that stock snakebite antivenom:
+
+        **CORONEL FABRICIANO**
+        Hospital Unimed Vale do Aço - Av. Rubens Siqueira Maia, nº 2030 - Santa Terezinha – Tel: (31) 2109-8668
+
+        **IPATINGA**
+        Hospital Márcio Cunha - Av. Engº Kiyoshi Tsunawaki, s/nº - Das Águas - TEL: (31) 3829-9000
+      hash_origem: e347ac5361354294
+      origem: ia
+    titulo:
+      texto: Golden Beta
+      hash_origem: 670f0e8010ffcb3a
+      origem: ia
+  KwmbDkvOBV5f4J:
+    descricao:
+      texto: 'Extension: Project (6+2).'
+      hash_origem: 2eee33105155e1a1
+      origem: ia
+  Ly4gwN209FrZnL:
+    descricao:
+      texto: 2° Andar is a mellower sector with moderate-grade routes and plenty of
+        projects still awaiting a first ascent.
+      hash_origem: 8759424f782bb643
+      origem: ia
+  YuUHXU1tMi1Ar8:
+    descricao:
+      texto: |-
+        1° Andar is the main sector of Falésia do Vale Verde, featuring a high concentration of technically demanding routes.
+
+        ![View of 1° Andar](imagens/setor_1_andar_p1_i3.webp)
+
+        ![Emília climbing at Vale do Verde](imagens/setor_1_andar_p1_i4.webp)
+
+        ![João TG working on route development](imagens/setor_1_andar_p1_i5.webp)
+      hash_origem: f6c8683262f1eb60
+      origem: ia
+  a5igIKPlpvcfDP:
+    descricao:
+      texto: 'Has an extension: Project (7+2).'
+      hash_origem: 9d164aba2c097d68
+      origem: ia
+  beY4vQ4BFIyrhP:
+    conteudo:
+      texto: |-
+        # History
+
+        During his trips back and forth between Espírito Santo and Ipatinga, Poul always kept an eye out along BR-458 for new climbing potential in Vale do Aço, where Falésia do Vale Verde stands out from afar as a yellowish rock outcrop right near the highway. In December 2014, Poul and Antônia came prepared for the Christmas break with a rotary hammer packed in their trunk—forget Santa Claus, it was this beloved couple who would bring a Christmas gift to the entire Vale do Aço climbing community.
+
+        On December 20, 2014, the first route was drilled at Falésia do Vale Verde: “HoHoHo”, a 4/5° grade line on the upper section of the 1° Andar sector. That route provided access to the upper part of the crag, where a rappel anchor was set up to begin opening the first section of the classic “Ragnarok (9°)”.
+
+        Poul and Antônia returned three days later, this time with heavy-hitter reinforcements: Léo Madeira, Tinelson, and Danilinho. That day they left behind two more routes, “Presentim” and “Pedra no Saco”.
+
+        After that, three long years passed without any new development on the crag; Poul was still living in Espírito Santo and his crag project lay dormant. In 2017, when Poul moved back to Vale do Aço, he teamed up with João TG and together they developed most of the bolted routes at Vale Verde. Other developers also left their mark on the crag, including João Paulo Vieira (Queixão), Vitor Oliveira (Slot), and Josué Falcim.
+
+        Vale Verde has a quirk that makes first ascents even more challenging: some holds tend to be friable and require gluing to stay solid. It became a true proving ground for developers learning how to equip routes on fragile rock and master the art of gluing holds.
+
+        During that period, the entrance routes in the 1° Andar sector were established, followed by an official crag opening event attended by many climbers, which also saw the first redpoint of the sector's first 9° route. Soon after came the tragic pandemic, and the crag saw very little traffic for a long time. In 2022, we restored the access trails to the crag, and now we continue writing this story with the opening of ATM 2024 and this topo update.
+      hash_origem: 025406682f3968e0
+      origem: ia
+    titulo:
+      texto: History
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  l4dUCKAyuM0OvG:
+    conteudo:
+      texto: |-
+        # Location
+
+        On Google Maps, search for **"Setor de Escalada Vale Verde"**.
+
+        Leaving Ipatinga, drive 21.1 km toward IPABA along BR-458 until you reach **Ponto Caipira** (on the right side of the highway). Across the road there is a dirt-road fork; cross the highway and bear right. Continue along the main dirt road until a fork, keep left on the main road, and cross the small iron bridge (COPASA) over the creek. Keep following the main road until you reach the soccer field. Park around the soccer field and hike the trail to the crag.
+
+        ![Front view of Ponto Caipira](imagens/localizacao_p0_i9.webp)
+
+        ![Right fork directly across from Ponto Caipira](imagens/localizacao_p0_i10.webp)
+
+        ![Route from Ponto Caipira to the Parking Area](imagens/localizacao_p0_i11.webp)
+
+        ![Parking Area](imagens/localizacao_p0_i12.webp)
+      hash_origem: 46884ae71600eb90
+      origem: ia
+    titulo:
+      texto: Location
+      hash_origem: 4da4d95e72151e0f
+      origem: ia
+  uwJ2cIyyfg4Nwg:
+    descricao:
+      texto: 'Has an extension: Proj. (5+2).'
+      hash_origem: d03719212875131d
+      origem: ia
+  yKMLLtA07tG8RO:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Vale Verde Climbing Guide
+
+        ![Cover of the Vale Verde Climbing Guide](imagens/capa_p0.webp)
+
+        **Vale do Aço**
+        **Minas Gerais - Brazil**
+        **2nd Edition**
+        **1.0 - 2024**
+      hash_origem: ab0d2863e688f545
+      origem: ia
+    resumo:
+      texto: Vale Verde is a tonalite crag located in Vale do Aço, Minas Gerais, featuring
+        technical routes on crimps.
+      hash_origem: d4cc7dce1edc1366
+      origem: ia

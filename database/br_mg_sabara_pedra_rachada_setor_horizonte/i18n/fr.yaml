@@ -1,0 +1,446 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  2PN0hdPgKiw2nm:
+    descricao:
+      texto: Bloc partant du trou sur le côté du bloc sur des prises basses, puis
+        monte tout droit vers le rétablissement sur de bonnes prises.
+      hash_origem: d9122dbb494f1d4f
+      origem: ia
+  2YynBS9LH86nCk:
+    descricao:
+      texto: Départ main gauche sur une pince avec blocage du pouce et main droite
+        sur la prise voisine.
+      hash_origem: 912cd43243c5fb34
+      origem: ia
+  2lJtMf7XNJiLMM:
+    descricao:
+      texto: Départ de la partie la plus basse du bloc jusqu'au départ de Carcará,
+        en finissant dans la face déversante. Un classique !
+      hash_origem: 4d6522e4a31f954c
+      origem: ia
+  32vqwjDDtOzXgH:
+    descricao:
+      texto: Démarre sur le même départ que « Sem querer » et file vers la droite
+        par la fissure horizontale jusqu'à la sortie de « Pôr-do-sol ».
+      hash_origem: 51eeebf83ecdb28e
+      origem: ia
+  4YFr3w1wQIFWTb:
+    descricao:
+      texto: Démarre sur les grandes prises du côté droit du bloc et rétablit tout
+        droit, dans la partie la plus basse.
+      hash_origem: 2a98cdac28fa2422
+      origem: ia
+  4onIN9Ga05O9Kr:
+    paginas.explorar.conteudo:
+      texto: |-
+        # SECTEUR HORIZONTE
+        # PEDRA RACHADA BLOC
+
+        ![Photo : Eric Dornellas - Grimpeur : João Francischetto](imagens/capa_p0_i1.webp)
+      hash_origem: 8c971068da0ee340
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # AVERTISSEMENT
+
+        ![Avertissement](imagens/aviso_p0_i0.webp)
+
+        Les blocs du secteur Horizonte ne sont pas encore patinés ni entièrement purgés par la pratique de l'escalade, si bien que beaucoup présentent encore des prises fragiles et des zones demandant de la vigilance. Nous avons essayé d'évaluer toutes les options et de purger les prises n'offrant pas de sécurité, mais avec la fréquentation croissante, de nouvelles méthodes apparaissent, de nouvelles prises sont sollicitées et davantage de force y est appliquée. C'est pourquoi nous demandons à chacun BEAUCOUP DE VIGILANCE lors de la grimpe dans ce nouveau secteur. Testez toujours toutes les prises avant de vous engager et vérifiez qu'elles semblent solides et fiables. La sécurité avant tout !
+      hash_origem: 1ab1c530eb6e482a
+      origem: ia
+  58S3O2tawZtbJ0:
+    descricao:
+      texto: Ancien bloc. Méthode non encore renseignée.
+      hash_origem: 6c44640724f52338
+      origem: ia
+  5Piki2ZHYJtUuU:
+    descricao:
+      texto: Rallonge de « Base aérea ». Démarre avec les deux mains sur l'écaille
+        en forme de « L » et part vers la droite.
+      hash_origem: d7d5958a38b6c780
+      origem: ia
+  67SCGGFA4Fh6Aq:
+    descricao:
+      texto: Départ mains jointes sur une écaille / gros bac du côté droit, puis suit
+        l'arête.
+      hash_origem: fc29fbddd42cf659
+      origem: ia
+  6VUAenrPo4zBoD:
+    descricao:
+      texto: Départ main droite sur une réglette basse et main gauche sur une pince
+        dans le toit, puis rejoint la face la plus déversante avec une gestuelle superbe
+        !
+      hash_origem: d3520f87a4c930e1
+      origem: ia
+  7o7obsv0PmlAUN:
+    descricao:
+      texto: Départ sur les prises basses du côté gauche du bloc, suivi d'une traversée
+        sur de bonnes prises jusqu'au rétablissement sur la partie la plus haute à
+        droite.
+      hash_origem: 785824f8e195b361
+      origem: ia
+  9DJBUZ8WYP5bGA:
+    descricao:
+      texto: Départ sur la grande prise, avec rétablissement direct tout droit.
+      hash_origem: b2f9efc26c849574
+      origem: ia
+  9U1MyMKZQQmPvt:
+    descricao:
+      texto: Bloc classique.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  9WJVIaLFjkSt8r:
+    descricao:
+      texto: Bloc à côté de l'arbre, départ main droite sur une inversée et main gauche
+        sur une petite réglette, puis monte tout droit sur la face haute du bloc.
+      hash_origem: 3c98945ba93e2b2a
+      origem: ia
+  AuajRB5vjKPVvb:
+    conteudo:
+      texto: |-
+        # Accès
+
+        Trace Wikiloc du parking jusqu'aux blocs :
+
+        https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
+      hash_origem: dae46f2ae70f8eda
+      origem: ia
+    titulo:
+      texto: Accès
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  BpqX5AUQRN1daP:
+    descricao:
+      texto: Départ main droite sur un gros bac haut et main gauche sur la prise voisine,
+        puis file à gauche avec un rétablissement en dalle.
+      hash_origem: 1138b08f25af0387
+      origem: ia
+  F5OEqY3OPAYPSQ:
+    descricao:
+      texto: Démarre mains jointes sur le gros bac le plus à gauche, en grimpant par
+        la partie la plus basse.
+      hash_origem: 31eeafa18f139710
+      origem: ia
+  GIdu44nruJBHyB:
+    descricao:
+      texto: Ancien bloc ! Départ mains sur l'écaille basse et monte tout droit vers
+        une réglette classique, avec un rétablissement sur une prise franche.
+      hash_origem: b7ccd5d27cc63f34
+      origem: ia
+  J9HaIMdkV2P9n6:
+    descricao:
+      texto: Bloc à la gestuelle superbe ! Départ mains jointes sur une prise verticale
+        à gauche, puis file tout droit au milieu du bloc.
+      hash_origem: d833c09efe50454b
+      origem: ia
+  JBQhRIDquBb9dZ:
+    descricao:
+      texto: Démarre sur les écailles basses comme Farol, mais traverse vers la droite
+        avec un rétablissement sur le côté du bloc.
+      hash_origem: 031e165b824c9a8d
+      origem: ia
+  JFCzIRUDeeJekj:
+    descricao:
+      texto: Démarre mains jointes sur une prise verticale, puis file vers la gauche
+        du bloc avec un rétablissement par le bombé latéral.
+      hash_origem: fcca2dbd1fbf27c9
+      origem: ia
+  Jl4UkP0YJVqqyL:
+    descricao:
+      texto: Bloc sur les cristaux du côté du bloc, montant tout droit jusqu'au crux
+        au rétablissement.
+      hash_origem: 3abd92be30d4713e
+      origem: ia
+  MATwXZ9TVqr6b1:
+    descricao:
+      texto: Démarre comme « Cambeva », mais bascule à droite du toit.
+      hash_origem: f55dcf8d31e8b350
+      origem: ia
+  QeGgLhoOXIUevn:
+    descricao:
+      texto: Départ sur les écailles de la partie basse du bloc, montant tout droit
+        vers des réglettes pour rétablir par de bonnes prises sur la proue.
+      hash_origem: 1d8300899f960ba7
+      origem: ia
+  Qv2yoysFkacnAN:
+    descricao:
+      texto: Départ sur les prises basses de la « bande blanche » du bloc, en montant
+        tout droit.
+      hash_origem: e2746e3889a55136
+      origem: ia
+  Sc5nTDosTUQcqs:
+    descricao:
+      texto: Bloc classique le long de l'arête, départ mains jointes sur le gros bac
+        en partie basse.
+      hash_origem: ef4eef234db508a6
+      origem: ia
+  TDTk2rVJTkPN0O:
+    descricao:
+      texto: Départ assis à deux mains sur un bac classique, puis monte tout droit.
+        Un rétablissement soigné...
+      hash_origem: 38f34aecd38369ce
+      origem: ia
+  VuH0Ym4Di03rNV:
+    descricao:
+      texto: Démarre mains jointes sur une pince/réglette, puis va chercher un plat
+        avec un rétablissement technique.
+      hash_origem: b8ae36e39c0abcb1
+      origem: ia
+  W0fBNuhC1ju702:
+    descricao:
+      texto: Bloc sur la face du bloc, partant de prises évidentes vers la gauche
+        jusqu'au rétablissement en fin d'arête.
+      hash_origem: 933f226efd78ee57
+      origem: ia
+  WZ0N8Nbgrob3er:
+    descricao:
+      texto: Départ sur une réglette verticale main gauche et un bec main droite.
+      hash_origem: bc95112aa0a7f74c
+      origem: ia
+  YtKG68FwJ9BiGZ:
+    descricao:
+      texto: Départ sur le gros bac à droite du bombé, partant vers la droite avec
+        un rétablissement au milieu du bloc.
+      hash_origem: fcb4e63b46ad92e9
+      origem: ia
+  Z5Izh1fxoFGq6m:
+    descricao:
+      texto: Démarre à deux mains sur une réglette et monte tout droit par des réglettes
+        classiques jusqu'au sommet.
+      hash_origem: 4e5842d643459de4
+      origem: ia
+  Z5QRGUzf3wJE55:
+    descricao:
+      texto: Départ dans Carcará et rétablissement dans Juruva.
+      hash_origem: 0d9a52da22503f1b
+      origem: ia
+  Zf1Tg3vt0F7X4g:
+    descricao:
+      texto: Départ sur une prise inversée main gauche et un plat main droite.
+      hash_origem: 50fd167e397817e6
+      origem: ia
+  Zx6aO4Xt07Eoye:
+    descricao:
+      texto: Bloc classique.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  aUkqQAIOut6xYu:
+    descricao:
+      texto: Départ sur une grande pince main droite et une autre pince plus petite
+        main gauche.
+      hash_origem: baf731b5d2ee295f
+      origem: ia
+  c17EdmiaqMkBHd:
+    descricao:
+      texto: Départ sur une pince main gauche et main droite sur un rebord/réglette.
+      hash_origem: ca1f9d42bb1ed2bb
+      origem: ia
+  dIovjntHyMIh8K:
+    descricao:
+      texto: Départ sur une réglette main gauche et une autre réglette un peu plus
+        haute main droite, en montant tout droit jusqu'à un rétablissement technique
+        en dalle.
+      hash_origem: 7862be6cb1f7874a
+      origem: ia
+  dXJT8RGNupfs5s:
+    descricao:
+      texto: Bloc classique.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  fBrJk1J8EdjfP0:
+    descricao:
+      texto: Démarre sur les prises les plus basses à droite du bloc, avec un pas
+        clé au départ, suivi d'une traversée jusqu'au rétablissement sur la partie
+        gauche.
+      hash_origem: b79c48f36531826d
+      origem: ia
+  fQtbRfpwAhwP7N:
+    descricao:
+      texto: Escalade le long de l'arête du bloc. Main droite sur une micro-réglette
+        et main gauche dans un trou sur le côté.
+      hash_origem: 4525b5d7f8e1facb
+      origem: ia
+  fUhfpyN6nQrSWc:
+    descricao:
+      texto: Départ sur les prises basses à droite du bloc, en allant sur le côté
+        par une veine de cristaux jusqu'au rétablissement sur les cristaux de droite.
+      hash_origem: 5933655df9d93d0b
+      origem: ia
+  fjKSAN9kHptrg6:
+    descricao:
+      texto: Départ assis à deux mains sur la prise évidente à la base de la proue,
+        puis monte tout droit.
+      hash_origem: 940bdea1865677e8
+      origem: ia
+  hrcCn87Pwp2pLa:
+    descricao:
+      texto: 'AVERTISSEMENT : le bloc présente au milieu une grande écaille avec une
+        ligne classique haute et très évidente, mais cette structure ne semble pas
+        solide et n''a pas encore été testée en rappel à ce jour.'
+      hash_origem: b0764969eeca8ad8
+      origem: ia
+  i05Boj0FNXGpfl:
+    descricao:
+      texto: Bloc sur le côté gauche, départ sur les prises basses et monte tout droit
+        jusqu'au rétablissement.
+      hash_origem: 6b587aa7e8845484
+      origem: ia
+  i7DNgPqN72loGR:
+    descricao:
+      texto: Démarre comme « Sem querer » et remonte toute la fissure latérale, en
+        rétablissant dans « Base aérea ».
+      hash_origem: 3962b2c853bf3408
+      origem: ia
+  iJ3eCQa5jyTTgw:
+    descricao:
+      texto: Départ assis, main droite sur un rebord fuyant et main gauche dans une
+        fissure verticale, puis grimpe vers la gauche.
+      hash_origem: 04e47c726e31d320
+      origem: ia
+  jakQSIsSo2au6n:
+    descricao:
+      texto: Même départ que le bloc « Trinca ferro », en commençant sur la partie
+        la plus basse du bloc et en poursuivant à droite pour finir dans Beija Flor.
+        Superbe !
+      hash_origem: 858a20f3719350e5
+      origem: ia
+  jqvzJjjtaIifkv:
+    descricao:
+      texto: Départ bas sur l'écaille la plus à gauche du bloc, avec des mouvements
+        physiques jusqu'au rétablissement à gauche de la fissure.
+      hash_origem: 1ab781b2c10b9bbf
+      origem: ia
+  k7o5hIx7oH5ft6:
+    descricao:
+      texto: Bloc sur le rocher voisin, départ dans la partie basse à droite sans
+        utiliser les blocs du dessous, en suivant toute l'arête.
+      hash_origem: 80a31ed1fcaa350b
+      origem: ia
+  lEkdXpqOYaLCML:
+    descricao:
+      texto: Un classique ! Départ main droite sur une réglette basse et main gauche
+        sur une pince dans le toit, puis va vers la face de droite avec un mouvement
+        puissant vers une prise parfaite sur le côté gauche.
+      hash_origem: 32f80a41fc30eb9d
+      origem: ia
+  mE3qfosSuHNyTa:
+    descricao:
+      texto: 'Photo : Eric Dornellas - Grimpeuse : Lívia Gonçalves'
+      hash_origem: 5894a4c7986114a3
+      origem: ia
+  n1m3cqk1CH4Flb:
+    descricao:
+      texto: Démarre main droite sur une réglette et main gauche sur une petite prise,
+        avec un mouvement de départ technique puis une escalade sur de grosses prises.
+      hash_origem: e261a691ea7af3f5
+      origem: ia
+  nbZskdo9d4H0hF:
+    descricao:
+      texto: Rallonge de « Calliandra ». Démarre avec la main droite sur une réglette
+        sous le bac de départ de « Flor do Cerrado » et la main gauche sur une réglette
+        texturée.
+      hash_origem: 793bf3b9dae8b13f
+      origem: ia
+  nnYIlTwIYD9Wlp:
+    descricao:
+      texto: 'REMARQUE : Herança de Ferro semblait avoir déjà été grimpé. Nous avons
+        cherché des informations auprès de plusieurs grimpeurs, mais le bloc n''a
+        pas été reconnu. Si quelqu''un se souvient de cette ligne, merci de nous contacter
+        pour mettre à jour le topo.'
+      hash_origem: a4d60f8d42595d0d
+      origem: ia
+  oVYpBeff2FDcNn:
+    conteudo:
+      texto: |-
+        # SECTEUR HORIZONTE
+
+        ![Photo : Eric Dornellas - Grimpeur : Davi Oliveira](imagens/introducao_p0_i0.webp)
+
+        Tous les blocs de ce topo étaient, au moment de l'ouverture des lignes, vierges de toute trace d'escalade ; toutes les ascensions sont donc considérées comme des « ouvertures ». Si certaines lignes présentées avaient déjà été grimpées auparavant et sont reconnues, merci de contacter l'un des responsables :
+
+        @davi.oliverna
+        @jpfrancischetto
+      hash_origem: 409b8bdb80418a48
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  oddAoHJ1Wn52fm:
+    descricao:
+      texto: Départ main gauche sur une grande prise inversée et main droite en épaule,
+        en remontant la face du bloc.
+      hash_origem: 54682257218f5ee5
+      origem: ia
+  oq2HvgJAAgqgMg:
+    descricao:
+      texto: Départ main gauche sur la réglette verticale et main droite sur un cristal
+        bas sur l'arête du bloc, puis monte tout droit jusqu'à deux réglettes avec
+        un mouvement physique vers un gros bac au rétablissement.
+      hash_origem: e3caa164ba3dbb09
+      origem: ia
+  qCwdrE3BSoGsYH:
+    descricao:
+      texto: Bloc classique.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  ql2b16RyuupPW0:
+    descricao:
+      texto: Départ sur la grande prise, puis traversée pour rétablir sur la face
+        gauche du bloc.
+      hash_origem: 4e412f7d48457234
+      origem: ia
+  tvJiro8YwLTBx0:
+    descricao:
+      texto: Départ main gauche sur l'écaille verticale et main droite sur le rebord
+        bas, puis file vers la droite jusqu'à un mouvement physique sur un rebord
+        lisse.
+      hash_origem: f18b8305d8096ce9
+      origem: ia
+  wEvrmwvsMQ9L8w:
+    descricao:
+      texto: Démarre vers la droite, sur une réglette verticale main gauche et un
+        bec main droite.
+      hash_origem: 1720b46678c78ae3
+      origem: ia
+  xdwgIYlJK2rTz1:
+    descricao:
+      texto: Bloc à la gestuelle spécifique. Les deux mains démarrent jointes sur
+        une très bonne prise inversée dans la fissure horizontale, puis monte tout
+        droit.
+      hash_origem: 5c3fc98953f5bc7b
+      origem: ia
+  xsxNv7ohDyb0i7:
+    descricao:
+      texto: Départ sur les prises basses à droite du bloc, puis monte tout droit
+        jusqu'au rétablissement sur la partie la plus haute.
+      hash_origem: af6724768a7d8fd5
+      origem: ia
+  y4MQNt0TrJjMoR:
+    descricao:
+      texto: Démarre sur les prises basses à droite du bloc, en longeant le bas vers
+        le côté jusqu'aux cristaux qui permettent de rétablir sur ce highball.
+      hash_origem: 3371e00cc92bca3b
+      origem: ia
+  yFjGfTdHnQhMV1:
+    descricao:
+      texto: Variante de « Horizonte ». Départ debout, les deux mains sur une prise
+        en forme de « L », puis grimpe légèrement vers la gauche en utilisant de petites
+        réglettes sur le rocher.
+      hash_origem: 388db4542fd6881b
+      origem: ia
+  z6QWhw1UxwQ3eX:
+    descricao:
+      texto: Départ sur le gros bac le plus à gauche du bloc, en montant tout droit
+        par de grosses prises.
+      hash_origem: 009a2e3011733d73
+      origem: ia
+  zA8I9CcpUUdw4Q:
+    descricao:
+      texto: 'Conseil : pour sécuriser la réception, placez quelques crash pads en
+        cale sous la couche de réception principale, entre les deux rochers qui resserrent
+        la base. La zone de chute des blocs se situe exactement à cet endroit.'
+      hash_origem: d8b03777576101f6
+      origem: ia

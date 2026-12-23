@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  5ce5v8OCqIbJFo:
+    conteudo:
+      texto: |-
+        La mejor hora para escalar en Capelinha es por la mañana, cuando hay sombra en todas las vías.
+        Por la tarde les da el sol a las vías superiores y un poco también a las inferiores (aunque es posible seguir escalando).
+
+        En días de lluvia débil se puede escalar sin problemas; solo se moja cuando llueve muy fuerte.
+        Además, las vías se secan bastante rápido después de llover.
+      hash_origem: b1025f8a5e513500
+      origem: ia
+    titulo:
+      texto: Información útil
+      hash_origem: 947c4ab6234e11b6
+      origem: ia
+  8iXm4ulWkfmMAq:
+    descricao:
+      texto: "### IMPORTANTE \n#### ¡¡¡El asegurador debe usar casco!!!\n\n- Conviene
+        salir con la segunda chapa chapada.\n- Hay un punto de anclaje para el asegurador
+        en la roca situada al pie de la vía."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  B6jTijHVv9N5CR:
+    descricao:
+      texto: Saliendo desde encima del murete, la vía tiene un grado de 8a.
+      hash_origem: 9ae9fbf5dd622485
+      origem: ia
+  CIgnz3LJQNYA5u:
+    conteudo:
+      texto: '[Ubicación en Google Maps](https://www.google.com/maps/place/22%C2%B013''43.3%22S+42%C2%B025''26.0%22W/@-22.228703,-42.423876,807m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-22.228703!4d-42.423876!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDkyMC4wIKXMDSoASAFQAw%3D%3D)'
+      hash_origem: f8bb17adb9576e8b
+      origem: ia
+    titulo:
+      texto: Cómo llegar
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  GRVzMUDrcZ39wf:
+    descricao:
+      texto: A partir de la reunión de Excomungado, seguir por las chapas hacia la
+        izquierda.
+      hash_origem: 85cae5c035d3c77f
+      origem: ia
+  KI4NlW8NWOaIIW:
+    descricao:
+      texto: '![Vista General Capelinha](imagens/visao_geral.webp)'
+      hash_origem: 16e4d108f0d87e3a
+      origem: ia
+  ORxLpEqaVr3jtN:
+    descricao:
+      texto: "### IMPORTANTE \n#### ¡¡¡El asegurador debe usar casco!!!\n\n- Conviene
+        salir con la segunda chapa chapada.\n- Hay un punto de anclaje para el asegurador
+        en la roca situada al pie de la vía."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  VJpkI8Di29N8aZ:
+    paginas.comunidade.conteudo:
+      texto: '[Instagram @friburgo_climb](https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt)'
+      hash_origem: 29dec4e6714f58a8
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        - En la parte superior del sector se sanearon varias presas sueltas al abrir las vías, pero aún existe riesgo de que se rompa alguna presa no utilizada. Por ello, recomendamos que el asegurador use casco.
+
+        - Al estacionar el vehículo, deje la carretera lo más despejada posible, ya que por ella pasan camiones de la cantera.
+
+        - En caso de barro, si no lleva vehículo 4x4, recomendamos aparcar antes de la bajada hacia el sector sobre una gran laja de piedra, ya que la subida de regreso puede ponerse bastante resbaladiza.
+
+        - Los vecinos de la zona son muy amables con los escaladores; sea cordial con ellos.
+
+        - El sendero hacia la entrada del sector comienza en una cancela de alambre; pase por debajo y tome el sendero hacia la derecha pegado a la cerca.
+      hash_origem: 20e41e7bd119c803
+      origem: ia
+    resumo:
+      texto: Sector Capelinha, ubicado entre los municipios de Nova Friburgo y Bom
+        Jardim / RJ
+      hash_origem: 8b483103311f77d2
+      origem: ia
+  cHn90YpbxXqQRF:
+    descricao:
+      texto: "### IMPORTANTE \n#### ¡¡¡El asegurador debe usar casco!!!\n\nGrado sugerido
+        saliendo desde la segunda chapa."
+      hash_origem: 4fb1c169d0223124
+      origem: ia
+  hEAxAy5uZ9BnoK:
+    descricao:
+      texto: A partir de la penúltima chapa de Água Benta, salir hacia la izquierda.
+      hash_origem: 86251601869bff6b
+      origem: ia
+  hLsVIdZKQ9VeUJ:
+    descricao:
+      texto: A partir de la reunión de Excomungado, seguir por las chapas hacia la
+        derecha.
+      hash_origem: 5b0de0f21e195e4d
+      origem: ia
+  nhC5JJljtzD0LB:
+    descricao:
+      texto: "### IMPORTANTE \n#### ¡¡¡El asegurador debe usar casco!!!\n\n- Conviene
+        salir con la segunda chapa chapada.\n- Hay un punto de anclaje para el asegurador
+        en la roca situada al pie de la vía."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  oCb4YRbaxpPB21:
+    nome:
+      texto: Estacionamiento Principal
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  q4zNem7eJit9hr:
+    conteudo:
+      texto: |-
+        ![Foto aérea](imagens/foto_drone.webp)
+
+        Ubicado en una zona de extracción y explotación de canteras, el sector se mantiene intacto gracias a su historia de misas celebradas en el lugar. Todavía pueden observarse restos como ventanas, muretes y un altar.
+        El sector está situado entre las ciudades de Nova Friburgo y Bom Jardim, con acceso desde ambas localidades.
+      hash_origem: 6836deaef00414b4
+      origem: ia
+    titulo:
+      texto: Sobre el Lugar
+      hash_origem: 61113423d8826255
+      origem: ia
+  wodKaOmLPIbirQ:
+    descricao:
+      texto: "### IMPORTANTE \n#### ¡¡¡El asegurador debe usar casco!!!\n\n- Conviene
+        salir con la segunda chapa chapada.\n- Hay un punto de anclaje para el asegurador
+        en la roca situada al pie de la vía."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia

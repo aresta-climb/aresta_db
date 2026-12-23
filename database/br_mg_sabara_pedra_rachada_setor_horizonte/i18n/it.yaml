@@ -1,0 +1,439 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  2PN0hdPgKiw2nm:
+    descricao:
+      texto: Blocco che parte dal buco sul lato del masso su prese basse, salendo
+        dritto verso l'uscita su buone prese.
+      hash_origem: d9122dbb494f1d4f
+      origem: ia
+  2YynBS9LH86nCk:
+    descricao:
+      texto: Partenza con la sinistra su una pinzata con incastro di pollice e la
+        destra sulla presa accanto.
+      hash_origem: 912cd43243c5fb34
+      origem: ia
+  2lJtMf7XNJiLMM:
+    descricao:
+      texto: Partenza dalla sezione più bassa del masso fino alla partenza del Carcará,
+        concludendo sulla faccia strapiombante. Un classico!
+      hash_origem: 4d6522e4a31f954c
+      origem: ia
+  32vqwjDDtOzXgH:
+    descricao:
+      texto: Parte dalla stessa partenza del “Sem querer” e prosegue verso destra
+        lungo la fessura orizzontale fino alla partenza del “Pôr-do-sol”.
+      hash_origem: 51eeebf83ecdb28e
+      origem: ia
+  4YFr3w1wQIFWTb:
+    descricao:
+      texto: Parte dalle grandi prese sul lato destro del masso ed esce dritto, nella
+        parte più bassa.
+      hash_origem: 2a98cdac28fa2422
+      origem: ia
+  4onIN9Ga05O9Kr:
+    paginas.explorar.conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+        # PEDRA RACHADA BOULDERING
+
+        ![Foto: Eric Dornellas - Arrampicatore: João Francischetto](imagens/capa_p0_i1.webp)
+      hash_origem: 8c971068da0ee340
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # AVVISO
+
+        ![Avviso](imagens/aviso_p0_i0.webp)
+
+        I massi del settore Horizonte non sono ancora stati consolidati dalla frequentazione degli arrampicatori, pertanto molti blocchi presentano ancora prese friabili e punti a cui prestare attenzione. Abbiamo cercato di valutare ogni possibilità e di rimuovere le prese poco sicure, ma con l'intensificarsi dell'arrampicata emergono nuovi beta, vengono usate nuove prese e viene applicata maggiore forza su di esse. Per questo chiediamo a tutti la MASSIMA ATTENZIONE durante l'arrampicata nel nuovo settore. Testate sempre ogni presa prima di caricarla e verificate che sembri solida e affidabile. La sicurezza viene sempre al primo posto!
+      hash_origem: 1ab1c530eb6e482a
+      origem: ia
+  58S3O2tawZtbJ0:
+    descricao:
+      texto: Blocco storico. Ancora senza beta.
+      hash_origem: 6c44640724f52338
+      origem: ia
+  5Piki2ZHYJtUuU:
+    descricao:
+      texto: Estensione del “Base aérea”. Parte con entrambe le mani sulla lama a
+        forma di “L” e prosegue verso destra.
+      hash_origem: d7d5958a38b6c780
+      origem: ia
+  67SCGGFA4Fh6Aq:
+    descricao:
+      texto: Partenza con le mani accoppiate su una lama / maniglia sul lato destro,
+        proseguendo lungo lo spigolo.
+      hash_origem: fc29fbddd42cf659
+      origem: ia
+  6VUAenrPo4zBoD:
+    descricao:
+      texto: Partenza con la destra su una tacca bassa e la sinistra su una pinzata
+        nel tetto, proseguendo verso la faccia più strapiombante con movimenti spettacolari!
+      hash_origem: d3520f87a4c930e1
+      origem: ia
+  7o7obsv0PmlAUN:
+    descricao:
+      texto: Partenza dalle prese basse sul lato sinistro del masso, traversando su
+        buone prese fino all'uscita nella parte più alta a destra.
+      hash_origem: 785824f8e195b361
+      origem: ia
+  9DJBUZ8WYP5bGA:
+    descricao:
+      texto: Partenza dalla grande presa, con uscita dritta.
+      hash_origem: b2f9efc26c849574
+      origem: ia
+  9U1MyMKZQQmPvt:
+    descricao:
+      texto: Blocco classico.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  9WJVIaLFjkSt8r:
+    descricao:
+      texto: Blocco accanto all'albero, partendo con la mano destra su un rovescio
+        e la sinistra su una piccola tacca, salendo dritto lungo la faccia alta del
+        masso.
+      hash_origem: 3c98945ba93e2b2a
+      origem: ia
+  AuajRB5vjKPVvb:
+    conteudo:
+      texto: |-
+        # Come arrivare
+
+        Traccia Wikiloc dal parcheggio ai massi:
+
+        https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
+      hash_origem: dae46f2ae70f8eda
+      origem: ia
+    titulo:
+      texto: Come arrivare
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  BpqX5AUQRN1daP:
+    descricao:
+      texto: Partenza con la mano destra sulla maniglia alta e la sinistra sulla presa
+        accanto, andando verso sinistra con uscita in placca.
+      hash_origem: 1138b08f25af0387
+      origem: ia
+  F5OEqY3OPAYPSQ:
+    descricao:
+      texto: Parte con le mani accoppiate sulla maniglia più a sinistra, salendo lungo
+        la parte più bassa.
+      hash_origem: 31eeafa18f139710
+      origem: ia
+  GIdu44nruJBHyB:
+    descricao:
+      texto: Blocco storico! Partenza con le mani sulla lama bassa salendo dritto
+        verso una tacca classica, con uscita su una buona presa positiva.
+      hash_origem: b7ccd5d27cc63f34
+      origem: ia
+  J9HaIMdkV2P9n6:
+    descricao:
+      texto: Blocco dai movimenti incredibili! Partenza con le mani accoppiate su
+        una presa laterale a sinistra, salendo dritto al centro del masso.
+      hash_origem: d833c09efe50454b
+      origem: ia
+  JBQhRIDquBb9dZ:
+    descricao:
+      texto: Parte dalle lame basse come il Farol, ma traversa verso destra uscendo
+        dal lato del masso.
+      hash_origem: 031e165b824c9a8d
+      origem: ia
+  JFCzIRUDeeJekj:
+    descricao:
+      texto: Parte con le mani accoppiate su una presa laterale e prosegue verso sinistra
+        sul masso, uscendo sulla pancia laterale.
+      hash_origem: fcca2dbd1fbf27c9
+      origem: ia
+  Jl4UkP0YJVqqyL:
+    descricao:
+      texto: Blocco lungo i cristalli sul lato del masso, salendo dritto fino al passo
+        chiave in uscita.
+      hash_origem: 3abd92be30d4713e
+      origem: ia
+  MATwXZ9TVqr6b1:
+    descricao:
+      texto: Inizia come il “Cambeva”, ma esce a destra del tetto.
+      hash_origem: f55dcf8d31e8b350
+      origem: ia
+  QeGgLhoOXIUevn:
+    descricao:
+      texto: Partenza dalle lame nella parte bassa del masso, salendo dritto fino
+        a delle tacche per uscire su buone prese sulla prua.
+      hash_origem: 1d8300899f960ba7
+      origem: ia
+  Qv2yoysFkacnAN:
+    descricao:
+      texto: Partenza dalle prese basse della "fascia bianca" del masso, salendo dritto.
+      hash_origem: e2746e3889a55136
+      origem: ia
+  Sc5nTDosTUQcqs:
+    descricao:
+      texto: Blocco classico lungo lo spigolo del masso, partendo con le mani accoppiate
+        sulla maniglia nella parte bassa.
+      hash_origem: ef4eef234db508a6
+      origem: ia
+  TDTk2rVJTkPN0O:
+    descricao:
+      texto: Parte da seduto con entrambe le mani su un bordo classico e sale dritto.
+        Un'uscita delicata...
+      hash_origem: 38f34aecd38369ce
+      origem: ia
+  VuH0Ym4Di03rNV:
+    descricao:
+      texto: Parte con le mani accoppiate su una pinzata/tacca, proseguendo verso
+        uno svaso con un'uscita tecnica.
+      hash_origem: b8ae36e39c0abcb1
+      origem: ia
+  W0fBNuhC1ju702:
+    descricao:
+      texto: Blocco sulla faccia del masso, partendo da prese ovvie e salendo verso
+        sinistra fino all'uscita alla fine dello spigolo.
+      hash_origem: 933f226efd78ee57
+      origem: ia
+  WZ0N8Nbgrob3er:
+    descricao:
+      texto: Parte con una tacca laterale per la sinistra e uno spuntone per la destra.
+      hash_origem: bc95112aa0a7f74c
+      origem: ia
+  YtKG68FwJ9BiGZ:
+    descricao:
+      texto: Partenza dalla maniglia a destra della pancia, andando verso destra e
+        uscendo al centro del masso.
+      hash_origem: fcb4e63b46ad92e9
+      origem: ia
+  Z5Izh1fxoFGq6m:
+    descricao:
+      texto: Parte con entrambe le mani su una tacca e sale dritto su tacche classiche
+        fino in cima.
+      hash_origem: 4e5842d643459de4
+      origem: ia
+  Z5QRGUzf3wJE55:
+    descricao:
+      texto: Partendo dal Carcará e uscendo sullo Juruva.
+      hash_origem: 0d9a52da22503f1b
+      origem: ia
+  Zf1Tg3vt0F7X4g:
+    descricao:
+      texto: Partendo dal rovescio con la sinistra e dallo svaso con la destra.
+      hash_origem: 50fd167e397817e6
+      origem: ia
+  Zx6aO4Xt07Eoye:
+    descricao:
+      texto: Blocco classico.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  aUkqQAIOut6xYu:
+    descricao:
+      texto: Partenza su una grande pinzata con la destra e un'altra pinzata più piccola
+        con la sinistra.
+      hash_origem: baf731b5d2ee295f
+      origem: ia
+  c17EdmiaqMkBHd:
+    descricao:
+      texto: Partenza con la mano sinistra su una pinzata e la destra su un bordo/tacca.
+      hash_origem: ca1f9d42bb1ed2bb
+      origem: ia
+  dIovjntHyMIh8K:
+    descricao:
+      texto: Partenza da una tacca con la sinistra e un'altra tacca leggermente più
+        alta con la destra, salendo dritto con uscita su placca tecnica.
+      hash_origem: 7862be6cb1f7874a
+      origem: ia
+  dXJT8RGNupfs5s:
+    descricao:
+      texto: Blocco classico.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  fBrJk1J8EdjfP0:
+    descricao:
+      texto: Parte dalle prese più basse a destra del masso, con un passo chiave in
+        partenza, traversando poi per uscire sulla parte sinistra.
+      hash_origem: b79c48f36531826d
+      origem: ia
+  fQtbRfpwAhwP7N:
+    descricao:
+      texto: Salita lungo lo spigolo del masso. Mano destra su una micro tacca e sinistra
+        in un buco laterale.
+      hash_origem: 4525b5d7f8e1facb
+      origem: ia
+  fUhfpyN6nQrSWc:
+    descricao:
+      texto: Partenza dalle prese basse a destra del masso, raggiungendo il lato lungo
+        la fascia di cristalli fino all'uscita sui cristalli di destra.
+      hash_origem: 5933655df9d93d0b
+      origem: ia
+  fjKSAN9kHptrg6:
+    descricao:
+      texto: Parte da seduto con entrambe le mani sulla presa ovvia alla base della
+        prua e sale dritto.
+      hash_origem: 940bdea1865677e8
+      origem: ia
+  hrcCn87Pwp2pLa:
+    descricao:
+      texto: 'AVVISO: il masso presenta al centro una grande porzione staccata con
+        una linea classica alta e molto evidente; tuttavia, questo blocco non sembra
+        solido e finora non è stato testato in corda doppia.'
+      hash_origem: b0764969eeca8ad8
+      origem: ia
+  i05Boj0FNXGpfl:
+    descricao:
+      texto: Blocco sul lato sinistro del masso, con partenza su prese basse salendo
+        dritto fino all'uscita.
+      hash_origem: 6b587aa7e8845484
+      origem: ia
+  i7DNgPqN72loGR:
+    descricao:
+      texto: Inizia come il “Sem querer” e segue tutta la fessura laterale, uscendo
+        sul “Base aérea”.
+      hash_origem: 3962b2c853bf3408
+      origem: ia
+  iJ3eCQa5jyTTgw:
+    descricao:
+      texto: Parte da seduto con la mano destra su un bordo svaso e la sinistra in
+        una fessura verticale, salendo verso sinistra.
+      hash_origem: 04e47c726e31d320
+      origem: ia
+  jakQSIsSo2au6n:
+    descricao:
+      texto: Stessa partenza del boulder “Trinca ferro”, iniziando dalla sezione più
+        bassa del masso e proseguendo verso destra per terminare sul Beija Flor. Fantastico!
+      hash_origem: 858a20f3719350e5
+      origem: ia
+  jqvzJjjtaIifkv:
+    descricao:
+      texto: Parte basso sulla lama più a sinistra del masso, con movimenti fisici
+        fino all'uscita a sinistra della fessura.
+      hash_origem: 1ab781b2c10b9bbf
+      origem: ia
+  k7o5hIx7oH5ft6:
+    descricao:
+      texto: Blocco sul masso accanto, con partenza nella parte bassa a destra, senza
+        usare i massi sottostanti, seguendo tutto lo spigolo.
+      hash_origem: 80a31ed1fcaa350b
+      origem: ia
+  lEkdXpqOYaLCML:
+    descricao:
+      texto: Un classico! Partenza con la destra su una tacca bassa e la sinistra
+        su una pinzata nel tetto, andando verso la faccia a destra con un movimento
+        fisico verso una presa perfetta sul lato sinistro.
+      hash_origem: 32f80a41fc30eb9d
+      origem: ia
+  mE3qfosSuHNyTa:
+    descricao:
+      texto: 'Foto: Eric Dornellas - Arrampicatrice: Lívia Gonçalves'
+      hash_origem: 5894a4c7986114a3
+      origem: ia
+  n1m3cqk1CH4Flb:
+    descricao:
+      texto: Parte con la destra su una tacca e la sinistra su una piccola presa,
+        con un movimento tecnico in partenza per poi salire su prese grandi.
+      hash_origem: e261a691ea7af3f5
+      origem: ia
+  nbZskdo9d4H0hF:
+    descricao:
+      texto: Estensione del “Calliandra”. Parte con la mano destra su una tacca sotto
+        il bordo iniziale del “Flor do Cerrado” e la sinistra su una tacca ruvida.
+      hash_origem: 793bf3b9dae8b13f
+      origem: ia
+  nnYIlTwIYD9Wlp:
+    descricao:
+      texto: 'NOTA: Herança de Ferro sembrava già essere stato salito in precedenza.
+        Abbiamo chiesto informazioni ad alcuni arrampicatori, ma il blocco non è stato
+        riconosciuto. Se qualcuno riconoscesse la linea, è pregato di contattarci
+        per aggiornare la relazione.'
+      hash_origem: a4d60f8d42595d0d
+      origem: ia
+  oVYpBeff2FDcNn:
+    conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+
+        ![Foto: Eric Dornellas - Arrampicatore: Davi Oliveira](imagens/introducao_p0_i0.webp)
+
+        Tutti i boulder presenti in questa guida erano privi di tracce di arrampicata al momento dell'apertura delle linee; pertanto, tutte le salite sono considerate “nuove”. Qualora qualcuna delle linee presentate fosse già stata salita in precedenza e venisse riconosciuta, vi preghiamo di contattare uno dei responsabili:
+
+        @davi.oliverna
+        @jpfrancischetto
+      hash_origem: 409b8bdb80418a48
+      origem: ia
+    titulo:
+      texto: Introduzione
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  oddAoHJ1Wn52fm:
+    descricao:
+      texto: Parte con la sinistra su un grande rovescio e la destra in un gaston,
+        salendo lungo la faccia del masso.
+      hash_origem: 54682257218f5ee5
+      origem: ia
+  oq2HvgJAAgqgMg:
+    descricao:
+      texto: Partenza con la mano sinistra sulla tacca laterale e la destra sul cristallo
+        basso sullo spigolo del masso, salendo dritto fino a due tacche con un movimento
+        fisico verso una maniglia in uscita.
+      hash_origem: e3caa164ba3dbb09
+      origem: ia
+  qCwdrE3BSoGsYH:
+    descricao:
+      texto: Blocco classico.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  ql2b16RyuupPW0:
+    descricao:
+      texto: Partenza dalla grande presa, traversando per uscire sulla faccia sinistra
+        del masso.
+      hash_origem: 4e412f7d48457234
+      origem: ia
+  tvJiro8YwLTBx0:
+    descricao:
+      texto: Partenza con la mano sinistra sulla lama laterale e la destra sul bordo
+        basso, andando verso destra fino a un movimento fisico su un bordo liscio.
+      hash_origem: f18b8305d8096ce9
+      origem: ia
+  wEvrmwvsMQ9L8w:
+    descricao:
+      texto: Parte più a destra, con una tacca laterale per la sinistra e uno spuntone
+        per la destra.
+      hash_origem: 1720b46678c78ae3
+      origem: ia
+  xdwgIYlJK2rTz1:
+    descricao:
+      texto: Blocco dai movimenti molto particolari. Entrambe le mani partono accoppiate
+        su un ottimo rovescio nella fessura orizzontale e si sale dritto.
+      hash_origem: 5c3fc98953f5bc7b
+      origem: ia
+  xsxNv7ohDyb0i7:
+    descricao:
+      texto: Partenza dalle prese basse a destra del masso, salendo dritto fino all'uscita
+        nella parte più alta.
+      hash_origem: af6724768a7d8fd5
+      origem: ia
+  y4MQNt0TrJjMoR:
+    descricao:
+      texto: Parte dalle prese basse a destra del masso, spostandosi in basso verso
+        il lato fino ai cristalli che permettono l'uscita dell'highball.
+      hash_origem: 3371e00cc92bca3b
+      origem: ia
+  yFjGfTdHnQhMV1:
+    descricao:
+      texto: Variante dell'“Horizonte”. Parte in piedi con entrambe le mani su una
+        presa a forma di “L” e sale leggermente verso sinistra sfruttando piccole
+        tacche sulla roccia.
+      hash_origem: 388db4542fd6881b
+      origem: ia
+  z6QWhw1UxwQ3eX:
+    descricao:
+      texto: Partenza dalla maniglia più a sinistra del masso, salendo dritto su prese
+        grandi.
+      hash_origem: 009a2e3011733d73
+      origem: ia
+  zA8I9CcpUUdw4Q:
+    descricao:
+      texto: 'Consiglio: per rendere più sicuro l''atterraggio, posizionate alcuni
+        crash pad come “spessore” sotto lo strato principale che vi proteggerà e tra
+        le due rocce che restringono la base. La zona di caduta dei boulder si trova
+        esattamente in questo punto.'
+      hash_origem: d8b03777576101f6
+      origem: ia

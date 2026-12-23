@@ -1,0 +1,127 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  5ce5v8OCqIbJFo:
+    conteudo:
+      texto: |-
+        Le meilleur moment pour grimper à Capelinha est le matin, lorsque toutes les voies sont à l'ombre.
+        L'après-midi, les voies du haut prennent le soleil, ainsi qu'une petite partie des voies du bas (mais il reste possible de continuer à grimper).
+
+        En cas de pluie fine, on peut grimper sans problème ; la paroi ne mouille vraiment qu'en cas de forte averse.
+        Les voies sèchent également très vite après la pluie.
+      hash_origem: b1025f8a5e513500
+      origem: ia
+    titulo:
+      texto: Informations utiles
+      hash_origem: 947c4ab6234e11b6
+      origem: ia
+  8iXm4ulWkfmMAq:
+    descricao:
+      texto: "### IMPORTANT \n#### Sécurité : port du casque obligatoire !!!\n\n-
+        Il est préférable de partir avec la deuxième dégaine mousquetonnée.\n- Un
+        point d'ancrage pour l'assureur se trouve sur le rocher au pied de la voie."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  B6jTijHVv9N5CR:
+    descricao:
+      texto: En partant du haut du muret, la voie est cotée 8a
+      hash_origem: 9ae9fbf5dd622485
+      origem: ia
+  CIgnz3LJQNYA5u:
+    conteudo:
+      texto: '[Localisation Google Maps](https://www.google.com/maps/place/22%C2%B013''43.3%22S+42%C2%B025''26.0%22W/@-22.228703,-42.423876,807m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-22.228703!4d-42.423876!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDkyMC4wIKXMDSoASAFQAw%3D%3D)'
+      hash_origem: f8bb17adb9576e8b
+      origem: ia
+    titulo:
+      texto: Comment s'y rendre
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  GRVzMUDrcZ39wf:
+    descricao:
+      texto: À partir du relais d'Excomungado, suivre les plaquettes vers la gauche.
+      hash_origem: 85cae5c035d3c77f
+      origem: ia
+  KI4NlW8NWOaIIW:
+    descricao:
+      texto: '![Vue générale de Capelinha](imagens/visao_geral.webp)'
+      hash_origem: 16e4d108f0d87e3a
+      origem: ia
+  ORxLpEqaVr3jtN:
+    descricao:
+      texto: "### IMPORTANT \n#### Sécurité : port du casque obligatoire !!!\n\n-
+        Il est préférable de partir avec la deuxième dégaine mousquetonnée.\n- Un
+        point d'ancrage pour l'assureur se trouve sur le rocher au pied de la voie."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  VJpkI8Di29N8aZ:
+    paginas.comunidade.conteudo:
+      texto: '[Instagram @friburgo_climb](https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt)'
+      hash_origem: 29dec4e6714f58a8
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        - Dans la partie supérieure du secteur, de nombreuses prises ont cassé lors de l'ouverture des voies, et certaines prises non encore utilisées risquent toujours de céder. Il est donc vivement recommandé à l'assureur de porter un casque.
+
+        - En stationnant votre voiture, laissez le chemin aussi dégagé que possible : les camions de la carrière empruntent régulièrement la piste.
+
+        - Par temps boueux, si vous ne disposez pas d'un véhicule 4x4, garez-vous avant la descente vers le secteur, sur une grande dalle rocheuse, car la remontée peut devenir très glissante.
+
+        - Les habitants du coin sont très accueillants envers les grimpeurs : soyez courtois et respectueux avec eux.
+
+        - Le sentier d'accès au secteur passe par une barrière en fil de fer : passez dessous et suivez le sentier à droite le long de la clôture.
+      hash_origem: 20e41e7bd119c803
+      origem: ia
+    resumo:
+      texto: Secteur Capelinha situé entre les communes de Nova Friburgo et Bom Jardim
+        /RJ
+      hash_origem: 8b483103311f77d2
+      origem: ia
+  cHn90YpbxXqQRF:
+    descricao:
+      texto: "### IMPORTANT \n#### Sécurité : port du casque obligatoire !!!\n\nCotation
+        suggérée en partant de la deuxième plaquette."
+      hash_origem: 4fb1c169d0223124
+      origem: ia
+  hEAxAy5uZ9BnoK:
+    descricao:
+      texto: À partir de l'avant-dernière plaquette d'Água Benta, sortir vers la gauche.
+      hash_origem: 86251601869bff6b
+      origem: ia
+  hLsVIdZKQ9VeUJ:
+    descricao:
+      texto: À partir du relais d'Excomungado, suivre les plaquettes vers la droite.
+      hash_origem: 5b0de0f21e195e4d
+      origem: ia
+  nhC5JJljtzD0LB:
+    descricao:
+      texto: "### IMPORTANT \n#### Sécurité : port du casque obligatoire !!!\n\n-
+        Il est préférable de partir avec la deuxième dégaine mousquetonnée.\n- Un
+        point d'ancrage pour l'assureur se trouve sur le rocher au pied de la voie."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  oCb4YRbaxpPB21:
+    nome:
+      texto: Parking principal
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  q4zNem7eJit9hr:
+    conteudo:
+      texto: |-
+        ![Vue aérienne](imagens/foto_drone.webp)
+
+        Au cœur d'une zone d'extraction et d'exploitation de carrières, ce secteur a été préservé grâce à l'histoire des messes qui y étaient célébrées. On peut encore y observer des vestiges tels que des fenêtres, des murets, un autel...
+        Le secteur est situé entre les villes de Nova Friburgo et Bom Jardim, avec un accès possible depuis les deux communes.
+      hash_origem: 6836deaef00414b4
+      origem: ia
+    titulo:
+      texto: À propos du site
+      hash_origem: 61113423d8826255
+      origem: ia
+  wodKaOmLPIbirQ:
+    descricao:
+      texto: "### IMPORTANT \n#### Sécurité : port du casque obligatoire !!!\n\n-
+        Il est préférable de partir avec la deuxième dégaine mousquetonnée.\n- Un
+        point d'ancrage pour l'assureur se trouve sur le rocher au pied de la voie."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia

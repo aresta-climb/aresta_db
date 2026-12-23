@@ -1,0 +1,281 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  22kahsv1xbSYcN:
+    descricao:
+      texto: Sin terminar.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  246UG6k7cYUggW:
+    descricao:
+      texto: |-
+        El Setor Garganta es uno de los más icónicos de Bocaina Park, con una gran concentración de vías de 6º y 7º grado, además de la clásica "Ceder Writhe" (8c).
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: 60211302ee06e092
+      origem: ia
+  3CTP6QwsRy0Z1w:
+    descricao_acesso:
+      texto: 'Lado estático: escalar la vía De Mão Beijada hasta la cima, desviándose
+        a la derecha después del top. Lado móvil: caminar por el interior de Garganta
+        hasta el final de la cárcava fluvial, luego girar completamente a la izquierda
+        por la loma del sendero de motos y abandonar el sendero hasta alcanzar la
+        cima de las vías de escalada y divisar las chapas alineadas con la otra reunión.'
+      hash_origem: 70ec3bdf043c6fd1
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lado estático y móvil: 3 chapas cada uno; requiere bastante protección
+        contra abrasión.'
+      hash_origem: 78a638ce45fbe13e
+      origem: ia
+  8I5EZreTIOhFyd:
+    descricao:
+      texto: Falta croquis.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  ALlNMayNg4qW0W:
+    descricao:
+      texto: |-
+        El Setor Shana Crazy cuenta con vías cortas e intensas que van del 4º al 7º grado.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: 902f26e39937b3be
+      origem: ia
+  Ap4exzEtVm2GOt:
+    descricao:
+      texto: Enlaza el primer paso clave de Efeito Colateral con el segundo paso clave
+        de Só Pra Variar.
+      hash_origem: 404d1674575cc92a
+      origem: ia
+  CqE03sWWsdDoWr:
+    descricao_acesso:
+      texto: 'Lado estático: sendero del sector Aeroshane, por encima de la vía Shana
+        Crazy. Lado móvil: hito en el sendero hacia Terceiro Andar al inicio de la
+        subida al sector Paulistas.'
+      hash_origem: cec48d17d8e4ef8c
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lado estático y lado móvil: 3 chapas cada uno.'
+      hash_origem: eda16959df41cab6
+      origem: ia
+  GtMLRilXAqTqE4:
+    descricao:
+      texto: Sin terminar.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  H2qOuKrpEQlu0A:
+    descricao:
+      texto: Sin terminar.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  HeP33UtMx9NyRt:
+    descricao:
+      texto: Primer paso clave de la vía Só Pra Variar con el segundo paso clave de
+        Efeito Colateral.
+      hash_origem: be813ac368a635f6
+      origem: ia
+  ObPNZKFJ6b8VT1:
+    descricao:
+      texto: |-
+        Sector con varios proyectos y nombres inspirados en el escenario político brasileño de 2017.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: af7598e4345fd841
+      origem: ia
+  QHLMUlvIn5LlWi:
+    descricao:
+      texto: Primer paso clave de Cura Trimura con el paso clave de Grande Hotel.
+      hash_origem: fadf59f1a2aa254a
+      origem: ia
+  QIcKYtvvcXMGdq:
+    descricao_acesso:
+      texto: 'Lado estático: pasar la entrada de Garganta y, al inicio del sector
+        Ensolarado, comenzar una trepada hacia las reuniones. Lado móvil: en Terceiro
+        Andar, al llegar a la base de la vía Efeito Colateral, desviarse completamente
+        a la izquierda hacia las reuniones.'
+      hash_origem: 916ebb061fabf1b4
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lado estático: 4 chapas. Lado móvil: 3 chapas.'
+      hash_origem: 181a96fb9991dc01
+      origem: ia
+  RDvWM1pC3cmOAz:
+    descricao:
+      texto: |-
+        El Setor Udão presenta vías de 5º a 7º grado, con una buena concentración de vías de 6º sup.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: 077129cd01d3e760
+      origem: ia
+  SIe8qMFw1Y46zG:
+    descricao:
+      texto: |-
+        Sector con vías cortas y técnicas, ideal para quienes buscan vías de 6º y 7º grado.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: 530d09597d8d3ee3
+      origem: ia
+  UClQOb9FcAtOCz:
+    descricao:
+      texto: Primer paso clave de Egocentrismo con el segundo paso clave de Universo
+        Paralelo.
+      hash_origem: a8efcb2117c3e3c9
+      origem: ia
+  Urc67LvE0zKUUa:
+    descricao_acesso:
+      texto: 'Lado estático: escalar la vía Mulheres ao Poder en Garganta y, tras
+        el top de la vía, desviarse hacia la derecha. Lado móvil: pasar por Terceiro
+        Andar y seguir subiendo hasta nivelarse con el top de Mulheres ao Poder.'
+      hash_origem: e8d52e9c92b70208
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lado estático: 3 chapas. Lado móvil: 4 chapas distantes entre sí; llevar
+        bastante protección contra abrasión.'
+      hash_origem: 04d80bc988db5acd
+      origem: ia
+  WxfcNaYUIJNFIi:
+    descricao:
+      texto: Sin terminar.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  XtSJq3QnulIdf9:
+    descricao:
+      texto: |-
+        El Setor Mezanino ofrece una excelente mezcla de vías fáciles (5º grado) y líneas extremadamente difíciles que superan el 10º grado.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: cdf28078ba00a6c4
+      origem: ia
+  Ygo9aN5g9LtcLo:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Bocaina Park - Araxá, MG
+
+        ![Portada](imagens/capa_p0.webp)
+
+        ## Croquis 220 Vías
+      hash_origem: 129f128c3fac0455
+      origem: ia
+    resumo:
+      texto: |-
+        Bocaina Park, ubicado en Araxá - MG, es uno de los principales polos de escalada deportiva de la región.
+        Este croquis abarca las 220 vías del parque, repartidas en diversos sectores con grados que van del 4º al 10º grado.
+      hash_origem: 0906cfdaa7b4024b
+      origem: ia
+  bIzbj97ftcBIWw:
+    descricao:
+      texto: |-
+        El Setor Terceiro Andar es conocido por sus vías de alta dificultad, incluyendo proyectos y vías de 9º grado consolidado.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: 56c388945929c7d7
+      origem: ia
+  d8zcCmQlPLAq2d:
+    descricao:
+      texto: Falta croquis.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  dwuQyJozrODbgq:
+    descricao:
+      texto: |-
+        El Setor Bem-vindo es uno de los sectores más tradicionales del parque, con vías que van del 5º grado al 8a y algunas de las más largas como "Sainhaca" y "Excalibur" (45 m).
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: a4e67a45797312a5
+      origem: ia
+  e77vd27xDy4gET:
+    descricao:
+      texto: Primer paso clave de Sabotagem con el segundo paso clave de Universo
+        Paralelo.
+      hash_origem: d39747bf4fb721e5
+      origem: ia
+  hPdohjQToeibRU:
+    descricao:
+      texto: Primer paso clave de Universo Paralelo con el segundo paso clave de Sabotagem.
+      hash_origem: b7603d029dacd028
+      origem: ia
+  lqRtz0vbIZQGsV:
+    descricao:
+      texto: |-
+        El Setor Paulistas reúne una gran variedad de vías técnicas, destacando "Cortina de Fumaça" (9c).
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: c8950bfd5b5be59b
+      origem: ia
+  q0gv91KFyAc9AX:
+    descricao:
+      texto: |-
+        El Setor Tetos es conocido por sus vías atléticas y exigentes, con muchos techos y desplomes. Cuenta con vías variadas del 5º grado al 10a, además de varios proyectos prometedores.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: 713e03e6595d9558
+      origem: ia
+  sKwnDft8hBVYxs:
+    descricao:
+      texto: |-
+        Sector con vías accesibles de 5º grado y retos técnicos de hasta 7º grado.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: 907e2e2fcc86a486
+      origem: ia
+  uiwowojbrlzAlz:
+    descricao:
+      texto: |-
+        El Setor Segundo Andar ofrece vías atléticas con nombres inspirados en la cultura pop, que van del 6º al 9º grado.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: 51140a40712487bb
+      origem: ia
+  vcNPgYS6LWY92G:
+    descricao:
+      texto: |-
+        El Setor Tsunami es uno de los más grandes de Bocaina Park, con vías largas y exigentes que llegan hasta el 10º grado.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: e4a1f3df8a875473
+      origem: ia
+  x8blgb1mpYRvI2:
+    descricao:
+      texto: Falta croquis.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  yct6sz1JSOdJNh:
+    descricao:
+      texto: |-
+        El Setor Ensolarado es uno de los sectores iniciales de Bocaina Park, caracterizado por vías de grados variados, del 5º al 9b.
+
+        > [!TIP]
+        > Llévate tu basura y la que encuentres de vuelta a la ciudad. No hagas tus necesidades en los senderos ni en los pies de vía. Avisa a la administración antes de equipar nuevas vías de escalada. **USA CASCO EN LOS PIES DE VÍA.**
+      hash_origem: ddba9dc8c1a071b3
+      origem: ia
+  yk6GBOSHZFSWiD:
+    descricao:
+      texto: Falta croquis.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  z5LNYx5jCRLmMC:
+    descricao_acesso:
+      texto: 'Lado móvil: Sector Paulistas, detrás del hito de la vía Decadentes.
+        Lado estático: cima de la vía Puberdade en el sector Mezanino.'
+      hash_origem: 7144ba31831c06ab
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lado estático: dos chapas con respaldo en la parte superior de la vía
+        de escalada. Lado móvil: 3 chapas alejadas entre sí; llevar cuerda larga para
+        el montaje y bastante protección contra abrasión.'
+      hash_origem: 52cad9c3dd3807b7
+      origem: ia

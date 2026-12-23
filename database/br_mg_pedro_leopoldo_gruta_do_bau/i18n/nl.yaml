@@ -1,0 +1,696 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  3mdc3YsshcDi0B:
+    descricao:
+      texto: Toprope
+      hash_origem: 9620fb2b8484800c
+      origem: ia
+  59G7qohz5syBpT:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  5qPEYTe5ssxc3p:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  5setZWYxH06Jb1:
+    descricao:
+      texto: Start vanaf het plateau boven de routes 21 en 22
+      hash_origem: ab7b2c03113205d1
+      origem: ia
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  639b0rBQfkKwNp:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  6LbPkX9724vbfU:
+    conteudo:
+      texto: |-
+        # Toegang
+
+        De Baú ligt in de gemeente Pedro Leopoldo, in het district Lagoa de Santo Antônio, op ongeveer 50 km van Belo Horizonte.
+
+        Neem vanaf Belo Horizonte richting de internationale luchthaven Confins (MG-010) de afslag naar Pedro Leopoldo en volg de MG 424. Blijf voorbij Pedro Leopoldo op de weg richting Matozinhos en sla rechtsaf bij de afslag met de erts-transportband die de weg kruist naar het district Lagoa de Santo Antônio.
+
+        Rijd verder richting het district Fidalgo, langs een meertje tot aan Rua Pacífico Rodrigues.
+
+        **Geografische coördinaten van de ingang:** -19º33'12.5 -43º59'23.4
+
+        ![Zicht op de afslag van de MG 424](imagens/acesso_p0_i6.webp)
+
+        ![Route tot aan de ingang van de Baú](imagens/acesso_p0_i8.webp)
+
+        ![Zicht op de ingang van de Fazenda](imagens/acesso_p0_i10.webp)
+      hash_origem: 17449b69c6775ac5
+      origem: ia
+    titulo:
+      texto: Toegang
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  6NPcA8rCHzXHEq:
+    descricao:
+      texto: Zelfde relais als route 1
+      hash_origem: 00b32df4a66072d7
+      origem: ia
+  7H571BTtdnxILf:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  7MOvMnNTds8jZr:
+    descricao:
+      texto: |-
+        **Toegang:** Als je vanaf de parkeerplaats de weg volgt, is dit de eerste sector bij aankomst bij het massief.
+
+        **Coördinaten aan de voet van de route É Brincadeira:** -19º32.879’ -43º59.337’
+      hash_origem: a2a59254cd92b32a
+      origem: ia
+  7UO6fxo7rh1q7X:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  9F7ec7AskioCH1:
+    descricao:
+      texto: '**Toegang:** Als je vanaf de parkeerplaats de weg volgt, kom je bij
+        de sector Entrada, onderste deel. Loop rechts omhoog langs de gele wand.'
+      hash_origem: 1d6ebc380b450e96
+      origem: ia
+  A49Y42oN81KPs0:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  BWPnk2wxFb4Jvb:
+    descricao:
+      texto: |-
+        **Toegang:** Neem vanaf de parkeerplaats het pad dat naar rechts loopt. Na ongeveer 10 minuten lopen kom je bij de splitsing die toegang geeft tot de sector.
+
+        **Coördinaten bij Onda de Calcário:** -19º32.890 -43º59.578
+      hash_origem: f81eb8a12c8ddb0d
+      origem: ia
+  Bws0Q3Of226lPx:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  CtxqyAwqmrD1a5:
+    descricao:
+      texto: |-
+        **Toegang:** Neem bij aankomst bij het massief, in de sector Entrada, het pad rechts richting het toilet. Loop voorbij de voet van de routes “Retorno de Pitu” en “Mar Revolto” nog enkele meters verder tot je bij de voet van “Sentinela” aankomt.
+
+        **Coördinaten aan de voet van de route Sentinela:** -19º32.867’ -43º59.381’
+      hash_origem: e8b3422a68b69522
+      origem: ia
+  D3Z6wAxrs5n9Yo:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  D9BI3sxq0JRMSf:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  DKo4a4Q8Qjbrtk:
+    descricao:
+      texto: |-
+        **Toegang:** Volg na het verlaten van de sector Sentinela het pad richting Onda de Calcário. Sla na 5 minuten lopen linksaf een pad in, langs enkele rotsblokken. Ga door het metalen hek en loop een heuveltje op; de sector ligt aan de linkerhand.
+
+        **Coördinaten in Vale do Cinema:** -19º32.941’ -43º59.459’
+      hash_origem: 2a43019e7c3a146d
+      origem: ia
+  DVZ0GM3BEwI9eE:
+    conteudo:
+      texto: |-
+        # Bezoekersregels
+
+        Zoals in alle klimgebieden moeten de principes van minimale impact in acht worden genomen en is veiligheid ieders eigen exclusieve verantwoordelijkheid.
+
+        Het klimgebied bij de Baú ligt op privéterrein van de heer José Celso. Om ervoor te zorgen dat het open blijft voor klimmers, is het essentieel een aantal bezoekersregels na te leven:
+
+        - Toegangstarief: R$ 25,00 (vijfentwintig reais);
+        - **Het dragen van een helm is verplicht en iedere bezoeker moet zijn eigen uitrusting meebrengen.**
+        - **Het is verplicht dat klimmers lid zijn van de informatieve WhatsApp-groep van de Baú, zodat zij op de hoogte zijn van de plaatselijke regels en gedragsnormen, evenals relevante meldingen over het gebied.**
+
+        ![Larissa Correa zekert Bruno Lapertosa in de sector Segundo Andar](imagens/regras_visitacao_p0_i6.webp)
+
+        - Openingstijden: van 08:00 tot 18:00 uur, alle dagen van de week voor klimmen;
+        - Laat elke poort, elk hek en elke doorgang gesloten;
+        - Het is verboden iets van het terrein mee te nemen (stenen, stekjes, bloemen, enz.);
+        - Blijf altijd op de gemarkeerde paden;
+        - Breng geen wijzigingen aan en open geen nieuwe routes zonder overleg met de verantwoordelijke werkgroep van het gebied;
+
+        ![Marina Rocha - Via Fusca Azul](imagens/regras_visitacao_p0_i7.webp)
+
+        **OPMERKING:** Het aantal zekeringspunten in de gids telt de haken op de route plus het relais met 1 of 2 punten. Staat er bijvoorbeeld 6 + 2 bij zekeringspunten, dan zijn dat 6 boorhaken of lijmhaken + het toprope-relais.
+
+        **OPMERKING 2:** Routes met mobiele zekeringen of gemengde afzekering zijn in de gids rood gemarkeerd. De werkgroep is bezig het relais van deze routes te verdubbelen en de routenamen aan de voet te plaatsen.
+
+        **OPMERKING 3:** Op enkele plekken zijn lage toprope-relais ingericht voor klimcursussen. Deze zijn in geel gemarkeerd in de topo's.
+
+        **Het is ten strengste verboden de grot te betreden zonder begeleiding van een gids van de fazenda.**
+      hash_origem: f49209536a4afa81
+      origem: ia
+    titulo:
+      texto: Bezoekersregels
+      hash_origem: e430608abc91b7e1
+      origem: ia
+  DxdUAdAxKVIYjX:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  EwPpN7AmQraGkK:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Fm5IYXxFJZ2avM:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Fya8VhImuKKlNV:
+    descricao:
+      texto: '**Toegang:** Ga na de ingang van de sectoren Escola en Geriatria verder
+        over het pad, passeer het metalen hek en volg de bordjes richting de sector.
+        Ongeveer 15 minuten lopen vanaf de sector Entrada.'
+      hash_origem: 709458b3268611bc
+      origem: ia
+  GAsDv71Fd7lhDX:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  GL3iDltoUymh3B:
+    protecoes_moveis:
+      texto: Gemengd
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  IUDx7TtmxLnQ0f:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Ia5LL26e7nQI3C:
+    conteudo:
+      texto: |-
+        # WAARSCHUWING
+
+        Klimmen is een risicosport; handboeken en gidsen vervangen geen professionele instructie en begeleiding. Alleen met degelijke uitrusting en goede scholing kunnen de risico's van de sport tot een minimum worden beperkt.
+
+        Als je nog niet kunt klimmen, zoek dan een klimschool met gekwalificeerde instructeurs. Probeer niet al doende door vallen en opstaan te leren, want klimongevallen kunnen ernstig zijn en professionele begeleiding is essentieel om alle veiligheidstechnieken goed te beheersen.
+
+        De informatie in deze gids dient uitsluitend om de meest bezochte plekken en hun belangrijkste klimroutes aan te wijzen, zonder garantie voor de staat van de vaste zekeringspunten van de genoemde routes. De auteurs zijn evenmin aansprakelijk voor het gebruik of een verkeerde interpretatie van de informatie in deze gids.
+
+        Houd er rekening mee dat sommige gegevens in de gids subjectief zijn (zoals de moeilijkheidsgraad) en dat het gebruik van deze gids inhoudt dat je erkent dat overlijden of ernstig letsel inherente risico's van rotsklimmen zijn, waarmee je de volledige verantwoordelijkheid voor je eigen handelen draagt.
+
+        Het dragen van een helm wordt aangeraden gedurende het hele verblijf in de klimgebieden.
+
+        Deze gids is gemaakt door klimmers en heeft geen enkel commercieel oogmerk. Zoals elk werk kan hij fouten en onvolkomenheden bevatten. Elke vraag, suggestie of opmerking is van harte welkom.
+
+        Onthoud altijd:
+
+        **VEILIGHEID moet altijd het belangrijkste aspect zijn bij elke klimactiviteit**
+
+        **JE BENT ZELF HOOFDVERANTWOORDELIJK VOOR JE EIGEN VEILIGHEID; RESPECTEER JE GRENZEN EN WEES VOORZICHTIG.**
+      hash_origem: e1744e3ac1bb6825
+      origem: ia
+    titulo:
+      texto: Waarschuwing
+      hash_origem: 3e1da47705789333
+      origem: ia
+  Iv9FxJcfyxliP9:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  J56dUyYQb6qcvM:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  JKvFyKMkrPz9UF:
+    descricao:
+      texto: |-
+        **Toegang:** Volg bij aankomst bij het massief, in de sector Entrada, het pad links langs het massief en de grot. De eerste route van de sector is “Era de Aquários”. Het pad loopt links langs de buitenkant van de grot.
+
+        **Alternatieve toegang:** Loop vanaf Setor Pasto rechts om het massief heen en klim omhoog richting de rotswand. Via deze route kom je uit aan de voet van “Primeira Batida”.
+
+        Let op: toegang tot de grot is alleen toegestaan onder begeleiding van een gids van de fazenda.
+      hash_origem: af80f9f20e9d60e7
+      origem: ia
+  JekoL6jTChhEtc:
+    protecoes_moveis:
+      texto: Gemengd
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  KlUxAcdYqmELha:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  KvWWXavQtzrA3H:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  L1Gmc09yWTvADR:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  LPLcjyLyZDlyih:
+    descricao:
+      texto: |-
+        **Toegang:** Neem bij aankomst bij het massief, in de sector Entrada, het pad rechts richting het toilet. Voorbij de sector Sentinela leidt de eerste afslag rechts naar Vale dos Espinhos. Als je verder omhoog loopt, kom je bij de splitsing naar de sectoren Mr. Bean en Onda de Calcário.
+
+        De naam van de sector is een eerbetoon aan de klimmer Leandro Ianotta, die het leven liet tijdens het doen van wat hij het liefst deed op de Fitz Roy in Argentijns Patagonië. Leandro, bijgenaamd Mr. Bean, was een groot liefhebber van de Baú en zette juist bij Gruta do Baú de eerste stappen van zijn carrière als professioneel klimmer.
+
+        **Coördinaten van sector Mr. Bean:** -20º35.832’ -46º20.498’
+
+        Leden van GT Baú 2020: Márcio, Wilson, Roberto Lincoln, André “Dedé”, Otto en Michele “Joaninha”.
+      hash_origem: 19af57917bd2c45c
+      origem: ia
+  LpS2bs9NXtzlW5:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MToZRcmt4qCows:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MWGEnWkb4GnUIy:
+    conteudo:
+      texto: Het massief van de Baú ligt in de gemeente Pedro Leopoldo, MG. Het is
+        een van de belangrijkste kalkstenen klimgebieden van Minas Gerais, met honderden
+        routes in uiteenlopende gradaties.
+      hash_origem: 78a1a02404413066
+      origem: ia
+    titulo:
+      texto: Over het Gebied
+      hash_origem: 61113423d8826255
+      origem: ia
+  NpBlLODB7riPMn:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  OXoKlaWUGNhx9J:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Obb4Old3q9uFNe:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  P7nxzdXyMDBoEq:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  PtlE2kPUwqwJts:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Q4rWntFqeCdvzz:
+    descricao:
+      texto: Route AFGESLOTEN wegens BIJEN.
+      hash_origem: ff54837aec261eea
+      origem: ia
+  RF3oOFD4ZS5KTD:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  RNRYM9CoGH8j3v:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  TEug3q4ooF0THG:
+    descricao:
+      texto: Vaste zekeringspunten
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  TJXqMn0xFCddXJ:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  TpNzLRDZ0jedzu:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Gemengd
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  USClmdmv9gFefa:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  UxICLHlRIlaDJt:
+    descricao:
+      texto: Onvoltooid
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  Wk76BKCNh2qEbR:
+    conteudo:
+      texto: |-
+        # Overige attracties en voorzieningen bij Gruta do Baú
+
+        Het klimgebied van Gruta do Baú ligt op de Fazenda Gruta do Baú, die op zichzelf al een attractie is. De fazenda biedt allerlei andere activiteiten en voorzieningen, waardoor het een leuk uitstapje is voor het hele gezin. Enkele hoogtepunten:
+
+        ![Restaurant met ontbijt, lunch en snacks](imagens/outras_atracoes_p0_i10.webp)
+
+        ![Bike Park met 18 km aan trails](imagens/outras_atracoes_p0_i7.webp)
+
+        ![Voer voor de dieren](imagens/outras_atracoes_p0_i6.webp)
+
+        ![Kinderanimatie](imagens/outras_atracoes_p0_i9.webp)
+
+        ![Speeltuintje](imagens/outras_atracoes_p0_i8.webp)
+      hash_origem: f4c6feeaa27c772b
+      origem: ia
+    titulo:
+      texto: Overige attracties
+      hash_origem: a49221a435b220e2
+      origem: ia
+  WkeyEL7rV67XE7:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  WoiL7rWLyDZlvK:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  XrmhtoN5akykMY:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Yp2Lt8QP37BjRv:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Zazz5il9mKvyUZ:
+    paginas.explorar.conteudo:
+      texto: |-
+        # KLIMGIDS GRUTA DO BAÚ
+
+        **PEDRO LEOPOLDO – MG**
+        **5e Editie - Augustus/2025**
+
+        **CHRISTIAN COSTA**
+
+        ![Omslag](imagens/capa_p0_i15.webp)
+      hash_origem: fddfa8288c854a9e
+      origem: ia
+    resumo:
+      texto: Klassiek kalkstenen klimgebied in de regio, met sportklimroutes en trad-routes.
+      hash_origem: 34b3af3349352e6b
+      origem: ia
+  ZmyY1PxrpV2zAd:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  aotAbgxMWMiLC4:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ayvGfM7D9EHQTW:
+    conteudo:
+      texto: |-
+        # Geschiedenis
+
+        Het massief van de Baú ligt in de gemeente Pedro Leopoldo, op ongeveer 50 km van Belo Horizonte. Het terrein ligt binnen de grenzen van het beschermde gebied APA Carste de Lagoa Santa op privéterrein, met talloze grotten en rotsformaties. Speleologen hebben in deze grotten diverse fossielen en bijzonder fraaie druipsteenformaties gevonden.
+
+        ![Massief van de Baú](imagens/historia_p0_i6.webp)
+
+        De naam Gruta do Baú komt van een rotsformatie op het massief die doet denken aan een sleutelgat.
+
+        De Baú begon in de jaren negentig bezocht te worden door klimmers, toen Roberto Lincoln en Rômulo Brandão — beiden net afgestudeerd aan een klimcursus — het gebied verkenden, het potentieel zagen en er hun eerste routes openden, vandaag de dag de klassiekers “Retorno de Pitú” en “Sentinela”.
+
+        ![Poliana Lisboa – Via Arcanjo Gabriel](imagens/historia_p0_i7.webp)
+
+        In het begin was hun kennis over het openen en behaken van routes nog beperkt, maar dat gebrek aan ervaring en geschikt materiaal wisten ze met een flinke dosis creativiteit op te vangen door tal van routes te openen.
+
+        De huidige eigenaar is ondernemer José Celso, een natuurliefhebber met hart voor het hele Baú-complex, die veel waarde hecht aan een goede verstandhouding en er alles aan doet om klimmers zich thuis te laten voelen op zijn fazenda. Hij houdt van een goed gesprek en ontmoetingen met hem zitten altijd vol mooie verhalen en gelach.
+      hash_origem: be0ecb5ca14de29f
+      origem: ia
+    titulo:
+      texto: Geschiedenis
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  c2s9SmdhtOaAST:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ekuW5vJ83PKwzT:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  g8bN0u93NatFr5:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  h6QXGsOVtXQxkL:
+    conteudo:
+      texto: |-
+        # Onderhoud en het openen van nieuwe routes
+
+        Het overgrote deel van de routes op het massief van de Baú stamt uit de jaren 90 en is inmiddels ruim 20 jaar oud... Door de leeftijd van de routes zijn veel zekeringspunten in de loop der tijd aangetast en niet meer veilig te gebruiken. Om een kwalitatieve en bovenal veilige klimervaring te bieden, is een kleine groep lokale klimmers bezig om geleidelijk de haken te vervangen en de toprope-relais te verdubbelen.
+
+        In 2020 werd een werkgroep opgericht om het openen van nieuwe routes met de eigenaar af te stemmen. Het openen gebeurt langzaam en stapsgewijs om de impact op het gebied te beperken.
+
+        De samenstelling van de GT Baú wisselt door de jaren heen en bestaat in augustus 2025 uit de klimmers: André Braga, Christian Costa, Igor Andrade, Iule Ornelas, Marcelo Novais, Márcio Vasconcelos, Roberto Lincoln, Sandro Almeida en Wilson Souza “Professor”.
+
+        ![Onderhoud aan Rayovac](imagens/manutencao_p0_i6.webp)
+
+        ![Mariana Costa helpt bij het aanbrengen van de naam op de route die ter ere van haar is geopend](imagens/manutencao_p0_i12.webp)
+
+        ![Onderhoud aan Sentinela 1](imagens/manutencao_p0_i8.webp)
+      hash_origem: df03ee4b5eb53d51
+      origem: ia
+    titulo:
+      texto: Onderhoud
+      hash_origem: 4b245401ad1bb59a
+      origem: ia
+  j2fIeXo0RcTvMb:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  jToAJ0o5v1Xgpz:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  kRRbBpiCAiblNC:
+    descricao:
+      texto: |-
+        **Toegang:** Volg na de sector Sentinela het pad een klein stukje omhoog en neem de splitsing naar links. Vermijd de doorgang door de grot om de druipsteenformaties te beschermen.
+
+        **Coördinaten in Vale dos Espinhos nabij route 01 en 02:** -19º32.872’ -43º59.426’
+      hash_origem: f0b6320f114c765a
+      origem: ia
+  ka606l3W2kLtXZ:
+    descricao:
+      texto: |-
+        **Toegang:** Klim bij aankomst bij het massief, in de sector Entrada, over de rotsblokken rechts van de route Túnel do Tempo. Ga door een rotstunnel en volg naar rechts omhoog richting de tweede verdieping. De toegang loopt via een brug van twee boomstammen.
+
+        **Coördinaten aan de voet van de route Doc Holliday:** -19º32.916’ -43º59.336’
+      hash_origem: fd0ce53e518fefa1
+      origem: ia
+  knpkaASIN2pqer:
+    descricao:
+      texto: Vaste zekeringspunten (Onvoltooid – Lijmhaken links)
+      hash_origem: 30ab8dfaa4adf9fc
+      origem: ia
+  lFzRcmE84MK8Dh:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  lto10D0pZXNPbw:
+    descricao:
+      texto: Vaste zekeringspunten
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  m10lVMFY2N5Apw:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  mPjshOotMbaQC3:
+    conteudo:
+      texto: |-
+        # Overnachtingsmogelijkheden
+
+        ### Huis of kamers te huur bij Gruta do Baú zelf
+
+        ![Huis of kamers te huur bij Gruta do Baú zelf](imagens/opcoes_hospedagem_p0_i6.webp)
+
+        Op het terrein van de fazenda staat een huis dat door een groep kan worden gehuurd, of waar ook losse kamers beschikbaar zijn. Het ligt pal naast de ingang en beschikt over een privézwembad en een panoramisch terras.
+        **CONTACT**
+        Instagram: @grutadobau
+        WhatsApp - José Celso: (31) 98771-1655
+
+        ### Rupestre da Lapa
+
+        ![Rupestre da Lapa](imagens/opcoes_hospedagem_p0_i7.webp)
+
+        Klimmersverblijf – Overnachting met of zonder maaltijden, parkeerplaats, kampeerterrein, slaapzalen, tweepersoonskamers en suites. Ontbijt, lunch, tussendoortjes en diner op reservering.
+        **CONTACT**
+        Instagram: @hospedagemrupestredalapa
+        WhatsApp - Helon of Denise: (31) 99807-8392
+
+        ### Escalarte
+
+        ![Escalarte](imagens/opcoes_hospedagem_p0_i8.webp)
+
+        Klimmersverblijf – Accommodatie op minder dan 1 km van Gruta da Lapinha en 13 km van Gruta do Baú. Biedt slaapzalen, tweepersoonskamers en suites.
+
+        ![Accommodatie](imagens/opcoes_hospedagem_p0_i9.webp)
+        **CONTACT**
+        Instagram: @escalar_te
+        WhatsApp – André Braga (Dedé): (31) 99831-3107
+      hash_origem: ca8f90d01d3e98d5
+      origem: ia
+    titulo:
+      texto: Overnachtingsmogelijkheden
+      hash_origem: 4ad49d7daea9d266
+      origem: ia
+  mPwXvPKX07hSYQ:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  n8R0Lk8CBncleu:
+    protecoes_moveis:
+      texto: Gemengd
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  n9yb2WeHFCH8Sf:
+    descricao:
+      texto: Lange route – Gebruik een touw van 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  nDsGqyO9ogPRyN:
+    protecoes_moveis:
+      texto: Gemengd
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  nFrEeEl1T7GNQo:
+    descricao:
+      texto: Vaste zekeringspunten
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  p2ADn8oDDQPexM:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  pN9fjhBMXuRw8U:
+    descricao:
+      texto: |-
+        **Toegang:** Als je vanaf de parkeerplaats de weg volgt, ligt deze sector aan de linkerkant. Neem vlak voordat je bij de rotswand aankomt het pad dat links naar beneden gaat.
+
+        **Coördinaten aan de voet van de route Rolha de Algodão:** -19º32.911’ -43º59.268’
+      hash_origem: 23e617825020c99c
+      origem: ia
+  qeC3s4lzrRjQlQ:
+    descricao:
+      texto: Zelfde relais als route 16
+      hash_origem: 2e0a4fce14fd7748
+      origem: ia
+  qgfeTK1bkMbNme:
+    descricao:
+      texto: Onvoltooid
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  rOeXLFY663S0bd:
+    descricao:
+      texto: |-
+        **Toegang:** Volg na de ingang van Setor Mr Bean het pad richting Vale da Onça. Sla na 1 minuut lopen, vóór het metalen hek, rechtsaf het pad op.
+
+        **Alternatieve toegang:** via het pad van Setor Onda de Calcário.
+      hash_origem: 9f098bdd9d977d49
+      origem: ia
+  s65a7RceWE8Ysa:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5rs55zh0DT3qF:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5vhbyeUkmcb15:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  uSFxebYMAaDuwb:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  vkF6qC9DQ3L7CY:
+    descricao:
+      texto: |-
+        **Toegang:** Volg na de ingang van Setor Mr Bean het pad richting Vale do Cinema. Sla na 1 minuut lopen, vóór het metalen hek, linksaf het pad op en loop een heuveltje op.
+
+        Deze sector is bedoeld voor klimcursussen en bezoekers die een eerste klimervaring opdoen. Zeer gemakkelijke routes met dicht op elkaar geplaatste boorhaken om het lesgeven te vergemakkelijken.
+      hash_origem: bfc330e42fc327ef
+      origem: ia
+  vqwH9GQTC3TtN1:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  w9m4SBfmTV8cqK:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  yIdIJRHy1nNdYX:
+    descricao:
+      texto: Moeilijke passage alleen bij de start. Daarna wordt het gemakkelijk.
+      hash_origem: 558c358d72a12a0e
+      origem: ia
+  zaCbZfICN0J66w:
+    protecoes_moveis:
+      texto: Mobiele zekeringen
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia

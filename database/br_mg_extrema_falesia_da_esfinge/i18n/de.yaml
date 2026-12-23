@@ -1,0 +1,306 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  21YeMbIIt1XnWb:
+    descricao:
+      texto: 'Hinweis: Ein 70-m-Seil und einige lange Expressen verwenden.'
+      hash_origem: 9cd5c3708394c8b6
+      origem: ia
+  7sg6VmcZlfidqx:
+    descricao:
+      texto: 'Hinweis: Vorsicht an der Schlüsselstelle/Crux (Zug in der Nähe der Lasche).'
+      hash_origem: 6f5bd2544ea74e2e
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1 bis 6) oder vergleichbare
+      hash_origem: f79d0ffa010df210
+      origem: ia
+  H6hj2WwUzyHjpN:
+    conteudo:
+      texto: |-
+        # LAGE UND ANFAHRT
+
+        ![Ansicht des Felsens](imagens/localizacao_p0_i0.webp)
+
+        **Name des Grundstücks:** Sítio Boa Esperança
+        **Adresse:** Bairro Vargem (Fazenda Matão Pedra do índio) Extrema/MG
+
+        Das Klettergebiet liegt in Extrema/MG an der Grenze zum Bundesstaat São Paulo. Von São Paulo kommend führt ein Teil der Strecke über die Rodovia Presidente Dutra (BR-116) und ein Teil über die Rodovia Fernão Dias (BR-381) vorbei an Atibaia (SP), mit Mautstellen an mindestens zwei Punkten, in Mairiporã (SP) und Vargem (SP).
+
+        Von Belo Horizonte (MG) erfolgt die Anfahrt über die BR-381 auf einer Strecke von über 450 km mit sechs Mautstellen. Wer aus der Region Campinas (SP) anreist, legt knapp 105 km mit 3 Mautstellen zurück und fährt bis Atibaia (SP), um dort auf die Fernão Dias in Richtung Belo Horizonte aufzufahren.
+
+        # GPS-LINKS
+
+        ![Standortkarte](imagens/localizacao_p0_i1.webp)
+
+        [Waze](https://waze.com/ul/h6gzn0gr6k) | [Google Maps](https://goo.gl/maps/rGeBpLYkDVM2)
+      hash_origem: e9d1d0e3df435d87
+      origem: ia
+    titulo:
+      texto: Lage und Anfahrt
+      hash_origem: 4da4d95e72151e0f
+      origem: ia
+  Jdz9SJrdlOBYw5:
+    descricao:
+      texto: |-
+        ![Dízimo](imagens/setor_ecumenico_p1_i0.webp)
+
+        ![Cura G](imagens/setor_ecumenico_p2_i0.webp)
+
+        ![Show da Fé](imagens/setor_ecumenico_p3_i0.webp)
+
+        ![Ministério do Climb](imagens/setor_ecumenico_p4_i0.webp)
+
+        ![Pequenas Igrejas Grandes Negócios](imagens/setor_ecumenico_p5_i0.webp)
+
+        ![Meninos de Gesso](imagens/setor_ecumenico_p6_i0.webp)
+
+        ## Projekte
+        - El Ninõ (Projekt)
+        - Univervia (Projekt)
+      hash_origem: 15a5dfc0625d08da
+      origem: ia
+  L83Is8KDIZonCm:
+    descricao:
+      texto: 'Hinweis: Es ist wichtig, einige lange Expressen zu verwenden.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+  O9VEKasSWFvhyx:
+    descricao:
+      texto: 'Hinweis: Bienen in der Nähe der Route, lange Expressen verwenden.'
+      hash_origem: 858a4e8c56b7bfb9
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2) oder vergleichbare
+      hash_origem: 81ac169518c7c8b7
+      origem: ia
+  TewDHbelMGIAZf:
+    conteudo:
+      texto: |-
+        # EINFÜHRUNG
+
+        Mit großer Begeisterung präsentieren wir die erste Ausgabe des Kletterführers für die Falésia da Esfinge – eine Partnerschaft mit den Eigentümern des Sítio Boa Esperança sowie den Bergsteigern und Kletterern aus Extrema, São Bernardo do Campo, Atibaia, Piracaia, Itatiba und Bragança Paulista.
+
+        Die leicht zugängliche Falésia da Esfinge gehört zu einem Granitoid-Felskomplex namens „Rota das Pedras“, einem wunderschönen Tal rund 5 km von der Autobahn Fernão Dias entfernt, in der Gemeinde Extrema im Bundesstaat Minas Gerais. Die auf Privatgrund gelegene Falésia da Esfinge befindet sich nahe der Pedra do Índio, einem bekannten Ausflugsziel, das ausschließlich für Besichtigungen der beeindruckenden Felsblöcke und ihrer Felszeichnungen geöffnet ist – das Klettern ist dort verboten.
+
+        Mit über 20 Routen und einigen noch abzuschließenden Projekten bietet das Klettergebiet 4 Sektoren mit unterschiedlichen Stilen und vielfältigen Schwierigkeitsgraden.
+
+        Der Führer beschreibt Details zu den Routen wie den vorgeschlagenen Schwierigkeitsgrad, die für die Begehung benötigte Ausrüstung, den Routennamen und die Erstbegeher. Zudem enthält er farbige Linienzeichnungen, um die Orientierung an der Wand zu erleichtern.
+
+        Um die Umweltbelastung so gering wie möglich zu halten, erfolgt der Zugang zu den Sektoren ausschließlich über einen einzigen Zustiegsweg, wie im Topo und auf dem Hinweisschild am Parkplatz des Grundstücks beschrieben.
+
+        Wir hoffen, dass alle diesen Ort genießen und uns dabei helfen, ein weiteres beeindruckendes Klettergebiet in Brasilien zu erhalten, indem stets die Sicherheitsregeln, der Umweltschutz, die Kletterethik und der gegenseitige Respekt unter allen Besuchern beachtet werden.
+
+        # MITWIRKENDE
+
+        Aline Tavares, André Morales, Anthony Hirata, Bruno Tebet, Diogo Baker, Diogo Souza, Eduarda Lima, Eduardo Bettin, Felipe Pimenta, Francisco Ferreira, Fernando Lenzini, Fidelis Lenzini, Jefte Medeiros, José Ricardo, João Carlos (Biskui), Jorge Lima, Juvenil Lino, Kaio Lupone, Henrique Cintra, Leandro Schincariol, Leo Cassiano, Lorena Sério, Marcelo Sanches, Nelson de Santis, Orlando Ferreira (Tico), Tácio Philip, Thomaz Liza.
+
+        **TOPO**
+        Version 1.0
+
+        **LAYOUT**
+        André Morales
+        Diogo Baker
+
+        **VEKTORGRAFIKEN**
+        Diogo Souza
+        Jorge Lima
+
+        **BILDER**
+        André Morales
+        Marcelo Sanches
+
+        **LEKTORAT**
+        Jorge Lima
+
+        **KONTAKT**
+        falesiadaesfinge@gmail.com
+      hash_origem: 1040ecfe1a9e04b0
+      origem: ia
+    titulo:
+      texto: Einführung
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  VcBkHwUDsNoBOy:
+    descricao:
+      texto: 'Hinweis: Am Einstieg der Route einen Clipstick oder Niet verwenden.
+        Wichtig: Einige lange Expressen mitnehmen.'
+      hash_origem: ac865c2aed58db1f
+      origem: ia
+  XvrC2nA83J5iAU:
+    descricao:
+      texto: |-
+        ![Cão Castrado](imagens/setor_roca_master_p1_i0.webp)
+
+        ![The Nois](imagens/setor_roca_master_p2_i0.webp)
+
+        ![Alicate](imagens/setor_roca_master_p3_i0.webp)
+
+        ![Bebezão](imagens/setor_roca_master_p4_i0.webp)
+
+        ![A mão que balança o B](imagens/setor_roca_master_p5_i0.webp)
+
+        ![Darth Helmet](imagens/setor_roca_master_p6_i0.webp)
+
+        ![Tico Skywalker](imagens/setor_roca_master_p7_i0.webp)
+      hash_origem: 41893f84e76cb082
+      origem: ia
+  ZNwVtfWtcNbVDa:
+    descricao:
+      texto: 'HINWEISE: Vorsicht vor dem weiten Hakenabstand (Runout) vom Ende des
+        Risses bis zum Umlenker.'
+      hash_origem: 0b2a13d81e5cac82
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2, 3, 4, 5) oder vergleichbare; Klemmkeile/Nuts
+        (1 bis 5, 10) oder vergleichbare
+      hash_origem: 62635c4414ddb854
+      origem: ia
+  eAVNH4zNi1uWb8:
+    conteudo:
+      texto: |-
+        # VERHALTENSKODEX FÜR BESUCHER
+
+        - Pro Fahrzeug sind **R$ 10,00** pro Tag für das Parken und die Nutzung des Geländes zu entrichten (unabhängig davon, ob man klettert oder nicht).
+        - Zelten am Fels ist verboten.
+        - Nachtklettern am Fels ist verboten.
+        - Lagerfeuer sind verboten.
+        - Nehmen Sie Ihren gesamten Müll immer wieder mit.
+        - Lassen Sie keine Fahrzeuge an der Straße nahe dem Zaun stehen. Um zu den Sektoren zu gelangen, müssen Sie auf den Parkplatz des Grundstücks fahren.
+        - Vermeiden Sie Lärm (Schreien, Fluchen oder Werfen von Gegenständen) und erschrecken Sie die Tiere des Hofes nicht.
+        - Vermeiden Sie es nach Möglichkeit; falls Sie dennoch Ihre Notdurft verrichten müssen, vergraben Sie die Hinterlassenschaften und das Toilettenpapier. In Kürze werden Toiletten in der Nähe des Parkplatzes eingerichtet.
+        - Berühren Sie keine Expressen, Schraubglieder oder anderes Material, das am Fels hängt, da diese den Erstbegehern gehören.
+        - Das Erschließen neuer Routen ohne Genehmigung der lokalen Erstbegeher ist verboten.
+        - Hunde und andere Tiere dürfen nicht mitgebracht werden.
+        - Vergewissern Sie sich vor der Abreise, dass Sie die Besuchsgebühr am Haupthaus des Hofes bezahlt haben.
+
+        ![Haupthaus des Hofes](imagens/codigo_conduta_p0_i1.webp)
+
+        ![Zustiegsweg](imagens/codigo_conduta_p0_i2.webp)
+      hash_origem: e4c879be1c038db6
+      origem: ia
+    titulo:
+      texto: Verhaltenskodex
+      hash_origem: 0199be81ad9b2387
+      origem: ia
+  fg7OUlu7wa4j2j:
+    descricao:
+      texto: 'Hinweis: Es ist wichtig, einige lange Expressen zu verwenden.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (5 und 6) oder vergleichbare.
+      hash_origem: 410b73b49614730c
+      origem: ia
+  gE3XG8AorpBPIP:
+    descricao:
+      texto: 'Hinweis: Es ist wichtig, lange Expressen zu verwenden.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  hLJnjUwVb7DyRJ:
+    descricao:
+      texto: 'Hinweis: Lange Expressen verwenden, Standplatz an mobilen Sicherungsmitteln
+        (Ausgleich an drei Punkten möglich). Abseilen über den Umlenker der Nachbarroute
+        möglich.'
+      hash_origem: cc9d6b6f34b17fc2
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (1, 2, 2, 3, 4, 5, 6) oder vergleichbare
+      hash_origem: 2672fb8cc984b7ad
+      origem: ia
+  iFagJSzZeymJwK:
+    descricao:
+      texto: 'Hinweis: Falls kein mobiles Sicherungsmittel vorhanden ist, am Einstieg
+        einen Clipstick verwenden.'
+      hash_origem: b20bccca468de1ba
+      origem: ia
+    protecoes_moveis:
+      texto: Klemmkeil (Nut) 5 (Routeneinstieg) oder vergleichbarer.
+      hash_origem: 9f6c00920617929f
+      origem: ia
+  pqipqUpyFjBqM0:
+    paginas.comunidade.conteudo:
+      texto: |-
+        ![Unterstützung und nächste Versionen](imagens/proximas_versoes_p0_i0.webp)
+
+        # UNTERSTÜTZUNG
+
+        - Budah Marketing Digital
+        - Seralts Soluções em Altura
+        - JGariglio
+        - Prefeitura de Extrema
+      hash_origem: a3caa068b01f23f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: '![Falésia da Esfinge](imagens/capa_p0_i0.webp)'
+      hash_origem: da41c7e019dd369f
+      origem: ia
+    resumo:
+      texto: Ein wunderschönes Tal in der Gemeinde Extrema/MG mit über 20 Granitrouten
+        in unterschiedlichen Stilen.
+      hash_origem: d610375973db510d
+      origem: ia
+  thtijyq3ZnLd0A:
+    descricao:
+      texto: |-
+        ![Arthropoda](imagens/setor_headwall_p1_i0.webp)
+
+        ![Atratus Death](imagens/setor_headwall_p2_i0.webp)
+
+        ![Fenda do Café](imagens/setor_headwall_p3_i0.webp)
+
+        ![Taj Mahola](imagens/setor_headwall_p4_i0.webp)
+
+        ![Apertadinha](imagens/setor_headwall_p5_i0.webp)
+      hash_origem: 75692757ab5afd91
+      origem: ia
+  wJNzFAJRrY11rb:
+    descricao:
+      texto: 'Hinweis: Es ist wichtig, lange Expressen zu verwenden.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  y2WlF13w7RYJkG:
+    conteudo:
+      texto: |-
+        # HINWEIS
+
+        Verwenden Sie diesen Kletterführer nicht, ohne die nachstehenden Bedingungen gelesen und akzeptiert zu haben.
+
+        Klettern ist eine Sportart, die eine vorherige Ausbildung erfordert; wird sie ohne ausreichende technische Kenntnisse ausgeübt, kann dies zu schweren Verletzungen, Lähmungen und/oder zum Tod führen. Daher berechtigt dieser Führer unter keinen Umständen zum Klettern ohne Anleitung oder Ausbildung durch eine qualifizierte und von der Klettergemeinschaft anerkannte Fachperson.
+
+        Dieser Führer dient ausschließlich als Referenzmaterial für Kletterer, die bereits über die erforderlichen Fähigkeiten in diesem Sport verfügen. Wenn Sie keine angemessene Ausbildung besitzen, verwenden Sie diesen Führer nicht. Dieser Führer richtet sich nicht an unerfahrene Kletterer ohne Kenntnis und Beherrschung der Klettertechniken.
+
+        Da es sich um ein neues Klettergebiet handelt, ist das Tragen eines Helms zwingend erforderlich.
+
+        # SICHERHEIT
+
+        ![Sicherheit](imagens/seguranca_p0_i0.webp)
+
+        **Vor dem Klettern prüfen:**
+
+        1 - Prüfen Sie, ob die Karabiner des Sicherungsgeräts geschlossen und verriegelt sind.
+        2 - Prüfen Sie, ob das Sicherungsgerät korrekt eingelegt ist.
+        3 - Prüfen Sie, ob der Klettergurt richtig angepasst und verschlossen ist.
+        4 - Prüfen Sie, ob der Anseilknoten korrekt gebunden ist und durch Bein- und Hüftschlaufe des Klettergurts verläuft.
+        5 - Machen Sie einen Knoten am Seilende.
+        6 - Tragen Sie immer einen Helm.
+
+        # NÜTZLICHE TELEFONNUMMERN
+
+        SAMU (Rettungsdienst): 192
+        Feuerwehr: 193
+        Städtische Notaufnahme: (35) 3435-3374
+        Hospital São Lucas: (35) 3100-9550
+        Touristeninformation: (35) 3435-3711
+      hash_origem: 407d051387a9dc22
+      origem: ia
+    titulo:
+      texto: Sicherheit
+      hash_origem: d5668a0b8310b59f
+      origem: ia
+  yNkf2u3SDPi4LY:
+    protecoes_moveis:
+      texto: Klemmkeil (Nut) 5 oder vergleichbarer.
+      hash_origem: 93a2491888388902
+      origem: ia

@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  5YjU4IbKDcVW8h:
+    protecoes_moveis:
+      texto: 'Camalot #.4 à #2'
+      hash_origem: a8c7a4745780cc59
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  fK6yVnPlyD8Lwp:
+    protecoes_moveis:
+      texto: Camalot 0.5 et 0.75 + coinceurs
+      hash_origem: 2cc537dc7014506a
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  mTtZJjq7WnqGNZ:
+    conteudo:
+      texto: |-
+        ## Comment se rendre au site d'Atlântida
+
+        Le site **Atlântida** est situé sur une **propriété privée** dans la municipalité de **Caldas Novas (GO)**, près du **Rio Corumbá**, de la **Represa de Corumbá** et du **Mirante (Descanso do Alan)**, sur l'axe routier reliant **Caldas Novas** à **Ipameri**.
+
+        - **Localisation sur Google Maps :** [Atlântida Pico de Escalada](https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9) (`-17.7097617, -48.4926283`)
+
+        ### Carte de localisation (région de la Represa de Corumbá)
+
+        ![Localisation du site Atlântida entre Caldas Novas et Ipameri](imagens/mapas_gerais_p0_i1.webp)
+
+        ### Itinéraire d'accès depuis la route
+
+        ![Croqui aérien du sentier d'accès au secteur](imagens/mapas_gerais_p0_i0.webp)
+
+        ### Règles d'accès obligatoires
+
+        Pour accéder au secteur, il est obligatoire de contacter au préalable les grimpeurs locaux (et de les prévenir à votre retour), de respecter les horaires d'ouverture de **07 h à 18 h** et de signer la **décharge de responsabilité** dans le cahier présent sur place lors de votre première visite. Consultez le bouton **Avis et Règles** pour obtenir les numéros de contact, les règles de conduite et la clé PIX pour l'entretien.
+      hash_origem: 4eb9e6d56e47df3f
+      origem: ia
+    titulo:
+      texto: Comment s'y rendre
+      hash_origem: 77773621025edb69
+      origem: ia
+  nCf5aAZziSIPHV:
+    descricao:
+      texto: 'Exposition : E3/E4.'
+      hash_origem: 8b4295378f3130fc
+      origem: ia
+    protecoes_moveis:
+      texto: 'Camalot #.4 à 4 + coinceurs'
+      hash_origem: 118e22b259cfae9f
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  nLi2reFD2tK41e:
+    paginas.regras.conteudo:
+      texto: |-
+        ## Avis importants
+
+        Le secteur est situé sur une **propriété privée**. Respectez impérativement les règles afin d'éviter tout accident et/ou une interdiction d'accès.
+
+        Pour y accéder, contactez les grimpeurs locaux et prévenez-les systématiquement à votre retour :
+
+        - **Eduardo (Chodó) :** (31) 97153-3742
+        - **Wlisses :** (64) 99336-3222
+        - **Joel :** (64) 99271-9457
+
+        **Horaires d'accès :** de 07 h à 18 h.
+
+        **Décharge de responsabilité :** lors de votre première visite, signez la décharge de responsabilité (cahier disponible dans le secteur).
+
+        ### Soutenez l'entretien du secteur
+
+        Le site est équipé et entretenu grâce au travail bénévole et aux dons des grimpeurs de la région. Vous souhaitez contribuer vous aussi ?
+
+        - **Clé PIX :** `(31) 97153-3742` — Eduardo Antonio Ferreira
+
+        ---
+
+        ## Règles de conduite — Atlântida (Caldas Novas-GO)
+
+        - Sur ce site, vous êtes entièrement responsable de votre sécurité et de tous vos actes ;
+        - Ne pratiquez que des activités adaptées à votre niveau ;
+        - Assurez-vous que vous et votre partenaire maîtrisez les techniques d'assurage et de progression en toute sécurité ;
+        - Portez un casque ;
+        - Évitez de circuler près du pied des voies en raison du risque de chutes de pierres ;
+        - Lorsque vous devez rester au pied des voies, même sans assurer, gardez toujours votre casque ;
+        - Restez sur les sentiers balisés et faites attention où vous mettez les pieds ;
+        - Respectez la faune et la flore locales ;
+        - Ne prenez rien sur place et remportez tous vos déchets ;
+        - Pour vos besoins physiologiques, éloignez-vous des départs de voies, des sentiers et des points d'eau. Enterrez vos déjections et remportez le papier toilette usagé ;
+        - Soyez courtois envers tout le monde ;
+        - Pour l'ouverture de nouvelles voies, consultez les grimpeurs locaux (contacts ci-dessus) et suivez les recommandations des plus expérimentés. La sécurité de tous doit toujours passer avant tout !
+      hash_origem: 70beafafd2f07c44
+      origem: ia
+    resumo:
+      texto: Site d'escalade sportive et traditionnelle situé sur une propriété privée
+        à Caldas Novas (GO), au bord du barrage de la Represa de Corumbá. Il compte
+        50 voies réparties sur les secteurs Maré Alta, Tsunami, Maré Baixa et Ilhas,
+        avec des cotations du 4° au 9a ainsi que des projets.
+      hash_origem: d2c62470d5eda083
+      origem: ia

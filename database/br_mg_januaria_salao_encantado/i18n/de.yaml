@@ -1,0 +1,251 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  1baocvuoCNt7bQ:
+    descricao:
+      texto: Mit Bohrhaken gesicherte Route. Am besten startet man mit bereits eingehängter
+        erster Expressschlinge.
+      hash_origem: 232fce4491adf26f
+      origem: ia
+  2D521Xlwq8lN5s:
+    descricao:
+      texto: Fast den ganzen Tag in der Sonne. Ideal zum Klettern sind die frühen
+        Morgenstunden sowie ab 15 Uhr.
+      hash_origem: c93a8d79440e0dfe
+      origem: ia
+  2rlpBgU5hNcUwv:
+    descricao:
+      texto: Abwechslungsreiche und lange Route, die Ausdauer und Technik verlangt.
+      hash_origem: ca5f5f5b9399ddca
+      origem: ia
+  4PFqO3P6FE6Em9:
+    descricao:
+      texto: Klassiker des Sektors.
+      hash_origem: 530ca2be0d52bc2a
+      origem: ia
+  4Q43gZOQLpXNWl:
+    descricao:
+      texto: Lange, technische Route mit einem Riss auf halber Wandhöhe. Gute Option
+        für den 8. Grad.
+      hash_origem: 9ffa666c2154e691
+      origem: ia
+  8ZUM9SsP3fzMEc:
+    descricao:
+      texto: Erste mit Bohrhaken gesicherte Route oberhalb von Filha do Sol.
+      hash_origem: d0d709b6312bcc71
+      origem: ia
+  8uQG2vjFzTLthZ:
+    descricao:
+      texto: Route an der Kante.
+      hash_origem: b19aac45c13d3d80
+      origem: ia
+  9e4ASTVQCsj4ta:
+    descricao:
+      texto: Endet etwas oberhalb der Route Dom Quixote.
+      hash_origem: 70771f5a55eb5f9c
+      origem: ia
+  9qMhOYyJ0FJwV1:
+    descricao:
+      texto: Route oben auf dem Plateau.
+      hash_origem: 740e2203924e7bed
+      origem: ia
+  B9Q8AHcjq7GRpP:
+    descricao:
+      texto: Letzte Route der Wand.
+      hash_origem: 282576c789737210
+      origem: ia
+  CcTCoFRXGogA0B:
+    descricao:
+      texto: Route an der linken Kante des Plateaus.
+      hash_origem: f3fafbd2eefed6c8
+      origem: ia
+  Ci8Cw1vDC8e6ay:
+    conteudo:
+      texto: |-
+        # TOPO DES SALÃO ENCANTADO – JANUÁRIA MG
+
+        ![AENMG](imagens/infos_p0_i1.webp)
+
+        ![EQUILÍBRIO NATURAL](imagens/infos_p0_i0.webp)
+
+        ## Wichtig!!
+        Die Region rund um den Salão Encantado ist ein Verbreitungsgebiet der **Sandmücke (mosquito-palha)**.
+        **Die Verwendung von Insektenschutzmitteln ist zum Schutz vor Stichen unbedingt erforderlich.**
+        Das Tragen langer Kleidung (langärmeliges Oberteil und lange Hose) wird dringend empfohlen.
+
+        Um die Mittagszeit können die Temperaturen recht hoch sein. Nehmt ausreichend Wasser mit, um Dehydrierung zu vermeiden.
+
+        ## Anfahrt
+        **Mit dem Auto.** Fahrt in Montes Claros Richtung Distrito Industrial (Av. João 23) bis zum Zementwerk. Fahrt am Werk vorbei weiter auf der Straße (BR 135) Richtung Januária. Die erste Stadt ist Mirabela; bleibt auf der BR 135 über Japonvar bis Lontra und weiter nach Januária. Von Lontra bis zur Brücke über den Rio São Francisco sind es genau 40 km. Nach der Brücke folgt rund 10 km später ein Posten der Straßenpolizei und direkt dahinter die Abzweigung nach Januária: biegt dort links ab. Ihr gelangt an eine zweite Kreuzung (Chapada Gaúcha), fahrt dort geradeaus weiter bis zu einer dritten Kreuzung in der Nähe des Flughafens. Biegt an dieser dritten Kreuzung links ab Richtung Barreiro auf eine unbefestigte Schotterpiste. Folgt der Piste etwa 5 km und biegt dann links zu einer markanten Felsformation ab.
+
+        **Mit dem Bus.** Vom Busbahnhof in Januária (ca. 10 km vom Salão Encantado entfernt) fahrt ihr Richtung Gemeinde Barreiro nahe dem Flughafen. Von Montes Claros aus erkundigt euch am Busbahnhof nach der Busgesellschaft Transnorte. Bis zum 1. Oktober 2012 war die Abfahrtszeit des Busses um 05:00 Uhr morgens.
+
+        **Mit dem Flugzeug.** Zielflughafen ist Montes Claros, von dort Weiterfahrt per Mietwagen oder Bus nach Januária.
+      hash_origem: a700861a19257c94
+      origem: ia
+    titulo:
+      texto: Informationen
+      hash_origem: 07156da5279b23ce
+      origem: ia
+  GUndzg4TCADnuo:
+    descricao:
+      texto: Dieser Sektor liegt an einem anderen Felsblock. Für den Zustieg geht
+        man ein Stück am Setor do Sertão vorbei; der Sektor befindet sich rechts vom
+        Block der Claraboia.
+      hash_origem: 4295c6ce4bf5a187
+      origem: ia
+  GxZB5D7CMtgEYK:
+    descricao:
+      texto: Endet auf halber Wandhöhe.
+      hash_origem: 15761492e5624ad4
+      origem: ia
+  H5cRoIIOYcRZX5:
+    descricao:
+      texto: Erste Route der Wand.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  IkBa90eWAtgVTL:
+    descricao:
+      texto: Route hinter einem Felsblock.
+      hash_origem: 9fab7c27b7563b99
+      origem: ia
+  K6RbtXvIhTm7g2:
+    descricao:
+      texto: Der Sektor liegt oberhalb der Claraboia. Für den Zustieg ins Abrigo geht
+        man am Setor do Sertão vorbei und überklettert einen kleinen Felsblock, um
+        den Sektor zu erreichen.
+      hash_origem: 22d14e77da5aba3b
+      origem: ia
+  N3vKmzkDVkj7Cm:
+    descricao:
+      texto: Letzte Route der Wand. Wer ganz von unten starten möchte, muss zum tiefer
+        liegenden Plateau absteigen.
+      hash_origem: 1994c70fe431e26e
+      origem: ia
+  NfGkmvOCREPU7q:
+    descricao:
+      texto: Erster Bohrhaken auf 5 Metern Höhe. Leichte Plattenkletterei (3. Grad)
+        bis zum ersten Haken.
+      hash_origem: 39f5dddc0e870905
+      origem: ia
+  NyZIelp4GoLNLn:
+    descricao:
+      texto: Erste Route der Wand.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  OjVHTJCfW3qGQz:
+    descricao:
+      texto: Route rechts von Estrela no Coco.
+      hash_origem: 45ada105ba0f43ee
+      origem: ia
+  QMjvo9hzwJjnZD:
+    descricao:
+      texto: Der Zustieg zum Sektor erfordert leichte Kraxelei. Vorsicht vor losem
+        Gestein.
+      hash_origem: c601d67c54dc9b6d
+      origem: ia
+  SB6PaS5IMGBuEl:
+    descricao:
+      texto: ACHTUNG! Der Zustieg zum Sektor erfordert eine vorsichtige Kraxelei.
+        Achtet auf loses Gestein und ausgesetzte Pfade. Als Abstiegsmöglichkeit bietet
+        sich das Abseilen vom Umlenker der Route Cordadinha an.
+      hash_origem: 945eac1f73422409
+      origem: ia
+  SUgbvE5pCS9fas:
+    descricao:
+      texto: Route nach dem Baum.
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  T3Sd4CAV52DAEj:
+    descricao:
+      texto: Route durch das Dach rechts des Lichtschachts (Claraboia). Sehr ausdauerintensive
+        Linie.
+      hash_origem: 0d70461f8a6b3994
+      origem: ia
+  TovD77F1WtCvNR:
+    descricao:
+      texto: Erste Route der Wand.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  VKLpDKsAhchoxa:
+    descricao:
+      texto: Route rechts des Felsblocks.
+      hash_origem: 0af76f7d89031818
+      origem: ia
+  VsKtQBCFwozLDY:
+    descricao:
+      texto: Letzte Route der Wand.
+      hash_origem: 647946c754329eb6
+      origem: ia
+  YPK60j95KcESrK:
+    descricao:
+      texto: Mit Bohrhaken gesicherte Route rechts von Nuvens de Agosto.
+      hash_origem: 8211eeba22e4f44c
+      origem: ia
+  Zx4YlZgjSPkrrJ:
+    descricao:
+      texto: Route vor der Kante.
+      hash_origem: 2c7fb8152fb9c9b3
+      origem: ia
+  f2lUzQgAkA1JKH:
+    descricao:
+      texto: Erste Route an der Rückwand.
+      hash_origem: 9127e0cc597d5e0a
+      origem: ia
+  icpHNOApr7w6Lz:
+    descricao:
+      texto: Technische Route. Empfehlenswert für alle, die im 6. Grad klettern möchten.
+      hash_origem: 4ad458818fc98e48
+      origem: ia
+  j1xEFSrZQm7IFN:
+    paginas.explorar.conteudo:
+      texto: '![Salão Encantado](imagens/capa_p0_i0.webp)'
+      hash_origem: 7a17101a3b26f388
+      origem: ia
+    resumo:
+      texto: Topo des Salão Encantado in Januária, MG.
+      hash_origem: bd4b34dad637847d
+      origem: ia
+  k0TkXMJMjRIN4g:
+    descricao:
+      texto: Route vor dem Baum.
+      hash_origem: 2ad9a5a489507517
+      origem: ia
+  p60Ye0QY35tMCe:
+    descricao:
+      texto: Um den Sektor zu erreichen, ist eine leichte Kraxelei erforderlich. Vorsicht
+        auf den ausgesetzten Pfaden und wegen losem Gestein.
+      hash_origem: f30ea79f36b2f435
+      origem: ia
+  pL7QUB34s2lLzR:
+    descricao:
+      texto: Vorletzte Route der Wand.
+      hash_origem: 0f03f72aa721daf4
+      origem: ia
+  s2SimUiA02v1bL:
+    descricao:
+      texto: Route nach dem Baum.
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  uimq5lby4Qe07T:
+    descricao:
+      texto: Der größte Klassiker im Salão Encantado. Lange Route an Sintern und großen
+        Henkeln. Für alle empfehlenswert.
+      hash_origem: 2356586da224ce47
+      origem: ia
+  vno7XojdXecv2U:
+    descricao:
+      texto: Erste Route des Sektors. Beginnt an der Kante.
+      hash_origem: 588c36fc19ec0754
+      origem: ia
+  vsl0th0aJQrz7g:
+    descricao:
+      texto: Route mit Stützzügen in Rissen, abgesichert mit Bohrhakenlaschen.
+      hash_origem: 0bdc59f7d4cb0732
+      origem: ia
+  zbK8al5oPpzx5Z:
+    descricao:
+      texto: Route rechts von Pelas Mãos do Senhor. Vorsicht beim Gehen am Wandfuß.
+      hash_origem: 1ffcc3a856a0f5ed
+      origem: ia

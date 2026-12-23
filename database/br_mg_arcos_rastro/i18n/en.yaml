@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  0wRwwt2zncNQw9:
+    descricao:
+      texto: This sector has shade until 1:00 PM (varies by season).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  1TCXLdk6niZmLH:
+    descricao:
+      texto: This sector has shade until 12:00 PM (varies by season).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  7WZuOZ1mTtHPAN:
+    descricao:
+      texto: This sector offers routes from 6th grade (Brazilian scale) to 7c, with
+        shade all day (varies by season).
+      hash_origem: d7c66cfdc313e5b5
+      origem: ia
+  I8731IVGqI3fpV:
+    descricao:
+      texto: This sector has shade all day (varies by season).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  IuQcqJF8uQ0xNz:
+    descricao:
+      texto: This sector has shade all day (varies by season).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  N5QCgyleMFU1Mb:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partners and Contact
+
+        Partners in the 2023 update of the topos for the Sport Climbing Outcrops, Sectors, and Routes in Arcos, Pains, and Region - MG.
+
+        ![Partners](imagens/parcerias_e_contato_p0.webp)
+
+        ## Partners
+        - **Abrigo Base**
+        - **Magnésio 22**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ## Contact and Support
+        To contribute to this project and the next update:
+
+        - **Contact/Information**: [@abrigobase](https://www.instagram.com/abrigobase)
+        - **Updates/Suggestions**: abrigobase@gmail.com
+        - **Contribution/Partnership (PIX)**: 37 99918-3634
+      hash_origem: 318da96531bbb08e
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        ![cover](imagens/capa_p0.webp)
+
+        # RASTRO outcrop
+        ## Arcos - MG - Brazil
+        ## TOPO - JUNE - 2023
+
+        Developed by: alexsandro
+      hash_origem: ef0f02895a90c124
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Attention and Rules
+
+        This topo is only a location reference aid and does not serve as instruction for climbing. We accept no liability for the information contained herein; it represents only a point of view.
+
+        ## ATTENTION
+        The route names, their respective first ascentionists, and the suggested grades are the result of oral research conducted among climbers who frequent the crag, since no prior record on the subject was found (other than earlier guidebooks). The result of this work may eventually contain errors, which we ask not to be taken as disrespect. The goal is to document and promote climbing in central-western Minas Gerais as accurately as possible.
+
+        ## NOTE
+        Because some routes have unknown first ascentionists, a nickname + (*) was used to identify them. If you find any error in the data cited in this topo, please send me a correction. I will be glad to update it, as everyone involved in climbing benefits from improving this work.
+
+        Many thanks to all the first ascentionists, **GRATITUDE** to you always!!!
+
+        Art/Organization/Production: **alexsandro martins** / 7th version / 2023 update / Route review and suggested grades: **Working Group (GT)**
+
+        ## BE MINDFUL!
+        - **USE ONLY THE MAIN TRAILS**;
+        - **The caves are not bathrooms!** Use the restroom before you arrive; if you cannot hold it, go well away from the rock and bury waste with leaves or dirt;
+        - **Pack out all your trash** and any trash left by careless visitors (including toilet paper, plastic bottles, cigarette butts, wrappers, candy wrappers...);
+        - Local wildlife and native plants must remain undisturbed. Remember they are in their natural habitat and must be respected;
+        - Pets (e.g., dogs) should not be brought to this area, protecting both them from wildlife diseases and vice versa;
+        - Campfires, besides risking wildfires, damage the area;
+        - Park properly in designated spots so you do not block other vehicles;
+        - Use proper safety gear and inspect its condition;
+        - Watch out for loose rock, especially in new sectors and on new routes;
+        - Before establishing a new climbing route, contact the GT.
+      hash_origem: 4fb9a4bcab91dac1
+      origem: ia
+    resumo:
+      texto: Topo of the Rastro Outcrop in Arcos, Minas Gerais.
+      hash_origem: 20d48b7063b3f382
+      origem: ia
+  Pi6c115axze0qS:
+    descricao:
+      texto: |-
+        This sector is the first wall you reach at the outcrop. Shade until 12:00 PM (varies by season).
+
+        **Notes**:
+        - Note 1: Beehive near routes 07 and 08.
+      hash_origem: 303975c3ee8e2dfa
+      origem: ia
+  QpFeVnc7tU5y5O:
+    descricao:
+      texto: This sector has shade all day (varies by season).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  RVnHesmJXyO5RN:
+    descricao:
+      texto: This sector has shade all day (varies by season). Approach is through
+        an "Access Tunnel".
+      hash_origem: 8c45e561bfa71358
+      origem: ia
+  TWAauQTbQwW9BY:
+    descricao:
+      texto: This sector has shade until 12:00 PM (varies by season).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  TcHknU1jv3PTI1:
+    descricao:
+      texto: Trad/mixed route.
+      hash_origem: 6eff5f527400f5b1
+      origem: ia
+  Xxlz6Srh7a9jQT:
+    descricao:
+      texto: This sector has shade all day (varies by season). Approach via an "Access
+        Ladder" coming from Setor 2º Andar.
+      hash_origem: 5a12991541292562
+      origem: ia
+  Y0QxY20SyM5soE:
+    descricao:
+      texto: This sector has shade until 1:00 PM (varies by season).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  dSynigSRiYv0uW:
+    descricao:
+      texto: |-
+        This sector has shade until 1:00 PM (varies by season).
+
+        **Notes**:
+        - Note: Arapuã stingless bee hive on the right side of route 17.
+      hash_origem: 53cc0cf7fe3a59de
+      origem: ia
+  dzia3Nrh75O9WH:
+    descricao:
+      texto: This sector has shade until 1:00 PM (varies by season).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  iP9J82iDvZhZKf:
+    descricao:
+      texto: This sector has shade until 1:00 PM (varies by season).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  qy0X6QJOgb40Ys:
+    descricao:
+      texto: |-
+        This sector has shade from 1:00 PM (varies by season). Approach via the "Portal", "Tunnel", or "Access Ladder" leading up to Jardim Suspenso.
+
+        **Notes**:
+        - Note 1: Beehive between routes 05 and 06.
+      hash_origem: 278c31e0c86d6b88
+      origem: ia
+  rTPz6f4oHTpzLr:
+    descricao:
+      texto: This sector has shade from 1:00 PM (varies by season).
+      hash_origem: 7255e7c3c2012fae
+      origem: ia
+  tIBoBe0mUxwR0G:
+    descricao:
+      texto: Trad route.
+      hash_origem: 320bcbd487ba5f8a
+      origem: ia
+  xFIkaiWPCCAZxk:
+    descricao:
+      texto: This sector has shade all day (varies by season).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  y9AeoLrflmHZm0:
+    descricao:
+      texto: Mixed route.
+      hash_origem: 9e4456091127bc0a
+      origem: ia

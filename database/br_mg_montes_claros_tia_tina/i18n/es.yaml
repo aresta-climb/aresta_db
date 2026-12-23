@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  XOrXzE2PMerfgh:
+    descricao:
+      texto: ¡¡¡ATENCIÓN CON LOS AGUJEROS EN ESTE SECTOR!!! ¡¡¡CUIDADO!!!
+      hash_origem: 2776a7ef94683cfb
+      origem: ia
+  XipbKhxzlEopf4:
+    descricao:
+      texto: ¡¡¡ATENCIÓN!!! VÍA CERRADA - COLMENA DE ABEJAS SILVESTRES (ABELHA-CACHORRO)
+      hash_origem: 63b6216fd674dab0
+      origem: ia
+  m9esZhpM9rhbCf:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Setor Tia Tina
+
+        ![Portada](imagens/capa_p0_i0.webp)
+
+        **Croquis - Abril 2015**
+        **Montes Claros - MG**
+
+        AENMG - ASSOCIAÇÃO DE ESCALADORES DO NORTE DE MINAS GERAIS
+      hash_origem: 4ed6a71c33dbab27
+      origem: ia
+    resumo:
+      texto: Guía de escalada del Setor Tia Tina en Montes Claros, MG.
+      hash_origem: dd4ea08cc8d7b415
+      origem: ia

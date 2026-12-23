@@ -1,0 +1,697 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  3mdc3YsshcDi0B:
+    descricao:
+      texto: توب روب (حبل علوي)
+      hash_origem: 9620fb2b8484800c
+      origem: ia
+  59G7qohz5syBpT:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  5qPEYTe5ssxc3p:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  5setZWYxH06Jb1:
+    descricao:
+      texto: يبدأ المسار من المصطبة الصخرية الواقعة فوق المسارين 21 و22.
+      hash_origem: ab7b2c03113205d1
+      origem: ia
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  639b0rBQfkKwNp:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  6LbPkX9724vbfU:
+    conteudo:
+      texto: |-
+        # الوصول
+
+        تقع Baú في بلدية Pedro Leopoldo، في ناحية Lagoa de Santo Antônio، على بُعد نحو 50 كم من Belo Horizonte.
+
+        عند الخروج من Belo Horizonte باتجاه مطار Confins الدولي (MG-010)، ادخل عند التقاطع المؤدي إلى مدينة Pedro Leopoldo وتابع السير على طريق MG 424. بعد تجاوز Pedro Leopoldo، واصل السير على الطريق السريع باتجاه Matozinhos، ثم انعطف يميناً عند تقاطع الحزام الناقل للخامات الذي يعبر فوق الطريق وصولاً إلى ناحية Lagoa de Santo Antônio.
+
+        توجّه نحو ناحية Fidalgo مروراً بالقرب من بحيرة صغيرة حتى تصل إلى Rua Pacífico Rodrigues.
+
+        **الإحداثيات الجغرافية للمدخل:** -19º33'12.5 -43º59'23.4
+
+        ![منظر المخرج على طريق MG 424](imagens/acesso_p0_i6.webp)
+
+        ![المسار حتى مدخل Baú](imagens/acesso_p0_i8.webp)
+
+        ![منظر مدخل المزرعة](imagens/acesso_p0_i10.webp)
+      hash_origem: 17449b69c6775ac5
+      origem: ia
+    titulo:
+      texto: الوصول
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  6NPcA8rCHzXHEq:
+    descricao:
+      texto: نفس المرساة العلوية للمسار 1
+      hash_origem: 00b32df4a66072d7
+      origem: ia
+  7H571BTtdnxILf:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  7MOvMnNTds8jZr:
+    descricao:
+      texto: |-
+        **الوصول:** بمتابعة الطريق انطلاقاً من موقف السيارات، يكون هذا هو القطاع الأول الذي تصادفه عند الوصول إلى الكتلة الصخرية.
+
+        **الإحداثيات عند قاعدة مسار É Brincadeira:** -19º32.879’ -43º59.337’
+      hash_origem: a2a59254cd92b32a
+      origem: ia
+  7UO6fxo7rh1q7X:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  9F7ec7AskioCH1:
+    descricao:
+      texto: '**الوصول:** بمتابعة الطريق انطلاقاً من موقف السيارات، تصل إلى الجزء
+        السفلي من قطاع Entrada. ما عليك سوى الصعود نحو اليمين بمحاذاة الجدار الأصفر.'
+      hash_origem: 1d6ebc380b450e96
+      origem: ia
+  A49Y42oN81KPs0:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  BWPnk2wxFb4Jvb:
+    descricao:
+      texto: |-
+        **الوصول:** عند الخروج من موقف السيارات، اسلك الدرب المتجه يميناً. وبعد نحو 10 دقائق من المشي ستجد المفترق المؤدي إلى القطاع.
+
+        **الإحداثيات في Onda de Calcário:** -19º32.890 -43º59.578
+      hash_origem: f81eb8a12c8ddb0d
+      origem: ia
+  Bws0Q3Of226lPx:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  CtxqyAwqmrD1a5:
+    descricao:
+      texto: |-
+        **الوصول:** عند الوصول إلى الكتلة الصخرية في قطاع Entrada، اسلك الدرب المتجه يميناً نحو دورات المياه. وبعد المرور بقاعدة مساري «Retorno de Pitu» و«Mar Revolto»، تابع السير بضعة أمتار إضافية لتصل إلى قاعدة مسار «Sentinela».
+
+        **الإحداثيات عند قاعدة مسار Sentinela:** -19º32.867’ -43º59.381’
+      hash_origem: e8b3422a68b69522
+      origem: ia
+  D3Z6wAxrs5n9Yo:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  D9BI3sxq0JRMSf:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  DKo4a4Q8Qjbrtk:
+    descricao:
+      texto: |-
+        **الوصول:** بعد مغادرة قطاع Sentinela، تابع السير على الدرب باتجاه Onda de Calcário. وبعد نحو 5 دقائق من المشي، انعطف نحو درب إلى اليسار يمرّ بالقرب من بعض الكتل الصخرية، ثم اعبر البوابة المعدنية واصعد تلّة صغيرة، وستجد القطاع على يسارك.
+
+        **الإحداثيات في Vale do Cinema:** -19º32.941’ -43º59.459’
+      hash_origem: 2a43019e7c3a146d
+      origem: ia
+  DVZ0GM3BEwI9eE:
+    conteudo:
+      texto: |-
+        # قواعد الزيارة
+
+        كما هو الحال في جميع مناطق التسلق، يجب الالتزام بمبادئ الحد الأدنى من الأثر البيئي، وتبقى السلامة مسؤولية فردية وحصرية لكل متسلق.
+
+        تقع منطقة التسلق في Baú ضمن ملكية خاصة تعود للسيد José Celso. ولضمان استمرار فتحها أمام المتسلقين، من الضروري الالتزام بقواعد الزيارة التالية:
+
+        - رسوم الزيارة: 25.00 ريالاً برازيلياً (R$ 25,00)؛
+        - **ارتداء الخوذة إلزامي، ويجب على كل زائر إحضار معداته الخاصة.**
+        - **يُشترط انضمام الممارس إلى مجموعة WhatsApp الإخبارية الخاصة بمنطقة Baú للاطلاع على قواعد السلوك والأنظمة المحلية والمستجدات المهمة للمنطقة.**
+
+        ![Larissa Correa تؤمّن لـ Bruno Lapertosa في قطاع Segundo Andar](imagens/regras_visitacao_p0_i6.webp)
+
+        - ساعات العمل: من 08:00 صباحاً حتى 18:00 مساءً، طوال أيام الأسبوع للتسلق؛
+        - إغلاق أي بوابة أو حاجز سلكي أو خشبي بعد المرور؛
+        - يُمنع أخذ أي شيء من الموقع (أحجار، شتلات، أزهار، إلخ)؛
+        - الالتزام الدائم بالسير على الدروب المحددة؛
+        - عدم إجراء أي تعديل على المسارات أو فتح مسارات جديدة دون إبلاغ فريق العمل المسؤول عن الموقع؛
+
+        ![Marina Rocha - مسار Fusca Azul](imagens/regras_visitacao_p0_i7.webp)
+
+        **ملاحظة:** يشمل عدد نقاط الحماية المذكور في الدليل مثبتات المسار مضافاً إليها نقطة التثبيت العلوية (المرساة) بنقطة أو نقطتين. فعلى سبيل المثال، إذا ذُكر 6 + 2 في خانة الحماية، فهذا يعني 6 مثبتات/بولتات + المرساة العلوية.
+
+        **ملاحظة 2:** المسارات ذات الحماية المتحركة أو المختلطة مُشار إليها باللون الأحمر في الدليل. ويعمل فريق العمل على مضاعفة نقاط المراسي العلوية لهذه المسارات ووضع أسمائها عند القاعدة.
+
+        **ملاحظة 3:** تحتوي بعض المواقع على مراسٍ منخفضة للتسلق بالحبل العلوي (توب روب) مخصصة لدورات التسلق، وهي محددة باللون الأصفر في أدلة المسارات (التوبو).
+
+        **يُمنع منعاً باتاً دخول المغارة دون مرافقة مرشد من المزرعة.**
+      hash_origem: f49209536a4afa81
+      origem: ia
+    titulo:
+      texto: قواعد الزيارة
+      hash_origem: e430608abc91b7e1
+      origem: ia
+  DxdUAdAxKVIYjX:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  EwPpN7AmQraGkK:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Fm5IYXxFJZ2avM:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Fya8VhImuKKlNV:
+    descricao:
+      texto: '**الوصول:** بمتابعة السير على الدرب بعد مدخل قطاعَي Escola وGeriatria،
+        اعبر البوابة المعدنية واتبع اللوحات الإرشادية نحو القطاع. تستغرق المسافة نحو
+        15 دقيقة مشياً من قطاع Entrada.'
+      hash_origem: 709458b3268611bc
+      origem: ia
+  GAsDv71Fd7lhDX:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  GL3iDltoUymh3B:
+    protecoes_moveis:
+      texto: مختلطة (حماية ثابتة ومتحركة)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  IUDx7TtmxLnQ0f:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Ia5LL26e7nQI3C:
+    conteudo:
+      texto: |-
+        # تنبيه
+
+        التسلق رياضة تنطوي على مخاطر، ولا تغني الكتيّبات والأدلة عن التدريب والإشراف المهني. فباستخدام معدات عالية الجودة وتلقي التدريب المناسب فقط يمكن تقليل مخاطر هذه الرياضة إلى أدنى حد.
+
+        إذا كنت لا تجيد التسلق بعد، فابحث عن مدرسة تضم مدربين مؤهلين. تجنّب التعلم بأسلوب التجربة والخطأ، لأن حوادث التسلق قد تكون بالغة الخطورة، مما يجعل الإرشاد المهني أساسياً لفهم مختلف تقنيات السلامة على النحو الصحيح.
+
+        المعلومات الواردة في هذا الدليل مخصّصة فقط للتعريف بأكثر المواقع ارتياداً ومساراتها الرئيسية، ولا تضمن السلامة الإنشائية للمثبتات الثابتة في المسارات المشار إليها. كما لا يتحمل المؤلفون أي مسؤولية عن استخدام المعلومات الواردة في هذا الدليل أو إساءة تفسيرها.
+
+        يرجى العلم أن بعض البيانات الواردة في الدليل ذات طابع تقديري (مثل درجة الصعوبة على سبيل المثال)، وأن استخدامك لهذا الدليل يعني إقرارك بأن الوفاة أو الحوادث الجسيمة هي مخاطر متأصلة في تسلق الصخور، وتحمّلك الكامل لمسؤولية أفعالك.
+
+        يُنصح بارتداء الخوذة طوال فترة التواجد في مناطق التسلق.
+
+        أُعدّ هذا الدليل بأيدي متسلقين ولا يهدف إلى أي ربح مالي. وكأي عمل بشري، قد يعتريه الصواب والخطأ؛ لذا فإن أي استفسار أو اقتراح أو إشادة محل ترحيب كبير.
+
+        تذكّر دائماً:
+
+        **يجب أن تكون السلامة دائماً الجانب الأهم في كل نشاط تسلق مهما كان.**
+
+        **أنت المسؤول الأول عن سلامتك؛ احترم حدود قدراتك وتحلَّ بالحذر.**
+      hash_origem: e1744e3ac1bb6825
+      origem: ia
+    titulo:
+      texto: تنبيه
+      hash_origem: 3e1da47705789333
+      origem: ia
+  Iv9FxJcfyxliP9:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  J56dUyYQb6qcvM:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  JKvFyKMkrPz9UF:
+    descricao:
+      texto: |-
+        **الوصول:** عند الوصول إلى الكتلة الصخرية في قطاع Entrada، اتبع الدرب إلى اليسار بمحاذاة الكتلة والمغارة. أول مسار في القطاع هو «Era de Aquários». ويمتد الدرب نحو اليسار من خارج المغارة.
+
+        **وصول بديل:** بالالتفاف حول الكتلة الصخرية من جهة اليمين انطلاقاً من قطاع Pasto والصعود نحو الجدار الصخري؛ ويقودك هذا المسار إلى قاعدة مسار «Primeira Batida».
+
+        تذكير: لا يُسمح بدخول المغارة إلا برفقة مرشد من المزرعة.
+      hash_origem: af80f9f20e9d60e7
+      origem: ia
+  JekoL6jTChhEtc:
+    protecoes_moveis:
+      texto: مختلطة (حماية ثابتة ومتحركة)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  KlUxAcdYqmELha:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  KvWWXavQtzrA3H:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  L1Gmc09yWTvADR:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  LPLcjyLyZDlyih:
+    descricao:
+      texto: |-
+        **الوصول:** عند الوصول إلى الكتلة الصخرية في قطاع Entrada، اسلك الدرب المتجه يميناً نحو دورات المياه. وبعد تجاوز قطاع Sentinela، يقودك المدخل الأول على اليمين إلى Vale dos Espinhos. وإذا واصلت الصعود على الدرب، ستصل إلى المفترق المؤدي إلى قطاعَي Mr. Bean وOnda de Calcário.
+
+        سُمّي هذا القطاع تكريماً للمتسلق Leandro Ianotta، الذي فقد حياته وهو يمارس شغفه الأكبر على جبل Fitz Roy في باتاغونيا الأرجنتينية. وكان Leandro المعروف بلقب Mr. Bean شغوفاً بمنطقة Baú، حيث خطا أولى خطواته في مسيرته كمتسلق محترف في Gruta do Baú.
+
+        **إحداثيات قطاع Mr. Bean:** -20º35.832’ -46º20.498’
+
+        أعضاء فريق GT Baú لعام 2020: Márcio، وWilson، وRoberto Lincoln، وAndré “Dedé”، وOtto، وMichele “Joaninha”.
+      hash_origem: 19af57917bd2c45c
+      origem: ia
+  LpS2bs9NXtzlW5:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MToZRcmt4qCows:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MWGEnWkb4GnUIy:
+    conteudo:
+      texto: تقع كتلة Baú الصخرية في بلدية Pedro Leopoldo بولاية MG. وتُعد واحدة من
+        أبرز مناطق التسلق على الحجر الجيري في Minas Gerais، وتضم مئات المسارات بمختلف
+        درجات الصعوبة.
+      hash_origem: 78a1a02404413066
+      origem: ia
+    titulo:
+      texto: عن المنطقة
+      hash_origem: 61113423d8826255
+      origem: ia
+  NpBlLODB7riPMn:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  OXoKlaWUGNhx9J:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Obb4Old3q9uFNe:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  P7nxzdXyMDBoEq:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  PtlE2kPUwqwJts:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Q4rWntFqeCdvzz:
+    descricao:
+      texto: المسار مغلق مؤقتاً بسبب وجود النحل.
+      hash_origem: ff54837aec261eea
+      origem: ia
+  RF3oOFD4ZS5KTD:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  RNRYM9CoGH8j3v:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  TEug3q4ooF0THG:
+    descricao:
+      texto: حماية ثابتة (مثبتات)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  TJXqMn0xFCddXJ:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  TpNzLRDZ0jedzu:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: مختلطة (حماية ثابتة ومتحركة)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  USClmdmv9gFefa:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  UxICLHlRIlaDJt:
+    descricao:
+      texto: غير مكتمل
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  Wk76BKCNh2qEbR:
+    conteudo:
+      texto: |-
+        # مرافق وأنشطة أخرى في Gruta do Baú
+
+        تقع منطقة التسلق في Gruta do Baú داخل مزرعة Fazenda Gruta do Baú، التي تُعد بحد ذاتها وجهة سياحية مميزة. وتضم المزرعة العديد من الأنشطة والمرافق الأخرى مما يجعلها نزهة رائعة لجميع أفراد العائلة، ومن أبرزها:
+
+        ![مطعم يقدم الإفطار والغداء والوجبات الخفيفة](imagens/outras_atracoes_p0_i10.webp)
+
+        ![منتزه دراجات (Bike Park) يضم 18 كم من المسارات](imagens/outras_atracoes_p0_i7.webp)
+
+        ![إطعام الحيوانات](imagens/outras_atracoes_p0_i6.webp)
+
+        ![أنشطة ترفيهية للأطفال](imagens/outras_atracoes_p0_i9.webp)
+
+        ![ملعب للأطفال](imagens/outras_atracoes_p0_i8.webp)
+      hash_origem: f4c6feeaa27c772b
+      origem: ia
+    titulo:
+      texto: مرافق وأنشطة أخرى
+      hash_origem: a49221a435b220e2
+      origem: ia
+  WkeyEL7rV67XE7:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  WoiL7rWLyDZlvK:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  XrmhtoN5akykMY:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Yp2Lt8QP37BjRv:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Zazz5il9mKvyUZ:
+    paginas.explorar.conteudo:
+      texto: |-
+        # دليل تسلق GRUTA DO BAÚ
+
+        **PEDRO LEOPOLDO – MG**
+        **الطبعة الخامسة - أغسطس/2025**
+
+        **CHRISTIAN COSTA**
+
+        ![الغلاف](imagens/capa_p0_i15.webp)
+      hash_origem: fddfa8288c854a9e
+      origem: ia
+    resumo:
+      texto: منطقة تسلق كلاسيكية على الحجر الجيري في الإقليم، تضم مسارات رياضية وأخرى
+        بالحماية المتحركة.
+      hash_origem: 34b3af3349352e6b
+      origem: ia
+  ZmyY1PxrpV2zAd:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  aotAbgxMWMiLC4:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ayvGfM7D9EHQTW:
+    conteudo:
+      texto: |-
+        # التاريخ
+
+        تقع كتلة Baú الصخرية في بلدية Pedro Leopoldo على بُعد نحو 50 كم من Belo Horizonte. ويقع الموقع ضمن حدود محمية APA Carste de Lagoa Santa في ملكية خاصة تحتضن العديد من الكهوف والتكوينات الصخرية. وقد عثر علماء الكهوف داخل هذه المغارات على العديد من الأحافير إلى جانب تشكيلات كهفية (سبليوثيمات) ذات جمال نادر.
+
+        ![كتلة Baú الصخرية](imagens/historia_p0_i6.webp)
+
+        يعود اسم Gruta do Baú إلى تشكيل صخري في الكتلة يشبه ثقب المفتاح.
+
+        بدأ المتسلقون يرتادون Baú في تسعينيات القرن الماضي، عندما زارها Roberto Lincoln وRômulo Brandão — وكانا قد أنهيا للتو دورة تدريبية في التسلق — فأدركا إمكاناتها الهائلة وفتحا فيها أول مساراتهما، والتي تُعد اليوم من المسارات الكلاسيكية: «Retorno de Pitú» و«Sentinela».
+
+        ![Poliana Lisboa – مسار Arcanjo Gabriel](imagens/historia_p0_i7.webp)
+
+        في البداية، كانت خبرتهما في فتح المسارات وتركيب المثبتات محدودة، لكنهما تجاوزا نقص الخبرة والمعدات المناسبة بقدر كبير من الإبداع، ونجحا في فتح العديد من المسارات.
+
+        أما المالك الحالي فهو رجل الأعمال José Celso، وهو محب شغوف بالطبيعة وبكامل مجمّع Baú، يحرص على حسن التعايش ويبذل قصارى جهده ليشعر المتسلقون وكأنهم في بيتهم عند زيارة مزرعته. وبفضل طبيعته الودودة وحبه للحديث، تمتلئ اللقاءات معه دائماً بالقصص الشيّقة والضحك.
+      hash_origem: be0ecb5ca14de29f
+      origem: ia
+    titulo:
+      texto: التاريخ
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  c2s9SmdhtOaAST:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ekuW5vJ83PKwzT:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  g8bN0u93NatFr5:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  h6QXGsOVtXQxkL:
+    conteudo:
+      texto: |-
+        # الصيانة وفتح المسارات الجديدة
+
+        تعود الغالبية العظمى من مسارات كتلة Baú إلى تسعينيات القرن الماضي، وقد تجاوزت معظمها عشرين عاماً منذ فتحها. وبسبب تقادم المسارات، تآكلت العديد من المثبتات مع مرور الزمن ولم تعد صالحة للاستخدام. وحرصاً على توفير تسلق عالي الجودة وآمن في المقام الأول، تقوم مجموعة صغيرة من المتسلقين المحليين بشكل تدريجي باستبدال المثبتات ومضاعفة نقاط المراسي العلوية.
+
+        في عام 2020، تأسس فريق عمل لتنظيم وتنسيق فتح المسارات الجديدة بالتعاون مع مالك الأرض. وتجري أعمال فتح المسارات بوتيرة هادئة وتدريجية لتقليل الأثر البيئي على المنطقة.
+
+        شهد فريق عمل GT Baú تغييراً في أعضائه بمرور الوقت، وفي أغسطس 2025 يتألف من المتسلقين: André Braga، وChristian Costa، وIgor Andrade، وIule Ornelas، وMarcelo Novais، وMárcio Vasconcelos، وRoberto Lincoln، وSandro Almeida، وWilson Souza “Professor”.
+
+        ![أعمال صيانة على مسار Rayovac](imagens/manutencao_p0_i6.webp)
+
+        ![Mariana Costa تساعد في تثبيت اسم المسار الذي فُتح تكريماً لها](imagens/manutencao_p0_i12.webp)
+
+        ![أعمال صيانة على مسار Sentinela 1](imagens/manutencao_p0_i8.webp)
+      hash_origem: df03ee4b5eb53d51
+      origem: ia
+    titulo:
+      texto: الصيانة
+      hash_origem: 4b245401ad1bb59a
+      origem: ia
+  j2fIeXo0RcTvMb:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  jToAJ0o5v1Xgpz:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  kRRbBpiCAiblNC:
+    descricao:
+      texto: |-
+        **الوصول:** بعد تجاوز قطاع Sentinela، واصل السير عبر صعود قصير على الدرب ثم اسلك التفرّع المتجه يساراً. تجنّب المرور عبر المغارة حفاظاً على التشكيلات الكهفية.
+
+        **الإحداثيات في Vale dos Espinhos بالقرب من المسارين 01 و02:** -19º32.872’ -43º59.426’
+      hash_origem: f0b6320f114c765a
+      origem: ia
+  ka606l3W2kLtXZ:
+    descricao:
+      texto: |-
+        **الوصول:** عند الوصول إلى الكتلة الصخرية في قطاع Entrada، اصعد المقطع الصخري القصير على يمين مسار Túnel do Tempo. اعبر نفقاً صخرياً وتوجّه يميناً صعوداً نحو قطاع Segundo Andar، حيث يكون الدخول عبر جسر مكوّن من جذعَي شجر خشبيين.
+
+        **الإحداثيات عند قاعدة مسار Doc Holliday:** -19º32.916’ -43º59.336’
+      hash_origem: fd0ce53e518fefa1
+      origem: ia
+  knpkaASIN2pqer:
+    descricao:
+      texto: حماية ثابتة (غير مكتمل – مثبتات على اليسار)
+      hash_origem: 30ab8dfaa4adf9fc
+      origem: ia
+  lFzRcmE84MK8Dh:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  lto10D0pZXNPbw:
+    descricao:
+      texto: حماية ثابتة (مثبتات)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  m10lVMFY2N5Apw:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  mPjshOotMbaQC3:
+    conteudo:
+      texto: |-
+        # خيارات الإقامة
+
+        ### منزل أو غرف للإيجار داخل Gruta do Baú نفسها
+
+        ![منزل أو غرف للإيجار داخل Gruta do Baú نفسها](imagens/opcoes_hospedagem_p0_i6.webp)
+
+        يضم مجمّع المزرعة منزلاً يمكن استئجاره بالكامل لمجموعة، أو استئجار الغرف فيه بشكل منفصل. يقع بمحاذاة المدخل مباشرةً، ويحتوي أيضاً على مسبح خاص وشرفة ذات إطلالة بانورامية.
+        **جهات الاتصال**
+        إنستغرام: @grutadobau
+        WhatsApp - José Celso: (31) 98771-1655
+
+        ### Rupestre da Lapa
+
+        ![Rupestre da Lapa](imagens/opcoes_hospedagem_p0_i7.webp)
+
+        نُزل للمتسلقين – إقامة مع وجبات أو بدونها، وموقف سيارات، ومنطقة تخييم، وغرف مشتركة وثنائية وأجنحة خاصة. يقدم الإفطار والغداء والوجبات الخفيفة والعشاء بالحجز المسبق.
+        **جهات الاتصال**
+        إنستغرام: @hospedagemrupestredalapa
+        WhatsApp - Helon أو Denise: (31) 99807-8392
+
+        ### Escalarte
+
+        ![Escalarte](imagens/opcoes_hospedagem_p0_i8.webp)
+
+        ملاذ للمتسلقين – إقامة على بُعد أقل من كيلومتر واحد من Gruta da Lapinha و13 كم من Gruta do Baú. يوفّر غرفاً مشتركة وثنائية وأجنحة خاصة.
+
+        ![الإقامة](imagens/opcoes_hospedagem_p0_i9.webp)
+        **جهات الاتصال**
+        إنستغرام: @escalar_te
+        WhatsApp – André Braga (Dedé): (31) 99831-3107
+      hash_origem: ca8f90d01d3e98d5
+      origem: ia
+    titulo:
+      texto: خيارات الإقامة
+      hash_origem: 4ad49d7daea9d266
+      origem: ia
+  mPwXvPKX07hSYQ:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  n8R0Lk8CBncleu:
+    protecoes_moveis:
+      texto: مختلطة (حماية ثابتة ومتحركة)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  n9yb2WeHFCH8Sf:
+    descricao:
+      texto: مسار طويل – استخدم حبلاً بطول 60 متراً
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  nDsGqyO9ogPRyN:
+    protecoes_moveis:
+      texto: مختلطة (حماية ثابتة ومتحركة)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  nFrEeEl1T7GNQo:
+    descricao:
+      texto: حماية ثابتة (مثبتات)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  p2ADn8oDDQPexM:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  pN9fjhBMXuRw8U:
+    descricao:
+      texto: |-
+        **الوصول:** بمتابعة الطريق انطلاقاً من موقف السيارات، يقع هذا القطاع على اليسار. وقبيل الوصول إلى الصخرة بقليل، اسلك الدرب المنحدر إلى اليسار.
+
+        **الإحداثيات عند قاعدة مسار Rolha de Algodão:** -19º32.911’ -43º59.268’
+      hash_origem: 23e617825020c99c
+      origem: ia
+  qeC3s4lzrRjQlQ:
+    descricao:
+      texto: نفس المرساة العلوية للمسار 16
+      hash_origem: 2e0a4fce14fd7748
+      origem: ia
+  qgfeTK1bkMbNme:
+    descricao:
+      texto: غير مكتمل
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  rOeXLFY663S0bd:
+    descricao:
+      texto: |-
+        **الوصول:** بعد مدخل قطاع Setor Mr Bean، تابع السير على الدرب باتجاه Vale da Onça. وبعد نحو دقيقة من المشي، ادخل الدرب المتفرّع إلى اليمين قبل البوابة المعدنية.
+
+        **وصول بديل:** عبر درب قطاع Setor Onda de Calcário.
+      hash_origem: 9f098bdd9d977d49
+      origem: ia
+  s65a7RceWE8Ysa:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5rs55zh0DT3qF:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5vhbyeUkmcb15:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  uSFxebYMAaDuwb:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  vkF6qC9DQ3L7CY:
+    descricao:
+      texto: |-
+        **الوصول:** بعد مدخل قطاع Setor Mr Bean، تابع السير على الدرب باتجاه Vale do Cinema. وبعد نحو دقيقة من المشي، ادخل الدرب المتفرّع إلى اليسار قبل البوابة المعدنية واصعد تلّة صغيرة.
+
+        خُصّص هذا القطاع لدروس التسلق وتجارب الزوار المبتدئين؛ إذ يضم مسارات سهلة للغاية مع تقارب في المسافات بين المثبتات لتسهيل التدريب.
+      hash_origem: bfc330e42fc327ef
+      origem: ia
+  vqwH9GQTC3TtN1:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  w9m4SBfmTV8cqK:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  yIdIJRHy1nNdYX:
+    descricao:
+      texto: المقطع الحاسم عند البداية فقط، ثم يصبح المسار سهلاً بعد ذلك.
+      hash_origem: 558c358d72a12a0e
+      origem: ia
+  zaCbZfICN0J66w:
+    protecoes_moveis:
+      texto: حماية متحركة
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia

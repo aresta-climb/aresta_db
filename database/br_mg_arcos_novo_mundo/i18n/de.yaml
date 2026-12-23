@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  0Im8sPD9odkqAH:
+    descricao:
+      texto: Ganztägig Schatten (variiert je nach Jahreszeit).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  OdFs8JW9wCjtyG:
+    descricao:
+      texto: 7c - 30 m
+      hash_origem: 481a8ba38e6d2960
+      origem: ia
+  QArnublqT36RuD:
+    descricao:
+      texto: 8a - 40 m
+      hash_origem: 25188827e04fb959
+      origem: ia
+  QBRI9nQlPqymuy:
+    descricao:
+      texto: Route mit mobilen Sicherungsmitteln
+      hash_origem: 348a2f36f94f63ba
+      origem: ia
+  lK5vPq7hG9LKIk:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partnerschaften
+
+        Partner der Aktualisierung 2023 der Topos der Felsmassive, Sektoren und Sportkletterrouten in Arcos, Pains und Umgebung - MG.
+
+        ![Partnerschaften](imagens/parcerias_p0.webp)
+
+        Um dieses Projekt und die nächste Aktualisierung zu unterstützen:
+
+        - **Kontakt/Informationen:** @abrigobase
+        - **Aktualisierungen/Vorschläge:** abrigobase@gmail.com
+        - **Beitrag/Partnerschaft:** Pix 37 99918-3634
+      hash_origem: ae0f358f8ff39871
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Felsmassiv NOVO MUNDO
+
+        Corumbá zwischen Arcos und Pains - MG - Brasilien
+
+        ![Titelbild](imagens/capa_p0.webp)
+
+        TOPO - JUNI - 2023
+
+        Entwickelt von: alexsandro
+      hash_origem: 52a07ba2e9584893
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Wichtige Hinweise
+
+        Dieses Topo dient ausschließlich als Orientierungshilfe vor Ort und ist keine Anleitung für die Ausübung des Klettersports. Für die hier enthaltenen Informationen übernehmen wir keine Haftung; sie stellen lediglich eine persönliche Einschätzung dar.
+
+        ## ACHTUNG
+
+        Die Namen der Routen, die jeweiligen Erstbegeher und die vorgeschlagenen Schwierigkeitsgrade sind das Ergebnis mündlicher Recherchen unter den Kletterern vor Ort, da es zuvor keine schriftlichen Aufzeichnungen zu diesem Thema gab (abgesehen von früheren Führern). Diese Arbeit kann daher Fehler enthalten, die bitte nicht als mangelnden Respekt verstanden werden sollten. Ziel ist es, das Klettern im zentralen Westen von Minas Gerais so genau wie möglich zu dokumentieren und bekannt zu machen.
+
+        ## ANMERKUNG
+
+        Da bei einigen Routen die Erstbegeher unbekannt sind, wurde zur Kennzeichnung Spitzname + (*) verwendet. Sollten Ihnen Fehler in den Angaben dieses Topos auffallen, senden Sie mir bitte eine Korrektur. Ich nehme diese gerne auf, da alle Kletterinnen und Kletterer von der Weiterentwicklung dieses Werks profitieren.
+
+        Vielen Dank an alle Erstbegeherinnen und Erstbegeher – **DANKBARKEIT** gebührt euch jederzeit!!!
+
+        Grafik/Organisation/Produktion: **alexsandro martins** / 7. Version / Aktualisierung 2023 / Überprüfung und vorgeschlagene Routenbewertungen: **Grupo de Trabalho**
+
+        # VERHALTE DICH RÜCKSICHTSVOLL!
+
+        **BENUTZE NUR DIE HAUPTWEGE; Die Höhlen sind keine Toiletten!** Verrichte deine Notdurft zu Hause; falls es sich nicht vermeiden lässt, gehe weit weg von den Felsen und bedecke alles mit Laub oder Erde; **Nimm deinen gesamten Müll wieder mit** – ebenso den Müll unachtsamer Besucher (einschließlich Toilettenpapier, Plastikflaschen, Zigarettenstummel, Bonbonpapier...); Heimische Tiere und Pflanzen müssen an ihrem Platz bleiben. Denke daran, dass du dich in ihrem natürlichen Lebensraum befindest, der respektiert werden muss; Haustiere (z. B. Hunde) sollten nicht mitgebracht werden – so schützt du sie vor Wildtierkrankheiten und umgekehrt; Lagerfeuer können Brände auslösen und schädigen das Gebiet; Parke ordentlich und nur an den vorgesehenen Stellen, um den Verkehr anderer Fahrzeuge nicht zu behindern; Verwende geeignete Sicherheitsausrüstung und überprüfe ihren Zustand; Vorsicht vor losem Gestein, besonders in neueren Sektoren und Routen; Kontaktiere vor dem Einrichten einer neuen Kletterroute unbedingt die GT.
+      hash_origem: dc81a4f820c85d57
+      origem: ia
+    resumo:
+      texto: Ein schönes Kalkstein-Felsmassiv zwischen Arcos und Pains mit Routen
+        vom 5º bis zum 9º Grad (brasilianische Bewertungsskala).
+      hash_origem: afa34b3be2a7270c
+      origem: ia
+  nIOWzLtH4ywz3K:
+    descricao:
+      texto: ohne Namen
+      hash_origem: c577b11ba723406c
+      origem: ia
+  sNFsCYKIltcEmd:
+    descricao:
+      texto: Schatten von 7 Uhr bis 13 Uhr (variiert je nach Jahreszeit).
+      hash_origem: 5a1c9397880cb298
+      origem: ia
+  yG7HVnmCLiTAY9:
+    descricao:
+      texto: |-
+        Schatten von 7 Uhr bis 13 Uhr (variiert je nach Jahreszeit).
+        Auch bekannt als Setor Praça Aristóteles.
+      hash_origem: 14d04bdcb1126c9d
+      origem: ia
+  yy0t8zuwWuZbNZ:
+    descricao:
+      texto: Schatten von 7 Uhr bis 12 Uhr (variiert je nach Jahreszeit).
+      hash_origem: a8cff231b0fee535
+      origem: ia

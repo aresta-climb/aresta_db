@@ -1,0 +1,364 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  11SkoWxjy0dJmt:
+    protecoes_moveis:
+      texto: Clásica. Rápel desde la chapa con cordino.
+      hash_origem: 47a6adf0a6d1d1af
+      origem: ia
+  7pHoINM0yFCJ1V:
+    descricao:
+      texto: Sin terminar.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  ASLKnxeEws2kaG:
+    descricao:
+      texto: |-
+        El sector "Panelinha" está compuesto por paredes oscuras con formas circulares que recuerdan a "cazuelas" (panelas). El objetivo principal de sus aperturas fue ampliar las opciones para principiantes mediante paredes cortas, verticales y con gran variedad de presas, pero que exigen movimientos de escalada muy interesantes.
+
+        El sector cuenta con excelente ventilación y tiene más sombra durante las horas de sol fuerte que el sector inferior (Setor de Esquerda).
+
+        Es posible rodear la roca para acceder al descuelgue de las vías; para algunos instructores, esto facilita la enseñanza de maniobras de montaje de reuniones y desmontaje de vías.
+
+        Vista panorámica de la escuela y de la ciudad.
+
+        ![Caipora - 5º](imagens/setor_panelinha_p1_i1.webp)
+
+        ![Vista del Mirador](imagens/setor_panelinha_p1_i0.webp)
+      hash_origem: eab5969e09efafa5
+      origem: ia
+  Ac3qdS73pE0QaJ:
+    descricao:
+      texto: |-
+        Sector con gran concentración de vías, con predominio del séptimo grado brasileño y una altura media de entre 15 y 25 metros.
+
+        Vías físicas con estilos de escalada muy variados que exigen un buen repertorio de movimientos y resistencia. El inicio del sector es más amplio y tiene pies de vía limpios, pero al acercarse a las escaleras que dan acceso al sector "Sentinela" conviene extremar la precaución para evitar accidentes, ya que ese tramo es bastante empinado.
+
+        Atención al pie de vía de algunas líneas al final del sector.
+
+        También al final del sector, en la mayoría de las vías se recomienda salir con la primera chapa chapada.
+
+        ![Classe Social 8c/9a](imagens/setor_7_paralelo_p0_i2.webp)
+
+        ![Até mas amigos 6º sup](imagens/setor_7_paralelo_p1_i0.webp)
+
+        ![Eu sei o meu ofício 7a](imagens/setor_7_paralelo_p1_i1.webp)
+
+        ![Más Fotos](imagens/setor_7_paralelo_p2_i0.webp)
+      hash_origem: 81052b56b32aaa79
+      origem: ia
+  Ct2zGJzzBPgpOs:
+    descricao:
+      texto: Mixta / 4 chapas + reunión doble.
+      hash_origem: 0c6847ebff4f3641
+      origem: ia
+  EaM54aq9IJD36r:
+    descricao:
+      texto: |-
+        Sector algo más apartado, situado tras subir las escaleras del sector "7 Paralelo". Recibe mucha insolación entre las 11:00 y las 15:00 h.
+
+        Desde este sector se puede acceder al paso hacia el mirador de la cima de Sinuosa.
+
+        Una bonita pared amarillenta, con excelente variedad de presas y carácter deportivo. Aunque son más cortas, las vías de este sector son exigentes debido al ligero desplome de la roca.
+
+        ![Foto 2](imagens/setor_sentinela_p1_i0.webp)
+
+        ![Foto 3](imagens/setor_sentinela_p1_i1.webp)
+
+        ![Más fotos](imagens/setor_sentinela_p2_i0.webp)
+      hash_origem: 16c36c80a9abebb5
+      origem: ia
+  EuvGinSxRRc3MY:
+    descricao:
+      texto: Proyecto (sin primera ascensión).
+      hash_origem: af40cce1e449bbc8
+      origem: ia
+  HkYXUalaj3JLcz:
+    descricao:
+      texto: Sin terminar.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  Iv6LZSwx9Zu7I1:
+    descricao:
+      texto: La primera vía del sector.
+      hash_origem: 74132d0c6e773415
+      origem: ia
+  MS2eRZzzrBzAxC:
+    protecoes_moveis:
+      texto: Clásica. Rápel desde la chapa con cordino.
+      hash_origem: 47a6adf0a6d1d1af
+      origem: ia
+  TU7ksiizSIZqH4:
+    descricao:
+      texto: |-
+        Cuenta con pocas vías, pero aun así alberga uno de los mayores retos de la escuela hasta el momento: "Sou Fria 9a". Se trata de una vía en una arista muy desplomada, de colocación y muy técnica, que impresiona por la belleza de su línea y por su paso clave (crux), un problema de bloque estimado en V4/V5.
+
+        La vía "Mordida de Égua 5º" es muy repetida por principiantes y forma parte de las vías más elogiadas de Sinuosa.
+
+        ![Sou Fria 9a](imagens/setor_gameleira_p1_i0.webp)
+
+        ![Sou Fria 9a Foto 2](imagens/setor_gameleira_p1_i1.webp)
+      hash_origem: 56f03608f83f6ae0
+      origem: ia
+  V04iCo3Npy8O8F:
+    descricao:
+      texto: |-
+        Uno de los sectores más recientes desarrollados en la escuela, el "Setor de Esquerda" está formado por una hermosa pared de tonos claros, amarillos y rojizos caracterizada por concreciones y cristales de colores. La pared es relativamente baja, con vías de hasta 15 metros. Destaca "Inimigos do Estado, 6º sup", la primera vía del sector.
+
+        El sector recibe bastante sol, por lo que es preferible escalar aquí en las horas más frescas del día.
+
+        Es ideal para grupos de hasta 8 personas.
+
+        Al contar con vías de grado bajo y estar junto al sector "Panelinhas", resulta ideal para principiantes.
+
+        ![Milicianos 5º](imagens/setor_de_esquerda_p1_i0.webp)
+
+        ![Inimigos do Estado 6º sup](imagens/setor_de_esquerda_p1_i2.webp)
+
+        ![Vista desde el descuelgue de "Inimigos do Estado" 6º sup](imagens/setor_de_esquerda_p1_i1.webp)
+      hash_origem: adf14fafb827398f
+      origem: ia
+  WzxHHWWHXEWeGH:
+    descricao:
+      texto: Proyecto (sin primera ascensión).
+      hash_origem: af40cce1e449bbc8
+      origem: ia
+  X6OTknRVmaiSvG:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # FICHA TÉCNICA
+
+        ![Ficha Técnica](imagens/ficha_tecnica_p0_i0.webp)
+
+        **APOYO:** JGARILIO
+
+        **COLABORADORES:** GE7
+
+        **CROQUIS:** JEAN CARLOS, LUCIANA DOS ANJOS, YURI VIEIRA, HUGO AGUIAR, HENRIQUE BARCELOS, RICARDO "ANIMAL", TADEU RASSI, MICHEL ÂNGELO y CARLOS SOUZA.
+
+        **FOTOS:** JEAN CARLOS, LUCIANA DOS ANJOS.
+
+        **EDICIÓN:** JEAN CARLOS
+
+        **REDES SOCIALES:**
+        - Facebook: [facebook.com/ge7escalada](https://facebook.com/ge7escalada)
+        - Instagram: [@sinuosaclimb](https://instagram.com/sinuosaclimb)
+
+        **EDICIÓN:** 2019-1
+      hash_origem: 48d6b961556c207d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Croquis Sinuosa - Sete Lagoas, MG
+
+        ![Portada](imagens/capa_p0_i0.webp)
+
+        Este es el croquis de Sinuosa, ubicada en Sete Lagoas, MG.
+      hash_origem: f83a8e00099919d0
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Normas y Seguridad
+
+        **LEE CON ATENCIÓN**
+
+        - MANTENTE ATENTO A LA SEGURIDAD.
+        - FIRMA EL DESCARGO DE RESPONSABILIDAD.
+        - CAMINA ÚNICAMENTE POR LOS SENDEROS EXISTENTES.
+        - ATENCIÓN CON LAS VÍAS INACABADAS.
+        - NUNCA HAGAS HOGUERAS.
+        - EVITA AGLOMERACIONES Y ALBOROTOS.
+        - LLÉVATE TU BASURA Y, SI TU AMIGO DEJA ALGO, LLÉVATE LA SUYA TAMBIÉN.
+        - ATENCIÓN CON ABEJAS Y ANIMALES VENENOSOS.
+        - LOS MENORES DEBEN IR ACOMPAÑADOS POR UN RESPONSABLE LEGAL.
+      hash_origem: 86cc05994e32e5a4
+      origem: ia
+  Y0HfMhKKS4XTWG:
+    protecoes_moveis:
+      texto: Equipo de protección clásica. 1 chapa + reunión de 2 chapas.
+      hash_origem: 624ec0beab6c4fe9
+      origem: ia
+  YDntm65nIZs31H:
+    descricao:
+      texto: |-
+        Sector situado justo en la entrada. Pared extensa, alta y con tramos muy desplomados. La belleza de la pared impresiona por sus colores, formas curiosas y la magnitud de su techo. El pie de vía es limpio, amplio y admite grupos grandes; también es ideal para colgar hamacas al estar a la sombra todo el día y bien ventilado.
+
+        Con lluvia es posible escalar algunas vías. Sector todavía poco explorado, a pesar de su enorme potencial para vías de alto grado.
+
+        ![Sabbath Blood Sabbath 9a](imagens/setor_death_horse_p1_i0.webp)
+
+        ![Más fotos](imagens/setor_death_horse_p1_i1.webp)
+      hash_origem: b10102e57ef8d048
+      origem: ia
+  fueKv7mvJ5Mon2:
+    descricao:
+      texto: |-
+        El sector con mayor concentración de vías, con predominio de líneas más altas y verticales con entradas o pasos cortos en desplome; algunas vías son de resistencia y otras de bloque (crux), lo que garantiza una escalada variada todo el día.
+
+        El valle es el sector con más espacio para varios grupos, ideal para colgar hamacas y tomarse un descanso.
+
+        Por la mañana es bueno para escalar hasta las 10:00 h y después de las 15:00 h el sol es más suave en la parte alta de las vías.
+
+        Fue el segundo sector abierto por los pioneros de Sinuosa en la década de los 90.
+
+        ![Tiu Marreteiro 8a](imagens/setor_vale_das_sombras_p2_i1.webp)
+
+        ![Fotos](imagens/setor_vale_das_sombras_p3_i0.webp)
+      hash_origem: ccae011bfb28192b
+      origem: ia
+  fyfKwpjia4v9mZ:
+    descricao:
+      texto: Proyecto (sin primera ascensión).
+      hash_origem: af40cce1e449bbc8
+      origem: ia
+  gx7Ewcn5YCbgCs:
+    conteudo:
+      texto: |-
+        # Información para el Visitante
+
+        ## Mejor Época
+        En Sinuosa, la mejor temporada para escalar es entre mayo y septiembre, cuando el clima de la región es ideal para la actividad.
+
+        ## Dónde Alojarse
+        La ciudad de Sete Lagoas/MG cuenta con varias opciones de alojamiento, como hoteles, posadas y hostales. La ciudad aún no dispone de refugio específico para escaladores.
+
+        ## Alimentación
+        Hay un supermercado y un restaurante justo al lado del acceso a la zona de escalada, en el Shopping Sete Lagoas.
+
+        ---
+
+        ## Lugares para Visitar
+        - **Serra Santa Helena:** Excelente opción para paseos con familia y amigos.
+        - **Gruta Rei do Mato:** Monumento Natural Estatal y una de las cuevas más importantes de Brasil, con pinturas rupestres y formaciones únicas que solo se encuentran aquí y en España.
+        - **Lagoas da Cidade:** De gran importancia cultural, conocidas por el apodo de "La ciudad de los Lagos Encantados".
+        - **Museu do Ferroviário:** Ubicado en la antigua Estação do Brasil.
+        - **Museu Municipal:** Cuenta la historia de la ciudad desde la época de los arrieros (tropeiros) de Fernão Dias.
+        - **Museu de Mineralogia:** Uno de los museos de mineralogía más destacados del país.
+
+        ---
+
+        ## Equipo Sugerido
+        - Equipo de escalada deportiva (cintas exprés).
+        - Con una cuerda de 60 m es suficiente, aunque una de 70 m facilita las pocas vías más largas.
+        - Para quienes disfrutan de la escalada clásica, hay algunas posibilidades en Sinuosa.
+
+        ## Tipo de Roca
+        Caliza
+
+        ---
+
+        ## Zonas de Escalada Cercanas a Sete Lagoas
+        - **Gruta do Baú:** 48 km
+        - **Gruta da Lapinha:** 55 km
+        - **Lapa do Seu Antão:** 51 km
+        - **Sítio do Rod:** 58 km
+        - **Serra do Cipó:** 112 km
+        - **Pedra Rachada:** 102 km
+      hash_origem: fce945771a5961b0
+      origem: ia
+    titulo:
+      texto: Turismo y Equipamiento
+      hash_origem: 9897216b3086f6cb
+      origem: ia
+  hlXiBaHK9X6edI:
+    protecoes_moveis:
+      texto: Clásica; comparte la reunión de "Só de 70".
+      hash_origem: f236f58915bb7c7b
+      origem: ia
+  o4WxaBe8QFiyJ4:
+    conteudo:
+      texto: |-
+        # Curiosidades del lugar
+
+        La zona de escalada está situada en la **Fazenda Arizona**, una propiedad privada ubicada dentro del área urbana de Sete Lagoas, Minas Gerais. Se encuentra a media ladera del Área de Protección Ambiental **APA Serra de Santa Helena** (Latitud: 19°27'38.39"S, Longitud: 44°16'42.95"O), donde hay presencia de metacalcarenitas y afloramientos calizos, con cobertura vegetal de bosque estacional semicaducifolio y la parte baja cubierta de sedimentos donde predomina la vegetación característica del Cerrado.
+
+        En 1937, en la primera edición del libro "As Grutas de Minas Gerais" del antiguo IBGE, la zona es denominada **"Lapa Arizona"**, donde se describen diversos detalles del afloramiento.
+
+        El nombre **"Sinuosa"** fue dado por escaladores locales a mediados de la década de los 90 debido a la curiosa forma del árbol situado en el Setor Primórdios. Las primeras vías de la escuela se abrieron hace más de 20 años, pero no fue hasta 2013 cuando volvió a desarrollarse con la apertura de nuevas líneas.
+
+        También existe una **cueva vertical** explorada por espeleólogos con más de 100 metros de profundidad, varios salones en su recorrido, impresionantes formaciones de "esponjas calizas" y otras curiosidades propias del terreno kárstico.
+      hash_origem: 33e198858e43e9c1
+      origem: ia
+    titulo:
+      texto: Curiosidades
+      hash_origem: 9c23c144b87064b3
+      origem: ia
+  qey8xcqcLCOOwp:
+    descricao:
+      texto: |-
+        El sector donde empezó todo en la década de los 90: una pared con gran concentración de vías de características muy distintas. Las vías tienen excelentes pies de vía y bastante espacio para grupos, ideales para colgar hamacas y descansar, ya que el sector permanece a la sombra todo el día.
+
+        ![De volta às origens 8a foto 2](imagens/setor_primordios_p0_i2.webp)
+
+        ![Chaminé Retinida 6º sup](imagens/setor_primordios_p1_i0.webp)
+
+        ![Foto 4](imagens/setor_primordios_p1_i1.webp)
+
+        ![Foto 5](imagens/setor_primordios_p1_i2.webp)
+
+        ![Más Fotos](imagens/setor_primordios_p2_i0.webp)
+      hash_origem: 63147677bf5e3c22
+      origem: ia
+  sBwvh9i7PSOnXZ:
+    descricao:
+      texto: Proyecto.
+      hash_origem: befd021e604750b2
+      origem: ia
+  sOiNJJZ6QIc3SN:
+    protecoes_moveis:
+      texto: Clásica / Reunión doble.
+      hash_origem: a47d17f213dbe535
+      origem: ia
+  tCgWqjavzFU2ic:
+    descricao:
+      texto: Vía de clásica.
+      hash_origem: 320bcbd487ba5f8a
+      origem: ia
+  y5spqBYWeiVQxh:
+    conteudo:
+      texto: |-
+        # Consideraciones Finales
+
+        ![Consideraciones Finales](imagens/consideracoes_finais_p0_i0.webp)
+
+        La zona de escalada deportiva **"Sinuosa"** presenta bajos índices de degradación ambiental relacionados con la práctica del deporte. Entre los aspectos ambientales analizados, la apertura de senderos y nuevos sectores es lo que presenta un mayor coeficiente de intervención debido a la eliminación de vegetación y exposición del suelo.
+
+        Se concluye además que la zona posee un gran potencial para abrir nuevos sectores, estimándose la posibilidad de superar las **150 vías**. Cabe destacar que la presencia de escaladores en el lugar contribuye de forma positiva al disuadir a cazadores furtivos, vándalos y evitar el deterioro de la fauna, la flora y el patrimonio espeleológico.
+
+        Además de la zona mencionada, existen otros lugares destacados a nivel nacional para la escalada en Sete Lagoas: la **"Área de Escalada Gruta Rei do Mato"**, situada en el Monumento Natural Estatal Gruta Rei do Mato, y la **"Área de Escalada Esportiva Roxane"**, ubicada en propiedad privada en la zona rural del municipio. Sin embargo, en ambas está prohibida la escalada. Por ello, resultan prometedores los futuros trabajos que integren la conservación ambiental con la práctica de este deporte.
+      hash_origem: c67f849e8be0f595
+      origem: ia
+    titulo:
+      texto: Consideraciones Finales
+      hash_origem: 58cfd3ba5b5e834d
+      origem: ia
+  yRDiY6TFvD2zvh:
+    descricao:
+      texto: Número 17 en el segundo mapa del sector.
+      hash_origem: fc68fdfc019a4a5f
+      origem: ia
+  ygIGAaiKPCRu5G:
+    descricao:
+      texto: |-
+        Zona descubierta por escaladores locales en 2018 que dio origen a tres subsectores llamados: **"De Cara"**, **"Laranja"** y **"Anfiteatro"**.
+
+        El acceso a este lugar es distinto al de la parte ya conocida por los escaladores y está ilustrado en este croquis.
+
+        Ya se han abierto **33 vías** y todavía quedan algunas líneas posibles.
+
+        Los tres subsectores tienen características muy marcadas, con desplomes sostenidos y aristas. Vías como **"Face Oculta 7a"**, **"Negativos 6º SUP"**, **"Quebrando o Silêncio 8b"**, **"Recepção Venenosa 7a"** y **"Dono do Pico 7c"** ya se perfilan como clásicas de Sinuosa.
+
+        ![Escalador en Vale Oculto](imagens/setor_vale_oculto_p1_i0.webp)
+
+
+        ![Mapa de Acceso Vale Oculto](imagens/setor_vale_oculto_p2_i0.webp)
+
+        El mapa superior ilustra el sendero de acceso a Vale Oculto, partiendo de las inmediaciones del Shopping Sete Lagoas.
+      hash_origem: f2dd8ece5d946c7a
+      origem: ia
+  zqxp5W0FpciE3Z:
+    descricao:
+      texto: Sin terminar.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia

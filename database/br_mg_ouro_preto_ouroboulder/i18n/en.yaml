@@ -1,0 +1,343 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  0YtXO4ialEj82m:
+    conteudo:
+      texto: |-
+        # CONTACTS
+
+        ![SIME Logo](imagens/contatos_p0_i0.webp)
+
+        - **Instagram:** [@sime.mg](https://www.instagram.com/sime.mg/)
+        - **Email:** simeouropreto@gmail.com
+
+        - **Instagram:** [@ouroboulder](https://www.instagram.com/ouroboulder/)
+        - **Email:** sime.ouroboulder@gmail.com
+      hash_origem: db5fe0be406bdbfe
+      origem: ia
+    titulo:
+      texto: Contacts
+      hash_origem: 4bb47fbde00b7265
+      origem: ia
+  5FIzj8lwV78ECf:
+    descricao:
+      texto: (exits via Bola 7)
+      hash_origem: 1650ad206fe0b33b
+      origem: ia
+  5NPmBrPrKOWnSt:
+    descricao:
+      texto: (right face of the line is off)
+      hash_origem: 9735791edf0505fe
+      origem: ia
+  65NMfBDwSfnQPI:
+    conteudo:
+      texto: |-
+        # USEFUL NUMBERS
+
+        *   **MILITARY POLICE:** 190
+        *   **SAMU (AMBULANCE):** 192
+        *   **FIRE DEPARTMENT:** 193
+
+        ## MEDICAL CARE
+
+        *   **Unidade de Pronto Atendimento (UPA) - 24 hours**
+            Av. Américo Renê Gianetti, 555 - Saramenha, Ouro Preto - MG
+        *   **Hospital Santa Casa Misericórdia - 24 hours**
+            Rua José Moringa, 620 - Bauxita, Ouro Preto - MG
+      hash_origem: 121ed29e55c96414
+      origem: ia
+    titulo:
+      texto: Useful Numbers
+      hash_origem: 22c446036778aee2
+      origem: ia
+  6d55ble314H5Q1:
+    paginas.explorar.conteudo:
+      texto: |-
+        # 2025 OUROBOULDER TOPO
+
+        ![SIME MINAS GERAIS - BRASIL](imagens/capa_p0_i0.webp)
+      hash_origem: 043312098f1291e2
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # GUIDELINES FOR GOOD CONDUCT
+
+        OUROBOULDER adopts the fundamental principles and values for mountain sports enshrined in the Tyrol Declaration.
+
+        1. **Respect nature** - Do not remove plants, rocks, or any natural element from the environment. Avoid creating alternative trails and use only authorized access paths.
+
+        2. **Pack out all your trash** - Nothing should be left behind in the climbing area. Bring a bag to collect your waste and, whenever possible, pick up any litter found along the way.
+
+        3. **Preserve local wildlife** - Do not feed wild animals and keep your distance to avoid interfering with their natural behavior. Dogs and other domestic pets are not allowed.
+
+        4. **Use the provided restrooms and facilities** - Avoid improper waste disposal of any kind. If you need to use natural areas, follow the instructions of event organizers and Conservation Unit managers.
+
+        5. **Respect permitted areas** - Some sectors may have access restrictions for environmental protection. Always follow the guidance of organizers, monitors, and Conservation Unit managers.
+
+        6. **Keep the environment peaceful** - Avoid excessive use of speakers and loud noises that may disturb other participants' experience and impact local wildlife.
+
+        7. **Share the boulders and respect the queue** - Everyone is at the crag to have fun. Taking turns on attempts, encouraging fellow climbers, and maintaining a collaborative attitude are part of the spirit of climbing.
+
+        8. **Value diversity and community spirit** - OUROBOULDER is a space for inclusion, friendship, and mutual respect. Discriminatory or aggressive behavior, or any action that compromises anyone's physical or moral integrity, will not be tolerated.
+
+        9. **Preserve the spirit of mountaineering** - Seek challenge, personal growth, and adventure with honesty, without compromising the values that make climbing a unique activity.
+
+        10. **Leave the place better than you found it** - The best legacy we can leave for the next 20 years is a preserved environment. Set an example of caring for nature and respecting the climbing community.
+
+        > "The mountains are calling, and I must go." — John Muir
+      hash_origem: 6854ab5c66db91d8
+      origem: ia
+  BXdTIBemKUrkQj:
+    nome:
+      texto: Main Parking
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  EA4GOV9uKTroHC:
+    descricao:
+      texto: (finishes on the holds of Pressão no Vovô)
+      hash_origem: ef53163c2ffef72b
+      origem: ia
+  IGVTaj2bBBeW4C:
+    conteudo:
+      texto: |-
+        # The Morro São Sebastião Quarry: Geology, History, and Social Revaluation
+
+        By Artur Simões and Gabriel Amora
+
+        ## A Landscape Forged over Billions of Years
+
+        The climbing sectors accessed via Morro São Sebastião in Ouro Preto (MG) are located within the area of the Parque Natural Municipal das Andorinhas. It is a place that brings together a complex geological past, a history of intense mineral extraction, and a recent social and environmental transformation.
+
+        The rocks forming the Morro São Sebastião quarry belong to the Moeda Formation, a geological unit recorded in the Quadrilátero Ferrífero (QF). Approximately 2.5 billion years ago, the Earth's crust in this region was stretched and fragmented by major faults, creating depressions known as rift basins.
+
+        Over millions of years, these basins were filled with sediments carried by rivers and alluvial fans. Initially sandy, these sediments underwent compaction, accumulating enough material to reach temperature and pressure conditions that favored mineral cementation and recrystallization—the stages of lithification, the set of processes that turn loose sediments into sedimentary rocks.
+
+        These processes gave rise to a series of sedimentary rocks, including sandstones that later underwent metamorphism, resulting in the quartzites we see today.
+
+        Two tectonic events are described in the literature as the main drivers of the metamorphism observed in the QF region: the Transamazonian Orogeny, which occurred between 2.2 and 2.0 billion years ago (Renger & Chemale Jr., 1989; Noce et al., 2007), and the Brasiliano Orogeny, between 650 and 500 million years ago (Alkmim & Marshak, 1998; Noce et al., 2007).
+
+        Metamorphic processes deform the rocks, creating natural planes called foliations. These structures are responsible for the angle of the boulders seen, for example, in the Pedreira area—the famous "Ouro Preto roofs" depicted in the event's logo.
+
+        For the same reason, the boulders—mostly natural outcrops—commonly feature holds in similar orientations, since these same foliations are also the natural planes along which holds typically form. This is also why the region's quartzite tends to split into flat slabs, highly prized as ornamental stone and extensively mined locally during the second half of the 20th century.
+
+        ## Mineral Exploitation and Its Impacts
+
+        For many years, the quartzite of Morro São Sebastião was widely quarried as ornamental stone for construction, especially for cladding and paving. Mineral extraction was an important source of income for local communities, but it also brought environmental consequences. Deforestation, soil degradation, and siltation of the Rio das Velhas—one of the region's major rivers—were among the direct impacts of unregulated mining.
+
+        With the creation of the Área de Proteção Ambiental (APA) Cachoeira das Andorinhas, mineral extraction was progressively restricted, sparking social tensions. Many families who depended on the activity were forced to seek new livelihoods, leading to community movements calling for viable economic alternatives.
+
+        ## Reimagining the Quarry: Sport and Sustainability
+
+        After mining operations ceased, the former quarry was gradually transformed into a space for gathering and outdoor sport. Starting in the mid-2000s, the site became one of the premier bouldering destinations in the region and in Brazil, attracting climbers from around the world, especially thanks to its proximity to Belo Horizonte and easy access.
+
+        Climbing at Morro São Sebastião represents an example of sustainable reuse of degraded areas, promoting environmental and social appreciation of the site. The activity contributes to local tourism, encourages conservation, and brings people closer to nature, sparking interest in geology and environmental protection. It is essential, however, that this practice continues responsibly, respecting Leave No Trace (minimum impact) principles and helping preserve local flora and fauna.
+
+        ## A Space of Memory and Community
+
+        The history of Morro São Sebastião is marked by profound transformations. From an area shaped by geological processes over billions of years to a site of intense mineral exploitation, the place went through a cycle of degradation and now stands out as an example of positive repurposing. Climbing brought a new identity to the old quarry, integrating sport, environmental education, and outdoor recreation in harmony with nature.
+
+        The authors are geologists who graduated from the Universidade Federal de Ouro Preto (UFOP). Both considered the quarry a second home in Ouro Preto—a place that provided classic gatherings, experiences, and memories!
+
+        **Long live Ouro Preto climbing!**
+      hash_origem: a6da637fcbe95637
+      origem: ia
+    titulo:
+      texto: Geology and History
+      hash_origem: 813c7284132295ac
+      origem: ia
+  J06LujAbhZbcXN:
+    conteudo:
+      texto: |-
+        # PARQUE MUNICIPAL DAS ANDORINHAS
+
+        ![conservation unit map](imagens/mapas_gerais_p0.webp)
+
+        The Parque Municipal Natural das Andorinhas (PNMA), located in Ouro Preto, is an ecological refuge of great scenic beauty. Created in 2005, the park covers an area of over 550 hectares, characterized by impressive rock formations and rich biodiversity, marking the transition zone between the Mata Atlântica and the Cerrado.
+
+        One of the PNMA's main attractions is its many waterfalls and well-marked trails, inviting visitors to enjoy ecotourism. The headwaters of the Rio das Velhas, one of the most important rivers in Minas Gerais, lie within the park boundaries, adding significant hydrological and environmental value to the region.
+
+        In addition to its natural importance, Parque das Andorinhas also stands out for its geotourism potential, with abiotic features that tell the local geological story. The landscape of quartzitic rocky grasslands (*campos rupestres*) and waterways offers a unique setting for study and nature appreciation.
+      hash_origem: 1a1c297588444726
+      origem: ia
+    titulo:
+      texto: Parque Municipal das Andorinhas
+      hash_origem: 4fc3d1cf7d11063a
+      origem: ia
+  OtOutua1Xh2AuI:
+    descricao:
+      texto: '![Climb 2](imagens/grupo_pedreira_setor_bloco_lagartixa_p4_i0.webp)'
+      hash_origem: 0eda0e82e55bcd32
+      origem: ia
+  QFO5zV8Vj60acY:
+    descricao:
+      texto: (dyno from 2 crimps to the lip)
+      hash_origem: 1d9192fe6f136366
+      origem: ia
+  SKGjb25vOdLqD2:
+    descricao:
+      texto: (dyno to the indicated hold)
+      hash_origem: 67fb64653af10c70
+      origem: ia
+  TOSIZMjDkvkpys:
+    descricao:
+      texto: (tops out around the arête behind the boulder)
+      hash_origem: 10dba0a2ba06ceba
+      origem: ia
+  YHUNjCcXQFDInl:
+    conteudo:
+      texto: |-
+        # The Artist and the Art
+
+        ![Pâm Bergamini](imagens/a_artista_e_a_arte_p0_i0.webp)
+
+        Pâm Bergamini (1997, João Monlevade, MG) is an independent multidisciplinary artist and art researcher. Based in Ouro Preto, MG, she develops work shaped by the body, memory, nature, and artisanal processes, using natural pigments extracted from the earth as part of her poetic and visual research.
+
+        ![Ouro Boulder 20 Years Artwork](imagens/a_artista_e_a_arte_p0_i1.webp)
+
+        She moves across painting, murals, photography, woodcut printmaking, design, and tattooing, developing projects that unite art, visual identity, and territory. She is the creator of the commemorative artwork for the 20th anniversary of the Ouro Boulder event—also featured on the official T-shirt—using a palette inspired by her research with earth pigments and the landscape of Parque das Andorinhas. A resident of the São Sebastião neighborhood, where the event takes place, her work establishes a direct connection between creation, belonging, and local memory.
+      hash_origem: 2581fd32a366221e
+      origem: ia
+    titulo:
+      texto: The Artist and the Art
+      hash_origem: e6e53c711476d8dd
+      origem: ia
+  YSUOSbUzASExPt:
+    conteudo:
+      texto: |-
+        # CREDITS
+
+        **20th Anniversary Special Artwork:**
+        Pâmela Bergamini (@pambergaminii)
+
+        **Documentary Photography:**
+        Inaê Magalhães
+        Lincoln Turati
+        Mariane Miranda
+        Nathan Monge
+
+        **Sports Photography:**
+        Gustavo Broglio (@gustavobroglio)
+        Gabriel Trindade (@gabriel.st.jpg)
+
+        **Graphic Design:**
+        Gustavo Broglio
+        Lincoln Turati
+
+        **Proofreading:**
+        Artur Simões
+        Rodrigo Figueiredo
+        Renato Utsch
+        Maria Luiza Machado Roman
+
+        **Texts:**
+        Artur Simões
+        Gabriel Amora
+        Lincoln Turati
+
+        **Maps:**
+        Ana Carla Favero
+        Lucas Dorini
+      hash_origem: 3d5738113c62b243
+      origem: ia
+    titulo:
+      texto: Credits
+      hash_origem: 49076adae25cec04
+      origem: ia
+  b9LBwPakqj50iA:
+    descricao:
+      texto: (exits via Morcegão)
+      hash_origem: fc6604c5a73c5d6c
+      origem: ia
+  daRBzjk89KZzts:
+    nome:
+      texto: Parking 2
+      hash_origem: 7b94b716cf9cb6db
+      origem: ia
+  nLdWlOHmCpCaS2:
+    conteudo:
+      texto: |-
+        # SUPPORT
+
+        ![Supporter logos](imagens/apoio_p0_i0.webp)
+      hash_origem: 8f6fea6fe454d676
+      origem: ia
+    titulo:
+      texto: Support
+      hash_origem: 023d53035c9a2913
+      origem: ia
+  q2lbnCpN6AFs1e:
+    conteudo:
+      texto: "# ACKNOWLEDGMENTS\n\nTwo decades of history.\n\nThousands of moves,
+        countless attempts, friendships forged on the rock, and a legacy written collectively
+        by people passionate about climbing.\n\nOver these 20 years, OUROBOULDER has
+        accompanied the growth of climbing in Brazil, strengthened bonds across generations,
+        and reaffirmed the community's commitment to conserving the natural areas
+        that make this experience possible—establishing itself as a space for camaraderie,
+        learning, celebration, and respect for nature.\n\nThis commemorative edition
+        pays tribute to everyone who has been part of this journey: the pioneers who
+        saw potential where many saw only rocks; the first ascentionists of new lines;
+        the volunteers who dedicated their time and energy to keeping the event alive;
+        the land managers who made responsible climbing possible; the sponsors and
+        supporters; and every participant who, at any point over these two decades,
+        helped strengthen the Ouro Preto climbing community.\n\nWe also extend our
+        special thanks to everyone who contributed directly to compiling this topo
+        and producing this commemorative edition, continuing the collective effort
+        that made it possible to preserve, organize, and share this climbing heritage.\n\nMay
+        this topo be more than just a boulder guidebook: may it be a living record
+        of memory built by hundreds of hands and a tribute to those who made OUROBOULDER
+        a benchmark for Brazilian climbing. May it inspire future generations to keep
+        writing this story.\n\nThank you for being part of these 20 years. Here is
+        to the next 20.\n\nSIME Board of Directors  \n2026–27 Term"
+      hash_origem: 3b2c13551a2612ea
+      origem: ia
+    titulo:
+      texto: Acknowledgments
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  rklvsHWw4vHkHd:
+    conteudo:
+      texto: |-
+        # Ouro Preto
+
+        Ouro Preto is a historical and cultural treasure of Brazil, recognized as a UNESCO World Cultural Heritage site in 1980. Its origins date back to the late 17th century, with the discovery of alluvial gold by explorers (*bandeirantes*) from São Paulo, which spurred the region's growth and turned it into one of the main economic centers of Colonial Brazil. Originally known as Vila Rica, the settlement was elevated to town status in 1711 and became the capital of the Capitania de Minas Gerais in 1720. In 1823, following Brazil's Independence, it received the title of Imperial Cidade de Ouro Preto.
+
+        Ouro Preto's architecture is one of its greatest attractions, featuring a cohesive ensemble of Baroque buildings that reflect the wealth and splendor of the gold rush era. Its churches—many designed and adorned by renowned artists such as Aleijadinho and Mestre Ataíde—are true works of art, standing out for their intricate details, ornamentation, and abundant use of gold in their interiors. Notable examples include the Basílica Nossa Senhora do Pilar, with over 400 kilos of gold, and the Igreja de São Francisco de Assis, considered one of the most important colonial masterpieces in Brazil.
+
+        Beyond its historical and architectural significance, Ouro Preto offers a rich cultural and tourist scene, with numerous museums, theater, outdoor festivals, restaurants, bars, and countless other activities that draw visitors from around the world interested in its history, art, and mountainous landscapes.
+
+        ![Church](imagens/sobre_ouro_preto_p0_i0.webp)
+
+        OUROBOULDER takes place inside the Parque Natural Municipal das Andorinhas (PNMA) and the Área de Proteção Ambiental da Cachoeira das Andorinhas (APA-Andorinhas), an ecological refuge of great scenic beauty. Created in 2005, it covers an area of over 550 hectares, characterized by impressive rock formations and rich biodiversity, marking the transition zone between the Mata Atlântica and the Cerrado.
+
+        ![Frog](imagens/sobre_ouro_preto_p1_i0.webp)
+
+        One of the PNMA's main attractions is its many waterfalls and well-marked trails, inviting visitors to enjoy ecotourism. The headwaters of the Rio das Velhas, one of the most important rivers in Minas Gerais, lie within the park boundaries, adding significant hydrological and environmental value to the region.
+
+        ![Plant](imagens/sobre_ouro_preto_p1_i1.webp)
+
+        In addition to its natural importance, Parque das Andorinhas also stands out for its geotourism potential, with abiotic features that tell the local geological story. The landscape of quartzitic rocky grasslands (*campos rupestres*) and waterways offers a unique setting for study and nature appreciation.
+      hash_origem: cad4d389e4ca2544
+      origem: ia
+    titulo:
+      texto: About Ouro Preto
+      hash_origem: fdc26e220ce8a2b9
+      origem: ia
+  v0gRBOvfwCOHLw:
+    conteudo:
+      texto: |-
+        # OUROBOULDER 20 YEARS
+
+        In 2026, OUROBOULDER celebrates a historic milestone: 20 years of existence, establishing itself as one of the most traditional bouldering festivals in Brazil. Over two decades, the event has grown into much more than a sporting festival, becoming a space for integration, friendship, culture, and appreciation of the mountains and landscapes of Ouro Preto.
+
+        Born from a passion for climbing and the community spirit that defines its practitioners, OUROBOULDER has built a journey marked by challenges, perseverance, and unforgettable moments. At each edition, athletes, beginners, families, and nature lovers come together to share experiences, celebrate achievements, and strengthen the bonds that unite the climbing community.
+
+        Held in one of the country's most important historical and cultural heritage sites, the event combines the unique beauty of the region's rock formations with the historical richness of Ouro Preto, offering participants a one-of-a-kind experience. The relaxed atmosphere, outdoor camaraderie, cultural activities, environmental education initiatives, and encouragement of sports are all part of the identity that has made OUROBOULDER a national benchmark.
+
+        The 2026 commemorative edition pays tribute to everyone who helped build this history.
+      hash_origem: 78141f2d23054615
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia

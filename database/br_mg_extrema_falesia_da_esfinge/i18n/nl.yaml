@@ -1,0 +1,305 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  21YeMbIIt1XnWb:
+    descricao:
+      texto: 'Opmerking: Gebruik een touw van 70 m en enkele lange setjes.'
+      hash_origem: 9cd5c3708394c8b6
+      origem: ia
+  7sg6VmcZlfidqx:
+    descricao:
+      texto: 'Opmerking: Let op bij de crux (passage vlak bij de haak).'
+      hash_origem: 6f5bd2544ea74e2e
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1 t/m 6) of vergelijkbaar
+      hash_origem: f79d0ffa010df210
+      origem: ia
+  H6hj2WwUzyHjpN:
+    conteudo:
+      texto: |-
+        # LOCATIE
+
+        ![Overzicht van het klimgebied](imagens/localizacao_p0_i0.webp)
+
+        **Naam van het terrein:** Sítio Boa Esperança
+        **Adres:** Bairro Vargem (Fazenda Matão Pedra do Índio), Extrema/MG
+
+        Het klimgebied ligt in Extrema/MG, op de grens met de staat São Paulo. Wie vanuit São Paulo komt, rijdt deels over de Rodovia Presidente Dutra (BR-116) en deels over de Rodovia Fernão Dias (BR-381), langs Atibaia (SP) en met minstens twee tolpoorten, bij Mairiporã (SP) en Vargem (SP).
+
+        Vanuit Belo Horizonte (MG) verloopt de route via de BR-381, een traject van ruim 450 km met zes tolpoorten. Bezoekers uit de regio Campinas (SP) hebben bijna 105 km snelweg en 3 tolpoorten voor de boeg, via Atibaia (SP) om de Fernão Dias richting Belo Horizonte (BH) op te rijden.
+
+        # GPS-LINKS
+
+        ![Locatiekaart](imagens/localizacao_p0_i1.webp)
+
+        [Waze](https://waze.com/ul/h6gzn0gr6k) | [Google Maps](https://goo.gl/maps/rGeBpLYkDVM2)
+      hash_origem: e9d1d0e3df435d87
+      origem: ia
+    titulo:
+      texto: Locatie
+      hash_origem: 4da4d95e72151e0f
+      origem: ia
+  Jdz9SJrdlOBYw5:
+    descricao:
+      texto: |-
+        ![Dízimo](imagens/setor_ecumenico_p1_i0.webp)
+
+        ![Cura G](imagens/setor_ecumenico_p2_i0.webp)
+
+        ![Show da Fé](imagens/setor_ecumenico_p3_i0.webp)
+
+        ![Ministério do Climb](imagens/setor_ecumenico_p4_i0.webp)
+
+        ![Pequenas Igrejas Grandes Negócios](imagens/setor_ecumenico_p5_i0.webp)
+
+        ![Meninos de Gesso](imagens/setor_ecumenico_p6_i0.webp)
+
+        ## Projecten
+        - El Ninõ (project)
+        - Univervia (project)
+      hash_origem: 15a5dfc0625d08da
+      origem: ia
+  L83Is8KDIZonCm:
+    descricao:
+      texto: 'Opmerking: Het is belangrijk om enkele lange setjes te gebruiken.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+  O9VEKasSWFvhyx:
+    descricao:
+      texto: 'Opmerking: Bijen in de buurt van de route, gebruik lange setjes.'
+      hash_origem: 858a4e8c56b7bfb9
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2) of vergelijkbaar
+      hash_origem: 81ac169518c7c8b7
+      origem: ia
+  TewDHbelMGIAZf:
+    conteudo:
+      texto: |-
+        # INTRODUCTIE
+
+        Met veel enthousiasme presenteren wij de eerste editie van de klimgids van de Falésia da Esfinge, tot stand gekomen in samenwerking met de eigenaren van Sítio Boa Esperança en bergsporters en klimmers uit Extrema, São Bernardo do Campo, Atibaia, Piracaia, Itatiba en Bragança Paulista.
+
+        De goed bereikbare Falésia da Esfinge maakt deel uit van een granitoïde rotscomplex genaamd Rota das Pedras, een prachtige vallei op ongeveer 5 km van de snelweg Rodovia Fernão Dias, in de gemeente Extrema (Minas Gerais). De Falésia da Esfinge ligt op privéterrein vlak bij Pedra do Índio, een bekende plek die uitsluitend toegankelijk is voor bezoekers die de prachtige rotsblokken en rotstekeningen willen bekijken; klimmen is daar verboden.
+
+        Met meer dan 20 routes en nog enkele af te ronden projecten telt het klimgebied 4 sectoren met verschillende klimstijlen en uiteenlopende gradaties.
+
+        De topo beschrijft details van de routes, zoals de voorgestelde waardering, het benodigde materiaal voor de beklimming, de routenaam en de eerstbeklimmers. Daarnaast bevat hij gekleurde lijnen over de foto's om de routes op de wand gemakkelijker te herkennen.
+
+        Om de impact op het milieu tot een minimum te beperken, vindt de verplaatsing naar de sectoren uitsluitend plaats via één aangelegd toegangspad, zoals beschreven in de gids en aangegeven op het informatiebord op de parkeerplaats van het terrein.
+
+        We hopen dat iedereen geniet en helpt om opnieuw een fantastisch klimgebied in Brazilië te behouden, door altijd de veiligheidsregels, natuurbescherming, klimethiek en het wederzijds respect tussen alle bezoekers na te leven.
+
+        # MEDEWERKERS
+
+        Aline Tavares, André Morales, Anthony Hirata, Bruno Tebet, Diogo Baker, Diogo Souza, Eduarda Lima, Eduardo Bettin, Felipe Pimenta, Francisco Ferreira, Fernando Lenzini, Fidelis Lenzini, Jefte Medeiros, José Ricardo, João Carlos (Biskui), Jorge Lima, Juvenil Lino, Kaio Lupone, Henrique Cintra, Leandro Schincariol, Leo Cassiano, Lorena Sério, Marcelo Sanches, Nelson de Santis, Orlando Ferreira (Tico), Tácio Philip, Thomaz Liza.
+
+        **TOPO**
+        Versie 1.0
+
+        **VORMGEVING**
+        André Morales
+        Diogo Baker
+
+        **VECTOREN**
+        Diogo Souza
+        Jorge Lima
+
+        **AFBEELDINGEN**
+        André Morales
+        Marcelo Sanches
+
+        **REDACTIE / CONTROLE**
+        Jorge Lima
+
+        **CONTACT**
+        falesiadaesfinge@gmail.com
+      hash_origem: 1040ecfe1a9e04b0
+      origem: ia
+    titulo:
+      texto: Introductie
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  VcBkHwUDsNoBOy:
+    descricao:
+      texto: 'Opmerking: Gebruik een clipstick of een rivet aan het begin van de route.
+        Belangrijk: gebruik enkele lange setjes.'
+      hash_origem: ac865c2aed58db1f
+      origem: ia
+  XvrC2nA83J5iAU:
+    descricao:
+      texto: |-
+        ![Cão Castrado](imagens/setor_roca_master_p1_i0.webp)
+
+        ![The Nois](imagens/setor_roca_master_p2_i0.webp)
+
+        ![Alicate](imagens/setor_roca_master_p3_i0.webp)
+
+        ![Bebezão](imagens/setor_roca_master_p4_i0.webp)
+
+        ![A mão que balança o B](imagens/setor_roca_master_p5_i0.webp)
+
+        ![Darth Helmet](imagens/setor_roca_master_p6_i0.webp)
+
+        ![Tico Skywalker](imagens/setor_roca_master_p7_i0.webp)
+      hash_origem: 41893f84e76cb082
+      origem: ia
+  ZNwVtfWtcNbVDa:
+    descricao:
+      texto: 'OPMERKINGEN: Let op de grote afstand (runout) vanaf het einde van de
+        spleet tot aan het relais.'
+      hash_origem: 0b2a13d81e5cac82
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2, 3, 4, 5) of vergelijkbaar; Nuts (1 t/m 5,
+        10) of vergelijkbaar
+      hash_origem: 62635c4414ddb854
+      origem: ia
+  eAVNH4zNi1uWb8:
+    conteudo:
+      texto: |-
+        # GEDRAGSCODE VOOR BEZOEKERS
+
+        - Elk voertuig dient **R$ 10,00** per dag te betalen om te parkeren en het terrein te gebruiken (zowel klimmers als niet-klimmers).
+        - Kamperen bij het klimgebied is verboden.
+        - 's Nachts klimmen in het klimgebied is verboden.
+        - Vuur maken is verboden.
+        - Neem altijd al je afval weer mee terug.
+        - Laat geen voertuigen langs de weg bij het hek staan. Om de sectoren te bereiken moet je de parkeerplaats van het terrein oprijden.
+        - Maak geen lawaai (schreeuwen, schelden of voorwerpen gooien) en maak de dieren op de boerderij (sítio) niet bang.
+        - Probeer het te vermijden, maar begraaf bij hoge nood altijd de uitwerpselen en het toiletpapier. Binnenkort komen er toiletten bij de parkeerplaats.
+        - Kom niet aan setjes, maillons en ander materiaal dat op de rots hangt; dit is eigendom van de eerstbeklimmers.
+        - Het openen/behaken van nieuwe routes zonder toestemming van de lokale eerstbeklimmers is verboden.
+        - Honden en andere huisdieren meenemen is verboden.
+        - Zorg er vóór vertrek voor dat je de bezoekersbijdrage voor het terrein hebt betaald bij het hoofdgebouw van het Sítio.
+
+        ![Hoofdgebouw van het Sítio](imagens/codigo_conduta_p0_i1.webp)
+
+        ![Toegangspad](imagens/codigo_conduta_p0_i2.webp)
+      hash_origem: e4c879be1c038db6
+      origem: ia
+    titulo:
+      texto: Gedragscode
+      hash_origem: 0199be81ad9b2387
+      origem: ia
+  fg7OUlu7wa4j2j:
+    descricao:
+      texto: 'Opmerking: Het is belangrijk om enkele lange setjes te gebruiken.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (5 en 6) of vergelijkbaar.
+      hash_origem: 410b73b49614730c
+      origem: ia
+  gE3XG8AorpBPIP:
+    descricao:
+      texto: 'Opmerking: Het is belangrijk om lange setjes te gebruiken.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  hLJnjUwVb7DyRJ:
+    descricao:
+      texto: 'Opmerking: Gebruik lange setjes; relais op mobiele zekeringen, te egaliseren
+        op drie punten. Abseilen kan vanaf het relais van de naastgelegen route.'
+      hash_origem: cc9d6b6f34b17fc2
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (1, 2, 2, 3, 4, 5, 6) of vergelijkbaar
+      hash_origem: 2672fb8cc984b7ad
+      origem: ia
+  iFagJSzZeymJwK:
+    descricao:
+      texto: 'Opmerking: Gebruik bij gebrek aan een mobiele zekering een clipstick
+        bij de start.'
+      hash_origem: b20bccca468de1ba
+      origem: ia
+    protecoes_moveis:
+      texto: Nut 5 (start van de route) of vergelijkbaar.
+      hash_origem: 9f6c00920617929f
+      origem: ia
+  pqipqUpyFjBqM0:
+    paginas.comunidade.conteudo:
+      texto: |-
+        ![Ondersteuning en toekomstige versies](imagens/proximas_versoes_p0_i0.webp)
+
+        # ONDERSTEUNING
+
+        - Budah Marketing Digital
+        - Seralts Soluções em Altura
+        - JGariglio
+        - Prefeitura de Extrema
+      hash_origem: a3caa068b01f23f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: '![Falésia da Esfinge](imagens/capa_p0_i0.webp)'
+      hash_origem: da41c7e019dd369f
+      origem: ia
+    resumo:
+      texto: Een prachtige vallei in de gemeente Extrema/MG, met meer dan 20 granietroutes
+        in uiteenlopende stijlen.
+      hash_origem: d610375973db510d
+      origem: ia
+  thtijyq3ZnLd0A:
+    descricao:
+      texto: |-
+        ![Arthropoda](imagens/setor_headwall_p1_i0.webp)
+
+        ![Atratus Death](imagens/setor_headwall_p2_i0.webp)
+
+        ![Fenda do Café](imagens/setor_headwall_p3_i0.webp)
+
+        ![Taj Mahola](imagens/setor_headwall_p4_i0.webp)
+
+        ![Apertadinha](imagens/setor_headwall_p5_i0.webp)
+      hash_origem: 75692757ab5afd91
+      origem: ia
+  wJNzFAJRrY11rb:
+    descricao:
+      texto: 'Opmerking: Het is belangrijk om lange setjes te gebruiken.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  y2WlF13w7RYJkG:
+    conteudo:
+      texto: |-
+        # WAARSCHUWING
+
+        Gebruik deze klimgids (topo) niet zonder de onderstaande voorwaarden te hebben gelezen en ermee akkoord te zijn gegaan.
+
+        Klimmen is een sport die voorafgaande training vereist; wanneer dit zonder de juiste technische kennis wordt beoefend, kan dit leiden tot ernstig letsel, verlamming en/of overlijden. Deze gids geeft daarom onder geen enkele omstandigheid toestemming om te klimmen zonder begeleiding of training door een erkend en door de klimcommunity geaccepteerd instructeur.
+
+        Deze gids dient uitsluitend als referentiemateriaal voor klimmers die de sport al beheersen. Beschik je niet over de juiste training, maak dan geen gebruik van deze gids. Deze gids is niet bedoeld voor onervaren klimmers zonder kennis en/of beheersing van klimtechnieken.
+
+        Omdat het een nieuw klimgebied betreft, is het dragen van een helm absoluut noodzakelijk.
+
+        # VEILIGHEID
+
+        ![Veiligheid](imagens/seguranca_p0_i0.webp)
+
+        **Controleer vóór het klimmen:**
+
+        1 - Controleer of de karabiners van het zekeringsapparaat gesloten en vergrendeld zijn.
+        2 - Controleer of het zekeringsapparaat correct is ingelegd.
+        3 - Controleer of de klimgordel goed is afgesteld en vastgegespt.
+        4 - Controleer of de inbindknoop correct is gelegd en door de beenlussen en heupband van de klimgordel loopt.
+        5 - Leg een stopknoop in het uiteinde van het touw.
+        6 - Draag altijd een helm.
+
+        # NUTTIGE TELEFOONNUMMERS
+
+        SAMU (medische noodhulp): 192
+        Brandweer: 193
+        Gemeentelijke spoedeisende hulp: (35) 3435-3374
+        Hospital São Lucas: (35) 3100-9550
+        Toeristische informatie: (35) 3435-3711
+      hash_origem: 407d051387a9dc22
+      origem: ia
+    titulo:
+      texto: Veiligheid
+      hash_origem: d5668a0b8310b59f
+      origem: ia
+  yNkf2u3SDPi4LY:
+    protecoes_moveis:
+      texto: Nut 5 of vergelijkbaar.
+      hash_origem: 93a2491888388902
+      origem: ia

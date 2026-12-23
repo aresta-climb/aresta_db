@@ -1,0 +1,412 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  0gK6PSdaPl9qXf:
+    descricao:
+      texto: Am Einstieg sehr leicht, in der Mitte eine mit Klebehaken abgesicherte
+        Schlüsselstelle und danach als Geschenk schöne Sequenzen in einem Frontalriss,
+        wie man ihn in MG selten sieht. Endet an einem Haken. Kleine und mittlere
+        mobile Sicherungsmittel.
+      hash_origem: 08718199dddc6ce1
+      origem: ia
+  1X1ArvZT9eYcN6:
+    descricao:
+      texto: Sehr anspruchsvolle Route, die die Hauptwand in ihrem stärksten Überhang
+        durchquert. Beginnt in ‚Aresta que me resta‘ und endet in ‚Aresta eletrizante‘.
+      hash_origem: f94d6531a1aaef88
+      origem: ia
+  4zI1KNdxPnidzX:
+    descricao:
+      texto: Interessante Route mit schönen Zügen entlang einer Wasserrinne. Recht
+        technisch; wird im Sommer sehr nass, was das Klettern in den feuchteren Monaten
+        unmöglich macht.
+      hash_origem: d146efe688647f20
+      origem: ia
+  6TD5wk3k9E6jBq:
+    descricao:
+      texto: Vielleicht die schwerste Route der Wand. Die Schlüsselstelle wurde noch
+        nicht frei geklettert. Bietet ein spektakuläres Dach im Schlussteil. Sehr
+        schön!
+      hash_origem: d3f56fb510cd1300
+      origem: ia
+  8GR3tfLMtGuw9c:
+    descricao:
+      texto: Unvollendete Route.
+      hash_origem: 62e2f5920177c68b
+      origem: ia
+  9lWJ2n973Ae0r8:
+    descricao:
+      texto: Diagonale Risslinie, die die beiden vorherigen Routen verbindet. Mittlere
+        mobile Sicherungsmittel.
+      hash_origem: 68a4cf39bd64ae09
+      origem: ia
+  A3wPxvpokubpdS:
+    descricao:
+      texto: Erste Route der Wand. Folgt einer natürlichen Linie aus Rissen und Kaminen
+        bis zum Fuß des Bogens. Mittlere und große Klemmkeile/Friends, einschließlich
+        Cams 3,5 und 4 oder ähnlich.
+      hash_origem: 65faf5b44d0a0719
+      origem: ia
+  C1DmpuOYh9LLqC:
+    descricao:
+      texto: Der Sektor Aresta ist berühmt für die imposante „Aresta Eletrizante“,
+        eine 200 Meter lange Route, die ein Meilenstein des Kletterns in Minas Gerais
+        ist.
+      hash_origem: c54538140c74a6af
+      origem: ia
+  Cj5gN710Q8itAd:
+    descricao:
+      texto: Route entlang eines horizontalen Felsbogens. Mittlere und große mobile
+        Sicherungsmittel. Cam 4 und 5 oder ähnlich.
+      hash_origem: 01d4cd6907394ff7
+      origem: ia
+  F06OlJTlpuFPhU:
+    descricao:
+      texto: Unvollendete Route, die die Hauptwand durch einen schönen Bogen quert.
+        Sehr ästhetische Linie, die zu einer der schönsten Klettereien des Gebiets
+        werden dürfte.
+      hash_origem: 3ff3158a51fbdf9a
+      origem: ia
+  H6VsxaHsJN9tbq:
+    conteudo:
+      texto: Diese Liste zeigt die wichtigsten Routen des Klettergebiets Cambotas
+        über verschiedene Sektoren und Kletterstile hinweg.
+      hash_origem: 5c927d71b8fbaf04
+      origem: ia
+    titulo:
+      texto: Wichtigste Routen I
+      hash_origem: b0070b09e70cba74
+      origem: ia
+  HMw5kLT5pYwqkm:
+    descricao:
+      texto: Spektakuläre Route. Eine der klassischsten und schönsten Klettertouren
+        des Bundesstaates. Anspruchsvoll am Einstieg und ausgesetzt im oberen Teil.
+        Folgt der Hauptkante der Wand in beeindruckender Szenerie. Erfordert gutes
+        Routenlesen, besonders nahe dem Gipfel. Für eine Wiederholung ist ein Topo
+        unverzichtbar. Laschen mit Bohrhaken in der ersten Seillänge, in den übrigen
+        1/2-Zoll-Klebehaken. Großer Excentric sowie ein Satz Friends und Klemmkeile
+        für die erste Seillänge.
+      hash_origem: 3d99c6de107eddc7
+      origem: ia
+  HVeZ40s3BhupP1:
+    descricao:
+      texto: |-
+        Der Sektor Torres bietet geneigte Plattenwände mit langen Routen.
+
+        **Sicherheitshinweise:**
+        Zum Abseilen 2 Seile à 70 m mitnehmen. Mit nur einem Seil über die Route Homens Verdes abseilen.
+      hash_origem: ccc6151989e0b2b6
+      origem: ia
+  HuJKJ3PukIFfsN:
+    descricao:
+      texto: Tolle Route entlang von Rissen und Griffen. Die Schlüsselstelle ist mit
+        Klebehaken abgesichert. Startet oberhalb der kleinen Höhle, die als Unterstand
+        dient. Kleine und mittlere mobile Sicherungsmittel.
+      hash_origem: f4f802e62eeb6205
+      origem: ia
+  IgnhOcrKCV3Y1z:
+    descricao:
+      texto: Der Sektor Jardim da Fantasia besteht aus einer 180-Meter-Route, die
+        eine eindrucksvolle Linie durch die Wand zieht.
+      hash_origem: 0a3fb8be85278173
+      origem: ia
+  J5U3TnrZTphxt5:
+    descricao:
+      texto: Geneigte Platte (positive Wand).
+      hash_origem: eda89783786ce457
+      origem: ia
+  JYMtnrbfS1HJEI:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Kontakt
+
+        **Canela de Ema Adventure Park**
+
+        ![Logo](imagens/contato_p0.webp)
+
+        - **Telefon (Park):** (31) 99662-2006
+        - **WhatsApp:** (31) 99642-2006
+        - **Website:** [www.canelaema.com.br](http://www.canelaema.com.br)
+        - **E-Mail:** comercial@canelaema.com.br
+        - **GPS:** 19º53'5290'' 43º32'1188''
+        - **Adresse:** Estrada Povoado de Água Limpa / Rodovia MGC 262 (ehem. BR262), KM 2,5, Caeté - MG, CEP 34800-000
+      hash_origem: 30accae473fd7c8d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # CAMBOTAS
+
+        ## Serra de Ita-marãen oder Serra do Garimpo
+        ### Canela de Ema Adventure Park
+
+        ![Titelbild](imagens/capa_p0.webp)
+
+        **Croquiteca Ausgabe 07/2019**
+
+        **GPS:** 19º53'5290'' 43º32'1188''
+
+        **Fotos und Topos:** Aloysio Carvalho und Gustavo Vianna, sofern nicht anders angegeben
+      hash_origem: 4b7b399dad83dd9d
+      origem: ia
+    resumo:
+      texto: Das Klettergebiet Cambotas in Barão de Cocais, MG, ist eines der traditionsreichsten
+        und anspruchsvollsten Gebiete des Bundesstaates und bietet erstklassige Routen
+        in Quarzit.
+      hash_origem: ee855ebfef17be7e
+      origem: ia
+  JfC7vWkEEp97jj:
+    descricao:
+      texto: Geneigte Platte (positive Wand).
+      hash_origem: eda89783786ce457
+      origem: ia
+  JiJOjfrASe6fX5:
+    descricao:
+      texto: Schöne Route entlang der rechten Kante des Polegar. Letzte Seillänge
+        mobil abzusichern. Gemischte Klemmkeile/Friends, vor allem mittlere Größen.
+      hash_origem: 22fd7385ad487d9f
+      origem: ia
+  KrqmBjegLoPqB1:
+    descricao:
+      texto: Technische und anspruchsvolle Route.
+      hash_origem: 025de6343adade2e
+      origem: ia
+    equipamento_recomendado:
+      texto: Verschiedene Expressen inklusive langer Expressen, 1 Satz Camalots von
+        .3 bis 4, doppelt (nicht zwingend) 0,5, .75, 1 und 2. 2 Seile à 60 m mitnehmen.
+      hash_origem: 94d425ba043e170c
+      origem: ia
+  Ky8DyINGvg3ULq:
+    descricao:
+      texto: Senkrechte Route an kleinen Leisten. Gute Option, wird im Sommer jedoch
+        nass.
+      hash_origem: 9123a194aa0ff049
+      origem: ia
+  KznNmsIOjLbh9p:
+    descricao:
+      texto: Projekt im großen Kamin zwischen dem Polegar und der Hauptwand.
+      hash_origem: 62e9b91c5b0defcf
+      origem: ia
+  LPvWMOig17W7x6:
+    descricao:
+      texto: Der Sektor Arco beherbergt einige der längsten und ästhetischsten Routen
+        von Cambotas mit Linien, die den Kletterer an eindrucksvollen Dächern und
+        Rissen fordern.
+      hash_origem: 14a14d2183552bab
+      origem: ia
+  OlJj4kaU8sz8T2:
+    descricao:
+      texto: Interessantes Projekt. Besteht aus zwei Seillängen mit mobilen Sicherungsmitteln.
+        Auch die Standplätze werden mobil eingerichtet. Folgt einem System aus Kaminen
+        unterschiedlicher Breite.
+      hash_origem: e93d6da0df2b5520
+      origem: ia
+  P1jVHZ8UKRngnR:
+    descricao:
+      texto: Sehr interessante gemischt abgesicherte Route. Bietet schöne Risse in
+        sehr festem Fels. Kleine und mittlere mobile Sicherungsmittel. Schlüsselstelle
+        mit Bohrhaken/Laschen abgesichert.
+      hash_origem: 841b04766f799952
+      origem: ia
+  PM4SkeC8D2GimQ:
+    conteudo:
+      texto: Diese Übersichtskarte zeigt die Lage der wichtigsten Routen im Verhältnis
+        zu den Wänden und Sektoren der Serra da Cambota.
+      hash_origem: c1400ef4c20bcb82
+      origem: ia
+    titulo:
+      texto: Wichtigste Routen II
+      hash_origem: f39c5d2aeaf2337e
+      origem: ia
+  QJvvterDa5npXb:
+    descricao:
+      texto: Schwierige, technische Route. Abschüssige Griffe an schattiger Stelle
+        machen diese Route besonders heikel. Sehr gute Option. Im Sommer häufig nass.
+      hash_origem: ee905bb0666b8d4f
+      origem: ia
+  RlBzSJCt7pVYnW:
+    descricao:
+      texto: Schöne Route an Henkeln/Griffen, deutlich überhängend. Hat am Einstieg
+        einen interessanten Sprung, der zuvor vom Kamin aus abgesichert werden kann.
+        Mit Bohrhaken/Laschen eingerichtet.
+      hash_origem: 32abb3e30665f1c7
+      origem: ia
+  UjnnJllA2mZes5:
+    descricao:
+      texto: Kombiniert Technik und Ausdauer in schönen Kletterzügen. Besitzt zwei
+        Dächer. Die erste Sicherung nach dem zweiten Dach sollte ausgetauscht werden.
+      hash_origem: 3493302042fb57cb
+      origem: ia
+  YXlZhWNnM2a6Re:
+    descricao:
+      texto: Gute Mehrseillängen-Option für den späten Nachmittag. Für die vierte
+        Seillänge ein Fixseil an Standplatz 3 belassen. Lange Schlingen verwenden,
+        besonders in der 3. und 4. Seillänge. Die 4. Seillänge erfordert höchste Aufmerksamkeit.
+        Abseilen von Standplatz 3 bis Standplatz 1 mit 60-m-Seil. Mit einem 50-m-Seil
+        zwischen Standplatz 3 und Standplatz 2 fixieren oder das Abseilen bis Standplatz
+        1 aufteilen.
+      hash_origem: c707ac97dd3e094c
+      origem: ia
+  aBKOZtK8dH4QH0:
+    descricao:
+      texto: Technische Route mit Passagen in technischer Kletterei.
+      hash_origem: 90c95262a94af509
+      origem: ia
+    equipamento_recomendado:
+      texto: '1 Seil 60 m, 10 Expressen, 2 Standplätze. Optional: 1 Cliff/Talon-Hook,
+        1 Paar Trittleitern.'
+      hash_origem: 5c887209f22ba00e
+      origem: ia
+  bPc9Jq02q2dbB5:
+    descricao:
+      texto: Die am leichtesten zugängliche eingebohrte Route des gesamten Gebiets.
+        Sehr stark frequentiert.
+      hash_origem: 03f34cede10bdd59
+      origem: ia
+  bzQuO68edMdtbU:
+    descricao:
+      texto: Perfekte Verschneidung, die links vom Ende der ‚Macadame‘ startet. Kleine
+        und mittlere Friends, große Klemmkeile.
+      hash_origem: 9ad9ae3d7f1cd6cb
+      origem: ia
+  cFZlT9nm111JlV:
+    descricao:
+      texto: Umlenker am Ende von ‚Davi e Golias‘. Die Route beginnt rechts neben
+        dem Wasserloch.
+      hash_origem: 7b8664c32a9a9e68
+      origem: ia
+  esM3GBTAv771rt:
+    descricao:
+      texto: Beginnt am Ende von ‚Princesa léia‘. Erfordert gutes Routenlesen und
+        sichere Beherrschung mobiler Sicherungsmittel. Dritte Seillänge ausgesetzt.
+        Mittlere und große Klemmkeile/Friends.
+      hash_origem: f62a09063a72d53b
+      origem: ia
+  fLZ4sPn8jHcZ0A:
+    descricao:
+      texto: Der Sektor Totem ist eine freistehende Formation mit technischen und
+        ästhetischen Routen.
+      hash_origem: 35c539fba49c907c
+      origem: ia
+  fYstxxQqp95Vg3:
+    descricao:
+      texto: Lange Route mit 5 Seillängen im Wechsel zwischen Freiklettern und mobiler
+        Absicherung.
+      hash_origem: 8931b5721b55b7ed
+      origem: ia
+    equipamento_recomendado:
+      texto: 'Camalot-Satz bis #3/#4, 15 Expressen, 1 Seil 60 m. 20 m abseilen, danach
+        die Wasserrinne bis zum Ende hochklettern.'
+      hash_origem: a67faf3eed9093ab
+      origem: ia
+  gCQIZNzt5Tk1Ij:
+    descricao:
+      texto: Der Sektor Polegar bietet Routen entlang der Kanten und Kamine dieser
+        markanten Felsformation.
+      hash_origem: 89c5821156668acc
+      origem: ia
+  gWC4QzVF0P6SKn:
+    descricao:
+      texto: Startet am Ende von ‚Positive vibration‘. Führt auf den freistehenden
+        Gipfel rechts der Hauptwand. Bohrhaken nur an den Standplätzen.
+      hash_origem: 148610c11aa3aca9
+      origem: ia
+  hYU6hu6eD8yvW9:
+    descricao:
+      texto: 'Gute Route mit einem Riss im Schlussteil, der mit einem Cam #2 oder
+        ähnlich abgesichert werden kann. Vorsicht vor Bienen links neben der Route.'
+      hash_origem: cf60e6651e8db27a
+      origem: ia
+  jAN1yqFbIBrHTW:
+    descricao:
+      texto: Anspruchsvolle, boulderlastige Route. Im Sommer nass.
+      hash_origem: fdf19354f762c6ee
+      origem: ia
+  khsDbV0fo6W8uC:
+    descricao:
+      texto: Schöne Route, die den Bogen durch ein großes, mit Bohrhaken und Laschen
+        abgesichertes Dach durchzieht.
+      hash_origem: 10b06980d1100a69
+      origem: ia
+  ody56ZQLj76T1Z:
+    descricao:
+      texto: Technische Route mit einem kleinen Dach in der Mitte. Eine der meistgekletterten
+        Routen der Wand.
+      hash_origem: e1be9c239d95b4eb
+      origem: ia
+  qls0K2nLyxHfAe:
+    descricao:
+      texto: Interessante Rissroute. Die Schlüsselstelle ist mit Klebehaken abgesichert.
+        Gemischtes Sortiment mittlerer und großer mobiler Sicherungsmittel.
+      hash_origem: a3542b786b7d3c93
+      origem: ia
+  rdh2X3PbMuCkgA:
+    descricao:
+      texto: Schöne, sehr ästhetische Route. Teilt sich den ersten Haken mit ‚Canino
+        quebrado‘. Zieht diagonal nach links. Umlenker an der Sicherung des Dachs.
+      hash_origem: 460921ef204a4155
+      origem: ia
+  sG1a7RlV0nBFSb:
+    descricao:
+      texto: Gefährliche Route, viele brüchige Zacken und loses Gestein. Lange Schlingen
+        verwenden. In der Regenzeit nass. Genutzt wird der Umlenker von ‚Imagem e
+        ação‘.
+      hash_origem: 7cd066daf46d5e06
+      origem: ia
+  sOZcRwsyTaRf81:
+    descricao:
+      texto: Technisch und kraftvoll. Vielleicht die meistbegangene Route der Wand.
+        Sehr ästhetisch!
+      hash_origem: 7d62c5880d9cf887
+      origem: ia
+  sg50P5yDvi08k5:
+    descricao:
+      texto: Schöne Route mit einem Dach in der Mitte. Der obere Teil nach dem Dach
+        ist zu bestimmten Jahreszeiten nass.
+      hash_origem: cde39198f92122fc
+      origem: ia
+  tfYUMKf8rtc3RA:
+    descricao:
+      texto: Kraftvolle Ausdauerroute. Kann in zwei Seillängen geklettert werden.
+        Beide Standplätze verfügen über Stahlkarabiner zum Abbauen. Lange Expressen
+        verwenden.
+      hash_origem: 94f0646b44542b63
+      origem: ia
+  tl2CPmdD1uTutl:
+    descricao:
+      texto: Folgt dem Hauptrisssystem der Wand. Erfordert gutes Routenlesen.
+      hash_origem: 58769d236427a64c
+      origem: ia
+    equipamento_recomendado:
+      texto: Vollständiges Rack mit mobilen Sicherungsmitteln.
+      hash_origem: b5c56dd18c1fe4bf
+      origem: ia
+  uIMV9d7vBeIkZO:
+    descricao:
+      texto: Wunderschöne Route. Sehr ästhetische Kletterei an einer überhängenden
+        Kante mit tollen Fotomotiven. Der Umlenker ist mit Stahlkarabinern zum Abbauen
+        ausgestattet.
+      hash_origem: 539b860713579cfa
+      origem: ia
+  uOMGrsCrjUknHM:
+    descricao:
+      texto: Geneigte Platte (positive Wand).
+      hash_origem: eda89783786ce457
+      origem: ia
+  wo6wwzFaS8yJkf:
+    descricao:
+      texto: Der Sektor Caverninha bietet einige der anspruchsvollsten und interessantesten
+        Routen des Gebiets, darunter die Route „O doce e o amargo“.
+      hash_origem: bdc70e3b9bf305e6
+      origem: ia
+  ymyhFTYSg2LHF3:
+    descricao:
+      texto: Gute Route, sehr technisch an Mikrogriffen.
+      hash_origem: f0b145011dade122
+      origem: ia
+  zPWCMfQPRNCLun:
+    descricao:
+      texto: Der Sektor besteht aus der gleichnamigen Route, einer anspruchsvollen
+        Linie, die technisches Freiklettern mit Passagen technischer Kletterei verbindet.
+      hash_origem: a763e1e5bac7a364
+      origem: ia

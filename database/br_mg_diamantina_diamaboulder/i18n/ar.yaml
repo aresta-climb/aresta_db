@@ -1,0 +1,316 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  0ZJHKqXRbUlOjc:
+    descricao:
+      texto: بداية منخفضة من أقصى يمين الكتلة الصخرية، تليها حركات ضغط متطلّبة (تعتمد
+        على الطول ومدى الامتداد).
+      hash_origem: 5b80c17a01e28803
+      origem: ia
+  0b1TmSRK0dGE9M:
+    descricao:
+      texto: تضم المنطقة 3 (Região 3) كتلاً صخرية بدرجات صعوبة متنوعة، بما في ذلك
+        قطاعي Iceberg وSilicose.
+      hash_origem: aa08b8f18e21329c
+      origem: ia
+  0ddfwYkJen4fIl:
+    descricao:
+      texto: نفس بداية مسار Consciência، مع بلوغ القمة على اللوح الصخري المائل فوق
+        الرف الصخري مباشرة.
+      hash_origem: 84f0e0e216035da6
+      origem: ia
+  1RfngRUaUVmKwk:
+    descricao:
+      texto: بداية باليد اليمنى على الحافة الجانبية (الأريت) في منتصف الارتفاع، واليد
+        اليسرى على مقبض مستدير معكوس في السقف.
+      hash_origem: 8ebdfc1fa7e3e17a
+      origem: ia
+  2SUIqfx23pnL2I:
+    descricao:
+      texto: بداية بكلتا اليدين معاً على المقبض البارز (دون استخدام صخرة الارتكاز
+        السفلية كمسند للقدمين)، تليها حواف دقيقة صغيرة مائلة للخارج وجيوب صخرية.
+      hash_origem: 3f1c2e30ccafb387
+      origem: ia
+  3eKPXspykrgC71:
+    descricao:
+      texto: |-
+        ## المنطقة 2 (Região 2)
+
+        تُعدّ صخرة Primavera nos Dentes من أبرز صخور القطاع، وتضم خطوطاً عالية الصعوبة.
+      hash_origem: e8b8a3d84df73fd8
+      origem: ia
+  4FDteNJXNyj54v:
+    descricao:
+      texto: تشمل المنطقة 1 (Região 1) أولى الكتل الصخرية في قطاع Cerrado Groove.
+      hash_origem: 7e54a85118e05d81
+      origem: ia
+  4ujH3wnbjh0RRk:
+    descricao:
+      texto: نفس بداية مسار Sessão da Tarde، مع تغيير الاتجاه نحو اليمين بعد إحكام
+        السيطرة على المقبض القرصي. يمتد الجزء الأخير من المسار نحو اليمين عبر نتوءات
+        بلورية حادة (تُعرف بـ "cracas") على اللوح الصخري المائل؛ يُرجى الحذر من المقابض
+        الهشة والصخور المفككة.
+      hash_origem: 96a6942dc00cac78
+      origem: ia
+  5HcZp5MuQIGxmc:
+    descricao:
+      texto: تُعدّ المنطقة 4 آخر مناطق قطاع Cerrado Groove، وتضم صخرة Navio Pirata
+        وكتلاً صخرية أخرى.
+      hash_origem: 3d68af7520ee7df6
+      origem: ia
+  5ydIQT3aRXRDbx:
+    descricao:
+      texto: |-
+        ## المنطقة 4
+
+        تُعدّ صخرة Navio Pirata كتلة صخرية كبيرة تضم العديد من المسارات على عدة واجهات.
+      hash_origem: c35b4c97b79a203d
+      origem: ia
+  8sA86TDCIsDdNe:
+    descricao:
+      texto: بداية بكلتا اليدين معاً على الحافة المسطّحة المائلة للخارج.
+      hash_origem: 4d511d8f588aa125
+      origem: ia
+  9MT3UbIG2Qtb3Q:
+    descricao:
+      texto: بداية منخفضة على حافتين دقيقتين صغيرتين إلى يمين الرف الصخري المستدير
+        مباشرة، تليها حركة اجتياز عرضي نحو اليمين حتى بلوغ القمة بنفس نهاية مسار Panelaço.
+      hash_origem: 4b788cb71d317340
+      origem: ia
+  9e9fIFUN4jCMSn:
+    descricao:
+      texto: بداية مماثلة لمسار Consciência، ثم اجتياز عرضي للالتحام بمسار البولدر
+        Coragem.
+      hash_origem: ecf8bb3b7f3c507a
+      origem: ia
+  AFItAEGK5rP83P:
+    descricao:
+      texto: بداية بمقبض قرصي صغير لليد اليسرى وحافة دقيقة ضحلة لليد اليمنى (مثل مسار
+        Chá da Tarde)، ثم التسلق عبر السقف للالتحام بمسار Altas Horas.
+      hash_origem: a1e2c0c48d5c884e
+      origem: ia
+  EC1gSGkmp4fh8s:
+    descricao:
+      texto: يبدأ المسار من أخفض الجيوب الصخرية على الواجهة البارزة، ثم يتواصل عبر
+        حواف دقيقة وجيوب صخرية حتى الوصول إلى القمة فوق لوح صخري بمقابض مستديرة (سلوبرات).
+      hash_origem: afc7af5ca34782b6
+      origem: ia
+  IAHAxZrL76iUE6:
+    descricao:
+      texto: '## المنطقة 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  IvlrAKdN2PKnQY:
+    descricao:
+      texto: '## المنطقة 1 (Região 1)'
+      hash_origem: e70396e1dc926bea
+      origem: ia
+  MfZXzjT9Ty3s0U:
+    descricao:
+      texto: امتداد لمسار Vale a Pena Ver de Novo. يبدأ من نفس نقطة انطلاق Chá da
+        Tarde.
+      hash_origem: 12650d120b3b306e
+      origem: ia
+  MnhtFm97fVQKP5:
+    descricao:
+      texto: بداية على حواف بارزة وواضحة ثم التوجه نحو اليسار (دون وضع القدمين على
+        صخرة الارتكاز السفلية).
+      hash_origem: bfd1921503e87065
+      origem: ia
+  NAVK7W0avZox4Y:
+    descricao:
+      texto: امتداد لمسار Vale a Pena Ver de Novo. يبدأ من نفس نقطة انطلاق Chá da
+        Tarde.
+      hash_origem: 12650d120b3b306e
+      origem: ia
+  NQyqOjn0nMXiem:
+    descricao:
+      texto: '## المنطقة 1 (Região 1)'
+      hash_origem: e70396e1dc926bea
+      origem: ia
+  QPwyD0n8ZTjbOT:
+    descricao:
+      texto: '## المنطقة 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  QosMO7Nv63wvuo:
+    descricao:
+      texto: '## المنطقة 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  QqZiA2ythU83BC:
+    descricao:
+      texto: '## المنطقة 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  SD5GEHWGtSrIBX:
+    descricao:
+      texto: بداية على المقابض الكبيرة عند الحافة الخارجية للصخرة، ثم يمتد المسار
+        عبر السقف حتى النهاية بنفس أسلوب Panelaço (دون استخدام صخرة الارتكاز السفلية
+        المعروفة بـ "jorge").
+      hash_origem: e6d917bd86279110
+      origem: ia
+  UHSDVGFiOl9o35:
+    descricao:
+      texto: نفس بداية مسار Primavera nos Dentes، لكن المسار يتجه بشكل قطري نحو اليمين
+        عبر مقابض مستديرة (سلوبرات) ومقابض سفلية معكوسة حتى ينتهي بنفس أسلوب Joelho
+        de Porco.
+      hash_origem: e8475be802e51815
+      origem: ia
+  W1ziTvsVxnWYXk:
+    descricao:
+      texto: بداية على مقابض زاوية الصخرة (إلى يمين بداية Joelho de Porco مباشرة)،
+        ثم اجتياز عرضي نحو اليسار حتى النهاية بنفس أسلوب Primavera nos Dentes.
+      hash_origem: d4862d6e3788b161
+      origem: ia
+  XDclQaHK6DtyMb:
+    descricao:
+      texto: '## المنطقة 2 (Região 2)'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  YKfvHBUrmFmoKZ:
+    descricao:
+      texto: |-
+        ## المنطقة 1 (Região 1)
+
+        تضم صخرة Chiqueirinho عدة خطوط موزعة على واجهات مختلفة.
+      hash_origem: 1bc073f29dca3f32
+      origem: ia
+  ZvxbNlHWswULYG:
+    descricao:
+      texto: '## المنطقة 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  aW3e9unCboFUDL:
+    descricao:
+      texto: بداية بكلتا اليدين داخل التجويف في السقف، ثم يتبع المسار خط Caldeirão
+        بالاتجاه المعاكس، لينتهي عبر مقابض كبيرة على الواجهة العمودية للصخرة.
+      hash_origem: 015a0767a1b147ed
+      origem: ia
+  aYDNJqy2N05qHt:
+    descricao:
+      texto: نفس بداية مسار Canela Queimada، لكن المسار يتبع خط المقابض إلى اليمين.
+      hash_origem: 99079eabaf3fc0fc
+      origem: ia
+  bApNhQfhG9Jsu0:
+    descricao:
+      texto: '## المنطقة 1 (Região 1)'
+      hash_origem: e70396e1dc926bea
+      origem: ia
+  ba9j4ZNGXk0wIe:
+    descricao:
+      texto: '## المنطقة 3'
+      hash_origem: 82b7fa93539c2857
+      origem: ia
+  c4UKXDwTzKmGhb:
+    descricao:
+      texto: امتداد لمسار Sessão da Tarde. البداية على مقبض قرص (بينش) صغير باليد
+        اليسرى وحافة دقيقة ضحلة باليد اليمنى.
+      hash_origem: 368b0890a2a0ccd7
+      origem: ia
+  c9S0g5Iak2aLY6:
+    descricao:
+      texto: '## المنطقة 2 (Região 2)'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  cFBIt3RonJvkqf:
+    descricao:
+      texto: بداية باليدين على مقبضين مقعّرين متماثلين قرب نهاية التجويف الصخري، تليها
+        حركات مضغوطة في مساحة ضيقة للخروج نحو الواجهة الخارجية للصخرة.
+      hash_origem: af77e931fa9ea4c6
+      origem: ia
+  eYmBFxup8j7TU9:
+    descricao:
+      texto: '## المنطقة 2 (Região 2)'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  f5LAJ8Z4FVs2ni:
+    descricao:
+      texto: امتداد لمسار Analógico.
+      hash_origem: 1b5da2a6e05de77e
+      origem: ia
+  fl7eowElB7hLF1:
+    descricao:
+      texto: بداية باليد اليسرى على الحافة المركزية لهذه الواجهة من الصخرة واليد اليمنى
+        على حافة أخرى إلى اليمين، ثم الصعود في خط مستقيم عبر سلسلة المقابض الموجودة
+        فوقهما مباشرة.
+      hash_origem: b86b0edcc8578d00
+      origem: ia
+  kocXBrYzeYHO7c:
+    descricao:
+      texto: '## المنطقة 3'
+      hash_origem: 82b7fa93539c2857
+      origem: ia
+  mQ1nG9yhF09BxM:
+    descricao:
+      texto: '## المنطقة 2 (Região 2)'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  oItaT1GZzNsN0l:
+    descricao:
+      texto: بداية باليد اليسرى على المقبض البارز واليد اليمنى على الحافة المستديرة،
+        تليها حركة ديناميكية نحو جيب صخري ضيق، لينتهي المسار بنفس نهاية Primavera
+        nos Dentes (يُسمح بحرية استخدام القدم أو القدمين على صخرة الارتكاز السفلية).
+      hash_origem: fafe23d7f6694a2d
+      origem: ia
+  oykcpaunaVXwVW:
+    descricao:
+      texto: بداية وقوفاً لمسار Iceberg، باليد اليسرى على الحافة البارزة (الأريت)
+        واليد اليمنى على المقبض المحدّب (السلوبر) العالي أقصى اليمين.
+      hash_origem: e2d5fd0ea3de3b2c
+      origem: ia
+  ozcB2TQFJRqm4f:
+    descricao:
+      texto: '## المنطقة 2 (Região 2)'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  pEbY6CRJHCyQhI:
+    descricao:
+      texto: |-
+        ## المنطقة 3 (Região 3)
+
+        تُعدّ صخرة Sessão da Tarde من أكثر الصخور كثافة بالخطوط، وتتميز بمقابض متنوعة وتتطلب مهارة تقنية عالية.
+      hash_origem: e6f353a302ac47ae
+      origem: ia
+  rULBV89pXI7Ibg:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Diamaboulder
+        ## Cerrado Groove
+
+        ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp)
+      hash_origem: a96f79ae528fc7b9
+      origem: ia
+    resumo:
+      texto: يُعدّ Cerrado Groove قطاع بولدرينغ يقع في مدينة Diamantina بولاية Minas
+        Gerais، ويتميز بكتل صخرية من الكوارتزيت عالي الجودة.
+      hash_origem: b5bed382b5c3d040
+      origem: ia
+  ssY3HiAbaLDLFZ:
+    descricao:
+      texto: بداية باليدين والقدمين على الصخرة الأصغر التي تسند الكتلة الرئيسية، مع
+        إنهاء المسار فوقها مباشرة.
+      hash_origem: 31e64503feb4f861
+      origem: ia
+  vx3tbAOUHIAcGi:
+    descricao:
+      texto: '## المنطقة 3 (Região 3)'
+      hash_origem: 82b7fa93539c2857
+      origem: ia
+  wywacGfloYJBuk:
+    descricao:
+      texto: '## المنطقة 1 (Região 1)'
+      hash_origem: e70396e1dc926bea
+      origem: ia
+  x5DYqeNmedsNxv:
+    descricao:
+      texto: تحتضن المنطقة 2 (Região 2) كتلاً صخرية أيقونية مثل Panela do Diabo وPrimavera
+        nos Dentes.
+      hash_origem: 8a6fee080743975f
+      origem: ia
+  yNhPe35ksda8iX:
+    descricao:
+      texto: '## المنطقة 3'
+      hash_origem: 82b7fa93539c2857
+      origem: ia

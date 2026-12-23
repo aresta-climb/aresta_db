@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  NDSstaoHwE6j5z:
+    descricao:
+      texto: Ombra fino alle 14:30 (varia a seconda della stagione).
+      hash_origem: 25368ebb79e99a16
+      origem: ia
+  P6WZGH1oFBzJaG:
+    descricao:
+      texto: |-
+        > [!WARNING]
+        > **L'ACCESSO A QUESTO SETTORE È AL MOMENTO VIETATO.**
+
+        Ombra dalle 11:00 (varia a seconda della stagione).
+      hash_origem: 9ff398196c058662
+      origem: ia
+  TxDV9kE6vHYvdM:
+    descricao:
+      texto: Ombra tutto il giorno (varia a seconda della stagione).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  iCjYHssizqSvcD:
+    descricao:
+      texto: Ombra dalle 11:00 (varia a seconda della stagione).
+      hash_origem: cfe390391ac4ad65
+      origem: ia
+  y9hp5TkJhwOAL7:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Collaborazioni e Contatti
+
+        Collaborazioni per l'aggiornamento del 2023 delle guide degli Affioramenti, Settori e Vie di Arrampicata Sportiva ad Arcos, Pains e dintorni - MG.
+
+        ## Realizzazione e Supporto
+
+        ![Loghi dei Partner](imagens/parcerias_e_contato_p0.webp)
+
+        - **Abrigo Base**
+        - **Macaco Galo**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ### Per contribuire a questo lavoro e al prossimo aggiornamento:
+
+        - **Instagram:** [@abrigobase](https://www.instagram.com/abrigobase)
+        - **E-mail:** abrigobase@gmail.com
+        - **Contributo/Collaborazione PIX:** 37 99918-3634
+      hash_origem: 922ad132cb9c9238
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # affioramento CORUMBÁ
+
+        tra Arcos e Pains - MG - Brasile
+
+        **GUIDA - GIUGNO - 2023**
+
+        ![Copertina](imagens/capa_p0.webp)
+
+        sviluppato da alexsandro
+      hash_origem: 9ab0fa83dc30dfc9
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Attenzione e Osservazioni
+
+        Questa relazione è soltanto un supporto per orientarsi nella zona e non sostituisce le istruzioni per la pratica dell'arrampicata. Non ci assumiamo alcuna responsabilità per le informazioni qui contenute, che rappresentano solo un punto di riferimento.
+
+        ## Attenzione
+
+        I nomi delle vie, i rispettivi apritori e il grado suggerito per ciascuna sono il risultato di una ricerca orale condotta tra gli arrampicatori che frequentano la falesia, poiché non è stato trovato alcun registro precedente sull'argomento (fatta eccezione per le guide anteriori). Il risultato di questo lavoro può eventualmente contenere errori, che prego non vengano intesi come mancanza di rispetto. L'obiettivo è documentare e diffondere la pratica dell'arrampicata nel centro-ovest del Minas Gerais nel modo più accurato possibile.
+
+        ## Osservazione
+
+        Poiché alcune vie sono di apritori sconosciuti, è stato utilizzato il soprannome + (*) per identificarle. Se riscontri qualche errore nei dati citati in questa relazione, ti prego di inviarmi la correzione. Sarò lieto di accoglierla, poiché tutta la comunità dell'arrampicata trae beneficio dal miglioramento di questo lavoro.
+
+        Un grande grazie a tutti gli apritori e le apritrici, **GRATITUDINE** a voi sempre!!!
+
+        **Grafica/Organizzazione/Produzione:** alexsandro martins / 7ª versione / aggiornamento 2023 / Revisione e grado suggerito delle vie: Gruppo di Lavoro
+
+        ---
+
+        # Sii Consapevole!
+
+        - **UTILIZZA SOLO I SENTIERI PRINCIPALI;**
+        - **Le grotte NON sono bagni!** Fai i tuoi bisogni a casa; se non riesci a trattenerti, allontanati dalle pareti e copri tutto con foglie o terra;
+        - **Riporta indietro tutti i tuoi rifiuti** e anche quelli di altri visitatori distratti (inclusi carta igienica, bottiglie di plastica, mozziconi, cartine, carte di caramelle...);
+        - Gli animali locali e le piante autoctone devono rimanere al loro posto. Ricorda che si trovano nel loro habitat naturale e vanno rispettati;
+        - **Gli animali domestici (es. cani)** non devono essere portati in questo luogo: in questo modo li proteggi dalle malattie selvatiche e viceversa;
+        - **I fuochi**, oltre a provocare incendi, danneggiano l'ambiente;
+        - **Parcheggia in modo adeguato** e negli spazi appositi per non ostacolare il passaggio di altri veicoli;
+        - Utilizza attrezzatura di sicurezza e verificane lo stato di conservazione;
+        - Fai attenzione alla roccia instabile, soprattutto nei settori e sulle vie nuove;
+        - Prima di aprire una nuova via di arrampicata, contatta il GT.
+      hash_origem: 88d40ef7fd92893c
+      origem: ia
+    resumo:
+      texto: Affioramento calcareo situato tra Arcos e Pains nel Minas Gerais, con
+        diversi settori di arrampicata sportiva.
+      hash_origem: 77d29e7f6c3e1b07
+      origem: ia

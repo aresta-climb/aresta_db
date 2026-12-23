@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  XOrXzE2PMerfgh:
+    descricao:
+      texto: انتبهوا للحفر في هذا القطاع!!! احذروا!!!
+      hash_origem: 2776a7ef94683cfb
+      origem: ia
+  XipbKhxzlEopf4:
+    descricao:
+      texto: تنبيه!!! المسار مغلق — توجد خلية نحل (Abelha Cachorro)
+      hash_origem: 63b6216fd674dab0
+      origem: ia
+  m9esZhpM9rhbCf:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Setor Tia Tina
+
+        ![الغلاف](imagens/capa_p0_i0.webp)
+
+        **دليل المسارات (توبو) - أبريل 2015**
+        **Montes Claros - MG**
+
+        AENMG - جمعية متسلقي شمال ولاية Minas Gerais
+      hash_origem: 4ed6a71c33dbab27
+      origem: ia
+    resumo:
+      texto: دليل تسلق Setor Tia Tina في مدينة Montes Claros بولاية Minas Gerais.
+      hash_origem: dd4ea08cc8d7b415
+      origem: ia

@@ -1,0 +1,458 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  1dhPraNFUq8viA:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 6x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: 9c2e800da130089c
+      origem: ia
+  3YtzNWTuqBidGi:
+    paginas.comunidade.conteudo:
+      texto: "# Quellen\n\nFEMEMG. Guia de elaboração de croquis - Federação de Montanhismo
+        e Escalada do Estado de Minas Gerais (FEMEMG). – 1. ed. – Nova Lima, MG :
+        Ed. dos Autores, 2022.\n\nPETER, Denis Renner. Design da Informação centrado
+        no usuário: uma proposta de representação das variáveis informacionais nos
+        croquis e na catalogação de vias de escalada tradicional. 2019. Dissertação
+        (Mestrado em Design) - Universidade Federal de Pernambuco, Recife, 2019.\n\nTAYLOR,
+        J. (2006). Mapping adventure: a historical geography of Yosemite Valley climbing
+        landscapes. Journal of Historical Geography, 32(1), 190–219. doi:10.1016/j.jhg.2004.09.002\n\nCODEMGE.
+        Teaser de Ativos Imobiliários - Terrenos. 2021. http://www.codemge.com.br/wp-content/uploads/2021/11/teaser-ativos-imobiliarios-terrenos-v4.pdf.
+        Zugriff am 17.04.2024.\n\n---\n\nKletterführer - Morro do Carrapato  \nProduktion
+        Rota Pedestre  \nRubens Weil  \n1. Auflage - 2024"
+      hash_origem: 783b252b90b8f7e6
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Kletterführer MORRO DO CARRAPATO
+
+        Santa Luzia, Minas Gerais, Brasilien
+
+        BETA - V1.0
+
+        ![Titelbild](imagens/capa_p0.webp)
+      hash_origem: e3d169e0eddd6f3e
+      origem: ia
+  5VVIT3Mm8ARBeK:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  6w8zkp69MctGlM:
+    descricao:
+      texto: |-
+        | Nr. | Routenname | P1 |
+        |---|---|---|
+        | 4 | Coronavaco | IIIsup/IV (1+2) |
+        | 5 | Exclusão social | V (3+2) |
+        | 6 | Expunick | Vsup (5+2) |
+        | 7 | Y de Covide | VIsup (5+2) |
+        | 8 | Vitiligovide | VIIb (5+2) |
+        | 9 | Fayserchover | VIIIb (6+2) |
+        | 10 | Covid com C maiúsculo | VIIIc (6+2) |
+        | 11 | Omicon Ônibus | VIIc (7+2) |
+        | 12 | Omicon Ôndas | VIIIa (6+2) |
+        | 13 | Aracnocovide | VIIc (6+2) |
+      hash_origem: 49ba4c21fce3670f
+      origem: ia
+  7IJ57Hzf0hDyWZ:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  8wHmWAFw0v3Dc7:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 40 m
+        - 6x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: 33e4d25fe85eff28
+      origem: ia
+  907rN8s2gDHlN6:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 20 m
+        - 1x kurze Expressschlinge
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Diese Route kann in Kombination mit Astracênica genutzt werden, mit Sicherungen an der Felskante.
+      hash_origem: f9f66a114ee5275c
+      origem: ia
+  91AMT03TYHK0Y9:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  AtuWGN7mpbOfye:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Zum Einrichten eines Topropes den rechten Umlenker verwenden, um die Kante zu vermeiden.
+      hash_origem: 7daf16dcd6e771bb
+      origem: ia
+  B7FzJ1PHuMEy4S:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  E7OPzgL63pG512:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  F2CxOUwmyooHLV:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  GUb1n2EBklftzl:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 40 m
+        - 6x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: 33e4d25fe85eff28
+      origem: ia
+  GtpoqLoMt4oDFF:
+    descricao:
+      texto: |-
+        | Nr. | Routenname | P1 |
+        |---|---|---|
+        | 14 | Cepadedos | VIIb (4+2) |
+        | 15 | Cepalangos | VIIa (5+2) |
+        | 16 | Cepacol | VIIb (4+2) |
+        | 17 | Deltazin | VIIb (4+2) |
+        | 18 | Ignorância do Deltacron | VIIb (4+2) |
+        | 19 | Covidenhoca | VIIa (4+2) |
+        | 20 | B1B2 | VIIc (4+2) |
+        | 21 | Oxforte | VIIIa (5+2) |
+        | 22 | Arco do delta | VIIa (5+2) |
+        | 23 | Sequela virótica | VIIIb (4+2) |
+        | 24 | Carga viral | VIIb (4+2) |
+        | 25 | Sou T.I. | VIIIc (5+2) |
+        | 26 | Antígeno | VIIIa (4+2) |
+        | - | Marreta imune | VIIb (5+2) |
+        | - | Encosto gripal | VIIb (5+2) |
+        | - | Virose operária | VIIIc (5+2) |
+        | - | Covidinho | VIIb (4+2) |
+        | - | Covide hepática | VIIa (7+2) |
+      hash_origem: f611651318d94abb
+      origem: ia
+  HLfsMtPSZOeInR:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  KPp695ud4QtKZc:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  MdfhNHH4iLVhUA:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Umlenker vom Boden aus nicht sichtbar.
+      hash_origem: 858254805aac436d
+      origem: ia
+  MmKZYOJSYCjO7g:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 60 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Mit einem einfachen Umlenker ausgestattet. Wir empfehlen daher, den Umlenker rechts davon – den von Astracênica – zu nutzen.
+      hash_origem: 7881ebd07400784b
+      origem: ia
+  MnILT3c0qTgDqb:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 20 m
+        - 3x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: 89995546f9b4dd82
+      origem: ia
+  PlVKHlZbgKz0mt:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 60 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: 4924500c520a6c9c
+      origem: ia
+  RZ0TO1rrIaNvey:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Umlenker vom Boden aus nicht sichtbar.
+      hash_origem: 858254805aac436d
+      origem: ia
+  Uh5mq46IClk0f3:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  VpZOS8iIsleXDY:
+    conteudo:
+      texto: |-
+        # Vorwort des Herausgebers
+
+        In einem zwanglosen Gespräch mit Fábio Rocha beim Vereinsabend des Centro Excursionista Mineiro - CEM Anfang 2024 fiel der Name „Morro do Carrapato“. Plötzlich bot sich die Chance, einen Kletterfels ganz in meiner Nähe in Santa Luzia zu haben. Seine Erinnerung lag allerdings schon lange zurück und er wusste nicht mehr, in welchem Zustand das Gebiet heute ist. Wieder zu Hause schaute ich auf Google Earth nach und erinnerte mich an eine Mountainbike-Strecke in der Gegend – den XCO Frimisa.
+
+        Damit wurde alles etwas leichter. Ich kontaktierte einen Bike-Freund, Fredinho, der mir den Kontakt eines Freundes gab, der vermutlich mehr über die Felsen dort wusste: Alessandro. Als ich ihn anschrieb, schickte er mir direkt die Routenliste und brachte meine Augen mit 7b, 7c und so weiter zum Leuchten (nicht, dass ich diese Grade klettern würde, aber ich dachte mir sofort, dass dort tolle Fotos entstehen könnten).
+
+        Jetzt hieß es, das Gebiet persönlich zu erkunden. Eines Tages schwang ich mich bei praller Sonne aufs Rad, fuhr die Estrada das Maravilhas hinauf und den XCO-Trail hinunter. An dessen Ende stieß ich auf den Sektor Pedreira. Aus Zeitgründen musste ich an dem Tag umkehren; die übrigen Sektoren erkundete ich später zu Fuß. Im Sektor Covide reiht sich auf jedem Meter Fels eine eingerichtete Route an die nächste. Fantastisch! Ein wahres Schulgebiet mit allen Schwierigkeitsgraden! Es brauchte allerdings noch etwas Putzarbeit, die wir über einen Aufruf im CEM gemeinsam mit Fábio, Thays und Allysson stemmten – ihnen bin ich sehr dankbar, dass sie diese Idee mitgetragen haben. Danke!
+
+        Damit war das Klettern am Morro do Carrapato wiederbelebt, und es gibt noch viel zu tun – einschließlich dieses Kletterführers.
+
+        **Rubens Weil**
+
+        Instagram: [@morrodocarrapato](https://www.instagram.com/morrodocarrapato)
+
+        ## Organisation
+
+        ![Rota Pedestre](imagens/introducao_p0_i3.webp)
+
+        ![Conto - Kollektiv für Dokumentarfotografie](imagens/introducao_p0_i1.webp)
+
+        ## Unterstützung
+
+        ![Centro Excursionista Mineiro - CEM](imagens/introducao_p0_i0.webp)
+
+        Centro Excursionista Mineiro - CEM (bewusstes Bergsteigen)
+
+        ## Dank
+
+        - Fábio Rocha
+        - Fred Salles
+        - Alessandro Babado
+        - Thays Costa
+        - Allysson Gudu
+        - Márcio Macena
+        - Igor Baldo
+      hash_origem: d447209ea49a59e1
+      origem: ia
+    titulo:
+      texto: Einführung
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  XZKdVJITkU9hgS:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Umlenker vom Boden aus nicht sichtbar.
+      hash_origem: 858254805aac436d
+      origem: ia
+  Z0u8jcOi23Rnn7:
+    nome:
+      texto: Hauptparkplatz
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  b7rAolDIaWVZkg:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Umlenker vom Boden aus nicht sichtbar.
+      hash_origem: 8de962e02b54d70b
+      origem: ia
+  di95uVia0Iwhqh:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  exaLkZFUN0Lsd8:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  fZhZb8aXNKf6C0:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 40 m
+        - 7x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Umlenker vom Boden aus nicht sichtbar.
+      hash_origem: 5ff1ba058b36404b
+      origem: ia
+  hNPRfDitG1UTj0:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  iGjIBfmFpnnHTA:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 40 m
+        - 6x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Umlenker vom Boden aus nicht sichtbar.
+      hash_origem: 168c329085c4807f
+      origem: ia
+  jAqGAi58Y0q0gt:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 7x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: 3c8d4dd631352ecc
+      origem: ia
+  jUJEpQg2XFRwjK:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 40 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Führt in die benachbarte Route hinüber.
+      hash_origem: f41be758c3f6a0e2
+      origem: ia
+  sZ3Bp7wmJUZY1y:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 4x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  urABKQijot49Lk:
+    conteudo:
+      texto: |-
+        # Lageplan
+
+        Der Morro do Carrapato liegt westlich des Stadtteils Frimisa in Santa Luzia, MG. Das Gebiet wird derzeit von CODEMGE verwaltet und umfasst über 2.166.200 m² (CODEMGE, 2021, S. 44). Auf dem Gelände befinden sich außerdem die Mountainbike-Strecke XCO Frimisa, Wander- und Laufpfade sowie ein religiöses Gipfelkreuz.
+
+        ## Zustieg
+
+        Der Zugang erfolgt an der Kreuzung der Rua JX mit der Rua LX im Viertel Frimisa. Beginnt den Zustieg bergauf Richtung COPASA-Wasserturm und geht dort angekommen rechts bergab weiter. Durchquert das Tor (bitte wieder schließen) – dahinter liegt direkt der Setor Pedreira. Der Pfad zu den weiteren Sektoren verläuft rechts am Fels entlang: Nach rund 560 m erreicht man den Zugang zum Sektor Micuim und nach weiteren 130 m den Setor Covide.
+
+        ### Koordinaten
+
+        - **Parkplatz:** -19.75842, -43.88511 @ 733m
+        - **Setor Pedreira:** -19.75931, -43.88650 @ 770m
+        - **Setor Micuim:** -19.75634, -43.88883 @ 769m
+        - **Setor Covide:** -19.75548, -43.88961 @ 766m
+
+        ![Lageplan des Morro do Carrapato](imagens/acesso_p0_i0.webp)
+      hash_origem: f26e00eb2a03c780
+      origem: ia
+    titulo:
+      texto: Zustieg
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  vaJhlFed8TUyAw:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 30 m
+        - 5x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+
+        **Hinweise:**
+        - Umlenker vom Boden aus nicht sichtbar.
+      hash_origem: 858254805aac436d
+      origem: ia
+  zE7myiPldtvlKi:
+    descricao:
+      texto: |-
+        **Ausrüstung:**
+        - 1x Seil 60 m
+        - 6x kurze Expressschlingen
+        - 1x eingerichteter Doppel-Umlenker
+      hash_origem: e4dce1765023be70
+      origem: ia

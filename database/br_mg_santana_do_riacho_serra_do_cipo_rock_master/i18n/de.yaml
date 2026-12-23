@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  KtB6o8ERrNpaVd:
+    conteudo:
+      texto: |-
+        # Zustieg
+        Der Setor Rock Master liegt in der Serra do Cipó bei Santana do Riacho (MG), rund 100 km von Belo Horizonte entfernt.
+
+        Von Belo Horizonte aus folgt man der MG-010 Richtung Serra do Cipó über Lagoa Santa und Jaboticatubas. Weiter auf der Landstraße bis in die Region der Serra do Cipó und zum Ortsteil Cardeal Mota.
+
+        Das letzte Stück führt über eine Ortsstraße, gefolgt von einem Fußweg bis zum Klettergebiet. Von dort aus den Schildern und lokalen Pfaden bis zum Setor Rock Master folgen.
+
+        **Geografische Koordinaten des Parkplatzes:** -19º18'56.1 -43º36'48.6
+
+        **Geografische Koordinaten des Sektors:** -19º18'31.5 -43º36'53.2
+
+        **Link zum Wikiloc-Track:** https://www.wikiloc.com/hiking-trails/setor-rockmaster-1-2-e-3-86913870
+
+        ![Parkplatz - Einstieg des Pfades](imagens/acesso_p0_i0.webp)
+      hash_origem: cad3a2e22bb88990
+      origem: ia
+    titulo:
+      texto: Zustieg
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  SZwI9lUZYvRn4X:
+    nome:
+      texto: Hauptparkplatz
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  XTlcdWHJASykL5:
+    resumo:
+      texto: Der Setor Rock Master in der Serra do Cipó (Santana do Riacho - MG) ist
+        ein klassischer Sportklettersektor mit Routen von 5b bis 10b.
+      hash_origem: 075be3ba0754cd1b
+      origem: ia
+  eGoq2HJJLvRP8o:
+    descricao:
+      texto: |-
+        Klassischer Sportklettersektor der Grupo 2 in der Serra do Cipó.
+
+        Plattige, senkrechte und überhängende Routen mit Nachmittagssonne und Längen zwischen 10 m und 20 m, die bei Regen nicht kletterbar sind.
+      hash_origem: 34ec330fe7d8ffd2
+      origem: ia

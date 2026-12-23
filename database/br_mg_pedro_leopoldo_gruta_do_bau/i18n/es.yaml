@@ -1,0 +1,698 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  3mdc3YsshcDi0B:
+    descricao:
+      texto: Top Rope
+      hash_origem: 9620fb2b8484800c
+      origem: ia
+  59G7qohz5syBpT:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  5qPEYTe5ssxc3p:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  5setZWYxH06Jb1:
+    descricao:
+      texto: Salida desde la repisa encima de las vías 21 y 22
+      hash_origem: ab7b2c03113205d1
+      origem: ia
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  639b0rBQfkKwNp:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  6LbPkX9724vbfU:
+    conteudo:
+      texto: |-
+        # Acceso
+
+        Baú está ubicado en el municipio de Pedro Leopoldo, en el distrito de Lagoa de Santo Antônio, a unos 50 km de Belo Horizonte.
+
+        En la salida de Belo Horizonte hacia el Aeropuerto Internacional de Confins (MG-010), toma el desvío hacia la ciudad de Pedro Leopoldo siguiendo por la carretera MG 424. Tras pasar Pedro Leopoldo, continúa por la carretera en dirección a Matozinhos y gira a la derecha en el cruce de la cinta transportadora de mineral que cruza la ruta hacia el distrito de Lagoa de Santo Antônio.
+
+        Sigue en dirección al distrito de Fidalgo, pasando junto a una laguna hasta llegar a la Rua Pacífico Rodrigues.
+
+        **Coordenadas geográficas de la entrada:** -19º33'12.5 -43º59'23.4
+
+        ![Vista de la salida en la MG 424](imagens/acesso_p0_i6.webp)
+
+        ![Recorrido hasta la entrada de Baú](imagens/acesso_p0_i8.webp)
+
+        ![Vista de la entrada de la hacienda](imagens/acesso_p0_i10.webp)
+      hash_origem: 17449b69c6775ac5
+      origem: ia
+    titulo:
+      texto: Acceso
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  6NPcA8rCHzXHEq:
+    descricao:
+      texto: Misma reunión que la Vía 1
+      hash_origem: 00b32df4a66072d7
+      origem: ia
+  7H571BTtdnxILf:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  7MOvMnNTds8jZr:
+    descricao:
+      texto: |-
+        **Acceso:** Siguiendo por el camino desde el estacionamiento, es el primer sector al llegar al macizo.
+
+        **Coordenadas en la base de la vía É Brincadeira:** -19º32.879’ -43º59.337’
+      hash_origem: a2a59254cd92b32a
+      origem: ia
+  7UO6fxo7rh1q7X:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  9F7ec7AskioCH1:
+    descricao:
+      texto: '**Acceso:** Siguiendo por el camino desde el estacionamiento, se llega
+        a la parte inferior del Setor Entrada. Basta subir a la derecha bordeando
+        la pared amarilla.'
+      hash_origem: 1d6ebc380b450e96
+      origem: ia
+  A49Y42oN81KPs0:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  BWPnk2wxFb4Jvb:
+    descricao:
+      texto: |-
+        **Acceso:** Saliendo del estacionamiento, toma el sendero que sigue a la derecha. Tras unos 10 minutos de caminata encontrarás la bifurcación que da acceso al sector.
+
+        **Coordenadas en Onda de Calcário:** -19º32.890 -43º59.578
+      hash_origem: f81eb8a12c8ddb0d
+      origem: ia
+  Bws0Q3Of226lPx:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  CtxqyAwqmrD1a5:
+    descricao:
+      texto: |-
+        **Acceso:** Al llegar al macizo en el Setor Entrada, toma el sendero a la derecha hacia el baño. Después de pasar por la base de las vías “Retorno de Pitu” y “Mar Revolto”, sigue unos metros más y llegarás a la base de la vía “Sentinela”.
+
+        **Coordenadas en la base de la vía Sentinela:** -19º32.867’ -43º59.381’
+      hash_origem: e8b3422a68b69522
+      origem: ia
+  D3Z6wAxrs5n9Yo:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  D9BI3sxq0JRMSf:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  DKo4a4Q8Qjbrtk:
+    descricao:
+      texto: |-
+        **Acceso:** Al salir del Setor Sentinela, sigue en dirección a Onda de Calcário por el sendero. Tras 5 minutos de caminata gira por un sendero a la izquierda, pasando cerca de algunos bloques de roca. Cruza el portón metálico y sube una pequeña loma. El sector estará a la izquierda.
+
+        **Coordenadas en Vale do Cinema:** -19º32.941’ -43º59.459’
+      hash_origem: 2a43019e7c3a146d
+      origem: ia
+  DVZ0GM3BEwI9eE:
+    conteudo:
+      texto: |-
+        # Normas de visita
+
+        Como en todas las zonas de escalada, deben respetarse los principios de mínimo impacto y la seguridad es responsabilidad única y exclusiva de cada escalador.
+
+        La zona de escalada de Baú se encuentra en propiedad privada, perteneciente al Sr. José Celso. Para que siga abierta a la escalada es fundamental respetar algunas normas de visita:
+
+        - Tarifa de acceso: R$ 25,00 (veinticinco reales);
+        - **Es obligatorio el uso de casco y cada visitante debe llevar su propio equipo.**
+        - **Es obligatorio que el escalador forme parte del grupo de WhatsApp informativo de Baú para estar al tanto de las normas, la conducta en el lugar y los avisos pertinentes de la zona.**
+
+        ![Larissa Correa asegurando a Bruno Lapertosa en el sector Segundo Andar](imagens/regras_visitacao_p0_i6.webp)
+
+        - Horario de funcionamiento: de 08:00 a 18:00, todos los días de la semana para escalar;
+        - Dejar cerrado cualquier portón, tranquera o paso de alambre;
+        - Está prohibido retirar cualquier objeto del predio (piedras, plantines, flores, etc.);
+        - Mantenerse siempre dentro de los senderos marcados;
+        - No realizar ninguna modificación ni apertura de vías sin comunicarlo al grupo de trabajo responsable del lugar;
+
+        ![Marina Rocha - Vía Fusca Azul](imagens/regras_visitacao_p0_i7.webp)
+
+        **OBSERVACIÓN:** La cantidad de protecciones indicada en la guía cuenta los seguros de la vía más la reunión con 1 o 2 puntos. Por ejemplo, si figura 6 + 2 en el campo de protecciones, son 6 chapas o parabolts más la reunión de 2 puntos.
+
+        **OBSERVACIÓN 2:** Las vías con protección clásica o mixta están señaladas en rojo en la guía. El grupo de trabajo viene duplicando las reuniones de estas vías y colocando sus nombres en la base.
+
+        **OBSERVACIÓN 3:** Algunos sectores tienen reuniones bajas de top rope montadas para cursos de escalada, marcadas en amarillo en los croquis.
+
+        **Está terminantemente prohibida la entrada a la cueva sin el acompañamiento de un guía de la hacienda.**
+      hash_origem: f49209536a4afa81
+      origem: ia
+    titulo:
+      texto: Normas de visita
+      hash_origem: e430608abc91b7e1
+      origem: ia
+  DxdUAdAxKVIYjX:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  EwPpN7AmQraGkK:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Fm5IYXxFJZ2avM:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Fya8VhImuKKlNV:
+    descricao:
+      texto: '**Acceso:** Siguiendo el sendero, después de las entradas a los sectores
+        Escola y Geriatria, pasa el portón metálico y sigue los carteles hacia el
+        sector. Unos 15 minutos de caminata desde el Setor Entrada.'
+      hash_origem: 709458b3268611bc
+      origem: ia
+  GAsDv71Fd7lhDX:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  GL3iDltoUymh3B:
+    protecoes_moveis:
+      texto: Mixta
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  IUDx7TtmxLnQ0f:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Ia5LL26e7nQI3C:
+    conteudo:
+      texto: |-
+        # AVISO
+
+        La escalada es un deporte de riesgo; los manuales y guías no sustituyen la instrucción y supervisión profesional. Solo con equipo de calidad y formación adecuada se logra minimizar los riesgos de este deporte.
+
+        Si aún no sabes escalar, busca una escuela con instructores cualificados. Evita aprender a base de prueba y error, ya que los accidentes en escalada son potencialmente graves y resulta fundamental contar con instrucción profesional para comprender a la perfección las distintas técnicas de seguridad.
+
+        La información contenida en esta guía sirve únicamente para indicar los sectores más frecuentados y sus principales vías de escalada, sin garantizar la integridad física de las protecciones fijas de las vías indicadas. Los autores tampoco se responsabilizan por el uso o la mala interpretación de la información contenida en esta guía.
+
+        Ten presente que algunos datos de la guía son subjetivos (como el grado de dificultad, por ejemplo), y el uso de esta guía implica que eres consciente de que la muerte o los accidentes graves son riesgos inherentes a la escalada en roca, asumiendo así toda la responsabilidad por tus actos.
+
+        Se recomienda el uso de casco durante toda la permanencia en las zonas de escalada.
+
+        Esta guía fue elaborada por escaladores sin fines de lucro. Como todo trabajo, está sujeta a aciertos y errores. Cualquier duda, sugerencia o comentario es muy bienvenido.
+
+        Recuerda siempre:
+
+        **LA SEGURIDAD debe ser siempre el aspecto más importante en toda actividad de escalada**
+
+        **TÚ ERES EL PRINCIPAL RESPONSABLE DE TU SEGURIDAD; RESPETA TUS LÍMITES Y SÉ PRUDENTE.**
+      hash_origem: e1744e3ac1bb6825
+      origem: ia
+    titulo:
+      texto: Aviso
+      hash_origem: 3e1da47705789333
+      origem: ia
+  Iv9FxJcfyxliP9:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  J56dUyYQb6qcvM:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  JKvFyKMkrPz9UF:
+    descricao:
+      texto: |-
+        **Acceso:** Al llegar al macizo en el Setor Entrada, sigue el sendero a la izquierda bordeando el macizo y la cueva. La primera vía del sector es “Era de Aquários”. El sendero continúa por la izquierda, por fuera de la cueva.
+
+        **Acceso secundario:** Rodeando el macizo por la derecha desde el Setor Pasto y subiendo hacia la pared. Por este camino llegarás a la base de la vía “Primeira Batida”.
+
+        Recuerda que el acceso a la cueva solo está permitido con el acompañamiento de un guía de la hacienda.
+      hash_origem: af80f9f20e9d60e7
+      origem: ia
+  JekoL6jTChhEtc:
+    protecoes_moveis:
+      texto: Mixta
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  KlUxAcdYqmELha:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  KvWWXavQtzrA3H:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  L1Gmc09yWTvADR:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  LPLcjyLyZDlyih:
+    descricao:
+      texto: |-
+        **Acceso:** Al llegar al macizo en el Setor Entrada, toma el sendero a la derecha rumbo al baño. Pasando el Setor Sentinela, el primer desvío a la derecha lleva a Vale dos Espinhos. Si continúas subiendo por el sendero llegarás a la bifurcación que lleva al Setor Mr. Bean y Onda de Calcário.
+
+        El nombre del sector es un homenaje al escalador Leandro Ianotta, quien perdió la vida haciendo lo que más amaba en el Fitz Roy, en la Patagonia argentina. Leandro, conocido como Mr. Bean, era un apasionado de Baú y sus primeros pasos en su carrera como escalador profesional pasaron por la Gruta do Baú.
+
+        **Coordenadas del Setor Mr. Bean:** -20º35.832’ -46º20.498’
+
+        Miembros del GT Baú 2020: Márcio, Wilson, Roberto Lincoln, André “Dedé”, Otto y Michele “Joaninha”.
+      hash_origem: 19af57917bd2c45c
+      origem: ia
+  LpS2bs9NXtzlW5:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MToZRcmt4qCows:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MWGEnWkb4GnUIy:
+    conteudo:
+      texto: El macizo de Baú está ubicado en el municipio de Pedro Leopoldo, MG.
+        Es una de las principales zonas de escalada en caliza de Minas Gerais, con
+        cientos de vías de diversos grados.
+      hash_origem: 78a1a02404413066
+      origem: ia
+    titulo:
+      texto: Sobre el lugar
+      hash_origem: 61113423d8826255
+      origem: ia
+  NpBlLODB7riPMn:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  OXoKlaWUGNhx9J:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Obb4Old3q9uFNe:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  P7nxzdXyMDBoEq:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  PtlE2kPUwqwJts:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Q4rWntFqeCdvzz:
+    descricao:
+      texto: Vía CERRADA por ABEJAS.
+      hash_origem: ff54837aec261eea
+      origem: ia
+  RF3oOFD4ZS5KTD:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  RNRYM9CoGH8j3v:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  TEug3q4ooF0THG:
+    descricao:
+      texto: Equipada
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  TJXqMn0xFCddXJ:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  TpNzLRDZ0jedzu:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Mixta
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  USClmdmv9gFefa:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  UxICLHlRIlaDJt:
+    descricao:
+      texto: Inacabada
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  Wk76BKCNh2qEbR:
+    conteudo:
+      texto: |-
+        # Otras atracciones y comodidades de Gruta do Baú
+
+        La zona de escalada de Gruta do Baú se encuentra dentro de la Fazenda Gruta do Baú, que por sí sola ya es un atractivo aparte. La hacienda cuenta con diversas atracciones y comodidades que la convierten en un paseo ideal para toda la familia. Entre ellas destacan:
+
+        ![Restaurante con desayuno, almuerzo y picadas](imagens/outras_atracoes_p0_i10.webp)
+
+        ![Bike Park con 18 km de senderos](imagens/outras_atracoes_p0_i7.webp)
+
+        ![Alimentación para los animales](imagens/outras_atracoes_p0_i6.webp)
+
+        ![Recreación infantil](imagens/outras_atracoes_p0_i9.webp)
+
+        ![Parque infantil](imagens/outras_atracoes_p0_i8.webp)
+      hash_origem: f4c6feeaa27c772b
+      origem: ia
+    titulo:
+      texto: Otras atracciones
+      hash_origem: a49221a435b220e2
+      origem: ia
+  WkeyEL7rV67XE7:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  WoiL7rWLyDZlvK:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  XrmhtoN5akykMY:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Yp2Lt8QP37BjRv:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Zazz5il9mKvyUZ:
+    paginas.explorar.conteudo:
+      texto: |-
+        # GUÍA DE ESCALADA GRUTA DO BAÚ
+
+        **PEDRO LEOPOLDO – MG**
+        **5.ª Edición - Agosto/2025**
+
+        **CHRISTIAN COSTA**
+
+        ![Portada](imagens/capa_p0_i15.webp)
+      hash_origem: fddfa8288c854a9e
+      origem: ia
+    resumo:
+      texto: Zona clásica de escalada en caliza de la región, con vías deportivas
+        y de protección clásica.
+      hash_origem: 34b3af3349352e6b
+      origem: ia
+  ZmyY1PxrpV2zAd:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  aotAbgxMWMiLC4:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ayvGfM7D9EHQTW:
+    conteudo:
+      texto: |-
+        # Historia
+
+        El macizo de Baú está ubicado en el municipio de Pedro Leopoldo, a unos 50 km de Belo Horizonte. El lugar se encuentra dentro de los límites de la APA Carste de Lagoa Santa en una propiedad privada, y alberga numerosas cuevas y formaciones rocosas. Los espeleólogos encontraron en estas cuevas varios fósiles además de espeleotemas de singular belleza.
+
+        ![Macizo de Baú](imagens/historia_p0_i6.webp)
+
+        El nombre Gruta do Baú proviene de la formación rocosa presente en el macizo, que se asemeja a una cerradura.
+
+        El Baú comenzó a ser frecuentado por escaladores en la década de los noventa, cuando Roberto Lincoln y Rômulo Brandão, ambos recién egresados de un curso de escalada, visitaron el lugar, percibieron su potencial y abrieron allí sus primeras vías, hoy las clásicas “Retorno de Pitú” y “Sentinela”.
+
+        ![Poliana Lisboa – Vía Arcanjo Gabriel](imagens/historia_p0_i7.webp)
+
+        Al principio sus conocimientos sobre aperturas y equipamiento eran escasos, pero supieron compensar esa falta de experiencia y material adecuado con una buena dosis de creatividad, abriendo varias vías.
+
+        El propietario actual es el empresario José Celso, un apasionado de la naturaleza y de todo el complejo de Baú que valora la buena convivencia y hace todo lo posible para que los escaladores se sientan como en casa al visitar su hacienda. Amante de una buena charla, los encuentros con él siempre están llenos de buenas historias y risas.
+      hash_origem: be0ecb5ca14de29f
+      origem: ia
+    titulo:
+      texto: Historia
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  c2s9SmdhtOaAST:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ekuW5vJ83PKwzT:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  g8bN0u93NatFr5:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  h6QXGsOVtXQxkL:
+    conteudo:
+      texto: |-
+        # Mantenimiento y apertura de nuevas vías
+
+        La gran mayoría de las vías del macizo de Baú son de la década de los 90, casi todas superando ya los 20 años desde su apertura. Debido a la antigüedad de las vías, muchas protecciones se deterioraron con el tiempo y ya no están en condiciones de uso. Con el objetivo de ofrecer una escalada de calidad y, sobre todo, segura, un pequeño grupo de escaladores locales está realizando de forma gradual el reemplazo de las chapas antiguas y duplicando las reuniones.
+
+        En 2020 se creó un grupo de trabajo con el propósito de coordinar la apertura de nuevas vías junto al propietario. Las aperturas se realizan de manera lenta y gradual para reducir el impacto en la zona.
+
+        Los integrantes del GT Baú han ido cambiando con el tiempo y en agosto de 2025 está conformado por los escaladores: André Braga, Christian Costa, Igor Andrade, Iule Ornelas, Marcelo Novais, Márcio Vasconcelos, Roberto Lincoln, Sandro Almeida y Wilson Souza “Professor”.
+
+        ![Mantenimiento en Rayovac](imagens/manutencao_p0_i6.webp)
+
+        ![Mariana Costa ayudando a colocar el nombre en la vía abierta en su homenaje](imagens/manutencao_p0_i12.webp)
+
+        ![Mantenimiento en Sentinela 1](imagens/manutencao_p0_i8.webp)
+      hash_origem: df03ee4b5eb53d51
+      origem: ia
+    titulo:
+      texto: Mantenimiento
+      hash_origem: 4b245401ad1bb59a
+      origem: ia
+  j2fIeXo0RcTvMb:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  jToAJ0o5v1Xgpz:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  kRRbBpiCAiblNC:
+    descricao:
+      texto: |-
+        **Acceso:** Después de pasar por el Setor Sentinela, sigue el sendero por una pequeña subida y toma la bifurcación a la izquierda. Evita el acceso por la cueva para preservar los espeleotemas.
+
+        **Coordenadas en Vale dos Espinhos cerca de las vías 01 y 02:** -19º32.872’ -43º59.426’
+      hash_origem: f0b6320f114c765a
+      origem: ia
+  ka606l3W2kLtXZ:
+    descricao:
+      texto: |-
+        **Acceso:** Al llegar al macizo en el Setor Entrada, sube por la trepada de bloques a la derecha de la vía Túnel do Tempo. Atraviesa un túnel de piedra y sigue hacia la derecha subiendo rumbo al segundo nivel. El acceso se hace por un puente con dos troncos de madera.
+
+        **Coordenadas en la base de la vía Doc Holliday:** -19º32.916’ -43º59.336’
+      hash_origem: fd0ce53e518fefa1
+      origem: ia
+  knpkaASIN2pqer:
+    descricao:
+      texto: Equipada (Inacabada – Parabolts a la izq.)
+      hash_origem: 30ab8dfaa4adf9fc
+      origem: ia
+  lFzRcmE84MK8Dh:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  lto10D0pZXNPbw:
+    descricao:
+      texto: Equipada
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  m10lVMFY2N5Apw:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  mPjshOotMbaQC3:
+    conteudo:
+      texto: |-
+        # Opciones de alojamiento
+
+        ### Casa o habitaciones para alquilar en la propia Gruta do Baú
+
+        ![Casa o habitaciones para alquilar en la propia Gruta do Baú](imagens/opcoes_hospedagem_p0_i6.webp)
+
+        El complejo de la hacienda cuenta con una casa que puede alquilarse para un grupo o por habitaciones individuales. Está justo al lado de la entrada y dispone además de piscina privada y deck panorámico.
+        **CONTACTOS**
+        Instagram: @grutadobau
+        WhatsApp - José Celso: (31) 98771-1655
+
+        ### Rupestre da Lapa
+
+        ![Rupestre da Lapa](imagens/opcoes_hospedagem_p0_i7.webp)
+
+        Refugio de escalada – Alojamiento con o sin comidas, estacionamiento, zona de camping, habitaciones compartidas, dobles y suites. Sirve desayuno, almuerzo, merienda y cena con reserva previa.
+        **CONTACTOS**
+        Instagram: @hospedagemrupestredalapa
+        WhatsApp - Helon o Denise: (31) 99807-8392
+
+        ### Escalarte
+
+        ![Escalarte](imagens/opcoes_hospedagem_p0_i8.webp)
+
+        Refugio de escalada – Alojamiento a menos de 1 km de la Gruta da Lapinha y a 13 km de la Gruta do Baú. Ofrece habitaciones compartidas, dobles y suites.
+
+        ![Alojamiento](imagens/opcoes_hospedagem_p0_i9.webp)
+        **CONTACTOS**
+        Instagram: @escalar_te
+        WhatsApp – André Braga (Dedé): (31) 99831-3107
+      hash_origem: ca8f90d01d3e98d5
+      origem: ia
+    titulo:
+      texto: Opciones de alojamiento
+      hash_origem: 4ad49d7daea9d266
+      origem: ia
+  mPwXvPKX07hSYQ:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  n8R0Lk8CBncleu:
+    protecoes_moveis:
+      texto: Mixta
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  n9yb2WeHFCH8Sf:
+    descricao:
+      texto: Vía larga – Usar cuerda de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  nDsGqyO9ogPRyN:
+    protecoes_moveis:
+      texto: Mixta
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  nFrEeEl1T7GNQo:
+    descricao:
+      texto: Equipada
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  p2ADn8oDDQPexM:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  pN9fjhBMXuRw8U:
+    descricao:
+      texto: |-
+        **Acceso:** Siguiendo por el camino desde el estacionamiento, es el sector situado a la izquierda. Un poco antes de llegar a la pared, basta tomar el sendero que baja a la izquierda.
+
+        **Coordenadas en la base de la vía Rolha de Algodão:** -19º32.911’ -43º59.268’
+      hash_origem: 23e617825020c99c
+      origem: ia
+  qeC3s4lzrRjQlQ:
+    descricao:
+      texto: Misma reunión que la vía 16
+      hash_origem: 2e0a4fce14fd7748
+      origem: ia
+  qgfeTK1bkMbNme:
+    descricao:
+      texto: Inacabada
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  rOeXLFY663S0bd:
+    descricao:
+      texto: |-
+        **Acceso:** Pasada la entrada del Setor Mr Bean, sigue en dirección a Vale da Onça por el sendero. Tras 1 minuto de caminata, toma el sendero a la derecha antes del portón metálico.
+
+        **Acceso secundario:** por el sendero del Setor Onda de Calcário.
+      hash_origem: 9f098bdd9d977d49
+      origem: ia
+  s65a7RceWE8Ysa:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5rs55zh0DT3qF:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5vhbyeUkmcb15:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  uSFxebYMAaDuwb:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  vkF6qC9DQ3L7CY:
+    descricao:
+      texto: |-
+        **Acceso:** Pasada la entrada del Setor Mr Bean, sigue en dirección a Vale do Cinema por el sendero. Tras 1 minuto de caminata, toma el sendero a la izquierda antes del portón metálico y sube una pequeña loma.
+
+        Este sector está destinado a clases de escalada y a visitantes que realizan alguna experiencia de iniciación. Son vías muy fáciles y con chapas cercanas para facilitar la enseñanza.
+      hash_origem: bfc330e42fc327ef
+      origem: ia
+  vqwH9GQTC3TtN1:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  w9m4SBfmTV8cqK:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  yIdIJRHy1nNdYX:
+    descricao:
+      texto: Paso clave difícil solo en la salida. Después se vuelve fácil.
+      hash_origem: 558c358d72a12a0e
+      origem: ia
+  zaCbZfICN0J66w:
+    protecoes_moveis:
+      texto: Clásica
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia

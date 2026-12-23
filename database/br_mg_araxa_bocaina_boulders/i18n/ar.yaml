@@ -1,0 +1,562 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  0ZG7GOwDmItMMC:
+    descricao:
+      texto: نفس بداية مسار «Cabelinho» مع الخروج مباشرة عبر التجويف الصخري.
+      hash_origem: 57a0b2b4b6cffb13
+      origem: ia
+  117Soh4aoEHw6l:
+    descricao:
+      texto: البداية من وضع القرفصاء باليدين على مقبضين كبيرين، ثم متابعة الشق الصخري
+        المائل نحو اليسار عبر مقابض كبيرة.
+      hash_origem: bb314ac46da48eda
+      origem: ia
+  29ZNcyB4GZmTNv:
+    descricao:
+      texto: البداية من وضع القرفصاء بكلتا اليدين على مقابض جانبية جيدة، ثم الخروج
+        إلى يسار النبتة.
+      hash_origem: ae7c252bc8fe578d
+      origem: ia
+  2ORMfj30jI9Ore:
+    descricao:
+      texto: البداية من مسار «Tiro ao Alvo SDS» ثم الاتجاه نحو اليمين.
+      hash_origem: 9754c465d2d26c02
+      origem: ia
+  2cKX9mHLW4grYR:
+    descricao:
+      texto: نفس بداية مسار «Tiro ao Alvo» ثم الاتجاه يمينًا من الأسفل والخروج عبر
+        قمة «Carvoeiro».
+      hash_origem: 3cb54b9d44dced71
+      origem: ia
+  2xjIUndpQYgyn3:
+    descricao:
+      texto: البداية من الاستلقاء على مقبض كبير، ثم التوجّه يسارًا من خلف الشجرة والخروج
+        عبر قمة «Mágico de Oz».
+      hash_origem: 65b2914cd5ffa216
+      origem: ia
+  4UGPBAPaXeN7Fu:
+    descricao:
+      texto: البداية من مسار «País das Maravilhas» ثم الخروج مباشرة إلى قمة الكتلة.
+      hash_origem: c98f54ea771add58
+      origem: ia
+  5j5RDqWyI5pH6E:
+    descricao:
+      texto: البداية من وضع القرفصاء باليد اليسرى في تجويف مائل واليد الأخرى على حافة
+        دقيقة صعبة.
+      hash_origem: 7e0c08ebf59fbbb0
+      origem: ia
+  5ycigquFoRkj5h:
+    descricao:
+      texto: البداية من وضع القرفصاء باليد اليسرى على حافة دقيقة مائلة واليد اليمنى
+        على حافة دقيقة بعرض نصف سلامية مع تثبيت الكعب عند اليد اليمنى، ثم مواصلة الصعود
+        في خط مستقيم.
+      hash_origem: b48b3029d0c2aa35
+      origem: ia
+  6MTjT97QEndL2p:
+    descricao:
+      texto: البداية من وضع القرفصاء باليدين على مقبض كبير يسار الكتلة، ثم الترافرس
+        يمينًا والخروج في منتصف الكتلة عبر مسار البولدر «Atitude no Trecho».
+      hash_origem: cae16278e28652a9
+      origem: ia
+  6yo0LWv0gVeMFC:
+    conteudo:
+      texto: |-
+        # مقدمة
+
+        **Bocaina Park** هو منتزه خاص للرياضة والترفيه والعافية يقع على بُعد 30 كم من وسط مدينة Araxá عند سفح Serra da Bocaina. وُلد هذا المشروع من حلم وتعاون مجموعة من المتسلقين المحليين الذين بدؤوا تطوير المكان منذ نحو 15 عامًا بفتح أولى المسارات وقطاعات التسلق، وتهيئة دروب الوصول، وبناء علاقة طيبة مع المجتمع المحلي، بالتوازي مع جهود إعادة التشجير وحماية الحياة الفطرية والنباتية وتوعية الزوار.
+
+        أُنشئ المنتزه لدعم تطور الرياضات الجبلية في Serra da Bocaina عبر ممارسة أنشطة واعية في البيئات الطبيعية، وتعزيز سياحة الرياضات الجبلية في المدينة من خلال فعاليات نوعية وقنوات تواصل فعالة، بما يعزز الصحة والاستدامة. وبعد جهود التنظيم والتهيئة، بات بالإمكان ممارسة مجموعة متنوعة من الرياضات والأنشطة الجبلية وسط الطبيعة الخلابة، مثل: التسلق، والهايلاين، والجري، والمشي الجبلي، وركوب الدراجات الجبلية، والطيران الحر، والتأمل والاستجمام.
+
+        يوفّر **Bocaina Park** حاليًا خدمات الإقامة في مخيّم **Camping Bocaina** المجهّز والمريح للزوار، وساحة طعام تضم **Açaí Bocaina** الذي يعمل من الأربعاء إلى الأحد ويقدّم الوجبات الخفيفة والآساي والمشروبات ووجبات الغداء والعشاء، بالإضافة إلى «بيت الحراس» (Casa dos Guardiões) المخصّص للأشخاص الذين يساهمون في رعاية Bocaina Park وSerra da Bocaina.
+
+        يقع **Bocaina Park** في بيئة طبيعية محفوظة، وهدفنا أن نترك للأجيال القادمة مكانًا أفضل وأكثر نقاءً مما وجدناه عليه. لذلك نرجو من الجميع التصرّف بوعي في كل فعل، وترشيد استهلاك المياه، واحترام كل كائن حي يصادفونه، والحفاظ على جميع أشكال الحياة من حولنا.
+
+        ![تدرّج درجات الصعوبة لمسارات البولدرينغ في الدليل](imagens/introducao_p1.webp)
+      hash_origem: 10457f356b7d64e3
+      origem: ia
+    titulo:
+      texto: مقدمة
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  7IQF5461NCjoKE:
+    descricao:
+      texto: البداية من الجلوس باليد اليسرى على حافة دقيقة واليد اليمنى على مقبض قرص
+        صغير، ثم الانتقال إلى مقبض مائل (سلوبر) والخروج مباشرة إلى القمة.
+      hash_origem: 88cd703cdb610053
+      origem: ia
+  8515Gc96pebpim:
+    descricao:
+      texto: البداية من مسار «Pretinho Irlandês» ثم الانتقال إلى مقبض قرص يمين مقبض
+        البداية، ومواصلة التسلق عبر حواف عريضة مائلة حتى الخروج في منتصف الكتلة.
+      hash_origem: 6cb7615bfb9dea4e
+      origem: ia
+  856X9ItsIwIOP6:
+    descricao:
+      texto: البداية من الوقوف باليد اليسرى على النتوء الصخري واليد اليمنى على مقبض
+        قرص صغير بمستوى الورك، ثم الخروج مباشرة ومواصلة التسلق حتى نهاية الكتلة.
+      hash_origem: 8534e35d813b2e94
+      origem: ia
+  8UHJ6PhNPy64mY:
+    descricao:
+      texto: البداية من وضع القرفصاء بكلتا اليدين على مقبض كبير، ثم الصعود مباشرة
+        عبر حافة جانبية عريضة والخروج أعلى الكتلة من الجهة اليسرى.
+      hash_origem: ba78918fccebedfb
+      origem: ia
+  A5CATmQ4mbzcON:
+    descricao:
+      texto: البداية من الجلوس باليدين على نتوءين منخفضين على يسار الكتلة، ثم الصعود
+        مباشرة.
+      hash_origem: 2e6956a62a8f216f
+      origem: ia
+  AzAsVbpRR8NCmD:
+    descricao:
+      texto: البداية من وضع القرفصاء على حواف دقيقة جيدة ثم الصعود مباشرة.
+      hash_origem: 3902c6d9324441cc
+      origem: ia
+  BOIeQZAXjE3hh3:
+    descricao:
+      texto: البداية من مسار «Sucrilhos no Prato» مع الترافرس يمينًا والخروج عبر قمة
+        «Loboulder».
+      hash_origem: de3e77e91b636596
+      origem: ia
+  CBzxeV1m1nvHB0:
+    descricao:
+      texto: البداية باليد اليسرى على قشرة صخرية داخل الشق، واليد اليمنى على مقبض
+        كبير منخفض مع تثبيت الكعب الأيسر بمحاذاة اليد اليسرى، ثم الخروج عبر قمة «Siri
+        Queijo».
+      hash_origem: 99e34502512a4381
+      origem: ia
+  DospLln4vrrRIa:
+    descricao:
+      texto: البداية من الوقوف على يسار الكتلة باليدين على مقابض كبيرة، ثم متابعة
+        الحافة الزاوية من الأعلى والخروج في منتصف الكتلة.
+      hash_origem: 26d2ae01d39e25a6
+      origem: ia
+  DsRz9n1F0hk9Kt:
+    descricao:
+      texto: البداية من مسار «Jamaica Abaixo de Zero» ثم الخروج إلى يسار «Taiti».
+      hash_origem: eab3067bc578d667
+      origem: ia
+  G3zhgcl1o5S4XO:
+    descricao:
+      texto: البداية من الجلوس باليد اليسرى على حافة ضغط (كومبريشن) واليد اليمنى على
+        حافة دقيقة بقبضة مفتوحة فوق الرأس.
+      hash_origem: 738787e9715d7a0a
+      origem: ia
+  GdAqgqzZrqm0Yz:
+    descricao:
+      texto: البداية من مسار «Sananga» والخروج عبر قمة «Família Bocaina».
+      hash_origem: 02874166d8961778
+      origem: ia
+  HLaAx8pUzCP1HW:
+    descricao:
+      texto: البداية من الجلوس باحتضان الحافة الزاوية في منتصف الكتلة، ثم تنفيذ الحركة
+        الأولى نحو أعلى الصخرة والانتقال يمينًا للخروج عبر قمة «Cabelinho».
+      hash_origem: db1fcb2706d5d492
+      origem: ia
+  IiN1qRHwQtfZVL:
+    descricao:
+      texto: البداية باليدين وتثبيت الكعب الأيسر على رفّ صخري كبير، ثم الانتقال يمينًا
+        إلى مقبض كبير والخروج على جانب الكتلة.
+      hash_origem: 51cc6e2cfc4b672c
+      origem: ia
+  IwY9w2QhEZzvh9:
+    descricao:
+      texto: البداية من وضع القرفصاء بكلتا اليدين معًا على مقبض كبير، ثم الخروج مباشرة
+        إلى قمة الكتلة.
+      hash_origem: 960b8225cc2c3bc4
+      origem: ia
+  KZZyZqWtJhhWkP:
+    descricao:
+      texto: البداية من الوقوف على يمين الكتلة باليد اليمنى على مقبض قرص مائل واليد
+        اليسرى بضغط راحة اليد لحفظ التوازن، ثم التقدّم نحو اليسار.
+      hash_origem: 5898ba5946a4a773
+      origem: ia
+  MGBLQ4vEOLrN9U:
+    descricao:
+      texto: البداية من وضع القرفصاء بكلتا اليدين معًا على حافة عريضة جيدة على يمين
+        الكتلة، ثم متابعة الشق الصخري المائل نحو اليمين والخروج عند مقدمة الصخرة البارزة.
+      hash_origem: 4c21c1df86ee9d5c
+      origem: ia
+  NAPbrgh5a6Ud79:
+    descricao:
+      texto: البداية من الجلوس على حواف عريضة مائلة، ثم الاتجاه يسارًا عبر سلسلة من
+        الحواف الدقيقة في منتصف الكتلة والخروج عبر مقبض أملس مائل (سلوبر) كبير.
+      hash_origem: c0436436bcc151f4
+      origem: ia
+  O66zZHjt63eW4R:
+    descricao:
+      texto: البداية من الوقوف بكلتا اليدين على حواف دقيقة مقلوبة (أندر كلينغ).
+      hash_origem: f883854d5d5adf36
+      origem: ia
+  OfkdNUdYCH06Je:
+    descricao:
+      texto: البداية من وضع القرفصاء باليد اليمنى على مقبض جانبي واليد اليسرى على
+        الحافة الزاوية.
+      hash_origem: 921d374f479bdd22
+      origem: ia
+  P44HuqThR8jWbr:
+    descricao:
+      texto: البداية من مسار «Sananga» والخروج عبر قمة «Índios».
+      hash_origem: e20662607ec61bb4
+      origem: ia
+  QYL7kqYr4eEYYo:
+    descricao:
+      texto: البداية باليدين على حواف دقيقة مقلوبة مع تثبيت مشط القدم (تو هوك) على
+        رفّ صخري كبير، ثم مواصلة التسلق عبر مسار «Exquadrilha da Fumaça».
+      hash_origem: 898418a667861984
+      origem: ia
+  QfQqepKuxSJctO:
+    descricao:
+      texto: البداية من الاستلقاء باليد اليسرى على مقبض قرص عند الحافة، واليد اليمنى
+        على رفّ مقلوب (أندر كلينغ).
+      hash_origem: f83bd442e62596c5
+      origem: ia
+  Qi1Q0PDMpfliDb:
+    descricao:
+      texto: البداية من مسار «Sucrilhos no Prato» والخروج عبر قمة «Titan».
+      hash_origem: decd8b67700bfef9
+      origem: ia
+  RRwb7eFUdX7AXb:
+    descricao:
+      texto: نفس بداية مسار «Sexto Sentido»، ثم ترافرس أفقي من الأسفل والدخول في مسار
+        «Cabeludo».
+      hash_origem: 1dbf8091ff44d260
+      origem: ia
+  RTN0rNb2gB7IHF:
+    descricao:
+      texto: البداية من الوقوف على حواف دقيقة عند الحافة الزاوية، ثم الصعود إلى مقبض
+        مائل (سلوبر) والخروج مباشرة إلى القمة.
+      hash_origem: 0bfa5c641e7ff490
+      origem: ia
+  RgVlqgXPTuKESi:
+    descricao:
+      texto: البداية من مسار «Bem-Vindo» ثم متابعة الرفّ أو الشق الصخري الأفقي الواضح
+        والخروج عبر قمة «Tiro ao Alvo».
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  RoRaerpVLHnnMi:
+    descricao:
+      texto: البداية من الجلوس باليد اليمنى على حافة دقيقة جانبية بيضاء واليد اليسرى
+        بالقرب من الصخور.
+      hash_origem: 7c7c5c307981e688
+      origem: ia
+  SFtPEGjCitlzP3:
+    descricao:
+      texto: البداية من نفس مقبض الانطلاق لمسار «Tiro ao Alvo» ثم الاتجاه نحو اليمين.
+      hash_origem: b1c04236f71daf99
+      origem: ia
+  SSurNg0H2HrJVd:
+    descricao:
+      texto: البداية من الجلوس باليد اليسرى على مقبض قرص واليد اليمنى على حافة دقيقة
+        صغيرة، ثم الخروج على يمين الكتلة.
+      hash_origem: 04e07a7a06f3d773
+      origem: ia
+  Svg4YvJNez9SA3:
+    descricao:
+      texto: البداية من مسار «Atitude no Trecho» ثم المتابعة نحو اليسار.
+      hash_origem: 4b492418ff1f7ec3
+      origem: ia
+  T2lual8WiIOiry:
+    descricao:
+      texto: البداية من مسار «Mágico de Oz SDS» ثم التقدّم يمينًا على طول الشق الصخري
+        والخروج عبر قمة «Capim Gordura».
+      hash_origem: b613540367d0e818
+      origem: ia
+  TJILQg2IZpx8hu:
+    descricao:
+      texto: البداية من الوقوف باليدين على مقابض كبيرة ثم الخروج عبر التجويف الصخري
+        في منتصف الكتلة.
+      hash_origem: c651bb22f9f0b16c
+      origem: ia
+  TdBZjNMFkAaV9D:
+    descricao:
+      texto: البداية من مسار «Bem-Vindo» ثم الدخول إلى الوجه الأيسر للصخرة والخروج
+        عبره إلى القمة.
+      hash_origem: 62afd81604aa3db2
+      origem: ia
+  TjFAiTenlAVwZH:
+    descricao:
+      texto: البداية من الجلوس باليدين على حافتين عريضتين مائلتين، ثم الخروج عبر قمة
+        «Pretinho Irlandês».
+      hash_origem: cee9dadba242a1aa
+      origem: ia
+  Us7eEYwZ3svDyE:
+    descricao:
+      texto: البداية من الوقوف باليد اليسرى على حافة دقيقة صغيرة بنظام الغاستون أو
+        على نتوء صغير، واليد اليمنى على حافة دقيقة صغيرة مستديرة.
+      hash_origem: 0d83103941c3473c
+      origem: ia
+  V70c8EexH7sQPh:
+    descricao:
+      texto: البداية من مسار «Pedrada» ثم متابعة سلسلة من الحواف العريضة والحواف الدقيقة
+        أسفل الكتلة والخروج عند الحافة الزاوية اليسرى.
+      hash_origem: 82c512124192d4e5
+      origem: ia
+  VqmaFZ1yRS22vT:
+    descricao:
+      texto: البداية من الجلوس باليد اليسرى على حافة عريضة واليد اليمنى على حافة دقيقة،
+        مع تثبيت الكعب الأيسر بمحاذاة اليد اليسرى، ثم عبور التجاويف الصخرية في السقف
+        وصولًا إلى المقبض المثلّث والانتهاء عبر قمة «Trip Eterna».
+      hash_origem: 53f9dd8a87b0ad3f
+      origem: ia
+  VrjDDeA6mDcMnW:
+    descricao:
+      texto: البداية من الجلوس باليد اليسرى على حافة دقيقة واليد اليمنى على حافة عريضة
+        صغيرة، ثم الصعود مباشرة والخروج عبر قمة «Taiti».
+      hash_origem: 43ad5ee65927bce0
+      origem: ia
+  WRQQlvWvCjpt2F:
+    descricao:
+      texto: البداية من وضع القرفصاء بكلتا اليدين معًا على بلورة صخرية ثم الصعود مباشرة
+        في منتصف الكتلة.
+      hash_origem: b429108a2783a87e
+      origem: ia
+  X1QTk7WvgkT0M3:
+    descricao:
+      texto: البداية من وضع القرفصاء باليد اليسرى على مقبض مائل (سلوبر) مع تثبيت الكعب
+        الأيسر بجانب اليد، واليد اليمنى على حافة دقيقة في السقف.
+      hash_origem: cec9197861a574e9
+      origem: ia
+  Xww11j8447XPSm:
+    descricao:
+      texto: البداية من مسار «Não Contava com Minha Astúcia» مع الترافرس نحو اليسار
+        والخروج عبر قمة «Maltodextrina».
+      hash_origem: 3c2ebfbc5d95776b
+      origem: ia
+  Y3BeD4xfjXO9RJ:
+    descricao:
+      texto: البداية من وضع القرفصاء بكلتا اليدين معًا على مقبض كبير.
+      hash_origem: f8bc27b6587faf62
+      origem: ia
+  ZLg4DW5jK5sKLO:
+    descricao:
+      texto: البداية من مسار «Carvoeiro» مع الترافرس يمينًا بالالتفاف حول الكتلة.
+      hash_origem: f6234c5c75efd166
+      origem: ia
+  aAcYxTKwQP83PQ:
+    descricao:
+      texto: البداية من مسار «Açaí Bocaina» ثم الترافرس يمينًا من الأسفل مع الخروج
+        إلى القمة في النهاية.
+      hash_origem: 054c7e413d72c007
+      origem: ia
+  bSbc4MZmq3iZ0S:
+    descricao:
+      texto: البداية من مسار «Tiro ao Alvo SDS» والخروج عبر قمة «Carvoeiro».
+      hash_origem: 2a20955c238ebc1c
+      origem: ia
+  by58o53yonMjhI:
+    descricao:
+      texto: البداية من الجلوس باليدين على حواف دقيقة أسفل المقبض الكبير لمسار «Maltodextrina»،
+        ثم الخروج مباشرة إلى القمة.
+      hash_origem: 388b3491dadc14df
+      origem: ia
+  e5osFqSTv1yRnl:
+    descricao:
+      texto: البداية من الجلوس باليد اليسرى على حافة دقيقة صغيرة واليد اليمنى على
+        حافة دقيقة ملساء مع وضع القدم اليسرى في موضع عالٍ.
+      hash_origem: dd640a3ed6c9934d
+      origem: ia
+  eRcNyzQkVgSLH2:
+    descricao:
+      texto: البداية من وضع القرفصاء بكلتا اليدين معًا على مقبض كبير في الكتلة الصغيرة،
+        ثم الانتقال إلى «Pressão Enrustida» على الكتلة اليسرى.
+      hash_origem: 50eed702b19cb7d8
+      origem: ia
+  fRmptXErasQlWb:
+    descricao:
+      texto: البداية من وضع القرفصاء بكلتا اليدين معًا على حافة عريضة منخفضة، ثم الصعود
+        مباشرة على طول الحافة الزاوية.
+      hash_origem: 82fc1062b0dc29a7
+      origem: ia
+  gRvZz219LrdWkq:
+    descricao:
+      texto: البداية من مسار «Bem-Vindo» ثم متابعة الرفّ أو الشق الصخري الأفقي الواضح
+        والخروج عبر قمة «Tiro ao Alvo».
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  gzZh0ZCP9laU76:
+    descricao:
+      texto: البداية من الجلوس بكلتا اليدين على حافة دقيقة كبيرة ومنخفضة مع تثبيت
+        الكعب الأيسر أعلى من اليدين، ثم الخروج عبر قمة «Trip Eterna».
+      hash_origem: 08d1d194a5800024
+      origem: ia
+  hGMouLYyRGoSf8:
+    descricao:
+      texto: البداية من الوقوف بكلتا اليدين على حواف دقيقة مقلوبة (أندر كلينغ).
+      hash_origem: d1c984c9794314f1
+      origem: ia
+  i73Feh4FJLDh9q:
+    descricao:
+      texto: البداية من الحافة الزاوية على يمين الكتلة ومواصلة التسلق بمحاذاة الزاوية
+        حتى القمة.
+      hash_origem: 75c017043d93d424
+      origem: ia
+  iTuKSE2ptAEKMC:
+    descricao:
+      texto: البداية من الجلوس باليدين على مقبض كبير على يمين الكتلة ثم الصعود مباشرة.
+      hash_origem: c488b1f2932dc600
+      origem: ia
+  jEKmEQkJzKkbof:
+    descricao:
+      texto: البداية من مسار «Bem-Vindo» والخروج عبر قمة «Família Bocaina».
+      hash_origem: ad3968113a31eee2
+      origem: ia
+  kCkw4BwSQ66JQY:
+    descricao:
+      texto: البداية من الجلوس باليد اليمنى على حافة دقيقة جيدة واليد اليسرى معها
+        على المقبض نفسه، ثم الانطلاق باليد اليسرى نحو مقبض كتف (غاستون).
+      hash_origem: deac59f2059eca00
+      origem: ia
+  kaJQu4BSLLt921:
+    descricao:
+      texto: البداية من الاستلقاء باليد اليسرى على مقبض قرص واليد اليمنى على الحافة
+        الدقيقة الجانبية من المقبض نفسه.
+      hash_origem: 4c5292a5059d6c53
+      origem: ia
+  mTlIhLNDau9a7w:
+    descricao:
+      texto: البداية من الوقوف باليد اليسرى على حافة دقيقة صغيرة واليد اليمنى في تجويف
+        لإصبع واحد (مونو).
+      hash_origem: cf3b00ceff218ea3
+      origem: ia
+  oBDvmaSNCEMWU2:
+    descricao:
+      texto: البداية من الوقوف باليدين على مقبض مائل (سلوبر) ثم الخروج مباشرة إلى
+        القمة.
+      hash_origem: 0e7ffeb91d03fca4
+      origem: ia
+  oBeEnbJK7Ff3ln:
+    descricao:
+      texto: البداية من مسار «Loboulder» مع الترافرس يسارًا والخروج عبر قمة «Sucrilhos
+        no Prato».
+      hash_origem: f56f92af548e6b94
+      origem: ia
+  oihqByvJ1urkov:
+    descricao:
+      texto: البداية من مسار «País das Maravilhas» ثم المتابعة يمينًا على طول الشق
+        الصخري.
+      hash_origem: 87249a6584f67aab
+      origem: ia
+  oyCb72FtUENKNi:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # الرعاية والدعم
+
+        ![الرعاة](imagens/patrocinadores_p0.webp)
+      hash_origem: 6bcc6475fe5ea5f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # دليل البولدرينغ - Bocaina Park
+
+        ![الغلاف](imagens/capa_p0.webp)
+      hash_origem: 5a19ca523fa82393
+      origem: ia
+    resumo:
+      texto: يقع منتزه Bocaina Park الخاص للرياضة والترفيه والعافية على بُعد 30 كم
+        من Araxá، عند سفح Serra da Bocaina.
+      hash_origem: 0a2dc460e353dbf9
+      origem: ia
+  pFT4K0gXcVlXqx:
+    descricao:
+      texto: البداية من مسار «Pretinho Irlandês» ثم الانتقال إلى مقبض قرص يمين مقبض
+        البداية، ومواصلة التسلق عبر حواف عريضة مائلة حتى الخروج على يمين الكتلة.
+      hash_origem: 19519b5ab996d29a
+      origem: ia
+  pSI1abxmrFvsOU:
+    descricao:
+      texto: البداية من الجلوس بكلتا اليدين معًا على رفّ صخري كبير، ثم الانتقال إلى
+        حواف عريضة ملساء والخروج على يسار الكتلة.
+      hash_origem: e7b2777c7acc1b50
+      origem: ia
+  qgrWA0Q4i3kqjy:
+    descricao:
+      texto: البداية من الوقوف باليد اليسرى على حافة دقيقة مقلوبة واليد اليمنى على
+        مقبض قرص مقلوب.
+      hash_origem: b70d413c59a9959d
+      origem: ia
+  qtBT8cki30jCS4:
+    descricao:
+      texto: البداية من مسار «Bem-Vindo» والخروج عبر قمة «Índios».
+      hash_origem: 2af1a6abe346814a
+      origem: ia
+  rZvDU2nJVOIFQX:
+    descricao:
+      texto: نفس بداية مسار «Haiti» مع متابعة الحافة الزاوية عبر حواف دقيقة جانبية
+        ثم الخروج مباشرة إلى القمة.
+      hash_origem: 7c895e341f322fb6
+      origem: ia
+  sfuUfKtINgLQAG:
+    descricao:
+      texto: البداية من مسار «Pretinho Irlandês» مع متابعة الحركات الأولى على طول
+        الشق الصخري المستقيم ثم الخروج نحو اليمين.
+      hash_origem: 98b93ba6410a85f3
+      origem: ia
+  sxhUDsLNV6XgFD:
+    descricao:
+      texto: البداية بكلتا اليدين معًا على حافة دقيقة جيدة، ثم مواصلة التسلسل عبر
+        حواف دقيقة ومقبض كبير والخروج في منتصف الكتلة.
+      hash_origem: a4dc9780ccab5f3f
+      origem: ia
+  ts4kATktgPOmh1:
+    descricao:
+      texto: البداية من الوقوف باليدين على حواف دقيقة فوق الرفّ الصخري الكبير.
+      hash_origem: 8bc186a3ae3a02bd
+      origem: ia
+  uOVZG4RDG9ESRh:
+    descricao:
+      texto: البداية من مسار «Exquadrilha da Fumaça» والخروج عبر قمة «Planet Hemp».
+      hash_origem: efa2608a90b2448b
+      origem: ia
+  uZFuQjlORYOybS:
+    descricao:
+      texto: البداية باليدين في تجاويف الشريحة الصخرية، ثم الصعود إلى مقبض كبير والخروج
+        مباشرة عبر مقدمة الصخرة البارزة.
+      hash_origem: 8cec6de79a3bd985
+      origem: ia
+  vN7FOp4blYdvKc:
+    descricao:
+      texto: البداية من الجلوس بكلتا اليدين معًا على حافة دقيقة ضعيفة مع مواطئ قدم
+        صعبة.
+      hash_origem: 7707abffec5caa62
+      origem: ia
+  whjMmhNnbP413h:
+    descricao:
+      texto: البداية من مسار «Jamaica Abaixo de Zero» ثم الاتجاه يمينًا والخروج عبر
+        قمة «Haiti».
+      hash_origem: c8f3014ec99fc2f8
+      origem: ia
+  wlNV7GJit7OnuN:
+    descricao:
+      texto: البداية من الجلوس بكلتا اليدين معًا على مقبض كبير مقلوب (أندر كلينغ)
+        في السقف الصخري.
+      hash_origem: 4b44ad93c3be69a2
+      origem: ia
+  x3ZGinJzvhJ6jZ:
+    descricao:
+      texto: البداية من مسار «Maltodextrina» والانتهاء بالخروج عبر قمة «Não Contava
+        com Minha Astúcia».
+      hash_origem: 1103b17374e71a83
+      origem: ia
+  yVtsgImLqEpT3L:
+    descricao:
+      texto: البداية باليدين في تجاويف الشريحة الصخرية، ثم الصعود إلى مقبض كبير والخروج
+        على يمين الكتلة.
+      hash_origem: 03c30c92b44afbb3
+      origem: ia
+  ykABlKVEdX4WnL:
+    descricao:
+      texto: نفس بداية مسار «Taiti» مع الاتجاه يسارًا نحو حواف عريضة مائلة ثم الخروج
+        مباشرة إلى القمة.
+      hash_origem: 41c7d1021a861bd2
+      origem: ia
+  zgPCV5sX3RT5mv:
+    descricao:
+      texto: البداية من الجلوس باليد اليمنى على حافة دقيقة صغيرة واليد اليسرى على
+        مقبض كبير مع تثبيت الكعب الأيسر عند اليد اليسرى، ثم الصعود مباشرة مرورًا بالحافة
+        الدقيقة للشق الصخري العمودي.
+      hash_origem: 281274a97a8d39f0
+      origem: ia

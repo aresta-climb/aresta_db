@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  0Im8sPD9odkqAH:
+    descricao:
+      texto: Ombra tutto il giorno (varia a seconda della stagione).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  OdFs8JW9wCjtyG:
+    descricao:
+      texto: 7c - 30 m
+      hash_origem: 481a8ba38e6d2960
+      origem: ia
+  QArnublqT36RuD:
+    descricao:
+      texto: 8a - 40 m
+      hash_origem: 25188827e04fb959
+      origem: ia
+  QBRI9nQlPqymuy:
+    descricao:
+      texto: via su protezioni veloci (trad)
+      hash_origem: 348a2f36f94f63ba
+      origem: ia
+  lK5vPq7hG9LKIk:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Collaborazioni
+
+        Collaborazioni per l'aggiornamento del 2023 delle guide degli Affioramenti, Settori e Vie di Arrampicata Sportiva ad Arcos, Pains e dintorni - MG.
+
+        ![Collaborazioni](imagens/parcerias_p0.webp)
+
+        Per contribuire a questo lavoro e al prossimo aggiornamento:
+
+        - **Contatti/Informazioni:** @abrigobase
+        - **Aggiornamenti/Suggerimenti:** abrigobase@gmail.com
+        - **Contributo/Collaborazione:** Pix 37 99918-3634
+      hash_origem: ae0f358f8ff39871
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # affioramento NOVO MUNDO
+
+        Corumbá tra Arcos e Pains - MG - Brasile
+
+        ![Copertina](imagens/capa_p0.webp)
+
+        GUIDA - GIUGNO - 2023
+
+        Sviluppato da: alexsandro
+      hash_origem: 52a07ba2e9584893
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Osservazioni Importanti
+
+        Questa relazione è soltanto un supporto per orientarsi nella zona e non sostituisce le istruzioni per la pratica dell'arrampicata. Non ci assumiamo alcuna responsabilità per le informazioni qui contenute, che rappresentano solo un punto di riferimento.
+
+        ## ATTENZIONE
+
+        I nomi delle vie, i rispettivi apritori e il grado suggerito per ciascuna sono il risultato di una ricerca orale condotta tra gli arrampicatori che frequentano la falesia, poiché non è stato trovato alcun registro precedente sull'argomento (fatta eccezione per le guide anteriori). Il risultato di questo lavoro può eventualmente contenere errori, che prego non vengano intesi come mancanza di rispetto. L'obiettivo è documentare e diffondere la pratica dell'arrampicata nel centro-ovest del Minas Gerais nel modo più accurato possibile.
+
+        ## OSSERVAZIONE
+
+        Poiché alcune vie sono di apritori sconosciuti, è stato utilizzato il soprannome + (*) per identificarle. Se riscontri qualche errore nei dati citati in questa relazione, ti prego di inviarmi la correzione. Sarò lieto di accoglierla, poiché tutta la comunità dell'arrampicata trae beneficio dal miglioramento di questo lavoro.
+
+        Un grande grazie a tutti gli apritori e le apritrici, **GRATITUDINE** a voi sempre!!!
+
+        Grafica/Organizzazione/Produzione: **alexsandro martins** / 7ª versione / aggiornamento 2023 / Revisione e grado suggerito delle vie: **Gruppo di Lavoro**
+
+        # SII CONSAPEVOLE!
+
+        **UTILIZZA SOLO I SENTIERI PRINCIPALI; Le grotte non sono bagni!** Fai i tuoi bisogni a casa; se non riesci a trattenerti, allontanati dalle pareti e copri tutto con foglie o terra; **Riporta indietro tutti i tuoi rifiuti** e anche quelli di altri visitatori distratti (inclusi carta igienica, bottiglie di plastica, mozziconi, cartine, carte di caramelle...); Gli animali locali e le piante autoctone devono rimanere al loro posto. Ricorda che si trovano nel loro habitat naturale e vanno rispettati; Gli animali domestici (es. cani) non devono essere portati in questo luogo: in questo modo li proteggi dalle malattie selvatiche e viceversa; I fuochi, oltre a provocare incendi, danneggiano l'ambiente; Parcheggia in modo adeguato e negli spazi appositi per non ostacolare il passaggio di altri veicoli; Utilizza attrezzatura di sicurezza e verificane lo stato di conservazione; Fai attenzione alla roccia instabile, soprattutto nei settori e sulle vie nuove; Prima di aprire una nuova via di arrampicata, contatta il GT.
+      hash_origem: dc81a4f820c85d57
+      origem: ia
+    resumo:
+      texto: Un bell'affioramento calcareo situato tra Arcos e Pains, con vie che
+        variano dal 5º al 9º grado.
+      hash_origem: afa34b3be2a7270c
+      origem: ia
+  nIOWzLtH4ywz3K:
+    descricao:
+      texto: senza nome
+      hash_origem: c577b11ba723406c
+      origem: ia
+  sNFsCYKIltcEmd:
+    descricao:
+      texto: Ombra dalle 7:00 alle 13:00 (varia a seconda della stagione).
+      hash_origem: 5a1c9397880cb298
+      origem: ia
+  yG7HVnmCLiTAY9:
+    descricao:
+      texto: |-
+        Ombra dalle 7:00 alle 13:00 (varia a seconda della stagione).
+        Conosciuto anche come Settore Praça Aristóteles.
+      hash_origem: 14d04bdcb1126c9d
+      origem: ia
+  yy0t8zuwWuZbNZ:
+    descricao:
+      texto: Ombra dalle 7:00 alle 12:00 (varia a seconda della stagione).
+      hash_origem: a8cff231b0fee535
+      origem: ia

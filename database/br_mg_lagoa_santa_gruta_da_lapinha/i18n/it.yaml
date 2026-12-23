@@ -1,0 +1,355 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  0XkrqDPEYpl2vw:
+    descricao:
+      texto: Protezioni più distanziate, specialmente tra la 1ª e la 2ª protezione.
+      hash_origem: 446f66ba5021cfe0
+      origem: ia
+  0ea9JvzzJRmTMc:
+    descricao:
+      texto: Attenzione alla sicura tra la 1ª e la 2ª protezione (passo più lungo
+        vicino alla base).
+      hash_origem: e5045835ede73817
+      origem: ia
+  3YGXOKygemgTsz:
+    descricao:
+      texto: '**CHIUSA:** Sosta su singolo punto; ancoraggi di diametro ridotto da
+        sostituire.'
+      hash_origem: 3584bb71c1f4dc4e
+      origem: ia
+  46pgZmHpsgEsde:
+    descricao:
+      texto: Utilizzare la sosta al termine della linea originale della via (ignorare
+        la vecchia sosta doppia più in basso a sinistra).
+      hash_origem: 04ae3e23cbe783d0
+      origem: ia
+  5de82BQO55DmG8:
+    descricao:
+      texto: '**CHIUSA:** Ancoraggi a occhiello stretto (difficoltà a moschettonare
+        2 moschettoni); sostituzione necessaria.'
+      hash_origem: c58929aa7a64546c
+      origem: ia
+  6laLGWjMZtyl5K:
+    descricao:
+      texto: '**CHIUSA:** Via incompleta, senza sosta in cima. Presenza di vecchi
+        spit e ancoraggi con piastrina a paletta.'
+      hash_origem: b0f4f81da85b1ef2
+      origem: ia
+  9jDSsMY9R5bPSY:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Crediti
+
+        Questa guida è opera di:
+
+        - **Daniel Ferreira Mariano**
+        - **Eustáquio Macedo Melo Júnior**
+
+        **Anno:** 2002
+
+        **Disponibile su:** [www.rumos.net.br](http://www.rumos.net.br)
+
+        ![Logo Rumos Navegação em Montanhas](imagens/creditos_p0_i3.webp)
+
+        ![Logo AltaMontanha.com](imagens/creditos_p0_i1.webp)
+
+        ![Logo Loja AltaMontanha.com](imagens/creditos_p0_i2.webp)
+
+        ![Logo FEMEMG - Federação de Montanhismo e Escalada de Minas Gerais](imagens/creditos_p0_i0.webp)
+
+        ## Riqualificazione e Manutenzioni (2026+)
+
+        Ispezioni tecniche e manutenzioni coordinate ed eseguite da:
+
+        - **ACEC-MG** (Associação Cultural e Esportiva do Carste de Minas Gerais)
+        - **Rupestre da Lapa Aventuras**
+
+        **Gruppo di Lavoro per l'Arrampicata della Lapinha (GTEL):** Helon Brazil, André Portugal, Renato Utsch, Warleson Campos, William Cruz, Denise Brazil, Gi Reis e Manassés.
+
+        Per il dettaglio tecnico completo delle ispezioni, degli interventi eseguiti per ogni via e del registro delle donazioni di ancoraggi, consultare il [Rapporto Consolidato di Ispezioni e Manutenzioni della Gruta da Lapinha](https://docs.google.com/document/d/1MDqztuc2f4zKHfUeX_xBjNso7Izohre6s53erApKYZY/edit).
+
+        In conformità con la Portaria IEF nº 72/2023, i protocolli operativi del Parque Estadual do Sumidouro (PESU) e l'autorizzazione degli apritori.
+
+        > Scalate in sicurezza, rispettate il luogo e riportate a casa i vostri rifiuti.
+      hash_origem: 13701fb3d7925f46
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guida di arrampicata della Lapinha
+
+        Lagoa Santa - MG
+
+        ![Mappa generale della Gruta da Lapinha](imagens/capa_p0_i0.webp)
+
+        **Autori:** Daniel Ferreira Mariano e Eustáquio Macedo Melo Júnior
+
+        **Anno:** 2002
+      hash_origem: edcfa1da50b24cde
+      origem: ia
+    resumo:
+      texto: Guida di arrampicata della Gruta da Lapinha a Lagoa Santa, MG.
+      hash_origem: 0f7862d3cbb4fd6a
+      origem: ia
+  CDDjlHX6ZPFIfg:
+    descricao:
+      texto: Smontaggio consigliato in calata doppia a causa dello sfregamento della
+        corda sullo spigolo. Attenzione nella sicura per il rischio di caduta sullo
+        spigolo.
+      hash_origem: 4fc0e510fe441241
+      origem: ia
+  CHeLwtTXSiOQCo:
+    descricao:
+      texto: Protezioni distanziate; attenzione alla sicura tra la 1ª e la 2ª protezione.
+      hash_origem: b50f0efd39e1fbf7
+      origem: ia
+  DzpVy5IyHcY19t:
+    descricao:
+      texto: |-
+        Settore con vie tecniche e atletiche. La mappa non è in scala ("fora de escala").
+        Il Bloco do Raul Seixas si trova vicino alle vie 73, 74 e 75.
+      hash_origem: 31081a5551d0c9f6
+      origem: ia
+  Edh9kZy5L2CndU:
+    descricao:
+      texto: 'Linea in diagonale/traverso: si consiglia di smontare la via salendo
+        da secondo.'
+      hash_origem: 05cafa863b7d2c7c
+      origem: ia
+  GksFepQerd6kj3:
+    descricao:
+      texto: '**CHIUSA:** Presenza di blocco instabile nel tratto di posizionamento
+        delle protezioni veloci.'
+      hash_origem: 37f441981685ac1f
+      origem: ia
+  IOUnxnbFfZEGs4:
+    descricao:
+      texto: '**CHIUSA:** Via completamente schiodata; restano solo i monconi dei
+        vecchi spit tagliati.'
+      hash_origem: 19585c1f7e85c320
+      origem: ia
+  IkF7tbLlAt5Zdz:
+    descricao:
+      texto: 'Via mista: richiede l''integrazione con protezioni veloci nel tratto
+        intermedio. Verificare la possibile presenza di api sulla via.'
+      hash_origem: 64a7461babb83bb9
+      origem: ia
+  IqzNu0BRjbdzLz:
+    descricao:
+      texto: 'ATTENZIONE: non usare come presa lo spuntone di roccia vicino al top
+        rope! Rischio di distacco del blocco!'
+      hash_origem: 5054ef4a2649a168
+      origem: ia
+  L69C6jL7Bphv5T:
+    descricao:
+      texto: Via trad senza sosta (top rope) installata in cima.
+      hash_origem: c29ea7f920e120d1
+      origem: ia
+  LaIUgNNRmAfhqz:
+    descricao:
+      texto: Via in Top Rope
+      hash_origem: 4333cf08be289909
+      origem: ia
+  LtbPet4uTXi7Pg:
+    descricao:
+      texto: '**CHIUSA:** 1ª protezione molto bassa; ancoraggi su tetto/strapiombo
+        con dimensionamento da verificare, necessitano di sostituzione.'
+      hash_origem: 857da51db3b7bb2b
+      origem: ia
+  OXAvr0Rdr0rU5G:
+    descricao:
+      texto: Attenzione alla sicura tra la 1ª e la 2ª protezione.
+      hash_origem: 0f516d47bc81b70a
+      origem: ia
+  PBMAKEwduou7iM:
+    descricao:
+      texto: '**CHIUSA:** Blocco con fessura/frattura critica all''altezza della 2ª
+        protezione, con elevato rischio di distacco.'
+      hash_origem: 664df83dc7c17d9e
+      origem: ia
+  PhAfEvHO25UiXj:
+    descricao:
+      texto: '**CHIUSA:** 1ª piastrina alta; ancoraggi di diametro ridotto che necessitano
+        di sostituzione integrale. Sosta su singolo punto.'
+      hash_origem: b75902f320f78226
+      origem: ia
+  R4T6GZbgabQodt:
+    descricao:
+      texto: |-
+        Vie situate nella zona del Túnel de Pedra.
+        Il settore presenta un'alta concentrazione di vie sportive di grado vario.
+      hash_origem: ff9f0d9dce62864f
+      origem: ia
+  TAvEhL1wTI6EwM:
+    descricao:
+      texto: Ancoraggi con occhiello più stretto; sosta in cima difficilmente visibile
+        dalla base.
+      hash_origem: 191477c3a9292a62
+      origem: ia
+  UOqpFYTCHoAXZp:
+    descricao:
+      texto: |-
+        Settore finale della guida, situato vicino al Túnel de Pedra e al Teto.
+        Presenta vie prevalentemente sportive.
+      hash_origem: fad6c82934476e89
+      origem: ia
+  Ugy016aDHDPI6Y:
+    descricao:
+      texto: Via in Top Rope (senza protezioni fisse lungo la linea).
+      hash_origem: 83197e182b87143b
+      origem: ia
+  UlccfwkdM6gnf0:
+    descricao:
+      texto: |-
+        Settore con vie di alto livello tecnico e fisico.
+        Vie situate in una delle aree più frequentate della Lapinha.
+      hash_origem: 3a052a54f8c23101
+      origem: ia
+  UsSUW7apVi41SD:
+    descricao:
+      texto: Vie situate nella zona della Sala de Aula e in direzione del settore
+        Savassinha.
+      hash_origem: 34517f172e0f2e67
+      origem: ia
+  VkEBvFhsn3wGKo:
+    texto_visivel:
+      texto: '132'
+      hash_origem: dbb1ded63bc70732
+      origem: ia
+  VzHgiUIINvtKec:
+    descricao:
+      texto: |-
+        **CHIUSA:** Vecchi ancoraggi con piastrina a paletta richiedono la sostituzione con nuovi ancoraggi. Sosta su singolo punto che necessita di essere raddoppiata.
+
+        Chiamata da alcuni anche *Homem Calcário*.
+      hash_origem: e1b41fd9c7e4116f
+      origem: ia
+  WACdTSW0GaT2WF:
+    descricao:
+      texto: |-
+        Vie situate vicino alla zona del "Pasto" e della "Mancha amarela".
+        Verificare la posizione sulla mappa.
+      hash_origem: b2309e9808b97b8c
+      origem: ia
+  WHJ53V0DkIbf7P:
+    descricao:
+      texto: Utilizzare la sosta originale lungo l'allineamento della via (ignorare
+        la sosta extra sulla destra).
+      hash_origem: a90e54f427c29099
+      origem: ia
+  WNnbACHqlufqB4:
+    descricao:
+      texto: Via su tetto.
+      hash_origem: 51adafafd0627519
+      origem: ia
+  YJo7r0hFIoOXTZ:
+    descricao:
+      texto: '**CHIUSA:** Via incompleta, dispone di sole 3 protezioni intermedie
+        ed è priva di sosta in cima.'
+      hash_origem: cc051da580be7c01
+      origem: ia
+  ZX3E7xP5ZmQP0s:
+    descricao:
+      texto: Passo più distanziato tra la 3ª e la 4ª protezione.
+      hash_origem: b483852ed3538387
+      origem: ia
+  ZxeynNWtcoJYj9:
+    descricao:
+      texto: Parte interna ed esterna della grotta con vie sportive e trad.
+      hash_origem: a982929435ba8983
+      origem: ia
+  afC111TsB5Shpo:
+    descricao:
+      texto: Passo più distanziato nel crux, tra la 6ª e la 7ª protezione.
+      hash_origem: e71735b3c18d9616
+      origem: ia
+  cQzxdvJXXi1bmC:
+    descricao:
+      texto: Ex *Projeto Rodrigo do Paraná* (guida del 2002).
+      hash_origem: 294191ab76d57e95
+      origem: ia
+  f8fyK7B3Fuo95O:
+    descricao:
+      texto: Attenzione alla sicura nei primi tiri/movimenti (fino alla 3ª protezione)
+        a causa di una sporgenza rocciosa sottostante.
+      hash_origem: cf009b09e79d2dd9
+      origem: ia
+  fuAERj0RgZMLR5:
+    descricao:
+      texto: |-
+        Via mista: passare una fettuccia da 120 cm nella clessidra tra la 3ª protezione e la sosta.
+
+        Attenzione alle prime tre protezioni a causa del blocco alla base della via (consigliato l'uso del bastone da rinvio / stick clip).
+      hash_origem: 8955355d0a4f6b8e
+      origem: ia
+  gEn9QjBaACWP6y:
+    descricao:
+      texto: Via a protezione mista
+      hash_origem: 35bf91c184b3ba16
+      origem: ia
+  iWOg4w8A2SEK6c:
+    conteudo:
+      texto: |-
+        La regione di Lagoa Santa possiede numerose pareti di roccia calcarea adatte all'arrampicata, tra cui spicca la Gruta da Lapinha come uno dei principali siti di arrampicata sportiva e trad del Minas Gerais.
+
+        **ATTENZIONE:** La Gruta da Lapinha è inserita in un'area protetta (Parque Estadual do Sumidouro / Refúgio de Vida Silvestre). Rispettate il regolamento del parco, non accendete fuochi, riportate indietro tutti i vostri rifiuti e preservate la flora, la fauna e i siti archeologici e speleologici.
+      hash_origem: f33e703a582aa0f6
+      origem: ia
+    titulo:
+      texto: Sul luogo
+      hash_origem: 61113423d8826255
+      origem: ia
+  k6xxkL2askccdr:
+    descricao:
+      texto: "Situato vicino all'ingresso della grotta. \n**Attenzione:** \"Non entrate
+        nelle grotte\"."
+      hash_origem: 528dae385974431e
+      origem: ia
+  kulsF9JNdpDYC3:
+    descricao:
+      texto: Passo finale più lungo tra la 4ª protezione e la sosta.
+      hash_origem: af3cd877e33dd1df
+      origem: ia
+  n7TZtwIPFNeMNy:
+    descricao:
+      texto: Questo settore ospita la base della via "Monte Calvário". Presenta vie
+        prevalentemente sportive.
+      hash_origem: d86169e722eb9fa3
+      origem: ia
+  ntptButHFotLLK:
+    descricao:
+      texto: Una presa della partenza si è rotta, rendendo il passo più impegnativo.
+        La linea attuale termina prima del tetto su una sosta singola.
+      hash_origem: 0a4590e77ed65f3c
+      origem: ia
+  nzc62lIrSNVui8:
+    descricao:
+      texto: '**CHIUSA:** Via incompleta, conta 2 ancoraggi con piastrina a paletta
+        ed è priva di sosta in cima.'
+      hash_origem: 4774deeaf9617c7f
+      origem: ia
+  p77Iy4sAShvmg2:
+    descricao:
+      texto: Condivide temporaneamente la sosta in cima con la via Prestobarba.
+      hash_origem: a40eb409ec2f8575
+      origem: ia
+  pcQfnDIAUZk99g:
+    descricao:
+      texto: |-
+        Settore situato vicino al Restaurante Castelinho. Presenta vie di grado
+        vario, incluse alcune vie da proteggere con protezioni veloci.
+      hash_origem: b42f9a20b49e4af0
+      origem: ia
+  s6aziD9QKGJOpP:
+    descricao:
+      texto: '**CHIUSA:** Ancoraggi con piastrina a paletta in pessime condizioni
+        e installati in strapiombo.'
+      hash_origem: a7fbb930b817a382
+      origem: ia
+  yMYiuu4C1XwTsU:
+    descricao:
+      texto: '**CHIUSA:** Via incompleta, dispone di una sola protezione con piastrina
+        a paletta ed è priva di sosta in cima.'
+      hash_origem: 225405ffe084ccf8
+      origem: ia

@@ -1,0 +1,329 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  0XkrqDPEYpl2vw:
+    descricao:
+      texto: 全体的にボルト間隔が広めで、特に1本目から2本目の間がランナウトしています。
+      hash_origem: 446f66ba5021cfe0
+      origem: ia
+  0ea9JvzzJRmTMc:
+    descricao:
+      texto: 1本目から2本目のボルト間のビレイに注意してください（取り付き付近でランナウト気味になります）。
+      hash_origem: e5045835ede73817
+      origem: ia
+  3YGXOKygemgTsz:
+    descricao:
+      texto: '**登攀禁止：** 終了点がシングルアンカー（1点）であり、細径ボルトの交換が必要です。'
+      hash_origem: 3584bb71c1f4dc4e
+      origem: ia
+  46pgZmHpsgEsde:
+    descricao:
+      texto: ルートのオリジナルライン終端にある終了点を使用してください（左下の古いダブルアンカーは無視してください）。
+      hash_origem: 04ae3e23cbe783d0
+      origem: ia
+  5de82BQO55DmG8:
+    descricao:
+      texto: '**登攀禁止：** アイ（リング穴）の狭いボルトが使用されており、カラビナ2枚のクリップが困難です。交換が必要です。'
+      hash_origem: c58929aa7a64546c
+      origem: ia
+  6laLGWjMZtyl5K:
+    descricao:
+      texto: '**登攀禁止：** 終了点のない未完成ルート。古いスピットボルトや旧式プレート付きボルトが残っています。'
+      hash_origem: b0f4f81da85b1ef2
+      origem: ia
+  9jDSsMY9R5bPSY:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # クレジット
+
+        本ガイドの著者：
+
+        - **Daniel Ferreira Mariano**
+        - **Eustáquio Macedo Melo Júnior**
+
+        **発行年：** 2002年
+
+        **公開元：** [www.rumos.net.br](http://www.rumos.net.br)
+
+        ![Rumos Navegação em Montanhas ロゴ](imagens/creditos_p0_i3.webp)
+
+        ![AltaMontanha.com ロゴ](imagens/creditos_p0_i1.webp)
+
+        ![Loja AltaMontanha.com ロゴ](imagens/creditos_p0_i2.webp)
+
+        ![FEMEMG（ミナスジェライス州登山・クライミング連盟）ロゴ](imagens/creditos_p0_i0.webp)
+
+        ## 再整備およびメンテナンス（2026年〜）
+
+        技術点検および再整備の調整・実施団体：
+
+        - **ACEC-MG**（Associação Cultural e Esportiva do Carste de Minas Gerais）
+        - **Rupestre da Lapa Aventuras**
+
+        **Grupo de Trabalho de Escalada da Lapinha（GTEL）：** Helon Brazil、André Portugal、Renato Utsch、Warleson Campos、William Cruz、Denise Brazil、Gi Reis、Manassés。
+
+        各ルートの点検詳細、実施された整備内容、およびボルト・プロテクション寄贈の管理記録については、[Gruta da Lapinha 点検・メンテナンス統合レポート](https://docs.google.com/document/d/1MDqztuc2f4zKHfUeX_xBjNso7Izohre6s53erApKYZY/edit)をご参照ください。
+
+        本活動はIEF政令第72/2023号、Parque Estadual do Sumidouro（PESU）の運用規定、および初登者・開拓者の承認に基づき実施されています。
+
+        > 安全にクライミングを楽しみ、岩場を敬い、ゴミはすべて持ち帰りましょう。
+      hash_origem: 13701fb3d7925f46
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Lapinha クライミングガイド
+
+        Lagoa Santa - MG
+
+        ![Gruta da Lapinha全体マップ](imagens/capa_p0_i0.webp)
+
+        **著者：** Daniel Ferreira Mariano、Eustáquio Macedo Melo Júnior
+
+        **発行年：** 2002年
+      hash_origem: edcfa1da50b24cde
+      origem: ia
+    resumo:
+      texto: ミナスジェライス州（MG）Lagoa SantaにあるGruta da Lapinhaのクライミングガイド。
+      hash_origem: 0f7862d3cbb4fd6a
+      origem: ia
+  CDDjlHX6ZPFIfg:
+    descricao:
+      texto: カンテ（アレート）でのロープの擦れを防ぐため、懸垂下降（ラペル）での回収を推奨します。カンテへの接触・墜落リスクがあるためビレイにも注意してください。
+      hash_origem: 4fc0e510fe441241
+      origem: ia
+  CHeLwtTXSiOQCo:
+    descricao:
+      texto: ボルト間隔が広めです。特に1本目から2本目の間のビレイに注意してください。
+      hash_origem: b50f0efd39e1fbf7
+      origem: ia
+  DzpVy5IyHcY19t:
+    descricao:
+      texto: |-
+        テクニカルかつアスレチックなルートが揃うセクター。マップは縮尺通りではありません（図中の「fora de escala」表記）。
+        Bloco do Raul Seixasはルート73、74、75の付近にあります。
+      hash_origem: 31081a5551d0c9f6
+      origem: ia
+  Edh9kZy5L2CndU:
+    descricao:
+      texto: 斜上／トラバース気味のライン。セカンド（フォロー）で登りながらヌンチャクを回収することをおすすめします。
+      hash_origem: 05cafa863b7d2c7c
+      origem: ia
+  GksFepQerd6kj3:
+    descricao:
+      texto: '**登攀禁止：** ナチュラルプロテクションをセットする区間に不安定な浮石（ブロック）があります。'
+      hash_origem: 37f441981685ac1f
+      origem: ia
+  IOUnxnbFfZEGs4:
+    descricao:
+      texto: '**登攀禁止：** 完全にボルトが撤去されており、切断されたボルトの先端が残っているのみです。'
+      hash_origem: 19585c1f7e85c320
+      origem: ia
+  IkF7tbLlAt5Zdz:
+    descricao:
+      texto: ミックスルート：中間部でカム・ナッツ等のナチュラルプロテクションの併用が必要です。ルート上のハチの有無を事前に確認してください。
+      hash_origem: 64a7461babb83bb9
+      origem: ia
+  IqzNu0BRjbdzLz:
+    descricao:
+      texto: 注意：終了点付近にある岩の突起をホールドとして使わないでください！ブロック落下の危険があります！
+      hash_origem: 5054ef4a2649a168
+      origem: ia
+  L69C6jL7Bphv5T:
+    descricao:
+      texto: ナチュラルプロテクション（トラッド）ルート。頂上に固定の終了点（アンカー）は設置されていません。
+      hash_origem: c29ea7f920e120d1
+      origem: ia
+  LaIUgNNRmAfhqz:
+    descricao:
+      texto: トップロープ専用ルート
+      hash_origem: 4333cf08be289909
+      origem: ia
+  LtbPet4uTXi7Pg:
+    descricao:
+      texto: '**登攀禁止：** 1本目のボルトが非常に低い位置にあります。ルーフ／オーバーハング部のボルトは強度・規格の検証が必要で、交換が求められます。'
+      hash_origem: 857da51db3b7bb2b
+      origem: ia
+  OXAvr0Rdr0rU5G:
+    descricao:
+      texto: 1本目から2本目のボルト間のビレイに注意してください。
+      hash_origem: 0f516d47bc81b70a
+      origem: ia
+  PBMAKEwduou7iM:
+    descricao:
+      texto: '**登攀禁止：** 2本目のボルト付近に深刻な亀裂が入ったブロックがあり、剥落の危険性が極めて高い状態です。'
+      hash_origem: 664df83dc7c17d9e
+      origem: ia
+  PhAfEvHO25UiXj:
+    descricao:
+      texto: '**登攀禁止：** 1本目のボルト・ハンガーが高く、細径ボルトのため全数交換が必要です。終了点もシングルアンカー（1点）です。'
+      hash_origem: b75902f320f78226
+      origem: ia
+  R4T6GZbgabQodt:
+    descricao:
+      texto: |-
+        Túnel de Pedraエリアに位置するルート群。
+        多様なグレードのスポーツルートが高密度に集中しています。
+      hash_origem: ff9f0d9dce62864f
+      origem: ia
+  TAvEhL1wTI6EwM:
+    descricao:
+      texto: アイ（リング穴）の狭いボルトが使用されています。頂上の終了点は取り付きから視認しにくいです。
+      hash_origem: 191477c3a9292a62
+      origem: ia
+  UOqpFYTCHoAXZp:
+    descricao:
+      texto: |-
+        ガイドの最終セクター。Túnel de PedraおよびTetoの近くに位置します。
+        主にスポーツルートが揃っています。
+      hash_origem: fad6c82934476e89
+      origem: ia
+  Ugy016aDHDPI6Y:
+    descricao:
+      texto: トップロープ専用ルート（ルート上に固定ボルトなし）。
+      hash_origem: 83197e182b87143b
+      origem: ia
+  UlccfwkdM6gnf0:
+    descricao:
+      texto: |-
+        高い技術とフィジカルを要するルートが揃うセクター。
+        Lapinhaの中でも特に訪問者の多いエリアの一つに位置しています。
+      hash_origem: 3a052a54f8c23101
+      origem: ia
+  UsSUW7apVi41SD:
+    descricao:
+      texto: Sala de Aula周辺からSavassinhaセクター方面にかけて位置するルート群。
+      hash_origem: 34517f172e0f2e67
+      origem: ia
+  VkEBvFhsn3wGKo:
+    texto_visivel:
+      texto: '132'
+      hash_origem: dbb1ded63bc70732
+      origem: ia
+  VzHgiUIINvtKec:
+    descricao:
+      texto: |-
+        **登攀禁止：** 旧式プレート付きボルトは新しいアンカーへの交換が必要です。終了点もシングルアンカー（1点）のため、2点化（ダブルアンカー化）が必要です。
+
+        一部では *Homem Calcário* とも呼ばれています。
+      hash_origem: e1b41fd9c7e4116f
+      origem: ia
+  WACdTSW0GaT2WF:
+    descricao:
+      texto: |-
+        「Pasto」および「Mancha amarela」エリア付近に位置するルート群。
+        正確な位置はマップで確認してください。
+      hash_origem: b2309e9808b97b8c
+      origem: ia
+  WHJ53V0DkIbf7P:
+    descricao:
+      texto: ルートのライン延長線上にあるオリジナルの終了点を使用してください（右側にある追加の終了点は無視してください）。
+      hash_origem: a90e54f427c29099
+      origem: ia
+  WNnbACHqlufqB4:
+    descricao:
+      texto: ルーフルート。
+      hash_origem: 51adafafd0627519
+      origem: ia
+  YJo7r0hFIoOXTZ:
+    descricao:
+      texto: '**登攀禁止：** 未完成ルート。中間ボルトは3本のみで、頂上に終了点が設置されていません。'
+      hash_origem: cc051da580be7c01
+      origem: ia
+  ZX3E7xP5ZmQP0s:
+    descricao:
+      texto: 3本目から4本目のボルト間がランナウト気味です。
+      hash_origem: b483852ed3538387
+      origem: ia
+  ZxeynNWtcoJYj9:
+    descricao:
+      texto: 洞窟の内側および外側に広がるセクターで、スポーツルートとナチュラルプロテクション（トラッド）ルートがあります。
+      hash_origem: a982929435ba8983
+      origem: ia
+  afC111TsB5Shpo:
+    descricao:
+      texto: 核心（クラックス）となる6本目から7本目のボルト間がランナウト気味です。
+      hash_origem: e71735b3c18d9616
+      origem: ia
+  cQzxdvJXXi1bmC:
+    descricao:
+      texto: 旧称 *Projeto Rodrigo do Paraná*（2002年版ガイド）。
+      hash_origem: 294191ab76d57e95
+      origem: ia
+  f8fyK7B3Fuo95O:
+    descricao:
+      texto: 下に突き出た岩棚があるため、序盤（3本目のボルトまで）のビレイには十分注意してください。
+      hash_origem: cf009b09e79d2dd9
+      origem: ia
+  fuAERj0RgZMLR5:
+    descricao:
+      texto: |-
+        ミックスルート。3本目のボルトと終了点の間にあるロックブリッジ（スレッド）に120cmスリングをタイオフします。
+
+        取り付きに岩塊があるため、最初の3本目のボルトまでは十分注意してください（スティッククリップ／プリクリップ棒の使用を推奨）。
+      hash_origem: 8955355d0a4f6b8e
+      origem: ia
+  gEn9QjBaACWP6y:
+    descricao:
+      texto: ミックスプロテクションのルート
+      hash_origem: 35bf91c184b3ba16
+      origem: ia
+  iWOg4w8A2SEK6c:
+    conteudo:
+      texto: |-
+        Lagoa Santa地域にはクライミングに適した石灰岩の岩壁が数多く存在し、なかでもGruta da Lapinhaはミナスジェライス州を代表するスポーツクライミングおよびナチュラルプロテクション（トラッド）の岩場として知られています。
+
+        **注意：** Gruta da Lapinhaは自然保護区（Parque Estadual do Sumidouro／野生生物保護区）内に位置しています。公園の規則を守り、火気・焚き火を厳禁とし、ゴミはすべて持ち帰り、動植物や考古学的・洞窟学的遺跡の保全にご協力ください。
+      hash_origem: f33e703a582aa0f6
+      origem: ia
+    titulo:
+      texto: エリア概要
+      hash_origem: 61113423d8826255
+      origem: ia
+  k6xxkL2askccdr:
+    descricao:
+      texto: |-
+        洞窟の入口付近に位置するセクター。
+        **注意：** 「洞窟内へ立ち入らないこと」。
+      hash_origem: 528dae385974431e
+      origem: ia
+  kulsF9JNdpDYC3:
+    descricao:
+      texto: 4本目のボルトから終了点までの最終パートがランナウト気味です。
+      hash_origem: af3cd877e33dd1df
+      origem: ia
+  n7TZtwIPFNeMNy:
+    descricao:
+      texto: 「Monte Calvário」の取り付きがあるセクター。主にスポーツルートが揃っています。
+      hash_origem: d86169e722eb9fa3
+      origem: ia
+  ntptButHFotLLK:
+    descricao:
+      texto: スタート部のホールドが欠損したため、出だしが以前より厳しくなっています。現在のラインはルーフ手前のシングルアンカー（1点終了点）で終了します。
+      hash_origem: 0a4590e77ed65f3c
+      origem: ia
+  nzc62lIrSNVui8:
+    descricao:
+      texto: '**登攀禁止：** 未完成ルート。旧式プレート付きボルトが2本あるのみで、頂上に終了点がありません。'
+      hash_origem: 4774deeaf9617c7f
+      origem: ia
+  p77Iy4sAShvmg2:
+    descricao:
+      texto: 現在一時的に、頂上の終了点をPrestobarbaと共有しています。
+      hash_origem: a40eb409ec2f8575
+      origem: ia
+  pcQfnDIAUZk99g:
+    descricao:
+      texto: Restaurante Castelinhoの近くに位置するセクター。幅広いグレードのルートが揃っており、ナチュラルプロテクション（トラッド）ルートも含まれます。
+      hash_origem: b42f9a20b49e4af0
+      origem: ia
+  s6aziD9QKGJOpP:
+    descricao:
+      texto: '**登攀禁止：** 劣化した旧式プレート付きボルトがオーバーハング部に打たれています。'
+      hash_origem: a7fbb930b817a382
+      origem: ia
+  yMYiuu4C1XwTsU:
+    descricao:
+      texto: '**登攀禁止：** 未完成ルート。旧式プレート付きボルトが1本あるのみで、頂上に終了点がありません。'
+      hash_origem: 225405ffe084ccf8
+      origem: ia

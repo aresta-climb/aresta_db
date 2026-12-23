@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  K6KeUBG5FGqpRY:
+    descricao:
+      texto: |-
+        يُنصح بحمل شريط أو شريطَي تثبيت سريع (كويك درو) إضافيين، لاحتمال وجود خطأ في عدّ نقاط الحماية.
+
+        **المؤلفون:** Mauricio Juntolli، Danilo Stehling.
+        **آخر تحديث:** 2010.
+        **المصدر:** http://www.escaladacaete.eu5.org
+      hash_origem: cfcd3764b4bbf7b2
+      origem: ia
+  RkZb5D4ZH9ZuYD:
+    descricao:
+      texto: |-
+        تظهر بقية مثبتات مسار Parede Preta في دليل قطاع Croqui 01 da Pedra Branca.
+
+        يُنصح بحمل شريط أو شريطَي تثبيت سريع (كويك درو) إضافيين، لاحتمال وجود خطأ في عدّ نقاط الحماية.
+
+        **المؤلفون:** Mauricio Juntolli، Danilo Stehling.
+        **آخر تحديث:** 2010.
+        **المصدر:** http://www.escaladacaete.eu5.org
+      hash_origem: 5c8a0bc1ef16f0d6
+      origem: ia
+  Snfxx6EhH9zy7o:
+    paginas.explorar.conteudo:
+      texto: |-
+        # الغلاف
+
+        ![Pedra Branca](imagens/pagina_0_imagem_0.webp)
+
+        **Pedra Branca**
+        Caeté - MG
+
+        **المؤلفون:**
+        Mauricio Juntolli
+        Danilo Stehling
+
+        آخر تحديث: 2010
+      hash_origem: 4a3ef9f1f1a39b40
+      origem: ia

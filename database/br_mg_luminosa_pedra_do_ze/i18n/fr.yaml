@@ -1,0 +1,261 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  0CFMALvnC4yvfR:
+    descricao:
+      texto: Projet
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  3M6IgZsc17xH17:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Topo d'Escalade Pedra do Zé
+
+        ![Couverture](imagens/capa_p0.webp)
+
+        **Bairro dos Bentos-Lúcios - Luminosa - MG**
+        **2020**
+      hash_origem: f181fdf6a9413040
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Conseils aux Grimpeurs
+
+        ![Fond](imagens/orientacoes_aos_escaladores_p0_i0.webp)
+
+        ## Sécurité
+        L'escalade est un sport qui expose à des risques d'accidents, et les secours extérieurs peuvent ne pas être disponibles. En gardant cela à l'esprit, le choix de pratiquer cette activité relève de votre responsabilité. Vous êtes responsable de votre propre sécurité. Vos actions individuelles ne doivent mettre en danger ni les personnes qui vous entourent ni l'environnement ; soyez donc vigilant à ces aspects.
+
+        ## Frelons, Guêpes et Abeilles
+        Comme il s'agit d'un nouveau secteur d'escalade, il est recommandé d'emporter un insecticide (p. ex. : Alcance) pour éloigner les frelons et les guêpes ; dans le cas des abeilles, n'utilisez pas de produit toxique et redescendez de l'endroit où vous vous trouvez le plus rapidement possible. Un essaim est signalé au sommet du totem, sur la face opposée à la voie nº 20 "Se meu fusca escalasse".
+
+        ## Environnement
+        La liberté d'accès aux montagnes et aux falaises doit être exercée de manière responsable et constitue un droit fondamental. Nous devons toujours pratiquer nos activités de façon respectueuse de l'environnement et être proactifs dans la préservation de la nature. Respectez les restrictions et règlements d'accès convenus entre les grimpeurs locaux et les propriétaires.
+
+        ## Ouverture de voies
+        L'ouverture d'une voie est un acte créatif. Elle doit se faire dans un style fidèle aux traditions du site et témoigner d'un sens des responsabilités envers la communauté locale de grimpeurs et les besoins des futurs grimpeurs.
+
+        ---
+        *Textes extraits de la Déclaration du Tyrol (Éthique en milieu montagnard), disponible dans son intégralité ici : https://www.theuiaa.org/declarations/tyrol-declaration/.
+      hash_origem: 1b3495a38cc75c80
+      origem: ia
+  54jSG0kw9ohztZ:
+    descricao:
+      texto: 'Voie en terrain d''aventure. Matériel : 1 jeu de friends #.4-5 + nuts
+        + relais.'
+      hash_origem: 46fd3fa6afd6d111
+      origem: ia
+  5TRykzQ8XG8LU8:
+    conteudo:
+      texto: |-
+        # Remerciements
+
+        ![Ligne de la voie "Homem Curado" - Topo réf. nº 18](imagens/agradecimentos_p0_i0.webp)
+
+        Un remerciement posthume à M. José Luis, ancien propriétaire qui a initialement autorisé l'accès au secteur d'escalade. Je remercie sa veuve et actuelle propriétaire, Dona Rose, de continuer à en permettre l'accès. Un merci aux amis grimpeurs qui ont contribué d'une manière ou d'une autre à faire de ce secteur une réalité. À tous, merci ! Bito Meyer, Diego Serrano (Kri), Rodrigo (Braga), Fernando Aranha, Karina Filgueiras, Paula Manso, Renato (Mineiro), Edu Felício, Marcio Rosa, Claudia Faria, Antero Macedo, Débora Abe, Luiz Coslope (pour l'accès aux images de drone), Azeite et Dionísio, ainsi qu'à tous ceux qui n'ont pas été cités dans cette liste !
+
+        Comme le disait John Muir : « Les montagnes m'appellent et je dois y aller. »
+
+        Bonnes grimpes !
+
+        **Bruno Matta (Kbeça)**
+
+        ![Grimpeur](imagens/agradecimentos_p1_i0.webp)
+
+        > [!IMPORTANT]
+        > **ATTENTION !**
+        > CECI EST UNE PROPRIÉTÉ PRIVÉE
+        > RESPECTEZ LES RÈGLES !
+      hash_origem: 8011a5618757e047
+      origem: ia
+    titulo:
+      texto: Remerciements
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  9Gse2Ax9VfEGFi:
+    descricao:
+      texto: Protection fixe. 12 plaquettes + relais.
+      hash_origem: a419e109001f34dd
+      origem: ia
+  9Im8TNd20nuibv:
+    descricao:
+      texto: Protection fixe. 13 plaquettes + relais.
+      hash_origem: 8d5f8806f2ebdfbd
+      origem: ia
+  BuBxDWpNkWMKwj:
+    descricao:
+      texto: 'Voie mixte : part dans la fissure puis 4 plaquettes. Relais partagé
+        avec la voie 11 (Dá a patinha). Matériel : 1 jeu de cam #.3-3 + nuts + 4 plaquettes
+        + relais.'
+      hash_origem: 6b1905ea97267ce0
+      origem: ia
+  BvFmh2aKYr26wp:
+    descricao:
+      texto: 'Voie en terrain d''aventure : dièdre partant de la vire avec 1 plaquette.
+        Matériel : 2 jeux de cam #.3-4 + 1x #5 + nuts + 1 plaquette + relais.'
+      hash_origem: 479ff5ce54e3974d
+      origem: ia
+  EJX4gCdM1qodqa:
+    descricao:
+      texto: 'Voie mixte : part sur deux plaquettes. Matériel : 4 plaquettes + 1 jeu
+        de cam #.1-4 + relais.'
+      hash_origem: ff5afd162ecdb170
+      origem: ia
+  FUjVaYcXcZoQZU:
+    descricao:
+      texto: Protection fixe. 15 plaquettes + relais.
+      hash_origem: 49092fd0acb7e88d
+      origem: ia
+  IpHwMs9xwfQGsS:
+    descricao:
+      texto: 'Voie mixte située sur le totem devant la paroi principale. Matériel
+        : 01 jeu de cam #.3-4 + 2 plaquettes + relais.'
+      hash_origem: c64416d62d7150dd
+      origem: ia
+  JrzrWCQ5nALfih:
+    descricao:
+      texto: 'Voie mixte : part dans une fissure, puis 4 plaquettes jusqu''au relais.
+        Matériel : 1 jeu de cam #.2-1 + c3 + 4 plaquettes + relais.'
+      hash_origem: 64e75979c48ca222
+      origem: ia
+  Kx6IkoV4cofNEU:
+    descricao:
+      texto: 'Voie en terrain d''aventure : dièdre partant à droite de Santinha. Relais
+        partagé avec la voie 15 (Meninas Massachussets). Matériel : 1 jeu de cam #.2-4
+        + 1x #.75, #1 + nuts.'
+      hash_origem: 372c39447426c738
+      origem: ia
+  Lsr0BWSVmYdJW2:
+    descricao:
+      texto: Protection fixe. Relais partagé avec la voie 14 (Iluminosa). 9 plaquettes
+        + relais.
+      hash_origem: fb0d942bf9cab0fd
+      origem: ia
+  Mqa0kJiUvcLhMS:
+    descricao:
+      texto: 'Voie mixte. 9 plaquettes + relais + 1 jeu de cam #0.3 à #2.'
+      hash_origem: eead30ece4ec214f
+      origem: ia
+  Qd1JNW6aH0R2Na:
+    conteudo:
+      texto: |-
+        # Localisation & Accès
+
+        ## Accès expérimental
+        Il s'agit d'un nouveau secteur ; la propriétaire n'a donc jamais connu d'affluence sur son terrain. Pour cette raison, respectez les règles du secteur, soyez courtois avec les habitants et veillez à minimiser l'impact de votre visite.
+
+        ## Stationnement
+        L'espace de stationnement est limité (env. 6 voitures selon le placement). Une zone de stationnement balisée se trouve sur la gauche, où est installée la boîte de contribution pour les frais de parking. S'il n'y a plus de place, faites demi-tour sur la route et garez-vous de manière à ne pas bloquer le passage.
+      hash_origem: 76049e7f4e4a1146
+      origem: ia
+    titulo:
+      texto: Localisation & Accès
+      hash_origem: 6c97e74a7420f09b
+      origem: ia
+  R2tkEuTlL70gIM:
+    descricao:
+      texto: 'Voie mixte : part du sommet du totem, 6 plaquettes puis finit dans la
+        fissure jusqu''à la vire. Relais partagé avec la voie 13 (Fenda da árvore).
+        Matériel : 1 jeu de cam #.2-5 + 6 plaquettes + relais.'
+      hash_origem: 3703c713c9251697
+      origem: ia
+  SQPqMKcqQz34R7:
+    conteudo:
+      texto: |-
+        # Crédits
+
+        **Topo d'Escalade Pedra do Zé**
+        **Édition 01 / 2020**
+        **Mise à jour : Août 2020**
+
+        ## Réalisation, Textes et Photos
+        **Bruno Matta (Kbeça)**
+        brunommatta@gmail.com
+
+        ## Graphisme et Mise en page
+        **Débora Abe**
+        deboraabe.projetos@gmail.com
+
+        Privilégiez le fichier numérique. N'imprimez pas.
+      hash_origem: 3c3b3e9a534736ac
+      origem: ia
+    titulo:
+      texto: Crédits
+      hash_origem: 49076adae25cec04
+      origem: ia
+  VPKP8A0IRKsWqb:
+    descricao:
+      texto: Protection fixe. 9 plaquettes + relais.
+      hash_origem: 29ea21167ea41b0c
+      origem: ia
+  WLwQOBRXnNxhNn:
+    descricao:
+      texto: Projet
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  dg5vI8d9Hw9SlP:
+    descricao:
+      texto: Protection fixe. 9 plaquettes + relais (partagé avec la voie 23).
+      hash_origem: ec5fb9a9af2a52b9
+      origem: ia
+  due8br48kvPU16:
+    descricao:
+      texto: Projet
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iZT9NWsIoHMlmX:
+    descricao:
+      texto: Projet
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  kkyA1mXLfkPjim:
+    descricao:
+      texto: Projet
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  sxIYhHCrlQ6L3i:
+    descricao:
+      texto: Voie située sur le totem devant la paroi principale. 5 plaquettes + relais.
+      hash_origem: a0a77014c93b9d44
+      origem: ia
+  tVlWggyUBoxP39:
+    descricao:
+      texto: 'Voie mixte : part dans une fissure fine, puis 8 plaquettes + relais.
+        Matériel : 1 jeu de cam #.1-1 + jeu de C3 + petits nuts.'
+      hash_origem: 2d6bcdac585a848d
+      origem: ia
+  tr1eGorhBKPQFe:
+    descricao:
+      texto: 'Voie mixte (2 longueurs : 1re longueur avec 2 plaquettes, crux ; 2e
+        longueur 100 % en protection traditionnelle 6sup). Matériel : 2 jeux de cam
+        #0.3-3 + cam #4 et cam #5.'
+      hash_origem: f4f56931fd3a4461
+      origem: ia
+  vCBGcXWS9H6Kjn:
+    descricao:
+      texto: 'Matériel : 2 jeux complets du #.3 au 3 + complément (1x #.75 + #1 +
+        #2) + 1x #4.'
+      hash_origem: 8c39cb15bd470719
+      origem: ia
+  wD0D3VSM4E2ptw:
+    descricao:
+      texto: 'Voie en terrain d''aventure : commence en grimpant par l''arbre pour
+        rejoindre le dièdre (env. 8 mètres). Rappel avec 2 cordes de 50 m. Matériel
+        : 2 jeux de cam #.5-4 + 1x #.3 #.4 #.5 + nuts.'
+      hash_origem: bc65e558c84eb1cb
+      origem: ia
+  weT5GNJcQIFFcM:
+    descricao:
+      texto: |-
+        Le Setor Principal de la Pedra do Zé offre une grande variété de voies, allant des classiques en terrain d'aventure aux voies sportives de haute difficulté.
+
+        ![Détail Gauche](imagens/setor_principal_p1_i0.webp)
+
+        ![Détail Milieu](imagens/setor_principal_p3_i1.webp)
+
+        ![Détail Droite](imagens/setor_principal_p4_i1.webp)
+
+        ![Totem](imagens/setor_principal_p5_i1.webp)
+      hash_origem: 203ffa5e7761a3d4
+      origem: ia

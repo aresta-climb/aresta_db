@@ -1,0 +1,313 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  0ZJHKqXRbUlOjc:
+    descricao:
+      texto: Lage start helemaal rechts op het blok en vervolgt met veeleisende compressiepassen
+        (morfo).
+      hash_origem: 5b80c17a01e28803
+      origem: ia
+  0b1TmSRK0dGE9M:
+    descricao:
+      texto: Regio 3 biedt blokken met uiteenlopende moeilijkheidsgraden, waaronder
+        de sectoren Iceberg en Silicose.
+      hash_origem: aa08b8f18e21329c
+      origem: ia
+  0ddfwYkJen4fIl:
+    descricao:
+      texto: Zelfde start als Consciência, met de uitklim op de plaat direct boven
+        het balkon.
+      hash_origem: 84f0e0e216035da6
+      origem: ia
+  1RfngRUaUVmKwk:
+    descricao:
+      texto: Start met de rechterhand op de arete halverwege en de linkerhand op een
+        omgekeerde sloper in het dak.
+      hash_origem: 8ebdfc1fa7e3e17a
+      origem: ia
+  2SUIqfx23pnL2I:
+    descricao:
+      texto: Start met beide handen op de uitstekende greep (zonder het steunblok
+        als voetsteun te gebruiken), gevolgd door kleine gladde crimps en gaten.
+      hash_origem: 3f1c2e30ccafb387
+      origem: ia
+  3eKPXspykrgC71:
+    descricao:
+      texto: |-
+        ## Regio 2
+
+        Het blok Primavera nos Dentes is een van de belangrijkste van de sector, met lijnen van hoge moeilijkheidsgraad.
+      hash_origem: e8b8a3d84df73fd8
+      origem: ia
+  4FDteNJXNyj54v:
+    descricao:
+      texto: Regio 1 omvat de eerste blokken van de sector Cerrado Groove.
+      hash_origem: 7e54a85118e05d81
+      origem: ia
+  4ujH3wnbjh0RRk:
+    descricao:
+      texto: Zelfde start als Sessão da Tarde, waarbij de lijn naar rechts afbuigt
+        nadat de pinch onder controle is. Het slotdeel van de boulder loopt naar rechts
+        over broze schilfers ("cracas") op de plaat; let op breekbare grepen.
+      hash_origem: 96a6942dc00cac78
+      origem: ia
+  5HcZp5MuQIGxmc:
+    descricao:
+      texto: Regio 4 is het laatste deel van sector Cerrado Groove, met onder andere
+        het blok Navio Pirata en andere blokken.
+      hash_origem: 3d68af7520ee7df6
+      origem: ia
+  5ydIQT3aRXRDbx:
+    descricao:
+      texto: |-
+        ## Regio 4
+
+        Het blok Navio Pirata is een groot blok met diverse lijnen op verschillende wanden.
+      hash_origem: c35b4c97b79a203d
+      origem: ia
+  8sA86TDCIsDdNe:
+    descricao:
+      texto: Start met beide handen op de afliggende rand.
+      hash_origem: 4d511d8f588aa125
+      origem: ia
+  9MT3UbIG2Qtb3Q:
+    descricao:
+      texto: Lage start op twee kleine crimps net rechts van het afgeronde balkon,
+        gevolgd door een traverse naar rechts tot aan de uitklim van Panelaço.
+      hash_origem: 4b788cb71d317340
+      origem: ia
+  9e9fIFUN4jCMSn:
+    descricao:
+      texto: Vergelijkbare start als Consciência, gevolgd door een traverse tot aan
+        de aansluiting op boulder Coragem.
+      hash_origem: ecf8bb3b7f3c507a
+      origem: ia
+  AFItAEGK5rP83P:
+    descricao:
+      texto: Start met een kleine pinch voor de linkerhand en een ondiepe crimp voor
+        de rechterhand (net als Chá da Tarde) en klim door het dak tot in Altas Horas.
+      hash_origem: a1e2c0c48d5c884e
+      origem: ia
+  EC1gSGkmp4fh8s:
+    descricao:
+      texto: Start in de laagste gaten van de overhangende wand, verder over crimps
+        en gaten tot de uitklim op de plaat met slopers.
+      hash_origem: afc7af5ca34782b6
+      origem: ia
+  IAHAxZrL76iUE6:
+    descricao:
+      texto: '## Regio 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  IvlrAKdN2PKnQY:
+    descricao:
+      texto: '## Regio 1'
+      hash_origem: e70396e1dc926bea
+      origem: ia
+  MfZXzjT9Ty3s0U:
+    descricao:
+      texto: Verlenging van Vale a Pena Ver de Novo. Zelfde start als Chá da Tarde.
+      hash_origem: 12650d120b3b306e
+      origem: ia
+  MnhtFm97fVQKP5:
+    descricao:
+      texto: Start op scherp afgetekende randen en klim naar links (zonder voeten
+        op het steunblok te gebruiken).
+      hash_origem: bfd1921503e87065
+      origem: ia
+  NAVK7W0avZox4Y:
+    descricao:
+      texto: Verlenging van Vale a Pena Ver de Novo. Zelfde start als Chá da Tarde.
+      hash_origem: 12650d120b3b306e
+      origem: ia
+  NQyqOjn0nMXiem:
+    descricao:
+      texto: '## Regio 1'
+      hash_origem: e70396e1dc926bea
+      origem: ia
+  QPwyD0n8ZTjbOT:
+    descricao:
+      texto: '## Regio 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  QosMO7Nv63wvuo:
+    descricao:
+      texto: '## Regio 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  QqZiA2ythU83BC:
+    descricao:
+      texto: '## Regio 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  SD5GEHWGtSrIBX:
+    descricao:
+      texto: Start aan de bakken op de buitenrand van het blok, verder door het dak
+        tot aan de uitklim van Panelaço (zonder gebruik van de "jorge"/het steunblok).
+      hash_origem: e6d917bd86279110
+      origem: ia
+  UHSDVGFiOl9o35:
+    descricao:
+      texto: Zelfde start als Primavera nos Dentes, maar klimt diagonaal naar rechts
+        over slopers en onderhandgrepen tot de uitklim van Joelho de Porco.
+      hash_origem: e8475be802e51815
+      origem: ia
+  W1ziTvsVxnWYXk:
+    descricao:
+      texto: Start op de grepen aan de hoek van het blok (net rechts van de start
+        van Joelho de Porco) en traverseer naar links om uit te klimmen zoals Primavera
+        nos Dentes.
+      hash_origem: d4862d6e3788b161
+      origem: ia
+  XDclQaHK6DtyMb:
+    descricao:
+      texto: '## Regio 2'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  YKfvHBUrmFmoKZ:
+    descricao:
+      texto: |-
+        ## Regio 1
+
+        Het blok Chiqueirinho heeft meerdere lijnen op verschillende wanden.
+      hash_origem: 1bc073f29dca3f32
+      origem: ia
+  ZvxbNlHWswULYG:
+    descricao:
+      texto: '## Regio 4'
+      hash_origem: 3101640b6aeb3435
+      origem: ia
+  aW3e9unCboFUDL:
+    descricao:
+      texto: Start met beide handen in het gat in het dak en volg de omgekeerde lijn
+        van Caldeirão, eindigend via bakken op de verticale wand van het blok.
+      hash_origem: 015a0767a1b147ed
+      origem: ia
+  aYDNJqy2N05qHt:
+    descricao:
+      texto: Zelfde start als Canela Queimada, maar volgt de grepenlijn aan de rechterkant.
+      hash_origem: 99079eabaf3fc0fc
+      origem: ia
+  bApNhQfhG9Jsu0:
+    descricao:
+      texto: '## Regio 1'
+      hash_origem: e70396e1dc926bea
+      origem: ia
+  ba9j4ZNGXk0wIe:
+    descricao:
+      texto: '## Regio 3'
+      hash_origem: 82b7fa93539c2857
+      origem: ia
+  c4UKXDwTzKmGhb:
+    descricao:
+      texto: Verlenging van Sessão da Tarde. Start op een kleine pinch met de linkerhand
+        en een ondiepe crimp met de rechterhand.
+      hash_origem: 368b0890a2a0ccd7
+      origem: ia
+  c9S0g5Iak2aLY6:
+    descricao:
+      texto: '## Regio 2'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  cFBIt3RonJvkqf:
+    descricao:
+      texto: Start met de handen in twee identieke komvormige grepen bijna aan het
+        einde van het dak, gevolgd door compressiebewegingen richting de buitenwand
+        van het blok.
+      hash_origem: af77e931fa9ea4c6
+      origem: ia
+  eYmBFxup8j7TU9:
+    descricao:
+      texto: '## Regio 2'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  f5LAJ8Z4FVs2ni:
+    descricao:
+      texto: Verlenging van Analógico.
+      hash_origem: 1b5da2a6e05de77e
+      origem: ia
+  fl7eowElB7hLF1:
+    descricao:
+      texto: Linkerhand op de centrale rand van deze zijde van het blok en rechterhand
+        op een andere rand verder naar rechts, gevolgd door een rechte lijn over de
+        grepenreeks direct erboven.
+      hash_origem: b86b0edcc8578d00
+      origem: ia
+  kocXBrYzeYHO7c:
+    descricao:
+      texto: '## Regio 3'
+      hash_origem: 82b7fa93539c2857
+      origem: ia
+  mQ1nG9yhF09BxM:
+    descricao:
+      texto: '## Regio 2'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  oItaT1GZzNsN0l:
+    descricao:
+      texto: Start met de linkerhand op de uitstekende greep en de rechterhand op
+        de afgeronde rand, gevolgd door een dyno naar het smalle gat, en top uit zoals
+        Primavera nos Dentes (de voet(en) mogen vrij op het steunblok worden gebruikt).
+      hash_origem: fafe23d7f6694a2d
+      origem: ia
+  oykcpaunaVXwVW:
+    descricao:
+      texto: Staande start van Iceberg, met de linkerhand op de arête en de rechterhand
+        op de hoge sloper verder naar rechts.
+      hash_origem: e2d5fd0ea3de3b2c
+      origem: ia
+  ozcB2TQFJRqm4f:
+    descricao:
+      texto: '## Regio 2'
+      hash_origem: 0300994124bd669c
+      origem: ia
+  pEbY6CRJHCyQhI:
+    descricao:
+      texto: |-
+        ## Regio 3
+
+        Het blok Sessão da Tarde is een van de drukst bezette blokken qua lijnen, met gevarieerde grepen en veel techniek.
+      hash_origem: e6f353a302ac47ae
+      origem: ia
+  rULBV89pXI7Ibg:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Diamaboulder
+        ## Cerrado Groove
+
+        ![Diamaboulder - Cerrado Groove](imagens/capa_p0_i0.webp)
+      hash_origem: a96f79ae528fc7b9
+      origem: ia
+    resumo:
+      texto: Cerrado Groove is een bouldersector in Diamantina, MG, met kwartsietblokken
+        van hoge kwaliteit.
+      hash_origem: b5bed382b5c3d040
+      origem: ia
+  ssY3HiAbaLDLFZ:
+    descricao:
+      texto: Start met handen en voeten op het kleinere blok dat het hoofdblok ondersteunt
+        en top direct erboven uit.
+      hash_origem: 31e64503feb4f861
+      origem: ia
+  vx3tbAOUHIAcGi:
+    descricao:
+      texto: '## Regio 3'
+      hash_origem: 82b7fa93539c2857
+      origem: ia
+  wywacGfloYJBuk:
+    descricao:
+      texto: '## Regio 1'
+      hash_origem: e70396e1dc926bea
+      origem: ia
+  x5DYqeNmedsNxv:
+    descricao:
+      texto: Regio 2 bevat iconische blokken zoals Panela do Diabo en Primavera nos
+        Dentes.
+      hash_origem: 8a6fee080743975f
+      origem: ia
+  yNhPe35ksda8iX:
+    descricao:
+      texto: '## Regio 3'
+      hash_origem: 82b7fa93539c2857
+      origem: ia

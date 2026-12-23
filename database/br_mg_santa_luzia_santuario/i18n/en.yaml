@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  Pr6xqr71EQEfG4:
+    conteudo:
+      texto: |-
+        # Getting There
+
+        ## Coordinates
+        - **Bar do Sr. João:** [R. Santo Antônio - Ribeirão da Mata, Santa Luzia - MG](https://www.google.com.br/maps/place/Bar+do+Sr.+Jo%C3%A3o/@-19.7032219,-43.8773559,15z/data=!4m15!1m8!3m7!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!2sBar+do+Sr.+Jo%C3%A3o!8m2!3d-19.7032219!4d-43.8773559!10e5!16s%2Fg%2F11jkp0_0jc!3m5!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!8m2!3d-19.7032219!4d-43.8773559!16s%2Fg%2F11jkp0_0jc?entry=ttu)
+        - **Santuário:** [19°42'25.0"S, 43°52'17.3"W](https://www.google.com.br/maps/place/C%C3%A2nion+Ribeir%C3%A3o+da+Mata/@-19.7047782,-43.8847028,15.09z/data=!4m14!1m7!3m6!1s0xa67d2f3991c267:0x7ba831ba35ec1a3b!2sBar+do+Sr.+Jo%C3%A3o!8m2!3d-19.7032219!4d-43.8773559!16s%2Fg%2F11jkp0_0jc!3m5!1s0xa6874a22e9ebd5:0x9b1dc0f7515349e0!8m2!3d-19.7069444!4d-43.871488!16s%2Fg%2F11hzhqzrz1?entry=ttu)
+
+        ## Distances
+        - Belo Horizonte (downtown) - 33 km
+        - Confins - 24 km
+
+        ## Approach Description
+        Park near **Bar do Sr. João** and hike the rest of the way. Walk down the main street until you reach the train tracks, then follow a quick 900 m trail. Santuário is located to the right of the train tracks.
+
+        ![Access map](imagens/como_chegar_p0_i1.webp)
+
+        ![Trail along the train tracks](imagens/como_chegar_p0_i2.webp)
+
+        ![Signage at the railroad crossing](imagens/como_chegar_p0_i0.webp)
+      hash_origem: 06bd4551b7ec7a17
+      origem: ia
+    titulo:
+      texto: Getting There
+      hash_origem: 77773621025edb69
+      origem: ia
+  VKsk4hj1SNsgSN:
+    descricao:
+      texto: |-
+        ## Connections & Variations
+
+        This sector features numerous link-ups between routes, allowing you to combine different sections (P1, P2, P3...) of adjacent lines.
+
+        | No. | From (Route / Section) | To (Route / Section) | Grade |
+        |---|---|---|---|
+        | 7.1 | ÓPANGARÉ P1 | SANTA KLAUSS P2 | PROJECT |
+        | 7.2 | ÓPANGARÉ P1 | SANTA KLAUSS P3 | PROJECT |
+        | 11.1 | SANTO GRAU P2 | TIRANOS DE PLANTÃO P3 | PROJECT |
+        | 11.2 | SANTO GRAU P2 | TIRANOS DE PLANTÃO P4 | PROJECT |
+        | 11.3 | SANTO GRAU P2 | TIRANOS DE PLANTÃO P5 | PROJECT |
+        | 13.1 | SÓ OS LOUCOS SABEM P2 | AVE MARIA P3 | PROJECT |
+        | 13.2 | SÓ OS LOUCOS SABEM P2 | CHÁ NA CARTOLINA P3 | 9c |
+        | 13.3 | SÓ OS LOUCOS SABEM P2 | SANTA LINEA P2 | PROJECT |
+        | 13.4 | SÓ OS LOUCOS SABEM P2 | SANTA LINEA P3 | PROJECT |
+        | 14.1 | CHÁ NA CARTOLINA P2 | AVE MARIA P3 | 9c |
+        | 14.2 | CHÁ NA CARTOLINA P2 | SANTA LINEA P2 | 10b |
+        | 14.3 | CHÁ NA CARTOLINA P2 | SANTA LINEA P3 | PROJECT |
+        | 15.1 | AVE MARIA P2 | CHÁ NA CARTOLINA P3 | 9b |
+      hash_origem: 2ae464f2224a280c
+      origem: ia
+  lbNNTCh7zQ5FFx:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Local Businesses
+
+        ## Bar do Sr. João
+
+        **Address:** Rua Santo Antônio - Ribeirão da Mata, Santa Luzia - MG
+
+        **Recommendations:**
+        - Freshly fried Brazilian savory pastries (pastel)
+        - Juices and açaí
+        - Sodas and beer
+        - Lunch (advance booking required)
+
+        ![Storefront of Bar do Sr. João](imagens/comercio_local_p0_i2.webp)
+
+        ![Freshly fried pastel](imagens/comercio_local_p0_i1.webp)
+
+        ![Sr. João at the counter](imagens/comercio_local_p0_i0.webp)
+      hash_origem: 8c23e13838efb769
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Santuário Climbing Guidebook
+
+        December/2024 Edition - Version 2
+
+        Production:
+        - Felipe Alvares
+        - Júlia Lima
+        - Lucas Rocha
+
+        ![Cover of Santuário Climbing Guidebook](imagens/capa_p0.webp)
+      hash_origem: f0339502c37a2253
+      origem: ia
+  mAERK0HWcVMaFE:
+    conteudo:
+      texto: |-
+        # How to Use This Guide
+
+        This guidebook aims to inform, simplify access, and promote the climbing routes at Santuário.
+
+        All routes have identification plaques at their base. Routes are divided into sections (P1, P2, P3, P4, P5), each with a grade that is cumulative with the preceding section.
+
+        ![Instructions on the guide structure](imagens/como_usar_este_guia_p0.webp)
+      hash_origem: 32053d5e22c0da67
+      origem: ia
+    titulo:
+      texto: How to Use This Guide
+      hash_origem: ca0a6410b6079f90
+      origem: ia
+  pnpP6dwgPFY0AC:
+    conteudo:
+      texto: |-
+        # General Information
+
+        Inside the Santuário dome it stays dry in the rain and only gets sun in the early morning, making it a great year-round climbing destination.
+
+        ![View of the Santuário dome](imagens/informacoes_p0_i0.webp)
+
+        ## Ethics & Rules of Conduct
+        - **Respect the site:** It is sacred to the local community.
+        - **Leave no trace:** Pack out all your trash. Respect the local flora and fauna.
+        - **Preservation:** Do not write or draw on the rock.
+        - **Safety:** Only climb if you have solid mastery of climbing technique and equipment use.
+
+        ![Supporter logos](imagens/informacoes_p0.webp)
+      hash_origem: 8f48a335f0e0ec84
+      origem: ia
+    titulo:
+      texto: General Information
+      hash_origem: f69f566412fd6ace
+      origem: ia

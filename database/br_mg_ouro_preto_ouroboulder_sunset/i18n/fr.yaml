@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  0luuM6N2Oo1RVa:
+    descricao:
+      texto: Départ dans une fissure tout à gauche, traversée puis réta dans Amnésia
+      hash_origem: 1268601b45154dd6
+      origem: ia
+  37b8pZznCQRql0:
+    paginas.explorar.conteudo:
+      texto: |-
+        # OuroBoulder - Sunset
+
+        ESCALADE DE BLOC
+
+        ![Couverture OuroBoulder Sunset](imagens/capa_p0.webp)
+
+        ## Partenaires
+        - Wood Tropia
+        - Alto Estilo
+        - Bio2
+        - Buffalo Wax
+        - Conquista
+        - Índica
+        - Bocaina Climb
+        - 4Climb
+        - Sano Agarras
+      hash_origem: a09a871be93eb66d
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Responsabilité et Recommandations
+
+        L'objectif principal de ce topo de montagne est de promouvoir les pratiques de plein air de manière consciente, sûre et maîtrisée. Il appartient donc à chaque lecteur de prêter attention aux précautions, règles et directives de chaque site, en respectant l'éthique locale, les riverains et les horaires de visite.
+
+        ## Attention
+
+        - **Risque** : La pratique d'activités en pleine nature comporte des risques. Renseignez-vous correctement.
+        - **Feux** : Il est interdit de faire du feu dans les parcs et espaces publics.
+        - **Prudence** : Évitez de pratiquer des activités de plein air seul. Prévenez vos proches et vos amis.
+        - **Dangers naturels** : Méfiez-vous des pierres instables, des trous, des animaux, des falaises, de la foudre, etc.
+        - **Respect** : Préservez la sécurité d'autrui et respectez le calme de chacun.
+        - **Déchets** : **RAMASSEZ VOS DÉCHETS.** Restez toujours sur les sentiers existants.
+        - **Prévention** : Protégez-vous contre la déshydratation, les coups de soleil, le froid et la faim.
+
+        ## Chiens et Animaux Domestiques
+
+        - Les principaux sites se trouvent dans des zones de préservation environnementale abritant des espèces endémiques menacées.
+        - Les chiens peuvent creuser des trous, chasser la faune locale et endommager la végétation (comme des orchidées rares).
+        - Les animaux domestiques peuvent être vecteurs de maladies pour la faune locale.
+        - Respectez l'espace de chacun ; de nombreuses personnes sont mal à l'aise lorsque des animaux circulent sur les crash pads et près de la nourriture.
+
+        ## Gestion Locale
+        Avant de pratiquer toute activité, adressez-vous ou conformez-vous aux gestionnaires :
+        - **Parque Municipal das Andorinhas**
+        - **Parque Estadual do Itacolomi**
+      hash_origem: 85d8133b7dd365fd
+      origem: ia
+  9FWTCuttvdwK7w:
+    conteudo:
+      texto: |-
+        # Tableau de Conversion et Légende
+
+        ## Remarques
+        Ce topo a été réalisé pour orienter les grimpeurs concernant les secteurs d'escalade, les passages et les précautions à prendre lors de la pratique du bloc à Ouro Preto. Les cotations des blocs ne sont qu'une suggestion basée sur les connaissances locales et des recherches sur le site 8a.nu.
+
+        ## Tableau de Conversion (V -> Française)
+        | Brésil (V) | Française |
+        | :--- | :--- |
+        | V0 | 5B |
+        | V1 | 5C |
+        | V2 | 6A/6A+ |
+        | V3 | 6B/6B+ |
+        | V4 | 6C/6C+ |
+        | V5 | 7A |
+        | V6 | 7A+ |
+        | V7 | 7B |
+        | V8 | 7B+ |
+        | V9 | 7C |
+        | V10 | 7C+ |
+        | V11 | 8A |
+        | V12 | 8A+ |
+        | V13 | 8B |
+        | V14 | 8B+ |
+        | V15 | 9C |
+        | V16 | 9C+ |
+
+        ## Légende
+        ![Légende](imagens/conversao_e_legenda_p0.webp)
+
+        - **Chiffre (ex : ①)** : Indique le départ du bloc.
+        - **Lettre (ex : Z)** : Indique la fin du bloc.
+        - **Diamant** : Ligne classique.
+        - **Émoji Bras** : Échelle de difficulté.
+        - **Émoji Crotte** : Ligne forcée (éliminante).
+
+        ### Échelle de Difficulté
+        - **Facile** : V0 à V3 (Jaune)
+        - **Moyen** : V4 à V6 (Vert)
+        - **Dur** : V7 à V9 (Bleu)
+        - **Très dur** : V10 et V11 (Rouge)
+        - **Extrême** : Au-dessus de V11 (Noir)
+      hash_origem: 79e35cf1d506cf02
+      origem: ia
+    titulo:
+      texto: Conversion et Légende
+      hash_origem: ac1d387f2669e3a3
+      origem: ia
+  Eud9CvpwldFcd2:
+    descricao:
+      texto: |-
+        Le site se trouve à 15 minutes de l'entrée du secteur de la Pedreira, tout au sommet de la montagne, offrant un panorama vaste et magnifique, toujours accompagné d'un superbe coucher de soleil !
+
+        Les blocs de ce secteur présentent un profil plus technique et moins déversant. Les accès entre les blocs sont plus raides et demandent une attention accrue lors des déplacements. Les sentiers sont balisés avec du ruban réfléchissant et des totems.
+      hash_origem: 41707b82ea4781fa
+      origem: ia
+  FgU9rkbPSl70LL:
+    descricao:
+      texto: Simplement le défi de rétablir en haut du bloc
+      hash_origem: 425643136121ca6a
+      origem: ia
+  MkJKETmN5GU4XB:
+    conteudo:
+      texto: |-
+        # Introduction
+
+        L'Ouroboulder est un rassemblement de grimpeurs qui se tient dans la ville d'Ouro Preto depuis 2006. Le grand potentiel du site a réuni des athlètes de tout le pays dès la première année, et il fait depuis partie du circuit des grimpeurs pendant la haute saison au Brésil.
+
+        ## Chronologie
+
+        - **2006** : 1er Festival Pico do Itacolomi
+        - **2007** : Découverte du secteur de la Pedreira ; visite de l'Espagnol Dani Andrada
+        - **2008... 2012**
+        - **2013** : Felipe Camargo enchaîne Libertadores, qui serait le premier V14 du Brésil ; 1er topo imprimé du Brésil
+        - **2014**
+        - **2015** : 10 ans de l'Ouroboulder
+        - **2016... 2018**
+        - **2019** : Le Japonais Jun Shibanuma réussit Libertadores en flash, décote à V13 et ouvre Last Samurai V14
+        - **2020** : Première année sans festival (COVID-19) ; découverte du secteur Sunset
+
+        ![Souvenir de la fête de l'Ouroboulder en 2013](imagens/introducao_p0_i0.webp)
+
+        *Souvenir de la fête de l'Ouroboulder en 2013. Photo : Estúdio Buena Onda.*
+      hash_origem: 20096ce500ee748a
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  teYWWb74iHNuTM:
+    descricao:
+      texto: Réta exposé, attention à la sécurité !
+      hash_origem: 9c1d03e7420b8a6d
+      origem: ia
+  uzP7ISfjzOd1ec:
+    descricao:
+      texto: Départ près du sol sablonneux tout à droite puis réta dans Amnésia
+      hash_origem: 7b39c5524890b230
+      origem: ia
+  z53F6vTUHsg8Sy:
+    descricao:
+      texto: Départ haut, il est recommandé d'utiliser au moins 6 crash pads
+      hash_origem: d3a55e9402c4b821
+      origem: ia

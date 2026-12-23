@@ -1,0 +1,432 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  2PN0hdPgKiw2nm:
+    descricao:
+      texto: Starts out of the hueco on the side of the boulder on low holds and heads
+        straight to the top-out on good holds.
+      hash_origem: d9122dbb494f1d4f
+      origem: ia
+  2YynBS9LH86nCk:
+    descricao:
+      texto: Starts with left hand on a thumb-catch pinch and right hand on the adjacent
+        hold.
+      hash_origem: 912cd43243c5fb34
+      origem: ia
+  2lJtMf7XNJiLMM:
+    descricao:
+      texto: Starts from the lowest tier of the boulder into the start of Carcará,
+        finishing on the overhanging face. A classic!
+      hash_origem: 4d6522e4a31f954c
+      origem: ia
+  32vqwjDDtOzXgH:
+    descricao:
+      texto: Starts on the same holds as “Sem querer” and moves right along the horizontal
+        crack to the exit of “Pôr-do-sol”.
+      hash_origem: 51eeebf83ecdb28e
+      origem: ia
+  4YFr3w1wQIFWTb:
+    descricao:
+      texto: Starts on the large holds on the right side of the boulder and tops out
+        straight up on the lower section.
+      hash_origem: 2a98cdac28fa2422
+      origem: ia
+  4onIN9Ga05O9Kr:
+    paginas.explorar.conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+        # PEDRA RACHADA BOULDERING
+
+        ![Photo: Eric Dornellas - Climber: João Francischetto](imagens/capa_p0_i1.webp)
+      hash_origem: 8c971068da0ee340
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # NOTICE
+
+        ![Notice](imagens/aviso_p0_i0.webp)
+
+        The boulders in Setor Horizonte have not yet seen extensive climbing traffic, so many boulders still have friable holds and areas requiring caution. We tried to check all possibilities and remove loose rock, but with heavier climbing traffic, new beta gets unlocked and new holds are used with greater force applied to them. Therefore, we ask everyone to climb with EXTREME CAUTION in this new sector. Always test every hold beforehand and make sure it feels solid and safe to pull on. Safety first!
+      hash_origem: 1ab1c530eb6e482a
+      origem: ia
+  58S3O2tawZtbJ0:
+    descricao:
+      texto: Old-school boulder problem. No beta recorded yet.
+      hash_origem: 6c44640724f52338
+      origem: ia
+  5Piki2ZHYJtUuU:
+    descricao:
+      texto: Extension to “Base aérea”. Starts with both hands on the L-shaped flake
+        and moves right.
+      hash_origem: d7d5958a38b6c780
+      origem: ia
+  67SCGGFA4Fh6Aq:
+    descricao:
+      texto: Starts matched on a flake/jug on the right side and follows the arête.
+      hash_origem: fc29fbddd42cf659
+      origem: ia
+  6VUAenrPo4zBoD:
+    descricao:
+      texto: Starts with right hand on a low crimp and left hand on a pinch in the
+        roof, moving onto the steeper overhanging face with incredible movement!
+      hash_origem: d3520f87a4c930e1
+      origem: ia
+  7o7obsv0PmlAUN:
+    descricao:
+      texto: Starts on the low holds on the left side of the boulder, traversing on
+        good holds to top out on the taller section to the right.
+      hash_origem: 785824f8e195b361
+      origem: ia
+  9DJBUZ8WYP5bGA:
+    descricao:
+      texto: Starts on the large hold and tops out straight up.
+      hash_origem: b2f9efc26c849574
+      origem: ia
+  9U1MyMKZQQmPvt:
+    descricao:
+      texto: Classic boulder problem.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  9WJVIaLFjkSt8r:
+    descricao:
+      texto: Boulder next to the tree, starting with right hand on an undercling and
+        left hand on a small crimp, then climbing straight up the tall face.
+      hash_origem: 3c98945ba93e2b2a
+      origem: ia
+  AuajRB5vjKPVvb:
+    conteudo:
+      texto: |-
+        # Getting There
+
+        Wikiloc trail from the parking area to the boulders:
+
+        https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
+      hash_origem: dae46f2ae70f8eda
+      origem: ia
+    titulo:
+      texto: Getting There
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  BpqX5AUQRN1daP:
+    descricao:
+      texto: Starts with right hand on the high jug and left hand on the adjacent
+        hold, moving left to top out via the slab.
+      hash_origem: 1138b08f25af0387
+      origem: ia
+  F5OEqY3OPAYPSQ:
+    descricao:
+      texto: Starts matched on the leftmost jug, climbing along the lower section.
+      hash_origem: 31eeafa18f139710
+      origem: ia
+  GIdu44nruJBHyB:
+    descricao:
+      texto: Old-school boulder! Starts on the low flake and climbs straight to a
+        classic crimp, topping out onto a positive hold.
+      hash_origem: b7ccd5d27cc63f34
+      origem: ia
+  J9HaIMdkV2P9n6:
+    descricao:
+      texto: Boulder with incredible movement! Starts matched on a sidepull on the
+        left and heads straight up the middle of the boulder.
+      hash_origem: d833c09efe50454b
+      origem: ia
+  JBQhRIDquBb9dZ:
+    descricao:
+      texto: Starts on the low flakes like Farol, then traverses right to top out
+        on the side of the boulder.
+      hash_origem: 031e165b824c9a8d
+      origem: ia
+  JFCzIRUDeeJekj:
+    descricao:
+      texto: Starts matched on a sidepull and moves toward the left side of the boulder,
+        topping out over the bulge on the side.
+      hash_origem: fcca2dbd1fbf27c9
+      origem: ia
+  Jl4UkP0YJVqqyL:
+    descricao:
+      texto: Climbs the crystals along the side of the boulder, heading straight up
+        to the crux at the top-out.
+      hash_origem: 3abd92be30d4713e
+      origem: ia
+  MATwXZ9TVqr6b1:
+    descricao:
+      texto: Starts like “Cambeva”, but tops out on the right side of the roof.
+      hash_origem: f55dcf8d31e8b350
+      origem: ia
+  QeGgLhoOXIUevn:
+    descricao:
+      texto: Starts from the flakes low on the boulder, heading straight up to crimps
+        to top out via good holds on the prow.
+      hash_origem: 1d8300899f960ba7
+      origem: ia
+  Qv2yoysFkacnAN:
+    descricao:
+      texto: Starts on the low holds along the boulder's “white band” and climbs straight
+        up.
+      hash_origem: e2746e3889a55136
+      origem: ia
+  Sc5nTDosTUQcqs:
+    descricao:
+      texto: Classic problem up the boulder's arête, starting matched on the jug near
+        the bottom.
+      hash_origem: ef4eef234db508a6
+      origem: ia
+  TDTk2rVJTkPN0O:
+    descricao:
+      texto: Sit start with both hands on a classic rail and climb straight up. A
+        delicate top-out...
+      hash_origem: 38f34aecd38369ce
+      origem: ia
+  VuH0Ym4Di03rNV:
+    descricao:
+      texto: Starts matched on a pinch/crimp and moves to a sloper with a technical
+        top-out.
+      hash_origem: b8ae36e39c0abcb1
+      origem: ia
+  W0fBNuhC1ju702:
+    descricao:
+      texto: Face climb starting from obvious holds and heading left to top out at
+        the end of the arête.
+      hash_origem: 933f226efd78ee57
+      origem: ia
+  WZ0N8Nbgrob3er:
+    descricao:
+      texto: Starts on a left-hand sidepull crimp and a right-hand horn.
+      hash_origem: bc95112aa0a7f74c
+      origem: ia
+  YtKG68FwJ9BiGZ:
+    descricao:
+      texto: Starts on the jug to the right of the bulge, heading right and topping
+        out in the middle of the boulder.
+      hash_origem: fcb4e63b46ad92e9
+      origem: ia
+  Z5Izh1fxoFGq6m:
+    descricao:
+      texto: Starts with both hands on a crimp and climbs straight up classic crimps
+        to the top.
+      hash_origem: 4e5842d643459de4
+      origem: ia
+  Z5QRGUzf3wJE55:
+    descricao:
+      texto: Starts on Carcará and tops out via Juruva.
+      hash_origem: 0d9a52da22503f1b
+      origem: ia
+  Zf1Tg3vt0F7X4g:
+    descricao:
+      texto: Starts from the left-hand undercling and right-hand sloper.
+      hash_origem: 50fd167e397817e6
+      origem: ia
+  Zx6aO4Xt07Eoye:
+    descricao:
+      texto: Classic boulder problem.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  aUkqQAIOut6xYu:
+    descricao:
+      texto: Starts on a large right-hand pinch and a smaller left-hand pinch.
+      hash_origem: baf731b5d2ee295f
+      origem: ia
+  c17EdmiaqMkBHd:
+    descricao:
+      texto: Starts with left hand on a pinch and right hand on a rail/crimp.
+      hash_origem: ca1f9d42bb1ed2bb
+      origem: ia
+  dIovjntHyMIh8K:
+    descricao:
+      texto: Starts on a left-hand crimp and a slightly higher right-hand crimp, heading
+        straight up to a technical slab top-out.
+      hash_origem: 7862be6cb1f7874a
+      origem: ia
+  dXJT8RGNupfs5s:
+    descricao:
+      texto: Classic boulder problem.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  fBrJk1J8EdjfP0:
+    descricao:
+      texto: Starts on the lowest holds on the right side of the boulder with an opening
+        crux, then traverses left to top out.
+      hash_origem: b79c48f36531826d
+      origem: ia
+  fQtbRfpwAhwP7N:
+    descricao:
+      texto: Climbs the arête of the boulder. Right hand on a micro crimp and left
+        hand in a pocket on the side.
+      hash_origem: 4525b5d7f8e1facb
+      origem: ia
+  fUhfpyN6nQrSWc:
+    descricao:
+      texto: Starts on the low holds on the right side of the boulder and moves to
+        the side via a crystal vein to top out on the right-hand crystals.
+      hash_origem: 5933655df9d93d0b
+      origem: ia
+  fjKSAN9kHptrg6:
+    descricao:
+      texto: Sit start with both hands on the obvious hold at the base of the prow
+        and climb straight up.
+      hash_origem: 940bdea1865677e8
+      origem: ia
+  hrcCn87Pwp2pLa:
+    descricao:
+      texto: 'WARNING: The boulder has a large feature in the middle with a very obvious,
+        tall classic line, but that block does not appear solid and has not yet been
+        tested on rappel.'
+      hash_origem: b0764969eeca8ad8
+      origem: ia
+  i05Boj0FNXGpfl:
+    descricao:
+      texto: Line on the left side of the boulder, starting on low holds and climbing
+        straight to the top-out.
+      hash_origem: 6b587aa7e8845484
+      origem: ia
+  i7DNgPqN72loGR:
+    descricao:
+      texto: Starts like “Sem querer” and climbs the entire side crack, topping out
+        via “Base aérea”.
+      hash_origem: 3962b2c853bf3408
+      origem: ia
+  iJ3eCQa5jyTTgw:
+    descricao:
+      texto: Sit start with right hand on a sloping rail and left hand in a vertical
+        crack, climbing up and left.
+      hash_origem: 04e47c726e31d320
+      origem: ia
+  jakQSIsSo2au6n:
+    descricao:
+      texto: Same start as “Trinca ferro”, beginning on the lowest tier of the boulder
+        and moving right to finish via Beija Flor. Incredible!
+      hash_origem: 858a20f3719350e5
+      origem: ia
+  jqvzJjjtaIifkv:
+    descricao:
+      texto: Starts low on the leftmost flake of the boulder with powerful moves to
+        the top-out left of the crack.
+      hash_origem: 1ab781b2c10b9bbf
+      origem: ia
+  k7o5hIx7oH5ft6:
+    descricao:
+      texto: Problem on the adjacent boulder, starting low on the right without using
+        the lower blocks and following the entire arête.
+      hash_origem: 80a31ed1fcaa350b
+      origem: ia
+  lEkdXpqOYaLCML:
+    descricao:
+      texto: Classic! Starts with right hand on a low crimp and left hand on a pinch
+        in the roof, heading onto the right face with a powerful move to a perfect
+        sidepull on the left.
+      hash_origem: 32f80a41fc30eb9d
+      origem: ia
+  mE3qfosSuHNyTa:
+    descricao:
+      texto: 'Photo: Eric Dornellas - Climber: Lívia Gonçalves'
+      hash_origem: 5894a4c7986114a3
+      origem: ia
+  n1m3cqk1CH4Flb:
+    descricao:
+      texto: Starts with right hand on a crimp and left hand on a small hold, featuring
+        a technical opening move before climbing up large holds.
+      hash_origem: e261a691ea7af3f5
+      origem: ia
+  nbZskdo9d4H0hF:
+    descricao:
+      texto: Extension to “Calliandra”. Starts with right hand on a crimp below the
+        start rail of “Flor do Cerrado” and left hand on a textured crimp.
+      hash_origem: 793bf3b9dae8b13f
+      origem: ia
+  nnYIlTwIYD9Wlp:
+    descricao:
+      texto: 'NOTE: Herança de Ferro appeared to have been climbed previously. We
+        asked around among local climbers, but no one recognized the problem. If anyone
+        remembers this line, please contact us so we can update the topo.'
+      hash_origem: a4d60f8d42595d0d
+      origem: ia
+  oVYpBeff2FDcNn:
+    conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+
+        ![Photo: Eric Dornellas - Climber: Davi Oliveira](imagens/introducao_p0_i0.webp)
+
+        At the time of development, all boulders in this guidebook showed no signs of prior climbing, so all ascents are listed as “first ascents”. If any of the lines shown here were climbed previously and are recognized, please get in touch with one of the developers:
+
+        @davi.oliverna
+        @jpfrancischetto
+      hash_origem: 409b8bdb80418a48
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  oddAoHJ1Wn52fm:
+    descricao:
+      texto: Starts with left hand on a large undercling and right hand on a gaston,
+        climbing up the face of the boulder.
+      hash_origem: 54682257218f5ee5
+      origem: ia
+  oq2HvgJAAgqgMg:
+    descricao:
+      texto: Starts with left hand on a sidepull crimp and right hand on a low crystal
+        on the arête, climbing straight to two crimps before a powerful move to a
+        jug for the top-out.
+      hash_origem: e3caa164ba3dbb09
+      origem: ia
+  qCwdrE3BSoGsYH:
+    descricao:
+      texto: Classic boulder problem.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  ql2b16RyuupPW0:
+    descricao:
+      texto: Starts on the large hold and traverses to top out on the left face of
+        the boulder.
+      hash_origem: 4e412f7d48457234
+      origem: ia
+  tvJiro8YwLTBx0:
+    descricao:
+      texto: Starts with left hand on the side flake and right hand on the low rail,
+        moving right to a powerful move on a smooth rail.
+      hash_origem: f18b8305d8096ce9
+      origem: ia
+  wEvrmwvsMQ9L8w:
+    descricao:
+      texto: Starts further right on a left-hand sidepull crimp and a right-hand horn.
+      hash_origem: 1720b46678c78ae3
+      origem: ia
+  xdwgIYlJK2rTz1:
+    descricao:
+      texto: A problem with very specific movement. Both hands start matched on a
+        very good undercling in the horizontal crack and climb straight up.
+      hash_origem: 5c3fc98953f5bc7b
+      origem: ia
+  xsxNv7ohDyb0i7:
+    descricao:
+      texto: Starts on the low holds on the right side of the boulder and climbs straight
+        up to top out on the highest point.
+      hash_origem: af6724768a7d8fd5
+      origem: ia
+  y4MQNt0TrJjMoR:
+    descricao:
+      texto: Starts on the low holds on the right side of the boulder, traversing
+        low onto the side face to reach the crystals that allow topping out the highball.
+      hash_origem: 3371e00cc92bca3b
+      origem: ia
+  yFjGfTdHnQhMV1:
+    descricao:
+      texto: Variation of “Horizonte”. Stand start with both hands on an L-shaped
+        hold and climb slightly left using small crimps on the face.
+      hash_origem: 388db4542fd6881b
+      origem: ia
+  z6QWhw1UxwQ3eX:
+    descricao:
+      texto: Starts on the leftmost jug of the boulder and heads straight up via big
+        holds.
+      hash_origem: 009a2e3011733d73
+      origem: ia
+  zA8I9CcpUUdw4Q:
+    descricao:
+      texto: 'Tip: For a safer landing, place a few crash pads as a wedge underneath
+        the main pad layer, right between the two rocks that funnel the base. This
+        is directly in the landing zone for these boulders.'
+      hash_origem: d8b03777576101f6
+      origem: ia

@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  3K5RAqqILNw0k2:
+    conteudo:
+      texto: |-
+        # PRESENTAZIONE
+
+        ![Juliano Magalhães sulla Via Pau Mandado. Foto: Jobson Pereira](imagens/lista_de_setores_p0.webp)
+
+        La Gruta de Passa Vinte ha iniziato a diventare una meta per gli appassionati di arrampicata sportiva nel novembre 2008, quando un gruppo di amici ha aperto i primi itinerari sul posto. Da allora, l'apertura di nuove vie non si è mai fermata, grazie alla qualità della roccia, allo strapiombo delle vie riparate dalla pioggia e all'accesso relativamente agevole, con un avvicinamento di 20-30 minuti.
+
+        Attualmente il settore conta circa 150 vie, con difficoltà dal IV all'11c, oltre a numerosi progetti di alto livello. Tra queste linee si trova una grande varietà di stili di arrampicata che rende la falesia completa, con vie verticali, strapiombanti, appoggiate e su tetto. La roccia predominante è lo gneiss, che offre una ricca varietà di prese.
+
+        In inverno il sole lascia la parete un po' più tardi, rimanendo sulla parte centrale appoggiata fino alle 11:00 circa e sul settore verticale dell'arrivo fino alle 13:00. In estate, invece, il sole lascia la parte centrale appoggiata intorno alle 9:00 e il verticale dell'arrivo intorno alle 11:00. Pianificate quindi gli orari e i settori della vostra scalata se volete evitare il sole.
+      hash_origem: 87693017366a7823
+      origem: ia
+    titulo:
+      texto: Presentazione
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  TkMCJs4HxzXsq5:
+    conteudo:
+      texto: |-
+        # COME ARRIVARE
+
+        Coordinate geografiche e link di Google Maps dell'imbocco della strada sterrata che dà accesso al settore di arrampicata, a circa 2,5 km dal centro della città di Passa Vinte - MG.
+
+        Coordinate: -22.192972, -44.236583
+
+        [https://goo.gl/maps/GV6WQ7tfJhWc2RxP7](https://goo.gl/maps/GV6WQ7tfJhWc2RxP7)
+
+        Una volta raggiunto il punto del link qui sopra, proseguite per circa 1 km sulla strada sterrata fino al cartello che indica l'accesso al sentiero della Gruta de Passa Vinte.
+      hash_origem: 8f9038b34a635188
+      origem: ia
+    titulo:
+      texto: Come Arrivare
+      hash_origem: 77773621025edb69
+      origem: ia
+  UKXEzopieL0Muf:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # CONTATTI
+
+        ![Gruta de Passa Vinte. Foto: Jobson Pereira](imagens/contatos_p0.webp)
+
+        - Jobson Pereira - Instagram: [@jobson_pereira1967](https://www.instagram.com/jobson_pereira1967)
+        - Juliano Magalhães - Instagram: [@jzmagalhaes](https://www.instagram.com/jzmagalhaes)
+        - Instagram: [@escalada_itatiaia](https://www.instagram.com/escalada_itatiaia)
+        - Instagram: [@gruta_de_p20_climbing](https://www.instagram.com/gruta_de_p20_climbing)
+      hash_origem: a9f7ea8a6b952502
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guida di Arrampicata della Gruta de Passa Vinte - MG
+
+        ![Felipe Camargo sulla Via Cavalo de Tróia. Foto: Fábio Moreira](imagens/capa_p0.webp)
+
+        Jobson Pereira & Juliano Magalhães
+        Marzo 2023
+      hash_origem: ee4bc080475aa1aa
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # AVVERTENZA
+
+        - La vostra sicurezza è vostra responsabilità: rispettate i vostri limiti e siate prudenti.
+        - Le informazioni contenute in questo topo servono esclusivamente a indicare le vie di arrampicata e non garantiscono l'integrità fisica delle protezioni fisse delle vie segnalate.
+        - Gli autori non si assumono alcuna responsabilità per l'uso o l'errata interpretazione delle informazioni contenute in questa pubblicazione.
+        - Si consiglia l'uso del casco per tutta la permanenza nel settore Acampamento.
+        - Attenzione ai serpenti! Sul sentiero si raccomanda l'uso di ghette o stivali di gomma.
+        - Proteggete e rispettate la natura. Non asportate nulla, riportate indietro tutti i vostri rifiuti e non accendete fuochi.
+        - Rispettate il silenzio. Evitate di portare casse acustiche o apparecchi sonori nelle aree di arrampicata.
+        - L'accesso ai settori di arrampicata attraversa una proprietà privata. Pertanto, fate attenzione agli animali al pascolo, chiudete tutti i cancelli che aprite e parcheggiate con cura per non bloccare il passaggio.
+      hash_origem: 495ead13e992b074
+      origem: ia
+    resumo:
+      texto: Guida di Arrampicata della Gruta de Passa Vinte - MG
+      hash_origem: 0e2e83a3f236930f
+      origem: ia
+  nEICJEnWjyxFOj:
+    conteudo:
+      texto: La Gruta de Passa Vinte ha iniziato a diventare una meta per gli appassionati
+        di arrampicata sportiva nel novembre 2008. Attualmente il settore conta circa
+        150 vie, con difficoltà dal IV all'11c.
+      hash_origem: bf1b9ae5692f47ab
+      origem: ia
+    titulo:
+      texto: Sul Luogo
+      hash_origem: 61113423d8826255
+      origem: ia

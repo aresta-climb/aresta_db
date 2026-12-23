@@ -1,0 +1,252 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  1baocvuoCNt7bQ:
+    descricao:
+      texto: مسار مجهّز بمثبتات (بولتات). يُفضّل البدء بعد تعليق الحبل مسبقاً في أول
+        مثبت (كويك درو).
+      hash_origem: 232fce4491adf26f
+      origem: ia
+  2D521Xlwq8lN5s:
+    descricao:
+      texto: قطاع مشمس طوال اليوم تقريباً. الوقت المثالي للتسلق هنا هو الصباح الباكر
+        أو بعد الساعة 15:00.
+      hash_origem: c93a8d79440e0dfe
+      origem: ia
+  2rlpBgU5hNcUwv:
+    descricao:
+      texto: مسار متكامل وطويل يجمع بين التحمّل والتقنية.
+      hash_origem: ca5f5f5b9399ddca
+      origem: ia
+  4PFqO3P6FE6Em9:
+    descricao:
+      texto: المسار الكلاسيكي للقطاع.
+      hash_origem: 530ca2be0d52bc2a
+      origem: ia
+  4Q43gZOQLpXNWl:
+    descricao:
+      texto: مسار طويل وتقني يضم شقاً صخرياً في منتصف الجدار. خيار ممتاز لمن يرغب
+        في تسلق الدرجة 8º (وفق التصنيف البرازيلي).
+      hash_origem: 9ffa666c2154e691
+      origem: ia
+  8ZUM9SsP3fzMEc:
+    descricao:
+      texto: أول مسار مجهّز بمثبتات (بولتات) أعلى مسار Filha do Sol.
+      hash_origem: d0d709b6312bcc71
+      origem: ia
+  8uQG2vjFzTLthZ:
+    descricao:
+      texto: مسار على الحافة الصخرية (الأريت).
+      hash_origem: b19aac45c13d3d80
+      origem: ia
+  9e4ASTVQCsj4ta:
+    descricao:
+      texto: ينتهي أعلى قليلاً من مسار Dom Quixote.
+      hash_origem: 70771f5a55eb5f9c
+      origem: ia
+  9qMhOYyJ0FJwV1:
+    descricao:
+      texto: مسار يقع أعلى المسطّح الصخري.
+      hash_origem: 740e2203924e7bed
+      origem: ia
+  B9Q8AHcjq7GRpP:
+    descricao:
+      texto: آخر مسار على الجدار.
+      hash_origem: 282576c789737210
+      origem: ia
+  CcTCoFRXGogA0B:
+    descricao:
+      texto: مسار على الحافة الصخرية اليسرى (الأريت) للمسطّح.
+      hash_origem: f3fafbd2eefed6c8
+      origem: ia
+  Ci8Cw1vDC8e6ay:
+    conteudo:
+      texto: |-
+        # دليل مسارات Salão Encantado – Januária (MG)
+
+        ![AENMG](imagens/infos_p0_i1.webp)
+
+        ![EQUILÍBRIO NATURAL](imagens/infos_p0_i0.webp)
+
+        ## مهم جداً!!
+        تُعدّ منطقة Salão Encantado بؤرةً لانتشار **ذبابة الرمل (mosquito-palha)**.
+        **من الضروري للغاية استخدام طارد الحشرات لتجنّب لدغات هذه الحشرة.**
+        يُنصح بارتداء ملابس طويلة (قميص بأكمام طويلة وسروال طويل).
+
+        كما تشهد المنطقة درجات حرارة مرتفعة نسبياً في ساعات قريبة من منتصف النهار، لذا يُنصح بحمل كمية وفيرة من الماء لتجنّب الجفاف.
+
+        ## كيفية الوصول
+        **بالسيارة:** انطلق من Montes Claros نحو Distrito Industrial (شارع Av. João 23) حتى مصنع الإسمنت. تجاوز المصنع وواصل السير على الطريق السريع BR-135 باتجاه Januária. ستمرّ أولاً بمدينة Mirabela، ثم واصل على BR-135 مروراً بـ Japonvar ثم Lontra فمدينة Januária. تبلغ المسافة من Lontra إلى الجسر العابر لنهر Rio São Francisco أربعين كيلومتراً بالضبط. بعد عبور الجسر بنحو 10 كم ستصل إلى نقطة شرطة الطرق السريعة (Polícia Rodoviária)، وبعدها مباشرة يقع مفرق Januária؛ انعطف يساراً عند المفرق. ستصل إلى مفرق ثانٍ (باتجاه Chapada Gaúcha)، فواصل السير للأمام حتى المفرق الثالث القريب من المطار. انعطف يساراً عند المفرق الثالث باتجاه Barreiro عبر طريق ترابي، وواصل السير نحو 5 كم بعد المفرق ثم انعطف يساراً عند تجمّع صخري بارز.
+
+        **بالحافلة:** عند الوصول إلى محطة حافلات Januária (التي تبعد نحو 10 كم عن Salão Encantado)، توجّه نحو مجتمع Barreiro بالقرب من المطار. وللقادمين من Montes Claros، ابحث في محطة الحافلات عن شركة Transnorte (حتى تاريخ 1 أكتوبر 2012 كان موعد انطلاق الحافلة الساعة 05:00 صباحاً).
+
+        **بالطائرة:** الهبوط في مطار Montes Claros، ثم المتابعة بالسيارة أو بالحافلة إلى Januária.
+      hash_origem: a700861a19257c94
+      origem: ia
+    titulo:
+      texto: معلومات أساسية
+      hash_origem: 07156da5279b23ce
+      origem: ia
+  GUndzg4TCADnuo:
+    descricao:
+      texto: قطاع يقع على كتلة صخرية أخرى. للوصول إليه، يلزم المشي لمسافة قصيرة مروراً
+        بأمام قطاع Setor do Sertão. يقع القطاع على يمين كتلة Claraboia.
+      hash_origem: 4295c6ce4bf5a187
+      origem: ia
+  GxZB5D7CMtgEYK:
+    descricao:
+      texto: ينتهي في منتصف الجدار.
+      hash_origem: 15761492e5624ad4
+      origem: ia
+  H5cRoIIOYcRZX5:
+    descricao:
+      texto: أول مسار على الجدار.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  IkBa90eWAtgVTL:
+    descricao:
+      texto: مسار يقع خلف كتلة صخرية.
+      hash_origem: 9fab7c27b7563b99
+      origem: ia
+  K6RbtXvIhTm7g2:
+    descricao:
+      texto: يقع القطاع أعلى Claraboia. للوصول إلى Abrigo يلزم السير مروراً بأمام
+        قطاع Setor do Sertão، ثم تسلق كتلة صخرية صغيرة للوصول إلى القطاع.
+      hash_origem: 22d14e77da5aba3b
+      origem: ia
+  N3vKmzkDVkj7Cm:
+    descricao:
+      texto: آخر مسار على الجدار. إذا رغبت في تسلقه من القاعدة بالكامل، عليك النزول
+        إلى المسطّح السفلي.
+      hash_origem: 1994c70fe431e26e
+      origem: ia
+  NfGkmvOCREPU7q:
+    descricao:
+      texto: يقع المثبت الأول على ارتفاع 5 أمتار عن الأرض، عبر مقطع لوح صخري مائل
+        للخلف بدرجة 3º للوصول إلى المثبت.
+      hash_origem: 39f5dddc0e870905
+      origem: ia
+  NyZIelp4GoLNLn:
+    descricao:
+      texto: أول مسار على الجدار.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  OjVHTJCfW3qGQz:
+    descricao:
+      texto: مسار على يمين Estrela no Coco.
+      hash_origem: 45ada105ba0f43ee
+      origem: ia
+  QMjvo9hzwJjnZD:
+    descricao:
+      texto: للوصول إلى القطاع يلزم اجتياز مقطع تسلق صخري بسيط بدون حبل (سكرامبلينغ).
+        احذر من الصخور المفككة.
+      hash_origem: c601d67c54dc9b6d
+      origem: ia
+  SB6PaS5IMGBuEl:
+    descricao:
+      texto: تنبيه! للوصول إلى القطاع يلزم اجتياز مقطع تسلق صخري بسيط (سكرامبلينغ)
+        بحذر شديد. انتبه للصخور المفككة والمسارات المرتفعة. أحد خيارات النزول هو الإنزال
+        بالحبل (رابيل) من نقطة التثبيت العلوية لمسار Cordadinha.
+      hash_origem: 945eac1f73422409
+      origem: ia
+  SUgbvE5pCS9fas:
+    descricao:
+      texto: المسار الواقع بعد الشجرة.
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  T3Sd4CAV52DAEj:
+    descricao:
+      texto: مسار يعبر السقف الصخري على يمين Claraboia (الفتحة العلوية). يتطلب قدرة
+        تحمّل عالية.
+      hash_origem: 0d70461f8a6b3994
+      origem: ia
+  TovD77F1WtCvNR:
+    descricao:
+      texto: أول مسار على الجدار.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  VKLpDKsAhchoxa:
+    descricao:
+      texto: مسار على يمين الكتلة الصخرية.
+      hash_origem: 0af76f7d89031818
+      origem: ia
+  VsKtQBCFwozLDY:
+    descricao:
+      texto: آخر مسار على الجدار.
+      hash_origem: 647946c754329eb6
+      origem: ia
+  YPK60j95KcESrK:
+    descricao:
+      texto: مسار مجهّز بمثبتات (بولتات) على يمين Nuvens de Agosto.
+      hash_origem: 8211eeba22e4f44c
+      origem: ia
+  Zx4YlZgjSPkrrJ:
+    descricao:
+      texto: المسار الواقع قبل الحافة الصخرية (الأريت).
+      hash_origem: 2c7fb8152fb9c9b3
+      origem: ia
+  f2lUzQgAkA1JKH:
+    descricao:
+      texto: أول مسار على الجدار الخلفي.
+      hash_origem: 9127e0cc597d5e0a
+      origem: ia
+  icpHNOApr7w6Lz:
+    descricao:
+      texto: مسار تقني، يُنصح به لمن يرغب في تسلق الدرجة 6º (وفق التصنيف البرازيلي).
+      hash_origem: 4ad458818fc98e48
+      origem: ia
+  j1xEFSrZQm7IFN:
+    paginas.explorar.conteudo:
+      texto: '![Salão Encantado](imagens/capa_p0_i0.webp)'
+      hash_origem: 7a17101a3b26f388
+      origem: ia
+    resumo:
+      texto: دليل مسارات (توبو) لمنطقة Salão Encantado في Januária بولاية ميناس جيرايس
+        (MG).
+      hash_origem: bd4b34dad637847d
+      origem: ia
+  k0TkXMJMjRIN4g:
+    descricao:
+      texto: المسار الواقع قبل الشجرة.
+      hash_origem: 2ad9a5a489507517
+      origem: ia
+  p60Ye0QY35tMCe:
+    descricao:
+      texto: للوصول إلى القطاع يلزم اجتياز مقطع تسلق صخري بسيط بدون حبل (سكرامبلينغ).
+        توخَّ الحذر أثناء السير على المسارات المرتفعة والصخور المفككة.
+      hash_origem: f30ea79f36b2f435
+      origem: ia
+  pL7QUB34s2lLzR:
+    descricao:
+      texto: المسار قبل الأخير على الجدار.
+      hash_origem: 0f03f72aa721daf4
+      origem: ia
+  s2SimUiA02v1bL:
+    descricao:
+      texto: المسار الواقع بعد الشجرة.
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  uimq5lby4Qe07T:
+    descricao:
+      texto: المسار الأكثر كلاسيكية في Salão Encantado. مسار طويل على التوفا (النتوءات
+        الكلسية المتدلية) والمقابض الكبيرة، ويُنصح به للجميع.
+      hash_origem: 2356586da224ce47
+      origem: ia
+  vno7XojdXecv2U:
+    descricao:
+      texto: أول مسار في القطاع، ويبدأ من الحافة الصخرية (الأريت).
+      hash_origem: 588c36fc19ec0754
+      origem: ia
+  vsl0th0aJQrz7g:
+    descricao:
+      texto: مسار يعتمد على حركات التضاد في الشقوق الصخرية، ومجهّز بمثبتات (بولتات
+        وهانغرز).
+      hash_origem: 0bdc59f7d4cb0732
+      origem: ia
+  zbK8al5oPpzx5Z:
+    descricao:
+      texto: مسار على يمين Pelas Mãos do Senhor. توخَّ الحذر أثناء المشي عند قاعدة
+        المسار.
+      hash_origem: 1ffcc3a856a0f5ed
+      origem: ia

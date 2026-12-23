@@ -1,0 +1,2745 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  0SlrOjrcioJ1ua:
+    descricao:
+      texto: |-
+        Der Sektor Caburu gliedert sich in zwei Hauptblöcke, die sowohl mobile als auch Sportkletterrouten bieten.
+
+        Er ist der abgelegenste Sektor, da er hoch oben auf dem Gebirgszug und fernab der Straßen liegt – rechnen Sie mit etwa 40 Minuten Zustieg. Folgen Sie den Wegbeschreibungen zum Sektor Ave Maria bis zur Gabelung am Holztor (Tronqueira); dort teilen sich die Wege. Gehen Sie geradeaus auf dem sehr schwach sichtbaren, leicht abfallenden Pfad weiter, der bald eine Wasserrinne quert und dann diagonal den Gebirgszug hinaufsteigt (dieser Abschnitt ist bereits von der Gabelung aus sichtbar). Kurz vor dem Kamm, wo der Pfad wieder abwärts tendiert, nehmen Sie einen Abzweig nach rechts, überqueren den Grat und beginnen den Abstieg auf die gegenüberliegende Seite. Nach kurzem Abstieg erreichen Sie ein offenes Feld: links befindet sich Block 1 und rechts Block 2. Siehe auch die Karte am Anfang des Führers.
+
+        ![Zustiegskarte zu den Blöcken der Campina do Caburu](imagens/grupo_caburu_setor_campina_do_caburu_p0_i2.webp)
+
+        ## Block 1
+
+        An Block 1 des Sektors finden sich Routen in niedrigen Schwierigkeitsgraden, ideal für Einsteiger. Die meisten Routen besitzen nur einen einzelnen Bohrhaken oder eine Abseilmöglichkeit. Ein weiteres Merkmal von Block 1 ist die starke Sonneneinstrahlung während des größten Teils des Tages (außer sehr früh morgens); am besten klettert man hier an bewölkten Tagen.
+
+        ## Block 2
+
+        Dieser Block liegt links von Block 1 und weist nur wenige Kletterrouten auf. Wenn man vom Hauptpfad auf das offene Feld gelangt, geht man nach rechts zum Block.
+      hash_origem: d31523031e4842e0
+      origem: ia
+  0XH16FvyeUbcVN:
+    descricao:
+      texto: Leicht überhängende Route mit Schlüsselstelle am Einstieg und anschließenden
+        Kaminpassagen. Verschiedene Friends. Stand an einem Baum.
+      hash_origem: 56384dc8d4c08bfc
+      origem: ia
+    protecoes_moveis:
+      texto: Verschiedene Friends
+      hash_origem: ad0c5115e148c62f
+      origem: ia
+    tipo_ancoragem:
+      texto: Stand an einem Baum
+      hash_origem: 6e5e68c12a0c788a
+      origem: ia
+  0kjSBjdMG9SUSp:
+    descricao:
+      texto: Gerade Route, die am selben Standplatz wie die vorherige Route endet;
+        4 Bohrhaken plus Umlenker.
+      hash_origem: c7c64353897c2872
+      origem: ia
+  1B9siVIKYvU1gR:
+    descricao:
+      texto: Leichte Linie ganz rechts am Pontão Maior.
+      hash_origem: ed5fa6fd3bed98b9
+      origem: ia
+  1CWrv3dUdqlm4Q:
+    descricao:
+      texto: Tolle Route, deren Schlüsselstelle und Reiz gleich am Einstieg liegen.
+        Auf halber Höhe kreuzt sie die vorherige Route und zieht dann über gute Griffe
+        nach links bis zum Gipfel. Gute Absicherung mit kleinen und mittleren Friends
+        sowie Klemmkeilen.
+      hash_origem: 94a81357772b614d
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine und mittlere Friends sowie Klemmkeile
+      hash_origem: 5c00b4914adc0b05
+      origem: ia
+  1LIiTvbH9HOBLB:
+    descricao:
+      texto: Route noch ohne Durchstieg. Einstieg mit einer sehr konzentrierten, harten
+        Schlüsselstelle über einen mit Sika geklebten Griff, daher ihr Name. Der Abschnitt
+        nach dem Band bietet einen Boulderzug, der möglicherweise die eigentliche
+        Schlüsselstelle darstellt. Im Sommer vormittags im Schatten und nachmittags
+        in der Sonne.
+      hash_origem: 165e4414dd80b8b5
+      origem: ia
+  1NPCalyvD0tm5J:
+    descricao:
+      texto: |-
+        Teilt denselben Einstieg wie die vorherige Route, führt aber gerader durch den Riss und zieht dann diagonal nach rechts.
+
+        Varianten: https://drive.google.com/file/d/1aKpRe22mwsIh3CWrPEbrDoHn82DnDWmj/view?usp=sharing
+      hash_origem: 309337a3ec16bdf3
+      origem: ia
+  1NmD2i60P71wEd:
+    descricao:
+      texto: Beeindruckende Kante, die an kraftvollen Leisten und hohen Tritten beginnt
+        und zu versteckten Griffen führt. Zwischen dem zweiten und dritten Bohrhaken
+        liegt die Schlüsselstelle mit feinen, aber kraftvollen Zügen.
+      hash_origem: 43b7ea09edc8b445
+      origem: ia
+  1YZOdRGBHIn7Kq:
+    descricao:
+      texto: Route, die gutes Routenlesen erfordert, um die Schlüsselstelle zu meistern.
+      hash_origem: 10a32d39f7645a68
+      origem: ia
+  1h1ldSzDpYst89:
+    descricao:
+      texto: Wird voraussichtlich eine der schwersten Routen des Sektors sein; sie
+        hat noch weder einen Namen noch eine Begehung. Einstieg über den ersten Bohrhaken
+        von Ave Maria, dann gerade hinauf bis zum Doppelumlenker der vorherigen Routen.
+      hash_origem: 13fc3ae23708e91a
+      origem: ia
+  2YEgxW3oDkNBuR:
+    descricao:
+      texto: Gleicher Einstieg wie bei der vorherigen Route, zieht jedoch geradewegs
+        bis zum Dach hinauf, folgt dort dem horizontalen Riss nach rechts bis zum
+        großen Riss, der die Pontões trennt, und führt durch diesen hinauf zur Kante
+        des Pontão Médio, wo sie auf die nächste Route trifft.
+      hash_origem: 18276d2d2542608a
+      origem: ia
+  2agRKBnvCDJ69Q:
+    descricao:
+      texto: Eine der meistgekletterten Routen des Gebiets mit einer konzentrierten
+        Schlüsselstelle. 5+2 Bohrhaken.
+      hash_origem: 3da0629501b18662
+      origem: ia
+  2ft0DlbhE0mCCl:
+    descricao:
+      texto: |-
+        Sektor mit niedrigen, leicht überhängenden Routen in verschiedenen Schwierigkeitsgraden. Gut geeignet zum Trainieren von Technik und Seilmanövern (einfacher Zugang zum Umlenker von hinten), ein gutes Übungsgebiet. Schatten nur bis 11:00 Uhr.
+
+        Sektor mit niedrigen, leicht überhängenden Routen in verschiedenen Schwierigkeitsgraden. Gut geeignet zum Trainieren von Technik und Seilmanövern (einfacher Zugang zum Umlenker von hinten), ein gutes Übungsgebiet. Schatten nur bis 11:00 Uhr.
+      hash_origem: aa3be10fca5ce5c6
+      origem: ia
+  2j1mBGzo4CSUxq:
+    descricao:
+      texto: Lange Route mit sehr abwechslungsreicher Kletterei. Vertikaler Einstieg,
+        danach Quergang nach links, wo sie sich einen Bohrhaken mit ihren beiden Nachbarrouten
+        teilt, gefolgt von der Schlüsselstelle an einem heiklen Bauch; anschließend
+        geht es wieder nach rechts über eine Gleichgewichtsrampe bis in den abschließenden
+        Überhang mit hervorragenden Griffen.
+      hash_origem: ac0703c60c47c826
+      origem: ia
+  2qfl4BJKLsWxfn:
+    descricao:
+      texto: Ein Klassiker, der aufgrund seiner Schönheit häufiger wiederholt wird
+        als die Originalroute. Der Einstieg direkt am Ende des Zustiegspfads folgt
+        einem Risssystem bis zum kleinen Dach, wo die Linie die Originalroute kreuzt.
+        Kurz nach der Schlüsselstelle, die am Edelstahl-Bohrhaken der Originalroute
+        abgesichert werden kann, geht es rechts in die wunderschöne Verschneidung.
+        An deren Ende kreuzt man erneut die Originallinie und klettert gerade weiter
+        durch den schönen, leicht überhängenden Riss. Kann in einer Seillänge mit
+        langen Expressen und doppelten Klemmgeräten oder in zwei Seillängen mit 1
+        Satz Friends und 1 Satz Klemmkeilen geklettert werden.
+      hash_origem: f4dcde5066151804
+      origem: ia
+    protecoes_moveis:
+      texto: 1 Satz Friends und 1 Satz Klemmkeile (doppelte Größen, falls in einer
+        Seillänge geklettert)
+      hash_origem: 1a49122d19506d4d
+      origem: ia
+  30BizbauIszT3n:
+    conteudo:
+      texto: |-
+        # Ethik
+
+        ![FEMERJ - Bergsportverband des Bundesstaates Rio de Janeiro](imagens/etica_p0_i3.webp)
+
+        - Wie oben beschrieben, hat das Klettern in der Region seine Wurzeln im traditionellen Klettern (Clean Climbing). Dieser Stil sollte daher bestmöglich bewahrt werden, indem wann immer möglich mobile Sicherungsmittel bevorzugt werden.
+        - Konsultiere vor dem Erschließen einer neuen Route neben diesem Kletterführer unbedingt einen lokalen Kletterer, da es Einschränkungen, laufende Projekte oder auch alte, noch nicht katalogisierte Routen geben kann.
+        - Unter keinen Umständen dürfen Griffe geschlagen oder künstlich hinzugefügt werden, um das Klettern zu erleichtern.
+        - Vermeide übermäßigen Einsatz von Chalk (Magnesia) und putze die Griffe, falls du Markierungen hinterlassen hast. Ein Reiz des Kletterns liegt darin, die Züge selbst zu entschlüsseln – nimm anderen dieses Privileg nicht.
+        - Die Klettergebiete befinden sich auf Privatgrundstücken; respektiere die Eigentümer daher uneingeschränkt und tu nichts, was du zu Hause auch nicht tun würdest. Hinterlasse Tore und Schranken so, wie du sie vorgefunden hast, blockiere keine Zufahrten mit deinem Fahrzeug, zelte nicht ohne Erlaubnis, mache kein Feuer und hinterlasse keine Spuren. Halte dich in den Três Pontões strikt an die Nutzungsregeln des CEMONTA – immer mit Genehmigung und Helm.
+        - Schütze die Natur und nimm deinen gesamten Müll wieder mit.
+        - Verrichte deine Notdurft nicht in der Nähe von Zustiegen oder Klettersektoren. Falls nötig, entferne dich so weit wie möglich und vergrabe die Hinterlassenschaften.
+        - Solltest du Expressschlingen oder anderes Material in einer Route vorfinden, entferne es nicht! Es gehört mit Sicherheit einem Kletterer, der die Route projektiert und es später wieder einsammelt.
+        - Auswärtige Kletterer sollten nach Möglichkeit vor dem Klettern Kontakt zu jemandem vor Ort aufnehmen.
+      hash_origem: 4f4030013f59bb4f
+      origem: ia
+    titulo:
+      texto: Ethik
+      hash_origem: 676ffae85b5ddc47
+      origem: ia
+  31HXzoxZScLDKf:
+    descricao:
+      texto: Beginnt mit einem leicht überhängenden Zug an guten Griffen und zieht
+        nach links über einen Bauch mit einem dünnen Riss, gut abgesichert durch kleine
+        Friends (Schlüsselstelle der Route). Weiter über Griffe mit einem Zwischenbohrhaken
+        vor dem Zug auf den Blockgipfel. Bohrhaken am Top zum Sichern und Abseilen.
+      hash_origem: 2fa24671ba37bd9b
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine Friends
+      hash_origem: 3ea74129eebd48bb
+      origem: ia
+  3A6MZlVQTplO8F:
+    descricao:
+      texto: Route ganz hinten in der Grotte, mit kräftigem Einstieg und komplexen
+        Zügen bis zum Ausstieg.
+      hash_origem: 703c6521df287256
+      origem: ia
+  3CbXllwRX8a62m:
+    descricao:
+      texto: Imposante Route mit technischem Einstieg. Nach der senkrechten gelben
+        Wand folgt der gemeinsam mit der vorherigen Route genutzte Standplatz.
+      hash_origem: 6d142d0c9f7e60e8
+      origem: ia
+  3Si8wQcICXkLsG:
+    descricao:
+      texto: Eine sehr klassische Kaminkletterei, vollständig absicherbar in einem
+        Riss, der stellenweise schmaler und anderswo breiter wird. Sie endet am Ende
+        des Stahlseils.
+      hash_origem: ba81123ebb592543
+      origem: ia
+  3jiGJ5sObqpVsh:
+    descricao:
+      texto: Variante der vorherigen Route (Solimões), die eine direktere Linie bildet.
+        6 Bohrhaken plus zwei Ringe am Umlenker.
+      hash_origem: 7c93429f18ebf11d
+      origem: ia
+    tipo_ancoragem:
+      texto: Zwei Ringe
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  3pf3CyqobgCAXB:
+    descricao:
+      texto: Ein breiter Riss diagonal nach links bis zu einem großen Band, wo es
+        links der Kante weitergeht.
+      hash_origem: b8e5daa30ff7dc13
+      origem: ia
+  3qYz3ixEr0LbQe:
+    descricao:
+      texto: Sehr abwechslungsreiche Route mit explosivem Start, gefolgt von heiklen
+        Zügen. 3 Bohrhaken plus Doppelstandplatz.
+      hash_origem: 9acdc0500b4a34e7
+      origem: ia
+  429svd4mQSpFQf:
+    descricao:
+      texto: Kurze Route mit einem Boulder-Einstieg am Eingang der „Höhle“. Nach dem
+        Band folgt eine weitere Schlüsselstelle am schönen orangefarbenen Fels.
+      hash_origem: c22b8c188ac57b73
+      origem: ia
+  4At4ETcm2r2RnW:
+    descricao:
+      texto: Kurze, leicht überhängende Route mit schönen Zügen in Gegendrucktechnik.
+        Bohrhaken am Ausstieg zum Sichern und Abseilen.
+      hash_origem: f2cff6acc67d8183
+      origem: ia
+  4KSvELdgaRmHdG:
+    descricao:
+      texto: 6 + 2 Bohrhaken.
+      hash_origem: 7e16f9dff35fd88d
+      origem: ia
+  4gYD3G9I4kE4CX:
+    descricao:
+      texto: Leichteste Sportkletterroute am Cemonta, ideal für Einsteiger sowohl
+        im Toprope als auch zum Erlernen des Vorstiegs. Variante der nachfolgenden
+        Route; sie trennen sich am Band, wobei diese hier über eine hintere Kante
+        zieht und am selben Umlenker endet.
+      hash_origem: 1b74f47c945282e6
+      origem: ia
+  4h1CafnoahccsZ:
+    descricao:
+      texto: |-
+        Direkt neben dem vorherigen Sektor, wenige Meter rechts bergab. Bietet nur zwei sehr schöne Routen mit einer grandiosen Aussicht vom Ausstieg. Ganztägig Schatten am Wandfuß, nachmittags Sonne in den Routen.
+
+        ## Routen
+
+        ### 6 – Thundercats (5º – 17m – gebohrt)
+        **Erstbegeher:** Pedro Naves, Mariana Fiche und Paulo Martins
+
+        Sehr gute Route für Anfänger. Sie ist nicht nur leicht, sondern bietet auch ein tolles Panorama und fantastische Fotomotive des Kletterers, wenn man vom Pfad hinauf zum Setor de Cima fotografiert. Gut geeignet für Toprope und erste Vorstiege. 5 + 2 Bohrhaken.
+
+        ### 7 – Cracuda (VI – 17m – mobil)
+        **Erstbegeher:** Pedro Naves, Mariana Fiche und Frederico Araújo
+
+        Interessante Trad-Route mit guten Platzierungen. Ein Satz Friends und Klemmkeile (falls keine Micro-Friends vorhanden sind).
+
+        Direkt neben dem vorherigen Sektor, wenige Meter rechts bergab. Bietet nur zwei sehr schöne Routen mit einer grandiosen Aussicht vom Ausstieg. Ganztägig Schatten am Wandfuß, nachmittags Sonne in den Routen.
+      hash_origem: 81509f591ada62e8
+      origem: ia
+  4q1PVnaeGBr1sa:
+    descricao:
+      texto: Diese Route befindet sich hinter dem Stahlseil. Ein heikler Einstieg
+        über drei Bohrhaken führt in einen wunderschönen Riss, der mit zunehmender
+        Höhe breiter wird und an einem mobilen Standplatz endet.
+      hash_origem: 06b18ea382a09e0f
+      origem: ia
+  5IgNGk513d2HJe:
+    descricao:
+      texto: |-
+        Der älteste Sektor, dessen erste Routen Ende der 70er-Jahre von Militärs und Anfang der 80er-Jahre von Kletterern aus Rio de Janeiro wie André Ilha und Tonico Magalhães erstbegangen wurden.
+
+        Die Três Pontões vereinen die meisten Klassiker der Region – sei es wegen ihrer Imposanz, Schönheit, Felsqualität oder ihrer historischen Bedeutung auf nationaler wie internationaler Ebene.
+
+        Die Routen werden überwiegend mit mobilen Sicherungsmitteln geklettert, da diese Felsformation eine Vielzahl perfekter Risse bietet. Ein Großteil der Routen besitzt am Ausstieg einen fixen Umlenker bzw. Standplatz für den Abstieg/das Abseilen; bei den übrigen Routen kann man über benachbarte Routen, zu Fuß oder über Stahlseile absteigen (siehe Abbildung Sektor Rota Interna).
+
+        Der Fels ist ein Quarzit von beeindruckender Qualität mit guten Rissen und soliden Griffen.
+
+        **Achtung:** Dieser Sektor ist ein Übungsplatz der Brasilianischen Armee und unterliegt daher besonderen Vorschriften. Für das Klettern dort muss zwingend einige Tage im Voraus ein Genehmigungsantrag gestellt werden – gemäß den Anweisungen und Regeln in Anhang 1 sowie den auszufüllenden Formularen in Anhang 2 und 3 am Ende dieses Führers oder unter dem Link: https://drive.google.com/drive/folders/1ErE5HCYTzF5a017DwEURxrmlK9QOe2cS?usp=sharing
+
+        ## Zustieg
+
+        Um zum Sektor zu gelangen, fährt man 2 km auf der Schotterstraße und geht durch das Eisentor mit dem Schild der Armee, oder man folgt der Straße weitere 150 m und nimmt den Pfad links.
+
+        Innerhalb des Cemonta gibt es unterhalb der Três Pontões unzählige kleinere Blöcke mit einer Vielzahl kürzerer Routen, die von der Armee zu Ausbildungszwecken eingerichtet wurden. Sie werden in diesem Führer nicht behandelt, sind aber meist mit Schildern oder Markierungen am Fels gekennzeichnet und können interessant sein, um unkompliziert ein Toprope einzuhängen und verschiedene Techniken zu trainieren.
+
+        ## Felsmalereien
+
+        ![Felsmalereien](imagens/grupo_tres_pontoes_p0_i4.webp)
+
+        Das Gebiet beherbergt zudem eine archäologische Stätte mit sehr interessanten Felsmalereien nahe dem Einstieg einiger Routen am Pontão Maior. Diese Malereien werden auf ein Alter von 6.000 bis 10.000 Jahren datiert und stammen von nomadischen Stämmen, die diese Serra bewohnten und in den Felshöhlen lebten.
+      hash_origem: e4821f26e0db50f8
+      origem: ia
+  5N9CGfdnyvJOZg:
+    descricao:
+      texto: Überhängender Einstieg am Beginn des großen Dachs, führt jedoch geradeaus
+        weiter statt in der Diagonale der folgenden Route.
+      hash_origem: d1b7e3135c3dbd85
+      origem: ia
+  5Ncp7kfdgzL87M:
+    descricao:
+      texto: Eine weitere Route, die am Stand der Guerra e Paz mündet. Eine klassische
+        Sportkletterroute wegen ihrer Stilvielfalt und Schönheit. Der Einstieg erfolgt
+        im Überhang, und auf halber Höhe zieht sie auf die schöne Kante, wo der Stil
+        in geneigte Gleichgewichtskletterei wechselt.
+      hash_origem: 364cc010647d155f
+      origem: ia
+  5TwqFVNnblyrkV:
+    conteudo:
+      texto: |-
+        # Vorwort
+
+        ## Der Führer
+
+        Dieser Kletterführer entstand durch die gemeinschaftliche Arbeit mehrerer Kletterer mit dem Ziel, Kletternden in der Serra do Lenheiro als Orientierungshilfe zu dienen sowie Informationen zu ordnen und dauerhaft festzuhalten, die bislang in alten Dateien und den Köpfen der Kletterer verstreut waren und mit der Zeit verloren zu gehen drohten.
+
+        Begonnen hat diese Arbeit mit einer umfassenden Routen-Katalogisierung durch den damaligen Hauptmann des 11BIMth, Douglas Oliveira, die als Grundlage für alles Weitere diente. Auf dieser Erhebung aufbauend schloss sich Douglas 2015 mit dem Kletterausbilder Jonatas Lima zusammen, der neben seinem Wissen auch Wiederholungen zahlreicher Routen, Fotos und weitere Materialien beisteuerte, die vom derzeitigen Präsidenten der FEMERJ, Pedro Bugim, digitalisiert wurden; auch er ergänzte eigenes Material. Nach einer mehrjährigen Pause wurde die Arbeit 2020 von den aus São João del-Rei stammenden Kletterern Pedro Naves und Michel Rodrigues fortgesetzt, die fehlende Informationen zusammentrugen, um das Werk schließlich abzuschließen – mit großer Unterstützung von Luiz Cláudio und Leonardo Rodrigues, die ihr Wissen teilten.
+
+        Da sich dieser Führer stärker an das Freizeitklettern richtet, wurden viele der militärischen Ausbildungsrouten nicht aufgenommen.
+
+        Da es hier fast 40 Jahre alte Routen gibt, die von Kletterern aus verschiedensten Regionen erstbegangen wurden, war die Katalogisierung keine leichte Aufgabe, sodass Fehler enthalten sein können. Jeder Hinweis ist jederzeit willkommen, damit im Laufe der Zeit Korrekturen vorgenommen werden können. Bitte wendet euch dazu an Pedro Naves unter (32) 9 9945-7715 oder Michel unter (32) 9 9932-5359.
+
+        Klettern ist ein Risikosport, und dieser Führer befähigt den Leser nicht zu einer sicheren Ausübung des Sports. Sucht euch hierfür qualifizierte Ausbilder oder Bergführer. Zudem handelt es sich um einen sehr intensiven Sport, der eine gute Vorbereitung und Achtsamkeit für den eigenen Körper erfordert.
+
+        Klettert daher verantwortungsbewusst, haltet euch an die lokale Ethik und unternehmt nichts ohne Rücksprache mit den Kletterern vor Ort. Viel Spaß beim Klettern!
+
+        ![Abrigo Lagos und Jonatas Lima](imagens/apresentacao_p0_i2.webp)
+
+        ![Espaço Amari - Physiotherapie und Pilates](imagens/apresentacao_p0_i3.webp)
+      hash_origem: 5223968494a2e1d5
+      origem: ia
+    titulo:
+      texto: Vorwort
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  6oI61891aONN3g:
+    descricao:
+      texto: |-
+        # Pedra Negra
+
+        Dieser Sektor liegt gegenüber dem CEMONTA im Talgrund, jedoch zeigt seine Wand zur abgewandten Seite und ist daher von keinem Punkt aus sichtbar, bis man dort ankommt. Sein Gestein unterscheidet sich von allen anderen Felsen der Serra do Lenheiro: Es handelt sich um Gneis, der allerdings deutlich weniger rau ist als anderswo.
+
+        ## Acesso
+
+        Der Zugang erfolgt über die Straße, die neben dem Sendemast gegenüber dem CEMONTA vorbeiführt (derselbe Zugang wie zu Ave Maria). Kurz hinter dem Sendemast steht ein Gatter, vor dem früher geparkt wurde – das hat sich geändert: Jetzt fährt man durch dieses Gatter hindurch und folgt dem Hauptweg bis zum Ende der Straße, wo ein Parkplatz liegt. Schilder weisen den Weg; über einen leichten Pfad sind es rund 10 Minuten bis zum Sektor.
+
+        ## Características
+
+        Der Sektor ist sehr angenehm, mit gutem, von Bäumen beschattetem Wandfuß. Die beste Kletterzeit ist am Vormittag, wenn alle Routen im Schatten liegen; nachmittags steht die Sonne direkt auf der Wand. Einige Routen bleiben jedoch im Schatten der Bäume, sodass man den ganzen Tag klettern kann.
+
+        Die Schwierigkeitsgrade sind breit gefächert und bieten Routen verschiedenster Stile für jeden Klettertyp. Die Routen sind generell gut abgesichert, aber fast alle haben einen hohen ersten Bohrhaken – es ist daher zwingend erforderlich, die erste Expresse vorab einzuhängen!
+
+        Vor Ort ist ein Clipstick vorhanden – bitte benutzen, da es ohne ihn bereits zu Unfällen gekommen ist!!
+      hash_origem: 8f36b4c3d16b875f
+      origem: ia
+  70vNa1coN6FKBZ:
+    descricao:
+      texto: Eine Klassikerin dank ihrer Schönheit und moderaten Schwierigkeit; ihr
+        Höhepunkt liegt auf halber Höhe an orangefarbenen Dächern mit riesigen Henkeln,
+        wo die Laute der Fledermäuse den Namen der Route erklären. 1 Satz Camalots
+        bis
+      hash_origem: 795a3ef4a3dd759a
+      origem: ia
+    protecoes_moveis:
+      texto: 1 Satz Camalots bis
+      hash_origem: b6aaca55c918d889
+      origem: ia
+  748nNBqx4bedcn:
+    descricao:
+      texto: Interessante Trad-Route mit guten Platzierungen. Ein Satz Friends und
+        Klemmkeile (falls keine Micro-Friends vorhanden sind).
+      hash_origem: 9af2b06164992ac1
+      origem: ia
+    protecoes_moveis:
+      texto: Ein Satz Friends und Klemmkeile (falls keine Micro-Friends vorhanden
+        sind)
+      hash_origem: 8e5cec4bd294743f
+      origem: ia
+  76tbx90jDi2jbz:
+    descricao:
+      texto: 'Route, die diesen Felsturm in der Mitte durchschneidet und durch die
+        Schönheit ihrer Kletterei wie auch des Gesteins beeindruckt. Einstieg an Bohrhaken.
+        Empfohlen werden ein Satz Friends bis BD #4 und ein Satz Klemmkeile. Abseilen
+        mit einem 70-m-Seil möglich.'
+      hash_origem: 5d9566b6899c8165
+      origem: ia
+    protecoes_moveis:
+      texto: '1 Satz Friends bis BD #4 und 1 Satz Klemmkeile'
+      hash_origem: 61dd08835f6f6613
+      origem: ia
+  7AHKXPPDpraost:
+    descricao:
+      texto: Boulderartige und sehr technische Route, die verschiedene Techniken wie
+        Leisten, dynamische Züge und Überhang fordert.
+      hash_origem: 684ccc70655e997d
+      origem: ia
+  7BD9U7y8CbZMHq:
+    descricao:
+      texto: 'Schöner Riss, der durch die Abspaltung zweier Felsen entstanden ist
+        und eine breite Spalte bildet, die mit großen Geräten abgesichert wird (ein
+        Camalot #5 passt schon, ein #6 sichert jedoch besser) – daher der Name der
+        Route. Im oberen Teil verengt sich der Riss.'
+      hash_origem: 8c07ba26767745ea
+      origem: ia
+  7So6yyPCmZbnWC:
+    descricao:
+      texto: Ohne FA (ohne Erstbegehung).
+      hash_origem: 59e916115d492f28
+      origem: ia
+  85mUFGyzUMl0Fe:
+    descricao:
+      texto: Eine Variante, die ohne einen einzigen zusätzlichen Bohrhaken durch die
+        Verbindung von 4 Routen entstanden ist. Sie beginnt über Purgatório samt deren
+        Schlüsselstelle, wechselt in Cheia de Graça, streift kurz Ave Maria und endet
+        am Umlenker von Ajoelhou Tem Que Rezar. Unter den Routen im 8. brasilianischen
+        Grad ist sie die meistgekletterte des Sektors.
+      hash_origem: 35924cf80aefe388
+      origem: ia
+  8ITuEE6qMLiCCA:
+    descricao:
+      texto: Kurze, aber durchgehend harte Route. Ihre Mikroleisten und Einfingerlöcher
+        in Kombination mit einer schwer lesbaren Bewegung machen sie zu einer tollen
+        Herausforderung fürs Onsight-Klettern. Am Ende wechselt sie nach links auf
+        die andere Felsseite. Es empfiehlt sich, die Expressen bereits vorab einzuhängen,
+        da die Klippgriffe sehr schlecht sind.
+      hash_origem: b9b11e23c1f3d30a
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  95HAf8R75cyj9n:
+    descricao:
+      texto: Kurze Route in einem dunklen Felsstreifen, die sich den Standplatz mit
+        der Route Cortina de Fumaça teilt.
+      hash_origem: 151cb7270b22167b
+      origem: ia
+  96RuVgqG9iSfiD:
+    descricao:
+      texto: Kurze Route mit niedrigem Schwierigkeitsgrad, empfehlenswert für alle,
+        die mit dem Trad-Klettern beginnen.
+      hash_origem: aa526fd40cce945e
+      origem: ia
+  9Hdc375xKOPmwv:
+    descricao:
+      texto: 'Eine schöne und fordernde Route, deren erste Hälfte stärker ausgesetzt
+        ist: Nach einem schmalen Riss erreicht man eine große, wunderschöne und entspanntere
+        Verschneidung. Nach leicht überhängenden Zügen, die durch zwei Bohrhaken abgesichert
+        sind, folgt der Schlussteil samt Schlüsselstelle in einem schmalen Riss und
+        anschließend dynamische Züge an Auflegern. Friends von .3 bis 1 mit doppelten
+        Größen und 1 Satz Klemmkeile.'
+      hash_origem: f3062fc4ab9a4d34
+      origem: ia
+    protecoes_moveis:
+      texto: Friends von .3 bis 1 mit doppelten Größen und 1 Satz Klemmkeile
+      hash_origem: af43795e9b8a9a93
+      origem: ia
+  9UMgh2AUmrgNdi:
+    descricao:
+      texto: Schwerste Route des Sektors, bisher nur ein einziger Durchstieg; bei
+        einem Durchstieg bitte die Locals informieren.
+      hash_origem: fdfb5cea989568d5
+      origem: ia
+  9asyWU2OVlk2CB:
+    descricao:
+      texto: Obwohl kurz, ist sie sehr explosiv und boulderlastig; nach dem Ausstieg
+        aus dem Überhang klettert man noch über eine Art Rampe bis zu einem einzelnen
+        Bohrhaken zum Abseilen.
+      hash_origem: fb4d6b3d43199a60
+      origem: ia
+    tipo_ancoragem:
+      texto: Bohrhaken
+      hash_origem: ed40c9368380e74f
+      origem: ia
+  9qcMpopuKfKOsK:
+    descricao:
+      texto: Erste Seillänge der Route Macacos Ansiosos bis zum Band. Eine tolle Option
+        für alle, die eine Route im siebten brasilianischen Grad suchen. Der schöne
+        orangefarbene Fels und die komplexe Kletterei machen sie äußerst reizvoll!
+      hash_origem: 746732c14ac25e20
+      origem: ia
+  9x4q9zaA2tkdGf:
+    descricao:
+      texto: Bis zum Erscheinungsdatum dieses Führers noch ohne Durchstieg.
+      hash_origem: 4376a55b0039d3e5
+      origem: ia
+  AAe3hVpk94LyvV:
+    descricao:
+      texto: Explosive Route mit einer harten Leisten-Sequenz ohne gute Rastposition.
+      hash_origem: a3742c46e99f5839
+      origem: ia
+  ADVt3Vz9J5jRQH:
+    descricao:
+      texto: Linie, die von André Ilha begonnen, zunächst aufgegeben und später weitergeführt
+        wurde. Eine diagonale Linie nach links, durchgehend geneigte Gleichgewichtskletterei
+        mit sehr heiklen Zügen. Der Einstieg liegt oberhalb der vorherigen Routen.
+      hash_origem: ea038a1c6a62bd43
+      origem: ia
+  AJWvBLBLzy8dDc:
+    descricao:
+      texto: Route mit größerer Ausgesetztheit nach dem dritten Bohrhaken.
+      hash_origem: 0ead0edb7ab24db9
+      origem: ia
+  AQlWufueDPHatT:
+    descricao:
+      texto: Schöne Route durch ein tolles Sintersystem – ein ganz anderer Stil als
+        der lokale Standard. 4 Bohrhaken und Doppelumlenker.
+      hash_origem: a65d248968d840be
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 6617bf0748e4ef04
+      origem: ia
+  Aolt48rdPsS0kP:
+    descricao:
+      texto: Hier ist die schwerste Route des Sektors. Eine kurze Tour, bei der jedoch
+        fast alle Züge Bouldercharakter haben. Die Schlüsselstelle liegt gleich zwischen
+        dem ersten und zweiten Bohrhaken; danach folgen etwas verteiltere Boulderzüge,
+        doch sie bleibt anhaltend bis zum Doppelstandplatz.
+      hash_origem: 56003a0734795aef
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  As8VjAKpbALZz6:
+    descricao:
+      texto: Route ganz rechts am Felsblock. Ihre Linie verläuft entlang der Kante
+        und endet an einem Doppelstandplatz. Diese Route ermöglicht fantastische Fotos,
+        besonders am späten Nachmittag.
+      hash_origem: 7ef3f50a2fad82a5
+      origem: ia
+  AuFLvxfTOFcXMU:
+    descricao:
+      texto: Eine der bekanntesten Routen dieses Sektors. Ihr Einstieg liegt direkt
+        links neben dem Schutzgitter der Felsmalereien, ist jedoch etwas verschmutzt,
+        da sie wegen der schöneren Variante seltener geklettert wird. Es stecken einige
+        alte Schlag- und Bohrhaken; für eine Wiederholung reichen 1 Satz Friends und
+        1 Satz Klemmkeile. Nach der Schlüsselstelle am Edelstahl-Bohrhaken zieht die
+        Linie nach links.
+      hash_origem: f1672ed5b5b5236c
+      origem: ia
+    protecoes_moveis:
+      texto: 1 Satz Friends und 1 Satz Klemmkeile (einige alte Schlag- und Bohrhaken
+        vorhanden)
+      hash_origem: 78d6f83f043e9d0f
+      origem: ia
+  BAcot5zBcZggD4:
+    descricao:
+      texto: Interessanter Quergang, gut abzusichern mit kleinen und mittleren Friends
+        sowie Klemmkeilen, zusätzlich zwei Normalhaken und ein Bohrhaken, der unter
+        dem gesamten großen Dach entlangführt. Am Ende des Dachs, direkt nach dem
+        Umrunden der Kante, befindet sich ein Doppelstand, an dem die Route auf die
+        Originalroute trifft. Bietet großartige Fotomotive.
+      hash_origem: 963d0323e70b9c80
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine und mittlere Friends sowie Klemmkeile
+      hash_origem: b8885ff827c40595
+      origem: ia
+  C6wlniO3wE7oPg:
+    descricao:
+      texto: |-
+        Obwohl dieser Führer der Serra do Lenheiro gewidmet ist, lohnt es sich, hier einige Routen ihrer Nachbarin São José aufzunehmen, da es sich um verschiedene Ausbisse derselben Gesteinsformation handelt, die nur wenige Kilometer voneinander entfernt liegen (Stadtgebiet von São João Del Rei).
+
+        ## Cachoeira Pedra do Índio (Marco Zero)
+
+        Dieser Sektor liegt direkt neben dem Wasserfall Pedra do Índio im Wasserfallkomplex von Bom Despacho, auch bekannt als Marco Zero wegen eines historischen Meilensteins der Estrada Real am Eingang.
+
+        Er liegt direkt an der alten Straße (Estrada Velha) zwischen São João Del Rei und Tiradentes, gehört jedoch zur Gemeinde Santa Cruz de Minas, einem ehemaligen, heute eigenständigen Stadtteil von Tiradentes.
+
+        Der Ort liegt sehr stadtnah; je nach Startpunkt ist er sogar schneller zu erreichen als die Serra do Lenheiro selbst. Für die Anfahrt einfach „Totem Marco Zero“ in Google Maps eingeben. Der kleine Zustiegspfad zu den Routen befindet sich links neben den ersten Wasserfällen.
+      hash_origem: 1b110883bc0e177f
+      origem: ia
+  C9xzsW8pEoIGV8:
+    descricao:
+      texto: Route, die den Einstieg mit den drei vorherigen teilt, am Band jedoch
+        nach rechts in die Wand zieht und auf dem hinteren Felsturm endet. Abwechslungsreiche
+        Kletterei mit einem Wechsel aus überhängenden Passagen und Gleichgewichtszügen.
+        Die Schlüsselstelle begünstigt größere Kletterer, weshalb kleinere sie oft
+        etwas schwerer empfinden. 8+2.
+      hash_origem: c6ea9ed5cd368405
+      origem: ia
+  CoRUQgQOv3cywA:
+    descricao:
+      texto: Erste Sicherung relativ hoch.
+      hash_origem: acca2f083108b219
+      origem: ia
+  Cvcv1pT0Kd9oPn:
+    descricao:
+      texto: Beginnt in einem mittelbreiten bis engen, sehr sauberen Kamin und geht
+        in Kletterei an Griffen über.
+      hash_origem: 0b5f4a27dc8a8be6
+      origem: ia
+  D0Hgc9pq0Fp9Dj:
+    descricao:
+      texto: Gleicher Einstieg wie die vorherige Route, zieht jedoch bald nach rechts
+        hinaus und führt geradewegs bis zum Umlenker von Primeira Comunhão.
+      hash_origem: 635a66e61155853e
+      origem: ia
+  D3CGvJD7229Iqb:
+    descricao:
+      texto: Route ganz links am Felsblock. Kurz und konzentriert.
+      hash_origem: 2f1895c108c57a9a
+      origem: ia
+  D7Jfekfp3lcxvO:
+    descricao:
+      texto: 'Die anspruchsvollste Route dieses Sektors: gemeinsamer Einstieg mit
+        Esalianos bis zum dritten Bohrhaken, ab dort geradeaus weiter. Schon bald
+        folgt die Schlüsselstelle mit präzisen und explosiven Zügen, danach geht es
+        auf Ausdauer weiter, wobei weite Hakenabstände den Ton angeben – genau diese
+        Eigenschaft gab der Route ihren Namen.'
+      hash_origem: 42a871963d6ec8d1
+      origem: ia
+  D94iMhPOI2XdH5:
+    descricao:
+      texto: Am meistbesuchten Pontão gelegen, beeindruckt diese Linie sowohl durch
+        kraftvolle Züge als auch durch technische Passagen. Ein Beginn an harten Leisten
+        pumpt die Unterarme schnell zu, wenn man die Sequenz nicht zügig entschlüsselt,
+        bis zu einem geschickten Ausstieg auf das Band, wo man ausschütteln kann.
+        Danach folgt der zweite, heiklere Teil der Route mit technischen Passagen
+        und präzisen Zügen an Leisten oder Zangen. Insgesamt 9 Bohrhaken.
+      hash_origem: 5c1bf90a9ace2cc7
+      origem: ia
+  DL8jr0gZC7x8gb:
+    descricao:
+      texto: Ein weiterer Klassiker mit komplexen Bewegungen. Eigenwillige Schlüsselstelle
+        aus Kraft und Ausdauer an abschüssigen Griffen. 5+2.
+      hash_origem: 9875f358df4c5408
+      origem: ia
+  DLvifcgkrNyj9K:
+    descricao:
+      texto: Hat einen nicht ganz offensichtlichen Boulder-Einstieg, wodurch sie Onsight
+        etwas schwerer wirken kann; Leisten, gute Griffe und technische Züge im oberen
+        Teil machen sie zu einer Klassikerin. 9 Bohrhaken plus Umlenker.
+      hash_origem: 1baa885211c02f27
+      origem: ia
+    tipo_ancoragem:
+      texto: Umlenker
+      hash_origem: d5cdfcf7ff75338f
+      origem: ia
+  DhnanbothkDDIb:
+    descricao:
+      texto: Klassiker, sehr begehrt wegen seiner Ästhetik und der schönen Bewegungen,
+        die wie ein Tanz nahtlos ineinandergreifen müssen, da die Route keine Fehler
+        verzeiht. Ihre anhaltende Schwierigkeit stellt die Ausdauer auf die Probe.
+      hash_origem: c724ad1d9b005008
+      origem: ia
+  DrKwEy7hXTbcMa:
+    descricao:
+      texto: Route bis zum Redaktionsschluss dieser Topo-Ausgabe noch ohne Durchstieg.
+      hash_origem: cace2a0f43739618
+      origem: ia
+  EDq6ou05loNIcu:
+    descricao:
+      texto: Sehr schöne Route, jedoch exponiert und im Einstiegsbereich – wo auch
+        die Schlüsselstelle liegt – schwer abzusichern, was dem Vorsteiger eine gehörige
+        Portion Hochspannung beschert! Danach warten ein schöner Riss und große Henkel.
+      hash_origem: f715761eacb8c852
+      origem: ia
+  FI5BWj0YPOultg:
+    descricao:
+      texto: |-
+        Eine der fotogensten Routen am Lenheiro, aufgeteilt in zwei Seillängen. Die erste bietet technische Züge, die gutes Lesen der Wand erfordern; Leisten und Aufleger würzen diesen mit 7b/c bewerteten Abschnitt bis zum großen Band mit Doppelstandplatz. Der zweite Teil quert horizontal unter einem der schönsten Dächer der Serra hindurch, bevor die Route vertikal und überhängend nach oben zieht. Ausstieg nach einem schönen Dach.
+
+        Video: https://www.youtube.com/watch?v=jDrkC1YNgo4
+        Varianten: https://drive.google.com/file/d/1HxcEPpiLX-5GXE2pLM_Vsu8SMjTGdOQZ/view?usp=sharing
+      hash_origem: de8f1309bda9db57
+      origem: ia
+  FJXIJjn7V6Z6Ir:
+    descricao:
+      texto: 7 Bohrhaken plus zwei Ringe am Umlenker.
+      hash_origem: 602bd819894b0804
+      origem: ia
+    tipo_ancoragem:
+      texto: Zwei Ringe
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  FREEWysu6vLXxM:
+    descricao:
+      texto: 'Stilistisch abwechslungsreiche Route: Die erste Hälfte verläuft in einem
+        überhängenden Riss, geht dann in eine geneigte Gleichgewichtsplatte über und
+        endet am Umlenker von O Mirador.'
+      hash_origem: c1cacc7c177d02a8
+      origem: ia
+  FZGuP8tuqqHp9x:
+    descricao:
+      texto: |-
+        Diese Wand liegt etwas versteckt, da der Hauptpfad nicht direkt an ihrem Fuß vorbeiführt. Folgt man der zuvor beschriebenen Hauptweg-Beschreibung, muss man aufmerksam bleiben, um einige Meter vor der Route Tempos de Guerra rechts auf einen Pfad abzubiegen. Dieser führt über einige Felsblöcke hinauf und bringt einen rasch zum Einstieg der Routen. Der Pfad bietet zudem Zugang zu einem der Eingänge der Rota Interna sowie zum Fuß der ersten Routen am Pontão Médio. Vormittags im Schatten.
+
+        ![Tonico Magalhães bei der Erstbegehung von Dança Macabra](imagens/grupo_tres_pontoes_setor_pontao_menor_face_oeste_p2_i2.webp)
+      hash_origem: f61de5e36688790e
+      origem: ia
+  FbiACCE0ffYprz:
+    descricao:
+      texto: Sehr oft wiederholte Route, da sie zu den leichtesten zählt und gleichzeitig
+        lang ist. Gut fürs Toprope geeignet. 6+2 Bohrhaken.
+      hash_origem: 1852676c9acbb916
+      origem: ia
+  FzYoAcZmCjp3OW:
+    descricao:
+      texto: 'Eine Variante mit zwei Bohrhaken zur Verbindung mehrerer Routen. Diese
+        Linie muss über O Pão Que o Diabo Amassou geklettert werden; am Doppelstandplatz
+        von Ave Maria zieht man nach rechts, wo das eigentliche Problem liegt: Boulderzüge
+        mit Sprüngen und dynamischen Bewegungen bis zum Einstieg in Ajoelhou Tem Que
+        Rezar.'
+      hash_origem: 5263c6cb42d329ea
+      origem: ia
+  GBsEGEQohq7O6q:
+    descricao:
+      texto: |-
+        # Pedra do Livro
+
+        Kleiner Sektor auf der gegenüberliegenden Talseite von der Straße hinauf zum CEMONTA, nahe der Pedra da Boina, jedoch weiter unten an der Serra in der Nähe des Chalets. Für den Zugang nutzt man die Orientierungspunkte von Pedra da Boina (unten), hält sich aber nach dem Bach links im unteren Bereich.
+      hash_origem: 06b0416dbd70645b
+      origem: ia
+  GC2tIE3EVzolIK:
+    descricao:
+      texto: 'Der Name verrät den Charakter der Route: Mit extrem scharfen und schneidenden
+        Griffen wird es ziemlich schmerzhaft, an ihnen auszuharren. Die Linie quert
+        horizontal nach rechts bis zu einem großen Band, danach führen noch einige
+        Züge nach oben zum Doppelring-Umlenker. Achtung vor dem Band: Es gibt noch
+        Griffe, die ausbrechen können.'
+      hash_origem: 4b492dc0a138c370
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelring-Umlenker
+      hash_origem: 66cd1ef71ecdd93d
+      origem: ia
+  GK3F5D04VgMNHF:
+    descricao:
+      texto: Die Kletterei folgt einem natürlichen Felsbogen mit technischen Passagen
+        im Verlauf der Route.
+      hash_origem: 5e1bb3955a6bda2b
+      origem: ia
+  GQIoffvFbH5c0U:
+    descricao:
+      texto: Beginnt in einem wunderschönen, leicht geneigten und sehr glatten Fingerriss,
+        der einiges an Erfahrung in dieser Klettertechnik erfordert. Dieser erste
+        Teil endet an einem Bohrhaken, da die Erstbegehung von 1987 nur bis dorthin
+        führte. Erst 1995 wurde die Route bis zum Gipfel verlängert. In diesem zweiten
+        Abschnitt umgeht die Route das Dach links und folgt anschließend einer Verschneidung
+        mit breiterem Riss bis zum Ausstieg.
+      hash_origem: 7a1b2192606a2199
+      origem: ia
+  GScsIH6VXa2wNB:
+    descricao:
+      texto: Geneigte Plattenroute auf der anderen Seite des Wasserfalls.
+      hash_origem: 436bf1e041e9e1a1
+      origem: ia
+  GZX25aIKBylFg7:
+    descricao:
+      texto: Ein weiterer Klassiker des Sektors, mit einem Einstieg über einen Felshaufen,
+        Zügen an großen Schuppen und einem Riss, dynamischen Bewegungen, Heelhooks
+        und einem diagonalen Ausstieg nach links bis zum Doppelumlenker von Ave Maria.
+        Hervorragende Route für alle, die sich in diesem Sektor versuchen möchten.
+      hash_origem: 4613cc6248bed4fa
+      origem: ia
+  GkJ0idExKl5wJl:
+    descricao:
+      texto: Kurze Route mit einem Bohrhaken direkt am Einstieg – zugleich die Schlüsselstelle
+        – über einen Zug an Griffen. Direkt danach folgen gute Risse für die mobile
+        Absicherung mit mittleren und großen Friends bis zum Standhaken am Top.
+      hash_origem: 35c4869c52a2734f
+      origem: ia
+    protecoes_moveis:
+      texto: Mittlere und große Friends
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  GnobcSHEQEGsCe:
+    conteudo:
+      texto: "# Klettergebiete\n\nDerzeit zählt die Stadt rund 200 Kletterrouten,
+        verteilt auf 18 Sektoren mit einer großen Stilvielfalt, die allesamt am Felsmassiv
+        der Serra do Lenheiro liegen und somit aus Quarzit bestehen. Aufgrund der
+        Länge von über 10 km dieses Gebirgszugs wurden sie zur besseren Übersicht
+        auf der folgenden Karte in 3 Gruppen unterteilt:\n\n![Klettergebiete](imagens/legenda_p0_i3.webp)\n\nHinweis:
+        Die Stecknadeln zeigen die ungefähre Lage jeder Sektorgruppe für einen Gesamtüberblick
+        über die Serra do Lenheiro; sie geben nicht den exakten Standort jedes einzelnen
+        Sektors wieder – dieses Detail findet sich in den jeweiligen Kapiteln.\n\n##
+        Setores do Lenheiro\n\nDies ist das älteste Gebiet mit der größten Anzahl
+        an Sektoren und Routen. Über die Straße liegt es São João am nächsten (maximal
+        2 km), die Zustiege zu den einzelnen Sektoren variieren jedoch von wenigen
+        Metern ab der Straße bis hin zu 30 Minuten Fußmarsch. Somit kann man bereits
+        in weniger als 10 Minuten ab dem Ortsausgang am Einstieg einiger Routen stehen.\n\n![Setores
+        do Lenheiro](imagens/setores_do_lenheiro_p0_i2.webp)\n\nFür die Zufahrt zu
+        diesen Sektoren nimmt man einfach die Schotterstraße in Richtung des Dorfes
+        Trindade, die an der **Rua Geraldo Batista Alves** im Stadtteil **Tejuco**
+        beginnt; vor Ort kann man nach dem Militärgelände (**Cemonta**) fragen. Die
+        Zustiege zu den Sektoren zweigen entlang dieser Straße ab. Daher beginnt die
+        Beschreibung jedes Sektors am Ortsausgang von Tejuco (Beginn der Schotterstraße).\n\n![QR-Code
+        Google Maps Beginn der Schotterstraße](imagens/setores_do_lenheiro_p0_i3.webp)\n\n**QR-Code
+        Google Maps Beginn der Schotterstraße**  \n<https://www.google.com.br/maps/@-21.1397043,-44.2836832,334m/data=!3m1!1e3?hl=pt-BR>\n\n![FEMEMG
+        - Bergsport- und Kletterverband von Minas Gerais](imagens/setores_do_lenheiro_p0_i4.webp)"
+      hash_origem: 483d3ae46b3cea80
+      origem: ia
+    titulo:
+      texto: Klettergebiete
+      hash_origem: 84ac07ddc39e43b5
+      origem: ia
+  H1eyqF1sFbTcry:
+    descricao:
+      texto: Route mit einer Mischung aus Bohrhaken und geschlagenen Normalhaken.
+        Nach dem Umrunden der Kante folgt ein Quergang bis zu einem Kamin im Hintergrund,
+        durch den es bis zum Gipfel geht.
+      hash_origem: d0f4dfe40207d165
+      origem: ia
+  HGwOMDT91gDLi9:
+    descricao:
+      texto: 6 Bohrhaken + zwei am Umlenker.
+      hash_origem: fb10fe5eaee3ba02
+      origem: ia
+  HSMZ9QG4YjIZWy:
+    descricao:
+      texto: Ihr Einstieg liegt deutlich unterhalb der vorherigen Routen, wenn man
+        dem Hauptpfad bergab folgt. Sie beginnt zwischen zwei Felsen und zieht diagonal
+        nach rechts unter dem Dach bis zum Doppelstand. Dieser erste Teil ist allerdings
+        etwas aus der Mode gekommen, da heute meist die Variante geklettert wird.
+        Nach dem Stand zieht die Route leicht nach links in ein qualitativ beeindruckendes
+        Risssystem, in dem sich die Schlüsselstelle befindet. 1 Satz Klemmkeile /
+        1 Satz Camalots
+      hash_origem: 8fae86a71f1c425f
+      origem: ia
+    protecoes_moveis:
+      texto: 1 Satz Klemmkeile, 1 Satz Camalots
+      hash_origem: 976d29f02349d82b
+      origem: ia
+  HiyHr9TmE8ncwe:
+    descricao:
+      texto: Der Einstieg nutzt einen gelben Bohrhaken, um das Band zu erreichen,
+        und wechselt dann auf die linke Wandseite. 9+2 Bohrhaken.
+      hash_origem: 95f05da1e630f913
+      origem: ia
+  HvCXS2UYIBnMAy:
+    descricao:
+      texto: Ihre Linie entspricht weitgehend Cheia de Graça, unterscheidet sich jedoch
+        durch den weiter rechts gelegenen Einstieg und das Finale, das nach dem Umlenker
+        von Ave Maria mit einem kräftigen, luftigen Zug nach links zieht und am Doppelumlenker
+        von Ajoelhou Tem Que Rezar endet.
+      hash_origem: 18243f262f8116fa
+      origem: ia
+  Im1F1088CcKCec:
+    descricao:
+      texto: Der Klassiker des Sektors schlechthin, der großartige Fotomotive bietet.
+        Es empfiehlt sich, den ersten Bohrhaken vorab einzuhängen.
+      hash_origem: f61aa2bb9854cfb8
+      origem: ia
+  Iox8hbfq6QbIzS:
+    descricao:
+      texto: Kurze Route mit engen Hakenabständen.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  J0Uz1hbcLo7T2m:
+    descricao:
+      texto: Kleiner, leichter Kamin, der auch im Toprope geklettert werden kann.
+      hash_origem: 53618c04956748ed
+      origem: ia
+  J3HXLo67G2ku7B:
+    descricao:
+      texto: Vollständig technisch erstbegangene Linie, die das große Dach rechts
+        von „Chá de Cadeira“ quert und auf halber Wandhöhe in diese mündet. Hervorragende
+        Platzierungen für mobile Sicherungsmittel und eine gute Route zum Üben von
+        technischem Klettern mit Clean-Gear.
+      hash_origem: 4f2ebe6230771b1c
+      origem: ia
+    protecoes_moveis:
+      texto: Hervorragende Platzierungen für mobile Sicherungsmittel
+      hash_origem: c6da4fa5f8f3993f
+      origem: ia
+  J5K9K7QiUek8Be:
+    descricao:
+      texto: Explosive und schwer lesbare Route im Boulder-Stil.
+      hash_origem: aaa07d72f2455004
+      origem: ia
+  JDQ2oA1zZMyay1:
+    descricao:
+      texto: |-
+        Der Sektor Ácidos zeichnet sich durch vertikale Routen mit überraschenden Bewegungsabläufen aus, bei denen Rissklemmen, Zweifingerlöcher, Heelhooks und dynamische Züge zum Einsatz kommen. Die Linien erfordern genaues Lesen und viel Kreativität. Alle Routen sind eingebohrt und verfügen oben über einen Doppelstandplatz.
+
+        Am Beginn der Felsformation der Serra do Lenheiro neben dem Bloco dos Dois Dedos gelegen, punktet der Sektor mit einem sehr kurzen Zustieg, da er ganz in der Nähe der Straße zum CEMONTA liegt – als erste vertikalere Formation auf der linken Seite. Er liegt den ganzen Nachmittag über im Schatten, morgens jedoch voll in der Sonne.
+
+        ## Tipp
+
+        Da alle Routen des Sektors oberhalb des siebten brasilianischen Grades liegen, klettern manche, die etwas Leichteres suchen, den Einstieg von Olho Clínico und wechseln auf halber Höhe in Ácido Lático – das ergibt etwa den sechsten Grad. Weil die Linie gerade verläuft, kann sie im Toprope geklettert werden und trägt den Spitznamen Olho Lático.
+
+        Der Sektor Ácidos zeichnet sich durch vertikale Routen mit überraschenden Bewegungsabläufen aus, bei denen Rissklemmen, Zweifingerlöcher, Heelhooks und dynamische Züge zum Einsatz kommen. Die Linien erfordern genaues Lesen und viel Kreativität. Alle Routen sind eingebohrt und verfügen oben über einen Doppelstandplatz.
+
+        Am Beginn der Felsformation der Serra do Lenheiro neben dem Bloco dos Dois Dedos gelegen, punktet der Sektor mit einem sehr kurzen Zustieg, da er ganz in der Nähe der Straße zum CEMONTA liegt – als erste vertikalere Formation auf der linken Seite. Er liegt den ganzen Nachmittag über im Schatten, morgens jedoch voll in der Sonne.
+      hash_origem: 9a134adf4f6c031d
+      origem: ia
+  JSrzGdQJdg5RmB:
+    descricao:
+      texto: Gute Route für den ersten Kontakt mit dem Felsklettern und zum Üben von
+        Abläufen, da der Ausstieg von oben zugänglich ist.
+      hash_origem: 68820bccf3d36e11
+      origem: ia
+  JodSSrBvrsI5O5:
+    descricao:
+      texto: |-
+        Harte Route mit einem leichteren, geneigten Einstieg, der nach der Verschneidung diagonal durch starke Überhänge weiterführt.
+
+        Video: https://www.youtube.com/watch?v=W7DCQ7zbYJM&t=121s
+        Varianten: https://drive.google.com/file/d/19MBOGl1C3KeN4_aXMetM4JE8E_dmJD7N/view?usp=sharing
+      hash_origem: bdee2a189d0fc937
+      origem: ia
+  Jsqr0PbnKh7i0h:
+    descricao:
+      texto: Kurze Route mit engen Hakenabständen.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  JuXUTWTm2mivZS:
+    descricao:
+      texto: |-
+        Der höchste Sektor mit den meisten Routen. Hier mündet der Hauptzustieg. Da er im Wald liegt, bleibt der Wandfuß ganztägig im Schatten; Teile der Routen bekommen nachmittags Sonne.
+
+        ![Beto im Dach von Corona Vírus](imagens/grupo_rio_das_mortes_setor_namata_p1_i4.webp)
+      hash_origem: a3a970fd59205d9d
+      origem: ia
+  K2f7thfkjNYMRE:
+    descricao:
+      texto: 'Vielleicht der größte Klassiker des Gebiets, da die Route nicht nur
+        lang ist, sondern auch viele Stile vereint: Überhänge, Gleichgewichtsplatte,
+        weiter Zug und Kante. 7 Bohrhaken plus 2 Ringe am Umlenker.'
+      hash_origem: b282ed7fe2a18792
+      origem: ia
+    tipo_ancoragem:
+      texto: Zwei Ringe
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  K8z8Hzyp0aTcez:
+    descricao:
+      texto: |-
+        # Grutinha
+
+        Kleiner Sektor in einer Höhle auf der rechten Seite der hinaufführenden Straße, direkt hinter einem Viehgitter. Er umfasst nur drei Routen: zwei eingebohrte im Inneren und eine Trad-Route außen auf der Rückseite. In der Umgebung gibt es zudem mehrere Boulder von hervorragender Qualität.
+      hash_origem: 8f50aaf5b397c155
+      origem: ia
+  KHFPKEAXsjuF97:
+    descricao:
+      texto: Eine der größten Sportkletter-Klassikerinnen am Cemonta. Züge an Leisten
+        über Mikrorisse, Aufleger und Henkel – ästhetisch wunderschön und explosiv.
+        17 Expressen mitnehmen, darunter einige lange. Abseilen mit einem 60-m-Seil
+        mit Zwischenstand in der Mitte, mit einem 70-m-Seil in einem Zug.
+      hash_origem: 48231ff17f5c9d9a
+      origem: ia
+  KKz4CPZGmoocVO:
+    descricao:
+      texto: Der leichteste Abschnitt liegt in der Mitte, doch die Sicherungsmöglichkeiten
+        sind spärlich, was die Route recht ausgesetzt und anspruchsvoll macht. Ein
+        Bohrhaken gleich am Anfang nimmt etwas Druck heraus. 1 Satz Klemmkeile sowie
+        kleine und mittlere Friends.
+      hash_origem: ce315641893a3536
+      origem: ia
+    protecoes_moveis:
+      texto: 1 Satz Klemmkeile, mittlere und kleine Friends
+      hash_origem: ded18813182ba0bc
+      origem: ia
+  KNWCnjRO9hpQ4C:
+    descricao:
+      texto: Lange und schöne Route. Einstieg über eine Verschneidung, dann bald Wechsel
+        auf die Kante und um diese herum, bis man auf eine griffige geneigte Wand
+        aussteigt. 9 + 2 Bohrhaken.
+      hash_origem: 9af17dc873eff143
+      origem: ia
+  KcfNNlwTSyWop1:
+    descricao:
+      texto: Schlüsselstelle gleich am Anfang mit nicht allzu guten Sicherungen. Beginnt
+        in einem Riss und wechselt dann nach rechts in einen anderen.
+      hash_origem: 5e313eeccd3cd75b
+      origem: ia
+  Kj3yJFM1q0W9eT:
+    descricao:
+      texto: Sehr leichte Route an Griffen zwischen zwei V-förmigen Rissen, gelegen
+        am Paredão 2,5 rechts der Übungsrouten.
+      hash_origem: 284f0cc675cc64c8
+      origem: ia
+  KqUpniGlfDVB6g:
+    descricao:
+      texto: Variante der vorherigen Route. Teilt denselben Einstieg und zieht nach
+        dem Band nach links in einen Riss.
+      hash_origem: a25f95affefd7b54
+      origem: ia
+  KspwsKtd3rF7vo:
+    descricao:
+      texto: Leicht bewerteter Kamin, der mittelbreit beginnt und nach oben hin weiter
+        wird. Auf halber Höhe befindet sich ein Klemmblock, und am Ausstieg muss man
+        durch ein Loch hindurchklettern.
+      hash_origem: dab4cad0b7efa03b
+      origem: ia
+  KzHTNv5gusto5Y:
+    descricao:
+      texto: |-
+        Kleiner Block in der Nähe von Ave Maria, der ausschließlich mobil abzusichernde Routen bietet.
+
+        Für den Zugang folgt man derselben Wegbeschreibung wie zum oben genannten Sektor Ave Maria; einziger Unterschied ist, dass man nach der Steinmauer nicht rechts abbiegt, sondern etwa 200 m weiter auf dem Hauptpfad bleibt und dann nach links abzweigt. Da der Sektor wenig besucht wird, kann der Pfad stark zugewachsen sein.
+      hash_origem: 012d79dc88c4ba69
+      origem: ia
+  L2ASFLHBJUJtbj:
+    descricao:
+      texto: Route mit Einstieg an Slopern; nach einer leichten Rampe wird sie steiler
+        bis zum Doppelstandplatz.
+      hash_origem: ae5a35b060cc61ea
+      origem: ia
+  L2dyjqHSKTTCmp:
+    descricao:
+      texto: Route mit einem sehr technischen Einstieg und einem Überhang am Ende,
+        zum Zeitpunkt dieser Ausgabe noch ohne Begehung.
+      hash_origem: ed0b8a4f3279eb0a
+      origem: ia
+  LMYwAatgaDGP6l:
+    descricao:
+      texto: Beim Betreten der Grotte liegt die Route links – leichte Kletterei mit
+        einer klar definierten Schlüsselstelle am Ende.
+      hash_origem: ff59b3bfa1b295de
+      origem: ia
+  LMiWDgLud08Ifh:
+    descricao:
+      texto: Route mit einer klar definierten Schlüsselstelle.
+      hash_origem: 5e135679fd43e33a
+      origem: ia
+  LSs9oP23GTPXZT:
+    descricao:
+      texto: Route, die durch die gesamte Rinne verläuft, an mittleren Griffen und
+        vorbei an einigen Slopern und Bändern.
+      hash_origem: 7fe717ec9d07a30c
+      origem: ia
+  LlSJ7DG4Hywok9:
+    descricao:
+      texto: Teilt den Einstieg von Ajoelhou Tem que Rezar, zieht auf halber Höhe
+        nach rechts hinaus, umrundet das Ende des Felsens und endet am Umlenker von
+        Primeira Comunhão.
+      hash_origem: 6e253b03117ffb7a
+      origem: ia
+  LmMe8Tc6qziHnw:
+    descricao:
+      texto: 'Die einzige Route in diesem Sektor mit einer großen Vielfalt an Leisten.
+        Feine und technische Züge im ersten Teil bis zu einem Band, von dem aus man
+        eine großartige Aussicht hat. Der zweite Teil ist der beste: Ein Boulder-Einstieg
+        und präzise Züge geben den Takt vor und bestimmen den Schwierigkeitsgrad der
+        Route. 10 Expressen mitnehmen.'
+      hash_origem: 5b759a9c2b33bb3f
+      origem: ia
+  LmYGwiPfAcXm7x:
+    descricao:
+      texto: Route rechts der vorherigen Routen mit einer schönen Verschneidung am
+        Einstieg.
+      hash_origem: d3515ae3f4418b62
+      origem: ia
+  LnrP7rsJLcNckq:
+    descricao:
+      texto: |-
+        Dieser Sektor verfügt über mehrere Sportkletterrouten, die vorwiegend für Militärkurse des 11ºBiMth eingerichtet wurden. Es finden sich Routen mit unterschiedlichen Charakteren und Schwierigkeitsgraden. Die besten Kletterzeiten sind am frühen Morgen bis 10:00 Uhr und am späten Nachmittag ab 16:00 Uhr. Zudem bietet der Sektor eine Felsgrotte, in der man einen Großteil des Tages Schatten sowie guten Wetterschutz findet.
+
+        ## Acesso
+
+        Der Sektor liegt Richtung Westen in einem der höchsten Bereiche des Felsmassivs links der Straße, wenn man die Serra hinauffährt. Der Zustieg erfolgt über einen etwa 10-minütigen Pfad, der hinter dem Sektor Bloco dos Dois Dedos beginnt – derselbe Zugang wie zum Sektor Toca do Coelho. In der Nähe von Toca do Coelho hält man sich rechts und folgt dem Pfad rund 200 Meter weiter, bis der Sektor links vom Weg gemäß Karte sichtbar wird. Den Steinmännchen folgen.
+
+        Dieser Sektor verfügt über mehrere Sportkletterrouten, die vorwiegend für Militärkurse des 11ºBiMth eingerichtet wurden. Es finden sich Routen mit unterschiedlichen Charakteren und Schwierigkeitsgraden. Die besten Kletterzeiten sind am frühen Morgen bis 10:00 Uhr und am späten Nachmittag ab 16:00 Uhr. Zudem bietet der Sektor eine Felsgrotte, in der man einen Großteil des Tages Schatten sowie guten Wetterschutz findet.
+
+        Der Sektor liegt Richtung Westen in einem der höchsten Bereiche des Felsmassivs links der Straße, wenn man die Serra hinauffährt. Der Zustieg erfolgt über einen etwa 10-minütigen Pfad, der hinter dem Sektor Bloco dos Dois Dedos beginnt – derselbe Zugang wie zum Sektor Toca do Coelho. In der Nähe von Toca do Coelho hält man sich rechts und folgt dem Pfad rund 200 Meter weiter, bis der Sektor links vom Weg gemäß Karte sichtbar wird. Den Steinmännchen folgen.
+      hash_origem: 623e214aaa1c02ed
+      origem: ia
+  LwYctNpsv2IVT1:
+    descricao:
+      texto: |-
+        Einstieg der vorherigen Route, endet am Umlenker rechts direkt unter dem Dach. Sehr technische vertikale Route.
+
+        Varianten: https://drive.google.com/file/d/1vqplNsdg1yzDz798YHD4qzJiWkS1oDpk/view?usp=sharing
+      hash_origem: 1fc6ed414228f457
+      origem: ia
+  LzYFPCuheV4ifp:
+    descricao:
+      texto: Ein schöner Fingerriss zu Beginn, der in einige Handklemmer übergeht
+        – anspruchsvolle Kletterei. Die Erstbegehung erfolgte über den Kamin, wodurch
+        der Grad etwas zugänglicher wird.
+      hash_origem: 5883bf387aebd9e7
+      origem: ia
+  M4pNHpXwIMQ5pz:
+    descricao:
+      texto: Eine weitere Klassikerin, die als erste Sportkletterroute am Cemonta
+        gilt. Quergänge, heikle Gleichgewichtszüge und einige weite Griffe machen
+        diese Route sehr technisch und respektiert. 12 Expressen mitnehmen. Am selben
+        Einstieg beginnt eine weitere diagonale Route, Olhos de Águia, direkt unterhalb
+        von Esalianos – Vorsicht, nicht verwechseln! Mit einem 70-m-Seil lässt sich
+        die Route direkt abseilen; mit einem 60-m-Seil steigt man besser zum Gipfel
+        aus und seilt über Nova Era ab oder geht zu Fuß über die Rückseite des Felsturms
+        hinunter.
+      hash_origem: 3ca2876dd1f6917d
+      origem: ia
+  MZztYEERyV5q7h:
+    descricao:
+      texto: Route mit Einstieg in einem dunklen Streifen, der in der Regenzeit feucht
+        sein kann.
+      hash_origem: a07ee8ec8bd8711f
+      origem: ia
+  NFBguOBPOQb6FE:
+    descricao:
+      texto: Kamineinstieg auf der linken Seite des großen Blocks zwischen den Felsen.
+        Sobald man oben auf dem Block steht, folgt man dem offensichtlichen, nach
+        links ziehenden Riss darüber. Am Ende des Risses folgt eine etwas brüchige
+        Passage mit kurzen, leichten Zügen bis zum Fuß des herrlichen, leicht überhängenden
+        Schlusszugs an Griffen.
+      hash_origem: 35ed481e1e748dd4
+      origem: ia
+  NJwxNF7vRX1WwJ:
+    descricao:
+      texto: Route mit abwechslungsreichen Bewegungen zwischen leichtem Überhang an
+        abschüssigen Griffen und geneigter Gleichgewichtskletterei. 3+2 Bohrhaken.
+      hash_origem: 465da3df43b94d9d
+      origem: ia
+  NPPzNmqTEcjtFf:
+    descricao:
+      texto: Einstieg durch eine Rinne, unter einem großen Felsblock hindurch und
+        hinten eine rissige Verschneidung hinauf. Das Ende ist vom Einstieg aus nicht
+        einsehbar.
+      hash_origem: 86ac9a05cc36d2eb
+      origem: ia
+  NThiQNbaTcMvnV:
+    descricao:
+      texto: Route mit technischem Einstieg, weiter zu einem kleinen Band, auf dem
+        sich der Standplatz befindet.
+      hash_origem: d0041d96976212d4
+      origem: ia
+  Nah4sIHsxB9AZA:
+    descricao:
+      texto: Die leichteste Route des Sektors. Führt über mehrere Bänder bis zum Ausstieg.
+      hash_origem: ad462ba1c8f0b776
+      origem: ia
+  NeUxLotQlHLsEQ:
+    descricao:
+      texto: Eine weitere Variante mit gemeinsamem Einstieg mit Cheia de Graça. Man
+        quert horizontal nach links, bis man den ersten schweren Zug von Purgatório
+        kreuzt, und klettert dann diagonal nach links weiter bis zum Schlussteil von
+        Pelo Amor de Deus.
+      hash_origem: 3fc6592bb2f76865
+      origem: ia
+  NtAK1kbXEGIBlB:
+    descricao:
+      texto: Kurze Route, etwas anspruchsvoller als die vorherige. Vorsicht beim Klippen
+        des zweiten Bohrhakens wegen der Ausgesetztheit.
+      hash_origem: 286e7b12fae81e3b
+      origem: ia
+  Nw0bOSKsk9IeoD:
+    descricao:
+      texto: Route leicht diagonal nach links am Einstieg mit einem Band nahe dem
+        Ausstieg.
+      hash_origem: b5fd9e6cb3667739
+      origem: ia
+  OEI5JMRATAxtmp:
+    descricao:
+      texto: Komplette Kaminkletterei mit 3 Bohrhaken am Einstieg und einem weiteren
+        mittleren Friend. Bei Bienen in der Nähe des Ausstiegs meiden.
+      hash_origem: 5615fb2be9cb0ae0
+      origem: ia
+    protecoes_moveis:
+      texto: 1 mittlerer Friend
+      hash_origem: 312137f742717bf4
+      origem: ia
+  P3DGNFxbtCaH5O:
+    descricao:
+      texto: Kurze Route mit nur zwei Bohrhaken und einem leichten Überhang.
+      hash_origem: bd6ca770d747c83b
+      origem: ia
+  PnQb5eJMbHIhWz:
+    descricao:
+      texto: Heikle Route mit vielen brüchigen Griffen.
+      hash_origem: f21b535d43855be6
+      origem: ia
+  Q2ZP3rueS0HypD:
+    descricao:
+      texto: Route mit einer sehr konzentrierten Schlüsselstelle gleich zu Beginn
+        über einen explosiven Zug. Danach entspannt bis zum Doppelstandplatz.
+      hash_origem: a5aa580205cbd226
+      origem: ia
+  Q4TxEOxeOiifHh:
+    descricao:
+      texto: Schlüsselstelle gleich am Einstieg und etwas ausgesetzt. Ein Clipstick
+        wird empfohlen.
+      hash_origem: 3137dced9280d3f5
+      origem: ia
+  QDo013G64e2lNr:
+    conteudo:
+      texto: |-
+        # Die Stadt
+
+        Die Gemeinde São João Del Rei liegt in der Region Campo das Vertentes im Südosten von Minas Gerais und zählt geschätzt rund 90.000 Einwohner. Die historische Stadt, deren Besiedlung 1701 begann, verfügt über ein reiches architektonisches und kulturelles Erbe. Durch die Präsenz der UFSJ gilt sie zudem als Universitätsstadt. Hier ist auch ein auf Gebirgsoperationen spezialisiertes Bataillon der Armee stationiert, das 11º Batalhão de Infantaria e Montanha (11BIMth), das unter anderem genau jene Serra als Ausbildungszentrum nutzt, der dieser Führer gewidmet ist. Zu den wichtigsten Sehenswürdigkeiten von São João zählen die wunderschönen Barockkirchen mit ihren berühmten „sprechenden Glocken“, die historische Zugfahrt, die hervorragende Gastronomie, die Nachbarstadt Tiradentes sowie Naturattraktionen wie Wasserfälle und die Serra do Lenheiro.
+
+        ![Barocke Kirchenglocke mit Blick auf die historische Stadt São João Del Rei](imagens/a_cidade_p0_i2.webp)
+
+        # Unterkunft
+
+        Als historische Stadt bietet São João zahlreiche Hotels. Darüber hinaus gibt es das @AbrigoLagos, speziell auf Kletterer ausgerichtet mit Zimmern und Campingplatz, Tel. (32) 99945-7715.
+
+        # Serra do Lenheiro
+
+        Geografisch ist die Serra do Lenheiro die Fortsetzung der Serra de São José. Mit einer maximalen Höhe von 1.218 Metern ist sie eine Formation, deren Ursprung 1,6 Milliarden Jahre zurückreicht und die hauptsächlich aus Quarzit besteht. Das Feuerholz der Bäume aus der Serra und die dort gefundenen Steine dienten dem Bau der Kirchen und Brücken der Stadt – daher rührt ihr Name („Serra do Lenheiro“). In der Serra do Lenheiro gibt es Attraktionen wie Felsmalereien, den Canal dos Ingleses, die Gruta do Catitú, die Cachoeira dos Sete Metros und den Poço Olho d’Água.
+
+        # Klettern
+
+        Die Erstbegehung der ersten Routen erfolgte Ende der 70er-Jahre durch Militärs, die die Três Pontões für Übungen nutzten, und Anfang der 80er-Jahre vor allem durch die aus Rio de Janeiro stammenden Kletterer André Ilha, Tonico Magalhães und Lúcia Duarte. Sie fanden in den erstklassigen Rissen der Serra do Lenheiro ein ideales Gelände für das traditionelle Klettern (Clean Climbing), da die Felsen in Rio de Janeiro nicht dieselbe Beschaffenheit aufweisen. In dieser Anfangszeit entwickelte sich das Klettern in der Region im Wesentlichen rund um das Trad-Klettern und erlangte so große Bekanntheit, dass sogar internationale Magazine wie *Mountain* und *Climbing* darüber berichteten und das Gebiet als erstes Zentrum des traditionellen Kletterns in Brasilien anerkannt wurde.
+
+        In den 90er-Jahren kamen die ersten einheimischen Kletterer hinzu, die – einem landesweiten Trend jener Zeit folgend – Vereine und Clubs wie Tripon Aventuras, CSM (Centro Sanjoanense de Montanhismo) und Centro Excursionista Lenheiro gründeten. In derselben Zeit organisierten sie mehrere Klettertreffen, die wichtig waren, um durch Kletterer aus anderen Städten Wissen ins Gebiet zu bringen und dem Sport Sichtbarkeit zu verleihen, sodass er seither in São João wächst und ein bleibendes Erbe hinterlässt.
+
+        Mit der Jahrtausendwende begannen lokale Kletterer – erneut dem Trend der Zeit folgend –, Sportkletter- und Bouldersektoren zu erschließen, was zeigte, dass die Stadt auch für diese Disziplinen ein enormes Potenzial besitzt. So entstanden großartige Sektoren wie Ave Maria, das später landesweit berühmt wurde.
+
+        Doch das Potenzial dieser Serra scheint grenzenlos. Vor kurzem wurde am anderen Ende des Gebirgszugs ein weiterer Sektor entdeckt – Rio das Mortes –, der sich rasch großer Beliebtheit erfreut.
+
+        Sicherlich endet diese Geschichte hier noch lange nicht, denn es gibt noch viel Raum für neue Routen und wer weiß – vielleicht sogar für ganz neue Sektoren.
+      hash_origem: 4317c61a4f485d80
+      origem: ia
+    titulo:
+      texto: Die Stadt
+      hash_origem: 6b76881cbbe79477
+      origem: ia
+  QWhl1b4jnJRF9H:
+    descricao:
+      texto: |-
+        # Rota Interna
+
+        Die Rota Interna ist eine leichte Kletterei bzw. Kraxelei („Escalaminhada“), die durch die gewaltigen Spalten im Inneren der Três Pontões führt. Es gibt zwei Einstiege (einen vorne zwischen dem Pontão Médio und dem Pontão Menor und einen weiteren hinten an der Face Leste des Pontão Menor); der Ausstieg liegt auf dem Gipfel des Pontão Maior. Entlang ihres Verlaufs liegen 8 Routen, die im Topo unten eingezeichnet sind, ebenso wie die Pfade, über die man alle Bereiche des Cemonta erreichen und vom Gipfel absteigen kann.
+
+        Die Eingänge zur Rota Interna sind auf den Fotos der Pontões besser zu erkennen.
+      hash_origem: dad5e01ed2019b39
+      origem: ia
+  Qb34DL4OBFPanb:
+    descricao:
+      texto: Variante der vorherigen Route.
+      hash_origem: a55a66be5c93d838
+      origem: ia
+  Qd1JQ4JPc1VETd:
+    descricao:
+      texto: Route am Pfeiler des Höhleneingangs. Mobile Sicherung nur beim Einstieg.
+      hash_origem: dd31c5420a7d6f9b
+      origem: ia
+    protecoes_moveis:
+      texto: Mobile Sicherung nur beim Einstieg
+      hash_origem: 0e5319d8147605eb
+      origem: ia
+  Qd7NgZYe4kI1rW:
+    descricao:
+      texto: Route mit einem Einstieg an kleinen Griffen entlang der Seite einer Rinne.
+      hash_origem: db35ec582cf87b4f
+      origem: ia
+  R0YRcWkzT7jWFq:
+    descricao:
+      texto: |-
+        Dies ist der am leichtesten erreichbare Sektor der Stadt, da er buchstäblich direkt am Straßenrand liegt – links für alle, die hinauf zum CEMONTA fahren, gleich neben dem Sektor Ácidos. Er befindet sich 1 km hinter dem Ortsausgang.
+
+        Ein hervorragender Klettergarten für Einsteiger, da er viele interessante Routen bietet – sowohl für erste Kontakte mit dem Klettern als auch für die ersten Vorstiege an Bohrhaken oder mit mobilen Sicherungsmitteln.
+
+        Mehrere Trad-Routen besitzen keinen festen Umlenker am Top, sodass sich hier das Einrichten mobiler Standplätze gut üben lässt. Im Topo sind die Routen mit festem Abseilstand (rote Kreise) markiert.
+
+        ![Márcio Andrade bei der Erstbegehung der Route Jurassic Park, im Hintergrund der schöne Riss von Magnésio de Cheirar](imagens/setor_bloco_dos_dois_dedos_p4_i2.webp)
+      hash_origem: 3fe6e091de030aad
+      origem: ia
+  RBHKmxFYp7XgyI:
+    descricao:
+      texto: Der Einstieg erfolgt mobil mit spärlichen Sicherungsmöglichkeiten. Danach
+        trifft sie auf die Esquina da Alegria und folgt dem großen Band mit Bohrhaken.
+        Nach einigen Querzug-Metern geht es nach rechts auf die andere Felsseite und
+        entlang eines offensichtlichen Risses weiter, während die Esquina in den großen
+        Riss im Hintergrund zieht.
+      hash_origem: c6bab0c6e8b9e36d
+      origem: ia
+  ROHoriE69QoCxr:
+    descricao:
+      texto: Route mit der Schlüsselstelle „Aqui no início“ („Gleich am Anfang“),
+        daher ihr Name. Ein heikler Zug, der kleineren Kletterern deutlich schwerer
+        fällt. Kurz darüber folgt noch eine interessante Passage, danach ist die Kletterei
+        bis zum Ende entspannt.
+      hash_origem: f11553df6dcd9cdc
+      origem: ia
+  RWv162QWXRrp4G:
+    descricao:
+      texto: Anhaltende, leicht überhängende Route an guten Griffen. 5 Bohrhaken plus
+        zwei am Stand.
+      hash_origem: af483f514bc0bdc8
+      origem: ia
+  SBbc5gg7IoRUhg:
+    descricao:
+      texto: Variante der folgenden Route; vom Einstieg aus nicht sichtbar, da sie
+        hinter dem Riss von Erva do Diabo auf der Rückseite des Felsens verläuft und
+        dort einen perfekten Handriss bietet.
+      hash_origem: fbc1f21e70253637
+      origem: ia
+  SFGOQuRU6wIHXQ:
+    descricao:
+      texto: Route, die denselben Einstieg wie die vorherige nutzt, aber bereits beim
+        zweiten Zug nach rechts zur schönen Kante zieht, an der die Schlüsselstelle
+        liegt.
+      hash_origem: a62f39bb9f2680cf
+      origem: ia
+  SKcluPfsLiwJ1N:
+    descricao:
+      texto: Variante der vorherigen Route.
+      hash_origem: a55a66be5c93d838
+      origem: ia
+  SduZxDFiarMMAZ:
+    descricao:
+      texto: Eine wunderschöne und anspruchsvolle Linie. Sie teilt sich die ersten
+        sechs Bohrhaken mit A Profecia und wechselt dann in einen schönen, diagonal
+        nach links ziehenden Riss. Erst ab dem Band beginnen die eigentlichen Schwierigkeiten
+        mit Zügen an einem Mikroriss und Griffen, bis ein Dach überwunden wird und
+        es über den Überhang bis in den geneigten Wandteil weitergeht.
+      hash_origem: 6d1162e03c4a6f25
+      origem: ia
+  TDSdj2F4h5vdQe:
+    descricao:
+      texto: Die beliebteste Route des Gebiets, da sie gut zugänglich, schön und hervorragend
+        abgesichert ist. Sie besitzt 5 Bohrhaken plus zwei am Umlenker.
+      hash_origem: a5f7738e3452b8e3
+      origem: ia
+  TOjRbM51Mx3zVE:
+    descricao:
+      texto: Leichte Route mit guten Rastpunkten, im traditionellen Stil und etwas
+        Ausgesetztheit im oberen Teil.
+      hash_origem: 86acab80ef44e305
+      origem: ia
+  Tz5mcMHpFI7CdO:
+    descricao:
+      texto: Kurze und leichte Route mit flacherer Neigung im oberen Teil.
+      hash_origem: d749c1f2fe8135c2
+      origem: ia
+  U1Qvu2xB7k2IHV:
+    descricao:
+      texto: Schöne Route mit einem Bohrhaken am Einstieg, der nach der Erstbegehung
+        gesetzt wurde, da die Route ohne ihn sehr ausgesetzt war. Nach diesem ersten
+        Haken geht es bis zum Top mobil weiter, mit einigen guten Rissen und Löchern
+        für mittlere Friends, die allerdings nicht ganz offensichtlich sind. Bohrhaken
+        am Ausstieg.
+      hash_origem: ab54eb15af77365b
+      origem: ia
+    protecoes_moveis:
+      texto: Mittlere Friends
+      hash_origem: 2d6087007ddc0ea1
+      origem: ia
+  U9BPL5YC99IfIK:
+    descricao:
+      texto: Kletterei an guten Griffen über die gesamte Route.
+      hash_origem: 5155f5b435ff6de1
+      origem: ia
+  UHsSeBJxFPJsd9:
+    descricao:
+      texto: Route mit Einstieg unter einem Bogen neben einer Rinne.
+      hash_origem: fa91c69feefdc749
+      origem: ia
+  UQQNyI4JCAmyR0:
+    descricao:
+      texto: Variante der vorherigen Route. Fester Umlenker am Top.
+      hash_origem: affff09266d2c8b8
+      origem: ia
+  URpzo4mgyHb6SV:
+    descricao:
+      texto: Züge an kleinen Leisten und einige unangenehme Klipps. 6+2.
+      hash_origem: 1512bd8f7c6e88a2
+      origem: ia
+  UUDt1quFI4h8IE:
+    descricao:
+      texto: Kurze Route, aber mit interessanten Bewegungen; benötigt nur zwei Friends
+        (.3 und 1 BD).
+      hash_origem: dfd59ad60d8af09e
+      origem: ia
+    protecoes_moveis:
+      texto: Zwei Friends (.3 und 1 BD)
+      hash_origem: a331e4e62a5a7121
+      origem: ia
+  UWmfQCQ8cdwfFO:
+    descricao:
+      texto: Route bis zum Redaktionsschluss dieser Topo-Ausgabe noch ohne Rotpunkt-Durchstieg.
+      hash_origem: f0353c5a0f7f35df
+      origem: ia
+  Uhe8uICg6YSr2Z:
+    descricao:
+      texto: Beginnt in einer Verschneidung mit guten Platzierungen für mobile Sicherungsmittel
+        (ideal zum Üben) sowie einigen alten, unnötigen Haken (komplett clean kletterbar).
+        Wird in zwei Seillängen geklettert, mit einem gemischten Standplatz nach dem
+        Umrunden der Kante.
+      hash_origem: 4f26d227ea94902a
+      origem: ia
+    protecoes_moveis:
+      texto: Gute Platzierungen für mobile Sicherungsmittel (einige alte Haken)
+      hash_origem: a1c98c4ee3594d7a
+      origem: ia
+  UlWDEIo5sYVYQJ:
+    descricao:
+      texto: Route mit klar definierter Schlüsselstelle und insgesamt guten Griffen.
+        5+2.
+      hash_origem: 62e7902c27c27715
+      origem: ia
+  V2UrBrKXwT54IR:
+    descricao:
+      texto: Liegt am Bloco 3. Verläuft diagonal nach rechts und später vertikaler
+        bis zu einem Doppelstandplatz. Vorsicht beim Einstieg, da der erste Bohrhaken
+        hoch sitzt.
+      hash_origem: 122024a019f1c86e
+      origem: ia
+  V92DmOle0TI2PJ:
+    descricao:
+      texto: Variante, die „O Grande Encontro“ mit „Lúcifer“ verbindet. Heikle Linie
+        mit spärlichen Sicherungsmöglichkeiten.
+      hash_origem: aece50cc2ff34629
+      origem: ia
+  VcoBaUjANQqNqd:
+    descricao:
+      texto: Free Solo erstbegangen. Diese Route ist derzeit ohne Bohrhaken.
+      hash_origem: 15090cd17ef1c315
+      origem: ia
+  WQ2LCVCVgYCo5z:
+    descricao:
+      texto: 'Eine weitere sehr interessante Neuerschließung. Einstieg in einem dunklen
+        Riss, dann durch ein Rinnensystem direkt rechts an einem Baum vorbei bis zum
+        großen Band, wo sich die Schlüsselstelle befindet: Eine Sicherung vor dem
+        Zug gibt Vertrauen für die dynamische Bewegung zu einem Zacken, an dem man
+        sich verkeilt, um einen Camalot #4 zu legen und den Ausstieg aus dem Überhang
+        zu meistern. Weiter oben passiert man einen weißen Riss und folgt einem perfekten
+        Riss bis zum Ausstieg. Einen Satz Friends bis BD #4 und einen Satz Klemmkeile
+        mitnehmen.'
+      hash_origem: 8d36f103be95a0a0
+      origem: ia
+  WcNlBIzG2ccmt4:
+    descricao:
+      texto: Die höchste und klassischste Route des Gebiets. Einstieg über eine schöne
+        überhängende Sequenz in bestem Boulder-Stil, danach weiter an einer wunderschönen
+        Kante bis zum Ausstieg in einem steilen Überhang. 11 Bohrhaken plus 2 Ringe
+        am Umlenker. Längere Expressschlingen (30 und 60 cm) sind empfehlenswert.
+      hash_origem: 84cd1547a31a1551
+      origem: ia
+    tipo_ancoragem:
+      texto: Zwei Ringe
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  WwH6x69udOkQYr:
+    descricao:
+      texto: |-
+        Diese Wand liegt auf der Rückseite des linken Pontão (von der Straße aus gesehen) und ist daher vom Eingang des Cemonta aus nicht sichtbar.
+
+        Da sie nach Osten ausgerichtet ist, haben die Routen morgens Sonne und liegen den größten Teil des Nachmittags komplett im Schatten.
+
+        Diese Routen werden häufig von Kletterern genutzt, die neu an den Três Pontões sind, da sie kürzer sind und einen einfachen Zugang zum Gipfel bieten, sodass sich an den Routen dieses Pontão problemlos ein Toprope einrichten lässt.
+
+        Für den Zustieg nimmt man entweder den Hauptpfad (Beginn am kleinen Eisentor neben der Schutzhütte) oder – falls man das Gelände des Cemonta nicht betreten hat – einen Zugang, der 150 Meter hinter dem Haupttor von der Schotterstraße abzweigt, wie in der Skizze oben gezeigt. Dieser Pfad führt zum Fuß des Pontão Maior; dort geht man nach links am Pontão Médio vorbei und umrundet den gesamten Fels.
+
+        Es gibt auch einen kürzeren Zustieg für diesen Bereich, ohne an den anderen Pontões vorbeizugehen; er beginnt hinter der Schutzhütte.
+      hash_origem: 00d62fd80be22812
+      origem: ia
+  WyBWexfIBXeI9F:
+    descricao:
+      texto: Die erste Route des Sektors und zugleich die leichteste. Eine Gleichgewichts-Schlüsselstelle
+        am Einstieg macht es kleineren Kletterern etwas schwerer, danach geht es sehr
+        leicht bis zum Ausstieg. Diese Route und ihre Nachbarroute liegen nachmittags
+        im Schatten.
+      hash_origem: 6282a88697277af8
+      origem: ia
+  Wz8EiPQRlPgqsL:
+    descricao:
+      texto: Kurze, aber von Anfang bis Ende explosive Route. Schwer abzubauen, macht
+        mit vorgehängten Expressen deutlich mehr Spaß.
+      hash_origem: 3928fa8bed0218a8
+      origem: ia
+  XMD5WSSv5ZOaj7:
+    descricao:
+      texto: Route, die auf derselben Wandseite rechts von Dança Macabra beginnt und
+        auf halber Höhe auf die andere Seite der Kante wechselt, wo sie bis zum Ende
+        weiterführt. Anders als der lokale Standard verlangt ihre geneigte Gleichgewichtskletterei
+        mit wenigen Griffen saubere Fußarbeit und erinnert an alpine Mehrseillängen.
+        9+2
+      hash_origem: 84b77956a47ff347
+      origem: ia
+  XOgRGu8LuoJGVw:
+    descricao:
+      texto: Erste eröffnete Route des Sektors und zugleich die größte Klassikerin!
+        Bietet eine sehr interessante technische Kletterei. Eigenwillige Züge an Löchern,
+        Auflegern und Gleichgewichtspassagen machen sie zu einer anspruchsvollen Route,
+        weshalb sie anfangs überbewertet wurde. Teilt sich den Umlenker mit Ácido
+        Clorídrico. 5 Bohrhaken plus Umlenker.
+      hash_origem: 2044a6cc18b77612
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  Xl8I4msI0U2U4D:
+    descricao:
+      texto: Leicht überhängende Route, jedoch mit guten Griffen. Es empfiehlt sich,
+        die zweite Expresse vor dem Einstieg einzuhängen. 5+2.
+      hash_origem: 9db499762edf95df
+      origem: ia
+  XwPg9HUTcnLZsb:
+    descricao:
+      texto: Geneigte und gut abgesicherte Route. Gut geeignet zum Üben von Gleichgewichtszügen
+        und für Vorstiegseinsteiger.
+      hash_origem: d699f5176d1fe568
+      origem: ia
+  YWhcRaq2nVm1Pb:
+    descricao:
+      texto: Die Schlüsselstelle liegt im schönen Einstiegsriss, abgesichert mit großen
+        Friends und Stoppern. Weiter an Griffen und zum Schluss über einen leichten,
+        schönen Riss diagonal nach rechts neben einem breiteren, schmutzigen Riss.
+      hash_origem: 97df4b1fa748da64
+      origem: ia
+  YjBKPMikSzkipy:
+    descricao:
+      texto: |-
+        ## Sektoren von Caburu
+
+        Dieses Klettergebiet umfasst 2 Sektoren, die sich auf 2 Blöcke verteilen. Sie liegen auf der Rückseite des Gebirgszugs auf der gegenüberliegenden Seite des Tals von Cemonta.
+
+        ## Vorstellung
+
+        Sektor aus schönem, solidem Quarzit mit Routen von 10 bis 25 Metern Länge. Es gibt sowohl gebohrte als auch mobile Routen. Ein vielseitiger Spot für alle Niveaus mit verschiedenen Schwierigkeitsgraden. Bewaldetes Gelände, sodass alle Wandfüße ganztägig im Schatten liegen; die Routen bekommen nachmittags Sonne.
+
+        Es gibt zwei Zustiege: einer führt von unten aus dem Dorf Cunha herauf, der andere von oben vom Lenheiro über den Pfad des Sektors Campina do Caburu, über den Kamm und hinab bis zum Wandfuß; letzterer hat weniger Anfahrt, erfordert aber deutlich mehr Gehzeit.
+
+        ## Anfahrt und Zustieg
+
+        ### Cunha-Pfad (kürzer)
+
+        In São João Del Rei die Bundesstraße BR494 Richtung Ritápolis nehmen und den Kilometerzähler an der Tankstelle rechts gleich zu Beginn der Straße auf null stellen. 3 km fahren und links abbiegen, wo Schilder zur Pousada Flor de Iris und nach Caburu/Fé/Cunha weisen. Kurz nach Verlassen der Hauptstraße folgt eine Kreuzung: geradeaus weiterfahren. Weitere 3 km bis zu einer Gabelung an einer Bushaltestelle fahren und dort links Richtung Povoado do Cunha abbiegen. Der Hauptpiste weitere 3 km bis zu einem Eisentor folgen und vor dem Tor parken. Der Pfad beginnt in einem kleinen Wäldchen gleich links neben dem Tor, wo man unter dem Zaun hindurchschlüpfen kann. Die Weide in Richtung der Eukalyptusbäume hinaufsteigen, den Eukalyptuswald durchqueren und durch das Holztor (Tronqueira) hinausgehen. Auf der Weide dem Zaun bis zum nächsten Holztor folgen, dieses passieren und wenige Meter weiter nach dem nächsten Zaun suchen: in einer Senke führt ein Durchlass in einer Wasserrinne unter dem Zaun hindurch. Nach dem Zaun die Weide nach links hinaufsteigen, bis man auf einen Pfad trifft, diesem in den Wald hinein folgen, im Wald etwa 50 Meter gehen und links einen Pfad entlang eines kleinen rechteckigen Felsblocks nehmen, um den Sektor zu erreichen. An unklaren Stellen wurden Plastikbänder an die Bäume gebunden.
+
+        ![Zustiegspfad von Cunha](imagens/grupo_caburu_setor_caburu_debaixo_p0_i2.webp)
+
+        ## Fotos
+
+        ![Tio Nem bei der Erstbegehung der Route Verdinho Cabuloso](imagens/grupo_caburu_setor_caburu_debaixo_p2_i2.webp)
+      hash_origem: 9566cd6bba5dbb69
+      origem: ia
+  YntDcwIw79LnMD:
+    descricao:
+      texto: Kurze Route ganz links am Felsblock. Besitzt zwei Bohrhaken und einen
+        Doppelstandplatz.
+      hash_origem: d234c6afd46b44d7
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  YoOqE1jDgEp0iR:
+    descricao:
+      texto: Diese Route befindet sich, ebenso wie die vier folgenden, in einer Halle
+        im vorderen Teil der Rota Interna.
+      hash_origem: 088132bff97135d0
+      origem: ia
+  YoyRoeffCpnkiI:
+    descricao:
+      texto: |-
+        Das jüngste Klettergebiet der Stadt, entdeckt im Jahr 2017. Es erfreut sich wachsender Beliebtheit, da es sehr abwechslungsreiche Routen in Schwierigkeitsgrad, Höhe und Stil sowie dank eines angenehmen Waldes den ganzen Tag über Schatten bietet. Ein weiterer Pluspunkt ist der einfache Zustieg (nur 10 Minuten Fahrt auf Asphalt und weitere 20 Minuten leichte Wanderung). Die Sektoren liegen sehr nah beieinander.
+
+        ## Anfahrt
+
+        Von São João kommend die BR 265 Richtung Lavras nehmen. Vom letzten Kreisverkehr (Tejuco) sind es genau 5 km bis zur Abzweigung Rio das Mortes; dort abbiegen. Bei der Einfahrt in den Ort nach der Schule rechts abbiegen und anschließend erneut rechts auf die Hauptstraße (Avenida Principal). Immer geradeaus auf der Avenida bleiben, bis der Mittelstreifen endet und die Schotterstraße beginnt. Der Zustiegspfad beginnt 150 Meter nach Beginn der Schotterstraße auf der linken Seite; Fahrzeuge können dort am Straßenrand geparkt werden.
+
+        ![Zustiegskarte und Lage der Sektoren von Rio das Mortes](imagens/grupo_rio_das_mortes_p0_i2.webp)
+
+        **Kartenlegende:**
+        - **Durchgezogene rote Linie:** Pfad
+        - **Gestrichelte rote Linie:** Schwach erkennbbarer Pfad
+        - **Gelbe Linie:** Zaun
+        - **Markierte Sektoren:**
+          - **1:** Setor De Cima
+          - **2:** Setor Thundercats
+          - **3:** Setor Salão
+          - **4:** Setor Namata
+        - **Orientierungspunkte:** Avenida Principal do Rio das Mortes, Asphalt, Schotterstraße (Estrada Real), Brücke, Bach, Kleiner Hof (Fazendinha), Zaun, Wald, Lichtung.
+
+        ## Zustieg zu den Sektoren
+
+        **Achtung:** Etwa 50 m nach dem kleinen Hof vom Zaun weghalten, um den Pfad zu nehmen, der stärker den Hang hinauf durch die Mitte der Weide führt und später den oberen Zaun umgeht. Im Wald angekommen, zweigt nach etwa 200 m rechts neben einer schlammigen Stelle mit dicken Lianen ein Pfad bergauf ab, der direkt zu den Sektoren Namata (4) und Salão (3) führt. Alternativ kann man geradeaus weitergehen, um zuerst die Sektoren De Cima (1) und Thundercats (2) zu besuchen. Für diese zweite Option auf der Weide in Sektornähe einen schwach erkennbaren Pfad nach rechts nehmen.
+
+        Es gibt einen Pfad, der den Sektor Salão (3) direkt mit dem Sektor Thundercats (2) verbindet.
+      hash_origem: 1218bed304039946
+      origem: ia
+  YuWr3n1ojM0zyV:
+    descricao:
+      texto: Schöne Route, vor allem im oberen Teil. Ihr Einstieg liegt hinter dem
+        Top der vorherigen Route. Bei der Erstbegehung wurde der Ausstieg über die
+        rechte Kante geklettert, doch Wiederholer steigen meist geradeaus durch den
+        schönen, offensichtlichen Hauptriss.
+      hash_origem: f9c67e514dfde62b
+      origem: ia
+  Z3msjudWpVR1hv:
+    descricao:
+      texto: |-
+        Ein kleiner Felsblock auf der linken Seite des Pfads hinauf zu den Três Pontões, wenige Meter vor dem Einstiegsbereich des Pontão Maior.
+
+        Typisch sind kurze, kräftige Routen, bei denen kleine Griffe die Kletterei von Anfang bis Ende hart machen. Sowohl die Routen als auch der Wandfuß liegen den ganzen Tag im Schatten, da der Block komplett unter der Baumgrenze steht.
+      hash_origem: 3de92a6c881d736b
+      origem: ia
+  ZH7Myboq6PyvOR:
+    descricao:
+      texto: Vorsicht beim Klettern dieser Route wegen Stürzen nahe der Wand hinter
+        dem Kletterer.
+      hash_origem: 57a5fe2011068900
+      origem: ia
+  Zb0d8qAFDkedRV:
+    descricao:
+      texto: Die Route beginnt in einem breiten, schmutzigen Riss zwischen zwei eingebohrten
+        Routen. Danach führt sie in die große Felshöhle und folgt einem perfekten
+        Riss im hinteren Bereich. In der Regenzeit oft recht feucht. Ein Satz Friends.
+      hash_origem: bf84951e02ca320e
+      origem: ia
+  a5Oc0ewZ9NeK3R:
+    descricao:
+      texto: Kurze und leichte Route, ideal für Einsteiger ins traditionelle Klettern
+        mit mobilen Sicherungsmitteln.
+      hash_origem: 881bcd74b832ee45
+      origem: ia
+  a6UHt7Rsd4sjpy:
+    descricao:
+      texto: Technische Route mit Boulder-Einstieg, weiter über abschüssige Griffe
+        und komplexe Bewegungen.
+      hash_origem: 8bd20cfbf222e20d
+      origem: ia
+  aIWpjyJkLYCxc4:
+    descricao:
+      texto: Besitzt einen ganz eigenen Stil an abschüssigen Slopern und wechselt
+        zwischen Kraft- und Gleichgewichtszügen. 5+2.
+      hash_origem: 5b76a04db77cb2ff
+      origem: ia
+  alYrB5snvEyngh:
+    descricao:
+      texto: Einstieg über eine kurze, überhängende Passage, in der sich die Schlüsselstelle
+        befindet.
+      hash_origem: 0eadaa3757c80737
+      origem: ia
+  apAT5uQH8Ih7t7:
+    descricao:
+      texto: Wunderschöne Route. Teilt den Einstieg mit Esalianos über die ersten
+        beiden Bohrhaken und zieht dann nach links, wo nur noch ein weiterer Bohrhaken
+        steckt und es danach mit mobilen Sicherungsmitteln bis zum Ende weitergeht.
+        Der Einstieg führt über eine Abfolge von Griffen, gefolgt von einem schwieriger
+        abzusichernden Risssystem, bis ein größerer Riss erreicht wird.
+      hash_origem: f1c2d0270e79decb
+      origem: ia
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel bis zum Ende
+      hash_origem: ce580c3673c9bb5d
+      origem: ia
+  auYvOZ1jzPCJNJ:
+    descricao:
+      texto: 'Obwohl erst kürzlich erstbegangen, ist sie bereits ein Klassiker und
+        eine der schwersten Trad-Routen des Sektors. Neben der boulderartigen Schlüsselstelle
+        am Ende weist sie mehrere weitere technische Züge auf. Erstbegangen über den
+        schönen Riss, der bereits als Variante der vorherigen Route genutzt wurde;
+        am Band geht es geradeaus weiter zwischen Felsblöcken hindurch bis zu einer
+        überhängenden Rinne, die ebenfalls anspruchsvoll ist. Einen Satz Friends bis
+        BD #4 (für das Routenende) sowie einen Satz Klemmkeile mitnehmen.'
+      hash_origem: b929769adb358d3c
+      origem: ia
+  awbwGbBqo6LKFD:
+    descricao:
+      texto: Einer der Klassiker und vielleicht die meistwiederholte Route des Sektors.
+        Technische Route, die gutes Lesen und Ausdauer verlangt. 6+2.
+      hash_origem: 07770f51cc6a7759
+      origem: ia
+  b1VeoIgizJTiXB:
+    descricao:
+      texto: Kurze Variante, die die Schlüsselstelle der Route „Praga Divina“ umgeht,
+        indem sie durch eine gute Rinne rechts der Hauptroute führt, mit guten Sicherungsmöglichkeiten
+        für mittlere und große Friends.
+      hash_origem: 03448df57ba1aca0
+      origem: ia
+    protecoes_moveis:
+      texto: Mittlere und große Friends
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  b3OfcK5MuZIcaQ:
+    descricao:
+      texto: Route mit einigen Bändern im Verlauf der Kletterei.
+      hash_origem: c734279cf9fe5067
+      origem: ia
+  b6lCh8sGzpgpMZ:
+    descricao:
+      texto: Die erste hier erstbegangene Route, die dem Sektor seinen Namen gab.
+        Sie folgt einer diagonalen Linie nach links an großen Griffen. Allerdings
+        ist sie GEFÄHRLICH, da ein Sturz vor dem dritten Bohrhaken – wie bereits geschehen
+        – bis auf den Boden führen kann. Daher sollte nur einsteigen, wer diesen Grad
+        sicher beherrscht.
+      hash_origem: a833f57b91926f63
+      origem: ia
+  bESfwAWf4X0nFZ:
+    descricao:
+      texto: Einzige Clean-Route des Sektors, am Bloco 3 links neben Parabolts em
+        Fúria gelegen. Standplatz mit mobilen Sicherungsmitteln und Abstieg zu Fuß.
+      hash_origem: 091729a40c036990
+      origem: ia
+    protecoes_moveis:
+      texto: Mobiler Standplatz
+      hash_origem: a5bc11a2ec325cde
+      origem: ia
+  bknMcI54CiVQeK:
+    descricao:
+      texto: Route mit Einstieg neben einem senkrechten Riss bis zum Standplatz, nahe
+        der Route Ato de Serviço. Bienen auf der linken Seite.
+      hash_origem: 03399fc96415e832
+      origem: ia
+  bxnlGD0vbwsDIU:
+    descricao:
+      texto: Erste Route des Sektors und eine der schönsten, solo erstbegangen. Einstieg
+        neben der vorherigen Route, danach folgt sie der Verschneidung und endet auf
+        dem Gipfel der Formation, die dem Sektor seinen Namen gibt. Ein Satz Friends
+        genügt. Für den Abstieg einen Zug nach rechts abklettern, über das Blockfeld
+        aufsteigen und zum festen Stand am Ende der Route Portal do Delírio queren
+        oder zu Fuß absteigen.
+      hash_origem: d434aa5ddeb7d0d5
+      origem: ia
+  cQ7NQ4tKg06v6E:
+    descricao:
+      texto: 'Zweite eröffnete Route im Sektor, extrem explosiv: Weite dynamische
+        Züge und präzise Bewegungen zehren an der Ausdauer des Kletterers, der vor
+        dem Einhängen des Umlenkers noch einen Überhang bezwingen muss. 4 Bohrhaken
+        plus zwei am Umlenker.'
+      hash_origem: 642bb1b76ef82a8c
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  cYIUCgfllUOf0j:
+    descricao:
+      texto: Route in einer schönen Rissverschneidung. Am Ende der Verschneidung zieht
+        sie in die große Felshöhle hinein und gelangt zwischen den Felsblöcken hindurch
+        zum Gipfel, wo sich ein Bohrhaken befindet. Ein Satz Friends (BD 5 oder 6
+        sichert am besten).
+      hash_origem: 4d37c90d49508b6f
+      origem: ia
+    protecoes_moveis:
+      texto: Ein Satz Friends (BD 5 oder 6 sichert am besten)
+      hash_origem: b187de5023ba8d16
+      origem: ia
+    tipo_ancoragem:
+      texto: Bohrhaken
+      hash_origem: ed40c9368380e74f
+      origem: ia
+  cmZcyr0NbpoG8M:
+    descricao:
+      texto: Leichte Kletterei zu Beginn und anspruchsvoll am Ende. Es empfiehlt sich,
+        die erste Sicherung bereits vor dem Einstieg einzuhängen.
+      hash_origem: faafbf6a239dcf79
+      origem: ia
+  da9IBfGwU1vpzm:
+    descricao:
+      texto: Beginnt an der Kante links des „Portal“, wird aber oft auch über den
+        offensichtlichen Riss direkt neben dem Portal geklettert, da dieser schöner
+        ist und weniger Seilzug verursacht – in dieser Variante dürfte die Bewertung
+        in den sechsten Grad steigen.
+      hash_origem: c683ea0fdb488e02
+      origem: ia
+  defz621puWrWrN:
+    descricao:
+      texto: Diese Route hat denselben Einstieg wie Nitroglicerina, zieht jedoch nach
+        der zweiten Sicherung horizontal nach links bis zu einem kleinen Dach. Danach
+        geht es vertikal bis zum Standplatz weiter. 6 + 2 Bohrhaken.
+      hash_origem: 149ff4dff90c3be0
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  dwNixZMbG7bGzh:
+    descricao:
+      texto: Einzige erstbegangene Route am Bloco 2.
+      hash_origem: dfe79486abebaf32
+      origem: ia
+  eVtrkhD7Qkk8xL:
+    descricao:
+      texto: A Profecia wurde ursprünglich in einem Zug bis zum zweiten Umlenker erstbegangen,
+        doch musste in der Mitte ein Zwischenstand gebohrt werden, um das Abseilen
+        mit einem 60-m-Seil zu ermöglichen. Wer jedoch eine etwas leichtere Kletterei
+        sucht, findet schon bis zur ersten Seillänge (P1) einen echten Klassiker!
+        11 Expressen mitnehmen.
+      hash_origem: bb9974dd2a81325d
+      origem: ia
+  eWuJ7s5hxxkfVn:
+    descricao:
+      texto: Route mit sehr technischer und schwer lesbarer Schlüsselstelle, die auch
+        etwas Kopf erfordert. 6+2.
+      hash_origem: 2a213e92163d9c88
+      origem: ia
+  emgWdzz8JCU5yM:
+    descricao:
+      texto: Eine kurze Route, aber von seltener Schönheit! Mit besonderen Griffen
+        wie Zwei- und Dreifingerlöchern und großer Griffvielfalt. Trotz des Grades
+        kurz, aber fordernd. Es empfiehlt sich, mit eingehängter erster Expresse loszuklettern.
+      hash_origem: 0f4ad7645d16c906
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  esQ4FNEDN9ZOp5:
+    descricao:
+      texto: |-
+        Dies ist die von der Straße aus sichtbare Wand des Pontão. Für den Zustieg nimmt man dieselben Pfade wie zur oben genannten Face Leste, die gleich nebenan um die große Kante liegt.
+
+        *Vivianne Sawczuk in der Variante Teto da Guerra e Paz*
+      hash_origem: 7e6ab81d964b06a0
+      origem: ia
+  fH9meA18Hte60z:
+    descricao:
+      texto: Kurze und leichte Route entlang eines geraden, etwas schmutzigen Risses.
+        Keine Wiederholungen bekannt.
+      hash_origem: d4f9a27f10495c96
+      origem: ia
+  fN2YsfZ2WmDqbq:
+    descricao:
+      texto: Harter Einstieg im griffbetonten Überhang, gefolgt von Reibungskletterei
+        an Mikroleisten; die zweite Hälfte ist leicht.
+      hash_origem: 0b9de9c746bd1679
+      origem: ia
+  fylzvNWe5xIIyI:
+    descricao:
+      texto: Route entlang der Außenseite der großen Kante. Bietet tolle Fotoperspektiven
+        aus dem Inneren des Salão. Hat 5 Bohrhaken sowie zwei Ringe am Umlenker.
+      hash_origem: a02b8c95c75293a8
+      origem: ia
+    tipo_ancoragem:
+      texto: Zwei Ringe
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  gDONrAguWy8waC:
+    descricao:
+      texto: 'Besondere Route des Sektors: technischer Einstieg, danach im geneigten
+        Gelände über eine Formation, die einer Brücke ähnelt.'
+      hash_origem: 0dc5a8f6b0415cad
+      origem: ia
+  gfKmwX2oBTDTnf:
+    descricao:
+      texto: Schöner Riss mit nur einem Bohrhaken am Ende. Man kann jedoch vom Doppelstandplatz
+        der Nachbarroute abseilen.
+      hash_origem: 7a04dd3e5ee05327
+      origem: ia
+  giMVoI0nWe5p0I:
+    descricao:
+      texto: Beginnt in einer wunderschönen Folge von Rissen in Piaz-/Gegendrucktechnik,
+        hervorragend abzusichern mit kleinen und mittleren Friends. Geht weiter auf
+        kleine Griffe in Passagen mit zwei Bohrhaken. Im oberen Teil folgt eine weitere
+        Reihe vereinzelter Risse mit leichteren Zügen bis zum Standhaken am Top.
+      hash_origem: 6fbd24f33863574e
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine und mittlere Friends
+      hash_origem: 3bd3e9f721e2dc6d
+      origem: ia
+  hXBOv38NHafdlX:
+    descricao:
+      texto: Beginn der Route Casika mit Ausstieg auf dem Band und Abstieg zu Fuß.
+        Zum Abbauen kann man rechts bis zum Umlenker von Casika hochsteigen und von
+        oben ein Abseilseil einrichten.
+      hash_origem: 4965a0e36a7fddd7
+      origem: ia
+  hygQ0dLTh4zJoo:
+    descricao:
+      texto: 6 Bohrhaken plus Doppelstandplatz oben.
+      hash_origem: f78d34c36cb4b473
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  iDNSzwPgA8Zr88:
+    descricao:
+      texto: Gut geeignet zum Trainieren der Heelhook-Technik im Überhang.
+      hash_origem: a65da4f6bb540a3f
+      origem: ia
+  iHAelGtTdppvx7:
+    descricao:
+      texto: |-
+        # Falésias do Lenheiro
+
+        Hierbei handelt es sich nicht genau um einen einzelnen Sektor, sondern um das gesamte Felsmassiv vom Bloco dos Dois Dedos bis zu den Três Pontões mit zahlreichen Routen in kleinen Sektoren oder vereinzelt dazwischen. Hier liegen auch die militärischen Übungssektoren namens Paredão 1, 2, 2½, 3 und 4 (letzterer befindet sich auf der Rückseite des Berges), die auf der Karte am Anfang dieses Topos eingezeichnet sind. Die Übungsrouten sind am Fels mit den Nummern 1 bis 10 aufgemalt, meist mobil abzusichern oder als leichte Toprope-/Abseilrouten eingerichtet und können von Interessierten genutzt werden.
+
+        ## Paredão 2,5
+
+        Felsblock, der zu den Falésias do Lenheiro gehört.
+
+        ## Bloco Oculto
+
+        Schöner, gut versteckter Block im oberen Bereich des Felsmassivs mit etwas kompliziertem Zugang (siehe Karte am Anfang dieses Topos). Erreichbar vom CEMONTA aus, indem man am Paredão 1 entlang bis ans linke Ende geht und dann über ein Blockfeld aufsteigt, oder über den Paredão 2 diagonal nach rechts die Felswand hinauf.
+      hash_origem: beb428c76e7d0278
+      origem: ia
+  iHcRkKegVCjszC:
+    descricao:
+      texto: Route an Zangengriffen und abschüssigen Griffen.
+      hash_origem: 29814775bf54ecfd
+      origem: ia
+  iKMWfLr3A4GDa2:
+    descricao:
+      texto: Der Einstieg liegt hinter einem großen Block und ist daher von außen
+        nicht zu sehen. Beginnt in einem mittelbreiten Kamin bis zu einem Band, wechselt
+        in einen breiten Kamin und tritt zwischen den Felsblöcken wieder heraus. Danach
+        weiter an Griffen.
+      hash_origem: 1d36db2d9acebc1d
+      origem: ia
+  ifLpa0OgkXk5px:
+    descricao:
+      texto: Route entlang eines schönen Risssystems. Der Einstieg ist etwas technischer,
+        danach geht es über gute Griffe weiter.
+      hash_origem: 5d1763f8681d1b5e
+      origem: ia
+  ipFTQhbGFWfs7J:
+    descricao:
+      texto: Route in einem Felsstreifen mit einigen fragwürdigen Griffen.
+      hash_origem: b7073ab3f073949b
+      origem: ia
+  j1WimvhcUUp2HC:
+    descricao:
+      texto: 'Dies ist die beste Möglichkeit, den Gipfel des Pontão Menor zu erreichen,
+        um für die Routen dieses Sektors ein Toprope einzurichten: Sie ist nicht nur
+        kurz und leicht bewertet, sondern verfügt auch über zwei fixe Zwischensicherungen.'
+      hash_origem: 0f034bebbf3e1163
+      origem: ia
+  j84sNJONpBgkT4:
+    descricao:
+      texto: |-
+        # Cachoeira Pedra do Índio (Marco Zero)
+
+        Dieser Sektor liegt direkt neben dem Wasserfall Pedra do Índio im Wasserfallkomplex von Bom Despacho, auch bekannt als Marco Zero wegen eines historischen Meilensteins der Estrada Real am Eingang.
+
+        Er liegt direkt an der alten Straße (Estrada Velha) zwischen São João Del Rei und Tiradentes, gehört jedoch zur Gemeinde Santa Cruz de Minas, einem ehemaligen, heute eigenständigen Stadtteil von Tiradentes.
+
+        Der Ort liegt sehr stadtnah; je nach Startpunkt ist er sogar schneller zu erreichen als die Serra do Lenheiro selbst. Für die Anfahrt einfach „Totem Marco Zero“ in Google Maps eingeben. Der kleine Zustiegspfad zu den Routen befindet sich links neben den ersten Wasserfällen.
+
+        *Lucas Agostini beim Klettern der Route Cacique*
+      hash_origem: 3b3e5f6c4fc3c252
+      origem: ia
+  jOd7WTyEJz914k:
+    descricao:
+      texto: Route in einem gelben Felsstreifen mit guten Griffen zu Beginn.
+      hash_origem: fcdd7cfd58f8c21f
+      origem: ia
+  jPAltt7zZixKe7:
+    descricao:
+      texto: Route genau in der Mitte des senkrechten, helleren Felsblocks. Sie hat
+        nur zwei Bohrhaken in der oberen Hälfte und einen Doppelstandplatz am Ausstieg.
+        Für den Aufbau eines Topropes mindestens zwei 120-cm-Schlingen mitnehmen.
+      hash_origem: c5e21b46cb3211dd
+      origem: ia
+  jPEpoghzQMxN8f:
+    descricao:
+      texto: Gut geeignet zum Üben des Legens mobiler Sicherungsmittel. Mobiler Standplatz
+        oben und Abstieg zu Fuß.
+      hash_origem: 6e79d14654f9e196
+      origem: ia
+  jTp3BZpqySaHl2:
+    descricao:
+      texto: Die Linie beginnt an Griffen und führt dann über gute Aufleger weiter.
+        Sie umrundet die gesamte Kante diagonal nach links, bis sie den Umlenker von
+        Ácido Lático erreicht. 6 Bohrhaken plus Umlenker.
+      hash_origem: 1a42f20982baf71f
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  jXD7YAegH5VhhV:
+    descricao:
+      texto: Gehört ebenfalls zu den ersten Sportkletterrouten der Serra do Lenheiro.
+        Kurz und explosiv mit Zügen durch das Dach ist sie ein echter Klassiker an
+        einem sehr angenehmen und außergewöhnlichen Ort. Gute Option bei Regenwetter.
+      hash_origem: a049757cc36f1acb
+      origem: ia
+  jaxYPnpEY00Sqg:
+    descricao:
+      texto: Route zum Zeitpunkt der Veröffentlichung dieser Ausgabe noch ohne Begehung.
+        Einstieg links neben einem breiten Riss.
+      hash_origem: 617a58b710e3ae84
+      origem: ia
+  jl1y5tI29Lmcde:
+    descricao:
+      texto: Route mit einem explosiven Boulder-Einstieg; dynamische Züge und weite
+        Bewegungen an großen Griffen verleihen ihr eine seltene Schönheit. Das Ende
+        der Route wird mit Route Nummer 3 geteilt.
+      hash_origem: 8af9704b2dc97114
+      origem: ia
+  jpBkHvmdrR1mUK:
+    descricao:
+      texto: Technische Schlüsselstelle am Einstieg. 6 + 2 Bohrhaken.
+      hash_origem: d4d591b2801796d3
+      origem: ia
+  kGyssQFMIUILfF:
+    descricao:
+      texto: Route zum Zeitpunkt der Veröffentlichung dieser Ausgabe des Topos noch
+        ohne Begehung.
+      hash_origem: 226fb312f4dbdd24
+      origem: ia
+  kJNk7kWKseMZ5d:
+    descricao:
+      texto: |-
+        Dieser Sektor ist bei Sportkletterern berühmt geworden, die eine athletischere Kletterei suchen. Seine Routen sind in der Regel stark überhängend und physisch anspruchsvoll. In der näheren Umgebung gibt es zudem eine große Anzahl von Bouldern, die in einem eigenen Topo behandelt werden, das über den Link am Anfang dieses Führers erreichbar ist.
+
+        ### Zustieg und Parken
+
+        > **Achtung:** Der Parkplatz für diesen Sektor wurde verlegt! Von der Hauptstraße kommend biegt man einige Meter vor dem CEMONTA rechts ab, fährt am Sendemast vorbei auf ein Tor zu, an dem man früher die Fahrzeuge abgestellt hat; nun fährt man durch dieses Tor hindurch und folgt der Hauptpiste bis zum nächsten Tor, wo sich der Parkplatz befindet.
+
+        Der Zustiegspfad beginnt direkt am Parkplatz und verläuft entlang des Zauns mit den Eukalyptusbäumen. Kurz darauf stößt man auf den alten Pfad; an dieser Gabelung nimmt man den steilen, schottrigen Weg bergauf. Weiter oben, hinter einer Steinmauer, verlässt man den Hauptpfad und folgt einem Pfad nach rechts in ein kleines Wäldchen. Danach steigt der Weg leicht zwischen Felsplatten an. Am Ende des Anstiegs ist der Sektor bereits links des Pfads sichtbar. Auf der Karte am Anfang dieses Topos sind diese Wege eingezeichnet – als Faustregel gilt jedoch, sich immer bergauf zu halten, da der Sektor oben auf dem Höhenzug liegt.
+
+        ## Bloco 1
+
+        Dies ist der Hauptblock des Sektors, an dem sich die meisten Routen konzentrieren. Durch seine ausgeprägte Neigung unterscheidet er sich von allen anderen Felsen der Stadt. Seine Routen verlangen Kraft und Ausdauer, bieten aber meistens große Griffe und gute Rastpunkte. Ein weiterer Pluspunkt ist zweifellos die Möglichkeit, auch an Regentagen zu klettern: Durch den starken Überhang bleibt der Fels selbst bei Regen trocken. Die besten Fotos gelingen am späten Nachmittag.
+
+        ## Bloco 2
+
+        Dieser Block liegt links neben Bloco 1 und besitzt eine einzige Kletterroute sowie einige Boulder an seiner Flanke. Wenn man über den Hauptpfad ankommt, sieht man beide Blöcke direkt nebeneinander.
+
+        ## Bloco 3
+
+        Seitenwand links von Bloco 1. Für einen einfachen Zustieg folgt man einem Pfad, der zwischen Bloco 1 und Bloco 2 hinabführt. Von diesem Block aus sieht man im Hintergrund die Erhebungen der Pedra da Rapadura.
+
+        Dieser Sektor ist bei Sportkletterern berühmt geworden, die eine athletischere Kletterei suchen. Seine Routen sind in der Regel stark überhängend und physisch anspruchsvoll. In der näheren Umgebung gibt es zudem eine große Anzahl von Bouldern, die in einem eigenen Topo behandelt werden, das über den Link am Anfang dieses Führers erreichbar ist.
+
+        ![Jonatas Lima am Ende der Route Apocalipse](imagens/setor_ave_maria_p2_i2.webp)
+      hash_origem: a3e2cf2643bb25eb
+      origem: ia
+  kZGCpTxmDMgAho:
+    descricao:
+      texto: Derzeit die schwerste Route im Rio das Mortes. Zieht mitten durch das
+        große Dach und folgt danach guten Griffen.
+      hash_origem: 2c423f9d208cc39a
+      origem: ia
+  kdbgW74YHDj4BR:
+    descricao:
+      texto: Diese Linie kreuzt die vorherigen Routen mit einer Schlüsselstelle am
+        Ende.
+      hash_origem: bff999746e2e79d5
+      origem: ia
+  l7prQT0ilIHWnZ:
+    descricao:
+      texto: Einer der großen Klassiker des Sektors mit der beeindruckendsten Einzelbewegung!
+      hash_origem: c1126eb2b4da652d
+      origem: ia
+  lNyqNwPcUEeMDj:
+    descricao:
+      texto: 'Eine Linie, die die wichtigsten Routen verbindet und den gesamten Sektor
+        quert. Geschätzte Bewertung: 9?. Sie startet über Pelo Amor de Deus, klettert
+        vor dem Umlenker über Estigma hinab zum Einfingerloch-Zug von Purgatório,
+        macht den Zug von Pão que o Diabo Amassou, steigt über das Finale von Apocalipse
+        hinauf und quert anschließend über Ajoelhou Tem Que Rezar zurück. Zuletzt
+        klettert sie über Oratório hinauf und endet am Umlenker von Primeira Comunhão.
+        Noch ohne Begehung.'
+      hash_origem: 0b959e21649fc43f
+      origem: ia
+  lsgRnVpwwaN83H:
+    descricao:
+      texto: Lange, abwechslungsreiche und gut abgesicherte Route. Ebenfalls sehr
+        beliebt, da sie die einzige dieses Grades im Sektor ist. 7+2.
+      hash_origem: ef9555653a96f3f3
+      origem: ia
+  mG8iiXA5J4kTqN:
+    descricao:
+      texto: Schöner Riss über einen Großteil der Route, unterbrochen von Passagen
+        an guten Griffen.
+      hash_origem: 897d7236968edaee
+      origem: ia
+  mLM2vQ8V6yn52D:
+    descricao:
+      texto: 'Diese Route liegt links von Quatro e Vinte, konnte aber nicht im selben
+        Foto abgebildet werden und erscheint daher nur auf dem Foto unten (Setor Namata).
+        Sehr interessante Route in einem für das Gebiet untypischen Stil: ihre Gleichgewichtsplatte
+        mit Mikroleisten erinnert an alpine Wände. Trotz der geringen Länge hat sie
+        komplexe Züge und wirkt dadurch länger, als sie tatsächlich ist.'
+      hash_origem: 5eca8d77b642f5e8
+      origem: ia
+  maF0IeElb3n8gq:
+    descricao:
+      texto: Technisch und im Alleingang erstbegangene Route, von der bislang keine
+        vollständig freie Wiederholung bekannt ist. Startet vom Band der „Ópera Selvagem“
+        (Pontão Médio) und folgt einer Verschneidung bis über das kleine Dach. Natürliche
+        Linie, perfekt für kleine Klemmkeile, Friends und Schlaghaken.
+      hash_origem: d95bdf529c86473f
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine Klemmkeile, Friends und Schlaghaken
+      hash_origem: a57ae8e4598b78fd
+      origem: ia
+  maFiAW3D3UqDEB:
+    descricao:
+      texto: Einstieg über Visão Além do Alcance mit Ausstieg am Band-Standplatz von
+        Macacos Ansiosos. Die einzige Option an diesem Felsturm für alle, die eine
+        leichtere Sportkletterroute suchen.
+      hash_origem: 8380196c1fb71915
+      origem: ia
+  mjJF31lc8mRkBy:
+    conteudo:
+      texto: "# VERHALTENSREGELN UND GENEHMIGUNG FÜR DIE NUTZUNG DES CAMPO ESCOLA
+        DE MONTANHISMO (CEMONTA)\n\n## SERRA DO LENHEIRO – TRÊS PONTÕES\n[\U0001F4E5
+        Antragsformular zur Nutzung des CEMONTA herunterladen (PDF)](anexos/ficha_autorizacao_cemonta.pdf)\n\n[\U0001F4E5
+        Risikoübernahmeerklärung herunterladen (PDF)](anexos/termo_reconhecimento_riscos_cemonta.pdf)\n\nDas
+        Campo Escola de Montanhismo (CEMONTA), besser bekannt als Lenheiro oder Três
+        Pontões, befindet sich in der Stadt São João del-Rei, MG, in einem Militärgebiet
+        im Eigentum der Brasilianischen Armee. Aus diesem Grund und für ein gutes
+        Verhältnis zwischen den Kletterern und dem für das Gebiet zuständigen 11º
+        Batalhão de Infantaria de Montanha (11º BI Mth) müssen die folgenden Regeln
+        eingehalten werden:\n\n1. Das 11º BI Mth führt das ganze Jahr über praktische
+        Übungen im CEMONTA durch. An Tagen mit militärischen Aktivitäten vor Ort ist
+        das Klettern für Zivilisten verboten.\n2. Vor dem Stellen eines Antrags muss
+        sich der Kletterer vergewissern, dass vor Ort keine militärischen Aktivitäten
+        stattfinden, indem er die der Federação de Escalada e Montanhismo de Minas
+        Gerais (FEMEMG) zugewiesenen Zeiträume prüft. In Ausnahmefällen kann eine
+        Nutzung des CEMONTA auch außerhalb dieser festgelegten Zeiträume möglich sein;
+        hierfür ist eine vorherige Kontaktaufnahme mit dem Bataillon wichtig.\n3.
+        Für den Genehmigungsantrag muss der verantwortliche Kletterer der Gruppe die
+        „Ficha para Autorização de uso do CEMONTA“ ausfüllen und sie mindestens sieben
+        Tage im Voraus per E-Mail an ciopmth@gmail.com an das 11º BIMth senden. Das
+        Bataillon antwortet dem Absender an dessen E-Mail-Adresse, ob der Antrag genehmigt
+        wurde oder nicht. Im Falle einer Genehmigung müssen sich alle Teilnehmer der
+        Gruppe zwischen 08:00 und 18:00 Uhr beim 11º Batalhão de Infantaria de Montanha
+        einfinden, um den „Termo de Reconhecimento de Riscos“ zu unterzeichnen und
+        die Schlüssel für die Sanitäranlagen des CEMONTA abzuholen.\n4. Nach dem Klettern
+        muss die Gruppe die Sanitäranlagen in demselben sauberen Zustand hinterlassen,
+        in dem sie übernommen wurden, und die Schlüssel beim 11º BIMth wieder abgeben.\n5.
+        Das Einbohren oder Erschließen von Routen ist verboten.\n6. Sämtlicher anfallender
+        Müll muss vom Kletterer wieder mitgenommen und an geeigneter Stelle außerhalb
+        des CEMONTA entsorgt werden.\n7. Bringt eure eigene Kletterausrüstung mit.
+        Das Bataillon verleiht keinerlei Material.\n8. Achtet darauf, das Gebiet so
+        sauber zu hinterlassen, wie ihr es vorgefunden habt.\n9. Alleingänge sind
+        verboten; das Klettern darf mindestens in einer Zweierseilschaft ausgeübt
+        werden.\n10. Bei jeder Art des Kletterns besteht absolute Helmpflicht.\n11.
+        Auf Sicherung während des Kletterns darf unter keinem Vorwand verzichtet werden,
+        sei es durch Seile und Sicherungsgeräte oder durch die Kletternden selbst
+        (Spotten/nahe Sicherung).\n12. Die Nutzung der Ausbildungshalle (Galpão de
+        Instrução) ist verboten.\n13. Die Notdurft darf ausschließlich in den vorhandenen
+        Sanitäranlagen des CEMONTA verrichtet werden.\n14. Das Fällen oder Schneiden
+        von Bäumen und Sträuchern sowie das Entfernen von Gras vor Ort ist verboten.\n\n15.
+        Der Konsum alkoholischer Getränke ist vor Ort verboten.\n16. Das Entzünden
+        von Lagerfeuern ist vor Ort verboten.\n17. Das Übertreten des Schutzzauns
+        um die Felsmalereien ist verboten.\n18. Die Genehmigung zur Nutzung des CEMONTA
+        berechtigt nicht zum Betreten anderer Privatgrundstücke.\n19. Während des
+        Kletterns im CEMONTA könnt ihr von Soldaten des 11º BIMth angesprochen werden,
+        die vor Ort patrouillieren. In diesem Fall genügt es, sich auszuweisen und
+        die erhaltene Genehmigung vorzuzeigen.\n20. Es ist verboten, Namen, Daten
+        oder Zeichen in Felsen, Bäume, Gebäude, Schilder oder sonstiges Eigentum des
+        CEMONTA einzuritzen;\n21. Es ist verboten, jeglichen Lärm zu verursachen,
+        der die örtliche Tierwelt stören könnte (z. B. Knallgeräusche, Schreie oder
+        die Nutzung von Audiogeräten jeglicher Art).\n22. Für Gruppenbesuche zur Durchführung
+        von Kletterkursen muss der Ausweis als Bergführer oder Ausbilder eines Vereins
+        oder einer Organisation vorgelegt werden, die den Verbänden oder Vereinigungen
+        der Confederação Brasileira de Montanhismo e Escalada (CBME) angeschlossen
+        ist.\n23. Konsum oder Besitz von Drogen in militärischem Bereich (CEMONTA)
+        wird mit derselben Strenge behandelt wie Drogenhandel; das Militärstrafrecht
+        unterscheidet gemäß Artikel 290 des Decreto-Lei Nº 1.001/69 nicht zwischen
+        Konsument und Händler.\n24. Bei Verstoß gegen eine dieser Regeln oder bei
+        jedem anderen Verhalten, das sich negativ auf den Erhalt des Gebiets auswirkt,
+        wird die verantwortliche Person des CEMONTA verwiesen und kann bei künftigen
+        Anträgen vom Zutritt ausgeschlossen werden, unbeschadet anwendbarer zivil-,
+        verwaltungs- und strafrechtlicher Konsequenzen.\n\nGUSTAVO TIYODI NAKASHIMA
+        - TC  \nKommandeur des 11º Batalhão de Infantaria de Montanha"
+      hash_origem: 06fe6b1975a386d8
+      origem: ia
+    titulo:
+      texto: CEMONTA-Regeln
+      hash_origem: bd45569bb4355317
+      origem: ia
+  mxwrunWQkgF9UH:
+    descricao:
+      texto: Leichteste Route des Sektors, ganz rechts. Gute Option für den ersten
+        Kontakt mit dem Klettern. Zwei Bohrhaken plus Doppelstandplatz.
+      hash_origem: 74c1b5da905dd7b4
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  n6Sc3eii5O62Z2:
+    descricao:
+      texto: Route in einem gelben Felsstreifen mit guten Griffen beim Einstieg neben
+        einer Rinne.
+      hash_origem: 222a0f1f67ba69ad
+      origem: ia
+  n6ZHPedpjmiyC2:
+    descricao:
+      texto: Steigt in derselben Rinne ein wie die vorherigen Routen, doch an deren
+        Ende umgeht man den großen Block rechts.
+      hash_origem: 682bd4428ab96acd
+      origem: ia
+  n82f98ZQcpnU8Q:
+    descricao:
+      texto: Erste Route des Sektors. Technische Linie, die gutes Routenlesen erfordert,
+        um den Durchstieg nicht zu verpatzen. 5+2 Bohrhaken.
+      hash_origem: 66fd2c812e24e17e
+      origem: ia
+  nHUi37zFgAR4vt:
+    descricao:
+      texto: Exponierte Route. Der Einstieg ist nicht schwer, doch die erste Sicherung
+        sitzt hoch in einem Riss, in dem auch die Schlüsselstelle liegt. Gleich danach
+        wechselt man in einen weiteren Riss weiter links und folgt diesem bis zum
+        Gipfel.
+      hash_origem: 597fd0638976dcce
+      origem: ia
+  nS6o4lP1ILgQlI:
+    descricao:
+      texto: Tolle Route mit überhängendem Einstieg und anschließend vertikaler Kletterei.
+      hash_origem: 1243b392baf7e228
+      origem: ia
+  nUqojuI57sc0XE:
+    descricao:
+      texto: Einzige komplett eingebohrte Route des Sektors (1/2-Zoll-Bohrhaken).
+        Ihre Schlüsselstelle liegt gleich am Einstieg in einem Überhang an guten Leisten
+        bis zu einem Band rechts. Ab dort dienen riesige Löcher als Griffe in leicht
+        überhängendem Fels.
+      hash_origem: f0fff16090cfe37f
+      origem: ia
+  nmYuLZHbYxst5I:
+    descricao:
+      texto: Dies war die erste erstbegangene Route im Sektor. Ihr Stil ähnelt dem
+        des Sektors Ave Maria, sie beeindruckt durch ihre Schönheit und bietet tolle
+        Fotomotive. Erstbegehungsdatum unbekannt.
+      hash_origem: 28873dc118391ba7
+      origem: ia
+  ny0mCBHG6xAzg2:
+    descricao:
+      texto: Die neueste Linie des Sektors. Verläuft vertikal bis zum vierten Bohrhaken,
+        wo sie in Clorídrico mündet und an Lático endet.
+      hash_origem: 5f511801eac0239c
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  oCKkGc2VoqL1YW:
+    descricao:
+      texto: |-
+        Dieser Sektor liegt versteckt oberhalb und rechts vom Bloco dos Dois Dedos. Der 5-minütige Zustieg beginnt 100 m nach Dois Dedos links neben einem Wassergraben, der die Straße quert.
+
+        Angenehmer Sektor mit vielfältigen Schwierigkeitsgraden und gutem Wandfuß. Es empfiehlt sich, früh zu kommen, da nachmittags starke Sonne auf die Wand fällt.
+      hash_origem: d70d5ed7ed575f73
+      origem: ia
+  oH6CsmHHu7qg2d:
+    descricao:
+      texto: 'Zweite eröffnete Route in diesem Sektor und eine der größten Klassikerinnen:
+        Ein Einstieg an einer riesigen Schuppe, diagonale Züge, Zweifingerlöcher,
+        Leisten und große Griffe machen diese Linie zu einer der gefragtesten.'
+      hash_origem: fb1cb2c8c503ba57
+      origem: ia
+  oVcU3617ZkSN4v:
+    descricao:
+      texto: Route mit Einstieg an großen Griffen nahe dem Eingang der Grotte.
+      hash_origem: 31326cf5bffde416
+      origem: ia
+  oZLOe0dY4S37bb:
+    descricao:
+      texto: Beginnt in einer schönen, diagonal nach links ziehenden Verschneidung
+        und erreicht den breiten Kamin, der fast die gesamte Wand vertikal durchzieht.
+        Wird jedoch gemieden, da sich am Einstieg ein großer Bienenstock befindet.
+      hash_origem: d8af3aa4549b0cf5
+      origem: ia
+  oj5r0Mx9hCsctM:
+    descricao:
+      texto: |-
+        Dieses Klettergebiet umfasst 2 Sektoren, die sich auf 2 Blöcke verteilen. Sie liegen auf der Rückseite des Gebirgszugs auf der gegenüberliegenden Seite des Tals von Cemonta.
+
+        ## Caburu Debaixo
+
+        Sektor aus schönem, solidem Quarzit mit Routen von 10 bis 25 Metern Länge. Es gibt sowohl gebohrte als auch mobile Routen. Ein vielseitiger Spot für alle Niveaus mit verschiedenen Schwierigkeitsgraden. Bewaldetes Gelände, sodass alle Wandfüße ganztägig im Schatten liegen; die Routen bekommen nachmittags Sonne.
+
+        Es gibt zwei Zustiege: einer führt von unten aus dem Dorf Cunha herauf, der andere von oben vom Lenheiro über den Pfad des Sektors Campina do Caburu, über den Kamm und hinab bis zum Wandfuß; letzterer hat weniger Anfahrt, erfordert aber deutlich mehr Gehzeit.
+
+        ### Cunha-Pfad (kürzer)
+
+        In São João Del Rei die Bundesstraße BR494 Richtung Ritápolis nehmen und den Kilometerzähler an der Tankstelle rechts gleich zu Beginn der Straße auf null stellen. 3 km fahren und links abbiegen, wo Schilder zur Pousada Flor de Iris und nach Caburu/Fé/Cunha weisen. Kurz nach Verlassen der Hauptstraße folgt eine Kreuzung: geradeaus weiterfahren. Weitere 3 km bis zu einer Gabelung an einer Bushaltestelle fahren und dort links Richtung Povoado do Cunha abbiegen. Der Hauptpiste weitere 3 km bis zu einem Eisentor folgen und vor dem Tor parken. Der Pfad beginnt in einem kleinen Wäldchen gleich links neben dem Tor, wo man unter dem Zaun hindurchschlüpfen kann. Die Weide in Richtung der Eukalyptusbäume hinaufsteigen, den Eukalyptuswald durchqueren und durch das Holztor (Tronqueira) hinausgehen. Auf der Weide dem Zaun bis zum nächsten Holztor folgen, dieses passieren und wenige Meter weiter nach dem nächsten Zaun suchen: in einer Senke führt ein Durchlass in einer Wasserrinne unter dem Zaun hindurch. Nach dem Zaun die Weide nach links hinaufsteigen, bis man auf einen Pfad trifft, diesem in den Wald hinein folgen, im Wald etwa 50 Meter gehen und links einen Pfad entlang eines kleinen rechteckigen Felsblocks nehmen, um den Sektor zu erreichen. An unklaren Stellen wurden Plastikbänder an die Bäume gebunden.
+
+        ![Zustiegskarte über den Cunha-Pfad](imagens/grupo_caburu_p0_i2.webp)
+
+        **Kartenlegende:**
+        - **Hellbraune Linie:** Straße / Piste
+        - **Durchgezogene rote Linie:** Deutlicher Pfad
+        - **Gestrichelte rote Linie:** Schwach erkennbarer Pfad
+        - **Orientierungspunkte:** Hauptstraße, Tor, Pfadbeginn / Zaun, Eukalyptusbäume, Holztor, Zaun, Sektor
+      hash_origem: 92f34f05efa04355
+      origem: ia
+  pBNTFZMUleqnfd:
+    descricao:
+      texto: Route mit einer sehr konzentrierten Schlüsselstelle an kleinen, harten
+        Leisten mit komplexer Bewegung.
+      hash_origem: b3c659451794eb2a
+      origem: ia
+  pPMinGu5DvNcnA:
+    descricao:
+      texto: Interessante Route mit heiklem Einstieg und sehr technischer Schlüsselstelle
+        am Umstieg. 3 Bohrhaken plus Doppelstandplatz.
+      hash_origem: 0bcf7b6672091f93
+      origem: ia
+  pYvWVy3VjzEhM5:
+    descricao:
+      texto: Der Einstieg liegt direkt am Schutzgitter der Felsmalereien und mündet
+        weiter oben in die Route Visão Além do Alcance.
+      hash_origem: e3e0949ee40fe367
+      origem: ia
+  paDq1IqUro5t2s:
+    descricao:
+      texto: |-
+        Gilt als eine der größten Klassikerinnen am Cemonta und ist im Buch „50 vias clássicas no Brasil“ aufgeführt. Ein wunderschöner Riss, der am Wandfuß beginnt und bis zum Gipfel zieht. Die Schlüsselstelle auf halber Höhe nach dem Band wurde bei der Erstbegehung links umgangen, wird heute jedoch wegen ihrer Schönheit meist direkt durch den offensichtlichen Riss geklettert. 1 Satz Klemmkeile und 1 Satz Friends von .3 bis 4
+
+        Video: https://www.youtube.com/watch?v=_VfPH78NUYc&t=2s
+      hash_origem: 18b349c9b1ad294d
+      origem: ia
+    protecoes_moveis:
+      texto: 1 Satz Klemmkeile und 1 Satz Friends von .3 bis 4
+      hash_origem: 30020422360e7c72
+      origem: ia
+  pgp3zeThUVwlup:
+    descricao:
+      texto: Route mit senkrechtem Einstieg, zieht an einem Dach vorbei und bietet
+        im Verlauf gute Griffe.
+      hash_origem: 75fffc312b2c4fd6
+      origem: ia
+  pzJ5XanlSgD79q:
+    descricao:
+      texto: Kleine Route ganz rechts am Ende der Felswand des Bloco dos Dois Dedos.
+        Von der Route Suco de Laranja aus rechts am Fels entlang bis zum Ende gehen.
+        Von der Straße kommend wenige Meter hinter Dois Dedos aufsteigen und links
+        eine Rampe aus Steinen und Gestrüpp hinauf.
+      hash_origem: a244413e8ce8405f
+      origem: ia
+  q5TYx4GQxevQl2:
+    descricao:
+      texto: |-
+        Wunderschöne Route. Nach einem vertikalen Einstieg an guten Griffen heißt es durchschnaufen, denn die zweite Hälfte lässt nicht mehr locker.
+
+        Varianten: https://drive.google.com/file/d/1NNovnH65hs_07uiuxunn1jglOmNxuEIn/view?usp=sharing
+      hash_origem: b8ecaacd0b08ebde
+      origem: ia
+  rQOLkqflM8EZQY:
+    descricao:
+      texto: |-
+        # Pontão Médio
+
+        Liegt auf dem Hauptzustieg noch vor dem Pontão Menor. Aufgrund seiner Ausrichtung klettert man hier am besten vormittags, da nachmittags – besonders im Winter – die Sonne voll auf die Wand steht. Bietet sehr vertikale und lange Routen, einige über 50 Meter hoch. Abseilen über Nova Era oder Abstieg über den Pfad auf der Rückseite.
+
+        ![André Ilha bei der Erstbegehung von Sinfonia Fantástica](imagens/grupo_tres_pontoes_setor_pontao_medio_p2_i3.webp)
+      hash_origem: b46974cda0f5d845
+      origem: ia
+  rUIWUEgjJXk84w:
+    descricao:
+      texto: Interessante Route, Einstieg mit spärlichen Sicherungsmöglichkeiten in
+        Löchern, danach mit guten Rissen. Gemeinsamer Umlenker mit der Route Bela
+        da Tarde (Route 3).
+      hash_origem: f804c1f60620fdc5
+      origem: ia
+    protecoes_moveis:
+      texto: Einstieg mit spärlichen Sicherungsmöglichkeiten in Löchern, danach gute
+        Risse
+      hash_origem: 67098446643201c9
+      origem: ia
+    tipo_ancoragem:
+      texto: Ringe (gemeinsamer Umlenker mit der Route Bela da Tarde)
+      hash_origem: 1499bea72423df10
+      origem: ia
+  raCT0z6Xg8vzVJ:
+    descricao:
+      texto: Einstieg an Griffen bis zu einem guten Band. Die zweite Hälfte folgt
+        einem leichten Riss.
+      hash_origem: 7d9ffce0bea4fc2f
+      origem: ia
+  rbZ2swQHZxNfvO:
+    descricao:
+      texto: 'Variante der folgenden Route: teilt sich die ersten beiden Bohrhaken
+        und zieht dann links am kleinen Dach vorbei. Weiter oben führt sie über eine
+        große, feste Schuppe. 5 Bohrhaken plus 2 am Umlenker.'
+      hash_origem: 2c5ae4a557961279
+      origem: ia
+  s4dDOcEy2FX2ib:
+    descricao:
+      texto: Route zum Zeitpunkt der Veröffentlichung dieser Ausgabe des Topos noch
+        ohne Begehung.
+      hash_origem: 226fb312f4dbdd24
+      origem: ia
+  sEnEGzxrCSlyI9:
+    descricao:
+      texto: Route, die auf dem großen Band von Opera Selvagem beginnt, das über leichte
+        Kraxelei links erreichbar ist. Nach einem vertikalen Beginn folgt sie einem
+        horizontalen Riss nach links, zieht dann um die Ecke und führt diagonal nach
+        rechts bis zur Kante von Opera Selvagem.
+      hash_origem: 13a5161f188fd8d5
+      origem: ia
+  sMcKgfohGBxQ8A:
+    descricao:
+      texto: Kurze Route mit engen Hakenabständen.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  sOeHR8ZHlGg12P:
+    descricao:
+      texto: Verschneidung gegenüber der Fissura dos Dois Dedos. Danach weiter über
+        einen schönen, diagonal nach rechts verlaufenden Riss.
+      hash_origem: d4a1a23bb965f6d3
+      origem: ia
+  sQfHujCQVREQJb:
+    descricao:
+      texto: Leicht überhängender Einstieg, zieht dann diagonal nach rechts; 7 Bohrhaken
+        plus Umlenker.
+      hash_origem: 5e40f0e6ef8a6514
+      origem: ia
+  so6ZRPHt1SIMt9:
+    descricao:
+      texto: Linie entlang eines Systems aus abschüssigen Griffen und flachen Leisten,
+        die in große Henkel übergehen. Eine völlig gerade Linie, die in den Stand
+        der Guerra e Paz mündet, sodass man den Gipfel in einer einzigen Seillänge
+        erreichen kann. Der Einstieg liegt direkt neben dem Hauptpfad und die ersten
+        Bohrhaken sind im Vorbeigehen gut zu sehen.
+      hash_origem: b3b4bda251421d51
+      origem: ia
+  ssn2x8RGX21pbr:
+    descricao:
+      texto: Direkt neben der vorherigen Route, stilistisch ähnlich. Diese hat jedoch
+        eine stärker überhängende und schwerer lesbare Schlüsselstelle.
+      hash_origem: 8ca635841128ff1a
+      origem: ia
+  t5JIGOMCvUxTsN:
+    descricao:
+      texto: Beginnt an der Kante rechts des Portals an Bohrhaken. Die obere Hälfte
+        wird komplett mit mobilen Sicherungsmitteln geklettert und kreuzt „Portal
+        do Delírio“ auf dem großen Band in Wandmitte. Doppelstandplatz am Top zum
+        Sichern und Abseilen.
+      hash_origem: 7f25b20a289b7de1
+      origem: ia
+  tDw3S21yVJarzL:
+    descricao:
+      texto: Eine Route mit Potenzial zum Sektor-Klassiker. Technischer Einstieg mit
+        Spreizzügen bis zu einem großen Band; ab dort erfordert der überhängende Teil
+        unter dem Dach beim Onsight gutes Lesen der Wand, bis man auf großen Griffen
+        aussteigt. 5 Bohrhaken plus zwei Bohrhaken am Umlenker.
+      hash_origem: 735f05d6b43d32a4
+      origem: ia
+    tipo_ancoragem:
+      texto: Zwei Bohrhaken am Umlenker
+      hash_origem: 7109e294618774bf
+      origem: ia
+  talvMg3EOFViuJ:
+    descricao:
+      texto: Einstieg in einem großen Loch im Fels, wo sich auch die Schlüsselstelle
+        befindet; mündet anschließend in Inimigo Mora ao Lado.
+      hash_origem: 954423eb84aacd80
+      origem: ia
+  uOsWZu0uqFRB4r:
+    paginas.explorar.conteudo:
+      texto: "# KLETTERFÜHRER DER SERRA DO LENHEIRO\n\n## 5. Auflage\n\n![Titelbild
+        des Kletterführers der Serra do Lenheiro](imagens/capa_p0_i2.webp)\n\n**São
+        João Del Rei – MG**  \n\n**Achtung:** Zum Klettern im CEMONTA ist vorab eine
+        Genehmigung einzuholen!"
+      hash_origem: 0d7acba20b5e1804
+      origem: ia
+    resumo:
+      texto: Kletterführer der Serra do Lenheiro in São João Del Rei - MG (5. Auflage,
+        2025).
+      hash_origem: 3a914d671ad1b492
+      origem: ia
+  ubz6AJfe7gdupR:
+    descricao:
+      texto: Sehr gute Route für Anfänger. Sie ist nicht nur leicht, sondern bietet
+        auch ein tolles Panorama und fantastische Fotomotive des Kletterers, wenn
+        man vom Pfad hinauf zum Setor de Cima fotografiert. Gut geeignet für Toprope
+        und erste Vorstiege. 5 + 2 Bohrhaken.
+      hash_origem: c1cfa08bf8e1e86d
+      origem: ia
+  ukVO1ESortRS6D:
+    descricao:
+      texto: Vermutlich der Klassiker des Sektors; passiert eine Felsbank und folgt
+        der Linie an guten Griffen.
+      hash_origem: 493a21a93e9d7e78
+      origem: ia
+  ukW9GsuDoHfvxv:
+    descricao:
+      texto: Wunderschöne Route, die den gesamten Pontão Médio durchquert. Diagonaler
+        Einstieg direkt unterhalb von Esalianos mit Gleichgewichtszügen, dann geradeaus
+        bis zum Band, das eine gute Rastposition bietet. Darauf folgt eine vertikalere
+        Schlüsselstelle entlang der rechten Kante dieses Pontão. Endet zusammen mit
+        Esalianos. 12 Bohrhaken plus Doppelstandplatz, von dem man mit einem 70-m-Seil
+        ablassen oder abseilen kann. Mit einem 60-m-Seil empfiehlt sich der Ausstieg
+        zum Gipfel und der Abstieg über Nova Era oder zu Fuß über die Rückseite.
+      hash_origem: 694d458f6f573546
+      origem: ia
+    tipo_ancoragem:
+      texto: Doppelstandplatz
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  ul6nnEmm6l3jfQ:
+    descricao:
+      texto: 'Variante der vorherigen Route: teilt die ersten Bohrhaken und zieht
+        dann am Block vorbei nach links hinaus.'
+      hash_origem: 11cc9706adc66231
+      origem: ia
+  uw4N8al8drNvDw:
+    descricao:
+      texto: Hat denselben Einstieg wie die vorherige Route, nimmt dann aber gleich
+        den Riss rechts. Im oberen Teil auf einem Band nach links queren und über
+        ein weiteres bewachsenes Band weitergehen.
+      hash_origem: acd49e026b71ade7
+      origem: ia
+  uxxFAOJPfCw1AZ:
+    descricao:
+      texto: Erste Sicherung relativ hoch.
+      hash_origem: acca2f083108b219
+      origem: ia
+  v125u2uJQi4viQ:
+    descricao:
+      texto: Technische Route, die täuscht, weil sie leichter aussieht, als sie ist.
+        Interessante Züge von Anfang bis Ende.
+      hash_origem: 42472c39dba8a8f2
+      origem: ia
+  v1gNv6E48u1d5T:
+    conteudo:
+      texto: |-
+        # Legende
+
+        ![Legende](imagens/legenda_p0_i2.webp)
+
+        - **Sportkletterroute (Bohrhaken)** (rote Linie)
+        - **Trad-Route (mobile Sicherungen)** (gelbe Linie)
+        - **Gemischte Route** (blaue Linie)
+        - **Gebohrter Stand / Umlenker** (roter Kreis)
+        - **Mobiler Standplatz** (gelber Kreis)
+        - **Route führt über das Foto hinaus** (schwarzer Pfeil)
+      hash_origem: 265b7bf1384c6221
+      origem: ia
+    titulo:
+      texto: Legende
+      hash_origem: 61154f2a8bab2dfc
+      origem: ia
+  v2LFpfev1WqKZ3:
+    descricao:
+      texto: Free Solo erstbegangen. Beginnt an Griffen, bis man den Riss erreicht,
+        der zum Gipfel führt. Mittlere und große Friends.
+      hash_origem: db6d6ff3329f42e5
+      origem: ia
+    protecoes_moveis:
+      texto: Mittlere und große Friends
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  vI8pyKLmKC3Fo1:
+    descricao:
+      texto: Verbindung zu Sombra e Água Fresca (4sup).
+      hash_origem: e53343f2c1f7bd75
+      origem: ia
+  vKvu804eyaHo8k:
+    descricao:
+      texto: 'Schöner Riss mit perfekten Platzierungen. Ein Satz Friends bis BD #4.
+        Mobiler Standplatz am Ausstieg und Abstieg über den Pfad.'
+      hash_origem: 8d4cd93617efee88
+      origem: ia
+    protecoes_moveis:
+      texto: 'Ein Satz Friends bis BD #4'
+      hash_origem: 5bfdb84bc965fb57
+      origem: ia
+    tipo_ancoragem:
+      texto: Mobiler Standplatz am Ausstieg
+      hash_origem: 9db3aa46660377c8
+      origem: ia
+  vfS0JODUzUrKxf:
+    descricao:
+      texto: 'Route am Bloco 3, neben Parabolts em Fúria. Vorgeschlagener Grad: 10a?.'
+      hash_origem: a7903769ff528cb6
+      origem: ia
+  vjek1a9OUFbIco:
+    descricao:
+      texto: Der stark überhängende Einstieg an scharfen Griffen bestimmt den Schwierigkeitsgrad
+        der Route, danach folgt vertikale Kletterei an kleineren Griffen.
+      hash_origem: 759641840fae3f48
+      origem: ia
+  vrmqM3q4kQ4JNc:
+    descricao:
+      texto: Variante der Spartacus. Im oberen Teil umrundet sie die Kante und endet
+        an der Face Leste.
+      hash_origem: 1fb7a2ebff28487f
+      origem: ia
+  wNdEwMOA7GgIen:
+    descricao:
+      texto: |-
+        Ein Klassiker! Wunderschöne natürliche Linie mit komplexen und abwechslungsreichen Bewegungen. Beginnt direkt rechts der Felsmalereien. Sehr technischer vertikaler Einstieg, danach horizontal nach links und Ausstieg durch einen starken Überhang.
+
+        Video: https://www.youtube.com/watch?v=w4cKssSq5kU
+        Varianten: https://drive.google.com/file/d/1F_fCzvLYR0qUuU6vrYTdP-EHYXQLHru2/view?usp=sharing
+      hash_origem: cdac8db970e1f357
+      origem: ia
+  wWEcVw0QiNjgyw:
+    descricao:
+      texto: Eine Linie, die durch ihre Schönheit beeindruckt und ab der Öffnung der
+        Verschneidung ihre ganze Größe zeigt. Anspruchsvolle Route, die bis heute
+        nicht vollständig frei begangen wurde; der Riss ist einen Großteil des Jahres
+        durch abfließendes Wasser erdig und schmutzig.
+      hash_origem: 3db9634f8f6a4226
+      origem: ia
+  wYbj5AVhygXZ1C:
+    descricao:
+      texto: |-
+        # Pontão Maior
+
+        Der größte Felsblock am Cemonta, daher sein Name. Er beherbergt zudem die schwersten Routen, vor allem wegen seiner starken Überhänge. Hier liegen einige der großen Klassikerinnen wie Lúcifer, O Grande Encontro und Profecia. Der Zustieg erfolgt einfach über den beim Pontão Menor beschriebenen Hauptpfad, der zunächst direkt am Einstieg der Variante da Lúcifer ankommt.
+
+        Bei Routen bis zum Gipfel ist der übliche Abstieg ein Pfad, der hinten rechts beginnt. Diese Wege sind auf der obigen Zustiegskarte eingezeichnet.
+
+        An diesem Block befinden sich auch die prähistorischen Felsmalereien, rechts neben der Route Lúcifer. Sie sind unabhängig davon, wo man klettert, einen Besuch wert, da sie leicht zugänglich sind und einen hohen historischen Wert haben.
+
+        ![Eliseu Frechou bei der Erstbegehung der Route O Grande Encontro](imagens/grupo_tres_pontoes_setor_pontao_maior_p3_i3.webp)
+      hash_origem: 3152746ef55cf3b7
+      origem: ia
+  wlZ6ml53pLVTg2:
+    descricao:
+      texto: Ohne FA. Bis zum Zeitpunkt der Veröffentlichung noch nicht durchstiegen.
+      hash_origem: 46a3598bb0594bdf
+      origem: ia
+  x4iWNduB6f7l6z:
+    descricao:
+      texto: |-
+        Sektor in einer Art Halle zwischen zwei Felswänden hinter dem Setor Namata. Beide Sektoren wurden nur zur besseren Übersicht im Topo getrennt, befinden sich in der Praxis aber am selben Ort. Oben links führt der Pfad weiter zu den anderen Sektoren.
+
+        Wandfuß und Routen liegen den ganzen Tag im Schatten. Unter dem Felsen liegen einige Werkzeuge und ein Clipstick.
+      hash_origem: 8df176ab3d45d559
+      origem: ia
+  xA0Jj9h4p0CvOW:
+    descricao:
+      texto: Erste Route an einem kurzen, freistehenden Block bei Ankunft im Sektor,
+        die im Toprope geklettert werden kann.
+      hash_origem: 0e60f3ef8f648369
+      origem: ia
+  xIlBM9Yd3RYOXx:
+    descricao:
+      texto: Die längste und luftigste Route des Sektors; mit etwas größeren Hakenabständen
+        fallen Stürze weiter und ins Freie aus. Sie verläuft über die gesamte Kante
+        des Felsens und bietet eine Stilvielfalt, die sich von den übrigen Routen
+        des Sektors unterscheidet.
+      hash_origem: e36cc849704c80fc
+      origem: ia
+  xLtZZxuggg8R0q:
+    descricao:
+      texto: Sportkletterroute mit einem Einstieg an kleinen Leisten, führt über ein
+        Ruheband und weiter bis zum Doppel-Umlenker.
+      hash_origem: 5dd215b28494ff1d
+      origem: ia
+  xNzlyAJbg0RIUW:
+    descricao:
+      texto: Ein echter Klassiker! Eine sehr exotische Linie, die zwischen geneigten
+        Platten und überhängenden Zügen wechselt, imposante Felsnasen überquert und
+        mit einem luftigen Finale noch etwas Würze hineinbringt. Ganz im lokalen Stil
+        begünstigt auch sie größere Kletterer, vor allem am Einstieg, der für kleinere
+        Personen locker einen Grad schwerer sein kann. Sie hat den Vorteil, den ganzen
+        Tag über im Schatten zu liegen. 5 + 2 Bohrhaken.
+      hash_origem: f17c3e39d49d82d9
+      origem: ia
+  xZjj9mvhsM0BYn:
+    descricao:
+      texto: Linie durch ein schönes Risssystem, stellenweise leicht überhängend.
+        Abstieg zu Fuß rechts.
+      hash_origem: 308330aaaf78fe1b
+      origem: ia
+  xiAzRu2EWQTMeK:
+    descricao:
+      texto: Die Route beginnt senkrecht an guten Griffen, führt über eine leichte,
+        geneigte Passage und endet mit einer technischeren, senkrechten Schlüsselstelle.
+      hash_origem: 15ce8c17aa050e27
+      origem: ia
+  yOn34ChLotkzHT:
+    descricao:
+      texto: |-
+        Sektor hinter dem Sektor Ave Maria, noch mit guten Möglichkeiten für Neutouren. Aktuell gibt es fünf Routen und eine Variante, fast alle gemischt abgesichert und nur eine komplett eingebohrt.
+
+        Charakteristisch sind die großen Löcher, die beeindruckende Griffe bieten und den Grad trotz leicht überhängender Passagen nicht allzu hoch werden lassen. Die mobilen Sicherungsmöglichkeiten sind nicht immer offensichtlich, sodass man in Rissen und Löchern etwas „suchen“ muss. Da es sich um einen relativ neuen Sektor handelt, sollte man auf ausbrechende Griffe achten. Alle Routen haben einen Bohrhaken am Top zum Sichern, für Toprope und zum Abseilen.
+
+        ## Acesso
+
+        Um zum Sektor Cruz Credo zu gelangen, folgt man dem Pfad, der links am Sektor Ave Maria vorbeiführt. Von dort aus sind die Wände des Cruz Credo bereits sichtbar. Bevor der Pfad wieder ansteigt, folgt man einem kleinen (meist trockenen) Flussbett nach rechts, um zum vorderen Sektor zu gelangen. Von diesem Flussbett geht es nach links in den versteckten Sektor.
+
+        ## Sub-setores e Paredes
+
+        ### Setor Principal
+
+        Vordere Hauptwand mit den Routen:
+        1. **Quinto dos Infernos** (5º – 20m - Eingebohrt)
+        2. **Deus me Livre** (IV – 15m - Gemischt)
+        3. **Cruz Credo** (V – 25m - Gemischt)
+
+        ### Setor Oculto do Cruz Credo
+
+        Sektor links entlang des kleinen, trockenen Flussbetts:
+        4. **Jesus Humilha o Satanás** (V – 20m - Gemischt)
+        5. **Praga Divina** (V – 15m - Gemischt)
+        6. **Variante Pedra na Cruz** (III – 8m - Mobil)
+
+        Sektor hinter dem Sektor Ave Maria, noch mit guten Möglichkeiten für Neutouren. Aktuell gibt es fünf Routen und eine Variante, fast alle gemischt abgesichert und nur eine komplett eingebohrt.
+
+        Charakteristisch sind die großen Löcher, die beeindruckende Griffe bieten und den Grad trotz leicht überhängender Passagen nicht allzu hoch werden lassen. Die mobilen Sicherungsmöglichkeiten sind nicht immer offensichtlich, sodass man in Rissen und Löchern etwas „suchen“ muss. Da es sich um einen relativ neuen Sektor handelt, sollte man auf ausbrechende Griffe achten. Alle Routen haben einen Bohrhaken am Top zum Sichern, für Toprope und zum Abseilen.
+      hash_origem: 888cd0e825690d16
+      origem: ia
+  yd863AEBhQpuv7:
+    descricao:
+      texto: |-
+        # Pedra da Boina
+
+        Sehr markanter Block, der von der gegenüberliegenden Talseite auf der Fahrt hinauf zum CEMONTA aussieht wie ein „Stein, der ins Rollen geraten könnte“. Der Zustieg liegt jedoch gleich zu Beginn der Auffahrt: Nach Überqueren der Eisenbrücke gibt es eine sandige Fläche mit einem kleinen Fußballfeld, wo man Fahrzeuge abstellen und dem Pfad folgen kann, der direkt seitlich am Spielfeld beginnt.
+
+        Kurz nach dem Überqueren des Bachs führt der Pfad etwas nach links und dann nach rechts, biegt aber bald wieder nach links ab, um die Serra eine Zeit lang diagonal hinaufzusteigen. Weiter oben, nach einer etwas steileren Wand rechts, liegen links zwei Blöcke; hier folgt man dem schwach erkennbaren Pfad zwischen den Blöcken hindurch hinab und klettert stellenweise über Felspassagen ab.
+      hash_origem: 6947c57d962714d1
+      origem: ia
+  ypTPfm58pAGtjh:
+    descricao:
+      texto: Variante, die an Griffen zwischen zwei Rissen verläuft.
+      hash_origem: 876edd4115507998
+      origem: ia
+  z8n5DB8ndi5eii:
+    descricao:
+      texto: Der Einstieg liegt im breiten Riss neben dem großen Dach, wo Camalots
+        der Größen 5 und 6 für bessere Absicherung sorgen. Danach zieht sie nach links,
+        kreuzt die Rosa de Hiroshima und folgt einem schönen Riss bis zum Gipfel.
+      hash_origem: 4cc515a37f9edf89
+      origem: ia
+    protecoes_moveis:
+      texto: Camalots
+      hash_origem: 0bbc610c38f96392
+      origem: ia
+  zPlutK7ctZ2JJH:
+    descricao:
+      texto: Kurze Route mit Einstieg an guten Griffen, die sich den Standplatz mit
+        der Route Carro de Combate teilt.
+      hash_origem: 0105f959672d8c83
+      origem: ia
+  zTsT08fXXcl2I9:
+    descricao:
+      texto: Erste eingebohrte Route des Sektors von links nach rechts. Sehr leichte
+        Route, ideal für den ersten Vorstieg.
+      hash_origem: 2931a07988f9699a
+      origem: ia
+  zb5KnI6VSxwd8L:
+    descricao:
+      texto: Kurze und leicht zu kletternde Route.
+      hash_origem: 218906cf3412dda4
+      origem: ia
+  zbBoMKxGZP1b7N:
+    descricao:
+      texto: Sehr spaßige Route. Vom Tor des CEMONTA die Straße hinab den zweiten
+        Pfad nehmen. Nach etwa 50 m den Hauptpfad verlassen, rechts in einen etwas
+        zugewachsenen Wassergraben abbiegen und einige Blöcke überqueren.
+      hash_origem: 0a3f69bd8103cfd1
+      origem: ia
+  zfzHhhS6LGjEzg:
+    descricao:
+      texto: Route, die den ganzen Tag im Schatten liegt.
+      hash_origem: 9b6f72366dbf33fc
+      origem: ia
+  zmPEFqN96jQIrC:
+    descricao:
+      texto: Einstieg unter der Krone eines Baumes. Geneigter Beginn und Schlüsselstelle
+        am Ende in einer schönen überhängenden Sequenz.
+      hash_origem: a9cd27b7c827e20e
+      origem: ia

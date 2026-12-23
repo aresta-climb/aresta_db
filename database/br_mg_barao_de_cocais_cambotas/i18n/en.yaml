@@ -1,0 +1,393 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  0gK6PSdaPl9qXf:
+    descricao:
+      texto: Very easy at the start, with a crux in the middle protected with P-bolts,
+        followed by a treat of great sequences up a front-facing crack rarely seen
+        in MG. Ends at a bolt. Small and medium trad gear.
+      hash_origem: 08718199dddc6ce1
+      origem: ia
+  1X1ArvZT9eYcN6:
+    descricao:
+      texto: Very demanding route cutting across the steepest overhanging section
+        of the main wall. Starts on 'aresta que me resta' and finishes on 'aresta
+        eletrizante'.
+      hash_origem: f94d6531a1aaef88
+      origem: ia
+  4zI1KNdxPnidzX:
+    descricao:
+      texto: Interesting route with great moves on a runnel. Very technical; gets
+        quite wet in summer, making it unclimbable during the rainiest months.
+      hash_origem: d146efe688647f20
+      origem: ia
+  6TD5wk3k9E6jBq:
+    descricao:
+      texto: Perhaps the hardest route on the wall. The crux has not been worked out
+        yet. Features a spectacular roof on the upper section. Very scenic!
+      hash_origem: d3f56fb510cd1300
+      origem: ia
+  8GR3tfLMtGuw9c:
+    descricao:
+      texto: Unfinished route.
+      hash_origem: 62e2f5920177c68b
+      origem: ia
+  9lWJ2n973Ae0r8:
+    descricao:
+      texto: Diagonal crack connecting the two previous routes. Medium gear.
+      hash_origem: 68a4cf39bd64ae09
+      origem: ia
+  A3wPxvpokubpdS:
+    descricao:
+      texto: 'First route on the wall. Follows a natural line of cracks and chimneys
+        to the base of the arch. Medium and large gear, including #3.5 and #4 cams
+        or similar.'
+      hash_origem: 65faf5b44d0a0719
+      origem: ia
+  C1DmpuOYh9LLqC:
+    descricao:
+      texto: The Aresta sector is famous for the imposing "Aresta Eletrizante", a
+        200-meter route that is a landmark in Minas Gerais climbing.
+      hash_origem: c54538140c74a6af
+      origem: ia
+  Cj5gN710Q8itAd:
+    descricao:
+      texto: 'Route up a horizontal arch. Medium and large gear. #4 and #5 cams or
+        similar.'
+      hash_origem: 01d4cd6907394ff7
+      origem: ia
+  F06OlJTlpuFPhU:
+    descricao:
+      texto: Unfinished route traversing the main wall through a striking arch. Very
+        aesthetic line that should become one of the finest climbs in the area.
+      hash_origem: 3ff3158a51fbdf9a
+      origem: ia
+  H6VsxaHsJN9tbq:
+    conteudo:
+      texto: This list presents the main routes of the Cambotas complex, spanning
+        different sectors and climbing styles.
+      hash_origem: 5c927d71b8fbaf04
+      origem: ia
+    titulo:
+      texto: Main Routes I
+      hash_origem: b0070b09e70cba74
+      origem: ia
+  HMw5kLT5pYwqkm:
+    descricao:
+      texto: Spectacular route. One of the most classic and scenic climbs in the state.
+        Demanding at the start and exposed near the top. Follows the main arête of
+        the wall with incredible views. Requires good route-reading, especially near
+        the summit. A topo is essential for repeating it. Spit bolts with hangers
+        on the first pitch; 1/2-inch P-bolts on the remaining pitches. Bring a large
+        hex (eccentric), a set of cams (friends), and nuts for the first pitch.
+      hash_origem: 3d99c6de107eddc7
+      origem: ia
+  HVeZ40s3BhupP1:
+    descricao:
+      texto: |-
+        The Torres sector features positive-angle walls (slabs) with long routes.
+
+        **Safety Tips:**
+        Bring two 70m ropes for rappelling. With a single rope, descend via Homens Verdes.
+      hash_origem: ccc6151989e0b2b6
+      origem: ia
+  HuJKJ3PukIFfsN:
+    descricao:
+      texto: Great route on cracks and holds. Crux protected with P-bolts. Starts
+        above the small cave used as a shelter. Small and medium trad gear.
+      hash_origem: f4f802e62eeb6205
+      origem: ia
+  IgnhOcrKCV3Y1z:
+    descricao:
+      texto: The Jardim da Fantasia sector consists of a 180-meter route following
+        an impressive line up the wall.
+      hash_origem: 0a3fb8be85278173
+      origem: ia
+  J5U3TnrZTphxt5:
+    descricao:
+      texto: Positive-angle wall (slab).
+      hash_origem: eda89783786ce457
+      origem: ia
+  JYMtnrbfS1HJEI:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Contact
+
+        **Canela de Ema Adventure Park**
+
+        ![Logo](imagens/contato_p0.webp)
+
+        - **Phone (Park):** (31) 99662-2006
+        - **WhatsApp:** (31) 99642-2006
+        - **Website:** [www.canelaema.com.br](http://www.canelaema.com.br)
+        - **Email:** comercial@canelaema.com.br
+        - **GPS:** 19º53'5290'' 43º32'1188''
+        - **Address:** Estrada Povoado de Água Limpa / Rodovia MGC 262 (antiga BR262), KM 2,5, Caeté - MG, CEP 34800-000
+      hash_origem: 30accae473fd7c8d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # CAMBOTAS
+
+        ## Serra de Ita-marãen or Serra do Garimpo
+        ### Canela de Ema Adventure Park
+
+        ![Cover](imagens/capa_p0.webp)
+
+        **Croquiteca 07/2019 edition**
+
+        **GPS:** 19º53'5290'' 43º32'1188''
+
+        **Photos and Topos:** Aloysio Carvalho and Gustavo Vianna, except where noted
+      hash_origem: 4b7b399dad83dd9d
+      origem: ia
+    resumo:
+      texto: The Cambotas climbing complex, located in Barão de Cocais, MG, is one
+        of the most traditional and challenging areas in the state, offering high-quality
+        quartzite routes.
+      hash_origem: ee855ebfef17be7e
+      origem: ia
+  JfC7vWkEEp97jj:
+    descricao:
+      texto: Positive-angle wall (slab).
+      hash_origem: eda89783786ce457
+      origem: ia
+  JiJOjfrASe6fX5:
+    descricao:
+      texto: Beautiful route following the right arête of Polegar. Last pitch is trad.
+        Assorted gear, especially medium sizes.
+      hash_origem: 22fd7385ad487d9f
+      origem: ia
+  KrqmBjegLoPqB1:
+    descricao:
+      texto: Technical and demanding route.
+      hash_origem: 025de6343adade2e
+      origem: ia
+    equipamento_recomendado:
+      texto: 'Assorted quickdraws including long ones, 1 set of Camalots from .3 to
+        #4, optional doubles of 0.5, 0.75, #1, and #2. Bring two 60m ropes.'
+      hash_origem: 94d425ba043e170c
+      origem: ia
+  Ky8DyINGvg3ULq:
+    descricao:
+      texto: Vertical route on small crimps. Good option, though it gets wet in summer.
+      hash_origem: 9123a194aa0ff049
+      origem: ia
+  KznNmsIOjLbh9p:
+    descricao:
+      texto: Project in the large chimney between Polegar and the main wall.
+      hash_origem: 62e9b91c5b0defcf
+      origem: ia
+  LPvWMOig17W7x6:
+    descricao:
+      texto: The Arco sector is home to some of the longest and most aesthetic routes
+        in Cambotas, with lines that challenge climbers across impressive roofs and
+        cracks.
+      hash_origem: 14a14d2183552bab
+      origem: ia
+  OlJj4kaU8sz8T2:
+    descricao:
+      texto: Interesting project. Two trad pitches. Belay anchors also built with
+        trad gear. Follows a system of chimneys of varying widths.
+      hash_origem: e93d6da0df2b5520
+      origem: ia
+  P1jVHZ8UKRngnR:
+    descricao:
+      texto: Very interesting mixed route. Features fine cracks on very solid rock.
+        Small and medium gear. Crux protected with bolts.
+      hash_origem: 841b04766f799952
+      origem: ia
+  PM4SkeC8D2GimQ:
+    conteudo:
+      texto: This map illustrates the location of the main routes relative to the
+        walls and sectors of Serra da Cambota.
+      hash_origem: c1400ef4c20bcb82
+      origem: ia
+    titulo:
+      texto: Main Routes II
+      hash_origem: f39c5d2aeaf2337e
+      origem: ia
+  QJvvterDa5npXb:
+    descricao:
+      texto: Hard, technical route. Slopers in a shady spot make this line more delicate.
+        Great option. Gets quite wet in summer.
+      hash_origem: ee905bb0666b8d4f
+      origem: ia
+  RlBzSJCt7pVYnW:
+    descricao:
+      texto: Great route on holds, quite overhanging. Features an interesting dyno
+        at the start that can be pre-protected from the chimney. Equipped with bolts.
+      hash_origem: 32abb3e30665f1c7
+      origem: ia
+  UjnnJllA2mZes5:
+    descricao:
+      texto: Combines technique and endurance with great moves. Has two roofs. The
+        first protection after the second roof needs to be replaced.
+      hash_origem: 3493302042fb57cb
+      origem: ia
+  YXlZhWNnM2a6Re:
+    descricao:
+      texto: Good long-route option for a late afternoon. To climb the fourth pitch,
+        leave a fixed rope at P3. Use long slings, especially on the 3rd and 4th pitches.
+        The 4th pitch requires extra care. Rappel from P3 to P1 with a 60m rope. With
+        a 50m rope, fix an anchor between P3 and P2 or split the rappel to P1.
+      hash_origem: c707ac97dd3e094c
+      origem: ia
+  aBKOZtK8dH4QH0:
+    descricao:
+      texto: Technical route with aid climbing sections.
+      hash_origem: 90c95262a94af509
+      origem: ia
+    equipamento_recomendado:
+      texto: '1x 60m rope, 10 quickdraws, 2 anchors. Optional: 1 Talon hook (cliffhanger),
+        1 pair of etriers (aiders).'
+      hash_origem: 5c887209f22ba00e
+      origem: ia
+  bPc9Jq02q2dbB5:
+    descricao:
+      texto: The most accessible bolted route in the entire complex. Very popular.
+      hash_origem: 03f34cede10bdd59
+      origem: ia
+  bzQuO68edMdtbU:
+    descricao:
+      texto: Perfect dihedral starting to the left of the top of 'macadame'. Small
+        and medium cams (friends). Large nuts.
+      hash_origem: 9ad9ae3d7f1cd6cb
+      origem: ia
+  cFZlT9nm111JlV:
+    descricao:
+      texto: Top anchor is at the end of 'davi e golias'. The route starts to the
+        right of the water pool.
+      hash_origem: 7b8664c32a9a9e68
+      origem: ia
+  esM3GBTAv771rt:
+    descricao:
+      texto: Starts at the top of 'princesa léia'. Demands good route-reading and
+        solid trad climbing skills. Exposed third pitch. Medium and large gear.
+      hash_origem: f62a09063a72d53b
+      origem: ia
+  fLZ4sPn8jHcZ0A:
+    descricao:
+      texto: The Totem sector is an isolated formation with technical, aesthetic routes.
+      hash_origem: 35c539fba49c907c
+      origem: ia
+  fYstxxQqp95Vg3:
+    descricao:
+      texto: Long 5-pitch route alternating between free and trad climbing.
+      hash_origem: 8931b5721b55b7ed
+      origem: ia
+    equipamento_recomendado:
+      texto: 'Set of Camalots up to #3/#4, 15 quickdraws, 1x 60m rope. 20m rappel,
+        climb the groove to the top.'
+      hash_origem: a67faf3eed9093ab
+      origem: ia
+  gCQIZNzt5Tk1Ij:
+    descricao:
+      texto: The Polegar sector features routes exploring the arêtes and chimneys
+        of this distinctive formation.
+      hash_origem: 89c5821156668acc
+      origem: ia
+  gWC4QzVF0P6SKn:
+    descricao:
+      texto: Starts at the end of 'Positive vibration'. Tops out on the isolated summit
+        to the right of the main wall. Bolts at the anchors only.
+      hash_origem: 148610c11aa3aca9
+      origem: ia
+  hYU6hu6eD8yvW9:
+    descricao:
+      texto: 'Good route with a crack at the end that can be protected with a #2 cam
+        or similar. Watch out for bees near the route on the left.'
+      hash_origem: cf60e6651e8db27a
+      origem: ia
+  jAN1yqFbIBrHTW:
+    descricao:
+      texto: Demanding, bouldery route. Gets wet in summer.
+      hash_origem: fdf19354f762c6ee
+      origem: ia
+  khsDbV0fo6W8uC:
+    descricao:
+      texto: Beautiful route cutting across the arch over a huge roof protected with
+        bolts.
+      hash_origem: 10b06980d1100a69
+      origem: ia
+  ody56ZQLj76T1Z:
+    descricao:
+      texto: Technical route with a small roof in the middle. One of the most popular
+        lines on the wall.
+      hash_origem: e1be9c239d95b4eb
+      origem: ia
+  qls0K2nLyxHfAe:
+    descricao:
+      texto: Interesting crack route. The crux is protected with P-bolts. Assorted
+        medium and large trad gear.
+      hash_origem: a3542b786b7d3c93
+      origem: ia
+  rdh2X3PbMuCkgA:
+    descricao:
+      texto: Great, very aesthetic route. Shares the first bolt with 'canino quebrado'.
+        Angles diagonally left. Top anchor at the roof protection.
+      hash_origem: 460921ef204a4155
+      origem: ia
+  sG1a7RlV0nBFSb:
+    descricao:
+      texto: Dangerous route with many brittle/loose flakes. Use long slings. Gets
+        wet during the rainy season. Uses the top anchor of 'imagem e ação'.
+      hash_origem: 7cd066daf46d5e06
+      origem: ia
+  sOZcRwsyTaRf81:
+    descricao:
+      texto: Technical and powerful. Perhaps the most popular route on the wall. Very
+        aesthetic!
+      hash_origem: 7d62c5880d9cf887
+      origem: ia
+  sg50P5yDvi08k5:
+    descricao:
+      texto: Pretty route with a roof in the middle. The upper section above the roof
+        gets wet during certain times of the year.
+      hash_origem: cde39198f92122fc
+      origem: ia
+  tfYUMKf8rtc3RA:
+    descricao:
+      texto: Powerful, endurance route. Can be climbed in two pitches. Both anchors
+        have steel carabiners for cleaning the route. Use long quickdraws.
+      hash_origem: 94f0646b44542b63
+      origem: ia
+  tl2CPmdD1uTutl:
+    descricao:
+      texto: Follows the main crack system on the wall. Requires good route-reading.
+      hash_origem: 58769d236427a64c
+      origem: ia
+    equipamento_recomendado:
+      texto: Full trad rack.
+      hash_origem: b5c56dd18c1fe4bf
+      origem: ia
+  uIMV9d7vBeIkZO:
+    descricao:
+      texto: Beautiful route. Very aesthetic climbing up an overhanging arête. Makes
+        for great photos. Top anchor equipped with steel carabiners for cleaning the
+        route.
+      hash_origem: 539b860713579cfa
+      origem: ia
+  uOMGrsCrjUknHM:
+    descricao:
+      texto: Positive-angle wall (slab).
+      hash_origem: eda89783786ce457
+      origem: ia
+  wo6wwzFaS8yJkf:
+    descricao:
+      texto: The Caverninha sector features some of the most challenging and interesting
+        routes in the complex, including "O doce e o amargo".
+      hash_origem: bdc70e3b9bf305e6
+      origem: ia
+  ymyhFTYSg2LHF3:
+    descricao:
+      texto: Good route, quite technical on micro-edges.
+      hash_origem: f0b145011dade122
+      origem: ia
+  zPWCMfQPRNCLun:
+    descricao:
+      texto: This sector consists of its namesake route, a challenging line that combines
+        technical free climbing with sections of aid climbing.
+      hash_origem: a763e1e5bac7a364
+      origem: ia

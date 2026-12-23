@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  5pN7yJIZtS7qQY:
+    descricao:
+      texto: |-
+        ![Pedreira へのアクセスマップ](imagens/setor_a_pedreira_p0_i1.webp)
+
+        これらのエリアの近くには採石場（Pedreira）もあり、いくつかルートが開拓されています。
+
+        アクセス：
+        Pilastras 方面へ進みますが、貯水タンクを過ぎて右折せずにそのまま直進してください。スピードバンプ（減速帯）を2つ越え、3つ目に差し掛かったところで左を見ると採石場が見えてきます。
+
+        備考：このトポに記載されたグレードは絶対的なものではなくあくまで目安です。クライマーの技術や身長・リーチによって体感グレードは異なります。
+      hash_origem: e890f7555b07752b
+      origem: ia
+  FbReUotUDqxCUZ:
+    descricao:
+      texto: |-
+        初心者やリードクライミングの練習を始めたばかりの人に適した、易しいルートが揃う穏やかなエリアです。
+        ルート1番は、O Vale 側から到着した場合は岩壁の右手、写真のように Pilastras 側から来た場合は左手からスタートします。最初の支点に2本の「P」ボルトがあるのが目印です。
+      hash_origem: 4c022e47f4842fec
+      origem: ia
+  OrRYW6sD2zPU8s:
+    conteudo:
+      texto: |-
+        # アクセス：
+
+        ## Pilastras 座標
+        -21.796521, -46.591156
+
+        ## 駐車場座標
+        Av. Buenos Aires, 452 - Jardim Novo Mundo
+        Poços de Caldas - MG, 37701-367 - -21.793883, -46.589829
+
+        ## Parque Municipal de Poços de Caldas からのアクセスマップ
+
+        ![アクセスマップ](imagens/como_chegar_p0_i1.webp)
+
+        Country Club の左手にある通り（Rua Francisco Jesualdi）を登っていくと、突き当たりに下の写真のような地域の給水塔があります：
+
+        ![給水塔](imagens/como_chegar_p1_i1.webp)
+
+        貯水タンクのすぐ先で最初の角を右折（Av. Buenos Aires）し、通りの終点に近い 452 番付近に駐車してください：
+
+        ![駐車場とトレイル入口](imagens/como_chegar_p1_i2.webp)
+
+        トレイルは全区間砂利道で、歩行やアクセスに難所はありません。最初の下りを終えたら左折して直進し、次の分岐をもう一度左折すると、最初のエリアである O Vale に到着します。
+      hash_origem: 275e9c987ff4df23
+      origem: ia
+    titulo:
+      texto: アクセス
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  RbH1VteSIhG0jE:
+    descricao:
+      texto: 取り付き（下部）はナチュラルプロテクションを使用するか、隣の取り付きへトラバースする。
+      hash_origem: 670f450fc870b8c1
+      origem: ia
+  sfY0p9M4Sj3LDb:
+    descricao:
+      texto: ミックスルート（ボルト＋ナチュラルプロテクション）。
+      hash_origem: 9e4456091127bc0a
+      origem: ia
+  wm4fz1NgPkbZEM:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Pilastras + Pedreira トポガイド – Poços de Caldas - MG
+
+        ![Pilastras + Pedreira トポ](imagens/capa_p0_i1.webp)
+
+        ## 重要事項：
+
+        * 自身の行動には各自が責任を負ってください。
+        * クライミングは危険を伴うスポーツであることを常に認識してください。
+        * 本ガイドはクライミング技術や安全管理を教えるものではなく、経験豊富なクライマーが各エリアのラインを把握するための案内を目的としています。
+        * 頂上からの落石や浮石、ホールドの欠損が起こる可能性があるため、ヘルメットを着用してください。
+        * 毒を持つ生き物に注意してください。
+        * ゴミは各自で責任を持って持ち帰ってください。
+        * 自然環境の保全にご協力ください。
+        * ハチに注意してください。第2ピラストラ（segunda pilastra）の全側面に巣があるため、大きな音を立てず、日差しの強い時間帯の登攀は避けてください。
+        * 発展の続く市街地エリアのため、騒音を出さず近隣住民への礼儀正しい振る舞いを心がけてください。
+        * 非常に繊細なエリアです。Poços de Caldas の歴史を物語るこの美しい岩場を次世代にも残せるよう、大切に利用してください。
+      hash_origem: 57b85435db6ed795
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Pilastras + Pedreira トポガイド – Poços de Caldas - MG
+
+        ![Pilastras + Pedreira トポ](imagens/capa_p0_i1.webp)
+
+        ## 重要事項：
+
+        * 自身の行動には各自が責任を負ってください。
+        * クライミングは危険を伴うスポーツであることを常に認識してください。
+        * 本ガイドはクライミング技術や安全管理を教えるものではなく、経験豊富なクライマーが各エリアのラインを把握するための案内を目的としています。
+        * 頂上からの落石や浮石、ホールドの欠損が起こる可能性があるため、ヘルメットを着用してください。
+        * 毒を持つ生き物に注意してください。
+        * ゴミは各自で責任を持って持ち帰ってください。
+        * 自然環境の保全にご協力ください。
+        * ハチに注意してください。第2ピラストラ（segunda pilastra）の全側面に巣があるため、大きな音を立てず、日差しの強い時間帯の登攀は避けてください。
+        * 発展の続く市街地エリアのため、騒音を出さず近隣住民への礼儀正しい振る舞いを心がけてください。
+        * 非常に繊細なエリアです。Poços de Caldas の歴史を物語るこの美しい岩場を次世代にも残せるよう、大切に利用してください。
+      hash_origem: 57b85435db6ed795
+      origem: ia
+    resumo:
+      texto: Poços de Caldas（MG）の Pilastras および Pedreira のトポガイド。
+      hash_origem: 9882461efedf1bfc
+      origem: ia
+  zcuFQgu37KFBnD:
+    descricao:
+      texto: |-
+        石柱（ピラストラ）を登るクラシックな岩場。
+        注意：Segunda Pilastra の全面にハチがいます。
+        Terceira Pilastra にはハチのため未完となっているプロジェクトがあります。
+      hash_origem: 54906025a4cdbdb2
+      origem: ia
