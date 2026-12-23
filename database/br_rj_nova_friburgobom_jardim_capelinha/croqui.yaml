@@ -3,45 +3,49 @@
 uid: VJpkI8Di29N8aZ
 id: br_rj_nova_friburgobom_jardim_capelinha
 nome: Capelinha
-cidade: Nova Friburgo / Bom Jardim
-estado: Rio de janeiro
-resumo: Setor Capelinha localizado entre os municipios de Nova Friburgo e Bom Jardim
+ultima_migracao: 5
+picos:
+- nome: Capelinha
+  estado: Rio de janeiro
+  setores_ou_grupos:
+  - setor:
+      caminho: setor_de_baixo_caverna.md
+  descricao: "![Foto aérea](imagens/foto_drone.webp)\n\nEm uma área de extração e
+    exploração de pedreiras o setor mantém-se ainda intacto devido a sua história
+    de missas realizadas no local. Ainda podemos observar resquícios como janelas,
+    muretas, altar... \nO setor fica localizado entre as cidades de Nova Friburgo
+    e Bom Jardim, tendo acesso pelas duas cidades."
+  localizacao:
+    latitude: -222285860
+    longitude: -424249510
+  url_google_maps: https://maps.app.goo.gl/ehxMtrACYudb1sxY7?g_st=aw
+  url_filiacao_associacao: https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt
+  cidade: Nova Friburgo / Bom Jardim
+  malha_estrada:
+    caminho: malha_estrada.yaml
+descricao: Setor Capelinha localizado entre os municipios de Nova Friburgo e Bom Jardim
   /RJ
-localizacao:
-  latitude: -222285860
-  longitude: -424249510
-url_google_maps: https://maps.app.goo.gl/ehxMtrACYudb1sxY7?g_st=aw
 caminho_thumbnail: imagens/thumbnail.webp
-publicar_croqui: true
-idioma_original: pt-BR
-paginas:
-  regras:
-    conteudo:
+botoes:
+- uid: Z4VnEWSooZWKq6
+  texto: Recomendações
+  destino:
+    secao_textual:
       caminho: recomendacoes.md
-  explorar:
-    subpaginas:
-    - uid: CIgnz3LJQNYA5u
-      titulo: Como chegar
-      conteudo:
-        caminho: como_chegar.md
-    - uid: 5ce5v8OCqIbJFo
-      titulo: Informações úteis
-      conteudo:
-        caminho: informacoes_uteis.md
-    - uid: q4zNem7eJit9hr
-      titulo: Sobre o Local
-      conteudo:
-        caminho: sobre_o_local.md
-  comunidade:
-    conteudo:
+- uid: CIgnz3LJQNYA5u
+  texto: Como chegar
+  destino:
+    secao_textual:
+      caminho: como_chegar.md
+- uid: 5ce5v8OCqIbJFo
+  texto: Informações úteis
+  destino:
+    secao_textual:
+      caminho: informacoes_uteis.md
+- uid: A99FtoPDDEpd1l
+  texto: Comunidade
+  destino:
+    secao_textual:
       caminho: comunidade.md
-mapa_navegacao:
-  caminho: mapa_navegacao.yaml
-setores_ou_grupos:
-- setor:
-    caminho: setor_de_baixo_caverna.md
-url_filiacao_associacao: https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt
 revisado_manualmente: true
-malha_estrada:
-  caminho: malha_estrada.yaml
-ultima_migracao: 10
+publicar_croqui: false
