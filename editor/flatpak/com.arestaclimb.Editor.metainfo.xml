@@ -38,6 +38,11 @@
   </categories>
   
   <releases>
+    <release version="0.7.5" date="2026-12-24">
+      <description>
+        <p>Publicação macOS com proteção de versão de schema, auto-merge seguro 3-way em segundo plano preservando edições locais, portão de carência de exclusão de conta e correção de testes de QMessageBox no macOS.</p>
+      </description>
+    </release>
     <release version="0.7.4" date="2026-12-24">
       <description>
         <p>Proteção de versão de schema com sincronização transparente, auto-merge seguro 3-way em segundo plano preservando edições locais, portão de carência de exclusão de conta e melhorias de estabilidade na publicação de Pull Requests.</p>
