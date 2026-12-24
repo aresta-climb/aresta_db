@@ -3146,13 +3146,14 @@ def test_controlador_schema_incompativel_modo_local_sem_sentry_e_base_incompativ
     os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
     assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
 
-    titulos_avisos: list[str] = []
+    textos_avisos: list[str] = []
     try:
 
         def _fechar_aviso() -> None:
             w = QApplication.activeModalWidget()
             if isinstance(w, QMessageBox):
-                titulos_avisos.append(w.windowTitle())
+                # No macOS, QMessageBox ignora windowTitle() (HIG); capturar text() é multiplataforma.
+                textos_avisos.append(w.text())
                 w.accept()
 
         timer_aviso = QTimer()
@@ -3176,7 +3177,7 @@ def test_controlador_schema_incompativel_modo_local_sem_sentry_e_base_incompativ
                 ativar_trava_croqui=False,
                 gerenciar_trava_selecao=False,
             )
-            qtbot.waitUntil(lambda: len(titulos_avisos) >= 1, timeout=5000)
+            qtbot.waitUntil(lambda: len(textos_avisos) >= 1, timeout=5000)
             tarefa_local.wait(3000)
             ctrl_local._desconectar_tarefa_atual()
         finally:
@@ -3186,7 +3187,9 @@ def test_controlador_schema_incompativel_modo_local_sem_sentry_e_base_incompativ
                 if ctrl_local.abertura:
                     ctrl_local.abertura.close()
 
-        assert titulos_avisos == ["Atualização Necessária"]
+        assert len(textos_avisos) == 1
+        assert "Atualize o Aresta Editor" in textos_avisos[0]
+        assert "migração" in textos_avisos[0]
         assert transporte.eventos == []
     finally:
         encerrar_telemetria(timeout=0.5)

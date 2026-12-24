@@ -3943,7 +3943,8 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
     def _responder_modais() -> None:
         w = QApplication.activeModalWidget()
         if isinstance(w, QMessageBox):
-            modais_vistos.append(w.windowTitle())
+            # No macOS, QMessageBox ignora windowTitle() (HIG); capturar text() é multiplataforma.
+            modais_vistos.append(w.text())
             w.accept()
         elif isinstance(w, DialogoConflitoSincronizacao):
             modais_vistos.append("conflito")
@@ -3974,14 +3975,19 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
             mensagem="PR migrada para versão 99",
         )
         janela.sincronizar_croqui(silencioso=False)
-        qtbot.waitUntil(lambda: "Atualização Necessária" in modais_vistos, timeout=5000)
+        qtbot.waitUntil(
+            lambda: any("PR migrada para versão 99" in m for m in modais_vistos), timeout=5000
+        )
         qtbot.waitUntil(lambda: janela._tarefa_sincronizacao is None, timeout=5000)
         assert janela._operacoes_disco_pausadas == 0
 
         # 2b. MESCLADO via sincronizar_croqui recarrega mantendo disco pausado até concluir e notifica
         servico.configurar_proxima_sincronizacao(StatusSincronizacao.MESCLADO)
         janela.sincronizar_croqui(silencioso=False)
-        qtbot.waitUntil(lambda: "Sincronização Concluída" in modais_vistos, timeout=5000)
+        qtbot.waitUntil(
+            lambda: any("Sincronização simulada (mesclado)" in m for m in modais_vistos),
+            timeout=5000,
+        )
         qtbot.waitUntil(
             lambda: janela._tarefa_sincronizacao is None and janela._tarefa_recarregamento is None,
             timeout=5000,
@@ -3991,7 +3997,9 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
         # 2c. Erro na sincronização remota exibe aviso e retoma disco
         servico.configurar_falha_proxima_chamada("Erro de rede simulado")
         janela.sincronizar_croqui(silencioso=False)
-        qtbot.waitUntil(lambda: "Falha na Sincronização" in modais_vistos, timeout=5000)
+        qtbot.waitUntil(
+            lambda: any("Erro de rede simulado" in m for m in modais_vistos), timeout=5000
+        )
         qtbot.waitUntil(lambda: janela._tarefa_sincronizacao is None, timeout=5000)
         assert janela._operacoes_disco_pausadas == 0
 
@@ -4026,7 +4034,10 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
             ":::invalido:::\n  [\n", encoding="utf-8"
         )
         janela._recarregar_apos_sincronizacao_externa()
-        qtbot.waitUntil(lambda: "Erro ao Recarregar Croqui" in modais_vistos, timeout=5000)
+        qtbot.waitUntil(
+            lambda: any("Não foi possível recarregar o croqui" in m for m in modais_vistos),
+            timeout=5000,
+        )
         qtbot.waitUntil(lambda: janela._tarefa_recarregamento is None, timeout=5000)
         assert janela._operacoes_disco_pausadas == 0
         (pasta_exp / "database" / "croqui.yaml").write_text(yaml_valido, encoding="utf-8")
@@ -4049,7 +4060,10 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
         )
         falhar_resolucao["ativo"] = True
         janela.sincronizar_croqui(silencioso=False)
-        qtbot.waitUntil(lambda: "Erro ao Resolver Conflito" in modais_vistos, timeout=5000)
+        qtbot.waitUntil(
+            lambda: any("Não foi possível resolver o conflito" in m for m in modais_vistos),
+            timeout=5000,
+        )
         qtbot.waitUntil(lambda: janela._tarefa_resolucao_conflito is None, timeout=5000)
         assert janela._operacoes_disco_pausadas == 0
 
