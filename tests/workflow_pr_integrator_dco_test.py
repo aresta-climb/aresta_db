@@ -215,6 +215,82 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
         self.assertIn("[VALIDACAO_PR] Conflito com a Branch Base (Merge)", nomes_passos)
         self.assertIn("[ERRO_INTERNO_CI] Erro Interno ao Realizar Merge da PR", nomes_passos)
 
+    def test_workflow_pr_integrator_filtra_pr_aberta_serializa_concorrencia_e_valida_draft(
+        self,
+    ) -> None:
+        """Garante filtro state=='open', concurrency no job, passo confiável consolidado e sentinela Draft."""
+        with open(self.caminho_workflow, encoding="utf-8") as f:
+            conteudo_workflow = carregar_yaml(f)
+
+        self.assertNotIn(
+            "concurrency",
+            conteudo_workflow,
+            "concurrency deve ficar no nível do job para não sofrer interferência de comentários comuns.",
+        )
+
+        job = conteudo_workflow["jobs"]["integrate"]
+        condicao_job = job["if"]
+        self.assertIn("github.event.pull_request.state == 'open'", condicao_job)
+        self.assertIn("github.event.issue.state == 'open'", condicao_job)
+
+        concorrencia = job.get("concurrency")
+        self.assertIsInstance(concorrencia, dict)
+        assert isinstance(concorrencia, dict)
+        self.assertIn(
+            "github.event.pull_request.number || github.event.issue.number",
+            concorrencia.get("group", ""),
+        )
+        self.assertIs(concorrencia.get("cancel-in-progress"), False)
+
+        passos = job["steps"]
+        nomes_passos = [p.get("name", "") for p in passos]
+        self.assertNotIn("Obter Informações do PR", nomes_passos)
+        self.assertIn("[VALIDACAO_PR] Pull Request em Rascunho (Draft)", nomes_passos)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno ao Validar Gatilho da PR", nomes_passos)
+
+        passo_gatilho = next((p for p in passos if p.get("id") == "gatilho"), None)
+        self.assertIsNotNone(passo_gatilho)
+        assert passo_gatilho is not None
+        script_gatilho = passo_gatilho.get("run", "")
+        self.assertIn(
+            ".integrador-confiavel/serving/integrador_pr_lib.py validar-gatilho", script_gatilho
+        )
+        self.assertIn("--pr", script_gatilho)
+        self.assertIn("rm -rf .integrador-confiavel", script_gatilho)
+
+        passo_checkout = next(
+            (p for p in passos if p.get("name") == "Checkout do Repositório"), None
+        )
+        self.assertIsNotNone(passo_checkout)
+        assert passo_checkout is not None
+        self.assertLess(passos.index(passo_gatilho), passos.index(passo_checkout))
+        self.assertEqual(
+            passo_checkout.get("with", {}).get("ref"),
+            "${{ steps.gatilho.outputs.branch }}",
+        )
+
+    def test_workflow_pr_integrator_calcula_arquivos_alterados_localmente_sem_tj_actions(
+        self,
+    ) -> None:
+        """Garante cálculo local de pastas alteradas em database/ sem dependência de tj-actions."""
+        texto_bruto = self.caminho_workflow.read_text(encoding="utf-8")
+        self.assertNotIn("tj-actions", texto_bruto)
+
+        with open(self.caminho_workflow, encoding="utf-8") as f:
+            conteudo_workflow = carregar_yaml(f)
+
+        passos = conteudo_workflow["jobs"]["integrate"]["steps"]
+        passo_diff = next((p for p in passos if p.get("id") == "changed-files"), None)
+        self.assertIsNotNone(passo_diff)
+        assert passo_diff is not None
+        self.assertNotIn("uses", passo_diff)
+        script_diff = passo_diff.get("run", "")
+        self.assertIn("serving/integrador_pr_lib.py", script_diff)
+        self.assertIn("arquivos-alterados", script_diff)
+        self.assertIn("--base-branch", script_diff)
+        self.assertIn("--diretorio-repo", script_diff)
+        self.assertIn("--github-output", script_diff)
+
 
 if __name__ == "__main__":
     unittest.main()
