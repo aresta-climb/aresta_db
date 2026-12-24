@@ -930,9 +930,10 @@ class WidgetEditorMarkdown(QWidget):
         except ValueError:
             has_field = bool(getattr(msg_atual, self.field.name, None))
         val_antigo = getattr(msg_atual, self.field.name) if has_field else None
-        if val_antigo != text:
+        valor_novo = text if text != "" else None
+        if val_antigo != valor_novo:
             self.controller.alterar_primitivo(
-                msg_atual, self.field.name, val_antigo, text, pode_mesclar=True
+                msg_atual, self.field.name, val_antigo, valor_novo, pode_mesclar=True
             )
             self.formulario._mark_dirty()
             self.formulario._notify_tree_changed()
@@ -1899,6 +1900,19 @@ class WidgetFormularioPadrao(QStackedWidget):
                     widget.blockSignals(False)
                 break
 
+    def revincular_campos_nome_arquivo(self) -> None:
+        """Atualiza protobuf_msg_id de widgets de nome de arquivo após poda/recriação de ancestrais."""
+        for widget_nome in self.findChildren(WidgetCampoNomeArquivo):
+            caminho_alvo = widget_nome.property("protobuf_caminho_alvo")
+            alvo_vivo = (
+                _navegar_alvo_no_modelo(self.model, str(caminho_alvo)) if caminho_alvo else None
+            )
+            if alvo_vivo is not None:
+                novo_id = _get_id(alvo_vivo)
+                if widget_nome.property("protobuf_msg_id") != novo_id:
+                    widget_nome.setProperty("protobuf_msg_id", novo_id)
+                    widget_nome.edit_nome.setProperty("protobuf_msg_id", novo_id)
+
     def _on_repeated_item_alterado(
         self, msg_id: Any, campo_nome: str, index: int, novo_valor: Any
     ) -> None:
@@ -2336,6 +2350,8 @@ class WidgetFormularioPadrao(QStackedWidget):
             if msg_name == "ArquivoMarkdown"
             else ""
         )
+        if caminho_alvo_wrapper:
+            widget_nome.setProperty("protobuf_caminho_alvo", caminho_alvo_wrapper)
 
         def ao_alterar_nome_arquivo(novo_nome: str) -> None:
             if caminho_alvo_wrapper:
@@ -4672,6 +4688,7 @@ class WidgetEditorDados(QWidget):
                     )
 
         if campo_nome == "ext_metadados_arquivo" and hasattr(type(msg), "ext_metadados_arquivo"):
+            self.form_padrao.revincular_campos_nome_arquivo()
             ext_desc = getattr(type(msg), "ext_metadados_arquivo")
             novo_caminho = (
                 msg.Extensions[ext_desc].caminho_novo if msg.HasExtension(ext_desc) else ""

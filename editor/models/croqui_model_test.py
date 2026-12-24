@@ -1729,3 +1729,59 @@ def test_buffer_traducoes_em_memoria_persiste_e_remove_i18n_apenas_ao_serializar
     dados_pat = model_pat.extrair_arquivos_e_serializar(tmp_path, persistir_no_disco=False)
     assert list(dados_pat["patrocinadores"][0].keys())[0] == "uid"
     assert len(dados_pat["patrocinadores"][0]["uid"]) == 14
+
+
+def test_alterar_metadados_caminho_novo_limpa_extensao_vazia_quando_valor_vazio_ou_nulo() -> None:
+    """Limpar caminho_novo quando é o único campo da extensão deve remover a extensão via ClearExtension."""
+    from aresta_api.proto.generated.croqui_pb2 import ArquivoMarkdown
+
+    croqui = Croqui(id="br_mg_ext_limpa", uid="UidExtLimpa001", nome="Croqui Extensão")
+    croqui.paginas.regras.conteudo.conteudo = "# Regras"
+    model = CroquiModel(croqui)
+    ext_desc = ArquivoMarkdown.ext_metadados_arquivo
+
+    sinais: list[str] = []
+    model.dado_alterado.connect(lambda _m, campo: sinais.append(campo))
+
+    # Limpar antes de existir não deve ativar a extensão
+    model._alterar_metadados_caminho_novo(croqui.paginas.regras.conteudo, ext_desc, "")
+    assert not croqui.paginas.regras.conteudo.HasExtension(ext_desc)
+
+    # Definir e depois limpar com "" remove a extensão vazia
+    model._alterar_metadados_caminho_novo(croqui.paginas.regras.conteudo, ext_desc, "regras.md")
+    assert croqui.paginas.regras.conteudo.HasExtension(ext_desc)
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_novo == "regras.md"
+
+    model._alterar_metadados_caminho_novo(croqui.paginas.regras.conteudo, ext_desc, "")
+    assert not croqui.paginas.regras.conteudo.HasExtension(ext_desc)
+
+    # Definir e depois limpar com None também remove a extensão vazia
+    model._alterar_metadados_caminho_novo(croqui.paginas.regras.conteudo, ext_desc, "regras2.md")
+    assert croqui.paginas.regras.conteudo.HasExtension(ext_desc)
+    model._alterar_metadados_caminho_novo(croqui.paginas.regras.conteudo, ext_desc, None)
+    assert not croqui.paginas.regras.conteudo.HasExtension(ext_desc)
+    assert sinais.count("ext_metadados_arquivo") == 5
+
+
+def test_alterar_metadados_caminho_novo_preserva_extensao_quando_caminho_original_presente() -> (
+    None
+):
+    """Limpar caminho_novo deve preservar a extensão e demais campos irmãos (ex.: caminho_original)."""
+    from aresta_api.proto.generated.croqui_pb2 import ArquivoMarkdown
+
+    croqui = Croqui(id="br_mg_ext_preserva", uid="UidExtPres0001", nome="Croqui Extensão Irmã")
+    croqui.paginas.regras.conteudo.conteudo = "# Regras"
+    ext_desc = ArquivoMarkdown.ext_metadados_arquivo
+    croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_original = "regras_antigas.md"
+
+    model = CroquiModel(croqui)
+    model._alterar_metadados_caminho_novo(
+        croqui.paginas.regras.conteudo, ext_desc, "regras_novas.md"
+    )
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_novo == "regras_novas.md"
+
+    model._alterar_metadados_caminho_novo(croqui.paginas.regras.conteudo, ext_desc, "")
+    assert croqui.paginas.regras.conteudo.HasExtension(ext_desc)
+    ext = croqui.paginas.regras.conteudo.Extensions[ext_desc]
+    assert not ext.HasField("caminho_novo")
+    assert ext.caminho_original == "regras_antigas.md"

@@ -625,6 +625,7 @@ class ComandoEditor(QUndoCommand):
             super().__init__(parent)
         else:
             super().__init__()
+        self.model: Any = None
         self._ignorar_primeiro_redo: bool = False
         self._caminho_msg: str | None = None
         self._msg_cache: Any = None
@@ -715,6 +716,41 @@ class ComandoEditor(QUndoCommand):
     def executar_redo(self) -> None:
         """Aplica a mutação de avanço (Redo) no modelo."""
         raise NotImplementedError
+
+    def _podar_submensagens_vazias(self, msg: Any) -> None:
+        """Remove submensagens ancestrais singulares que ficaram vazias após limpeza de campo, oneof, extensão ou repeated."""
+        caminho_atual = self._caminho_msg or ""
+        msg_atual = msg
+        while (
+            caminho_atual
+            and caminho_atual not in ("root", "node:root")
+            and hasattr(msg_atual, "ListFields")
+            and not msg_atual.ListFields()
+        ):
+            if "." in caminho_atual:
+                caminho_pai, nome_sub = caminho_atual.rsplit(".", 1)
+            else:
+                caminho_pai, nome_sub = "", caminho_atual
+            msg_pai = navegar_para_alvo(
+                self.model.obter_croqui_readonly(),
+                caminho_pai,
+                getattr(self.model, "indice_uids", None),
+            )
+            field_pai = (
+                msg_pai.DESCRIPTOR.fields_by_name.get(nome_sub)
+                if hasattr(msg_pai, "DESCRIPTOR")
+                else None
+            )
+            if (
+                field_pai is None
+                or field_pai.containing_oneof is not None
+                or not msg_pai.HasField(nome_sub)
+            ):
+                break
+            msg_pai.ClearField(nome_sub)
+            self.model.dado_alterado.emit(msg_pai, nome_sub)
+            caminho_atual = caminho_pai
+            msg_atual = msg_pai
 
     def serializar(self, anonimizado: bool = False) -> dict[str, Any]:
         """Serializa o comando para dicionário. Subclasses devem sobrescrever."""
@@ -1046,41 +1082,6 @@ class CmdAlterarCampo(ComandoEditor):
             return True
         return False
 
-    def _podar_submensagens_vazias(self, msg: Any) -> None:
-        """Remove submensagens ancestrais singulares que ficaram vazias após limpeza de campo ou oneof."""
-        caminho_atual = self._caminho_msg or ""
-        msg_atual = msg
-        while (
-            caminho_atual
-            and caminho_atual not in ("root", "node:root")
-            and hasattr(msg_atual, "ListFields")
-            and not msg_atual.ListFields()
-        ):
-            if "." in caminho_atual:
-                caminho_pai, nome_sub = caminho_atual.rsplit(".", 1)
-            else:
-                caminho_pai, nome_sub = "", caminho_atual
-            msg_pai = navegar_para_alvo(
-                self.model.obter_croqui_readonly(),
-                caminho_pai,
-                getattr(self.model, "indice_uids", None),
-            )
-            field_pai = (
-                msg_pai.DESCRIPTOR.fields_by_name.get(nome_sub)
-                if hasattr(msg_pai, "DESCRIPTOR")
-                else None
-            )
-            if (
-                field_pai is None
-                or field_pai.containing_oneof is not None
-                or not msg_pai.HasField(nome_sub)
-            ):
-                break
-            msg_pai.ClearField(nome_sub)
-            self.model.dado_alterado.emit(msg_pai, nome_sub)
-            caminho_atual = caminho_pai
-            msg_atual = msg_pai
-
     def _aplicar_mutacao(self, valor: Any, eh_redo: bool = True) -> None:
         msg = self.msg
         if msg is None:
@@ -1115,6 +1116,7 @@ class CmdAlterarCampo(ComandoEditor):
         elif self.modalidade == "extensao":
             if self._field_ext is not None:
                 self.model._alterar_metadados_caminho_novo(msg, self._field_ext, valor)
+                self._podar_submensagens_vazias(msg)
 
         if hasattr(self, "context_path") and self.context_path:
             self.model.notificar_foco_requisitado(self.context_path)
@@ -1403,6 +1405,7 @@ class CmdAdicionarRepeated(ComandoEditor):
         if msg is None:
             return
         self.model._remover_repeated(msg, self.campo_nome, self.index)
+        self._podar_submensagens_vazias(msg)
         if hasattr(self, "context_path") and self.context_path:
             self.model.notificar_foco_requisitado(self.context_path)
 
@@ -1519,6 +1522,7 @@ class CmdRemoverRepeated(ComandoEditor):
         if msg is None:
             return
         self.model._remover_repeated(msg, self.campo_nome, self.index)
+        self._podar_submensagens_vazias(msg)
         for caminho in self.imagens_removidas_ram:
             self.model.remover_imagem_memoria(caminho)
         if hasattr(self, "context_path") and self.context_path:
