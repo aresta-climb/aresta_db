@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QWidget
 
 from editor.controllers.croqui_controller import CroquiController
 from editor.controllers.mapas_controller import MapasController
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.mcp.ferramentas_betas import registrar_ferramentas_betas
 from editor.mcp.ferramentas_ciclo_vida import registrar_ferramentas_ciclo_vida
 from editor.mcp.ferramentas_comandos import registrar_ferramentas_comandos
@@ -41,11 +42,14 @@ def registrar_catalogo_ferramentas_croqui(
     provedor_publish_controller: Callable[[], Any] | None = None,
     cliente_overpass: Any = None,
     cliente_terrarium: Any = None,
+    flags_experimentais: FlagsExperimentais | None = None,
 ) -> MapasController:
     """
     Registra em `servidor` todas as ferramentas MCP de comandos, visão/mapas,
-    ciclo de vida, conhecimento e curadoria de betas para um croqui carregado.
+    ciclo de vida, conhecimento e curadoria de betas para um croqui carregado,
+    condicionando módulos experimentais (navegação e traduções) às `flags_experimentais`.
     """
+    flags = flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
     mapas_controller = MapasController(croqui_model, historico)
     if workspace is not None and hasattr(workspace, "obter_caminho_database"):
         caminho_db = workspace.obter_caminho_database()
@@ -63,6 +67,7 @@ def registrar_catalogo_ferramentas_croqui(
         croqui_model,
         provedor_widget_alvo=provedor_widget_alvo,
         provedor_selecao_atual=provedor_selecao_atual,
+        flags_experimentais=flags,
     )
     registrar_ferramentas_ciclo_vida(
         servidor,
@@ -74,22 +79,28 @@ def registrar_catalogo_ferramentas_croqui(
         callback_abrir_croqui=callback_abrir_croqui,
         provedor_publish_controller=provedor_publish_controller,
     )
-    registrar_ferramentas_conhecimento(servidor, model=croqui_model)
+    registrar_ferramentas_conhecimento(
+        servidor,
+        model=croqui_model,
+        flags_experimentais=flags,
+    )
     registrar_ferramentas_betas(
         servidor,
         croqui_model,
         croqui_controller,
     )
-    registrar_ferramentas_navegacao(
-        servidor,
-        croqui_model,
-        historico,
-        cliente_overpass=cliente_overpass,
-        cliente_terrarium=cliente_terrarium,
-    )
-    registrar_ferramentas_traducao(
-        servidor,
-        croqui_model,
-        historico,
-    )
+    if flags.navegacao:
+        registrar_ferramentas_navegacao(
+            servidor,
+            croqui_model,
+            historico,
+            cliente_overpass=cliente_overpass,
+            cliente_terrarium=cliente_terrarium,
+        )
+    if flags.traducoes:
+        registrar_ferramentas_traducao(
+            servidor,
+            croqui_model,
+            historico,
+        )
     return mapas_controller

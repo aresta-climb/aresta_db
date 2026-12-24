@@ -2235,8 +2235,13 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
 
     assert not hasattr(janela, "acao_mcp")
     assert hasattr(janela, "acao_agente_ia")
-    assert janela.acao_agente_ia.isCheckable() is True
-    assert janela.painel_agente_ia is not None
+    assert janela.acao_agente_ia.isCheckable() is False
+    assert janela.painel_agente_ia is None
+    assert janela.gerenciador_agente_ia is None
+    assert janela.acao_nav_navegacao.isVisible() is False
+    assert janela.acao_nav_traducoes.isVisible() is False
+    assert janela._obter_widget_alvo_mcp("navegacao") is None
+    assert janela._obter_widget_alvo_mcp("traducoes") is None
     assert janela.servidor_mcp is not None
     assert janela.servidor_mcp.esta_ativo
 
@@ -2273,7 +2278,7 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
                 widget.btn_fechar.click()
 
     QTimer.singleShot(50, _fechar_dialogo_mcp)
-    janela.painel_agente_ia.widget_conteudo.acao_mcp_externo.trigger()
+    janela.acao_agente_ia.trigger()
     assert len(dialogos_abertos) == 1
     assert dialogos_abertos[0].servidor_ativo is True
 
@@ -2340,7 +2345,7 @@ def test_janela_secundaria_exibe_porta_primaria_no_dialogo_mcp(
                     widget.btn_fechar.click()
 
         QTimer.singleShot(50, _capturar_e_fechar)
-        janela_2.painel_agente_ia.widget_conteudo.acao_mcp_externo.trigger()
+        janela_2.acao_agente_ia.trigger()
 
         assert portas_exibidas == [janela_1.servidor_mcp.porta]
     finally:
@@ -3247,7 +3252,9 @@ def test_botoes_toolbar_lateral_exibem_rotulos_sem_elisao_especialmente_navegaca
     """Garante que nenhum botão da barra lateral trunque o rótulo (ex: 'Nav...ção')."""
     from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionToolButton, QToolButton
 
-    janela = criar_janela()
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    janela = criar_janela(flags_experimentais=FlagsExperimentais.todas_habilitadas())
     janela.show()
     QApplication.processEvents()
 
@@ -3531,6 +3538,8 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
     qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
 
     try:
+        from editor.core.flags_experimentais import FlagsExperimentais
+
         with HeadlessWorkspace(pasta_db) as ws:
             janela = JanelaPrincipal(
                 workspace=ws,
@@ -3538,6 +3547,7 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
                 ativar_trava_croqui=False,
                 gerenciador_agente_ia=gerenciador,
                 carregar_catalogo_ia_automatico=False,
+                flags_experimentais=FlagsExperimentais(acp=True),
             )
             qtbot.addWidget(janela)
             janela.show()
@@ -3578,6 +3588,7 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
                 ativar_trava_croqui=False,
                 gerenciador_agente_ia=gerenciador,
                 carregar_catalogo_ia_automatico=False,
+                flags_experimentais=FlagsExperimentais(acp=True),
             )
             qtbot.addWidget(janela2)
             assert janela2.acao_agente_ia.isChecked() is False
@@ -3637,14 +3648,38 @@ def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_pa
         ),
     )
 
+    from editor.core.flags_experimentais import FlagsExperimentais
+
     with HeadlessWorkspace(pasta_db) as ws:
-        janela = JanelaPrincipal(
+        # Com flags padrão=False, foco em page:traducoes e page:navegacao é ignorado sem instanciar abas
+        janela_padrao = JanelaPrincipal(
             workspace=ws,
             iniciar_rede_mcp=False,
             ativar_trava_croqui=False,
             carregar_catalogo_ia_automatico=False,
         )
+        qtbot.addWidget(janela_padrao)
+        assert janela_padrao.acao_nav_traducoes.isVisible() is False
+        assert janela_padrao.acao_nav_navegacao.isVisible() is False
+        janela_padrao._on_foco_requisitado("page:traducoes/ja")
+        assert janela_padrao.stack.currentIndex() == 0
+        assert janela_padrao.pagina_traducoes.tem_editor_instanciado() is False
+        janela_padrao._on_foco_requisitado("page:navegacao")
+        assert janela_padrao.stack.currentIndex() == 0
+        assert janela_padrao.pagina_navegacao.editor is None
+        janela_padrao._forcar_fechamento = True
+        janela_padrao.close()
+
+        janela = JanelaPrincipal(
+            workspace=ws,
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+            carregar_catalogo_ia_automatico=False,
+            flags_experimentais=FlagsExperimentais(traducoes=True),
+        )
         qtbot.addWidget(janela)
+        assert janela.acao_nav_traducoes.isVisible() is True
+        assert janela.acao_nav_navegacao.isVisible() is False
 
         # Lazy loading: editor de traduções não instanciado antes da aba ser aberta
         assert janela.pagina_traducoes.tem_editor_instanciado() is False

@@ -1361,12 +1361,34 @@ class TestWorker(unittest.TestCase):
         self.assertEqual(tarefa_init.pacote_croqui_inicial.croqui_data["nome"], "Local CLI")
         self.assertTrue(any("Carregando dados do croqui" in m for m in mensagens_status))
 
-        # TarefaCarregamentoCroqui: sucesso e erro determinístico
+        # TarefaCarregamentoCroqui: sucesso, propagação de flags e erro determinístico
+        from editor.core.flags_experimentais import FlagsExperimentais
+
         pacotes: list[object] = []
-        tarefa_carga = TarefaCarregamentoCroqui(pasta_croqui, obter_commit_sha=lambda: "sha_teste")
+        tarefa_carga = TarefaCarregamentoCroqui(
+            pasta_croqui,
+            obter_commit_sha=lambda: "sha_teste",
+            flags_experimentais=FlagsExperimentais(navegacao=True),
+        )
         tarefa_carga.sucesso.connect(pacotes.append)
         tarefa_carga.run()
         self.assertEqual(len(pacotes), 1)
+        ids_carga = {
+            t.id_tarefa
+            for e in pacotes[0].resultado_qualidade_inicial.etapas  # type: ignore[attr-defined]
+            for t in e.tarefas
+        }
+        self.assertIn("etapa2_coordenadas_setores", ids_carga)
+        self.assertNotIn("etapa2_traducoes_croqui", ids_carga)
+
+        # TarefaInicializacao também propaga flags_experimentais para o carregamento inicial
+        ids_init_padrao = {
+            t.id_tarefa
+            for e in tarefa_init.pacote_croqui_inicial.resultado_qualidade_inicial.etapas
+            for t in e.tarefas
+        }
+        self.assertNotIn("etapa2_coordenadas_setores", ids_init_padrao)
+        self.assertNotIn("etapa2_traducoes_croqui", ids_init_padrao)
 
         erros_carga: list[str] = []
 

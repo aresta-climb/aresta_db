@@ -905,14 +905,31 @@ def test_tela_de_carregamento_criar_com_ia_anexa_pdf_e_limpa_cwd_ao_cancelar(
     )
     qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
 
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    # Por padrão (acp=False), botão Criar com IA fica oculto e o botão MCP continua visível
+    tela_padrao = TelaDeCarregamento(
+        storage=storage_real,
+        diretorio_sessao_mcp=tmp_path / "mcp_tela_padrao",
+        gerenciador_agente_ia=gerenciador,
+    )
+    qtbot.addWidget(tela_padrao)
+    assert tela_padrao.btn_criar_com_ia.isHidden() is True
+    assert tela_padrao.btn_mcp.isHidden() is False
+    assert tela_padrao.ao_clicar_criar_com_ia(iniciar_rede_mcp=False) is None
+    assert tela_padrao.painel_agente_ia is None
+    tela_padrao.close()
+
     tela = TelaDeCarregamento(
         storage=storage_real,
         diretorio_sessao_mcp=tmp_path / "mcp_tela",
         gerenciador_agente_ia=gerenciador,
+        flags_experimentais=FlagsExperimentais(acp=True),
     )
     qtbot.addWidget(tela)
 
     try:
+        assert tela.btn_criar_com_ia.isHidden() is False
         assert "PDF" in tela.btn_criar_com_ia.text()
         painel = tela.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
         assert not tela.container_agente_ia.isHidden()

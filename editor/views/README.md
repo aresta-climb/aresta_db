@@ -40,5 +40,9 @@ Todos os pontos de entrada e substituição de imagens do editor utilizam os di�
 
 ## Editor de Traduções Offline-First (`widget_editor_traducoes.py`)
 
-- **`WidgetEditorTraducoes` (`PaginaTraducoes`)**: Aba dedicada (`page:traducoes`, índice `7` com instanciação *lazy*) para revisar e traduzir os campos da matriz canônica (10 entidades) nos 8 idiomas-alvo do croqui. Opera exclusivamente sobre o buffer transacional em memória do `CroquiModel` (zero I/O de disco na UI thread), oferece seletor `SIGLA · Autônimo` sem bandeiras, filtros (`Todos`, `Faltando`, `Desatualizada`, `Traduzido por IA`, `Revisado por humano`), editor lado a lado com direção RTL automática em `ar`, preview Markdown único sob demanda (`AutoScalingTextBrowser`), validação fail-fast de links/imagens Markdown e despacho via `ComandoSalvarTraducao` (`origem='humano'`) no `GerenciadorHistorico`.
-- **`ProtobufWidgetFactory` (`protobuf_widget_factory.py`)**: Renderiza `Croqui.idioma_original` como `ComboBoxSemScroll` com os 9 idiomas canônicos (`SIGLA · Autônimo`).
+- **`WidgetEditorTraducoes` (`PaginaTraducoes`)**: Aba dedicada (`page:traducoes`, índice `7` com instanciação *lazy*, habilitada via `--habilitar-traducoes` ou `--habilitar-experimentais`) para revisar e traduzir os campos da matriz canônica (10 entidades) nos 8 idiomas-alvo do croqui. Opera exclusivamente sobre o buffer transacional em memória do `CroquiModel` (zero I/O de disco na UI thread), oferece seletor `SIGLA · Autônimo` sem bandeiras, filtros (`Todos`, `Faltando`, `Desatualizada`, `Traduzido por IA`, `Revisado por humano`), editor lado a lado com direção RTL automática em `ar`, preview Markdown único sob demanda (`AutoScalingTextBrowser`), validação fail-fast de links/imagens Markdown e despacho via `ComandoSalvarTraducao` (`origem='humano'`) no `GerenciadorHistorico`.
+- **`ProtobufWidgetFactory` (`protobuf_widget_factory.py`)**: Renderiza `Croqui.idioma_original` como `ComboBoxSemScroll` com os 9 idiomas canônicos (`SIGLA · Autônimo`), exibido quando `--habilitar-traducoes` estiver ativo.
+
+## Catálogo de Ícones (`estilo.py`)
+
+- **`Icones.MAPA` (`editor/views/estilo.py`)**: Centraliza os ícones QtAwesome (`FontAwesome 5` e `Material Design Icons mdi6`), incluindo a entrada `"ia": "mdi6.creation"` (estrelinhas de IA) utilizada no botão de IA da barra superior.

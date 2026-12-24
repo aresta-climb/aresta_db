@@ -48,9 +48,21 @@ def test_publish_dialog_nao_dispara_ia_ao_abrir_e_gera_sob_demanda_em_background
     db_dir.mkdir()
     (db_dir / "croqui.yaml").write_text("id: br_mg_cipo\nnome: Serra do Cipó\n", encoding="utf-8")
 
-    # 1. Sem fábrica de IA: clique exibe orientação explícita e mantém edição/envio manual intactos
-    dlg_sem_ia = PublishDialog(titulo_padrao="Serra do Cipó", resumo_arquivos=["croqui.yaml"])
+    # 0. Padrão (habilitar_ia=False): oculta botão de IA e status, preservando preenchimento manual
+    dlg_padrao = PublishDialog(titulo_padrao="Serra do Cipó", resumo_arquivos=["croqui.yaml"])
+    qtbot.addWidget(dlg_padrao)
+    assert dlg_padrao.btn_gerar_ia.isHidden() is True
+    assert dlg_padrao.label_status_ia.isHidden() is True
+    dlg_padrao.close()
+
+    # 1. Com habilitar_ia=True sem fábrica de IA: clique exibe orientação explícita e mantém envio manual
+    dlg_sem_ia = PublishDialog(
+        titulo_padrao="Serra do Cipó",
+        resumo_arquivos=["croqui.yaml"],
+        habilitar_ia=True,
+    )
     qtbot.addWidget(dlg_sem_ia)
+    assert dlg_sem_ia.btn_gerar_ia.isHidden() is False
     assert dlg_sem_ia.btn_gerar_ia.text() == "✨ Gerar com IA"
     dlg_sem_ia.btn_gerar_ia.click()
     assert not dlg_sem_ia.label_status_ia.isHidden()
@@ -93,6 +105,7 @@ def test_publish_dialog_nao_dispara_ia_ao_abrir_e_gera_sob_demanda_em_background
             titulo_padrao="Serra do Cipó",
             resumo_arquivos=["croqui.yaml", "imagens/capa.webp"],
             fabrica_gerador_ia=_fabrica,
+            habilitar_ia=True,
         )
         qtbot.addWidget(dlg)
         assert chamadas_fabrica == 0
@@ -143,7 +156,7 @@ def test_publish_dialog_cancela_geracao_em_andamento_ao_rejeitar_aceitar_ou_fech
     try:
         for acao in ("reject", "accept", "close"):
             fake.aguardando_cancelamento_evento.clear()
-            dlg = PublishDialog(titulo_padrao="C1", fabrica_gerador_ia=_fabrica)
+            dlg = PublishDialog(titulo_padrao="C1", fabrica_gerador_ia=_fabrica, habilitar_ia=True)
             qtbot.addWidget(dlg)
             dlg.btn_gerar_ia.click()
             qtbot.waitUntil(lambda: fake.aguardando_cancelamento_evento.is_set(), timeout=3000)

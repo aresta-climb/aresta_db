@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from editor.core.classificador_mensagens import eh_linha_de_erro
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.gerenciador_sessao import SessaoUsuario
 from editor.core.servico_submissao import ServicoSubmissao, StatusSincronizacao
 from editor.core.telemetria import capturar_falha_submissao, reportar_erro
@@ -165,6 +166,7 @@ class PublishController:
         servico_submissao: ServicoSubmissao | None = None,
         verificador_pr_aberta: Callable[[str], bool] | None = None,
         gerenciador_agente_ia: Any | None = None,
+        habilitar_acp: bool | None = None,
     ) -> None:
         self.workspace: Any = workspace
         if auth is None:
@@ -178,6 +180,12 @@ class PublishController:
         self.servico_loja: AdaptadorPlataforma = servico_loja or obter_adaptador_plataforma()
         self.servico_submissao: ServicoSubmissao | None = servico_submissao
         self.gerenciador_agente_ia: Any | None = gerenciador_agente_ia
+        flags_parent = getattr(parent, "flags_experimentais", None)
+        self._habilitar_acp: bool = (
+            bool(flags_parent.acp)
+            if habilitar_acp is None and isinstance(flags_parent, FlagsExperimentais)
+            else bool(habilitar_acp)
+        )
         self._verificador_pr_aberta: Callable[[str], bool] = (
             verificador_pr_aberta or _verificar_pr_aberta_no_github
         )
@@ -367,6 +375,8 @@ class PublishController:
                 "resumo_arquivos": resumo_arquivos,
                 "parent": self.parent,
             }
+            if self._habilitar_acp:
+                kwargs_dialogo["habilitar_ia"] = True
             if fabrica_ia is not None:
                 kwargs_dialogo["fabrica_gerador_ia"] = fabrica_ia
             dialogo = PublishDialog(**kwargs_dialogo)
@@ -381,9 +391,12 @@ class PublishController:
         titulo_padrao: str,
     ) -> Callable[[], Any] | None:
         """
-        Constrói a fábrica sob demanda de `WorkerGeracaoResumoPr` caso exista um
-        `GerenciadorAgenteIa` disponível no controlador ou na janela pai.
+        Constrói a fábrica sob demanda de `WorkerGeracaoResumoPr` caso ACP esteja habilitado
+        e exista um `GerenciadorAgenteIa` disponível no controlador ou na janela pai.
         """
+        if not self._habilitar_acp:
+            return None
+
         from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
 
         gerenciador = self.gerenciador_agente_ia

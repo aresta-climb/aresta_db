@@ -965,10 +965,10 @@ def test_painel_curadoria_9019_betas_rejeitados_nao_sobrepoe_cards_e_expande_rap
     )
     c0 = painel.cards_rejeitados[0]
     c1 = painel.cards_rejeitados[1]
-    qtbot.waitUntil(lambda: c1.geometry().top() >= c0.geometry().top() + 112)
-    assert c0.height() == 112
-    assert c1.height() == 112
-    assert c1.geometry().top() >= c0.geometry().top() + 112
+    qtbot.waitUntil(lambda: c1.geometry().top() >= c0.geometry().bottom() + 1)
+    assert c0.height() >= 112
+    assert c1.height() >= 112
+    assert c1.geometry().top() >= c0.geometry().bottom() + 1
     assert painel.secao_rejeitados.height() < 20_000
     assert dt_expansao_ms < 50.0
     provedor.encerrar_workers(esperar=True)
@@ -1128,7 +1128,7 @@ def test_card_beta_curadoria_cores_score_fronteiras_80_e_30(qtbot, tmp_path: Pat
 def test_painel_curadoria_botao_avaliar_betas_com_ia_desacoplado_despacha_prompt(
     qtbot, tmp_path: Path
 ) -> None:
-    """Valida que '✨ Avaliar Betas com IA' invoca o callback desacoplado com prompt contextualizado."""
+    """Valida gating ACP de '✨ Avaliar Betas com IA' e despacho de prompt contextualizado."""
     croqui = _criar_croqui_curadoria()
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
@@ -1136,15 +1136,30 @@ def test_painel_curadoria_botao_avaliar_betas_com_ia_desacoplado_despacha_prompt
         diretorio_cache=tmp_path / "cache_ia",
         cliente_http=ClienteHttpFake(),
     )
+
+    # Por padrão (habilitar_acp=False), o botão de IA ACP fica oculto, mantendo MCP visível
+    painel_padrao = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+    )
+    qtbot.addWidget(painel_padrao)
+    painel_padrao.carregar_dados(model, controller)
+    assert painel_padrao.btn_avaliar_betas_ia.isHidden() is True
+    assert painel_padrao.btn_conectar_mcp.isHidden() is False
+    assert painel_padrao.btn_copiar_prompt_mcp.isHidden() is False
+
+    # Com habilitar_acp=True, o botão fica visível e despacha o prompt contextualizado
     prompts_recebidos: list[str] = []
     painel = PainelCuradoria(
         provedor_imagem=provedor,
         carregar_assincrono=False,
         ao_solicitar_avaliacao_ia=prompts_recebidos.append,
+        habilitar_acp=True,
     )
     qtbot.addWidget(painel)
     painel.carregar_dados(model, controller)
 
+    assert painel.btn_avaliar_betas_ia.isHidden() is False
     assert painel.btn_avaliar_betas_ia.text() == "✨ Avaliar Betas com IA"
     painel.btn_avaliar_betas_ia.click()
     assert len(prompts_recebidos) == 1
@@ -1152,4 +1167,57 @@ def test_painel_curadoria_botao_avaliar_betas_com_ia_desacoplado_despacha_prompt
         id_croqui="serra_cipo",
         nome_croqui="Serra do Cipó",
     )
+    provedor.encerrar_workers(esperar=True)
+
+
+def test_card_beta_curadoria_exibe_justificativa_llm_completa_com_quebra_de_linha_e_altura_dinamica(
+    qtbot, tmp_path: Path
+) -> None:
+    """Garante que a justificativa longa da LLM é exibida com quebra de linha e sem corte vertical."""
+    from PySide6.QtWidgets import QApplication
+
+    provedor = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_justificativa",
+        cliente_http=ClienteHttpFake(),
+    )
+    justificativa_longa = (
+        "O vídeo mostra claramente a sequência do crux na aresta direita, confirma o nome da via "
+        "no título e na descrição do canal, porém o ângulo da câmera omite a entrada inicial e o "
+        "trecho final da parada, exigindo revisão humana para confirmar se corresponde à linha certa."
+    )
+    card = CardBetaCuradoria(
+        midia=beta_pb2.MidiaBeta(
+            url="https://youtube.com/watch?v=justificativa_longa",
+            titulo="Escalada Pedra Grande - Via Teste Muito Clássica no Setor Principal",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+        ),
+        nome_escalada="Via Clássica",
+        nome_setor="Setor Principal",
+        score_llm=68,
+        justificativa_llm=justificativa_longa,
+        snippets=["Trecho 1 sobre a movimentação do crux", "Trecho 2 sobre a proteção inicial"],
+        ao_aprovar=lambda: None,
+        ao_rejeitar=lambda: None,
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+    )
+    qtbot.addWidget(card)
+    card.resize(760, card.minimumSizeHint().height())
+    card.show()
+    qtbot.waitExposed(card)
+    QApplication.processEvents()
+    card.adjustSize()
+    QApplication.processEvents()
+
+    assert card.label_reasoning is not None
+    assert card.label_reasoning.wordWrap() is True
+    assert card.label_titulo.wordWrap() is True
+    assert card.label_via_setor.wordWrap() is True
+    assert card.label_snippets is not None
+    assert card.label_snippets.wordWrap() is True
+    assert "Justificativa LLM:" in card.label_reasoning.text()
+    assert justificativa_longa in card.label_reasoning.text()
+    assert card.maximumHeight() > 112
+    assert card.height() > 112
+    assert card.label_reasoning.height() >= 30
     provedor.encerrar_workers(esperar=True)

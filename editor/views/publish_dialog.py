@@ -33,9 +33,13 @@ class PublishDialog(QDialog):
         resumo_arquivos: Sequence[str] | None = None,
         parent: QWidget | None = None,
         fabrica_gerador_ia: Callable[[], Any] | None = None,
+        habilitar_ia: bool = False,
     ) -> None:
         super().__init__(parent)
-        self._fabrica_gerador_ia: Callable[[], Any] | None = fabrica_gerador_ia
+        self._fabrica_gerador_ia: Callable[[], Any] | None = (
+            fabrica_gerador_ia if habilitar_ia else None
+        )
+        self._habilitar_ia: bool = bool(habilitar_ia)
         self._worker_ia: Any | None = None
         self.setWindowTitle("Enviar Proposta de Mudança")
         self.setMinimumWidth(460)
@@ -78,6 +82,7 @@ class PublishDialog(QDialog):
             "QPushButton:hover { background: #dbeafe; }"
         )
         self.btn_gerar_ia.clicked.connect(self._ao_clicar_gerar_com_ia)
+        self.btn_gerar_ia.setVisible(self._habilitar_ia)
         self.label_status_ia = QLabel("")
         self.label_status_ia.setWordWrap(True)
         self.label_status_ia.setStyleSheet("color: #475569; font-size: 11px;")

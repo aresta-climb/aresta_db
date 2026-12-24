@@ -1046,6 +1046,41 @@ class CmdAlterarCampo(ComandoEditor):
             return True
         return False
 
+    def _podar_submensagens_vazias(self, msg: Any) -> None:
+        """Remove submensagens ancestrais singulares que ficaram vazias após limpeza de campo ou oneof."""
+        caminho_atual = self._caminho_msg or ""
+        msg_atual = msg
+        while (
+            caminho_atual
+            and caminho_atual not in ("root", "node:root")
+            and hasattr(msg_atual, "ListFields")
+            and not msg_atual.ListFields()
+        ):
+            if "." in caminho_atual:
+                caminho_pai, nome_sub = caminho_atual.rsplit(".", 1)
+            else:
+                caminho_pai, nome_sub = "", caminho_atual
+            msg_pai = navegar_para_alvo(
+                self.model.obter_croqui_readonly(),
+                caminho_pai,
+                getattr(self.model, "indice_uids", None),
+            )
+            field_pai = (
+                msg_pai.DESCRIPTOR.fields_by_name.get(nome_sub)
+                if hasattr(msg_pai, "DESCRIPTOR")
+                else None
+            )
+            if (
+                field_pai is None
+                or field_pai.containing_oneof is not None
+                or not msg_pai.HasField(nome_sub)
+            ):
+                break
+            msg_pai.ClearField(nome_sub)
+            self.model.dado_alterado.emit(msg_pai, nome_sub)
+            caminho_atual = caminho_pai
+            msg_atual = msg_pai
+
     def _aplicar_mutacao(self, valor: Any, eh_redo: bool = True) -> None:
         msg = self.msg
         if msg is None:
@@ -1054,38 +1089,7 @@ class CmdAlterarCampo(ComandoEditor):
 
         if self.modalidade in ("primitivo", "submensagem"):
             self.model._set_primitivo(msg, self.campo_nome, valor)
-            caminho_atual = self._caminho_msg or ""
-            msg_atual = msg
-            while (
-                caminho_atual
-                and caminho_atual not in ("root", "node:root")
-                and hasattr(msg_atual, "ListFields")
-                and not msg_atual.ListFields()
-            ):
-                if "." in caminho_atual:
-                    caminho_pai, nome_sub = caminho_atual.rsplit(".", 1)
-                else:
-                    caminho_pai, nome_sub = "", caminho_atual
-                msg_pai = navegar_para_alvo(
-                    self.model.obter_croqui_readonly(),
-                    caminho_pai,
-                    getattr(self.model, "indice_uids", None),
-                )
-                field_pai = (
-                    msg_pai.DESCRIPTOR.fields_by_name.get(nome_sub)
-                    if hasattr(msg_pai, "DESCRIPTOR")
-                    else None
-                )
-                if (
-                    field_pai is None
-                    or field_pai.containing_oneof is not None
-                    or not msg_pai.HasField(nome_sub)
-                ):
-                    break
-                msg_pai.ClearField(nome_sub)
-                self.model.dado_alterado.emit(msg_pai, nome_sub)
-                caminho_atual = caminho_pai
-                msg_atual = msg_pai
+            self._podar_submensagens_vazias(msg)
         elif self.modalidade == "repeated_item":
             self.model._alterar_repeated_item(
                 msg, self._nome_campo_base, self._indice_repeated, valor
@@ -1107,6 +1111,7 @@ class CmdAlterarCampo(ComandoEditor):
                     self._var_antiga,
                     self._valor_variante_antiga,
                 )
+            self._podar_submensagens_vazias(msg)
         elif self.modalidade == "extensao":
             if self._field_ext is not None:
                 self.model._alterar_metadados_caminho_novo(msg, self._field_ext, valor)

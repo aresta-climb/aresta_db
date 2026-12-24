@@ -553,29 +553,43 @@ _ESPECIFICACOES_POR_ID: dict[str, EspecificacaoTarefaQualidade] = {
     espec.id_tarefa: espec for espec in CATALOGO_ESPECIFICACOES_TAREFAS
 }
 
+TAREFAS_NAVEGACAO_QUALIDADE: frozenset[str] = frozenset(
+    {"etapa2_coordenadas_setores", "etapa2_trilhas_aproximacao"}
+)
+TAREFAS_TRADUCOES_QUALIDADE: frozenset[str] = frozenset({"etapa2_traducoes_croqui"})
 
-def obter_resumo_escala_qualidade() -> dict[str, Any]:
+
+def obter_resumo_escala_qualidade(
+    *,
+    incluir_navegacao: bool = True,
+    incluir_traducoes: bool = True,
+) -> dict[str, Any]:
     """
     Calcula dinamicamente a escala de pontuação e contagem de tarefas a partir de
     `CATALOGO_ESPECIFICACOES_TAREFAS` (Fonte Única de Verdade anti-drift).
     """
+    especs = [
+        espec
+        for espec in CATALOGO_ESPECIFICACOES_TAREFAS
+        if (incluir_navegacao or espec.id_tarefa not in TAREFAS_NAVEGACAO_QUALIDADE)
+        and (incluir_traducoes or espec.id_tarefa not in TAREFAS_TRADUCOES_QUALIDADE)
+    ]
     por_etapa: dict[int, dict[str, int]] = {}
-    for espec in CATALOGO_ESPECIFICACOES_TAREFAS:
+    for espec in especs:
         reg = por_etapa.setdefault(espec.etapa, {"tarefas": 0, "pontos_maximos": 0})
         reg["tarefas"] += 1
         reg["pontos_maximos"] += espec.pontos_maximos
-    nota_maxima = sum(e.pontos_maximos for e in CATALOGO_ESPECIFICACOES_TAREFAS)
+    nota_maxima = sum(e.pontos_maximos for e in especs)
     partes_etapas = ", ".join(
         f"Etapa {num}: {info['tarefas']} tarefas ({info['pontos_maximos']} pts)"
         for num, info in sorted(por_etapa.items())
     )
     return {
         "nota_maxima": nota_maxima,
-        "total_tarefas": len(CATALOGO_ESPECIFICACOES_TAREFAS),
+        "total_tarefas": len(especs),
         "por_etapa": por_etapa,
         "texto_resumo": (
-            f"escala aditiva até {nota_maxima} pontos "
-            f"({len(CATALOGO_ESPECIFICACOES_TAREFAS)} tarefas — {partes_etapas})"
+            f"escala aditiva até {nota_maxima} pontos ({len(especs)} tarefas — {partes_etapas})"
         ),
     }
 
@@ -1008,6 +1022,8 @@ def avaliar_nota_qualidade_croqui(
     croqui_path: Path | None = None,
     cache_md: Mapping[str, tuple[dict[str, Any] | None, str]] | None = None,
     traducoes_em_memoria: Mapping[str, Any] | None = None,
+    incluir_navegacao: bool = True,
+    incluir_traducoes: bool = True,
 ) -> ResultadoNotaQualidade:
     """
     Avalia um croqui (instância Protobuf `Croqui`, `CroquiModel` ou `dict` YAML/compilado)
@@ -1599,174 +1615,181 @@ def avaliar_nota_qualidade_croqui(
     # =========================================================================
     # ETAPA 2: Qualidade, Navegação Offline e Segurança (100 pontos cada)
     # =========================================================================
-    from geoespacial.validador_navegacao import validar_mapa_navegacao
+    tarefas_nav_etapa2: list[TarefaQualidade] = []
+    if incluir_navegacao:
+        from geoespacial.validador_navegacao import validar_mapa_navegacao
 
-    mapa_nav_pb = _carregar_mapa_navegacao_croqui_proto(dados, croqui_path, cache_md)
-    total_estacionamentos = sum(
-        1
-        for e in mapa_nav_pb.estacionamentos
-        if e.localizacao.latitude != 0 and e.localizacao.longitude != 0
-    )
-    tem_est = total_estacionamentos > 0
-    uids_dest_validos = {
-        d.alvo_uid.strip()
-        for d in mapa_nav_pb.destinos
-        if d.alvo_uid.strip() and d.localizacao.latitude != 0 and d.localizacao.longitude != 0
-    }
-    rel_nav = validar_mapa_navegacao(mapa_nav_pb)
-    tem_trecho = any(len(tr.pontos) >= 2 for tr in mapa_nav_pb.trechos)
-    conectados_uids = set(rel_nav.destinos_conectados_uids) if tem_trecho else set()
-    conflitos_nav = rel_nav.total_conflitos_abertos
+        mapa_nav_pb = _carregar_mapa_navegacao_croqui_proto(dados, croqui_path, cache_md)
+        total_estacionamentos = sum(
+            1
+            for e in mapa_nav_pb.estacionamentos
+            if e.localizacao.latitude != 0 and e.localizacao.longitude != 0
+        )
+        tem_est = total_estacionamentos > 0
+        uids_dest_validos = {
+            d.alvo_uid.strip()
+            for d in mapa_nav_pb.destinos
+            if d.alvo_uid.strip() and d.localizacao.latitude != 0 and d.localizacao.longitude != 0
+        }
+        rel_nav = validar_mapa_navegacao(mapa_nav_pb)
+        tem_trecho = any(len(tr.pontos) >= 2 for tr in mapa_nav_pb.trechos)
+        conectados_uids = set(rel_nav.destinos_conectados_uids) if tem_trecho else set()
+        conflitos_nav = rel_nav.total_conflitos_abertos
 
-    # 2.1 Estacionamentos e destinos posicionados em Croqui.mapa_navegacao (>= 90%)
-    setores_com_coord = 0
-    setores_com_destino = 0
-    faltou_dest = False
-    pend_coord_setores: list[PendenciaQualidade] = []
-    if not tem_est:
-        pend_coord_setores.append(
-            PendenciaQualidade(
-                uid=uid_croqui,
-                nome="Estacionamento",
-                tipo_entidade="Estacionamento",
-                alvo_mcp="mapa_navegacao.conteudo",
-                campos_faltantes=("estacionamentos",),
-                motivo="Nenhum estacionamento válido cadastrado em mapa_navegacao (zera a pontuação desta tarefa).",
-            )
-        )
-    for s_info in setores_info:
-        uid_grp = (
-            str(s_info.dados_grupo_pai.get("uid") or "").strip()
-            if s_info.dados_grupo_pai is not None
-            else ""
-        )
-        dest_ok = bool(
-            (s_info.uid and s_info.uid in uids_dest_validos)
-            or (uid_grp and uid_grp in uids_dest_validos)
-        )
-        if dest_ok:
-            setores_com_destino += 1
-            if tem_est:
-                setores_com_coord += 1
-        else:
-            faltou_dest = True
+        # 2.1 Estacionamentos e destinos posicionados em Croqui.mapa_navegacao (>= 90%)
+        setores_com_coord = 0
+        setores_com_destino = 0
+        faltou_dest = False
+        pend_coord_setores: list[PendenciaQualidade] = []
+        if not tem_est:
             pend_coord_setores.append(
                 PendenciaQualidade(
-                    uid=s_info.uid,
-                    nome=s_info.nome,
-                    tipo_entidade="Setor",
+                    uid=uid_croqui,
+                    nome="Estacionamento",
+                    tipo_entidade="Estacionamento",
                     alvo_mcp="mapa_navegacao.conteudo",
-                    campos_faltantes=("destinos",),
-                    setor_uid=s_info.uid,
-                    setor_nome=s_info.nome,
-                    motivo="Setor/grupo sem destino com coordenada válida em mapa_navegacao.",
+                    campos_faltantes=("estacionamentos",),
+                    motivo="Nenhum estacionamento válido cadastrado em mapa_navegacao (zera a pontuação desta tarefa).",
                 )
             )
-
-    acoes_coord_setor: list[AcaoTarefaQualidade] = []
-    if not tem_est:
-        acoes_coord_setor.append(AcaoTarefaQualidade("Adicionar estacionamento", "page:navegacao"))
-    if faltou_dest or not tem_setores:
-        acoes_coord_setor.append(
-            AcaoTarefaQualidade("Mapear destinos de setores", "page:navegacao")
-        )
-    pts_cs, conc_cs = _pontuar_cobertura(
-        setores_com_coord, len(setores_info), 100, meta=0.90, possui_estrutura_base=tem_setores
-    )
-    t2_coord_setores = _construir_tarefa(
-        "etapa2_coordenadas_setores",
-        titulo="Estacionamentos e destinos nos setores",
-        descricao="Posicionar estacionamento(s) e destinos de pelo menos 90% dos setores/grupos na aba Navegação.",
-        pontos_obtidos=pts_cs,
-        concluida=conc_cs,
-        progresso_atual=setores_com_coord,
-        progresso_total=max(1, len(setores_info)),
-        acoes=tuple(acoes_coord_setor),
-        detalhes={
-            "tem_estacionamento": tem_est,
-            "total_estacionamentos": total_estacionamentos,
-            "setores_com_destino": setores_com_destino,
-            "total_setores": len(setores_info),
-        },
-        pendencias=tuple(pend_coord_setores),
-    )
-
-    # 2.2 Malha de trilhas conectada e sem conflitos de waypoints abertos (>= 90%)
-    setores_com_trilha = 0
-    faltou_conexao = False
-    pend_trilhas: list[PendenciaQualidade] = []
-    if conflitos_nav > 0:
-        pend_trilhas.append(
-            PendenciaQualidade(
-                uid=uid_croqui,
-                nome="Conflitos de waypoints",
-                tipo_entidade="MapaNavegacao",
-                alvo_mcp="mapa_navegacao.conteudo",
-                campos_faltantes=("variantes_conflito",),
-                motivo=(
-                    f"{conflitos_nav} conflito(s) de waypoint aberto(s) limitando a tarefa ao teto de 50 pts; "
-                    "use aresta_resolver_conflito_waypoint."
-                ),
+        for s_info in setores_info:
+            uid_grp = (
+                str(s_info.dados_grupo_pai.get("uid") or "").strip()
+                if s_info.dados_grupo_pai is not None
+                else ""
             )
+            dest_ok = bool(
+                (s_info.uid and s_info.uid in uids_dest_validos)
+                or (uid_grp and uid_grp in uids_dest_validos)
+            )
+            if dest_ok:
+                setores_com_destino += 1
+                if tem_est:
+                    setores_com_coord += 1
+            else:
+                faltou_dest = True
+                pend_coord_setores.append(
+                    PendenciaQualidade(
+                        uid=s_info.uid,
+                        nome=s_info.nome,
+                        tipo_entidade="Setor",
+                        alvo_mcp="mapa_navegacao.conteudo",
+                        campos_faltantes=("destinos",),
+                        setor_uid=s_info.uid,
+                        setor_nome=s_info.nome,
+                        motivo="Setor/grupo sem destino com coordenada válida em mapa_navegacao.",
+                    )
+                )
+
+        acoes_coord_setor: list[AcaoTarefaQualidade] = []
+        if not tem_est:
+            acoes_coord_setor.append(
+                AcaoTarefaQualidade("Adicionar estacionamento", "page:navegacao")
+            )
+        if faltou_dest or not tem_setores:
+            acoes_coord_setor.append(
+                AcaoTarefaQualidade("Mapear destinos de setores", "page:navegacao")
+            )
+        pts_cs, conc_cs = _pontuar_cobertura(
+            setores_com_coord, len(setores_info), 100, meta=0.90, possui_estrutura_base=tem_setores
         )
-    for s_info in setores_info:
-        uid_grp = (
-            str(s_info.dados_grupo_pai.get("uid") or "").strip()
-            if s_info.dados_grupo_pai is not None
-            else ""
+        t2_coord_setores = _construir_tarefa(
+            "etapa2_coordenadas_setores",
+            titulo="Estacionamentos e destinos nos setores",
+            descricao="Posicionar estacionamento(s) e destinos de pelo menos 90% dos setores/grupos na aba Navegação.",
+            pontos_obtidos=pts_cs,
+            concluida=conc_cs,
+            progresso_atual=setores_com_coord,
+            progresso_total=max(1, len(setores_info)),
+            acoes=tuple(acoes_coord_setor),
+            detalhes={
+                "tem_estacionamento": tem_est,
+                "total_estacionamentos": total_estacionamentos,
+                "setores_com_destino": setores_com_destino,
+                "total_setores": len(setores_info),
+            },
+            pendencias=tuple(pend_coord_setores),
         )
-        conectado = bool(
-            (s_info.uid and s_info.uid in conectados_uids)
-            or (uid_grp and uid_grp in conectados_uids)
-        )
-        if conectado:
-            setores_com_trilha += 1
-        else:
-            faltou_conexao = True
+
+        # 2.2 Malha de trilhas conectada e sem conflitos de waypoints abertos (>= 90%)
+        setores_com_trilha = 0
+        faltou_conexao = False
+        pend_trilhas: list[PendenciaQualidade] = []
+        if conflitos_nav > 0:
             pend_trilhas.append(
                 PendenciaQualidade(
-                    uid=s_info.uid,
-                    nome=s_info.nome,
-                    tipo_entidade="Setor",
+                    uid=uid_croqui,
+                    nome="Conflitos de waypoints",
+                    tipo_entidade="MapaNavegacao",
                     alvo_mcp="mapa_navegacao.conteudo",
-                    campos_faltantes=("trechos",),
-                    setor_uid=s_info.uid,
-                    setor_nome=s_info.nome,
-                    motivo="Destino do setor não conectado por trilha a nenhum estacionamento.",
+                    campos_faltantes=("variantes_conflito",),
+                    motivo=(
+                        f"{conflitos_nav} conflito(s) de waypoint aberto(s) limitando a tarefa ao teto de 50 pts; "
+                        "use aresta_resolver_conflito_waypoint."
+                    ),
                 )
             )
+        for s_info in setores_info:
+            uid_grp = (
+                str(s_info.dados_grupo_pai.get("uid") or "").strip()
+                if s_info.dados_grupo_pai is not None
+                else ""
+            )
+            conectado = bool(
+                (s_info.uid and s_info.uid in conectados_uids)
+                or (uid_grp and uid_grp in conectados_uids)
+            )
+            if conectado:
+                setores_com_trilha += 1
+            else:
+                faltou_conexao = True
+                pend_trilhas.append(
+                    PendenciaQualidade(
+                        uid=s_info.uid,
+                        nome=s_info.nome,
+                        tipo_entidade="Setor",
+                        alvo_mcp="mapa_navegacao.conteudo",
+                        campos_faltantes=("trechos",),
+                        setor_uid=s_info.uid,
+                        setor_nome=s_info.nome,
+                        motivo="Destino do setor não conectado por trilha a nenhum estacionamento.",
+                    )
+                )
 
-    acoes_trilhas: list[AcaoTarefaQualidade] = []
-    if conflitos_nav > 0:
-        acoes_trilhas.append(
-            AcaoTarefaQualidade("Resolver conflitos de waypoints", "page:navegacao")
+        acoes_trilhas: list[AcaoTarefaQualidade] = []
+        if conflitos_nav > 0:
+            acoes_trilhas.append(
+                AcaoTarefaQualidade("Resolver conflitos de waypoints", "page:navegacao")
+            )
+        if faltou_conexao or not tem_setores:
+            acoes_trilhas.append(
+                AcaoTarefaQualidade("Conectar trilhas na navegação", "page:navegacao")
+            )
+        pts_tr, conc_tr = _pontuar_cobertura(
+            setores_com_trilha, len(setores_info), 100, meta=0.90, possui_estrutura_base=tem_setores
         )
-    if faltou_conexao or not tem_setores:
-        acoes_trilhas.append(AcaoTarefaQualidade("Conectar trilhas na navegação", "page:navegacao"))
-    pts_tr, conc_tr = _pontuar_cobertura(
-        setores_com_trilha, len(setores_info), 100, meta=0.90, possui_estrutura_base=tem_setores
-    )
-    if conflitos_nav > 0:
-        conc_tr = False
-        pts_tr = min(pts_tr, 50)
-    t2_trilhas = _construir_tarefa(
-        "etapa2_trilhas_aproximacao",
-        titulo="Malha de trilhas conectada e sem conflitos",
-        descricao="Conectar os destinos dos setores ao estacionamento por trilhas sem conflitos de waypoints em aberto.",
-        pontos_obtidos=pts_tr,
-        concluida=conc_tr,
-        progresso_atual=setores_com_trilha,
-        progresso_total=max(1, len(setores_info)),
-        acoes=tuple(acoes_trilhas),
-        detalhes={
-            "conflitos_abertos": conflitos_nav,
-            "tem_trecho": tem_trecho,
-            "setores_conectados": setores_com_trilha,
-            "total_setores": len(setores_info),
-            "teto_ativo_por_conflito": conflitos_nav > 0,
-        },
-        pendencias=tuple(pend_trilhas),
-    )
+        if conflitos_nav > 0:
+            conc_tr = False
+            pts_tr = min(pts_tr, 50)
+        t2_trilhas = _construir_tarefa(
+            "etapa2_trilhas_aproximacao",
+            titulo="Malha de trilhas conectada e sem conflitos",
+            descricao="Conectar os destinos dos setores ao estacionamento por trilhas sem conflitos de waypoints em aberto.",
+            pontos_obtidos=pts_tr,
+            concluida=conc_tr,
+            progresso_atual=setores_com_trilha,
+            progresso_total=max(1, len(setores_info)),
+            acoes=tuple(acoes_trilhas),
+            detalhes={
+                "conflitos_abertos": conflitos_nav,
+                "tem_trecho": tem_trecho,
+                "setores_conectados": setores_com_trilha,
+                "total_setores": len(setores_info),
+                "teto_ativo_por_conflito": conflitos_nav > 0,
+            },
+            pendencias=tuple(pend_trilhas),
+        )
+        tarefas_nav_etapa2.extend((t2_coord_setores, t2_trilhas))
 
     # 2.3 Página de regras e ética local (Croqui.paginas.regras)
     tem_base_regras, total_sub_regras, tem_sub_regras = _inspecionar_secao("regras")
@@ -2220,69 +2243,71 @@ def avaliar_nota_qualidade_croqui(
     )
 
     # 2.10 Traduções do croqui nos 8 idiomas-alvo (100% meta, 100 pts)
-    from editor.core.traducoes_croqui import diagnosticar_traducoes_croqui
+    tarefas_trad_etapa2: list[TarefaQualidade] = []
+    if incluir_traducoes:
+        from editor.core.traducoes_croqui import diagnosticar_traducoes_croqui
 
-    diag_trad = diagnosticar_traducoes_croqui(
-        dados,
-        croqui_path=croqui_path,
-        cache_md=cache_md,
-        traducoes_em_memoria=traducoes_em_memoria,
-    )
-    pts_trad, conc_trad = _pontuar_cobertura(
-        diag_trad.atualizados,
-        diag_trad.total_esperado,
-        100,
-        meta=1.0,
-        possui_estrutura_base=diag_trad.total_esperado > 0,
-    )
-    pend_trad: list[PendenciaQualidade] = []
-    contagem_por_idioma: dict[str, list[int]] = {loc: [0, 0] for loc in diag_trad.idiomas_alvo}
-    for item_t in diag_trad.itens:
-        if item_t.status == "faltando":
-            contagem_por_idioma[item_t.idioma][0] += 1
-        elif item_t.status == "desatualizada":
-            contagem_por_idioma[item_t.idioma][1] += 1
-    for loc_pend, (qtd_falt, qtd_desat) in contagem_por_idioma.items():
-        if qtd_falt > 0 or qtd_desat > 0:
-            pend_trad.append(
-                PendenciaQualidade(
-                    uid=uid_croqui,
-                    nome=f"Tradução ({loc_pend.upper()})",
-                    tipo_entidade="Traducao",
-                    alvo_mcp=f"i18n/{loc_pend}.yaml",
-                    campos_faltantes=(loc_pend,),
-                    motivo=(
-                        f"{qtd_falt} campo(s) faltando e "
-                        f"{qtd_desat} desatualizado(s) em '{loc_pend}'."
-                    ),
+        diag_trad = diagnosticar_traducoes_croqui(
+            dados,
+            croqui_path=croqui_path,
+            cache_md=cache_md,
+            traducoes_em_memoria=traducoes_em_memoria,
+        )
+        pts_trad, conc_trad = _pontuar_cobertura(
+            diag_trad.atualizados,
+            diag_trad.total_esperado,
+            100,
+            meta=1.0,
+            possui_estrutura_base=diag_trad.total_esperado > 0,
+        )
+        pend_trad: list[PendenciaQualidade] = []
+        contagem_por_idioma: dict[str, list[int]] = {loc: [0, 0] for loc in diag_trad.idiomas_alvo}
+        for item_t in diag_trad.itens:
+            if item_t.status == "faltando":
+                contagem_por_idioma[item_t.idioma][0] += 1
+            elif item_t.status == "desatualizada":
+                contagem_por_idioma[item_t.idioma][1] += 1
+        for loc_pend, (qtd_falt, qtd_desat) in contagem_por_idioma.items():
+            if qtd_falt > 0 or qtd_desat > 0:
+                pend_trad.append(
+                    PendenciaQualidade(
+                        uid=uid_croqui,
+                        nome=f"Tradução ({loc_pend.upper()})",
+                        tipo_entidade="Traducao",
+                        alvo_mcp=f"i18n/{loc_pend}.yaml",
+                        campos_faltantes=(loc_pend,),
+                        motivo=(
+                            f"{qtd_falt} campo(s) faltando e "
+                            f"{qtd_desat} desatualizado(s) em '{loc_pend}'."
+                        ),
+                    )
                 )
-            )
-    t2_traducoes = _construir_tarefa(
-        "etapa2_traducoes_croqui",
-        titulo="Traduções do croqui (8 idiomas-alvo)",
-        descricao=(
-            "Traduzir e manter atualizados todos os textos do croqui nos 8 idiomas-alvo "
-            "para suporte global offline-first."
-        ),
-        pontos_obtidos=pts_trad,
-        concluida=conc_trad,
-        progresso_atual=diag_trad.atualizados,
-        progresso_total=max(1, diag_trad.total_esperado),
-        acoes=(AcaoTarefaQualidade("Abrir traduções", "page:traducoes"),),
-        detalhes={
-            "idioma_original": diag_trad.idioma_original,
-            "total_campos_originais": diag_trad.total_campos,
-            "total_esperado": diag_trad.total_esperado,
-            "atualizados": diag_trad.atualizados,
-            "faltando": diag_trad.faltando,
-            "desatualizadas": diag_trad.desatualizados,
-        },
-        pendencias=tuple(pend_trad),
-    )
+        t2_traducoes = _construir_tarefa(
+            "etapa2_traducoes_croqui",
+            titulo="Traduções do croqui (8 idiomas-alvo)",
+            descricao=(
+                "Traduzir e manter atualizados todos os textos do croqui nos 8 idiomas-alvo "
+                "para suporte global offline-first."
+            ),
+            pontos_obtidos=pts_trad,
+            concluida=conc_trad,
+            progresso_atual=diag_trad.atualizados,
+            progresso_total=max(1, diag_trad.total_esperado),
+            acoes=(AcaoTarefaQualidade("Abrir traduções", "page:traducoes"),),
+            detalhes={
+                "idioma_original": diag_trad.idioma_original,
+                "total_campos_originais": diag_trad.total_campos,
+                "total_esperado": diag_trad.total_esperado,
+                "atualizados": diag_trad.atualizados,
+                "faltando": diag_trad.faltando,
+                "desatualizadas": diag_trad.desatualizados,
+            },
+            pendencias=tuple(pend_trad),
+        )
+        tarefas_trad_etapa2.append(t2_traducoes)
 
     tarefas_etapa2 = (
-        t2_coord_setores,
-        t2_trilhas,
+        *tarefas_nav_etapa2,
         t2_pagina_regras,
         t2_extensao_protecoes,
         t2_tracados,
@@ -2290,7 +2315,7 @@ def avaliar_nota_qualidade_croqui(
         t2_descricoes,
         t2_fotos_capa,
         t2_betas,
-        t2_traducoes,
+        *tarefas_trad_etapa2,
     )
 
     # =========================================================================
@@ -2672,9 +2697,12 @@ def avaliar_nota_qualidade_croqui(
         )
 
     resumo_e1 = _montar_resumo(1, "Etapa 1: Essenciais para Publicação", tarefas_etapa1)
-    resumo_e2 = _montar_resumo(
-        2, "Etapa 2: Qualidade, Navegação Offline e Segurança", tarefas_etapa2
+    titulo_etapa2 = (
+        "Etapa 2: Qualidade, Navegação Offline e Segurança"
+        if incluir_navegacao
+        else "Etapa 2: Qualidade e Segurança"
     )
+    resumo_e2 = _montar_resumo(2, titulo_etapa2, tarefas_etapa2)
     resumo_e3 = _montar_resumo(3, "Etapa 3: Lapidação, História e Comunidade", tarefas_etapa3)
 
     etapas = (resumo_e1, resumo_e2, resumo_e3)
