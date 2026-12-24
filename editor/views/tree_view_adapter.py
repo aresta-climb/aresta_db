@@ -261,6 +261,7 @@ class ProtobufNode:
                         is_expando=False,
                         eh_no_adicao=True,
                     )
+                    exp_node._is_populated = True
                 else:
                     single_msg = child_info["message"]
                     ProtobufNode(
@@ -628,14 +629,25 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
         return self.createIndex(parent_node.row(), 0, parent_node)
 
     def find_index_for_message_id(
-        self, msg_id: Any, parent_idx: QModelIndex | Any = QModelIndex()
+        self,
+        msg_id: Any,
+        parent_idx: QModelIndex | Any = QModelIndex(),
+        *,
+        apenas_populados: bool = False,
     ) -> QModelIndex:
         from editor.views.widget_editor_dados import _get_id
 
         if self.root_message and _get_id(self.root_message) == msg_id:
             return self.index(0, 0)
 
-        rows = self.rowCount(parent_idx)
+        if apenas_populados:
+            parent_node = parent_idx.internalPointer() if parent_idx.isValid() else self.root_node
+            if parent_node is not self.root_node and not parent_node._is_populated:
+                return QModelIndex()
+            rows = len(parent_node.children)
+        else:
+            rows = self.rowCount(parent_idx)
+
         for r in range(rows):
             idx = self.index(r, 0, parent_idx)
             node = idx.internalPointer()
@@ -646,7 +658,9 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                     resolved = node._resolve_transparency(node.message)
                     if resolved is not None and _get_id(resolved) == msg_id:
                         return idx
-                child_match = self.find_index_for_message_id(msg_id, idx)
+                child_match = self.find_index_for_message_id(
+                    msg_id, idx, apenas_populados=apenas_populados
+                )
                 if child_match.isValid():
                     return child_match
         return QModelIndex()
@@ -671,13 +685,19 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                     return child_match
         return QModelIndex()
 
-    def find_expando_index(self, msg_id: Any, campo: str) -> QModelIndex:
-        parent_idx = self.find_index_for_message_id(msg_id)
+    def find_expando_index(
+        self, msg_id: Any, campo: str, *, apenas_populados: bool = False
+    ) -> QModelIndex:
+        parent_idx = self.find_index_for_message_id(msg_id, apenas_populados=apenas_populados)
         if not parent_idx.isValid():
             return QModelIndex()
 
         parent_node = parent_idx.internalPointer()
-        parent_node._populate_children()
+        if apenas_populados:
+            if not parent_node._is_populated:
+                return QModelIndex()
+        else:
+            parent_node._populate_children()
 
         if (
             getattr(parent_node, "campo_repeated_direto", None) is not None
@@ -704,29 +724,28 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
 
     def _on_campo_alterado(self, msg_id: Any, campo: str, novo_valor: Any) -> None:
         # Atualiza o nó se o campo modificado for relevante para o rótulo
-        idx = self.find_index_for_message_id(msg_id)
+        idx = self.find_index_for_message_id(msg_id, apenas_populados=True)
         if idx.isValid():
             self.dataChanged.emit(idx, idx)
 
     def _on_repeated_item_alterado(
         self, msg_id: Any, campo: str, index: int, novo_valor: Any
     ) -> None:
-        exp_idx = self.find_expando_index(msg_id, campo)
+        exp_idx = self.find_expando_index(msg_id, campo, apenas_populados=True)
         if exp_idx.isValid():
             item_idx = self.index(index, 0, exp_idx)
             if item_idx.isValid():
                 self.dataChanged.emit(item_idx, item_idx)
 
     def _on_item_adicionado(self, msg_id: Any, campo: str, idx: int) -> None:
-        exp_idx = self.find_expando_index(msg_id, campo)
+        exp_idx = self.find_expando_index(msg_id, campo, apenas_populados=True)
         if not exp_idx.isValid():
+            parent_idx = self.find_index_for_message_id(msg_id, apenas_populados=True)
+            if parent_idx.isValid():
+                self.dataChanged.emit(parent_idx, parent_idx)
             return
 
         exp_node = exp_idx.internalPointer()
-        if not exp_node._is_populated:
-            exp_node._populate_children()
-            self.dataChanged.emit(exp_idx, exp_idx)
-            return
 
         owner_msg, desc_campo = self._obter_dono_e_descritor_container(exp_node)
         if owner_msg is not None:
@@ -769,14 +788,14 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                 self.dataChanged.emit(first_changed, last_changed)
 
     def _on_item_removido(self, msg_id: Any, campo: str, idx: int) -> None:
-        exp_idx = self.find_expando_index(msg_id, campo)
+        exp_idx = self.find_expando_index(msg_id, campo, apenas_populados=True)
         if not exp_idx.isValid():
+            parent_idx = self.find_index_for_message_id(msg_id, apenas_populados=True)
+            if parent_idx.isValid():
+                self.dataChanged.emit(parent_idx, parent_idx)
             return
 
         exp_node = exp_idx.internalPointer()
-        if not exp_node._is_populated:
-            self.dataChanged.emit(exp_idx, exp_idx)
-            return
 
         # 1. Encontra e remove o filho correspondente ao índice
         row_to_remove = -1
@@ -806,14 +825,11 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                 self.dataChanged.emit(first_changed, last_changed)
 
     def _on_item_movido(self, msg_id: Any, campo: str, index_from: int, index_to: int) -> None:
-        exp_idx = self.find_expando_index(msg_id, campo)
+        exp_idx = self.find_expando_index(msg_id, campo, apenas_populados=True)
         if not exp_idx.isValid():
             return
 
         exp_node = exp_idx.internalPointer()
-        if not exp_node._is_populated:
-            self.dataChanged.emit(exp_idx, exp_idx)
-            return
 
         # QAbstractItemModel has beginMoveRows/endMoveRows.
         # But for QTreeView we must be careful with destination index.
