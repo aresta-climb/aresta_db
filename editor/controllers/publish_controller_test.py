@@ -1436,7 +1436,8 @@ def test_publicacao_gui_assincrona_schema_incompativel_erro_conflito_e_auto_merg
     def _fechar_modais() -> None:
         ativo = QApplication.activeModalWidget()
         if isinstance(ativo, QMessageBox):
-            modais_fechados.append(ativo.windowTitle())
+            # No macOS, QMessageBox ignora windowTitle() (HIG); capturar text() é multiplataforma.
+            modais_fechados.append(ativo.text())
             ativo.accept()
         elif isinstance(ativo, DialogoSucessoPR):
             modais_fechados.append(ativo.windowTitle())
@@ -1456,7 +1457,7 @@ def test_publicacao_gui_assincrona_schema_incompativel_erro_conflito_e_auto_merg
             lambda: (
                 ctrl._worker_pre_verificacao is None
                 and parent.retomadas_disco == parent.pausas_disco
-                and "Atualização Necessária" in modais_fechados
+                and any("PR migrada para versão 99." in m for m in modais_fechados)
             ),
             timeout=5000,
         )
@@ -1469,7 +1470,7 @@ def test_publicacao_gui_assincrona_schema_incompativel_erro_conflito_e_auto_merg
         qtbot.waitUntil(
             lambda: (
                 ctrl._worker_pre_verificacao is None
-                and "Erro na Sincronização" in modais_fechados
+                and any("Falha na rede durante pre-verificacao" in m for m in modais_fechados)
                 and parent.retomadas_disco == parent.pausas_disco
             ),
             timeout=5000,

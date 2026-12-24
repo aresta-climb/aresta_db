@@ -1000,7 +1000,7 @@ def test_tela_de_carregamento_bloqueia_importar_oficial_quando_base_incompativel
     tela.ao_clicar_oficial()
 
     assert len(mensagens) == 1
-    assert "Atualização" in mensagens[0][0]
+    assert "atualize o Aresta Editor" in mensagens[0][1]
     assert "rascunhos locais" in mensagens[0][1]
     assert tela.caminho_croqui_selecionado is None
     tela.close()
@@ -1033,7 +1033,7 @@ def test_tela_de_carregamento_bloqueia_importar_oficial_quando_base_incompativel
     _interagir_com_modal_ativo(tela2, _aceitar_busca_e_capturar_aviso)
     tela2.ao_clicar_oficial()
     assert len(mensagens2) == 1
-    assert "Atualização" in mensagens2[0][0]
+    assert "Atualize o Aresta Editor" in mensagens2[0][1]
     assert str(versao_futura) in mensagens2[0][1]
     assert tela2.caminho_croqui_selecionado is None
     tela2.close()
