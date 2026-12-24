@@ -1559,7 +1559,7 @@ def deploy(
             if croqui_alvo_data is not None:
                 a_compilar.append((t_abs, croqui_alvo_data))
             else:
-                raise RuntimeError(
+                raise ErroValidacaoCroqui(
                     f"Alvo '{t_abs}' não encontrado ou não é um croqui válido (falta croqui.yaml com 'id')."
                 )
     else:

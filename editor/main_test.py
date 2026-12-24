@@ -841,7 +841,8 @@ def test_integracao_abertura_croqui_oficial_mantem_app_vivo_e_mesmo_servidor_mcp
     storage = _StorageTemp(tmp_path)
     storage.inicializar_diretorios()
     id_oficial = "br_mg_igarape_pedra_grande"
-    pasta_oficial = storage.obter_caminho_base_repo() / "database" / id_oficial
+    raiz_repo = storage.obter_caminho_base_repo()
+    pasta_oficial = raiz_repo / "database" / id_oficial
     pasta_oficial.mkdir(parents=True, exist_ok=True)
     (pasta_oficial / "croqui.yaml").write_text(
         f"id: {id_oficial}\n"
@@ -850,6 +851,20 @@ def test_integracao_abertura_croqui_oficial_mantem_app_vivo_e_mesmo_servidor_mcp
         f"estado: MG\n"
         f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
         encoding="utf-8",
+    )
+    import pygit2
+
+    repo_base = pygit2.init_repository(str(raiz_repo), initial_head="main")
+    repo_base.index.add_all()
+    repo_base.index.write()
+    autor = pygit2.Signature("Teste", "teste@aresta.local")
+    repo_base.create_commit(
+        "refs/heads/main",
+        autor,
+        autor,
+        "chore: inicializa base oficial para teste",
+        repo_base.index.write_tree(),
+        [],
     )
 
     tarefa_fake = _TarefaInicializacaoDeterministica(storage)
@@ -2237,3 +2252,158 @@ def test_main_encaminha_flags_experimentais_cli_para_gui_e_headless(
     nomes_hl = {t["name"] for t in resp_hl["result"]["tools"]}
     assert "aresta_validar_navegacao_croqui" in nomes_hl
     assert "aresta_listar_traducoes_pendentes" not in nomes_hl
+
+
+def test_controlador_schema_incompativel_modo_local_sem_sentry_e_base_incompativel(
+    qtbot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Valida no ControladorAplicativo real:
+    1. Modo Local com croqui de migração futura exibe aviso sem criar Issue de erro no Sentry;
+    2. base_incompativel=True repassa o estado para TelaDeCarregamento bloqueando apenas 'Editar croqui oficial'.
+    """
+    import os
+    import uuid
+
+    from PySide6.QtCore import QObject, QTimer, Signal
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.gerenciador_sessao import SessaoUsuario
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.storage import GerenciadorCaminhos
+    from editor.core.sync import ResultadoCompatibilidadeBase
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+    from editor.core.worker import TarefaInicializacao
+    from editor.legacy_views.tela_de_carregamento import TelaDeCarregamento
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    monkeypatch.setenv("ARESTA_PREFIXO_IPC", f"MainSchema_{uuid.uuid4().hex[:8]}_")
+    pasta_local = tmp_path / "croqui_futuro_local"
+    pasta_local.mkdir(parents=True)
+    (pasta_local / "croqui.yaml").write_text(
+        f"id: br_mg_futuro\nnome: Futuro\nultima_migracao: {obter_ultima_versao_migracao() + 5}\n",
+        encoding="utf-8",
+    )
+
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "dados_app")
+    storage.inicializar_diretorios()
+    sessao = SessaoUsuario(
+        email="local@aresta.local",
+        nome_completo="Local User",
+        jwt_supabase="jwt_local",
+        token_atualizacao="ref_local",
+    )
+    auth_fake = ClienteAuthSupabaseFake()
+    auth_fake.usuarios_por_jwt["jwt_local"] = {"email": sessao.email}
+    sessao_fake = GerenciadorSessaoFake(sessao_inicial=sessao)
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+
+    titulos_avisos: list[str] = []
+    try:
+
+        def _fechar_aviso() -> None:
+            w = QApplication.activeModalWidget()
+            if isinstance(w, QMessageBox):
+                titulos_avisos.append(w.windowTitle())
+                w.accept()
+
+        timer_aviso = QTimer()
+        timer_aviso.timeout.connect(_fechar_aviso)
+        timer_aviso.start(15)
+        ctrl_local: ControladorAplicativo | None = None
+        try:
+            tarefa_local = TarefaInicializacao(
+                storage=storage,
+                gerenciador_sessao=sessao_fake,
+                cliente_auth=auth_fake,
+                sincronizar_git=False,
+                intervalo_espera_cofre=0.0,
+                pre_aquecer_modulos=False,
+                caminho_croqui_local=pasta_local,
+            )
+            ctrl_local = ControladorAplicativo(
+                tarefa=tarefa_local,
+                caminho_croqui_local=pasta_local,
+                iniciar_rede_mcp=False,
+                ativar_trava_croqui=False,
+                gerenciar_trava_selecao=False,
+            )
+            qtbot.waitUntil(lambda: len(titulos_avisos) >= 1, timeout=5000)
+            tarefa_local.wait(3000)
+            ctrl_local._desconectar_tarefa_atual()
+        finally:
+            timer_aviso.stop()
+            if ctrl_local is not None:
+                ctrl_local.encerrar_servidores_locais()
+                if ctrl_local.abertura:
+                    ctrl_local.abertura.close()
+
+        assert titulos_avisos == ["Atualização Necessária"]
+        assert transporte.eventos == []
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+    # 2. base_incompativel=True propaga para TelaDeCarregamento (bloqueia só Editar croqui oficial)
+    class _TarefaBaseIncompativel(QObject):
+        progresso = Signal(int)
+        mostrar_progresso = Signal(bool)
+        status = Signal(str)
+        atualizacao_disponivel = Signal(object)
+        solicitar_login_ui = Signal()
+        sucesso = Signal()
+        erro = Signal(str)
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.storage = storage
+            self.gerenciador_sessao = sessao_fake
+            self.sessao_usuario = sessao
+            self.resultado_compatibilidade_base = ResultadoCompatibilidadeBase(
+                compativel=False,
+                origem="base_incompativel",
+                versao_editor=10,
+                versao_repo=11,
+                commit_sha="",
+            )
+
+        def start(self) -> None:
+            QTimer.singleShot(10, self.sucesso.emit)
+
+    estados_tela: list[bool] = []
+
+    def _fechar_tela_selecao() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, TelaDeCarregamento):
+            estados_tela.append(w.base_incompativel)
+            w.reject()
+
+    timer_sel = QTimer()
+    timer_sel.timeout.connect(_fechar_tela_selecao)
+    timer_sel.start(15)
+    ctrl_base: ControladorAplicativo | None = None
+    try:
+        ctrl_base = ControladorAplicativo(
+            tarefa=_TarefaBaseIncompativel(),
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+            gerenciar_trava_selecao=False,
+        )
+        qtbot.waitUntil(lambda: len(estados_tela) >= 1, timeout=5000)
+    finally:
+        timer_sel.stop()
+        if ctrl_base is not None:
+            ctrl_base.encerrar_servidores_locais()
+            if ctrl_base.abertura:
+                ctrl_base.abertura.close()
+
+    assert estados_tela == [True]

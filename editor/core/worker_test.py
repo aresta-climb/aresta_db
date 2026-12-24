@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -961,6 +962,7 @@ class TestWorker(unittest.TestCase):
             caminho_database_croqui=Path("/fake/croqui"),
             nome_remote="origin",
             sessao=None,
+            commit_base_sha=None,
         )
         tarefa.sucesso.emit.assert_called_once_with(res)
         tarefa.conflito.emit.assert_not_called()
@@ -1053,6 +1055,211 @@ class TestWorker(unittest.TestCase):
         tarefa.sucesso.emit.assert_not_called()
         tarefa.conflito.emit.assert_not_called()
 
+    def test_tarefa_sincronizacao_pr_emite_schema_incompativel_e_repassa_commit_base_sha(self):
+        """TarefaSincronizacaoPR emite schema_incompativel e repassa commit_base_sha ao serviço."""
+        from editor.core.servico_submissao import StatusSincronizacao
+        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+        from editor.core.worker import TarefaSincronizacaoPR
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            raiz = Path(tmpdir)
+            servico = ServicoSubmissaoFake(caminho_repo_base=raiz)
+            servico.configurar_proxima_sincronizacao(
+                StatusSincronizacao.SCHEMA_INCOMPATIVEL,
+                mensagem="Migração 99 incompatível",
+            )
+            tarefa = TarefaSincronizacaoPR(
+                servico_submissao=servico,
+                id_croqui="bau",
+                nome_branch="edicao-bau-1234",
+                caminho_database_croqui=raiz / "db",
+                commit_base_sha="a" * 40,
+            )
+            incompativeis = []
+            tarefa.schema_incompativel.connect(incompativeis.append)
+            tarefa.run()
+
+            self.assertEqual(len(incompativeis), 1)
+            self.assertEqual(incompativeis[0].status, StatusSincronizacao.SCHEMA_INCOMPATIVEL)
+            self.assertEqual(servico.sincronizacoes_registradas[0]["commit_base_sha"], "a" * 40)
+
+    def test_tarefa_publicacao_repassa_commit_base_sha_e_expoe_houve_auto_merge(self):
+        """TarefaPublicacao repassa commit_base_sha e expõe houve_auto_merge e commit_base_sha_atualizado."""
+        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+        from editor.core.worker import TarefaPublicacao
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            raiz = Path(tmpdir)
+            db = raiz / "db"
+            db.mkdir()
+            (db / "croqui.yaml").write_text("id: bau\n", encoding="utf-8")
+            servico = ServicoSubmissaoFake(caminho_repo_base=raiz)
+            servico.configurar_proximo_auto_merge(
+                houve_auto_merge=True, commit_base_sha_atualizado="b" * 40
+            )
+            sessao = SessaoUsuario(
+                email="a@a.com",
+                nome_completo="Autor",
+                jwt_supabase="jwt_ok",
+                token_atualizacao="ref_ok",
+            )
+            tarefa = TarefaPublicacao(
+                caminho_database_croqui=db,
+                id_croqui="bau",
+                dados_pr={"titulo": "T", "descricao": "D"},
+                sessao=sessao,
+                servico_submissao=servico,
+                commit_base_sha="a" * 40,
+            )
+            sucessos = []
+            tarefa.sucesso.connect(lambda u, b, o: sucessos.append((u, b, o)))
+            tarefa.run()
+
+            self.assertEqual(len(sucessos), 1)
+            self.assertTrue(tarefa.houve_auto_merge)
+            self.assertEqual(tarefa.commit_base_sha_atualizado, "b" * 40)
+            self.assertEqual(servico.submissoes_registradas[0]["commit_base_sha"], "a" * 40)
+
+    def test_tarefa_pre_verificacao_publicacao_fechada_aberta_e_erro_sentry(self):
+        """TarefaPreVerificacaoPublicacao trata PR fechada, aberta e reporta falha de sync ao Sentry."""
+        import os
+
+        from editor.core.servico_submissao import StatusSincronizacao
+        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+        from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+        from editor.core.telemetria_fake import TransporteSentryFake
+        from editor.core.worker import TarefaPreVerificacaoPublicacao
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            raiz = Path(tmpdir)
+            servico = ServicoSubmissaoFake(caminho_repo_base=raiz)
+
+            # 1. PR fechada -> não chama sincronizar_pr_remota
+            res_fechada = []
+            t_fechada = TarefaPreVerificacaoPublicacao(
+                verificador_pr_aberta=lambda _u: False,
+                servico_submissao=servico,
+                id_croqui="bau",
+                pr_branch="edicao-bau-1",
+                pr_url="https://github.com/aresta-climb/aresta_db/pull/1",
+                caminho_database_croqui=raiz / "db",
+            )
+            t_fechada.concluido.connect(res_fechada.append)
+            t_fechada.run()
+            self.assertEqual(len(res_fechada), 1)
+            self.assertFalse(res_fechada[0].pr_aberto)
+            self.assertEqual(servico.sincronizacoes_registradas, [])
+
+            # 2. PR aberta -> sincroniza e retorna resultado_sync
+            servico.configurar_proxima_sincronizacao(StatusSincronizacao.MESCLADO)
+            res_aberta = []
+            t_aberta = TarefaPreVerificacaoPublicacao(
+                verificador_pr_aberta=lambda _u: True,
+                servico_submissao=servico,
+                id_croqui="bau",
+                pr_branch="edicao-bau-1",
+                pr_url="https://github.com/aresta-climb/aresta_db/pull/1",
+                caminho_database_croqui=raiz / "db",
+                commit_base_sha="c" * 40,
+            )
+            t_aberta.concluido.connect(res_aberta.append)
+            t_aberta.run()
+            self.assertTrue(res_aberta[0].pr_aberto)
+            self.assertEqual(res_aberta[0].resultado_sync.status, StatusSincronizacao.MESCLADO)
+            self.assertEqual(servico.sincronizacoes_registradas[0]["commit_base_sha"], "c" * 40)
+
+            # 3. Falha na sincronização -> captura no Sentry e emite erro
+            servico.configurar_falha_proxima_chamada("Falha remota simulada")
+            erros = []
+            antigo = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+            transporte = TransporteSentryFake()
+            inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+            try:
+                t_err = TarefaPreVerificacaoPublicacao(
+                    verificador_pr_aberta=lambda _u: True,
+                    servico_submissao=servico,
+                    id_croqui="bau",
+                    pr_branch="edicao-bau-1",
+                    pr_url="",
+                    caminho_database_croqui=raiz / "db",
+                )
+                t_err.erro.connect(erros.append)
+                t_err.run()
+            finally:
+                encerrar_telemetria(timeout=0.5)
+                if antigo is None:
+                    os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+                else:
+                    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = antigo
+
+            self.assertEqual(erros, ["Falha remota simulada"])
+            self.assertTrue(
+                any(
+                    e.get("tags", {}).get("etapa_falha") == "pre_verificacao_publicacao"
+                    for e in transporte.eventos
+                )
+            )
+
+    def test_tarefa_resolucao_conflito_pr_sucesso_e_erro_sentry(self):
+        """TarefaResolucaoConflitoPR executa resolver_conflito_pr em background e reporta erros ao Sentry."""
+        import os
+
+        from editor.core.servico_submissao import StatusSincronizacao
+        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+        from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+        from editor.core.telemetria_fake import TransporteSentryFake
+        from editor.core.worker import TarefaResolucaoConflitoPR
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            raiz = Path(tmpdir)
+            servico = ServicoSubmissaoFake(caminho_repo_base=raiz)
+            sucessos = []
+            t_ok = TarefaResolucaoConflitoPR(
+                servico_submissao=servico,
+                id_croqui="bau",
+                nome_branch="edicao-bau-1",
+                caminho_database_croqui=raiz / "db",
+                manter_local=True,
+                commit_base_sha="d" * 40,
+            )
+            t_ok.sucesso.connect(sucessos.append)
+            t_ok.run()
+            self.assertEqual(len(sucessos), 1)
+            self.assertEqual(sucessos[0].status, StatusSincronizacao.MESCLADO)
+            self.assertEqual(servico.conflitos_resolvidos, [("bau", "edicao-bau-1", True)])
+
+            # Falha na resolução
+            servico.configurar_falha_proxima_chamada("Erro ao mesclar")
+            erros = []
+            antigo = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+            transporte = TransporteSentryFake()
+            inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+            try:
+                t_err = TarefaResolucaoConflitoPR(
+                    servico_submissao=servico,
+                    id_croqui="bau",
+                    nome_branch="edicao-bau-1",
+                    caminho_database_croqui=raiz / "db",
+                    manter_local=False,
+                )
+                t_err.erro.connect(erros.append)
+                t_err.run()
+            finally:
+                encerrar_telemetria(timeout=0.5)
+                if antigo is None:
+                    os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+                else:
+                    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = antigo
+            self.assertEqual(erros, ["Erro ao mesclar"])
+            self.assertTrue(
+                any(
+                    e.get("tags", {}).get("etapa_falha") == "tarefa_resolucao_conflito_pr"
+                    for e in transporte.eventos
+                )
+            )
+
     def test_tarefa_inicializacao_aceita_dependencias_injetadas_no_construtor(self):
         """Valida que TarefaInicializacao aceita storage, gerenciador_sessao, cliente_auth, servico_loja e sincronizador_git injetados."""
         from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
@@ -1098,7 +1305,11 @@ class TestWorker(unittest.TestCase):
             def __init__(self) -> None:
                 self.remotes_configurados = False
                 self.fetch_executado = False
-                self.checkout_executado = False
+                self.base_garantida = False
+
+            def obter_sha_main_se_compativel(self, versao_editor: int) -> str | None:
+                _ = versao_editor
+                return "sha_anterior"
 
             def configurar_remotes(self) -> None:
                 self.remotes_configurados = True
@@ -1108,8 +1319,25 @@ class TestWorker(unittest.TestCase):
                 if progresso_callback:
                     progresso_callback(100)
 
-            def fazer_checkout_main_upstream(self) -> None:
-                self.checkout_executado = True
+            def garantir_base_compativel(
+                self,
+                versao_editor: int,
+                *,
+                sha_anterior_compativel=None,
+                cliente_commits_github=None,
+                usar_origin: bool = True,
+            ):
+                _ = (sha_anterior_compativel, cliente_commits_github, usar_origin)
+                self.base_garantida = True
+                from editor.core.sync import ResultadoCompatibilidadeBase
+
+                return ResultadoCompatibilidadeBase(
+                    compativel=True,
+                    origem="main",
+                    versao_editor=versao_editor,
+                    versao_repo=versao_editor,
+                    commit_sha="sha_main",
+                )
 
         storage = _StorageInjetado(self.caminho_fake_db)
         sessao_mgr = _SessaoInjetada()
@@ -1134,7 +1362,7 @@ class TestWorker(unittest.TestCase):
         self.assertEqual(auth_cli.tokens_validados, ["jwt_caos"])
         self.assertTrue(sync_git.remotes_configurados)
         self.assertTrue(sync_git.fetch_executado)
-        self.assertTrue(sync_git.checkout_executado)
+        self.assertTrue(sync_git.base_garantida)
         self.assertEqual(sucesso_emitido, [True])
 
     def test_tarefa_inicializacao_modo_local_sem_sincronizar_git_valida_sessao_e_renova_token(self):
@@ -1457,6 +1685,245 @@ class TestWorker(unittest.TestCase):
                 os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
             else:
                 os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+    def test_tarefa_inicializacao_garante_base_compativel_via_tag_schema_com_repo_real(self):
+        """Com repo remoto bare em v11 + tag schema-v10 e editor v10, posiciona base_repo em v10."""
+        import pygit2
+
+        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+        from editor.core.storage import GerenciadorCaminhos
+        from editor.core.sync import GerenciadorSincronizacao
+        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+
+        raiz = self.caminho_fake_db
+        remoto_bare = raiz / "remoto.git"
+        pygit2.init_repository(str(remoto_bare), bare=True)
+        staging = raiz / "staging"
+        repo_st = pygit2.init_repository(str(staging), initial_head="main")
+        repo_st.remotes.create("origin", str(remoto_bare))
+
+        autor = pygit2.Signature("Bot", "bot@aresta.local")
+        (staging / "migracoes").mkdir()
+        (staging / "migracoes" / "0010_a.py").write_text("def migrar(p): pass\n", encoding="utf-8")
+        repo_st.index.add_all()
+        repo_st.index.write()
+        oid_v10 = repo_st.create_commit(
+            "refs/heads/main", autor, autor, "v10", repo_st.index.write_tree(), []
+        )
+        repo_st.create_tag(
+            "schema-v10", oid_v10, pygit2.enums.ObjectType.COMMIT, autor, "schema v10"
+        )
+        (staging / "migracoes" / "0011_b.py").write_text("def migrar(p): pass\n", encoding="utf-8")
+        repo_st.index.add_all()
+        repo_st.index.write()
+        repo_st.create_commit(
+            "refs/heads/main", autor, autor, "v11", repo_st.index.write_tree(), [oid_v10]
+        )
+        repo_st.remotes["origin"].push(
+            ["refs/heads/main:refs/heads/main", "refs/tags/schema-v10:refs/tags/schema-v10"]
+        )
+
+        storage = GerenciadorCaminhos()
+        storage.obter_diretorio_base = lambda: raiz / "app_data"  # type: ignore[method-assign]
+        storage.inicializar_diretorios()
+
+        sessao = SessaoUsuario(
+            email="autor@arestaclimb.com",
+            nome_completo="Autor Real",
+            jwt_supabase="jwt_ok",
+            token_atualizacao="ref_ok",
+        )
+        auth_fake = ClienteAuthSupabaseFake()
+        auth_fake.usuarios_por_jwt["jwt_ok"] = {"email": sessao.email}
+        sessao_fake = GerenciadorSessaoFake(sessao_inicial=sessao)
+
+        class _LojaFake:
+            def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
+                return ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL)
+
+        sync_real = GerenciadorSincronizacao(
+            storage.obter_caminho_base_repo(),
+            url_upstream=str(remoto_bare),
+        )
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=sessao_fake,
+            cliente_auth=auth_fake,
+            servico_loja=_LojaFake(),  # type: ignore[arg-type]
+            sincronizador_git=sync_real,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+            versao_schema_editor=10,
+        )
+        sucesso: list[bool] = []
+        tarefa.sucesso.connect(lambda: sucesso.append(True))
+        tarefa.run()
+
+        self.assertEqual(sucesso, [True])
+        self.assertIsNotNone(tarefa.resultado_compatibilidade_base)
+        assert tarefa.resultado_compatibilidade_base is not None
+        self.assertTrue(tarefa.resultado_compatibilidade_base.compativel)
+        self.assertEqual(tarefa.resultado_compatibilidade_base.origem, "tag_schema")
+        self.assertEqual(tarefa.resultado_compatibilidade_base.commit_sha, str(oid_v10))
+        import gc
+
+        repo_st.free()
+        del repo_st
+        gc.collect()
+
+    def test_telemetria_diferenciada_schema_incompativel_modo_local_vs_experimental(self):
+        """Modo Local não reporta ErroSchemaIncompativel ao Sentry; ExperimentalWorkspace reporta."""
+        import os
+
+        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+        from editor.core.storage import GerenciadorCaminhos
+        from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+        from editor.core.telemetria_fake import TransporteSentryFake
+        from editor.core.worker import TarefaCarregamentoCroqui
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        versao_futura = obter_ultima_versao_migracao() + 5
+        pasta_croqui = self.caminho_fake_db / "database" / "croqui_futuro"
+        pasta_croqui.mkdir(parents=True)
+        (pasta_croqui / "croqui.yaml").write_text(
+            f"id: croqui_futuro\nnome: Futuro\nultima_migracao: {versao_futura}\n",
+            encoding="utf-8",
+        )
+
+        storage = GerenciadorCaminhos()
+        storage.obter_diretorio_base = lambda: self.caminho_fake_db / "app_local"  # type: ignore[method-assign]
+        storage.inicializar_diretorios()
+        sessao = SessaoUsuario(
+            email="dev@arestaclimb.com",
+            nome_completo="Dev",
+            jwt_supabase="jwt_dev",
+            token_atualizacao="ref_dev",
+        )
+        auth_fake = ClienteAuthSupabaseFake()
+        auth_fake.usuarios_por_jwt["jwt_dev"] = {"email": sessao.email}
+        sessao_fake = GerenciadorSessaoFake(sessao_inicial=sessao)
+
+        transporte = TransporteSentryFake()
+        anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+        os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+        self.assertTrue(
+            inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+        )
+        try:
+            # 1. Modo Local -> emite sinal dedicado schema_incompativel, ZERO eventos no Sentry
+            erros_local: list[str] = []
+            erros_genericos: list[str] = []
+            tarefa_local = TarefaInicializacao(
+                storage=storage,
+                gerenciador_sessao=sessao_fake,
+                cliente_auth=auth_fake,
+                sincronizar_git=False,
+                intervalo_espera_cofre=0.0,
+                pre_aquecer_modulos=False,
+                caminho_croqui_local=pasta_croqui,
+            )
+            tarefa_local.schema_incompativel.connect(erros_local.append)
+            tarefa_local.erro.connect(erros_genericos.append)
+            tarefa_local.run()
+            self.assertEqual(len(erros_local), 1)
+            self.assertEqual(erros_genericos, [])
+            self.assertIn("Atualize", erros_local[0])
+            self.assertEqual(len(transporte.eventos), 0)
+
+            # 2. ExperimentalWorkspace (TarefaCarregamentoCroqui) -> reporta ao Sentry + emite erro
+            erros_exp: list[str] = []
+            tarefa_exp = TarefaCarregamentoCroqui(pasta_croqui)
+            tarefa_exp.erro.connect(erros_exp.append)
+            tarefa_exp.run()
+            self.assertEqual(len(erros_exp), 1)
+            self.assertIn("Atualize", erros_exp[0])
+            self.assertEqual(len(transporte.eventos), 1)
+            self.assertEqual(
+                transporte.eventos[0].get("tags", {}).get("etapa_falha"),
+                "schema_incompativel_experimental",
+            )
+        finally:
+            encerrar_telemetria(timeout=0.5)
+            if anterior is None:
+                os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+            else:
+                os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+    def test_tarefa_inicializacao_offline_real_em_tmp_path_preserva_base_compativel(self):
+        """Com repositório Git real e remoto inacessível, TarefaInicializacao valida base local em modo offline."""
+        import gc
+
+        import pygit2
+
+        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+        from editor.core.storage import GerenciadorCaminhos
+        from editor.core.sync import GerenciadorSincronizacao
+        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+
+        storage = GerenciadorCaminhos()
+        storage.obter_diretorio_base = lambda: self.caminho_fake_db / "app_offline_real"  # type: ignore[method-assign]
+        storage.inicializar_diretorios()
+        base_repo = storage.obter_caminho_base_repo()
+
+        # Prepara repo Git local real na migração 10 apontando para um remoto inexistente (força ErroSincronizacaoGit)
+        repo = pygit2.init_repository(str(base_repo), initial_head="main")
+        (base_repo / "migracoes").mkdir(parents=True, exist_ok=True)
+        (base_repo / "migracoes" / "0010_ok.py").write_text(
+            "def migrar(p): pass\n", encoding="utf-8"
+        )
+        repo.index.add_all()
+        repo.index.write()
+        autor = pygit2.Signature("Autor", "autor@aresta.local")
+        oid_v10 = repo.create_commit(
+            "refs/heads/main", autor, autor, "base v10", repo.index.write_tree(), []
+        )
+        repo.set_head("refs/heads/main")
+        repo.remotes.create("origin", str(self.caminho_fake_db / "remoto_inexistente.git"))
+        repo.free()
+        del repo
+        gc.collect()
+
+        sessao = SessaoUsuario(
+            email="autor@arestaclimb.com",
+            nome_completo="Autor Offline",
+            jwt_supabase="jwt_ok",
+            token_atualizacao="ref_ok",
+        )
+        auth_fake = ClienteAuthSupabaseFake()
+        auth_fake.usuarios_por_jwt["jwt_ok"] = {"email": sessao.email}
+        sessao_fake = GerenciadorSessaoFake(sessao_inicial=sessao)
+
+        class _LojaFake:
+            def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
+                return ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL)
+
+        sync_real = GerenciadorSincronizacao(
+            base_repo, url_upstream=str(self.caminho_fake_db / "remoto_inexistente.git")
+        )
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=sessao_fake,
+            cliente_auth=auth_fake,
+            servico_loja=_LojaFake(),  # type: ignore[arg-type]
+            sincronizador_git=sync_real,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+            versao_schema_editor=10,
+        )
+        sucessos: list[bool] = []
+        status_msgs: list[str] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+        tarefa.status.connect(status_msgs.append)
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        self.assertTrue(any("offline" in m.lower() for m in status_msgs))
+        assert tarefa.resultado_compatibilidade_base is not None
+        self.assertTrue(tarefa.resultado_compatibilidade_base.compativel)
+        self.assertEqual(tarefa.resultado_compatibilidade_base.commit_sha, str(oid_v10))
 
 
 if __name__ == "__main__":

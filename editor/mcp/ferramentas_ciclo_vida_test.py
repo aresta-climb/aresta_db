@@ -194,12 +194,27 @@ def test_gestao_croquis_listar_criar_importar_e_abrir(qapp, tmp_path: Path):
 
     storage = _StorageFake(tmp_path)
 
-    # Prepara um croqui oficial mínimo no repositório fake para importação
-    pasta_oficial = storage.obter_caminho_base_repo() / "database" / "br_mg_cipo_setor_sol"
+    # Prepara um croqui oficial mínimo em um repositório Git real (`refs/heads/main`)
+    raiz_repo = storage.obter_caminho_base_repo()
+    pasta_oficial = raiz_repo / "database" / "br_mg_cipo_setor_sol"
     pasta_oficial.mkdir(parents=True, exist_ok=True)
     (pasta_oficial / "croqui.yaml").write_text(
         f"id: br_mg_cipo_setor_sol\nuid: {gerar_uid()}\nnome: Setor do Sol\nultima_migracao: {obter_ultima_versao_migracao()}\npicos:\n  - nome: Serra do Cipó\n    estado: MG\n",
         encoding="utf-8",
+    )
+    import pygit2
+
+    repo_base = pygit2.init_repository(str(raiz_repo), initial_head="main")
+    repo_base.index.add_all()
+    repo_base.index.write()
+    autor = pygit2.Signature("Teste", "teste@aresta.local")
+    repo_base.create_commit(
+        "refs/heads/main",
+        autor,
+        autor,
+        "chore: inicializa base oficial para teste mcp",
+        repo_base.index.write_tree(),
+        [],
     )
 
     # Cria um PDF temporário para testar cópia automática no criar_novo_croqui

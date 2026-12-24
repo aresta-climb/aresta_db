@@ -116,15 +116,17 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
             (
                 p
                 for p in passos
-                if "Aguardar e Validar Checagens do Pull Request" in p.get("name", "")
+                if "Coletar Validação de Checagens do Pull Request" in p.get("name", "")
             ),
             None,
         )
         self.assertIsNotNone(
             passo_checks,
-            f"Passo 'Aguardar e Validar Checagens do Pull Request' não encontrado. Passos atuais: {nomes_passos}",
+            f"Passo 'Coletar Validação de Checagens do Pull Request' não encontrado. Passos atuais: {nomes_passos}",
         )
         assert passo_checks is not None
+        self.assertIn("[VALIDACAO_PR] Checagens da Pull Request", nomes_passos)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno ao Validar Checagens da PR", nomes_passos)
 
         indice_checks = passos.index(passo_checks)
         passo_deps = next((p for p in passos if "Instalar Dependências" in p.get("name", "")), None)
@@ -164,14 +166,22 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
         nomes_passos = [p.get("name", "") for p in passos]
 
         passo_sync = next(
-            (p for p in passos if "Sincronizar Branch com a Branch Base" in p.get("name", "")),
+            (
+                p
+                for p in passos
+                if "Coletar Sincronização da Branch com a Branch Base" in p.get("name", "")
+            ),
             None,
         )
         self.assertIsNotNone(
             passo_sync,
-            f"Passo 'Sincronizar Branch com a Branch Base' não encontrado. Passos atuais: {nomes_passos}",
+            f"Passo 'Coletar Sincronização da Branch com a Branch Base' não encontrado. Passos atuais: {nomes_passos}",
         )
         assert passo_sync is not None
+        self.assertIn("[VALIDACAO_PR] Conflito com a Branch Base (Sincronização)", nomes_passos)
+        self.assertIn(
+            "[ERRO_INTERNO_CI] Erro Interno ao Sincronizar Branch com a Base", nomes_passos
+        )
 
         passo_deploy = next(
             (p for p in passos if "Executar Deploy Generated" in p.get("name", "")), None
@@ -196,12 +206,14 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
         self.assertIn("serving/integrador_pr_lib.py", script_commit)
         self.assertIn("commitar-e-enviar", script_commit)
 
-        passo_merge = next((p for p in passos if "Realizar Merge do PR" in p.get("name", "")), None)
+        passo_merge = next((p for p in passos if "Coletar Merge do PR" in p.get("name", "")), None)
         self.assertIsNotNone(passo_merge)
         assert passo_merge is not None
         script_merge = passo_merge.get("run", "")
         self.assertIn("serving/integrador_pr_lib.py", script_merge)
         self.assertIn("realizar-merge", script_merge)
+        self.assertIn("[VALIDACAO_PR] Conflito com a Branch Base (Merge)", nomes_passos)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno ao Realizar Merge da PR", nomes_passos)
 
 
 if __name__ == "__main__":

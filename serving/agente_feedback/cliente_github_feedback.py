@@ -9,6 +9,7 @@ do `Aresta Climb Triagem`, criação/busca de PRs, comentários e download de an
 
 from __future__ import annotations
 
+import base64
 import json
 import urllib.error
 import urllib.parse
@@ -23,6 +24,12 @@ from aresta_api.src.triagem_github_bot import (
 )
 
 URL_BASE_GITHUB_API_PADRAO = "https://api.github.com"
+PREFIXOS_BRANCH_PR_CROQUI = ("edicao-", "sugestao-", "proposta-")
+LABEL_PR_RECONCILIADA = "ia:pr-reconciliada"
+COR_LABEL_PR_RECONCILIADA = "0e8a16"
+DESCRICAO_LABEL_PR_RECONCILIADA = (
+    "Pull Request reconciliada automaticamente com a main pela triagem"
+)
 
 
 class ErroComunicacaoGithub(RuntimeError):
@@ -50,6 +57,20 @@ class DadosPullRequestAberta:
     branch_head: str
 
 
+@dataclass(frozen=True)
+class DadosPrCandidataReconciliacao:
+    """Metadados de uma Pull Request interna de croqui candidata à reconciliação automática."""
+
+    numero: int
+    titulo: str
+    url_html: str
+    branch_head: str
+    head_sha: str
+    em_conflito: bool
+    labels: tuple[str, ...]
+    criada_em: str
+
+
 class InterfaceClienteGithubFeedback(Protocol):
     """Protocolo compartilhado entre `ClienteGithubFeedback` e `ClienteGithubFeedbackFake`."""
 
@@ -71,7 +92,19 @@ class InterfaceClienteGithubFeedback(Protocol):
 
     def aplicar_label_estado_ia(self, numero_issue_ou_pr: int, label_alvo: str) -> None: ...
 
+    def aplicar_label_rastreio(
+        self,
+        numero_issue_ou_pr: int,
+        nome: str,
+        cor_hex: str,
+        descricao: str,
+    ) -> None: ...
+
     def listar_pendentes_croqui(self, limite: int = 5) -> list[ItemFilaTriagem]: ...
+
+    def listar_prs_abertas_croqui(self) -> list[DadosPrCandidataReconciliacao]: ...
+
+    def obter_conteudo_arquivo_pr(self, ref: str, caminho: str) -> bytes | None: ...
 
     def obter_identidade_git_bot(self) -> tuple[str, str]: ...
 
@@ -206,9 +239,90 @@ class ClienteGithubFeedback:
             self._repositorio, numero_issue_ou_pr, label_alvo
         )
 
+    def aplicar_label_rastreio(
+        self,
+        numero_issue_ou_pr: int,
+        nome: str,
+        cor_hex: str,
+        descricao: str,
+    ) -> None:
+        """Garante e aplica uma label de rastreio (ex.: `ia:pr-reconciliada`) sem remover outras labels."""
+        self._cliente_triagem.garantir_label(self._repositorio, nome, cor_hex, descricao)
+        self._requisitar_json(
+            "POST",
+            f"/repos/{self._repositorio}/issues/{numero_issue_ou_pr}/labels",
+            payload={"labels": [nome]},
+        )
+
     def listar_pendentes_croqui(self, limite: int = 5) -> list[ItemFilaTriagem]:
         """Retorna até `limite` pendências priorizadas para a Automation de croquis."""
         return selecionar_fila_croquis(self._cliente_triagem, self._repositorio, limite=limite)
+
+    def listar_prs_abertas_croqui(self) -> list[DadosPrCandidataReconciliacao]:
+        """
+        Lista PRs abertas internas de croqui (`edicao-`/`sugestao-`/`proposta-`, excluindo forks
+        e PRs marcadas com `ia:aguardando-humano`) em ordem FIFO, consultando `mergeable` e
+        `mergeable_state` na API REST (ignorando `mergeable is None`).
+        """
+        itens = self._requisitar_json(
+            "GET",
+            f"/repos/{self._repositorio}/pulls?state=open&base=main&sort=created&direction=asc&per_page=100",
+        )
+        candidatas: list[DadosPrCandidataReconciliacao] = []
+        repo_alvo = self._repositorio.lower()
+
+        for pr in itens:
+            head = pr.get("head") or {}
+            repo_head = head.get("repo") or {}
+            if str(repo_head.get("full_name") or "").lower() != repo_alvo:
+                continue
+
+            branch_head = str(head.get("ref") or "")
+            if not branch_head.startswith(PREFIXOS_BRANCH_PR_CROQUI):
+                continue
+
+            labels = tuple(
+                str(lbl["name"]) for lbl in pr.get("labels", []) if isinstance(lbl, dict)
+            )
+            if "ia:aguardando-humano" in labels:
+                continue
+
+            numero = int(pr["number"])
+            detalhe = self._requisitar_json("GET", f"/repos/{self._repositorio}/pulls/{numero}")
+            mergeable = detalhe.get("mergeable")
+            mergeable_state = str(detalhe.get("mergeable_state") or "").lower()
+            em_conflito = (mergeable is False) or (mergeable_state == "dirty")
+
+            candidatas.append(
+                DadosPrCandidataReconciliacao(
+                    numero=numero,
+                    titulo=str(pr.get("title") or ""),
+                    url_html=str(pr.get("html_url") or ""),
+                    branch_head=branch_head,
+                    head_sha=str(head.get("sha") or ""),
+                    em_conflito=em_conflito,
+                    labels=labels,
+                    criada_em=str(pr.get("created_at") or ""),
+                )
+            )
+
+        return candidatas
+
+    def obter_conteudo_arquivo_pr(self, ref: str, caminho: str) -> bytes | None:
+        """Lê os bytes de `caminho` na referência Git `ref` via Contents API; retorna None em 404."""
+        caminho_url = urllib.parse.quote(caminho.lstrip("/"), safe="/")
+        ref_url = urllib.parse.quote(ref, safe="")
+        try:
+            dados = self._requisitar_json(
+                "GET",
+                f"/repos/{self._repositorio}/contents/{caminho_url}?ref={ref_url}",
+            )
+        except ErroComunicacaoGithub as exc:
+            if "HTTP 404" in str(exc):
+                return None
+            raise
+        conteudo_b64 = str(dados.get("content") or "")
+        return base64.b64decode(conteudo_b64)
 
     def obter_identidade_git_bot(self) -> tuple[str, str]:
         """Retorna `(user.name, user.email)` oficiais do `aresta-climb-triagem[bot]`."""

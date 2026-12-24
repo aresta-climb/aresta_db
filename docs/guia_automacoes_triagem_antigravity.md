@@ -8,12 +8,12 @@ Este documento descreve como configurar e operar as duas **Scheduled Automations
 
 | Parâmetro | Automation 1: `triagem-de-feedbacks` | Automation 2: `investigacao-bugs-producao` |
 |---|---|---|
-| **Escopo** | Exclusivamente feedbacks de croqui (`feedback:croqui`) e `/ai-fix` no `aresta_db` | Bugs reais de produção (`origem:producao`), feedbacks de usuários (`feedback:*` exceto `feedback:croqui` e builds `-dev`), issues manuais sem `origem:dev`/`origem:teste` e `/ai-fix` nos 6 repositórios |
+| **Escopo** | Exclusivamente feedbacks de croqui (`feedback:croqui`), `/ai-fix` e reconciliação de PRs de croqui com conflito ou `ultima_migracao` defasada no `aresta_db` | Bugs reais de produção (`origem:producao`), feedbacks de usuários (`feedback:*` exceto `feedback:croqui` e builds `-dev`), issues manuais sem `origem:dev`/`origem:teste` e `/ai-fix` nos 6 repositórios |
 | **Repositórios no Projeto Remoto** | `aresta-climb/aresta_db` | `aresta-climb/aresta_app`, `aresta-climb/aresta_db`, `aresta-climb/fixalog`, `aresta-climb/aresta_backend`, `aresta-climb/arestaclimb.com`, `aresta-climb/umami` e `aresta-climb/aresta_api` |
 | **Skill Executada** | `.agents/skills/triagem-de-feedbacks/SKILL.md` (`aresta_db`) | `aresta_api/skills/investigacao-bugs-producao/SKILL.md` *(auto-importada via `.agents/skills.json` e via `aresta_api`)* |
 | **Modelo na Aba Automations** | **Flash** (`Gemini 4 Hydrogen`) | **Pro** (`Gemini 4 Neon`) |
 | **Agenda (`America/Sao_Paulo`)** | `CRON_TZ=America/Sao_Paulo 0 1,7,13,19 * * *` (`01h, 07h, 13h, 19h` — ou a cada 6h na UI) | `CRON_TZ=America/Sao_Paulo 0 6,18 * * *` (`06h e 18h` — ou a cada 12h na UI) |
-| **Teto por Rodada** | Máx. **`5` issues** (`/ai-fix` primeiro $\rightarrow$ `feedback:croqui` FIFO) | Máx. **`2` issues** (`/ai-fix` $\rightarrow$ `P0` $\rightarrow$ `P1` $\rightarrow$ demais FIFO) |
+| **Teto por Rodada** | Máx. **`5` itens** (`/ai-fix` primeiro $\rightarrow$ `feedback:croqui` FIFO $\rightarrow$ `reconciliacao_pr` FIFO) | Máx. **`2` issues** (`/ai-fix` $\rightarrow$ `P0` $\rightarrow$ `P1` $\rightarrow$ demais FIFO) |
 | **Identidade GitHub** | `aresta-climb-triagem[bot]` (sem bypass de `main`) com token efêmero **downscoped** + DCO (`-s`) | `aresta-climb-triagem[bot]` (sem bypass de `main`/`master`) com token efêmero **downscoped** + DCO (`-s`) |
 | **Entrega** | PR pronta para `/approve` (`pr-integrator.yml`) ou comentário + `ia:aguardando-humano` | **Draft PR** com TDD verde (sem tocar em `aresta_api`) ou pré-investigação / pré-análise de sugestão PEA + `ia:investigado` |
 
@@ -75,5 +75,6 @@ O módulo compartilhado `aresta_api/src/triagem_github_bot.py` assina um JWT RS2
 ## 5. Máquina de Estados por Labels (`ia:*`)
 
 - `ia:pr-aberta`: Pull Request (ou Draft PR) aberta/atualizada na branch `ai-fix/issue-<N>`.
+- `ia:pr-reconciliada`: label de rastreio aplicada a PRs internas de croqui reconciliadas automaticamente com `origin/main` via merge *fast-forward*.
 - `ia:investigado`: pré-investigação técnica (ou pré-análise de sugestão de produto/PEA) publicada sem abertura de PR.
-- `ia:aguardando-humano`: relato ambíguo, fora de escopo ou bloqueado pela Guarda de Mudança Maior aguardando `/ai-fix`.
+- `ia:aguardando-humano`: relato ambíguo, conflito insolúvel, fora de escopo ou bloqueado pela Guarda de Mudança Maior aguardando `/ai-fix`.

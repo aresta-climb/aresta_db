@@ -17,6 +17,7 @@ import pytest
 
 from serving.cliente_gh_integrador_fake import ClienteGhIntegradorFake
 from serving.integrador_pr_lib import (
+    CODIGO_SAIDA_RECUSA_VALIDACAO,
     CheckPullRequest,
     ClienteGhIntegrador,
     ErroClienteGhIntegrador,
@@ -201,7 +202,7 @@ def test_aguardar_e_validar_checks_pr_ignora_proprio_integrate_e_aprova_apos_pen
 
 
 def test_aguardar_e_validar_checks_pr_fail_fast_timeout_e_pr_invalido(tmp_path: Path) -> None:
-    """Garante retorno 2 para PR inválido e retorno 1 para falha de check ou timeout."""
+    """Garante retorno 2 para PR inválido e retorno 10 para falha de check ou timeout."""
     fake = ClienteGhIntegradorFake()
     arq_invalido = tmp_path / "out_invalido.txt"
     assert (
@@ -228,9 +229,11 @@ def test_aguardar_e_validar_checks_pr_fail_fast_timeout_e_pr_invalido(tmp_path: 
             funcao_espera=lambda _: None,
             caminho_github_output=arq_falha,
         )
-        == 1
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
     )
-    assert "codigo_saida=1\n" in arq_falha.read_text(encoding="utf-8")
+    assert f"codigo_saida={CODIGO_SAIDA_RECUSA_VALIDACAO}\n" in arq_falha.read_text(
+        encoding="utf-8"
+    )
 
     # Timeout quando continua pending até esgotar max_tentativas
     fake.registrar_sequencia_checks(
@@ -246,9 +249,11 @@ def test_aguardar_e_validar_checks_pr_fail_fast_timeout_e_pr_invalido(tmp_path: 
             funcao_espera=lambda _: None,
             caminho_github_output=arq_timeout,
         )
-        == 1
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
     )
-    assert "codigo_saida=1\n" in arq_timeout.read_text(encoding="utf-8")
+    assert f"codigo_saida={CODIGO_SAIDA_RECUSA_VALIDACAO}\n" in arq_timeout.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_configurar_identidade_git_bot_com_e_sem_id(tmp_path: Path) -> None:
@@ -374,7 +379,7 @@ def test_sincronizar_branch_com_base_retorna_erro_em_conflito_real(tmp_path: Pat
         check=True,
         capture_output=True,
     )
-    assert sincronizar_branch_com_base("main", dir_clone) == 1
+    assert sincronizar_branch_com_base("main", dir_clone) == CODIGO_SAIDA_RECUSA_VALIDACAO
 
 
 def test_sincronizar_branch_com_base_atualiza_submodulos_apos_merge(tmp_path: Path) -> None:
@@ -557,14 +562,20 @@ def test_aguardar_check_dco_sucesso_falha_e_timeout() -> None:
         79,
         [[CheckPullRequest(nome="DCO", bucket="fail", state="ACTION_REQUIRED")]],
     )
-    assert aguardar_check_dco(79, fake, max_tentativas=3, funcao_espera=lambda _: None) == 1
+    assert (
+        aguardar_check_dco(79, fake, max_tentativas=3, funcao_espera=lambda _: None)
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
 
     # Timeout aguardando DCO
     fake.registrar_sequencia_checks(
         80,
         [[CheckPullRequest(nome="DCO", bucket="pending", state="PENDING")]],
     )
-    assert aguardar_check_dco(80, fake, max_tentativas=2, funcao_espera=lambda _: None) == 1
+    assert (
+        aguardar_check_dco(80, fake, max_tentativas=2, funcao_espera=lambda _: None)
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
 
 
 def test_realizar_merge_com_ressincronizacao_quando_base_avanca(tmp_path: Path) -> None:
@@ -693,8 +704,87 @@ def test_realizar_merge_com_ressincronizacao_falha_em_conflito_real_ou_esgotamen
             max_tentativas=2,
             funcao_espera=lambda _: None,
         )
-        == 1
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
     )
+
+    # Esgota tentativas permanecendo CONFLICTING mesmo com sync limpo -> código 10
+    subprocess.run(["git", "merge", "--abort"], cwd=dir_clone, check=False, capture_output=True)
+    subprocess.run(["git", "checkout", "main"], cwd=dir_clone, check=True, capture_output=True)
+    fake.registrar_sequencia_estados_merge(
+        81,
+        [EstadoMergePullRequest(mergeable="CONFLICTING", merge_state_status="DIRTY")],
+    )
+    fake.registrar_sequencia_resultados_merge(81, [False])
+    assert (
+        realizar_merge_com_ressincronizacao(
+            81,
+            "main",
+            fake,
+            dir_clone,
+            max_tentativas=1,
+            funcao_espera=lambda _: None,
+        )
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
+
+
+def test_sincronizar_branch_com_base_conflito_aa_ud_retorna_10_e_generated_removido_resolve(
+    tmp_path: Path,
+) -> None:
+    """Conflito AA/UD em arquivo normal retorna código 10 (não crash 1) e deleção sob generated/ resolve via base."""
+    _, dir_clone = _criar_par_repositorios_git(tmp_path)
+
+    # Cria um arquivo generated/antigo.txt e outro arquivo normal base_ud.txt na base comum e push para origin/main
+    (dir_clone / "generated").mkdir(exist_ok=True)
+    (dir_clone / "generated" / "antigo.txt").write_text("v1\n", encoding="utf-8")
+    (dir_clone / "base_ud.txt").write_text("v1 ud\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "base com generated e ud"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    # Branch PR: modifica generated/antigo.txt, modifica base_ud.txt (UD: tem :1: e :2:, falta :3:) e adiciona novo_aa.txt (AA: falta :1:)
+    subprocess.run(
+        ["git", "checkout", "-b", "pr-aa-ud"], cwd=dir_clone, check=True, capture_output=True
+    )
+    (dir_clone / "generated" / "antigo.txt").write_text("v2 pr\n", encoding="utf-8")
+    (dir_clone / "base_ud.txt").write_text("v2 pr ud\n", encoding="utf-8")
+    (dir_clone / "novo_aa.txt").write_text("conteudo pr\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "edicao na PR"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+
+    # Main: remove generated/antigo.txt e base_ud.txt, e adiciona novo_aa.txt
+    subprocess.run(["git", "checkout", "main"], cwd=dir_clone, check=True, capture_output=True)
+    (dir_clone / "generated" / "antigo.txt").unlink()
+    (dir_clone / "base_ud.txt").unlink()
+    (dir_clone / "novo_aa.txt").write_text("conteudo main\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "remove generated e cria novo_aa na main"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    # Volta para branch da PR -> sincronizar_branch_com_base deve resolver generated/ via rm e retornar 10 para AA
+    subprocess.run(["git", "checkout", "pr-aa-ud"], cwd=dir_clone, check=True, capture_output=True)
+    rc = sincronizar_branch_com_base("main", dir_clone)
+    assert rc == CODIGO_SAIDA_RECUSA_VALIDACAO
+    assert not (dir_clone / "generated" / "antigo.txt").exists()
 
 
 def test_executar_cli_todos_subcomandos(tmp_path: Path) -> None:

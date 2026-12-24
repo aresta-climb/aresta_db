@@ -263,3 +263,299 @@ def test_gerenciador_sincronizacao_serializa_com_lock_externo(tmp_path: Path) ->
     assert eventos == ["lock_inicio", "lock_fim", "remotes_fim"]
     assert not lock_esperado.exists()
     assert not list(caminho_repo.glob("*.lock"))
+
+
+def _criar_remoto_com_schema(tmp_path: Path, *, criar_tag: bool) -> tuple[Path, str, str]:
+    """Cria remoto bare com commit v10 (e opcional tag anotada `schema-v10`) e commit v11 na main."""
+    remoto_bare = tmp_path / "remoto_schema.git"
+    pygit2.init_repository(str(remoto_bare), bare=True)
+
+    staging = tmp_path / "staging_schema"
+    repo_st = pygit2.init_repository(str(staging), initial_head="main")
+    repo_st.remotes.create("origin", str(remoto_bare))
+
+    sha_v10 = _criar_commit_em_repo_local(
+        repo_st,
+        "migracoes/0010_traducoes.py",
+        "def migrar(p): pass\n",
+    )
+    sha_v10 = _criar_commit_em_repo_local(
+        repo_st,
+        "database/capelinha/croqui.yaml",
+        "id: capelinha\nnome: Capelinha V10\nultima_migracao: 10\n",
+    )
+    if criar_tag:
+        autor = pygit2.Signature("Bot", "bot@aresta.local")
+        repo_st.create_tag(
+            "schema-v10",
+            pygit2.Oid(hex=sha_v10),
+            pygit2.enums.ObjectType.COMMIT,
+            autor,
+            "Marco schema v10",
+        )
+    sha_v11 = _criar_commit_em_repo_local(
+        repo_st,
+        "migracoes/0011_futura.py",
+        "def migrar(p): pass\n",
+    )
+    sha_v11 = _criar_commit_em_repo_local(
+        repo_st,
+        "database/capelinha/croqui.yaml",
+        "id: capelinha\nnome: Capelinha V11\nultima_migracao: 11\n",
+    )
+
+    refspecs = ["refs/heads/main:refs/heads/main"]
+    if criar_tag:
+        refspecs.append("refs/tags/schema-v10:refs/tags/schema-v10")
+    repo_st.remotes["origin"].push(refspecs)
+    return remoto_bare, sha_v10, sha_v11
+
+
+def test_garantir_base_compativel_main_ja_compativel(tmp_path: Path) -> None:
+    """Quando origin/main tem versão <= versao_editor, faz checkout único em origin/main."""
+    remoto_bare, _, sha_v11 = _criar_remoto_com_schema(tmp_path, criar_tag=True)
+    clone_dir = tmp_path / "base_repo"
+    sync = GerenciadorSincronizacao(clone_dir, url_upstream=str(remoto_bare))
+    sync.clonar(str(remoto_bare), fazer_checkout=False)
+
+    res = sync.garantir_base_compativel(versao_editor=11)
+    assert res.compativel is True
+    assert res.origem == "main"
+    assert res.versao_repo == 11
+    assert res.commit_sha == sha_v11
+    assert "Capelinha V11" in (clone_dir / "database/capelinha/croqui.yaml").read_text("utf-8")
+
+
+def test_garantir_base_compativel_usa_tag_schema_v_n_transparentemente(tmp_path: Path) -> None:
+    """Quando origin/main está em v11 e editor suporta v10, posiciona main na tag anotada schema-v10."""
+    remoto_bare, sha_v10, _ = _criar_remoto_com_schema(tmp_path, criar_tag=True)
+    clone_dir = tmp_path / "base_repo"
+    sync = GerenciadorSincronizacao(clone_dir, url_upstream=str(remoto_bare))
+    sync.clonar(str(remoto_bare), fazer_checkout=False)
+
+    res = sync.garantir_base_compativel(versao_editor=10)
+    assert res.compativel is True
+    assert res.origem == "tag_schema"
+    assert res.tag_utilizada == "schema-v10"
+    assert res.commit_sha == sha_v10
+    assert res.versao_repo == 11
+    assert "Capelinha V10" in (clone_dir / "database/capelinha/croqui.yaml").read_text("utf-8")
+    assert sync.obter_sha_main_se_compativel(versao_editor=10) == sha_v10
+    assert sync.obter_sha_main_se_compativel(versao_editor=9) is None
+
+
+def test_garantir_base_compativel_contingencia_api_commits_quando_tag_ausente(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sem tag schema-v10 no remoto, reporta Sentry e descobre commit pai via ClienteCommitsGithubFake."""
+    from editor.core.cliente_commits_github import ArquivoCommitGithub
+    from editor.core.cliente_commits_github_fake import ClienteCommitsGithubFake
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+
+    monkeypatch.setenv("ARESTA_DESATIVAR_TELEMETRIA", "0")
+    transporte = TransporteSentryFake()
+
+    remoto_bare, sha_v10, sha_v11 = _criar_remoto_com_schema(tmp_path, criar_tag=False)
+    clone_dir = tmp_path / "base_repo"
+    sync = GerenciadorSincronizacao(clone_dir, url_upstream=str(remoto_bare))
+    sync.clonar(str(remoto_bare), fazer_checkout=False)
+
+    fake_api = ClienteCommitsGithubFake()
+    fake_api.registrar_commit(
+        sha=sha_v11,
+        pai_sha=sha_v10,
+        arquivos=(ArquivoCommitGithub("migracoes/0011_futura.py", "added"),),
+    )
+
+    assert inicializar_telemetria(
+        dsn="https://public@example.com/1",
+        ambiente="test",
+        transporte=transporte,
+    )
+    try:
+        res = sync.garantir_base_compativel(versao_editor=10, cliente_commits_github=fake_api)
+    finally:
+        encerrar_telemetria(timeout=0.5)
+
+    assert res.compativel is True
+    assert res.origem == "api_commits_fallback"
+    assert res.commit_sha == sha_v10
+    assert "Capelinha V10" in (clone_dir / "database/capelinha/croqui.yaml").read_text("utf-8")
+    assert any(
+        ev.get("tags", {}).get("etapa_falha") == "tag_schema_ausente" for ev in transporte.eventos
+    )
+
+
+def test_garantir_base_compativel_casos_borda_sem_migracoes_sem_refs_e_fetch_sha_falho(
+    tmp_path: Path,
+) -> None:
+    """Cobre repo vazio sem refs, repo sem pasta migracoes, API retornando None e fetch HTTP falho de SHA."""
+    from editor.core.cliente_commits_github import ArquivoCommitGithub
+    from editor.core.cliente_commits_github_fake import ClienteCommitsGithubFake
+
+    # 1. Pasta sem .git -> obter_sha_main_se_compativel retorna None
+    sync_inexistente = GerenciadorSincronizacao(tmp_path / "sem_git")
+    assert sync_inexistente.obter_sha_main_se_compativel(10) is None
+
+    # 2. Repo Git vazio sem branches -> obter_sha_main_se_compativel None e garantir_base_compativel False
+    repo_vazio_dir = tmp_path / "repo_vazio"
+    pygit2.init_repository(str(repo_vazio_dir), False)
+    sync_vazio = GerenciadorSincronizacao(repo_vazio_dir)
+    assert sync_vazio.obter_sha_main_se_compativel(10) is None
+    res_vazio = sync_vazio.garantir_base_compativel(10)
+    assert res_vazio.compativel is False
+    assert res_vazio.origem == "base_incompativel"
+
+    # 3. Repo sem pasta migracoes/ -> versão 0 <= 10 (compatível)
+    repo_sem_mig = tmp_path / "repo_sem_mig"
+    r_sm = pygit2.init_repository(str(repo_sem_mig), initial_head="main")
+    sha_sm = _criar_commit_em_repo_local(r_sm, "README.md", "oi\n")
+    sync_sm = GerenciadorSincronizacao(repo_sem_mig)
+    res_sm = sync_sm.garantir_base_compativel(10, usar_origin=False)
+    assert res_sm.compativel is True
+    assert res_sm.versao_repo == 0
+    assert res_sm.commit_sha == sha_sm
+
+    # 4. API retorna None (nenhum commit compatível) e API retorna SHA ausente localmente com remote HTTP falho
+    remoto_bare, _, sha_v11 = _criar_remoto_com_schema(tmp_path, criar_tag=False)
+    clone_dir = tmp_path / "base_repo_http"
+    sync_http = GerenciadorSincronizacao(clone_dir, url_upstream=str(remoto_bare))
+    sync_http.clonar(str(remoto_bare), fazer_checkout=False)
+    repo_local = pygit2.Repository(str(clone_dir))
+    repo_local.remotes.set_url("origin", "http://127.0.0.1:1/inexistente.git")
+
+    fake_sem_pai = ClienteCommitsGithubFake()
+    res_sem_pai = sync_http.garantir_base_compativel(10, cliente_commits_github=fake_sem_pai)
+    assert res_sem_pai.compativel is False
+
+    fake_sha_ausente = ClienteCommitsGithubFake()
+    fake_sha_ausente.registrar_commit(
+        sha=sha_v11,
+        pai_sha="a" * 40,
+        arquivos=(ArquivoCommitGithub("migracoes/0011_futura.py", "added"),),
+    )
+    res_fetch_falho = sync_http.garantir_base_compativel(
+        10, cliente_commits_github=fake_sha_ausente
+    )
+    assert res_fetch_falho.compativel is False
+
+    # 5. Fetch real de SHA ausente localmente a partir de remoto bare via refspec explícito
+    # Cria um segundo repo contendo apenas sha_v11 (branch órfã) e busca sha_v10 do remoto_bare
+    remoto_orfao = tmp_path / "remoto_orfao.git"
+    r_orfao = pygit2.init_repository(str(remoto_orfao), bare=True)
+    # Adiciona o commit v10 em um ref do remoto_orfao para o fetch por refspec baixar
+    staging2 = tmp_path / "staging2"
+    r_st2 = pygit2.init_repository(str(staging2), initial_head="main")
+    r_st2.remotes.create("origin", str(remoto_orfao))
+    sha_alvo = _criar_commit_em_repo_local(r_st2, "migracoes/0010_ok.py", "def migrar(p): pass\n")
+    r_st2.remotes["origin"].push(["refs/heads/main:refs/heads/outra"])
+    _ = r_orfao
+
+    # Aponta clone local para remoto_orfao (origin/main continua em v11 localmente, sha_alvo não está local)
+    repo_local.remotes.set_url("origin", str(remoto_orfao))
+    fake_sha_remoto = ClienteCommitsGithubFake()
+    fake_sha_remoto.registrar_commit(
+        sha=sha_v11,
+        pai_sha=sha_alvo,
+        arquivos=(ArquivoCommitGithub("migracoes/0011_futura.py", "added"),),
+    )
+    res_baixado = sync_http.garantir_base_compativel(10, cliente_commits_github=fake_sha_remoto)
+    assert res_baixado.compativel is True
+    assert res_baixado.origem == "api_commits_fallback"
+    assert res_baixado.commit_sha == sha_alvo
+
+
+def test_garantir_base_compativel_preserva_base_local_ou_sinaliza_incompativel_offline(
+    tmp_path: Path,
+) -> None:
+    """Em falha total (sem tag e API indisponível), preserva base local compatível ou marca base_incompativel."""
+    from editor.core.cliente_commits_github_fake import ClienteCommitsGithubFake
+
+    remoto_bare, sha_v10, _ = _criar_remoto_com_schema(tmp_path, criar_tag=False)
+    clone_dir = tmp_path / "base_repo"
+    sync = GerenciadorSincronizacao(clone_dir, url_upstream=str(remoto_bare))
+    sync.clonar(str(remoto_bare), fazer_checkout=False)
+
+    fake_offline = ClienteCommitsGithubFake(erro_simulado="HTTP 403 rate limit")
+
+    # 1. Instalação limpa (sem sha_anterior_compativel) -> base_incompativel
+    res_limpo = sync.garantir_base_compativel(
+        versao_editor=10,
+        sha_anterior_compativel=None,
+        cliente_commits_github=fake_offline,
+    )
+    assert res_limpo.compativel is False
+    assert res_limpo.origem == "base_incompativel"
+
+    # 2. Com base local anterior compatível já presente no repo -> restaura e preserva
+    res_preservado = sync.garantir_base_compativel(
+        versao_editor=10,
+        sha_anterior_compativel=sha_v10,
+        cliente_commits_github=fake_offline,
+    )
+    assert res_preservado.compativel is True
+    assert res_preservado.origem == "base_local_preservada"
+    assert res_preservado.commit_sha == sha_v10
+    assert "Capelinha V10" in (clone_dir / "database/capelinha/croqui.yaml").read_text("utf-8")
+
+    # 3. Modo offline explícito (usar_origin=False) valida a branch local main já posicionada em v10
+    res_offline = sync.garantir_base_compativel(versao_editor=10, usar_origin=False)
+    assert res_offline.compativel is True
+    assert res_offline.origem == "main"
+    assert res_offline.commit_sha == sha_v10
+
+
+def test_garantir_base_compativel_rejeita_tag_e_api_com_schema_futuro_e_reporta_sentry(
+    tmp_path: Path,
+) -> None:
+    """Valida pós-condição versao <= versao_editor em tag schema-v{N} e API de commits antes de posicionar main."""
+    import sentry_sdk
+
+    from editor.core.cliente_commits_github import ArquivoCommitGithub
+    from editor.core.cliente_commits_github_fake import ClienteCommitsGithubFake
+    from editor.core.telemetria_fake import TransporteSentryFake
+
+    remoto_bare, sha_v10, sha_v11 = _criar_remoto_com_schema(tmp_path, criar_tag=False)
+    # Cria intencionalmente uma tag schema-v10 apontando para sha_v11 (schema futuro inválido)
+    repo_bare = pygit2.Repository(str(remoto_bare))
+    autor = pygit2.Signature("Bot", "bot@aresta.local")
+    repo_bare.create_tag(
+        "schema-v10",
+        pygit2.Oid(hex=sha_v11),
+        pygit2.enums.ObjectType.COMMIT,
+        autor,
+        "Tag corrompida apontando para v11",
+    )
+
+    # API também retorna um commit cujo pai ainda está em v11 (simulando teto de 10 commits antes de v10)
+    fake_api_invalida = ClienteCommitsGithubFake()
+    fake_api_invalida.registrar_commit(
+        sha="commit_v12_topo",
+        pai_sha=sha_v11,
+        arquivos=(ArquivoCommitGithub("migracoes/0012_futura.py", "added"),),
+    )
+
+    clone_dir = tmp_path / "base_repo_validacao"
+    sync = GerenciadorSincronizacao(clone_dir, url_upstream=str(remoto_bare))
+    sync.clonar(str(remoto_bare), fazer_checkout=False)
+
+    transporte = TransporteSentryFake()
+    sentry_sdk.init(
+        dsn="https://public@example.com/1", transport=transporte, default_integrations=False
+    )
+    try:
+        res = sync.garantir_base_compativel(
+            versao_editor=10,
+            sha_anterior_compativel=sha_v10,
+            cliente_commits_github=fake_api_invalida,
+        )
+    finally:
+        sentry_sdk.init(dsn=None)
+
+    assert res.compativel is True
+    assert res.origem == "base_local_preservada"
+    assert res.commit_sha == sha_v10
+    etapas = [ev.get("tags", {}).get("etapa_falha") for ev in transporte.eventos]
+    assert "tag_schema_invalida" in etapas
+    assert "api_commits_schema_incompativel" in etapas

@@ -549,7 +549,13 @@ def registrar_ferramentas_ciclo_vida(
             return ctrl, prep
 
         ctrl, prep = servidor.despachante.executar(_preparar_na_thread_qt)
-        pre_ver = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=dry_run)
+        if not dry_run:
+            servidor.despachante.executar(ctrl.pausar_disco_programatico)
+        try:
+            pre_ver = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=dry_run)
+        finally:
+            if not dry_run:
+                servidor.despachante.executar(ctrl.retomar_disco_programatico)
 
         if dry_run:
             return {

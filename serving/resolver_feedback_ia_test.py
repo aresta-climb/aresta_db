@@ -264,3 +264,281 @@ def test_executar_cli_ponta_a_ponta_todos_os_subcomandos_deterministicos(
     assert rc_hum == 0
     assert json.loads(capsys.readouterr().out)["status"] == "aguardando_humano"
     assert fake_gh.labels_estado_por_issue[88] == "ia:aguardando-humano"
+
+
+def test_reconciliacao_pr_merge_fast_forward_invariantes_e_round_trip_editor(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """
+    Valida em repositório Git bare real o protocolo linear de reconciliação (`--reconciliacao-pr`),
+    suas guardas fail-fast (MERGE_HEAD, HEAD^1/HEAD^2, diff estrito, limpeza em erro) e o
+    round-trip completo de volta ao `ServicoSubmissao.sincronizar_pr_remota()` no Editor.
+    """
+    import pygit2
+
+    from editor.core.servico_submissao import ServicoSubmissao, StatusSincronizacao
+    from editor.core.workspace import ExperimentalWorkspace
+    from scripts.migrador import obter_ultima_versao_migracao
+    from serving.resolver_feedback_ia import (
+        executar_commit_e_push_reconciliacao_pr,
+        limpar_merge_pendente_git,
+    )
+
+    esperada = obter_ultima_versao_migracao()
+    bare_dir = tmp_path / "origin.git"
+    subprocess.run(
+        ["git", "init", "--bare", "-b", "main", str(bare_dir)],
+        check=True,
+        capture_output=True,
+    )
+    work = tmp_path / "triagem_work"
+    subprocess.run(["git", "clone", str(bare_dir), str(work)], check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Aresta Triagem"], cwd=work, check=True)
+    subprocess.run(["git", "config", "user.email", "triagem@aresta.local"], cwd=work, check=True)
+
+    # Commit base c0 na main com croqui compilável
+    pasta_db = work / "database"
+    pasta_croqui = _criar_croqui_compilavel(pasta_db)
+    (work / "README.md").write_text("# Base\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=work, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "chore: base c0"], cwd=work, check=True, capture_output=True
+    )
+    subprocess.run(
+        ["git", "push", "-u", "origin", "main"], cwd=work, check=True, capture_output=True
+    )
+    sha_c0 = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=work, text=True).strip()
+
+    # Branch da PR aberta pelo autor (defasada em ultima_migracao: 5 + edição de grau)
+    nome_branch = "edicao-br_mg_teste-15700001"
+    subprocess.run(
+        ["git", "checkout", "-b", nome_branch], cwd=work, check=True, capture_output=True
+    )
+    yaml_pr = (
+        (pasta_croqui / "croqui.yaml")
+        .read_text(encoding="utf-8")
+        .replace(f"ultima_migracao: {esperada}", "ultima_migracao: 5")
+    )
+    (pasta_croqui / "croqui.yaml").write_text(yaml_pr, encoding="utf-8")
+    (pasta_croqui / "setor_a.md").write_text(
+        (pasta_croqui / "setor_a.md").read_text(encoding="utf-8").replace("BR_7C", "BR_8A"),
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "add", "."], cwd=work, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "edicao(br_mg_teste): grau 8a"],
+        cwd=work,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "-u", "origin", nome_branch], cwd=work, check=True, capture_output=True
+    )
+    sha_pr_antigo = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=work, text=True
+    ).strip()
+
+    # Main avança com nova tradução em i18n/, arquivo extra fora de imagens/i18n + README
+    subprocess.run(["git", "checkout", "main"], cwd=work, check=True, capture_output=True)
+    (work / "README.md").write_text("# Base atualizada na main\n", encoding="utf-8")
+    (pasta_croqui / "i18n").mkdir(exist_ok=True)
+    (pasta_croqui / "i18n" / "en.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        "idioma: en\n"
+        "entidades: {}\n",
+        encoding="utf-8",
+    )
+    (pasta_croqui / "extras_main").mkdir(exist_ok=True)
+    (pasta_croqui / "extras_main" / "doc_main.txt").write_text(
+        "Herdado da main\n", encoding="utf-8"
+    )
+    subprocess.run(["git", "add", "."], cwd=work, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: traducao na main"],
+        cwd=work,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(["git", "push", "origin", "main"], cwd=work, check=True, capture_output=True)
+    sha_main = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=work, text=True).strip()
+
+    # 1. Sem MERGE_HEAD, executar_commit_e_push_reconciliacao_pr falha fail-fast
+    subprocess.run(["git", "checkout", nome_branch], cwd=work, check=True, capture_output=True)
+    with pytest.raises(RuntimeError, match="MERGE_HEAD ausente"):
+        executar_commit_e_push_reconciliacao_pr(
+            nome_branch, "msg", pasta_croqui, "br_mg_teste", diretorio_repo=work
+        )
+
+    # 2. Violação de escopo fora de database/<id>/ (README alterado no índice) -> reseta e falha sem push
+    subprocess.run(
+        ["git", "merge", "--no-ff", "--no-commit", "origin/main"],
+        cwd=work,
+        check=False,
+        capture_output=True,
+    )
+    (work / "README.md").write_text("# Alteracao indevida\n", encoding="utf-8")
+    subprocess.run(["git", "add", "README.md"], cwd=work, check=True)
+    with pytest.raises(RuntimeError, match="Invariantes de merge da reconciliação violadas"):
+        executar_commit_e_push_reconciliacao_pr(
+            nome_branch, "msg", pasta_croqui, "br_mg_teste", diretorio_repo=work
+        )
+    assert (
+        subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=work, text=True).strip()
+        == sha_pr_antigo
+    )
+
+    # 3. Fluxo linear real de reconciliação via CLI `--reconciliacao-pr`
+    subprocess.run(
+        ["git", "merge", "--no-ff", "--no-commit", "origin/main"],
+        cwd=work,
+        check=False,
+        capture_output=True,
+    )
+    (pasta_croqui / "croqui.yaml").write_text(
+        (pasta_croqui / "croqui.yaml")
+        .read_text(encoding="utf-8")
+        .replace("ultima_migracao: 5", f"ultima_migracao: {esperada}"),
+        encoding="utf-8",
+    )
+
+    fake_gh = ClienteGithubFeedbackFake()
+    fake_gh.registrar_issue_ou_pr(
+        DadosIssueOuPr(
+            numero=157,
+            titulo="Croqui: Pico Teste",
+            corpo="PR do autor",
+            labels=[],
+            eh_pull_request=True,
+            branch_head=nome_branch,
+        )
+    )
+    rc = executar_cli(
+        [
+            "--diretorio-database",
+            str(pasta_db),
+            "validar-e-publicar",
+            "--reconciliacao-pr",
+            "--numero",
+            "157",
+            "--croqui-id",
+            "br_mg_teste",
+            "--titulo-pr",
+            "merge(br_mg_teste): reconcilia PR #157 com main",
+            "--resumo",
+            "Reconciliada com origin/main e migrada para versão atual.",
+        ],
+        cliente_github=fake_gh,
+        diretorio_repo=work,
+    )
+    assert rc == 0
+    saida = json.loads(capsys.readouterr().out)
+    assert saida["status"] == "pr_reconciliada"
+    assert fake_gh.labels_rastreio_por_issue[157] == ["ia:pr-reconciliada"]
+
+    # Valida pais exatos no remoto bare (HEAD^1 == sha_pr_antigo, HEAD^2 == sha_main)
+    bare_repo = pygit2.Repository(str(bare_dir))
+    commit_remoto = bare_repo.lookup_reference(f"refs/heads/{nome_branch}").peel(pygit2.Commit)
+    assert [str(p) for p in commit_remoto.parent_ids] == [sha_pr_antigo, sha_main]
+
+    # 4. Round-trip de volta ao Editor (ServicoSubmissao.sincronizar_pr_remota):
+    # preserva edição local não enviada do autor E atualiza commit_base_sha para sha_main!
+    editor_repo_dir = tmp_path / "editor_base_repo"
+    subprocess.run(
+        ["git", "clone", str(bare_dir), str(editor_repo_dir)], check=True, capture_output=True
+    )
+    ws_dir = tmp_path / "ws_autor"
+    ws_db = ws_dir / "database"
+    ws_db.mkdir(parents=True)
+    (ws_dir / "croqui_experimental.yaml").write_text(
+        f"id: br_mg_teste\ncommit_base_sha: {sha_c0}\n", encoding="utf-8"
+    )
+    # Rascunho do autor tem sua edição enviada (BR_8A) + um arquivo novo ainda não enviado
+    subprocess.run(["git", "checkout", sha_pr_antigo], cwd=work, check=True, capture_output=True)
+    import shutil
+
+    shutil.copytree(pasta_croqui, ws_db, dirs_exist_ok=True)
+    (ws_db / "nota_rascunho_local.md").write_text("Edição pendente do autor\n", encoding="utf-8")
+
+    # Configura ref local da PR no repo do editor em sha_pr_antigo
+    repo_ed = pygit2.Repository(str(editor_repo_dir))
+    repo_ed.remotes["origin"].fetch(
+        [f"+refs/heads/{nome_branch}:refs/remotes/origin/{nome_branch}"]
+    )
+    repo_ed.create_reference(f"refs/heads/{nome_branch}", pygit2.Oid(hex=sha_pr_antigo), force=True)
+
+    servico = ServicoSubmissao(caminho_repo_base=editor_repo_dir)
+    res_sync = servico.sincronizar_pr_remota(
+        id_croqui="br_mg_teste",
+        nome_branch=nome_branch,
+        caminho_database_croqui=ws_db,
+        commit_base_sha=sha_c0,
+    )
+    assert res_sync.status == StatusSincronizacao.MESCLADO
+    assert res_sync.commit_base_sha_atualizado == sha_main
+    assert ExperimentalWorkspace(ws_dir).obter_commit_base_sha() == sha_main
+    assert (ws_db / "nota_rascunho_local.md").read_text(
+        encoding="utf-8"
+    ) == "Edição pendente do autor\n"
+    assert (ws_db / "i18n" / "en.yaml").is_file()
+    assert (ws_db / "extras_main" / "doc_main.txt").read_text(
+        encoding="utf-8"
+    ) == "Herdado da main\n"
+    assert f"ultima_migracao: {esperada}" in (ws_db / "croqui.yaml").read_text(encoding="utf-8")
+
+    # 5. limpar_merge_pendente_git aborta merge pendente e é no-op em pasta sem .git
+    subprocess.run(["git", "checkout", nome_branch], cwd=work, check=True, capture_output=True)
+    subprocess.run(
+        ["git", "reset", "--hard", sha_pr_antigo], cwd=work, check=True, capture_output=True
+    )
+    subprocess.run(
+        ["git", "merge", "--no-ff", "--no-commit", "origin/main"],
+        cwd=work,
+        check=False,
+        capture_output=True,
+    )
+    assert (work / ".git" / "MERGE_HEAD").is_file()
+    limpar_merge_pendente_git(work)
+    assert not (work / ".git" / "MERGE_HEAD").exists()
+    pasta_sem_git = tmp_path / "sem_git"
+    pasta_sem_git.mkdir()
+    limpar_merge_pendente_git(pasta_sem_git)
+
+    # 6. Falha no git commit durante reconciliação (ex.: pasta fora do repo ou índice com conflito não resolvido) limpa MERGE_HEAD
+    subprocess.run(
+        ["git", "merge", "--no-ff", "--no-commit", "origin/main"],
+        cwd=work,
+        check=False,
+        capture_output=True,
+    )
+    assert (work / ".git" / "MERGE_HEAD").is_file()
+    with pytest.raises(subprocess.CalledProcessError):
+        executar_commit_e_push_reconciliacao_pr(
+            nome_branch,
+            "msg",
+            work / "caminho_inexistente_para_falhar_add",
+            "br_mg_teste",
+            diretorio_repo=work,
+        )
+    assert not (work / ".git" / "MERGE_HEAD").exists()
+
+    # 7. Falha de extração de base para croqui inexistente via API pública executar_cli
+    with pytest.raises(RuntimeError, match="Não foi possível extrair"):
+        executar_cli(
+            [
+                "--diretorio-database",
+                str(pasta_db),
+                "validar-e-publicar",
+                "--numero",
+                "157",
+                "--croqui-id",
+                "croqui_que_nao_existe",
+                "--titulo-pr",
+                "fix: teste",
+                "--resumo",
+                "teste",
+            ],
+            cliente_github=fake_gh,
+            diretorio_repo=work,
+        )

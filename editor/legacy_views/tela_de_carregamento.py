@@ -37,6 +37,7 @@ from editor.legacy_views.dialogo_busca_croqui import DialogoBuscaCroqui
 from editor.views.dialogos_mensagem import (
     BotaoPadrao,
     confirmar_acao,
+    exibir_aviso,
     exibir_erro,
     exibir_informacao,
 )
@@ -335,10 +336,12 @@ class TelaDeCarregamento(QDialog):
         gerenciador_agente_ia: Any | None = None,
         carregar_catalogo_ia_automatico: bool = False,
         flags_experimentais: FlagsExperimentais | None = None,
+        base_incompativel: bool = False,
     ) -> None:
         super().__init__(parent)
         self.storage: Any | None = storage
         self.usuario: str = usuario
+        self.base_incompativel: bool = bool(base_incompativel)
         self.servidor_mcp: Any | None = servidor_mcp
         self._diretorio_sessao_mcp: Path | None = diretorio_sessao_mcp
         self.gerenciador_sessao: Any | None = gerenciador_sessao
@@ -815,6 +818,17 @@ class TelaDeCarregamento(QDialog):
     def ao_clicar_oficial(self) -> None:
         if not self.gerenciador:
             return
+        if self.base_incompativel:
+            exibir_aviso(
+                self,
+                "Atualização do Editor Necessária",
+                "A base oficial de croquis está em um formato mais recente do que esta versão "
+                "do Aresta Editor e não pôde ser sincronizada em modo compatível.\n\n"
+                "Seus rascunhos locais continuam acessíveis normalmente. Para importar novos "
+                "croquis oficiais, conecte-se à internet ou atualize o Aresta Editor.",
+                etapa="editor.tela_carregamento.base_incompativel",
+            )
+            return
         dialogo = DialogoBuscaCroqui(self.storage, self)
         if dialogo.exec():
             id_oficial = dialogo.obter_id_selecionado()
@@ -828,6 +842,7 @@ class TelaDeCarregamento(QDialog):
                 sys.stdout = StreamToCallback(log_dialog.adicionar_log)
                 try:
                     from editor.core.carregador_croqui import carregar_pacote_croqui
+                    from scripts.migrador import ErroSchemaIncompativel
 
                     caminho = self.gerenciador.criar_croqui_a_partir_de_oficial(
                         id_oficial, self.usuario
@@ -842,6 +857,14 @@ class TelaDeCarregamento(QDialog):
                     )
                     log_dialog.accept()
                     self.accept()
+                except ErroSchemaIncompativel as exc_schema:
+                    log_dialog.adicionar_log(f"\n[AVISO] {exc_schema}")
+                    exibir_aviso(
+                        self,
+                        "Atualização do Editor Necessária",
+                        str(exc_schema),
+                        etapa="editor.tela_carregamento.schema_incompativel",
+                    )
                 except Exception as e:
                     log_dialog.adicionar_log(f"\n[ERRO] {e}")
                     exibir_erro(

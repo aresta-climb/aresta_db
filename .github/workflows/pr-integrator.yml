@@ -81,21 +81,31 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
 
-      - name: Aguardar e Validar Checagens do Pull Request
+      - name: Coletar Validação de Checagens do Pull Request
         if: steps.gatilho.outputs.autorizado == 'true'
         id: validacao_checks
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set +e
           PYTHONPATH=. uv run --no-project python serving/integrador_pr_lib.py validar-checks \
             --pr "${{ steps.pr-info.outputs.pr_number || 0 }}" \
             --repo "${{ github.repository }}" \
             --github-output "$GITHUB_OUTPUT"
+          CODIGO_SAIDA=$?
+          echo "codigo_saida_cmd=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
 
-      - name: Erro Interno no Script de Validação
-        if: always() && steps.gatilho.outputs.autorizado == 'true' && steps.validacao_checks.outputs.codigo_saida != '' && steps.validacao_checks.outputs.codigo_saida != '0' && steps.validacao_checks.outputs.codigo_saida != '1'
+      - name: "[VALIDACAO_PR] Checagens da Pull Request"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.validacao_checks.outputs.codigo_saida_cmd == '10'
         run: |
-          echo "🚨 ERRO INTERNO NO INTEGRADOR DE PR (exit code ${{ steps.validacao_checks.outputs.codigo_saida }})"
+          echo "❌ Pull Request bloqueada por checagens com falha, canceladas ou em timeout."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Validar Checagens da PR"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.validacao_checks.outputs.codigo_saida_cmd != '' && steps.validacao_checks.outputs.codigo_saida_cmd != '0' && steps.validacao_checks.outputs.codigo_saida_cmd != '10'
+        run: |
+          echo "🚨 ERRO INTERNO NO INTEGRADOR DE PR (exit code ${{ steps.validacao_checks.outputs.codigo_saida_cmd }})"
           exit 2
 
       - name: Instalar Dependências
@@ -114,16 +124,36 @@ jobs:
           # Garante que sempre compara a HEAD do PR com a branch base oficial do PR (ex: origin/main)
           base_sha: origin/${{ steps.pr-info.outputs.base_branch }}
 
-      - name: Sincronizar Branch com a Branch Base
+      - name: Coletar Sincronização da Branch com a Branch Base
         if: steps.gatilho.outputs.autorizado == 'true'
+        id: sync_base
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set +e
           PYTHONPATH=. uv run python serving/integrador_pr_lib.py sincronizar-base \
             --base-branch "${{ steps.pr-info.outputs.base_branch }}" \
             --app-slug "${{ steps.app-token.outputs.app-slug }}" \
             --repo "${{ github.repository }}"
-          git submodule update --init --recursive
+          CODIGO_SAIDA=$?
+          if [ "$CODIGO_SAIDA" -eq 0 ]; then
+            git submodule update --init --recursive
+            CODIGO_SAIDA=$?
+          fi
+          echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: "[VALIDACAO_PR] Conflito com a Branch Base (Sincronização)"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.sync_base.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Conflito real detectado ao sincronizar a branch da PR com a branch base."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Sincronizar Branch com a Base"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.sync_base.outputs.codigo_saida != '' && steps.sync_base.outputs.codigo_saida != '0' && steps.sync_base.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO AO SINCRONIZAR BRANCH COM A BASE (exit code ${{ steps.sync_base.outputs.codigo_saida }})"
+          exit 2
 
       - name: Executar Deploy Generated
         if: steps.gatilho.outputs.autorizado == 'true' && steps.changed-files.outputs.any_changed == 'true'
@@ -139,22 +169,56 @@ jobs:
             --app-slug "${{ steps.app-token.outputs.app-slug }}" \
             --repo "${{ github.repository }}"
 
-      - name: Aguardar e Verificar Check do DCO
+      - name: Coletar Verificação do Check DCO
         if: steps.gatilho.outputs.autorizado == 'true'
+        id: verif_dco
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set +e
           PYTHONPATH=. uv run python serving/integrador_pr_lib.py verificar-dco \
             --pr "${{ steps.pr-info.outputs.pr_number }}" \
             --repo "${{ github.repository }}"
+          CODIGO_SAIDA=$?
+          echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
 
-      - name: Realizar Merge do PR
+      - name: "[VALIDACAO_PR] Verificação do Check DCO"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.verif_dco.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Check do DCO recusado ou esgotado para a Pull Request."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Verificar DCO"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.verif_dco.outputs.codigo_saida != '' && steps.verif_dco.outputs.codigo_saida != '0' && steps.verif_dco.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO AO VERIFICAR DCO (exit code ${{ steps.verif_dco.outputs.codigo_saida }})"
+          exit 2
+
+      - name: Coletar Merge do PR
         if: steps.gatilho.outputs.autorizado == 'true'
+        id: merge_pr
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set +e
           PYTHONPATH=. uv run python serving/integrador_pr_lib.py realizar-merge \
             --pr "${{ steps.pr-info.outputs.pr_number }}" \
             --repo "${{ github.repository }}" \
             --base-branch "${{ steps.pr-info.outputs.base_branch }}" \
             --pastas ${{ steps.changed-files.outputs.all_changed_files }}
+          CODIGO_SAIDA=$?
+          echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: "[VALIDACAO_PR] Conflito com a Branch Base (Merge)"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.merge_pr.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Conflito real detectado durante a tentativa de merge da Pull Request."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Realizar Merge da PR"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.merge_pr.outputs.codigo_saida != '' && steps.merge_pr.outputs.codigo_saida != '0' && steps.merge_pr.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO AO REALIZAR MERGE DA PR (exit code ${{ steps.merge_pr.outputs.codigo_saida }})"
+          exit 2

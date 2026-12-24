@@ -83,26 +83,25 @@ class TestWorkflowPrCodeValidator(unittest.TestCase):
         self.assertIn("uv run ruff format --check .", run_cmd)
 
     def test_workflows_pr_possuem_step_sentinela_erro_interno_script_validacao(self) -> None:
-        """Garante que pr-code-validator.yml e pr-db-validator.yml separam exit code 1 de >= 2 com step sentinela."""
+        """Garante que pr-code-validator.yml e pr-db-validator.yml separam exit code 10 ([VALIDACAO_PR]) de falhas internas ([ERRO_INTERNO_CI])."""
         passos_code = self.conteudo_yaml["jobs"]["test"]["steps"]
-        sentinela_code = next(
-            (s for s in passos_code if s.get("name") == "Erro Interno no Script de Validação"),
-            None,
-        )
-        self.assertIsNotNone(
-            sentinela_code,
-            "Step 'Erro Interno no Script de Validação' ausente em pr-code-validator.yml.",
-        )
+        nomes_code = [s.get("name", "") for s in passos_code]
+        self.assertIn("[VALIDACAO_PR] Qualidade de Código (Ruff)", nomes_code)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno no Validador de Código (Ruff)", nomes_code)
+        self.assertIn("[VALIDACAO_PR] Testes Unitários (Pytest)", nomes_code)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno no Validador de Código (Pytest)", nomes_code)
 
         db_workflow_path = self.raiz_projeto / ".github" / "workflows" / "pr-db-validator.yml"
         with open(db_workflow_path, encoding="utf-8") as f:
             conteudo_db = carregar_yaml(f)
         passos_db = conteudo_db["jobs"]["validate"]["steps"]
-        sentinela_db = next(
-            (s for s in passos_db if s.get("name") == "Erro Interno no Script de Validação"),
+        nomes_db = [s.get("name", "") for s in passos_db]
+        self.assertIn("[VALIDACAO_PR] Recusa na Validação do Database", nomes_db)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno no Validador do Database", nomes_db)
+        passo_coletor_db = next(
+            (s for s in passos_db if s.get("id") == "validacao_pr"),
             None,
         )
-        self.assertIsNotNone(
-            sentinela_db,
-            "Step 'Erro Interno no Script de Validação' ausente em pr-db-validator.yml.",
-        )
+        self.assertIsNotNone(passo_coletor_db)
+        assert passo_coletor_db is not None
+        self.assertIn("--commit-head-sha", passo_coletor_db.get("run", ""))

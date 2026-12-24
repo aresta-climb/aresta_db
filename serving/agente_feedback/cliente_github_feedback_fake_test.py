@@ -14,6 +14,7 @@ import pytest
 from aresta_api.src.triagem_github_bot import NOME_BOT_ARESTA, ItemFilaTriagem
 from serving.agente_feedback.cliente_github_feedback import (
     DadosIssueOuPr,
+    DadosPrCandidataReconciliacao,
     ErroComunicacaoGithub,
 )
 from serving.agente_feedback.cliente_github_feedback_fake import ClienteGithubFeedbackFake
@@ -80,6 +81,32 @@ def test_fake_gerencia_issues_prs_comentarios_labels_fila_e_anexos_em_memoria() 
     assert anexo == (b"img_bytes", "image/webp")
     assert fake.baixar_imagem_anexo("https://nao.existe/foto.webp") is None
 
+    pr_cand = DadosPrCandidataReconciliacao(
+        numero=157,
+        titulo="Croqui: Capelinha",
+        url_html="https://github.com/aresta-climb/aresta_db/pull/157",
+        branch_head="edicao-capelinha-1234",
+        head_sha="a" * 40,
+        em_conflito=False,
+        labels=(),
+        criada_em="2026-12-23T17:39:50Z",
+    )
+    fake.registrar_prs_candidatas_reconciliacao([pr_cand])
+    assert fake.listar_prs_abertas_croqui() == [pr_cand]
+
+    fake.registrar_conteudo_arquivo_pr(
+        "a" * 40, "database/capelinha/croqui.yaml", b"ultima_migracao: 5\n"
+    )
+    assert (
+        fake.obter_conteudo_arquivo_pr("a" * 40, "database/capelinha/croqui.yaml")
+        == b"ultima_migracao: 5\n"
+    )
+    assert fake.obter_conteudo_arquivo_pr("a" * 40, "inexistente.yaml") is None
+
+    fake.aplicar_label_rastreio(157, "ia:pr-reconciliada", "0e8a16", "Reconciliada")
+    fake.aplicar_label_rastreio(157, "ia:pr-reconciliada", "0e8a16", "Reconciliada")
+    assert fake.labels_rastreio_por_issue[157] == ["ia:pr-reconciliada"]
+
 
 def test_fake_rejeita_label_invalida_e_simula_erros_deterministicos() -> None:
     fake_ok = ClienteGithubFeedbackFake()
@@ -95,3 +122,9 @@ def test_fake_rejeita_label_invalida_e_simula_erros_deterministicos() -> None:
         fake.listar_pendentes_croqui()
     with pytest.raises(ErroComunicacaoGithub, match="403"):
         fake.aplicar_label_estado_ia(1, "ia:pr-aberta")
+    with pytest.raises(ErroComunicacaoGithub, match="403"):
+        fake.aplicar_label_rastreio(1, "ia:pr-reconciliada", "0e8a16", "desc")
+    with pytest.raises(ErroComunicacaoGithub, match="403"):
+        fake.listar_prs_abertas_croqui()
+    with pytest.raises(ErroComunicacaoGithub, match="403"):
+        fake.obter_conteudo_arquivo_pr("sha", "arquivo")
