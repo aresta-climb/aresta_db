@@ -4705,10 +4705,12 @@ class WidgetEditorDados(QWidget):
     def _on_repeated_removido(self, msg: Any, campo_nome: str, index: int) -> None:
         if campo_nome in ("betas_nao_scorados", "betas_nao_revisados", "betas_rejeitados"):
             return
-        exp_idx = self.tree_model.find_expando_index(_get_id(msg), campo_nome)
+        exp_idx = self.tree_model.find_expando_index(
+            _get_id(msg), campo_nome, apenas_populados=True
+        )
         if exp_idx.isValid():
             exp_node = exp_idx.internalPointer()
-            if exp_node and exp_node._is_populated and 0 <= index < len(exp_node.children):
+            if exp_node and 0 <= index < len(exp_node.children):
                 no_removido = exp_node.children[index]
                 if not getattr(no_removido, "eh_no_adicao", False):
                     self._descartar_cache_recursivo(no_removido)
@@ -4729,10 +4731,12 @@ class WidgetEditorDados(QWidget):
         self, msg: Any, campo_nome: str, index_from: int, index_to: int
     ) -> None:
         if hasattr(self, "form_padrao") and self.form_padrao:
-            exp_idx = self.tree_model.find_expando_index(_get_id(msg), campo_nome)
+            exp_idx = self.tree_model.find_expando_index(
+                _get_id(msg), campo_nome, apenas_populados=True
+            )
             if exp_idx.isValid():
                 exp_node = exp_idx.internalPointer()
-                if exp_node and exp_node._is_populated:
+                if exp_node:
                     min_idx = min(index_from, index_to)
                     max_idx = max(index_from, index_to)
                     for i in range(min_idx, min(max_idx + 1, len(exp_node.children))):
