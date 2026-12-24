@@ -105,3 +105,37 @@ class TestWorkflowPrCodeValidator(unittest.TestCase):
         self.assertIsNotNone(passo_coletor_db)
         assert passo_coletor_db is not None
         self.assertIn("--commit-head-sha", passo_coletor_db.get("run", ""))
+
+    def test_pr_db_validator_usa_diff_local_e_repositorio_nao_usa_tj_actions(self) -> None:
+        """Garante diff local 3-dot com fetch-depth 0 no pr-db-validator e zero uso de tj-actions no repositório."""
+        dir_workflows = self.raiz_projeto / ".github" / "workflows"
+        for arq_wf in sorted(dir_workflows.glob("*.yml")):
+            self.assertNotIn(
+                "tj-actions",
+                arq_wf.read_text(encoding="utf-8"),
+                f"Dependência externa tj-actions encontrada em {arq_wf.name}.",
+            )
+
+        db_workflow_path = dir_workflows / "pr-db-validator.yml"
+        with open(db_workflow_path, encoding="utf-8") as f:
+            conteudo_db = carregar_yaml(f)
+
+        passos_db = conteudo_db["jobs"]["validate"]["steps"]
+        passo_checkout = next(
+            (s for s in passos_db if str(s.get("uses", "")).startswith("actions/checkout@")),
+            None,
+        )
+        self.assertIsNotNone(passo_checkout)
+        assert passo_checkout is not None
+        self.assertEqual(passo_checkout.get("with", {}).get("fetch-depth"), 0)
+
+        passo_diff = next((s for s in passos_db if s.get("id") == "changed-files"), None)
+        self.assertIsNotNone(passo_diff)
+        assert passo_diff is not None
+        self.assertNotIn("uses", passo_diff)
+        script_diff = passo_diff.get("run", "")
+        self.assertIn("serving/integrador_pr_lib.py arquivos-alterados", script_diff)
+        self.assertIn("--base-branch", script_diff)
+        self.assertIn("--head-ref", script_diff)
+        self.assertIn("--sem-blobs", script_diff)
+        self.assertIn("--github-output", script_diff)

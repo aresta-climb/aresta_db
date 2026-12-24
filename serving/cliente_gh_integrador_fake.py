@@ -90,10 +90,14 @@ class ClienteGhIntegradorFake:
         return self._permissoes.get(usuario.lower(), "none")
 
     def obter_estado_merge_pr(self, numero_pr: int) -> EstadoMergePullRequest:
-        """Consome o próximo estado de mergeabilidade da fila (padrão MERGEABLE/CLEAN)."""
+        """Consome o próximo estado de mergeabilidade da fila (padrão OPEN/MERGEABLE/CLEAN)."""
         fila = self._filas_estados_merge.get(numero_pr)
         if not fila:
-            return EstadoMergePullRequest(mergeable="MERGEABLE", merge_state_status="CLEAN")
+            return EstadoMergePullRequest(
+                mergeable="MERGEABLE",
+                merge_state_status="CLEAN",
+                estado="OPEN",
+            )
         if len(fila) > 1:
             return fila.pop(0)
         return fila[0]
