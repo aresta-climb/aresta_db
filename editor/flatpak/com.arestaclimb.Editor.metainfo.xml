@@ -38,6 +38,11 @@
   </categories>
   
   <releases>
+    <release version="0.7.1" date="2026-12-24">
+      <description>
+        <p>Nova estrutura de páginas do croqui (Regras, Explorar e Comunidade) e árvore de dados aprimorada, Mapa de Pontos com malha rodoviária de 300 km e coleta de betas em janelas independentes com busca, paginação e justificativa da LLM restaurada, múltiplas instâncias simultâneas por croqui com trava IPC compatível com macOS, carregamento em background, servidor MCP evoluído com modo headless e novo ícone de IA, além de correções no Editor de Mapas, estabilidade Qt e simetria de Undo/Redo.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-12-24">
       <description>
         <p>Nova estrutura de páginas do croqui (Regras, Explorar e Comunidade) e árvore de dados aprimorada, Mapa de Pontos com malha rodoviária de 300 km e coleta de betas em janelas independentes com busca, paginação e justificativa da LLM restaurada, múltiplas instâncias simultâneas por croqui, carregamento em background, servidor MCP evoluído com modo headless e novo ícone de IA, além de correções no Editor de Mapas, estabilidade Qt e simetria de Undo/Redo.</p>
