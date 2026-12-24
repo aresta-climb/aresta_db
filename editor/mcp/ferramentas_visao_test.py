@@ -425,6 +425,8 @@ def test_aresta_obter_arvore_omite_ext_metadados_e_campos_invisiveis_preservando
     croqui.curadoria_betas.caminho = "betas.yaml"
     croqui.precomputados.total_boulders = 10
     croqui.malha_estrada.caminho = "malha.yaml"
+    croqui.idioma_original = "pt"
+    croqui.mapa_navegacao.conteudo.estacionamentos.add(nome="Est 1")
 
     sg = croqui.setores_ou_grupos[0]
     sg.grupo.Extensions[
@@ -467,7 +469,48 @@ def test_aresta_obter_arvore_omite_ext_metadados_e_campos_invisiveis_preservando
     assert "curadoria_betas" not in d_croqui
     assert "precomputados" not in d_croqui
     assert "malha_estrada" not in d_croqui
+    assert "mapa_navegacao" not in d_croqui
+    assert "idioma_original" not in d_croqui
     assert "picos" not in d_croqui
+
+    # Consulta direta aos campos ocultos por flag deve falhar como inexistente
+    for args_oculto in (
+        {"campo": "mapa_navegacao"},
+        {"campo": "idioma_original"},
+        {"alvo": "mapa_navegacao.conteudo"},
+    ):
+        resp_oc = servidor.processar_mensagem_jsonrpc(
+            {
+                "jsonrpc": "2.0",
+                "id": 81,
+                "method": "tools/call",
+                "params": {"name": "aresta_obter_arvore", "arguments": args_oculto},
+            }
+        )
+        assert resp_oc is not None
+        assert resp_oc["result"]["isError"] is True
+
+    # Com flags habilitadas, mapa_navegacao e idioma_original aparecem normalmente
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    servidor_exp = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path / "vis_exp")
+    registrar_ferramentas_visao(
+        servidor=servidor_exp,
+        model=model,
+        flags_experimentais=FlagsExperimentais.todas_habilitadas(),
+    )
+    resp_exp = servidor_exp.processar_mensagem_jsonrpc(
+        {
+            "jsonrpc": "2.0",
+            "id": 82,
+            "method": "tools/call",
+            "params": {"name": "aresta_obter_arvore", "arguments": {}},
+        }
+    )
+    assert resp_exp is not None
+    d_croqui_exp = resp_exp["result"]["structuredContent"]["dados"]
+    assert d_croqui_exp["idioma_original"] == "pt"
+    assert "mapa_navegacao" in d_croqui_exp
 
     d_arq_grupo = d_croqui["setores_ou_grupos"][0]["grupo"]
     assert not any(k.startswith("[aresta.") for k in d_arq_grupo)

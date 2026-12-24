@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -263,9 +264,12 @@ QLabel#LabelUrlBeta {
     font-size: 11px;
 }
 QLabel#LabelReasoningBeta {
-    color: #444444;
+    background-color: #f1f5f9;
+    border-left: 3px solid #2b579a;
+    border-radius: 3px;
+    padding: 4px 8px;
+    color: #1e293b;
     font-size: 11px;
-    font-style: italic;
 }
 QLabel#LabelSnippetsBeta {
     color: #666666;
@@ -338,7 +342,8 @@ class CardBetaCuradoria(QFrame):
         self._provedor = provedor_imagem or ProvedorImagemAresta()
 
         self.setFrameShape(QFrame.Shape.StyledPanel)
-        self.setFixedHeight(112)
+        self.setMinimumHeight(112)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         layout_principal = QHBoxLayout(self)
         layout_principal.setContentsMargins(8, 6, 8, 6)
@@ -364,10 +369,10 @@ class CardBetaCuradoria(QFrame):
             self.label_thumbnail.setPixmap(
                 self._provedor.obter_pixmap(self.midia.url, self.midia.fonte)
             )
-        layout_principal.addWidget(self.label_thumbnail, alignment=Qt.AlignmentFlag.AlignVCenter)
+        layout_principal.addWidget(self.label_thumbnail, alignment=Qt.AlignmentFlag.AlignTop)
 
         layout_textos = QVBoxLayout()
-        layout_textos.setSpacing(2)
+        layout_textos.setSpacing(4)
 
         texto_via_setor = (
             f"🧗 Via: {nome_escalada}  •  📍 {nome_setor}"
@@ -376,6 +381,7 @@ class CardBetaCuradoria(QFrame):
         )
         self.label_via_setor = QLabel(texto_via_setor)
         self.label_via_setor.setObjectName("LabelViaSetor")
+        self.label_via_setor.setWordWrap(True)
         self.label_via_setor.setMinimumWidth(80)
         layout_textos.addWidget(self.label_via_setor)
 
@@ -383,6 +389,7 @@ class CardBetaCuradoria(QFrame):
         titulo_exibido = self.midia.titulo or self.midia.url
         self.label_titulo = QLabel(titulo_exibido)
         self.label_titulo.setFont(_obter_fonte_titulo_card())
+        self.label_titulo.setWordWrap(True)
         self.label_titulo.setMinimumWidth(80)
         layout_cabecalho.addWidget(self.label_titulo, stretch=1)
 
@@ -415,8 +422,9 @@ class CardBetaCuradoria(QFrame):
 
         self.label_reasoning: QLabel | None = None
         if justificativa_llm:
-            self.label_reasoning = QLabel(justificativa_llm)
+            self.label_reasoning = QLabel(f"💡 Justificativa LLM: {justificativa_llm}")
             self.label_reasoning.setObjectName("LabelReasoningBeta")
+            self.label_reasoning.setWordWrap(True)
             self.label_reasoning.setMinimumWidth(80)
             layout_textos.addWidget(self.label_reasoning)
 
@@ -425,6 +433,7 @@ class CardBetaCuradoria(QFrame):
             texto_snippets = " | ".join(snippets)
             self.label_snippets = QLabel(f"Trechos: {texto_snippets}")
             self.label_snippets.setObjectName("LabelSnippetsBeta")
+            self.label_snippets.setWordWrap(True)
             self.label_snippets.setMinimumWidth(80)
             layout_textos.addWidget(self.label_snippets)
 
@@ -582,6 +591,7 @@ class PainelCuradoria(QWidget):
         ao_solicitar_avaliacao_ia: Callable[[str], Any] | None = None,
         tamanho_fatia_cards: int | None = None,
         tamanho_pagina: int = TAMANHO_PAGINA_CURADORIA,
+        habilitar_acp: bool = False,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -591,6 +601,7 @@ class PainelCuradoria(QWidget):
         self.carregar_assincrono = carregar_assincrono
         self.ao_solicitar_conexao_mcp = ao_solicitar_conexao_mcp
         self.ao_solicitar_avaliacao_ia = ao_solicitar_avaliacao_ia
+        self._habilitar_acp: bool = bool(habilitar_acp)
         self.tamanho_fatia_cards: int = (
             (TAMANHO_FATIA_CARDS_PADRAO if carregar_assincrono else 0)
             if tamanho_fatia_cards is None
@@ -692,6 +703,7 @@ class PainelCuradoria(QWidget):
             "QPushButton:hover { background-color: #1e4079; }"
         )
         self.btn_avaliar_betas_ia.clicked.connect(self.avaliar_betas_com_ia)
+        self.btn_avaliar_betas_ia.setVisible(self._habilitar_acp)
         layout_botoes_mcp.addWidget(self.btn_avaliar_betas_ia)
 
         self.btn_conectar_mcp = QPushButton("🔌 Conectar Agente (MCP)...")

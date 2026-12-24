@@ -20,7 +20,7 @@ class Icones:
     COR_EXPANDO_TEXTO: str = "#57606a"
     COR_EXPANDO_ICONE: str = "#6e7781"
 
-    # Mapeamento de ações para identificadores do QtAwesome (FontAwesome 5 Solid/Brands)
+    # Mapeamento de ações para identificadores do QtAwesome (FontAwesome 5 / Material Design Icons)
     MAPA: dict[str, str] = {
         "logo": "fa5s.mountain",
         "novo": "fa5s.folder-open",
@@ -42,7 +42,7 @@ class Icones:
         "betas": "fa5s.video",
         "traducoes": "fa5s.language",
         "historico": "fa5s.history",
-        "ciencia": "fa5s.flask",
+        "ia": "mdi6.creation",
         "lixeira": "fa5s.trash-alt",
         "check": "fa5s.check",
         "lapis": "fa5s.pencil-alt",

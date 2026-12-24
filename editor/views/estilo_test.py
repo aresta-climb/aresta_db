@@ -18,6 +18,13 @@ def test_icones_obter_retorna_qicon_valido_e_nulo_para_inexistente(qtbot):
     assert isinstance(icon_painel, QIcon)
     assert not icon_painel.isNull()
 
+    icon_ia = Icones.obter("ia")
+    assert isinstance(icon_ia, QIcon)
+    assert not icon_ia.isNull()
+    assert Icones.MAPA["ia"] == "mdi6.creation"
+    assert "ciencia" not in Icones.MAPA
+    assert Icones.obter("ciencia").isNull()
+
     icon_invalido = Icones.obter("acao_inexistente_totalmente_aleatoria")
     assert icon_invalido.isNull()
 

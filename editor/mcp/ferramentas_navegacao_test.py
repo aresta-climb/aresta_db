@@ -68,7 +68,11 @@ def test_fluxo_completo_ferramentas_mcp_navegacao_undo_e_invisibilidade_arvore(
         funcao_elevacao=lambda lat, _lon: 1150.0 + (-20.0800 - lat) * 5000.0
     )
 
-    registrar_ferramentas_visao(servidor, model)
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    registrar_ferramentas_visao(
+        servidor, model, flags_experimentais=FlagsExperimentais(navegacao=True)
+    )
     registrar_ferramentas_navegacao(
         servidor,
         model,

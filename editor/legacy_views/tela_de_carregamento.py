@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from editor.core.croqui_experimental import GerenciadorCroquiExperimental
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.formatacao import para_snake_case
 from editor.core.instancia_unica import extrair_id_croqui_de_pasta, verificar_croqui_ja_aberto
 from editor.core.registro_log import obter_logger
@@ -333,6 +334,7 @@ class TelaDeCarregamento(QDialog):
         verificar_trava_croqui: bool = False,
         gerenciador_agente_ia: Any | None = None,
         carregar_catalogo_ia_automatico: bool = False,
+        flags_experimentais: FlagsExperimentais | None = None,
     ) -> None:
         super().__init__(parent)
         self.storage: Any | None = storage
@@ -342,7 +344,12 @@ class TelaDeCarregamento(QDialog):
         self.gerenciador_sessao: Any | None = gerenciador_sessao
         self.cliente_auth: Any | None = cliente_auth
         self._verificar_trava_croqui: bool = bool(verificar_trava_croqui)
-        self._gerenciador_agente_ia: Any | None = gerenciador_agente_ia
+        self.flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
+        self._gerenciador_agente_ia: Any | None = (
+            gerenciador_agente_ia if self.flags_experimentais.acp else None
+        )
         self._gerenciador_agente_ia_proprio: bool = False
         self._carregar_catalogo_ia_automatico: bool = bool(carregar_catalogo_ia_automatico)
         self._chave_sessao_ia: str = f"tela-carregamento-{uuid.uuid4().hex[:8]}"
@@ -436,6 +443,7 @@ class TelaDeCarregamento(QDialog):
         self.btn_novo: QPushButton = QPushButton("Novo croqui")
         self.btn_oficial: QPushButton = QPushButton("Editar croqui oficial")
         self.btn_criar_com_ia: QPushButton = QPushButton("✨ Criar croqui com IA / a partir de PDF")
+        self.btn_criar_com_ia.setVisible(self.flags_experimentais.acp)
         self.btn_mcp: QPushButton = QPushButton("Conectar Agente de IA (MCP)...")
 
         self.layout_acoes.addWidget(self.btn_novo)
@@ -792,7 +800,10 @@ class TelaDeCarregamento(QDialog):
                 from editor.core.carregador_croqui import carregar_pacote_croqui
 
                 self.caminho_croqui_selecionado = caminho
-                self.pacote_croqui_selecionado = carregar_pacote_croqui(caminho / "database")
+                self.pacote_croqui_selecionado = carregar_pacote_croqui(
+                    caminho / "database",
+                    flags_experimentais=self.flags_experimentais,
+                )
                 self.carregar_croquis()
                 log_dialog.adicionar_log("\n[SUCESSO] Croqui criado e compilado!")
                 log_dialog.accept()
@@ -822,7 +833,10 @@ class TelaDeCarregamento(QDialog):
                         id_oficial, self.usuario
                     )
                     self.caminho_croqui_selecionado = caminho
-                    self.pacote_croqui_selecionado = carregar_pacote_croqui(caminho / "database")
+                    self.pacote_croqui_selecionado = carregar_pacote_croqui(
+                        caminho / "database",
+                        flags_experimentais=self.flags_experimentais,
+                    )
                     log_dialog.adicionar_log(
                         "\n[SUCESSO] Croqui oficial importado e compilado com sucesso!"
                     )
@@ -869,6 +883,7 @@ class TelaDeCarregamento(QDialog):
                         ws_temp.obter_caminho_database(),
                         obter_commit_sha=ws_temp.obter_commit_base_sha,
                         parent=self,
+                        flags_experimentais=self.flags_experimentais,
                     )
                     self._worker_abertura = worker
 
@@ -901,6 +916,7 @@ class TelaDeCarregamento(QDialog):
                 self.pacote_croqui_selecionado = carregar_pacote_croqui(
                     ws_sync.obter_caminho_database(),
                     obter_commit_sha=ws_sync.obter_commit_base_sha,
+                    flags_experimentais=self.flags_experimentais,
                 )
                 self.accept()
             except Exception as e:
@@ -928,6 +944,9 @@ class TelaDeCarregamento(QDialog):
         Abre o painel de chat ACP integrado à Tela de Abertura (conectado ao ServidorMCP local)
         para criar croquis ou importar PDFs antes mesmo de abrir a JanelaPrincipal.
         """
+        if not self.flags_experimentais.acp:
+            return None
+
         from editor.ia.catalogo_acp import GestorCatalogoAcp
         from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
         from editor.ia.preferencias_ia import RepositorioPreferenciasIa
@@ -1014,7 +1033,10 @@ class TelaDeCarregamento(QDialog):
                 diretorio_sessao=self._diretorio_sessao_mcp,
             )
         self.servidor_mcp.definir_croqui_ativo("", croqui_aberto=False)
-        registrar_ferramentas_conhecimento(self.servidor_mcp)
+        registrar_ferramentas_conhecimento(
+            self.servidor_mcp,
+            flags_experimentais=self.flags_experimentais,
+        )
         registrar_ferramentas_gestao_croquis(
             servidor=self.servidor_mcp,
             storage=self.storage,

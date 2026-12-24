@@ -61,6 +61,7 @@ from PySide6.QtWidgets import (
 )
 
 from aresta_api.proto.generated import croqui_pb2
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.views.componentes.alca_arraste_item import AlcaArrasteItem
 from editor.views.componentes.widget_card_mapa import WidgetCardMapa
 from editor.views.dialogos.dialogo_inserir_botao_markdown import DialogoInserirBotaoMarkdown
@@ -1903,10 +1904,19 @@ class WidgetFormularioPadrao(QStackedWidget):
             texto = f"{total} item cadastrado" if total == 1 else f"{total} itens cadastrados"
             lbl_contador.setText(texto)
 
-    def __init__(self, model: Any, controller: Any, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        model: Any,
+        controller: Any,
+        parent: QWidget | None = None,
+        flags_experimentais: FlagsExperimentais | None = None,
+    ) -> None:
         super().__init__(parent)
         self.model = model
         self.controller = controller
+        self._flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self.widget_editor: Any | None = None
         self.cached_forms: dict[Any, Any] = {}
         self.current_node = None
@@ -2455,10 +2465,15 @@ class WidgetFormularioPadrao(QStackedWidget):
             parent_layout.addSpacing(10)
 
         # 2. Segrega os demais campos individuais em principais e avançados
+        campos_ocultos_flag = (
+            self._flags_experimentais.campos_ocultos_croqui()
+            if msg.DESCRIPTOR.name == "Croqui"
+            else frozenset()
+        )
         campos_principais = []
         campos_avancados = []
         for field in msg.DESCRIPTOR.fields:
-            if field.name in oneof_fields:
+            if field.name in oneof_fields or field.name in campos_ocultos_flag:
                 continue
 
             # Filtra campos marcados com formato_na_ui = INVISIVEL
@@ -3733,10 +3748,14 @@ class WidgetEditorDados(QWidget):
         caminhos_originais: Any | None = None,
         referencias_mensagens: Any | None = None,
         parent: QWidget | None = None,
+        flags_experimentais: FlagsExperimentais | None = None,
     ) -> None:
         super().__init__(parent)
         self.model = model
         self.controller = controller
+        self._flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self.croqui = model.obter_croqui_readonly()
         self.caminhos_originais = caminhos_originais if caminhos_originais is not None else {}
         self.referencias_mensagens = (
@@ -3756,7 +3775,11 @@ class WidgetEditorDados(QWidget):
 
         self.stacked_widget = QStackedWidget()
 
-        self.form_padrao = WidgetFormularioPadrao(self.model, self.controller)
+        self.form_padrao = WidgetFormularioPadrao(
+            self.model,
+            self.controller,
+            flags_experimentais=self._flags_experimentais,
+        )
         self.form_padrao.widget_editor = self
 
         self.stacked_widget.addWidget(self.form_padrao)

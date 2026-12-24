@@ -99,8 +99,29 @@ def test_aresta_obter_esquema_proto_omite_campos_invisiveis_preservando_uids(qap
     assert "curadoria_betas" not in nomes_croqui
     assert "precomputados" not in nomes_croqui
     assert "malha_estrada" not in nomes_croqui
+    assert "mapa_navegacao" not in nomes_croqui
+    assert "idioma_original" not in nomes_croqui
     assert "descricao" not in nomes_croqui
     assert "picos" not in nomes_croqui
+
+    # Com flags habilitadas, mapa_navegacao, idioma_original e tipos de navegação aparecem no esquema
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    geral_padrao = _chamar(servidor, "aresta_obter_esquema_proto", {})
+    assert "MapaNavegacao" not in geral_padrao["mensagens_disponiveis"]
+    with pytest.raises(RuntimeError, match="não encontrado em croqui.proto"):
+        _chamar(servidor, "aresta_obter_esquema_proto", {"tipo_mensagem": "MapaNavegacao"})
+
+    servidor_exp = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path / "exp")
+    registrar_ferramentas_conhecimento(
+        servidor_exp, flags_experimentais=FlagsExperimentais.todas_habilitadas()
+    )
+    geral_exp = _chamar(servidor_exp, "aresta_obter_esquema_proto", {})
+    assert "MapaNavegacao" in geral_exp["mensagens_disponiveis"]
+    croqui_exp = _chamar(servidor_exp, "aresta_obter_esquema_proto", {"tipo_mensagem": "Croqui"})
+    nomes_croqui_exp = {c["nome"] for c in croqui_exp["campos"]}
+    assert "mapa_navegacao" in nomes_croqui_exp
+    assert "idioma_original" in nomes_croqui_exp
 
     setor_info = _chamar(servidor, "aresta_obter_esquema_proto", {"tipo_mensagem": "Setor"})
     nomes_setor = {c["nome"] for c in setor_info["campos"]}
@@ -225,18 +246,23 @@ def test_aresta_avaliar_qualidade_diagnostico_hillclimb_paginacao_e_roteamento(
     servidor.definir_croqui_ativo("br_mg_lapinha", str(tmp_path), croqui_aberto=True)
     registrar_ferramentas_conhecimento(servidor, model=model)
 
-    # 1. Requer croqui aberto e usa descrição dinâmica sincronizada com a escala real
+    # 1. Requer croqui aberto e usa descrição dinâmica sincronizada com a escala ativa (flags padrão=False)
+    escala_padrao = obter_resumo_escala_qualidade(incluir_navegacao=False, incluir_traducoes=False)
     def_tool = servidor.ferramentas["aresta_avaliar_qualidade"]
     assert def_tool.requer_croqui is True
-    assert str(obter_resumo_escala_qualidade()["nota_maxima"]) in def_tool.descricao
+    assert str(escala_padrao["nota_maxima"]) in def_tool.descricao
 
     # 2. Diagnóstico completo em memória com campos de hillclimb, tools MCP e pendências paginadas por UID
     diag = _chamar(servidor, "aresta_avaliar_qualidade", {"limite_pendencias": 2})
-    assert diag["nota_maxima"] == obter_resumo_escala_qualidade()["nota_maxima"]
+    assert diag["nota_maxima"] == escala_padrao["nota_maxima"]
     assert diag["nota_qualidade"] >= 1000
     assert diag["pronto_para_publicar"] is False
     assert len(diag["etapas"]) == 3
     tarefas_por_id = {t["id_tarefa"]: t for e in diag["etapas"] for t in e["tarefas"]}
+    assert "etapa2_coordenadas_setores" not in tarefas_por_id
+    assert "etapa2_trilhas_aproximacao" not in tarefas_por_id
+    assert "etapa2_traducoes_croqui" not in tarefas_por_id
+    assert "etapa1_malha_estrada_croqui" in tarefas_por_id
     t_grau = tarefas_por_id["etapa1_grau_dificuldade"]
     assert t_grau["meta_proporcao"] == 0.90
     assert t_grau["minimo_para_concluir"] == 6

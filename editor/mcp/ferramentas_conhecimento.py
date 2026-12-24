@@ -9,6 +9,7 @@ from typing import Any
 from google.protobuf.descriptor import Descriptor, EnumDescriptor, FieldDescriptor
 
 from aresta_api.proto.generated import croqui_pb2
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.serializacao_util import carregar_yaml
 from editor.mcp.servidor import ServidorMCP
 
@@ -87,16 +88,65 @@ def resolver_caminho_proto_padrao(
     return raiz / "aresta_api" / "proto" / "croqui.proto"
 
 
-def _coletar_descritores_proto() -> tuple[dict[str, Descriptor], dict[str, EnumDescriptor]]:
+def _coletar_tipos_exclusivos_navegacao() -> tuple[frozenset[str], frozenset[str]]:
+    """Identifica `full_name` de mensagens e enums alcançáveis exclusivamente via `mapa_navegacao`."""
+
+    def _alcancaveis(
+        raiz: Descriptor, *, ignorar_mapa_navegacao: bool
+    ) -> tuple[set[str], set[str]]:
+        msgs: set[str] = set()
+        enums: set[str] = set()
+
+        def _visitar(msg_desc: Descriptor) -> None:
+            if msg_desc.full_name in msgs:
+                return
+            msgs.add(msg_desc.full_name)
+            for enum_sub in msg_desc.enum_types:
+                enums.add(enum_sub.full_name)
+            for field in msg_desc.fields:
+                if (
+                    ignorar_mapa_navegacao
+                    and msg_desc.name in ("Croqui", "Pico")
+                    and field.name == "mapa_navegacao"
+                ):
+                    continue
+                if field.enum_type is not None:
+                    enums.add(field.enum_type.full_name)
+                    if field.enum_type.containing_type is not None:
+                        msgs.add(field.enum_type.containing_type.full_name)
+                if field.message_type is not None:
+                    _visitar(field.message_type)
+
+        _visitar(raiz)
+        return msgs, enums
+
+    msgs_nav, enums_nav = _alcancaveis(
+        croqui_pb2.ArquivoMapaNavegacao.DESCRIPTOR, ignorar_mapa_navegacao=False
+    )
+    msgs_restantes, enums_restantes = _alcancaveis(
+        croqui_pb2.Croqui.DESCRIPTOR, ignorar_mapa_navegacao=True
+    )
+    return frozenset(msgs_nav - msgs_restantes), frozenset(enums_nav - enums_restantes)
+
+
+_MSGS_EXCLUSIVAS_NAVEGACAO, _ENUMS_EXCLUSIVOS_NAVEGACAO = _coletar_tipos_exclusivos_navegacao()
+
+
+def _coletar_descritores_proto(
+    *, incluir_navegacao: bool = True
+) -> tuple[dict[str, Descriptor], dict[str, EnumDescriptor]]:
     """Coleta recursivamente todas as mensagens e enums definidos em `croqui_pb2`."""
     mensagens: dict[str, Descriptor] = {}
     enums: dict[str, EnumDescriptor] = {}
 
     def _visitar_mensagem(msg_desc: Descriptor) -> None:
+        if not incluir_navegacao and msg_desc.full_name in _MSGS_EXCLUSIVAS_NAVEGACAO:
+            return
         mensagens.setdefault(msg_desc.name.lower(), msg_desc)
         mensagens.setdefault(msg_desc.full_name.removeprefix("aresta.").lower(), msg_desc)
         for enum_sub in msg_desc.enum_types:
-            enums[enum_sub.name.lower()] = enum_sub
+            if incluir_navegacao or enum_sub.full_name not in _ENUMS_EXCLUSIVOS_NAVEGACAO:
+                enums[enum_sub.name.lower()] = enum_sub
         for msg_sub in msg_desc.nested_types:
             _visitar_mensagem(msg_sub)
 
@@ -145,14 +195,29 @@ def _construir_campos_ocultos_mcp() -> dict[str, frozenset[str]]:
 _CAMPOS_OCULTOS_MCP: dict[str, frozenset[str]] = _construir_campos_ocultos_mcp()
 
 
-def obter_campos_ocultos_mcp(msg_desc: Descriptor) -> frozenset[str]:
-    """Retorna em $O(1)$ o conjunto de campos ocultos no MCP para `msg_desc`."""
-    return _CAMPOS_OCULTOS_MCP.get(msg_desc.full_name, frozenset())
+def obter_campos_ocultos_mcp(
+    msg_desc: Descriptor,
+    *,
+    flags_experimentais: FlagsExperimentais | None = None,
+) -> frozenset[str]:
+    """Retorna o conjunto de campos ocultos no MCP para `msg_desc`, respeitando `flags_experimentais`."""
+    ocultos = _CAMPOS_OCULTOS_MCP.get(msg_desc.full_name, frozenset())
+    if msg_desc.name == "Croqui":
+        flags = flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        ocultos_flags = flags.campos_ocultos_croqui()
+        if ocultos_flags:
+            return ocultos | ocultos_flags
+    return ocultos
 
 
-def filtrar_dict_mcp(msg_desc: Descriptor, dados: dict[str, Any]) -> dict[str, Any]:
+def filtrar_dict_mcp(
+    msg_desc: Descriptor,
+    dados: dict[str, Any],
+    *,
+    flags_experimentais: FlagsExperimentais | None = None,
+) -> dict[str, Any]:
     """Remove recursivamente extensões `[aresta.*]` e campos internos/invisíveis de um dict serializado."""
-    ocultos = obter_campos_ocultos_mcp(msg_desc)
+    ocultos = obter_campos_ocultos_mcp(msg_desc, flags_experimentais=flags_experimentais)
     resultado: dict[str, Any] = {}
     for chave, valor in dados.items():
         if chave.startswith("[") or chave in ocultos:
@@ -160,9 +225,16 @@ def filtrar_dict_mcp(msg_desc: Descriptor, dados: dict[str, Any]) -> dict[str, A
         f_desc = msg_desc.fields_by_name.get(chave)
         if f_desc is not None and f_desc.message_type is not None:
             if isinstance(valor, dict):
-                resultado[chave] = filtrar_dict_mcp(f_desc.message_type, valor)
+                resultado[chave] = filtrar_dict_mcp(
+                    f_desc.message_type, valor, flags_experimentais=flags_experimentais
+                )
             else:
-                resultado[chave] = [filtrar_dict_mcp(f_desc.message_type, item) for item in valor]
+                resultado[chave] = [
+                    filtrar_dict_mcp(
+                        f_desc.message_type, item, flags_experimentais=flags_experimentais
+                    )
+                    for item in valor
+                ]
         else:
             resultado[chave] = valor
     return resultado
@@ -249,6 +321,7 @@ def registrar_ferramentas_conhecimento(
     diretorio_skills: Path | None = None,
     caminho_proto: Path | None = None,
     model: Any = None,
+    flags_experimentais: FlagsExperimentais | None = None,
 ) -> None:
     """
     Registra no `ServidorMCP` as ferramentas e recursos de descoberta de esquema Protobuf
@@ -261,10 +334,13 @@ def registrar_ferramentas_conhecimento(
         obter_resumo_escala_qualidade,
     )
 
+    flags = flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
     dir_skills = diretorio_skills or resolver_diretorio_skills_padrao()
     arq_proto = caminho_proto or resolver_caminho_proto_padrao()
 
-    mensagens_por_nome, enums_por_nome = _coletar_descritores_proto()
+    mensagens_por_nome, enums_por_nome = _coletar_descritores_proto(
+        incluir_navegacao=flags.navegacao
+    )
 
     def _obter_esquema_proto(args: dict[str, Any]) -> dict[str, Any]:
         texto_proto = arq_proto.read_text(encoding="utf-8")
@@ -282,7 +358,7 @@ def registrar_ferramentas_conhecimento(
         chave = filtro.lower()
         if chave in mensagens_por_nome:
             msg_desc = mensagens_por_nome[chave]
-            ocultos = obter_campos_ocultos_mcp(msg_desc)
+            ocultos = obter_campos_ocultos_mcp(msg_desc, flags_experimentais=flags)
             campos = [
                 _descrever_campo(msg_desc, f, comentarios)
                 for f in msg_desc.fields
@@ -412,7 +488,12 @@ def registrar_ferramentas_conhecimento(
         caminho_db_ativo = (
             Path(servidor.caminho_database_ativo) if servidor.caminho_database_ativo else None
         )
-        resultado = avaliar_nota_qualidade_croqui(model, croqui_path=caminho_db_ativo)
+        resultado = avaliar_nota_qualidade_croqui(
+            model,
+            croqui_path=caminho_db_ativo,
+            incluir_navegacao=flags.navegacao,
+            incluir_traducoes=flags.traducoes,
+        )
 
         id_tarefa_filtro = str(args.get("id_tarefa") or "").strip()
         offset_pendencias = max(0, int(args.get("offset_pendencias") or 0))
@@ -518,7 +599,10 @@ def registrar_ferramentas_conhecimento(
         requer_croqui=False,
     )
 
-    resumo_escala = obter_resumo_escala_qualidade()
+    resumo_escala = obter_resumo_escala_qualidade(
+        incluir_navegacao=flags.navegacao,
+        incluir_traducoes=flags.traducoes,
+    )
     servidor.registrar_ferramenta(
         nome="aresta_avaliar_qualidade",
         descricao=(

@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 
 from editor.controllers.compilacao_controller import CompilacaoController
 from editor.controllers.croqui_controller import CroquiController
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.instancia_unica import (
     ativar_janela_existente,
     encerrar_servidor_local,
@@ -119,11 +120,19 @@ class PaginaBase(QWidget):
 
 
 class PaginaPainel(PaginaBase):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        *,
+        flags_experimentais: FlagsExperimentais | None = None,
+    ) -> None:
         super().__init__("Painel", parent, criar_placeholder=False)
         from editor.views.widget_painel_qualidade import WidgetPainelQualidade
 
-        self.painel: WidgetPainelQualidade = WidgetPainelQualidade(parent=self)
+        self.painel: WidgetPainelQualidade = WidgetPainelQualidade(
+            parent=self,
+            flags_experimentais=flags_experimentais,
+        )
         layout = self.layout()
         if layout:
             layout.addWidget(self.painel)
@@ -138,8 +147,16 @@ class PaginaPainel(PaginaBase):
 
 
 class PaginaDados(PaginaBase):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        *,
+        flags_experimentais: FlagsExperimentais | None = None,
+    ) -> None:
         super().__init__("Dados", parent, criar_placeholder=False)
+        self._flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self._editor_dados: Any | None = None
         self._dados_pendentes: tuple[CroquiModel, CroquiController] | None = None
         self._foco_pendente_conectado: bool = False
@@ -157,7 +174,12 @@ class PaginaDados(PaginaBase):
                 with contextlib.suppress(RuntimeError, TypeError):
                     model.foco_requisitado.disconnect(self._ao_foco_pendente_requisitado)
                 self._foco_pendente_conectado = False
-            self._editor_dados = WidgetEditorDados(model, controller, parent=self)
+            self._editor_dados = WidgetEditorDados(
+                model,
+                controller,
+                parent=self,
+                flags_experimentais=self._flags_experimentais,
+            )
             layout = self.layout()
             if layout:
                 layout.addWidget(self._editor_dados)
@@ -187,7 +209,12 @@ class PaginaDados(PaginaBase):
             layout.removeWidget(self._editor_dados)
             self._editor_dados.deleteLater()
 
-        self._editor_dados = WidgetEditorDados(model, controller, parent=self)
+        self._editor_dados = WidgetEditorDados(
+            model,
+            controller,
+            parent=self,
+            flags_experimentais=self._flags_experimentais,
+        )
         if layout:
             layout.addWidget(self._editor_dados)
 
@@ -376,8 +403,9 @@ class PaginaNavegacao(PaginaBase):
 
 
 class PaginaBetas(PaginaBase):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, *, habilitar_acp: bool = False) -> None:
         super().__init__("Betas", parent, criar_placeholder=False)
+        self._habilitar_acp: bool = bool(habilitar_acp)
         self.painel: Any | None = None
         self._dados_pendentes: tuple[Any, Any] | None = None
 
@@ -392,7 +420,10 @@ class PaginaBetas(PaginaBase):
             callback_ia = getattr(janela, "abrir_e_enviar_prompt_agente_ia", None)
             self.painel = PainelCuradoria(
                 ao_solicitar_conexao_mcp=callback_mcp if callable(callback_mcp) else None,
-                ao_solicitar_avaliacao_ia=callback_ia if callable(callback_ia) else None,
+                ao_solicitar_avaliacao_ia=(
+                    callback_ia if self._habilitar_acp and callable(callback_ia) else None
+                ),
+                habilitar_acp=self._habilitar_acp,
                 parent=self,
             )
             if layout:
@@ -480,9 +511,13 @@ class JanelaPrincipal(QMainWindow):
         adiar_recuperacao_sessao: bool = False,
         gerenciador_agente_ia: Any | None = None,
         carregar_catalogo_ia_automatico: bool | None = None,
+        flags_experimentais: FlagsExperimentais | None = None,
     ) -> None:
         super().__init__(parent)
         self.setFont(QFont("Segoe UI", 9))
+        self.flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self._pacote_croqui_inicial: Any | None = pacote_croqui
         self._adiar_recuperacao_sessao: bool = bool(adiar_recuperacao_sessao)
         self._recuperacao_sessao_pendente: tuple[Any, int] | None = None
@@ -642,7 +677,8 @@ class JanelaPrincipal(QMainWindow):
             iniciar_rede=self._iniciar_rede_mcp,
             aguardar_pronto=False,
         )
-        self._inicializar_painel_agente_ia()
+        if self.flags_experimentais.acp:
+            self._inicializar_painel_agente_ia()
 
     def _setup_ui(self) -> None:
         # 1. Configura as Toolbars (Superior e Lateral)
@@ -783,10 +819,18 @@ class JanelaPrincipal(QMainWindow):
         self.acao_celular.setToolTip("Conectar com celular...")
         self.acao_celular.triggered.connect(self._exibir_conexao_celular)
 
-        self.acao_agente_ia = QAction(Icones.obter("ciencia"), "Agente IA", self)
-        self.acao_agente_ia.setToolTip("Mostrar ou ocultar o painel do Agente de IA")
-        self.acao_agente_ia.setCheckable(True)
-        self.acao_agente_ia.toggled.connect(self._ao_alternar_painel_agente_ia)
+        if self.flags_experimentais.acp:
+            self.acao_agente_ia = QAction(Icones.obter("ia"), "Agente IA", self)
+            self.acao_agente_ia.setToolTip("Mostrar ou ocultar o painel do Agente de IA")
+            self.acao_agente_ia.setCheckable(True)
+            self.acao_agente_ia.toggled.connect(self._ao_alternar_painel_agente_ia)
+        else:
+            self.acao_agente_ia = QAction(
+                Icones.obter("ia"), "Conectar Agente de IA (MCP)...", self
+            )
+            self.acao_agente_ia.setToolTip("Conectar Agente de IA (MCP)...")
+            self.acao_agente_ia.setCheckable(False)
+            self.acao_agente_ia.triggered.connect(self._exibir_conexao_mcp)
 
         self.acao_publicar = QAction(Icones.obter("publicar"), "Propor Mudança", self)
         self.acao_publicar.setToolTip("Enviar proposta de mudança no croqui")
@@ -865,6 +909,7 @@ class JanelaPrincipal(QMainWindow):
         self.acao_nav_navegacao = QAction(Icones.obter("navegacao"), "Navegação", self)
         self.acao_nav_navegacao.setToolTip("Navegação")
         self.acao_nav_navegacao.setCheckable(True)
+        self.acao_nav_navegacao.setVisible(self.flags_experimentais.navegacao)
         self.acao_nav_navegacao.triggered.connect(lambda: self._trocar_pagina(4))
 
         self.acao_nav_betas = QAction(Icones.obter("betas"), "Betas", self)
@@ -881,6 +926,7 @@ class JanelaPrincipal(QMainWindow):
         self.acao_nav_traducoes = QAction(Icones.obter("traducoes"), "Traduções", self)
         self.acao_nav_traducoes.setToolTip("Traduções")
         self.acao_nav_traducoes.setCheckable(True)
+        self.acao_nav_traducoes.setVisible(self.flags_experimentais.traducoes)
         self.acao_nav_traducoes.triggered.connect(lambda: self._trocar_pagina(7))
 
         self.grupo_nav: list[QAction] = [
@@ -907,12 +953,18 @@ class JanelaPrincipal(QMainWindow):
         self.toolbar_lateral.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
 
     def _setup_paginas(self) -> None:
-        self.pagina_painel: PaginaPainel = PaginaPainel(self)
-        self.pagina_dados: PaginaDados = PaginaDados(self)
+        self.pagina_painel: PaginaPainel = PaginaPainel(
+            self, flags_experimentais=self.flags_experimentais
+        )
+        self.pagina_dados: PaginaDados = PaginaDados(
+            self, flags_experimentais=self.flags_experimentais
+        )
         self.pagina_imagens: PaginaImagens = PaginaImagens(self)
         self.pagina_mapas: PaginaMapas = PaginaMapas(self)
         self.pagina_navegacao: PaginaNavegacao = PaginaNavegacao(self)
-        self.pagina_betas: PaginaBetas = PaginaBetas(self)
+        self.pagina_betas: PaginaBetas = PaginaBetas(
+            self, habilitar_acp=self.flags_experimentais.acp
+        )
         self.pagina_historico: PaginaHistorico = PaginaHistorico(self)
         self.pagina_traducoes: PaginaTraducoes = PaginaTraducoes(self)
 
@@ -1232,6 +1284,8 @@ class JanelaPrincipal(QMainWindow):
                         else:
                             editor.selecionar_mapa_por_indices(sg_idx, m_idx, s_idx)
         elif ctx.pagina == "navegacao":
+            if not self.flags_experimentais.navegacao:
+                return
             idx_nav = self.stack.indexOf(self.pagina_navegacao)
             if self.stack.currentIndex() != idx_nav:
                 self._trocar_pagina(idx_nav)
@@ -1256,6 +1310,8 @@ class JanelaPrincipal(QMainWindow):
             if self.stack.currentIndex() != idx_hist:
                 self._trocar_pagina(idx_hist)
         elif ctx.pagina == "traducoes":
+            if not self.flags_experimentais.traducoes:
+                return
             idx_trad = self.stack.indexOf(self.pagina_traducoes)
             if self.stack.currentIndex() != idx_trad:
                 self._trocar_pagina(idx_trad)
@@ -1306,7 +1362,11 @@ class JanelaPrincipal(QMainWindow):
                 if hasattr(self.workspace, "obter_commit_base_sha")
                 else None
             )
-            pacote = carregar_pacote_croqui(caminho_db, obter_commit_sha=obter_sha)
+            pacote = carregar_pacote_croqui(
+                caminho_db,
+                obter_commit_sha=obter_sha,
+                flags_experimentais=self.flags_experimentais,
+            )
 
         if pacote is not None:
             houve_migracao = pacote.houve_migracao
@@ -2126,6 +2186,7 @@ class JanelaPrincipal(QMainWindow):
             provedor_selecao_atual=self._obter_selecao_mcp,
             callback_abrir_croqui=self._callback_abrir_croqui_mcp,
             provedor_publish_controller=self._obter_publish_controller_mcp,
+            flags_experimentais=self.flags_experimentais,
         )
 
     def _obter_widget_alvo_mcp(self, alvo: str) -> QWidget | None:
@@ -2136,6 +2197,8 @@ class JanelaPrincipal(QMainWindow):
             widget_mapa: QWidget | None = self.pagina_mapas.garantir_editor_criado()
             return widget_mapa
         if alvo == "navegacao":
+            if not self.flags_experimentais.navegacao:
+                return None
             widget_nav: QWidget | None = self.pagina_navegacao.garantir_editor_criado()
             return widget_nav
         if alvo == "imagens":
@@ -2143,6 +2206,8 @@ class JanelaPrincipal(QMainWindow):
         if alvo == "dados":
             return self.pagina_dados.editor_dados or self.pagina_dados
         if alvo == "traducoes":
+            if not self.flags_experimentais.traducoes:
+                return None
             widget_trad: QWidget | None = self.pagina_traducoes.garantir_editor_criado()
             return widget_trad
         return self
