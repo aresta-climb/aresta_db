@@ -2542,15 +2542,7 @@ escaladas:
     extensao: 6
     quantidade_protecoes_intermediarias: 5
     quantidade_protecoes_parada: 2
-localizacao_estacionamento:
-  latitude: -222287030
-  longitude: -424238760
-localizacao_escalada:
-  latitude: -222285860
-  longitude: -424249510
 amigavel_a_criancas: true
-trilhas:
-- {}
 caminho_imagem_capa: imagens/thumbnail.webp
 ---
 
