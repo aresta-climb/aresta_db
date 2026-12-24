@@ -291,6 +291,32 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
             is_expando=False,
         )
 
+    def revincular_secoes_paginas(self) -> list[tuple[Any, Any, Any]]:
+        """
+        Revincula os nós `SecaoPaginas` (`regras`, `explorar`, `comunidade`) à instância viva
+        em `root_message.paginas` caso `paginas` ou uma seção vazia tenha sido podada via `ClearField`.
+        Retorna lista de `(id_antigo, id_novo, nova_secao)` para recadastro de caches da UI.
+        """
+        from editor.views.widget_editor_dados import _get_id
+
+        if (
+            self.root_message is None
+            or not hasattr(self.root_message, "paginas")
+            or not self.croqui_node._is_populated
+        ):
+            return []
+        paginas = self.root_message.paginas
+        atualizacoes: list[tuple[Any, Any, Any]] = []
+        for child in self.croqui_node.children:
+            if child.name in ("regras", "explorar", "comunidade") and hasattr(paginas, child.name):
+                nova_secao = getattr(paginas, child.name)
+                id_antigo = _get_id(child.message)
+                id_novo = _get_id(nova_secao)
+                if id_antigo != id_novo:
+                    child.message = nova_secao
+                    atualizacoes.append((id_antigo, id_novo, nova_secao))
+        return atualizacoes
+
     def _obter_icone_arvore(self, chave: str, cor: str) -> QIcon:
         par = (chave, cor)
         if par not in self._icones_cache:
