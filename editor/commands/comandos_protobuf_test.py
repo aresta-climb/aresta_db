@@ -2639,3 +2639,121 @@ def test_cmd_alterar_campo_oneof_poda_submensagem_singular_vazia_no_undo_e_redo(
     cmd.executar_redo()
     assert croqui.paginas.explorar.HasField("conteudo")
     assert croqui.paginas.explorar.conteudo.conteudo == "# Explorar"
+
+
+def test_cmd_alterar_campo_extensao_poda_submensagens_vazias_no_undo_e_restaura_no_redo() -> None:
+    """Garante simetria binária ao editar e desfazer ext_metadados_arquivo em submensagem inicialmente ausente."""
+    croqui = croqui_pb2.Croqui(id="crq_ext_sim", uid="uid_crq_ext001", nome="Croqui Extensão")
+    model = CroquiModel(croqui)
+    assert not croqui.HasField("paginas")
+    bytes_iniciais = croqui.SerializeToString(deterministic=True)
+
+    ext_desc = croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
+    cmd = CmdAlterarCampo(
+        model=model,
+        alvo=croqui.paginas.regras.conteudo,
+        campo_nome="ext_metadados_arquivo",
+        valor_novo="regras.md",
+        field_ext=ext_desc,
+    )
+    cmd.executar_redo()
+    assert croqui.HasField("paginas")
+    assert croqui.paginas.HasField("regras")
+    assert croqui.paginas.regras.HasField("conteudo")
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_novo == "regras.md"
+
+    # Undo deve limpar a extensão vazia e podar conteudo -> regras -> paginas
+    cmd.undo()
+    assert not croqui.HasField("paginas")
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+
+    # Redo após poda multi-nível deve re-resolver o alvo vivo e restaurar caminho_novo
+    cmd.executar_redo()
+    assert croqui.HasField("paginas")
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_novo == "regras.md"
+
+
+def test_cmd_alterar_campo_extensao_preserva_submensagem_quando_caminho_original_existe() -> None:
+    """Ao desfazer caminho_novo com caminho_original preenchido, preserva a extensão e a simetria binária."""
+    croqui = croqui_pb2.Croqui(id="crq_ext_irm", uid="uid_crq_ext002", nome="Croqui Ext Irmã")
+    ext_desc = croqui_pb2.ArquivoMarkdown.ext_metadados_arquivo
+    croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_original = "regras_orig.md"
+    model = CroquiModel(croqui)
+    bytes_iniciais = croqui.SerializeToString(deterministic=True)
+
+    cmd = CmdAlterarCampo(
+        model=model,
+        alvo=croqui.paginas.regras.conteudo,
+        campo_nome="ext_metadados_arquivo",
+        valor_novo="regras_novo.md",
+        field_ext=ext_desc,
+    )
+    cmd.executar_redo()
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_novo == "regras_novo.md"
+
+    cmd.undo()
+    assert croqui.paginas.regras.HasField("conteudo")
+    assert croqui.paginas.regras.conteudo.HasExtension(ext_desc)
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_original == "regras_orig.md"
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+
+
+def test_cmd_adicionar_repeated_poda_submensagens_singulares_vazias_no_undo_e_restaura_no_redo() -> (
+    None
+):
+    """Garante simetria binária ao adicionar e desfazer a primeira subpágina em SecaoPaginas inicialmente ausente."""
+    croqui = croqui_pb2.Croqui(id="crq_rep_add", uid="uid_crq_rep001", nome="Croqui Rep Add")
+    model = CroquiModel(croqui)
+    assert not croqui.HasField("paginas")
+    bytes_iniciais = croqui.SerializeToString(deterministic=True)
+
+    cmd = CmdAdicionarRepeated(
+        model=model,
+        alvo=croqui.paginas.regras,
+        campo_nome="subpaginas",
+        index=0,
+        valor=croqui_pb2.PaginaTexto(titulo="Regra 1"),
+    )
+    cmd.executar_redo()
+    assert croqui.HasField("paginas")
+    assert len(croqui.paginas.regras.subpaginas) == 1
+    uid_gerado = croqui.paginas.regras.subpaginas[0].uid
+    bytes_com_item = croqui.SerializeToString(deterministic=True)
+
+    # Undo deve remover o item e podar regras -> paginas vazios
+    cmd.undo()
+    assert not croqui.HasField("paginas")
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+
+    # Redo após poda deve restaurar exatamente o mesmo estado e UID
+    cmd.executar_redo()
+    assert croqui.HasField("paginas")
+    assert len(croqui.paginas.regras.subpaginas) == 1
+    assert croqui.paginas.regras.subpaginas[0].uid == uid_gerado
+    assert croqui.SerializeToString(deterministic=True) == bytes_com_item
+
+
+def test_cmd_remover_repeated_poda_submensagens_singulares_vazias_no_redo_e_restaura_no_undo() -> (
+    None
+):
+    """Remover a última subpágina de uma SecaoPaginas vazia poda os ancestrais e Undo restaura exatamente."""
+    croqui = croqui_pb2.Croqui(id="crq_rep_rem", uid="uid_crq_rep002", nome="Croqui Rep Rem")
+    sub = croqui.paginas.regras.subpaginas.add(uid="uid_sub_rem001", titulo="Única Regra")
+    sub.conteudo.conteudo = "# Regra"
+    model = CroquiModel(croqui)
+    bytes_com_item = croqui.SerializeToString(deterministic=True)
+
+    cmd = CmdRemoverRepeated(
+        model=model,
+        alvo=croqui.paginas.regras,
+        campo_nome="subpaginas",
+        index=0,
+    )
+    cmd.executar_redo()
+    assert not croqui.HasField("paginas")
+
+    cmd.undo()
+    assert croqui.HasField("paginas")
+    assert len(croqui.paginas.regras.subpaginas) == 1
+    assert croqui.paginas.regras.subpaginas[0].uid == "uid_sub_rem001"
+    assert croqui.SerializeToString(deterministic=True) == bytes_com_item

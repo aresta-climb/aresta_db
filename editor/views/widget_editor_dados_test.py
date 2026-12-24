@@ -6809,3 +6809,180 @@ def test_secao_paginas_vazia_revincula_arvore_e_markdown_apos_poda_multi_nivel_n
     qapp.processEvents()
     # Mesmo forçando consolidação no widget da subpágina removida, não levanta ValueError
     w_md_sub._consolidar_edicao()
+
+
+def test_widget_campo_nome_arquivo_revincula_apos_poda_multi_nivel_em_undo_e_redo(qapp) -> None:
+    """
+    Garante que WidgetCampoNomeArquivo em SecaoPaginas inicialmente ausente mantém sincronização
+    visual e simetria binária no ciclo editar -> Undo (poda multi-nível) -> Redo -> Undo -> editar.
+    """
+    from PySide6.QtGui import QUndoStack
+
+    from aresta_api.proto.generated.croqui_pb2 import ArquivoMarkdown, Croqui
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.widget_campo_nome_arquivo import WidgetCampoNomeArquivo
+    from editor.views.widget_editor_dados import WidgetEditorDados
+
+    croqui = Croqui(id="br_mg_nome_poda", uid="uid_nome_pd001", nome="Croqui Nome Poda")
+    bytes_iniciais = croqui.SerializeToString(deterministic=True)
+    ext_desc = ArquivoMarkdown.ext_metadados_arquivo
+
+    pilha = QUndoStack()
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, pilha)
+    widget = WidgetEditorDados(model, controller)
+    qapp.processEvents()
+
+    modelo = widget.tree_model
+    croqui_idx = modelo.index(0, 0)
+    regras_idx = next(
+        modelo.index(r, 0, croqui_idx)
+        for r in range(modelo.rowCount(croqui_idx))
+        if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Regras")
+    )
+    widget.tree_view.setCurrentIndex(regras_idx)
+    qapp.processEvents()
+
+    form_atual = widget.form_padrao.currentWidget()
+    assert form_atual is not None
+    widgets_nome = form_atual.findChildren(WidgetCampoNomeArquivo)
+    assert len(widgets_nome) == 1
+    w_nome = widgets_nome[0]
+
+    # 1. Define nome do arquivo em Regras (ausente)
+    w_nome.nome_alterado.emit("regras_custom.md")
+    qapp.processEvents()
+    assert croqui.HasField("paginas")
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_novo == "regras_custom.md"
+    assert w_nome.edit_nome.text() == "regras_custom.md"
+
+    # 2. Undo poda conteudo -> regras -> paginas e limpa o campo visual
+    pilha.undo()
+    qapp.processEvents()
+    assert not croqui.HasField("paginas")
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+    assert w_nome.edit_nome.text() == ""
+
+    # 3. Redo restaura a extensão na nova instância viva e deve atualizar o WidgetCampoNomeArquivo
+    pilha.redo()
+    qapp.processEvents()
+    assert croqui.HasField("paginas")
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_novo == "regras_custom.md"
+    assert w_nome.edit_nome.text() == "regras_custom.md"
+
+    # 4. Novo Undo + nova edição não deve lançar erro de mensagem órfã e mantém sincronização visual
+    pilha.undo()
+    qapp.processEvents()
+    assert not croqui.HasField("paginas")
+    assert w_nome.edit_nome.text() == ""
+
+    w_nome.nome_alterado.emit("regras_v2.md")
+    qapp.processEvents()
+    assert croqui.paginas.regras.conteudo.Extensions[ext_desc].caminho_novo == "regras_v2.md"
+    assert w_nome.edit_nome.text() == "regras_v2.md"
+
+
+def test_widget_editor_markdown_limpar_texto_vazio_poda_oneof_e_evita_comando_espurio(qapp) -> None:
+    """
+    Garante que WidgetEditorMarkdown normaliza texto vazio '' para None:
+    - digitar e apagar antes de consolidar em seção ausente não empilha comando espúrio;
+    - apagar todo o texto de uma seção preenchida limpa o oneof e poda a submensagem vazia.
+    """
+    from PySide6.QtGui import QUndoStack
+
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
+
+    croqui = Croqui(id="br_mg_md_vazio", uid="uid_md_vazio01", nome="Croqui MD Vazio")
+    bytes_iniciais = croqui.SerializeToString(deterministic=True)
+
+    pilha = QUndoStack()
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, pilha)
+    widget = WidgetEditorDados(model, controller)
+    qapp.processEvents()
+
+    modelo = widget.tree_model
+    croqui_idx = modelo.index(0, 0)
+    regras_idx = next(
+        modelo.index(r, 0, croqui_idx)
+        for r in range(modelo.rowCount(croqui_idx))
+        if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Regras")
+    )
+    widget.tree_view.setCurrentIndex(regras_idx)
+    qapp.processEvents()
+
+    form_atual = widget.form_padrao.currentWidget()
+    assert form_atual is not None
+    w_md = form_atual.findChildren(WidgetEditorMarkdown)[0]
+
+    # 1. Digitar e apagar antes de consolidar não empilha comando espúrio
+    w_md.editor.setPlainText("rascunho")
+    w_md.editor.setPlainText("")
+    w_md.forcar_consolidacao()
+    qapp.processEvents()
+    assert pilha.count() == 0
+    assert not croqui.HasField("paginas")
+
+    # 2. Preencher texto e depois apagar integralmente limpa o oneof e poda ancestrais vazios
+    w_md.editor.setPlainText("# Regras do Local")
+    w_md.forcar_consolidacao()
+    qapp.processEvents()
+    assert croqui.paginas.regras.conteudo.conteudo == "# Regras do Local"
+
+    # Quebra coalescência com outro comando ou força novo comando de limpeza via limpeza do texto
+    w_md.editor.setPlainText("")
+    w_md.forcar_consolidacao()
+    qapp.processEvents()
+    assert not croqui.HasField("paginas")
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+
+    # 3. Undo e Redo mantêm simetria determinística e conteúdo visual coerente
+    pilha.undo()
+    qapp.processEvents()
+    assert not croqui.HasField("paginas")
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+    assert w_md.editor.toPlainText() == ""
+
+    # 4. Limpar texto pré-existente como comando independente poda e reverte exatamente no Undo/Redo
+    croqui2 = Croqui(id="br_mg_md_limpa2", uid="uid_md_vazio02", nome="Croqui MD Limpa 2")
+    croqui2.paginas.regras.conteudo.conteudo = "# Regra Prévia"
+    bytes_com_regra = croqui2.SerializeToString(deterministic=True)
+    pilha2 = QUndoStack()
+    model2 = CroquiModel(croqui2)
+    controller2 = CroquiController(model2, pilha2)
+    widget2 = WidgetEditorDados(model2, controller2)
+    qapp.processEvents()
+
+    m2 = widget2.tree_model
+    c2_idx = m2.index(0, 0)
+    r2_idx = next(
+        m2.index(r, 0, c2_idx)
+        for r in range(m2.rowCount(c2_idx))
+        if str(m2.data(m2.index(r, 0, c2_idx))).startswith("Regras")
+    )
+    widget2.tree_view.setCurrentIndex(r2_idx)
+    qapp.processEvents()
+    form2 = widget2.form_padrao.currentWidget()
+    assert form2 is not None
+    w_md2 = form2.findChildren(WidgetEditorMarkdown)[0]
+
+    w_md2.editor.setPlainText("")
+    w_md2.forcar_consolidacao()
+    qapp.processEvents()
+    assert not croqui2.HasField("paginas")
+
+    pilha2.undo()
+    qapp.processEvents()
+    assert croqui2.HasField("paginas")
+    assert croqui2.paginas.regras.conteudo.conteudo == "# Regra Prévia"
+    assert croqui2.SerializeToString(deterministic=True) == bytes_com_regra
+    assert w_md2.editor.toPlainText() == "# Regra Prévia"
+
+    pilha2.redo()
+    qapp.processEvents()
+    assert not croqui2.HasField("paginas")
+    assert w_md2.editor.toPlainText() == ""
