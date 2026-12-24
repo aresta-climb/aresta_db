@@ -737,9 +737,12 @@ def test_manifesto_flatpak_poda_mupdf_devel_e_constantes_otimizadas() -> None:
         "brotli",
         "charset-normalizer",
         "ddgs",
+        "lazy-object-proxy",
         "lxml",
         "primp",
+        "pydantic-core",
         "pymupdf",
+        "rpds-py",
         "zstandard",
     ):
         assert pacote_nativo in PACOTES_PREFERIR_WHEELS
@@ -752,3 +755,23 @@ def test_manifesto_flatpak_poda_mupdf_devel_e_constantes_otimizadas() -> None:
     raiz = ET.parse(caminho_metainfo).getroot()
     assert raiz.tag == "component"
     assert LIMITE_MAXIMO_TAMANHO_EXECUTAVEL_MB > 0
+
+
+def test_importar_build_nao_carrega_pyside6_para_runners_linux_sem_libegl() -> None:
+    """Garante que importar editor.build não puxa PySide6, permitindo Flatpak em hosts sem libEGL."""
+    import subprocess
+    import sys
+
+    res = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, editor.build; "
+            "assert not any(m.startswith('PySide6') for m in sys.modules), "
+            "[m for m in sys.modules if m.startswith('PySide6')]",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, res.stderr

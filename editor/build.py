@@ -22,7 +22,7 @@ if _raiz_repositorio not in sys.path:  # pragma: no cover
     sys.path.insert(0, _raiz_repositorio)
 
 from editor.executor_build_fake import ExecutorBuildProtocolo
-from editor.mcp.ferramentas_conhecimento import SKILLS_DOMINIO_CROQUI
+from editor.mcp.skills_dominio import SKILLS_DOMINIO_CROQUI
 
 # Caminhos padrão do pacote do editor
 DIRETORIO_EDITOR = Path(__file__).parent.resolve()
@@ -397,6 +397,7 @@ PACOTES_PREFERIR_WHEELS = (
     "charset-normalizer",
     "cryptography",
     "ddgs",
+    "lazy-object-proxy",
     "lxml",
     "pillow",
     "pillow-heif",
@@ -406,6 +407,7 @@ PACOTES_PREFERIR_WHEELS = (
     "pygit2",
     "pymupdf",
     "pyyaml",
+    "rpds-py",
     "websockets",
     "zstandard",
 )
