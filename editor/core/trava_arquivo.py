@@ -27,12 +27,16 @@ def trava_arquivo_operacao(
             os.write(fd, f"{os.getpid()}\n".encode("ascii"))
             os.close(fd)
             break
-        except FileExistsError:
+        except (FileExistsError, PermissionError):
             if (time.monotonic() - inicio) >= timeout_s:
                 raise TimeoutError(
                     f"Não foi possível adquirir trava em '{caminho_lock}' após {timeout_s}s."
                 ) from None
-            if (time.time() - caminho_lock.stat().st_mtime) > idade_maxima_orfao_s:
+            try:
+                mtime_lock = caminho_lock.stat().st_mtime
+            except FileNotFoundError:
+                continue
+            if (time.time() - mtime_lock) > idade_maxima_orfao_s:
                 caminho_lock.unlink(missing_ok=True)
                 continue
             time.sleep(0.01)
