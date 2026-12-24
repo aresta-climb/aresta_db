@@ -12,7 +12,7 @@ localizacao:
   longitude: -424249510
 url_google_maps: https://maps.app.goo.gl/ehxMtrACYudb1sxY7?g_st=aw
 caminho_thumbnail: imagens/thumbnail.webp
-publicar_croqui: false
+publicar_croqui: true
 idioma_original: pt-BR
 paginas:
   regras:
@@ -28,7 +28,7 @@ paginas:
       titulo: Informações úteis
       conteudo:
         caminho: informacoes_uteis.md
-    - uid: GpHvMkAeBExDOZ
+    - uid: q4zNem7eJit9hr
       titulo: Sobre o Local
       conteudo:
         caminho: sobre_o_local.md
