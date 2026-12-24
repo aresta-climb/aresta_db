@@ -6648,3 +6648,71 @@ def test_widget_editor_dados_oculta_idioma_original_e_mapa_navegacao_sem_perder_
     assert any("Abrir na Aba Navegação" in txt for txt in botoes_exp)
     assert any(k[1] == "idioma_original" for k in widget_exp.form_padrao.field_containers)
     assert any(k[1] == "mapa_navegacao" for k in widget_exp.form_padrao.field_containers)
+
+
+def test_widget_editor_markdown_revincula_submensagem_apos_poda_no_undo(qapp) -> None:
+    """Garante que WidgetEditorMarkdown revincula ArquivoMarkdown após poda no Undo e aceita nova edição e Redo."""
+    from PySide6.QtGui import QUndoStack
+
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
+
+    croqui = Croqui(id="br_mg_md_rebind", uid="uid_md_rebind1", nome="Croqui Rebind")
+    sub = croqui.paginas.explorar.subpaginas.add(uid="uid_sub_reb001", titulo="Acesso")
+    sub.conteudo.conteudo = "# Acesso"
+    bytes_iniciais = croqui.SerializeToString(deterministic=True)
+
+    pilha = QUndoStack()
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, pilha)
+    widget = WidgetEditorDados(model, controller)
+    qapp.processEvents()
+
+    # Seleciona o nó Explorar na árvore para exibir o formulário de SecaoPaginas (com conteudo ausente)
+    modelo = widget.tree_model
+    croqui_idx = modelo.index(0, 0)
+    secao_explorar_idx = next(
+        modelo.index(r, 0, croqui_idx)
+        for r in range(modelo.rowCount(croqui_idx))
+        if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Explorar")
+    )
+    widget.tree_view.setCurrentIndex(secao_explorar_idx)
+    qapp.processEvents()
+    form_atual = widget.form_padrao.currentWidget()
+    assert form_atual is not None
+    editores_md = form_atual.findChildren(WidgetEditorMarkdown)
+    assert len(editores_md) == 1
+    w_md = editores_md[0]
+
+    # 1. Edita e consolida texto
+    w_md.editor.setPlainText("# Texto inicial")
+    w_md.forcar_consolidacao()
+    qapp.processEvents()
+    assert croqui.paginas.explorar.HasField("conteudo")
+    assert croqui.paginas.explorar.conteudo.conteudo == "# Texto inicial"
+
+    # 2. Undo deve podar explorar.conteudo (simetria binária) e limpar o editor
+    pilha.undo()
+    qapp.processEvents()
+    assert not croqui.paginas.explorar.HasField("conteudo")
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+    assert w_md.editor.toPlainText() == ""
+
+    # 3. Redo deve restaurar o texto no modelo e no editor revinculado
+    pilha.redo()
+    qapp.processEvents()
+    assert croqui.paginas.explorar.HasField("conteudo")
+    assert croqui.paginas.explorar.conteudo.conteudo == "# Texto inicial"
+    assert w_md.editor.toPlainText() == "# Texto inicial"
+
+    # 4. Novo Undo seguido de nova digitação no mesmo widget não deve falhar com mensagem órfã
+    pilha.undo()
+    qapp.processEvents()
+    assert not croqui.paginas.explorar.HasField("conteudo")
+    w_md.editor.setPlainText("# Novo texto apos poda")
+    w_md.forcar_consolidacao()
+    qapp.processEvents()
+    assert croqui.paginas.explorar.HasField("conteudo")
+    assert croqui.paginas.explorar.conteudo.conteudo == "# Novo texto apos poda"

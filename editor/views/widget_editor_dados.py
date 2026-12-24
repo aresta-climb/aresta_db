@@ -494,10 +494,18 @@ class EditorTextoMarkdown(QTextEdit):
 
 class WidgetEditorMarkdown(QWidget):
     def __init__(
-        self, msg: Any, field: Any, formulario: Any, parent: QWidget | None = None
+        self,
+        msg: Any,
+        field: Any,
+        formulario: Any,
+        parent: QWidget | None = None,
+        msg_pai: Any | None = None,
+        campo_pai: str | None = None,
     ) -> None:
         super().__init__(parent)
         self.msg = msg
+        self.msg_pai = msg_pai
+        self.campo_pai = campo_pai
         self.field = field
         self.model = formulario.model
         self.controller = formulario.controller
@@ -666,10 +674,36 @@ class WidgetEditorMarkdown(QWidget):
         if self.model and hasattr(self.model, "dado_alterado"):
             self.model.dado_alterado.connect(self._ao_dado_alterado_model)
 
+    def _resolver_msg_atual(self) -> Any:
+        """Revincula a submensagem viva a partir do pai caso tenha sido podada via ClearField no Undo."""
+        if self.msg_pai is not None and self.campo_pai:
+            nova_msg = getattr(self.msg_pai, self.campo_pai)
+            if nova_msg is not self.msg:
+                self.msg = nova_msg
+                from editor.views.widget_editor_dados import _get_id
+
+                self.editor.setProperty("protobuf_msg_id", _get_id(self.msg))
+        return self.msg
+
     def _ao_dado_alterado_model(self, msg: Any, campo_nome: str, *args: Any) -> None:
         from editor.views.widget_editor_dados import _get_id
 
-        if _get_id(msg) == _get_id(self.msg) and campo_nome == self.field.name:
+        if (
+            self.msg_pai is not None
+            and _get_id(msg) == _get_id(self.msg_pai)
+            and campo_nome == self.campo_pai
+        ):
+            msg_atual = self._resolver_msg_atual()
+            try:
+                has_field = msg_atual.HasField(self.field.name)
+            except ValueError:
+                has_field = bool(getattr(msg_atual, self.field.name, None))
+            novo_valor = getattr(msg_atual, self.field.name) if has_field else ""
+            self.set_conteudo(novo_valor)
+            return
+
+        msg_atual = self._resolver_msg_atual()
+        if _get_id(msg) == _get_id(msg_atual) and campo_nome == self.field.name:
             has_field = False
             try:
                 has_field = msg.HasField(campo_nome)
@@ -732,7 +766,7 @@ class WidgetEditorMarkdown(QWidget):
 
                 if self.controller and hasattr(self.controller, "inserir_imagem_markdown"):
                     self.controller.inserir_imagem_markdown(
-                        self.msg,
+                        self._resolver_msg_atual(),
                         self.field.name,
                         texto_antigo,
                         texto_novo,
@@ -768,7 +802,7 @@ class WidgetEditorMarkdown(QWidget):
 
                 if self.controller and hasattr(self.controller, "inserir_botao_markdown"):
                     self.controller.inserir_botao_markdown(
-                        self.msg,
+                        self._resolver_msg_atual(),
                         self.field.name,
                         texto_antigo,
                         texto_novo,
@@ -839,14 +873,15 @@ class WidgetEditorMarkdown(QWidget):
 
         self._atualizar_preview(text)
 
+        msg_atual = self._resolver_msg_atual()
         try:
-            has_field = self.msg.HasField(self.field.name)
+            has_field = msg_atual.HasField(self.field.name)
         except ValueError:
-            has_field = bool(getattr(self.msg, self.field.name, None))
-        val_antigo = getattr(self.msg, self.field.name) if has_field else None
+            has_field = bool(getattr(msg_atual, self.field.name, None))
+        val_antigo = getattr(msg_atual, self.field.name) if has_field else None
         if val_antigo != text:
             self.controller.alterar_primitivo(
-                self.msg, self.field.name, val_antigo, text, pode_mesclar=True
+                msg_atual, self.field.name, val_antigo, text, pode_mesclar=True
             )
             self.formulario._mark_dirty()
             self.formulario._notify_tree_changed()
@@ -2153,7 +2188,13 @@ class WidgetFormularioPadrao(QStackedWidget):
         self.atualizador_ui.restaurar_estado_foco(self)
 
     def _render_filename_field(
-        self, msg: Any, msg_name: str, node: Any | None = None, parent_layout: Any | None = None
+        self,
+        msg: Any,
+        msg_name: str,
+        node: Any | None = None,
+        parent_layout: Any | None = None,
+        msg_pai: Any | None = None,
+        campo_pai: str | None = None,
     ) -> None:
         from aresta_api.proto.generated import croqui_pb2
 
@@ -2240,14 +2281,19 @@ class WidgetFormularioPadrao(QStackedWidget):
             )
 
         def ao_alterar_nome_arquivo(novo_nome: str) -> None:
+            alvo_wrapper = (
+                getattr(msg_pai, campo_pai)
+                if (msg_pai is not None and campo_pai and msg_name == "ArquivoMarkdown")
+                else wrapper_msg
+            )
             old_val = (
-                wrapper_msg.Extensions[ext_desc].caminho_novo
-                if wrapper_msg.HasExtension(ext_desc)
+                alvo_wrapper.Extensions[ext_desc].caminho_novo
+                if alvo_wrapper.HasExtension(ext_desc)
                 else ""
             )
             if novo_nome != old_val:
                 self.controller.alterar_metadados_caminho_novo(
-                    wrapper_msg, ext_desc, old_val, novo_nome
+                    alvo_wrapper, ext_desc, old_val, novo_nome
                 )
 
         widget_nome.nome_alterado.connect(ao_alterar_nome_arquivo)
@@ -2279,7 +2325,13 @@ class WidgetFormularioPadrao(QStackedWidget):
             formato_msg = options.Extensions[croqui_pb2.mensagem_formato_na_ui]
             if formato_msg == croqui_pb2.MensagemFormatoUi.ONEOF_CONTEUDO:
                 if msg.DESCRIPTOR.name == "ArquivoMarkdown":
-                    self._render_filename_field(msg, "ArquivoMarkdown", parent_layout=parent_layout)
+                    self._render_filename_field(
+                        msg,
+                        "ArquivoMarkdown",
+                        parent_layout=parent_layout,
+                        msg_pai=msg_pai,
+                        campo_pai=campo_pai,
+                    )
                 conteudo_field = msg.DESCRIPTOR.fields_by_name.get("conteudo")
                 if conteudo_field:
                     if conteudo_field.type == FieldDescriptor.TYPE_MESSAGE:
@@ -2292,7 +2344,13 @@ class WidgetFormularioPadrao(QStackedWidget):
                             campo_pai="conteudo",
                         )
                     else:
-                        self._render_field_container(msg, conteudo_field, parent_layout)
+                        self._render_field_container(
+                            msg,
+                            conteudo_field,
+                            parent_layout,
+                            msg_pai=msg_pai,
+                            campo_pai=campo_pai,
+                        )
                 else:
                     parent_layout.addWidget(
                         QLabel("ERRO: Campo 'conteudo' não encontrado na mensagem ONEOF_CONTEUDO.")
@@ -2971,7 +3029,13 @@ class WidgetFormularioPadrao(QStackedWidget):
                     layout.addWidget(widget)
 
     def _render_field_container(
-        self, msg: Any, field: Any, parent_layout: Any, extra_path: str | None = None
+        self,
+        msg: Any,
+        field: Any,
+        parent_layout: Any,
+        extra_path: str | None = None,
+        msg_pai: Any | None = None,
+        campo_pai: str | None = None,
     ) -> None:
         container = QWidget()
         container_layout = QVBoxLayout(container)
@@ -2983,10 +3047,25 @@ class WidgetFormularioPadrao(QStackedWidget):
             field,
             msg,
         )
-        self._render_field_inner(msg, field, container_layout, container, extra_path)
+        self._render_field_inner(
+            msg,
+            field,
+            container_layout,
+            container,
+            extra_path,
+            msg_pai=msg_pai,
+            campo_pai=campo_pai,
+        )
 
     def _render_field_inner(
-        self, msg: Any, field: Any, layout: Any, container: Any, extra_path: str | None = None
+        self,
+        msg: Any,
+        field: Any,
+        layout: Any,
+        container: Any,
+        extra_path: str | None = None,
+        msg_pai: Any | None = None,
+        campo_pai: str | None = None,
     ) -> None:
         while layout.count():
             item = layout.takeAt(0)
@@ -3107,7 +3186,9 @@ class WidgetFormularioPadrao(QStackedWidget):
                 is_markdown = True
 
             if is_markdown:
-                widget = WidgetEditorMarkdown(msg, field, self, parent=self)
+                widget = WidgetEditorMarkdown(
+                    msg, field, self, parent=self, msg_pai=msg_pai, campo_pai=campo_pai
+                )
                 card_layout.addWidget(widget)
             else:
                 widget = ProtobufWidgetFactory.create_widget(field)
