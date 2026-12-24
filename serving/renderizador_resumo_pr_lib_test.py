@@ -553,3 +553,103 @@ def test_renderiza_pacotes_traducao_sem_tags_img_e_com_contadores_dedicados() ->
 
     md = renderizar_comentario_pr_markdown(resumo=resumo, numero_pr=88)
     assert "Traduções alteradas:** 3" in md
+
+
+def test_renderiza_diff_traducao_arabe_com_isolamento_bdi_e_markdown_ltr() -> None:
+    """
+    Dado um diff de tradução em árabe com campos inline (novo e modificado) e Markdown multilinha,
+    quando `renderizar_resumo_html` é chamado,
+    então:
+    - rótulos em português, `(vazio)` e a seta `→` permanecem em fluxo LTR (sem `<div dir="rtl">` externo);
+    - apenas os valores inline não vazios em árabe recebem `<bdi dir="rtl" lang="ar">`;
+    - o diff Markdown multilinha mantém gutter `+`/`-` à esquerda e texto em `dir="ltr"` com quebra de linha.
+    """
+    resumo = ResumoDiffPullRequest(
+        croquis=[
+            DiffCroqui(
+                id_croqui="atlantida",
+                uid="uid_atl",
+                nome="Atlântida",
+                status="modificado",
+                traducoes=[
+                    DiffTraducao(
+                        caminho_relativo="traducoes/ar.binarypb",
+                        idioma="ar",
+                        status="modificado",
+                        tamanho_kb_antes=4.8,
+                        tamanho_kb_depois=5.1,
+                        campos_adicionados=2,
+                        campos_modificados=1,
+                        origem_geral="TOTALMENTE_IA",
+                        alteracoes_campos=[
+                            AlteracaoCampo(
+                                nome_campo="Setor Ilhas › Medo e Delírio (protecoes_moveis)",
+                                valor_antes="",
+                                valor_depois="كامالوت من #0.4 حتى #2",
+                                eh_markdown=False,
+                            ),
+                            AlteracaoCampo(
+                                nome_campo="Setor Ilhas › Medo e Delírio (tipo_ancoragem)",
+                                valor_antes="مرساة قديمة",
+                                valor_depois="مرساة مزدوجة",
+                                eh_markdown=False,
+                            ),
+                            AlteracaoCampo(
+                                nome_campo="Página Explorar › Como Chegar (conteudo)",
+                                valor_antes="## كيفية الوصول إلى منطقة قديمة\n\nسطر ثابت",
+                                valor_depois=(
+                                    "## كيفية الوصول إلى منطقة Atlântida\n\n"
+                                    "سطر ثابت\n"
+                                    "- **الموقع:** [Atlântida](https://maps.app.goo.gl/abc) (`-17.70, -48.49`)"
+                                ),
+                                eh_markdown=True,
+                            ),
+                        ],
+                    )
+                ],
+            )
+        ]
+    )
+
+    html_out = renderizar_resumo_html(resumo=resumo, numero_pr=156)
+
+    # Nunca aplicar dir="rtl" no contêiner externo que envolve rótulos em português e setas
+    assert '<div dir="rtl">' not in html_out
+
+    # Inline: rótulo LTR, (vazio) fora de dir="rtl", valores árabes isolados em <bdi dir="rtl" lang="ar">
+    assert (
+        "<strong>Setor Ilhas › Medo e Delírio (protecoes_moveis):</strong> "
+        '<span class="val-antes"><em>(vazio)</em></span> → '
+        '<span class="val-depois"><bdi dir="rtl" lang="ar">كامالوت من #0.4 حتى #2</bdi></span>'
+        in html_out
+    )
+    assert (
+        "<strong>Setor Ilhas › Medo e Delírio (tipo_ancoragem):</strong> "
+        '<span class="val-antes"><bdi dir="rtl" lang="ar">مرساة قديمة</bdi></span> → '
+        '<span class="val-depois"><bdi dir="rtl" lang="ar">مرساة مزدوجة</bdi></span>' in html_out
+    )
+
+    # Markdown multilinha: bloco LTR com gutter separado (+/-) à esquerda e linhas quebráveis
+    assert '<div class="diff-markdown" dir="ltr">' in html_out
+    assert (
+        '<div class="diff-linha linha-rem">'
+        '<span class="diff-sinal" aria-hidden="true">-</span>'
+        '<span class="diff-conteudo"><bdi dir="ltr" lang="ar">## كيفية الوصول إلى منطقة قديمة</bdi></span>'
+        "</div>" in html_out
+    )
+    assert (
+        '<div class="diff-linha linha-add">'
+        '<span class="diff-sinal" aria-hidden="true">+</span>'
+        '<span class="diff-conteudo"><bdi dir="ltr" lang="ar">## كيفية الوصول إلى منطقة Atlântida</bdi></span>'
+        "</div>" in html_out
+    )
+    assert (
+        '<div class="diff-linha">'
+        '<span class="diff-sinal" aria-hidden="true"> </span>'
+        '<span class="diff-conteudo"><bdi dir="ltr" lang="ar">سطر ثابت</bdi></span>'
+        "</div>" in html_out
+    )
+    # Linha em branco mantém altura consistente com &nbsp;
+    assert '<span class="diff-conteudo">&nbsp;</span>' in html_out
+    # CSS garante quebra de linha sem vazamento para fora do cartão
+    assert "white-space: pre-wrap; overflow-wrap: anywhere;" in html_out

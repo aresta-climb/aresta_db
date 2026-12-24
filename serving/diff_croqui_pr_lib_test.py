@@ -841,3 +841,60 @@ def test_separa_pacotes_traducao_em_diff_dedicado_sem_classificar_como_imagem(
     assert por_idioma["fr"].origem_geral == "TOTALMENTE_HUMANA"
     assert por_idioma["fr"].campos_removidos == 1
     assert por_idioma["fr"].alteracoes_campos[0].valor_antes == "Résumé FR"
+
+
+def test_nao_duplica_sufixo_de_campo_nos_rotulos_de_traducao(tmp_path: Path) -> None:
+    """Rótulos de tradução não devem repetir `(campo)` quando `contexto_legivel` já o inclui."""
+    from aresta_api.proto.generated import traducao_croqui_pb2
+
+    dir_base = tmp_path / "base"
+    dir_pr = tmp_path / "pr"
+    dir_base.mkdir()
+    dir_pr.mkdir()
+
+    def _montar_croqui(com_traducao: bool) -> croqui_pb2.Croqui:
+        crq = croqui_pb2.Croqui(id="atlantida", uid="uid_atl", nome="Atlântida")
+        sub = crq.paginas.explorar.subpaginas.add(uid="uid_sub_chegar", titulo="Como Chegar")
+        sub.conteudo.conteudo = "## Acesso\nTrilha curta"
+        sg = crq.setores_ou_grupos.add()
+        setor = sg.setor.conteudo
+        setor.uid = "uid_setor_pedrinha"
+        setor.nome = "Pedra Filha (Pedrinha)"
+        setor.descricao = "Setor com parênteses no nome"
+        esc = setor.escaladas.add(uid="uid_via_medo")
+        esc.via_movel.nome = "Medo e Delírio"
+        esc.via_movel.protecoes_moveis = "Camalot #0.4 até #2"
+        esc.via_movel.tipo_ancoragem = "Parada dupla"
+        if com_traducao:
+            crq.arquivos_externos.add(caminho="traducoes/ar.binarypb", checksum_sha256="sha_ar_v1")
+        return crq
+
+    _salvar_croqui_compilado(dir_base, _montar_croqui(com_traducao=False))
+    _salvar_croqui_compilado(dir_pr, _montar_croqui(com_traducao=True))
+    (dir_pr / "atlantida" / "traducoes").mkdir(parents=True)
+
+    pac_ar = traducao_croqui_pb2.PacoteTraducaoCroqui(
+        croqui_uid="uid_atl",
+        idioma="ar",
+        idioma_original="pt-BR",
+    )
+    pac_ar.entidades["uid_via_medo"].campos["protecoes_moveis"] = "كامالوت من #0.4 حتى #2"
+    pac_ar.entidades["uid_via_medo"].campos["tipo_ancoragem"] = "مرساة مزدوجة"
+    pac_ar.entidades["uid_sub_chegar"].campos["titulo"] = "كيفية الوصول"
+    pac_ar.entidades["uid_sub_chegar"].campos["conteudo"] = "## كيفية الوصول\nمسار قصير"
+    pac_ar.entidades["uid_setor_pedrinha"].campos["descricao"] = "قطاع ذو أقواس"
+    (dir_pr / "atlantida" / "traducoes" / "ar.binarypb").write_bytes(
+        pac_ar.SerializeToString(deterministic=True)
+    )
+
+    resumo = calcular_diff_pull_request(dir_base=dir_base, dir_pr=dir_pr)
+    trad_ar = resumo.croquis[0].traducoes[0]
+    rotulos = [a.nome_campo for a in trad_ar.alteracoes_campos]
+
+    assert "Pedra Filha (Pedrinha) › Medo e Delírio (protecoes_moveis)" in rotulos
+    assert "Pedra Filha (Pedrinha) › Medo e Delírio (tipo_ancoragem)" in rotulos
+    assert "Página Explorar › Como Chegar (título)" in rotulos
+    assert "Página Explorar › Como Chegar (conteudo)" in rotulos
+    assert "Setor Pedra Filha (Pedrinha) (descricao)" in rotulos
+    assert not any("(protecoes_moveis) (protecoes_moveis)" in r for r in rotulos)
+    assert not any("(título) (titulo)" in r for r in rotulos)
