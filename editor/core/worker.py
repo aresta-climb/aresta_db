@@ -10,9 +10,18 @@ from typing import Any
 
 from PySide6.QtCore import QThread, Signal
 
-from editor.core.cliente_auth_supabase import ClienteAuthSupabase
+from editor.core.cliente_auth_supabase import (
+    IDIOMA_PREFERIDO_EDITOR,
+    ClienteAuthSupabase,
+    ErroAutenticacaoSupabase,
+    eh_erro_rede_offline,
+)
 from editor.core.flags_experimentais import FlagsExperimentais
-from editor.core.gerenciador_sessao import GerenciadorSessao, SessaoUsuario
+from editor.core.gerenciador_sessao import (
+    GerenciadorSessao,
+    SessaoUsuario,
+    normalizar_exclusao_agendada_em,
+)
 from editor.core.servico_submissao import (
     ServicoSubmissao,
     StatusSincronizacao,
@@ -74,20 +83,198 @@ class TarefaInicializacao(QThread):
         self.pacote_croqui_inicial: Any | None = None
         self.sessao_usuario: SessaoUsuario | None = None
         self._evento_autenticacao: threading.Event = threading.Event()
+        self._lock_cancelamento: threading.Lock = threading.Lock()
+        self._encerrar_solicitado: bool = False
         self._login_cancelado: bool = False
+
+    def solicitar_cancelamento(self) -> None:
+        """Cancela cooperativamente a inicialização sem risco de race condition com o login."""
+        with self._lock_cancelamento:
+            self._encerrar_solicitado = True
+            self._login_cancelado = True
+            self._evento_autenticacao.set()
 
     def definir_sessao_concluida(self, sessao: SessaoUsuario | None) -> None:
         """Desbloqueia a thread de inicialização com o resultado do diálogo de login."""
-        if sessao:
-            self.sessao_usuario = sessao
-            self._login_cancelado = False
-        else:
-            self._login_cancelado = True
-        self._evento_autenticacao.set()
+        with self._lock_cancelamento:
+            if sessao:
+                self.sessao_usuario = sessao
+                self._login_cancelado = False
+            else:
+                self._login_cancelado = True
+            self._evento_autenticacao.set()
+
+    def _renovar_tokens_sessao(self, sessao: SessaoUsuario) -> tuple[str, SessaoUsuario | None]:
+        """
+        Tenta renovar a sessão salva utilizando `token_atualizacao`.
+        Retorna `(estado, sessao)`:
+        - `"renovada"`: tokens atualizados e persistidos;
+        - `"offline"`: indisponibilidade de rede (preserva cache local);
+        - `"expirada"`: refresh token inválido/revogado (requer login interativo);
+        - `"erro_fatal"`: falha HTTP 5xx/403 (fail-closed já reportado).
+        """
+        from editor.core.registro_log import logger
+        from editor.core.telemetria import registrar_falha_externa, reportar_erro
+
+        try:
+            novos_dados = self.cliente_auth.renovar_sessao(sessao.token_atualizacao)
+        except Exception as exc_renovar:
+            if eh_erro_rede_offline(exc_renovar):
+                registrar_falha_externa(
+                    etapa="editor.auth.renovar_sessao",
+                    categoria="offline_rede",
+                    erro=exc_renovar,
+                    mensagem="Offline ao tentar renovar sessão salva; preservando estado em cache.",
+                )
+                return ("offline", sessao)
+            if isinstance(
+                exc_renovar, ErroAutenticacaoSupabase
+            ) and exc_renovar.codigo_status not in (
+                400,
+                401,
+            ):
+                reportar_erro(
+                    exc_renovar,
+                    etapa="editor.auth.renovar_sessao",
+                    mensagem="Falha no servidor ao renovar sessão salva.",
+                    origem="interna_editor",
+                )
+                self.erro.emit(str(exc_renovar))
+                return ("erro_fatal", None)
+            logger.warning("Não foi possível renovar a sessão salva: %s", exc_renovar)
+            return ("expirada", None)
+
+        sessao.jwt_supabase = novos_dados["access_token"]
+        sessao.token_atualizacao = novos_dados.get("refresh_token", sessao.token_atualizacao)
+        usuario_ren = novos_dados.get("user")
+        if isinstance(usuario_ren, dict) and str(usuario_ren.get("id") or "").strip():
+            sessao.user_id = str(usuario_ren["id"]).strip()
+        self.gerenciador_sessao.salvar_sessao(sessao)
+        return ("renovada", sessao)
+
+    def _sincronizar_perfil_e_carencia(
+        self,
+        sessao: SessaoUsuario,
+        *,
+        permitir_renovacao: bool,
+    ) -> tuple[bool, SessaoUsuario | None]:
+        """
+        Consulta `public.perfis` de forma *fail-closed* para hidratar `exclusao_agendada_em`
+        e sincronizar `idioma_preferido = 'pt'` quando a conta está ativa sem idioma salvo.
+        """
+        from editor.core.telemetria import registrar_falha_externa, reportar_erro
+
+        uid = sessao.user_id.strip()
+        if not uid or not sessao.jwt_supabase.strip():
+            erro_sessao = ErroAutenticacaoSupabase(
+                "Sessão autenticada sem identificador de usuário ou token JWT."
+            )
+            reportar_erro(
+                erro_sessao,
+                etapa="editor.auth.consultar_perfil_inicializacao",
+                mensagem="Sessão autenticada incompleta impede verificação de carência.",
+                origem="interna_editor",
+            )
+            self.erro.emit(str(erro_sessao))
+            return (False, None)
+
+        tentou_renovar = False
+        while True:
+            try:
+                perfil = self.cliente_auth.consultar_perfil_publico(sessao.jwt_supabase, uid)
+                break
+            except Exception as exc:
+                if (
+                    isinstance(exc, ErroAutenticacaoSupabase)
+                    and exc.codigo_status == 401
+                    and permitir_renovacao
+                    and not tentou_renovar
+                ):
+                    tentou_renovar = True
+                    estado_ren, sessao_ren = self._renovar_tokens_sessao(sessao)
+                    if estado_ren == "renovada" and sessao_ren is not None:
+                        sessao = sessao_ren
+                        continue
+                    if estado_ren == "offline":
+                        return (True, sessao)
+                    if estado_ren == "erro_fatal":
+                        return (False, None)
+                    return (True, None)
+
+                if isinstance(exc, ErroAutenticacaoSupabase) and exc.codigo_status == 401:
+                    return (True, None)
+
+                if eh_erro_rede_offline(exc):
+                    registrar_falha_externa(
+                        etapa="editor.auth.consultar_perfil_inicializacao",
+                        categoria="offline_rede",
+                        erro=exc,
+                        mensagem="Offline ao consultar public.perfis; preservando estado em cache.",
+                    )
+                    return (True, sessao)
+
+                reportar_erro(
+                    exc,
+                    etapa="editor.auth.consultar_perfil_inicializacao",
+                    mensagem="Falha ao consultar estado da conta em public.perfis.",
+                    origem="interna_editor",
+                )
+                self.erro.emit(str(exc))
+                return (False, None)
+
+        if not isinstance(perfil, dict):
+            return (True, sessao)
+
+        nome_srv = str(perfil.get("autor_nome_publico") or "").strip()
+        if nome_srv:
+            sessao.nome_completo = nome_srv
+        autor_id_srv = str(perfil.get("autor_id_publico") or "").strip()
+        if autor_id_srv:
+            sessao.autor_id_publico = autor_id_srv
+        if "avatar_url" in perfil:
+            sessao.avatar_url = perfil.get("avatar_url")
+        if "clube_associacao" in perfil:
+            sessao.clube_associacao = perfil.get("clube_associacao")
+
+        sessao.exclusao_agendada_em = normalizar_exclusao_agendada_em(
+            perfil.get("exclusao_agendada_em")
+        )
+        self.gerenciador_sessao.salvar_sessao(sessao)
+
+        idioma_atual = str(perfil.get("idioma_preferido") or "").strip()
+        if (
+            sessao.exclusao_agendada_em is None
+            and not idioma_atual
+            and hasattr(self.cliente_auth, "sincronizar_idioma_preferido")
+        ):
+            try:
+                self.cliente_auth.sincronizar_idioma_preferido(
+                    sessao.jwt_supabase,
+                    perfil,
+                    IDIOMA_PREFERIDO_EDITOR,
+                )
+            except Exception as exc_idioma:
+                if eh_erro_rede_offline(exc_idioma):
+                    registrar_falha_externa(
+                        etapa="editor.auth.sincronizar_idioma_preferido",
+                        categoria="offline_rede",
+                        erro=exc_idioma,
+                        mensagem="Offline ao sincronizar idioma preferido do Editor.",
+                    )
+                else:
+                    reportar_erro(
+                        exc_idioma,
+                        etapa="editor.auth.sincronizar_idioma_preferido",
+                        mensagem="Falha ao sincronizar idioma preferido do Editor.",
+                        origem="interna_editor",
+                    )
+
+        return (True, sessao)
 
     def run(self) -> None:
         try:
             from editor.core.registro_log import logger
+            from editor.core.telemetria import registrar_falha_externa, reportar_erro
 
             logger.info("Iniciando tarefa de inicialização...")
 
@@ -123,45 +310,101 @@ class TarefaInicializacao(QThread):
             sessao = self.gerenciador_sessao.obter_sessao()
 
             if sessao and sessao.jwt_supabase:
+                sessao_offline = False
+                sessao_validada: SessaoUsuario | None = None
                 try:
-                    self.cliente_auth.obter_usuario_atual(sessao.jwt_supabase)
-                    self.sessao_usuario = sessao
+                    dados_usr = self.cliente_auth.obter_usuario_atual(sessao.jwt_supabase)
+                    if isinstance(dados_usr, dict) and str(dados_usr.get("id") or "").strip():
+                        sessao.user_id = str(dados_usr["id"]).strip()
+                    sessao_validada = sessao
                 except Exception as exc_validar:
-                    logger.warning(
-                        "Sessão salva indisponível ou expirada; tentando renovar: %s", exc_validar
-                    )
-                    try:
-                        novos_dados = self.cliente_auth.renovar_sessao(sessao.token_atualizacao)
-                        sessao.jwt_supabase = novos_dados["access_token"]
-                        sessao.token_atualizacao = novos_dados.get(
-                            "refresh_token", sessao.token_atualizacao
+                    if eh_erro_rede_offline(exc_validar):
+                        registrar_falha_externa(
+                            etapa="editor.auth.validar_sessao_salva",
+                            categoria="offline_rede",
+                            erro=exc_validar,
+                            mensagem="Offline ao validar sessão salva; preservando estado em cache.",
                         )
-                        self.gerenciador_sessao.salvar_sessao(sessao)
-                        self.sessao_usuario = sessao
-                    except Exception as exc_renovar:
-                        logger.warning("Não foi possível renovar a sessão salva: %s", exc_renovar)
-                        sessao = None
+                        sessao_offline = True
+                        sessao_validada = sessao
+                    elif isinstance(
+                        exc_validar, ErroAutenticacaoSupabase
+                    ) and exc_validar.codigo_status not in (400, 401):
+                        reportar_erro(
+                            exc_validar,
+                            etapa="editor.auth.validar_sessao_salva",
+                            mensagem="Falha no servidor ao validar sessão salva.",
+                            origem="interna_editor",
+                        )
+                        self.erro.emit(str(exc_validar))
+                        return
+                    else:
+                        logger.warning(
+                            "Sessão salva indisponível ou expirada; tentando renovar: %s",
+                            exc_validar,
+                        )
+                        estado_ren, sessao_ren = self._renovar_tokens_sessao(sessao)
+                        if estado_ren == "erro_fatal":
+                            return
+                        if estado_ren == "offline":
+                            sessao_offline = True
+                        sessao_validada = sessao_ren
+
+                if sessao_validada is not None:
+                    if sessao_offline:
+                        self.sessao_usuario = sessao_validada
+                    else:
+                        ok_perfil, sessao_sinc = self._sincronizar_perfil_e_carencia(
+                            sessao_validada,
+                            permitir_renovacao=True,
+                        )
+                        if not ok_perfil:
+                            return
+                        self.sessao_usuario = sessao_sinc
 
             if not self.sessao_usuario:
+                with self._lock_cancelamento:
+                    if self._encerrar_solicitado:
+                        return
+                    self._evento_autenticacao.clear()
+                    self._login_cancelado = False
                 self.status.emit("Autenticação necessária...")
-                self._evento_autenticacao.clear()
-                self._login_cancelado = False
                 self.auth_requerida.emit("")
                 self.solicitar_login_ui.emit()
 
                 # Bloqueia a thread de inicialização até o usuário concluir ou cancelar o login
                 self._evento_autenticacao.wait()
 
+                if self._encerrar_solicitado:
+                    return
                 if self._login_cancelado or not self.sessao_usuario:
                     logger.warning("Autenticação não concluída ou cancelada pelo usuário.")
                     self.erro.emit("Autenticação necessária para utilizar o Aresta Editor.")
                     return
+
+                ok_pos_login, sessao_pos_login = self._sincronizar_perfil_e_carencia(
+                    self.sessao_usuario,
+                    permitir_renovacao=False,
+                )
+                if not ok_pos_login:
+                    return
+                if sessao_pos_login is None:
+                    self.erro.emit("Sessão expirada após login. Tente autenticar novamente.")
+                    return
+                self.sessao_usuario = sessao_pos_login
 
             self.progresso.emit(40)
             usuario_identificado = (
                 self.sessao_usuario.nome_completo if self.sessao_usuario else "Convidado"
             )
             self.status.emit(f"Logado como: {usuario_identificado}")
+
+            if self.sessao_usuario and self.sessao_usuario.exclusao_agendada_em:
+                self.gerenciador_sessao.salvar_sessao(self.sessao_usuario)
+                self.progresso.emit(100)
+                self.status.emit("Conta agendada para exclusão.")
+                self.sucesso.emit()
+                return
 
             if self.sincronizar_git:
                 # 4. Sincronização Git

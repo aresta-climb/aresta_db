@@ -39,6 +39,14 @@ def token_jwt_expirado(token: str, margem_segundos: int = 60) -> bool:
     return False
 
 
+def normalizar_exclusao_agendada_em(valor: Any) -> str | None:
+    """Normaliza o campo `exclusao_agendada_em` removendo espaços vazios."""
+    if valor is None:
+        return None
+    texto = str(valor).strip()
+    return texto or None
+
+
 @dataclass
 class SessaoUsuario:
     """
@@ -54,6 +62,7 @@ class SessaoUsuario:
     autor_id_publico: str = ""
     avatar_url: str | None = None
     clube_associacao: str | None = None
+    exclusao_agendada_em: str | None = None
 
     @property
     def eh_mantenedor(self) -> bool:
@@ -68,6 +77,7 @@ class SessaoUsuario:
     def de_dicionario(cls, dados: dict[str, Any]) -> "SessaoUsuario":
         """Reconstrói uma instância de SessaoUsuario a partir de um dicionário."""
         nome = str(dados.get("autor_nome_publico") or dados.get("nome_completo") or "")
+        exclusao_limpa = normalizar_exclusao_agendada_em(dados.get("exclusao_agendada_em"))
         return cls(
             email=str(dados.get("email", "")),
             nome_completo=nome,
@@ -78,6 +88,7 @@ class SessaoUsuario:
             autor_id_publico=str(dados.get("autor_id_publico", "")),
             avatar_url=dados.get("avatar_url"),
             clube_associacao=dados.get("clube_associacao"),
+            exclusao_agendada_em=exclusao_limpa,
         )
 
 
