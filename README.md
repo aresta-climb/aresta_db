@@ -85,7 +85,8 @@ Issues de feedback de croqui enviadas pelo aplicativo (`feedback:croqui`) são t
 O ecossistema Aresta possui um modelo de licenciamento híbrido desenhado para proteger a base contra grandes corporações, mas ser absurdamente amigável para criadores de aplicativos abertos e desenvolvedores independentes:
 
 * O código da nossa API (`aresta_api`) e o motor de processamento de dados (`aresta_db`) são livres sob a **MPL 2.0** (Mozilla Public License 2.0).
-* Os metadados estruturados de escalada (os "fatos" do banco de dados) são abertos sob a **ODbL 1.0**.
+* Os metadados estruturados de escalada (os "fatos" do banco de dados em `database/`) e os pacotes comunitários dinâmicos abertos (`v1/picos/{pico_id}/comunidade.binarypb` e `comunidade.yaml` em `https://dinamico.arestaclimb.com`, nunca exportados para o histórico Git) são abertos sob a **[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)**.
+* As camadas meteorológicas (`previsao.*`) e o índice global dinâmico (`indice.*`) em `dinamico.arestaclimb.com` **não** são licenciados sob ODbL 1.0 e seguem as licenças das fontes meteorológicas originais conforme documentado em [https://dinamico.arestaclimb.com/LICENCA.txt](https://dinamico.arestaclimb.com/LICENCA.txt).
 * Textos longos em Markdown, PDFs históricos e Imagens são hospedados sob o princípio do **Uso Justo (Fair Use)** e pertencem estritamente aos seus autores originais.
 
 Para entender detalhadamente o que você pode ou não fazer com os dados e o código, bem como ler nossa política rigorosa de **Remoção de Conteúdo (Notice and Takedown)** para os autores originais, leia o documento:
