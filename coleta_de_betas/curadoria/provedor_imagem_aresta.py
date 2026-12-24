@@ -21,7 +21,7 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPixmap
 
 from aresta_api.proto.generated import beta_pb2
-from coleta_de_betas.extratores.cliente_http_fake import ClienteHttpProtocolo
+from coleta_de_betas.extratores.contrato_http import ClienteHttpProtocolo
 from coleta_de_betas.extratores.deduplicador import normalizar_url
 
 DIRETORIO_CACHE_PADRAO = Path.home() / ".cache" / "aresta" / "thumbnails_betas"

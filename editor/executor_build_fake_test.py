@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from editor.executor_build_fake import ExecutorBuildFake, ExecutorBuildProtocolo
+from editor.build import ExecutorBuildProtocolo
+from editor.executor_build_fake import ExecutorBuildFake
 
 
 def test_executor_build_fake_cumpre_protocolo_e_resolve_executaveis() -> None:

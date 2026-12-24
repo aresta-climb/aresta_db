@@ -304,7 +304,7 @@ class TestWorkflowReleaseEditor(unittest.TestCase):
             self.assertIn("uses", job, f"O sub-job {sub_job_name} deve usar workflow reutilizável.")
 
     def test_subaction_macos_configurada_em_macos_latest(self) -> None:
-        """Garante que o sub-workflow build_editor_macos compila com PyInstaller, Sparkle e DMG e publica no R2 usando macos-latest."""
+        """Garante que build_editor_macos compila/notariza em macos-latest e consolida/publica no R2 em ubuntu-latest."""
         job_compilar = self.conteudo_macos["jobs"]["compilar_macos"]
         self.assertEqual(job_compilar.get("runs-on"), "macos-latest")
         nomes_compilar = [p.get("name", "") for p in job_compilar.get("steps", [])]
@@ -332,7 +332,7 @@ class TestWorkflowReleaseEditor(unittest.TestCase):
         self.assertEqual(with_uv.get("python-arch"), "${{ matrix.arch }}")
 
         job_publicar = self.conteudo_macos["jobs"]["publicar_macos"]
-        self.assertEqual(job_publicar.get("runs-on"), "macos-latest")
+        self.assertEqual(job_publicar.get("runs-on"), "ubuntu-latest")
         nomes_publicar = [p.get("name", "") for p in job_publicar.get("steps", [])]
         self.assertTrue(
             any("Cloudflare R2" in n for n in nomes_publicar),

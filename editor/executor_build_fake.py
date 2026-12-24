@@ -9,35 +9,6 @@ Fake determinístico em memória para a fronteira de processos externos de empac
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
-from typing import Protocol, runtime_checkable
-
-
-@runtime_checkable
-class ExecutorBuildProtocolo(Protocol):
-    """Contrato da fronteira de execução de ferramentas externas de build e teste."""
-
-    def qual_executavel(self, nome: str) -> str | None:
-        """Retorna o caminho de um executável no PATH ou None se ausente."""
-        ...
-
-    def executar_comando(
-        self,
-        cmd: list[str],
-        *,
-        cwd: Path | None = None,
-        capturar_saida: bool = False,
-        verificar: bool = False,
-    ) -> subprocess.CompletedProcess[str]:
-        """Executa um comando externo de sistema operacional."""
-        ...
-
-    def executar_pyinstaller(self, argumentos: list[str]) -> None:
-        """Executa o empacotador PyInstaller com os argumentos informados."""
-        ...
-
-    def executar_pytest(self, argumentos: list[str]) -> int:
-        """Executa a suíte do pytest com os argumentos informados e retorna o código de saída."""
-        ...
 
 
 class ExecutorBuildFake:

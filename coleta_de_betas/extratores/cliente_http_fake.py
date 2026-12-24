@@ -7,43 +7,7 @@ Fakes determinísticos em memória para fronteiras externas HTTP e de busca web.
 
 import json
 from dataclasses import dataclass, field
-from typing import Any, Protocol
-
-
-class RespostaHttpProtocolo(Protocol):
-    @property
-    def status_code(self) -> int: ...
-
-    @property
-    def text(self) -> str: ...
-
-    @property
-    def content(self) -> bytes: ...
-
-    def json(self) -> Any: ...
-
-
-class ClienteHttpProtocolo(Protocol):
-    def get(
-        self,
-        url: str,
-        params: dict[str, Any] | None = None,
-        headers: dict[str, str] | None = None,
-        timeout: float = 10,
-    ) -> RespostaHttpProtocolo: ...
-
-    def post(
-        self,
-        url: str,
-        json: dict[str, Any] | None = None,
-        params: dict[str, Any] | None = None,
-        headers: dict[str, str] | None = None,
-        timeout: float = 10,
-    ) -> RespostaHttpProtocolo: ...
-
-
-class BuscadorWebProtocolo(Protocol):
-    def buscar_texto(self, query: str, max_resultados: int = 10) -> list[dict[str, str]]: ...
+from typing import Any
 
 
 @dataclass

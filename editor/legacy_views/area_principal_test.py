@@ -3704,3 +3704,77 @@ def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_pa
 
         janela._forcar_fechamento = True
         janela.close()
+
+
+def test_desfazer_consolida_edicao_markdown_pendente_antes_de_executar_undo(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Garante que acionar Desfazer/Refazer enquanto um WidgetEditorMarkdown tem temporizador de
+    coalescência armado (250 ms) consolida antes de desfazer, evitando que o comando anterior seja
+    desfeito por engano e que o temporizador dispare depois corrompendo a pilha de Undo/Redo.
+    """
+    from editor.core.workspace import LocalRepoWorkspace
+    from editor.views.widget_editor_dados import WidgetEditorMarkdown
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta = tmp_path / "croqui_undo_debounce"
+    pasta.mkdir()
+    (pasta / "croqui.yaml").write_text(
+        f"id: br_mg_undo_deb\nnome: Nome Original\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    ws = LocalRepoWorkspace(pasta)
+    janela = JanelaPrincipal(
+        workspace=ws,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        carregar_catalogo_ia_automatico=False,
+    )
+    qtbot.addWidget(janela)
+    try:
+        assert janela.croqui_controller is not None and janela.croqui_model is not None
+        # Empilha um comando prévio (índice 0 -> 1)
+        janela.croqui_controller.alterar_campo(
+            janela.croqui_model.obter_croqui_readonly(),
+            campo_nome="nome",
+            valor_novo="Nome Alterado",
+        )
+        assert janela.historico.obter_pilha().index() == 1
+
+        # Abre aba Dados -> nó Explorar e digita no Markdown (armando o timer de 250 ms sem perder foco)
+        janela._trocar_pagina(1)
+        ed = janela.pagina_dados.editor_dados
+        assert ed is not None
+        modelo = ed.tree_model
+        croqui_idx = modelo.index(0, 0)
+        explorar_idx = next(
+            modelo.index(r, 0, croqui_idx)
+            for r in range(modelo.rowCount(croqui_idx))
+            if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Explorar")
+        )
+        ed.tree_view.setCurrentIndex(explorar_idx)
+        qtbot.wait(20)
+        form_atual = ed.form_padrao.currentWidget()
+        assert form_atual is not None
+        w_md = form_atual.findChildren(WidgetEditorMarkdown)[0]
+
+        w_md.editor.setPlainText("# Digitacao pendente")
+        assert w_md.temporizador.esta_ativo() is True
+
+        # Aciona Desfazer imediatamente: deve consolidar e desfazer o Markdown (mantendo Nome Alterado!)
+        janela.acao_desfazer.trigger()
+        assert w_md.temporizador.esta_ativo() is False
+        assert janela.croqui_model.obter_croqui_readonly().nome == "Nome Alterado"
+        assert not janela.croqui_model.obter_croqui_readonly().HasField("paginas")
+
+        # Refazer restaura o Markdown consolidado
+        janela.acao_refazer.trigger()
+        assert (
+            janela.croqui_model.obter_croqui_readonly().paginas.explorar.conteudo.conteudo
+            == "# Digitacao pendente"
+        )
+    finally:
+        janela._forcar_fechamento = True
+        janela.close()

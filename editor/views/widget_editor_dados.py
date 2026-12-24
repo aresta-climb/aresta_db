@@ -171,6 +171,32 @@ def _get_id(obj: Any) -> Any:
     return obj.obter_id_nativo() if hasattr(obj, "obter_id_nativo") else id(obj)
 
 
+def _resolver_caminho_no_modelo(model: Any, msg: Any) -> str:
+    """Resolve o caminho canônico (ancorado por UID quando disponível) de `msg` na árvore do modelo."""
+    if model is None or msg is None or not hasattr(model, "obter_croqui_readonly"):
+        return ""
+    from editor.commands.comandos_protobuf import resolver_alvo_mensagem
+
+    root = model.obter_croqui_readonly()
+    if root is None:
+        return ""
+    indice_uids = getattr(model, "indice_uids", None)
+    return resolver_alvo_mensagem(root, msg, indice_uids)
+
+
+def _navegar_alvo_no_modelo(model: Any, caminho: str) -> Any:
+    """Resolve a instância viva de mensagem na árvore do modelo a partir do caminho canônico."""
+    if not caminho or model is None or not hasattr(model, "obter_croqui_readonly"):
+        return None
+    from editor.commands.comandos_protobuf import navegar_para_alvo
+
+    root = model.obter_croqui_readonly()
+    if root is None:
+        return None
+    indice_uids = getattr(model, "indice_uids", None)
+    return navegar_para_alvo(root, caminho, indice_uids)
+
+
 class AutoScalingTextBrowser(QTextBrowser):
     def __init__(self, parent: QWidget | None = None, model: Any | None = None) -> None:
         super().__init__(parent)
@@ -668,6 +694,7 @@ class WidgetEditorMarkdown(QWidget):
         # Connect change signals
         from editor.views.widget_editor_dados import _get_id
 
+        self._caminho_alvo: str = _resolver_caminho_no_modelo(self.model, self.msg)
         self.editor.setProperty("protobuf_field", self.field.name)
         self.editor.setProperty("protobuf_msg_id", _get_id(self.msg))
         self.editor.textChanged.connect(self._on_text_changed)
@@ -675,25 +702,42 @@ class WidgetEditorMarkdown(QWidget):
             self.model.dado_alterado.connect(self._ao_dado_alterado_model)
 
     def _resolver_msg_atual(self) -> Any:
-        """Revincula a submensagem viva a partir do pai caso tenha sido podada via ClearField no Undo."""
+        """
+        Revincula a submensagem viva na árvore ativa do modelo caso ela ou algum ancestral
+        tenha sido podado via ClearField no Undo. Retorna None se o alvo foi removido do croqui.
+        """
+        from editor.views.widget_editor_dados import _get_id
+
+        if self._caminho_alvo:
+            nova_msg = _navegar_alvo_no_modelo(self.model, self._caminho_alvo)
+            if nova_msg is None:
+                return None
+            if _get_id(nova_msg) != _get_id(self.msg):
+                self.msg = nova_msg
+                self.editor.setProperty("protobuf_msg_id", _get_id(self.msg))
+            return self.msg
         if self.msg_pai is not None and self.campo_pai:
             nova_msg = getattr(self.msg_pai, self.campo_pai)
-            if nova_msg is not self.msg:
+            if _get_id(nova_msg) != _get_id(self.msg):
                 self.msg = nova_msg
-                from editor.views.widget_editor_dados import _get_id
-
                 self.editor.setProperty("protobuf_msg_id", _get_id(self.msg))
         return self.msg
 
     def _ao_dado_alterado_model(self, msg: Any, campo_nome: str, *args: Any) -> None:
         from editor.views.widget_editor_dados import _get_id
 
-        if (
+        eh_poda_ancestral = (
+            bool(self._caminho_alvo)
+            and campo_nome in ("paginas", "regras", "explorar", "comunidade", self.campo_pai)
+        ) or (
             self.msg_pai is not None
             and _get_id(msg) == _get_id(self.msg_pai)
             and campo_nome == self.campo_pai
-        ):
-            msg_atual = self._resolver_msg_atual()
+        )
+        msg_atual = self._resolver_msg_atual()
+        if msg_atual is None:
+            return
+        if eh_poda_ancestral:
             try:
                 has_field = msg_atual.HasField(self.field.name)
             except ValueError:
@@ -702,7 +746,6 @@ class WidgetEditorMarkdown(QWidget):
             self.set_conteudo(novo_valor)
             return
 
-        msg_atual = self._resolver_msg_atual()
         if _get_id(msg) == _get_id(msg_atual) and campo_nome == self.field.name:
             has_field = False
             try:
@@ -765,8 +808,11 @@ class WidgetEditorMarkdown(QWidget):
                     self.temporizador.descartar()
 
                 if self.controller and hasattr(self.controller, "inserir_imagem_markdown"):
+                    msg_atual = self._resolver_msg_atual()
+                    if msg_atual is None:
+                        return
                     self.controller.inserir_imagem_markdown(
-                        self._resolver_msg_atual(),
+                        msg_atual,
                         self.field.name,
                         texto_antigo,
                         texto_novo,
@@ -801,8 +847,11 @@ class WidgetEditorMarkdown(QWidget):
                     self.temporizador.descartar()
 
                 if self.controller and hasattr(self.controller, "inserir_botao_markdown"):
+                    msg_atual = self._resolver_msg_atual()
+                    if msg_atual is None:
+                        return
                     self.controller.inserir_botao_markdown(
-                        self._resolver_msg_atual(),
+                        msg_atual,
                         self.field.name,
                         texto_antigo,
                         texto_novo,
@@ -874,6 +923,8 @@ class WidgetEditorMarkdown(QWidget):
         self._atualizar_preview(text)
 
         msg_atual = self._resolver_msg_atual()
+        if msg_atual is None:
+            return
         try:
             has_field = msg_atual.HasField(self.field.name)
         except ValueError:
@@ -2280,12 +2331,21 @@ class WidgetFormularioPadrao(QStackedWidget):
                 self.widget_editor._coletar_todos_arquivos_croqui
             )
 
+        caminho_alvo_wrapper = (
+            _resolver_caminho_no_modelo(self.model, wrapper_msg)
+            if msg_name == "ArquivoMarkdown"
+            else ""
+        )
+
         def ao_alterar_nome_arquivo(novo_nome: str) -> None:
-            alvo_wrapper = (
-                getattr(msg_pai, campo_pai)
-                if (msg_pai is not None and campo_pai and msg_name == "ArquivoMarkdown")
-                else wrapper_msg
-            )
+            if caminho_alvo_wrapper:
+                alvo_wrapper = _navegar_alvo_no_modelo(self.model, caminho_alvo_wrapper)
+                if alvo_wrapper is None:
+                    return
+            elif msg_pai is not None and campo_pai and msg_name == "ArquivoMarkdown":
+                alvo_wrapper = getattr(msg_pai, campo_pai)
+            else:
+                alvo_wrapper = wrapper_msg
             old_val = (
                 alvo_wrapper.Extensions[ext_desc].caminho_novo
                 if alvo_wrapper.HasExtension(ext_desc)
@@ -2875,13 +2935,20 @@ class WidgetFormularioPadrao(QStackedWidget):
         btn_adicionar.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         btn_adicionar.setCursor(Qt.CursorShape.PointingHandCursor)
 
+        caminho_alvo_dono = _resolver_caminho_no_modelo(self.model, msg)
+
         def on_adicionar_clicado() -> None:
+            dono_atual = (
+                _navegar_alvo_no_modelo(self.model, caminho_alvo_dono) if caminho_alvo_dono else msg
+            )
+            if dono_atual is None:
+                return
             if self.widget_editor:
-                self.widget_editor.executar_adicionar_subelemento(msg, field.name)
+                self.widget_editor.executar_adicionar_subelemento(dono_atual, field.name)
             elif self.controller:
-                idx = len(getattr(msg, field.name))
+                idx = len(getattr(dono_atual, field.name))
                 msg_class = GetMessageClass(field.message_type)
-                self.controller.adicionar_repeated(msg, field.name, idx, msg_class())
+                self.controller.adicionar_repeated(dono_atual, field.name, idx, msg_class())
 
         btn_adicionar.clicked.connect(on_adicionar_clicado)
         card_layout.addWidget(btn_adicionar, 0, Qt.AlignmentFlag.AlignLeft)
@@ -4589,6 +4656,21 @@ class WidgetEditorDados(QWidget):
         self.tree_model._on_repeated_item_alterado(_get_id(msg), campo_nome, index, novo_valor)
 
     def _on_dado_alterado(self, msg: Any, campo_nome: str, *args: Any) -> None:
+        if campo_nome in ("paginas", "regras", "explorar", "comunidade"):
+            for id_antigo, id_novo, nova_secao in self.tree_model.revincular_secoes_paginas():
+                if id_antigo in self.form_padrao.cached_forms:
+                    self.form_padrao.cached_forms[id_novo] = self.form_padrao.cached_forms.pop(
+                        id_antigo
+                    )
+                chave_antiga = (id_antigo, "subpaginas")
+                if chave_antiga in self.form_padrao.card_containers:
+                    lbl_cont, _m_antiga, f_sub = self.form_padrao.card_containers.pop(chave_antiga)
+                    self.form_padrao.card_containers[(id_novo, "subpaginas")] = (
+                        lbl_cont,
+                        nova_secao,
+                        f_sub,
+                    )
+
         if campo_nome == "ext_metadados_arquivo" and hasattr(type(msg), "ext_metadados_arquivo"):
             ext_desc = getattr(type(msg), "ext_metadados_arquivo")
             novo_caminho = (
@@ -4623,10 +4705,12 @@ class WidgetEditorDados(QWidget):
     def _on_repeated_removido(self, msg: Any, campo_nome: str, index: int) -> None:
         if campo_nome in ("betas_nao_scorados", "betas_nao_revisados", "betas_rejeitados"):
             return
-        exp_idx = self.tree_model.find_expando_index(_get_id(msg), campo_nome)
+        exp_idx = self.tree_model.find_expando_index(
+            _get_id(msg), campo_nome, apenas_populados=True
+        )
         if exp_idx.isValid():
             exp_node = exp_idx.internalPointer()
-            if exp_node and exp_node._is_populated and 0 <= index < len(exp_node.children):
+            if exp_node and 0 <= index < len(exp_node.children):
                 no_removido = exp_node.children[index]
                 if not getattr(no_removido, "eh_no_adicao", False):
                     self._descartar_cache_recursivo(no_removido)
@@ -4647,10 +4731,12 @@ class WidgetEditorDados(QWidget):
         self, msg: Any, campo_nome: str, index_from: int, index_to: int
     ) -> None:
         if hasattr(self, "form_padrao") and self.form_padrao:
-            exp_idx = self.tree_model.find_expando_index(_get_id(msg), campo_nome)
+            exp_idx = self.tree_model.find_expando_index(
+                _get_id(msg), campo_nome, apenas_populados=True
+            )
             if exp_idx.isValid():
                 exp_node = exp_idx.internalPointer()
-                if exp_node and exp_node._is_populated:
+                if exp_node:
                     min_idx = min(index_from, index_to)
                     max_idx = max(index_from, index_to)
                     for i in range(min_idx, min(max_idx + 1, len(exp_node.children))):

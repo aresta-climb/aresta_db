@@ -763,3 +763,140 @@ def test_tree_view_adapter_distincao_visual_icones_cores_e_contadores(qapp):
     assert adapter.data(idx_comunidade) == "Comunidade"
     assert adapter.data(idx_sog) == "Setores ou grupos (1)"
     assert adapter.data(idx_esc_exp) == "Escaladas (1)"
+
+
+def test_on_item_removido_remove_no_de_expando_ja_criado_sem_expansao_previa() -> None:
+    """
+    Garante que remover um item de uma lista repeated cujo nó pai já populou o expando
+    (mesmo sem o expando ter sido expandido via rowCount) remova o nó órfão imediatamente.
+    """
+    croqui = Croqui(nome="Croqui Expando")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Alfa"
+    esc_a = setor.escaladas.add()
+    esc_a.boulder.nome = "Boulder A"
+    esc_b = setor.escaladas.add()
+    esc_b.boulder.nome = "Boulder B"
+
+    adapter = ProtobufTreeViewAdapter(croqui)
+    idx_croqui = adapter.index(0, 0, QModelIndex())
+    idx_sog = _obter_expando(adapter, idx_croqui, "Setores ou grupos")
+    idx_setor = adapter.index(0, 0, idx_sog)
+    # Popula apenas os filhos do Setor (criando o expando 'Escaladas'), sem chamar rowCount(exp_idx)
+    assert adapter.rowCount(idx_setor) >= 1
+
+    del setor.escaladas[1]
+    adapter._on_item_removido(id(setor), "escaladas", 1)
+
+    idx_esc_exp = adapter.index(0, 0, idx_setor)
+    assert adapter.data(idx_esc_exp) == "Escaladas (1)"
+    # Deve haver apenas Boulder A + nó virtual '+ Adicionar Escalada' (nenhum órfão!)
+    assert adapter.rowCount(idx_esc_exp) == 2
+    assert adapter.data(adapter.index(0, 0, idx_esc_exp)) == "Boulder A"
+    assert adapter.index(0, 0, idx_esc_exp).internalPointer().message is setor.escaladas[0]
+
+
+def test_on_item_adicionado_nao_duplica_quando_pai_ainda_nao_foi_populado() -> None:
+    """
+    Garante que _on_item_adicionado em um setor ainda não populado na árvore não cause
+    duplicação de nós quando o setor for expandido posteriormente.
+    """
+    croqui = Croqui(nome="Croqui Lazy Add")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Lazy"
+    esc_a = setor.escaladas.add()
+    esc_a.boulder.nome = "Boulder Inicial"
+
+    adapter = ProtobufTreeViewAdapter(croqui)
+    # Nenhum filho do Setor foi populado ainda
+    esc_b = setor.escaladas.add()
+    esc_b.boulder.nome = "Boulder Novo"
+    adapter._on_item_adicionado(id(setor), "escaladas", 1)
+
+    idx_exp = adapter.find_expando_index(id(setor), "escaladas")
+    assert adapter.data(idx_exp) == "Escaladas (2)"
+    assert adapter.rowCount(idx_exp) == 3  # 2 escaladas + nó '+ Adicionar'
+    assert adapter.data(adapter.index(0, 0, idx_exp)) == "Boulder Inicial"
+    assert adapter.data(adapter.index(1, 0, idx_exp)) == "Boulder Novo"
+
+
+def test_on_item_removido_nao_remove_duplicado_quando_pai_ainda_nao_foi_populado() -> None:
+    """
+    Garante que _on_item_removido no índice 0 de um setor ainda não populado não remova
+    o item sobrevivente quando o setor for expandido posteriormente.
+    """
+    croqui = Croqui(nome="Croqui Lazy Rem")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Lazy"
+    esc_a = setor.escaladas.add()
+    esc_a.boulder.nome = "Boulder Removido"
+    esc_b = setor.escaladas.add()
+    esc_b.boulder.nome = "Boulder Sobrevivente"
+
+    adapter = ProtobufTreeViewAdapter(croqui)
+    del setor.escaladas[0]
+    adapter._on_item_removido(id(setor), "escaladas", 0)
+
+    idx_exp = adapter.find_expando_index(id(setor), "escaladas")
+    assert adapter.data(idx_exp) == "Escaladas (1)"
+    assert adapter.rowCount(idx_exp) == 2  # 1 escalada + nó '+ Adicionar'
+    assert adapter.data(adapter.index(0, 0, idx_exp)) == "Boulder Sobrevivente"
+
+
+def test_on_item_em_secao_paginas_nao_populada_atualiza_contador_sem_duplicar() -> None:
+    """
+    Garante que adicionar/remover subpágina em uma SecaoPaginas visível mas ainda fechada
+    emita dataChanged no rótulo da seção sem popular nem duplicar os filhos.
+    """
+    croqui = Croqui(nome="Croqui Paginas Lazy")
+    adapter = ProtobufTreeViewAdapter(croqui)
+    idx_croqui = adapter.index(0, 0, QModelIndex())
+    idx_explorar = _obter_expando(adapter, idx_croqui, "Explorar")
+    assert adapter.data(idx_explorar) == "Explorar"
+
+    alteracoes: list[QModelIndex] = []
+    adapter.dataChanged.connect(lambda top, _bot, _roles=None: alteracoes.append(top))
+
+    croqui.paginas.explorar.subpaginas.add(titulo="Guia Local")
+    adapter._on_item_adicionado(id(croqui.paginas.explorar), "subpaginas", 0)
+    assert idx_explorar in alteracoes
+    assert adapter.data(idx_explorar) == "Explorar (1)"
+
+    del croqui.paginas.explorar.subpaginas[0]
+    adapter._on_item_removido(id(croqui.paginas.explorar), "subpaginas", 0)
+    assert adapter.data(idx_explorar) == "Explorar"
+
+    # Ao expandir agora, contém apenas o nó '+ Adicionar Subpágina'
+    assert adapter.rowCount(idx_explorar) == 1
+
+
+def test_on_item_movido_e_alterado_em_pai_nao_populado_ou_populado() -> None:
+    """
+    Garante que _on_item_movido em pai ainda não populado não duplique/corrompa a árvore
+    e que _on_repeated_item_alterado notifique dataChanged no item já populado.
+    """
+    croqui = Croqui(nome="Croqui Mov Alter")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Mov"
+    esc_a = setor.escaladas.add()
+    esc_a.boulder.nome = "Primeiro"
+    esc_b = setor.escaladas.add()
+    esc_b.boulder.nome = "Segundo"
+
+    adapter = ProtobufTreeViewAdapter(croqui)
+    # Move em setor ainda não populado na árvore
+    tmp_b = setor.escaladas.pop(1)
+    setor.escaladas.insert(0, tmp_b)
+    adapter._on_item_movido(id(setor), "escaladas", 1, 0)
+
+    idx_exp = adapter.find_expando_index(id(setor), "escaladas")
+    assert adapter.data(adapter.index(0, 0, idx_exp)) == "Segundo"
+    assert adapter.data(adapter.index(1, 0, idx_exp)) == "Primeiro"
+
+    # Agora populado: _on_repeated_item_alterado emite dataChanged no item afetado
+    alteracoes: list[QModelIndex] = []
+    adapter.dataChanged.connect(lambda top, _bot, _roles=None: alteracoes.append(top))
+    setor.escaladas[0].boulder.nome = "Segundo Editado"
+    adapter._on_repeated_item_alterado(id(setor), "escaladas", 0, setor.escaladas[0])
+    assert adapter.index(0, 0, idx_exp) in alteracoes
+    assert adapter.data(adapter.index(0, 0, idx_exp)) == "Segundo Editado"

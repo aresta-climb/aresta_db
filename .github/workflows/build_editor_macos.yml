@@ -198,7 +198,7 @@ jobs:
   publicar_macos:
     name: Consolidar Feed e Publicar macOS (Apple Silicon e Intel)
     needs: compilar_macos
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
