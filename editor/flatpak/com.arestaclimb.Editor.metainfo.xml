@@ -38,6 +38,11 @@
   </categories>
   
   <releases>
+    <release version="0.7.4" date="2026-12-24">
+      <description>
+        <p>Proteção de versão de schema com sincronização transparente, auto-merge seguro 3-way em segundo plano preservando edições locais, portão de carência de exclusão de conta e melhorias de estabilidade na publicação de Pull Requests.</p>
+      </description>
+    </release>
     <release version="0.7.3" date="2026-12-24">
       <description>
         <p>Corrige condição de corrida TOCTOU em trava de arquivo no macOS e conclui a publicação da série 0.7 para macOS (Apple Silicon e Intel) com feed Sparkle unificado, nova estrutura de páginas do croqui, Mapa de Pontos com malha rodoviária de 300 km, coleta de betas aprimorada com justificativa da LLM restaurada, novo ícone de IA, flags de linha de comando para recursos experimentais e correções de estabilidade Qt e Undo/Redo.</p>
