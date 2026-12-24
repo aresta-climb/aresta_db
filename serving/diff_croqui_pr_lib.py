@@ -264,6 +264,21 @@ def _nome_origem_geral_pacote(
     return nomes.get(pre.origem_geral, ""), bool(pre.contem_traducao_desatualizada)
 
 
+_SUFIXOS_CAMPO_EQUIVALENTES: dict[str, tuple[str, ...]] = {
+    "titulo": ("(titulo)", "(título)"),
+    "subtitulo": ("(subtitulo)", "(subtítulo)"),
+    "descricao": ("(descricao)", "(descrição)"),
+}
+
+
+def _rotulo_campo_traducao(contexto_legivel: str, nome_campo: str) -> str:
+    """Anexa `(nome_campo)` somente quando `contexto_legivel` ainda não traz o sufixo do campo."""
+    sufixos = _SUFIXOS_CAMPO_EQUIVALENTES.get(nome_campo, (f"({nome_campo})",))
+    if any(contexto_legivel.endswith(f" {sufixo}") for sufixo in sufixos):
+        return contexto_legivel
+    return f"{contexto_legivel} ({nome_campo})"
+
+
 def _construir_mapa_contextos_traducao(
     croqui_base: croqui_pb2.Croqui,
     croqui_pr: croqui_pb2.Croqui,
@@ -271,7 +286,9 @@ def _construir_mapa_contextos_traducao(
     mapa: dict[tuple[str, str], str] = {}
     for crq in (croqui_base, croqui_pr):
         for campo in extrair_campos_traduziveis_croqui(crq):
-            mapa[(campo.uid, campo.campo)] = f"{campo.contexto_legivel} ({campo.campo})"
+            mapa[(campo.uid, campo.campo)] = _rotulo_campo_traducao(
+                campo.contexto_legivel, campo.campo
+            )
     return mapa
 
 

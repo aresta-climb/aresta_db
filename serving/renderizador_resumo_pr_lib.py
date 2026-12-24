@@ -322,35 +322,73 @@ def _renderizar_secao_mapa(
     """
 
 
-def _renderizar_diff_markdown(antes: str, depois: str) -> str:
+def _idioma_eh_rtl(idioma: str) -> bool:
+    """Retorna True para idiomas com escrita da direita para a esquerda (ex.: árabe, hebraico, persa, urdu)."""
+    codigo_base = idioma.strip().replace("_", "-").split("-", 1)[0].lower()
+    return codigo_base in {"ar", "he", "fa", "ur"}
+
+
+def _formatar_valor_inline(valor: str, *, eh_rtl: bool, lang_attr: str) -> str:
+    """Formata valor inline isolando trechos RTL em `<bdi>` sem inverter rótulos em português ou `(vazio)`."""
+    if not valor:
+        return "<em>(vazio)</em>"
+    esc = html.escape(valor)
+    if eh_rtl:
+        return f'<bdi dir="rtl"{lang_attr}>{esc}</bdi>'
+    return esc
+
+
+def _renderizar_diff_markdown(antes: str, depois: str, *, idioma_texto: str = "") -> str:
+    """Renderiza diff linha a linha em fluxo LTR com gutter fixo (`+`/`-`) à esquerda e quebra segura de linha."""
     linhas_diff = list(difflib.ndiff(antes.splitlines(), depois.splitlines()))
-    partes: list[str] = ['<pre class="diff-markdown">']
+    lang_attr = f' lang="{html.escape(idioma_texto)}"' if idioma_texto else ""
+    partes: list[str] = ['<div class="diff-markdown" dir="ltr">']
     for linha in linhas_diff:
-        esc = html.escape(linha)
-        if linha.startswith("+ "):
-            partes.append(f'<span class="linha-add">{esc}</span>')
-        elif linha.startswith("- "):
-            partes.append(f'<span class="linha-rem">{esc}</span>')
-        elif not linha.startswith("? "):
-            partes.append(f"<span>{esc}</span>")
-    partes.append("</pre>")
+        if linha.startswith("? "):
+            continue
+        prefixo = linha[:1]
+        conteudo = html.escape(linha[2:])
+        if prefixo == "+":
+            classe = "diff-linha linha-add"
+        elif prefixo == "-":
+            classe = "diff-linha linha-rem"
+        else:
+            classe = "diff-linha"
+        texto_html = f'<bdi dir="ltr"{lang_attr}>{conteudo}</bdi>' if conteudo else "&nbsp;"
+        partes.append(
+            f'<div class="{classe}">'
+            f'<span class="diff-sinal" aria-hidden="true">{html.escape(prefixo)}</span>'
+            f'<span class="diff-conteudo">{texto_html}</span>'
+            f"</div>"
+        )
+    partes.append("</div>")
     return "\n".join(partes)
 
 
-def _renderizar_alteracoes_campos(alteracoes: list[AlteracaoCampo]) -> str:
+def _renderizar_alteracoes_campos(
+    alteracoes: list[AlteracaoCampo],
+    *,
+    idioma_texto: str = "",
+) -> str:
+    eh_rtl = _idioma_eh_rtl(idioma_texto)
+    lang_attr = f' lang="{html.escape(idioma_texto)}"' if idioma_texto else ""
     linhas: list[str] = ['<div class="lista-campos">']
     for alt in alteracoes:
         nome_esc = html.escape(alt.nome_campo)
         if alt.eh_markdown:
-            corpo = _renderizar_diff_markdown(alt.valor_antes, alt.valor_depois)
+            corpo = _renderizar_diff_markdown(
+                alt.valor_antes, alt.valor_depois, idioma_texto=idioma_texto
+            )
             linhas.append(f'<div class="item-campo"><strong>{nome_esc}:</strong>{corpo}</div>')
         else:
-            antes_esc = html.escape(alt.valor_antes) or "<em>(vazio)</em>"
-            depois_esc = html.escape(alt.valor_depois) or "<em>(vazio)</em>"
+            antes_html = _formatar_valor_inline(alt.valor_antes, eh_rtl=eh_rtl, lang_attr=lang_attr)
+            depois_html = _formatar_valor_inline(
+                alt.valor_depois, eh_rtl=eh_rtl, lang_attr=lang_attr
+            )
             linhas.append(
                 f'<div class="item-campo"><strong>{nome_esc}:</strong> '
-                f'<span class="val-antes">{antes_esc}</span> → '
-                f'<span class="val-depois">{depois_esc}</span></div>'
+                f'<span class="val-antes">{antes_html}</span> → '
+                f'<span class="val-depois">{depois_html}</span></div>'
             )
     linhas.append("</div>")
     return "".join(linhas)
@@ -472,12 +510,13 @@ def _renderizar_cartao_traducao(trad: DiffTraducao) -> str:
 
     corpo_diff = ""
     if trad.alteracoes_campos:
-        dir_attr = ' dir="rtl"' if trad.idioma.lower().startswith("ar") else ""
-        campos_html = _renderizar_alteracoes_campos(trad.alteracoes_campos)
+        campos_html = _renderizar_alteracoes_campos(
+            trad.alteracoes_campos, idioma_texto=trad.idioma
+        )
         corpo_diff = f"""
       <details class="detalhes-traducao">
         <summary>Ver {len(trad.alteracoes_campos)} alteração(ões) de tradução em {html.escape(trad.idioma.upper())}</summary>
-        <div{dir_attr}>{campos_html}</div>
+        {campos_html}
       </details>"""
 
     return f"""
@@ -801,11 +840,18 @@ def renderizar_resumo_html(
     .comparador-mapa-imagem.modo-cortina .painel-depois {{ position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }}
     .galeria-antes-depois {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
     .galeria-antes-depois img, .galeria-unica img {{ max-width: 100%; border-radius: 6px; border: 1px solid var(--line); }}
+    .detalhes-traducao {{ margin-top: 8px; }}
+    .detalhes-traducao > summary {{ cursor: pointer; font-weight: 600; color: var(--accent); user-select: none; }}
+    .lista-campos {{ display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }}
+    .item-campo {{ font-size: 0.9rem; line-height: 1.5; }}
     .val-antes {{ color: #f85149; text-decoration: line-through; }}
     .val-depois {{ color: #2ea043; font-weight: 600; }}
-    .diff-markdown {{ background: var(--bg-soft); border: 1px solid var(--line); padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }}
-    .linha-add {{ display: block; color: #2ea043; background: rgba(46,160,67,0.12); }}
-    .linha-rem {{ display: block; color: #f85149; background: rgba(248,81,73,0.12); }}
+    .diff-markdown {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg-soft); border: 1px solid var(--line); padding: 8px 0; margin-top: 6px; border-radius: 8px; overflow-x: auto; font-size: 0.84rem; line-height: 1.5; direction: ltr; text-align: left; }}
+    .diff-linha {{ display: flex; align-items: flex-start; gap: 8px; padding: 1px 10px; }}
+    .diff-sinal {{ flex: 0 0 14px; text-align: center; white-space: pre; user-select: none; opacity: 0.75; }}
+    .diff-conteudo {{ flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }}
+    .linha-add {{ color: #2ea043; background: rgba(46,160,67,0.12); }}
+    .linha-rem {{ color: #f85149; background: rgba(248,81,73,0.12); }}
     .site-footer {{
       border-top: 1px solid var(--line);
       padding: 20px;
