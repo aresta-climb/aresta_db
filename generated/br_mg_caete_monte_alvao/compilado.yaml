@@ -5366,6 +5366,15 @@ precomputados:
   total_grupos: 3
   total_esportivas: 44
   total_multiplas_enfiadas: 7
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/mapas_gerais_p0.webp
   checksum_sha256: 06813d85af3d184beda6027820fcc4ca557712ed744a965e71894fb2502b5844
@@ -5377,6 +5386,22 @@ arquivos_externos:
   checksum_sha256: 0ab0c33a9c6a2028f6970fefe31cb8aa94b05aae961bcb2c4d206e2bbf9fdea0
 - caminho: imagens/setor_vale_gaules_p0.webp
   checksum_sha256: 00b3eb6458969b4ac6a1809a657c5418768f7483869a14e36d2d62a86a0dc120
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: 5bd84efa6374082081cdca4951ea2db15a1f6b2b09245fbe998fba6dddaa5112
+- caminho: traducoes/de.binarypb
+  checksum_sha256: f1463de9a3fec0c567a9affc09d9bdd1a07db241808a620bacc3a5b484ad6c52
+- caminho: traducoes/en.binarypb
+  checksum_sha256: 058c2a0bfc2d415d6a236e38b4379149c42582c3b4d92e9d74fe47655e6b1ea9
+- caminho: traducoes/es.binarypb
+  checksum_sha256: 71d0576ce72c3c961a58232510c86273bfd89bb3efebdb587be940f73966f34e
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: 733f497319e4369831dd61a57b6357d61d67c26d96205ea21aef62e862ff78d2
+- caminho: traducoes/it.binarypb
+  checksum_sha256: e49660fb2968c4627f9542208f8a97c9f10faa7c4450ea05212dfb0576189109
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: 0d4012d2d70c0d8eb45d9b7fcc50f9d0d27b2dcc87dcd234dadb0047adc1af57
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: ac8e57869616e316aded7e26dc72e7914a82f6f14783ea93e9f8df1b1f63b028
 descricao: O Alto Monte Alvão, localizado em Caeté, MG, é uma das áreas de escalada
   mais tradicionais e belas da região, oferecendo vias de diversos estilos e dificuldades
   em quartzito de alta qualidade.
@@ -7273,6 +7298,15 @@ picos:
     total_grupos: 3
     total_esportivas: 44
     total_multiplas_enfiadas: 7
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -199102878

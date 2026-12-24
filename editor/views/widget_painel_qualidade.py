@@ -35,6 +35,7 @@ from editor.core.avaliador_nota_qualidade import (
     TarefaQualidade,
     avaliar_nota_qualidade_croqui,
 )
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.models.croqui_model import CroquiModel
 
 
@@ -261,10 +262,14 @@ class WidgetPainelQualidade(QWidget):
         model: CroquiModel | None = None,
         controller: CroquiController | None = None,
         parent: QWidget | None = None,
+        flags_experimentais: FlagsExperimentais | None = None,
     ) -> None:
         super().__init__(parent)
         self._model: CroquiModel | None = None
         self._controller: CroquiController | None = None
+        self._flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self._pilha_conectada: Any | None = None
         self._estado_conclusao_anterior: tuple[bool, bool, bool] | None = None
         self._atualizacao_pendente: bool = False
@@ -494,6 +499,8 @@ class WidgetPainelQualidade(QWidget):
             else avaliar_nota_qualidade_croqui(
                 croqui_ro,
                 traducoes_em_memoria=self._model.obter_traducoes_em_memoria(),
+                incluir_navegacao=self._flags_experimentais.navegacao,
+                incluir_traducoes=self._flags_experimentais.traducoes,
             )
         )
         publicado = bool(croqui_ro.publicar_croqui)

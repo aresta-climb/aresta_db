@@ -195,3 +195,24 @@ def test_sessao_editor_headless_falha_caminho_invalido_e_loop_stdio(tmp_path: Pa
             respostas[2]["result"]["structuredContent"]["id_croqui"]
             == "br_mg_betim_pedreira_dr_gravata"
         )
+
+
+def test_sessao_editor_headless_respeita_flags_experimentais(tmp_path: Path) -> None:
+    """Valida que abrir_editor_headless oculta ferramentas de navegação/tradução por padrão e habilita via flags."""
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    pasta_db = tmp_path / "database" / "br_mg_betim_pedreira_dr_gravata"
+    _criar_croqui_dr_gravata_fake(pasta_db)
+
+    with abrir_editor_headless(pasta_db) as sessao_padrao:
+        nomes_padrao = {f["name"] for f in sessao_padrao.listar_ferramentas()}
+        assert "aresta_validar_navegacao_croqui" not in nomes_padrao
+        assert "aresta_listar_traducoes_pendentes" not in nomes_padrao
+        assert "aresta_gerar_malha_estrada" in nomes_padrao
+
+    with abrir_editor_headless(
+        pasta_db, flags_experimentais=FlagsExperimentais.todas_habilitadas()
+    ) as sessao_exp:
+        nomes_exp = {f["name"] for f in sessao_exp.listar_ferramentas()}
+        assert "aresta_validar_navegacao_croqui" in nomes_exp
+        assert "aresta_listar_traducoes_pendentes" in nomes_exp

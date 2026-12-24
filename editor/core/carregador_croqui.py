@@ -280,11 +280,19 @@ def carregar_pacote_croqui(
     *,
     obter_commit_sha: Callable[[], str] | None = None,
     executar_migracoes: bool = True,
+    flags_experimentais: Any | None = None,
 ) -> PacoteCroquiCarregado | None:
     """
     Executa migrações, leitura de `croqui.yaml`, hidratação completa de arquivos externos,
     avaliação inicial da `nota_qualidade` e obtenção de `commit_base_sha` fora da UI thread.
     """
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    flags = (
+        flags_experimentais
+        if isinstance(flags_experimentais, FlagsExperimentais)
+        else FlagsExperimentais()
+    )
     caminho_db_path = Path(caminho_db)
     if not caminho_db_path.is_dir():
         return None
@@ -334,7 +342,10 @@ def carregar_pacote_croqui(
         traducoes_em_memoria = {}
 
     resultado_qualidade = avaliar_nota_qualidade_croqui(
-        croqui_msg, traducoes_em_memoria=traducoes_em_memoria
+        croqui_msg,
+        traducoes_em_memoria=traducoes_em_memoria,
+        incluir_navegacao=flags.navegacao,
+        incluir_traducoes=flags.traducoes,
     )
     commit_sha = obter_commit_sha() if callable(obter_commit_sha) else ""
 

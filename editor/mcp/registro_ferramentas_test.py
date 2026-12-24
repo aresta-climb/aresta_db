@@ -31,7 +31,10 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
     controller = CroquiController(model, historico)
     servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
 
+    from editor.core.flags_experimentais import FlagsExperimentais
+
     with HeadlessWorkspace(pasta_db) as ws:
+        # Por padrão, ferramentas de navegação e tradução ficam ocultas
         mapas_ctrl = registrar_catalogo_ferramentas_croqui(
             servidor=servidor,
             croqui_model=model,
@@ -46,7 +49,7 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
         )
         assert resp_lista is not None
         nomes = {t["name"] for t in resp_lista["result"]["tools"]}
-        ferramentas_esperadas = {
+        ferramentas_estaveis = {
             "aresta_alterar_campo",
             "aresta_alterar_em_lote",
             "aresta_criar_pagina_croqui",
@@ -69,6 +72,9 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
             "aresta_pontuar_betas",
             "aresta_adicionar_betas_revisao",
             "aresta_remover_betas",
+            "aresta_gerar_malha_estrada",
+        }
+        ferramentas_navegacao = {
             "aresta_importar_gpx_navegacao",
             "aresta_sincronizar_base_navegacao",
             "aresta_dividir_trecho_navegacao",
@@ -77,8 +83,32 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
             "aresta_validar_navegacao_croqui",
             "aresta_renderizar_mapa_navegacao",
         }
-        assert ferramentas_esperadas.issubset(nomes)
+        ferramentas_traducao = {
+            "aresta_listar_traducoes_pendentes",
+            "aresta_salvar_traducoes_croqui",
+        }
+        assert ferramentas_estaveis.issubset(nomes)
+        assert ferramentas_navegacao.isdisjoint(nomes)
+        assert ferramentas_traducao.isdisjoint(nomes)
         assert "aresta_validar_navegacao_pico" not in nomes
+
+        # Com flags experimentais habilitadas, todas as ferramentas de navegação e tradução são registradas
+        servidor_exp = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path / "exp")
+        registrar_catalogo_ferramentas_croqui(
+            servidor=servidor_exp,
+            croqui_model=model,
+            croqui_controller=controller,
+            historico=historico,
+            workspace=ws,
+            flags_experimentais=FlagsExperimentais.todas_habilitadas(),
+        )
+        resp_exp = servidor_exp.processar_mensagem_jsonrpc(
+            {"jsonrpc": "2.0", "id": 10, "method": "tools/list", "params": {}}
+        )
+        assert resp_exp is not None
+        nomes_exp = {t["name"] for t in resp_exp["result"]["tools"]}
+        assert ferramentas_navegacao.issubset(nomes_exp)
+        assert ferramentas_traducao.issubset(nomes_exp)
 
         # Sem provedor de widget (modo headless), aresta_capturar_canvas retorna erro orientativo
         resp_canvas = servidor.processar_mensagem_jsonrpc(
@@ -132,21 +162,25 @@ def test_invariante_anti_drift_catalogo_qualidade_ferramentas_mcp_e_skills(
         avaliar_nota_qualidade_croqui,
         obter_resumo_escala_qualidade,
     )
+    from editor.core.flags_experimentais import FlagsExperimentais
 
     croqui = croqui_pb2.Croqui(uid="uid_croqui_inv", id="invariante_mcp", nome="Invariante")
     model = CroquiModel(croqui)
     historico = GerenciadorHistorico()
     controller = CroquiController(model, historico)
-    servidor = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
+
+    # 1. Catálogo completo (todas flags habilitadas) bate 1:1 com CATALOGO_ESPECIFICACOES_TAREFAS
+    servidor_completo = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path)
     registrar_catalogo_ferramentas_croqui(
-        servidor=servidor,
+        servidor=servidor_completo,
         croqui_model=model,
         croqui_controller=controller,
         historico=historico,
         workspace=None,
+        flags_experimentais=FlagsExperimentais.todas_habilitadas(),
     )
 
-    nomes_registrados = set(servidor.ferramentas.keys())
+    nomes_registrados = set(servidor_completo.ferramentas.keys())
     raiz_skills = Path(__file__).resolve().parents[2] / ".agents" / "skills"
 
     for espec in CATALOGO_ESPECIFICACOES_TAREFAS:
@@ -165,3 +199,23 @@ def test_invariante_anti_drift_catalogo_qualidade_ferramentas_mcp_e_skills(
     ids_catalogo = [e.id_tarefa for e in CATALOGO_ESPECIFICACOES_TAREFAS]
     assert ids_avaliados == ids_catalogo
     assert resultado.nota_maxima == obter_resumo_escala_qualidade()["nota_maxima"]
+
+    # 2. Catálogo padrão (flags=False): toda tarefa ativa só referencia ferramentas realmente registradas
+    servidor_padrao = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path / "pad")
+    registrar_catalogo_ferramentas_croqui(
+        servidor=servidor_padrao,
+        croqui_model=model,
+        croqui_controller=controller,
+        historico=historico,
+        workspace=None,
+    )
+    nomes_padrao = set(servidor_padrao.ferramentas.keys())
+    res_padrao = avaliar_nota_qualidade_croqui(
+        croqui, incluir_navegacao=False, incluir_traducoes=False
+    )
+    for etapa in res_padrao.etapas:
+        for tarefa in etapa.tarefas:
+            for nome_tool in tarefa.ferramentas_mcp:
+                assert nome_tool in nomes_padrao, (
+                    f"Ferramenta '{nome_tool}' da tarefa ativa '{tarefa.id_tarefa}' ausente no modo padrão."
+                )

@@ -1323,12 +1323,30 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
 
     historico_real = GerenciadorHistorico()
     historico_real.executar(QUndoCommand("Renomear croqui para Serra do Cipó Atualizada"))
+    # Sem habilitar_acp (padrão False), criar_fabrica_gerador_ia_pr retorna None mesmo com gerenciador injetado
+    ctrl_padrao = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=historico_real,
+        storage=storage,
+        gerenciador_agente_ia=gerenciador,
+    )
+    ctrl_padrao.croqui_data = {"id": "br_mg_cipo", "nome": "Serra do Cipó Atualizada"}
+    assert (
+        ctrl_padrao.criar_fabrica_gerador_ia_pr(
+            resumo_arquivos=["croqui.yaml"],
+            titulo_padrao="Serra do Cipó Atualizada",
+        )
+        is None
+    )
+
     ctrl = PublishController(
         workspace=ws,
         auth=auth,
         historico=historico_real,
         storage=storage,
         gerenciador_agente_ia=gerenciador,
+        habilitar_acp=True,
     )
     ctrl.croqui_data = {"id": "br_mg_cipo", "nome": "Serra do Cipó Atualizada"}
 
@@ -1344,6 +1362,7 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
             titulo_padrao="Serra do Cipó Atualizada",
             resumo_arquivos=arquivos,
             fabrica_gerador_ia=fabrica,
+            habilitar_ia=True,
         )
         qtbot.addWidget(dialogo)
         assert fake_acp.prompts_recebidos == []
@@ -1366,10 +1385,13 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
         # e integra com PublishDialog real aberto por iniciar_publicacao()
         from PySide6.QtCore import QTimer
 
+        from editor.core.flags_experimentais import FlagsExperimentais
+
         parent_com_ia = _JanelaParentFake(
             croqui_data={"id": "br_mg_cipo", "nome": "Serra do Cipó Atualizada"}
         )
         setattr(parent_com_ia, "gerenciador_agente_ia", gerenciador)
+        setattr(parent_com_ia, "flags_experimentais", FlagsExperimentais(acp=True))
         qtbot.addWidget(parent_com_ia)
         ctrl_via_parent = PublishController(
             workspace=ws,

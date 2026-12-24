@@ -762,7 +762,7 @@ def test_controlador_app_abrir_croqui_via_mcp_atual_e_multi_janela(qtbot, tmp_pa
 
 
 def test_integracao_abertura_croqui_oficial_mantem_app_vivo_e_mesmo_servidor_mcp(
-    qtbot, tmp_path: Path
+    qtbot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     """
     Teste de integração real (dentro de app.exec()) reproduzindo o fluxo completo:
@@ -772,12 +772,16 @@ def test_integracao_abertura_croqui_oficial_mantem_app_vivo_e_mesmo_servidor_mcp
     4. Manutenção da mesma instância e porta do ServidorMCP entre TelaDeCarregamento e JanelaPrincipal
     5. Retorno via 'Abrir Novo' para a TelaDeCarregamento mantendo o mesmo ServidorMCP ativo
     """
+    import uuid
+
     from PySide6.QtCore import QObject, QTimer, Signal
     from PySide6.QtWidgets import QApplication, QInputDialog, QMessageBox
 
     from editor.legacy_views.dialogo_busca_croqui import DialogoBuscaCroqui
     from scripts.gerenciar_uids_lib import gerar_uid
     from scripts.migrador import obter_ultima_versao_migracao
+
+    monkeypatch.setenv("ARESTA_PREFIXO_IPC", f"MainOficial_{uuid.uuid4().hex[:8]}_")
 
     class _StorageTemp:
         def __init__(self, raiz: Path) -> None:
@@ -1884,11 +1888,28 @@ def test_controlador_aplicativo_aquece_agente_acp_em_paralelo_e_encerra_limpamen
         fabrica_conexao=fake_acp.fabrica_conexao,
     )
 
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    # Por padrão (acp=False), ControladorAplicativo não instancia nem aquece GerenciadorAgenteIa
+    controlador_sem_acp = ControladorAplicativo(
+        tarefa=_TarefaInerte(),
+        iniciar_rede_mcp=True,
+        ativar_trava_croqui=False,
+        diretorio_sessao_mcp=dir_dados,
+    )
+    try:
+        assert controlador_sem_acp.gerenciador_agente_ia is None
+        assert fake_acp.comandos_iniciados == []
+    finally:
+        controlador_sem_acp.encerrar_servidores_locais()
+        controlador_sem_acp.abertura.close()
+
     controlador = ControladorAplicativo(
         tarefa=_TarefaInerte(),
         iniciar_rede_mcp=False,
         ativar_trava_croqui=False,
         gerenciador_agente_ia=gerenciador,
+        flags_experimentais=FlagsExperimentais(acp=True),
     )
     try:
         qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
@@ -1975,11 +1996,14 @@ def test_handoff_continuo_tela_de_carregamento_para_janela_principal_preserva_se
         def start(self) -> None:
             pass
 
+    from editor.core.flags_experimentais import FlagsExperimentais
+
     controlador = ControladorAplicativo(
         tarefa=_TarefaInerte(),
         iniciar_rede_mcp=False,
         ativar_trava_croqui=False,
         gerenciador_agente_ia=gerenciador,
+        flags_experimentais=FlagsExperimentais(acp=True),
     )
     try:
         from PySide6.QtGui import QUndoCommand
@@ -1991,6 +2015,7 @@ def test_handoff_continuo_tela_de_carregamento_para_janela_principal_preserva_se
             storage=storage,
             diretorio_sessao_mcp=tmp_path / "mcp_ho",
             gerenciador_agente_ia=gerenciador,
+            flags_experimentais=FlagsExperimentais(acp=True),
         )
         controlador.tela_carregamento = tela
         painel_tela = tela.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
@@ -2098,11 +2123,14 @@ def test_controlador_aplicativo_encerrar_desvincula_gerenciador_ia_e_about_to_qu
     assert app is not None
     antes = len(app.findChildren(GerenciadorAgenteIa))
 
+    from editor.core.flags_experimentais import FlagsExperimentais
+
     def _executar() -> tuple[weakref.ref[ControladorAplicativo], weakref.ref[GerenciadorAgenteIa]]:
         controlador = ControladorAplicativo(
             tarefa=_TarefaInerteLimpeza(),
             iniciar_rede_mcp=False,
             diretorio_sessao_mcp=tmp_path / "mcp_limpo",
+            flags_experimentais=FlagsExperimentais(acp=True),
         )
         ger_proprio = controlador.gerenciador_agente_ia
         assert ger_proprio is not None
@@ -2121,3 +2149,91 @@ def test_controlador_aplicativo_encerrar_desvincula_gerenciador_ia_e_about_to_qu
     assert len(app.findChildren(GerenciadorAgenteIa)) == antes
     assert ref_ctrl() is None
     assert ref_ger() is None
+
+
+def test_main_encaminha_flags_experimentais_cli_para_gui_e_headless(
+    qtbot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    """Valida que main() interpreta flags experimentais de CLI em modo GUI, local e --headless."""
+    import io
+    import json
+    import sys
+    import uuid
+
+    from PIL import Image
+    from PySide6.QtWidgets import QApplication
+
+    from editor.core.flags_experimentais import FlagsExperimentais
+    from editor.core.instancia_unica import encerrar_servidor_local
+    from editor.main import main
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    monkeypatch.setenv("ARESTA_PREFIXO_IPC", f"MainFlags_{uuid.uuid4().hex[:8]}_")
+    app = QApplication.instance()
+    assert app is not None
+
+    pasta_db = tmp_path / "database" / "br_mg_flags_cli"
+    (pasta_db / "imagens").mkdir(parents=True)
+    Image.new("RGB", (24, 24), color="blue").save(pasta_db / "imagens" / "capa.webp", "WEBP")
+    (pasta_db / "croqui.yaml").write_text(
+        "id: br_mg_flags_cli\n"
+        "nome: Flags CLI\n"
+        "estado: MG\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
+        "caminho_thumbnail: imagens/capa.webp\n",
+        encoding="utf-8",
+    )
+
+    chamadas: list[dict[str, object]] = []
+
+    class _ControladorEspiao:
+        def __init__(self, **kwargs: object) -> None:
+            chamadas.append(kwargs)
+
+        def executar(self) -> int:
+            return 0
+
+    try:
+        # 1. Modo GUI local com --habilitar-experimentais
+        with pytest.raises(SystemExit) as exc_gui:
+            main(
+                ["--habilitar-experimentais", str(pasta_db)],
+                fabrica_controlador=_ControladorEspiao,  # type: ignore[arg-type]
+            )
+        assert exc_gui.value.code == 0
+        assert chamadas[-1]["flags_experimentais"] == FlagsExperimentais.todas_habilitadas()
+        assert chamadas[-1]["caminho_croqui_local"] == pasta_db.resolve()
+        encerrar_servidor_local(getattr(app, "servidor_local", None))
+        setattr(app, "servidor_local", None)
+
+        # 2. Modo GUI padrão com --habilitar-acp e --habilitar-traducoes
+        with pytest.raises(SystemExit) as exc_sel:
+            main(
+                ["--habilitar-acp", "--habilitar-traducoes"],
+                fabrica_controlador=_ControladorEspiao,  # type: ignore[arg-type]
+            )
+        assert exc_sel.value.code == 0
+        assert chamadas[-1]["flags_experimentais"] == FlagsExperimentais(
+            acp=True, traducoes=True, navegacao=False
+        )
+        encerrar_servidor_local(getattr(app, "servidor_local", None))
+        setattr(app, "servidor_local", None)
+    finally:
+        encerrar_servidor_local(getattr(app, "servidor_local", None))
+        setattr(app, "servidor_local", None)
+
+    # 3. Modo --headless com --habilitar-navegacao expõe ferramentas de navegação e oculta traduções
+    entrada = io.StringIO(
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}) + "\n"
+    )
+    monkeypatch.setattr(sys, "stdin", entrada)
+    monkeypatch.setattr(
+        sys, "argv", ["editor/main.py", "--headless", "--habilitar-navegacao", str(pasta_db)]
+    )
+    with pytest.raises(SystemExit) as exc_hl:
+        main()
+    assert exc_hl.value.code == 0
+    resp_hl = json.loads(capsys.readouterr().out.strip())
+    nomes_hl = {t["name"] for t in resp_hl["result"]["tools"]}
+    assert "aresta_validar_navegacao_croqui" in nomes_hl
+    assert "aresta_listar_traducoes_pendentes" not in nomes_hl

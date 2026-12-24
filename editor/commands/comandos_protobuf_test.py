@@ -2604,3 +2604,38 @@ def test_cmd_remover_repeated_remove_imagem_orfa_do_disco_e_restaura_no_undo_pos
 
     model.extrair_arquivos_e_serializar(tmp_path)
     assert arq_mapa.read_bytes() == b"bytes_disco_reversivel"
+
+
+def test_cmd_alterar_campo_oneof_poda_submensagem_singular_vazia_no_undo_e_redo() -> None:
+    """Garante simetria binária ao editar e desfazer campo oneof (ArquivoMarkdown.conteudo) em submensagem ausente."""
+    croqui = croqui_pb2.Croqui(id="crq_md_sim", uid="uid_crq_md_001", nome="Croqui Markdown")
+    sub = croqui.paginas.explorar.subpaginas.add(uid="uid_sub_000001", titulo="Subpágina")
+    sub.conteudo.conteudo = "# Sub"
+
+    model = CroquiModel(croqui)
+    assert not croqui.paginas.explorar.HasField("conteudo")
+    bytes_iniciais = croqui.SerializeToString(deterministic=True)
+
+    sinais_pai: list[tuple[object, str]] = []
+    model.dado_alterado.connect(lambda m, c: sinais_pai.append((m, c)))
+
+    cmd = CmdAlterarCampo(
+        model=model,
+        alvo=croqui.paginas.explorar.conteudo,
+        campo_nome="conteudo",
+        valor_novo="# Explorar",
+    )
+    cmd.executar_redo()
+    assert croqui.paginas.explorar.HasField("conteudo")
+    assert croqui.paginas.explorar.conteudo.conteudo == "# Explorar"
+
+    # Undo deve limpar a variante oneof E podar a submensagem ArquivoMarkdown vazia no pai explorar
+    cmd.undo()
+    assert not croqui.paginas.explorar.HasField("conteudo")
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+    assert any(c == "conteudo" for _, c in sinais_pai)
+
+    # Redo após ClearField deve re-resolver a nova submensagem viva e restaurar o conteúdo
+    cmd.executar_redo()
+    assert croqui.paginas.explorar.HasField("conteudo")
+    assert croqui.paginas.explorar.conteudo.conteudo == "# Explorar"

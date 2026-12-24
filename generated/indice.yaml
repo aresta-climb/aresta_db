@@ -6,16 +6,16 @@ croquis:
   cidade: Caldas Novas
   estado: GO
   caminho_relativo: br_go_caldas_novas_atlantida/compilado.binarypb
-  checksum_sha256_croqui: 5a9d06c1e9f34b94335241e0460b7da9d38a3931a1606f0944c43834a54d7dac
+  checksum_sha256_croqui: c148060d6bd206872ce114e191fafc17df7cf09f7659737c2ef1f2d3ac94a5ad
   checksum_sha256_thumbnail: 5c4ad23319bddb62ee0eabfd110cbf5ea4bf039c5bb836dd8d5d32a544f77fb5
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 50
     total_setores: 4
     total_grupos: 0
-    nota_qualidade: 7525
+    nota_qualidade: 7616
     total_esportivas: 47
-    tamanho_download_bytes: 10711266
+    tamanho_download_bytes: 10745155
   localizacao:
     latitude: -177097617
     longitude: -484926283
@@ -25,16 +25,16 @@ croquis:
   cidade: Araxá
   estado: MG
   caminho_relativo: br_mg_araxa_bocaina_boulders/compilado.binarypb
-  checksum_sha256_croqui: 594b8e6d75d981221c9747a48a08673a95dceb47469460505c88581646cb27e2
+  checksum_sha256_croqui: 97a9ef827379fa08504fea784cf6fc91e10574e58485134532434fd3800964c5
   checksum_sha256_thumbnail: 470aeac79c6fb93c1f0521b4bb5893477c221bf3a09f9b1a0131abf9f324e461
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 101
     total_setores: 12
     total_grupos: 0
-    nota_qualidade: 8330
+    nota_qualidade: 8427
     total_boulders: 101
-    tamanho_download_bytes: 6224587
+    tamanho_download_bytes: 6350032
   localizacao:
     latitude: -197151450
     longitude: -467975110
@@ -44,17 +44,17 @@ croquis:
   cidade: Araxá
   estado: MG
   caminho_relativo: br_mg_araxa_bocaina_esportivas/compilado.binarypb
-  checksum_sha256_croqui: 3bbd825d0c6eb87cb35cf06f4d7d333e4a0dad907788d5b6f2e012c991cd8872
+  checksum_sha256_croqui: 0ce96d3bce59dbfa69a7d3649fecc47f5882c12c18891fedd4632d90d7f9246a
   checksum_sha256_thumbnail: f07945364407d969d520d40ad78d646d07e0dba72a51f85285903b356efdd8ef
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 240
     total_setores: 15
     total_grupos: 0
-    nota_qualidade: 8336
+    nota_qualidade: 8434
     total_esportivas: 235
     total_highlines: 5
-    tamanho_download_bytes: 22921542
+    tamanho_download_bytes: 23004916
   localizacao:
     latitude: -197151110
     longitude: -467977210
@@ -64,16 +64,16 @@ croquis:
   cidade: Arcos
   estado: MG
   caminho_relativo: br_mg_arcos_bombonera/compilado.binarypb
-  checksum_sha256_croqui: bcb79da5c0f07c7680e5bdf9c5cdc8cf074da315a20cde80d4a2b1af9ecd41e7
+  checksum_sha256_croqui: fe6e9e534581fc505df429bd9636a6789e3414d6eedc6cacdef485895f539905
   checksum_sha256_thumbnail: a7d62c5c5f8654d611b3560f86f35ccf7443d9f70ea0cff8add685cd3bc914e2
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 29
     total_setores: 3
     total_grupos: 0
-    nota_qualidade: 8266
+    nota_qualidade: 8337
     total_esportivas: 29
-    tamanho_download_bytes: 4349627
+    tamanho_download_bytes: 4378127
   localizacao:
     latitude: -203962230
     longitude: -456497250
@@ -83,16 +83,16 @@ croquis:
   cidade: Arcos
   estado: MG
   caminho_relativo: br_mg_arcos_corumba/compilado.binarypb
-  checksum_sha256_croqui: ee863fb76490b62b77076716e02c1ca99a9e4554851bbda5d6ff0e1d6f7181b9
+  checksum_sha256_croqui: edcacad84885e46fcf769398f18cfbf41a336cbdd9556d41119922c321f3af06
   checksum_sha256_thumbnail: 9e23a1e5fba3d47bd4b7840fc10b22664b461c5feb72d56bd966277f1a8a53ea
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 53
     total_setores: 4
     total_grupos: 0
-    nota_qualidade: 8429
+    nota_qualidade: 8504
     total_esportivas: 51
-    tamanho_download_bytes: 3117710
+    tamanho_download_bytes: 3152674
   localizacao:
     latitude: -203283130
     longitude: -456115750
@@ -102,16 +102,16 @@ croquis:
   cidade: Arcos
   estado: MG
   caminho_relativo: br_mg_arcos_novo_mundo/compilado.binarypb
-  checksum_sha256_croqui: 680644bfa007f61d5ac50ebacf0410840d8b733ac182fd7fff6c8a0c50424444
+  checksum_sha256_croqui: 46edf19dfa17618aa1d5507ed34a150ae28d4afb83894f33b4cccf4b51b99dfb
   checksum_sha256_thumbnail: 0f598698530f9bbda980757e782ca7c2e0daff379ab69a7740fa765830111fc9
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 29
     total_setores: 4
     total_grupos: 0
-    nota_qualidade: 8111
+    nota_qualidade: 8194
     total_esportivas: 27
-    tamanho_download_bytes: 924966
+    tamanho_download_bytes: 959068
   localizacao:
     latitude: -203449420
     longitude: -455770310
@@ -121,16 +121,16 @@ croquis:
   cidade: Arcos
   estado: MG
   caminho_relativo: br_mg_arcos_rastro/compilado.binarypb
-  checksum_sha256_croqui: 241137abc56d563f45ae8cb11f4bfb513da1e45797485ebc783e95b5cc0ea668
+  checksum_sha256_croqui: 8f150c88c25a0fd8fc0d256f45b7f3275dc71d29995e773169c3691cca357986
   checksum_sha256_thumbnail: cd2a88b34c86579c7cf631e5773abb272835706f5b45e49bb0f1e362bca7ce39
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 247
     total_setores: 17
     total_grupos: 0
-    nota_qualidade: 7844
+    nota_qualidade: 7936
     total_esportivas: 242
-    tamanho_download_bytes: 2223277
+    tamanho_download_bytes: 2275682
   localizacao:
     latitude: -202953470
     longitude: -456009710
@@ -140,16 +140,16 @@ croquis:
   cidade: Betim
   estado: MG
   caminho_relativo: br_mg_betim_pedreira_dr_gravata/compilado.binarypb
-  checksum_sha256_croqui: 5194febf4c79791211a01b0516f423a2c82eb3eb80f5c2e09a80e7940146ed2d
+  checksum_sha256_croqui: aa24e69a99a3850106d17e9f5b80acf945dc58028b072fea19eb829b3f69de9c
   checksum_sha256_thumbnail: 4e80464b26764e6d96408614ce015d40358956c95eedf4fa73e906bfcb258ebe
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 31
     total_setores: 3
     total_grupos: 1
-    nota_qualidade: 5984
+    nota_qualidade: 6061
     total_esportivas: 31
-    tamanho_download_bytes: 3907121
+    tamanho_download_bytes: 4045589
   localizacao:
     latitude: -199732747
     longitude: -442163477
@@ -159,17 +159,17 @@ croquis:
   cidade: Caeté
   estado: Minas Gerais
   caminho_relativo: br_mg_caete_monte_alvao/compilado.binarypb
-  checksum_sha256_croqui: 7f81afbbd72fa55269f799bb57674c573876ccc973e1c21ca86bc6d1ac9244d3
+  checksum_sha256_croqui: a3e3f3323570bfd1405c03abb79dc4c4439e35fc3f65fdab996309688f5f5b8d
   checksum_sha256_thumbnail: 03f79ad397717faec98f8288a15d55635b103c61f9b2be5cf92a56b1d804df95
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 55
     total_setores: 9
     total_grupos: 3
-    nota_qualidade: 5878
+    nota_qualidade: 5978
     total_esportivas: 44
     total_multiplas_enfiadas: 7
-    tamanho_download_bytes: 413392
+    tamanho_download_bytes: 425649
   localizacao:
     latitude: -199102878
     longitude: -435758238
@@ -179,16 +179,16 @@ croquis:
   cidade: Caeté
   estado: MG
   caminho_relativo: br_mg_caete_pedra_branca/compilado.binarypb
-  checksum_sha256_croqui: a3252683dd22d595813c70fea611a5471da34c61e2bb809c980a2daeab25d178
+  checksum_sha256_croqui: 30a7b1c74a0f1a1dd915b07884f43e01192ccb48c14e35e1ec05a484e63a6e11
   checksum_sha256_thumbnail: 5595e0ed31526cb50b44acf14574b4c203e4435e10dbd102f3006ab744f71145
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 40
     total_setores: 2
     total_grupos: 0
-    nota_qualidade: 6430
+    nota_qualidade: 6497
     total_esportivas: 40
-    tamanho_download_bytes: 262386
+    tamanho_download_bytes: 270585
   localizacao:
     latitude: -198897720
     longitude: -436539390
@@ -198,16 +198,16 @@ croquis:
   cidade: Caeté
   estado: MG
   caminho_relativo: br_mg_caete_pedra_filha/compilado.binarypb
-  checksum_sha256_croqui: 0314401ddb0736055ebdfb93f66907e65489876bda80a50389ba31f84bf0839e
+  checksum_sha256_croqui: 90523a7f4c5c2b707cace6f6be7270693f5db60509316bd69732e06f2a85c70b
   checksum_sha256_thumbnail: 86ebad5aaf4e224f8ae16f15622cd24e33922939de8c4909b5ab598c8444a8f2
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 22
     total_setores: 2
     total_grupos: 0
-    nota_qualidade: 5610
+    nota_qualidade: 5710
     total_esportivas: 22
-    tamanho_download_bytes: 112879
+    tamanho_download_bytes: 119059
   localizacao:
     latitude: -198960870
     longitude: -436547850
@@ -217,16 +217,16 @@ croquis:
   cidade: Conceição do Mato Dentro
   estado: MG
   caminho_relativo: br_mg_conceicao_do_mato_dentro_festboulder/compilado.binarypb
-  checksum_sha256_croqui: 0364b21843799da41fedbdd6ef3131c35ee22207bc40358c861edaeb9e6e452e
+  checksum_sha256_croqui: 7edc8e893135c196c5e688910c51514eb56abc9a00b782a206b5388ac525bdf2
   checksum_sha256_thumbnail: 2286cc0d32c56c598adff448e1a883d58691a861959b5c59e1ad39c0434e4c19
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 221
     total_setores: 32
     total_grupos: 4
-    nota_qualidade: 8230
+    nota_qualidade: 8323
     total_boulders: 221
-    tamanho_download_bytes: 8109924
+    tamanho_download_bytes: 8210325
   localizacao:
     latitude: -190464720
     longitude: -434401570
@@ -236,16 +236,16 @@ croquis:
   cidade: Diamantina
   estado: MG
   caminho_relativo: br_mg_diamantina_diamaboulder/compilado.binarypb
-  checksum_sha256_croqui: 76e0d50821cae8ae9e7c7ea5f135e7cbdadb854e292ccdee6d803734bff90c25
+  checksum_sha256_croqui: a6d15490599d6245fa985632a99d354603c626e7e88c220095ec25887f4a359b
   checksum_sha256_thumbnail: e4949482a525177c4c86644c29d5d3d840c617994b759fe639817c383053bddb
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 89
     total_setores: 22
     total_grupos: 4
-    nota_qualidade: 7786
+    nota_qualidade: 7884
     total_boulders: 89
-    tamanho_download_bytes: 15960841
+    tamanho_download_bytes: 16016000
   localizacao:
     latitude: -182821730
     longitude: -435199450
@@ -255,17 +255,17 @@ croquis:
   cidade: Ferros
   estado: MG
   caminho_relativo: br_mg_ferros_ferros/compilado.binarypb
-  checksum_sha256_croqui: dc073f6b266a824f895844c3e6eb14fe6318e95c5fe738943c07cb3633acefec
+  checksum_sha256_croqui: 8eb0026593e30fac8b04da4be73465e725544cd4e68da2ca7c38dcec933df16e
   checksum_sha256_thumbnail: 84902a86389e5ffd380d2584588e2ddcb820bb3b96b90fb6d8cc7ae3feabbb48
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 160
     total_setores: 18
     total_grupos: 3
-    nota_qualidade: 8146
+    nota_qualidade: 8240
     total_esportivas: 71
     total_multiplas_enfiadas: 72
-    tamanho_download_bytes: 15058522
+    tamanho_download_bytes: 15824395
   localizacao:
     latitude: -192905010
     longitude: -429844990
@@ -296,16 +296,16 @@ croquis:
   cidade: Januária
   estado: MG
   caminho_relativo: br_mg_januaria_salao_encantado/compilado.binarypb
-  checksum_sha256_croqui: 696b209284331cbd832039814b6e7ad58c2e241025bd73ed7ec855459ea46e49
+  checksum_sha256_croqui: d6a445b51eb9d865328e89965c832ec3266becf4dd615e4418ebca3eaedc01d7
   checksum_sha256_thumbnail: 7d240fdac4920b32a566c3b13e7e95a4b953405d284d9e9b43930e2f0fa1a71c
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 45
     total_setores: 7
     total_grupos: 0
-    nota_qualidade: 8277
+    nota_qualidade: 8372
     total_esportivas: 45
-    tamanho_download_bytes: 2741773
+    tamanho_download_bytes: 2794555
   localizacao:
     latitude: -154711340
     longitude: -444448810
@@ -315,16 +315,16 @@ croquis:
   cidade: Lagoa Santa
   estado: MG
   caminho_relativo: br_mg_lagoa_santa_gruta_da_lapinha/compilado.binarypb
-  checksum_sha256_croqui: 3c74a8946572f57ce2ce62cbc91a1a2280b7120cba563bb2c8ffa03861b728a9
+  checksum_sha256_croqui: 4ae6bcb8e558a96f72222d0cc38c3a77bb7067a33e1a3af8a4742a34401a0b88
   checksum_sha256_thumbnail: 76c57c2b9159772355858ad8f40ba79a8584dfdda215379031adc9afff1f1416
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 132
     total_setores: 10
     total_grupos: 0
-    nota_qualidade: 8306
+    nota_qualidade: 8402
     total_esportivas: 108
-    tamanho_download_bytes: 598211
+    tamanho_download_bytes: 675406
   localizacao:
     latitude: -195622616
     longitude: -439595684
@@ -334,16 +334,16 @@ croquis:
   cidade: Lagoa Santa
   estado: MG
   caminho_relativo: br_mg_lagoa_santa_sitio_do_rod/compilado.binarypb
-  checksum_sha256_croqui: 12fe3a7ef9ec4e2146c8025a4f45f2a8566a2c354db5e212144be3018a4ff91e
+  checksum_sha256_croqui: 752c0a0c81be35b31157d59a6a1e8b8fc3f41bfe64cad7e61263752130377214
   checksum_sha256_thumbnail: 65ab5d85f5fb6a078f77306984a141ff013581a8494997c5f77f783c997d4451
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 85
     total_setores: 3
     total_grupos: 0
-    nota_qualidade: 7924
+    nota_qualidade: 8012
     total_esportivas: 74
-    tamanho_download_bytes: 3827528
+    tamanho_download_bytes: 4018218
   localizacao:
     latitude: -195686709
     longitude: -439561783
@@ -353,16 +353,16 @@ croquis:
   cidade: Ouro Preto
   estado: MG
   caminho_relativo: br_mg_ouro_preto_andorinhas/compilado.binarypb
-  checksum_sha256_croqui: c6429a0cd37ed43ab6f5b4bc4f33bc6dd282fd9711fbb21242b8644767810443
+  checksum_sha256_croqui: b156d3fe5e9418778fcb56c02cff9e7388794de3bca17a25d6673d4c197de3f0
   checksum_sha256_thumbnail: f6fd316f2dd6ae610fac6ee9137a0b4c2ab388860175d167b03b7bae36efbac0
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 44
     total_setores: 4
     total_grupos: 0
-    nota_qualidade: 6515
+    nota_qualidade: 6615
     total_esportivas: 36
-    tamanho_download_bytes: 2915399
+    tamanho_download_bytes: 2928319
   localizacao:
     latitude: -203703540
     longitude: -434619586
@@ -372,16 +372,16 @@ croquis:
   cidade: Ouro Preto
   estado: MG
   caminho_relativo: br_mg_ouro_preto_ouroboulder/compilado.binarypb
-  checksum_sha256_croqui: b0dccd9fdd5fbb53700abb504980af91e467756baa716c2a7da7b2023d692a0f
+  checksum_sha256_croqui: ed0042244cb5aa7e2df84f7601091b109f79d117c00ae0b2e35c931904a6aa2f
   checksum_sha256_thumbnail: 5b0b8c71c7b5ef828d33cb18ce7d7e0f04668f27b9cee4458c05e2ee772ac4c9
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 302
     total_setores: 43
     total_grupos: 3
-    nota_qualidade: 8257
+    nota_qualidade: 8335
     total_boulders: 302
-    tamanho_download_bytes: 78441824
+    tamanho_download_bytes: 78603381
   localizacao:
     latitude: -203677334
     longitude: -435075136
@@ -391,16 +391,16 @@ croquis:
   cidade: Ouro Preto
   estado: MG
   caminho_relativo: br_mg_ouro_preto_ouroboulder_sunset/compilado.binarypb
-  checksum_sha256_croqui: 2006e97f8cd74e8624f3b7c47705c098b9a23760e13f87885b4c331728b1536f
+  checksum_sha256_croqui: 1aad2d838ed521254341c8a3fe992b588e278a64aa42009f4784682658f7099c
   checksum_sha256_thumbnail: 6e6baa3651753e1c62ba612181a8b62509dbe7ea04e07fe12b33b560f0d45c96
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 36
     total_setores: 8
     total_grupos: 1
-    nota_qualidade: 7755
+    nota_qualidade: 7830
     total_boulders: 36
-    tamanho_download_bytes: 2753638
+    tamanho_download_bytes: 2801006
   localizacao:
     latitude: -203600960
     longitude: -435035650
@@ -410,16 +410,16 @@ croquis:
   cidade: Paraisópolis
   estado: MG
   caminho_relativo: br_mg_paraisopolis_pedra_da_divisa/compilado.binarypb
-  checksum_sha256_croqui: a5076850560cc44342600ec3a5f1066c5c8d5cf888c8734535acfc56470fc8bf
+  checksum_sha256_croqui: e89bf0fc056eda4e602bc40f0e99cfa12cee782d080aeb80b77470a9af3c97ba
   checksum_sha256_thumbnail: be6561976a3ef2c0f957fc3c72cdb7f0572b912d2d1e74ed1aa23fa1a8d0ebbd
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 43
     total_setores: 5
     total_grupos: 0
-    nota_qualidade: 7329
+    nota_qualidade: 7400
     total_esportivas: 29
-    tamanho_download_bytes: 3598775
+    tamanho_download_bytes: 3678928
   localizacao:
     latitude: -226888190
     longitude: -457863610
@@ -429,17 +429,17 @@ croquis:
   cidade: Pedro Leopoldo
   estado: Minas Gerais
   caminho_relativo: br_mg_pedro_leopoldo_gruta_do_bau/compilado.binarypb
-  checksum_sha256_croqui: db1f9e8cd9d0d00ce98a9bf7d774327b814bd12e178c9f0007bd1f96accea358
+  checksum_sha256_croqui: e6895e07988cad70dcc2ed094b9f29fd27bc00b8890da6c6d14fef72e17b59bf
   checksum_sha256_thumbnail: dd7a58f4b98506504be378b79117fe97b45fcd5fc927d31680d4c20a54b59052
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 339
     total_setores: 13
     total_grupos: 0
-    nota_qualidade: 8376
+    nota_qualidade: 8469
     total_esportivas: 292
     total_multiplas_enfiadas: 2
-    tamanho_download_bytes: 3119470
+    tamanho_download_bytes: 3294515
   localizacao:
     latitude: -195534530
     longitude: -439898860
@@ -449,16 +449,16 @@ croquis:
   cidade: Sabará
   estado: MG
   caminho_relativo: br_mg_sabara_pedra_rachada_setor_horizonte/compilado.binarypb
-  checksum_sha256_croqui: 3967b133960df0efedf5602bca0760452dae058afeab162b66bff6ac03c29137
+  checksum_sha256_croqui: 78a0232a33d17f7d6860bb7043e17896b5d42f6a739d0b799cb77cbc17852431
   checksum_sha256_thumbnail: aa6f7fb7f45880dafaba9758e1926aacf072a9b77fec3dda5d336b1404ce2ba9
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 61
     total_setores: 10
     total_grupos: 1
-    nota_qualidade: 7137
+    nota_qualidade: 7233
     total_boulders: 61
-    tamanho_download_bytes: 11768202
+    tamanho_download_bytes: 11868268
   localizacao:
     latitude: -198396970
     longitude: -437722740
@@ -468,16 +468,16 @@ croquis:
   cidade: Sacramento
   estado: MG
   caminho_relativo: br_mg_sacramento_vo_gusta/compilado.binarypb
-  checksum_sha256_croqui: c36041f350136491e029eb98713102941b911b3482c3441e5976a579767d3350
+  checksum_sha256_croqui: f7a44d398168aaf97e554ac0fe2cd53678537b718773a5fac04bdc7d7c339dac
   checksum_sha256_thumbnail: 83839077a1e4d6e4fd3c794ca5d5c9db433e6e933db95d3cc185f8b24e99c539
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 11
     total_setores: 1
     total_grupos: 0
-    nota_qualidade: 8331
+    nota_qualidade: 8381
     total_esportivas: 11
-    tamanho_download_bytes: 2189159
+    tamanho_download_bytes: 2193674
   localizacao:
     latitude: -199973890
     longitude: -473989720
@@ -487,16 +487,16 @@ croquis:
   cidade: Santa Luzia
   estado: MG
   caminho_relativo: br_mg_santa_luzia_morro_do_carrapato_setor_covide/compilado.binarypb
-  checksum_sha256_croqui: 1dcbd33dd321fb011eeacea0086b056d5daed0bacf4d1bf555d5567e88c2af7e
+  checksum_sha256_croqui: 74427ab3832e2ef4761d1b9755cce7e97b9a02ed4df5f8bad23bf962cec95385
   checksum_sha256_thumbnail: 0c93f073dc2a415f562f1f237494c4b1f939f50bd050323fc9e073bc69a1d8f1
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 31
     total_setores: 3
     total_grupos: 0
-    nota_qualidade: 6750
+    nota_qualidade: 6842
     total_esportivas: 31
-    tamanho_download_bytes: 12969816
+    tamanho_download_bytes: 13060909
   localizacao:
     latitude: -197584200
     longitude: -438851100
@@ -506,17 +506,17 @@ croquis:
   cidade: Santa Luzia
   estado: MG
   caminho_relativo: br_mg_santa_luzia_santuario/compilado.binarypb
-  checksum_sha256_croqui: 82808ba473ab46294c1f8ee5de8ee5286624e1cf84b84a9a07fd1e12196e5ea4
+  checksum_sha256_croqui: d0a507a9f645ced8cecffa069640eb910ae71faad05454bca73f921a7e78c04b
   checksum_sha256_thumbnail: cd072d8437c4155c6b8fcebbaaaa568e742daa5ed12c64a6c63ccbdfc1b9a951
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 46
     total_setores: 3
     total_grupos: 0
-    nota_qualidade: 7540
+    nota_qualidade: 7584
     total_esportivas: 21
     total_multiplas_enfiadas: 25
-    tamanho_download_bytes: 2324637
+    tamanho_download_bytes: 2366247
   localizacao:
     latitude: -197022921
     longitude: -438754158
@@ -526,16 +526,16 @@ croquis:
   cidade: Santana do Riacho
   estado: Minas Gerais
   caminho_relativo: br_mg_santana_do_riacho_serra_do_cipo_rock_master/compilado.binarypb
-  checksum_sha256_croqui: cd0d9d0376eebe1c015e1892f518b6fdec3e113ceefb488557660595997880a8
+  checksum_sha256_croqui: 0f3a132ad60fdb465dd17d41478522e53526e84053a0c733fe77d5a8f8cbeea2
   checksum_sha256_thumbnail: 4b48ba5cddb5e36d05bf933205a865c923dea6c9df28926e97ebdae19da210de
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 35
     total_setores: 1
     total_grupos: 0
-    nota_qualidade: 8120
+    nota_qualidade: 8200
     total_esportivas: 35
-    tamanho_download_bytes: 530858
+    tamanho_download_bytes: 543887
   localizacao:
     latitude: -193155830
     longitude: -436135000
@@ -545,16 +545,16 @@ croquis:
   cidade: São João del-Rei
   estado: MG
   caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro/compilado.binarypb
-  checksum_sha256_croqui: 760445c4e66baf4c916d559ab42df0166bd256bb8aa696adddaf3580bcdf3188
+  checksum_sha256_croqui: 036b2935110fcddb4ca4a714d52ec6f5a77c68935f5463f10141212c083434f4
   checksum_sha256_thumbnail: 6b567bf0f04a055be1ddde56cc1f36e7fe4b908fd8fdbab98564099e3bc429ab
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 310
     total_setores: 26
     total_grupos: 4
-    nota_qualidade: 8342
+    nota_qualidade: 8437
     total_esportivas: 207
-    tamanho_download_bytes: 15365157
+    tamanho_download_bytes: 16308705
   localizacao:
     latitude: -211406830
     longitude: -442847810
@@ -564,16 +564,16 @@ croquis:
   cidade: São João del-Rei
   estado: MG
   caminho_relativo: br_mg_sao_joao_del_rei_serra_do_lenheiro_boulders_ave_maria_2017/compilado.binarypb
-  checksum_sha256_croqui: 9b502f1330aa6322788d876f700d85ea30ef54f72ce0ae413b1a30f10319ab9e
+  checksum_sha256_croqui: 856ef0ae8436bad938fa7544ca8be6b1e36099b6888b8cacc72429c13e4498dd
   checksum_sha256_thumbnail: 8bea9a58c1af2476bf89e447d5fb1b46ea51e0f6e3cd31a90b6b0c420a683752
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 127
     total_setores: 38
     total_grupos: 5
-    nota_qualidade: 8326
+    nota_qualidade: 8412
     total_boulders: 127
-    tamanho_download_bytes: 7973710
+    tamanho_download_bytes: 8040828
   localizacao:
     latitude: -211406830
     longitude: -442847810
@@ -583,16 +583,16 @@ croquis:
   cidade: Sete Lagoas
   estado: MG
   caminho_relativo: br_mg_sete_lagoas_sinuosa/compilado.binarypb
-  checksum_sha256_croqui: da184840b8c7601076f6136de4f4e81abc8d9cf966141bf5003373f98a9fca0b
+  checksum_sha256_croqui: a42f9487e80543cb907620eaaf26d20d5e72adef27bc9bb68f1851562dae6ba7
   checksum_sha256_thumbnail: 2bc1ee7c1538698d4dfbd8014b198048449e9541e08c05ee71469c1354d72bed
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 141
     total_setores: 15
     total_grupos: 1
-    nota_qualidade: 8270
+    nota_qualidade: 8335
     total_esportivas: 135
-    tamanho_download_bytes: 18320634
+    tamanho_download_bytes: 18446445
   localizacao:
     latitude: -194618320
     longitude: -442793680
@@ -602,16 +602,16 @@ croquis:
   cidade: Nova Friburgo / Bom Jardim
   estado: Rio de janeiro
   caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.binarypb
-  checksum_sha256_croqui: 136f0b8a06e6a5441169f9cbbb17104495754547e92eada4b5c6d90e317fe6c2
+  checksum_sha256_croqui: 4863c26e24b161a6b84b46d55ac0630de242313bc7d10b1ba53227d32c6fa786
   checksum_sha256_thumbnail: e188f6665ef5d9916e72701bdfd1677c2cf22f480d626f8d6ac7d9d1fbff1230
-  timestamp_update: '2026-12-23T03:13:45Z'
+  timestamp_update: '2026-12-24T03:29:21Z'
   precomputados:
     total_escaladas: 15
     total_setores: 1
     total_grupos: 0
-    nota_qualidade: 8408
+    nota_qualidade: 8498
     total_esportivas: 15
-    tamanho_download_bytes: 9992037
+    tamanho_download_bytes: 10027270
   localizacao:
     latitude: -222285860
     longitude: -424249510

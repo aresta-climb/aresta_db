@@ -11,6 +11,7 @@ from typing import Any
 from PySide6.QtCore import QThread, Signal
 
 from editor.core.cliente_auth_supabase import ClienteAuthSupabase
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.gerenciador_sessao import GerenciadorSessao, SessaoUsuario
 from editor.core.servico_submissao import (
     ServicoSubmissao,
@@ -52,6 +53,7 @@ class TarefaInicializacao(QThread):
         sincronizar_git: bool = True,
         caminho_croqui_local: Path | None = None,
         pre_aquecer_modulos: bool = True,
+        flags_experimentais: FlagsExperimentais | None = None,
     ) -> None:
         super().__init__()
         self.id_cliente: str = id_cliente
@@ -66,6 +68,9 @@ class TarefaInicializacao(QThread):
             Path(caminho_croqui_local) if caminho_croqui_local is not None else None
         )
         self.pre_aquecer_modulos: bool = pre_aquecer_modulos
+        self.flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self.pacote_croqui_inicial: Any | None = None
         self.sessao_usuario: SessaoUsuario | None = None
         self._evento_autenticacao: threading.Event = threading.Event()
@@ -213,6 +218,7 @@ class TarefaInicializacao(QThread):
                 self.pacote_croqui_inicial = carregar_pacote_croqui(
                     ws_local.obter_caminho_database(),
                     obter_commit_sha=ws_local.obter_commit_base_sha,
+                    flags_experimentais=self.flags_experimentais,
                 )
 
             logger.info("[Worker] Inicialização e sincronização finalizadas com sucesso!")
@@ -243,10 +249,14 @@ class TarefaCarregamentoCroqui(QThread):
         caminho_db: Path,
         obter_commit_sha: Callable[[], str] | None = None,
         parent: Any = None,
+        flags_experimentais: FlagsExperimentais | None = None,
     ) -> None:
         super().__init__(parent)
         self.caminho_db: Path = Path(caminho_db)
         self.obter_commit_sha: Callable[[], str] | None = obter_commit_sha
+        self.flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
 
     def run(self) -> None:
         try:
@@ -255,6 +265,7 @@ class TarefaCarregamentoCroqui(QThread):
             pacote = carregar_pacote_croqui(
                 self.caminho_db,
                 obter_commit_sha=self.obter_commit_sha,
+                flags_experimentais=self.flags_experimentais,
             )
             self.sucesso.emit(pacote)
         except Exception as exc:

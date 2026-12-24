@@ -1202,3 +1202,62 @@ def test_etapa2_traducoes_croqui_pontuacao_proporcional_desatualizadas_e_zero_io
     assert t100.pontos_obtidos == 100
     assert t100.concluida is True
     assert t100.pendencias == ()
+
+
+def test_avaliador_omite_tarefas_navegacao_e_traducoes_conforme_flags_e_preserva_malha_estrada() -> (
+    None
+):
+    """Permite omitir tarefas de Navegação e/ou Traduções ajustando nota máxima e título da Etapa 2."""
+    from editor.core.avaliador_nota_qualidade import obter_resumo_escala_qualidade
+
+    croqui = {"uid": "CrqFlags001", "id": "br_mg_flags", "nome": "Pico Flags", "resumo": "Texto"}
+
+    # Padrão (deploy/scripts): mantém tudo ativo (9080 pts, 26 tarefas)
+    escala_completa = obter_resumo_escala_qualidade()
+    res_completo = avaliar_nota_qualidade_croqui(croqui)
+    assert escala_completa["nota_maxima"] == 9080
+    assert res_completo.nota_maxima == 9080
+    assert res_completo.etapas[1].titulo == "Etapa 2: Qualidade, Navegação Offline e Segurança"
+    ids_e2_completo = {t.id_tarefa for t in res_completo.etapas[1].tarefas}
+    assert {
+        "etapa2_coordenadas_setores",
+        "etapa2_trilhas_aproximacao",
+        "etapa2_traducoes_croqui",
+    }.issubset(ids_e2_completo)
+
+    # Ambas desabilitadas (padrão do Editor/MCP): omite 3 tarefas da Etapa 2 e mantém malha_estrada na Etapa 1
+    escala_sem_exp = obter_resumo_escala_qualidade(incluir_navegacao=False, incluir_traducoes=False)
+    res_sem_exp = avaliar_nota_qualidade_croqui(
+        croqui, incluir_navegacao=False, incluir_traducoes=False
+    )
+    assert escala_sem_exp["nota_maxima"] == 8780
+    assert escala_sem_exp["total_tarefas"] == 23
+    assert res_sem_exp.nota_maxima == 8780
+    assert res_sem_exp.etapas[1].titulo == "Etapa 2: Qualidade e Segurança"
+    assert res_sem_exp.etapas[1].total_tarefas == 7
+    assert res_sem_exp.etapas[1].pontos_maximos == 700
+    ids_e1_sem_exp = {t.id_tarefa for t in res_sem_exp.etapas[0].tarefas}
+    ids_e2_sem_exp = {t.id_tarefa for t in res_sem_exp.etapas[1].tarefas}
+    assert "etapa1_malha_estrada_croqui" in ids_e1_sem_exp
+    assert "etapa2_coordenadas_setores" not in ids_e2_sem_exp
+    assert "etapa2_trilhas_aproximacao" not in ids_e2_sem_exp
+    assert "etapa2_traducoes_croqui" not in ids_e2_sem_exp
+
+    # Apenas Navegação habilitada
+    res_nav = avaliar_nota_qualidade_croqui(croqui, incluir_navegacao=True, incluir_traducoes=False)
+    assert res_nav.nota_maxima == 8980
+    assert res_nav.etapas[1].titulo == "Etapa 2: Qualidade, Navegação Offline e Segurança"
+    ids_e2_nav = {t.id_tarefa for t in res_nav.etapas[1].tarefas}
+    assert {"etapa2_coordenadas_setores", "etapa2_trilhas_aproximacao"}.issubset(ids_e2_nav)
+    assert "etapa2_traducoes_croqui" not in ids_e2_nav
+
+    # Apenas Traduções habilitadas
+    res_trad = avaliar_nota_qualidade_croqui(
+        croqui, incluir_navegacao=False, incluir_traducoes=True
+    )
+    assert res_trad.nota_maxima == 8880
+    assert res_trad.etapas[1].titulo == "Etapa 2: Qualidade e Segurança"
+    ids_e2_trad = {t.id_tarefa for t in res_trad.etapas[1].tarefas}
+    assert "etapa2_traducoes_croqui" in ids_e2_trad
+    assert "etapa2_coordenadas_setores" not in ids_e2_trad
+    assert "etapa2_trilhas_aproximacao" not in ids_e2_trad
