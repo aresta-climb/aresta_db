@@ -802,14 +802,14 @@ class JanelaPrincipal(QMainWindow):
         self.acao_desfazer.setShortcuts(QKeySequence.StandardKey.Undo)
         self.acao_desfazer.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.acao_desfazer.setEnabled(False)
-        self.acao_desfazer.triggered.connect(self.historico.desfazer)
+        self.acao_desfazer.triggered.connect(self.desfazer)
 
         self.acao_refazer = QAction(Icones.obter("refazer"), "Refazer", self)
         self.acao_refazer.setToolTip("Refazer")
         self.acao_refazer.setShortcuts(QKeySequence.StandardKey.Redo)
         self.acao_refazer.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.acao_refazer.setEnabled(False)
-        self.acao_refazer.triggered.connect(self.historico.refazer)
+        self.acao_refazer.triggered.connect(self.refazer)
 
         # Sincroniza a pilha global do QUndoStack com a disponibilidade das ações
         self.historico.obter_pilha().canUndoChanged.connect(self.acao_desfazer.setEnabled)
@@ -1443,6 +1443,26 @@ class JanelaPrincipal(QMainWindow):
             if sincronizar_remoto:
                 self.sincronizar_croqui(silencioso=True)
 
+    def _forcar_consolidacao_dados_pendente(self) -> None:
+        """Consolida imediatamente edições com temporizador pendente na aba Dados."""
+        if (
+            self.pagina_dados.tem_editor_instanciado()
+            and self.pagina_dados.editor_dados
+            and hasattr(self.pagina_dados.editor_dados, "form_padrao")
+            and self.pagina_dados.editor_dados.form_padrao
+        ):
+            self.pagina_dados.editor_dados.form_padrao.forcar_consolidacao_pendente()
+
+    def desfazer(self) -> None:
+        """Consolida qualquer edição pendente (ex: debounce de Markdown) e executa Undo."""
+        self._forcar_consolidacao_dados_pendente()
+        self.historico.desfazer()
+
+    def refazer(self) -> None:
+        """Consolida qualquer edição pendente e executa Redo."""
+        self._forcar_consolidacao_dados_pendente()
+        self.historico.refazer()
+
     def salvar_croqui(self, callback_sucesso: Callable[[], None] | None = None) -> None:
         """Salva as alterações, compila e faz commit no git local se aplicável."""
         if not self.workspace or not self.croqui_data:
@@ -1455,13 +1475,7 @@ class JanelaPrincipal(QMainWindow):
         if foco_atual:
             foco_atual.clearFocus()
 
-        if (
-            self.pagina_dados.tem_editor_instanciado()
-            and self.pagina_dados.editor_dados
-            and hasattr(self.pagina_dados.editor_dados, "form_padrao")
-            and self.pagina_dados.editor_dados.form_padrao
-        ):
-            self.pagina_dados.editor_dados.form_padrao.forcar_consolidacao_pendente()
+        self._forcar_consolidacao_dados_pendente()
 
         caminho_db = self.workspace.obter_caminho_database()
 

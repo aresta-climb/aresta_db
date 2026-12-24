@@ -625,6 +625,8 @@ class MotorRoboCaoticoQt:
                     alvo_txt.setFocus()
                     alvo_txt.setPlainText(texto)
                     alvo_txt.clearFocus()
+                    if getattr(editor_dados, "form_padrao", None) is not None:
+                        editor_dados.form_padrao.forcar_consolidacao_pendente()
                     _bombear_eventos_qt(2)
                     return PassoRobo(
                         indice=indice_passo,
@@ -761,9 +763,9 @@ class MotorRoboCaoticoQt:
                 else ("undo" if pilha.canUndo() and self._rng.random() < 0.65 else "redo")
             )
             if operacao == "undo" and pilha.canUndo():
-                janela.historico.desfazer()
+                janela.desfazer()
             elif operacao == "redo" and pilha.canRedo():
-                janela.historico.refazer()
+                janela.refazer()
             _bombear_eventos_qt(2)
             return PassoRobo(
                 indice=indice_passo,

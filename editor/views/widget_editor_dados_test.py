@@ -6716,3 +6716,96 @@ def test_widget_editor_markdown_revincula_submensagem_apos_poda_no_undo(qapp) ->
     qapp.processEvents()
     assert croqui.paginas.explorar.HasField("conteudo")
     assert croqui.paginas.explorar.conteudo.conteudo == "# Novo texto apos poda"
+
+
+def test_secao_paginas_vazia_revincula_arvore_e_markdown_apos_poda_multi_nivel_no_undo(
+    qapp,
+) -> None:
+    """
+    Garante que editar e desfazer o conteúdo de uma SecaoPaginas totalmente vazia (ex: Regras,
+    podando regras.conteudo, paginas.regras e croqui.paginas) revincula o nó da árvore, o editor
+    Markdown e o botão de adicionar subpágina, sem lançar ValueError de mensagem órfã no focusOutEvent.
+    """
+    from PySide6.QtGui import QUndoStack
+    from PySide6.QtWidgets import QPushButton
+
+    from aresta_api.proto.generated.croqui_pb2 import Croqui, PaginaTexto
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
+
+    croqui = Croqui(id="br_mg_regras_poda", uid="uid_regras_pd1", nome="Croqui Regras")
+    bytes_iniciais = croqui.SerializeToString(deterministic=True)
+
+    pilha = QUndoStack()
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, pilha)
+    widget = WidgetEditorDados(model, controller)
+    qapp.processEvents()
+
+    modelo = widget.tree_model
+    croqui_idx = modelo.index(0, 0)
+    regras_idx = next(
+        modelo.index(r, 0, croqui_idx)
+        for r in range(modelo.rowCount(croqui_idx))
+        if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Regras")
+    )
+    widget.tree_view.setCurrentIndex(regras_idx)
+    qapp.processEvents()
+
+    form_atual = widget.form_padrao.currentWidget()
+    assert form_atual is not None
+    w_md = form_atual.findChildren(WidgetEditorMarkdown)[0]
+
+    # 1. Edita Regras e desfaz -> poda regras.conteudo, paginas.regras e croqui.paginas
+    w_md.editor.setPlainText("# Regra 1")
+    w_md.forcar_consolidacao()
+    qapp.processEvents()
+    assert croqui.HasField("paginas") and croqui.paginas.HasField("regras")
+
+    pilha.undo()
+    qapp.processEvents()
+    assert not croqui.HasField("paginas")
+    assert croqui.SerializeToString(deterministic=True) == bytes_iniciais
+    assert w_md.editor.toPlainText() == ""
+
+    # 2. Nova digitação + focusOutEvent no mesmo widget após poda multi-nível deve funcionar sem erro órfão
+    w_md.editor.setFocus()
+    w_md.editor.setPlainText("# Regra 2")
+    w_md.editor.clearFocus()
+    w_md.forcar_consolidacao()
+    qapp.processEvents()
+    assert croqui.paginas.regras.conteudo.conteudo == "# Regra 2"
+
+    # 3. Novo Undo poda novamente; adicionar subpágina via nó da árvore revinculado usa instância viva
+    pilha.undo()
+    qapp.processEvents()
+    assert not croqui.HasField("paginas")
+
+    botoes_add = [
+        b for b in form_atual.findChildren(QPushButton) if "Adicionar Subpágina" in b.text()
+    ]
+    assert len(botoes_add) == 1
+    controller.adicionar_repeated(
+        regras_idx.internalPointer().message,
+        "subpaginas",
+        0,
+        PaginaTexto(titulo="Sub Regra"),
+    )
+    qapp.processEvents()
+    assert len(croqui.paginas.regras.subpaginas) == 1
+
+    # 4. Se uma subpágina for removida enquanto seu WidgetEditorMarkdown ainda dispara consolidação, não deve falhar
+    sub_idx = modelo.index(0, 0, regras_idx)
+    widget.tree_view.setCurrentIndex(sub_idx)
+    qapp.processEvents()
+    form_sub = widget.form_padrao.currentWidget()
+    assert form_sub is not None
+    w_md_sub = form_sub.findChildren(WidgetEditorMarkdown)[0]
+    w_md_sub.editor.setPlainText("# Texto pendente antes de remover")
+    controller.remover_repeated(
+        croqui.paginas.regras, "subpaginas", 0, croqui.paginas.regras.subpaginas[0]
+    )
+    qapp.processEvents()
+    # Mesmo forçando consolidação no widget da subpágina removida, não levanta ValueError
+    w_md_sub._consolidar_edicao()
