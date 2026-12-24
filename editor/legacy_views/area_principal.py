@@ -1510,6 +1510,7 @@ class JanelaPrincipal(QMainWindow):
             try:
                 acao()
             except Exception as exc:
+                logger.error("Erro ao executar ação pós-salvamento: %s", exc)
                 self.retomar_operacoes_disco()
                 if primeiro_erro is None:
                     primeiro_erro = exc

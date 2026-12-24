@@ -507,15 +507,15 @@ def test_garantir_base_compativel_preserva_base_local_ou_sinaliza_incompativel_o
 
 
 def test_garantir_base_compativel_rejeita_tag_e_api_com_schema_futuro_e_reporta_sentry(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Valida pós-condição versao <= versao_editor em tag schema-v{N} e API de commits antes de posicionar main."""
-    import sentry_sdk
-
     from editor.core.cliente_commits_github import ArquivoCommitGithub
     from editor.core.cliente_commits_github_fake import ClienteCommitsGithubFake
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
     from editor.core.telemetria_fake import TransporteSentryFake
 
+    monkeypatch.setenv("ARESTA_DESATIVAR_TELEMETRIA", "0")
     remoto_bare, sha_v10, sha_v11 = _criar_remoto_com_schema(tmp_path, criar_tag=False)
     # Cria intencionalmente uma tag schema-v10 apontando para sha_v11 (schema futuro inválido)
     repo_bare = pygit2.Repository(str(remoto_bare))
@@ -541,8 +541,10 @@ def test_garantir_base_compativel_rejeita_tag_e_api_com_schema_futuro_e_reporta_
     sync.clonar(str(remoto_bare), fazer_checkout=False)
 
     transporte = TransporteSentryFake()
-    sentry_sdk.init(
-        dsn="https://public@example.com/1", transport=transporte, default_integrations=False
+    assert inicializar_telemetria(
+        dsn="https://public@example.com/1",
+        ambiente="test",
+        transporte=transporte,
     )
     try:
         res = sync.garantir_base_compativel(
@@ -551,7 +553,7 @@ def test_garantir_base_compativel_rejeita_tag_e_api_com_schema_futuro_e_reporta_
             cliente_commits_github=fake_api_invalida,
         )
     finally:
-        sentry_sdk.init(dsn=None)
+        encerrar_telemetria(timeout=0.5)
 
     assert res.compativel is True
     assert res.origem == "base_local_preservada"
