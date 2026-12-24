@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Protocol
 
 _PADRAO_COMANDO_APROVACAO = re.compile(r"^\s*/(approve|aprovar)\s*$", re.IGNORECASE)
+CODIGO_SAIDA_RECUSA_VALIDACAO = 10
 
 _RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent
 if str(_RAIZ_REPOSITORIO) not in sys.path:  # pragma: no cover
@@ -302,8 +303,10 @@ def aguardar_e_validar_checks_pr(
             for c in falhas:
                 print(f"  - {c.nome} (bucket={c.bucket}, state={c.state})")
             print("Abortando execução do integrador (fail-fast).")
-            _registrar_github_output(caminho_github_output, "codigo_saida", "1")
-            return 1
+            _registrar_github_output(
+                caminho_github_output, "codigo_saida", str(CODIGO_SAIDA_RECUSA_VALIDACAO)
+            )
+            return CODIGO_SAIDA_RECUSA_VALIDACAO
 
         pendentes = [c for c in checks if c.bucket == "pending"]
         if not pendentes:
@@ -321,8 +324,10 @@ def aguardar_e_validar_checks_pr(
         funcao_espera(intervalo_segundos)
 
     print(f"❌ ERRO: Tempo limite esgotado aguardando checagens do PR #{numero_pr}.")
-    _registrar_github_output(caminho_github_output, "codigo_saida", "1")
-    return 1
+    _registrar_github_output(
+        caminho_github_output, "codigo_saida", str(CODIGO_SAIDA_RECUSA_VALIDACAO)
+    )
+    return CODIGO_SAIDA_RECUSA_VALIDACAO
 
 
 def configurar_identidade_git_bot(
@@ -389,29 +394,45 @@ def sincronizar_branch_com_base(
 
     for arq in conflitos:
         if arq.startswith("generated/"):
-            subprocess.run(
+            res_theirs = subprocess.run(
                 ["git", "checkout", "--theirs", "--", arq],
                 cwd=diretorio_repo,
-                check=True,
+                capture_output=True,
+                check=False,
             )
-            subprocess.run(["git", "add", "--", arq], cwd=diretorio_repo, check=True)
+            if res_theirs.returncode == 0:
+                subprocess.run(["git", "add", "--", arq], cwd=diretorio_repo, check=True)
+            else:
+                subprocess.run(["git", "rm", "-f", "--", arq], cwd=diretorio_repo, check=True)
             print(f"Conflito em artefato gerado resolvido via base: {arq}")
         else:
             caminhos_tmp: list[Path] = []
+            estagio_ausente = False
             for estagio, sufixo in [
                 ("1", ".merge_base"),
                 ("2", ".merge_ours"),
                 ("3", ".merge_theirs"),
             ]:
-                blob = subprocess.check_output(
+                res_show = subprocess.run(
                     ["git", "show", f":{estagio}:{arq}"],
                     cwd=diretorio_repo,
+                    capture_output=True,
+                    check=False,
                 )
+                if res_show.returncode != 0:
+                    estagio_ausente = True
+                    break
+                blob = res_show.stdout
                 if not blob.endswith(b"\n"):
                     blob += b"\n"
                 caminho_tmp = diretorio_repo / sufixo
                 caminho_tmp.write_bytes(blob)
                 caminhos_tmp.append(caminho_tmp)
+
+            if estagio_ausente:
+                for caminho_tmp in caminhos_tmp:
+                    caminho_tmp.unlink(missing_ok=True)
+                continue
 
             res_mf = subprocess.run(
                 [
@@ -447,7 +468,7 @@ def sincronizar_branch_com_base(
     )
     if restantes:
         print(f"❌ ERRO: Conflitos reais não resolvidos automaticamente: {restantes}")
-        return 1
+        return CODIGO_SAIDA_RECUSA_VALIDACAO
 
     _atualizar_submodulos_se_presentes(diretorio_repo)
     return 0
@@ -506,7 +527,7 @@ def aguardar_check_dco(
                 print(
                     f"❌ ERRO: O status check do DCO falhou para o PR #{numero_pr}. Merge bloqueado."
                 )
-                return 1
+                return CODIGO_SAIDA_RECUSA_VALIDACAO
 
         print("Aguardando o processamento do check DCO...")
         funcao_espera(intervalo_segundos)
@@ -514,7 +535,7 @@ def aguardar_check_dco(
     print(
         f"❌ ERRO: Tempo limite esgotado aguardando aprovação do check DCO para o PR #{numero_pr}."
     )
-    return 1
+    return CODIGO_SAIDA_RECUSA_VALIDACAO
 
 
 def _executar_deploy_generated_padrao(  # pragma: no cover
@@ -548,8 +569,10 @@ def realizar_merge_com_ressincronizacao(
     print(f"Aguardando o GitHub processar o estado de merge do PR #{numero_pr} após o push...")
     funcao_espera(espera_inicial_segundos)
 
+    ultimo_estado: EstadoMergePullRequest | None = None
     for tentativa in range(1, max_tentativas + 1):
         estado = cliente_gh.obter_estado_merge_pr(numero_pr)
+        ultimo_estado = estado
         print(
             f"Tentativa {tentativa} de {max_tentativas} - Estado do PR: "
             f"mergeable={estado.mergeable}, status={estado.merge_state_status}"
@@ -560,8 +583,9 @@ def realizar_merge_com_ressincronizacao(
                 f"⚠️ Conflito detectado com origin/{branch_base} "
                 "(outro PR pode ter sido integrado concorrentemente). Ressincronizando..."
             )
-            if sincronizar_branch_com_base(branch_base, diretorio_repo) != 0:
-                return 1
+            codigo_sync = sincronizar_branch_com_base(branch_base, diretorio_repo)
+            if codigo_sync != 0:
+                return codigo_sync
             if pastas_alteradas:
                 compilador_deploy(pastas_alteradas, diretorio_repo)
             commitar_e_enviar_alteracoes(
@@ -581,6 +605,8 @@ def realizar_merge_com_ressincronizacao(
         "Falha ao realizar o merge após várias tentativas. "
         "Pode haver um conflito real ou bloqueio de branch protection."
     )
+    if ultimo_estado is not None and ultimo_estado.mergeable == "CONFLICTING":
+        return CODIGO_SAIDA_RECUSA_VALIDACAO
     return 1
 
 

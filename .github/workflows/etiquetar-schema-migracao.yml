@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+name: Etiquetar Marco de Schema (schema-vN)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'migracoes/**'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  etiquetar-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gerar Token do GitHub App
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - name: Checkout Leve da Main
+        uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/etiquetar_schema_lib.py
+            migracoes/
+
+      - name: Garantir Referência Anterior em Push Multi-Commit
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: |
+          if ! git rev-parse --verify "${{ github.event.before }}^{commit}" >/dev/null 2>&1; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "${{ github.event.before }}"
+          fi
+
+      - name: Criar e Enviar Tag schema-vN se Migração Aumentou
+        env:
+          REF_ANTERIOR: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${APP_SLUG}[bot]@users.noreply.github.com"
+          python3 scripts/etiquetar_schema_lib.py \
+            --repo . \
+            --ref-atual HEAD \
+            --ref-anterior "$REF_ANTERIOR" \
+            --push

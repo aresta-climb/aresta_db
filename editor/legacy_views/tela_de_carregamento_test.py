@@ -96,6 +96,25 @@ def test_tela_de_carregamento_exibe_mensagem_vazia(qtbot, storage_real: Gerencia
     assert not tela.lista_croquis.isVisible()
 
 
+def _commitar_base_oficial_git(storage_real: GerenciadorCaminhos, arquivos: dict[str, str]) -> None:
+    """Inicializa `base_repo` como repositório Git real com `refs/heads/main` contendo `arquivos`."""
+    import pygit2
+
+    caminho_repo = storage_real.obter_caminho_base_repo()
+    caminho_repo.mkdir(parents=True, exist_ok=True)
+    repo = pygit2.init_repository(str(caminho_repo), initial_head="main")
+    for rel, conteudo in arquivos.items():
+        destino = caminho_repo / rel
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(conteudo, encoding="utf-8")
+    repo.index.add_all()
+    repo.index.write()
+    tree_oid = repo.index.write_tree()
+    autor = pygit2.Signature("Teste", "teste@aresta.local")
+    repo.create_commit("refs/heads/main", autor, autor, "Commit oficial teste", tree_oid, [])
+    repo.set_head("refs/heads/main")
+
+
 def test_tela_de_carregamento_editar_oficial_sem_prompt_resumo(
     qtbot, storage_real: GerenciadorCaminhos
 ):
@@ -103,12 +122,14 @@ def test_tela_de_carregamento_editar_oficial_sem_prompt_resumo(
     Garante que clicar em 'Editar croqui oficial' abre o DialogoBuscaCroqui com o primeiro
     item já pré-selecionado e, ao confirmar, importa o croqui diretamente sem QInputDialog.
     """
-    pasta_oficial = storage_real.obter_caminho_base_repo() / "database" / "br_mg_oficial"
-    pasta_oficial.mkdir(parents=True, exist_ok=True)
-    (pasta_oficial / "croqui.yaml").write_text(
-        "id: br_mg_oficial\nnome: Croqui Oficial\nultima_migracao: 5\n"
-        "picos:\n  - nome: Croqui Oficial\n    estado: MG\n",
-        encoding="utf-8",
+    _commitar_base_oficial_git(
+        storage_real,
+        {
+            "database/br_mg_oficial/croqui.yaml": (
+                "id: br_mg_oficial\nnome: Croqui Oficial\nultima_migracao: 5\n"
+                "picos:\n  - nome: Croqui Oficial\n    estado: MG\n"
+            )
+        },
     )
 
     tela = TelaDeCarregamento(storage=storage_real, usuario="TesteUser")
@@ -600,10 +621,10 @@ def test_tela_de_carregamento_erros_ao_importar_oficial_e_abrir_item(
     qtbot, storage_real: GerenciadorCaminhos
 ):
     """Garante exibição de alerta de erro quando oficial falha na compilação ou histórico está corrompido."""
-    pasta_oficial = storage_real.obter_caminho_base_repo() / "database" / "br_mg_invalido"
-    pasta_oficial.mkdir(parents=True, exist_ok=True)
-    # croqui.yaml inválido (sem campos obrigatórios/YAML quebrado) para falhar na compilação
-    (pasta_oficial / "croqui.yaml").write_text(":::yaml_quebrado\n[\n", encoding="utf-8")
+    _commitar_base_oficial_git(
+        storage_real,
+        {"database/br_mg_invalido/croqui.yaml": ":::yaml_quebrado\n[\n"},
+    )
 
     pasta_hist = storage_real.obter_caminho_croquis_experimentais() / "20260501_hist_corrompido"
     pasta_hist.mkdir(parents=True, exist_ok=True)
@@ -953,3 +974,66 @@ def test_tela_de_carregamento_criar_com_ia_anexa_pdf_e_limpa_cwd_ao_cancelar(
         assert gerenciador.obter_sessao_janela(tela._chave_sessao_ia) is None
     finally:
         gerenciador.encerrar()
+
+
+def test_tela_de_carregamento_bloqueia_importar_oficial_quando_base_incompativel(
+    qtbot, tmp_path
+) -> None:
+    """Quando base_incompativel=True ou oficial está em schema futuro, exibe aviso claro mantendo rascunhos acessíveis."""
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    storage_real = GerenciadorCaminhos()
+    storage_real.obter_diretorio_base = lambda: tmp_path / "app_base_incomp"  # type: ignore[method-assign]
+    storage_real.inicializar_diretorios()
+
+    tela = TelaDeCarregamento(storage=storage_real, base_incompativel=True)
+    qtbot.addWidget(tela)
+
+    mensagens: list[tuple[str, str]] = []
+
+    def _fechar_modal(modal: QWidget) -> None:
+        if isinstance(modal, QMessageBox):
+            mensagens.append((modal.windowTitle(), modal.text()))
+            modal.accept()
+
+    _interagir_com_modal_ativo(tela, _fechar_modal)
+    tela.ao_clicar_oficial()
+
+    assert len(mensagens) == 1
+    assert "Atualização" in mensagens[0][0]
+    assert "rascunhos locais" in mensagens[0][1]
+    assert tela.caminho_croqui_selecionado is None
+    tela.close()
+
+    # Também cobre ErroSchemaIncompativel ao selecionar oficial em schema futuro
+    versao_futura = obter_ultima_versao_migracao() + 4
+    _commitar_base_oficial_git(
+        storage_real,
+        {
+            "database/br_mg_futuro/croqui.yaml": (
+                f"id: br_mg_futuro\nnome: Futuro\nultima_migracao: {versao_futura}\n"
+            )
+        },
+    )
+    tela2 = TelaDeCarregamento(storage=storage_real, base_incompativel=False)
+    qtbot.addWidget(tela2)
+    mensagens2: list[tuple[str, str]] = []
+
+    def _aceitar_busca_e_capturar_aviso(modal: QWidget) -> None:
+        assert isinstance(modal, DialogoBuscaCroqui)
+
+        def _fechar_aviso(aviso_modal: QWidget) -> None:
+            if isinstance(aviso_modal, QMessageBox):
+                mensagens2.append((aviso_modal.windowTitle(), aviso_modal.text()))
+                aviso_modal.accept()
+
+        _interagir_com_modal_ativo(tela2, _fechar_aviso)
+        modal.accept()
+
+    _interagir_com_modal_ativo(tela2, _aceitar_busca_e_capturar_aviso)
+    tela2.ao_clicar_oficial()
+    assert len(mensagens2) == 1
+    assert "Atualização" in mensagens2[0][0]
+    assert str(versao_futura) in mensagens2[0][1]
+    assert tela2.caminho_croqui_selecionado is None
+    tela2.close()

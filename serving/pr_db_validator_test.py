@@ -14,6 +14,7 @@ from scripts.gerenciar_uids_lib import gerar_uid
 from scripts.migrador import obter_ultima_versao_migracao
 from serving.cliente_r2_fake import ClienteR2Fake
 from serving.pr_db_validator import (
+    CODIGO_SAIDA_RECUSA_VALIDACAO,
     main,
     validar_cabecalhos_e_licencas,
     validar_pull_request,
@@ -120,6 +121,135 @@ def test_validar_versoes_migracao_cenarios(tmp_path: Path) -> None:
     erros_corr = validar_versoes_migracao([pasta_corrompida], versao_esperada=10)
     assert len(erros_corr) == 1
     assert "Erro ao verificar versão de migração" in erros_corr[0]
+
+    # Booleano, string, versão futura e UTF-8 inválido devem falhar estritamente
+    pasta_bool = tmp_path / "bool"
+    pasta_bool.mkdir()
+    (pasta_bool / "croqui.yaml").write_text("id: b\nultima_migracao: true\n", encoding="utf-8")
+    erros_bool = validar_versoes_migracao([pasta_bool], versao_esperada=10)
+    assert len(erros_bool) == 1
+    assert "inválido" in erros_bool[0]
+
+    pasta_str = tmp_path / "str"
+    pasta_str.mkdir()
+    (pasta_str / "croqui.yaml").write_text('id: s\nultima_migracao: "10"\n', encoding="utf-8")
+    assert len(validar_versoes_migracao([pasta_str], versao_esperada=10)) == 1
+
+    pasta_futura = tmp_path / "futura"
+    pasta_futura.mkdir()
+    (pasta_futura / "croqui.yaml").write_text("id: f\nultima_migracao: 11\n", encoding="utf-8")
+    erros_fut = validar_versoes_migracao([pasta_futura], versao_esperada=10)
+    assert len(erros_fut) == 1
+    assert "superior" in erros_fut[0]
+
+    pasta_bin = tmp_path / "bin"
+    pasta_bin.mkdir()
+    (pasta_bin / "croqui.yaml").write_bytes(b"\xff\xfe\x00")
+    assert len(validar_versoes_migracao([pasta_bin], versao_esperada=10)) == 1
+
+
+def test_validar_versoes_migracao_bloqueia_bypass_refs_pull_merge_via_head_sha(
+    tmp_path: Path,
+) -> None:
+    """
+    Simula bypass via `refs/pull/N/merge`: o disco já tem `ultima_migracao` atualizada,
+    mas o blob real no commit `head.sha` da PR ainda está defasado -> deve recusar com código 10.
+    """
+    import pygit2
+    import pytest
+
+    esperada = obter_ultima_versao_migracao()
+    repo_dir = tmp_path / "repo_git_pr"
+    pasta_croqui = _preparar_mini_repositorio(repo_dir, ultima_migracao=esperada)
+
+    repo = pygit2.init_repository(str(repo_dir), initial_head="main")
+    autor = pygit2.Signature("Autor PR", "autor@aresta.local")
+
+    # 1. Commit head.sha da PR com ultima_migracao=1 (defasado), enquanto o disco fica com `esperada`
+    idx_head = pygit2.Index()
+    blob_defasado = repo.create_blob(b"id: cipo_teste\nultima_migracao: 1\n")
+    idx_head.add(
+        pygit2.IndexEntry(
+            "database/cipo_teste/croqui.yaml", blob_defasado, pygit2.GIT_FILEMODE_BLOB
+        )
+    )
+    sha_defasado = str(
+        repo.create_commit(None, autor, autor, "PR defasada", idx_head.write_tree(repo), [])
+    )
+
+    erros_bypass = validar_versoes_migracao(
+        [pasta_croqui],
+        versao_esperada=esperada,
+        commit_head_sha=sha_defasado,
+        raiz_repositorio=repo_dir,
+    )
+    assert len(erros_bypass) == 1
+    assert "desatualizada" in erros_bypass[0]
+    assert f"head.sha ({sha_defasado[:8]})" in erros_bypass[0]
+
+    # Via CLI main() com --commit-head-sha deve sair com CODIGO_SAIDA_RECUSA_VALIDACAO (10)
+    assert (
+        main(
+            argv=["--pastas", str(pasta_croqui), "--commit-head-sha", sha_defasado],
+            raiz_repositorio=repo_dir,
+        )
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
+
+    # 2. Commit head.sha com YAML corrompido gera erro de validação
+    idx_corrompido = pygit2.Index()
+    idx_corrompido.add(
+        pygit2.IndexEntry(
+            "database/cipo_teste/croqui.yaml",
+            repo.create_blob(b"chave: [quebrado"),
+            pygit2.GIT_FILEMODE_BLOB,
+        )
+    )
+    sha_corrompido = str(
+        repo.create_commit(None, autor, autor, "YAML invalido", idx_corrompido.write_tree(repo), [])
+    )
+    assert (
+        len(
+            validar_versoes_migracao(
+                [pasta_croqui],
+                versao_esperada=esperada,
+                commit_head_sha=sha_corrompido,
+                raiz_repositorio=repo_dir,
+            )
+        )
+        == 1
+    )
+
+    # 3. Commit head.sha válido (ultima_migracao == esperada) e pasta ausente no blob passam
+    idx_ok = pygit2.Index()
+    idx_ok.add(
+        pygit2.IndexEntry(
+            "database/cipo_teste/croqui.yaml",
+            repo.create_blob(f"id: cipo_teste\nultima_migracao: {esperada}\n".encode()),
+            pygit2.GIT_FILEMODE_BLOB,
+        )
+    )
+    sha_ok = str(repo.create_commit(None, autor, autor, "PR ok", idx_ok.write_tree(repo), []))
+    pasta_ausente_head = repo_dir / "database" / "nao_no_head"
+    pasta_ausente_head.mkdir(parents=True)
+    assert (
+        validar_versoes_migracao(
+            [pasta_croqui, pasta_ausente_head],
+            versao_esperada=esperada,
+            commit_head_sha=sha_ok,
+            raiz_repositorio=repo_dir,
+        )
+        == []
+    )
+
+    # 4. Commit head.sha inexistente no repositório propaga RuntimeError (erro interno CI, não código 10)
+    with pytest.raises(RuntimeError, match="não encontrado no repositório"):
+        validar_versoes_migracao(
+            [pasta_croqui],
+            versao_esperada=esperada,
+            commit_head_sha="a" * 40,
+            raiz_repositorio=repo_dir,
+        )
 
 
 def test_validar_pull_request_compila_gera_diff_resumo_html_e_publica_no_r2(
@@ -337,7 +467,7 @@ def test_validar_pull_request_erros_cabecalho_pasta_migracao_e_compilacao(
 
 
 def test_main_cli_validacao_limpeza_pr_e_codigos_saida(tmp_path: Path) -> None:
-    """Deve retornar códigos 0 (sucesso/limpeza), 1 (falha de validação) e 2 (argumentos inválidos)."""
+    """Deve retornar códigos 0 (sucesso/limpeza), 10 (recusa de validação) e 2 (argumentos inválidos), propagando bugs internos."""
     repo_pr = tmp_path / "repo_cli"
     pasta_pr = _preparar_mini_repositorio(repo_pr)
     fake_r2 = ClienteR2Fake()
@@ -368,12 +498,30 @@ def test_main_cli_validacao_limpeza_pr_e_codigos_saida(tmp_path: Path) -> None:
     # Limpeza sem credenciais R2 no ambiente
     assert main(argv=["--limpar-pr", "42"], ambiente={}, raiz_repositorio=repo_pr) == 0
 
-    # Falha legítima de validação (código 1)
+    # Falha legítima de validação (código 10)
     cod_falha = main(
         argv=["--pastas", str(tmp_path / "inexistente")],
         raiz_repositorio=repo_pr,
     )
-    assert cod_falha == 1
+    assert cod_falha == CODIGO_SAIDA_RECUSA_VALIDACAO
+
+    # Erro interno inesperado em deploy() (ex.: chave de shadow state ext_metadados) propaga sem virar código 10
+    repo_bug = tmp_path / "repo_bug_interno"
+    pasta_bug = _preparar_mini_repositorio(repo_bug)
+    (pasta_bug / "croqui.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        "id: cipo_teste\n"
+        "uid: u1234567890123\n"
+        "nome: Croqui Shadow\n"
+        "ext_metadados:\n  caminho: vazado\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    import pytest
+
+    with pytest.raises(RuntimeError, match="ext_metadados|shadow|Shadow|desconhecido|Unknown"):
+        validar_pull_request([str(pasta_bug)], raiz_repositorio=repo_bug)
 
     # Argumentos inválidos da CLI (código 2)
     assert main(argv=["--pastas"], raiz_repositorio=repo_pr) == 2

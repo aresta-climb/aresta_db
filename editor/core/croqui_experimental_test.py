@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import os
+from pathlib import Path
 
 import pygit2
 import pytest
@@ -190,59 +191,176 @@ def test_compilar_croqui_falha_sem_yaml(gerenciador, storage_temp):
     assert "Erro durante a compilação" in str(excinfo.value)
 
 
+def _criar_repo_base_com_main(
+    caminho_repo: Path,
+    arquivos: dict[str, str],
+    mensagem: str = "Commit oficial na main",
+) -> tuple[pygit2.Repository, str]:
+    """Inicializa repositório Git real com branch `refs/heads/main` contendo `arquivos`."""
+    caminho_repo.mkdir(parents=True, exist_ok=True)
+    repo = pygit2.init_repository(str(caminho_repo), initial_head="main")
+    for rel, conteudo in arquivos.items():
+        destino = caminho_repo / rel
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(conteudo, encoding="utf-8")
+    repo.index.add_all()
+    repo.index.write()
+    tree_oid = repo.index.write_tree()
+    autor = pygit2.Signature("Teste", "teste@aresta.local")
+    commit_oid = repo.create_commit("refs/heads/main", autor, autor, mensagem, tree_oid, [])
+    repo.set_head("refs/heads/main")
+    return repo, str(commit_oid)
+
+
 def test_criar_croqui_a_partir_de_oficial_sucesso(gerenciador, storage_temp):
-    """Verifica se cria corretamente um experimental a partir de um oficial."""
-    # DADO um croqui oficial simulado no repositório base
+    """Verifica se cria corretamente um experimental a partir da árvore de `refs/heads/main`."""
     id_oficial = "br_mg_itambe"
     caminho_repo = storage_temp.obter_caminho_base_repo()
-    caminho_oficial = caminho_repo / "database" / id_oficial
-    caminho_oficial.mkdir(parents=True)
-
-    # Criar alguns arquivos oficiais
-    (caminho_oficial / "croqui.yaml").write_text(
-        "id: br_mg_itambe\nnome: Pico do Itambé\nestado: MG\nultima_migracao: 7\n",
-        encoding="utf-8",
+    _, sha_main = _criar_repo_base_com_main(
+        caminho_repo,
+        {
+            f"database/{id_oficial}/croqui.yaml": (
+                "id: br_mg_itambe\nnome: Pico do Itambé\nestado: MG\nultima_migracao: 7\n"
+            ),
+            f"database/{id_oficial}/setor_a/setor.yaml": "nome: Setor A",
+        },
     )
-    setor_dir = caminho_oficial / "setor_a"
-    setor_dir.mkdir()
-    (setor_dir / "setor.yaml").write_text("nome: Setor A", encoding="utf-8")
 
-    # QUANDO criar o experimental a partir desse oficial
     caminho_exp = gerenciador.criar_croqui_a_partir_de_oficial(id_oficial, "Renato")
 
-    # ENTÃO os arquivos devem ter sido copiados para a pasta database e compilados
     assert (caminho_exp / "database" / "croqui.yaml").is_file()
     assert (caminho_exp / "database" / "setor_a" / "setor.yaml").is_file()
     assert (caminho_exp / "compilado" / "compilado.binarypb").is_file()
 
-    # E os metadados experimentais devem estar corretos
     yaml_meta = caminho_exp / "croqui_experimental.yaml"
     dados_meta = carregar_yaml(yaml_meta.read_text(encoding="utf-8"))
     assert "Renato" in dados_meta["autores"]
+    assert dados_meta["commit_base_sha"] == sha_main
     assert "resumo_edicao" not in dados_meta
-
-    # E não deve criar repositório git local redundante na pasta do croqui experimental
     assert not (caminho_exp / ".git").exists()
 
 
+def test_criar_croqui_a_partir_de_oficial_le_refs_heads_main_mesmo_com_head_em_edicao(
+    gerenciador, storage_temp
+):
+    """Mesmo com HEAD em branch `edicao-*`, novo rascunho oficial copia a árvore limpa e SHA de `refs/heads/main`."""
+    id_oficial = "br_mg_capelinha"
+    caminho_repo = storage_temp.obter_caminho_base_repo()
+    repo, sha_main = _criar_repo_base_com_main(
+        caminho_repo,
+        {
+            f"database/{id_oficial}/croqui.yaml": (
+                "id: br_mg_capelinha\nnome: Capelinha Oficial\nestado: MG\nultima_migracao: 10\n"
+            ),
+        },
+    )
+
+    # Cria e faz checkout de uma branch `edicao-*` com conteúdo alterado no working tree
+    commit_main = repo.lookup_reference("refs/heads/main").peel(pygit2.Commit)
+    branch_ed = repo.branches.local.create("edicao-outro-12345678", commit_main)
+    repo.checkout(branch_ed)
+    (caminho_repo / "database" / id_oficial / "croqui.yaml").write_text(
+        "id: br_mg_capelinha\nnome: SUJO NA BRANCH EDICAO\nestado: MG\nultima_migracao: 10\n",
+        encoding="utf-8",
+    )
+    repo.index.add_all()
+    repo.index.write()
+    tree_ed = repo.index.write_tree()
+    autor = pygit2.Signature("Autor", "autor@aresta.local")
+    repo.create_commit(
+        "refs/heads/edicao-outro-12345678",
+        autor,
+        autor,
+        "Commit na branch de PR",
+        tree_ed,
+        [commit_main.id],
+    )
+
+    caminho_exp = gerenciador.criar_croqui_a_partir_de_oficial(id_oficial, "Renato")
+
+    dados_croqui = carregar_yaml((caminho_exp / "database" / "croqui.yaml").read_text("utf-8"))
+    dados_meta = carregar_yaml((caminho_exp / "croqui_experimental.yaml").read_text("utf-8"))
+    assert dados_croqui["nome"] == "Capelinha Oficial"
+    assert dados_meta["commit_base_sha"] == sha_main
+
+
+def test_criar_croqui_a_partir_de_oficial_bloqueia_schema_futuro_antes_de_criar_pasta(
+    gerenciador, storage_temp
+):
+    """Croqui oficial com ultima_migracao futura falha com ErroSchemaIncompativel sem criar pasta."""
+    from scripts.migrador import ErroSchemaIncompativel, obter_ultima_versao_migracao
+
+    versao_atual = obter_ultima_versao_migracao()
+    id_oficial = "br_mg_futuro"
+    caminho_repo = storage_temp.obter_caminho_base_repo()
+    _criar_repo_base_com_main(
+        caminho_repo,
+        {
+            f"database/{id_oficial}/croqui.yaml": (
+                f"id: {id_oficial}\nnome: Futuro\nestado: MG\nultima_migracao: {versao_atual + 3}\n"
+            ),
+        },
+    )
+
+    with pytest.raises(ErroSchemaIncompativel) as exc_info:
+        gerenciador.criar_croqui_a_partir_de_oficial(id_oficial, "Renato")
+
+    assert exc_info.value.versao_croqui == versao_atual + 3
+    assert exc_info.value.versao_suportada == versao_atual
+    assert list(storage_temp.obter_caminho_croquis_experimentais().iterdir()) == []
+
+
+def test_criar_croqui_a_partir_de_oficial_falha_sem_repo_git_valido(gerenciador, storage_temp):
+    """Sem repositório Git com refs/heads/main no base_repo, falha explicitamente (sem fallback)."""
+    caminho_repo = storage_temp.obter_caminho_base_repo()
+    pasta_sem_git = caminho_repo / "database" / "br_mg_sem_git"
+    pasta_sem_git.mkdir(parents=True)
+    (pasta_sem_git / "croqui.yaml").write_text(
+        "id: br_mg_sem_git\nnome: Sem Git\nultima_migracao: 7\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(RuntimeError, match="repositório base"):
+        gerenciador.criar_croqui_a_partir_de_oficial("br_mg_sem_git", "Renato")
+    assert list(storage_temp.obter_caminho_croquis_experimentais().iterdir()) == []
+
+    # Repositório Git inicializado mas sem branch refs/heads/main também falha explicitamente
+    pygit2.init_repository(str(caminho_repo), initial_head="outra")
+    with pytest.raises(RuntimeError, match="refs/heads/main"):
+        gerenciador.criar_croqui_a_partir_de_oficial("br_mg_sem_git", "Renato")
+
+
 def test_criar_croqui_a_partir_de_oficial_cleanup_em_falha(gerenciador, storage_temp):
-    """Verifica se remove a pasta se falhar ao criar a partir de oficial."""
-    # DADO um oficial que não existe (vai falhar)
-    id_oficial = "oficial_fantasma"
+    """Falha sem pasta órfã quando oficial não existe, é arquivo ou falha na compilação."""
+    caminho_repo = storage_temp.obter_caminho_base_repo()
+    _, sha_main = _criar_repo_base_com_main(
+        caminho_repo,
+        {
+            "database/arquivo_nao_pasta": "nao sou pasta",
+            "database/incompleto/leiame.txt": "sem croqui.yaml",
+        },
+    )
 
-    # QUANDO tentar criar
     with pytest.raises(FileNotFoundError):
-        gerenciador.criar_croqui_a_partir_de_oficial(id_oficial, "User")
+        gerenciador.criar_croqui_a_partir_de_oficial("oficial_fantasma", "User")
 
-    # ENTÃO nenhuma pasta nova deve restar no storage (exceto a pasta base vazia)
+    with pytest.raises(FileNotFoundError, match="não é um diretório"):
+        gerenciador.criar_croqui_a_partir_de_oficial("arquivo_nao_pasta", "User")
+
+    with pytest.raises(RuntimeError, match="Erro durante a compilação"):
+        gerenciador.criar_croqui_a_partir_de_oficial("incompleto", "User")
+
     diretorio_exp = storage_temp.obter_caminho_croquis_experimentais()
-    pastas = list(diretorio_exp.iterdir())
-    assert len(pastas) == 0
+    assert list(diretorio_exp.iterdir()) == []
+
+    # E criar_novo_croqui quando base_repo tem refs/heads/main grava commit_base_sha corretamente
+    caminho_novo = gerenciador.criar_novo_croqui("br_mg_com_sha", "Pico SHA", "MG", "User")
+    dados_meta = carregar_yaml((caminho_novo / "croqui_experimental.yaml").read_text("utf-8"))
+    assert dados_meta["commit_base_sha"] == sha_main
 
 
 def test_id_original_salvo_ao_criar_e_importar(gerenciador, storage_temp):
     """Verifica se o id_original é salvo no yaml ao criar novo ou importar de oficial."""
-    # Teste 1: Criar novo
     id_novo = "br_sp_novo_teste"
     caminho_novo = gerenciador.criar_novo_croqui(id_novo, "Pico Novo", "SP", "User")
 
@@ -250,14 +368,15 @@ def test_id_original_salvo_ao_criar_e_importar(gerenciador, storage_temp):
     dados_novo = carregar_yaml(yaml_novo.read_text(encoding="utf-8"))
     assert dados_novo.get("id_original") == id_novo
 
-    # Teste 2: Criar a partir de oficial
     id_oficial = "br_sp_oficial_teste"
     caminho_repo = storage_temp.obter_caminho_base_repo()
-    caminho_oficial = caminho_repo / "database" / id_oficial
-    caminho_oficial.mkdir(parents=True)
-    (caminho_oficial / "croqui.yaml").write_text(
-        f"id: {id_oficial}\nnome: Pico Oficial\nestado: SP\nultima_migracao: 7\n",
-        encoding="utf-8",
+    _criar_repo_base_com_main(
+        caminho_repo,
+        {
+            f"database/{id_oficial}/croqui.yaml": (
+                f"id: {id_oficial}\nnome: Pico Oficial\nestado: SP\nultima_migracao: 7\n"
+            ),
+        },
     )
 
     caminho_exp = gerenciador.criar_croqui_a_partir_de_oficial(id_oficial, "User")
@@ -327,28 +446,19 @@ def test_renomear_pasta_croqui_limpa_compilado_antigo(gerenciador, storage_temp)
 
 
 def test_criar_croqui_a_partir_de_oficial_com_commit_base_sha(gerenciador, storage_temp):
-    """Verifica se o commit_base_sha é gravado nos metadados ao criar a partir de oficial."""
+    """Verifica se o commit_base_sha é gravado nos metadados a partir de refs/heads/main."""
     caminho_repo = storage_temp.obter_caminho_base_repo()
-    caminho_repo.mkdir(parents=True, exist_ok=True)
-    repo = pygit2.init_repository(str(caminho_repo), False)
-
-    # Cria pasta e arquivo de croqui oficial simulado
     id_oficial = "br_mg_oficial"
-    pasta_oficial = caminho_repo / "database" / id_oficial
-    pasta_oficial.mkdir(parents=True)
-    (pasta_oficial / "croqui.yaml").write_text(
-        "id: br_mg_oficial\nnome: Oficial\nultima_migracao: 5\n"
-        "picos:\n  - nome: Oficial\n    estado: MG\n",
-        encoding="utf-8",
+    _, commit_sha = _criar_repo_base_com_main(
+        caminho_repo,
+        {
+            f"database/{id_oficial}/croqui.yaml": (
+                "id: br_mg_oficial\nnome: Oficial\nultima_migracao: 5\n"
+                "picos:\n  - nome: Oficial\n    estado: MG\n"
+            )
+        },
+        mensagem="Commit base de teste",
     )
-
-    # Cria um commit no repositório base
-    repo.index.add_all(["database"])
-    repo.index.write()
-    tree = repo.index.write_tree()
-    autor = pygit2.Signature("Teste", "teste@aresta.local")
-    commit_oid = repo.create_commit("HEAD", autor, autor, "Commit base de teste", tree, [])
-    commit_sha = str(commit_oid)
 
     caminho_exp = gerenciador.criar_croqui_a_partir_de_oficial(id_oficial, "Renato")
 
@@ -466,3 +576,16 @@ def test_compilar_croqui_preserva_erro_validacao_e_nao_mascara_erro_interno(
         gerenciador.compilar_croqui(pasta_shadow)
     assert not isinstance(exc_interno.value, ErroValidacaoCompilacao)
     assert exc_interno.value.__cause__ is not None
+
+
+def test_criar_novo_croqui_em_instalacao_limpa_com_base_sem_ref_main(
+    gerenciador, storage_temp
+) -> None:
+    """Em instalação limpa com base_incompativel (repo .git sem refs/heads/main), criar_novo_croqui funciona."""
+    caminho_repo = storage_temp.obter_caminho_base_repo()
+    pygit2.init_repository(str(caminho_repo), initial_head="main")
+
+    caminho_exp = gerenciador.criar_novo_croqui("br_mg_novo_limpo", "Pico Limpo", "MG", "Usuario")
+    dados = carregar_yaml((caminho_exp / "croqui_experimental.yaml").read_text(encoding="utf-8"))
+    assert not dados.get("commit_base_sha")
+    assert (caminho_exp / "database" / "croqui.yaml").is_file()

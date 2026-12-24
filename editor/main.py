@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import contextlib
 import os
 import sys
 
@@ -327,6 +328,8 @@ class ControladorAplicativo:
         self.tarefa.solicitar_login_ui.connect(self.abertura.iniciar_fluxo_login)
         self.tarefa.atualizacao_disponivel.connect(self.ao_detectar_atualizacao)
         self.tarefa.sucesso.connect(self.executar_selecao)
+        if hasattr(self.tarefa, "schema_incompativel"):
+            self.tarefa.schema_incompativel.connect(self.mostrar_aviso_schema_incompativel)
         self.tarefa.erro.connect(self.mostrar_erro)
         if isinstance(self.tarefa, QObject):
             self._tarefa_conectada = self.tarefa
@@ -350,6 +353,9 @@ class ControladorAplicativo:
         tarefa.solicitar_login_ui.disconnect(self.abertura.iniciar_fluxo_login)  # type: ignore[attr-defined]
         tarefa.atualizacao_disponivel.disconnect(self.ao_detectar_atualizacao)  # type: ignore[attr-defined]
         tarefa.sucesso.disconnect(self.executar_selecao)  # type: ignore[attr-defined]
+        if hasattr(tarefa, "schema_incompativel"):
+            with contextlib.suppress(RuntimeError, TypeError):
+                tarefa.schema_incompativel.disconnect(self.mostrar_aviso_schema_incompativel)
         tarefa.erro.disconnect(self.mostrar_erro)  # type: ignore[attr-defined]
 
     def ao_login_concluido(self, sessao: Any | None) -> None:
@@ -526,16 +532,23 @@ class ControladorAplicativo:
                 setattr(self.app, "servidor_local", iniciar_trava_selecao())
 
             usuario = self.tarefa.sessao_usuario.nome_completo if self.tarefa.sessao_usuario else ""
+            res_compat = getattr(self.tarefa, "resultado_compatibilidade_base", None)
+            base_incompativel = bool(res_compat is not None and not res_compat.compativel)
             tela_carregamento_cls = sys.modules[__name__].TelaDeCarregamento
+            kwargs_tela: dict[str, Any] = {
+                "usuario": usuario,
+                "servidor_mcp": self.servidor_mcp,
+                "diretorio_sessao_mcp": self._diretorio_sessao_mcp,
+                "verificar_trava_croqui": self._ativar_trava_croqui,
+                "gerenciador_agente_ia": self.gerenciador_agente_ia,
+                "carregar_catalogo_ia_automatico": self._iniciar_rede_mcp,
+                "flags_experimentais": self.flags_experimentais,
+            }
+            if base_incompativel:
+                kwargs_tela["base_incompativel"] = True
             self.tela_carregamento = tela_carregamento_cls(
                 self.tarefa.storage,
-                usuario=usuario,
-                servidor_mcp=self.servidor_mcp,
-                diretorio_sessao_mcp=self._diretorio_sessao_mcp,
-                verificar_trava_croqui=self._ativar_trava_croqui,
-                gerenciador_agente_ia=self.gerenciador_agente_ia,
-                carregar_catalogo_ia_automatico=self._iniciar_rede_mcp,
-                flags_experimentais=self.flags_experimentais,
+                **kwargs_tela,
             )
 
             if hasattr(self.tela_carregamento, "garantir_servidor_mcp"):
@@ -803,6 +816,22 @@ class ControladorAplicativo:
             f"Falha crítica ao iniciar o Editor ({etapa}):\n{erro}",
             ja_reportado=True,
         )
+
+    def mostrar_aviso_schema_incompativel(self, mensagem: str) -> None:
+        """Exibe aviso amigável sem abrir Issue no Sentry quando o croqui local exige editor mais novo."""
+        if self.abertura:
+            self.abertura.hide()
+        from editor.views.dialogos_mensagem import exibir_aviso
+
+        exibir_aviso(
+            None,
+            "Atualização Necessária",
+            mensagem,
+            etapa="editor.main.schema_incompativel_local",
+        )
+        if self.abertura:
+            self.abertura.close()
+        QApplication.quit()
 
     def mostrar_erro(self, mensagem: str, *, ja_reportado: bool = False) -> None:
         if self.abertura:

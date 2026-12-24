@@ -19,7 +19,11 @@ from editor.core.serializacao_util import (
 from editor.core.storage import GerenciadorCaminhos
 from scripts.deploy_generated import ErroValidacaoCompilacao, deploy
 from scripts.gerenciar_uids_lib import gerar_uid
-from scripts.migrador import obter_ultima_versao_migracao
+from scripts.migrador import (
+    ErroSchemaIncompativel,
+    obter_ultima_versao_migracao,
+    obter_versao_migracao_bytes_yaml,
+)
 
 
 class GerenciadorCroquiExperimental:
@@ -70,21 +74,57 @@ class GerenciadorCroquiExperimental:
 
         return caminho_raiz
 
-    def _obter_commit_base_sha(self) -> str:
-        """Retorna o hash SHA do HEAD do repositório base local se existir."""
+    def _obter_commit_main_repo_base(self) -> tuple[pygit2.Repository, pygit2.Commit]:
+        """Abre o repositório base e exige a referência local canônica `refs/heads/main`."""
+        caminho_repo = self.caminhos.obter_caminho_base_repo()
         try:
-            caminho_repo = self.caminhos.obter_caminho_base_repo()
-            if caminho_repo.exists():
-                repo = pygit2.Repository(str(caminho_repo))
-                if not repo.head_is_unborn:
-                    return str(repo.head.target)
+            repo = pygit2.Repository(str(caminho_repo))
         except Exception as exc:
-            from editor.core.registro_log import obter_logger
+            raise RuntimeError(
+                f"Não foi possível abrir o repositório base Git em {caminho_repo}: {exc}"
+            ) from exc
 
-            obter_logger("croqui_experimental").warning(
-                "Não foi possível obter commit HEAD do repositório base: %s", exc
-            )
-        return ""
+        try:
+            ref_main = repo.lookup_reference("refs/heads/main")
+            commit_main = ref_main.peel(pygit2.Commit)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Referência obrigatória 'refs/heads/main' ausente no repositório base em {caminho_repo}."
+            ) from exc
+        return repo, commit_main
+
+    def _obter_commit_base_sha(self) -> str:
+        """
+        Retorna o hash SHA de `refs/heads/main` do repositório base quando disponível,
+        ou string vazia quando o repositório ainda não possui `refs/heads/main` (ex.:
+        instalação limpa em modo `base_incompativel`).
+        """
+        caminho_repo = self.caminhos.obter_caminho_base_repo()
+        if not (caminho_repo / ".git").exists():
+            return ""
+        repo = pygit2.Repository(str(caminho_repo))
+        try:
+            ref_main = repo.lookup_reference("refs/heads/main")
+        except KeyError:
+            return ""
+        return str(ref_main.peel(pygit2.Commit).id)
+
+    @staticmethod
+    def _extrair_arvore_para_diretorio(
+        repo: pygit2.Repository,
+        arvore: pygit2.Tree,
+        destino: Path,
+    ) -> None:
+        """Extrai recursivamente os blobs de uma `pygit2.Tree` para o diretório `destino`."""
+        destino.mkdir(parents=True, exist_ok=True)
+        for entrada in arvore:
+            assert entrada.name is not None
+            obj = repo[entrada.id]
+            alvo = destino / entrada.name
+            if isinstance(obj, pygit2.Tree):
+                GerenciadorCroquiExperimental._extrair_arvore_para_diretorio(repo, obj, alvo)
+            elif isinstance(obj, pygit2.Blob):
+                alvo.write_bytes(obj.data)
 
     def criar_novo_croqui(
         self, id_croqui: str, pico: str, estado: str, nome_usuario: str, log_dialog: Any = None
@@ -126,34 +166,61 @@ class GerenciadorCroquiExperimental:
 
         return caminho_raiz
 
-    def criar_croqui_a_partir_de_oficial(self, id_oficial: str, nome_usuario: str) -> Path:
+    def criar_croqui_a_partir_de_oficial(
+        self,
+        id_oficial: str,
+        nome_usuario: str,
+        *,
+        diretorio_migracoes: Path | None = None,
+    ) -> Path:
         """
-        Cria um croqui experimental a partir de um croqui oficial, copiando os arquivos.
+        Cria um croqui experimental a partir de um croqui oficial extraído estritamente
+        da árvore de `refs/heads/main`, validando compatibilidade de schema antes de criar pastas.
         """
-        commit_base_sha = self._obter_commit_base_sha()
-        # 1. Inicializa o croqui experimental (cria pastas e metadados)
+        repo, commit_main = self._obter_commit_main_repo_base()
+        commit_base_sha = str(commit_main.id)
+
+        caminho_arvore = f"database/{id_oficial}"
+        try:
+            entrada_croqui = commit_main.tree[caminho_arvore]
+            arvore_oficial = repo[entrada_croqui.id]
+        except KeyError as exc:
+            raise FileNotFoundError(
+                f"Croqui oficial '{id_oficial}' não encontrado em refs/heads/main."
+            ) from exc
+
+        if not isinstance(arvore_oficial, pygit2.Tree):
+            raise FileNotFoundError(
+                f"Entrada '{caminho_arvore}' não é um diretório de croqui em refs/heads/main."
+            )
+
+        if "croqui.yaml" in arvore_oficial:
+            blob_yaml = repo[arvore_oficial["croqui.yaml"].id]
+            if isinstance(blob_yaml, pygit2.Blob):
+                versao_croqui = obter_versao_migracao_bytes_yaml(
+                    blob_yaml.data.decode("utf-8"),
+                    origem=f"{caminho_arvore}/croqui.yaml",
+                )
+                versao_editor = obter_ultima_versao_migracao(
+                    diretorio_migracoes=diretorio_migracoes
+                )
+                if versao_croqui > versao_editor:
+                    raise ErroSchemaIncompativel(
+                        versao_croqui=versao_croqui,
+                        versao_suportada=versao_editor,
+                    )
+
+        # 1. Inicializa o croqui experimental (cria pastas e metadados com commit_base_sha da main)
         caminho_experimental = self._criar_estrutura_croqui(
             id_oficial, nome_usuario, id_original=id_oficial, commit_base_sha=commit_base_sha
         )
 
         try:
-            # 2. Localiza o croqui oficial no repo sincronizado
-            caminho_repo = self.caminhos.obter_caminho_base_repo()
-            caminho_oficial = caminho_repo / "database" / id_oficial
-
-            if not caminho_oficial.is_dir():
-                raise FileNotFoundError(f"Croqui oficial não encontrado em: {caminho_oficial}")
-
-            # 3. Copia os arquivos oficiais para a pasta database do experimental
+            # 2. Extrai os arquivos oficiais diretamente da árvore de refs/heads/main
             caminho_destino_database = caminho_experimental / "database"
+            self._extrair_arvore_para_diretorio(repo, arvore_oficial, caminho_destino_database)
 
-            for item in caminho_oficial.iterdir():
-                if item.is_dir():
-                    shutil.copytree(item, caminho_destino_database / item.name, dirs_exist_ok=True)
-                else:
-                    shutil.copy2(item, caminho_destino_database / item.name)
-
-            # 4. Compila o croqui localmente para gerar a pasta compilado
+            # 3. Compila o croqui localmente para gerar a pasta compilado
             self.compilar_croqui(caminho_experimental)
 
             return caminho_experimental

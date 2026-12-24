@@ -61,6 +61,7 @@ jobs:
         run: |
           mkdir -p /tmp/base_database
           git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.head.sha }}"
           for PASTA in ${{ steps.changed-files.outputs.all_changed_files }}; do
             if git cat-file -e "origin/${{ github.base_ref }}:${PASTA}" 2>/dev/null; then
               git archive "origin/${{ github.base_ref }}" "${PASTA}" | tar -x -C /tmp
@@ -70,7 +71,7 @@ jobs:
             cp -r /tmp/database/* /tmp/base_database/ 2>/dev/null || true
           fi
 
-      - name: Run Validator e Publicar Prévia da PR
+      - name: Coletar Validação e Prévia da PR
         id: validacao_pr
         if: steps.changed-files.outputs.any_changed == 'true'
         env:
@@ -88,13 +89,20 @@ jobs:
             --base-database /tmp/base_database \
             --numero-pr ${{ github.event.pull_request.number }} \
             --commit-sha ${{ github.event.pull_request.head.sha }} \
+            --commit-head-sha ${{ github.event.pull_request.head.sha }} \
             --comentario-saida pr_comment.txt 2>&1 | tee validador_output.txt
           CODIGO_SAIDA=$?
           echo "codigo_saida=$CODIGO_SAIDA" >> $GITHUB_OUTPUT
-          exit $CODIGO_SAIDA
+          exit 0
 
-      - name: Erro Interno no Script de Validação
-        if: always() && steps.validacao_pr.outputs.codigo_saida != '' && steps.validacao_pr.outputs.codigo_saida != '0' && steps.validacao_pr.outputs.codigo_saida != '1'
+      - name: "[VALIDACAO_PR] Recusa na Validação do Database"
+        if: steps.validacao_pr.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Pull Request recusada na validação do database (exit code 10)."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno no Validador do Database"
+        if: steps.validacao_pr.outputs.codigo_saida != '' && steps.validacao_pr.outputs.codigo_saida != '0' && steps.validacao_pr.outputs.codigo_saida != '10'
         run: |
           echo "🚨 ERRO INTERNO NO VALIDADOR DO DATABASE (exit code ${{ steps.validacao_pr.outputs.codigo_saida }})"
           exit 2

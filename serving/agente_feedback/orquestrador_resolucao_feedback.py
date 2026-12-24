@@ -21,10 +21,18 @@ from pathlib import Path
 
 from aresta_api.proto.generated import croqui_pb2
 from aresta_api.src.triagem_github_bot import ItemFilaTriagem
+from editor.core.serializacao_util import ErroSerializacaoYaml, carregar_yaml
 from editor.mcp.sessao_headless import abrir_editor_headless
 from scripts.deploy_generated import deploy
+from scripts.migrador import obter_ultima_versao_migracao
+from scripts.preparar_submissao_lib import ErroValidacaoCroqui
 from serving.agente_feedback.avaliador_impacto_feedback import avaliar_impacto_alteracao_feedback
-from serving.agente_feedback.cliente_github_feedback import InterfaceClienteGithubFeedback
+from serving.agente_feedback.cliente_github_feedback import (
+    COR_LABEL_PR_RECONCILIADA,
+    DESCRICAO_LABEL_PR_RECONCILIADA,
+    LABEL_PR_RECONCILIADA,
+    InterfaceClienteGithubFeedback,
+)
 from serving.agente_feedback.localizador_arquivos_croqui import (
     ContextoFeedbackExtraido,
     construir_pacote_warm_start,
@@ -32,6 +40,7 @@ from serving.agente_feedback.localizador_arquivos_croqui import (
 )
 
 EXTENSOES_RAIZ_PERMITIDAS = (".md", ".yaml")
+SUBDIRETORIOS_PERMITIDOS_CROQUI = ("imagens", "i18n")
 _EXTENSAO_POR_MIME = {
     "image/webp": "webp",
     "image/png": "png",
@@ -118,13 +127,21 @@ def _exige_cabecalho_spdx(
 def validar_diretorio_croqui_pos_edicao(
     pasta_croqui: Path,
     snapshot_original: dict[str, bytes],
+    snapshot_extra_permitido: dict[str, bytes] | None = None,
 ) -> list[str]:
     """
     Aplica o Hard Jail de segurança sobre o estado persistido em `pasta_croqui`:
     1. Na raiz do croqui, apenas arquivos `.md` e `.yaml` são permitidos;
-    2. Em subpastas, apenas `imagens/` (ou arquivos já existentes no snapshot original);
-    3. Todo `.yaml` ou `.md` com frontmatter YAML deve preservar SPDX `ODbL-1.0` e `Copyright (C)`.
+    2. Em subpastas, apenas `imagens/`, `i18n/` (ou arquivos já existentes na união de snapshots
+       permitidos, ex.: `tip da PR` e `origin/main`);
+    3. Todo `.yaml` (inclusive `i18n/*.yaml`) ou `.md` com frontmatter YAML deve preservar
+       SPDX `ODbL-1.0` e `Copyright (C)`.
     """
+    snapshot_permitido = (
+        {**snapshot_original, **snapshot_extra_permitido}
+        if snapshot_extra_permitido
+        else snapshot_original
+    )
     erros: list[str] = []
     for caminho in sorted(pasta_croqui.rglob("*")):
         if not caminho.is_file():
@@ -140,18 +157,47 @@ def validar_diretorio_croqui_pos_edicao(
                 )
                 continue
             texto = caminho.read_text(encoding="utf-8")
-            if _exige_cabecalho_spdx(rel_posix, texto, snapshot_original) and (
+            if _exige_cabecalho_spdx(rel_posix, texto, snapshot_permitido) and (
                 "SPDX-License-Identifier: ODbL-1.0" not in texto or "Copyright (C)" not in texto
             ):
                 erros.append(
                     f"Cabeçalho obrigatório SPDX ODbL-1.0 ou Copyright ausente em '{rel_posix}'."
                 )
-        elif rel_parts[0] != "imagens" and rel_posix not in snapshot_original:
+        elif rel_parts[0] == "i18n":
+            if rel_posix.endswith(".yaml"):
+                texto = caminho.read_text(encoding="utf-8")
+                if "SPDX-License-Identifier: ODbL-1.0" not in texto or "Copyright (C)" not in texto:
+                    erros.append(
+                        f"Cabeçalho obrigatório SPDX ODbL-1.0 ou Copyright ausente em '{rel_posix}'."
+                    )
+            elif rel_posix not in snapshot_permitido:
+                erros.append(
+                    f"Extensão não permitida em i18n/ pelo Hard Jail: '{rel_posix}'. "
+                    "Apenas arquivos .yaml são aceitos."
+                )
+        elif (
+            rel_parts[0] not in SUBDIRETORIOS_PERMITIDOS_CROQUI
+            and rel_posix not in snapshot_permitido
+        ):
             erros.append(
                 f"Subdiretório não permitido pelo Hard Jail dentro do croqui: '{rel_posix}'."
             )
 
     return erros
+
+
+def _versao_migracao_bytes_estrita(conteudo: bytes) -> int | None:
+    """Retorna o inteiro estrito (não booleano) de `ultima_migracao` ou None se ausente/inválido."""
+    try:
+        dados = carregar_yaml(conteudo.decode("utf-8"))
+    except (ErroSerializacaoYaml, UnicodeDecodeError):
+        return None
+    if not isinstance(dados, dict):
+        return None
+    valor = dados.get("ultima_migracao", 0)
+    if isinstance(valor, bool) or not isinstance(valor, int):
+        return None
+    return valor
 
 
 def _extrair_croqui_id_de_arquivos_pr(arquivos_pr: list[str]) -> str | None:
@@ -180,7 +226,7 @@ def _compilar_croqui_em_pasta_temporaria(
                 verbose=False,
                 sair_ao_falhar=False,
             )
-    except RuntimeError as erro:
+    except (RuntimeError, ErroValidacaoCroqui) as erro:
         return None, [str(erro)]
 
     pb_gerado = dir_saida / pasta_croqui.name / "compilado.binarypb"
@@ -197,14 +243,63 @@ class OrquestradorResolucaoFeedback:
         diretorio_database: Path,
         cliente_github: InterfaceClienteGithubFeedback,
         executor_git: Callable[[str, str, Path], None],
+        repositorio: str = "aresta-climb/aresta_db",
     ) -> None:
         self._diretorio_database = diretorio_database
         self._cliente_github = cliente_github
         self._executor_git = executor_git
+        self._repositorio = repositorio
 
     def listar_pendentes(self, limite: int = 5) -> list[ItemFilaTriagem]:
-        """Lista até `limite` pendências priorizadas (`/ai-fix` -> `feedback:croqui` FIFO)."""
-        return self._cliente_github.listar_pendentes_croqui(limite=limite)
+        """
+        Lista até `limite` pendências priorizadas:
+        0 = `/ai-fix`, 1 = `feedback:croqui` FIFO, 2 = PRs internas de croqui com conflito ou
+        `ultima_migracao != esperada` (`motivo_entrada="reconciliacao_pr"`) FIFO sem duplicatas.
+        """
+        itens = list(self._cliente_github.listar_pendentes_croqui(limite=limite))
+        if len(itens) >= limite:
+            return itens[:limite]
+
+        numeros_vistos = {item.numero for item in itens}
+        versao_esperada = obter_ultima_versao_migracao()
+        candidatas = self._cliente_github.listar_prs_abertas_croqui()
+
+        for pr in candidatas:
+            if len(itens) >= limite:
+                break
+            if pr.numero in numeros_vistos:
+                continue
+
+            precisa_reconciliar = pr.em_conflito
+            if not precisa_reconciliar and versao_esperada > 0:
+                arquivos_pr = self._cliente_github.obter_arquivos_modificados_pr(pr.numero)
+                croqui_id = _extrair_croqui_id_de_arquivos_pr(arquivos_pr)
+                if croqui_id:
+                    conteudo_yaml = self._cliente_github.obter_conteudo_arquivo_pr(
+                        pr.head_sha, f"database/{croqui_id}/croqui.yaml"
+                    )
+                    if conteudo_yaml is not None:
+                        versao_pr = _versao_migracao_bytes_estrita(conteudo_yaml)
+                        if versao_pr != versao_esperada:
+                            precisa_reconciliar = True
+
+            if precisa_reconciliar:
+                numeros_vistos.add(pr.numero)
+                itens.append(
+                    ItemFilaTriagem(
+                        repositorio=self._repositorio,
+                        numero=pr.numero,
+                        titulo=pr.titulo,
+                        url_html=pr.url_html,
+                        eh_pull_request=True,
+                        motivo_entrada="reconciliacao_pr",
+                        prioridade_ordenacao=2,
+                        instrucao_ai_fix=None,
+                        labels=pr.labels,
+                    )
+                )
+
+        return itens
 
     def preparar_contexto(
         self,
@@ -294,26 +389,60 @@ class OrquestradorResolucaoFeedback:
         resumo_mudanca: str,
         diretorio_base_referencia: Path,
         autorizado_por_mantenedor: bool = False,
+        modo_reconciliacao_pr: bool = False,
+        diretorio_main_referencia: Path | None = None,
+        limpar_merge_em_falha: Callable[[], None] | None = None,
     ) -> ResultadoPublicacaoFeedback:
         """
-        Valida Hard Jail, SPDX `ODbL-1.0`, compilação Protobuf e Guarda de Mudança Maior;
-        quando aprovado, realiza commit DCO, push, abertura/atualização de PR e aplica `ia:pr-aberta`.
+        Valida Hard Jail, SPDX `ODbL-1.0`, `ultima_migracao` (em reconciliação), compilação Protobuf
+        e Guarda de Mudança Maior (dispensada em reconciliação); quando aprovado, realiza commit DCO,
+        push e atualiza/abre PR com a label correspondente (`ia:pr-aberta` ou `ia:pr-reconciliada`).
         """
         pasta_croqui = self._diretorio_database / croqui_id
         snapshot_base = _capturar_snapshot_diretorio(diretorio_base_referencia)
         snapshot_atual = _capturar_snapshot_diretorio(pasta_croqui)
+        snapshot_main = (
+            _capturar_snapshot_diretorio(diretorio_main_referencia)
+            if (
+                modo_reconciliacao_pr
+                and diretorio_main_referencia is not None
+                and diretorio_main_referencia.is_dir()
+            )
+            else None
+        )
 
-        if snapshot_atual == snapshot_base:
+        if not modo_reconciliacao_pr and snapshot_atual == snapshot_base:
+            if limpar_merge_em_falha is not None:
+                limpar_merge_em_falha()
             return ResultadoPublicacaoFeedback(
                 status="sem_alteracoes",
                 detalhe="Nenhuma alteração efetiva foi produzida nos arquivos do croqui.",
             )
 
-        erros_jail = validar_diretorio_croqui_pos_edicao(pasta_croqui, snapshot_base)
+        erros_jail = validar_diretorio_croqui_pos_edicao(
+            pasta_croqui,
+            snapshot_base,
+            snapshot_extra_permitido=snapshot_main,
+        )
+        if modo_reconciliacao_pr:
+            esperada = obter_ultima_versao_migracao()
+            arq_yaml = pasta_croqui / "croqui.yaml"
+            versao_atual = (
+                _versao_migracao_bytes_estrita(arq_yaml.read_bytes())
+                if arq_yaml.is_file()
+                else None
+            )
+            if versao_atual != esperada:
+                erros_jail.append(
+                    f"Reconciliação exige ultima_migracao == {esperada}, encontrado {versao_atual!r}."
+                )
+
         if erros_jail:
+            if modo_reconciliacao_pr and limpar_merge_em_falha is not None:
+                limpar_merge_em_falha()
             return ResultadoPublicacaoFeedback(
                 status="falha_validacao",
-                detalhe="Violação de Hard Jail ou cabeçalho SPDX ODbL-1.0.",
+                detalhe="Violação de Hard Jail, cabeçalho SPDX ODbL-1.0 ou versão de migração.",
                 erros=erros_jail,
             )
 
@@ -326,13 +455,15 @@ class OrquestradorResolucaoFeedback:
                 pasta_croqui, dir_comp_novo
             )
             if erros_comp or croqui_novo is None:
+                if modo_reconciliacao_pr and limpar_merge_em_falha is not None:
+                    limpar_merge_em_falha()
                 return ResultadoPublicacaoFeedback(
                     status="falha_validacao",
                     detalhe="Falha na compilação oficial do croqui.",
                     erros=erros_comp,
                 )
 
-            if not autorizado_por_mantenedor:
+            if not autorizado_por_mantenedor and not modo_reconciliacao_pr:
                 dir_comp_base = Path(tmp_base)
                 croqui_base, _ = _compilar_croqui_em_pasta_temporaria(
                     diretorio_base_referencia, dir_comp_base
@@ -358,6 +489,8 @@ class OrquestradorResolucaoFeedback:
                     self._cliente_github.aplicar_label_estado_ia(
                         numero_issue_ou_pr, "ia:aguardando-humano"
                     )
+                    if limpar_merge_em_falha is not None:
+                        limpar_merge_em_falha()
                     return ResultadoPublicacaoFeedback(
                         status="confirmacao_necessaria",
                         detalhe="; ".join(aval.motivos),
@@ -375,6 +508,25 @@ class OrquestradorResolucaoFeedback:
         )
         mensagem_commit = f"{titulo_pr}\n\n{resumo_mudanca}{referencia_fechamento}"
         self._executor_git(branch_alvo, mensagem_commit, pasta_croqui)
+
+        if modo_reconciliacao_pr:
+            self._cliente_github.publicar_comentario(
+                numero_issue_ou_pr,
+                f"🤖 Pull Request #{numero_issue_ou_pr} reconciliada automaticamente com `origin/main` "
+                f"na branch `{branch_alvo}`!\n\n"
+                f"**Resumo:** {resumo_mudanca}",
+            )
+            self._cliente_github.aplicar_label_rastreio(
+                numero_issue_ou_pr,
+                LABEL_PR_RECONCILIADA,
+                COR_LABEL_PR_RECONCILIADA,
+                DESCRICAO_LABEL_PR_RECONCILIADA,
+            )
+            return ResultadoPublicacaoFeedback(
+                status="pr_reconciliada",
+                numero_pr=numero_issue_ou_pr,
+                detalhe=f"Pull Request #{numero_issue_ou_pr} reconciliada com sucesso.",
+            )
 
         pr_existente = (
             self._cliente_github.buscar_pr_aberta_por_branch(branch_alvo)
@@ -431,8 +583,11 @@ class OrquestradorResolucaoFeedback:
         motivo: str,
         croqui_id: str | None = None,
         diretorio_base_referencia: Path | None = None,
+        limpar_merge_em_falha: Callable[[], None] | None = None,
     ) -> ResultadoPublicacaoFeedback:
-        """Restaura alterações locais (se fornecida base), comenta o diagnóstico e aplica `ia:aguardando-humano`."""
+        """Limpa merge pendente (se houver), restaura alterações locais, comenta e aplica `ia:aguardando-humano`."""
+        if limpar_merge_em_falha is not None:
+            limpar_merge_em_falha()
         if croqui_id and diretorio_base_referencia is not None:
             pasta_croqui = self._diretorio_database / croqui_id
             _restaurar_snapshot_diretorio(

@@ -5,6 +5,7 @@ import threading
 import time
 import traceback
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from editor.core.cliente_auth_supabase import (
     ErroAutenticacaoSupabase,
     eh_erro_rede_offline,
 )
+from editor.core.cliente_commits_github import ClienteCommitsGithubProtocolo
 from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.gerenciador_sessao import (
     GerenciadorSessao,
@@ -23,12 +25,19 @@ from editor.core.gerenciador_sessao import (
     normalizar_exclusao_agendada_em,
 )
 from editor.core.servico_submissao import (
+    ResultadoSincronizacao,
+    ResultadoSubmissao,
     ServicoSubmissao,
     StatusSincronizacao,
 )
 from editor.core.storage import GerenciadorCaminhos
-from editor.core.sync import GerenciadorSincronizacao
+from editor.core.sync import (
+    ErroSincronizacaoGit,
+    GerenciadorSincronizacao,
+    ResultadoCompatibilidadeBase,
+)
 from editor.plataforma import AdaptadorPlataforma, obter_adaptador_plataforma
+from scripts.migrador import ErroSchemaIncompativel, obter_ultima_versao_migracao
 
 
 class TarefaInicializacao(QThread):
@@ -48,6 +57,7 @@ class TarefaInicializacao(QThread):
     solicitar_login_ui: Signal = Signal()
     auth_concluida: Signal = Signal()
     sucesso: Signal = Signal()
+    schema_incompativel: Signal = Signal(str)
     erro: Signal = Signal(str)
 
     def __init__(
@@ -63,6 +73,8 @@ class TarefaInicializacao(QThread):
         caminho_croqui_local: Path | None = None,
         pre_aquecer_modulos: bool = True,
         flags_experimentais: FlagsExperimentais | None = None,
+        cliente_commits_github: ClienteCommitsGithubProtocolo | None = None,
+        versao_schema_editor: int | None = None,
     ) -> None:
         super().__init__()
         self.id_cliente: str = id_cliente
@@ -80,6 +92,9 @@ class TarefaInicializacao(QThread):
         self.flags_experimentais: FlagsExperimentais = (
             flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
         )
+        self.cliente_commits_github: ClienteCommitsGithubProtocolo | None = cliente_commits_github
+        self.versao_schema_editor: int | None = versao_schema_editor
+        self.resultado_compatibilidade_base: ResultadoCompatibilidadeBase | None = None
         self.pacote_croqui_inicial: Any | None = None
         self.sessao_usuario: SessaoUsuario | None = None
         self._evento_autenticacao: threading.Event = threading.Event()
@@ -407,15 +422,22 @@ class TarefaInicializacao(QThread):
                 return
 
             if self.sincronizar_git:
-                # 4. Sincronização Git
+                # 4. Sincronização Git e alinhamento transparente de schema
                 self.status.emit("Sincronizando repositório base...")
                 self.mostrar_progresso.emit(True)
 
                 sync = self.sincronizador_git or GerenciadorSincronizacao(
                     self.storage.obter_caminho_base_repo()
                 )
-
+                versao_editor = (
+                    self.versao_schema_editor
+                    if self.versao_schema_editor is not None
+                    else obter_ultima_versao_migracao()
+                )
                 caminho_repo = self.storage.obter_caminho_base_repo()
+                modo_offline = False
+                sha_anterior: str | None = None
+
                 if not caminho_repo.exists() or not any(caminho_repo.iterdir()):
                     logger.info(f"Repositório não encontrado em {caminho_repo}. Clonando...")
                     url_clone = sync.obter_url_clone()
@@ -423,28 +445,34 @@ class TarefaInicializacao(QThread):
                     sync.clonar(
                         url_clone,
                         progresso_callback=lambda p: self.progresso.emit(40 + int(p * 0.3)),
+                        fazer_checkout=False,
                     )
                 else:
                     logger.info(f"Repositório existente em {caminho_repo}. Configurando remotes...")
+                    sha_anterior = sync.obter_sha_main_se_compativel(versao_editor)
                     sync.configurar_remotes()
 
-                    # Fetch do remote oficial (origin)
                     logger.info("Executando fetch de dados de origin...")
                     self.status.emit("Fazendo fetch de dados...")
                     try:
                         sync.fazer_fetch(
                             progresso_callback=lambda p: self.progresso.emit(70 + int(p * 0.15))
                         )
-
-                        # Checkout do origin/main
-                        logger.info("Fazendo checkout do origin/main...")
-                        self.status.emit("Aplicando estado oficial mais recente...")
-                        sync.fazer_checkout_main_upstream()
-                    except Exception as e:
+                    except ErroSincronizacaoGit as e:
+                        modo_offline = True
                         logger.warning(
                             f"Não foi possível sincronizar com o GitHub ({e}). Continuando em modo offline com a base local."
                         )
                         self.status.emit("GitHub inacessível. Usando dados locais offline...")
+
+                if not modo_offline:
+                    self.status.emit("Aplicando estado oficial mais recente...")
+                self.resultado_compatibilidade_base = sync.garantir_base_compativel(
+                    versao_editor,
+                    sha_anterior_compativel=sha_anterior,
+                    cliente_commits_github=self.cliente_commits_github,
+                    usar_origin=not modo_offline,
+                )
 
             if self.pre_aquecer_modulos:
                 from editor.core.carregador_croqui import pre_aquecer_modulos_editor
@@ -458,11 +486,16 @@ class TarefaInicializacao(QThread):
 
                 self.status.emit("Carregando dados do croqui...")
                 ws_local = LocalRepoWorkspace(self.caminho_croqui_local, storage=self.storage)
-                self.pacote_croqui_inicial = carregar_pacote_croqui(
-                    ws_local.obter_caminho_database(),
-                    obter_commit_sha=ws_local.obter_commit_base_sha,
-                    flags_experimentais=self.flags_experimentais,
-                )
+                try:
+                    self.pacote_croqui_inicial = carregar_pacote_croqui(
+                        ws_local.obter_caminho_database(),
+                        obter_commit_sha=ws_local.obter_commit_base_sha,
+                        flags_experimentais=self.flags_experimentais,
+                    )
+                except ErroSchemaIncompativel as exc_schema:
+                    logger.warning("Schema futuro detectado em Modo Local: %s", exc_schema)
+                    self.schema_incompativel.emit(str(exc_schema))
+                    return
 
             logger.info("[Worker] Inicialização e sincronização finalizadas com sucesso!")
             self.progresso.emit(100)
@@ -511,6 +544,21 @@ class TarefaCarregamentoCroqui(QThread):
                 flags_experimentais=self.flags_experimentais,
             )
             self.sucesso.emit(pacote)
+        except ErroSchemaIncompativel as exc_schema:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                exc_schema,
+                etapa="schema_incompativel_experimental",
+                mensagem=f"Croqui experimental em formato futuro incompatível em {self.caminho_db}",
+                contexto_extra={
+                    "caminho_db": str(self.caminho_db),
+                    "versao_croqui": exc_schema.versao_croqui,
+                    "versao_suportada": exc_schema.versao_suportada,
+                },
+                origem="interna_editor",
+            )
+            self.erro.emit(str(exc_schema))
         except Exception as exc:
             from editor.core.telemetria import reportar_erro
 
@@ -547,6 +595,7 @@ class TarefaPublicacao(QThread):
         sessao: SessaoUsuario | None = None,
         servico_submissao: ServicoSubmissao | None = None,
         gerenciador_sessao: Any | None = None,
+        commit_base_sha: str | None = None,
     ) -> None:
         super().__init__()
         _ = token
@@ -556,6 +605,10 @@ class TarefaPublicacao(QThread):
         self.dados_pr: dict[str, Any] = dados_pr or {}
         self.modo_atualizacao: bool = modo_atualizacao
         self.pr_branch: str | None = pr_branch
+        self.commit_base_sha: str | None = commit_base_sha
+        self.ultimo_resultado: ResultadoSubmissao | None = None
+        self.houve_auto_merge: bool = False
+        self.commit_base_sha_atualizado: str | None = None
 
         if sessao is None:
             gerenciador = gerenciador_sessao or GerenciadorSessao()
@@ -598,7 +651,11 @@ class TarefaPublicacao(QThread):
                 sessao=self.sessao,
                 branch_existente=branch_alvo,
                 callback_progresso=callback_progresso,
+                commit_base_sha=self.commit_base_sha,
             )
+            self.ultimo_resultado = resultado
+            self.houve_auto_merge = bool(resultado.houve_auto_merge)
+            self.commit_base_sha_atualizado = resultado.commit_base_sha_atualizado
 
             if resultado.sem_alteracoes:
                 self.aviso.emit(
@@ -829,6 +886,7 @@ class TarefaSincronizacaoPR(QThread):
     progresso: Signal = Signal(str)
     sucesso: Signal = Signal(object)  # ResultadoSincronizacao
     conflito: Signal = Signal(object)  # ResultadoSincronizacao
+    schema_incompativel: Signal = Signal(object)  # ResultadoSincronizacao
     aviso: Signal = Signal(str)
     erro: Signal = Signal(str)
 
@@ -840,6 +898,7 @@ class TarefaSincronizacaoPR(QThread):
         caminho_database_croqui: Path,
         sessao: SessaoUsuario | None = None,
         nome_remote: str = "origin",
+        commit_base_sha: str | None = None,
     ) -> None:
         super().__init__()
         self.servico_submissao: ServicoSubmissao = servico_submissao
@@ -848,6 +907,7 @@ class TarefaSincronizacaoPR(QThread):
         self.caminho_database_croqui: Path = Path(caminho_database_croqui)
         self.sessao: SessaoUsuario | None = sessao
         self.nome_remote: str = nome_remote
+        self.commit_base_sha: str | None = commit_base_sha
 
     def run(self) -> None:
         try:
@@ -858,8 +918,11 @@ class TarefaSincronizacaoPR(QThread):
                 caminho_database_croqui=self.caminho_database_croqui,
                 nome_remote=self.nome_remote,
                 sessao=self.sessao,
+                commit_base_sha=self.commit_base_sha,
             )
-            if resultado.status == StatusSincronizacao.CONFLITO:
+            if resultado.status == StatusSincronizacao.SCHEMA_INCOMPATIVEL:
+                self.schema_incompativel.emit(resultado)
+            elif resultado.status == StatusSincronizacao.CONFLITO:
                 self.conflito.emit(resultado)
             elif resultado.status == StatusSincronizacao.ATUALIZADO:
                 self.aviso.emit(resultado.mensagem)
@@ -875,3 +938,146 @@ class TarefaSincronizacaoPR(QThread):
                 mensagem=f"Falha ao sincronizar branch remota '{self.nome_branch}'",
             )
             self.erro.emit(str(e))
+
+
+@dataclass(frozen=True)
+class ResultadoPreVerificacaoBackground:
+    """Resultado consolidado da pré-verificação de PR e sincronização remota em background."""
+
+    pr_aberto: bool
+    pr_branch: str
+    pr_url: str
+    resultado_sync: ResultadoSincronizacao | None = None
+
+
+class TarefaPreVerificacaoPublicacao(QThread):
+    """
+    Executa fora da thread Qt a verificação de PR aberta no GitHub e a sincronização
+    pré-publicação da branch remota, garantindo orçamento `< 8 ms` na UI thread.
+    """
+
+    concluido: Signal = Signal(object)  # ResultadoPreVerificacaoBackground
+    erro: Signal = Signal(str)
+
+    def __init__(
+        self,
+        *,
+        verificador_pr_aberta: Callable[[str], bool],
+        servico_submissao: ServicoSubmissao | None,
+        id_croqui: str,
+        pr_branch: str,
+        pr_url: str,
+        caminho_database_croqui: Path | None,
+        sessao: SessaoUsuario | None = None,
+        commit_base_sha: str | None = None,
+    ) -> None:
+        super().__init__()
+        self.verificador_pr_aberta: Callable[[str], bool] = verificador_pr_aberta
+        self.servico_submissao: ServicoSubmissao | None = servico_submissao
+        self.id_croqui: str = id_croqui
+        self.pr_branch: str = pr_branch
+        self.pr_url: str = pr_url
+        self.caminho_database_croqui: Path | None = (
+            Path(caminho_database_croqui) if caminho_database_croqui is not None else None
+        )
+        self.sessao: SessaoUsuario | None = sessao
+        self.commit_base_sha: str | None = commit_base_sha
+
+    def run(self) -> None:
+        try:
+            pr_aberto = self.verificador_pr_aberta(self.pr_url) if self.pr_url else True
+            if not pr_aberto:
+                self.concluido.emit(
+                    ResultadoPreVerificacaoBackground(
+                        pr_aberto=False,
+                        pr_branch=self.pr_branch,
+                        pr_url=self.pr_url,
+                    )
+                )
+                return
+
+            resultado_sync: ResultadoSincronizacao | None = None
+            if (
+                self.servico_submissao is not None
+                and self.id_croqui
+                and self.caminho_database_croqui is not None
+            ):
+                resultado_sync = self.servico_submissao.sincronizar_pr_remota(
+                    id_croqui=self.id_croqui,
+                    nome_branch=self.pr_branch,
+                    caminho_database_croqui=self.caminho_database_croqui,
+                    sessao=self.sessao,
+                    commit_base_sha=self.commit_base_sha,
+                )
+
+            self.concluido.emit(
+                ResultadoPreVerificacaoBackground(
+                    pr_aberto=True,
+                    pr_branch=self.pr_branch,
+                    pr_url=self.pr_url,
+                    resultado_sync=resultado_sync,
+                )
+            )
+        except Exception as exc:
+            from editor.core.telemetria import capturar_falha_submissao
+
+            capturar_falha_submissao(
+                erro=exc,
+                id_croqui=self.id_croqui,
+                etapa="pre_verificacao_publicacao",
+                categoria="git_proxy",
+                contexto_extra={"branch": self.pr_branch},
+            )
+            self.erro.emit(str(exc))
+
+
+class TarefaResolucaoConflitoPR(QThread):
+    """Executa `resolver_conflito_pr` em segundo plano, sem bloquear a thread principal Qt."""
+
+    sucesso: Signal = Signal(object)  # ResultadoSincronizacao
+    erro: Signal = Signal(str)
+
+    def __init__(
+        self,
+        *,
+        servico_submissao: ServicoSubmissao,
+        id_croqui: str,
+        nome_branch: str,
+        caminho_database_croqui: Path,
+        manter_local: bool,
+        sessao: SessaoUsuario | None = None,
+        nome_remote: str = "origin",
+        commit_base_sha: str | None = None,
+    ) -> None:
+        super().__init__()
+        self.servico_submissao: ServicoSubmissao = servico_submissao
+        self.id_croqui: str = id_croqui
+        self.nome_branch: str = nome_branch
+        self.caminho_database_croqui: Path = Path(caminho_database_croqui)
+        self.manter_local: bool = manter_local
+        self.sessao: SessaoUsuario | None = sessao
+        self.nome_remote: str = nome_remote
+        self.commit_base_sha: str | None = commit_base_sha
+
+    def run(self) -> None:
+        try:
+            resultado = self.servico_submissao.resolver_conflito_pr(
+                id_croqui=self.id_croqui,
+                nome_branch=self.nome_branch,
+                caminho_database_croqui=self.caminho_database_croqui,
+                manter_local=self.manter_local,
+                nome_remote=self.nome_remote,
+                sessao=self.sessao,
+                commit_base_sha=self.commit_base_sha,
+            )
+            self.sucesso.emit(resultado)
+        except Exception as exc:
+            from editor.core.telemetria import reportar_erro
+
+            reportar_erro(
+                exc,
+                etapa="tarefa_resolucao_conflito_pr",
+                id_croqui=self.id_croqui,
+                mensagem=f"Falha ao resolver conflito na branch '{self.nome_branch}'",
+            )
+            self.erro.emit(str(exc))

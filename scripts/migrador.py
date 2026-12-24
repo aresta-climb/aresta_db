@@ -4,8 +4,9 @@
 import importlib.util
 import re
 import sys
-from collections.abc import Callable
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 import scripts.markdown_frontmatter_lib as markdown_frontmatter_lib
 from editor.core.serializacao_util import (
@@ -17,69 +18,117 @@ from editor.core.serializacao_util import (
 EXPRESSAO_MIGRACAO = re.compile(r"^(\d{4})_.*(?:\.py|\.pyc)$")
 
 
+class ErroSchemaIncompativel(RuntimeError):
+    """Exceção lançada quando um croqui declara `ultima_migracao` superior à suportada pelo Editor."""
+
+    def __init__(self, versao_croqui: int, versao_suportada: int) -> None:
+        self.versao_croqui: int = versao_croqui
+        self.versao_suportada: int = versao_suportada
+        super().__init__(
+            f"Este croqui utiliza um formato de dados mais recente (migração {versao_croqui}), "
+            f"mas esta versão do Aresta Editor suporta até a migração {versao_suportada}. "
+            "Atualize o Aresta Editor para abrir ou importar este croqui com segurança."
+        )
+
+
 def _obter_caminho_padrao_migracoes() -> Path:
     """Retorna o caminho padrão de migracoes relativo à raiz do repositório."""
     return Path(__file__).resolve().parent.parent / "migracoes"
 
 
-def _obter_caminho_repo_base_fallback(
-    provedor_repo_base: Callable[[], Path | None] | None = None,
-) -> Path | None:
-    """Tenta obter o diretório migracoes a partir do repositório base local sincronizado."""
-    try:
-        if provedor_repo_base is not None:
-            caminho_base = provedor_repo_base()
-        else:
-            from editor.core.storage import GerenciadorCaminhos
-
-            caminho_base = GerenciadorCaminhos().obter_caminho_base_repo()
-        if caminho_base:
-            candidato = caminho_base / "migracoes"
-            if candidato.is_dir():
-                return candidato
-    except Exception:
-        pass
-    return None
-
-
 def obter_caminho_migracoes(
     *,
     caminho_padrao: Path | None = None,
-    provedor_repo_base: Callable[[], Path | None] | None = None,
 ) -> Path:
     """
-    Retorna o caminho do diretório de migrações de forma resiliente para
-    desenvolvimento, aplicativo congelado (PyInstaller) ou fallback de repositório.
+    Retorna o diretório de migrações embutido no executável (quando `sys.frozen` está ativo)
+    ou o diretório `migracoes/` do código-fonte em desenvolvimento.
+    Nunca consulta `base_repo/migracoes/` como fallback.
     """
-    # 1. Se executando congelado com PyInstaller
     if getattr(sys, "frozen", False):
-        # No macOS (.app bundle): Contents/Resources/migracoes
-        if sys.platform == "darwin":
-            try:
-                caminho_resources = Path(sys.executable).parent.parent / "Resources" / "migracoes"
-                if caminho_resources.is_dir():
-                    return caminho_resources
-            except Exception:
-                pass
+        if sys.platform == "darwin" and sys.executable:
+            caminho_resources = Path(sys.executable).parent.parent / "Resources" / "migracoes"
+            if caminho_resources.is_dir():
+                return caminho_resources
 
-        # Fallback padrão PyInstaller (_MEIPASS)
-        if hasattr(sys, "_MEIPASS"):
-            meipass_migracoes = Path(sys._MEIPASS) / "migracoes"
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            meipass_migracoes = Path(meipass) / "migracoes"
             if meipass_migracoes.is_dir():
                 return meipass_migracoes
 
-    # 2. Caminho padrão local do repositório
-    padrao = caminho_padrao if caminho_padrao is not None else _obter_caminho_padrao_migracoes()
-    if padrao.is_dir():
-        return padrao
+        raise FileNotFoundError(
+            "Diretório embutido de migrações não encontrado no pacote do Aresta Editor."
+        )
 
-    # 3. Fallback para repositório base sincronizado localmente
-    caminho_repo = _obter_caminho_repo_base_fallback(provedor_repo_base=provedor_repo_base)
-    if caminho_repo is not None:
-        return caminho_repo
+    return caminho_padrao if caminho_padrao is not None else _obter_caminho_padrao_migracoes()
 
-    # 4. Fallback final se nada existir
-    return padrao
+
+def _normalizar_versao_migracao(valor: Any, origem: str = "croqui.yaml") -> int:
+    """Valida e normaliza `ultima_migracao` para inteiro não negativo, rejeitando booleanos e textos inválidos."""
+    if valor is None:
+        return 0
+    if isinstance(valor, bool):
+        raise ValueError(f"Valor booleano inválido para 'ultima_migracao' em {origem}: {valor!r}")
+    if isinstance(valor, int):
+        inteiro = valor
+    elif isinstance(valor, str):
+        texto = valor.strip()
+        try:
+            inteiro = int(texto)
+        except ValueError as exc:
+            raise ValueError(
+                f"Valor inválido para 'ultima_migracao' em {origem}: {valor!r}"
+            ) from exc
+    else:
+        raise ValueError(
+            f"Tipo inválido para 'ultima_migracao' em {origem}: {type(valor).__name__}"
+        )
+    if inteiro < 0:
+        raise ValueError(f"Valor negativo inválido para 'ultima_migracao' em {origem}: {valor!r}")
+    return inteiro
+
+
+def obter_versao_migracao_bytes_yaml(conteudo_yaml: str, origem: str = "croqui.yaml") -> int:
+    """Extrai e valida `ultima_migracao` a partir do texto YAML de um `croqui.yaml`."""
+    dados = carregar_yaml(conteudo_yaml) or {}
+    if not isinstance(dados, dict):
+        raise ValueError(f"Conteúdo inválido em {origem}: esperado mapeamento YAML.")
+    return _normalizar_versao_migracao(dados.get("ultima_migracao", 0), origem=origem)
+
+
+def obter_versao_migracao_croqui(caminho_croqui: Path) -> int:
+    """Lê `ultima_migracao` de `<caminho_croqui>/croqui.yaml` (retornando `0` se ausente)."""
+    caminho_yaml = caminho_croqui / "croqui.yaml"
+    if not caminho_yaml.is_file():
+        return 0
+    return obter_versao_migracao_bytes_yaml(
+        caminho_yaml.read_text(encoding="utf-8"),
+        origem=str(caminho_yaml),
+    )
+
+
+def obter_versao_migracao_nomes(nomes: Iterable[str]) -> int:
+    """Calcula a maior versão de migração a partir de uma sequência de nomes de arquivo."""
+    max_versao = 0
+    for nome in nomes:
+        if nome.endswith(("_test.py", "_test.pyc")):
+            continue
+        match = EXPRESSAO_MIGRACAO.match(nome)
+        if match:
+            versao_migracao = int(match.group(1))
+            if versao_migracao > max_versao:
+                max_versao = versao_migracao
+    return max_versao
+
+
+def obter_versao_migracao_diretorio(diretorio_migracoes: Path) -> int:
+    """Inspeciona a maior versão de migração em um diretório arbitrário sem executar scripts."""
+    if not diretorio_migracoes.is_dir():
+        return 0
+    return obter_versao_migracao_nomes(
+        item.name for item in diretorio_migracoes.iterdir() if item.is_file()
+    )
 
 
 def aplicar_migracoes(
@@ -96,17 +145,7 @@ def aplicar_migracoes(
     if not caminho_yaml.exists():
         return False
 
-    # Lê o croqui.yaml como dicionário genérico para evitar quebras de schema do proto
-    dados_croqui = carregar_yaml(caminho_yaml.read_text(encoding="utf-8")) or {}
-
-    # Obtém a última migração executada (inteiro, padrão é 0 se não existir)
-    ultima_migracao = dados_croqui.get("ultima_migracao", 0)
-    if not isinstance(ultima_migracao, int):
-        # Fallback de segurança caso estivesse em formato de string ou inválido
-        try:
-            ultima_migracao = int(ultima_migracao)
-        except Exception:
-            ultima_migracao = 0
+    ultima_migracao = obter_versao_migracao_croqui(caminho_croqui)
 
     caminho_migracoes = (
         diretorio_migracoes if diretorio_migracoes is not None else obter_caminho_migracoes()
@@ -116,7 +155,6 @@ def aplicar_migracoes(
     if sys.modules.get("scripts.finalizar_mapas") is None:
         sys.modules["scripts.finalizar_mapas"] = markdown_frontmatter_lib
 
-    # Varre a pasta de migrações em busca de scripts válidos (.py ou .pyc)
     migracoes_por_versao: dict[int, Path] = {}
     if caminho_migracoes.exists():
         for item in sorted(caminho_migracoes.iterdir()):
@@ -129,7 +167,6 @@ def aplicar_migracoes(
                 if match:
                     versao_migracao = int(match.group(1))
                     if versao_migracao > ultima_migracao:
-                        # Prioriza arquivo fonte .py se ambos existirem (.py e .pyc)
                         if versao_migracao not in migracoes_por_versao or item.suffix == ".py":
                             migracoes_por_versao[versao_migracao] = item
 
@@ -138,22 +175,18 @@ def aplicar_migracoes(
 
     migracoes_disponiveis = sorted(migracoes_por_versao.items(), key=lambda x: x[0])
 
-    # Executa cada migração pendente
     for versao, caminho_script in migracoes_disponiveis:
         print(f"[{caminho_croqui.name}] Aplicando migração {caminho_script.name}...")
 
         try:
-            # Carrega dinamicamente o módulo Python da migração
             spec = importlib.util.spec_from_file_location("migracao_modulo", str(caminho_script))
             assert spec and spec.loader
             modulo = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(modulo)
 
-            # Executa o ponto de entrada da migração
             if hasattr(modulo, "migrar"):
                 modulo.migrar(caminho_croqui)
 
-            # Atualiza o arquivo local no disco com a nova versão
             dados_croqui = carregar_yaml(caminho_yaml.read_text(encoding="utf-8")) or {}
             dados_croqui["ultima_migracao"] = versao
 
@@ -179,17 +212,4 @@ def obter_ultima_versao_migracao(
     caminho_migracoes = (
         diretorio_migracoes if diretorio_migracoes is not None else obter_caminho_migracoes()
     )
-    max_versao = 0
-    if caminho_migracoes.exists():
-        for item in caminho_migracoes.iterdir():
-            if (
-                item.is_file()
-                and item.suffix in (".py", ".pyc")
-                and not item.name.endswith(("_test.py", "_test.pyc"))
-            ):
-                match = EXPRESSAO_MIGRACAO.match(item.name)
-                if match:
-                    versao_migracao = int(match.group(1))
-                    if versao_migracao > max_versao:
-                        max_versao = versao_migracao
-    return max_versao
+    return obter_versao_migracao_diretorio(caminho_migracoes)
