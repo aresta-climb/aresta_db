@@ -12,6 +12,7 @@ from aresta_api.proto.generated import croqui_pb2
 from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.serializacao_util import carregar_yaml
 from editor.mcp.servidor import ServidorMCP
+from editor.mcp.skills_dominio import SKILLS_DOMINIO_CROQUI as SKILLS_DOMINIO_CROQUI
 
 _MAPA_TIPOS_ESCALARES: dict[int, str] = {
     FieldDescriptor.TYPE_BOOL: "bool",
@@ -40,16 +41,6 @@ _GUIA_USO_MCP = (
     "`aresta_remover_repeated` e `aresta_mover_repeated` para coleções repeated. Para editar um "
     "item já existente na lista, use `aresta_alterar_campo` apontando para o UID ou item indexado.\n"
     "4. Guias passo a passo de domínio: consulte `aresta_listar_skills` e `aresta_ler_skill`."
-)
-
-SKILLS_DOMINIO_CROQUI: tuple[str, ...] = (
-    "separar_croqui_pdf_em_partes",
-    "converter_parte_croqui_para_markdown",
-    "preencher_croqui_yaml",
-    "mapa_extrair_pontos_de_interesse",
-    "mapa_corrigir_pontos_de_interesse",
-    "coletar_betas_croqui",
-    "avaliar_betas_croqui",
 )
 
 

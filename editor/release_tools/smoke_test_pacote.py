@@ -316,6 +316,24 @@ def montar_comando_execucao_smoke(
     return [*prefixo, *cmd_ajustado, *sufixo]
 
 
+def montar_ambiente_smoke(
+    env_base: dict[str, str] | os._Environ[str],
+    vars_smoke: dict[str, str],
+    *,
+    processo_destacado: bool,
+) -> dict[str, str]:
+    """
+    Monta o dicionário de variáveis de ambiente do subprocesso de smoke test.
+    Em processos GUI destacados no Windows (DETACHED_PROCESS, sem console/stderr),
+    remove PYTHONFAULTHANDLER para evitar aborto precoce do CPython (pythonw.exe) na inicialização.
+    """
+    env = dict(env_base)
+    env.update(vars_smoke)
+    if processo_destacado:
+        env.pop("PYTHONFAULTHANDLER", None)
+    return env
+
+
 def montar_kwargs_popen_smoke(
     comando_final: list[str],
     plataforma: str | None = None,
@@ -474,13 +492,17 @@ def executar_smoke_test_pacote(
                 arquitetura_esperada=arquitetura_esperada,
                 variaveis_sandbox=vars_smoke,
             )
-            env = dict(os.environ)
-            env.update(vars_smoke)
+            kwargs_popen = montar_kwargs_popen_smoke(cmd_final)
+            env = montar_ambiente_smoke(
+                os.environ,
+                vars_smoke,
+                processo_destacado="creationflags" in kwargs_popen,
+            )
 
             proc = subprocess.Popen(
                 cmd_final,
                 env=env,
-                **montar_kwargs_popen_smoke(cmd_final),
+                **kwargs_popen,
             )
 
             prazo = time.monotonic() + timeout_segundos
