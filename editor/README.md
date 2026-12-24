@@ -24,6 +24,7 @@ Recursos ainda em estabilização (integração nativa **ACP**, aba **Traduçõe
 ## Observabilidade e Guardas Arquiteturais
 
 - **Observabilidade universal no Sentry**: erros internos do editor (`ERROR`+) geram *Issues* com anexo automático de `diario_pendente.bin`/`diario_salvo.bin` sem bloquear a thread de UI; falhas externas/ambientais (rede/offline, DNS, timeout, HTTP `408`/`429`/`502`/`503`/`504`, arquivo externo inválido) geram apenas métrica `editor.falha_externa` e *breadcrumb* `WARNING`.
+- **Portão bloqueante de carência de exclusão (`PEA-0036`)**: na inicialização (`TarefaInicializacao`) e no login interativo (`TelaDeAbertura`), o Editor consulta `exclusao_agendada_em` e `idioma_preferido` em `public.perfis` fora da thread de UI (`QThread`) de forma *fail-closed* (somente erros de rede offline preservam o cache criptografado em `SessaoUsuario`). Contas em carência de 7 dias ficam bloqueadas em `DialogoContaExclusaoAgendada` antes de `--local-croqui`, `TelaDeCarregamento`, `JanelaPrincipal` e `abrir_croqui_via_mcp`, permitindo cancelar o agendamento (`cancelar_exclusao_minha_conta`) ou sair da conta preservando integralmente os croquis modificados locais em `storage`. Contas ativas sem idioma salvo sincronizam `idioma_preferido = "pt"` via `ROTA_UPSERT_PERFIL`.
 - **Guardas AST em [`arquitetura_mvc_test.py`](arquitetura_mvc_test.py)**: impedem o uso direto de `QMessageBox` fora de `editor/views/dialogos_mensagem.py`, blocos `except` amplos silenciosos sem observabilidade e `print(...)` fora de CLIs.
 
 ## Arquitetura de Fluxo de Dados (MVC)

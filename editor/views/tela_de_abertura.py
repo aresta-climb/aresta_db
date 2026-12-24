@@ -35,12 +35,13 @@ from PySide6.QtWidgets import (
 )
 
 from editor.core.cliente_auth_supabase import (
+    IDIOMA_PREFERIDO_EDITOR,
     ClienteAuthSupabase,
+    ErroAutenticacaoSupabase,
 )
-from editor.core.gerenciador_sessao import SessaoUsuario
+from editor.core.gerenciador_sessao import SessaoUsuario, normalizar_exclusao_agendada_em
 from editor.core.registro_log import obter_logger
 from editor.core.servidor_oauth_callback import ServidorCallbackOAuth
-from editor.core.telemetria import reportar_erro
 from editor.plataforma import (
     aplicar_icone_janela_nativa,
     configurar_presenca_barra_de_tarefas,
@@ -748,39 +749,113 @@ class TelaDeAbertura(QWidget):
             ao_erro=self._ao_erro_validar_otp,
         )
 
-    def _reconciliar_perfil_login(
+    def _iniciar_consulta_perfil_login(
         self,
+        *,
         jwt: str,
+        refresh_token: str,
         usuario: dict[str, Any],
+        email_padrao: str,
+    ) -> None:
+        """
+        Consulta `public.perfis` fora da thread de UI (`TarefaAssincrona`).
+        Em caso de falha HTTP/rede ou payload sem credenciais, reporta ao Sentry e mantém o usuário na tela de login.
+        """
+        user_id = str(usuario.get("id") or "").strip()
+        if not jwt or not user_id:
+            self._restaurar_botao_validar_otp()
+            exibir_erro(
+                self,
+                "Falha na Validação",
+                "O servidor não retornou uma sessão válida. Tente entrar novamente.",
+                etapa="editor.abertura.consultar_perfil",
+                origem="interna_editor",
+            )
+            return
+
+        self.btn_validar_codigo.setEnabled(False)
+        self.btn_validar_codigo.setText("Carregando perfil...")
+
+        def _ao_ok(perfil_existente: Any) -> None:
+            self._restaurar_botao_validar_otp()
+            self._continuar_apos_consulta_perfil(
+                jwt=jwt,
+                refresh_token=refresh_token,
+                usuario=usuario,
+                email_padrao=email_padrao,
+                token_github=None,
+                sugerir_de_oauth=False,
+                perfil_existente=perfil_existente if isinstance(perfil_existente, dict) else None,
+            )
+
+        def _ao_err(excecao: Exception) -> None:
+            self._restaurar_botao_validar_otp()
+            exibir_erro(
+                self,
+                "Falha ao Carregar Perfil",
+                f"Não foi possível consultar seu perfil no servidor:\n{excecao!s}",
+                etapa="editor.abertura.consultar_perfil",
+                erro=excecao,
+                origem="interna_editor",
+            )
+
+        self._iniciar_tarefa_assincrona(
+            self.cliente_auth.consultar_perfil_publico,
+            jwt,
+            user_id,
+            ao_sucesso=_ao_ok,
+            ao_erro=_ao_err,
+        )
+
+    def _restaurar_botao_validar_otp(self) -> None:
+        self.btn_validar_codigo.setEnabled(True)
+        self.btn_validar_codigo.setText("Validar e Entrar")
+
+    def _continuar_apos_consulta_perfil(
+        self,
+        *,
+        jwt: str,
+        refresh_token: str,
+        usuario: dict[str, Any],
+        email_padrao: str,
+        token_github: str | None,
         sugerir_de_oauth: bool,
-    ) -> tuple[str, str, str | None, str | None] | None:
+        perfil_existente: dict[str, Any] | None,
+    ) -> None:
         """
-        Consulta `public.perfis` para usuários recorrentes ou abre `DialogoPerfilAutor` no 1º login
-        (pré-preenchendo nome e foto de provedores OAuth, ou vazio no Magic Code por e-mail).
+        Conclui imediatamente o login quando `public.perfis` já existe (incluindo contas em
+        carência de exclusão, que seguem direto ao portão bloqueante) ou abre `DialogoPerfilAutor`
+        no 1º login e persiste em `QThread` com `idioma_preferido='pt'`.
         """
-        from editor.core.registro_log import obter_logger
-
-        logger = obter_logger(__name__)
         user_id = str(usuario.get("id") or "").strip() if isinstance(usuario, dict) else ""
-        metadados = usuario.get("user_metadata", {}) if isinstance(usuario, dict) else {}
-        if not isinstance(metadados, dict):
-            metadados = {}
+        email_final = (
+            str(usuario.get("email") or email_padrao) if isinstance(usuario, dict) else email_padrao
+        )
 
-        if user_id and jwt:
-            try:
-                perfil_existente = self.cliente_auth.consultar_perfil_publico(jwt, user_id)
-                if (
-                    isinstance(perfil_existente, dict)
-                    and str(perfil_existente.get("autor_nome_publico") or "").strip()
-                ):
-                    return (
-                        str(perfil_existente["autor_nome_publico"]).strip(),
-                        str(perfil_existente.get("autor_id_publico") or ""),
-                        perfil_existente.get("avatar_url"),
-                        perfil_existente.get("clube_associacao"),
-                    )
-            except Exception as exc:
-                logger.warning("Falha ao consultar public.perfis no login: %s", exc)
+        if (
+            isinstance(perfil_existente, dict)
+            and str(perfil_existente.get("autor_nome_publico") or "").strip()
+        ):
+            exclusao_limpa = normalizar_exclusao_agendada_em(
+                perfil_existente.get("exclusao_agendada_em")
+            )
+            sessao = SessaoUsuario(
+                email=email_final,
+                nome_completo=str(perfil_existente["autor_nome_publico"]).strip(),
+                jwt_supabase=jwt,
+                token_atualizacao=refresh_token,
+                token_github=token_github,
+                user_id=user_id,
+                autor_id_publico=str(perfil_existente.get("autor_id_publico") or ""),
+                avatar_url=perfil_existente.get("avatar_url"),
+                clube_associacao=perfil_existente.get("clube_associacao"),
+                exclusao_agendada_em=exclusao_limpa,
+            )
+            self._finalizar_login(sessao)
+            return
+
+        metadados_raw = usuario.get("user_metadata")
+        metadados = metadados_raw if isinstance(metadados_raw, dict) else {}
 
         nome_sugerido = ""
         avatar_sugerido: str | None = None
@@ -807,69 +882,83 @@ class TelaDeAbertura(QWidget):
             parent=self,
         )
         if dialogo_perfil.exec() != QDialog.DialogCode.Accepted:
-            return None
+            if sugerir_de_oauth:
+                self.voltar_para_selecao()
+            return
 
         nome_escolhido = dialogo_perfil.obter_nome_publico()
         clube_escolhido = dialogo_perfil.obter_clube_associacao()
         bytes_avatar = dialogo_perfil.obter_bytes_avatar_webp()
         remover_avatar = dialogo_perfil.deseja_remover_avatar()
-        autor_id_salvo = ""
-        avatar_final = None if remover_avatar else avatar_sugerido
 
-        try:
-            salvo = self.cliente_auth.salvar_perfil_publico(
+        self.btn_validar_codigo.setEnabled(False)
+        self.btn_validar_codigo.setText("Salvando perfil...")
+
+        def _salvar_em_background() -> Any:
+            return self.cliente_auth.salvar_perfil_publico(
                 jwt=jwt,
-                user_id=user_id or "usr_local",
+                user_id=user_id,
                 autor_nome_publico=nome_escolhido,
                 clube_associacao=clube_escolhido,
                 bytes_avatar_webp=bytes_avatar,
                 avatar_url_atual=avatar_sugerido,
                 remover_avatar=remover_avatar,
+                idioma_preferido=IDIOMA_PREFERIDO_EDITOR,
             )
-            if isinstance(salvo, dict):
-                nome_escolhido = str(salvo.get("autor_nome_publico") or nome_escolhido)
-                autor_id_salvo = str(salvo.get("autor_id_publico") or "")
-                avatar_final = salvo.get("avatar_url")
-                clube_escolhido = salvo.get("clube_associacao")
-        except Exception as exc:
-            logger.warning("Falha ao salvar perfil público em public.perfis no login: %s", exc)
 
-        return (nome_escolhido, autor_id_salvo, avatar_final, clube_escolhido)
+        def _ao_salvo(salvo: Any) -> None:
+            self._restaurar_botao_validar_otp()
+            dados_salvos = salvo if isinstance(salvo, dict) else {}
+            sessao = SessaoUsuario(
+                email=email_final,
+                nome_completo=str(dados_salvos.get("autor_nome_publico") or nome_escolhido),
+                jwt_supabase=jwt,
+                token_atualizacao=refresh_token,
+                token_github=token_github,
+                user_id=user_id,
+                autor_id_publico=str(dados_salvos.get("autor_id_publico") or ""),
+                avatar_url=dados_salvos.get("avatar_url"),
+                clube_associacao=dados_salvos.get("clube_associacao"),
+                exclusao_agendada_em=None,
+            )
+            self._finalizar_login(sessao)
+
+        def _ao_erro_salvar(excecao: Exception) -> None:
+            self._restaurar_botao_validar_otp()
+            exibir_erro(
+                self,
+                "Falha ao Salvar Perfil",
+                f"Não foi possível salvar seu perfil público:\n{excecao!s}",
+                etapa="editor.abertura.salvar_perfil",
+                erro=excecao,
+                origem="interna_editor",
+            )
+            if sugerir_de_oauth:
+                self.voltar_para_selecao()
+
+        self._iniciar_tarefa_assincrona(
+            _salvar_em_background,
+            ao_sucesso=_ao_salvo,
+            ao_erro=_ao_erro_salvar,
+        )
 
     @Slot(object)
     def _ao_sucesso_validar_otp(self, dados: Any) -> None:
-        self.btn_validar_codigo.setEnabled(True)
-        self.btn_validar_codigo.setText("Validar e Entrar")
-
         jwt = dados.get("access_token", "") if isinstance(dados, dict) else ""
         refresh_token = dados.get("refresh_token", "") if isinstance(dados, dict) else ""
-        usuario = dados.get("user", {}) if isinstance(dados, dict) else {}
-        if not isinstance(usuario, dict):
-            usuario = {}
+        usuario_raw = dados.get("user") if isinstance(dados, dict) else None
+        usuario: dict[str, Any] = usuario_raw if isinstance(usuario_raw, dict) else {}
 
-        reconciliado = self._reconciliar_perfil_login(jwt, usuario, sugerir_de_oauth=False)
-        if reconciliado is None:
-            return
-        nome_publico, autor_id_publico, avatar_url, clube_associacao = reconciliado
-
-        email_user = usuario.get("email", self._email_atual)
-        sessao = SessaoUsuario(
-            email=email_user,
-            nome_completo=nome_publico,
-            jwt_supabase=jwt,
-            token_atualizacao=refresh_token,
-            token_github=None,
-            user_id=str(usuario.get("id") or ""),
-            autor_id_publico=autor_id_publico,
-            avatar_url=avatar_url,
-            clube_associacao=clube_associacao,
+        self._iniciar_consulta_perfil_login(
+            jwt=str(jwt),
+            refresh_token=str(refresh_token),
+            usuario=usuario,
+            email_padrao=self._email_atual,
         )
-        self._finalizar_login(sessao)
 
     @Slot(Exception)
     def _ao_erro_validar_otp(self, excecao: Exception) -> None:
-        self.btn_validar_codigo.setEnabled(True)
-        self.btn_validar_codigo.setText("Validar e Entrar")
+        self._restaurar_botao_validar_otp()
         exibir_erro(
             self,
             "Falha na Validação",
@@ -917,34 +1006,52 @@ class TelaDeAbertura(QWidget):
         refresh_token = str(tokens.get("refresh_token", ""))
         token_github = tokens.get("provider_token")
 
-        usuario: dict[str, Any] = {}
-        email = ""
-        try:
+        def _buscar_usuario_e_perfil_oauth() -> tuple[dict[str, Any], Any]:
+            if not jwt.strip():
+                raise ErroAutenticacaoSupabase(
+                    "Servidor não retornou token JWT válido no login GitHub."
+                )
             obtido = self.cliente_auth.obter_usuario_atual(jwt)
-            if isinstance(obtido, dict):
-                usuario = obtido
-                email = str(usuario.get("email", ""))
-        except Exception as e:
-            reportar_erro(e, etapa="editor.abertura.oauth_github_usuario")
+            if not isinstance(obtido, dict):
+                raise ErroAutenticacaoSupabase(
+                    "Resposta inválida ao obter usuário autenticado no GitHub."
+                )
+            uid = str(obtido.get("id") or "").strip()
+            if not uid:
+                raise ErroAutenticacaoSupabase(
+                    "Servidor não retornou identificador de usuário válido no login GitHub."
+                )
+            perfil = self.cliente_auth.consultar_perfil_publico(jwt, uid)
+            return obtido, (perfil if isinstance(perfil, dict) else None)
 
-        reconciliado = self._reconciliar_perfil_login(jwt, usuario, sugerir_de_oauth=True)
-        if reconciliado is None:
+        def _ao_sucesso_oauth(resultado: Any) -> None:
+            usuario_obtido, perfil_obtido = resultado
+            self._continuar_apos_consulta_perfil(
+                jwt=jwt,
+                refresh_token=refresh_token,
+                usuario=usuario_obtido,
+                email_padrao=str(usuario_obtido.get("email") or ""),
+                token_github=token_github,
+                sugerir_de_oauth=True,
+                perfil_existente=perfil_obtido,
+            )
+
+        def _ao_erro_oauth(excecao: Exception) -> None:
+            exibir_erro(
+                self,
+                "Falha no Login com GitHub",
+                f"Não foi possível obter os dados da sua conta no servidor:\n{excecao!s}",
+                etapa="editor.abertura.oauth_github_usuario",
+                erro=excecao,
+                origem="interna_editor",
+            )
             self.voltar_para_selecao()
-            return
-        nome_publico, autor_id_publico, avatar_url, clube_associacao = reconciliado
 
-        sessao = SessaoUsuario(
-            email=email,
-            nome_completo=nome_publico,
-            jwt_supabase=jwt,
-            token_atualizacao=refresh_token,
-            token_github=token_github,
-            user_id=str(usuario.get("id") or ""),
-            autor_id_publico=autor_id_publico,
-            avatar_url=avatar_url,
-            clube_associacao=clube_associacao,
+        self._iniciar_tarefa_assincrona(
+            _buscar_usuario_e_perfil_oauth,
+            ao_sucesso=_ao_sucesso_oauth,
+            ao_erro=_ao_erro_oauth,
         )
-        self._finalizar_login(sessao)
 
     def cancelar_login_github(self) -> None:
         if self.servidor_oauth:

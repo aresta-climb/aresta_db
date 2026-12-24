@@ -6,7 +6,12 @@ import io
 import pytest
 from PIL import Image
 
-from editor.core.cliente_auth_supabase import ErroAutenticacaoSupabase
+from editor.core.cliente_auth_supabase import (
+    IDIOMA_PREFERIDO_EDITOR,
+    ErroAutenticacaoSupabase,
+    ErroRedeOfflineSupabase,
+    eh_erro_rede_offline,
+)
 from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
 
 
@@ -122,3 +127,170 @@ def test_simulacao_deterministica_de_falha_proxima_chamada() -> None:
     assert "expirou ou é inválido" in str(exc.value)
 
     assert fake.solicitar_codigo_otp("autor@arestaclimb.com") is True
+
+
+def test_fake_expoe_exclusao_agendada_e_bloqueia_mutacao_em_carencia() -> None:
+    fake = ClienteAuthSupabaseFake(
+        nome_autor_inicial="Tonico",
+        exclusao_agendada_inicial="2027-01-03T04:15:00Z",
+    )
+    sessao = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    jwt = sessao["access_token"]
+    uid = sessao["user"]["id"]
+
+    perfil = fake.consultar_perfil_publico(jwt, uid)
+    assert perfil is not None
+    assert perfil.get("exclusao_agendada_em") == "2027-01-03T04:15:00Z"
+
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_salvar:
+        fake.salvar_perfil_publico(jwt, uid, "Outro Nome")
+    assert exc_salvar.value.codigo_status == 403
+
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_idioma:
+        fake.sincronizar_idioma_preferido(jwt, perfil, IDIOMA_PREFERIDO_EDITOR)
+    assert exc_idioma.value.codigo_status == 403
+
+
+def test_fake_cancelar_exclusao_limpa_carencia_e_permite_sincronizar_idioma() -> None:
+    fake = ClienteAuthSupabaseFake(
+        nome_autor_inicial="Tonico",
+        exclusao_agendada_inicial="2027-01-03T04:15:00Z",
+    )
+    sessao = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    jwt = sessao["access_token"]
+    uid = sessao["user"]["id"]
+
+    fake.cancelar_exclusao_minha_conta(jwt)
+
+    perfil = fake.consultar_perfil_publico(jwt, uid)
+    assert perfil is not None
+    assert perfil.get("exclusao_agendada_em") is None
+    assert fake.chamadas_cancelar_exclusao == [jwt]
+
+    atualizado = fake.sincronizar_idioma_preferido(jwt, perfil, IDIOMA_PREFERIDO_EDITOR)
+    assert atualizado.get("idioma_preferido") == "pt"
+    assert fake.chamadas_sincronizar_idioma == [(uid, "pt")]
+
+
+def test_fake_cancelar_exclusao_retorna_pt404_quando_conta_purgada_e_401_sem_jwt() -> None:
+    fake = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+    sessao = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    jwt = sessao["access_token"]
+    uid = sessao["user"]["id"]
+
+    fake.marcar_conta_purgada(uid)
+
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_pt404:
+        fake.cancelar_exclusao_minha_conta(jwt)
+    assert exc_pt404.value.codigo_status == 404
+    assert exc_pt404.value.codigo_erro == "PT404"
+
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_401:
+        fake.cancelar_exclusao_minha_conta("jwt_desconhecido")
+    assert exc_401.value.codigo_status == 401
+
+
+def test_fake_salvar_perfil_preserva_idioma_existente_quando_omitido() -> None:
+    fake = ClienteAuthSupabaseFake(
+        nome_autor_inicial="Tonico",
+        idioma_preferido_inicial="en",
+    )
+    sessao = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    jwt = sessao["access_token"]
+    uid = sessao["user"]["id"]
+
+    fake.salvar_perfil_publico(jwt=jwt, user_id=uid, autor_nome_publico="Tonico Editado")
+    consultado = fake.consultar_perfil_publico(jwt, uid)
+    assert consultado is not None
+    assert consultado.get("idioma_preferido") == "en"
+
+
+def test_fake_encerrar_sessao_local_global_e_escopo_invalido() -> None:
+    fake = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+    sessao1 = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    jwt1 = sessao1["access_token"]
+    refresh1 = sessao1["refresh_token"]
+    sessao2 = fake.renovar_sessao(refresh1)
+    jwt2 = sessao2["access_token"]
+
+    with pytest.raises(ValueError):
+        fake.encerrar_sessao(jwt1, escopo="invalido")  # type: ignore[arg-type]
+
+    fake.encerrar_sessao(jwt1, escopo="local")
+    assert fake.sessoes_encerradas == [(jwt1, "local")]
+    assert fake.obter_usuario_atual(jwt2)["email"] == "tonico@arestaclimb.com"
+
+    fake.encerrar_sessao(jwt2, escopo="global")
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_revogado:
+        fake.obter_usuario_atual(jwt2)
+    assert exc_revogado.value.codigo_status == 401
+
+
+def test_fake_simula_erro_offline_e_falha_por_metodo_com_codigo_erro() -> None:
+    fake = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+    sessao = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    jwt = sessao["access_token"]
+    uid = sessao["user"]["id"]
+
+    fake.configurar_erro_offline_proxima_chamada("Sem rede", metodo="consultar_perfil_publico")
+    # Chamada de outro método não consome erro direcionado
+    assert fake.obter_usuario_atual(jwt)["id"] == uid
+    with pytest.raises(ErroRedeOfflineSupabase) as exc_off:
+        fake.consultar_perfil_publico(jwt, uid)
+    assert eh_erro_rede_offline(exc_off.value) is True
+
+    fake.configurar_falha_proxima_chamada(
+        "RPC ausente",
+        codigo_status=404,
+        codigo_erro="PGRST202",
+        metodo="cancelar_exclusao_minha_conta",
+    )
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_rpc:
+        fake.cancelar_exclusao_minha_conta(jwt)
+    assert exc_rpc.value.codigo_status == 404
+    assert exc_rpc.value.codigo_erro == "PGRST202"
+
+
+def test_fake_cobre_definir_exclusao_offline_global_sincronizar_erros_e_logout_others() -> None:
+    fake = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+    s1 = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    jwt1 = s1["access_token"]
+    uid = s1["user"]["id"]
+    s2 = fake.renovar_sessao(s1["refresh_token"])
+    jwt2 = s2["access_token"]
+
+    fake.definir_exclusao_agendada(uid, "2027-01-08T00:00:00Z")
+    perfil = fake.consultar_perfil_publico(jwt1, uid)
+    assert perfil is not None and perfil.get("exclusao_agendada_em") == "2027-01-08T00:00:00Z"
+    fake.definir_exclusao_agendada(uid, None)
+
+    fake.configurar_erro_offline_proxima_chamada("Offline global")
+    with pytest.raises(ErroRedeOfflineSupabase):
+        fake.obter_usuario_atual(jwt1)
+
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_sync_401:
+        fake.sincronizar_idioma_preferido("jwt_invalido", perfil)
+    assert exc_sync_401.value.codigo_status == 401
+
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_sync_400:
+        fake.sincronizar_idioma_preferido(
+            jwt1,
+            {
+                "user_id": "",
+                "autor_id_publico": "x8siJek3FiG3aB",
+                "autor_nome_publico": "Tonico",
+                "avatar_url": None,
+                "clube_associacao": None,
+            },
+        )
+    assert exc_sync_400.value.codigo_status == 400
+
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_logout_401:
+        fake.encerrar_sessao("jwt_invalido", escopo="local")
+    assert exc_logout_401.value.codigo_status == 401
+
+    fake.encerrar_sessao(jwt1, escopo="others")
+    assert fake.obter_usuario_atual(jwt1)["id"] == uid
+    with pytest.raises(ErroAutenticacaoSupabase) as exc_jwt2:
+        fake.obter_usuario_atual(jwt2)
+    assert exc_jwt2.value.codigo_status == 401

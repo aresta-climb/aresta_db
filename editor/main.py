@@ -66,7 +66,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, QThread
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
@@ -106,6 +106,56 @@ from editor.core.flags_experimentais import (
 ID_CLIENTE_GITHUB: str = "Iv23li5kcnSYgMgEfvAC"
 
 
+class TarefaEncerrarSessao(QThread):
+    """
+    Revoga a sessão no Supabase Auth fora da thread de UI.
+    Pertence ao `ControladorAplicativo` (parent=`QApplication`) para nunca bloquear o fechamento
+    do diálogo nem destruir `QThread` em execução.
+    """
+
+    def __init__(
+        self,
+        cliente_auth: Any,
+        jwt_supabase: str,
+        parent: QObject | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._cliente_auth = cliente_auth
+        self._jwt_supabase = jwt_supabase
+
+    def run(self) -> None:
+        from editor.core.cliente_auth_supabase import (
+            ErroAutenticacaoSupabase,
+            eh_erro_rede_offline,
+        )
+        from editor.core.registro_log import obter_logger
+        from editor.core.telemetria import registrar_falha_externa, reportar_erro
+
+        try:
+            self._cliente_auth.encerrar_sessao(self._jwt_supabase, escopo="local")
+        except Exception as exc:
+            if eh_erro_rede_offline(exc):
+                registrar_falha_externa(
+                    etapa="editor.portao_exclusao.encerrar_sessao",
+                    categoria="offline_rede",
+                    erro=exc,
+                    mensagem="Logout remoto ignorado em modo offline.",
+                )
+                return
+            if isinstance(exc, ErroAutenticacaoSupabase) and exc.codigo_status in (401, 403):
+                obter_logger("main").info(
+                    "Sessão já revogada ou expirada no servidor durante logout (%s).",
+                    exc.codigo_status,
+                )
+                return
+            reportar_erro(
+                exc,
+                etapa="editor.portao_exclusao.encerrar_sessao",
+                mensagem="Falha ao revogar sessão remota durante saída do portão de exclusão.",
+                origem="interna_editor",
+            )
+
+
 class ControladorAplicativo:
     """
     Controla o ciclo de vida da aplicação (Abertura -> Diálogo de Seleção -> Janela Principal).
@@ -128,6 +178,9 @@ class ControladorAplicativo:
         gerenciar_trava_selecao: bool = False,
         gerenciador_agente_ia: Any | None = None,
         flags_experimentais: FlagsExperimentais | None = None,
+        sincronizador_git: Any | None = None,
+        intervalo_espera_cofre: float | None = None,
+        pre_aquecer_modulos: bool | None = None,
     ) -> None:
         inst = QApplication.instance()
         self.app: QApplication = inst if isinstance(inst, QApplication) else QApplication(sys.argv)
@@ -149,6 +202,9 @@ class ControladorAplicativo:
         self._servico_loja: Any | None = servico_loja
         self._servico_submissao: Any | None = servico_submissao
         self._fabrica_servidor_celular: Any | None = fabrica_servidor_celular
+        self._sincronizador_git: Any | None = sincronizador_git
+        self._intervalo_espera_cofre: float | None = intervalo_espera_cofre
+        self._pre_aquecer_modulos: bool | None = pre_aquecer_modulos
         self._caminho_croqui_local: Path | None = (
             Path(caminho_croqui_local) if caminho_croqui_local is not None else None
         )
@@ -173,6 +229,7 @@ class ControladorAplicativo:
         self.servidor_mcp: Any | None = None
         self._logout_em_andamento: bool = False
         self._modo_smoke_test: bool = False
+        self._tarefas_logout: list[TarefaEncerrarSessao] = []
         self.flags_experimentais: FlagsExperimentais = (
             flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
         )
@@ -217,6 +274,15 @@ class ControladorAplicativo:
 
     def iniciar_inicializacao(self) -> None:
         """Inicia ou reinicia a tarefa de inicialização e sincronização."""
+        tarefa_anterior = self.tarefa
+        if (
+            tarefa_anterior is not None
+            and isinstance(tarefa_anterior, QThread)
+            and tarefa_anterior.isRunning()
+        ):
+            if hasattr(tarefa_anterior, "solicitar_cancelamento"):
+                tarefa_anterior.solicitar_cancelamento()
+            tarefa_anterior.wait(2000)
         if self._tarefa_injetada is not None:
             self.tarefa = self._tarefa_injetada
             self._tarefa_injetada = None
@@ -231,6 +297,12 @@ class ControladorAplicativo:
                 kwargs_tarefa["cliente_auth"] = self._cliente_auth
             if self._servico_loja is not None:
                 kwargs_tarefa["servico_loja"] = self._servico_loja
+            if self._sincronizador_git is not None:
+                kwargs_tarefa["sincronizador_git"] = self._sincronizador_git
+            if self._intervalo_espera_cofre is not None:
+                kwargs_tarefa["intervalo_espera_cofre"] = self._intervalo_espera_cofre
+            if self._pre_aquecer_modulos is not None:
+                kwargs_tarefa["pre_aquecer_modulos"] = self._pre_aquecer_modulos
             if self._caminho_croqui_local is not None:
                 kwargs_tarefa["sincronizar_git"] = False
                 kwargs_tarefa["intervalo_espera_cofre"] = 0.0
@@ -275,6 +347,10 @@ class ControladorAplicativo:
         if tarefa is None:
             return
         self._tarefa_conectada = None
+        tarefa.status.disconnect(self.abertura.atualizar_status)  # type: ignore[attr-defined]
+        tarefa.progresso.disconnect(self.abertura.atualizar_progresso)  # type: ignore[attr-defined]
+        tarefa.mostrar_progresso.disconnect(self.abertura.exibir_barra_progresso)  # type: ignore[attr-defined]
+        tarefa.solicitar_login_ui.disconnect(self.abertura.iniciar_fluxo_login)  # type: ignore[attr-defined]
         tarefa.atualizacao_disponivel.disconnect(self.ao_detectar_atualizacao)  # type: ignore[attr-defined]
         tarefa.sucesso.disconnect(self.executar_selecao)  # type: ignore[attr-defined]
         if hasattr(tarefa, "schema_incompativel"):
@@ -284,15 +360,20 @@ class ControladorAplicativo:
 
     def ao_login_concluido(self, sessao: Any | None) -> None:
         """Persiste a sessão e desbloqueia a tarefa de inicialização."""
+        from editor.core.registro_log import obter_logger
+
         if sessao and self.tarefa:
-            print(f"💾 [Main] Salvando sessão de {sessao.nome_completo}...")
+            logger_main = obter_logger("main")
+            logger_main.info("Salvando sessão de %s...", sessao.nome_completo)
             self.tarefa.gerenciador_sessao.salvar_sessao(sessao)
-            print("🚀 [Main] Desbloqueando thread de inicialização...")
+            logger_main.info("Desbloqueando thread de inicialização...")
             self.tarefa.definir_sessao_concluida(sessao)
 
     def ao_login_cancelado(self) -> None:
         """Cancela a inicialização se o usuário desistir do login."""
-        print("⚠️ [Main] Login cancelado pelo usuário.")
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("main").warning("Login cancelado pelo usuário.")
         if self.tarefa:
             self.tarefa.definir_sessao_concluida(None)
 
@@ -310,11 +391,109 @@ class ControladorAplicativo:
                 ),
             )
 
+    def _obter_sessao_ativa(self) -> Any | None:
+        """Retorna a `SessaoUsuario` ativa (da tarefa atual ou do gerenciador de sessão)."""
+        sessao_tarefa = getattr(self.tarefa, "sessao_usuario", None) if self.tarefa else None
+        if sessao_tarefa is not None:
+            return sessao_tarefa
+        ger_sessao = (
+            getattr(self.tarefa, "gerenciador_sessao", None) if self.tarefa else None
+        ) or self._gerenciador_sessao
+        if ger_sessao is not None and hasattr(ger_sessao, "obter_sessao"):
+            return ger_sessao.obter_sessao()
+        return None
+
+    def _obter_cliente_auth_ativo(self) -> Any:
+        from editor.core.cliente_auth_supabase import ClienteAuthSupabase
+
+        return (
+            self._cliente_auth
+            or (getattr(self.tarefa, "cliente_auth", None) if self.tarefa else None)
+            or ClienteAuthSupabase()
+        )
+
+    def _disparar_logout_remoto_assincrono(self, jwt_supabase: str) -> None:
+        """Dispara revogação remota de sessão em `QThread` pertencente ao `ControladorAplicativo`."""
+        tarefa = TarefaEncerrarSessao(
+            self._obter_cliente_auth_ativo(),
+            jwt_supabase.strip(),
+            parent=self.app,
+        )
+        self._tarefas_logout.append(tarefa)
+
+        def _limpar(t: TarefaEncerrarSessao = tarefa) -> None:
+            if t in self._tarefas_logout:
+                self._tarefas_logout.remove(t)
+            t.deleteLater()
+
+        tarefa.finished.connect(_limpar)
+        tarefa.start()
+
+    def _sair_da_conta_do_portao(self, jwt_supabase: str) -> None:
+        """
+        Limpa exclusivamente as credenciais de conta (preservando croquis modificados locais),
+        encerra o servidor MCP e retorna à `TelaDeAbertura` sem ativar `_logout_em_andamento`.
+        """
+        self.encerrar_servidor_mcp()
+        ger_sessao = (
+            getattr(self.tarefa, "gerenciador_sessao", None) if self.tarefa else None
+        ) or self._gerenciador_sessao
+        if ger_sessao is not None and hasattr(ger_sessao, "limpar_sessao"):
+            ger_sessao.limpar_sessao()
+        if self.tarefa is not None:
+            self.tarefa.sessao_usuario = None
+        self._disparar_logout_remoto_assincrono(jwt_supabase)
+        self._logout_em_andamento = False
+        self.iniciar_inicializacao()
+        self.app.setQuitOnLastWindowClosed(True)
+
+    def _executar_portao_exclusao_agendada(self, sessao: Any) -> None:
+        """Exibe o portão bloqueante de carência (7 dias) antes de qualquer janela do Editor."""
+        from editor.views.dialogos.dialogo_conta_exclusao_agendada import (
+            DialogoContaExclusaoAgendada,
+            ResultadoPortaoExclusao,
+        )
+
+        if self.abertura:
+            self.abertura.close()
+
+        dialogo = DialogoContaExclusaoAgendada(
+            exclusao_agendada_em=str(sessao.exclusao_agendada_em),
+            jwt_supabase=str(sessao.jwt_supabase),
+            cliente_auth=self._obter_cliente_auth_ativo(),
+            email_usuario=str(getattr(sessao, "email", "") or ""),
+        )
+        dialogo.exec()
+
+        if dialogo.resultado == ResultadoPortaoExclusao.CANCELOU_EXCLUSAO:
+            sessao.exclusao_agendada_em = None
+            ger_sessao = (
+                getattr(self.tarefa, "gerenciador_sessao", None) if self.tarefa else None
+            ) or self._gerenciador_sessao
+            if ger_sessao is not None and hasattr(ger_sessao, "salvar_sessao"):
+                ger_sessao.salvar_sessao(sessao)
+            self.iniciar_inicializacao()
+            self.app.setQuitOnLastWindowClosed(True)
+            return
+
+        if dialogo.resultado == ResultadoPortaoExclusao.SAIU_DA_CONTA:
+            self._sair_da_conta_do_portao(str(sessao.jwt_supabase))
+            return
+
+        self.encerrar_servidores_locais()
+        self.app.setQuitOnLastWindowClosed(True)
+        QApplication.quit()
+
     def executar_selecao(self) -> None:
         """
-        Exibe a Tela de Carregamento como um diálogo modal.
+        Exibe a Tela de Carregamento como um diálogo modal (ou o portão bloqueante se a conta
+        estiver em período de carência de exclusão).
         """
-        print("✨ [Main] Inicialização de dados concluída. Abrindo TelaDeCarregamento...")
+        from editor.core.registro_log import obter_logger
+
+        obter_logger("main").info(
+            "Inicialização de dados concluída. Avaliando transição de tela..."
+        )
         # Desativa temporariamente quitOnLastWindowClosed durante a transição entre janelas
         # para evitar que o fechamento da abertura/janela anterior ou do diálogo encerre o app.exec()
         self.app.setQuitOnLastWindowClosed(False)
@@ -331,6 +510,15 @@ class ControladorAplicativo:
             return
 
         try:
+            sessao_ativa = self._obter_sessao_ativa()
+            if (
+                sessao_ativa is not None
+                and isinstance(getattr(sessao_ativa, "exclusao_agendada_em", None), str)
+                and sessao_ativa.exclusao_agendada_em.strip()
+            ):
+                self._executar_portao_exclusao_agendada(sessao_ativa)
+                return
+
             if self._caminho_croqui_local is not None:
                 self.mostrar_janela_principal()
                 return
@@ -389,7 +577,8 @@ class ControladorAplicativo:
             self._tratar_falha_fatal_transicao(erro, etapa="executar_selecao")
 
     def ao_solicitar_logout(self) -> None:
-        """Reinicia a inicialização e exibe a Tela de Abertura para novo login."""
+        """Encerra servidor MCP, reinicia a inicialização e exibe a Tela de Abertura para novo login."""
+        self.encerrar_servidor_mcp()
         self._logout_em_andamento = True
         self.iniciar_inicializacao()
 
@@ -487,9 +676,22 @@ class ControladorAplicativo:
     ) -> dict[str, Any]:
         """
         Abre um croqui solicitado via ferramenta MCP:
+        - Se a conta estiver em período de carência de exclusão, recusa imediatamente.
         - Se não houver janela principal aberta, abre na janela principal atual.
         - Se já houver uma janela principal com outro croqui aberto, instancia uma nova janela independente.
         """
+        sessao_ativa = self._obter_sessao_ativa()
+        if (
+            sessao_ativa is not None
+            and isinstance(getattr(sessao_ativa, "exclusao_agendada_em", None), str)
+            and sessao_ativa.exclusao_agendada_em.strip()
+        ):
+            return {
+                "janela_aberta": False,
+                "nova_janela": False,
+                "erro": "conta_exclusao_agendada",
+            }
+
         from editor.core.workspace import ExperimentalWorkspace
         from editor.legacy_views.area_principal import JanelaPrincipal
 
@@ -587,6 +789,15 @@ class ControladorAplicativo:
                 self.gerenciador_agente_ia = None
         self.encerrar_servidor_mcp()
         self._liberar_servidor_local_app()
+        if self.tarefa is not None:
+            if hasattr(self.tarefa, "solicitar_cancelamento"):
+                self.tarefa.solicitar_cancelamento()
+            elif hasattr(self.tarefa, "definir_sessao_concluida"):
+                self.tarefa.definir_sessao_concluida(None)
+            if isinstance(self.tarefa, QThread) and self.tarefa.isRunning():
+                self.tarefa.wait(2000)
+        for tarefa_logout in list(self._tarefas_logout):
+            tarefa_logout.wait(2000)
 
     def _tratar_falha_fatal_transicao(self, erro: Exception, etapa: str) -> None:
         """
