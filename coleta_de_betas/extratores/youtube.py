@@ -24,7 +24,7 @@ from coleta_de_betas.extratores.blog import (
     menciona_nome_via,
     montar_bases_queries_geograficas,
 )
-from coleta_de_betas.extratores.cliente_http_fake import ClienteHttpProtocolo
+from coleta_de_betas.extratores.contrato_http import ClienteHttpProtocolo
 from coleta_de_betas.extratores.deduplicador import chave_identidade_midia, normalizar_url
 
 URL_INNERTUBE_SEARCH = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false"
