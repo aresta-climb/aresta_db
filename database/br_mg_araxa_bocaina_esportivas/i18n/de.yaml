@@ -1,0 +1,285 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  22kahsv1xbSYcN:
+    descricao:
+      texto: Unvollendet.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  246UG6k7cYUggW:
+    descricao:
+      texto: |-
+        Der Setor Garganta zählt zu den ikonischsten Sektoren des Bocaina Park und bietet neben dem Klassiker „Ceder Writhe“ (8c) eine hohe Dichte an Routen im 6. und 7. Grad.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: 60211302ee06e092
+      origem: ia
+  3CTP6QwsRy0Z1w:
+    descricao_acesso:
+      texto: 'Statische Seite: die Route De Mão Beijada bis zum Gipfel klettern und
+        nach dem Top nach rechts queren. Mobile Seite: im Inneren des Sektors Garganta
+        bis zum Ende der Wassererosion gehen, dann am Hügel des Motorradpfads scharf
+        links abbiegen, den Pfad verlassen bis zur Oberkante der Kletterrouten und
+        die Laschen in Fluchtlinie zur gegenüberliegenden Verankerung ausmachen.'
+      hash_origem: 70ec3bdf043c6fd1
+      origem: ia
+    descricao_ancoragem:
+      texto: Statische und mobile Seite jeweils 3 Bohrhakenlaschen, erfordert viel
+        Scheuerschutz.
+      hash_origem: 78a638ce45fbe13e
+      origem: ia
+  8I5EZreTIOhFyd:
+    descricao:
+      texto: Topo fehlt.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  ALlNMayNg4qW0W:
+    descricao:
+      texto: |-
+        Der Setor Shana Crazy bietet kurze, intensive Routen vom 4. bis zum 7. Grad.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: 902f26e39937b3be
+      origem: ia
+  Ap4exzEtVm2GOt:
+    descricao:
+      texto: Verbindet die erste Schlüsselstelle von Efeito Colateral mit der zweiten
+        Schlüsselstelle von Só Pra Variar.
+      hash_origem: 404d1674575cc92a
+      origem: ia
+  CqE03sWWsdDoWr:
+    descricao_acesso:
+      texto: 'Statische Seite: Zustieg Sektor Aeroshane oberhalb der Route Shana Crazy.
+        Mobile Seite: Totem am Weg zum Terceiro Andar am Beginn des Anstiegs zum Sektor
+        Paulistas.'
+      hash_origem: cec48d17d8e4ef8c
+      origem: ia
+    descricao_ancoragem:
+      texto: Statische und mobile Seite jeweils 3 Bohrhakenlaschen.
+      hash_origem: eda16959df41cab6
+      origem: ia
+  GtMLRilXAqTqE4:
+    descricao:
+      texto: Unvollendet.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  H2qOuKrpEQlu0A:
+    descricao:
+      texto: Unvollendet.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  HeP33UtMx9NyRt:
+    descricao:
+      texto: Erste Schlüsselstelle der Route Só Pra Variar mit der zweiten Schlüsselstelle
+        von Efeito Colateral.
+      hash_origem: be813ac368a635f6
+      origem: ia
+  ObPNZKFJ6b8VT1:
+    descricao:
+      texto: |-
+        Sektor mit mehreren Projekten und Routennamen, die von der politischen Lage Brasiliens im Jahr 2017 inspiriert sind.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: af7598e4345fd841
+      origem: ia
+  QHLMUlvIn5LlWi:
+    descricao:
+      texto: Erste Schlüsselstelle von Cura Trimura mit der Schlüsselstelle von Grande
+        Hotel.
+      hash_origem: fadf59f1a2aa254a
+      origem: ia
+  QIcKYtvvcXMGdq:
+    descricao_acesso:
+      texto: 'Statische Seite: durch den Eingang des Sektors Garganta gehen und am
+        Beginn des Setor Ensolarado eine leichte Kletterei Richtung Verankerungen
+        beginnen. Mobile Seite: am Terceiro Andar beim Einstieg der Route Efeito Colateral
+        angekommen, scharf links in Richtung der Verankerungen queren.'
+      hash_origem: 916ebb061fabf1b4
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Statische Seite: 4 Bohrhakenlaschen. Mobile Seite: 3 Bohrhakenlaschen.'
+      hash_origem: 181a96fb9991dc01
+      origem: ia
+  RDvWM1pC3cmOAz:
+    descricao:
+      texto: |-
+        Der Setor Udão bietet Routen vom 5. bis zum 7. Grad, mit einer guten Auswahl im Bereich 6. Grad sup.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: 077129cd01d3e760
+      origem: ia
+  SIe8qMFw1Y46zG:
+    descricao:
+      texto: |-
+        Sektor mit kurzen, technischen Routen – ideal für alle, die Routen im 6. und 7. Grad suchen.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: 530d09597d8d3ee3
+      origem: ia
+  UClQOb9FcAtOCz:
+    descricao:
+      texto: Erste Schlüsselstelle von Egocentrismo mit der zweiten Schlüsselstelle
+        von Universo Paralelo.
+      hash_origem: a8efcb2117c3e3c9
+      origem: ia
+  Urc67LvE0zKUUa:
+    descricao_acesso:
+      texto: 'Statische Seite: die Route Mulheres ao Poder im Sektor Garganta klettern
+        und nach dem Top der Route nach rechts queren. Mobile Seite: am Terceiro Andar
+        vorbei und weiter aufsteigen, bis man auf gleicher Höhe mit dem Top der Route
+        Mulheres ao Poder ist.'
+      hash_origem: e8d52e9c92b70208
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Statische Seite: 3 Bohrhakenlaschen. Mobile Seite: 4 weit auseinanderliegende
+        Bohrhakenlaschen, reichlich Scheuerschutz mitnehmen.'
+      hash_origem: 04d80bc988db5acd
+      origem: ia
+  WxfcNaYUIJNFIi:
+    descricao:
+      texto: Unvollendet.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  XtSJq3QnulIdf9:
+    descricao:
+      texto: |-
+        Der Setor Mezanino bietet eine gelungene Mischung aus leichten Routen (5. Grad) und extrem schweren Linien jenseits des 10. Grades.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: cdf28078ba00a6c4
+      origem: ia
+  Ygo9aN5g9LtcLo:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Bocaina Park - Araxá, MG
+
+        ![Titelbild](imagens/capa_p0.webp)
+
+        ## Topo 220 Routen
+      hash_origem: 129f128c3fac0455
+      origem: ia
+    resumo:
+      texto: |-
+        Der Bocaina Park in Araxá - MG ist eines der wichtigsten Sportkletterzentren der Region.
+        Dieses Topo umfasst die 220 Routen des Parks, verteilt auf verschiedene Sektoren mit Schwierigkeitsgraden vom 4. bis zum 10. Grad.
+      hash_origem: 0906cfdaa7b4024b
+      origem: ia
+  bIzbj97ftcBIWw:
+    descricao:
+      texto: |-
+        Der Setor Terceiro Andar ist bekannt für seine schweren Routen, darunter Projekte und etablierte Linien im 9. Grad.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: 56c388945929c7d7
+      origem: ia
+  d8zcCmQlPLAq2d:
+    descricao:
+      texto: Topo fehlt.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  dwuQyJozrODbgq:
+    descricao:
+      texto: |-
+        Der Setor Bem-vindo ist einer der traditionsreichsten Sektoren des Parks, mit Routen vom 5. Grad bis 8a sowie einigen der längsten Linien wie „Sainhaca“ und „Excalibur“ (45 m).
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: a4e67a45797312a5
+      origem: ia
+  e77vd27xDy4gET:
+    descricao:
+      texto: Erste Schlüsselstelle von Sabotagem mit der zweiten Schlüsselstelle von
+        Universo Paralelo.
+      hash_origem: d39747bf4fb721e5
+      origem: ia
+  hPdohjQToeibRU:
+    descricao:
+      texto: Erste Schlüsselstelle von Universo Paralelo mit der zweiten Schlüsselstelle
+        von Sabotagem.
+      hash_origem: b7603d029dacd028
+      origem: ia
+  lqRtz0vbIZQGsV:
+    descricao:
+      texto: |-
+        Der Setor Paulistas bietet eine große Vielfalt an technischen Routen, mit „Cortina de Fumaça“ (9c) als Highlight.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: c8950bfd5b5be59b
+      origem: ia
+  q0gv91KFyAc9AX:
+    descricao:
+      texto: |-
+        Der Setor Tetos ist bekannt für seine athletischen, anspruchsvollen Routen mit vielen Dächern und Überhängen. Er umfasst vielfältige Linien vom 5. Grad bis 10a sowie mehrere vielversprechende Projekte.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: 713e03e6595d9558
+      origem: ia
+  sKwnDft8hBVYxs:
+    descricao:
+      texto: |-
+        Sektor mit zugänglichen Routen im 5. Grad und technischen Herausforderungen bis zum 7. Grad.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: 907e2e2fcc86a486
+      origem: ia
+  uiwowojbrlzAlz:
+    descricao:
+      texto: |-
+        Der Setor Segundo Andar bietet athletische Routen vom 6. bis zum 9. Grad, deren Namen von der Popkultur inspiriert sind.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: 51140a40712487bb
+      origem: ia
+  vcNPgYS6LWY92G:
+    descricao:
+      texto: |-
+        Der Setor Tsunami gehört zu den größten Sektoren des Bocaina Park, mit langen, anspruchsvollen Routen bis in den 10. Grad.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: e4a1f3df8a875473
+      origem: ia
+  x8blgb1mpYRvI2:
+    descricao:
+      texto: Topo fehlt.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  yct6sz1JSOdJNh:
+    descricao:
+      texto: |-
+        Der Setor Ensolarado ist einer der ersten Sektoren des Bocaina Park und zeichnet sich durch vielseitige Routen vom 5. Grad bis 9b aus.
+
+        > [!TIP]
+        > Nehmt euren sowie vorgefundenen Müll wieder mit in die Stadt. Verrichtet keine Notdurft auf den Zustiegen oder an den Einstiegen. Informiert die Parkverwaltung über die Erschließung neuer Kletterrouten. **AN DEN EINSTIEGEN DER KLETTERROUTEN HELM TRAGEN.**
+      hash_origem: ddba9dc8c1a071b3
+      origem: ia
+  yk6GBOSHZFSWiD:
+    descricao:
+      texto: Topo fehlt.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  z5LNYx5jCRLmMC:
+    descricao_acesso:
+      texto: 'Mobile Seite (Spannseite): Setor dos Paulistas, hinter dem Totem der
+        Route Decadentes. Statische Seite: Ausstieg der Route Puberdade im Sektor
+        Mezanino.'
+      hash_origem: 7144ba31831c06ab
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Statische Seite: zwei Bohrhakenlaschen mit Backup am Top der Kletterroute.
+        Mobile Seite: 3 weit auseinanderliegende Bohrhakenlaschen, langes Ankerseil
+        und viel Scheuerschutz erforderlich.'
+      hash_origem: 52cad9c3dd3807b7
+      origem: ia

@@ -1,0 +1,402 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  0gK6PSdaPl9qXf:
+    descricao:
+      texto: بداية سهلة جداً، يليه مقطع حاسم في المنتصف مؤمّن بمثبتات P، ثم يكافئك
+        المسار بسلاسل حركات رائعة على شق صخري مواجه قلّ نظيره في ولاية Minas Gerais.
+        ينتهي المسار عند مثبت (بولت) واحد. يُنصح بقطع حماية متحركة صغيرة ومتوسطة.
+      hash_origem: 08718199dddc6ce1
+      origem: ia
+  1X1ArvZT9eYcN6:
+    descricao:
+      texto: مسار شديد الصعوبة يخترق الجدار الرئيسي في أكثر أجزائه بروزاً للخارج.
+        يبدأ من مسار 'aresta que me resta' وينتهي في مسار 'aresta eletrizante'.
+      hash_origem: f94d6531a1aaef88
+      origem: ia
+  4zI1KNdxPnidzX:
+    descricao:
+      texto: مسار ممتع يتميز بحركات جميلة داخل أخدود صخري. تقني للغاية، ويتبلل بشدة
+        في الصيف مما يجعل تسلقه متعذراً خلال الأشهر الأكثر رطوبة.
+      hash_origem: d146efe688647f20
+      origem: ia
+  6TD5wk3k9E6jBq:
+    descricao:
+      texto: لعلّه أصعب مسار في هذا الجدار. لم تُحلّ حركات المقطع الحاسم بعد. يتميز
+        بسقف صخري مذهل في الجزء الأخير من المسار. مسار جميل للغاية!
+      hash_origem: d3f56fb510cd1300
+      origem: ia
+  8GR3tfLMtGuw9c:
+    descricao:
+      texto: مسار غير مكتمل.
+      hash_origem: 62e2f5920177c68b
+      origem: ia
+  9lWJ2n973Ae0r8:
+    descricao:
+      texto: شق صخري مائل يربط بين المسارين السابقين. يتطلب قطع حماية متحركة متوسطة
+        الحجم.
+      hash_origem: 68a4cf39bd64ae09
+      origem: ia
+  A3wPxvpokubpdS:
+    descricao:
+      texto: أول مسار فُتح على هذا الجدار. يتبع خطاً طبيعياً من الشقوق والمداخن الصخرية
+        حتى قاعدة القوس. يُنصح بقطع حماية متحركة متوسطة وكبيرة، بما في ذلك كامز مقاس
+        3.5 و4 أو ما يماثلهما.
+      hash_origem: 65faf5b44d0a0719
+      origem: ia
+  C1DmpuOYh9LLqC:
+    descricao:
+      texto: يشتهر قطاع Aresta بمسار "Aresta Eletrizante" المهيب، وهو مسار بطول 200
+        متر يُعد علامة فارقة في تاريخ التسلق بولاية Minas Gerais.
+      hash_origem: c54538140c74a6af
+      origem: ia
+  Cj5gN710Q8itAd:
+    descricao:
+      texto: مسار يمتد على قوس صخري أفقي. يتطلب قطع حماية متحركة متوسطة وكبيرة، مع
+        كامز مقاس 4 و5 أو ما يماثلهما.
+      hash_origem: 01d4cd6907394ff7
+      origem: ia
+  F06OlJTlpuFPhU:
+    descricao:
+      texto: مسار غير مكتمل يقطع الجدار الرئيسي مروراً بقوس صخري جميل. خط جمالي للغاية
+        يُتوقع أن يصبح من أجمل مسارات التسلق في المنطقة.
+      hash_origem: 3ff3158a51fbdf9a
+      origem: ia
+  H6VsxaHsJN9tbq:
+    conteudo:
+      texto: تستعرض هذه القائمة أبرز المسارات في مجمع Cambotas عبر مختلف القطاعات
+        وأساليب التسلق.
+      hash_origem: 5c927d71b8fbaf04
+      origem: ia
+    titulo:
+      texto: أبرز المسارات I
+      hash_origem: b0070b09e70cba74
+      origem: ia
+  HMw5kLT5pYwqkm:
+    descricao:
+      texto: مسار مذهل ومن أعرق وأجمل مسارات التسلق في الولاية. صعب في بدايته ومكشوف
+        ذو تعرض عالٍ في نهايته. يتبع الحافة البارزة الرئيسية للجدار وسط مشهد خلاب،
+        ويتطلب قراءة جيدة للمسار لا سيما قرب القمة، ولا غنى عن اصطحاب دليل المسارات
+        (التوبو) عند تكراره. المقطع الأول مزوّد بلوحات تثبيت على بولتات Spit، أما
+        بقية المقاطع فبمثبتات P بقياس 1/2 بوصة. يُنصح في المقطع الأول بقطعة Excentric
+        كبيرة، وطقم كامل من الكامز (فريندز) والناتس.
+      hash_origem: 3d99c6de107eddc7
+      origem: ia
+  HVeZ40s3BhupP1:
+    descricao:
+      texto: |-
+        يضم قطاع Torres جدراناً مائلة للخلف (ألواح صخرية) ذات مسارات طويلة.
+
+        **نصائح السلامة:**
+        اصطحب حبلين بطول 70 متراً للإنزال بالحبل (الرابيل). في حال توفر حبل واحد فقط، انزل عبر مسار Homens Verdes.
+      hash_origem: ccc6151989e0b2b6
+      origem: ia
+  HuJKJ3PukIFfsN:
+    descricao:
+      texto: مسار رائع يجمع بين الشقوق الصخرية والمقابض. المقطع الحاسم مؤمّن بالبولتات.
+        يبدأ من فوق الكهف الصغير المستخدم كملجأ. يُنصح بحماية متحركة (كامز وناتس)
+        بأحجام صغيرة ومتوسطة.
+      hash_origem: f4f802e62eeb6205
+      origem: ia
+  IgnhOcrKCV3Y1z:
+    descricao:
+      texto: يتألف قطاع Jardim da Fantasia من مسار بطول 180 متراً يرسم خطاً مهيباً
+        على واجهة الجدار.
+      hash_origem: 0a3fb8be85278173
+      origem: ia
+  J5U3TnrZTphxt5:
+    descricao:
+      texto: جدار مائل للخلف (لوح صخري).
+      hash_origem: eda89783786ce457
+      origem: ia
+  JYMtnrbfS1HJEI:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # التواصل
+
+        **Canela de Ema Adventure Park**
+
+        ![الشعار](imagens/contato_p0.webp)
+
+        - **هاتف المنتزه:** (31) 99662-2006
+        - **واتساب:** (31) 99642-2006
+        - **الموقع الإلكتروني:** [www.canelaema.com.br](http://www.canelaema.com.br)
+        - **البريد الإلكتروني:** comercial@canelaema.com.br
+        - **إحداثيات GPS:** 19º53'5290'' 43º32'1188''
+        - **العنوان:** Estrada Povoado de Água Limpa / Rodovia MGC 262 (سابقاً BR262), KM 2,5, Caeté - MG, CEP 34800-000
+      hash_origem: 30accae473fd7c8d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # CAMBOTAS
+
+        ## Serra de Ita-marãen أو Serra do Garimpo
+        ### Canela de Ema Adventure Park
+
+        ![الغلاف](imagens/capa_p0.webp)
+
+        **Croquiteca إصدار 07/2019**
+
+        **إحداثيات GPS:** 19º53'5290'' 43º32'1188''
+
+        **الصور وأدلة المسارات:** Aloysio Carvalho وGustavo Vianna، ما لم يُذكر خلاف ذلك
+      hash_origem: 4b7b399dad83dd9d
+      origem: ia
+    resumo:
+      texto: يُعد مجمع تسلق Cambotas، الواقع في مدينة Barão de Cocais بولاية Minas
+        Gerais، أحد أعرق وأصعب مناطق التسلق في الولاية، حيث يوفر مسارات عالية الجودة
+        على صخور الكوارتزيت.
+      hash_origem: ee855ebfef17be7e
+      origem: ia
+  JfC7vWkEEp97jj:
+    descricao:
+      texto: جدار مائل للخلف (لوح صخري).
+      hash_origem: eda89783786ce457
+      origem: ia
+  JiJOjfrASe6fX5:
+    descricao:
+      texto: مسار جميل يتبع الحافة اليمنى لتكوين Polegar. المقطع الأخير بالحماية المتحركة،
+        ويتطلب قطع حماية متنوعة خصوصاً المتوسطة.
+      hash_origem: 22fd7385ad487d9f
+      origem: ia
+  KrqmBjegLoPqB1:
+    descricao:
+      texto: مسار تقني ويتطلب مهارة وجهداً عالياً.
+      hash_origem: 025de6343adade2e
+      origem: ia
+    equipamento_recomendado:
+      texto: كويك درو متنوعة بما فيها الطويلة، طقم واحد من كامز Camalot من مقاس 0.3
+        إلى 4، مع قطع مكررة (غير إلزامية) لمقاسات 0.5 و0.75 و1 و2. يُنصح باصطحاب حبلين
+        بطول 60 متراً.
+      hash_origem: 94d425ba043e170c
+      origem: ia
+  Ky8DyINGvg3ULq:
+    descricao:
+      texto: مسار عمودي على حواف دقيقة صغيرة. خيار جيد، لكنه يتبلل في فصل الصيف.
+      hash_origem: 9123a194aa0ff049
+      origem: ia
+  KznNmsIOjLbh9p:
+    descricao:
+      texto: مشروع مسار في المدخنة الصخرية الكبيرة الواقعة بين تكوين Polegar والجدار
+        الرئيسي.
+      hash_origem: 62e9b91c5b0defcf
+      origem: ia
+  LPvWMOig17W7x6:
+    descricao:
+      texto: يحتضن قطاع Arco بعضاً من أطول وأجمل المسارات في Cambotas، بخطوط تتحدى
+        المتسلق عبر أسقف وشقوق صخرية مهيبة.
+      hash_origem: 14a14d2183552bab
+      origem: ia
+  OlJj4kaU8sz8T2:
+    descricao:
+      texto: مشروع مسار مثير للاهتمام، يتألف من مقطعين بالحماية المتحركة، كما تُبنى
+        نقاط التثبيت (محطات التأمين) باستخدام الحماية المتحركة أيضاً. يتبع المسار
+        سلسلة من المداخن الصخرية متفاوتة الاتساع.
+      hash_origem: e93d6da0df2b5520
+      origem: ia
+  P1jVHZ8UKRngnR:
+    descricao:
+      texto: مسار مختلط ممتع للغاية، يضم شقوقاً صخرية جميلة على صخر متين جداً. يُنصح
+        بقطع حماية متحركة صغيرة ومتوسطة. المقطع الحاسم مؤمّن بالبولتات.
+      hash_origem: 841b04766f799952
+      origem: ia
+  PM4SkeC8D2GimQ:
+    conteudo:
+      texto: توضح هذه الخريطة مواقع أبرز المسارات بالنسبة لجدران وقطاعات Serra da
+        Cambota.
+      hash_origem: c1400ef4c20bcb82
+      origem: ia
+    titulo:
+      texto: أبرز المسارات II
+      hash_origem: f39c5d2aeaf2337e
+      origem: ia
+  QJvvterDa5npXb:
+    descricao:
+      texto: مسار صعب وتقني. تجعل المقابض الدائرية الملساء (السلوبرز) في هذا الموضع
+        المظلل التسلق أكثر دقة وحساسية. خيار رائع، لكنه يتبلل كثيراً في فصل الصيف.
+      hash_origem: ee905bb0666b8d4f
+      origem: ia
+  RlBzSJCt7pVYnW:
+    descricao:
+      texto: مسار جميل على مقابض صخرية وذو بروز حاد للخارج. يتضمن قفزة ديناميكية ممتعة
+        في البداية يمكن تأمينها مسبقاً عبر المدخنة الصخرية. المسار مجهز بالبولتات.
+      hash_origem: 32abb3e30665f1c7
+      origem: ia
+  UjnnJllA2mZes5:
+    descricao:
+      texto: يمزج بين التقنية وقوة التحمل عبر حركات جميلة، ويحتوي على سقفين صخريين.
+        أول نقطة حماية بعد السقف الثاني بحاجة إلى استبدال.
+      hash_origem: 3493302042fb57cb
+      origem: ia
+  YXlZhWNnM2a6Re:
+    descricao:
+      texto: خيار ممتاز لمسار طويل في ساعات ما بعد الظهر المتأخرة. لتسلق المقطع الرابع،
+        يُنصح بترك حبل ثابت عند محطة التأمين P3. استخدم شرائط تطويل طويلة (سيلنغات
+        طويلة)، خصوصاً في المقطعين الثالث والرابع. يتطلب المقطع الرابع انتباهاً شديداً.
+        يمكن الإنزال بالحبل من P3 إلى P1 مباشرةً بحبل طوله 60 متراً؛ أما بحبل 50 متراً
+        فيجب تثبيت الحبل بين P3 وP2 أو تقسيم الإنزال على مراحل حتى P1.
+      hash_origem: c707ac97dd3e094c
+      origem: ia
+  aBKOZtK8dH4QH0:
+    descricao:
+      texto: مسار تقني يتضمن مقاطع بالتسلق الصناعي (إيد).
+      hash_origem: 90c95262a94af509
+      origem: ia
+    equipamento_recomendado:
+      texto: 'حبل واحد بطول 60 متراً، 10 كويك درو، عتاد لبناء محطتي تأمين. اختياري:
+        خطاف Talon واحد (كليف هوك)، وزوج واحد من سلالم التسلق القماشية (إيترييه).'
+      hash_origem: 5c887209f22ba00e
+      origem: ia
+  bPc9Jq02q2dbB5:
+    descricao:
+      texto: أكثر مسار مزوّد ببولتات ثابتة سهولةً وإتاحةً في المجمع بأكمله، ويشهد
+        إقبالاً كبيراً.
+      hash_origem: 03f34cede10bdd59
+      origem: ia
+  bzQuO68edMdtbU:
+    descricao:
+      texto: زاوية صخرية (ديهيدرال) مثالية تبدأ إلى يسار نهاية مسار 'macadame'. يتطلب
+        كامز (فريندز) صغيرة ومتوسطة، وناتس كبيرة.
+      hash_origem: 9ad9ae3d7f1cd6cb
+      origem: ia
+  cFZlT9nm111JlV:
+    descricao:
+      texto: نقطة التثبيت العلوية مشتركة مع نهاية مسار 'davi e golias'. يبدأ المسار
+        على يمين بركة الماء.
+      hash_origem: 7b8664c32a9a9e68
+      origem: ia
+  esM3GBTAv771rt:
+    descricao:
+      texto: يبدأ من نهاية مسار 'princesa léia'. يتطلب قراءة جيدة للمسار وإتقاناً
+        لتقنيات الحماية المتحركة. المقطع الثالث مكشوف وذو تعرض عالٍ. يُنصح بقطع حماية
+        متحركة متوسطة وكبيرة.
+      hash_origem: f62a09063a72d53b
+      origem: ia
+  fLZ4sPn8jHcZ0A:
+    descricao:
+      texto: يُعد قطاع Totem تكويناً صخرياً منفصلاً يضم مسارات تقنية وجمالية.
+      hash_origem: 35c539fba49c907c
+      origem: ia
+  fYstxxQqp95Vg3:
+    descricao:
+      texto: مسار طويل مكوّن من 5 مقاطع، يجمع بالتناوب بين التسلق الحر والتسلق بالحماية
+        المتحركة.
+      hash_origem: 8931b5721b55b7ed
+      origem: ia
+    equipamento_recomendado:
+      texto: 'طقم كامز Camalot حتى مقاس #3/#4، و15 كويك درو، وحبل واحد بطول 60 متراً.
+        إنزال بالحبل لمسافة 20 متراً، ثم الصعود عبر الممر الصخري الضيق (القناة الصخرية)
+        حتى النهاية.'
+      hash_origem: a67faf3eed9093ab
+      origem: ia
+  gCQIZNzt5Tk1Ij:
+    descricao:
+      texto: يضم قطاع Polegar مسارات تستكشف الحواف البارزة والمداخن الصخرية في هذا
+        التكوين الصخري المميز.
+      hash_origem: 89c5821156668acc
+      origem: ia
+  gWC4QzVF0P6SKn:
+    descricao:
+      texto: يبدأ من نهاية مسار 'Positive vibration'، ويصعد إلى القمة المنفصلة على
+        يمين الجدار الرئيسي. البولتات موجودة في نقاط التثبيت (محطات التأمين) فقط.
+      hash_origem: 148610c11aa3aca9
+      origem: ia
+  hYU6hu6eD8yvW9:
+    descricao:
+      texto: 'مسار جيد ينتهي بشق صخري يمكن تأمينه باستخدام كام مقاس #2 أو ما يماثله.
+        يرجى الانتباه لوجود النحل بالقرب من المسار إلى جهة اليسار.'
+      hash_origem: cf60e6651e8db27a
+      origem: ia
+  jAN1yqFbIBrHTW:
+    descricao:
+      texto: مسار صعب ذو طابع بولدرينغ. يتبلل في فصل الصيف.
+      hash_origem: fdf19354f762c6ee
+      origem: ia
+  khsDbV0fo6W8uC:
+    descricao:
+      texto: مسار رائع يخترق القوس عبر سقف صخري ضخم مؤمّن بالبولتات.
+      hash_origem: 10b06980d1100a69
+      origem: ia
+  ody56ZQLj76T1Z:
+    descricao:
+      texto: مسار تقني يتوسطه سقف صخري صغير، ويُعد من أكثر المسارات ارتياداً على هذا
+        الجدار.
+      hash_origem: e1be9c239d95b4eb
+      origem: ia
+  qls0K2nLyxHfAe:
+    descricao:
+      texto: مسار شق صخري ممتع. المقطع الحاسم مؤمّن بمثبتات P. يتطلب قطع حماية متحركة
+        متنوعة بأحجام متوسطة وكبيرة.
+      hash_origem: a3542b786b7d3c93
+      origem: ia
+  rdh2X3PbMuCkgA:
+    descricao:
+      texto: مسار رائع وجمالي للغاية. يشترك في أول نقطة حماية مع مسار 'canino quebrado'،
+        ثم يتجه بشكل مائل نحو اليسار. نقطة التثبيت العلوية تقع عند مثبت السقف.
+      hash_origem: 460921ef204a4155
+      origem: ia
+  sG1a7RlV0nBFSb:
+    descricao:
+      texto: مسار خطير يضم الكثير من النتوءات الصخرية الهشة والصخور المفككة القابلة
+        للكسر. استخدم شرائط تطويل طويلة (سيلنغات طويلة). يتبلل خلال موسم الأمطار.
+        تُستخدم نقطة التثبيت العلوية الخاصة بمسار 'imagem e ação'.
+      hash_origem: 7cd066daf46d5e06
+      origem: ia
+  sOZcRwsyTaRf81:
+    descricao:
+      texto: مسار تقني وقوي، وربما يكون الأكثر ارتياداً على هذا الجدار. مسار جمالي
+        للغاية!
+      hash_origem: 7d62c5880d9cf887
+      origem: ia
+  sg50P5yDvi08k5:
+    descricao:
+      texto: مسار جميل يتوسطه سقف صخري. يتبلل الجزء العلوي بعد السقف في فترات معينة
+        من السنة.
+      hash_origem: cde39198f92122fc
+      origem: ia
+  tfYUMKf8rtc3RA:
+    descricao:
+      texto: مسار قوي يتطلب قدرة عالية على التحمل، ويمكن تسلقه على مقطعين. تحتوي نقطتا
+        التثبيت على حلقات كارابينر فولاذية للإنزال وسحب العتاد. يُنصح باستخدام كويك
+        درو طويلة.
+      hash_origem: 94f0646b44542b63
+      origem: ia
+  tl2CPmdD1uTutl:
+    descricao:
+      texto: يتبع نظام الشقوق الصخرية الرئيسي في الجدار، ويتطلب قراءة جيدة للمسار.
+      hash_origem: 58769d236427a64c
+      origem: ia
+    equipamento_recomendado:
+      texto: طقم كامل من معدات الحماية المتحركة (الكامز والناتس).
+      hash_origem: b5c56dd18c1fe4bf
+      origem: ia
+  uIMV9d7vBeIkZO:
+    descricao:
+      texto: مسار رائع يوفر تسلقاً جمالياً للغاية على حافة بارزة للخارج، ويمتاز بمشاهد
+        خلابة للتصوير. نقطة التثبيت العلوية مجهزة بحلقات كارابينر فولاذية للإنزال
+        وسحب العتاد.
+      hash_origem: 539b860713579cfa
+      origem: ia
+  uOMGrsCrjUknHM:
+    descricao:
+      texto: جدار مائل للخلف (لوح صخري).
+      hash_origem: eda89783786ce457
+      origem: ia
+  wo6wwzFaS8yJkf:
+    descricao:
+      texto: يضم قطاع Caverninha عدداً من أصعب وأمتع المسارات في المجمع، بما في ذلك
+        مسار "O doce e o amargo".
+      hash_origem: bdc70e3b9bf305e6
+      origem: ia
+  ymyhFTYSg2LHF3:
+    descricao:
+      texto: مسار جيد وتقني للغاية يعتمد على مقابض وحواف دقيقة جداً.
+      hash_origem: f0b145011dade122
+      origem: ia
+  zPWCMfQPRNCLun:
+    descricao:
+      texto: يتألف هذا القطاع من المسار الذي يحمل الاسم نفسه، وهو خط صعب يجمع بين
+        التسلق الحر التقني ومقاطع من التسلق الصناعي (إيد).
+      hash_origem: a763e1e5bac7a364
+      origem: ia

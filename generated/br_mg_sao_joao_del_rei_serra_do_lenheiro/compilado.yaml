@@ -13757,6 +13757,15 @@ precomputados:
   total_setores: 26
   total_grupos: 4
   total_esportivas: 207
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/a_cidade_p0_i2.webp
   checksum_sha256: ee5b1405fa318ec077bbeb0138f1643f2073045f822e2ca84410ff10fe3845a0
@@ -13928,6 +13937,22 @@ arquivos_externos:
   checksum_sha256: 42e90ef6bd47e74045407c8726a24f40bb37637aeb1a89eafaa825a79068bf96
 - caminho: anexos/termo_reconhecimento_riscos_cemonta.pdf
   checksum_sha256: de3e2bb6918d2e08b58354e1f20e948a6ec47ef9d4547769b099d9f526d34ef1
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: 1a1bce0e7340f8c6adb8c530f39bb70d3b291ae4facb3144e4a67fa08093d008
+- caminho: traducoes/de.binarypb
+  checksum_sha256: b2ac17dbf75625309f9d103f2db018471a1c9c0224092bce2152d9a82dd18022
+- caminho: traducoes/en.binarypb
+  checksum_sha256: 73f4fbca98d448ccc6672b9e52c4a9255a17990e6067879dc10af006a4fd2294
+- caminho: traducoes/es.binarypb
+  checksum_sha256: afeefdfebc8f19b4bd010737641f65e43d3d240774ac181d2956c22ac682055f
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: 74c4f3ab0a99c6cdda09755af94b38d3fc41cec6aae875100898769354cc43b8
+- caminho: traducoes/it.binarypb
+  checksum_sha256: b8a8d802ef2b842f0b7f7fc702dd277eff132f576409ca80e31d9a2b0ce4e3e6
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: 5e3e94ec890ad346ab39d952d4f998e7f46458cb05105f2c1500c9e34e2d5fb3
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: 04b93e027a50370f5a1f2f316646dbb411c80d4644c8ed02fbc2c4785f6954db
 botoes:
 - texto: Capa
   destino:
@@ -24265,6 +24290,15 @@ picos:
     total_setores: 26
     total_grupos: 4
     total_esportivas: 207
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -211406830

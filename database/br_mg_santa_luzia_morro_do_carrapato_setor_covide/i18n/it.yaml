@@ -1,0 +1,458 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  1dhPraNFUq8viA:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 6x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: 9c2e800da130089c
+      origem: ia
+  3YtzNWTuqBidGi:
+    paginas.comunidade.conteudo:
+      texto: "# Riferimenti\n\nFEMEMG. Guia de elaboração de croquis - Federação de
+        Montanhismo e Escalada do Estado de Minas Gerais (FEMEMG). – 1. ed. – Nova
+        Lima, MG : Ed. dos Autores, 2022.\n\nPETER, Denis Renner. Design da Informação
+        centrado no usuário: uma proposta de representação das variáveis informacionais
+        nos croquis e na catalogação de vias de escalada tradicional. 2019. Dissertação
+        (Mestrado em Design) - Universidade Federal de Pernambuco, Recife, 2019.\n\nTAYLOR,
+        J. (2006). Mapping adventure: a historical geography of Yosemite Valley climbing
+        landscapes. Journal of Historical Geography, 32(1), 190–219. doi:10.1016/j.jhg.2004.09.002\n\nCODEMGE.
+        Teaser de Ativos Imobiliários - Terrenos. 2021. http://www.codemge.com.br/wp-content/uploads/2021/11/teaser-ativos-imobiliarios-terrenos-v4.pdf.
+        Consultato il 17/04/2024.\n\n---\n\nGuida di arrampicata - Morro do Carrapato
+        \ \nProduzione Rota Pedestre  \nRubens Weil  \n1ª edizione - 2024"
+      hash_origem: 783b252b90b8f7e6
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guida di arrampicata MORRO DO CARRAPATO
+
+        Santa Luzia, Minas Gerais, Brasile
+
+        BETA - V1.0
+
+        ![Copertina](imagens/capa_p0.webp)
+      hash_origem: e3d169e0eddd6f3e
+      origem: ia
+  5VVIT3Mm8ARBeK:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  6w8zkp69MctGlM:
+    descricao:
+      texto: |-
+        | N° | Nome della via | P1 |
+        |---|---|---|
+        | 4 | Coronavaco | IIIsup/IV (1+2) |
+        | 5 | Exclusão social | V (3+2) |
+        | 6 | Expunick | Vsup (5+2) |
+        | 7 | Y de Covide | VIsup (5+2) |
+        | 8 | Vitiligovide | VIIb (5+2) |
+        | 9 | Fayserchover | VIIIb (6+2) |
+        | 10 | Covid com C maiúsculo | VIIIc (6+2) |
+        | 11 | Omicon Ônibus | VIIc (7+2) |
+        | 12 | Omicon Ôndas | VIIIa (6+2) |
+        | 13 | Aracnocovide | VIIc (6+2) |
+      hash_origem: 49ba4c21fce3670f
+      origem: ia
+  7IJ57Hzf0hDyWZ:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  8wHmWAFw0v3Dc7:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 40 m
+        - 6x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: 33e4d25fe85eff28
+      origem: ia
+  907rN8s2gDHlN6:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 20 m
+        - 1x rinvio corto
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Questa via può essere utilizzata insieme alla Astracênica, con protezioni sullo spigolo della roccia.
+      hash_origem: f9f66a114ee5275c
+      origem: ia
+  91AMT03TYHK0Y9:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  AtuWGN7mpbOfye:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Per allestire una moulinette (top-rope), utilizzare la sosta di destra evitando lo spigolo.
+      hash_origem: 7daf16dcd6e771bb
+      origem: ia
+  B7FzJ1PHuMEy4S:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  E7OPzgL63pG512:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  F2CxOUwmyooHLV:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  GUb1n2EBklftzl:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 40 m
+        - 6x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: 33e4d25fe85eff28
+      origem: ia
+  GtpoqLoMt4oDFF:
+    descricao:
+      texto: |-
+        | N° | Nome della via | P1 |
+        |---|---|---|
+        | 14 | Cepadedos | VIIb (4+2) |
+        | 15 | Cepalangos | VIIa (5+2) |
+        | 16 | Cepacol | VIIb (4+2) |
+        | 17 | Deltazin | VIIb (4+2) |
+        | 18 | Ignorância do Deltacron | VIIb (4+2) |
+        | 19 | Covidenhoca | VIIa (4+2) |
+        | 20 | B1B2 | VIIc (4+2) |
+        | 21 | Oxforte | VIIIa (5+2) |
+        | 22 | Arco do delta | VIIa (5+2) |
+        | 23 | Sequela virótica | VIIIb (4+2) |
+        | 24 | Carga viral | VIIb (4+2) |
+        | 25 | Sou T.I. | VIIIc (5+2) |
+        | 26 | Antígeno | VIIIa (4+2) |
+        | - | Marreta imune | VIIb (5+2) |
+        | - | Encosto gripal | VIIb (5+2) |
+        | - | Virose operária | VIIIc (5+2) |
+        | - | Covidinho | VIIb (4+2) |
+        | - | Covide hepática | VIIa (7+2) |
+      hash_origem: f611651318d94abb
+      origem: ia
+  HLfsMtPSZOeInR:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  KPp695ud4QtKZc:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  MdfhNHH4iLVhUA:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Sosta non visibile da terra.
+      hash_origem: 858254805aac436d
+      origem: ia
+  MmKZYOJSYCjO7g:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 60 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Presenta una sosta singola. Si consiglia pertanto di utilizzare la sosta a destra, quella della Astracênica.
+      hash_origem: 7881ebd07400784b
+      origem: ia
+  MnILT3c0qTgDqb:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 20 m
+        - 3x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: 89995546f9b4dd82
+      origem: ia
+  PlVKHlZbgKz0mt:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 60 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: 4924500c520a6c9c
+      origem: ia
+  RZ0TO1rrIaNvey:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Sosta non visibile da terra.
+      hash_origem: 858254805aac436d
+      origem: ia
+  Uh5mq46IClk0f3:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  VpZOS8iIsleXDY:
+    conteudo:
+      texto: |-
+        # Nota dell'editore
+
+        È stato durante una chiacchierata informale con Fábio Rocha alla serata sociale del Centro Excursionista Mineiro - CEM, all'inizio del 2024, che è emerso il nome “Morro do Carrapato”. All'improvviso si è presentata l'opportunità di avere una falesia vicino a casa, a Santa Luzia. Lui ricordava di esserci stato molto tempo fa, ma non sapeva più in che condizioni si trovasse il posto. Tornato a casa ho consultato Google Earth, che mi ha fatto ricordare l'esistenza di un tracciato di mountain bike nella zona: l'XCO Frimisa.
+
+        A quel punto tutto è diventato più semplice. Ho contattato un amico ciclista, Fredinho, che mi ha passato il numero di un amico che probabilmente sapeva qualcosa di più sulle pareti della zona, Alessandro. Contattato, quest'ultimo mi ha subito inviato l'elenco delle vie che aveva, facendomi brillare gli occhi con tutti quei 7b, 7c e così via (non che io scali su quei gradi), ma ho subito pensato che ne sarebbero venute fuori ottime foto.
+
+        Non restava che andare a esplorare di persona. Un giorno, sotto un sole cocente, ho preso la bici, sono salito per la Estrada das Maravilhas e sono sceso lungo il sentiero dell'XCO. Al termine del tracciato ho trovato il Setor Pedreira. Per impegni precedenti sono dovuto rientrare quel giorno, mentre gli altri settori sono stati esplorati in seguito con una ricognizione a piedi. A ogni metro di roccia del Setor Covide c'è una via aperta. Fantastico! Una palestra naturale con tutti i gradi! Serviva ancora una pulizia, eseguita grazie a un gruppo di lavoro organizzato tramite il CEM con il prezioso aiuto di Fábio, Thays e Allysson, ai quali devo molto per aver sposato questa idea. Grazie!
+
+        L'arrampicata al Morro do Carrapato era stata riattivata, anche se c'è ancora molto da fare, compresa questa guida.
+
+        **Rubens Weil**
+
+        Instagram: [@morrodocarrapato](https://www.instagram.com/morrodocarrapato)
+
+        ## Organizzazione
+
+        ![Rota Pedestre](imagens/introducao_p0_i3.webp)
+
+        ![Conto - collettivo di fotografia documentaria](imagens/introducao_p0_i1.webp)
+
+        ## Supporto
+
+        ![Centro Excursionista Mineiro - CEM](imagens/introducao_p0_i0.webp)
+
+        Centro Excursionista Mineiro - CEM (alpinismo consapevole)
+
+        ## Ringraziamenti
+
+        - Fábio Rocha
+        - Fred Salles
+        - Alessandro Babado
+        - Thays Costa
+        - Allysson Gudu
+        - Márcio Macena
+        - Igor Baldo
+      hash_origem: d447209ea49a59e1
+      origem: ia
+    titulo:
+      texto: Introduzione
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  XZKdVJITkU9hgS:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Sosta non visibile da terra.
+      hash_origem: 858254805aac436d
+      origem: ia
+  Z0u8jcOi23Rnn7:
+    nome:
+      texto: Parcheggio Principale
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  b7rAolDIaWVZkg:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Sosta non visibile da terra.
+      hash_origem: 8de962e02b54d70b
+      origem: ia
+  di95uVia0Iwhqh:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  exaLkZFUN0Lsd8:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  fZhZb8aXNKf6C0:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 40 m
+        - 7x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Sosta non visibile da terra.
+      hash_origem: 5ff1ba058b36404b
+      origem: ia
+  hNPRfDitG1UTj0:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  iGjIBfmFpnnHTA:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 40 m
+        - 6x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Sosta non visibile da terra.
+      hash_origem: 168c329085c4807f
+      origem: ia
+  jAqGAi58Y0q0gt:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 7x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: 3c8d4dd631352ecc
+      origem: ia
+  jUJEpQg2XFRwjK:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 40 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Prosegue sulla via accanto.
+      hash_origem: f41be758c3f6a0e2
+      origem: ia
+  sZ3Bp7wmJUZY1y:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 4x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  urABKQijot49Lk:
+    conteudo:
+      texto: |-
+        # Mappa di localizzazione
+
+        Il Morro do Carrapato si trova a ovest del quartiere Frimisa, nella città di Santa Luzia, MG. È un'area attualmente gestita dalla CODEMGE con oltre 2.166.200 m² (CODEMGE, 2021, p. 44). Il sito ospita inoltre la pista di mountain bike XCO Frimisa, sentieri per escursioni e corsa e una croce religiosa.
+
+        ## Accesso
+
+        L'accesso avviene dall'incrocio tra Rua JX e Rua LX, nel quartiere Frimisa. Iniziate la camminata salendo in direzione del serbatoio idrico della COPASA e, una volta arrivati, scendete sulla destra. Attraversate il cancello (richiudendolo subito dopo) e vi troverete al Setor Pedreira. Il sentiero per gli altri settori prosegue a destra della parete, per circa 560 metri fino all'ingresso del Setor Micuim e altri 130 metri fino al Setor Covide.
+
+        ### Coordinate
+
+        - **Parcheggio:** -19.75842, -43.88511 @ 733m
+        - **Setor Pedreira:** -19.75931, -43.88650 @ 770m
+        - **Setor Micuim:** -19.75634, -43.88883 @ 769m
+        - **Setor Covide:** -19.75548, -43.88961 @ 766m
+
+        ![Mappa di localizzazione del Morro do Carrapato](imagens/acesso_p0_i0.webp)
+      hash_origem: f26e00eb2a03c780
+      origem: ia
+    titulo:
+      texto: Accesso
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  vaJhlFed8TUyAw:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 30 m
+        - 5x rinvii corti
+        - 1x sosta doppia attrezzata
+
+        **Note:**
+        - Sosta non visibile da terra.
+      hash_origem: 858254805aac436d
+      origem: ia
+  zE7myiPldtvlKi:
+    descricao:
+      texto: |-
+        **Attrezzatura:**
+        - 1x Corda da 60 m
+        - 6x rinvii corti
+        - 1x sosta doppia attrezzata
+      hash_origem: e4dce1765023be70
+      origem: ia

@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  0wRwwt2zncNQw9:
+    descricao:
+      texto: Este sector tiene sombra hasta las 13:00 h (varía según la estación).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  1TCXLdk6niZmLH:
+    descricao:
+      texto: Este sector tiene sombra hasta las 12:00 h (varía según la estación).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  7WZuOZ1mTtHPAN:
+    descricao:
+      texto: Este sector ofrece vías desde el 6.º grado (escala brasileña) hasta el
+        7c, con sombra todo el día (varía según la estación).
+      hash_origem: d7c66cfdc313e5b5
+      origem: ia
+  I8731IVGqI3fpV:
+    descricao:
+      texto: Este sector tiene sombra todo el día (varía según la estación).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  IuQcqJF8uQ0xNz:
+    descricao:
+      texto: Este sector tiene sombra todo el día (varía según la estación).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  N5QCgyleMFU1Mb:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Colaboraciones y Contacto
+
+        Colaboraciones en la actualización del año 2023 de los croquis de los Afloramientos, Sectores y Vías de Escalada Deportiva en Arcos, Pains y Región - MG.
+
+        ![Colaboradores](imagens/parcerias_e_contato_p0.webp)
+
+        ## Colaboradores
+        - **Abrigo Base**
+        - **Magnésio 22**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ## Contacto y Apoyo
+        Para contribuir con este trabajo y la próxima actualización:
+
+        - **Contacto/Información**: [@abrigobase](https://www.instagram.com/abrigobase)
+        - **Actualizaciones/Sugerencias**: abrigobase@gmail.com
+        - **Contribución/Colaboración (PIX)**: 37 99918-3634
+      hash_origem: 318da96531bbb08e
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        ![portada](imagens/capa_p0.webp)
+
+        # afloramiento RASTRO
+        ## Arcos - MG - Brasil
+        ## CROQUIS - JUNIO - 2023
+
+        Desarrollado por: alexsandro
+      hash_origem: ef0f02895a90c124
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Atención y Reglas
+
+        Este croquis es solo una guía de consulta para la ubicación y no sirve como instrucción para la práctica de la escalada. No nos responsabilizamos por la información aquí contenida; representa únicamente un punto de vista.
+
+        ## ATENCIÓN
+        Los nombres de las vías, sus respectivos aperturistas y el grado sugerido para cada una son el resultado de una investigación oral realizada entre los escaladores que frecuentan la zona, ya que no se encontró ningún registro previo sobre el tema (salvo las guías anteriores). El resultado de este trabajo puede contener errores eventuales, los cuales pido que no se interpreten como falta de respeto. El objetivo es documentar y difundir la práctica de la escalada en el centro-oeste de Minas Gerais de la forma más exacta posible.
+
+        ## OBSERVACIÓN
+        Como algunas vías son de aperturistas desconocidos, se utilizó apodo + (*) para identificarlas. Si encuentras algún error en los datos citados en este croquis, te pido que me envíes la corrección. Será un gusto atenderte, pues todos los involucrados en la escalada salimos ganando con la mejora de este trabajo.
+
+        Muchas gracias a todos los aperturistas, ¡¡¡**GRATITUD** siempre para ustedes!!!
+
+        Arte/Organización/Producción: **alexsandro martins** / 7.ª versión / actualización 2023 / Revisión y graduación sugerida de las vías: **Grupo de Trabajo (GT)**
+
+        ## ¡SÉ CONSCIENTE!
+        - **UTILIZA ÚNICAMENTE LOS SENDEROS PRINCIPALES**;
+        - **¡Las cuevas no son baños!** Haz tus necesidades en casa; si no puedes aguantar, aléjate de las rocas y cúbrelo con hojas o tierra;
+        - **Llévate toda tu basura de vuelta** y la de otros visitantes descuidados (incluyendo papel higiénico, botellas de plástico, colillas, envoltorios de caramelos...);
+        - Los animales locales y las plantas nativas deben permanecer en su lugar. Recuerda que están en su hábitat natural y deben ser respetados;
+        - No se deben traer mascotas (p. ej., perros) a este lugar; así los proteges de enfermedades silvestres y viceversa;
+        - Las fogatas, además de provocar incendios, dañan el entorno;
+        - Estaciona adecuadamente en el lugar indicado para no obstaculizar el paso de otros vehículos;
+        - Utiliza equipo de seguridad y verifica su estado de conservación;
+        - Ten cuidado con la roca suelta, especialmente en sectores y vías nuevas;
+        - Antes de abrir una vía de escalada, ponte en contacto con el GT.
+      hash_origem: 4fb9a4bcab91dac1
+      origem: ia
+    resumo:
+      texto: Croquis del Afloramiento Rastro en Arcos, Minas Gerais.
+      hash_origem: 20d48b7063b3f382
+      origem: ia
+  Pi6c115axze0qS:
+    descricao:
+      texto: |-
+        Este sector es el primer contacto con el afloramiento. Tiene sombra hasta las 12:00 h (varía según la estación).
+
+        **Notas**:
+        - Nota 1: Colmena de abejas cerca de las vías 07 y 08.
+      hash_origem: 303975c3ee8e2dfa
+      origem: ia
+  QpFeVnc7tU5y5O:
+    descricao:
+      texto: Este sector tiene sombra todo el día (varía según la estación).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  RVnHesmJXyO5RN:
+    descricao:
+      texto: Este sector tiene sombra todo el día (varía según la estación). El acceso
+        se realiza a través de un "Túnel de acceso".
+      hash_origem: 8c45e561bfa71358
+      origem: ia
+  TWAauQTbQwW9BY:
+    descricao:
+      texto: Este sector tiene sombra hasta las 12:00 h (varía según la estación).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  TcHknU1jv3PTI1:
+    descricao:
+      texto: Vía de protección clásica/mixta.
+      hash_origem: 6eff5f527400f5b1
+      origem: ia
+  Xxlz6Srh7a9jQT:
+    descricao:
+      texto: Este sector tiene sombra todo el día (varía según la estación). El acceso
+        se realiza por una "Escalera de acceso" que sube desde Setor 2º Andar.
+      hash_origem: 5a12991541292562
+      origem: ia
+  Y0QxY20SyM5soE:
+    descricao:
+      texto: Este sector tiene sombra hasta las 13:00 h (varía según la estación).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  dSynigSRiYv0uW:
+    descricao:
+      texto: |-
+        Este sector tiene sombra hasta las 13:00 h (varía según la estación).
+
+        **Notas**:
+        - Nota: Colmena de abejas arapuá en el lado derecho de la vía 17.
+      hash_origem: 53cc0cf7fe3a59de
+      origem: ia
+  dzia3Nrh75O9WH:
+    descricao:
+      texto: Este sector tiene sombra hasta las 13:00 h (varía según la estación).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  iP9J82iDvZhZKf:
+    descricao:
+      texto: Este sector tiene sombra hasta las 13:00 h (varía según la estación).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  qy0X6QJOgb40Ys:
+    descricao:
+      texto: |-
+        Este sector tiene sombra a partir de las 13:00 h (varía según la estación). El acceso se puede hacer por el "Portal", el "Túnel" o la "Escalera de acceso" que lleva a Jardim Suspenso.
+
+        **Notas**:
+        - Nota 1: Colmena de abejas entre las vías 05 y 06.
+      hash_origem: 278c31e0c86d6b88
+      origem: ia
+  rTPz6f4oHTpzLr:
+    descricao:
+      texto: Este sector tiene sombra a partir de las 13:00 h (varía según la estación).
+      hash_origem: 7255e7c3c2012fae
+      origem: ia
+  tIBoBe0mUxwR0G:
+    descricao:
+      texto: Vía de protección clásica.
+      hash_origem: 320bcbd487ba5f8a
+      origem: ia
+  xFIkaiWPCCAZxk:
+    descricao:
+      texto: Este sector tiene sombra todo el día (varía según la estación).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  y9AeoLrflmHZm0:
+    descricao:
+      texto: Vía mixta.
+      hash_origem: 9e4456091127bc0a
+      origem: ia

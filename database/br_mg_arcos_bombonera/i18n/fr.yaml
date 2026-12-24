@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  Cj7ql1orkaqEyg:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partenariats pour la mise à jour 2023 des topos des Falaises, Secteurs et Voies d'Escalade Sportive à Arcos, Pains et région - MG
+
+        ![Partenariats](imagens/parcerias_e_contato_p0.webp)
+
+        Pour contribuer à ce travail et à la prochaine mise à jour :
+
+        **CONTACT/INFORMATIONS :** [@abrigobase](https://www.instagram.com/abrigobase)
+
+        **MISES À JOUR/SUGGESTIONS :** abrigobase@gmail.com
+
+        **CONTRIBUTION/PARTENARIAT :** PIX : 37 99918-3634
+      hash_origem: a382d72dc490c1f7
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Falaise LA BOMBONERA
+
+        Pains - Minas Gerais - Brasil
+
+        **TOPO - JUIN - 2023**
+
+        ![Couverture](imagens/capa_p0.webp)
+
+        développé par alexsandro
+      hash_origem: 8a5cce3848b0fc6d
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # ATTENTION
+
+        Les noms des voies, leurs ouvreurs respectifs et la cotation proposée pour chacune d'elles sont le fruit d'une enquête orale menée auprès des grimpeurs qui fréquentent le site, aucun registre préalable n'ayant été retrouvé sur le sujet (hormis les topos précédents). Ce travail peut éventuellement contenir des erreurs, que je vous prie de ne pas prendre comme un manque de respect. L'objectif est de documenter et de faire connaître l'escalade dans le centre-ouest du Minas Gerais de la manière la plus fidèle possible.
+
+        # REMARQUE
+
+        Certaines voies étant d'ouvreurs inconnus, un surnom suivi de (*) a été utilisé pour les identifier. Si vous constatez une erreur dans les informations de ce topo, merci de me transmettre la correction. Je me ferai un plaisir d'y répondre, car toute la communauté de l'escalade a à gagner à l'amélioration de ce travail.
+
+        Un grand merci aux ouvreurs et ouvreuses, **GRATITUDE** à vous pour toujours !!!
+
+        Graphisme/Organisation/Production : **alexsandro martins** / 7e version / mise à jour 2023 / Révision et cotations proposées des voies : **Grupo de Trabalho**
+
+        # SOYEZ RESPONSABLES !
+
+        **N'EMPRUNTEZ QUE LES SENTIERS PRINCIPAUX ; les grottes ne sont pas des toilettes !** Faites vos besoins chez vous ; si vous ne pouvez pas vous retenir, éloignez-vous des rochers et recouvrez de feuilles ou de terre ; **remportez tous vos déchets** ainsi que ceux laissés par d'autres visiteurs négligents (y compris papier toilette, bouteilles en plastique, mégots, emballages de bonbons...) ; les animaux locaux et les plantes indigènes doivent rester à leur place. N'oubliez pas qu'ils vivent dans leur habitat naturel et méritent le respect ; les animaux domestiques (ex. chiens) ne doivent pas être amenés sur place : vous les protégez ainsi des maladies de la faune sauvage et inversement ; les feux de camp, en plus de provoquer des incendies, dégradent le site ; garez-vous correctement et aux emplacements prévus afin de ne pas gêner la circulation des autres véhicules ; utilisez des équipements de sécurité et vérifiez leur état ; attention aux pierres instables, surtout dans les secteurs et voies récentes ; avant d'ouvrir une voie d'escalade, contactez le GT.
+      hash_origem: f73724c339a62a19
+      origem: ia
+    resumo:
+      texto: Falaise de calcaire située à Pains, dans l'État du Minas Gerais, offrant
+        plusieurs secteurs d'escalade sportive.
+      hash_origem: a27767fe7522872e
+      origem: ia
+  pYitgZt0y6k4JK:
+    descricao:
+      texto: À l'ombre toute la journée (varie selon la saison).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  rSxUzdQ8mBJymW:
+    descricao:
+      texto: Ombre toute la journée (varie selon la saison).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  zx4lHNzgwsL23H:
+    descricao:
+      texto: Ombre à partir de 12h (varie selon la saison).
+      hash_origem: d51f20eef645f608
+      origem: ia

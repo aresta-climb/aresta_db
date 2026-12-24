@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  0luuM6N2Oo1RVa:
+    descricao:
+      texto: Starts in a crack far to the left, traverses, and tops out on Amnésia
+      hash_origem: 1268601b45154dd6
+      origem: ia
+  37b8pZznCQRql0:
+    paginas.explorar.conteudo:
+      texto: |-
+        # OuroBoulder - Sunset
+
+        BOULDERING
+
+        ![OuroBoulder Sunset Cover](imagens/capa_p0.webp)
+
+        ## Partners
+        - Wood Tropia
+        - Alto Estilo
+        - Bio2
+        - Buffalo Wax
+        - Conquista
+        - Índica
+        - Bocaina Climb
+        - 4Climb
+        - Sano Agarras
+      hash_origem: a09a871be93eb66d
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Responsibility and Guidelines
+
+        The main goal of this mountain guidebook is to strengthen outdoor practices in a conscious, safe, and controlled manner. Therefore, it is each reader's responsibility to observe the precautions, rules, and guidelines of each area, respecting local ethics, residents, and visiting hours.
+
+        ## Attention
+
+        - **Risk**: Outdoor activities carry inherent risk. Seek proper instruction.
+        - **Fires**: Campfires are not allowed in parks or public areas.
+        - **Prudence**: Avoid going outdoors alone. Let family and friends know your plans.
+        - **Natural Hazards**: Watch out for loose rock, holes, wildlife, cliffs, lightning, etc.
+        - **Respect**: Protect the safety of others and respect everyone's space and pace.
+        - **Trash**: **PACK OUT YOUR TRASH.** Always stay on established trails.
+        - **Preparation**: Protect yourself against dehydration, heatstroke, cold, and hunger.
+
+        ## Dogs and Domestic Animals
+
+        - The main crags are located within environmental conservation areas with threatened endemic species.
+        - Dogs can dig holes, hunt local wildlife, and damage vegetation (such as rare orchids).
+        - Domestic animals can transmit diseases to native wildlife.
+        - Respect personal space; many people feel uncomfortable with animals walking across crash pads and near food.
+
+        ## Local Management
+        Before engaging in any activity, check the regulations of the local land managers:
+        - **Parque Municipal das Andorinhas**
+        - **Parque Estadual do Itacolomi**
+      hash_origem: 85d8133b7dd365fd
+      origem: ia
+  9FWTCuttvdwK7w:
+    conteudo:
+      texto: |-
+        # Grade Conversion Table and Legend
+
+        ## Notes
+        This topo was produced to guide climbers regarding the climbing sectors, problems, and precautions to take when bouldering in Ouro Preto. The boulder grades are only suggestions based on local knowledge and research on 8a.nu.
+
+        ## Grade Conversion Table (V -> French)
+        | Brazil (V) | French |
+        | :--- | :--- |
+        | V0 | 5B |
+        | V1 | 5C |
+        | V2 | 6A/6A+ |
+        | V3 | 6B/6B+ |
+        | V4 | 6C/6C+ |
+        | V5 | 7A |
+        | V6 | 7A+ |
+        | V7 | 7B |
+        | V8 | 7B+ |
+        | V9 | 7C |
+        | V10 | 7C+ |
+        | V11 | 8A |
+        | V12 | 8A+ |
+        | V13 | 8B |
+        | V14 | 8B+ |
+        | V15 | 9C |
+        | V16 | 9C+ |
+
+        ## Legend
+        ![Legend](imagens/conversao_e_legenda_p0.webp)
+
+        - **Number (e.g. ①)**: Indicates where the boulder problem starts.
+        - **Letter (e.g. Z)**: Indicates the finish of the boulder problem.
+        - **Diamond**: Classic line.
+        - **Arm Emoji**: Difficulty scale.
+        - **Poop Emoji**: Contrived/forced line (Problem).
+
+        ### Difficulty Scale
+        - **Easy**: V0 to V3 (Yellow)
+        - **Moderate**: V4 to V6 (Green)
+        - **Hard**: V7 to V9 (Blue)
+        - **Very Hard**: V10 and V11 (Red)
+        - **Extreme**: Above V11 (Black)
+      hash_origem: 79e35cf1d506cf02
+      origem: ia
+    titulo:
+      texto: Grade Conversion and Legend
+      hash_origem: ac1d387f2669e3a3
+      origem: ia
+  Eud9CvpwldFcd2:
+    descricao:
+      texto: |-
+        The area is located 15 minutes from the entrance of the Pedreira sector, right at the mountain summit, offering wide, scenic views and always a wonderful sunset!
+
+        The boulders in this sector feature a more technical and less overhanging style. The approaches between boulders are steeper and require extra care when moving around. The trails are marked with reflective tape and totems.
+      hash_origem: 41707b82ea4781fa
+      origem: ia
+  FgU9rkbPSl70LL:
+    descricao:
+      texto: Just a boulder topout challenge
+      hash_origem: 425643136121ca6a
+      origem: ia
+  MkJKETmN5GU4XB:
+    conteudo:
+      texto: |-
+        # Introduction
+
+        Ouroboulder is a climbers' gathering that has been held in the city of Ouro Preto since 2006. The crag's huge potential drew athletes from across the country right from its first year, and it has been a fixture on the Brazilian high-season climbing circuit ever since.
+
+        ## Timeline
+
+        - **2006**: 1st Pico do Itacolomi Festival
+        - **2007**: Discovery of the Pedreira Sector; visit by Spanish climber Dani Andrada
+        - **2008... 2012**
+        - **2013**: Felipe Camargo sends Libertadores, considered Brazil's first V14; 1st printed topo guidebook in Brazil
+        - **2014**
+        - **2015**: 10 years of Ouroboulder
+        - **2016... 2018**
+        - **2019**: Japanese climber Jun Shibanuma flashes Libertadores, downgrades it to V13, and puts up Last Samurai (V14)
+        - **2020**: First year without the festival (COVID-19); discovery of the Sunset sector
+
+        ![Photo taken during the 2013 Ouroboulder gathering](imagens/introducao_p0_i0.webp)
+
+        *Photo taken during the 2013 Ouroboulder gathering. Photo: Estúdio Buena Onda.*
+      hash_origem: 20096ce500ee748a
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  teYWWb74iHNuTM:
+    descricao:
+      texto: Exposed topout—be careful with spotting and safety!
+      hash_origem: 9c1d03e7420b8a6d
+      origem: ia
+  uzP7ISfjzOd1ec:
+    descricao:
+      texto: Starts near the sandy ground far to the right and tops out on Amnésia
+      hash_origem: 7b39c5524890b230
+      origem: ia
+  z53F6vTUHsg8Sy:
+    descricao:
+      texto: Highball / tall landing—at least 6 crash pads are recommended
+      hash_origem: d3a55e9402c4b821
+      origem: ia

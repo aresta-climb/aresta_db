@@ -1,0 +1,253 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  1baocvuoCNt7bQ:
+    descricao:
+      texto: Voie équipée de points. L'idéal est de partir avec la première dégaine
+        déjà mousquetonnée.
+      hash_origem: 232fce4491adf26f
+      origem: ia
+  2D521Xlwq8lN5s:
+    descricao:
+      texto: Secteur au soleil presque toute la journée. Les meilleurs créneaux pour
+        y grimper sont tôt le matin ou à partir de 15 h.
+      hash_origem: c93a8d79440e0dfe
+      origem: ia
+  2rlpBgU5hNcUwv:
+    descricao:
+      texto: Voie complète et longue, mêlant résistance et technique.
+      hash_origem: ca5f5f5b9399ddca
+      origem: ia
+  4PFqO3P6FE6Em9:
+    descricao:
+      texto: Voie classique du secteur.
+      hash_origem: 530ca2be0d52bc2a
+      origem: ia
+  4Q43gZOQLpXNWl:
+    descricao:
+      texto: Voie longue et technique avec une fissure à mi-paroi. Bonne option pour
+        grimper dans le 8e degré.
+      hash_origem: 9ffa666c2154e691
+      origem: ia
+  8ZUM9SsP3fzMEc:
+    descricao:
+      texto: Première voie équipée de points au-dessus de Filha do Sol.
+      hash_origem: d0d709b6312bcc71
+      origem: ia
+  8uQG2vjFzTLthZ:
+    descricao:
+      texto: Voie sur l'arête.
+      hash_origem: b19aac45c13d3d80
+      origem: ia
+  9e4ASTVQCsj4ta:
+    descricao:
+      texto: S'arrête un peu au-dessus de la voie Dom Quixote.
+      hash_origem: 70771f5a55eb5f9c
+      origem: ia
+  9qMhOYyJ0FJwV1:
+    descricao:
+      texto: Voie au sommet du plateau.
+      hash_origem: 740e2203924e7bed
+      origem: ia
+  B9Q8AHcjq7GRpP:
+    descricao:
+      texto: Dernière voie de la paroi.
+      hash_origem: 282576c789737210
+      origem: ia
+  CcTCoFRXGogA0B:
+    descricao:
+      texto: Voie sur le pilier gauche du plateau.
+      hash_origem: f3fafbd2eefed6c8
+      origem: ia
+  Ci8Cw1vDC8e6ay:
+    conteudo:
+      texto: |-
+        # TOPO DU SALÃO ENCANTADO – JANUÁRIA MG
+
+        ![AENMG](imagens/infos_p0_i1.webp)
+
+        ![EQUILÍBRIO NATURAL](imagens/infos_p0_i0.webp)
+
+        ## Important !!
+        La région du Salão Encantado est une zone à **phlébotomes (mosquito-palha)**.
+        **L'utilisation de répulsifs est indispensable pour éviter leurs piqûres.**
+        Le port de vêtements longs (manches longues et pantalon) est fortement conseillé.
+
+        Les températures peuvent être assez élevées aux alentours de midi. Il est conseillé d'emporter beaucoup d'eau pour éviter la déshydratation.
+
+        ## Comment s'y rendre
+        **En voiture.** Depuis Montes Claros, prenez la direction du Distrito Industrial (Av. João 23) jusqu'à la cimenterie. Passez devant la cimenterie et poursuivez sur la route (BR 135) en direction de Januária. La première ville est Mirabela ; continuez sur la BR 135 en passant par Japonvar jusqu'à Lontra puis Januária. La distance entre Lontra et le pont sur le Rio São Francisco est d'exactement 40 km. Après avoir traversé le pont, environ 10 km plus loin, vous passerez devant le poste de la police routière, suivi juste après du carrefour de Januária : tournez à gauche à ce carrefour. Vous arriverez à un deuxième carrefour (Chapada Gaúcha) ; continuez tout droit jusqu'à un troisième carrefour situé près de l'aéroport. Tournez à gauche à ce troisième carrefour en direction de Barreiro sur une piste en terre. Roulez environ 5 km après le carrefour et tournez à gauche vers un massif rocheux.
+
+        **En bus.** En arrivant à la gare routière de Januária (à environ 10 km du Salão Encantado), prenez la direction de la communauté de Barreiro, près de l'aéroport. Depuis Montes Claros, renseignez-vous à la gare routière auprès de la compagnie Transnorte. Jusqu'au 1er octobre 2012, le départ du bus était à 05h00 (cinq heures du matin).
+
+        **En avion.** Atterrissez à l'aéroport de Montes Claros puis poursuivez en voiture ou en bus jusqu'à Januária.
+      hash_origem: a700861a19257c94
+      origem: ia
+    titulo:
+      texto: Informations
+      hash_origem: 07156da5279b23ce
+      origem: ia
+  GUndzg4TCADnuo:
+    descricao:
+      texto: Secteur situé sur un autre bloc rocheux. Pour y accéder, il faut marcher
+        un peu en passant devant le Setor do Sertão. Le secteur se trouve à droite
+        du bloc de la Claraboia.
+      hash_origem: 4295c6ce4bf5a187
+      origem: ia
+  GxZB5D7CMtgEYK:
+    descricao:
+      texto: S'arrête à mi-hauteur de la paroi.
+      hash_origem: 15761492e5624ad4
+      origem: ia
+  H5cRoIIOYcRZX5:
+    descricao:
+      texto: Première voie de la paroi.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  IkBa90eWAtgVTL:
+    descricao:
+      texto: Voie derrière un bloc rocheux.
+      hash_origem: 9fab7c27b7563b99
+      origem: ia
+  K6RbtXvIhTm7g2:
+    descricao:
+      texto: Ce secteur est situé au-dessus de la Claraboia. Pour atteindre l'Abrigo,
+        il faut marcher en passant devant le Setor do Sertão, puis grimper un petit
+        bloc rocheux pour accéder au secteur.
+      hash_origem: 22d14e77da5aba3b
+      origem: ia
+  N3vKmzkDVkj7Cm:
+    descricao:
+      texto: Dernière voie de la paroi. Pour partir tout en bas, il faut descendre
+        jusqu'au plateau inférieur.
+      hash_origem: 1994c70fe431e26e
+      origem: ia
+  NfGkmvOCREPU7q:
+    descricao:
+      texto: Premier point à 5 mètres du sol. Pas facile (3e degré) en dalle couchée
+        pour atteindre le premier point.
+      hash_origem: 39f5dddc0e870905
+      origem: ia
+  NyZIelp4GoLNLn:
+    descricao:
+      texto: Première voie de la paroi.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  OjVHTJCfW3qGQz:
+    descricao:
+      texto: Voie à droite d'Estrela no Coco.
+      hash_origem: 45ada105ba0f43ee
+      origem: ia
+  QMjvo9hzwJjnZD:
+    descricao:
+      texto: Pour atteindre le secteur, il faut effectuer quelques pas d'escalade
+        facile. Attention aux pierres instables.
+      hash_origem: c601d67c54dc9b6d
+      origem: ia
+  SB6PaS5IMGBuEl:
+    descricao:
+      texto: 'ATTENTION ! L''accès au secteur demande quelques pas d''escalade facile
+        avec prudence. Attention aux pierres instables et aux sentiers exposés. Option
+        de descente : effectuer un rappel depuis le relais de la voie Cordadinha.'
+      hash_origem: 945eac1f73422409
+      origem: ia
+  SUgbvE5pCS9fas:
+    descricao:
+      texto: Voie après l'arbre.
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  T3Sd4CAV52DAEj:
+    descricao:
+      texto: Voie qui passe par le toit à droite du puits de lumière (claraboia).
+        Voie très exigeante en résistance.
+      hash_origem: 0d70461f8a6b3994
+      origem: ia
+  TovD77F1WtCvNR:
+    descricao:
+      texto: Première voie de la paroi.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  VKLpDKsAhchoxa:
+    descricao:
+      texto: Voie à droite du bloc rocheux.
+      hash_origem: 0af76f7d89031818
+      origem: ia
+  VsKtQBCFwozLDY:
+    descricao:
+      texto: Dernière voie de la paroi.
+      hash_origem: 647946c754329eb6
+      origem: ia
+  YPK60j95KcESrK:
+    descricao:
+      texto: Voie équipée à droite de Nuvens de Agosto.
+      hash_origem: 8211eeba22e4f44c
+      origem: ia
+  Zx4YlZgjSPkrrJ:
+    descricao:
+      texto: Voie avant l'arête.
+      hash_origem: 2c7fb8152fb9c9b3
+      origem: ia
+  f2lUzQgAkA1JKH:
+    descricao:
+      texto: Première voie sur la paroi arrière.
+      hash_origem: 9127e0cc597d5e0a
+      origem: ia
+  icpHNOApr7w6Lz:
+    descricao:
+      texto: Voie technique. Recommandée pour ceux qui souhaitent grimper dans le
+        6e degré.
+      hash_origem: 4ad458818fc98e48
+      origem: ia
+  j1xEFSrZQm7IFN:
+    paginas.explorar.conteudo:
+      texto: '![Salão Encantado](imagens/capa_p0_i0.webp)'
+      hash_origem: 7a17101a3b26f388
+      origem: ia
+    resumo:
+      texto: Topo du Salão Encantado à Januária, MG.
+      hash_origem: bd4b34dad637847d
+      origem: ia
+  k0TkXMJMjRIN4g:
+    descricao:
+      texto: Voie avant l'arbre.
+      hash_origem: 2ad9a5a489507517
+      origem: ia
+  p60Ye0QY35tMCe:
+    descricao:
+      texto: Pour accéder au secteur, il faut effectuer quelques pas d'escalade facile.
+        Soyez prudent sur les sentiers exposés et les pierres instables.
+      hash_origem: f30ea79f36b2f435
+      origem: ia
+  pL7QUB34s2lLzR:
+    descricao:
+      texto: Avant-dernière voie de la paroi.
+      hash_origem: 0f03f72aa721daf4
+      origem: ia
+  s2SimUiA02v1bL:
+    descricao:
+      texto: Voie après l'arbre.
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  uimq5lby4Qe07T:
+    descricao:
+      texto: La voie la plus classique du Salão Encantado. Longue voie sur colonnettes
+        et gros bacs. Recommandée à tous.
+      hash_origem: 2356586da224ce47
+      origem: ia
+  vno7XojdXecv2U:
+    descricao:
+      texto: Première voie du secteur. Démarre sur l'arête.
+      hash_origem: 588c36fc19ec0754
+      origem: ia
+  vsl0th0aJQrz7g:
+    descricao:
+      texto: Voie d'oppositions en fissures, protégée par des plaquettes.
+      hash_origem: 0bdc59f7d4cb0732
+      origem: ia
+  zbK8al5oPpzx5Z:
+    descricao:
+      texto: Voie à droite de Pelas Mãos do Senhor. Attention en marchant au pied
+        de la paroi.
+      hash_origem: 1ffcc3a856a0f5ed
+      origem: ia

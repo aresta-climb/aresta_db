@@ -1,0 +1,438 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  2PN0hdPgKiw2nm:
+    descricao:
+      texto: مسار بولدر ينطلق من التجويف الواقع على جانب الكتلة الصخرية عبر مقابض
+        منخفضة، ثم يصعد مباشرة لاعتلاء القمة على مقابض جيدة.
+      hash_origem: d9122dbb494f1d4f
+      origem: ia
+  2YynBS9LH86nCk:
+    descricao:
+      texto: انطلاق باليد اليسرى على مقبض قرص (بينش) مزود بموضع مريح للإبهام، واليد
+        اليمنى على المقبض المجاور.
+      hash_origem: 912cd43243c5fb34
+      origem: ia
+  2lJtMf7XNJiLMM:
+    descricao:
+      texto: انطلاق من القسم السفلي الأكثر انخفاضاً في الكتلة الصخرية وصولاً إلى بداية
+        مسار «Carcará»، مع إنهاء المسار على الواجهة المائلة للخارج (البروز الصخري).
+        مسار كلاسيكي!
+      hash_origem: 4d6522e4a31f954c
+      origem: ia
+  32vqwjDDtOzXgH:
+    descricao:
+      texto: يبدأ من نقطة انطلاق مسار «Sem querer» نفسها، ويتجه نحو اليمين عبر الشق
+        الصخري الأفقي حتى بداية مسار «Pôr-do-sol».
+      hash_origem: 51eeebf83ecdb28e
+      origem: ia
+  4YFr3w1wQIFWTb:
+    descricao:
+      texto: ينطلق من المقابض الكبيرة على الجانب الأيمن للكتلة الصخرية، ويعتلي القمة
+        مباشرة عند الجزء الأكثر انخفاضاً.
+      hash_origem: 2a98cdac28fa2422
+      origem: ia
+  4onIN9Ga05O9Kr:
+    paginas.explorar.conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+        # بولدرينغ PEDRA RACHADA
+
+        ![تصوير: Eric Dornellas - المتسلق: João Francischetto](imagens/capa_p0_i1.webp)
+      hash_origem: 8c971068da0ee340
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # تنبيه
+
+        ![تنبيه](imagens/aviso_p0_i0.webp)
+
+        لم تخضع الكتل الصخرية في قطاع Setor Horizonte بعد لحركة تسلق مكثفة تصقل صخورها، لذا لا تزال الكثير من الكتل تحتوي على مقابض هشة قابلة للكسر وصخور مفككة تستدعي الحذر. لقد حرصنا على فحص مختلف المسارات وإزالة المقابض غير الآمنة، إلا أنه مع ازدياد وتيرة التسلق تُكتشف حركات (بيتا) جديدة وتُستخدم مقابض لم تُختبر من قبل وتُطبّق عليها قوى أكبر. لذلك نرجو من الجميع توخي أقصى درجات الحذر أثناء التسلق في هذا القطاع الجديد. اختبر دائماً كل مقبض قبل الاعتماد عليه وتأكد من متانته وثباته. السلامة أولاً دائماً!
+      hash_origem: 1ab1c530eb6e482a
+      origem: ia
+  58S3O2tawZtbJ0:
+    descricao:
+      texto: مسار بولدر قديم. لا تتوفر تفاصيل حركية (بيتا) بعد.
+      hash_origem: 6c44640724f52338
+      origem: ia
+  5Piki2ZHYJtUuU:
+    descricao:
+      texto: امتداد لمسار «Base aérea». يبدأ بكلتا اليدين على الشريحة الصخرية التي
+        تأخذ شكل حرف «L» ويتجه نحو اليمين.
+      hash_origem: d7d5958a38b6c780
+      origem: ia
+  67SCGGFA4Fh6Aq:
+    descricao:
+      texto: انطلاق بكلتا اليدين معاً على شريحة صخرية / مقبض كبير في الجانب الأيمن،
+        مع متابعة التسلق على امتداد حافة الصخرة.
+      hash_origem: fc29fbddd42cf659
+      origem: ia
+  6VUAenrPo4zBoD:
+    descricao:
+      texto: انطلاق باليد اليمنى على حافة دقيقة منخفضة واليسرى على مقبض قرص (بينش)
+        في السقف الصخري، مع التوجه نحو الواجهة الأكثر ميلاً للخارج (البروز الصخري)
+        بحركات مذهلة!
+      hash_origem: d3520f87a4c930e1
+      origem: ia
+  7o7obsv0PmlAUN:
+    descricao:
+      texto: انطلاق من المقابض المنخفضة على الجانب الأيسر للكتلة الصخرية، مع اجتياز
+        أفقي عبر مقابض جيدة حتى اعتلاء القمة عند الجزء الأعلى على اليمين.
+      hash_origem: 785824f8e195b361
+      origem: ia
+  9DJBUZ8WYP5bGA:
+    descricao:
+      texto: انطلاق من المقبض الكبير مع اعتلاء مباشر للقمة.
+      hash_origem: b2f9efc26c849574
+      origem: ia
+  9U1MyMKZQQmPvt:
+    descricao:
+      texto: مسار بولدر كلاسيكي.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  9WJVIaLFjkSt8r:
+    descricao:
+      texto: مسار بولدر بجانب الشجرة، ينطلق باليد اليمنى على مقبض مقلوب واليسرى على
+        حافة دقيقة صغيرة، متسلقاً مباشرة عبر الواجهة العالية للكتلة الصخرية.
+      hash_origem: 3c98945ba93e2b2a
+      origem: ia
+  AuajRB5vjKPVvb:
+    conteudo:
+      texto: |-
+        # كيفية الوصول
+
+        مسار Wikiloc للمشي من موقف السيارات إلى الكتل الصخرية:
+
+        https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
+      hash_origem: dae46f2ae70f8eda
+      origem: ia
+    titulo:
+      texto: كيفية الوصول
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  BpqX5AUQRN1daP:
+    descricao:
+      texto: انطلاق باليد اليمنى على المقبض الكبير المرتفع واليسرى على المقبض المجاور،
+        مع التوجه نحو اليسار واعتلاء القمة عبر اللوح الصخري.
+      hash_origem: 1138b08f25af0387
+      origem: ia
+  F5OEqY3OPAYPSQ:
+    descricao:
+      texto: يبدأ بكلتا اليدين معاً على المقبض الكبير الواقع في أقصى اليسار، متسلقاً
+        الجزء الأكثر انخفاضاً.
+      hash_origem: 31eeafa18f139710
+      origem: ia
+  GIdu44nruJBHyB:
+    descricao:
+      texto: مسار بولدر قديم! ينطلق باليدين على الشريحة الصخرية المنخفضة ويتسلق مباشرة
+        نحو حافة دقيقة كلاسيكية، مع اعتلاء للقمة عبر لوح صخري مائل للداخل.
+      hash_origem: b7ccd5d27cc63f34
+      origem: ia
+  J9HaIMdkV2P9n6:
+    descricao:
+      texto: مسار بولدر بحركات مذهلة! ينطلق بكلتا اليدين معاً على مقبض جانبي إلى اليسار،
+        ثم يصعد مباشرة عبر منتصف الكتلة الصخرية.
+      hash_origem: d833c09efe50454b
+      origem: ia
+  JBQhRIDquBb9dZ:
+    descricao:
+      texto: يبدأ من الشرائح الصخرية المنخفضة كما في مسار «Farol»، لكنه ينفذ اجتيازاً
+        أفقياً نحو اليمين مع اعتلاء القمة عبر جانب الكتلة الصخرية.
+      hash_origem: 031e165b824c9a8d
+      origem: ia
+  JFCzIRUDeeJekj:
+    descricao:
+      texto: يبدأ بكلتا اليدين معاً على مقبض جانبي ويتجه نحو يسار الكتلة الصخرية،
+        مع اعتلاء القمة عبر الانتفاخ الصخري الجانبي.
+      hash_origem: fcca2dbd1fbf27c9
+      origem: ia
+  Jl4UkP0YJVqqyL:
+    descricao:
+      texto: مسار بولدر يتتبع النتوءات الصخرية على جانب الكتلة الصخرية صعوداً بشكل
+        مباشر حتى المقطع الحاسم عند اعتلاء القمة.
+      hash_origem: 3abd92be30d4713e
+      origem: ia
+  MATwXZ9TVqr6b1:
+    descricao:
+      texto: يبدأ كما في مسار «Cambeva»، لكنه يعتلي القمة إلى يمين السقف الصخري.
+      hash_origem: f55dcf8d31e8b350
+      origem: ia
+  QeGgLhoOXIUevn:
+    descricao:
+      texto: انطلاق من الشرائح الصخرية في الجزء السفلي للكتلة، مع الصعود مباشرة نحو
+        حواف دقيقة لاعتلاء القمة عبر مقابض جيدة على مقدّمة الصخرة البارزة.
+      hash_origem: 1d8300899f960ba7
+      origem: ia
+  Qv2yoysFkacnAN:
+    descricao:
+      texto: انطلاق من المقابض المنخفضة في «الشريط الأبيض» بالكتلة الصخرية، مع التسلق
+        مباشرة للأعلى.
+      hash_origem: e2746e3889a55136
+      origem: ia
+  Sc5nTDosTUQcqs:
+    descricao:
+      texto: مسار بولدر كلاسيكي على حافة الكتلة الصخرية، يبدأ بكلتا اليدين معاً على
+        المقبض الكبير في الجزء السفلي.
+      hash_origem: ef4eef234db508a6
+      origem: ia
+  TDTk2rVJTkPN0O:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين على حافة بارزة كلاسيكية ويتسلق مباشرة للأعلى،
+        مع اعتلاء رائع للقمة...
+      hash_origem: 38f34aecd38369ce
+      origem: ia
+  VuH0Ym4Di03rNV:
+    descricao:
+      texto: يبدأ بكلتا اليدين معاً على مقبض قرص/حافة دقيقة، متجهاً إلى مقبض محدّب
+        مع اعتلاء تقني للقمة.
+      hash_origem: b8ae36e39c0abcb1
+      origem: ia
+  W0fBNuhC1ju702:
+    descricao:
+      texto: مسار بولدر على واجهة الكتلة الصخرية، ينطلق من مقابض واضحة ويتجه نحو اليسار
+        حتى اعتلاء القمة عند نهاية حافة الصخرة.
+      hash_origem: 933f226efd78ee57
+      origem: ia
+  WZ0N8Nbgrob3er:
+    descricao:
+      texto: ينطلق من حافة جانبية دقيقة باليد اليسرى ونتوء صخري بارز باليد اليمنى.
+      hash_origem: bc95112aa0a7f74c
+      origem: ia
+  YtKG68FwJ9BiGZ:
+    descricao:
+      texto: انطلاق من المقبض الكبير إلى يمين الانتفاخ الصخري، مع الاتجاه نحو اليمين
+        واعتلاء القمة في منتصف الكتلة الصخرية.
+      hash_origem: fcb4e63b46ad92e9
+      origem: ia
+  Z5Izh1fxoFGq6m:
+    descricao:
+      texto: يبدأ بكلتا اليدين على حافة دقيقة ويتسلق مباشرة عبر حواف دقيقة كلاسيكية
+        حتى القمة.
+      hash_origem: 4e5842d643459de4
+      origem: ia
+  Z5QRGUzf3wJE55:
+    descricao:
+      texto: ينطلق من مسار «Carcará» ويعتلي القمة عبر مسار «Juruva».
+      hash_origem: 0d9a52da22503f1b
+      origem: ia
+  Zf1Tg3vt0F7X4g:
+    descricao:
+      texto: ينطلق من المقبض المقلوب باليد اليسرى والمقبض المحدّب باليد اليمنى.
+      hash_origem: 50fd167e397817e6
+      origem: ia
+  Zx6aO4Xt07Eoye:
+    descricao:
+      texto: مسار بولدر كلاسيكي.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  aUkqQAIOut6xYu:
+    descricao:
+      texto: انطلاق من مقبض قرص (بينش) كبير باليد اليمنى ومقبض قرص أصغر باليد اليسرى.
+      hash_origem: baf731b5d2ee295f
+      origem: ia
+  c17EdmiaqMkBHd:
+    descricao:
+      texto: انطلاق بمقبض قرص (بينش) باليد اليسرى وحافة بارزة/دقيقة باليد اليمنى.
+      hash_origem: ca1f9d42bb1ed2bb
+      origem: ia
+  dIovjntHyMIh8K:
+    descricao:
+      texto: انطلاق من حافة دقيقة باليد اليسرى وحافة دقيقة أخرى أعلى قليلاً باليد
+        اليمنى، مع الصعود مباشرة واعتلاء القمة عبر لوح صخري تقني.
+      hash_origem: 7862be6cb1f7874a
+      origem: ia
+  dXJT8RGNupfs5s:
+    descricao:
+      texto: مسار بولدر كلاسيكي.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  fBrJk1J8EdjfP0:
+    descricao:
+      texto: يبدأ من المقابض الأكثر انخفاضاً على يمين الكتلة الصخرية، مع مقطع حاسم
+        في البداية، ثم اجتياز أفقي لاعتلاء القمة في الجانب الأيسر.
+      hash_origem: b79c48f36531826d
+      origem: ia
+  fQtbRfpwAhwP7N:
+    descricao:
+      texto: تسلق على امتداد حافة الكتلة الصخرية (الأريت). اليد اليمنى على حافة دقيقة
+        جداً واليسرى في تجويف صخري (بوكيت) على الجانب.
+      hash_origem: 4525b5d7f8e1facb
+      origem: ia
+  fUhfpyN6nQrSWc:
+    descricao:
+      texto: انطلاق من المقابض المنخفضة على يمين الكتلة الصخرية، مع التوجه نحو الجانب
+        عبر حزمة البلورات وصولاً إلى اعتلاء القمة عبر النتوءات الصخرية اليمنى.
+      hash_origem: 5933655df9d93d0b
+      origem: ia
+  fjKSAN9kHptrg6:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين على المقبض الواضح عند قاعدة مقدّمة الصخرة البارزة،
+        ثم يتسلق مباشرة للأعلى.
+      hash_origem: 940bdea1865677e8
+      origem: ia
+  hrcCn87Pwp2pLa:
+    descricao:
+      texto: 'تنبيه: تحتوي هذه الكتلة الصخرية على كتلة كبيرة في المنتصف يمر بها خط
+        كلاسيكي واضح ومرتفع، إلا أن هذا الجزء لا يبدو متماسكاً تماماً (احتمال وجود
+        صخور مفككة) ولم يُختبر عبر الإنزال بالحبل (الرابيل) حتى الآن.'
+      hash_origem: b0764969eeca8ad8
+      origem: ia
+  i05Boj0FNXGpfl:
+    descricao:
+      texto: مسار بولدر على الجانب الأيسر للكتلة الصخرية، ينطلق من المقابض المنخفضة
+        ويصعد مباشرة حتى اعتلاء القمة.
+      hash_origem: 6b587aa7e8845484
+      origem: ia
+  i7DNgPqN72loGR:
+    descricao:
+      texto: يبدأ كما في مسار «Sem querer» ويتسلق كامل الشق الصخري الجانبي ليعتلي
+        القمة عند مسار «Base aérea».
+      hash_origem: 3962b2c853bf3408
+      origem: ia
+  iJ3eCQa5jyTTgw:
+    descricao:
+      texto: يبدأ جالساً واليد اليمنى على حافة مائلة منحدرة واليسرى في شق صخري عمودي،
+        ثم يتسلق نحو اليسار.
+      hash_origem: 04e47c726e31d320
+      origem: ia
+  jakQSIsSo2au6n:
+    descricao:
+      texto: نفس بداية مسار البولدر «Trinca ferro»، حيث يبدأ من القسم السفلي الأكثر
+        انخفاضاً في الكتلة الصخرية ويتجه نحو اليمين لينتهي عند مسار «Beija Flor».
+        رائع!
+      hash_origem: 858a20f3719350e5
+      origem: ia
+  jqvzJjjtaIifkv:
+    descricao:
+      texto: يبدأ منخفضاً على الشريحة الصخرية في أقصى يسار الكتلة الصخرية، بحركات
+        قوية حتى اعتلاء القمة إلى يسار الشق الصخري.
+      hash_origem: 1ab781b2c10b9bbf
+      origem: ia
+  k7o5hIx7oH5ft6:
+    descricao:
+      texto: مسار بولدر على الكتلة الصخرية المجاورة، ينطلق من الجزء السفلي الأيمن
+        دون استخدام الصخور السفلية، ويتابع على امتداد حافة الصخرة بالكامل.
+      hash_origem: 80a31ed1fcaa350b
+      origem: ia
+  lEkdXpqOYaLCML:
+    descricao:
+      texto: مسار كلاسيكي! ينطلق باليد اليمنى على حافة دقيقة منخفضة واليسرى على مقبض
+        قرص (بينش) في السقف الصخري، ويتجه نحو الواجهة اليمنى بحركة قوية إلى مقبض مثالي
+        على الجانب الأيسر.
+      hash_origem: 32f80a41fc30eb9d
+      origem: ia
+  mE3qfosSuHNyTa:
+    descricao:
+      texto: 'تصوير: Eric Dornellas - المتسلقة: Lívia Gonçalves'
+      hash_origem: 5894a4c7986114a3
+      origem: ia
+  n1m3cqk1CH4Flb:
+    descricao:
+      texto: يبدأ باليد اليمنى على حافة دقيقة واليسرى على مقبض صغير، مع حركة انطلاق
+        تقنية ثم متابعة التسلق عبر مقابض كبيرة.
+      hash_origem: e261a691ea7af3f5
+      origem: ia
+  nbZskdo9d4H0hF:
+    descricao:
+      texto: امتداد لمسار «Calliandra». يبدأ باليد اليمنى على حافة دقيقة أسفل حافة
+        بداية مسار «Flor do Cerrado»، واليد اليسرى على حافة دقيقة خشنة الملمس.
+      hash_origem: 793bf3b9dae8b13f
+      origem: ia
+  nnYIlTwIYD9Wlp:
+    descricao:
+      texto: 'ملاحظة: بدا أن مسار «Herança de Ferro» قد سُبق تسلقه من قبل. استفسرنا
+        من عدة متسلقين إلا أنه لم يتعرف أحد على هذا البولدر. إذا كان أي شخص يتذكر
+        هذا الخط، يرجى التواصل معنا لتحديث دليل المسارات (التوبو).'
+      hash_origem: a4d60f8d42595d0d
+      origem: ia
+  oVYpBeff2FDcNn:
+    conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+
+        ![تصوير: Eric Dornellas - المتسلق: Davi Oliveira](imagens/introducao_p0_i0.webp)
+
+        لم تحمل أيّ من مسارات البولدر الواردة في هذا الدليل آثار تسلق سابقة عند فتح خطوطها، ولذلك تُعدّ جميع الصعودات «جديدة». وفي حال سبق تسلق أي خط من الخطوط المعروضة وتم التعرف عليه، نرجو التواصل مع أحد المسؤولين:
+
+        @davi.oliverna
+        @jpfrancischetto
+      hash_origem: 409b8bdb80418a48
+      origem: ia
+    titulo:
+      texto: مقدمة
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  oddAoHJ1Wn52fm:
+    descricao:
+      texto: ينطلق باليد اليسرى على مقبض كبير مقلوب واليمنى على مقبض غاستون، متسلقاً
+        واجهة الكتلة الصخرية.
+      hash_origem: 54682257218f5ee5
+      origem: ia
+  oq2HvgJAAgqgMg:
+    descricao:
+      texto: انطلاق باليد اليسرى على الحافة الجانبية الدقيقة واليمنى على النتوء الصخري
+        المنخفض عند حافة الكتلة الصخرية، ثم الصعود مباشرة نحو حافتين دقيقتين مع حركة
+        قوية للوصول إلى مقبض كبير عند اعتلاء القمة.
+      hash_origem: e3caa164ba3dbb09
+      origem: ia
+  qCwdrE3BSoGsYH:
+    descricao:
+      texto: مسار بولدر كلاسيكي.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  ql2b16RyuupPW0:
+    descricao:
+      texto: انطلاق من المقبض الكبير مع اجتياز أفقي لاعتلاء القمة عبر الواجهة اليسرى
+        للكتلة الصخرية.
+      hash_origem: 4e412f7d48457234
+      origem: ia
+  tvJiro8YwLTBx0:
+    descricao:
+      texto: انطلاق باليد اليسرى على الشريحة الصخرية الجانبية واليد اليمنى على الحافة
+        البارزة المنخفضة، مع التوجه نحو اليمين حتى حركة قوية على حافة ملساء.
+      hash_origem: f18b8305d8096ce9
+      origem: ia
+  wEvrmwvsMQ9L8w:
+    descricao:
+      texto: يبدأ نحو اليمين من حافة جانبية دقيقة باليد اليسرى ونتوء صخري بارز باليد
+        اليمنى.
+      hash_origem: 1720b46678c78ae3
+      origem: ia
+  xdwgIYlJK2rTz1:
+    descricao:
+      texto: مسار بولدر ذو حركة نوعية مميزة. تبدأ كلتا اليدين معاً على مقبض مقلوب
+        ممتاز في الشق الصخري الأفقي، ثم يصعد المسار مباشرة للأعلى.
+      hash_origem: 5c3fc98953f5bc7b
+      origem: ia
+  xsxNv7ohDyb0i7:
+    descricao:
+      texto: انطلاق من المقابض المنخفضة على يمين الكتلة الصخرية، مع الصعود مباشرة
+        حتى اعتلاء القمة في الجزء الأعلى.
+      hash_origem: af6724768a7d8fd5
+      origem: ia
+  y4MQNt0TrJjMoR:
+    descricao:
+      texto: يبدأ من المقابض المنخفضة على يمين الكتلة الصخرية، ويتجه من الأسفل نحو
+        جانب الكتلة وصولاً إلى النتوءات الصخرية التي تتيح اعتلاء القمة عبر الهايبول.
+      hash_origem: 3371e00cc92bca3b
+      origem: ia
+  yFjGfTdHnQhMV1:
+    descricao:
+      texto: تنويعة لمسار «Horizonte». يبدأ واقفاً بكلتا اليدين على مقبض على شكل حرف
+        «L»، ويتسلق بميل خفيف نحو اليسار مستخدماً حواف دقيقة صغيرة على الصخر.
+      hash_origem: 388db4542fd6881b
+      origem: ia
+  z6QWhw1UxwQ3eX:
+    descricao:
+      texto: انطلاق من المقبض الكبير في أقصى يسار الكتلة الصخرية، مع الصعود مباشرة
+        عبر مقابض كبيرة.
+      hash_origem: 009a2e3011733d73
+      origem: ia
+  zA8I9CcpUUdw4Q:
+    descricao:
+      texto: 'نصيحة: لجعل منطقة الهبوط أكثر أماناً، ضع بعض وسائد الكراش باد كطبقة
+        سفلية داعمة لملء الفراغ أسفل الكراش باد الرئيسي وبين الصخرتين اللتين تضيقان
+        عند القاعدة؛ فهذا الموضع تحديداً هو نقطة السقوط الأساسية للمسارات.'
+      hash_origem: d8b03777576101f6
+      origem: ia

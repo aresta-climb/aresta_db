@@ -1,0 +1,406 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  0gK6PSdaPl9qXf:
+    descricao:
+      texto: Très facile au début, comporte un crux au milieu protégé par des broches,
+        puis un beau final en fissure frontale, rare dans le Minas Gerais. Se termine
+        sur une broche. Petits et moyens coinceurs/friends.
+      hash_origem: 08718199dddc6ce1
+      origem: ia
+  1X1ArvZT9eYcN6:
+    descricao:
+      texto: Voie très exigeante qui coupe la paroi principale dans sa partie la plus
+        déversante. Démarre dans « Aresta que me resta » et finit dans « Aresta eletrizante
+        ».
+      hash_origem: f94d6531a1aaef88
+      origem: ia
+  4zI1KNdxPnidzX:
+    descricao:
+      texto: Voie intéressante avec de beaux mouvements en cannelure. Assez technique,
+        mouille beaucoup en été, rendant l'escalade impraticable durant les mois les
+        plus humides.
+      hash_origem: d146efe688647f20
+      origem: ia
+  6TD5wk3k9E6jBq:
+    descricao:
+      texto: Peut-être la voie la plus difficile de la paroi. Le crux n'a pas encore
+        été enchaîné en libre. Possède un toit spectaculaire dans la partie finale.
+        Très belle !
+      hash_origem: d3f56fb510cd1300
+      origem: ia
+  8GR3tfLMtGuw9c:
+    descricao:
+      texto: Voie inachevée.
+      hash_origem: 62e2f5920177c68b
+      origem: ia
+  9lWJ2n973Ae0r8:
+    descricao:
+      texto: Fissure en diagonale qui relie les deux voies précédentes. Coinceurs/friends
+        moyens.
+      hash_origem: 68a4cf39bd64ae09
+      origem: ia
+  A3wPxvpokubpdS:
+    descricao:
+      texto: Première voie de la paroi. Suit une ligne naturelle de fissures et cheminées
+        jusqu'à la base de l'arche. Coinceurs/friends moyens et gros, y compris cams
+        3,5 et 4 ou équivalents.
+      hash_origem: 65faf5b44d0a0719
+      origem: ia
+  C1DmpuOYh9LLqC:
+    descricao:
+      texto: Le secteur Aresta est célèbre pour l'imposante « Aresta Eletrizante »,
+        une voie de 200 mètres qui fait référence dans l'escalade du Minas Gerais.
+      hash_origem: c54538140c74a6af
+      origem: ia
+  Cj5gN710Q8itAd:
+    descricao:
+      texto: Voie en arche horizontale. Coinceurs/friends moyens et gros. Cams 4 et
+        5 ou équivalents.
+      hash_origem: 01d4cd6907394ff7
+      origem: ia
+  F06OlJTlpuFPhU:
+    descricao:
+      texto: Voie inachevée qui traverse la paroi principale en passant par une belle
+        arche. Ligne très esthétique qui devrait devenir l'une des plus belles escalades
+        du site.
+      hash_origem: 3ff3158a51fbdf9a
+      origem: ia
+  H6VsxaHsJN9tbq:
+    conteudo:
+      texto: Cette liste présente les principales voies du site de Cambotas, couvrant
+        différents secteurs et styles d'escalade.
+      hash_origem: 5c927d71b8fbaf04
+      origem: ia
+    titulo:
+      texto: Principales Voies I
+      hash_origem: b0070b09e70cba74
+      origem: ia
+  HMw5kLT5pYwqkm:
+    descricao:
+      texto: Voie spectaculaire. L'une des escalades les plus classiques et les plus
+        belles de l'État. Exigeante au départ et exposée sur la fin. Suit l'arête
+        principale de la paroi avec une ambiance incroyable. Demande une bonne lecture
+        d'itinéraire, surtout à l'approche du sommet. Topo indispensable pour la répétition.
+        Plaquettes sur spits dans la première longueur, et broches de 1/2 pouce dans
+        les suivantes. Gros excentrique, un jeu de friends et de coinceurs pour la
+        première longueur.
+      hash_origem: 3d99c6de107eddc7
+      origem: ia
+  HVeZ40s3BhupP1:
+    descricao:
+      texto: |-
+        Le secteur Torres propose des dalles et parois inclinées avec de grandes voies.
+
+        **Conseils de sécurité :**
+        Emporter 2 cordes de 70 m pour le rappel. Avec une seule corde, descendre par la voie Homens Verdes.
+      hash_origem: ccc6151989e0b2b6
+      origem: ia
+  HuJKJ3PukIFfsN:
+    descricao:
+      texto: Excellente voie en fissures et bonnes prises. Crux protégé par des broches.
+        Départ au-dessus de la petite grotte servant d'abri. Petits et moyens coinceurs/friends.
+      hash_origem: f4f802e62eeb6205
+      origem: ia
+  IgnhOcrKCV3Y1z:
+    descricao:
+      texto: Le secteur Jardim da Fantasia est composé de la grande voie de 180 mètres
+        qui parcourt une ligne impressionnante dans la paroi.
+      hash_origem: 0a3fb8be85278173
+      origem: ia
+  J5U3TnrZTphxt5:
+    descricao:
+      texto: Paroi inclinée (dalle).
+      hash_origem: eda89783786ce457
+      origem: ia
+  JYMtnrbfS1HJEI:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Contact
+
+        **Canela de Ema Adventure Park**
+
+        ![Logo](imagens/contato_p0.webp)
+
+        - **Téléphone (Parc) :** (31) 99662-2006
+        - **WhatsApp :** (31) 99642-2006
+        - **Site web :** [www.canelaema.com.br](http://www.canelaema.com.br)
+        - **E-mail :** comercial@canelaema.com.br
+        - **GPS :** 19º53'5290'' 43º32'1188''
+        - **Adresse :** Estrada Povoado de Água Limpa / Rodovia MGC 262 (ancienne BR262), KM 2,5, Caeté - MG, CEP 34800-000
+      hash_origem: 30accae473fd7c8d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # CAMBOTAS
+
+        ## Serra de Ita-marãen ou Serra do Garimpo
+        ### Canela de Ema Adventure Park
+
+        ![Couverture](imagens/capa_p0.webp)
+
+        **Croquiteca édition 07/2019**
+
+        **GPS :** 19º53'5290'' 43º32'1188''
+
+        **Photos et Topos :** Aloysio Carvalho et Gustavo Vianna, sauf mention contraire
+      hash_origem: 4b7b399dad83dd9d
+      origem: ia
+    resumo:
+      texto: Le site d'escalade de Cambotas, situé à Barão de Cocais (MG), est l'un
+        des plus traditionnels et exigeants de l'État, offrant des voies de grande
+        qualité sur quartzite.
+      hash_origem: ee855ebfef17be7e
+      origem: ia
+  JfC7vWkEEp97jj:
+    descricao:
+      texto: Paroi inclinée (dalle).
+      hash_origem: eda89783786ce457
+      origem: ia
+  JiJOjfrASe6fX5:
+    descricao:
+      texto: Superbe voie qui suit l'arête droite du Polegar. Dernière longueur en
+        protection traditionnelle. Coinceurs/friends variés, surtout moyens.
+      hash_origem: 22fd7385ad487d9f
+      origem: ia
+  KrqmBjegLoPqB1:
+    descricao:
+      texto: Voie technique et exigeante.
+      hash_origem: 025de6343adade2e
+      origem: ia
+    equipamento_recomendado:
+      texto: Dégaines diverses dont des longues, 1 jeu de Camalot du .3 au 4, doublages
+        (non obligatoires) 0,5, .75, 1 et 2. Emporter 2 cordes de 60 m.
+      hash_origem: 94d425ba043e170c
+      origem: ia
+  Ky8DyINGvg3ULq:
+    descricao:
+      texto: Voie verticale sur petites réglettes. Bonne option, mais mouille en été.
+      hash_origem: 9123a194aa0ff049
+      origem: ia
+  KznNmsIOjLbh9p:
+    descricao:
+      texto: Projet dans la grande cheminée entre le Polegar et la paroi principale.
+      hash_origem: 62e9b91c5b0defcf
+      origem: ia
+  LPvWMOig17W7x6:
+    descricao:
+      texto: Le secteur Arco abrite certaines des voies les plus longues et esthétiques
+        de Cambotas, avec des lignes spectaculaires traversant toits et fissures impressionnantes.
+      hash_origem: 14a14d2183552bab
+      origem: ia
+  OlJj4kaU8sz8T2:
+    descricao:
+      texto: Projet intéressant. Comporte deux longueurs en protection traditionnelle.
+        Les relais sont également à construire sur coinceurs/friends. Suit un système
+        de cheminées de largeurs variées.
+      hash_origem: e93d6da0df2b5520
+      origem: ia
+  P1jVHZ8UKRngnR:
+    descricao:
+      texto: Voie mixte très intéressante. Présente de belles fissures dans un rocher
+        très sain. Petits et moyens coinceurs/friends. Crux protégé par des plaquettes.
+      hash_origem: 841b04766f799952
+      origem: ia
+  PM4SkeC8D2GimQ:
+    conteudo:
+      texto: Cette carte illustre l'emplacement des principales voies par rapport
+        aux parois et aux secteurs de la Serra da Cambota.
+      hash_origem: c1400ef4c20bcb82
+      origem: ia
+    titulo:
+      texto: Principales Voies II
+      hash_origem: f39c5d2aeaf2337e
+      origem: ia
+  QJvvterDa5npXb:
+    descricao:
+      texto: Voie difficile et technique. Des prises fuyantes dans un passage ombragé
+        rendent l'escalade plus délicate. Excellente option. Mouille beaucoup en été.
+      hash_origem: ee905bb0666b8d4f
+      origem: ia
+  RlBzSJCt7pVYnW:
+    descricao:
+      texto: Belle voie sur prises franches, assez déversante. Comporte au départ
+        un jeté intéressant qui peut être protégé au préalable depuis la cheminée.
+        Équipée sur plaquettes.
+      hash_origem: 32abb3e30665f1c7
+      origem: ia
+  UjnnJllA2mZes5:
+    descricao:
+      texto: Mélange technique et résistance sur de beaux mouvements. Comporte deux
+        toits. La première protection après le second toit doit être remplacée.
+      hash_origem: 3493302042fb57cb
+      origem: ia
+  YXlZhWNnM2a6Re:
+    descricao:
+      texto: Bonne option de grande voie pour une fin d'après-midi. Pour grimper la
+        quatrième longueur, laisser une corde fixe à R3. Utiliser des sangles longues,
+        surtout dans les 3e et 4e longueurs. La 4e longueur demande beaucoup d'attention.
+        Rappel de R3 à R1 avec une corde de 60 m. Avec une corde de 50 m, prévoir
+        un point fixe entre R3 et R2 ou fractionner le rappel jusqu'à R1.
+      hash_origem: c707ac97dd3e094c
+      origem: ia
+  aBKOZtK8dH4QH0:
+    descricao:
+      texto: Voie technique comportant des passages en escalade artificielle.
+      hash_origem: 90c95262a94af509
+      origem: ia
+    equipamento_recomendado:
+      texto: '1 corde de 60 m, 10 dégaines, 2 relais. En option : 1 crochet Talon,
+        1 paire d''étriers.'
+      hash_origem: 5c887209f22ba00e
+      origem: ia
+  bPc9Jq02q2dbB5:
+    descricao:
+      texto: La voie équipée la plus accessible de tout le site. Très fréquentée.
+      hash_origem: 03f34cede10bdd59
+      origem: ia
+  bzQuO68edMdtbU:
+    descricao:
+      texto: Dièdre parfait qui démarre à gauche de la fin de « Macadame ». Friends
+        petits et moyens. Gros coinceurs (nuts).
+      hash_origem: 9ad9ae3d7f1cd6cb
+      origem: ia
+  cFZlT9nm111JlV:
+    descricao:
+      texto: Relais situé à la fin de « Davi e Golias ». La voie démarre à droite
+        de la vasque d'eau.
+      hash_origem: 7b8664c32a9a9e68
+      origem: ia
+  esM3GBTAv771rt:
+    descricao:
+      texto: Démarre à la fin de « Princesa léia ». Exige une bonne lecture de voie
+        et une maîtrise de la protection traditionnelle. Troisième longueur exposée.
+        Coinceurs/friends moyens et gros.
+      hash_origem: f62a09063a72d53b
+      origem: ia
+  fLZ4sPn8jHcZ0A:
+    descricao:
+      texto: Le secteur Totem est une formation isolée offrant des voies techniques
+        et esthétiques.
+      hash_origem: 35c539fba49c907c
+      origem: ia
+  fYstxxQqp95Vg3:
+    descricao:
+      texto: Grande voie de 5 longueurs alternant escalade libre équipée et protection
+        traditionnelle.
+      hash_origem: 8931b5721b55b7ed
+      origem: ia
+    equipamento_recomendado:
+      texto: 'Jeu de Camalot jusqu''au #3/#4, 15 dégaines, 1 corde de 60 m. Rappel
+        de 20 m, puis remonter la cannelure jusqu''en haut.'
+      hash_origem: a67faf3eed9093ab
+      origem: ia
+  gCQIZNzt5Tk1Ij:
+    descricao:
+      texto: Le secteur Polegar propose des voies qui exploitent les arêtes et les
+        cheminées de cette formation caractéristique.
+      hash_origem: 89c5821156668acc
+      origem: ia
+  gWC4QzVF0P6SKn:
+    descricao:
+      texto: Démarre à la fin de « Positive vibration ». Atteint le sommet isolé à
+        droite de la paroi principale. Broches uniquement aux relais.
+      hash_origem: 148610c11aa3aca9
+      origem: ia
+  hYU6hu6eD8yvW9:
+    descricao:
+      texto: 'Bonne voie avec une fissure sur la fin protégeable avec un cam #2 ou
+        équivalent. Attention aux abeilles près de la voie, sur la gauche.'
+      hash_origem: cf60e6651e8db27a
+      origem: ia
+  jAN1yqFbIBrHTW:
+    descricao:
+      texto: Voie exigeante, de style bloc. Mouille en été.
+      hash_origem: fdf19354f762c6ee
+      origem: ia
+  khsDbV0fo6W8uC:
+    descricao:
+      texto: Superbe voie qui coupe l'arche dans un grand toit protégé par des plaquettes.
+      hash_origem: 10b06980d1100a69
+      origem: ia
+  ody56ZQLj76T1Z:
+    descricao:
+      texto: Voie technique avec un petit toit au milieu. L'une des plus fréquentées
+        de la paroi.
+      hash_origem: e1be9c239d95b4eb
+      origem: ia
+  qls0K2nLyxHfAe:
+    descricao:
+      texto: Voie intéressante en fissure. Le crux est protégé par des broches. Assortiment
+        de coinceurs/friends moyens et gros.
+      hash_origem: a3542b786b7d3c93
+      origem: ia
+  rdh2X3PbMuCkgA:
+    descricao:
+      texto: Belle voie très esthétique. Partage la première protection avec « Canino
+        quebrado ». Part en diagonale vers la gauche. Relais sur la protection du
+        toit.
+      hash_origem: 460921ef204a4155
+      origem: ia
+  sG1a7RlV0nBFSb:
+    descricao:
+      texto: Voie dangereuse, nombreuses écailles et prises fragiles. Utiliser des
+        sangles longues. Mouille en saison des pluies. On utilise le relais de « Imagem
+        e ação ».
+      hash_origem: 7cd066daf46d5e06
+      origem: ia
+  sOZcRwsyTaRf81:
+    descricao:
+      texto: Technique et physique. Peut-être la voie la plus fréquentée de la paroi.
+        Très esthétique !
+      hash_origem: 7d62c5880d9cf887
+      origem: ia
+  sg50P5yDvi08k5:
+    descricao:
+      texto: Jolie voie avec un toit à mi-hauteur. La partie supérieure, après le
+        toit, mouille à certaines périodes de l'année.
+      hash_origem: cde39198f92122fc
+      origem: ia
+  tfYUMKf8rtc3RA:
+    descricao:
+      texto: Voie physique d'endurance. Peut se faire en deux longueurs. Les deux
+        relais sont équipés de mousquetons en acier pour le déséquipement. Utiliser
+        des dégaines longues.
+      hash_origem: 94f0646b44542b63
+      origem: ia
+  tl2CPmdD1uTutl:
+    descricao:
+      texto: Suit le système de fissures principal de la paroi. Exige une bonne lecture
+        de voie.
+      hash_origem: 58769d236427a64c
+      origem: ia
+    equipamento_recomendado:
+      texto: Jeu complet de coinceurs et friends (protection traditionnelle).
+      hash_origem: b5c56dd18c1fe4bf
+      origem: ia
+  uIMV9d7vBeIkZO:
+    descricao:
+      texto: Superbe voie. Escalade très esthétique sur une arête déversante. Offre
+        de magnifiques perspectives. Relais équipé de mousquetons en acier pour le
+        déséquipement de la voie.
+      hash_origem: 539b860713579cfa
+      origem: ia
+  uOMGrsCrjUknHM:
+    descricao:
+      texto: Paroi inclinée (dalle).
+      hash_origem: eda89783786ce457
+      origem: ia
+  wo6wwzFaS8yJkf:
+    descricao:
+      texto: Le secteur Caverninha abrite certaines des voies les plus exigeantes
+        et intéressantes du site, dont la voie « O doce e o amargo ».
+      hash_origem: bdc70e3b9bf305e6
+      origem: ia
+  ymyhFTYSg2LHF3:
+    descricao:
+      texto: Bonne voie, très technique sur micro-prises.
+      hash_origem: f0b145011dade122
+      origem: ia
+  zPWCMfQPRNCLun:
+    descricao:
+      texto: Le secteur est composé de la voie homonyme, une ligne exigeante mêlant
+        escalade libre technique et passages d'escalade artificielle.
+      hash_origem: a763e1e5bac7a364
+      origem: ia

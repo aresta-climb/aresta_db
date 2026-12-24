@@ -1,0 +1,265 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  22kahsv1xbSYcN:
+    descricao:
+      texto: 未完成のルート。
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  246UG6k7cYUggW:
+    descricao:
+      texto: |-
+        Setor GargantaはBocaina Parkを代表する象徴的なエリアの一つで、6º・7ºグレードのルートが豊富に集まっているほか、クラシックルート「Ceder Writhe」（8c）も擁しています。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: 60211302ee06e092
+      origem: ia
+  3CTP6QwsRy0Z1w:
+    descricao_acesso:
+      texto: 固定側（スタティック側）：ルート「De Mão Beijada」を頂上まで登り、トップアウト後に右へ進む。テンション側（可動側）：Gargantaの内側を河川浸食地形の終端まで進み、バイク道のある斜面で大きく左折してトレイルを外れ、クライミングルート上部まで登ると対岸アンカーの延長線上にボルトハンガーが見える。
+      hash_origem: 70ec3bdf043c6fd1
+      origem: ia
+    descricao_ancoragem:
+      texto: 固定側（スタティック側）・テンション側（可動側）ともに各ボルトハンガー3点。十分な擦れ防止プロテクターが必要。
+      hash_origem: 78a638ce45fbe13e
+      origem: ia
+  8I5EZreTIOhFyd:
+    descricao:
+      texto: 終了点未設置（トップ未完）。
+      hash_origem: 49b346c278e90948
+      origem: ia
+  ALlNMayNg4qW0W:
+    descricao:
+      texto: |-
+        Setor Shana Crazyは、4ºから7ºグレードにかけての短く濃密なルートが揃うエリアです。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: 902f26e39937b3be
+      origem: ia
+  Ap4exzEtVm2GOt:
+    descricao:
+      texto: 「Efeito Colateral」の第1核心と「Só Pra Variar」の第2核心をつなぐライン。
+      hash_origem: 404d1674575cc92a
+      origem: ia
+  CqE03sWWsdDoWr:
+    descricao_acesso:
+      texto: 固定側（スタティック側）：Setor Aeroshaneのトレイル、ルート「Shana Crazy」の上部。テンション側（可動側）：Setor
+        Paulistasへの登り口にある、Terceiro Andarへ向かうトレイル上のケルン（石積み）。
+      hash_origem: cec48d17d8e4ef8c
+      origem: ia
+    descricao_ancoragem:
+      texto: 固定側（スタティック側）・テンション側（可動側）ともに各ボルトハンガー3点。
+      hash_origem: eda16959df41cab6
+      origem: ia
+  GtMLRilXAqTqE4:
+    descricao:
+      texto: 未完成のルート。
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  H2qOuKrpEQlu0A:
+    descricao:
+      texto: 未完成のルート。
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  HeP33UtMx9NyRt:
+    descricao:
+      texto: 「Só Pra Variar」の第1核心と「Efeito Colateral」の第2核心をつなぐライン。
+      hash_origem: be813ac368a635f6
+      origem: ia
+  ObPNZKFJ6b8VT1:
+    descricao:
+      texto: |-
+        2017年のブラジル政局に着想を得たルート名と、複数のプロジェクトを擁するエリアです。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: af7598e4345fd841
+      origem: ia
+  QHLMUlvIn5LlWi:
+    descricao:
+      texto: 「Cura Trimura」の第1核心と「Grande Hotel」の核心をつなぐライン。
+      hash_origem: fadf59f1a2aa254a
+      origem: ia
+  QIcKYtvvcXMGdq:
+    descricao_acesso:
+      texto: 固定側（スタティック側）：Gargantaの入口を抜け、Setor Ensolaradoの手前からアンカーへ向かってスクランブリングで登る。テンション側（可動側）：Terceiro
+        Andarでルート「Efeito Colateral」の取り付きに着いたら、アンカー方向へ大きく左へ進む。
+      hash_origem: 916ebb061fabf1b4
+      origem: ia
+    descricao_ancoragem:
+      texto: 固定側（スタティック側）：ボルトハンガー4点。テンション側（可動側）：ボルトハンガー3点。
+      hash_origem: 181a96fb9991dc01
+      origem: ia
+  RDvWM1pC3cmOAz:
+    descricao:
+      texto: |-
+        Setor Udãoには5ºから7ºグレードのルートがあり、特に6º supのルートが充実しています。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: 077129cd01d3e760
+      origem: ia
+  SIe8qMFw1Y46zG:
+    descricao:
+      texto: |-
+        短くテクニカルなルートが揃うエリアで、6º・7ºグレードのルートを探しているクライマーに最適です。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: 530d09597d8d3ee3
+      origem: ia
+  UClQOb9FcAtOCz:
+    descricao:
+      texto: 「Egocentrismo」の第1核心と「Universo Paralelo」の第2核心をつなぐライン。
+      hash_origem: a8efcb2117c3e3c9
+      origem: ia
+  Urc67LvE0zKUUa:
+    descricao_acesso:
+      texto: 固定側（スタティック側）：Setor Gargantaのルート「Mulheres ao Poder」を登り、トップアウト後に右へトラバースする。テンション側（可動側）：Terceiro
+        Andarを通過し、ルート「Mulheres ao Poder」の終了点と同じ高さになるまでさらに登る。
+      hash_origem: e8d52e9c92b70208
+      origem: ia
+    descricao_ancoragem:
+      texto: 固定側（スタティック側）：ボルトハンガー3点。テンション側（可動側）：間隔の離れたボルトハンガー4点。擦れ防止プロテクターを多めに持参すること。
+      hash_origem: 04d80bc988db5acd
+      origem: ia
+  WxfcNaYUIJNFIi:
+    descricao:
+      texto: 未完成のルート。
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  XtSJq3QnulIdf9:
+    descricao:
+      texto: |-
+        Setor Mezaninoは、易しいルート（5ºグレード）から10ºグレードを超える超高難度ラインまでバランスよく揃う優れたエリアです。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: cdf28078ba00a6c4
+      origem: ia
+  Ygo9aN5g9LtcLo:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Bocaina Park - Araxá, MG
+
+        ![表紙](imagens/capa_p0.webp)
+
+        ## 全220ルート トポ
+      hash_origem: 129f128c3fac0455
+      origem: ia
+    resumo:
+      texto: |-
+        Araxá（MG）に位置するBocaina Parkは、この地域を代表するスポーツクライミングの主要岩場の一つです。
+        本トポには公園内の全220本のルートを収録しており、4ºから10ºグレードまで多彩なエリアに分布しています。
+      hash_origem: 0906cfdaa7b4024b
+      origem: ia
+  bIzbj97ftcBIWw:
+    descricao:
+      texto: |-
+        Setor Terceiro Andarは高難度ルートで知られるエリアで、プロジェクトや確立された9ºグレードのルートが揃っています。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: 56c388945929c7d7
+      origem: ia
+  d8zcCmQlPLAq2d:
+    descricao:
+      texto: 終了点未設置（トップ未完）。
+      hash_origem: 49b346c278e90948
+      origem: ia
+  dwuQyJozrODbgq:
+    descricao:
+      texto: |-
+        Setor Bem-vindoは公園内で最も伝統あるエリアの一つで、5ºから8aまでのルートが揃い、「Sainhaca」や「Excalibur」（45m）といった公園屈指のロングルートも擁しています。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: a4e67a45797312a5
+      origem: ia
+  e77vd27xDy4gET:
+    descricao:
+      texto: 「Sabotagem」の第1核心と「Universo Paralelo」の第2核心をつなぐライン。
+      hash_origem: d39747bf4fb721e5
+      origem: ia
+  hPdohjQToeibRU:
+    descricao:
+      texto: 「Universo Paralelo」の第1核心と「Sabotagem」の第2核心をつなぐライン。
+      hash_origem: b7603d029dacd028
+      origem: ia
+  lqRtz0vbIZQGsV:
+    descricao:
+      texto: |-
+        Setor Paulistasには多種多様なテクニカルルートが揃っており、なかでも「Cortina de Fumaça」（9c）が注目を集めています。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: c8950bfd5b5be59b
+      origem: ia
+  q0gv91KFyAc9AX:
+    descricao:
+      texto: |-
+        Setor Tetosはルーフやオーバーハングが多く、フィジカルで挑戦的なルートで知られています。5ºから10aグレードまでの多彩なルートに加え、将来性のあるプロジェクトも複数あります。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: 713e03e6595d9558
+      origem: ia
+  sKwnDft8hBVYxs:
+    descricao:
+      texto: |-
+        登りやすい5ºグレードのルートから、最大7ºグレードのテクニカルな課題まで揃うエリアです。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: 907e2e2fcc86a486
+      origem: ia
+  uiwowojbrlzAlz:
+    descricao:
+      texto: |-
+        Setor Segundo Andarにはポップカルチャーに着想を得たルート名が並ぶフィジカルなルートが多く、グレードは6ºから9ºに及びます。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: 51140a40712487bb
+      origem: ia
+  vcNPgYS6LWY92G:
+    descricao:
+      texto: |-
+        Setor TsunamiはBocaina Parkでも最大級のエリアの一つで、10ºグレードに達するスケールが大きく挑戦的なルートが揃っています。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: e4a1f3df8a875473
+      origem: ia
+  x8blgb1mpYRvI2:
+    descricao:
+      texto: 終了点未設置（トップ未完）。
+      hash_origem: 49b346c278e90948
+      origem: ia
+  yct6sz1JSOdJNh:
+    descricao:
+      texto: |-
+        Setor EnsolaradoはBocaina Parkの初期エリアの一つで、5ºから9bまで幅広いグレードのルートが揃っています。
+
+        > [!TIP]
+        > 自分のゴミや現地で見つけたゴミは必ず街まで持ち帰ってください。トレイルやルートの取り付き付近で用を足さないでください。新ルートを開拓する際は必ず管理事務所へ連絡してください。**ルートの取り付きでは必ずヘルメットを着用してください。**
+      hash_origem: ddba9dc8c1a071b3
+      origem: ia
+  yk6GBOSHZFSWiD:
+    descricao:
+      texto: 終了点未設置（トップ未完）。
+      hash_origem: 49b346c278e90948
+      origem: ia
+  z5LNYx5jCRLmMC:
+    descricao_acesso:
+      texto: テンション側（可動側）：Setor dos Paulistas、ルート「Decadentes」のケルン（石積み）の背後。固定側（スタティック側）：Setor
+        Mezaninoのルート「Puberdade」の終了点上部。
+      hash_origem: 7144ba31831c06ab
+      origem: ia
+    descricao_ancoragem:
+      texto: 固定側（スタティック側）：クライミングルート終了点でのバックアップ付きボルトハンガー2点。テンション側（可動側）：間隔の離れたボルトハンガー3点。長めのアンカー用ロープと十分な擦れ防止プロテクターが必要。
+      hash_origem: 52cad9c3dd3807b7
+      origem: ia

@@ -4868,6 +4868,15 @@ precomputados:
   total_escaladas: 44
   total_setores: 4
   total_esportivas: 36
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/mapas_gerais_p0.webp
   checksum_sha256: ccfccce8595ca9b12616502a4d2ed721463d08f2448bdcd4c2d2785dd301a445
@@ -4883,6 +4892,22 @@ arquivos_externos:
   checksum_sha256: 5645c4d90ba14445907172296c0222d0f73e2cb917ac5fda89e84552ffb83ebe
 - caminho: imagens/setor_tchau_querida_p0.webp
   checksum_sha256: 1d38e55236e681b23e438e548a4d2b70fa0c4d6a265a33c9c7fc0acbfb8cbe94
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: 2b06c00335152dfe3b6ce63585f6912fa7e6110b2e845f646cc8cca42b811b59
+- caminho: traducoes/de.binarypb
+  checksum_sha256: 62c7900f3975a9690a50f4a5a73af95113ba506890d7ed7b56b33df72909209f
+- caminho: traducoes/en.binarypb
+  checksum_sha256: 057d2d9d32ece18ad61ff15d5820ee6edb4641ea0b1be9883f6a675f4052be80
+- caminho: traducoes/es.binarypb
+  checksum_sha256: a1075e51e751cd5f8dad2a928a810660cd8fa9f12dd0401cef01345f15a025c1
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: 337d9f52768a56f1bd09df111fafdd96c7b3182610034a24c4ff4073b51e55f3
+- caminho: traducoes/it.binarypb
+  checksum_sha256: 409bdf4ec757ecacae4d5de3bd0445c1d6fcb5b01bdbb94405a058748ff4168d
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: 751e3e732c7f25ee63a9306953b08bb0f3035defda725963a0215ba8553f73ae
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: 3d9003514b17bf86adbf92216dfbaede4a96e01e4401d9633d8f3855eebdf808
 picos:
 - nome: Parque Natural Municipal das Andorinhas
   cidade: Ouro Preto
@@ -6149,6 +6174,15 @@ picos:
     total_escaladas: 44
     total_setores: 4
     total_esportivas: 36
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -203703540

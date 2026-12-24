@@ -1,0 +1,127 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  5ce5v8OCqIbJFo:
+    conteudo:
+      texto: |-
+        Die beste Zeit zum Klettern in Capelinha ist vormittags, wenn alle Routen im Schatten liegen.
+        Am Nachmittag bekommen die oberen Routen Sonne ab und die unteren ein wenig (man kann aber weiterhin klettern).
+
+        Bei leichtem Regen lässt es sich problemlos klettern; nass wird der Fels erst bei starkem Regen.
+        Nach Regenfällen trocknen die Routen zudem sehr schnell wieder ab.
+      hash_origem: b1025f8a5e513500
+      origem: ia
+    titulo:
+      texto: Nützliche Informationen
+      hash_origem: 947c4ab6234e11b6
+      origem: ia
+  8iXm4ulWkfmMAq:
+    descricao:
+      texto: "### WICHTIG \n#### Sicherheit: Helm tragen!!!\n\n- Am besten mit bereits
+        eingehängter zweiter Sicherung losklettern.\n- Am Felsblock am Einstieg der
+        Route befindet sich ein Sicherungspunkt (Standplatz) für den Sicherer."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  B6jTijHVv9N5CR:
+    descricao:
+      texto: Mit Start von oben auf der kleinen Mauer wird die Route mit 8a bewertet
+      hash_origem: 9ae9fbf5dd622485
+      origem: ia
+  CIgnz3LJQNYA5u:
+    conteudo:
+      texto: '[Standort auf Google Maps](https://www.google.com/maps/place/22%C2%B013''43.3%22S+42%C2%B025''26.0%22W/@-22.228703,-42.423876,807m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-22.228703!4d-42.423876!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDkyMC4wIKXMDSoASAFQAw%3D%3D)'
+      hash_origem: f8bb17adb9576e8b
+      origem: ia
+    titulo:
+      texto: Anfahrt
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  GRVzMUDrcZ39wf:
+    descricao:
+      texto: Ab dem Umlenker von Excomungado den Sicherungen nach links folgen.
+      hash_origem: 85cae5c035d3c77f
+      origem: ia
+  KI4NlW8NWOaIIW:
+    descricao:
+      texto: '![Gesamtansicht Capelinha](imagens/visao_geral.webp)'
+      hash_origem: 16e4d108f0d87e3a
+      origem: ia
+  ORxLpEqaVr3jtN:
+    descricao:
+      texto: "### WICHTIG \n#### Sicherheit: Helm tragen!!!\n\n- Am besten mit bereits
+        eingehängter zweiter Sicherung losklettern.\n- Am Felsblock am Einstieg der
+        Route befindet sich ein Sicherungspunkt (Standplatz) für den Sicherer."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  VJpkI8Di29N8aZ:
+    paginas.comunidade.conteudo:
+      texto: '[Instagram @friburgo_climb](https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt)'
+      hash_origem: 29dec4e6714f58a8
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        - Im oberen Bereich des Sektors sind beim Einrichten der Routen mehrere Griffe ausgebrochen, und bei noch ungenutzten Griffen besteht weiterhin Ausbruchgefahr. Daher empfehlen wir dem Sicherer dringend, einen Helm zu tragen.
+
+        - Haltet beim Parken die Straße möglichst frei, da Lkw aus dem Steinbruch dort entlangfahren.
+
+        - Bei Schlamm empfehlen wir, falls ihr kein Allradfahrzeug (4x4) habt, noch vor der Abfahrt zum Sektor auf einer großen Felsplatte zu parken, da die Steigung bei Nässe sehr rutschig wird.
+
+        - Die Anwohner vor Ort sind gegenüber Kletterern sehr aufgeschlossen – begegnet ihnen freundlich und respektvoll.
+
+        - Der Einstieg zum Zustiegspfad liegt an einem Drahtgatter: Kriecht unter dem Tor hindurch und folgt dem Pfad rechts entlang des Zauns.
+      hash_origem: 20e41e7bd119c803
+      origem: ia
+    resumo:
+      texto: Sektor Capelinha zwischen den Gemeinden Nova Friburgo und Bom Jardim
+        /RJ
+      hash_origem: 8b483103311f77d2
+      origem: ia
+  cHn90YpbxXqQRF:
+    descricao:
+      texto: "### WICHTIG \n#### Sicherheit: Helm tragen!!!\n\nVorgeschlagener Grad
+        ab der zweiten Sicherung."
+      hash_origem: 4fb1c169d0223124
+      origem: ia
+  hEAxAy5uZ9BnoK:
+    descricao:
+      texto: Ab der vorletzten Sicherung von Água Benta nach links aussteigen.
+      hash_origem: 86251601869bff6b
+      origem: ia
+  hLsVIdZKQ9VeUJ:
+    descricao:
+      texto: Ab dem Umlenker von Excomungado den Sicherungen nach rechts folgen.
+      hash_origem: 5b0de0f21e195e4d
+      origem: ia
+  nhC5JJljtzD0LB:
+    descricao:
+      texto: "### WICHTIG \n#### Sicherheit: Helm tragen!!!\n\n- Am besten mit bereits
+        eingehängter zweiter Sicherung losklettern.\n- Am Felsblock am Einstieg der
+        Route befindet sich ein Sicherungspunkt (Standplatz) für den Sicherer."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  oCb4YRbaxpPB21:
+    nome:
+      texto: Hauptparkplatz
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  q4zNem7eJit9hr:
+    conteudo:
+      texto: |-
+        ![Luftaufnahme](imagens/foto_drone.webp)
+
+        Inmitten eines Steinbruchgebiets blieb dieser Sektor unversehrt, da hier früher Messen abgehalten wurden. Noch heute sind Überreste wie Fenster, niedrige Mauern und ein Altar zu sehen...
+        Der Sektor liegt zwischen den Städten Nova Friburgo und Bom Jardim und ist von beiden Orten aus zugänglich.
+      hash_origem: 6836deaef00414b4
+      origem: ia
+    titulo:
+      texto: Über das Gebiet
+      hash_origem: 61113423d8826255
+      origem: ia
+  wodKaOmLPIbirQ:
+    descricao:
+      texto: "### WICHTIG \n#### Sicherheit: Helm tragen!!!\n\n- Am besten mit bereits
+        eingehängter zweiter Sicherung losklettern.\n- Am Felsblock am Einstieg der
+        Route befindet sich ein Sicherungspunkt (Standplatz) für den Sicherer."
+      hash_origem: 8603b97c9c0585d3
+      origem: ia

@@ -1,0 +1,458 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  1dhPraNFUq8viA:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 6x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: 9c2e800da130089c
+      origem: ia
+  3YtzNWTuqBidGi:
+    paginas.comunidade.conteudo:
+      texto: "# Références\n\nFEMEMG. Guia de elaboração de croquis - Federação de
+        Montanhismo e Escalada do Estado de Minas Gerais (FEMEMG). – 1. ed. – Nova
+        Lima, MG : Ed. dos Autores, 2022.\n\nPETER, Denis Renner. Design da Informação
+        centrado no usuário: uma proposta de representação das variáveis informacionais
+        nos croquis e na catalogação de vias de escalada tradicional. 2019. Dissertação
+        (Mestrado em Design) - Universidade Federal de Pernambuco, Recife, 2019.\n\nTAYLOR,
+        J. (2006). Mapping adventure: a historical geography of Yosemite Valley climbing
+        landscapes. Journal of Historical Geography, 32(1), 190–219. doi:10.1016/j.jhg.2004.09.002\n\nCODEMGE.
+        Teaser de Ativos Imobiliários - Terrenos. 2021. http://www.codemge.com.br/wp-content/uploads/2021/11/teaser-ativos-imobiliarios-terrenos-v4.pdf.
+        Consulté le 17/04/2024.\n\n---\n\nTopo d'escalade - Morro do Carrapato  \nProduction
+        Rota Pedestre  \nRubens Weil  \n1re édition - 2024"
+      hash_origem: 783b252b90b8f7e6
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Topo d'escalade MORRO DO CARRAPATO
+
+        Santa Luzia, Minas Gerais, Brésil
+
+        BETA - V1.0
+
+        ![Couverture](imagens/capa_p0.webp)
+      hash_origem: e3d169e0eddd6f3e
+      origem: ia
+  5VVIT3Mm8ARBeK:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  6w8zkp69MctGlM:
+    descricao:
+      texto: |-
+        | N° | Nom de la voie | P1 |
+        |---|---|---|
+        | 4 | Coronavaco | IIIsup/IV (1+2) |
+        | 5 | Exclusão social | V (3+2) |
+        | 6 | Expunick | Vsup (5+2) |
+        | 7 | Y de Covide | VIsup (5+2) |
+        | 8 | Vitiligovide | VIIb (5+2) |
+        | 9 | Fayserchover | VIIIb (6+2) |
+        | 10 | Covid com C maiúsculo | VIIIc (6+2) |
+        | 11 | Omicon Ônibus | VIIc (7+2) |
+        | 12 | Omicon Ôndas | VIIIa (6+2) |
+        | 13 | Aracnocovide | VIIc (6+2) |
+      hash_origem: 49ba4c21fce3670f
+      origem: ia
+  7IJ57Hzf0hDyWZ:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  8wHmWAFw0v3Dc7:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 40 m
+        - 6x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: 33e4d25fe85eff28
+      origem: ia
+  907rN8s2gDHlN6:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 20 m
+        - 1x dégaine courte
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Cette voie peut être combinée avec Astracênica, avec des dégaines sur l'arête du rocher.
+      hash_origem: f9f66a114ee5275c
+      origem: ia
+  91AMT03TYHK0Y9:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  AtuWGN7mpbOfye:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Pour installer une moulinette, utilisez le relais de droite afin d'éviter l'arête.
+      hash_origem: 7daf16dcd6e771bb
+      origem: ia
+  B7FzJ1PHuMEy4S:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  E7OPzgL63pG512:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  F2CxOUwmyooHLV:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  GUb1n2EBklftzl:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 40 m
+        - 6x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: 33e4d25fe85eff28
+      origem: ia
+  GtpoqLoMt4oDFF:
+    descricao:
+      texto: |-
+        | N° | Nom de la voie | P1 |
+        |---|---|---|
+        | 14 | Cepadedos | VIIb (4+2) |
+        | 15 | Cepalangos | VIIa (5+2) |
+        | 16 | Cepacol | VIIb (4+2) |
+        | 17 | Deltazin | VIIb (4+2) |
+        | 18 | Ignorância do Deltacron | VIIb (4+2) |
+        | 19 | Covidenhoca | VIIa (4+2) |
+        | 20 | B1B2 | VIIc (4+2) |
+        | 21 | Oxforte | VIIIa (5+2) |
+        | 22 | Arco do delta | VIIa (5+2) |
+        | 23 | Sequela virótica | VIIIb (4+2) |
+        | 24 | Carga viral | VIIb (4+2) |
+        | 25 | Sou T.I. | VIIIc (5+2) |
+        | 26 | Antígeno | VIIIa (4+2) |
+        | - | Marreta imune | VIIb (5+2) |
+        | - | Encosto gripal | VIIb (5+2) |
+        | - | Virose operária | VIIIc (5+2) |
+        | - | Covidinho | VIIb (4+2) |
+        | - | Covide hepática | VIIa (7+2) |
+      hash_origem: f611651318d94abb
+      origem: ia
+  HLfsMtPSZOeInR:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  KPp695ud4QtKZc:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  MdfhNHH4iLVhUA:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Relais non visible depuis le sol.
+      hash_origem: 858254805aac436d
+      origem: ia
+  MmKZYOJSYCjO7g:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 60 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Équipée d'un relais simple. Nous recommandons donc d'utiliser le relais situé à droite, celui d'Astracênica.
+      hash_origem: 7881ebd07400784b
+      origem: ia
+  MnILT3c0qTgDqb:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 20 m
+        - 3x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: 89995546f9b4dd82
+      origem: ia
+  PlVKHlZbgKz0mt:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 60 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: 4924500c520a6c9c
+      origem: ia
+  RZ0TO1rrIaNvey:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Relais non visible depuis le sol.
+      hash_origem: 858254805aac436d
+      origem: ia
+  Uh5mq46IClk0f3:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  VpZOS8iIsleXDY:
+    conteudo:
+      texto: |-
+        # Note de l'éditeur
+
+        C'est au cours d'une discussion sans prétention avec Fábio Rocha lors de la soirée sociale du Centro Excursionista Mineiro - CEM, début 2024, qu'est apparu le nom « Morro do Carrapato ». Soudain s'est présentée l'occasion d'avoir du rocher près de chez moi, à Santa Luzia. Il y était allé il y a très longtemps et ne savait plus dans quel état se trouvait le site. En rentrant à la maison, j'ai consulté Google Earth, ce qui m'a rappelé l'existence d'une piste de VTT dans le secteur : le XCO Frimisa.
+
+        Les choses sont alors devenues plus simples. J'ai contacté un ami du vélo, Fredinho, qui m'a donné le contact d'un ami susceptible d'en savoir plus sur les rochers du coin, Alessandro. Dès notre premier échange, il m'a envoyé la liste des voies dont il disposait et m'a mis des étoiles dans les yeux avec des 7b, 7c et ainsi de suite (non pas que je grimpe dans ces cotations, mais j'ai tout de suite pensé que cela donnerait de belles images).
+
+        Il restait à aller explorer le site sur place. Un jour de grand soleil, j'ai pris le vélo, j'ai monté l'Estrada das Maravilhas et je suis descendu par le sentier du XCO. Tout au bout, j'ai trouvé le secteur Pedreira. Pour diverses raisons j'ai dû faire demi-tour ce jour-là, et les autres secteurs ont été explorés plus tard lors d'une visite à pied. Sur chaque mètre de rocher du secteur Covide se trouve une voie ouverte. Fantastique ! Une véritable école avec tous les niveaux ! Un nettoyage était encore nécessaire ; il a été mené via une fiche d'activité ouverte au CEM avec l'aide précieuse de Fábio, Thays et Allysson, à qui je dois beaucoup pour avoir embarqué dans cette aventure. Merci !
+
+        L'escalade au Morro do Carrapato était relancée, avec encore beaucoup de travail devant nous, y compris ce topo.
+
+        **Rubens Weil**
+
+        Instagram : [@morrodocarrapato](https://www.instagram.com/morrodocarrapato)
+
+        ## Organisation
+
+        ![Rota Pedestre](imagens/introducao_p0_i3.webp)
+
+        ![Conto - collectif de photographie documentaire](imagens/introducao_p0_i1.webp)
+
+        ## Soutien
+
+        ![Centro Excursionista Mineiro - CEM](imagens/introducao_p0_i0.webp)
+
+        Centro Excursionista Mineiro - CEM (montagne responsable)
+
+        ## Remerciements
+
+        - Fábio Rocha
+        - Fred Salles
+        - Alessandro Babado
+        - Thays Costa
+        - Allysson Gudu
+        - Márcio Macena
+        - Igor Baldo
+      hash_origem: d447209ea49a59e1
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  XZKdVJITkU9hgS:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Relais non visible depuis le sol.
+      hash_origem: 858254805aac436d
+      origem: ia
+  Z0u8jcOi23Rnn7:
+    nome:
+      texto: Parking principal
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  b7rAolDIaWVZkg:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Relais non visible depuis le sol.
+      hash_origem: 8de962e02b54d70b
+      origem: ia
+  di95uVia0Iwhqh:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  exaLkZFUN0Lsd8:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  fZhZb8aXNKf6C0:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 40 m
+        - 7x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Relais non visible depuis le sol.
+      hash_origem: 5ff1ba058b36404b
+      origem: ia
+  hNPRfDitG1UTj0:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  iGjIBfmFpnnHTA:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 40 m
+        - 6x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Relais non visible depuis le sol.
+      hash_origem: 168c329085c4807f
+      origem: ia
+  jAqGAi58Y0q0gt:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 7x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: 3c8d4dd631352ecc
+      origem: ia
+  jUJEpQg2XFRwjK:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 40 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Rejoint la voie voisine.
+      hash_origem: f41be758c3f6a0e2
+      origem: ia
+  sZ3Bp7wmJUZY1y:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 4x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  urABKQijot49Lk:
+    conteudo:
+      texto: |-
+        # Carte de localisation
+
+        Le Morro do Carrapato est situé à l'ouest du quartier Frimisa, dans la ville de Santa Luzia, MG. Il s'agit d'un terrain actuellement administré par la CODEMGE, d'une superficie de plus de 2 166 200 m² (CODEMGE, 2021, p. 44). Le site abrite également la piste de VTT du XCO Frimisa, des sentiers de randonnée et de trail ainsi qu'une croix religieuse.
+
+        ## Accès
+
+        L'accès se fait au croisement de la rua JX et de la rua LX, dans le quartier Frimisa. Commencez la marche en montant en direction du château d'eau de la COPASA et, une fois en haut, descendez sur la droite. Passez le portail (en veillant à bien le refermer) : vous arriverez au Setor Pedreira. Le sentier vers les autres secteurs part sur la droite de la paroi, avec environ 560 m jusqu'à l'entrée du secteur Micuim et 130 m supplémentaires jusqu'au Setor Covide.
+
+        ### Coordonnées
+
+        - **Parking :** -19.75842, -43.88511 @ 733m
+        - **Setor Pedreira :** -19.75931, -43.88650 @ 770m
+        - **Setor Micuim :** -19.75634, -43.88883 @ 769m
+        - **Setor Covide :** -19.75548, -43.88961 @ 766m
+
+        ![Carte de localisation du Morro do Carrapato](imagens/acesso_p0_i0.webp)
+      hash_origem: f26e00eb2a03c780
+      origem: ia
+    titulo:
+      texto: Accès
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  vaJhlFed8TUyAw:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 30 m
+        - 5x dégaines courtes
+        - 1x relais double équipé
+
+        **Remarques :**
+        - Relais non visible depuis le sol.
+      hash_origem: 858254805aac436d
+      origem: ia
+  zE7myiPldtvlKi:
+    descricao:
+      texto: |-
+        **Matériel :**
+        - 1x Corde 60 m
+        - 6x dégaines courtes
+        - 1x relais double équipé
+      hash_origem: e4dce1765023be70
+      origem: ia

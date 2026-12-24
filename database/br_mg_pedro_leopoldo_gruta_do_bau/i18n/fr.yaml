@@ -1,0 +1,698 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  3mdc3YsshcDi0B:
+    descricao:
+      texto: Moulinette
+      hash_origem: 9620fb2b8484800c
+      origem: ia
+  59G7qohz5syBpT:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  5qPEYTe5ssxc3p:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  5setZWYxH06Jb1:
+    descricao:
+      texto: Départ depuis la vire au-dessus des voies 21 et 22
+      hash_origem: ab7b2c03113205d1
+      origem: ia
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  639b0rBQfkKwNp:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  6LbPkX9724vbfU:
+    conteudo:
+      texto: |-
+        # Accès
+
+        Le Baú est situé dans la commune de Pedro Leopoldo, dans le district de Lagoa de Santo Antônio, à environ 50 km de Belo Horizonte.
+
+        À la sortie de Belo Horizonte en direction de l'aéroport international de Confins (MG-010), prenez l'échangeur vers la ville de Pedro Leopoldo en suivant la MG 424. Après avoir passé Pedro Leopoldo, continuez sur la route en direction de Matozinhos et tournez à droite à l'échangeur du convoyeur de minerai qui traverse la route jusqu'au district de Lagoa de Santo Antônio.
+
+        Poursuivez en direction du district de Fidalgo, passez près d'un étang et rejoignez la Rua Pacífico Rodrigues.
+
+        **Coordonnées géographiques de l'entrée :** -19º33'12.5 -43º59'23.4
+
+        ![Vue de la sortie sur la MG 424](imagens/acesso_p0_i6.webp)
+
+        ![Itinéraire jusqu'à l'entrée du Baú](imagens/acesso_p0_i8.webp)
+
+        ![Vue de l'entrée de la ferme](imagens/acesso_p0_i10.webp)
+      hash_origem: 17449b69c6775ac5
+      origem: ia
+    titulo:
+      texto: Accès
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  6NPcA8rCHzXHEq:
+    descricao:
+      texto: Même relais que la voie 1
+      hash_origem: 00b32df4a66072d7
+      origem: ia
+  7H571BTtdnxILf:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  7MOvMnNTds8jZr:
+    descricao:
+      texto: |-
+        **Accès :** En suivant la piste depuis le parking, c'est le premier secteur situé à l'arrivée au massif.
+
+        **Coordonnées au pied de la voie É Brincadeira :** -19º32.879’ -43º59.337’
+      hash_origem: a2a59254cd92b32a
+      origem: ia
+  7UO6fxo7rh1q7X:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  9F7ec7AskioCH1:
+    descricao:
+      texto: '**Accès :** En suivant la piste depuis le parking, on arrive à la partie
+        inférieure du secteur Entrada. Il suffit de monter sur la droite en longeant
+        la paroi jaune.'
+      hash_origem: 1d6ebc380b450e96
+      origem: ia
+  A49Y42oN81KPs0:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  BWPnk2wxFb4Jvb:
+    descricao:
+      texto: |-
+        **Accès :** En sortant du parking, prenez le sentier qui part à droite. Après environ 10 minutes de marche, vous trouverez la bifurcation donnant accès au secteur.
+
+        **Coordonnées à Onda de Calcário :** -19º32.890 -43º59.578
+      hash_origem: f81eb8a12c8ddb0d
+      origem: ia
+  Bws0Q3Of226lPx:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  CtxqyAwqmrD1a5:
+    descricao:
+      texto: |-
+        **Accès :** En arrivant au massif, au secteur Entrada, prenez le sentier sur la droite en direction des toilettes. Après être passé devant le pied des voies « Retorno de Pitu » et « Mar Revolto », continuez encore quelques mètres et vous arriverez au pied de la voie « Sentinela ».
+
+        **Coordonnées au pied de la voie Sentinela :** -19º32.867’ -43º59.381’
+      hash_origem: e8b3422a68b69522
+      origem: ia
+  D3Z6wAxrs5n9Yo:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  D9BI3sxq0JRMSf:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  DKo4a4Q8Qjbrtk:
+    descricao:
+      texto: |-
+        **Accès :** Après avoir quitté le secteur Sentinela, suivez le sentier en direction d'Onda de Calcário. Au bout de 5 minutes de marche, tournez sur un sentier à gauche en passant près de quelques blocs de rocher. Passez le portail métallique et montez une petite colline. Le secteur se trouvera sur votre gauche.
+
+        **Coordonnées au Vale do Cinema :** -19º32.941’ -43º59.459’
+      hash_origem: 2a43019e7c3a146d
+      origem: ia
+  DVZ0GM3BEwI9eE:
+    conteudo:
+      texto: |-
+        # Règles de visite
+
+        Comme sur tous les sites d'escalade, les principes de moindre impact doivent être respectés et la sécurité relève de la responsabilité unique et exclusive de chacun.
+
+        Le site d'escalade du Baú se trouve sur une propriété privée appartenant à M. José Celso. Afin qu'il reste ouvert à l'escalade, il est essentiel de respecter plusieurs règles de visite :
+
+        - Droit d'entrée : R$ 25,00 (vingt-cinq reais) ;
+        - **Le port du casque est obligatoire et chaque visiteur doit disposer de son propre matériel.**
+        - **Il est obligatoire que chaque pratiquant rejoigne le groupe WhatsApp d'information du Baú, afin de prendre connaissance des règles et consignes de bonne conduite du site ainsi que des avis importants concernant la zone.**
+
+        ![Larissa Correa assurant Bruno Lapertosa dans le secteur Segundo Andar](imagens/regras_visitacao_p0_i6.webp)
+
+        - Horaires d'ouverture : de 08 h 00 à 18 h 00, tous les jours de la semaine pour l'escalade ;
+        - Refermer tout portail, barrière ou clôture ;
+        - Il est interdit de prélever tout élément du site (pierres, plants, fleurs, etc.) ;
+        - Rester systématiquement sur les sentiers balisés ;
+        - Ne réaliser aucune modification ni ouverture de voies sans en informer le groupe de travail responsable du site ;
+
+        ![Marina Rocha - Voie Fusca Azul](imagens/regras_visitacao_p0_i7.webp)
+
+        **REMARQUE :** Le nombre de protections indiqué dans le topo inclut les points de la voie plus le relais équipé d'un ou deux points. Par exemple, s'il est indiqué 6 + 2 dans le champ des protections, cela correspond à 6 plaquettes ou broches + le relais.
+
+        **REMARQUE 2 :** Les voies avec protections traditionnelles ou mixtes sont signalées en rouge dans le topo. Le groupe de travail double progressivement les relais de ces voies et inscrit leurs noms au pied des lignes.
+
+        **REMARQUE 3 :** Certains emplacements disposent de relais bas installés pour les cours d'escalade en moulinette. Ils sont indiqués en jaune sur les topos.
+
+        **Il est formellement interdit d'entrer dans la grotte sans être accompagné d'un guide de la ferme.**
+      hash_origem: f49209536a4afa81
+      origem: ia
+    titulo:
+      texto: Règles de visite
+      hash_origem: e430608abc91b7e1
+      origem: ia
+  DxdUAdAxKVIYjX:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  EwPpN7AmQraGkK:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Fm5IYXxFJZ2avM:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Fya8VhImuKKlNV:
+    descricao:
+      texto: '**Accès :** En suivant le sentier, après l''entrée des secteurs Escola
+        et Geriatria, franchissez le portail métallique et suivez les panneaux en
+        direction du secteur. Environ 15 minutes de marche depuis le secteur Entrada.'
+      hash_origem: 709458b3268611bc
+      origem: ia
+  GAsDv71Fd7lhDX:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  GL3iDltoUymh3B:
+    protecoes_moveis:
+      texto: Mixte (plaquettes + coinceurs)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  IUDx7TtmxLnQ0f:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Ia5LL26e7nQI3C:
+    conteudo:
+      texto: |-
+        # AVERTISSEMENT
+
+        L'escalade est un sport à risque ; les manuels et topos ne remplacent ni l'enseignement ni l'encadrement professionnel. Ce n'est qu'avec un matériel de qualité et une formation adaptée que l'on peut réduire les risques de ce sport.
+
+        Si vous ne savez pas encore grimper, adressez-vous à une école disposant de moniteurs qualifiés. Évitez d'apprendre par essais et erreurs, car les accidents d'escalade sont potentiellement graves : une instruction professionnelle est indispensable pour bien maîtriser les différentes techniques d'assurage et de sécurité.
+
+        Les informations contenues dans ce topo servent uniquement à indiquer les secteurs les plus fréquentés et leurs principales voies d'escalade, sans garantir l'intégrité physique des protections fixes des voies mentionnées. Les auteurs ne sauraient non plus être tenus responsables de l'utilisation ou de la mauvaise interprétation des informations figurant dans ce guide.
+
+        Sachez que certaines données contenues dans ce topo sont subjectives (comme la cotation de difficulté par exemple), et que l'utilisation de ce guide implique que vous avez conscience que la mort ou les accidents graves sont des risques inhérents à l'escalade en falaise, assumant ainsi l'entière responsabilité de vos actes.
+
+        Le port du casque est recommandé pendant toute la durée de votre présence dans les zones d'escalade.
+
+        Ce topo a été réalisé par des grimpeurs sans aucun but lucratif. Comme tout travail, il est perfectible. Toute question, suggestion ou remarque positive est la bienvenue.
+
+        N'oubliez jamais :
+
+        **LA SÉCURITÉ doit toujours être l'aspect le plus important dans toute activité d'escalade**
+
+        **VOUS ÊTES LE PRINCIPAL RESPONSABLE DE VOTRE SÉCURITÉ : RESPECTEZ VOS LIMITES ET SOYEZ PRUDENT.**
+      hash_origem: e1744e3ac1bb6825
+      origem: ia
+    titulo:
+      texto: Avertissement
+      hash_origem: 3e1da47705789333
+      origem: ia
+  Iv9FxJcfyxliP9:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  J56dUyYQb6qcvM:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  JKvFyKMkrPz9UF:
+    descricao:
+      texto: |-
+        **Accès :** En arrivant au massif, au secteur Entrada, suivez le sentier à gauche en longeant le massif et la grotte. La première voie du secteur est la voie « Era de Aquários ». Le sentier continue sur la gauche, à l'extérieur de la grotte.
+
+        **Accès secondaire :** En contournant le massif par la droite depuis le Setor Pasto et en montant en direction de la paroi. Par ce chemin, vous arriverez au pied de la voie « Primeira Batida ».
+
+        Rappelons que l'accès à l'intérieur de la grotte n'est autorisé qu'avec l'accompagnement d'un guide de la ferme.
+      hash_origem: af80f9f20e9d60e7
+      origem: ia
+  JekoL6jTChhEtc:
+    protecoes_moveis:
+      texto: Mixte (plaquettes + coinceurs)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  KlUxAcdYqmELha:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  KvWWXavQtzrA3H:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  L1Gmc09yWTvADR:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  LPLcjyLyZDlyih:
+    descricao:
+      texto: |-
+        **Accès :** En arrivant au massif, au secteur Entrada, prenez le sentier à droite en direction des toilettes. Après être passé par le secteur Sentinela, la première entrée à droite mène au Vale dos Espinhos. Si vous continuez à monter le sentier, vous arriverez à la bifurcation qui conduit au secteur Mr. Bean et à Onda de Calcário.
+
+        Le nom du secteur rend hommage au grimpeur Leandro Ianotta, qui a perdu la vie en pratiquant ce qu'il aimait le plus au Fitz Roy, en Patagonie argentine. Leandro, surnommé Mr. Bean, était passionné par le Baú et ses premiers pas dans sa carrière de grimpeur professionnel se sont faits à la Gruta do Baú.
+
+        **Coordonnées du secteur Mr. Bean :** -20º35.832’ -46º20.498’
+
+        Membres du GT Baú 2020 : Márcio, Wilson, Roberto Lincoln, André « Dedé », Otto et Michele « Joaninha ».
+      hash_origem: 19af57917bd2c45c
+      origem: ia
+  LpS2bs9NXtzlW5:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MToZRcmt4qCows:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MWGEnWkb4GnUIy:
+    conteudo:
+      texto: Le massif du Baú est situé dans la commune de Pedro Leopoldo, MG. C'est
+        l'un des principaux sites d'escalade sur calcaire du Minas Gerais, avec des
+        centaines de voies de tous niveaux.
+      hash_origem: 78a1a02404413066
+      origem: ia
+    titulo:
+      texto: À propos du site
+      hash_origem: 61113423d8826255
+      origem: ia
+  NpBlLODB7riPMn:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  OXoKlaWUGNhx9J:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Obb4Old3q9uFNe:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  P7nxzdXyMDBoEq:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  PtlE2kPUwqwJts:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Q4rWntFqeCdvzz:
+    descricao:
+      texto: Voie FERMÉE en raison de la présence d'ABEILLES.
+      hash_origem: ff54837aec261eea
+      origem: ia
+  RF3oOFD4ZS5KTD:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  RNRYM9CoGH8j3v:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  TEug3q4ooF0THG:
+    descricao:
+      texto: Équipée (plaquettes/broches)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  TJXqMn0xFCddXJ:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  TpNzLRDZ0jedzu:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Mixte (plaquettes + coinceurs)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  USClmdmv9gFefa:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  UxICLHlRIlaDJt:
+    descricao:
+      texto: Inachevée
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  Wk76BKCNh2qEbR:
+    conteudo:
+      texto: |-
+        # Autres attractions et services de la Gruta do Baú
+
+        Le site d'escalade de la Gruta do Baú se trouve au sein de la Fazenda Gruta do Baú, qui constitue déjà une attraction à part entière. La ferme propose de nombreuses autres activités et commodités, offrant une sortie idéale pour toute la famille. On peut notamment citer :
+
+        ![Restaurant avec petit-déjeuner, déjeuner et en-cas](imagens/outras_atracoes_p0_i10.webp)
+
+        ![Bike Park avec 18 km de pistes](imagens/outras_atracoes_p0_i7.webp)
+
+        ![Nourrissage des animaux](imagens/outras_atracoes_p0_i6.webp)
+
+        ![Animations pour les enfants](imagens/outras_atracoes_p0_i9.webp)
+
+        ![Aire de jeux](imagens/outras_atracoes_p0_i8.webp)
+      hash_origem: f4c6feeaa27c772b
+      origem: ia
+    titulo:
+      texto: Autres attractions
+      hash_origem: a49221a435b220e2
+      origem: ia
+  WkeyEL7rV67XE7:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  WoiL7rWLyDZlvK:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  XrmhtoN5akykMY:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Yp2Lt8QP37BjRv:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Zazz5il9mKvyUZ:
+    paginas.explorar.conteudo:
+      texto: |-
+        # TOPO D'ESCALADE GRUTA DO BAÚ
+
+        **PEDRO LEOPOLDO – MG**
+        **5e Édition - Août/2025**
+
+        **CHRISTIAN COSTA**
+
+        ![Couverture](imagens/capa_p0_i15.webp)
+      hash_origem: fddfa8288c854a9e
+      origem: ia
+    resumo:
+      texto: Site d'escalade calcaire classique de la région, avec des voies sportives
+        et en terrain d'aventure (trad).
+      hash_origem: 34b3af3349352e6b
+      origem: ia
+  ZmyY1PxrpV2zAd:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  aotAbgxMWMiLC4:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ayvGfM7D9EHQTW:
+    conteudo:
+      texto: |-
+        # Histoire
+
+        Le massif du Baú est situé dans la commune de Pedro Leopoldo, à environ 50 km de Belo Horizonte. Le site se trouve dans les limites de l'APA Carste de Lagoa Santa, au sein d'une propriété privée abritant d'innombrables grottes et formations rocheuses. Les spéléologues ont découvert dans ces grottes plusieurs fossiles ainsi que de nombreux spéléothèmes d'une rare beauté.
+
+        ![Massif du Baú](imagens/historia_p0_i6.webp)
+
+        Le nom Gruta do Baú vient de la formation rocheuse présente sur le massif qui ressemble à une serrure de coffre.
+
+        Le Baú a commencé à être fréquenté par les grimpeurs dans les années 1990, lorsque Roberto Lincoln et Rômulo Brandão, tous deux fraîchement diplômés d'un cours d'escalade, ont visité le site, perçu son potentiel et ouvert leurs premières voies, aujourd'hui les classiques « Retorno de Pitú » et « Sentinela ».
+
+        ![Poliana Lisboa – Voie Arcanjo Gabriel](imagens/historia_p0_i7.webp)
+
+        Au début, leurs connaissances en matière d'ouverture et d'équipement étaient modestes, mais ils ont compensé ce manque de savoir-faire et de matériel adapté par une belle dose de créativité, ouvrant ainsi de nombreuses voies.
+
+        Le propriétaire actuel est l'entrepreneur José Celso, un amoureux de la nature et de tout le complexe du Baú, qui attache une grande importance à la bonne entente et fait tout pour que les grimpeurs se sentent chez eux lorsqu'ils visitent sa ferme. Toujours partant pour une bonne discussion, les rencontres avec lui sont invariablement ponctuées de belles histoires et de rires.
+      hash_origem: be0ecb5ca14de29f
+      origem: ia
+    titulo:
+      texto: Histoire
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  c2s9SmdhtOaAST:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ekuW5vJ83PKwzT:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  g8bN0u93NatFr5:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  h6QXGsOVtXQxkL:
+    conteudo:
+      texto: |-
+        # Entretien et ouverture de nouvelles voies
+
+        La grande majorité des voies du massif du Baú datent des années 90, presque toutes ayant dépassé les 20 ans depuis leur ouverture... En raison de l'âge des voies, de nombreuses protections se sont dégradées avec le temps et ne sont plus sûres à utiliser. Afin d'offrir une escalade de qualité et surtout sécurisée, un petit groupe de grimpeurs locaux procède progressivement au remplacement des ancrages et au doublage des relais.
+
+        Un groupe de travail a été créé en 2020 afin de servir d'intermédiaire avec le propriétaire pour l'ouverture de nouvelles voies. L'équipement se fait de manière lente et progressive afin de limiter les impacts sur le site.
+
+        La composition du GT Baú évolue au fil du temps et, en août 2025, il est composé des grimpeurs suivants : André Braga, Christian Costa, Igor Andrade, Iule Ornelas, Marcelo Novais, Márcio Vasconcelos, Roberto Lincoln, Sandro Almeida et Wilson Souza « Professor ».
+
+        ![Rééquipement sur Rayovac](imagens/manutencao_p0_i6.webp)
+
+        ![Mariana Costa aidant à inscrire le nom sur la voie ouverte en son hommage](imagens/manutencao_p0_i12.webp)
+
+        ![Rééquipement sur Sentinela 1](imagens/manutencao_p0_i8.webp)
+      hash_origem: df03ee4b5eb53d51
+      origem: ia
+    titulo:
+      texto: Entretien
+      hash_origem: 4b245401ad1bb59a
+      origem: ia
+  j2fIeXo0RcTvMb:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  jToAJ0o5v1Xgpz:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  kRRbBpiCAiblNC:
+    descricao:
+      texto: |-
+        **Accès :** Après avoir passé le secteur Sentinela, suivez le sentier par une petite montée et prenez la bifurcation à gauche. Évitez de passer par la grotte afin de préserver les spéléothèmes.
+
+        **Coordonnées dans le Vale dos Espinhos près des voies 01 et 02 :** -19º32.872’ -43º59.426’
+      hash_origem: f0b6320f114c765a
+      origem: ia
+  ka606l3W2kLtXZ:
+    descricao:
+      texto: |-
+        **Accès :** En arrivant au massif, au secteur Entrada, montez par le passage rocheux (« trepa pedras ») à droite de la voie Túnel do Tempo. Traversez un tunnel rocheux et poursuivez sur la droite en montant vers le deuxième niveau. L'accès se fait par une passerelle constituée de deux troncs en bois.
+
+        **Coordonnées au pied de la voie Doc Holliday :** -19º32.916’ -43º59.336’
+      hash_origem: fd0ce53e518fefa1
+      origem: ia
+  knpkaASIN2pqer:
+    descricao:
+      texto: Équipée (Inachevée – broches à gauche)
+      hash_origem: 30ab8dfaa4adf9fc
+      origem: ia
+  lFzRcmE84MK8Dh:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  lto10D0pZXNPbw:
+    descricao:
+      texto: Équipée (plaquettes/broches)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  m10lVMFY2N5Apw:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  mPjshOotMbaQC3:
+    conteudo:
+      texto: |-
+        # Options d'hébergement
+
+        ### Maison ou chambres à louer directement à la Gruta do Baú
+
+        ![Maison ou chambres à louer directement à la Gruta do Baú](imagens/opcoes_hospedagem_p0_i6.webp)
+
+        Le domaine de la ferme dispose d'une maison pouvant être louée par un groupe ou simplement en chambres individuelles. Elle se situe juste à côté de l'entrée et comprend également une piscine privée ainsi qu'une terrasse panoramique.
+        **CONTACTS**
+        Instagram : @grutadobau
+        WhatsApp - José Celso : (31) 98771-1655
+
+        ### Rupestre da Lapa
+
+        ![Rupestre da Lapa](imagens/opcoes_hospedagem_p0_i7.webp)
+
+        Gîte d'escalade – Hébergement avec ou sans repas, parking, espace de camping, dortoirs, chambres doubles et suites. Sert petit-déjeuner, déjeuner, goûter et dîner sur réservation.
+        **CONTACTS**
+        Instagram : @hospedagemrupestredalapa
+        WhatsApp - Helon ou Denise : (31) 99807-8392
+
+        ### Escalarte
+
+        ![Escalarte](imagens/opcoes_hospedagem_p0_i8.webp)
+
+        Refuge d'escalade – Hébergement à moins de 1 km de la Gruta da Lapinha et à 13 km de la Gruta do Baú. Propose des dortoirs, chambres doubles et suites.
+
+        ![Hébergement](imagens/opcoes_hospedagem_p0_i9.webp)
+        **CONTACTS**
+        Instagram : @escalar_te
+        WhatsApp – André Braga (Dedé) : (31) 99831-3107
+      hash_origem: ca8f90d01d3e98d5
+      origem: ia
+    titulo:
+      texto: Hébergements
+      hash_origem: 4ad49d7daea9d266
+      origem: ia
+  mPwXvPKX07hSYQ:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  n8R0Lk8CBncleu:
+    protecoes_moveis:
+      texto: Mixte (plaquettes + coinceurs)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  n9yb2WeHFCH8Sf:
+    descricao:
+      texto: Voie longue – Utiliser une corde de 60 m
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  nDsGqyO9ogPRyN:
+    protecoes_moveis:
+      texto: Mixte (plaquettes + coinceurs)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  nFrEeEl1T7GNQo:
+    descricao:
+      texto: Équipée (plaquettes/broches)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  p2ADn8oDDQPexM:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  pN9fjhBMXuRw8U:
+    descricao:
+      texto: |-
+        **Accès :** En suivant la piste depuis le parking, c'est le secteur situé sur la gauche. Juste avant d'arriver au rocher, il suffit d'emprunter le sentier qui descend sur la gauche.
+
+        **Coordonnées au pied de la voie Rolha de Algodão :** -19º32.911’ -43º59.268’
+      hash_origem: 23e617825020c99c
+      origem: ia
+  qeC3s4lzrRjQlQ:
+    descricao:
+      texto: Même relais que la voie 16
+      hash_origem: 2e0a4fce14fd7748
+      origem: ia
+  qgfeTK1bkMbNme:
+    descricao:
+      texto: Inachevée
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  rOeXLFY663S0bd:
+    descricao:
+      texto: |-
+        **Accès :** Après l'entrée du Setor Mr Bean, suivez le sentier en direction du Vale da Onça. Après 1 minute de marche, engagez-vous sur le sentier à droite avant le portail métallique.
+
+        **Accès secondaire :** par le sentier du Setor Onda de Calcário.
+      hash_origem: 9f098bdd9d977d49
+      origem: ia
+  s65a7RceWE8Ysa:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5rs55zh0DT3qF:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5vhbyeUkmcb15:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  uSFxebYMAaDuwb:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  vkF6qC9DQ3L7CY:
+    descricao:
+      texto: |-
+        **Accès :** Après l'entrée du Setor Mr Bean, suivez le sentier en direction du Vale do Cinema. Après 1 minute de marche, engagez-vous sur le sentier à gauche avant le portail métallique et montez un petit talus.
+
+        Ce secteur est destiné aux cours d'escalade et aux visiteurs effectuant une première découverte. Voies extrêmement faciles avec un équipement rapproché pour faciliter l'apprentissage.
+      hash_origem: bfc330e42fc327ef
+      origem: ia
+  vqwH9GQTC3TtN1:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  w9m4SBfmTV8cqK:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  yIdIJRHy1nNdYX:
+    descricao:
+      texto: Pas dur uniquement au départ. Ensuite, ça devient facile.
+      hash_origem: 558c358d72a12a0e
+      origem: ia
+  zaCbZfICN0J66w:
+    protecoes_moveis:
+      texto: Protection traditionnelle (coinceurs/friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia

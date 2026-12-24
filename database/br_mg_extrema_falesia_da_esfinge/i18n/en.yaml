@@ -1,0 +1,303 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  21YeMbIIt1XnWb:
+    descricao:
+      texto: 'Note: Use a 70m rope and a few long draws.'
+      hash_origem: 9cd5c3708394c8b6
+      origem: ia
+  7sg6VmcZlfidqx:
+    descricao:
+      texto: 'Note: Watch out at the crux (move near the bolt).'
+      hash_origem: 6f5bd2544ea74e2e
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1–6) or equivalents
+      hash_origem: f79d0ffa010df210
+      origem: ia
+  H6hj2WwUzyHjpN:
+    conteudo:
+      texto: |-
+        # LOCATION
+
+        ![View of the Crag](imagens/localizacao_p0_i0.webp)
+
+        **Property Name:** Sítio Boa Esperança
+        **Address:** Bairro Vargem (Fazenda Matão Pedra do índio) Extrema/MG
+
+        The crag is located in Extrema/MG, right on the border with the state of São Paulo. Coming from São Paulo, part of the drive follows the Presidente Dutra Highway (BR-116) and part follows the Fernão Dias Highway (BR-381), passing through Atibaia (SP) with at least two toll booths, in Mairiporã (SP) and Vargem (SP).
+
+        From Belo Horizonte (MG), take the BR-381 for just over 450 km and six toll booths. Coming from the Campinas (SP) area, the drive is nearly 105 km with 3 toll booths, heading to Atibaia (SP) to merge onto the Fernão Dias Highway northbound toward Belo Horizonte (BH).
+
+        # GPS LINKS
+
+        ![Location Map](imagens/localizacao_p0_i1.webp)
+
+        [Waze](https://waze.com/ul/h6gzn0gr6k) | [Google Maps](https://goo.gl/maps/rGeBpLYkDVM2)
+      hash_origem: e9d1d0e3df435d87
+      origem: ia
+    titulo:
+      texto: Location
+      hash_origem: 4da4d95e72151e0f
+      origem: ia
+  Jdz9SJrdlOBYw5:
+    descricao:
+      texto: |-
+        ![Dízimo](imagens/setor_ecumenico_p1_i0.webp)
+
+        ![Cura G](imagens/setor_ecumenico_p2_i0.webp)
+
+        ![Show da Fé](imagens/setor_ecumenico_p3_i0.webp)
+
+        ![Ministério do Climb](imagens/setor_ecumenico_p4_i0.webp)
+
+        ![Pequenas Igrejas Grandes Negócios](imagens/setor_ecumenico_p5_i0.webp)
+
+        ![Meninos de Gesso](imagens/setor_ecumenico_p6_i0.webp)
+
+        ## Projects
+        - El Ninõ (project)
+        - Univervia (project)
+      hash_origem: 15a5dfc0625d08da
+      origem: ia
+  L83Is8KDIZonCm:
+    descricao:
+      texto: 'Note: Important to use a few long draws.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+  O9VEKasSWFvhyx:
+    descricao:
+      texto: 'Note: Bees near the route; use long draws.'
+      hash_origem: 858a4e8c56b7bfb9
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2) or equivalents
+      hash_origem: 81ac169518c7c8b7
+      origem: ia
+  TewDHbelMGIAZf:
+    conteudo:
+      texto: |-
+        # INTRODUCTION
+
+        It is with great enthusiasm that we present the first edition of the Falésia da Esfinge climbing topo, a partnership with the owners of Sítio Boa Esperança and the mountaineers and climbers from Extrema, São Bernardo do Campo, Atibaia, Piracaia, Itatiba, and Bragança Paulista.
+
+        With easy access, Falésia da Esfinge is part of a granitoid rock complex known as Rota das Pedras, a stunning valley located approximately 5 km from the Fernão Dias Highway, in the municipality of Extrema, Minas Gerais. Situated on private property, Falésia da Esfinge lies near Pedra do Índio, a well-known site open only for visiting its remarkable boulders and rock art, where climbing is prohibited.
+
+        With over 20 routes and several projects yet to be completed, the crag features 4 sectors offering diverse climbing styles and a wide range of grades.
+
+        The topo provides route details including suggested grades, gear required for ascent, route names, and first ascentionists. It also features color-coded route lines to make identification on the rock face easier.
+
+        To ensure minimal environmental impact, access to the sectors is restricted to a single approach trail, as described in this topo and shown on the signage posted at the property's parking area.
+
+        We hope everyone enjoys and helps preserve yet another incredible climbing area in Brazil by always following safety guidelines, environmental conservation practices, climbing ethics, and mutual respect among all visitors.
+
+        # CONTRIBUTORS
+
+        Aline Tavares, André Morales, Anthony Hirata, Bruno Tebet, Diogo Baker, Diogo Souza, Eduarda Lima, Eduardo Bettin, Felipe Pimenta, Francisco Ferreira, Fernando Lenzini, Fidelis Lenzini, Jefte Medeiros, José Ricardo, João Carlos (Biskui), Jorge Lima, Juvenil Lino, Kaio Lupone, Henrique Cintra, Leandro Schincariol, Leo Cassiano, Lorena Sério, Marcelo Sanches, Nelson de Santis, Orlando Ferreira (Tico), Tácio Philip, Thomaz Liza.
+
+        **TOPO**
+        Version 1.0
+
+        **LAYOUT**
+        André Morales
+        Diogo Baker
+
+        **VECTORS**
+        Diogo Souza
+        Jorge Lima
+
+        **IMAGES**
+        André Morales
+        Marcelo Sanches
+
+        **PROOFREADING**
+        Jorge Lima
+
+        **CONTACT**
+        falesiadaesfinge@gmail.com
+      hash_origem: 1040ecfe1a9e04b0
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  VcBkHwUDsNoBOy:
+    descricao:
+      texto: 'Note: Use a stick clip or rivet at the start of the route. Important:
+        Use a few long draws.'
+      hash_origem: ac865c2aed58db1f
+      origem: ia
+  XvrC2nA83J5iAU:
+    descricao:
+      texto: |-
+        ![Cão Castrado](imagens/setor_roca_master_p1_i0.webp)
+
+        ![The Nois](imagens/setor_roca_master_p2_i0.webp)
+
+        ![Alicate](imagens/setor_roca_master_p3_i0.webp)
+
+        ![Bebezão](imagens/setor_roca_master_p4_i0.webp)
+
+        ![A mão que balança o B](imagens/setor_roca_master_p5_i0.webp)
+
+        ![Darth Helmet](imagens/setor_roca_master_p6_i0.webp)
+
+        ![Tico Skywalker](imagens/setor_roca_master_p7_i0.webp)
+      hash_origem: 41893f84e76cb082
+      origem: ia
+  ZNwVtfWtcNbVDa:
+    descricao:
+      texto: 'NOTES: Watch out for the runout from the top of the crack to the anchor.'
+      hash_origem: 0b2a13d81e5cac82
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2, 3, 4, 5) or equivalents; Nuts (1–5, 10) or
+        equivalents
+      hash_origem: 62635c4414ddb854
+      origem: ia
+  eAVNH4zNi1uWb8:
+    conteudo:
+      texto: |-
+        # VISITOR CODE OF CONDUCT
+
+        - Each vehicle must pay **R$ 10.00** per day to park and access the area (climber or not).
+        - No camping at the crag.
+        - No night climbing at the crag.
+        - No campfires.
+        - Always pack out all your trash.
+        - Do not park along the road near the fence. To access the sectors, you must enter the property's parking area.
+        - Avoid making excessive noise (shouting, swearing, or throwing objects) and do not frighten the farm animals.
+        - Try to avoid it, but if you must relieve yourself, bury human waste and toilet paper. Restrooms near the parking area will be available soon.
+        - Do not touch or remove fixed quickdraws, maillons, or gear left on the crag, as they belong to the first ascentionists.
+        - Bolting or establishing new routes without authorization from the local first ascentionists is prohibited.
+        - No dogs or pets allowed.
+        - Before leaving, make sure you have paid the property access fee at the main farmhouse.
+
+        ![Main Farmhouse](imagens/codigo_conduta_p0_i1.webp)
+
+        ![Approach Trail](imagens/codigo_conduta_p0_i2.webp)
+      hash_origem: e4c879be1c038db6
+      origem: ia
+    titulo:
+      texto: Code of Conduct
+      hash_origem: 0199be81ad9b2387
+      origem: ia
+  fg7OUlu7wa4j2j:
+    descricao:
+      texto: 'Note: Important to use a few long draws.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (5 and 6) or equivalents.
+      hash_origem: 410b73b49614730c
+      origem: ia
+  gE3XG8AorpBPIP:
+    descricao:
+      texto: 'Note: Important to use long draws.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  hLJnjUwVb7DyRJ:
+    descricao:
+      texto: 'Note: Use long draws; trad anchor that can be equalized on three points.
+        You can rappel from the anchor of the adjacent route.'
+      hash_origem: cc9d6b6f34b17fc2
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (1, 2, 2, 3, 4, 5, 6) or equivalents
+      hash_origem: 2672fb8cc984b7ad
+      origem: ia
+  iFagJSzZeymJwK:
+    descricao:
+      texto: 'Note: Without trad gear, use a stick clip for the start.'
+      hash_origem: b20bccca468de1ba
+      origem: ia
+    protecoes_moveis:
+      texto: 'Nut #5 (start of route) or equivalent.'
+      hash_origem: 9f6c00920617929f
+      origem: ia
+  pqipqUpyFjBqM0:
+    paginas.comunidade.conteudo:
+      texto: |-
+        ![Support and Upcoming Versions](imagens/proximas_versoes_p0_i0.webp)
+
+        # SUPPORT
+
+        - Budah Marketing Digital
+        - Seralts Soluções em Altura
+        - JGariglio
+        - Prefeitura de Extrema
+      hash_origem: a3caa068b01f23f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: '![Falésia da Esfinge](imagens/capa_p0_i0.webp)'
+      hash_origem: da41c7e019dd369f
+      origem: ia
+    resumo:
+      texto: A stunning valley located in the municipality of Extrema/MG, featuring
+        over 20 granite routes across a variety of styles.
+      hash_origem: d610375973db510d
+      origem: ia
+  thtijyq3ZnLd0A:
+    descricao:
+      texto: |-
+        ![Arthropoda](imagens/setor_headwall_p1_i0.webp)
+
+        ![Atratus Death](imagens/setor_headwall_p2_i0.webp)
+
+        ![Fenda do Café](imagens/setor_headwall_p3_i0.webp)
+
+        ![Taj Mahola](imagens/setor_headwall_p4_i0.webp)
+
+        ![Apertadinha](imagens/setor_headwall_p5_i0.webp)
+      hash_origem: 75692757ab5afd91
+      origem: ia
+  wJNzFAJRrY11rb:
+    descricao:
+      texto: 'Note: Important to use long draws.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  y2WlF13w7RYJkG:
+    conteudo:
+      texto: |-
+        # WARNING
+
+        Do not use this climbing topo without reading and agreeing to the terms below.
+
+        Climbing is a sport that requires prior training; when practiced without proper technical knowledge, it can result in serious injury, paralysis, and/or death. Therefore, under no circumstances does this topo authorize climbing without guidance or training from a certified professional recognized by the community.
+
+        This topo serves strictly as reference material for climbers who already possess skills in the sport. If you do not have proper training, do not use this topo. This topo is not intended for inexperienced climbers lacking knowledge and/or mastery of climbing techniques.
+
+        As this is a newly developed crag, wearing a helmet is essential.
+
+        # SAFETY
+
+        ![Safety](imagens/seguranca_p0_i0.webp)
+
+        **Before starting to climb, check:**
+
+        1 - Make sure the belay device carabiners are closed and locked.
+        2 - Make sure the belay device is threaded and set up properly.
+        3 - Make sure your harness is properly fitted and buckled.
+        4 - Make sure your tie-in knot is correct and passes through both the leg loops and waist loop of your harness.
+        5 - Tie a stopper knot at the end of the rope.
+        6 - Always wear a helmet.
+
+        # USEFUL NUMBERS
+
+        SAMU (Emergency Medical Service): 192
+        Fire Department: 193
+        Municipal Emergency Room: (35) 3435-3374
+        Hospital São Lucas: (35) 3100-9550
+        Tourist Information: (35) 3435-3711
+      hash_origem: 407d051387a9dc22
+      origem: ia
+    titulo:
+      texto: Safety
+      hash_origem: d5668a0b8310b59f
+      origem: ia
+  yNkf2u3SDPi4LY:
+    protecoes_moveis:
+      texto: 'Nut #5 or equivalent.'
+      hash_origem: 93a2491888388902
+      origem: ia

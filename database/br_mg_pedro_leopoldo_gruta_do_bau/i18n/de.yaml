@@ -1,0 +1,697 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  3mdc3YsshcDi0B:
+    descricao:
+      texto: Toprope
+      hash_origem: 9620fb2b8484800c
+      origem: ia
+  59G7qohz5syBpT:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  5qPEYTe5ssxc3p:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  5setZWYxH06Jb1:
+    descricao:
+      texto: Ausstieg/Start vom Absatz oberhalb der Routen 21 und 22
+      hash_origem: ab7b2c03113205d1
+      origem: ia
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  639b0rBQfkKwNp:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  6LbPkX9724vbfU:
+    conteudo:
+      texto: |-
+        # Anfahrt
+
+        Der Baú liegt in der Gemeinde Pedro Leopoldo, im Ortsteil Lagoa de Santo Antônio, rund 50 km von Belo Horizonte entfernt.
+
+        Nehmen Sie bei der Ausfahrt aus Belo Horizonte Richtung internationaler Flughafen Confins (MG-010) die Abfahrt nach Pedro Leopoldo auf die MG 424. Nach Pedro Leopoldo fahren Sie weiter Richtung Matozinhos und biegen an der Abzweigung beim Erz-Förderband, das die Straße überquert, rechts ab in den Ortsteil Lagoa de Santo Antônio.
+
+        Fahren Sie weiter Richtung Ortsteil Fidalgo, vorbei an einem See, bis Sie die Rua Pacífico Rodrigues erreichen.
+
+        **Geografische Koordinaten der Einfahrt:** -19º33'12.5 -43º59'23.4
+
+        ![Ansicht der Ausfahrt auf der MG 424](imagens/acesso_p0_i6.webp)
+
+        ![Wegstrecke bis zum Eingang des Baú](imagens/acesso_p0_i8.webp)
+
+        ![Ansicht der Einfahrt zur Fazenda](imagens/acesso_p0_i10.webp)
+      hash_origem: 17449b69c6775ac5
+      origem: ia
+    titulo:
+      texto: Anfahrt
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  6NPcA8rCHzXHEq:
+    descricao:
+      texto: Gleicher Umlenker wie Route 1
+      hash_origem: 00b32df4a66072d7
+      origem: ia
+  7H571BTtdnxILf:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  7MOvMnNTds8jZr:
+    descricao:
+      texto: |-
+        **Zugang:** Folgt man dem Weg vom Parkplatz aus, ist dies der erste Sektor direkt bei Ankunft am Massiv.
+
+        **Koordinaten am Einstieg der Route É Brincadeira:** -19º32.879’ -43º59.337’
+      hash_origem: a2a59254cd92b32a
+      origem: ia
+  7UO6fxo7rh1q7X:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  9F7ec7AskioCH1:
+    descricao:
+      texto: '**Zugang:** Vom Parkplatz kommend erreicht man auf dem Weg den unteren
+        Teil des Sektors Entrada. Dort einfach rechts entlang der gelben Wand aufsteigen.'
+      hash_origem: 1d6ebc380b450e96
+      origem: ia
+  A49Y42oN81KPs0:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  BWPnk2wxFb4Jvb:
+    descricao:
+      texto: |-
+        **Zugang:** Vom Parkplatz kommend den Pfad nach rechts nehmen. Nach rund 10 Minuten Gehzeit erreicht man die Abzweigung zum Sektor.
+
+        **Koordinaten bei Onda de Calcário:** -19º32.890 -43º59.578
+      hash_origem: f81eb8a12c8ddb0d
+      origem: ia
+  Bws0Q3Of226lPx:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  CtxqyAwqmrD1a5:
+    descricao:
+      texto: |-
+        **Zugang:** Bei Ankunft am Massiv, im Sektor Entrada, rechts auf den Pfad Richtung Toilette abbiegen. Nachdem man am Einstieg der Routen „Retorno de Pitu“ und „Mar Revolto“ vorbeigegangen ist, noch wenige Meter weitergehen – dort erreicht man den Einstieg der Route „Sentinela“.
+
+        **Koordinaten am Einstieg der Route Sentinela:** -19º32.867’ -43º59.381’
+      hash_origem: e8b3422a68b69522
+      origem: ia
+  D3Z6wAxrs5n9Yo:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  D9BI3sxq0JRMSf:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  DKo4a4Q8Qjbrtk:
+    descricao:
+      texto: |-
+        **Zugang:** Nach Verlassen des Sektors Sentinela dem Pfad Richtung Onda de Calcário folgen. Nach 5 Minuten Gehzeit links auf einen Pfad abbiegen, vorbei an einigen Felsblöcken. Durch das Metalltor gehen und einen kleinen Hügel hinaufsteigen. Der Sektor liegt zu Ihrer Linken.
+
+        **Koordinaten im Vale do Cinema:** -19º32.941’ -43º59.459’
+      hash_origem: 2a43019e7c3a146d
+      origem: ia
+  DVZ0GM3BEwI9eE:
+    conteudo:
+      texto: |-
+        # Besuchsregeln
+
+        Wie in allen Klettergebieten müssen die Grundsätze des sanften Naturschutzes (Minimum Impact) beachtet werden, und die Sicherheit liegt ausschließlich in der Eigenverantwortung jedes Einzelnen.
+
+        Das Klettergebiet am Baú liegt auf Privatgrund, der Herrn José Celso gehört. Damit das Gebiet für das Klettern geöffnet bleibt, ist die Einhaltung einiger Besuchsregeln unerlässlich:
+
+        - Eintrittsgebühr: R$ 25,00 (fünfundzwanzig Reais);
+        - **Das Tragen eines Helms ist Pflicht, und jeder Besucher muss seine eigene Ausrüstung mitführen.**
+        - **Alle Kletterer müssen der WhatsApp-Infogruppe des Baú beitreten, um über die geltenden Regeln, Verhaltensweisen vor Ort sowie aktuelle Hinweise zum Gebiet informiert zu sein.**
+
+        ![Larissa Correa sichert Bruno Lapertosa im Sektor Segundo Andar](imagens/regras_visitacao_p0_i6.webp)
+
+        - Öffnungszeiten: täglich von 08:00 bis 18:00 Uhr zum Klettern;
+        - Alle Tore, Gatter und Zäune wieder schließen;
+        - Es ist verboten, irgendetwas vom Gelände zu entfernen (Steine, Setzlinge, Blumen usw.);
+        - Stets auf den markierten Pfaden bleiben;
+        - Keine Veränderungen oder Neutouren ohne Absprache mit der zuständigen Arbeitsgruppe vor Ort vornehmen;
+
+        ![Marina Rocha - Route Fusca Azul](imagens/regras_visitacao_p0_i7.webp)
+
+        **HINWEIS:** Die im Führer angegebene Anzahl an Sicherungen umfasst die Zwischensicherungen der Route plus den Umlenker mit 1 oder 2 Fixpunkten. Steht bei den Sicherungen beispielsweise 6 + 2, bedeutet dies 6 Bohrhaken (Laschen oder Klebehaken) + Umlenker.
+
+        **HINWEIS 2:** Routen mit mobilen oder gemischten Sicherungen sind im Führer rot markiert. Die Arbeitsgruppe verdoppelt schrittweise die Umlenker dieser Routen und bringt die Routennamen am Einstieg an.
+
+        **HINWEIS 3:** An einigen Stellen sind niedrige Toprope-Umlenker für Kletterkurse eingerichtet. Diese sind in den Topos gelb markiert.
+
+        **Das Betreten der Höhle ohne Begleitung eines Guides der Fazenda ist strengstens untersagt.**
+      hash_origem: f49209536a4afa81
+      origem: ia
+    titulo:
+      texto: Besuchsregeln
+      hash_origem: e430608abc91b7e1
+      origem: ia
+  DxdUAdAxKVIYjX:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  EwPpN7AmQraGkK:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Fm5IYXxFJZ2avM:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Fya8VhImuKKlNV:
+    descricao:
+      texto: '**Zugang:** Dem Pfad nach dem Abzweig zu den Sektoren Escola und Geriatria
+        weiter folgen, durch das Metalltor gehen und den Schildern Richtung Sektor
+        folgen. Etwa 15 Minuten Gehzeit ab dem Sektor Entrada.'
+      hash_origem: 709458b3268611bc
+      origem: ia
+  GAsDv71Fd7lhDX:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  GL3iDltoUymh3B:
+    protecoes_moveis:
+      texto: Gemischt (Bohrhaken + mobile Sicherungsmittel)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  IUDx7TtmxLnQ0f:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Ia5LL26e7nQI3C:
+    conteudo:
+      texto: |-
+        # HINWEIS
+
+        Klettern ist ein Risikosport; Handbücher und Kletterführer ersetzen keine professionelle Ausbildung und Anleitung. Nur mit hochwertiger Ausrüstung und fundierter Schulung lassen sich die Risiken dieses Sports minimieren.
+
+        Wenn Sie noch nicht klettern können, wenden Sie sich an eine Kletterschule mit qualifizierten Ausbildern. Vermeiden Sie das Lernen nach dem Prinzip Versuch und Irrtum, da Kletterunfälle potenziell schwerwiegend sind und eine professionelle Einweisung für das sichere Beherrschen der verschiedenen Sicherungstechniken unerlässlich ist.
+
+        Die Angaben in diesem Führer dienen ausschließlich dazu, die meistbesuchten Bereiche und ihre wichtigsten Kletterrouten aufzuzeigen, und garantieren nicht die Unversehrtheit der fixen Sicherungen an den beschriebenen Routen. Die Autoren übernehmen ebenso keine Haftung für die Verwendung oder Fehlinterpretation der in diesem Führer enthaltenen Informationen.
+
+        Beachten Sie, dass einige Angaben im Führer subjektiv sind (wie etwa die Schwierigkeitsbewertung). Die Nutzung dieses Führers setzt voraus, dass Sie sich bewusst sind, dass Tod oder schwere Verletzungen zu den inhärenten Risiken des Felskletterns gehören, und Sie somit die volle Verantwortung für Ihr Handeln tragen.
+
+        Während des gesamten Aufenthalts in den Kletterbereichen wird das Tragen eines Helms empfohlen.
+
+        Dieser Führer wurde von Kletterern ohne jegliche kommerzielle Absicht erstellt. Wie jede Arbeit ist auch er nicht frei von Fehlern. Fragen, Anregungen oder Lob sind jederzeit herzlich willkommen.
+
+        Denken Sie immer daran:
+
+        **DIE SICHERHEIT muss bei jeder Kletteraktivität stets an oberster Stelle stehen**
+
+        **SIE SELBST SIND FÜR IHRE SICHERHEIT VERANTWORTLICH – RESPEKTIEREN SIE IHRE GRENZEN UND SEIEN SIE VORSICHTIG.**
+      hash_origem: e1744e3ac1bb6825
+      origem: ia
+    titulo:
+      texto: Hinweis
+      hash_origem: 3e1da47705789333
+      origem: ia
+  Iv9FxJcfyxliP9:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  J56dUyYQb6qcvM:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  JKvFyKMkrPz9UF:
+    descricao:
+      texto: |-
+        **Zugang:** Bei Ankunft am Massiv, im Sektor Entrada, dem Pfad nach links entlang des Massivs und der Höhle folgen. Die erste Route des Sektors ist „Era de Aquários“. Der Pfad führt links außen an der Höhle vorbei.
+
+        **Alternativer Zugang:** Vom Setor Pasto rechts um das Massiv herum und hinauf Richtung Felswand. Auf diesem Weg gelangt man zum Einstieg der Route „Primeira Batida“.
+
+        Bitte beachten Sie, dass der Zugang zur Höhle selbst nur in Begleitung eines Guides der Fazenda gestattet ist.
+      hash_origem: af80f9f20e9d60e7
+      origem: ia
+  JekoL6jTChhEtc:
+    protecoes_moveis:
+      texto: Gemischt (Bohrhaken + mobile Sicherungsmittel)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  KlUxAcdYqmELha:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  KvWWXavQtzrA3H:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  L1Gmc09yWTvADR:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  LPLcjyLyZDlyih:
+    descricao:
+      texto: |-
+        **Zugang:** Bei Ankunft am Massiv, im Sektor Entrada, rechts auf den Pfad Richtung Toilette gehen. Nach dem Sektor Sentinela führt der erste Abzweig rechts ins Vale dos Espinhos. Geht man auf dem Pfad weiter bergauf, erreicht man die Weggabelung, die zum Sektor Mr. Bean und zu Onda de Calcário führt.
+
+        Der Name des Sektors ist eine Hommage an den Kletterer Leandro Ianotta, der am Fitz Roy im argentinischen Patagonien bei dem ums Leben kam, was er am meisten liebte. Leandro, bekannt als Mr. Bean, war ein großer Liebhaber des Baú, und seine ersten Schritte auf dem Weg zum Profikletterer fanden an der Gruta do Baú statt.
+
+        **Koordinaten des Sektors Mr. Bean:** -20º35.832’ -46º20.498’
+
+        Mitglieder der GT Baú 2020: Márcio, Wilson, Roberto Lincoln, André „Dedé“, Otto und Michele „Joaninha“.
+      hash_origem: 19af57917bd2c45c
+      origem: ia
+  LpS2bs9NXtzlW5:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MToZRcmt4qCows:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MWGEnWkb4GnUIy:
+    conteudo:
+      texto: Das Massiv des Baú liegt in der Gemeinde Pedro Leopoldo, MG. Es ist eines
+        der wichtigsten Kalkstein-Klettergebiete von Minas Gerais und bietet Hunderte
+        von Routen in unterschiedlichsten Schwierigkeitsgraden.
+      hash_origem: 78a1a02404413066
+      origem: ia
+    titulo:
+      texto: Über das Gebiet
+      hash_origem: 61113423d8826255
+      origem: ia
+  NpBlLODB7riPMn:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  OXoKlaWUGNhx9J:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Obb4Old3q9uFNe:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  P7nxzdXyMDBoEq:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  PtlE2kPUwqwJts:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Q4rWntFqeCdvzz:
+    descricao:
+      texto: Route wegen BIENEN GESPERRT.
+      hash_origem: ff54837aec261eea
+      origem: ia
+  RF3oOFD4ZS5KTD:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  RNRYM9CoGH8j3v:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  TEug3q4ooF0THG:
+    descricao:
+      texto: Fix abgesichert (Bohrhaken)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  TJXqMn0xFCddXJ:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  TpNzLRDZ0jedzu:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Gemischt (Bohrhaken + mobile Sicherungsmittel)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  USClmdmv9gFefa:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  UxICLHlRIlaDJt:
+    descricao:
+      texto: Unvollendet
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  Wk76BKCNh2qEbR:
+    conteudo:
+      texto: |-
+        # Weitere Attraktionen und Angebote der Gruta do Baú
+
+        Das Klettergebiet der Gruta do Baú liegt auf dem Gelände der Fazenda Gruta do Baú, die schon für sich genommen eine Attraktion ist. Die Fazenda bietet zahlreiche weitere Aktivitäten und Annehmlichkeiten und eignet sich hervorragend für einen Ausflug mit der ganzen Familie. Hervorzuheben sind:
+
+        ![Restaurant mit Frühstück, Mittagessen und Snacks](imagens/outras_atracoes_p0_i10.webp)
+
+        ![Bike Park mit 18 km Trails](imagens/outras_atracoes_p0_i7.webp)
+
+        ![Fütterung der Tiere](imagens/outras_atracoes_p0_i6.webp)
+
+        ![Kinderanimation](imagens/outras_atracoes_p0_i9.webp)
+
+        ![Spielplatz](imagens/outras_atracoes_p0_i8.webp)
+      hash_origem: f4c6feeaa27c772b
+      origem: ia
+    titulo:
+      texto: Weitere Attraktionen
+      hash_origem: a49221a435b220e2
+      origem: ia
+  WkeyEL7rV67XE7:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  WoiL7rWLyDZlvK:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  XrmhtoN5akykMY:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Yp2Lt8QP37BjRv:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Zazz5il9mKvyUZ:
+    paginas.explorar.conteudo:
+      texto: |-
+        # KLETTERFÜHRER GRUTA DO BAÚ
+
+        **PEDRO LEOPOLDO – MG**
+        **5. Auflage - August/2025**
+
+        **CHRISTIAN COSTA**
+
+        ![Titelbild](imagens/capa_p0_i15.webp)
+      hash_origem: fddfa8288c854a9e
+      origem: ia
+    resumo:
+      texto: Klassisches Kalkstein-Klettergebiet der Region mit Sportkletter- und
+        Trad-Routen.
+      hash_origem: 34b3af3349352e6b
+      origem: ia
+  ZmyY1PxrpV2zAd:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  aotAbgxMWMiLC4:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ayvGfM7D9EHQTW:
+    conteudo:
+      texto: |-
+        # Geschichte
+
+        Das Massiv des Baú liegt in der Gemeinde Pedro Leopoldo, rund 50 km von Belo Horizonte entfernt. Das Gebiet befindet sich innerhalb des Schutzgebiets APA Carste de Lagoa Santa auf einem Privatgrundstück, das zahlreiche Höhlen und Felsformationen beherbergt. Höhlenforscher haben in diesen Höhlen verschiedene Fossilien sowie zahlreiche Speläotheme von seltener Schönheit entdeckt.
+
+        ![Massiv des Baú](imagens/historia_p0_i6.webp)
+
+        Der Name Gruta do Baú geht auf eine Felsformation im Massiv zurück, die an das Schloss einer Truhe erinnert.
+
+        Erste Kletterer besuchten den Baú in den 1990er Jahren, als Roberto Lincoln und Rômulo Brandão – beide frisch nach Abschluss eines Kletterkurses – das Gebiet erkundeten, sein Potenzial erkannten und ihre ersten Routen eröffneten, darunter die heutigen Klassiker „Retorno de Pitú“ und „Sentinela“.
+
+        ![Poliana Lisboa – Route Arcanjo Gabriel](imagens/historia_p0_i7.webp)
+
+        Anfangs waren ihre Kenntnisse über Erstbegehungen und das Setzen von Bohrhaken noch begrenzt, doch sie glichen fehlendes Wissen und mangelnde Ausrüstung mit viel Kreativität aus und erschlossen zahlreiche Routen.
+
+        Der heutige Eigentümer ist der Unternehmer José Celso, ein Naturliebhaber mit großer Leidenschaft für den gesamten Baú-Komplex, dem ein gutes Miteinander sehr am Herzen liegt und der alles dafür tut, dass sich Kletterer auf seiner Fazenda wie zu Hause fühlen. Er ist immer für ein gutes Gespräch zu haben – Begegnungen mit ihm sind stets voller guter Geschichten und Lachen.
+      hash_origem: be0ecb5ca14de29f
+      origem: ia
+    titulo:
+      texto: Geschichte
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  c2s9SmdhtOaAST:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ekuW5vJ83PKwzT:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  g8bN0u93NatFr5:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  h6QXGsOVtXQxkL:
+    conteudo:
+      texto: |-
+        # Sanierung und Erschließung neuer Routen
+
+        Die überwiegende Mehrheit der Routen am Baú-Massiv stammt aus den 90er Jahren – fast alle sind seit ihrer Erstbegehung über 20 Jahre alt... Aufgrund des Alters haben sich viele Sicherungen im Laufe der Zeit verschlechtert und sind nicht mehr sicher nutzbar. Um ein qualitativ hochwertiges und vor allem sicheres Klettern zu gewährleisten, tauscht eine kleine Gruppe lokaler Kletterer schrittweise die alten Sicherungen aus und verdoppelt die Umlenker.
+
+        Im Jahr 2020 wurde eine Arbeitsgruppe gegründet, um die Erschließung neuer Routen mit dem Eigentümer abzustimmen. Die Erschließung erfolgt langsam und behutsam, um die Auswirkungen auf das Gebiet gering zu halten.
+
+        Die Zusammensetzung der GT Baú wechselt im Laufe der Zeit; im August 2025 gehören ihr folgende Kletterer an: André Braga, Christian Costa, Igor Andrade, Iule Ornelas, Marcelo Novais, Márcio Vasconcelos, Roberto Lincoln, Sandro Almeida und Wilson Souza „Professor“.
+
+        ![Sanierung an der Rayovac](imagens/manutencao_p0_i6.webp)
+
+        ![Mariana Costa hilft beim Anbringen des Namens an der ihr gewidmeten Route](imagens/manutencao_p0_i12.webp)
+
+        ![Sanierung an der Sentinela 1](imagens/manutencao_p0_i8.webp)
+      hash_origem: df03ee4b5eb53d51
+      origem: ia
+    titulo:
+      texto: Sanierung & Pflege
+      hash_origem: 4b245401ad1bb59a
+      origem: ia
+  j2fIeXo0RcTvMb:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  jToAJ0o5v1Xgpz:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  kRRbBpiCAiblNC:
+    descricao:
+      texto: |-
+        **Zugang:** Nach dem Sektor Sentinela dem Pfad über einen kleinen Anstieg folgen und an der Abzweigung links abbiegen. Den Zugang durch die Höhle vermeiden, um die Speläotheme zu schützen.
+
+        **Koordinaten im Vale dos Espinhos nahe Route 01 und 02:** -19º32.872’ -43º59.426’
+      hash_origem: f0b6320f114c765a
+      origem: ia
+  ka606l3W2kLtXZ:
+    descricao:
+      texto: |-
+        **Zugang:** Bei Ankunft am Massiv, im Sektor Entrada, rechts der Route Túnel do Tempo über die Blockkletterei („trepa pedras“) aufsteigen. Durch einen Felstunnel hindurchgehen und nach rechts weiter hinauf Richtung zweite Ebene steigen. Der Zugang erfolgt über eine Brücke aus zwei Holzstämmen.
+
+        **Koordinaten am Einstieg der Route Doc Holliday:** -19º32.916’ -43º59.336’
+      hash_origem: fd0ce53e518fefa1
+      origem: ia
+  knpkaASIN2pqer:
+    descricao:
+      texto: Fix abgesichert (Unvollendet – Klebehaken links)
+      hash_origem: 30ab8dfaa4adf9fc
+      origem: ia
+  lFzRcmE84MK8Dh:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  lto10D0pZXNPbw:
+    descricao:
+      texto: Fix abgesichert (Bohrhaken)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  m10lVMFY2N5Apw:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  mPjshOotMbaQC3:
+    conteudo:
+      texto: |-
+        # Unterkunftsmöglichkeiten
+
+        ### Haus oder Zimmer direkt an der Gruta do Baú zu vermieten
+
+        ![Haus oder Zimmer direkt an der Gruta do Baú zu vermieten](imagens/opcoes_hospedagem_p0_i6.webp)
+
+        Auf dem Gelände der Fazenda gibt es ein Haus, das von einer Gruppe komplett gemietet werden kann, oder auch einzelne Zimmer separat. Es liegt direkt am Eingang und verfügt zudem über einen privaten Pool und eine Panoramaterrasse.
+        **KONTAKTE**
+        Instagram: @grutadobau
+        WhatsApp - José Celso: (31) 98771-1655
+
+        ### Rupestre da Lapa
+
+        ![Rupestre da Lapa](imagens/opcoes_hospedagem_p0_i7.webp)
+
+        Kletterunterkunft – Übernachtung mit oder ohne Verpflegung, Parkplatz, Zeltplatz, Mehrbettzimmer, Doppelzimmer und Suiten. Frühstück, Mittagessen, Nachmittagssnack und Abendessen nach vorheriger Anmeldung.
+        **KONTAKTE**
+        Instagram: @hospedagemrupestredalapa
+        WhatsApp - Helon oder Denise: (31) 99807-8392
+
+        ### Escalarte
+
+        ![Escalarte](imagens/opcoes_hospedagem_p0_i8.webp)
+
+        Kletterrefugium – Unterkunft weniger als 1 km von der Gruta da Lapinha und 13 km von der Gruta do Baú entfernt. Bietet Mehrbettzimmer, Doppelzimmer und Suiten.
+
+        ![Unterkunft](imagens/opcoes_hospedagem_p0_i9.webp)
+        **KONTAKTE**
+        Instagram: @escalar_te
+        WhatsApp – André Braga (Dedé): (31) 99831-3107
+      hash_origem: ca8f90d01d3e98d5
+      origem: ia
+    titulo:
+      texto: Unterkünfte
+      hash_origem: 4ad49d7daea9d266
+      origem: ia
+  mPwXvPKX07hSYQ:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  n8R0Lk8CBncleu:
+    protecoes_moveis:
+      texto: Gemischt (Bohrhaken + mobile Sicherungsmittel)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  n9yb2WeHFCH8Sf:
+    descricao:
+      texto: Lange Route – 60-m-Seil verwenden
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  nDsGqyO9ogPRyN:
+    protecoes_moveis:
+      texto: Gemischt (Bohrhaken + mobile Sicherungsmittel)
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  nFrEeEl1T7GNQo:
+    descricao:
+      texto: Fix abgesichert (Bohrhaken)
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  p2ADn8oDDQPexM:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  pN9fjhBMXuRw8U:
+    descricao:
+      texto: |-
+        **Zugang:** Folgt man dem Weg vom Parkplatz aus, liegt dieser Sektor links. Kurz vor dem Fels nimmt man einfach den Pfad, der nach links hinabführt.
+
+        **Koordinaten am Einstieg der Route Rolha de Algodão:** -19º32.911’ -43º59.268’
+      hash_origem: 23e617825020c99c
+      origem: ia
+  qeC3s4lzrRjQlQ:
+    descricao:
+      texto: Gleicher Umlenker wie Route 16
+      hash_origem: 2e0a4fce14fd7748
+      origem: ia
+  qgfeTK1bkMbNme:
+    descricao:
+      texto: Unvollendet
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  rOeXLFY663S0bd:
+    descricao:
+      texto: |-
+        **Zugang:** Nach dem Einstieg zum Setor Mr Bean dem Pfad Richtung Vale da Onça folgen. Nach 1 Minute Gehzeit vor dem Metalltor rechts auf den Pfad einbiegen.
+
+        **Alternativer Zugang:** über den Pfad des Setor Onda de Calcário.
+      hash_origem: 9f098bdd9d977d49
+      origem: ia
+  s65a7RceWE8Ysa:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5rs55zh0DT3qF:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5vhbyeUkmcb15:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  uSFxebYMAaDuwb:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  vkF6qC9DQ3L7CY:
+    descricao:
+      texto: |-
+        **Zugang:** Nach dem Einstieg zum Setor Mr Bean dem Pfad Richtung Vale do Cinema folgen. Nach 1 Minute Gehzeit vor dem Metalltor links auf den Pfad einbiegen und einen kleinen Hügel hinaufsteigen.
+
+        Dieser Sektor ist für Kletterkurse und für Besucher gedacht, die erste Klettererfahrungen sammeln. Äußerst leichte Routen mit engen Hakenabständen zur Erleichterung des Unterrichts.
+      hash_origem: bfc330e42fc327ef
+      origem: ia
+  vqwH9GQTC3TtN1:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  w9m4SBfmTV8cqK:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  yIdIJRHy1nNdYX:
+    descricao:
+      texto: Schwere Stelle nur am Einstieg. Danach wird es leicht.
+      hash_origem: 558c358d72a12a0e
+      origem: ia
+  zaCbZfICN0J66w:
+    protecoes_moveis:
+      texto: Mobile Sicherungsmittel (Klemmkeile/Friends)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia

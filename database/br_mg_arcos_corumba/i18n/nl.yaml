@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  NDSstaoHwE6j5z:
+    descricao:
+      texto: Schaduw tot 14:30 uur (varieert per seizoen).
+      hash_origem: 25368ebb79e99a16
+      origem: ia
+  P6WZGH1oFBzJaG:
+    descricao:
+      texto: |-
+        > [!WARNING]
+        > **DE TOEGANG TOT DEZE SECTOR IS VOORLOPIG VERBODEN.**
+
+        Schaduw vanaf 11:00 uur (varieert per seizoen).
+      hash_origem: 9ff398196c058662
+      origem: ia
+  TxDV9kE6vHYvdM:
+    descricao:
+      texto: De hele dag schaduw (varieert per seizoen).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  iCjYHssizqSvcD:
+    descricao:
+      texto: Schaduw vanaf 11:00 uur (varieert per seizoen).
+      hash_origem: cfe390391ac4ad65
+      origem: ia
+  y9hp5TkJhwOAL7:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Samenwerkingen en Contact
+
+        Partners voor de update van 2023 van de topo's van de Rotsmassieven, Sectoren en Sportklimroutes in Arcos, Pains en regio - MG.
+
+        ## Realisatie en Ondersteuning
+
+        ![Logo's van Partners](imagens/parcerias_e_contato_p0.webp)
+
+        - **Abrigo Base**
+        - **Macaco Galo**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ### Om bij te dragen aan dit werk en de volgende update:
+
+        - **Instagram:** [@abrigobase](https://www.instagram.com/abrigobase)
+        - **E-mail:** abrigobase@gmail.com
+        - **Bijdrage/Samenwerking PIX:** 37 99918-3634
+      hash_origem: 922ad132cb9c9238
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # rotsmassief CORUMBÁ
+
+        tussen Arcos en Pains - MG - Brazilië
+
+        **TOPO - JUNI - 2023**
+
+        ![Omslag](imagens/capa_p0.webp)
+
+        ontwikkeld door alexsandro
+      hash_origem: 9ab0fa83dc30dfc9
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Aandachtspunten en Opmerkingen
+
+        Deze topo is uitsluitend een hulpmiddel voor oriëntatie en locatiebepaling en dient niet als instructie voor het beoefenen van de klimsport. Wij aanvaarden geen aansprakelijkheid voor de hierin opgenomen informatie; het betreft slechts een richtlijn.
+
+        ## Let op
+
+        De routenamen, de bijbehorende eerstbeklimmers en de voorgestelde waarderingen zijn het resultaat van mondeling onderzoek onder klimmers die het klimgebied bezoeken, aangezien er geen eerdere documentatie over dit onderwerp werd gevonden (afgezien van eerdere gidsen). Dit werk kan daarom fouten bevatten; wij vragen je dit niet als gebrek aan respect op te vatten. Het doel is om de klimsport in het midden-westen van Minas Gerais zo nauwkeurig mogelijk te documenteren en te verspreiden.
+
+        ## Opmerking
+
+        Omdat van sommige routes de eerstbeklimmer onbekend is, is een bijnaam + (*) gebruikt om ze te identificeren. Mocht je een fout aantreffen in de gegevens van deze topo, stuur mij dan gerust een correctie. Ik pas dit graag aan, want iedereen binnen de klimgemeenschap heeft baat bij de verbetering van dit werk.
+
+        Veel dank aan alle routeopeners en routeopensters, eeuwige **DANKBAARHEID** aan jullie!!!
+
+        **Vormgeving/Organisatie/Productie:** alexsandro martins / 7e versie / update 2023 / Revisie en voorgestelde waardering van de routes: Werkgroep
+
+        ---
+
+        # Klim Bewust!
+
+        - **GEBRUIK ALLEEN DE HOOFDPADEN;**
+        - **De grotten zijn GEEN toiletten!** Doe je behoefte thuis; als je het echt niet kunt ophouden, doe het dan ver uit de buurt van de rotsen en bedek het met bladeren of aarde;
+        - **Neem al je afval mee terug**, evenals het afval van minder zorgvuldige bezoekers (inclusief toiletpapier, plastic flessen, peuken, snoeppapiertjes...);
+        - De lokale dieren en inheemse planten moeten ongemoeid blijven. Vergeet niet dat zij zich in hun natuurlijke leefomgeving bevinden en respect verdienen;
+        - **Huisdieren (zoals honden)** mogen niet worden meegenomen naar dit gebied; zo bescherm je ze tegen wilde ziektes en andersom;
+        - **Kampvuren** veroorzaken niet alleen bosbranden, maar beschadigen ook de omgeving;
+        - **Parkeer op een nette manier** en op de daarvoor bestemde plekken om het overige verkeer niet te hinderen;
+        - Gebruik gecertificeerde veiligheidsuitrusting en controleer de staat ervan;
+        - Wees alert op los gesteente, vooral in nieuwe sectoren en op nieuwe routes;
+        - Neem contact op met de werkgroep (GT) voordat je een nieuwe klimroute opent.
+      hash_origem: 88d40ef7fd92893c
+      origem: ia
+    resumo:
+      texto: Kalksteengebied gelegen tussen Arcos en Pains in Minas Gerais, met diverse
+        sectoren voor sportklimmen.
+      hash_origem: 77d29e7f6c3e1b07
+      origem: ia

@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  K6KeUBG5FGqpRY:
+    descricao:
+      texto: |-
+        Neem een of twee setjes extra mee, want de telling van de boorhaken kan afwijken.
+
+        **Auteurs:** Mauricio Juntolli, Danilo Stehling.
+        **Bijgewerkt in:** 2010.
+        **Bron:** http://www.escaladacaete.eu5.org
+      hash_origem: cfcd3764b4bbf7b2
+      origem: ia
+  RkZb5D4ZH9ZuYD:
+    descricao:
+      texto: |-
+        De rest van de behaking van route Parede Preta staat in topo 01 van Pedra Branca.
+
+        Neem een of twee setjes extra mee, want de telling van de boorhaken kan afwijken.
+
+        **Auteurs:** Mauricio Juntolli, Danilo Stehling.
+        **Bijgewerkt in:** 2010.
+        **Bron:** http://www.escaladacaete.eu5.org
+      hash_origem: 5c8a0bc1ef16f0d6
+      origem: ia
+  Snfxx6EhH9zy7o:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Omslag
+
+        ![Pedra Branca](imagens/pagina_0_imagem_0.webp)
+
+        **Pedra Branca**
+        Caeté - MG
+
+        **Auteurs:**
+        Mauricio Juntolli
+        Danilo Stehling
+
+        Bijgewerkt in: 2010
+      hash_origem: 4a3ef9f1f1a39b40
+      origem: ia

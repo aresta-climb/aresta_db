@@ -91,6 +91,15 @@ precomputados:
   total_escaladas: 14
   total_setores: 1
   total_esportivas: 13
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/mapas_gerais_p0_i0.webp
   checksum_sha256: 1244b07055f4998ee6211887e7c9478c7edcd801b03edbf7f23fb78553ad79fc
@@ -98,6 +107,22 @@ arquivos_externos:
   checksum_sha256: fd306fc89c3568f4073f1a626ca74d296ec95eb431d085a43d9bbf1c4b85ed79
 - caminho: imagens/setor_vieiras_p1_i0.webp
   checksum_sha256: ada822a2c3f33f5beb31f112a7d5f1c2c0c6191a8fd80f00360682e3d5cd9059
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: 13c0e719aa885ae236e80ee9f9e70de84587800579a0cca4f455e08877762022
+- caminho: traducoes/de.binarypb
+  checksum_sha256: bd123981d7b2f7f2a082006028bd6341a5a716b6c643544c87e6b9516cb54058
+- caminho: traducoes/en.binarypb
+  checksum_sha256: 1fa1106ccc94e7d6581e6434c0430650e2a553be1bb5835f25f62d39c2c26ee6
+- caminho: traducoes/es.binarypb
+  checksum_sha256: 4951b6b46a76988d9ca8a66026f2bf6337ad6ec219491107d75e38f0464017ee
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: 73fbee52f1b4544304d84cef0eb8c06f0bd900dfffe6f648e95099ae5fe8a6b1
+- caminho: traducoes/it.binarypb
+  checksum_sha256: 169b7001b6f5aedbe74df0c7448d417d284a0565a8beafa9fe8a5a6d7015402b
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: 054371c4375dd344c0c0a9d549d8f42505af28e92c2eb3c556d5e4574224c96c
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: 36a9c8ed8b858c784f855204a74f9f57a7fa62c6472227838d5c69963e895cb4
 picos:
 - nome: Montes Claros - Vieiras
   cidade: Montes Claros
@@ -186,3 +211,12 @@ picos:
     total_escaladas: 14
     total_setores: 1
     total_esportivas: 13
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl

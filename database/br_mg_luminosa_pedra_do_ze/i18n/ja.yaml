@@ -1,0 +1,248 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  0CFMALvnC4yvfR:
+    descricao:
+      texto: プロジェクト
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  3M6IgZsc17xH17:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Pedra do Zé クライミングトポ
+
+        ![表紙](imagens/capa_p0.webp)
+
+        **Bairro dos Bentos-Lúcios - Luminosa - MG**
+        **2020年**
+      hash_origem: f181fdf6a9413040
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # クライマーへの注意事項
+
+        ![背景](imagens/orientacoes_aos_escaladores_p0_i0.webp)
+
+        ## 安全管理
+        クライミングは事故のリスクを伴うスポーツであり、外部からの救助がすぐに得られない場合があります。この点を十分に理解したうえで、クライミングを行う判断は自己責任となります。自身の安全は自分で守らなければなりません。個人の行動によって周囲の人々や自然環境を危険にさらすことがないよう、常に配慮してください。
+
+        ## スズメバチ・アシナガバチ・ミツバチ
+        ここは新しい岩場のため、スズメバチやアシナガバチ対策として殺虫スプレー（例：遠距離噴射タイプ）の携行を推奨します。一方、ミツバチの場合は殺虫剤を使用せず、その場から速やかに下降してください。ルート20番「Se meu fusca escalasse」の反対側にあたるトーテム岩の頂上に蜂の巣が確認されています。
+
+        ## 自然環境
+        山や岩場へ自由にアクセスできる権利は基本的人権であると同時に、責任をもって享受されるべきものです。私たちは常に自然環境への配慮をもって活動し、自然保護に主体的に取り組む必要があります。地元のクライマーと地権者の間で合意されたアクセス制限やルールを必ず守ってください。
+
+        ## ルート開拓
+        ルートの開拓は創造的な行為です。地域の伝統にふさわしい質の高いスタイルで行い、地元のクライミングコミュニティと将来のクライマーたちのニーズに対する責任感を示すものでなければなりません。
+
+        ---
+        *本文章はチロル宣言（山岳環境における倫理規定）から抜粋したものです。全文はこちらで閲覧できます：https://www.theuiaa.org/declarations/tyrol-declaration/.
+      hash_origem: 1b3495a38cc75c80
+      origem: ia
+  54jSG0kw9ohztZ:
+    descricao:
+      texto: トラッドルート。ギア：カム（フレンズ）#0.4〜#5 を1セット＋ナッツ＋終了点構築用ギア。
+      hash_origem: 46fd3fa6afd6d111
+      origem: ia
+  5TRykzQ8XG8LU8:
+    conteudo:
+      texto: |-
+        # 謝辞
+
+        ![ルート「Homem Curado」のライン － トポ番号18](imagens/agradecimentos_p0_i0.webp)
+
+        最初に岩場へのアクセスを許可してくださった故・前地権者の José Luis 氏に心より追悼と感謝を捧げます。また、現在もアクセスを継続して許可してくださっている奥様で現オーナーの Dona Rose さんにも深く感謝申し上げます。そして、このエリアの実現にさまざまな形で力を貸してくれたクライマー仲間の皆さん、本当にありがとう！ Bito Meyer、Diego Serrano (Kri)、Rodrigo (Braga)、Fernando Aranha、Karina Filgueiras、Paula Manso、Renato (Mineiro)、Edu Felício、Marcio Rosa、Claudia Faria、Antero Macedo、Débora Abe、Luiz Coslope（ドローン空撮画像の提供に感謝）、Azeite、Dionísio、そしてここに名前を挙げきれなかったすべての皆さんへ。
+
+        John Muir の言葉にあるように、「山が呼んでいる、行かなければならない」。
+
+        素晴らしいクライミングを！
+
+        **Bruno Matta (Kbeça)**
+
+        ![クライマー](imagens/agradecimentos_p1_i0.webp)
+
+        > [!IMPORTANT]
+        > **注意！**
+        > ここは私有地です
+        > ルールを厳守してください！
+      hash_origem: 8011a5618757e047
+      origem: ia
+    titulo:
+      texto: 謝辞
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  9Gse2Ax9VfEGFi:
+    descricao:
+      texto: ボルトルート（固定プロテクション）。ボルト12本＋終了点。
+      hash_origem: a419e109001f34dd
+      origem: ia
+  9Im8TNd20nuibv:
+    descricao:
+      texto: ボルトルート（固定プロテクション）。ボルト13本＋終了点。
+      hash_origem: 8d5f8806f2ebdfbd
+      origem: ia
+  BuBxDWpNkWMKwj:
+    descricao:
+      texto: 'ミックスルート：クラックからスタートし、その後ボルト4本。終了点はルート11番（Dá a patinha）と共有。ギア：カム #0.3〜#3
+        を1セット＋ナッツ＋ボルト4本＋終了点。'
+      hash_origem: 6b1905ea97267ce0
+      origem: ia
+  BvFmh2aKYr26wp:
+    descricao:
+      texto: 'トラッドルート：テラスからボルト1本を挟んで始まるダイヒドラル。ギア：カム #0.3〜#4 を2セット＋#5 を1個＋ナッツ＋ボルト1本＋終了点。'
+      hash_origem: 479ff5ce54e3974d
+      origem: ia
+  EJX4gCdM1qodqa:
+    descricao:
+      texto: 'ミックスルート：ボルト2本からスタート。ギア：ボルト4本＋カム #0.1〜#4 を1セット＋終了点。'
+      hash_origem: ff5afd162ecdb170
+      origem: ia
+  FUjVaYcXcZoQZU:
+    descricao:
+      texto: ボルトルート（固定プロテクション）。ボルト15本＋終了点。
+      hash_origem: 49092fd0acb7e88d
+      origem: ia
+  IpHwMs9xwfQGsS:
+    descricao:
+      texto: 'メインウォール正面のトーテム岩にあるミックスルート。ギア：カム #0.3〜#4 を1セット＋ボルト2本＋終了点。'
+      hash_origem: c64416d62d7150dd
+      origem: ia
+  JrzrWCQ5nALfih:
+    descricao:
+      texto: 'ミックスルート：クラックからスタートし、その後ボルト4本で終了点へ。ギア：カム #0.2〜#1 を1セット＋C3＋ボルト4本＋終了点。'
+      hash_origem: 64e75979c48ca222
+      origem: ia
+  Kx6IkoV4cofNEU:
+    descricao:
+      texto: 'トラッドルート：「Santinha」の右側から始まるダイヒドラル。終了点はルート15番（Meninas Massachussets）と共有。ギア：カム
+        #0.2〜#4 を1セット＋#0.75・#1 各1個＋ナッツ。'
+      hash_origem: 372c39447426c738
+      origem: ia
+  Lsr0BWSVmYdJW2:
+    descricao:
+      texto: ボルトルート（固定プロテクション）。終了点はルート14番（Iluminosa）と共有。ボルト9本＋終了点。
+      hash_origem: fb0d942bf9cab0fd
+      origem: ia
+  Mqa0kJiUvcLhMS:
+    descricao:
+      texto: 'ミックスルート。ボルト9本＋終了点＋カム #0.3〜#2 を1セット。'
+      hash_origem: eead30ece4ec214f
+      origem: ia
+  Qd1JNW6aH0R2Na:
+    conteudo:
+      texto: |-
+        # ロケーション＆アクセス
+
+        ## 試験的アクセス
+        ここはまだ新しいエリアであり、地権者にとって敷地内に多くのクライマーが訪れるのは初めての経験です。そのため、エリアのルールを厳守し、地元住民の方々に対して礼儀正しく接し、訪問による影響を最小限に抑えるよう心がけてください。
+
+        ## 駐車場
+        駐車スペースは限られています（停め方にもよりますが約6台分）。左側に標識のある駐車エリアがあり、そこに駐車協力金を入れる箱が設置されています。満車の場合は道路を引き返し、通行の妨げにならないように駐車してください。
+      hash_origem: 76049e7f4e4a1146
+      origem: ia
+    titulo:
+      texto: ロケーション＆アクセス
+      hash_origem: 6c97e74a7420f09b
+      origem: ia
+  R2tkEuTlL70gIM:
+    descricao:
+      texto: 'ミックスルート：トーテム岩の上からスタートし、ボルト6本の後にクラックを登ってテラスへ抜ける。終了点はルート13番（Fenda da árvore）と共有。ギア：カム
+        #0.2〜#5 を1セット＋ボルト6本＋終了点。'
+      hash_origem: 3703c713c9251697
+      origem: ia
+  SQPqMKcqQz34R7:
+    conteudo:
+      texto: |-
+        # クレジット
+
+        **Pedra do Zé クライミングトポ**
+        **第1版 / 2020年**
+        **更新：2020年8月**
+
+        ## 制作・執筆・写真
+        **Bruno Matta (Kbeça)**
+        brunommatta@gmail.com
+
+        ## グラフィックデザイン・レイアウト
+        **Débora Abe**
+        deboraabe.projetos@gmail.com
+
+        デジタル版のご利用を推奨します。印刷はお控えください。
+      hash_origem: 3c3b3e9a534736ac
+      origem: ia
+    titulo:
+      texto: クレジット
+      hash_origem: 49076adae25cec04
+      origem: ia
+  VPKP8A0IRKsWqb:
+    descricao:
+      texto: ボルトルート（固定プロテクション）。ボルト9本＋終了点。
+      hash_origem: 29ea21167ea41b0c
+      origem: ia
+  WLwQOBRXnNxhNn:
+    descricao:
+      texto: プロジェクト
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  dg5vI8d9Hw9SlP:
+    descricao:
+      texto: ボルトルート（固定プロテクション）。ボルト9本＋終了点（ルート23番と共有）。
+      hash_origem: ec5fb9a9af2a52b9
+      origem: ia
+  due8br48kvPU16:
+    descricao:
+      texto: プロジェクト
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iZT9NWsIoHMlmX:
+    descricao:
+      texto: プロジェクト
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  kkyA1mXLfkPjim:
+    descricao:
+      texto: プロジェクト
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  sxIYhHCrlQ6L3i:
+    descricao:
+      texto: メインウォール正面のトーテム岩にあるルート。ボルト5本＋終了点。
+      hash_origem: a0a77014c93b9d44
+      origem: ia
+  tVlWggyUBoxP39:
+    descricao:
+      texto: 'ミックスルート：シンクラックからスタートし、その後ボルト8本＋終了点。ギア：カム #0.1〜#1 を1セット＋C3 1セット＋小サイズナッツ。'
+      hash_origem: 2d6bcdac585a848d
+      origem: ia
+  tr1eGorhBKPQFe:
+    descricao:
+      texto: 'ミックスルート（2ピッチ：1ピッチ目はボルト2本で核心部、2ピッチ目は 6sup の完全トラッド）。ギア：カム #0.3〜#3 を2セット＋カム
+        #4、#5。'
+      hash_origem: f4f56931fd3a4461
+      origem: ia
+  vCBGcXWS9H6Kjn:
+    descricao:
+      texto: 'ギア：カム #0.3〜#3 を2フルセット＋追加（#0.75、#1、#2 各1個）＋#4 を1個。'
+      hash_origem: 8c39cb15bd470719
+      origem: ia
+  wD0D3VSM4E2ptw:
+    descricao:
+      texto: 'トラッドルート：木を登ってダイヒドラルに取り付く（約8m）。50m ロープ2本で懸垂下降。ギア：カム #0.5〜#4 を2セット＋#0.3・#0.4・#0.5
+        各1個＋ナッツ。'
+      hash_origem: bc65e558c84eb1cb
+      origem: ia
+  weT5GNJcQIFFcM:
+    descricao:
+      texto: |-
+        Pedra do Zé の Setor Principal は、クラシックなトラッドルートから高難度のスポーツルートまで幅広いバリエーションを提供しています。
+
+        ![左エリア詳細](imagens/setor_principal_p1_i0.webp)
+
+        ![中央エリア詳細](imagens/setor_principal_p3_i1.webp)
+
+        ![右エリア詳細](imagens/setor_principal_p4_i1.webp)
+
+        ![トーテム岩](imagens/setor_principal_p5_i1.webp)
+      hash_origem: 203ffa5e7761a3d4
+      origem: ia

@@ -1,0 +1,442 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  2PN0hdPgKiw2nm:
+    descricao:
+      texto: Bloque saliendo del agujero en el lateral del bloque con presas bajas,
+        yendo recto hacia la salida por arriba en buenas presas.
+      hash_origem: d9122dbb494f1d4f
+      origem: ia
+  2YynBS9LH86nCk:
+    descricao:
+      texto: Salida con la izquierda en una pinza con apoyo de pulgar y la derecha
+        en la presa de al lado.
+      hash_origem: 912cd43243c5fb34
+      origem: ia
+  2lJtMf7XNJiLMM:
+    descricao:
+      texto: Salida desde la sección más baja del bloque hasta el inicio de Carcará,
+        terminando en la cara desplomada. ¡Clásico!
+      hash_origem: 4d6522e4a31f954c
+      origem: ia
+  32vqwjDDtOzXgH:
+    descricao:
+      texto: Comienza en la misma salida de “Sem querer” y sigue hacia la derecha
+        por la fisura horizontal hasta la salida de “Pôr-do-sol”.
+      hash_origem: 51eeebf83ecdb28e
+      origem: ia
+  4YFr3w1wQIFWTb:
+    descricao:
+      texto: Sale de las presas grandes en el lado derecho del bloque y sale recto
+        por la parte más baja.
+      hash_origem: 2a98cdac28fa2422
+      origem: ia
+  4onIN9Ga05O9Kr:
+    paginas.explorar.conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+        # PEDRA RACHADA BOULDERING
+
+        ![Foto: Eric Dornellas - Escalador: João Francischetto](imagens/capa_p0_i1.webp)
+      hash_origem: 8c971068da0ee340
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # AVISO
+
+        ![Aviso](imagens/aviso_p0_i0.webp)
+
+        Los bloques del Setor Horizonte aún no han sido muy transitados por la escalada, por lo que muchos bloques todavía presentan presas quebradizas y puntos que requieren atención. Hemos intentado evaluar todas las posibilidades y retirar la roca suelta que no ofrece seguridad, pero con una actividad de escalada intensa se descubren nuevos betas y se utilizan nuevas presas, aplicándoles mayor fuerza. Por eso, pedimos a todos MUCHA ATENCIÓN durante la escalada en este nuevo sector. Prueba siempre cada presa antes y comprueba que esté firme y segura para usarla. ¡La seguridad siempre es lo primero!
+      hash_origem: 1ab1c530eb6e482a
+      origem: ia
+  58S3O2tawZtbJ0:
+    descricao:
+      texto: Bloque de la vieja escuela. Aún sin betas.
+      hash_origem: 6c44640724f52338
+      origem: ia
+  5Piki2ZHYJtUuU:
+    descricao:
+      texto: Extensión de “Base aérea”. Inicia con ambas manos en la laja en forma
+        de “L” y sigue hacia la derecha.
+      hash_origem: d7d5958a38b6c780
+      origem: ia
+  67SCGGFA4Fh6Aq:
+    descricao:
+      texto: Salida con las manos juntas en una laja / cazo en el lado derecho, siguiendo
+        por la arista.
+      hash_origem: fc29fbddd42cf659
+      origem: ia
+  6VUAenrPo4zBoD:
+    descricao:
+      texto: ¡Salida con la derecha en una regleta baja y la izquierda en una pinza
+        en el techo, pasando a la cara más desplomada con movimientos increíbles!
+      hash_origem: d3520f87a4c930e1
+      origem: ia
+  7o7obsv0PmlAUN:
+    descricao:
+      texto: Salida en las presas bajas del lateral izquierdo del bloque, haciendo
+        la travesía por buenas presas hasta salir por la parte más alta a la derecha.
+      hash_origem: 785824f8e195b361
+      origem: ia
+  9DJBUZ8WYP5bGA:
+    descricao:
+      texto: Salida en la presa grande, saliendo recto por arriba.
+      hash_origem: b2f9efc26c849574
+      origem: ia
+  9U1MyMKZQQmPvt:
+    descricao:
+      texto: Bloque clásico.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  9WJVIaLFjkSt8r:
+    descricao:
+      texto: Bloque junto al árbol, saliendo con la mano derecha en una invertida
+        y la izquierda en una regleta pequeña, escalando recto por la cara alta del
+        bloque.
+      hash_origem: 3c98945ba93e2b2a
+      origem: ia
+  AuajRB5vjKPVvb:
+    conteudo:
+      texto: |-
+        # Cómo llegar
+
+        Track de Wikiloc desde el estacionamiento hasta los bloques:
+
+        https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
+      hash_origem: dae46f2ae70f8eda
+      origem: ia
+    titulo:
+      texto: Cómo llegar
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  BpqX5AUQRN1daP:
+    descricao:
+      texto: Salida con la mano derecha en el cazo alto y la izquierda en la presa
+        de al lado, yendo hacia la izquierda para salir por la placa tumbada.
+      hash_origem: 1138b08f25af0387
+      origem: ia
+  F5OEqY3OPAYPSQ:
+    descricao:
+      texto: Comienza con las manos juntas en el cazo más a la izquierda, escalando
+        por la parte más baja.
+      hash_origem: 31eeafa18f139710
+      origem: ia
+  GIdu44nruJBHyB:
+    descricao:
+      texto: ¡Bloque de la vieja escuela! Salida con las manos en la laja baja y escala
+        recto hacia una regleta clásica, con salida a una presa positiva.
+      hash_origem: b7ccd5d27cc63f34
+      origem: ia
+  J9HaIMdkV2P9n6:
+    descricao:
+      texto: ¡Bloque con movimientos increíbles! Salida con las manos juntas en una
+        presa lateral a la izquierda, subiendo recto por el centro del bloque.
+      hash_origem: d833c09efe50454b
+      origem: ia
+  JBQhRIDquBb9dZ:
+    descricao:
+      texto: Comienza en las lajas bajas, igual que Farol, pero atraviesa hacia la
+        derecha para salir por el lateral del bloque.
+      hash_origem: 031e165b824c9a8d
+      origem: ia
+  JFCzIRUDeeJekj:
+    descricao:
+      texto: Comienza con las manos juntas en una presa lateral y sigue hacia la izquierda
+        del bloque con la salida por la panza lateral.
+      hash_origem: fcca2dbd1fbf27c9
+      origem: ia
+  Jl4UkP0YJVqqyL:
+    descricao:
+      texto: Bloque por los cristales en el lateral del bloque, yendo recto hasta
+        el paso clave en la salida.
+      hash_origem: 3abd92be30d4713e
+      origem: ia
+  MATwXZ9TVqr6b1:
+    descricao:
+      texto: Comienza como “Cambeva”, pero sale por la derecha del techo.
+      hash_origem: f55dcf8d31e8b350
+      origem: ia
+  QeGgLhoOXIUevn:
+    descricao:
+      texto: Salida desde las lajas en la parte baja del bloque, yendo recto hasta
+        unas regletas para hacer la salida por buenas presas en la proa.
+      hash_origem: 1d8300899f960ba7
+      origem: ia
+  Qv2yoysFkacnAN:
+    descricao:
+      texto: Salida en las presas bajas de la “franja blanca” del bloque, escalando
+        recto.
+      hash_origem: e2746e3889a55136
+      origem: ia
+  Sc5nTDosTUQcqs:
+    descricao:
+      texto: Bloque clásico por la arista del bloque, saliendo con las manos juntas
+        en el cazo de la parte baja.
+      hash_origem: ef4eef234db508a6
+      origem: ia
+  TDTk2rVJTkPN0O:
+    descricao:
+      texto: Salida sentado con ambas manos en un canto plano clásico y sube recto.
+        Una salida delicada...
+      hash_origem: 38f34aecd38369ce
+      origem: ia
+  VuH0Ym4Di03rNV:
+    descricao:
+      texto: Comienza con las manos juntas en una pinza/regleta, yendo hacia un romo
+        con una salida técnica.
+      hash_origem: b8ae36e39c0abcb1
+      origem: ia
+  W0fBNuhC1ju702:
+    descricao:
+      texto: Bloque por la placa del bloque, saliendo de presas obvias y yendo hacia
+        la izquierda hasta la salida por el final de la arista.
+      hash_origem: 933f226efd78ee57
+      origem: ia
+  WZ0N8Nbgrob3er:
+    descricao:
+      texto: Sale en una regleta lateral de izquierda y un pico de derecha.
+      hash_origem: bc95112aa0a7f74c
+      origem: ia
+  YtKG68FwJ9BiGZ:
+    descricao:
+      texto: Salida en el cazo a la derecha de la panza, yendo hacia la derecha y
+        saliendo por arriba en el centro del bloque.
+      hash_origem: fcb4e63b46ad92e9
+      origem: ia
+  Z5Izh1fxoFGq6m:
+    descricao:
+      texto: Comienza con ambas manos en una regleta y escala recto por regletas clásicas
+        hasta el top.
+      hash_origem: 4e5842d643459de4
+      origem: ia
+  Z5QRGUzf3wJE55:
+    descricao:
+      texto: Saliendo en Carcará y terminando en Juruva.
+      hash_origem: 0d9a52da22503f1b
+      origem: ia
+  Zf1Tg3vt0F7X4g:
+    descricao:
+      texto: Saliendo de la presa invertida con la izquierda y del romo con la derecha.
+      hash_origem: 50fd167e397817e6
+      origem: ia
+  Zx6aO4Xt07Eoye:
+    descricao:
+      texto: Bloque clásico.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  aUkqQAIOut6xYu:
+    descricao:
+      texto: Salida desde una pinza grande con la mano derecha y otra pinza más pequeña
+        con la izquierda.
+      hash_origem: baf731b5d2ee295f
+      origem: ia
+  c17EdmiaqMkBHd:
+    descricao:
+      texto: Salida en una pinza de mano izquierda y mano derecha en un canto plano
+        / regleta.
+      hash_origem: ca1f9d42bb1ed2bb
+      origem: ia
+  dIovjntHyMIh8K:
+    descricao:
+      texto: Salida desde una regleta de izquierda y otra regleta un poco más alta
+        de derecha, yendo recto con salida por una placa técnica.
+      hash_origem: 7862be6cb1f7874a
+      origem: ia
+  dXJT8RGNupfs5s:
+    descricao:
+      texto: Bloque clásico.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  fBrJk1J8EdjfP0:
+    descricao:
+      texto: Comienza en las presas más bajas a la derecha del bloque, con un paso
+        clave de salida, haciendo la travesía para salir por la parte izquierda.
+      hash_origem: b79c48f36531826d
+      origem: ia
+  fQtbRfpwAhwP7N:
+    descricao:
+      texto: Escalada por la arista del bloque. Mano derecha en una microrregleta
+        y la izquierda en un agujero en el lateral.
+      hash_origem: 4525b5d7f8e1facb
+      origem: ia
+  fUhfpyN6nQrSWc:
+    descricao:
+      texto: Salida en las presas bajas a la derecha del bloque, yendo hacia el lateral
+        por la veta de cristales hasta la salida por los cristales de la derecha.
+      hash_origem: 5933655df9d93d0b
+      origem: ia
+  fjKSAN9kHptrg6:
+    descricao:
+      texto: Salida sentado con ambas manos en la presa obvia de la base de la proa
+        y escala recto.
+      hash_origem: 940bdea1865677e8
+      origem: ia
+  hrcCn87Pwp2pLa:
+    descricao:
+      texto: 'AVISO: El bloque tiene una gran sección en el centro con una línea clásica
+        muy obvia y alta, pero ese bloque no parece sólido y aún no ha sido probado
+        mediante rápel.'
+      hash_origem: b0764969eeca8ad8
+      origem: ia
+  i05Boj0FNXGpfl:
+    descricao:
+      texto: Bloque en el lateral izquierdo del bloque, con salida en las presas bajas,
+        subiendo recto hasta la salida por arriba.
+      hash_origem: 6b587aa7e8845484
+      origem: ia
+  i7DNgPqN72loGR:
+    descricao:
+      texto: Comienza como “Sem querer” y escala toda la fisura lateral, saliendo
+        por arriba en “Base aérea”.
+      hash_origem: 3962b2c853bf3408
+      origem: ia
+  iJ3eCQa5jyTTgw:
+    descricao:
+      texto: Salida sentado con la mano derecha en un canto plano romo y la izquierda
+        en una fisura vertical, escalando hacia la izquierda.
+      hash_origem: 04e47c726e31d320
+      origem: ia
+  jakQSIsSo2au6n:
+    descricao:
+      texto: Misma salida del bloque “Trinca ferro”, iniciando en la sección más baja
+        del bloque y siguiendo hacia la derecha para terminar en Beija Flor. ¡Increíble!
+      hash_origem: 858a20f3719350e5
+      origem: ia
+  jqvzJjjtaIifkv:
+    descricao:
+      texto: Comienza bajo en la laja más a la izquierda del bloque, con movimientos
+        potentes hasta la salida a la izquierda de la fisura.
+      hash_origem: 1ab781b2c10b9bbf
+      origem: ia
+  k7o5hIx7oH5ft6:
+    descricao:
+      texto: Línea en el bloque de al lado, con salida en la parte baja de la derecha,
+        sin usar los bloques inferiores, siguiendo por toda la arista.
+      hash_origem: 80a31ed1fcaa350b
+      origem: ia
+  lEkdXpqOYaLCML:
+    descricao:
+      texto: ¡Clásico! Salida con la derecha en una regleta baja y la izquierda en
+        una pinza en el techo, yendo hacia la cara derecha con un movimiento fuerte
+        a una presa lateral perfecta a la izquierda.
+      hash_origem: 32f80a41fc30eb9d
+      origem: ia
+  mE3qfosSuHNyTa:
+    descricao:
+      texto: 'Foto: Eric Dornellas - Escaladora: Lívia Gonçalves'
+      hash_origem: 5894a4c7986114a3
+      origem: ia
+  n1m3cqk1CH4Flb:
+    descricao:
+      texto: Comienza con la derecha en una regleta y la izquierda en una presa pequeña,
+        con un movimiento técnico de salida y escalada por presas grandes.
+      hash_origem: e261a691ea7af3f5
+      origem: ia
+  nbZskdo9d4H0hF:
+    descricao:
+      texto: Extensión de “Calliandra”. Comienza con la mano derecha en una regleta
+        debajo del canto de inicio de “Flor do Cerrado” y la izquierda en una regleta
+        rugosa.
+      hash_origem: 793bf3b9dae8b13f
+      origem: ia
+  nnYIlTwIYD9Wlp:
+    descricao:
+      texto: 'NOTA: Herança de Ferro parecía haber sido escalada anteriormente. Consultamos
+        a varios escaladores locales, pero nadie reconoció el bloque. Si alguien recuerda
+        la línea, póngase en contacto para actualizar el croquis.'
+      hash_origem: a4d60f8d42595d0d
+      origem: ia
+  oVYpBeff2FDcNn:
+    conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+
+        ![Foto: Eric Dornellas - Escalador: Davi Oliveira](imagens/introducao_p0_i0.webp)
+
+        Todos los bloques de esta guía se encontraban, en el momento de su apertura, sin rastros de escalada previa, por lo que todas las ascensiones se consideran “nuevas”. En caso de que alguna de las líneas presentadas ya haya sido escalada anteriormente y sea reconocida, pedimos que contacten con alguno de los responsables:
+
+        @davi.oliverna
+        @jpfrancischetto
+      hash_origem: 409b8bdb80418a48
+      origem: ia
+    titulo:
+      texto: Introducción
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  oddAoHJ1Wn52fm:
+    descricao:
+      texto: Sale con la izquierda en una gran presa invertida y la derecha en una
+        presa en oposición (gaston), escalando por la cara del bloque.
+      hash_origem: 54682257218f5ee5
+      origem: ia
+  oq2HvgJAAgqgMg:
+    descricao:
+      texto: Salida con la mano izquierda en la regleta lateral y la derecha en el
+        cristal bajo en la arista del bloque, yendo recto hasta dos regletas, con
+        un movimiento fuerte hacia un cazo en la salida.
+      hash_origem: e3caa164ba3dbb09
+      origem: ia
+  qCwdrE3BSoGsYH:
+    descricao:
+      texto: Bloque clásico.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  ql2b16RyuupPW0:
+    descricao:
+      texto: Salida en la presa grande, haciendo la travesía para salir por la cara
+        izquierda del bloque.
+      hash_origem: 4e412f7d48457234
+      origem: ia
+  tvJiro8YwLTBx0:
+    descricao:
+      texto: Salida con la mano izquierda en la laja lateral y la mano derecha en
+        el canto plano bajo, yendo hacia la derecha hasta un movimiento fuerte en
+        un canto liso.
+      hash_origem: f18b8305d8096ce9
+      origem: ia
+  wEvrmwvsMQ9L8w:
+    descricao:
+      texto: Comienza más a la derecha, en una regleta lateral de izquierda y un pico
+        de derecha.
+      hash_origem: 1720b46678c78ae3
+      origem: ia
+  xdwgIYlJK2rTz1:
+    descricao:
+      texto: Bloque de movimientos muy específicos. Ambas manos comienzan juntas en
+        una muy buena presa invertida en la fisura horizontal y sube recto.
+      hash_origem: 5c3fc98953f5bc7b
+      origem: ia
+  xsxNv7ohDyb0i7:
+    descricao:
+      texto: Salida en las presas bajas de la derecha del bloque, subiendo recto hasta
+        la salida en la parte más alta.
+      hash_origem: af6724768a7d8fd5
+      origem: ia
+  y4MQNt0TrJjMoR:
+    descricao:
+      texto: Comienza en las presas bajas a la derecha del bloque, yendo por abajo
+        hacia el lateral del bloque hasta los cristales que permiten salir el highball.
+      hash_origem: 3371e00cc92bca3b
+      origem: ia
+  yFjGfTdHnQhMV1:
+    descricao:
+      texto: Variante de “Horizonte”. Comienza de pie con ambas manos en una presa
+        en forma de “L” y escala ligeramente hacia la izquierda usando pequeñas regletas
+        en la roca.
+      hash_origem: 388db4542fd6881b
+      origem: ia
+  z6QWhw1UxwQ3eX:
+    descricao:
+      texto: Salida en el cazo más a la izquierda del bloque, yendo recto por presas
+        grandes.
+      hash_origem: 009a2e3011733d73
+      origem: ia
+  zA8I9CcpUUdw4Q:
+    descricao:
+      texto: 'Consejo: Para que la caída sea más segura, coloca algunos crash pads
+        como “cuña” por debajo de la colchoneta principal que te protegerá, entre
+        las dos rocas que estrechan la base. La zona de caída de los bloques está
+        justo en este punto.'
+      hash_origem: d8b03777576101f6
+      origem: ia

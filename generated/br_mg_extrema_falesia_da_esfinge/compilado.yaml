@@ -499,6 +499,15 @@ precomputados:
   total_escaladas: 18
   total_setores: 3
   total_esportivas: 11
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/capa_p0_i0.webp
   checksum_sha256: 56daa5170fca8f755403b22fe482288fca9d7d317292ec940dec00a16440bf7f
@@ -564,6 +573,22 @@ arquivos_externos:
   checksum_sha256: bb940d368c3a5760303e3b7ea86b550c1656a2f311b57071be80821d00e9b4c8
 - caminho: imagens/setor_roca_master_p7_i0.webp
   checksum_sha256: bb940d368c3a5760303e3b7ea86b550c1656a2f311b57071be80821d00e9b4c8
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: 217d98a6b7bd3d64ab8ab7d23a39ba7ed46cf604353f5617e748168a6a4fd54a
+- caminho: traducoes/de.binarypb
+  checksum_sha256: 8db7f6242b2e9234a5126b2a0f4cc672bd8e1000c6923db28d6aa316c228f44e
+- caminho: traducoes/en.binarypb
+  checksum_sha256: d870256b2fdced7fa8f2af47a79e36782ab00a25eee22deff5f7c048097ebc83
+- caminho: traducoes/es.binarypb
+  checksum_sha256: 4a64e041db67597f240e74541122bf95400c3065f294a5fdbb0d73ac301a6a90
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: 7b2c8a90dd5c1914105e2ab8f45a0e29101262b2aee0c1e6e21c455c26131c3b
+- caminho: traducoes/it.binarypb
+  checksum_sha256: d1b691f4f3cc5cc5977b8e5ddd1b989d4e118a5631bc24687dc0841602a5e6b5
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: 0ab99ff39d2f6746d2d4c65446385b49867bfd672529f1bd9ca7f7c391392019
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: 9d52415ddebf93d42228297fac37aaad83ca2d7af480481dfacabac35b2493d2
 botoes:
 - texto: Capa
   destino:
@@ -1063,3 +1088,12 @@ picos:
     total_escaladas: 18
     total_setores: 3
     total_esportivas: 11
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl

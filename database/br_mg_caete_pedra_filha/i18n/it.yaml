@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  J7aXhhOuKqgLtF:
+    resumo:
+      texto: Guida della Pedra Filha, situata a Caeté, MG. Offre vie sportive tecniche
+        in due settori principali.
+      hash_origem: 45e84fe63cd90ef0
+      origem: ia
+  U5P9offw9HoqyT:
+    descricao:
+      texto: Il Setor de Baixo della Pedra Filha (Pedrinha) si trova sulla Parete
+        Nord e conta vie che vanno dal 5º al 9º grado, inclusi tratti in artificiale
+        (A0).
+      hash_origem: 28c9b6fa563db4d6
+      origem: ia
+  VBhfxuMtfq7Opr:
+    descricao:
+      texto: Il Setor de Cima della Pedra Filha (Pedrinha) presenta vie sportive tecniche
+        su quarzite, con gradi dal 5º all'8º grado. L'esposizione è prevalentemente
+        Sud-Ovest.
+      hash_origem: d74096f2c903c21b
+      origem: ia

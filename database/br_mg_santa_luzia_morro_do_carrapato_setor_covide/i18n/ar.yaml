@@ -1,0 +1,458 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  1dhPraNFUq8viA:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 6× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: 9c2e800da130089c
+      origem: ia
+  3YtzNWTuqBidGi:
+    paginas.comunidade.conteudo:
+      texto: "# المراجع\n\nFEMEMG. Guia de elaboração de croquis - Federação de Montanhismo
+        e Escalada do Estado de Minas Gerais (FEMEMG). – 1. ed. – Nova Lima, MG :
+        Ed. dos Autores, 2022.\n\nPETER, Denis Renner. Design da Informação centrado
+        no usuário: uma proposta de representação das variáveis informacionais nos
+        croquis e na catalogação de vias de escalada tradicional. 2019. Dissertação
+        (Mestrado em Design) - Universidade Federal de Pernambuco, Recife, 2019.\n\nTAYLOR,
+        J. (2006). Mapping adventure: a historical geography of Yosemite Valley climbing
+        landscapes. Journal of Historical Geography, 32(1), 190–219. doi:10.1016/j.jhg.2004.09.002\n\nCODEMGE.
+        Teaser de Ativos Imobiliários - Terrenos. 2021. http://www.codemge.com.br/wp-content/uploads/2021/11/teaser-ativos-imobiliarios-terrenos-v4.pdf.
+        تاريخ الاطلاع: 17/04/2024.\n\n---\n\nدليل التسلق - Morro do Carrapato  \nإنتاج
+        Rota Pedestre  \nRubens Weil  \nالطبعة الأولى - 2024"
+      hash_origem: 783b252b90b8f7e6
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # دليل تسلق MORRO DO CARRAPATO
+
+        Santa Luzia، ميناس جيرايس، البرازيل
+
+        BETA - V1.0
+
+        ![الغلاف](imagens/capa_p0.webp)
+      hash_origem: e3d169e0eddd6f3e
+      origem: ia
+  5VVIT3Mm8ARBeK:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  6w8zkp69MctGlM:
+    descricao:
+      texto: |-
+        | الرقم | اسم المسار | P1 |
+        |---|---|---|
+        | 4 | Coronavaco | IIIsup/IV (1+2) |
+        | 5 | Exclusão social | V (3+2) |
+        | 6 | Expunick | Vsup (5+2) |
+        | 7 | Y de Covide | VIsup (5+2) |
+        | 8 | Vitiligovide | VIIb (5+2) |
+        | 9 | Fayserchover | VIIIb (6+2) |
+        | 10 | Covid com C maiúsculo | VIIIc (6+2) |
+        | 11 | Omicon Ônibus | VIIc (7+2) |
+        | 12 | Omicon Ôndas | VIIIa (6+2) |
+        | 13 | Aracnocovide | VIIc (6+2) |
+      hash_origem: 49ba4c21fce3670f
+      origem: ia
+  7IJ57Hzf0hDyWZ:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  8wHmWAFw0v3Dc7:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 40 م
+        - 6× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: 33e4d25fe85eff28
+      origem: ia
+  907rN8s2gDHlN6:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 20 م
+        - 1× ربطة سريعة قصيرة (كويك درو)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - يمكن استخدام هذا المسار بالاشتراك مع مسار Astracênica، مع وضع حماية للحبل عند حافة الصخر.
+      hash_origem: f9f66a114ee5275c
+      origem: ia
+  91AMT03TYHK0Y9:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  AtuWGN7mpbOfye:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - لتجهيز التسلق بالحبل العلوي (توب روب)، استخدم المرساة اليمنى لتجنب احتكاك الحبل بحافة الصخر.
+      hash_origem: 7daf16dcd6e771bb
+      origem: ia
+  B7FzJ1PHuMEy4S:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  E7OPzgL63pG512:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  F2CxOUwmyooHLV:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: b403eb61d5587b54
+      origem: ia
+  GUb1n2EBklftzl:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 40 م
+        - 6× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: 33e4d25fe85eff28
+      origem: ia
+  GtpoqLoMt4oDFF:
+    descricao:
+      texto: |-
+        | الرقم | اسم المسار | P1 |
+        |---|---|---|
+        | 14 | Cepadedos | VIIb (4+2) |
+        | 15 | Cepalangos | VIIa (5+2) |
+        | 16 | Cepacol | VIIb (4+2) |
+        | 17 | Deltazin | VIIb (4+2) |
+        | 18 | Ignorância do Deltacron | VIIb (4+2) |
+        | 19 | Covidenhoca | VIIa (4+2) |
+        | 20 | B1B2 | VIIc (4+2) |
+        | 21 | Oxforte | VIIIa (5+2) |
+        | 22 | Arco do delta | VIIa (5+2) |
+        | 23 | Sequela virótica | VIIIb (4+2) |
+        | 24 | Carga viral | VIIb (4+2) |
+        | 25 | Sou T.I. | VIIIc (5+2) |
+        | 26 | Antígeno | VIIIa (4+2) |
+        | - | Marreta imune | VIIb (5+2) |
+        | - | Encosto gripal | VIIb (5+2) |
+        | - | Virose operária | VIIIc (5+2) |
+        | - | Covidinho | VIIb (4+2) |
+        | - | Covide hepática | VIIa (7+2) |
+      hash_origem: f611651318d94abb
+      origem: ia
+  HLfsMtPSZOeInR:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  KPp695ud4QtKZc:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  MdfhNHH4iLVhUA:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - نقطة التثبيت (المرساة) غير مرئية من مستوى الأرض.
+      hash_origem: 858254805aac436d
+      origem: ia
+  MmKZYOJSYCjO7g:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 60 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - نقطة التثبيت (المرساة) أحادية حالياً؛ لذا نوصي باستخدام مرساة المسار المجاور على اليمين (Astracênica).
+      hash_origem: 7881ebd07400784b
+      origem: ia
+  MnILT3c0qTgDqb:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 20 م
+        - 3× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: 89995546f9b4dd82
+      origem: ia
+  PlVKHlZbgKz0mt:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 60 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: 4924500c520a6c9c
+      origem: ia
+  RZ0TO1rrIaNvey:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - نقطة التثبيت (المرساة) غير مرئية من مستوى الأرض.
+      hash_origem: 858254805aac436d
+      origem: ia
+  Uh5mq46IClk0f3:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  VpZOS8iIsleXDY:
+    conteudo:
+      texto: |-
+        # كلمة المحرر
+
+        جاء ذكر اسم «Morro do Carrapato» لأول مرة خلال حديث عفوي مع Fábio Rocha في الأمسية الاجتماعية لنادي Centro Excursionista Mineiro - CEM مطلع عام 2024. وفجأة برزت فرصة وجود جدار صخري للتسلق قريب من المنزل في Santa Luzia. كانت معلوماته تعود إلى زيارة قديمة جداً، ولم يكن يعرف الوضع الحالي للمكان. وعند عودتي إلى المنزل، تفحصت الموقع عبر Google Earth، مما ذكّرني بوجود مضمار للدراجات الجبلية في تلك المنطقة وهو XCO Frimisa.
+
+        بعد ذلك بدأت الأمور تتيسر تدريجياً. تواصلت مع صديق من هواة الدراجات يُدعى Fredinho، فأحالني إلى صديق قد يمتلك معلومات أوفى عن الصخور هناك وهو Alessandro. وما إن تواصلت معه حتى أرسل لي قائمة المسارات التي بحوزته، فأبرقت عيناي وأنا أقرأ درجات 7b و7c وما شابه (ليس لأنني أتسلق هذه الدرجات، ولكنني فكرت فوراً أنها ستوفر لقطات فوتوغرافية رائعة).
+
+        بقي أن أستكشف المكان بنفسي. في يوم شديد الحرارة، ركبت دراجتي وصعدت طريق Estrada das Maravilhas ثم انحدرت عبر مسار XCO، وفي نهايته عثرت على قطاع Setor Pedreira. اضطررت للعودة في ذلك اليوم لظروف طارئة، ثم استكشفت بقية القطاعات لاحقاً في زيارة سيراً على الأقدام. في قطاع Setor Covide، يوجد مسار مفتوح عند كل متر من الصخر. أمر مذهل! مدرسة تسلق حقيقية تضم جميع الدرجات! كانت المنطقة لا تزال بحاجة إلى تنظيف، وهو ما أنجزناه عبر مبادرة تطوعية أطلقتها في نادي CEM، وحظيت بدعم كبير من Fábio وThays وAllysson، الذين أدين لهم بالكثير لتبنّيهم هذه الفكرة. شكراً جزيلاً!
+
+        وهكذا عاد التسلق إلى الحياة في Morro do Carrapato، ولا يزال أمامنا الكثير لننجزه، بما في ذلك تطوير هذا الدليل.
+
+        **Rubens Weil**
+
+        إنستغرام: [@morrodocarrapato](https://www.instagram.com/morrodocarrapato)
+
+        ## التنظيم والإنتاج
+
+        ![Rota Pedestre](imagens/introducao_p0_i3.webp)
+
+        ![Conto - مجموعة التصوير الوثائقي](imagens/introducao_p0_i1.webp)
+
+        ## الدعم
+
+        ![Centro Excursionista Mineiro - CEM](imagens/introducao_p0_i0.webp)
+
+        Centro Excursionista Mineiro - CEM (تسلق الجبال الواعي)
+
+        ## شكر وتقدير
+
+        - Fábio Rocha
+        - Fred Salles
+        - Alessandro Babado
+        - Thays Costa
+        - Allysson Gudu
+        - Márcio Macena
+        - Igor Baldo
+      hash_origem: d447209ea49a59e1
+      origem: ia
+    titulo:
+      texto: مقدمة
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  XZKdVJITkU9hgS:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - نقطة التثبيت (المرساة) غير مرئية من مستوى الأرض.
+      hash_origem: 858254805aac436d
+      origem: ia
+  Z0u8jcOi23Rnn7:
+    nome:
+      texto: موقف السيارات الرئيسي
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  b7rAolDIaWVZkg:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - نقطة التثبيت (المرساة) غير مرئية من مستوى الأرض.
+      hash_origem: 8de962e02b54d70b
+      origem: ia
+  di95uVia0Iwhqh:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  exaLkZFUN0Lsd8:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  fZhZb8aXNKf6C0:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 40 م
+        - 7× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - نقطة التثبيت (المرساة) غير مرئية من مستوى الأرض.
+      hash_origem: 5ff1ba058b36404b
+      origem: ia
+  hNPRfDitG1UTj0:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  iGjIBfmFpnnHTA:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 40 م
+        - 6× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - نقطة التثبيت (المرساة) غير مرئية من مستوى الأرض.
+      hash_origem: 168c329085c4807f
+      origem: ia
+  jAqGAi58Y0q0gt:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 7× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: 3c8d4dd631352ecc
+      origem: ia
+  jUJEpQg2XFRwjK:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 40 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - يستمر نحو المسار المجاور.
+      hash_origem: f41be758c3f6a0e2
+      origem: ia
+  sZ3Bp7wmJUZY1y:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 4× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: ac2d79ee837367ab
+      origem: ia
+  urABKQijot49Lk:
+    conteudo:
+      texto: |-
+        # خريطة الموقع
+
+        تقع منطقة Morro do Carrapato غرب حي Frimisa في مدينة Santa Luzia بولاية ميناس جيرايس (MG). تُدار هذه المساحة حالياً من قِبل CODEMGE وتتجاوز مساحتها 2,166,200 م² (CODEMGE, 2021, p.44). كما يضم الموقع مضمار الدراجات الجبلية XCO Frimisa، ومساراً للمشي والجري، ونصباً دينياً (صليباً).
+
+        ## الوصول
+
+        يتم الوصول من تقاطع شارع Rua JX مع شارع Rua LX في حي Frimisa. ابدأ السير صعوداً باتجاه خزان مياه COPASA، وعند الوصول إليه انعطف نزولاً نحو اليمين. اعبر البوابة (واحرص على إغلاقها مجدداً خلفك) لتجد نفسك في قطاع Setor Pedreira. يستمر الدرب المؤدي إلى بقية القطاعات يمين الجدار الصخري لمسافة تقارب 560 متراً حتى مدخل قطاع Setor Micuim، ثم 130 متراً إضافية للوصول إلى قطاع Setor Covide.
+
+        ### الإحداثيات
+
+        - **موقف السيارات:** -19.75842, -43.88511 @ 733m
+        - **Setor Pedreira:** -19.75931, -43.88650 @ 770m
+        - **Setor Micuim:** -19.75634, -43.88883 @ 769m
+        - **Setor Covide:** -19.75548, -43.88961 @ 766m
+
+        ![خريطة موقع Morro do Carrapato](imagens/acesso_p0_i0.webp)
+      hash_origem: f26e00eb2a03c780
+      origem: ia
+    titulo:
+      texto: الوصول
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  vaJhlFed8TUyAw:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 30 م
+        - 5× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+
+        **ملاحظات:**
+        - نقطة التثبيت (المرساة) غير مرئية من مستوى الأرض.
+      hash_origem: 858254805aac436d
+      origem: ia
+  zE7myiPldtvlKi:
+    descricao:
+      texto: |-
+        **المعدات:**
+        - 1× حبل بطول 60 م
+        - 6× أربطة سريعة قصيرة (كويك دروز)
+        - 1× طقم مرساة مزدوجة جاهز
+      hash_origem: e4dce1765023be70
+      origem: ia

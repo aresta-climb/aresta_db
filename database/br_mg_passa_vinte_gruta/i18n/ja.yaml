@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  3K5RAqqILNw0k2:
+    conteudo:
+      texto: |-
+        # 紹介
+
+        ![ルート「Pau Mandado」を登る Juliano Magalhães。写真: Jobson Pereira](imagens/lista_de_setores_p0.webp)
+
+        Gruta de Passa Vinte は、2008年11月に友人同士のグループが最初の開拓を始めたことをきっかけに、スポーツクライミング愛好家の目的地として知られるようになりました。以来、岩質の良さ、雨をしのげるオーバーハングのルート群、そして徒歩20〜30分という比較的穏やかなアプローチのおかげで、新規ルートの開拓が途切れることなく続けられています。
+
+        現在、この岩場にはグレード IV から 11c まで約150本のルートがあり、さらに高難度のプロジェクトも多数残されています。垂壁、オーバーハング、スラブ、ルーフと多彩なスタイルのルートが揃う充実した岩場です。主な岩質は片麻岩で、バリエーション豊かなホールド形状を楽しめます。
+
+        冬は岩壁から日が抜けるのがやや遅く、中央スラブ（Positivo Central）では11時頃まで、入口の垂壁エリア（Vertical da Chegada）では13時頃まで日が当たります。一方、夏は中央スラブで9時頃、入口の垂壁エリアでは11時頃に日陰になります。直射日光を避けて登りたい場合は、時間帯とエリアを計画して訪れてください。
+      hash_origem: 87693017366a7823
+      origem: ia
+    titulo:
+      texto: 紹介
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  TkMCJs4HxzXsq5:
+    conteudo:
+      texto: |-
+        # アクセス
+
+        Passa Vinte（MG）市街地中心部から約 2.5 km の地点にある、岩場へ通じる未舗装路入口の地理座標および Google Maps リンクは以下の通りです。
+
+        座標: -22.192972, -44.236583
+
+        [https://goo.gl/maps/GV6WQ7tfJhWc2RxP7](https://goo.gl/maps/GV6WQ7tfJhWc2RxP7)
+
+        上記リンクの地点に到着したら、未舗装路を約 1 km 進み、Gruta de Passa Vinte へのトレイル入口を示す案内板まで向かってください。
+      hash_origem: 8f9038b34a635188
+      origem: ia
+    titulo:
+      texto: アクセス
+      hash_origem: 77773621025edb69
+      origem: ia
+  UKXEzopieL0Muf:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # 連絡先
+
+        ![Gruta de Passa Vinte。写真: Jobson Pereira](imagens/contatos_p0.webp)
+
+        - Jobson Pereira - Instagram: [@jobson_pereira1967](https://www.instagram.com/jobson_pereira1967)
+        - Juliano Magalhães - Instagram: [@jzmagalhaes](https://www.instagram.com/jzmagalhaes)
+        - Instagram: [@escalada_itatiaia](https://www.instagram.com/escalada_itatiaia)
+        - Instagram: [@gruta_de_p20_climbing](https://www.instagram.com/gruta_de_p20_climbing)
+      hash_origem: a9f7ea8a6b952502
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Gruta de Passa Vinte（MG）クライミングトポガイド
+
+        ![ルート「Cavalo de Tróia」を登る Felipe Camargo。写真: Fábio Moreira](imagens/capa_p0.webp)
+
+        Jobson Pereira & Juliano Magalhães
+        2023年3月
+      hash_origem: ee4bc080475aa1aa
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # 注意事項
+
+        - 安全管理は自己責任です。自分の限界をわきまえ、慎重に行動してください。
+        - 本トポに記載された情報はクライミングルートの位置を示すためのものであり、各ルートのボルト・ハンガーなどの固定支点の安全性を保証するものではありません。
+        - 本書の情報の使用または誤解によって生じた事故・損害について、著者は一切の責任を負いません。
+        - Acampamento エリアに滞在中は、常にヘルメットを着用することをおすすめします。
+        - ヘビに注意してください！アプローチのトレイルではゲイター（脚絆）または長靴の着用をおすすめします。
+        - 自然を保護し尊重してください。何も持ち去らず、ゴミはすべて持ち帰り、焚き火は行わないでください。
+        - 静寂を守ってください。岩場への音響機器の持ち込みは控えてください。
+        - 各エリアへのアクセスは私有地を通過します。牧草地の家畜に配慮し、開けたゲートは必ず閉め、他の車両の通行を妨げないよう駐車してください。
+      hash_origem: 495ead13e992b074
+      origem: ia
+    resumo:
+      texto: Gruta de Passa Vinte（MG）クライミングトポガイド
+      hash_origem: 0e2e83a3f236930f
+      origem: ia
+  nEICJEnWjyxFOj:
+    conteudo:
+      texto: Gruta de Passa Vinte は2008年11月頃からスポーツクライミング愛好家の目的地として親しまれるようになりました。現在、この岩場にはグレード
+        IV から 11c まで約150本のルートがあります。
+      hash_origem: bf1b9ae5692f47ab
+      origem: ia
+    titulo:
+      texto: 岩場について
+      hash_origem: 61113423d8826255
+      origem: ia

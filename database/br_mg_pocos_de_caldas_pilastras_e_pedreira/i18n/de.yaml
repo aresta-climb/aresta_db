@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  5pN7yJIZtS7qQY:
+    descricao:
+      texto: |-
+        ![Zugangskarte zur Pedreira](imagens/setor_a_pedreira_p0_i1.webp)
+
+        In der Nähe dieser Sektoren befindet sich außerdem ein Steinbruch (Pedreira) mit einigen Routen.
+
+        Anfahrt:
+        Richtung Pilastras fahren, aber nach dem Wasserreservoir nicht rechts abbiegen, sondern weiter geradeaus fahren. Nach zwei Bremsschwellen auf Höhe der dritten nach links blicken – dort sieht man den Steinbruch.
+
+        Hinweis: Betrachten Sie die Schwierigkeitsgrade in diesem Topo nicht als feststehende Wahrheit – es sind lediglich Vorschläge, die je nach Technik und Körpergröße der kletternden Person variieren können.
+      hash_origem: e890f7555b07752b
+      origem: ia
+  FbReUotUDqxCUZ:
+    descricao:
+      texto: "Entspannte Kletterei mit leichten Routen, ideal für Einsteiger und zum
+        Üben des Vorstiegs. \nRoute Nummer 1 beginnt rechts an der Wand, wenn man
+        ins Tal (O Vale) kommt, bzw. links, wenn man wie auf dem Foto von den Pilastras
+        herabkommt; sie ist an zwei „P“s an der ersten Sicherung zu erkennen."
+      hash_origem: 4c022e47f4842fec
+      origem: ia
+  OrRYW6sD2zPU8s:
+    conteudo:
+      texto: |-
+        # Anfahrt:
+
+        ## Koordinaten Pilastras
+        -21.796521, -46.591156
+
+        ## Koordinaten Parkplatz
+        Av. Buenos Aires, 452 - Jardim Novo Mundo
+        Poços de Caldas - MG, 37701-367 - -21.793883, -46.589829
+
+        ## Karte ab dem Parque Municipal de Poços de Caldas
+
+        ![Zufahrtskarte](imagens/como_chegar_p0_i1.webp)
+
+        Fahren Sie die Straße links vom Park Country Club (Rua Francisco Jesualdi) hinauf; an deren Ende finden Sie den Wassertank des Viertels wie auf dem folgenden Foto:
+
+        ![Wassertank](imagens/como_chegar_p1_i1.webp)
+
+        Biegen Sie direkt nach dem Reservoir rechts ab (Av. Buenos Aires) und parken Sie in der Nähe der Hausnummer 452 fast am Ende der Straße:
+
+        ![Parkplatz und Beginn des Zustiegs](imagens/como_chegar_p1_i2.webp)
+
+        Der Weg besteht durchgehend aus Schotter und ist problemlos zugänglich. Nach dem ersten Abstieg biegen Sie links ab und gehen geradeaus weiter; an der nächsten Gabelung erneut links abbiegen, und Sie stehen direkt am ersten Sektor, O Vale.
+      hash_origem: 275e9c987ff4df23
+      origem: ia
+    titulo:
+      texto: Anfahrt
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  RbH1VteSIhG0jE:
+    descricao:
+      texto: Standplatz mit mobilen Sicherungsmitteln (Klemmkeile/Friends) oder Quergang
+        zum benachbarten Standplatz.
+      hash_origem: 670f450fc870b8c1
+      origem: ia
+  sfY0p9M4Sj3LDb:
+    descricao:
+      texto: Gemischt abgesicherte Route (Bohrhaken und mobile Sicherungsmittel).
+      hash_origem: 9e4456091127bc0a
+      origem: ia
+  wm4fz1NgPkbZEM:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Topo Pilastras + Pedreira – Poços de Caldas - MG
+
+        ![Topo Pilastras + Pedreira](imagens/capa_p0_i1.webp)
+
+        ## Wichtig:
+
+        * Sie sind für Ihr eigenes Handeln verantwortlich;
+        * Seien Sie sich bewusst, dass Klettern ein Risikosport ist;
+        * Dieser Führer dient nicht dazu, Klettertechniken oder gute Sportpraktiken zu lehren, sondern lediglich erfahrenen Kletterern bei der Orientierung an den Linien der Sektoren zu helfen;
+        * Tragen Sie einen Helm: loses Gestein kann vom Gipfel herabrollen und Griffe können ausbrechen;
+        * Vorsicht vor Gifttieren;
+        * Nehmen Sie Ihren gesamten MÜLL wieder mit;
+        * Tragen Sie zum Schutz der Umwelt bei;
+        * Vorsicht vor Bienen: Vermeiden Sie Lärm und das Klettern während der starken Mittagssonne – die Bienen nisten rundum am zweiten Pfeiler;
+        * Da es sich um ein stetig wachsendes Stadtgebiet handelt, vermeiden Sie Lärm und verhalten Sie sich freundlich gegenüber der Nachbarschaft;
+        * Dies ist ein sehr sensibles Gebiet: Gehen Sie sorgsam damit um, damit auch kommende Generationen diesen wunderschönen Ort genießen können, der ein Stück Geschichte von Poços de Caldas.
+      hash_origem: 57b85435db6ed795
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Topo Pilastras + Pedreira – Poços de Caldas - MG
+
+        ![Topo Pilastras + Pedreira](imagens/capa_p0_i1.webp)
+
+        ## Wichtig:
+
+        * Sie sind für Ihr eigenes Handeln verantwortlich;
+        * Seien Sie sich bewusst, dass Klettern ein Risikosport ist;
+        * Dieser Führer dient nicht dazu, Klettertechniken oder gute Sportpraktiken zu lehren, sondern lediglich erfahrenen Kletterern bei der Orientierung an den Linien der Sektoren zu helfen;
+        * Tragen Sie einen Helm: loses Gestein kann vom Gipfel herabrollen und Griffe können ausbrechen;
+        * Vorsicht vor Gifttieren;
+        * Nehmen Sie Ihren gesamten MÜLL wieder mit;
+        * Tragen Sie zum Schutz der Umwelt bei;
+        * Vorsicht vor Bienen: Vermeiden Sie Lärm und das Klettern während der starken Mittagssonne – die Bienen nisten rundum am zweiten Pfeiler;
+        * Da es sich um ein stetig wachsendes Stadtgebiet handelt, vermeiden Sie Lärm und verhalten Sie sich freundlich gegenüber der Nachbarschaft;
+        * Dies ist ein sehr sensibles Gebiet: Gehen Sie sorgsam damit um, damit auch kommende Generationen diesen wunderschönen Ort genießen können, der ein Stück Geschichte von Poços de Caldas bewahrt.
+      hash_origem: 57b85435db6ed795
+      origem: ia
+    resumo:
+      texto: Topo der Sektoren Pilastras und Pedreira in Poços de Caldas, MG.
+      hash_origem: 9882461efedf1bfc
+      origem: ia
+  zcuFQgu37KFBnD:
+    descricao:
+      texto: |-
+        Klassischer Sektor mit Kletterei an Felspfeilern.
+        Achtung: Bienen an allen Wänden der Segunda Pilastra.
+        An der Terceira Pilastra gibt es aufgrund der Bienen noch unvollendete Projekte.
+      hash_origem: 54906025a4cdbdb2
+      origem: ia

@@ -1,0 +1,559 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  0ZG7GOwDmItMMC:
+    descricao:
+      texto: Misma salida de Cabelinho saliendo recto por el agujero.
+      hash_origem: 57a0b2b4b6cffb13
+      origem: ia
+  117Soh4aoEHw6l:
+    descricao:
+      texto: Salida agachado con las manos en dos cazos y sigue por una fisura diagonal
+        hacia la izquierda sobre cazos.
+      hash_origem: bb314ac46da48eda
+      origem: ia
+  29ZNcyB4GZmTNv:
+    descricao:
+      texto: Salida agachado con ambas manos en presas laterales buenas y sale a la
+        izquierda de la planta.
+      hash_origem: ae7c252bc8fe578d
+      origem: ia
+  2ORMfj30jI9Ore:
+    descricao:
+      texto: Salida de Tiro ao Alvo SDS y va hacia la derecha.
+      hash_origem: 9754c465d2d26c02
+      origem: ia
+  2cKX9mHLW4grYR:
+    descricao:
+      texto: Misma salida de Tiro ao Alvo, va hacia la derecha por abajo y sale por
+        Carvoeiro.
+      hash_origem: 3cb54b9d44dced71
+      origem: ia
+  2xjIUndpQYgyn3:
+    descricao:
+      texto: Salida tumbado en un cazo, siguiendo hacia la izquierda por detrás del
+        árbol y haciendo tope en Mágico de Oz.
+      hash_origem: 65b2914cd5ffa216
+      origem: ia
+  4UGPBAPaXeN7Fu:
+    descricao:
+      texto: Salida de País das Maravilhas y sale recto por arriba del bloque.
+      hash_origem: c98f54ea771add58
+      origem: ia
+  5j5RDqWyI5pH6E:
+    descricao:
+      texto: Salida agachado con mano izquierda en un agujero romo y la otra mano
+        en una regleta mala.
+      hash_origem: 7e0c08ebf59fbbb0
+      origem: ia
+  5ycigquFoRkj5h:
+    descricao:
+      texto: Salida agachado con la mano izquierda en regleta roma y la derecha en
+        regleta de media falange, con talón junto a la mano derecha, y sigue en línea
+        recta.
+      hash_origem: b48b3029d0c2aa35
+      origem: ia
+  6MTjT97QEndL2p:
+    descricao:
+      texto: Salida agachado con las manos en un cazo a la izquierda del bloque; hace
+        una travesía hacia la derecha y sale por el centro del bloque en el boulder
+        Atitude no Trecho.
+      hash_origem: cae16278e28652a9
+      origem: ia
+  6yo0LWv0gVeMFC:
+    conteudo:
+      texto: |-
+        # Introducción
+
+        **Bocaina Park** es un parque privado de deportes, ocio y bienestar ubicado a 30 km del centro de Araxá, al pie de la Serra da Bocaina. Nació de un sueño y de la unión de amigos escaladores locales que comenzaron el desarrollo del lugar hace unos 15 años, equipando las primeras vías y sectores de escalada, habilitando el acceso mediante senderos de aproximación y fomentando una buena convivencia con la comunidad local, al mismo tiempo que realizaban tareas de reforestación y preservación de la fauna y flora junto con la concientización de los visitantes.
+
+        Fue creado para impulsar los deportes de montaña en la Serra da Bocaina mediante la práctica de actividades responsables en entornos naturales y fortaleciendo el turismo deportivo de montaña en la ciudad con eventos de calidad y canales de comunicación eficaces, promoviendo la salud y la sostenibilidad. Tras una labor de estructuración y acondicionamiento, hoy se pueden practicar diversos deportes y actividades de montaña como escalada, highline, carrera por montaña, senderismo, ciclismo de montaña, vuelo libre, meditación y descanso, todo en pleno contacto con la naturaleza.
+
+        Actualmente, en **Bocaina Park** ofrecemos alojamiento en **Camping Bocaina**, con instalaciones adecuadas y cómodas para los visitantes; zona gastronómica con **Açaí Bocaina**, abierto de miércoles a domingo con bocadillos, açaí, bebidas, almuerzos y cenas; y la Casa de los Guardianes, un espacio destinado a quienes ayudan a cuidar Bocaina Park y la Serra da Bocaina.
+
+        **Bocaina Park** se encuentra en un entorno natural preservado. Nuestra intención es dejar a las futuras generaciones un lugar aún mejor y más cuidado que cuando llegamos aquí. Para ello, pedimos a todos actuar con conciencia en cada gesto, ahorrar agua, respetar a todo animal que encuentren y preservar las formas de vida que nos rodean.
+
+        ![Graduaciones de boulders en el croquis](imagens/introducao_p1.webp)
+      hash_origem: 10457f356b7d64e3
+      origem: ia
+    titulo:
+      texto: Introducción
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  7IQF5461NCjoKE:
+    descricao:
+      texto: Salida sentado con mano izquierda en regleta y derecha en pinza pequeña,
+        siguiendo hacia un romo y saliendo recto.
+      hash_origem: 88cd703cdb610053
+      origem: ia
+  8515Gc96pebpim:
+    descricao:
+      texto: Salida de Pretinho Irlandês yendo a una pinza a la derecha de la presa
+        de salida, siguiendo por repisas romas para salir por el centro del bloque.
+      hash_origem: 6cb7615bfb9dea4e
+      origem: ia
+  856X9ItsIwIOP6:
+    descricao:
+      texto: Salida de pie con mano izquierda en el pico y mano derecha en pinza pequeña
+        a la altura de la cadera, saliendo recto y siguiendo hasta el final del bloque.
+      hash_origem: 8534e35d813b2e94
+      origem: ia
+  8UHJ6PhNPy64mY:
+    descricao:
+      texto: Salida agachado con ambas manos en un cazo, siguiendo recto por una repisa
+        lateral y saliendo por la izquierda en la parte superior del bloque.
+      hash_origem: ba78918fccebedfb
+      origem: ia
+  A5CATmQ4mbzcON:
+    descricao:
+      texto: Salida sentado con las manos en dos picos bajos a la izquierda del bloque;
+        sigue recto.
+      hash_origem: 2e6956a62a8f216f
+      origem: ia
+  AzAsVbpRR8NCmD:
+    descricao:
+      texto: Salida agachado en regletas buenas y sigue recto.
+      hash_origem: 3902c6d9324441cc
+      origem: ia
+  BOIeQZAXjE3hh3:
+    descricao:
+      texto: Salida de Sucrilhos no Prato haciendo travesía hacia la derecha para
+        salir por Loboulder.
+      hash_origem: de3e77e91b636596
+      origem: ia
+  CBzxeV1m1nvHB0:
+    descricao:
+      texto: Salida con la mano izquierda en una laja en la fisura, mano derecha en
+        un cazo bajo y talón izquierdo a la altura de la mano izquierda, haciendo
+        tope en Siri Queijo.
+      hash_origem: 99e34502512a4381
+      origem: ia
+  DospLln4vrrRIa:
+    descricao:
+      texto: Salida de pie a la izquierda del bloque con las manos en cazos; sigue
+        la arista por arriba y sale por el centro del bloque.
+      hash_origem: 26d2ae01d39e25a6
+      origem: ia
+  DsRz9n1F0hk9Kt:
+    descricao:
+      texto: Salida de Jamaica Abaixo de Zero, saliendo a la izquierda de Taiti.
+      hash_origem: eab3067bc578d667
+      origem: ia
+  G3zhgcl1o5S4XO:
+    descricao:
+      texto: Salida sentado con la mano izquierda en repisa de compresión y la derecha
+        en regleta abierta por encima de la cabeza.
+      hash_origem: 738787e9715d7a0a
+      origem: ia
+  GdAqgqzZrqm0Yz:
+    descricao:
+      texto: Salida de Sananga haciendo tope en Família Bocaina.
+      hash_origem: 02874166d8961778
+      origem: ia
+  HLaAx8pUzCP1HW:
+    descricao:
+      texto: Salida sentado abrazando la arista en el medio del bloque; hace el primer
+        movimiento hacia arriba de la roca, sale hacia la derecha y hace tope en Cabelinho.
+      hash_origem: db1fcb2706d5d492
+      origem: ia
+  IiN1qRHwQtfZVL:
+    descricao:
+      texto: Salida con las manos y talón izquierdo en repisa grande, siguiendo hacia
+        la derecha a un cazo y saliendo por el lateral del bloque.
+      hash_origem: 51cc6e2cfc4b672c
+      origem: ia
+  IwY9w2QhEZzvh9:
+    descricao:
+      texto: Salida agachado con las manos juntas en un cazo, saliendo recto por arriba
+        del bloque.
+      hash_origem: 960b8225cc2c3bc4
+      origem: ia
+  KZZyZqWtJhhWkP:
+    descricao:
+      texto: Salida de pie a la derecha del bloque con mano derecha en pinza roma
+        e izquierda de equilibrio en repisa, y sigue hacia la izquierda.
+      hash_origem: 5898ba5946a4a773
+      origem: ia
+  MGBLQ4vEOLrN9U:
+    descricao:
+      texto: Salida agachado con las manos juntas en repisa buena a la derecha del
+        bloque, siguiendo por la fisura diagonal hacia la derecha hasta salir por
+        la proa.
+      hash_origem: 4c21c1df86ee9d5c
+      origem: ia
+  NAPbrgh5a6Ud79:
+    descricao:
+      texto: Salida sentado en repisas romas, siguiendo hacia la izquierda en una
+        secuencia de regletas por el medio del bloque y saliendo por un romo grande.
+      hash_origem: c0436436bcc151f4
+      origem: ia
+  O66zZHjt63eW4R:
+    descricao:
+      texto: Salida de pie con las manos en regletas invertidas.
+      hash_origem: f883854d5d5adf36
+      origem: ia
+  OfkdNUdYCH06Je:
+    descricao:
+      texto: Salida agachado con mano derecha en presa lateral e izquierda en la arista.
+      hash_origem: 921d374f479bdd22
+      origem: ia
+  P44HuqThR8jWbr:
+    descricao:
+      texto: Salida de Sananga haciendo tope en Índios.
+      hash_origem: e20662607ec61bb4
+      origem: ia
+  QYL7kqYr4eEYYo:
+    descricao:
+      texto: Salida con las manos en regletas invertidas y puntera en repisa grande,
+        siguiendo luego por Exquadrilha da Fumaça.
+      hash_origem: 898418a667861984
+      origem: ia
+  QfQqepKuxSJctO:
+    descricao:
+      texto: Salida tumbado con mano izquierda en pinza en el borde y derecha en repisa
+        invertida.
+      hash_origem: f83bd442e62596c5
+      origem: ia
+  Qi1Q0PDMpfliDb:
+    descricao:
+      texto: Salida de Sucrilhos no Prato y hace tope en Titan.
+      hash_origem: decd8b67700bfef9
+      origem: ia
+  RRwb7eFUdX7AXb:
+    descricao:
+      texto: Misma salida de Sexto Sentido, travesía horizontal por abajo y entra
+        en Cabeludo.
+      hash_origem: 1dbf8091ff44d260
+      origem: ia
+  RTN0rNb2gB7IHF:
+    descricao:
+      texto: Salida de pie en regletas de la arista, yendo hacia un romo y saliendo
+        recto.
+      hash_origem: 0bfa5c641e7ff490
+      origem: ia
+  RgVlqgXPTuKESi:
+    descricao:
+      texto: Salida de Bem-Vindo siguiendo una repisa o fisura horizontal bien marcada
+        hasta hacer tope en Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  RoRaerpVLHnnMi:
+    descricao:
+      texto: Salida sentado con mano derecha en regleta lateral blanca e izquierda
+        cerca de las piedras.
+      hash_origem: 7c7c5c307981e688
+      origem: ia
+  SFtPEGjCitlzP3:
+    descricao:
+      texto: Misma presa de salida de Tiro ao Alvo y va hacia la derecha.
+      hash_origem: b1c04236f71daf99
+      origem: ia
+  SSurNg0H2HrJVd:
+    descricao:
+      texto: Salida sentado con mano izquierda en pinza y derecha en regleta pequeña,
+        saliendo hacia la derecha del bloque.
+      hash_origem: 04e07a7a06f3d773
+      origem: ia
+  Svg4YvJNez9SA3:
+    descricao:
+      texto: Salida de Atitude no Trecho y sigue hacia la izquierda.
+      hash_origem: 4b492418ff1f7ec3
+      origem: ia
+  T2lual8WiIOiry:
+    descricao:
+      texto: Salida de Mágico de Oz SDS, siguiendo hacia la derecha por la fisura
+        y saliendo por Capim Gordura.
+      hash_origem: b613540367d0e818
+      origem: ia
+  TJILQg2IZpx8hu:
+    descricao:
+      texto: Salida de pie con las manos en cazos y sale por el agujero en el medio
+        del bloque.
+      hash_origem: c651bb22f9f0b16c
+      origem: ia
+  TdBZjNMFkAaV9D:
+    descricao:
+      texto: Salida de Bem-Vindo y entra a la cara izquierda del bloque para salir
+        por ella.
+      hash_origem: 62afd81604aa3db2
+      origem: ia
+  TjFAiTenlAVwZH:
+    descricao:
+      texto: Salida sentado con las manos en dos repisas romas, haciendo tope en Pretinho
+        Irlandês.
+      hash_origem: cee9dadba242a1aa
+      origem: ia
+  Us7eEYwZ3svDyE:
+    descricao:
+      texto: Salida de pie con mano izquierda en regleta pequeña de gastón o piquito,
+        y mano derecha en pequeña regleta roma.
+      hash_origem: 0d83103941c3473c
+      origem: ia
+  V70c8EexH7sQPh:
+    descricao:
+      texto: Salida de Pedrada siguiendo una secuencia de repisas y regletas por la
+        parte baja del bloque, saliendo por la arista izquierda.
+      hash_origem: 82c512124192d4e5
+      origem: ia
+  VqmaFZ1yRS22vT:
+    descricao:
+      texto: Salida sentado con mano izquierda en repisa, mano derecha en regleta
+        y talón izquierdo a la altura de la mano izquierda, pasando por agujeros en
+        el techo hacia una presa triangular y saliendo por Trip Eterna.
+      hash_origem: 53f9dd8a87b0ad3f
+      origem: ia
+  VrjDDeA6mDcMnW:
+    descricao:
+      texto: Salida sentado con mano izquierda en regleta y derecha en repisa pequeña,
+        siguiendo recto para salir por Taiti.
+      hash_origem: 43ad5ee65927bce0
+      origem: ia
+  WRQQlvWvCjpt2F:
+    descricao:
+      texto: Salida agachado con ambas manos juntas en un cristal y sigue recto (por
+        el medio del bloque).
+      hash_origem: b429108a2783a87e
+      origem: ia
+  X1QTk7WvgkT0M3:
+    descricao:
+      texto: Salida agachado con mano izquierda en un romo (con talón izquierdo al
+        lado de la mano) y derecha en regleta en el techo.
+      hash_origem: cec9197861a574e9
+      origem: ia
+  Xww11j8447XPSm:
+    descricao:
+      texto: Salida de Não Contava com Minha Astúcia haciendo travesía a la izquierda
+        para salir por Maltodextrina.
+      hash_origem: 3c2ebfbc5d95776b
+      origem: ia
+  Y3BeD4xfjXO9RJ:
+    descricao:
+      texto: Sale agachado con las manos juntas en un cazo.
+      hash_origem: f8bc27b6587faf62
+      origem: ia
+  ZLg4DW5jK5sKLO:
+    descricao:
+      texto: Salida de Carvoeiro y hace travesía hacia la derecha rodeando el bloque.
+      hash_origem: f6234c5c75efd166
+      origem: ia
+  aAcYxTKwQP83PQ:
+    descricao:
+      texto: Salida de Açaí Bocaina y sigue en travesía hacia la derecha por abajo,
+        dominando al final.
+      hash_origem: 054c7e413d72c007
+      origem: ia
+  bSbc4MZmq3iZ0S:
+    descricao:
+      texto: Salida de Tiro ao Alvo SDS y hace tope en Carvoeiro.
+      hash_origem: 2a20955c238ebc1c
+      origem: ia
+  by58o53yonMjhI:
+    descricao:
+      texto: Salida sentado con las manos en regletas debajo del cazo de Maltodextrina,
+        saliendo recto por arriba.
+      hash_origem: 388b3491dadc14df
+      origem: ia
+  e5osFqSTv1yRnl:
+    descricao:
+      texto: Salida sentado con mano izquierda en regleta pequeña, derecha en regleta
+        lisa y pie izquierdo alto.
+      hash_origem: dd640a3ed6c9934d
+      origem: ia
+  eRcNyzQkVgSLH2:
+    descricao:
+      texto: Salida agachado con las dos manos juntas en un cazo en el bloque pequeño,
+        pasando a Pressão Enrustida en el bloque de la izquierda.
+      hash_origem: 50eed702b19cb7d8
+      origem: ia
+  fRmptXErasQlWb:
+    descricao:
+      texto: Salida agachado con las manos juntas en repisa baja y sigue recto por
+        la arista.
+      hash_origem: 82fc1062b0dc29a7
+      origem: ia
+  gRvZz219LrdWkq:
+    descricao:
+      texto: Salida de Bem-Vindo siguiendo una repisa o fisura horizontal bien marcada
+        hasta hacer tope en Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  gzZh0ZCP9laU76:
+    descricao:
+      texto: Salida sentado con ambas manos en una regleta grande baja y talón izquierdo
+        más alto que las manos, haciendo tope en Trip Eterna.
+      hash_origem: 08d1d194a5800024
+      origem: ia
+  hGMouLYyRGoSf8:
+    descricao:
+      texto: Salida de pie con las manos en regletas invertidas.
+      hash_origem: d1c984c9794314f1
+      origem: ia
+  i73Feh4FJLDh9q:
+    descricao:
+      texto: Salida en la arista a la derecha del bloque y sigue por la arista hasta
+        la cima.
+      hash_origem: 75c017043d93d424
+      origem: ia
+  iTuKSE2ptAEKMC:
+    descricao:
+      texto: Sale sentado con las manos en un cazo a la derecha del bloque y sigue
+        recto.
+      hash_origem: c488b1f2932dc600
+      origem: ia
+  jEKmEQkJzKkbof:
+    descricao:
+      texto: Salida de Bem-Vindo y hace tope en Família Bocaina.
+      hash_origem: ad3968113a31eee2
+      origem: ia
+  kCkw4BwSQ66JQY:
+    descricao:
+      texto: Salida sentado con la mano derecha en regleta buena e izquierda junta
+        en la misma presa, saliendo hacia una presa de hombro de izquierda.
+      hash_origem: deac59f2059eca00
+      origem: ia
+  kaJQu4BSLLt921:
+    descricao:
+      texto: Salida tumbado con mano izquierda en pinza y derecha en la misma presa
+        sobre regleta lateral.
+      hash_origem: 4c5292a5059d6c53
+      origem: ia
+  mTlIhLNDau9a7w:
+    descricao:
+      texto: Salida de pie con mano izquierda en regleta pequeña y mano derecha en
+        monodedo.
+      hash_origem: cf3b00ceff218ea3
+      origem: ia
+  oBDvmaSNCEMWU2:
+    descricao:
+      texto: Salida de pie con las manos en un romo, saliendo recto.
+      hash_origem: 0e7ffeb91d03fca4
+      origem: ia
+  oBeEnbJK7Ff3ln:
+    descricao:
+      texto: Salida de Loboulder en travesía hacia la izquierda para salir por Sucrilhos
+        no Prato.
+      hash_origem: f56f92af548e6b94
+      origem: ia
+  oihqByvJ1urkov:
+    descricao:
+      texto: Salida de País das Maravilhas y sigue hacia la derecha por la fisura.
+      hash_origem: 87249a6584f67aab
+      origem: ia
+  oyCb72FtUENKNi:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Patrocinio y Apoyo
+
+        ![Patrocinadores](imagens/patrocinadores_p0.webp)
+      hash_origem: 6bcc6475fe5ea5f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guía de Boulders - Bocaina Park
+
+        ![Portada](imagens/capa_p0.webp)
+      hash_origem: 5a19ca523fa82393
+      origem: ia
+    resumo:
+      texto: Bocaina Park es un parque privado de deportes, ocio y bienestar ubicado
+        a 30 km de Araxá, al pie de la Serra da Bocaina.
+      hash_origem: 0a2dc460e353dbf9
+      origem: ia
+  pFT4K0gXcVlXqx:
+    descricao:
+      texto: Salida de Pretinho Irlandês yendo a una pinza a la derecha de la presa
+        de salida, siguiendo por repisas romas y saliendo por la derecha del bloque.
+      hash_origem: 19519b5ab996d29a
+      origem: ia
+  pSI1abxmrFvsOU:
+    descricao:
+      texto: Salida sentado con las manos juntas en repisa grande, siguiendo por repisas
+        lisas y saliendo a la izquierda del bloque.
+      hash_origem: e7b2777c7acc1b50
+      origem: ia
+  qgrWA0Q4i3kqjy:
+    descricao:
+      texto: Salida de pie con mano izquierda en regleta invertida y mano derecha
+        en pinza invertida.
+      hash_origem: b70d413c59a9959d
+      origem: ia
+  qtBT8cki30jCS4:
+    descricao:
+      texto: Salida de Bem-Vindo y hace tope en Índios.
+      hash_origem: 2af1a6abe346814a
+      origem: ia
+  rZvDU2nJVOIFQX:
+    descricao:
+      texto: Misma salida de Haiti siguiendo por la arista en regletas laterales y
+        saliendo recto.
+      hash_origem: 7c895e341f322fb6
+      origem: ia
+  sfuUfKtINgLQAG:
+    descricao:
+      texto: Salida de Pretinho Irlandês siguiendo los primeros movimientos por la
+        fisura recta y saliendo por la derecha.
+      hash_origem: 98b93ba6410a85f3
+      origem: ia
+  sxhUDsLNV6XgFD:
+    descricao:
+      texto: Salida con las manos juntas en regleta buena, siguiendo por una secuencia
+        de regleta y cazo hasta hacer tope en el centro del bloque.
+      hash_origem: a4dc9780ccab5f3f
+      origem: ia
+  ts4kATktgPOmh1:
+    descricao:
+      texto: Salida de pie con las manos en regletas sobre la repisa grande.
+      hash_origem: 8bc186a3ae3a02bd
+      origem: ia
+  uOVZG4RDG9ESRh:
+    descricao:
+      texto: Salida de Exquadrilha da Fumaça y hace tope en Planet Hemp.
+      hash_origem: efa2608a90b2448b
+      origem: ia
+  uZFuQjlORYOybS:
+    descricao:
+      texto: Salida con las manos en agujeros en la laja, siguiendo a un cazo y saliendo
+        recto por la proa.
+      hash_origem: 8cec6de79a3bd985
+      origem: ia
+  vN7FOp4blYdvKc:
+    descricao:
+      texto: Salida sentado con ambas manos juntas en regleta/repisa mala y pies malos.
+      hash_origem: 7707abffec5caa62
+      origem: ia
+  whjMmhNnbP413h:
+    descricao:
+      texto: Salida de Jamaica Abaixo de Zero siguiendo hacia la derecha para salir
+        por Haiti.
+      hash_origem: c8f3014ec99fc2f8
+      origem: ia
+  wlNV7GJit7OnuN:
+    descricao:
+      texto: Salida sentado con las manos juntas en un cazo invertido en el techo.
+      hash_origem: 4b44ad93c3be69a2
+      origem: ia
+  x3ZGinJzvhJ6jZ:
+    descricao:
+      texto: Salida de Maltodextrina y hace tope en Não Contava com Minha Astúcia.
+      hash_origem: 1103b17374e71a83
+      origem: ia
+  yVtsgImLqEpT3L:
+    descricao:
+      texto: Salida con las manos en agujeros en la laja, siguiendo a un cazo y saliendo
+        a la derecha del bloque.
+      hash_origem: 03c30c92b44afbb3
+      origem: ia
+  ykABlKVEdX4WnL:
+    descricao:
+      texto: Misma salida de Taiti siguiendo hacia la izquierda hasta repisas romas
+        y saliendo recto.
+      hash_origem: 41c7d1021a861bd2
+      origem: ia
+  zgPCV5sX3RT5mv:
+    descricao:
+      texto: Salida sentado con mano derecha en regleta pequeña y talón izquierdo
+        junto a la mano izquierda en un cazo; sigue recto pasando por la regleta de
+        la fisura vertical.
+      hash_origem: 281274a97a8d39f0
+      origem: ia

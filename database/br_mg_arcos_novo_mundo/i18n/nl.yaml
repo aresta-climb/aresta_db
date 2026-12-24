@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  0Im8sPD9odkqAH:
+    descricao:
+      texto: De hele dag schaduw (varieert per seizoen).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  OdFs8JW9wCjtyG:
+    descricao:
+      texto: 7c - 30 m
+      hash_origem: 481a8ba38e6d2960
+      origem: ia
+  QArnublqT36RuD:
+    descricao:
+      texto: 8a - 40 m
+      hash_origem: 25188827e04fb959
+      origem: ia
+  QBRI9nQlPqymuy:
+    descricao:
+      texto: trad-route (mobiele zekeringen)
+      hash_origem: 348a2f36f94f63ba
+      origem: ia
+  lK5vPq7hG9LKIk:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Samenwerkingen
+
+        Partners voor de update van 2023 van de topo's van de Rotsmassieven, Sectoren en Sportklimroutes in Arcos, Pains en regio - MG.
+
+        ![Samenwerkingen](imagens/parcerias_p0.webp)
+
+        Om bij te dragen aan dit werk en de volgende update:
+
+        - **Contact/Informatie:** @abrigobase
+        - **Updates/Suggesties:** abrigobase@gmail.com
+        - **Bijdrage/Samenwerking:** Pix 37 99918-3634
+      hash_origem: ae0f358f8ff39871
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # rotsmassief NOVO MUNDO
+
+        Corumbá tussen Arcos en Pains - MG - Brazilië
+
+        ![Omslag](imagens/capa_p0.webp)
+
+        TOPO - JUNI - 2023
+
+        Ontwikkeld door: alexsandro
+      hash_origem: 52a07ba2e9584893
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Belangrijke Opmerkingen
+
+        Deze topo is uitsluitend een hulpmiddel voor oriëntatie en locatiebepaling en dient niet als instructie voor het beoefenen van de klimsport. Wij aanvaarden geen aansprakelijkheid voor de hierin opgenomen informatie; het betreft slechts een richtlijn.
+
+        ## LET OP
+
+        De routenamen, de bijbehorende eerstbeklimmers en de voorgestelde waarderingen zijn het resultaat van mondeling onderzoek onder klimmers die het klimgebied bezoeken, aangezien er geen eerdere documentatie over dit onderwerp werd gevonden (afgezien van eerdere gidsen). Dit werk kan daarom fouten bevatten; wij vragen je dit niet als gebrek aan respect op te vatten. Het doel is om de klimsport in het midden-westen van Minas Gerais zo nauwkeurig mogelijk te documenteren en te verspreiden.
+
+        ## OPMERKING
+
+        Omdat van sommige routes de eerstbeklimmer onbekend is, is een bijnaam + (*) gebruikt om ze te identificeren. Mocht je een fout aantreffen in de gegevens van deze topo, stuur mij dan gerust een correctie. Ik pas dit graag aan, want iedereen binnen de klimgemeenschap heeft baat bij de verbetering van dit werk.
+
+        Veel dank aan alle routeopeners en routeopensters, eeuwige **DANKBAARHEID** aan jullie!!!
+
+        Vormgeving/Organisatie/Productie: **alexsandro martins** / 7e versie / update 2023 / Revisie en voorgestelde waardering van de routes: **Werkgroep**
+
+        # KLIM BEWUST!
+
+        **GEBRUIK ALLEEN DE HOOFDPADEN; De grotten zijn geen toiletten!** Doe je behoefte thuis; als je het echt niet kunt ophouden, doe het dan ver uit de buurt van de rotsen en bedek het met bladeren of aarde; **Neem al je afval mee terug**, evenals het afval van minder zorgvuldige bezoekers (inclusief toiletpapier, plastic flessen, peuken, snoeppapiertjes...); De lokale dieren en inheemse planten moeten ongemoeid blijven. Vergeet niet dat zij zich in hun natuurlijke leefomgeving bevinden en respect verdienen; Huisdieren (zoals honden) mogen niet worden meegenomen naar dit gebied; zo bescherm je ze tegen wilde ziektes en andersom; Kampvuren veroorzaken niet alleen bosbranden, maar beschadigen ook de omgeving; Parkeer op een nette manier en op de daarvoor bestemde plekken om het overige verkeer niet te hinderen; Gebruik gecertificeerde veiligheidsuitrusting en controleer de staat ervan; Wees alert op los gesteente, vooral in nieuwe sectoren en op nieuwe routes; Neem contact op met de werkgroep (GT) voordat je een nieuwe klimroute opent.
+      hash_origem: dc81a4f820c85d57
+      origem: ia
+    resumo:
+      texto: Een mooi kalksteengebied tussen Arcos en Pains, met routes die variëren
+        van de 5e tot en met de 9e graad.
+      hash_origem: afa34b3be2a7270c
+      origem: ia
+  nIOWzLtH4ywz3K:
+    descricao:
+      texto: zonder naam
+      hash_origem: c577b11ba723406c
+      origem: ia
+  sNFsCYKIltcEmd:
+    descricao:
+      texto: Schaduw van 7:00 tot 13:00 uur (varieert per seizoen).
+      hash_origem: 5a1c9397880cb298
+      origem: ia
+  yG7HVnmCLiTAY9:
+    descricao:
+      texto: |-
+        Schaduw van 7:00 tot 13:00 uur (varieert per seizoen).
+        Ook bekend als Sector Praça Aristóteles.
+      hash_origem: 14d04bdcb1126c9d
+      origem: ia
+  yy0t8zuwWuZbNZ:
+    descricao:
+      texto: Schaduw van 7:00 tot 12:00 uur (varieert per seizoen).
+      hash_origem: a8cff231b0fee535
+      origem: ia

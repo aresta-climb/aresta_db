@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  J7aXhhOuKqgLtF:
+    resumo:
+      texto: Croquis de Pedra Filha, ubicada en Caeté, MG. Ofrece vías deportivas
+        técnicas en dos sectores principales.
+      hash_origem: 45e84fe63cd90ef0
+      origem: ia
+  U5P9offw9HoqyT:
+    descricao:
+      texto: El Setor de Baixo de Pedra Filha (Pedrinha) está ubicado en la Cara Norte
+        y cuenta con vías del 5º al 9º grado, incluyendo tramos en artificial (A0).
+      hash_origem: 28c9b6fa563db4d6
+      origem: ia
+  VBhfxuMtfq7Opr:
+    descricao:
+      texto: El Setor de Cima de Pedra Filha (Pedrinha) ofrece vías deportivas técnicas
+        en cuarcita, con grados que van del 5º al 8º grado. La pared tiene orientación
+        predominantemente suroeste.
+      hash_origem: d74096f2c903c21b
+      origem: ia

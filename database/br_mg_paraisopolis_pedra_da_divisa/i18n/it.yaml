@@ -1,0 +1,236 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  1DedxYA9RFSHtY:
+    protecoes_moveis:
+      texto: friend
+      hash_origem: 2e4b9cc2428beb7b
+      origem: ia
+  7L0Jfaao2W4lOk:
+    protecoes_moveis:
+      texto: dadi e friend
+      hash_origem: e52f9b310f7f6b28
+      origem: ia
+  8EAcxGLhclJBot:
+    protecoes_moveis:
+      texto: friend
+      hash_origem: 2e4b9cc2428beb7b
+      origem: ia
+  C2lXtemyoE9kvH:
+    protecoes_moveis:
+      texto: dadi e friend
+      hash_origem: e52f9b310f7f6b28
+      origem: ia
+  GcXaTKynU2WabK:
+    protecoes_moveis:
+      texto: dadi opzionali
+      hash_origem: 14c9a2004ad96687
+      origem: ia
+  GzVoyifxG9kYkm:
+    protecoes_moveis:
+      texto: friend e dadi
+      hash_origem: 685528972025cb09
+      origem: ia
+  L6x6rEH5pGTtxb:
+    conteudo:
+      texto: '![Foto di arrampicata sulla quarta di copertina](imagens/contracapa_p0_i0.webp)'
+      hash_origem: f38b9a2f46d718d4
+      origem: ia
+    titulo:
+      texto: Quarta di copertina
+      hash_origem: e47f364ac14c3265
+      origem: ia
+  MUjFx1aKjEKwPP:
+    protecoes_moveis:
+      texto: friend
+      hash_origem: 2e4b9cc2428beb7b
+      origem: ia
+  VL5HvOrgrln5gF:
+    protecoes_moveis:
+      texto: dadi e friend
+      hash_origem: e52f9b310f7f6b28
+      origem: ia
+  YPntZiUBjpT7xF:
+    protecoes_moveis:
+      texto: friend grandi
+      hash_origem: e592fc7c2215ea54
+      origem: ia
+  YkLrv3vrBgkULh:
+    protecoes_moveis:
+      texto: dadi e friend
+      hash_origem: e52f9b310f7f6b28
+      origem: ia
+  cPqYtwbejGtFTg:
+    descricao:
+      texto: |-
+        ![Charlie Alves sulla via Corisco, 6ºsup](imagens/setor_cangaco_p2_i0.webp)
+
+        **Attrezzatura necessaria:** È obbligatoria una corda da 60 m per la calata in doppia. Per le vie sportive servono 15 rinvii.
+      hash_origem: 280cad65b32ff3da
+      origem: ia
+  fRe6TKTO2xZKMs:
+    descricao:
+      texto: |-
+        ![Michel Gonçalves sulla via Eu prefiro uma cerveja, 5ºsup](imagens/setor_questao_de_tempo_p1_i0.webp)
+
+        **Attrezzatura necessaria:** È obbligatoria una corda da 60 m per la calata in doppia. Per le vie sportive servono 10 rinvii.
+      hash_origem: 00a14a9a63495e18
+      origem: ia
+  k5H0BvsrjybAhQ:
+    descricao:
+      texto: |-
+        ![Ana Fujita sulla via Mais vale um na mão... 7a](imagens/setor_ditados_p0_i0_2.webp)
+
+        **Attrezzatura necessaria:** È obbligatoria una corda da 60 m per la calata in doppia. Per le vie sportive servono 15 rinvii.
+      hash_origem: 2f6b5e30bb8f8cba
+      origem: ia
+  kB41f6G4dsKkE1:
+    conteudo:
+      texto: |-
+        # COME ARRIVARE
+
+        Partendo dallo svincolo d'ingresso di São Bento do Sapucaí, azzerate il contachilometri dell'auto e procedete in direzione Sul de Minas/Paraisópolis. Nel quartiere Córrego da Foice, a esattamente 5 km dallo svincolo, svoltate a sinistra sulla strada sterrata.
+
+        Proseguite lungo la strada principale fino al chilometro 9,8, dove dovete svoltare a sinistra.
+
+        Oltre il cancello al km 12,8 la strada diventa molto dissestata; se avete un'auto bassa, conviene percorrere a piedi l'ultimo chilometro fino all'ingresso del bananeto.
+
+        Parcheggiate l'auto nel pascolo prima del bananeto. Non cercate di entrare in auto nel bananeto per non ostacolare il passaggio dei veicoli del proprietario della piantagione.
+
+        ![Mappa di accesso](imagens/como_chegar_e_aproximacao_p0_i0.webp)
+
+        # AVVICINAMENTO
+
+        Dopo aver parcheggiato l'auto, oltrepassate il cancello di filo spinato e proseguite a piedi attraverso il bananeto.
+
+        Mantenetevi sempre diritti ai bivi, tenendo la parete sulla vostra destra, fino al punto in cui termina la piantagione di banane e inizia la foresta. Qui parte un sentiero sulla destra che conduce al settore Cangaço.
+
+        Cercate le targhette metalliche identificative delle vie, che di solito si trovano sotto l'altezza della vita, e orientatevi con esse per individuare le altre vie.
+
+        ![Targhetta identificativa della via](imagens/como_chegar_e_aproximacao_p1_i0.webp)
+
+        # ANIMALI SELVATICI
+
+        Fate attenzione agli animali selvatici in questo settore. Oltre a una tayra che vive sull'altopiano sopra il settore Cervejas, non è raro avvistare lupi dalla criniera e cinghiali (javaporco) vicino al tramonto; come qualsiasi suino selvatico, possono attaccare se si sentono messi alle strette. Pertanto, se ne avvistate uno, tornate indietro o salite su un albero.
+
+        In passato sono stati avvistati serpenti velenosi, ma oggi è piuttosto raro incontrarne. L'ospedale Santa Casa di São Bento do Sapucaí dispone di siero antiofidico per trattare eventuali incidenti con animali velenosi.
+      hash_origem: 154f3033571bdb57
+      origem: ia
+    titulo:
+      texto: Come Arrivare e Avvicinamento
+      hash_origem: 6b615739233f0216
+      origem: ia
+  kLzM8odvwDHf2G:
+    protecoes_moveis:
+      texto: friend
+      hash_origem: 2e4b9cc2428beb7b
+      origem: ia
+  kYlCqNzNC7tOdA:
+    protecoes_moveis:
+      texto: friend grandi
+      hash_origem: e592fc7c2215ea54
+      origem: ia
+  l883VIu61FoTCm:
+    protecoes_moveis:
+      texto: friend
+      hash_origem: 2e4b9cc2428beb7b
+      origem: ia
+  msuH8Zq9OE6Xn2:
+    protecoes_moveis:
+      texto: friend medi e grandi
+      hash_origem: f9cfabc06f8a7e93
+      origem: ia
+  qn4eOXGvVozM4A:
+    descricao:
+      texto: '**Attrezzatura necessaria:** È obbligatoria una corda da 60 m per la
+        calata in doppia. Per le vie sportive servono 12 rinvii.'
+      hash_origem: 1d99da44b1b627d3
+      origem: ia
+  qsh4FUA8apmN3B:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Pedra da Divisa - Versante MG
+
+        v.03.21
+
+        ![Pedra da Divisa - Versante MG](imagens/capa_p0_i0.webp)
+      hash_origem: 6fb004a79b39f983
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # LE REGOLE DI QUESTO LUOGO
+
+        - Siate cordiali con le persone che incontrate;
+        - Richiudete i cancelli che aprite;
+        - Parcheggiate nel pascolo prima del bananeto. Non parcheggiate nel bananeto!
+        - Non fate rumore e non urlate. Godetevi il silenzio e i suoni del luogo;
+        - Non lasciate rifiuti né materiale da arrampicata (rinvii, teli, carta) sulle pareti né a terra;
+        - Riducete l'impatto visivo. Pulite la magnesite in eccesso e non fate segni sulle prese. Usate una spazzola in plastica per la pulizia;
+        - Le vie dispongono solo di protezioni con fix da 3/8" e piastrine. Questo è lo standard del posto. Se intendete aprire una via, utilizzate questo tipo di ancoraggio e facilitate la calata alle soste con piastrine da calata o maglie rapide;
+        - Rispettate le linee già esistenti. Non incrociate e tantomeno prolungate le vie senza prima consultare gli apritori di quelle già esistenti. Se la vostra nuova linea dovesse condividere prese o protezioni con altre già presenti, stareste forzando un affollamento inutile in un luogo con moltissima roccia libera. Guardatevi intorno, cercate una linea indipendente e create qualcosa di nuovo.
+
+        Gli aggiornamenti della relazione di quest'area, così come delle altre, saranno pubblicati nel Manual de Escaladas e da Pedra do Baú e Sul de Minas. Potete trovare facilmente questo manuale nei negozi di montagna. Tra un'edizione e l'altra, il sito www.eliseufrechou.com.br pubblicherà notizie rilevanti su quest'area e su altre della regione.
+
+        Infine, ricordate che la vostra sicurezza è interamente sotto la vostra responsabilità. L'arrampicata è uno sport pericoloso che può causare incidenti e morte. Arrampicate con tutto l'equipaggiamento di sicurezza e indossate il casco.
+        Non create situazioni di rischio per voi stessi o per gli altri e non scalate vie con protezioni scarse o veloci se non padroneggiate questa tecnica.
+
+        Speriamo che vi divertiate tanto quanto noi.
+
+        Ana Fujita + Eliseu Frechou
+        São Bento do Sapucaí, luglio 2021
+
+        ![Loghi Rocx e Deuter](imagens/regras_p0_i0.webp)
+      hash_origem: 8a5d9a98e849d9fe
+      origem: ia
+    resumo:
+      texto: |-
+        Guida di arrampicata del versante mineiro della Pedra da Divisa, a Paraisópolis, MG.
+        Contiene vie sportive e con protezioni veloci in diversi settori come Cangaço, Ditados, Cervejas, Questão de Tempo e Hospício.
+      hash_origem: e8f6ff9acf14f675
+      origem: ia
+  rzoXn31VJ2d0qk:
+    descricao:
+      texto: '**Attrezzatura necessaria:** È obbligatoria una corda da 60 m per la
+        calata in doppia. Per le vie sportive servono 10 rinvii.'
+      hash_origem: a18fed256ce7c271
+      origem: ia
+  v85C7ppp4gd9jt:
+    conteudo:
+      texto: |-
+        # Pedra da Divisa versante MG
+
+        Benvenuti sul versante mineiro della Pedra da Divisa. Vi auguriamo di godervi al massimo questo luogo e di apprezzare le vie storiche e quelle aperte di recente su questa montagna.
+
+        Le prime vie di questo versante furono aperte negli anni '90. Dopo un lungo periodo di oblio con rarissime visite, nel gennaio 2018, ottenuto il permesso dei nuovi proprietari, noi (Ana ed Eliseu) abbiamo deciso di dare impulso allo sviluppo di queste pareti, che in tempi di pandemia si sono rapidamente trasformate in uno dei siti più frequentati e popolari della regione.
+
+        Con l'importante supporto dei nostri sponsor DEUTER, SOLO, SBI Outdoor, ROCX e SIMOND, oltre al sostegno di BONIER e ÂNCORA, siamo riusciti in breve tempo ad aprire le prime vie sportive su queste splendide pareti colorate. In un primo momento abbiamo definito lo standard degli ancoraggi, la distanza tra le vie e i sistemi di protezione, aprendo la strada alla comunità per contribuire all'apertura di nuove linee e alla manutenzione di quelle esistenti, mantenendo viva la motivazione collettiva e distribuendo l'affluenza nelle falesie e nei settori più frequentati della nostra regione.
+
+        Nella seconda fase di sviluppo, Carlos "Charlie" Alves, Antônio "Tonhão" Calvo e Leonard "Leo" Moreira hanno contribuito all'apertura di oltre una decina di nuove vie.
+
+        Questo luogo, come altri, richiede un buon rapporto con i proprietari affinché il cancello resti aperto per tutti noi. Vi chiediamo di rispettare le regole e di aiutare a farle rispettare.
+
+        ## QUI È VIETATO:
+
+        - Entrare in auto nel bananeto. Parcheggiate nel pascolo, prima del cancello di filo metallico;
+        - Raccogliere banane dalle piante;
+        - Portare animali;
+        - Fare rumore eccessivo;
+        - Accendere qualsiasi tipo di fuoco o fornello;
+        - Campeggiare o rimanere nell'area dopo le 18:00.
+
+        ![Loghi Solo e Âncora](imagens/introducao_p0_i0.webp)
+
+        ---
+
+        ![Ana Fujita sulla via Primogênito, 7a, Settore Cangaço](imagens/introducao_p1_i0.webp)
+
+        Ana Fujita
+        **Primogênito**, 7a
+        Settore Cangaço
+      hash_origem: 3025dc409d196797
+      origem: ia
+    titulo:
+      texto: Introduzione
+      hash_origem: 800c227aab6c9088
+      origem: ia

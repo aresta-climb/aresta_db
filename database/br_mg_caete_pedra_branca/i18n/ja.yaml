@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  K6KeUBG5FGqpRY:
+    descricao:
+      texto: |-
+        ボルト数のカウントに誤差がある可能性があるため、クイックドローを1〜2本多めに持参してください。
+
+        **作成者：** Mauricio Juntolli、Danilo Stehling
+        **最終更新：** 2010年
+        **出典：** http://www.escaladacaete.eu5.org
+      hash_origem: cfcd3764b4bbf7b2
+      origem: ia
+  RkZb5D4ZH9ZuYD:
+    descricao:
+      texto: |-
+        ルート「Parede Preta」の残りのボルト配置は、セクター「Croqui 01 da Pedra Branca」に記載されています。
+
+        ボルト数のカウントに誤差がある可能性があるため、クイックドローを1〜2本多めに持参してください。
+
+        **作成者：** Mauricio Juntolli、Danilo Stehling
+        **最終更新：** 2010年
+        **出典：** http://www.escaladacaete.eu5.org
+      hash_origem: 5c8a0bc1ef16f0d6
+      origem: ia
+  Snfxx6EhH9zy7o:
+    paginas.explorar.conteudo:
+      texto: |-
+        # 表紙
+
+        ![Pedra Branca](imagens/pagina_0_imagem_0.webp)
+
+        **Pedra Branca**
+        Caeté - MG
+
+        **作成者：**
+        Mauricio Juntolli
+        Danilo Stehling
+
+        最終更新：2010年
+      hash_origem: 4a3ef9f1f1a39b40
+      origem: ia

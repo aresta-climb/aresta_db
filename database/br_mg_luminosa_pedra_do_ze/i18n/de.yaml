@@ -1,0 +1,260 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  0CFMALvnC4yvfR:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  3M6IgZsc17xH17:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Kletterführer Pedra do Zé
+
+        ![Titelbild](imagens/capa_p0.webp)
+
+        **Bairro dos Bentos-Lúcios - Luminosa - MG**
+        **2020**
+      hash_origem: f181fdf6a9413040
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Hinweise für Kletterer
+
+        ![Hintergrund](imagens/orientacoes_aos_escaladores_p0_i0.webp)
+
+        ## Sicherheit
+        Klettern ist ein Sport mit Unfallrisiko, und externe Hilfe ist unter Umständen nicht verfügbar. Vor diesem Hintergrund liegt die Entscheidung, diese Aktivität auszuüben, in Ihrer eigenen Verantwortung. Sie sind für Ihre eigene Sicherheit selbst verantwortlich. Persönliches Handeln darf weder umstehende Personen noch die Umwelt gefährden – achten Sie daher stets darauf.
+
+        ## Hornissen, Wespen und Bienen
+        Da es sich um ein neues Klettergebiet handelt, empfiehlt es sich, Insektenspray (z. B. Alcance) zum Entfernen von Hornissen und Wespen mitzuführen. Bei Bienen verwenden Sie kein Gift, sondern lassen sich so schnell wie möglich von Ihrem aktuellen Punkt ab. Ein Bienenschwarm ist am Gipfel des Totems auf der Rückseite der Route Nr. 20 "Se meu fusca escalasse" verzeichnet.
+
+        ## Umwelt
+        Die Freiheit des Zugangs zu Bergen und Felsen muss verantwortungsvoll genutzt werden und ist ein Grundrecht. Wir sollten unsere Aktivitäten stets umweltbewusst ausüben und uns aktiv für den Naturschutz einsetzen. Respektieren Sie die von den lokalen Kletterern mit den Eigentümern vereinbarten Zugangsbeschränkungen und Regeln.
+
+        ## Erstbegehung & Erschließung
+        Die Erschließung einer Route ist ein kreativer Akt. Sie sollte im Einklang mit den lokalen Traditionen erfolgen und Verantwortung gegenüber der lokalen Klettergemeinschaft sowie den Bedürfnissen zukünftiger Kletterer zeigen.
+
+        ---
+        *Texte aus der Tiroler Deklaration (Ethik im Bergsport), vollständig abrufbar unter: https://www.theuiaa.org/declarations/tyrol-declaration/.
+      hash_origem: 1b3495a38cc75c80
+      origem: ia
+  54jSG0kw9ohztZ:
+    descricao:
+      texto: 'Trad-Route. Ausrüstung: 1 Satz Friends #.4-5 + Klemmkeile (Nuts) + Standplatz.'
+      hash_origem: 46fd3fa6afd6d111
+      origem: ia
+  5TRykzQ8XG8LU8:
+    conteudo:
+      texto: |-
+        # Danksagungen
+
+        ![Linie der Route "Homem Curado" - Topo Ref. Nr. 18](imagens/agradecimentos_p0_i0.webp)
+
+        Ein posthumer Dank an Herrn José Luis, den ehemaligen Eigentümer, der ursprünglich den Zugang zum Klettergebiet ermöglicht hat. Ich danke seiner Witwe und heutigen Eigentümerin, Dona Rose, dafür, dass sie den Zugang weiterhin erlaubt. Ein Dankeschön an die Kletterfreunde, die auf die eine oder andere Weise dazu beigetragen haben, dass dieser Sektor Wirklichkeit wurde. Euch allen mein Dank! Bito Meyer, Diego Serrano (Kri), Rodrigo (Braga), Fernando Aranha, Karina Filgueiras, Paula Manso, Renato (Mineiro), Edu Felício, Marcio Rosa, Claudia Faria, Antero Macedo, Débora Abe, Luiz Coslope (für die Bereitstellung der Drohnenaufnahmen), Azeite und Dionísio sowie alle, die hier nicht namentlich genannt wurden!
+
+        Wie John Muir sagte: „Die Berge rufen und ich muss gehen.“
+
+        Gutes Klettern!
+
+        **Bruno Matta (Kbeça)**
+
+        ![Kletterer](imagens/agradecimentos_p1_i0.webp)
+
+        > [!IMPORTANT]
+        > **ACHTUNG!**
+        > DIES IST EIN PRIVATGRUNDSTÜCK
+        > REGELN BEACHTEN!
+      hash_origem: 8011a5618757e047
+      origem: ia
+    titulo:
+      texto: Danksagungen
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  9Gse2Ax9VfEGFi:
+    descricao:
+      texto: Fixe Absicherung. 12 Bohrhaken + Umlenker.
+      hash_origem: a419e109001f34dd
+      origem: ia
+  9Im8TNd20nuibv:
+    descricao:
+      texto: Fixe Absicherung. 13 Bohrhaken + Umlenker.
+      hash_origem: 8d5f8806f2ebdfbd
+      origem: ia
+  BuBxDWpNkWMKwj:
+    descricao:
+      texto: 'Kombinierte Route: Startet im Riss, danach 4 Bohrhaken. Gemeinsamer
+        Umlenker mit Route 11 (Dá a patinha). Ausrüstung: 1 Satz Cam #.3-3 + Klemmkeile
+        (Nuts) + 4 Bohrhaken + Umlenker.'
+      hash_origem: 6b1905ea97267ce0
+      origem: ia
+  BvFmh2aKYr26wp:
+    descricao:
+      texto: 'Trad-Route: Verschneidung, die vom Band mit 1 Bohrhaken startet. Ausrüstung:
+        2 Sätze Cam #.3-4 + 1x #5 + Klemmkeile (Nuts) + 1 Bohrhaken + Umlenker.'
+      hash_origem: 479ff5ce54e3974d
+      origem: ia
+  EJX4gCdM1qodqa:
+    descricao:
+      texto: 'Kombinierte Route: Startet über zwei Laschen. Ausrüstung: 4 Bohrhaken
+        + 1 Satz Cam #.1-4 + Umlenker.'
+      hash_origem: ff5afd162ecdb170
+      origem: ia
+  FUjVaYcXcZoQZU:
+    descricao:
+      texto: Fixe Absicherung. 15 Bohrhaken + Umlenker.
+      hash_origem: 49092fd0acb7e88d
+      origem: ia
+  IpHwMs9xwfQGsS:
+    descricao:
+      texto: 'Kombinierte Route am Totem vor der Hauptwand. Ausrüstung: 01 Satz Cam
+        #.3-4 + 2 Bohrhaken + Umlenker.'
+      hash_origem: c64416d62d7150dd
+      origem: ia
+  JrzrWCQ5nALfih:
+    descricao:
+      texto: 'Kombinierte Route: Startet in einem Riss, danach 4 Bohrhaken bis zum
+        Umlenker. Ausrüstung: 1 Satz Cam #.2-1 + C3 + 4 Bohrhaken + Umlenker.'
+      hash_origem: 64e75979c48ca222
+      origem: ia
+  Kx6IkoV4cofNEU:
+    descricao:
+      texto: 'Trad-Route: Verschneidung rechts von Santinha. Gemeinsamer Umlenker
+        mit Route 15 (Meninas Massachussets). Ausrüstung: 1 Satz Cam #.2-4 + 1x #.75,
+        #1 + Klemmkeile (Nuts).'
+      hash_origem: 372c39447426c738
+      origem: ia
+  Lsr0BWSVmYdJW2:
+    descricao:
+      texto: Fixe Absicherung. Gemeinsamer Umlenker mit Route 14 (Iluminosa). 9 Bohrhaken
+        + Umlenker.
+      hash_origem: fb0d942bf9cab0fd
+      origem: ia
+  Mqa0kJiUvcLhMS:
+    descricao:
+      texto: 'Kombinierte Route. 9 Bohrhaken + Umlenker + 1 Satz Cam #0.3 bis #2.'
+      hash_origem: eead30ece4ec214f
+      origem: ia
+  Qd1JNW6aH0R2Na:
+    conteudo:
+      texto: |-
+        # Lage & Zustieg
+
+        ## Zugangsregelung (Testphase)
+        Es handelt sich um einen neuen Sektor; die Eigentümerin hat daher bisher noch keinen Besucherstrom auf ihrem Grundstück erlebt. Halten Sie sich daher strikt an die Regeln des Gebiets, begegnen Sie den Anwohnern freundlich und minimieren Sie die Auswirkungen Ihres Besuchs.
+
+        ## Parken
+        Die Parkmöglichkeiten sind begrenzt (ca. 6 Autos je nach Aufstellung). Auf der linken Seite befindet sich ein ausgeschilderter Parkbereich, wo auch die Kasse für die Parkgebühr steht. Falls keine Plätze mehr frei sind, wenden Sie auf der Straße und parken Sie so, dass die Durchfahrt nicht blockiert wird.
+      hash_origem: 76049e7f4e4a1146
+      origem: ia
+    titulo:
+      texto: Lage & Zustieg
+      hash_origem: 6c97e74a7420f09b
+      origem: ia
+  R2tkEuTlL70gIM:
+    descricao:
+      texto: 'Kombinierte Route: Startet von der Spitze des Totems, 6 Bohrhaken und
+        endet dann im Riss bis zum Band. Gemeinsamer Umlenker mit Route 13 (Fenda
+        da árvore). Ausrüstung: 1 Satz Cam #.2-5 + 6 Bohrhaken + Umlenker.'
+      hash_origem: 3703c713c9251697
+      origem: ia
+  SQPqMKcqQz34R7:
+    conteudo:
+      texto: |-
+        # Impressum & Credits
+
+        **Kletterführer Pedra do Zé**
+        **Ausgabe 01 / 2020**
+        **Aktualisierung: August 2020**
+
+        ## Umsetzung, Texte und Fotos
+        **Bruno Matta (Kbeça)**
+        brunommatta@gmail.com
+
+        ## Grafik und Layout
+        **Débora Abe**
+        deboraabe.projetos@gmail.com
+
+        Bevorzugen Sie die digitale Datei. Bitte nicht ausdrucken.
+      hash_origem: 3c3b3e9a534736ac
+      origem: ia
+    titulo:
+      texto: Impressum & Credits
+      hash_origem: 49076adae25cec04
+      origem: ia
+  VPKP8A0IRKsWqb:
+    descricao:
+      texto: Fixe Absicherung. 9 Bohrhaken + Umlenker.
+      hash_origem: 29ea21167ea41b0c
+      origem: ia
+  WLwQOBRXnNxhNn:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  dg5vI8d9Hw9SlP:
+    descricao:
+      texto: Fixe Absicherung. 9 Bohrhaken + Umlenker (geteilt mit Route 23).
+      hash_origem: ec5fb9a9af2a52b9
+      origem: ia
+  due8br48kvPU16:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iZT9NWsIoHMlmX:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  kkyA1mXLfkPjim:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  sxIYhHCrlQ6L3i:
+    descricao:
+      texto: Route am Totem vor der Hauptwand. 5 Bohrhaken + Umlenker.
+      hash_origem: a0a77014c93b9d44
+      origem: ia
+  tVlWggyUBoxP39:
+    descricao:
+      texto: 'Kombinierte Route: Startet in einem schmalen Riss, danach 8 Bohrhaken
+        + Umlenker. Ausrüstung: 1 Satz Cam #.1-1 + Satz C3 + kleine Klemmkeile (Nuts).'
+      hash_origem: 2d6bcdac585a848d
+      origem: ia
+  tr1eGorhBKPQFe:
+    descricao:
+      texto: 'Kombinierte Route (2 Seillängen: 1. Seillänge mit 2 Bohrhaken, Schlüsselstelle;
+        2. Seillänge 100 % mobil, 6sup). Ausrüstung: 2 Sätze Cam #0.3-3 + Cam #4 und
+        Cam #5.'
+      hash_origem: f4f56931fd3a4461
+      origem: ia
+  vCBGcXWS9H6Kjn:
+    descricao:
+      texto: 'Ausrüstung: 2 komplette Sätze von #.3 bis 3 + zusätzlich (1x #.75 +
+        #1 + #2) + 1x #4.'
+      hash_origem: 8c39cb15bd470719
+      origem: ia
+  wD0D3VSM4E2ptw:
+    descricao:
+      texto: 'Trad-Route: Beginnt mit dem Hochklettern am Baum, um in die Verschneidung
+        einzusteigen (ca. 8 Meter). Abseilen mit 2 x 50-m-Seilen. Ausrüstung: 2 Sätze
+        Cam #.5-4 + 1x #.3 #.4 #.5 + Klemmkeile (Nuts).'
+      hash_origem: bc65e558c84eb1cb
+      origem: ia
+  weT5GNJcQIFFcM:
+    descricao:
+      texto: |-
+        Der Setor Principal von Pedra do Zé bietet eine große Vielfalt an Routen, von klassischen Trad-Routen bis hin zu anspruchsvollen Sportkletterrouten.
+
+        ![Detail Links](imagens/setor_principal_p1_i0.webp)
+
+        ![Detail Mitte](imagens/setor_principal_p3_i1.webp)
+
+        ![Detail Rechts](imagens/setor_principal_p4_i1.webp)
+
+        ![Totem](imagens/setor_principal_p5_i1.webp)
+      hash_origem: 203ffa5e7761a3d4
+      origem: ia

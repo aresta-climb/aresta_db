@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  K6KeUBG5FGqpRY:
+    descricao:
+      texto: |-
+        Bring one or two extra quickdraws, as there may be discrepancies in the bolt count.
+
+        **Authors:** Mauricio Juntolli, Danilo Stehling.
+        **Updated:** 2010.
+        **Source:** http://www.escaladacaete.eu5.org
+      hash_origem: cfcd3764b4bbf7b2
+      origem: ia
+  RkZb5D4ZH9ZuYD:
+    descricao:
+      texto: |-
+        The rest of the bolting for Parede Preta is shown in topo 01 of Pedra Branca.
+
+        Bring one or two extra quickdraws, as there may be discrepancies in the bolt count.
+
+        **Authors:** Mauricio Juntolli, Danilo Stehling.
+        **Updated:** 2010.
+        **Source:** http://www.escaladacaete.eu5.org
+      hash_origem: 5c8a0bc1ef16f0d6
+      origem: ia
+  Snfxx6EhH9zy7o:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Cover
+
+        ![Pedra Branca](imagens/pagina_0_imagem_0.webp)
+
+        **Pedra Branca**
+        Caeté - MG
+
+        **Authors:**
+        Mauricio Juntolli
+        Danilo Stehling
+
+        Updated: 2010
+      hash_origem: 4a3ef9f1f1a39b40
+      origem: ia

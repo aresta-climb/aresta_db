@@ -1,0 +1,2742 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  0SlrOjrcioJ1ua:
+    descricao:
+      texto: |-
+        Le secteur Caburu se divise en deux blocs principaux, regroupant des voies en terrain d'aventure et des voies sportives.
+
+        C'est le secteur le plus éloigné car il se situe sur les hauteurs de la chaîne, loin des routes : comptez environ 40 min de marche. Pour y accéder, il suffit de suivre les indications pour le secteur Ave Maria jusqu'à la bifurcation de la barrière en bois (tronqueira) ; c'est là que les sentiers se séparent et qu'il faut continuer tout droit sur un sentier très effacé en légère descente, qui traverse aussitôt une ravine puis commence à gravir la serra en diagonale (cette portion est visible depuis la bifurcation). Presque au sommet de la serra, lorsque le sentier commence à vouloir redescendre, prendre une sortie à droite et franchir la crête pour entamer la descente sur le versant opposé. En descendant un peu, on débouche sur un terrain dégagé : à gauche se trouve le Bloc 1 et à droite le Bloc 2. Voir également la carte au début du topo.
+
+        ![Carte d'accès aux blocs de la Campina do Caburu](imagens/grupo_caburu_setor_campina_do_caburu_p0_i2.webp)
+
+        ## Bloc 1
+
+        Le Bloc 1 du secteur regroupe des voies de faible cotation, idéales pour les grimpeurs débutants. La plupart de ses voies possèdent une seule broche ou un seul ancrage pour le rappel. Autre caractéristique du Bloc 1 : l'exposition au soleil durant la majeure partie de la journée, sauf très tôt le matin ; l'idéal est d'y grimper par temps couvert.
+
+        ## Bloc 2
+
+        Ce bloc se trouve sur le côté gauche du Bloc 1 et compte peu de voies d'escalade. En arrivant dans le terrain dégagé par le sentier principal, marcher vers la droite jusqu'au bloc.
+      hash_origem: d31523031e4842e0
+      origem: ia
+  0XH16FvyeUbcVN:
+    descricao:
+      texto: Voie légèrement déversante avec le crux au départ, puis des passages
+        en cheminée. Friends variés. Relais sur un arbre.
+      hash_origem: 56384dc8d4c08bfc
+      origem: ia
+    protecoes_moveis:
+      texto: Friends variés
+      hash_origem: ad0c5115e148c62f
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais sur un arbre
+      hash_origem: 6e5e68c12a0c788a
+      origem: ia
+  0kjSBjdMG9SUSp:
+    descricao:
+      texto: Voie droite qui arrive au même relais que la voie précédente ; 4 plaquettes
+        plus le relais.
+      hash_origem: c7c64353897c2872
+      origem: ia
+  1B9siVIKYvU1gR:
+    descricao:
+      texto: Ligne de faible cotation, à l'extrême droite du Pontão Maior.
+      hash_origem: ed5fa6fd3bed98b9
+      origem: ia
+  1CWrv3dUdqlm4Q:
+    descricao:
+      texto: Excellente voie dont le pas clé et toute la beauté se trouvent dès le
+        départ. À mi-hauteur, elle croise la voie précédente puis part vers la gauche
+        sur de bonnes prises jusqu'au sommet. Bonne protection sur petits et moyens
+        friends ainsi que coinceurs (nuts).
+      hash_origem: 94a81357772b614d
+      origem: ia
+    protecoes_moveis:
+      texto: Petits et moyens friends et coinceurs (nuts)
+      hash_origem: 5c00b4914adc0b05
+      origem: ia
+  1LIiTvbH9HOBLB:
+    descricao:
+      texto: Voie encore non enchaînée. Départ avec un crux très concentré et dur
+        utilisant une prise collée au Sika, d'où son nom. La section après la vire
+        présente un pas de bloc qui constitue probablement le crux. À l'ombre le matin
+        et au soleil l'après-midi en été.
+      hash_origem: 165e4414dd80b8b5
+      origem: ia
+  1NPCalyvD0tm5J:
+    descricao:
+      texto: |-
+        Partage le même départ que la voie précédente, mais continue plus droit dans la fissure avant de partir en diagonale vers la droite.
+
+        Variantes : https://drive.google.com/file/d/1aKpRe22mwsIh3CWrPEbrDoHn82DnDWmj/view?usp=sharing
+      hash_origem: 309337a3ec16bdf3
+      origem: ia
+  1NmD2i60P71wEd:
+    descricao:
+      texto: Arête à l'allure incroyable, qui démarre sur des réglettes exigeantes
+        avec des pieds hauts, puis rejoint des prises cachées. Le crux se situe entre
+        la deuxième et la troisième plaquette, avec des mouvements délicats et physiques.
+      hash_origem: 43b7ea09edc8b445
+      origem: ia
+  1YZOdRGBHIn7Kq:
+    descricao:
+      texto: Voie qui demande une bonne lecture pour franchir le crux.
+      hash_origem: 10a32d39f7645a68
+      origem: ia
+  1h1ldSzDpYst89:
+    descricao:
+      texto: Ce sera probablement l'une des voies les plus difficiles du secteur ;
+        elle n'a encore ni nom ni enchaînement. Départ via la première plaquette d'Ave
+        Maria puis tout droit jusqu'au relais double des voies précédentes.
+      hash_origem: 13fc3ae23708e91a
+      origem: ia
+  2YEgxW3oDkNBuR:
+    descricao:
+      texto: Même départ que la voie précédente, mais file tout droit jusqu'au toit
+        où elle emprunte la fissure horizontale vers la droite jusqu'à la grande fissure
+        qui sépare les Pontões, puis remonte jusqu'à l'arête du Pontão Médio où elle
+        rejoint la voie suivante.
+      hash_origem: 18276d2d2542608a
+      origem: ia
+  2agRKBnvCDJ69Q:
+    descricao:
+      texto: L'une des voies les plus fréquentées du site, avec un crux concentré.
+        5+2 plaquettes.
+      hash_origem: 3da0629501b18662
+      origem: ia
+  2ft0DlbhE0mCCl:
+    descricao:
+      texto: |-
+        Secteur de voies courtes, légèrement déversantes et de cotations variées. Idéal pour travailler la technique et les manœuvres (accès facile au relais par l'arrière), un bon site d'initiation. Ombre uniquement jusqu'à 11 h 00.
+
+        Secteur de voies courtes, légèrement déversantes et de cotations variées. Idéal pour travailler la technique et les manœuvres (accès facile au relais par l'arrière), un bon site d'initiation. Ombre uniquement jusqu'à 11 h 00.
+      hash_origem: aa3be10fca5ce5c6
+      origem: ia
+  2j1mBGzo4CSUxq:
+    descricao:
+      texto: Longue voie aux mouvements très variés. Départ vertical, puis traversée
+        vers la gauche où elle partage un point avec ses deux voisines, suivie du
+        crux sur un bombé délicat ; elle repart ensuite vers la droite sur une rampe
+        d'équilibre jusqu'à atteindre le dévers final pourvu d'excellentes prises.
+      hash_origem: ac0703c60c47c826
+      origem: ia
+  2qfl4BJKLsWxfn:
+    descricao:
+      texto: Voie classique et plus répétée que l'originale en raison de sa beauté.
+        Son départ, juste à l'arrivée du sentier, suit un système de fissures jusqu'au
+        petit toit où elle croise la voie originale. Juste après le crux — protégeable
+        sur le point inox de la voie originale — suivre à droite le superbe dièdre.
+        À la sortie du dièdre, après un nouveau croisement avec la ligne originale,
+        poursuivre tout droit dans la belle fissure légèrement déversante. Se grimpe
+        en une longueur avec des dégaines longues et des tailles doublées, ou en deux
+        longueurs avec 1 jeu de friends et 1 jeu de coinceurs.
+      hash_origem: f4dcde5066151804
+      origem: ia
+    protecoes_moveis:
+      texto: 1 jeu de friends et 1 jeu de coinceurs (pièces doublées si réalisée en
+        une longueur)
+      hash_origem: 1a49122d19506d4d
+      origem: ia
+  30BizbauIszT3n:
+    conteudo:
+      texto: |-
+        # Éthique
+
+        ![FEMERJ - Fédération des Sports de Montagne de l'État de Rio de Janeiro](imagens/etica_p0_i3.webp)
+
+        - Comme indiqué ci-dessus, l'escalade dans la région trouve ses racines dans l'escalade traditionnelle. Il convient donc de préserver ce style autant que possible, en privilégiant l'utilisation de coinceurs et de protections amovibles dès que possible.
+        - Quoi qu'il en soit, avant d'ouvrir une voie, consultez, en plus de ce topo, un grimpeur local, car il peut exister des restrictions, des projets en cours ou même d'anciennes voies qui n'ont pas encore été répertoriées.
+        - En aucun cas il n'est permis de tailler ou d'ajouter des prises pour faciliter l'escalade.
+        - Évitez l'utilisation excessive de magnésie et brossez les prises si vous avez laissé des marques. L'un des charmes de l'escalade est de déchiffrer les mouvements, ne privez pas les autres de ce privilège.
+        - Les secteurs d'escalade se trouvent sur des propriétés privées ; respectez donc au maximum les propriétaires et ne faites rien que vous ne feriez pas chez vous. Laissez les portails et les barrières dans l'état où vous les avez trouvés, ne bloquez pas les passages avec votre véhicule, ne campez pas sans autorisation, ne faites pas de feu et ne laissez aucune trace. Suivez scrupuleusement le règlement d'utilisation du CEMONTA lorsque vous grimpez aux Três Pontões, toujours avec une autorisation et le port du casque.
+        - Préservez la nature, remportez tous vos déchets.
+        - Ne faites pas vos besoins à proximité des sentiers ou des secteurs d'escalade. En cas de nécessité, éloignez-vous le plus possible et enterrez les résidus.
+        - Si vous trouvez des dégaines ou tout autre matériel en place dans une voie, ne les retirez pas ! Il s'agit très certainement du matériel d'un grimpeur qui travaille la voie et qui le récupérera plus tard.
+        - Grimpeurs de passage, prenez contact avec un grimpeur local avant d'aller grimper si possible.
+      hash_origem: 4f4030013f59bb4f
+      origem: ia
+    titulo:
+      texto: Éthique
+      hash_origem: 676ffae85b5ddc47
+      origem: ia
+  31HXzoxZScLDKf:
+    descricao:
+      texto: Démarre par un pas légèrement déversant sur bonnes prises puis file vers
+        la gauche en franchissant un bombé avec une fissure fine, bien protégée par
+        de petits friends (crux de la voie). Poursuit sur prises avec une broche intermédiaire
+        sur le pas menant au sommet du bloc. Broche au sommet pour l'assurage et le
+        rappel.
+      hash_origem: 2fa24671ba37bd9b
+      origem: ia
+    protecoes_moveis:
+      texto: Petits friends
+      hash_origem: 3ea74129eebd48bb
+      origem: ia
+  3A6MZlVQTplO8F:
+    descricao:
+      texto: Voie tout au fond de la grotte, avec un départ physique et des mouvements
+        complexes jusqu'au sommet.
+      hash_origem: 703c6521df287256
+      origem: ia
+  3CbXllwRX8a62m:
+    descricao:
+      texto: Voie imposante au départ technique. Après le mur vertical jaune, on atteint
+        le relais partagé avec la voie précédente.
+      hash_origem: 6d142d0c9f7e60e8
+      origem: ia
+  3Si8wQcICXkLsG:
+    descricao:
+      texto: Une escalade en cheminée très classique, entièrement protégeable sur
+        coinceurs dans une fissure qui se resserre par endroits et s'élargit à d'autres.
+        Elle se termine à la fin du câble d'acier.
+      hash_origem: ba81123ebb592543
+      origem: ia
+  3jiGJ5sObqpVsh:
+    descricao:
+      texto: Variante de la voie précédente (Solimões), rendant la ligne plus directe.
+        6 plaquettes plus deux anneaux de rappel au relais.
+      hash_origem: 7c93429f18ebf11d
+      origem: ia
+    tipo_ancoragem:
+      texto: Deux anneaux de rappel
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  3pf3CyqobgCAXB:
+    descricao:
+      texto: Une large fissure en diagonale vers la gauche jusqu'à une grande vire,
+        d'où elle continue à gauche de l'arête.
+      hash_origem: b8e5daa30ff7dc13
+      origem: ia
+  3qYz3ixEr0LbQe:
+    descricao:
+      texto: Voie très variée, avec un départ explosif suivi de passages délicats.
+        3 plaquettes plus le relais double.
+      hash_origem: 9acdc0500b4a34e7
+      origem: ia
+  429svd4mQSpFQf:
+    descricao:
+      texto: Voie courte avec un départ de style bloc à l'entrée de la « grotte ».
+        Après la vire, encore un crux sur le beau rocher orange.
+      hash_origem: c22b8c188ac57b73
+      origem: ia
+  4At4ETcm2r2RnW:
+    descricao:
+      texto: Voie courte et légèrement déversante, avec de beaux passages en opposition.
+        Broche au sommet pour l'assurage et le rappel.
+      hash_origem: f2cff6acc67d8183
+      origem: ia
+  4KSvELdgaRmHdG:
+    descricao:
+      texto: 6 + 2 plaquettes.
+      hash_origem: 7e16f9dff35fd88d
+      origem: ia
+  4gYD3G9I4kE4CX:
+    descricao:
+      texto: 'Voie sportive la plus facile du Cemonta, idéale pour les débutants aussi
+        bien en moulinette que pour apprendre à grimper en tête. Variante de la voie
+        suivante, elles se séparent sur la vire : celle-ci longe une arête en retrait
+        et rejoint le même relais.'
+      hash_origem: 1b74f47c945282e6
+      origem: ia
+  4h1CafnoahccsZ:
+    descricao:
+      texto: |-
+        Juste à côté du secteur précédent, en descendant quelques mètres sur la droite. Il ne compte que deux très belles voies offrant une vue superbe depuis le sommet. Ombre toute la journée au pied des voies, soleil dans les voies l'après-midi.
+
+        ## Voies
+
+        ### 6 – Thundercats (5º – 17m – équipée)
+        **Ouvreurs :** Pedro Naves, Mariana Fiche et Paulo Martins
+
+        Très bonne voie pour les débutants. En plus d'être accessible, elle offre un beau panorama et permet de superbes photos du grimpeur depuis le sentier qui monte au Setor de Cima. Parfaite pour la moulinette et les premières voies en tête. 5 + 2 plaquettes.
+
+        ### 7 – Cracuda (VI – 17m – trad)
+        **Ouvreurs :** Pedro Naves, Mariana Fiche et Frederico Araújo
+
+        Intéressante voie en terrain d'aventure avec de bons emplacements. Un jeu de friends et de coinceurs (à défaut de micro-friends).
+
+        Juste à côté du secteur précédent, en descendant quelques mètres sur la droite. Il ne compte que deux très belles voies offrant une vue superbe depuis le sommet. Ombre toute la journée au pied des voies, soleil dans les voies l'après-midi.
+      hash_origem: 81509f591ada62e8
+      origem: ia
+  4q1PVnaeGBr1sa:
+    descricao:
+      texto: Cette voie se situe après le câble d'acier. Un départ délicat sur trois
+        plaquettes rejoint une magnifique fissure qui s'élargit en prenant de la hauteur,
+        et se termine sur un relais sur coinceurs.
+      hash_origem: 06b18ea382a09e0f
+      origem: ia
+  5IgNGk513d2HJe:
+    descricao:
+      texto: |-
+        Secteur le plus ancien, il a connu ses premières ouvertures à la fin des années 70 par des militaires, puis au début des années 80 grâce à des grimpeurs cariocas tels qu'André Ilha et Tonico Magalhães.
+
+        Les Três Pontões concentrent le plus grand nombre de voies classiques de la région, tant par leur ampleur, leur beauté et leur qualité que par leur valeur historique à l'échelle nationale et internationale.
+
+        Les voies sont très majoritairement en terrain d'aventure (protections amovibles), compte tenu du grand nombre de fissures parfaites dans les secteurs de cette formation. Une bonne partie des voies dispose d'un relais équipé au sommet pour la descente ; pour celles qui n'en possèdent pas, on peut redescendre par des voies adjacentes ou à pied et via des câbles d'acier (voir photo du secteur Rota Interna).
+
+        La roche est un quartzite d'une qualité impressionnante, offrant de belles fissures et des prises solides.
+
+        **Attention :** ce secteur est un terrain d'entraînement de l'Armée brésilienne et est soumis à des règles spécifiques. Il est donc obligatoire de faire une demande d'autorisation quelques jours à l'avance, en suivant les instructions et règles figurant à l'Annexe 1 et les formulaires à remplir aux Annexes 2 et 3 à la fin de ce guide ou via le lien : https://drive.google.com/drive/folders/1ErE5HCYTzF5a017DwEURxrmlK9QOe2cS?usp=sharing
+
+        ## Accès
+
+        Pour rejoindre le secteur, parcourez 2 km sur la piste en terre et passez le portail en fer avec le panneau de l'Armée, ou continuez 150 m plus loin sur la piste et prenez le sentier à gauche.
+
+        À l'intérieur du Cemonta, en contrebas des Três Pontões, il existe de nombreux petits blocs comportant une multitude de voies plus courtes ouvertes par l'armée pour l'entraînement. Elles ne sont pas traitées dans ce guide, mais la plupart sont signalées par des plaques ou des marques peintes sur le rocher et peuvent être intéressantes pour installer facilement une moulinette et travailler certaines techniques.
+
+        ## Peintures Rupestres
+
+        ![Peintures Rupestres](imagens/grupo_tres_pontoes_p0_i4.webp)
+
+        Le site abrite également un site archéologique présentant des peintures rupestres très intéressantes, près du pied de certaines voies au Pontão Maior. Ces peintures sont datées entre 6 000 et 10 000 ans et ont été réalisées par des tribus nomades qui peuplaient cette serra et vivaient dans les cavités rocheuses.
+      hash_origem: e4821f26e0db50f8
+      origem: ia
+  5N9CGfdnyvJOZg:
+    descricao:
+      texto: Départ déversant à l'entrée du grand toit, mais qui continue tout droit
+        au lieu de suivre la diagonale de la voie suivante.
+      hash_origem: d1b7e3135c3dbd85
+      origem: ia
+  5Ncp7kfdgzL87M:
+    descricao:
+      texto: Autre voie qui rejoint le relais de la Guerra e Paz. Une classique sportive
+        réputée pour sa variété de styles et sa beauté. Départ en dévers, puis à mi-hauteur
+        la ligne rejoint la belle arête où le style change pour une dalle technique
+        d'équilibre.
+      hash_origem: 364cc010647d155f
+      origem: ia
+  5TwqFVNnblyrkV:
+    conteudo:
+      texto: |-
+        # Présentation
+
+        ## Le Topo-Guide
+
+        Ce topo-guide a été réalisé grâce au travail collaboratif de plusieurs grimpeurs afin de servir de référence à ceux qui souhaitent grimper dans la Serra do Lenheiro, mais aussi d'organiser et de pérenniser des informations autrefois dispersées dans d'anciens fichiers et dans la mémoire des grimpeurs, au risque de se perdre avec le temps.
+
+        Ce travail a commencé par un vaste recensement des voies mené par le capitaine de l'époque du 11BIMth, Douglas Oliveira, qui a servi de base à l'ensemble du projet. À partir de ce relevé, en 2015, Douglas lui-même s'est associé à l'instructeur d'escalade Jonatas Lima qui, en plus de ses connaissances, a contribué par la répétition de nombreuses voies, des photos et d'autres documents numérisés par l'actuel président de la FEMERJ, Pedro Bugim, lequel a également apporté ses propres archives. Après une pause de quelques années, le travail a repris en 2020 grâce aux grimpeurs locaux de São João del-Rei, Pedro Naves et Michel Rodrigues, qui ont recueilli les informations manquantes pour finaliser l'ouvrage, avec l'aide précieuse de Luiz Cláudio et Leonardo Rodrigues qui ont partagé leurs connaissances.
+
+        S'agissant d'un guide principalement tourné vers l'escalade récréative, beaucoup d'itinéraires d'entraînement de l'armée n'y ont pas été inclus.
+
+        Comme le site compte des voies ouvertes depuis près de 40 ans par des grimpeurs de diverses régions, les répertorier n'a pas été chose aisée et des erreurs peuvent subsister. Toute remarque sera toujours la bienvenue afin d'apporter des corrections au fil du temps. Pour cela, merci de contacter Pedro Naves au (32) 9 9945-7715 ou Michel au (32) 9 9932-5359.
+
+        L'escalade est un sport à risques et ce guide ne forme pas le lecteur à une pratique sécuritaire. Pour cela, faites appel à des instructeurs ou guides qualifiés. C'est également un sport de haute intensité qui exige une bonne préparation physique et une attention particulière portée à votre corps.
+
+        Pratiquez donc de manière responsable, en respectant l'éthique locale, et ne prenez aucune initiative sans en parler aux grimpeurs locaux. Bonne grimpe !
+
+        ![Abrigo Lagos et Jonatas Lima](imagens/apresentacao_p0_i2.webp)
+
+        ![Espaço Amari - Physiothérapie et Pilates](imagens/apresentacao_p0_i3.webp)
+      hash_origem: 5223968494a2e1d5
+      origem: ia
+    titulo:
+      texto: Présentation
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  6oI61891aONN3g:
+    descricao:
+      texto: |-
+        # Pedra Negra
+
+        Ce secteur se trouve en face du CEMONTA, au fond de la vallée, mais sa paroi est orientée vers le côté opposé et reste donc invisible jusqu'à ce qu'on y arrive. Sa roche diffère de tout le reste de la Serra do Lenheiro : c'est un gneiss, nettement moins abrasif que d'autres.
+
+        ## Acesso
+
+        L'accès s'effectue par la route qui passe à côté de l'antenne en face du CEMONTA (même accès que pour Ave Maria). Juste après l'antenne se trouve un portail où l'on garait autrefois les véhicules, mais cela a changé : il faut désormais franchir ce portail et suivre la piste principale jusqu'au bout de la route où se trouve un parking. Des panneaux indiquent le chemin ; compter environ 10 minutes de marche facile sur sentier jusqu'au secteur.
+
+        ## Características
+
+        Le secteur est très agréable, avec un pied de voie confortable et ombragé par les arbres. Le meilleur moment pour grimper reste le matin, lorsque toutes les voies sont à l'ombre ; l'après-midi, le soleil tape de face. Certaines voies restent toutefois à l'ombre des arbres, ce qui permet de grimper toute la journée.
+
+        Les cotations sont très variées, avec des voies de tous styles pour tous les profils de grimpeurs. Les voies sont globalement bien protégées, mais presque toutes ont une première plaquette haute : il est donc impératif de partir avec la première dégaine en place !
+
+        Une perche à dégaine (clip-stick) est disponible sur place — merci de l'utiliser, car des accidents se sont déjà produits avec des grimpeurs qui ne l'ont pas fait !!
+      hash_origem: 8f36b4c3d16b875f
+      origem: ia
+  70vNa1coN6FKBZ:
+    descricao:
+      texto: Classique pour sa beauté et son accessibilité ; son plus beau passage
+        se situe à mi-hauteur, sous des toits orangés dotés de prises énormes, où
+        les cris des chauves-souris expliquent le nom de la voie. 1 jeu de Camalots
+        jusqu'au
+      hash_origem: 795a3ef4a3dd759a
+      origem: ia
+    protecoes_moveis:
+      texto: 1 jeu de Camalots jusqu'au
+      hash_origem: b6aaca55c918d889
+      origem: ia
+  748nNBqx4bedcn:
+    descricao:
+      texto: Intéressante voie en terrain d'aventure avec de bons emplacements. Un
+        jeu de friends et de coinceurs (à défaut de micro-friends).
+      hash_origem: 9af2b06164992ac1
+      origem: ia
+    protecoes_moveis:
+      texto: Un jeu de friends et de coinceurs (à défaut de micro-friends)
+      hash_origem: 8e5cec4bd294743f
+      origem: ia
+  76tbx90jDi2jbz:
+    descricao:
+      texto: 'Voie qui fend ce bloc en son milieu et impressionne tant par la beauté
+        de son escalade que par la qualité du rocher. Départ sur plaquettes. Il est
+        conseillé d''emporter un jeu de friends jusqu''au BD #4 et un jeu de coinceurs.
+        Rappel possible avec une corde de 70 m.'
+      hash_origem: 5d9566b6899c8165
+      origem: ia
+    protecoes_moveis:
+      texto: '1 jeu de friends jusqu''au BD #4 et 1 jeu de coinceurs'
+      hash_origem: 61dd08835f6f6613
+      origem: ia
+  7AHKXPPDpraost:
+    descricao:
+      texto: Voie typée bloc et très technique, sollicitant différentes gestuelles
+        comme les réglettes, les mouvements dynamiques et le dévers.
+      hash_origem: 684ccc70655e997d
+      origem: ia
+  7BD9U7y8CbZMHq:
+    descricao:
+      texto: 'Belle fissure formée par le décollement entre deux rochers, créant une
+        fissure large qui se protège avec de grosses pièces (un Camalot #5 passe déjà,
+        mais un #6 protège mieux), d''où le nom de la voie. Ensuite, la fissure se
+        rétrécit vers la fin.'
+      hash_origem: 8c07ba26767745ea
+      origem: ia
+  7So6yyPCmZbnWC:
+    descricao:
+      texto: Sans FA (pas de première ascension).
+      hash_origem: 59e916115d492f28
+      origem: ia
+  85mUFGyzUMl0Fe:
+    descricao:
+      texto: Variante ouverte sans ajouter la moindre plaquette, en enchaînant 4 voies.
+        Elle démarre par Purgatório en passant son crux, enchaîne sur Cheia de Graça,
+        effleure Ave Maria et termine au relais d'Ajoelhou Tem Que Rezar. Parmi les
+        voies du 8e degré brésilien, c'est la plus fréquentée du secteur.
+      hash_origem: 35924cf80aefe388
+      origem: ia
+  8ITuEE6qMLiCCA:
+    descricao:
+      texto: Voie courte, mais dure de bout en bout. Ses micro-réglettes et monodoigts,
+        associés à une lecture complexe, en font un beau défi à vue. À la fin, la
+        voie bascule sur l'autre face du rocher à gauche. Il est conseillé de partir
+        avec les dégaines en place, car les prises pour mousquetonner sont très mauvaises.
+      hash_origem: b9b11e23c1f3d30a
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  95HAf8R75cyj9n:
+    descricao:
+      texto: Voie courte située dans une bande sombre, partageant son relais avec
+        la voie Cortina de Fumaça.
+      hash_origem: 151cb7270b22167b
+      origem: ia
+  96RuVgqG9iSfiD:
+    descricao:
+      texto: Voie courte et de faible cotation, recommandée pour ceux qui débutent
+        en terrain d'aventure.
+      hash_origem: aa526fd40cce945e
+      origem: ia
+  9Hdc375xKOPmwv:
+    descricao:
+      texto: 'Belle voie exigeante. La première moitié est plus engagée : après une
+        fissure fine, on rejoint un grand et magnifique dièdre plus tranquille. Après
+        quelques mouvements en léger dévers protégés par deux plaquettes, on attaque
+        la section finale et le crux, dans une fissure fine suivie de mouvements dynamiques
+        sur plats. Friends du 0.3 au 1 avec tailles doublées et 1 jeu de coinceurs.'
+      hash_origem: f3062fc4ab9a4d34
+      origem: ia
+    protecoes_moveis:
+      texto: Friends du 0.3 au 1 avec pièces doublées et 1 jeu de coinceurs
+      hash_origem: af43795e9b8a9a93
+      origem: ia
+  9UMgh2AUmrgNdi:
+    descricao:
+      texto: Voie la plus difficile du secteur, avec un seul enchaînement connu à
+        ce jour ; merci de prévenir les grimpeurs locaux en cas de réussite.
+      hash_origem: fdfb5cea989568d5
+      origem: ia
+  9asyWU2OVlk2CB:
+    descricao:
+      texto: Bien que courte, elle est très explosive et typée bloc ; après avoir
+        franchi le dévers, il reste encore une section en rampe à grimper jusqu'à
+        un point unique pour le rappel.
+      hash_origem: fb4d6b3d43199a60
+      origem: ia
+    tipo_ancoragem:
+      texto: Broche
+      hash_origem: ed40c9368380e74f
+      origem: ia
+  9qcMpopuKfKOsK:
+    descricao:
+      texto: Première longueur de la voie Macacos Ansiosos, jusqu'à la vire. Une excellente
+        option pour qui cherche une voie dans le 7e degré brésilien. Le beau rocher
+        orangé et la gestuelle complexe en font une voie très intéressante !
+      hash_origem: 746732c14ac25e20
+      origem: ia
+  9x4q9zaA2tkdGf:
+    descricao:
+      texto: Voie non enchaînée à la date de publication de ce topo.
+      hash_origem: 4376a55b0039d3e5
+      origem: ia
+  AAe3hVpk94LyvV:
+    descricao:
+      texto: Voie explosive proposant une section dure sur réglettes sans véritable
+        repos.
+      hash_origem: a3742c46e99f5839
+      origem: ia
+  ADVt3Vz9J5jRQH:
+    descricao:
+      texto: Ligne commencée puis abandonnée par André Ilha, et achevée ultérieurement.
+        Une diagonale vers la gauche entièrement en dalle d'équilibre avec des pas
+        très délicats. Son départ se trouve au-dessus des voies précédentes.
+      hash_origem: ea038a1c6a62bd43
+      origem: ia
+  AJWvBLBLzy8dDc:
+    descricao:
+      texto: Voie plus engagée après la troisième plaquette.
+      hash_origem: 0ead0edb7ab24db9
+      origem: ia
+  AQlWufueDPHatT:
+    descricao:
+      texto: Belle voie dans un superbe système de colonnettes, offrant un style différent
+        du standard local. 4 plaquettes et relais double.
+      hash_origem: a65d248968d840be
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 6617bf0748e4ef04
+      origem: ia
+  Aolt48rdPsS0kP:
+    descricao:
+      texto: Voici la voie la plus difficile du secteur. Courte, mais presque tous
+        les mouvements sont de style bloc. Le crux se situe d'emblée entre la première
+        et la deuxième plaquette ; la suite propose des pas de bloc plus espacés,
+        tout en restant soutenue jusqu'au relais double.
+      hash_origem: 56003a0734795aef
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  As8VjAKpbALZz6:
+    descricao:
+      texto: Voie située à l'extrême droite du bloc rocheux. Sa ligne remonte l'arête
+        et se termine sur un relais double. Elle offre de superbes opportunités photo,
+        surtout en fin d'après-midi.
+      hash_origem: 7ef3f50a2fad82a5
+      origem: ia
+  AuFLvxfTOFcXMU:
+    descricao:
+      texto: L'une des voies les plus célèbres du secteur. Son départ se situe juste
+        à gauche de la grille protégeant les peintures rupestres, mais elle est un
+        peu sale car peu fréquentée, sa variante étant plus prisée pour sa beauté.
+        Elle comporte quelques vieux pitons et broches et se répète avec 1 jeu de
+        friends et 1 jeu de coinceurs. Après le crux au niveau du point inox, la ligne
+        continue par la gauche.
+      hash_origem: f1672ed5b5b5236c
+      origem: ia
+    protecoes_moveis:
+      texto: 1 jeu de friends et 1 jeu de coinceurs (quelques vieux pitons et points
+        en place)
+      hash_origem: 78d6f83f043e9d0f
+      origem: ia
+  BAcot5zBcZggD4:
+    descricao:
+      texto: Intéressante traversée horizontale, bien protégeable sur petits et moyens
+        friends et coinceurs (nuts), en plus de deux pitons et d'une broche, qui passe
+        sous tout le grand toit. À la sortie du toit, juste après avoir contourné
+        l'arête, un relais double permet de rejoindre la voie originale. Offre de
+        superbes perspectives pour les photos.
+      hash_origem: 963d0323e70b9c80
+      origem: ia
+    protecoes_moveis:
+      texto: Petits et moyens friends et coinceurs (nuts)
+      hash_origem: b8885ff827c40595
+      origem: ia
+  C6wlniO3wE7oPg:
+    descricao:
+      texto: |-
+        Bien que ce topo soit consacré à la Serra do Lenheiro, il vaut la peine d'y inclure quelques voies de sa voisine São José, qui sont en réalité différents affleurements de la même formation rocheuse, séparés par seulement quelques kilomètres (périmètre urbain de São João Del Rei).
+
+        ## Cachoeira Pedra do Índio (Marco Zero)
+
+        Secteur situé juste à côté de la cascade Pedra do Índio, dans le complexe de cascades de Bom Despacho, également connu sous le nom de Marco Zero en raison d'une borne de l'Estrada Real à l'entrée.
+
+        Il se trouve juste au bord de la vieille route (Estrada Velha) reliant São João Del Rei à Tiradentes, mais dépend de la commune de Santa Cruz de Minas, qui est en fait un ancien quartier de Tiradentes devenu indépendant.
+
+        Ce site est très proche de la ville ; selon votre point de départ, il est même plus proche que la Serra do Lenheiro elle-même. Pour s'y rendre, il suffit de saisir « Totem Marco Zero » dans Google Maps. Le petit sentier d'accès aux voies se trouve sur le côté gauche des premières chutes d'eau.
+      hash_origem: 1b110883bc0e177f
+      origem: ia
+  C9xzsW8pEoIGV8:
+    descricao:
+      texto: Voie partageant le même départ que les trois précédentes, mais qui part
+        vers la face de droite au niveau de la vire pour finir sur le pilier rocheux
+        au fond. Mouvements variés alternant sections déversantes et passages d'équilibre.
+        Son crux avantage les grimpeurs de grande taille, les plus petits le trouvant
+        généralement un peu plus dur. 8 plaquettes + relais (2 points).
+      hash_origem: c6ea9ed5cd368405
+      origem: ia
+  CoRUQgQOv3cywA:
+    descricao:
+      texto: Première protection relativement haute.
+      hash_origem: acca2f083108b219
+      origem: ia
+  Cvcv1pT0Kd9oPn:
+    descricao:
+      texto: Démarre dans une cheminée moyenne à étroite, bien propre, puis évolue
+        vers des mouvements sur prises.
+      hash_origem: 0b5f4a27dc8a8be6
+      origem: ia
+  D0Hgc9pq0Fp9Dj:
+    descricao:
+      texto: Même départ que la voie précédente, mais bifurque rapidement à droite
+        pour filer tout droit jusqu'au relais de Primeira Comunhão.
+      hash_origem: 635a66e61155853e
+      origem: ia
+  D3CGvJD7229Iqb:
+    descricao:
+      texto: Voie située à l'extrême gauche du bloc rocheux. Courte et concentrée.
+      hash_origem: 2f1895c108c57a9a
+      origem: ia
+  D7Jfekfp3lcxvO:
+    descricao:
+      texto: 'C''est la voie la plus exigeante du secteur : départ commun avec Esalianos
+        jusqu''à la troisième plaquette, où l''on file tout droit. Le crux arrive
+        rapidement, fait de mouvements précis et explosifs, puis la voie mise sur
+        la résistance avec des plaquettes espacées qui dictent les règles du jeu —
+        une caractéristique qui lui a donné son nom.'
+      hash_origem: 42a871963d6ec8d1
+      origem: ia
+  D94iMhPOI2XdH5:
+    descricao:
+      texto: Située sur le pontão le plus fréquenté, c'est une ligne impressionnante,
+        tant par ses mouvements physiques que par ses passages techniques. Un début
+        sur des réglettes exigeantes fait vite monter les bouteilles si l'on ne déchiffre
+        pas les mouvements rapidement, jusqu'à un rétablissement adroit pour atteindre
+        la vire où l'on peut se reposer. Vient alors la deuxième partie, plus délicate,
+        avec des mouvements techniques demandant des serrages précis sur réglettes
+        ou pinces. 9 plaquettes au total.
+      hash_origem: 5c1bf90a9ace2cc7
+      origem: ia
+  DL8jr0gZC7x8gb:
+    descricao:
+      texto: Autre classique à la gestuelle complexe. Crux singulier de force et de
+        résistance sur prises fuyantes. 5+2.
+      hash_origem: 9875f358df4c5408
+      origem: ia
+  DLvifcgkrNyj9K:
+    descricao:
+      texto: Présente un départ typé bloc peu évident, ce qui peut la faire paraître
+        plus dure à vue ; des réglettes, de bonnes prises et des mouvements techniques
+        dans la partie finale en font une classique. 9 plaquettes plus le relais.
+      hash_origem: 1baa885211c02f27
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais
+      hash_origem: d5cdfcf7ff75338f
+      origem: ia
+  DhnanbothkDDIb:
+    descricao:
+      texto: Voie classique, très convoitée pour son esthétique et la beauté de ses
+        mouvements qui doivent s'enchaîner comme une danse, sans droit à l'erreur.
+        Sa continuité met à l'épreuve l'endurance du grimpeur.
+      hash_origem: c724ad1d9b005008
+      origem: ia
+  DrKwEy7hXTbcMa:
+    descricao:
+      texto: Voie sans enchaînement connu à la date de publication de cette édition
+        du topo.
+      hash_origem: cace2a0f43739618
+      origem: ia
+  EDq6ou05loNIcu:
+    descricao:
+      texto: Très belle voie, mais exposée et difficile à protéger au départ où se
+        trouve le crux, ce qui offre au premier de cordée une bonne dose de haute
+        tension ! Ensuite, il ne reste qu'à profiter d'une belle fissure et de gros
+        bacs.
+      hash_origem: f715761eacb8c852
+      origem: ia
+  FI5BWj0YPOultg:
+    descricao:
+      texto: |-
+        L'une des voies les plus photogéniques du Lenheiro, divisée en deux longueurs. La première propose des mouvements techniques exigeant une bonne lecture ; réglettes et plats relèvent cette section cotée 7b/c jusqu'à la grande vire où se trouve un relais double. La seconde longueur traverse horizontalement sous l'un des plus beaux toits de la serra avant de remonter verticalement en dévers. Sortie après un beau toit.
+
+        Vidéo : https://www.youtube.com/watch?v=jDrkC1YNgo4
+        Variantes : https://drive.google.com/file/d/1HxcEPpiLX-5GXE2pLM_Vsu8SMjTGdOQZ/view?usp=sharing
+      hash_origem: de8f1309bda9db57
+      origem: ia
+  FJXIJjn7V6Z6Ir:
+    descricao:
+      texto: 7 plaquettes plus deux anneaux de rappel au relais.
+      hash_origem: 602bd819894b0804
+      origem: ia
+    tipo_ancoragem:
+      texto: Deux anneaux de rappel
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  FREEWysu6vLXxM:
+    descricao:
+      texto: 'Voie aux styles variés : première moitié dans une fissure déversante,
+        puis passage en dalle d''équilibre pour finir au relais d''O Mirador.'
+      hash_origem: c1cacc7c177d02a8
+      origem: ia
+  FZGuP8tuqqHp9x:
+    descricao:
+      texto: |-
+        Cette face est un peu cachée, car le sentier principal ne passe pas à son pied. En suivant les indications du sentier principal mentionnées précédemment, il faut rester attentif pour prendre un sentier sur la droite quelques mètres avant la voie Tempos de Guerra. Ce sentier monte à travers quelques blocs de rocher et mène rapidement au pied des voies. Il donne également accès à l'une des entrées de la Rota Interna ainsi qu'au pied des premières voies du Pontão Médio. Ombre le matin.
+
+        ![Tonico Magalhães lors de l'ouverture de la Dança Macabra](imagens/grupo_tres_pontoes_setor_pontao_menor_face_oeste_p2_i2.webp)
+      hash_origem: f61de5e36688790e
+      origem: ia
+  FbiACCE0ffYprz:
+    descricao:
+      texto: Voie très répétée car c'est l'une des plus faciles tout en étant longue.
+        Idéale pour la moulinette. 6+2 plaquettes.
+      hash_origem: 1852676c9acbb916
+      origem: ia
+  FzYoAcZmCjp3OW:
+    descricao:
+      texto: 'Variante comportant deux plaquettes permettant de relier plusieurs voies.
+        Cette ligne doit être attaquée par O Pão Que o Diabo Amassou ; arrivé au relais
+        double d''Ave Maria, on part à droite où se trouve le vrai passage dur : des
+        pas de bloc avec jetés et mouvements dynamiques jusqu''à rejoindre Ajoelhou
+        Tem Que Rezar.'
+      hash_origem: 5263c6cb42d329ea
+      origem: ia
+  GBsEGEQohq7O6q:
+    descricao:
+      texto: |-
+        # Pedra do Livro
+
+        Petit secteur situé sur le versant opposé de la vallée par rapport à la route montant au CEMONTA, près de Pedra da Boina mais plus bas sur la serra, à proximité du chalet. Pour y accéder, utiliser les repères de Pedra da Boina (ci-dessous), mais après le ruisseau rester à gauche dans la partie basse.
+      hash_origem: 06b0416dbd70645b
+      origem: ia
+  GC2tIE3EVzolIK:
+    descricao:
+      texto: 'Le nom résume bien le caractère de la voie : avec des prises extrêmement
+        tranchantes et agressives, il devient vite pénible de s''y reposer. La ligne
+        traverse horizontalement vers la droite jusqu''à une grande vire, puis quelques
+        mouvements vers le haut mènent au relais à double anneau de rappel. Attention
+        avant la vire : certaines prises peuvent encore casser.'
+      hash_origem: 4b492dc0a138c370
+      origem: ia
+    tipo_ancoragem:
+      texto: Double anneau de rappel
+      hash_origem: 66cd1ef71ecdd93d
+      origem: ia
+  GK3F5D04VgMNHF:
+    descricao:
+      texto: L'escalade suit une arche naturelle du rocher avec plusieurs passages
+        techniques tout au long de la voie.
+      hash_origem: 5e1bb3955a6bda2b
+      origem: ia
+  GQIoffvFbH5c0U:
+    descricao:
+      texto: Démarre dans une magnifique fissure à doigts, légèrement inclinée (positive)
+        et très lisse, qui demande une bonne expérience dans ce style d'escalade.
+        Cette première partie se termine sur une broche, car la première ascension
+        de 1987 s'arrêtait là. Ce n'est qu'en 1995 que la voie a été prolongée jusqu'au
+        sommet. Dans cette seconde partie, après avoir contourné le toit par la gauche,
+        la voie suit un dièdre doté d'une fissure plus large jusqu'au sommet.
+      hash_origem: 7a1b2192606a2199
+      origem: ia
+  GScsIH6VXa2wNB:
+    descricao:
+      texto: Voie en dalle située de l'autre côté de la cascade.
+      hash_origem: 436bf1e041e9e1a1
+      origem: ia
+  GZX25aIKBylFg7:
+    descricao:
+      texto: Autre classique du secteur, avec un départ depuis un monticule rocheux,
+        des passages sur grandes écailles et une fissure, des mouvements dynamiques,
+        des crochets de talon et une sortie en diagonale vers la gauche jusqu'au relais
+        double d'Ave Maria. Excellente voie pour découvrir le secteur.
+      hash_origem: 4613cc6248bed4fa
+      origem: ia
+  GkJ0idExKl5wJl:
+    descricao:
+      texto: Voie courte dotée d'une broche dès le départ — qui constitue le crux
+        — sur un pas sur prises. On trouve ensuite de bonnes fissures à protéger avec
+        des friends moyens et gros jusqu'à la broche du sommet.
+      hash_origem: 35c4869c52a2734f
+      origem: ia
+    protecoes_moveis:
+      texto: Friends moyens et gros
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  GnobcSHEQEGsCe:
+    conteudo:
+      texto: "# Secteurs d'Escalade\n\nLa ville compte actuellement environ 200 voies
+        d'escalade, réparties en 18 secteurs offrant une grande variété de styles,
+        tous situés sur l'affleurement rocheux de la Serra do Lenheiro, donc sur du
+        quartzite. En raison de la longueur de plus de 10 km de cette chaîne, ils
+        ont été divisés en 3 groupes pour une meilleure lisibilité sur la carte ci-dessous
+        :\n\n![Secteurs d'Escalade](imagens/legenda_p0_i3.webp)\n\nRemarque : les
+        repères indiquent la localisation approximative de chaque groupe de secteurs
+        pour une vue d'ensemble de la Serra do Lenheiro ; ils ne reflètent pas l'emplacement
+        exact de chaque secteur, détail qui figure dans les chapitres dédiés à chacun
+        d'eux.\n\n## Setores do Lenheiro\n\nC'est la zone la plus ancienne et celle
+        qui regroupe le plus grand nombre de secteurs et de voies. C'est la plus proche
+        de São João en termes de route (2 km maximum), mais les sentiers d'approche
+        varient de quelques mètres depuis la piste jusqu'à 30 minutes de marche. Ainsi,
+        en moins de 10 minutes après la sortie de la ville, il est déjà possible d'être
+        au pied de certaines voies.\n\n![Setores do Lenheiro](imagens/setores_do_lenheiro_p0_i2.webp)\n\nPour
+        accéder à ces secteurs, il suffit d'emprunter la piste en terre menant au
+        hameau de Trindade, qui commence **Rua Geraldo Batista Alves** dans le quartier
+        de **Tejuco** ; vous pouvez demander la direction de la zone militaire (**Cemonta**).
+        Les sentiers menant aux secteurs se trouvent le long de cette piste. La description
+        d'accès de chaque secteur partira donc de la sortie de Tejuco (début de la
+        piste en terre).\n\n![QR Code Google Maps début de la piste](imagens/setores_do_lenheiro_p0_i3.webp)\n\n**QR
+        Code Google Maps début de la piste**  \n<https://www.google.com.br/maps/@-21.1397043,-44.2836832,334m/data=!3m1!1e3?hl=pt-BR>\n\n![FEMEMG
+        - Fédération d'Alpinisme et d'Escalade du Minas Gerais](imagens/setores_do_lenheiro_p0_i4.webp)"
+      hash_origem: 483d3ae46b3cea80
+      origem: ia
+    titulo:
+      texto: Secteurs d'Escalade
+      hash_origem: 84ac07ddc39e43b5
+      origem: ia
+  H1eyqF1sFbTcry:
+    descricao:
+      texto: Voie qui alterne broches et pitons en place. Après avoir contourné le
+        fil de l'arête, elle suit une traversée horizontale jusqu'à une cheminée au
+        fond, par laquelle elle monte jusqu'au sommet.
+      hash_origem: d0f4dfe40207d165
+      origem: ia
+  HGwOMDT91gDLi9:
+    descricao:
+      texto: 6 plaquettes + deux au relais.
+      hash_origem: fb10fe5eaee3ba02
+      origem: ia
+  HSMZ9QG4YjIZWy:
+    descricao:
+      texto: Son départ se situe bien en dessous des voies précédentes, en descendant
+        par le sentier principal. L'attaque se trouve entre deux rochers et part en
+        diagonale vers la droite, sous le toit, jusqu'au relais double. Toutefois,
+        cette première partie est quelque peu tombée en désuétude, sa variante étant
+        aujourd'hui plus fréquentée. Après le relais, la voie oblique légèrement à
+        gauche dans un système de fissures d'une qualité impressionnante, où se situe
+        le crux. 1 jeu de coinceurs (nuts) / 1 jeu de Camalots
+      hash_origem: 8fae86a71f1c425f
+      origem: ia
+    protecoes_moveis:
+      texto: 1 jeu de coinceurs (nuts), 1 jeu de Camalots
+      hash_origem: 976d29f02349d82b
+      origem: ia
+  HiyHr9TmE8ncwe:
+    descricao:
+      texto: Le départ utilise un point jaune pour atteindre la vire, puis passe sur
+        la face de gauche. 9 plaquettes + relais (2 points).
+      hash_origem: 95f05da1e630f913
+      origem: ia
+  HvCXS2UYIBnMAy:
+    descricao:
+      texto: Sa ligne suit quasiment Cheia de Graça, à ceci près que le départ est
+        plus à droite et que la fin, après le relais d'Ave Maria, repart vers la gauche
+        sur un mouvement puissant et aérien pour terminer au relais double d'Ajoelhou
+        Tem Que Rezar.
+      hash_origem: 18243f262f8116fa
+      origem: ia
+  Im1F1088CcKCec:
+    descricao:
+      texto: La voie la plus classique du secteur, offrant de superbes clichés photo.
+        Il est conseillé de partir avec la 1re dégaine en place.
+      hash_origem: f61aa2bb9854cfb8
+      origem: ia
+  Iox8hbfq6QbIzS:
+    descricao:
+      texto: Voie courte avec des protections rapprochées.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  J0Uz1hbcLo7T2m:
+    descricao:
+      texto: Petite cheminée facile pouvant être grimpée en moulinette.
+      hash_origem: 53618c04956748ed
+      origem: ia
+  J3HXLo67G2ku7B:
+    descricao:
+      texto: 'Ligne ouverte entièrement en artif, traversant le grand toit à droite
+        de « Chá de Cadeira » avant de la rejoindre à mi-paroi. Excellents emplacements
+        pour les protections traditionnelles : idéale pour s''entraîner à l''artif
+        sur coinceurs.'
+      hash_origem: 4f2ebe6230771b1c
+      origem: ia
+    protecoes_moveis:
+      texto: Excellents emplacements pour protections traditionnelles
+      hash_origem: c6da4fa5f8f3993f
+      origem: ia
+  J5K9K7QiUek8Be:
+    descricao:
+      texto: Voie explosive et difficile à lire, de style bloc.
+      hash_origem: aaa07d72f2455004
+      origem: ia
+  JDQ2oA1zZMyay1:
+    descricao:
+      texto: |-
+        Le secteur Ácidos se caractérise par des voies verticales aux mouvements surprenants, mêlant coincements, bidoigts, crochets de talon et mouvements dynamiques. Les lignes demandent une lecture fine et beaucoup de créativité. Toutes les voies sont équipées à demeure avec un relais double au sommet.
+
+        Situé au début de la formation rocheuse de la Serra do Lenheiro, à côté du Bloco dos Dois Dedos, il offre l'avantage d'une approche très rapide puisqu'il se trouve tout près de la route qui monte vers le CEMONTA — c'est la première formation plus verticale sur le côté gauche. Il reste à l'ombre tout l'après-midi, mais en plein soleil le matin.
+
+        ## Conseil
+
+        Comme toutes les voies du secteur dépassent le 7e degré brésilien, une option appréciée pour grimper quelque chose de plus accessible consiste à démarrer par Olho Clínico et à basculer à mi-hauteur dans Ácido Lático, ce qui donne environ un 6e degré. Comme la ligne est droite, elle peut se faire en moulinette et porte le surnom d'Olho Lático.
+
+        Le secteur Ácidos se caractérise par des voies verticales aux mouvements surprenants, mêlant coincements, bidoigts, crochets de talon et mouvements dynamiques. Les lignes demandent une lecture fine et beaucoup de créativité. Toutes les voies sont équipées à demeure avec un relais double au sommet.
+
+        Situé au début de la formation rocheuse de la Serra do Lenheiro, à côté du Bloco dos Dois Dedos, il offre l'avantage d'une approche très rapide puisqu'il se trouve tout près de la route qui monte vers le CEMONTA — c'est la première formation plus verticale sur le côté gauche. Il reste à l'ombre tout l'après-midi, mais en plein soleil le matin.
+      hash_origem: 9a134adf4f6c031d
+      origem: ia
+  JSrzGdQJdg5RmB:
+    descricao:
+      texto: Bonne voie pour une première approche de l'escalade et pour s'entraîner
+        aux manœuvres, car le sommet est accessible par le haut.
+      hash_origem: 68820bccf3d36e11
+      origem: ia
+  JodSSrBvrsI5O5:
+    descricao:
+      texto: |-
+        Voie exigeante débutant sur une section inclinée plus facile, avant de franchir le dièdre et de poursuivre en diagonale dans de gros dévers.
+
+        Vidéo : https://www.youtube.com/watch?v=W7DCQ7zbYJM&t=121s
+        Variantes : https://drive.google.com/file/d/19MBOGl1C3KeN4_aXMetM4JE8E_dmJD7N/view?usp=sharing
+      hash_origem: bdee2a189d0fc937
+      origem: ia
+  Jsqr0PbnKh7i0h:
+    descricao:
+      texto: Voie courte avec des protections rapprochées.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  JuXUTWTm2mivZS:
+    descricao:
+      texto: |-
+        Secteur le plus haut et comptant le plus grand nombre de voies. C'est là qu'arrive le sentier principal. Comme il se situe en forêt, la base reste à l'ombre toute la journée, mais une partie des voies prend le soleil l'après-midi.
+
+        ![Beto dans le toit de Corona Vírus](imagens/grupo_rio_das_mortes_setor_namata_p1_i4.webp)
+      hash_origem: a3a970fd59205d9d
+      origem: ia
+  K2f7thfkjNYMRE:
+    descricao:
+      texto: 'Sans doute la voie la plus classique du site car, en plus d''être longue,
+        elle propose une grande variété de styles : dévers, dalle d''équilibre, grand
+        mouvement en extension et arête. 7 plaquettes plus 2 anneaux de rappel au
+        relais.'
+      hash_origem: b282ed7fe2a18792
+      origem: ia
+    tipo_ancoragem:
+      texto: Deux anneaux de rappel
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  K8z8Hzyp0aTcez:
+    descricao:
+      texto: |-
+        # Grutinha
+
+        Petit secteur situé dans une grotte sur le côté droit de la route en montant, juste après une grille canadienne. Il ne compte que trois voies : deux équipées à l'intérieur et une en terrain d'aventure à l'extérieur, à l'arrière. Les alentours recèlent également plusieurs blocs de très bonne qualité.
+      hash_origem: 8f50aaf5b397c155
+      origem: ia
+  KHFPKEAXsjuF97:
+    descricao:
+      texto: 'L''une des voies sportives les plus classiques du Cemonta. Mouvements
+        sur réglettes, micro-fissures, plats et bacs : une ligne esthétique et explosive.
+        Prévoir 17 dégaines, dont quelques longues. Rappel avec fractionnement intermédiaire
+        avec une corde de 60 m, ou en un seul rappel avec une 70 m.'
+      hash_origem: 48231ff17f5c9d9a
+      origem: ia
+  KKz4CPZGmoocVO:
+    descricao:
+      texto: La section la plus facile se trouve au milieu, mais les protections y
+        sont rares, rendant l'engagement élevé. Un point fixe dès le début permet
+        de rassurer. 1 jeu de coinceurs, friends petits et moyens.
+      hash_origem: ce315641893a3536
+      origem: ia
+    protecoes_moveis:
+      texto: 1 jeu de coinceurs, friends moyens et petits
+      hash_origem: ded18813182ba0bc
+      origem: ia
+  KNWCnjRO9hpQ4C:
+    descricao:
+      texto: Voie longue et esthétique. Départ en dièdre puis passage rapide sur l'arête,
+        en la contournant jusqu'à basculer sur une dalle à prises. 9 + 2 plaquettes.
+      hash_origem: 9af17dc873eff143
+      origem: ia
+  KcfNNlwTSyWop1:
+    descricao:
+      texto: Crux au départ avec des protections pas très bonnes. Commence dans une
+        fissure puis rejoint une autre à droite.
+      hash_origem: 5e313eeccd3cd75b
+      origem: ia
+  Kj3yJFM1q0W9eT:
+    descricao:
+      texto: Voie très facile remontant sur des prises entre deux fissures en V, située
+        sur le Paredão 2,5 à droite des itinéraires d'entraînement.
+      hash_origem: 284f0cc675cc64c8
+      origem: ia
+  KqUpniGlfDVB6g:
+    descricao:
+      texto: Variante de la voie précédente. Partage le même départ puis part à gauche
+        dans une fissure après la vire.
+      hash_origem: a25f95affefd7b54
+      origem: ia
+  KspwsKtd3rF7vo:
+    descricao:
+      texto: Cheminée de faible cotation, de largeur moyenne au départ puis plus large
+        vers la fin. À mi-hauteur, on trouve un bloc coincé et, tout en haut, il faut
+        passer à travers un trou.
+      hash_origem: dab4cad0b7efa03b
+      origem: ia
+  KzHTNv5gusto5Y:
+    descricao:
+      texto: |-
+        Petit bloc situé près d'Ave Maria et ne comportant que des voies en terrain d'aventure.
+
+        Pour y accéder, suivre les mêmes indications que pour le secteur Ave Maria mentionné ci-dessus ; la seule différence est qu'au lieu de tourner à droite après le mur de pierre, il faut continuer environ 200 m sur le sentier principal puis bifurquer à gauche. Comme le secteur est peu fréquenté, la trace peut être très peu marquée.
+      hash_origem: 012d79dc88c4ba69
+      origem: ia
+  L2ASFLHBJUJtbj:
+    descricao:
+      texto: Voie avec un départ sur des plats ; après une rampe facile, elle devient
+        plus verticale jusqu'au relais double.
+      hash_origem: ae5a35b060cc61ea
+      origem: ia
+  L2dyjqHSKTTCmp:
+    descricao:
+      texto: Voie avec un départ très technique et un dévers final, toujours sans
+        enchaînement à la date de publication de cette édition.
+      hash_origem: ed0b8a4f3279eb0a
+      origem: ia
+  LMYwAatgaDGP6l:
+    descricao:
+      texto: 'En entrant dans la grotte, la voie se trouve sur la gauche : une escalade
+        facile avec un crux bien défini à la fin.'
+      hash_origem: ff59b3bfa1b295de
+      origem: ia
+  LMiWDgLud08Ifh:
+    descricao:
+      texto: Voie avec un crux bien marqué.
+      hash_origem: 5e135679fd43e33a
+      origem: ia
+  LSs9oP23GTPXZT:
+    descricao:
+      texto: Voie qui parcourt toute la goulotte, sur prises moyennes en passant par
+        quelques plats et vires.
+      hash_origem: 7fe717ec9d07a30c
+      origem: ia
+  LlSJ7DG4Hywok9:
+    descricao:
+      texto: Partage le départ d'Ajoelhou Tem que Rezar puis bifurque à droite à mi-hauteur,
+        contourne la fin du bloc et se termine au relais de Primeira Comunhão.
+      hash_origem: 6e253b03117ffb7a
+      origem: ia
+  LmMe8Tc6qziHnw:
+    descricao:
+      texto: C'est l'unique voie du secteur offrant une telle variété de réglettes.
+        Mouvements fins et techniques dans la première partie jusqu'à une vire offrant
+        une vue superbe. La seconde partie est la meilleure, avec un départ typé bloc
+        et des mouvements précis qui donnent le ton et la cotation de la voie. Prévoir
+        10 dégaines.
+      hash_origem: 5b759a9c2b33bb3f
+      origem: ia
+  LmYGwiPfAcXm7x:
+    descricao:
+      texto: Voie située à droite des précédentes, dotée d'un beau dièdre au départ.
+      hash_origem: d3515ae3f4418b62
+      origem: ia
+  LnrP7rsJLcNckq:
+    descricao:
+      texto: |-
+        Ce secteur compte plusieurs voies sportives, ouvertes principalement pour être utilisées lors des stages militaires dispensés par le 11ºBiMth. On y trouve des voies aux profils et cotations variés. Les meilleurs créneaux pour grimper sont tôt le matin jusqu'à 10h00 et en fin d'après-midi à partir de 16h00. De plus, le secteur dispose d'une salle rocheuse offrant de l'ombre une grande partie de la journée ainsi qu'un excellent abri.
+
+        ## Acesso
+
+        Le secteur est orienté à l'ouest, sur l'une des parties les plus hautes du massif rocheux à gauche de la route en montant la serra. L'accès se fait par un sentier d'environ 10 minutes qui démarre après le secteur Bloco dos Dois Dedos, le même que pour le secteur Toca do Coelho. À l'approche de Toca do Coelho, continuer vers la droite sur environ deux cents mètres jusqu'à apercevoir le secteur à gauche du sentier, comme indiqué sur la carte. Suivre les cairns.
+
+        Ce secteur compte plusieurs voies sportives, ouvertes principalement pour être utilisées lors des stages militaires dispensés par le 11ºBiMth. On y trouve des voies aux profils et cotations variés. Les meilleurs créneaux pour grimper sont tôt le matin jusqu'à 10h00 et en fin d'après-midi à partir de 16h00. De plus, le secteur dispose d'une salle rocheuse offrant de l'ombre une grande partie de la journée ainsi qu'un excellent abri.
+
+        Le secteur est orienté à l'ouest, sur l'une des parties les plus hautes du massif rocheux à gauche de la route en montant la serra. L'accès se fait par un sentier d'environ 10 minutes qui démarre après le secteur Bloco dos Dois Dedos, le même que pour le secteur Toca do Coelho. À l'approche de Toca do Coelho, continuer vers la droite sur environ deux cents mètres jusqu'à apercevoir le secteur à gauche du sentier, comme indiqué sur la carte. Suivre les cairns.
+      hash_origem: 623e214aaa1c02ed
+      origem: ia
+  LwYctNpsv2IVT1:
+    descricao:
+      texto: |-
+        Départ de la voie précédente, s'arrêtant au relais à droite juste sous le toit. Voie verticale très technique.
+
+        Variantes : https://drive.google.com/file/d/1vqplNsdg1yzDz798YHD4qzJiWkS1oDpk/view?usp=sharing
+      hash_origem: 1fc6ed414228f457
+      origem: ia
+  LzYFPCuheV4ifp:
+    descricao:
+      texto: Une belle fissure à doigts au départ, suivie de quelques verrous de main
+        ; une escalade exigeante. Sa première ascension a été réalisée en cheminée,
+        ce qui rend la cotation plus accessible.
+      hash_origem: 5883bf387aebd9e7
+      origem: ia
+  M4pNHpXwIMQ5pz:
+    descricao:
+      texto: 'Autre classique, considérée comme la première voie sportive du Cemonta.
+        Des traversées horizontales, des pas d''équilibre délicats et quelques grands
+        mouvements rendent cette voie très technique et respectée. Prévoir 12 dégaines.
+        Au même pied démarre une autre voie en diagonale, Olhos de Águia, juste en
+        dessous d''Esalianos : attention à ne pas les confondre. Avec une corde de
+        70 m, on peut descendre en rappel dans la voie ; avec une 60 m, mieux vaut
+        sortir au sommet et descendre en rappel par Nova Era ou à pied par l''arrière
+        du bloc.'
+      hash_origem: 3ca2876dd1f6917d
+      origem: ia
+  MZztYEERyV5q7h:
+    descricao:
+      texto: Voie démarrant dans une bande sombre pouvant rester humide en saison
+        des pluies.
+      hash_origem: a07ee8ec8bd8711f
+      origem: ia
+  NFBguOBPOQb6FE:
+    descricao:
+      texto: Départ en cheminée sur le côté gauche du gros bloc coincé entre les parois.
+        Une fois au sommet du bloc, suivre l'évidente fissure au-dessus, orientée
+        vers la gauche. À la sortie de la fissure, poursuivre dans une section un
+        peu péteuse avec des pas courts et faciles jusqu'au pied du passage final
+        sur prises, magnifique et légèrement déversant.
+      hash_origem: 35ed481e1e748dd4
+      origem: ia
+  NJwxNF7vRX1WwJ:
+    descricao:
+      texto: Voie à la gestuelle variée alternant léger dévers sur prises fuyantes
+        et section inclinée d'équilibre. 3+2 plaquettes.
+      hash_origem: 465da3df43b94d9d
+      origem: ia
+  NPPzNmqTEcjtFf:
+    descricao:
+      texto: Départ par une rigole, passe sous un gros bloc rocheux et remonte un
+        dièdre fissuré au fond. La fin n'est pas visible depuis le pied.
+      hash_origem: 86ac9a05cc36d2eb
+      origem: ia
+  NThiQNbaTcMvnV:
+    descricao:
+      texto: Voie au départ technique, menant vers une petite vire où se trouve le
+        relais.
+      hash_origem: d0041d96976212d4
+      origem: ia
+  Nah4sIHsxB9AZA:
+    descricao:
+      texto: La voie la plus facile du secteur. Enchaîne plusieurs vires jusqu'au
+        sommet.
+      hash_origem: ad462ba1c8f0b776
+      origem: ia
+  NeUxLotQlHLsEQ:
+    descricao:
+      texto: Encore une variante partageant son départ avec Cheia de Graça. Traversée
+        horizontale à gauche jusqu'à croiser le premier mouvement difficile de Purgatório,
+        puis poursuite en diagonale vers la gauche jusqu'à rejoindre la fin de Pelo
+        Amor de Deus.
+      hash_origem: 3fc6592bb2f76865
+      origem: ia
+  NtAK1kbXEGIBlB:
+    descricao:
+      texto: Voie courte plus exigeante que la précédente. Attention lors du mousquetonnage
+        de la deuxième plaquette en raison de l'exposition.
+      hash_origem: 286e7b12fae81e3b
+      origem: ia
+  Nw0bOSKsk9IeoD:
+    descricao:
+      texto: Voie en légère diagonale vers la gauche au départ, avec une vire près
+        du sommet.
+      hash_origem: b5fd9e6cb3667739
+      origem: ia
+  OEI5JMRATAxtmp:
+    descricao:
+      texto: Voie entièrement en technique de cheminée avec 3 plaquettes au départ
+        plus un friend moyen. À éviter en cas de présence d'abeilles près du sommet.
+      hash_origem: 5615fb2be9cb0ae0
+      origem: ia
+    protecoes_moveis:
+      texto: 1 friend moyen
+      hash_origem: 312137f742717bf4
+      origem: ia
+  P3DGNFxbtCaH5O:
+    descricao:
+      texto: Voie courte équipée de seulement deux plaquettes et présentant un léger
+        dévers.
+      hash_origem: bd6ca770d747c83b
+      origem: ia
+  PnQb5eJMbHIhWz:
+    descricao:
+      texto: Voie délicate, nombreuses prises friables.
+      hash_origem: f21b535d43855be6
+      origem: ia
+  Q2ZP3rueS0HypD:
+    descricao:
+      texto: Voie avec un crux très concentré au départ sur un mouvement explosif.
+        La suite est tranquille jusqu'au relais double.
+      hash_origem: a5aa580205cbd226
+      origem: ia
+  Q4TxEOxeOiifHh:
+    descricao:
+      texto: Crux dès le départ et un peu engagé. Il est conseillé d'apporter un clip-stick.
+      hash_origem: 3137dced9280d3f5
+      origem: ia
+  QDo013G64e2lNr:
+    conteudo:
+      texto: |-
+        # La ville
+
+        La municipalité de São João Del Rei est située dans la région du Campo das Vertentes, dans le sud-est du Minas Gerais, et compte une population estimée à environ 90 000 habitants. Ville historique fondée en 1701, elle possède un riche patrimoine architectural et culturel. Elle est également considérée comme une ville universitaire grâce à la présence de l'UFSJ. Elle abrite un bataillon de l'Armée spécialisé dans les opérations en montagne, le 11º Batalhão de Infantaria e Montanha (11BIMth), dont l'un des centres d'entraînement est précisément la serra présentée dans ce guide. Les principaux attraits de São João sont ses belles églises baroques avec leurs célèbres « cloches qui parlent », la promenade en train à vapeur, son excellente gastronomie, sa voisine Tiradentes et ses richesses naturelles comme les cascades et la Serra do Lenheiro.
+
+        ![Cloche d'église baroque avec vue sur la ville historique de São João Del Rei](imagens/a_cidade_p0_i2.webp)
+
+        # Hébergement
+
+        Ville historique oblige, les hôtels ne manquent pas. On y trouve aussi @AbrigoLagos, dédié aux grimpeurs avec chambres et camping, tél. (32) 99945-7715.
+
+        # Serra do Lenheiro
+
+        Géographiquement, la Serra do Lenheiro est le prolongement de la Serra de São José. Culminant à 1 218 mètres d'altitude, cette formation dont l'origine remonte à 1,6 milliard d'années est composée principalement de quartzite. Le bois de chauffe des arbres de la Serra et les pierres qu'on y trouvait ont servi à bâtir les églises et les ponts de la ville, d'où son nom (« Serra do Lenheiro »). On y trouve notamment des peintures rupestres, le Canal dos Ingleses, la Gruta do Catitú, la Cachoeira dos Sete Metros et le Poço Olho d’Água.
+
+        # Escalade
+
+        L'ouverture des premières voies a eu lieu à la fin des années 70 par des militaires qui utilisaient les Três Pontões pour leurs entraînements, puis au début des années 80 principalement grâce aux grimpeurs cariocas André Ilha, Tonico Magalhães et Lúcia Duarte. Ceux-ci trouvèrent dans les fissures d'excellente qualité de la Serra do Lenheiro un terrain idéal pour l'escalade traditionnelle, les parois de Rio de Janeiro n'offrant pas les mêmes caractéristiques. À ses débuts, l'escalade dans la région s'est ainsi développée essentiellement autour du terrain d'aventure, acquérant une grande notoriété au point d'être mise en avant dans des revues internationales comme *Mountain* et *Climbing*, et d'être reconnue comme le premier pôle d'escalade traditionnelle du Brésil.
+
+        Dans les années 90 sont apparus les premiers grimpeurs locaux qui, suivant une tendance nationale de l'époque, se sont regroupés en associations et clubs tels que Tripon Aventuras, CSM (Centro Sanjoanense de Montanhismo) et Centro Excursionista Lenheiro. Durant cette même période, ils ont organisé plusieurs rassemblements d'escalade qui ont permis d'apporter des connaissances grâce à la venue de grimpeurs d'autres villes et de donner une grande visibilité au sport, qui n'a cessé de croître à São João depuis lors, laissant un véritable héritage.
+
+        Au tournant du siècle, suivant l'évolution de la discipline, des secteurs d'escalade sportive et de bloc ont commencé à être développés par de nouveaux grimpeurs locaux, démontrant que la ville offre également un potentiel immense pour ces styles. C'est ainsi que sont nés des secteurs incroyables comme Ave Maria, devenu par la suite célèbre dans tout le pays.
+
+        Mais le potentiel de cette serra semble sans limites. Récemment, un nouveau secteur a été découvert, Rio das Mortes, à l'autre extrémité de la chaîne, et il est rapidement devenu très populaire.
+
+        Cette histoire ne s'arrêtera certainement pas là, car il reste encore énormément à développer en termes de nouvelles voies et, qui sait, peut-être même de nouveaux secteurs.
+      hash_origem: 4317c61a4f485d80
+      origem: ia
+    titulo:
+      texto: La Ville
+      hash_origem: 6b76881cbbe79477
+      origem: ia
+  QWhl1b4jnJRF9H:
+    descricao:
+      texto: |-
+        # Rota Interna
+
+        La Rota Interna est un parcours de randonnée avec passages de grimpe facile (« escalaminhada ») qui traverse l'intérieur des Três Pontões par leurs immenses failles. Elle possède deux entrées (l'une sur le devant entre les Pontões Médio et Menor, et l'autre à l'arrière sur la Face Leste du Menor) et débouche au sommet du Pontão Maior. Sur son parcours se trouvent 8 voies tracées sur le topo ci-dessous, ainsi que les sentiers permettant également d'accéder à toutes les zones du Cemonta et de redescendre du sommet.
+
+        Les entrées de la Rota Interna sont mieux visibles sur les photos des Pontões.
+      hash_origem: dad5e01ed2019b39
+      origem: ia
+  Qb34DL4OBFPanb:
+    descricao:
+      texto: Variante de la voie précédente.
+      hash_origem: a55a66be5c93d838
+      origem: ia
+  Qd1JQ4JPc1VETd:
+    descricao:
+      texto: Voie située sur le pilier à l'entrée de la grotte. Protection sur coinceurs
+        uniquement au départ.
+      hash_origem: dd31c5420a7d6f9b
+      origem: ia
+    protecoes_moveis:
+      texto: Protection sur coinceurs uniquement au départ
+      hash_origem: 0e5319d8147605eb
+      origem: ia
+  Qd7NgZYe4kI1rW:
+    descricao:
+      texto: Voie avec un départ sur petites prises longeant le flanc d'une goulotte.
+      hash_origem: db35ec582cf87b4f
+      origem: ia
+  R0YRcWkzT7jWFq:
+    descricao:
+      texto: |-
+        C'est le secteur le plus accessible de la ville, car il se trouve littéralement au bord de la route, sur la gauche en montant vers le CEMONTA, juste à côté du secteur Ácidos. Il est situé à 1 km de la sortie de la ville.
+
+        Excellent site-école, il propose plusieurs voies intéressantes aussi bien pour ceux qui découvrent l'escalade que pour ceux qui débutent en tête sur voie équipée ou en terrain d'aventure.
+
+        Plusieurs voies traditionnelles ne possèdent pas de relais fixe au sommet, c'est donc un bon endroit pour s'entraîner à installer un relais sur coinceurs. Sur le topo, les cercles rouges indiquent les voies équipées d'un relais fixe pour le rappel.
+
+        ![Márcio Andrade participant à l'ouverture de la voie Jurassic Park, avec en arrière-plan la belle fissure de Magnésio de Cheirar](imagens/setor_bloco_dos_dois_dedos_p4_i2.webp)
+      hash_origem: 3fe6e091de030aad
+      origem: ia
+  RBHKmxFYp7XgyI:
+    descricao:
+      texto: Départ sur coinceurs avec des protections rares. Elle rejoint ensuite
+        la Esquina da Alegria et poursuit sur la grande vire équipée de points fixes.
+        Après quelques mouvements en traversée, il faut partir à droite pour passer
+        sur l'autre face du rocher et suivre une fissure évidente, tandis que la Esquina
+        continue vers la grande fissure au fond.
+      hash_origem: c6bab0c6e8b9e36d
+      origem: ia
+  ROHoriE69QoCxr:
+    descricao:
+      texto: Voie avec un crux « Aqui no início » (« Ici dès le départ »), d'où son
+        nom. C'est un pas délicat qui pénalise beaucoup les grimpeurs de petite taille.
+        Elle comporte encore un autre passage intéressant juste au-dessus, puis l'escalade
+        reste tranquille jusqu'au sommet.
+      hash_origem: f11553df6dcd9cdc
+      origem: ia
+  RWv162QWXRrp4G:
+    descricao:
+      texto: Voie soutenue, légèrement déversante, sur bonnes prises. 5 plaquettes
+        plus 2 au relais.
+      hash_origem: af483f514bc0bdc8
+      origem: ia
+  SBbc5gg7IoRUhg:
+    descricao:
+      texto: Variante de la voie suivante, invisible depuis le pied car elle passe
+        à l'arrière de la fissure d'Erva do Diabo, cachée au dos du rocher où elle
+        offre une fissure à mains parfaite.
+      hash_origem: fbc1f21e70253637
+      origem: ia
+  SFGOQuRU6wIHXQ:
+    descricao:
+      texto: Voie qui emprunte le même départ que la précédente, mais part dès le
+        deuxième mouvement vers la droite jusqu'à la belle arête où se trouve le crux.
+      hash_origem: a62f39bb9f2680cf
+      origem: ia
+  SKcluPfsLiwJ1N:
+    descricao:
+      texto: Variante de la voie précédente.
+      hash_origem: a55a66be5c93d838
+      origem: ia
+  SduZxDFiarMMAZ:
+    descricao:
+      texto: 'Ligne magnifique et exigeante. Elle partage les six premières plaquettes
+        de la voie A Profecia avant de bifurquer dans une belle fissure en diagonale
+        vers la gauche. C''est en atteignant la vire que les difficultés commencent
+        : une micro-fissure et des mouvements sur prises franches mènent à un toit
+        qu''il faut rétablir avant de poursuivre en dévers jusqu''à la partie couchée.'
+      hash_origem: 6d1162e03c4a6f25
+      origem: ia
+  TDSdj2F4h5vdQe:
+    descricao:
+      texto: Voie la plus populaire du site car elle est accessible, belle et bien
+        protégée. Compte 5 plaquettes plus deux au relais.
+      hash_origem: a5f7738e3452b8e3
+      origem: ia
+  TOjRbM51Mx3zVE:
+    descricao:
+      texto: Voie facile avec de bons repos, de style traditionnel et un certain engagement
+        dans la partie finale.
+      hash_origem: 86acab80ef44e305
+      origem: ia
+  Tz5mcMHpFI7CdO:
+    descricao:
+      texto: Voie courte et facile, avec une inclinaison plus couchée dans sa partie
+        finale.
+      hash_origem: d749c1f2fe8135c2
+      origem: ia
+  U1Qvu2xB7k2IHV:
+    descricao:
+      texto: Belle voie comportant une broche au départ, posée après l'ouverture car
+        la sortie s'était avérée très engagée sans elle. Après ce premier point, la
+        voie se grimpe sur coinceurs jusqu'au sommet, avec quelques bonnes fissures
+        et trous pour placer des friends moyens, bien que peu évidents. Broche au
+        sommet.
+      hash_origem: ab54eb15af77365b
+      origem: ia
+    protecoes_moveis:
+      texto: Friends moyens
+      hash_origem: 2d6087007ddc0ea1
+      origem: ia
+  U9BPL5YC99IfIK:
+    descricao:
+      texto: Escalade sur de bonnes prises tout au long de la voie.
+      hash_origem: 5155f5b435ff6de1
+      origem: ia
+  UHsSeBJxFPJsd9:
+    descricao:
+      texto: Voie démarrant sous une arche à côté d'une goulotte.
+      hash_origem: fa91c69feefdc749
+      origem: ia
+  UQQNyI4JCAmyR0:
+    descricao:
+      texto: Variante de la voie précédente. Relais fixe au sommet.
+      hash_origem: affff09266d2c8b8
+      origem: ia
+  URpzo4mgyHb6SV:
+    descricao:
+      texto: Passages sur petites réglettes et quelques mousquetonnages inconfortables.
+        6+2.
+      hash_origem: 1512bd8f7c6e88a2
+      origem: ia
+  UUDt1quFI4h8IE:
+    descricao:
+      texto: Voie courte, mais avec une gestuelle intéressante ; elle n'utilise que
+        deux friends (BD 0.3 et 1).
+      hash_origem: dfd59ad60d8af09e
+      origem: ia
+    protecoes_moveis:
+      texto: Deux friends (BD 0.3 et 1)
+      hash_origem: a331e4e62a5a7121
+      origem: ia
+  UWmfQCQ8cdwfFO:
+    descricao:
+      texto: Voie encore sans enchaînement connu à la date de publication de cette
+        édition du topo.
+      hash_origem: f0353c5a0f7f35df
+      origem: ia
+  Uhe8uICg6YSr2Z:
+    descricao:
+      texto: Démarre dans un dièdre offrant d'excellents placements pour coinceurs
+        (idéal pour s'exercer) avec quelques vieux points inutiles (entièrement faisable
+        en trad). Se grimpe en deux longueurs avec un relais mixte après avoir contourné
+        l'arête.
+      hash_origem: 4f26d227ea94902a
+      origem: ia
+    protecoes_moveis:
+      texto: Bons placements pour protections traditionnelles (quelques vieux points)
+      hash_origem: a1c98c4ee3594d7a
+      origem: ia
+  UlWDEIo5sYVYQJ:
+    descricao:
+      texto: Voie avec un crux bien défini et de bonnes prises dans l'ensemble. 5+2.
+      hash_origem: 62e7902c27c27715
+      origem: ia
+  V2UrBrKXwT54IR:
+    descricao:
+      texto: Située sur le Bloco 3. Ligne en diagonale vers la droite puis plus verticale
+        jusqu'à un relais double. Attention au départ, le premier point étant placé
+        haut.
+      hash_origem: 122024a019f1c86e
+      origem: ia
+  V92DmOle0TI2PJ:
+    descricao:
+      texto: Variante reliant la voie « O Grande Encontro » à « Lúcifer ». Ligne délicate
+        aux protections rares.
+      hash_origem: aece50cc2ff34629
+      origem: ia
+  VcoBaUjANQqNqd:
+    descricao:
+      texto: Ouverte en solo. Cette voie est actuellement dépourvue de plaquettes.
+      hash_origem: 15090cd17ef1c315
+      origem: ia
+  WQ2LCVCVgYCo5z:
+    descricao:
+      texto: 'Autre ouverture récente très intéressante. Départ dans une fissure sombre,
+        puis remontée d''un système de goulottes juste à droite d''un arbre jusqu''à
+        la grande vire où se trouve le crux : une protection avant d''entrer dans
+        le passage aide à prendre confiance pour le mouvement dynamique vers un becquet,
+        sur lequel on se cale pour placer un Camalot #4 et terminer le rétablissement
+        du dévers. Plus haut, elle franchit une fissure blanche et suit une fissure
+        parfaite jusqu''au sommet. Prévoir un jeu de friends jusqu''au BD #4 et un
+        jeu de coinceurs.'
+      hash_origem: 8d36f103be95a0a0
+      origem: ia
+  WcNlBIzG2ccmt4:
+    descricao:
+      texto: Voie la plus haute et la plus classique du site. Départ sur une belle
+        séquence déversante dans le plus pur style bloc, puis poursuite le long d'une
+        magnifique arête jusqu'au final en gros dévers. 11 plaquettes plus 2 anneaux
+        de rappel au relais. Des dégaines plus longues (30 et 60 cm) sont conseillées.
+      hash_origem: 84cd1547a31a1551
+      origem: ia
+    tipo_ancoragem:
+      texto: Deux anneaux de rappel
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  WwH6x69udOkQYr:
+    descricao:
+      texto: |-
+        Cette face se trouve à l'arrière du Pontão de gauche lorsque l'on regarde depuis la piste ; elle n'est donc pas visible depuis l'entrée du Cemonta.
+
+        Étant orientée à l'est, les voies prennent le soleil le matin et passent entièrement à l'ombre pendant la majeure partie de l'après-midi.
+
+        Ces voies sont très fréquentées par ceux qui débutent aux Três Pontões, car elles sont plus courtes et offrent aussi un accès facile au sommet, permettant d'installer des moulinettes sur les voies de ce Pontão.
+
+        Pour accéder à cette zone, prenez le sentier principal (départ au niveau du petit portail en fer à côté du refuge) ou, si vous n'êtes pas entré dans l'enceinte du Cemonta, un accès rejoint ce sentier en suivant la piste en terre 150 mètres après le grand portail principal, comme indiqué sur le schéma ci-dessus. Ce sentier arrive au pied du Pontão Maior ; à ce niveau, partez vers la gauche en passant devant le Pontão Médio et en contournant tout le rocher.
+
+        Il existe également un sentier plus court pour cette zone, évitant de passer par les autres Pontões : il démarre derrière le refuge.
+      hash_origem: 00d62fd80be22812
+      origem: ia
+  WyBWexfIBXeI9F:
+    descricao:
+      texto: Première voie du secteur et aussi la plus facile. Un crux d'équilibre
+        au départ qui complique un peu la tâche pour les plus petits, puis escalade
+        très facile jusqu'à la fin. Cette voie et sa voisine sont à l'ombre l'après-midi.
+      hash_origem: 6282a88697277af8
+      origem: ia
+  Wz8EiPQRlPgqsL:
+    descricao:
+      texto: Voie courte, mais explosive du début à la fin. Difficile de récupérer
+        les dégaines, bien plus agréable avec les dégaines en place.
+      hash_origem: 3928fa8bed0218a8
+      origem: ia
+  XMD5WSSv5ZOaj7:
+    descricao:
+      texto: Voie qui démarre sur la même face à droite de Dança Macabra et bascule
+        à mi-hauteur de l'autre côté de l'arête pour continuer jusqu'au sommet. À
+        contre-courant du style local, son profil incliné en équilibre sur peu de
+        prises exige un placement de pieds précis, rappelant l'escalade en grande
+        voie. 9 plaquettes + relais (2 points)
+      hash_origem: 84b77956a47ff347
+      origem: ia
+  XOgRGu8LuoJGVw:
+    descricao:
+      texto: 'Première voie ouverte dans le secteur et aussi la plus classique ! Elle
+        propose une gestuelle technique très intéressante : trous, plats et mouvements
+        d''équilibre singuliers en font une voie exigeante, ce qui explique qu''elle
+        ait été surcotée à l''origine. Elle partage le relais d''Ácido Clorídrico.
+        5 plaquettes plus le relais.'
+      hash_origem: 2044a6cc18b77612
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  Xl8I4msI0U2U4D:
+    descricao:
+      texto: Voie légèrement déversante mais sur bonnes prises. Il est conseillé de
+        poser la deuxième dégaine avant de partir. 5+2.
+      hash_origem: 9db499762edf95df
+      origem: ia
+  XwPg9HUTcnLZsb:
+    descricao:
+      texto: Voie inclinée et bien protégée. Idéale pour travailler l'équilibre et
+        pour ceux qui débutent en tête.
+      hash_origem: d699f5176d1fe568
+      origem: ia
+  YWhcRaq2nVm1Pb:
+    descricao:
+      texto: Le crux se situe dans la belle fissure du bas, protégée par de gros friends
+        et des stoppers. Poursuit sur des prises et s'achève par une fissure facile
+        et jolie en diagonale vers la droite, à côté d'une autre plus large et sale.
+      hash_origem: 97df4b1fa748da64
+      origem: ia
+  YjBKPMikSzkipy:
+    descricao:
+      texto: |-
+        ## Secteurs du Caburu
+
+        Ce site d'escalade comprend 2 secteurs divisés en 2 blocs. Ils se situent sur le versant arrière de la chaîne, de l'autre côté de la vallée du Cemonta.
+
+        ## Présentation
+
+        Secteur formé d'un beau quartzite de bonne qualité avec des voies de 10 à 25 mètres. Comporte des voies équipées et en terrain d'aventure. Spot accessible à tous avec des cotations variées. Endroit boisé offrant de l'ombre toute la journée au pied des voies, tandis que les voies prennent le soleil l'après-midi.
+
+        Il existe deux accès : l'un arrive par le bas du secteur depuis le hameau de Cunha, l'autre par le haut depuis le Lenheiro en empruntant le sentier du secteur Campina do Caburu, en traversant la crête puis en descendant jusqu'au pied de la paroi ; ce dernier demande moins de route mais nettement plus de marche.
+
+        ## Accès et Sentier
+
+        ### Sentier de Cunha (le plus court)
+
+        À São João Del Rei, prendre la route BR494 en direction de Ritápolis et remettre le compteur kilométrique à zéro à la station-service sur la droite tout au début de la route. Rouler 3 km et sortir à gauche aux panneaux indiquant Pousada Flor de Iris et Caburu/Fé/Cunha. Peu après avoir quitté la route principale, un carrefour se présente : continuer tout droit. Rouler encore 3 km jusqu'à une bifurcation au niveau d'un arrêt de bus, où il faut tourner à gauche en suivant le panneau Povoado do Cunha. Suivre la piste principale pendant encore 3 km jusqu'à un portail en fer ; se garer avant le portail. Le départ du sentier se trouve dans un petit bois juste à gauche du portail, où il y a un passage sous la clôture. Monter le pâturage en direction des eucalyptus, traverser la plantation d'eucalyptus et sortir par la barrière en bois (tronqueira). Dans le pâturage, longer la clôture jusqu'à trouver une autre barrière en bois, la traverser, puis marcher quelques mètres en cherchant la clôture suivante : dans un creux se trouve un passage sous la clôture dans une ravine d'écoulement d'eau. Après la clôture, monter le pâturage vers la gauche jusqu'à trouver un sentier, le suivre jusqu'à entrer dans la forêt ; une fois en forêt, marcher environ 50 mètres et prendre un sentier à gauche longeant un petit bloc de pierre rectangulaire pour arriver au secteur. Des rubans en plastique ont été noués aux arbres aux endroits où l'itinéraire prête à confusion.
+
+        ![Sentier d'accès depuis Cunha](imagens/grupo_caburu_setor_caburu_debaixo_p0_i2.webp)
+
+        ## Photos
+
+        ![Tio Nem ouvrant la voie Verdinho Cabuloso](imagens/grupo_caburu_setor_caburu_debaixo_p2_i2.webp)
+      hash_origem: 9566cd6bba5dbb69
+      origem: ia
+  YntDcwIw79LnMD:
+    descricao:
+      texto: Voie courte située à l'extrême gauche du bloc rocheux. Comporte deux
+        plaquettes et un relais double.
+      hash_origem: d234c6afd46b44d7
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  YoOqE1jDgEp0iR:
+    descricao:
+      texto: Cette voie, tout comme les quatre suivantes, se situe dans une grande
+        salle dans la partie initiale de la Rota Interna.
+      hash_origem: 088132bff97135d0
+      origem: ia
+  YoyRoeffCpnkiI:
+    descricao:
+      texto: |-
+        Site d'escalade le plus récent de la ville, découvert en 2017, qui gagne rapidement en popularité grâce à des voies très variées en cotation, en hauteur et en style, ainsi qu'à l'ombre présente toute la journée grâce à une agréable forêt. Autre point fort : l'accès facile (10 min de voiture uniquement sur route goudronnée puis 20 min de marche facile). Ses secteurs sont très proches les uns des autres.
+
+        ## Accès
+
+        En sortant de São João, prendre la BR 265 en direction de Lavras. À partir du dernier rond-point (Tejuco), il y a exactement 5 km jusqu'à l'embranchement du Rio das Mortes ; tourner à cet embranchement. En entrant dans le bourg, tourner à droite après l'école, puis de nouveau à droite sur l'avenue principale. Continuer tout droit sur l'avenue jusqu'à la fin du terre-plein central, là où commence la piste en terre. Le sentier démarre à gauche 150 mètres après le début de la piste ; il est possible de garer les véhicules à cet endroit sur le bas-côté.
+
+        ![Carte d'accès et de localisation des secteurs du Rio das Mortes](imagens/grupo_rio_das_mortes_p0_i2.webp)
+
+        **Légende de la carte :**
+        - **Ligne rouge continue :** Sentier
+        - **Ligne rouge pointillée :** Sentier peu marqué
+        - **Ligne jaune :** Clôture
+        - **Secteurs indiqués :**
+          - **1 :** Setor De Cima
+          - **2 :** Setor Thundercats
+          - **3 :** Setor Salão
+          - **4 :** Setor Namata
+        - **Points de repère :** Avenida Principal do Rio das Mortes, Route goudronnée, Piste en terre (Estrada Real), Pont, Ruisseau, Petite ferme (Fazendinha), Clôture, Forêt, Clairière.
+
+        ## Sentier d'accès aux secteurs
+
+        **Attention :** Environ 50 m après la petite ferme, éloignez-vous de la clôture pour prendre le sentier qui monte plus franchement la colline au milieu du pâturage, puis contourne la clôture du haut. Une fois dans la forêt, après 200 m de progression, un sentier monte à droite à côté d'une zone boueuse avec de grosses lianes et mène directement aux secteurs Namata (4) et Salão (3). Vous pouvez aussi continuer tout droit si vous souhaitez aller d'abord aux secteurs De Cima (1) et Thundercats (2). Pour cette seconde option, une fois dans le pâturage près du secteur, prenez un sentier moins marqué sur la droite.
+
+        Il existe un sentier qui relie directement le secteur Salão (3) au secteur Thundercats (2).
+      hash_origem: 1218bed304039946
+      origem: ia
+  YuWr3n1ojM0zyV:
+    descricao:
+      texto: Belle voie, surtout dans sa partie finale. Son pied se trouve derrière
+        le sommet de la voie précédente. À l'ouverture, la fin a été gravie par l'arête
+        de droite, mais les répétiteurs continuent tout droit dans la belle et évidente
+        fissure principale.
+      hash_origem: f9c67e514dfde62b
+      origem: ia
+  Z3msjudWpVR1hv:
+    descricao:
+      texto: |-
+        Petit bloc situé sur le côté gauche du sentier qui monte aux Três Pontões, quelques mètres avant d'atteindre le pied du Pontão Maior.
+
+        Il se caractérise par des voies courtes et intenses où les petites prises rendent l'escalade soutenue du début à la fin. Les voies comme le pied des voies restent à l'ombre toute la journée, le bloc étant entièrement sous le couvert des arbres.
+      hash_origem: 3de92a6c881d736b
+      origem: ia
+  ZH7Myboq6PyvOR:
+    descricao:
+      texto: Attention en grimpant cette voie en raison du risque de chute contre
+        la paroi derrière le grimpeur.
+      hash_origem: 57a5fe2011068900
+      origem: ia
+  Zb0d8qAFDkedRV:
+    descricao:
+      texto: La voie démarre dans une fissure large et sale entre deux voies équipées.
+        Elle entre ensuite dans la grande cavité du rocher et suit une fissure parfaite
+        au fond. Elle reste souvent très humide en saison des pluies. Un jeu de friends.
+      hash_origem: bf84951e02ca320e
+      origem: ia
+  a5Oc0ewZ9NeK3R:
+    descricao:
+      texto: Voie courte et facile, idéale pour s'initier à l'escalade traditionnelle
+        sur coinceurs.
+      hash_origem: 881bcd74b832ee45
+      origem: ia
+  a6UHt7Rsd4sjpy:
+    descricao:
+      texto: Voie technique avec un départ de style bloc, suivie de prises fuyantes
+        et d'une gestuelle complexe.
+      hash_origem: 8bd20cfbf222e20d
+      origem: ia
+  aIWpjyJkLYCxc4:
+    descricao:
+      texto: Offre un style très particulier fait d'aplats fuyants, alternant passages
+        de force et pas d'équilibre. 5+2.
+      hash_origem: 5b76a04db77cb2ff
+      origem: ia
+  alYrB5snvEyngh:
+    descricao:
+      texto: Départ par un court passage en dévers où se trouve le crux.
+      hash_origem: 0eadaa3757c80737
+      origem: ia
+  apAT5uQH8Ih7t7:
+    descricao:
+      texto: Magnifique voie. Elle partage le départ d'Esalianos sur les deux premières
+        plaquettes puis bifurque à gauche, où il n'y a plus qu'une seule plaquette
+        avant de poursuivre entièrement sur coinceurs jusqu'au sommet. Départ sur
+        une succession de prises, suivi d'un système de fissures plus délicat à protéger
+        avant de rejoindre une fissure plus large.
+      hash_origem: f1c2d0270e79decb
+      origem: ia
+    protecoes_moveis:
+      texto: Protections traditionnelles jusqu'au sommet
+      hash_origem: ce580c3673c9bb5d
+      origem: ia
+  auYvOZ1jzPCJNJ:
+    descricao:
+      texto: 'Bien qu''ouverte récemment, c''est déjà une classique et l''une des
+        voies trad les plus difficiles du secteur. En plus du crux de style bloc à
+        la fin, elle comporte plusieurs autres passages techniques. Elle a été ouverte
+        en partant par la belle fissure déjà utilisée comme variante de la voie précédente
+        ; sur la vire, elle continue tout droit entre des blocs de pierre jusqu''à
+        atteindre une goulotte déversante tout aussi exigeante. Prévoir un jeu de
+        friends jusqu''au BD #4 (pour la fin de la voie) et un jeu de coinceurs.'
+      hash_origem: b929769adb358d3c
+      origem: ia
+  awbwGbBqo6LKFD:
+    descricao:
+      texto: L'une des plus classiques et peut-être la plus répétée du secteur. Voie
+        technique demandant bonne lecture et résistance. 6+2.
+      hash_origem: 07770f51cc6a7759
+      origem: ia
+  b1VeoIgizJTiXB:
+    descricao:
+      texto: Petite variante qui évite le crux de la voie « Praga Divina », en remontant
+        une bonne goulotte à droite de la voie principale, avec de bonnes protections
+        sur friends moyens et gros.
+      hash_origem: 03448df57ba1aca0
+      origem: ia
+    protecoes_moveis:
+      texto: Friends moyens et gros
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  b3OfcK5MuZIcaQ:
+    descricao:
+      texto: Voie ponctuée de quelques vires tout au long de l'ascension.
+      hash_origem: c734279cf9fe5067
+      origem: ia
+  b6lCh8sGzpgpMZ:
+    descricao:
+      texto: 'La première voie ouverte sur le site, qui a donné son nom au secteur.
+        Elle suit une ligne diagonale vers la gauche sur de grosses prises. Mais c''est
+        une voie DANGEREUSE : une chute avant la troisième plaquette peut entraîner
+        un retour au sol, comme cela s''est déjà produit. Mieux vaut ne s''y engager
+        qu''avec une grande marge dans le niveau.'
+      hash_origem: a833f57b91926f63
+      origem: ia
+  bESfwAWf4X0nFZ:
+    descricao:
+      texto: Unique voie en terrain d'aventure du secteur, située sur le Bloco 3 à
+        gauche de Parabolts em Fúria. Relais sur coinceurs et descente à pied.
+      hash_origem: 091729a40c036990
+      origem: ia
+    protecoes_moveis:
+      texto: Relais sur protections traditionnelles
+      hash_origem: a5bc11a2ec325cde
+      origem: ia
+  bknMcI54CiVQeK:
+    descricao:
+      texto: Voie démarrant à côté d'une fissure verticale jusqu'au relais, près de
+        la voie Ato de Serviço. Abeilles sur la gauche.
+      hash_origem: 03399fc96415e832
+      origem: ia
+  bxnlGD0vbwsDIU:
+    descricao:
+      texto: Première voie du secteur et l'une des plus belles, ouverte en solo. Départ
+        à côté de la voie précédente, puis elle remonte le dièdre pour finir au sommet
+        de la formation qui donne son nom au secteur. Un jeu de friends suffit. Pour
+        descendre, désescalader un pas vers la droite, remonter le chaos rocheux et
+        rejoindre le relais fixe à la fin de la voie Portal do Delírio, ou redescendre
+        à pied.
+      hash_origem: d434aa5ddeb7d0d5
+      origem: ia
+  cQ7NQ4tKg06v6E:
+    descricao:
+      texto: 'Deuxième voie ouverte dans le secteur, extrêmement explosive : de grands
+        mouvements dynamiques et des pas précis entament la résistance du grimpeur,
+        qui doit encore négocier un dévers avant de clipper le relais final. 4 plaquettes
+        plus deux points au relais.'
+      hash_origem: 642bb1b76ef82a8c
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  cYIUCgfllUOf0j:
+    descricao:
+      texto: Voie dans un beau dièdre fissuré. À la sortie du dièdre, elle passe à
+        l'intérieur de la grande cavité de la roche et atteint le sommet entre les
+        blocs rocheux où se trouve une broche. Un jeu de friends (BD 5 ou 6 protège
+        mieux).
+      hash_origem: 4d37c90d49508b6f
+      origem: ia
+    protecoes_moveis:
+      texto: Un jeu de friends (BD 5 ou 6 protège mieux)
+      hash_origem: b187de5023ba8d16
+      origem: ia
+    tipo_ancoragem:
+      texto: Broche
+      hash_origem: ed40c9368380e74f
+      origem: ia
+  cmZcyr0NbpoG8M:
+    descricao:
+      texto: Escalade facile au début et exigeante à la fin. Il est conseillé de partir
+        avec le premier point déjà mousquetonné.
+      hash_origem: faafbf6a239dcf79
+      origem: ia
+  da9IBfGwU1vpzm:
+    descricao:
+      texto: Démarre sur l'arête à gauche du « Portal », mais se fait aussi en sortant
+        par l'évidente fissure juste à côté du portail en raison de sa beauté et parce
+        qu'elle génère moins de tirage ; dans ce cas, la cotation devrait monter dans
+        le sixième degré.
+      hash_origem: c683ea0fdb488e02
+      origem: ia
+  defz621puWrWrN:
+    descricao:
+      texto: Cette voie partage le départ de Nitroglicerina, mais après le deuxième
+        point la ligne traverse horizontalement vers la gauche jusqu'à un petit toit,
+        puis remonte à la verticale jusqu'au relais. 6 plaquettes + relais (2 points).
+      hash_origem: 149ff4dff90c3be0
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  dwNixZMbG7bGzh:
+    descricao:
+      texto: Seule voie ouverte sur le Bloco 2.
+      hash_origem: dfe79486abebaf32
+      origem: ia
+  eVtrkhD7Qkk8xL:
+    descricao:
+      texto: A Profecia a été ouverte d'un seul jet jusqu'au deuxième relais, mais
+        il a fallu installer un relais intermédiaire pour permettre le rappel avec
+        une corde de 60 m. Cela dit, pour ceux qui cherchent une escalade un peu plus
+        accessible, s'arrêter à R1 constitue déjà une classique ! Prévoir 11 dégaines.
+      hash_origem: bb9974dd2a81325d
+      origem: ia
+  eWuJ7s5hxxkfVn:
+    descricao:
+      texto: Voie avec un crux très technique et difficile à lire, qui demande aussi
+        un peu de mental. 6+2.
+      hash_origem: 2a213e92163d9c88
+      origem: ia
+  emgWdzz8JCU5yM:
+    descricao:
+      texto: Voie courte, mais d'une rare beauté ! Elle offre des prises singulières
+        comme des trous bidoigts et tridoigts, ainsi qu'une belle variété de préhensions.
+        Courte mais exigeante malgré sa cotation. Il est conseillé de partir avec
+        la première dégaine déjà posée.
+      hash_origem: 0f4ad7645d16c906
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  esQ4FNEDN9ZOp5:
+    descricao:
+      texto: |-
+        C'est la face du pontão visible depuis la route. Pour y accéder, il suffit d'emprunter les mêmes sentiers que pour la Face Leste mentionnée ci-dessus, située juste à côté en contournant le grand pilier.
+
+        *Vivianne Sawczuk dans la Variante Teto da Guerra e Paz*
+      hash_origem: 7e6ab81d964b06a0
+      origem: ia
+  fH9meA18Hte60z:
+    descricao:
+      texto: Voie courte et facile suivant une fissure droite et un peu sale. Aucune
+        répétition recensée.
+      hash_origem: d4f9a27f10495c96
+      origem: ia
+  fN2YsfZ2WmDqbq:
+    descricao:
+      texto: Voie exigeante au départ avec du dévers sur bonnes prises suivi d'une
+        dalle d'adhérence sur micro-réglettes ; seconde moitié facile.
+      hash_origem: 0b9de9c746bd1679
+      origem: ia
+  fylzvNWe5xIIyI:
+    descricao:
+      texto: Voie qui parcourt la face extérieure de la grande arête. Offre de belles
+        prises de vue depuis l'intérieur du Salão. Compte 5 plaquettes plus deux anneaux
+        de rappel au relais.
+      hash_origem: a02b8c95c75293a8
+      origem: ia
+    tipo_ancoragem:
+      texto: Deux anneaux de rappel
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  gDONrAguWy8waC:
+    descricao:
+      texto: 'Voie singulière du secteur : départ technique puis, dans la partie inclinée,
+        passage sur une formation ressemblant à un pont.'
+      hash_origem: 0dc5a8f6b0415cad
+      origem: ia
+  gfKmwX2oBTDTnf:
+    descricao:
+      texto: Belle fissure, dotée d'une seule broche à la fin. Il est toutefois possible
+        de descendre en rappel depuis le relais double de la voie voisine.
+      hash_origem: 7a04dd3e5ee05327
+      origem: ia
+  giMVoI0nWe5p0I:
+    descricao:
+      texto: Démarre dans une superbe succession de fissures gravies en opposition,
+        avec d'excellentes protections sur petits et moyens friends. Évolue ensuite
+        sur petites prises dans des pas protégés par deux broches. Sur la fin, nouvelle
+        série de fissures éparses sur des mouvements plus faciles jusqu'à la broche
+        du sommet.
+      hash_origem: 6fbd24f33863574e
+      origem: ia
+    protecoes_moveis:
+      texto: Petits et moyens friends
+      hash_origem: 3bd3e9f721e2dc6d
+      origem: ia
+  hXBOv38NHafdlX:
+    descricao:
+      texto: Début de la voie Casika, s'arrêtant sur la vire avec descente à pied.
+        Pour déséquiper, il est possible de monter par le côté droit jusqu'au relais
+        de Casika et d'installer un rappel par le haut.
+      hash_origem: 4965a0e36a7fddd7
+      origem: ia
+  hygQ0dLTh4zJoo:
+    descricao:
+      texto: 6 broches plus relais double au sommet.
+      hash_origem: f78d34c36cb4b473
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  iDNSzwPgA8Zr88:
+    descricao:
+      texto: Bonne voie pour travailler la technique de pose de talon en dévers.
+      hash_origem: a65da4f6bb540a3f
+      origem: ia
+  iHAelGtTdppvx7:
+    descricao:
+      texto: |-
+        # Falésias do Lenheiro
+
+        Il ne s'agit pas à proprement parler d'un seul secteur, mais plutôt du massif rocheux s'étendant du Bloco dos Dois Dedos jusqu'aux Três Pontões, qui regroupe de nombreuses voies réparties dans de petits secteurs ou isolées. On y trouve également les secteurs d'entraînement militaire nommés Paredão 1, 2, 2½, 3 et 4 (ce dernier se situe à l'arrière de la montagne), visibles sur la carte au début de ce topo. Les itinéraires d'entraînement sont numérotés à la peinture sur le rocher de 1 à 10 ; ils sont généralement en terrain d'aventure ou en moulinette/rappel de faible cotation et restent accessibles à toute personne intéressée.
+
+        ## Paredão 2,5
+
+        Bloc faisant partie des Falésias do Lenheiro.
+
+        ## Bloco Oculto
+
+        Beau bloc bien caché sur la partie haute de la falaise, d'accès un peu délicat (voir la carte au début de ce topo). On peut y accéder depuis le CEMONTA en longeant le Paredão 1 vers la gauche jusqu'au bout puis en remontant un chaos rocheux, ou via le Paredão 2 en montant la falaise en diagonale vers la droite.
+      hash_origem: beb428c76e7d0278
+      origem: ia
+  iHcRkKegVCjszC:
+    descricao:
+      texto: Voie en pinces et prises fuyantes.
+      hash_origem: 29814775bf54ecfd
+      origem: ia
+  iKMWfLr3A4GDa2:
+    descricao:
+      texto: Le départ se cache derrière un gros bloc et n'est donc pas visible de
+        l'extérieur. Commence dans une cheminée moyenne jusqu'à une vire, puis passe
+        dans une cheminée large avant de déboucher entre les blocs rocheux. Continue
+        ensuite sur prises.
+      hash_origem: 1d36db2d9acebc1d
+      origem: ia
+  ifLpa0OgkXk5px:
+    descricao:
+      texto: Voie dans un beau système de fissures. Le départ est un peu plus technique,
+        puis la suite se déroule sur de bonnes prises.
+      hash_origem: 5d1763f8681d1b5e
+      origem: ia
+  ipFTQhbGFWfs7J:
+    descricao:
+      texto: Voie dans une bande rocheuse avec quelques prises douteuses.
+      hash_origem: b7073ab3f073949b
+      origem: ia
+  j1WimvhcUUp2HC:
+    descricao:
+      texto: 'C''est la meilleure option pour atteindre le sommet du Pontão Menor
+        afin d''installer une moulinette dans les voies de ce secteur : en plus d''être
+        courte et de faible cotation, elle dispose de deux points fixes intermédiaires.'
+      hash_origem: 0f034bebbf3e1163
+      origem: ia
+  j84sNJONpBgkT4:
+    descricao:
+      texto: |-
+        # Cachoeira Pedra do Índio (Marco Zero)
+
+        Secteur situé juste à côté de la cascade Pedra do Índio, dans le complexe de cascades de Bom Despacho, également connu sous le nom de Marco Zero en raison d'une borne de l'Estrada Real à l'entrée.
+
+        Il se trouve juste au bord de la vieille route (Estrada Velha) reliant São João Del Rei à Tiradentes, mais dépend de la commune de Santa Cruz de Minas, qui est en fait un ancien quartier de Tiradentes devenu indépendant.
+
+        Ce site est très proche de la ville ; selon votre point de départ, il est même plus proche que la Serra do Lenheiro elle-même. Pour s'y rendre, il suffit de saisir « Totem Marco Zero » dans Google Maps. Le petit sentier d'accès aux voies se trouve sur le côté gauche des premières chutes d'eau.
+
+        *Lucas Agostini grimpant la voie Cacique*
+      hash_origem: 3b3e5f6c4fc3c252
+      origem: ia
+  jOd7WTyEJz914k:
+    descricao:
+      texto: Voie dans une bande rocheuse jaune avec de bonnes prises au départ.
+      hash_origem: fcdd7cfd58f8c21f
+      origem: ia
+  jPAltt7zZixKe7:
+    descricao:
+      texto: Voie située bien au centre du bloc rocheux vertical de couleur plus claire.
+        Elle ne compte que deux plaquettes dans sa moitié supérieure et un relais
+        double au sommet. Pour installer une moulinette, prévoir au moins deux sangles
+        de 1,20 m.
+      hash_origem: c5e21b46cb3211dd
+      origem: ia
+  jPEpoghzQMxN8f:
+    descricao:
+      texto: Idéale pour s'entraîner à la pose de protections amovibles. Relais sur
+        coinceurs au sommet et sortie à pied.
+      hash_origem: 6e79d14654f9e196
+      origem: ia
+  jTp3BZpqySaHl2:
+    descricao:
+      texto: Démarre sur de bonnes prises avant de poursuivre sur de bons plats. Elle
+        longe toute l'arête en diagonale vers la gauche jusqu'à rejoindre le relais
+        d'Ácido Lático. 6 plaquettes plus le relais.
+      hash_origem: 1a42f20982baf71f
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  jXD7YAegH5VhhV:
+    descricao:
+      texto: Fait également partie des premières voies sportives de la Serra do Lenheiro.
+        Courte et explosive, avec des passages dans le toit, c'est une classique nichée
+        dans un cadre très agréable et dépaysant. Bonne option par temps de pluie.
+      hash_origem: a049757cc36f1acb
+      origem: ia
+  jaxYPnpEY00Sqg:
+    descricao:
+      texto: Voie toujours sans enchaînement à la date de publication de cette édition.
+        Départ sur le côté gauche d'une large fissure.
+      hash_origem: 617a58b710e3ae84
+      origem: ia
+  jl1y5tI29Lmcde:
+    descricao:
+      texto: Voie au départ typé bloc et explosif ; des mouvements dynamiques et de
+        grands mouvements sur de grosses prises lui confèrent une rare esthétique.
+        La fin de cette voie est partagée avec la voie numéro 3.
+      hash_origem: 8af9704b2dc97114
+      origem: ia
+  jpBkHvmdrR1mUK:
+    descricao:
+      texto: Crux technique au départ. 6 + 2 plaquettes.
+      hash_origem: d4d591b2801796d3
+      origem: ia
+  kGyssQFMIUILfF:
+    descricao:
+      texto: Voie toujours sans enchaînement à la date de publication de cette édition
+        du topo.
+      hash_origem: 226fb312f4dbdd24
+      origem: ia
+  kJNk7kWKseMZ5d:
+    descricao:
+      texto: |-
+        Ce secteur est devenu célèbre auprès des grimpeurs sportifs à la recherche d'une escalade plus athlétique. Ses voies sont généralement très déversantes et exigeantes physiquement. Les environs abritent également un grand nombre de blocs, traités dans un topo indépendant accessible via le lien figurant au début de ce topo.
+
+        ### Accès et stationnement
+
+        > **Attention :** Le parking pour ce secteur a changé d'emplacement ! En arrivant par la route principale, tournez à droite quelques mètres avant le CEMONTA, passez devant l'antenne et dirigez-vous vers le portail où l'on garait autrefois les véhicules ; il faut désormais franchir ce portail et suivre la piste principale jusqu'au portail suivant, où se trouve un parking.
+
+        Le sentier démarre directement depuis le parking en longeant la clôture bordée d'eucalyptus. Un peu plus loin, vous rejoindrez l'ancien sentier : à cette bifurcation, empruntez le sentier raide et caillouteux qui monte. Plus haut, après un muret de pierre, quittez le sentier principal pour prendre un sentier à droite dans un petit bois. L'itinéraire se poursuit ensuite en légère montée au milieu des dalles rocheuses. Au sommet de cette montée, on aperçoit déjà le secteur sur la gauche du sentier. La carte au début de ce topo montre ces sentiers, mais retenez qu'en règle générale il faut toujours monter, car le secteur se situe au sommet de la serra.
+
+        ## Bloco 1
+
+        C'est le bloc principal du secteur, où se concentrent la majorité des voies. Par son dévers prononcé, il se distingue de tous les autres secteurs de la ville. Ses voies demandent force et résistance, avec l'avantage dans la plupart des cas d'offrir de grosses prises et de bons repos. Autre atout majeur : la possibilité d'y grimper les jours de pluie. Grâce à son surplomb marqué, le rocher reste sec même sous l'averse. Les plus belles photos s'y prennent en fin d'après-midi.
+
+        ## Bloco 2
+
+        Ce bloc se trouve sur le côté gauche du Bloco 1 et comporte une seule voie d'escalade ainsi que quelques passages de bloc sur son flanc. En arrivant par le sentier principal, on aperçoit les deux blocs côte à côte.
+
+        ## Bloco 3
+
+        Paroi latérale située à gauche du Bloco 1. Pour y accéder facilement, suivez le sentier qui descend entre le Bloco 1 et le Bloco 2. Depuis ce bloc, on aperçoit en arrière-plan les reliefs de la Pedra da Rapadura.
+
+        Ce secteur est devenu célèbre auprès des grimpeurs sportifs à la recherche d'une escalade plus athlétique. Ses voies sont généralement très déversantes et exigeantes physiquement. Les environs abritent également un grand nombre de blocs, traités dans un topo indépendant accessible via le lien figurant au début de ce topo.
+
+        ![Jonatas Lima à la fin de la voie Apocalipse](imagens/setor_ave_maria_p2_i2.webp)
+      hash_origem: a3e2cf2643bb25eb
+      origem: ia
+  kZGCpTxmDMgAho:
+    descricao:
+      texto: À ce jour, la voie la plus difficile de Rio das Mortes. Elle passe par
+        le milieu du grand toit puis continue sur de bonnes prises.
+      hash_origem: 2c423f9d208cc39a
+      origem: ia
+  kdbgW74YHDj4BR:
+    descricao:
+      texto: Cette ligne croise les précédentes avec un crux à la fin.
+      hash_origem: bff999746e2e79d5
+      origem: ia
+  l7prQT0ilIHWnZ:
+    descricao:
+      texto: L'une des voies les plus classiques du secteur, offrant le mouvement
+        le plus impressionnant !
+      hash_origem: c1126eb2b4da652d
+      origem: ia
+  lNyqNwPcUEeMDj:
+    descricao:
+      texto: Ligne reliant les principales voies et traversant tout le secteur. Cotation
+        estimée à 9?. Elle démarre par Pelo Amor de Deus, descend avant le relais
+        par Estigma jusqu'au pas de monodoigt de Purgatório, enchaîne le mouvement
+        de Pão que o Diabo Amassou, remonte la fin d'Apocalipse puis retraverse par
+        Ajoelhou Tem Que Rezar. Enfin, elle monte par Oratório et se termine au relais
+        de Primeira Comunhão. Toujours sans enchaînement.
+      hash_origem: 0b959e21649fc43f
+      origem: ia
+  lsgRnVpwwaN83H:
+    descricao:
+      texto: Voie longue, complète et bien protégée. Également très fréquentée car
+        c'est la seule de ce niveau dans le secteur. 7+2.
+      hash_origem: ef9555653a96f3f3
+      origem: ia
+  mG8iiXA5J4kTqN:
+    descricao:
+      texto: Belle fissure parcourant une grande partie de la voie, entrecoupée de
+        passages sur bonnes prises.
+      hash_origem: 897d7236968edaee
+      origem: ia
+  mLM2vQ8V6yn52D:
+    descricao:
+      texto: 'Cette voie se trouve à gauche de Quatro e Vinte, mais comme elle n''a
+        pas pu être cadrée sur la même photo, elle n''apparaît que sur la photo ci-dessous
+        (Setor Namata). Voie très intéressante au style différent du reste du site
+        : sa dalle d''équilibre et ses micro-réglettes rappellent des grandes parois.
+        Bien que courte, elle demande une gestuelle complexe, ce qui la fait paraître
+        plus longue qu''elle ne l''est réellement.'
+      hash_origem: 5eca8d77b642f5e8
+      origem: ia
+  maF0IeElb3n8gq:
+    descricao:
+      texto: Voie ouverte en artif et en solitaire, sans répétition connue entièrement
+        en libre. Elle démarre depuis la vire d'« Ópera Selvagem » (Pontão Médio)
+        et remonte un dièdre jusqu'à franchir le petit toit. Ligne naturelle idéale
+        pour petits coinceurs, friends et pitons.
+      hash_origem: d95bdf529c86473f
+      origem: ia
+    protecoes_moveis:
+      texto: Petits coinceurs, friends et pitons
+      hash_origem: a57ae8e4598b78fd
+      origem: ia
+  maFiAW3D3UqDEB:
+    descricao:
+      texto: Départ de la voie Visão Além do Alcance rejoignant le relais sur vire
+        de Macacos Ansiosos. Unique option de ce bloc pour qui cherche une voie sportive
+        plus facile.
+      hash_origem: 8380196c1fb71915
+      origem: ia
+  mjJF31lc8mRkBy:
+    conteudo:
+      texto: "# RÈGLES DE CONDUITE ET AUTORISATION D'UTILISATION DU CAMPO ESCOLA DE
+        MONTANHISMO (CEMONTA)\n\n## SERRA DO LENHEIRO – TRÊS PONTÕES\n[\U0001F4E5
+        Télécharger le formulaire de demande d'autorisation du CEMONTA (PDF)](anexos/ficha_autorizacao_cemonta.pdf)\n\n[\U0001F4E5
+        Télécharger la décharge de reconnaissance des risques (PDF)](anexos/termo_reconhecimento_riscos_cemonta.pdf)\n\nLe
+        Campo Escola de Montanhismo (CEMONTA), plus connu sous le nom de Lenheiro
+        ou Três Pontões, est situé dans la ville de São João del-Rei, MG, dans une
+        zone militaire appartenant à l'Armée brésilienne. Pour cette raison et afin
+        de maintenir de bonnes relations entre les grimpeurs et le 11º Batalhão de
+        Infantaria de Montanha (11º BI Mth), responsable du site, les règles ci-dessous
+        doivent être respectées :\n\n1. Le 11º BI Mth réalise des activités pratiques
+        au CEMONTA tout au long de l'année. La pratique de l'escalade par des civils
+        est interdite les jours où des activités militaires ont lieu sur place.\n2.
+        Avant de demander une autorisation, le grimpeur doit s'assurer qu'aucune activité
+        militaire n'est prévue sur place, en vérifiant les créneaux mis à disposition
+        auprès de la Federação de Escalada e Montanhismo de Minas Gerais (FEMEMG).
+        À titre exceptionnel, l'utilisation du CEMONTA peut être accordée en dehors
+        de ces périodes prévues, un contact préalable avec le Bataillon étant alors
+        indispensable.\n3. Pour demander l'autorisation, le grimpeur responsable du
+        groupe doit remplir la « Ficha para Autorização de uso do CEMONTA » et l'envoyer
+        au 11º BIMth au moins sept jours à l'avance, par e-mail à l'adresse : ciopmth@gmail.com
+        . Le Bataillon répondra à l'expéditeur, sur l'adresse e-mail du grimpeur,
+        pour confirmer si la demande a été autorisée ou non. En cas d'autorisation,
+        tous les participants du groupe devront se présenter au 11º Batalhão de Infantaria
+        de Montanha, entre 08h00 et 18h00, pour signer le « Termo de Reconhecimento
+        de Riscos » et récupérer les clés des sanitaires du CEMONTA.\n4. Après la
+        séance d'escalade, le groupe doit laisser les installations sanitaires dans
+        le même état de propreté qu'à son arrivée et restituer les clés au 11º BIMth.\n5.
+        L'équipement de nouvelles voies ou la pose de spits est interdite.\n6. Tous
+        les déchets produits doivent être remportés par le grimpeur et déposés dans
+        un endroit approprié, en dehors du CEMONTA.\n7. Apportez votre propre matériel
+        d'escalade. Le Bataillon ne prête aucun équipement.\n8. Veillez à laisser
+        le site aussi propre que vous l'avez trouvé.\n9. La pratique en solitaire
+        est interdite ; l'activité doit être pratiquée au minimum en cordée de deux.\n10.
+        Le port du casque est obligatoire pendant la pratique de toute modalité d'escalade.\n11.
+        L'assurage ne doit être négligé sous aucun prétexte durant l'escalade, qu'il
+        soit assuré par des cordes et d'autres dispositifs ou par les pratiquants
+        eux-mêmes (parade rapprochée).\n12. L'utilisation du hangar d'instruction
+        est interdite.\n13. Les besoins physiologiques doivent être faits exclusivement
+        dans les installations sanitaires présentes au CEMONTA.\n14. Il est interdit
+        de couper ou d'abattre tout arbre ou arbuste sur place, ainsi que d'arracher
+        l'herbe.\n\n15. La consommation de boissons alcoolisées est interdite sur
+        place.\n16. Il est interdit d'allumer des feux sur place.\n17. Il est interdit
+        de franchir la clôture de protection des peintures rupestres.\n18. L'autorisation
+        d'accès au CEMONTA n'inclut pas la permission d'accéder à d'autres terrains
+        privés.\n19. Pendant votre escalade au CEMONTA, vous pouvez être contrôlé
+        par des militaires du 11º BIMth qui effectuent des rondes sur le site. Dans
+        cette situation, il suffit de vous identifier et de présenter l'autorisation
+        reçue.\n20. Il est interdit de graver des noms, dates ou signes sur les rochers,
+        arbres, bâtiments, panneaux ou autres biens du CEMONTA ;\n21. Il est interdit
+        de provoquer tout type de bruit susceptible de perturber la faune locale (ex.
+        : détonations, cris ou utilisation d'appareils sonores de toute nature).\n22.
+        Pour la visite de groupes dans le cadre de stages ou cours d'escalade, la
+        carte de guide ou d'instructeur d'un club ou d'une entité affiliée aux fédérations
+        ou associations composant la Confederação Brasileira de Montanhismo e Escalada
+        (CBME) doit être présentée.\n23. L'usage ou la détention de stupéfiants en
+        zone militaire (CEMONTA) sera traité avec la même rigueur que le trafic de
+        stupéfiants, le droit pénal militaire ne faisant aucune distinction entre
+        usager et trafiquant, conformément à l'article 290 du Decreto-Lei Nº 1.001/69.\n24.
+        En cas de non-respect de l'une de ces règles, ou de tout autre comportement
+        nuisant à la préservation du site, le contrevenant sera expulsé du CEMONTA
+        et pourra se voir refuser l'accès lors de demandes ultérieures, sans préjudice
+        des responsabilités civiles, administratives et pénales applicables.\n\nGUSTAVO
+        TIYODI NAKASHIMA - TC  \nCommandant du 11º Batalhão de Infantaria de Montanha"
+      hash_origem: 06fe6b1975a386d8
+      origem: ia
+    titulo:
+      texto: Règlement CEMONTA
+      hash_origem: bd45569bb4355317
+      origem: ia
+  mxwrunWQkgF9UH:
+    descricao:
+      texto: Voie la plus facile du secteur, tout à droite. Bonne option pour un premier
+        contact avec l'escalade. Deux plaquettes plus relais double.
+      hash_origem: 74c1b5da905dd7b4
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  n6Sc3eii5O62Z2:
+    descricao:
+      texto: Voie située dans une bande jaune avec de bonnes prises au départ, à côté
+        d'une goulotte.
+      hash_origem: 222a0f1f67ba69ad
+      origem: ia
+  n6ZHPedpjmiyC2:
+    descricao:
+      texto: Démarre dans la même goulotte que les voies précédentes, mais à la sortie
+        de celle-ci on contourne le gros bloc par la droite.
+      hash_origem: 682bd4428ab96acd
+      origem: ia
+  n82f98ZQcpnU8Q:
+    descricao:
+      texto: Première voie du secteur. Voie technique qui exige une bonne lecture
+        pour ne pas rater l'enchaînement. 5+2 plaquettes.
+      hash_origem: 66fd2c812e24e17e
+      origem: ia
+  nHUi37zFgAR4vt:
+    descricao:
+      texto: Voie exposée. Le départ n'est pas difficile, mais le premier point de
+        protection est haut, dans une fissure où se situe le pas clé. Il faut ensuite
+        basculer dans une autre fissure plus à gauche et la suivre jusqu'au sommet.
+      hash_origem: 597fd0638976dcce
+      origem: ia
+  nS6o4lP1ILgQlI:
+    descricao:
+      texto: Excellente voie, avec un départ déversant puis vertical.
+      hash_origem: 1243b392baf7e228
+      origem: ia
+  nUqojuI57sc0XE:
+    descricao:
+      texto: Seule voie entièrement équipée du secteur (broches de 1/2 pouce). Son
+        crux se trouve dès le départ dans un dévers sur bonnes réglettes, jusqu'à
+        atteindre une vire à droite. À partir de là, d'énormes trous servent de prises
+        sur une paroi légèrement déversante.
+      hash_origem: f0fff16090cfe37f
+      origem: ia
+  nmYuLZHbYxst5I:
+    descricao:
+      texto: Ce fut la première voie ouverte dans le secteur. D'un style similaire
+        à celui du secteur Ave Maria, elle impressionne par sa beauté et offre de
+        superbes photos. Ouverte à une date inconnue.
+      hash_origem: 28873dc118391ba7
+      origem: ia
+  ny0mCBHG6xAzg2:
+    descricao:
+      texto: La ligne la plus récente du secteur. Elle monte à la verticale jusqu'à
+        la quatrième plaquette, où elle rejoint Clorídrico pour finir sur Lático.
+      hash_origem: 5f511801eac0239c
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  oCKkGc2VoqL1YW:
+    descricao:
+      texto: |-
+        Ce secteur est caché sur les hauteurs à droite du Bloco dos Dois Dedos. Le sentier de 5 minutes débute 100 m après Dois Dedos, sur la gauche à côté d'une ravine d'écoulement qui traverse la route.
+
+        Secteur agréable, cotations variées et pied de voie confortable. Il est conseillé d'arriver tôt car il prend fortement le soleil l'après-midi.
+      hash_origem: d70d5ed7ed575f73
+      origem: ia
+  oH6CsmHHu7qg2d:
+    descricao:
+      texto: 'Deuxième voie ouverte dans le secteur et l''une des plus classiques
+        : un départ sur une écaille géante, des mouvements en diagonale, des bidoigts,
+        des réglettes et de grosses prises en font l''une des lignes les plus prisées.'
+      hash_origem: fb1cb2c8c503ba57
+      origem: ia
+  oVcU3617ZkSN4v:
+    descricao:
+      texto: Voie avec un départ sur grosses prises près de l'entrée de la grotte.
+      hash_origem: 31326cf5bffde416
+      origem: ia
+  oZLOe0dY4S37bb:
+    descricao:
+      texto: Démarre par un joli dièdre en diagonale vers la gauche avant de rejoindre
+        la large cheminée qui fend presque toute la paroi verticalement. Elle est
+        toutefois évitée en raison d'une grande ruche d'abeilles située dès le départ.
+      hash_origem: d8af3aa4549b0cf5
+      origem: ia
+  oj5r0Mx9hCsctM:
+    descricao:
+      texto: |-
+        Ce site d'escalade comprend 2 secteurs divisés en 2 blocs. Ils se situent sur le versant arrière de la chaîne, de l'autre côté de la vallée du Cemonta.
+
+        ## Caburu Debaixo
+
+        Secteur formé d'un beau quartzite de bonne qualité avec des voies de 10 à 25 mètres. Comporte des voies équipées et en terrain d'aventure. Spot accessible à tous avec des cotations variées. Endroit boisé offrant de l'ombre toute la journée au pied des voies, tandis que les voies prennent le soleil l'après-midi.
+
+        Il existe deux accès : l'un arrive par le bas du secteur depuis le hameau de Cunha, l'autre par le haut depuis le Lenheiro en empruntant le sentier du secteur Campina do Caburu, en traversant la crête puis en descendant jusqu'au pied de la paroi ; ce dernier demande moins de route mais nettement plus de marche.
+
+        ### Sentier de Cunha (le plus court)
+
+        À São João Del Rei, prendre la route BR494 en direction de Ritápolis et remettre le compteur kilométrique à zéro à la station-service sur la droite tout au début de la route. Rouler 3 km et sortir à gauche aux panneaux indiquant Pousada Flor de Iris et Caburu/Fé/Cunha. Peu après avoir quitté la route principale, un carrefour se présente : continuer tout droit. Rouler encore 3 km jusqu'à une bifurcation au niveau d'un arrêt de bus, où il faut tourner à gauche en suivant le panneau Povoado do Cunha. Suivre la piste principale pendant encore 3 km jusqu'à un portail en fer ; se garer avant le portail. Le départ du sentier se trouve dans un petit bois juste à gauche du portail, où il y a un passage sous la clôture. Monter le pâturage en direction des eucalyptus, traverser la plantation d'eucalyptus et sortir par la barrière en bois (tronqueira). Dans le pâturage, longer la clôture jusqu'à trouver une autre barrière en bois, la traverser, puis marcher quelques mètres en cherchant la clôture suivante : dans un creux se trouve un passage sous la clôture dans une ravine d'écoulement d'eau. Après la clôture, monter le pâturage vers la gauche jusqu'à trouver un sentier, le suivre jusqu'à entrer dans la forêt ; une fois en forêt, marcher environ 50 mètres et prendre un sentier à gauche longeant un petit bloc de pierre rectangulaire pour arriver au secteur. Des rubans en plastique ont été noués aux arbres aux endroits où l'itinéraire prête à confusion.
+
+        ![Carte d'accès par le sentier de Cunha](imagens/grupo_caburu_p0_i2.webp)
+
+        **Légende de la carte :**
+        - **Ligne marron clair :** Route / Piste
+        - **Ligne rouge continue :** Sentier bien marqué
+        - **Ligne rouge pointillée :** Sentier peu marqué
+        - **Points de repère :** Route principale, Portail, Départ sentier / Clôture, Eucalyptus, Barrière en bois, Clôture, Secteur
+      hash_origem: 92f34f05efa04355
+      origem: ia
+  pBNTFZMUleqnfd:
+    descricao:
+      texto: Voie avec un crux très concentré sur de petites réglettes dures et une
+        gestuelle complexe.
+      hash_origem: b3c659451794eb2a
+      origem: ia
+  pPMinGu5DvNcnA:
+    descricao:
+      texto: Voie intéressante avec un départ délicat et un crux très technique au
+        rétablissement. 3 plaquettes plus le relais double.
+      hash_origem: 0bcf7b6672091f93
+      origem: ia
+  pYvWVy3VjzEhM5:
+    descricao:
+      texto: Son départ est collé à la grille des peintures rupestres et rejoint plus
+        haut la voie Visão Além do Alcance.
+      hash_origem: e3e0949ee40fe367
+      origem: ia
+  paDq1IqUro5t2s:
+    descricao:
+      texto: |-
+        Considérée comme l'une des voies les plus classiques du Cemonta, elle figure dans le livre « 50 vias clássicas no Brasil ». Une magnifique fissure qui part de la base et mène jusqu'au sommet. Le crux, situé à mi-hauteur après la vire, a été ouvert en le contournant par la gauche, mais les répétiteurs passent désormais tout droit par la fissure évidente en raison de sa beauté. 1 jeu de coinceurs et 1 jeu de friends du 0.3 au 4
+
+        Vidéo : https://www.youtube.com/watch?v=_VfPH78NUYc&t=2s
+      hash_origem: 18b349c9b1ad294d
+      origem: ia
+    protecoes_moveis:
+      texto: 1 jeu de coinceurs et 1 jeu de friends du 0.3 au 4
+      hash_origem: 30020422360e7c72
+      origem: ia
+  pgp3zeThUVwlup:
+    descricao:
+      texto: Voie au départ vertical, passant à côté d'un toit avec de bonnes prises
+        tout au long du parcours.
+      hash_origem: 75fffc312b2c4fd6
+      origem: ia
+  pzJ5XanlSgD79q:
+    descricao:
+      texto: Petite voie située tout à droite à l'extrémité de la falaise du Bloco
+        dos Dois Dedos. Depuis la voie Suco de Laranja, longer le rocher vers la droite
+        jusqu'au bout. Depuis la route, monter de quelques mètres après Dois Dedos
+        et gravir une rampe de pierres et de broussailles sur la gauche.
+      hash_origem: a244413e8ce8405f
+      origem: ia
+  q5TYx4GQxevQl2:
+    descricao:
+      texto: |-
+        Très belle voie. Après un départ vertical sur de bonnes prises, profitez-en pour récupérer car la seconde moitié ne laisse aucun répit.
+
+        Variantes : https://drive.google.com/file/d/1NNovnH65hs_07uiuxunn1jglOmNxuEIn/view?usp=sharing
+      hash_origem: b8ecaacd0b08ebde
+      origem: ia
+  rQOLkqflM8EZQY:
+    descricao:
+      texto: |-
+        # Pontão Médio
+
+        Il se trouve avant le Pontão Menor en arrivant par le sentier principal. En raison de son orientation, il est préférable d'y grimper le matin, car le soleil tape l'après-midi, surtout en hiver. On y trouve des voies bien verticales et longues, certaines dépassant 50 mètres. Descente en rappel dans Nova Era ou par le sentier à l'arrière.
+
+        ![André Ilha ouvrant Sinfonia Fantástica](imagens/grupo_tres_pontoes_setor_pontao_medio_p2_i3.webp)
+      hash_origem: b46974cda0f5d845
+      origem: ia
+  rUIWUEgjJXk84w:
+    descricao:
+      texto: 'Voie intéressante : départ avec des protections rares dans des trous,
+        suivi de bonnes fissures. Relais commun avec la voie Bela da Tarde (voie 3).'
+      hash_origem: f804c1f60620fdc5
+      origem: ia
+    protecoes_moveis:
+      texto: Départ avec protections rares dans des trous, puis bonnes fissures
+      hash_origem: 67098446643201c9
+      origem: ia
+    tipo_ancoragem:
+      texto: Anneaux de rappel (relais partagé avec la voie Bela da Tarde)
+      hash_origem: 1499bea72423df10
+      origem: ia
+  raCT0z6Xg8vzVJ:
+    descricao:
+      texto: Départ sur prises menant à une bonne vire. La seconde moitié suit une
+        fissure facile.
+      hash_origem: 7d9ffce0bea4fc2f
+      origem: ia
+  rbZ2swQHZxNfvO:
+    descricao:
+      texto: 'Variante de la voie suivante : elle partage les deux premières plaquettes
+        puis sort à gauche du petit toit. Plus haut, elle passe par une grande écaille
+        solide. 5 plaquettes plus 2 au relais.'
+      hash_origem: 2c5ae4a557961279
+      origem: ia
+  s4dDOcEy2FX2ib:
+    descricao:
+      texto: Voie toujours sans enchaînement à la date de publication de cette édition
+        du topo.
+      hash_origem: 226fb312f4dbdd24
+      origem: ia
+  sEnEGzxrCSlyI9:
+    descricao:
+      texto: Voie qui démarre sur la grande vire d'Opera Selvagem, accessible par
+        un court passage rocheux facile à gauche. Après un départ vertical, elle suit
+        une fissure horizontale vers la gauche avant de contourner et de remonter
+        en diagonale vers la droite jusqu'à l'arête d'Opera Selvagem.
+      hash_origem: 13a5161f188fd8d5
+      origem: ia
+  sMcKgfohGBxQ8A:
+    descricao:
+      texto: Voie courte avec des protections rapprochées.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  sOeHR8ZHlGg12P:
+    descricao:
+      texto: Dièdre opposé à celui de Fissura dos Dois Dedos. Poursuit ensuite par
+        une belle fissure en diagonale vers la droite.
+      hash_origem: d4a1a23bb965f6d3
+      origem: ia
+  sQfHujCQVREQJb:
+    descricao:
+      texto: Départ légèrement déversant puis part en diagonale vers la droite ; 7
+        plaquettes plus le relais.
+      hash_origem: 5e40f0e6ef8a6514
+      origem: ia
+  so6ZRPHt1SIMt9:
+    descricao:
+      texto: Ligne qui suit un système de prises fuyantes et de plats francs, avant
+        de rejoindre de gros bacs. Une ligne parfaitement rectiligne qui se raccorde
+        au relais de la Guerra e Paz, permettant ainsi d'atteindre le sommet en une
+        seule longueur. Le départ se trouve juste au bord du sentier principal et
+        les premières plaquettes sont facilement visibles en passant.
+      hash_origem: b3b4bda251421d51
+      origem: ia
+  ssn2x8RGX21pbr:
+    descricao:
+      texto: Juste à côté de la voie précédente, dans un style similaire. Celle-ci
+        présente toutefois un crux plus déversant et difficile à lire.
+      hash_origem: 8ca635841128ff1a
+      origem: ia
+  t5JIGOMCvUxTsN:
+    descricao:
+      texto: Démarre sur l'arête à droite du portail sur des broches. Sa moitié supérieure
+        se grimpe entièrement sur coinceurs et croise « Portal do Delírio » sur la
+        grande vire à mi-paroi. Relais double au sommet pour l'assurage et le rappel.
+      hash_origem: 7f25b20a289b7de1
+      origem: ia
+  tDw3S21yVJarzL:
+    descricao:
+      texto: Une voie promise à devenir une classique du secteur. Départ technique
+        suivi de pas en opposition jusqu'à une grande vire ; de là, une bonne lecture
+        est nécessaire à vue dans les mouvements déversants sous le toit avant un
+        rétablissement sur de grosses prises. 5 plaquettes plus un relais sur deux
+        points.
+      hash_origem: 735f05d6b43d32a4
+      origem: ia
+    tipo_ancoragem:
+      texto: Deux points au relais
+      hash_origem: 7109e294618774bf
+      origem: ia
+  talvMg3EOFViuJ:
+    descricao:
+      texto: Départ dans un grand trou dans la roche où se situe le crux, puis rejoint
+        la voie Inimigo Mora ao Lado.
+      hash_origem: 954423eb84aacd80
+      origem: ia
+  uOsWZu0uqFRB4r:
+    paginas.explorar.conteudo:
+      texto: "# TOPO-GUIDE D'ESCALADE DE LA SERRA DO LENHEIRO\n\n## 5e Édition\n\n![Couverture
+        du topo-guide d'escalade de la Serra do Lenheiro](imagens/capa_p0_i2.webp)\n\n**São
+        João Del Rei – MG**  \n\n**Attention :** Pour grimper au CEMONTA, il est nécessaire
+        d'obtenir une autorisation préalable !"
+      hash_origem: 0d7acba20b5e1804
+      origem: ia
+    resumo:
+      texto: Topo-guide d'escalade de la Serra do Lenheiro à São João Del Rei - MG
+        (5e édition, 2025).
+      hash_origem: 3a914d671ad1b492
+      origem: ia
+  ubz6AJfe7gdupR:
+    descricao:
+      texto: Très bonne voie pour les débutants. En plus d'être accessible, elle offre
+        un beau panorama et permet de superbes photos du grimpeur depuis le sentier
+        qui monte au Setor de Cima. Parfaite pour la moulinette et les premières voies
+        en tête. 5 + 2 plaquettes.
+      hash_origem: c1cfa08bf8e1e86d
+      origem: ia
+  ukVO1ESortRS6D:
+    descricao:
+      texto: Probable classique du secteur, passant par une banquette rocheuse et
+        suivant la ligne sur de bonnes prises.
+      hash_origem: 493a21a93e9d7e78
+      origem: ia
+  ukW9GsuDoHfvxv:
+    descricao:
+      texto: Magnifique voie qui traverse tout le Pontão Médio. Départ en diagonale
+        juste sous Esalianos par des pas d'équilibre, puis tout droit jusqu'à la vire,
+        propice au repos. S'ensuit un crux plus vertical le long de l'arête droite
+        de ce Pontão. Elle se termine au même relais qu'Esalianos. 12 plaquettes plus
+        un relais double, d'où l'on peut descendre en moulinette ou en rappel avec
+        une corde de 70 m. Avec une corde de 60 m, mieux vaut sortir au sommet et
+        descendre par Nova Era ou à pied par l'arrière du bloc.
+      hash_origem: 694d458f6f573546
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais double
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  ul6nnEmm6l3jfQ:
+    descricao:
+      texto: 'Variante de la voie précédente : elle partage les premières plaquettes
+        puis sort vers la gauche en passant par le bloc.'
+      hash_origem: 11cc9706adc66231
+      origem: ia
+  uw4N8al8drNvDw:
+    descricao:
+      texto: Elle partage le même départ que la voie précédente, mais prend rapidement
+        la fissure de droite. Vers la fin, sur une vire, suivre vers la gauche en
+        traversant une autre vire végétalisée.
+      hash_origem: acd49e026b71ade7
+      origem: ia
+  uxxFAOJPfCw1AZ:
+    descricao:
+      texto: Première protection relativement haute.
+      hash_origem: acca2f083108b219
+      origem: ia
+  v125u2uJQi4viQ:
+    descricao:
+      texto: Voie technique trompeuse qui paraît plus facile qu'elle ne l'est. Mouvements
+        intéressants du début à la fin.
+      hash_origem: 42472c39dba8a8f2
+      origem: ia
+  v1gNv6E48u1d5T:
+    conteudo:
+      texto: |-
+        # Légende
+
+        ![Légende](imagens/legenda_p0_i2.webp)
+
+        - **Voie équipée (spits)** (ligne rouge)
+        - **Voie en terrain d'aventure (coinceurs)** (ligne jaune)
+        - **Voie mixte** (ligne bleue)
+        - **Relais équipé** (cercle rouge)
+        - **Relais sur coinceurs** (cercle jaune)
+        - **La voie se poursuit au-delà de la photo** (flèche noire)
+      hash_origem: 265b7bf1384c6221
+      origem: ia
+    titulo:
+      texto: Légende
+      hash_origem: 61154f2a8bab2dfc
+      origem: ia
+  v2LFpfev1WqKZ3:
+    descricao:
+      texto: Ouverte en solo. Débute sur de bonnes prises avant de rejoindre la fissure
+        qui mène au sommet. Friends moyens et grands.
+      hash_origem: db6d6ff3329f42e5
+      origem: ia
+    protecoes_moveis:
+      texto: Friends moyens et grands
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  vI8pyKLmKC3Fo1:
+    descricao:
+      texto: Enchaînement avec Sombra e Água Fresca (4sup).
+      hash_origem: e53343f2c1f7bd75
+      origem: ia
+  vKvu804eyaHo8k:
+    descricao:
+      texto: 'Belle fissure avec des placements parfaits. Un jeu de friends jusqu''au
+        BD #4. Relais sur coinceurs au sommet et descente par le sentier.'
+      hash_origem: 8d4cd93617efee88
+      origem: ia
+    protecoes_moveis:
+      texto: 'Un jeu de friends jusqu''au BD #4'
+      hash_origem: 5bfdb84bc965fb57
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais sur coinceurs au sommet
+      hash_origem: 9db3aa46660377c8
+      origem: ia
+  vfS0JODUzUrKxf:
+    descricao:
+      texto: 'Voie située sur le Bloco 3, à côté de Parabolts em Fúria. Cotation suggérée
+        : 10a?.'
+      hash_origem: a7903769ff528cb6
+      origem: ia
+  vjek1a9OUFbIco:
+    descricao:
+      texto: Son départ bien déversant sur prises tranchantes donne la cotation de
+        la voie, puis elle se poursuit en vertical sur des prises plus petites.
+      hash_origem: 759641840fae3f48
+      origem: ia
+  vrmqM3q4kQ4JNc:
+    descricao:
+      texto: Variante de la Spartacus. Dans la partie finale, elle contourne l'arête
+        et se termine sur la Face Leste.
+      hash_origem: 1fb7a2ebff28487f
+      origem: ia
+  wNdEwMOA7GgIen:
+    descricao:
+      texto: |-
+        Classique ! Superbe ligne naturelle à la gestuelle complexe et variée. Démarre juste à droite des peintures rupestres. Départ vertical très technique, suivi d'une traversée horizontale vers la gauche avant de terminer dans un fort dévers.
+
+        Vidéo : https://www.youtube.com/watch?v=w4cKssSq5kU
+        Variantes : https://drive.google.com/file/d/1F_fCzvLYR0qUuU6vrYTdP-EHYXQLHru2/view?usp=sharing
+      hash_origem: cdac8db970e1f357
+      origem: ia
+  wWEcVw0QiNjgyw:
+    descricao:
+      texto: Une ligne impressionnante de beauté qui révèle toute son ampleur dès
+        l'ouverture du dièdre. Voie exigeante qui n'a encore jamais été enchaînée
+        intégralement en libre ; la fissure reste encrassée de terre une grande partie
+        de l'année en raison des ruissellements d'eau.
+      hash_origem: 3db9634f8f6a4226
+      origem: ia
+  wYbj5AVhygXZ1C:
+    descricao:
+      texto: |-
+        # Pontão Maior
+
+        C'est le plus grand bloc du Cemonta, d'où son nom. Il abrite également les voies les plus difficiles, en grande partie à cause de son profil déversant. On y retrouve quelques-unes des grandes classiques comme Lúcifer, O Grande Encontro et Profecia. Pour y accéder, il suffit de suivre le sentier principal décrit au Pontão Menor : le chemin arrive d'abord au pied de Variante da Lúcifer.
+
+        Pour les voies qui sortent au sommet, la descente la plus courante se fait par un sentier qui démarre à l'arrière sur la droite. Ces sentiers sont visibles sur la carte ci-dessus.
+
+        C'est sur ce bloc que se trouvent les peintures rupestres, juste à droite de la voie Lúcifer. Elles méritent le détour quel que soit le secteur où vous grimpez, car elles sont faciles d'accès et revêtent une grande valeur historique.
+
+        ![Eliseu Frechou ouvrant la voie O Grande Encontro](imagens/grupo_tres_pontoes_setor_pontao_maior_p3_i3.webp)
+      hash_origem: 3152746ef55cf3b7
+      origem: ia
+  wlZ6ml53pLVTg2:
+    descricao:
+      texto: Sans FA. Voie non enchaînée à la date de publication.
+      hash_origem: 46a3598bb0594bdf
+      origem: ia
+  x4iWNduB6f7l6z:
+    descricao:
+      texto: |-
+        Secteur niché dans une grande salle formée entre deux parois rocheuses, derrière le Setor Namata. Ces deux secteurs ont été séparés uniquement pour une meilleure lisibilité sur le topo, mais ils se trouvent en réalité au même endroit. En haut à gauche part le sentier donnant accès aux autres secteurs.
+
+        Pied des voies et parois à l'ombre toute la journée. Sous le rocher se trouvent quelques outils et une perche à dégainer (clip-stick).
+      hash_origem: 8df176ab3d45d559
+      origem: ia
+  xA0Jj9h4p0CvOW:
+    descricao:
+      texto: Première voie sur un bloc court et isolé à l'arrivée au secteur, pouvant
+        être grimpée en moulinette.
+      hash_origem: 0e60f3ef8f648369
+      origem: ia
+  xIlBM9Yd3RYOXx:
+    descricao:
+      texto: C'est la plus grande et la plus aérienne des voies du secteur ; avec
+        des plaquettes un peu plus espacées, les vols sont plus longs et plein gaz.
+        Elle parcourt toute l'arête de la paroi et propose un style différent des
+        autres voies du secteur.
+      hash_origem: e36cc849704c80fc
+      origem: ia
+  xLtZZxuggg8R0q:
+    descricao:
+      texto: Voie sportive démarrant sur de petites réglettes, qui passe par une vire
+        de repos avant de poursuivre jusqu'au relais chaîné (double point).
+      hash_origem: 5dd215b28494ff1d
+      origem: ia
+  xNzlyAJbg0RIUW:
+    descricao:
+      texto: Voie classique ! Une ligne très exotique, alternant passages en dalle
+        et en dévers qui franchissent d'imposants becs rocheux avec une fin aérienne
+        qui pimente le tout. Fidèle au style local, elle favorise encore les grands
+        gabarits, surtout au départ où la cotation monte facilement d'un degré pour
+        les plus petits. Elle a l'avantage de rester à l'ombre toute la journée. 5
+        + 2 plaquettes.
+      hash_origem: f17c3e39d49d82d9
+      origem: ia
+  xZjj9mvhsM0BYn:
+    descricao:
+      texto: Ligne suivant un beau système de fissures, légèrement déversante par
+        endroits. Descente à pied par la droite.
+      hash_origem: 308330aaaf78fe1b
+      origem: ia
+  xiAzRu2EWQTMeK:
+    descricao:
+      texto: La voie démarre en mur vertical sur de bonnes prises, passe une section
+        inclinée facile et se termine par un crux vertical plus technique.
+      hash_origem: 15ce8c17aa050e27
+      origem: ia
+  yOn34ChLotkzHT:
+    descricao:
+      texto: |-
+        Secteur situé derrière celui d'Ave Maria, offrant encore de belles possibilités d'ouvertures. Il compte actuellement cinq voies et une variante, presque toutes mixtes et une seule entièrement équipée.
+
+        Il se caractérise par de grands trous offrant des prises impressionnantes, ce qui rend la cotation modérée malgré des passages légèrement déversants. Les protections ne sont pas toujours évidentes, obligeant le grimpeur à « fouiller » fissures et trous. Il est important de rester attentif aux prises fragiles susceptibles de casser, s'agissant d'un secteur relativement récent. Toutes les voies disposent d'une broche au sommet pour l'assurage, la moulinette et le rappel.
+
+        ## Acesso
+
+        Pour accéder au secteur Cruz Credo, suivre le sentier qui continue après le secteur Ave Maria par la gauche. De là, on aperçoit déjà les parois de Cruz Credo. Avant que le sentier ne recommence à monter, suivre un petit lit de rivière (généralement à sec) vers la droite pour atteindre le secteur principal. Depuis ce même lit, partir à gauche pour rejoindre le secteur caché.
+
+        ## Sub-setores e Paredes
+
+        ### Setor Principal
+
+        Grande paroi frontale où se trouvent les voies :
+        1. **Quinto dos Infernos** (5º – 20m - Équipée)
+        2. **Deus me Livre** (IV – 15m - Mixte)
+        3. **Cruz Credo** (V – 25m - Mixte)
+
+        ### Setor Oculto do Cruz Credo
+
+        Secteur situé à gauche en suivant le petit lit de rivière asséché :
+        4. **Jesus Humilha o Satanás** (V – 20m - Mixte)
+        5. **Praga Divina** (V – 15m - Mixte)
+        6. **Variante Pedra na Cruz** (III – 8m - Coinceurs)
+
+        Secteur situé derrière celui d'Ave Maria, offrant encore de belles possibilités d'ouvertures. Il compte actuellement cinq voies et une variante, presque toutes mixtes et une seule entièrement équipée.
+
+        Il se caractérise par de grands trous offrant des prises impressionnantes, ce qui rend la cotation modérée malgré des passages légèrement déversants. Les protections ne sont pas toujours évidentes, obligeant le grimpeur à « fouiller » fissures et trous. Il est important de rester attentif aux prises fragiles susceptibles de casser, s'agissant d'un secteur relativement récent. Toutes les voies disposent d'une broche au sommet pour l'assurage, la moulinette et le rappel.
+      hash_origem: 888cd0e825690d16
+      origem: ia
+  yd863AEBhQpuv7:
+    descricao:
+      texto: |-
+        # Pedra da Boina
+
+        Bloc très particulier ayant l'aspect d'un « rocher prêt à rouler » lorsqu'on l'observe depuis le versant opposé de la vallée en montant la route vers le CEMONTA. Son accès se trouve pourtant tout au début de la montée : après avoir passé le pont métallique, on trouve une zone sablonneuse avec un petit terrain de foot où l'on peut garer les véhicules et prendre le sentier qui démarre juste sur le côté du terrain.
+
+        Peu après avoir traversé le ruisseau, le sentier oblique légèrement à gauche puis à droite, mais tourne rapidement à nouveau à gauche pour gravir la serra en diagonale pendant un moment. Plus haut, après une paroi un peu plus verticale sur la droite, on trouve deux blocs sur la gauche ; descendre la trace peu marquée entre les blocs, en désescaladant par endroits quelques passages rocheux.
+      hash_origem: 6947c57d962714d1
+      origem: ia
+  ypTPfm58pAGtjh:
+    descricao:
+      texto: Variante qui suit des prises entre deux fissures.
+      hash_origem: 876edd4115507998
+      origem: ia
+  z8n5DB8ndi5eii:
+    descricao:
+      texto: Elle démarre dans la fissure large à côté du grand toit, où des Camalots
+        5 et 6 aident à mieux protéger. Elle part ensuite vers la gauche, croise la
+        Rosa de Hiroshima et suit une jolie fissure jusqu'au sommet.
+      hash_origem: 4cc515a37f9edf89
+      origem: ia
+    protecoes_moveis:
+      texto: Camalots
+      hash_origem: 0bbc610c38f96392
+      origem: ia
+  zPlutK7ctZ2JJH:
+    descricao:
+      texto: Voie courte avec un départ sur de bonnes prises, partageant son relais
+        avec la voie Carro de Combate.
+      hash_origem: 0105f959672d8c83
+      origem: ia
+  zTsT08fXXcl2I9:
+    descricao:
+      texto: Première voie équipée du secteur de gauche à droite. Voie très facile,
+        idéale pour une première en tête.
+      hash_origem: 2931a07988f9699a
+      origem: ia
+  zb5KnI6VSxwd8L:
+    descricao:
+      texto: Voie courte et facile à grimper.
+      hash_origem: 218906cf3412dda4
+      origem: ia
+  zbBoMKxGZP1b7N:
+    descricao:
+      texto: Voie très ludique. Prendre le deuxième sentier qui descend la route à
+        partir du portail du CEMONTA. Après environ 50 m, quitter le sentier principal,
+        emprunter une ravine d'écoulement un peu refermée sur la droite et franchir
+        quelques blocs.
+      hash_origem: 0a3f69bd8103cfd1
+      origem: ia
+  zfzHhhS6LGjEzg:
+    descricao:
+      texto: Voie qui reste à l'ombre toute la journée.
+      hash_origem: 9b6f72366dbf33fc
+      origem: ia
+  zmPEFqN96jQIrC:
+    descricao:
+      texto: Départ sous la canopée d'un arbre. Début incliné suivi d'un crux final
+        dans une belle séquence en dévers.
+      hash_origem: a9cd27b7c827e20e
+      origem: ia

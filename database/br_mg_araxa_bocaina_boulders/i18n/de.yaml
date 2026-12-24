@@ -1,0 +1,558 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  0ZG7GOwDmItMMC:
+    descricao:
+      texto: Gleicher Start wie Cabelinho, mit direktem Ausstieg über das Loch.
+      hash_origem: 57a0b2b4b6cffb13
+      origem: ia
+  117Soh4aoEHw6l:
+    descricao:
+      texto: Hockstart mit den Händen an zwei Henkeln, dann einem diagonalen Riss
+        nach links an Henkeln folgen.
+      hash_origem: bb314ac46da48eda
+      origem: ia
+  29ZNcyB4GZmTNv:
+    descricao:
+      texto: Hockstart mit beiden Händen an guten Seitgriffen und Ausstieg links der
+        Pflanze.
+      hash_origem: ae7c252bc8fe578d
+      origem: ia
+  2ORMfj30jI9Ore:
+    descricao:
+      texto: Start von Tiro ao Alvo SDS und weiter nach rechts.
+      hash_origem: 9754c465d2d26c02
+      origem: ia
+  2cKX9mHLW4grYR:
+    descricao:
+      texto: Gleicher Start wie Tiro ao Alvo, unten nach rechts und Ausstieg über
+        Carvoeiro.
+      hash_origem: 3cb54b9d44dced71
+      origem: ia
+  2xjIUndpQYgyn3:
+    descricao:
+      texto: Liegestart am Henkel, nach links hinter dem Baum entlangqueren und über
+        Mágico de Oz aussteigen.
+      hash_origem: 65b2914cd5ffa216
+      origem: ia
+  4UGPBAPaXeN7Fu:
+    descricao:
+      texto: Start von País das Maravilhas und direkter Ausstieg über den Block.
+      hash_origem: c98f54ea771add58
+      origem: ia
+  5j5RDqWyI5pH6E:
+    descricao:
+      texto: Hockstart mit linker Hand in einem abschüssigen Loch und der anderen
+        Hand an einer schlechten Leiste.
+      hash_origem: 7e0c08ebf59fbbb0
+      origem: ia
+  5ycigquFoRkj5h:
+    descricao:
+      texto: Hockstart mit linker Hand an einer abschüssigen Leiste und rechter Hand
+        an einer Leiste für ein halbes Fingerglied, Heelhook an der rechten Hand und
+        der geraden Linie folgen.
+      hash_origem: b48b3029d0c2aa35
+      origem: ia
+  6MTjT97QEndL2p:
+    descricao:
+      texto: Hockstart mit den Händen an einem Henkel links am Block, Quergang nach
+        rechts und Ausstieg in der Blockmitte über den Boulder Atitude no Trecho.
+      hash_origem: cae16278e28652a9
+      origem: ia
+  6yo0LWv0gVeMFC:
+    conteudo:
+      texto: |-
+        # Einführung
+
+        Der **Bocaina Park** ist ein privater Sport-, Freizeit- und Erholungspark, 30 km vom Zentrum von Araxá entfernt am Fuße der Serra da Bocaina. Er entstand aus einem Traum und dem Zusammenschluss befreundeter lokaler Kletterer, die vor rund 15 Jahren mit der Erschließung der ersten Routen und Sektoren begannen, Zustiegswege anlegten, ein gutes Verhältnis zur örtlichen Gemeinde pflegten und gleichzeitig Aufforstung, Arten- und Naturschutz sowie die Sensibilisierung der Besucher vorantrieben.
+
+        Gegründet wurde der Park, um den Bergsport in der Serra da Bocaina durch einen bewussten Umgang mit der Natur zu fördern und den Bergsporttourismus in der Stadt durch hochwertige Veranstaltungen, klare Kommunikation, Gesundheit und Nachhaltigkeit zu stärken. Nach umfassender Strukturierung können hier heute verschiedenste Outdoor- und Bergsportarten ausgeübt werden: Klettern, Highline, Laufen, Wandern, Mountainbike, Gleitschirmfliegen, Meditation und Erholung – alles im direkten Einklang mit der Natur.
+
+        Aktuell bietet der **Bocaina Park** Übernachtungsmöglichkeiten auf dem **Camping Bocaina** mit komfortabler Infrastruktur für Besucher, eine Gastronomie mit dem **Açaí Bocaina** (geöffnet von Mittwoch bis Sonntag mit Snacks, Açaí, Getränken sowie Mittag- und Abendessen) sowie das Haus der Hüter für alle, die sich um den Bocaina Park und die Serra da Bocaina kümmern.
+
+        Der **Bocaina Park** liegt in einer geschützten Naturlandschaft. Unser Ziel ist es, zukünftigen Generationen einen noch schöneren und besser erhaltenen Ort zu hinterlassen, als wir ihn vorgefunden haben. Deshalb bitten wir alle, in jeder Handlung rücksichtsvoll zu sein, Wasser zu sparen, jedes Tier zu respektieren und alle Lebensformen um uns herum zu schützen.
+
+        ![Bewertungsskala der Boulder im Topo](imagens/introducao_p1.webp)
+      hash_origem: 10457f356b7d64e3
+      origem: ia
+    titulo:
+      texto: Einführung
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  7IQF5461NCjoKE:
+    descricao:
+      texto: Sitzstart mit linker Hand an einer Leiste und rechter Hand an einer kleinen
+        Zange, weiter zum Aufleger und direkter Ausstieg.
+      hash_origem: 88cd703cdb610053
+      origem: ia
+  8515Gc96pebpim:
+    descricao:
+      texto: Start von Pretinho Irlandês, weiter zur Zange rechts vom Startgriff,
+        über abschüssige Absätze und Ausstieg in der Blockmitte.
+      hash_origem: 6cb7615bfb9dea4e
+      origem: ia
+  856X9ItsIwIOP6:
+    descricao:
+      texto: Stehstart mit linker Hand am Horn und rechter Hand an einer kleinen Zange
+        auf Hüfthöhe, direkter Ausstieg und weiter bis zum Blockende.
+      hash_origem: 8534e35d813b2e94
+      origem: ia
+  8UHJ6PhNPy64mY:
+    descricao:
+      texto: Hockstart mit beiden Händen an einem Henkel, geradeaus weiter über einen
+        seitlichen Absatz und oben links über den Block aussteigen.
+      hash_origem: ba78918fccebedfb
+      origem: ia
+  A5CATmQ4mbzcON:
+    descricao:
+      texto: Sitzstart mit den Händen an zwei tiefen Zacken links am Block, dann geradeaus
+        weiter.
+      hash_origem: 2e6956a62a8f216f
+      origem: ia
+  AzAsVbpRR8NCmD:
+    descricao:
+      texto: Hockstart an guten Leisten und geradeaus weiter.
+      hash_origem: 3902c6d9324441cc
+      origem: ia
+  BOIeQZAXjE3hh3:
+    descricao:
+      texto: Start von Sucrilhos no Prato, Quergang nach rechts und Ausstieg über
+        Loboulder.
+      hash_origem: de3e77e91b636596
+      origem: ia
+  CBzxeV1m1nvHB0:
+    descricao:
+      texto: Start mit linker Hand an einer Schuppe im Riss, rechter Hand an einem
+        tiefen Henkel und linkem Heelhook auf Höhe der linken Hand, Ausstieg über
+        Siri Queijo.
+      hash_origem: 99e34502512a4381
+      origem: ia
+  DospLln4vrrRIa:
+    descricao:
+      texto: Stehstart links am Block mit den Händen an Henkeln, oben der Kante folgen
+        und in der Blockmitte aussteigen.
+      hash_origem: 26d2ae01d39e25a6
+      origem: ia
+  DsRz9n1F0hk9Kt:
+    descricao:
+      texto: Start von Jamaica Abaixo de Zero, Ausstieg links von Taiti.
+      hash_origem: eab3067bc578d667
+      origem: ia
+  G3zhgcl1o5S4XO:
+    descricao:
+      texto: Sitzstart mit linker Hand an einem Kompressionsabsatz und rechter Hand
+        an einer offenen Leiste über dem Kopf.
+      hash_origem: 738787e9715d7a0a
+      origem: ia
+  GdAqgqzZrqm0Yz:
+    descricao:
+      texto: Start von Sananga mit Ausstieg über Família Bocaina.
+      hash_origem: 02874166d8961778
+      origem: ia
+  HLaAx8pUzCP1HW:
+    descricao:
+      texto: Sitzstart, die Kante in der Blockmitte umgreifend; erster Zug nach oben
+        auf den Fels, dann nach rechts heraus und Ausstieg über Cabelinho.
+      hash_origem: db1fcb2706d5d492
+      origem: ia
+  IiN1qRHwQtfZVL:
+    descricao:
+      texto: Start mit Händen und linkem Heelhook an einem großen Absatz, weiter nach
+        rechts in einen Henkel und Ausstieg an der Blockseite.
+      hash_origem: 51cc6e2cfc4b672c
+      origem: ia
+  IwY9w2QhEZzvh9:
+    descricao:
+      texto: Hockstart mit beiden Händen an einem Henkel, direkter Ausstieg über den
+        Block.
+      hash_origem: 960b8225cc2c3bc4
+      origem: ia
+  KZZyZqWtJhhWkP:
+    descricao:
+      texto: Stehstart rechts am Block mit rechter Hand an einer abschüssigen Zange
+        und linker Hand im Gleichgewicht auf einem Absatz, dann weiter über links.
+      hash_origem: 5898ba5946a4a773
+      origem: ia
+  MGBLQ4vEOLrN9U:
+    descricao:
+      texto: Hockstart mit beiden Händen zusammen an einem guten Absatz rechts am
+        Block, dem diagonalen Riss nach rechts folgen und am Bug aussteigen.
+      hash_origem: 4c21c1df86ee9d5c
+      origem: ia
+  NAPbrgh5a6Ud79:
+    descricao:
+      texto: Sitzstart an abschüssigen Absätzen, nach links über eine Leistenfolge
+        in der Blockmitte und Ausstieg über einen großen Aufleger.
+      hash_origem: c0436436bcc151f4
+      origem: ia
+  O66zZHjt63eW4R:
+    descricao:
+      texto: Stehstart mit den Händen an Untergriff-Leisten.
+      hash_origem: f883854d5d5adf36
+      origem: ia
+  OfkdNUdYCH06Je:
+    descricao:
+      texto: Hockstart mit rechter Hand an einem Seitgriff und linker Hand an der
+        Kante.
+      hash_origem: 921d374f479bdd22
+      origem: ia
+  P44HuqThR8jWbr:
+    descricao:
+      texto: Start von Sananga mit Ausstieg über Índios.
+      hash_origem: e20662607ec61bb4
+      origem: ia
+  QYL7kqYr4eEYYo:
+    descricao:
+      texto: Start an Untergriff-Leisten und Toehook an einem großen Absatz, weiter
+        über Exquadrilha da Fumaça.
+      hash_origem: 898418a667861984
+      origem: ia
+  QfQqepKuxSJctO:
+    descricao:
+      texto: Liegestart mit linker Hand an einer Zange an der Kante und rechter Hand
+        an einem Untergriff-Absatz.
+      hash_origem: f83bd442e62596c5
+      origem: ia
+  Qi1Q0PDMpfliDb:
+    descricao:
+      texto: Start von Sucrilhos no Prato und Ausstieg über Titan.
+      hash_origem: decd8b67700bfef9
+      origem: ia
+  RRwb7eFUdX7AXb:
+    descricao:
+      texto: Gleicher Start wie Sexto Sentido, horizontaler Quergang unten entlang
+        und Einstieg in Cabeludo.
+      hash_origem: 1dbf8091ff44d260
+      origem: ia
+  RTN0rNb2gB7IHF:
+    descricao:
+      texto: Stehstart an Leisten an der Kante, weiter zu einem Aufleger und direkter
+        Ausstieg.
+      hash_origem: 0bfa5c641e7ff490
+      origem: ia
+  RgVlqgXPTuKESi:
+    descricao:
+      texto: Start von Bem-Vindo, dem ausgeprägten Absatz oder Horizontalriss folgen
+        und Ausstieg über Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  RoRaerpVLHnnMi:
+    descricao:
+      texto: Sitzstart mit rechter Hand an einer weißen seitlichen Leiste und linker
+        Hand nahe der Steine.
+      hash_origem: 7c7c5c307981e688
+      origem: ia
+  SFtPEGjCitlzP3:
+    descricao:
+      texto: Gleicher Startgriff wie Tiro ao Alvo, dann nach rechts weiter.
+      hash_origem: b1c04236f71daf99
+      origem: ia
+  SSurNg0H2HrJVd:
+    descricao:
+      texto: Sitzstart mit linker Hand an einer Zange und rechter Hand an einer kleinen
+        Leiste, Ausstieg rechts am Block.
+      hash_origem: 04e07a7a06f3d773
+      origem: ia
+  Svg4YvJNez9SA3:
+    descricao:
+      texto: Start von Atitude no Trecho und weiter nach links.
+      hash_origem: 4b492418ff1f7ec3
+      origem: ia
+  T2lual8WiIOiry:
+    descricao:
+      texto: Start von Mágico de Oz SDS, dann nach rechts dem Riss folgen und über
+        Capim Gordura aussteigen.
+      hash_origem: b613540367d0e818
+      origem: ia
+  TJILQg2IZpx8hu:
+    descricao:
+      texto: Stehstart mit den Händen an Henkeln und Ausstieg im Loch in der Blockmitte.
+      hash_origem: c651bb22f9f0b16c
+      origem: ia
+  TdBZjNMFkAaV9D:
+    descricao:
+      texto: Start von Bem-Vindo, dann auf die linke Wandseite des Blocks wechseln
+        und darüber aussteigen.
+      hash_origem: 62afd81604aa3db2
+      origem: ia
+  TjFAiTenlAVwZH:
+    descricao:
+      texto: Sitzstart mit den Händen an zwei abschüssigen Absätzen, Ausstieg über
+        Pretinho Irlandês.
+      hash_origem: cee9dadba242a1aa
+      origem: ia
+  Us7eEYwZ3svDyE:
+    descricao:
+      texto: Stehstart mit linker Hand an einer kleinen Gaston-Leiste oder einem kleinen
+        Zacken und rechter Hand an einer kleinen abschüssigen Leiste.
+      hash_origem: 0d83103941c3473c
+      origem: ia
+  V70c8EexH7sQPh:
+    descricao:
+      texto: Start von Pedrada, dann über eine Folge von Absätzen und Leisten unten
+        am Block entlang bis zum Ausstieg an der linken Kante.
+      hash_origem: 82c512124192d4e5
+      origem: ia
+  VqmaFZ1yRS22vT:
+    descricao:
+      texto: Sitzstart mit der linken Hand an einem Absatz, rechter Hand an einer
+        Leiste und linkem Heelhook auf Höhe der linken Hand; durch die Löcher im Dach
+        zu einem dreieckigen Griff und Ausstieg über Trip Eterna.
+      hash_origem: 53f9dd8a87b0ad3f
+      origem: ia
+  VrjDDeA6mDcMnW:
+    descricao:
+      texto: Sitzstart mit linker Hand an einer Leiste und rechter Hand an einem kleinen
+        Absatz, geradeaus hoch und Ausstieg über Taiti.
+      hash_origem: 43ad5ee65927bce0
+      origem: ia
+  WRQQlvWvCjpt2F:
+    descricao:
+      texto: Hockstart mit beiden Händen zusammen an einem Kristall und geradeaus
+        weiter (in der Blockmitte).
+      hash_origem: b429108a2783a87e
+      origem: ia
+  X1QTk7WvgkT0M3:
+    descricao:
+      texto: Hockstart mit linker Hand am Aufleger samt linkem Heelhook neben der
+        Hand und rechter Hand an einer Leiste im Dach.
+      hash_origem: cec9197861a574e9
+      origem: ia
+  Xww11j8447XPSm:
+    descricao:
+      texto: Start von Não Contava com Minha Astúcia, Quergang nach links und Ausstieg
+        über Maltodextrina.
+      hash_origem: 3c2ebfbc5d95776b
+      origem: ia
+  Y3BeD4xfjXO9RJ:
+    descricao:
+      texto: Hockstart mit beiden Händen zusammen an einem Henkel.
+      hash_origem: f8bc27b6587faf62
+      origem: ia
+  ZLg4DW5jK5sKLO:
+    descricao:
+      texto: Start von Carvoeiro und Quergang nach rechts um den Block herum.
+      hash_origem: f6234c5c75efd166
+      origem: ia
+  aAcYxTKwQP83PQ:
+    descricao:
+      texto: Start von Açaí Bocaina, dann Quergang unten entlang nach rechts mit Ausstieg
+        am Ende.
+      hash_origem: 054c7e413d72c007
+      origem: ia
+  bSbc4MZmq3iZ0S:
+    descricao:
+      texto: Start von Tiro ao Alvo SDS und Ausstieg über Carvoeiro.
+      hash_origem: 2a20955c238ebc1c
+      origem: ia
+  by58o53yonMjhI:
+    descricao:
+      texto: Sitzstart an Leisten unterhalb des Henkels von Maltodextrina, dann direkter
+        Ausstieg.
+      hash_origem: 388b3491dadc14df
+      origem: ia
+  e5osFqSTv1yRnl:
+    descricao:
+      texto: Sitzstart mit linker Hand an einer kleinen Leiste und rechter Hand an
+        einer glatten Leiste bei hohem linkem Tritt.
+      hash_origem: dd640a3ed6c9934d
+      origem: ia
+  eRcNyzQkVgSLH2:
+    descricao:
+      texto: Hockstart mit beiden Händen zusammen an einem Henkel am kleinen Block,
+        dann weiter in Pressão Enrustida am linken Block.
+      hash_origem: 50eed702b19cb7d8
+      origem: ia
+  fRmptXErasQlWb:
+    descricao:
+      texto: Hockstart mit beiden Händen zusammen an einem tiefen Absatz, dann geradeaus
+        der Kante folgen.
+      hash_origem: 82fc1062b0dc29a7
+      origem: ia
+  gRvZz219LrdWkq:
+    descricao:
+      texto: Start von Bem-Vindo, dem ausgeprägten Absatz oder Horizontalriss folgen
+        und Ausstieg über Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  gzZh0ZCP9laU76:
+    descricao:
+      texto: Sitzstart mit beiden Händen an einer großen tiefen Leiste und linkem
+        Heelhook höher als die Hände, Ausstieg über Trip Eterna.
+      hash_origem: 08d1d194a5800024
+      origem: ia
+  hGMouLYyRGoSf8:
+    descricao:
+      texto: Stehstart mit den Händen an Untergriff-Leisten.
+      hash_origem: d1c984c9794314f1
+      origem: ia
+  i73Feh4FJLDh9q:
+    descricao:
+      texto: Start an der Kante rechts am Block und an der Kante entlang bis zum Ausstieg
+        klettern.
+      hash_origem: 75c017043d93d424
+      origem: ia
+  iTuKSE2ptAEKMC:
+    descricao:
+      texto: Sitzstart mit den Händen an einem Henkel rechts am Block und geradeaus
+        weiter.
+      hash_origem: c488b1f2932dc600
+      origem: ia
+  jEKmEQkJzKkbof:
+    descricao:
+      texto: Start von Bem-Vindo mit Ausstieg über Família Bocaina.
+      hash_origem: ad3968113a31eee2
+      origem: ia
+  kCkw4BwSQ66JQY:
+    descricao:
+      texto: Sitzstart mit rechter Hand an einer guten Leiste und linker Hand dazu
+        am selben Griff, Zug nach links zu einem Schultergriff.
+      hash_origem: deac59f2059eca00
+      origem: ia
+  kaJQu4BSLLt921:
+    descricao:
+      texto: Liegestart mit linker Hand an einer Zange und rechter Hand am selben
+        Griff an einer seitlichen Leiste.
+      hash_origem: 4c5292a5059d6c53
+      origem: ia
+  mTlIhLNDau9a7w:
+    descricao:
+      texto: Stehstart mit linker Hand an einer kleinen Leiste und rechter Hand in
+        einem Einfingerloch.
+      hash_origem: cf3b00ceff218ea3
+      origem: ia
+  oBDvmaSNCEMWU2:
+    descricao:
+      texto: Stehstart mit den Händen an einem Aufleger, direkter Ausstieg.
+      hash_origem: 0e7ffeb91d03fca4
+      origem: ia
+  oBeEnbJK7Ff3ln:
+    descricao:
+      texto: Start von Loboulder, Quergang nach links und Ausstieg über Sucrilhos
+        no Prato.
+      hash_origem: f56f92af548e6b94
+      origem: ia
+  oihqByvJ1urkov:
+    descricao:
+      texto: Start von País das Maravilhas und dem Riss nach rechts folgen.
+      hash_origem: 87249a6584f67aab
+      origem: ia
+  oyCb72FtUENKNi:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Sponsoren und Unterstützung
+
+        ![Sponsoren](imagens/patrocinadores_p0.webp)
+      hash_origem: 6bcc6475fe5ea5f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Boulderführer - Bocaina Park
+
+        ![Titelbild](imagens/capa_p0.webp)
+      hash_origem: 5a19ca523fa82393
+      origem: ia
+    resumo:
+      texto: Der Bocaina Park ist ein privater Sport-, Freizeit- und Erholungspark,
+        30 km von Araxá entfernt am Fuße der Serra da Bocaina.
+      hash_origem: 0a2dc460e353dbf9
+      origem: ia
+  pFT4K0gXcVlXqx:
+    descricao:
+      texto: Start von Pretinho Irlandês, weiter zur Zange rechts vom Startgriff,
+        über abschüssige Absätze und Ausstieg rechts am Block.
+      hash_origem: 19519b5ab996d29a
+      origem: ia
+  pSI1abxmrFvsOU:
+    descricao:
+      texto: Sitzstart mit beiden Händen zusammen an einem großen Absatz, weiter über
+        glatte Absätze und Ausstieg links am Block.
+      hash_origem: e7b2777c7acc1b50
+      origem: ia
+  qgrWA0Q4i3kqjy:
+    descricao:
+      texto: Stehstart mit linker Hand an einer Untergriff-Leiste und rechter Hand
+        an einer Untergriff-Zange.
+      hash_origem: b70d413c59a9959d
+      origem: ia
+  qtBT8cki30jCS4:
+    descricao:
+      texto: Start von Bem-Vindo und Ausstieg über Índios.
+      hash_origem: 2af1a6abe346814a
+      origem: ia
+  rZvDU2nJVOIFQX:
+    descricao:
+      texto: Gleicher Start wie Haiti, der Kante an seitlichen Leisten folgen und
+        direkter Ausstieg.
+      hash_origem: 7c895e341f322fb6
+      origem: ia
+  sfuUfKtINgLQAG:
+    descricao:
+      texto: Start von Pretinho Irlandês, den ersten Zügen im geraden Riss folgen
+        und rechts aussteigen.
+      hash_origem: 98b93ba6410a85f3
+      origem: ia
+  sxhUDsLNV6XgFD:
+    descricao:
+      texto: Start mit beiden Händen zusammen an einer guten Leiste, weiter über eine
+        Abfolge von Leiste und Henkel mit Ausstieg in der Blockmitte.
+      hash_origem: a4dc9780ccab5f3f
+      origem: ia
+  ts4kATktgPOmh1:
+    descricao:
+      texto: Stehstart mit den Händen an Leisten am großen Absatz.
+      hash_origem: 8bc186a3ae3a02bd
+      origem: ia
+  uOVZG4RDG9ESRh:
+    descricao:
+      texto: Start von Exquadrilha da Fumaça und Ausstieg über Planet Hemp.
+      hash_origem: efa2608a90b2448b
+      origem: ia
+  uZFuQjlORYOybS:
+    descricao:
+      texto: Start mit den Händen in den Löchern der Schuppe, weiter zum Henkel und
+        direkter Ausstieg über den Bug.
+      hash_origem: 8cec6de79a3bd985
+      origem: ia
+  vN7FOp4blYdvKc:
+    descricao:
+      texto: Sitzstart mit beiden Händen zusammen an einer schlechten Leisten-Kante
+        und schlechten Tritten.
+      hash_origem: 7707abffec5caa62
+      origem: ia
+  whjMmhNnbP413h:
+    descricao:
+      texto: Start von Jamaica Abaixo de Zero, weiter nach rechts und Ausstieg über
+        Haiti.
+      hash_origem: c8f3014ec99fc2f8
+      origem: ia
+  wlNV7GJit7OnuN:
+    descricao:
+      texto: Sitzstart mit beiden Händen an einem Untergriff-Henkel im Dach.
+      hash_origem: 4b44ad93c3be69a2
+      origem: ia
+  x3ZGinJzvhJ6jZ:
+    descricao:
+      texto: Start von Maltodextrina und Ausstieg über Não Contava com Minha Astúcia.
+      hash_origem: 1103b17374e71a83
+      origem: ia
+  yVtsgImLqEpT3L:
+    descricao:
+      texto: Start mit den Händen in den Löchern der Schuppe, weiter zum Henkel und
+        Ausstieg rechts am Block.
+      hash_origem: 03c30c92b44afbb3
+      origem: ia
+  ykABlKVEdX4WnL:
+    descricao:
+      texto: Gleicher Start wie Taiti, links weiter zu abschüssigen Absätzen und direkter
+        Ausstieg.
+      hash_origem: 41c7d1021a861bd2
+      origem: ia
+  zgPCV5sX3RT5mv:
+    descricao:
+      texto: Sitzstart mit rechter Hand an einer kleinen Leiste und linkem Heelhook
+        bei der linken Hand am Henkel; geradeaus weiter über die Leiste im vertikalen
+        Riss.
+      hash_origem: 281274a97a8d39f0
+      origem: ia

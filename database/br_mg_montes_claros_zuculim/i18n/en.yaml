@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  GBEfUpXFpg5463:
+    paginas.explorar.conteudo:
+      texto: |-
+        # FAZENDA ZUCULIN CLIMBING
+
+        ![Fazenda Zuculin Climbing](imagens/capa_p0.webp)
+
+        Fazenda Zuculin is private property. A few rules must be followed:
+
+        - Always keep gates closed.
+        - After passing through the gate, follow the trail straight to the climbing area; do not enter any area other than the climbing area.
+        - Do not park in front of the main ranch house so you do not block passage.
+        - You will cross a pasture area; do not disturb the livestock.
+        - Upon reaching the climbing area, stay strictly on the trails and respect marked boundaries.
+        - Some routes still have single-bolt anchors, so those routes must be cleaned using proper techniques.
+        - Some routes were recently established—watch out for loose holds.
+        - TRASH BELONGS IN THE TRASH; PACK OUT ALL YOUR GARBAGE. CIGARETTE BUTTS, SPORTS DRINK CAPS, AND SNACK WRAPPERS ARE ALSO TRASH. LEAVE ONLY CHALK ON THE ROCK.
+        - If you wish to equip new routes, contact AENMG for guidance.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Website: www.aenmg.com.br
+        Email: aenmg@hotmail.com
+      hash_origem: aecb7b3856814535
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Important Rules
+
+        Fazenda Zuculin is private property. A few rules must be followed:
+
+        - Always keep gates closed.
+        - After passing through the gate, follow the trail straight to the climbing area; do not enter any area other than the climbing area.
+        - Do not park in front of the main ranch house so you do not block passage.
+        - You will cross a pasture area; do not disturb the livestock.
+        - Upon reaching the climbing area, stay strictly on the trails and respect marked boundaries.
+        - Some routes still have single-bolt anchors, so those routes must be cleaned using proper techniques.
+        - Some routes were recently established—watch out for loose holds.
+        - TRASH BELONGS IN THE TRASH; PACK OUT ALL YOUR GARBAGE. CIGARETTE BUTTS, SPORTS DRINK CAPS, AND SNACK WRAPPERS ARE ALSO TRASH. LEAVE ONLY CHALK ON THE ROCK.
+        - If you wish to equip new routes, contact AENMG for guidance.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Website: www.aenmg.com.br
+        Email: aenmg@hotmail.com
+      hash_origem: 56ea5df6f766dc60
+      origem: ia
+  MJTvrlLkHU196M:
+    descricao:
+      texto: Missing a 2-bolt anchor.
+      hash_origem: 9c2d85fefba985a1
+      origem: ia

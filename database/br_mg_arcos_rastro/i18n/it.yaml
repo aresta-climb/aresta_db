@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  0wRwwt2zncNQw9:
+    descricao:
+      texto: Questo settore ha ombra fino alle 13:00 (varia a seconda della stagione).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  1TCXLdk6niZmLH:
+    descricao:
+      texto: Questo settore ha ombra fino alle 12:00 (varia a seconda della stagione).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  7WZuOZ1mTtHPAN:
+    descricao:
+      texto: Questo settore offre vie dal 6º grado al 7c, con ombra tutto il giorno
+        (varia a seconda della stagione).
+      hash_origem: d7c66cfdc313e5b5
+      origem: ia
+  I8731IVGqI3fpV:
+    descricao:
+      texto: Questo settore ha ombra tutto il giorno (varia a seconda della stagione).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  IuQcqJF8uQ0xNz:
+    descricao:
+      texto: Questo settore ha ombra tutto il giorno (varia a seconda della stagione).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  N5QCgyleMFU1Mb:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Collaborazioni e Contatti
+
+        Collaborazioni per l'aggiornamento del 2023 delle guide degli Affioramenti, Settori e Vie di Arrampicata Sportiva ad Arcos, Pains e dintorni - MG.
+
+        ![Partner](imagens/parcerias_e_contato_p0.webp)
+
+        ## Partner
+        - **Abrigo Base**
+        - **Magnésio 22**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ## Contatti e Supporto
+        Per contribuire a questo lavoro e al prossimo aggiornamento:
+
+        - **Contatti/Informazioni**: [@abrigobase](https://www.instagram.com/abrigobase)
+        - **Aggiornamenti/Suggerimenti**: abrigobase@gmail.com
+        - **Contributo/Collaborazione (PIX)**: 37 99918-3634
+      hash_origem: 318da96531bbb08e
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        ![copertina](imagens/capa_p0.webp)
+
+        # affioramento RASTRO
+        ## Arcos - MG - Brasile
+        ## GUIDA - GIUGNO - 2023
+
+        Sviluppato da: alexsandro
+      hash_origem: ef0f02895a90c124
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Attenzione e Regole
+
+        Questa relazione è soltanto un supporto per orientarsi nella zona e non sostituisce le istruzioni per la pratica dell'arrampicata. Non ci assumiamo alcuna responsabilità per le informazioni qui contenute, che rappresentano solo un punto di riferimento.
+
+        ## ATTENZIONE
+        I nomi delle vie, i rispettivi apritori e il grado suggerito per ciascuna sono il risultato di una ricerca orale condotta tra gli arrampicatori che frequentano la falesia, poiché non è stato trovato alcun registro precedente sull'argomento (fatta eccezione per le guide anteriori). Il risultato di questo lavoro può eventualmente contenere errori, che prego non vengano intesi come mancanza di rispetto. L'obiettivo è documentare e diffondere la pratica dell'arrampicata nel centro-ovest del Minas Gerais nel modo più accurato possibile.
+
+        ## OSSERVAZIONE
+        Poiché alcune vie sono di apritori sconosciuti, è stato utilizzato il soprannome + (*) per identificarle. Se riscontri qualche errore nei dati citati in questa relazione, ti prego di inviarmi la correzione. Sarò lieto di accoglierla, poiché tutta la comunità dell'arrampicata trae beneficio dal miglioramento di questo lavoro.
+
+        Un grande grazie a tutti gli apritori e le apritrici, **GRATITUDINE** a voi sempre!!!
+
+        Grafica/Organizzazione/Produzione: **alexsandro martins** / 7ª versione / aggiornamento 2023 / Revisione e grado suggerito delle vie: **Gruppo di Lavoro**
+
+        ## SII CONSAPEVOLE!
+        - **UTILIZZA SOLO I SENTIERI PRINCIPALI**;
+        - **Le grotte non sono bagni!** Fai i tuoi bisogni a casa; se non riesci a trattenerti, allontanati dalle pareti e copri tutto con foglie o terra;
+        - **Riporta indietro tutti i tuoi rifiuti** e anche quelli di altri visitatori distratti (inclusi carta igienica, bottiglie di plastica, mozziconi, cartine, carte di caramelle...);
+        - Gli animali locali e le piante autoctone devono rimanere al loro posto. Ricorda che si trovano nel loro habitat naturale e vanno rispettati;
+        - Gli animali domestici (es. cani) non devono essere portati in questo luogo: in questo modo li proteggi dalle malattie selvatiche e viceversa;
+        - I fuochi, oltre a provocare incendi, danneggiano l'ambiente;
+        - Parcheggia in modo adeguato e negli spazi appositi per non ostacolare il passaggio di altri veicoli;
+        - Utilizza attrezzatura di sicurezza e verificane lo stato di conservazione;
+        - Fai attenzione alla roccia instabile, soprattutto nei settori e sulle vie nuove;
+        - Prima di aprire una nuova via di arrampicata, contatta il GT.
+      hash_origem: 4fb9a4bcab91dac1
+      origem: ia
+    resumo:
+      texto: Guida dell'affioramento Rastro ad Arcos, Minas Gerais.
+      hash_origem: 20d48b7063b3f382
+      origem: ia
+  Pi6c115axze0qS:
+    descricao:
+      texto: |-
+        Questo settore è il primo punto di contatto con l'affioramento. Ha ombra fino alle 12:00 (varia a seconda della stagione).
+
+        **Osservazioni**:
+        - NOTA I: Alveare vicino alle vie 07 e 08.
+      hash_origem: 303975c3ee8e2dfa
+      origem: ia
+  QpFeVnc7tU5y5O:
+    descricao:
+      texto: Questo settore ha ombra tutto il giorno (varia a seconda della stagione).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  RVnHesmJXyO5RN:
+    descricao:
+      texto: Questo settore ha ombra tutto il giorno (varia a seconda della stagione).
+        L'accesso avviene attraverso un "Tunnel d'accesso".
+      hash_origem: 8c45e561bfa71358
+      origem: ia
+  TWAauQTbQwW9BY:
+    descricao:
+      texto: Questo settore ha ombra fino alle 12:00 (varia a seconda della stagione).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  TcHknU1jv3PTI1:
+    descricao:
+      texto: Via su protezioni veloci/mista.
+      hash_origem: 6eff5f527400f5b1
+      origem: ia
+  Xxlz6Srh7a9jQT:
+    descricao:
+      texto: Questo settore ha ombra tutto il giorno (varia a seconda della stagione).
+        L'accesso avviene tramite una "Scala d'accesso" proveniente dal settore Segundo
+        Andar.
+      hash_origem: 5a12991541292562
+      origem: ia
+  Y0QxY20SyM5soE:
+    descricao:
+      texto: Questo settore ha ombra fino alle 13:00 (varia a seconda della stagione).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  dSynigSRiYv0uW:
+    descricao:
+      texto: |-
+        Questo settore ha ombra fino alle 13:00 (varia a seconda della stagione).
+
+        **Osservazioni**:
+        - NOTA: Nido di api Arapuã sul lato destro della via 17.
+      hash_origem: 53cc0cf7fe3a59de
+      origem: ia
+  dzia3Nrh75O9WH:
+    descricao:
+      texto: Questo settore ha ombra fino alle 13:00 (varia a seconda della stagione).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  iP9J82iDvZhZKf:
+    descricao:
+      texto: Questo settore ha ombra fino alle 13:00 (varia a seconda della stagione).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  qy0X6QJOgb40Ys:
+    descricao:
+      texto: |-
+        Questo settore ha ombra a partire dalle 13:00 (varia a seconda della stagione). L'accesso può avvenire attraverso il "Portale", il "Tunnel" o la "Scala d'accesso" che porta a Jardim Suspenso.
+
+        **Osservazioni**:
+        - NOTA I: Alveare tra le vie 05 e 06.
+      hash_origem: 278c31e0c86d6b88
+      origem: ia
+  rTPz6f4oHTpzLr:
+    descricao:
+      texto: Questo settore ha ombra a partire dalle 13:00 (varia a seconda della
+        stagione).
+      hash_origem: 7255e7c3c2012fae
+      origem: ia
+  tIBoBe0mUxwR0G:
+    descricao:
+      texto: Via su protezioni veloci (trad).
+      hash_origem: 320bcbd487ba5f8a
+      origem: ia
+  xFIkaiWPCCAZxk:
+    descricao:
+      texto: Questo settore ha ombra tutto il giorno (varia a seconda della stagione).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  y9AeoLrflmHZm0:
+    descricao:
+      texto: Via mista.
+      hash_origem: 9e4456091127bc0a
+      origem: ia

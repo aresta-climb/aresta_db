@@ -1,0 +1,262 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  0CFMALvnC4yvfR:
+    descricao:
+      texto: Proyecto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  3M6IgZsc17xH17:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guía de Escalada Pedra do Zé
+
+        ![Portada](imagens/capa_p0.webp)
+
+        **Bairro dos Bentos-Lúcios - Luminosa - MG**
+        **2020**
+      hash_origem: f181fdf6a9413040
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Orientaciones para Escaladores
+
+        ![Fondo](imagens/orientacoes_aos_escaladores_p0_i0.webp)
+
+        ## Seguridad
+        La escalada es un deporte que expone al riesgo de accidentes, y la ayuda externa puede no estar disponible. Con esto en mente, la decisión de realizar esta actividad es responsabilidad tuya. Eres responsable de tu propia seguridad. Las acciones individuales no deben poner en riesgo a las personas a tu alrededor ni al medio ambiente, así que presta mucha atención a estos aspectos.
+
+        ## Avispones, Avispas y Abejas
+        Al tratarse de un sector de escalada nuevo, se recomienda llevar insecticida (p. ej., Alcance) para retirar avispones y avispas. En el caso de las abejas, no utilices veneno y descuélgate desde el punto en que estés lo más rápido posible. Hay un enjambre mapeado en la cima del tótem, en la cara opuesta de la vía n.º 20 "Se meu fusca escalasse".
+
+        ## Medio Ambiente
+        La libertad de acceso a las montañas y paredes debe disfrutarse de manera responsable y es un derecho fundamental. Debemos practicar siempre nuestras actividades de forma ambientalmente consciente y ser proactivos en la preservación de la naturaleza. Respeta las restricciones y normativas de acceso acordadas entre los escaladores locales y los propietarios.
+
+        ## Aperturas
+        La apertura de una vía es un acto creativo. Debe realizarse con el mejor estilo posible conforme a las tradiciones del lugar y mostrar responsabilidad hacia la comunidad local de escalada y las necesidades de los futuros escaladores.
+
+        ---
+        *Textos extraídos de la Declaración del Tirol (Ética en entornos de montaña), que puede consultarse íntegramente aquí: https://www.theuiaa.org/declarations/tyrol-declaration/.
+      hash_origem: 1b3495a38cc75c80
+      origem: ia
+  54jSG0kw9ohztZ:
+    descricao:
+      texto: 'Vía clásica (autoprotección). Material: 1 juego de friends #.4-5 + fisureros
+        + reunión.'
+      hash_origem: 46fd3fa6afd6d111
+      origem: ia
+  5TRykzQ8XG8LU8:
+    conteudo:
+      texto: |-
+        # Agradecimientos
+
+        ![Línea de la vía "Homem Curado" - Croquis ref. n.º 18](imagens/agradecimentos_p0_i0.webp)
+
+        Un agradecimiento póstumo al Sr. José Luis, antiguo propietario que liberó inicialmente el acceso al sector de escalada. Agradezco a su viuda y actual propietaria, Dona Rose, por seguir permitiendo el acceso. Un agradecimiento a los amigos escaladores que contribuyeron de alguna manera para que el sector se hiciera realidad. ¡A todos, muchas gracias! Bito Meyer, Diego Serrano (Kri), Rodrigo (Braga), Fernando Aranha, Karina Filgueiras, Paula Manso, Renato (Mineiro), Edu Felício, Marcio Rosa, Claudia Faria, Antero Macedo, Débora Abe, Luiz Coslope (por el acceso a las imágenes del dron), Azeite y Dionísio, ¡y a todos los que no fueron mencionados en esta lista!
+
+        Como diría John Muir: "Las montañas están llamando y debo ir".
+
+        ¡Buenas escaladas!
+
+        **Bruno Matta (Kbeça)**
+
+        ![Escalador](imagens/agradecimentos_p1_i0.webp)
+
+        > [!IMPORTANT]
+        > **¡ATENCIÓN!**
+        > ESTA ES UNA PROPIEDAD PRIVADA
+        > ¡RESPETA LAS NORMAS!
+      hash_origem: 8011a5618757e047
+      origem: ia
+    titulo:
+      texto: Agradecimientos
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  9Gse2Ax9VfEGFi:
+    descricao:
+      texto: Protección fija. 12 chapas + reunión.
+      hash_origem: a419e109001f34dd
+      origem: ia
+  9Im8TNd20nuibv:
+    descricao:
+      texto: Protección fija. 13 chapas + reunión.
+      hash_origem: 8d5f8806f2ebdfbd
+      origem: ia
+  BuBxDWpNkWMKwj:
+    descricao:
+      texto: 'Vía mixta: sale en la fisura y luego 4 chapas. Reunión compartida con
+        la vía 11 (Dá a patinha). Material: 1 juego de friends #.3-3 + fisureros +
+        4 chapas + reunión.'
+      hash_origem: 6b1905ea97267ce0
+      origem: ia
+  BvFmh2aKYr26wp:
+    descricao:
+      texto: 'Vía clásica (autoprotección): diedro que sale desde la repisa con 1
+        chapa. Material: 2 juegos de friends #.3-4 + 1x #5 + fisureros + 1 chapa +
+        reunión.'
+      hash_origem: 479ff5ce54e3974d
+      origem: ia
+  EJX4gCdM1qodqa:
+    descricao:
+      texto: 'Vía mixta: sale por dos chapas. Material: 4 chapas + 1 juego de friends
+        #.1-4 + reunión.'
+      hash_origem: ff5afd162ecdb170
+      origem: ia
+  FUjVaYcXcZoQZU:
+    descricao:
+      texto: Protección fija. 15 chapas + reunión.
+      hash_origem: 49092fd0acb7e88d
+      origem: ia
+  IpHwMs9xwfQGsS:
+    descricao:
+      texto: 'Vía mixta ubicada en el tótem frente a la pared principal. Material:
+        1 juego de friends #.3-4 + 2 chapas + reunión.'
+      hash_origem: c64416d62d7150dd
+      origem: ia
+  JrzrWCQ5nALfih:
+    descricao:
+      texto: 'Vía mixta: sale en una fisura, luego 4 chapas hasta la reunión. Material:
+        1 juego de friends #.2-1 + C3 + 4 chapas + reunión.'
+      hash_origem: 64e75979c48ca222
+      origem: ia
+  Kx6IkoV4cofNEU:
+    descricao:
+      texto: 'Vía clásica (autoprotección): diedro que sale a la derecha de Santinha.
+        Reunión compartida con la vía 15 (Meninas Massachussets). Material: 1 juego
+        de friends #.2-4 + 1x #.75, #1 + fisureros.'
+      hash_origem: 372c39447426c738
+      origem: ia
+  Lsr0BWSVmYdJW2:
+    descricao:
+      texto: Protección fija. Reunión compartida con la vía 14 (Iluminosa). 9 chapas
+        + reunión.
+      hash_origem: fb0d942bf9cab0fd
+      origem: ia
+  Mqa0kJiUvcLhMS:
+    descricao:
+      texto: 'Vía mixta. 9 chapas + reunión + 1 juego de friends #0.3 hasta #2.'
+      hash_origem: eead30ece4ec214f
+      origem: ia
+  Qd1JNW6aH0R2Na:
+    conteudo:
+      texto: |-
+        # Ubicación y Acceso
+
+        ## Acceso Experimental
+        Se trata de un sector nuevo y, por lo tanto, la propietaria nunca ha tenido un flujo constante de personas visitando su terreno. Por ello, respeta las normas del sector, sé cordial con los vecinos locales e intenta minimizar el impacto de tu visita.
+
+        ## Estacionamiento
+        El espacio para estacionar es limitado (aprox. 6 vehículos, según cómo se acomoden). Hay una zona de estacionamiento señalizada a la izquierda, donde se encuentra la caja para contribuir con la tarifa de estacionamiento. Si no hay plazas disponibles, retrocede por el camino y estaciona de forma que no bloquees el paso.
+      hash_origem: 76049e7f4e4a1146
+      origem: ia
+    titulo:
+      texto: Ubicación y Acceso
+      hash_origem: 6c97e74a7420f09b
+      origem: ia
+  R2tkEuTlL70gIM:
+    descricao:
+      texto: 'Vía mixta: sale desde lo alto del tótem, 6 chapas y luego termina por
+        la fisura hasta la repisa. Reunión compartida con la vía 13 (Fenda da árvore).
+        Material: 1 juego de friends #.2-5 + 6 chapas + reunión.'
+      hash_origem: 3703c713c9251697
+      origem: ia
+  SQPqMKcqQz34R7:
+    conteudo:
+      texto: |-
+        # Créditos
+
+        **Guía de Escalada Pedra do Zé**
+        **Edición 01 / 2020**
+        **Actualización: Agosto 2020**
+
+        ## Realización, Textos y Fotos
+        **Bruno Matta (Kbeça)**
+        brunommatta@gmail.com
+
+        ## Diseño Gráfico y Maquetación
+        **Débora Abe**
+        deboraabe.projetos@gmail.com
+
+        Prefiere el archivo digital. No imprimas.
+      hash_origem: 3c3b3e9a534736ac
+      origem: ia
+    titulo:
+      texto: Créditos
+      hash_origem: 49076adae25cec04
+      origem: ia
+  VPKP8A0IRKsWqb:
+    descricao:
+      texto: Protección fija. 9 chapas + reunión.
+      hash_origem: 29ea21167ea41b0c
+      origem: ia
+  WLwQOBRXnNxhNn:
+    descricao:
+      texto: Proyecto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  dg5vI8d9Hw9SlP:
+    descricao:
+      texto: Protección fija. 9 chapas + reunión (compartida con la vía 23).
+      hash_origem: ec5fb9a9af2a52b9
+      origem: ia
+  due8br48kvPU16:
+    descricao:
+      texto: Proyecto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iZT9NWsIoHMlmX:
+    descricao:
+      texto: Proyecto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  kkyA1mXLfkPjim:
+    descricao:
+      texto: Proyecto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  sxIYhHCrlQ6L3i:
+    descricao:
+      texto: Vía ubicada en el tótem frente a la pared principal. 5 chapas + reunión.
+      hash_origem: a0a77014c93b9d44
+      origem: ia
+  tVlWggyUBoxP39:
+    descricao:
+      texto: 'Vía mixta: sale en una fisura fina, luego 8 chapas + reunión. Material:
+        1 juego de friends #.1-1 + juego C3 + fisureros pequeños.'
+      hash_origem: 2d6bcdac585a848d
+      origem: ia
+  tr1eGorhBKPQFe:
+    descricao:
+      texto: 'Vía mixta (2 largos: 1.º largo con 2 chapas, paso clave; 2.º largo 100
+        % en autoprotección, 6sup). Material: 2 juegos de friends #0.3-3 + friend
+        #4 y friend #5.'
+      hash_origem: f4f56931fd3a4461
+      origem: ia
+  vCBGcXWS9H6Kjn:
+    descricao:
+      texto: 'Material: 2 juegos completos del #.3 al 3 + adicional (1x #.75 + #1
+        + #2) + 1x #4.'
+      hash_origem: 8c39cb15bd470719
+      origem: ia
+  wD0D3VSM4E2ptw:
+    descricao:
+      texto: 'Vía clásica (autoprotección): comienza escalando el árbol para acceder
+        al diedro (aprox. 8 metros). Rápel con 2 cuerdas de 50 m. Material: 2 juegos
+        de friends #.5-4 + 1x #.3, #.4, #.5 + fisureros.'
+      hash_origem: bc65e558c84eb1cb
+      origem: ia
+  weT5GNJcQIFFcM:
+    descricao:
+      texto: |-
+        El Sector Principal de Pedra do Zé ofrece una gran variedad de vías, desde clásicas de autoprotección hasta deportivas de alta dificultad.
+
+        ![Detalle Izquierda](imagens/setor_principal_p1_i0.webp)
+
+        ![Detalle Centro](imagens/setor_principal_p3_i1.webp)
+
+        ![Detalle Derecha](imagens/setor_principal_p4_i1.webp)
+
+        ![Tótem](imagens/setor_principal_p5_i1.webp)
+      hash_origem: 203ffa5e7761a3d4
+      origem: ia

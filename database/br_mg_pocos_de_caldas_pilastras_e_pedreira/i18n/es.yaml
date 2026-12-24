@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  5pN7yJIZtS7qQY:
+    descricao:
+      texto: |-
+        ![Mapa de acceso a A Pedreira](imagens/setor_a_pedreira_p0_i1.webp)
+
+        Cerca de estos sectores también hay una cantera con algunas vías.
+
+        Cómo llegar:
+        Dirígete hacia Pilastras, pero en lugar de girar a la derecha después del depósito de agua, sigue de frente. Pasa dos reductores de velocidad y, al llegar al tercero, mira a tu izquierda y verás la cantera.
+
+        Nota: No tomes los grados de este croquis como definitivos; son solo sugerencias y pueden variar según la técnica y la estatura del escalador.
+      hash_origem: e890f7555b07752b
+      origem: ia
+  FbReUotUDqxCUZ:
+    descricao:
+      texto: |-
+        Escalada tranquila, con vías fáciles, ideales para quienes están empezando y aprendiendo a escalar de primero.
+        La vía número 1 comienza a la derecha de la pared para quien llega a O Vale, o a la izquierda para quien viene desde Pilastras como en la foto, marcada por dos “P” en su primera chapa.
+      hash_origem: 4c022e47f4842fec
+      origem: ia
+  OrRYW6sD2zPU8s:
+    conteudo:
+      texto: |-
+        # Cómo llegar:
+
+        ## Coordenadas Pilastras
+        -21.796521, -46.591156
+
+        ## Coordenadas Estacionamiento
+        Av. Buenos Aires, 452 - Jardim Novo Mundo
+        Poços de Caldas - MG, 37701-367 - -21.793883, -46.589829
+
+        ## Mapa saliendo del Parque Municipal de Poços de Caldas
+
+        ![Mapa de acceso](imagens/como_chegar_p0_i1.webp)
+
+        Sube por la calle a la izquierda del parque Country Club (Rua Francisco Jesualdi); al final encontrarás el depósito de agua del barrio como en la foto siguiente:
+
+        ![Depósito de agua](imagens/como_chegar_p1_i1.webp)
+
+        Gira en la primera a la derecha justo después del depósito (Av. Buenos Aires) y estaciona cerca del número 452, casi al final de la calle:
+
+        ![Estacionamiento e inicio del sendero](imagens/como_chegar_p1_i2.webp)
+
+        El sendero es todo de grava, sin dificultades de acceso ni desplazamiento. Tras bajar el primer tramo, gira a la izquierda y sigue recto; en la siguiente bifurcación gira a la izquierda nuevamente y ya encontrarás el primer sector, O Vale.
+      hash_origem: 275e9c987ff4df23
+      origem: ia
+    titulo:
+      texto: Cómo llegar
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  RbH1VteSIhG0jE:
+    descricao:
+      texto: Base con protección clásica o hacer una travesía hasta la base de al
+        lado.
+      hash_origem: 670f450fc870b8c1
+      origem: ia
+  sfY0p9M4Sj3LDb:
+    descricao:
+      texto: Vía mixta.
+      hash_origem: 9e4456091127bc0a
+      origem: ia
+  wm4fz1NgPkbZEM:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Croquis Pilastras + Pedreira – Poços de Caldas - MG
+
+        ![Croquis Pilastras + Pedreira](imagens/capa_p0_i1.webp)
+
+        ## Importante:
+
+        * Eres responsable de tus propios actos;
+        * Ten presente que la escalada es un deporte de riesgo;
+        * Esta guía no pretende enseñar técnicas de escalada ni buenas prácticas del deporte, sino orientar a escaladores con experiencia para ubicarse en las líneas de los sectores;
+        * Usa casco: pueden caer piedras sueltas desde la cima y romperse o desprenderse presas;
+        * Ten cuidado con los animales venenosos;
+        * Hazte responsable de tu BASURA;
+        * Contribuye a la preservación del medio ambiente;
+        * Ten cuidado con las abejas: evita hacer ruido y escalar en las horas de más sol; se encuentran en el segundo pilar por todos sus lados;
+        * Al tratarse de una zona urbana y en constante crecimiento, evita escándalos y sé cordial con los vecinos;
+        * Esta es una zona muy frágil: cuídala para que las próximas generaciones también puedan disfrutar de este hermoso lugar que guarda parte de la historia de Poços de Caldas.
+      hash_origem: 57b85435db6ed795
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Croquis Pilastras + Pedreira – Poços de Caldas - MG
+
+        ![Croquis Pilastras + Pedreira](imagens/capa_p0_i1.webp)
+
+        ## Importante:
+
+        * Eres responsable de tus propios actos;
+        * Ten presente que la escalada es un deporte de riesgo;
+        * Esta guía no pretende enseñar técnicas de escalada ni buenas prácticas del deporte, sino orientar a escaladores con experiencia para ubicarse en las líneas de los sectores;
+        * Usa casco: pueden caer piedras sueltas desde la cima y romperse o desprenderse presas;
+        * Ten cuidado con los animales venenosos;
+        * Hazte responsable de tu BASURA;
+        * Contribuye a la preservación del medio ambiente;
+        * Ten cuidado con las abejas: evita hacer ruido y escalar en las horas de más sol; se encuentran en el segundo pilar por todos sus lados;
+        * Al tratarse de una zona urbana y en constante crecimiento, evita escándalos y sé cordial con los vecinos;
+        * Esta es una zona muy frágil: cuídala para que las próximas generaciones también puedan disfrutar de este hermoso lugar que guarda parte de la historia de Poços de Caldas.
+      hash_origem: 57b85435db6ed795
+      origem: ia
+    resumo:
+      texto: Croquis de Pilastras y Pedreira en Poços de Caldas, MG.
+      hash_origem: 9882461efedf1bfc
+      origem: ia
+  zcuFQgu37KFBnD:
+    descricao:
+      texto: |-
+        Sector clásico con escalada en pilares de piedra.
+        Atención: Abejas en todas las caras de Segunda Pilastra.
+        Terceira Pilastra tiene proyectos sin terminar debido a las abejas.
+      hash_origem: 54906025a4cdbdb2
+      origem: ia

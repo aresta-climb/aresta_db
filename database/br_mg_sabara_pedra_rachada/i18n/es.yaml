@@ -1,0 +1,3651 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  08KyixA9OS8fmp:
+    descricao:
+      texto: Comienza en “Halls” (27) y termina en “Hanuman” (17).
+      hash_origem: 08795c1bca5ddb40
+      origem: ia
+  0pTamJhrWcfRNl:
+    descricao:
+      texto: Comienza sentado con las manos en dos agujeros y escala la placa vertical.
+      hash_origem: 5831e4bd64bbc3bc
+      origem: ia
+  0qZ64gnu04uRXI:
+    descricao:
+      texto: Salida sentado con las manos juntas en una gran regleta dentro de la
+        cueva, en la pared naranja, y hace una larga travesía hacia la izquierda para
+        salir por el techo.
+      hash_origem: 2a4ca08010bb2a37
+      origem: ia
+  0swtYbPEnXHPkF:
+    descricao:
+      texto: Sale como “Frito” (xx) y atraviesa hacia la derecha por el mismo cazo
+        hasta una salida fácil.
+      hash_origem: e9579c66e22388fa
+      origem: ia
+  0teJtmFXKKZqVb:
+    descricao:
+      texto: Sale sentado con la mano izquierda en un buen canto y la derecha en una
+        regleta invertida, y escala en línea recta por el techo hasta terminar en
+        “Jurubeba” (18). Terminando en “Hanuman” (17) es “Black Label” (V8).
+      hash_origem: 1159892ed4e8e93a
+      origem: ia
+  0wYRB7AqIHxWaT:
+    descricao:
+      texto: Sale sentado bajo el techito, con la mano izquierda en una pinza invertida
+        en la arista y la derecha abierta en la repisa, y escala en diagonal hacia
+        la derecha.
+      hash_origem: c6fc55fee0ef625c
+      origem: ia
+  17z4Ez2Si8IH9G:
+    descricao:
+      texto: Salida sentado con las manos juntas en un gran canto, pasa por otros
+        dos cantos y sal por arriba.
+      hash_origem: 30abf9814c8ff7af
+      origem: ia
+  1FEa0SXhF5iG30:
+    descricao:
+      texto: "Último sector antes de la cumbre de Pedra Rachada que, a pesar de tener
+        pocos bloques, guarda algunas de las escaladas más exigentes psicológicamente
+        de todo el complejo. Dos highballs clásicos convierten a este sector en uno
+        de los preferidos de los amantes de la adrenalina. Si te gusta apretar, no
+        dejes de probar el único “Amanita” (V11).\n\n## Acceso (25 min)\n\nEste es
+        el último sector antes de la cumbre. Para acceder a él desde “Estacionamento
+        2”, sigue el sendero principal que sube pasando a la izquierda de “Bloco 1”
+        y a la derecha del bloque “Lua cheia”, hasta llegar al bloque “Rolling Stones”.
+        Rodéalo por la derecha y sigue el sendero tomando el segundo desvío que sube
+        a la izquierda, en dirección a la gran piedra con una grieta en medio (con
+        forma de boca). El primer bloque, “Análise crítica”, estará unos 100 m más
+        arriba, a tu derecha.\n\n## Bloques Clásicos\n\n- 4 Surpresa V3\n- 1 Análise
+        crítica V6\n- 2 Daqui a 20 anos V7\n- 3 Amanita V11\n\n![Escalador en el bloque
+        Amanita V11](imagens/setor_daqui_a_20_anos_p4_i0.webp)\n\n> \"En lo que respecta
+        al empeño, al compromiso, al esfuerzo y a la dedicación, no existe término
+        medio. O haces algo bien hecho, o no lo haces.\"  \n> — *Airton Senna*\n\n![Anuncio
+        4Climb](imagens/setor_daqui_a_20_anos_p3_i0.webp)\n\n### 4Climb\n\nLos mejores
+        productos para las mejores experiencias. Experimenta esa vibra.  \n*Foto:
+        Murilo Vargas*"
+      hash_origem: ab4d6535a15b79ac
+      origem: ia
+  1FxsRAU1O49nKM:
+    descricao:
+      texto: Comienza de pie con las manos juntas en una repisa lateral roma y escala
+        en diagonal hacia la izquierda.
+      hash_origem: 67fe338ba3e8ec55
+      origem: ia
+  1aPJXsPj3aHUgn:
+    descricao:
+      texto: Sale sentado con las manos en los buenos cantos más bajos y escala en
+        diagonal hacia la derecha por el desplome, saliendo por la parte más alta
+        del bloque.
+      hash_origem: e25359de68458ffc
+      origem: ia
+  1frVvi6MxsXj6T:
+    descricao:
+      texto: Salida sentado con las manos en dos cantos verticales y escala la cara
+        desplomada por la arista sobre buenos cantos.
+      hash_origem: 0e74cf03895d9ba8
+      origem: ia
+  1gg4udYDRBv26Q:
+    descricao:
+      texto: Salida de pie desde buenas presas en la arista y escala por ella hasta
+        la cima.
+      hash_origem: 0ddd4a60be588a08
+      origem: ia
+  1hVECMyQagZqnw:
+    descricao:
+      texto: Proyecto que sale con las manos juntas en una buena repisa y atraviesa
+        hacia la izquierda para terminar como “Abrigo de ferro” (6).
+      hash_origem: 3af702c7265d0dab
+      origem: ia
+  1jwFY1XXUN7OXw:
+    descricao:
+      texto: Comienza de pie con las manos juntas en una buena repisa de la proa y
+        escala por buenos cantos.
+      hash_origem: 3cc5f2611a64fcca
+      origem: ia
+  1pZ2ORZUPzlSkh:
+    descricao:
+      texto: Empieza sentado bajo el techito y sigue recto.
+      hash_origem: 1013a45fa8a9d475
+      origem: ia
+  2CeN9A6XELWMYA:
+    descricao:
+      texto: Comienza de pie con las manos abiertas en dos regletas en la placa, supera
+        el pequeño techo y realiza una salida clásica.
+      hash_origem: cf094ef97356920f
+      origem: ia
+  2DnZFhkDbQZsAB:
+    descricao:
+      texto: Salida de pie con la mano izquierda en una regleta/canto y la derecha
+        un poco más arriba en otra regleta/canto. Empieza con un movimiento potente
+        y continúa recto escalando por regletas.
+      hash_origem: 2763172ccd71873c
+      origem: ia
+  2IdZw4r8vtXsfQ:
+    descricao:
+      texto: Comienza sentado con la mano izquierda baja en un romo vertical y la
+        derecha en un cazo. Hace una secuencia de movimientos abrazando la roca y
+        sale recto por arriba.
+      hash_origem: d559482c5cf4523e
+      origem: ia
+  2d1UWBEt6DpW7b:
+    descricao:
+      texto: Salida sentado con ambas manos en un canto y travesía hacia la izquierda,
+        saliendo por la parte más fácil del desplome.
+      hash_origem: c3e1daee21efae4b
+      origem: ia
+  2jTceieERkmygP:
+    descricao:
+      texto: La salida debe hacerse sin crash pad, tumbado sobre la roca con la mano
+        izquierda en una regleta, la derecha en un agujero y el talón en la salida
+        de “Teto da aranha” (49).
+      hash_origem: 99dbace8e4926c49
+      origem: ia
+  2k6k5gQ3wL4WVz:
+    descricao:
+      texto: Sale sentado con las manos juntas en un cazo y una regleta, y escala
+        recto por buenas presas.
+      hash_origem: d24c58f513011a84
+      origem: ia
+  2zsEzcZfVd6WZm:
+    descricao:
+      texto: Sale sentado con la mano izquierda en el cazo/romo de salida de “Gangrena”
+        (5) y la derecha en un bidedo pequeño, escalando a la derecha de la arista
+        por pequeños cantos rugosos.
+      hash_origem: e623730bff657734
+      origem: ia
+  33rtFWCa2LXyjQ:
+    descricao:
+      texto: Comienza sentado detrás del árbol con la mano izquierda en una regleta/agujero
+        y la derecha en una regleta, y escala recto por los cristales.
+      hash_origem: eb72bf3dc17de3f6
+      origem: ia
+  3qtQ9afzSbSqab:
+    descricao:
+      texto: Comienza sentado con la mano derecha en la regleta/canto en el techo
+        y la izquierda en el canto de oposición bajo la salida de “Invertida” (33),
+        terminando por él.
+      hash_origem: 58819fad26b3590f
+      origem: ia
+  3vlGFA0yJH79LJ:
+    descricao:
+      texto: Comienza sentado con las manos en los cantos más a la derecha del bloque,
+        en la cueva, y escala hacia la derecha para terminar como “Potencial de ação”
+        (36).
+      hash_origem: 0c088fcc0d104a14
+      origem: ia
+  3xWjC2f7El0fj4:
+    descricao:
+      texto: Comienza sentado con la mano derecha en una pequeña regleta de gastón,
+        la izquierda en otra regletita justo encima de ella y escala la cara vertical
+        por regletas pequeñas.
+      hash_origem: 3503c8291300cd62
+      origem: ia
+  48KOWK1c5AwcFp:
+    descricao:
+      texto: Comienza como “Jurubeba” (18) y escala por la izquierda del árbol para
+        terminar en “Brahma” (16).
+      hash_origem: 1213a760670e4d10
+      origem: ia
+  4Jm9GyO72EzNjD:
+    descricao:
+      texto: Comienza como “Sabirila” (27) y sigue recto, terminando con un movimiento
+        clásico.
+      hash_origem: 909b279e37135ef8
+      origem: ia
+  4KMNyZQ3KwQ7y4:
+    descricao:
+      texto: Comienza en “Backer” (19) y termina en “Hanuman” (17).
+      hash_origem: 934ff68b5180dd04
+      origem: ia
+  4NVfNeAQxPcoVu:
+    descricao:
+      texto: Comienza como “Lua cheia” (6) y termina en “Toca da cobra” (8).
+      hash_origem: 236cc26dc9677b92
+      origem: ia
+  4bIt8vF8RWlffk:
+    descricao:
+      texto: Sale sentado con las manos en las dos regletas más bajas y escala recto
+        hasta una salida fácil.
+      hash_origem: 7415417dc38b983f
+      origem: ia
+  4wMQMv20gcd1fM:
+    descricao:
+      texto: Comienza con la mano derecha en un canto invertido y la izquierda en
+        una repisa en gaston, y escala en línea recta.
+      hash_origem: 0db1ab49acc0e218
+      origem: ia
+  52ZwfSyLPOSxnM:
+    conteudo:
+      texto: "# Pedra Rachada\n\nTu piedra, agrietada  \nTu piedra, difícil  \nTu
+        piedra, roja  \nTu suelo, rojo  \nTu subida, empinada  \nTu vista, infinita
+        \ \n\nSe corresponden con  \n\nLa vida, línea surcada  \nLa vida, esfuerzo
+        bruto  \nEl alimento del cuerpo, sangre roja  \nEl color de la fuerza, piel
+        que hierve  \nEl camino de la fuerza, la cumbre del cuerpo  \nEl alimento
+        del alma, sueño que no cesa  \nEscalar en Sabará es encarnar  \n- a través
+        del rojo, lucha y deseo -  \nuna vivencia intensa y apasionada.  \n\n**Lucas
+        da Rocha**\n\n![Escalada en Pedra Rachada](imagens/poema_p0_i0.webp)"
+      hash_origem: c551a57896b4602f
+      origem: ia
+    titulo:
+      texto: Poema
+      hash_origem: 42f4026c356b13df
+      origem: ia
+  53YkCd34DD4iML:
+    descricao:
+      texto: Salida sentado con la mano izquierda en la parte más baja de la arista
+        roma y la derecha en la regleta más baja para entrar en “Ergot” (26).
+      hash_origem: 372e123a2b29b099
+      origem: ia
+  57BLtHxGgd97eO:
+    descricao:
+      texto: Comienza como “Vem de baixo” (5) y atraviesa por el techo pasando por
+        un movimiento duro de gastón, como en la foto adjunta.
+      hash_origem: 109f00c6996362f2
+      origem: ia
+  5GAd3ssJil1PQC:
+    descricao:
+      texto: Comienza como “Chivas SDS” (23) y entra en “Backer” (19). Terminando
+        en “Hanuman” (17) es “Saideira” (V9).
+      hash_origem: cac074f424842e1c
+      origem: ia
+  5MvjSmhdvuNGLA:
+    descricao:
+      texto: Bloque que sale con las manos juntas en dos regletas en medio del techo
+        y escala hacia la izquierda.
+      hash_origem: 326ba5e8161c6d62
+      origem: ia
+  5MytYt24HJg3PT:
+    descricao:
+      texto: Sale como “Ergot SDS” (27) y termina por “Projeto Sabará” (30).
+      hash_origem: 7a5a23fbc06852ef
+      origem: ia
+  5MzXHe2apxaIWf:
+    descricao:
+      texto: Comienza con las manos en dos regletas/agujeros y hace tres movimientos
+        fuertes hasta el cazo de “Buraco louco” (42), finalizando como él. Saliendo
+        en la presa grande en la parte más baja del bloque, antes del techo y encima
+        del “deck”, es Tapete mágico v10 ★★★. Saliendo desde la “proa”, justo después
+        del “deck”, es Jasmim v10.
+      hash_origem: 9c79fc0de3b4a159
+      origem: ia
+  5R8i9Bx1v64IKU:
+    descricao:
+      texto: Vía clásica que sigue la arista, supera el pequeño techo por regletas
+        y termina en el mismo descuelgue que la vía “Papagaio preto” (14). Graduada
+        en la guía como 7B/V1.
+      hash_origem: 729df27f67d2ef9c
+      origem: ia
+  6BeJykAYCkApy3:
+    descricao:
+      texto: Empieza sentado con la mano derecha en una regleta/agujero y la izquierda
+        en una regleta, escalando el muro vertical técnico.
+      hash_origem: cf631fbec12b9d4d
+      origem: ia
+  6Ub5bCSAXn4lxn:
+    descricao:
+      texto: Sale sentado con las manos en regletas a la derecha del árbol y escala
+        la pared vertical izquierda de la proa de “Tubarão” (15).
+      hash_origem: f4422e99f8f0c7a6
+      origem: ia
+  6X8YqheiJZQphD:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un cazo al fondo del pequeño
+        techo y escala una secuencia larga de movimientos constantes.
+      hash_origem: 352c1c8d346735ab
+      origem: ia
+  6eXK3NTyCuFt0o:
+    descricao:
+      texto: Comienza sentado con las manos juntas en una regleta y domina el pequeño
+        bloque.
+      hash_origem: cf0c81ebe328ad37
+      origem: ia
+  6nUufzuXoydp1C:
+    descricao:
+      texto: Comienza sentado con las manos juntas en una repisa de oposición y escala
+        la pared vertical.
+      hash_origem: e7fd2ef6b081f2a0
+      origem: ia
+  6qmeJYKY3v1V1w:
+    descricao:
+      texto: Sale sentado con las manos juntas en una laja y sube recto por la fisura.
+      hash_origem: 4134bd9ba3b7f633
+      origem: ia
+  6svGlmUj5nRvlf:
+    descricao:
+      texto: Proyecto que escala el “túnel de piedra” en medio del bloque, debajo
+        de “Aresta visual” (9), sobre la placa de piedra.
+      hash_origem: 851cc7d5826b69c4
+      origem: ia
+  6vrJrkqdMONL6f:
+    descricao:
+      texto: Escala la fisura saliendo de pie con la mano izquierda en un cazo en
+        oposición y la derecha en un cuerno/gastón.
+      hash_origem: 5db02f6796eb6ba1
+      origem: ia
+  6wPU9NOrZNskNu:
+    descricao:
+      texto: Comienza como “Tim Tones” (25) y atraviesa hacia la derecha, saliendo
+        por la placa tumbada.
+      hash_origem: b182eb802d76fab5
+      origem: ia
+  730eOGnmOQ5CEk:
+    descricao:
+      texto: Comienza sentado con las manos en el cazo y escala en diagonal hacia
+        la izquierda buscando las mejores presas.
+      hash_origem: b04d7629e1465062
+      origem: ia
+  7Bs4f4TdK0s2KL:
+    descricao:
+      texto: Sale con la mano izquierda al inicio de la fisura y la derecha abierta
+        en un agujero, y escala por la fisura.
+      hash_origem: e755470647794093
+      origem: ia
+  7EqmzEyqPqt31Z:
+    descricao:
+      texto: "Sector que alberga una gran cantidad de bloques del circuito verde y
+        azul, destacando el clásico “Aresta visual” V3. Por otro lado, si escalas
+        bloques del circuito amarillo o rojo y te gustan los dinámicos, este será
+        uno de tus sectores favoritos, con escaladas increíbles de este estilo en
+        los bloques “Aresta visual”, “Tosco” y “Motricidade”. Pero no pienses que
+        la diversión termina ahí: si disfrutas la adherencia, ¡no dejes de visitar
+        el mítico “Frita pé” y quebrarte la cabeza descifrando sus betas!\n\n## Acceso
+        (25 min)\n\nDesde el “Estacionamento 2” sigue el sendero principal, pasando
+        a la izquierda del “Bloco 1” y a la derecha del bloque “Lua cheia” hasta llegar
+        al bloque “Rolling Stones”. Desde allí, toma el sendero que va hacia la izquierda
+        del bloque durante 1 min hasta los bloques “Boliche”, “Amarelão” y “Lajinha”.
+        Justo encima se encuentra el bloque “Aresta visual” y el acceso al resto de
+        los bloques.\n\n## Bloques Clásicos\n\n- **9. Aresta visual** – V3\n- **15.
+        Frita pé** – V6\n- **22. Tosco** – V8\n- **36. Potencial de ação** – V11\n-
+        **38. Motricidade fina** – V11\n\n## Bloques\n\n- **Bloco A** – Boliche (bloques
+        1 a 3)\n- **Bloco B** – Amarelão (bloques 4 y 5)\n- **Bloco C** – Aresta Visual
+        (bloques 6 a 11)\n- **Bloco D** – Lajinha (bloques 12 y 13)\n- **Bloco E**
+        – Viradinha Nacional (bloque 14)\n- **Bloco F** – Frita Pé (bloques 15 y 16)\n-
+        **Bloco G** – Rolezinho (bloques 17 y 18)\n- **Bloco H** – Cor do Bicho (bloques
+        19 y 20)\n- **Bloco I** – Tosco (bloques 21 a 25)\n- **Bloco J** – Tô Partindo
+        (bloques 26 a 28)\n- **Bloco K** – Oval (bloques 29 a 34)\n- **Bloco L** –
+        Motricidade (bloques 35 a 44)\n- **Bloco M** – Night Climb (bloques 45 a 47)\n-
+        **Bloco N** – Piolho de Cobra (bloques 48 a 50)\n- **Bloco O** – Democrático
+        (bloques 51 a 54)\n- **Bloco P** – Ferrugem (bloques 55 a 58)\n\n![Vitor Maciel
+        Fotografia - Naciste para grandes cosas. Eterniza las que son más importantes.](imagens/setor_tosco_p3_i0.webp)\n\n>
+        \"Naciste para grandes cosas. Eterniza las que son más importantes.\"  \n>
+        — *Vitor Maciel Fotografia*\n\n![Solo - Tu experiencia es única. Viste tu
+        libertad.](imagens/setor_tosco_p5.webp)\n\n*Tu experiencia es única. Solo
+        – Viste tu libertad. www.solobr.com*\n\n![Escalador en bloque en el Sector
+        Tosco](imagens/setor_tosco_p7_i0.webp)\n\n![Sapo Agarras - ¡El encadene es
+        el resultado del entrenamiento!](imagens/setor_tosco_p8_i1.webp)\n\n> \"¡El
+        encadene es el resultado del entrenamiento!\"  \n> — *www.sapoagarras.com*\n\n>
+        \"Si encuentras un camino sin obstáculos, probablemente no lleva a ninguna
+        parte.\"  \n> — *Frank Clark*\n\n> \"No hay un camino hacia la felicidad.
+        La felicidad es el camino.\"  \n> — *Mahatma Gandhi*"
+      hash_origem: 89fc71de96a12b48
+      origem: ia
+  7KgDGIOEOlxZSp:
+    descricao:
+      texto: Comienza como “Holograma” y termina en “Toca da onça” (19).
+      hash_origem: 08c60c8e7f7cc639
+      origem: ia
+  7PhQvxJxFxvrPS:
+    descricao:
+      texto: Travesía que sale de pie en un cazo invertido y termina como “Esparrachado”
+        (17).
+      hash_origem: 7749e46df35a8ed1
+      origem: ia
+  7QGLeUwcc4yKvl:
+    descricao:
+      texto: Proyecto que comienza de pie con las manos en unas regletas pequeñas
+        por encima del techo y sube recto por una secuencia dura.
+      hash_origem: 06be6803a765c963
+      origem: ia
+  7hfPhev1SsfhMR:
+    descricao:
+      texto: Sale sentado, con la mano derecha en una regleta pequeña y la izquierda
+        al lado en un romo, y termina como “The Dark Side Of The Moon” (30). Terminando
+        como “Refração” (31) es “Difração” (V4).
+      hash_origem: 799ff59458f6366c
+      origem: ia
+  7iYOiusovqp3vT:
+    descricao:
+      texto: Comienza como “Destino oposto” (4) y, desde el cazo, hace una travesía
+        por las regletas del desplome saliendo por la derecha del bloque.
+      hash_origem: fbfb450437b3f5b7
+      origem: ia
+  7pJr5DPsMV393e:
+    descricao:
+      texto: Salida sentado con las manos juntas en buenas presas y sube recto por
+        los relieves.
+      hash_origem: 4cf575634c282e1f
+      origem: ia
+  7xoWKKDQZuRAac:
+    descricao:
+      texto: Comienza sentado con las manos juntas en una repisa en la pequeña proa
+        a la derecha de la cueva, atraviesa hacia la cara izquierda y termina en “Jurubeba”
+        (18). Terminando en “Hanuman” (17) es “In the halls” (V7).
+      hash_origem: ea0de674f5baa730
+      origem: ia
+  83655UZC24Z6zp:
+    conteudo:
+      texto: |-
+        # Agradecimientos
+
+        Un trabajo tan complejo como este no habría sido posible sin la ayuda de muchas personas. Aun así, jamás habría imaginado cuánta gente estaría dispuesta a acompañarme en esta aventura.
+
+        En primer lugar, mi eterno agradecimiento a mi mejor amiga y compañera en todo momento, Nathalia Daneliczin. Cuando hablamos por primera vez sobre su participación en el proyecto, no podía imaginar la entrega con la que afrontaría este reto: se implicó en cuerpo y alma y se puso al frente de todos los procesos. Fueron meses de dedicación total y absoluta por su parte para que alcanzáramos juntos el maravilloso resultado de esta obra. Sin ella, todo no habría pasado de un sueño. No tengo palabras para decirte lo importante que eres en mi vida; ¡muchísimas gracias por todo, mi amor!
+
+        Me gustaría agradecer a mis amigos Pedro Hostalácio y Ronaldo Portilho, que estuvieron presentes en todas las etapas del trabajo: en la recopilación de datos, en la descripción de los bloques, en las fotos y en los textos complementarios del libro; compartieron ideas, me acompañaron en todo momento y ofrecieron su tiempo y dedicación. Os estaré eternamente agradecido.
+
+        Quiero agradecer a mi amigo y diseñador, el talentoso Thales Ramonielli, por su paciencia, su duro trabajo y sus ideas; por crear la identidad de la marca *Pedra Rachada Bouldering* y por el diseño de este libro, que quedó exactamente como lo había imaginado. Sé que fue una labor compleja y exigente y la realizaste con esmero, transformando una idea en una guía preciosa. ¡Gracias por todo!
+
+        A Christian y Aira, amigos que ayudaron en todo momento con datos del sector, fotos aéreas, refugio y datos de GPS. ¡Sois muy especiales!
+
+        A los amigos fotógrafos que dieron tanto por el proyecto —fotos y vídeos increíbles, un sinfín de ideas, compañerismo y total disposición—: Bruno Graciano, João Mello, Murilo Vargas, Tom Alves y Vitor Maciel. Me siento muy afortunado de tener a tan grandes fotógrafos a mi lado. En especial a mi gran amigo Gabriel Oliveira, que vino desde el Planalto Central expresamente para ayudarme con el proyecto. Fueron días intensos de mucho esfuerzo, largas horas caminando bajo el sol abrasador, pocas horas de sueño y, por supuesto, mucha escalada. ¡Muchas gracias!
+
+        A Lucas Oliveira, por el hermoso poema, las fotos, la amistad y el compañerismo.
+
+        A Pedro Furtado, Leonardo Lott y Paulo César, quienes realizaron las imágenes aéreas de las que nacieron los mapas de esta guía; muchas gracias.
+
+        A Alaine Prado, por el texto «Fauna e Flora», gracias.
+
+        Agradezco a los amigos que participaron en las fotos, aportaron ideas, difundieron el trabajo y creyeron en él: César Augusto, Chander Christian, Ciro Thielmann, Eric Dornelles, Flávio Cro, Federico Sanz, Frederico Gonçalves, Gabriel Henrique, Gabriel Vargas, Gustavo Fontes, Jean Ouriques, Larissa Pena, Laura Castanheira, Laura Volponi, Lucas Sá, Luiz Veríssimo, Maíra Villas Boas, Malquior Saviotti, Mahavir Jneesh, Marcia Veira, Patrícia Antunes, Paulo Cisotto, Paulo Veríssimo, Pedro Xavier, Raiane Melo, Rafael Pimenta, Rafael Sanna, Renata Tavares, Roberta Rezende, Sandro de Castro, Tomaz Hamdan, Yan Ouriques y Hugo Barcellos. ¡Gracias!
+
+        A mi familia: padres, hermanos, primos, tíos y abuelos. ¡Gracias a todos por creer y apostar por mí y por el proyecto desde el principio! Gracias por las palabras de ánimo, la preocupación, la disponibilidad, los consejos, el interés y todo el cariño que recibo cada día. Agradezco especialmente a mi hermano y amigo Tiago: fuiste fundamental a lo largo de este camino; gracias por tu atención, por la revisión de los textos y por tus consejos, ¡gracias por todo!
+
+        Gracias a los patrocinadores, que hicieron posible este libro y creyeron que un proyecto pionero podía dar mayor visibilidad a la escalada en Brasil.
+
+        Agradezco especialmente a Pedro Leite, que apostó por la guía desde el primer instante, invirtió en ella y, sobre todo, estuvo siempre disponible y me ayudó en tantos momentos.
+
+        Por último, a ellos: Daniel Mendes y Felipe Álvares. Muchas gracias por invertir en la escalada brasileña, por creer en los proyectos y por participar en cada paso de esta larga travesía. Gracias por ayudarme con las descripciones de los bloques, por acompañarme a Pedra Rachada una y otra vez y por dedicar vuestro tiempo, reuniones e ideas al proyecto. Sin vosotros, esta guía jamás habría llegado a imprenta. ¡Muchas gracias por todo!
+      hash_origem: 4b40babc7a36cc1d
+      origem: ia
+    titulo:
+      texto: Agradecimientos
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  8MaKxN6zSVXdhb:
+    descricao:
+      texto: Es el bloque de Pedra Rachada con mayor número de encadenamientos registrados
+        en 8a.nu, ¡todo un clásico! Comienza en una gran presa lateral, ve a una regleta
+        justo encima, escala por la izquierda pasando por presas invertidas y domina
+        el bloque por regletas.
+      hash_origem: d54fcc8de80f1589
+      origem: ia
+  8VFn7v1sChk59a:
+    descricao:
+      texto: Comienza sentado con las manos en dos regletas y hace una secuencia de
+        movimientos potentes hasta una salida técnica.
+      hash_origem: 402a48a05ea64f27
+      origem: ia
+  8fbUeJsDOKCPqj:
+    descricao:
+      texto: Bloque que comienza en las buenas presas del final de “Mistral” (12)
+        y hace el recorrido inverso, atravesando hacia la derecha y terminando en
+        “Talismã” (16).
+      hash_origem: 6856e674c9a7c3f1
+      origem: ia
+  8gU3oQhxOwU8xT:
+    descricao:
+      texto: Comienza con la mano izquierda en una regleta en el techo, la derecha
+        en una regleta/pinza en la arista y el talón derecho en un canto romo, y escala
+        la arista.
+      hash_origem: 7525b9adf6c0fe99
+      origem: ia
+  8m05ndYY7TW9t9:
+    descricao:
+      texto: Salida de pie para “Potencial de ação” (36), que comienza con la mano
+        izquierda en una pinza alta y la derecha en una repisa roma lateral.
+      hash_origem: de55c65f08bd7942
+      origem: ia
+  93aq7fDD37gcTV:
+    descricao:
+      texto: Comienza como “Tosco” (22) y termina por “Senta no porco” (24).
+      hash_origem: 6fb12dea4cc8cb95
+      origem: ia
+  953oYyZ8HlnV6T:
+    descricao:
+      texto: "El desarrollo de este sector comenzó recién en 2007, con el descubrimiento
+        del imponente Bloco 0 y la apertura de sus primeros bloques, como el increíble
+        «Verticale» v5. Durante un tiempo el sector permaneció sin novedades hasta
+        que, en 2011, el Bloco 0 volvió a frecuentarse y recibió las primeras ascensiones
+        (FA) más duras del sector, incluido el mítico «Medalhão» v10, que hasta hoy
+        cuenta con muy pocos encadenes. En 2013 comenzaron a explorarse los bloques
+        más cercanos al aparcamiento, resultando un excelente patio de juegos para
+        principiantes.\n\n## Acceso (10 min)\n\nAl aparcar el coche es posible divisar,
+        a unos 100 m, los 3 primeros bloques. Para llegar a ellos basta tomar el sendero
+        evidente que va en su dirección durante alrededor de 1 minuto. Para los demás
+        bloques, sigue la pista que sube hacia el sector «Entrada» y, poco antes de
+        la curva cerrada a la derecha, verás dos senderos: el de la derecha te lleva
+        al bloque «Psicotrópicos» y el de la izquierda al «Bloco 0».\n\n## Bloques
+        clásicos\n\n- 13 Davy Jones v0\n- 16 Aresta v3\n- 20 Verticale v5\n- 21 Obina
+        v7\n- 23 Medalhão v10\n\n![Escalador en el bloque Traverse ao Tito](imagens/setor_estacionamento_p2_i0.webp)\n\n![Escaladora
+        en el bloque Davy Jones](imagens/setor_estacionamento_p5_i0.webp)\n\n> «El
+        mejor escalador del mundo es el que más se divierte.»  \n> — *Alex Lowe*\n\n![Fotos
+        y vídeos de escalada - Pedra Viva](imagens/setor_estacionamento_p7_i1.webp)\n\n*Fotos
+        y vídeos de escalada: [www.facebook.com/vivapedra](https://www.facebook.com/vivapedra)*"
+      hash_origem: 82607f5a89a1b032
+      origem: ia
+  96PYZQX2LH0oiF:
+    descricao:
+      texto: Sale con la mano izquierda en una regleta/bidedo vertical y la derecha
+        en un romo a la altura del hombro. Encadena una secuencia de movimientos duros
+        hasta un cazo a la derecha y domina el bloque.
+      hash_origem: 4bdc637716eee8b3
+      origem: ia
+  9MqzvBnRLd1z62:
+    descricao:
+      texto: Sale en “Viagem” (20) y realiza una larga travesía hacia la derecha,
+        terminando en el extremo derecho del bloque.
+      hash_origem: b459d931e8c59085
+      origem: ia
+  9PoqYTII76vLNp:
+    descricao:
+      texto: Sale en “Fogos de Vênus” (3) y escala en diagonal hacia la izquierda
+        para terminar en “Marte” (1).
+      hash_origem: f752e7e762bd0407
+      origem: ia
+  9UfNQXvgRS9u0P:
+    descricao:
+      texto: Sale sentado con las manos juntas en un agujero invertido bajo, en la
+        línea de la fisura, siguiendo por ella hasta la cima.
+      hash_origem: 740d75be0012e3b2
+      origem: ia
+  9ffWr2RL0ktUZu:
+    descricao:
+      texto: Sale como “Chupa lombriga” (49) y sube recto.
+      hash_origem: c5cad2bf4873e878
+      origem: ia
+  9jEmdQ0ATspj9T:
+    descricao:
+      texto: Sale con las manos juntas en el gran cazo romo del techo, después de
+        la salida de “Universo Paralello” (36), y termina como él.
+      hash_origem: 139c22aabba68413
+      origem: ia
+  9mgzVVI86Gsiy6:
+    descricao:
+      texto: Comienza en un canto romo y sube por cantos en el lateral izquierdo del
+        bloque hasta una salida técnica.
+      hash_origem: 937fe7150912db4c
+      origem: ia
+  9n8GMoJqxIGEZg:
+    descricao:
+      texto: Bloque único que combina mucha técnica de pies y compresión. Comienza
+        de pie con las manos juntas en la arista derecha del bloque, hace una travesía
+        hacia la izquierda y sale por la placa tumbada.
+      hash_origem: 5018f2125e867a35
+      origem: ia
+  9wdwSeEtj2ZLL5:
+    conteudo:
+      texto: |-
+        # Ética local
+
+        Amigo montañero y escalador, antes que nada es importante recordar que estás entrando en un Área de Preservación Ambiental. Para evitar la prohibición de la escalada en el lugar (como ya ocurrió en varios otros sectores importantes en los alrededores de Belo Horizonte), actúa con conciencia, sigue las normas básicas de conducta, sé cordial y practica el mínimo impacto. La naturaleza y la comunidad escaladora te lo agradecen.
+
+        - Estaciona siempre en los lugares adecuados y sin obstruir el paso (por esta carretera circulan muchos camiones).
+        - Mantente en armonía con la naturaleza, este es un entorno de vida silvestre. Respeta y ayuda a preservar la fauna y flora locales y ten cuidado con los animales venenosos.
+        - Evita hacer fogatas y acampar en el lugar; sé consciente de tus actos.
+        - Aléjate de los senderos y de los bloques para hacer tus necesidades fisiológicas, entiérralas siempre y no dejes papel higiénico en el lugar.
+        - Disfruta tu momento en la naturaleza y evita el uso de altavoces o equipos de sonido. Si quieres escalar escuchando tu música favorita, recuerda respetar la libertad de elección de los demás y también la fauna local. Una buena alternativa es usar auriculares.
+        - Ayuda a conservar y mejorar siempre las bases de los bloques y los senderos de acceso.
+        - Camina siempre por los senderos señalizados evitando dañar la vegetación local.
+
+        ## Antes de escalar:
+
+        - La escalada es un deporte seguro cuando se practica con conciencia; no olvides nunca que eres responsable de tu propia seguridad y practica el deporte solo si estás capacitado.
+        - Presta atención a tu seguridad y a la de tus compañeros; ten cuidado con las piedras en las zonas de caída, con presas que puedan romperse y especialmente en las salidas por arriba (topouts) de los bloques.
+        - Revisa que no haya ningún animal venenoso cerca del bloque o dentro de las presas.
+        - Respeta la tranquilidad de la fauna local; si hay algún nido en un bloque, mantén la distancia y no escales cerca de él.
+        - Antes de irte, cepilla el exceso de magnesio de las presas y comprueba que no dejas basura atrás.
+        - Basura: eres responsable de la tuya, llévatela de vuelta (presta atención a las colillas de cigarrillo y al esparadrapo usado).
+        - Disfruta tu día de escalada y, sobre todo, usa el sentido común.
+      hash_origem: bb0fe1f592ce1b2c
+      origem: ia
+    titulo:
+      texto: Ética local
+      hash_origem: db682b48fc5c651a
+      origem: ia
+  A0HOuWIrepSzu2:
+    descricao:
+      texto: Comienza de pie con las manos en dos buenas regletas y sube recto por
+        una línea de regletas.
+      hash_origem: e3f3cab843d3ccc9
+      origem: ia
+  AD4lN8jFPTDL28:
+    descricao:
+      texto: Sale en la presa sikada del final de “Universo Paralello” (36) y atraviesa
+        hacia la derecha terminando por la arista.
+      hash_origem: e0fbbf3bf8da9ecd
+      origem: ia
+  AVN7ZmhT32HxCF:
+    descricao:
+      texto: Salida de pie con las manos en dos buenas regletas y escala en diagonal
+        hacia la izquierda.
+      hash_origem: 9005dfb1577fd1de
+      origem: ia
+  AdHh9oCr7wVff4:
+    descricao:
+      texto: Sale de “Chivas” (21) y entra en “Backer” (19). Terminando en “Hanuman”
+        (17) es “Áustria” (V8).
+      hash_origem: 5b20991afaa29dc2
+      origem: ia
+  Ah2NDaAIZH7eew:
+    descricao:
+      texto: Highball que escala la arista del bloque.
+      hash_origem: f851a95a9d7173bf
+      origem: ia
+  Ast0EufLPzelsS:
+    descricao:
+      texto: Highball clásico y una de las escaladas más completas de Pedra Rachada.
+        Comienza sentado con las manos en los cantos más al fondo de la cueva, escala
+        el techo por buenos cantos, hace una salida técnica a la derecha del arbolito
+        y termina por la placa tumbada fácil.
+      hash_origem: 706acb38d26c58ee
+      origem: ia
+  AtW8Hq4jaNP6r3:
+    descricao:
+      texto: Comienza sentado con las manos en dos repisas y sube recto.
+      hash_origem: 8b062dd3dc35ac5b
+      origem: ia
+  BCVxcTX9z1VzGe:
+    descricao:
+      texto: Variante de “Era” (28) que va hacia la izquierda buscando una pinza alta
+        y termina con un manotazo al labio en la vertical de la pinza.
+      hash_origem: ac403a4fbbadc193
+      origem: ia
+  BP8271Cj0nFz3A:
+    descricao:
+      texto: Empieza sentado con ambas manos juntas en un cuerno de la arista y escala
+        abrazando la arista.
+      hash_origem: 07a59f2a21dbae10
+      origem: ia
+  BfjKTAdMsGGuDd:
+    descricao:
+      texto: Comienza sentado abrazando el pequeño bloque con los brazos abiertos
+        y escala en compresión.
+      hash_origem: 1cc4dd2cf4098363
+      origem: ia
+  Bgwtet02MZqHOB:
+    descricao:
+      texto: ¡Probablemente el mejor V4 de Pedra Rachada! Salida sentado con las manos
+        juntas en regletas invertidas y sigue la fisura en diagonal hacia la izquierda
+        hasta una salida fácil.
+      hash_origem: b86e963649a7ac51
+      origem: ia
+  C0qDsR8dsf3PrL:
+    descricao:
+      texto: Comienza en las presas más al fondo de la cueva y escala por buenas presas
+        hasta una transición difícil hacia “Terceira entrada” (15), terminando por
+        él.
+      hash_origem: 194185912f34113a
+      origem: ia
+  C36eTL7FHNd1P3:
+    descricao:
+      texto: Sale de “Pôr da Lua” (4) y termina en “Fogos de Vênus” (3).
+      hash_origem: 56b05d1d5d65121e
+      origem: ia
+  C7rsQvdwzouahQ:
+    descricao:
+      texto: Sale de “Projeto Sabará” (30) y termina por “Ergot” (26).
+      hash_origem: 5e400cc6e54c041c
+      origem: ia
+  CJy19laYKmoU7i:
+    descricao:
+      texto: Sale sentado con la mano izquierda en una laja y la derecha en un saliente/agujero
+        al lado, y escala todo el desplome por las lajas.
+      hash_origem: 08f89bdc601b432a
+      origem: ia
+  CRTElAJKI1khEP:
+    descricao:
+      texto: Escala la arista de la izquierda saliendo desde una repisa.
+      hash_origem: 28ac569e8218e1ac
+      origem: ia
+  CTAYXLiNKJSb4B:
+    descricao:
+      texto: Sale desde “Abismo” (52) y termina en “Pantaloneta” (47).
+      hash_origem: 225b9abe162dcedc
+      origem: ia
+  CVzdlBxD4MdgAm:
+    descricao:
+      texto: Bloque que escala la placa positiva en adherencia.
+      hash_origem: babcb7e529879a79
+      origem: ia
+  CkNAAVw6gVMhkT:
+    descricao:
+      texto: Sale de “Senta no porco” (24) y atraviesa hacia la izquierda para terminar
+        en “Tosco” (22).
+      hash_origem: 51e75db5a4d4a2f2
+      origem: ia
+  D7czwgySOlLrYS:
+    descricao:
+      texto: Es “Universo Paralello” (36) terminando en “Rave” (38).
+      hash_origem: d0ea482340bbf068
+      origem: ia
+  DT2coOZTZNypif:
+    descricao:
+      texto: Empieza sentado con las manos juntas en un agujero romo a la derecha
+        del árbol y sigue recto, finalizando por la arista como «Histeria» (25).
+      hash_origem: aa86f96523d6b5a5
+      origem: ia
+  DlxdhqTloXaDXt:
+    descricao:
+      texto: Sale sentado con la mano izquierda en un cazo, la derecha en una regleta
+        y sale recto por arriba.
+      hash_origem: 3b7b56ec4c830b77
+      origem: ia
+  DniDxlnGQELR7s:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un buen canto y escala la arista
+        por buenas presas.
+      hash_origem: 97a6081977f0b84a
+      origem: ia
+  Dw36KnzXWquwqj:
+    descricao:
+      texto: Línea aún sin repeticiones que sale igual que «Transição» (18) y va hacia
+        la izquierda por la pared vertical sobre el techito.
+      hash_origem: 3fb3c2011d3b24b8
+      origem: ia
+  DzicJeyPEtd8Sq:
+    descricao:
+      texto: Este bloque está en el lado derecho dentro de la cueva de “Terceira entrada”.
+        Salida sentado con la mano izquierda en una regleta en la arista y la derecha
+        en una regleta bajo el techo, escalando por la arista del bloque.
+      hash_origem: a2f79c5b93f8edea
+      origem: ia
+  E0d7eN6HESMn1D:
+    descricao:
+      texto: Comienza como “Mistral” (12) y sube recto por el desplome con movimientos
+        muy clásicos!
+      hash_origem: 6411f814f4d7a11e
+      origem: ia
+  ECpjzkvvSRpD0E:
+    descricao:
+      texto: Escala la cara ligeramente tumbada por buenas presas, saliendo desde
+        el “módulo”. ¡Atención con las presas quebradizas!
+      hash_origem: 8c81b06f927ddd83
+      origem: ia
+  EGxrC1H2pmKoCM:
+    descricao:
+      texto: Comienza sentado con las manos en las presas encima del canto de oposición
+        y sigue por la fisura.
+      hash_origem: 9dd078785a0822c4
+      origem: ia
+  EJ8D361Lo0HAr9:
+    descricao:
+      texto: Sale de pie con las manos en las lajas laterales y escala en diagonal
+        hacia la derecha.
+      hash_origem: 466e63571a302f39
+      origem: ia
+  Ea1iX0CCKEZEbA:
+    descricao:
+      texto: Sale de pie con las manos en dos regletas y sube recto hacia una salida
+        fácil.
+      hash_origem: 67b36636e9959152
+      origem: ia
+  Ekscdusp1EYAL9:
+    descricao:
+      texto: Final del proyecto “Os incríveis” (40), saliendo de dos regletas pequeñas
+        a la izquierda de “Caverna do Dragão” (41).
+      hash_origem: 1df9e1bb9482fa1e
+      origem: ia
+  Eppjf4w5Y4Y1Fd:
+    descricao:
+      texto: Sale desde “Buraco negro” (59) y termina en Caranguejeira (56). Saliendo
+        por “Quero mais” (58) es Compressão v11.
+      hash_origem: d09a2e9a3a021134
+      origem: ia
+  Evr23e9jPoNFgu:
+    descricao:
+      texto: Pequeño bloque a la derecha de "Rolling Stones". Comienza sentado con
+        las manos en dos regletas/cazos, hace un movimiento técnico y sale por arriba.
+      hash_origem: ecc1b59b40f2f917
+      origem: ia
+  F0aytRBsK2K3MP:
+    descricao:
+      texto: Sale con la mano derecha en una regleta baja, añadiendo un movimiento
+        a “Lacrimogênio” (19).
+      hash_origem: 0956d138488a2d6e
+      origem: ia
+  F7EFuRhEvJ4KDH:
+    descricao:
+      texto: Comienza como “Pantera Negra” (18) y termina en “Toca da onça” (19).
+      hash_origem: 72148420d8fe0777
+      origem: ia
+  FIPX6HBx70tt77:
+    descricao:
+      texto: Salida sentado de “Fenômeno”, comenzando con las manos en dos regletas
+        muy bajas.
+      hash_origem: b304e9cc11cdb21e
+      origem: ia
+  FNxwoqAOpB3x6d:
+    descricao:
+      texto: Sale con las manos juntas en una repisa/agujero escurrido en el techo,
+        entra en “Descompassado” (32) y termina en “Teimoso” (31).
+      hash_origem: 8755cf08b779bbdd
+      origem: ia
+  FSAMhsj9HgfrHi:
+    descricao:
+      texto: Comienza de pie con las manos juntas en una presa invertida y escala
+        la placa por regletas.
+      hash_origem: ff7f11754f5dfe5f
+      origem: ia
+  FSsBOjtFVeHF0F:
+    descricao:
+      texto: Comienza con las manos en dos regletas en el techo y termina por “Deslize”
+        (11).
+      hash_origem: 7377a9ce13e90b65
+      origem: ia
+  FT6ejI1pLAUfOb:
+    descricao:
+      texto: Saliendo en la presa grande de la parte más baja del bloque, antes del
+        techo y encima del “deck”, terminando en “Hard crimp” (44).
+      hash_origem: 44a42eeb8355db83
+      origem: ia
+  FewpvWQrjZc4Ad:
+    descricao:
+      texto: Salida sentado con la mano derecha en un cuerno y la izquierda en una
+        buena regleta, siguiendo recto por buenos cantos a la izquierda de la arista.
+      hash_origem: f447b86b11a4831e
+      origem: ia
+  Fkq9Y5QlyzRZCb:
+    descricao:
+      texto: Comienza de pie con la mano izquierda en una regleta/canto y la derecha
+        en un canto grande, y escala hacia la derecha.
+      hash_origem: c4834c7394ae0995
+      origem: ia
+  Ftob4NunF8Vtbw:
+    descricao:
+      texto: Sale como “Vem de baixo” (5), va a una regleta en el techo y luego a
+        un agujero/romo en la arista, siguiendo por ella hasta el final de “Gastón
+        a la meson” (7).
+      hash_origem: 2edac410a815c349
+      origem: ia
+  G5Lsvpwuf65e6u:
+    descricao:
+      texto: Salida de pie con las manos juntas en un pico y un agujero, atraviesa
+        hacia la izquierda y sale por el lateral del bloque con buenas presas.
+      hash_origem: b48ae0538652776c
+      origem: ia
+  GTN3eQT6qTv1yQ:
+    descricao:
+      texto: Bloque que sale sentado en pequeñas regletas en oposición y sigue por
+        unos pequeños cantos rugosos.
+      hash_origem: ec88612e6cb659e8
+      origem: ia
+  GUFEBsbKmsMJqK:
+    descricao:
+      texto: Comienza agachado con las manos juntas en un canto y sube recto por buenos
+        cantos y regletas.
+      hash_origem: aa493733154cf6e4
+      origem: ia
+  GeNm2SgfPJzhrI:
+    descricao:
+      texto: Salida de pie con las manos en buenas regletas y sube recto por la placa
+        vertical/tumbada.
+      hash_origem: 4f7ff7b87e81a5e2
+      origem: ia
+  Giua7SB0SyanuT:
+    descricao:
+      texto: Salida de pie con la mano izquierda en la fisura y la derecha en una
+        presa invertida; haz un movimiento duro hasta el labio y sal recto.
+      hash_origem: 51c690c52228b467
+      origem: ia
+  GnID3fq6XKY8gl:
+    descricao:
+      texto: Sale de pie con las manos juntas en una repisa, hace un movimiento de
+        campus hacia el labio y sale por arriba.
+      hash_origem: 7fab9dedfbf21940
+      origem: ia
+  Gph57WNcpiWnzD:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Pedra Rachada Bouldering
+
+        ## Guía de Escalada
+
+        **Autores:**
+        - Nathalia Daneliczin
+        - Luca Portilho
+
+        ![Portada de Pedra Rachada Bouldering](imagens/capa_capa.webp)
+      hash_origem: 4a01a61e462f3ff9
+      origem: ia
+    resumo:
+      texto: Guía de escalada en bloque de Pedra Rachada, ubicada en Sabará, Minas
+        Gerais.
+      hash_origem: 3bc6611a9938429c
+      origem: ia
+  HIVQjhcDLdwMLF:
+    descricao:
+      texto: Bloque que escala la arista saliendo sentado con las manos en una regleta
+        y un romo.
+      hash_origem: 5a40e90d60a266cd
+      origem: ia
+  HIqi6sMB0lnpau:
+    descricao:
+      texto: ¡Un bloque clásico de lance! Salida de pie con la mano izquierda alta
+        en un agujero y la derecha baja en una regleta invertida en el techo.
+      hash_origem: 7688ecfdd9db854d
+      origem: ia
+  HQqhkz2cCwF9ik:
+    descricao:
+      texto: Sale desde “Proteste já” (59) y termina en “Hard crimp” (44).
+      hash_origem: 900ca8450d548d3d
+      origem: ia
+  HXvr2ET4YJmMqi:
+    descricao:
+      texto: Empieza en dos regletas bajas, da un toque al canto superior y sigue
+        recto por buenas regletas.
+      hash_origem: 7c09f39d1c347533
+      origem: ia
+  Hc1JyT3CAG6JRw:
+    descricao:
+      texto: Bloque de adherencia que escala el centro de la pared vertical a la izquierda
+        de la fisura.
+      hash_origem: 65e1e7075451dc9c
+      origem: ia
+  HcdXAO985EuQ3i:
+    descricao:
+      texto: Es “Caranguejeira” (56) saliendo desde “Abismo” (52) y saliendo por “Quero
+        mais” (58).
+      hash_origem: 6d65f1dab8eb4881
+      origem: ia
+  HoeZ5KIKVOZSxP:
+    descricao:
+      texto: Comienza sentado en los cantos más bajos del centro del bloque y escala
+        recto.
+      hash_origem: 6cddb59dc234182e
+      origem: ia
+  HrXGzd2iEudZxO:
+    descricao:
+      texto: Sale de pie con las manos juntas en una regleta/agujero y escala en diagonal
+        hacia la izquierda.
+      hash_origem: bd3083bd173a1c7a
+      origem: ia
+  I0dDogAbSmJ8gY:
+    descricao:
+      texto: "Tras mucho tiempo sin grandes novedades, en el año 2013 nuevas líneas
+        abiertas en los bloques “Gangrena” y “Pena de ganso” volvieron a poner en
+        movimiento el sector. A pesar de estas nuevas líneas, el mayor protagonista
+        de este sector sigue siendo una de sus escaladas más antiguas, el clásico
+        “Pena de ganso”, que posee una gestualidad única.\n\n## Acceso (15 min)\n\nPara
+        acceder a este sector, desde el “Estacionamento 2”, sigue el sendero principal
+        que sube pasando a la izquierda del “Bloco 1” y a la derecha del bloque “Lua
+        cheia”, llegando al bloque “Rolling Stones”. Rodéalo por la derecha y sigue
+        recto por el sendero durante unos 1 min hasta el primer bloque de este sector,
+        “Gangrena”. Los demás bloques están más adelante, continuando por el sendero
+        a la derecha de este bloque.\n\n## Bloques Clásicos\n\n- **25. Tartaruga**
+        – V1\n- **23. Lesma** – V2\n- **3. Aderência** – V3\n- **24. Caramujo** –
+        V4\n- **19. Lacrimogênio** – V6\n- **15. Pena de ganso** – V8\n\n![Escaladora
+        con linterna frontal en Pedra Rachada](imagens/setor_pena_de_ganso_p3_i0.webp)\n\n>
+        \"La esencia más básica del espíritu vivo de un hombre es su pasión por la
+        aventura. La alegría de vivir proviene de nuestros encuentros con nuevas experiencias.\"\n>
+        \n> — *Into The Wild*\n\n## Bloques del Sector\n\n- **Bloco A – Gangrena**:
+        bloques 1 a 8 (y 9 y 10 en la cara posterior).\n- **Bloco B – Exilado**: bloques
+        11 y 12.\n- **Bloco C – Pena de Ganso**: bloques 13 a 20.\n- **Bloco D – Escondido**:
+        bloque 21.\n- **Bloco E – Caramujo**: bloques 22 a 25."
+      hash_origem: 8e1a2a61045e4e19
+      origem: ia
+  I70i6DK6O0dg4w:
+    descricao:
+      texto: Salida de pie con las manos juntas en una buena presa y escala recto
+        por los relieves.
+      hash_origem: d3571012974ad0d7
+      origem: ia
+  ICRxLlYCUmUcj1:
+    descricao:
+      texto: Sale de pie con las manos en una repisa y sigue recto por buenos cantos.
+      hash_origem: d714fe6a53bbab63
+      origem: ia
+  IDYV6OzQGw4Uyr:
+    descricao:
+      texto: 'Salida sentado con los brazos bien abiertos: mano izquierda en un canto
+        romo y derecha en una regleta pequeña; haz un movimiento largo y muy duro
+        hacia una micro-regleta sobre el techo y sigue recto.'
+      hash_origem: bea01de0fd0c69c6
+      origem: ia
+  IH2FVjJ4laEDE2:
+    descricao:
+      texto: Salida sentado con la mano izquierda en una pinza y la derecha en un
+        canto; escala recto por buenas presas hasta una salida fácil.
+      hash_origem: e87fefceb4495138
+      origem: ia
+  ITFvZkPPyuvRV8:
+    descricao:
+      texto: Sale desde “The Doors” (28), atraviesa hacia la derecha y sale por arriba
+        en la parte más baja del bloque.
+      hash_origem: daafd0e01fbd8e97
+      origem: ia
+  IUlTRTQX9r4zvI:
+    descricao:
+      texto: Comienza sentado con las manos en buenas presas en la arista detrás del
+        árbol. Haz una travesía hacia la izquierda por regletas hasta terminar en
+        “Marrentin carioca” (15).
+      hash_origem: 5d67e726f5749d17
+      origem: ia
+  IYExAWsffJeyvE:
+    descricao:
+      texto: “Universo Paralello” (36) saliendo por “Hard core” (33).
+      hash_origem: cdfb622ee931f276
+      origem: ia
+  IawWgdBSGS18lt:
+    descricao:
+      texto: Sale desde “Gangrena” (5) y hace una travesía hacia la izquierda terminando
+        en “Banho de sangue” (2).
+      hash_origem: 9fdb2bba4f5ad01f
+      origem: ia
+  Izs1WOCqZDzli2:
+    descricao:
+      texto: Salida sentado con las manos juntas en buenas presas, pasa por la fisura
+        hasta una regleta a la derecha y termina por la izquierda.
+      hash_origem: fdb891c005319c50
+      origem: ia
+  JCNZFn8GC3CtIf:
+    descricao:
+      texto: Bloque abierto en homenaje al escalador carioca Fábio Muniz, “Fabinho”.
+        Sale de “Chivas” (21) y, tras algunos movimientos, atraviesa hacia la derecha
+        pasando por una invertida para escalar hasta “Escolha certa” (25) y terminar
+        como este. Terminando en “Hanuman” (17) es “Passagem” (V10).
+      hash_origem: 8bb0d5f044e6b0f1
+      origem: ia
+  JNLfl70F6Xs2LW:
+    descricao:
+      texto: Comienza de pie con las manos juntas en un canto invertido y termina
+        en “Esparrachado” (17).
+      hash_origem: 4258dd83398374d0
+      origem: ia
+  JRLTaJtkYUh7Ld:
+    descricao:
+      texto: Sale de una gran laja bajo el techo, sigue hacia otra laja a la izquierda
+        y domina la "ola" pasando por regletas. ¡Un clásico!
+      hash_origem: 1e5aa4bd3e917f9e
+      origem: ia
+  JtTmY764yiyQ3l:
+    descricao:
+      texto: Comienza como “Adrena da cadena” (44) y escala por la fisura.
+      hash_origem: 4de17ddbc26321f6
+      origem: ia
+  Jwwko7zS545r3n:
+    descricao:
+      texto: Añade un movimiento a “Hey Fred” (26), saliendo con la mano derecha en
+        el canto inferior, más cerca del suelo.
+      hash_origem: 3a92e218e6aeaa7e
+      origem: ia
+  Jz6UIaoogBj14p:
+    descricao:
+      texto: Sale sentado con la mano izquierda en un buen canto invertido y la derecha
+        en un saliente, escala hasta la mitad del bloque y sale por la arista.
+      hash_origem: db71c935af2de101
+      origem: ia
+  KDP7RTrqqmk9Os:
+    descricao:
+      texto: Proyecto con salida sentado con las manos en dos presas invertidas en
+        el techo.
+      hash_origem: 31c8c5f17db2e770
+      origem: ia
+  KK5gfZqMUBrw4U:
+    descricao:
+      texto: Saliendo desde la “proa”, justo después del “deck”, terminando en “Pantaloneta”
+        (47).
+      hash_origem: 28dc8f51204e7b48
+      origem: ia
+  KLKKPiTa1E1nJ6:
+    descricao:
+      texto: Salida sentado con las manos juntas en un cazo y escala por buenas presas.
+      hash_origem: a34212dc6d11bd67
+      origem: ia
+  KNudy0y8E1v8vp:
+    descricao:
+      texto: Sale de pie en una presa invertida y sube recto, a la izquierda de la
+        arista, por la placa.
+      hash_origem: d399b4ffca37112d
+      origem: ia
+  KVKL7lCRmXlB6j:
+    descricao:
+      texto: Sale sentado con las manos juntas en una repisa increíble encima del
+        techito y escala en diagonal hacia la izquierda.
+      hash_origem: 2ff56378ac931ca3
+      origem: ia
+  KfKqedalsOiExz:
+    descricao:
+      texto: Comienza en “Chivas SDS” (23) y termina en “Hanuman” (17).
+      hash_origem: fba889f0c0067d93
+      origem: ia
+  KihrJAepLiaXAD:
+    descricao:
+      texto: Sale de pie con la mano izquierda en un gaston y la derecha en una regleta,
+        hace un movimiento potente hacia un cazo y escala en diagonal hacia la derecha,
+        saliendo por la placa tumbada de la cara lateral del bloque.
+      hash_origem: a2d57d52f829815b
+      origem: ia
+  Kj51yGScp8nlFR:
+    descricao:
+      texto: Sale con las manos en las repisas del labio del techo y escala el desplome
+        por las lajas.
+      hash_origem: 6404cb7826c7a60d
+      origem: ia
+  KpooB7pWbjKhVg:
+    descricao:
+      texto: Sale desde “Caranguejeira” (56) y termina en “Teto da aranha” (49).
+      hash_origem: ed1710b06b6c6e63
+      origem: ia
+  Ku8WADvDQom434:
+    descricao:
+      texto: Sale sentado con la mano izquierda en una regleta pequeña y la derecha
+        en una buena regleta más baja, y sigue recto por la fisura.
+      hash_origem: 9c3334687d55d829
+      origem: ia
+  L4LyF7mhoD8Us8:
+    descricao:
+      texto: Sale de pie con la mano izquierda en una pinza invertida cerca del suelo
+        y la derecha en una regleta alta; hace un movimiento fuerte de izquierda hasta
+        una presa cortante, saliendo recto por pequeños cantos.
+      hash_origem: 2460944233a9dee2
+      origem: ia
+  LIB3I8F1vewQHC:
+    conteudo:
+      texto: |-
+        # Cómo llegar
+
+        Para llegar a la ciudad de Sabará desde Belo Horizonte, la capital de Minas Gerais, hay dos opciones: accediendo a la Av. José Cândido a través de la Av. Cristiano Machado, o por el Anel Rodoviário (BR-381 / BR-262).
+
+        ### Av. José Cândido
+
+        Sigue durante 3,5 km hasta una gran rotonda y mantente a la derecha en dirección a Sabará. Tras 12 km llegarás al Centro de Información Turística de Sabará (Centro de Informação ao Turista de Sabará), donde podrás obtener más información sobre la ciudad; desde allí, el centro está a solo 1 km.
+
+        ### Anel Rodoviário (BR-381 / BR-262)
+
+        Sigue recto unos 3,4 km después de pasar por encima de la Av. Cristiano Machado y mantente a la izquierda (BR-262) en la bifurcación, justo después de una pasarela peatonal, siguiendo las señales hacia Sabará. Desde allí, son otros 8 km hasta el Centro de Información Turística de Sabará, donde podrás obtener más información sobre la ciudad, y 1 km más hasta el centro.
+      hash_origem: 92a8e5f5d5835192
+      origem: ia
+    titulo:
+      texto: Cómo llegar a Sabará
+      hash_origem: e7b10f78f5b640cb
+      origem: ia
+  LSr1mHpps6tPr5:
+    conteudo:
+      texto: |-
+        # La ciudad de Sabará
+
+        Una ciudad que nació como punto de descanso para los bandeirantes paulistas del Brasil colonial hoy atrae a otro tipo de exploradores: viajeros de todo el mundo ávidos por recorrer más de tres siglos de historia.
+
+        ![Casonas coloniales del Centro Histórico de Sabará](imagens/a_cidade_de_sabara_p0_i0.webp)
+
+        Con poco más de 126.000 habitantes y unos 700 m de altitud, la ciudad de Sabará se encuentra a tan solo 23 km de la capital, Belo Horizonte, y forma parte de su Área Metropolitana. Es la ciudad histórica más cercana a la capital.
+
+        Su historia hunde sus raíces en los inicios de la colonización de Brasil. A orillas del Rio das Velhas, la ciudad cuenta con más de 330 años desde su fundación. Las primeras expediciones llegaron a Sabará por indicación de los indígenas, quienes hablaron a los bandeirantes paulistas sobre el Sabaraçu (hoy Serra da Piedade), famoso por albergar en abundancia oro, plata y otros metales y piedras preciosas. La ciudad atrajo a innumerables aventureros en busca de la riqueza de las sierras. En 1674 llegó a la región la expedición de Fernão Dias Paes, dando origen al que se convertiría en el asentamiento más importante fundado por el bandeirante paulista.
+
+        Sabará fue poblada y explorada. Muchos vestigios del período colonial probablemente aún esperan ser descubiertos. Son 24 kilómetros de caminos y senderos dentro del recorrido de la Estrada Real, donde 55 hitos señalan el camino oficial. Toda su historia está a disposición de los visitantes.
+
+        La ciudad cuenta con 19 conjuntos arquitectónicos y bienes culturales declarados patrimonio por el Instituto do Patrimônio Histórico e Artístico Nacional (Iphan), cuatro protegidos por el Instituto Estadual do Patrimônio Histórico e Artístico (Iepha) y 23 obras catalogadas por el Gobierno Municipal.
+
+        Sabará conserva mucha historia en sus calles, especialmente en el centro de la ciudad. Casonas, iglesias y capillas del siglo XVIII encantan a los visitantes por su imponencia. En el Centro Histórico se concentra la mayoría de los atractivos históricos y arquitectónicos. Hay iglesias que combinan rasgos artísticos de las tres distintas fases del Barroco Mineiro y varias fuentes históricas. La más conocida es el Chafariz do Kaquende (pág. xx); según la leyenda, quien bebe de su agua siempre regresa a la ciudad.
+
+        Sabará cuenta además con diversas festividades culturales. Considerada la capital minera de la jabuticaba, celebra cada año el famoso Festival da Jabuticaba. Entre música, comidas típicas y mucho baile, el hospitalario pueblo de Sabará recibe con agrado a todos sus visitantes. Como todo buen minero, el habitante de Sabará es cálido y acogedor. También se celebra en la ciudad el Festival do Ora-Pro-Nobis, que atrae a turistas interesados en la deliciosa y afamada gastronomía de Minas Gerais. Asimismo, tiene lugar el Festival de Invierno (Festival de Inverno), en conmemoración del aniversario de la ciudad, que se desarrolla durante todo el mes de julio con diversas atracciones como talleres de literatura, muestras de cine, ferias de arte y cultura, festivales de danza, conciertos y obras de teatro.
+
+        La fusión secular de las culturas negra, blanca e indígena forjó en Sabará una identidad cultural sumamente rica, con tradiciones preservadas a través de manifestaciones populares y cultos que aún llenan las calles y templos de la ciudad. Entre muchas otras, destacan la Folia de Reis, la Apertura del Santo Sepulcro en Semana Santa, la confección de alfombras artesanales en la festividad de Corpus Christi, el encuentro de bandas de música en el quiosco de la Praça Santa Rita, las cuadrillas en las fiestas juninas, el Carnaval de los blocos caricatos, los grupos de seresta y los coros. La mayoría de las tradiciones locales se mantienen vivas y pueden apreciarse especialmente durante estos eventos tradicionales, que materializan el vínculo de estos diversos grupos con la historia de Sabará.
+      hash_origem: cf8201f977fc2d42
+      origem: ia
+    titulo:
+      texto: La ciudad de Sabará
+      hash_origem: c33996bf2fc078af
+      origem: ia
+  LaUKqUV22UDGz7:
+    descricao:
+      texto: Salida de pie para “Abrigo de ferro” (6), con la mano izquierda alta
+        en la regleta y la derecha en la repisa roma invertida.
+      hash_origem: 0cab9f534a3cc574
+      origem: ia
+  LfN0apLd7Jv8m3:
+    descricao:
+      texto: Bloque con salida de pie desde unas lajas justo a la derecha de la arista,
+        escalando en diagonal a la derecha por buenos cantos.
+      hash_origem: 5ffd6ac75761ab9f
+      origem: ia
+  LwleA4cuNVIWle:
+    descricao:
+      texto: Sale desde “Rolo compressor” (69) y termina en “Teto da aranha” (49).
+      hash_origem: fceea245a959729a
+      origem: ia
+  M1qdIBNIbIiw1W:
+    descricao:
+      texto: Comienza sentado con las manos en dos regletitas y atraviesa hacia la
+        derecha terminando como “Travessa” (30).
+      hash_origem: be7b58811018d200
+      origem: ia
+  MACg1TU0oDgKCY:
+    descricao:
+      texto: Bloque H (Musgo Centenário). Comienza sentado con las manos juntas en
+        una buena regleta y domina el bloque.
+      hash_origem: 83d2880493ddafe1
+      origem: ia
+  MRzbpUk6ljnTMX:
+    descricao:
+      texto: Comienza sentado con las manos en la arista derecha y escala recto, saliendo
+        por la parte más baja del bloque.
+      hash_origem: b736a64c510a012e
+      origem: ia
+  MTVBsmMtwBW4QZ:
+    descricao:
+      texto: Comienza con la mano derecha en un cazo en el techo y la izquierda en
+        un cazo en la arista sobre el pequeño bloque que apoya el boulder, saliendo
+        por la arista.
+      hash_origem: 32d79a3bef96c63a
+      origem: ia
+  MshAGTQ7R8wQpE:
+    descricao:
+      texto: Una de las líneas más clásicas de Pedra Rachada y también el bloque más
+        duro encadenado hasta la fecha. Una línea recta con salida de pie desde un
+        gran canto romo que encadena movimientos duros y técnicos hasta una salida
+        delicada.
+      hash_origem: 78362be6fa291e16
+      origem: ia
+  Mwpx7ARnrgPMzB:
+    descricao:
+      texto: Sale de pie en una regleta y sube recto por el muro vertical, ligeramente
+        tumbado. ¡Cuidado con las presas sueltas!
+      hash_origem: df57a9f02234d6ce
+      origem: ia
+  N1TTEw3lUIFHPq:
+    descricao:
+      texto: Salida sentado con las manos juntas en buenas presas a la derecha de
+        la arista y sube recto.
+      hash_origem: 6fbcceeaa963dec0
+      origem: ia
+  N2Z9OsdN9jWE3g:
+    descricao:
+      texto: Comienza en “Chivas” (21) y termina en “Hanuman” (17).
+      hash_origem: 1992ad42bc3b5f1b
+      origem: ia
+  N6Z86pvNibs8jZ:
+    conteudo:
+      texto: |-
+        # Turismo histórico y religioso
+
+        Una selección de algunos de los mejores puntos turísticos de la ciudad de Sabará:
+
+        ## Igreja Nossa Senhora do Ó, de 1717
+
+        ![Igreja Nossa Senhora do Ó](imagens/turismo_historico_e_religioso_p0_i0.webp)
+
+        Una de las más representativas del Barroco Mineiro, posee influencia china en su arquitectura exterior y en su decoración interior. Su nombre se debe a las letanías de Nuestra Señora que siempre comienzan con «Oh» seguidas de alguna alabanza.
+
+        - **Ubicación:** Largo Nossa Senhora do Ó
+        - **Horario:** Todos los días, de 08:00 a 17:00 h.
+
+        ## Igreja Matriz Nossa Senhora da Conceição, de 1710
+
+        ![Igreja Matriz Nossa Senhora da Conceição](imagens/turismo_historico_e_religioso_p0_i1.webp)
+
+        Es una de las más antiguas de Minas Gerais y una de las iglesias matrices más ricas del estado. Representa un período en el que el oro abundaba en la región. En ella se encuentran influencias de las tres fases del Barroco Brasileño y también marcadas influencias orientales.
+
+        - **Ubicación:** Praça Getúlio Vargas.
+        - **Horario:** Todos los días, de 08:00 a 17:00 h.
+
+        ## Igreja Nossa Senhora do Carmo, de 1763
+
+        ![Igreja Nossa Senhora do Carmo](imagens/turismo_historico_e_religioso_p0_i3.webp)
+
+        La iglesia es uno de los escenarios más espectaculares del arte y la genialidad de Mestre Aleijadinho, junto a otros artistas. Templo característico de la tercera fase del Barroco Mineiro y del estilo Rococó, está declarada Patrimonio Histórico.
+
+        - **Ubicación:** Rua do Carmo
+        - **Horario:** Todos los días, de 09:00 a 17:00 h.
+
+        ## Conjunto arquitectónico de la Rua Dom Pedro II
+
+        ![Conjunto arquitectónico de la Rua Dom Pedro II - Casa da Ópera Teatro Municipal](imagens/turismo_historico_e_religioso_p0_i2.webp)
+
+        La antigua Rua Direita alberga un conjunto arquitectónico declarado Patrimonio Histórico y Artístico Nacional. Entre sus edificaciones destacan el Solar do Padre Correia, la Casa Azul, el Sobrado de Dona Sofia y la Casa da Ópera (Teatro Municipal).
+
+        - **Ubicación:** Rua Dom Pedro II
+        - **Horario:** Varía según el punto turístico.
+      hash_origem: 2bcacf1d568b7bf3
+      origem: ia
+    titulo:
+      texto: Turismo histórico y religioso
+      hash_origem: ad5832ea3c291447
+      origem: ia
+  NCmxsU3eq9oOS1:
+    descricao:
+      texto: Salida sentado con la mano derecha en una regleta y la izquierda en un
+        canto plano, y escala este highball con movimientos clásicos!
+      hash_origem: 016dda03099f2521
+      origem: ia
+  NLIfUSMgfjga9V:
+    descricao:
+      texto: Escala la proa del bloque, saliendo de pie con la mano derecha en un
+        cuerno y la izquierda en un canto en oposición.
+      hash_origem: 26efdc6c7c144a00
+      origem: ia
+  NMICfVFZDcBIST:
+    descricao:
+      texto: Tiene la misma salida que “Invertida faca” (29), pero escala ligeramente
+        hacia la derecha terminando por los relieves.
+      hash_origem: ce507243af2bbd03
+      origem: ia
+  NeQuOfo83dk1GV:
+    descricao:
+      texto: Highball que escala la evidente fisura off-width por buenas presas. ¡Todo
+        un reto mental!
+      hash_origem: 91905a129df54ef2
+      origem: ia
+  NgTMsoyRNvqGXg:
+    descricao:
+      texto: Saliendo desde la “proa”, justo después del “deck”, terminando en “Hard
+        crimp” (44).
+      hash_origem: 0e5287b51b6eb091
+      origem: ia
+  NjEDuoVrQFQfOD:
+    descricao:
+      texto: Variante de “Muniz” (34) que termina en “Hanuman” (17).
+      hash_origem: aac93e7f55011a50
+      origem: ia
+  NoWEDfPUdq4MWQ:
+    descricao:
+      texto: Comienza como “Projeto Sabará” y atraviesa hacia la derecha hasta la
+        arista.
+      hash_origem: 1bcb4c6787190c94
+      origem: ia
+  NpAbMpmVlT0cN5:
+    descricao:
+      texto: Salida sentado con las manos juntas en un canto/fisura romo y sale recto
+        superando el techo.
+      hash_origem: 02cfae4a9cf83c93
+      origem: ia
+  Ns9Hn56OTIkreO:
+    descricao:
+      texto: Sale sentado con las manos juntas en un cazo y escala hacia la arista.
+      hash_origem: 8801a91f18a9d4f9
+      origem: ia
+  OBENXxsTAsUrzQ:
+    descricao:
+      texto: Sale con la mano derecha en gastón sobre una regleta —¡muy afilada!—
+        en la pared lateral y la izquierda en una regleta/bidedo encima del techo.
+        Avanza hacia la derecha por buenas presas y termina por regletas en la placa
+        vertical.
+      hash_origem: a0cffaa5b519f70f
+      origem: ia
+  OF78evauZ6gbbR:
+    descricao:
+      texto: Termina más a la derecha que “Deslize” (11), con movimientos diferentes.
+        Ten cuidado con el giro en el empotramiento de talón.
+      hash_origem: 79a6f8bd5687af30
+      origem: ia
+  ONCcxisRpIdROU:
+    descricao:
+      texto: Sale de pie con las manos en dos regletas pequeñas y hace un movimiento
+        potente hacia una repisa de oposición, terminando recto.
+      hash_origem: 22c21398cbb38447
+      origem: ia
+  ONHRoqILMQW3JL:
+    conteudo:
+      texto: "# Dónde alojarse\n\n> **Mapa de la ciudad de Sabará + Dónde comer +
+        Dónde alojarse**\n\n## Adrena Sport Hostel\n\n![Adrena Sport Hostel](imagens/onde_ficar_p0.webp)\n\n¿Alguna
+        vez imaginaste dormir en una cama suspendida, parecida a la que se usa en
+        escalada de pared (*portaledge*), o dentro de una réplica de *half-pipe*?
+        ¡Adrena Sport Hostel es mucho más que un alojamiento, es una invitación a
+        la aventura! Cada habitación está decorada con temática de deportes de aventura.
+        Tanto si practicas ciclismo, escalada, vuelo, remo o senderismo —seas experto,
+        aficionado o simplemente tengas curiosidad por probar algo nuevo—, ¡vive la
+        aventura durante el día y descansa por la noche en la mejor ubicación de Belo
+        Horizonte!\n\nAlquilamos material y ofrecemos servicios para la práctica de
+        deportes de aventura.\n\n- **Reservas e información:** (31) 3657-9970 / 8481-8893\n-
+        **Correo electrónico:** contato@adrenasporthostel.com.br\n- **Sitio web:**
+        www.adrenasporthostel.com.br\n- **Dirección:** Av. Getulio Vargas, 1635 A
+        - Funcionários (Savassi), Belo Horizonte - MG - CEP: 30112-021\n\n## Pousada
+        Villa Real\n\n![Pousada Villa Real](imagens/onde_ficar_p1.webp)\n\n¡La Pousada
+        Villa Real te ofrece la mejor ubicación de Sabará! A solo 100 metros del centro
+        comercial e histórico, la posada cuenta con piscina, aparcamiento para hasta
+        6 coches, wifi de 30 Mbps, televisores LED y 6 habitaciones con TV por cable.
+        ¡Ven a alojarte aquí, escala en Pedra Rachada y descubre lo mejor que Sabará
+        tiene para ofrecer!\n\nLas tarifas incluyen desayuno.  \n¡Obtén un 10% de
+        descuento presentando la guía!\n\n- **Reservas e información:** (31) 3671-2121
+        / 8893-1731\n- **Correo electrónico:** pousadavillareal@gmail.com\n- **Sitio
+        web:** www.pousadavillareal.net\n- **Dirección:** Av. Prefeito Serafim Motta
+        Barros, 76 - Centro, Sabará - MG - CEP: 34505-440"
+      hash_origem: a4de0090982af119
+      origem: ia
+    titulo:
+      texto: Dónde alojarse
+      hash_origem: 030f260f3fd9f8ad
+      origem: ia
+  ORK6wT1dXx0p99:
+    descricao:
+      texto: Sale sentado con las manos en dos regletas/agujeros y sube recto.
+      hash_origem: ed1c92b7e506f573
+      origem: ia
+  OWGK4eMqelppYW:
+    descricao:
+      texto: Comienza de pie con la mano izquierda en un canto/pinza y la derecha
+        en una regleta, y sube recto por regletas hasta una salida fácil.
+      hash_origem: 84e89d231992e8d4
+      origem: ia
+  Obd6pqhIAzWLyd:
+    descricao:
+      texto: Comienza como “Hard core” (33) y atraviesa hacia la derecha hasta “Universo
+        Paralello” (36), terminando por él.
+      hash_origem: 1c5deeadaaa70d13
+      origem: ia
+  PADAVh9eSfibg7:
+    descricao:
+      texto: Salida de pie con la mano derecha en una regleta en gaston y la izquierda
+        en un invertido justo encima, escalando por buenos cantos.
+      hash_origem: bd3eb746a43f6540
+      origem: ia
+  PArsjJQRd0HXdT:
+    descricao:
+      texto: Sale como “Jornada” (41) y encadena una secuencia de movimientos muy
+        potentes hasta llegar a un cazo, con una salida fácil.
+      hash_origem: fdec05cf76ebb3dd
+      origem: ia
+  PGYw60JTsOBSHJ:
+    descricao:
+      texto: Comienza con la mano izquierda en una pinza grande y la derecha en una
+        regleta/pinza, y sale del techo con una secuencia clásica.
+      hash_origem: 431718743e415374
+      origem: ia
+  PGhG1Hh5vofzaw:
+    descricao:
+      texto: Una línea increíble pero con pocos encadenamientos. Sale como “Lua cheia”
+        (6), pero desde la regleta va a una pequeña pinza alta de izquierda y lanza
+        a un canto alto con presas cortantes.
+      hash_origem: f0fc15c3af2dcdc9
+      origem: ia
+  PaxBuIepHPl8AZ:
+    descricao:
+      texto: Proyecto con salida sentado con las manos en dos regletas justo encima
+        del techo.
+      hash_origem: 612d91ca1e3494f4
+      origem: ia
+  Phd1JSH90lSOqo:
+    descricao:
+      texto: Comienza con las manos en una regleta y un gastón, hace algunos movimientos
+        hasta un buzón y sale por arriba.
+      hash_origem: f3557bec6005d995
+      origem: ia
+  PlEkw4EGoCPeXp:
+    descricao:
+      texto: Comienza con las manos juntas en una regleta y hace movimientos duros
+        para salir del techo por la izquierda.
+      hash_origem: 3da0993cc6053bdd
+      origem: ia
+  PmDhuuc3DT7ZIr:
+    descricao:
+      texto: Comienza en “Blood América” (8) y termina en “Fenda Paraguai” (6).
+      hash_origem: 884a73b4ca3e00f1
+      origem: ia
+  PoTG0PW17r2tR5:
+    descricao:
+      texto: Sale desde “Abismo” (52) y termina en “Hard crimp” (44).
+      hash_origem: c7f9bc5e2b8d4e4a
+      origem: ia
+  PwG74tbbKINaNV:
+    descricao:
+      texto: Comienza sentado con las manos juntas en una repisa y sigue recto.
+      hash_origem: 02280874db65b506
+      origem: ia
+  Q1deUXKrjXTsTL:
+    descricao:
+      texto: Sale sentado con las manos juntas en una repisa y sube recto.
+      hash_origem: a88802fed44ac354
+      origem: ia
+  Q1orsULzJtpaaG:
+    descricao:
+      texto: Comienza sentado con las manos en unos cazos, hace algunos movimientos
+        y, en lugar de seguir recto por la fisura, hace una travesía hacia la izquierda
+        pasando por unas regletas.
+      hash_origem: 2d73456ed34e88fe
+      origem: ia
+  QDSQi7JR7CJnYc:
+    descricao:
+      texto: Comienza sentado con las manos juntas en unos pequeños cantos rugosos
+        y escala en diagonal hacia la izquierda finalizando por buenas presas. Saliendo
+        desde la “proa”, justo después del “deck”, es Aranha cabeluda v4 ★.
+      hash_origem: 60fc3a9285fedab1
+      origem: ia
+  QJaLfdZhkEP15J:
+    conteudo:
+      texto: |-
+        # ¡AVISO!
+
+        ### NO UTILICES ESTA GUÍA SIN LEER Y ACEPTAR LO SIGUIENTE:
+
+        **La escalada en bloque (búlder) es un deporte peligroso que puede provocar la muerte, parálisis y/o lesiones graves.**
+
+        Este libro sirve como herramienta de referencia para escaladores avanzados o expertos. La actividad y el terreno descritos en él pueden ser o son extremadamente peligrosos y requieren un alto grado de habilidad y experiencia para afrontarlos. Este libro no está destinado a escaladores principiantes o inexpertos y no pretende ser un manual de instrucciones. Si no estás seguro de tu capacidad para manejar cualquier circunstancia que pueda surgir, contrata los servicios de un guía o instructor profesional.
+
+        Este libro se basa en información y opiniones proporcionadas por terceros que pueden no ser exactas. Las opiniones sobre la dificultad técnica, el grado y los peligros de un bloque —o la ausencia de ellos— son subjetivas y pueden diferir de las tuyas o de las de otros. Los grados pueden variar de una zona a otra, las presas pueden romperse, el equipamiento fijo puede fallar, salirse o incluso faltar, y el clima puede deteriorarlas. Estos y otros factores, como la caída de rocas, la falta de equipo o el uso de equipo inadecuado, etc., pueden aumentar el riesgo de escalar un bloque y hacer que la escalada sea diferente a la descrita en el libro.
+
+        Además, pueden haberse producido errores durante la edición, elaboración, corrección e impresión de este libro. Por lo tanto, la información contenida en él no está verificada y los autores y editores no pueden garantizar su exactitud. Existen numerosos riesgos que no se describen en este libro. Escalar en cualquier terreno descrito en esta guía, independientemente de su descripción o grado, puede provocar la muerte, parálisis y/o lesiones graves.
+
+        No utilices este libro salvo que seas un escalador hábil y experimentado que comprenda y acepte los riesgos del búlder. Si decides utilizar cualquier información contenida en este libro para planificar, intentar o escalar un bloque específico, lo haces bajo tu propia responsabilidad y riesgo. Toma todas las precauciones necesarias y confía en tu propia habilidad, evaluación y criterio para valorar los riesgos de la escalada elegida, en lugar de depender de la información de este libro.
+
+        **Los autores y editores no formulan declaraciones ni garantías, expresas o implícitas, de ningún tipo en relación con el contenido de este libro, y renuncian expresamente a toda declaración o garantía respecto a dicho contenido, incluida, entre otras, la exactitud y fiabilidad de la información incluida. Quedan expresamente excluidas las garantías de idoneidad para un propósito particular y/o comerciabilidad. El usuario asume todos los riesgos asociados con el uso de este libro, incluidos, entre otros, todos los riesgos asociados con la escalada y el búlder.**
+      hash_origem: 275cbc61b8e502cf
+      origem: ia
+    titulo:
+      texto: Aviso
+      hash_origem: 3e1da47705789333
+      origem: ia
+  QOMpFpqVqW9Eep:
+    descricao:
+      texto: Sale sentado y escala en diagonal a la derecha pasando por unas regletas,
+        saliendo recto por arriba.
+      hash_origem: 025c2d7779d99eac
+      origem: ia
+  QOo3Dtpl0oDzxV:
+    descricao:
+      texto: Comienza en “Escolha certa” (25) y termina en “Hanuman” (17).
+      hash_origem: 9aca2625e42f2699
+      origem: ia
+  QQeyorwzgneHRA:
+    conteudo:
+      texto: |-
+        # Introducción
+
+        Sentíamos la falta de guías para escalar en Brasil. A veces no logramos explorar lo mejor de la escalada de algunos sectores por falta de información y cierto recelo; al fin y al cabo, no sabemos el nivel de exposición de algunas líneas, su grado de dificultad ni siquiera la línea exacta. En el caso del búlder es aún más complicado, ya que no tenemos chapas que nos guíen durante el recorrido. La escalada no deja de ser divertida —¡somos partidarios de divertirnos en este deporte!—, pero se vuelve más subjetiva.
+
+        Con el objetivo de mejorar y ampliar la experiencia de los escaladores, creamos la Guía de Escalada Pedra Rachada Bouldering. Decidimos emprender un proyecto pionero en el país y dedicamos muchísimas horas, durante más de un año, a recopilar y editar toda la información que consideramos clave para que escalar en Pedra Rachada fuera increíblemente bueno, aunque no por ello menos desafiante.
+
+        La idea siempre fue publicar un libro guía de la mejor calidad, una guía que nosotros mismos, los autores, quisiéramos usar. Nos preguntábamos cómo presentar la información y qué datos serían más relevantes para los escaladores, cómo destacar la importancia de los bloques más clásicos y cómo abordar la graduación. Relevamos 95 bloques de piedra y casi 500 líneas de escalada. Reunimos a amigos escaladores e intercambiamos opiniones sobre el grado de dificultad de cada línea, las presas de inicio y la calidad de cada problema. Utilizamos el “circuito de grados”, fotos de todos los bloques con el trazado de las líneas, descripción de los bloques e información sobre los principales proyectos.
+
+        Basamos esta guía en las mejores guías de búlder del mundo, de zonas mundialmente conocidas y muy importantes como Fontainebleau en Francia, Bishop en Estados Unidos y Rocklands en Sudáfrica.
+
+        Elegimos Pedra Rachada porque muchos de los mejores escaladores de Brasil la consideran uno de los mejores sectores de búlder del país. Hay líneas para todo tipo de escaladores, desde principiantes hasta los atletas más experimentados. El estilo de escalada es único y reúne bloques de todas las características: mucha compresión, tensión corporal, pinzas, cazos, regletas perfectas, romos, cantos, presas de hombro (gastons), presas de oposición, pies en adherencia, bicicletas (drop-knees), taloneos, techos, placas verticales, placas tumbadas, desplomes, proas, cuevas y ¡highballs! El potencial y la calidad de la roca atraen la atención de los mejores escaladores del país. Felipe Álvares “Cabeção”, Daniel “TioDan”, Gustavo Fontes, Rafael Passos, Fred “Bull”, Mahavir Jneesh, Christian Fernandes, Maíra Villas Boas, Chander Cristian y Emerson “Caverna” son los principales aperturistas responsables de la mayoría de los bloques de Pedra Rachada y de la evolución del sector.
+
+        Los escaladores también consideran mágica a Pedra Rachada por su belleza deslumbrante. La cima ofrece una vista que quita el aliento: está a casi 1.500 metros de altitud y desde allí se divisan Belo Horizonte, la ciudad de Sabará, Caeté, Cambotas, Pedra Branca, Serra do Caraça (Pico do Baiano) y la imponente Serra da Piedade. Su cercanía a la ciudad convierte además a Pedra Rachada en un sector clave, ya que los escaladores cuentan con fácil acceso y una excelente infraestructura para descansar.
+
+        Aquí, además de toda la información sobre las escaladas del sector, encontrarás todos los datos necesarios para llegar, alojarte en Sabará o Belo Horizonte, comer y conseguir provisiones. Te indicaremos la mejor época para practicar el deporte y algunas opciones para los días de descanso: Sabará es una bellísima ciudad histórica y Belo Horizonte, la capital, es conocida en todo el país como la ciudad de los bares.
+
+        ¡Diviértete y buena escalada!
+      hash_origem: 8665ee9cb687165e
+      origem: ia
+    titulo:
+      texto: Introducción
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  QSgh7wpAbQJEVK:
+    descricao:
+      texto: Comienza con las manos juntas en una repisa y escala la pared vertical
+        por regletas pequeñas.
+      hash_origem: 7fcdefe8a4d11b1d
+      origem: ia
+  QhcWEshmVYNEW3:
+    descricao:
+      texto: Sale como “Ziglyn” (42) y sigue recto saliendo por varios cantos.
+      hash_origem: 64b51653c4fdcb4e
+      origem: ia
+  QoDk81uV5SAqYX:
+    descricao:
+      texto: Salida sentado con las manos juntas en una buena presa y sube recto.
+      hash_origem: 7295976796e5af30
+      origem: ia
+  QtvkgIux4n3rHl:
+    descricao:
+      texto: Sale desde la roca que apoya el bloque y domina la proa.
+      hash_origem: ad1033e18364e84f
+      origem: ia
+  QucAyHXRK9pG9l:
+    descricao:
+      texto: Comienza de pie con la mano izquierda en una buena regleta de gastón
+        y la derecha en una pequeña regleta invertida, terminando en “Invasorzinho”
+        (xx).
+      hash_origem: 049c4068c1ed5ed3
+      origem: ia
+  QufF7tXMeGSBZH:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un saliente dentro de una fisura
+        y sube recto por fisuras diagonales, saliendo por la parte más alta del bloque.
+      hash_origem: 83cdf4e1a791a223
+      origem: ia
+  QxbNvHVWQzc5Sf:
+    descricao:
+      texto: Salida sentado abrazando el bloque y escala hasta la cima.
+      hash_origem: d9c5198dc136311e
+      origem: ia
+  Qz6KQHcVQr5b7a:
+    descricao:
+      texto: Comienza sentado con la mano izquierda en un canto invertido en el techo
+        y la derecha en una regleta, y sale por “Cadê minha força?” (46).
+      hash_origem: a49b2e844b1f601d
+      origem: ia
+  R9WKx9ZwCJGfXF:
+    descricao:
+      texto: Bloque C (Pequenino). Salida sentado con la mano izquierda en un canto/pinza
+        y la derecha en un canto en la arista, y domina el pequeño bloque.
+      hash_origem: b70e475a8be28b26
+      origem: ia
+  RRfc3AYzipzGZu:
+    descricao:
+      texto: "El sector menos explorado de todos alberga algunas de las líneas más
+        clásicas de Pedra Rachada. Su nombre se debe a su formación, una especie de
+        canaleta de bloques que se extiende por toda la cresta del cerro de norte
+        a sur. Son innumerables los bloques prácticamente vírgenes en toda su extensión,
+        concentrados principalmente al suroeste del sector “Sono do calango”: toda
+        una invitación para los buscadores de bloques.\n\n## Acceso (20 min)\n\nPara
+        llegar a este sector, la mejor opción es tomar el sendero principal desde
+        “Estacionamento 2” y girar a la izquierda en la primera bifurcación, poco
+        antes del cartel “Seja bem vindo a Pedra Rachada” (“Bienvenido a Pedra Rachada”).
+        Para acceder a los bloques “Cavalo de Tróia” y “Destinos”, toma hacia la derecha
+        frente al bloque “High vibe”, 50 m después de la bifurcación.\n\n## Bloques
+        Clásicos\n\n- **30. The Dark Side of the Moon** – V3\n- **12. Logística**
+        – V5\n- **28. Prisma** – V6\n- **19. Toca da onça** – V6\n- **15. Puma** –
+        V8\n- **17. Esparrachado** – V8\n\n> \"La escalada en particular es un pasatiempo
+        paradójicamente intelectual, pero con la siguiente diferencia: tienes que
+        pensar con tu cuerpo. [...] Por un breve periodo soy directamente responsable
+        de mis acciones. En el bello y silencioso mundo de las montañas, ese pequeño
+        riesgo me parece válido.\"  \n> — *Al Alvarez*\n\n## Bloques del Sector\n\n-
+        **Bloco A – Cavalo de Tróia**: bloques 1 a 3.\n- **Bloco B – Destinos**: bloques
+        4 a 7.\n- **Bloco C – Forrest Gump**: bloque 8.\n- **Bloco D – Fábulas**:
+        bloque 9.\n- **Bloco E – Logística**: bloques 10 a 12.\n- **Bloco F – Puma**:
+        bloques 13 a 15.\n- **Bloco G – Esparrachado**: bloques 16 a 23.\n- **Bloco
+        H – Beto Carneiro**: bloques 24 a 27.\n- **Bloco I – Prisma**: bloques 28
+        a 33.\n\n![Suporte Vertical - Alpinismo Industrial](imagens/setor_canaleta_p4_i0.webp)\n\n*Suporte
+        Vertical – Alpinismo Industrial: Soluciones inteligentes para trabajos verticales.
+        (31) 3607-2440 / (31) 9233-2075 | contato@suportevertical.com.br | suportevertical.com.br*"
+      hash_origem: c4f69cf46b7ea897
+      origem: ia
+  RWzPNQ8thPGkoV:
+    descricao:
+      texto: Salida de pie de “Plutão” (33), con las manos en los cantos planos romos
+        junto a la fisura.
+      hash_origem: a270643d980be7f2
+      origem: ia
+  RY8KInGbssq9bu:
+    descricao:
+      texto: Comienza sentado con las manos juntas en la regleta/agujero y escala
+        recto.
+      hash_origem: 36a37440a7696513
+      origem: ia
+  RxjVDmWyiJIoq8:
+    descricao:
+      texto: Comienza como “Halls” (27), pero en lugar de atravesar hacia la cara
+        izquierda, escala comprimiendo el techo y termina a la derecha.
+      hash_origem: 8e32a7b60132d784
+      origem: ia
+  RxxyJqJ74Z2CsG:
+    descricao:
+      texto: Comienza de pie con las manos juntas en una buena repisa y sube recto.
+      hash_origem: bd2babb32257fdf2
+      origem: ia
+  S1Va6cJrHkz1rt:
+    descricao:
+      texto: Sale sentado con las manos juntas en las dos buenas regletas más al fondo
+        del techo y termina en “Teto da aranha” (49).
+      hash_origem: dad856d554df855e
+      origem: ia
+  S6Lk3QIeQ9Bu03:
+    descricao:
+      texto: Añade un movimiento a la salida anterior, comenzando con la mano izquierda
+        en un cazo/agujero.
+      hash_origem: 616acc85ae8fabd0
+      origem: ia
+  SNepGMpmocZxND:
+    descricao:
+      texto: Bloque aún sin repeticiones que sale sentado con la mano izquierda en
+        un romo cerca de la arista y la derecha en una regleta detrás del bloque.
+      hash_origem: 511584dadf1c8a69
+      origem: ia
+  SUbGEXfGneLyml:
+    descricao:
+      texto: Salida sentado con ambas manos juntas en un buen cazo; sigue recto hasta
+        el borde y sale por la izquierda del resalte.
+      hash_origem: dd5920c905fa457b
+      origem: ia
+  SUleoDocJP55Ke:
+    descricao:
+      texto: Sale sentado con las manos juntas en un agujero y escala la placa por
+        buenas presas.
+      hash_origem: 8081ddba4c7e8dea
+      origem: ia
+  SbI5OJBIGVr4U0:
+    descricao:
+      texto: Comienza de pie con las manos juntas en un cazo y sube recto por los
+        relieves.
+      hash_origem: 22bedd6ba543ab6d
+      origem: ia
+  ScD4eUMQ0Wi9we:
+    descricao:
+      texto: Comienza abrazando el techo con la mano izquierda en una regleta de la
+        cara izquierda y la derecha en una regleta de la cara derecha, y escala el
+        techo en compresión terminando por “Cação” (14).
+      hash_origem: 82e1b2819977d842
+      origem: ia
+  SlktdfDXrYvsg6:
+    descricao:
+      texto: Sale prácticamente tumbado con las manos juntas en una repisa muy baja
+        y escala por buenos cantos.
+      hash_origem: 719124ab4d425c59
+      origem: ia
+  SzN3x0rZtdTbjU:
+    descricao:
+      texto: Salida sentado con las manos en un gran pico, avanza hacia la arista
+        y domina en la parte baja del bloque.
+      hash_origem: 12200391ee379b27
+      origem: ia
+  T5ZRVnfZVDAcwo:
+    descricao:
+      texto: Sale sentado con las manos en los buenos cantos del techo y escala el
+        pequeño bloque con una secuencia única que exige mucha tensión corporal.
+      hash_origem: c0cfee7e90c00157
+      origem: ia
+  TQ4TF1epx1LdYe:
+    descricao:
+      texto: Bloque que escala la arista saliendo de pie.
+      hash_origem: 0da855af69db6c92
+      origem: ia
+  TSnYtLmrCOVEfP:
+    descricao:
+      texto: Salida sentado con las manos juntas en una buena presa en la arista del
+        techo y termina por “No stress the blitz” (4).
+      hash_origem: 0e5b11391ac4e555
+      origem: ia
+  TX3Ddbo6JEPhEk:
+    descricao:
+      texto: Empieza sentado con la mano derecha muy baja en una regleta y la izquierda
+        en un canto/pinza lateral y sigue recto.
+      hash_origem: d101725737a0cbde
+      origem: ia
+  TpH0gDFHVVIHB6:
+    descricao:
+      texto: Sale sentado al fondo de la cueva con las manos juntas en una regleta
+        y un romo, hace un movimiento duro para salir de la cueva y termina como “Colorau”
+        (20).
+      hash_origem: 2f2d446afe34c1bd
+      origem: ia
+  TpgQ1yKAE8Uglp:
+    descricao:
+      texto: Tiene el mismo inicio que “Sono do calango SDS” (25), pero atraviesa
+        hacia la derecha por una línea de regletas y termina en “Sonâmbulo” (26).
+      hash_origem: 12bcb05b246b2e24
+      origem: ia
+  Tvi0bcOVq2hmxn:
+    descricao:
+      texto: Sale como “Chupa lombriga” (49) y sigue hacia la derecha pasando por
+        unas regletas.
+      hash_origem: 3179b91be4f6d1ff
+      origem: ia
+  U1Ctm2yFtfXFOs:
+    descricao:
+      texto: Comienza sentado con las manos juntas en una regleta neta y termina como
+        “Night climb” (45).
+      hash_origem: e936723b911ec7f2
+      origem: ia
+  U7fmbcmGEG1p4h:
+    descricao:
+      texto: Salida de pie para “Motricidade fina” (38), que comienza con la mano
+        izquierda en una regleta cortante y la derecha en una invertida.
+      hash_origem: c20782f61c4da219
+      origem: ia
+  UEi7pcw177wVzK:
+    descricao:
+      texto: Sale sentado con las manos en dos agujeros y escala en diagonal hacia
+        la derecha, saliendo por la proa. ¡Una de las líneas más vistosas y clásicas
+        de Rachada!
+      hash_origem: 79a3b5ef02f46614
+      origem: ia
+  UJhBbNXjtAxHYC:
+    descricao:
+      texto: Bloque situado dentro de una piedra apoyada en el gran bloque a la derecha
+        de “Pena de ganso” (15). Sale en la cara que apunta hacia el aparcamiento,
+        con la mano derecha en la arista y la izquierda en una regleta baja dentro
+        del techo, atravesando por él para salir por el otro lado.
+      hash_origem: 2c4394d971358173
+      origem: ia
+  UJnfrRGOCOiq1V:
+    descricao:
+      texto: Sale sentado con las manos juntas en un cazo romo, hace dos movimientos
+        para entrar en “Aracnídeo” (73) y finaliza por él.
+      hash_origem: b7e2dd8cf921727d
+      origem: ia
+  UNaKoik5viSfes:
+    descricao:
+      texto: Salida sentado en medio de la cara desplomada, escala hasta la arista
+        y termina en «Aresta» (16).
+      hash_origem: 7dfc23342dd997eb
+      origem: ia
+  UVUVlZbjoOhvXs:
+    descricao:
+      texto: Comienza sentado con las manos en las repisas de la arista del techito
+        y escala recto.
+      hash_origem: 097418ad1c125375
+      origem: ia
+  UcfpswteluQf9w:
+    descricao:
+      texto: Salida sentado con la mano derecha en una pequeña regleta/canto en gaston
+        y la izquierda en un canto invertido, haciendo un movimiento potente y siguiendo
+        recto por buenos cazos hasta arriba.
+      hash_origem: e0095e700ba326e5
+      origem: ia
+  UjU5A1i47qvufM:
+    descricao:
+      texto: Escala la placa tumbada a la izquierda de la arista saliendo de pie.
+      hash_origem: 1490837c858c16dc
+      origem: ia
+  UmLDLKi3UjAn2m:
+    descricao:
+      texto: "Sector con una gran concentración de bloques del circuito verde y muchas
+        líneas clásicas. A pesar de estar junto al Sector Entrada, es muy poco conocido
+        y frecuentado. También alberga las dos únicas vías de cuerda de toda Pedra
+        Rachada, ¡que bien merecen la pena escalarse! Lo más destacado de este sector
+        son los bloques “High vibe”, “Das vias” y “Sono do calango”, que cuentan con
+        escaladas increíbles de los más variados grados de dificultad.\n\n## Acceso
+        (15 min)\n\nEl mejor acceso a este sector desde el “Estacionamento 2” es tomar
+        el sendero principal hasta el “Bloco 2” y continuar por el sendero que sube
+        a su derecha durante 1 minuto, llegando al gigante bloque “Das vias”. Al llegar
+        a él, el bloque “Sono do calango”, que da nombre al sector, queda a la derecha,
+        unos metros más arriba. Para acceder a los demás bloques, basta seguir el
+        sendero a la izquierda del bloque “Das vias”.\n\n## Bloques Clásicos\n\n-
+        **12. Vendo a vó pela greta** – V0\n- **28. Chaparam os bago** – V1\n- **24.
+        Sono do calango** – V3\n- **20. Bromélia** – V4\n- **19. Módulo SDS** – V7\n\n>
+        \"Las montañas son una especie de reino mágico donde, por algún encantamiento,
+        me siento la persona más feliz del mundo.\"\n> \n> — *Bernardo Collares*\n\n![Escalador
+        en el highball Vendo a vó pela greta con porteadores de crash pad en la base](imagens/setor_sono_do_calango_p4_i0.webp)\n\n![Escalador
+        dominando la cima del bloque visto a través de la vegetación](imagens/setor_sono_do_calango_p5_i0.webp)\n\n##
+        Bloques del Sector\n\n- **Bloque A – High Vibe**: bloques 1 y 2.\n- **Bloque
+        B – Batentes**: bloques 3 y 4.\n- **Bloque C – Rala Bucho**: bloques 5 y 6.\n-
+        **Bloque D – Varejeira**: bloque 7.\n- **Bloque E – Tótem**: bloque 8.\n-
+        **Bloque F – Pinça**: bloques 9 a 11.\n- **Bloque G – Das Vias**: bloques
+        y vías 12 a 16.\n- **Bloque H – Sono do Calango**: bloques 17 a 34."
+      hash_origem: 3ce324fedf07c559
+      origem: ia
+  Uv5PLfRmJe9vvB:
+    descricao:
+      texto: Salida sentado con las manos en los cantos planos más bajos y escala
+        en diagonal hacia la derecha, terminando por “Difícil de entender” (32).
+      hash_origem: b687cbd37e5cb2d7
+      origem: ia
+  V1pPmqvwoIVKtO:
+    descricao:
+      texto: Bloque que escala la arista.
+      hash_origem: 28188ae0acac2fd6
+      origem: ia
+  V3B59fYmv7suwR:
+    descricao:
+      texto: Sale como “Rebordose” (4) y atraviesa hacia la izquierda hasta “Rala
+        peito” (2), terminando por él.
+      hash_origem: d23fff684c3dd83b
+      origem: ia
+  VB6mjwsDdcCIEa:
+    descricao:
+      texto: Sale desde “Buraco negro” (53) y termina en “Pantaloneta” (47).
+      hash_origem: 0bd71080795e4a22
+      origem: ia
+  VJumZMb8mBo4sw:
+    descricao:
+      texto: Sale como “Tubarão” (15) y escala la cara derecha.
+      hash_origem: 9fa317b6282f5962
+      origem: ia
+  VUVN6eSgZtjXmU:
+    conteudo:
+      texto: |-
+        # Cómo usar esta guía
+
+        ## Graduación + Leyenda
+
+        ![Graduación y leyenda](imagens/como_usar_este_guia_graduacao_legenda.webp)
+      hash_origem: d04fd76cb81c2793
+      origem: ia
+    titulo:
+      texto: Cómo usar esta guía
+      hash_origem: e3879c0c09ffe3db
+      origem: ia
+  VVW7BKdL5q2Gbm:
+    descricao:
+      texto: Comienza con la mano izquierda en un canto romo y la derecha en la regleta
+        vertical más baja, realiza varios movimientos potentes de compresión y termina
+        con un movimiento clásico.
+      hash_origem: d3a1bc727bc8cafa
+      origem: ia
+  VbRIHwMprzzcvF:
+    descricao:
+      texto: Comienza con las manos juntas en un buen canto plano y escala por buenas
+        presas.
+      hash_origem: ccf78aabf2cbed57
+      origem: ia
+  VeLO20IMW2oWhc:
+    descricao:
+      texto: "Además de albergar algunas de las mejores escaladas de toda Pedra Rachada
+        en todos los circuitos de grado, el sector “Cume” impresiona también por sus
+        vistas de infarto. Son casi 1500 m de altitud que ofrecen 360° de una vista
+        deslumbrante de toda el área metropolitana de Belo Horizonte y sus alrededores,
+        con un atardecer digno de película. Lo difícil aquí es decidir qué línea escalar,
+        pero, independientemente de tu grado, no te vayas sin conocer al menos el
+        megaclásico “Blood América”.\n\n## Acceso (30 min)\n\nDesde “Estacionamento
+        2”, sigue el sendero principal que pasa a la izquierda de “Bloco 1”, a la
+        derecha del bloque “Lua cheia” y llega al bloque “Rolling Stones”. Rodéalo
+        por la derecha y sigue el sendero tomando el segundo desvío que sube a la
+        izquierda, en dirección a la gran piedra con una grieta en medio (con forma
+        de boca). El sector “Cume” consiste en una gran meseta con un grupo de bloques
+        en la cima del cerro.\n\n## Bloques Clásicos\n\n- **4. Mosquitos** – V2\n-
+        **19. Sai do teto** – V3\n- **28. Seriema** – V3\n- **8. Blood América** –
+        V4\n- **12. Mistral** – V7\n- **11. The summit** – V7\n- **21. Laranja mecânica**
+        – V8\n- **14. Testarossa** – V10\n\n> \"Superar lo fácil no tiene mérito,
+        es obligación; vencer lo difícil es glorificante; traspasar lo otrora imposible
+        es esplendoroso.\"  \n> — *Alexandre Fonteles*\n\n![Escaladora en el bloque
+        Ulísses](imagens/setor_cume_p3_i0.webp)\n\n![Escalada al atardecer en el bloque
+        Blood América](imagens/setor_cume_p4_i0.webp)\n\n> \"Es mejor vivir diez años
+        a mil que mil años a diez.\"  \n> — *Lobão*\n\n![Escalador en el bloque Testarossa](imagens/setor_cume_p7_i0.webp)"
+      hash_origem: ad471f911b2a6914
+      origem: ia
+  VriY2xUGHI5vaI:
+    descricao:
+      texto: Sale sentado con las manos en una repisa invertida, hace un movimiento
+        potente hacia un buen cazo y sale por la placa tumbada.
+      hash_origem: 417abb25220290bd
+      origem: ia
+  VzC1nqfFtnmvvh:
+    descricao:
+      texto: ¡Bloque clásico de techo! Sale de dos regletas y escala con movimientos
+        clásicos para salir de la cueva, con una salida fácil. La línea lleva este
+        nombre porque la mayoría de los escaladores la encadenaron al tercer intento.
+      hash_origem: 42215bb181b3b58f
+      origem: ia
+  VzexNCktS0Y93x:
+    descricao:
+      texto: Sale de pie con las manos en un agujero grande y un agujero pequeño,
+        y escala la pared ligeramente desplomada con una salida técnica.
+      hash_origem: 685b3aef5a46829e
+      origem: ia
+  W7dr4fykimpvCL:
+    descricao:
+      texto: Sale con la mano izquierda en un gastón y la derecha en un cuerno, y
+        sube recto.
+      hash_origem: a75942a69028b7d4
+      origem: ia
+  WIkiUzxzR2uNrq:
+    descricao:
+      texto: Sale desde “Proteste já” (59) y termina en “Teto da aranha” (49). Saliendo
+        desde “Caranguejeira” (56) es Teia de aranha v8.
+      hash_origem: 943bd4c311221444
+      origem: ia
+  WP2XHHRMj7oiKE:
+    conteudo:
+      texto: |-
+        # Cómo llegar a Pedra Rachada (Mapa)
+
+        ![Mapa de acceso a Pedra Rachada](imagens/como_chegar_pedra_rachada_mapa_acesso.webp)
+      hash_origem: 58f632b62f81d1b2
+      origem: ia
+    titulo:
+      texto: Cómo llegar a Pedra Rachada
+      hash_origem: 83a95b587d35d326
+      origem: ia
+  WSx72zTeldQqw3:
+    descricao:
+      texto: Comienza sentado con las manos en dos regletas de oposición muy bajas
+        y prácticamente sin pies; haz un movimiento muy duro hasta la salida de “Rala
+        peito” (1) y termina por él.
+      hash_origem: f7597fffbe9a1b9c
+      origem: ia
+  WdLdWdUZvLnAym:
+    descricao:
+      texto: Comienza como “Gangrena” (5) y hace una travesía hacia la izquierda terminando
+        en “Aderência” (3).
+      hash_origem: f20aa9164b25cbcf
+      origem: ia
+  X4zxdGrUVfR1JS:
+    descricao:
+      texto: Variante de “The Doors” (28) saliendo desde “Janis Joplin” (23).
+      hash_origem: 4f2694f38b5e980a
+      origem: ia
+  X6b33peQ0ZjdbO:
+    descricao:
+      texto: Sale como “Toca da onça” (19), pero desde la mitad del bloque atraviesa
+        hacia la izquierda para salir por la arista. ¡Uno de los mayores clásicos
+        de este grado en toda Pedra Rachada!
+      hash_origem: 7aaf0f24fec0f891
+      origem: ia
+  X6kOHldh31Qr2T:
+    descricao:
+      texto: Sale de “Testarossa SDS” (15) y termina por “Talismã” (16).
+      hash_origem: 179763818e24cfab
+      origem: ia
+  X9RRtvfgHXQpYz:
+    descricao:
+      texto: Sale como “Prisma” (31) y atraviesa hacia la derecha por buenos cantos,
+        saliendo por la parte más baja del bloque.
+      hash_origem: 14842f3e23b02de5
+      origem: ia
+  XPBP9j2i05SHGh:
+    descricao:
+      texto: Comienza como “Cachoeira alta” (32) y atraviesa todo el techo terminando
+        recto.
+      hash_origem: 178057ac5dc8e837
+      origem: ia
+  XTF6sn3i4N4fQw:
+    descricao:
+      texto: Sale de pie con la mano derecha en una regleta en oposición y la otra
+        mano bien abierta en un cazo/tridedo en compresión, lanzando al cazo de salida
+        de “Buraco louco” (42) y terminando como él.
+      hash_origem: c6dbdbe9e827beda
+      origem: ia
+  XTovn10JUAEcPB:
+    descricao:
+      texto: Sale sentado con la mano izquierda en un agujero y la derecha en un cazo.
+        Hace algunos movimientos hasta la arista y escala la placa hasta arriba.
+      hash_origem: 3d5975b0d1c1d587
+      origem: ia
+  XzG7Q9yIRsXCuK:
+    descricao:
+      texto: La salida más clásica de este bloque es con la mano izquierda en una
+        pinza invertida cerca del suelo y la derecha en el cazo, haciendo una secuencia
+        dura y entrando en “Yang” (14). Se rumorea que la salida original se hizo
+        con la mano derecha en una regleta debajo del cazo, pero no se ha realizado
+        ninguna repetición de esa manera.
+      hash_origem: b7843423fdde02e1
+      origem: ia
+  YFtzhNrc3J72pe:
+    descricao:
+      texto: Comienza de pie, con las manos juntas en una gran regleta lateral y sube
+        recto.
+      hash_origem: 82d9df94da28568f
+      origem: ia
+  YHqLJ4IGhaUhlG:
+    descricao:
+      texto: Comienza como “Lua cheia” (6) y atraviesa hacia la izquierda hasta terminar
+        en “Regletes batentes” (3).
+      hash_origem: 8f023687087e2ed3
+      origem: ia
+  YLBfA61HjdTbCT:
+    descricao:
+      texto: Combinando mucha técnica y compresión, este bloque refleja el estilo
+        único de Pedra Rachada. Salida de pie con la mano izquierda en la arista roma
+        y la derecha en una regleta/canto invertido.
+      hash_origem: cf45fb7ff4c5a3ea
+      origem: ia
+  YcO6xQwYTXLdna:
+    descricao:
+      texto: Comienza de pie con las manos juntas en una regleta invertida cortante
+        y termina por “Chaparam os bago” (28).
+      hash_origem: 60e0452a7dc8f5ad
+      origem: ia
+  YoXKvlBtqyVEV9:
+    descricao:
+      texto: Proyecto con salida sentado desde las presas más bajas —un canto, un
+        gastón o un bidedo—, realizando dos movimientos potentes hasta alcanzar “Energético”
+        (33) y terminar por él.
+      hash_origem: d07b16f0fd765ef2
+      origem: ia
+  YyykDapSvsSFDN:
+    descricao:
+      texto: Comienza de pie con las manos juntas en una laja/pinza y sube recto por
+        pequeños cantos rugosos.
+      hash_origem: 3f7edb314f4d1c2d
+      origem: ia
+  Z0Tjpo9capRG8H:
+    descricao:
+      texto: Comienza de pie en compresión con la mano izquierda en una regleta vertical
+        muy baja y la derecha en una pinza alta; realiza un movimiento potente para
+        terminar en “Pedrita” (24).
+      hash_origem: 1e92776393c0ced2
+      origem: ia
+  Z0idqej51Ndfjk:
+    descricao:
+      texto: Extensión de “Pena de ganso” (15) que sale con la mano derecha en una
+        regleta de gastón y la izquierda en la parte inferior del “módulo”, atravesando
+        hacia la izquierda.
+      hash_origem: 0be85cbfba9394d6
+      origem: ia
+  Z5PX5P3ewbIaUk:
+    descricao:
+      texto: Salida de pie con la mano izquierda en una regleta vertical baja y la
+        derecha en otra regleta, subiendo recto.
+      hash_origem: f1a943080d0ef649
+      origem: ia
+  ZMIUoYT2JIw0S9:
+    descricao:
+      texto: Comienza de pie con la mano izquierda en una regleta lateral y la derecha
+        en un canto en gastón, y escala recto por regletas pequeñas hasta una salida
+        fácil.
+      hash_origem: 503d780389994ea8
+      origem: ia
+  ZXzDrvH1dF7zwH:
+    descricao:
+      texto: Proyecto duro que sale sentado en los cantos más bajos, cerca de la entrada
+        de la cueva, y atraviesa hacia la izquierda.
+      hash_origem: 2a671a367edb5bc6
+      origem: ia
+  Zuun71n8Cb2uoa:
+    conteudo:
+      texto: |-
+        # Ecosistema
+
+        Brasil está considerado como uno de los países con mayor biodiversidad del mundo; según Mittermeier y colaboradores (1997), se calcula que al menos el 10% de toda la biota terrestre se encuentra en el país.
+
+        El municipio de Sabará está ubicado en la región denominada Quadrilátero Ferrífero de Minas Gerais, identificada desde el punto de vista zoogeográfico como un área de transición entre los biomas del Cerrado y la Mata Atlántica, formando un ecotono, es decir, una región de gran diversidad de especies de flora y fauna debido al contacto entre distintas comunidades que habitan ambos biomas y sus hábitats asociados (RICKLEFS, 2003; BEGON et al., 2007). Cabe destacar que la vegetación típica del bioma Cerrado, predominante en el paisaje, ya está compuesta por un mosaico de diferentes tipos fisionómicos que propicia por sí solo una gran diversidad de especies faunísticas ligadas a la notable variedad de hábitats que ofrece. Estas características ecológicas le confieren una heterogeneidad espacial única, responsable de la gran diversidad biológica y el alto número de endemismos ya catalogados para el bioma (MACHADO, 2004; MACHADO, 2008; BOCCHINGLIERI et al., 2010; PAGLIA, 2012). En el contexto estatal, el Quadrilátero Ferrífero destaca sobre todo por la presencia de *campos rupestres* hematíticos y por albergar numerosas especies endémicas y en peligro de extinción ya identificadas en varios estudios, motivo por el cual ha sido definido como área prioritaria para la conservación en Minas Gerais (DRUMMOND et al., 2005).
+
+        ## Fauna
+
+        La fauna del Cerrado brasileño es aún poco conocida, y los estudios más sólidos sobre el tema son recientes. El Cerrado alberga una enorme cantidad de especies animales: mamíferos, aves, reptiles, anfibios y peces forman parte de las cerca de 2.500 especies de vertebrados que utilizan el bioma como hábitat, sin contar los insectos, que desempeñan un papel fundamental en la ecología y la dinámica energética de los ecosistemas terrestres.
+
+        Entre los vertebrados de mayor porte comúnmente observados en sus distintas fitofisionomías se encuentran la serpiente de cascabel (*Crotalus durissus*), la yarará (*Bothrops* sp.), el lagarto overo (*Tupinambis merianae*), la chuña de patas rojas (*Cariama cristata*), el águila coronada (*Urubitinga coronata*), el carancho (*Caracara plancus*), el zopilote negro (*Coragyps atratus*), tucanes (*Ramphastos* sp.), cotorras y guacamayos, el armadillo de seis bandas (*Euphractus sexcinctus*), el armadillo de nueve bandas (*Dasypus novemcinctus*), el armadillo gigante (*Priodontes maximus*), el cabasú (*Cabassous unicinctus*), el oso hormiguero gigante (*Myrmecophaga tridactyla*), el tamandúa (*Tamandua tetradactyla*), la corzuela parda (*Mazama gouazoubira*), el zorro de campo (*Lycalopex vetulus*), el zorro cangrejero (*Cerdocyon thous*), el aguará guazú (*Chrysocyon brachyurus*), el zorrino (*Conepatus semistriatus*), el tapetí (*Silvilagus brasiliensis*), el tirica (*Leopardus tigrinus*), el ocelote (*Leopardus pardalis*), el yaguarundí (*Leopardus yagouaroundi*), el puma (*Puma concolor*) y el jaguar (*Panthera onca*). En Pedra Rachada, algunos escaladores ya han avistado un puma cruzando la carretera al regresar de una sesión nocturna, y también hay registros de avistamientos de tapetís, caranchos y zorros de campo, lo que no descarta que el resto de especies —a excepción del jaguar— también estén presentes en la zona.
+
+        En cuanto a los invertebrados, las termitas (orden Isoptera, familia Termitidae) tienen una gran importancia, sobre todo por su papel en el flujo de energía del ecosistema, actuando como herbívoros voraces y sirviendo de alimento a numerosas especies como el oso hormiguero gigante, distintas especies de armadillos y las culebras ciegas (anfisbenas), entre otras. Otro orden de gran relevancia es el de las hormigas y abejas (orden Hymenoptera), especialmente por el papel esencial de las abejas en la polinización de las flores.
+
+        Por ello, escaladores, debemos prestar atención para dejar siempre el entorno tal como lo encontramos, de modo que siga sorprendiéndonos con su riqueza y belleza natural. Debemos esforzarnos por preservarlo siempre, manteniéndolo limpio y evitando dejar restos de alimentos procesados en la base de los bloques o a lo largo de los senderos, ya que la fauna silvestre puede ingerirlos y sufrir daños en su salud.
+
+        Además:
+        - Hay que extremar la precaución con las abejas, pues las personas alérgicas pueden sufrir reacciones graves ante sus picaduras; eviten en la medida de lo posible permanecer cerca de colmenas o en presencia de enjambres en vuelo.
+        - Las serpientes de cascabel y yararás se sienten muy cómodas en entornos como el de Pedra Rachada, así que caminen siempre atentos por los senderos y revisen el lugar donde vayan a dejar la mochila o sentarse a comer.
+        - La misma precaución respecto a las serpientes debe mantenerse frente a arañas y escorpiones, muy habituales también en zonas rocosas y campos abiertos.
+
+        ![Araña en su telaraña en los alrededores de Pedra Rachada](imagens/ecossistema_p1_i0.webp)
+
+        ## Vegetación
+
+        La fitofisionomía conforma un mosaico integrado por sabana arbórea (*Cerrado sensu stricto*), sabana graminoso-leñosa asociada a *campos rupestres* —por lo general por encima de los 1.500 metros en las crestas de las sierras— y *campos rupestres* que aparecen sobre los afloramientos y suelos litólicos de itabirita característicos de Pedra Rachada.
+
+        ## Clima
+
+        La época ideal para escalar en Pedra Rachada es durante el otoño y el invierno, desde principios de mayo hasta principios de septiembre, cuando las temperaturas son más templadas y la humedad relativa del aire es más baja. En esta temporada, como dicen los escaladores locales, la roca se queda «pegando», perfecta para encadenar tus proyectos. De octubre a abril, las temperaturas suben y aumentan las probabilidades de lluvia, especialmente entre diciembre y marzo. No es la mejor época para apretar durante el día —y hay que estar muy atento a las tormentas fuertes—, pero por la noche el ambiente siempre refresca, ideal para la escalada nocturna (*night climb*), toda una tradición en el sector.
+      hash_origem: 91f02f72aec6533e
+      origem: ia
+    titulo:
+      texto: Ecosistema
+      hash_origem: 9fbc8937c227f95b
+      origem: ia
+  Zx8yus4jhgQVQW:
+    descricao:
+      texto: Sale de pie con las manos juntas en una buena presa invertida y escala
+        recto.
+      hash_origem: ed56d27944dac3d4
+      origem: ia
+  aLOFMjQNHOaxAn:
+    descricao:
+      texto: Salida sentado con las manos juntas en buenas presas y sube recto por
+        los relieves.
+      hash_origem: 4cf575634c282e1f
+      origem: ia
+  aMVAmD70TYbLfO:
+    descricao:
+      texto: Comienza sentado con la mano izquierda en una repisa/agujero y la derecha
+        en una repisa, hace un movimiento potente hacia el cazo y termina como “Grilo
+        falante” (49).
+      hash_origem: 2dd883917ec5eb39
+      origem: ia
+  aSdBa0yVcVocVQ:
+    descricao:
+      texto: Comienza como “Prisma”, atraviesa hacia la derecha por buenos cantos
+        y sale recto.
+      hash_origem: 8924618284b468fa
+      origem: ia
+  aesG73VkIAQPEb:
+    descricao:
+      texto: Comienza con las manos juntas en un buen cazo y escala recto.
+      hash_origem: e1e3f71bd9cde560
+      origem: ia
+  bECsz2Qc6otvMc:
+    descricao:
+      texto: Comienza sentado desde las presas más bajas y sube hacia la izquierda.
+      hash_origem: 0b08c774109299ee
+      origem: ia
+  bEKrYFPyVQYHy4:
+    descricao:
+      texto: Comienza sentado con las manos juntas en una regleta/repisa de oposición
+        en la cara lateral, cerca de la arista, y atraviesa hacia la izquierda por
+        la placa vertical saliendo por la parte fácil.
+      hash_origem: 08b29bb7d8689fa4
+      origem: ia
+  bJTZ3Edp5zILox:
+    descricao:
+      texto: Comienza con la mano derecha en una regletita en la arista y la izquierda
+        en un cazo en el desplome, y escala recto con movimientos clásicos y técnicos
+        en la placa.
+      hash_origem: 4ec51a4f6a8ec06a
+      origem: ia
+  bUiuIXOJiCIFRX:
+    descricao:
+      texto: Sale sentado con las manos juntas en un buen cazo al fondo de la cueva,
+        escala por buenos cantos hasta un final duro y sale por arriba.
+      hash_origem: 11f9aa8307b03a97
+      origem: ia
+  baIMu0tteb1Oba:
+    descricao:
+      texto: Comienza como “Potencial de ação” (36), hace un movimiento potente hacia
+        la derecha y sigue recto por buenos cantos.
+      hash_origem: 86fd3666742076ae
+      origem: ia
+  bdc87LGB3hHIQb:
+    descricao:
+      texto: Salida de pie a la derecha de un árbol pequeño, siguiendo en diagonal
+        a la derecha hasta una fisura y después hacia la canaleta.
+      hash_origem: a661c93538e28560
+      origem: ia
+  bsCDm9Z1I9vI5s:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un cuerno/laja y escala recto
+        por la piedra con forma de capullo.
+      hash_origem: e90688b0a96d5482
+      origem: ia
+  bsMo0GTJJ8zumN:
+    descricao:
+      texto: Sale sentado con las manos juntas en una gran repisa, pasa por otras
+        dos repisas y sale por arriba.
+      hash_origem: 30abf9814c8ff7af
+      origem: ia
+  bwdW2nKMsWbV93:
+    descricao:
+      texto: Sale desde “Esquerdinha” (17) y atraviesa hacia la derecha, arriba, por
+        una línea de regletas terminando en la parte más alta del bloque. También
+        hay una variante que continúa atravesando hacia la derecha y termina en “The
+        Doors” (28), llamada Bob Marley v7.
+      hash_origem: 87b7eaeb1d43e1d8
+      origem: ia
+  bzZdAESnwCC0gI:
+    descricao:
+      texto: Comienza sentado con las manos en buenos cantos y escala por buenas presas.
+      hash_origem: ec74af94e907472a
+      origem: ia
+  cGmOgbbvXX2PPA:
+    descricao:
+      texto: Sale sentado con las manos en los agujeros y escala recto por la placa
+        técnica.
+      hash_origem: 5446b48a86338ef0
+      origem: ia
+  cMuc6sILg49MgP:
+    descricao:
+      texto: Salida sentado con las manos en una presa grande y escala recto por buenas
+        presas.
+      hash_origem: 3452e0dc26be3a2c
+      origem: ia
+  cVyqOSGghaA5Rh:
+    descricao:
+      texto: Extensión de “Boliche” (1) que sale desde el centro del bloque en buenas
+        presas y atraviesa hacia la izquierda terminando de la misma manera.
+      hash_origem: 3f14fa79d83bbb21
+      origem: ia
+  cmS7FR9WNzcmF1:
+    descricao:
+      texto: "Este pequeño grupo de bloques, a la derecha del sector Deslize, comenzó
+        a explorarse en 2006 con la apertura del clásico “Bicicletinha 2000”. Permaneció
+        sin novedades destacadas durante algunos años hasta que, en 2011, el escalador
+        Mahavir Jneesh realizó la primera ascensión del bloque “Yang” y, poco después,
+        su salida sentado llamada “Yin Yang”, ¡dos megaclásicos de Pedra Rachada!\n\n##
+        Acceso (15 min)\n\nDesde el “Estacionamento 2”, sigue por el sendero principal
+        y, tras pasar a la izquierda del “Bloco 1”, continúa subiendo hasta el bloque
+        “Lua Cheia” y rodéalo por la derecha, desde donde podrás avistar el sector
+        “Yin Yang” a tu derecha. Para llegar a él, toma el sendero a la derecha frente
+        al bloque “Bagagem” que se dirige hacia el sector.\n\n## Bloques Clásicos\n\n-
+        19 Fenda Cega v0\n- 7 Bicicletinha 2000 v5\n- 15 Yin Yang v10/11\n\n![Escaladora
+        en techo con mar de nubes al fondo](imagens/setor_yin_yang_p3_i0.webp)\n\n>
+        \"La felicidad no está en el camino que lleva a algún lugar. La felicidad
+        es el camino mismo.\"  \n> — *Bob Dylan*\n\n![Anuncio Revista PQN - Pão de
+        Queijo Notícias](imagens/setor_yin_yang_p5.webp)\n\n### Revista PQN (Pão de
+        Queijo Notícias)\n\n¡Nuestro PÃO DE QUEIJO ES MUCHO MEJOR que el de los demás!\n\nLa
+        revista Pão de Queijo Notícias es una publicación de variedades moderna enfocada
+        en el profesional de la Comunicación. Publicidad, Marketing, Periodismo, Economía,
+        Sostenibilidad, Moda, Cultura, Deporte, Turismo, Automóviles, Franquicias,
+        Relaciones Públicas ¡y mucho, mucho más para ti!\n\n- **Suscríbete:** (31)
+        2127 4651 | assinar@pqn.com.br | [www.pqn.com.br](http://www.pqn.com.br)\n-
+        **Finalista del Prêmio Sebrae de Jornalismo**\n\n*Destacados de la Edición:*\n-
+        **Portada:** Érika Januza, la actriz mineira que triunfa en la telenovela
+        de las nueve – *¡Me lanzo a la red!*\n  El comportamiento de la nueva Clase
+        C, que se sumó de lleno a la ola tecnológica y terminó el año 2013 con un
+        17% de alcance en la red —más del doble del 8% registrado en 2012—, refleja
+        un poco la forma de ser de la actriz mineira Érika Januza. Éxito en la telenovela
+        de las 9 de Rede Globo, “Em Família”, la oriunda de Contagem interpreta a
+        Alice, una estudiante de música fruto de una violación colectiva sufrida por
+        su madre. Con el éxito, se muestra consciente de su papel de “Relaciones Públicas”
+        de su ciudad mineira y no renuncia a sus raíces ni a su interacción en redes
+        sociales. Érika, a quien le encanta publicar sus fotos en Facebook —ya sea
+        con amigos, familia o el elenco de la telenovela—, es fanática de las nuevas
+        tecnologías del mundo moderno y no le importa esa gran exposición virtual.
+        Todo vale para acercarse aún más a su legión de seguidores y humanizar su
+        trabajo en la pantalla.\n- **Entrevista:** Márcio Lacerda y sus dos nuevas
+        conquistas: Carnaval 2014 y el BRT Move.\n- **Negocios:** BH Fala a Sua Língua
+        ofrece 2300 títulos de periódicos de 150 países.\n- **Emprendimiento:** Carioca
+        edita revista dirigida a inmigrantes brasileños en Portugal.\n- **Carnaval:**
+        Revista PQN se suma a la fiesta, lanza el bloco “Quem não se comunica, se
+        trumbica!” y arrastra multitudes.\n- **Turismo:** ¿Ya hiciste tu reserva de
+        hotel para ver los partidos del Mundial?\n\n![Escalador en la salida del bloque
+        con vista panorámica hacia la sierra](imagens/setor_yin_yang_p7_i0.webp)"
+      hash_origem: 2537fc89d5726a92
+      origem: ia
+  d8JEuHZrBYbgZZ:
+    descricao:
+      texto: Sale sentado con la mano izquierda en un romo de gastón y la derecha
+        en un cazo en oposición, subiendo recto por regletas y terminando como “Quero
+        mais” (58). Terminando como “Caranguejeira” (56) es Manifestante v5.
+      hash_origem: c6060b8d556998b6
+      origem: ia
+  dBGZABlDDZ2Tfm:
+    descricao:
+      texto: Sale sentado con la mano izquierda en una regleta, la derecha en un cazo/romo
+        y escala por la placa a la izquierda de la arista.
+      hash_origem: 5dcd886c0735a7d4
+      origem: ia
+  dFHTeiIuEuDYDh:
+    descricao:
+      texto: Sale sentado con las manos juntas en una buena regleta y escala el desplome
+        con un paso clave bien definido.
+      hash_origem: c79842c1dab279e9
+      origem: ia
+  dIEvz3JGNyTgpY:
+    descricao:
+      texto: Vía que escala la pared vertical con movimientos técnicos y supera el
+        pequeño techo por buenas presas. Graduada en la guía como 7A/V0.
+      hash_origem: 22c6fa0da6e96400
+      origem: ia
+  dKEvDsXqLowp0l:
+    descricao:
+      texto: Sale de pie en la arista del techo con las manos juntas en una repisa
+        y escala por la derecha del árbol, pasando por la pequeña proa de la derecha.
+      hash_origem: 3c240d4bf26a6899
+      origem: ia
+  dZOuIDh6JYE3TS:
+    descricao:
+      texto: Línea recta que escala toda la proa, saliendo como “Prisma” (29).
+      hash_origem: 18ef8f46007bee8f
+      origem: ia
+  dcoFPafy1H950d:
+    descricao:
+      texto: Sale con las manos juntas en una buena presa muy alta y escala recto
+        por la placa vertical/tumbada.
+      hash_origem: 6e655f6103887a26
+      origem: ia
+  dkz6QV6rAbEsil:
+    descricao:
+      texto: Comienza en los cantos más al fondo de la cueva con las manos en dos
+        regletas, hace dos movimientos hacia la salida de “Chivas” (21) y termina
+        por este. Terminando en “Hanuman” (17) es “Royal Salute” (V9).
+      hash_origem: a8b0f4e488a78588
+      origem: ia
+  doFPS2VLzy61Sg:
+    descricao:
+      texto: Sale desde el “módulo” y escala la cara vertical por micropresas.
+      hash_origem: 37b3886ec59c1d42
+      origem: ia
+  dokQ7NFkEg7qlt:
+    descricao:
+      texto: Extensión del bloque “O tempo e o vento” saliendo sentado con las manos
+        en los cantos más bajos de la fisura.
+      hash_origem: a00cc96be9982e1e
+      origem: ia
+  drHfi7XqlqMdYW:
+    descricao:
+      texto: Comienza con la mano izquierda en una invertida, en la base de la fisurita,
+        y la mano derecha en una regleta de oposición, terminando por la arista.
+      hash_origem: 81cf52d662c908ff
+      origem: ia
+  dt0bRRLOzoCVqq:
+    descricao:
+      texto: Sale desde “Esquerdinha” (17) y sube recto por la fisura.
+      hash_origem: f73ba2af18974981
+      origem: ia
+  eHXYEBq38sq147:
+    descricao:
+      texto: Comienza como “Potencial de ação” (36), sigue recto por movimientos duros
+        y técnicos y termina con un dinámico.
+      hash_origem: 59b0aa325cf0c2d5
+      origem: ia
+  ePBGBYtv3KTNUK:
+    descricao:
+      texto: Sale sentado con la mano izquierda en una repisa y la derecha en una
+        regleta, hace una secuencia de movimientos potentes y muy técnicos, atraviesa
+        hacia la derecha y termina con un dinámico.
+      hash_origem: a3de850fbe417f7b
+      origem: ia
+  eQRQ3IocvUcUaw:
+    descricao:
+      texto: Proyecto que sale de dos regletas en el techo y realiza movimientos potentes
+        hasta “Esmagador” (39), terminando por él.
+      hash_origem: 7d853e21023baf11
+      origem: ia
+  eSukaQ0A9lFtSh:
+    descricao:
+      texto: Variante de “Espírito Guerreiro” (36) que termina en “Hanuman” (17).
+      hash_origem: 2c813bb5117c6a21
+      origem: ia
+  eSvYxD5g7Zygz1:
+    descricao:
+      texto: Comienza sentado con la mano izquierda en una regleta pequeña de la arista
+        y la mano derecha en una invertida, y escala el techo por buenos cantos saliendo
+        por “Jurubeba” (18). Terminando en “Hanuman” (17) es “Original” (V7).
+      hash_origem: 992a89bcafc42d7e
+      origem: ia
+  eU9tsPm8nTSb3a:
+    descricao:
+      texto: Este bloque no utiliza la piedra donde sale “Puma” (15). Comienza con
+        las manos juntas en una buena repisa de la arista del techo y entra en “Jaguatirica”
+        (15).
+      hash_origem: c7968159211f9eff
+      origem: ia
+  eWq2nTr3YugGFH:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un canto de oposición en la
+        arista y escala por buenos cantos hasta una salida fácil.
+      hash_origem: 525cb3338e846d02
+      origem: ia
+  eYiSv4K262Sl6a:
+    descricao:
+      texto: Salida sentado con las manos en presas invertidas muy bajas y escala
+        el desplome con movimientos potentes.
+      hash_origem: b908f2c2725b90c1
+      origem: ia
+  ebVnpuF8syfE0I:
+    descricao:
+      texto: Sale como “Pote de ouro” (32), sentado, con la mano derecha en una regleta
+        pequeña y la izquierda al lado en un romo, y termina como “Refração” (31).
+      hash_origem: c9954a7dd1c54a1f
+      origem: ia
+  f1cXKsZObhP6jD:
+    descricao:
+      texto: Comienza con las manos juntas en un cazo y escala por buenas presas hasta
+        el labio del techo, saliendo por arriba sin complicaciones.
+      hash_origem: 84a3650c124ef43b
+      origem: ia
+  fGvk5Qo1xiYSY1:
+    descricao:
+      texto: Sale de “Oval” (29), atraviesa hasta la salida de “Teimoso” (31) y termina
+        como este.
+      hash_origem: 68f7a5dc8975bd73
+      origem: ia
+  fHJXICckDJ2ZbX:
+    descricao:
+      texto: Sale sentado con las manos en las lajas más bajas y escala la proa por
+        los agujeros.
+      hash_origem: 45cd0ea3bf1e2f8c
+      origem: ia
+  fOoHRihO76Um6H:
+    descricao:
+      texto: Comienza de pie con las manos juntas en dos regletas pequeñas y sube
+        recto.
+      hash_origem: 15181a180504c603
+      origem: ia
+  fo4FyMaBs28otf:
+    descricao:
+      texto: Sale desde “Janis Joplin” (23) y termina en “Invasorzinho” (19).
+      hash_origem: 7fab4a5a37eb8527
+      origem: ia
+  fypT4uNFpgpg2e:
+    descricao:
+      texto: Comienza como “Marrento” (14) y escala recto por buenas presas.
+      hash_origem: ba722cfeddc14e94
+      origem: ia
+  g7fI2sJJGDouuy:
+    descricao:
+      texto: Sale como “Ulísses” (1) y termina más a la derecha, con un dinámico a
+        una repisa.
+      hash_origem: a81de2c4789ce24f
+      origem: ia
+  g9a7GtIM61K3Z9:
+    descricao:
+      texto: Comienza con la mano izquierda en el pico/bidedo bajo el techo y la derecha
+        en la regleta invertida en el pequeño techo más bajo para entrar en “Sono
+        do calango” (24).
+      hash_origem: b68a8cbd729b1e5f
+      origem: ia
+  gJ61r3TXBT9LEv:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un cazo y escala en diagonal
+        hacia la izquierda dominando por la parte baja.
+      hash_origem: ce7a23797582e545
+      origem: ia
+  ghflHg2drbmDYj:
+    descricao:
+      texto: Comienza con la mano izquierda en un cazo y la derecha en una regleta
+        al lado, y sube recto por la proa con una salida técnica en placa.
+      hash_origem: 8bf6fae7568f5128
+      origem: ia
+  gu69FPgUp6JRBw:
+    descricao:
+      texto: Este bloque fue abierto hace algunos años con una propuesta de grado
+        de V7. Poco después de su apertura, una de las regletas se rompió y permanece
+        como proyecto desde entonces. Comienza como “Cachorro de Tróia” (1) y sigue
+        recto por el desplome pasando por regletas pequeñas hasta un cazo.
+      hash_origem: fe0ad51f0c09a293
+      origem: ia
+  h1XjAJx3SprebY:
+    descricao:
+      texto: Sale de pie con las manos juntas en un buen canto lateral y escala recto
+        por la placa tumbada a la derecha de la arista.
+      hash_origem: 3294d5026b1fcee4
+      origem: ia
+  h7tmttaNLSEBWI:
+    descricao:
+      texto: Sale como “Caranguejeira” (56) y sale por “Quero mais” (58).
+      hash_origem: e55d89739a36ec94
+      origem: ia
+  h7wyNouGXO9BFQ:
+    descricao:
+      texto: Este bloque se encuentra en la entrada lateral de la cueva, debajo de
+        un bloque encajado en el techo. Sale con las manos juntas en un buen cazo
+        y escala la arista de cazos dentro de la cueva, terminando como “Puma” (15).
+      hash_origem: 2b09b50f73b98523
+      origem: ia
+  hGlsbbD7sD8woU:
+    descricao:
+      texto: Comienza con las manos en dos regletas en el techo y termina en “Desnível”
+        (12). Ten cuidado con el giro en el empotramiento de talón.
+      hash_origem: 42b218d87d4f3fba
+      origem: ia
+  hLETQNgAujWKqB:
+    descricao:
+      texto: "El sector más concurrido de Pedra Rachada da la bienvenida a sus visitantes
+        con dos grandes bloques conocidos como “Bloco 1” y “Bloco 2”. Cuenta con casi
+        60 escaladas de los más variados estilos y numerosos clásicos de todos los
+        grados. En este sector también se encuentra el bloque más duro encadenado
+        hasta la fecha en toda Pedra Rachada, el increíble “Projeto Sabará”. ¡No dejes
+        de acercarte a este bloque único, aunque sea para admirar su imponente línea!\n\n##
+        Acceso (15 min)\n\nDesde el estacionamiento, toma el camino que sube hacia
+        las rocas hasta llegar a una zona plana donde se encuentra el primer bloque,
+        “Libélula”. Desde allí, sigue recto por el sendero principal durante 1 minuto
+        más para llegar a los gigantes “Bloco 1” y “Bloco 2”. El resto de los bloques
+        se encuentran a menos de 1 minuto de ellos.\n\n## Bloques Clásicos\n\n- **8.
+        Easy** – V1 (listado como V0 en los destacados)\n- **13. Pipe line** – V2\n-
+        **42. Ziglyn** – V4\n- **46. Cadê minha força?** – V5\n- **36. Rala frek lek**
+        – V7\n- **30. Projeto Sabará** – V12\n\n> \"La felicidad solo es real cuando
+        se comparte.\"\n> \n> — *Christopher McCandless*\n\n![Detalle de las manos
+        del escalador en una regleta sobre la roca con crash pad](imagens/setor_entrada_p3_i0.webp)\n\n![Escalador
+        en el Bloco 2 bajo un cielo tormentoso al atardecer](imagens/setor_entrada_p7_i0.webp)\n\n>
+        \"Cuanto más alto vuelo, más pequeño parezco a los ojos de quienes no saben
+        volar.\"\n> \n> — *Friedrich Nietzsche*\n\n![Escalador en la línea Nave con
+        vista panorámica de la sierra](imagens/setor_entrada_p11_i1.webp)\n\n## Bloques
+        del Sector\n\n- **Bloque A – Libélula**: bloques 1 a 3.\n- **Bloque B – Bloco
+        1**: bloques 4 a 23.\n- **Bloque C – Bloco 2**: bloques 24 a 48 (incluyendo
+        el clásico Projeto Sabará V12).\n- **Bloque D – Chupa Lombriga**: bloques
+        49 a 51.\n- **Bloque E – Abraço do Calango**: bloques 52 a 54.\n- **Bloque
+        F – Nave**: bloques 55 y 56.\n\n### Esquema de Bloques y Conexiones\n- El
+        sendero de subida pasa inicialmente por el **Bloque A (Libélula)**.\n- Siguiendo
+        por el sendero principal se llega a los grandes bloques centrales: **Bloque
+        B (Bloco 1)** y **Bloque C (Bloco 2)**.\n- Desde la zona de los bloques Libélula
+        y Bloco 1 se bifurcan los senderos secundarios hacia el **Sector Lua Cheia**
+        (a la izquierda) y hacia el **Sector Sono do Calango** (a la derecha).\n-
+        Cerca del Bloco 2 se encuentran los bloques **D (Chupa Lombriga)**, **E (Abraço
+        do Calango)** y, más arriba en la cresta, el **F (Nave)**."
+      hash_origem: f3bafd1571e39211
+      origem: ia
+  i5fVKy19DDkaZ3:
+    descricao:
+      texto: Variante de “Rolling Stones” (24) saliendo desde “Janis Joplin” (23).
+      hash_origem: 4d5b895c3d6392e8
+      origem: ia
+  i83pEet4R8EVhA:
+    descricao:
+      texto: Comienza sentado con la mano izquierda en una regleta baja y la derecha
+        en una pinza algo más alta en la arista, y escala recto.
+      hash_origem: 2ef2b28bb6a43c81
+      origem: ia
+  iIwyd1o0SStIJK:
+    descricao:
+      texto: Para acceder a este bloque, rodea el bloque “Geladeira” y baja por detrás
+        hasta la canaleta. Está en el centro de la pared vertical y comienza de pie
+        con las manos juntas en una buena presa.
+      hash_origem: c4146784cc91083c
+      origem: ia
+  iJbbNkITKQzfOv:
+    descricao:
+      texto: Una de las líneas más conocidas de Pedra Rachada; escala la clásica línea
+        recta por la parte más desplomada del bloque. Con la retirada de unas piedras
+        de la base, su salida pasó a hacerse desde el cazo más bajo a la derecha (donde
+        se salía talonando), consolidando el grado V8. Saliendo desde “Janis Joplin”
+        (23) es Jimi Hendrix v8 ★.
+      hash_origem: 6e53d99e69ae4c11
+      origem: ia
+  icm1VwJD6wEswr:
+    descricao:
+      texto: Bloque H (Musgo Centenário). Salida sentado con la mano izquierda en
+        un romo y la derecha en una regleta; escala recto y domina el pequeño bloque.
+      hash_origem: 467b4e130ff7175d
+      origem: ia
+  ifkPVO6Ogjt8Qn:
+    descricao:
+      texto: Sale como “Frita pé” (15) y escala la arista en oposición hasta la cima.
+      hash_origem: ab7cdaf43759493f
+      origem: ia
+  ii1Vc1rhEZBxdg:
+    descricao:
+      texto: "En 2013, los trabajos en el bloque “Pantaloneta” dieron lugar a varios
+        bloques nuevos que confirmaron a este sector como uno de los mejores de Pedra
+        Rachada. Los bloques “Rolling Stones” y “Pantaloneta”, que juntos reúnen la
+        mayor concentración de clásicos del lugar, son parada obligatoria para cualquier
+        visitante. Aprovecha también para conocer el bloque “Gaston a la meson” y
+        las escaladas del bloque “Universo Paralello”.\n\n## Acceso (20 min)\n\nEste
+        sector queda justo encima del sector “Deslize”. Para llegar a él, basta con
+        seguir el sendero principal que sube pasando por el sector Entrada (a la izquierda
+        del “Bloco 1”) y por el sector “Deslize”, rodeando el bloque Lua cheia por
+        la derecha. Justo después del bloque “Zafar”, el primer sendero a la izquierda
+        da acceso a los bloques “Gaston a la meson”, “Casulo” y “Marrento”. Siguiendo
+        recto estarán el bloque “Rolling Stones” y el bloque “Eject”. Un poco más
+        a la derecha está el bloque “Universo Paralello” y, encima de él, el complejo
+        de las arañas, con los bloques “Pantaloneta”, “Octopus”, “Protons” y “Aranha
+        albina”.\n\n### Bloques\n- **A** – Gastón a la Mesón\n- **B** – Casulo\n-
+        **C** – Marrento\n- **D** – Rolling Stones\n- **E** – Eject\n- **F** – Universo
+        Paralelo\n- **G** – Pantaloneta\n- **H** – Octopus\n- **I** – Protóns\n- **J**
+        – Aranha Albina\n\n## Bloques Clásicos\n\n- **28. The Doors** – V5\n- **7.
+        Gastón a la meson** – V6\n- **24. Rolling Stones** – V8\n- **26. Amanhã vai
+        ser outro dia** – V9\n- **36. Universo Paralello** – V9\n- **47. Pantaloneta**
+        – V7\n- **45. Tapete mágico** – V10\n- **61. Aladim** – V11\n- **64. Vaqueros**
+        – V10\n\n![Escalador realizando el duro movimiento de gastón en el techo del
+        bloque Gastón a la Mesón](imagens/setor_rolling_stones_p3_i0.webp)\n\n> \"Cuando
+        todo lo que hay entre tú y el suelo es algo llamado seguridad.\"  \n> — *Alto
+        Estilo*\n\n![Alto Estilo: Apoyando tus aventuras desde 1988](imagens/setor_rolling_stones_p4.webp)\n\n*Alto
+        Estilo. Apoyando tus aventuras desde 1988. Visita el sitio altoestilo.com.*\n\n![Escalador
+        en el desplome del bloque Rolling Stones rodeado de vegetación nativa](imagens/setor_rolling_stones_p7_i0.webp)\n\n![Escalador
+        en techo horizontal con talón encajado en el bloque Universo Paralelo](imagens/setor_rolling_stones_p9_i0.webp)\n\n![Escalador
+        saliendo del techo del bloque Octopus con porteador y crash pads en la base](imagens/setor_rolling_stones_p12_i0.webp)\n\n>
+        \"Línea Stretch Limits: Alto rendimiento para deportes outdoor.\"  \n> — *4Climb*"
+      hash_origem: 2a3d6e6ac849d2c1
+      origem: ia
+  in2Xla2JBPQcTY:
+    descricao:
+      texto: ¡Bloque clásico de techo! Sale de dos regletas y escala con movimientos
+        clásicos para salir de la cueva, con una salida fácil.
+      hash_origem: 17e78b6ce7def722
+      origem: ia
+  isQ4yjkNnX6l2N:
+    descricao:
+      texto: Salida sentado con las manos juntas en una laja invertida y escala comprimiendo
+        el “módulo”.
+      hash_origem: 098fb2c7657efb32
+      origem: ia
+  isbiK0AJiugz4Q:
+    descricao:
+      texto: Proyecto que escala “Destino oposto” (5) hasta la mitad del desplome
+        y sigue recto para salir por la proa.
+      hash_origem: 7fbd14db58de8d2e
+      origem: ia
+  it9URqn15smHsO:
+    descricao:
+      texto: Sale sentado con la mano izquierda en una repisa y la derecha en una
+        regleta, hace una travesía hacia la izquierda y termina recto en la parte
+        alta.
+      hash_origem: c7c766a351bacee4
+      origem: ia
+  ixm51lDIZJCC9X:
+    descricao:
+      texto: Salida con ambas manos juntas en el romo de la derecha y entra en el
+        final de “Bagagem” (21).
+      hash_origem: e52154c2b38171cf
+      origem: ia
+  j0zVpp9Lm1SDtX:
+    descricao:
+      texto: Salida sentado con las manos juntas en un pico y sigue recto.
+      hash_origem: 9a595bcbb53d5880
+      origem: ia
+  j2yxjEv5XJyUDQ:
+    descricao:
+      texto: Sale como “Laranja mecânica” (20) y sigue por la fisura.
+      hash_origem: c38fd0a70d59f18c
+      origem: ia
+  jCjUZlPcILFfVj:
+    descricao:
+      texto: Escala la cara desplomada del bloque saliendo bajo, con las manos juntas
+        en un gran invertido.
+      hash_origem: a32ac1ac54e7d65f
+      origem: ia
+  jD3BcCcMbAgcPr:
+    descricao:
+      texto: Salida sentado con las manos juntas en la regleta más baja (sin usar
+        la roca que apoya el bloque) y escala recto.
+      hash_origem: a9a50b107a2133e7
+      origem: ia
+  jqM0mKITqM8HWS:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un canto pequeño y sube recto
+        por regletas.
+      hash_origem: 784e3ac0ea9d51a7
+      origem: ia
+  k50YTMqsbmNSLj:
+    descricao:
+      texto: Highball que escala la fisura.
+      hash_origem: 9312ef94c6666732
+      origem: ia
+  k6pjyNoZouY2rf:
+    descricao:
+      texto: Es “Caranguejeira” (56) saliendo desde “Abismo” (52). Saliendo por “Quero
+        mais” (58) es Comprimido v8.
+      hash_origem: 7ab67cc0d6032247
+      origem: ia
+  k7WAdPJsT5WzlQ:
+    descricao:
+      texto: Salida de pie con la mano izquierda alta en un canto y la derecha en
+        una micro-regleta lateral, por encima del canto grande de Energético (33).
+      hash_origem: d17a4dda5c44432b
+      origem: ia
+  kCGQWGq1HYSVs8:
+    descricao:
+      texto: Sale sentado con la mano izquierda en una repisa invertida y la derecha
+        en una regleta, ambas bajo el techo, y escala la pared vertical con un paso
+        clave bien definido.
+      hash_origem: d9327818739b6656
+      origem: ia
+  kFIIwjBbIQaklo:
+    descricao:
+      texto: Sale con las manos juntas en una gran laja y escala por buenas presas
+        hasta una salida tranquila.
+      hash_origem: 6d6c8d57b00ed7e5
+      origem: ia
+  kMhXdT69S5Ss5c:
+    descricao:
+      texto: Comienza sentado con las manos en buenas presas y escala la arista.
+      hash_origem: 88983d35e179407c
+      origem: ia
+  kZYUwpDIYjOTdd:
+    descricao:
+      texto: Sale con la mano derecha en una regleta, la izquierda en un cazo y escala
+        por buenas presas.
+      hash_origem: 75641ddc66c6e03f
+      origem: ia
+  kdBfmBP950TvI6:
+    descricao:
+      texto: Proyecto que sale más al fondo de la cueva y escala una secuencia dura
+        en el techo, terminando como “Abrigo de ferro” (6).
+      hash_origem: e196877b262dfd4a
+      origem: ia
+  knOYgNlGW6FM3e:
+    conteudo:
+      texto: |-
+        # Historia
+
+        **1991** – Pedra Rachada comienza a ser explorada por tres jóvenes amigos de apenas 16 años: Fabiano Fernandes, Eustáquio y Emerson Azevedo, «Caverna». No tenían coche, subían caminando desde Sabará hasta el sector y buscaban las rocas más altas para escalar en *top rope*: accedían a lo alto del bloque y montaban la reunión con el material que tenían en aquella época.
+
+        **1992** – Los tres amigos empezaron a frecuentar otras zonas de escalada de Minas Gerais, como la Serra do Cipó y la Pedra Branca, y la escalada en Pedra Rachada quedó abandonada durante un tiempo.
+
+        **1996** – Una nueva pandilla comenzó a visitar el sector. Los chicos Chander Cristian, Dalber Fernandes «Bim», Francisco Queiroz «Chico» y Gustavo Rocha «Passarinho» apenas conocían la escalada o el búlder, pero les encantó la idea de subir rocas y vivir aventuras en el lugar. Por aquel entonces no tenían equipo y escalaban con zapatillas de fútbol sala. Les apasionaba el deporte, escalaban algunos bloques más duros e incluso se arriesgaban en algunos *highballs*.
+
+        **1998** – Chander, Bim, Chico y Passarinho hicieron un curso de escalada con Emerson «Caverna», lograron comprar su primer equipo y comenzaron a frecuentar zonas de escalada deportiva. Una vez más, Pedra Rachada cayó en el olvido.
+
+        **2000/2001** – Christian Fernandes volvió a animar al grupo de Chander y Bim, y retomaron la exploración de Pedra Rachada. ¡En aquel período se abrieron al menos 20 bloques en los Bloques 1 y 2!
+
+        **2004** – Tras una madrugada de mucha charla, los escaladores Felipe Álvares, «Cabeção», y Gustavinho Fontes decidieron conocer Pedra Rachada. Llamaron a Emerson «Caverna» y a las 4 de la mañana pasaron por su casa para emprender la aventura. Al amanecer ya habían escalado mucho en los Bloques 1 y 2, y a primera hora regresaron a trabajar. Maravillados con la belleza y el potencial de Pedra Rachada, empezaron a correr la voz y a reunir amigos para escalar allí.
+
+        **2005** – Ese año, Belo Horizonte acogió el Campeonato Brasileño de Escalada. La capital recibió a grandes referentes de la escalada brasileña como Tiago Veloso, Mateus Veloso y Diogo Ratacheski. Felipe «Cabeção» y Gustavinho aprovecharon la ocasión y llevaron al grupo a conocer Pedra Rachada. ¡Aquel día se abrieron «Tosco» v8, «Rollings Stones» v8 y «Gaston a la meson» v6, grandes clásicos del sector!
+
+        **2005** – En agosto de ese mismo año, Felipe «Cabeção» y Gustavinho, muy volcados con el sector, decidieron organizar el 1.er Festival de Pedra Rachada.
+
+        **2007** – ¡Cabeção lanza, junto con Daniel Mentes, «TioDan», el primer croquis de Pedra Rachada! Se presentó en el 3.er Festival de Pedra Rachada, un evento de gran repercusión que impulsó y dio a conocer el sector en todo Brasil.
+
+        **2009** – ¡El escalador Rafael Passos realiza la primera ascensión (FA) de «Projeto Sabará» y propone el grado v12, la línea más clásica del lugar! Sigue siendo hasta hoy el bloque más difícil abierto en el sector.
+
+        **2012** – Felipe «Cabeção» y Daniel «TioDan» organizaron la 1.ª Acción *Pedra Rachada de Cara Nova*. La jornada consistió en limpiar los senderos y mejorar las zonas de caída de los bloques, moviendo piedras y construyendo contenciones en huecos o bajadas pronunciadas, con el objetivo de cuidar el sector y hacerlo más seguro para la práctica de la escalada. Estas jornadas se convirtieron en una tradición de la zona.
+
+        **2014** – Se publica la guía *Guia de Escalada Pedra Rachada Bouldering* durante el 10.º Festival Pedra Rachada Bouldering, en homenaje al aniversario del sector: ¡un regalo para los amantes del búlder! Fue la primera guía completa de escalada publicada en Brasil, y el festival contó con la presencia de grandes escaladores de todo el país.
+      hash_origem: d1af25a5c3519288
+      origem: ia
+    titulo:
+      texto: Historia
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  ky1HtFKgCKvjhM:
+    descricao:
+      texto: Sale como “Primavera” (43), hace algunos movimientos y, en vez de seguir
+        a la izquierda por buenos cantos, sale por la derecha pasando por un paso
+        clave técnico.
+      hash_origem: c8ebbd837b31b058
+      origem: ia
+  kzBZEahT1FKpZW:
+    descricao:
+      texto: Comienza como Borboleta (1) y, en lugar de ir hacia la arista, sigue
+        recto por una línea de regletas hasta salir por la parte más alta del bloque.
+      hash_origem: e8a07fc98b0140e4
+      origem: ia
+  l0BtBWhuHMpgoU:
+    descricao:
+      texto: Salida de pie con la mano izquierda en una regleta y la derecha en un
+        invertido bajo, escalando en compresión por la arista roma.
+      hash_origem: 01cf129b550df9d2
+      origem: ia
+  lcfZW2QvYQxkHM:
+    descricao:
+      texto: Sale sentado con la mano izquierda en un saliente y la derecha en un
+        buen cazo, pasa por una repisa y sale por la gran laja.
+      hash_origem: 670e1ff4d12072b8
+      origem: ia
+  lhMvXrCQSCVEY0:
+    descricao:
+      texto: Sale con las manos juntas en dos pequeñas regletas más abajo en el techo
+        y entra en “Testarossa” (14).
+      hash_origem: d41f9aa60a6a26e4
+      origem: ia
+  lrnM8jDDAlTeqv:
+    descricao:
+      texto: Sale de pie con las manos en dos regletas cortantes en la fisurita y
+        escala hacia la derecha en dirección a la arista.
+      hash_origem: 12262a5a5b801b99
+      origem: ia
+  ltVfeHriXX54zw:
+    descricao:
+      texto: Sale desde “Proteste já” (59) y termina en “Pantaloneta” (47).
+      hash_origem: c6df82cf54783730
+      origem: ia
+  m5KSKHA1BNAond:
+    descricao:
+      texto: Salida de pie desde 2 regletas/cantos invertidos, haciendo un movimiento
+        fuerte a un buen cazo y terminando por «Taco o fogo» (4).
+      hash_origem: e4fa46e8440490aa
+      origem: ia
+  m8xOBpL7xav5yq:
+    descricao:
+      texto: Salida sentado con las manos juntas en un canto, escala por unas regletas
+        y, antes de salir, atraviesa hacia la izquierda con un movimiento dinámico
+        hacia un pico/canto.
+      hash_origem: 3f01e574a984bc1d
+      origem: ia
+  mFR1T5Vy4nRihH:
+    descricao:
+      texto: Sale de “Escala e desescala” (39) y termina en “Sai de reto” (43).
+      hash_origem: 09e45c6f7c55430a
+      origem: ia
+  mH9UMRDep84NtG:
+    descricao:
+      texto: El bloque más accesible del sector; sale de pie en buenas presas y escala
+        recto hasta una salida fácil.
+      hash_origem: 2af2568a3d4ffd0e
+      origem: ia
+  mO3oa0oNDd0937:
+    descricao:
+      texto: Sale de pie en el “módulo” y sale recto por arriba pasando por la fisura.
+        ¡Cuidado con presas que pueden llegar a romperse!
+      hash_origem: 55ee0daf59f01463
+      origem: ia
+  mRG7JjKQXHkjVz:
+    descricao:
+      texto: Saliendo desde la “proa”, justo después del “deck”, terminando en “Teto
+        da aranha” (49).
+      hash_origem: 86ae73b5ab1258e8
+      origem: ia
+  mr3y8M9CmEN5Mm:
+    descricao:
+      texto: Bloque con salida sentado con las manos juntas en una buena presa al
+        fondo de la cueva. Haz unos movimientos potentes hasta salir de la cueva y,
+        en lugar de subir recto por los relieves quebradizos, atraviesa por la izquierda
+        para terminar en “Zafar” (47).
+      hash_origem: 10bb657c29ce3685
+      origem: ia
+  myxuj5Jn4Zoihl:
+    descricao:
+      texto: Salida sentado de “Aderência” (3) que comienza con la mano izquierda
+        en una pequeña regleta lateral y la derecha abierta en otra regleta.
+      hash_origem: 2da11281ccde9914
+      origem: ia
+  n0oAaiAr9TODeg:
+    descricao:
+      texto: Bloque con un movimiento inicial muy técnico que sale de pie con la mano
+        izquierda en un romo en oposición y la derecha en un invertido bajo, finalizando
+        en «Verticale» (20).
+      hash_origem: 648ae441a6c26f40
+      origem: ia
+  n2lQJAYPpovSwh:
+    descricao:
+      texto: Comienza con las manos en las regletas del labio del techo, justo a la
+        izquierda del árbol, y sigue recto por los cristales.
+      hash_origem: 8ea2ac3f79a34f27
+      origem: ia
+  nACBX89aEy56A5:
+    descricao:
+      texto: Sale sentado con las manos juntas en una repisa triangular y escala recto.
+      hash_origem: 06ac1700d0446f7f
+      origem: ia
+  nDW5ChYkfFHJMg:
+    descricao:
+      texto: Variante de “Corona” (32) que comienza como “Chivas SDS” (23), entra
+        en “Backer” (19) y termina en “Hanuman” (17).
+      hash_origem: a7d52f4499861a8a
+      origem: ia
+  nIymZQz8SYLnRY:
+    descricao:
+      texto: Salida de pie con las manos juntas en un romo y sigue por la fisura hasta
+        una salida fácil por arriba.
+      hash_origem: 1918a3d35d94ca63
+      origem: ia
+  nKJb8UpDlIxoSL:
+    descricao:
+      texto: Salida de pie con las manos juntas en un cazo y escala recto.
+      hash_origem: 39420bfbd49337a9
+      origem: ia
+  njmE5ITmXutiN8:
+    descricao:
+      texto: Sale desde “Buraco negro” (59) y termina en “Hard crimp” (44).
+      hash_origem: 92eef6e46452b589
+      origem: ia
+  nsF3x2WBZncYhf:
+    descricao:
+      texto: Sale sentado con las manos juntas en unas regletas/agujeros y hace una
+        diagonal hacia la izquierda por regletas.
+      hash_origem: 439f86d884913242
+      origem: ia
+  o5VAuvJWTiwCwG:
+    descricao:
+      texto: Sale sentado con las manos juntas en dos regletas/cristales, hace un
+        movimiento potente hasta la salida de “Aresta visual” (9) y termina como este.
+      hash_origem: 27cc6f615ac2ba3e
+      origem: ia
+  oCcydj1LyWLKpw:
+    descricao:
+      texto: Sale como “No stress the boulder” (5), pero desde el canto se dirige
+        hacia la arista pasando por una buena regleta.
+      hash_origem: bd4d0e7c33966561
+      origem: ia
+  oF1je6BKxun04P:
+    descricao:
+      texto: Salida de pie con las manos en dos cantos, atraviesa hacia la derecha
+        y domina.
+      hash_origem: 81df111627511cd3
+      origem: ia
+  oIA7VJYDSydyTf:
+    descricao:
+      texto: Comienza de pie con las manos en las regletas del centro del bloque y
+        atraviesa en diagonal hacia la izquierda por una línea de regletas.
+      hash_origem: b569360edf4ee727
+      origem: ia
+  oYfnw194M0Ql5A:
+    descricao:
+      texto: Sale como “Teto da aranha” y domina por la derecha del techo, pasando
+        por un gastón.
+      hash_origem: 16c4fc6997667bf5
+      origem: ia
+  oedGgIEHDEjLyk:
+    conteudo:
+      texto: |-
+        # Ecoturismo
+
+        En Sabará, el ecoturismo se puede practicar principalmente en Arraial Velho y Pompéu, pequeñas aldeas a orillas de la Estrada Real. Además, la ciudad alberga la hermosa Área de Protección Ambiental (APA) da Serra da Piedade, de la que forma parte Pedra Rachada. Con vegetación de campos ferruginosos, esta APA posee una gran riqueza y diversidad de especies, con diversos recorridos por sus senderos de Mata Atlántica.
+
+        En estas zonas, el visitante disfruta de un contacto singular con el entorno natural. Muchos deportistas ya practican allí senderismo, ciclismo de montaña y búlder, y en ciertas áreas también es posible hacer paseos a caballo.
+
+        Además de promover el bienestar de la población local, el ecoturismo fomenta un mayor contacto del ser humano con el medio natural y crea una nueva relación con él, incentivando la preservación de los recursos naturales y la valoración de la vida. Es uno de los principales medios de educación sostenible y formación de una conciencia ambientalista mediante la interpretación del entorno.
+
+        ![Contemplación y actividades en la naturaleza en la APA da Serra da Piedade](imagens/ecoturismo_p0_i0.webp)
+
+        En Sabará también es posible visitar parques ecológicos de forma gratuita:
+
+        ## Parque Eco Pedagógico Quinta dos Cristais
+
+        El parque cuenta con una amplia zona verde situada en la parte sur de la ciudad, en la carretera hacia Olaria en el barrio Adelmolândia. Ofrece diversas atracciones como el Museo Temático de la Esclavitud, el Museo de Antigüedades, el Museo de Nanoescultura, senderos, hermosas vistas panorámicas de la región, nacientes de agua y arroyos. El parque abre al público los fines de semana y festivos, de 11:00 a 19:00 h. La entrada es gratuita.
+
+        - **Dirección:** Rua Gavião, 1 - Adelmolândia
+        - **Información:** www.quintadoscristais.com.br / (31) 3671-3241.
+
+        ## Parque Natural Municipal Chácara do Lessa
+
+        A pocos metros del centro histórico, el visitante puede contemplar la naturaleza y recorrer ruinas y minas remanentes de los siglos XVIII y XIX. Desde su mirador se disfruta de una bellísima vista panorámica de la región. Ofrece senderos interpretativos y caminatas cortas. El parque abre de martes a domingo, de 08:00 a 16:00 h, y la entrada es gratuita.
+
+        - **Dirección:** Rua Arthur Lima Júnior, s/nº - Terra Santa
+        - **Información:** semma@sabara.mg.gov.br / (31) 3671-2282 / (31) 3672-7694
+
+        ## Bosque Alfredo Machado
+
+        Ubicado en el centro histórico, cuenta con zonas verdes, vivero, cascada, senderos cortos, área de descanso y pista para caminar. Actualmente alberga también la Secretaría Municipal de Medio Ambiente. El parque abre de martes a domingo, de 08:00 a 16:00 h, y la entrada es gratuita.
+
+        - **Dirección:** Av. Serafim Mota Barros s/n – Centro
+        - **Información:** semma@sabara.mg.gov.br / (31) 3671-2282 / (31) 3672-7694
+      hash_origem: 36363a82ee5297eb
+      origem: ia
+    titulo:
+      texto: Ecoturismo
+      hash_origem: 8c1e7a6094d91d83
+      origem: ia
+  oqgqj8KsgyyVbf:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un cuerno/cazo y escala hacia
+        la derecha terminando por buenas presas.
+      hash_origem: e0b6287000c7d3f0
+      origem: ia
+  ox58e5UmPF2xTL:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un buen cazo y atraviesa hacia
+        la izquierda por el desplome, terminando como “Destino oposto” (4).
+      hash_origem: ab7cb022edbb6ea4
+      origem: ia
+  oy3HCAmP1NNxTJ:
+    descricao:
+      texto: Salida de pie con las manos juntas en una presa invertida y escala recto.
+      hash_origem: b8ec0db0f2eed07e
+      origem: ia
+  p1HSEXAv0ionNk:
+    descricao:
+      texto: Comienza sentado con la mano izquierda en el pico/regleta y la derecha
+        en un romo, y entra en el final de “Bagagem” (21).
+      hash_origem: db52730ce0be54cb
+      origem: ia
+  p8CcIcovwoFCGv:
+    descricao:
+      texto: Sale con las manos juntas en una repisa roma invertida en el techo y
+        encadena movimientos increíbles para salir de la cueva y superar la que es
+        una de las escaladas más exigentes de Pedra Rachada. También existe una salida
+        de pie para este bloque, con la mano izquierda alta en la regleta y la derecha
+        en la repisa roma invertida, llamada 7 “Medalha de lata” (V9).
+      hash_origem: 094d74d055ce55e5
+      origem: ia
+  pGCz7pTq0xq4ZR:
+    descricao:
+      texto: Salida sentado con la mano izquierda en un canto y la derecha en una
+        regleta contigua, siguiendo recto hasta una salida rara.
+      hash_origem: 6974b775401272f4
+      origem: ia
+  pOPzkaXSaMBhLe:
+    descricao:
+      texto: Comienza con las manos juntas en el agujero romo bajo el techo y escala
+        hacia la izquierda en dirección a la arista.
+      hash_origem: 00919a1e83c73770
+      origem: ia
+  pYn9qgamHOWUOh:
+    descricao:
+      texto: Salida sentado con ambas manos juntas en un canto invertido y entra en
+        «Medalha» (22).
+      hash_origem: 884ea1c47b0b94c8
+      origem: ia
+  paDvpeVAUzHPOh:
+    descricao:
+      texto: Sale sentado con las manos en las dos repisas obvias y escala por regletas,
+        saliendo del bloque por la izquierda.
+      hash_origem: 8db996681b9597b2
+      origem: ia
+  peoSaKCrDorXT8:
+    descricao:
+      texto: Empieza igual que «Fenda do biquíni» (14) y sale por la derecha del resalte.
+      hash_origem: 1aed46fdeb2da301
+      origem: ia
+  pwghcmmhGG1oKX:
+    conteudo:
+      texto: |-
+        # Sobre los autores
+
+        ![Luca Portilho y Nathalia Daneliczin](imagens/sobre_os_autores_p0_i0.webp)
+
+        Luca es deportista desde niño. Nació el 21 de marzo de 1988 en la ciudad de Uberlândia, Minas Gerais, donde no paraba de correr de un lado a otro. A los 12 años se mudó a Vila Velha, donde pasó su adolescencia practicando varios deportes, como carreras de aventura, triatlón y surf. ¡En 2010 conoció la escalada y se enamoró de ella! Llegó a Belo Horizonte a los 22 años, ciudad donde vive hasta hoy. Trabaja como equipador (*route-setter*) en un rocódromo y como *rigger* —encargado del montaje y desmontaje de estructuras— en el Cirque du Soleil. ¿Y en su tiempo libre? Ve vídeos de escalada y escala. Le encanta un bloque clásico, aunque su verdadera pasión son las vías y las paredes. Ávido de retos, sueña con escalar en Francia, cuna de este deporte. Otro de sus sueños es mudarse en medio del bosque y vivir al pie de una montaña repleta de vías clásicas. Se encuentra en una nueva etapa de su vida profesional: ha lanzado su primera guía de escalada y planea publicar nuevas guías muy pronto, consciente de la importancia de esta labor para la comunidad escaladora de Brasil.
+
+        Es un apasionado de la vida y la naturaleza, y tiene un corazón enorme. Es el escalador más apasionado que conozco.
+
+        Soy exjugadora de voleibol —jugué de los 8 a los 21 años, formé parte de la selección brasileña juvenil entre los 14 y los 17, disputé seis Superligas y le debo a este hermoso deporte todo lo que he logrado y aprendido hasta hoy, además de las maravillosas amistades que conservo— y estudiante de administración. Nacida en Belo Horizonte, apasionada por mi ciudad, las flores, el mar, el sol y la vida. Mi sueño es recorrer el mundo, nutrir mi alma, alimentarme de conocimiento y ser mejor persona cada día. Creo que la verdad y la sinceridad pueden cambiar el mundo. Creo que la felicidad es responsabilidad nuestra y debemos abrazarla cada día, viviendo de la mejor manera posible, haciendo el bien y amando mucho. Nací el 26 de agosto de 1991 y me llamo Nathalia Daneliczin. Este es mi primer libro publicado y aún espero escribir y publicar muchas ideas más.
+      hash_origem: 6064a77a744a5676
+      origem: ia
+    titulo:
+      texto: Sobre los autores
+      hash_origem: 48b3c97d72bf1f08
+      origem: ia
+  pzEIJUulJ484co:
+    descricao:
+      texto: Una auténtica prueba de resistencia que recorre todo el labio del bloque
+        de un extremo a otro.
+      hash_origem: 4d2bd448a5ee1c83
+      origem: ia
+  q1B1CcWGgGZD7y:
+    descricao:
+      texto: Sale sentado con las manos juntas en un cazo a la derecha de la arista,
+        atraviesa hacia la izquierda y termina como “Carioquinha” (15).
+      hash_origem: 7e02badb5539fa3d
+      origem: ia
+  qBvZz7GdYnhVKe:
+    descricao:
+      texto: Comienza con las manos juntas en un gran canto plano triangular y escala
+        en diagonal hacia la derecha, saliendo por arriba sobre romos.
+      hash_origem: d3e1e216a0ac6661
+      origem: ia
+  qFehUUpPqzUToA:
+    descricao:
+      texto: Sale con las manos juntas en una repisa/agujero escurrido en el techo
+        y escala recto, terminando como “Oval” (29).
+      hash_origem: d0200e289d2b0de3
+      origem: ia
+  qMm3dXKo8O21un:
+    descricao:
+      texto: Comienza con las manos en un gran canto romo y escala recto por regletas.
+      hash_origem: 4e8755a81f90d249
+      origem: ia
+  qPeywhSgAIVSpS:
+    descricao:
+      texto: Comienza sentado con las manos juntas en una repisa invertida, escala
+        comprimiendo el “módulo” y atraviesa el techo por la derecha, pasando por
+        algunas lajas y pinzas antes de salir por la chimenea.
+      hash_origem: be308335750af60f
+      origem: ia
+  qVOo6g5kmbH7XL:
+    descricao:
+      texto: Comienza con las manos juntas en un cazo grande, pasa por una laja y
+        termina recto.
+      hash_origem: 6a291ae961f07946
+      origem: ia
+  qWfML9BEmH1wSF:
+    descricao:
+      texto: Comienza como “Nova era” (30) y termina como “Yabadabadoo” (29).
+      hash_origem: 69761d38759f46af
+      origem: ia
+  qXsbKftz6eEoGs:
+    descricao:
+      texto: Salida de pie con la mano izquierda en una regleta y la derecha en un
+        gastón, y escala recto.
+      hash_origem: 0a5eb407c0d99931
+      origem: ia
+  qaUP5qpVGiRyTi:
+    descricao:
+      texto: Sale como “Escala e desescala” (39) y termina en “Ziglyn” (42).
+      hash_origem: 318b1ae642d88a35
+      origem: ia
+  qbMma91ipsZUmL:
+    descricao:
+      texto: Comienza con la mano derecha en el canto de oposición en el “módulo”
+        bajo el techo y la izquierda bien abierta en otro canto en compresión. Realiza
+        dos movimientos potentes hasta entrar en “Módulo” (18). La gran dificultad
+        de este bloque está en mantener bien la tensión corporal para no rozar la
+        roca de abajo.
+      hash_origem: b365dc6e05ce13eb
+      origem: ia
+  qcDWRtEs50DkL8:
+    descricao:
+      texto: Salida sentado con las manos juntas en dos regletas bajas a la izquierda
+        de la salida de “Zafar” (47) y escala en diagonal hacia la izquierda pasando
+        por cantos invertidos.
+      hash_origem: 5f3dc90f8989f03f
+      origem: ia
+  rGrYYEmxExufIw:
+    conteudo:
+      texto: |-
+        # Prefacio
+
+        Cuando mi mejor amigo ideó la guía de escalada de Pedra Rachada, en junio del año pasado, confieso que me sentí aprensiva. La cultura de croquis y guías de escalada en Brasil todavía no era tan fuerte; los croquis existentes los hacían apasionados del deporte que no podían dedicar su tiempo exclusivamente a desarrollar guías más elaboradas. Además, el trabajo de catalogar todos los bloques y líneas de escalada sería duro, complejo y largo para una sola persona.
+
+        Algún tiempo después, empecé a notar el rumbo que estaba tomando el proyecto y la importancia de ese trabajo para la comunidad escaladora de nuestro país.
+
+        Me involucré en el proyecto, me mudé de casa y pasé a ayudar en el relevamiento de información de las escaladas, de la ciudad de Sabará y de todos los datos necesarios para la guía. Hablábamos de escalada, búlder y Pedra Rachada las veinticuatro horas del día. En el desayuno, el almuerzo, por la tarde, en la cena, en la cama. En los cumpleaños de amigos, durante el Mundial de 2014. En la fila del cine y a veces durante la película. De hecho, no volvimos a ir al cine hasta terminar el libro.
+
+        Contamos con la ayuda de muchos amigos, pero hacíamos la mayor parte de las cosas en pareja, una tarea ardua para un peón de obra y una exjugadora de voleibol. Perdí la cuenta de cuántas veces fuimos a Pedra Rachada desde que comenzó a desarrollarse el proyecto. Nos esforzamos día y noche —son las 3:47 de la madrugada— trabajando duro para ofrecer el mejor contenido a un público apasionado por lo que hace.
+
+        Seis de los mejores fotógrafos de escalada de Brasil produjeron fotos maravillosas, la marca Pedra Rachada Bouldering surgió de las manos de un talentoso diseñador de Belo Horizonte y la Guía de Escalada Pedra Rachada Bouldering empezó a tomar forma.
+
+        Cada minuto valió la pena.
+
+        Luca le debe a la escalada su filosofía de vida, su salud y su alegría de vivir. No conozco a nadie más apasionado por la escalada que él, y esa pasión la puedes comprobar aquí, ¡en la Guía de Escalada más increíble jamás producida en Brasil!
+
+        **Nathalia Daneliczin**
+      hash_origem: ccf14375baed9e08
+      origem: ia
+    titulo:
+      texto: Prefacio
+      hash_origem: 23a32037cec96b7e
+      origem: ia
+  rRyWAHegxv7RNe:
+    descricao:
+      texto: Bloque de salida que empieza sentado con las manos en el labio.
+      hash_origem: 889bec709e2c39d2
+      origem: ia
+  rSnTo0oL4fdxAU:
+    descricao:
+      texto: Sale en la presa más al fondo de la cueva, pasa por un gran cazo romo
+        y sale por el hueco entre unos bloques.
+      hash_origem: 1260f38a2afeac5b
+      origem: ia
+  rdgXwLYq9J77Sr:
+    descricao:
+      texto: Variante de “Serra Malte” (30) que sale de “Chivas” (21), entra en “Backer”
+        (19) y termina en “Hanuman” (17).
+      hash_origem: a0ccfb797ab24e61
+      origem: ia
+  rfBHek5ZFDLvgM:
+    descricao:
+      texto: Comienza como “Dreadlock” (4), hace una travesía hacia la derecha por
+        la gran laja y sale recto por arriba.
+      hash_origem: b70334d46a5e5502
+      origem: ia
+  ruK2ChvKCGHihG:
+    descricao:
+      texto: Comienza sentado con las manos en dos gastons y sale por la parte baja
+        del bloque.
+      hash_origem: 1c0f2e0992012bbe
+      origem: ia
+  s4f7XudTyJSRQM:
+    descricao:
+      texto: Sale de dos regletas muy bajas y termina en “Marrentin carioca” (15).
+      hash_origem: 592cfe0024a48f4c
+      origem: ia
+  s57EkrSm1rRHf9:
+    descricao:
+      texto: Empieza sentado con las manos juntas en un canto de la arista y la sigue
+        hasta arriba.
+      hash_origem: d5866831787a9a27
+      origem: ia
+  sV2KwpHieKKL57:
+    descricao:
+      texto: Salida sentado con la mano izquierda en un canto y la derecha en un agujero/canto.
+      hash_origem: 5e8c4f37713adf3e
+      origem: ia
+  sZIwmA414YiZnR:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un buen canto, escala por buenas
+        presas y sal por la izquierda.
+      hash_origem: 5e589cbe6867cb19
+      origem: ia
+  sdhkyi0zRxcLed:
+    descricao:
+      texto: Sale con las manos en dos pinzas/cantos bajo el pequeño techo y escala
+        recto.
+      hash_origem: c725e313ab7b957c
+      origem: ia
+  sxdZPRBR1hC0Ix:
+    descricao:
+      texto: Variante de “Invasorzinho” (19) que continúa atravesando hacia la derecha
+        y termina en “The Doors” (28).
+      hash_origem: 168262a1f1d4644e
+      origem: ia
+  szLrJ03hLBMTXy:
+    descricao:
+      texto: Sale de pie con las manos en dos buenos cantos y escala hasta entrar
+        en “Jurubeba” (18), terminando como este. Terminando en “Hanuman” (17) es
+        “Múltipla escolha” (V8).
+      hash_origem: 0082bbd43ce74d92
+      origem: ia
+  t3IZuF38yZU4TF:
+    descricao:
+      texto: Comienza de pie con las manos juntas en un cazo y escala por una línea
+        de regletas en diagonal hacia la izquierda.
+      hash_origem: 8940b6909cc5fbe8
+      origem: ia
+  tGJjFXF4luW3Sl:
+    descricao:
+      texto: Variante de “Amanhã vai ser outro dia” (26) saliendo desde “Janis Joplin”
+        (23).
+      hash_origem: 6d814dc7cc15412a
+      origem: ia
+  tMSHq1RCIEaCim:
+    descricao:
+      texto: Sale sentado con las manos en dos regletas y escala “la ola”.
+      hash_origem: d4981a699cecc782
+      origem: ia
+  tRyDwsk7WLKaYt:
+    descricao:
+      texto: Extensión de “Gastón a la meson” (7) saliendo desde dos agujeros más
+        abajo.
+      hash_origem: c14ce3a9f234952a
+      origem: ia
+  tgsjTugwgyR4wq:
+    descricao:
+      texto: Final del proyecto de la fisura. Sale de pie en dos pequeñas regletas/repisas
+        de la fisura y encadena una secuencia de movimientos potentes y sin pies hasta
+        los cazos, terminando por “Aresta visual” (9).
+      hash_origem: 5d259e7ea4c33e54
+      origem: ia
+  tjK6SZyPJR89bd:
+    descricao:
+      texto: Sale sentado abrazando la roca con la mano derecha en una pinza/cazo
+        y la izquierda dentro de la cueva en una regleta, y escala en diagonal hacia
+        la izquierda por la cara vertical usando regletas. Saliendo por “Quero mais”
+        (58) es Armadeira v7.
+      hash_origem: 768cbd4e9d9181c7
+      origem: ia
+  tmbl883ZxStVLU:
+    descricao:
+      texto: Sale como “Hard core” (33) y atraviesa hasta la arista derecha del bloque,
+        terminando como “Rave” (38).
+      hash_origem: 1992af51482aaac3
+      origem: ia
+  tvaWjboex3AXb1:
+    descricao:
+      texto: Salida sentado con las manos en dos presas invertidas en el techo y escala
+        en diagonal hacia la derecha.
+      hash_origem: 94420591188ec92e
+      origem: ia
+  tzf2d1BeT5vvB2:
+    descricao:
+      texto: Sale con la mano derecha en el canto de oposición en el módulo bajo el
+        techo y la izquierda en gastón en la regleta justo encima del techo. Escala
+        recto pasando por presas de distintos estilos y domina el bloque.
+      hash_origem: 42a5b1b811ed522a
+      origem: ia
+  u29cekP2By8WEh:
+    descricao:
+      texto: Sale desde “Rolling Stones” (24) y, en lugar de seguir recto por el desplome,
+        atraviesa hacia la izquierda hasta las regletas de “Invasorzinho” (19) terminando
+        por él. Saliendo desde “Janis Joplin” (23) es Woodstock v10.
+      hash_origem: a605acdb7f44d434
+      origem: ia
+  u3GH2EF68VFGaY:
+    descricao:
+      texto: Comienza sentado con la mano derecha en un agujero y la izquierda en
+        una repisa escurrida, encadena una secuencia de movimientos de mucha tensión
+        corporal hasta el labio y termina con una salida técnica.
+      hash_origem: 71c2fe384b5ef576
+      origem: ia
+  uFP6AiK9oJPbp0:
+    descricao:
+      texto: Variante de Gaston as avessas (24), saliendo por “Ergot” (26).
+      hash_origem: 722404a4794975cf
+      origem: ia
+  uLcbrhyvMrCjNU:
+    descricao:
+      texto: Uno de los primeros bloques abiertos en el sector. Sale como “Velocípede”
+        (6) y escala hacia la derecha pasando por un cazo, un invertido y un romo
+        hasta el “módulo”, terminando recto por buenas presas.
+      hash_origem: 343868a4ca028166
+      origem: ia
+  urgscxU5OKv7Bx:
+    descricao:
+      texto: "Con una gran concentración de bloques, principalmente del circuito amarillo,
+        Deslize es también la cuna del bloque de Pedra Rachada con mayor número de
+        encadenamientos registrados en 8a.nu: el megaclásico “Lua cheia” V5. En este
+        sector también se encuentra el primer bloque abierto en un techo en Pedra
+        Rachada, el increíble “Terceira entrada” V7, además de muchas otras líneas
+        clásicas como el lance de “Carne moída” V6, “Deslize” V8 y “Hey Fred”, ¡un
+        V10 al más puro estilo compresión de Pedra Rachada!\n\n## Acceso (15 min)\n\nPara
+        acceder a este sector desde el “Estacionamento 2”, toma el sendero principal
+        justo enfrente y sigue recto. Al pasar el “Bloco 1” a tu derecha, continúa
+        por el sendero que sube junto a él durante 2 minutos más y llegarás al primer
+        bloque de este sector, “Lua cheia”. Todos los demás bloques se encuentran
+        a menos de 50 m de allí.\n\n## Mapa de Bloques\n\n![Mapa esquemático de bloques
+        del Sector Deslize](imagens/setor_deslize_p1_i1.webp)\n\n### Bloques\n- **A**
+        – Lua Cheia\n- **B** – Deslize\n- **C** – Pequenino\n- **D** – Bagagem\n-
+        **E** – Hey Fred\n- **F** – Bom Boulder\n- **G** – Rei Leão\n- **H** – Musgo
+        Centenário\n- **I** – Zafar\n\n### Conexiones de Senderos\n- Sendero al noroeste
+        hacia el **Sector Yin Yang**\n- Sendero al oeste hacia el **Sector Rolling
+        Stones**\n- Sendero al este procedente del **Sector Entrada**\n- Sendero al
+        sureste hacia el **Sector Sono do Calango**\n\n## Bloques Clásicos\n\n- **42.
+        Musgo centenário** – V1\n- **1. Rala peito** – V2\n- **6. Lua cheia** – V5\n-
+        **15. Terceira entrada** – V7\n- **21. Bagagem** – V6\n- **11. Deslize** –
+        V8\n- **26. Hey Fred** – V10\n\n> \"Lo más importante no es llegar a la cumbre,
+        sino intentarlo y aprender algo por el camino.\"  \n> — *Ester Sabadell*\n\n![Escalador
+        en bloque clásico con vista panorámica de la sierra](imagens/setor_deslize_p3_i0.webp)\n\n![Escalador
+        ejecutando movimiento de talón en techo](imagens/setor_deslize_p5_i0.webp)\n\n>
+        \"El tiempo dura lo suficiente para quienes saben aprovecharlo.\"  \n> — *Leonardo
+        Da Vinci*\n\n![Escalador dominando la cima de un bloque imponente](imagens/setor_deslize_p7_i0.webp)\n\n![Escalador
+        en techo desplomado con mar de nubes al fondo y porteador con crash pad](imagens/setor_deslize_p9_i0.webp)\n\n![Proyecto:
+        Expedição Am420nia 2015 en Salto Angel, Venezuela](imagens/setor_deslize_p10_i0.webp)\n\n*Salto
+        Angel, Venezuela. 979 metros, la cascada más alta del mundo. Proyecto: Expedição
+        Am420nia 2015. Visita el sitio am420nia.com y entérate de cómo participar
+        en esta aventura.*\n\n![Detalle de las manos del escalador en las presas](imagens/setor_deslize_p11_i0.webp)"
+      hash_origem: 28114cfa84aecdba
+      origem: ia
+  v2GePxaARzQw4x:
+    descricao:
+      texto: Comienza de pie con las manos en dos regletas y escala recto por la placa
+        vertical técnica y sin pies.
+      hash_origem: 87d8c004a9a3c2ec
+      origem: ia
+  vF8RZ3qWHTpOZg:
+    descricao:
+      texto: Salida sentado con las manos en el labio del pequeño techo y domina la
+        salida.
+      hash_origem: 4a54c046dec63248
+      origem: ia
+  vFO52j09RcWfMT:
+    descricao:
+      texto: Salida sentado con la mano izquierda en un agujero y la derecha en una
+        regleta, y escala la arista.
+      hash_origem: 8a6c95380853b273
+      origem: ia
+  vRSD9c4FX1Cj6x:
+    descricao:
+      texto: Comienza como “Tangente” (3) y sigue recto por la pared ligeramente desplomada.
+      hash_origem: 9136969303d51a3a
+      origem: ia
+  vTCuBTiO5Vxa50:
+    descricao:
+      texto: "Sector con los proyectos más difíciles de Pedra Rachada, algunos de
+        ellos extensiones del clásico “Abrigo de ferro”, un V11 sólido de movimientos
+        únicos. El bloque “Fogos de Vênus”, que sostiene al bloque Abrigo de Ferro,
+        cuenta con algunas de las escaladas verticales más divertidas de toda la zona.
+        Por su parte, el bloque “Tubarão” posee uno de los techos más explorados de
+        Rachada, con varias líneas y variantes increíbles que garantizan mucha diversión
+        a los escaladores del circuito amarillo.\n\n## Acceso (25 min)\n\nPara acceder
+        a este sector desde “Estacionamento 2”, sigue el sendero principal que pasa
+        a la izquierda de “Bloco 1” y a la derecha del bloque “Lua cheia”, y sube
+        hasta el bloque “Rolling Stones”. A partir de ahí hay dos opciones: para los
+        bloques “Fogos de Vênus” y “Abrigo de ferro”, rodea el bloque “Rolling Stones”
+        por la izquierda y toma el sendero que sube a la derecha durante 3 min. Para
+        acceder a “Tubarão” y los demás bloques, rodea el bloque “Rolling Stones”
+        por la derecha y toma el primer sendero ancho a la izquierda, subiendo durante
+        5 min.\n\n## Bloques Clásicos\n\n- **3. Fogos de Vênus** – V2\n- **2. Vênus**
+        – V3\n- **15. Tubarão** – V5\n- **21. Chivas** – V7\n- **6. Abrigo de ferro**
+        – V11\n\n![Escalador sujetando una regleta en techo](imagens/setor_tubarao_p3_i0.webp)\n\n##
+        Bloques del Sector\n\n- **Bloco A – Fogos de Vênus**: bloques 1 a 5.\n- **Bloco
+        B – Abrigo de Ferro**: bloques 6 a 10.\n- **Bloco C – Meteoro**: bloques 11
+        y 12.\n- **Bloco D – Tubarão**: bloques 13 a 37.\n- **Bloco E – Hindu**: bloque
+        38.\n- **Bloco F – Ganesh**: bloque 39.\n- **Bloco G – Croissant**: bloques
+        40 y 41.\n- **Bloco H – Túnel do Vento**: bloques 42 y 43.\n\n![Escalador
+        saliendo por el labio con presas de regleta](imagens/setor_tubarao_p5_i0.webp)\n\n>
+        \"Es imposible evaluar la fuerza que poseemos sin medir el tamaño del obstáculo
+        que podemos vencer, ni el valor de una acción sin conocer el sacrificio que
+        conlleva.\"  \n> — *H. W. Beecher*\n\n![Publicidad Tom Alves Fotografia Outdoor](imagens/setor_tubarao_p6_i0.webp)"
+      hash_origem: afb98548577a4c98
+      origem: ia
+  vYvQn0umxFCDSL:
+    descricao:
+      texto: Sale de pie con la mano izquierda en la regleta/agujero más bajo y la
+        derecha en una pinza debajo del techo; hace unos movimientos en el techo y
+        un dinámico a un buen cazo en la arista izquierda. Saliendo desde la “proa”,
+        justo después del “deck”, es Pantalones v9 ★★.
+      hash_origem: 500bcd0497c52582
+      origem: ia
+  vcq6wl9FqoYBuH:
+    descricao:
+      texto: Comienza de pie con las manos en un canto/romo y sube recto.
+      hash_origem: aca06ec6153b1216
+      origem: ia
+  vjOagg8UIkG2r0:
+    descricao:
+      texto: Comienza como “Proteste já” (59) y termina como “Caranguejeira” (56).
+      hash_origem: f8e5179d10715513
+      origem: ia
+  vxzTlMaSXvvYhb:
+    descricao:
+      texto: Sale desde “Buraco negro” (59) y sale por “Quero mais” (58).
+      hash_origem: 7b816c61041b4466
+      origem: ia
+  w6pNrcX8OKpUO7:
+    descricao:
+      texto: Salida sentado con las manos juntas en un buen canto y una regleta, y
+        escala por regletas a la derecha de la proa.
+      hash_origem: 5da8943cb11bc6a0
+      origem: ia
+  w8139ceg1G99bI:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un cuerno y una regleta, y sube
+        recto.
+      hash_origem: 79212bf3c2272f90
+      origem: ia
+  wBnIJo84rbqj0a:
+    descricao:
+      texto: Comienza con las manos en dos buenos cantos laterales en la piedra más
+        profunda de la cueva, pasa al otro bloque y atraviesa todo el techo para salir
+        por el bloque encajado sobre el árbol en la boca de la cueva.
+      hash_origem: 6a1fa8b83a66330d
+      origem: ia
+  wPZ2kDIVbOvXJr:
+    descricao:
+      texto: Comienza con las manos juntas en un canto plano en oposición y escala
+        en diagonal hacia la izquierda por buenas presas.
+      hash_origem: 64bdeb1fa93b339a
+      origem: ia
+  wWCvLUX0b7lAf3:
+    descricao:
+      texto: Comienza con la mano derecha en el saliente y la izquierda en el agujero,
+        y escala en diagonal hacia la izquierda por buenos cantos.
+      hash_origem: b70d5a1b38c77a12
+      origem: ia
+  wZJ977AVAc4ADg:
+    descricao:
+      texto: Sale de un canto más a la derecha, hace dos movimientos potentes, entra
+        en “Rei Leão” (36) y termina por él.
+      hash_origem: b388cc27a10ccfa7
+      origem: ia
+  wg8ZaQ3d0k2RAZ:
+    descricao:
+      texto: Sale como “Despenado” (13) y escala en diagonal hacia la izquierda terminando
+        en la parte alta del bloque.
+      hash_origem: b445e69bc72a3f35
+      origem: ia
+  wsdvBGnYM34l4W:
+    descricao:
+      texto: Sale de pie con las manos juntas en el cazo del “módulo”, atraviesa hacia
+        la izquierda por los agujeros y termina en el extremo izquierdo del bloque
+        por los pequeños cantos rugosos.
+      hash_origem: 5abd399478ce96dd
+      origem: ia
+  x1LXbRsFidPzfi:
+    descricao:
+      texto: Comienza sentado con las manos juntas en dos regletas pequeñas y hace
+        un movimiento potente hacia una repisa a la izquierda, terminando por buenos
+        cantos.
+      hash_origem: 63f653a228f5cdac
+      origem: ia
+  x8wUPYUJLBobGz:
+    descricao:
+      texto: Salida de pie con las manos juntas en un cazo invertido, escala la placa
+        vertical y realiza una salida técnica. Saliendo por “Ergot” (26) es Calango
+        hidráulico V7.
+      hash_origem: 046b665b38447c1e
+      origem: ia
+  x9i9s722cax0Ch:
+    descricao:
+      texto: 'Un bloque clásico al más puro estilo Pedra Rachada: ¡mucha compresión!
+        Comienza de pie abrazando la roca con la mano derecha en un canto de oposición
+        y la izquierda en una pinza alta, y escala hacia la izquierda dominando el
+        pequeño módulo.'
+      hash_origem: fc8a46c0724efefa
+      origem: ia
+  xGCF7hV9FgP7AY:
+    descricao:
+      texto: Escala “Bicicletinha 2000” (7) hasta el romo y luego sigue hacia la derecha
+        pasando por unas regletitas y un gastón hasta un movimiento potente de derecha
+        a un pequeño cuerno, en lugar de usar el “módulo” de la izquierda.
+      hash_origem: 41e575a9c9524e12
+      origem: ia
+  xHfXCQ9OUmsJr5:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un cazo grande y escala recto
+        por pequeños cantos rugosos.
+      hash_origem: 56230d0a5b0ce3da
+      origem: ia
+  xLTmHxR0v6yqxr:
+    descricao:
+      texto: Sale como “Easy” (8) y termina en “Caxo de banana” (7).
+      hash_origem: 5151a84d46648f25
+      origem: ia
+  xYyG7JKqzRj6Gt:
+    descricao:
+      texto: Añade 1 movimiento a “Rala frek lek” (36), saliendo con la mano izquierda
+        más abajo en una regleta vertical.
+      hash_origem: 53fa8c0baa116ce1
+      origem: ia
+  xfbvokA5f8mH61:
+    descricao:
+      texto: Es “Muniz” (34) saliendo desde “Chivas SDS” (23). Terminando en “Hanuman”
+        (17) es “Voa colibri” (V11).
+      hash_origem: cd3b8c076fce7b72
+      origem: ia
+  xgOg32KmOIqnRt:
+    descricao:
+      texto: Comienza como “Fenda cega” (19), pasa por la fisura y sigue en diagonal
+        hacia la derecha.
+      hash_origem: ec16f527f8901200
+      origem: ia
+  xr2FQXXiSTj2Iz:
+    descricao:
+      texto: Sale como “Ergot” (26) y termina por “Projeto Sabará” (30).
+      hash_origem: ec7dc89f86dfd338
+      origem: ia
+  xzPGqtj32XmbeH:
+    descricao:
+      texto: Comienza sentado con las manos juntas en un buen cazo y escala ligeramente
+        hacia la izquierda. Saliendo desde “Janis Joplin” (23) es Open the doors v6
+        ★.
+      hash_origem: '2209397133011604'
+      origem: ia
+  y8pNozqXqupfuc:
+    descricao:
+      texto: Bloque abierto en homenaje a la joven promesa de la escalada italiana.
+        Sale igual que «Esquenta o prato» (1) y realiza una travesía por arriba hacia
+        la derecha, pasando por un agujero y por el resalte hasta un canto romo, para
+        finalizar con un lance largo hasta el borde.
+      hash_origem: 0603e7adcd3f8d0a
+      origem: ia
+  yCJ0ncJjnim0OQ:
+    descricao:
+      texto: Comienza sentado con las manos juntas en una repisa roma y sigue por
+        la arista saliendo por la parte más alta del bloque.
+      hash_origem: 2b8da032cd35379b
+      origem: ia
+  yIoJRHFvKRQIh2:
+    descricao:
+      texto: Comienza con la mano izquierda en una pinza cerca del suelo y la derecha
+        en el canto de oposición; haz un movimiento potente hacia las buenas presas
+        y termina por la fisura.
+      hash_origem: cc0b5cf07953459c
+      origem: ia
+  yRvJzGiffHQFAr:
+    descricao:
+      texto: Bloque fácil que sigue la arista por varios cantos.
+      hash_origem: c5f753f172c8da2b
+      origem: ia
+  yS7dYPaceOeAoF:
+    descricao:
+      texto: Comienza de pie con la mano izquierda en una pequeña regleta/agujero,
+        la derecha en el romo y escala en diagonal hacia la derecha, pasando por el
+        pequeño techo.
+      hash_origem: feae355c614ca028
+      origem: ia
+  yg43IPyhVNA5kU:
+    descricao:
+      texto: Comienza como “Congelador” (17) y sube recto sin usar la roca a la derecha
+        de la fisura.
+      hash_origem: ea2801728b60ea42
+      origem: ia
+  ykTyyYnc0JA4kk:
+    descricao:
+      texto: Empieza igual que «La olla» (6) y sigue hacia la derecha por la fisura.
+      hash_origem: aa17ac4040e81610
+      origem: ia
+  ypKVS0x7xDsXy2:
+    descricao:
+      texto: Salida de pie del proyecto “Cavalo de Tróia” (3). Comienza con las manos
+        en regletas pequeñas y lanza un toque al cazo.
+      hash_origem: 6fc602ce0fe313d5
+      origem: ia
+  zAe6hLpGjg8vOW:
+    descricao:
+      texto: Comienza sentado en un gran cazo y hace una secuencia de movimientos
+        duros hasta la salida.
+      hash_origem: 79c07c99e5dcd52e
+      origem: ia
+  zFJlmP2a7RXP8d:
+    descricao:
+      texto: Sale como “Beto Carneiro” (24) y sigue recto saliendo por la parte más
+        alta de la piedra.
+      hash_origem: 2362ac886cbb8a75
+      origem: ia
+  zI8ITYwJz3yhVk:
+    descricao:
+      texto: Comienza de pie con las manos juntas en un cazo y escala recto por la
+        fisura.
+      hash_origem: 643c5d1ffc6fd92d
+      origem: ia
+  zKnf8ryE2LbO7H:
+    descricao:
+      texto: Escala el centro de la placa positiva por buenos cantos.
+      hash_origem: 1ba9ebe6f6ae3042
+      origem: ia
+  zShGRCExk0eQSH:
+    descricao:
+      texto: Comienza con las manos en las buenas presas de la fisura y sale por la
+        izquierda, pasando por un romo.
+      hash_origem: 3fd7171c7436f71f
+      origem: ia
+  zUdTPzJWVcaa6y:
+    descricao:
+      texto: Sale de pie con las manos en dos repisas y escala ligeramente hacia la
+        izquierda.
+      hash_origem: 4c5658cda8153667
+      origem: ia
+  zXvQtEuEV09Lxo:
+    descricao:
+      texto: Comienza como “Toca da onça” (19) y hace una travesía hacia la izquierda
+        saliendo por la arista.
+      hash_origem: be1a87d621a2dc52
+      origem: ia
+  zcmz0bsZspDWJT:
+    descricao:
+      texto: Sale de “Testarossa SDS” (15) y termina por “Mistral” (12).
+      hash_origem: feea0b058fbec92d
+      origem: ia
+  zv45eMrvxygInB:
+    descricao:
+      texto: Comienza como “McDonald’s” (21) y sube recto pasando por una pinza, lanzando
+        un dinámico clásico desde unas regletas hasta una repisa alta y terminando
+        con una salida fácil.
+      hash_origem: ae171f57d069ffd4
+      origem: ia
+  zv5NtIcIMYETqs:
+    descricao:
+      texto: Sale sentado con la mano derecha en una repisa y la izquierda en una
+        regleta invertida baja, y escala el pequeño bloque.
+      hash_origem: ed031bee5fc1f6a6
+      origem: ia

@@ -1,0 +1,2723 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  0SlrOjrcioJ1ua:
+    descricao:
+      texto: |-
+        De sector Caburu is verdeeld in twee hoofdblokken, met zowel trad- als sportklimroutes.
+
+        Het is de verst gelegen sector omdat hij hoog op de berg en ver van wegen ligt; reken op ongeveer 40 minuten lopen. Volg voor de toegang de route-aanwijzingen naar sector Ave Maria tot de splitsing bij de tronqueira; daar splitsen de paden zich en moet je rechtdoor gaan over het vervaagde pad dat licht daalt, meteen een watergeul kruist en diagonaal de berg begint op te lopen (dit deel is zichtbaar vanaf de splitsing). Bijna bovenop de berg, waar het pad weer wil afdalen, sla je rechtsaf om de bergkam over te steken en aan de andere kant af te dalen. Na een stukje dalen kom je op een open veld: links ligt Bloco 1 en rechts Bloco 2. Zie ook de kaart voorin de topo.
+
+        ![Toegangskaart naar de blokken van Campina do Caburu](imagens/grupo_caburu_setor_campina_do_caburu_p0_i2.webp)
+
+        ## Bloco 1
+
+        Op blok 1 van de sector vind je routes in lagere graden, ideaal voor beginnende klimmers. De meeste routes hebben één enkele haak of abseilpunt. Een ander kenmerk van Bloco 1 is dat het blok het grootste deel van de dag in de zon ligt, behalve heel vroeg in de ochtend; bewolkte dagen zijn ideaal om hier te klimmen.
+
+        ## Bloco 2
+
+        Dit blok ligt aan de linkerkant van blok 1 en telt slechts enkele klimroutes. Wanneer je vanaf het hoofdpad het open veld bereikt, loop je naar rechts richting het blok.
+      hash_origem: d31523031e4842e0
+      origem: ia
+  0XH16FvyeUbcVN:
+    descricao:
+      texto: Licht overhangende route met de crux bij de start en daarna schoorsteenpassen.
+        Diverse cams. Relais aan een boom.
+      hash_origem: 56384dc8d4c08bfc
+      origem: ia
+    protecoes_moveis:
+      texto: Diverse cams
+      hash_origem: ad0c5115e148c62f
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais aan een boom
+      hash_origem: 6e5e68c12a0c788a
+      origem: ia
+  0kjSBjdMG9SUSp:
+    descricao:
+      texto: Rechte route die bij hetzelfde relais eindigt als de vorige route; 4
+        haken plus het relais.
+      hash_origem: c7c64353897c2872
+      origem: ia
+  1B9siVIKYvU1gR:
+    descricao:
+      texto: Route met een lage moeilijkheidsgraad, helemaal rechts op de Pontão Maior.
+      hash_origem: ed5fa6fd3bed98b9
+      origem: ia
+  1CWrv3dUdqlm4Q:
+    descricao:
+      texto: Prachtige route met de sleutelpassage en mooiste bewegingen meteen bij
+        de instap. Halverwege kruist ze de vorige route en gaat naar links verder
+        over goede grepen tot aan de top. Goed af te zekeren met kleine en middelgrote
+        cams en nuts.
+      hash_origem: 94a81357772b614d
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine en middelgrote cams en nuts
+      hash_origem: 5c00b4914adc0b05
+      origem: ia
+  1LIiTvbH9HOBLB:
+    descricao:
+      texto: Route nog zonder beklimming. Start met een zeer geconcentreerde en harde
+        crux via een met Sika gelijmde greep, vandaar de naam. Het deel boven het
+        plateau heeft een boulderpassage waar waarschijnlijk de crux zit. In de zomer
+        's ochtends in de schaduw en 's middags in de zon.
+      hash_origem: 165e4414dd80b8b5
+      origem: ia
+  1NPCalyvD0tm5J:
+    descricao:
+      texto: |-
+        Deelt dezelfde start als de vorige route, maar gaat rechter door de spleet omhoog en draait daarna diagonaal naar rechts.
+
+        Varianten: https://drive.google.com/file/d/1aKpRe22mwsIh3CWrPEbrDoHn82DnDWmj/view?usp=sharing
+      hash_origem: 309337a3ec16bdf3
+      origem: ia
+  1NmD2i60P71wEd:
+    descricao:
+      texto: Indrukwekkende graat die begint op stevige crimps en hoge voeten, en
+        daarna overgaat naar verborgen grepen. Tussen de tweede en derde boorhaak
+        ligt de crux met subtiele maar krachtige passen.
+      hash_origem: 43b7ea09edc8b445
+      origem: ia
+  1YZOdRGBHIn7Kq:
+    descricao:
+      texto: Route die een goede routekennis en inzicht vereist om de crux te passeren.
+      hash_origem: 10a32d39f7645a68
+      origem: ia
+  1h1ldSzDpYst89:
+    descricao:
+      texto: Waarschijnlijk een van de moeilijkste routes van de sector; is nog steeds
+        niet vrijgeklommen en heeft nog geen naam. Start via de eerste boorhaak van
+        de route Ave Maria en gaat recht omhoog tot aan het dubbele relais van de
+        voorgaande routes.
+      hash_origem: 13fc3ae23708e91a
+      origem: ia
+  2YEgxW3oDkNBuR:
+    descricao:
+      texto: Dezelfde start als de vorige route, maar gaat recht omhoog tot aan het
+        dak, pakt daar de horizontale spleet naar rechts en loopt door tot aan de
+        grote spleet die de Pontões scheidt; via deze spleet gaat de route verder
+        tot de graat van de Pontão Médio, waar hij samenkomt met de volgende route.
+      hash_origem: 18276d2d2542608a
+      origem: ia
+  2agRKBnvCDJ69Q:
+    descricao:
+      texto: Een van de meest beklommen routes van de sector, met een geconcentreerde
+        crux. 5+2 haken.
+      hash_origem: 3da0629501b18662
+      origem: ia
+  2ft0DlbhE0mCCl:
+    descricao:
+      texto: |-
+        Sector met korte, licht overhangende routes in uiteenlopende graden. Ideaal om technieken en handelingen te oefenen (makkelijke toegang tot de top via de achterkant), een goed oefengebied. Schaduw slechts tot 11:00 uur.
+
+        Sector met korte, licht overhangende routes in uiteenlopende graden. Ideaal om technieken en handelingen te oefenen (makkelijke toegang tot de top via de achterkant), een goed oefengebied. Schaduw slechts tot 11:00 uur.
+      hash_origem: aa3be10fca5ce5c6
+      origem: ia
+  2j1mBGzo4CSUxq:
+    descricao:
+      texto: Lange route met zeer gevarieerde bewegingen. Verticale start, buigt daarna
+        naar links af waar hij een haak deelt met de twee naastgelegen routes, gevolgd
+        door de crux op een delicaat buikje; buigt vervolgens weer naar rechts op
+        een evenwichtsrijke hellende plaat tot aan de afsluitende overhang met uitstekende
+        grepen.
+      hash_origem: ac0703c60c47c826
+      origem: ia
+  2qfl4BJKLsWxfn:
+    descricao:
+      texto: Klassieke route die vaker wordt herhaald dan de originele route vanwege
+        zijn schoonheid. De start, precies waar het pad aankomt, volgt een spleetsysteem
+        tot het kleine dak waar hij de originele route kruist. Direct na de crux,
+        die afgezekerd kan worden op de roestvrijstalen haak van de originele route,
+        volg je naar rechts de schitterende hoek (diedre). Aan het einde van de hoek,
+        na opnieuw de originele lijn te hebben gekruist, ga je recht omhoog in de
+        fraaie, licht overhangende spleet. Te klimmen in één touwlengte met lange
+        setjes en dubbele maten, of in twee lengtes met 1 set cams en 1 set nuts.
+      hash_origem: f4dcde5066151804
+      origem: ia
+    protecoes_moveis:
+      texto: 1 set cams en 1 set nuts (dubbele maten indien in één touwlengte geklommen)
+      hash_origem: 1a49122d19506d4d
+      origem: ia
+  30BizbauIszT3n:
+    conteudo:
+      texto: |-
+        # Ethiek
+
+        ![FEMERJ - Bergsportfederatie van de staat Rio de Janeiro](imagens/etica_p0_i3.webp)
+
+        - Zoals hierboven beschreven, liggen de wortels van het klimmen in deze regio in het tradklimmen. Deze stijl moet dan ook zoveel mogelijk behouden blijven, waarbij mobiele zekeringen de voorkeur krijgen waar dat mogelijk is.
+        - Raadpleeg hoe dan ook vóór het openen van een nieuwe route niet alleen deze gids, maar ook een lokale klimmer, want er kunnen beperkingen gelden, projecten lopen of zelfs oude routes bestaan die nog niet zijn gecatalogiseerd.
+        - Het is onder geen enkele voorwaarde toegestaan grepen uit te hakken of toe te voegen om het klimmen makkelijker te maken.
+        - Vermijd overmatig gebruik van magnesium en borstel je sporen van de grepen. Een deel van de charme van het klimmen is het zelf ontcijferen van de passen — ontneem anderen dat plezier niet.
+        - De klimgebieden liggen op privéterrein. Respecteer de eigenaren maximaal en doe niets wat je thuis ook niet zou doen. Laat hekken en poorten achter zoals je ze aantrof, blokkeer geen doorgangen met je voertuig, kampeer niet zonder toestemming, maak geen kampvuur en laat geen sporen achter. Volg de regels van het CEMONTA strikt op wanneer je bij de Três Pontões klimt, altijd met toestemming en een helm op.
+        - Spaar de natuur en neem al je afval weer mee.
+        - Doe geen behoefte in de buurt van paden of klimsectoren. Loop in geval van nood zo ver mogelijk weg en begraaf de resten.
+        - Zie je setjes of ander materiaal in een route hangen, haal het dan niet weg! Het is vrijwel zeker van een klimmer die aan het projecten is en het later zelf komt ophalen.
+        - Klimmers van buiten de regio wordt aangeraden om, indien mogelijk, vooraf contact op te nemen met een lokale klimmer.
+      hash_origem: 4f4030013f59bb4f
+      origem: ia
+    titulo:
+      texto: Ethiek
+      hash_origem: 676ffae85b5ddc47
+      origem: ia
+  31HXzoxZScLDKf:
+    descricao:
+      texto: Begint met een licht overhangende pas op goede grepen en gaat naar links
+        over een buik met een dunne spleet, goed af te zekeren met kleine cams (de
+        crux). Vervolgt op grepen met een tussengeplaatste haak op weg naar de top
+        van het blok. Tophaak voor zekeren / abseilen.
+      hash_origem: 2fa24671ba37bd9b
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine cams
+      hash_origem: 3ea74129eebd48bb
+      origem: ia
+  3A6MZlVQTplO8F:
+    descricao:
+      texto: Route het diepst in de grot, met een krachtige start en complexe bewegingen
+        tot de top.
+      hash_origem: 703c6521df287256
+      origem: ia
+  3CbXllwRX8a62m:
+    descricao:
+      texto: Imposante route met een technische start. Na de gele verticale wand volgt
+        het gedeelde relais met de vorige route.
+      hash_origem: 6d142d0c9f7e60e8
+      origem: ia
+  3Si8wQcICXkLsG:
+    descricao:
+      texto: Een heel klassieke schoorsteenklim, volledig af te zekeren in een spleet
+        die op sommige plekken vernauwt en elders breder wordt. Eindigt aan het einde
+        van de staalkabel.
+      hash_origem: ba81123ebb592543
+      origem: ia
+  3jiGJ5sObqpVsh:
+    descricao:
+      texto: Variant van de vorige route (Solimões), wat de lijn rechter maakt. Er
+        zitten 6 haken plus twee ringen aan het relais.
+      hash_origem: 7c93429f18ebf11d
+      origem: ia
+    tipo_ancoragem:
+      texto: Twee ringen
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  3pf3CyqobgCAXB:
+    descricao:
+      texto: Een brede spleet diagonaal naar links tot aan een groot plateau, waar
+        de route links van de graat verdergaat.
+      hash_origem: b8e5daa30ff7dc13
+      origem: ia
+  3qYz3ixEr0LbQe:
+    descricao:
+      texto: Afwisselende route met een explosieve start en daarna delicate passen.
+        3 boorhaken plus dubbel relais.
+      hash_origem: 9acdc0500b4a34e7
+      origem: ia
+  429svd4mQSpFQf:
+    descricao:
+      texto: Korte route met een boulderstart bij de ingang van het hol (“toca”).
+        Na het plateau volgt nog een crux op de mooie oranje rots.
+      hash_origem: c22b8c188ac57b73
+      origem: ia
+  4At4ETcm2r2RnW:
+    descricao:
+      texto: Korte, licht overhangende route met mooie oppositiebewegingen. Haak op
+        de top voor zekeren en abseilen.
+      hash_origem: f2cff6acc67d8183
+      origem: ia
+  4KSvELdgaRmHdG:
+    descricao:
+      texto: 6 + 2 haken.
+      hash_origem: 7e16f9dff35fd88d
+      origem: ia
+  4gYD3G9I4kE4CX:
+    descricao:
+      texto: Makkelijkste sportklimroute van Cemonta, ideaal voor beginners zowel
+        in top-rope als om te leren voorklimmen. Variant van de volgende route; ze
+        splitsen op het plateau, deze volgt een graat naar achteren en eindigt op
+        hetzelfde relais.
+      hash_origem: 1b74f47c945282e6
+      origem: ia
+  4h1CafnoahccsZ:
+    descricao:
+      texto: |-
+        Vlak naast de vorige sector, een paar meter naar rechts naar beneden. Heeft slechts twee zeer mooie routes met een schitterend uitzicht vanaf de top. De hele dag schaduw bij de instap, 's middags zon op de routes.
+
+        ## Routes
+
+        ### 6 – Thundercats (5º – 17m – behaakt)
+        **Routeopeners:** Pedro Naves, Mariana Fiche en Paulo Martins
+
+        Zeer goede route voor beginners. Naast dat ze makkelijk is, biedt ze een mooi uitzicht en levert ze een geweldige foto van de klimmer op als die wordt genomen vanaf het pad naar Setor de Cima. Ideaal voor toprope en eerste voorklimroutes. 5 + 2 haken.
+
+        ### 7 – Cracuda (VI – 17m – trad)
+        **Routeopeners:** Pedro Naves, Mariana Fiche en Frederico Araújo
+
+        Interessante tradroute met goede plaatsingen. Een set cams en nuts (mocht je geen micro-cams hebben).
+
+        Vlak naast de vorige sector, een paar meter naar rechts naar beneden. Heeft slechts twee zeer mooie routes met een schitterend uitzicht vanaf de top. De hele dag schaduw bij de instap, 's middags zon op de routes.
+      hash_origem: 81509f591ada62e8
+      origem: ia
+  4q1PVnaeGBr1sa:
+    descricao:
+      texto: Deze route ligt voorbij de staalkabel. Een delicate start langs drie
+        boorhaken die uitkomt in een schitterende spleet die hogerop steeds wijder
+        wordt en eindigt op een mobiel relais.
+      hash_origem: 06b18ea382a09e0f
+      origem: ia
+  5IgNGk513d2HJe:
+    descricao:
+      texto: |-
+        Dit is de oudste sector; de eerste routes werden eind jaren '70 geopend door militairen en begin jaren '80 door klimmers uit Rio de Janeiro zoals André Ilha en Tonico Magalhães.
+
+        De Três Pontões herbergen het grootste aantal klassieke routes van de regio, zowel door hun indrukwekkende omvang en schoonheid als door hun klimkwaliteit en historische waarde op nationaal en wereldniveau.
+
+        De routes worden grotendeels afgezekerd met mobiele zekeringen, gezien de overvloed aan perfecte spleten in de wanden van deze formatie. Een groot deel van de routes heeft een vast relais bovenop om af te dalen; bij routes zonder vast relais kun je afdalen via naastgelegen routes of te voet en langs staalkabels (zie de afbeelding van sector Rota Interna).
+
+        De rots bestaat uit kwartsiet van indrukwekkende kwaliteit, met goede spleten en stevige grepen.
+
+        **Let op:** deze sector is een militair oefenterrein (Campo Escola) van het Braziliaanse leger en kent daarom specifieke regels. Om hier te mogen klimmen is het verplicht enkele dagen van tevoren schriftelijk toestemming aan te vragen volgens de aanwijzingen en regels in Bijlage 1, met gebruik van de formulieren in Bijlagen 2 en 3 achterin deze gids of via de link: https://drive.google.com/drive/folders/1ErE5HCYTzF5a017DwEURxrmlK9QOe2cS?usp=sharing
+
+        ## Toegang
+
+        Om de sector te bereiken rijd je 2 km over de onverharde weg en ga je naar binnen bij het ijzeren hek met het legerbord, of je rijdt nog 150 m verder en neemt het pad aan de linkerzijde.
+
+        Binnen het Cemonta liggen onder de Três Pontões talloze kleinere blokken met een veelvoud aan kortere routes die door het leger zijn geopend voor training; deze worden niet in deze gids behandeld, maar de meeste hebben bordjes of markeringen op de rots en zijn ideaal voor wie praktisch wil topropen en technieken wil oefenen.
+
+        ## Rotsschilderingen
+
+        ![Rotsschilderingen](imagens/grupo_tres_pontoes_p0_i4.webp)
+
+        Het terrein herbergt tevens een archeologische vindplaats met zeer interessante rotsschilderingen, vlak bij de instap van enkele routes op de Pontão Maior. Deze schilderingen worden geschat op 6.000 tot 10.000 jaar oud en zijn gemaakt door nomadische stammen die deze bergketen bewoonden en in de rotsholtes leefden.
+      hash_origem: e4821f26e0db50f8
+      origem: ia
+  5N9CGfdnyvJOZg:
+    descricao:
+      texto: Overhangende start aan het begin van het grote dak, maar loopt recht
+        omhoog in plaats van de diagonaal van de volgende route te volgen.
+      hash_origem: d1b7e3135c3dbd85
+      origem: ia
+  5Ncp7kfdgzL87M:
+    descricao:
+      texto: 'Nog een route die aansluit op het relais van Guerra e Paz. Een klassieke
+        sportroute door haar variatie in stijl en schoonheid: de start bestaat uit
+        overhangende passen en halverwege trekt ze naar de prachtige graat waar de
+        stijl omslaat naar licht hellend evenwichtsklimmen.'
+      hash_origem: 364cc010647d155f
+      origem: ia
+  5TwqFVNnblyrkV:
+    conteudo:
+      texto: |-
+        # Introductie
+
+        ## De Gids
+
+        Deze gids is tot stand gekomen door de samenwerking van verschillende klimmers, met als doel klimmers die de Serra do Lenheiro willen bezoeken wegwijs te maken en informatie te bundelen en te bewaren die verspreid lag in oude archieven en in het geheugen van klimmers — met het risico voorgoed verloren te gaan.
+
+        Dit werk begon met een uitgebreide inventarisatie van routes door de toenmalige kapitein van het 11BIMth, Douglas Oliveira, die als basis diende voor het geheel. Vanuit die inventarisatie sloeg Douglas in 2015 de handen ineen met kliminstructeur Jonatas Lima, die naast zijn kennis ook bijdroeg met herhalingen van verschillende routes, foto's en ander materiaal dat werd gedigitaliseerd door de huidige voorzitter van de FEMERJ, Pedro Bugim, die eveneens eigen materiaal inbracht. Na een onderbreking van enkele jaren werd het werk in 2020 voortgezet door de lokale klimmers uit São João del Rei, Pedro Naves en Michel Rodrigues, die de ontbrekende gegevens verzamelden om de gids af te ronden, met grote hulp van Luiz Cláudio en Leonardo Rodrigues die hun kennis deelden.
+
+        Omdat deze gids vooral gericht is op recreatief klimmen, zijn veel van de trainingsroutes van het leger niet opgenomen.
+
+        Aangezien er routes in staan van bijna 40 jaar oud, geopend door klimmers uit verschillende regio's, was het catalogiseren geen eenvoudige klus en kunnen er fouten in zitten. Elke opmerking is dan ook altijd welkom zodat verbeteringen kunnen worden aangebracht. Neem hiervoor contact op met Pedro Naves via (32) 9 9945-7715 of Michel via (32) 9 9932-5359.
+
+        Klimmen is een risicosport en deze gids leidt de lezer niet op om de sport veilig te beoefenen. Zoek hiervoor gekwalificeerde instructeurs of gidsen. Bovendien is het een intensieve sport die een goede voorbereiding en zorg voor het lichaam vereist.
+
+        Klim daarom verantwoord, respecteer de lokale ethiek en onderneem geen stappen zonder overleg met lokale klimmers. Veel klimplezier!
+
+        ![Abrigo Lagos en Jonatas Lima](imagens/apresentacao_p0_i2.webp)
+
+        ![Espaço Amari - Fysiotherapie en Pilates](imagens/apresentacao_p0_i3.webp)
+      hash_origem: 5223968494a2e1d5
+      origem: ia
+    titulo:
+      texto: Introductie
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  6oI61891aONN3g:
+    descricao:
+      texto: |-
+        # Pedra Negra
+
+        Deze sector ligt tegenover Cemonta, onderin het dal, maar de wand is naar de andere kant gericht en is dus nergens zichtbaar tot je er bent. Het gesteente verschilt van de rest van de Serra do Lenheiro: het is gneis, maar veel minder ruw dan elders.
+
+        ## Toegang
+
+        De aanloop verloopt via de weg langs de zendmast tegenover Cemonta (dezelfde toegang als voor Ave Maria). Vlak na de zendmast staat een hek waar vroeger geparkeerd werd; dat is echter veranderd: rijd nu door dit hek en volg de hoofdweg tot het einde, waar een parkeerplaats is. Er staan bordjes die de route aangeven; via een gemakkelijk pad loop je in ongeveer 10 minuten naar de sector.
+
+        ## Kenmerken
+
+        De sector is zeer aangenaam, met een goede, door bomen beschaduwde instap. De beste tijd om te klimmen is de ochtend, wanneer alle routes in de schaduw liggen; 's middags staat de zon recht op de wand. Toch blijven enkele routes in de schaduw van de bomen, waardoor je de hele dag kunt klimmen.
+
+        De moeilijkheidsgraden zijn zeer gevarieerd met routes in allerlei stijlen, geschikt voor elk type klimmer. De routes zijn over het algemeen goed behaakt, maar vrijwel alle hebben een hoge eerste haak: het is dus verplicht om te starten met de eerste haak al ingeklipt!
+
+        Ter plaatse ligt een clipstick; gebruik die alstublieft, want er zijn al ongelukken gebeurd met klimmers die dat niet deden!!
+      hash_origem: 8f36b4c3d16b875f
+      origem: ia
+  70vNa1coN6FKBZ:
+    descricao:
+      texto: Een klassieker vanwege zijn schoonheid en toegankelijkheid; het mooiste
+        stuk zit halverwege, waar de route over oranje daken met enorme grepen loopt
+        en het geluid van vleermuizen de naam van de route verklaart. 1 set Camalots
+        tot
+      hash_origem: 795a3ef4a3dd759a
+      origem: ia
+    protecoes_moveis:
+      texto: 1 set Camalots tot
+      hash_origem: b6aaca55c918d889
+      origem: ia
+  748nNBqx4bedcn:
+    descricao:
+      texto: Interessante tradroute met goede plaatsingen. Een set cams en nuts (mocht
+        je geen micro-cams hebben).
+      hash_origem: 9af2b06164992ac1
+      origem: ia
+    protecoes_moveis:
+      texto: Een set cams en nuts (mocht je geen micro-cams hebben)
+      hash_origem: 8e5cec4bd294743f
+      origem: ia
+  76tbx90jDi2jbz:
+    descricao:
+      texto: Een route die dit rotsblok doormidden snijdt en indruk maakt door de
+        schoonheid van het klimmen en het gesteente. Start op boorhaken. Een set cams
+        tot BD#4 en een set nuts worden aanbevolen. Abseilen mogelijk met een 70m-touw.
+      hash_origem: 5d9566b6899c8165
+      origem: ia
+    protecoes_moveis:
+      texto: 1 set cams tot BD#4 en 1 set nuts
+      hash_origem: 61dd08835f6f6613
+      origem: ia
+  7AHKXPPDpraost:
+    descricao:
+      texto: Boulderachtige en zeer technische route die verschillende technieken
+        vereist zoals crimps, dyno's en overhang.
+      hash_origem: 684ccc70655e997d
+      origem: ia
+  7BD9U7y8CbZMHq:
+    descricao:
+      texto: 'Fraaie spleet ontstaan door een losgekomen rotsmassa tussen twee wanden,
+        wat een brede offwidth vormt voor grote zekeringen (tot Camalot #5 volstaat
+        al, maar een #6 zekert beter), waaraan de route haar naam dankt. Naar het
+        einde toe wordt de spleet smaller.'
+      hash_origem: 8c07ba26767745ea
+      origem: ia
+  7So6yyPCmZbnWC:
+    descricao:
+      texto: Geen FA (geen eerste beklimming).
+      hash_origem: 59e916115d492f28
+      origem: ia
+  85mUFGyzUMl0Fe:
+    descricao:
+      texto: Dit is een variant die is geopend zonder een enkele boorhaak te plaatsen,
+        omdat het een combinatie is van 4 routes. De start gaat via Purgatório door
+        de crux, sluit aan op Cheia de Graça, maakt een korte oversteek via Ave Maria
+        en eindigt op het relais van Ajoelhou Tem Que Rezar. Van de routes in de achtste
+        graad is dit de meest beklommen lijn van de sector.
+      hash_origem: 35924cf80aefe388
+      origem: ia
+  8ITuEE6qMLiCCA:
+    descricao:
+      texto: Korte route, maar van begin tot eind pittig. De micro-crimps en monopockets
+        met lastig leesbare bewegingen maken het een mooie uitdaging voor een onsight.
+        Aan het einde verplaatst de lijn naar de andere wandzijde links. Aanbevolen
+        wordt om met voorgehangen setjes te starten, want de grepen om vanuit te klippen
+        zijn erg slecht.
+      hash_origem: b9b11e23c1f3d30a
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  95HAf8R75cyj9n:
+    descricao:
+      texto: Korte route op een donkere rotsstrook die het relais deelt met de route
+        Cortina de Fumaça.
+      hash_origem: 151cb7270b22167b
+      origem: ia
+  96RuVgqG9iSfiD:
+    descricao:
+      texto: Korte route van lage graad, geschikt voor wie begint met trad-klimmen.
+      hash_origem: aa526fd40cce945e
+      origem: ia
+  9Hdc375xKOPmwv:
+    descricao:
+      texto: Een prachtige, veeleisende route. De eerste helft is meer geëxposeerd;
+        na een smalle spleet kom je in een grote, mooie en rustigere hoek (diedre).
+        Na enkele bewegingen in een lichte overhang, afgezekerd met twee boorhaken,
+        volgt het eindgedeelte met de crux in een dunne spleet en daarna dynamische
+        passen op slopers. Cams van .3 t/m 1 met dubbele maten en 1 set nuts.
+      hash_origem: f3062fc4ab9a4d34
+      origem: ia
+    protecoes_moveis:
+      texto: Cams van .3 t/m 1 met dubbele maten en 1 set nuts
+      hash_origem: af43795e9b8a9a93
+      origem: ia
+  9UMgh2AUmrgNdi:
+    descricao:
+      texto: Moeilijkste route van de sector, tot nu toe slechts één redpoint; meld
+        een redpoint alstublieft bij de locals.
+      hash_origem: fdfb5cea989568d5
+      origem: ia
+  9asyWU2OVlk2CB:
+    descricao:
+      texto: Hoewel kort, is de route erg explosief en boulderachtig; na het ronden
+        van de overhang klim je nog een schuin stuk omhoog naar een enkele haak om
+        af te seilen.
+      hash_origem: fb4d6b3d43199a60
+      origem: ia
+    tipo_ancoragem:
+      texto: Boorhaak
+      hash_origem: ed40c9368380e74f
+      origem: ia
+  9qcMpopuKfKOsK:
+    descricao:
+      texto: Eerste deel van de route Macacos Ansiosos, tot aan het plateau. Een geweldige
+        optie voor wie een route in de zevende graad zoekt. De prachtige oranje rots
+        en de complexe bewegingen maken dit tot een zeer interessante route!
+      hash_origem: 746732c14ac25e20
+      origem: ia
+  9x4q9zaA2tkdGf:
+    descricao:
+      texto: Route zonder beklimming tot de publicatiedatum van deze topo.
+      hash_origem: 4376a55b0039d3e5
+      origem: ia
+  AAe3hVpk94LyvV:
+    descricao:
+      texto: Explosieve route met een harde reeks crimps zonder goede rustpunten.
+      hash_origem: a3742c46e99f5839
+      origem: ia
+  ADVt3Vz9J5jRQH:
+    descricao:
+      texto: Lijn begonnen en verlaten door André Ilha en later afgemaakt. Een diagonaal
+        naar links volledig op positieve evenwichtsplaten met zeer delicate passen.
+        De start ligt boven de voorgaande routes.
+      hash_origem: ea038a1c6a62bd43
+      origem: ia
+  AJWvBLBLzy8dDc:
+    descricao:
+      texto: Route met wat meer expositie na de derde haak.
+      hash_origem: 0ead0edb7ab24db9
+      origem: ia
+  AQlWufueDPHatT:
+    descricao:
+      texto: Mooie route over fraaie tufa-formaties, wat een andere klimstijl biedt
+        dan gebruikelijk in het gebied. 4 haken en dubbel relais.
+      hash_origem: a65d248968d840be
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 6617bf0748e4ef04
+      origem: ia
+  Aolt48rdPsS0kP:
+    descricao:
+      texto: Dit is de moeilijkste route van de sector. Een korte lijn, maar vrijwel
+        elke pas is een boulderpas. De crux ligt meteen tussen de eerste en de tweede
+        haak; daarna worden de boulderpassen iets gelijkmatiger, al blijft de route
+        aanhoudend tot het dubbel relais.
+      hash_origem: 56003a0734795aef
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  As8VjAKpbALZz6:
+    descricao:
+      texto: Route uiterst rechts op het rotsblok. De lijn loopt langs de graat en
+        eindigt bij een dubbel relais. Deze route biedt geweldige fotomogelijkheden,
+        vooral bij zonsondergang.
+      hash_origem: 7ef3f50a2fad82a5
+      origem: ia
+  AuFLvxfTOFcXMU:
+    descricao:
+      texto: Een van de beroemdste routes van deze sector. De start ligt vlak links
+        van het beschermhek van de rotstekeningen, maar de route is wat vuil omdat
+        hij weinig wordt beklommen nu de variant vanwege zijn schoonheid vaker wordt
+        gekozen. Bevat enkele oude pitons en haken en kan worden herhaald met 1 set
+        cams en 1 set nuts. Na de crux bij de roestvrijstalen haak loopt de lijn links
+        verder.
+      hash_origem: f1672ed5b5b5236c
+      origem: ia
+    protecoes_moveis:
+      texto: 1 set cams en 1 set nuts (bevat enkele oude pitons en haken)
+      hash_origem: 78d6f83f043e9d0f
+      origem: ia
+  BAcot5zBcZggD4:
+    descricao:
+      texto: Interessante horizontale traverse, goed af te zekeren met kleine en middelgrote
+        cams en nuts, naast twee pitons en één boorhaak, die onder het hele grote
+        dak doorloopt. Aan het einde van het dak, direct na het ronden van de graat,
+        zit een dubbel relais waar de lijn aansluit op de originele route. Levert
+        spectaculaire foto's op.
+      hash_origem: 963d0323e70b9c80
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine en middelgrote cams en nuts
+      hash_origem: b8885ff827c40595
+      origem: ia
+  C6wlniO3wE7oPg:
+    descricao:
+      texto: |-
+        Hoewel deze topo over de Serra do Lenheiro gaat, is het de moeite waard om hier enkele routes van het naburige São José op te nemen; dat zijn in feite verschillende dagzomen van dezelfde rotsformatie, slechts enkele kilometers van elkaar gescheiden (binnen het stedelijk gebied van São João Del Rei).
+
+        ## Cachoeira Pedra do Índio (Marco Zero)
+
+        Sector gelegen pal naast de waterval Pedra do Índio, in het watervallencomplex van Bom Despacho, ook bekend als Marco Zero vanwege een mijlpaal van de Estrada Real bij de ingang.
+
+        Ligt direct naast de Estrada Velha die São João Del Rei met Tiradentes verbindt, maar valt onder de gemeente Santa Cruz de Minas, dat eigenlijk een zelfstandig geworden wijk van Tiradentes is.
+
+        Deze plek ligt zeer dicht bij de stad; afhankelijk van waar je vertrekt is het zelfs dichterbij dan de Serra do Lenheiro zelf. Om er te komen typ je simpelweg Totem Marco Zero in op Google Maps. Het korte toegangspad naar de routes ligt aan de linkerkant van de eerste watervallen.
+      hash_origem: 1b110883bc0e177f
+      origem: ia
+  C9xzsW8pEoIGV8:
+    descricao:
+      texto: Route die dezelfde start deelt met de drie voorgaande routes, maar op
+        het plateau naar de rechterwand gaat en eindigt op de rotstoren achterin.
+        Heeft gevarieerde bewegingen en wisselt overhangende stukken af met evenwichtspassages.
+        De crux is in het voordeel van langere klimmers, waardoor kleinere klimmers
+        hem vaak iets lastiger vinden. 8+2.
+      hash_origem: c6ea9ed5cd368405
+      origem: ia
+  CoRUQgQOv3cywA:
+    descricao:
+      texto: Eerste haak vrij hoog.
+      hash_origem: acca2f083108b219
+      origem: ia
+  Cvcv1pT0Kd9oPn:
+    descricao:
+      texto: Begint in een schone, middelbrede tot smalle schoorsteen en gaat over
+        in passen op grepen.
+      hash_origem: 0b5f4a27dc8a8be6
+      origem: ia
+  D0Hgc9pq0Fp9Dj:
+    descricao:
+      texto: Dezelfde start als de vorige route, maar buigt al snel naar rechts af
+        en loopt recht omhoog tot aan het relais van Primeira Comunhão.
+      hash_origem: 635a66e61155853e
+      origem: ia
+  D3CGvJD7229Iqb:
+    descricao:
+      texto: Route uiterst links op de rotswand. Kort en geconcentreerd.
+      hash_origem: 2f1895c108c57a9a
+      origem: ia
+  D7Jfekfp3lcxvO:
+    descricao:
+      texto: 'Dit is de meest veeleisende route van deze sector: hij deelt de start
+        met Esalianos tot aan de derde boorhaak en gaat dan recht omhoog. Vrijwel
+        direct volgt de crux met precieze en explosieve bewegingen, waarna het op
+        uithoudingsvermogen aankomt; ver uit elkaar geplaatste boorhaken bepalen het
+        spel, waaraan de route haar naam dankt.'
+      hash_origem: 42a871963d6ec8d1
+      origem: ia
+  D94iMhPOI2XdH5:
+    descricao:
+      texto: 'Gelegen op de drukst bezochte pontão is dit een indrukwekkende lijn,
+        zowel door de krachtige passen als door de technische sequenties. Een begin
+        op harde crimps verzuurt de onderarmen als je de bewegingen niet snel doorhebt,
+        tot aan een handige omslag om op de richel uit te rusten. Daarna volgt het
+        tweede en fijngevoeligere deel van de route: technische passen met zuiver
+        knijpen op crimps en pinches. In totaal 9 boorhaken.'
+      hash_origem: 5c1bf90a9ace2cc7
+      origem: ia
+  DL8jr0gZC7x8gb:
+    descricao:
+      texto: Nog een klassieker met complexe bewegingen. Bijzondere kracht- en uithoudingscrux
+        op slopende grepen. 5+2.
+      hash_origem: 9875f358df4c5408
+      origem: ia
+  DLvifcgkrNyj9K:
+    descricao:
+      texto: Heeft een niet zo vanzelfsprekende boulderstart, waardoor een on-sight
+        poging lastiger kan aanvoelen; crimps en grepen met technische passen in het
+        laatste deel maken dit tot een klassieker. 9 boorhaken plus het relais.
+      hash_origem: 1baa885211c02f27
+      origem: ia
+    tipo_ancoragem:
+      texto: Relais
+      hash_origem: d5cdfcf7ff75338f
+      origem: ia
+  DhnanbothkDDIb:
+    descricao:
+      texto: Klassieke route, zeer gewild om haar esthetiek en de schoonheid van de
+        bewegingen die als een dans op elkaar moeten aansluiten, want fouten zijn
+        niet toegestaan. Het aanhoudende karakter stelt het uithoudingsvermogen van
+        de klimmer op de proef.
+      hash_origem: c724ad1d9b005008
+      origem: ia
+  DrKwEy7hXTbcMa:
+    descricao:
+      texto: Route zonder redpoint tot de publicatiedatum van deze uitgave van de
+        topo.
+      hash_origem: cace2a0f43739618
+      origem: ia
+  EDq6ou05loNIcu:
+    descricao:
+      texto: Zeer mooie route, maar wel blootgesteld en lastig af te zekeren bij de
+        start waar de crux zit — wat de voorklimmer een flinke dosis "hoogspanning"
+        bezorgt! Daarna volgt het genieten over een goede spleet en grote grepen.
+      hash_origem: f715761eacb8c852
+      origem: ia
+  FI5BWj0YPOultg:
+    descricao:
+      texto: |-
+        Een van de meest fotogenieke routes van Lenheiro, verdeeld in twee touwlengtes. De eerste lengte heeft technische passen die een goed inzicht vereisen; crimps en slopers maken dit deel van 7b/c pittig tot aan het grote plateau met een dubbel relais. De tweede lengte is een horizontale traverse onder een van de mooiste daken van de serra door, waarna de route verticaal "overhangend" omhoog loopt. Einde na een fraai dak.
+
+        Video: https://www.youtube.com/watch?v=jDrkC1YNgo4
+        Varianten: https://drive.google.com/file/d/1HxcEPpiLX-5GXE2pLM_Vsu8SMjTGdOQZ/view?usp=sharing
+      hash_origem: de8f1309bda9db57
+      origem: ia
+  FJXIJjn7V6Z6Ir:
+    descricao:
+      texto: 7 boorhaken plus twee ringen aan het relais.
+      hash_origem: 602bd819894b0804
+      origem: ia
+    tipo_ancoragem:
+      texto: Twee ringen
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  FREEWysu6vLXxM:
+    descricao:
+      texto: 'Route met gevarieerde stijlen: de eerste helft in een overhangende spleet,
+        gaat daarna over op een positieve evenwichtsplaat en eindigt op het relais
+        van de route O Mirador.'
+      hash_origem: c1cacc7c177d02a8
+      origem: ia
+  FZGuP8tuqqHp9x:
+    descricao:
+      texto: |-
+        Deze wand ligt wat verscholen omdat het hoofdpad niet direct langs de voet loopt. Als je het eerder beschreven hoofdpad volgt, moet je opletten om enkele meters vóór de route Tempos de Guerra een paadje naar rechts te nemen. Dit pad klimt over enkele rotsblokken omhoog en brengt je al snel aan de voet van de routes. Het pad geeft ook toegang tot een van de ingangen van de Rota Interna en tot de eerste routes van de Pontão Médio. 's Ochtends in de schaduw.
+
+        ![Tonico Magalhães tijdens de eerstbeklimming van Dança Macabra](imagens/grupo_tres_pontoes_setor_pontao_menor_face_oeste_p2_i2.webp)
+      hash_origem: f61de5e36688790e
+      origem: ia
+  FbiACCE0ffYprz:
+    descricao:
+      texto: Veel herhaalde route omdat hij een van de gemakkelijkste en tegelijkertijd
+        lang is. Goed voor toprope. 6+2 haken.
+      hash_origem: 1852676c9acbb916
+      origem: ia
+  FzYoAcZmCjp3OW:
+    descricao:
+      texto: 'Een variant bestaande uit twee boorhaken om meerdere routes met elkaar
+        te verbinden. Deze lijn moet worden beklommen via de route O Pão Que o Diabo
+        Amassou; bij het dubbele relais van Ave Maria ga je naar rechts, waar het
+        echte probleem zit: boulderpassen met sprongen (dyno''s) tot je aansluit op
+        Ajoelhou Tem Que Rezar.'
+      hash_origem: 5263c6cb42d329ea
+      origem: ia
+  GBsEGEQohq7O6q:
+    descricao:
+      texto: |-
+        # Pedra do Livro
+
+        Kleine sector aan de overkant van het dal gezien vanaf de weg omhoog naar Cemonta, vlak bij Pedra da Boina maar lager op de berghelling, bij het chalet. Gebruik voor de toegang de aanwijzingen van Boina (hieronder), maar houd na het beekje links aan op het lagere gedeelte.
+      hash_origem: 06b0416dbd70645b
+      origem: ia
+  GC2tIE3EVzolIK:
+    descricao:
+      texto: 'De naam zegt alles over het karakter van de route: met superscherpe
+        en snijdende grepen is het behoorlijk pijnlijk om eraan te hangen. De lijn
+        loopt horizontaal naar rechts tot aan een groot plateau, nog enkele bewegingen
+        omhoog en je bereikt het dubbele relais met ringen. Let op vóór het plateau:
+        er zijn nog grepen die kunnen afbreken.'
+      hash_origem: 4b492dc0a138c370
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais met ring
+      hash_origem: 66cd1ef71ecdd93d
+      origem: ia
+  GK3F5D04VgMNHF:
+    descricao:
+      texto: De klim volgt een natuurlijke boog in de rots met technische passen onderweg.
+      hash_origem: 5e1bb3955a6bda2b
+      origem: ia
+  GQIoffvFbH5c0U:
+    descricao:
+      texto: 'Begint in een fraaie, licht hellende en zeer gladde vingerspleet, wat
+        de nodige ervaring in deze klimstijl vraagt. Dit eerste deel eindigt bij één
+        boorhaak, omdat de oorspronkelijke eerstbeklimming uit 1987 tot daar ging.
+        Pas in 1995 kreeg de route haar vervolg tot aan de top: in dit tweede deel
+        loopt de route, na het linksom ronden van het dak, door een hoek/diedre met
+        een bredere spleet tot aan de top.'
+      hash_origem: 7a1b2192606a2199
+      origem: ia
+  GScsIH6VXa2wNB:
+    descricao:
+      texto: Plaatroute gelegen aan de andere kant van de waterval.
+      hash_origem: 436bf1e041e9e1a1
+      origem: ia
+  GZX25aIKBylFg7:
+    descricao:
+      texto: Nog een klassieker van de sector, met een start vanaf een rotsverhoging,
+        passen over grote schilfers en een spleet, dynamische bewegingen, heelhooks
+        en een diagonaal einde naar links tot aan het dubbele relais van Ave Maria.
+        Uitstekende route voor wie het in deze sector wil proberen.
+      hash_origem: 4613cc6248bed4fa
+      origem: ia
+  GkJ0idExKl5wJl:
+    descricao:
+      texto: Korte route met meteen bij de start — en de crux — een haak op een passage
+        met grepen. Direct daarna volgen goede spleten voor mobiele zekeringen met
+        middelgrote en grote cams tot de tophaak.
+      hash_origem: 35c4869c52a2734f
+      origem: ia
+    protecoes_moveis:
+      texto: Middelgrote en grote cams
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  GnobcSHEQEGsCe:
+    conteudo:
+      texto: "# Klimgebieden\n\nMomenteel telt de stad ongeveer 200 klimroutes, verdeeld
+        over 18 sectoren met een grote verscheidenheid aan stijlen, allemaal op het
+        rotsmassief van de Serra do Lenheiro en dus op kwartsiet. Vanwege de lengte
+        van ruim 10 km van deze bergketen zijn de sectoren voor een beter overzicht
+        op onderstaande kaart in 3 groepen ingedeeld:\n\n![Klimgebieden](imagens/legenda_p0_i3.webp)\n\nLet
+        op: de spelden geven slechts de globale ligging van elke sectorgroep aan voor
+        een algemeen overzicht van de Serra do Lenheiro en tonen niet de exacte locatie
+        van iedere sector; dat detail staat in de afzonderlijke hoofdstukken per sector.\n\n##
+        Setores do Lenheiro\n\nDit is het oudste deelgebied met het grootste aantal
+        sectoren en routes. Qua aanrijroute ligt het het dichtst bij São João (maximaal
+        2 km), al variëren de aanlooppaden per sector van enkele meters vanaf de weg
+        tot 30 minuten lopen. Daardoor kun je al binnen 10 minuten na het verlaten
+        van de stad aan de voet van enkele routes staan.\n\n![Setores do Lenheiro](imagens/setores_do_lenheiro_p0_i2.webp)\n\nOm
+        deze sectoren te bereiken neem je de onverharde weg richting het gehucht Trindade,
+        die begint bij de **Rua Geraldo Batista Alves** in de wijk **Tejuco**; je
+        kunt ter plekke vragen naar het legerterrein (**Cemonta**). De paden naar
+        de sectoren liggen langs deze weg. De routebeschrijving van elk deelgebied
+        vertrekt daarom vanaf de uitgang van Tejuco (het begin van de onverharde weg).\n\n![QR-code
+        Google Maps begin van de weg](imagens/setores_do_lenheiro_p0_i3.webp)\n\n**QR-code
+        Google Maps begin van de weg**  \n<https://www.google.com.br/maps/@-21.1397043,-44.2836832,334m/data=!3m1!1e3?hl=pt-BR>\n\n![FEMEMG
+        - Bergsport- en Klimfederatie van Minas Gerais](imagens/setores_do_lenheiro_p0_i4.webp)"
+      hash_origem: 483d3ae46b3cea80
+      origem: ia
+    titulo:
+      texto: Klimgebieden
+      hash_origem: 84ac07ddc39e43b5
+      origem: ia
+  H1eyqF1sFbTcry:
+    descricao:
+      texto: Route die boorhaken en vaste pitons afwisselt. Na het ronden van de graat
+        loopt ze horizontaal naar een schoorsteen achterin, waarlangs ze doorloopt
+        tot de top.
+      hash_origem: d0f4dfe40207d165
+      origem: ia
+  HGwOMDT91gDLi9:
+    descricao:
+      texto: 6 haken + twee aan het relais.
+      hash_origem: fb10fe5eaee3ba02
+      origem: ia
+  HSMZ9QG4YjIZWy:
+    descricao:
+      texto: De instap ligt een stuk lager dan de voorgaande routes, als je via het
+        hoofdpad afdaalt. De start zit tussen twee rotsblokken en loopt diagonaal
+        naar rechts onder het dak door tot aan het dubbele relais. Dit eerste deel
+        is echter wat in onbruik geraakt doordat de variant vaker wordt geklommen.
+        Voorbij het relais trekt de route licht naar links door een spleetsysteem
+        van verbluffende kwaliteit, waar ook de crux zit. 1 set nuts / 1 set Camalots
+        t/m
+      hash_origem: 8fae86a71f1c425f
+      origem: ia
+    protecoes_moveis:
+      texto: 1 set nuts, 1 set Camalots t/m
+      hash_origem: 976d29f02349d82b
+      origem: ia
+  HiyHr9TmE8ncwe:
+    descricao:
+      texto: De start maakt gebruik van een gele haak om het plateau te bereiken en
+        gaat daarna over naar de linkerwand. 9+2 boorhaken.
+      hash_origem: 95f05da1e630f913
+      origem: ia
+  HvCXS2UYIBnMAy:
+    descricao:
+      texto: De lijn volgt vrijwel de route Cheia de Graça, met als verschil dat de
+        start verder naar rechts ligt en het einde na het relais van Ave Maria naar
+        links doorgaat met een krachtige en luchtige pas, eindigend op het dubbele
+        relais van Ajoelhou Tem Que Rezar.
+      hash_origem: 18243f262f8116fa
+      origem: ia
+  Im1F1088CcKCec:
+    descricao:
+      texto: De grootste klassieker van de sector die prachtige foto's oplevert. Aanbevolen
+        wordt te starten met de 1e haak al ingeklipt.
+      hash_origem: f61aa2bb9854cfb8
+      origem: ia
+  Iox8hbfq6QbIzS:
+    descricao:
+      texto: Korte route met dicht op elkaar geplaatste haken.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  J0Uz1hbcLo7T2m:
+    descricao:
+      texto: Kleine, gemakkelijke schoorsteen die ook toprope geklommen kan worden.
+      hash_origem: 53618c04956748ed
+      origem: ia
+  J3HXLo67G2ku7B:
+    descricao:
+      texto: Lijn die volledig in artif is geopend, dwars door het grote dak rechts
+        van “Chá de Cadeira”, waarna hij halverwege de wand op die route aansluit.
+        Uitstekende plaatsingen voor mobiele zekeringen en een goede route om clean
+        artif te oefenen.
+      hash_origem: 4f2ebe6230771b1c
+      origem: ia
+    protecoes_moveis:
+      texto: Uitstekende plaatsingen voor mobiele zekeringen
+      hash_origem: c6da4fa5f8f3993f
+      origem: ia
+  J5K9K7QiUek8Be:
+    descricao:
+      texto: Explosieve en lastig leesbare route, in boulderstijl.
+      hash_origem: aaa07d72f2455004
+      origem: ia
+  JDQ2oA1zZMyay1:
+    descricao:
+      texto: |-
+        De sector Ácidos kenmerkt zich door verticale routes met verrassende bewegingen, waarbij klemtechnieken, tweevinger-pockets, heelhooks en dynamische zetten worden gebruikt. De lijnen vereisen een scherp inzicht en veel creativiteit. Alle routes zijn volledig behaakt en voorzien van een dubbel relais.
+
+        Gelegen aan het begin van de rotsformatie van de Serra do Lenheiro, naast het Bloco dos Dois Dedos, heeft deze sector als groot voordeel de snelle aanloop: hij ligt zeer dicht bij de weg die omhoog loopt naar CEMONTA en is de eerste meer verticale rotsformatie aan de linkerzijde. De sector ligt de hele middag in de schaduw, maar 's ochtends volledig in de zon.
+
+        ## Tip
+
+        Omdat alle routes in deze sector boven de zevende graad liggen, kiezen klimmers die iets makkelijkers willen ervoor om het begin van Olho Clínico te klimmen en halverwege over te stappen naar Ácido Lático; dit komt uit rond de zesde graad. Omdat het een rechte lijn is, kan deze in top-rope worden geklommen en heeft hij de bijnaam Olho Lático gekregen.
+
+        De sector Ácidos kenmerkt zich door verticale routes met verrassende bewegingen, waarbij klemtechnieken, tweevinger-pockets, heelhooks en dynamische zetten worden gebruikt. De lijnen vereisen een scherp inzicht en veel creativiteit. Alle routes zijn volledig behaakt en voorzien van een dubbel relais.
+
+        Gelegen aan het begin van de rotsformatie van de Serra do Lenheiro, naast het Bloco dos Dois Dedos, heeft deze sector als groot voordeel de snelle aanloop: hij ligt zeer dicht bij de weg die omhoog loopt naar CEMONTA en is de eerste meer verticale rotsformatie aan de linkerzijde. De sector ligt de hele middag in de schaduw, maar 's ochtends volledig in de zon.
+      hash_origem: 9a134adf4f6c031d
+      origem: ia
+  JSrzGdQJdg5RmB:
+    descricao:
+      texto: Goede route voor een eerste kennismaking met klimmen en om touwhandelingen
+        te oefenen, omdat de top van bovenaf bereikbaar is.
+      hash_origem: 68820bccf3d36e11
+      origem: ia
+  JodSSrBvrsI5O5:
+    descricao:
+      texto: |-
+        Harde route met een makkelijkere positieve start, maar na het passeren van de hoek (diedre) loopt de route diagonaal door stevige overhangen.
+
+        Video: https://www.youtube.com/watch?v=W7DCQ7zbYJM&t=121s
+        Varianten: https://drive.google.com/file/d/19MBOGl1C3KeN4_aXMetM4JE8E_dmJD7N/view?usp=sharing
+      hash_origem: bdee2a189d0fc937
+      origem: ia
+  Jsqr0PbnKh7i0h:
+    descricao:
+      texto: Korte route met dicht op elkaar geplaatste haken.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  JuXUTWTm2mivZS:
+    descricao:
+      texto: |-
+        Sector met de hoogste wanden en de meeste routes. Hier komt het hoofdpad uit. Omdat de sector in het bos ligt, is er de hele dag schaduw bij de instap, maar 's middags komt een deel van de routes in de zon.
+
+        ![Beto in het dak van Corona Vírus](imagens/grupo_rio_das_mortes_setor_namata_p1_i4.webp)
+      hash_origem: a3a970fd59205d9d
+      origem: ia
+  K2f7thfkjNYMRE:
+    descricao:
+      texto: Misschien wel de meest klassieke route van het gebied, want naast de
+        lengte biedt ze een grote variatie aan stijlen zoals overhangen, evenwichtsplaat,
+        lange passen en graatklimmen. 7 haken plus 2 ringen aan het omloopanker.
+      hash_origem: b282ed7fe2a18792
+      origem: ia
+    tipo_ancoragem:
+      texto: Twee ringen
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  K8z8Hzyp0aTcez:
+    descricao:
+      texto: |-
+        # Grutinha
+
+        Kleine sector in een grot aan de rechterkant van de weg als je omhoog rijdt, vlak na een veerooster. Heeft slechts drie routes: twee geboorde routes binnenin en één trad-route buiten aan de achterkant. In de directe omgeving liggen ook diverse boulders van uitstekende kwaliteit.
+      hash_origem: 8f50aaf5b397c155
+      origem: ia
+  KHFPKEAXsjuF97:
+    descricao:
+      texto: Dit is een van de grootste sportklimklassiekers van Cemonta. Passages
+        op crimps, via microspleten, slopers en richels; esthetisch schitterend en
+        explosief. Neem 17 setjes mee, waaronder enkele lange. Abseilen met een 60m-touw
+        vereist een tussenstop halverwege; met een 70m-touw kan het in één keer.
+      hash_origem: 48231ff17f5c9d9a
+      origem: ia
+  KKz4CPZGmoocVO:
+    descricao:
+      texto: Het makkelijkste stuk bevindt zich in het midden, maar de zekeringen
+        zijn schaars, wat voor een hoge expositie zorgt. Heeft aan het begin nog een
+        haak om de spanning te verlichten. 1 set nuts en kleine tot middelgrote cams.
+      hash_origem: ce315641893a3536
+      origem: ia
+    protecoes_moveis:
+      texto: 1 set nuts, kleine en middelgrote cams
+      hash_origem: ded18813182ba0bc
+      origem: ia
+  KNWCnjRO9hpQ4C:
+    descricao:
+      texto: Lange en mooie route. Start in de diedre en gaat al snel over op de graat,
+        waarbij je eromheen klimt tot je op een plaat met goede grepen draait. 9 +
+        2 haken.
+      hash_origem: 9af17dc873eff143
+      origem: ia
+  KcfNNlwTSyWop1:
+    descricao:
+      texto: Crux in het begin met niet al te beste zekeringen. Begint in één spleet
+        en verplaatst daarna naar een andere rechts.
+      hash_origem: 5e313eeccd3cd75b
+      origem: ia
+  Kj3yJFM1q0W9eT:
+    descricao:
+      texto: Zeer gemakkelijke route die op grepen omhoog loopt tussen twee V-vormige
+        spleten, gelegen op Paredão 2,5 rechts van de oefenlijnen.
+      hash_origem: 284f0cc675cc64c8
+      origem: ia
+  KqUpniGlfDVB6g:
+    descricao:
+      texto: Variant van de vorige route. Deelt dezelfde start en gaat na het plateau
+        naar links een spleet in.
+      hash_origem: a25f95affefd7b54
+      origem: ia
+  KspwsKtd3rF7vo:
+    descricao:
+      texto: Schoorsteen van lage waardering die middelbreed begint en naar het einde
+        toe wijd wordt. Halverwege zit een ingeklemd rotsblok en aan het einde moet
+        je door een gat kruipen.
+      hash_origem: dab4cad0b7efa03b
+      origem: ia
+  KzHTNv5gusto5Y:
+    descricao:
+      texto: |-
+        Klein blok vlak bij Ave Maria met uitsluitend trad-routes.
+
+        Voor de toegang volg je dezelfde aanwijzingen als voor de hierboven genoemde sector Ave Maria; het enige verschil is dat je na de stenen muur niet rechtsaf slaat, maar nog zo'n 200 m rechtdoor blijft lopen op het hoofdpad en daarna linksaf gaat. Omdat de sector weinig bezocht wordt, kan het pad erg vervaagd zijn.
+      hash_origem: 012d79dc88c4ba69
+      origem: ia
+  L2ASFLHBJUJtbj:
+    descricao:
+      texto: Route met een start op slopers; na een gemakkelijke liggende plaat wordt
+        hij verticaler tot het dubbel relais.
+      hash_origem: ae5a35b060cc61ea
+      origem: ia
+  L2dyjqHSKTTCmp:
+    descricao:
+      texto: Route met een zeer technische start en een overhang aan het einde, tot
+        op de datum van deze uitgave nog niet vrijgeklommen.
+      hash_origem: ed0b8a4f3279eb0a
+      origem: ia
+  LMYwAatgaDGP6l:
+    descricao:
+      texto: Als je de grot binnengaat ligt de route links; gemakkelijke klim met
+        een duidelijk gedefinieerde crux aan het eind.
+      hash_origem: ff59b3bfa1b295de
+      origem: ia
+  LMiWDgLud08Ifh:
+    descricao:
+      texto: Route met een duidelijk gedefinieerde crux.
+      hash_origem: 5e135679fd43e33a
+      origem: ia
+  LSs9oP23GTPXZT:
+    descricao:
+      texto: Route die de hele geul volgt over middelgrote grepen, langs enkele slopers
+        en plateaus.
+      hash_origem: 7fe717ec9d07a30c
+      origem: ia
+  LlSJ7DG4Hywok9:
+    descricao:
+      texto: Deelt het begin van de route Ajoelhou Tem que Rezar, buigt halverwege
+        naar rechts af, rondt het einde van de rots en eindigt op het relais van Primeira
+        Comunhão.
+      hash_origem: 6e253b03117ffb7a
+      origem: ia
+  LmMe8Tc6qziHnw:
+    descricao:
+      texto: 'Dit is de enige route in deze sector met een grote variatie aan crimps.
+        Delicate en technische bewegingen in het eerste deel tot aan een plateau met
+        een prachtig uitzicht. Het tweede deel is het mooist: een boulderachtige start
+        en precieze passen bepalen het ritme en de waardering van de route. Neem 10
+        setjes mee.'
+      hash_origem: 5b759a9c2b33bb3f
+      origem: ia
+  LmYGwiPfAcXm7x:
+    descricao:
+      texto: Route rechts van de vorige routes, met een mooie hoek aan het begin.
+      hash_origem: d3515ae3f4418b62
+      origem: ia
+  LnrP7rsJLcNckq:
+    descricao:
+      texto: |-
+        Deze sector beschikt over diverse sportklimroutes, voornamelijk geopend om te worden gebruikt tijdens de militaire cursussen van het 11ºBiMth. Je vindt er routes met uiteenlopende stijlen en moeilijkheidsgraden. De beste tijden om te klimmen zijn vroeg in de ochtend tot 10:00 uur en laat in de middag vanaf 16:00 uur. Bovendien beschikt de sector over een grote overkapte grot waar je een groot deel van de dag schaduw hebt en die ook een prima schuilplaats biedt.
+
+        ## Toegang
+
+        De sector ligt in westelijke richting, op een van de hoogste delen van het rotsmassief links van de weg als je de serra op rijdt. De aanloop duurt ongeveer 10 minuten via een pad dat na de sector Dois Dedos begint, dezelfde aanloop als voor de sector Toca do Coelho. Vlak bij Toca do Coelho ga je ongeveer tweehonderd meter naar rechts, waar je de sector al links van het pad ziet liggen volgens de kaart. Volg de steenmannetjes.
+
+        Deze sector beschikt over diverse sportklimroutes, voornamelijk geopend om te worden gebruikt tijdens de militaire cursussen van het 11ºBiMth. Je vindt er routes met uiteenlopende stijlen en moeilijkheidsgraden. De beste tijden om te klimmen zijn vroeg in de ochtend tot 10:00 uur en laat in de middag vanaf 16:00 uur. Bovendien beschikt de sector over een grote overkapte grot waar je een groot deel van de dag schaduw hebt en die ook een prima schuilplaats biedt.
+
+        De sector ligt in westelijke richting, op een van de hoogste delen van het rotsmassief links van de weg als je de serra op rijdt. De aanloop duurt ongeveer 10 minuten via een pad dat na de sector Dois Dedos begint, dezelfde aanloop als voor de sector Toca do Coelho. Vlak bij Toca do Coelho ga je ongeveer tweehonderd meter naar rechts, waar je de sector al links van het pad ziet liggen volgens de kaart. Volg de steenmannetjes.
+      hash_origem: 623e214aaa1c02ed
+      origem: ia
+  LwYctNpsv2IVT1:
+    descricao:
+      texto: |-
+        Start van de vorige route, eindigend bij het relais rechts vlak onder het dak. Zeer technische verticale route.
+
+        Varianten: https://drive.google.com/file/d/1vqplNsdg1yzDz798YHD4qzJiWkS1oDpk/view?usp=sharing
+      hash_origem: 1fc6ed414228f457
+      origem: ia
+  LzYFPCuheV4ifp:
+    descricao:
+      texto: Een fraaie vingerspleet aan het begin die overgaat in enkele handjams;
+        veeleisende klim. De oorspronkelijke eerstbeklimming ging via de schoorsteen,
+        waardoor de waardering wat toegankelijker uitvalt.
+      hash_origem: 5883bf387aebd9e7
+      origem: ia
+  M4pNHpXwIMQ5pz:
+    descricao:
+      texto: Nog een klassieker, beschouwd als de eerste sportklimroute van Cemonta.
+        Horizontale traversen, delicate evenwichtspassen en enkele lange halen maken
+        dit een zeer technische en gerespecteerde route. Neem 12 setjes mee. Vanaf
+        dezelfde voet begint een andere diagonale route, Olhos de Águia, vlak onder
+        Esalianos; let op dat je ze niet verwart. Met een 70m-touw kun je via de route
+        abseilen; met een 60m-touw kun je beter toppen en afdalen via de route Nova
+        Era of te voet via de achterkant van de rotsformatie.
+      hash_origem: 3ca2876dd1f6917d
+      origem: ia
+  MZztYEERyV5q7h:
+    descricao:
+      texto: Route die start op een donkere rotsstrook en in het regenseizoen vochtig
+        kan zijn.
+      hash_origem: a07ee8ec8bd8711f
+      origem: ia
+  NFBguOBPOQb6FE:
+    descricao:
+      texto: Start in een schoorsteen aan de linkerkant van het grote blok tussen
+        de rotsen. Eenmaal daarbovenop vervolg je naar de duidelijke spleet erboven,
+        naar links gericht. Aan het einde van de spleet volgt een wat brokkelig stuk
+        met korte, gemakkelijke passen tot onder de eindpassage op grepen, die prachtig
+        en licht overhangend is.
+      hash_origem: 35ed481e1e748dd4
+      origem: ia
+  NJwxNF7vRX1WwJ:
+    descricao:
+      texto: Route met gevarieerde bewegingen, waarin lichte overhang op slopende
+        grepen wordt afgewisseld met een liggend balansgedeelte. 3+2 haken.
+      hash_origem: 465da3df43b94d9d
+      origem: ia
+  NPPzNmqTEcjtFf:
+    descricao:
+      texto: Start door een goot, gaat onder een groot rotsblok door en klimt achterin
+        via een gespleten hoek omhoog. Het einde is vanaf de instap niet zichtbaar.
+      hash_origem: 86ac9a05cc36d2eb
+      origem: ia
+  NThiQNbaTcMvnV:
+    descricao:
+      texto: Route met een technische start naar een klein plateau waar het relais
+        zich bevindt.
+      hash_origem: d0041d96976212d4
+      origem: ia
+  Nah4sIHsxB9AZA:
+    descricao:
+      texto: De gemakkelijkste route van de sector. Gaat over verschillende plateaus
+        naar de top.
+      hash_origem: ad462ba1c8f0b776
+      origem: ia
+  NeUxLotQlHLsEQ:
+    descricao:
+      texto: Nog een variant met een gemeenschappelijke start met Cheia de Graça.
+        Na een horizontale traverse naar links tot je de eerste moeilijke beweging
+        van Purgatório kruist, klim je diagonaal naar links verder tot je aansluit
+        op het einde van de route Pelo Amor de Deus.
+      hash_origem: 3fc6592bb2f76865
+      origem: ia
+  NtAK1kbXEGIBlB:
+    descricao:
+      texto: Korte route die iets veeleisender is dan de vorige. Let op bij het klippen
+        van de tweede haak vanwege de expositie.
+      hash_origem: 286e7b12fae81e3b
+      origem: ia
+  Nw0bOSKsk9IeoD:
+    descricao:
+      texto: Route licht diagonaal naar links bij de start en een plateau vlak bij
+        de top.
+      hash_origem: b5fd9e6cb3667739
+      origem: ia
+  OEI5JMRATAxtmp:
+    descricao:
+      texto: Route volledig in schoorsteentechniek met 3 boorhaken aan het begin en
+        één middelgrote cam. Vermijd de route als er bijen bij de top zitten.
+      hash_origem: 5615fb2be9cb0ae0
+      origem: ia
+    protecoes_moveis:
+      texto: 1 middelgrote cam
+      hash_origem: 312137f742717bf4
+      origem: ia
+  P3DGNFxbtCaH5O:
+    descricao:
+      texto: Korte route met slechts twee haken en een lichte overhang.
+      hash_origem: bd6ca770d747c83b
+      origem: ia
+  PnQb5eJMbHIhWz:
+    descricao:
+      texto: Delicate route, veel los gesteente.
+      hash_origem: f21b535d43855be6
+      origem: ia
+  Q2ZP3rueS0HypD:
+    descricao:
+      texto: Route met een geconcentreerde crux aan het begin met een explosieve pas.
+        Daarna rustig tot het dubbel relais.
+      hash_origem: a5aa580205cbd226
+      origem: ia
+  Q4TxEOxeOiifHh:
+    descricao:
+      texto: Crux bij de start en wat geëxponeerd. Aanbevolen wordt een clipstick
+        mee te nemen.
+      hash_origem: 3137dced9280d3f5
+      origem: ia
+  QDo013G64e2lNr:
+    conteudo:
+      texto: |-
+        # De stad
+
+        De gemeente São João Del Rei ligt in de regio Campo das Vertentes in het zuidoosten van Minas Gerais en telt naar schatting circa 90.000 inwoners. Deze historische stad ontstond in 1701 en beschikt over een rijk architectonisch en cultureel erfgoed. Dankzij de aanwezigheid van de UFSJ geldt zij ook als universiteitsstad. Daarnaast herbergt de stad een legerbataljon gespecialiseerd in bergoperaties, het 11º Batalhão de Infantaria e Montanha (11BIMth), dat de in deze gids beschreven bergketen gebruikt als een van zijn trainingscentra. De belangrijkste trekpleisters van São João zijn de prachtige barokke kerken met hun beroemde “sprekende klokken”, de historische treinrit, de uitstekende gastronomie, het naburige Tiradentes en natuurwonderen zoals watervallen en de Serra do Lenheiro.
+
+        ![Klok van een barokke kerk met uitzicht over de historische stad São João Del Rei](imagens/a_cidade_p0_i2.webp)
+
+        # Overnachten
+
+        Als historische stad beschikt São João Del Rei over talloze hotels. Maar er is ook @AbrigoLagos, speciaal gericht op klimmers met kamers en kampeerplek, telefoon (32) 99945-7715.
+
+        # Serra do Lenheiro
+
+        Geografisch gezien vormt de Serra do Lenheiro de voortzetting van de Serra de São José. Met een maximale hoogte van 1.218 meter is het een formatie die 1,6 miljard jaar geleden ontstond en hoofdzakelijk uit kwartsiet bestaat. Het brandhout van de bomen en de stenen uit de bergketen werden gebruikt voor de bouw van kerken en bruggen in de stad, waaraan de berg zijn naam dankt. In de Serra do Lenheiro zijn bezienswaardigheden te vinden zoals rotsschilderingen, het Canal dos Ingleses, de Gruta do Catitú, de Cachoeira dos Sete Metros en de Poço Olho d’Água.
+
+        # Klimmen
+
+        De eerste routes werden eind jaren '70 geopend door militairen die de Três Pontões als oefenterrein gebruikten, en begin jaren '80 vooral door de klimmers uit Rio de Janeiro André Ilha, Tonico Magalhães en Lúcia Duarte. Zij vonden in de hoogwaardige spleten van de Serra do Lenheiro de ideale plek voor tradklimmen, aangezien de rotsen rond Rio de Janeiro dat karakter niet hebben. In die beginperiode ontwikkelde het klimmen in de streek zich vrijwel volledig rond het tradklimmen en kreeg het grote bekendheid — tot in internationale tijdschriften als *Mountain* en *Climbing* aan toe — waarmee de regio werd erkend als de eerste tradklimbestemming van Brazilië.
+
+        In de jaren '90 kwamen de eerste lokale klimmers op, die in navolging van de landelijke trend clubs en groepen oprichtten zoals Tripon Aventuras, CSM (Centro Sanjoanense de Montanhismo) en Centro Excursionista Lenheiro. In diezelfde periode organiseerden zij diverse klimbijeenkomsten die essentieel waren om kennis van klimmers uit andere steden binnen te halen en de sport zichtbaarheid te geven, wat sindsdien in São João is blijven groeien en een blijvend erfgoed heeft nagelaten.
+
+        Rond de eeuwwisseling begonnen nieuwe lokale klimmers, in lijn met de trend van dat moment, sportklim- en bouldersectoren te ontwikkelen, waarmee duidelijk werd dat de stad ook voor deze stijlen een enorm potentieel heeft. Zo ontstonden schitterende sectoren als Ave Maria, dat later landelijke faam zou verwerven.
+
+        Maar het potentieel van deze bergketen lijkt eindeloos. Recent werd aan het andere uiteinde van de serra nog een sector ontdekt, Rio das Mortes, die snel aan populariteit wint.
+
+        Dit verhaal is zeker nog niet ten einde, want er valt nog volop te ontwikkelen aan nieuwe routes en wie weet zelfs nieuwe sectoren.
+      hash_origem: 4317c61a4f485d80
+      origem: ia
+    titulo:
+      texto: De Stad
+      hash_origem: 6b76881cbbe79477
+      origem: ia
+  QWhl1b4jnJRF9H:
+    descricao:
+      texto: |-
+        # Rota Interna
+
+        De Rota Interna is een klauter- en lichte klimroute die dwars door het binnenste van de Três Pontões loopt via hun enorme spleten. Er zijn twee ingangen (één aan de voorzijde tussen de Pontões Médio en Menor en een andere aan de achterzijde bij de Face Leste van de Menor) en het eindpunt ligt op de top van de Pontão Maior. Langs het traject liggen 8 routes die in onderstaande topo zijn ingetekend, samen met de paden die ook gebruikt kunnen worden om alle delen van het Cemonta te bereiken en vanaf de top af te dalen.
+
+        De ingangen van de Rota Interna zijn het best te herkennen op de foto's van de Pontões.
+      hash_origem: dad5e01ed2019b39
+      origem: ia
+  Qb34DL4OBFPanb:
+    descricao:
+      texto: Variant van de vorige route.
+      hash_origem: a55a66be5c93d838
+      origem: ia
+  Qd1JQ4JPc1VETd:
+    descricao:
+      texto: Route op de pilaar bij de ingang van de grot. Mobiele zekeringen alleen
+        bij de start.
+      hash_origem: dd31c5420a7d6f9b
+      origem: ia
+    protecoes_moveis:
+      texto: Mobiele zekeringen alleen bij de start
+      hash_origem: 0e5319d8147605eb
+      origem: ia
+  Qd7NgZYe4kI1rW:
+    descricao:
+      texto: Route met een start op kleine greepjes langs de rand van een geul.
+      hash_origem: db35ec582cf87b4f
+      origem: ia
+  R0YRcWkzT7jWFq:
+    descricao:
+      texto: |-
+        Dit is de best bereikbare sector van de stad: hij ligt letterlijk langs de weg links als je omhoog rijdt richting CEMONTA, naast de sector Ácidos, op 1 km buiten de stad.
+
+        Een uitstekend oefengebied met interessante routes, zowel voor beginners die voor het eerst klimmen als voor wie begint met voorklimmen op geboorde of mobiel afgezekerde routes.
+
+        Verschillende trad-routes hebben geen vast relais op de top, dus dit is een goede plek om het bouwen van een mobiel relais te oefenen. In de topo zijn de routes met een vast relais voor abseilen gemarkeerd (rode cirkels).
+
+        ![Márcio Andrade tijdens het openen van de route Jurassic Park, met op de achtergrond de fraaie spleet van Magnésio de Cheirar](imagens/setor_bloco_dos_dois_dedos_p4_i2.webp)
+      hash_origem: 3fe6e091de030aad
+      origem: ia
+  RBHKmxFYp7XgyI:
+    descricao:
+      texto: Heeft een trad-start met schaarse zekeringen. Komt daarna uit op de Esquina
+        da Alegria en volgt de grote richel met vaste haken. Na enkele horizontale
+        meters ga je naar rechts naar de andere kant van de wand via een duidelijke
+        spleet, terwijl de Esquina doorloopt naar de grote spleet achterin.
+      hash_origem: c6bab0c6e8b9e36d
+      origem: ia
+  ROHoriE69QoCxr:
+    descricao:
+      texto: Route met een crux "meteen bij de start" ("Aqui no início"), vandaar
+        de naam. Het is een delicate pas die voor kleinere klimmers erg lastig is.
+        Daarboven zit nog één interessante beweging en daarna klim je rustig tot aan
+        de top.
+      hash_origem: f11553df6dcd9cdc
+      origem: ia
+  RWv162QWXRrp4G:
+    descricao:
+      texto: Aanhoudende, licht overhangende route op goede grepen. 5 haken plus twee
+        bij het relais.
+      hash_origem: af483f514bc0bdc8
+      origem: ia
+  SBbc5gg7IoRUhg:
+    descricao:
+      texto: Variant van de volgende route; niet zichtbaar vanaf de instap omdat hij
+        achter de spleet van Erva do Diabo langs loopt, verborgen aan de achterzijde
+        van de rots waar een perfecte handspleet zit.
+      hash_origem: fbc1f21e70253637
+      origem: ia
+  SFGOQuRU6wIHXQ:
+    descricao:
+      texto: Route die dezelfde start gebruikt als de vorige route, maar al bij de
+        tweede pas naar rechts gaat richting de mooie graat waar de crux zit.
+      hash_origem: a62f39bb9f2680cf
+      origem: ia
+  SKcluPfsLiwJ1N:
+    descricao:
+      texto: Variant van de vorige route.
+      hash_origem: a55a66be5c93d838
+      origem: ia
+  SduZxDFiarMMAZ:
+    descricao:
+      texto: 'Prachtige en veeleisende lijn. Deelt de eerste zes boorhaken met A Profecia
+        en gaat daarna over in een schitterende diagonale spleet naar links. Zodra
+        je het plateau bereikt beginnen de problemen: bewegingen over een microspleet
+        en passen op grepen totdat je een dak overwint en verdergaat door de overhang
+        naar het positievere gedeelte.'
+      hash_origem: 6d1162e03c4a6f25
+      origem: ia
+  TDSdj2F4h5vdQe:
+    descricao:
+      texto: Populairste route van het gebied omdat ze toegankelijk, mooi en goed
+        behaakt is. Heeft 5 haken plus twee aan het relais.
+      hash_origem: a5f7738e3452b8e3
+      origem: ia
+  TOjRbM51Mx3zVE:
+    descricao:
+      texto: Gemakkelijke route met goede rustpunten, traditionele stijl met enige
+        expositie in het laatste deel.
+      hash_origem: 86acab80ef44e305
+      origem: ia
+  Tz5mcMHpFI7CdO:
+    descricao:
+      texto: Korte en gemakkelijke route, met een meer liggende helling in het laatste
+        deel.
+      hash_origem: d749c1f2fe8135c2
+      origem: ia
+  U1Qvu2xB7k2IHV:
+    descricao:
+      texto: Fraaie route met een haak bij de start, geplaatst na de eerste beklimming
+        omdat de route zonder erg geëxponeerd was. Na deze eerste haak gaat de route
+        verder op mobiele zekeringen tot de top, met goede spleten en gaten voor middelgrote
+        cams, al zijn ze niet altijd meteen zichtbaar. Haak op de top.
+      hash_origem: ab54eb15af77365b
+      origem: ia
+    protecoes_moveis:
+      texto: Middelgrote cams
+      hash_origem: 2d6087007ddc0ea1
+      origem: ia
+  U9BPL5YC99IfIK:
+    descricao:
+      texto: Klimmen over goede grepen gedurende de hele route.
+      hash_origem: 5155f5b435ff6de1
+      origem: ia
+  UHsSeBJxFPJsd9:
+    descricao:
+      texto: Route met de start onder een boog naast een geul.
+      hash_origem: fa91c69feefdc749
+      origem: ia
+  UQQNyI4JCAmyR0:
+    descricao:
+      texto: Variant van de vorige route. Vast relais op de top.
+      hash_origem: affff09266d2c8b8
+      origem: ia
+  URpzo4mgyHb6SV:
+    descricao:
+      texto: Passen op kleine crimps en enkele lastige klips. 6+2.
+      hash_origem: 1512bd8f7c6e88a2
+      origem: ia
+  UUDt1quFI4h8IE:
+    descricao:
+      texto: Korte route, maar met interessante bewegingen; je hebt slechts twee cams
+        nodig (.3 en 1 BD).
+      hash_origem: dfd59ad60d8af09e
+      origem: ia
+    protecoes_moveis:
+      texto: Twee cams (.3 en 1 BD)
+      hash_origem: a331e4e62a5a7121
+      origem: ia
+  UWmfQCQ8cdwfFO:
+    descricao:
+      texto: Route nog zonder redpoint tot de publicatiedatum van deze uitgave van
+        de topo.
+      hash_origem: f0353c5a0f7f35df
+      origem: ia
+  Uhe8uICg6YSr2Z:
+    descricao:
+      texto: Begint in een hoek (diedre) met goede plaatsingen voor mobiele zekeringen
+        (goed om te oefenen) en enkele oude, overbodige haken (volledig trad te klimmen).
+        Geklommen in twee touwlengtes met een gemengd relais na het ronden van de
+        graat.
+      hash_origem: 4f26d227ea94902a
+      origem: ia
+    protecoes_moveis:
+      texto: Goede plaatsingen voor mobiele zekeringen (enkele oude haken)
+      hash_origem: a1c98c4ee3594d7a
+      origem: ia
+  UlWDEIo5sYVYQJ:
+    descricao:
+      texto: Route met een duidelijk gedefinieerde crux en over het algemeen goede
+        grepen. 5+2.
+      hash_origem: 62e7902c27c27715
+      origem: ia
+  V2UrBrKXwT54IR:
+    descricao:
+      texto: Gelegen op Bloco 3. Volgt een diagonale lijn naar rechts en wordt daarna
+        verticaler tot aan een dubbel relais. Let goed op bij de start, aangezien
+        de eerste zekeringshaak hoog zit.
+      hash_origem: 122024a019f1c86e
+      origem: ia
+  V92DmOle0TI2PJ:
+    descricao:
+      texto: Variant die de route “O Grande Encontro” verbindt met de route “Lúcifer”.
+        Delicate lijn met schaarse zekeringen.
+      hash_origem: aece50cc2ff34629
+      origem: ia
+  VcoBaUjANQqNqd:
+    descricao:
+      texto: Free solo geopend. Deze route heeft geen boorhaken.
+      hash_origem: 15090cd17ef1c315
+      origem: ia
+  WQ2LCVCVgYCo5z:
+    descricao:
+      texto: 'Een andere zeer interessante recente opening. Start in een donkere spleet,
+        volgt een systeem van geulen vlak rechts langs een boom tot het grote plateau
+        waar de crux ligt: een zekering vóór de pas geeft vertrouwen voor een dynamische
+        beweging naar een rotspunt, waar je kunt rusten om een Camalot #4 te plaatsen
+        en de overhang om te gaan. Hogerop passeer je een witte spleet en klim je
+        door een perfecte spleet naar de top. Neem een set cams tot BD#4 en een set
+        nuts mee.'
+      hash_origem: 8d36f103be95a0a0
+      origem: ia
+  WcNlBIzG2ccmt4:
+    descricao:
+      texto: De hoogste en meest klassieke route van het gebied. Start met een fraaie
+        overhangende boulderpassage en vervolgt dan over een prachtige graat tot het
+        einde in een stevige overhang. Er zitten 11 boorhaken plus 2 ringen aan het
+        relais. Langere setjes (30 en 60 cm) zijn aan te raden.
+      hash_origem: 84cd1547a31a1551
+      origem: ia
+    tipo_ancoragem:
+      texto: Twee ringen
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  WwH6x69udOkQYr:
+    descricao:
+      texto: |-
+        Deze wand bevindt zich aan de achterzijde van de linker Pontão gezien vanaf de weg, en is dus niet zichtbaar vanaf de ingang van het Cemonta.
+
+        Doordat de wand op het oosten ligt, krijgen de routes 's ochtends zon en blijven ze het grootste deel van de middag volledig in de schaduw.
+
+        Deze routes worden veel geklommen door wie begint bij de Três Pontões, omdat ze korter zijn en bovendien een makkelijke toegang tot de top bieden, waardoor je eenvoudig topropes kunt opbouwen voor de routes op deze Pontão.
+
+        Om dit gedeelte te bereiken kun je het hoofdpad nemen (dat begint bij het kleine ijzeren poortje naast de hut) of, als je niet via het terrein van het Cemonta naar binnen bent gegaan, is er een toegang tot dit pad 150 meter voorbij het hoofdhek langs de onverharde weg, zoals op de tekening hierboven. Dit pad komt uit aan de voet van de Pontão Maior; daar sla je linksaf, loop je langs de Pontão Médio en rond je het hele rotsmassief.
+
+        Er is ook een korter paadje naar dit gebied zonder langs de andere Pontões te hoeven lopen; dat begint direct achter de hut.
+      hash_origem: 00d62fd80be22812
+      origem: ia
+  WyBWexfIBXeI9F:
+    descricao:
+      texto: Eerste route van de sector en ook de makkelijkste. Een evenwichtscrux
+        bij de start die het voor kleinere klimmers wat lastiger maakt, en daarna
+        heel makkelijk tot het einde. Deze en de naastgelegen route liggen 's middags
+        in de schaduw.
+      hash_origem: 6282a88697277af8
+      origem: ia
+  Wz8EiPQRlPgqsL:
+    descricao:
+      texto: Korte maar explosieve route van begin tot eind. Lastig om de setjes eruit
+        te halen; klimt veel prettiger met voorgehangen setjes.
+      hash_origem: 3928fa8bed0218a8
+      origem: ia
+  XMD5WSSv5ZOaj7:
+    descricao:
+      texto: Route die op dezelfde wand rechts van Dança Macabra begint en halverwege
+        naar de andere kant van de graat draait, waar hij doorloopt tot het einde.
+        Anders dan de lokale standaard vereist deze positieve, evenwichtsrijke stijl
+        met weinig grepen goed voetenwerk, vergelijkbaar met lange wandroutes. 9+2
+      hash_origem: 84b77956a47ff347
+      origem: ia
+  XOgRGu8LuoJGVw:
+    descricao:
+      texto: Eerste route die in de sector is geopend en tevens de grootste klassieker!
+        Heeft een interessante technische klimstijl. De bijzondere bewegingen met
+        pockets, slopers en evenwichtspassen maken het een uitdagende route, waardoor
+        hij in het begin te hoog gewaardeerd werd. Deelt hetzelfde relais met de route
+        Ácido Clorídrico. 5 boorhaken plus het relais.
+      hash_origem: 2044a6cc18b77612
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  Xl8I4msI0U2U4D:
+    descricao:
+      texto: Licht overhangende route, maar met goede grepen. Aanbevolen wordt het
+        tweede setje vooraf te hangen. 5+2.
+      hash_origem: 9db499762edf95df
+      origem: ia
+  XwPg9HUTcnLZsb:
+    descricao:
+      texto: Liggende en goed afgezekerde route. Goed om balanspassen te oefenen en
+        voor beginnende voorklimmers.
+      hash_origem: d699f5176d1fe568
+      origem: ia
+  YWhcRaq2nVm1Pb:
+    descricao:
+      texto: De crux ligt in de mooie startspleet, af te zekeren met grote cams en
+        nuts. Vervolgt op grepen en eindigt in een gemakkelijke en fraaie spleet diagonaal
+        naar rechts, naast een bredere en vuilere spleet.
+      hash_origem: 97df4b1fa748da64
+      origem: ia
+  YjBKPMikSzkipy:
+    descricao:
+      texto: |-
+        ## Sectoren van Caburu
+
+        Dit klimgebied telt 2 sectoren verdeeld over 2 rotsblokken. Ze liggen aan de achterkant van het gebergte aan de overzijde van de vallei van Cemonta.
+
+        ## Introductie
+
+        Sector bestaande uit mooi kwartsiet van goede kwaliteit met routes van 10 tot 25 meter. Heeft zowel behaakte als tradroutes. Een veelzijdige plek met uiteenlopende graden. Bebost terrein, waardoor alle instappen de hele dag in de schaduw liggen, terwijl de routes 's middags zon krijgen.
+
+        Er zijn twee toegangen: één komt van onderaf vanaf het gehucht Cunha en de andere van bovenaf vanaf Lenheiro via het pad van sector Campina do Caburu, over de bergkam heen en omlaag naar de voet; bij de laatste rijd je minder ver, maar loop je een stuk langer.
+
+        ## Toegang en Pad
+
+        ### Pad vanuit Cunha (korter)
+
+        Neem in São João Del Rei de weg BR494 richting Ritápolis; zet de dagteller op nul bij het tankstation rechts vlak aan het begin van de weg. Rijd 3 km en sla linksaf bij de borden naar Pousada Flor de Iris en Caburu/Fé/Cunha. Vlak na het verlaten van de hoofdweg kom je bij een kruising; rijd rechtdoor. Rijd nog 3 km tot een splitsing bij een bushalte, waar je linksaf gaat en het bord naar Povoado do Cunha volgt. Blijf nog 3 km op de hoofdweg tot een ijzeren hek; parkeer vóór het hek. Het pad begint in een klein bosje direct links van het hek, waar een doorgang onder het prikkeldraad door is. Loop het weiland op richting de eucalyptusbomen, steek het eucalyptusbos door en ga door het houten klaphek (tronqueira). Volg in het weiland het hek tot je een tweede tronqueira vindt en ga daar doorheen; loop enkele meters verder op zoek naar het volgende hek, waar in een laagte bij een watergeul een doorgang onder het hek door is. Loop na het hek het weiland links omhoog tot je een pad vindt, volg dat het bos in, loop ongeveer 50 meter door het bos en neem een pad links langs een klein rechthoekig rotsblok om bij de sector te komen. Op onduidelijke punten zijn plastic linten aan de bomen geknoopt.
+
+        ![Toegangspad vanuit Cunha](imagens/grupo_caburu_setor_caburu_debaixo_p0_i2.webp)
+
+        ## Foto's
+
+        ![Tio Nem bij het openen van de route Verdinho Cabuloso](imagens/grupo_caburu_setor_caburu_debaixo_p2_i2.webp)
+      hash_origem: 9566cd6bba5dbb69
+      origem: ia
+  YntDcwIw79LnMD:
+    descricao:
+      texto: Korte route uiterst links op de rotswand. Heeft twee haken en een dubbel
+        relais.
+      hash_origem: d234c6afd46b44d7
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  YoOqE1jDgEp0iR:
+    descricao:
+      texto: Deze route ligt, net als de vier volgende, in een grote rotskom aan het
+        begin van de Rota Interna.
+      hash_origem: 088132bff97135d0
+      origem: ia
+  YoyRoeffCpnkiI:
+    descricao:
+      texto: |-
+        Het nieuwste klimgebied van de stad, ontdekt in 2017; het wordt steeds populairder dankzij de grote variatie in moeilijkheidsgraad, hoogte en stijl, en doordat het dankzij een aangenaam bos de hele dag schaduw biedt. Een ander pluspunt is de gemakkelijke toegang (slechts 10 min rijden over asfalt en nog 20 min makkelijk wandelen). De sectoren liggen zeer dicht bij elkaar.
+
+        ## Routebeschrijving
+
+        Verlaat São João via de BR 265 richting Lavras. Vanaf het laatste knooppunt (Tejuco) is het precies 5 km tot de afslag Rio das Mortes; neem die afslag. Bij het binnenrijden van het "dorp" sla je rechtsaf na de school en daarna opnieuw rechtsaf de hoofdlaan op. Volg de hoofdlaan altijd rechtdoor tot de middenberm ophoudt en de onverharde weg begint. Het pad begint links 150 meter na het begin van de onverharde weg; je kunt daar langs de kant van de weg parkeren.
+
+        ![Toegangskaart en ligging van de sectoren van Rio das Mortes](imagens/grupo_rio_das_mortes_p0_i2.webp)
+
+        **Legenda van de kaart:**
+        - **Doorgetrokken rode lijn:** Pad
+        - **Onderbroken rode lijn:** Vervaagd pad
+        - **Gele lijn:** Hekwerk
+        - **Aangegeven sectoren:**
+          - **1:** Setor De Cima
+          - **2:** Setor Thundercats
+          - **3:** Setor Salão
+          - **4:** Setor Namata
+        - **Oriëntatiepunten:** Hoofdlaan van Rio das Mortes, Asfalt, Onverhard (Estrada Real), Brug, Beek, Boerderijtje, Hekwerk, Bos, Open plek.
+
+        ## Toegangspad naar de sectoren
+
+        **Let op:** Ongeveer 50 m voorbij het boerderijtje loop je weg van het hekwerk om het pad te nemen dat steiler de heuvel op gaat door het midden van het weiland en daarna om het bovenste hekwerk heen loopt. Eenmaal in het bos is er na ongeveer 200 m een pad dat rechts omhoog gaat naast een modderpoel met dikke lianen, wat rechtstreeks naar de sectoren Namata (4) en Salão (3) leidt. Je kunt ook rechtdoor lopen als je eerst naar de sectoren De Cima (1) en Thundercats (2) wilt. Voor die tweede optie neem je in het weiland vlak bij de sector een minder zichtbaar pad naar rechts.
+
+        Er is een pad dat Setor Salão (3) rechtstreeks verbindt met Setor Thundercats (2).
+      hash_origem: 1218bed304039946
+      origem: ia
+  YuWr3n1ojM0zyV:
+    descricao:
+      texto: Fraaie route, vooral het laatste deel. De instap ligt achter de top van
+        de vorige route. Bij de eerste beklimming werd het einde via de graat rechts
+        geklommen, maar tegenwoordig wordt meestal rechtdoor gevolgd in de mooie,
+        duidelijke hoofdspleet.
+      hash_origem: f9c67e514dfde62b
+      origem: ia
+  Z3msjudWpVR1hv:
+    descricao:
+      texto: |-
+        Dit is een klein rotsblok aan de linkerzijde van het pad dat omhoog loopt naar de Três Pontões, enkele meters voor de voet van de Pontão Maior.
+
+        Het kenmerkt zich door korte en krachtige routes, waarbij kleine grepen de routes van begin tot eind hard maken. Zowel de routes als de voet liggen de hele dag in de schaduw, omdat het hele blok onder de boomgrens ligt.
+      hash_origem: 3de92a6c881d736b
+      origem: ia
+  ZH7Myboq6PyvOR:
+    descricao:
+      texto: Let op bij het klimmen van deze route vanwege het risico bij een val
+        tegen de wand achter de klimmer te komen.
+      hash_origem: 57a5fe2011068900
+      origem: ia
+  Zb0d8qAFDkedRV:
+    descricao:
+      texto: De route start in een brede, vuile spleet tussen twee geboorde routes.
+        Gaat daarna de grote uitholling in de rots binnen en volgt een perfecte spleet
+        achterin. Blijft in het regenseizoen vaak vrij vochtig. Eén set cams.
+      hash_origem: bf84951e02ca320e
+      origem: ia
+  a5Oc0ewZ9NeK3R:
+    descricao:
+      texto: Korte en gemakkelijke route, ideaal voor wie net begint met tradklimmen.
+      hash_origem: 881bcd74b832ee45
+      origem: ia
+  a6UHt7Rsd4sjpy:
+    descricao:
+      texto: Technische route met een boulderachtige start, gevolgd door slopende
+        grepen en complexe bewegingen.
+      hash_origem: 8bd20cfbf222e20d
+      origem: ia
+  aIWpjyJkLYCxc4:
+    descricao:
+      texto: Heeft een heel eigen stijl op slopende randen, met afwisselend kracht-
+        en balanspassen. 5+2.
+      hash_origem: 5b76a04db77cb2ff
+      origem: ia
+  alYrB5snvEyngh:
+    descricao:
+      texto: Start met een korte passage in overhang waar de crux ligt.
+      hash_origem: 0eadaa3757c80737
+      origem: ia
+  apAT5uQH8Ih7t7:
+    descricao:
+      texto: Prachtige route. Deelt de start met Esalianos, met de eerste twee boorhaken
+        gemeenschappelijk, en buigt dan naar links af waar nog slechts één boorhaak
+        zit; daarna gaat hij verder op mobiele zekeringen tot aan het einde. Begint
+        over een reeks grepen en gaat dan door een lastiger af te zekeren spleetsysteem
+        tot aan een grotere spleet.
+      hash_origem: f1c2d0270e79decb
+      origem: ia
+    protecoes_moveis:
+      texto: Mobiele zekeringen tot aan het einde
+      hash_origem: ce580c3673c9bb5d
+      origem: ia
+  auYvOZ1jzPCJNJ:
+    descricao:
+      texto: 'Hoewel recent geopend, is dit al een klassieker en een van de moeilijkste
+        trad-routes van de sector, want naast de boulder-achtige crux op het einde
+        zijn er nog meer technische passen. Geopend via de mooie spleet die al als
+        variant van de vorige route werd geklommen; vanaf het plateau loopt ze rechtdoor
+        tussen rotsblokken tot een overhangende geul die eveneens veeleisend is. Neem
+        een set cams tot BD #4 (voor het einde) en een set nuts mee.'
+      hash_origem: b929769adb358d3c
+      origem: ia
+  awbwGbBqo6LKFD:
+    descricao:
+      texto: Een van de grootste klassiekers en misschien wel de meest herhaalde route
+        van de sector. Technische route die goed lezen en uithoudingsvermogen vereist.
+        6+2.
+      hash_origem: 07770f51cc6a7759
+      origem: ia
+  b1VeoIgizJTiXB:
+    descricao:
+      texto: Korte variant die de crux van “Praga Divina” vermijdt via een goede geul
+        rechts van de hoofdlijn, met goede zekeringen voor middelgrote en grote cams.
+      hash_origem: 03448df57ba1aca0
+      origem: ia
+    protecoes_moveis:
+      texto: Middelgrote en grote cams
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  b3OfcK5MuZIcaQ:
+    descricao:
+      texto: Route met enkele plateaus onderweg tijdens de klim.
+      hash_origem: c734279cf9fe5067
+      origem: ia
+  b6lCh8sGzpgpMZ:
+    descricao:
+      texto: De eerste route die hier werd geopend en die de sector zijn naam gaf.
+        Volgt een diagonale lijn naar links over grote grepen. Het is echter een GEVAARLIJKE
+        route, omdat een val vóór de derde boorhaak tot een grondval kan leiden, zoals
+        al eens is gebeurd. Daarom is het verstandig alleen in te stappen als je het
+        niveau ruim beheerst.
+      hash_origem: a833f57b91926f63
+      origem: ia
+  bESfwAWf4X0nFZ:
+    descricao:
+      texto: Enige trad-route van de sector, gelegen op Bloco 3 links van de route
+        Parabolts em Fúria. Mobiel relais en afdaling te voet.
+      hash_origem: 091729a40c036990
+      origem: ia
+    protecoes_moveis:
+      texto: Mobiel relais
+      hash_origem: a5bc11a2ec325cde
+      origem: ia
+  bknMcI54CiVQeK:
+    descricao:
+      texto: Route met een start naast een verticale spleet tot het relais, vlak bij
+        de route Ato de Serviço. Bijen aan de linkerkant.
+      hash_origem: 03399fc96415e832
+      origem: ia
+  bxnlGD0vbwsDIU:
+    descricao:
+      texto: Eerste route van de sector en een van de mooiste, solo geopend. Begint
+        naast de vorige route, volgt daarna de hoek en eindigt op de top van de formatie
+        waarnaar de sector is vernoemd. Eén set cams volstaat. Om af te dalen klim
+        je een pas naar rechts af, klauter je over de rotsblokken naar het vaste relais
+        aan het einde van de route Portal do Delírio, of daal je te voet af.
+      hash_origem: d434aa5ddeb7d0d5
+      origem: ia
+  cQ7NQ4tKg06v6E:
+    descricao:
+      texto: 'Tweede route die in de sector is geopend, extreem explosief: lange,
+        dynamische halen en precieze bewegingen putten het uithoudingsvermogen van
+        de klimmer uit, die daarna nog een overhang moet bedwingen voordat hij het
+        eindrelais kan inklippen. 4 boorhaken plus twee op het relais.'
+      hash_origem: 642bb1b76ef82a8c
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  cYIUCgfllUOf0j:
+    descricao:
+      texto: Route door een mooie verspleten diedre. Aan het einde van de diedre ga
+        je de grote holte in de rots in en klim je tussen de rotsblokken naar de top
+        waar een haak zit. Een set cams (BD 5 of 6 zekert het best).
+      hash_origem: 4d37c90d49508b6f
+      origem: ia
+    protecoes_moveis:
+      texto: Een set cams (BD 5 of 6 zekert het best)
+      hash_origem: b187de5023ba8d16
+      origem: ia
+    tipo_ancoragem:
+      texto: Haak
+      hash_origem: ed40c9368380e74f
+      origem: ia
+  cmZcyr0NbpoG8M:
+    descricao:
+      texto: Gemakkelijk klimmen in het begin en veeleisend aan het einde. Aanbevolen
+        wordt te starten met de eerste zekering al ingeklipt.
+      hash_origem: faafbf6a239dcf79
+      origem: ia
+  da9IBfGwU1vpzm:
+    descricao:
+      texto: Begint op de graat links van het “Portal”, maar wordt vanwege de schoonheid
+        en minder touwwrijving ook vaak gestart via de duidelijke spleet vlak naast
+        het portaal; in dat geval stijgt de waardering richting de zesde graad.
+      hash_origem: c683ea0fdb488e02
+      origem: ia
+  defz621puWrWrN:
+    descricao:
+      texto: Deze route heeft dezelfde start als Nitroglicerina, maar na de tweede
+        zekering loopt de lijn naar links in een horizontale traverse tot aan een
+        klein dak. Daarna klimt de route verticaal omhoog tot aan het relais. 6 +
+        2 boorhaken.
+      hash_origem: 149ff4dff90c3be0
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  dwNixZMbG7bGzh:
+    descricao:
+      texto: Enige geopende route op Bloco 2.
+      hash_origem: dfe79486abebaf32
+      origem: ia
+  eVtrkhD7Qkk8xL:
+    descricao:
+      texto: A Profecia werd geopend als één enkele touwlengte tot aan het tweede
+        relais, maar halverwege moest een tussenrelais worden geboord om abseilen
+        met een 60m-touw mogelijk te maken. Voor wie echter een iets makkelijkere
+        klim zoekt, is klimmen tot P1 al een klassieker op zich! Neem 11 setjes mee.
+      hash_origem: bb9974dd2a81325d
+      origem: ia
+  eWuJ7s5hxxkfVn:
+    descricao:
+      texto: Route met een zeer technische en lastig leesbare crux. Vraagt ook mentaal
+        het een en ander. 6+2.
+      hash_origem: 2a213e92163d9c88
+      origem: ia
+  emgWdzz8JCU5yM:
+    descricao:
+      texto: Een korte route, maar van zeldzame schoonheid! Met bijzondere grepen
+        zoals twee- en drievingergaten en veel variatie. Kort, maar ondanks de graad
+        veeleisend. Het is aan te raden te starten met het eerste setje al ingehangen.
+      hash_origem: 0f4ad7645d16c906
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  esQ4FNEDN9ZOp5:
+    descricao:
+      texto: |-
+        Dit is de wand van de pontão die vanaf de weg te zien is. Om er te komen neem je eenvoudig dezelfde paden als hierboven genoemd voor de Face Leste, die direct naast deze wand ligt zodra je de grote graat rondt.
+
+        *Vivianne Sawczuk in de Variante Teto da Guerra e Paz*
+      hash_origem: 7e6ab81d964b06a0
+      origem: ia
+  fH9meA18Hte60z:
+    descricao:
+      texto: Korte en gemakkelijke route door een rechte, wat vuile spleet. Geen herhalingen
+        bekend.
+      hash_origem: d4f9a27f10495c96
+      origem: ia
+  fN2YsfZ2WmDqbq:
+    descricao:
+      texto: Pittige start met overhangende grepen gevolgd door wrijving met micro-crimps;
+        tweede helft is makkelijk.
+      hash_origem: 0b9de9c746bd1679
+      origem: ia
+  fylzvNWe5xIIyI:
+    descricao:
+      texto: Route die de buitenkant van de grote graat volgt. Levert mooie foto's
+        op vanuit het Salão. Heeft 5 boorhaken plus twee ringen aan het omloopanker.
+      hash_origem: a02b8c95c75293a8
+      origem: ia
+    tipo_ancoragem:
+      texto: Twee ringen
+      hash_origem: d8bd373ad974eb13
+      origem: ia
+  gDONrAguWy8waC:
+    descricao:
+      texto: 'Bijzondere route in de sector: technische start en daarna over een liggend
+        gedeelte langs een brugachtige rotsformatie.'
+      hash_origem: 0dc5a8f6b0415cad
+      origem: ia
+  gfKmwX2oBTDTnf:
+    descricao:
+      texto: Fraaie spleet met slechts één haak aan het einde. Abseilen is wel mogelijk
+        vanaf het dubbel relais van de route ernaast.
+      hash_origem: 7a04dd3e5ee05327
+      origem: ia
+  giMVoI0nWe5p0I:
+    descricao:
+      texto: Begint in een prachtige reeks spleten in oppositie, uitstekend af te
+        zekeren met kleine en middelgrote cams. Vervolgt naar kleine greepjes over
+        passen afgezekerd met twee haken. Aan het einde volgt opnieuw een reeks verspreide
+        spleten met gemakkelijkere passen tot de tophaak.
+      hash_origem: 6fbd24f33863574e
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine en middelgrote cams
+      hash_origem: 3bd3e9f721e2dc6d
+      origem: ia
+  hXBOv38NHafdlX:
+    descricao:
+      texto: Onderste deel van de route Casika, eindigend op het plateau met afdaling
+        te voet. Om de setjes op te halen kun je via de rechterkant omhoog naar de
+        top van Casika en van bovenaf een abseil opzetten.
+      hash_origem: 4965a0e36a7fddd7
+      origem: ia
+  hygQ0dLTh4zJoo:
+    descricao:
+      texto: 6 lijmhaken plus een dubbel relais aan de top.
+      hash_origem: f78d34c36cb4b473
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  iDNSzwPgA8Zr88:
+    descricao:
+      texto: Goed om heelhooks te oefenen op een overhangende route.
+      hash_origem: a65da4f6bb540a3f
+      origem: ia
+  iHAelGtTdppvx7:
+    descricao:
+      texto: |-
+        # Falésias do Lenheiro
+
+        Dit is niet zozeer één enkele sector, maar het rotsmassief dat zich uitstrekt van Bloco dos Dois Dedos tot Três Pontões en talrijke routes herbergt, verspreid over kleine sectoren of op zichzelf staand. Hier liggen ook de militaire oefensectoren genaamd Paredão 1, 2, 2½, 3 en 4 (de laatste bevindt zich aan de achterkant van de berg) en zijn te zien op de kaart voorin deze topo. De oefenlijnen zijn op de rots geschilderd met de nummers 1 t/m 10; ze zijn doorgaans mobiel af te zekeren of geschikt voor toprope/abseilen van lage moeilijkheidsgraad en vrij toegankelijk voor geïnteresseerden.
+
+        ## Paredão 2,5
+
+        Rotsblok dat deel uitmaakt van Falésias do Lenheiro.
+
+        ## Bloco Oculto
+
+        Mooi rotsblok dat goed verborgen ligt in het bovenste deel van het klimgebied, met een wat lastige aanloop (zie de kaart voorin deze topo). Bereikbaar vanaf Cemonta door langs Paredão 1 naar links tot het einde te lopen en daarna omhoog te klauteren, of via Paredão 2 door diagonaal naar rechts tegen de wand omhoog te klimmen.
+      hash_origem: beb428c76e7d0278
+      origem: ia
+  iHcRkKegVCjszC:
+    descricao:
+      texto: Route op pinches en slopende grepen
+      hash_origem: 29814775bf54ecfd
+      origem: ia
+  iKMWfLr3A4GDa2:
+    descricao:
+      texto: De start ligt achter een groot rotsblok en is van buitenaf niet te zien.
+        Begint in een middelbrede schoorsteen tot een plateau, gaat verder in een
+        brede schoorsteen tot tussen de rotsblokken uit, en vervolgt daarna op grepen.
+      hash_origem: 1d36db2d9acebc1d
+      origem: ia
+  ifLpa0OgkXk5px:
+    descricao:
+      texto: Route door een fraai spleetsysteem. Begint wat technischer en vervolgt
+        daarna over goede grepen.
+      hash_origem: 5d1763f8681d1b5e
+      origem: ia
+  ipFTQhbGFWfs7J:
+    descricao:
+      texto: Route op een rotsstrook met enkele twijfelachtige grepen.
+      hash_origem: b7073ab3f073949b
+      origem: ia
+  j1WimvhcUUp2HC:
+    descricao:
+      texto: 'Dit is de beste optie om de top van de Pontão Menor te bereiken voor
+        het opbouwen van een toprope op de routes in deze sector: behalve dat de lijn
+        kort en makkelijk gewaardeerd is, heeft zij onderweg twee vaste tussenankers.'
+      hash_origem: 0f034bebbf3e1163
+      origem: ia
+  j84sNJONpBgkT4:
+    descricao:
+      texto: |-
+        # Cachoeira Pedra do Índio (Marco Zero)
+
+        Sector gelegen pal naast de waterval Pedra do Índio, in het watervallencomplex van Bom Despacho, ook bekend als Marco Zero vanwege een mijlpaal van de Estrada Real bij de ingang.
+
+        Ligt direct naast de Estrada Velha die São João Del Rei met Tiradentes verbindt, maar valt onder de gemeente Santa Cruz de Minas, dat eigenlijk een zelfstandig geworden wijk van Tiradentes is.
+
+        Deze plek ligt zeer dicht bij de stad; afhankelijk van waar je vertrekt is het zelfs dichterbij dan de Serra do Lenheiro zelf. Om er te komen typ je simpelweg Totem Marco Zero in op Google Maps. Het korte toegangspad naar de routes ligt aan de linkerkant van de eerste watervallen.
+
+        *Lucas Agostini klimt de route Cacique*
+      hash_origem: 3b3e5f6c4fc3c252
+      origem: ia
+  jOd7WTyEJz914k:
+    descricao:
+      texto: Route over een gele rotsstrook met goede grepen aan het begin.
+      hash_origem: fcdd7cfd58f8c21f
+      origem: ia
+  jPAltt7zZixKe7:
+    descricao:
+      texto: Route midden op het lichter gekleurde verticale rotsblok. Heeft slechts
+        twee haken in de bovenste helft en een dubbel relais op de top. Neem voor
+        een toprope-opstelling minstens twee bandslinges van 1,20 m mee.
+      hash_origem: c5e21b46cb3211dd
+      origem: ia
+  jPEpoghzQMxN8f:
+    descricao:
+      texto: Goed om het plaatsen van mobiele zekeringen te oefenen. Mobiel relais
+        aan de top en uitklimmen te voet.
+      hash_origem: 6e79d14654f9e196
+      origem: ia
+  jTp3BZpqySaHl2:
+    descricao:
+      texto: De lijn begint op grepen en gaat daarna verder over goede slopers. Rondt
+        de hele graat diagonaal naar links tot aan het relais van Ácido Lático. Het
+        zijn 6 boorhaken plus het relais.
+      hash_origem: 1a42f20982baf71f
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  jXD7YAegH5VhhV:
+    descricao:
+      texto: Behoort eveneens tot de eerste sportklimroutes van Lenheiro. Kort en
+        explosief, met passen door het dak, wat dit een echte klassieker maakt op
+        een zeer aangename en bijzondere plek. Goede optie voor regenachtige dagen.
+      hash_origem: a049757cc36f1acb
+      origem: ia
+  jaxYPnpEY00Sqg:
+    descricao:
+      texto: Route die tot op de publicatiedatum van deze editie nog niet is vrijgeklommen.
+        Start aan de linkerzijde van een brede spleet.
+      hash_origem: 617a58b710e3ae84
+      origem: ia
+  jl1y5tI29Lmcde:
+    descricao:
+      texto: Een route met een boulderachtige en explosieve start; dynamische bewegingen
+        en lange halen op grote grepen geven deze route een zeldzame schoonheid. Het
+        eindgedeelte wordt gedeeld met route nummer 3.
+      hash_origem: 8af9704b2dc97114
+      origem: ia
+  jpBkHvmdrR1mUK:
+    descricao:
+      texto: Technische crux bij de start. 6 + 2 haken.
+      hash_origem: d4d591b2801796d3
+      origem: ia
+  kGyssQFMIUILfF:
+    descricao:
+      texto: Route die tot op de publicatiedatum van deze editie van de topo nog niet
+        is vrijgeklommen.
+      hash_origem: 226fb312f4dbdd24
+      origem: ia
+  kJNk7kWKseMZ5d:
+    descricao:
+      texto: |-
+        Deze sector is beroemd geworden onder sportklimmers die op zoek zijn naar een meer atletische klimstijl. De routes zijn over het algemeen flink overhangend en fysiek veeleisend. In het omliggende gebied liggen ook veel boulders, die worden behandeld in een aparte topo die toegankelijk is via de link aan het begin van deze gids.
+
+        ### Toegang en Parkeren
+
+        > **Let op:** De parkeerplaats voor deze sector is gewijzigd! Komend vanaf de hoofdweg sla je een paar meter vóór CEMONTA rechtsaf, rijd voorbij de toren richting een hek waar men vroeger de voertuigen parkeerde; nu moet je door dat hek rijden en de hoofdweg volgen tot het volgende hek, waar een parkeerplaats is.
+
+        Het pad begint direct bij de parkeerplaats langs de omheining met eucalyptusbomen ernaast. Even verderop kom je op het oude pad; op deze splitsing moet je het steile grindpad omhoog nemen. Hogerop, na een stenen muur, moet je het hoofdpad verlaten en rechts een paadje in een klein bosje nemen. Daarna loopt de route licht stijgend verder tussen rotsplaten door. Aan het einde van de klim is de sector al links van het pad te zien. Op de kaart aan het begin van deze topo kun je deze paden bekijken, maar een algemene tip is om in principe altijd omhoog te blijven lopen, aangezien deze sector boven op de bergrug (serra) ligt.
+
+        ## Bloco 1
+
+        Dit is het hoofdblok van de sector, waar de meeste routes zich concentreren. Door de sterke hellingshoek onderscheidt het zich van alle andere rotsen in de stad. De routes vereisen kracht en uithoudingsvermogen, met in de meeste gevallen het voordeel van grote grepen en goede rustpunten. Een ander pluspunt is zonder twijfel de mogelijkheid om op regenachtige dagen te klimmen: dankzij de aanzienlijke overhang blijft de rots droog, zelfs tijdens een regenbui. De mooiste foto's maak je tegen zonsondergang.
+
+        ## Bloco 2
+
+        Dit blok ligt aan de linkerzijde van Bloco 1 en heeft slechts één klimroute en enkele boulders aan de zijkant. Wanneer je via het hoofdpad aankomt, zijn beide blokken naast elkaar zichtbaar.
+
+        ## Bloco 3
+
+        Zijwand gelegen links van Bloco 1. Voor een gemakkelijke aanloop volg je een pad dat tussen Bloco 1 en Bloco 2 naar beneden loopt. Vanaf dit blok zijn op de achtergrond de hoogten van Pedra da Rapadura te zien.
+
+        Deze sector is beroemd geworden onder sportklimmers die op zoek zijn naar een meer atletische klimstijl. De routes zijn over het algemeen flink overhangend en fysiek veeleisend. In het omliggende gebied liggen ook veel boulders, die worden behandeld in een aparte topo die toegankelijk is via de link aan het begin van deze gids.
+
+        ![Jonatas Lima aan het einde van de route Apocalipse](imagens/setor_ave_maria_p2_i2.webp)
+      hash_origem: a3e2cf2643bb25eb
+      origem: ia
+  kZGCpTxmDMgAho:
+    descricao:
+      texto: Tot nu toe de moeilijkste route van Rio das Mortes. Gaat dwars door het
+        grote dak en vervolgt daarna over goede grepen.
+      hash_origem: 2c423f9d208cc39a
+      origem: ia
+  kdbgW74YHDj4BR:
+    descricao:
+      texto: Deze lijn kruist de vorige routes en heeft de crux aan het eind.
+      hash_origem: bff999746e2e79d5
+      origem: ia
+  l7prQT0ilIHWnZ:
+    descricao:
+      texto: Een van de grootste klassiekers van de sector, met de meest indrukwekkende
+        pas!
+      hash_origem: c1126eb2b4da652d
+      origem: ia
+  lNyqNwPcUEeMDj:
+    descricao:
+      texto: Lijn die de belangrijkste routes met elkaar verbindt en de hele sector
+        doorkruist. Geschatte graad rond 9?. Begint via Pelo Amor de Deus, daalt vóór
+        het relais af via Estigma en komt uit bij de eenvingergat-pas van Purgatório.
+        Klimt de pas van Pão que o Diabo Amassou, gaat omhoog via het einde van Apocalipse
+        en keert daarna helemaal terug via Ajoelhou Tem Que Rezar. Klimt tot slot
+        omhoog via Oratório en eindigt op het relais van Primeira Comunhão. Nog niet
+        vrijgeklommen.
+      hash_origem: 0b959e21649fc43f
+      origem: ia
+  lsgRnVpwwaN83H:
+    descricao:
+      texto: Lange, complete en goed afgezekerde route. Ook veel beklommen omdat het
+        de enige van dit niveau in de sector is. 7+2.
+      hash_origem: ef9555653a96f3f3
+      origem: ia
+  mG8iiXA5J4kTqN:
+    descricao:
+      texto: Fraaie spleet die een groot deel van de route vormt, afgewisseld met
+        passen op goede grepen.
+      hash_origem: 897d7236968edaee
+      origem: ia
+  mLM2vQ8V6yn52D:
+    descricao:
+      texto: 'Deze route ligt links van Quatro e Vinte, maar kon niet op dezelfde
+        foto worden vastgelegd en verschijnt daarom alleen op de foto hieronder (Setor
+        Namata). Zeer interessante route met een andere stijl dan gebruikelijk in
+        dit gebied: de evenwichtsplaat met micro-crimps doet denken aan multipitch-wanden.
+        Hoewel ze kort is, heeft ze complexe bewegingen waardoor ze langer lijkt dan
+        ze in werkelijkheid is.'
+      hash_origem: 5eca8d77b642f5e8
+      origem: ia
+  maF0IeElb3n8gq:
+    descricao:
+      texto: Route geopend in artif en solo, zonder meldingen van een volledig vrije
+        herhaling. Begint vanaf het plateau van “Ópera Selvagem” (Pontão Médio) en
+        volgt een hoek (diedre) tot voorbij het kleine dak. Een natuurlijke lijn,
+        perfect voor kleine stoppers, cams en pitons.
+      hash_origem: d95bdf529c86473f
+      origem: ia
+    protecoes_moveis:
+      texto: Kleine stoppers, cams en pitons
+      hash_origem: a57ae8e4598b78fd
+      origem: ia
+  maFiAW3D3UqDEB:
+    descricao:
+      texto: Start van de route Visão Além do Alcance die aansluit op het relais op
+        het plateau van de route Macacos Ansiosos. Enige optie op dit rotsblok voor
+        wie een makkelijkere sportklimroute zoekt.
+      hash_origem: 8380196c1fb71915
+      origem: ia
+  mjJF31lc8mRkBy:
+    conteudo:
+      texto: "# GEDRAGSREGELS EN TOESTEMMING VOOR HET GEBRUIK VAN HET MILITAIR BERGSPORTCENTRUM
+        (CEMONTA)\n\n## SERRA DO LENHEIRO – TRÊS PONTÕES\n[\U0001F4E5 Aanvraagformulier
+        voor toegang tot CEMONTA downloaden (PDF)](anexos/ficha_autorizacao_cemonta.pdf)\n\n[\U0001F4E5
+        Risico-erkenningsverklaring downloaden (PDF)](anexos/termo_reconhecimento_riscos_cemonta.pdf)\n\nHet
+        Campo Escola de Montanhismo (CEMONTA), beter bekend als Lenheiro of Três Pontões,
+        ligt in de stad São João del – Rei, MG, op een militair terrein dat eigendom
+        is van het Braziliaanse leger. Om deze reden en voor een goede verstandhouding
+        tussen klimmers en het 11º Batalhão de Infantaria de Montanha (11º BI Mth),
+        dat het gebied beheert, moeten onderstaande regels worden nageleefd:\n\n1.
+        Het 11º BI Mth houdt het hele jaar door praktijkoefeningen op het CEMONTA.
+        Het is burgers verboden te klimmen op dagen dat er militaire activiteiten
+        op het terrein plaatsvinden.\n2. Alvorens toestemming aan te vragen, dient
+        de klimmer te controleren of er geen militaire activiteiten gepland zijn aan
+        de hand van de periodes die zijn vrijgegeven aan de Federação de Escalada
+        e Montanhismo de Minas Gerais (FEMEMG) – Bij wijze van uitzondering kan het
+        CEMONTA buiten deze vastgestelde periodes worden gebruikt, mits vooraf contact
+        wordt opgenomen met het Bataljon.\n3. Om toestemming aan te vragen moet de
+        verantwoordelijke klimmer van de groep de “Ficha para Autorização de uso do
+        CEMONTA” invullen en deze ten minste zeven dagen van tevoren naar het 11º
+        BIMth sturen via e-mail: ciopmth@gmail.com . Het Bataljon antwoordt de afzender
+        per e-mail of het verzoek is goedgekeurd. Bij goedkeuring moeten alle deelnemers
+        van de groep zich tussen 08:00 en 18:00 uur melden bij het 11º Batalhão de
+        Infantaria de Montanha om de “Termo de Reconhecimento de Riscos” te ondertekenen
+        en de sleutels van de sanitaire voorzieningen van het CEMONTA op te halen.\n4.
+        Na afloop van het klimmen moet de groep de sanitaire voorzieningen in dezelfde
+        schone staat achterlaten als waarin deze zijn aangetroffen en de sleutels
+        weer inleveren bij het 11º BIMth.\n5. Het is verboden routes uit te rusten
+        of boorhaken te plaatsen.\n6. Al het geproduceerde afval moet door de klimmer
+        worden meegenomen en buiten het CEMONTA op een geschikte plaats worden weggegooid.\n7.
+        Neem je eigen klimuitrusting mee. Het Bataljon heeft geen enkel materiaal
+        te leen.\n8. Zorg ervoor dat je het terrein net zo schoon achterlaat als je
+        het hebt aangetroffen.\n9. Solo klimmen is verboden; er moet ten minste in
+        tweetallen worden geklommen.\n10. Het dragen van een helm is verplicht tijdens
+        elke vorm van klimmen.\n11. Onder geen beding mag de beveiliging tijdens het
+        klimmen worden verwaarloosd, hetzij met touwen en andere zekermiddelen, hetzij
+        door de klimmers zelf (actief spotten).\n12. Het gebruik van de instructieloods
+        is verboden.\n13. Sanitaire behoeften mogen uitsluitend worden gedaan bij
+        de aanwezige toiletvoorzieningen op het CEMONTA.\n14. Het kappen of omzagen
+        van bomen of struiken op het terrein is verboden, evenals het verwijderen
+        van gras.\n\n15. Het nuttigen van alcoholische dranken op het terrein is verboden.\n16.
+        Het maken van open vuur op het terrein is verboden.\n17. Het is verboden de
+        afrastering rond de rotsschilderingen te overschrijden.\n18. De toestemming
+        voor het gebruik van het CEMONTA geeft geen toegang tot andere aangrenzende
+        privéterreinen.\n19. Tijdens het klimmen op het CEMONTA kun je worden aangesproken
+        door militairen van het 11º BIMth die in het gebied patrouilleren. In dat
+        geval volstaat het jezelf te identificeren en de verkregen toestemming te
+        tonen.\n20. Het is verboden namen, data of tekens aan te brengen op rotsen,
+        bomen, gebouwen, borden of andere eigendommen van het CEMONTA;\n21. Het is
+        verboden lawaai te maken dat de lokale fauna kan verstoren (bijv. knallen,
+        geschreeuw of het gebruik van geluidsapparatuur van welke aard dan ook).\n22.
+        Voor groepsbezoeken met het oog op klimcursussen moet het pasje van gids of
+        instructeur worden getoond van een club of organisatie die is aangesloten
+        bij de federaties of verenigingen van de Confederação Brasileira de Montanhismo
+        e Escalada (CBME).\n23. Het gebruik of bezit van drugs op militair terrein
+        (CEMONTA) wordt even streng bestraft als drugshandel; het Militair Strafrecht
+        maakt geen onderscheid tussen gebruiker en handelaar conform artikel 290 van
+        Decreto-Lei Nº 1.001/69.\n24. Bij overtreding van een van deze regels, of
+        bij enig ander gedrag dat nadelige gevolgen heeft voor het behoud van de locatie,
+        wordt de verantwoordelijke van het CEMONTA verwijderd en kan toekomstige toegang
+        worden geweigerd, onverminderd eventuele civielrechtelijke, bestuursrechtelijke
+        en strafrechtelijke aansprakelijkheid.\n\nGUSTAVO TIYODI NAKASHIMA - TC  \nCommandant
+        van het 11º Batalhão de Infantaria de Montanha"
+      hash_origem: 06fe6b1975a386d8
+      origem: ia
+    titulo:
+      texto: Regels CEMONTA
+      hash_origem: bd45569bb4355317
+      origem: ia
+  mxwrunWQkgF9UH:
+    descricao:
+      texto: Gemakkelijkste route van de sector, uiterst rechts gelegen. Goede optie
+        voor een eerste kennismaking met klimmen. Twee boorhaken plus dubbel relais.
+      hash_origem: 74c1b5da905dd7b4
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  n6Sc3eii5O62Z2:
+    descricao:
+      texto: Route op een gele strook met goede grepen bij de start naast een geul.
+      hash_origem: 222a0f1f67ba69ad
+      origem: ia
+  n6ZHPedpjmiyC2:
+    descricao:
+      texto: Begint in dezelfde geul als de vorige routes, maar aan het einde daarvan
+        omtrek je het grote blok rechtsom.
+      hash_origem: 682bd4428ab96acd
+      origem: ia
+  n82f98ZQcpnU8Q:
+    descricao:
+      texto: Eerste route van de sector. Technische route die goed lezen vereist om
+        de redpoint niet te verspelen. 5+2 haken.
+      hash_origem: 66fd2c812e24e17e
+      origem: ia
+  nHUi37zFgAR4vt:
+    descricao:
+      texto: Blootgestelde route. De start is niet ingewikkeld, maar de eerste zekering
+        zit hoog in een spleet waar ook de crux ligt. Daarna moet je overstappen naar
+        een andere spleet meer naar links en die volgen tot aan de top.
+      hash_origem: 597fd0638976dcce
+      origem: ia
+  nS6o4lP1ILgQlI:
+    descricao:
+      texto: Geweldige route, met een overhangende start en daarna verticaal.
+      hash_origem: 1243b392baf7e228
+      origem: ia
+  nUqojuI57sc0XE:
+    descricao:
+      texto: Enige volledig vast afgezekerde route van de sector (1/2 inch haken).
+        De crux ligt meteen bij de start, op een overhang met goede crimps tot een
+        plateau rechts. Vanaf dat punt dienen enorme gaten als grepen op de licht
+        overhangende wand.
+      hash_origem: f0fff16090cfe37f
+      origem: ia
+  nmYuLZHbYxst5I:
+    descricao:
+      texto: Dit was de eerste route die in dit klimgebied werd geopend, in een stijl
+        vergelijkbaar met het gebied Ave Maria; ze maakt indruk door haar schoonheid
+        en levert prachtige foto's op. Datum van eerste beklimming onbekend.
+      hash_origem: 28873dc118391ba7
+      origem: ia
+  ny0mCBHG6xAzg2:
+    descricao:
+      texto: Nieuwste lijn van de sector. Loopt verticaal tot aan de vierde boorhaak,
+        waar hij samenkomt met Clorídrico en eindigt op Lático.
+      hash_origem: 5f511801eac0239c
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  oCKkGc2VoqL1YW:
+    descricao:
+      texto: |-
+        Deze sector ligt verborgen op het hogere gedeelte rechts van Bloco dos Dois Dedos. Het pad van 5 minuten begint 100 m voorbij Dois Dedos aan de linkerkant, naast een afwateringsgeul die de weg kruist.
+
+        Aangename sector met gevarieerde graden en een vlakke, goede instap. Het is aan te raden vroeg te komen, want 's middags staat er felle zon op.
+      hash_origem: d70d5ed7ed575f73
+      origem: ia
+  oH6CsmHHu7qg2d:
+    descricao:
+      texto: 'Tweede route die in deze sector is geopend en een van de grootste klassiekers:
+        een start op een reusachtige schilfer, diagonale bewegingen, passen op tweevinger-pockets,
+        crimps en grote grepen maken dit een van de meest gezochte lijnen.'
+      hash_origem: fb1cb2c8c503ba57
+      origem: ia
+  oVcU3617ZkSN4v:
+    descricao:
+      texto: Route met de start op grote grepen (baks) vlak bij de ingang van de grot.
+      hash_origem: 31326cf5bffde416
+      origem: ia
+  oZLOe0dY4S37bb:
+    descricao:
+      texto: Begint in een mooie hoek (diedre) diagonaal naar links en bereikt de
+        brede schoorsteen die vrijwel de hele wand verticaal doorsnijdt. De route
+        wordt echter vermeden vanwege een groot bijennest aan de start.
+      hash_origem: d8af3aa4549b0cf5
+      origem: ia
+  oj5r0Mx9hCsctM:
+    descricao:
+      texto: |-
+        Dit klimgebied telt 2 sectoren verdeeld over 2 rotsblokken. Ze liggen aan de achterkant van het gebergte aan de overzijde van de vallei van Cemonta.
+
+        ## Caburu Debaixo
+
+        Sector bestaande uit mooi kwartsiet van goede kwaliteit met routes van 10 tot 25 meter. Heeft zowel behaakte als tradroutes. Een veelzijdige plek met uiteenlopende graden. Bebost terrein, waardoor alle instappen de hele dag in de schaduw liggen, terwijl de routes 's middags zon krijgen.
+
+        Er zijn twee toegangen: één komt van onderaf vanaf het gehucht Cunha en de andere van bovenaf vanaf Lenheiro via het pad van sector Campina do Caburu, over de bergkam heen en omlaag naar de voet; bij de laatste rijd je minder ver, maar loop je een stuk langer.
+
+        ### Pad vanuit Cunha (korter)
+
+        Neem in São João Del Rei de weg BR494 richting Ritápolis; zet de dagteller op nul bij het tankstation rechts vlak aan het begin van de weg. Rijd 3 km en sla linksaf bij de borden naar Pousada Flor de Iris en Caburu/Fé/Cunha. Vlak na het verlaten van de hoofdweg kom je bij een kruising; rijd rechtdoor. Rijd nog 3 km tot een splitsing bij een bushalte, waar je linksaf gaat en het bord naar Povoado do Cunha volgt. Blijf nog 3 km op de hoofdweg tot een ijzeren hek; parkeer vóór het hek. Het pad begint in een klein bosje direct links van het hek, waar een doorgang onder het prikkeldraad door is. Loop het weiland op richting de eucalyptusbomen, steek het eucalyptusbos door en ga door het houten klaphek (tronqueira). Volg in het weiland het hek tot je een tweede tronqueira vindt en ga daar doorheen; loop enkele meters verder op zoek naar het volgende hek, waar in een laagte bij een watergeul een doorgang onder het hek door is. Loop na het hek het weiland links omhoog tot je een pad vindt, volg dat het bos in, loop ongeveer 50 meter door het bos en neem een pad links langs een klein rechthoekig rotsblok om bij de sector te komen. Op onduidelijke punten zijn plastic linten aan de bomen geknoopt.
+
+        ![Toegangskaart via het Pad vanuit Cunha](imagens/grupo_caburu_p0_i2.webp)
+
+        **Legenda van de kaart:**
+        - **Lichtbruine lijn:** Weg
+        - **Doorgetrokken rode lijn:** Duidelijk pad
+        - **Onderbroken rode lijn:** Vervaagd pad
+        - **Oriëntatiepunten:** Hoofdweg, Hek, Begin pad / Hekwerk, Eucalyptusbomen, Tronqueira, Hekwerk, Sector
+      hash_origem: 92f34f05efa04355
+      origem: ia
+  pBNTFZMUleqnfd:
+    descricao:
+      texto: Route met een zeer geconcentreerde crux op kleine, harde crimps en complexe
+        bewegingen.
+      hash_origem: b3c659451794eb2a
+      origem: ia
+  pPMinGu5DvNcnA:
+    descricao:
+      texto: Interessante route met een delicate start en een erg technische crux
+        bij het uitklimmen. 3 haken plus dubbel relais.
+      hash_origem: 0bcf7b6672091f93
+      origem: ia
+  pYvWVy3VjzEhM5:
+    descricao:
+      texto: De start ligt pal naast het hek van de rotstekeningen en sluit hogerop
+        aan bij de route Visão Além do Alcance.
+      hash_origem: e3e0949ee40fe367
+      origem: ia
+  paDq1IqUro5t2s:
+    descricao:
+      texto: |-
+        Wordt beschouwd als een van de grootste klassiekers van Cemonta en staat in het boek “50 vias clássicas no Brasil”. Een prachtige spleet die aan de voet begint en doorloopt tot op de top. De crux, halverwege na het plateau, werd tijdens de eerstbeklimming linksom ontweken, maar wordt tegenwoordig vanwege de schoonheid rechtstreeks door de voor de hand liggende spleet herhaald. 1 set nuts en 1 set cams van .3 t/m 4.
+
+        Video: https://www.youtube.com/watch?v=_VfPH78NUYc&t=2s
+      hash_origem: 18b349c9b1ad294d
+      origem: ia
+    protecoes_moveis:
+      texto: 1 set nuts en 1 set cams van .3 t/m 4
+      hash_origem: 30020422360e7c72
+      origem: ia
+  pgp3zeThUVwlup:
+    descricao:
+      texto: Route met een verticale start, gaat langs een dak en volgt goede grepen
+        over de rest van de lijn.
+      hash_origem: 75fffc312b2c4fd6
+      origem: ia
+  pzJ5XanlSgD79q:
+    descricao:
+      texto: Korte route aan het rechteruiteinde van de rotswand van Bloco dos Dois
+        Dedos. Volg vanaf de route Suco de Laranja de rotswand naar rechts tot het
+        einde. Vanaf de weg loop je enkele meters voorbij Dois Dedos en klim je links
+        een helling met stenen en begroeiing op.
+      hash_origem: a244413e8ce8405f
+      origem: ia
+  q5TYx4GQxevQl2:
+    descricao:
+      texto: |-
+        Prachtige route. Na een verticale start met goede grepen is het tijd om te rusten, want de tweede helft geeft geen genade.
+
+        Varianten: https://drive.google.com/file/d/1NNovnH65hs_07uiuxunn1jglOmNxuEIn/view?usp=sharing
+      hash_origem: b8ecaacd0b08ebde
+      origem: ia
+  rQOLkqflM8EZQY:
+    descricao:
+      texto: |-
+        # Pontão Médio
+
+        Ligt vóór de Pontão Menor als je via het hoofdpad aankomt. Vanwege de ligging is het beter om 's ochtends te klimmen, aangezien de zon er 's middags op staat, vooral in de winter. Bevat zeer verticale en lange routes, sommige van meer dan 50 meter. Abseilen via Nova Era of via het pad aan de achterkant.
+
+        ![André Ilha tijdens de eerstbeklimming van Sinfonia Fantástica](imagens/grupo_tres_pontoes_setor_pontao_medio_p2_i3.webp)
+      hash_origem: b46974cda0f5d845
+      origem: ia
+  rUIWUEgjJXk84w:
+    descricao:
+      texto: 'Interessante route: start met schaarse afzekering in gaten en daarna
+        met goede spleten. Relais gedeeld met de route Bela da Tarde (route 3).'
+      hash_origem: f804c1f60620fdc5
+      origem: ia
+    protecoes_moveis:
+      texto: Start met schaarse afzekering in gaten en daarna met goede spleten
+      hash_origem: 67098446643201c9
+      origem: ia
+    tipo_ancoragem:
+      texto: Ringen (relais gedeeld met de route Bela da Tarde)
+      hash_origem: 1499bea72423df10
+      origem: ia
+  raCT0z6Xg8vzVJ:
+    descricao:
+      texto: Start op grepen naar een goed plateau. De tweede helft volgt een gemakkelijke
+        spleet.
+      hash_origem: 7d9ffce0bea4fc2f
+      origem: ia
+  rbZ2swQHZxNfvO:
+    descricao:
+      texto: 'Variant van de volgende route: deelt de eerste twee haken en gaat links
+        om het dakje heen. Daarboven volgt een grote stevige schil. 5 haken plus 2
+        aan het relais.'
+      hash_origem: 2c5ae4a557961279
+      origem: ia
+  s4dDOcEy2FX2ib:
+    descricao:
+      texto: Route die tot op de publicatiedatum van deze editie van de topo nog niet
+        is vrijgeklommen.
+      hash_origem: 226fb312f4dbdd24
+      origem: ia
+  sEnEGzxrCSlyI9:
+    descricao:
+      texto: Route die begint op het grote plateau van Opera Selvagem, bereikbaar
+        via een klauterpartij aan de linkerkant. Na een verticale start volgt de route
+        een horizontale spleet naar links, buigt vervolgens om en gaat diagonaal naar
+        rechts tot aan de graat van Opera Selvagem.
+      hash_origem: 13a5161f188fd8d5
+      origem: ia
+  sMcKgfohGBxQ8A:
+    descricao:
+      texto: Korte route met dicht op elkaar geplaatste haken.
+      hash_origem: fbe1255b83e976e5
+      origem: ia
+  sOeHR8ZHlGg12P:
+    descricao:
+      texto: Hoek tegenover die van Fissura dos Dois Dedos. Volgt daarna een fraaie
+        spleet diagonaal naar rechts.
+      hash_origem: d4a1a23bb965f6d3
+      origem: ia
+  sQfHujCQVREQJb:
+    descricao:
+      texto: Licht overhangende start die daarna diagonaal naar rechts gaat; 7 haken
+        plus het relais.
+      hash_origem: 5e40f0e6ef8a6514
+      origem: ia
+  so6ZRPHt1SIMt9:
+    descricao:
+      texto: Lijn die een reeks slopers en duidelijke randen volgt en overgaat op
+        grote grepen. Een kaarsrechte lijn die uitkomt op het relais van Guerra e
+        Paz, zodat je in één touwlengte de top kunt bereiken. De instap ligt vlak
+        naast het hoofdpad en de eerste boorhaken zijn vanaf het pad makkelijk te
+        zien.
+      hash_origem: b3b4bda251421d51
+      origem: ia
+  ssn2x8RGX21pbr:
+    descricao:
+      texto: Vlak naast de vorige route, met een vergelijkbare stijl. Deze heeft echter
+        een meer overhangende en lastig leesbare crux.
+      hash_origem: 8ca635841128ff1a
+      origem: ia
+  t5JIGOMCvUxTsN:
+    descricao:
+      texto: Begint op de graat rechts van het portaal op haken. De bovenste helft
+        is volledig op mobiele zekeringen en kruist “Portal do Delírio” op het grote
+        plateau halverwege de wand. Dubbel relais op de top voor zekeren en abseilen.
+      hash_origem: 7f25b20a289b7de1
+      origem: ia
+  tDw3S21yVJarzL:
+    descricao:
+      texto: Dit is een route die kan uitgroeien tot een klassieker van de sector.
+        Een technische start gevolgd door oppositions-bewegingen tot aan een groot
+        plateau; vanaf daar is bij een on-sight poging goed inzicht vereist in de
+        overhangende passen onder het dak tot aan een omslag op grote grepen. 5 boorhaken
+        plus twee haken op de top.
+      hash_origem: 735f05d6b43d32a4
+      origem: ia
+    tipo_ancoragem:
+      texto: Twee haken op de top
+      hash_origem: 7109e294618774bf
+      origem: ia
+  talvMg3EOFViuJ:
+    descricao:
+      texto: Start in een groot gat in de rots waar zich de crux bevindt, en sluit
+        daarna aan op de route Inimigo Mora ao Lado.
+      hash_origem: 954423eb84aacd80
+      origem: ia
+  uOsWZu0uqFRB4r:
+    paginas.explorar.conteudo:
+      texto: "# KLIMGIDS VAN DE SERRA DO LENHEIRO\n\n## 5e Editie\n\n![Omslag van
+        de Klimgids van de Serra do Lenheiro](imagens/capa_p0_i2.webp)\n\n**São João
+        Del Rei – MG**  \n\n**Let op:** Om op het CEMONTA te klimmen is voorafgaande
+        toestemming vereist!"
+      hash_origem: 0d7acba20b5e1804
+      origem: ia
+    resumo:
+      texto: Klimgids van de Serra do Lenheiro in São João Del Rei - MG (5e editie,
+        2025).
+      hash_origem: 3a914d671ad1b492
+      origem: ia
+  ubz6AJfe7gdupR:
+    descricao:
+      texto: Zeer goede route voor beginners. Naast dat ze makkelijk is, biedt ze
+        een mooi uitzicht en levert ze een geweldige foto van de klimmer op als die
+        wordt genomen vanaf het pad naar Setor de Cima. Ideaal voor toprope en eerste
+        voorklimroutes. 5 + 2 haken.
+      hash_origem: c1cfa08bf8e1e86d
+      origem: ia
+  ukVO1ESortRS6D:
+    descricao:
+      texto: Waarschijnlijk de klassieker van de sector; gaat over een richel en volgt
+        de lijn op goede grepen.
+      hash_origem: 493a21a93e9d7e78
+      origem: ia
+  ukW9GsuDoHfvxv:
+    descricao:
+      texto: Prachtige route die de hele Pontão Médio doorkruist. Diagonale start
+        vlak onder Esalianos met evenwichtspassen en gaat daarna recht omhoog tot
+        aan het plateau, een goede rustplek. Daarna volgt een verticalere crux en
+        loopt de route over de rechtergraat van dit rotsblok. Eindigt samen met Esalianos.
+        Er zijn 12 boorhaken plus een dubbel relais, vanwaar je je kunt laten zakken
+        of abseilen met een 70m-touw. Met een 60m-touw kun je beter toppen en afdalen
+        via Nova Era of te voet via de achterkant.
+      hash_origem: 694d458f6f573546
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 5c841a929a40cd90
+      origem: ia
+  ul6nnEmm6l3jfQ:
+    descricao:
+      texto: Variant van de vorige route; deelt de eerste haken en gaat daarna naar
+        links over het blok.
+      hash_origem: 11cc9706adc66231
+      origem: ia
+  uw4N8al8drNvDw:
+    descricao:
+      texto: Heeft dezelfde instap als de vorige route, maar pakt meteen de spleet
+        naar rechts. Meer richting het einde, op een richel, volg je linksaf en steek
+        je nog een richel met begroeiing over.
+      hash_origem: acd49e026b71ade7
+      origem: ia
+  uxxFAOJPfCw1AZ:
+    descricao:
+      texto: Eerste haak vrij hoog.
+      hash_origem: acca2f083108b219
+      origem: ia
+  v125u2uJQi4viQ:
+    descricao:
+      texto: Technische route die bedrieglijk eenvoudig oogt maar lastiger is dan
+        hij lijkt. Interessante bewegingen van begin tot eind.
+      hash_origem: 42472c39dba8a8f2
+      origem: ia
+  v1gNv6E48u1d5T:
+    conteudo:
+      texto: |-
+        # Legenda
+
+        ![Legenda](imagens/legenda_p0_i2.webp)
+
+        - **Sportklimroute (vaste haken)** (rode lijn)
+        - **Tradroute (mobiele zekeringen)** (gele lijn)
+        - **Gemengde route** (blauwe lijn)
+        - **Vast relais** (rode cirkel)
+        - **Mobiel relais** (gele cirkel)
+        - **Route loopt door buiten de foto** (zwarte pijl)
+      hash_origem: 265b7bf1384c6221
+      origem: ia
+    titulo:
+      texto: Legenda
+      hash_origem: 61154f2a8bab2dfc
+      origem: ia
+  v2LFpfev1WqKZ3:
+    descricao:
+      texto: Solo geopend. Begint op grepen tot aan de spleet die naar de top leidt.
+        Middelgrote en grote cams.
+      hash_origem: db6d6ff3329f42e5
+      origem: ia
+    protecoes_moveis:
+      texto: Middelgrote en grote cams
+      hash_origem: 78f879bcfabfe1e1
+      origem: ia
+  vI8pyKLmKC3Fo1:
+    descricao:
+      texto: Verbinding met Sombra e Água Fresca 4sup.
+      hash_origem: e53343f2c1f7bd75
+      origem: ia
+  vKvu804eyaHo8k:
+    descricao:
+      texto: Mooie spleet met perfecte plaatsingen. Eén set cams tot BD#4. Mobiel
+        relais op de top en terugweg via een pad.
+      hash_origem: 8d4cd93617efee88
+      origem: ia
+    protecoes_moveis:
+      texto: Eén set cams tot BD#4
+      hash_origem: 5bfdb84bc965fb57
+      origem: ia
+    tipo_ancoragem:
+      texto: Mobiel relais op de top
+      hash_origem: 9db3aa46660377c8
+      origem: ia
+  vfS0JODUzUrKxf:
+    descricao:
+      texto: 'Route gelegen op Bloco 3, naast de route Parabolts em Fúria. Voorgestelde
+        graad: 10a?.'
+      hash_origem: a7903769ff528cb6
+      origem: ia
+  vjek1a9OUFbIco:
+    descricao:
+      texto: De flink overhangende start met scherpe grepen bepaalt het niveau van
+        de route; daarna loopt ze verticaal verder met kleinere grepen.
+      hash_origem: 759641840fae3f48
+      origem: ia
+  vrmqM3q4kQ4JNc:
+    descricao:
+      texto: Variant van Spartacus. Rondt in het laatste stuk de graat en eindigt
+        op de Face Leste.
+      hash_origem: 1fb7a2ebff28487f
+      origem: ia
+  wNdEwMOA7GgIen:
+    descricao:
+      texto: |-
+        Klassieker! Schitterende natuurlijke lijn met complexe en gevarieerde bewegingen. Begint direct rechts van de rotstekeningen. Zeer technische verticale start, daarna horizontaal naar links en eindigt in een stevige overhang.
+
+        Video: https://www.youtube.com/watch?v=w4cKssSq5kU
+        Varianten: https://drive.google.com/file/d/1F_fCzvLYR0qUuU6vrYTdP-EHYXQLHru2/view?usp=sharing
+      hash_origem: cdac8db970e1f357
+      origem: ia
+  wWEcVw0QiNjgyw:
+    descricao:
+      texto: Een lijn die indruk maakt door zijn schoonheid en vanaf de opening van
+        de hoek (diedre) zijn grootsheid toont. Veeleisende route die tot op heden
+        nog niet volledig vrij is geklommen; de spleet blijft een groot deel van het
+        jaar vuil van aarde door sterke waterafvoer.
+      hash_origem: 3db9634f8f6a4226
+      origem: ia
+  wYbj5AVhygXZ1C:
+    descricao:
+      texto: |-
+        # Pontão Maior
+
+        Dit is het grootste rotsblok van Cemonta, waaraan het zijn naam dankt. Bovendien herbergt het de moeilijkste routes, grotendeels door de sterke overhang. Hier bevinden zich enkele van de grootste klassiekers, zoals Lúcifer, O Grande Encontro en Profecia. Om er te komen neem je het hoofdpad zoals beschreven bij de Pontão Menor; het pad komt eerst uit bij de start van de route Variante da Lúcifer.
+
+        Voor de routes die op de top eindigen is de meest gebruikelijke afdaling via een pad dat aan de achterkant rechts begint. Deze paden zijn zichtbaar op de padenkaart hierboven.
+
+        Op dit blok bevinden zich ook de rotstekeningen (Pinturas Rupestres), rechts van de route Lúcifer. Ze zijn zeker een bezoek waard, ongeacht waar je gaat klimmen, omdat ze makkelijk bereikbaar zijn en een belangrijke historische waarde hebben.
+
+        ![Eliseu Frechou tijdens de eerstbeklimming van de route O Grande Encontro](imagens/grupo_tres_pontoes_setor_pontao_maior_p3_i3.webp)
+      hash_origem: 3152746ef55cf3b7
+      origem: ia
+  wlZ6ml53pLVTg2:
+    descricao:
+      texto: Geen FA. Route zonder beklimming tot de publicatiedatum.
+      hash_origem: 46a3598bb0594bdf
+      origem: ia
+  x4iWNduB6f7l6z:
+    descricao:
+      texto: |-
+        Sector in een ruime grot tussen twee rotswanden, achter Setor Namata. Deze twee sectoren zijn alleen gescheiden voor een duidelijker overzicht in de topo, maar liggen in de praktijk op dezelfde plek. Hoog links begint het pad dat toegang geeft tot de andere sectoren.
+
+        Instap en routes de hele dag in de schaduw. Onder het rotsblok liggen wat gereedschappen en een clipstick.
+      hash_origem: 8df176ab3d45d559
+      origem: ia
+  xA0Jj9h4p0CvOW:
+    descricao:
+      texto: Eerste route op een kort, vrijstaand blok bij aankomst in de sector,
+        ook geschikt voor toprope.
+      hash_origem: 0e60f3ef8f648369
+      origem: ia
+  xIlBM9Yd3RYOXx:
+    descricao:
+      texto: Dit is de langste en meest luchtige route van de sector; doordat de boorhaken
+        wat verder uit elkaar zitten, zijn de vallen iets langer en in de leegte.
+        De route volgt de volledige graat van de rots en biedt een andere stijlvariatie
+        dan de overige routes in de sector.
+      hash_origem: e36cc849704c80fc
+      origem: ia
+  xLtZZxuggg8R0q:
+    descricao:
+      texto: Sportklimroute met een start op kleine crimps, passeert een rustrichel
+        en gaat door tot een dubbel relais.
+      hash_origem: 5dd215b28494ff1d
+      origem: ia
+  xNzlyAJbg0RIUW:
+    descricao:
+      texto: Klassieke route! Een zeer markante lijn die plaat- en overhangpassages
+        afwisselt over indrukwekkende rotspunten, met een luchtige uitklim die extra
+        spanning geeft. Net als elders in het gebied is dit weer een route in het
+        voordeel van langere klimmers, vooral bij de start die voor kleinere klimmers
+        wel een graad zwaarder kan aanvoelen. Groot voordeel is dat ze de hele dag
+        in de schaduw ligt. 5 + 2 haken.
+      hash_origem: f17c3e39d49d82d9
+      origem: ia
+  xZjj9mvhsM0BYn:
+    descricao:
+      texto: Lijn door een fraai systeem van spleten, op sommige plekken licht overhangend.
+        Afdaling te voet naar rechts.
+      hash_origem: 308330aaaf78fe1b
+      origem: ia
+  xiAzRu2EWQTMeK:
+    descricao:
+      texto: De route begint verticaal op goede grepen, gaat over in een gemakkelijke
+        liggende plaat en eindigt met een technischere verticale sleutelpassage.
+      hash_origem: 15ce8c17aa050e27
+      origem: ia
+  yOn34ChLotkzHT:
+    descricao:
+      texto: |-
+        Sector gelegen achter de sector Ave Maria, met nog goede mogelijkheden voor nieuwe routes. Momenteel telt hij vijf routes en één variant, vrijwel allemaal gemengd en slechts één volledig geboorde route.
+
+        Kenmerkend zijn de grote gaten die indrukwekkende grepen bieden, waardoor de graad niet al te hoog ligt ondanks de licht overhangende passen. De zekeringsmogelijkheden zijn niet altijd vanzelfsprekend, waardoor de klimmer actief moet zoeken naar spleten en gaten. Let goed op mogelijk afbrekende grepen (los gesteente), aangezien het een relatief nieuwe sector betreft. Alle routes hebben een haak op de top voor zekeren, toprope en abseilen.
+
+        ## Toegang
+
+        Om bij de sector Cruz Credo te komen volg je het pad dat links voorbij de sector Ave Maria verder loopt. Vanaf dit punt zijn de wanden van Cruz Credo al te zien. Voordat het pad weer omhoog loopt, volg je een klein (meestal droogstaand) beekje naar rechts om bij de voorwand te komen. Vanaf dat beekje ga je naar links om de verborgen sector te bereiken.
+
+        ## Subsectoren en Wanden
+
+        ### Setor Principal
+
+        Grote voorwand waar de volgende routes liggen:
+        1. **Quinto dos Infernos** (5º – 20m - Geboord)
+        2. **Deus me Livre** (IV – 15m - Gemengd)
+        3. **Cruz Credo** (V – 25m - Gemengd)
+
+        ### Setor Oculto do Cruz Credo
+
+        Sector aan de linkerkant langs de smalle droge beekbedding:
+        4. **Jesus Humilha o Satanás** (V – 20m - Gemengd)
+        5. **Praga Divina** (V – 15m - Gemengd)
+        6. **Variante Pedra na Cruz** (III – 8m - Trad)
+
+        Sector gelegen achter de sector Ave Maria, met nog goede mogelijkheden voor nieuwe routes. Momenteel telt hij vijf routes en één variant, vrijwel allemaal gemengd en slechts één volledig geboorde route.
+
+        Kenmerkend zijn de grote gaten die indrukwekkende grepen bieden, waardoor de graad niet al te hoog ligt ondanks de licht overhangende passen. De zekeringsmogelijkheden zijn niet altijd vanzelfsprekend, waardoor de klimmer actief moet zoeken naar spleten en gaten. Let goed op mogelijk afbrekende grepen (los gesteente), aangezien het een relatief nieuwe sector betreft. Alle routes hebben een haak op de top voor zekeren, toprope en abseilen.
+      hash_origem: 888cd0e825690d16
+      origem: ia
+  yd863AEBhQpuv7:
+    descricao:
+      texto: |-
+        # Pedra da Boina
+
+        Zeer opvallend rotsblok dat vanaf de weg omhoog naar CEMONTA aan de overkant van het dal oogt als een “steen die zo naar beneden kan rollen”. De toegang ligt echter helemaal aan het begin van de klim omhoog: na de ijzeren brug is er een zanderig terrein met een voetbalveldje waar je kunt parkeren en het pad kunt nemen dat direct langs het veld begint.
+
+        Iets na het oversteken van het beekje buigt het pad licht naar links en dan naar rechts, maar draait al snel weer naar links om een tijdlang diagonaal tegen de berghelling omhoog te lopen. Hogerop, voorbij een iets verticalere wand rechts, liggen twee rotsblokken aan de linkerkant; daal hier via het vage paadje tussen de blokken af, waarbij je op enkele plekken stukjes rots moet afklimmen.
+      hash_origem: 6947c57d962714d1
+      origem: ia
+  ypTPfm58pAGtjh:
+    descricao:
+      texto: Variant die op grepen tussen twee spleten loopt.
+      hash_origem: 876edd4115507998
+      origem: ia
+  z8n5DB8ndi5eii:
+    descricao:
+      texto: Begint in de wijde spleet naast het grote dak, waar Camalots 5 en 6 helpen
+        om beter af te zekeren. Daarna buigt ze naar links, kruist de Rosa de Hiroshima
+        en volgt een fraaie spleet tot aan de top.
+      hash_origem: 4cc515a37f9edf89
+      origem: ia
+    protecoes_moveis:
+      texto: Camalots
+      hash_origem: 0bbc610c38f96392
+      origem: ia
+  zPlutK7ctZ2JJH:
+    descricao:
+      texto: Korte route met een start op goede grepen die het relais deelt met de
+        route Carro de Combate.
+      hash_origem: 0105f959672d8c83
+      origem: ia
+  zTsT08fXXcl2I9:
+    descricao:
+      texto: Eerste geboorde route van de sector van links naar rechts. Zeer gemakkelijke
+        route, geschikt om voor het eerst voor te klimmen.
+      hash_origem: 2931a07988f9699a
+      origem: ia
+  zb5KnI6VSxwd8L:
+    descricao:
+      texto: Korte en gemakkelijk te klimmen route.
+      hash_origem: 218906cf3412dda4
+      origem: ia
+  zbBoMKxGZP1b7N:
+    descricao:
+      texto: Erg leuke route. Neem het tweede pad omlaag langs de weg vanaf de poort
+        van Cemonta. Verlaat na ongeveer 50 m het hoofdpad, sla rechtsaf een wat dichtgegroeide
+        watergeul in en klim over enkele rotsblokken.
+      hash_origem: 0a3f69bd8103cfd1
+      origem: ia
+  zfzHhhS6LGjEzg:
+    descricao:
+      texto: Route die de hele dag in de schaduw ligt.
+      hash_origem: 9b6f72366dbf33fc
+      origem: ia
+  zmPEFqN96jQIrC:
+    descricao:
+      texto: Start onder de kruin van een boom. Liggend begin en de crux aan het eind
+        op een mooie overhangende sequentie.
+      hash_origem: a9cd27b7c827e20e
+      origem: ia

@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  35mrJPL74dK83o:
+    conteudo:
+      texto: |-
+        # Fais gaffe aux bêtas !
+
+        Ce topo a été imaginé par Renato Miranda (Toba), Gustavo Soares (Poul) et João Santana (TG) avec toute l'équipe de l'AMEVA ; notre objectif est de partager et de tenir à jour les informations sur l'escalade à la Falésia do Vale Verde.
+
+        Ce guide d'escalade est en constante mise à jour ; nous ne sommes pas responsables d'une mauvaise utilisation du topo ou d'une erreur d'information. Vous êtes l'unique responsable de votre sécurité en escalade, utilisez ce guide avec discernement ! Pour toute information inexacte, merci d'en informer l'AMEVA afin que nous puissions la corriger et la mettre à jour.
+
+        La Falésia do Vale Verde se trouve sur un terrain privé dont l'accès fait l'objet d'un accord entre l'AMEVA et le propriétaire : soyez respectueux et courtois envers les habitants, remportez tous vos déchets (y compris les micro-déchets), évitez de faire des feux, évitez d'utiliser des enceintes ou appareils sonores et préservez notre faune et notre flore locales. En cas de doute, faites preuve de bon sens !
+
+        @associacao.ameva
+
+        ![Soutiens](imagens/betas_p0.webp)
+      hash_origem: 1aa542d55a2c05a6
+      origem: ia
+    titulo:
+      texto: Bêtas
+      hash_origem: 4d1cbbcdc56bb30d
+      origem: ia
+  5CFe0PQq1onWRd:
+    conteudo:
+      texto: |-
+        # Mais quelle est cette roche ?
+
+        Les roches de Vale Verde sont appelées **tonalite à grenat et biotite**. Elles correspondent à un magmatisme syntectonique d'âge néoprotérozoïque (1 000 à 570 millions d'années) nommé Tonalito Bom Jesus do Galho (CPRM, Folha Dom Cavati – 2014).
+
+        De façon simplifiée, ces roches sont un type de granitoïde (une roche ignée qui cristallise à l'intérieur de la croûte terrestre), riche en minéraux tels que le grenat, la biotite, le plagioclase, la disthène et d'autres minéraux riches en silice. Après leur cristallisation, ces roches ont subi des processus de métamorphisme (augmentation de pression et de température modifiant leur composition minérale et leur structure), comme en témoignent les foliations observées sur les roches de Vale Verde.
+
+        ![Vue de la face des blocs de boulder à Vale Verde](imagens/geologia_p0_i5.webp)
+
+        ![Cristaux de grenat pyrope](imagens/geologia_p0_i4.webp)
+
+        Les traces conservées dans ces roches racontent une partie de l'histoire de la formation d'un supercontinent appelé Gondwana, il y a environ 750 à 600 millions d'années, lors de la collision de ce qui constitue aujourd'hui l'Amérique du Sud, l'Antarctique, l'Afrique, l'Inde et l'Océanie. Cet épisode de collision de plaques tectoniques a donné naissance à une immense chaîne de montagnes, comparable à l'actuel Himalaya.
+
+        Les granites et tonalites se forment au cœur de cette chaîne de montagnes par fusion des roches, migration et refroidissement des magmas dans la croûte terrestre. Lorsque des plaques tectoniques entrent en collision, les plus denses et épaisses s'enfoncent par subduction dans les zones profondes de la croûte, où elles fondent sous l'effet de la haute pression et de la température, générant d'importants volumes de magma. Si ces magmas parviennent à remonter et à percer toute la croûte terrestre, ils sont expulsés sous forme d'éruptions volcaniques ; sinon, ils cristallisent en profondeur, formant diverses roches ignées intrusives comme les granites et les tonalites.
+
+        ![Modèle schématique de la subduction des plaques](imagens/geologia_p1_i0.webp)
+
+        ![Reconstitution paléogéographique du Gondwana](imagens/geologia_p1_i6.webp)
+
+        Une fois ce magma cristallisé à l'intérieur de la croûte, il a suffi d'attendre environ 600 millions d'années pour que la nature fasse son œuvre, érodant quelque 6 à 7 kilomètres de roche et mettant à nu la racine de cette chaîne de montagnes, parsemée de superbes monolithes de granite et de tonalite qui n'attendent plus que les grimpeurs.
+
+        # Est-ce une bonne roche pour grimper ?
+
+        La tonalite de Vale Verde offre d'excellentes conditions pour l'escalade. Elle est réputée pour son grain abrasif, principalement dû à sa granulométrie grossière et à sa richesse en grenats, quartz et feldspath. En raison de son exposition en falaise, il est fréquent de rencontrer des prises fragiles ; c'est pourquoi l'équipe d'équipement veille toujours à coller les prises instables afin d'accroître la sécurité et de préserver les prises clés des voies. Si vous repérez une prise présentant ce risque, merci d'en informer immédiatement l'AMEVA afin que les mesures nécessaires soient prises.
+
+        Les voies sont majoritairement verticales ou légèrement déversantes, avec beaucoup de réglettes franches, de plats et d'oppositions classiques. Grâce à l'adhérence abrasive de la roche, les pieds tiennent même sur les petits cristaux, rendant l'escalade à Vale Verde très technique et exigeante en équilibre et en tenue de réglettes.
+      hash_origem: f795499c9ee88165
+      origem: ia
+    titulo:
+      texto: Géologie
+      hash_origem: d49bfd37e533eea7
+      origem: ia
+  BZWZX8qQ061Nex:
+    descricao:
+      texto: Possède une extension 8c (10+2).
+      hash_origem: 4bec1e3385086ce9
+      origem: ia
+  GwmsOSig8BQx2v:
+    conteudo:
+      texto: |-
+        # Les bêtas en or
+
+        La falaise de Vale Verde bénéficie d'une orientation privilégiée sud-est : tout le secteur est à l'ombre le matin, et comme la végétation recouvre une bonne partie des lignes l'après-midi, il reste de nombreuses options de voies à l'ombre.
+
+        On note une présence modérée de moustiques et moucherons, surtout pendant la saison des pluies, principalement le matin et en fin d'après-midi. Il est recommandé d'emporter du répulsif et d'utiliser la combustion (contrôlée) de boîtes à œufs en carton au pied des voies pour éloigner les insectes. Faites preuve de responsabilité lors de cette pratique : prenez TOUTES LES PRÉCAUTIONS NÉCESSAIRES pour éviter tout risque d'incendie et remportez tous les restes non brûlés. Le site est une propriété privée et la pérennité de l'escalade sur place dépend de notre comportement collectif : soyez courtois avec tout le monde et respectez les règles.
+
+        Dans le Vale do Aço, le climat est généralement chaud et humide, avec des températures élevées en été et une saison des pluies d'octobre à avril, plus marquée de novembre à mars. Comme la falaise de Vale Verde est assez exposée aux intempéries, après de fortes pluies ou de longues périodes humides, il faut un délai modéré pour que les voies sèchent et redeviennent grimpables.
+
+        Après la séance, pour fêter l'enchaînement, nous recommandons le bar près du terrain de football ou le Ponto Caipira à l'entrée de la BR ; si vous allez à Ipatinga, ne manquez pas notre grand repaire, le TG Rock Climb Bar : bonne ambiance, bonne musique et bière fraîche garanties.
+
+        Voici deux adresses d'hôpitaux de la région disposant de sérum antivenimeux :
+
+        **CORONEL FABRICIANO**
+        Hospital Unimed Vale do Aço - Av. Rubens Siqueira Maia, nº 2030 - Santa Terezinha – Tél. : (31) 2109-8668
+
+        **IPATINGA**
+        Hospital Márcio Cunha - Av. Engº Kiyoshi Tsunawaki, s/nº - Das Águas - Tél. : (31) 3829-9000
+      hash_origem: e347ac5361354294
+      origem: ia
+    titulo:
+      texto: Les bêtas en or
+      hash_origem: 670f0e8010ffcb3a
+      origem: ia
+  KwmbDkvOBV5f4J:
+    descricao:
+      texto: Extension Projet (6+2).
+      hash_origem: 2eee33105155e1a1
+      origem: ia
+  Ly4gwN209FrZnL:
+    descricao:
+      texto: Le 2° Andar est un secteur plus tranquille offrant des voies de difficulté
+        modérée et de nombreux projets en attente de première ascension.
+      hash_origem: 8759424f782bb643
+      origem: ia
+  YuUHXU1tMi1Ar8:
+    descricao:
+      texto: |-
+        Le 1° Andar est le secteur principal de la falaise de Vale Verde, avec une forte concentration de voies d'un haut niveau technique.
+
+        ![Vue du secteur 1° Andar](imagens/setor_1_andar_p1_i3.webp)
+
+        ![Emília grimpant Vale do Verde](imagens/setor_1_andar_p1_i4.webp)
+
+        ![João TG pendant les travaux d'équipement](imagens/setor_1_andar_p1_i5.webp)
+      hash_origem: f6c8683262f1eb60
+      origem: ia
+  a5igIKPlpvcfDP:
+    descricao:
+      texto: Possède une extension Projet (7+2).
+      hash_origem: 9d164aba2c097d68
+      origem: ia
+  beY4vQ4BFIyrhP:
+    conteudo:
+      texto: |-
+        # Histoire
+
+        Lors de ses allers-retours entre l'Espírito Santo et Ipatinga, Poul passait toujours par la BR 458 à la recherche de nouveaux secteurs potentiels dans le Vale do Aço, d'où l'on aperçoit de loin la falaise de Vale Verde, qui se détache dans le paysage par son affleurement rocheux à la face jaunâtre tout près de la route. En décembre 2014, Poul et Antônia arrivèrent déjà préparés pour la période de Noël avec le perforateur dans le coffre : oubliez le Père Noël, c'est ce couple formidable qui allait offrir son cadeau de Noël à toute la communauté de grimpeurs du Vale do Aço.
+
+        Le 20 décembre 2014, la première voie fut percée sur la falaise de Vale Verde : ce fut « HoHoHo », un 4/5° degré situé dans la partie supérieure du 1° Andar. Cette voie servit à donner accès au haut de la falaise, où le rappel fut installé et où fut ouverte la première partie de la classique « Ragnarok (9°) ».
+
+        Poul et Antônia revinrent trois jours plus tard, mais cette fois avec une équipe de choc : Léo Madeira, Tinelson et Danilinho. Ce jour-là, ils ouvrirent deux autres voies, « Presentim » et « Pedra no Saco ».
+
+        Après cela, il se passa trois longues années sans aucune nouvelle ouverture sur la falaise ; Poul habitait encore dans l'Espírito Santo et son projet sur la paroi resta en sommeil. En 2017, lorsque Poul revint vivre dans le Vale do Aço, il s'associa à João TG et équipa alors la majorité des voies percées à Vale Verde. D'autres ouvreurs ont également laissé leurs lignes sur la falaise, comme João Paulo Vieira (Queixão), Vitor Oliveira (Slot) et Josué Falcim.
+
+        Le secteur de Vale Verde possède une particularité qui rend les ouvertures encore plus exigeantes : certaines prises sont souvent fragiles et doivent être collées pour pouvoir être utilisées. Ce fut une véritable école pour les ouvreurs, qui y apprirent à équiper en rocher friable et à maîtriser l'art du collage de prises.
+
+        Durant cette période furent ouvertes les voies d'entrée du secteur 1° Andar, puis un événement d'inauguration de la falaise fut organisé, réunissant de nombreux grimpeurs et voyant l'enchaînement du premier 9° du secteur. Peu après survint la tragique pandémie et le site resta longtemps très peu fréquenté. En 2022, nous avons restauré les accès au secteur et nous continuons aujourd'hui à écrire cette histoire avec l'ouverture de l'ATM 2024 et la mise à jour du topo.
+      hash_origem: 025406682f3968e0
+      origem: ia
+    titulo:
+      texto: Histoire
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  l4dUCKAyuM0OvG:
+    conteudo:
+      texto: |-
+        # Localisation
+
+        Sur Google Maps, recherchez **« Setor de Escalada Vale Verde »**.
+
+        En quittant Ipatinga, roulez 21,1 km en direction d'IPABA par la BR-458 jusqu'au **Ponto Caipira** (à droite de la route). De l'autre côté de la chaussée se trouve une bifurcation de piste en terre : traversez la route et prenez à droite. Continuez sur la piste principale jusqu'à une bifurcation, restez à gauche sur la piste principale et franchissez le petit pont métallique (COPASA) au-dessus du ruisseau. Poursuivez sur le chemin principal jusqu'au terrain de football. Garez-vous aux abords du terrain de football et suivez le sentier jusqu'au secteur.
+
+        ![Façade du Ponto Caipira](imagens/localizacao_p0_i9.webp)
+
+        ![Bifurcation à droite juste en face du Ponto Caipira](imagens/localizacao_p0_i10.webp)
+
+        ![Itinéraire du Ponto Caipira au parking](imagens/localizacao_p0_i11.webp)
+
+        ![Emplacement du parking](imagens/localizacao_p0_i12.webp)
+      hash_origem: 46884ae71600eb90
+      origem: ia
+    titulo:
+      texto: Localisation
+      hash_origem: 4da4d95e72151e0f
+      origem: ia
+  uwJ2cIyyfg4Nwg:
+    descricao:
+      texto: Possède une extension Proj. (5+2).
+      hash_origem: d03719212875131d
+      origem: ia
+  yKMLLtA07tG8RO:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Topo d'escalade Vale Verde
+
+        ![Couverture du Topo d'escalade Vale Verde](imagens/capa_p0.webp)
+
+        **Vale do Aço**
+        **Minas Gerais - Brésil**
+        **2e Édition**
+        **1.0 - 2024**
+      hash_origem: ab0d2863e688f545
+      origem: ia
+    resumo:
+      texto: Vale Verde est une falaise de tonalite située dans le Vale do Aço, Minas
+        Gerais, offrant des voies techniques sur réglettes.
+      hash_origem: d4cc7dce1edc1366
+      origem: ia

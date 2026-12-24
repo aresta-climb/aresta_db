@@ -1,0 +1,358 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  0J02htQ9ijlNku:
+    descricao:
+      texto: |-
+        Il settore Manda Lá presenta un masso con linee atletiche e tacche nette.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: d5a51a6239d98d9b
+      origem: ia
+  0tnE9prPHVg380:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guida Fest Boulder 2023
+
+        ![Copertina della Guida Fest Boulder 2023](imagens/capa_p0.webp)
+
+        **Conceição do Mato Dentro - 2023**
+
+        **Realizzato da:**
+        - Gabriel Vargas Mendonça
+        - Carlos Oliveira
+        - Filipe Madeira
+        - Alexandre Vasconcelos Levy
+        - Nayara Meireles
+        - Alexandre Fei
+
+        **Servizi dell'Evento:**
+        - Estrazione a premi
+        - Concerto dal vivo
+        - Campeggio
+        - Area ristorazione
+
+        **Instagram:** @cmd_festboulder
+      hash_origem: cb0aa84f9f211fe3
+      origem: ia
+    resumo:
+      texto: Guida dell'evento Fest Boulder 2023 a Conceição do Mato Dentro, Minas
+        Gerais. Situato nella Serra do Espinhaço, è riconosciuto come uno dei migliori
+        luoghi per il boulder in Brasile.
+      hash_origem: d98f24c0854a77a4
+      origem: ia
+  19m6huz3tACiyA:
+    descricao:
+      texto: |-
+        Il settore Bobsled ospita un masso con linee atletiche e passaggi di forza.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 47d197c21de8881a
+      origem: ia
+  1UnylXLq321R7V:
+    descricao:
+      texto: |-
+        Il settore Conceição presenta massi con buone prese e linee tecniche.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 3cbd3417f427af89
+      origem: ia
+  5CvpSELqOUKRch:
+    conteudo:
+      texto: |-
+        # Introduzione
+
+        ## Conceição do Mato Dentro/MG
+
+        Considerata la “capitale mineira dell'ecoturismo” – per le innumerevoli bellezze naturali che ospita – CONCEIÇÃO DO MATO DENTRO si trova nella regione centrale del MINAS GERAIS, sul versante orientale della SERRA DO CIPÓ nella CORDILHEIRA DO ESPINHAÇO. Riconosciuta a livello nazionale come uno dei migliori luoghi per la pratica del boulder, l'area conta numerose linee già aperte, con difficoltà che vanno dal V0 al V13, oltre a diversi progetti che non hanno ancora avuto la loro prima salita.
+
+        ## Il Festival
+
+        Gran parte dei festival di arrampicata in Brasile si svolge tra giugno e agosto (stagione secca, senza piogge), e CONCEIÇÃO DO MATO DENTRO non fa eccezione. ALTRI FESTIVAL SI SVOLGONO NELLO STESSO PERIODO A OURO PRETO, SABARÁ E MILHO VERDE. Si forma così il circuito perfetto, che consideriamo il circuito ESTRADA REAL del Boulder.
+
+        L'obiettivo principale di questo progetto è attrarre e offrire tanta arrampicata e divertimento a tutti i partecipanti, in uno degli spot più promettenti del Brasile per il boulder.
+
+        Il boulder è una disciplina dell'arrampicata su roccia praticata senza l'uso di attrezzatura convenzionale come corde e moschettoni. Consiste nello scalare massi rocciosi su cui i movimenti presentano difficoltà tecniche e richiedono forza.
+      hash_origem: ab4cbacdd217e3c9
+      origem: ia
+    titulo:
+      texto: Introduzione
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  5jTRMDJCeaLvnz:
+    descricao:
+      texto: |-
+        Il settore Hiperespaço presenta un masso imponente con linee di grado elevato e movimenti atletici.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: c7ad9cc29735caf6
+      origem: ia
+  7E2CO690WlPLfJ:
+    descricao:
+      texto: |-
+        Il settore Preguiça ospita massi con linee di alta difficoltà e boulder atletici.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: eb093bef85399a05
+      origem: ia
+  9i4ulhHe8Wt2fG:
+    descricao:
+      texto: |-
+        Il settore Sanfoneiro Maluco ospita massi con linee di alto livello che richiedono movimenti precisi e forza.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: f8a95c865b1f1e24
+      origem: ia
+  9izKJaq4CxSHRG:
+    descricao:
+      texto: |-
+        Il settore Campo Escola è ideale per i principianti e per chi cerca linee di boulder più accessibili.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 64013113a0a4769d
+      origem: ia
+  FbDfAbWOrmCBZp:
+    descricao:
+      texto: |-
+        Il settore Equinócio ospita un masso con linee interessanti e prese variegate.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: cbf5f893f15bc5ec
+      origem: ia
+  G5dk8AEaYgSzDy:
+    descricao:
+      texto: |-
+        Il settore Pole Dance ospita massi ricchi di prese orizzontali e verticali, che consentono movimenti dinamici e tecnici.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: f0d944d865359307
+      origem: ia
+  H18HjJh2aHerGf:
+    conteudo:
+      texto: |-
+        # Pitture Rupestri
+
+        ![Pitture Rupestri](imagens/secao_rupestre_p0_i0.webp)
+
+        **PITTURE RUPESTRI, NON ARRAMPICARE IN QUESTO LUOGO.**
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita sui blocchi vicini, rispettando in ogni caso le aree protette.
+      hash_origem: 106207779d77374f
+      origem: ia
+    titulo:
+      texto: Pitture Rupestri
+      hash_origem: be7dd9626befc63b
+      origem: ia
+  MwfeN0k5sY83kY:
+    descricao:
+      texto: |-
+        Il settore Witness ospita massi imponenti con linee di altissima difficoltà, inclusi boulder di livello mondiale.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: e37e3676be7f3d47
+      origem: ia
+  N1QXZxww2YK0Br:
+    descricao:
+      texto: |-
+        Il settore Mãos de Sebo ospita un masso con linee che richiedono tecnica e controllo delle prese.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 80d2107a8b03a18e
+      origem: ia
+  NyRs6pI4NoexjO:
+    descricao:
+      texto: |-
+        Il settore Mergulho em Copo d'Água ospita un masso isolato con una linea classica.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: b6e7d6c5d85ed35e
+      origem: ia
+  PNkGaUuHzJplDd:
+    descricao:
+      texto: |-
+        Il settore Super Herói presenta linee classiche su un masso molto caratteristico.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 4341231a36898e97
+      origem: ia
+  QPq69lj2cQaMam:
+    descricao:
+      texto: |-
+        Il settore Show Time ospita massi isolati con linee di varie difficoltà e panorami notevoli.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 15013a651d2a31ec
+      origem: ia
+  QqN6oqb5Sf8vGq:
+    descricao:
+      texto: |-
+        Il settore Jah ospita massi con linee atletiche e movimenti fluidi su roccia di buona qualità.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 806bde7417308857
+      origem: ia
+  VBkLZLZHoBsl6y:
+    descricao:
+      texto: |-
+        Il settore Escorpião presenta boulder con movimenti tecnici e prese specifiche.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 2cb5124674cc3107
+      origem: ia
+  X2Ug9CixcMKYd8:
+    descricao:
+      texto: |-
+        Il settore Samurai ospita boulder in strapiombo con tacche piccole e movimenti esplosivi.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: e32c4cfe66f08349
+      origem: ia
+  YE6JcMIe648G54:
+    descricao:
+      texto: |-
+        Il settore Godzilla ospita massi imponenti con linee di alta qualità e difficoltà.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: a311740ab9d4ed39
+      origem: ia
+  YkAop73CsSuZ6U:
+    descricao:
+      texto: La Colina ospita diversi settori con approcci e stili differenti, dai
+        blocchi classici alle nuove linee.
+      hash_origem: 38b049466b26e05e
+      origem: ia
+  ZBKaVEqb9Jnj9Q:
+    descricao:
+      texto: |-
+        Il settore Rock and Roll ospita un masso con linee accessibili e molto divertenti.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 6a5be625b835a3f7
+      origem: ia
+  ZIkSfGNugqHMnX:
+    descricao:
+      texto: |-
+        Il settore Jubileu ospita massi interessanti con linee di difficoltà intermedia.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 4ab95c729bb90deb
+      origem: ia
+  bAAZiu44azeNKI:
+    descricao:
+      texto: |-
+        Il settore Caverninha offre tetti e strapiombi con linee di alta difficoltà.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 2d46c4b4dd262800
+      origem: ia
+  erHWzKVZ0X9TlI:
+    descricao:
+      texto: Il Salão de Pedras è uno degli spot più tradizionali di Conceição do
+        Mato Dentro, offrendo una grande varietà di massi e linee di boulder.
+      hash_origem: 866ff35db9cad865
+      origem: ia
+  fmOEl4JjUwdHIk:
+    descricao:
+      texto: La Pedreira è il gruppo con il maggior numero di settori e linee, offrendo
+        sfide per tutti i livelli.
+      hash_origem: 8f14ec1e81ecc5b4
+      origem: ia
+  gUuLVreg1RgUm6:
+    descricao:
+      texto: |-
+        Il settore La Fúria ospita massi ricchi di prese e linee di varie difficoltà, inclusi boulder di alta prestazione.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 18d350f1c77e69b5
+      origem: ia
+  hscDw713VTLb1Z:
+    descricao:
+      texto: |-
+        Il settore Bloco dos Canelas ospita un masso con linee interessanti in un ambiente piacevole.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 7af728ff072390b0
+      origem: ia
+  iZJd5BxEiCNhso:
+    descricao:
+      texto: |-
+        Il settore Aresta do Cabeça presenta un masso con una linea classica di spigolo, che richiede equilibrio e tecnica.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 255bdb1ef968bb71
+      origem: ia
+  iwFDrJbwDBIZci:
+    descricao:
+      texto: |-
+        Il settore Trabalhador offre linee con tacche e lanci che richiedono forza e tecnica.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 111e05572d8a0441
+      origem: ia
+  laU6kSKcP3t27A:
+    descricao:
+      texto: |-
+        Il settore Ônibus comprende due massi principali con diverse linee di boulder.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 8f7d49565ce2dec6
+      origem: ia
+  oLx7PAaXis7B0M:
+    descricao:
+      texto: |-
+        Il settore X-Tudo offre massi interessanti con linee di difficoltà intermedia.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: b006be8f13fd4cac
+      origem: ia
+  oPnH4R0z6pGdpP:
+    descricao:
+      texto: |-
+        Il settore Troféu è noto per le sue linee tecniche e di grado elevato.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: b7baeea7aaa2285c
+      origem: ia
+  p7wr5W1PHLpGlE:
+    descricao:
+      texto: |-
+        Il settore Mufasa presenta un masso con linee di altissima difficoltà e movimenti iconici.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 539edd2f54e034a5
+      origem: ia
+  pjU0CL4hDO7jOa:
+    descricao:
+      texto: |-
+        Il settore Bomba Atômica ospita massi vari con predominanza di strapiombi e tetti, offrendo linee tecniche e di forza.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: af2d35d55797db95
+      origem: ia
+  sYADkPTjRnYElG:
+    descricao:
+      texto: |-
+        Il settore Domínio Digital ospita un masso con un arco naturale e linee di bassa difficoltà.
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: 3e2e19cb02de1d81
+      origem: ia
+  txd3FQ2sso3KfL:
+    descricao:
+      texto: |-
+        Il settore Choquito ospita massi con linee variegate.
+
+        > [!CAUTION]
+        > **PITTURE RUPESTRI, NON ARRAMPICARE IN QUESTO LUOGO.**
+        > ![Pittura Rupestre](imagens/grupo_colina_setor_choquito_p0_i1.webp)
+
+        Nota: non sono state individuate tutte le linee di questo masso. Verificate sempre prima di tentare una possibile prima salita.
+      hash_origem: fbf77ccfd3a0c5df
+      origem: ia
+  uqM9RkYH7rbEGj:
+    descricao:
+      texto: Il Grupo JK comprende il settore Mufasa, con linee di boulder interessanti
+        e accesso agevole.
+      hash_origem: defaf6fe5a80b3c9
+      origem: ia
