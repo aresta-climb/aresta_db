@@ -7,7 +7,7 @@ import io
 import os
 import re
 import secrets
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import quote
 
 import requests
@@ -19,6 +19,7 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     TAMANHO_AVATAR_PX,
     extrair_endereco_midia_perfil_de_url,
     normalizar_clube_associacao,
+    normalizar_idioma_preferido,
     validar_assinatura_webp,
     validar_autor_id_publico,
     validar_nome_publico_exibicao,
@@ -33,7 +34,9 @@ from aresta_api.openapi.generated.python.midia_perfil import (
 from aresta_api.openapi.generated.python.perfil import (
     ROTA_ATUALIZAR_USUARIO_AUTH,
     ROTA_AUTORIZAR_OAUTH_AUTH,
+    ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA,
     ROTA_CONSULTAR_PERFIS,
+    ROTA_ENCERRAR_SESSAO_AUTH,
     ROTA_OBTER_USUARIO_AUTH,
     ROTA_SOLICITAR_OTP_AUTH,
     ROTA_TROCAR_TOKEN_AUTH,
@@ -47,6 +50,9 @@ from aresta_api.openapi.generated.python.perfil import (
     RequisicaoRefreshTokenAuth,
     RequisicaoVerificarOtpEmailAuth,
 )
+
+IDIOMA_PREFERIDO_EDITOR: str = "pt"
+_ESCOPOS_LOGOUT_VALIDOS: frozenset[str] = frozenset({"local", "global", "others"})
 
 _URL_SUPABASE_FALLBACK = URL_SERVIDOR_PADRAO
 _CHAVE_PUBLICA_FALLBACK = "sb_publishable_ZOrO8ix2EsWlSHEWrZr42A_JycWrAV3"
@@ -143,12 +149,30 @@ def traduzir_mensagem_erro_supabase(mensagem: str) -> str:
     return mensagem
 
 
+class ErroRedeOfflineSupabase(ConnectionError):
+    """Exceção determinística de indisponibilidade de rede/transporte sem resposta HTTP."""
+
+
+def eh_erro_rede_offline(exc: BaseException) -> bool:
+    """
+    Retorna True estritamente para falhas de transporte/offline (`ConnectionError`, `Timeout`
+    ou `ErroRedeOfflineSupabase`), diferenciando-as de erros HTTP 4xx/5xx ou quebra de contrato.
+    """
+    return isinstance(exc, (requests.ConnectionError, requests.Timeout, ErroRedeOfflineSupabase))
+
+
 class ErroAutenticacaoSupabase(Exception):
     """Exceção lançada quando ocorre um erro na autenticação ou sincronização de perfil."""
 
-    def __init__(self, mensagem: str, codigo_status: int | None = None) -> None:
+    def __init__(
+        self,
+        mensagem: str,
+        codigo_status: int | None = None,
+        codigo_erro: str | None = None,
+    ) -> None:
         super().__init__(traduzir_mensagem_erro_supabase(mensagem))
         self.codigo_status = codigo_status
+        self.codigo_erro = codigo_erro
 
 
 class ClienteAuthSupabase:
@@ -203,6 +227,14 @@ class ClienteAuthSupabase:
         return cabecalhos
 
     def _tratar_resposta(self, resposta: requests.Response) -> dict[str, Any]:
+        if not resposta.content:
+            if not resposta.ok:
+                raise ErroAutenticacaoSupabase(
+                    f"Erro HTTP {resposta.status_code}",
+                    codigo_status=resposta.status_code,
+                )
+            return {}
+
         dados: dict[str, Any]
         try:
             res_json = resposta.json()
@@ -221,7 +253,17 @@ class ClienteAuthSupabase:
                 or dados.get("error")
                 or f"Erro HTTP {resposta.status_code}"
             )
-            raise ErroAutenticacaoSupabase(str(mensagem_erro), codigo_status=resposta.status_code)
+            codigo_bruto = dados.get("code") or dados.get("error_code")
+            codigo_erro = (
+                str(codigo_bruto).strip()
+                if codigo_bruto is not None and str(codigo_bruto).strip()
+                else None
+            )
+            raise ErroAutenticacaoSupabase(
+                str(mensagem_erro),
+                codigo_status=resposta.status_code,
+                codigo_erro=codigo_erro,
+            )
 
         return dados
 
@@ -260,6 +302,7 @@ class ClienteAuthSupabase:
         """
         Consulta a linha de `public.perfis` do usuário autenticado sob RLS.
         Retorna `None` quando o usuário ainda não completou o onboarding explícito de 1º login.
+        Falha explicitamente (*Fail-Fast*) se o servidor retornar payload ou linha fora do contrato.
         """
         uid_limpo = user_id.strip()
         if not uid_limpo:
@@ -267,7 +310,8 @@ class ClienteAuthSupabase:
         url = (
             f"{self.url_supabase}{ROTA_CONSULTAR_PERFIS}"
             f"?user_id=eq.{quote(uid_limpo, safe='')}"
-            "&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,clube_associacao"
+            "&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,"
+            "clube_associacao,exclusao_agendada_em,idioma_preferido"
         )
         resposta = requests.get(
             url,
@@ -276,15 +320,31 @@ class ClienteAuthSupabase:
         )
         dados = self._tratar_resposta(resposta)
         lista = dados.get("resultado")
-        if not isinstance(lista, list) or not lista:
+        if not isinstance(lista, list):
+            raise ErroAutenticacaoSupabase(
+                "Resposta inválida de public.perfis (esperada lista JSON)."
+            )
+        if not lista:
             return None
         primeiro = lista[0]
         if not isinstance(primeiro, dict):
-            return None
+            raise ErroAutenticacaoSupabase("Registro de public.perfis fora do contrato esperado.")
         nome = str(primeiro.get("autor_nome_publico") or "").strip()
         autor_id = str(primeiro.get("autor_id_publico") or "").strip()
         if not nome or not validar_autor_id_publico(autor_id):
-            return None
+            raise ErroAutenticacaoSupabase(
+                "Registro de public.perfis com identidade pública corrompida."
+            )
+        exclusao_bruta = primeiro.get("exclusao_agendada_em")
+        if exclusao_bruta is not None and not isinstance(exclusao_bruta, str):
+            raise ErroAutenticacaoSupabase(
+                "Campo exclusao_agendada_em fora do contrato esperado em public.perfis."
+            )
+        idioma_bruto = primeiro.get("idioma_preferido")
+        if idioma_bruto is not None and not isinstance(idioma_bruto, str):
+            raise ErroAutenticacaoSupabase(
+                "Campo idioma_preferido fora do contrato esperado em public.perfis."
+            )
         avatar_bruto = primeiro.get("avatar_url")
         clube_bruto = primeiro.get("clube_associacao")
         return {
@@ -293,6 +353,12 @@ class ClienteAuthSupabase:
             "autor_nome_publico": nome,
             "avatar_url": str(avatar_bruto).strip() if avatar_bruto else None,
             "clube_associacao": str(clube_bruto).strip() if clube_bruto else None,
+            "exclusao_agendada_em": (
+                exclusao_bruta.strip() or None if isinstance(exclusao_bruta, str) else None
+            ),
+            "idioma_preferido": (
+                idioma_bruto.strip() or None if isinstance(idioma_bruto, str) else None
+            ),
         }
 
     def enviar_avatar_r2(self, jwt: str, dados_imagem: bytes) -> str:
@@ -348,14 +414,18 @@ class ClienteAuthSupabase:
         bytes_avatar_webp: bytes | None = None,
         avatar_url_atual: str | None = None,
         remover_avatar: bool = False,
+        idioma_preferido: str | None = None,
     ) -> LinhaPerfilPublico:
         """
         Salva o perfil unificado em `public.perfis`, processa upload/importação/remoção de avatar
         WebP `512x512` no Cloudflare R2 e sincroniza os metadados de `auth.users`.
+        Omite explicitamente a chave `idioma_preferido` no upsert quando `None`, evitando
+        sobrescrever o idioma já configurado pelo usuário em outro cliente (ex.: `aresta_app`).
         """
         try:
             nome_limpo = validar_nome_publico_exibicao(autor_nome_publico)
             clube_limpo = normalizar_clube_associacao(clube_associacao)
+            idioma_limpo = normalizar_idioma_preferido(idioma_preferido)
         except ValueError as exc:
             raise ErroAutenticacaoSupabase(str(exc), codigo_status=400) from exc
 
@@ -382,6 +452,8 @@ class ClienteAuthSupabase:
             "avatar_url": avatar_canonico_existente,
             "clube_associacao": clube_limpo,
         }
+        if idioma_limpo is not None:
+            linha_inicial["idioma_preferido"] = idioma_limpo
         self._upsert_linha_perfis(jwt, linha_inicial)
 
         # 2. Upload, importação única de foto OAuth externa ou remoção no R2
@@ -422,13 +494,86 @@ class ClienteAuthSupabase:
         )
         self._tratar_resposta(resposta_auth)
 
-        return {
+        resultado: LinhaPerfilPublico = {
             "user_id": user_id.strip(),
             "autor_id_publico": autor_id,
             "autor_nome_publico": nome_limpo,
             "avatar_url": avatar_final,
             "clube_associacao": clube_limpo,
         }
+        if idioma_limpo is not None:
+            resultado["idioma_preferido"] = idioma_limpo
+        return resultado
+
+    def sincronizar_idioma_preferido(
+        self,
+        jwt: str,
+        perfil_atual: LinhaPerfilPublico,
+        idioma_preferido: str = IDIOMA_PREFERIDO_EDITOR,
+    ) -> LinhaPerfilPublico:
+        """
+        Atualiza `idioma_preferido` em `public.perfis` reutilizando exclusivamente a rota
+        canônica `ROTA_UPSERT_PERFIL` (`POST /rest/v1/perfis?on_conflict=user_id`).
+        """
+        try:
+            idioma_limpo = normalizar_idioma_preferido(idioma_preferido)
+        except ValueError as exc:
+            raise ErroAutenticacaoSupabase(str(exc), codigo_status=400) from exc
+
+        uid = str(perfil_atual.get("user_id") or "").strip()
+        autor_id = str(perfil_atual.get("autor_id_publico") or "").strip()
+        nome = str(perfil_atual.get("autor_nome_publico") or "").strip()
+        if not idioma_limpo or not uid or not nome or not validar_autor_id_publico(autor_id):
+            raise ErroAutenticacaoSupabase(
+                "Perfil incompleto para sincronização de idioma preferido.",
+                codigo_status=400,
+            )
+
+        linha: LinhaPerfilPublico = {
+            "user_id": uid,
+            "autor_id_publico": autor_id,
+            "autor_nome_publico": nome,
+            "avatar_url": perfil_atual.get("avatar_url"),
+            "clube_associacao": perfil_atual.get("clube_associacao"),
+            "idioma_preferido": idioma_limpo,
+        }
+        self._upsert_linha_perfis(jwt, linha)
+        return {
+            **linha,
+            "exclusao_agendada_em": perfil_atual.get("exclusao_agendada_em"),
+        }
+
+    def cancelar_exclusao_minha_conta(self, jwt: str) -> None:
+        """
+        Cancela o agendamento de exclusão em carência da conta autenticada via RPC canônica
+        `POST /rest/v1/rpc/cancelar_exclusao_minha_conta`.
+        """
+        url = f"{self.url_supabase}{ROTA_CANCELAR_EXCLUSAO_MINHA_CONTA}"
+        resposta = requests.post(
+            url,
+            json={},
+            headers=self._obter_cabecalhos(jwt=jwt),
+            timeout=self.tempo_limite,
+        )
+        self._tratar_resposta(resposta)
+
+    def encerrar_sessao(
+        self,
+        jwt: str,
+        escopo: Literal["local", "global", "others"] = "local",
+    ) -> None:
+        """
+        Revoga a sessão no Supabase Auth via `POST /auth/v1/logout?scope=<escopo>`.
+        """
+        if escopo not in _ESCOPOS_LOGOUT_VALIDOS:
+            raise ValueError(f"Escopo de logout inválido: {escopo!r}")
+        url = f"{self.url_supabase}{ROTA_ENCERRAR_SESSAO_AUTH}?scope={escopo}"
+        resposta = requests.post(
+            url,
+            headers=self._obter_cabecalhos(jwt=jwt),
+            timeout=self.tempo_limite,
+        )
+        self._tratar_resposta(resposta)
 
     def renovar_sessao(self, token_atualizacao: str) -> dict[str, Any]:
         """Renova a sessão expirada do usuário utilizando o `refresh_token`."""

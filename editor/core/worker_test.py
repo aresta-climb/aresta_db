@@ -3,12 +3,88 @@
 
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
+from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
 from editor.core.gerenciador_sessao import SessaoUsuario
+from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
 from editor.core.servico_submissao import ResultadoSubmissao
+from editor.core.storage import GerenciadorCaminhos
 from editor.core.sync import ErroSincronizacaoGit
 from editor.core.worker import TarefaInicializacao, TarefaPublicacao
+from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+
+
+class _SincronizadorGitFake:
+    """Dublê determinístico em memória para GerenciadorSincronizacao em testes."""
+
+    def __init__(
+        self,
+        *,
+        erro_fetch: Exception | None = None,
+        erro_clonar: Exception | None = None,
+    ) -> None:
+        self.erro_fetch = erro_fetch
+        self.erro_clonar = erro_clonar
+        self.remotes_configurados = 0
+        self.chamadas_fetch = 0
+        self.chamadas_checkout = 0
+        self.chamadas_clone = 0
+
+    def obter_url_clone(self) -> str:
+        return "https://github.com/aresta-climb/aresta_db.git"
+
+    def clonar(self, url: str, progresso_callback: Any = None) -> None:
+        _ = url
+        self.chamadas_clone += 1
+        if progresso_callback:
+            progresso_callback(50)
+        if self.erro_clonar is not None:
+            raise self.erro_clonar
+
+    def configurar_remotes(self) -> None:
+        self.remotes_configurados += 1
+
+    def fazer_fetch(self, progresso_callback: Any = None) -> None:
+        self.chamadas_fetch += 1
+        if progresso_callback:
+            progresso_callback(100)
+        if self.erro_fetch is not None:
+            raise self.erro_fetch
+
+    def fazer_checkout_main_upstream(self) -> None:
+        self.chamadas_checkout += 1
+
+
+def _criar_sessao_autenticada_fake(
+    *,
+    email: str = "autor@arestaclimb.com",
+    nome_autor: str = "Renato Autor",
+    token_github: str | None = None,
+    exclusao_agendada_em: str | None = None,
+    idioma_preferido: str | None = "pt",
+) -> tuple[ClienteAuthSupabaseFake, GerenciadorSessaoFake, SessaoUsuario]:
+    fake = ClienteAuthSupabaseFake(
+        nome_autor_inicial=nome_autor,
+        exclusao_agendada_inicial=exclusao_agendada_em,
+        idioma_preferido_inicial=idioma_preferido,
+    )
+    dados = fake.verificar_codigo_otp(email, "123456")
+    uid = str(dados["user"]["id"])
+    perfil = fake.perfis_por_user_id[uid]
+    sessao = SessaoUsuario(
+        email=email,
+        nome_completo=nome_autor,
+        jwt_supabase=str(dados["access_token"]),
+        token_atualizacao=str(dados["refresh_token"]),
+        token_github=token_github,
+        user_id=uid,
+        autor_id_publico=str(perfil["autor_id_publico"]),
+        exclusao_agendada_em=exclusao_agendada_em,
+    )
+    return fake, GerenciadorSessaoFake(sessao_inicial=sessao), sessao
 
 
 class TestWorker(unittest.TestCase):
@@ -192,354 +268,261 @@ class TestWorker(unittest.TestCase):
         self.assertEqual(kwargs["categoria"], "inesperado")
         self.assertEqual(kwargs["etapa"], "execucao_tarefa_publicacao")
 
-    @patch("editor.core.worker.GerenciadorCaminhos")
-    @patch("editor.core.worker.obter_adaptador_plataforma")
-    def test_tarefa_inicializacao_detecta_atualizacao_store(
-        self, mock_servico_loja_class, mock_storage_class
-    ):
-        """Quando a Store tem atualização, TarefaInicializacao deve emitir atualizacao_disponivel e interromper."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+    def _preparar_storage_com_repo(
+        self, subpasta: str, *, criar_repo: bool = True
+    ) -> GerenciadorCaminhos:
+        storage = GerenciadorCaminhos(diretorio_base=Path(self.tmp_dir_obj.name) / subpasta)
+        storage.inicializar_diretorios()
+        if criar_repo:
+            pasta_repo = storage.obter_caminho_base_repo()
+            pasta_repo.mkdir(parents=True, exist_ok=True)
+            (pasta_repo / "README.md").write_text("ok", encoding="utf-8")
+        return storage
 
-        mock_servico = mock_servico_loja_class.return_value
+    def test_tarefa_inicializacao_detecta_atualizacao_store(self):
+        """Quando a Store tem atualização, TarefaInicializacao deve emitir atualizacao_disponivel e interromper."""
+        storage = self._preparar_storage_com_repo("store_update")
         res = ResultadoAtualizacao(
             status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, versao_disponivel="1.5.0.0"
         )
-        mock_servico.verificar_atualizacoes_disponiveis.return_value = res
+        loja = AdaptadorPlataformaFake(
+            diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_update",
+            resultado_atualizacao_inicial=res,
+        )
+        fake_auth, ger_sessao, _sessao = _criar_sessao_autenticada_fake()
+        sync_fake = _SincronizadorGitFake()
 
-        tarefa = TarefaInicializacao("test_client")
-        tarefa.atualizacao_disponivel = MagicMock()
-        tarefa.sucesso = MagicMock()
-        tarefa.status = MagicMock()
-        tarefa.progresso = MagicMock()
+        tarefa = TarefaInicializacao(
+            "test_client",
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_fake,  # type: ignore[arg-type]
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        atualizacoes: list[ResultadoAtualizacao] = []
+        sucessos: list[bool] = []
+        tarefa.atualizacao_disponivel.connect(atualizacoes.append)
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
 
         tarefa.run()
 
-        mock_servico.verificar_atualizacoes_disponiveis.assert_called_once()
-        tarefa.atualizacao_disponivel.emit.assert_called_once_with(res)
-        tarefa.sucesso.emit.assert_not_called()
+        self.assertEqual(atualizacoes, [res])
+        self.assertEqual(sucessos, [])
+        self.assertEqual(sync_fake.chamadas_fetch, 0)
 
-    @patch("editor.core.worker.GerenciadorSincronizacao")
-    @patch("editor.core.worker.GerenciadorCaminhos")
-    @patch("editor.core.worker.obter_adaptador_plataforma")
-    def test_tarefa_inicializacao_bypass_fora_da_store(
-        self, mock_servico_loja_class, mock_storage_class, mock_sync_class
-    ):
+    def test_tarefa_inicializacao_bypass_fora_da_store(self):
         """Quando fora da Store (NAO_APLICAVEL), TarefaInicializacao deve seguir normalmente."""
-        from editor.core.gerenciador_sessao import SessaoUsuario
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-
-        mock_servico = mock_servico_loja_class.return_value
-        res = ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL, mensagem="Bypass ativo")
-        mock_servico.verificar_atualizacoes_disponiveis.return_value = res
-
-        mock_storage = mock_storage_class.return_value
-        caminho_repo = MagicMock()
-        caminho_repo.exists.return_value = True
-        caminho_repo.iterdir.return_value = ["dummy"]
-        mock_storage.obter_caminho_base_repo.return_value = caminho_repo
-
-        tarefa = TarefaInicializacao("test_client")
-        tarefa.gerenciador_sessao = MagicMock()
-        tarefa.cliente_auth = MagicMock()
-        sessao_mock = SessaoUsuario(
-            email="autor@arestaclimb.com",
-            nome_completo="Renato Autor",
-            jwt_supabase="jwt.valido",
-            token_atualizacao="refresh.valido",
+        storage = self._preparar_storage_com_repo("bypass_store")
+        loja = AdaptadorPlataformaFake(
+            diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_bypass",
+            resultado_atualizacao_inicial=ResultadoAtualizacao(
+                status=StatusAtualizacao.NAO_APLICAVEL, mensagem="Bypass ativo"
+            ),
+        )
+        fake_auth, ger_sessao, _sessao = _criar_sessao_autenticada_fake(
             token_github="fake_token",
         )
-        tarefa.gerenciador_sessao.obter_sessao.return_value = sessao_mock
-        tarefa.cliente_auth.obter_usuario_atual.return_value = {
-            "email": "autor@arestaclimb.com",
-            "user_metadata": {"nome_completo": "Renato Autor"},
-        }
+        sync_fake = _SincronizadorGitFake()
 
-        tarefa.atualizacao_disponivel = MagicMock()
-        tarefa.sucesso = MagicMock()
-        tarefa.status = MagicMock()
-        tarefa.progresso = MagicMock()
-        tarefa.mostrar_progresso = MagicMock()
+        tarefa = TarefaInicializacao(
+            "test_client",
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_fake,  # type: ignore[arg-type]
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        atualizacoes: list[object] = []
+        sucessos: list[bool] = []
+        tarefa.atualizacao_disponivel.connect(atualizacoes.append)
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
 
         tarefa.run()
 
-        mock_servico.verificar_atualizacoes_disponiveis.assert_called_once()
-        tarefa.atualizacao_disponivel.emit.assert_not_called()
-        tarefa.sucesso.emit.assert_called_once()
+        self.assertEqual(atualizacoes, [])
+        self.assertEqual(sucessos, [True])
+        self.assertEqual(sync_fake.chamadas_fetch, 1)
 
-    @patch("editor.core.worker.GerenciadorSincronizacao")
-    @patch("editor.core.worker.GerenciadorCaminhos")
-    @patch("editor.core.worker.obter_adaptador_plataforma")
-    def test_tarefa_inicializacao_com_sessao_supabase_valida(
-        self, mock_servico_loja_class, mock_storage_class, mock_sync_class
-    ):
-        """Valida que TarefaInicializacao utiliza SessaoUsuario válida do Supabase Auth."""
-        from editor.core.gerenciador_sessao import SessaoUsuario
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+    def test_tarefa_inicializacao_com_sessao_supabase_valida(self):
+        """Valida que TarefaInicializacao utiliza SessaoUsuario válida do Supabase Auth e verifica perfil."""
+        storage = self._preparar_storage_com_repo("sessao_valida")
+        loja = AdaptadorPlataformaFake(diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_ok")
+        fake_auth, ger_sessao, sessao = _criar_sessao_autenticada_fake(idioma_preferido=None)
+        sync_fake = _SincronizadorGitFake()
 
-        mock_servico = mock_servico_loja_class.return_value
-        mock_servico.verificar_atualizacoes_disponiveis.return_value = ResultadoAtualizacao(
-            status=StatusAtualizacao.NAO_APLICAVEL
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_fake,  # type: ignore[arg-type]
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
         )
-
-        mock_storage = mock_storage_class.return_value
-        caminho_repo = MagicMock()
-        caminho_repo.exists.return_value = True
-        caminho_repo.iterdir.return_value = ["dummy"]
-        mock_storage.obter_caminho_base_repo.return_value = caminho_repo
-
-        tarefa = TarefaInicializacao()
-        tarefa.gerenciador_sessao = MagicMock()
-        tarefa.cliente_auth = MagicMock()
-
-        sessao_mock = SessaoUsuario(
-            email="autor@arestaclimb.com",
-            nome_completo="Renato Autor",
-            jwt_supabase="jwt.valido",
-            token_atualizacao="refresh.valido",
-        )
-        tarefa.gerenciador_sessao.obter_sessao.return_value = sessao_mock
-        tarefa.cliente_auth.obter_usuario_atual.return_value = {
-            "email": "autor@arestaclimb.com",
-            "user_metadata": {"nome_completo": "Renato Autor"},
-        }
-
-        tarefa.atualizacao_disponivel = MagicMock()
-        tarefa.sucesso = MagicMock()
-        tarefa.status = MagicMock()
-        tarefa.progresso = MagicMock()
-        tarefa.mostrar_progresso = MagicMock()
+        sucessos: list[bool] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
 
         tarefa.run()
 
-        tarefa.cliente_auth.obter_usuario_atual.assert_called_once_with("jwt.valido")
-        tarefa.sucesso.emit.assert_called_once()
+        self.assertEqual(sucessos, [True])
+        assert tarefa.sessao_usuario is not None
         self.assertEqual(tarefa.sessao_usuario.nome_completo, "Renato Autor")
+        self.assertEqual(fake_auth.chamadas_sincronizar_idioma, [(sessao.user_id, "pt")])
 
-    @patch("editor.core.worker.GerenciadorCaminhos")
-    @patch("editor.core.worker.obter_adaptador_plataforma")
-    def test_tarefa_inicializacao_bloqueia_e_aborta_quando_login_cancelado(
-        self, mock_servico_loja_class, mock_storage_class
-    ):
+    def test_tarefa_inicializacao_bloqueia_e_aborta_quando_login_cancelado(self):
         """Valida que TarefaInicializacao para a execução se o login for cancelado na UI."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+        storage = self._preparar_storage_com_repo("login_cancelado")
+        loja = AdaptadorPlataformaFake(diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_canc")
+        fake_auth = ClienteAuthSupabaseFake()
+        ger_sessao = GerenciadorSessaoFake(sessao_inicial=None)
 
-        mock_servico = mock_servico_loja_class.return_value
-        mock_servico.verificar_atualizacoes_disponiveis.return_value = ResultadoAtualizacao(
-            status=StatusAtualizacao.NAO_APLICAVEL
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,  # type: ignore[arg-type]
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
         )
-
-        tarefa = TarefaInicializacao()
-        tarefa.gerenciador_sessao = MagicMock()
-        tarefa.gerenciador_sessao.obter_sessao.return_value = None
-
-        tarefa.atualizacao_disponivel = MagicMock()
-        tarefa.sucesso = MagicMock()
-        tarefa.erro = MagicMock()
-        tarefa.status = MagicMock()
-        tarefa.progresso = MagicMock()
-
-        # Conecta ao sinal real do PySide6 para simular cancelamento da UI
+        sucessos: list[bool] = []
+        erros: list[str] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+        tarefa.erro.connect(erros.append)
         tarefa.solicitar_login_ui.connect(lambda: tarefa.definir_sessao_concluida(None))
 
         tarefa.run()
 
-        tarefa.sucesso.emit.assert_not_called()
-        tarefa.erro.emit.assert_called_once_with(
-            "Autenticação necessária para utilizar o Aresta Editor."
-        )
+        self.assertEqual(sucessos, [])
+        self.assertEqual(erros, ["Autenticação necessária para utilizar o Aresta Editor."])
 
-    @patch("editor.core.worker.GerenciadorSincronizacao")
-    @patch("editor.core.worker.GerenciadorCaminhos")
-    @patch("editor.core.worker.obter_adaptador_plataforma")
-    def test_tarefa_inicializacao_falha_fetch_com_base_existente_continua_offline(
-        self, mock_servico_loja_class, mock_storage_class, mock_sync_class
-    ):
+    def test_tarefa_inicializacao_falha_fetch_com_base_existente_continua_offline(self):
         """Quando o repositório já existe e o fetch falha, deve emitir aviso e continuar com sucesso em modo offline."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-
-        mock_servico = mock_servico_loja_class.return_value
-        mock_servico.verificar_atualizacoes_disponiveis.return_value = ResultadoAtualizacao(
-            status=StatusAtualizacao.NAO_APLICAVEL
+        storage = self._preparar_storage_com_repo("fetch_offline")
+        loja = AdaptadorPlataformaFake(diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_off")
+        fake_auth, ger_sessao, _sessao = _criar_sessao_autenticada_fake(token_github="fake_token")
+        sync_fake = _SincronizadorGitFake(
+            erro_fetch=ErroSincronizacaoGit("Tempo limite esgotado...")
         )
 
-        mock_storage = mock_storage_class.return_value
-        caminho_repo = MagicMock()
-        caminho_repo.exists.return_value = True
-        caminho_repo.iterdir.return_value = ["dummy"]
-        mock_storage.obter_caminho_base_repo.return_value = caminho_repo
-
-        mock_sync = mock_sync_class.return_value
-        mock_sync.fazer_fetch.side_effect = ErroSincronizacaoGit("Tempo limite esgotado...")
-
-        tarefa = TarefaInicializacao()
-        tarefa.gerenciador_sessao = MagicMock()
-        tarefa.cliente_auth = MagicMock()
-        tarefa.sessao_usuario = SessaoUsuario(
-            email="autor@arestaclimb.com",
-            nome_completo="Renato Autor",
-            jwt_supabase="jwt.valido",
-            token_atualizacao="refresh.valido",
-            token_github="fake_token",
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_fake,  # type: ignore[arg-type]
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
         )
-        tarefa.gerenciador_sessao.obter_sessao.return_value = tarefa.sessao_usuario
-
-        tarefa.sucesso = MagicMock()
-        tarefa.erro = MagicMock()
-        tarefa.status = MagicMock()
-        tarefa.progresso = MagicMock()
-        tarefa.mostrar_progresso = MagicMock()
+        sucessos: list[bool] = []
+        erros: list[str] = []
+        mensagens_status: list[str] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+        tarefa.erro.connect(erros.append)
+        tarefa.status.connect(mensagens_status.append)
 
         tarefa.run()
 
-        # Deve configurar remotes e tentar fetch
-        mock_sync.configurar_remotes.assert_called_once()
-        mock_sync.fazer_fetch.assert_called_once()
-        # Não deve tentar checkout do upstream se o fetch falhou
-        mock_sync.fazer_checkout_main_upstream.assert_not_called()
-        # Não deve emitir erro crítico
-        tarefa.erro.emit.assert_not_called()
-        # Deve emitir sucesso concluindo em modo offline
-        tarefa.sucesso.emit.assert_called_once()
-        # Deve notificar modo offline no status
-        mensagens_status = [call[0][0].lower() for call in tarefa.status.emit.call_args_list]
-        self.assertTrue(any("offline" in msg for msg in mensagens_status))
+        self.assertEqual(sync_fake.remotes_configurados, 1)
+        self.assertEqual(sync_fake.chamadas_fetch, 1)
+        self.assertEqual(sync_fake.chamadas_checkout, 0)
+        self.assertEqual(erros, [])
+        self.assertEqual(sucessos, [True])
+        self.assertTrue(any("offline" in msg.lower() for msg in mensagens_status))
 
-    @patch("editor.core.worker.GerenciadorSincronizacao")
-    @patch("editor.core.worker.GerenciadorCaminhos")
-    @patch("editor.core.worker.obter_adaptador_plataforma")
-    def test_tarefa_inicializacao_falha_clone_base_limpa_emite_erro_critico(
-        self, mock_servico_loja_class, mock_storage_class, mock_sync_class
-    ):
+    def test_tarefa_inicializacao_falha_clone_base_limpa_emite_erro_critico(self):
         """Quando o repositório ainda não existe no disco e o clone falha, deve emitir erro crítico."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-
-        mock_servico = mock_servico_loja_class.return_value
-        mock_servico.verificar_atualizacoes_disponiveis.return_value = ResultadoAtualizacao(
-            status=StatusAtualizacao.NAO_APLICAVEL
+        storage = self._preparar_storage_com_repo("clone_erro", criar_repo=False)
+        loja = AdaptadorPlataformaFake(diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_clone")
+        fake_auth, ger_sessao, _sessao = _criar_sessao_autenticada_fake()
+        sync_fake = _SincronizadorGitFake(
+            erro_clonar=ErroSincronizacaoGit("Falha ao clonar repositório")
         )
 
-        mock_storage = mock_storage_class.return_value
-        caminho_repo = MagicMock()
-        caminho_repo.exists.return_value = False
-        mock_storage.obter_caminho_base_repo.return_value = caminho_repo
-
-        mock_sync = mock_sync_class.return_value
-        mock_sync.clonar.side_effect = ErroSincronizacaoGit("Falha ao clonar repositório")
-
-        tarefa = TarefaInicializacao()
-        tarefa.gerenciador_sessao = MagicMock()
-        tarefa.cliente_auth = MagicMock()
-        tarefa.sessao_usuario = SessaoUsuario(
-            email="autor@arestaclimb.com",
-            nome_completo="Renato Autor",
-            jwt_supabase="jwt.valido",
-            token_atualizacao="refresh.valido",
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_fake,  # type: ignore[arg-type]
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
         )
-        tarefa.gerenciador_sessao.obter_sessao.return_value = tarefa.sessao_usuario
-
-        tarefa.sucesso = MagicMock()
-        tarefa.erro = MagicMock()
-        tarefa.status = MagicMock()
-        tarefa.progresso = MagicMock()
-        tarefa.mostrar_progresso = MagicMock()
+        sucessos: list[bool] = []
+        erros: list[str] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+        tarefa.erro.connect(erros.append)
 
         tarefa.run()
 
-        mock_sync.clonar.assert_called_once()
-        tarefa.erro.emit.assert_called_once_with("Falha ao clonar repositório")
-        tarefa.sucesso.emit.assert_not_called()
+        self.assertEqual(sync_fake.chamadas_clone, 1)
+        self.assertEqual(erros, ["Falha ao clonar repositório"])
+        self.assertEqual(sucessos, [])
 
-    @patch("editor.core.worker.GerenciadorSincronizacao")
-    @patch("editor.core.worker.GerenciadorCaminhos")
-    @patch("editor.core.worker.obter_adaptador_plataforma")
-    def test_tarefa_inicializacao_etapa_cofre_sucesso(
-        self, mock_servico_loja_class, mock_storage_class, mock_sync_class
-    ):
+    def test_tarefa_inicializacao_etapa_cofre_sucesso(self):
         """Valida que TarefaInicializacao executa etapa de inicialização do cofre aos 15%."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+        storage = self._preparar_storage_com_repo("cofre_ok")
+        loja = AdaptadorPlataformaFake(diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_cofre")
+        fake_auth, ger_sessao, _sessao = _criar_sessao_autenticada_fake()
+        sync_fake = _SincronizadorGitFake()
 
-        mock_servico = mock_servico_loja_class.return_value
-        mock_servico.verificar_atualizacoes_disponiveis.return_value = ResultadoAtualizacao(
-            status=StatusAtualizacao.NAO_APLICAVEL
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_fake,  # type: ignore[arg-type]
+            intervalo_espera_cofre=1.5,
+            pre_aquecer_modulos=False,
         )
-
-        mock_storage = mock_storage_class.return_value
-        caminho_repo = MagicMock()
-        caminho_repo.exists.return_value = True
-        caminho_repo.iterdir.return_value = ["dummy"]
-        mock_storage.obter_caminho_base_repo.return_value = caminho_repo
-
-        tarefa = TarefaInicializacao()
-        tarefa.gerenciador_sessao = MagicMock()
-        tarefa.gerenciador_sessao.inicializar_cofre.return_value = True
-        tarefa.cliente_auth = MagicMock()
-        tarefa.sessao_usuario = SessaoUsuario(
-            email="autor@arestaclimb.com",
-            nome_completo="Renato Autor",
-            jwt_supabase="jwt.valido",
-            token_atualizacao="refresh.valido",
-        )
-        tarefa.gerenciador_sessao.obter_sessao.return_value = tarefa.sessao_usuario
-
-        tarefa.sucesso = MagicMock()
-        tarefa.erro = MagicMock()
-        tarefa.status = MagicMock()
-        tarefa.progresso = MagicMock()
-        tarefa.mostrar_progresso = MagicMock()
+        progressos: list[int] = []
+        status_msgs: list[str] = []
+        sucessos: list[bool] = []
+        tarefa.progresso.connect(progressos.append)
+        tarefa.status.connect(status_msgs.append)
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
 
         tarefa.run()
 
         self.mock_sleep.assert_called_with(1.5)
-        tarefa.gerenciador_sessao.inicializar_cofre.assert_called_once()
-        tarefa.progresso.emit.assert_any_call(15)
-        tarefa.status.emit.assert_any_call("Acessando cofre de senhas do aplicativo...")
-        tarefa.sucesso.emit.assert_called_once()
+        self.assertIn(15, progressos)
+        self.assertIn("Acessando cofre de senhas do aplicativo...", status_msgs)
+        self.assertEqual(sucessos, [True])
 
-    @patch("editor.core.worker.GerenciadorSincronizacao")
-    @patch("editor.core.worker.GerenciadorCaminhos")
-    @patch("editor.core.worker.obter_adaptador_plataforma")
-    def test_tarefa_inicializacao_etapa_cofre_falha_ou_cancelado(
-        self, mock_servico_loja_class, mock_storage_class, mock_sync_class
-    ):
+    def test_tarefa_inicializacao_etapa_cofre_falha_ou_cancelado(self):
         """Valida que falha ou cancelamento no cofre prossegue sem travar a inicialização."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+        storage = self._preparar_storage_com_repo("cofre_falha")
+        loja = AdaptadorPlataformaFake(diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_cf")
+        fake_auth, _ger, sessao = _criar_sessao_autenticada_fake()
+        ger_sessao = GerenciadorSessaoFake(sessao_inicial=sessao, cofre_ativo=False)
+        sync_fake = _SincronizadorGitFake()
 
-        mock_servico = mock_servico_loja_class.return_value
-        mock_servico.verificar_atualizacoes_disponiveis.return_value = ResultadoAtualizacao(
-            status=StatusAtualizacao.NAO_APLICAVEL
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_fake,  # type: ignore[arg-type]
+            intervalo_espera_cofre=1.5,
+            pre_aquecer_modulos=False,
         )
-
-        mock_storage = mock_storage_class.return_value
-        caminho_repo = MagicMock()
-        caminho_repo.exists.return_value = True
-        caminho_repo.iterdir.return_value = ["dummy"]
-        mock_storage.obter_caminho_base_repo.return_value = caminho_repo
-
-        tarefa = TarefaInicializacao()
-        tarefa.gerenciador_sessao = MagicMock()
-        tarefa.gerenciador_sessao.inicializar_cofre.return_value = False
-        tarefa.cliente_auth = MagicMock()
-        tarefa.sessao_usuario = SessaoUsuario(
-            email="autor@arestaclimb.com",
-            nome_completo="Renato Autor",
-            jwt_supabase="jwt.valido",
-            token_atualizacao="refresh.valido",
-        )
-        tarefa.gerenciador_sessao.obter_sessao.return_value = tarefa.sessao_usuario
-
-        tarefa.sucesso = MagicMock()
-        tarefa.erro = MagicMock()
-        tarefa.status = MagicMock()
-        tarefa.progresso = MagicMock()
-        tarefa.mostrar_progresso = MagicMock()
+        progressos: list[int] = []
+        status_msgs: list[str] = []
+        sucessos: list[bool] = []
+        tarefa.progresso.connect(progressos.append)
+        tarefa.status.connect(status_msgs.append)
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
 
         tarefa.run()
 
         self.mock_sleep.assert_called_with(1.5)
-        tarefa.gerenciador_sessao.inicializar_cofre.assert_called_once()
-        tarefa.progresso.emit.assert_any_call(15)
-        tarefa.status.emit.assert_any_call("Acessando cofre de senhas do aplicativo...")
-        tarefa.sucesso.emit.assert_called_once()
+        self.assertIn(15, progressos)
+        self.assertIn("Acessando cofre de senhas do aplicativo...", status_msgs)
+        self.assertEqual(sucessos, [True])
 
     def test_tarefa_dados_conexao_emite_dados_completos(self):
         """Valida que TarefaDadosConexao executa solicitar_sessao_servidor e emite sinais corretamente."""
@@ -1055,73 +1038,19 @@ class TestWorker(unittest.TestCase):
 
     def test_tarefa_inicializacao_aceita_dependencias_injetadas_no_construtor(self):
         """Valida que TarefaInicializacao aceita storage, gerenciador_sessao, cliente_auth, servico_loja e sincronizador_git injetados."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-
-        class _StorageInjetado:
-            def __init__(self, raiz: Path) -> None:
-                self.raiz = raiz
-                self.inicializado = False
-
-            def inicializar_diretorios(self) -> None:
-                self.inicializado = True
-                (self.raiz / "aresta_db").mkdir(parents=True, exist_ok=True)
-                (self.raiz / "aresta_db" / "README.md").write_text("ok", encoding="utf-8")
-
-            def obter_caminho_base_repo(self) -> Path:
-                return self.raiz / "aresta_db"
-
-        class _SessaoInjetada:
-            def inicializar_cofre(self) -> bool:
-                return True
-
-            def obter_sessao(self) -> SessaoUsuario:
-                return SessaoUsuario(
-                    email="caos@arestaclimb.com",
-                    nome_completo="Robô Caótico",
-                    jwt_supabase="jwt_caos",
-                    token_atualizacao="refresh_caos",
-                )
-
-        class _AuthInjetado:
-            def __init__(self) -> None:
-                self.tokens_validados: list[str] = []
-
-            def obter_usuario_atual(self, jwt: str) -> dict:
-                self.tokens_validados.append(jwt)
-                return {"email": "caos@arestaclimb.com"}
-
-        class _LojaInjetada:
-            def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
-                return ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL)
-
-        class _SyncInjetado:
-            def __init__(self) -> None:
-                self.remotes_configurados = False
-                self.fetch_executado = False
-                self.checkout_executado = False
-
-            def configurar_remotes(self) -> None:
-                self.remotes_configurados = True
-
-            def fazer_fetch(self, progresso_callback=None) -> None:
-                self.fetch_executado = True
-                if progresso_callback:
-                    progresso_callback(100)
-
-            def fazer_checkout_main_upstream(self) -> None:
-                self.checkout_executado = True
-
-        storage = _StorageInjetado(self.caminho_fake_db)
-        sessao_mgr = _SessaoInjetada()
-        auth_cli = _AuthInjetado()
-        loja = _LojaInjetada()
-        sync_git = _SyncInjetado()
+        storage = self._preparar_storage_com_repo("injecao_ctor")
+        auth_cli, sessao_mgr, _sessao = _criar_sessao_autenticada_fake(
+            email="caos@arestaclimb.com",
+            nome_autor="Robô Caótico",
+        )
+        loja = AdaptadorPlataformaFake(diretorio_dados=Path(self.tmp_dir_obj.name) / "loja_ctor")
+        sync_git = _SincronizadorGitFake()
 
         tarefa = TarefaInicializacao(
             id_cliente="cli_caos",
-            storage=storage,  # type: ignore[arg-type]
-            gerenciador_sessao=sessao_mgr,  # type: ignore[arg-type]
-            cliente_auth=auth_cli,  # type: ignore[arg-type]
+            storage=storage,
+            gerenciador_sessao=sessao_mgr,
+            cliente_auth=auth_cli,
             servico_loja=loja,  # type: ignore[arg-type]
             sincronizador_git=sync_git,  # type: ignore[arg-type]
             intervalo_espera_cofre=0.0,
@@ -1130,17 +1059,13 @@ class TestWorker(unittest.TestCase):
         tarefa.sucesso.connect(lambda: sucesso_emitido.append(True))
         tarefa.run()
 
-        self.assertTrue(storage.inicializado)
-        self.assertEqual(auth_cli.tokens_validados, ["jwt_caos"])
-        self.assertTrue(sync_git.remotes_configurados)
-        self.assertTrue(sync_git.fetch_executado)
-        self.assertTrue(sync_git.checkout_executado)
+        self.assertEqual(sync_git.remotes_configurados, 1)
+        self.assertEqual(sync_git.chamadas_fetch, 1)
+        self.assertEqual(sync_git.chamadas_checkout, 1)
         self.assertEqual(sucesso_emitido, [True])
 
     def test_tarefa_inicializacao_modo_local_sem_sincronizar_git_valida_sessao_e_renova_token(self):
         """Valida que sincronizar_git=False autentica/renova sessão no Supabase sem acionar loja nem sync Git."""
-        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
-        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
 
         class _StorageLocal:
             def __init__(self, raiz: Path) -> None:
@@ -1159,17 +1084,20 @@ class TestWorker(unittest.TestCase):
             def verificar_atualizacoes_disponiveis(self):
                 raise AssertionError("Não deve verificar loja quando sincronizar_git=False")
 
+        cliente_auth = ClienteAuthSupabaseFake(nome_autor_inicial="Autor Local")
+        dados = cliente_auth.verificar_codigo_otp("local@arestaclimb.com", "123456")
+        uid = str(dados["user"]["id"])
         sessao_expirada = SessaoUsuario(
             email="local@arestaclimb.com",
             nome_completo="Autor Local",
-            jwt_supabase="jwt_antigo_expirado",
-            token_atualizacao="refresh_valido_local",
+            jwt_supabase=str(dados["access_token"]),
+            token_atualizacao=str(dados["refresh_token"]),
+            user_id=uid,
         )
         gerenciador_sessao = GerenciadorSessaoFake(sessao_inicial=sessao_expirada)
-        cliente_auth = ClienteAuthSupabaseFake()
-        cliente_auth.usuarios_por_jwt["jwt_antigo_expirado"] = {"email": "local@arestaclimb.com"}
-        cliente_auth.jwt_por_refresh["refresh_valido_local"] = "jwt_antigo_expirado"
-        cliente_auth.configurar_falha_proxima_chamada("JWT expirado", codigo_status=401)
+        cliente_auth.configurar_falha_proxima_chamada(
+            "JWT expirado", codigo_status=401, metodo="obter_usuario_atual"
+        )
 
         storage = _StorageLocal(self.caminho_fake_db)
         tarefa = TarefaInicializacao(
@@ -1179,6 +1107,7 @@ class TestWorker(unittest.TestCase):
             servico_loja=_LojaProibida(),  # type: ignore[arg-type]
             intervalo_espera_cofre=0.0,
             sincronizar_git=False,
+            pre_aquecer_modulos=False,
         )
 
         sucesso_emitido: list[bool] = []
@@ -1189,42 +1118,42 @@ class TestWorker(unittest.TestCase):
         self.assertEqual(sucesso_emitido, [True])
         self.assertIsNotNone(tarefa.sessao_usuario)
         assert tarefa.sessao_usuario is not None
-        self.assertEqual(tarefa.sessao_usuario.jwt_supabase, "jwt_fake_1")
+        self.assertEqual(tarefa.sessao_usuario.jwt_supabase, "jwt_fake_2")
         sessao_salva = gerenciador_sessao.obter_sessao()
         assert sessao_salva is not None
-        self.assertEqual(sessao_salva.jwt_supabase, "jwt_fake_1")
+        self.assertEqual(sessao_salva.jwt_supabase, "jwt_fake_2")
 
     def test_tarefa_inicializacao_modo_local_solicita_login_quando_renovacao_falha(self):
         """Valida que quando validação e renovação falham no modo local, solicita login na UI e conclui após autenticar."""
-        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
-        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-
-        class _StorageSimples:
-            def inicializar_diretorios(self) -> None:
-                pass
-
+        storage = self._preparar_storage_com_repo("modo_local_login", criar_repo=False)
         sessao_invalida = SessaoUsuario(
             email="invalido@arestaclimb.com",
             nome_completo="Invalido",
             jwt_supabase="jwt_invalido",
             token_atualizacao="refresh_invalido",
+            user_id="uuid-invalido",
         )
         gerenciador_sessao = GerenciadorSessaoFake(sessao_inicial=sessao_invalida)
-        cliente_auth = ClienteAuthSupabaseFake()
-
+        cliente_auth = ClienteAuthSupabaseFake(nome_autor_inicial="Novo Escalador")
+        dados_novos = cliente_auth.verificar_codigo_otp("novo@arestaclimb.com", "123456")
+        uid_novo = str(dados_novos["user"]["id"])
+        perfil_novo = cliente_auth.perfis_por_user_id[uid_novo]
         nova_sessao = SessaoUsuario(
             email="novo@arestaclimb.com",
             nome_completo="Novo Escalador",
-            jwt_supabase="jwt_novo_login",
-            token_atualizacao="refresh_novo_login",
+            jwt_supabase=str(dados_novos["access_token"]),
+            token_atualizacao=str(dados_novos["refresh_token"]),
+            user_id=uid_novo,
+            autor_id_publico=str(perfil_novo["autor_id_publico"]),
         )
 
         tarefa = TarefaInicializacao(
-            storage=_StorageSimples(),  # type: ignore[arg-type]
+            storage=storage,
             gerenciador_sessao=gerenciador_sessao,
             cliente_auth=cliente_auth,
             intervalo_espera_cofre=0.0,
             sincronizar_git=False,
+            pre_aquecer_modulos=False,
         )
         tarefa.solicitar_login_ui.connect(lambda: tarefa.definir_sessao_concluida(nova_sessao))
 
@@ -1233,7 +1162,9 @@ class TestWorker(unittest.TestCase):
         tarefa.run()
 
         self.assertEqual(sucesso_emitido, [True])
-        self.assertEqual(tarefa.sessao_usuario, nova_sessao)
+        assert tarefa.sessao_usuario is not None
+        self.assertEqual(tarefa.sessao_usuario.email, "novo@arestaclimb.com")
+        self.assertEqual(tarefa.sessao_usuario.user_id, uid_novo)
 
     def test_tarefa_publicacao_falha_explicitamente_sem_sessao_autenticada(self):
         """Dado nenhuma sessão autenticada válida, quando TarefaPublicacao executa, então falha explicitamente sem criar sessão anônima."""
@@ -1318,9 +1249,6 @@ class TestWorker(unittest.TestCase):
 
     def test_tarefa_inicializacao_pre_carrega_pacote_croqui_local_e_tarefa_carregamento(self):
         """Valida pré-carregamento em background na TarefaInicializacao (modo CLI) e TarefaCarregamentoCroqui."""
-        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
-        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-        from editor.core.storage import GerenciadorCaminhos
         from editor.core.worker import TarefaCarregamentoCroqui
         from scripts.gerenciar_uids_lib import gerar_uid
         from scripts.migrador import obter_ultima_versao_migracao
@@ -1333,15 +1261,10 @@ class TestWorker(unittest.TestCase):
             encoding="utf-8",
         )
 
-        sessao = SessaoUsuario(
+        cli_auth, ger_sessao, _sessao = _criar_sessao_autenticada_fake(
             email="cli@arestaclimb.com",
-            nome_completo="Dev CLI",
-            jwt_supabase="jwt_cli",
-            token_atualizacao="ref_cli",
+            nome_autor="Dev CLI",
         )
-        ger_sessao = GerenciadorSessaoFake(sessao_inicial=sessao)
-        cli_auth = ClienteAuthSupabaseFake()
-        cli_auth.usuarios_por_jwt["jwt_cli"] = {"email": sessao.email}
         storage = GerenciadorCaminhos(diretorio_base=Path(self.tmp_dir_obj.name) / "dados_app")
 
         tarefa_init = TarefaInicializacao(
@@ -1451,6 +1374,731 @@ class TestWorker(unittest.TestCase):
             )
             tarefa_bug.run()
             self.assertEqual(len(transporte.eventos), 1)
+        finally:
+            encerrar_telemetria(timeout=0.5)
+            if anterior is None:
+                os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+            else:
+                os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+
+class TestTarefaInicializacaoPea0036(unittest.TestCase):
+    """Testes comportamentais sem mocks da PEA-0036 na TarefaInicializacao."""
+
+    def setUp(self) -> None:
+        import tempfile
+
+        self.tmp_dir_obj = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp_dir_obj.cleanup)
+        self.raiz = Path(self.tmp_dir_obj.name)
+
+    def _criar_storage_e_sync(self) -> tuple[Any, Any, Any]:
+        from editor.core.storage import GerenciadorCaminhos
+        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+
+        storage = GerenciadorCaminhos(diretorio_base=self.raiz / "appdata")
+        storage.inicializar_diretorios()
+        pasta_repo = storage.obter_caminho_base_repo()
+        pasta_repo.mkdir(parents=True, exist_ok=True)
+        (pasta_repo / "README.md").write_text("ok", encoding="utf-8")
+
+        class _LojaFake:
+            def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
+                return ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL)
+
+        class _SyncFake:
+            def __init__(self) -> None:
+                self.chamadas_fetch = 0
+
+            def configurar_remotes(self) -> None:
+                pass
+
+            def fazer_fetch(self, progresso_callback: Any = None) -> None:
+                self.chamadas_fetch += 1
+                if progresso_callback:
+                    progresso_callback(100)
+
+            def fazer_checkout_main_upstream(self) -> None:
+                pass
+
+        return storage, _LojaFake(), _SyncFake()
+
+    def _criar_fake_e_sessao(
+        self,
+        *,
+        exclusao_agendada_em: str | None = None,
+        idioma_preferido: str | None = None,
+    ) -> tuple[Any, Any, SessaoUsuario]:
+        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+
+        fake = ClienteAuthSupabaseFake(
+            nome_autor_inicial="Tonico",
+            exclusao_agendada_inicial=exclusao_agendada_em,
+            idioma_preferido_inicial=idioma_preferido,
+        )
+        dados = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+        uid = str(dados["user"]["id"])
+        perfil = fake.perfis_por_user_id[uid]
+        sessao = SessaoUsuario(
+            email="tonico@arestaclimb.com",
+            nome_completo="Tonico",
+            jwt_supabase=str(dados["access_token"]),
+            token_atualizacao=str(dados["refresh_token"]),
+            user_id=uid,
+            autor_id_publico=str(perfil["autor_id_publico"]),
+            exclusao_agendada_em=exclusao_agendada_em,
+        )
+        return fake, GerenciadorSessaoFake(sessao_inicial=sessao), sessao
+
+    def test_hidrata_exclusao_agendada_persiste_pula_git_e_nao_sincroniza_idioma(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        data_iso = "2027-01-10T04:15:00Z"
+        fake, ger_sessao, sessao = self._criar_fake_e_sessao(exclusao_agendada_em=None)
+        # Servidor marca conta em carência após o último login
+        fake.definir_exclusao_agendada(sessao.user_id, data_iso)
+
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        sucessos: list[bool] = []
+        erros: list[str] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+        tarefa.erro.connect(erros.append)
+
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        self.assertEqual(erros, [])
+        self.assertEqual(sync_git.chamadas_fetch, 0)
+        self.assertEqual(fake.chamadas_sincronizar_idioma, [])
+        assert tarefa.sessao_usuario is not None
+        self.assertEqual(tarefa.sessao_usuario.exclusao_agendada_em, data_iso)
+        salva = ger_sessao.obter_sessao()
+        assert salva is not None
+        self.assertEqual(salva.exclusao_agendada_em, data_iso)
+
+    def test_conta_ativa_sem_idioma_sincroniza_pt_via_upsert_canonico(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        fake, ger_sessao, sessao = self._criar_fake_e_sessao(idioma_preferido=None)
+
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        sucessos: list[bool] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        self.assertEqual(sync_git.chamadas_fetch, 1)
+        self.assertEqual(fake.chamadas_sincronizar_idioma, [(sessao.user_id, "pt")])
+        self.assertEqual(fake.perfis_por_user_id[sessao.user_id].get("idioma_preferido"), "pt")
+
+    def test_conta_ativa_com_idioma_existente_nao_sobrescreve_idioma(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        fake, ger_sessao, sessao = self._criar_fake_e_sessao(idioma_preferido="en")
+
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        sucessos: list[bool] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        self.assertEqual(fake.chamadas_sincronizar_idioma, [])
+        self.assertEqual(fake.perfis_por_user_id[sessao.user_id].get("idioma_preferido"), "en")
+
+    def test_erro_http_500_na_leitura_de_perfil_falha_fechado_e_reporta_sentry(self) -> None:
+        import os
+
+        from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+        from editor.core.telemetria_fake import TransporteSentryFake
+
+        transporte = TransporteSentryFake()
+        anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+        os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+        self.assertTrue(
+            inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+        )
+        try:
+            storage, loja, sync_git = self._criar_storage_e_sync()
+            fake, ger_sessao, _sessao = self._criar_fake_e_sessao()
+            fake.configurar_falha_proxima_chamada(
+                "Erro 500 PostgREST", codigo_status=500, metodo="consultar_perfil_publico"
+            )
+
+            tarefa = TarefaInicializacao(
+                storage=storage,
+                gerenciador_sessao=ger_sessao,
+                cliente_auth=fake,
+                servico_loja=loja,
+                sincronizador_git=sync_git,
+                intervalo_espera_cofre=0.0,
+                pre_aquecer_modulos=False,
+            )
+            sucessos: list[bool] = []
+            erros: list[str] = []
+            tarefa.sucesso.connect(lambda: sucessos.append(True))
+            tarefa.erro.connect(erros.append)
+
+            tarefa.run()
+
+            self.assertEqual(sucessos, [])
+            self.assertEqual(len(erros), 1)
+            self.assertEqual(sync_git.chamadas_fetch, 0)
+            self.assertEqual(len(transporte.eventos), 1)
+        finally:
+            encerrar_telemetria(timeout=0.5)
+            if anterior is None:
+                os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+            else:
+                os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+    def test_erro_offline_na_consulta_preserva_carencia_em_cache_e_nao_sincroniza_idioma(
+        self,
+    ) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        data_iso = "2027-01-12T04:15:00Z"
+        fake, ger_sessao, _sessao = self._criar_fake_e_sessao(exclusao_agendada_em=data_iso)
+        fake.configurar_erro_offline_proxima_chamada("Sem rede", metodo="consultar_perfil_publico")
+
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        sucessos: list[bool] = []
+        erros: list[str] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+        tarefa.erro.connect(erros.append)
+
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        self.assertEqual(erros, [])
+        self.assertEqual(sync_git.chamadas_fetch, 0)
+        assert tarefa.sessao_usuario is not None
+        self.assertEqual(tarefa.sessao_usuario.exclusao_agendada_em, data_iso)
+        self.assertEqual(fake.chamadas_sincronizar_idioma, [])
+
+    def test_erro_offline_em_obter_usuario_atual_preserva_sessao_em_carencia(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        data_iso = "2027-01-12T04:15:00Z"
+        fake, ger_sessao, _sessao = self._criar_fake_e_sessao(exclusao_agendada_em=data_iso)
+        fake.configurar_erro_offline_proxima_chamada("Sem rede", metodo="obter_usuario_atual")
+
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        sucessos: list[bool] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        self.assertEqual(sync_git.chamadas_fetch, 0)
+        assert tarefa.sessao_usuario is not None
+        self.assertEqual(tarefa.sessao_usuario.exclusao_agendada_em, data_iso)
+
+    def test_falha_nao_offline_ao_sincronizar_idioma_reporta_sentry_sem_travar_arranque(
+        self,
+    ) -> None:
+        import os
+
+        from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+        from editor.core.telemetria_fake import TransporteSentryFake
+
+        transporte = TransporteSentryFake()
+        anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+        os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+        self.assertTrue(
+            inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+        )
+        try:
+            storage, loja, sync_git = self._criar_storage_e_sync()
+            fake, ger_sessao, _sessao = self._criar_fake_e_sessao(idioma_preferido=None)
+            fake.configurar_falha_proxima_chamada(
+                "Erro 500 upsert idioma",
+                codigo_status=500,
+                metodo="sincronizar_idioma_preferido",
+            )
+
+            tarefa = TarefaInicializacao(
+                storage=storage,
+                gerenciador_sessao=ger_sessao,
+                cliente_auth=fake,
+                servico_loja=loja,
+                sincronizador_git=sync_git,
+                intervalo_espera_cofre=0.0,
+                pre_aquecer_modulos=False,
+            )
+            sucessos: list[bool] = []
+            erros: list[str] = []
+            tarefa.sucesso.connect(lambda: sucessos.append(True))
+            tarefa.erro.connect(erros.append)
+
+            tarefa.run()
+
+            self.assertEqual(sucessos, [True])
+            self.assertEqual(erros, [])
+            self.assertEqual(sync_git.chamadas_fetch, 1)
+            self.assertEqual(len(transporte.eventos), 1)
+        finally:
+            encerrar_telemetria(timeout=0.5)
+            if anterior is None:
+                os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+            else:
+                os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+    def test_consulta_perfil_401_tenta_renovar_uma_vez_e_conclui_com_novo_jwt(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        fake, ger_sessao, _sessao = self._criar_fake_e_sessao(idioma_preferido="pt")
+        fake.configurar_falha_proxima_chamada(
+            "JWT expirado na consulta",
+            codigo_status=401,
+            metodo="consultar_perfil_publico",
+        )
+
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        sucessos: list[bool] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        assert tarefa.sessao_usuario is not None
+        self.assertEqual(tarefa.sessao_usuario.jwt_supabase, "jwt_fake_2")
+
+    def test_recheca_perfil_apos_login_interativo_e_bloqueia_quando_em_carencia(self) -> None:
+        from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        data_iso = "2027-01-15T04:15:00Z"
+        fake = ClienteAuthSupabaseFake(
+            nome_autor_inicial="Tonico",
+            exclusao_agendada_inicial=data_iso,
+        )
+        dados = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+        uid = str(dados["user"]["id"])
+        perfil = fake.perfis_por_user_id[uid]
+        # Mesmo que a sessão vinda do login não traga a flag, a re-checagem detecta no servidor
+        sessao_login = SessaoUsuario(
+            email="tonico@arestaclimb.com",
+            nome_completo="Tonico",
+            jwt_supabase=str(dados["access_token"]),
+            token_atualizacao=str(dados["refresh_token"]),
+            user_id=uid,
+            autor_id_publico=str(perfil["autor_id_publico"]),
+            exclusao_agendada_em=None,
+        )
+
+        ger_sessao = GerenciadorSessaoFake(sessao_inicial=None)
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        tarefa.solicitar_login_ui.connect(lambda: tarefa.definir_sessao_concluida(sessao_login))
+        sucessos: list[bool] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        self.assertEqual(sync_git.chamadas_fetch, 0)
+        assert tarefa.sessao_usuario is not None
+        self.assertEqual(tarefa.sessao_usuario.exclusao_agendada_em, data_iso)
+
+    def test_obter_usuario_500_e_renovar_sessao_500_falham_fechado(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        fake, ger_sessao, _sessao = self._criar_fake_e_sessao()
+        fake.configurar_falha_proxima_chamada(
+            "Erro 500 auth/user", codigo_status=500, metodo="obter_usuario_atual"
+        )
+        tarefa1 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        erros1: list[str] = []
+        tarefa1.erro.connect(erros1.append)
+        tarefa1.run()
+        self.assertEqual(len(erros1), 1)
+        self.assertEqual(sync_git.chamadas_fetch, 0)
+
+        fake.configurar_falha_proxima_chamada(
+            "JWT expirado", codigo_status=401, metodo="obter_usuario_atual"
+        )
+        fake.configurar_falha_proxima_chamada(
+            "Erro 500 refresh", codigo_status=500, metodo="renovar_sessao"
+        )
+        tarefa2 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        erros2: list[str] = []
+        tarefa2.erro.connect(erros2.append)
+        tarefa2.run()
+        self.assertEqual(len(erros2), 1)
+
+    def test_renovar_sessao_offline_preserva_carencia_em_cache(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        data_iso = "2027-01-16T04:15:00Z"
+        fake, ger_sessao, _sessao = self._criar_fake_e_sessao(exclusao_agendada_em=data_iso)
+        fake.configurar_falha_proxima_chamada(
+            "JWT expirado", codigo_status=401, metodo="obter_usuario_atual"
+        )
+        fake.configurar_erro_offline_proxima_chamada("Offline no refresh", metodo="renovar_sessao")
+
+        tarefa = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        sucessos: list[bool] = []
+        tarefa.sucesso.connect(lambda: sucessos.append(True))
+        tarefa.run()
+
+        self.assertEqual(sucessos, [True])
+        assert tarefa.sessao_usuario is not None
+        self.assertEqual(tarefa.sessao_usuario.exclusao_agendada_em, data_iso)
+
+    def test_consulta_perfil_401_cobre_offline_500_e_401_recorrente_na_renovacao(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        data_iso = "2027-01-16T04:15:00Z"
+
+        # 1. 401 na consulta + refresh offline -> preserva carência em cache
+        fake1, ger1, _ = self._criar_fake_e_sessao(exclusao_agendada_em=data_iso)
+        fake1.configurar_falha_proxima_chamada(
+            "401", codigo_status=401, metodo="consultar_perfil_publico"
+        )
+        fake1.configurar_erro_offline_proxima_chamada("Offline", metodo="renovar_sessao")
+        t1 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger1,
+            cliente_auth=fake1,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        ok1: list[bool] = []
+        t1.sucesso.connect(lambda: ok1.append(True))
+        t1.run()
+        self.assertEqual(ok1, [True])
+        assert t1.sessao_usuario is not None
+        self.assertEqual(t1.sessao_usuario.exclusao_agendada_em, data_iso)
+
+        # 2. 401 na consulta + refresh 500 -> fail-closed
+        fake2, ger2, _ = self._criar_fake_e_sessao()
+        fake2.configurar_falha_proxima_chamada(
+            "401", codigo_status=401, metodo="consultar_perfil_publico"
+        )
+        fake2.configurar_falha_proxima_chamada(
+            "500 refresh", codigo_status=500, metodo="renovar_sessao"
+        )
+        t2 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger2,
+            cliente_auth=fake2,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        err2: list[str] = []
+        t2.erro.connect(err2.append)
+        t2.run()
+        self.assertEqual(len(err2), 1)
+
+        # 3. 401 na consulta + 401 após renovação -> exige login
+        fake3, ger3, _ = self._criar_fake_e_sessao()
+        fake3.configurar_falha_proxima_chamada(
+            "401-1", codigo_status=401, metodo="consultar_perfil_publico"
+        )
+        fake3.configurar_falha_proxima_chamada(
+            "401-2", codigo_status=401, metodo="consultar_perfil_publico"
+        )
+        t3 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger3,
+            cliente_auth=fake3,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        pediu_login: list[bool] = []
+        t3.solicitar_login_ui.connect(
+            lambda: (pediu_login.append(True), t3.definir_sessao_concluida(None))
+        )
+        t3.run()
+        self.assertEqual(pediu_login, [True])
+
+        # 4. 401 na consulta + refresh 400 expirado -> exige login
+        fake4, ger4, _ = self._criar_fake_e_sessao()
+        fake4.configurar_falha_proxima_chamada(
+            "401", codigo_status=401, metodo="consultar_perfil_publico"
+        )
+        fake4.configurar_falha_proxima_chamada(
+            "400 refresh", codigo_status=400, metodo="renovar_sessao"
+        )
+        t4 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger4,
+            cliente_auth=fake4,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        pediu_login4: list[bool] = []
+        t4.solicitar_login_ui.connect(
+            lambda: (pediu_login4.append(True), t4.definir_sessao_concluida(None))
+        )
+        t4.run()
+        self.assertEqual(pediu_login4, [True])
+
+    def test_idioma_offline_e_perfil_ausente_nao_bloqueiam_arranque(self) -> None:
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        fake, ger_sessao, sessao = self._criar_fake_e_sessao(idioma_preferido=None)
+        fake.configurar_erro_offline_proxima_chamada(
+            "Offline idioma", metodo="sincronizar_idioma_preferido"
+        )
+        t_off = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        ok_off: list[bool] = []
+        t_off.sucesso.connect(lambda: ok_off.append(True))
+        t_off.run()
+        self.assertEqual(ok_off, [True])
+
+        fake.marcar_conta_purgada(sessao.user_id)
+        t_vazio = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        ok_vazio: list[bool] = []
+        t_vazio.sucesso.connect(lambda: ok_vazio.append(True))
+        t_vazio.run()
+        self.assertEqual(ok_vazio, [True])
+
+    def test_pos_login_500_e_401_e_cancelamento_cooperativo_da_tarefa(self) -> None:
+        from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        fake, _ger, sessao_login = self._criar_fake_e_sessao()
+
+        # 1. Pós-login com 500 -> fail-closed
+        fake.configurar_falha_proxima_chamada(
+            "500 pos login", codigo_status=500, metodo="consultar_perfil_publico"
+        )
+        t500 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=GerenciadorSessaoFake(sessao_inicial=None),
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        t500.solicitar_login_ui.connect(lambda: t500.definir_sessao_concluida(sessao_login))
+        err500: list[str] = []
+        t500.erro.connect(err500.append)
+        t500.run()
+        self.assertEqual(len(err500), 1)
+
+        # 2. Pós-login com 401 -> erro de sessão expirada
+        fake.configurar_falha_proxima_chamada(
+            "401 pos login", codigo_status=401, metodo="consultar_perfil_publico"
+        )
+        t401 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=GerenciadorSessaoFake(sessao_inicial=None),
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        t401.solicitar_login_ui.connect(lambda: t401.definir_sessao_concluida(sessao_login))
+        err401: list[str] = []
+        t401.erro.connect(err401.append)
+        t401.run()
+        self.assertEqual(len(err401), 1)
+
+        # 3. Cancelamento cooperativo antes e durante espera de login
+        t_pre = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=GerenciadorSessaoFake(sessao_inicial=None),
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        t_pre.solicitar_cancelamento()
+        err_pre: list[str] = []
+        t_pre.erro.connect(err_pre.append)
+        t_pre.run()
+        self.assertEqual(err_pre, [])
+
+        t_dur = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=GerenciadorSessaoFake(sessao_inicial=None),
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        t_dur.solicitar_login_ui.connect(t_dur.solicitar_cancelamento)
+        err_dur: list[str] = []
+        t_dur.erro.connect(err_dur.append)
+        t_dur.run()
+        self.assertEqual(err_dur, [])
+
+    def test_sessao_sem_user_id_ou_sem_jwt_falha_fechado_e_reporta_sentry(self) -> None:
+        """Valida que sessão incompleta (user_id ou jwt vazio) falha fechado, reporta ao Sentry e bloqueia sync Git."""
+        import os
+
+        from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+        from editor.core.telemetria_fake import TransporteSentryFake
+
+        transporte = TransporteSentryFake()
+        anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+        os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+        self.assertTrue(
+            inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+        )
+        try:
+            storage, loja, sync_git = self._criar_storage_e_sync()
+
+            # 1. Sessão salva sem user_id e servidor também não retorna id
+            fake_sem_uid = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+            fake_sem_uid.usuarios_por_jwt["jwt_sem_uid"] = {"email": "sem-uid@arestaclimb.com"}
+            sessao_sem_uid = SessaoUsuario(
+                email="sem-uid@arestaclimb.com",
+                nome_completo="Sem UID",
+                jwt_supabase="jwt_sem_uid",
+                token_atualizacao="ref_sem_uid",
+                user_id="",
+            )
+            t1 = TarefaInicializacao(
+                storage=storage,
+                gerenciador_sessao=GerenciadorSessaoFake(sessao_inicial=sessao_sem_uid),
+                cliente_auth=fake_sem_uid,
+                servico_loja=loja,
+                sincronizador_git=sync_git,
+                intervalo_espera_cofre=0.0,
+                pre_aquecer_modulos=False,
+            )
+            ok1: list[bool] = []
+            err1: list[str] = []
+            t1.sucesso.connect(lambda: ok1.append(True))
+            t1.erro.connect(err1.append)
+            t1.run()
+
+            self.assertEqual(ok1, [])
+            self.assertEqual(len(err1), 1)
+            self.assertEqual(sync_git.chamadas_fetch, 0)
+
+            # 2. Login interativo devolvendo sessão sem JWT
+            sessao_sem_jwt = SessaoUsuario(
+                email="sem-jwt@arestaclimb.com",
+                nome_completo="Sem JWT",
+                jwt_supabase="   ",
+                token_atualizacao="",
+                user_id="uuid-com-id",
+            )
+            t2 = TarefaInicializacao(
+                storage=storage,
+                gerenciador_sessao=GerenciadorSessaoFake(sessao_inicial=None),
+                cliente_auth=fake_sem_uid,
+                servico_loja=loja,
+                sincronizador_git=sync_git,
+                intervalo_espera_cofre=0.0,
+                pre_aquecer_modulos=False,
+            )
+            t2.solicitar_login_ui.connect(lambda: t2.definir_sessao_concluida(sessao_sem_jwt))
+            ok2: list[bool] = []
+            err2: list[str] = []
+            t2.sucesso.connect(lambda: ok2.append(True))
+            t2.erro.connect(err2.append)
+            t2.run()
+
+            self.assertEqual(ok2, [])
+            self.assertEqual(len(err2), 1)
+            self.assertEqual(sync_git.chamadas_fetch, 0)
+            self.assertEqual(len(transporte.eventos), 2)
         finally:
             encerrar_telemetria(timeout=0.5)
             if anterior is None:

@@ -87,3 +87,19 @@ def test_cofre_chaveiro_fake_simula_falhas_deterministicas() -> None:
 
     with pytest.raises(RuntimeError, match="Falha simulada de deleção"):
         cofre.delete_password("servico", "usuario")
+
+
+def test_gerenciador_sessao_fake_preserva_exclusao_agendada_em() -> None:
+    sessao = SessaoUsuario(
+        email="carencia@arestaclimb.com",
+        nome_completo="Escalador Carência",
+        jwt_supabase="jwt_carencia",
+        token_atualizacao="ref_carencia",
+        exclusao_agendada_em="2027-01-05T04:15:00Z",
+    )
+    gerenciador = GerenciadorSessaoFake()
+    gerenciador.salvar_sessao(sessao)
+
+    recuperada = gerenciador.obter_sessao()
+    assert recuperada is not None
+    assert recuperada.exclusao_agendada_em == "2027-01-05T04:15:00Z"

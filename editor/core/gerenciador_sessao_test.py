@@ -59,6 +59,32 @@ class TesteSessaoUsuario:
         assert sessao_reconstruida.jwt_supabase == sessao_original.jwt_supabase
         assert sessao_reconstruida.token_atualizacao == sessao_original.token_atualizacao
         assert sessao_reconstruida.token_github == sessao_original.token_github
+        assert sessao_reconstruida.exclusao_agendada_em is None
+
+    def teste_serializacao_preserva_exclusao_agendada_em_e_normaliza_vazio(self):
+        # Dado uma sessão com data de exclusão agendada em ISO-8601 UTC
+        data_iso = "2027-01-01T04:15:00+00:00"
+        sessao = SessaoUsuario(
+            email="carencia@arestaclimb.com",
+            nome_completo="Escalador Carência",
+            jwt_supabase="jwt.carencia",
+            token_atualizacao="refresh.carencia",
+            exclusao_agendada_em=data_iso,
+        )
+
+        # Quando serializada e reconstruída
+        dicionario = sessao.para_dicionario()
+        reconstruida = SessaoUsuario.de_dicionario(dicionario)
+
+        # Então preserva o timestamp exato
+        assert dicionario["exclusao_agendada_em"] == data_iso
+        assert reconstruida.exclusao_agendada_em == data_iso
+
+        # E strings em branco vindas de payload são normalizadas para None
+        reconstruida_vazia = SessaoUsuario.de_dicionario(
+            {**dicionario, "exclusao_agendada_em": "   "}
+        )
+        assert reconstruida_vazia.exclusao_agendada_em is None
 
 
 class TesteGerenciadorSessao:
@@ -630,3 +656,33 @@ class TesteGerenciadorSessao:
         )
         gerenciador.limpar_sessao()
         assert not caminho_inexistente.exists()
+
+    def teste_salvar_e_recuperar_exclusao_agendada_em_no_disco_aes256gcm(self, tmp_path):
+        """Valida que exclusao_agendada_em sobrevive a gravação e leitura AES-256-GCM em disco."""
+        cofre = CofreChaveiroFake()
+        keyring.set_keyring(cofre)
+        caminho_arquivo = tmp_path / ".sessao_auth.enc"
+        gerenciador = GerenciadorSessao(usar_memoria=False, caminho_arquivo_sessao=caminho_arquivo)
+
+        data_exclusao = "2027-01-02T12:00:00Z"
+        sessao = SessaoUsuario(
+            email="carencia@arestaclimb.com",
+            nome_completo="Ana Escaladora",
+            jwt_supabase="jwt.carencia.disco",
+            token_atualizacao="refresh.carencia.disco",
+            user_id="uuid-carencia-1",
+            autor_id_publico="AbCdEfGhIjKl12",
+            exclusao_agendada_em=data_exclusao,
+        )
+
+        gerenciador.salvar_sessao(sessao)
+
+        novo_gerenciador = GerenciadorSessao(
+            usar_memoria=False, caminho_arquivo_sessao=caminho_arquivo
+        )
+        recuperada = novo_gerenciador.obter_sessao()
+
+        assert recuperada is not None
+        assert recuperada.exclusao_agendada_em == data_exclusao
+        assert recuperada.user_id == "uuid-carencia-1"
+        assert recuperada.autor_id_publico == "AbCdEfGhIjKl12"

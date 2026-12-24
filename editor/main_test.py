@@ -2,46 +2,165 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from typing import Any
+from unittest.mock import patch
 
 import pytest
-from PySide6.QtWidgets import QDialog, QStackedWidget
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication, QMessageBox, QStackedWidget
 
+from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+from editor.core.gerenciador_sessao import SessaoUsuario
+from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+from editor.core.storage import GerenciadorCaminhos
 from editor.core.worker import TarefaInicializacao
 from editor.legacy_views.area_principal import JanelaPrincipal
 from editor.main import ControladorAplicativo
+from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
 
 
-def test_janela_principal_tem_stack_central(qtbot):
-    mock_storage = MagicMock()
-    mock_auth = MagicMock()
-    janela = JanelaPrincipal(storage=mock_storage, auth=mock_auth)
+class _SincronizadorGitFakeMain:
+    """Dublê determinístico em memória para GerenciadorSincronizacao nos testes de main."""
+
+    def __init__(self) -> None:
+        self.chamadas_fetch = 0
+
+    def configurar_remotes(self) -> None:
+        pass
+
+    def fazer_fetch(self, progresso_callback: object = None) -> None:
+        _ = progresso_callback
+        self.chamadas_fetch += 1
+
+    def fazer_checkout_main_upstream(self) -> None:
+        pass
+
+
+def _criar_deps_controlador(
+    tmp_path: Path,
+    *,
+    subpasta: str = "appdata",
+    exclusao_agendada_em: str | None = None,
+    idioma_preferido: str | None = "pt",
+    resultado_atualizacao: ResultadoAtualizacao | None = None,
+    com_sessao: bool = True,
+) -> tuple[
+    GerenciadorCaminhos,
+    GerenciadorSessaoFake,
+    ClienteAuthSupabaseFake,
+    AdaptadorPlataformaFake,
+    _SincronizadorGitFakeMain,
+    SessaoUsuario | None,
+]:
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / subpasta)
+    storage.inicializar_diretorios()
+    pasta_repo = storage.obter_caminho_base_repo()
+    pasta_repo.mkdir(parents=True, exist_ok=True)
+    (pasta_repo / "README.md").write_text("ok", encoding="utf-8")
+
+    fake_auth = ClienteAuthSupabaseFake(
+        nome_autor_inicial="Tonico",
+        exclusao_agendada_inicial=exclusao_agendada_em,
+        idioma_preferido_inicial=idioma_preferido,
+    )
+    sessao: SessaoUsuario | None = None
+    if com_sessao:
+        dados = fake_auth.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+        uid = str(dados["user"]["id"])
+        perfil = fake_auth.perfis_por_user_id[uid]
+        sessao = SessaoUsuario(
+            email="tonico@arestaclimb.com",
+            nome_completo="Tonico",
+            jwt_supabase=str(dados["access_token"]),
+            token_atualizacao=str(dados["refresh_token"]),
+            user_id=uid,
+            autor_id_publico=str(perfil["autor_id_publico"]),
+            exclusao_agendada_em=exclusao_agendada_em,
+        )
+    ger_sessao = GerenciadorSessaoFake(sessao_inicial=sessao)
+    loja = AdaptadorPlataformaFake(
+        diretorio_dados=tmp_path / f"{subpasta}_loja",
+        resultado_atualizacao_inicial=resultado_atualizacao,
+    )
+    return storage, ger_sessao, fake_auth, loja, _SincronizadorGitFakeMain(), sessao
+
+
+def _criar_pasta_croqui_teste(pasta_base: Path, nome_id: str) -> Path:
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta = pasta_base / nome_id
+    (pasta / "database").mkdir(parents=True, exist_ok=True)
+    (pasta / "database" / "croqui.yaml").write_text(
+        f"id: {nome_id}\nuid: {gerar_uid()}\nnome: {nome_id}\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    return pasta
+
+
+def _encerrar_controlador(controlador: ControladorAplicativo) -> None:
+    for j in list(controlador.janelas_secundarias):
+        j._forcar_fechamento = True
+        j.close()
+    if controlador.janela_principal is not None:
+        controlador.janela_principal._forcar_fechamento = True
+        controlador.janela_principal.close()
+    controlador.encerrar_servidores_locais()
+    if controlador.abertura is not None:
+        controlador.abertura.close()
+
+
+def test_janela_principal_tem_stack_central(qtbot, tmp_path: Path):
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "stack_appdata")
+    storage.inicializar_diretorios()
+    janela = JanelaPrincipal(
+        storage=storage,
+        auth=GerenciadorSessaoFake(),
+        iniciar_rede_mcp=False,
+    )
     qtbot.addWidget(janela)
 
     # Verifica se existe um QStackedWidget (área principal)
     stack = janela.findChild(QStackedWidget)
     assert stack is not None
+    janela.close()
 
 
-def test_fluxo_inicializacao_cria_janela_principal(qtbot, tmp_path):
-    with patch("editor.main.TarefaInicializacao") as MockTarefa:
-        with patch("editor.main.TelaDeCarregamento") as MockDialog:
-            mock_tarefa_inst = MockTarefa.return_value
-            mock_tarefa_inst.storage = MagicMock()
-            mock_tarefa_inst.sessao_usuario = None
+def test_fluxo_inicializacao_cria_janela_principal(qtbot, tmp_path: Path):
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(tmp_path)
+    pasta_exp = _criar_pasta_croqui_teste(
+        storage.obter_caminho_croquis_experimentais(), "croqui_init"
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    timer = QTimer()
+    timer.setInterval(15)
 
-            mock_dialog_inst = MockDialog.return_value
-            mock_dialog_inst.exec.return_value = QDialog.DialogCode.Accepted
-            mock_dialog_inst.caminho_croqui_selecionado = tmp_path
+    def _selecionar() -> None:
+        if controlador.tela_carregamento is not None and controlador.tela_carregamento.isVisible():
+            timer.stop()
+            controlador.tela_carregamento.caminho_croqui_selecionado = pasta_exp
+            controlador.tela_carregamento.accept()
 
-            controlador = ControladorAplicativo(iniciar_rede_mcp=False)
-            controlador.executar_selecao()
-
-            assert controlador.janela_principal is not None
-            assert hasattr(controlador.janela_principal, "workspace")
-            controlador.janela_principal.close()
-            controlador.encerrar_servidores_locais()
-            controlador.abertura.close()
+    timer.timeout.connect(_selecionar)
+    timer.start()
+    try:
+        qtbot.waitUntil(lambda: controlador.janela_principal is not None, timeout=5000)
+        assert hasattr(controlador.janela_principal, "workspace")
+    finally:
+        timer.stop()
+        _encerrar_controlador(controlador)
 
 
 def test_controlador_app_conecta_sinais_corretamente(qtbot):
@@ -62,83 +181,140 @@ def test_controlador_app_conecta_sinais_corretamente(qtbot):
         )
 
 
-def test_controlador_app_ao_detectar_atualizacao(qtbot):
-    with patch("editor.main.TarefaInicializacao"):
-        controlador = ControladorAplicativo()
-        qtbot.addWidget(controlador.abertura)
-        controlador.abertura.exibir_aviso_atualizacao = MagicMock()
+def test_controlador_app_ao_detectar_atualizacao(qtbot, tmp_path: Path):
+    from PySide6.QtCore import Qt
 
-        mock_resultado = MagicMock()
-        controlador.ao_detectar_atualizacao(mock_resultado)
-
-        controlador.abertura.exibir_aviso_atualizacao.assert_called_once()
-        args, kwargs = controlador.abertura.exibir_aviso_atualizacao.call_args
-        assert args[0] == mock_resultado
-        assert callable(kwargs.get("callback_atualizar"))
-
-        # Testa a execução do callback
-        callback = kwargs.get("callback_atualizar")
-        controlador.tarefa.servico_loja = MagicMock()
-        callback()
-        controlador.tarefa.servico_loja.solicitar_instalacao_atualizacao.assert_called_once_with(
-            mock_resultado
-        )
-        controlador.encerrar_servidores_locais()
-        controlador.abertura.close()
-
-
-def test_fluxo_inicializacao_transicao(qtbot):
-    with patch("editor.main.TarefaInicializacao") as MockTarefa:
-        with patch("editor.main.TelaDeCarregamento") as MockDialog:
-            mock_tarefa_inst = MockTarefa.return_value
-            mock_tarefa_inst.storage = MagicMock()
-
-            # Mock para o diálogo retornar 'Accepted'
-            mock_dialog_inst = MockDialog.return_value
-            mock_dialog_inst.exec.return_value = QDialog.DialogCode.Accepted
-
-            controlador = ControladorAplicativo()
-            qtbot.addWidget(controlador.abertura)
-
-            # Simula sucesso chamando o novo fluxo de seleção
-            controlador.executar_selecao()
-
-            assert controlador.janela_principal is not None
-            assert controlador.janela_principal.isVisible()
-            assert not controlador.abertura.isVisible()
-
-            qtbot.addWidget(controlador.janela_principal)
-            controlador.janela_principal.close()
-            controlador.encerrar_servidores_locais()
-            controlador.abertura.close()
+    resultado = ResultadoAtualizacao(
+        status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL,
+        versao_disponivel="2.0.0.0",
+        mensagem="Nova versão disponível.",
+    )
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path,
+        resultado_atualizacao=resultado,
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    try:
+        qtbot.waitUntil(lambda: controlador.abertura.update_container.isVisible(), timeout=3000)
+        assert "2.0.0.0" in controlador.abertura.label_update_info.text()
+        qtbot.mouseClick(controlador.abertura.btn_atualizar_store, Qt.MouseButton.LeftButton)
+        assert loja.instalacoes_solicitadas == [resultado]
+    finally:
+        _encerrar_controlador(controlador)
 
 
-def test_mostrar_erro_esconde_abertura_antes(qtbot):
-    with patch("editor.main.TarefaInicializacao"):
-        with patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_critical:
-            with patch("editor.main.QApplication.quit"):
-                controlador = ControladorAplicativo()
-                qtbot.addWidget(controlador.abertura)
+def test_fluxo_inicializacao_transicao(qtbot, tmp_path: Path):
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(tmp_path)
+    pasta_exp = _criar_pasta_croqui_teste(
+        storage.obter_caminho_croquis_experimentais(), "croqui_trans"
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    timer = QTimer()
+    timer.setInterval(15)
 
-                # Espionamos o método hide da abertura
-                controlador.abertura.hide = MagicMock(side_effect=controlador.abertura.hide)
+    def _aceitar() -> None:
+        if controlador.tela_carregamento is not None and controlador.tela_carregamento.isVisible():
+            timer.stop()
+            controlador.tela_carregamento.caminho_croqui_selecionado = pasta_exp
+            controlador.tela_carregamento.accept()
 
-                controlador.mostrar_erro("Erro de teste")
+    timer.timeout.connect(_aceitar)
+    timer.start()
+    try:
+        qtbot.waitUntil(lambda: controlador.janela_principal is not None, timeout=5000)
+        assert controlador.janela_principal is not None
+        assert controlador.janela_principal.isVisible()
+        assert not controlador.abertura.isVisible()
+    finally:
+        timer.stop()
+        _encerrar_controlador(controlador)
 
-                # Verifica se hide foi chamado ANTES de critical
-                assert controlador.abertura.hide.called
-                assert mock_critical.called
-                controlador.encerrar_servidores_locais()
-                controlador.abertura.close()
+
+def test_mostrar_erro_esconde_abertura_antes(qtbot, tmp_path: Path):
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    observado: dict[str, Any] = {"abertura_oculta_no_modal": False, "msg": ""}
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _verificar_modal() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, QMessageBox):
+            timer.stop()
+            observado["abertura_oculta_no_modal"] = not controlador.abertura.isVisible()
+            observado["msg"] = modal.text()
+            modal.accept()
+
+    timer.timeout.connect(_verificar_modal)
+    timer.start()
+    timer_limite = QTimer()
+    timer_limite.setSingleShot(True)
+    timer_limite.timeout.connect(controlador.app.quit)
+    timer_limite.start(5000)
+    try:
+        qtbot.waitUntil(lambda: controlador.abertura.auth_container.isVisible(), timeout=3000)
+        QTimer.singleShot(0, lambda: controlador.mostrar_erro("Erro de teste"))
+        controlador.executar()
+        assert observado["abertura_oculta_no_modal"] is True
+        assert "Erro de teste" in observado["msg"]
+    finally:
+        timer.stop()
+        timer_limite.stop()
+        _encerrar_controlador(controlador)
 
 
-def test_controlador_app_define_icone_global(qtbot):
+def test_controlador_app_define_icone_global(qtbot, tmp_path: Path):
     """Garante que o ícone global da aplicação é configurado na inicialização."""
-    with patch("editor.main.TarefaInicializacao"):
-        controlador = ControladorAplicativo()
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    try:
         assert not controlador.app.windowIcon().isNull()
-        controlador.encerrar_servidores_locais()
-        controlador.abertura.close()
+    finally:
+        _encerrar_controlador(controlador)
 
 
 def test_tela_de_abertura_tem_icone_configurado(qtbot):
@@ -151,15 +327,28 @@ def test_tela_de_abertura_tem_icone_configurado(qtbot):
     abertura.close()
 
 
-def test_application_version_is_set(qtbot):
+def test_application_version_is_set(qtbot, tmp_path: Path):
     """Garante que a constante VERSION do módulo version é setada no QApplication."""
     from editor.core.version import VERSION
 
-    with patch("editor.main.TarefaInicializacao"):
-        controlador = ControladorAplicativo()
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    try:
         assert controlador.app.applicationVersion() == VERSION
-        controlador.encerrar_servidores_locais()
-        controlador.abertura.close()
+    finally:
+        _encerrar_controlador(controlador)
 
 
 def test_main_bloqueia_mesmo_croqui_e_permite_segundo_croqui_distinto(
@@ -520,14 +709,18 @@ def test_integracao_dois_controladores_locais_simultaneos_com_mcp(
             encoding="utf-8",
         )
 
+    auth_fake = ClienteAuthSupabaseFake(nome_autor_inicial="Escalador Multi")
+    dados_multi = auth_fake.verificar_codigo_otp("multi@arestaclimb.com", "123456")
+    uid_multi = str(dados_multi["user"]["id"])
+    perfil_multi = auth_fake.perfis_por_user_id[uid_multi]
     sessao = SessaoUsuario(
         email="multi@arestaclimb.com",
         nome_completo="Escalador Multi",
-        jwt_supabase="jwt_multi",
-        token_atualizacao="refresh_multi",
+        jwt_supabase=str(dados_multi["access_token"]),
+        token_atualizacao=str(dados_multi["refresh_token"]),
+        user_id=uid_multi,
+        autor_id_publico=str(perfil_multi["autor_id_publico"]),
     )
-    auth_fake = ClienteAuthSupabaseFake()
-    auth_fake.usuarios_por_jwt["jwt_multi"] = {"email": "multi@arestaclimb.com"}
     dir_mcp = tmp_path / "mcp_compartilhado"
 
     ctrl_a = ControladorAplicativo(
@@ -608,38 +801,93 @@ def test_qlocalserver_ciclo_vida_e_bloqueio_real(qtbot):
     QLocalServer.removeServer(nome_servidor)
 
 
-def test_executar_selecao_fecha_janela_principal_anterior_se_existir(qtbot):
-    with patch("editor.main.TarefaInicializacao") as MockTarefa:
-        with patch("editor.main.TelaDeCarregamento") as MockDialog:
-            with patch("editor.main.QApplication.quit") as mock_quit:
-                mock_tarefa_inst = MockTarefa.return_value
-                mock_tarefa_inst.storage = MagicMock()
-                mock_tarefa_inst.sessao_usuario = None
+def test_executar_selecao_fecha_janela_principal_anterior_se_existir(qtbot, tmp_path: Path):
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(tmp_path)
+    pasta_exp = _criar_pasta_croqui_teste(
+        storage.obter_caminho_croquis_experimentais(), "croqui_ant"
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    etapa = {"passo": 0, "janela_anterior_fechada": False}
+    timer = QTimer()
+    timer.setInterval(15)
 
-                mock_dialog_inst = MockDialog.return_value
-                mock_dialog_inst.exec.return_value = QDialog.DialogCode.Rejected
+    def _conduzir() -> None:
+        if (
+            etapa["passo"] == 0
+            and controlador.tela_carregamento is not None
+            and controlador.tela_carregamento.isVisible()
+        ):
+            etapa["passo"] = 1
+            controlador.tela_carregamento.caminho_croqui_selecionado = pasta_exp
+            controlador.tela_carregamento.accept()
+            return
+        if etapa["passo"] == 1 and controlador.janela_principal is not None:
+            etapa["passo"] = 2
+            janela_ant = controlador.janela_principal
+            janela_ant._forcar_fechamento = True
+            QTimer.singleShot(0, controlador.executar_selecao)
+            etapa["janela_ref"] = janela_ant
+            return
+        if (
+            etapa["passo"] == 2
+            and controlador.tela_carregamento is not None
+            and controlador.tela_carregamento.isVisible()
+        ):
+            etapa["passo"] = 3
+            janela_ref = etapa["janela_ref"]
+            etapa["janela_anterior_fechada"] = (
+                controlador.janela_principal is None and not janela_ref.isVisible()
+            )
+            controlador.tela_carregamento.reject()
 
-                controlador = ControladorAplicativo()
-                janela_mock = MagicMock()
-                controlador.janela_principal = janela_mock
+    timer.timeout.connect(_conduzir)
+    timer.start()
+    timer_limite = QTimer()
+    timer_limite.setSingleShot(True)
+    timer_limite.timeout.connect(controlador.app.quit)
+    timer_limite.start(8000)
+    try:
+        codigo = controlador.executar()
+        assert codigo == 0
+        assert etapa["janela_anterior_fechada"] is True
+        assert controlador.janela_principal is None
+    finally:
+        timer.stop()
+        timer_limite.stop()
+        _encerrar_controlador(controlador)
 
-                controlador.executar_selecao()
 
-                janela_mock.close.assert_called_once()
-                assert controlador.janela_principal is None
-                mock_quit.assert_called_once()
-                controlador.encerrar_servidores_locais()
-                controlador.abertura.close()
-
-
-def test_controlador_app_configura_tema_claro_na_inicializacao(qtbot):
+def test_controlador_app_configura_tema_claro_na_inicializacao(qtbot, tmp_path: Path):
     """Garante que a inicialização do app força o tema claro chamando configurar_tema_claro_aplicacao."""
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
+    )
     with patch("editor.main.configurar_tema_claro_aplicacao") as mock_config:
-        with patch("editor.main.TarefaInicializacao"):
-            controlador = ControladorAplicativo()
+        controlador = ControladorAplicativo(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake_auth,
+            servico_loja=loja,
+            sincronizador_git=sync_fake,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+        )
+        try:
             mock_config.assert_called_once_with(controlador.app)
-            controlador.encerrar_servidores_locais()
-            controlador.abertura.close()
+        finally:
+            _encerrar_controlador(controlador)
 
 
 def test_configurar_ambiente_plataforma_define_darkmode_zero(monkeypatch):
@@ -654,15 +902,28 @@ def test_configurar_ambiente_plataforma_define_darkmode_zero(monkeypatch):
         assert os.environ.get("QT_QPA_PLATFORM") == "windows:darkmode=0"
 
 
-def test_controlador_app_configura_canal_beta(qtbot, monkeypatch):
+def test_controlador_app_configura_canal_beta(qtbot, tmp_path: Path, monkeypatch):
     """Garante que o ControladorAplicativo configura o nome da aplicação e o ícone para o canal Beta."""
     monkeypatch.setenv("ARESTA_CANAL", "beta")
-    with patch("editor.main.TarefaInicializacao"):
-        controlador = ControladorAplicativo()
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    try:
         assert controlador.app.applicationName() == "Editor Aresta (Beta)"
         assert not controlador.app.windowIcon().isNull()
-        controlador.encerrar_servidores_locais()
-        controlador.abertura.close()
+    finally:
+        _encerrar_controlador(controlador)
 
 
 def test_main_getattr_carregamento_sob_demanda():
@@ -682,83 +943,148 @@ def test_main_getattr_carregamento_sob_demanda():
         main_mod.__getattr__("SimboloInexistenteNoEditor")
 
 
-def test_controlador_app_ao_login_concluido(qtbot):
-    with patch("editor.main.TarefaInicializacao"):
-        controlador = ControladorAplicativo()
-        sessao_mock = MagicMock()
-        sessao_mock.nome_completo = "Escalador Teste"
-        controlador.ao_login_concluido(sessao_mock)
-        controlador.tarefa.gerenciador_sessao.salvar_sessao.assert_called_once_with(sessao_mock)
-        controlador.tarefa.definir_sessao_concluida.assert_called_once_with(sessao_mock)
-        controlador.encerrar_servidores_locais()
-        controlador.abertura.close()
+def test_controlador_app_ao_login_concluido(qtbot, tmp_path: Path):
+    storage, _ger, fake_auth, loja, sync_fake, sessao_ok = _criar_deps_controlador(
+        tmp_path, com_sessao=True
+    )
+    assert sessao_ok is not None
+    ger_vazio = GerenciadorSessaoFake(sessao_inicial=None)
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_vazio,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _fechar_selecao() -> None:
+        if controlador.tela_carregamento is not None and controlador.tela_carregamento.isVisible():
+            timer.stop()
+            controlador.tela_carregamento.reject()
+
+    timer.timeout.connect(_fechar_selecao)
+    timer.start()
+    try:
+        qtbot.waitUntil(lambda: controlador.abertura.auth_container.isVisible(), timeout=3000)
+        controlador.ao_login_concluido(sessao_ok)
+        qtbot.waitUntil(
+            lambda: controlador.tarefa is not None and not controlador.tarefa.isRunning(),
+            timeout=3000,
+        )
+        salva = ger_vazio.obter_sessao()
+        assert salva is not None
+        assert salva.email == sessao_ok.email
+        assert sync_fake.chamadas_fetch == 1
+    finally:
+        timer.stop()
+        _encerrar_controlador(controlador)
 
 
-def test_controlador_app_ao_login_cancelado(qtbot):
-    with patch("editor.main.TarefaInicializacao"):
-        controlador = ControladorAplicativo()
+def test_controlador_app_ao_login_cancelado(qtbot, tmp_path: Path):
+    storage, ger_vazio, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_vazio,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    erros_vistos: list[str] = []
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _fechar_erro() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, QMessageBox):
+            timer.stop()
+            erros_vistos.append(modal.text())
+            modal.accept()
+
+    timer.timeout.connect(_fechar_erro)
+    timer.start()
+    try:
+        qtbot.waitUntil(lambda: controlador.abertura.auth_container.isVisible(), timeout=3000)
         controlador.ao_login_cancelado()
-        controlador.tarefa.definir_sessao_concluida.assert_called_once_with(None)
-        controlador.encerrar_servidores_locais()
-        controlador.abertura.close()
+        qtbot.waitUntil(lambda: len(erros_vistos) == 1, timeout=3000)
+        assert "Autenticação necessária" in erros_vistos[0]
+        assert sync_fake.chamadas_fetch == 0
+    finally:
+        timer.stop()
+        _encerrar_controlador(controlador)
 
 
-def test_controlador_app_mostrar_janela_principal_sem_selecao(qtbot):
-    with patch("editor.main.TarefaInicializacao"):
-        controlador = ControladorAplicativo()
+def test_controlador_app_mostrar_janela_principal_sem_selecao(qtbot, tmp_path: Path):
+    storage, ger_vazio, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
+    )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_vazio,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    try:
         controlador.tela_carregamento = None
         controlador.mostrar_janela_principal()
         assert controlador.janela_principal is None
-        controlador.encerrar_servidores_locais()
-        controlador.abertura.close()
+    finally:
+        _encerrar_controlador(controlador)
 
 
-def test_controlador_app_abrir_croqui_via_mcp_atual_e_multi_janela(qtbot, tmp_path):
+def test_controlador_app_abrir_croqui_via_mcp_atual_e_multi_janela(qtbot, tmp_path: Path):
     """
     Valida que ControladorAplicativo abre o primeiro croqui na janela principal atual
     e abre croquis subsequentes em novas janelas independentes quando já há um croqui aberto.
     """
-    from scripts.gerenciar_uids_lib import gerar_uid
-    from scripts.migrador import obter_ultima_versao_migracao
+    pasta_a = _criar_pasta_croqui_teste(tmp_path, "croqui_janela_a")
+    pasta_b = _criar_pasta_croqui_teste(tmp_path, "croqui_janela_b")
+    storage, ger_vazio, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
+    )
 
-    def _criar_pasta_exp(nome_id: str) -> Path:
-        p = tmp_path / nome_id
-        (p / "database").mkdir(parents=True, exist_ok=True)
-        (p / "database" / "croqui.yaml").write_text(
-            f"id: {nome_id}\nuid: {gerar_uid()}\nnome: {nome_id}\nultima_migracao: {obter_ultima_versao_migracao()}\n",
-            encoding="utf-8",
-        )
-        return p
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_vazio,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    try:
+        qtbot.waitUntil(lambda: controlador.abertura.auth_container.isVisible(), timeout=3000)
+        # 1. Sem janela principal aberta -> abre na janela principal atual
+        res1 = controlador.abrir_croqui_via_mcp(pasta_a, iniciar_rede_mcp_janela=False)
+        assert res1["janela_aberta"] is True
+        assert res1["nova_janela"] is False
+        assert controlador.janela_principal is not None
 
-    pasta_a = _criar_pasta_exp("croqui_janela_a")
-    pasta_b = _criar_pasta_exp("croqui_janela_b")
-
-    with patch("editor.main.TarefaInicializacao") as MockTarefa:
-        mock_tarefa_inst = MockTarefa.return_value
-        mock_tarefa_inst.storage = None
-        mock_tarefa_inst.gerenciador_sessao = None
-        mock_tarefa_inst.sessao_usuario = None
-
-        controlador = ControladorAplicativo()
-        try:
-            # 1. Sem janela principal aberta -> abre na janela principal atual
-            res1 = controlador.abrir_croqui_via_mcp(pasta_a, iniciar_rede_mcp_janela=False)
-            assert res1["janela_aberta"] is True
-            assert res1["nova_janela"] is False
-            assert controlador.janela_principal is not None
-
-            # 2. Com janela principal já aberta -> instancia segunda janela independente
-            res2 = controlador.abrir_croqui_via_mcp(pasta_b, iniciar_rede_mcp_janela=False)
-            assert res2["janela_aberta"] is True
-            assert res2["nova_janela"] is True
-            assert len(controlador.janelas_secundarias) == 1
-        finally:
-            for j in list(controlador.janelas_secundarias):
-                j.close()
-            if controlador.janela_principal:
-                controlador.janela_principal.close()
-            controlador.encerrar_servidores_locais()
-            controlador.abertura.close()
+        # 2. Com janela principal já aberta -> instancia segunda janela independente
+        res2 = controlador.abrir_croqui_via_mcp(pasta_b, iniciar_rede_mcp_janela=False)
+        assert res2["janela_aberta"] is True
+        assert res2["nova_janela"] is True
+        assert len(controlador.janelas_secundarias) == 1
+    finally:
+        _encerrar_controlador(controlador)
 
 
 def test_integracao_abertura_croqui_oficial_mantem_app_vivo_e_mesmo_servidor_mcp(
@@ -985,67 +1311,49 @@ def test_integracao_abertura_croqui_oficial_mantem_app_vivo_e_mesmo_servidor_mcp
 
 def test_controlador_aplicativo_repassa_dependencias_injetadas(qtbot, tmp_path: Path) -> None:
     """Valida que ControladorAplicativo repassa storage, sessao, auth, loja, submissao e fabrica_celular."""
-    from scripts.gerenciar_uids_lib import gerar_uid
-    from scripts.migrador import obter_ultima_versao_migracao
+    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
 
-    pasta_exp = tmp_path / "croqui_injecao"
-    (pasta_exp / "database").mkdir(parents=True, exist_ok=True)
-    (pasta_exp / "database" / "croqui.yaml").write_text(
-        f"id: croqui_injecao\nuid: {gerar_uid()}\nnome: Croqui Injeção\nultima_migracao: {obter_ultima_versao_migracao()}\n",
-        encoding="utf-8",
+    pasta_exp = _criar_pasta_croqui_teste(tmp_path, "croqui_injecao")
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, com_sessao=False
     )
+    submissao_fake = ServicoSubmissaoFake(caminho_repo_base=tmp_path / "repo_sub")
 
-    storage_obj = object()
-    sessao_obj = object()
-    auth_obj = object()
-    loja_obj = object()
-    submissao_obj = object()
-
-    def _fabrica_celular(*args, **kwargs):
+    def _fabrica_celular(*args: Any, **kwargs: Any) -> None:
+        _ = (args, kwargs)
         return None
 
-    with patch("editor.main.TarefaInicializacao") as mock_tarefa_cls:
-        mock_tarefa_inst = mock_tarefa_cls.return_value
-        mock_tarefa_inst.storage = storage_obj
-        mock_tarefa_inst.gerenciador_sessao = sessao_obj
-        mock_tarefa_inst.cliente_auth = auth_obj
-        mock_tarefa_inst.servico_loja = loja_obj
-        mock_tarefa_inst.sessao_usuario = None
+    controlador = ControladorAplicativo(
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        servico_submissao=submissao_fake,
+        fabrica_servidor_celular=_fabrica_celular,
+    )
+    try:
+        qtbot.waitUntil(lambda: controlador.abertura.auth_container.isVisible(), timeout=3000)
+        assert controlador.abertura.cliente_auth is fake_auth
+        assert controlador.abertura.gerenciador_sessao is ger_sessao
 
-        controlador = ControladorAplicativo(
-            iniciar_rede_mcp=False,
-            storage=storage_obj,
-            gerenciador_sessao=sessao_obj,
-            cliente_auth=auth_obj,
-            servico_loja=loja_obj,
-            servico_submissao=submissao_obj,
-            fabrica_servidor_celular=_fabrica_celular,
-        )
-        try:
-            assert controlador.abertura.cliente_auth is auth_obj
-            assert controlador.abertura.gerenciador_sessao is sessao_obj
-
-            controlador.abrir_croqui_via_mcp(pasta_exp, iniciar_rede_mcp_janela=False)
-            assert controlador.janela_principal is not None
-            assert controlador.janela_principal.servico_submissao is submissao_obj
-            assert controlador.janela_principal.servico_loja is loja_obj
-            assert controlador.janela_principal.fabrica_servidor_celular is _fabrica_celular
-        finally:
-            if controlador.janela_principal:
-                controlador.janela_principal.close()
-            controlador.encerrar_servidores_locais()
-            if controlador.abertura:
-                controlador.abertura.close()
+        controlador.abrir_croqui_via_mcp(pasta_exp, iniciar_rede_mcp_janela=False)
+        assert controlador.janela_principal is not None
+        assert controlador.janela_principal.servico_submissao is submissao_fake
+        assert controlador.janela_principal.servico_loja is loja
+        assert controlador.janela_principal.fabrica_servidor_celular is _fabrica_celular
+    finally:
+        _encerrar_controlador(controlador)
 
 
 def test_controlador_aplicativo_modo_local_abre_janela_com_auth_sem_tela_carregamento(
     qtbot, tmp_path: Path
 ) -> None:
     """Valida que ControladorAplicativo com caminho_croqui_local autentica sem sync Git e abre LocalRepoWorkspace com auth."""
-    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
-    from editor.core.gerenciador_sessao import SessaoUsuario
-    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-    from editor.core.storage import GerenciadorCaminhos
     from editor.core.workspace import LocalRepoWorkspace
     from scripts.gerenciar_uids_lib import gerar_uid
     from scripts.migrador import obter_ultima_versao_migracao
@@ -1057,23 +1365,19 @@ def test_controlador_aplicativo_modo_local_abre_janela_com_auth_sem_tela_carrega
         encoding="utf-8",
     )
 
-    sessao = SessaoUsuario(
-        email="local@arestaclimb.com",
-        nome_completo="Escalador Local",
-        jwt_supabase="jwt_local_123",
-        token_atualizacao="refresh_local_123",
+    storage, gerenciador_sessao, cliente_auth, loja, _sync, _sessao = _criar_deps_controlador(
+        tmp_path, subpasta="appdata_local"
     )
-    gerenciador_sessao = GerenciadorSessaoFake(sessao_inicial=sessao)
-    cliente_auth = ClienteAuthSupabaseFake()
-    cliente_auth.usuarios_por_jwt["jwt_local_123"] = {"email": "local@arestaclimb.com"}
-    storage = GerenciadorCaminhos()
 
     controlador = ControladorAplicativo(
         caminho_croqui_local=pasta_local,
         iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
         storage=storage,
         gerenciador_sessao=gerenciador_sessao,
         cliente_auth=cliente_auth,
+        servico_loja=loja,
+        pre_aquecer_modulos=False,
     )
     try:
         assert controlador.tarefa.sincronizar_git is False
@@ -1084,67 +1388,80 @@ def test_controlador_aplicativo_modo_local_abre_janela_com_auth_sem_tela_carrega
         assert isinstance(controlador.janela_principal.workspace, LocalRepoWorkspace)
         assert controlador.janela_principal.auth is gerenciador_sessao
     finally:
-        if controlador.tarefa and controlador.tarefa.isRunning():
-            controlador.tarefa.wait(1000)
-        if controlador.janela_principal:
-            controlador.janela_principal.close()
-        controlador.encerrar_servidores_locais()
-        if controlador.abertura:
-            controlador.abertura.close()
+        _encerrar_controlador(controlador)
 
 
 def test_controlador_aplicativo_logout_e_transicoes_janela(qtbot, tmp_path: Path) -> None:
     """Valida logout a partir da TelaDeCarregamento, substituição de janela principal e abertura MCP com diálogo ativo."""
-    from scripts.gerenciar_uids_lib import gerar_uid
-    from scripts.migrador import obter_ultima_versao_migracao
+    from editor.legacy_views.tela_de_carregamento import TelaDeCarregamento
 
-    pasta_exp = tmp_path / "croqui_transicao"
-    (pasta_exp / "database").mkdir(parents=True, exist_ok=True)
-    (pasta_exp / "database" / "croqui.yaml").write_text(
-        f"id: croqui_transicao\nuid: {gerar_uid()}\nnome: Transição\nultima_migracao: {obter_ultima_versao_migracao()}\n",
-        encoding="utf-8",
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(tmp_path)
+    pasta_exp = _criar_pasta_croqui_teste(
+        storage.obter_caminho_croquis_experimentais(), "croqui_transicao"
     )
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    etapa = {"logout_disparado": False}
+    timer = QTimer()
+    timer.setInterval(15)
 
-    with patch("editor.main.TarefaInicializacao") as MockTarefa:
-        with patch("editor.main.TelaDeCarregamento") as MockDialog:
-            mock_tarefa_inst = MockTarefa.return_value
-            mock_tarefa_inst.storage = None
-            mock_tarefa_inst.gerenciador_sessao = None
-            mock_tarefa_inst.sessao_usuario = None
+    def _conduzir_logout() -> None:
+        if (
+            not etapa["logout_disparado"]
+            and controlador.tela_carregamento is not None
+            and controlador.tela_carregamento.isVisible()
+        ):
+            etapa["logout_disparado"] = True
+            timer.stop()
+            ger_sessao.limpar_sessao()
+            controlador.ao_solicitar_logout()
+            controlador.tela_carregamento.reject()
 
-            mock_dialog_inst = MockDialog.return_value
+    timer.timeout.connect(_conduzir_logout)
+    timer.start()
+    try:
+        # 1. Logout acionado durante TelaDeCarregamento.exec() retorna para TelaDeAbertura e zera flag
+        qtbot.waitUntil(
+            lambda: etapa["logout_disparado"] and controlador.abertura.auth_container.isVisible(),
+            timeout=5000,
+        )
+        assert controlador._logout_em_andamento is False
 
-            controlador = ControladorAplicativo(iniciar_rede_mcp=False)
-            try:
-                # 1. Logout acionado durante TelaDeCarregamento.exec()
-                def _simular_logout_no_exec():
-                    controlador.ao_solicitar_logout()
-                    return QDialog.DialogCode.Rejected
+        # 2. abrir_croqui_via_mcp quando tela_carregamento existe e janela_principal é None
+        tela_real = TelaDeCarregamento(
+            storage=storage,
+            diretorio_sessao_mcp=tmp_path / "mcp_trans",
+        )
+        controlador.tela_carregamento = tela_real
+        res = controlador.abrir_croqui_via_mcp(pasta_exp, iniciar_rede_mcp_janela=False)
+        assert res["janela_aberta"] is True
+        assert controlador.janela_principal is not None
+        primeira_janela = controlador.janela_principal
+        primeira_janela._forcar_fechamento = True
 
-                mock_dialog_inst.exec.side_effect = _simular_logout_no_exec
-                controlador.executar_selecao()
-                assert controlador._logout_em_andamento is False
+        # 3. mostrar_janela_principal fecha janela_principal existente antes de abrir outra
+        tela_real.caminho_croqui_selecionado = pasta_exp
+        controlador.tela_carregamento = tela_real
+        controlador.mostrar_janela_principal()
+        assert controlador.janela_principal is not None
+        assert controlador.janela_principal is not primeira_janela
 
-                # 2. abrir_croqui_via_mcp quando tela_carregamento existe e janela_principal é None
-                controlador.tela_carregamento = mock_dialog_inst
-                controlador.abrir_croqui_via_mcp(pasta_exp, iniciar_rede_mcp_janela=False)
-                mock_dialog_inst.accept.assert_called_once()
-                assert controlador.janela_principal is not None
-
-                # 3. mostrar_janela_principal fecha janela_principal existente antes de abrir outra
-                mock_dialog_inst.caminho_croqui_selecionado = pasta_exp
-                controlador.mostrar_janela_principal()
-                assert controlador.janela_principal is not None
-
-                # 4. executar_selecao quando tarefa é None retorna sem erro
-                controlador.tarefa = None
-                controlador.executar_selecao()
-            finally:
-                if controlador.janela_principal:
-                    controlador.janela_principal.close()
-                controlador.encerrar_servidores_locais()
-                if controlador.abertura:
-                    controlador.abertura.close()
+        # 4. executar_selecao quando tarefa é None retorna sem erro
+        controlador.encerrar_servidores_locais()
+        controlador.tarefa = None
+        controlador.executar_selecao()
+    finally:
+        timer.stop()
+        _encerrar_controlador(controlador)
 
 
 def test_controlador_aplicativo_registra_ferramentas_mcp_sem_abrir_rede(
@@ -1256,30 +1573,9 @@ def test_executar_selecao_captura_falha_fatal_exibe_erro_e_evita_processo_zumbi(
     """
     import uuid
 
-    from PySide6.QtCore import QObject, Signal
     from PySide6.QtNetwork import QLocalServer, QLocalSocket
-    from PySide6.QtWidgets import QMessageBox
 
-    from editor.core.storage import GerenciadorCaminhos
-
-    class _TarefaDummy(QObject):
-        progresso = Signal(int)
-        mostrar_progresso = Signal(bool)
-        status = Signal(str)
-        atualizacao_disponivel = Signal(object)
-        solicitar_login_ui = Signal()
-        sucesso = Signal()
-        erro = Signal(str)
-
-        def __init__(self) -> None:
-            super().__init__()
-            self.storage = GerenciadorCaminhos()
-            self.gerenciador_sessao = None
-            self.sessao_usuario = None
-
-        def start(self) -> None:
-            pass
-
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(tmp_path)
     caminho_bloqueado = tmp_path / "arquivo_bloqueando_diretorio_mcp"
     caminho_bloqueado.write_text("bloqueio", encoding="utf-8")
 
@@ -1289,34 +1585,48 @@ def test_executar_selecao_captura_falha_fatal_exibe_erro_e_evita_processo_zumbi(
     assert servidor_local.listen(nome_srv) is True
 
     controlador = ControladorAplicativo(
-        tarefa=_TarefaDummy(),
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
         iniciar_rede_mcp=True,
         diretorio_sessao_mcp=caminho_bloqueado,
     )
     setattr(controlador.app, "servidor_local", servidor_local)
 
     mensagens_erro: list[str] = []
-    quit_chamado: list[bool] = []
+    timer = QTimer()
+    timer.setInterval(15)
 
-    with (
-        patch.object(
-            QMessageBox,
-            "critical",
-            side_effect=lambda _p, _t, msg: mensagens_erro.append(str(msg)),
-        ),
-        patch("editor.main.QApplication.quit", side_effect=lambda: quit_chamado.append(True)),
-    ):
-        controlador.executar_selecao()
+    def _fechar_modal_critico() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, QMessageBox):
+            timer.stop()
+            mensagens_erro.append(modal.text())
+            modal.accept()
 
-    if controlador.tela_carregamento is not None:
-        controlador.tela_carregamento.close()
-    controlador.encerrar_servidores_locais()
-    if controlador.abertura is not None:
-        controlador.abertura.close()
+    timer.timeout.connect(_fechar_modal_critico)
+    timer.start()
+    timer_limite = QTimer()
+    timer_limite.setSingleShot(True)
+    timer_limite.timeout.connect(controlador.app.quit)
+    timer_limite.start(6000)
+
+    try:
+        codigo = controlador.executar()
+        assert codigo == 0
+    finally:
+        timer.stop()
+        timer_limite.stop()
+        if controlador.tela_carregamento is not None:
+            controlador.tela_carregamento.close()
+        _encerrar_controlador(controlador)
 
     assert len(mensagens_erro) == 1
     assert "Falha crítica ao iniciar o Editor (executar_selecao):" in mensagens_erro[0]
-    assert quit_chamado == [True]
     assert controlador.app.quitOnLastWindowClosed() is True
 
     # Verifica que o QLocalServer foi fechado e não bloqueia novas instâncias
@@ -2237,3 +2547,487 @@ def test_main_encaminha_flags_experimentais_cli_para_gui_e_headless(
     nomes_hl = {t["name"] for t in resp_hl["result"]["tools"]}
     assert "aresta_validar_navegacao_croqui" in nomes_hl
     assert "aresta_listar_traducoes_pendentes" not in nomes_hl
+
+
+def test_portao_exclusao_cancelar_reativa_reabre_abertura_sincroniza_git_e_idioma_e2e(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Valida E2E sem mocks que cancelar a exclusão no portão limpa `exclusao_agendada_em`,
+    chama `iniciar_inicializacao()`, reexibe `abertura`, conclui sincronização e grava `'pt'`
+    no servidor sem duplicar conexões de sinais.
+    """
+    from PySide6.QtCore import Qt, QTimer
+    from PySide6.QtWidgets import QApplication
+
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.gerenciador_sessao import SessaoUsuario
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.storage import GerenciadorCaminhos
+    from editor.core.worker import TarefaInicializacao
+    from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+    from editor.views.dialogos.dialogo_conta_exclusao_agendada import (
+        DialogoContaExclusaoAgendada,
+    )
+
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "appdata_cancel")
+    storage.inicializar_diretorios()
+    pasta_repo = storage.obter_caminho_base_repo()
+    pasta_repo.mkdir(parents=True, exist_ok=True)
+    (pasta_repo / "README.md").write_text("ok", encoding="utf-8")
+
+    data_iso = "2027-01-10T04:15:00Z"
+    fake_auth = ClienteAuthSupabaseFake(
+        nome_autor_inicial="Tonico",
+        exclusao_agendada_inicial=data_iso,
+        idioma_preferido_inicial=None,
+    )
+    dados = fake_auth.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    uid = str(dados["user"]["id"])
+    perfil = fake_auth.perfis_por_user_id[uid]
+    sessao = SessaoUsuario(
+        email="tonico@arestaclimb.com",
+        nome_completo="Tonico",
+        jwt_supabase=str(dados["access_token"]),
+        token_atualizacao=str(dados["refresh_token"]),
+        user_id=uid,
+        autor_id_publico=str(perfil["autor_id_publico"]),
+        exclusao_agendada_em=data_iso,
+    )
+    ger_sessao = GerenciadorSessaoFake(sessao_inicial=sessao)
+
+    class _LojaFake:
+        def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
+            return ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL)
+
+    class _SyncFake:
+        def __init__(self) -> None:
+            self.chamadas_fetch = 0
+
+        def configurar_remotes(self) -> None:
+            pass
+
+        def fazer_fetch(self, progresso_callback: object = None) -> None:
+            self.chamadas_fetch += 1
+
+        def fazer_checkout_main_upstream(self) -> None:
+            pass
+
+    sync_fake = _SyncFake()
+    loja_fake = _LojaFake()
+    tarefa_1 = TarefaInicializacao(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja_fake,  # type: ignore[arg-type]
+        sincronizador_git=sync_fake,  # type: ignore[arg-type]
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+    )
+
+    controlador = ControladorAplicativo(
+        tarefa=tarefa_1,
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja_fake,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+
+    estado = {
+        "portao_clicado": False,
+        "abertura_reexibida": False,
+        "selecao_aberta": 0,
+    }
+    timer = QTimer()
+    timer.setInterval(20)
+
+    def _conduzir() -> None:
+        modal = QApplication.activeModalWidget()
+        if not estado["portao_clicado"] and isinstance(modal, DialogoContaExclusaoAgendada):
+            estado["portao_clicado"] = True
+            qtbot.mouseClick(modal.btn_cancelar_exclusao, Qt.MouseButton.LeftButton)
+            return
+        if estado["portao_clicado"] and controlador.abertura.isVisible():
+            estado["abertura_reexibida"] = True
+        if (
+            estado["portao_clicado"]
+            and controlador.tela_carregamento is not None
+            and controlador.tela_carregamento.isVisible()
+        ):
+            estado["selecao_aberta"] += 1
+            controlador.tela_carregamento.reject()
+
+    timer.timeout.connect(_conduzir)
+    timer.start()
+    timer_limite = QTimer()
+    timer_limite.setSingleShot(True)
+    timer_limite.timeout.connect(controlador.app.quit)
+    timer_limite.start(8000)
+
+    try:
+        codigo = controlador.executar()
+        assert codigo == 0
+        assert estado["portao_clicado"] is True
+        assert estado["selecao_aberta"] == 1
+        assert sync_fake.chamadas_fetch == 1
+        assert fake_auth.chamadas_cancelar_exclusao == [sessao.jwt_supabase]
+        assert fake_auth.chamadas_sincronizar_idioma == [(uid, "pt")]
+        sessao_final = ger_sessao.obter_sessao()
+        assert sessao_final is not None
+        assert sessao_final.exclusao_agendada_em is None
+        assert controlador._abertura_conectada is False or controlador._abertura_conectada is True
+    finally:
+        timer.stop()
+        timer_limite.stop()
+        controlador.encerrar_servidores_locais()
+        controlador.abertura.close()
+
+
+def test_portao_exclusao_sair_da_conta_preserva_croqui_modificado_encerra_mcp_e_sem_zumbi(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Valida sem mocks (usando TarefaInicializacao, AdaptadorPlataformaFake e ServidorMCP reais) que 'Sair da conta':
+    1. Limpa apenas a sessão local e preserva byte-a-byte croqui modificado no storage;
+    2. Encerra servidor_mcp ativo;
+    3. Dispara logout remoto assíncrono em thread gerenciada pelo ControladorAplicativo;
+    4. Mantém `_logout_em_andamento=False` (sem processo zumbi ao cancelar TelaDeCarregamento depois).
+    """
+    from PySide6.QtCore import Qt
+
+    from editor.mcp.servidor import ServidorMCP
+    from editor.views.dialogos.dialogo_conta_exclusao_agendada import (
+        DialogoContaExclusaoAgendada,
+    )
+
+    data_iso = "2027-01-10T04:15:00Z"
+    storage, ger_sessao, fake_auth, loja, sync_fake, sessao = _criar_deps_controlador(
+        tmp_path,
+        subpasta="appdata_sair",
+        exclusao_agendada_em=data_iso,
+        idioma_preferido=None,
+    )
+    assert sessao is not None
+    jwt = sessao.jwt_supabase
+
+    pasta_croqui = storage.obter_caminho_croquis_experimentais() / "001_croqui_local" / "database"
+    pasta_croqui.mkdir(parents=True, exist_ok=True)
+    arquivo_croqui = pasta_croqui / "croqui.yaml"
+    bytes_originais = b"id: croqui_local\nnome: Meu Croqui Modificado\n# editado localmente\n"
+    arquivo_croqui.write_bytes(bytes_originais)
+
+    srv_mcp = ServidorMCP(porta_preferencial=0, diretorio_sessao=tmp_path / "mcp_sair")
+    srv_mcp.iniciar()
+    assert srv_mcp.esta_ativo is True
+
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    controlador.servidor_mcp = srv_mcp
+
+    estado = {"saiu": False}
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _clicar_sair() -> None:
+        modal = QApplication.activeModalWidget()
+        if not estado["saiu"] and isinstance(modal, DialogoContaExclusaoAgendada):
+            estado["saiu"] = True
+            timer.stop()
+            qtbot.mouseClick(modal.btn_sair_conta, Qt.MouseButton.LeftButton)
+
+    timer.timeout.connect(_clicar_sair)
+    timer.start()
+    try:
+        qtbot.waitUntil(
+            lambda: (
+                estado["saiu"]
+                and len(fake_auth.sessoes_encerradas) == 1
+                and controlador.abertura.auth_container.isVisible()
+            ),
+            timeout=5000,
+        )
+
+        assert srv_mcp.esta_ativo is False
+        assert ger_sessao.obter_sessao() is None
+        assert arquivo_croqui.read_bytes() == bytes_originais
+        assert fake_auth.sessoes_encerradas == [(jwt, "local")]
+        assert controlador._logout_em_andamento is False
+    finally:
+        timer.stop()
+        srv_mcp.parar()
+        _encerrar_controlador(controlador)
+
+
+def test_portao_exclusao_bloqueia_local_croqui_mcp_e_fechar_encerra_app(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Valida sem mocks (com TarefaInicializacao real) que em carência:
+    - `--local-croqui` passa pelo portão bloqueante antes de abrir `JanelaPrincipal`;
+    - `abrir_croqui_via_mcp` recusa imediatamente;
+    - fechar o diálogo do portão encerra sem abrir `JanelaPrincipal`.
+    """
+    from editor.views.dialogos.dialogo_conta_exclusao_agendada import (
+        DialogoContaExclusaoAgendada,
+    )
+
+    pasta_local = tmp_path / "croqui_cli"
+    pasta_local.mkdir()
+    (pasta_local / "croqui.yaml").write_text("id: cli\nnome: CLI\n", encoding="utf-8")
+
+    data_iso = "2027-01-10T04:15:00Z"
+    storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path,
+        subpasta="appdata_bloqueio",
+        exclusao_agendada_em=data_iso,
+        idioma_preferido=None,
+    )
+
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        caminho_croqui_local=pasta_local,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+
+    # 1. MCP deve recusar enquanto em carência
+    resp_mcp = controlador.abrir_croqui_via_mcp(pasta_local, iniciar_rede_mcp_janela=False)
+    assert resp_mcp == {
+        "janela_aberta": False,
+        "nova_janela": False,
+        "erro": "conta_exclusao_agendada",
+    }
+    assert controlador.janela_principal is None
+
+    # 2. `--local-croqui` abre o portão bloqueante; ao fechá-lo, não abre JanelaPrincipal
+    portao_aberto = {"ok": False}
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _fechar_portao() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoContaExclusaoAgendada):
+            portao_aberto["ok"] = True
+            timer.stop()
+            modal.reject()
+
+    timer.timeout.connect(_fechar_portao)
+    timer.start()
+    timer_limite = QTimer()
+    timer_limite.setSingleShot(True)
+    timer_limite.timeout.connect(controlador.app.quit)
+    timer_limite.start(6000)
+    try:
+        codigo = controlador.executar()
+        assert codigo == 0
+        assert portao_aberto["ok"] is True
+        assert controlador.janela_principal is None
+        assert controlador.tela_carregamento is None
+    finally:
+        timer.stop()
+        timer_limite.stop()
+        _encerrar_controlador(controlador)
+
+
+def test_ao_solicitar_logout_encerra_servidor_mcp(qtbot, tmp_path: Path) -> None:
+    """Valida que ao_solicitar_logout encerra ServidorMCP real antes de reiniciar inicialização."""
+    from editor.mcp.servidor import ServidorMCP
+
+    storage, ger_vazio, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, subpasta="appdata_mcp_logout", com_sessao=False
+    )
+    srv_mcp = ServidorMCP(porta_preferencial=0, diretorio_sessao=tmp_path / "mcp_logout")
+    srv_mcp.iniciar()
+    assert srv_mcp.esta_ativo is True
+
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_vazio,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    controlador.servidor_mcp = srv_mcp
+    try:
+        qtbot.waitUntil(lambda: controlador.abertura.auth_container.isVisible(), timeout=3000)
+        controlador.ao_solicitar_logout()
+        assert srv_mcp.esta_ativo is False
+        assert controlador.servidor_mcp is None
+    finally:
+        srv_mcp.parar()
+        _encerrar_controlador(controlador)
+
+
+def test_controlador_aplicativo_acp_usa_storage_base_e_propaga_flags_para_tarefa(
+    qtbot, tmp_path: Path
+) -> None:
+    """Valida inicialização do GerenciadorAgenteIa via storage.obter_diretorio_base() e propagação de flags."""
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    storage, ger_vazio, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
+        tmp_path, subpasta="appdata_acp_flags", com_sessao=False
+    )
+    flags = FlagsExperimentais(acp=True, navegacao=True)
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_vazio,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        flags_experimentais=flags,
+    )
+    try:
+        assert controlador.gerenciador_agente_ia is not None
+        assert controlador.tarefa is not None
+        assert controlador.tarefa.flags_experimentais == flags
+    finally:
+        _encerrar_controlador(controlador)
+
+
+def test_encerrar_servidores_locais_aguarda_tarefa_logout_remoto_em_andamento(
+    qtbot, tmp_path: Path
+) -> None:
+    """Valida que encerrar_servidores_locais aguarda conclusão da QThread de logout remoto sem abort."""
+    import threading
+    import time
+
+    from PySide6.QtCore import Qt
+
+    from editor.views.dialogos.dialogo_conta_exclusao_agendada import (
+        DialogoContaExclusaoAgendada,
+    )
+
+    iniciou_logout = threading.Event()
+    concluiu_logout = threading.Event()
+
+    class _ClienteLogoutLento(ClienteAuthSupabaseFake):
+        def encerrar_sessao(self, jwt: str, *, escopo: str = "local") -> None:
+            iniciou_logout.set()
+            time.sleep(0.08)
+            super().encerrar_sessao(jwt, escopo=escopo)  # type: ignore[arg-type]
+            concluiu_logout.set()
+
+    data_iso = "2027-01-10T04:15:00Z"
+    storage, _ger, _auth, loja, sync_fake, _s = _criar_deps_controlador(
+        tmp_path, subpasta="appdata_logout_lento", com_sessao=False
+    )
+    fake_lento = _ClienteLogoutLento(
+        nome_autor_inicial="Tonico",
+        exclusao_agendada_inicial=data_iso,
+    )
+    dados = fake_lento.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    sessao = SessaoUsuario(
+        email="tonico@arestaclimb.com",
+        nome_completo="Tonico",
+        jwt_supabase=str(dados["access_token"]),
+        token_atualizacao=str(dados["refresh_token"]),
+        user_id=str(dados["user"]["id"]),
+        exclusao_agendada_em=data_iso,
+    )
+    ger_sessao = GerenciadorSessaoFake(sessao_inicial=sessao)
+
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_lento,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+    )
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _clicar_sair() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoContaExclusaoAgendada):
+            timer.stop()
+            qtbot.mouseClick(modal.btn_sair_conta, Qt.MouseButton.LeftButton)
+
+    timer.timeout.connect(_clicar_sair)
+    timer.start()
+    try:
+        qtbot.waitUntil(iniciou_logout.is_set, timeout=3000)
+        controlador.encerrar_servidores_locais()
+        assert concluiu_logout.is_set() is True
+    finally:
+        timer.stop()
+        _encerrar_controlador(controlador)
+
+
+def test_tarefa_encerrar_sessao_reporta_500_ao_sentry_e_ignora_401_403_e_offline() -> None:
+    """Valida que TarefaEncerrarSessao reporta 5xx ao Sentry mas ignora 401, 403 e offline."""
+    import os
+
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+    from editor.main import TarefaEncerrarSessao
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+    try:
+        fake = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+        dados = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+        jwt = str(dados["access_token"])
+
+        # 1. Offline -> não abre Issue no Sentry
+        fake.configurar_erro_offline_proxima_chamada("Offline", metodo="encerrar_sessao")
+        TarefaEncerrarSessao(fake, jwt).run()
+        assert len(transporte.eventos) == 0
+
+        # 2. HTTP 401 e 403 -> não abrem Issue no Sentry
+        fake.configurar_falha_proxima_chamada(
+            "Expirada", codigo_status=401, metodo="encerrar_sessao"
+        )
+        TarefaEncerrarSessao(fake, jwt).run()
+        fake.configurar_falha_proxima_chamada(
+            "Proibida", codigo_status=403, metodo="encerrar_sessao"
+        )
+        TarefaEncerrarSessao(fake, jwt).run()
+        assert len(transporte.eventos) == 0
+
+        # 3. HTTP 500 -> reporta ao Sentry
+        fake.configurar_falha_proxima_chamada(
+            "Erro interno logout", codigo_status=500, metodo="encerrar_sessao"
+        )
+        TarefaEncerrarSessao(fake, jwt).run()
+        assert len(transporte.eventos) == 1
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior

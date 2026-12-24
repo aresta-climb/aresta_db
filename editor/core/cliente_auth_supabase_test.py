@@ -2,8 +2,13 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import io
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
 
 import pytest
+import requests
 import responses
 from PIL import Image
 
@@ -13,9 +18,12 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     validar_autor_id_publico,
 )
 from editor.core.cliente_auth_supabase import (
+    IDIOMA_PREFERIDO_EDITOR,
     ClienteAuthSupabase,
     ErroAutenticacaoSupabase,
+    ErroRedeOfflineSupabase,
     converter_imagem_para_avatar_webp,
+    eh_erro_rede_offline,
     gerar_autor_id_publico_nanoid14,
     traduzir_mensagem_erro_supabase,
 )
@@ -143,9 +151,14 @@ class TesteClienteAuthSupabase:
     ) -> None:
         assert cliente.consultar_perfil_publico("jwt-123", "   ") is None
 
+        url_consulta = (
+            "https://teste.supabase.co/rest/v1/perfis?user_id=eq.uuid-123"
+            "&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,"
+            "clube_associacao,exclusao_agendada_em,idioma_preferido"
+        )
         responses.add(
             responses.GET,
-            "https://teste.supabase.co/rest/v1/perfis?user_id=eq.uuid-123&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,clube_associacao",
+            url_consulta,
             json=[],
             status=200,
         )
@@ -154,23 +167,25 @@ class TesteClienteAuthSupabase:
 
         responses.add(
             responses.GET,
-            "https://teste.supabase.co/rest/v1/perfis?user_id=eq.uuid-123&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,clube_associacao",
+            url_consulta,
             json=["invalido"],
             status=200,
         )
-        assert cliente.consultar_perfil_publico("jwt-123", "uuid-123") is None
+        with pytest.raises(ErroAutenticacaoSupabase):
+            cliente.consultar_perfil_publico("jwt-123", "uuid-123")
 
         responses.add(
             responses.GET,
-            "https://teste.supabase.co/rest/v1/perfis?user_id=eq.uuid-123&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,clube_associacao",
+            url_consulta,
             json=[{"user_id": "uuid-123", "autor_id_publico": "curto", "autor_nome_publico": ""}],
             status=200,
         )
-        assert cliente.consultar_perfil_publico("jwt-123", "uuid-123") is None
+        with pytest.raises(ErroAutenticacaoSupabase):
+            cliente.consultar_perfil_publico("jwt-123", "uuid-123")
 
         responses.add(
             responses.GET,
-            "https://teste.supabase.co/rest/v1/perfis?user_id=eq.uuid-123&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,clube_associacao",
+            url_consulta,
             json=[
                 {
                     "user_id": "uuid-123",
@@ -178,6 +193,8 @@ class TesteClienteAuthSupabase:
                     "autor_nome_publico": "Tonico",
                     "avatar_url": None,
                     "clube_associacao": "FEMERJ",
+                    "exclusao_agendada_em": None,
+                    "idioma_preferido": "pt",
                 }
             ],
             status=200,
@@ -186,6 +203,8 @@ class TesteClienteAuthSupabase:
         assert perfil is not None
         assert perfil["autor_nome_publico"] == "Tonico"
         assert perfil["clube_associacao"] == "FEMERJ"
+        assert perfil.get("exclusao_agendada_em") is None
+        assert perfil.get("idioma_preferido") == "pt"
 
         # Valida falhas explícitas de validação e resposta R2 sem avatar_url
         with pytest.raises(ErroAutenticacaoSupabase):
@@ -433,3 +452,282 @@ class TesteClienteAuthSupabase:
         with pytest.raises(ErroAutenticacaoSupabase, match="502 Bad Gateway") as info_erro:
             cliente.solicitar_codigo_otp("escalador@arestaclimb.com")
         assert info_erro.value.codigo_status == 502
+
+
+class _ServidorSupabaseLocal:
+    """Micro-servidor HTTP real em `127.0.0.1:0` para testes comportamentais sem mocks."""
+
+    def __init__(self, manipulador: Any) -> None:
+        self.requisicoes: list[dict[str, Any]] = []
+        requisicoes_ref = self.requisicoes
+
+        class _Handler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: Any) -> None:
+                _ = (format, args)
+
+            def _executar(self) -> None:
+                tamanho = int(self.headers.get("Content-Length") or "0")
+                corpo = self.rfile.read(tamanho) if tamanho > 0 else b""
+                registro = {
+                    "metodo": self.command,
+                    "caminho": self.path,
+                    "cabecalhos": dict(self.headers.items()),
+                    "corpo": corpo,
+                }
+                requisicoes_ref.append(registro)
+                status, payload = manipulador(registro)
+                self.send_response(status)
+                if payload is None:
+                    self.end_headers()
+                    return
+                dados_bytes = (
+                    payload.encode("utf-8")
+                    if isinstance(payload, str)
+                    else json.dumps(payload).encode("utf-8")
+                )
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(dados_bytes)))
+                self.end_headers()
+                self.wfile.write(dados_bytes)
+
+            def do_GET(self) -> None:
+                self._executar()
+
+            def do_POST(self) -> None:
+                self._executar()
+
+            def do_PUT(self) -> None:
+                self._executar()
+
+        self._servidor = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        self._thread = threading.Thread(target=self._servidor.serve_forever, daemon=True)
+
+    @property
+    def url_base(self) -> str:
+        host, porta = self._servidor.server_address
+        return f"http://{host}:{porta}"
+
+    def __enter__(self) -> "_ServidorSupabaseLocal":
+        self._thread.start()
+        return self
+
+    def __exit__(self, *_args: Any) -> None:
+        self._servidor.shutdown()
+        self._servidor.server_close()
+        self._thread.join(timeout=2.0)
+
+
+class TesteClienteAuthSupabasePea0036ServidorReal:
+    """Testes comportamentais via servidor HTTP real (`127.0.0.1:0`) sem mocks para PEA-0036."""
+
+    def teste_consultar_perfil_le_exclusao_agendada_e_idioma_preferido(self) -> None:
+        def _handler(_req: dict[str, Any]) -> tuple[int, Any]:
+            return (
+                200,
+                [
+                    {
+                        "user_id": "uuid-1",
+                        "autor_id_publico": "x8siJek3FiG3aB",
+                        "autor_nome_publico": "Tonico",
+                        "avatar_url": None,
+                        "clube_associacao": "FEMERJ",
+                        "exclusao_agendada_em": "2027-01-05T04:15:00+00:00",
+                        "idioma_preferido": "pt-BR",
+                    }
+                ],
+            )
+
+        with _ServidorSupabaseLocal(_handler) as srv:
+            cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
+            perfil = cli.consultar_perfil_publico("jwt-real", "uuid-1")
+
+        assert perfil is not None
+        assert perfil.get("exclusao_agendada_em") == "2027-01-05T04:15:00+00:00"
+        assert perfil.get("idioma_preferido") == "pt-BR"
+        assert "exclusao_agendada_em" in srv.requisicoes[0]["caminho"]
+        assert "idioma_preferido" in srv.requisicoes[0]["caminho"]
+
+    def teste_consultar_perfil_falha_fast_quando_payload_nao_eh_lista_ou_campos_invalidos(
+        self,
+    ) -> None:
+        respostas = iter(
+            [
+                (200, {"inesperado": True}),
+                (
+                    200,
+                    [
+                        {
+                            "user_id": "uuid-1",
+                            "autor_id_publico": "x8siJek3FiG3aB",
+                            "autor_nome_publico": "Tonico",
+                            "exclusao_agendada_em": 12345,
+                        }
+                    ],
+                ),
+                (
+                    200,
+                    [
+                        {
+                            "user_id": "uuid-1",
+                            "autor_id_publico": "x8siJek3FiG3aB",
+                            "autor_nome_publico": "Tonico",
+                            "idioma_preferido": ["pt"],
+                        }
+                    ],
+                ),
+            ]
+        )
+
+        with _ServidorSupabaseLocal(lambda _req: next(respostas)) as srv:
+            cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
+            for _ in range(3):
+                with pytest.raises(ErroAutenticacaoSupabase):
+                    cli.consultar_perfil_publico("jwt-real", "uuid-1")
+
+    def teste_salvar_perfil_omite_idioma_preferido_quando_none_e_envia_quando_informado(
+        self,
+    ) -> None:
+        def _handler(req: dict[str, Any]) -> tuple[int, Any]:
+            if req["caminho"].startswith("/rest/v1/perfis"):
+                return (201, [])
+            return (200, {"id": "uuid-1"})
+
+        with _ServidorSupabaseLocal(_handler) as srv:
+            cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
+            cli.salvar_perfil_publico(
+                jwt="jwt-real",
+                user_id="uuid-1",
+                autor_id_publico="x8siJek3FiG3aB",
+                autor_nome_publico="Tonico",
+            )
+            cli.salvar_perfil_publico(
+                jwt="jwt-real",
+                user_id="uuid-1",
+                autor_id_publico="x8siJek3FiG3aB",
+                autor_nome_publico="Tonico",
+                idioma_preferido=IDIOMA_PREFERIDO_EDITOR,
+            )
+
+        upserts = [
+            json.loads(r["corpo"].decode("utf-8"))
+            for r in srv.requisicoes
+            if r["caminho"].startswith("/rest/v1/perfis")
+        ]
+        assert len(upserts) == 2
+        assert "idioma_preferido" not in upserts[0]
+        assert upserts[1]["idioma_preferido"] == "pt"
+
+    def teste_sincronizar_idioma_preferido_usa_rota_upsert_canonica_preservando_perfil(
+        self,
+    ) -> None:
+        with _ServidorSupabaseLocal(lambda _req: (201, [])) as srv:
+            cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
+            atualizado = cli.sincronizar_idioma_preferido(
+                jwt="jwt-real",
+                perfil_atual={
+                    "user_id": "uuid-1",
+                    "autor_id_publico": "x8siJek3FiG3aB",
+                    "autor_nome_publico": "Tonico",
+                    "avatar_url": "https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp",
+                    "clube_associacao": "FEMERJ",
+                    "exclusao_agendada_em": None,
+                    "idioma_preferido": None,
+                },
+                idioma_preferido="pt",
+            )
+
+        assert atualizado.get("idioma_preferido") == "pt"
+        assert len(srv.requisicoes) == 1
+        assert srv.requisicoes[0]["metodo"] == "POST"
+        assert srv.requisicoes[0]["caminho"] == "/rest/v1/perfis?on_conflict=user_id"
+        corpo = json.loads(srv.requisicoes[0]["corpo"].decode("utf-8"))
+        assert corpo["idioma_preferido"] == "pt"
+        assert corpo["autor_id_publico"] == "x8siJek3FiG3aB"
+        assert corpo["clube_associacao"] == "FEMERJ"
+
+    def teste_sincronizar_idioma_preferido_rejeita_idioma_ou_perfil_invalido(self) -> None:
+        cli = ClienteAuthSupabase(url_supabase="http://127.0.0.1:1", chave_publica="sb_pub_local")
+        with pytest.raises(ErroAutenticacaoSupabase):
+            cli.sincronizar_idioma_preferido(
+                jwt="jwt-real",
+                perfil_atual={
+                    "user_id": "uuid-1",
+                    "autor_id_publico": "x8siJek3FiG3aB",
+                    "autor_nome_publico": "Tonico",
+                    "avatar_url": None,
+                    "clube_associacao": None,
+                },
+                idioma_preferido="invalido_123",
+            )
+        with pytest.raises(ErroAutenticacaoSupabase):
+            cli.sincronizar_idioma_preferido(
+                jwt="jwt-real",
+                perfil_atual={
+                    "user_id": "",
+                    "autor_id_publico": "x8siJek3FiG3aB",
+                    "autor_nome_publico": "Tonico",
+                    "avatar_url": None,
+                    "clube_associacao": None,
+                },
+            )
+
+    def teste_cancelar_exclusao_minha_conta_sucesso_204_e_erros_estruturados(self) -> None:
+        respostas = iter(
+            [
+                (204, None),
+                (404, {"code": "PT404", "message": "Perfil não encontrado"}),
+                (404, {"code": "PGRST202", "message": "Could not find the function"}),
+                (401, {"code": "PGRST301", "message": "JWT expired"}),
+                (500, None),
+            ]
+        )
+
+        with _ServidorSupabaseLocal(lambda _req: next(respostas)) as srv:
+            cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
+            cli.cancelar_exclusao_minha_conta("jwt-real")
+
+            with pytest.raises(ErroAutenticacaoSupabase) as exc_pt404:
+                cli.cancelar_exclusao_minha_conta("jwt-real")
+            assert exc_pt404.value.codigo_status == 404
+            assert exc_pt404.value.codigo_erro == "PT404"
+
+            with pytest.raises(ErroAutenticacaoSupabase) as exc_pgrst:
+                cli.cancelar_exclusao_minha_conta("jwt-real")
+            assert exc_pgrst.value.codigo_status == 404
+            assert exc_pgrst.value.codigo_erro == "PGRST202"
+
+            with pytest.raises(ErroAutenticacaoSupabase) as exc_401:
+                cli.cancelar_exclusao_minha_conta("jwt-real")
+            assert exc_401.value.codigo_status == 401
+            assert exc_401.value.codigo_erro == "PGRST301"
+
+            with pytest.raises(ErroAutenticacaoSupabase) as exc_500:
+                cli.cancelar_exclusao_minha_conta("jwt-real")
+            assert exc_500.value.codigo_status == 500
+            assert exc_500.value.codigo_erro is None
+
+        assert srv.requisicoes[0]["metodo"] == "POST"
+        assert srv.requisicoes[0]["caminho"] == "/rest/v1/rpc/cancelar_exclusao_minha_conta"
+        assert srv.requisicoes[0]["cabecalhos"]["Authorization"] == "Bearer jwt-real"
+
+    def teste_encerrar_sessao_envia_scope_canonico_e_rejeita_escopo_invalido(self) -> None:
+        with _ServidorSupabaseLocal(lambda _req: (204, None)) as srv:
+            cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
+            cli.encerrar_sessao("jwt-real")
+            cli.encerrar_sessao("jwt-real", escopo="global")
+
+            with pytest.raises(ValueError):
+                cli.encerrar_sessao("jwt-real", escopo="invalido")  # type: ignore[arg-type]
+
+        assert srv.requisicoes[0]["metodo"] == "POST"
+        assert srv.requisicoes[0]["caminho"] == "/auth/v1/logout?scope=local"
+        assert srv.requisicoes[1]["caminho"] == "/auth/v1/logout?scope=global"
+
+    def teste_eh_erro_rede_offline_distingue_transporte_de_erro_http(self) -> None:
+        assert eh_erro_rede_offline(requests.ConnectionError("DNS fail")) is True
+        assert eh_erro_rede_offline(requests.Timeout("Timeout")) is True
+        assert eh_erro_rede_offline(ErroRedeOfflineSupabase("Offline")) is True
+        assert (
+            eh_erro_rede_offline(ErroAutenticacaoSupabase("Erro 500", codigo_status=500)) is False
+        )
+        assert eh_erro_rede_offline(RuntimeError("Outro erro")) is False

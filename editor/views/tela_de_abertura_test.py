@@ -1,37 +1,34 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from unittest.mock import MagicMock, patch
+from typing import Any
+from unittest.mock import patch
 
 import pytest
 from PySide6.QtCore import Qt
 
-from editor.core.cliente_auth_supabase import ErroAutenticacaoSupabase
+from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
 from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
 from editor.views.tela_de_abertura import TelaDeAbertura
 
 
+class _ServidorOAuthFake:
+    """Dublê determinístico para ServidorCallbackOAuth em testes de UI."""
+
+    def __init__(self) -> None:
+        self.encerrado: int = 0
+
+    def encerrar(self) -> None:
+        self.encerrado += 1
+
+
 @pytest.fixture
-def mock_cliente_auth():
-    cliente = MagicMock()
-    cliente.solicitar_codigo_otp.return_value = True
-    cliente.verificar_codigo_otp.return_value = {
-        "access_token": "jwt-123",
-        "refresh_token": "refresh-123",
-        "user": {
-            "id": "uuid-123",
-            "email": "escalador@arestaclimb.com",
-            "user_metadata": {"autor_nome_publico": "Renato Utsch"},
-        },
-    }
-    cliente.consultar_perfil_publico.return_value = {
-        "user_id": "uuid-123",
-        "autor_id_publico": "x8siJek3FiG3aB",
-        "autor_nome_publico": "Renato Utsch",
-        "avatar_url": None,
-        "clube_associacao": None,
-    }
-    return cliente
+def cliente_auth_fake() -> ClienteAuthSupabaseFake:
+    return ClienteAuthSupabaseFake(
+        codigo_otp_padrao="12345678",
+        nome_autor_inicial="Renato Utsch",
+    )
 
 
 def test_tela_abertura_componentes_iniciais(qtbot):
@@ -87,8 +84,8 @@ def test_tela_abertura_transicao_para_formulario_email(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_solicitar_otp_transicao_para_codigo(qtbot, mock_cliente_auth):
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+def test_tela_abertura_solicitar_otp_transicao_para_codigo(qtbot, cliente_auth_fake):
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -99,7 +96,7 @@ def test_tela_abertura_solicitar_otp_transicao_para_codigo(qtbot, mock_cliente_a
     abertura.solicitar_otp()
     qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
 
-    mock_cliente_auth.solicitar_codigo_otp.assert_called_once_with("escalador@arestaclimb.com")
+    assert "escalador@arestaclimb.com" in cliente_auth_fake.codigos_otp_por_email
     assert not abertura.container_auth_email.isVisible()
     assert abertura.container_auth_codigo.isVisible()
     assert "escalador@arestaclimb.com" in abertura.label_info_codigo.text()
@@ -123,8 +120,8 @@ def test_tela_abertura_validador_apenas_digitos(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_validar_codigo_otp_8_digitos_sucesso(qtbot, mock_cliente_auth):
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+def test_tela_abertura_validar_codigo_otp_8_digitos_sucesso(qtbot, cliente_auth_fake):
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -162,8 +159,8 @@ def test_tela_abertura_voltar_para_selecao(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_feedback_reenviar_codigo(qtbot, mock_cliente_auth):
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+def test_tela_abertura_feedback_reenviar_codigo(qtbot, cliente_auth_fake):
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -188,9 +185,14 @@ def test_tela_abertura_feedback_reenviar_codigo(qtbot, mock_cliente_auth):
     abertura.close()
 
 
-def test_tela_abertura_erro_solicitar_otp(qtbot, mock_cliente_auth):
-    mock_cliente_auth.solicitar_codigo_otp.side_effect = ErroAutenticacaoSupabase("Rate limit")
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+def test_tela_abertura_erro_solicitar_otp(qtbot, cliente_auth_fake):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    cliente_auth_fake.configurar_falha_proxima_chamada(
+        "Rate limit", codigo_status=429, metodo="solicitar_codigo_otp"
+    )
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -198,11 +200,26 @@ def test_tela_abertura_erro_solicitar_otp(qtbot, mock_cliente_auth):
     abertura.mostrar_formulario_email()
     abertura.edit_email.setText("invalido@arestaclimb.com")
 
-    with patch("PySide6.QtWidgets.QMessageBox.critical") as mock_erro:
+    erro_visto = {"ok": False}
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _fechar_erro() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, QMessageBox):
+            timer.stop()
+            erro_visto["ok"] = True
+            modal.accept()
+
+    timer.timeout.connect(_fechar_erro)
+    timer.start()
+    try:
         abertura.solicitar_otp()
-        qtbot.waitUntil(lambda: mock_erro.called, timeout=2000)
+        qtbot.waitUntil(lambda: erro_visto["ok"], timeout=2000)
         assert abertura.container_auth_email.isVisible()
-    abertura.close()
+    finally:
+        timer.stop()
+        abertura.close()
 
 
 def test_tela_abertura_botao_fechar(qtbot):
@@ -257,8 +274,8 @@ def test_tela_abertura_exibir_aviso_atualizacao(qtbot):
         mensagem="Nova versão disponível na Microsoft Store.",
     )
 
-    mock_callback = MagicMock()
-    abertura.exibir_aviso_atualizacao(resultado, callback_atualizar=mock_callback)
+    cliques: list[bool] = []
+    abertura.exibir_aviso_atualizacao(resultado, callback_atualizar=lambda: cliques.append(True))
 
     assert abertura.update_container.isVisible()
     assert not abertura.label_status.isVisible()
@@ -268,7 +285,7 @@ def test_tela_abertura_exibir_aviso_atualizacao(qtbot):
 
     qtbot.mouseClick(abertura.btn_atualizar_store, Qt.MouseButton.LeftButton)
 
-    mock_callback.assert_called_once()
+    assert cliques == [True]
 
     abertura.esconder_aviso_atualizacao()
     assert not abertura.update_container.isVisible()
@@ -318,12 +335,14 @@ def test_tela_abertura_login_github_retorna_erro_trata_e_volta_para_selecao(qtbo
     qtbot.addWidget(abertura)
 
     abertura.iniciar_fluxo_login()
-    mock_servidor = MagicMock()
-    abertura.servidor_oauth = mock_servidor
+    servidor_fake = _ServidorOAuthFake()
+    abertura.servidor_oauth = servidor_fake  # type: ignore[assignment]
 
     with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_aviso:
         abertura._ao_receber_tokens_github({"erro": "access_denied"})
         mock_aviso.assert_called_once()
+        assert servidor_fake.encerrado == 1
+        assert abertura.servidor_oauth is None
         assert abertura.container_auth_selecao.isVisible()
         assert not abertura.container_auth_github.isVisible()
     abertura.close()
@@ -427,9 +446,9 @@ def test_tela_abertura_estilo_campos_entrada_fundo_claro(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, mock_cliente_auth):
+def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, cliente_auth_fake):
     """Valida que envios abaixo de 6 por minuto usam apenas cooldown curto (3s), sem bloquear por 60s."""
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -454,9 +473,9 @@ def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, mock_client
     abertura.close()
 
 
-def test_tela_abertura_janela_deslizante_bloqueia_no_sexto_envio(qtbot, mock_cliente_auth):
+def test_tela_abertura_janela_deslizante_bloqueia_no_sexto_envio(qtbot, cliente_auth_fake):
     """Valida que ao atingir 6 envios em 60s, o botão bloqueia calculando o tempo até expirar o 1º envio."""
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -480,9 +499,9 @@ def test_tela_abertura_janela_deslizante_bloqueia_no_sexto_envio(qtbot, mock_cli
     abertura.close()
 
 
-def test_tela_abertura_janela_deslizante_limpeza_expirados(qtbot, mock_cliente_auth):
+def test_tela_abertura_janela_deslizante_limpeza_expirados(qtbot, cliente_auth_fake):
     """Valida que envios mais antigos que 60 segundos são descartados da janela deslizante."""
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -508,10 +527,9 @@ def test_tela_abertura_janela_deslizante_limpeza_expirados(qtbot, mock_cliente_a
 
 def test_tela_abertura_banner_cofre_trancado_visivel_quando_cofre_indisponivel(qtbot):
     """Valida que o banner de aviso é exibido com o texto correto quando o cofre está indisponível."""
-    mock_gerenciador = MagicMock()
-    mock_gerenciador.cofre_disponivel.return_value = False
+    gerenciador = GerenciadorSessaoFake(cofre_ativo=False)
 
-    abertura = TelaDeAbertura(gerenciador_sessao=mock_gerenciador)
+    abertura = TelaDeAbertura(gerenciador_sessao=gerenciador)
     qtbot.addWidget(abertura)
 
     abertura.iniciar_fluxo_login()
@@ -526,10 +544,9 @@ def test_tela_abertura_banner_cofre_trancado_visivel_quando_cofre_indisponivel(q
 
 def test_tela_abertura_banner_cofre_trancado_oculto_quando_cofre_disponivel(qtbot):
     """Valida que o banner de aviso fica oculto quando o cofre está disponível e operacional."""
-    mock_gerenciador = MagicMock()
-    mock_gerenciador.cofre_disponivel.return_value = True
+    gerenciador = GerenciadorSessaoFake(cofre_ativo=True)
 
-    abertura = TelaDeAbertura(gerenciador_sessao=mock_gerenciador)
+    abertura = TelaDeAbertura(gerenciador_sessao=gerenciador)
     qtbot.addWidget(abertura)
 
     abertura.iniciar_fluxo_login()
@@ -553,10 +570,12 @@ def test_tela_abertura_banner_cofre_trancado_parametro_explicito(qtbot):
 
 def test_tela_abertura_banner_cofre_trancado_quando_cofre_disponivel_lanca_excecao(qtbot):
     """Valida que se cofre_disponivel() lançar exceção, o banner é exibido preventivamente."""
-    mock_gerenciador = MagicMock()
-    mock_gerenciador.cofre_disponivel.side_effect = RuntimeError("Erro de barramento")
 
-    abertura = TelaDeAbertura(gerenciador_sessao=mock_gerenciador)
+    class _GerenciadorCofreErro(GerenciadorSessaoFake):
+        def cofre_disponivel(self) -> bool:
+            raise RuntimeError("Erro de barramento")
+
+    abertura = TelaDeAbertura(gerenciador_sessao=_GerenciadorCofreErro())
     qtbot.addWidget(abertura)
 
     abertura.iniciar_fluxo_login()
@@ -622,11 +641,11 @@ def test_tela_abertura_voltar_para_selecao_encerra_servidor_oauth(qtbot):
     abertura = TelaDeAbertura()
     qtbot.addWidget(abertura)
 
-    mock_servidor = MagicMock()
-    abertura.servidor_oauth = mock_servidor
+    servidor_fake = _ServidorOAuthFake()
+    abertura.servidor_oauth = servidor_fake  # type: ignore[assignment]
 
     abertura.voltar_para_selecao()
-    mock_servidor.encerrar.assert_called_once()
+    assert servidor_fake.encerrado == 1
     assert abertura.servidor_oauth is None
     abertura.close()
 
@@ -672,110 +691,258 @@ def test_tela_abertura_ao_erro_validar_otp(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_validar_otp_primeiro_login_solicita_perfil_publico(qtbot, mock_cliente_auth):
-    """Valida fluxo de 1º login via OTP (sem linha em public.perfis) abrindo DialogoPerfilAutor."""
-    from PySide6.QtWidgets import QDialog
+def test_tela_abertura_validar_otp_primeiro_login_solicita_perfil_publico(qtbot):
+    """Valida 1º login via OTP usando ClienteAuthSupabaseFake e DialogoPerfilAutor real gravando idioma 'pt'."""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
 
-    mock_cliente_auth.consultar_perfil_publico.return_value = None
-    mock_cliente_auth.salvar_perfil_publico.return_value = {
-        "user_id": "uuid-abc",
-        "autor_id_publico": "x8siJek3FiG3aB",
-        "autor_nome_publico": "Tonico",
-        "avatar_url": None,
-        "clube_associacao": "FEMERJ",
-    }
-    mock_cliente_auth.verificar_codigo_otp.return_value = {
-        "access_token": "jwt-abc",
-        "refresh_token": "refresh-abc",
-        "user": {
-            "id": "uuid-abc",
-            "email": "escalador@arestaclimb.com",
-            "user_metadata": {},
-        },
-    }
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+
+    fake = ClienteAuthSupabaseFake(codigo_otp_padrao="123456", nome_autor_inicial="")
+    abertura = TelaDeAbertura(cliente_auth=fake)
+    abertura.show()
     qtbot.addWidget(abertura)
-    abertura._email_atual = "escalador@arestaclimb.com"
 
-    with (
-        patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dialogo_cls,
-        qtbot.waitSignal(abertura.login_concluido, timeout=2000) as bloqueador,
-    ):
-        mock_instancia = mock_dialogo_cls.return_value
-        mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_publico.return_value = "Tonico"
-        mock_instancia.obter_clube_associacao.return_value = "FEMERJ"
-        mock_instancia.obter_bytes_avatar_webp.return_value = None
-        mock_instancia.deseja_remover_avatar.return_value = False
+    abertura.iniciar_fluxo_login()
+    abertura.mostrar_formulario_email()
+    abertura.edit_email.setText("escalador@arestaclimb.com")
+    abertura.solicitar_otp()
+    qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
 
-        abertura._ao_sucesso_validar_otp(mock_cliente_auth.verificar_codigo_otp.return_value)
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _confirmar_perfil() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoPerfilAutor):
+            timer.stop()
+            modal.edit_nome.setText("Tonico")
+            modal.confirmar_e_fechar()
+
+    timer.timeout.connect(_confirmar_perfil)
+    timer.start()
+    try:
+        abertura.edit_codigo.setText("123456")
+        with qtbot.waitSignal(abertura.login_concluido, timeout=3000) as bloqueador:
+            abertura.validar_otp()
+    finally:
+        timer.stop()
 
     sessao = bloqueador.args[0]
     assert sessao.nome_completo == "Tonico"
-    assert sessao.clube_associacao == "FEMERJ"
-    mock_cliente_auth.salvar_perfil_publico.assert_called_once()
+    assert sessao.exclusao_agendada_em is None
+    perfil_salvo = fake.perfis_por_user_id[sessao.user_id]
+    assert perfil_salvo.get("idioma_preferido") == "pt"
     abertura.close()
 
 
-def test_tela_abertura_validar_otp_dialogo_perfil_rejeitado_cancela(qtbot, mock_cliente_auth):
-    """Valida que se o diálogo de perfil for cancelado no 1º login, a validação de OTP é abortada."""
-    from PySide6.QtWidgets import QDialog
+def test_tela_abertura_validar_otp_dialogo_perfil_rejeitado_cancela(qtbot):
+    """Valida que rejeitar DialogoPerfilAutor no 1º login aborta a conclusão da sessão."""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
 
-    mock_cliente_auth.consultar_perfil_publico.return_value = None
-    dados = {
-        "access_token": "jwt-abc",
-        "refresh_token": "refresh-abc",
-        "user": {
-            "id": "uuid-abc",
-            "email": "escalador@arestaclimb.com",
-            "user_metadata": {},
-        },
-    }
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+
+    fake = ClienteAuthSupabaseFake(codigo_otp_padrao="123456", nome_autor_inicial="")
+    abertura = TelaDeAbertura(cliente_auth=fake)
+    abertura.show()
     qtbot.addWidget(abertura)
 
-    with patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dialogo_cls:
-        mock_instancia = mock_dialogo_cls.return_value
-        mock_instancia.exec.return_value = QDialog.DialogCode.Rejected
-        abertura._ao_sucesso_validar_otp(dados)
+    abertura.iniciar_fluxo_login()
+    abertura.mostrar_formulario_email()
+    abertura.edit_email.setText("escalador@arestaclimb.com")
+    abertura.solicitar_otp()
+    qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
 
-    mock_cliente_auth.salvar_perfil_publico.assert_not_called()
+    rejeitado = {"feito": False}
+    concluidos: list[object] = []
+    abertura.login_concluido.connect(concluidos.append)
+
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _rejeitar_perfil() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoPerfilAutor):
+            timer.stop()
+            rejeitado["feito"] = True
+            modal.reject()
+
+    timer.timeout.connect(_rejeitar_perfil)
+    timer.start()
+    try:
+        abertura.edit_codigo.setText("123456")
+        abertura.validar_otp()
+        qtbot.waitUntil(lambda: rejeitado["feito"], timeout=3000)
+    finally:
+        timer.stop()
+
+    assert concluidos == []
+    assert fake.perfis_por_user_id == {}
     abertura.close()
 
 
-def test_tela_abertura_validar_otp_trata_excecao_ao_salvar_perfil(qtbot, mock_cliente_auth):
-    """Valida que falha transitória ao persistir public.perfis é registrada em log sem crash."""
-    from PySide6.QtWidgets import QDialog
+def test_tela_abertura_validar_otp_em_carencia_conclui_sem_abrir_onboarding(qtbot):
+    """Valida que login OTP de conta em carência preserva exclusao_agendada_em sem abrir DialogoPerfilAutor."""
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
 
-    mock_cliente_auth.consultar_perfil_publico.side_effect = RuntimeError("Erro PostgREST")
-    mock_cliente_auth.salvar_perfil_publico.side_effect = RuntimeError("Erro Supabase")
-    dados = {
-        "access_token": "jwt-abc",
-        "refresh_token": "refresh-abc",
-        "user": {
-            "id": "uuid-abc",
-            "email": "escalador@arestaclimb.com",
-            "user_metadata": {},
-        },
-    }
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    data_iso = "2027-01-10T04:15:00Z"
+    fake = ClienteAuthSupabaseFake(
+        codigo_otp_padrao="123456",
+        nome_autor_inicial="Tonico",
+        exclusao_agendada_inicial=data_iso,
+    )
+    abertura = TelaDeAbertura(cliente_auth=fake)
+    abertura.show()
     qtbot.addWidget(abertura)
 
-    with (
-        patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dialogo_cls,
-        qtbot.waitSignal(abertura.login_concluido, timeout=2000) as bloqueador,
-    ):
-        mock_instancia = mock_dialogo_cls.return_value
-        mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_publico.return_value = "Tonico"
-        mock_instancia.obter_clube_associacao.return_value = None
-        mock_instancia.obter_bytes_avatar_webp.return_value = None
-        mock_instancia.deseja_remover_avatar.return_value = False
+    abertura.iniciar_fluxo_login()
+    abertura.mostrar_formulario_email()
+    abertura.edit_email.setText("carencia@arestaclimb.com")
+    abertura.solicitar_otp()
+    qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
 
-        abertura._ao_sucesso_validar_otp(dados)
+    abertura.edit_codigo.setText("123456")
+    with qtbot.waitSignal(abertura.login_concluido, timeout=3000) as bloqueador:
+        abertura.validar_otp()
 
-    assert bloqueador.args[0].nome_completo == "Tonico"
+    sessao = bloqueador.args[0]
+    assert sessao.exclusao_agendada_em == data_iso
+    assert fake.chamadas_sincronizar_idioma == []
     abertura.close()
+
+
+def test_tela_abertura_validar_otp_falha_consultar_perfil_falha_fast_e_reporta_sentry(qtbot):
+    """Valida que erro HTTP 500 ao consultar public.perfis no login não emite login_concluido e reporta ao Sentry."""
+    import os
+
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+    try:
+        fake = ClienteAuthSupabaseFake(codigo_otp_padrao="123456", nome_autor_inicial="Tonico")
+        fake.configurar_falha_proxima_chamada(
+            "Erro 500 PostgREST", codigo_status=500, metodo="consultar_perfil_publico"
+        )
+        abertura = TelaDeAbertura(cliente_auth=fake)
+        abertura.show()
+        qtbot.addWidget(abertura)
+        concluidos: list[object] = []
+        abertura.login_concluido.connect(concluidos.append)
+
+        abertura.iniciar_fluxo_login()
+        abertura.mostrar_formulario_email()
+        abertura.edit_email.setText("tonico@arestaclimb.com")
+        abertura.solicitar_otp()
+        qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+
+        erro_exibido = {"visto": False}
+        timer = QTimer()
+        timer.setInterval(15)
+
+        def _fechar_erro() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, QMessageBox):
+                timer.stop()
+                erro_exibido["visto"] = True
+                modal.accept()
+
+        timer.timeout.connect(_fechar_erro)
+        timer.start()
+        try:
+            abertura.edit_codigo.setText("123456")
+            abertura.validar_otp()
+            qtbot.waitUntil(lambda: erro_exibido["visto"], timeout=3000)
+        finally:
+            timer.stop()
+
+        assert concluidos == []
+        assert abertura.btn_validar_codigo.isEnabled()
+        assert len(transporte.eventos) == 1
+        abertura.close()
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+
+def test_tela_abertura_validar_otp_falha_salvar_perfil_nao_emite_sessao_e_reporta_sentry(qtbot):
+    """Valida que erro ao salvar perfil no 1º login falha explicitamente sem emitir sessão parcial."""
+    import os
+
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+    from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+    try:
+        fake = ClienteAuthSupabaseFake(codigo_otp_padrao="123456", nome_autor_inicial="")
+        fake.configurar_falha_proxima_chamada(
+            "Erro 500 salvar perfil", codigo_status=500, metodo="salvar_perfil_publico"
+        )
+        abertura = TelaDeAbertura(cliente_auth=fake)
+        abertura.show()
+        qtbot.addWidget(abertura)
+        concluidos: list[object] = []
+        abertura.login_concluido.connect(concluidos.append)
+
+        abertura.iniciar_fluxo_login()
+        abertura.mostrar_formulario_email()
+        abertura.edit_email.setText("novo@arestaclimb.com")
+        abertura.solicitar_otp()
+        qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+
+        estado = {"erro_visto": False}
+        timer = QTimer()
+        timer.setInterval(15)
+
+        def _conduzir() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, DialogoPerfilAutor):
+                modal.edit_nome.setText("Tonico")
+                modal.confirmar_e_fechar()
+            elif isinstance(modal, QMessageBox):
+                timer.stop()
+                estado["erro_visto"] = True
+                modal.accept()
+
+        timer.timeout.connect(_conduzir)
+        timer.start()
+        try:
+            abertura.edit_codigo.setText("123456")
+            abertura.validar_otp()
+            qtbot.waitUntil(lambda: estado["erro_visto"], timeout=3000)
+        finally:
+            timer.stop()
+
+        assert concluidos == []
+        assert len(transporte.eventos) == 1
+        abertura.close()
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
 
 
 def test_tela_abertura_receber_tokens_github_vazio_ou_tipo_invalido(qtbot):
@@ -789,177 +956,291 @@ def test_tela_abertura_receber_tokens_github_vazio_ou_tipo_invalido(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_receber_tokens_github_sucesso_com_perfil_existente(qtbot, mock_cliente_auth):
-    """Valida login GitHub quando public.perfis já existe (mesmo com nome de 1 palavra)."""
-    mock_cliente_auth.obter_usuario_atual.return_value = {
-        "id": "uuid-gh-1",
-        "email": "github@arestaclimb.com",
-        "user_metadata": {},
-    }
-    mock_cliente_auth.consultar_perfil_publico.return_value = {
-        "user_id": "uuid-gh-1",
-        "autor_id_publico": "x8siJek3FiG3aB",
-        "autor_nome_publico": "Tonico",
-        "avatar_url": None,
-        "clube_associacao": "FEMERJ",
-    }
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+def test_tela_abertura_receber_tokens_github_sucesso_com_perfil_em_carencia(qtbot):
+    """Valida login GitHub assíncrono em QThread preservando exclusao_agendada_em do perfil existente."""
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+
+    data_iso = "2027-01-11T04:15:00Z"
+    fake = ClienteAuthSupabaseFake(
+        nome_autor_inicial="Tonico",
+        clube_inicial="FEMERJ",
+        exclusao_agendada_inicial=data_iso,
+    )
+    dados = fake.verificar_codigo_otp("github@arestaclimb.com", "123456")
+    abertura = TelaDeAbertura(cliente_auth=fake)
     qtbot.addWidget(abertura)
 
     tokens = {
-        "access_token": "gh-jwt-123",
-        "refresh_token": "gh-refresh-123",
+        "access_token": dados["access_token"],
+        "refresh_token": dados["refresh_token"],
         "provider_token": "gh-pat-123",
     }
 
-    with qtbot.waitSignal(abertura.login_concluido, timeout=2000) as bloqueador:
+    with qtbot.waitSignal(abertura.login_concluido, timeout=3000) as bloqueador:
         abertura._ao_receber_tokens_github(tokens)
 
     sessao = bloqueador.args[0]
     assert sessao.email == "github@arestaclimb.com"
     assert sessao.nome_completo == "Tonico"
     assert sessao.token_github == "gh-pat-123"
+    assert sessao.exclusao_agendada_em == data_iso
     abertura.close()
 
 
-def test_tela_abertura_receber_tokens_github_primeiro_login_pre_preenche_oauth(
-    qtbot, mock_cliente_auth
-):
-    """Valida 1º login GitHub pré-preenchendo nome e avatar do provedor OAuth no DialogoPerfilAutor."""
-    from PySide6.QtWidgets import QDialog
+def test_tela_abertura_receber_tokens_github_primeiro_login_pre_preenche_oauth_e_salva_pt(qtbot):
+    """Valida 1º login GitHub assíncrono pré-preenchendo OAuth e salvando idioma_preferido='pt'."""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
 
-    mock_cliente_auth.consultar_perfil_publico.return_value = None
-    mock_cliente_auth.obter_usuario_atual.return_value = {
-        "id": "uuid-gh-2",
-        "email": "github@arestaclimb.com",
-        "user_metadata": {
-            "full_name": "Tonico GitHub",
-            "avatar_url": "https://avatars.githubusercontent.com/u/1",
-        },
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+
+    fake = ClienteAuthSupabaseFake(nome_autor_inicial="")
+    dados = fake.verificar_codigo_otp("github@arestaclimb.com", "123456")
+    jwt = str(dados["access_token"])
+    uid = str(dados["user"]["id"])
+    fake.usuarios_por_jwt[jwt]["user_metadata"] = {
+        "full_name": "Tonico GitHub",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1",
     }
-    mock_cliente_auth.salvar_perfil_publico.return_value = {
-        "user_id": "uuid-gh-2",
-        "autor_id_publico": "x8siJek3FiG3aB",
-        "autor_nome_publico": "Tonico",
-        "avatar_url": "https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp",
-        "clube_associacao": None,
-    }
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+
+    abertura = TelaDeAbertura(cliente_auth=fake)
     qtbot.addWidget(abertura)
+    observado: dict[str, Any] = {}
 
-    tokens = {
-        "access_token": "gh-jwt-456",
-        "refresh_token": "gh-refresh-456",
-    }
+    timer = QTimer()
+    timer.setInterval(15)
 
-    with (
-        patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dialogo_cls,
-        qtbot.waitSignal(abertura.login_concluido, timeout=2000) as bloqueador,
-    ):
-        mock_instancia = mock_dialogo_cls.return_value
-        mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_publico.return_value = "Tonico"
-        mock_instancia.obter_clube_associacao.return_value = None
-        mock_instancia.obter_bytes_avatar_webp.return_value = None
-        mock_instancia.deseja_remover_avatar.return_value = False
+    def _confirmar() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoPerfilAutor):
+            timer.stop()
+            observado["nome_sugerido"] = modal.edit_nome.text()
+            modal.edit_nome.setText("Tonico")
+            modal.confirmar_e_fechar()
 
-        abertura._ao_receber_tokens_github(tokens)
+    timer.timeout.connect(_confirmar)
+    timer.start()
+    try:
+        tokens = {"access_token": jwt, "refresh_token": dados["refresh_token"]}
+        with qtbot.waitSignal(abertura.login_concluido, timeout=3000) as bloqueador:
+            abertura._ao_receber_tokens_github(tokens)
+    finally:
+        timer.stop()
 
     sessao = bloqueador.args[0]
     assert sessao.nome_completo == "Tonico"
-    assert mock_dialogo_cls.call_args.kwargs["nome_sugerido"] == "Tonico GitHub"
-    assert (
-        mock_dialogo_cls.call_args.kwargs["avatar_url_atual"]
-        == "https://avatars.githubusercontent.com/u/1"
-    )
-    mock_cliente_auth.salvar_perfil_publico.assert_called_once()
+    assert observado["nome_sugerido"] == "Tonico GitHub"
+    assert fake.perfis_por_user_id[uid].get("idioma_preferido") == "pt"
     abertura.close()
 
 
-def test_tela_abertura_receber_tokens_github_trata_excecao_ao_salvar_perfil(
-    qtbot, mock_cliente_auth
-):
-    """Valida que falha no Supabase ao salvar perfil no GitHub é registrada sem crash."""
-    from PySide6.QtWidgets import QDialog
-
-    mock_cliente_auth.consultar_perfil_publico.return_value = None
-    mock_cliente_auth.obter_usuario_atual.return_value = {
-        "id": "uuid-gh-3",
-        "email": "github@arestaclimb.com",
-        "user_metadata": {"full_name": "Renato"},
-    }
-    mock_cliente_auth.salvar_perfil_publico.side_effect = RuntimeError("Erro Supabase")
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
-    qtbot.addWidget(abertura)
-
-    tokens = {"access_token": "gh-jwt-456"}
-
-    with (
-        patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dialogo_cls,
-        qtbot.waitSignal(abertura.login_concluido, timeout=2000) as bloqueador,
-    ):
-        mock_instancia = mock_dialogo_cls.return_value
-        mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_publico.return_value = "Tonico"
-        mock_instancia.obter_clube_associacao.return_value = None
-        mock_instancia.obter_bytes_avatar_webp.return_value = None
-        mock_instancia.deseja_remover_avatar.return_value = False
-
-        abertura._ao_receber_tokens_github(tokens)
-
-    sessao = bloqueador.args[0]
-    assert sessao.nome_completo == "Tonico"
-    abertura.close()
-
-
-def test_tela_abertura_receber_tokens_github_dialogo_perfil_cancelado(qtbot, mock_cliente_auth):
+def test_tela_abertura_receber_tokens_github_dialogo_perfil_cancelado(qtbot):
     """Valida cancelamento do login GitHub quando usuário rejeita o diálogo de perfil."""
-    from PySide6.QtWidgets import QDialog
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
 
-    mock_cliente_auth.consultar_perfil_publico.return_value = None
-    mock_cliente_auth.obter_usuario_atual.return_value = {
-        "id": "uuid-gh-4",
-        "email": "github@arestaclimb.com",
-        "user_metadata": {},
-    }
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+
+    fake = ClienteAuthSupabaseFake(nome_autor_inicial="")
+    dados = fake.verificar_codigo_otp("github@arestaclimb.com", "123456")
+    abertura = TelaDeAbertura(cliente_auth=fake)
+    abertura.show()
     qtbot.addWidget(abertura)
 
-    tokens = {"access_token": "gh-jwt-789"}
+    rejeitado = {"feito": False}
+    timer = QTimer()
+    timer.setInterval(15)
 
-    with patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dialogo_cls:
-        mock_instancia = mock_dialogo_cls.return_value
-        mock_instancia.exec.return_value = QDialog.DialogCode.Rejected
-        abertura._ao_receber_tokens_github(tokens)
+    def _rejeitar() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoPerfilAutor):
+            timer.stop()
+            rejeitado["feito"] = True
+            modal.reject()
+
+    timer.timeout.connect(_rejeitar)
+    timer.start()
+    try:
+        abertura._ao_receber_tokens_github({"access_token": dados["access_token"]})
+        qtbot.waitUntil(lambda: rejeitado["feito"], timeout=3000)
+    finally:
+        timer.stop()
 
     assert not abertura.container_auth_selecao.isHidden()
     abertura.close()
 
 
-def test_tela_abertura_receber_tokens_github_trata_excecao_obter_usuario(qtbot, mock_cliente_auth):
-    """Valida que exceção ao obter usuário do Supabase no login GitHub é capturada sem crash."""
-    from PySide6.QtWidgets import QDialog
+def test_tela_abertura_receber_tokens_github_erro_obter_usuario_falha_fast_e_volta_selecao(qtbot):
+    """Valida que falha em obter_usuario_atual no login GitHub reporta ao Sentry e volta para seleção."""
+    import os
 
-    mock_cliente_auth.consultar_perfil_publico.return_value = None
-    mock_cliente_auth.obter_usuario_atual.side_effect = RuntimeError("Erro Supabase")
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+    try:
+        fake = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+        fake.configurar_falha_proxima_chamada(
+            "Erro 500 auth/user", codigo_status=500, metodo="obter_usuario_atual"
+        )
+        abertura = TelaDeAbertura(cliente_auth=fake)
+        abertura.show()
+        qtbot.addWidget(abertura)
+        concluidos: list[object] = []
+        abertura.login_concluido.connect(concluidos.append)
+
+        erro_visto = {"ok": False}
+        timer = QTimer()
+        timer.setInterval(15)
+
+        def _fechar_erro() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, QMessageBox):
+                timer.stop()
+                erro_visto["ok"] = True
+                modal.accept()
+
+        timer.timeout.connect(_fechar_erro)
+        timer.start()
+        try:
+            abertura._ao_receber_tokens_github({"access_token": "jwt-qualquer"})
+            qtbot.waitUntil(lambda: erro_visto["ok"], timeout=3000)
+        finally:
+            timer.stop()
+
+        assert concluidos == []
+        assert not abertura.container_auth_selecao.isHidden()
+        assert len(transporte.eventos) == 1
+        abertura.close()
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+
+def test_tela_abertura_github_falha_salvar_perfil_e_otp_sem_jwt_falham_fast(qtbot):
+    """Valida retorno à seleção quando salvar perfil OAuth falha e Fail-Fast quando OTP vem sem JWT."""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+
+    fake = ClienteAuthSupabaseFake(nome_autor_inicial="")
+    dados = fake.verificar_codigo_otp("github@arestaclimb.com", "123456")
+    fake.configurar_falha_proxima_chamada(
+        "Erro 500 salvar OAuth", codigo_status=500, metodo="salvar_perfil_publico"
+    )
+    abertura = TelaDeAbertura(cliente_auth=fake)
+    abertura.show()
     qtbot.addWidget(abertura)
+    estado = {"erros": 0}
 
-    tokens = {"access_token": "gh-jwt-000"}
+    timer = QTimer()
+    timer.setInterval(15)
 
-    with (
-        patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dialogo_cls,
-        qtbot.waitSignal(abertura.login_concluido, timeout=2000),
-    ):
-        mock_instancia = mock_dialogo_cls.return_value
-        mock_instancia.exec.return_value = QDialog.DialogCode.Accepted
-        mock_instancia.obter_nome_publico.return_value = "Tonico"
-        mock_instancia.obter_clube_associacao.return_value = None
-        mock_instancia.obter_bytes_avatar_webp.return_value = None
-        mock_instancia.deseja_remover_avatar.return_value = False
+    def _conduzir() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoPerfilAutor):
+            modal.edit_nome.setText("Tonico")
+            modal.confirmar_e_fechar()
+        elif isinstance(modal, QMessageBox):
+            estado["erros"] += 1
+            modal.accept()
 
-        abertura._ao_receber_tokens_github(tokens)
-    abertura.close()
+    timer.timeout.connect(_conduzir)
+    timer.start()
+    try:
+        abertura._ao_receber_tokens_github({"access_token": dados["access_token"]})
+        qtbot.waitUntil(lambda: estado["erros"] >= 1, timeout=3000)
+        assert not abertura.container_auth_selecao.isHidden()
+
+        abertura._ao_sucesso_validar_otp({"access_token": "", "user": {}})
+        qtbot.waitUntil(lambda: estado["erros"] >= 2, timeout=3000)
+    finally:
+        timer.stop()
+        abertura.close()
+
+
+def test_tela_abertura_github_jwt_ou_usuario_invalido_falha_fast_e_reporta_sentry(qtbot):
+    """Valida que OAuth GitHub sem JWT, com resposta não-dict ou sem id falha fast com Sentry."""
+    import os
+
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+
+    class _AuthUsuarioInvalido(ClienteAuthSupabaseFake):
+        def __init__(self, respostas: list[Any]) -> None:
+            super().__init__(nome_autor_inicial="Tonico")
+            self._respostas = list(respostas)
+
+        def obter_usuario_atual(self, jwt: str) -> Any:
+            _ = jwt
+            return self._respostas.pop(0)
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+    try:
+        auth = _AuthUsuarioInvalido(["nao-eh-dict", {"email": "sem-id@arestaclimb.com"}])
+        abertura = TelaDeAbertura(cliente_auth=auth)
+        abertura.show()
+        qtbot.addWidget(abertura)
+        concluidos: list[object] = []
+        abertura.login_concluido.connect(concluidos.append)
+
+        estado = {"erros": 0}
+        timer = QTimer()
+        timer.setInterval(15)
+
+        def _fechar_erro() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, QMessageBox):
+                estado["erros"] += 1
+                modal.accept()
+
+        timer.timeout.connect(_fechar_erro)
+        timer.start()
+        try:
+            # 1. access_token vazio
+            abertura._ao_receber_tokens_github({"access_token": "   "})
+            qtbot.waitUntil(lambda: estado["erros"] >= 1, timeout=3000)
+
+            # 2. obter_usuario_atual retorna valor não-dict
+            abertura._ao_receber_tokens_github({"access_token": "jwt-1"})
+            qtbot.waitUntil(lambda: estado["erros"] >= 2, timeout=3000)
+
+            # 3. obter_usuario_atual retorna dict sem id
+            abertura._ao_receber_tokens_github({"access_token": "jwt-2"})
+            qtbot.waitUntil(lambda: estado["erros"] >= 3, timeout=3000)
+        finally:
+            timer.stop()
+
+        assert concluidos == []
+        assert not abertura.container_auth_selecao.isHidden()
+        assert len(transporte.eventos) == 3
+        abertura.close()
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
 
 
 def test_tela_abertura_cancelar_login_github(qtbot):
@@ -967,11 +1248,11 @@ def test_tela_abertura_cancelar_login_github(qtbot):
     abertura = TelaDeAbertura()
     qtbot.addWidget(abertura)
 
-    mock_servidor = MagicMock()
-    abertura.servidor_oauth = mock_servidor
+    servidor_fake = _ServidorOAuthFake()
+    abertura.servidor_oauth = servidor_fake  # type: ignore[assignment]
 
     abertura.cancelar_login_github()
-    mock_servidor.encerrar.assert_called_once()
+    assert servidor_fake.encerrado == 1
     assert abertura.servidor_oauth is None
     assert not abertura.container_auth_selecao.isHidden()
 
@@ -982,27 +1263,28 @@ def test_tela_abertura_cancelar_login_github(qtbot):
 
 
 def test_tela_abertura_encerrar_desconecta_tarefas_para_timer_e_fecha_oauth(
-    qtbot, mock_cliente_auth
+    qtbot,
 ):
     """Valida encerramento determinístico de timer, tarefas assíncronas e servidor OAuth via encerrar()/closeEvent."""
     import threading
 
     liberador = threading.Event()
 
-    def _otp_lento(_email: str) -> bool:
-        liberador.wait(timeout=2.0)
-        return True
+    class _ClienteOtpLento(ClienteAuthSupabaseFake):
+        def solicitar_codigo_otp(self, email: str) -> bool:
+            _ = email
+            liberador.wait(timeout=2.0)
+            return True
 
-    mock_cliente_auth.solicitar_codigo_otp.side_effect = _otp_lento
-    abertura = TelaDeAbertura(cliente_auth=mock_cliente_auth)
+    abertura = TelaDeAbertura(cliente_auth=_ClienteOtpLento())
     abertura.show()
     abertura.iniciar_fluxo_login()
     abertura.mostrar_formulario_email()
     abertura.edit_email.setText("escalador@arestaclimb.com")
     abertura.solicitar_otp()
     abertura._iniciar_temporizador_reenvio()
-    mock_servidor = MagicMock()
-    abertura.servidor_oauth = mock_servidor
+    servidor_fake = _ServidorOAuthFake()
+    abertura.servidor_oauth = servidor_fake  # type: ignore[assignment]
 
     assert abertura._timer_reenvio.isActive()
     assert len(abertura._tarefas_ativas) == 1
@@ -1017,19 +1299,6 @@ def test_tela_abertura_encerrar_desconecta_tarefas_para_timer_e_fecha_oauth(
     assert not abertura._timer_reenvio.isActive()
     assert abertura._tarefas_ativas == []
     assert abertura.servidor_oauth is None
-    mock_servidor.encerrar.assert_called_once()
+    assert servidor_fake.encerrado == 1
     # Chamada idempotente
     abertura.encerrar()
-
-    # Cobertura de metadados/usuário não-dict em validação OTP
-    abertura_meta = TelaDeAbertura(cliente_auth=mock_cliente_auth)
-    abertura_meta._email_atual = "escalador@arestaclimb.com"
-    with patch("editor.views.tela_de_abertura.DialogoPerfilAutor") as mock_dlg_cls:
-        from PySide6.QtWidgets import QDialog
-
-        mock_dlg_cls.return_value.exec.return_value = QDialog.DialogCode.Rejected
-        abertura_meta._ao_sucesso_validar_otp({"access_token": "", "user": "invalido"})
-        abertura_meta._reconciliar_perfil_login(
-            "", {"id": "", "user_metadata": "invalido"}, sugerir_de_oauth=True
-        )
-    abertura_meta.close()
