@@ -2757,3 +2757,206 @@ def test_cmd_remover_repeated_poda_submensagens_singulares_vazias_no_redo_e_rest
     assert len(croqui.paginas.regras.subpaginas) == 1
     assert croqui.paginas.regras.subpaginas[0].uid == "uid_sub_rem001"
     assert croqui.SerializeToString(deterministic=True) == bytes_com_item
+
+
+def test_cmd_remover_repeated_poda_e_restaura_traducoes_orfas_com_diario_e_anonimizacao() -> None:
+    """CmdRemoverRepeated poda traduções órfãs de toda a subárvore no redo, restaura no undo e serializa no diário."""
+    from editor.core.traducoes_croqui import EntradaTraducao, SidecarTraducao, calcular_hash_origem
+
+    croqui = Croqui(uid="CrqTradRem0001", nome="Croqui Trad", resumo="Resumo vivo")
+    sg = croqui.setores_ou_grupos.add()
+    setor = sg.setor.conteudo
+    setor.uid = "SetTradRem0001"
+    setor.nome = "Setor Alvo"
+    esc = setor.escaladas.add()
+    esc.uid = "EscTradRem0001"
+    enf = esc.via_multiplas_enfiadas.enfiadas.add()
+    enf.uid = "EnfTradRem0001"
+
+    model = CroquiModel(croqui)
+    h = calcular_hash_origem("texto")
+    model.definir_sidecar_traducao_memoria(
+        "en",
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                "CrqTradRem0001": {
+                    "resumo": EntradaTraducao(texto="Live summary", hash_origem=h, origem="humano")
+                },
+                "SetTradRem0001": {
+                    "descricao": EntradaTraducao(texto="Target sector", hash_origem=h, origem="ia")
+                },
+                "EnfTradRem0001": {
+                    "descricao": EntradaTraducao(
+                        texto="First pitch", hash_origem=h, origem="humano"
+                    )
+                },
+            },
+        ),
+    )
+    model.definir_sidecar_traducao_memoria(
+        "es",
+        SidecarTraducao(
+            idioma="es",
+            entidades={
+                "SetTradRem0001": {
+                    "descricao": EntradaTraducao(
+                        texto="Sector objetivo", hash_origem=h, origem="ia"
+                    )
+                }
+            },
+        ),
+    )
+
+    # 1. Supressão explícita (contrato usado por migrações) não captura nem poda traduções
+    cmd_sem_poda = CmdRemoverRepeated(
+        model,
+        croqui,
+        "setores_ou_grupos",
+        0,
+        traducoes_removidas_memoria={},
+    )
+    assert cmd_sem_poda.traducoes_removidas_memoria == {}
+
+    # 2. Remoção normal captura subárvore inteira em todos os idiomas, poda no redo e restaura no undo
+    cmd_rem = CmdRemoverRepeated(model, croqui, "setores_ou_grupos", 0)
+    assert set(cmd_rem.traducoes_removidas_memoria.keys()) == {"en", "es"}
+    assert set(cmd_rem.traducoes_removidas_memoria["en"].keys()) == {
+        "EnfTradRem0001",
+        "SetTradRem0001",
+    }
+
+    cmd_rem.executar_redo()
+    assert model.obter_entrada_traducao_memoria("en", "CrqTradRem0001", "resumo") is not None
+    assert model.obter_entrada_traducao_memoria("en", "SetTradRem0001", "descricao") is None
+    assert model.obter_entrada_traducao_memoria("en", "EnfTradRem0001", "descricao") is None
+    assert model.obter_sidecar_traducao("es") is None
+
+    cmd_rem.undo()
+    assert model.obter_entrada_traducao_memoria("en", "SetTradRem0001", "descricao") == (
+        EntradaTraducao(texto="Target sector", hash_origem=h, origem="ia")
+    )
+    assert model.obter_entrada_traducao_memoria("en", "EnfTradRem0001", "descricao") == (
+        EntradaTraducao(texto="First pitch", hash_origem=h, origem="humano")
+    )
+    assert model.obter_entrada_traducao_memoria("es", "SetTradRem0001", "descricao") == (
+        EntradaTraducao(texto="Sector objetivo", hash_origem=h, origem="ia")
+    )
+
+    # 3. Serialização normal, anonimizada e deserialização passiva (sem tocar no model)
+    dados = cmd_rem.serializar(anonimizado=False)
+    assert dados["traducoes_removidas_memoria"]["en"]["SetTradRem0001"]["descricao"]["texto"] == (
+        "Target sector"
+    )
+    dados_anon = cmd_rem.serializar(anonimizado=True)
+    assert (
+        dados_anon["traducoes_removidas_memoria"]["en"]["SetTradRem0001"]["descricao"]["texto"]
+        == f"<str len={len('Target sector')}>"
+    )
+
+    class _ModeloSentinela:
+        def __getattr__(self, nome: str) -> object:
+            raise AssertionError(f"Deserialização não deve acessar model.{nome}")
+
+    cmd_passivo = deserializar_comando(dados, _ModeloSentinela())  # type: ignore[arg-type]
+    assert isinstance(cmd_passivo, CmdRemoverRepeated)
+    assert cmd_passivo.traducoes_removidas_memoria == cmd_rem.traducoes_removidas_memoria
+
+    cmd_reconst = deserializar_comando(dados, model)
+    assert isinstance(cmd_reconst, CmdRemoverRepeated)
+    cmd_reconst.executar_redo()
+    assert model.obter_entrada_traducao_memoria("en", "SetTradRem0001", "descricao") is None
+    assert model.obter_sidecar_traducao("es") is None
+    cmd_reconst.undo()
+    assert model.obter_entrada_traducao_memoria("es", "SetTradRem0001", "descricao") is not None
+
+
+def test_cmd_alterar_campo_poda_traducoes_em_submensagem_e_oneof_e_preserva_primitivo() -> None:
+    """CmdAlterarCampo poda traduções ao remover/trocar submensagem ou oneof, e preserva ao limpar primitivo."""
+    from editor.core.traducoes_croqui import EntradaTraducao, SidecarTraducao, calcular_hash_origem
+
+    croqui = Croqui(uid="CrqAltTrad0001", nome="Croqui Alt", resumo="Texto original")
+    est = croqui.mapa_navegacao.conteudo.estacionamentos.add(
+        uid="EstAltTrad0001", nome="Estacionamento A"
+    )
+    marco = croqui.mapa_navegacao.conteudo.marcos.add(uid="MrcAltTrad0001", titulo="Marco 1")
+    assert est.uid == "EstAltTrad0001" and marco.uid == "MrcAltTrad0001"
+
+    sg = croqui.setores_ou_grupos.add()
+    setor = sg.setor.conteudo
+    setor.uid = "SetAltTrad0001"
+    esc = setor.escaladas.add(uid="EscAltTrad0001")
+    esc.via_multiplas_enfiadas.nome = "Parede"
+    enf = esc.via_multiplas_enfiadas.enfiadas.add(uid="EnfAltTrad0001")
+    enf.via_esportiva.descricao = "L1"
+
+    model = CroquiModel(croqui)
+    h = calcular_hash_origem("orig")
+    model.definir_sidecar_traducao_memoria(
+        "en",
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                "CrqAltTrad0001": {
+                    "resumo": EntradaTraducao(texto="Original text", hash_origem=h, origem="humano")
+                },
+                "EstAltTrad0001": {
+                    "nome": EntradaTraducao(texto="Parking A", hash_origem=h, origem="ia")
+                },
+                "MrcAltTrad0001": {
+                    "titulo": EntradaTraducao(texto="Waypoint 1", hash_origem=h, origem="ia")
+                },
+                "EscAltTrad0001": {
+                    "descricao": EntradaTraducao(texto="Wall", hash_origem=h, origem="ia")
+                },
+                "EnfAltTrad0001": {
+                    "descricao": EntradaTraducao(texto="Pitch 1", hash_origem=h, origem="humano")
+                },
+            },
+        ),
+    )
+
+    # 1. Limpar campo primitivo (resumo -> "") NÃO poda tradução em memória
+    cmd_prim = CmdAlterarCampo(model, croqui, "resumo", "")
+    assert cmd_prim.traducoes_removidas_memoria == {}
+    cmd_prim.executar_redo()
+    assert model.obter_entrada_traducao_memoria("en", "CrqAltTrad0001", "resumo") is not None
+    assert "traducoes_removidas_memoria" not in cmd_prim.serializar()
+
+    # 2. Substituir submensagem (mapa_navegacao) preservando EstAltTrad0001 poda apenas MrcAltTrad0001
+    mapa_novo = croqui_pb2.ArquivoMapaNavegacao()
+    mapa_novo.conteudo.estacionamentos.add(uid="EstAltTrad0001", nome="Estacionamento A")
+    cmd_sub = CmdAlterarCampo(model, croqui, "mapa_navegacao", mapa_novo)
+    assert list(cmd_sub.traducoes_removidas_memoria["en"].keys()) == ["MrcAltTrad0001"]
+    cmd_sub.executar_redo()
+    assert model.obter_entrada_traducao_memoria("en", "EstAltTrad0001", "nome") is not None
+    assert model.obter_entrada_traducao_memoria("en", "MrcAltTrad0001", "titulo") is None
+    cmd_sub.undo()
+    assert model.obter_entrada_traducao_memoria("en", "MrcAltTrad0001", "titulo") is not None
+
+    # Serialização + anonimização + round-trip no diário para CmdAlterarCampo
+    dados_sub = cmd_sub.serializar(anonimizado=False)
+    assert dados_sub["traducoes_removidas_memoria"]["en"]["MrcAltTrad0001"]["titulo"]["texto"] == (
+        "Waypoint 1"
+    )
+    dados_sub_anon = cmd_sub.serializar(anonimizado=True)
+    assert (
+        dados_sub_anon["traducoes_removidas_memoria"]["en"]["MrcAltTrad0001"]["titulo"]["texto"]
+        == f"<str len={len('Waypoint 1')}>"
+    )
+    cmd_sub_reconst = deserializar_comando(dados_sub, model)
+    assert isinstance(cmd_sub_reconst, CmdAlterarCampo)
+    cmd_sub_reconst.executar_redo()
+    assert model.obter_entrada_traducao_memoria("en", "MrcAltTrad0001", "titulo") is None
+    cmd_sub_reconst.undo()
+    assert model.obter_entrada_traducao_memoria("en", "MrcAltTrad0001", "titulo") is not None
+
+    # 3. Trocar variante oneof de Escalada (via_multiplas_enfiadas -> via_esportiva) poda enfiada e preserva escalada
+    nova_esp = croqui_pb2.ViaEsportiva(nome="Parede", descricao="Agora esportiva")
+    cmd_oneof = CmdAlterarCampo(model, esc, "via_esportiva", nova_esp)
+    assert list(cmd_oneof.traducoes_removidas_memoria["en"].keys()) == ["EnfAltTrad0001"]
+    cmd_oneof.executar_redo()
+    assert model.obter_entrada_traducao_memoria("en", "EscAltTrad0001", "descricao") is not None
+    assert model.obter_entrada_traducao_memoria("en", "EnfAltTrad0001", "descricao") is None
+    cmd_oneof.undo()
+    assert model.obter_entrada_traducao_memoria("en", "EnfAltTrad0001", "descricao") is not None

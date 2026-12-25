@@ -27,6 +27,7 @@ from editor.commands.comandos_protobuf import (
 )
 from editor.core.geometrias_poi import redimensionar_pois_proporcionalmente
 from editor.core.imagens_croqui import extrair_caminhos_imagens
+from editor.core.traducoes_croqui import extrair_uids_de_mensagem
 from editor.models.croqui_model import CroquiModel
 from editor.models.readonly_proxy import _copia_segura
 
@@ -183,6 +184,9 @@ class CroquiController:
                     caminhos_mantidos = {
                         c for item_novo in val_c for c in extrair_caminhos_imagens(item_novo)
                     }
+                    uids_mantidos = {
+                        u for item_novo in val_c for u in extrair_uids_de_mensagem(item_novo)
+                    }
                     colecao_atual = getattr(msg_alvo, nome_c)
                     raiz_raw = getattr(
                         self.model.obter_croqui_readonly(),
@@ -201,6 +205,13 @@ class CroquiController:
                         )
                         for cam in caminhos_mantidos:
                             cmd_rem.imagens_removidas_ram.pop(cam, None)
+                        for idioma_rem in list(cmd_rem.traducoes_removidas_memoria.keys()):
+                            for uid_mantido in uids_mantidos:
+                                cmd_rem.traducoes_removidas_memoria[idioma_rem].pop(
+                                    uid_mantido, None
+                                )
+                            if not cmd_rem.traducoes_removidas_memoria[idioma_rem]:
+                                cmd_rem.traducoes_removidas_memoria.pop(idioma_rem, None)
                         comandos.append(cmd_rem)
                     for idx_add, item_novo in enumerate(val_c):
                         comandos.append(
@@ -946,6 +957,7 @@ class CroquiController:
             index=indice_origem,
             valor_removido=item_origem,
             imagens_removidas_ram={},
+            traducoes_removidas_memoria={},
             context_path=ctx,
         )
         cmd_adicionar = CmdAdicionarRepeated(
@@ -1021,9 +1033,10 @@ class CroquiController:
             campo_nome="escaladas",
             index=indice_origem,
             valor_removido=item_origem,
+            imagens_removidas_ram={},
+            traducoes_removidas_memoria={},
             context_path=ctx,
         )
-        cmd_remover.imagens_removidas_ram.clear()
         cmd_adicionar = CmdAdicionarRepeated(
             model=self.model,
             alvo=setor_dest_raw,
@@ -1098,9 +1111,10 @@ class CroquiController:
             campo_nome="subpaginas",
             index=indice_origem,
             valor_removido=item_origem,
+            imagens_removidas_ram={},
+            traducoes_removidas_memoria={},
             context_path=ctx,
         )
-        cmd_remover.imagens_removidas_ram.clear()
         cmd_adicionar = CmdAdicionarRepeated(
             model=self.model,
             alvo=secao_dest_raw,

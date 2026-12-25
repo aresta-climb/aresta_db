@@ -18,7 +18,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -997,16 +997,17 @@ def compilar_pacote_traducao(
     campos_originais: Sequence[CampoOriginalTraduzivel],
     sidecar: SidecarTraducao,
     *,
-    validar_uids_orfaos: bool = True,
     transformador_markdown: Callable[[str], str] | None = None,
 ) -> traducao_croqui_pb2.PacoteTraducaoCroqui:
     """
     Valida e compila um `SidecarTraducao` no contrato binário enxuto `PacoteTraducaoCroqui`.
 
     Emite mapa direto `uid -> campo -> texto` e calcula `PrecomputadosTraducaoCroqui`
-    (origem agregada do pacote e flag/contagem de desatualização). Aplica `transformador_markdown`
-    somente nos campos Markdown marcados com `aplica_tabela_imagens=True`, mantendo `hash_origem`
-    comparado sempre contra o texto bruto pré-tabela.
+    (origem agregada do pacote e flag/contagem de desatualização). Entradas órfãs cujo
+    `(uid, campo)` não exista mais em `campos_originais` são podadas silenciosamente.
+    Aplica `transformador_markdown` somente nos campos Markdown marcados com
+    `aplica_tabela_imagens=True`, mantendo `hash_origem` comparado sempre contra o texto
+    bruto pré-tabela.
     """
     orig_valido = validar_idioma_original(idioma_original)
     if resolver_idioma_suportado(orig_valido) == sidecar.idioma:
@@ -1036,10 +1037,6 @@ def compilar_pacote_traducao(
         for nome_campo, entrada in sorted(campos_ent.items()):
             campo_orig = mapa_originais.get((uid, nome_campo))
             if campo_orig is None:
-                if validar_uids_orfaos:
-                    raise ErroValidacaoTraducao(
-                        f"Entrada órfã em i18n/{sidecar.idioma}.yaml: '{uid}.{nome_campo}' não existe no croqui."
-                    )
                 continue
 
             validar_integridade_markdown(campo_orig.texto_original, entrada.texto)
@@ -1192,3 +1189,158 @@ def diagnosticar_traducoes_croqui(
         itens=tuple(itens),
         chaves_orfas=tuple(orfas),
     )
+
+
+def extrair_uids_de_mensagem(msg: Any) -> list[str]:
+    """
+    Extrai recursivamente todos os `uid` não vazios presentes em uma mensagem
+    Protobuf ou `ReadOnlyProxy`, preservando multiplicidade para contagem.
+    """
+    uids: list[str] = []
+    if msg is None:
+        return uids
+
+    msg_real = getattr(msg, "_obj", msg)
+    if not hasattr(msg_real, "ListFields"):
+        return uids
+
+    for descriptor, valor in msg_real.ListFields():
+        if descriptor.name == "uid" and isinstance(valor, str):
+            uid_limpo = valor.strip()
+            if uid_limpo:
+                uids.append(uid_limpo)
+        elif descriptor.type == descriptor.TYPE_MESSAGE:
+            if isinstance(valor, (list, tuple)) or hasattr(valor, "extend"):
+                for item in valor:
+                    uids.extend(extrair_uids_de_mensagem(item))
+            else:
+                uids.extend(extrair_uids_de_mensagem(valor))
+    return uids
+
+
+def obter_traducoes_orfas_ao_remover(
+    croqui_raiz: Any,
+    item_removido: Any,
+    traducoes_em_memoria: Mapping[str, SidecarTraducao] | None,
+    *,
+    item_substituto: Any = None,
+) -> dict[str, dict[str, dict[str, dict[str, str]]]]:
+    """
+    Calcula quais entradas de tradução em memória se tornarão órfãs ao remover
+    `item_removido` de `croqui_raiz` (descontando UIDs preservados em `item_substituto`).
+
+    Retorna um snapshot serializável no formato:
+    `{idioma: {uid: {campo: {"texto": ..., "hash_origem": ..., "origem": ...}}}}`.
+    """
+    if croqui_raiz is None or item_removido is None or not traducoes_em_memoria:
+        return {}
+
+    uids_removidos = extrair_uids_de_mensagem(item_removido)
+    if not uids_removidos:
+        return {}
+
+    contagem_croqui = Counter(extrair_uids_de_mensagem(croqui_raiz))
+    contagem_removidos = Counter(uids_removidos)
+    contagem_substituto = Counter(extrair_uids_de_mensagem(item_substituto))
+
+    uids_orfaos = {
+        uid
+        for uid, qtd_rem in contagem_removidos.items()
+        if (contagem_croqui[uid] - qtd_rem + contagem_substituto[uid]) <= 0
+    }
+    if not uids_orfaos:
+        return {}
+
+    snapshot: dict[str, dict[str, dict[str, dict[str, str]]]] = {}
+    for idioma, sidecar in sorted(traducoes_em_memoria.items()):
+        entidades_idioma: dict[str, dict[str, dict[str, str]]] = {}
+        for uid in sorted(uids_orfaos):
+            campos_ent = sidecar.entidades.get(uid)
+            if not campos_ent:
+                continue
+            entidades_idioma[uid] = {
+                campo: {
+                    "texto": entrada.texto,
+                    "hash_origem": entrada.hash_origem,
+                    "origem": entrada.origem,
+                }
+                for campo, entrada in sorted(campos_ent.items())
+            }
+        if entidades_idioma:
+            snapshot[idioma] = entidades_idioma
+    return snapshot
+
+
+def podar_sidecar_traducao(
+    sidecar: SidecarTraducao,
+    chaves_validas: Collection[tuple[str, str]],
+) -> tuple[SidecarTraducao | None, int]:
+    """
+    Remove de `sidecar` todas as entradas `(uid, campo)` ausentes em `chaves_validas`.
+
+    Retorna `(sidecar_podado_ou_none, quantidade_removida)`. Quando nenhuma entrada
+    válida resta após a poda, o primeiro elemento é `None`.
+    """
+    conjunto_valido = (
+        chaves_validas if isinstance(chaves_validas, (set, frozenset)) else set(chaves_validas)
+    )
+    entidades_validas: dict[str, dict[str, EntradaTraducao]] = {}
+    qtd_removidas = 0
+
+    for uid, campos_ent in sidecar.entidades.items():
+        campos_mantidos: dict[str, EntradaTraducao] = {}
+        for nome_campo, entrada in campos_ent.items():
+            if (uid, nome_campo) in conjunto_valido:
+                campos_mantidos[nome_campo] = entrada
+            else:
+                qtd_removidas += 1
+        if campos_mantidos:
+            entidades_validas[uid] = campos_mantidos
+
+    if not entidades_validas:
+        return None, qtd_removidas
+    return SidecarTraducao(idioma=sidecar.idioma, entidades=entidades_validas), qtd_removidas
+
+
+def podar_traducoes_orfas_disco(
+    croqui_dir: Path,
+    campos_originais: Sequence[CampoOriginalTraduzivel],
+    *,
+    idioma_original: str,
+    persistir_no_disco: bool = True,
+) -> bool:
+    """
+    Poda entradas órfãs nos arquivos `i18n/<locale>.yaml` de `croqui_dir`.
+
+    Mantém as validações Fail-Fast de `idioma_original`, nomes BCP 47 e estrutura YAML.
+    Reescreve apenas os idiomas que perderam ao menos uma entrada órfã, remove o arquivo
+    `.yaml` caso todas as suas entradas tenham sido podadas e remove a pasta `i18n/` se
+    ela ficar vazia. Retorna `True` somente quando houve poda efetiva.
+    """
+    pasta_i18n = croqui_dir / "i18n"
+    if not pasta_i18n.is_dir():
+        return False
+
+    orig_valido = validar_idioma_original(idioma_original)
+    sidecars = carregar_todos_sidecars_disco(croqui_dir, idioma_original=orig_valido)
+    if not sidecars:
+        return False
+
+    chaves_validas = {(c.uid, c.campo) for c in campos_originais}
+    houve_poda = False
+    for locale, sidecar in sorted(sidecars.items()):
+        sidecar_podado, qtd_removidas = podar_sidecar_traducao(sidecar, chaves_validas)
+        if qtd_removidas == 0:
+            continue
+        houve_poda = True
+        if not persistir_no_disco:
+            continue
+        arq_yaml = pasta_i18n / f"{locale}.yaml"
+        if sidecar_podado is None:
+            arq_yaml.unlink(missing_ok=True)
+        else:
+            salvar_sidecar_traducao(arq_yaml, sidecar_podado)
+
+    if houve_poda and persistir_no_disco and pasta_i18n.is_dir() and not any(pasta_i18n.iterdir()):
+        pasta_i18n.rmdir()
+    return houve_poda

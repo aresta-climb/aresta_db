@@ -2094,37 +2094,30 @@ class DeployGeneratedTest(unittest.TestCase):
             db_dir = raiz / "database"
             out_dir = raiz / "generated"
 
-            # 1. Sidecar com UID órfão -> ErroValidacaoCompilacao causada por ErroValidacaoTraducao
-            c_orfao = db_dir / "croqui_orfao"
-            (c_orfao / "i18n").mkdir(parents=True)
-            (c_orfao / "croqui.yaml").write_text(
+            # 1. Sidecar com idioma não suportado -> ErroValidacaoCompilacao causada por ErroValidacaoTraducao
+            c_invalido = db_dir / "croqui_i18n_invalido"
+            (c_invalido / "i18n").mkdir(parents=True)
+            (c_invalido / "croqui.yaml").write_text(
                 f"uid: {gerar_uid()}\n"
-                "id: croqui_orfao\n"
-                "nome: Orfao\n"
+                "id: croqui_i18n_invalido\n"
+                "nome: Invalido\n"
                 "idioma_original: pt\n"
                 f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
                 encoding="utf-8",
             )
-            (c_orfao / "i18n" / "en.yaml").write_text(
-                "# SPDX-License-Identifier: ODbL-1.0\n"
-                "idioma: en\n"
-                "entidades:\n"
-                "  UidOrfao000001:\n"
-                "    resumo:\n"
-                "      texto: Orphan\n"
-                "      hash_origem: 0123456789abcdef\n"
-                "      origem: ia\n",
+            (c_invalido / "i18n" / "xx.yaml").write_text(
+                "# SPDX-License-Identifier: ODbL-1.0\nidioma: xx\nentidades: {}\n",
                 encoding="utf-8",
             )
-            with self.assertRaises(deploy_generated.ErroValidacaoCompilacao) as ctx_orfao:
+            with self.assertRaises(deploy_generated.ErroValidacaoCompilacao) as ctx_invalido:
                 deploy_generated.deploy(
                     out_dir,
-                    target_paths=[c_orfao],
+                    target_paths=[c_invalido],
                     database_dir=db_dir,
                     is_producao=False,
                     sair_ao_falhar=False,
                 )
-            self.assertIsInstance(ctx_orfao.exception.__cause__, ErroValidacaoTraducao)
+            self.assertIsInstance(ctx_invalido.exception.__cause__, ErroValidacaoTraducao)
 
             # 2. Croqui com sidecar i18n/ mas sem idioma_original -> ErroValidacaoTraducao
             c_sem_idioma = db_dir / "croqui_sem_idioma"
@@ -2149,6 +2142,13 @@ class DeployGeneratedTest(unittest.TestCase):
                     sair_ao_falhar=False,
                 )
             self.assertIsInstance(ctx_sem_idioma.exception.__cause__, ErroValidacaoTraducao)
+            with self.assertRaises(ErroValidacaoTraducao):
+                deploy_generated.sincronizar_traducoes_exportaveis(
+                    c_sem_idioma,
+                    out_dir / "croqui_sem_idioma",
+                    {"id": "croqui_sem_idioma"},
+                    {},
+                )
 
             # 3. Vazamento de Shadow State dentro de i18n/*.yaml (modo RAM) -> ValueError / RuntimeError
             c_vazado = db_dir / "croqui_vazado_i18n"
@@ -2206,6 +2206,122 @@ class DeployGeneratedTest(unittest.TestCase):
             )
             self.assertEqual(len(indice.croquis), 1)
             self.assertEqual(indice.croquis[0].precomputados.tamanho_download_bytes, 1000)
+
+    def test_deploy_poda_traducoes_orfas_e_omite_pacote_vazio(self):
+        import tempfile
+
+        from aresta_api.proto.generated import traducao_croqui_pb2
+        from editor.core.traducoes_croqui import (
+            EntradaTraducao,
+            SidecarTraducao,
+            calcular_hash_origem,
+            salvar_sidecar_traducao,
+        )
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            raiz = Path(tmp_dir)
+            db_dir = raiz / "database"
+            out_dir = raiz / "generated"
+
+            uid_c = gerar_uid()
+            c_dir = db_dir / "croqui_orfao_ok"
+            (c_dir / "i18n").mkdir(parents=True)
+            (c_dir / "croqui.yaml").write_text(
+                "# SPDX-License-Identifier: ODbL-1.0\n"
+                "# Copyright (C) 2026 Aresta Climb Contributors\n"
+                f"uid: {uid_c}\n"
+                "id: croqui_orfao_ok\n"
+                "nome: Croqui Orfao OK\n"
+                "resumo: Resumo vivo\n"
+                "idioma_original: pt-BR\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            h_resumo = calcular_hash_origem("Resumo vivo")
+            salvar_sidecar_traducao(
+                c_dir / "i18n" / "en.yaml",
+                SidecarTraducao(
+                    idioma="en",
+                    entidades={
+                        uid_c: {
+                            "resumo": EntradaTraducao(
+                                texto="Live summary", hash_origem=h_resumo, origem="humano"
+                            )
+                        },
+                        "UidOrfao000001": {
+                            "descricao": EntradaTraducao(
+                                texto="Orphan", hash_origem=h_resumo, origem="ia"
+                            )
+                        },
+                    },
+                ),
+            )
+            salvar_sidecar_traducao(
+                c_dir / "i18n" / "fr.yaml",
+                SidecarTraducao(
+                    idioma="fr",
+                    entidades={
+                        "UidOrfao000001": {
+                            "descricao": EntradaTraducao(
+                                texto="Orphelin", hash_origem=h_resumo, origem="ia"
+                            )
+                        }
+                    },
+                ),
+            )
+            # Pacote antigo de fr.binarypb deve ser removido após a poda
+            (out_dir / "croqui_orfao_ok" / "traducoes").mkdir(parents=True)
+            (out_dir / "croqui_orfao_ok" / "traducoes" / "fr.binarypb").write_bytes(b"antigo")
+
+            deploy_generated.deploy(
+                out_dir,
+                target_paths=[c_dir],
+                database_dir=db_dir,
+                is_producao=False,
+                sair_ao_falhar=False,
+            )
+
+            pacote_en_path = out_dir / "croqui_orfao_ok" / "traducoes" / "en.binarypb"
+            self.assertTrue(pacote_en_path.is_file())
+            self.assertFalse((out_dir / "croqui_orfao_ok" / "traducoes" / "fr.binarypb").exists())
+            self.assertFalse((c_dir / "i18n" / "fr.yaml").exists())
+
+            pacote_en = traducao_croqui_pb2.PacoteTraducaoCroqui()
+            pacote_en.ParseFromString(pacote_en_path.read_bytes())
+            self.assertEqual(list(pacote_en.entidades.keys()), [uid_c])
+            self.assertEqual(pacote_en.entidades[uid_c].campos["resumo"], "Live summary")
+
+            # Compilação direta sobre sidecar contendo apenas órfãos (ex.: modo RAM sem escrita prévia)
+            # não emite .binarypb vazio e remove pacotes/pasta traducoes/ obsoletos
+            c_so_orfao = db_dir / "croqui_so_orfao"
+            (c_so_orfao / "i18n").mkdir(parents=True)
+            salvar_sidecar_traducao(
+                c_so_orfao / "i18n" / "es.yaml",
+                SidecarTraducao(
+                    idioma="es",
+                    entidades={
+                        "UidOrfao000001": {
+                            "descricao": EntradaTraducao(
+                                texto="Huerfano", hash_origem=h_resumo, origem="ia"
+                            )
+                        }
+                    },
+                ),
+            )
+            dest_so_orfao = out_dir / "croqui_so_orfao"
+            (dest_so_orfao / "traducoes").mkdir(parents=True)
+            (dest_so_orfao / "traducoes" / "es.binarypb").write_bytes(b"obsoleto")
+
+            ext = deploy_generated.sincronizar_traducoes_exportaveis(
+                c_so_orfao,
+                dest_so_orfao,
+                {"uid": uid_c, "id": "croqui_so_orfao", "idioma_original": "pt-BR"},
+                {},
+            )
+            self.assertEqual(ext, [])
+            self.assertFalse((dest_so_orfao / "traducoes").exists())
 
 
 if __name__ == "__main__":

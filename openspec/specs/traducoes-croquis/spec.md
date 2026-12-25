@@ -25,7 +25,7 @@ A migração `0010_idioma_original_e_uids_traducao.py` (`MIGRATION_ID = 10`, `AF
 - **THEN** a entidade recebe automaticamente um `uid` Base62 de 14 caracteres indexado no `CroquiModel`, gravado como primeira chave no YAML e validado por `sanear_uids_croqui` e `auditar_uids_database`
 
 ### Requirement: Sidecars YAML por idioma, validação Fail-Fast e compilação
-O sistema SHALL armazenar traduções em `database/<croqui_id>/i18n/<locale>.yaml` (SPDX ODbL-1.0) usando tags BCP 47 canônicas (`pt-BR`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar`), validando fail-fast `idioma_original` (qualquer tag BCP 47 válida), negociação hierárquica BCP 47 (impedindo sidecar equivalente ao idioma original), `origem` em `ia`/`humano`, integridade de links/imagens Markdown e ausência de chaves órfãs no build, aplicando `aplicar_tabela_nas_imagens` ao texto compilado nos campos Markdown compatíveis com `compilar_croqui`.
+O sistema SHALL armazenar traduções em `database/<croqui_id>/i18n/<locale>.yaml` (SPDX ODbL-1.0) usando tags BCP 47 canônicas (`pt-BR`, `en`, `es`, `fr`, `de`, `it`, `nl`, `ja`, `ar`), validando fail-fast `idioma_original` (qualquer tag BCP 47 válida), negociação hierárquica BCP 47 (impedindo sidecar equivalente ao idioma original), `origem` em `ia`/`humano` e integridade de links/imagens Markdown, aplicando `aplicar_tabela_nas_imagens` ao texto compilado nos campos Markdown compatíveis com `compilar_croqui`. Durante saneamento e compilação, entradas órfãs cujo `(uid, campo)` não exista mais no croqui SHALL ser podadas automaticamente sem falhar o build.
 
 #### Scenario: Validador bloqueia alteração acidental de imagem ou URL pela IA
 - **WHEN** uma tradução Markdown altera ou omite um caminho `imagens/mapa.webp` ou uma URL `https://...` presente no texto original
@@ -35,9 +35,10 @@ O sistema SHALL armazenar traduções em `database/<croqui_id>/i18n/<locale>.yam
 - **WHEN** um sidecar `i18n/ja.yaml` possui uma entrada em dia (`origem: humano`) com imagem Markdown e outra desatualizada (`origem: ia`)
 - **THEN** a compilação gera `traducoes/ja.binarypb` com `desatualizada=False` (`OrigemTraducao.HUMANO`) e legenda convertida por `aplicar_tabela_nas_imagens`, `desatualizada=True` (`OrigemTraducao.IA`), registra o arquivo em `Croqui.arquivos_externos` e `arquivos_serving.yaml`, e o diff/resumo de PR exibe traduções em seção própria sem tratá-las como `DiffImagem`
 
-#### Scenario: Chaves órfãs em sidecars falham no build mas não travam diagnóstico do Editor
-- **WHEN** um sidecar `i18n/en.yaml` referencia um `(uid, campo)` removido do croqui
-- **THEN** `compilar_pacote_traducao(validar_uids_orfaos=True)` falha ruidosamente no build/CI, enquanto `diagnosticar_traducoes_croqui` ignora a chave órfã no denominador e a reporta separadamente sem impedir a abertura do croqui no Editor
+#### Scenario: Chaves órfãs em sidecars são podadas automaticamente no saneamento e na compilação
+- **WHEN** um sidecar `i18n/en.yaml` referencia um `(uid, campo)` inexistente no croqui durante `corrigir_database` ou compilação de pacotes de tradução
+- **THEN** `corrigir_database` remove as entradas órfãs dos arquivos `i18n/*.yaml` (removendo o arquivo e o diretório `i18n/` caso fiquem vazios) de forma idempotente e sem falhar o build
+- **AND** a compilação ignora eventuais chaves órfãs remanescentes ao montar `PacoteTraducaoCroqui` (omitindo e removendo `.binarypb` para idiomas que fiquem vazios), enquanto `diagnosticar_traducoes_croqui` continua ignorando órfãos no denominador e reportando-os separadamente
 
 ### Requirement: Corte limpo de ResumoCroqui.resumo e ResumoCroqui.descricao no índice
 O pipeline de compilação (`deploy_generated.py` e `preparar_submissao_lib.py`) SHALL deixar de popular `ResumoCroqui.resumo` e `ResumoCroqui.descricao` ao construir `indice.binarypb` e `indice.yaml`, removendo `sintetizar_retrocompatibilidade_resumo_v4`, propagando `db_dir` em `passo_c_gerar_indice` e incluindo `pasta_anexos` e `pasta_traducoes` em `tamanho_download_bytes`.
@@ -54,11 +55,16 @@ O motor `avaliador_nota_qualidade.py` SHALL registrar `etapa2_traducoes_croqui` 
 - **THEN** `etapa2_traducoes_croqui` pontua `50/100` sem ler o disco na UI thread, atualiza imediatamente o `WidgetPainelQualidade` via sinal `traducoes_alteradas` e eleva `nota_maxima` do catálogo para `9080`
 
 ### Requirement: Buffer transacional, ComandoEditor e aba Traduções no Editor Desktop
-O Editor Desktop SHALL manter traduções em buffer de memória no `CroquiModel` (carregado em background em `carregador_croqui.py` e persistido somente no salvamento explícito), executar toda edição via subclasses de `ComandoEditor` serializáveis no `GerenciadorDiario` e oferecer a aba lazy-loaded `page:traducoes` com revisão lado a lado e preview Markdown único.
+O Editor Desktop SHALL manter traduções em buffer de memória no `CroquiModel` (carregado em background em `carregador_croqui.py` e persistido somente no salvamento explícito), executar toda edição via subclasses de `ComandoEditor` serializáveis no `GerenciadorDiario`, podar reversivelmente traduções órfãs nos comandos de remoção de entidades e oferecer a aba lazy-loaded `page:traducoes` com revisão lado a lado e preview Markdown único.
 
 #### Scenario: Edição, Undo/Redo, recuperação de diário e Descartar alterações
 - **WHEN** o usuário edita uma tradução na aba `page:traducoes`, aciona Desfazer/Refazer ou fecha descartando alterações (`Discard`)
 - **THEN** o comando grava no `GerenciadorDiario` sem erro e é restaurável por `deserializar_comando`, o arquivo `i18n/<locale>.yaml` só é escrito em disco ao salvar o croqui (nunca corrompendo `Discard`), e o `Croqui.idioma_original` na aba Dados usa seletor fechado com os 9 idiomas suportados
+
+#### Scenario: Remoção de entidade poda traduções órfãs com Undo/Redo e preserva traduções em migrações
+- **WHEN** o usuário remove uma entidade traduzível (ou subárvore como setor, grupo, escalada, enfiada, POI, estacionamento, trecho, marco, patrocinador ou subpágina) via comando de histórico do Editor
+- **THEN** o comando remove atomicamente as traduções pertencentes aos UIDs órfãos do buffer em memória em todos os idiomas no `redo()`, restaura todas elas no `undo()` e serializa/deserializa esse snapshot no `GerenciadorDiario`
+- **AND** quando uma entidade é movida entre pais (`migrar_setor`, `migrar_escalada`, `migrar_pagina`) ou um campo textual tem seu texto limpo temporariamente, suas traduções em memória permanecem preservadas
 
 ### Requirement: Ferramentas MCP para listagem e gravação segura de traduções
 O `ServidorMCP` SHALL expor `aresta_listar_traducoes_pendentes` e `aresta_salvar_traducoes_croqui` no catálogo unificado (`registro_ferramentas.py`), retornando `traducao_anterior` e `origem_anterior` para entradas desatualizadas e gravando traduções em lote no buffer do `CroquiModel` via `ComandoSalvarLoteTraducoes` após validar integridade Markdown e calcular `hash_origem`.

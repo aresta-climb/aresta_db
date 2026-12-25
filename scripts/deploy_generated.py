@@ -1050,7 +1050,6 @@ def sincronizar_traducoes_exportaveis(
         cache_md=cache_md,
     )
     croqui_uid = str(croqui_data.get("uid") or "").strip()
-    dest_traducoes.mkdir(parents=True, exist_ok=True)
 
     nomes_validos: set[str] = set()
     arquivos_externos: list[dict[str, str]] = []
@@ -1060,9 +1059,11 @@ def sincronizar_traducoes_exportaveis(
             idioma_original=idioma_orig,
             campos_originais=campos_originais,
             sidecar=sidecar,
-            validar_uids_orfaos=True,
             transformador_markdown=aplicar_tabela_nas_imagens,
         )
+        if not pacote.entidades:
+            continue
+        dest_traducoes.mkdir(parents=True, exist_ok=True)
         dados_bin = pacote.SerializeToString(deterministic=True)
         nome_bin = f"{locale}.binarypb"
         nomes_validos.add(nome_bin)
@@ -1077,9 +1078,12 @@ def sincronizar_traducoes_exportaveis(
             }
         )
 
-    for arq_dest in dest_traducoes.glob("*.binarypb"):
-        if arq_dest.name not in nomes_validos:
-            arq_dest.unlink(missing_ok=True)
+    if dest_traducoes.is_dir():
+        for arq_dest in dest_traducoes.glob("*.binarypb"):
+            if arq_dest.name not in nomes_validos:
+                arq_dest.unlink(missing_ok=True)
+        if not any(dest_traducoes.iterdir()):
+            dest_traducoes.rmdir()
 
     return arquivos_externos
 

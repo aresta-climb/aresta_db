@@ -21,8 +21,12 @@ from editor.core.traducoes_croqui import (
     compilar_pacote_traducao,
     diagnosticar_traducoes_croqui,
     extrair_campos_traduziveis_croqui,
+    extrair_uids_de_mensagem,
     idiomas_alvo_para,
     normalizar_tag_bcp47,
+    obter_traducoes_orfas_ao_remover,
+    podar_sidecar_traducao,
+    podar_traducoes_orfas_disco,
     resolver_idioma_suportado,
     rotulo_idioma,
     salvar_sidecar_traducao,
@@ -520,10 +524,10 @@ def test_sidecar_yaml_salvar_carregar_spdx_e_validacoes_fail_fast(tmp_path: Path
         carregar_todos_sidecars_disco(tmp_path, idioma_original="pt-BR")
 
 
-def test_compilar_pacote_traducao_aplica_tabela_imagens_marca_desatualizada_e_rejeita_orfaos(
+def test_compilar_pacote_traducao_aplica_tabela_imagens_marca_desatualizada_e_ignora_orfaos(
     tmp_path: Path,
 ) -> None:
-    """Valida compilação para PacoteTraducaoCroqui (com tabela de imagens, desatualizada e órfãos)."""
+    """Valida compilação para PacoteTraducaoCroqui (com tabela de imagens, desatualizada e poda de órfãos)."""
     croqui_dir, dados = _construir_croqui_completo_em_disco(tmp_path)
     campos = extrair_campos_traduziveis_croqui(dados, croqui_path=croqui_dir)
     por_chave = {(c.uid, c.campo): c for c in campos}
@@ -634,7 +638,7 @@ def test_compilar_pacote_traducao_aplica_tabela_imagens_marca_desatualizada_e_re
     )
     assert pacote_vazio.precomputados.total_campos_traduzidos == 0
 
-    # Órfão falha ruidosamente no build
+    # Entradas órfãs são ignoradas silenciosamente no build sem falhar a compilação
     sidecar_orfao = SidecarTraducao(
         idioma="en",
         entidades={
@@ -645,14 +649,18 @@ def test_compilar_pacote_traducao_aplica_tabela_imagens_marca_desatualizada_e_re
             }
         },
     )
-    with pytest.raises(ErroValidacaoTraducao, match="órfã"):
-        compilar_pacote_traducao(
-            croqui_uid="CrqUid00000001",
-            idioma_original="pt-BR",
-            campos_originais=campos,
-            sidecar=sidecar_orfao,
-            validar_uids_orfaos=True,
-        )
+    pacote_so_orfao = compilar_pacote_traducao(
+        croqui_uid="CrqUid00000001",
+        idioma_original="pt-BR",
+        campos_originais=campos,
+        sidecar=sidecar_orfao,
+    )
+    assert len(pacote_so_orfao.entidades) == 0
+    assert pacote_so_orfao.precomputados.total_campos_traduzidos == 0
+    assert (
+        pacote_so_orfao.precomputados.origem_geral
+        == traducao_croqui_pb2.OrigemTraducaoPacote.INDEFINIDO
+    )
 
 
 def test_diagnosticar_traducoes_croqui_em_memoria_e_orfas(tmp_path: Path) -> None:
@@ -771,7 +779,7 @@ def test_casos_borda_cache_md_markdown_tabela_orfaos_e_leitura_disco(tmp_path: P
         == []
     )
 
-    # Compilação preservando imagem já envolta em tabela e ignorando órfão quando validar_uids_orfaos=False
+    # Compilação preservando imagem já envolta em tabela e ignorando órfão automaticamente
     sidecar_en = SidecarTraducao(
         idioma="en",
         entidades={
@@ -803,12 +811,12 @@ def test_casos_borda_cache_md_markdown_tabela_orfaos_e_leitura_disco(tmp_path: P
         idioma_original="pt-BR",
         campos_originais=campos,
         sidecar=sidecar_en,
-        validar_uids_orfaos=False,
     )
     assert (
         pacote.entidades["CrqCache000001"].campos["paginas.regras.conteudo"]
         == "| ![Already tabled](imagens/t.webp) |"
     )
+    assert "OrfaoUid" not in pacote.entidades
 
     with pytest.raises(ErroValidacaoTraducao, match="não pode coincidir"):
         compilar_pacote_traducao(
@@ -835,3 +843,228 @@ def test_casos_borda_cache_md_markdown_tabela_orfaos_e_leitura_disco(tmp_path: P
     # Diagnóstico sem disco e sem memória
     rel_vazio = diagnosticar_traducoes_croqui({"uid": "CrqSem00000001", "resumo": "Oi"})
     assert rel_vazio.faltando == 8
+
+
+def test_extrair_uids_de_mensagem_e_obter_traducoes_orfas_ao_remover() -> None:
+    """Valida extração recursiva de UIDs e cálculo de traduções órfãs com e sem substituto."""
+    from editor.models.readonly_proxy import ReadOnlyProxy
+
+    croqui = croqui_pb2.Croqui(uid="CrqRaiz0000001", idioma_original="pt-BR", resumo="Resumo")
+    elem = croqui.setores_ou_grupos.add()
+    setor = elem.setor.conteudo
+    setor.uid = "SetorA00000001"
+    setor.nome = "Setor A"
+    esc = setor.escaladas.add()
+    esc.uid = "EscMulti000001"
+    esc.via_multiplas_enfiadas.nome = "Via Longa"
+    enf1 = esc.via_multiplas_enfiadas.enfiadas.add()
+    enf1.uid = "Enf01000000001"
+    enf1.via_esportiva.descricao = "Primeira enfiada"
+    enf2 = esc.via_multiplas_enfiadas.enfiadas.add()
+    enf2.uid = "   "
+
+    est = croqui.mapa_navegacao.conteudo.estacionamentos.add()
+    est.uid = "Estac000000001"
+    est.nome = "Estacionamento"
+    marco = croqui.mapa_navegacao.conteudo.marcos.add()
+    marco.uid = "Marco000000001"
+    marco.titulo = "Bifurcação"
+
+    # Extração recursiva incluindo ReadOnlyProxy, None e objeto não-Protobuf
+    assert extrair_uids_de_mensagem(None) == []
+    assert extrair_uids_de_mensagem("texto_simples") == []
+    uids_raiz = extrair_uids_de_mensagem(ReadOnlyProxy(croqui))
+    assert sorted(uids_raiz) == sorted(
+        [
+            "CrqRaiz0000001",
+            "SetorA00000001",
+            "EscMulti000001",
+            "Enf01000000001",
+            "Estac000000001",
+            "Marco000000001",
+        ]
+    )
+
+    h = calcular_hash_origem("x")
+    traducoes_mem = {
+        "en": SidecarTraducao(
+            idioma="en",
+            entidades={
+                "CrqRaiz0000001": {
+                    "resumo": EntradaTraducao(texto="Summary", hash_origem=h, origem="humano")
+                },
+                "SetorA00000001": {
+                    "descricao": EntradaTraducao(texto="Sector A", hash_origem=h, origem="ia")
+                },
+                "Enf01000000001": {
+                    "descricao": EntradaTraducao(texto="Pitch 1", hash_origem=h, origem="humano")
+                },
+                "Estac000000001": {
+                    "nome": EntradaTraducao(texto="Parking", hash_origem=h, origem="ia")
+                },
+                "Marco000000001": {
+                    "titulo": EntradaTraducao(texto="Fork", hash_origem=h, origem="ia")
+                },
+            },
+        ),
+        "es": SidecarTraducao(
+            idioma="es",
+            entidades={
+                "SetorA00000001": {
+                    "descricao": EntradaTraducao(texto="Sector A es", hash_origem=h, origem="ia")
+                }
+            },
+        ),
+    }
+
+    # Entradas vazias/nulas ou item sem UID retornam dicionário vazio
+    assert obter_traducoes_orfas_ao_remover(None, elem, traducoes_mem) == {}
+    assert obter_traducoes_orfas_ao_remover(croqui, None, traducoes_mem) == {}
+    assert obter_traducoes_orfas_ao_remover(croqui, elem, {}) == {}
+    assert obter_traducoes_orfas_ao_remover(croqui, croqui_pb2.Escalada(), traducoes_mem) == {}
+
+    # Remover o setor captura suas traduções e da enfiada filha em todos os idiomas, preservando raiz
+    orfas_setor = obter_traducoes_orfas_ao_remover(ReadOnlyProxy(croqui), elem, traducoes_mem)
+    assert orfas_setor == {
+        "en": {
+            "Enf01000000001": {
+                "descricao": {"texto": "Pitch 1", "hash_origem": h, "origem": "humano"}
+            },
+            "SetorA00000001": {
+                "descricao": {"texto": "Sector A", "hash_origem": h, "origem": "ia"}
+            },
+        },
+        "es": {
+            "SetorA00000001": {
+                "descricao": {"texto": "Sector A es", "hash_origem": h, "origem": "ia"}
+            }
+        },
+    }
+
+    # Substituir mapa_navegacao preservando Estac000000001 poda apenas Marco000000001
+    mapa_substituto = croqui_pb2.ArquivoMapaNavegacao()
+    est_keep = mapa_substituto.conteudo.estacionamentos.add()
+    est_keep.uid = "Estac000000001"
+    orfas_mapa = obter_traducoes_orfas_ao_remover(
+        croqui,
+        croqui.mapa_navegacao,
+        traducoes_mem,
+        item_substituto=mapa_substituto,
+    )
+    assert orfas_mapa == {
+        "en": {"Marco000000001": {"titulo": {"texto": "Fork", "hash_origem": h, "origem": "ia"}}}
+    }
+
+    # Item cujos UIDs todos continuam presentes (ou sem tradução) retorna vazio
+    orfas_preservadas = obter_traducoes_orfas_ao_remover(
+        croqui,
+        croqui.mapa_navegacao,
+        traducoes_mem,
+        item_substituto=croqui.mapa_navegacao,
+    )
+    assert orfas_preservadas == {}
+
+    esc_sem_trad = croqui_pb2.Escalada(uid="EscSemTrad0001")
+    assert obter_traducoes_orfas_ao_remover(croqui, esc_sem_trad, traducoes_mem) == {}
+
+
+def test_podar_sidecar_traducao_e_podar_traducoes_orfas_disco(tmp_path: Path) -> None:
+    """Valida poda pura em memória e poda idempotente em disco (incluindo remoção de arquivo/pasta vazia e modo RAM)."""
+    h = calcular_hash_origem("Resumo válido")
+    sidecar_misto = SidecarTraducao(
+        idioma="en",
+        entidades={
+            "Crq00000000001": {
+                "resumo": EntradaTraducao(texto="Valid summary", hash_origem=h, origem="humano"),
+                "campo_orfao": EntradaTraducao(texto="Drop field", hash_origem=h, origem="ia"),
+            },
+            "UidOrfao000001": {
+                "descricao": EntradaTraducao(texto="Drop entity", hash_origem=h, origem="ia")
+            },
+        },
+    )
+    podado, qtd = podar_sidecar_traducao(sidecar_misto, [("Crq00000000001", "resumo")])
+    assert qtd == 2
+    assert podado is not None
+    assert list(podado.entidades.keys()) == ["Crq00000000001"]
+    assert list(podado.entidades["Crq00000000001"].keys()) == ["resumo"]
+
+    podado_vazio, qtd_vazio = podar_sidecar_traducao(sidecar_misto, set())
+    assert podado_vazio is None
+    assert qtd_vazio == 3
+
+    # Sem pasta i18n/ ou com pasta i18n/ vazia retorna False
+    campos_orig = extrair_campos_traduziveis_croqui(
+        {"uid": "Crq00000000001", "idioma_original": "pt-BR", "resumo": "Resumo válido"}
+    )
+    assert podar_traducoes_orfas_disco(tmp_path, campos_orig, idioma_original="pt-BR") is False
+    (tmp_path / "i18n").mkdir()
+    assert podar_traducoes_orfas_disco(tmp_path, campos_orig, idioma_original="pt-BR") is False
+
+    # Modo RAM (persistir_no_disco=False) sinaliza True sem alterar disco
+    arq_en = tmp_path / "i18n" / "en.yaml"
+    arq_fr = tmp_path / "i18n" / "fr.yaml"
+    arq_es = tmp_path / "i18n" / "es.yaml"
+    salvar_sidecar_traducao(arq_en, sidecar_misto)
+    salvar_sidecar_traducao(
+        arq_fr,
+        SidecarTraducao(
+            idioma="fr",
+            entidades={
+                "UidOrfao000001": {
+                    "descricao": EntradaTraducao(texto="Orphelin", hash_origem=h, origem="ia")
+                }
+            },
+        ),
+    )
+    salvar_sidecar_traducao(
+        arq_es,
+        SidecarTraducao(
+            idioma="es",
+            entidades={
+                "Crq00000000001": {
+                    "resumo": EntradaTraducao(
+                        texto="Resumen válido", hash_origem=h, origem="humano"
+                    )
+                }
+            },
+        ),
+    )
+    conteudo_en_antes = arq_en.read_text(encoding="utf-8")
+    assert (
+        podar_traducoes_orfas_disco(
+            tmp_path, campos_orig, idioma_original="pt-BR", persistir_no_disco=False
+        )
+        is True
+    )
+    assert arq_en.read_text(encoding="utf-8") == conteudo_en_antes
+    assert arq_fr.exists()
+
+    # Modo disco poda en.yaml, exclui fr.yaml (ficou vazio) e mantém es.yaml intacto; 2ª rodada é idempotente
+    assert (
+        podar_traducoes_orfas_disco(
+            tmp_path, campos_orig, idioma_original="pt-BR", persistir_no_disco=True
+        )
+        is True
+    )
+    assert not arq_fr.exists()
+    assert arq_en.exists()
+    assert arq_es.exists()
+    en_recarregado = carregar_sidecar_traducao(
+        arq_en, idioma_esperado="en", idioma_original="pt-BR"
+    )
+    assert list(en_recarregado.entidades.keys()) == ["Crq00000000001"]
+    assert list(en_recarregado.entidades["Crq00000000001"].keys()) == ["resumo"]
+    assert (
+        podar_traducoes_orfas_disco(
+            tmp_path, campos_orig, idioma_original="pt-BR", persistir_no_disco=True
+        )
+        is False
+    )
+
+    # Quando todos os idiomas ficam sem entradas válidas após poda, a própria pasta i18n/ é removida
+    assert (
+        podar_traducoes_orfas_disco(tmp_path, [], idioma_original="pt-BR", persistir_no_disco=True)
+        is True
+    )
+    assert not (tmp_path / "i18n").exists()
