@@ -1,0 +1,258 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  0CFMALvnC4yvfR:
+    descricao:
+      texto: Progetto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  3M6IgZsc17xH17:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guida di Arrampicata Pedra do Zé
+
+        ![Copertina](imagens/capa_p0.webp)
+
+        **Bairro dos Bentos-Lúcios - Luminosa - MG**
+        **2020**
+      hash_origem: f181fdf6a9413040
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Indicazioni per gli Arrampicatori
+
+        ![Sfondo](imagens/orientacoes_aos_escaladores_p0_i0.webp)
+
+        ## Sicurezza
+        L'arrampicata è uno sport che espone al rischio di incidenti e il soccorso esterno potrebbe non essere disponibile. Tenendone conto, la scelta di praticare questa attività ricade sotto la vostra responsabilità. Siete responsabili della vostra sicurezza. Le azioni individuali non devono mettere a rischio le persone circostanti né l'ambiente, pertanto prestate la massima attenzione a questi aspetti.
+
+        ## Calabroni, Vespe e Api
+        Trattandosi di un settore di arrampicata recente, si raccomanda di portare con sé un insetticida (es. spray a lunga gittata come Alcance) per allontanare calabroni e vespe; nel caso delle api, non utilizzate il veleno e calatevi dal punto in cui vi trovate il più rapidamente possibile. È stato individuato uno sciame in cima al totem, sulla faccia opposta rispetto alla via nº 20 "Se meu fusca escalasse".
+
+        ## Ambiente
+        La libertà di accesso alle montagne e alle falesie va goduta in modo responsabile ed è un diritto fondamentale. Dobbiamo sempre praticare le nostre attività in modo rispettoso dell'ambiente ed essere proattivi nella conservazione della natura. Rispettate le restrizioni e le regole di accesso concordate dagli arrampicatori locali con i proprietari.
+
+        ## Apertura delle Vie
+        L'apertura di una via è un atto creativo. Deve essere eseguita con uno stile all'altezza delle tradizioni del luogo e dimostrare responsabilità verso la comunità locale degli arrampicatori e le esigenze dei futuri ripetitori.
+
+        ---
+        *Testi estratti dalla Dichiarazione del Tirolo (Etica negli ambienti di montagna), consultabile integralmente qui: https://www.theuiaa.org/declarations/tyrol-declaration/.
+      hash_origem: 1b3495a38cc75c80
+      origem: ia
+  54jSG0kw9ohztZ:
+    descricao:
+      texto: 'Via trad. Materiale: 1 serie di friend #.4-5 + dadi + sosta.'
+      hash_origem: 46fd3fa6afd6d111
+      origem: ia
+  5TRykzQ8XG8LU8:
+    conteudo:
+      texto: |-
+        # Ringraziamenti
+
+        ![Linea della via "Homem Curado" - Relazione rif. nº 18](imagens/agradecimentos_p0_i0.webp)
+
+        Un ringraziamento postumo al Sig. José Luis, precedente proprietario che inizialmente concesse l'accesso al settore di arrampicata. Ringrazio la vedova e attuale proprietaria, Dona Rose, per continuare a consentire l'accesso. Un grazie agli amici arrampicatori che hanno contribuito in ogni modo affinché questo settore diventasse realtà. A tutti il mio grazie! Bito Meyer, Diego Serrano (Kri), Rodrigo (Braga), Fernando Aranha, Karina Filgueiras, Paula Manso, Renato (Mineiro), Edu Felício, Marcio Rosa, Claudia Faria, Antero Macedo, Débora Abe, Luiz Coslope (per l'accesso alle immagini del drone), Azeite e Dionísio, e a tutti coloro che non sono stati citati in questa lista!
+
+        Come diceva John Muir: "Le montagne mi chiamano e devo andare".
+
+        Buone arrampicate!
+
+        **Bruno Matta (Kbeça)**
+
+        ![Arrampicatore](imagens/agradecimentos_p1_i0.webp)
+
+        > [!IMPORTANT]
+        > **ATTENZIONE!**
+        > QUESTA È UNA PROPRIETÀ PRIVATA
+        > RISPETTATE LE REGOLE!
+      hash_origem: 8011a5618757e047
+      origem: ia
+    titulo:
+      texto: Ringraziamenti
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  9Gse2Ax9VfEGFi:
+    descricao:
+      texto: Protezioni fisse. 12 spit + sosta.
+      hash_origem: a419e109001f34dd
+      origem: ia
+  9Im8TNd20nuibv:
+    descricao:
+      texto: Protezioni fisse. 13 spit + sosta.
+      hash_origem: 8d5f8806f2ebdfbd
+      origem: ia
+  BuBxDWpNkWMKwj:
+    descricao:
+      texto: 'Via mista: attacca in fessura e poi 4 spit. Sosta in comune con la via
+        11 (Dá a patinha). Materiale: 1 serie di cam #.3-3 + dadi + 4 spit + sosta.'
+      hash_origem: 6b1905ea97267ce0
+      origem: ia
+  BvFmh2aKYr26wp:
+    descricao:
+      texto: 'Via trad: diedro che parte dalla cengia con 1 spit. Materiale: 2 serie
+        di cam #.3-4 + 1x #5 + dadi + 1 spit + sosta.'
+      hash_origem: 479ff5ce54e3974d
+      origem: ia
+  EJX4gCdM1qodqa:
+    descricao:
+      texto: 'Via mista: parte su due piastrine. Materiale: 4 spit + 1 serie di cam
+        #.1-4 + sosta.'
+      hash_origem: ff5afd162ecdb170
+      origem: ia
+  FUjVaYcXcZoQZU:
+    descricao:
+      texto: Protezioni fisse. 15 spit + sosta.
+      hash_origem: 49092fd0acb7e88d
+      origem: ia
+  IpHwMs9xwfQGsS:
+    descricao:
+      texto: 'Via mista situata sul totem davanti alla parete principale. Materiale:
+        1 serie di cam #.3-4 + 2 spit + sosta.'
+      hash_origem: c64416d62d7150dd
+      origem: ia
+  JrzrWCQ5nALfih:
+    descricao:
+      texto: 'Via mista: parte in fessura, poi 4 spit fino alla sosta. Materiale:
+        1 serie di cam #.2-1 + C3 + 4 spit + sosta.'
+      hash_origem: 64e75979c48ca222
+      origem: ia
+  Kx6IkoV4cofNEU:
+    descricao:
+      texto: 'Via trad: diedro che parte a destra della Santinha. Sosta in comune
+        con la via 15 (Meninas Massachussets). Materiale: 1 serie di cam #.2-4 + 1x
+        #.75, #1 + dadi.'
+      hash_origem: 372c39447426c738
+      origem: ia
+  Lsr0BWSVmYdJW2:
+    descricao:
+      texto: Protezioni fisse. Sosta in comune con la via 14 (Iluminosa). 9 spit +
+        sosta.
+      hash_origem: fb0d942bf9cab0fd
+      origem: ia
+  Mqa0kJiUvcLhMS:
+    descricao:
+      texto: 'Via mista. 9 spit + sosta + 1 serie di cam dal #0.3 al #2.'
+      hash_origem: eead30ece4ec214f
+      origem: ia
+  Qd1JNW6aH0R2Na:
+    conteudo:
+      texto: |-
+        # Posizione & Accesso
+
+        ## Accesso Sperimentale
+        Si tratta di un settore nuovo e pertanto la proprietaria non ha mai avuto un flusso di persone che frequentano il suo terreno. Rispettate quindi le regole del settore, siate cordiali con gli abitanti del posto e cercate di ridurre al minimo l'impatto della vostra visita.
+
+        ## Parcheggio
+        Lo spazio per il parcheggio è limitato (circa 6 auto, a seconda di come si parcheggia). È presente un'area di sosta segnalata sulla sinistra, dove si trova la cassetta per il contributo della tariffa di parcheggio. Se non ci fossero posti disponibili, tornate indietro lungo la strada e parcheggiate in modo da non bloccare il passaggio.
+      hash_origem: 76049e7f4e4a1146
+      origem: ia
+    titulo:
+      texto: Posizione & Accesso
+      hash_origem: 6c97e74a7420f09b
+      origem: ia
+  R2tkEuTlL70gIM:
+    descricao:
+      texto: 'Via mista: parte da sopra il totem, 6 spit e poi termina in fessura
+        fino alla cengia. Sosta in comune con la via 13 (Fenda da árvore). Materiale:
+        1 serie di cam #.2-5 + 6 spit + sosta.'
+      hash_origem: 3703c713c9251697
+      origem: ia
+  SQPqMKcqQz34R7:
+    conteudo:
+      texto: |-
+        # Crediti
+
+        **Guida di Arrampicata Pedra do Zé**
+        **Edizione 01 / 2020**
+        **Aggiornamento: Agosto 2020**
+
+        ## Realizzazione, Testi e Foto
+        **Bruno Matta (Kbeça)**
+        brunommatta@gmail.com
+
+        ## Grafica e Impaginazione
+        **Débora Abe**
+        deboraabe.projetos@gmail.com
+
+        Preferisci il formato digitale. Non stampare.
+      hash_origem: 3c3b3e9a534736ac
+      origem: ia
+    titulo:
+      texto: Crediti
+      hash_origem: 49076adae25cec04
+      origem: ia
+  VPKP8A0IRKsWqb:
+    descricao:
+      texto: Protezioni fisse. 9 spit + sosta.
+      hash_origem: 29ea21167ea41b0c
+      origem: ia
+  WLwQOBRXnNxhNn:
+    descricao:
+      texto: Progetto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  dg5vI8d9Hw9SlP:
+    descricao:
+      texto: Protezioni fisse. 9 spit + sosta (in comune con la via 23).
+      hash_origem: ec5fb9a9af2a52b9
+      origem: ia
+  due8br48kvPU16:
+    descricao:
+      texto: Progetto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iZT9NWsIoHMlmX:
+    descricao:
+      texto: Progetto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  kkyA1mXLfkPjim:
+    descricao:
+      texto: Progetto
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  sxIYhHCrlQ6L3i:
+    descricao:
+      texto: Via situata sul totem davanti alla parete principale. 5 spit + sosta.
+      hash_origem: a0a77014c93b9d44
+      origem: ia
+  tVlWggyUBoxP39:
+    descricao:
+      texto: 'Via mista: attacca su una fessura sottile, poi 8 spit + sosta. Materiale:
+        1 serie di cam #.1-1 + serie di C3 + dadi piccoli.'
+      hash_origem: 2d6bcdac585a848d
+      origem: ia
+  tr1eGorhBKPQFe:
+    descricao:
+      texto: 'Via mista (2 tiri: 1° tiro con 2 spit, passo chiave; 2° tiro 100% trad,
+        6 sup). Materiale: 2 serie di cam #0.3-3 + cam #4 e cam #5.'
+      hash_origem: f4f56931fd3a4461
+      origem: ia
+  vCBGcXWS9H6Kjn:
+    descricao:
+      texto: 'Materiale: 2 serie complete dal #.3 al 3 + extra (1x #.75 + #1 + #2)
+        + 1x #4.'
+      hash_origem: 8c39cb15bd470719
+      origem: ia
+  wD0D3VSM4E2ptw:
+    descricao:
+      texto: 'Via trad: si inizia salendo dall''albero per raggiungere il diedro (circa
+        8 metri). Calata in doppia con 2 corde da 50 m. Materiale: 2 serie di cam
+        #.5-4 + 1x #.3 #.4 #.5 + dadi.'
+      hash_origem: bc65e558c84eb1cb
+      origem: ia
+  weT5GNJcQIFFcM:
+    descricao:
+      texto: |-
+        Il Setor Principal della Pedra do Zé offre un'ampia varietà di vie, dalle classiche trad alle vie sportive di alta difficoltà.
+
+        ![Dettaglio Sinistra](imagens/setor_principal_p1_i0.webp)
+
+        ![Dettaglio Centro](imagens/setor_principal_p3_i1.webp)
+
+        ![Dettaglio Destra](imagens/setor_principal_p4_i1.webp)
+
+        ![Totem](imagens/setor_principal_p5_i1.webp)
+      hash_origem: 203ffa5e7761a3d4
+      origem: ia

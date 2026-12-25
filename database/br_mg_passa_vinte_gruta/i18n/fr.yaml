@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  3K5RAqqILNw0k2:
+    conteudo:
+      texto: |-
+        # PRÉSENTATION
+
+        ![Juliano Magalhães dans la voie Pau Mandado. Photo : Jobson Pereira](imagens/lista_de_setores_p0.webp)
+
+        La Gruta de Passa Vinte a commencé à devenir une destination prisée des amateurs d'escalade sportive en novembre 2008, lorsqu'un groupe d'amis y a ouvert les premières voies. Depuis, le travail d'ouverture de nouvelles lignes ne s'est jamais arrêté, porté par la qualité du rocher, le caractère déversant des voies abritées de la pluie et un accès relativement facile avec une marche d'approche de 20 à 30 minutes.
+
+        Actuellement, le site compte environ 150 voies, avec des cotations allant du IV au 11c, ainsi que plusieurs projets de très haut niveau. Parmi ces itinéraires, une grande variété de styles rend le site très complet, avec des voies verticales, déversantes, en dalle positive et des toits. La roche prédominante est le gneiss, offrant une grande diversité de préhensions.
+
+        En hiver, le soleil met un peu plus de temps à quitter la paroi : il reste sur la dalle centrale jusque vers 11 h et sur le secteur vertical d'arrivée jusqu'à 13 h. En été, le soleil quitte la dalle centrale vers 9 h et le secteur vertical d'arrivée vers 11 h. Planifiez donc vos horaires et vos secteurs si vous souhaitez éviter le soleil.
+      hash_origem: 87693017366a7823
+      origem: ia
+    titulo:
+      texto: Présentation
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  TkMCJs4HxzXsq5:
+    conteudo:
+      texto: |-
+        # COMMENT S'Y RENDRE
+
+        Coordonnées géographiques et lien Google Maps du départ de la piste en terre menant au site d'escalade, situé à environ 2,5 km du centre de la ville de Passa Vinte - MG.
+
+        Coordonnées : -22.192972, -44.236583
+
+        [https://goo.gl/maps/GV6WQ7tfJhWc2RxP7](https://goo.gl/maps/GV6WQ7tfJhWc2RxP7)
+
+        Une fois arrivé au point indiqué par le lien ci-dessus, suivez la piste en terre sur environ 1 km jusqu'au panneau indiquant l'accès au sentier de la Gruta de Passa Vinte.
+      hash_origem: 8f9038b34a635188
+      origem: ia
+    titulo:
+      texto: Comment s'y rendre
+      hash_origem: 77773621025edb69
+      origem: ia
+  UKXEzopieL0Muf:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # CONTACTS
+
+        ![Gruta de Passa Vinte. Photo : Jobson Pereira](imagens/contatos_p0.webp)
+
+        - Jobson Pereira - Instagram : [@jobson_pereira1967](https://www.instagram.com/jobson_pereira1967)
+        - Juliano Magalhães - Instagram : [@jzmagalhaes](https://www.instagram.com/jzmagalhaes)
+        - Instagram : [@escalada_itatiaia](https://www.instagram.com/escalada_itatiaia)
+        - Instagram : [@gruta_de_p20_climbing](https://www.instagram.com/gruta_de_p20_climbing)
+      hash_origem: a9f7ea8a6b952502
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Topo d'escalade de la Gruta de Passa Vinte - MG
+
+        ![Felipe Camargo dans la voie Cavalo de Tróia. Photo : Fábio Moreira](imagens/capa_p0.webp)
+
+        Jobson Pereira & Juliano Magalhães
+        Mars 2023
+      hash_origem: ee4bc080475aa1aa
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # AVERTISSEMENT
+
+        - Votre sécurité relève de votre responsabilité : respectez vos limites et soyez prudent.
+        - Les informations contenues dans ce topo servent uniquement à indiquer les voies d'escalade et ne garantissent en rien l'intégrité physique des protections fixes des itinéraires mentionnés.
+        - Les auteurs déclinent toute responsabilité quant à l'utilisation ou à la mauvaise interprétation des informations figurant dans cette publication.
+        - Le port du casque est recommandé pendant toute la durée de votre présence dans le secteur Acampamento.
+        - Attention aux serpents ! Le port de guêtres ou de bottes en caoutchouc est recommandé sur le sentier.
+        - Protégez et respectez la nature. Ne prélevez rien, remportez tous vos déchets et ne faites pas de feu.
+        - Respectez le calme du site. Évitez d'apporter des enceintes ou appareils sonores sur les sites d'escalade.
+        - L'accès aux secteurs d'escalade traverse une propriété privée. Veillez donc au bétail dans le pâturage, refermez tous les portails que vous ouvrez et garez votre véhicule avec soin afin de ne pas bloquer le passage.
+      hash_origem: 495ead13e992b074
+      origem: ia
+    resumo:
+      texto: Topo d'escalade de la Gruta de Passa Vinte - MG
+      hash_origem: 0e2e83a3f236930f
+      origem: ia
+  nEICJEnWjyxFOj:
+    conteudo:
+      texto: La Gruta de Passa Vinte a commencé à devenir une destination prisée des
+        amateurs d'escalade sportive en novembre 2008. Actuellement, le site compte
+        environ 150 voies, avec des cotations allant du IV au 11c.
+      hash_origem: bf1b9ae5692f47ab
+      origem: ia
+    titulo:
+      texto: À propos du site
+      hash_origem: 61113423d8826255
+      origem: ia

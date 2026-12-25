@@ -218,3 +218,149 @@ def test_lanca_erro_comunicacao_em_resposta_http_de_erro(servidor_github_local: 
 
     with pytest.raises(ErroComunicacaoGithub, match="HTTP 404"):
         cliente.obter_issue_ou_pr(9999)
+
+
+def test_listar_prs_abertas_croqui_conteudo_e_label_rastreio(
+    servidor_github_local: Any,
+) -> None:
+    """Valida filtro de PRs internas de croqui, conflito REST (ignorando None), conteúdo base64 e label de rastreio."""
+    import base64
+
+    url_base, estado = servidor_github_local
+    estado.rotas_get[
+        "/repos/aresta-climb/aresta_db/pulls?state=open&base=main&sort=created&direction=asc&per_page=100"
+    ] = (
+        200,
+        [
+            # 1. Fork externo -> ignorado
+            {
+                "number": 101,
+                "title": "PR de fork",
+                "html_url": "https://github.com/aresta-climb/aresta_db/pull/101",
+                "created_at": "2026-12-20T10:00:00Z",
+                "labels": [],
+                "head": {
+                    "ref": "edicao-bau-1111",
+                    "sha": "1" * 40,
+                    "repo": {"full_name": "externo/aresta_db"},
+                },
+            },
+            # 2. Branch de código (fora dos prefixos de croqui) -> ignorada
+            {
+                "number": 102,
+                "title": "PR de código",
+                "html_url": "https://github.com/aresta-climb/aresta_db/pull/102",
+                "created_at": "2026-12-20T11:00:00Z",
+                "labels": [],
+                "head": {
+                    "ref": "feat/editor-novo",
+                    "sha": "2" * 40,
+                    "repo": {"full_name": "aresta-climb/aresta_db"},
+                },
+            },
+            # 3. Marcada com ia:aguardando-humano -> ignorada
+            {
+                "number": 103,
+                "title": "PR aguardando humano",
+                "html_url": "https://github.com/aresta-climb/aresta_db/pull/103",
+                "created_at": "2026-12-20T12:00:00Z",
+                "labels": [{"name": "ia:aguardando-humano"}],
+                "head": {
+                    "ref": "edicao-bau-3333",
+                    "sha": "3" * 40,
+                    "repo": {"full_name": "aresta-climb/aresta_db"},
+                },
+            },
+            # 4. PR interna com mergeable=False -> em_conflito=True
+            {
+                "number": 104,
+                "title": "Croqui A conflito",
+                "html_url": "https://github.com/aresta-climb/aresta_db/pull/104",
+                "created_at": "2026-12-21T10:00:00Z",
+                "labels": [],
+                "head": {
+                    "ref": "edicao-bau-4444",
+                    "sha": "4" * 40,
+                    "repo": {"full_name": "aresta-climb/aresta_db"},
+                },
+            },
+            # 5. PR interna com mergeable=None (calculando) -> em_conflito=False
+            {
+                "number": 105,
+                "title": "Croqui B calculando",
+                "html_url": "https://github.com/aresta-climb/aresta_db/pull/105",
+                "created_at": "2026-12-21T11:00:00Z",
+                "labels": [],
+                "head": {
+                    "ref": "sugestao-cipo-5555",
+                    "sha": "5" * 40,
+                    "repo": {"full_name": "aresta-climb/aresta_db"},
+                },
+            },
+            # 6. PR interna com mergeable_state=dirty -> em_conflito=True
+            {
+                "number": 106,
+                "title": "Croqui C dirty",
+                "html_url": "https://github.com/aresta-climb/aresta_db/pull/106",
+                "created_at": "2026-12-21T12:00:00Z",
+                "labels": [{"name": "ia:pr-reconciliada"}],
+                "head": {
+                    "ref": "proposta-serra-6666",
+                    "sha": "6" * 40,
+                    "repo": {"full_name": "aresta-climb/aresta_db"},
+                },
+            },
+        ],
+        "application/json",
+    )
+    estado.rotas_get["/repos/aresta-climb/aresta_db/pulls/104"] = (
+        200,
+        {"number": 104, "mergeable": False, "mergeable_state": "dirty"},
+        "application/json",
+    )
+    estado.rotas_get["/repos/aresta-climb/aresta_db/pulls/105"] = (
+        200,
+        {"number": 105, "mergeable": None, "mergeable_state": "unknown"},
+        "application/json",
+    )
+    estado.rotas_get["/repos/aresta-climb/aresta_db/pulls/106"] = (
+        200,
+        {"number": 106, "mergeable": True, "mergeable_state": "dirty"},
+        "application/json",
+    )
+    yaml_b64 = base64.b64encode(b"id: bau\nultima_migracao: 5\n").decode("ascii")
+    estado.rotas_get[
+        f"/repos/aresta-climb/aresta_db/contents/database/bau/croqui.yaml?ref={'4' * 40}"
+    ] = (200, {"content": yaml_b64}, "application/json")
+    estado.rotas_get[
+        f"/repos/aresta-climb/aresta_db/contents/database/erro500/croqui.yaml?ref={'4' * 40}"
+    ] = (500, {"message": "Internal Error"}, "application/json")
+
+    cliente = ClienteGithubFeedback(
+        token="ghs_teste",
+        repositorio="aresta-climb/aresta_db",
+        url_base_api=url_base,
+    )
+
+    prs = cliente.listar_prs_abertas_croqui()
+    assert [p.numero for p in prs] == [104, 105, 106]
+    assert prs[0].em_conflito is True
+    assert prs[1].em_conflito is False
+    assert prs[2].em_conflito is True
+
+    # Conteúdo base64, 404 -> None e 500 -> ErroComunicacaoGithub
+    assert (
+        cliente.obter_conteudo_arquivo_pr("4" * 40, "database/bau/croqui.yaml")
+        == b"id: bau\nultima_migracao: 5\n"
+    )
+    assert cliente.obter_conteudo_arquivo_pr("4" * 40, "database/nao_existe/croqui.yaml") is None
+    with pytest.raises(ErroComunicacaoGithub, match="HTTP 500"):
+        cliente.obter_conteudo_arquivo_pr("4" * 40, "database/erro500/croqui.yaml")
+
+    # Label de rastreio garante criação e aplica sem deletar outras labels
+    cliente.aplicar_label_rastreio(104, "ia:pr-reconciliada", "0e8a16", "Reconciliada")
+    assert estado.requisicoes_delete == []
+    assert (
+        "/repos/aresta-climb/aresta_db/issues/104/labels",
+        {"labels": ["ia:pr-reconciliada"]},
+    ) in estado.requisicoes_post

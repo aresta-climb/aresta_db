@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  K6KeUBG5FGqpRY:
+    descricao:
+      texto: |-
+        Plane ein bis zwei Expressschlingen mehr ein, da bei der Angabe der Sicherungen Zählfehler vorkommen können.
+
+        **Autoren:** Mauricio Juntolli, Danilo Stehling.
+        **Aktualisiert:** 2010.
+        **Quelle:** http://www.escaladacaete.eu5.org
+      hash_origem: cfcd3764b4bbf7b2
+      origem: ia
+  RkZb5D4ZH9ZuYD:
+    descricao:
+      texto: |-
+        Der übrige Hakenverlauf der Route Parede Preta befindet sich im Topo 01 von Pedra Branca.
+
+        Plane ein bis zwei Expressschlingen mehr ein, da bei der Angabe der Sicherungen Zählfehler vorkommen können.
+
+        **Autoren:** Mauricio Juntolli, Danilo Stehling.
+        **Aktualisiert:** 2010.
+        **Quelle:** http://www.escaladacaete.eu5.org
+      hash_origem: 5c8a0bc1ef16f0d6
+      origem: ia
+  Snfxx6EhH9zy7o:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Titelblatt
+
+        ![Pedra Branca](imagens/pagina_0_imagem_0.webp)
+
+        **Pedra Branca**
+        Caeté - MG
+
+        **Autoren:**
+        Mauricio Juntolli
+        Danilo Stehling
+
+        Aktualisiert: 2010
+      hash_origem: 4a3ef9f1f1a39b40
+      origem: ia

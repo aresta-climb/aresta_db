@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  0Im8sPD9odkqAH:
+    descricao:
+      texto: Shade all day (varies by season).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  OdFs8JW9wCjtyG:
+    descricao:
+      texto: 7c - 30m
+      hash_origem: 481a8ba38e6d2960
+      origem: ia
+  QArnublqT36RuD:
+    descricao:
+      texto: 8a - 40m
+      hash_origem: 25188827e04fb959
+      origem: ia
+  QBRI9nQlPqymuy:
+    descricao:
+      texto: trad route
+      hash_origem: 348a2f36f94f63ba
+      origem: ia
+  lK5vPq7hG9LKIk:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partners
+
+        Partners in the 2023 update of the topos for the Sport Climbing Outcrops, Sectors, and Routes in Arcos, Pains, and Region - MG.
+
+        ![Partners](imagens/parcerias_p0.webp)
+
+        To contribute to this project and the next update:
+
+        - **Contact/Information:** @abrigobase
+        - **Updates/Suggestions:** abrigobase@gmail.com
+        - **Contribution/Partnership:** Pix 37 99918-3634
+      hash_origem: ae0f358f8ff39871
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # NOVO MUNDO outcrop
+
+        Corumbá between Arcos and Pains - MG - Brazil
+
+        ![Cover](imagens/capa_p0.webp)
+
+        TOPO - JUNE - 2023
+
+        Developed by: alexsandro
+      hash_origem: 52a07ba2e9584893
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Important Notes
+
+        This topo is only a location reference aid and does not serve as instruction for climbing. We accept no liability for the information contained herein; it represents only a point of view.
+
+        ## ATTENTION
+
+        The route names, their respective first ascentionists, and the suggested grades are the result of oral research conducted among climbers who frequent the crag, since no prior record on the subject was found (other than earlier guidebooks). The result of this work may eventually contain errors, which we ask not to be taken as disrespect. The goal is to document and promote climbing in central-western Minas Gerais as accurately as possible.
+
+        ## NOTE
+
+        Because some routes have unknown first ascentionists, a nickname + (*) was used to identify them. If you find any error in the data cited in this topo, please send me a correction. I will be glad to update it, as everyone involved in climbing benefits from improving this work.
+
+        Many thanks to all the first ascentionists, **GRATITUDE** to you always!!!
+
+        Art/Organization/Production: **alexsandro martins** / 7th version / 2023 update / Route review and suggested grades: **Working Group (GT)**
+
+        # BE MINDFUL!
+
+        **USE ONLY THE MAIN TRAILS; The caves are not bathrooms!** Use the restroom before you arrive; if you cannot hold it, go well away from the rock and bury waste with leaves or dirt; **Pack out all your trash** and any trash left by careless visitors (including toilet paper, plastic bottles, cigarette butts, wrappers, candy wrappers...); Local wildlife and native plants must remain undisturbed. Remember they are in their natural habitat and must be respected; Pets (e.g., dogs) should not be brought to this area, protecting both them from wildlife diseases and vice versa; Campfires, besides risking wildfires, damage the area; Park properly in designated spots so you do not block other vehicles; Use proper safety gear and inspect its condition; Watch out for loose rock, especially in new sectors and on new routes; Before establishing a new climbing route, contact the GT.
+      hash_origem: dc81a4f820c85d57
+      origem: ia
+    resumo:
+      texto: A beautiful limestone outcrop located between Arcos and Pains, with routes
+        ranging from 5th to 9th grade (Brazilian scale).
+      hash_origem: afa34b3be2a7270c
+      origem: ia
+  nIOWzLtH4ywz3K:
+    descricao:
+      texto: unnamed
+      hash_origem: c577b11ba723406c
+      origem: ia
+  sNFsCYKIltcEmd:
+    descricao:
+      texto: Shade from 7:00 AM to 1:00 PM (varies by season).
+      hash_origem: 5a1c9397880cb298
+      origem: ia
+  yG7HVnmCLiTAY9:
+    descricao:
+      texto: |-
+        Shade from 7:00 AM to 1:00 PM (varies by season).
+        Also known as Setor Praça Aristóteles.
+      hash_origem: 14d04bdcb1126c9d
+      origem: ia
+  yy0t8zuwWuZbNZ:
+    descricao:
+      texto: Shade from 7:00 AM to 12:00 PM (varies by season).
+      hash_origem: a8cff231b0fee535
+      origem: ia

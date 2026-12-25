@@ -14,7 +14,9 @@ import sys
 import tempfile
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
+
+import pygit2
 
 # Garante que a raiz do repositório esteja no sys.path para resolução de módulos
 _RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent
@@ -22,9 +24,10 @@ if str(_RAIZ_REPOSITORIO) not in sys.path:  # pragma: no cover
     sys.path.insert(0, str(_RAIZ_REPOSITORIO))
 
 from editor.core.codigo_sessao import gerar_codigo_pull_request, obter_url_previa
-from editor.core.serializacao_util import carregar_yaml
-from scripts.deploy_generated import deploy
+from editor.core.serializacao_util import ErroSerializacaoYaml, carregar_yaml
+from scripts.deploy_generated import ErroValidacaoCompilacao, deploy
 from scripts.migrador import obter_ultima_versao_migracao
+from scripts.preparar_submissao_lib import ErroValidacaoCroqui
 from scripts.validador_cabecalhos import validar_todos_cabecalhos_e_licencas
 from serving.diff_croqui_pr_lib import calcular_diff_pull_request
 from serving.publicador_pr_r2_lib import (
@@ -38,6 +41,8 @@ from serving.renderizador_resumo_pr_lib import (
     renderizar_comentario_pr_markdown,
     renderizar_resumo_html,
 )
+
+CODIGO_SAIDA_RECUSA_VALIDACAO = 10
 
 
 def validar_cabecalhos_e_licencas(
@@ -55,13 +60,46 @@ def validar_cabecalhos_e_licencas(
     return erros
 
 
+def _validar_versao_em_dados(
+    nome_pasta: str,
+    dados: Any,
+    esperada: int,
+    contexto: str,
+) -> str | None:
+    """Valida igualdade estrita de `ultima_migracao` (inteiro não booleano) em um mapeamento YAML."""
+    if not isinstance(dados, dict):
+        return None
+    versao_croqui = dados.get("ultima_migracao", 0)
+    if isinstance(versao_croqui, bool) or not isinstance(versao_croqui, int):
+        return (
+            f"[{nome_pasta}] Campo 'ultima_migracao' inválido ({versao_croqui!r}) em {contexto}. "
+            f"A versão mais recente esperada é o inteiro {esperada}."
+        )
+    if versao_croqui < esperada:
+        return (
+            f"[{nome_pasta}] O croqui está com a versão de migração desatualizada em {contexto}: {versao_croqui}. "
+            f"A versão mais recente esperada é {esperada}. "
+            f"Execute a rotina de migração/correção do database antes de submeter o PR."
+        )
+    if versao_croqui > esperada:
+        return (
+            f"[{nome_pasta}] O croqui está com versão de migração superior à esperada em {contexto}: "
+            f"{versao_croqui} (esperada: {esperada})."
+        )
+    return None
+
+
 def validar_versoes_migracao(
     pastas: list[Path],
     versao_esperada: int | None = None,
+    *,
+    commit_head_sha: str | None = None,
+    raiz_repositorio: Path = _RAIZ_REPOSITORIO,
 ) -> list[str]:
     """
-    Valida se todos os croquis contidos nas pastas modificadas possuem
-    o campo 'ultima_migracao' atualizado com a versão mais recente das migrações.
+    Valida se todos os croquis nas pastas modificadas possuem `ultima_migracao` exatamente igual
+    à versão esperada tanto no disco quanto diretamente no blob `head.sha` da PR (quando informado),
+    bloqueando bypass via `refs/pull/N/merge`.
     """
     erros: list[str] = []
     esperada = obter_ultima_versao_migracao() if versao_esperada is None else versao_esperada
@@ -76,21 +114,49 @@ def validar_versoes_migracao(
         try:
             with open(caminho_yaml, encoding="utf-8") as f:
                 dados = carregar_yaml(f)
-            if not isinstance(dados, dict):
-                continue
-            versao_croqui = dados.get("ultima_migracao", 0)
-            if versao_croqui < esperada:
-                msg = (
-                    f"[{pasta.name}] O croqui está com a versão de migração desatualizada: {versao_croqui}. "
-                    f"A versão mais recente esperada é {esperada}. "
-                    f"Execute a rotina de migração/correção do database antes de submeter o PR."
-                )
-                print(f"ERRO: {msg}")
-                erros.append(msg)
-        except Exception as e:
+        except (ErroSerializacaoYaml, UnicodeDecodeError) as e:
             msg = f"[{pasta.name}] Erro ao verificar versão de migração em {caminho_yaml}: {e}"
             print(f"ERRO: {msg}")
             erros.append(msg)
+            continue
+
+        erro_disco = _validar_versao_em_dados(pasta.name, dados, esperada, "working tree")
+        if erro_disco:
+            print(f"ERRO: {erro_disco}")
+            erros.append(erro_disco)
+
+    sha_head = (commit_head_sha or "").strip()
+    if sha_head:
+        repo = pygit2.Repository(str(raiz_repositorio))
+        obj = repo.get(sha_head)
+        if not isinstance(obj, pygit2.Commit):
+            raise RuntimeError(
+                f"Commit head.sha '{sha_head}' não encontrado no repositório {raiz_repositorio}."
+            )
+        for pasta in pastas:
+            chave_blob = f"database/{pasta.name}/croqui.yaml"
+            try:
+                entrada = obj.tree[chave_blob]
+            except KeyError:
+                continue
+            blob = cast(pygit2.Blob, repo[entrada.id])
+            try:
+                dados_head = carregar_yaml(blob.data.decode("utf-8"))
+            except (ErroSerializacaoYaml, UnicodeDecodeError) as e:
+                msg = (
+                    f"[{pasta.name}] Erro ao verificar versão de migração em "
+                    f"{sha_head[:8]}:{chave_blob}: {e}"
+                )
+                print(f"ERRO: {msg}")
+                erros.append(msg)
+                continue
+
+            erro_head = _validar_versao_em_dados(
+                pasta.name, dados_head, esperada, f"head.sha ({sha_head[:8]})"
+            )
+            if erro_head:
+                print(f"ERRO: {erro_head}")
+                erros.append(erro_head)
 
     return erros
 
@@ -192,6 +258,7 @@ def validar_pull_request(
     diretorio_base_database: str | None = None,
     numero_pr: int | None = None,
     commit_sha: str = "",
+    commit_head_sha: str | None = None,
     caminho_comentario_saida: str | None = None,
     cliente_r2: Any = None,
     bucket_r2: str = "aresta-serving",
@@ -228,7 +295,13 @@ def validar_pull_request(
         )
         return erros
 
-    erros.extend(validar_versoes_migracao(db_paths))
+    erros.extend(
+        validar_versoes_migracao(
+            db_paths,
+            commit_head_sha=commit_head_sha,
+            raiz_repositorio=raiz_repositorio,
+        )
+    )
     if erros:
         _salvar_comentario_se_configurado(
             caminho_comentario_saida, renderizar_comentario_falha_pr_markdown(erros)
@@ -248,7 +321,7 @@ def validar_pull_request(
                 sair_ao_falhar=False,
             )
             print(f"Sucesso: {len(db_paths)} croqui(s) validados com êxito")
-        except Exception as e:
+        except (ErroValidacaoCompilacao, ErroValidacaoCroqui) as e:
             msg_erro = f"Falha ao validar lote de croquis: {e!s}"
             print(f"ERRO: {msg_erro}")
             erros.append(msg_erro)
@@ -293,7 +366,9 @@ def main(
 
     Convenção de códigos de saída:
     - `0`: Validação ou limpeza concluída com sucesso.
-    - `1`: Recusa legítima de validação do PR (erros de dados, migração ou licenças SPDX).
+    - `10` (`CODIGO_SAIDA_RECUSA_VALIDACAO`): Recusa legítima de validação do PR
+      (erros de dados, migração ou licenças SPDX).
+    - `1` / exceção não tratada: Erro interno de infraestrutura ou bug no script.
     - `2`: Invocação inválida da CLI no workflow.
     """
     parser = argparse.ArgumentParser(description="Valida e publica prévia de PRs do database/")
@@ -315,7 +390,12 @@ def main(
     parser.add_argument(
         "--commit-sha",
         default="",
-        help="Hash SHA do commit atual da Pull Request",
+        help="Hash SHA do commit atual da Pull Request para exibição no resumo",
+    )
+    parser.add_argument(
+        "--commit-head-sha",
+        default=None,
+        help="Hash SHA real da ponta da branch da PR (head.sha) para validação estrita de migração",
     )
     parser.add_argument(
         "--comentario-saida",
@@ -361,6 +441,7 @@ def main(
         diretorio_base_database=args.base_database,
         numero_pr=args.numero_pr,
         commit_sha=args.commit_sha,
+        commit_head_sha=args.commit_head_sha,
         caminho_comentario_saida=args.comentario_saida,
         cliente_r2=cliente_r2,
         ambiente=ambiente,
@@ -369,7 +450,7 @@ def main(
 
     if erros:
         print(f"\nValidação concluída com {len(erros)} erro(s).")
-        return 1
+        return CODIGO_SAIDA_RECUSA_VALIDACAO
 
     print("\nValidação concluída com sucesso.")
     return 0

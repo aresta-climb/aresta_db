@@ -5,7 +5,16 @@ Para garantir estabilidade, testabilidade e separação de responsabilidades (ev
 
 ## Estrutura de Diretórios
 - **`models/`**: O estado real da aplicação. Encapsula o Protobuf e expõe sinais e métodos públicos apenas para leitura. Métodos que mutam o Model são protegidos (`_set_*`) e exclusivos da camada `commands/`.
-- **`core/`**: Bibliotecas de domínio e infraestrutura desacopladas da UI, incluindo o motor determinístico de avaliação da `nota_qualidade` e diagnóstico de tarefas (`avaliador_nota_qualidade.py`), o funil de observabilidade/telemetria Sentry (`telemetria.py`, `classificador_erros.py`, `captura_qt.py`) e a análise de referências de imagens (`imagens_croqui.py`).
+- **`core/`**: Bibliotecas de domínio e infraestrutura desacopladas da UI, incluindo o motor determinístico de avaliação da `nota_qualidade` e diagnóstico de tarefas (`avaliador_nota_qualidade.py`), o catálogo de flags experimentais de linha de comando (`flags_experimentais.py`), o funil de observabilidade/telemetria Sentry (`telemetria.py`, `classificador_erros.py`, `captura_qt.py`) e a análise de referências de imagens (`imagens_croqui.py`).
+
+## Flags Experimentais de Linha de Comando (`core/flags_experimentais.py`)
+
+Recursos ainda em estabilização (integração nativa **ACP**, aba **Traduções** e aba **Navegação**) permanecem **desabilitados por padrão (`False`)** na interface gráfica e no servidor MCP, garantindo releases estáveis sem expor fluxos incompletos (enquanto `malha_estrada` / *"Mapa de Pontos"* e os scripts de deploy permanecem sempre ativos). Para ativá-los em desenvolvimento ou testes, passe as flags via CLI (compatível com modo GUI, local e `--headless`):
+
+- `--habilitar-acp`: ativa o painel integrado de Agente IA (ACP), o botão `"✨ Criar croqui com IA / a partir de PDF"`, `"✨ Avaliar Betas com IA"` e `"✨ Gerar com IA"` no diálogo de PR. Sem esta flag, o botão de IA na barra superior abre diretamente o diálogo de conexão MCP.
+- `--habilitar-traducoes`: exibe a aba **Traduções**, o campo `Croqui.idioma_original`, a tarefa de traduções no Painel de Qualidade e as ferramentas/campos MCP de tradução.
+- `--habilitar-navegacao`: exibe a aba **Navegação**, o campo `Croqui.mapa_navegacao`, as tarefas de navegação no Painel de Qualidade e as ferramentas/campos MCP de navegação.
+- `--habilitar-experimentais`: atalho que ativa simultaneamente ACP, Traduções e Navegação.
 - **`views/`**: Componentes da interface visual. São "Views burras". Não mutam o Model. Apenas leem do Model para se renderizar e disparam intenções para os Controllers ao sofrer interação do usuário. Diálogos de erro, aviso, informação e confirmação passam obrigatoriamente pelo funil central [`views/dialogos_mensagem.py`](views/dialogos_mensagem.py).
 - **`controllers/`**: Orquestradores. Recebem intenções das Views, instanciam `QUndoCommand`s e os enviam para o Gerenciador de Histórico.
 - **`commands/`**: Único lugar permitido a alterar o estado do Model e do Protobuf através dos métodos `_set_*`. Garantem que cada mudança é rastreável e passível de Undo/Redo — incluindo a remoção reversível de imagens órfãs via *tombstones* (`_imagens_removidas`) no `CroquiModel`.
@@ -15,6 +24,7 @@ Para garantir estabilidade, testabilidade e separação de responsabilidades (ev
 ## Observabilidade e Guardas Arquiteturais
 
 - **Observabilidade universal no Sentry**: erros internos do editor (`ERROR`+) geram *Issues* com anexo automático de `diario_pendente.bin`/`diario_salvo.bin` sem bloquear a thread de UI; falhas externas/ambientais (rede/offline, DNS, timeout, HTTP `408`/`429`/`502`/`503`/`504`, arquivo externo inválido) geram apenas métrica `editor.falha_externa` e *breadcrumb* `WARNING`.
+- **Portão bloqueante de carência de exclusão (`PEA-0036`)**: na inicialização (`TarefaInicializacao`) e no login interativo (`TelaDeAbertura`), o Editor consulta `exclusao_agendada_em` e `idioma_preferido` em `public.perfis` fora da thread de UI (`QThread`) de forma *fail-closed* (somente erros de rede offline preservam o cache criptografado em `SessaoUsuario`). Contas em carência de 7 dias ficam bloqueadas em `DialogoContaExclusaoAgendada` antes de `--local-croqui`, `TelaDeCarregamento`, `JanelaPrincipal` e `abrir_croqui_via_mcp`, permitindo cancelar o agendamento (`cancelar_exclusao_minha_conta`) ou sair da conta preservando integralmente os croquis modificados locais em `storage`. Contas ativas sem idioma salvo sincronizam `idioma_preferido = "pt"` via `ROTA_UPSERT_PERFIL`.
 - **Guardas AST em [`arquitetura_mvc_test.py`](arquitetura_mvc_test.py)**: impedem o uso direto de `QMessageBox` fora de `editor/views/dialogos_mensagem.py`, blocos `except` amplos silenciosos sem observabilidade e `print(...)` fora de CLIs.
 
 ## Arquitetura de Fluxo de Dados (MVC)

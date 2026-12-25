@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  GBEfUpXFpg5463:
+    paginas.explorar.conteudo:
+      texto: |-
+        # ARRAMPICATA FAZENDA ZUCULIN
+
+        ![Arrampicata Fazenda Zuculin](imagens/capa_p0.webp)
+
+        La Fazenda Zuculin è una proprietà privata. Alcune regole devono essere rispettate.
+
+        - Richiudere sempre i cancelli.
+        - Attraversato il cancello, seguire il sentiero fino all'area di arrampicata; non accedere ad altre zone al di fuori dell'area di arrampicata.
+        - Non parcheggiare davanti alla casa padronale per non ostruire il passaggio.
+        - Attraverserete un'area di pascolo: non disturbate gli animali.
+        - Arrivati all'area di arrampicata, camminate solo sui sentieri e rispettate le segnalazioni.
+        - Alcune vie hanno ancora la sosta su singola piastrina: queste vie devono quindi essere smontate con manovre specifiche.
+        - Alcune vie sono state aperte di recente: fate attenzione alle prese mobili / roccia instabile.
+        - LA SPAZZATURA VA NEL CESTINO: PORTATE VIA TUTTI I VOSTRI RIFIUTI. ANCHE MOZZICONI DI SIGARETTA, TAPPI DI BOTTIGLIA E INVOLUCRI DI SNACK SONO RIFIUTI. LASCIATE SOLO MAGNESITE SULLA ROCCIA.
+        - Se desiderate chiodare nuove vie, contattate l'AENMG per ricevere indicazioni.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Sito: www.aenmg.com.br
+        E-mail: aenmg@hotmail.com
+      hash_origem: aecb7b3856814535
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Regole Importanti
+
+        La Fazenda Zuculin è una proprietà privata. Alcune regole devono essere rispettate.
+
+        - Richiudere sempre i cancelli.
+        - Attraversato il cancello, seguire il sentiero fino all'area di arrampicata; non accedere ad altre zone al di fuori dell'area di arrampicata.
+        - Non parcheggiare davanti alla casa padronale per non ostruire il passaggio.
+        - Attraverserete un'area di pascolo: non disturbate gli animali.
+        - Arrivati all'area di arrampicata, camminate solo sui sentieri e rispettate le segnalazioni.
+        - Alcune vie hanno ancora la sosta su singola piastrina: queste vie devono quindi essere smontate con manovre specifiche.
+        - Alcune vie sono state aperte di recente: fate attenzione alle prese mobili / roccia instabile.
+        - LA SPAZZATURA VA NEL CESTINO: PORTATE VIA TUTTI I VOSTRI RIFIUTI. ANCHE MOZZICONI DI SIGARETTA, TAPPI DI BOTTIGLIA E INVOLUCRI DI SNACK SONO RIFIUTI. LASCIATE SOLO MAGNESITE SULLA ROCCIA.
+        - Se desiderate chiodare nuove vie, contattate l'AENMG per ricevere indicazioni.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Sito: www.aenmg.com.br
+        E-mail: aenmg@hotmail.com
+      hash_origem: 56ea5df6f766dc60
+      origem: ia
+  MJTvrlLkHU196M:
+    descricao:
+      texto: Manca la sosta doppia.
+      hash_origem: 9c2d85fefba985a1
+      origem: ia

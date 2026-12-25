@@ -13457,6 +13457,15 @@ precomputados:
   total_setores: 43
   total_grupos: 3
   total_boulders: 302
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/a_artista_e_a_arte_p0_i0.webp
   checksum_sha256: 080402976e534cab209c7a58b434216f0e4792ef4f58b287c2cf4b34372d78b3
@@ -13680,6 +13689,22 @@ arquivos_externos:
   checksum_sha256: a6f5ab836f94633eb038869760e60ee03f73b69ef029b9adf29df92c02b4d875
 - caminho: imagens/sobre_ouro_preto_p1_i1.webp
   checksum_sha256: db70f068ad17cac698cf815163b5a909c7284c3f2bd3c5998fbbe28d9db29082
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: ebb8e473a579ca57cd1521081e8df4d6ffa732b60872d9aadf2253a02bf01d23
+- caminho: traducoes/de.binarypb
+  checksum_sha256: 128aa1a269c49b044aff52e396bc9b637269daf86197f1aa5fba4cf142a8bd61
+- caminho: traducoes/en.binarypb
+  checksum_sha256: aad0496aaed71dc05a157102f06302737907c69ac8cc57917aa7958780cde784
+- caminho: traducoes/es.binarypb
+  checksum_sha256: 97cfac0c5942c019272d7348d07d67b70f6651c881f0898405bfc14cb2f22a8b
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: 04f4bf5e69c07d477acfafa4054c52363369776cb44a7b29a6c92a3cfb61ed24
+- caminho: traducoes/it.binarypb
+  checksum_sha256: d1edd47c2092c48792c89caa59933d17b99e115c3695b97d33b292717908979f
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: 048206c381806d1169d1bd5e3d2dd5a4f4c5d8029a0714c5ad1f8878695a89cc
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: ad7a0137fb1fa439987916bc50a34db716d6eaaddb23cd868a7d8ff155fb3102
 botoes:
 - texto: Capa
   destino:
@@ -23429,6 +23454,15 @@ picos:
     total_setores: 43
     total_grupos: 3
     total_boulders: 302
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -203677334

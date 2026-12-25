@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  5ce5v8OCqIbJFo:
+    conteudo:
+      texto: |-
+        Capelinhaで登るベストな時間帯は、すべてのルートが日陰になる午前中です。
+        午後になると上部のルートに日が当たり始め、下部のルートにも少し日差しが入ります（ただし登り続けることは可能です）。
+
+        小雨程度であれば問題なく登れ、濡れるのは本格的な強い雨が降ったときだけです。
+        また、雨上がりもルートの乾きが非常に早い岩場です。
+      hash_origem: b1025f8a5e513500
+      origem: ia
+    titulo:
+      texto: お役立ち情報
+      hash_origem: 947c4ab6234e11b6
+      origem: ia
+  8iXm4ulWkfmMAq:
+    descricao:
+      texto: |-
+        ### 重要
+        #### ビレイヤーは必ずヘルメットを着用してください！！！
+
+        - 2本目のボルトをプリクリップしてスタートするのが望ましい。
+        - ルート取り付きの岩にビレイヤー用のセルフビレイ（アンカー）ポイントがある。
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  B6jTijHVv9N5CR:
+    descricao:
+      texto: 低い壁の上からスタートする場合、グレードは8a。
+      hash_origem: 9ae9fbf5dd622485
+      origem: ia
+  CIgnz3LJQNYA5u:
+    conteudo:
+      texto: '[Google マップで位置を見る](https://www.google.com/maps/place/22%C2%B013''43.3%22S+42%C2%B025''26.0%22W/@-22.228703,-42.423876,807m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-22.228703!4d-42.423876!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDkyMC4wIKXMDSoASAFQAw%3D%3D)'
+      hash_origem: f8bb17adb9576e8b
+      origem: ia
+    titulo:
+      texto: アクセス
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  GRVzMUDrcZ39wf:
+    descricao:
+      texto: 「Excomungado」の終了点（アンカー）から左側のボルトラインへ進む。
+      hash_origem: 85cae5c035d3c77f
+      origem: ia
+  KI4NlW8NWOaIIW:
+    descricao:
+      texto: '![Capelinha 全景](imagens/visao_geral.webp)'
+      hash_origem: 16e4d108f0d87e3a
+      origem: ia
+  ORxLpEqaVr3jtN:
+    descricao:
+      texto: |-
+        ### 重要
+        #### ビレイヤーは必ずヘルメットを着用してください！！！
+
+        - 2本目のボルトをプリクリップしてスタートするのが望ましい。
+        - ルート取り付きの岩にビレイヤー用のセルフビレイ（アンカー）ポイントがある。
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  VJpkI8Di29N8aZ:
+    paginas.comunidade.conteudo:
+      texto: '[Instagram（@friburgo_climb）](https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt)'
+      hash_origem: 29dec4e6714f58a8
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        - セクター上部ではルート開拓時に多くの浮石やホールドが剥がれましたが、まだ使われていないホールドが欠ける恐れが残っています。そのため、ビレイヤーはヘルメットを着用することを推奨します。
+
+        - 駐車する際は、道路をできるだけ広く空けて停めてください。採石業者のトラックが通行します。
+
+        - 路面がぬかるんでいる場合、四輪駆動車（4x4）でない方は、セクターへ下る坂の手前にある大きな岩盤（スラブ）付近に駐車することをおすすめします。帰りの登り坂が非常に滑りやすくなることがあります。
+
+        - 地元住民の方々はクライマーに対してとても友好的です。礼儀正しく接しましょう。
+
+        - セクター入口へのトレイルはワイヤー製のゲートが目印です。ゲートの下をくぐったら、柵に沿って右手のトレイルへ進んでください。
+      hash_origem: 20e41e7bd119c803
+      origem: ia
+    resumo:
+      texto: リオデジャネイロ州（RJ）のNova FriburgoとBom Jardimの両市の間に位置する岩場、Capelinhaセクター。
+      hash_origem: 8b483103311f77d2
+      origem: ia
+  cHn90YpbxXqQRF:
+    descricao:
+      texto: |-
+        ### 重要
+        #### ビレイヤーは必ずヘルメットを着用してください！！！
+
+        提示グレードは2本目のボルトからスタートした場合の目安です。
+      hash_origem: 4fb1c169d0223124
+      origem: ia
+  hEAxAy5uZ9BnoK:
+    descricao:
+      texto: 「Água Benta」の最後から2本目のボルトから左へ分岐する。
+      hash_origem: 86251601869bff6b
+      origem: ia
+  hLsVIdZKQ9VeUJ:
+    descricao:
+      texto: 「Excomungado」の終了点（アンカー）から右側のボルトラインへ進む。
+      hash_origem: 5b0de0f21e195e4d
+      origem: ia
+  nhC5JJljtzD0LB:
+    descricao:
+      texto: |-
+        ### 重要
+        #### ビレイヤーは必ずヘルメットを着用してください！！！
+
+        - 2本目のボルトをプリクリップしてスタートするのが望ましい。
+        - ルート取り付きの岩にビレイヤー用のセルフビレイ（アンカー）ポイントがある。
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  oCb4YRbaxpPB21:
+    nome:
+      texto: メイン駐車場
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  q4zNem7eJit9hr:
+    conteudo:
+      texto: |-
+        ![空撮写真](imagens/foto_drone.webp)
+
+        周囲が採石・石材開発エリアであるにもかかわらず、このセクターはかつて現地でミサが行われていた歴史のおかげで今も手つかずのまま守られています。現在も窓枠、低い壁、祭壇などの遺構を見ることができます。
+        セクターはNova FriburgoとBom Jardimの両市の間に位置しており、どちらの街からでもアクセス可能です。
+      hash_origem: 6836deaef00414b4
+      origem: ia
+    titulo:
+      texto: 岩場について
+      hash_origem: 61113423d8826255
+      origem: ia
+  wodKaOmLPIbirQ:
+    descricao:
+      texto: |-
+        ### 重要
+        #### ビレイヤーは必ずヘルメットを着用してください！！！
+
+        - 2本目のボルトをプリクリップしてスタートするのが望ましい。
+        - ルート取り付きの岩にビレイヤー用のセルフビレイ（アンカー）ポイントがある。
+      hash_origem: 8603b97c9c0585d3
+      origem: ia

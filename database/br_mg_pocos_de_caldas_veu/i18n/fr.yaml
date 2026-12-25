@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  1XTA3hfkiHBQTb:
+    descricao:
+      texto: Départ assis (SDS) V3/4.
+      hash_origem: a04526c6fde250d4
+      origem: ia
+  BrZhXzl7s5nRiI:
+    descricao:
+      texto: Traversée.
+      hash_origem: 262efa9b4acce4b8
+      origem: ia
+  KOxDHyVAot199V:
+    conteudo:
+      texto: |-
+        # Accès
+
+        **Adresse :** Av. João Pinheiro, 5501 - Centro, Poços de Caldas - MG, 37704-720
+
+        ![Entrée](imagens/como_chegar_p0_i0.webp)
+
+        **Coordonnées du parking :** 21°46'31.5"S 46°37'06.5"W (-21.775417, -46.618472)
+
+        Une fois entré dans la forêt, suivez le sentier sur environ 80 à 100 mètres. Soyez attentif au premier embranchement à droite, qui peut passer inaperçu : prenez à droite et continuez jusqu'à traverser une clôture coupée, puis juste devant, un petit ruisseau. Traversez-le : vous trouverez le secteur quelques mètres plus loin.
+
+        **Coordonnées du secteur :** 21°46'31.5"S 46°37'06.5"W (-21.775417, -46.618472)
+      hash_origem: c9d6d0c48c805f8f
+      origem: ia
+    titulo:
+      texto: Informations
+      hash_origem: 07156da5279b23ce
+      origem: ia
+  bsTneBZTQn8VUF:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Setor VÉU
+
+        ## Topo Setor Véu das Noivas - Poços de Caldas - MG
+
+        ![Photo : Ju Trina. Grimpeur : Julio Zucca](imagens/capa_p0_i0.webp)
+
+        SERRAS MONTANHISMO
+      hash_origem: 6b77d8e394a63cfc
+      origem: ia
+    resumo:
+      texto: Topo de bloc du secteur Setor Véu das Noivas à Poços de Caldas, MG.
+      hash_origem: 07c2e6da86e1b685
+      origem: ia
+  owJOKIC6vEBdHH:
+    descricao:
+      texto: Direct (jeté vers la lèvre) V4.
+      hash_origem: a00048c6dfc99d2c
+      origem: ia
+  p2v9AXtfcDU729:
+    descricao:
+      texto: Départ assis (SDS) V3.
+      hash_origem: a47bea8216bbdcec
+      origem: ia

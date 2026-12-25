@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  Jtg5MoeUOy5z93:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Pico da Vó Gusta
+
+        ![Pico da Vó Gusta](imagens/capa_p0_i0.webp)
+
+        ## Hinweise
+
+        Pico da Vó Gusta in Sacramento, MG, nahe Rifaina.
+
+        ## Unterstützung
+
+        Pico da Vó Gusta
+
+        Pico da Vó Gusta in Sacramento, MG. Nahe Rifaina.
+      hash_origem: e368a42958848fe7
+      origem: ia
+    resumo:
+      texto: Pico da Vó Gusta in Sacramento, MG. Nahe Rifaina.
+      hash_origem: c3b3c7271d6f8687
+      origem: ia

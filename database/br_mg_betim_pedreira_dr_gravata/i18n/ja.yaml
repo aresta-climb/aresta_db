@@ -1,0 +1,162 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  9nI88j1Fmvv9NU:
+    descricao:
+      texto: |-
+        ![Vale dos Ossos](imagens/capa_pedreira_gravata_gigante_1.webp)
+
+        ![空撮マップ](imagens/mapa_aereo_do_setor_vale_dos_ossos.webp)
+      hash_origem: 542e2db27af14ace
+      origem: ia
+  IueFHQqpIFT4cY:
+    paginas.comunidade.conteudo:
+      texto: "本記録では、情報の種類ごとに異なる出典を使用しています。\n\n## 都市史・採石場・鉄道および Antônio Gonçalves Gravatá\n\n**Universidade
+        Federal de Minas Gerais — 機関リポジトリ**  \nBetim の都市史、採石場、鉄道、Antônio Gonçalves
+        Gravatá、発電事業、および Fazenda Cachoeira との関係を再構成するために参照した研究資料。  \n[出典を見る](https://repositorio.ufmg.br/server/api/core/bitstreams/4abfacfc-ce96-47de-8a1d-93cf47e4c51d/content)\n\n##
+        発電所と文化財\n\n**iPatrimônio — Casa de Máquina Usina Hidrelétrica Dr. Gravatá**
+        \ \n複合施設、ダム、水路、貯水池、導水管、機械室（Casa de Máquinas）、および文化財指定の経緯に関する解説。  \n[出典を見る](https://www.ipatrimonio.org/betim-casa-de-maquina-usina-hidreletrica-dr-gravata/)\n\n**Prefeitura
+        Municipal de Betim — 文化遺産部門（Patrimônio Cultural）**  \nUsina Hidrelétrica Dr.
+        Gravatá の文化財指定に関する市の公式資料。  \n[出典を見る](https://www.betim.mg.gov.br/portal/secretarias-paginas/278/superintendencia-patrimonio-cultural/)\n\n##
+        地域地質\n\n**ブラジル地質調査所（Serviço Geológico do Brasil）— Folha Contagem**  \nComplexo
+        Belo Horizonte の地域地質および Contagem・Betim 周辺における片麻岩・ミグマタイトの分布に関する資料。  \n[出典を見る](https://rigeo.sgb.gov.br/bitstream/doc/18325/3/relatorio_contagem.pdf)\n\n##
+        修復事業\n\n**Construtora QBHZ — Usina Doutor Gravatá 事例紹介**  \nMRV Engenharia
+        e Participações S/A 向けに実施された機械室（Casa de Máquinas）修復事業の公開記録。  \n[出典を見る](https://construtoraqbhz.com.br/case-study/usina-doutor-gravata/)\n\n##
+        クライミング\n\n**Escaladas.com.br — Pedreira Dr. Gravatá**  \nセクターおよびルートの技術データの初期照合に使用した公開データベース。
+        \ \n[出典を見る](https://www.escaladas.com.br/local/id/2040/Pedreira%20Dr.%20Gravat%C3%A1)\n\n##
+        地域の記憶\n\n現代の開拓状況、実際のアクセス、名称、メンテナンス、開拓史、および岩場の現状に関する情報は、今後も **Marcio Macena、Samuel
+        Lucas、ならびに確認された地元コミュニティの協力者たち**の記録をもとに更新され続ける必要があります。\n\n**文献資料は事実を裏づけ、地域の記憶は文脈を語る。その両方を明確に区別して残さなければならない。**"
+      hash_origem: 423d31e8eb5d5012
+      origem: ia
+    paginas.regras.conteudo:
+      texto: "## 行動規範・安全・ミニマムインパクト\n\n**この岩場で登り続けられるかどうかは、私たちの守り方にかかっています。**\n\n\n![制限事項と行動ガイド](imagens/guia_de_conduta_no_vale_dos_ossos.webp)\n\nPedreira
+        Dr. Gravatáは、**大西洋岸森林（Mata Atlântica）とセラード（Cerrado）の移行帯** の特徴と残存植生を備えた都市景観の中に位置しています。\n\nかつての人間活動によって改変されたエリアであっても、現存・回復途上の植生は
+        **野生動物、土壌保全、日陰、排水、環境再生** において重要な役割を果たしています。\n\nそのため、岩場を守ることはクライミングだけでなく、周囲の土地環境全体を守ることにつながります。\n\n##
+        岩場のルール\n\n- **自然ホールドを割る、削る、接着する、やすりで研ぐなどの改変は禁止です。**\n- **岩にペイント、落書き、消えないマーキングをしないでください。**\n-
+        **樹木、枝、低木を切ったり、植生を除去したりしないでください。**\n- 不要な新トレイルや近道を作らないでください。\n- **独断でプロテクション、終了点、ルートを変更しないでください。**\n-
+        エリアの整備責任者と合意なく、ボルト・ハンガーを撤去・移動・追加しないでください。\n- **焚き火は禁止です。**\n- ゴミ、吸い殻、テーピングテープ、スリング、ペットボトル、食べ残しを放置しないでください。\n-
+        野生動物を捕獲したり、餌を与えたり、驚かせたりしないでください。\n- 巣、ハチの巣、野生動物のねぐらには手を触れないでください。\n- 閉鎖・立入禁止区域や私有地へ無断で立ち入らないでください。\n\n**ルートを登るのは待てますが、傷ついた木や環境が回復するには何年もかかります。**\n\n##
+        安全管理\n\nクライミングにはリスクが伴います。\n\n- 適切で状態の良いギアを使用してください。\n- クライマーとビレイヤーの間で必ず相互点検（パートナーチェック）を行ってください。\n-
+        **ヘルメットを着用してください。**\n- 登攀前に岩質、ボルト、終了点、取り付きの状態を確認してください。\n- 採石場跡の岩場では、**浮石や不安定な岩塊、亀裂、過去の採掘による脆弱帯**
+        が見られることがあります。\n- ボルトが存在するからといって、それだけで安全だと思い込まないでください。\n- 少しでも不安がある場合は、別のルートを選んでください。\n\n##
+        アクセスと地域との共存\n\n- 駐車が許可された場所にのみ駐車してください。\n- 車庫、歩道、車両の通行をふさがないでください。\n- 既存のアクセス路・トレイルのみを利用してください。\n-
+        大音量の音楽や近隣住民とのトラブルを避けてください。\n- 現地の案内や一時的な制限事項を尊重してください。\n- 持ち込んだものはすべて持ち帰ってください。\n\n##
+        野生動物への配慮\n\n野生動物、巣、ハチの巣、繁殖地を見つけた場合：\n\n**距離を保ち、干渉しないでください。**\n\n野生動物の存在により一時的に登攀に適さないルートがある場合は、**別のラインを選んでください**。\n\n##
+        下山・撤収前に\n\nセクターを離れる前に：\n\n- 自分のゴミをすべて回収する\n- 私物やギアの忘れ物がないか確認する\n- 可能な限り過剰なチョーク跡をブラッシングして減らす\n-
+        マーキングを残さない\n- 危険箇所、破損したボルト・アンカー、アクセス状況の変化があれば報告する\n\n## 緊急連絡先\n\n**SAMU（救急）
+        — 192**  \n**消防（Corpo de Bombeiros） — 193**\n\n通報時に伝える情報：\n\n**Pedreira Dr.
+        Gravatá — Betim/MG**  \n**セクター名またはルート名**  \n**事故・傷病の内容**  \n**傷病者までのアクセス状況**\n\n##
+        シンプルな原則\n\n**来たときより悪い状態にして帰らないこと。**\n\n登ることは、守ることでもあります。\n\n**岩を守り、植生を守り、野生動物を尊重し、周囲に暮らす人々を尊重しましょう。**"
+      hash_origem: 930464f1855c72ad
+      origem: ia
+    resumo:
+      texto: Minas Gerais州Betimにある **Pedreira Dr. Gravatá** は、**50本以上のスポーツクライミングルート**、懸垂下降ライン、そして開拓中のセクターを擁する岩場です。エリアの整備・運営は
+        **Marcio MacenaおよびSamuel Lucas** が担っています。本トポは、かつての採石場、鉄道、そして1914年に開業したDr.
+        Gravatá水力発電所と深く結びついたこの景観について、アクセス、セクター、ルート、開拓者の記録、歴史を体系化したものです。今日登るためだけでなく、次世代へ知見を継承するためのガイドです。
+      hash_origem: f153dae0c100de53
+      origem: ia
+  JJCQZUIQgTBfIL:
+    nome:
+      texto: メイン駐車場
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  M7wyGM0Zj2ATwz:
+    conteudo:
+      texto: |-
+        # 歴史年表
+
+        **1711年** — Joseph Rodrigues Betim のセズマリア（植民地時代の土地付与地）に関する記録に、Ribeirão da Cachoeira の名が記される。
+
+        **1754年** — Capela de Nossa Senhora do Monte do Carmo が建立され、Capela Nova do Betim 形成の拠点となる。
+
+        **1801年** — 集落が地区（ディストリト）に昇格する。
+
+        **1851年** — Capela Nova do Betim が教区（フレゲジア）に昇格する。
+
+        **19世紀末〜20世紀初頭** — 片麻岩の採石場が資材供給と地域の経済変革において重要性を増す。
+
+        **1909〜1910年** — Schnoor および Antônio Gonçalves Gravatá の鉄道事業への関与により、同技師と Capela Nova および Rio Betim の水力資源との結びつきが深まる。
+
+        **1914年** — **Usina Hidrelétrica Dr. Gravatá** が本格稼働を開始する。
+
+        **1922年** — Praça Sete のオベリスクが落成。歴史資料はその製作を Betim の採石場の石材と労働者たちに結びつけ、Gravatá もその文脈に関連づけている。
+
+        **1940年代** — 歴史記録によれば、電力供給が Betim 市外へも拡大したとされる。
+
+        **1950年** — Antônio Gonçalves Gravatá が Belo Horizonte にて逝去。
+
+        **1950年代** — 電力供給網の再編と Cemig の拡大に伴い、発電所が段階的に稼働を停止する。
+
+        **2001年** — Betim 市が Usina Hidrelétrica Dr. Gravatá を市文化財に指定する。
+
+        **2010年代** — 公的資料に機械室（Casa de Máquinas）の修復事業が記録される。
+
+        **2026年** — クライミング情報の現在の公開記録フェーズ：**50本以上のルート**、開拓中のセクター、および **Vale dos Ossos** と **Palanque** の個別記録を整備。
+
+        _この年表は、新たな資料、インタビュー、現地調査の記録が加わるごとに今後も拡充していく予定です。_
+      hash_origem: 70cb245f4e73fbe8
+      origem: ia
+    titulo:
+      texto: 歴史年表
+      hash_origem: ddc9ee3d00f9ea3b
+      origem: ia
+  TPwpXHpSFVkDEy:
+    conteudo:
+      texto: "**Pedreira Dr. Gravatá**  \n**R. Rio Doce, 508 — Pedreira, Betim — MG,
+        32600-450**\n\nこのクライミングエリアはBetim市街地内に位置しており、**Rua Rio Doce** からアクセスします。\n\n**Belo
+        HorizonteまたはContagem** 方面から向かう場合、主要な幹線道路は **BR-381 / BR-262** となり、Betim方面へ進みます。\n\nBetim市内に入ったら、ナビでRua
+        Rio DoceおよびPedreira Dr. Gravatáの指定ポイントを目指してください。\n\n**参照住所：**  \nR. Rio Doce,
+        508 — Pedreira  \nBetim — Minas Gerais  \nCEP 32600-450\n\n**岩場エリアの公開参照座標：**
+        \ \n-19.9732747, -44.2163477\n\n[Googleマップでルートを検索](https://www.google.com/maps/search/?api=1&query=Pedreira+Dr.+Gravata%2C+Rua+Rio+Doce+508%2C+Betim+MG)\n\n現地到着後は、必ず
+        **現地責任者が承認した入口・駐車エリア・アプローチ路** のみを利用してください。\n\n近道を開拓したり、無断で私有地を横切ったり、住民の生活・車両の通行・現地アクセスを妨げる駐車をしたりしないでください。\n\n各セクターへの詳細なアプローチ情報は、入口・駐車場・トレイル・目印が現地で正式に確認され次第、順次記載されます。\n\n##
+        緊急連絡先\n\nSAMU（救急）：**192**  \n消防（Corpo de Bombeiros）：**193**\n\n救助を要請する際は、参照住所、現在地の座標、および傷病者までのアクセス状況を伝えてください。"
+      hash_origem: 3c784110523bf930
+      origem: ia
+    titulo:
+      texto: アクセス方法
+      hash_origem: 77773621025edb69
+      origem: ia
+  UXRIjR75HPW5hP:
+    conteudo:
+      texto: "# Pedreira Dr. Gravatá\n\n**岩場を知ることは、ルートを知る以上の意味を持つ。**\n\n**Minas Gerais
+        州 Betim** に位置する Pedreira Dr. Gravatá には現在、**50本以上のスポーツクライミングルート**、懸垂下降（ラペル）ライン、そして開拓が進行中の複数のセクターが集まっています。\n\n現在のエリア整備、新ルートの開拓、および情報の取りまとめは
+        **Marcio Macena と Samuel Lucas** によって主導されており、この岩場の発展と、本記録に集約された現代の知見の多くを担っています。\n\nしかしクライミングは、それ以前の幾多の変遷に刻まれたこの土地の風景における、最も新しい一章にすぎません。\n\n20世紀初頭、Betim
+        がまだ **Capela Nova do Betim** と呼ばれていた頃、この地域は採石場の開発、鉄道の敷設、そして発電事業に伴う大きな変化を経験しました。歴史研究によれば、地元の採石場は
+        Belo Horizonte の発展に向けた資材供給において重要な役割を果たし、石材・労働・インフラが Capela Nova と Minas Gerais
+        州の新州都を結びつけていたことが記録されています。\n\n**1914年**には、Rio Betim に設けられ、技師 Antônio Gonçalves
+        Gravatá とゆかりのある **Usina Hidrelétrica Dr. Gravatá**（水力発電所）が稼働を開始しました。この複合施設は約
+        **84メートルの落差**を利用し、ダム、水路、貯水池、導水管、そして機械室（Casa de Máquinas）で構成されていました。発電された電力の一部が、同じ
+        **Fazenda Cachoeira** 内にあった採石場の稼働に充てられていたという記録も残っています。\n\nこの発電所は1950年代まで稼働を続け、**2001年に
+        Betim 市により文化財に指定**され、市の産業史の重要な記憶を今に伝えています。\n\n現在クライマーが登っている岩壁が、これらの記録に記された当時の採掘切羽と正確に一致すると断定できるだけの資料はまだ十分ではありません。この関係性については今後も調査を続け、新たな地図、文書、証言、現地の証拠が得られ次第更新していく予定です。\n\n今日、クライミングはこの土地に新たな層を重ねています。**Vale
+        dos Ossos** や **Palanque** といったセクターではすでにルートが記録されている一方、新たなラインの開拓・整備・定着も続けられています。\n\nこのトポは、さまざまな種類の情報を1か所にまとめています。\n\n**アクセス、所在地、セクター、ルート、グレード、初登者・開拓者、メンテナンス、安全、歴史、そして出典。**\n\n今日訪れるクライマーが信頼できる情報を見つけられるようにすること、そして将来訪れる人々がこの岩場がどのように築かれてきたかを理解できるようにすることが目的です。\n\n*トポはルートを見つける助けになる。良い記録は、その場所全体を理解する助けになる。*\n\n**Pedreira
+        Dr. Gravatá — Betim, Minas Gerais.**  \n**50本以上のルートと、最初の開拓よりはるか前から始まった物語。**"
+      hash_origem: 5f40fc6d90aaab20
+      origem: ia
+    titulo:
+      texto: 岩場について
+      hash_origem: 61113423d8826255
+      origem: ia
+  cZMJKmq2xfDotq:
+    conteudo:
+      texto: "**岩場を知ることは、ルートを知る以上の意味を持つ。**\n\n**Minas Gerais 州 Betim** に位置する Pedreira
+        Dr. Gravatá には現在、**50本以上のスポーツクライミングルート**、懸垂下降（ラペル）ライン、そして開拓が進行中の複数のセクターが集まっています。\n\n![Vale
+        dos Ossos - Pedreira Gravatá](imagens/setor_vale_dos_ossos.webp)\n\n現在のエリア整備、新ルートの開拓、および情報の取りまとめは
+        **Marcio Macena と Samuel Lucas** によって主導されており、この岩場の発展と、本記録に集約された現代の知見の多くを担っています。\n\nしかしクライミングは、それ以前の幾多の変遷に刻まれたこの土地の風景における、最も新しい一章にすぎません。\n\n20世紀初頭、Betim
+        がまだ **Capela Nova do Betim** と呼ばれていた頃、この地域は採石場の開発、鉄道の敷設、そして発電事業に伴う大きな変化を経験しました。歴史研究によれば、地元の採石場は
+        Belo Horizonte の発展に向けた資材供給において重要な役割を果たし、石材・労働・インフラが Capela Nova と Minas Gerais
+        州の新州都を結びつけていたことが記録されています。\n\n![Usina Dr. Gravatá](imagens/imagem_do_chatgpt_8_de_out_de_2026_16_14_27_2.webp)\n\n**1914年**には、Rio
+        Betim に設けられ、技師 Antônio Gonçalves Gravatá とゆかりのある **Usina Hidrelétrica Dr.
+        Gravatá**（水力発電所）が稼働を開始しました。この複合施設は約 **84メートルの落差**を利用し、ダム、水路、貯水池、導水管、そして機械室（Casa
+        de Máquinas）で構成されていました。発電された電力の一部が、同じ **Fazenda Cachoeira** 内にあった採石場の稼働に充てられていたという記録も残っています。\n\n![機械室（Casa
+        de Máquinas）](imagens/imagem_do_chatgpt_8_de_out_de_2026_16_14_25_1.webp)\n\nこの発電所は1950年代まで稼働を続け、**2001年に
+        Betim 市により文化財に指定**され、市の産業史の重要な記憶を今に伝えています。\n\n今日、クライミングはこの土地に新たな層を重ねています。**Vale
+        dos Ossos** や **Palanque** といったセクターではすでにルートが記録されている一方、新たなラインの開拓・整備・定着も続けられています。\n\n![Vale
+        dos Ossos](imagens/capa_pedreira_gravata_gigante.webp)\n\nこのトポは、さまざまな種類の情報を1か所にまとめています。\n\n**アクセス、所在地、セクター、ルート、グレード、初登者・開拓者、メンテナンス、安全、歴史、そして出典。**\n\n今日訪れるクライマーが信頼できる情報を見つけられるようにすること、そして将来訪れる人々がこの岩場がどのように築かれてきたかを理解できるようにすることが目的です。\n\n*トポはルートを見つける助けになる。良い記録は、その場所全体を理解する助けになる。*\n\n**Pedreira
+        Dr. Gravatá — Betim, Minas Gerais.**  \n**50本以上のルートと、最初の開拓よりはるか前から始まった物語。**"
+      hash_origem: 58aa588092a2e850
+      origem: ia
+    titulo:
+      texto: Pedreiraでのクライミング
+      hash_origem: 704a70d38d6dbda2
+      origem: ia

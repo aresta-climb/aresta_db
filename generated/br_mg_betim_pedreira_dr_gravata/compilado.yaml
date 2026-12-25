@@ -4764,6 +4764,15 @@ precomputados:
   total_setores: 3
   total_grupos: 1
   total_esportivas: 31
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/capa_pedreira_gravata_gigante.webp
   checksum_sha256: 8a3e945c9a8f54736ddfd7128453bedb362cfdb978c9d48f418c08ef9281e247
@@ -4785,6 +4794,22 @@ arquivos_externos:
   checksum_sha256: 3086b14b1429f16547a7f73e3f9d7c63027cfb06b2964ead73cfebe4b920807b
 - caminho: imagens/thumbnail.webp
   checksum_sha256: 8a3e945c9a8f54736ddfd7128453bedb362cfdb978c9d48f418c08ef9281e247
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: b961e29c9effe81f7d139d6b88177063b76de994f36f5ddfd986e76cd2993c3d
+- caminho: traducoes/de.binarypb
+  checksum_sha256: ceb7616d90280f8257d8980470c7f14937c4d0ade7b5845891fa0d19ed44e76e
+- caminho: traducoes/en.binarypb
+  checksum_sha256: 177fdf170718e4528217880d50a7a9b4c6fa2c46bd4f7f5426e67cbd27ae2478
+- caminho: traducoes/es.binarypb
+  checksum_sha256: 265d62aa248cf3f4d1ab4cb5ddbde903e45c658bbe64b83fb34d1bb93f1fbdc9
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: b038f65dfd25300eee9b06a6b5729da6c43f74e922f4fdf72b45ddfc283c4b02
+- caminho: traducoes/it.binarypb
+  checksum_sha256: 79b06e09052fa25fb820b864c595ef5e3c0891852a02d6c513cac5db5eaa38e1
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: c12d149dcd5562343fdf6772608b044a66e73226dc889dab347583a6bed085bf
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: 55cad4900bec06b6f0bc9e9ec291d7a05dddaef10a8ddab88138c22ca801bf3f
 botoes:
 - texto: Regras
   destino:
@@ -5762,6 +5787,15 @@ picos:
     total_setores: 3
     total_grupos: 1
     total_esportivas: 31
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -199732747

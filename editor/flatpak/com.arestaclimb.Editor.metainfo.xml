@@ -38,6 +38,36 @@
   </categories>
   
   <releases>
+    <release version="0.7.5" date="2026-12-24">
+      <description>
+        <p>Publicação macOS com proteção de versão de schema, auto-merge seguro 3-way em segundo plano preservando edições locais, portão de carência de exclusão de conta e correção de testes de QMessageBox no macOS.</p>
+      </description>
+    </release>
+    <release version="0.7.4" date="2026-12-24">
+      <description>
+        <p>Proteção de versão de schema com sincronização transparente, auto-merge seguro 3-way em segundo plano preservando edições locais, portão de carência de exclusão de conta e melhorias de estabilidade na publicação de Pull Requests.</p>
+      </description>
+    </release>
+    <release version="0.7.3" date="2026-12-24">
+      <description>
+        <p>Corrige condição de corrida TOCTOU em trava de arquivo no macOS e conclui a publicação da série 0.7 para macOS (Apple Silicon e Intel) com feed Sparkle unificado, nova estrutura de páginas do croqui, Mapa de Pontos com malha rodoviária de 300 km, coleta de betas aprimorada com justificativa da LLM restaurada, novo ícone de IA, flags de linha de comando para recursos experimentais e correções de estabilidade Qt e Undo/Redo.</p>
+      </description>
+    </release>
+    <release version="0.7.2" date="2026-12-24">
+      <description>
+        <p>Corrige empacotamento Flatpak removendo dependências de módulos test-only em produção e conclui a publicação de macOS e Linux da série 0.7 (nova estrutura de páginas do croqui, Mapa de Pontos com malha rodoviária de 300 km, coleta de betas aprimorada com justificativa da LLM restaurada, novo ícone de IA, flags de linha de comando para recursos experimentais e correções de estabilidade Qt e Undo/Redo).</p>
+      </description>
+    </release>
+    <release version="0.7.1" date="2026-12-24">
+      <description>
+        <p>Nova estrutura de páginas do croqui (Regras, Explorar e Comunidade) e árvore de dados aprimorada, Mapa de Pontos com malha rodoviária de 300 km e coleta de betas em janelas independentes com busca, paginação e justificativa da LLM restaurada, múltiplas instâncias simultâneas por croqui com trava IPC compatível com macOS, carregamento em background, servidor MCP evoluído com modo headless e novo ícone de IA, além de correções no Editor de Mapas, estabilidade Qt e simetria de Undo/Redo.</p>
+      </description>
+    </release>
+    <release version="0.7.0" date="2026-12-24">
+      <description>
+        <p>Nova estrutura de páginas do croqui (Regras, Explorar e Comunidade) e árvore de dados aprimorada, Mapa de Pontos com malha rodoviária de 300 km e coleta de betas em janelas independentes com busca, paginação e justificativa da LLM restaurada, múltiplas instâncias simultâneas por croqui, carregamento em background, servidor MCP evoluído com modo headless e novo ícone de IA, além de correções no Editor de Mapas, estabilidade Qt e simetria de Undo/Redo.</p>
+      </description>
+    </release>
     <release version="0.6.9" date="2026-11-22">
       <description>
         <p>Deserialização 100% lazy no diário de histórico, correção de formulários órfãos na árvore, sincronização segura de PRs, extração de frontmatter YAML resiliente e blindagem ampliada do Robô Caótico.</p>

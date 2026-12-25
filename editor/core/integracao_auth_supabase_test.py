@@ -79,7 +79,7 @@ class TesteIntegracaoAuthSupabase:
         # 3. Consulta inicial a public.perfis retorna vazio (1º login) e salva perfil público unificado
         responses.add(
             responses.GET,
-            f"{url_supabase}/rest/v1/perfis?user_id=eq.usuario-uuid-1&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,clube_associacao",
+            f"{url_supabase}/rest/v1/perfis?user_id=eq.usuario-uuid-1&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,clube_associacao,exclusao_agendada_em,idioma_preferido",
             json=[],
             status=200,
         )

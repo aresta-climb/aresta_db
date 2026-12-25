@@ -3804,11 +3804,36 @@ precomputados:
   total_escaladas: 22
   total_setores: 2
   total_esportivas: 22
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/setor_de_baixo_p1.webp
   checksum_sha256: fc63ef4bc5eea290dc89e8f3b7a8ab8e627d9ec6944972ff83cdaefbd9bb1572
 - caminho: imagens/setor_de_cima_p0.webp
   checksum_sha256: 89777869e4ce42931b2036452a129f7fc7c2208f06df31bbbf2df809cfdf5a77
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: 15eca1d56ee64f93e8c8f08169a1b1915a940e33cf3139f5cd4018fd6f7ed1f9
+- caminho: traducoes/de.binarypb
+  checksum_sha256: d824508cc03f7fcc34d14c3e76a75f88d5b18b150ca4a5a98bf07693b2fefe7e
+- caminho: traducoes/en.binarypb
+  checksum_sha256: bc59b65847dff078b32a6ee9ff89d774d068fd8f79188eb2a2ce362aee17bc5d
+- caminho: traducoes/es.binarypb
+  checksum_sha256: cd117bb624baca93298f91f99d5e7321fd835b26d2881f52882a3b31d6783edf
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: e363fb1c00abc4838d421f3e9f4ab26824181e17df126e1a9948c0b99184e481
+- caminho: traducoes/it.binarypb
+  checksum_sha256: 14f1a48848ab18a3b3a6fc26b20af1e6af7f9e5f6e8f65d5f5fcdd2693375253
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: 9dd1cc2f1885ac5e01afc1b9af4934d528fa6b26a24a09352707e5c9b42dbc2d
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: 5592276433255e815cd4c8477e43aa290e15cdb9bef0a379c628a5b91b8a56b4
 descricao: Croqui da Pedra Filha, localizada em Caeté, MG. Oferece vias esportivas
   técnicas em dois setores principais.
 picos:
@@ -4307,6 +4332,15 @@ picos:
     total_escaladas: 22
     total_setores: 2
     total_esportivas: 22
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -198960870

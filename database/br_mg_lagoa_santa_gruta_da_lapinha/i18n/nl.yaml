@@ -1,0 +1,352 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  0XkrqDPEYpl2vw:
+    descricao:
+      texto: Haken staan verder uit elkaar, vooral tussen de 1e en de 2e haak.
+      hash_origem: 446f66ba5021cfe0
+      origem: ia
+  0ea9JvzzJRmTMc:
+    descricao:
+      texto: Aandacht bij het zekeren tussen de 1e en 2e haak (langere runout dicht
+        bij de grond).
+      hash_origem: e5045835ede73817
+      origem: ia
+  3YGXOKygemgTsz:
+    descricao:
+      texto: '**AFGESLOTEN:** Enkelvoudig relais; haken met te kleine diameter moeten
+        vervangen worden.'
+      hash_origem: 3584bb71c1f4dc4e
+      origem: ia
+  46pgZmHpsgEsde:
+    descricao:
+      texto: Gebruik het relais aan het einde van de oorspronkelijke lijn van de route
+        (negeer het oude dubbele relais iets lager links).
+      hash_origem: 04ae3e23cbe783d0
+      origem: ia
+  5de82BQO55DmG8:
+    descricao:
+      texto: '**AFGESLOTEN:** Haken met smal oog (moeilijk om 2 karabiners in te klippen);
+        vervanging noodzakelijk.'
+      hash_origem: c58929aa7a64546c
+      origem: ia
+  6laLGWjMZtyl5K:
+    descricao:
+      texto: '**AFGESLOTEN:** Onvoltooide route, zonder relais bovenin. Aanwezigheid
+        van oude boorhaken en haken met plaatlip.'
+      hash_origem: b0f4f81da85b1ef2
+      origem: ia
+  9jDSsMY9R5bPSY:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Colofon
+
+        Deze gids is geschreven door:
+
+        - **Daniel Ferreira Mariano**
+        - **Eustáquio Macedo Melo Júnior**
+
+        **Jaar:** 2002
+
+        **Beschikbaar op:** [www.rumos.net.br](http://www.rumos.net.br)
+
+        ![Logo Rumos Navegação em Montanhas](imagens/creditos_p0_i3.webp)
+
+        ![Logo AltaMontanha.com](imagens/creditos_p0_i1.webp)
+
+        ![Logo Loja AltaMontanha.com](imagens/creditos_p0_i2.webp)
+
+        ![Logo FEMEMG - Federação de Montanhismo e Escalada de Minas Gerais](imagens/creditos_p0_i0.webp)
+
+        ## Herinrichting en Onderhoud (2026+)
+
+        Technische inspecties en onderhoudswerkzaamheden gecoördineerd en uitgevoerd door:
+
+        - **ACEC-MG** (Associação Cultural e Esportiva do Carste de Minas Gerais)
+        - **Rupestre da Lapa Aventuras**
+
+        **Klimwerkgroep van Lapinha (GTEL):** Helon Brazil, André Portugal, Renato Utsch, Warleson Campos, William Cruz, Denise Brazil, Gi Reis en Manassés.
+
+        Voor het volledige technische overzicht van de inspecties, de uitgevoerde werkzaamheden per route en de verantwoording van gedoneerd materiaal, raadpleeg het [Geconsolideerd Inspectie- en Onderhoudsrapport van de Gruta da Lapinha](https://docs.google.com/document/d/1MDqztuc2f4zKHfUeX_xBjNso7Izohre6s53erApKYZY/edit).
+
+        In overeenstemming met Portaria IEF nº 72/2023, de operationele protocollen van het Parque Estadual do Sumidouro (PESU) en met toestemming van de eerstbeklimmers.
+
+        > Klim veilig, respecteer de plek en neem je afval weer mee naar huis.
+      hash_origem: 13701fb3d7925f46
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Klimtopo van Lapinha
+
+        Lagoa Santa - MG
+
+        ![Overzichtskaart van de Gruta da Lapinha](imagens/capa_p0_i0.webp)
+
+        **Auteurs:** Daniel Ferreira Mariano en Eustáquio Macedo Melo Júnior
+
+        **Jaar:** 2002
+      hash_origem: edcfa1da50b24cde
+      origem: ia
+    resumo:
+      texto: Klimtopo van de Gruta da Lapinha in Lagoa Santa, MG.
+      hash_origem: 0f7862d3cbb4fd6a
+      origem: ia
+  CDDjlHX6ZPFIfg:
+    descricao:
+      texto: Afbouwen via abseilen aanbevolen vanwege touwwrijving over de rand. Let
+        op bij het zekeren vanwege valrisico tegen de rand.
+      hash_origem: 4fc0e510fe441241
+      origem: ia
+  CHeLwtTXSiOQCo:
+    descricao:
+      texto: Haken ver uit elkaar; aandacht bij het zekeren tussen de 1e en 2e haak.
+      hash_origem: b50f0efd39e1fbf7
+      origem: ia
+  DzpVy5IyHcY19t:
+    descricao:
+      texto: |-
+        Sector met technische en atletische routes. De kaart is niet op schaal ("fora de escala").
+        Het Bloco do Raul Seixas ligt vlak bij de routes 73, 74 en 75.
+      hash_origem: 31081a5551d0c9f6
+      origem: ia
+  Edh9kZy5L2CndU:
+    descricao:
+      texto: 'Diagonale lijn/traverse: het is aan te raden de route als naklimmer
+        leeg te maken.'
+      hash_origem: 05cafa863b7d2c7c
+      origem: ia
+  GksFepQerd6kj3:
+    descricao:
+      texto: '**AFGESLOTEN:** Aanwezigheid van een los rotsblok op het gedeelte waar
+        mobiele zekeringen geplaatst moeten worden.'
+      hash_origem: 37f441981685ac1f
+      origem: ia
+  IOUnxnbFfZEGs4:
+    descricao:
+      texto: '**AFGESLOTEN:** Volledig onthaakte route; alleen de uiteinden van afgeslepen
+        boorhaken zijn nog aanwezig.'
+      hash_origem: 19585c1f7e85c320
+      origem: ia
+  IkF7tbLlAt5Zdz:
+    descricao:
+      texto: 'Gemengde route: vereist aanvulling met mobiele zekeringen in het middengedeelte.
+        Controleer op mogelijke aanwezigheid van bijen op de route.'
+      hash_origem: 64a7461babb83bb9
+      origem: ia
+  IqzNu0BRjbdzLz:
+    descricao:
+      texto: 'LET OP: gebruik de rotspunt nabij de toprope niet als greep! Risico
+        op het loskomen van het blok!'
+      hash_origem: 5054ef4a2649a168
+      origem: ia
+  L69C6jL7Bphv5T:
+    descricao:
+      texto: Tradroute zonder geïnstalleerd relais (toprope) bovenin.
+      hash_origem: c29ea7f920e120d1
+      origem: ia
+  LaIUgNNRmAfhqz:
+    descricao:
+      texto: Toprope-route
+      hash_origem: 4333cf08be289909
+      origem: ia
+  LtbPet4uTXi7Pg:
+    descricao:
+      texto: '**AFGESLOTEN:** 1e haak erg laag; haken in het dak/overhang waarvan
+        de dimensionering moet worden gecontroleerd en die vervangen moeten worden.'
+      hash_origem: 857da51db3b7bb2b
+      origem: ia
+  OXAvr0Rdr0rU5G:
+    descricao:
+      texto: Aandacht bij het zekeren tussen de 1e en 2e haak.
+      hash_origem: 0f516d47bc81b70a
+      origem: ia
+  PBMAKEwduou7iM:
+    descricao:
+      texto: '**AFGESLOTEN:** Rotsblok met een kritieke breuk/scheur ter hoogte van
+        de 2e haak, met hoog risico op afbreken.'
+      hash_origem: 664df83dc7c17d9e
+      origem: ia
+  PhAfEvHO25UiXj:
+    descricao:
+      texto: '**AFGESLOTEN:** 1e boorhaak hoog; haken met te kleine diameter die volledig
+        vervangen moeten worden. Enkelvoudig relais.'
+      hash_origem: b75902f320f78226
+      origem: ia
+  R4T6GZbgabQodt:
+    descricao:
+      texto: |-
+        Routes gelegen in de zone van de Túnel de Pedra.
+        De sector heeft een hoge concentratie sportroutes van uiteenlopende graden.
+      hash_origem: ff9f0d9dce62864f
+      origem: ia
+  TAvEhL1wTI6EwM:
+    descricao:
+      texto: Haken met smaller oog; relais bovenin moeilijk zichtbaar vanaf de voet.
+      hash_origem: 191477c3a9292a62
+      origem: ia
+  UOqpFYTCHoAXZp:
+    descricao:
+      texto: |-
+        Laatste sector van de gids, gelegen nabij Túnel de Pedra en Teto.
+        Bevat voornamelijk sportroutes.
+      hash_origem: fad6c82934476e89
+      origem: ia
+  Ugy016aDHDPI6Y:
+    descricao:
+      texto: Toprope-route (geen vaste haken op de klimlijn).
+      hash_origem: 83197e182b87143b
+      origem: ia
+  UlccfwkdM6gnf0:
+    descricao:
+      texto: |-
+        Sector met routes van hoog technisch en fysiek niveau.
+        Routes gelegen in een van de drukst bezochte delen van Lapinha.
+      hash_origem: 3a052a54f8c23101
+      origem: ia
+  UsSUW7apVi41SD:
+    descricao:
+      texto: Routes gelegen in het gebied van Sala de Aula en richting sector Savassinha.
+      hash_origem: 34517f172e0f2e67
+      origem: ia
+  VkEBvFhsn3wGKo:
+    texto_visivel:
+      texto: '132'
+      hash_origem: dbb1ded63bc70732
+      origem: ia
+  VzHgiUIINvtKec:
+    descricao:
+      texto: |-
+        **AFGESLOTEN:** Oude verankeringen met plaatlip moeten worden vervangen door nieuwe haken. Enkelvoudig relais dat verdubbeld moet worden.
+
+        Door sommigen ook wel *Homem Calcário* genoemd.
+      hash_origem: e1b41fd9c7e4116f
+      origem: ia
+  WACdTSW0GaT2WF:
+    descricao:
+      texto: |-
+        Routes gelegen nabij het gebied van "Pasto" en "Mancha amarela".
+        Bekijk de locatie op de kaart.
+      hash_origem: b2309e9808b97b8c
+      origem: ia
+  WHJ53V0DkIbf7P:
+    descricao:
+      texto: Gebruik het oorspronkelijke relais in de lijn van de route (negeer het
+        extra relais rechts).
+      hash_origem: a90e54f427c29099
+      origem: ia
+  WNnbACHqlufqB4:
+    descricao:
+      texto: Dakroute.
+      hash_origem: 51adafafd0627519
+      origem: ia
+  YJo7r0hFIoOXTZ:
+    descricao:
+      texto: '**AFGESLOTEN:** Onvoltooide route, beschikt over slechts 3 tussenzekeringen
+        en geen relais bovenin.'
+      hash_origem: cc051da580be7c01
+      origem: ia
+  ZX3E7xP5ZmQP0s:
+    descricao:
+      texto: Langere afstand tussen de 3e en de 4e haak.
+      hash_origem: b483852ed3538387
+      origem: ia
+  ZxeynNWtcoJYj9:
+    descricao:
+      texto: Binnen- en buitengedeelte van de grot met sport- en tradroutes.
+      hash_origem: a982929435ba8983
+      origem: ia
+  afC111TsB5Shpo:
+    descricao:
+      texto: Langere afstand tussen de haken in de crux, tussen de 6e en 7e haak.
+      hash_origem: e71735b3c18d9616
+      origem: ia
+  cQzxdvJXXi1bmC:
+    descricao:
+      texto: Voormalig *Projeto Rodrigo do Paraná* (gids uit 2002).
+      hash_origem: 294191ab76d57e95
+      origem: ia
+  f8fyK7B3Fuo95O:
+    descricao:
+      texto: Let goed op bij het zekeren tijdens de eerste meters (tot de 3e haak)
+        vanwege een rotsuitsteeksel eronder.
+      hash_origem: cf009b09e79d2dd9
+      origem: ia
+  fuAERj0RgZMLR5:
+    descricao:
+      texto: |-
+        Gemengde route: lus een bandsling van 120 cm om de zandloper (rotsbrug) tussen de 3e haak en het relais.
+
+        Let op bij de eerste drie haken vanwege het rotsblok aan de voet van de route (gebruik van een stickclip aanbevolen).
+      hash_origem: 8955355d0a4f6b8e
+      origem: ia
+  gEn9QjBaACWP6y:
+    descricao:
+      texto: Route met gemengde afzekering (sport en trad)
+      hash_origem: 35bf91c184b3ba16
+      origem: ia
+  iWOg4w8A2SEK6c:
+    conteudo:
+      texto: |-
+        De regio van Lagoa Santa beschikt over talloze kalkstenen wanden die zeer geschikt zijn om te klimmen, met de Gruta da Lapinha als een van de belangrijkste gebieden voor sportklimmen en tradklimmen in Minas Gerais.
+
+        **LET OP:** De Gruta da Lapinha ligt in een beschermd natuurgebied (Parque Estadual do Sumidouro / Refúgio de Vida Silvestre). Respecteer de parkregels, maak geen vuur, neem al je afval weer mee en bescherm de flora, fauna en de archeologische en speleologische vindplaatsen.
+      hash_origem: f33e703a582aa0f6
+      origem: ia
+    titulo:
+      texto: Over de locatie
+      hash_origem: 61113423d8826255
+      origem: ia
+  k6xxkL2askccdr:
+    descricao:
+      texto: "Gelegen nabij de ingang van de grot. \n**Let op:** \"Ga geen grotten
+        binnen\"."
+      hash_origem: 528dae385974431e
+      origem: ia
+  kulsF9JNdpDYC3:
+    descricao:
+      texto: Langere eindpassage tussen de 4e haak en het relais.
+      hash_origem: af3cd877e33dd1df
+      origem: ia
+  n7TZtwIPFNeMNy:
+    descricao:
+      texto: Deze sector herbergt de voet van de route "Monte Calvário". Bevat voornamelijk
+        sportroutes.
+      hash_origem: d86169e722eb9fa3
+      origem: ia
+  ntptButHFotLLK:
+    descricao:
+      texto: Een greep bij de start is afgebroken, waardoor de passage pittiger is
+        geworden. De huidige lijn eindigt vóór het dak op een enkelvoudig relais.
+      hash_origem: 0a4590e77ed65f3c
+      origem: ia
+  nzc62lIrSNVui8:
+    descricao:
+      texto: '**AFGESLOTEN:** Onvoltooide route, heeft 2 oude haken met plaatlip en
+        geen relais bovenin.'
+      hash_origem: 4774deeaf9617c7f
+      origem: ia
+  p77Iy4sAShvmg2:
+    descricao:
+      texto: Deelt tijdelijk het toprelais met de route Prestobarba.
+      hash_origem: a40eb409ec2f8575
+      origem: ia
+  pcQfnDIAUZk99g:
+    descricao:
+      texto: |-
+        Sector gelegen nabij Restaurante Castelinho. Biedt routes van uiteenlopende
+        moeilijkheidsgraad, waaronder enkele tradroutes met mobiele zekeringen.
+      hash_origem: b42f9a20b49e4af0
+      origem: ia
+  s6aziD9QKGJOpP:
+    descricao:
+      texto: '**AFGESLOTEN:** Oude haken met plaatlip in slechte staat, geplaatst
+        in een overhang.'
+      hash_origem: a7fbb930b817a382
+      origem: ia
+  yMYiuu4C1XwTsU:
+    descricao:
+      texto: '**AFGESLOTEN:** Onvoltooide route, heeft slechts 1 haak met plaatlip
+        en geen relais bovenin.'
+      hash_origem: 225405ffe084ccf8
+      origem: ia

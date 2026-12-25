@@ -1,0 +1,255 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  6D35eCoWGvKfN7:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  8YTtnmSvIVKDGe:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  9rTp4J89URZRPy:
+    descricao:
+      texto: (واجهة Batcaverna)
+      hash_origem: 74298625774dfab3
+      origem: ia
+  AIgxBVTTkHODSK:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # الداعمون والرعاة
+
+        ## Quatro Ventos
+        خياطة متخصصة في معدات الجبال.
+        - التواصل: florabelhas@yahoo.com.br | (41) 99138-0256
+        - التصوير: Paola Gonçalves | تصوير فوتوغرافي
+        - فيسبوك: Quatro Ventos
+
+        ![Quatro Ventos](imagens/apoiador_quatro_ventos.webp)
+
+        ---
+
+        ## Bonier
+        معدات السلامة والإنقاذ. دائمًا في أمان وتأمين!
+        - الموقع الإلكتروني: [www.bonier.com.br](http://www.bonier.com.br)
+
+        ![Bonier](imagens/apoiador_bonier.webp)
+
+        ---
+
+        ## Alto Estilo
+        ندعم مغامراتكم منذ عام 1988.
+        - الموقع الإلكتروني: [www.altoestilo.com](http://www.altoestilo.com)
+
+        ![Alto Estilo](imagens/apoiador_alto_estilo.webp)
+
+        ---
+
+        ## Capituva
+        منتجات صديقة للبيئة.
+        - التواصل: (41) 99865-7109
+
+        ![Capituva](imagens/apoiador_capituva.webp)
+
+        ---
+
+        ## Campo Base
+        صالة تسلق ومتجر لمعدات المغامرة.
+        - الموقع الإلكتروني: [www.lojacampobase.com](http://www.lojacampobase.com)
+
+        ![Campo Base](imagens/apoiador_campo_base.webp)
+      hash_origem: 2c40313becaea94e
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Boulders da Ave Maria
+
+        ## Serra do Lenheiro - MG
+
+        ![غلاف دليل Boulders da Ave Maria - Serra do Lenheiro - MG](imagens/capa_p0_i0.webp)
+      hash_origem: b42077d8c028a863
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # تنبيه
+
+        يرجى احترام أخلاقيات التسلق والقواعد المحلية:
+
+        - يُمنع منعًا باتًا نحت المقابض أو تعديلها أو كسرها أو إضافة مقابض صناعية.
+        - تُعد مسارات الهاي بول (Highball) سمةً بارزة في هذا القطاع. يُمنع تثبيت أي مثبتات أو بولتات على الكتل الصخرية.
+        - استخدم الدروب القائمة فقط.
+        - أعد جميع نفاياتك معك عند المغادرة.
+        - لا تقطع الأشجار ولا تقتلع النباتات، واحترم الحياة البرية.
+        - تجنّب إشعال النيران أو المواقد.
+
+        تذكّر أنك في ملكية خاصة:
+
+        - تعامل مع سكان المنطقة بلباقة واحترام.
+        - اركن السيارات والدراجات النارية في المساحة المخصصة لوقوف المركبات.
+        - انتبه للبوابات: إذا فتحتها فأغلقها خلفك!
+        - تجنّب تجمّع المجموعات الكبيرة، وحافظ على الهدوء خصوصًا أثناء التسلق الليلي.
+      hash_origem: c44564417887f3f6
+      origem: ia
+    resumo:
+      texto: دليل تسلق البولدر لقطاع Ave Maria في Serra do Lenheiro بمدينة São João
+        del Rei - MG (الطبعة الأولى، 2017).
+      hash_origem: e37f7ed4693f30d8
+      origem: ia
+  E4523NeHY2Doqh:
+    conteudo:
+      texto: "# Boulders da Ave Maria\n\n## Serra do Lenheiro - MG\n\n![Boulders da
+        Ave Maria - Serra do Lenheiro](imagens/apresentacao_p0_i0.webp)\n\n**Flora
+        Kesselring Zugaib**  \n**Klauss Castanheira**  \n**Thomás Alexandre Kämpf
+        (Tomi)**  \n**Webert Resende (Beto)**  \n\nالطبعة الأولى  \nيناير 2017  \n\n---\n\n#
+        مقدمة\n\n**بقلم: Flora Kesselring Zugaib**\n\nأمضيتُ أنا وTomi عامين نحاول
+        التعرّف على مناطق التسلق في São João Del Rei بولاية ميناس جيرايس (MG). كنا
+        نزور المنطقة باستمرار لأن والدتي تقيم في المدينة المجاورة Tiradentes، لكننا
+        لم نكن نعثر على متسلقين يعرّفوننا على مواقع التسلق المحلية... ولم ننجح في
+        ذلك إلا عام 2012، عندما استقبلنا المتسلق Claudio Matsuzaki وعرّفنا على قطاع
+        Ave Maria، الذي كان حتى ذلك الحين قطاع مسارات حبال رائعًا مع بعض مسارات البولدر
+        المفتوحة.\n\nعندما وصلنا إلى القطاع شاهدنا الكثير جدًا من الكتل الصخرية، وكنا
+        نسأل الجميع: «هل يوجد بولدر هنا؟» فيجيبون: «لا»... تكرّر السؤال وتكرّرت الإجابة
+        نفسها. استمتعنا بمسارات الحبال، لكن أعيننا بقيت معلّقة بما حولنا.\n\nفي Ave
+        Maria التقينا مجددًا بمتسلق سبق أن عرفناه في Serra do Cipó، وهو Webert (Beto)
+        Resende «Betão»، فعرض علينا بعض مسارات البولدر الجيدة التي كانت مفتوحة بالفعل،
+        وكثير منها من فتحه هو، فتسلقناها وبدأنا العمل على فتح المزيد. وسرعان ما دعونا
+        صديقينا Carlera وPaulinha، اللذين جاءا برفقة Christian Fernandes وAyra، وفتحنا
+        مع الأصدقاء عدة مسارات بولدر مميزة. وبالتعاون مع Beto، فتحنا منذ ذلك الحين
+        وخلال السنوات التالية حتى عام 2015 أكثر من 100 خط بولدر تتراوح بين V0 والمشاريع
+        غير المنجزة؛ خطوط واضحة ومباشرة بحق!\n\nكنا نُهيّئ القواعد باستمرار ونوثّق
+        المسارات، فنتج عن ذلك دليل «روتس» بسيط ومصنوع يدويًا لا يزال محفوظًا حتى الآن
+        عند كتلة بولدر Reza Braba ليستفيد منه الجميع ويهتدوا به في الموقع. فعلنا ذلك
+        لتفادي فتح مسار فوق آخر ولئلا تضيع المعلومات، ففي تسلق البولدر لا يبقى من
+        الخط المفتوح سوى المغنيسيوم الذي سرعان ما يغسله المطر. وفي عام 2014 جاء متسلقو
+        BH مع Felipe Alvares وRoberta Resende لزيارة المنطقة وأكّدوا إمكاناتها الهائلة:
+        أسقف وبروزات صخرية من الكوارتزيت بمقابض صلبة مثالية للتسلق، وفتحوا أكثر من
+        30 خطًا رائعًا.\n\nأرض القطاع ملكية خاصة مفتوحة الدخول، ولكي نستمر في الاستمتاع
+        بها ويتمكّن متسلقون آخرون من زيارتها، نعوّل على حسن سلوك المتسلقين والتزامهم،
+        ومن هنا تأتي أهمية قواعد الأخلاقيات المحلية.\n\nلمزيد من المعلومات حول القطاع
+        يمكنكم التواصل معنا، أو مع Webert Beto Resende، أو مع شريكنا Klauss Castanheira.
+        ولمن يرغب في التسلق والبقاء لعدة أيام، يتوفر خيار الإقامة في CEMONTA، وهي
+        منطقة عسكرية متكاملة المرافق تتطلب طلب تصريح مسبق قبل وقت كافٍ، كما يمكن الاستفسار
+        عن الإقامة في Hospedaria Casa da Anita.\n\nعاش قطاع Ave Maria! يحظى كل من
+        Flora وTomi بدعم Quatro Ventos وFlor Roupas Esportivas وCampo Base وAlto Estilo
+        وCapituva Agroflorestal وMarunbeer وHospedaria Casa da Anita."
+      hash_origem: f8d70698ca42b11d
+      origem: ia
+    titulo:
+      texto: مقدمة
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  HTyqIQxkod8Va2:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  M8v6w3o5nlDeLU:
+    descricao:
+      texto: '**أبرز الكتل الصخرية:** Ditadura، Cabeça de Cachorro، Catatau، Espiga،
+        Aero-Dinâmico، Coroinha، Iguana، Faixa Preta.'
+      hash_origem: 7a95574b2ac447b0
+      origem: ia
+  OvKPYE1IWaOCT2:
+    descricao:
+      texto: v0/6º sup (حماية متحركة)
+      hash_origem: 64e5249efd944ffa
+      origem: ia
+  PmsXLCY0w8853F:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  U8CPEmbmO55mcF:
+    descricao:
+      texto: مشروع.
+      hash_origem: befd021e604750b2
+      origem: ia
+  VoKkrjwISahAVx:
+    conteudo:
+      texto: |-
+        # كيفية الوصول
+
+        في São João del Rei، انطلق من ساحة Praça Frei Orlando-Centro (A) واسلك شارع Rua Padre José Maria Xavier (B) باتجاه Ponte do Rosário. انعطف يسارًا إلى Av. Gen. Osório (C) وواصل السير عبر Rua São José Operário (D). في نهاية هذا الشارع انعطف يمينًا نحو Rua Mario Mazoni (E). وبعد نحو 300 متر انعطف يمينًا إلى Paulo Severino (F) حتى نهايته، ثم انعطف يسارًا إلى Geraldo Batista Alves وصولًا إلى Estrada Caburu (طريق ترابي)، وتابع السير باتجاه Campo Escola de Montanhismo (CEMONTA). اركن السيارات في منطقة الوقوف المحددة وواصل سيرًا على الأقدام حتى قطاع التسلق.
+
+        ![خريطة الوصول](imagens/mapas_gerais_p0_i0.webp)
+      hash_origem: 2b1721a5ddce886c
+      origem: ia
+    titulo:
+      texto: كيفية الوصول
+      hash_origem: 77773621025edb69
+      origem: ia
+  VxK6UaACrh9GFC:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  av1HS7SXs2NGyy:
+    descricao:
+      texto: '**أبرز الكتل الصخرية:** Reza، Profeta، Locomotiva، Bat-Caverna، Almadém،
+        Busão.'
+      hash_origem: 29f4f5365e1f2bef
+      origem: ia
+  eZE1qvDkcLI7Tl:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  egMiYDg1rPsLBu:
+    descricao:
+      texto: '**أبرز الكتل الصخرية:** Laranjinha، Unha de Gato، Boca de Tubarão، Matsuzaki،
+        Embutidos.'
+      hash_origem: 6d4419150b69b69d
+      origem: ia
+  h2Yu8UyIkdbefS:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iDCGYkAp0pUbMY:
+    descricao:
+      texto: '**أبرز الكتل الصخرية:** Mulher de Bigode، Beiço، Diabinha، Eco، Meretríssimo،
+        Ziriguidum، Viúva Negra، Carga pesada، Ota aranha، Fingerboard، Módulo.'
+      hash_origem: 9bb0c9d587c96e7c
+      origem: ia
+  ifhlC5UKRqbzYX:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  lXRXXCZeXJyC79:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  mTfwQRCospbvFu:
+    descricao:
+      texto: |-
+        **الكتلة الصخرية: Frigideira**
+        تقع على يسار الدرب قبل الجدار الحجري.
+
+        **أبرز الكتل الصخرية:** O Dedo، Escondendo Leite، Barba Ruiva، Casa da Sogra، Rosquinha da Sogra.
+      hash_origem: 54b92fff42c0fd4b
+      origem: ia
+  rHRCMkC2mZZnqq:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  v9pmwzKS6kIvgI:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  yjnh3waFTCfdwr:
+    descricao:
+      texto: مشروع.
+      hash_origem: befd021e604750b2
+      origem: ia
+  zcNkZoD2iqgHWd:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia

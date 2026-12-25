@@ -1,0 +1,278 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  22kahsv1xbSYcN:
+    descricao:
+      texto: Unfinished.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  246UG6k7cYUggW:
+    descricao:
+      texto: |-
+        Setor Garganta is one of the most iconic sectors at Bocaina Park, featuring a high concentration of 6th- and 7th-grade routes, as well as the classic "Ceder Writhe" (8c).
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: 60211302ee06e092
+      origem: ia
+  3CTP6QwsRy0Z1w:
+    descricao_acesso:
+      texto: 'Static side: climb the route De Mão Beijada to the summit, heading right
+        after the top. Mobile side: walk inside Garganta to the end of the water-erosion
+        gully, then turn sharp left up the hillside along the dirt-bike trail, leaving
+        the trail until you reach the top of the climbing routes and can spot the
+        bolts aligned with the opposite anchor.'
+      hash_origem: 70ec3bdf043c6fd1
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Static and mobile sides: 3 bolts each; requires plenty of abrasion protection.'
+      hash_origem: 78a638ce45fbe13e
+      origem: ia
+  8I5EZreTIOhFyd:
+    descricao:
+      texto: Missing topo.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  ALlNMayNg4qW0W:
+    descricao:
+      texto: |-
+        Setor Shana Crazy features short, intense routes ranging from 4th to 7th grade.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: 902f26e39937b3be
+      origem: ia
+  Ap4exzEtVm2GOt:
+    descricao:
+      texto: Links the first crux of Efeito Colateral into the second crux of Só Pra
+        Variar.
+      hash_origem: 404d1674575cc92a
+      origem: ia
+  CqE03sWWsdDoWr:
+    descricao_acesso:
+      texto: 'Static side: Aeroshane sector trail, above the route Shana Crazy. Mobile
+        side: cairn on the trail to Terceiro Andar at the start of the uphill path
+        toward the Paulistas sector.'
+      hash_origem: cec48d17d8e4ef8c
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Static and mobile sides: 3 bolts each.'
+      hash_origem: eda16959df41cab6
+      origem: ia
+  GtMLRilXAqTqE4:
+    descricao:
+      texto: Unfinished.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  H2qOuKrpEQlu0A:
+    descricao:
+      texto: Unfinished.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  HeP33UtMx9NyRt:
+    descricao:
+      texto: First crux of the route Só Pra Variar into the second crux of Efeito
+        Colateral.
+      hash_origem: be813ac368a635f6
+      origem: ia
+  ObPNZKFJ6b8VT1:
+    descricao:
+      texto: |-
+        Sector featuring several projects and route names inspired by the Brazilian political scene of 2017.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: af7598e4345fd841
+      origem: ia
+  QHLMUlvIn5LlWi:
+    descricao:
+      texto: First crux of Cura Trimura into the crux of Grande Hotel.
+      hash_origem: fadf59f1a2aa254a
+      origem: ia
+  QIcKYtvvcXMGdq:
+    descricao_acesso:
+      texto: 'Static side: go past the entrance of Garganta and, at the start of the
+        Ensolarado sector, scramble up toward the anchors. Mobile side: at Terceiro
+        Andar, upon reaching the base of the route Efeito Colateral, traverse far
+        left toward the anchors.'
+      hash_origem: 916ebb061fabf1b4
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Static side: 4 bolts. Mobile side: 3 bolts.'
+      hash_origem: 181a96fb9991dc01
+      origem: ia
+  RDvWM1pC3cmOAz:
+    descricao:
+      texto: |-
+        Setor Udão features 5th- to 7th-grade routes, with a strong concentration of 6sup climbs.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: 077129cd01d3e760
+      origem: ia
+  SIe8qMFw1Y46zG:
+    descricao:
+      texto: |-
+        A sector with short, technical routes, ideal for climbers looking for 6th- and 7th-grade climbs.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: 530d09597d8d3ee3
+      origem: ia
+  UClQOb9FcAtOCz:
+    descricao:
+      texto: First crux of Egocentrismo into the second crux of Universo Paralelo.
+      hash_origem: a8efcb2117c3e3c9
+      origem: ia
+  Urc67LvE0zKUUa:
+    descricao_acesso:
+      texto: 'Static side: climb the route Mulheres ao Poder in Garganta and head
+        right after the top of the route. Mobile side: walk past Terceiro Andar and
+        keep climbing up until you are level with the top of Mulheres ao Poder.'
+      hash_origem: e8d52e9c92b70208
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Static side: 3 bolts. Mobile side: 4 widely spaced bolts; bring plenty
+        of abrasion protection.'
+      hash_origem: 04d80bc988db5acd
+      origem: ia
+  WxfcNaYUIJNFIi:
+    descricao:
+      texto: Unfinished.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  XtSJq3QnulIdf9:
+    descricao:
+      texto: |-
+        Setor Mezanino offers a great mix of easier climbs (5th grade) and extremely demanding lines exceeding 10th grade.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: cdf28078ba00a6c4
+      origem: ia
+  Ygo9aN5g9LtcLo:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Bocaina Park - Araxá, MG
+
+        ![Cover](imagens/capa_p0.webp)
+
+        ## 220-Route Topo
+      hash_origem: 129f128c3fac0455
+      origem: ia
+    resumo:
+      texto: |-
+        Bocaina Park, located in Araxá - MG, is one of the region's premier sport climbing hubs.
+        This topo covers the park's 220 routes, spread across multiple sectors with grades ranging from 4th to 10th grade.
+      hash_origem: 0906cfdaa7b4024b
+      origem: ia
+  bIzbj97ftcBIWw:
+    descricao:
+      texto: |-
+        Setor Terceiro Andar is renowned for its high-difficulty climbs, including projects and established 9th-grade routes.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: 56c388945929c7d7
+      origem: ia
+  d8zcCmQlPLAq2d:
+    descricao:
+      texto: Missing topo.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  dwuQyJozrODbgq:
+    descricao:
+      texto: |-
+        Setor Bem-vindo is one of the park's most classic sectors, with routes ranging from 5th grade to 8a, including some of the longest lines like "Sainhaca" and "Excalibur" (45 m).
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: a4e67a45797312a5
+      origem: ia
+  e77vd27xDy4gET:
+    descricao:
+      texto: First crux of Sabotagem into the second crux of Universo Paralelo.
+      hash_origem: d39747bf4fb721e5
+      origem: ia
+  hPdohjQToeibRU:
+    descricao:
+      texto: First crux of Universo Paralelo into the second crux of Sabotagem.
+      hash_origem: b7603d029dacd028
+      origem: ia
+  lqRtz0vbIZQGsV:
+    descricao:
+      texto: |-
+        Setor Paulistas offers a wide variety of technical routes, highlighted by "Cortina de Fumaça" (9c).
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: c8950bfd5b5be59b
+      origem: ia
+  q0gv91KFyAc9AX:
+    descricao:
+      texto: |-
+        Setor Tetos is known for its athletic, demanding climbs with plenty of roofs and overhangs. It features routes ranging from 5th grade to 10a, along with several promising projects.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: 713e03e6595d9558
+      origem: ia
+  sKwnDft8hBVYxs:
+    descricao:
+      texto: |-
+        Sector with accessible 5th-grade climbs and technical challenges up to 7th grade.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: 907e2e2fcc86a486
+      origem: ia
+  uiwowojbrlzAlz:
+    descricao:
+      texto: |-
+        Setor Segundo Andar offers athletic routes with pop-culture-inspired names, ranging from 6th to 9th grade.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: 51140a40712487bb
+      origem: ia
+  vcNPgYS6LWY92G:
+    descricao:
+      texto: |-
+        Setor Tsunami is one of the largest sectors at Bocaina Park, with long, challenging routes reaching up to 10th grade.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: e4a1f3df8a875473
+      origem: ia
+  x8blgb1mpYRvI2:
+    descricao:
+      texto: Missing topo.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  yct6sz1JSOdJNh:
+    descricao:
+      texto: |-
+        Setor Ensolarado is one of the entry sectors at Bocaina Park, characterized by a wide range of routes graded from 5th grade to 9b.
+
+        > [!TIP]
+        > Pack out your trash and any litter you find back to town. Do not relieve yourself on trails or at route bases. Notify park management before bolting or establishing new climbing routes. **WEAR A HELMET AT ROUTE BASES.**
+      hash_origem: ddba9dc8c1a071b3
+      origem: ia
+  yk6GBOSHZFSWiD:
+    descricao:
+      texto: Missing topo.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  z5LNYx5jCRLmMC:
+    descricao_acesso:
+      texto: 'Mobile side: Paulistas sector, behind the cairn for the route Decadentes.
+        Static side: top of the route Puberdade in the Mezanino sector.'
+      hash_origem: 7144ba31831c06ab
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Static side: two bolts with a backup at the top of the climbing route.
+        Mobile side: 3 widely spaced bolts; bring a long anchor rope and plenty of
+        abrasion protection.'
+      hash_origem: 52cad9c3dd3807b7
+      origem: ia

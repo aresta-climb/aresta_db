@@ -1,0 +1,305 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  21YeMbIIt1XnWb:
+    descricao:
+      texto: 'Nota: Utilizar cuerda de 70 m y algunas cintas largas.'
+      hash_origem: 9cd5c3708394c8b6
+      origem: ia
+  7sg6VmcZlfidqx:
+    descricao:
+      texto: 'Nota: Atención en el paso clave (crux) cerca de la chapa.'
+      hash_origem: 6f5bd2544ea74e2e
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1 a 6) o compatibles
+      hash_origem: f79d0ffa010df210
+      origem: ia
+  H6hj2WwUzyHjpN:
+    conteudo:
+      texto: |-
+        # UBICACIÓN
+
+        ![Vista del Sector](imagens/localizacao_p0_i0.webp)
+
+        **Nombre de la propiedad:** Sítio Boa Esperança
+        **Dirección:** Bairro Vargem (Fazenda Matão Pedra do índio) Extrema/MG
+
+        El sector está ubicado en Extrema/MG, en el límite con el estado de São Paulo. Para quienes vienen desde São Paulo, parte del trayecto se realiza por la carretera Presidente Dutra (BR-116) y parte por la carretera Fernão Dias (BR-381), pasando por Atibaia (SP) y con peajes en al menos dos puntos, en Mairiporã (SP) y Vargem (SP).
+
+        Desde Belo Horizonte (MG), el acceso se realiza por la BR-381, en un recorrido de más de 450 km y seis peajes. Quienes llegan desde la región de Campinas (SP) deben recorrer casi 105 km de carretera y pasar por 3 peajes, siguiendo hasta Atibaia (SP) para tomar la Fernão Dias en dirección a Belo Horizonte (BH).
+
+        # ENLACES PARA GPS
+
+        ![Mapa de ubicación](imagens/localizacao_p0_i1.webp)
+
+        [Waze](https://waze.com/ul/h6gzn0gr6k) | [Google Maps](https://goo.gl/maps/rGeBpLYkDVM2)
+      hash_origem: e9d1d0e3df435d87
+      origem: ia
+    titulo:
+      texto: Ubicación
+      hash_origem: 4da4d95e72151e0f
+      origem: ia
+  Jdz9SJrdlOBYw5:
+    descricao:
+      texto: |-
+        ![Dízimo](imagens/setor_ecumenico_p1_i0.webp)
+
+        ![Cura G](imagens/setor_ecumenico_p2_i0.webp)
+
+        ![Show da Fé](imagens/setor_ecumenico_p3_i0.webp)
+
+        ![Ministério do Climb](imagens/setor_ecumenico_p4_i0.webp)
+
+        ![Pequenas Igrejas Grandes Negócios](imagens/setor_ecumenico_p5_i0.webp)
+
+        ![Meninos de Gesso](imagens/setor_ecumenico_p6_i0.webp)
+
+        ## Proyectos
+        - El Ninõ (proyecto)
+        - Univervia (proyecto)
+      hash_origem: 15a5dfc0625d08da
+      origem: ia
+  L83Is8KDIZonCm:
+    descricao:
+      texto: 'Nota: Es importante utilizar algunas cintas largas.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+  O9VEKasSWFvhyx:
+    descricao:
+      texto: 'Nota: Abejas cerca de la vía; utilizar cintas largas.'
+      hash_origem: 858a4e8c56b7bfb9
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2) o compatibles
+      hash_origem: 81ac169518c7c8b7
+      origem: ia
+  TewDHbelMGIAZf:
+    conteudo:
+      texto: |-
+        # INTRODUCCIÓN
+
+        Con gran entusiasmo presentamos la primera edición del croquis de escalada de la Falésia da Esfinge, fruto de una colaboración con los propietarios del Sítio Boa Esperança y con los montañistas y escaladores de Extrema, São Bernardo do Campo, Atibaia, Piracaia, Itatiba y Bragança Paulista.
+
+        De fácil acceso, la Falésia da Esfinge forma parte de un complejo de rocas granitoides denominado Rota das Pedras, un hermoso valle situado a aproximadamente 5 km de la carretera Fernão Dias, en el municipio de Extrema (Minas Gerais). Ubicada en propiedad privada, la Falésia da Esfinge se encuentra cerca de Pedra do Índio, un paraje muy conocido abierto únicamente para visitar sus espectaculares bloques de piedra y sus pinturas rupestres, donde está prohibida la práctica de la escalada.
+
+        Con más de 20 vías y algunos proyectos aún por concluir, el sector cuenta con 4 áreas de distintos estilos y grados variados.
+
+        El croquis detalla información de cada vía, como el grado sugerido, el equipo necesario para el ascenso, el nombre de la vía y sus aperturistas. Además, incluye el trazado en color de las líneas para facilitar su identificación en la pared.
+
+        Con el fin de generar el mínimo impacto posible, el desplazamiento hacia los sectores se realiza únicamente por un sendero de acceso, tal como se describe en el croquis y en el cartel informativo ubicado en el estacionamiento de la propiedad.
+
+        Esperamos que todos disfruten y nos ayuden a preservar otro increíble lugar de escalada en Brasil, respetando siempre las normas de seguridad, la conservación ambiental, los principios éticos y el respeto mutuo entre todos los visitantes.
+
+        # PARTICIPACIÓN
+
+        Aline Tavares, André Morales, Anthony Hirata, Bruno Tebet, Diogo Baker, Diogo Souza, Eduarda Lima, Eduardo Bettin, Felipe Pimenta, Francisco Ferreira, Fernando Lenzini, Fidelis Lenzini, Jefte Medeiros, José Ricardo, João Carlos (Biskui), Jorge Lima, Juvenil Lino, Kaio Lupone, Henrique Cintra, Leandro Schincariol, Leo Cassiano, Lorena Sério, Marcelo Sanches, Nelson de Santis, Orlando Ferreira (Tico), Tácio Philip, Thomaz Liza.
+
+        **CROQUIS**
+        Versión 1.0
+
+        **MAQUETACIÓN**
+        André Morales
+        Diogo Baker
+
+        **VECTORES**
+        Diogo Souza
+        Jorge Lima
+
+        **IMÁGENES**
+        André Morales
+        Marcelo Sanches
+
+        **REVISIÓN**
+        Jorge Lima
+
+        **CONTACTO**
+        falesiadaesfinge@gmail.com
+      hash_origem: 1040ecfe1a9e04b0
+      origem: ia
+    titulo:
+      texto: Introducción
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  VcBkHwUDsNoBOy:
+    descricao:
+      texto: 'Nota: Utilizar pértiga (clip stick) o buril al inicio de la vía. Importante:
+        usar algunas cintas largas.'
+      hash_origem: ac865c2aed58db1f
+      origem: ia
+  XvrC2nA83J5iAU:
+    descricao:
+      texto: |-
+        ![Cão Castrado](imagens/setor_roca_master_p1_i0.webp)
+
+        ![The Nois](imagens/setor_roca_master_p2_i0.webp)
+
+        ![Alicate](imagens/setor_roca_master_p3_i0.webp)
+
+        ![Bebezão](imagens/setor_roca_master_p4_i0.webp)
+
+        ![A mão que balança o B](imagens/setor_roca_master_p5_i0.webp)
+
+        ![Darth Helmet](imagens/setor_roca_master_p6_i0.webp)
+
+        ![Tico Skywalker](imagens/setor_roca_master_p7_i0.webp)
+      hash_origem: 41893f84e76cb082
+      origem: ia
+  ZNwVtfWtcNbVDa:
+    descricao:
+      texto: 'OBSERVACIONES: Precaución con el aleje desde el final de la fisura hasta
+        la reunión.'
+      hash_origem: 0b2a13d81e5cac82
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2, 3, 4, 5) o compatibles; Fisureros / Nuts
+        (1 a 5, 10) o compatibles
+      hash_origem: 62635c4414ddb854
+      origem: ia
+  eAVNH4zNi1uWb8:
+    conteudo:
+      texto: |-
+        # CÓDIGO DE CONDUCTA DEL VISITANTE
+
+        - Cada vehículo deberá abonar **R$ 10,00** por día para estacionar y utilizar el lugar (escalador o no).
+        - Prohibido acampar en el sector.
+        - Prohibido escalar de noche en el sector.
+        - Prohibido hacer fogatas.
+        - Llévate siempre de vuelta toda tu basura.
+        - No dejes vehículos en el camino cerca de la cerca. Para acceder a los sectores, se debe entrar en el estacionamiento de la propiedad.
+        - No hagas escándalo (gritar, insultar o arrojar objetos) ni asustes a los animales de la finca.
+        - Intenta evitarlo, pero en caso de hacer necesidades fisiológicas, entierra los desechos y el papel higiénico. Próximamente habrá baños cerca del estacionamiento.
+        - No toques las cintas exprés, maillones ni el material instalado en la pared, ya que pertenecen a los aperturistas.
+        - Prohibido equipar o abrir vías sin autorización de los aperturistas locales.
+        - Prohibido llevar perros o animales.
+        - Antes de marcharte, asegúrate de haber pagado la tarifa de acceso a la propiedad en la casa principal de la finca.
+
+        ![Casa Principal de la Finca](imagens/codigo_conduta_p0_i1.webp)
+
+        ![Sendero de Acceso](imagens/codigo_conduta_p0_i2.webp)
+      hash_origem: e4c879be1c038db6
+      origem: ia
+    titulo:
+      texto: Código de Conducta
+      hash_origem: 0199be81ad9b2387
+      origem: ia
+  fg7OUlu7wa4j2j:
+    descricao:
+      texto: 'Nota: Es importante utilizar algunas cintas largas.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (5 y 6) o compatibles.
+      hash_origem: 410b73b49614730c
+      origem: ia
+  gE3XG8AorpBPIP:
+    descricao:
+      texto: 'Nota: Es importante utilizar cintas largas.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  hLJnjUwVb7DyRJ:
+    descricao:
+      texto: 'Nota: Utilizar cintas largas; reunión con protección clásica que puede
+        ecualizarse en tres puntos. Se puede rapelar desde la reunión de la vía contigua.'
+      hash_origem: cc9d6b6f34b17fc2
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (1, 2, 2, 3, 4, 5, 6) o compatibles
+      hash_origem: 2672fb8cc984b7ad
+      origem: ia
+  iFagJSzZeymJwK:
+    descricao:
+      texto: 'Nota: Si no se lleva protección clásica, utilizar pértiga (clip stick)
+        en la salida.'
+      hash_origem: b20bccca468de1ba
+      origem: ia
+    protecoes_moveis:
+      texto: Fisurero (Nut) 5 (inicio de la vía) o compatible.
+      hash_origem: 9f6c00920617929f
+      origem: ia
+  pqipqUpyFjBqM0:
+    paginas.comunidade.conteudo:
+      texto: |-
+        ![Apoyo y Próximas Versiones](imagens/proximas_versoes_p0_i0.webp)
+
+        # APOYO
+
+        - Budah Marketing Digital
+        - Seralts Soluções em Altura
+        - JGariglio
+        - Prefeitura de Extrema
+      hash_origem: a3caa068b01f23f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: '![Falésia da Esfinge](imagens/capa_p0_i0.webp)'
+      hash_origem: da41c7e019dd369f
+      origem: ia
+    resumo:
+      texto: Un hermoso valle ubicado en el municipio de Extrema/MG, con más de 20
+        vías en granito de distintos estilos.
+      hash_origem: d610375973db510d
+      origem: ia
+  thtijyq3ZnLd0A:
+    descricao:
+      texto: |-
+        ![Arthropoda](imagens/setor_headwall_p1_i0.webp)
+
+        ![Atratus Death](imagens/setor_headwall_p2_i0.webp)
+
+        ![Fenda do Café](imagens/setor_headwall_p3_i0.webp)
+
+        ![Taj Mahola](imagens/setor_headwall_p4_i0.webp)
+
+        ![Apertadinha](imagens/setor_headwall_p5_i0.webp)
+      hash_origem: 75692757ab5afd91
+      origem: ia
+  wJNzFAJRrY11rb:
+    descricao:
+      texto: 'Nota: Es importante utilizar cintas largas.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  y2WlF13w7RYJkG:
+    conteudo:
+      texto: |-
+        # AVISO
+
+        No utilice este croquis de escalada sin leer y aceptar los términos descritos a continuación.
+
+        La escalada es un deporte que exige formación previa; cuando se practica sin el conocimiento técnico adecuado, puede provocar lesiones graves, parálisis y/o la muerte. Por lo tanto, este croquis no autoriza, bajo ninguna circunstancia, la práctica de la escalada sin la orientación o formación impartida por un profesional acreditado y reconocido por la comunidad.
+
+        Este croquis sirve únicamente como material de referencia para escaladores que ya cuentan con habilidades en el deporte. Si no tienes la formación adecuada, no utilices este croquis. Este croquis no está destinado a escaladores inexpertos, sin conocimiento y/o dominio de las técnicas de escalada.
+
+        Al tratarse de una zona nueva, es imprescindible el uso de casco.
+
+        # SEGURIDAD
+
+        ![Seguridad](imagens/seguranca_p0_i0.webp)
+
+        **Antes de empezar a escalar, verifica:**
+
+        1 - Comprueba que los mosquetones del asegurador estén cerrados y bloqueados.
+        2 - Comprueba que el asegurador esté montado correctamente.
+        3 - Comprueba que el arnés esté bien ajustado y abrochado.
+        4 - Comprueba que el nudo de encordamiento sea correcto y pase por los puntos de encordamiento de perneras y cintura del arnés.
+        5 - Haz un nudo de tope en el extremo de la cuerda.
+        6 - Usa siempre casco.
+
+        # TELÉFONOS ÚTILES
+
+        SAMU (Emergencias Médicas): 192
+        Bomberos: 193
+        Urgencias municipales: (35) 3435-3374
+        Hospital São Lucas: (35) 3100-9550
+        Información turística: (35) 3435-3711
+      hash_origem: 407d051387a9dc22
+      origem: ia
+    titulo:
+      texto: Seguridad
+      hash_origem: d5668a0b8310b59f
+      origem: ia
+  yNkf2u3SDPi4LY:
+    protecoes_moveis:
+      texto: Fisurero (Nut) 5 o compatible.
+      hash_origem: 93a2491888388902
+      origem: ia

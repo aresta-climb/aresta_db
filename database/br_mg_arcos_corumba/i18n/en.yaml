@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  NDSstaoHwE6j5z:
+    descricao:
+      texto: Shade until 2:30 PM (varies by season).
+      hash_origem: 25368ebb79e99a16
+      origem: ia
+  P6WZGH1oFBzJaG:
+    descricao:
+      texto: |-
+        > [!WARNING]
+        > **ACCESS TO THIS SECTOR IS CURRENTLY CLOSED.**
+
+        Shade from 11:00 AM (varies by season).
+      hash_origem: 9ff398196c058662
+      origem: ia
+  TxDV9kE6vHYvdM:
+    descricao:
+      texto: Shade all day (varies by season).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  iCjYHssizqSvcD:
+    descricao:
+      texto: Shade from 11:00 AM (varies by season).
+      hash_origem: cfe390391ac4ad65
+      origem: ia
+  y9hp5TkJhwOAL7:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partners and Contact
+
+        Partners in the 2023 update of the topos for the Sport Climbing Outcrops, Sectors, and Routes in Arcos, Pains, and Region - MG.
+
+        ## Production and Support
+
+        ![Partner Logos](imagens/parcerias_e_contato_p0.webp)
+
+        - **Abrigo Base**
+        - **Macaco Galo**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ### To contribute to this project and the next update:
+
+        - **Instagram:** [@abrigobase](https://www.instagram.com/abrigobase)
+        - **Email:** abrigobase@gmail.com
+        - **Contribution/Partnership PIX:** 37 99918-3634
+      hash_origem: 922ad132cb9c9238
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # CORUMBÁ outcrop
+
+        between Arcos and Pains - MG - Brazil
+
+        **TOPO - JUNE - 2023**
+
+        ![Cover](imagens/capa_p0.webp)
+
+        developed by alexsandro
+      hash_origem: 9ab0fa83dc30dfc9
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Attention and Notes
+
+        This topo is only a location reference aid and does not serve as instruction for climbing. We accept no liability for the information contained herein; it represents only a point of view.
+
+        ## Attention
+
+        The route names, their respective first ascentionists, and the suggested grades are the result of oral research conducted among climbers who frequent the crag, since no prior record on the subject was found (other than earlier guidebooks). The result of this work may eventually contain errors, which we ask not to be taken as disrespect. The goal is to document and promote climbing in central-western Minas Gerais as accurately as possible.
+
+        ## Note
+
+        Because some routes have unknown first ascentionists, a nickname + (*) was used to identify them. If you find any error in the data cited in this topo, please send me a correction. I will be glad to update it, as everyone involved in climbing benefits from improving this work.
+
+        Many thanks to all the first ascentionists, **GRATITUDE** to you always!!!
+
+        **Art/Organization/Production:** alexsandro martins / 7th version / 2023 update / Route review and suggested grades: Working Group (GT)
+
+        ---
+
+        # Be Mindful!
+
+        - **USE ONLY THE MAIN TRAILS;**
+        - **The caves are NOT bathrooms!** Use the restroom before you arrive; if you cannot hold it, go well away from the rock and bury waste with leaves or dirt;
+        - **Pack out all your trash** and any trash left by careless visitors (including toilet paper, plastic bottles, cigarette butts, wrappers, candy wrappers...);
+        - Local wildlife and native plants must remain undisturbed. Remember they are in their natural habitat and must be respected;
+        - **Pets (e.g., dogs)** should not be brought to this area, protecting both them from wildlife diseases and vice versa;
+        - **Campfires**, besides risking wildfires, damage the area;
+        - **Park properly** in designated spots so you do not block other vehicles;
+        - Use proper safety gear and inspect its condition;
+        - Watch out for loose rock, especially in new sectors and on new routes;
+        - Before establishing a new climbing route, contact the GT.
+      hash_origem: 88d40ef7fd92893c
+      origem: ia
+    resumo:
+      texto: Limestone outcrop located between Arcos and Pains in Minas Gerais, featuring
+        several sport climbing sectors.
+      hash_origem: 77d29e7f6c3e1b07
+      origem: ia

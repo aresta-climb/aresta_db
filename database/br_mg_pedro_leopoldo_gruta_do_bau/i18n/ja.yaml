@@ -1,0 +1,692 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  3mdc3YsshcDi0B:
+    descricao:
+      texto: トップロープ
+      hash_origem: 9620fb2b8484800c
+      origem: ia
+  59G7qohz5syBpT:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  5qPEYTe5ssxc3p:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  5setZWYxH06Jb1:
+    descricao:
+      texto: ルート21および22の上部テラスからスタート。
+      hash_origem: ab7b2c03113205d1
+      origem: ia
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  639b0rBQfkKwNp:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  6LbPkX9724vbfU:
+    conteudo:
+      texto: |-
+        # アクセス
+
+        Baú は、Belo Horizonte から約 50 km に位置する Pedro Leopoldo 市 Lagoa de Santo Antônio 地区にあります。
+
+        Belo Horizonte から Confins 国際空港方面（MG-010）へ進み、Pedro Leopoldo 市街方面への分岐に入って MG 424 を進みます。Pedro Leopoldo を通過した後も Matozinhos 方面へ国道を直進し、道路の上を横切る鉱石用ベルトコンベアの交差点で右折して Lagoa de Santo Antônio 地区へ向かいます。
+
+        そのまま Fidalgo 地区方面へ進み、池のそばを通過すると Rua Pacífico Rodrigues に到着します。
+
+        **入口の地理座標:** -19º33'12.5 -43º59'23.4
+
+        ![MG 424 からの分岐点の様子](imagens/acesso_p0_i6.webp)
+
+        ![Baú 入口までのルート](imagens/acesso_p0_i8.webp)
+
+        ![農園入口の様子](imagens/acesso_p0_i10.webp)
+      hash_origem: 17449b69c6775ac5
+      origem: ia
+    titulo:
+      texto: アクセス
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  6NPcA8rCHzXHEq:
+    descricao:
+      texto: ルート1と終了点（アンカー）を共有
+      hash_origem: 00b32df4a66072d7
+      origem: ia
+  7H571BTtdnxILf:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  7MOvMnNTds8jZr:
+    descricao:
+      texto: |-
+        **アクセス:** 駐車場から道なりに進むと、岩塊に到着して最初に現れるエリアです。
+
+        **ルート「É Brincadeira」取り付き座標:** -19º32.879’ -43º59.337’
+      hash_origem: a2a59254cd92b32a
+      origem: ia
+  7UO6fxo7rh1q7X:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  9F7ec7AskioCH1:
+    descricao:
+      texto: '**アクセス:** 駐車場から道なりに進むと、Entrada エリアの下部に到着します。そこから黄色い岩壁沿いに右手へ登っていくだけです。'
+      hash_origem: 1d6ebc380b450e96
+      origem: ia
+  A49Y42oN81KPs0:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  BWPnk2wxFb4Jvb:
+    descricao:
+      texto: |-
+        **アクセス:** 駐車場から右手へ延びるトレイルに入ります。約10分ほど歩くと、エリアへの分岐に到着します。
+
+        **Onda de Calcário 座標:** -19º32.890 -43º59.578
+      hash_origem: f81eb8a12c8ddb0d
+      origem: ia
+  Bws0Q3Of226lPx:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  CtxqyAwqmrD1a5:
+    descricao:
+      texto: |-
+        **アクセス:** 岩塊の Entrada エリアに到着したら、トイレ方面へ向かう右手のトレイルへ入ります。ルート「Retorno de Pitu」と「Mar Revolto」の取り付きを過ぎてさらに数メートル進むと、ルート「Sentinela」の取り付きに到着します。
+
+        **ルート「Sentinela」取り付き座標:** -19º32.867’ -43º59.381’
+      hash_origem: e8b3422a68b69522
+      origem: ia
+  D3Z6wAxrs5n9Yo:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  D9BI3sxq0JRMSf:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  DKo4a4Q8Qjbrtk:
+    descricao:
+      texto: |-
+        **アクセス:** Sentinela エリアを出たら、トレイルを Onda de Calcário 方面へ進みます。徒歩5分ほどでいくつかの岩塊のそばを通る左手のトレイルへ曲がります。金属製ゲートをくぐって小さな丘を登ると、左手にエリアが見えてきます。
+
+        **Vale do Cinema 座標:** -19º32.941’ -43º59.459’
+      hash_origem: 2a43019e7c3a146d
+      origem: ia
+  DVZ0GM3BEwI9eE:
+    conteudo:
+      texto: |-
+        # 利用ルール
+
+        他のすべての岩場と同様に、環境への負荷を最小限に抑える原則（ミニマム・インパクト）を守ることが求められ、安全管理は各自の単独かつ全面的な責任となります。
+
+        Baú のクライミングエリアは、José Celso 氏の所有する私有地です。今後もクライミングのために開放され続けるよう、以下の利用ルールを必ず守ってください：
+
+        - 入場料：R$ 25,00（25レアル）
+        - **ヘルメットの着用は必須であり、訪問者各自が自分の装備を持参してください。**
+        - **現地のルールやマナー、エリアに関する最新情報を把握するため、Baú の情報共有 WhatsApp グループに参加することが必須です。**
+
+        ![Segundo Andar エリアで Bruno Lapertosa をビレイする Larissa Correa](imagens/regras_visitacao_p0_i6.webp)
+
+        - 営業時間：クライミング利用は毎日 08:00〜18:00
+        - 門、牧場ゲート、ワイヤーゲートは開けたら必ず閉めておくこと
+        - 敷地内から石、苗木、花などいかなる物も持ち出さないこと
+        - 常に整備・標識されたトレイル上を歩くこと
+        - 現地を担当するワーキンググループへの連絡なしに、既存ルートの改変や新規ルートの開拓を行わないこと
+
+        ![Marina Rocha – ルート「Fusca Azul」](imagens/regras_visitacao_p0_i7.webp)
+
+        **備考:** 本ガイドに記載されている支点数は、ルート上の支点数に加えて1点または2点の終了点（アンカー）を表しています。例えば支点欄に「6 + 2」と記載されている場合、ボルト・ハンガーが6本と終了点の支点2点を意味します。
+
+        **備考 2:** ナチュラルプロテクションまたはミックスのルートは、ガイド内で赤色で示されています。ワーキンググループでは、これらルートの終了点（アンカー）の2点化と取り付きへのルート名表示を順次進めています。
+
+        **備考 3:** 一部の場所にはクライミング講習用に低めのトップロープ用終了点が設置されており、トポでは黄色で示されています。
+
+        **農園のガイドの同行なしに洞窟（グルータ）内へ立ち入ることは固く禁止されています。**
+      hash_origem: f49209536a4afa81
+      origem: ia
+    titulo:
+      texto: 利用ルール
+      hash_origem: e430608abc91b7e1
+      origem: ia
+  DxdUAdAxKVIYjX:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  EwPpN7AmQraGkK:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Fm5IYXxFJZ2avM:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Fya8VhImuKKlNV:
+    descricao:
+      texto: '**アクセス:** トレイルを進み、Escola および Geriatria エリアへの入口を過ぎたら、金属製ゲートをくぐり、案内板に従ってエリアへ向かいます。Entrada
+        エリアから徒歩約15分です。'
+      hash_origem: 709458b3268611bc
+      origem: ia
+  GAsDv71Fd7lhDX:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  GL3iDltoUymh3B:
+    protecoes_moveis:
+      texto: ミックス（ボルト＋ナチュラルプロテクション）
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  IUDx7TtmxLnQ0f:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Ia5LL26e7nQI3C:
+    conteudo:
+      texto: |-
+        # ご注意
+
+        クライミングは危険を伴うスポーツであり、マニュアルやトポガイドは専門家の指導や監督に代わるものではありません。良質なギアと適切な指導があって初めて、このスポーツのリスクを最小限に抑えることができます。
+
+        まだクライミングの経験がない方は、有資格インストラクターのいるスクールを受講してください。クライミングの事故は重大な結果を招く可能性があるため、試行錯誤による独学は避け、各種の安全技術を正確に理解するためにも専門的な指導を受けることが不可欠です。
+
+        本ガイドに記載された情報は、よく登られているエリアや主要なルートを案内することのみを目的としており、記載ルートのボルト・ハンガーなどの固定支点の安全性を保証するものではありません。また、本ガイドの情報の使用や誤解によって生じたいかなる事態についても、著者は責任を負いません。
+
+        本ガイドに含まれる情報の一部（グレードなど）は主観的なものであることをご理解ください。本ガイドを利用することにより、死亡や重傷事故がロッククライミングに内在するリスクであることを認識し、ご自身の行動に対する一切の責任を負うことに同意したものとみなされます。
+
+        岩場での滞在中は、常にヘルメットを着用することをおすすめします。
+
+        本ガイドはクライマー自身の手によって制作されたものであり、営利を目的としたものではありません。あらゆる制作物と同様に誤りを含む場合がありますので、ご質問、ご提案、ご感想があればぜひお寄せください。
+
+        常に忘れないでください：
+
+        **あらゆるクライミング活動において、安全が常に最優先事項です。**
+
+        **ご自身の安全に対する最大の責任者はあなた自身です。限界をわきまえ、慎重に行動してください。**
+      hash_origem: e1744e3ac1bb6825
+      origem: ia
+    titulo:
+      texto: ご注意
+      hash_origem: 3e1da47705789333
+      origem: ia
+  Iv9FxJcfyxliP9:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  J56dUyYQb6qcvM:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  JKvFyKMkrPz9UF:
+    descricao:
+      texto: |-
+        **アクセス:** 岩塊の Entrada エリアに到着したら、岩塊と洞窟に沿って左手のトレイルを進みます。エリア最初のルートは「Era de Aquários」です。トレイルは洞窟の外側を左手へと進みます。
+
+        **別ルート:** Pasto エリアから岩塊の右側を回り込み、岩壁に向かって登ります。この道からはルート「Primeira Batida」の取り付きに出ます。
+
+        なお、洞窟内への立ち入りは農園のガイド同行時のみ許可されています。
+      hash_origem: af80f9f20e9d60e7
+      origem: ia
+  JekoL6jTChhEtc:
+    protecoes_moveis:
+      texto: ミックス（ボルト＋ナチュラルプロテクション）
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  KlUxAcdYqmELha:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  KvWWXavQtzrA3H:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  L1Gmc09yWTvADR:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  LPLcjyLyZDlyih:
+    descricao:
+      texto: |-
+        **アクセス:** 岩塊の Entrada エリアに到着したら、トイレ方面へ向かう右手のトレイルに入ります。Sentinela エリアを過ぎ、最初の右手の入口が Vale dos Espinhos へ続いています。そのままトレイルを登り続けると、Setor Mr. Bean と Onda de Calcário への分岐に到着します。
+
+        このエリア名は、アルゼンチン・パタゴニアの Fitz Roy で愛するクライミングの最中に命を落としたクライマー、Leandro Ianotta への追悼として名付けられました。「Mr. Bean」の愛称で親しまれた Leandro は Baú をこよなく愛しており、プロクライマーとしてのキャリアの第一歩をこの Gruta do Baú で踏み出しました。
+
+        **Setor Mr. Bean 座標:** -20º35.832’ -46º20.498’
+
+        2020年 GT Baú メンバー: Márcio、Wilson、Roberto Lincoln、André “Dedé”、Otto、Michele “Joaninha”。
+      hash_origem: 19af57917bd2c45c
+      origem: ia
+  LpS2bs9NXtzlW5:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MToZRcmt4qCows:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MWGEnWkb4GnUIy:
+    conteudo:
+      texto: Baú 岩塊は Minas Gerais 州 Pedro Leopoldo 市に位置しています。Minas Gerais 州を代表する石灰岩の岩場のひとつであり、幅広いグレードの数百本ものルートを擁しています。
+      hash_origem: 78a1a02404413066
+      origem: ia
+    titulo:
+      texto: 岩場について
+      hash_origem: 61113423d8826255
+      origem: ia
+  NpBlLODB7riPMn:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  OXoKlaWUGNhx9J:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Obb4Old3q9uFNe:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  P7nxzdXyMDBoEq:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  PtlE2kPUwqwJts:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Q4rWntFqeCdvzz:
+    descricao:
+      texto: ハチの営巣のため登攀禁止。
+      hash_origem: ff54837aec261eea
+      origem: ia
+  RF3oOFD4ZS5KTD:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  RNRYM9CoGH8j3v:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  TEug3q4ooF0THG:
+    descricao:
+      texto: 固定支点（ボルト）
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  TJXqMn0xFCddXJ:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  TpNzLRDZ0jedzu:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: ミックス（ボルト＋ナチュラルプロテクション）
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  USClmdmv9gFefa:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  UxICLHlRIlaDJt:
+    descricao:
+      texto: 未完成
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  Wk76BKCNh2qEbR:
+    conteudo:
+      texto: |-
+        # Gruta do Baú のその他のアクティビティと施設
+
+        Gruta do Baú のクライミングエリアは、それ自体が見どころ満載の Fazenda Gruta do Baú（農園）の敷地内にあります。農園には家族全員で楽しめる多彩なアクティビティや施設が整っており、主なものは以下の通りです：
+
+        ![朝食・昼食・軽食を楽しめるレストラン](imagens/outras_atracoes_p0_i10.webp)
+
+        ![全長 18 km のトレイルを備えた Bike Park](imagens/outras_atracoes_p0_i7.webp)
+
+        ![動物へのエサやり体験](imagens/outras_atracoes_p0_i6.webp)
+
+        ![キッズ向けレクリエーション](imagens/outras_atracoes_p0_i9.webp)
+
+        ![遊具広場](imagens/outras_atracoes_p0_i8.webp)
+      hash_origem: f4c6feeaa27c772b
+      origem: ia
+    titulo:
+      texto: その他のアクティビティ
+      hash_origem: a49221a435b220e2
+      origem: ia
+  WkeyEL7rV67XE7:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  WoiL7rWLyDZlvK:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  XrmhtoN5akykMY:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Yp2Lt8QP37BjRv:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Zazz5il9mKvyUZ:
+    paginas.explorar.conteudo:
+      texto: |-
+        # GRUTA DO BAÚ クライミングトポガイド
+
+        **Pedro Leopoldo – MG**
+        **第5版 - 2025年8月**
+
+        **Christian Costa**
+
+        ![表紙](imagens/capa_p0_i15.webp)
+      hash_origem: fddfa8288c854a9e
+      origem: ia
+    resumo:
+      texto: 地域を代表するクラシックな石灰岩の岩場。スポーツルートとナチュラルプロテクションのルートが揃っています。
+      hash_origem: 34b3af3349352e6b
+      origem: ia
+  ZmyY1PxrpV2zAd:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  aotAbgxMWMiLC4:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ayvGfM7D9EHQTW:
+    conteudo:
+      texto: |-
+        # 歴史
+
+        Baú 岩塊は、Belo Horizonte から約 50 km に位置する Pedro Leopoldo 市内にあります。APA Carste de Lagoa Santa（環境保護区）内の私有地に広がり、数多くの洞窟と岩の造形を擁しています。洞窟探検家たちはこれらの洞窟で多数の化石や、類まれな美しさを持つ鍾乳石などの洞窟生成物（スペレオセム）を発見しています。
+
+        ![Baú 岩塊](imagens/historia_p0_i6.webp)
+
+        「Gruta do Baú」という名称は、この岩塊にある鍵穴のような岩の造形に由来しています。
+
+        Baú にクライマーが通い始めたのは1990年代のことです。当時クライミング講習を修了したばかりだった Roberto Lincoln と Rômulo Brandão の2人が現地を訪れてそのポテンシャルを見出し、現在ではクラシックルートとなっている「Retorno de Pitú」と「Sentinela」を初登・開拓しました。
+
+        ![Poliana Lisboa – ルート「Arcanjo Gabriel」](imagens/historia_p0_i7.webp)
+
+        当初、開拓やボルト設置の知識は限られていましたが、彼らは経験や十分な装備の不足を豊かな創意工夫で補い、数々のルートを開拓しました。
+
+        現在の所有者は実業家の José Celso 氏です。自然と Baú 一帯を深く愛し、良好な関係を大切にしながら、訪れるクライマーが自分の家のようにくつろげるよう心を配ってくれます。気さくな話し好きでもあり、氏との交流はいつも楽しい昔話と笑い声に満ちています。
+      hash_origem: be0ecb5ca14de29f
+      origem: ia
+    titulo:
+      texto: 歴史
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  c2s9SmdhtOaAST:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ekuW5vJ83PKwzT:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  g8bN0u93NatFr5:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  h6QXGsOVtXQxkL:
+    conteudo:
+      texto: |-
+        # メンテナンスと新規ルートの開拓
+
+        Baú 岩塊にあるルートの大部分は1990年代に開拓されたもので、ほぼすべてが開拓から20年以上を経ています。経年劣化により多くのボルト・ハンガーなどの支点が傷み、使用に適さない状態になっていました。質の高い、そして何よりも安全なクライミング環境を提供するため、地元の少人数のクライマー有志が、支点のリボルト（交換）および終了点（アンカー）の2点化を段階的に進めています。
+
+        2020年には、土地所有者との調整のもとで新規ルートの開拓を仲介するワーキンググループが発足しました。エリアへの環境負荷を抑えるため、開拓は緩やかかつ段階的に行われています。
+
+        GT Baú のメンバーは時期によって入れ替わりがあり、2025年8月現在は以下のクライマーで構成されています：André Braga、Christian Costa、Igor Andrade、Iule Ornelas、Marcelo Novais、Márcio Vasconcelos、Roberto Lincoln、Sandro Almeida、Wilson Souza “Professor”。
+
+        ![ルート「Rayovac」でのリボルト作業](imagens/manutencao_p0_i6.webp)
+
+        ![自身への敬意を込めて開拓されたルートの名前入れを手伝う Mariana Costa](imagens/manutencao_p0_i12.webp)
+
+        ![ルート「Sentinela 1」でのメンテナンス作業](imagens/manutencao_p0_i8.webp)
+      hash_origem: df03ee4b5eb53d51
+      origem: ia
+    titulo:
+      texto: メンテナンス
+      hash_origem: 4b245401ad1bb59a
+      origem: ia
+  j2fIeXo0RcTvMb:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  jToAJ0o5v1Xgpz:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  kRRbBpiCAiblNC:
+    descricao:
+      texto: |-
+        **アクセス:** Sentinela エリアを通過後、トレイルの短い登りを進み、分岐を左へ曲がります。鍾乳石などの洞窟生成物を保護するため、洞窟経由でのアクセスは避けてください。
+
+        **Vale dos Espinhos（ルート01・02付近）座標:** -19º32.872’ -43º59.426’
+      hash_origem: f0b6320f114c765a
+      origem: ia
+  ka606l3W2kLtXZ:
+    descricao:
+      texto: |-
+        **アクセス:** 岩塊の Entrada エリアに到着したら、ルート「Túnel do Tempo」の右手にある岩場（スクランブリング区間）を登ります。岩のトンネルを抜けて右へ進み、Segundo Andar 方面へ上がってください。2本の丸太でできた橋を渡ってアクセスします。
+
+        **ルート「Doc Holliday」取り付き座標:** -19º32.916’ -43º59.336’
+      hash_origem: fd0ce53e518fefa1
+      origem: ia
+  knpkaASIN2pqer:
+    descricao:
+      texto: 固定支点（未完成 – 左側にボルトあり）
+      hash_origem: 30ab8dfaa4adf9fc
+      origem: ia
+  lFzRcmE84MK8Dh:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  lto10D0pZXNPbw:
+    descricao:
+      texto: 固定支点（ボルト）
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  m10lVMFY2N5Apw:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  mPjshOotMbaQC3:
+    conteudo:
+      texto: |-
+        # 宿泊施設
+
+        ### Gruta do Baú 敷地内の貸切ハウス・客室
+
+        ![Gruta do Baú 敷地内の貸切ハウス・客室](imagens/opcoes_hospedagem_p0_i6.webp)
+
+        農園内には、グループでの一棟貸しまたは個室単位での宿泊が可能なハウスがあります。入口のすぐ隣に位置し、専用プールとパノラマデッキを備えています。
+        **連絡先**
+        Instagram: @grutadobau
+        WhatsApp - José Celso: (31) 98771-1655
+
+        ### Rupestre da Lapa
+
+        ![Rupestre da Lapa](imagens/opcoes_hospedagem_p0_i7.webp)
+
+        クライマー向けロッジ – 食事付き・素泊まり選択可。駐車場、キャンプエリア、ドミトリー、ツインルーム、専用バスルーム付き客室を完備。事前予約にて朝食、昼食、軽食、夕食を提供しています。
+        **連絡先**
+        Instagram: @hospedagemrupestredalapa
+        WhatsApp - Helon または Denise: (31) 99807-8392
+
+        ### Escalarte
+
+        ![Escalarte](imagens/opcoes_hospedagem_p0_i8.webp)
+
+        クライマー向けロッジ – Gruta da Lapinha から 1 km 未満、Gruta do Baú から 13 km の立地。ドミトリー、ツインルーム、専用バスルーム付き客室を提供しています。
+
+        ![宿泊施設](imagens/opcoes_hospedagem_p0_i9.webp)
+        **連絡先**
+        Instagram: @escalar_te
+        WhatsApp – André Braga (Dedé): (31) 99831-3107
+      hash_origem: ca8f90d01d3e98d5
+      origem: ia
+    titulo:
+      texto: 宿泊施設
+      hash_origem: 4ad49d7daea9d266
+      origem: ia
+  mPwXvPKX07hSYQ:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  n8R0Lk8CBncleu:
+    protecoes_moveis:
+      texto: ミックス（ボルト＋ナチュラルプロテクション）
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  n9yb2WeHFCH8Sf:
+    descricao:
+      texto: ロングルート – 60 m ロープ使用
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  nDsGqyO9ogPRyN:
+    protecoes_moveis:
+      texto: ミックス（ボルト＋ナチュラルプロテクション）
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  nFrEeEl1T7GNQo:
+    descricao:
+      texto: 固定支点（ボルト）
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  p2ADn8oDDQPexM:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  pN9fjhBMXuRw8U:
+    descricao:
+      texto: |-
+        **アクセス:** 駐車場から道なりに進んだ左手にあるエリアです。岩壁に到着する少し手前で、左手へ下るトレイルに入ってください。
+
+        **ルート「Rolha de Algodão」取り付き座標:** -19º32.911’ -43º59.268’
+      hash_origem: 23e617825020c99c
+      origem: ia
+  qeC3s4lzrRjQlQ:
+    descricao:
+      texto: ルート16と終了点（アンカー）を共有
+      hash_origem: 2e0a4fce14fd7748
+      origem: ia
+  qgfeTK1bkMbNme:
+    descricao:
+      texto: 未完成
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  rOeXLFY663S0bd:
+    descricao:
+      texto: |-
+        **アクセス:** Setor Mr Bean への入口を過ぎ、トレイルを Vale da Onça 方面へ進みます。徒歩1分ほどで金属製ゲートの少し手前にある右手のトレイルに入ります。
+
+        **別ルート:** Setor Onda de Calcário のトレイルからもアクセス可能です。
+      hash_origem: 9f098bdd9d977d49
+      origem: ia
+  s65a7RceWE8Ysa:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5rs55zh0DT3qF:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5vhbyeUkmcb15:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  uSFxebYMAaDuwb:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  vkF6qC9DQ3L7CY:
+    descricao:
+      texto: |-
+        **アクセス:** Setor Mr Bean への入口を過ぎ、トレイルを Vale do Cinema 方面へ進みます。徒歩1分ほどで金属製ゲートの少し手前にある左手のトレイルに入り、小さな丘を登ります。
+
+        このエリアはクライミング講習や体験クライミング向けに整備されています。非常に易しいルートが揃っており、講習を行いやすいようボルト間隔も密に設定されています。
+      hash_origem: bfc330e42fc327ef
+      origem: ia
+  vqwH9GQTC3TtN1:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  w9m4SBfmTV8cqK:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  yIdIJRHy1nNdYX:
+    descricao:
+      texto: 核心はスタートのみ。その後は易しくなります。
+      hash_origem: 558c358d72a12a0e
+      origem: ia
+  zaCbZfICN0J66w:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia

@@ -1,0 +1,262 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  6D35eCoWGvKfN7:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  8YTtnmSvIVKDGe:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  9rTp4J89URZRPy:
+    descricao:
+      texto: (Wandseite der Batcaverna)
+      hash_origem: 74298625774dfab3
+      origem: ia
+  AIgxBVTTkHODSK:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Unterstützer und Sponsoren
+
+        ## Quatro Ventos
+        Spezialisierte Bergsport-Schneiderei.
+        - Kontakt: florabelhas@yahoo.com.br | (41) 99138-0256
+        - Foto: Paola Gonçalves | Fotografia
+        - Facebook: Quatro Ventos
+
+        ![Quatro Ventos](imagens/apoiador_quatro_ventos.webp)
+
+        ---
+
+        ## Bonier
+        Sicherheits- und Rettungsausrüstung. Immer sicher unterwegs!
+        - Website: [www.bonier.com.br](http://www.bonier.com.br)
+
+        ![Bonier](imagens/apoiador_bonier.webp)
+
+        ---
+
+        ## Alto Estilo
+        Begleitet deine Abenteuer seit 1988.
+        - Website: [www.altoestilo.com](http://www.altoestilo.com)
+
+        ![Alto Estilo](imagens/apoiador_alto_estilo.webp)
+
+        ---
+
+        ## Capituva
+        Ökologische Produkte.
+        - Kontakt: (41) 99865-7109
+
+        ![Capituva](imagens/apoiador_capituva.webp)
+
+        ---
+
+        ## Campo Base
+        Kletterhalle und Outdoor-Fachgeschäft.
+        - Website: [www.lojacampobase.com](http://www.lojacampobase.com)
+
+        ![Campo Base](imagens/apoiador_campo_base.webp)
+      hash_origem: 2c40313becaea94e
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Boulders da Ave Maria
+
+        ## Serra do Lenheiro - MG
+
+        ![Boulders da Ave Maria - Serra do Lenheiro - MG](imagens/capa_p0_i0.webp)
+      hash_origem: b42077d8c028a863
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # ACHTUNG
+
+        Respektiere die lokale Ethik und die Regeln:
+
+        - ES IST AUSDRÜCKLICH VERBOTEN, Griffe zu schlagen, zu verbessern, abzubrechen oder anzukleben.
+        - Highballs sind ein prägendes Merkmal des Sektors. BRINGE KEINE BOHRHAKEN AN DEN BLÖCKEN AN.
+        - Benutze die vorhandenen Pfade.
+        - Nimm deinen Müll wieder mit.
+        - Fälle keine Bäume und reiße keine Pflanzen aus. Respektiere die Tiere.
+        - Vermeide Feuer und Lagerfeuer.
+
+        Denke daran, dass du dich auf Privatgelände befindest:
+
+        - Begegne den Anwohnern mit Höflichkeit und Respekt.
+        - Stelle Autos und Motorräder nur auf dem ausgewiesenen Parkplatz ab.
+        - Achte auf Weidetore: Wenn du eines öffnest, schließe es wieder!
+        - Vermeide große Gruppenansammlungen und achte auf Ruhe, besonders beim Nightclimb.
+      hash_origem: c44564417887f3f6
+      origem: ia
+    resumo:
+      texto: Boulderführer für den Sektor Ave Maria in der Serra do Lenheiro bei São
+        João del Rei - MG (1. Auflage, 2017).
+      hash_origem: e37f7ed4693f30d8
+      origem: ia
+  E4523NeHY2Doqh:
+    conteudo:
+      texto: "# Boulders da Ave Maria\n\n## Serra do Lenheiro - MG\n\n![Boulders da
+        Ave Maria - Serra do Lenheiro](imagens/apresentacao_p0_i0.webp)\n\n**Flora
+        Kesselring Zugaib**  \n**Klauss Castanheira**  \n**Thomás Alexandre Kämpf
+        (Tomi)**  \n**Webert Resende (Beto)**  \n\n1. Auflage  \nJan. 2017  \n\n---\n\n#
+        Vorstellung\n\n**Von: Flora Kesselring Zugaib**\n\nTomi und ich haben zwei
+        Jahre lang versucht, die Klettergebiete von São João Del Rei-MG kennenzulernen.
+        Wir fahren oft dorthin, weil meine Mutter in der Nachbarstadt Tiradentes wohnt,
+        aber wir fanden keine Kletterer, die uns die Gegend zeigen konnten... Erst
+        2012 hat es geklappt. Der Kletterer Claudio Matsuzaki empfing uns und zeigte
+        uns den Sektor Ave Maria – bis dahin ein starker Seilklettersektor mit einigen
+        bereits erschlossenen Bouldern.\n\nAls wir im Sektor ankamen, sahen wir UNZÄHLIGE
+        Blöcke und fragten die Leute: „Gibt es dort Boulder?“, und sie sagten „nein“...
+        Die Frage wiederholte sich und die Antwort auch... Wir genossen die Seilrouten,
+        behielten aber immer im Blick, was ringsum lag...\n\nIn Ave Maria trafen wir
+        einen Kletterer wieder, den wir schon in der Serra do Cipó kennengelernt hatten:
+        Webert (Beto) Resente „Betão“. Er zeigte uns einige schöne, bereits geputzte
+        Boulder, viele davon von ihm selbst; wir kletterten sie und begannen mit dem
+        Erschließen... Bald riefen wir das befreundete Paar Carlera und Paulinha an,
+        die mit Christian Fernandes und Ayra kamen. Gemeinsam mit den Freunden erschlossen
+        wir einige tolle Boulder. In Zusammenarbeit mit Beto eröffneten wir damals
+        und in den folgenden Jahren bis heute, 2015, über 100 Boulderlinien von V0
+        bis zum Projekt!! Klare, saubere Linien!!!\n\nWir haben stets das Absprunggelände
+        hergerichtet und alles katalogisiert, woraus ein „Roots“-Topo entstand, das
+        derzeit beim Block des Boulders Reza Braba liegt, damit es jeder nutzen und
+        sich orientieren kann! Wir haben das gemacht, damit kein Boulder über einen
+        anderen erschlossen wird und die Informationen nicht verloren gehen, denn
+        beim Bouldern bleibt nach dem Erschließen nur das Magnesia zurück, das der
+        Regen abwäscht... 2014 kam die Gruppe aus BH mit Felipe Alvares und Roberta
+        Resende vorbei, lernte den Spot kennen und bestätigte das Potenzial des Gebiets!!!
+        Quarzit-Dächer und -Überhänge mit soliden Griffen, perfekt zum Klettern!!!
+        Sie erschlossen weitere 30 großartige Linien.\n\nDas Gelände des Sektors ist
+        Privatbesitz mit freiem Zugang; damit wir es weiter genießen können und auch
+        andere Kletterer es kennenlernen können, zählen wir auf das GUTE BENEHMEN
+        der Kletterer!!! Darum gelten hier klare Verhaltensregeln!!!\n\nWeitere Informationen
+        zum Sektor gibt es bei uns, bei Webert Beto Resende oder bei Klauss Castanheira,
+        der ebenfalls unser Partner ist. Wer dort klettern und ein paar Tage bleiben
+        möchte, hat die Möglichkeit, im CEMONTA zu übernachten – einem Militärgelände
+        mit kompletter Infrastruktur, nach rechtzeitig gestelltem Genehmigungsantrag
+        – oder sich nach einer Unterkunft in der HOSPEDARIA CASA DA ANITA zu erkundigen!!!\n\nEs
+        lebe Ave Maria!!! Flora und Tomi werden unterstützt von Quatro Ventos, Flor
+        Roupas Esportivas, Campo Base, Alto Estilo, Capituva Agroflorestal, Marunbeer
+        und Hospedaria Casa da Anita!!!"
+      hash_origem: f8d70698ca42b11d
+      origem: ia
+    titulo:
+      texto: Vorstellung
+      hash_origem: 90ae4241af1e2d16
+      origem: ia
+  HTyqIQxkod8Va2:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  M8v6w3o5nlDeLU:
+    descricao:
+      texto: '**Wichtigste Blöcke:** Ditadura, Cabeça de Cachorro, Catatau, Espiga,
+        Aero-Dinâmico, Coroinha, Iguana, Faixa Preta.'
+      hash_origem: 7a95574b2ac447b0
+      origem: ia
+  OvKPYE1IWaOCT2:
+    descricao:
+      texto: V0 / 6º sup (Mobile Sicherungsmittel)
+      hash_origem: 64e5249efd944ffa
+      origem: ia
+  PmsXLCY0w8853F:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  U8CPEmbmO55mcF:
+    descricao:
+      texto: Projekt.
+      hash_origem: befd021e604750b2
+      origem: ia
+  VoKkrjwISahAVx:
+    conteudo:
+      texto: |-
+        # Anfahrt
+
+        In São João del Rei von der Praça Frei Orlando - Centro (A) über die Rua Padre José Maria Xavier (B) Richtung Ponte do Rosário fahren. Links auf die Av. Gen. Osório (C) abbiegen und weiter auf der Rua São José Operário (D). An deren Ende rechts auf die Rua Mario Mazoni (E) abbiegen. Nach etwa 300 m rechts in die Paulo Severino (F) bis zum Straßenende fahren, dann links auf die Geraldo Batista Alves bis zur Estrada Caburu (Schotterstraße) und weiter Richtung Campo Escola de Montanhismo (CEMONTA). Die Fahrzeuge auf dem ausgewiesenen Parkplatz abstellen und zu Fuß zum Klettersektor gehen.
+
+        ![Zustiegskarte](imagens/mapas_gerais_p0_i0.webp)
+      hash_origem: 2b1721a5ddce886c
+      origem: ia
+    titulo:
+      texto: Anfahrt
+      hash_origem: 77773621025edb69
+      origem: ia
+  VxK6UaACrh9GFC:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  av1HS7SXs2NGyy:
+    descricao:
+      texto: '**Wichtigste Blöcke:** Reza, Profeta, Locomotiva, Bat-Caverna, Almadém,
+        Busão.'
+      hash_origem: 29f4f5365e1f2bef
+      origem: ia
+  eZE1qvDkcLI7Tl:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  egMiYDg1rPsLBu:
+    descricao:
+      texto: '**Wichtigste Blöcke:** Laranjinha, Unha de Gato, Boca de Tubarão, Matsuzaki,
+        Embutidos.'
+      hash_origem: 6d4419150b69b69d
+      origem: ia
+  h2Yu8UyIkdbefS:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iDCGYkAp0pUbMY:
+    descricao:
+      texto: '**Wichtigste Blöcke:** Mulher de Bigode, Beiço, Diabinha, Eco, Meretríssimo,
+        Ziriguidum, Viúva Negra, Carga pesada, Ota aranha, Fingerboard, Módulo.'
+      hash_origem: 9bb0c9d587c96e7c
+      origem: ia
+  ifhlC5UKRqbzYX:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  lXRXXCZeXJyC79:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  mTfwQRCospbvFu:
+    descricao:
+      texto: |-
+        **Block: Frigideira**
+        Links vom Pfad vor der Steinmauer gelegen.
+
+        **Wichtigste Blöcke:** O Dedo, Escondendo Leite, Barba Ruiva, Casa da Sogra, Rosquinha da Sogra.
+      hash_origem: 54b92fff42c0fd4b
+      origem: ia
+  rHRCMkC2mZZnqq:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  v9pmwzKS6kIvgI:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  yjnh3waFTCfdwr:
+    descricao:
+      texto: Projekt.
+      hash_origem: befd021e604750b2
+      origem: ia
+  zcNkZoD2iqgHWd:
+    descricao:
+      texto: Projekt
+      hash_origem: 4c7877d7558fe41d
+      origem: ia

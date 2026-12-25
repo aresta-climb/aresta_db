@@ -116,15 +116,17 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
             (
                 p
                 for p in passos
-                if "Aguardar e Validar Checagens do Pull Request" in p.get("name", "")
+                if "Coletar Validação de Checagens do Pull Request" in p.get("name", "")
             ),
             None,
         )
         self.assertIsNotNone(
             passo_checks,
-            f"Passo 'Aguardar e Validar Checagens do Pull Request' não encontrado. Passos atuais: {nomes_passos}",
+            f"Passo 'Coletar Validação de Checagens do Pull Request' não encontrado. Passos atuais: {nomes_passos}",
         )
         assert passo_checks is not None
+        self.assertIn("[VALIDACAO_PR] Checagens da Pull Request", nomes_passos)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno ao Validar Checagens da PR", nomes_passos)
 
         indice_checks = passos.index(passo_checks)
         passo_deps = next((p for p in passos if "Instalar Dependências" in p.get("name", "")), None)
@@ -164,14 +166,22 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
         nomes_passos = [p.get("name", "") for p in passos]
 
         passo_sync = next(
-            (p for p in passos if "Sincronizar Branch com a Branch Base" in p.get("name", "")),
+            (
+                p
+                for p in passos
+                if "Coletar Sincronização da Branch com a Branch Base" in p.get("name", "")
+            ),
             None,
         )
         self.assertIsNotNone(
             passo_sync,
-            f"Passo 'Sincronizar Branch com a Branch Base' não encontrado. Passos atuais: {nomes_passos}",
+            f"Passo 'Coletar Sincronização da Branch com a Branch Base' não encontrado. Passos atuais: {nomes_passos}",
         )
         assert passo_sync is not None
+        self.assertIn("[VALIDACAO_PR] Conflito com a Branch Base (Sincronização)", nomes_passos)
+        self.assertIn(
+            "[ERRO_INTERNO_CI] Erro Interno ao Sincronizar Branch com a Base", nomes_passos
+        )
 
         passo_deploy = next(
             (p for p in passos if "Executar Deploy Generated" in p.get("name", "")), None
@@ -196,12 +206,90 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
         self.assertIn("serving/integrador_pr_lib.py", script_commit)
         self.assertIn("commitar-e-enviar", script_commit)
 
-        passo_merge = next((p for p in passos if "Realizar Merge do PR" in p.get("name", "")), None)
+        passo_merge = next((p for p in passos if "Coletar Merge do PR" in p.get("name", "")), None)
         self.assertIsNotNone(passo_merge)
         assert passo_merge is not None
         script_merge = passo_merge.get("run", "")
         self.assertIn("serving/integrador_pr_lib.py", script_merge)
         self.assertIn("realizar-merge", script_merge)
+        self.assertIn("[VALIDACAO_PR] Conflito com a Branch Base (Merge)", nomes_passos)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno ao Realizar Merge da PR", nomes_passos)
+
+    def test_workflow_pr_integrator_filtra_pr_aberta_serializa_concorrencia_e_valida_draft(
+        self,
+    ) -> None:
+        """Garante filtro state=='open', concurrency no job, passo confiável consolidado e sentinela Draft."""
+        with open(self.caminho_workflow, encoding="utf-8") as f:
+            conteudo_workflow = carregar_yaml(f)
+
+        self.assertNotIn(
+            "concurrency",
+            conteudo_workflow,
+            "concurrency deve ficar no nível do job para não sofrer interferência de comentários comuns.",
+        )
+
+        job = conteudo_workflow["jobs"]["integrate"]
+        condicao_job = job["if"]
+        self.assertIn("github.event.pull_request.state == 'open'", condicao_job)
+        self.assertIn("github.event.issue.state == 'open'", condicao_job)
+
+        concorrencia = job.get("concurrency")
+        self.assertIsInstance(concorrencia, dict)
+        assert isinstance(concorrencia, dict)
+        self.assertIn(
+            "github.event.pull_request.number || github.event.issue.number",
+            concorrencia.get("group", ""),
+        )
+        self.assertIs(concorrencia.get("cancel-in-progress"), False)
+
+        passos = job["steps"]
+        nomes_passos = [p.get("name", "") for p in passos]
+        self.assertNotIn("Obter Informações do PR", nomes_passos)
+        self.assertIn("[VALIDACAO_PR] Pull Request em Rascunho (Draft)", nomes_passos)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno ao Validar Gatilho da PR", nomes_passos)
+
+        passo_gatilho = next((p for p in passos if p.get("id") == "gatilho"), None)
+        self.assertIsNotNone(passo_gatilho)
+        assert passo_gatilho is not None
+        script_gatilho = passo_gatilho.get("run", "")
+        self.assertIn(
+            ".integrador-confiavel/serving/integrador_pr_lib.py validar-gatilho", script_gatilho
+        )
+        self.assertIn("--pr", script_gatilho)
+        self.assertIn("rm -rf .integrador-confiavel", script_gatilho)
+
+        passo_checkout = next(
+            (p for p in passos if p.get("name") == "Checkout do Repositório"), None
+        )
+        self.assertIsNotNone(passo_checkout)
+        assert passo_checkout is not None
+        self.assertLess(passos.index(passo_gatilho), passos.index(passo_checkout))
+        self.assertEqual(
+            passo_checkout.get("with", {}).get("ref"),
+            "${{ steps.gatilho.outputs.branch }}",
+        )
+
+    def test_workflow_pr_integrator_calcula_arquivos_alterados_localmente_sem_tj_actions(
+        self,
+    ) -> None:
+        """Garante cálculo local de pastas alteradas em database/ sem dependência de tj-actions."""
+        texto_bruto = self.caminho_workflow.read_text(encoding="utf-8")
+        self.assertNotIn("tj-actions", texto_bruto)
+
+        with open(self.caminho_workflow, encoding="utf-8") as f:
+            conteudo_workflow = carregar_yaml(f)
+
+        passos = conteudo_workflow["jobs"]["integrate"]["steps"]
+        passo_diff = next((p for p in passos if p.get("id") == "changed-files"), None)
+        self.assertIsNotNone(passo_diff)
+        assert passo_diff is not None
+        self.assertNotIn("uses", passo_diff)
+        script_diff = passo_diff.get("run", "")
+        self.assertIn("serving/integrador_pr_lib.py", script_diff)
+        self.assertIn("arquivos-alterados", script_diff)
+        self.assertIn("--base-branch", script_diff)
+        self.assertIn("--diretorio-repo", script_diff)
+        self.assertIn("--github-output", script_diff)
 
 
 if __name__ == "__main__":

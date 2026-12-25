@@ -13072,6 +13072,15 @@ precomputados:
   total_setores: 98
   total_grupos: 12
   total_boulders: 463
+  idiomas_traducao_disponiveis:
+  - ar
+  - de
+  - en
+  - es
+  - fr
+  - it
+  - ja
+  - nl
 arquivos_externos:
 - caminho: imagens/a_cidade_de_sabara_p0_i0.webp
   checksum_sha256: 6290b35925993886618c554d71eaa6d6e72c08c8077c55cb3827d36c23de4607
@@ -13399,6 +13408,22 @@ arquivos_externos:
   checksum_sha256: 521a1a2e6c017d10f6c25b01de23864a70e6442e6ddc2d6e4d8e1888926ded1c
 - caminho: imagens/turismo_historico_e_religioso_p0_i3.webp
   checksum_sha256: 619282b2b16f01e9793cec95faedb2cc67f0ab488a3cbb7b94dee769035371cd
+- caminho: traducoes/ar.binarypb
+  checksum_sha256: c12e1afe07c28389674993b109a23934efeb4b9bc2c7599f430ef7d52002659a
+- caminho: traducoes/de.binarypb
+  checksum_sha256: 3a68f9b3c397e970c17678de41798148c03d840d1e66c10a0d0989a74dd3788d
+- caminho: traducoes/en.binarypb
+  checksum_sha256: 4706fe92f71eec3a7b306d7240a7c56301b53d15f3aa257266e3a6918d11af32
+- caminho: traducoes/es.binarypb
+  checksum_sha256: e4b9a892494eedb89416db555355951462a18853da3c7926c92d215475dfce09
+- caminho: traducoes/fr.binarypb
+  checksum_sha256: 3f1c173651c85d86aaefee29b903009705e6f8b63bea82024c5813cd03b3aed9
+- caminho: traducoes/it.binarypb
+  checksum_sha256: d2bd0451004761096040f74d4069666ed894253cc64558c7f5be3d4d2fae94a2
+- caminho: traducoes/ja.binarypb
+  checksum_sha256: 634978e4990bc05c9f1a2cdfe46ae5d91437e238e90a7b21ca3c2029464a9660
+- caminho: traducoes/nl.binarypb
+  checksum_sha256: bc7847b67f899e1f4f99eb2107e4f3895b7979fd8abcdde44c7cc0ba8d8d9465
 botoes:
 - texto: Capa
   destino:
@@ -22902,6 +22927,15 @@ picos:
     total_setores: 98
     total_grupos: 12
     total_boulders: 463
+    idiomas_traducao_disponiveis:
+    - ar
+    - de
+    - en
+    - es
+    - fr
+    - it
+    - ja
+    - nl
   malha_estrada:
     conteudo:
       latitude_referencia_e7: -198406220

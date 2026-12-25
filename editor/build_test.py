@@ -737,9 +737,12 @@ def test_manifesto_flatpak_poda_mupdf_devel_e_constantes_otimizadas() -> None:
         "brotli",
         "charset-normalizer",
         "ddgs",
+        "lazy-object-proxy",
         "lxml",
         "primp",
+        "pydantic-core",
         "pymupdf",
+        "rpds-py",
         "zstandard",
     ):
         assert pacote_nativo in PACOTES_PREFERIR_WHEELS
@@ -752,3 +755,78 @@ def test_manifesto_flatpak_poda_mupdf_devel_e_constantes_otimizadas() -> None:
     raiz = ET.parse(caminho_metainfo).getroot()
     assert raiz.tag == "component"
     assert LIMITE_MAXIMO_TAMANHO_EXECUTAVEL_MB > 0
+
+
+def test_importar_build_nao_carrega_pyside6_para_runners_linux_sem_libegl() -> None:
+    """Garante que importar editor.build não puxa PySide6, permitindo Flatpak em hosts sem libEGL."""
+    import subprocess
+    import sys
+
+    res = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, editor.build; "
+            "assert not any(m.startswith('PySide6') for m in sys.modules), "
+            "[m for m in sys.modules if m.startswith('PySide6')]",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0, res.stderr
+
+
+def test_codigo_de_producao_empacotado_nao_importa_modulos_fake() -> None:
+    """
+    Garante que nenhum módulo de produção empacotado no Flatpak ou PyInstaller importe
+    bibliotecas test-only (`*_fake.py`), que são removidas do pacote final de produção.
+    """
+    import ast
+
+    raiz_repo = DIRETORIO_EDITOR.parent
+    diretorios_empacotados = (
+        "editor",
+        "coleta_de_betas",
+        "geoespacial",
+        "migracoes",
+        "scripts",
+        "serving",
+    )
+    pastas_ignoradas = {"__pycache__", "dist", "build", ".flatpak-builder", "caos"}
+    violacoes: list[str] = []
+
+    for nome_dir in diretorios_empacotados:
+        diretorio = raiz_repo / nome_dir
+        if not diretorio.is_dir():
+            continue
+        for arquivo in sorted(diretorio.rglob("*.py")):
+            relativo = arquivo.relative_to(raiz_repo)
+            if any(parte in pastas_ignoradas for parte in relativo.parts):
+                continue
+            if arquivo.name.endswith("_test.py") or arquivo.name.endswith("_fake.py"):
+                continue
+
+            arvore = ast.parse(arquivo.read_text(encoding="utf-8"), filename=relativo.as_posix())
+            for no in ast.walk(arvore):
+                if isinstance(no, ast.Import):
+                    for alias in no.names:
+                        if any(parte.endswith("_fake") for parte in alias.name.split(".")):
+                            violacoes.append(
+                                f"{relativo.as_posix()}:{no.lineno}: import {alias.name}"
+                            )
+                elif isinstance(no, ast.ImportFrom):
+                    modulo = no.module or ""
+                    partes_modulo = modulo.split(".") if modulo else []
+                    nomes_importados = [alias.name for alias in no.names]
+                    if any(parte.endswith("_fake") for parte in partes_modulo) or any(
+                        nome.endswith("_fake") for nome in nomes_importados
+                    ):
+                        violacoes.append(
+                            f"{relativo.as_posix()}:{no.lineno}: from {modulo} import {nomes_importados}"
+                        )
+
+    assert violacoes == [], (
+        "Módulos de produção empacotados não podem importar bibliotecas test-only (*_fake):\n"
+        + "\n".join(violacoes)
+    )

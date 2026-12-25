@@ -1,0 +1,42 @@
+## 1. Frente A — Versão Embutida, Guarda Fail-Fast, Tags `schema-v{N}` e Sincronização Transparente
+
+- [x] 1.1 Refatorar `scripts/migrador.py` e `scripts/migrador_test.py` em TDD: remover `_obter_caminho_repo_base_fallback()` e `provedor_repo_base`, exigir diretório embutido (`FileNotFoundError` se ausente em `sys.frozen`), expor `ErroSchemaIncompativel`, `obter_versao_migracao_diretorio()`, `obter_versao_migracao_nomes()` e `obter_versao_migracao_croqui()` (rejeitando `bool`/inválidos).
+- [x] 1.2 Implementar guarda Fail-Fast de schema futuro em `editor/core/carregador_croqui.py` (sem pular quando `versao_editor == 0`) e em `editor/core/croqui_experimental.py` (antes de `_criar_estrutura_croqui()`, exigindo repo Git válido com `refs/heads/main` sem fallback para pasta sem `.git`, lendo `commit_base_sha` e arquivos oficiais diretamente da árvore de `refs/heads/main`), atualizando `carregador_croqui_test.py` e `croqui_experimental_test.py` com repos Git reais em `tmp_path`.
+- [x] 1.3 Criar `scripts/etiquetar_schema_lib.py` e `scripts/etiquetar_schema_lib_test.py` (suportando `--ref-anterior` para pushes multi-commit e idempotência local + `ls-remote`) e o workflow `.github/workflows/etiquetar-schema-migracao.yml`.
+- [x] 1.4 Criar `editor/core/cliente_commits_github.py`, `editor/core/cliente_commits_github_test.py`, `editor/core/cliente_commits_github_fake.py` e `editor/core/cliente_commits_github_fake_test.py` (com limite de 10 requisições, linhagem `main`, tratamento explícito de HTTP 403/rate limit).
+- [x] 1.5 Implementar `GerenciadorSincronizacao.garantir_base_compativel()` em `editor/core/sync.py` (inspecionando árvore de `origin/main` antes do checkout forçado, sem checkout duplo, tag `schema-v{N}`, plano B via `ClienteCommitsGithubFake` + Sentry, preservação local offline e `base_incompativel`) com testes em `editor/core/sync_test.py` usando repos Git bare reais.
+- [x] 1.6 Integrar `garantir_base_compativel()` (fora do catch offline, capturando `sha_anterior_compativel` antes do fetch e validando também no modo offline) e telemetria diferenciada de `ErroSchemaIncompativel` em `editor/core/worker.py`, `editor/main.py` e `editor/legacy_views/tela_de_carregamento.py` (e respectivos `*_test.py`).
+
+## 2. Frente B1 — `commit_base_sha`, Auto-Merge 3-Way em Background e Sincronização Segura
+
+- [x] 2.1 Corrigir `ExperimentalWorkspace.obter_commit_base_sha()` e adicionar `atualizar_commit_base_sha()` em `editor/core/workspace.py` (exclusivamente em `croqui_experimental.yaml`, removendo `metadados.json`) com testes em `editor/core/workspace_test.py`.
+- [x] 2.2 Evoluir `editor/core/servico_submissao.py` e `editor/core/servico_submissao_test.py` (repos Git reais em `tmp_path`):
+  - Exigir estritamente `refs/heads/main` em `_obter_commit_base()` (lançando `ErroSubmissao` se ausente, sem fallback para `origin/main`/`HEAD`);
+  - Implementar `_preparar_commit_com_auto_merge()` (resolução de `commit_tip_pr` do remoto sincronizado em PR existente, fetch raso de `commit_base_sha` com falha explícita + Sentry, merge 3-way gravando apenas o delta alterado no rascunho e atualizando `commit_base_sha`, conflito ancorado sem diálogo);
+  - Evoluir `sincronizar_pr_remota()` e `resolver_conflito_pr()`: checar `StatusSincronizacao.SCHEMA_INCOMPATIVEL` **antes** de qualquer mutação de ref/disco; fazer `merge_trees` preservando 100% das edições locais não enviadas no rascunho (inclusive em `resolver_conflito_pr(manter_local=True)` usando `tree_rascunho` com `favor=OURS`, provado por teste em `tmp_path`); atualizar `commit_base_sha` somente quando `parents[1]` pertencer comprovadamente à linhagem da `main` ou tag `schema-v*` (operando *fail-closed* com breadcrumb Sentry em merge interno ou clone raso).
+- [x] 2.3 Atualizar `editor/core/servico_submissao_fake.py` e `editor/core/servico_submissao_fake_test.py` para cumprir integralmente o contrato atualizado (`commit_base_sha`, `houve_auto_merge`, `commit_base_sha_atualizado`, `StatusSincronizacao.SCHEMA_INCOMPATIVEL`).
+- [x] 2.4 Mover pré-verificação de PR, sincronização pré-publicação e resolução de conflito para `QThread`s em `editor/core/worker.py`, integrar pausa/retomada de autosave (`TarefaSalvamento`), recarga assíncrona via `TarefaCarregamentoCroqui`, supressão do diálogo binário na abertura silenciosa e aborto com Sentry em `SCHEMA_INCOMPATIVEL`/erro em `editor/controllers/publish_controller.py` e `editor/legacy_views/area_principal.py` (com testes em `worker_test.py`, `publish_controller_test.py` e `area_principal_test.py`).
+- [x] 2.5 Endurecer `serving/pr_db_validator.py` e `serving/pr_db_validator_test.py`: validar igualdade estrita de `ultima_migracao` (`int` não booleano) tanto no disco quanto no blob `head.sha` (com teste simulando bypass via `refs/pull/N/merge`) e capturar apenas `(ErroValidacaoCompilacao, ErroValidacaoCroqui)` em `deploy()` e `(yaml.YAMLError, UnicodeDecodeError)` em YAML (sem capturar `ValueError` genérico nem Tracebacks internos como código `10`).
+
+## 3. Triagem Automática de PRs com Conflito ou Migração Defasada
+
+- [x] 3.1 Estender `InterfaceClienteGithubFeedback`, `ClienteGithubFeedback` e `ClienteGithubFeedbackFake` (e testes 1:1 `*_test.py`) para listar PRs candidatas internas (excluindo forks e `ia:aguardando-humano`) com `em_conflito` via API REST (`mergeable is False`/`mergeable_state == "dirty"`, ignorando `None`), ler arquivos da PR e aplicar label de rastreio `ia:pr-reconciliada`.
+- [x] 3.2 Evoluir `OrquestradorResolucaoFeedback` (`orquestrador_resolucao_feedback.py` + `_test.py`) e `serving/resolver_feedback_ia.py` (+ `_test.py`): incluir `motivo_entrada="reconciliacao_pr"` em `listar-pendentes`, Hard Jail sobre união `PR ∪ origin/main` (suportando `i18n/`), exigir `ultima_migracao == esperada` e `MERGE_HEAD` presente em `--reconciliacao-pr`, validar `HEAD^1 == origin/<branch>`, `HEAD^2 == origin/main` e diff restrito a `database/<id>/` antes de `git push` estritamente fast-forward (sem `--force`), limpar `MERGE_HEAD` residual e aplicar `ia:pr-reconciliada` (ou `ia:aguardando-humano` em falha/ambiguidade).
+- [x] 3.3 Atualizar `.agents/skills/triagem-de-feedbacks/SKILL.md` com o fluxo linear único de reconciliação (`git merge --no-ff --no-commit origin/main` → `aplicar_migracoes()` + `SessaoEditorHeadless` → `validar-e-publicar --reconciliacao-pr` → escalonamento seguro).
+
+## 4. Frente D1 — Código de Saída `10` e Prefixos `[VALIDACAO_PR]` / `[ERRO_INTERNO_CI]`
+
+- [x] 4.1 Adotar `CODIGO_SAIDA_RECUSA_VALIDACAO = 10` em `serving/pr_db_validator.py` e `serving/integrador_pr_lib.py` (`aguardar_e_validar_checks_pr`, `aguardar_check_dco`, `sincronizar_branch_com_base` e `realizar_merge_com_ressincronizacao` em conflito real), atualizando `pr_db_validator_test.py` e `integrador_pr_lib_test.py`.
+- [x] 4.2 Atualizar `.github/workflows/pr-db-validator.yml` (com fetch de `head.sha`), `.github/workflows/pr-code-validator.yml` e `.github/workflows/pr-integrator.yml` com coletor (`exit 0`) + steps sentinela `"[VALIDACAO_PR] ..."` e `"[ERRO_INTERNO_CI] ..."` (incluindo `"[VALIDACAO_PR] Conflito com a Branch Base"`).
+
+## 5. Frente D2 — Monitor Diário de Atraso de Release do Editor (> 24h) e Documentação
+
+- [x] 5.1 Criar `scripts/monitor_release_editor_lib.py` e `scripts/monitor_release_editor_lib_test.py` (repos Git reais em `tmp_path` e relógio UTC injetável) com ordenação semântica de tags estáveis `editor-v*` (ignorando pré-releases), `git log --first-parent --no-renames --diff-filter=A` (com teste de merge commit de branch > 24h), atraso `<= 24h`, atraso `> 24h` e falha explícita sem tags.
+- [x] 5.2 Criar `.github/workflows/monitor-release-editor.yml` (`schedule` diário às 12h UTC + `push` na `main` em `editor/core/version.py` + `workflow_dispatch`, com `sparse-checkout-cone-mode: false`).
+- [x] 5.3 Atualizar documentação (`docs/politica_migracoes.md` e READMEs pertinentes) documentando `schema-v{N}`, o monitor de 24h e a convenção de código de saída `10` / `[VALIDACAO_PR]`.
+
+## 6. Verificação Final, Revisão Adversarial e Arquivamento
+
+- [x] 6.1 Executar `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `scripts/validador_cabecalhos.py` e `uv run pytest` (com cobertura 100% em todos os módulos novos e alterados).
+- [x] 6.2 Conduzir Portão 2 com `@revisor-db` até `CODIGO_APROVADO` e encerrar o worker.
+- [x] 6.3 Sincronizar delta specs para `openspec/specs/`, validar `openspec validate --specs --strict`, arquivar a mudança OpenSpec e abrir Pull Request em `aresta-climb/aresta_db`.

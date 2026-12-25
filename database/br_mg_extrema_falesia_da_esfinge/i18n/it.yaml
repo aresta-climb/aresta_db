@@ -1,0 +1,306 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  21YeMbIIt1XnWb:
+    descricao:
+      texto: 'Nota: Utilizzare una corda da 70 m e alcuni rinvii lunghi.'
+      hash_origem: 9cd5c3708394c8b6
+      origem: ia
+  7sg6VmcZlfidqx:
+    descricao:
+      texto: 'Nota: Attenzione al passo chiave (passaggio vicino allo spit).'
+      hash_origem: 6f5bd2544ea74e2e
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, da 1 a 6) o compatibili
+      hash_origem: f79d0ffa010df210
+      origem: ia
+  H6hj2WwUzyHjpN:
+    conteudo:
+      texto: |-
+        # LOCALIZZAZIONE
+
+        ![Vista della Falesia](imagens/localizacao_p0_i0.webp)
+
+        **Nome della proprietà:** Sítio Boa Esperança
+        **Indirizzo:** Bairro Vargem (Fazenda Matão Pedra do Índio) Extrema/MG
+
+        La falesia si trova a Extrema/MG, al confine con lo Stato di São Paulo. Per chi proviene da São Paulo, parte del tragitto si percorre sulla Rodovia Presidente Dutra (BR-116) e parte sulla Rodovia Fernão Dias (BR-381), passando per Atibaia (SP) e incontrando almeno due caselli autostradali, a Mairiporã (SP) e Vargem (SP).
+
+        Da Belo Horizonte (MG), l'accesso avviene tramite la BR-381, su un percorso di oltre 450 km e sei caselli. Chi arriva dalla regione di Campinas (SP) deve percorrere quasi 105 km di strada con 3 caselli, proseguendo fino ad Atibaia (SP) per immettersi sulla Fernão Dias in direzione Belo Horizonte (BH).
+
+        # LINK PER GPS
+
+        ![Mappa di localizzazione](imagens/localizacao_p0_i1.webp)
+
+        [Waze](https://waze.com/ul/h6gzn0gr6k) | [Google Maps](https://goo.gl/maps/rGeBpLYkDVM2)
+      hash_origem: e9d1d0e3df435d87
+      origem: ia
+    titulo:
+      texto: Localizzazione
+      hash_origem: 4da4d95e72151e0f
+      origem: ia
+  Jdz9SJrdlOBYw5:
+    descricao:
+      texto: |-
+        ![Dízimo](imagens/setor_ecumenico_p1_i0.webp)
+
+        ![Cura G](imagens/setor_ecumenico_p2_i0.webp)
+
+        ![Show da Fé](imagens/setor_ecumenico_p3_i0.webp)
+
+        ![Ministério do Climb](imagens/setor_ecumenico_p4_i0.webp)
+
+        ![Pequenas Igrejas Grandes Negócios](imagens/setor_ecumenico_p5_i0.webp)
+
+        ![Meninos de Gesso](imagens/setor_ecumenico_p6_i0.webp)
+
+        ## Progetti
+        - El Ninõ (progetto)
+        - Univervia (progetto)
+      hash_origem: 15a5dfc0625d08da
+      origem: ia
+  L83Is8KDIZonCm:
+    descricao:
+      texto: 'Nota: È importante utilizzare alcuni rinvii lunghi.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+  O9VEKasSWFvhyx:
+    descricao:
+      texto: 'Nota: Presenza di api vicino alla via, utilizzare rinvii lunghi.'
+      hash_origem: 858a4e8c56b7bfb9
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2) o compatibili
+      hash_origem: 81ac169518c7c8b7
+      origem: ia
+  TewDHbelMGIAZf:
+    conteudo:
+      texto: |-
+        # INTRODUZIONE
+
+        È con grande entusiasmo che presentiamo la prima edizione della guida d'arrampicata della Falésia da Esfinge, frutto di una collaborazione con i proprietari del Sítio Boa Esperança e con gli alpinisti e arrampicatori di Extrema, São Bernardo do Campo, Atibaia, Piracaia, Itatiba e Bragança Paulista.
+
+        Facilmente accessibile, la Falésia da Esfinge fa parte di un complesso di rocce granitoidi denominato Rota das Pedras, una splendida valle situata a circa 5 km dalla Rodovia Fernão Dias, nel comune mineiro di Extrema. Situata su proprietà privata, la Falésia da Esfinge si trova vicino alla Pedra do Índio, luogo molto noto e aperto esclusivamente alle visite per ammirare gli splendidi blocchi di pietra e i graffiti rupestri, dove è però vietata la pratica dell'arrampicata.
+
+        Con oltre 20 vie e alcuni progetti ancora da liberare, la falesia dispone di 4 settori con stili differenti e gradi vari.
+
+        La guida descrive i dettagli delle vie, tra cui il grado suggerito, il materiale necessario per la salita, il nome della via e i suoi apritori. Include inoltre il tracciato colorato delle linee per facilitarne l'identificazione in falesia.
+
+        Al fine di ridurre al minimo l'impatto ambientale, gli spostamenti verso i settori avvengono unicamente lungo un sentiero di accesso dedicato, come descritto nella guida e indicato dal cartello esposto nel parcheggio della proprietà.
+
+        Ci auguriamo che tutti possano apprezzare e contribuire a preservare un altro straordinario sito d'arrampicata in Brasile, rispettando sempre le norme di sicurezza, la tutela ambientale, i principi etici e il rispetto reciproco tra tutti i frequentatori.
+
+        # COLLABORAZIONI
+
+        Aline Tavares, André Morales, Anthony Hirata, Bruno Tebet, Diogo Baker, Diogo Souza, Eduarda Lima, Eduardo Bettin, Felipe Pimenta, Francisco Ferreira, Fernando Lenzini, Fidelis Lenzini, Jefte Medeiros, José Ricardo, João Carlos (Biskui), Jorge Lima, Juvenil Lino, Kaio Lupone, Henrique Cintra, Leandro Schincariol, Leo Cassiano, Lorena Sério, Marcelo Sanches, Nelson de Santis, Orlando Ferreira (Tico), Tácio Philip, Thomaz Liza.
+
+        **GUIDA**
+        Versione 1.0
+
+        **IMPAGINAZIONE**
+        André Morales
+        Diogo Baker
+
+        **VETTORIALI**
+        Diogo Souza
+        Jorge Lima
+
+        **IMMAGINI**
+        André Morales
+        Marcelo Sanches
+
+        **REVISIONE**
+        Jorge Lima
+
+        **CONTATTI**
+        falesiadaesfinge@gmail.com
+      hash_origem: 1040ecfe1a9e04b0
+      origem: ia
+    titulo:
+      texto: Introduzione
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  VcBkHwUDsNoBOy:
+    descricao:
+      texto: 'Nota: Utilizzare il clip stick o un rivetto all''inizio della via. Importante:
+        utilizzare alcuni rinvii lunghi.'
+      hash_origem: ac865c2aed58db1f
+      origem: ia
+  XvrC2nA83J5iAU:
+    descricao:
+      texto: |-
+        ![Cão Castrado](imagens/setor_roca_master_p1_i0.webp)
+
+        ![The Nois](imagens/setor_roca_master_p2_i0.webp)
+
+        ![Alicate](imagens/setor_roca_master_p3_i0.webp)
+
+        ![Bebezão](imagens/setor_roca_master_p4_i0.webp)
+
+        ![A mão que balança o B](imagens/setor_roca_master_p5_i0.webp)
+
+        ![Darth Helmet](imagens/setor_roca_master_p6_i0.webp)
+
+        ![Tico Skywalker](imagens/setor_roca_master_p7_i0.webp)
+      hash_origem: 41893f84e76cb082
+      origem: ia
+  ZNwVtfWtcNbVDa:
+    descricao:
+      texto: 'NOTE: Attenzione al tratto lungo sprotetto (runout) dalla fine della
+        fessura fino alla sosta.'
+      hash_origem: 0b2a13d81e5cac82
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (.4, .5, .75, 1, 2, 3, 4, 5) o compatibili; Nut (dal n. 1 al
+        5, 10) o compatibili
+      hash_origem: 62635c4414ddb854
+      origem: ia
+  eAVNH4zNi1uWb8:
+    conteudo:
+      texto: |-
+        # CODICE DI CONDOTTA DEL VISITATORE
+
+        - Ogni veicolo dovrà pagare **R$ 10,00** al giorno per parcheggiare e accedere all'area (arrampicatori e non).
+        - È vietato campeggiare in falesia.
+        - È vietato arrampicare di notte in falesia.
+        - È vietato accendere fuochi.
+        - Riporta sempre indietro tutti i tuoi rifiuti.
+        - Non lasciare veicoli lungo la strada vicino alla recinzione. Per accedere ai settori occorre entrare nel parcheggio della proprietà.
+        - Non fare schiamazzi (urlare, imprecare o lanciare oggetti) e non spaventare gli animali della tenuta.
+        - Cerca di evitare, ma in caso di necessità fisiologiche sotterra i rifiuti organici e la carta igienica. A breve saranno disponibili dei bagni vicino al parcheggio.
+        - Non toccare i rinvii, le maglie rapide e il materiale lasciato in parete, poiché appartengono agli apritori.
+        - È vietato aprire nuove vie senza l'autorizzazione degli apritori locali.
+        - È vietato portare cani o altri animali.
+        - Prima di andare via, assicurati di aver pagato la tassa di accesso alla proprietà presso la casa principale del Sítio.
+
+        ![Casa principale del Sítio](imagens/codigo_conduta_p0_i1.webp)
+
+        ![Sentiero di accesso](imagens/codigo_conduta_p0_i2.webp)
+      hash_origem: e4c879be1c038db6
+      origem: ia
+    titulo:
+      texto: Codice di Condotta
+      hash_origem: 0199be81ad9b2387
+      origem: ia
+  fg7OUlu7wa4j2j:
+    descricao:
+      texto: 'Nota: È importante utilizzare alcuni rinvii lunghi.'
+      hash_origem: d6fa9f03d99f7d37
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (5 e 6) o compatibili.
+      hash_origem: 410b73b49614730c
+      origem: ia
+  gE3XG8AorpBPIP:
+    descricao:
+      texto: 'Nota: È importante utilizzare rinvii lunghi.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  hLJnjUwVb7DyRJ:
+    descricao:
+      texto: 'Nota: Utilizzare rinvii lunghi; sosta su protezioni veloci equalizzabile
+        su tre punti. La calata in doppia può essere effettuata dalla sosta della
+        via accanto.'
+      hash_origem: cc9d6b6f34b17fc2
+      origem: ia
+    protecoes_moveis:
+      texto: Camalot (1, 2, 2, 3, 4, 5, 6) o compatibili
+      hash_origem: 2672fb8cc984b7ad
+      origem: ia
+  iFagJSzZeymJwK:
+    descricao:
+      texto: 'Nota: In assenza di una protezione veloce, utilizzare il clip stick
+        alla partenza.'
+      hash_origem: b20bccca468de1ba
+      origem: ia
+    protecoes_moveis:
+      texto: Nut 5 (inizio della via) o compatibile.
+      hash_origem: 9f6c00920617929f
+      origem: ia
+  pqipqUpyFjBqM0:
+    paginas.comunidade.conteudo:
+      texto: |-
+        ![Supporto e Prossime Versioni](imagens/proximas_versoes_p0_i0.webp)
+
+        # SUPPORTO
+
+        - Budah Marketing Digital
+        - Seralts Soluções em Altura
+        - JGariglio
+        - Prefeitura de Extrema
+      hash_origem: a3caa068b01f23f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: '![Falésia da Esfinge](imagens/capa_p0_i0.webp)'
+      hash_origem: da41c7e019dd369f
+      origem: ia
+    resumo:
+      texto: Una splendida valle situata nel comune di Extrema/MG, con oltre 20 vie
+        su granito di diversi stili.
+      hash_origem: d610375973db510d
+      origem: ia
+  thtijyq3ZnLd0A:
+    descricao:
+      texto: |-
+        ![Arthropoda](imagens/setor_headwall_p1_i0.webp)
+
+        ![Atratus Death](imagens/setor_headwall_p2_i0.webp)
+
+        ![Fenda do Café](imagens/setor_headwall_p3_i0.webp)
+
+        ![Taj Mahola](imagens/setor_headwall_p4_i0.webp)
+
+        ![Apertadinha](imagens/setor_headwall_p5_i0.webp)
+      hash_origem: 75692757ab5afd91
+      origem: ia
+  wJNzFAJRrY11rb:
+    descricao:
+      texto: 'Nota: È importante utilizzare rinvii lunghi.'
+      hash_origem: 31f26fa8317d60d6
+      origem: ia
+  y2WlF13w7RYJkG:
+    conteudo:
+      texto: |-
+        # AVVISO
+
+        Non utilizzare questa guida d'arrampicata senza aver letto e accettato le condizioni descritte di seguito.
+
+        L'arrampicata è uno sport che richiede una formazione adeguata; se praticata senza le necessarie competenze tecniche, può causare lesioni gravi, paralisi e/o morte. Pertanto questa guida non autorizza, in nessuna circostanza, la pratica dell'arrampicata senza la supervisione o la formazione da parte di un professionista qualificato e riconosciuto dalla comunità.
+
+        Questa guida serve esclusivamente come materiale di riferimento per arrampicatori che possiedono già padronanza di questo sport. Se non disponi di una preparazione adeguata, non utilizzare questa guida. Non è destinata ad arrampicatori inesperti privi di conoscenza e/o padronanza delle tecniche di arrampicata.
+
+        Trattandosi di un sito nuovo, l'uso del casco è indispensabile.
+
+        # SICUREZZA
+
+        ![Sicurezza](imagens/seguranca_p0_i0.webp)
+
+        **Prima di iniziare ad arrampicare controlla:**
+
+        1 - Verifica che i moschettoni dell'assicuratore siano chiusi e bloccati.
+        2 - Verifica che l'assicuratore sia montato correttamente.
+        3 - Verifica che l'imbrago sia regolato e chiuso correttamente.
+        4 - Verifica che il nodo di legatura sia eseguito correttamente e passato nei cosciali e nella cintura dell'imbrago.
+        5 - Esegui un nodo di bloccaggio all'estremità della corda.
+        6 - Indossa sempre il casco.
+
+        # NUMERI UTILI
+
+        SAMU (emergenza medica): 192
+        Vigili del fuoco: 193
+        Pronto soccorso municipale: (35) 3435-3374
+        Hospital São Lucas: (35) 3100-9550
+        Informazioni turistiche: (35) 3435-3711
+      hash_origem: 407d051387a9dc22
+      origem: ia
+    titulo:
+      texto: Sicurezza
+      hash_origem: d5668a0b8310b59f
+      origem: ia
+  yNkf2u3SDPi4LY:
+    protecoes_moveis:
+      texto: Nut 5 o compatibile.
+      hash_origem: 93a2491888388902
+      origem: ia

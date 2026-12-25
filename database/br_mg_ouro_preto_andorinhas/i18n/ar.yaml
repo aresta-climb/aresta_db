@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  1lZVDxj1BfgQ5y:
+    protecoes_moveis:
+      texto: حماية متحركة (تراد)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  5uT1gvvyYGLqm9:
+    protecoes_moveis:
+      texto: حماية متحركة (تراد)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  LwsbKpA62X0tMd:
+    descricao:
+      texto: |-
+        قطاع يضم مسارات يتراوح طولها بين 9م و12م.
+
+        مدة الاقتراب: 25 دقيقة.
+
+        الخصائص: تسلق عمودي.
+
+        التوصيات: يُنصح بارتداء الخوذة. تتطلب بعض المسارات معدات حماية متحركة.
+      hash_origem: a39c71a3b8fe5a3a
+      origem: ia
+  ObKrAHaISV84Z4:
+    protecoes_moveis:
+      texto: حماية متحركة (تراد)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  TFb7MHt7YSa4Am:
+    descricao:
+      texto: |-
+        قطاع يضم مسارات يتراوح طولها بين 8م و10م.
+
+        مدة الاقتراب: 25 دقيقة.
+
+        الخصائص: تسلق ألواح صخرية (انحدار إيجابي).
+
+        التوصيات: يُنصح بارتداء الخوذة. تتطلب بعض المسارات معدات حماية متحركة.
+      hash_origem: dfc431fa61cef887
+      origem: ia
+  Xs9g67SPKCz8Of:
+    protecoes_moveis:
+      texto: حماية متحركة (تراد)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  eZhakU1rJiCqbC:
+    protecoes_moveis:
+      texto: حماية متحركة (تراد)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  iov2bA83sPMsij:
+    protecoes_moveis:
+      texto: حماية متحركة (تراد)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ktG44eqbGzTWqt:
+    protecoes_moveis:
+      texto: حماية متحركة (تراد)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  na69PGh4fGdXcu:
+    protecoes_moveis:
+      texto: حماية متحركة (تراد)
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  wsG4L2MDOjEQyv:
+    descricao:
+      texto: |-
+        قطاع يضم مسارات يتراوح طولها بين 11م و12م.
+
+        مدة الاقتراب: 10 دقائق.
+
+        الخصائص: تسلق عمودي وبروزات صخرية (انحدار سلبي).
+
+        التوصيات: يُنصح بارتداء الخوذة.
+      hash_origem: f2aecf57659f78dd
+      origem: ia
+  zkSbaQVnPkafaq:
+    descricao:
+      texto: |-
+        قطاع يضم مسارات يتراوح طولها بين 12م و17م.
+
+        مدة الاقتراب: 20 دقيقة.
+
+        الخصائص: تسلق عمودي وبروزات صخرية (انحدار سلبي).
+
+        التوصيات: يُنصح بارتداء الخوذة. تتطلب بعض المسارات معدات حماية متحركة.
+      hash_origem: 4700ec5c4672ae3b
+      origem: ia

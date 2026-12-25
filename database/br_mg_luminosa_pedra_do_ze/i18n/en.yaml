@@ -1,0 +1,258 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  0CFMALvnC4yvfR:
+    descricao:
+      texto: Project
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  3M6IgZsc17xH17:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Pedra do Zé Climbing Guide
+
+        ![Cover](imagens/capa_p0.webp)
+
+        **Bairro dos Bentos-Lúcios - Luminosa - MG**
+        **2020**
+      hash_origem: f181fdf6a9413040
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Guidelines for Climbers
+
+        ![Background](imagens/orientacoes_aos_escaladores_p0_i0.webp)
+
+        ## Safety
+        Climbing is a sport that carries the risk of accidents, and outside help may not be available. With this in mind, choosing to engage in this activity is your own responsibility. You are responsible for your own safety. Individual actions must not endanger those around you or the environment, so please pay close attention to these matters.
+
+        ## Hornets, Wasps, and Bees
+        Because this is a new climbing sector, it is recommended to carry insecticide (e.g., Alcance) to deal with hornets and wasps. In the case of bees, do not use poison—lower off from wherever you are as quickly as possible. There is a mapped swarm at the top of the totem, on the opposite face from route #20 "Se meu fusca escalasse".
+
+        ## Environment
+        Freedom of access to mountains and crags must be enjoyed responsibly and is a fundamental right. We must always practice our activities in an environmentally sensitive way and be proactive in preserving nature. Respect the access restrictions and regulations agreed upon between local climbers and landowners.
+
+        ## First Ascents
+        Establishing a route is a creative act. It should be done in the best possible style consistent with local traditions and show responsibility toward the local climbing community and the needs of future climbers.
+
+        ---
+        *Texts adapted from the Tyrol Declaration (Ethics in Mountain Environments), which can be found in full here: https://www.theuiaa.org/declarations/tyrol-declaration/.
+      hash_origem: 1b3495a38cc75c80
+      origem: ia
+  54jSG0kw9ohztZ:
+    descricao:
+      texto: 'Trad route. Gear: 1 rack of cams #.4–5 + nuts + anchor.'
+      hash_origem: 46fd3fa6afd6d111
+      origem: ia
+  5TRykzQ8XG8LU8:
+    conteudo:
+      texto: |-
+        # Acknowledgments
+
+        ![Line of the route "Homem Curado" - Topo ref. #18](imagens/agradecimentos_p0_i0.webp)
+
+        A posthumous thank you to Mr. José Luis, the former landowner who first granted access to the climbing sector. I also thank his widow and current landowner, Dona Rose, for continuing to allow access. A big thank you to the climbing friends who helped in one way or another to make this sector a reality. My gratitude to all of you! Bito Meyer, Diego Serrano (Kri), Rodrigo (Braga), Fernando Aranha, Karina Filgueiras, Paula Manso, Renato (Mineiro), Edu Felício, Marcio Rosa, Claudia Faria, Antero Macedo, Débora Abe, Luiz Coslope (for providing drone footage), Azeite and Dionísio, and everyone else not listed here!
+
+        As John Muir would say: "The mountains are calling and I must go."
+
+        Happy climbing!
+
+        **Bruno Matta (Kbeça)**
+
+        ![Climber](imagens/agradecimentos_p1_i0.webp)
+
+        > [!IMPORTANT]
+        > **ATTENTION!**
+        > THIS IS PRIVATE PROPERTY
+        > RESPECT THE RULES!
+      hash_origem: 8011a5618757e047
+      origem: ia
+    titulo:
+      texto: Acknowledgments
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  9Gse2Ax9VfEGFi:
+    descricao:
+      texto: Fixed protection. 12 bolts + anchor.
+      hash_origem: a419e109001f34dd
+      origem: ia
+  9Im8TNd20nuibv:
+    descricao:
+      texto: Fixed protection. 13 bolts + anchor.
+      hash_origem: 8d5f8806f2ebdfbd
+      origem: ia
+  BuBxDWpNkWMKwj:
+    descricao:
+      texto: 'Mixed route: starts in the crack and then 4 bolts. Shared anchor with
+        route 11 (Dá a patinha). Gear: 1 set of cams #.3–3 + nuts + 4 bolts + anchor.'
+      hash_origem: 6b1905ea97267ce0
+      origem: ia
+  BvFmh2aKYr26wp:
+    descricao:
+      texto: 'Trad route: dihedral starting from the ledge with 1 bolt. Gear: 2 sets
+        of cams #.3–4 + 1x #5 + nuts + 1 bolt + anchor.'
+      hash_origem: 479ff5ce54e3974d
+      origem: ia
+  EJX4gCdM1qodqa:
+    descricao:
+      texto: 'Mixed route: starts on two bolts. Gear: 4 bolts + 1 set of cams #.1–4
+        + anchor.'
+      hash_origem: ff5afd162ecdb170
+      origem: ia
+  FUjVaYcXcZoQZU:
+    descricao:
+      texto: Fixed protection. 15 bolts + anchor.
+      hash_origem: 49092fd0acb7e88d
+      origem: ia
+  IpHwMs9xwfQGsS:
+    descricao:
+      texto: 'Mixed route located on the totem in front of the main wall. Gear: 1
+        set of cams #.3–4 + 2 bolts + anchor.'
+      hash_origem: c64416d62d7150dd
+      origem: ia
+  JrzrWCQ5nALfih:
+    descricao:
+      texto: 'Mixed route: starts in a crack, then 4 bolts to the anchor. Gear: 1
+        set of cams #.2–1 + C3 + 4 bolts + anchor.'
+      hash_origem: 64e75979c48ca222
+      origem: ia
+  Kx6IkoV4cofNEU:
+    descricao:
+      texto: 'Trad route: dihedral starting to the right of Santinha. Shared anchor
+        with route 15 (Meninas Massachussets). Gear: 1 set of cams #.2–4 + 1x #.75,
+        #1 + nuts.'
+      hash_origem: 372c39447426c738
+      origem: ia
+  Lsr0BWSVmYdJW2:
+    descricao:
+      texto: Fixed protection. Shared anchor with route 14 (Iluminosa). 9 bolts +
+        anchor.
+      hash_origem: fb0d942bf9cab0fd
+      origem: ia
+  Mqa0kJiUvcLhMS:
+    descricao:
+      texto: 'Mixed route. 9 bolts + anchor + 1 set of cams #0.3 to #2.'
+      hash_origem: eead30ece4ec214f
+      origem: ia
+  Qd1JNW6aH0R2Na:
+    conteudo:
+      texto: |-
+        # Location & Access
+
+        ## Experimental Access
+        This is a new sector, so the landowner has never experienced regular foot traffic on her property. Please obey all sector rules, be courteous to local residents, and try to minimize the impact of your visit.
+
+        ## Parking
+        Parking space is limited (approx. 6 cars, depending on how they are arranged). There is a marked parking area on the left, where the donation box for the parking fee is located. If there are no spots available, head back down the road and park in a way that does not block traffic.
+      hash_origem: 76049e7f4e4a1146
+      origem: ia
+    titulo:
+      texto: Location & Access
+      hash_origem: 6c97e74a7420f09b
+      origem: ia
+  R2tkEuTlL70gIM:
+    descricao:
+      texto: 'Mixed route: starts from the top of the totem, 6 bolts, then finishes
+        up the crack to the ledge. Shared anchor with route 13 (Fenda da árvore).
+        Gear: 1 set of cams #.2–5 + 6 bolts + anchor.'
+      hash_origem: 3703c713c9251697
+      origem: ia
+  SQPqMKcqQz34R7:
+    conteudo:
+      texto: |-
+        # Credits
+
+        **Pedra do Zé Climbing Guide**
+        **Edition 01 / 2020**
+        **Updated: August 2020**
+
+        ## Creation, Text, and Photos
+        **Bruno Matta (Kbeça)**
+        brunommatta@gmail.com
+
+        ## Graphic Design and Layout
+        **Débora Abe**
+        deboraabe.projetos@gmail.com
+
+        Prefer the digital file. Do not print.
+      hash_origem: 3c3b3e9a534736ac
+      origem: ia
+    titulo:
+      texto: Credits
+      hash_origem: 49076adae25cec04
+      origem: ia
+  VPKP8A0IRKsWqb:
+    descricao:
+      texto: Fixed protection. 9 bolts + anchor.
+      hash_origem: 29ea21167ea41b0c
+      origem: ia
+  WLwQOBRXnNxhNn:
+    descricao:
+      texto: Project
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  dg5vI8d9Hw9SlP:
+    descricao:
+      texto: Fixed protection. 9 bolts + anchor (shared with route 23).
+      hash_origem: ec5fb9a9af2a52b9
+      origem: ia
+  due8br48kvPU16:
+    descricao:
+      texto: Project
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iZT9NWsIoHMlmX:
+    descricao:
+      texto: Project
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  kkyA1mXLfkPjim:
+    descricao:
+      texto: Project
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  sxIYhHCrlQ6L3i:
+    descricao:
+      texto: Route located on the totem in front of the main wall. 5 bolts + anchor.
+      hash_origem: a0a77014c93b9d44
+      origem: ia
+  tVlWggyUBoxP39:
+    descricao:
+      texto: 'Mixed route: Starts in a thin crack, then 8 bolts + anchor. Gear: 1
+        set of cams #.1–1 + C3 set + small nuts.'
+      hash_origem: 2d6bcdac585a848d
+      origem: ia
+  tr1eGorhBKPQFe:
+    descricao:
+      texto: 'Mixed route (2 pitches: pitch 1 with 2 bolts, crux; pitch 2 100% trad,
+        6sup). Gear: 2 sets of cams #0.3–3 + cam #4 and cam #5.'
+      hash_origem: f4f56931fd3a4461
+      origem: ia
+  vCBGcXWS9H6Kjn:
+    descricao:
+      texto: 'Gear: 2 full sets of cams from #.3 to #3 + extra (1x #.75 + #1 + #2)
+        + 1x #4.'
+      hash_origem: 8c39cb15bd470719
+      origem: ia
+  wD0D3VSM4E2ptw:
+    descricao:
+      texto: 'Trad route: Starts by climbing the tree to reach the dihedral (approx.
+        8 meters). Rappel with two 50 m ropes. Gear: 2 sets of cams #.5–4 + 1x #.3,
+        #.4, #.5 + nuts.'
+      hash_origem: bc65e558c84eb1cb
+      origem: ia
+  weT5GNJcQIFFcM:
+    descricao:
+      texto: |-
+        The Main Sector of Pedra do Zé offers a wide variety of routes, from classic trad lines to high-difficulty sport routes.
+
+        ![Left Detail](imagens/setor_principal_p1_i0.webp)
+
+        ![Middle Detail](imagens/setor_principal_p3_i1.webp)
+
+        ![Right Detail](imagens/setor_principal_p4_i1.webp)
+
+        ![Totem](imagens/setor_principal_p5_i1.webp)
+      hash_origem: 203ffa5e7761a3d4
+      origem: ia

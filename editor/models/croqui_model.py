@@ -492,7 +492,14 @@ class CroquiModel(QObject):
         self, msg: Any, ext_descriptor: Any, valor_novo: Any
     ) -> None:
         msg = self.__desembrulhar_proxy(msg)
-        msg.Extensions[ext_descriptor].caminho_novo = valor_novo
+        if valor_novo is None or (isinstance(valor_novo, str) and valor_novo == ""):
+            if msg.HasExtension(ext_descriptor):
+                ext = msg.Extensions[ext_descriptor]
+                ext.ClearField("caminho_novo")
+                if not ext.ListFields():
+                    msg.ClearExtension(ext_descriptor)
+        else:
+            msg.Extensions[ext_descriptor].caminho_novo = valor_novo
         self.dado_alterado.emit(msg, ext_descriptor.name)
 
     def carregar_arquivos_externos(self, caminho_db: Any) -> None:

@@ -14,6 +14,7 @@ from aresta_api.src.triagem_github_bot import (
 )
 from serving.agente_feedback.cliente_github_feedback import (
     DadosIssueOuPr,
+    DadosPrCandidataReconciliacao,
     DadosPullRequestAberta,
     ErroComunicacaoGithub,
 )
@@ -27,11 +28,14 @@ class ClienteGithubFeedbackFake:
         self._issues_prs: dict[int, DadosIssueOuPr] = {}
         self._arquivos_pr: dict[int, list[str]] = {}
         self._prs_por_branch: dict[str, DadosPullRequestAberta] = {}
+        self._prs_candidatas: list[DadosPrCandidataReconciliacao] = []
+        self._conteudos_arquivos_pr: dict[tuple[str, str], bytes] = {}
         self._anexos: dict[str, tuple[bytes, str]] = {}
         self._pendentes_croqui: list[ItemFilaTriagem] = []
         self._proximo_numero_pr = 100
         self.comentarios_publicados: list[tuple[int, str]] = []
         self.labels_estado_por_issue: dict[int, str] = {}
+        self.labels_rastreio_por_issue: dict[int, list[str]] = {}
 
     def registrar_issue_ou_pr(self, dados: DadosIssueOuPr) -> None:
         """Registra uma Issue ou PR em memória para consulta nos testes."""
@@ -48,6 +52,16 @@ class ClienteGithubFeedbackFake:
     def registrar_pendentes_croqui(self, itens: list[ItemFilaTriagem]) -> None:
         """Registra a fila determinística de pendências `feedback:croqui` / `/ai-fix`."""
         self._pendentes_croqui = list(itens)
+
+    def registrar_prs_candidatas_reconciliacao(
+        self, prs: list[DadosPrCandidataReconciliacao]
+    ) -> None:
+        """Registra PRs abertas de croqui retornadas por `listar_prs_abertas_croqui`."""
+        self._prs_candidatas = list(prs)
+
+    def registrar_conteudo_arquivo_pr(self, ref: str, caminho: str, conteudo: bytes) -> None:
+        """Registra o conteúdo binário de `caminho` na referência `ref`."""
+        self._conteudos_arquivos_pr[(ref, caminho)] = conteudo
 
     def obter_issue_ou_pr(self, numero: int) -> DadosIssueOuPr:
         """Retorna a Issue/PR registrada ou lança `ErroComunicacaoGithub`."""
@@ -95,11 +109,38 @@ class ClienteGithubFeedbackFake:
             raise ValueError(f"Label de estado IA inválida: '{label_alvo}'.")
         self.labels_estado_por_issue[numero_issue_ou_pr] = label_alvo
 
+    def aplicar_label_rastreio(
+        self,
+        numero_issue_ou_pr: int,
+        nome: str,
+        cor_hex: str,
+        descricao: str,
+    ) -> None:
+        """Registra a aplicação de uma label de rastreio em memória."""
+        _ = (cor_hex, descricao)
+        if self._erro_simulado:
+            raise ErroComunicacaoGithub(self._erro_simulado)
+        labels = self.labels_rastreio_por_issue.setdefault(numero_issue_ou_pr, [])
+        if nome not in labels:
+            labels.append(nome)
+
     def listar_pendentes_croqui(self, limite: int = 5) -> list[ItemFilaTriagem]:
         """Retorna até `limite` itens pendentes registrados em memória."""
         if self._erro_simulado:
             raise ErroComunicacaoGithub(self._erro_simulado)
         return list(self._pendentes_croqui[:limite])
+
+    def listar_prs_abertas_croqui(self) -> list[DadosPrCandidataReconciliacao]:
+        """Retorna as PRs candidatas à reconciliação registradas em memória."""
+        if self._erro_simulado:
+            raise ErroComunicacaoGithub(self._erro_simulado)
+        return list(self._prs_candidatas)
+
+    def obter_conteudo_arquivo_pr(self, ref: str, caminho: str) -> bytes | None:
+        """Retorna os bytes registrados para `(ref, caminho)` ou None."""
+        if self._erro_simulado:
+            raise ErroComunicacaoGithub(self._erro_simulado)
+        return self._conteudos_arquivos_pr.get((ref, caminho))
 
     def obter_identidade_git_bot(self) -> tuple[str, str]:
         """Retorna identidade determinística do `aresta-climb-triagem[bot]`."""

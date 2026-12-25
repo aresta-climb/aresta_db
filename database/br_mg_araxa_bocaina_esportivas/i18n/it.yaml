@@ -1,0 +1,284 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  22kahsv1xbSYcN:
+    descricao:
+      texto: Incompiuta.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  246UG6k7cYUggW:
+    descricao:
+      texto: |-
+        Il Setor Garganta è uno dei settori più iconici del Bocaina Park, con un'alta concentrazione di vie di 6° e 7° grado, oltre alla classica "Ceder Writhe" (8c).
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: 60211302ee06e092
+      origem: ia
+  3CTP6QwsRy0Z1w:
+    descricao_acesso:
+      texto: 'Lato statico: scalare la via De Mão Beijada fino in cima, spostandosi
+        poi verso destra dopo la sosta. Lato mobile: camminare all''interno di Garganta
+        fino al termine del canale d''erosione fluviale, quindi svoltare completamente
+        a sinistra sulla collina della pista da moto, abbandonando il sentiero fino
+        a raggiungere la cima delle vie di arrampicata e individuare le piastrine
+        allineate con l''altro ancoraggio.'
+      hash_origem: 70ec3bdf043c6fd1
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lato statico e mobile: 3 piastrine ciascuno; è necessaria abbondante
+        protezione contro l''abrasione.'
+      hash_origem: 78a638ce45fbe13e
+      origem: ia
+  8I5EZreTIOhFyd:
+    descricao:
+      texto: Relazione mancante.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  ALlNMayNg4qW0W:
+    descricao:
+      texto: |-
+        Il Setor Shana Crazy offre vie corte e intense, con gradi dal 4° al 7° grado.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: 902f26e39937b3be
+      origem: ia
+  Ap4exzEtVm2GOt:
+    descricao:
+      texto: Combina il primo passo chiave di Efeito Colateral e il secondo passo
+        chiave di Só Pra Variar.
+      hash_origem: 404d1674575cc92a
+      origem: ia
+  CqE03sWWsdDoWr:
+    descricao_acesso:
+      texto: 'Lato statico: sentiero del settore Aeroshane sopra la via Shana Crazy.
+        Lato mobile: totem lungo il sentiero per Terceiro Andar all''inizio della
+        salita verso il settore Paulistas.'
+      hash_origem: cec48d17d8e4ef8c
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lato statico e lato mobile: 3 piastrine ciascuno.'
+      hash_origem: eda16959df41cab6
+      origem: ia
+  GtMLRilXAqTqE4:
+    descricao:
+      texto: Incompiuta.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  H2qOuKrpEQlu0A:
+    descricao:
+      texto: Incompiuta.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  HeP33UtMx9NyRt:
+    descricao:
+      texto: Primo passo chiave della via Só Pra Variar con il secondo passo chiave
+        di Efeito Colateral.
+      hash_origem: be813ac368a635f6
+      origem: ia
+  ObPNZKFJ6b8VT1:
+    descricao:
+      texto: |-
+        Settore con diverse vie progetto e nomi ispirati allo scenario politico brasiliano del 2017.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: af7598e4345fd841
+      origem: ia
+  QHLMUlvIn5LlWi:
+    descricao:
+      texto: Primo passo chiave di Cura Trimura con il passo chiave di Grande Hotel.
+      hash_origem: fadf59f1a2aa254a
+      origem: ia
+  QIcKYtvvcXMGdq:
+    descricao_acesso:
+      texto: 'Lato statico: superare l''ingresso di Garganta e, all''inizio del settore
+        Ensolarado, iniziare una facile arrampicata in direzione degli ancoraggi.
+        Lato mobile: a Terceiro Andar, giunti alla base della via Efeito Colateral,
+        deviare completamente a sinistra verso gli ancoraggi.'
+      hash_origem: 916ebb061fabf1b4
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lato statico: 4 piastrine. Lato mobile: 3 piastrine.'
+      hash_origem: 181a96fb9991dc01
+      origem: ia
+  RDvWM1pC3cmOAz:
+    descricao:
+      texto: |-
+        Il Setor Udão presenta vie dal 5° al 7° grado, con una buona concentrazione di vie di 6° sup.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: 077129cd01d3e760
+      origem: ia
+  SIe8qMFw1Y46zG:
+    descricao:
+      texto: |-
+        Settore con vie corte e tecniche, ideale per chi cerca vie di 6° e 7° grado.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: 530d09597d8d3ee3
+      origem: ia
+  UClQOb9FcAtOCz:
+    descricao:
+      texto: Primo passo chiave di Egocentrismo con il secondo passo chiave di Universo
+        Paralelo.
+      hash_origem: a8efcb2117c3e3c9
+      origem: ia
+  Urc67LvE0zKUUa:
+    descricao_acesso:
+      texto: 'Lato statico: scalare la via Mulheres ao Poder nel settore Garganta
+        e, dopo la sosta della via, traversare verso destra. Lato mobile: passare
+        per il settore Terceiro Andar e continuare a salire fino a raggiungere la
+        quota della sosta di Mulheres ao Poder.'
+      hash_origem: e8d52e9c92b70208
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lato statico: 3 piastrine. Lato mobile: 4 piastrine distanti tra loro;
+        portare abbondante protezione contro l''abrasione.'
+      hash_origem: 04d80bc988db5acd
+      origem: ia
+  WxfcNaYUIJNFIi:
+    descricao:
+      texto: Incompiuta.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  XtSJq3QnulIdf9:
+    descricao:
+      texto: |-
+        Il Setor Mezanino offre un ottimo mix di vie facili (5° grado) e linee estremamente difficili che superano il 10° grado.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: cdf28078ba00a6c4
+      origem: ia
+  Ygo9aN5g9LtcLo:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Bocaina Park - Araxá, MG
+
+        ![Copertina](imagens/capa_p0.webp)
+
+        ## Guida 220 Vie
+      hash_origem: 129f128c3fac0455
+      origem: ia
+    resumo:
+      texto: |-
+        Il Bocaina Park, situato ad Araxá (MG), è uno dei principali poli di arrampicata sportiva della regione.
+        Questa guida copre le 220 vie del parco, distribuite in diversi settori con gradi che vanno dal 4° al 10° grado.
+      hash_origem: 0906cfdaa7b4024b
+      origem: ia
+  bIzbj97ftcBIWw:
+    descricao:
+      texto: |-
+        Il Setor Terceiro Andar è noto per le sue vie di elevata difficoltà, tra cui progetti e vie di 9° grado consolidato.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: 56c388945929c7d7
+      origem: ia
+  d8zcCmQlPLAq2d:
+    descricao:
+      texto: Relazione mancante.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  dwuQyJozrODbgq:
+    descricao:
+      texto: |-
+        Il Setor Bem-vindo è uno dei settori più tradizionali del parco, con vie dal 5° all'8a e alcune delle linee più lunghe come "Sainhaca" ed "Excalibur" (45 m).
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: a4e67a45797312a5
+      origem: ia
+  e77vd27xDy4gET:
+    descricao:
+      texto: Primo passo chiave di Sabotagem con il secondo passo chiave di Universo
+        Paralelo.
+      hash_origem: d39747bf4fb721e5
+      origem: ia
+  hPdohjQToeibRU:
+    descricao:
+      texto: Primo passo chiave di Universo Paralelo con il secondo passo chiave di
+        Sabotagem.
+      hash_origem: b7603d029dacd028
+      origem: ia
+  lqRtz0vbIZQGsV:
+    descricao:
+      texto: |-
+        Il Setor Paulistas ospita una grande varietà di vie tecniche, tra cui spicca "Cortina de Fumaça" (9c).
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: c8950bfd5b5be59b
+      origem: ia
+  q0gv91KFyAc9AX:
+    descricao:
+      texto: |-
+        Il Setor Tetos è noto per le sue vie atletiche e impegnative, con molti tetti e strapiombi. Ospita vie varie dal 5° grado al 10a, oltre a diversi progetti promettenti.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: 713e03e6595d9558
+      origem: ia
+  sKwnDft8hBVYxs:
+    descricao:
+      texto: |-
+        Settore con vie accessibili di 5° grado e sfide tecniche fino al 7° grado.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: 907e2e2fcc86a486
+      origem: ia
+  uiwowojbrlzAlz:
+    descricao:
+      texto: |-
+        Il Setor Segundo Andar offre vie atletiche dai nomi ispirati alla cultura pop, con difficoltà dal 6° al 9° grado.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: 51140a40712487bb
+      origem: ia
+  vcNPgYS6LWY92G:
+    descricao:
+      texto: |-
+        Il Setor Tsunami è uno dei più grandi del Bocaina Park, con vie lunghe e impegnative che arrivano fino al 10° grado.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: e4a1f3df8a875473
+      origem: ia
+  x8blgb1mpYRvI2:
+    descricao:
+      texto: Relazione mancante.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  yct6sz1JSOdJNh:
+    descricao:
+      texto: |-
+        Il Setor Ensolarado è uno dei settori iniziali del Bocaina Park, caratterizzato da vie di varia difficoltà, dal 5° al 9b.
+
+        > [!TIP]
+        > Porta via i tuoi rifiuti e qualsiasi altro tu trovi fino in città. Non fare bisogni fisiologici lungo i sentieri o alla base delle vie. Avvisa la gestione prima di aprire nuove vie di arrampicata. **INDOSSA IL CASCO ALLA BASE DELLE VIE DI ARRAMPICATA.**
+      hash_origem: ddba9dc8c1a071b3
+      origem: ia
+  yk6GBOSHZFSWiD:
+    descricao:
+      texto: Relazione mancante.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  z5LNYx5jCRLmMC:
+    descricao_acesso:
+      texto: 'Lato mobile: Setor dos Paulistas, dietro al totem della via Decadentes.
+        Lato statico: cima della via Puberdade nel settore Mezanino.'
+      hash_origem: 7144ba31831c06ab
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Lato statico: due piastrine con backup alla sosta della via di arrampicata.
+        Lato mobile: 3 piastrine distanti tra loro, corda lunga per l''ancoraggio
+        e abbondante protezione contro l''abrasione.'
+      hash_origem: 52cad9c3dd3807b7
+      origem: ia

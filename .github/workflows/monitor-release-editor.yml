@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+name: Monitor de Release do Editor
+
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'editor/core/version.py'
+  workflow_dispatch:
+
+jobs:
+  monitorar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout com Histórico Completo e Sparse-Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/monitor_release_editor_lib.py
+            migracoes
+
+      - name: Verificar Atraso de Release do Editor (> 24h)
+        run: |
+          python3 scripts/monitor_release_editor_lib.py --limite-horas 24

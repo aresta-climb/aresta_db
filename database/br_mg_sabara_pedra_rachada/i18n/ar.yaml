@@ -1,0 +1,3606 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  08KyixA9OS8fmp:
+    descricao:
+      texto: يبدأ من مسار «Halls» (27) وينتهي في مسار «Hanuman» (17).
+      hash_origem: 08795c1bca5ddb40
+      origem: ia
+  0pTamJhrWcfRNl:
+    descricao:
+      texto: يبدأ من الجلوس باليدين في تجويفين صخريين (بوكيت) ويتسلق الجدار العمودي.
+      hash_origem: 5831e4bd64bbc3bc
+      origem: ia
+  0qZ64gnu04uRXI:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على حافة دقيقة كبيرة داخل الكهف على الجدار
+        البرتقالي، ثم ينفذ اجتيازاً أفقياً طويلاً نحو اليسار ليتجاوز السقف الصخري
+        ويعتلي القمة.
+      hash_origem: 2a4ca08010bb2a37
+      origem: ia
+  0swtYbPEnXHPkF:
+    descricao:
+      texto: يبدأ مثل «Frito» (xx) ويعبر عرضيًا نحو اليمين على امتداد المقبض الكبير
+        نفسه وصولاً إلى اعتلاء قمة سهل.
+      hash_origem: e9579c66e22388fa
+      origem: ia
+  0teJtmFXKKZqVb:
+    descricao:
+      texto: ينطلق جالساً باليد اليسرى على مقبض جيد واليمنى على حافة دقيقة مقلوبة،
+        ويتسلّق في خط مستقيم عبر السقف لينتهي في «Jurubeba» (18). وإذا انتهى في «Hanuman»
+        (17) فإنه يشكّل مسار «Black Label» (V8).
+      hash_origem: 1159892ed4e8e93a
+      origem: ia
+  0wYRB7AqIHxWaT:
+    descricao:
+      texto: ينطلق جالساً أسفل السقف الصغير، باليد اليسرى على مقبض قرص مقلوب على الحافة
+        الصخرية واليمنى ممتدة جانباً على الإفريز، ويتسلّق قطرياً نحو اليمين.
+      hash_origem: c6fc55fee0ef625c
+      origem: ia
+  17z4Ez2Si8IH9G:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على حافة بارزة كبيرة، ويمر عبر حافتين
+        بارزتين أخريين ثم يعتلي القمة.
+      hash_origem: 30abf9814c8ff7af
+      origem: ia
+  1FEa0SXhF5iG30:
+    descricao:
+      texto: "آخر قطاع قبل قمة Pedra Rachada؛ ورغم قلة كتله الصخرية، فإنه يضم بعضاً
+        من أكثر المسارات تحدّياً على المستوى الذهني في المنطقة بأكملها. كما أن وجود
+        مساري هايبول كلاسيكيين يجعله أحد القطاعات المفضّلة لدى عشّاق الأدرينالين.
+        وإذا كنت تحبّ الشدّ القوي على المقابض الصعبة، فلا تفوّت تجربة المسار الفريد
+        «Amanita» (V11).\n\n## الوصول (25 دقيقة)\n\nهذا هو القطاع الأخير قبل القمة.
+        للوصول إليه انطلاقاً من «Estacionamento 2» (موقف السيارات 2)، اتبع المسار
+        الرئيسي الصاعد الذي يمر يسار «Bloco 1» ويمين كتلة «Lua cheia» وصولاً إلى كتلة
+        «Rolling Stones». التفّ حولها من الجهة اليمنى وتابع السير، ثم اسلك ثاني درب
+        يصعد نحو اليسار باتجاه الصخرة الضخمة التي يتوسّطها شق كبير (على هيئة فم).
+        ستجد أولى الكتل، «Análise crítica»، أعلى قليلاً بنحو 100 متر على يمينك.\n\n##
+        مسارات البولدر الكلاسيكية\n\n- 4 Surpresa V3\n- 1 Análise crítica V6\n- 2
+        Daqui a 20 anos V7\n- 3 Amanita V11\n\n![متسلّق على مسار البولدر Amanita V11](imagens/setor_daqui_a_20_anos_p4_i0.webp)\n\n>
+        «فيما يتعلّق بالحماس والالتزام والجهد والتفاني، لا يوجد حل وسط: إما أن تُنجز
+        العمل على أكمل وجه، وإما ألّا تفعله.»  \n> — *Airton Senna*\n\n![إعلان 4Climb](imagens/setor_daqui_a_20_anos_p3_i0.webp)\n\n###
+        4Climb\n\nأفضل المنتجات لأفضل التجارب. عش هذه الأجواء.  \n*تصوير: Murilo Vargas*"
+      hash_origem: ab4d6535a15b79ac
+      origem: ia
+  1FxsRAU1O49nKM:
+    descricao:
+      texto: يبدأ واقفاً بكلتا اليدين معاً على إفريز جانبي مستدير، ويتسلّق قطرياً
+        نحو اليسار.
+      hash_origem: 67fe338ba3e8ec55
+      origem: ia
+  1aPJXsPj3aHUgn:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين على أخفض المقابض الجيدة، ويتسلّق قطرياً نحو
+        اليمين عبر البروز الصخري ليصعد إلى القمة في أعلى جزء من الكتلة.
+      hash_origem: e25359de68458ffc
+      origem: ia
+  1frVvi6MxsXj6T:
+    descricao:
+      texto: يبدأ من وضعية الجلوس باليدين على حافتين عموديتين بارزتين، ويتسلق الوجه
+        البارز المائل (أوفرهانغ) عبر الحافة الصخرية (الأريت) مستعينًا بمقابض جيدة.
+      hash_origem: 0e74cf03895d9ba8
+      origem: ia
+  1gg4udYDRBv26Q:
+    descricao:
+      texto: يبدأ من الوقوف على مقابض جيدة على الزاوية الصخرية، ويتسلق على امتدادها
+        حتى القمة.
+      hash_origem: 0ddd4a60be588a08
+      origem: ia
+  1hVECMyQagZqnw:
+    descricao:
+      texto: مشروع ينطلق بكلتا اليدين معاً على إفريز جيد ويعبر أفقياً نحو اليسار لينتهي
+        عبر مسار «Abrigo de ferro» (6).
+      hash_origem: 3af702c7265d0dab
+      origem: ia
+  1jwFY1XXUN7OXw:
+    descricao:
+      texto: يبدأ واقفاً بكلتا اليدين معاً على إفريز جيد عند المقدمة البارزة، ويتسلّق
+        عبر مقابض جيدة.
+      hash_origem: 3cc5f2611a64fcca
+      origem: ia
+  1pZ2ORZUPzlSkh:
+    descricao:
+      texto: يبدأ من وضعية الجلوس أسفل السقف الصخري الصغير ويواصل الصعود مستقيمًا.
+      hash_origem: 1013a45fa8a9d475
+      origem: ia
+  2CeN9A6XELWMYA:
+    descricao:
+      texto: يبدأ من الوقوف بيدين متباعدتين على حافتين دقيقتين في اللوح الصخري المائل،
+        ويجتاز السقف الصغير ليختم بصعود قمة كلاسيكي.
+      hash_origem: cf094ef97356920f
+      origem: ia
+  2DnZFhkDbQZsAB:
+    descricao:
+      texto: يبدأ من الوقوف باليد اليسرى على حافة دقيقة/حافة بارزة واليمنى على حافة
+        دقيقة/حافة بارزة أخرى أعلى قليلًا. ينطلق بحركة قوية ويتابع مباشرةً صعودًا
+        عبر حواف دقيقة.
+      hash_origem: 2763172ccd71873c
+      origem: ia
+  2IdZw4r8vtXsfQ:
+    descricao:
+      texto: يبدأ جالسًا باليد اليسرى منخفضةً على مقبض مائل عمودي (سلوبر) واليد اليمنى
+        على مقبض كبير بارز، ثم ينفّذ سلسلة حركات باحتضان الصخرة ويعتلي القمة مباشرةً
+        للأعلى.
+      hash_origem: d559482c5cf4523e
+      origem: ia
+  2d1UWBEt6DpW7b:
+    descricao:
+      texto: يبدأ من وضعية الجلوس باليدين على حافة صخرية بارزة، ثم يعبر عرضيًا نحو
+        اليسار متجاوزًا القمة من أسهل جزء في البروز الصخري المائل (أوفرهانغ).
+      hash_origem: c3e1daee21efae4b
+      origem: ia
+  2jTceieERkmygP:
+    descricao:
+      texto: يجب تنفيذ البداية دون كراش باد، بالاستلقاء على الصخرة مع وضع اليد اليسرى
+        على حافة دقيقة واليمنى في جيب صخري وتثبيت الكعب على مقبض بداية «Teto da aranha»
+        (49).
+      hash_origem: 99dbace8e4926c49
+      origem: ia
+  2k6k5gQ3wL4WVz:
+    descricao:
+      texto: يبدأ جالسًا بجمع اليدين على مقبض كبير وحافة دقيقة، ثم يتسلق مباشرةً للأعلى
+        عبر مقابض جيدة.
+      hash_origem: d24c58f513011a84
+      origem: ia
+  2zsEzcZfVd6WZm:
+    descricao:
+      texto: يبدأ جالسًا باليد اليسرى على المقبض الكبير/المائل في بداية «Gangrena»
+        (5) واليمنى في جيب صغير لإصبعين، ثم يتسلق إلى يمين الحافة الزاوية (أريت) عبر
+        النتوءات الصخرية الخشنة.
+      hash_origem: e623730bff657734
+      origem: ia
+  33rtFWCa2LXyjQ:
+    descricao:
+      texto: يبدأ جالساً خلف الشجرة باليد اليسرى على حافة دقيقة/تجويف إصبعي واليمنى
+        على حافة دقيقة، ويتسلّق بخط مستقيم عبر النتوءات الصخرية الصغيرة.
+      hash_origem: eb72bf3dc17de3f6
+      origem: ia
+  3qtQ9afzSbSqab:
+    descricao:
+      texto: يبدأ من الجلوس باليد اليمنى على حافة دقيقة/حافة بارزة في السقف واليسرى
+        على حافة بالضغط العكسي أسفل بداية «Invertida» (33)، وينتهي مثله.
+      hash_origem: 58819fad26b3590f
+      origem: ia
+  3vlGFA0yJH79LJ:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين على أقصى المقابض اليمنى للكتلة داخل الكهف، ويتسلّق
+        نحو اليمين لينتهي عبر مسار «Potencial de ação» (36).
+      hash_origem: 0c088fcc0d104a14
+      origem: ia
+  3xWjC2f7El0fj4:
+    descricao:
+      texto: يبدأ جالسًا باليد اليمنى على حافة صغيرة بوضعية غاستون واليسرى على حافة
+        صغيرة أخرى فوقها مباشرةً، ثم يتسلق الجدار العمودي عبر حواف دقيقة صغيرة.
+      hash_origem: 3503c8291300cd62
+      origem: ia
+  48KOWK1c5AwcFp:
+    descricao:
+      texto: يبدأ من بداية «Jurubeba» (18) ويتسلّق من يسار الشجرة لينتهي في مسار «Brahma»
+        (16).
+      hash_origem: 1213a760670e4d10
+      origem: ia
+  4Jm9GyO72EzNjD:
+    descricao:
+      texto: يبدأ كما في مسار «Sabirila» (27) ويتابع الصعود مباشرة، وينتهي بحركة كلاسيكية.
+      hash_origem: 909b279e37135ef8
+      origem: ia
+  4KMNyZQ3KwQ7y4:
+    descricao:
+      texto: يبدأ من مسار «Backer» (19) وينتهي في مسار «Hanuman» (17).
+      hash_origem: 934ff68b5180dd04
+      origem: ia
+  4NVfNeAQxPcoVu:
+    descricao:
+      texto: يبدأ مثل «Lua cheia» (6) وينتهي في «Toca da cobra» (8).
+      hash_origem: 236cc26dc9677b92
+      origem: ia
+  4bIt8vF8RWlffk:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين على أخفض حافتين دقيقتين، ويتسلّق بخط مستقيم
+        حتى خروج علوي سهل إلى القمة.
+      hash_origem: 7415417dc38b983f
+      origem: ia
+  4wMQMv20gcd1fM:
+    descricao:
+      texto: يبدأ باليد اليمنى على مقبض مقلوب واليسرى على إفريز بقبضة غاستون، ويتسلّق
+        في خط مستقيم.
+      hash_origem: 0db1ab49acc0e218
+      origem: ia
+  52ZwfSyLPOSxnM:
+    conteudo:
+      texto: "# Pedra Rachada\n\nصخرتُكِ مشقَّقة  \nصخرتُكِ عصيّة  \nصخرتُكِ حمراء
+        \ \nأرضُكِ حمراء  \nصعودُكِ شديد الانحدار  \nوأفقُكِ لا متناهٍ  \n\nتنسجم
+        جميعًا مع  \n\nالحياة، خطّاً محفورًا بالأخاديد  \nالحياة، جهدًا خامًا عنيدًا
+        \ \nغذاءَ الجسد، دمًا قانيًا  \nلونَ القوة، بشرةً تغلي  \nدربَ القوة، ذروةَ
+        الجسد  \nغذاءَ الروح، حلمًا لا ينقطع  \nإن التسلق في Sabará هو تجسيدٌ  \n—
+        عبر الحمرة والكفاح والشغف —  \nلتجربةٍ حيّةٍ متّقدةٍ وعاشقة.  \n\n**Lucas
+        da Rocha**\n\n![التسلق في Pedra Rachada](imagens/poema_p0_i0.webp)"
+      hash_origem: c551a57896b4602f
+      origem: ia
+    titulo:
+      texto: قصيدة
+      hash_origem: 42f4026c356b13df
+      origem: ia
+  53YkCd34DD4iML:
+    descricao:
+      texto: يبدأ من الجلوس باليد اليسرى على الجزء الأكثر انخفاضًا من الزاوية الصخرية
+        الملساء واليمنى على الحافة الدقيقة السفلى، ثم يدخل في «Ergot» (26).
+      hash_origem: 372e123a2b29b099
+      origem: ia
+  57BLtHxGgd97eO:
+    descricao:
+      texto: يبدأ مثل «Vem de baixo» (5) ويعبر عرضيًا عبر السقف الصخري مرورًا بحركة
+        غاستون صعبة، كما يظهر في الصورة المجاورة.
+      hash_origem: 109f00c6996362f2
+      origem: ia
+  5GAd3ssJil1PQC:
+    descricao:
+      texto: يبدأ من بداية «Chivas SDS» (23) ويدخل في «Backer» (19). وإذا انتهى في
+        «Hanuman» (17) فإنه يشكّل مسار «Saideira» (V9).
+      hash_origem: cac074f424842e1c
+      origem: ia
+  5MvjSmhdvuNGLA:
+    descricao:
+      texto: بولدر يبدأ باليدين متقاربتين على حافتين دقيقتين في منتصف السقف، ويتسلق
+        نحو اليسار.
+      hash_origem: 326ba5e8161c6d62
+      origem: ia
+  5MytYt24HJg3PT:
+    descricao:
+      texto: يبدأ مثل «Ergot SDS» (27) ويخرج إلى القمة عبر «Projeto Sabará» (30).
+      hash_origem: 7a5a23fbc06852ef
+      origem: ia
+  5MzXHe2apxaIWf:
+    descricao:
+      texto: يبدأ بجمع اليدين على حافتين دقيقتين/جيبين، وينفّذ ثلاث حركات قوية وصولاً
+        إلى مقبض «Buraco louco» (42) ليُنهي المسار مثله. وعند البدء من المقبض الكبير
+        في أخفض جزء من الكتلة قبل السقف وفوق المنصة الصخرية («السطح») يصبح المسار
+        Tapete mágico (V10 ★★★). وعند البدء من «مقدمة الصخرة» بعد المنصة مباشرةً يصبح
+        المسار Jasmim (V10).
+      hash_origem: 9c79fc0de3b4a159
+      origem: ia
+  5R8i9Bx1v64IKU:
+    descricao:
+      texto: مسار كلاسيكي يتبع الزاوية الصخرية، يجتاز السقف الصغير عبر حواف دقيقة،
+        وينتهي عند القمة نفسها لمسار «Papagaio preto» (14). مُصنّف في دليل المسارات
+        بدرجة 7B/v1.
+      hash_origem: 729df27f67d2ef9c
+      origem: ia
+  6BeJykAYCkApy3:
+    descricao:
+      texto: يبدأ من وضعية الجلوس باليد اليمنى على حافة دقيقة/تجويف أصابع (بوكيت)
+        واليسرى على حافة دقيقة، ثم يتسلق الجدار العمودي التقني.
+      hash_origem: cf631fbec12b9d4d
+      origem: ia
+  6Ub5bCSAXn4lxn:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين على حواف دقيقة يمين الشجرة، ويتسلّق الواجهة
+        العمودية الواقعة يسار المقدمة البارزة لمسار «Tubarão» (15).
+      hash_origem: f4422e99f8f0c7a6
+      origem: ia
+  6X8YqheiJZQphD:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على مقبض كبير في عمق السقف الصغير، ويتسلق
+        سلسلة طويلة من الحركات المتواصلة المتقنة.
+      hash_origem: 352c1c8d346735ab
+      origem: ia
+  6eXK3NTyCuFt0o:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على حافة دقيقة ويعتلي قمة الكتلة الصخرية
+        الصغيرة.
+      hash_origem: cf0c81ebe328ad37
+      origem: ia
+  6nUufzuXoydp1C:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على إفريز جانبي، ويتسلّق الجدار العمودي.
+      hash_origem: e7fd2ef6b081f2a0
+      origem: ia
+  6qmeJYKY3v1V1w:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على قشرة صخرية ويصعد مباشرةً للأعلى عبر
+        الشق الصخري.
+      hash_origem: 4134bd9ba3b7f633
+      origem: ia
+  6svGlmUj5nRvlf:
+    descricao:
+      texto: مشروع يتسلّق «النفق الصخري» وسط الكتلة، أسفل مسار البولدر «Aresta visual»
+        (9)، فوق اللوح الصخري.
+      hash_origem: 851cc7d5826b69c4
+      origem: ia
+  6vrJrkqdMONL6f:
+    descricao:
+      texto: يتسلق الشق الصخري ببداية واقفة، مع اليد اليسرى على مقبض كبير متقابل واليمنى
+        على نتوء صخري بوضعية غاستون.
+      hash_origem: 5db02f6796eb6ba1
+      origem: ia
+  6wPU9NOrZNskNu:
+    descricao:
+      texto: يبدأ من بداية «Tim Tones» (25) ويعبر أفقياً نحو اليمين ليصعد إلى القمة
+        عبر اللوح الصخري.
+      hash_origem: b182eb802d76fab5
+      origem: ia
+  730eOGnmOQ5CEk:
+    descricao:
+      texto: يبدأ جالسًا باليدين على المقبض الكبير ويتسلق بشكل قطري نحو اليسار بحثًا
+        عن أفضل المقابض.
+      hash_origem: b04d7629e1465062
+      origem: ia
+  7Bs4f4TdK0s2KL:
+    descricao:
+      texto: ينطلق باليد اليسرى عند بداية الشق الصخري واليمنى ممتدة جانباً داخل تجويف
+        إصبعي (بوكت)، ويتسلّق على امتداد الشق.
+      hash_origem: e755470647794093
+      origem: ia
+  7EqmzEyqPqt31Z:
+    descricao:
+      texto: "قطاع يحتضن عددًا كبيرًا من مسارات البولدر ضمن الدارتين الخضراء والزرقاء،
+        مع تألّق خاص للمسار الكلاسيكي «Aresta visual» (V3). ومن ناحية أخرى، إذا كنت
+        تتسلق مسارات الدارتين الصفراء أو الحمراء وتحب الحركات الديناميكية، فسيصبح
+        هذا القطاع من المفضّلين لديك، لما يضمّه من مسارات رائعة بهذا الأسلوب على الكتل
+        «Aresta visual» و«Tosco» و«Motricidade». ولكن لا تظن أن المتعة تتوقف هنا؛
+        فإذا كنت من عشاق التسلق بالاحتكاك فلا تفوّت زيارة المسار الأسطوري «Frita pé»
+        وإعمال ذهنك في فك شيفرة حركاته (البيتا)!\n\n## الوصول (25 دقيقة)\n\nانطلاقًا
+        من موقف السيارات 2 (Estacionamento 2)، اتبع الدرب الرئيسي مرورًا بيسار «Bloco
+        1» ويمين الكتلة «Lua cheia» حتى تصل إلى الكتلة «Rolling Stones». ومن هناك،
+        اسلك الدرب المتجه يسار الكتلة لمدة دقيقة واحدة وصولاً إلى الكتل «Boliche»
+        و«Amarelão» و«Lajinha». وفوقها مباشرةً تقع الكتلة «Aresta visual» والمدخل
+        المؤدي إلى جميع الكتل الأخرى.\n\n## مسارات البولدر الكلاسيكية\n\n- **9. Aresta
+        visual** – V3\n- **15. Frita pé** – V6\n- **22. Tosco** – V8\n- **36. Potencial
+        de ação** – V11\n- **38. Motricidade fina** – V11\n\n## الكتل الصخرية\n\n-
+        **Bloco A** – Boliche (مسارات البولدر من 1 إلى 3)\n- **Bloco B** – Amarelão
+        (مسارا البولدر 4 و5)\n- **Bloco C** – Aresta Visual (مسارات البولدر من 6 إلى
+        11)\n- **Bloco D** – Lajinha (مسارا البولدر 12 و13)\n- **Bloco E** – Viradinha
+        Nacional (مسار البولدر 14)\n- **Bloco F** – Frita Pé (مسارا البولدر 15 و16)\n-
+        **Bloco G** – Rolezinho (مسارا البولدر 17 و18)\n- **Bloco H** – Cor do Bicho
+        (مسارا البولدر 19 و20)\n- **Bloco I** – Tosco (مسارات البولدر من 21 إلى 25)\n-
+        **Bloco J** – Tô Partindo (مسارات البولدر من 26 إلى 28)\n- **Bloco K** – Oval
+        (مسارات البولدر من 29 إلى 34)\n- **Bloco L** – Motricidade (مسارات البولدر
+        من 35 إلى 44)\n- **Bloco M** – Night Climb (مسارات البولدر من 45 إلى 47)\n-
+        **Bloco N** – Piolho de Cobra (مسارات البولدر من 48 إلى 50)\n- **Bloco O**
+        – Democrático (مسارات البولدر من 51 إلى 54)\n- **Bloco P** – Ferrugem (مسارات
+        البولدر من 55 إلى 58)\n\n![Vitor Maciel Fotografia - لقد وُلدتَ لأمور عظيمة.
+        خلّد أكثرها أهمية.](imagens/setor_tosco_p3_i0.webp)\n\n> «لقد وُلدتَ لأمور
+        عظيمة. خلّد أكثرها أهمية.»  \n> — *Vitor Maciel Fotografia*\n\n![Solo - تجربتك
+        فريدة من نوعها. ارتدِ حريتك.](imagens/setor_tosco_p5.webp)\n\n*تجربتك فريدة
+        من نوعها. Solo – ارتدِ حريتك. www.solobr.com*\n\n![متسلق على مسار بولدر في
+        قطاع Tosco](imagens/setor_tosco_p7_i0.webp)\n\n![Sapo Agarras - إتمام المسار
+        هو ثمرة التدريب!](imagens/setor_tosco_p8_i1.webp)\n\n> «إتمام المسار هو ثمرة
+        التدريب!»  \n> — *www.sapoagarras.com*\n\n> «إذا وجدت طريقًا بلا عقبات، فمن
+        المحتمل أنه لا يقود إلى أي مكان.»  \n> — *Frank Clark*\n\n> «لا يوجد طريق
+        نحو السعادة؛ السعادة هي الطريق.»  \n> — *Mahatma Gandhi*"
+      hash_origem: 89fc71de96a12b48
+      origem: ia
+  7KgDGIOEOlxZSp:
+    descricao:
+      texto: يبدأ من بداية «Holograma» وينتهي في مسار «Toca da onça» (19).
+      hash_origem: 08c60c8e7f7cc639
+      origem: ia
+  7PhQvxJxFxvrPS:
+    descricao:
+      texto: عبور أفقي يبدأ واقفاً على مقبض كبير مقلوب وينتهي عبر مسار «Esparrachado»
+        (17).
+      hash_origem: 7749e46df35a8ed1
+      origem: ia
+  7QGLeUwcc4yKvl:
+    descricao:
+      texto: مشروع يبدأ واقفاً بكلتا اليدين على حواف دقيقة صغيرة أعلى السقف، ويواصل
+        بخط مستقيم عبر سلسلة حركات صعبة.
+      hash_origem: 06be6803a765c963
+      origem: ia
+  7hfPhev1SsfhMR:
+    descricao:
+      texto: ينطلق جالساً باليد اليمنى على حافة دقيقة صغيرة واليسرى بجانبها على مقبض
+        مستدير، وينتهي عبر مسار «The Dark Side Of The Moon» (30). وإذا انتهى عبر «Refração»
+        (31) فإنه يشكّل مسار «Difração» (V4).
+      hash_origem: 799ff59458f6366c
+      origem: ia
+  7iYOiusovqp3vT:
+    descricao:
+      texto: يبدأ من بداية «Destino oposto» (4)، ومن المقبض الكبير يعبر أفقياً عبر
+        الحواف الدقيقة في البروز الصخري ليصعد إلى القمة من الجهة اليمنى للكتلة.
+      hash_origem: fbfb450437b3f5b7
+      origem: ia
+  7pJr5DPsMV393e:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على مقابض جيدة، ويصعد مباشرةً عبر
+        النتوءات الصخرية الخشنة.
+      hash_origem: 4cf575634c282e1f
+      origem: ia
+  7xoWKKDQZuRAac:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على إفريز عند المقدمة البارزة الصغيرة يمين
+        الكهف، ويعبر أفقياً نحو الواجهة اليسرى لينتهي في «Jurubeba» (18). وإذا انتهى
+        في «Hanuman» (17) فإنه يشكّل مسار «In the halls» (V7).
+      hash_origem: ea0de674f5baa730
+      origem: ia
+  83655UZC24Z6zp:
+    conteudo:
+      texto: |-
+        # شكر وتقدير
+
+        لم يكن بالإمكان إنجاز عمل معقّد كهذا دون مساعدة عدد من الأشخاص، لكنني لم أكن أتخيّل أبدًا عدد الذين كانوا مستعدين لمرافقتي في هذه المغامرة.
+
+        في المقام الأول، أتقدم بجزيل الشكر والامتنان الأبدي لأقرب صديقة ورفيقة دربي في كل الأوقات، Nathalia Daneliczin. حين تحدثنا لأول مرة عن مشاركتها في المشروع، لم أكن أتصور كيف ستخوض هذا التحدي: فقد انخرطت فيه بكل روحها وجوارحها وتولّت زمام المبادرة في جميع المراحل. كانت أشهرًا من التفاني التام والمطلق من جانبها حتى نصل معًا إلى هذه النتيجة الرائعة. لولاها، لما كان كل هذا سوى حلم. تعجز الكلمات عن التعبير عن مدى أهميتك في حياتي؛ شكرًا جزيلًا على كل شيء يا حبيبتي!
+
+        أودّ أن أشكر صديقَيّ Pedro Hostalácio وRonaldo Portilho اللذين كانا حاضرَين في كل مراحل العمل؛ في جمع البيانات، ووصف مسارات البولدر، والصور، والنصوص التكميلية للكتاب؛ شاركاني الأفكار ورافقاني طوال الوقت وخصّصا وقتهما وتفانيا في العمل. سأبقى ممتنًا لكما إلى الأبد.
+
+        أشكر صديقي والمصمّم الموهوب Thales Ramonielli على صبره وعمله الجاد وأفكاره، وعلى ابتكاره الهوية البصرية لعلامة Pedra Rachada Bouldering وتصميم هذا الكتاب الذي جاء تمامًا كما تخيلته. أعلم أنه كان عملًا معقّدًا وصعبًا، وقد أنجزته بإخلاص محوّلًا فكرةً إلى دليل بديع. شكرًا على كل شيء!
+
+        إلى الصديقَين Christian وAira، اللذين قدّما العون في كل لحظة ببيانات القطاع والصور الجوية والمأوى وإحداثيات GPS. أنتما حقًا مميّزان!
+
+        إلى الأصدقاء المصورين الذين قدّموا الكثير للمشروع من صور وفيديوهات مذهلة وأفكار كثيرة وشراكة واستعداد دائم: Bruno Graciano وJoão Mello وMurilo Vargas وTom Alves وVitor Maciel. أشعر بامتنان بالغ لحسن حظي بوجود مصورين عظماء إلى جانبي. وشكر خاص لصديقي العزيز Gabriel Oliveira الذي جاء من Planalto Central خصيصًا لمساعدتي في المشروع؛ لقد كانت أيامًا حافلة بالجهد الكبير وساعات طويلة من السير تحت الشمس الحارقة مع قلة النوم، وبالطبع الكثير من التسلق. شكرًا جزيلًا!
+
+        إلى Lucas Oliveira على القصيدة الجميلة والصور والصداقة والشراكة.
+
+        إلى Pedro Furtado وLeonardo Lott وPaulo César الذين التقطوا الصور الجوية التي استُخلصت منها خرائط هذا الدليل؛ شكرًا جزيلًا لكم.
+
+        إلى Alaine Prado على نص «الحياة الحيوانية والنباتية»، شكرًا.
+
+        أشكر الأصدقاء الذين شاركوا في الصور والأفكار ومن ساهموا في نشر العمل وآمنوا به: César Augusto وChander Christian وCiro Thielmann وEric Dornelles وFlávio Cro وFederico Sanz وFrederico Gonçalves وGabriel Henrique وGabriel Vargas وGustavo Fontes وJean Ouriques وLarissa Pena وLaura Castanheira وLaura Volponi وLucas Sá وLuiz Veríssimo وMaíra Villas Boas وMalquior Saviotti وMahavir Jneesh وMarcia Veira وPatrícia Antunes وPaulo Cisotto وPaulo Veríssimo وPedro Xavier وRaiane Melo وRafael Pimenta وRafael Sanna وRenata Tavares وRoberta Rezende وSandro de Castro وTomaz Hamdan وYan Ouriques وHugo Barcellos. شكرًا لكم!
+
+        إلى عائلتي؛ والديّ وإخوتي وأبناء عمومتي وأعمامي وأخوالي وأجدادي. شكرًا لكم جميعًا لإيمانكم بي وبالمشروع ودعمكم منذ البداية! على كلمات التشجيع والاهتمام والاستعداد الدائم والنصائح، وعلى كل الحب الذي أتلقاه كل يوم. وشكر خاص لأخي وصديقي Tiago: لقد كنت ذا أهمية استثنائية خلال هذه المسيرة؛ شكرًا على اهتمامك ومراجعتك للنصوص ونصائحك، شكرًا على كل شيء!
+
+        شكرًا للرعاة الذين جعلوا إصدار هذا الكتاب ممكنًا وآمنوا بأن مشروعًا رائدًا يمكنه تعزيز حضور رياضة التسلق في البرازيل.
+
+        أشكر بشكل خاص Pedro Leite الذي راهن على الدليل منذ اللحظة الأولى، واستثمر فيه، وفوق كل ذلك كان دائم الاستعداد وساعدني في محطات كثيرة!
+
+        وأخيرًا، إليهما: Daniel Mendes وFelipe Álvares. شكرًا جزيلًا لاستثماركما في التسلق البرازيلي وإيمانكما بالمشاريع ومشاركتكما في كل خطوة من هذه الرحلة الطويلة؛ على مساعدتي في وصف مسارات البولدر، ومرافقتي إلى Pedra Rachada مرارًا، وتكريس وقتكما للمشروع، والاجتماعات والأفكار. لولاكما لما رأى هذا الدليل النور مطبوعًا. شكرًا جزيلًا على كل شيء!
+      hash_origem: 4b40babc7a36cc1d
+      origem: ia
+    titulo:
+      texto: شكر وتقدير
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  8MaKxN6zSVXdhb:
+    descricao:
+      texto: إنه البولدر صاحب أكبر عدد من الإتمامات المسجلة في Pedra Rachada على موقع
+        8a.nu، مسار كلاسيكي بحق! يبدأ على مقبض جانبي كبير، وينتقل إلى حافة دقيقة فوقه
+        مباشرةً، ثم يتسلق جهة اليسار مرورًا بمقابض مقلوبة ويعتلي قمة الكتلة الصخرية
+        عبر حواف دقيقة.
+      hash_origem: d54fcc8de80f1589
+      origem: ia
+  8VFn7v1sChk59a:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين على حافتين دقيقتين، وينفّذ سلسلة من الحركات
+        القوية تنتهي بصعود علوي تقني إلى القمة.
+      hash_origem: 402a48a05ea64f27
+      origem: ia
+  8fbUeJsDOKCPqj:
+    descricao:
+      texto: مسار بولدر يبدأ من المقابض الجيدة في نهاية مسار «Mistral» (12) ويسلك
+        الاتجاه المعاكس باجتياز أفقي نحو اليمين لينتهي عند مسار «Talismã» (16).
+      hash_origem: 6856e674c9a7c3f1
+      origem: ia
+  8gU3oQhxOwU8xT:
+    descricao:
+      texto: يبدأ باليد اليسرى على حافة دقيقة في السقف، واليمنى على حافة دقيقة/مقبض
+        كماشي على الزاوية الصخرية، مع وضع خطاف الكعب الأيمن على حافة مائلة زلقة، ثم
+        يتسلق الزاوية الصخرية.
+      hash_origem: 7525b9adf6c0fe99
+      origem: ia
+  8m05ndYY7TW9t9:
+    descricao:
+      texto: بداية وقوف لمسار «Potencial de ação» (36)، تبدأ باليد اليسرى على مقبض
+        قرص مرتفع واليمنى على إفريز جانبي مستدير.
+      hash_origem: de55c65f08bd7942
+      origem: ia
+  93aq7fDD37gcTV:
+    descricao:
+      texto: يبدأ من بداية «Tosco» (22) وينتهي عبر مسار «Senta no porco» (24).
+      hash_origem: 6fb12dea4cc8cb95
+      origem: ia
+  953oYyZ8HlnV6T:
+    descricao:
+      texto: "لم يبدأ العمل في هذا القطاع إلا في عام 2007 مع اكتشاف الصخرة المهيبة
+        Bloco 0 وفتح أولى مسارات البولدر عليها، مثل المسار الرائع «Verticale» v5.
+        وظل القطاع لفترة دون مستجدات حتى عام 2011، حين عاد المتسلقون للتردد على Bloco
+        0 وشهدت الصخرة أصعب الصعودات الأولى (FA) في القطاع، ومن بينها المسار الأسطوري
+        «Medalhão» v10 الذي لم يحظَ سوى بعدد قليل من التسلقات الناجحة حتى اليوم. وفي
+        عام 2013 بدأ استكشاف الصخور الأقرب إلى موقف السيارات، فتبين أنها ساحة تدريب
+        ممتازة للمبتدئين.\n\n## الوصول (10 دقائق)\n\nبمجرد ركن السيارة يمكنك رؤية
+        أول ثلاث صخور على بُعد نحو 100 متر؛ وللوصول إليها اسلك المسار الترابي الواضح
+        المتجه نحوها لمدة دقيقة واحدة تقريبًا. أما للوصول إلى بقية الصخور، فتابع السير
+        صعودًا على الطريق المؤدي إلى قطاع «Entrada»، وقبل المنعطف الحاد نحو اليمين
+        مباشرة سترى ممرَّين: الممر الأيمن يقودك إلى صخرة «Psicotrópicos»، بينما يقودك
+        الأيسر إلى «Bloco 0».\n\n## مسارات البولدر الكلاسيكية\n\n- 13 Davy Jones v0\n-
+        16 Aresta v3\n- 20 Verticale v5\n- 21 Obina v7\n- 23 Medalhão v10\n\n![متسلق
+        على مسار البولدر Traverse ao Tito](imagens/setor_estacionamento_p2_i0.webp)\n\n![متسلقة
+        على مسار البولدر Davy Jones](imagens/setor_estacionamento_p5_i0.webp)\n\n>
+        «أفضل متسلق في العالم هو الأكثر استمتاعًا بالتسلق.»  \n> — *Alex Lowe*\n\n![صور
+        وفيديوهات تسلق - Pedra Viva](imagens/setor_estacionamento_p7_i1.webp)\n\n*صور
+        وفيديوهات تسلق: [www.facebook.com/vivapedra](https://www.facebook.com/vivapedra)*"
+      hash_origem: 82607f5a89a1b032
+      origem: ia
+  96PYZQX2LH0oiF:
+    descricao:
+      texto: يبدأ باليد اليسرى على حافة دقيقة/تجويف عمودي لإصبعين واليمنى على مقبض
+        أملس بوضعية الكتف، وينفّذ سلسلة من الحركات الصعبة حتى مقبض كبير إلى اليمين
+        ليعتلي قمة البولدر.
+      hash_origem: 4bdc637716eee8b3
+      origem: ia
+  9MqzvBnRLd1z62:
+    descricao:
+      texto: يبدأ من «Viagem» (20) وينفّذ عبورًا عرضيًا طويلًا نحو اليمين لينتهي عند
+        أقصى يمين الكتلة الصخرية.
+      hash_origem: b459d931e8c59085
+      origem: ia
+  9PoqYTII76vLNp:
+    descricao:
+      texto: ينطلق من مسار «Fogos de Vênus» (3) ويتسلّق قطرياً نحو اليسار لينتهي في
+        مسار «Marte» (1).
+      hash_origem: f752e7e762bd0407
+      origem: ia
+  9UfNQXvgRS9u0P:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على جيب صخري معكوس منخفض على امتداد الشق
+        الصخري، ويواصل الصعود عبره حتى القمة.
+      hash_origem: 740d75be0012e3b2
+      origem: ia
+  9ffWr2RL0ktUZu:
+    descricao:
+      texto: يبدأ مثل «Chupa lombriga» (49) ويتابع مباشرةً للأعلى.
+      hash_origem: c5cad2bf4873e878
+      origem: ia
+  9jEmdQ0ATspj9T:
+    descricao:
+      texto: يبدأ بكلتا اليدين معًا على المقبض الكبير المائل في السقف، بعد بداية «Universo
+        Paralello» (36)، ويُنهي المسار مثله.
+      hash_origem: 139c22aabba68413
+      origem: ia
+  9mgzVVI86Gsiy6:
+    descricao:
+      texto: يبدأ على حافة مائلة زلقة، ويتابع عبر حواف بارزة على الجانب الأيسر من
+        الكتلة الصخرية، مع صعود قمة تقني.
+      hash_origem: 937fe7150912db4c
+      origem: ia
+  9n8GMoJqxIGEZg:
+    descricao:
+      texto: مسار بولدر فريد يجمع بين تقنية عالية في حركة القدمين والضغط المتقابل.
+        يبدأ واقفاً بكلتا اليدين معاً على الحافة الصخرية اليمنى للكتلة، ثم يعبر أفقياً
+        نحو اليسار ويصعد إلى القمة عبر اللوح الصخري.
+      hash_origem: 5018f2125e867a35
+      origem: ia
+  9wdwSeEtj2ZLL5:
+    conteudo:
+      texto: |-
+        # أخلاقيات التسلق المحلية
+
+        صديقي المتسلق، تذكّر قبل كل شيء أنك تدخل منطقة محمية بيئيًا. ولتفادي حظر التسلق في الموقع — كما حدث بالفعل في عدة مناطق تسلق مهمة أخرى في ضواحي Belo Horizonte — كن واعيًا بتصرفاتك، والتزم بقواعد السلوك الأساسية، وتحلَّ باللباقة، واحرص على تقليل أثرك البيئي إلى الحد الأدنى. ستشكرك الطبيعة ومجتمع المتسلقين على ذلك.
+
+        - اركن سيارتك دائمًا في الأماكن المخصصة دون عرقلة حركة المرور (تمرّ شاحنات كثيرة على هذا الطريق).
+        - انسجم مع الطبيعة، فهذا موئل للحياة البرية. احترم الحيوانات والنباتات المحلية وساهم في الحفاظ عليها، وانتبه من الكائنات السامة.
+        - تجنّب إشعال النيران والتخييم في المكان، وكن مسؤولًا في تصرفاتك.
+        - ابتعد عن المسارات وصخور البولدر لقضاء حاجتك، وادفن الفضلات دائمًا ولا تترك ورق المناديل في المكان.
+        - استمتع بلحظاتك وسط الطبيعة وتجنّب استخدام أي مكبّرات صوت. وإذا رغبت في التسلق أثناء الاستماع إلى موسيقاك المفضلة، فتذكّر احترام حرية الآخرين والحياة البرية المحلية؛ ويمثّل استخدام سماعات الأذن بديلًا مناسبًا.
+        - ساهم دائمًا في الحفاظ على قواعد صخور البولدر ومسارات الوصول وتحسينها.
+        - التزم دائمًا بالسير على المسارات المحددة لتجنّب إتلاف الغطاء النباتي المحلي.
+
+        ## قبل التسلق:
+
+        - التسلق رياضة آمنة عند ممارستها بوعي؛ لا تنسَ أبدًا أنك المسؤول الأول عن سلامتك، ولا تمارس هذه الرياضة إلا إذا كنت مؤهلًا لذلك.
+        - انتبه لسلامتك وسلامة رفاقك، واحذر من الصخور الموجودة في منطقة الهبوط عند قاعدة صخور البولدر، ومن تكسّر المقابض الصخرية، وخاصةً أثناء الخروج إلى القمة (التوب أوت).
+        - تأكّد من عدم وجود أي كائنات سامة بالقرب من صخرة البولدر أو داخل المقابض.
+        - احترم سكينة الكائنات القاطنة في المكان؛ فإذا وجدت عشًا على إحدى صخور البولدر، فحافظ على مسافة آمنة ولا تتسلق بالقرب منه.
+        - قبل مغادرة المكان، نظّف بالفرشاة ما زاد من المغنيسيوم على المقابض وتأكّد من عدم ترك أي مخلفات خلفك.
+        - المخلفات: أنت مسؤول عن مخلفاتك، فاحملها معك عند المغادرة (انتبه لأعقاب السجائر وأشرطة التثبيت اللاصقة المستعملة).
+        - استمتع بيومك في التسلق، وقبل كل شيء تحلَّ بحسن التقدير.
+      hash_origem: bb0fe1f592ce1b2c
+      origem: ia
+    titulo:
+      texto: أخلاقيات التسلق المحلية
+      hash_origem: db682b48fc5c651a
+      origem: ia
+  A0HOuWIrepSzu2:
+    descricao:
+      texto: يبدأ واقفاً باليدين على حافتين دقيقتين جيدتين ويصعد مباشرة على امتداد
+        خط من الحواف الدقيقة.
+      hash_origem: e3f3cab843d3ccc9
+      origem: ia
+  AD4lN8jFPTDL28:
+    descricao:
+      texto: يبدأ من المقبض المُدعّم بالراتنج (سيكا) في الجزء الأخير من «Universo
+        Paralello» (36)، ويعبر عرضيًا نحو اليمين ليُنهي المسار عبر الحافة الزاوية
+        (أريت).
+      hash_origem: e0fbbf3bf8da9ecd
+      origem: ia
+  AVN7ZmhT32HxCF:
+    descricao:
+      texto: ينطلق واقفاً باليدين على حافتين دقيقتين جيدتين ويتسلق قطرياً نحو اليسار.
+      hash_origem: 9005dfb1577fd1de
+      origem: ia
+  AdHh9oCr7wVff4:
+    descricao:
+      texto: ينطلق من مسار «Chivas» (21) ويدخل في «Backer» (19). وإذا انتهى في «Hanuman»
+        (17) فإنه يشكّل مسار «Áustria» (V8).
+      hash_origem: 5b20991afaa29dc2
+      origem: ia
+  Ah2NDaAIZH7eew:
+    descricao:
+      texto: بولدر مرتفع (هاي بول) يتسلق الزاوية الصخرية للكتلة.
+      hash_origem: f851a95a9d7173bf
+      origem: ia
+  Ast0EufLPzelsS:
+    descricao:
+      texto: مسار هايبول كلاسيكي، وأحد أكثر المسارات تكاملاً في Pedra Rachada! يبدأ
+        جالساً بكلتا اليدين على المقابض في أقصى عمق الكهف، ويتسلّق السقف عبر مقابض
+        جيدة، ثم ينفّذ حركة مانتل تقنية يمين الشجرة الصغيرة وينتهي عبر اللوح الصخري
+        السهل.
+      hash_origem: 706acb38d26c58ee
+      origem: ia
+  AtW8Hq4jaNP6r3:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين على إفريزين ويواصل بخط مستقيم.
+      hash_origem: 8b062dd3dc35ac5b
+      origem: ia
+  BCVxcTX9z1VzGe:
+    descricao:
+      texto: نسخة بديلة من «Era» (28) تتجه إلى اليسار نحو مقبض كماشي مرتفع، وتنتهي
+        بضربة يد سريعة نحو الحافة العليا على امتداد المقبض الكماشي.
+      hash_origem: ac403a4fbbadc193
+      origem: ia
+  BP8271Cj0nFz3A:
+    descricao:
+      texto: يبدأ من وضعية الجلوس بكلتا اليدين معًا على نتوء بارز عند الحافة الصخرية
+        (الأريت)، ويتسلق محتضنًا الحافة حتى القمة.
+      hash_origem: 07a59f2a21dbae10
+      origem: ia
+  BfjKTAdMsGGuDd:
+    descricao:
+      texto: يبدأ من الجلوس بذراعين ممدودتين محتضنًا الكتلة الصخرية الصغيرة، ويتسلق
+        بأسلوب الضغط المتقابل.
+      hash_origem: 1cc4dd2cf4098363
+      origem: ia
+  Bgwtet02MZqHOB:
+    descricao:
+      texto: ربما يكون أفضل مسار V4 في Rachada! يبدأ من الجلوس بكلتا اليدين مجتمعتين
+        على حواف دقيقة مقلوبة، ويتبع الشق الصخري بشكل قطري نحو اليسار حتى صعود قمة
+        سهل.
+      hash_origem: b86e963649a7ac51
+      origem: ia
+  C0qDsR8dsf3PrL:
+    descricao:
+      texto: يبدأ من أعمق المقابض داخل الكهف، ويتسلق عبر مقابض جيدة حتى انتقال صعب
+        نحو «Terceira entrada» (15) لينتهي مثله.
+      hash_origem: 194185912f34113a
+      origem: ia
+  C36eTL7FHNd1P3:
+    descricao:
+      texto: ينطلق من مسار «Pôr da Lua» (4) وينتهي في مسار «Fogos de Vênus» (3).
+      hash_origem: 56b05d1d5d65121e
+      origem: ia
+  C7rsQvdwzouahQ:
+    descricao:
+      texto: يبدأ من «Projeto Sabará» (30) ويخرج إلى القمة عبر «Ergot» (26).
+      hash_origem: 5e400cc6e54c041c
+      origem: ia
+  CJy19laYKmoU7i:
+    descricao:
+      texto: ينطلق جالساً باليد اليسرى على قشرة صخرية واليمنى على نتوء/فجوة بجانبها،
+        ويتسلّق كامل البروز الصخري عبر القشور الصخرية.
+      hash_origem: 08f89bdc601b432a
+      origem: ia
+  CRTElAJKI1khEP:
+    descricao:
+      texto: يتسلّق الحافة الصخرية اليسرى انطلاقاً من إفريز صخري.
+      hash_origem: 28ac569e8218e1ac
+      origem: ia
+  CTAYXLiNKJSb4B:
+    descricao:
+      texto: يبدأ من «Abismo» (52) وينتهي في «Pantaloneta» (47).
+      hash_origem: 225b9abe162dcedc
+      origem: ia
+  CVzdlBxD4MdgAm:
+    descricao:
+      texto: مسار بولدر يتسلق الوجه المائل للخلف (اللوح الصخري / سلاب) اعتمادًا على
+        الاحتكاك.
+      hash_origem: babcb7e529879a79
+      origem: ia
+  CkNAAVw6gVMhkT:
+    descricao:
+      texto: ينطلق من مسار «Senta no porco» (24) ويعبر أفقياً نحو اليسار لينتهي في
+        مسار «Tosco» (22).
+      hash_origem: 51e75db5a4d4a2f2
+      origem: ia
+  D7czwgySOlLrYS:
+    descricao:
+      texto: مسار «Universo Paralello» (36) مع النهاية عبر «Rave» (38).
+      hash_origem: d0ea482340bbf068
+      origem: ia
+  DT2coOZTZNypif:
+    descricao:
+      texto: يبدأ من وضعية الجلوس بكلتا اليدين معًا في تجويف أصابع أملس ودائري (سلوبر
+        بوكيت) إلى يمين الشجرة، ثم يصعد مستقيمًا وينتهي عبر الحافة الصخرية (الأريت)
+        مثل «Histeria» (25).
+      hash_origem: aa86f96523d6b5a5
+      origem: ia
+  DlxdhqTloXaDXt:
+    descricao:
+      texto: يبدأ جالسًا باليد اليسرى على مقبض كبير واليمنى على حافة دقيقة، ثم يعتلي
+        القمة مباشرةً للأعلى.
+      hash_origem: 3b7b56ec4c830b77
+      origem: ia
+  DniDxlnGQELR7s:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على حافة بارزة جيدة، ويتسلق الزاوية
+        الصخرية عبر مقابض جيدة.
+      hash_origem: 97a6081977f0b84a
+      origem: ia
+  Dw36KnzXWquwqj:
+    descricao:
+      texto: خط تسلق لم يشهد أي تكرار بعد؛ يبدأ مثل «Transição» (18) ثم يتجه يسارًا
+        عبر الجدار العمودي فوق السقف الصخري الصغير.
+      hash_origem: 3fb3c2011d3b24b8
+      origem: ia
+  DzicJeyPEtd8Sq:
+    descricao:
+      texto: يقع هذا البولدر داخل كهف «Terceira entrada» على الجهة اليمنى. يبدأ من
+        الجلوس باليد اليسرى على حافة دقيقة عند الزاوية الصخرية واليمنى على حافة دقيقة
+        أسفل السقف، متسلقًا الزاوية الصخرية للكتلة.
+      hash_origem: a2f79c5b93f8edea
+      origem: ia
+  E0d7eN6HESMn1D:
+    descricao:
+      texto: يبدأ كما في مسار «Mistral» (12) ويصعد مباشرة عبر البروز الصخري بحركات
+        كلاسيكية مميزة جداً!
+      hash_origem: 6411f814f4d7a11e
+      origem: ia
+  ECpjzkvvSRpD0E:
+    descricao:
+      texto: يتسلق الوجه المائل قليلاً للداخل عبر مقابض جيدة، انطلاقًا من البروز الصخري
+        البارز. انتبه للمقابض الهشّة القابلة للكسر!
+      hash_origem: 8c81b06f927ddd83
+      origem: ia
+  EGxrC1H2pmKoCM:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على المقابض الواقعة فوق حافة الضغط العكسي، ويتبع
+        الشق الصخري.
+      hash_origem: 9dd078785a0822c4
+      origem: ia
+  EJ8D361Lo0HAr9:
+    descricao:
+      texto: يبدأ واقفًا باليدين على القشور الصخرية الجانبية ويتسلق بشكل قطري نحو
+        اليمين.
+      hash_origem: 466e63571a302f39
+      origem: ia
+  Ea1iX0CCKEZEbA:
+    descricao:
+      texto: يبدأ واقفًا باليدين على حافتين دقيقتين ويصعد مباشرةً للأعلى نحو اعتلاء
+        قمة سهل.
+      hash_origem: 67b36636e9959152
+      origem: ia
+  Ekscdusp1EYAL9:
+    descricao:
+      texto: الجزء الختامي من مشروع «Os incríveis» (40)، انطلاقًا من حافتين دقيقتين
+        صغيرتين إلى يسار «Caverna do Dragão» (41).
+      hash_origem: 1df9e1bb9482fa1e
+      origem: ia
+  Eppjf4w5Y4Y1Fd:
+    descricao:
+      texto: يبدأ من «Buraco negro» (59) وينتهي في «Caranguejeira» (56). وعند اعتلاء
+        القمة عبر «Quero mais» (58) يصبح المسار Compressão (V11).
+      hash_origem: d09a2e9a3a021134
+      origem: ia
+  Evr23e9jPoNFgu:
+    descricao:
+      texto: كتلة صخرية صغيرة إلى يمين «Rolling Stones». يبدأ جالسًا باليدين على حافتين
+        دقيقتين/مقبضين، وينفّذ حركة تقنية ثم يعتلي القمة.
+      hash_origem: ecc1b59b40f2f917
+      origem: ia
+  F0aytRBsK2K3MP:
+    descricao:
+      texto: يبدأ باليد اليمنى على حافة دقيقة منخفضة، مضيفًا حركة واحدة إلى مسار «Lacrimogênio»
+        (19).
+      hash_origem: 0956d138488a2d6e
+      origem: ia
+  F7EFuRhEvJ4KDH:
+    descricao:
+      texto: يبدأ من بداية «Pantera Negra» (18) وينتهي في مسار «Toca da onça» (19).
+      hash_origem: 72148420d8fe0777
+      origem: ia
+  FIPX6HBx70tt77:
+    descricao:
+      texto: نسخة الانطلاق بوضعية الجلوس لمسار «Fenômeno»، تبدأ باليدين على حافتين
+        دقيقتين منخفضتين جداً.
+      hash_origem: b304e9cc11cdb21e
+      origem: ia
+  FNxwoqAOpB3x6d:
+    descricao:
+      texto: ينطلق بكلتا اليدين معاً على إفريز/تجويف إصبعي منزلق في السقف، ويدخل في
+        مسار «Descompassado» (32) لينتهي في «Teimoso» (31).
+      hash_origem: 8755cf08b779bbdd
+      origem: ia
+  FSAMhsj9HgfrHi:
+    descricao:
+      texto: يبدأ واقفًا بكلتا اليدين معًا على مقبض معكوس، ويتسلق اللوح الصخري (سلاب)
+        عبر حواف دقيقة.
+      hash_origem: ff7f11754f5dfe5f
+      origem: ia
+  FSsBOjtFVeHF0F:
+    descricao:
+      texto: يبدأ باليدين على حافتين دقيقتين في السقف، وينتهي مثل «Deslize» (11).
+      hash_origem: 7377a9ce13e90b65
+      origem: ia
+  FT6ejI1pLAUfOb:
+    descricao:
+      texto: يبدأ من المقبض الكبير في أخفض جزء من الكتلة قبل السقف وفوق المنصة الصخرية
+        («السطح»)، وينتهي في «Hard crimp» (44).
+      hash_origem: 44a42eeb8355db83
+      origem: ia
+  FewpvWQrjZc4Ad:
+    descricao:
+      texto: يبدأ من وضعية الجلوس باليد اليمنى على نتوء صخري بارز واليسرى على حافة
+        دقيقة جيدة، ثم يصعد مستقيمًا عبر مقابض جيدة إلى يسار الحافة الصخرية (الأريت).
+      hash_origem: f447b86b11a4831e
+      origem: ia
+  Fkq9Y5QlyzRZCb:
+    descricao:
+      texto: يبدأ من الوقوف باليد اليسرى على حافة دقيقة/حافة بارزة واليمنى على حافة
+        بارزة كبيرة، ويتسلق باتجاه اليمين.
+      hash_origem: c4834c7394ae0995
+      origem: ia
+  Ftob4NunF8Vtbw:
+    descricao:
+      texto: يبدأ مثل «Vem de baixo» (5)، ثم يتجه إلى حافة دقيقة في السقف، ومنها إلى
+        جيب/مقبض مائل (سلوبر) على الحافة الزاوية (أريت) ليواصل عليها حتى نهاية «Gastón
+        a la meson» (7).
+      hash_origem: 2edac410a815c349
+      origem: ia
+  G5Lsvpwuf65e6u:
+    descricao:
+      texto: يبدأ واقفاً بكلتا اليدين معاً على نتوء صخري وتجويف صخري (بوكيت)، ثم يجتاز
+        أفقياً نحو اليسار ليعتلي القمة عبر جانب الكتلة الصخرية على مقابض جيدة.
+      hash_origem: b48ae0538652776c
+      origem: ia
+  GTN3eQT6qTv1yQ:
+    descricao:
+      texto: بولدر يبدأ جالسًا على حواف دقيقة صغيرة متقابلة ويواصل الصعود عبر نتوءات
+        صخرية خشنة.
+      hash_origem: ec88612e6cb659e8
+      origem: ia
+  GUFEBsbKmsMJqK:
+    descricao:
+      texto: يبدأ من القرفصاء بكلتا اليدين مجتمعتين على حافة بارزة، ويتابع مباشرةً
+        عبر حواف بارزة وحواف دقيقة جيدة.
+      hash_origem: aa493733154cf6e4
+      origem: ia
+  GeNm2SgfPJzhrI:
+    descricao:
+      texto: يبدأ من الوقوف باليدين على حواف دقيقة جيدة، ويتابع مباشرةً عبر الجدار
+        العمودي/اللوح الصخري.
+      hash_origem: 4f7ff7b87e81a5e2
+      origem: ia
+  Giua7SB0SyanuT:
+    descricao:
+      texto: يبدأ من الوقوف باليد اليسرى في الشق الصخري واليمنى على مقبض مقلوب، وينفّذ
+        حركة صعبة حتى الحافة العليا ليخرج إلى القمة باستقامة.
+      hash_origem: 51c690c52228b467
+      origem: ia
+  GnID3fq6XKY8gl:
+    descricao:
+      texto: يبدأ واقفاً بكلتا اليدين معاً على إفريز صخري، ثم ينفّذ حركة كامبس (دون
+        القدمين) نحو الحافة العلوية ويصعد إلى القمة.
+      hash_origem: 7fab9dedfbf21940
+      origem: ia
+  Gph57WNcpiWnzD:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Pedra Rachada Bouldering
+
+        ## دليل التسلق
+
+        **المؤلفون:**
+        - Nathalia Daneliczin
+        - Luca Portilho
+
+        ![غلاف دليل Pedra Rachada Bouldering](imagens/capa_capa.webp)
+      hash_origem: 4a01a61e462f3ff9
+      origem: ia
+    resumo:
+      texto: دليل تسلق البولدر لمنطقة Pedra Rachada الواقعة في مدينة Sabará بولاية
+        Minas Gerais.
+      hash_origem: 3bc6611a9938429c
+      origem: ia
+  HIVQjhcDLdwMLF:
+    descricao:
+      texto: بولدر يتسلق الزاوية الصخرية انطلاقًا من الجلوس باليدين على حافة دقيقة
+        ومقبض أملس (سلوبر).
+      hash_origem: 5a40e90d60a266cd
+      origem: ia
+  HIqi6sMB0lnpau:
+    descricao:
+      texto: بولدر كلاسيكي بقفزة ديناميكية (داينو)! يبدأ من الوقوف باليد اليسرى عاليةً
+        في تجويف صخري، واليمنى منخفضةً على حافة دقيقة مقلوبة في السقف.
+      hash_origem: 7688ecfdd9db854d
+      origem: ia
+  HQqhkz2cCwF9ik:
+    descricao:
+      texto: يبدأ من «Proteste já» (59) وينتهي في «Hard crimp» (44).
+      hash_origem: 900ca8450d548d3d
+      origem: ia
+  HXvr2ET4YJmMqi:
+    descricao:
+      texto: يبدأ على حافتين دقيقتين منخفضتين، ثم ينطلق بضربة سريعة نحو الحافة البارزة
+        العليا، ويواصل الصعود مستقيمًا عبر حواف دقيقة جيدة.
+      hash_origem: 7c09f39d1c347533
+      origem: ia
+  Hc1JyT3CAG6JRw:
+    descricao:
+      texto: مسار بولدر يعتمد على الاحتكاك، يتسلّق منتصف الجدار العمودي الواقع يسار
+        الشق الصخري.
+      hash_origem: 65e1e7075451dc9c
+      origem: ia
+  HcdXAO985EuQ3i:
+    descricao:
+      texto: هو مسار «Caranguejeira» (56) مع البداية من «Abismo» (52) واعتلاء القمة
+        عبر «Quero mais» (58).
+      hash_origem: 6d65f1dab8eb4881
+      origem: ia
+  HoeZ5KIKVOZSxP:
+    descricao:
+      texto: يبدأ جالساً على أخفض المقابض في منتصف الكتلة الصخرية ويتسلّق بخط مستقيم.
+      hash_origem: 6cddb59dc234182e
+      origem: ia
+  HrXGzd2iEudZxO:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين معاً على حافة دقيقة/تجويف إصبعي، ويتسلّق قطرياً
+        نحو اليسار.
+      hash_origem: bd3083bd173a1c7a
+      origem: ia
+  I0dDogAbSmJ8gY:
+    descricao:
+      texto: "بعد فترة طويلة من دون مستجدات تُذكر، أعادت مسارات جديدة فُتحت في عام
+        2013 على الكتلتين «Gangrena» و«Pena de ganso» الحيوية إلى هذا القطاع من جديد.
+        ورغم هذه المسارات الجديدة، يظل أبرز ما يميّز القطاع هو أحد أقدم مساراته، الكلاسيكي
+        «Pena de ganso»، الذي يتفرّد بحركات لا مثيل لها.\n\n## الوصول (15 دقيقة)\n\nللوصول
+        إلى هذا القطاع انطلاقًا من موقف السيارات 2 (Estacionamento 2)، اتبع الدرب
+        الرئيسي الصاعد مرورًا بيسار «Bloco 1» ويمين الكتلة «Lua cheia» حتى تصل إلى
+        الكتلة «Rolling Stones». التفّ حولها من جهة اليمين وواصل السير مباشرةً على
+        الدرب لمدة دقيقة تقريبًا حتى أولى كتل هذا القطاع، وهي «Gangrena». أما بقية
+        الكتل فتقع أبعد قليلًا عند مواصلة السير على الدرب إلى يمين هذه الكتلة.\n\n##
+        مسارات البولدر الكلاسيكية\n\n- **25. Tartaruga** – V1\n- **23. Lesma** – V2\n-
+        **3. Aderência** – V3\n- **24. Caramujo** – V4\n- **19. Lacrimogênio** – V6\n-
+        **15. Pena de ganso** – V8\n\n![متسلقة ترتدي مصباح رأس في منطقة Pedra Rachada](imagens/setor_pena_de_ganso_p3_i0.webp)\n\n>
+        «أكثر ما يميّز الروح الحيّة للإنسان هو شغفه بالمغامرة؛ فبهجة الحياة تنبع من
+        لقائنا بتجارب جديدة.»\n> \n> — *Into The Wild*\n\n## كتل القطاع\n\n- **Bloco
+        A – Gangrena**: مسارات البولدر من 1 إلى 8 (و9 و10 على الوجه الخلفي).\n- **Bloco
+        B – Exilado**: مسارا البولدر 11 و12.\n- **Bloco C – Pena de Ganso**: مسارات
+        البولدر من 13 إلى 20.\n- **Bloco D – Escondido**: مسار البولدر 21.\n- **Bloco
+        E – Caramujo**: مسارات البولدر من 22 إلى 25."
+      hash_origem: 8e1a2a61045e4e19
+      origem: ia
+  I70i6DK6O0dg4w:
+    descricao:
+      texto: يبدأ من الوقوف بكلتا اليدين مجتمعتين على مقبض جيد، ويتسلق باستقامة عبر
+        النتوءات الصخرية الخشنة.
+      hash_origem: d3571012974ad0d7
+      origem: ia
+  ICRxLlYCUmUcj1:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين على إفريز، ويواصل بخط مستقيم عبر مقابض جيدة.
+      hash_origem: d714fe6a53bbab63
+      origem: ia
+  IDYV6OzQGw4Uyr:
+    descricao:
+      texto: يبدأ من الجلوس بذراعين ممدودتين تمامًا، باليد اليسرى على حافة مائلة زلقة
+        واليمنى على حافة دقيقة صغيرة، مع حركة طويلة وصعبة جدًا نحو حافة صغيرة جدًا
+        فوق السقف، ثم يتابع الصعود مباشرةً.
+      hash_origem: bea01de0fd0c69c6
+      origem: ia
+  IH2FVjJ4laEDE2:
+    descricao:
+      texto: يبدأ من الجلوس باليد اليسرى على مقبض كماشي واليمنى على حافة بارزة، ويصعد
+        مباشرةً عبر مقابض جيدة حتى صعود قمة سهل.
+      hash_origem: e87fefceb4495138
+      origem: ia
+  ITFvZkPPyuvRV8:
+    descricao:
+      texto: يبدأ من «The Doors» (28)، ويعبر عرضيًا نحو اليمين ليعتلي القمة من الجزء
+        الأكثر انخفاضًا في الكتلة.
+      hash_origem: daafd0e01fbd8e97
+      origem: ia
+  IUlTRTQX9r4zvI:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على مقابض جيدة على الزاوية الصخرية خلف الشجرة،
+        ثم ينفّذ عبورًا عرضيًا نحو اليسار عبر حواف دقيقة، لينتهي في «Marrentin carioca»
+        (15).
+      hash_origem: 5d67e726f5749d17
+      origem: ia
+  IYExAWsffJeyvE:
+    descricao:
+      texto: مسار «Universo Paralello» (36) مع اعتلاء القمة عبر «Hard core» (33).
+      hash_origem: cdfb622ee931f276
+      origem: ia
+  IawWgdBSGS18lt:
+    descricao:
+      texto: يبدأ من «Gangrena» (5) ويعبر عرضيًا نحو اليسار لينتهي في «Banho de sangue»
+        (2).
+      hash_origem: 9fdb2bba4f5ad01f
+      origem: ia
+  Izs1WOCqZDzli2:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على مقابض جيدة، ويمر عبر الشق الصخري
+        حتى حافة دقيقة إلى اليمين، ثم ينتهي من الجهة اليسرى.
+      hash_origem: fdb891c005319c50
+      origem: ia
+  JCNZFn8GC3CtIf:
+    descricao:
+      texto: مسار بولدر فُتح تكريماً للمتسلّق القادم من ريو دي جانيرو Fábio Muniz،
+        المعروف بـ Fabinho. ينطلق من «Chivas» (21)، وبعد بضع حركات يعبر أفقياً نحو
+        اليمين مروراً بمقبض مقلوب، ثم يتسلّق حتى «Escolha certa» (25) ويكمل المسار
+        نفسه حتى النهاية. وإذا انتهى في «Hanuman» (17) فإنه يشكّل مسار «Passagem»
+        (V10).
+      hash_origem: 8bb0d5f044e6b0f1
+      origem: ia
+  JNLfl70F6Xs2LW:
+    descricao:
+      texto: يبدأ واقفاً بكلتا اليدين معاً على مقبض مقلوب، وينتهي في مسار «Esparrachado»
+        (17).
+      hash_origem: 4258dd83398374d0
+      origem: ia
+  JRLTaJtkYUh7Ld:
+    descricao:
+      texto: يبدأ على رقاقة صخرية كبيرة أسفل السقف، وينتقل إلى رقاقة أخرى إلى اليسار
+        ثم يعتلي «الموجة» مرورًا بحواف دقيقة. مسار كلاسيكي!
+      hash_origem: 1e5aa4bd3e917f9e
+      origem: ia
+  JtTmY764yiyQ3l:
+    descricao:
+      texto: يبدأ مثل «Adrena da cadena» (44) ويتسلق عبر الشق الصخري.
+      hash_origem: 4de17ddbc26321f6
+      origem: ia
+  Jwwko7zS545r3n:
+    descricao:
+      texto: يضيف حركة واحدة إلى «Hey Fred» (26) بالبدء باليد اليمنى على الحافة البارزة
+        السفلية الأقرب إلى الأرض.
+      hash_origem: 3a92e218e6aeaa7e
+      origem: ia
+  Jz6UIaoogBj14p:
+    descricao:
+      texto: ينطلق جالساً باليد اليسرى على مقبض مقلوب جيد واليمنى على نتوء صخري، ويتسلّق
+        حتى منتصف الكتلة ثم يصعد إلى القمة عبر الحافة الصخرية.
+      hash_origem: db71c935af2de101
+      origem: ia
+  KDP7RTrqqmk9Os:
+    descricao:
+      texto: مشروع يبدأ من الجلوس باليدين على مقبضين مقلوبين في السقف.
+      hash_origem: 31c8c5f17db2e770
+      origem: ia
+  KK5gfZqMUBrw4U:
+    descricao:
+      texto: يبدأ من «مقدمة الصخرة» بعد المنصة الصخرية («السطح») مباشرةً، وينتهي في
+        «Pantaloneta» (47).
+      hash_origem: 28dc8f51204e7b48
+      origem: ia
+  KLKKPiTa1E1nJ6:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على مقبض كبير، ويتسلق عبر مقابض
+        جيدة.
+      hash_origem: a34212dc6d11bd67
+      origem: ia
+  KNudy0y8E1v8vp:
+    descricao:
+      texto: يبدأ واقفًا على مقبض معكوس ويصعد مباشرةً للأعلى، إلى يسار الحافة الزاوية
+        (أريت)، عبر اللوح الصخري (سلاب).
+      hash_origem: d399b4ffca37112d
+      origem: ia
+  KVKL7lCRmXlB6j:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين معاً على إفريز مميّز فوق السقف الصغير، ويتسلّق
+        قطرياً نحو اليسار.
+      hash_origem: 2ff56378ac931ca3
+      origem: ia
+  KfKqedalsOiExz:
+    descricao:
+      texto: يبدأ من مسار «Chivas SDS» (23) وينتهي في مسار «Hanuman» (17).
+      hash_origem: fba889f0c0067d93
+      origem: ia
+  KihrJAepLiaXAD:
+    descricao:
+      texto: ينطلق واقفاً باليد اليسرى بقبضة غاستون واليمنى على حافة دقيقة، وينفّذ
+        حركة قوية نحو مقبض كبير ثم يتسلّق قطرياً نحو اليمين، ليصعد إلى القمة عبر اللوح
+        الصخري في الواجهة الجانبية للكتلة.
+      hash_origem: a2d57d52f829815b
+      origem: ia
+  Kj51yGScp8nlFR:
+    descricao:
+      texto: ينطلق بكلتا اليدين على الأفرزة الموجودة عند حافة السقف، ويتسلّق البروز
+        الصخري عبر القشور الصخرية.
+      hash_origem: 6404cb7826c7a60d
+      origem: ia
+  KpooB7pWbjKhVg:
+    descricao:
+      texto: يبدأ من «Caranguejeira» (56) وينتهي في «Teto da aranha» (49).
+      hash_origem: ed1710b06b6c6e63
+      origem: ia
+  Ku8WADvDQom434:
+    descricao:
+      texto: ينطلق جالساً باليد اليسرى على حافة دقيقة صغيرة واليمنى على حافة دقيقة
+        جيدة وأخفض منها، ويواصل بخط مستقيم عبر الشق الصخري.
+      hash_origem: 9c3334687d55d829
+      origem: ia
+  L4LyF7mhoD8Us8:
+    descricao:
+      texto: يبدأ واقفًا باليد اليسرى على مقبض كبس (بينش) معكوس قريب من الأرض واليد
+        اليمنى على حافة دقيقة عالية، ثم ينفّذ حركة قوية باليسرى نحو مقبض حاد ويعتلي
+        القمة مباشرةً للأعلى عبر النتوءات الصخرية الخشنة.
+      hash_origem: 2460944233a9dee2
+      origem: ia
+  LIB3I8F1vewQHC:
+    conteudo:
+      texto: |-
+        # كيفية الوصول
+
+        للوصول إلى مدينة Sabará انطلاقًا من Belo Horizonte، عاصمة ولاية Minas Gerais، يتوفر خياران: إما عبر شارع Av. José Cândido بالانطلاق من Av. Cristiano Machado، أو عبر الطريق الدائري Anel Rodoviário (BR-381 / BR-262).
+
+        ### عبر Av. José Cândido
+
+        واصل السير لمسافة 3.5 كم حتى تصل إلى دوّار كبير، ثم الزم اليمين باتجاه Sabará. بعد 12 كم ستصل إلى مركز المعلومات السياحية في Sabará، حيث يمكنك الحصول على مزيد من المعلومات عن المدينة، ومن هناك يبعد وسط المدينة مسافة 1 كم فقط.
+
+        ### عبر Anel Rodoviário (BR-381 / BR-262)
+
+        سرْ بخط مستقيم لمسافة تقارب 3.4 كم بعد عبور الجسر فوق Av. Cristiano Machado، ثم الزم اليسار (BR-262) عند المفترق مباشرةً بعد جسر المشاة، متّبعًا اللوحات الإرشادية المتجهة إلى مدينة Sabará. ومن هناك تبقى 8 كم حتى مركز المعلومات السياحية في Sabará، حيث يمكنك الحصول على معلومات إضافية عن المدينة، يليها 1 كم فقط إلى وسط المدينة.
+      hash_origem: 92a8e5f5d5835192
+      origem: ia
+    titulo:
+      texto: كيفية الوصول إلى Sabará
+      hash_origem: e7b10f78f5b640cb
+      origem: ia
+  LSr1mHpps6tPr5:
+    conteudo:
+      texto: |-
+        # مدينة Sabará
+
+        مدينةٌ وُلدت محطةً لاستراحة المستكشفين الروّاد (البانديرانتس) القادمين من ساو باولو في حقبة البرازيل الاستعمارية، وتجذب اليوم نوعًا آخر من المستكشفين: مسافرين من شتى أنحاء العالم يتوقون إلى السفر عبر أكثر من ثلاثة قرون من التاريخ.
+
+        ![المنازل الاستعمارية في المركز التاريخي لمدينة Sabará](imagens/a_cidade_de_sabara_p0_i0.webp)
+
+        يبلغ عدد سكان مدينة Sabará ما يزيد قليلًا على 126 ألف نسمة، وتقع على ارتفاع يقارب 700 متر، ولا تبعد سوى 23 كم عن العاصمة Belo Horizonte وتُعدّ جزءًا من منطقتها الحضرية، ما يجعلها أقرب مدينة تاريخية إلى العاصمة.
+
+        تمتد جذور تاريخها إلى بدايات الاستعمار في البرازيل. فعلى ضفاف نهر Rio das Velhas، يتجاوز عمر المدينة 330 عامًا منذ تأسيسها. وصلت أولى البعثات إلى Sabará بإرشاد من السكان الأصليين الذين أخبروا المستكشفين عن Sabaraçu (سلسلة Serra da Piedade اليوم)، والتي ذاع صيتها بوفرة الذهب والفضة وغيرها من المعادن والأحجار الكريمة. فاستقطبت المدينة أعدادًا غفيرة من المغامرين الباحثين عن ثروات الجبال. وفي عام 1674 وصلت إلى المنطقة بعثة Fernão Dias Paes، واضعةً البذرة لما سيغدو أهم مستوطنة أسّسها الروّاد القادمون من ساو باولو.
+
+        عُمِّرت Sabará واستُكشفت، ولا يزال كثير من آثار الحقبة الاستعمارية بانتظار من يكتشفه على الأرجح. تمتد في نطاقها 24 كيلومترًا من الطرق والمسارات التابعة لطريق Estrada Real، تحددها 55 علامة تشير إلى المسار الرسمي، لتضع التاريخ كله في متناول الزوار.
+
+        تضم المدينة 19 مجمعًا معماريًا ومَعلمًا ثقافيًا مُدرجًا لدى المعهد الوطني للتراث التاريخي والفني (Iphan)، أربعة منها محمية أيضًا من قِبل معهد التراث التاريخي والفني بالولاية (Iepha)، فضلًا عن 23 معلمًا مُدرجًا لدى الحكومة البلدية.
+
+        تحتفظ Sabará بكثير من التاريخ بين شوارعها، ولا سيما في وسط المدينة؛ حيث تسحر القصور والكنائس والمصليات التي تعود إلى القرن الثامن عشر الزوار بمهابتها. وتتركز معظم المعالم التاريخية والمعمارية في المركز التاريخي، ومنها كنائس تمزج بين السمات الفنية للمراحل الثلاث المختلفة من طراز الباروك في Minas Gerais، إلى جانب العديد من النوافير التاريخية. وأشهرها نافورة Chafariz do Kaquende؛ وتقول الأسطورة إن من يشرب من مائها يعود إلى المدينة دائمًا.
+
+        تتمتع Sabará كذلك باحتفالات ثقافية متنوعة. فهي تُعدّ عاصمة فاكهة الجابوتيكابا في ولاية Minas Gerais، وتحتضن سنويًا مهرجان Festival da Jabuticaba الشهير، حيث يستقبل أهل Sabará المضيافون زوارهم بترحاب وسط الموسيقى والأطباق التقليدية والرقص؛ فكما هو حال أهل Minas Gerais، يتميز سكان Sabará بالدفء وحسن الاستقبال. كما يُقام فيها مهرجان Festival do Ora-Pro-Nobis الذي يجذب الزوار الشغوفين بمطبخ Minas Gerais الشهي والشهير. وإضافةً إلى ذلك تستضيف المدينة مهرجان Festival de Inverno (مهرجان الشتاء) احتفاءً بذكرى تأسيسها، ويمتد طوال شهر يوليو مع فعاليات متعددة تشمل ورش الأدب وعروض الأفلام ومعارض الفنون والثقافة ومهرجانات الرقص والحفلات الموسيقية والعروض المسرحية.
+
+        لقد صاغ التمازج العريق بين الأعراق الأفريقية والأوروبية والأصلية في Sabará هويةً ثقافيةً بالغة الثراء، لا تزال تقاليدها حيّة في التعبيرات الشعبية والطقوس التي تملأ شوارع المدينة ومعابدها. ومن أبرزها: Folia de Reis، وطقس فتح القبر المقدس في الأسبوع المقدس، وصناعة السجاد اليدوي في عيد Corpus Christi، وملتقى الفرق الموسيقية في كشك الموسيقى بساحة Praça Santa Rita، ورقصات الكوادريليا في احتفالات يونيو، وكرنفال الفرق الساخرة، ومجموعات السيريستا الغنائية، والجوقات الموسيقية. ولا تزال معظم التقاليد المحلية محفوظة ويمكن الاستمتاع بمشاهدتها خصوصًا خلال هذه المناسبات التراثية التي تجسّد ارتباط هذه الجماعات المتنوعة بتاريخ مدينة Sabará.
+      hash_origem: cf8201f977fc2d42
+      origem: ia
+    titulo:
+      texto: مدينة Sabará
+      hash_origem: c33996bf2fc078af
+      origem: ia
+  LaUKqUV22UDGz7:
+    descricao:
+      texto: بداية وقوف لمسار «Abrigo de ferro» (6)، باليد اليسرى عالياً على الحافة
+        الدقيقة واليمنى على الإفريز المستدير المقلوب.
+      hash_origem: 0cab9f534a3cc574
+      origem: ia
+  LfN0apLd7Jv8m3:
+    descricao:
+      texto: مسار بولدر يبدأ من وضعية الوقوف على قشور صخرية (فليكس) إلى يمين الحافة
+        الصخرية (الأريت) مباشرة، ويتسلق بشكل قطري نحو اليمين عبر مقابض جيدة.
+      hash_origem: 5ffd6ac75761ab9f
+      origem: ia
+  LwleA4cuNVIWle:
+    descricao:
+      texto: يبدأ من «Rolo compressor» (69) وينتهي في «Teto da aranha» (49).
+      hash_origem: fceea245a959729a
+      origem: ia
+  M1qdIBNIbIiw1W:
+    descricao:
+      texto: يبدأ جالسًا باليدين على حافتين دقيقتين صغيرتين، ويعبر عرضيًا نحو اليمين
+        ليُنهي المسار مثل «Travessa» (30).
+      hash_origem: be7b58811018d200
+      origem: ia
+  MACg1TU0oDgKCY:
+    descricao:
+      texto: الكتلة H (Musgo Centenário). يبدأ من الجلوس بكلتا اليدين مجتمعتين على
+        حافة دقيقة جيدة، ثم يعتلي قمة البولدر.
+      hash_origem: 83d2880493ddafe1
+      origem: ia
+  MRzbpUk6ljnTMX:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين على الحافة الصخرية اليمنى، ويتسلّق بخط مستقيم
+        ليصعد إلى أخفض جزء من الكتلة الصخرية.
+      hash_origem: b736a64c510a012e
+      origem: ia
+  MTVBsmMtwBW4QZ:
+    descricao:
+      texto: يبدأ باليد اليمنى على مقبض كبير في السقف واليسرى على مقبض كبير على الحافة
+        الزاوية (أريت) فوق الكتلة الصغيرة الساندة للبولدر، ويعتلي القمة عبر الحافة
+        الزاوية.
+      hash_origem: 32d79a3bef96c63a
+      origem: ia
+  MshAGTQ7R8wQpE:
+    descricao:
+      texto: أحد أكثر المسارات كلاسيكية في Pedra Rachada، وهو أيضًا أصعب بولدر تم
+        إتمامه فيها حتى الآن. خط مستقيم يبدأ من الوقوف على حافة مائلة زلقة كبيرة،
+        ويواصل بحركات صعبة وتقنية حتى صعود قمة دقيق.
+      hash_origem: 78362be6fa291e16
+      origem: ia
+  Mwpx7ARnrgPMzB:
+    descricao:
+      texto: يبدأ واقفًا على حافة دقيقة ويصعد مباشرةً على الجدار العمودي المائل قليلاً
+        للداخل. احذر من الصخور والمقابض المفككة!
+      hash_origem: df57a9f02234d6ce
+      origem: ia
+  N1TTEw3lUIFHPq:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على مقابض جيدة إلى يمين الزاوية
+        الصخرية، ويتابع مباشرةً للأعلى.
+      hash_origem: 6fbcceeaa963dec0
+      origem: ia
+  N2Z9OsdN9jWE3g:
+    descricao:
+      texto: يبدأ من مسار «Chivas» (21) وينتهي في مسار «Hanuman» (17).
+      hash_origem: 1992ad42bc3b5f1b
+      origem: ia
+  N6Z86pvNibs8jZ:
+    conteudo:
+      texto: |-
+        # السياحة التاريخية والدينية
+
+        مجموعة مختارة من أبرز المعالم السياحية في مدينة Sabará:
+
+        ## كنيسة Igreja Nossa Senhora do Ó (عام 1717)
+
+        ![Igreja Nossa Senhora do Ó](imagens/turismo_historico_e_religioso_p0_i0.webp)
+
+        تُعدّ من أبرز نماذج باروك Minas Gerais، وتظهر في عمارتها الخارجية وزخارفها الداخلية تأثيرات صينية لافتة. ويعود اسمها إلى تراتيل السيدة العذراء التي تبدأ دائمًا بحرف النداء «Ó» تليه عبارات المديح.
+
+        - **الموقع:** Largo Nossa Senhora do Ó
+        - **ساعات العمل:** يوميًا، من 08:00 صباحًا حتى 17:00 مساءً.
+
+        ## كنيسة Igreja Matriz Nossa Senhora da Conceição (عام 1710)
+
+        ![Igreja Matriz Nossa Senhora da Conceição](imagens/turismo_historico_e_religioso_p0_i1.webp)
+
+        تُعدّ من أقدم الكنائس في ولاية Minas Gerais ومن أغنى كنائسها الرئيسية؛ إذ تجسّد حقبة ازدهار الذهب في المنطقة، وتجمع في طرازها بين تأثيرات المراحل الثلاث للباروك البرازيلي إلى جانب تأثيرات شرقية واضحة.
+
+        - **الموقع:** Praça Getúlio Vargas.
+        - **ساعات العمل:** يوميًا، من 08:00 صباحًا حتى 17:00 مساءً.
+
+        ## كنيسة Igreja Nossa Senhora do Carmo (عام 1763)
+
+        ![Igreja Nossa Senhora do Carmo](imagens/turismo_historico_e_religioso_p0_i3.webp)
+
+        تشكّل هذه الكنيسة أحد أروع المسارح التي تجلّى فيها فنّ وعبقرية Mestre Aleijadinho إلى جانب فنانين آخرين. وهي صرح يمثّل المرحلة الثالثة من باروك Minas Gerais وطراز الروكوكو، ومُدرجة بوصفها تراثًا تاريخيًا.
+
+        - **الموقع:** Rua do Carmo
+        - **ساعات العمل:** يوميًا، من 09:00 صباحًا حتى 17:00 مساءً.
+
+        ## المجمع المعماري في Rua Dom Pedro II
+
+        ![المجمع المعماري في Rua Dom Pedro II - Casa da Ópera (المسرح البلدي)](imagens/turismo_historico_e_religioso_p0_i2.webp)
+
+        يضم شارع Rua Direita السابق مجمعًا معماريًا مُدرجًا ضمن التراث التاريخي والفني الوطني. ومن أبرز مبانيه: Solar do Padre Correia، وCasa Azul، وSobrado de Dona Sofia، وCasa da Ópera (المسرح البلدي).
+
+        - **الموقع:** Rua Dom Pedro II
+        - **ساعات العمل:** تختلف باختلاف كل معلم سياحي.
+      hash_origem: 2bcacf1d568b7bf3
+      origem: ia
+    titulo:
+      texto: السياحة التاريخية والدينية
+      hash_origem: ad5832ea3c291447
+      origem: ia
+  NCmxsU3eq9oOS1:
+    descricao:
+      texto: يبدأ جالساً واليد اليمنى على حافة دقيقة واليسرى على حافة بارزة، ثم يتسلق
+        الهايبول (البولدر المرتفع) بحركات كلاسيكية رائعة!
+      hash_origem: 016dda03099f2521
+      origem: ia
+  NLIfUSMgfjga9V:
+    descricao:
+      texto: يتسلق مقدمة الصخرة البارزة (البراو)، بدءًا من وضعية الوقوف باليد اليمنى
+        على نتوء بارز واليسرى على حافة جانبية بالضغط المتقابل.
+      hash_origem: 26efdc6c7c144a00
+      origem: ia
+  NMICfVFZDcBIST:
+    descricao:
+      texto: ينطلق من بداية «Invertida faca» (29) نفسها، لكنه يتسلق مائلًا قليلًا
+        نحو اليمين وينتهي عبر النتوءات الصخرية الخشنة.
+      hash_origem: ce507243af2bbd03
+      origem: ia
+  NeQuOfo83dk1GV:
+    descricao:
+      texto: بولدر مرتفع (هاي بول) يتسلق الشق الصخري العريض الواضح (أوف-ويدث) عبر
+        مقابض جيدة. تحدٍ ذهني حقيقي!
+      hash_origem: 91905a129df54ef2
+      origem: ia
+  NgTMsoyRNvqGXg:
+    descricao:
+      texto: يبدأ من «مقدمة الصخرة» بعد المنصة الصخرية («السطح») مباشرةً، وينتهي في
+        «Hard crimp» (44).
+      hash_origem: 0e5287b51b6eb091
+      origem: ia
+  NjEDuoVrQFQfOD:
+    descricao:
+      texto: مسار فرعي من «Muniz» (34) ينتهي في «Hanuman» (17).
+      hash_origem: aac93e7f55011a50
+      origem: ia
+  NoWEDfPUdq4MWQ:
+    descricao:
+      texto: يبدأ مثل «Projeto Sabará» ويعبر عرضيًا نحو اليمين حتى الزاوية الصخرية.
+      hash_origem: 1bcb4c6787190c94
+      origem: ia
+  NpAbMpmVlT0cN5:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على حافة بارزة/شق صخري مائل وزلق،
+        ويعتلي القمة مباشرةً مرورًا بالسقف.
+      hash_origem: 02cfae4a9cf83c93
+      origem: ia
+  Ns9Hn56OTIkreO:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على مقبض كبير ويتسلق باتجاه الحافة الزاوية
+        (أريت).
+      hash_origem: 8801a91f18a9d4f9
+      origem: ia
+  OBENXxsTAsUrzQ:
+    descricao:
+      texto: يبدأ باليد اليمنى على حافة دقيقة — حادة كالسكين! — بقبضة غاستون على الجدار
+        الجانبي، واليسرى على حافة دقيقة/تجويف لإصبعين فوق السقف. يتجه يمينًا مرورًا
+        بمقابض جيدة، ويختم عبر حواف دقيقة على الواجهة العمودية.
+      hash_origem: a0cffaa5b519f70f
+      origem: ia
+  OF78evauZ6gbbR:
+    descricao:
+      texto: ينتهي إلى يمين مسار «Deslize» (11) بحركات مختلفة. انتبه للالتواء عند
+        حشر الكعب.
+      hash_origem: 79a6f8bd5687af30
+      origem: ia
+  ONCcxisRpIdROU:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين على حافتين دقيقتين صغيرتين، وينفّذ حركة قوية
+        نحو إفريز جانبي، ثم ينتهي بخط مستقيم.
+      hash_origem: 22c21398cbb38447
+      origem: ia
+  ONHRoqILMQW3JL:
+    conteudo:
+      texto: "# أماكن الإقامة\n\n> **خريطة مدينة Sabará + أماكن الطعام + أماكن الإقامة**\n\n##
+        Adrena Sport Hostel\n\n![Adrena Sport Hostel](imagens/onde_ficar_p0.webp)\n\nهل
+        تخيلت يومًا أن تنام في سرير معلّق شبيه بذلك المستخدم في تسلق الجدران العملاقة،
+        أو داخل مجسّم لمنحدر تزلّج (Half Pipe)؟ يُعدّ Adrena Sport Hostel أكثر بكثير
+        من مجرد مكان للإقامة؛ إنه دعوة إلى المغامرة! كل غرفة مزينة بطابع إحدى رياضات
+        المغامرة. سواء كنت من عشاق ركوب الدراجات أو التسلق أو الطيران أو التجديف أو
+        المشي الجبلي، وسواء كنت خبيرًا أو هاويًا أو فضوليًا يتوق لتجربة شيء جديد،
+        استمتع بالمغامرة نهارًا وليلًا ثم انعم بالراحة في أفضل موقع بمدينة Belo Horizonte.\n\nنوفّر
+        تأجير المعدات وخدمات مخصّصة لممارسة رياضات المغامرة.\n\n- **الحجوزات والاستفسارات:**
+        (31) 3657-9970 / 8481-8893\n- **البريد الإلكتروني:** contato@adrenasporthostel.com.br\n-
+        **الموقع الإلكتروني:** www.adrenasporthostel.com.br\n- **العنوان:** Av. Getulio
+        Vargas, 1635 A - Funcionários (Savassi), Belo Horizonte - MG - CEP: 30112-021\n\n##
+        Pousada Villa Real\n\n![Pousada Villa Real](imagens/onde_ficar_p1.webp)\n\nتقدّم
+        لك Pousada Villa Real أفضل موقع في Sabará! على بُعد 100 متر فقط من المركز
+        التجاري والتاريخي، يضم النُزل مسبحًا وموقفًا يتسع لما يصل إلى 6 سيارات، وشبكة
+        واي فاي بسرعة 30 ميغابت/ثانية، وأجهزة تلفاز LED، و6 أجنحة مزوّدة بتلفاز كبلي.
+        تعال وأقم هنا، وتسلّق في Pedra Rachada، واكتشف أجمل ما في Sabará!\n\nالأسعار
+        اليومية تشمل وجبة الإفطار.  \nاحصل على خصم 10% عند إبراز هذا الدليل!\n\n-
+        **الحجوزات والاستفسارات:** (31) 3671-2121 / 8893-1731\n- **البريد الإلكتروني:**
+        pousadavillareal@gmail.com\n- **الموقع الإلكتروني:** www.pousadavillareal.net\n-
+        **العنوان:** Av. Prefeito Serafim Motta Barros, 76 - Centro, Sabará - MG -
+        CEP: 34505-440"
+      hash_origem: a4de0090982af119
+      origem: ia
+    titulo:
+      texto: أماكن الإقامة
+      hash_origem: 030f260f3fd9f8ad
+      origem: ia
+  ORK6wT1dXx0p99:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين على حافتين دقيقتين/تجويفين إصبعيين، ويواصل
+        بخط مستقيم.
+      hash_origem: ed1c92b7e506f573
+      origem: ia
+  OWGK4eMqelppYW:
+    descricao:
+      texto: يبدأ من الوقوف باليد اليسرى على حافة بارزة/مقبض كماشي واليمنى على حافة
+        دقيقة، ويتابع مباشرةً عبر حواف دقيقة حتى صعود قمة سهل.
+      hash_origem: 84e89d231992e8d4
+      origem: ia
+  Obd6pqhIAzWLyd:
+    descricao:
+      texto: يبدأ مثل «Hard core» (33) ويعبر عرضيًا نحو اليمين حتى «Universo Paralello»
+        (36) ليُنهي المسار عبره.
+      hash_origem: 1c5deeadaaa70d13
+      origem: ia
+  PADAVh9eSfibg7:
+    descricao:
+      texto: يبدأ من وضعية الوقوف باليد اليمنى على حافة دقيقة بوضعية غاستون واليسرى
+        على مقبض سفلي مقلوب (أندركلينغ) فوقها مباشرة، ثم يتسلق عبر مقابض جيدة.
+      hash_origem: bd3eb746a43f6540
+      origem: ia
+  PArsjJQRd0HXdT:
+    descricao:
+      texto: ينطلق من بداية «Jornada» (41) وينفّذ سلسلة حركات قوية جداً حتى الوصول
+        إلى مقبض كبير، ثم يصعد إلى القمة بخروج علوي سهل.
+      hash_origem: fdec05cf76ebb3dd
+      origem: ia
+  PGYw60JTsOBSHJ:
+    descricao:
+      texto: يبدأ باليد اليسرى على مقبض قرص كبير واليمنى على حافة دقيقة/مقبض قرص،
+        ويخرج من السقف الصخري بحركات كلاسيكية.
+      hash_origem: 431718743e415374
+      origem: ia
+  PGhG1Hh5vofzaw:
+    descricao:
+      texto: خط مذهل لم يحظَ إلا بقليل من الإتمامات. يبدأ مثل «Lua cheia» (6)، لكن
+        من الحافة الدقيقة يتجه باليد اليسرى إلى مقبض كماشي صغير ومرتفع، ثم ينفّذ قفزة
+        ديناميكية (داينو) نحو حافة بارزة عالية ذات مقابض حادة.
+      hash_origem: f0fc15c3af2dcdc9
+      origem: ia
+  PaxBuIepHPl8AZ:
+    descricao:
+      texto: مشروع يبدأ من الجلوس باليدين على حافتين دقيقتين فوق السقف مباشرةً.
+      hash_origem: 612d91ca1e3494f4
+      origem: ia
+  Phd1JSH90lSOqo:
+    descricao:
+      texto: يبدأ بجمع اليدين على حافة دقيقة ومقبض غاستون، وينفّذ بضع حركات وصولاً
+        إلى مقبض كبير ثم يعتلي القمة.
+      hash_origem: f3557bec6005d995
+      origem: ia
+  PlEkw4EGoCPeXp:
+    descricao:
+      texto: يبدأ بكلتا اليدين معًا على حافة دقيقة، وينفّذ حركات صعبة للخروج من السقف
+        الصخري نحو اليسار.
+      hash_origem: 3da0993cc6053bdd
+      origem: ia
+  PmDhuuc3DT7ZIr:
+    descricao:
+      texto: يبدأ من مسار «Blood América» (8) وينتهي في مسار «Fenda Paraguai» (6).
+      hash_origem: 884a73b4ca3e00f1
+      origem: ia
+  PoTG0PW17r2tR5:
+    descricao:
+      texto: يبدأ من «Abismo» (52) وينتهي في «Hard crimp» (44).
+      hash_origem: c7f9bc5e2b8d4e4a
+      origem: ia
+  PwG74tbbKINaNV:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على إفريز، ويواصل بخط مستقيم.
+      hash_origem: 02280874db65b506
+      origem: ia
+  Q1deUXKrjXTsTL:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين معاً على إفريز، ويواصل بخط مستقيم.
+      hash_origem: a88802fed44ac354
+      origem: ia
+  Q1orsULzJtpaaG:
+    descricao:
+      texto: يبدأ جالسًا باليدين على مقابض كبيرة، وينفّذ بضع حركات ثم يعبر عرضيًا
+        نحو اليسار عبر حواف دقيقة بدلًا من مواصلة الصعود مباشرةً عبر الشق الصخري.
+      hash_origem: 2d73456ed34e88fe
+      origem: ia
+  QDSQi7JR7CJnYc:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على نتوءات صخرية خشنة، ويتسلق بشكل قطري
+        نحو اليسار ليُنهي المسار عبر مقابض جيدة. وعند البدء من «مقدمة الصخرة» بعد
+        المنصة الصخرية («السطح») مباشرةً يصبح المسار Aranha cabeluda (V4 ★).
+      hash_origem: 60fc3a9285fedab1
+      origem: ia
+  QJaLfdZhkEP15J:
+    conteudo:
+      texto: |-
+        # تنبيه!
+
+        ### لا تستخدم هذا الكتاب الإرشادي قبل قراءة ما يلي والموافقة عليه:
+
+        **يُعدّ تسلق البولدر رياضةً خطيرة قد تؤدي إلى الوفاة أو الشلل و/أو إصابات خطيرة.**
+
+        يُقدَّم هذا الكتاب بوصفه أداةً مرجعية للمتسلقين المتقدمين والمحترفين. فالنشاط والتضاريس الموصوفة فيه قد تكون — بل هي فعلًا — شديدة الخطورة وتتطلب مستوى عاليًا من المهارة والخبرة للتعامل معها. ليس هذا الكتاب موجَّهًا للمتسلقين المبتدئين أو قليلي الخبرة، ولا يُقصد به أن يكون دليلًا تعليميًا. وإذا كنت غير واثق من قدرتك على التعامل مع أي ظروف قد تطرأ، فاستعن بخدمات مرشد أو مدرب محترف.
+
+        يستند هذا الكتاب إلى معلومات وآراء مقدَّمة من أطراف ثالثة قد لا تكون دقيقة. فالآراء المتعلقة بالصعوبات التقنية ودرجات الصعوبة ومخاطر صخرة بولدر معيّنة — أو خلوّها من المخاطر — هي آراء ذاتية وقد تختلف عن رأيك أو رأي الآخرين. كما قد تختلف الدرجات من منطقة تسلق إلى أخرى، وقد تنكسر المقابض الصخرية، وقد تفشل المثبتات الثابتة أو تسقط أو تكون مفقودة، وقد تؤدي العوامل الجوية إلى تدهورها. هذه العوامل وغيرها — مثل سقوط الصخور المفككة، أو نقص المعدات، أو استخدام معدات غير مناسبة — قد تزيد من مخاطر تسلق البولدر وقد تجعل التسلق مختلفًا عما هو موصوف في الكتاب.
+
+        علاوةً على ذلك، قد تكون قد وقعت أخطاء أثناء تحرير هذا الكتاب أو إعداده أو مراجعته أو طباعته. وبناءً عليه، فإن المعلومات الواردة فيه غير مُتحقَّق منها، ولا يمكن للمؤلفين والناشرين ضمان دقتها. وتوجد مخاطر عديدة غير مذكورة في هذا الكتاب. إن التسلق في أي تضاريس موصوفة فيه، بغضّ النظر عن وصفها أو درجة صعوبتها، قد يفضي إلى الوفاة أو الشلل و/أو إصابات خطيرة.
+
+        لا تستخدم هذا الكتاب ما لم تكن متسلقًا ماهرًا وذا خبرة، يدرك مخاطر تسلق البولدر ويقبل بها. وإذا اخترت الاستعانة بأي معلومة واردة في هذا الكتاب للتخطيط أو لمحاولة تسلق أي صخرة بولدر أو لتسلقها فعليًا، فإنك تفعل ذلك على مسؤوليتك الخاصة الكاملة. يُرجى اتخاذ جميع الاحتياطات اللازمة والاعتماد على مهارتك وتقييمك وحكمك الشخصي لتقدير مخاطر التسلق الذي تختاره، بدلًا من الاتكال على المعلومات الواردة في هذا الكتاب.
+
+        **لا يقدّم المؤلفون والناشرون أي تعهدات أو ضمانات، صريحةً كانت أم ضمنية، من أي نوع كان بشأن محتوى هذا الكتاب، ويُخلون مسؤوليتهم صراحةً من أي وجميع التعهدات والضمانات المتعلقة بمحتواه، بما في ذلك — على سبيل المثال لا الحصر — دقة المعلومات الواردة وموثوقيتها. كما يُخلى الطرف صراحةً من أي ضمانات تتعلق بالملاءمة لغرض معيّن و/أو القابلية للتسويق. ويتحمل المستخدم جميع المخاطر المرتبطة باستخدام هذا الكتاب، بما في ذلك — دون حصر — جميع المخاطر المرتبطة بالتسلق وتسلق البولدر.**
+      hash_origem: 275cbc61b8e502cf
+      origem: ia
+    titulo:
+      texto: تنبيه
+      hash_origem: 3e1da47705789333
+      origem: ia
+  QOMpFpqVqW9Eep:
+    descricao:
+      texto: يبدأ جالسًا ويتسلق بشكل قطري نحو اليمين مرورًا بحواف دقيقة، ثم يعتلي
+        القمة مباشرةً للأعلى.
+      hash_origem: 025c2d7779d99eac
+      origem: ia
+  QOo3Dtpl0oDzxV:
+    descricao:
+      texto: يبدأ من مسار «Escolha certa» (25) وينتهي في مسار «Hanuman» (17).
+      hash_origem: 9aca2625e42f2699
+      origem: ia
+  QQeyorwzgneHRA:
+    conteudo:
+      texto: |-
+        # مقدمة
+
+        لطالما شعرنا بافتقار البرازيل إلى أدلة التسلق. ففي أحيان كثيرة لا نتمكن من استكشاف أفضل ما تقدمه بعض مناطق التسلق بسبب نقص المعلومات والتردد؛ إذ لا نعرف مستوى الخطورة والتعرّض في بعض المسارات، أو درجة الصعوبة، أو حتى خط التسلق الصحيح. وفي حالة تسلق البولدر يصبح الأمر أكثر تعقيدًا لعدم وجود مثبتات (بولتات) ترشدنا على امتداد الخط. لا يفقد التسلق متعته — فنحن من أنصار الاستمتاع بهذه الرياضة! — لكنه يصبح أكثر خضوعًا للتقدير الشخصي.
+
+        وبهدف تحسين تجربة المتسلقين وتوسيع آفاقها، أعددنا دليل التسلق Pedra Rachada Bouldering. قررنا خوض مشروع رائد في البلاد، وكرّسنا ساعات طويلة جدًا على مدى أكثر من عام في جمع وتحرير كل المعلومات التي رأيناها مهمة لتكون تجربة التسلق في Pedra Rachada رائعة للغاية، دون أن تفقد طابع التحدي.
+
+        كانت الفكرة دومًا إصدار كتاب إرشادي بأعلى جودة ممكنة؛ كتاب نستخدمه نحن المؤلفين أنفسنا أيضًا. تساءلنا كيف نعرض المعلومات وما أكثرها فائدةً للمتسلقين، وكيف نُبرز أهمية مسارات البولدر الكلاسيكية، وكيف نضع الدرجات. أجرينا مسحًا لـ 95 كتلة صخرية وما يقارب 500 خط تسلق، وجمعنا أصدقاءنا المتسلقين لتبادل الآراء حول درجة صعوبة كل خط، ومقابض البداية، وجودة التسلق. اعتمدنا نظام «دوائر الدرجات»، وأرفقنا صورًا لجميع الكتل الصخرية مرسومةً عليها خطوط المسارات، مع وصف لكل بولدر وتسليط الضوء على أبرز المشاريع.
+
+        استلهمنا هذا الدليل من أفضل أدلة تسلق البولدر في العالم، الخاصة بمناطق تسلق عالمية شهيرة ومهمة مثل Fontainebleau في فرنسا، وBishop في الولايات المتحدة، وRocklands في جنوب أفريقيا.
+
+        اخترنا Pedra Rachada لأن كثيرًا من نخبة متسلقي البرازيل يعدّونها من أفضل مناطق تسلق البولدر في البلاد؛ فهي تضم خطوطًا تناسب جميع المتسلقين، من المبتدئين حتى أكثر الرياضيين خبرة. ويتميّز أسلوب التسلق فيها بفرادة تجمع كل أنماط البولدر: الكثير من الضغط المتقابل، وشدّ الجسم، ومقابض القرص، والمقابض الكبيرة، والحواف الدقيقة المثالية، والمقابض المستديرة المائلة (السلوبر)، والحواف الأفقية البارزة، وحركات الكتف، ومقابض الضغط المتعاكس، وتثبيت القدم بالاحتكاك، وخفض الركبة، وتعليق الكعب، والأسقف الصخرية، والجدران العمودية، والألواح الصخرية، والبروزات الصخرية، والأطراف الصخرية البارزة، والكهوف، والصخور الشاهقة (الهاي بولز)! وقد جذبت إمكانات المنطقة وجودة صخورها أنظار أفضل المتسلقين في البلاد. ويُعدّ كلّ من Felipe Álvares “Cabeção” وDaniel “TioDan” وGustavo Fontes وRafael Passos وFred “Bull” وMahavir Jneesh وChristian Fernandes وMaíra Villas Boas وChander Cristian وEmerson “Caverna” من أبرز روّاد فتح المسارات الذين افتتحوا معظم خطوط البولدر في Pedra Rachada وأسهموا في تطويرها.
+
+        ويصف المتسلقون Pedra Rachada بأنها مكان ساحر لجمالها الخلّاب أيضًا. فالقمة التي تقارب ارتفاع 1500 متر تمنح إطلالة تحبس الأنفاس، حيث يمكن رؤية Belo Horizonte ومدينة Sabará وCaeté وCambotas وPedra Branca وSerra do Caraça (Pico do Baiano) وسلسلة Serra da Piedade المهيبة. كما أن قربها من المدينة يمنح Pedra Rachada أهمية خاصة، إذ ينعم المتسلقون بسهولة الوصول وتوفر بنية تحتية ممتازة للراحة.
+
+        وإلى جانب كل ما يتعلق بالتسلق في المنطقة، ستجد هنا جميع المعلومات اللازمة للوصول والإقامة في مدينة Sabará أو Belo Horizonte، وتناول الطعام والتزوّد بالمؤن. كما سنرشدك إلى أفضل موسم لممارسة الرياضة، وبعض الأنشطة لأيام الراحة؛ فمدينة Sabará مدينة تاريخية ساحرة، وعاصمة الولاية Belo Horizonte مشهورة على مستوى البرازيل بأنها مدينة الحانات والمقاهي.
+
+        استمتع بوقتك، وتسلقًا ممتعًا!
+      hash_origem: 8665ee9cb687165e
+      origem: ia
+    titulo:
+      texto: مقدمة
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  QSgh7wpAbQJEVK:
+    descricao:
+      texto: يبدأ بكلتا اليدين معاً على إفريز، ويتسلّق الجدار العمودي عبر حواف دقيقة
+        صغيرة.
+      hash_origem: 7fcdefe8a4d11b1d
+      origem: ia
+  QhcWEshmVYNEW3:
+    descricao:
+      texto: يبدأ مثل «Ziglyn» (42) ويتابع مباشرةً صعودًا للخروج إلى القمة عبر بعض
+        الحواف البارزة.
+      hash_origem: 64b51653c4fdcb4e
+      origem: ia
+  QoDk81uV5SAqYX:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على مقبض جيد، ويتابع مباشرةً للأعلى.
+      hash_origem: 7295976796e5af30
+      origem: ia
+  QtvkgIux4n3rHl:
+    descricao:
+      texto: يبدأ من الصخرة التي ترتكز عليها الكتلة الصخرية، ويعتلي مقدمة الصخرة البارزة.
+      hash_origem: ad1033e18364e84f
+      origem: ia
+  QucAyHXRK9pG9l:
+    descricao:
+      texto: يبدأ واقفًا باليد اليسرى على حافة دقيقة جيدة بوضعية غاستون واليد اليمنى
+        على حافة دقيقة صغيرة معكوسة، لينتهي في «Invasorzinho» (xx).
+      hash_origem: 049c4068c1ed5ed3
+      origem: ia
+  QufF7tXMeGSBZH:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على نتوء داخل شق صخري، ويواصل الصعود المستقيم
+        عبر شقوق مائلة ليتجاوز القمة في أعلى جزء من الكتلة الصخرية.
+      hash_origem: 83cdf4e1a791a223
+      origem: ia
+  QxbNvHVWQzc5Sf:
+    descricao:
+      texto: يبدأ من الجلوس محتضنًا الكتلة الصخرية، ويتسلق حتى القمة.
+      hash_origem: d9c5198dc136311e
+      origem: ia
+  Qz6KQHcVQr5b7a:
+    descricao:
+      texto: يبدأ من الجلوس باليد اليسرى على حافة بارزة مقلوبة في السقف واليمنى على
+        حافة دقيقة، ويخرج إلى القمة عبر «Cadê minha força?» (46).
+      hash_origem: a49b2e844b1f601d
+      origem: ia
+  R9WKx9ZwCJGfXF:
+    descricao:
+      texto: الكتلة C (Pequenino). يبدأ من الجلوس باليد اليسرى على حافة بارزة/مقبض
+        كماشي واليمنى على حافة بارزة عند الزاوية الصخرية، ثم يعتلي قمة الكتلة الصخرية
+        الصغيرة.
+      hash_origem: b70e475a8be28b26
+      origem: ia
+  RRfc3AYzipzGZu:
+    descricao:
+      texto: "أقل القطاعات استكشافاً على الإطلاق، ومع ذلك يحتضن أحد أكثر مسارات التسلق
+        كلاسيكية في منطقة Pedra Rachada. يستمد اسمه من تكوينه الجيولوجي الذي يشبه
+        قناة من الكتل الصخرية الممتدة على طول قمّة التل من الشمال إلى الجنوب. وتنتشر
+        على امتداده أعداد كبيرة من الصخور شبه غير المستكشفة، تتركّز أساساً إلى الجنوب
+        الغربي من قطاع «Sono do calango»، مما يشكّل دعوة مفتوحة لمحبّي استكشاف مسارات
+        البولدر الجديدة.\n\n## الوصول (20 دقيقة)\n\nللوصول إلى هذا القطاع، أفضل طريق
+        هو سلوك المسار الرئيسي انطلاقاً من «Estacionamento 2» (موقف السيارات 2)، ثم
+        الانعطاف يساراً عند أول مفترق، قبيل لافتة «Seja bem vindo a Pedra Rachada»
+        (مرحباً بكم في Pedra Rachada). وللوصول إلى كتلتي «Cavalo de Tróia» و«Destinos»،
+        انعطف يميناً أمام كتلة «High vibe»، بعد 50 متراً من المفترق.\n\n## مسارات
+        البولدر الكلاسيكية\n\n- **30. The Dark Side of the Moon** – V3\n- **12. Logística**
+        – V5\n- **28. Prisma** – V6\n- **19. Toca da onça** – V6\n- **15. Puma** –
+        V8\n- **17. Esparrachado** – V8\n\n> «إن التسلق على وجه الخصوص هواية فكرية
+        على نحو مفارق، لكن مع فارق وحيد: عليك أن تفكّر بجسدك. [...] ولفترة وجيزة أكون
+        مسؤولاً مسؤولية مباشرة عن أفعالي. في عالم الجبال الجميل الصامت، تبدو لي هذه
+        المجازفة الصغيرة جديرة بالخوض.»  \n> — *Al Alvarez*\n\n## كتل القطاع\n\n-
+        **الكتلة A – Cavalo de Tróia**: مسارات البولدر من 1 إلى 3.\n- **الكتلة B –
+        Destinos**: مسارات البولدر من 4 إلى 7.\n- **الكتلة C – Forrest Gump**: مسار
+        البولدر 8.\n- **الكتلة D – Fábulas**: مسار البولدر 9.\n- **الكتلة E – Logística**:
+        مسارات البولدر من 10 إلى 12.\n- **الكتلة F – Puma**: مسارات البولدر من 13
+        إلى 15.\n- **الكتلة G – Esparrachado**: مسارات البولدر من 16 إلى 23.\n- **الكتلة
+        H – Beto Carneiro**: مسارات البولدر من 24 إلى 27.\n- **الكتلة I – Prisma**:
+        مسارات البولدر من 28 إلى 33.\n\n![Suporte Vertical - الأعمال الصناعية بالحبال](imagens/setor_canaleta_p4_i0.webp)\n\n*Suporte
+        Vertical – الأعمال الصناعية بالحبال (Alpinismo Industrial): حلول ذكية للأعمال
+        على المرتفعات. (31) 3607-2440 / (31) 9233-2075 | contato@suportevertical.com.br
+        | suportevertical.com.br*"
+      hash_origem: c4f69cf46b7ea897
+      origem: ia
+  RWzPNQ8thPGkoV:
+    descricao:
+      texto: نسخة الانطلاق بوضعية الوقوف لمسار «Plutão» (33)، باليدين على الحواف المائلة
+        المنحدرة القريبة من «الشق الصخري».
+      hash_origem: a270643d980be7f2
+      origem: ia
+  RY8KInGbssq9bu:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على حافة دقيقة/تجويف صخري (بوكيت)،
+        ويتسلق باستقامة.
+      hash_origem: 36a37440a7696513
+      origem: ia
+  RxjVDmWyiJIoq8:
+    descricao:
+      texto: يبدأ من بداية «Halls» (27)، لكن بدلاً من العبور نحو الواجهة اليسرى، يتسلّق
+        بالضغط المتقابل على السقف وينهي المسار إلى اليمين.
+      hash_origem: 8e32a7b60132d784
+      origem: ia
+  RxxyJqJ74Z2CsG:
+    descricao:
+      texto: يبدأ واقفاً بكلتا اليدين معاً على إفريز جيد، ويواصل بخط مستقيم.
+      hash_origem: bd2babb32257fdf2
+      origem: ia
+  S1Va6cJrHkz1rt:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على أعمق حافتين دقيقتين جيدتين داخل السقف
+        الصخري، وينتهي في «Teto da aranha» (49).
+      hash_origem: dad856d554df855e
+      origem: ia
+  S6Lk3QIeQ9Bu03:
+    descricao:
+      texto: يضيف حركة واحدة إلى البداية المذكورة أعلاه، حيث يبدأ باليد اليسرى على
+        مقبض كبير/جيب صخري.
+      hash_origem: 616acc85ae8fabd0
+      origem: ia
+  SNepGMpmocZxND:
+    descricao:
+      texto: بولدر لم يُكرَّر تسلقه بعد؛ يبدأ من الجلوس باليد اليسرى على مقبض أملس
+        قرب الزاوية الصخرية واليمنى على حافة دقيقة خلف الصخرة.
+      hash_origem: 511584dadf1c8a69
+      origem: ia
+  SUbGEXfGneLyml:
+    descricao:
+      texto: يبدأ من وضعية الجلوس بكلتا اليدين معًا على مقبض جيد، ويصعد مستقيمًا حتى
+        الحافة العليا (الليب) ثم يتجاوز القمة إلى يسار النتوء الصخري البارز.
+      hash_origem: dd5920c905fa457b
+      origem: ia
+  SUleoDocJP55Ke:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا في جيب صخري ويتسلق اللوح الصخري (سلاب)
+        عبر مقابض جيدة.
+      hash_origem: 8081ddba4c7e8dea
+      origem: ia
+  SbI5OJBIGVr4U0:
+    descricao:
+      texto: يبدأ من الوقوف بكلتا اليدين مجتمعتين على مقبض كبير، ويتابع مباشرةً عبر
+        النتوءات الصخرية الخشنة.
+      hash_origem: 22bedd6ba543ab6d
+      origem: ia
+  ScD4eUMQ0Wi9we:
+    descricao:
+      texto: يبدأ باحتضان السقف الصخري باليد اليسرى على حافة دقيقة في الواجهة اليسرى
+        واليمنى على حافة دقيقة في الواجهة اليمنى، ويتسلّق السقف بتقنية الضغط المتقابل
+        لينتهي عبر مسار «Cação» (14).
+      hash_origem: 82e1b2819977d842
+      origem: ia
+  SlktdfDXrYvsg6:
+    descricao:
+      texto: ينطلق في وضعية شبه مستلقية بكلتا اليدين معاً على إفريز منخفض جداً، ويتسلّق
+        عبر مقابض جيدة.
+      hash_origem: 719124ab4d425c59
+      origem: ia
+  SzN3x0rZtdTbjU:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على نتوء مدبب كبير، ويتجه نحو الزاوية الصخرية
+        ليعتلي القمة في الجزء المنخفض من الصخرة.
+      hash_origem: 12200391ee379b27
+      origem: ia
+  T5ZRVnfZVDAcwo:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين على المقابض الجيدة في السقف الصخري، ويتسلّق
+        هذه الكتلة الصغيرة بحركات فريدة تتطلّب توتراً جسدياً عالياً.
+      hash_origem: c0cfee7e90c00157
+      origem: ia
+  TQ4TF1epx1LdYe:
+    descricao:
+      texto: مسار بولدر يتسلّق الحافة الصخرية انطلاقاً من وضعية الوقوف.
+      hash_origem: 0da855af69db6c92
+      origem: ia
+  TSnYtLmrCOVEfP:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على مقبض جيد عند زاوية السقف، وينتهي
+        عبر مسار «No stress the blitz» (4).
+      hash_origem: 0e5b11391ac4e555
+      origem: ia
+  TX3Ddbo6JEPhEk:
+    descricao:
+      texto: يبدأ من وضعية الجلوس باليد اليمنى منخفضة جدًا على حافة دقيقة واليسرى
+        على حافة جانبية/مقبض قرص (بينتش) جانبي، ثم يواصل الصعود بشكل مستقيم.
+      hash_origem: d101725737a0cbde
+      origem: ia
+  TpH0gDFHVVIHB6:
+    descricao:
+      texto: ينطلق جالساً من عمق الكهف بكلتا اليدين معاً على حافة دقيقة ومقبض مستدير،
+        وينفّذ حركة صعبة للخروج من الكهف، ثم ينتهي عبر مسار «Colorau» (20).
+      hash_origem: 2f2d446afe34c1bd
+      origem: ia
+  TpgQ1yKAE8Uglp:
+    descricao:
+      texto: يشترك في البداية نفسها مع «Sono do calango SDS» (25)، لكنه يعبر عرضيًا
+        نحو اليمين عبر خط من الحواف الدقيقة وينتهي في «Sonâmbulo» (26).
+      hash_origem: 12bcb05b246b2e24
+      origem: ia
+  Tvi0bcOVq2hmxn:
+    descricao:
+      texto: يبدأ مثل «Chupa lombriga» (49) ويتجه إلى اليمين مرورًا ببعض الحواف الدقيقة.
+      hash_origem: 3179b91be4f6d1ff
+      origem: ia
+  U1Ctm2yFtfXFOs:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على حافة دقيقة غائرة، وينتهي عبر مسار «Night
+        climb» (45).
+      hash_origem: e936723b911ec7f2
+      origem: ia
+  U7fmbcmGEG1p4h:
+    descricao:
+      texto: بداية وقوف لمسار «Motricidade fina» (38)، تبدأ باليد اليسرى على حافة
+        دقيقة حادة واليمنى على مقبض مقلوب.
+      hash_origem: c20782f61c4da219
+      origem: ia
+  UEi7pcw177wVzK:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين داخل تجويفين إصبعيين (بوكت)، ويتسلّق قطرياً
+        نحو اليمين ليصعد إلى القمة عبر المقدمة البارزة. أحد أكثر المناظر الكلاسيكية
+        روعة في Pedra Rachada!
+      hash_origem: 79a3b5ef02f46614
+      origem: ia
+  UJhBbNXjtAxHYC:
+    descricao:
+      texto: بولدر يقع داخل كتلة مستندة إلى الصخرة الضخمة إلى يمين «Pena de ganso»
+        (15). يبدأ من الوجه المقابل لموقف السيارات، باليد اليمنى على الحافة الزاوية
+        (أريت) واليسرى على حافة دقيقة منخفضة داخل السقف الصخري، ثم يعبر السقف عرضيًا
+        ليعتلي القمة من الجهة الأخرى.
+      hash_origem: 2c4394d971358173
+      origem: ia
+  UJnfrRGOCOiq1V:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على مقبض كبير مائل، وينفّذ حركتين للدخول
+        في «Aracnídeo» (73) ثم يُنهي المسار عبره.
+      hash_origem: b7e2dd8cf921727d
+      origem: ia
+  UNaKoik5viSfes:
+    descricao:
+      texto: يبدأ من وضعية الجلوس في منتصف الوجه البارز المائل (أوفرهانغ)، ثم يتسلق
+        نحو الحافة الصخرية (الأريت) وينتهي عبر مسار «Aresta» (16).
+      hash_origem: 7dfc23342dd997eb
+      origem: ia
+  UVUVlZbjoOhvXs:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين على الأفرزة الموجودة على حافة السقف الصغير،
+        ويتسلّق بخط مستقيم.
+      hash_origem: 097418ad1c125375
+      origem: ia
+  UcfpswteluQf9w:
+    descricao:
+      texto: يبدأ من وضعية الجلوس باليد اليمنى على حافة دقيقة/بارزة بوضعية غاستون
+        (دفع خارجي) واليسرى على حافة سفلية مقلوبة (أندركلينغ)، ثم يتطلب حركة قوية
+        ليواصل الصعود مستقيمًا عبر مقابض جيدة حتى القمة.
+      hash_origem: e0095e700ba326e5
+      origem: ia
+  UjU5A1i47qvufM:
+    descricao:
+      texto: يتسلّق اللوح الصخري الواقع يسار الحافة الصخرية انطلاقاً من وضعية الوقوف.
+      hash_origem: 1490837c858c16dc
+      origem: ia
+  UmLDLKi3UjAn2m:
+    descricao:
+      texto: "قطاع يضم تركّزًا كبيرًا من مسارات الدائرة الخضراء والكثير من الخطوط
+        الكلاسيكية. ورغم وقوعه بمحاذاة قطاع Entrada، فإنه غير معروف كثيرًا وقليل الازدحام.
+        كما أنه الموقع الذي يحتضن المسارين الوحيدين بالحبل في كامل Rachada، وهما يستحقان
+        التسلق عن جدارة! أبرز ما يميز هذا القطاع كتل «High vibe» و«Das vias» و«Sono
+        do calango»، بما تحتويه من تسلقات رائعة عبر مختلف درجات الصعوبة.\n\n## الوصول
+        (15 دقيقة)\n\nأفضل طريق للوصول إلى هذا القطاع انطلاقًا من موقف «Estacionamento
+        2» هو سلوك الدرب الرئيسي حتى «Bloco 2»، ثم مواصلة السير عبر الدرب الصاعد إلى
+        يمينه لمدة دقيقة واحدة للوصول إلى الكتلة العملاقة «Das vias». عند بلوغها،
+        تقع كتلة «Sono do calango» التي يحمل القطاع اسمها إلى اليمين على بُعد بضعة
+        أمتار إلى الأعلى. وللوصول إلى الكتل الأخرى، يكفي اتباع الدرب الواقع إلى يسار
+        كتلة «Das vias».\n\n## مسارات البولدر الكلاسيكية\n\n- **12. Vendo a vó pela
+        greta** – V0\n- **28. Chaparam os bago** – V1\n- **24. Sono do calango** –
+        V3\n- **20. Bromélia** – V4\n- **19. Módulo SDS** – V7\n\n> «الجبال أشبه بمملكة
+        سحرية، حيث أشعر بفعل سحرٍ ما أنني أسعد إنسان في العالم.»\n> \n> — *Bernardo
+        Collares*\n\n![متسلق على البولدر المرتفع Vendo a vó pela greta مع مراقبي أمان
+        وكراش باد عند القاعدة](imagens/setor_sono_do_calango_p4_i0.webp)\n\n![متسلق
+        يعتلي قمة الكتلة الصخرية كما يظهر من بين الغطاء النباتي](imagens/setor_sono_do_calango_p5_i0.webp)\n\n##
+        كتل القطاع الصخرية\n\n- **الكتلة A – High Vibe**: مسارا البولدر 1 و2.\n- **الكتلة
+        B – Batentes**: مسارا البولدر 3 و4.\n- **الكتلة C – Rala Bucho**: مسارا البولدر
+        5 و6.\n- **الكتلة D – Varejeira**: مسار البولدر 7.\n- **الكتلة E – Tótem**:
+        مسار البولدر 8.\n- **الكتلة F – Pinça**: مسارات البولدر 9 إلى 11.\n- **الكتلة
+        G – Das Vias**: مسارات البولدر والمسارات 12 إلى 16.\n- **الكتلة H – Sono do
+        Calango**: مسارات البولدر 17 إلى 34."
+      hash_origem: 3ce324fedf07c559
+      origem: ia
+  Uv5PLfRmJe9vvB:
+    descricao:
+      texto: يبدأ جالساً باليدين على الحواف البارزة الأكثر انخفاضاً، ويتسلق قطرياً
+        نحو اليمين لينتهي كما في مسار «Difícil de entender» (32).
+      hash_origem: b687cbd37e5cb2d7
+      origem: ia
+  V1pPmqvwoIVKtO:
+    descricao:
+      texto: بولدر يتسلق الزاوية الصخرية.
+      hash_origem: 28188ae0acac2fd6
+      origem: ia
+  V3B59fYmv7suwR:
+    descricao:
+      texto: يبدأ مثل «Rebordose» (4) ويعبر عرضيًا نحو اليسار حتى «Rala peito» (2)
+        وينتهي عبره.
+      hash_origem: d23fff684c3dd83b
+      origem: ia
+  VB6mjwsDdcCIEa:
+    descricao:
+      texto: يبدأ من «Buraco negro» (53) وينتهي في «Pantaloneta» (47).
+      hash_origem: 0bd71080795e4a22
+      origem: ia
+  VJumZMb8mBo4sw:
+    descricao:
+      texto: ينطلق من بداية «Tubarão» (15) ويتسلّق الواجهة اليمنى.
+      hash_origem: 9fa317b6282f5962
+      origem: ia
+  VUVN6eSgZtjXmU:
+    conteudo:
+      texto: |-
+        # كيفية استخدام هذا الدليل
+
+        ## درجات الصعوبة + مفتاح الرموز
+
+        ![درجات الصعوبة ومفتاح الرموز](imagens/como_usar_este_guia_graduacao_legenda.webp)
+      hash_origem: d04fd76cb81c2793
+      origem: ia
+    titulo:
+      texto: كيفية استخدام هذا الدليل
+      hash_origem: e3879c0c09ffe3db
+      origem: ia
+  VVW7BKdL5q2Gbm:
+    descricao:
+      texto: يبدأ باليد اليسرى على حافة مائلة زلقة واليمنى على أدنى حافة عمودية، ثم
+        ينفّذ عدة حركات قوية بالضغط المتقابل ويختم بحركة كلاسيكية!
+      hash_origem: d3a1bc727bc8cafa
+      origem: ia
+  VbRIHwMprzzcvF:
+    descricao:
+      texto: يبدأ بكلتا اليدين معاً على حافة بارزة جيدة ويتسلق عبر مقابض جيدة.
+      hash_origem: ccf78aabf2cbed57
+      origem: ia
+  VeLO20IMW2oWhc:
+    descricao:
+      texto: "إلى جانب احتضانه بعضاً من أفضل مسارات التسلق في Pedra Rachada عبر جميع
+        دوائر الصعوبة، يُبهر قطاع «Cume» الزائرين بإطلالته الخلابة التي تحبس الأنفاس.
+        فمن ارتفاع يقارب 1500 متر، يمتدّ مشهد بانورامي بزاوية 360 درجة يطلّ على كامل
+        منطقة Belo Horizonte الكبرى وضواحيها، مع غروب شمس ساحر أشبه بلوحة سينمائية.
+        قد يصعب عليك هنا اختيار أي مسار تتسلّقه، لكن مهما كانت درجة مستواك في التسلق،
+        لا تغادر دون أن تتعرّف على الأقل إلى المسار الكلاسيكي الشهير «Blood América».\n\n##
+        الوصول (30 دقيقة)\n\nانطلاقاً من «Estacionamento 2» (موقف السيارات 2)، اتبع
+        المسار الرئيسي الذي يمر يسار «Bloco 1» ويمين كتلة «Lua cheia» وصولاً إلى كتلة
+        «Rolling Stones». التفّ حولها من الجهة اليمنى وتابع الدرب، ثم اسلك ثاني درب
+        يصعد نحو اليسار باتجاه الصخرة الضخمة التي يتوسّطها شق كبير (على هيئة فم).
+        يتكوّن قطاع «Cume» من هضبة واسعة تضم تجمّعاً من الكتل الصخرية فوق قمة التل.\n\n##
+        مسارات البولدر الكلاسيكية\n\n- **4. Mosquitos** – V2\n- **19. Sai do teto**
+        – V3\n- **28. Seriema** – V3\n- **8. Blood América** – V4\n- **12. Mistral**
+        – V7\n- **11. The summit** – V7\n- **21. Laranja mecânica** – V8\n- **14.
+        Testarossa** – V10\n\n> «لا فضل في تجاوز السهل فهو واجب، أما التغلّب على الصعب
+        فمجد، وتخطّي ما كان يوماً مستحيلاً فأمر رائع.»  \n> — *Alexandre Fonteles*\n\n![متسلّقة
+        على مسار البولدر Ulísses](imagens/setor_cume_p3_i0.webp)\n\n![التسلّق عند
+        غروب الشمس على مسار البولدر Blood América](imagens/setor_cume_p4_i0.webp)\n\n>
+        «أن تعيش عشر سنوات بكل طاقتك خير من أن تعيش ألف سنة بأدنى إيقاع.»  \n> — *Lobão*\n\n![متسلّق
+        على كتلة Testarossa](imagens/setor_cume_p7_i0.webp)"
+      hash_origem: ad471f911b2a6914
+      origem: ia
+  VriY2xUGHI5vaI:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين على إفريز مقلوب، وينفّذ حركة قوية نحو مقبض
+        جيد ثم يصعد إلى القمة عبر اللوح الصخري.
+      hash_origem: 417abb25220290bd
+      origem: ia
+  VzC1nqfFtnmvvh:
+    descricao:
+      texto: بولدر سقف كلاسيكي! يبدأ من حافتين دقيقتين ويتسلق بحركات كلاسيكية للخروج
+        من الكهف، مع صعود قمة سهل. ويحمل هذا الخط اسمه لأن معظم المتسلقين أتمّوه في
+        المحاولة الثالثة.
+      hash_origem: 42215bb181b3b58f
+      origem: ia
+  VzexNCktS0Y93x:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين داخل فجوة وتجويف إصبعي (بوكت)، ويتسلّق الواجهة
+        ذات الميلان الخارجي الخفيف مع صعود علوي تقني إلى القمة.
+      hash_origem: 685b3aef5a46829e
+      origem: ia
+  W7dr4fykimpvCL:
+    descricao:
+      texto: يبدأ باليد اليسرى على مقبض غاستون واليمنى على نتوء صخري، ثم يصعد مباشرةً
+        للأعلى.
+      hash_origem: a75942a69028b7d4
+      origem: ia
+  WIkiUzxzR2uNrq:
+    descricao:
+      texto: يبدأ من «Proteste já» (59) وينتهي في «Teto da aranha» (49). وعند البدء
+        من «Caranguejeira» (56) يصبح المسار Teia de aranha (V8).
+      hash_origem: 943bd4c311221444
+      origem: ia
+  WP2XHHRMj7oiKE:
+    conteudo:
+      texto: |-
+        # كيفية الوصول إلى Pedra Rachada (الخريطة)
+
+        ![خريطة الوصول إلى Pedra Rachada](imagens/como_chegar_pedra_rachada_mapa_acesso.webp)
+      hash_origem: 58f632b62f81d1b2
+      origem: ia
+    titulo:
+      texto: كيفية الوصول إلى Pedra Rachada
+      hash_origem: 83a95b587d35d326
+      origem: ia
+  WSx72zTeldQqw3:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على حافتين دقيقتين بالضغط العكسي منخفضتين جدًا
+        وتقريبًا بلا مواطئ أقدام، ثم ينفّذ حركة صعبة جدًا للوصول إلى بداية «Rala peito»
+        (1) وينتهي مثله.
+      hash_origem: f7597fffbe9a1b9c
+      origem: ia
+  WdLdWdUZvLnAym:
+    descricao:
+      texto: يبدأ مثل «Gangrena» (5) ويعبر عرضيًا نحو اليسار لينتهي في «Aderência»
+        (3).
+      hash_origem: f20aa9164b25cbcf
+      origem: ia
+  X4zxdGrUVfR1JS:
+    descricao:
+      texto: تفرّع من «The Doors» (28) يبدأ من «Janis Joplin» (23).
+      hash_origem: 4f2694f38b5e980a
+      origem: ia
+  X6b33peQ0ZjdbO:
+    descricao:
+      texto: ينطلق من بداية «Toca da onça» (19)، لكن من منتصف الكتلة يعبر أفقياً نحو
+        اليسار ليصعد إلى القمة عبر الحافة الصخرية. أحد أكثر المسارات كلاسيكية بهذه
+        الدرجة في كامل Pedra Rachada!
+      hash_origem: 7aaf0f24fec0f891
+      origem: ia
+  X6kOHldh31Qr2T:
+    descricao:
+      texto: ينطلق من بداية مسار «Testarossa SDS» (15) وينتهي كما في مسار «Talismã»
+        (16).
+      hash_origem: 179763818e24cfab
+      origem: ia
+  X9RRtvfgHXQpYz:
+    descricao:
+      texto: ينطلق من بداية «Prisma» (31)، ويعبر أفقياً نحو اليمين عبر مقابض جيدة
+        ليصعد إلى القمة في أخفض جزء من الكتلة.
+      hash_origem: 14842f3e23b02de5
+      origem: ia
+  XPBP9j2i05SHGh:
+    descricao:
+      texto: يبدأ مثل «Cachoeira alta» (32) ويعبر السقف الصخري بالكامل ليُنهي المسار
+        مباشرةً للأعلى.
+      hash_origem: 178057ac5dc8e837
+      origem: ia
+  XTF6sn3i4N4fQw:
+    descricao:
+      texto: يبدأ واقفًا باليد اليمنى على حافة دقيقة متقابلة واليد الأخرى ممتدةً على
+        نطاق واسع على مقبض/جيب لثلاثة أصابع بوضعية ضغط (كومبريشن)، ثم ينفّذ حركة سريعة
+        نحو مقبض البداية في «Buraco louco» (42) ويُنهي المسار مثله.
+      hash_origem: c6dbdbe9e827beda
+      origem: ia
+  XTovn10JUAEcPB:
+    descricao:
+      texto: يبدأ جالسًا باليد اليسرى في جيب صخري واليمنى على مقبض كبير، ثم ينفّذ
+        بضع حركات حتى الحافة الزاوية (أريت) ويتسلق اللوح الصخري (سلاب) حتى القمة.
+      hash_origem: 3d5975b0d1c1d587
+      origem: ia
+  XzG7Q9yIRsXCuK:
+    descricao:
+      texto: البداية الأكثر كلاسيكية لهذا البولدر تكون باليد اليسرى على مقبض كبس (بينش)
+        معكوس قريب من الأرض واليد اليمنى على المقبض الكبير، مع تنفيذ تسلسل حركات صعب
+        قبل الدخول في «Yang» (14). وتدور شائعات بأن البداية الأصلية كانت باليد اليمنى
+        على حافة دقيقة أسفل المقبض الكبير، لكن لم تُسجّل أي إعادة صعود بهذه الطريقة.
+      hash_origem: b7843423fdde02e1
+      origem: ia
+  YFtzhNrc3J72pe:
+    descricao:
+      texto: يبدأ واقفًا بكلتا اليدين معًا على حافة جانبية كبيرة ويصعد مباشرةً للأعلى.
+      hash_origem: 82d9df94da28568f
+      origem: ia
+  YHqLJ4IGhaUhlG:
+    descricao:
+      texto: يبدأ مثل «Lua cheia» (6) ويعبر عرضيًا نحو اليسار لينتهي في «Regletes
+        batentes» (3).
+      hash_origem: 8f023687087e2ed3
+      origem: ia
+  YLBfA61HjdTbCT:
+    descricao:
+      texto: بمزجٍ متقن بين التقنية العالية والضغط المتقابل، يجسّد هذا البولدر الأسلوب
+        الفريد لمنطقة Rachada. يبدأ من الوقوف باليد اليسرى على الزاوية الصخرية الملساء
+        واليمنى على حافة دقيقة بارزة مقلوبة.
+      hash_origem: cf45fb7ff4c5a3ea
+      origem: ia
+  YcO6xQwYTXLdna:
+    descricao:
+      texto: يبدأ من الوقوف بكلتا اليدين مجتمعتين على حافة دقيقة مقلوبة وحادة، وينتهي
+        عبر «Chaparam os bago» (28).
+      hash_origem: 60e0452a7dc8f5ad
+      origem: ia
+  YoXKvlBtqyVEV9:
+    descricao:
+      texto: 'مشروع يبدأ من الجلوس باليدين على أدنى المقابض: حافة بارزة أو قبضة غاستون
+        أو تجويف لإصبعين، مع حركتين قويتين للوصول إلى «Energético» (33) والانتهاء
+        مثله.'
+      hash_origem: d07b16f0fd765ef2
+      origem: ia
+  YyykDapSvsSFDN:
+    descricao:
+      texto: يبدأ واقفًا بكلتا اليدين معًا على قشرة صخرية/مقبض كبس (بينش) ويصعد مباشرةً
+        للأعلى عبر النتوءات الصخرية الخشنة.
+      hash_origem: 3f7edb314f4d1c2d
+      origem: ia
+  Z0Tjpo9capRG8H:
+    descricao:
+      texto: يبدأ من الوقوف بالضغط المتقابل، باليد اليسرى على حافة دقيقة عمودية منخفضة
+        جدًا واليمنى على مقبض كماشي مرتفع، مع حركة قوية للانتهاء في «Pedrita» (24).
+      hash_origem: 1e92776393c0ced2
+      origem: ia
+  Z0idqej51Ndfjk:
+    descricao:
+      texto: امتداد لمسار «Pena de ganso» (15) يبدأ باليد اليمنى على حافة دقيقة بوضعية
+        غاستون واليسرى في الجزء السفلي من البروز الصخري البارز، ثم يعبر عرضيًا نحو
+        اليسار.
+      hash_origem: 0be85cbfba9394d6
+      origem: ia
+  Z5PX5P3ewbIaUk:
+    descricao:
+      texto: يبدأ من الوقوف باليد اليسرى على حافة دقيقة عمودية منخفضة واليمنى على
+        حافة دقيقة أخرى، ويتابع مباشرةً للأعلى.
+      hash_origem: f1a943080d0ef649
+      origem: ia
+  ZMIUoYT2JIw0S9:
+    descricao:
+      texto: يبدأ من الوقوف باليد اليسرى على حافة دقيقة جانبية واليمنى بقبضة غاستون
+        على حافة بارزة، ويصعد مباشرةً عبر حواف دقيقة صغيرة حتى صعود قمة سهل.
+      hash_origem: 503d780389994ea8
+      origem: ia
+  ZXzDrvH1dF7zwH:
+    descricao:
+      texto: مشروع صعب ينطلق جالساً من أخفض المقابض قرب مدخل الكهف، ويعبر أفقياً نحو
+        اليسار.
+      hash_origem: 2a671a367edb5bc6
+      origem: ia
+  Zuun71n8Cb2uoa:
+    conteudo:
+      texto: |-
+        # النظام البيئي
+
+        تُعدّ البرازيل من أغنى دول العالم بالتنوع البيولوجي؛ إذ تشير تقديرات Mittermeier ومعاونيه (1997) إلى أن ما لا يقل عن 10% من إجمالي الكائنات الحية البرية في العالم توجد فيها.
+
+        تقع بلدية Sabará في المنطقة المعروفة باسم Quadrilátero Ferrífero في ولاية Minas Gerais، والتي صُنّفت من منظور الجغرافيا الحيوانية كمنطقة انتقالية بين إقليمَي Cerrado وMata Atlântica الحيويَّين، مشكِّلةً «إيكوتون» (نطاقًا بيئيًا انتقاليًا)؛ أي منطقة ذات تنوع كبير في أنواع النباتات والحيوانات نظرًا لتلاقي مجتمعات أحيائية مختلفة تقطن كلا الإقليمين والموائل المرتبطة بهما (RICKLEFS, 2003; BEGON et al, 2007). وتجدر الإشارة إلى أن الغطاء النباتي المميّز لإقليم Cerrado، وهو السائد في المشهد الطبيعي، يتألف أصلًا من فسيفساء من الأنماط النباتية المتباينة، ما يوفّر بحد ذاته تنوعًا غنيًا في الأنواع الحيوانية المرتبطة بالتنوع الكبير في الموائل التي يتيحها. وتمنح هذه الخصائص البيئية المنطقةَ تباينًا مكانيًا فريدًا يُعزى إليه التنوع البيولوجي اللافت والعدد المرتفع من الأنواع المتوطّنة المسجَّلة في هذا الإقليم (MACHADO, 2004; MACHADO, 2008; BOCCHINGLIERI et al., 2010; PAGLIA, 2012). كما يبرز Quadrilátero Ferrífero على مستوى الولاية بوجود مروج الصخور الهيماتيتية (Campos Rupestres) وباحتضانه كثيرًا من الأنواع المتوطّنة والمهدّدة بالانقراض التي رصدتها عدة دراسات، ولهذا صُنّف منطقةً ذات أولوية للحماية البيئية في Minas Gerais (DRUMMOND et al., 2005).
+
+        ## الحياة الحيوانية
+
+        لا تزال الحياة الحيوانية في إقليم Cerrado البرازيلي غير مدروسة بالقدر الكافي، ولم تظهر الدراسات الأكثر رسوخًا حولها إلا حديثًا. ويحتضن Cerrado عددًا ضخمًا من الأنواع الحيوانية؛ إذ تضم الثدييات والطيور والزواحف والبرمائيات والأسماك نحو 2,500 نوع من الفقاريات التي تتخذ من هذا الإقليم موئلًا لها، وذلك عدا الحشرات التي تؤدي دورًا جوهريًا في البيئة وديناميكية الطاقة ضمن النظم البيئية البرية.
+
+        ومن بين الفقاريات الأكبر حجمًا الشائعة في أنماطه النباتية المختلفة: الأفعى الجرسية (*Crotalus durissus*)، وأفعى الجاراراكا (*Bothrops* sp.)، وسحلية التيغو (*Tupinambis merianae*)، وطائر السيريما المتوّج (*Cariama cristata*)، والعقاب الرمادي المتوّج (*Urubitinga coronata*)، وطائر الكاراكارا (*Caracara plancus*)، والنسر الأسود (*Coragyps atratus*)، وطيور الطوقان (*Ramphastos* sp.)، وببغاوات الماريتاكا والمكاو، والمدرّع سداسي الحزم (*Euphractus sexcinctus*)، والمدرّع تساعي الحزم (*Dasypus novemcinctus*)، والمدرّع العملاق (*Priodontes maximus*)، والمدرّع عاري الذيل (*Cabassous unicinctus*)، وآكل النمل العملاق (*Myrmecophaga tridactyla*)، وآكل النمل الصغير (*Tamandua tetradactyla*)، وأيل المازاما الرمادي (*Mazama gouazoubira*)، وثعلب الحقول (*Lycalopex vetulus*)، وثعلب السافانا (*Cerdocyon thous*)، والذئب ذو العُرف (*Chrysocyon brachyurus*)، والظربان المخطط (*Conepatus semistriatus*)، والأرنب البرازيلي التابيتي (*Silvilagus brasiliensis*)، وقط الأونسيلا البري (*Leopardus tigrinus*)، وقط الأوسلوت (*Leopardus pardalis*)، وقط الجاغوارندي (*Leopardus yagouaroundi*)، فضلًا عن أسد الجبال (*Puma concolor*) والجاغوار (*Panthera onca*). وفي Pedra Rachada، سبق لمتسلقين أن شاهدوا أسد جبال يعبر الطريق أثناء العودة من جلسات التسلق الليلي، كما سُجّلت مشاهدات لأرانب التابيتي وطيور الكاراكارا وثعالب الحقول، وهو ما لا يستبعد وجود بقية الأنواع المذكورة في المنطقة باستثناء الجاغوار.
+
+        أما على صعيد اللافقاريات، فيتمتع النمل الأبيض — وهو من حشرات رتبة متساويات الأجنحة (Isoptera) وفصيلة الأرضيّات (Termitidae) — بأهمية كبرى، ولا سيما لدوره في تدفق الطاقة داخل النظام البيئي بوصفه عاشبًا شرهًا ومصدر غذاء لعدد كبير من الأنواع مثل آكل النمل العملاق وأنواع المدرّع المختلفة والسحلية الدودية (المعروفة محليًا بأفعى الرأسين) وغيرها. ومن الرتب بالغة الأهمية أيضًا رتبة النمل والنحل (غشائيات الأجنحة / Hymenoptera)، خاصة للدور الحيوي الذي يؤديه النحل في تلقيح الأزهار.
+
+        لذلك، أيها المتسلقون، ينبغي لنا الحرص دائمًا على ترك البيئة كما وجدناها حتى تواصل إبهارنا بثرائها وجمالها الطبيعي. علينا المحافظة عليها نظيفة باستمرار وتجنب ترك بقايا الأطعمة المصنّعة عند قواعد الصخور وعلى امتداد المسارات، لأن الحيوانات البرية قد تقتات عليها مما يلحق الضرر بصحتها وسلامتها.
+
+        علاوة على ذلك:
+        - يجب توخّي أقصى درجات الحذر من النحل، إذ قد يتعرض المصابون بالحساسية لردود فعل شديدة تجاه لسعاته؛ لذا تجنّبوا قدر الإمكان التواجد قرب الخلايا أو عند تحليق أسراب النحل.
+        - تُفضّل الأفاعي الجرسية وأفاعي الجاراراكا بيئات شبيهة ببيئة Pedra Rachada، لذا ابقَ منتبهًا دائمًا أثناء السير على الممرات وعند اختيار المكان الذي تضع فيه حقيبتك أو تجلس فيه لتناول الطعام.
+        - القدر نفسه من الانتباه المطلوب تجاه الأفاعي يجب إيلاؤه للعناكب والعقارب، فهي حاضرة باستمرار في بيئات الصخور والحقول المفتوحة.
+
+        ![عنكبوت في شبكته بمحيط Pedra Rachada](imagens/ecossistema_p1_i0.webp)
+
+        ## الغطاء النباتي
+
+        يتشكّل الغطاء النباتي في صورة فسيفساء تجمع بين السافانا الشجرية أو Cerrado بالمعنى الدقيق (*senso stricto*)، والسافانا العشبية-الخشبية المقترنة بمروج الصخور (Campos Rupestres) التي تظهر غالبًا على ارتفاعات تتجاوز 1500 متر فوق قمم السلاسل الجبلية، ومروج الصخور (Campos Rupestres) التي تنمو على النتوءات الصخرية والتربة الصخرية المكونة من الإيتابيريت المميّزة لمنطقة Pedra Rachada.
+
+        ## المناخ
+
+        الفترة المثالية لممارسة التسلق في Pedra Rachada هي خلال الخريف والشتاء، من مطلع مايو حتى مطلع سبتمبر، حيث تصبح درجات الحرارة أكثر اعتدالًا وتنخفض الرطوبة النسبية للهواء. في هذا الوقت من العام، وكما يقول المتسلقون المحليون، تصبح الصخرة «لاصقة» ذات احتكاك مثالي لإتمام مشاريعك الصعبة. أما من أكتوبر إلى أبريل، فترتفع درجات الحرارة وتزداد فرص هطول الأمطار، خاصة من ديسمبر إلى مارس؛ وهذه ليست الفترة الأنسب للتسلق القوي نهارًا ويجب الحذر الشديد من العواصف القوية، غير أن الجو يبقى منعشًا دائمًا خلال الليل، ما يجعله مثاليًا للتسلق الليلي الذي يُعد تقليدًا راسخًا في هذا القطاع.
+      hash_origem: 91f02f72aec6533e
+      origem: ia
+    titulo:
+      texto: النظام البيئي
+      hash_origem: 9fbc8937c227f95b
+      origem: ia
+  Zx8yus4jhgQVQW:
+    descricao:
+      texto: يبدأ واقفًا بكلتا اليدين معًا على مقبض معكوس جيد ويصعد مباشرةً للأعلى.
+      hash_origem: ed56d27944dac3d4
+      origem: ia
+  aLOFMjQNHOaxAn:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على مقابض جيدة، ويصعد مباشرةً عبر
+        النتوءات الصخرية الخشنة.
+      hash_origem: 4cf575634c282e1f
+      origem: ia
+  aMVAmD70TYbLfO:
+    descricao:
+      texto: يبدأ جالساً باليد اليسرى على إفريز/تجويف إصبعي واليمنى على إفريز، وينفّذ
+        حركة قوية نحو المقبض الكبير، ثم ينتهي عبر مسار «Grilo falante» (49).
+      hash_origem: 2dd883917ec5eb39
+      origem: ia
+  aSdBa0yVcVocVQ:
+    descricao:
+      texto: يبدأ من بداية «Prisma»، ويعبر أفقياً نحو اليمين عبر مقابض جيدة، ثم يصعد
+        إلى القمة بخط مستقيم.
+      hash_origem: 8924618284b468fa
+      origem: ia
+  aesG73VkIAQPEb:
+    descricao:
+      texto: يبدأ بكلتا اليدين معاً على مقبض جيد ويتسلّق بخط مستقيم إلى الأعلى.
+      hash_origem: e1e3f71bd9cde560
+      origem: ia
+  bECsz2Qc6otvMc:
+    descricao:
+      texto: يبدأ من الجلوس على أدنى المقابض ويتابع باتجاه اليسار.
+      hash_origem: 0b08c774109299ee
+      origem: ia
+  bEKrYFPyVQYHy4:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على حافة دقيقة/إفريز جانبي في الواجهة الجانبية
+        قرب الحافة الصخرية، ويعبر أفقياً نحو اليسار عبر الجدار العمودي ليصعد إلى القمة
+        من الجزء السهل.
+      hash_origem: 08b29bb7d8689fa4
+      origem: ia
+  bJTZ3Edp5zILox:
+    descricao:
+      texto: يبدأ باليد اليمنى على حافة صغيرة على الحافة الزاوية (أريت) واليسرى على
+        مقبض كبير في البروز الصخري، ثم يصعد مباشرةً للأعلى عبر حركات كلاسيكية وتقنية
+        على اللوح الصخري (سلاب).
+      hash_origem: 4ec51a4f6a8ec06a
+      origem: ia
+  bUiuIXOJiCIFRX:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين معاً على مقبض جيد في عمق الكهف، ويتسلّق عبر
+        مقابض جيدة حتى نهاية صعبة ثم يصعد إلى القمة.
+      hash_origem: 11f9aa8307b03a97
+      origem: ia
+  baIMu0tteb1Oba:
+    descricao:
+      texto: يبدأ من بداية «Potencial de ação» (36)، وينفّذ حركة قوية نحو اليمين ثم
+        يواصل بخط مستقيم عبر مقابض جيدة.
+      hash_origem: 86fd3666742076ae
+      origem: ia
+  bdc87LGB3hHIQb:
+    descricao:
+      texto: يبدأ من وضعية الوقوف إلى يمين شجرة صغيرة، ويتجه قطريًا نحو اليمين حتى
+        يصل إلى شق صخري، ثم يواصل باتجاه الأخدود الصخري.
+      hash_origem: a661c93538e28560
+      origem: ia
+  bsCDm9Z1I9vI5s:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على نتوء/قشرة صخرية ويتسلق مباشرةً للأعلى
+        عبر الصخرة التي تشبه الشرنقة.
+      hash_origem: e90688b0a96d5482
+      origem: ia
+  bsMo0GTJJ8zumN:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين معاً على إفريز كبير، ويمرّ عبر إفريزين آخرين
+        ثم يتجاوز الحافة العلوية إلى القمة.
+      hash_origem: 30abf9814c8ff7af
+      origem: ia
+  bwdW2nKMsWbV93:
+    descricao:
+      texto: يبدأ من «Esquerdinha» (17) ويعبر عرضيًا نحو اليمين في الجزء العلوي عبر
+        خط من الحواف الدقيقة، ليُنهي المسار في أعلى نقطة بالكتلة. يوجد أيضًا تفرّع
+        يواصل العبور العرضي نحو اليمين لينتهي في «The Doors» (28) ويُعرف باسم Bob
+        Marley (V7).
+      hash_origem: 87b7eaeb1d43e1d8
+      origem: ia
+  bzZdAESnwCC0gI:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على حواف بارزة جيدة، ويتسلق عبر مقابض جيدة.
+      hash_origem: ec74af94e907472a
+      origem: ia
+  cGmOgbbvXX2PPA:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين في الجيوب الصخرية، ثم يتسلق مباشرةً للأعلى على
+        اللوح الصخري (سلاب) التقني.
+      hash_origem: 5446b48a86338ef0
+      origem: ia
+  cMuc6sILg49MgP:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على مقبض كبير، ويصعد مباشرةً عبر مقابض جيدة.
+      hash_origem: 3452e0dc26be3a2c
+      origem: ia
+  cVyqOSGghaA5Rh:
+    descricao:
+      texto: امتداد لمسار «Boliche» (1) يبدأ من منتصف الكتلة على مقابض جيدة ويعبر
+        عرضيًا نحو اليسار ليُنهي المسار بالطريقة نفسها.
+      hash_origem: 3f14fa79d83bbb21
+      origem: ia
+  cmS7FR9WNzcmF1:
+    descricao:
+      texto: "بدأ استكشاف هذا التجمّع الصغير من الكتل الصخرية، الواقع إلى يمين قطاع
+        Deslize، في عام 2006 مع فتح المسار الكلاسيكي «Bicicletinha 2000». ظلّ القطاع
+        من دون مستجدات بارزة لعدة سنوات، حتى قام المتسلق Mahavir Jneesh في عام 2011
+        بأول صعود لمسار البولدر «Yang»، وتلاه مباشرةً ببدايته الجالسة المعروفة باسم
+        «Yin Yang»، وهما اثنان من أبرز المسارات الكلاسيكية الكبرى في منطقة Pedra Rachada!\n\n##
+        الوصول (15 دقيقة)\n\nانطلاقًا من موقف السيارات 2 (Estacionamento 2)، اتبع
+        المسار الرئيسي للمشي، وبعد المرور إلى يسار «Bloco 1»، واصل الصعود حتى الكتلة
+        الصخرية «Lua Cheia» والتفّ حولها من جهة اليمين، حيث سيصبح قطاع «Yin Yang»
+        مرئيًا إلى يمينك. وللوصول إليه، ما عليك سوى سلوك الدرب المتجه يمينًا أمام
+        الكتلة «Bagagem» نحو القطاع.\n\n## مسارات البولدر الكلاسيكية\n\n- 19 Fenda
+        Cega v0\n- 7 Bicicletinha 2000 v5\n- 15 Yin Yang v10/11\n\n![متسلقة على سقف
+        صخري مع بحر من السحب في الخلفية](imagens/setor_yin_yang_p3_i0.webp)\n\n> «السعادة
+        ليست في الطريق الذي يقود إلى مكان ما؛ السعادة هي الطريق نفسه.»  \n> — *Bob
+        Dylan*\n\n![إعلان مجلة Revista PQN - Pão de Queijo Notícias](imagens/setor_yin_yang_p5.webp)\n\n###
+        Revista PQN (Pão de Queijo Notícias)\n\nخبز الجبن (PÃO DE QUEIJO) الخاص بنا
+        أفضل بكثير من غيره!\n\nمجلة Pão de Queijo Notícias هي مطبوعة منوّعة وعصرية
+        موجّهة إلى المتخصصين في مجال الاتصال والإعلام. الإعلان، والتسويق، والصحافة،
+        والاقتصاد، والاستدامة، والموضة، والثقافة، والرياضة، والسياحة، والسيارات، والامتياز
+        التجاري، والعلاقات العامة، والمزيد والمزيد لك!\n\n- **للاشتراك:** (31) 2127
+        4651 | assinar@pqn.com.br | [www.pqn.com.br](http://www.pqn.com.br)\n- **وصلت
+        إلى التصفيات النهائية لجائزة Prêmio Sebrae de Jornalismo**\n\n*أبرز موضوعات
+        العدد:*\n- **الغلاف:** Érika Januza، الممثلة القادمة من ولاية ميناس جيرايس
+        التي تحقق نجاحًا كبيرًا في مسلسل الساعة التاسعة – *أنا أنطلق في عالم الشبكة!*\n
+        \ يعكس سلوك الطبقة الوسطى الجديدة (Classe C)، التي دخلت بقوة موجة التكنولوجيا
+        وأنهت عام 2013 بنسبة وصول إلى الإنترنت بلغت 17% — أي أكثر من ضعف نسبة 8% المسجّلة
+        في عام 2012 — جانبًا من أسلوب حياة الممثلة Érika Januza. فالنجمة القادمة من
+        مدينة Contagem، والتي تتألق في مسلسل الساعة التاسعة «Em Família» على قناة
+        Rede Globo، تجسّد شخصية Alice، وهي طالبة موسيقى وُلدت نتيجة اعتداء جماعي تعرضت
+        له والدتها. ومع هذا النجاح، تبدو واعيةً تمامًا لدورها كـ«سفيرة علاقات عامة»
+        لمدينتها ولا تتخلّى عن جذورها وتفاعلها عبر شبكات التواصل الاجتماعي. وتُعد
+        Érika، التي تعشق نشر صورها على Facebook — سواء مع الأصدقاء أو العائلة أو طاقم
+        المسلسل — من المعجبين بالتقنيات الحديثة ولا تكترث لهذا الظهور الافتراضي الواسع،
+        فكل وسيلة مرحّب بها للاقتراب أكثر من جمهورها العريض وإضفاء طابع إنساني على
+        حضورها على الشاشة.\n- **مقابلة:** Márcio Lacerda وإنجازاه الجديدان: كرنفال
+        2014 وشبكة الحافلات السريعة BRT Move.\n- **أعمال:** مشروع BH Fala a Sua Língua
+        يتيح 2300 عنوان صحفي من 150 دولة.\n- **ريادة أعمال:** شاب من ريو دي جانيرو
+        يُصدر مجلة موجّهة للمهاجرين البرازيليين في Portugal.\n- **كرنفال:** Revista
+        PQN تشارك في أجواء الكرنفال وتطلق موكب «Quem não se comunica, se trumbica!»
+        لتجذب حشودًا غفيرة.\n- **سياحة:** هل حجزت فندقك بالفعل لمشاهدة مباريات كأس
+        العالم؟\n\n![متسلق عند مخرج مسار بولدر مع إطلالة بانورامية على السلسلة الجبلية](imagens/setor_yin_yang_p7_i0.webp)"
+      hash_origem: 2537fc89d5726a92
+      origem: ia
+  d8JEuHZrBYbgZZ:
+    descricao:
+      texto: يبدأ جالسًا باليد اليسرى على مقبض مائل (سلوبر) بوضعية غاستون واليمنى
+        على مقبض كبير متقابل، ثم يصعد مباشرةً للأعلى عبر حواف دقيقة ليُنهي المسار
+        مثل «Quero mais» (58). وعند الإنهاء مثل «Caranguejeira» (56) يصبح المسار Manifestante
+        (V5).
+      hash_origem: c6060b8d556998b6
+      origem: ia
+  dBGZABlDDZ2Tfm:
+    descricao:
+      texto: يبدأ جالسًا باليد اليسرى على حافة دقيقة واليمنى على مقبض كبير/مائل (سلوبر)،
+        ثم يتسلق اللوح الصخري (سلاب) إلى يسار الحافة الزاوية (أريت).
+      hash_origem: 5dcd886c0735a7d4
+      origem: ia
+  dFHTeiIuEuDYDh:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين معاً على حافة دقيقة جيدة، ويتسلّق البروز الصخري
+        الذي يتميّز بمقطع حاسم واضح.
+      hash_origem: c79842c1dab279e9
+      origem: ia
+  dIEvz3JGNyTgpY:
+    descricao:
+      texto: مسار يتسلق الجدار العمودي بحركات تقنية ويجتاز السقف الصغير عبر مقابض
+        جيدة. مُصنّف في دليل المسارات بدرجة 7A/v0.
+      hash_origem: 22c6fa0da6e96400
+      origem: ia
+  dKEvDsXqLowp0l:
+    descricao:
+      texto: ينطلق واقفاً عند حافة السقف بكلتا اليدين معاً على إفريز، ويتسلّق من يمين
+        الشجرة مروراً بالمقدمة البارزة الصغيرة على اليمين.
+      hash_origem: 3c240d4bf26a6899
+      origem: ia
+  dZOuIDh6JYE3TS:
+    descricao:
+      texto: خط مستقيم يتسلّق كامل «المقدمة البارزة» انطلاقاً من بداية «Prisma» (29).
+      hash_origem: 18ef8f46007bee8f
+      origem: ia
+  dcoFPafy1H950d:
+    descricao:
+      texto: يبدأ بكلتا اليدين مجتمعتين على مقبض جيد مرتفع جدًا، ويتسلق باستقامة عبر
+        الجدار العمودي/اللوح الصخري.
+      hash_origem: 6e655f6103887a26
+      origem: ia
+  dkz6QV6rAbEsil:
+    descricao:
+      texto: يبدأ من المقابض الواقعة في أقصى عمق الكهف بكلتا اليدين على حافتين دقيقتين،
+        وينفّذ حركتين نحو نقطة بداية «Chivas» (21) ثم يكمل عبره. وإذا انتهى في «Hanuman»
+        (17) فإنه يشكّل مسار «Royal Salute» (V9).
+      hash_origem: a8b0f4e488a78588
+      origem: ia
+  doFPS2VLzy61Sg:
+    descricao:
+      texto: يبدأ من البروز الصخري البارز ويتسلق الجدار العمودي عبر مقابض دقيقة جدًا.
+      hash_origem: 37b3886ec59c1d42
+      origem: ia
+  dokQ7NFkEg7qlt:
+    descricao:
+      texto: امتداد لمسار البولدر «O tempo e o vento» يبدأ جالساً بوضع اليدين على
+        أخفض المقابض داخل الشق الصخري.
+      hash_origem: a00cc96be9982e1e
+      origem: ia
+  drHfi7XqlqMdYW:
+    descricao:
+      texto: يبدأ باليد اليسرى على مقبض مقلوب عند قاعدة الشق الضيق، واليد اليمنى على
+        حافة دقيقة جانبية، وينتهي عبر الحافة الصخرية.
+      hash_origem: 81cf52d662c908ff
+      origem: ia
+  dt0bRRLOzoCVqq:
+    descricao:
+      texto: يبدأ من «Esquerdinha» (17) ويصعد مباشرةً للأعلى عبر الشق الصخري.
+      hash_origem: f73ba2af18974981
+      origem: ia
+  eHXYEBq38sq147:
+    descricao:
+      texto: يبدأ من بداية «Potencial de ação» (36)، ويواصل بخط مستقيم عبر حركات صعبة
+        وتقنية، ويختتم بحركة ديناميكية.
+      hash_origem: 59b0aa325cf0c2d5
+      origem: ia
+  ePBGBYtv3KTNUK:
+    descricao:
+      texto: ينطلق جالساً باليد اليسرى على إفريز واليمنى على حافة دقيقة، وينفّذ سلسلة
+        حركات قوية وتقنية جداً، ثم يعبر أفقياً نحو اليمين ويختتم بحركة ديناميكية.
+      hash_origem: a3de850fbe417f7b
+      origem: ia
+  eQRQ3IocvUcUaw:
+    descricao:
+      texto: مشروع يبدأ من حافتين دقيقتين في السقف، وينفّذ حركات قوية حتى «Esmagador»
+        (39) لينتهي مثله.
+      hash_origem: 7d853e21023baf11
+      origem: ia
+  eSukaQ0A9lFtSh:
+    descricao:
+      texto: مسار فرعي من «Espírito Guerreiro» (36) ينتهي في «Hanuman» (17).
+      hash_origem: 2c813bb5117c6a21
+      origem: ia
+  eSvYxD5g7Zygz1:
+    descricao:
+      texto: يبدأ جالساً باليد اليسرى على حافة دقيقة صغيرة على الحافة الصخرية واليد
+        اليمنى على مقبض مقلوب، ويتسلّق السقف عبر مقابض جيدة ليصعد إلى القمة عبر مسار
+        «Jurubeba» (18). وإذا انتهى في «Hanuman» (17) فإنه يشكّل مسار «Original» (V7).
+      hash_origem: 992a89bcafc42d7e
+      origem: ia
+  eU9tsPm8nTSb3a:
+    descricao:
+      texto: لا يستخدم هذا المسار الصخرة التي تقع عليها نقطة بداية «Puma» (15). يبدأ
+        بكلتا اليدين معاً على إفريز جيد عند حافة السقف ويدخل في مسار «Jaguatirica»
+        (15).
+      hash_origem: c7968159211f9eff
+      origem: ia
+  eWq2nTr3YugGFH:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على مقبض جانبي على الحافة الصخرية، ويتسلّق
+        عبر مقابض جيدة حتى خروج علوي سهل إلى القمة.
+      hash_origem: 525cb3338e846d02
+      origem: ia
+  eYiSv4K262Sl6a:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على مقابض مقلوبة منخفضة جدًا، ويتسلق البروز الصخري
+        بحركات قوية.
+      hash_origem: b908f2c2725b90c1
+      origem: ia
+  ebVnpuF8syfE0I:
+    descricao:
+      texto: ينطلق من بداية «Pote de ouro» (32) جالساً باليد اليمنى على حافة دقيقة
+        صغيرة واليسرى بجانبها على مقبض مستدير، وينتهي عبر مسار «Refração» (31).
+      hash_origem: c9954a7dd1c54a1f
+      origem: ia
+  f1cXKsZObhP6jD:
+    descricao:
+      texto: يبدأ بكلتا اليدين معًا على مقبض كبير ويتسلق عبر مقابض جيدة حتى مخرج السقف
+        الصخري، مع اعتلاء قمة مريح.
+      hash_origem: 84a3650c124ef43b
+      origem: ia
+  fGvk5Qo1xiYSY1:
+    descricao:
+      texto: ينطلق من مسار «Oval» (29)، ويعبر أفقياً نحو نقطة بداية «Teimoso» (31)
+        ثم يكمل المسار نفسه حتى النهاية.
+      hash_origem: 68f7a5dc8975bd73
+      origem: ia
+  fHJXICckDJ2ZbX:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين على أخفض القشور الصخرية، ويتسلّق «المقدمة البارزة»
+        عبر التجاويف الإصبعية.
+      hash_origem: 45cd0ea3bf1e2f8c
+      origem: ia
+  fOoHRihO76Um6H:
+    descricao:
+      texto: يبدأ من الوقوف باليدين متقاربتين على حافتين دقيقتين صغيرتين، ويتابع مباشرةً
+        للأعلى.
+      hash_origem: 15181a180504c603
+      origem: ia
+  fo4FyMaBs28otf:
+    descricao:
+      texto: يبدأ من «Janis Joplin» (23) وينتهي في «Invasorzinho» (19).
+      hash_origem: 7fab4a5a37eb8527
+      origem: ia
+  fypT4uNFpgpg2e:
+    descricao:
+      texto: يبدأ مثل «Marrento» (14) ويتسلق مباشرةً للأعلى عبر مقابض جيدة.
+      hash_origem: ba722cfeddc14e94
+      origem: ia
+  g7fI2sJJGDouuy:
+    descricao:
+      texto: ينطلق من بداية «Ulísses» (1) وينتهي إلى اليمين أكثر، بحركة ديناميكية
+        نحو إفريز صخري.
+      hash_origem: a81de2c4789ce24f
+      origem: ia
+  g9a7GtIM61K3Z9:
+    descricao:
+      texto: يبدأ باليد اليسرى على النتوء المدبب/التجويف لإصبعين أسفل السقف، واليمنى
+        على حافة دقيقة مقلوبة في السقف الصغير الأدنى، ثم يدخل في «Sono do calango»
+        (24).
+      hash_origem: b68a8cbd729b1e5f
+      origem: ia
+  gJ61r3TXBT9LEv:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على مقبض كبير ويتسلق بشكل قطري نحو اليسار
+        ليعتلي القمة في الجزء المنخفض.
+      hash_origem: ce7a23797582e545
+      origem: ia
+  ghflHg2drbmDYj:
+    descricao:
+      texto: يبدأ باليد اليسرى على مقبض كبير واليمنى على حافة دقيقة بجانبه، ثم يصعد
+        مباشرةً للأعلى عبر مقدمة الصخرة مع اعتلاء قمة تقني على اللوح الصخري (سلاب).
+      hash_origem: 8bf6fae7568f5128
+      origem: ia
+  gu69FPgUp6JRBw:
+    descricao:
+      texto: فُتح هذا المسار قبل عدة سنوات واقترحت له درجة صعوبة V7، لكن بعد فتحه
+        بفترة وجيزة انكسرت إحدى الحواف الدقيقة، وبقي منذ ذلك الحين مشروعاً غير مُنجَز.
+        يبدأ من بداية «Cachorro de Tróia» (1) ويواصل بخط مستقيم عبر البروز الصخري
+        مروراً بحواف دقيقة صغيرة حتى الوصول إلى مقبض كبير.
+      hash_origem: fe0ad51f0c09a293
+      origem: ia
+  h1XjAJx3SprebY:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين معاً على مقبض جانبي جيد، ويتسلّق بخط مستقيم
+        عبر اللوح الصخري الواقع يمين الحافة الصخرية.
+      hash_origem: 3294d5026b1fcee4
+      origem: ia
+  h7tmttaNLSEBWI:
+    descricao:
+      texto: يبدأ مثل «Caranguejeira» (56) ويعتلي القمة عبر «Quero mais» (58).
+      hash_origem: e55d89739a36ec94
+      origem: ia
+  h7wyNouGXO9BFQ:
+    descricao:
+      texto: يقع هذا المسار عند المدخل الجانبي للكهف، أسفل كتلة صخرية محشورة في السقف.
+        ينطلق بكلتا اليدين معاً على مقبض جيد ويتسلّق الحافة الصخرية المليئة بالمقابض
+        الكبيرة داخل الكهف، لينتهي عبر مسار «Puma» (15).
+      hash_origem: 2b09b50f73b98523
+      origem: ia
+  hGlsbbD7sD8woU:
+    descricao:
+      texto: يبدأ باليدين على حافتين دقيقتين في السقف، وينتهي في «Desnível» (12).
+        انتبه للالتواء عند حشر الكعب.
+      hash_origem: 42b218d87d4f3fba
+      origem: ia
+  hLETQNgAujWKqB:
+    descricao:
+      texto: "يستقبل أكثر قطاعات منطقة تسلق Pedra Rachada إقبالًا زوّاره بكتلتين صخريتين
+        ضخمتين تُعرفان باسم «Bloco 1» و«Bloco 2». يضم القطاع قرابة 60 مسار بولدر بأساليب
+        شديدة التنوع، مع العديد من المسارات الكلاسيكية عبر مختلف درجات الصعوبة. كما
+        يحتضن أصعب بولدر تم إتمامه حتى اليوم في كامل Pedra Rachada، وهو المسار المذهل
+        «Projeto Sabará». لا تفوّت معاينة هذا البولدر الفريد، ولو لمجرد الاستمتاع
+        بخطه المهيب!\n\n## الوصول (15 دقيقة)\n\nمن موقف السيارات، اسلك الطريق الصاعد
+        باتجاه الصخور حتى تصل إلى فسحة مستوية تقع فيها أول كتلة صخرية، وهي «Libélula».
+        من هناك، تابع السير مباشرةً عبر الدرب الرئيسي لمدة دقيقة إضافية للوصول إلى
+        الكتلتين العملاقتين «Bloco 1» و«Bloco 2». وتقع بقية الكتل الصخرية على بُعد
+        أقل من دقيقة واحدة منهما.\n\n## مسارات البولدر الكلاسيكية\n\n- **8. Easy**
+        – V1 (مُدرج بدرجة V0 في أبرز المسارات)\n- **13. Pipe line** – V2\n- **42.
+        Ziglyn** – V4\n- **46. Cadê minha força?** – V5\n- **36. Rala frek lek** –
+        V7\n- **30. Projeto Sabará** – V12\n\n> «السعادة لا تكون حقيقية إلا عندما
+        نتقاسمها.»\n> \n> — *Christopher McCandless*\n\n![لقطة مقربة ليدي متسلق يمسك
+        بحافة دقيقة على الصخرة مع كراش باد](imagens/setor_entrada_p3_i0.webp)\n\n![متسلق
+        على Bloco 2 تحت سماء عاصفة عند الغروب](imagens/setor_entrada_p7_i0.webp)\n\n>
+        «كلما ارتفعتُ أكثر، بدوتُ أصغر في أعين من لا يعرفون الطيران.»\n> \n> — *Friedrich
+        Nietzsche*\n\n![متسلق على خط Nave مع إطلالة بانورامية على السلسلة الجبلية](imagens/setor_entrada_p11_i1.webp)\n\n##
+        كتل القطاع الصخرية\n\n- **الكتلة A – Libélula**: مسارات البولدر 1 إلى 3.\n-
+        **الكتلة B – Bloco 1**: مسارات البولدر 4 إلى 23.\n- **الكتلة C – Bloco 2**:
+        مسارات البولدر 24 إلى 48 (بما فيها المسار الكلاسيكي Projeto Sabará بدرجة V12).\n-
+        **الكتلة D – Chupa Lombriga**: مسارات البولدر 49 إلى 51.\n- **الكتلة E – Abraço
+        do Calango**: مسارات البولدر 52 إلى 54.\n- **الكتلة F – Nave**: مسارا البولدر
+        55 و56.\n\n### مخطط الكتل وتفرّع الدروب\n- يمر درب الصعود أولًا بـ**الكتلة
+        A (Libélula)**.\n- بمتابعة الدرب الرئيسي تصل إلى الكتلتين المركزيتين الضخمتين:
+        **الكتلة B (Bloco 1)** و**الكتلة C (Bloco 2)**.\n- من محيط كتلتي Libélula
+        وBloco 1 تتفرع دروب ثانوية نحو **قطاع Lua Cheia** (إلى اليسار) و**قطاع Sono
+        do Calango** (إلى اليمين).\n- بالقرب من Bloco 2 تقع الكتلتان **D (Chupa Lombriga)**
+        و**E (Abraço do Calango)**، وأعلى منهما على الحافة الجبلية تقع الكتلة **F
+        (Nave)**."
+      hash_origem: f3bafd1571e39211
+      origem: ia
+  i5fVKy19DDkaZ3:
+    descricao:
+      texto: تفرّع من «Rolling Stones» (24) يبدأ من «Janis Joplin» (23).
+      hash_origem: 4d5b895c3d6392e8
+      origem: ia
+  i83pEet4R8EVhA:
+    descricao:
+      texto: يبدأ جالساً باليد اليسرى على حافة دقيقة منخفضة واليمنى على مقبض قرص أعلى
+        قليلاً على الحافة الصخرية، ويتسلّق بخط مستقيم.
+      hash_origem: 2ef2b28bb6a43c81
+      origem: ia
+  iIwyd1o0SStIJK:
+    descricao:
+      texto: للوصول إلى هذا البولدر، التفّ حول الكتلة «Geladeira» وانزل خلفها حتى
+        الممر الصخري الضيق. يقع المسار في منتصف الجدار العمودي ويبدأ واقفًا بكلتا
+        اليدين معًا على مقبض جيد.
+      hash_origem: c4146784cc91083c
+      origem: ia
+  iJbbNkITKQzfOv:
+    descricao:
+      texto: أحد أشهر المسارات في Pedra Rachada؛ يتسلق الخط المستقيم الكلاسيكي في
+        الجزء الأكثر ميلانًا للخارج (البروز الصخري) من الكتلة. وبعد إزالة بعض الصخور
+        من القاعدة، أصبحت البداية من المقبض الكبير الأكثر انخفاضًا على اليمين (حيث
+        كان يُستخدم تثبيت الكعب سابقًا)، ما رسّخ تصنيفه عند درجة V8. وعند البدء من
+        «Janis Joplin» (23) يُعرف المسار باسم Jimi Hendrix (V8 ★).
+      hash_origem: 6e53d99e69ae4c11
+      origem: ia
+  icm1VwJD6wEswr:
+    descricao:
+      texto: الكتلة H (Musgo Centenário). يبدأ من الجلوس باليد اليسرى على مقبض أملس
+        (سلوبر) واليمنى على حافة دقيقة، ويتسلق باستقامة ليعتلي قمة الكتلة الصخرية
+        الصغيرة.
+      hash_origem: 467b4e130ff7175d
+      origem: ia
+  ifkPVO6Ogjt8Qn:
+    descricao:
+      texto: ينطلق من بداية «Frita pé» (15) نفسها، ويتسلّق الحافة الصخرية بتقنية التضاد
+        الجانبي حتى القمة.
+      hash_origem: ab7cdaf43759493f
+      origem: ia
+  ii1Vc1rhEZBxdg:
+    descricao:
+      texto: "في عام 2013، أسفرت أعمال فتح المسارات على الكتلة «Pantaloneta» عن ظهور
+        عدة مسارات بولدر جديدة أكّدت مكانة هذا القطاع كأحد أفضل قطاعات Pedra Rachada.
+        وتُعد الكتلتان «Rolling Stones» و«Pantaloneta»، اللتان تضمّان معًا أعلى تركيز
+        للمسارات الكلاسيكية في المنطقة، محطةً لا غنى عنها لأي زائر. واغتنم الفرصة
+        أيضًا للتعرّف على الكتلة «Gaston a la meson» ومسارات الكتلة «Universo Paralello».\n\n##
+        الوصول (20 دقيقة)\n\nيقع هذا القطاع مباشرةً فوق قطاع «Deslize». وللوصول إليه،
+        ما عليك سوى اتباع الدرب الرئيسي الصاعد مرورًا بقطاع Entrada (إلى يسار «Bloco
+        1») وبقطاع «Deslize»، مع الالتفاف حول الكتلة «Lua cheia» من جهة اليمين. وبعد
+        الكتلة «Zafar» مباشرةً، يقود أول درب إلى اليسار نحو الكتل «Gaston a la meson»
+        و«Casulo» و«Marrento». وعند مواصلة السير مباشرةً ستجد الكتلتين «Rolling Stones»
+        و«Eject». وإلى اليمين قليلاً تقع الكتلة «Universo Paralello»، وفوقها مجمّع
+        العناكب الذي يضم الكتل «Pantaloneta» و«Octopus» و«Protons» و«Aranha albina».\n\n###
+        الكتل الصخرية\n- **A** – Gastón a la Mesón\n- **B** – Casulo\n- **C** – Marrento\n-
+        **D** – Rolling Stones\n- **E** – Eject\n- **F** – Universo Paralelo\n- **G**
+        – Pantaloneta\n- **H** – Octopus\n- **I** – Protóns\n- **J** – Aranha Albina\n\n##
+        مسارات البولدر الكلاسيكية\n\n- **28. The Doors** – V5\n- **7. Gastón a la
+        meson** – V6\n- **24. Rolling Stones** – V8\n- **26. Amanhã vai ser outro
+        dia** – V9\n- **36. Universo Paralello** – V9\n- **47. Pantaloneta** – V7\n-
+        **45. Tapete mágico** – V10\n- **61. Aladim** – V11\n- **64. Vaqueros** –
+        V10\n\n![متسلق ينفّذ حركة الغاستون الصعبة في سقف الكتلة Gastón a la Mesón](imagens/setor_rolling_stones_p3_i0.webp)\n\n>
+        «عندما يكون كل ما يفصل بينك وبين الأرض شيئًا يُسمّى الأمان.»  \n> — *Alto
+        Estilo*\n\n![Alto Estilo: ندعم مغامراتك منذ عام 1988](imagens/setor_rolling_stones_p4.webp)\n\n*Alto
+        Estilo. ندعم مغامراتك منذ عام 1988. تفضّل بزيارة الموقع altoestilo.com.*\n\n![متسلق
+        على البروز الصخري للكتلة Rolling Stones محاطًا بالنباتات المحلية](imagens/setor_rolling_stones_p7_i0.webp)\n\n![متسلق
+        في سقف صخري أفقي مع تثبيت الكعب على الكتلة Universo Paralelo](imagens/setor_rolling_stones_p9_i0.webp)\n\n![متسلق
+        على السقف عند مخرج البولدر Octopus مع مُراقِب ووسائد كراش باد في القاعدة](imagens/setor_rolling_stones_p12_i0.webp)\n\n>
+        «تشكيلة Stretch Limits: أداء عالٍ للرياضات الخارجية.»  \n> — *4Climb*"
+      hash_origem: 2a3d6e6ac849d2c1
+      origem: ia
+  in2Xla2JBPQcTY:
+    descricao:
+      texto: بولدر سقف كلاسيكي! يبدأ من حافتين دقيقتين ويتسلق بحركات كلاسيكية للخروج
+        من الكهف، مع صعود قمة سهل.
+      hash_origem: 17e78b6ce7def722
+      origem: ia
+  isQ4yjkNnX6l2N:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على رقاقة صخرية مقلوبة، ويتسلق بالضغط
+        المتقابل على الكتلة البارزة («módulo»).
+      hash_origem: 098fb2c7657efb32
+      origem: ia
+  isbiK0AJiugz4Q:
+    descricao:
+      texto: مشروع يتسلّق مسار «Destino oposto» (5) حتى منتصف البروز الصخري، ثم يواصل
+        بخط مستقيم ليصعد إلى القمة عبر المقدمة البارزة.
+      hash_origem: 7fbd14db58de8d2e
+      origem: ia
+  it9URqn15smHsO:
+    descricao:
+      texto: ينطلق جالساً باليد اليسرى على إفريز صخري واليمنى على حافة دقيقة، ثم يعبر
+        أفقياً نحو اليسار وينهي المسار بخط مستقيم في الجزء المرتفع.
+      hash_origem: c7c766a351bacee4
+      origem: ia
+  ixm51lDIZJCC9X:
+    descricao:
+      texto: يبدأ بكلتا اليدين مجتمعتين على المقبض الأملس الأيمن، ويدخل في نهاية «Bagagem»
+        (21).
+      hash_origem: e52154c2b38171cf
+      origem: ia
+  j0zVpp9Lm1SDtX:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على نتوء مدبب، ويتابع مباشرةً للأعلى.
+      hash_origem: 9a595bcbb53d5880
+      origem: ia
+  j2yxjEv5XJyUDQ:
+    descricao:
+      texto: ينطلق كما في مسار «Laranja mecânica» (20) ويتابع الصعود على امتداد الشق
+        الصخري.
+      hash_origem: c38fd0a70d59f18c
+      origem: ia
+  jCjUZlPcILFfVj:
+    descricao:
+      texto: يتسلق الوجه ذا الميل السلبي (البروز الصخري) للكتلة ببداية منخفضة، بكلتا
+        اليدين معًا على مقبض معكوس كبير.
+      hash_origem: a32ac1ac54e7d65f
+      origem: ia
+  jD3BcCcMbAgcPr:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على أدنى حافة دقيقة (دون استخدام
+        الصخرة التي ترتكز عليها الكتلة) ويصعد مباشرةً.
+      hash_origem: a9a50b107a2133e7
+      origem: ia
+  jqM0mKITqM8HWS:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على حافة بارزة صغيرة، ويتابع مباشرةً
+        عبر حواف دقيقة.
+      hash_origem: 784e3ac0ea9d51a7
+      origem: ia
+  k50YTMqsbmNSLj:
+    descricao:
+      texto: مسار هايبول يتسلّق الشق الصخري.
+      hash_origem: 9312ef94c6666732
+      origem: ia
+  k6pjyNoZouY2rf:
+    descricao:
+      texto: هو مسار «Caranguejeira» (56) مع البداية من «Abismo» (52). وعند اعتلاء
+        القمة عبر «Quero mais» (58) يصبح المسار Comprimido (V8).
+      hash_origem: 7ab67cc0d6032247
+      origem: ia
+  k7WAdPJsT5WzlQ:
+    descricao:
+      texto: انطلاقة من الوقوف باليد اليسرى عاليةً على حافة بارزة واليمنى على حافة
+        جانبية مجهرية فوق الحافة البارزة الكبيرة لمسار Energético (33).
+      hash_origem: d17a4dda5c44432b
+      origem: ia
+  kCGQWGq1HYSVs8:
+    descricao:
+      texto: ينطلق جالساً أسفل السقف، باليد اليسرى على إفريز مقلوب واليمنى على حافة
+        دقيقة، ويتسلّق الواجهة العمودية ذات المقطع الحاسم الواضح.
+      hash_origem: d9327818739b6656
+      origem: ia
+  kFIIwjBbIQaklo:
+    descricao:
+      texto: يبدأ بكلتا اليدين معًا على قشرة صخرية كبيرة ويتسلق عبر مقابض جيدة حتى
+        اعتلاء قمة مريح.
+      hash_origem: 6d6c8d57b00ed7e5
+      origem: ia
+  kMhXdT69S5Ss5c:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على مقابض جيدة ويتسلق الزاوية الصخرية.
+      hash_origem: 88983d35e179407c
+      origem: ia
+  kZYUwpDIYjOTdd:
+    descricao:
+      texto: يبدأ باليد اليمنى على حافة دقيقة واليسرى على مقبض كبير، ثم يتسلق عبر
+        مقابض جيدة.
+      hash_origem: 75641ddc66c6e03f
+      origem: ia
+  kdBfmBP950TvI6:
+    descricao:
+      texto: مشروع ينطلق من عمق أكبر داخل الكهف، ويتسلّق سلسلة صعبة عبر السقف لينتهي
+        عبر مسار «Abrigo de ferro» (6).
+      hash_origem: e196877b262dfd4a
+      origem: ia
+  knOYgNlGW6FM3e:
+    conteudo:
+      texto: |-
+        # التاريخ
+
+        **1991** – بدأ استكشاف Pedra Rachada على يد ثلاثة أصدقاء شبّان لم تتجاوز أعمارهم السادسة عشرة: Fabiano Fernandes وEustáquio وEmerson Azevedo الملقّب بـ«Caverna». لم تكن لديهم سيارة، فكانوا يصعدون سيرًا على الأقدام من Sabará إلى القطاع بحثًا عن أعلى الصخور لتسلقها بالحبل العلوي (توب روب)، حيث كانوا يصعدون إلى قمة الصخرة ويجهّزون نقطة التثبيت العلوية بالمعدات المتاحة لديهم آنذاك.
+
+        **1992** – بدأ الأصدقاء الثلاثة بالتردد على مناطق تسلق أخرى في Minas Gerais، مثل Serra do Cipó وPedra Branca، فتوقف التسلق في Pedra Rachada لبعض الوقت.
+
+        **1996** – بدأت مجموعة جديدة بزيارة القطاع. لم يكن الفتية Chander Cristian وDalber Fernandes «Bim» وFrancisco Queiroz «Chico» وGustavo Rocha «Passarinho» يعرفون الكثير عن التسلق أو البولدرينغ، لكنهم أحبّوا فكرة الصعود على الصخور والمغامرة في المكان! في ذلك الوقت لم تكن لديهم معدات وكانوا يتسلقون بأحذية كرة الصالات. أحبّوا هذه الرياضة كثيرًا، وتسلقوا بعض مسارات البولدر الأصعب، بل وخاطروا بتجربة بعض المسارات العالية (هاي بولز).
+
+        **1998** – التحق Chander وBim وChico وPassarinho بدورة تسلق مع Emerson «Caverna»، وتمكّنوا من شراء أولى معداتهم وبدأوا التردد على مناطق التسلق الرياضي، لتُهجر Pedra Rachada مجددًا.
+
+        **2000/2001** – أعاد Christian Fernandes إشعال الحماس في مجموعة Chander وBim، وبدأوا استكشاف Pedra Rachada من جديد. وفي تلك الفترة تم فتح ما لا يقل عن 20 مسار بولدر على الصخرتين Bloco 1 وBloco 2!
+
+        **2004** – في إحدى الليالي الطويلة المليئة بالحديث، قرر المتسلقان Felipe Álvares «Cabeção» وGustavinho Fontes التعرّف على Pedra Rachada. اتصلا بـ Emerson «Caverna» ومرّا بمنزله عند الرابعة فجرًا لبدء المغامرة. ومع شروق الشمس كانا قد تسلقا الكثير على Bloco 1 وBloco 2، ثم عادا إلى العمل في الصباح الباكر. وبفضل انبهارهما بجمال Pedra Rachada وإمكاناتها، بدآ بنشر أخبار القطاع شفهيًا ودعوة الأصدقاء للتسلق فيه.
+
+        **2005** – في ذلك العام استضافت Belo Horizonte بطولة البرازيل للتسلق (Campeonato Brasileiro de Escalada)، فاستقبلت العاصمة أسماءً بارزة في التسلق البرازيلي مثل Tiago Veloso وMateus Veloso وDiogo Ratacheski. اغتنم Felipe «Cabeção» وGustavinho الفرصة واصطحبا المجموعة لزيارة Pedra Rachada؛ وفي ذلك اليوم فُتحت مسارات «Tosco» v8 و«Rollings Stones» v8 و«Gaston a la meson» v6، وهي من أبرز المسارات الكلاسيكية في القطاع!
+
+        **2005** – في أغسطس من العام نفسه، قرر Felipe «Cabeção» وGustavinho، اللذان كانا متفانيَين في خدمة القطاع، تنظيم النسخة الأولى من مهرجان Festival da Pedra Rachada.
+
+        **2007** – أصدر Cabeção، بالشراكة مع Daniel Mentes «TioDan»، أول دليل مسارات (توبو) لمنطقة Pedra Rachada! وقد أُطلق الدليل خلال النسخة الثالثة من Festival da Pedra Rachada، في حدث واسع الصدى رفع مكانة القطاع وقدّمه إلى ساحة التسلق البرازيلية بأسرها!
+
+        **2009** – حقق المتسلق Rafael Passos أول صعود (FA) لمسار «Projeto Sabará» واقترح له درجة الصعوبة v12، وهو الخط الأكثر كلاسيكية في المنطقة، وما يزال حتى اليوم أصعب مسار بولدر فُتح في القطاع.
+
+        **2012** – نظّم Felipe «Cabeção» وDaniel «TioDan» أول حملة «Ação Pedra Rachada de Cara Nova»، التي شملت تنظيف الممرات وتحسين قواعد الصخور عبر إزاحة الصخور المفككة وإقامة تدعيمات عند الحفر والمنحدرات الحادة، بهدف تطوير القطاع وجعله أكثر أمانًا لممارسة التسلق. وقد أصبحت هذه المبادرات حدثًا تقليديًا في المنطقة.
+
+        **2014** – أُطلق دليل التسلق Guia de Escalada Pedra Rachada Bouldering خلال النسخة العاشرة من مهرجان Festival Pedra Rachada Bouldering احتفاءً بذكرى القطاع، فكان هدية لعشّاق تسلق البولدر وأول دليل تسلق متكامل يُنشر في البرازيل! وقد شهد المهرجان حضور نخبة من أبرز المتسلقين من مختلف أنحاء البلاد!
+      hash_origem: d1af25a5c3519288
+      origem: ia
+    titulo:
+      texto: التاريخ
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  ky1HtFKgCKvjhM:
+    descricao:
+      texto: ينطلق من بداية «Primavera» (43)، وبعد بضع حركات وبدلاً من المتابعة يساراً
+        عبر المقابض الجيدة، يصعد إلى القمة من الجهة اليمنى مروراً بمقطع حاسم تقني.
+      hash_origem: c8ebbd837b31b058
+      origem: ia
+  kzBZEahT1FKpZW:
+    descricao:
+      texto: يبدأ مثل Borboleta (1)، وبدلًا من التوجه إلى الزاوية الصخرية، يصعد مباشرةً
+        عبر خط من الحواف الدقيقة ويعتلي القمة عند أعلى جزء من الكتلة الصخرية.
+      hash_origem: e8a07fc98b0140e4
+      origem: ia
+  l0BtBWhuHMpgoU:
+    descricao:
+      texto: يبدأ من وضعية الوقوف باليد اليسرى على حافة دقيقة واليمنى على مقبض سفلي
+        مقلوب (أندركلينغ) منخفض، ويتسلق بضغط متقابل (كومبريشن) على الحافة الصخرية
+        الدائرية الملساء.
+      hash_origem: 01cf129b550df9d2
+      origem: ia
+  lcfZW2QvYQxkHM:
+    descricao:
+      texto: ينطلق جالساً باليد اليسرى على نتوء صخري واليمنى على مقبض جيد، ويمرّ عبر
+        إفريز صخري ثم يصعد إلى القمة عبر القشرة الصخرية الكبيرة.
+      hash_origem: 670e1ff4d12072b8
+      origem: ia
+  lhMvXrCQSCVEY0:
+    descricao:
+      texto: ينطلق بكلتا اليدين على حافتين دقيقتين صغيرتين في موضع أكثر انخفاضاً تحت
+        السقف الصخري، ثم يلتحق بمسار «Testarossa» (14).
+      hash_origem: d41f9aa60a6a26e4
+      origem: ia
+  lrnM8jDDAlTeqv:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين على حافتين دقيقتين حادتين داخل الشق الصخري
+        الضيق، ويتسلّق نحو اليمين باتجاه الحافة الصخرية.
+      hash_origem: 12262a5a5b801b99
+      origem: ia
+  ltVfeHriXX54zw:
+    descricao:
+      texto: يبدأ من «Proteste já» (59) وينتهي في «Pantaloneta» (47).
+      hash_origem: c6df82cf54783730
+      origem: ia
+  m5KSKHA1BNAond:
+    descricao:
+      texto: يبدأ من وضعية الوقوف على حافتين دقيقتين/بارزتين مقلوبتين (أندركلينغ)،
+        يتبعها حركة قوية نحو مقبض جيد، ثم ينتهي بالمسار نفسه لـ «Taco o fogo» (4).
+      hash_origem: e4fa46e8440490aa
+      origem: ia
+  m8xOBpL7xav5yq:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على حافة بارزة، ويتسلق عبر بعض الحواف
+        الدقيقة، وقبل اعتلاء القمة يعبر عرضيًا إلى اليسار عبر حركة ديناميكية نحو نتوء
+        مدبب/حافة بارزة.
+      hash_origem: 3f01e574a984bc1d
+      origem: ia
+  mFR1T5Vy4nRihH:
+    descricao:
+      texto: يبدأ من «Escala e desescala» (39) وينتهي في «Sai de reto» (43).
+      hash_origem: 09e45c6f7c55430a
+      origem: ia
+  mH9UMRDep84NtG:
+    descricao:
+      texto: المسار الأسهل وصولاً وتدرّجًا على الكتلة؛ يبدأ واقفًا على مقابض جيدة
+        ويتسلق مباشرةً للأعلى حتى اعتلاء قمة سهل.
+      hash_origem: 2af2568a3d4ffd0e
+      origem: ia
+  mO3oa0oNDd0937:
+    descricao:
+      texto: يبدأ واقفًا من البروز الصخري البارز ويعتلي القمة مباشرةً للأعلى مرورًا
+        بالشق الصخري. احذر من المقابض التي قد تنكسر!
+      hash_origem: 55ee0daf59f01463
+      origem: ia
+  mRG7JjKQXHkjVz:
+    descricao:
+      texto: يبدأ من «مقدمة الصخرة» بعد المنصة الصخرية («السطح») مباشرةً، وينتهي في
+        «Teto da aranha» (49).
+      hash_origem: 86ae73b5ab1258e8
+      origem: ia
+  mr3y8M9CmEN5Mm:
+    descricao:
+      texto: بولدر يبدأ من الجلوس بكلتا اليدين مجتمعتين على مقبض جيد في عمق الكهف.
+        ينفّذ بضع حركات قوية للخروج من الكهف، وبدلًا من الصعود مباشرةً عبر النتوءات
+        الصخرية الهشّة، يعبر عرضيًا جهة اليسار لينتهي في «Zafar» (47).
+      hash_origem: 10bb657c29ce3685
+      origem: ia
+  myxuj5Jn4Zoihl:
+    descricao:
+      texto: البداية الجالسة لمسار «Aderência» (3)؛ تبدأ باليد اليسرى على حافة جانبية
+        صغيرة واليمنى ممتدةً على حافة دقيقة أخرى.
+      hash_origem: 2da11281ccde9914
+      origem: ia
+  n0oAaiAr9TODeg:
+    descricao:
+      texto: مسار بولدر يتطلب حركة بداية تقنية للغاية؛ يبدأ من وضعية الوقوف باليد
+        اليسرى على مقبض أملس دائري (سلوبر) بالضغط المتقابل واليمنى على مقبض سفلي مقلوب
+        (أندركلينغ) منخفض، وينتهي عبر مسار «Verticale» (20).
+      hash_origem: 648ae441a6c26f40
+      origem: ia
+  n2lQJAYPpovSwh:
+    descricao:
+      texto: يبدأ بكلتا اليدين على الحواف الدقيقة عند حافة السقف مباشرة يسار الشجرة،
+        ويواصل بخط مستقيم عبر النتوءات الصخرية الصغيرة.
+      hash_origem: 8ea2ac3f79a34f27
+      origem: ia
+  nACBX89aEy56A5:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين معاً على إفريز مثلث الشكل ويتسلّق بخط مستقيم.
+      hash_origem: 06ac1700d0446f7f
+      origem: ia
+  nDW5ChYkfFHJMg:
+    descricao:
+      texto: مسار فرعي من «Corona» (32) يبدأ من بداية «Chivas SDS» (23)، ويدخل في
+        «Backer» (19) لينتهي في «Hanuman» (17).
+      hash_origem: a7d52f4499861a8a
+      origem: ia
+  nIymZQz8SYLnRY:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين معاً على مقبض محدّب، ويتابع عبر الشق الصخري
+        وصولاً إلى اعتلاء سهل للقمة.
+      hash_origem: 1918a3d35d94ca63
+      origem: ia
+  nKJb8UpDlIxoSL:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين معاً على مقبض كبير ويتسلق صعوداً بشكل مباشر.
+      hash_origem: 39420bfbd49337a9
+      origem: ia
+  njmE5ITmXutiN8:
+    descricao:
+      texto: يبدأ من «Buraco negro» (59) وينتهي في «Hard crimp» (44).
+      hash_origem: 92eef6e46452b589
+      origem: ia
+  nsF3x2WBZncYhf:
+    descricao:
+      texto: يبدأ جالسًا بجمع اليدين على حواف دقيقة/جيوب صخرية، ثم يتسلق بشكل قطري
+        نحو اليسار عبر حواف دقيقة.
+      hash_origem: 439f86d884913242
+      origem: ia
+  o5VAuvJWTiwCwG:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين معاً على حافتين دقيقتين/نتوءين صخريين، ثم ينفّذ
+        حركة قوية وصولاً إلى نقطة بداية «Aresta visual» (9) ويكمل المسار نفسه حتى
+        النهاية.
+      hash_origem: 27cc6f615ac2ba3e
+      origem: ia
+  oCcydj1LyWLKpw:
+    descricao:
+      texto: يبدأ مثل «No stress the boulder» (5)، لكنه ينتقل من الحافة البارزة باتجاه
+        الزاوية الصخرية مرورًا بحافة دقيقة جيدة.
+      hash_origem: bd4d0e7c33966561
+      origem: ia
+  oF1je6BKxun04P:
+    descricao:
+      texto: يبدأ من الوقوف باليدين على حافتين بارزتين، ويعبر عرضيًا نحو اليمين ثم
+        يعتلي القمة.
+      hash_origem: 81df111627511cd3
+      origem: ia
+  oIA7VJYDSydyTf:
+    descricao:
+      texto: يبدأ واقفاً باليدين على الحواف الدقيقة في منتصف الكتلة الصخرية، ويجتاز
+        قطرياً نحو اليسار عبر خط من الحواف الدقيقة.
+      hash_origem: b569360edf4ee727
+      origem: ia
+  oYfnw194M0Ql5A:
+    descricao:
+      texto: يبدأ مثل «Teto da aranha» ويعتلي القمة من الجهة اليمنى للسقف الصخري مرورًا
+        بحركة غاستون.
+      hash_origem: 16c4fc6997667bf5
+      origem: ia
+  oedGgIEHDEjLyk:
+    conteudo:
+      texto: |-
+        # السياحة البيئية
+
+        في مدينة Sabará، يمكن ممارسة السياحة البيئية بشكل رئيسي في قريتَي Arraial Velho وPompéu الصغيرتين الواقعتين على امتداد طريق Estrada Real. كما تحتضن المدينة محمية Serra da Piedade البيئية الخلّابة (APA)، التي تُعدّ Pedra Rachada جزءًا منها. وبفضل غطائها النباتي المكوّن من المروج الحديدية الصخرية، تزخر هذه المحمية بتنوع بيولوجي غنيّ، ويمكن فيها القيام بعدة جولات عبر مساراتها الممتدة داخل الغابة الأطلسية.
+
+        في هذه المناطق يحظى الزائر بتواصل فريد مع البيئة الطبيعية؛ حيث يمارس كثير من الرياضيين رياضة المشي في الطبيعة وركوب الدراجات الجبلية وتسلق البولدر، كما تتوفر جولات ركوب الخيل في مناطق معيّنة.
+
+        وإلى جانب تعزيز رفاه السكان المحليين، تتيح السياحة البيئية تواصلًا أعمق بين الإنسان والطبيعة وتخلق علاقةً جديدةً تشجّعه على صون الموارد الطبيعية وتقدير الحياة؛ إذ تُعدّ من أبرز وسائل التعليم المستدام وبناء الوعي البيئي من خلال التعرّف المباشر إلى البيئة.
+
+        ![التأمل والأنشطة في الطبيعة ضمن محمية Serra da Piedade البيئية](imagens/ecoturismo_p0_i0.webp)
+
+        كما يمكن في Sabará زيارة عدد من المتنزهات البيئية مجانًا:
+
+        ## Parque Eco Pedagógico Quinta dos Cristais
+
+        يضم المتنزه مساحةً خضراء واسعة في الجزء الجنوبي من المدينة، على الطريق المؤدي إلى Olaria في حي Adelmolândia. ويشتمل على معالم متنوعة مثل متحف تاريخ العبودية (Museu Temático da Escravidão)، ومتحف التحف القديمة (Museu de Antiguidades)، ومتحف النحت متناهي الصغر (Museu da Nanoescultura)، إضافةً إلى مسارات للمشي، وإطلالات بانورامية رائعة على المنطقة، وينابيع وجداول مائية. يفتح المتنزه أبوابه للجمهور في عطلات نهاية الأسبوع والأعياد من الساعة 11:00 صباحًا حتى 19:00 مساءً، والدخول مجاني.
+
+        - **العنوان:** Rua Gavião, 1 - Adelmolândia
+        - **معلومات:** www.quintadoscristais.com.br / (31) 3671-3241.
+
+        ## Parque Natural Municipal Chácara do Lessa
+
+        على بُعد أمتار قليلة من المركز التاريخي، يمكن للزائر التأمل في الطبيعة وزيارة أطلال ومناجم متبقية من القرنين الثامن عشر والتاسع عشر. ومن منصة المشاهدة تتوفر إطلالة بانورامية رائعة على المنطقة، مع خيارات لمسارات تعريفية بالطبيعة ونزهات مشي قصيرة. يفتح المتنزه من الثلاثاء إلى الأحد، من الساعة 08:00 صباحًا حتى 16:00 مساءً، والدخول مجاني.
+
+        - **العنوان:** Rua Arthur Lima Júnior, s/nº - Terra Santa
+        - **معلومات:** semma@sabara.mg.gov.br / (31) 3671-2282 / (31) 3672-7694
+
+        ## Bosque Alfredo Machado
+
+        يقع في المركز التاريخي، ويضم مساحات خضراء ومشتلًا للنباتات وشلالًا ومسارات قصيرة ومنطقة استراحة ومضمارًا للمشي، كما يحتضن حاليًا مقر الأمانة البلدية للبيئة. يفتح المتنزه من الثلاثاء إلى الأحد، من الساعة 08:00 صباحًا حتى 16:00 مساءً، والدخول مجاني.
+
+        - **العنوان:** Av. Serafim Mota Barros s/n – Centro
+        - **معلومات:** semma@sabara.mg.gov.br / (31) 3671-2282 / (31) 3672-7694
+      hash_origem: 36363a82ee5297eb
+      origem: ia
+    titulo:
+      texto: السياحة البيئية
+      hash_origem: 8c1e7a6094d91d83
+      origem: ia
+  oqgqj8KsgyyVbf:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على نتوء بارز كبير ويتسلق نحو اليمين ليُنهي
+        المسار عبر مقابض جيدة.
+      hash_origem: e0b6287000c7d3f0
+      origem: ia
+  ox58e5UmPF2xTL:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على مقبض جيد، ويعبر أفقياً نحو اليسار عبر
+        البروز الصخري لينتهي عبر مسار «Destino oposto» (4).
+      hash_origem: ab7cb022edbb6ea4
+      origem: ia
+  oy3HCAmP1NNxTJ:
+    descricao:
+      texto: يبدأ من الوقوف بكلتا اليدين مجتمعتين على مقبض مقلوب، ويتسلق باستقامة.
+      hash_origem: b8ec0db0f2eed07e
+      origem: ia
+  p1HSEXAv0ionNk:
+    descricao:
+      texto: يبدأ من الجلوس باليد اليسرى على نتوء مدبب/حافة دقيقة واليمنى على مقبض
+        أملس (سلوبر)، ويدخل في نهاية «Bagagem» (21).
+      hash_origem: db52730ce0be54cb
+      origem: ia
+  p8CcIcovwoFCGv:
+    descricao:
+      texto: ينطلق بكلتا اليدين معاً على إفريز مستدير مقلوب في السقف، وينفّذ حركات
+        مذهلة للخروج من الكهف والصعود إلى القمة في واحد من أصعب وأكثر مسارات Pedra
+        Rachada تطلّباً! كما توجد بداية وقوف لهذا المسار بوضع اليد اليسرى عالياً على
+        الحافة الدقيقة واليمنى على الإفريز المستدير المقلوب، ويُعرف باسم «Medalha
+        de lata» (رقم 7، V9).
+      hash_origem: 094d74d055ce55e5
+      origem: ia
+  pGCz7pTq0xq4ZR:
+    descricao:
+      texto: يبدأ من الجلوس باليد اليسرى على حافة بارزة واليمنى على حافة دقيقة مجاورة،
+        ويتابع مباشرةً نحو صعود قمة غريب.
+      hash_origem: 6974b775401272f4
+      origem: ia
+  pOPzkaXSaMBhLe:
+    descricao:
+      texto: يبدأ بكلتا اليدين مجتمعتين في التجويف الدائري الأملس أسفل السقف، ويتسلق
+        نحو اليسار باتجاه الزاوية الصخرية.
+      hash_origem: 00919a1e83c73770
+      origem: ia
+  pYn9qgamHOWUOh:
+    descricao:
+      texto: يبدأ من وضعية الجلوس بكلتا اليدين معًا على مقبض سفلي مقلوب (أندركلينغ)،
+        ثم يندمج في مسار «Medalha» (22).
+      hash_origem: 884ea1c47b0b94c8
+      origem: ia
+  paDvpeVAUzHPOh:
+    descricao:
+      texto: ينطلق جالساً بكلتا اليدين على إفريزين واضحين، ويتسلّق عبر الحواف الدقيقة
+        ليصعد إلى القمة من الجهة اليسرى للكتلة.
+      hash_origem: 8db996681b9597b2
+      origem: ia
+  peoSaKCrDorXT8:
+    descricao:
+      texto: يبدأ مثل «Fenda do biquíni» (14) ويتجاوز القمة إلى يمين النتوء الصخري
+        البارز.
+      hash_origem: 1aed46fdeb2da301
+      origem: ia
+  pwghcmmhGG1oKX:
+    conteudo:
+      texto: |-
+        # عن المؤلفَين
+
+        ![Luca Portilho وNathalia Daneliczin](imagens/sobre_os_autores_p0_i0.webp)
+
+        Luca رياضي منذ نعومة أظفاره. وُلد في 21 مارس 1988 بمدينة Uberlândia في ولاية Minas Gerais، حيث كان يركض في كل اتجاه. وفي سن الثانية عشرة انتقل إلى Vila Velha، وهناك أمضى سنوات مراهقته ومارس رياضات متنوعة مثل سباقات المغامرة والترايثلون وركوب الأمواج. وفي عام 2010 تعرّف على التسلق ووقع في غرامه! انتقل إلى Belo Horizonte في سن الثانية والعشرين وما يزال يقيم فيها حتى اليوم. يعمل مصمّم مسارات تسلق (Route-setter) في صالة تسلق، كما يعمل فني تجهيز وتركيب هياكل (Rigger) في Cirque du Soleil. وماذا يفعل في أوقات فراغه؟ يشاهد فيديوهات التسلق ويتسلّق. يعشق مسارات البولدر الكلاسيكية، غير أن شغفه الأكبر يبقى لمسارات الحبل والجدران العالية. متعطش للتحديات ويحلم بالتسلق في فرنسا، مهد هذه الرياضة. ومن أحلامه أيضًا الانتقال إلى قلب الطبيعة والعيش عند سفح جبل حافل بالمسارات الكلاسيكية. يمرّ اليوم بمرحلة جديدة في مسيرته المهنية بعد إصدار أول دليل تسلق له، ويعتزم نشر أدلة جديدة قريبًا إدراكًا منه لأهمية هذا العمل لمجتمع المتسلقين في البرازيل.
+
+        إنه شغوف بالحياة والطبيعة ويحمل قلبًا كبيرًا؛ وهو أكثر متسلق شغفًا أعرفه.
+
+        أنا لاعبة كرة طائرة سابقة — لعبتُ من سن الثامنة حتى الحادية والعشرين، ومثّلتُ المنتخب البرازيلي للفئات السنية من سن 14 إلى 17 عامًا، وشاركتُ في ستة مواسم من دوري السوبر (Superliga)، وأدين لهذه الرياضة الرائعة بكل ما حققتُه وتعلمتُه حتى اليوم وبالصداقات الرائعة التي أعتز بها — كما أنني طالبة إدارة أعمال. ابنة Belo Horizonte الشغوفة بمدينتها، وبالأزهار والبحر والشمس والحياة. حلمي أن أسافر حول العالم وأغذّي روحي وأتزوّد بالمعرفة وأكون إنسانة أفضل يومًا بعد يوم. أؤمن بأن الحقيقة والصدق قادران على تغيير العالم، وأن السعادة مسؤوليتنا ويجب أن نحتضنها كل يوم بأن نعيش بأفضل صورة ممكنة ونفعل الخير ونحبّ بصدق. وُلدتُ في 26 أغسطس 1991 واسمي Nathalia Daneliczin. هذا هو أول كتاب منشور لي، وما زلت آمل أن أكتب وأنشر مزيدًا من الأفكار في المستقبل.
+      hash_origem: 6064a77a744a5676
+      origem: ia
+    titulo:
+      texto: عن المؤلفَين
+      hash_origem: 48b3c97d72bf1f08
+      origem: ia
+  pzEIJUulJ484co:
+    descricao:
+      texto: اختبار حقيقي للتحمّل يتسلق كامل حافة الكتلة الصخرية من طرف إلى آخر.
+      hash_origem: 4d2bd448a5ee1c83
+      origem: ia
+  q1B1CcWGgGZD7y:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على مقبض كبير إلى يمين الحافة الزاوية (أريت)،
+        ثم يعبر عرضيًا نحو اليسار ويُنهي المسار مثل «Carioquinha» (15).
+      hash_origem: 7e02badb5539fa3d
+      origem: ia
+  qBvZz7GdYnhVKe:
+    descricao:
+      texto: يبدأ بكلتا اليدين معاً على حافة بارزة كبيرة مثلثة الشكل، ويتسلق قطرياً
+        نحو اليمين ليعتلي القمة عبر مقابض محدّبة.
+      hash_origem: d3e1e216a0ac6661
+      origem: ia
+  qFehUUpPqzUToA:
+    descricao:
+      texto: ينطلق بكلتا اليدين معاً على إفريز/تجويف إصبعي منزلق في السقف، ويتسلّق
+        بخط مستقيم لينتهي عبر مسار «Oval» (29).
+      hash_origem: d0200e289d2b0de3
+      origem: ia
+  qMm3dXKo8O21un:
+    descricao:
+      texto: يبدأ باليدين على حافة مائلة زلقة كبيرة، ويتسلق باستقامة عبر حواف دقيقة.
+      hash_origem: 4e8755a81f90d249
+      origem: ia
+  qPeywhSgAIVSpS:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على إفريز مقلوب، ويتسلّق بالضغط المتقابل
+        على «الكتلة البارزة» ثم يعبر السقف من الجهة اليمنى مروراً ببعض القشور الصخرية
+        ومقابض القرص، ويصعد إلى القمة عبر «المدخنة» الصخرية.
+      hash_origem: be308335750af60f
+      origem: ia
+  qVOo6g5kmbH7XL:
+    descricao:
+      texto: يبدأ بكلتا اليدين معًا على مقبض كبير واسع، ثم يمر عبر قشرة صخرية ويُنهي
+        المسار مباشرةً للأعلى.
+      hash_origem: 6a291ae961f07946
+      origem: ia
+  qWfML9BEmH1wSF:
+    descricao:
+      texto: يبدأ مثل «Nova era» (30) وينتهي مثل «Yabadabadoo» (29).
+      hash_origem: 69761d38759f46af
+      origem: ia
+  qXsbKftz6eEoGs:
+    descricao:
+      texto: يبدأ من الوقوف باليد اليسرى على حافة دقيقة واليمنى بقبضة غاستون، ويتسلق
+        باستقامة.
+      hash_origem: 0a5eb407c0d99931
+      origem: ia
+  qaUP5qpVGiRyTi:
+    descricao:
+      texto: يبدأ مثل «Escala e desescala» (39) وينتهي في «Ziglyn» (42).
+      hash_origem: 318b1ae642d88a35
+      origem: ia
+  qbMma91ipsZUmL:
+    descricao:
+      texto: يبدأ باليد اليمنى على حافة الضغط العكسي في الكتلة البارزة («módulo»)
+        أسفل السقف، واليسرى ممدودةً على اتساعها على حافة بارزة أخرى بالضغط المتقابل،
+        مع حركتين قويتين للدخول في «Módulo» (18). يكمن المقطع الحاسم لهذا البولدر
+        في شدّ الجسم جيدًا لتجنّب ملامسة الصخرة السفلية.
+      hash_origem: b365dc6e05ce13eb
+      origem: ia
+  qcDWRtEs50DkL8:
+    descricao:
+      texto: يبدأ من الجلوس باليدين متقاربتين على حافتين دقيقتين منخفضتين إلى يسار
+        بداية «Zafar» (47)، ويتسلق بشكل قطري نحو اليسار مرورًا بحواف بارزة مقلوبة.
+      hash_origem: 5f3dc90f8989f03f
+      origem: ia
+  rGrYYEmxExufIw:
+    conteudo:
+      texto: |-
+        # تقديم
+
+        عندما خطرت لصديقي المقرّب فكرة إعداد دليل تسلق لمنطقة Pedra Rachada في يونيو من العام الماضي، أعترف أنني شعرت بالقلق. فلم تكن ثقافة أدلة المسارات (التوبو) في البرازيل راسخة بعد؛ إذ كانت الأدلة المتوفرة آنذاك من إعداد شغوفين بالرياضة لم يكن بوسعهم التفرغ التام لتطوير أدلة أكثر إتقانًا وتفصيلًا. وإضافةً إلى ذلك، بدا العمل على حصر جميع صخور البولدر وخطوط التسلق شاقًا ومعقّدًا وطويلًا على شخص واحد فقط.
+
+        وبعد فترة، بدأتُ أدرك المسار الذي يتّخذه المشروع وأهمية هذا العمل لمجتمع المتسلقين في بلادنا.
+
+        انخرطتُ في المشروع، وغيرتُ مكان سكني، وبدأتُ أساعد في جمع بيانات المسارات ومعلومات مدينة Sabará وكل ما يلزم للدليل. كنّا نتحدث عن التسلق والبولدر وPedra Rachada على مدار أربع وعشرين ساعة يوميًا؛ على الفطور، والغداء، وفي الظهيرة، وعلى العشاء، وفي السرير. وفي أعياد ميلاد الأصدقاء، وأثناء كأس العالم 2014، وفي طابور السينما، وأحيانًا حتى أثناء عرض الفيلم — بل إننا لم نعد نذهب إلى السينما أصلًا حتى انتهينا من الكتاب.
+
+        حظينا بمساعدة الكثير من الأصدقاء، لكننا أنجزنا معظم العمل كثنائي، وهي مهمة شاقة على عامل بناء ولاعبة كرة طائرة سابقة. لقد فقدتُ العدّ لعدد المرات التي ذهبنا فيها إلى Pedra Rachada منذ انطلاق المشروع. كدحنا ليلًا ونهارًا — الساعة الآن 3:47 فجرًا — وعملنا بجدّ لتقديم أفضل محتوى لجمهور يعشق ما يمارسه.
+
+        التقط ستة من أفضل مصوّري التسلق في البرازيل صورًا رائعة، وولدت علامة Pedra Rachada Bouldering على يد مصمّم موهوب من Belo Horizonte، وبدأ دليل التسلق Pedra Rachada Bouldering يتّخذ شكله النهائي.
+
+        لقد كانت كل دقيقة تستحق العناء.
+
+        يدين Luca للتسلق بفلسفته في الحياة، وبصحته، وببهجة عيشه. لا أعرف شخصًا أكثر شغفًا بالتسلق منه، وهذا الشغف ستلمسه هنا، في أروع دليل تسلق أُنتج في البرازيل على الإطلاق!
+
+        **Nathalia Daneliczin**
+      hash_origem: ccf14375baed9e08
+      origem: ia
+    titulo:
+      texto: تقديم
+      hash_origem: 23a32037cec96b7e
+      origem: ia
+  rRyWAHegxv7RNe:
+    descricao:
+      texto: بولدر مخصّص لحركة اعتلاء القمة (مانتل)، يبدأ من الجلوس باليدين على الحافة
+        العليا.
+      hash_origem: 889bec709e2c39d2
+      origem: ia
+  rSnTo0oL4fdxAU:
+    descricao:
+      texto: يبدأ من أعمق مقبض داخل الكهف الصخري، ويمر عبر مقبض كبير مائل (سلوبي)
+        ليعتلي القمة عبر الفتحة الواقعة بين الكتل الصخرية.
+      hash_origem: 1260f38a2afeac5b
+      origem: ia
+  rdgXwLYq9J77Sr:
+    descricao:
+      texto: مسار فرعي من «Serra Malte» (30) ينطلق من «Chivas» (21)، ويدخل في «Backer»
+        (19) لينتهي في «Hanuman» (17).
+      hash_origem: a0ccfb797ab24e61
+      origem: ia
+  rfBHek5ZFDLvgM:
+    descricao:
+      texto: يبدأ مثل «Dreadlock» (4)، ثم يعبر عرضيًا نحو اليمين عبر القشرة الصخرية
+        الكبيرة ويعتلي القمة مباشرةً للأعلى.
+      hash_origem: b70334d46a5e5502
+      origem: ia
+  ruK2ChvKCGHihG:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين على قبضتي غاستون ويصعد إلى القمة من الجزء المنخفض
+        للكتلة.
+      hash_origem: 1c0f2e0992012bbe
+      origem: ia
+  s4f7XudTyJSRQM:
+    descricao:
+      texto: يبدأ من حافتين دقيقتين منخفضتين جدًا وينتهي في «Marrentin carioca» (15).
+      hash_origem: 592cfe0024a48f4c
+      origem: ia
+  s57EkrSm1rRHf9:
+    descricao:
+      texto: يبدأ من وضعية الجلوس بكلتا اليدين معًا على حافة بارزة عند الحافة الصخرية
+        (الأريت)، ويتبعها صعودًا حتى القمة.
+      hash_origem: d5866831787a9a27
+      origem: ia
+  sV2KwpHieKKL57:
+    descricao:
+      texto: يبدأ من الجلوس باليد اليسرى على حافة بارزة واليمنى على تجويف صخري/حافة
+        بارزة.
+      hash_origem: 5e8c4f37713adf3e
+      origem: ia
+  sZIwmA414YiZnR:
+    descricao:
+      texto: يبدأ من الجلوس بكلتا اليدين مجتمعتين على حافة بارزة جيدة، ويتسلق عبر
+        مقابض جيدة ويعتلي القمة جهة اليسار.
+      hash_origem: 5e589cbe6867cb19
+      origem: ia
+  sdhkyi0zRxcLed:
+    descricao:
+      texto: يبدأ باليدين على مقبضين كماشيين/حافتين بارزتين أسفل السقف الصغير، ويتسلق
+        باستقامة.
+      hash_origem: c725e313ab7b957c
+      origem: ia
+  sxdZPRBR1hC0Ix:
+    descricao:
+      texto: تفرّع من «Invasorzinho» (19) يواصل العبور العرضي نحو اليمين لينتهي في
+        «The Doors» (28).
+      hash_origem: 168262a1f1d4644e
+      origem: ia
+  szLrJ03hLBMTXy:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين على مقبضين جيدين، ويتسلّق حتى يدخل في مسار
+        «Jurubeba» (18) ويكمل حتى نهايته. وإذا انتهى في «Hanuman» (17) فإنه يشكّل
+        مسار «Múltipla escolha» (V8).
+      hash_origem: 0082bbd43ce74d92
+      origem: ia
+  t3IZuF38yZU4TF:
+    descricao:
+      texto: يبدأ واقفًا بكلتا اليدين معًا على مقبض كبير، ويتسلق عبر خط من الحواف
+        الدقيقة بشكل قطري نحو اليسار.
+      hash_origem: 8940b6909cc5fbe8
+      origem: ia
+  tGJjFXF4luW3Sl:
+    descricao:
+      texto: تفرّع من «Amanhã vai ser outro dia» (26) يبدأ من «Janis Joplin» (23).
+      hash_origem: 6d814dc7cc15412a
+      origem: ia
+  tMSHq1RCIEaCim:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين على حافتين دقيقتين ويتسلق التكوين الصخري الشبيه
+        بـ«الموجة».
+      hash_origem: d4981a699cecc782
+      origem: ia
+  tRyDwsk7WLKaYt:
+    descricao:
+      texto: امتداد لمسار «Gastón a la meson» (7) ببداية منخفضة من جيبين صخريين أسفل
+        منه.
+      hash_origem: c14ce3a9f234952a
+      origem: ia
+  tgsjTugwgyR4wq:
+    descricao:
+      texto: المقطع العلوي من مشروع الشق الصخري. يبدأ واقفاً على حافتين دقيقتين/إفريزين
+        صغيرين داخل الشق، ثم ينفّذ سلسلة من الحركات القوية دون موطئ قدم وصولاً إلى
+        المقابض الجيدة، وينتهي عبر مسار «Aresta visual» (9).
+      hash_origem: 5d259e7ea4c33e54
+      origem: ia
+  tjK6SZyPJR89bd:
+    descricao:
+      texto: يبدأ جالسًا باحتضان الصخرة، مع اليد اليمنى على مقبض كبس (بينش)/مقبض كبير
+        واليسرى داخل الكهف على حافة دقيقة، ثم يتسلق بشكل قطري نحو اليسار على الجدار
+        العمودي عبر حواف دقيقة. وعند اعتلاء القمة عبر «Quero mais» (58) يصبح المسار
+        Armadeira (V7).
+      hash_origem: 768cbd4e9d9181c7
+      origem: ia
+  tmbl883ZxStVLU:
+    descricao:
+      texto: يبدأ مثل «Hard core» (33) ويعبر عرضيًا حتى الحافة الزاوية (أريت) اليمنى
+        للكتلة، ليُنهي المسار مثل «Rave» (38).
+      hash_origem: 1992af51482aaac3
+      origem: ia
+  tvaWjboex3AXb1:
+    descricao:
+      texto: يبدأ جالساً باليدين على مقبضين مقلوبين في السقف الصخري ويتسلق قطرياً
+        نحو اليمين.
+      hash_origem: 94420591188ec92e
+      origem: ia
+  tzf2d1BeT5vvB2:
+    descricao:
+      texto: يبدأ باليد اليمنى على حافة الضغط العكسي في الكتلة البارزة أسفل السقف،
+        واليسرى بقبضة غاستون على الحافة الدقيقة فوق السقف مباشرةً. يتسلق باستقامة
+        مرورًا بمقابض متنوعة الأساليب ويعتلي قمة الصخرة.
+      hash_origem: 42a5b1b811ed522a
+      origem: ia
+  u29cekP2By8WEh:
+    descricao:
+      texto: يبدأ من «Rolling Stones» (24)، وبدلًا من الصعود مباشرةً عبر البروز الصخري
+        يعبر عرضيًا نحو اليسار حتى حواف «Invasorzinho» (19) ليُنهي المسار عبره. وعند
+        البدء من «Janis Joplin» (23) يصبح المسار Woodstock (V10).
+      hash_origem: a605acdb7f44d434
+      origem: ia
+  u3GH2EF68VFGaY:
+    descricao:
+      texto: يبدأ جالساً باليد اليمنى داخل تجويف إصبعي (بوكت) واليسرى على إفريز منزلق،
+        وينفّذ سلسلة حركات تتطلّب توتراً جسدياً عالياً حتى الحافة العلوية، ثم يخرج
+        إلى القمة عبر حركة مانتل تقنية.
+      hash_origem: 71c2fe384b5ef576
+      origem: ia
+  uFP6AiK9oJPbp0:
+    descricao:
+      texto: نسخة بديلة من Gaston as avessas (24)، مع الخروج إلى قمة «Ergot» (26).
+      hash_origem: 722404a4794975cf
+      origem: ia
+  uLcbrhyvMrCjNU:
+    descricao:
+      texto: أحد أوائل مسارات البولدر التي فُتحت في القطاع. يبدأ مثل «Velocípede»
+        (6) ويتجه صعودًا نحو اليمين مرورًا بمقبض كبير، ثم مقبض معكوس، ومقبض مائل (سلوبر)
+        وصولاً إلى البروز الصخري البارز، ليُنهي المسار مباشرةً للأعلى عبر مقابض جيدة.
+      hash_origem: 343868a4ca028166
+      origem: ia
+  urgscxU5OKv7Bx:
+    descricao:
+      texto: "قطاع يضم تركّزًا كبيرًا من مسارات البولدر، خصوصًا من الدائرة الصفراء؛
+        كما أن قطاع Deslize هو موطن البولدر صاحب أكبر عدد من الإتمامات المسجلة على
+        موقع 8a.nu، وهو المسار الكلاسيكي الشهير «Lua cheia» بدرجة V5. ويضم هذا القطاع
+        أيضًا أول بولدر فُتح على سقف في Pedra Rachada، وهو المسار الرائع «Terceira
+        entrada» بدرجة V7، إلى جانب العديد من الكلاسيكيات الأخرى مثل القفزة الديناميكية
+        في «Carne moída» بدرجة V6، ومسار «Deslize» بدرجة V8، و«Hey Fred» بدرجة V10
+        بأروع تجسيد لأسلوب الضغط المتقابل في Pedra Rachada!\n\n## الوصول (15 دقيقة)\n\nللوصول
+        إلى هذا القطاع انطلاقًا من موقف «Estacionamento 2»، اسلك الدرب الرئيسي أمامك
+        مباشرةً وتابع السير باستقامة. بعد تجاوز «Bloco 1» على يمينك، اتبع الدرب الصاعد
+        بموازاتها لمدة دقيقتين إضافيتين لتصل إلى أول كتلة صخرية في هذا القطاع، وهي
+        «Lua cheia». وتقع جميع الكتل الأخرى على بُعد أقل من 50 مترًا من هناك.\n\n##
+        خريطة الكتل الصخرية\n\n![خريطة تخطيطية لكتل قطاع Deslize الصخرية](imagens/setor_deslize_p1_i1.webp)\n\n###
+        الكتل الصخرية\n- **A** – Lua Cheia\n- **B** – Deslize\n- **C** – Pequenino\n-
+        **D** – Bagagem\n- **E** – Hey Fred\n- **F** – Bom Boulder\n- **G** – Rei
+        Leão\n- **H** – Musgo Centenário\n- **I** – Zafar\n\n### تفرّع الدروب\n- درب
+        نحو الشمال الغربي إلى **قطاع Yin Yang**\n- درب نحو الغرب إلى **قطاع Rolling
+        Stones**\n- درب من الشرق قادمًا من **قطاع Entrada**\n- درب نحو الجنوب الشرقي
+        إلى **قطاع Sono do Calango**\n\n## مسارات البولدر الكلاسيكية\n\n- **42. Musgo
+        centenário** – V1\n- **1. Rala peito** – V2\n- **6. Lua cheia** – V5\n- **15.
+        Terceira entrada** – V7\n- **21. Bagagem** – V6\n- **11. Deslize** – V8\n-
+        **26. Hey Fred** – V10\n\n> «ليس الأهم بلوغ القمة، بل المحاولة وتعلّم شيء
+        ما على طول الطريق.»  \n> — *Ester Sabadell*\n\n![متسلق على بولدر كلاسيكي مع
+        إطلالة بانورامية على السلسلة الجبلية](imagens/setor_deslize_p3_i0.webp)\n\n![متسلق
+        ينفّذ حركة خطاف الكعب على سقف صخري](imagens/setor_deslize_p5_i0.webp)\n\n>
+        «الوقت يكفي ويزيد لمن يُحسن استغلاله.»  \n> — *Leonardo Da Vinci*\n\n![متسلق
+        يعتلي قمة كتلة صخرية مهيبة](imagens/setor_deslize_p7_i0.webp)\n\n![متسلق على
+        سقف ذي بروز صخري مع بحر من السحب في الخلفية ومراقب أمان يحمل كراش باد](imagens/setor_deslize_p9_i0.webp)\n\n![المشروع:
+        Expedição Am420nia 2015 في Salto Angel، فنزويلا](imagens/setor_deslize_p10_i0.webp)\n\n*Salto
+        Angel، فنزويلا. 979 مترًا، أعلى شلال في العالم. المشروع: Expedição Am420nia
+        2015. تفضل بزيارة الموقع am420nia.com لتعرف كيف تشارك في هذه المغامرة.*\n\n![لقطة
+        مقربة ليدي المتسلق على المقابض الصخرية](imagens/setor_deslize_p11_i0.webp)"
+      hash_origem: 28114cfa84aecdba
+      origem: ia
+  v2GePxaARzQw4x:
+    descricao:
+      texto: يبدأ من الوقوف باليدين على حافتين دقيقتين، ويتسلق باستقامة عبر جدار عمودي
+        تقني بلا مواطئ أقدام.
+      hash_origem: 87d8c004a9a3c2ec
+      origem: ia
+  vF8RZ3qWHTpOZg:
+    descricao:
+      texto: يبدأ من الجلوس باليدين على حافة السقف الصغير، ثم يعتلي القمة.
+      hash_origem: 4a54c046dec63248
+      origem: ia
+  vFO52j09RcWfMT:
+    descricao:
+      texto: يبدأ جالساً واليد اليسرى في تجويف صخري (بوكيت) واليمنى على حافة دقيقة،
+        ثم يتسلق حافة الصخرة (الأريت).
+      hash_origem: 8a6c95380853b273
+      origem: ia
+  vRSD9c4FX1Cj6x:
+    descricao:
+      texto: يبدأ من بداية «Tangente» (3) ويواصل بخط مستقيم عبر الواجهة ذات الميلان
+        الخارجي الخفيف.
+      hash_origem: 9136969303d51a3a
+      origem: ia
+  vTCuBTiO5Vxa50:
+    descricao:
+      texto: "قطاع يضم أصعب مشاريع منطقة Pedra Rachada، وبعضها امتدادات للمسار الكلاسيكي
+        «Abrigo de ferro»، وهو مسار صلب بدرجة V11 ذو حركات فريدة من نوعها. كما تضم
+        كتلة «Fogos de Vênus»، التي تسند كتلة «Abrigo de Ferro»، بعضاً من أمتع مسارات
+        التسلق العمودي في المنطقة بأكملها. أما كتلة «Tubarão» فتتميّز بواحد من أكثر
+        الأسقف الصخرية استكشافاً في Pedra Rachada، مع العديد من الخطوط والمسارات الفرعية
+        الرائعة التي تضمن لمتسلّقي الدائرة الصفراء قدراً كبيراً من المتعة!\n\n## الوصول
+        (25 دقيقة)\n\nللوصول إلى هذا القطاع، انطلاقاً من «Estacionamento 2» (موقف
+        السيارات 2)، اتبع المسار الرئيسي الذي يمر يسار «Bloco 1» ويمين كتلة «Lua cheia»
+        واصعد حتى كتلة «Rolling Stones». من هناك يتوفر خياران: للوصول إلى كتلتي «Fogos
+        de Vênus» و«Abrigo de ferro»، التفّ حول كتلة «Rolling Stones» من الجهة اليسرى
+        واسلك الدرب الصاعد نحو اليمين لمدة 3 دقائق. أما للوصول إلى «Tubarão» وبقية
+        الكتل، فالتفّ حول كتلة «Rolling Stones» من الجهة اليمنى واسلك أول درب عريض
+        نحو اليسار صعوداً لمدة 5 دقائق.\n\n## مسارات البولدر الكلاسيكية\n\n- **3.
+        Fogos de Vênus** – V2\n- **2. Vênus** – V3\n- **15. Tubarão** – V5\n- **21.
+        Chivas** – V7\n- **6. Abrigo de ferro** – V11\n\n![متسلّق يمسك بحافة دقيقة
+        في سقف صخري](imagens/setor_tubarao_p3_i0.webp)\n\n## كتل القطاع\n\n- **الكتلة
+        A – Fogos de Vênus**: مسارات البولدر من 1 إلى 5.\n- **الكتلة B – Abrigo de
+        Ferro**: مسارات البولدر من 6 إلى 10.\n- **الكتلة C – Meteoro**: مسارا البولدر
+        11 و12.\n- **الكتلة D – Tubarão**: مسارات البولدر من 13 إلى 37.\n- **الكتلة
+        E – Hindu**: مسار البولدر 38.\n- **الكتلة F – Ganesh**: مسار البولدر 39.\n-
+        **الكتلة G – Croissant**: مسارا البولدر 40 و41.\n- **الكتلة H – Túnel do Vento**:
+        مسارا البولدر 42 و43.\n\n![متسلّق يتجاوز الحافة العلوية ممسكاً بحواف دقيقة](imagens/setor_tubarao_p5_i0.webp)\n\n>
+        «يستحيل أن نقيّم القوة التي نملكها دون قياس حجم العقبة التي نستطيع تجاوزها،
+        كما يستحيل تقدير قيمة أي عمل دون معرفة التضحية التي ينطوي عليها.»  \n> — *H.
+        W. Beecher*\n\n![إعلان Tom Alves Fotografia Outdoor](imagens/setor_tubarao_p6_i0.webp)"
+      hash_origem: afb98548577a4c98
+      origem: ia
+  vYvQn0umxFCDSL:
+    descricao:
+      texto: يبدأ واقفًا باليد اليسرى على الحافة الدقيقة/الجيب الأخفض واليمنى على
+        مقبض كبس (بينش) أسفل السقف، وينفّذ بضع حركات في السقف ثم حركة ديناميكية إلى
+        مقبض كبير جيد على الحافة الزاوية اليسرى. وعند البدء من «مقدمة الصخرة» بعد
+        المنصة الصخرية («السطح») مباشرةً يصبح المسار Pantalones (V9 ★★).
+      hash_origem: 500bcd0497c52582
+      origem: ia
+  vcq6wl9FqoYBuH:
+    descricao:
+      texto: يبدأ من الوقوف باليدين على حافة بارزة ملساء، ويتابع الصعود مباشرةً.
+      hash_origem: aca06ec6153b1216
+      origem: ia
+  vjOagg8UIkG2r0:
+    descricao:
+      texto: يبدأ مثل «Proteste já» (59) وينتهي مثل «Caranguejeira» (56).
+      hash_origem: f8e5179d10715513
+      origem: ia
+  vxzTlMaSXvvYhb:
+    descricao:
+      texto: يبدأ من «Buraco negro» (59) ويعتلي القمة عبر «Quero mais» (58).
+      hash_origem: 7b816c61041b4466
+      origem: ia
+  w6pNrcX8OKpUO7:
+    descricao:
+      texto: يبدأ من الجلوس باليدين متقاربتين على حافة بارزة جيدة وحافة دقيقة، ويتسلق
+        عبر حواف دقيقة إلى يمين مقدمة الصخرة البارزة.
+      hash_origem: 5da8943cb11bc6a0
+      origem: ia
+  w8139ceg1G99bI:
+    descricao:
+      texto: يبدأ جالسًا بجمع اليدين على نتوء صخري وحافة دقيقة ويصعد مباشرةً للأعلى.
+      hash_origem: 79212bf3c2272f90
+      origem: ia
+  wBnIJo84rbqj0a:
+    descricao:
+      texto: يبدأ بكلتا اليدين على مقبضين جانبيين جيدين في الصخرة الواقعة بأقصى عمق
+        الكهف، ثم ينتقل إلى الكتلة الأخرى ويعبر كامل السقف الصخري ليصعد إلى القمة
+        عبر الكتلة المحشورة فوق الشجرة عند مدخل الكهف.
+      hash_origem: 6a1fa8b83a66330d
+      origem: ia
+  wPZ2kDIVbOvXJr:
+    descricao:
+      texto: يبدأ بكلتا اليدين معاً على حافة بارزة للمعارضة الجانبية، ويتسلق قطرياً
+        نحو اليسار عبر مقابض جيدة.
+      hash_origem: 64bdeb1fa93b339a
+      origem: ia
+  wWCvLUX0b7lAf3:
+    descricao:
+      texto: يبدأ باليد اليمنى على نتوء صخري واليسرى داخل فجوة، ويتسلّق قطرياً نحو
+        اليسار عبر مقابض جيدة.
+      hash_origem: b70d5a1b38c77a12
+      origem: ia
+  wZJ977AVAc4ADg:
+    descricao:
+      texto: يبدأ من حافة بارزة تقع أكثر نحو اليمين، وينفّذ حركتين قويتين للدخول في
+        «Rei Leão» (36) والانتهاء مثله.
+      hash_origem: b388cc27a10ccfa7
+      origem: ia
+  wg8ZaQ3d0k2RAZ:
+    descricao:
+      texto: يبدأ مثل «Despenado» (13) ويتسلق بشكل قطري نحو اليسار لينتهي في الجزء
+        العالي من الكتلة.
+      hash_origem: b445e69bc72a3f35
+      origem: ia
+  wsdvBGnYM34l4W:
+    descricao:
+      texto: يبدأ واقفًا بكلتا اليدين معًا على البروز الصخري البارز (المقبض الكبير)،
+        ثم يعبر عرضيًا نحو اليسار عبر الجيوب الصخرية وينتهي في الزاوية اليسرى للكتلة
+        على النتوءات الصخرية الخشنة.
+      hash_origem: 5abd399478ce96dd
+      origem: ia
+  x1LXbRsFidPzfi:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على حافتين دقيقتين صغيرتين، وينفّذ حركة
+        قوية نحو إفريز على اليسار، ثم ينهي المسار عبر مقابض جيدة.
+      hash_origem: 63f653a228f5cdac
+      origem: ia
+  x8wUPYUJLBobGz:
+    descricao:
+      texto: يبدأ من الوقوف بكلتا اليدين مجتمعتين على مقبض كبير مقلوب، ويتسلق الجدار
+        العمودي ليختم بصعود قمة تقني. وعند الخروج إلى قمة «Ergot» (26) يصبح مسار Calango
+        hidráulico بدرجة V7.
+      hash_origem: 046b665b38447c1e
+      origem: ia
+  x9i9s722cax0Ch:
+    descricao:
+      texto: 'بولدر كلاسيكي يجسّد أسلوب Pedra Rachada بأبهى صورة: ضغط متقابل مكثّف!
+        يبدأ من الوقوف محتضنًا الصخرة باليد اليمنى على حافة بالضغط العكسي واليسرى
+        على مقبض كماشي مرتفع، ويتسلق نحو اليسار ليعتلي الكتلة البارزة الصغيرة.'
+      hash_origem: fc8a46c0724efefa
+      origem: ia
+  xGCF7hV9FgP7AY:
+    descricao:
+      texto: يتسلق «Bicicletinha 2000» (7) حتى المقبض المائل (سلوبر)، ثم يتجه يمينًا
+        عبر حواف دقيقة صغيرة وحركة غاستون وصولاً إلى حركة قوية باليد اليمنى نحو نتوء
+        صغير، بدلًا من استخدام البروز الصخري البارز على اليسار.
+      hash_origem: 41e575a9c9524e12
+      origem: ia
+  xHfXCQ9OUmsJr5:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على مقبض كبير واسع، ويتسلق مباشرةً للأعلى
+        عبر النتوءات الصخرية الخشنة.
+      hash_origem: 56230d0a5b0ce3da
+      origem: ia
+  xLTmHxR0v6yqxr:
+    descricao:
+      texto: يبدأ مثل «Easy» (8) وينتهي في «Caxo de banana» (7).
+      hash_origem: 5151a84d46648f25
+      origem: ia
+  xYyG7JKqzRj6Gt:
+    descricao:
+      texto: يضيف حركة واحدة إلى «Rala frek lek» (36) بالبدء باليد اليسرى في موضع
+        أدنى على حافة دقيقة عمودية.
+      hash_origem: 53fa8c0baa116ce1
+      origem: ia
+  xfbvokA5f8mH61:
+    descricao:
+      texto: مسار «Muniz» (34) انطلاقاً من «Chivas SDS» (23). وإذا انتهى في «Hanuman»
+        (17) فإنه يشكّل مسار «Voa colibri» (V11).
+      hash_origem: cd3b8c076fce7b72
+      origem: ia
+  xgOg32KmOIqnRt:
+    descricao:
+      texto: يبدأ مثل «Fenda cega» (19)، ويمر عبر الشق الصخري ثم يواصل بشكل قطري نحو
+        اليمين.
+      hash_origem: ec16f527f8901200
+      origem: ia
+  xr2FQXXiSTj2Iz:
+    descricao:
+      texto: يبدأ مثل «Ergot» (26) ويخرج إلى القمة عبر «Projeto Sabará» (30).
+      hash_origem: ec7dc89f86dfd338
+      origem: ia
+  xzPGqtj32XmbeH:
+    descricao:
+      texto: يبدأ جالسًا بكلتا اليدين معًا على مقبض كبير جيد ويتسلق بانحراف خفيف نحو
+        اليسار. وعند البدء من «Janis Joplin» (23) يصبح المسار Open the doors (V6 ★).
+      hash_origem: '2209397133011604'
+      origem: ia
+  y8pNozqXqupfuc:
+    descricao:
+      texto: مسار فُتح تكريمًا للموهبة الإيطالية الشابة في رياضة التسلق. يبدأ مثل
+        «Esquenta o prato» (1) ثم يعبر عرضيًا من الأعلى نحو اليمين، مارًا بفجوة صخرية
+        ثم بالنتوء البارز وصولًا إلى حافة دائرية ملساء (سلوبر)، وينتهي بحركة امتداد
+        طويلة نحو الحافة العليا.
+      hash_origem: 0603e7adcd3f8d0a
+      origem: ia
+  yCJ0ncJjnim0OQ:
+    descricao:
+      texto: يبدأ جالساً بكلتا اليدين معاً على إفريز مستدير، ويتبع الحافة الصخرية
+        ليصعد إلى أعلى جزء من الكتلة الصخرية.
+      hash_origem: 2b8da032cd35379b
+      origem: ia
+  yIoJRHFvKRQIh2:
+    descricao:
+      texto: يبدأ باليد اليسرى على مقبض كماشي قريب من الأرض واليمنى على حافة بالضغط
+        العكسي، وينفّذ حركة قوية نحو المقابض الجيدة لينتهي عبر الشق الصخري.
+      hash_origem: cc0b5cf07953459c
+      origem: ia
+  yRvJzGiffHQFAr:
+    descricao:
+      texto: بولدر سهل يتبع الزاوية الصخرية عبر بعض الحواف البارزة.
+      hash_origem: c5f753f172c8da2b
+      origem: ia
+  yS7dYPaceOeAoF:
+    descricao:
+      texto: يبدأ واقفًا باليد اليسرى على حافة دقيقة صغيرة/جيب واليمنى على المقبض
+        المائل (سلوبر)، ثم يتسلق بشكل قطري نحو اليمين مرورًا بالسقف الصغير.
+      hash_origem: feae355c614ca028
+      origem: ia
+  yg43IPyhVNA5kU:
+    descricao:
+      texto: يبدأ مثل «Congelador» (17) ويصعد مباشرةً للأعلى دون استخدام الصخرة الواقعة
+        يمين الشق الصخري.
+      hash_origem: ea2801728b60ea42
+      origem: ia
+  ykTyyYnc0JA4kk:
+    descricao:
+      texto: يبدأ مثل «La olla» (6) ثم يتجه يمينًا عبر الشق الصخري.
+      hash_origem: aa17ac4040e81610
+      origem: ia
+  ypKVS0x7xDsXy2:
+    descricao:
+      texto: بداية وقوف لمشروع «Cavalo de Tróia» (3). يبدأ بكلتا اليدين على الحواف
+        الدقيقة الصغيرة وينفّذ حركة ديناميكية سريعة نحو المقبض الكبير.
+      hash_origem: 6fc602ce0fe313d5
+      origem: ia
+  zAe6hLpGjg8vOW:
+    descricao:
+      texto: يبدأ جالسًا على مقبض كبير واسع وينفّذ سلسلة من الحركات الصعبة حتى اعتلاء
+        القمة.
+      hash_origem: 79c07c99e5dcd52e
+      origem: ia
+  zFJlmP2a7RXP8d:
+    descricao:
+      texto: ينطلق من بداية «Beto Carneiro» (24) ويواصل بخط مستقيم ليصعد إلى القمة
+        في أعلى جزء من الصخرة.
+      hash_origem: 2362ac886cbb8a75
+      origem: ia
+  zI8ITYwJz3yhVk:
+    descricao:
+      texto: يبدأ واقفًا بكلتا اليدين معًا على مقبض كبير ويتسلق مباشرةً للأعلى عبر
+        الشق الصخري.
+      hash_origem: 643c5d1ffc6fd92d
+      origem: ia
+  zKnf8ryE2LbO7H:
+    descricao:
+      texto: يتسلق منتصف الوجه المائل للخلف (اللوح الصخري / سلاب) عبر مقابض جيدة.
+      hash_origem: 1ba9ebe6f6ae3042
+      origem: ia
+  zShGRCExk0eQSH:
+    descricao:
+      texto: يبدأ باليدين على المقابض الجيدة في الشق الصخري ويعتلي القمة من الجهة
+        اليسرى مرورًا بمقبض مائل (سلوبر).
+      hash_origem: 3fd7171c7436f71f
+      origem: ia
+  zUdTPzJWVcaa6y:
+    descricao:
+      texto: ينطلق واقفاً بكلتا اليدين على إفريزين ويتسلّق بميل طفيف نحو اليسار.
+      hash_origem: 4c5658cda8153667
+      origem: ia
+  zXvQtEuEV09Lxo:
+    descricao:
+      texto: يبدأ من بداية «Toca da onça» (19) ويعبر أفقياً نحو اليسار ليصعد إلى القمة
+        عبر الحافة الصخرية.
+      hash_origem: be1a87d621a2dc52
+      origem: ia
+  zcmz0bsZspDWJT:
+    descricao:
+      texto: ينطلق من بداية مسار «Testarossa SDS» (15) وينتهي كما في مسار «Mistral»
+        (12).
+      hash_origem: feea0b058fbec92d
+      origem: ia
+  zv45eMrvxygInB:
+    descricao:
+      texto: يبدأ من بداية «McDonald’s» (21) ويواصل بخط مستقيم مروراً بمقبض قرص (بينش)،
+        ثم ينفّذ حركة ديناميكية كلاسيكية من حواف دقيقة نحو إفريز علوي، وينتهي بخروج
+        سهل إلى القمة.
+      hash_origem: ae171f57d069ffd4
+      origem: ia
+  zv5NtIcIMYETqs:
+    descricao:
+      texto: ينطلق جالساً باليد اليمنى على إفريز واليسرى على حافة دقيقة مقلوبة منخفضة،
+        ويتسلّق الكتلة الصخرية الصغيرة.
+      hash_origem: ed031bee5fc1f6a6
+      origem: ia

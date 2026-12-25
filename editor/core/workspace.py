@@ -95,22 +95,34 @@ class ExperimentalWorkspace:
     def obter_diario(self) -> GerenciadorDiario | None:
         return self.diario
 
+    def ler_metadados_experimentais(self) -> dict[str, object]:
+        """Lê `croqui_experimental.yaml` na raiz do workspace experimental (retorna `{}` se ausente)."""
+        yaml_meta = self.caminho_raiz / "croqui_experimental.yaml"
+        if not yaml_meta.is_file():
+            return {}
+        from editor.core.serializacao_util import carregar_yaml
+
+        dados = carregar_yaml(yaml_meta.read_text(encoding="utf-8"))
+        return dict(dados) if isinstance(dados, dict) else {}
+
     def obter_commit_base_sha(self) -> str:
-        meta_path = self.caminho_raiz / "metadados.json"
-        if meta_path.exists():
-            try:
-                import json
+        dados = self.ler_metadados_experimentais()
+        return str(dados.get("commit_base_sha") or "").strip()
 
-                with open(meta_path, encoding="utf-8") as f:
-                    dados = json.load(f)
-                    return str(dados.get("commit_base_sha", ""))
-            except Exception as exc:
-                from editor.core.registro_log import obter_logger
+    def atualizar_commit_base_sha(self, novo_sha: str) -> None:
+        """Atualiza `commit_base_sha` diretamente em `croqui_experimental.yaml` preservando os demais campos."""
+        from editor.core.serializacao_util import (
+            escrever_texto_se_modificado,
+            serializar_yaml,
+        )
 
-                obter_logger("workspace").warning(
-                    "Falha ao ler metadados de commit base do croqui: %s", exc
-                )
-        return ""
+        yaml_meta = self.caminho_raiz / "croqui_experimental.yaml"
+        dados = self.ler_metadados_experimentais()
+        dados["commit_base_sha"] = novo_sha.strip()
+        escrever_texto_se_modificado(
+            yaml_meta,
+            serializar_yaml(dados, incluir_cabecalho_spdx=False),
+        )
 
     def obter_id_croqui_atual(self) -> str:
         """Retorna o ID atual real do croqui persistido em disco (e não o UUID da pasta raiz)."""

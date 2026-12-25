@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import hashlib
 import os
 import time
 from collections.abc import Callable
@@ -38,7 +39,7 @@ __all__ = [
 ]
 
 NOME_SERVIDOR_SELECAO = "ArestaEditorTelaSelecao"
-PREFIXO_SERVIDOR_CROQUI = "ArestaEditorCroqui_"
+PREFIXO_SERVIDOR_CROQUI = "ArestaCrq_"
 VARIAVEL_AMBIENTE_PREFIXO_IPC = "ARESTA_PREFIXO_IPC"
 
 
@@ -54,7 +55,8 @@ def obter_nome_servidor_selecao() -> str:
 
 def obter_nome_servidor_croqui(id_croqui: str) -> str:
     """
-    Retorna o nome do servidor local IPC escopado para um croqui específico (`ArestaEditorCroqui_<id>`).
+    Retorna o nome do servidor local IPC escopado e compacto para um croqui específico
+    (`ArestaCrq_<sha256[:16]>`), respeitando o limite de 104 bytes do caminho `sun_path` no macOS.
     Lança `ValueError` caso o identificador seja vazio após sanitização.
     """
     id_limpo = "".join(
@@ -62,7 +64,8 @@ def obter_nome_servidor_croqui(id_croqui: str) -> str:
     ).strip("_")
     if not id_limpo:
         raise ValueError("O identificador do croqui não pode ser vazio.")
-    return _aplicar_prefixo_ipc(f"{PREFIXO_SERVIDOR_CROQUI}{id_limpo}")
+    digest = hashlib.sha256(id_limpo.encode("utf-8")).hexdigest()[:16]
+    return _aplicar_prefixo_ipc(f"{PREFIXO_SERVIDOR_CROQUI}{digest}")
 
 
 def extrair_id_croqui_de_pasta(caminho_croqui: Path) -> str:

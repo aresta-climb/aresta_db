@@ -1,0 +1,547 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  0ZG7GOwDmItMMC:
+    descricao:
+      texto: Same start as Cabelinho, topping straight out through the hole.
+      hash_origem: 57a0b2b4b6cffb13
+      origem: ia
+  117Soh4aoEHw6l:
+    descricao:
+      texto: Crouch start with hands on two jugs, following a diagonal crack up and
+        left on jugs.
+      hash_origem: bb314ac46da48eda
+      origem: ia
+  29ZNcyB4GZmTNv:
+    descricao:
+      texto: Crouch start with both hands on good sidepulls and top out to the left
+        of the plant.
+      hash_origem: ae7c252bc8fe578d
+      origem: ia
+  2ORMfj30jI9Ore:
+    descricao:
+      texto: Starts on Tiro ao Alvo SDS and heads right.
+      hash_origem: 9754c465d2d26c02
+      origem: ia
+  2cKX9mHLW4grYR:
+    descricao:
+      texto: Same start as Tiro ao Alvo, heading low to the right and topping out
+        on Carvoeiro.
+      hash_origem: 3cb54b9d44dced71
+      origem: ia
+  2xjIUndpQYgyn3:
+    descricao:
+      texto: Lie-down start on a jug, moving left behind the tree and topping out
+        on Mágico de Oz.
+      hash_origem: 65b2914cd5ffa216
+      origem: ia
+  4UGPBAPaXeN7Fu:
+    descricao:
+      texto: Starts on País das Maravilhas and tops straight out on the boulder.
+      hash_origem: c98f54ea771add58
+      origem: ia
+  5j5RDqWyI5pH6E:
+    descricao:
+      texto: Crouch start with left hand in a sloping pocket and the other hand on
+        a poor crimp.
+      hash_origem: 7e0c08ebf59fbbb0
+      origem: ia
+  5ycigquFoRkj5h:
+    descricao:
+      texto: Crouch start with left hand on a sloping crimp and right hand on a half-pad
+        crimp with a heel hook by the right hand, then climb straight up.
+      hash_origem: b48b3029d0c2aa35
+      origem: ia
+  6MTjT97QEndL2p:
+    descricao:
+      texto: Crouch start on a jug on the left side of the boulder, traversing right
+        to top out in the center of the boulder on Atitude no Trecho.
+      hash_origem: cae16278e28652a9
+      origem: ia
+  6yo0LWv0gVeMFC:
+    conteudo:
+      texto: |-
+        # Introduction
+
+        **Bocaina Park** is a private sports, leisure, and wellness park located 30 km from downtown Araxá at the foot of Serra da Bocaina. It was born from a dream and the unity of local climber friends who began developing the area around 15 years ago—establishing the first routes and climbing sectors, securing access via approach trails and building good relations with the local community, while carrying out reforestation and wildlife/flora preservation alongside visitor awareness.
+
+        It was created to foster mountain sports in Serra da Bocaina through conscious outdoor practices and to strengthen mountain sports tourism in the city with quality events and effective outreach, promoting health and sustainability. Following extensive groundwork and development, a wide range of mountain sports and activities can now be enjoyed here, including climbing, highlining, trail running, hiking, mountain biking, hang gliding/paragliding, meditation, and rest—all in full contact with nature.
+
+        Currently, **Bocaina Park** offers camping facilities at **Camping Bocaina**, with comfortable amenities for visitors; a food court at **Açaí Bocaina**, open Wednesday through Sunday with snacks, açaí, drinks, lunches, and dinners; and the Guardians' House, a dedicated space for those who help care for Bocaina Park and Serra da Bocaina.
+
+        **Bocaina Park** is situated in a preserved natural environment. Our goal is to leave future generations an even healthier, better-preserved place than the one we found. To make this possible, we ask everyone to act mindfully, conserve water, respect every animal you encounter, and protect all forms of life around us.
+
+        ![Boulder grades in the topo](imagens/introducao_p1.webp)
+      hash_origem: 10457f356b7d64e3
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  7IQF5461NCjoKE:
+    descricao:
+      texto: Sit start with left hand on a crimp and right hand on a small pinch,
+        moving to a sloper and topping straight out.
+      hash_origem: 88cd703cdb610053
+      origem: ia
+  8515Gc96pebpim:
+    descricao:
+      texto: Starts on Pretinho Irlandês, moving to a pinch to the right of the starting
+        hold, then up sloping rails to top out in the center of the boulder.
+      hash_origem: 6cb7615bfb9dea4e
+      origem: ia
+  856X9ItsIwIOP6:
+    descricao:
+      texto: Stand start with left hand on a horn and right hand on a small pinch
+        at hip height, topping straight out and continuing to the top of the boulder.
+      hash_origem: 8534e35d813b2e94
+      origem: ia
+  8UHJ6PhNPy64mY:
+    descricao:
+      texto: Crouch start with both hands on a jug, going straight up along a sidepull
+        rail and topping out on the left side of the boulder.
+      hash_origem: ba78918fccebedfb
+      origem: ia
+  A5CATmQ4mbzcON:
+    descricao:
+      texto: Sit start on two low horns on the left side of the boulder, climbing
+        straight up.
+      hash_origem: 2e6956a62a8f216f
+      origem: ia
+  AzAsVbpRR8NCmD:
+    descricao:
+      texto: Crouch start on good crimps and climb straight up.
+      hash_origem: 3902c6d9324441cc
+      origem: ia
+  BOIeQZAXjE3hh3:
+    descricao:
+      texto: Starts on Sucrilhos no Prato, traversing right to top out on Loboulder.
+      hash_origem: de3e77e91b636596
+      origem: ia
+  CBzxeV1m1nvHB0:
+    descricao:
+      texto: Start with left hand on a flake in the crack, right hand on a low jug,
+        and a left heel hook at left-hand height, topping out on Siri Queijo.
+      hash_origem: 99e34502512a4381
+      origem: ia
+  DospLln4vrrRIa:
+    descricao:
+      texto: Stand start on the left side of the boulder on jugs, following the arête
+        up and topping out in the center of the boulder.
+      hash_origem: 26d2ae01d39e25a6
+      origem: ia
+  DsRz9n1F0hk9Kt:
+    descricao:
+      texto: Starts on Jamaica Abaixo de Zero, topping out to the left of Taiti.
+      hash_origem: eab3067bc578d667
+      origem: ia
+  G3zhgcl1o5S4XO:
+    descricao:
+      texto: Sit start with left hand on a compression rail and right hand on an open-hand
+        crimp overhead.
+      hash_origem: 738787e9715d7a0a
+      origem: ia
+  GdAqgqzZrqm0Yz:
+    descricao:
+      texto: Starts on Sananga and tops out on Família Bocaina.
+      hash_origem: 02874166d8961778
+      origem: ia
+  HLaAx8pUzCP1HW:
+    descricao:
+      texto: Sit start hugging the arête in the middle of the boulder; make the first
+        move onto the face, head right, and top out on Cabelinho.
+      hash_origem: db1fcb2706d5d492
+      origem: ia
+  IiN1qRHwQtfZVL:
+    descricao:
+      texto: Start with hands and a left heel hook on a large rail, moving right to
+        a jug and topping out on the side of the boulder.
+      hash_origem: 51cc6e2cfc4b672c
+      origem: ia
+  IwY9w2QhEZzvh9:
+    descricao:
+      texto: Crouch start matched on a jug, topping straight out on the boulder.
+      hash_origem: 960b8225cc2c3bc4
+      origem: ia
+  KZZyZqWtJhhWkP:
+    descricao:
+      texto: Stand start on the right side of the boulder with right hand on a sloping
+        pinch and left hand on a balancing shelf/rail, then head left.
+      hash_origem: 5898ba5946a4a773
+      origem: ia
+  MGBLQ4vEOLrN9U:
+    descricao:
+      texto: Crouch start matched on a good rail on the right side of the boulder,
+        following the diagonal crack to the right and topping out on the prow.
+      hash_origem: 4c21c1df86ee9d5c
+      origem: ia
+  NAPbrgh5a6Ud79:
+    descricao:
+      texto: Sit start on sloping rails, moving left through a sequence of crimps
+        across the middle of the boulder and topping out on a large sloper.
+      hash_origem: c0436436bcc151f4
+      origem: ia
+  O66zZHjt63eW4R:
+    descricao:
+      texto: Stand start with hands on undercling crimps.
+      hash_origem: f883854d5d5adf36
+      origem: ia
+  OfkdNUdYCH06Je:
+    descricao:
+      texto: Crouch start with right hand on a sidepull and left hand on the arête.
+      hash_origem: 921d374f479bdd22
+      origem: ia
+  P44HuqThR8jWbr:
+    descricao:
+      texto: Starts on Sananga and tops out on Índios.
+      hash_origem: e20662607ec61bb4
+      origem: ia
+  QYL7kqYr4eEYYo:
+    descricao:
+      texto: Start with hands on undercling crimps and a toe hook on a large rail,
+        then link into Exquadrilha da Fumaça.
+      hash_origem: 898418a667861984
+      origem: ia
+  QfQqepKuxSJctO:
+    descricao:
+      texto: Lie-down start with left hand on a lip pinch and right hand on an undercling
+        rail.
+      hash_origem: f83bd442e62596c5
+      origem: ia
+  Qi1Q0PDMpfliDb:
+    descricao:
+      texto: Starts on Sucrilhos no Prato and tops out on Titan.
+      hash_origem: decd8b67700bfef9
+      origem: ia
+  RRwb7eFUdX7AXb:
+    descricao:
+      texto: Same start as Sexto Sentido, traversing horizontally low and joining
+        Cabeludo.
+      hash_origem: 1dbf8091ff44d260
+      origem: ia
+  RTN0rNb2gB7IHF:
+    descricao:
+      texto: Stand start on crimps along the arête, moving to a sloper and topping
+        straight out.
+      hash_origem: 0bfa5c641e7ff490
+      origem: ia
+  RgVlqgXPTuKESi:
+    descricao:
+      texto: Starts on Bem-Vindo, following a well-defined rail or horizontal crack
+        to top out on Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  RoRaerpVLHnnMi:
+    descricao:
+      texto: Sit start with right hand on a white sidepull crimp and left hand low
+        near the rocks.
+      hash_origem: 7c7c5c307981e688
+      origem: ia
+  SFtPEGjCitlzP3:
+    descricao:
+      texto: Same starting hold as Tiro ao Alvo, heading right.
+      hash_origem: b1c04236f71daf99
+      origem: ia
+  SSurNg0H2HrJVd:
+    descricao:
+      texto: Sit start with left hand on a pinch and right hand on a small crimp,
+        topping out on the right side of the boulder.
+      hash_origem: 04e07a7a06f3d773
+      origem: ia
+  Svg4YvJNez9SA3:
+    descricao:
+      texto: Starts on Atitude no Trecho and heads left.
+      hash_origem: 4b492418ff1f7ec3
+      origem: ia
+  T2lual8WiIOiry:
+    descricao:
+      texto: Starts on Mágico de Oz SDS, heading right along the crack to top out
+        on Capim Gordura.
+      hash_origem: b613540367d0e818
+      origem: ia
+  TJILQg2IZpx8hu:
+    descricao:
+      texto: Stand start on jugs and top out through the hole in the middle of the
+        boulder.
+      hash_origem: c651bb22f9f0b16c
+      origem: ia
+  TdBZjNMFkAaV9D:
+    descricao:
+      texto: Starts on Bem-Vindo, moving onto the left face of the boulder to top
+        out.
+      hash_origem: 62afd81604aa3db2
+      origem: ia
+  TjFAiTenlAVwZH:
+    descricao:
+      texto: Sit start with hands on two sloping rails, topping out on Pretinho Irlandês.
+      hash_origem: cee9dadba242a1aa
+      origem: ia
+  Us7eEYwZ3svDyE:
+    descricao:
+      texto: Stand start with left hand on a small gaston crimp or horn and right
+        hand on a small sloping crimp.
+      hash_origem: 0d83103941c3473c
+      origem: ia
+  V70c8EexH7sQPh:
+    descricao:
+      texto: Starts on Pedrada and follows a sequence of rails and crimps along the
+        lower part of the boulder, topping out on the left arête.
+      hash_origem: 82c512124192d4e5
+      origem: ia
+  VqmaFZ1yRS22vT:
+    descricao:
+      texto: Sit start with left hand on a rail, right hand on a crimp, and a left
+        heel hook at left-hand height, moving through roof pockets to a triangular
+        hold and topping out on Trip Eterna.
+      hash_origem: 53f9dd8a87b0ad3f
+      origem: ia
+  VrjDDeA6mDcMnW:
+    descricao:
+      texto: Sit start with left hand on a crimp and right hand on a small rail, going
+        straight up to top out on Taiti.
+      hash_origem: 43ad5ee65927bce0
+      origem: ia
+  WRQQlvWvCjpt2F:
+    descricao:
+      texto: Crouch start matched on a crystal and climb straight up (center of the
+        boulder).
+      hash_origem: b429108a2783a87e
+      origem: ia
+  X1QTk7WvgkT0M3:
+    descricao:
+      texto: Crouch start with left hand on a sloper (with a left heel hook next to
+        the hand) and right hand on a crimp in the roof.
+      hash_origem: cec9197861a574e9
+      origem: ia
+  Xww11j8447XPSm:
+    descricao:
+      texto: Starts on Não Contava com Minha Astúcia, traversing left to top out on
+        Maltodextrina.
+      hash_origem: 3c2ebfbc5d95776b
+      origem: ia
+  Y3BeD4xfjXO9RJ:
+    descricao:
+      texto: Crouch start matched on a jug.
+      hash_origem: f8bc27b6587faf62
+      origem: ia
+  ZLg4DW5jK5sKLO:
+    descricao:
+      texto: Starts on Carvoeiro and traverses right around the boulder.
+      hash_origem: f6234c5c75efd166
+      origem: ia
+  aAcYxTKwQP83PQ:
+    descricao:
+      texto: Starts on Açaí Bocaina and traverses low to the right, topping out at
+        the end.
+      hash_origem: 054c7e413d72c007
+      origem: ia
+  bSbc4MZmq3iZ0S:
+    descricao:
+      texto: Starts on Tiro ao Alvo SDS and tops out on Carvoeiro.
+      hash_origem: 2a20955c238ebc1c
+      origem: ia
+  by58o53yonMjhI:
+    descricao:
+      texto: Sit start on crimps below the jug of Maltodextrina, topping straight
+        out.
+      hash_origem: 388b3491dadc14df
+      origem: ia
+  e5osFqSTv1yRnl:
+    descricao:
+      texto: Sit start with left hand on a small crimp, right hand on a slick crimp,
+        and a high left foot.
+      hash_origem: dd640a3ed6c9934d
+      origem: ia
+  eRcNyzQkVgSLH2:
+    descricao:
+      texto: Crouch start matched on a jug on the small boulder, linking into Pressão
+        Enrustida on the left boulder.
+      hash_origem: 50eed702b19cb7d8
+      origem: ia
+  fRmptXErasQlWb:
+    descricao:
+      texto: Crouch start matched on a low rail and climb straight up the arête.
+      hash_origem: 82fc1062b0dc29a7
+      origem: ia
+  gRvZz219LrdWkq:
+    descricao:
+      texto: Starts on Bem-Vindo, following a well-defined rail or horizontal crack
+        to top out on Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  gzZh0ZCP9laU76:
+    descricao:
+      texto: Sit start with both hands on a low large crimp and a high left heel hook
+        above the hands, topping out on Trip Eterna.
+      hash_origem: 08d1d194a5800024
+      origem: ia
+  hGMouLYyRGoSf8:
+    descricao:
+      texto: Stand start with hands on undercling crimps.
+      hash_origem: d1c984c9794314f1
+      origem: ia
+  i73Feh4FJLDh9q:
+    descricao:
+      texto: Start on the arête at the right side of the boulder and follow the arête
+        to the top.
+      hash_origem: 75c017043d93d424
+      origem: ia
+  iTuKSE2ptAEKMC:
+    descricao:
+      texto: Sit start on a jug on the right side of the boulder and climb straight
+        up.
+      hash_origem: c488b1f2932dc600
+      origem: ia
+  jEKmEQkJzKkbof:
+    descricao:
+      texto: Starts on Bem-Vindo and tops out on Família Bocaina.
+      hash_origem: ad3968113a31eee2
+      origem: ia
+  kCkw4BwSQ66JQY:
+    descricao:
+      texto: Sit start matched with right hand on a good crimp and left hand on the
+        same hold, moving to a left-hand shoulder hold.
+      hash_origem: deac59f2059eca00
+      origem: ia
+  kaJQu4BSLLt921:
+    descricao:
+      texto: Lie-down start with left hand on a pinch and right hand on a sidepull
+        crimp on the same hold.
+      hash_origem: 4c5292a5059d6c53
+      origem: ia
+  mTlIhLNDau9a7w:
+    descricao:
+      texto: Stand start with left hand on a small crimp and right hand in a mono.
+      hash_origem: cf3b00ceff218ea3
+      origem: ia
+  oBDvmaSNCEMWU2:
+    descricao:
+      texto: Stand start with hands on a sloper, topping straight out.
+      hash_origem: 0e7ffeb91d03fca4
+      origem: ia
+  oBeEnbJK7Ff3ln:
+    descricao:
+      texto: Starts on Loboulder, traversing left to top out on Sucrilhos no Prato.
+      hash_origem: f56f92af548e6b94
+      origem: ia
+  oihqByvJ1urkov:
+    descricao:
+      texto: Starts on País das Maravilhas and heads right along the crack.
+      hash_origem: 87249a6584f67aab
+      origem: ia
+  oyCb72FtUENKNi:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Sponsors & Support
+
+        ![Sponsors](imagens/patrocinadores_p0.webp)
+      hash_origem: 6bcc6475fe5ea5f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Bouldering Guide - Bocaina Park
+
+        ![Cover](imagens/capa_p0.webp)
+      hash_origem: 5a19ca523fa82393
+      origem: ia
+    resumo:
+      texto: Bocaina Park is a private sports, leisure, and wellness park located
+        30 km from Araxá at the foot of Serra da Bocaina.
+      hash_origem: 0a2dc460e353dbf9
+      origem: ia
+  pFT4K0gXcVlXqx:
+    descricao:
+      texto: Starts on Pretinho Irlandês, moving to a pinch to the right of the starting
+        hold, then up sloping rails to top out on the right side of the boulder.
+      hash_origem: 19519b5ab996d29a
+      origem: ia
+  pSI1abxmrFvsOU:
+    descricao:
+      texto: Sit start matched on a big rail, continuing up smooth rails and topping
+        out on the left side of the boulder.
+      hash_origem: e7b2777c7acc1b50
+      origem: ia
+  qgrWA0Q4i3kqjy:
+    descricao:
+      texto: Stand start with left hand on an undercling crimp and right hand on an
+        undercling pinch.
+      hash_origem: b70d413c59a9959d
+      origem: ia
+  qtBT8cki30jCS4:
+    descricao:
+      texto: Starts on Bem-Vindo and tops out on Índios.
+      hash_origem: 2af1a6abe346814a
+      origem: ia
+  rZvDU2nJVOIFQX:
+    descricao:
+      texto: Same start as Haiti, following sidepull crimps along the arête and topping
+        straight out.
+      hash_origem: 7c895e341f322fb6
+      origem: ia
+  sfuUfKtINgLQAG:
+    descricao:
+      texto: Starts on Pretinho Irlandês, following the opening moves up the straight
+        crack and topping out on the right.
+      hash_origem: 98b93ba6410a85f3
+      origem: ia
+  sxhUDsLNV6XgFD:
+    descricao:
+      texto: Start matched on a good crimp, continuing through a sequence of crimps
+        and a jug to top out in the middle of the boulder.
+      hash_origem: a4dc9780ccab5f3f
+      origem: ia
+  ts4kATktgPOmh1:
+    descricao:
+      texto: Stand start with hands on crimps along the big rail.
+      hash_origem: 8bc186a3ae3a02bd
+      origem: ia
+  uOVZG4RDG9ESRh:
+    descricao:
+      texto: Starts on Exquadrilha da Fumaça and tops out on Planet Hemp.
+      hash_origem: efa2608a90b2448b
+      origem: ia
+  uZFuQjlORYOybS:
+    descricao:
+      texto: Start with hands in pockets on the flake, moving to a jug and topping
+        out straight over the prow.
+      hash_origem: 8cec6de79a3bd985
+      origem: ia
+  vN7FOp4blYdvKc:
+    descricao:
+      texto: Sit start matched on a poor crimp rail with bad feet.
+      hash_origem: 7707abffec5caa62
+      origem: ia
+  whjMmhNnbP413h:
+    descricao:
+      texto: Starts on Jamaica Abaixo de Zero, moving right to top out on Haiti.
+      hash_origem: c8f3014ec99fc2f8
+      origem: ia
+  wlNV7GJit7OnuN:
+    descricao:
+      texto: Sit start matched on an undercling jug in the roof.
+      hash_origem: 4b44ad93c3be69a2
+      origem: ia
+  x3ZGinJzvhJ6jZ:
+    descricao:
+      texto: Starts on Maltodextrina and tops out on Não Contava com Minha Astúcia.
+      hash_origem: 1103b17374e71a83
+      origem: ia
+  yVtsgImLqEpT3L:
+    descricao:
+      texto: Start with hands in pockets on the flake, moving to a jug and topping
+        out on the right side of the boulder.
+      hash_origem: 03c30c92b44afbb3
+      origem: ia
+  ykABlKVEdX4WnL:
+    descricao:
+      texto: Same start as Taiti, moving left to sloping rails and topping straight
+        out.
+      hash_origem: 41c7d1021a861bd2
+      origem: ia
+  zgPCV5sX3RT5mv:
+    descricao:
+      texto: Sit start with right hand on a small crimp and a left heel hook by the
+        left hand on a jug; climb straight up past the crimp in the vertical crack.
+      hash_origem: 281274a97a8d39f0
+      origem: ia

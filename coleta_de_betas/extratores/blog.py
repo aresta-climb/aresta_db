@@ -24,7 +24,7 @@ from ddgs import DDGS
 from ddgs.engines.yahoo import Yahoo
 
 from aresta_api.proto.generated import beta_pb2
-from coleta_de_betas.extratores.cliente_http_fake import (
+from coleta_de_betas.extratores.contrato_http import (
     BuscadorWebProtocolo,
     ClienteHttpProtocolo,
 )

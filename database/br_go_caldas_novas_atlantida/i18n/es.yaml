@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: es
+entidades:
+  5YjU4IbKDcVW8h:
+    protecoes_moveis:
+      texto: 'Camalot #.4 al #2'
+      hash_origem: a8c7a4745780cc59
+      origem: ia
+    tipo_ancoragem:
+      texto: Reunión Doble
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  fK6yVnPlyD8Lwp:
+    protecoes_moveis:
+      texto: Camalot 0.5 y 0.75 + Fisureros
+      hash_origem: 2cc537dc7014506a
+      origem: ia
+    tipo_ancoragem:
+      texto: Reunión Doble
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  mTtZJjq7WnqGNZ:
+    conteudo:
+      texto: |-
+        ## Cómo Llegar al Pico Atlântida
+
+        El sector **Atlântida** está ubicado en **propiedad privada** en el municipio de **Caldas Novas (GO)**, cerca del **Rio Corumbá**, de la **Represa de Corumbá** y del **Mirante (Descanso do Alan)**, sobre el eje vial entre **Caldas Novas** e **Ipameri**.
+
+        - **Ubicación en Google Maps:** [Atlântida Pico de Escalada](https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9) (`-17.7097617, -48.4926283`)
+
+        ### Mapa de Ubicación (Región de la Represa de Corumbá)
+
+        ![Ubicación del Pico Atlântida entre Caldas Novas e Ipameri](imagens/mapas_gerais_p0_i1.webp)
+
+        ### Camino de Aproximación desde la Carretera
+
+        ![Croquis aéreo del sendero de acceso al sector](imagens/mapas_gerais_p0_i0.webp)
+
+        ### Normas Obligatorias de Acceso
+
+        Para acceder al sector es obligatorio contactar previamente a los escaladores locales (y avisar siempre al regresar), respetar el horario de permanencia de **07:00 a 18:00** y firmar el **Deslinde de Responsabilidad** en el cuaderno disponible en el sector durante tu primera visita. Consulta el botón **Avisos y Normas** para ver los teléfonos de contacto, reglas de conducta y la clave PIX para mantenimiento.
+      hash_origem: 4eb9e6d56e47df3f
+      origem: ia
+    titulo:
+      texto: Cómo Llegar
+      hash_origem: 77773621025edb69
+      origem: ia
+  nCf5aAZziSIPHV:
+    descricao:
+      texto: 'Exposición: E3/E4.'
+      hash_origem: 8b4295378f3130fc
+      origem: ia
+    protecoes_moveis:
+      texto: 'Camalot #.4 al #4 + Fisureros'
+      hash_origem: 118e22b259cfae9f
+      origem: ia
+    tipo_ancoragem:
+      texto: Reunión Doble
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  nLi2reFD2tK41e:
+    paginas.regras.conteudo:
+      texto: |-
+        ## Avisos Importantes
+
+        El sector está ubicado en **propiedad privada**. Sigue las normas para evitar accidentes y/o la prohibición del acceso.
+
+        Para acceder, comunícate con los escaladores locales y avísales siempre al salir:
+
+        - **Eduardo (Chodó):** (31) 97153-3742
+        - **Wlisses:** (64) 99336-3222
+        - **Joel:** (64) 99271-9457
+
+        **Horario de permanencia:** de 07:00 a 18:00.
+
+        **Deslinde de Responsabilidad:** En tu primera visita, firma el Deslinde de Responsabilidad (cuaderno en el sector).
+
+        ### Apoya el Mantenimiento del Sector
+
+        El sector se ha ido equipando gracias al trabajo voluntario y donaciones de escaladores de la región. ¿Quieres colaborar también?
+
+        - **Clave PIX:** `(31) 97153-3742` — Eduardo Antonio Ferreira
+
+        ---
+
+        ## Normas de Conducta — Atlântida (Caldas Novas-GO)
+
+        - En este lugar eres responsable de tu seguridad y de todos tus actos;
+        - Realiza únicamente actividades acordes a tu nivel;
+        - Asegúrate de que tú y tu compañero(a) dominen los conocimientos adecuados y seguros para la práctica de la escalada;
+        - Usa casco;
+        - Evita transitar cerca de los pies de vía debido al riesgo de caída de piedras;
+        - Cuando sea inevitable permanecer a pie de vía, aunque no estés asegurando al escalador, lleva siempre puesto el casco;
+        - Mantente en los senderos ya trazados y presta atención donde pisas;
+        - Respeta la fauna y la flora local;
+        - No te lleves nada del lugar, solo tu basura;
+        - Para necesidades fisiológicas, busca un lugar alejado de los pies de vía, senderos y cursos de agua. Entierra las heces y llévate el papel higiénico usado;
+        - Sé amable con todos;
+        - Para equipar nuevas vías, consulta a los escaladores locales (contactos arriba) y respeta las indicaciones de los más experimentados. ¡La seguridad de todos debe ir siempre primero!
+      hash_origem: 70beafafd2f07c44
+      origem: ia
+    resumo:
+      texto: Zona de escalada deportiva y clásica ubicada en propiedad privada en
+        Caldas Novas (GO), a orillas de la Represa de Corumbá. Cuenta con 50 vías
+        repartidas en los sectores Maré Alta, Tsunami, Maré Baixa e Ilhas, con grados
+        del 4° al 9a y proyectos.
+      hash_origem: d2c62470d5eda083
+      origem: ia

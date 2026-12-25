@@ -6,13 +6,17 @@ Biblioteca e utilitário de linha de comando para integração automatizada de P
 aprovadas no repositório Aresta (`pr-integrator.yml`).
 
 Responsabilidades:
-- Obter metadados da Pull Request (`branch`, `base_branch`, `pr_number`).
+- Validar o gatilho de aprovação (`/approve`, `/aprovar` ou revisão aprovada), a permissão
+  efetiva na API, o estado ao vivo da Pull Request (`OPEN`/`CLOSED`/`MERGED` e `Draft`) e
+  exportar os metadados (`branch`, `base_branch`, `pr_number`).
+- Calcular localmente as pastas alteradas em `database/` via diff Git de 3 pontos
+  (`origin/<base_branch>...<ref_head>`) sem depender de actions de terceiros.
 - Validar todos os status checks ativos com fail-fast, ignorando o próprio check `integrate`
   para evitar auto-deadlock em eventos `pull_request_review` e bloqueios em re-execuções.
 - Sincronizar previamente a branch da PR com `origin/<base_branch>`, resolvendo conflitos
   em artefatos compilados (`generated/`) e conflitos espúrios de quebra de linha final (EOF).
 - Realizar commit assinado com DCO (`-s`), verificar aprovação do check `DCO` e efetuar merge
-  com ressincronização automática caso outro PR avance a branch base concorrentemente.
+  idempotente com ressincronização automática caso outro PR avance a branch base concorrentemente.
 """
 
 from __future__ import annotations
@@ -25,10 +29,11 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Protocol
 
 _PADRAO_COMANDO_APROVACAO = re.compile(r"^\s*/(approve|aprovar)\s*$", re.IGNORECASE)
+CODIGO_SAIDA_RECUSA_VALIDACAO = 10
 
 _RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent
 if str(_RAIZ_REPOSITORIO) not in sys.path:  # pragma: no cover
@@ -41,11 +46,13 @@ class ErroClienteGhIntegrador(RuntimeError):
 
 @dataclass(frozen=True)
 class InfoPullRequest:
-    """Metadados de branches e identificação de uma Pull Request."""
+    """Metadados de branches, estado e identificação de uma Pull Request."""
 
     numero: int
     branch_head: str
     branch_base: str
+    estado: str = "OPEN"
+    rascunho: bool = False
 
 
 @dataclass(frozen=True)
@@ -59,10 +66,11 @@ class CheckPullRequest:
 
 @dataclass(frozen=True)
 class EstadoMergePullRequest:
-    """Estado de mergeabilidade calculado pelo GitHub para uma Pull Request."""
+    """Estado de ciclo de vida e mergeabilidade calculado pelo GitHub para uma Pull Request."""
 
     mergeable: str
     merge_state_status: str
+    estado: str = "OPEN"
 
 
 class InterfaceClienteGhIntegrador(Protocol):
@@ -99,7 +107,7 @@ class ClienteGhIntegrador:
         self._executor = executor_comando
 
     def obter_info_pr(self, numero_pr: int) -> InfoPullRequest:
-        """Obtém `headRefName` e `baseRefName` da Pull Request."""
+        """Obtém `headRefName`, `baseRefName`, `state` e `isDraft` da Pull Request."""
         res = self._executor(
             [
                 "gh",
@@ -109,7 +117,7 @@ class ClienteGhIntegrador:
                 "--repo",
                 self._repositorio,
                 "--json",
-                "headRefName,baseRefName",
+                "headRefName,baseRefName,state,isDraft",
             ]
         )
         if res.returncode != 0:
@@ -121,6 +129,8 @@ class ClienteGhIntegrador:
             numero=numero_pr,
             branch_head=str(dados["headRefName"]),
             branch_base=str(dados["baseRefName"]),
+            estado=str(dados["state"]).upper(),
+            rascunho=bool(dados["isDraft"]),
         )
 
     def listar_checks_pr(self, numero_pr: int) -> list[CheckPullRequest]:
@@ -172,7 +182,7 @@ class ClienteGhIntegrador:
         return str(dados.get("permission", "none"))
 
     def obter_estado_merge_pr(self, numero_pr: int) -> EstadoMergePullRequest:
-        """Consulta `mergeable` e `mergeStateStatus` da Pull Request."""
+        """Consulta `state`, `mergeable` e `mergeStateStatus` da Pull Request."""
         res = self._executor(
             [
                 "gh",
@@ -182,15 +192,20 @@ class ClienteGhIntegrador:
                 "--repo",
                 self._repositorio,
                 "--json",
-                "mergeable,mergeStateStatus",
+                "state,mergeable,mergeStateStatus",
             ]
         )
         if res.returncode != 0 or not res.stdout.strip():
-            return EstadoMergePullRequest(mergeable="UNKNOWN", merge_state_status="UNKNOWN")
+            return EstadoMergePullRequest(
+                mergeable="UNKNOWN",
+                merge_state_status="UNKNOWN",
+                estado="UNKNOWN",
+            )
         dados = json.loads(res.stdout)
         return EstadoMergePullRequest(
             mergeable=str(dados.get("mergeable", "UNKNOWN")),
             merge_state_status=str(dados.get("mergeStateStatus", "UNKNOWN")),
+            estado=str(dados.get("state", "UNKNOWN")).upper(),
         )
 
     def realizar_merge_pr(self, numero_pr: int) -> bool:
@@ -226,42 +241,123 @@ def validar_gatilho_integracao(
     evento: str,
     autor: str,
     corpo_comentario: str,
+    numero_pr: int,
     cliente_gh: InterfaceClienteGhIntegrador,
     caminho_github_output: Path | None = None,
-) -> bool:
+) -> int:
     """
     Valida se o evento (`issue_comment` ou `pull_request_review`) deve acionar a integração:
-    exige comando `/approve` ou `/aprovar` em linha própria (para comentários) e permissão
-    efetiva de escrita (`admin` ou `write`) na API do GitHub.
+    exige comando `/approve` ou `/aprovar` em linha própria (para comentários), permissão
+    efetiva de escrita (`admin` ou `write`) na API do GitHub e Pull Request aberta e não rascunho.
+
+    Exporta `autorizado`, `branch`, `base_branch` e `pr_number` no `GITHUB_OUTPUT` quando
+    autorizado. Retorna `0` em autorização ou no-op limpo (comentário comum, usuário sem
+    permissão ou PR já `CLOSED`/`MERGED`) e `CODIGO_SAIDA_RECUSA_VALIDACAO` (`10`) para `Draft`.
     """
     if evento == "issue_comment" and not comando_aprovacao_em_linha_propria(corpo_comentario):
         print("Comentário ignorado: não contém `/approve` ou `/aprovar` em linha própria.")
         _registrar_github_output(caminho_github_output, "autorizado", "false")
-        return False
+        return 0
 
     permissao = cliente_gh.obter_permissao_usuario(autor)
     if permissao.strip().lower() not in {"admin", "write"}:
         print(f"Gatilho recusado: @{autor} possui permissão '{permissao}' (exigido admin/write).")
         _registrar_github_output(caminho_github_output, "autorizado", "false")
-        return False
+        return 0
 
-    print(f"Gatilho autorizado para @{autor} (permissão='{permissao}', evento='{evento}').")
-    _registrar_github_output(caminho_github_output, "autorizado", "true")
-    return True
-
-
-def obter_informacoes_pr(
-    numero_pr: int,
-    cliente_gh: InterfaceClienteGhIntegrador,
-    *,
-    caminho_github_output: Path | None = None,
-) -> InfoPullRequest:
-    """Obtém metadados da PR e exporta `branch`, `base_branch` e `pr_number` no GITHUB_OUTPUT."""
     info = cliente_gh.obter_info_pr(numero_pr)
+    if info.estado != "OPEN":
+        print(
+            f"Gatilho ignorado: PR #{numero_pr} já está em estado '{info.estado}' "
+            "(não está aberta)."
+        )
+        _registrar_github_output(caminho_github_output, "autorizado", "false")
+        return 0
+
+    if info.rascunho:
+        print(
+            f"❌ ERRO: PR #{numero_pr} está em modo rascunho (Draft). "
+            "Marque como pronta para revisão antes de aprovar."
+        )
+        _registrar_github_output(caminho_github_output, "autorizado", "false")
+        return CODIGO_SAIDA_RECUSA_VALIDACAO
+
+    print(
+        f"Gatilho autorizado para @{autor} na PR #{numero_pr} "
+        f"(permissão='{permissao}', evento='{evento}')."
+    )
+    _registrar_github_output(caminho_github_output, "autorizado", "true")
     _registrar_github_output(caminho_github_output, "branch", info.branch_head)
     _registrar_github_output(caminho_github_output, "base_branch", info.branch_base)
     _registrar_github_output(caminho_github_output, "pr_number", str(info.numero))
-    return info
+    return 0
+
+
+def obter_pastas_alteradas_pr(
+    branch_base: str,
+    diretorio_repo: Path,
+    *,
+    ref_head: str = "HEAD",
+    prefixo: str = "database",
+    profundidade_max: int = 2,
+    sem_blobs: bool = False,
+    caminho_github_output: Path | None = None,
+) -> list[str]:
+    """
+    Calcula localmente as pastas alteradas sob `prefixo` via diff Git de 3 pontos
+    (`origin/<branch_base>...<ref_head>`) com `--no-renames -z`, agrupadas na profundidade
+    `profundidade_max` (ignorando arquivos soltos com profundidade inferior).
+    """
+    cmd_fetch = ["git", "fetch", "--no-tags"]
+    if sem_blobs:
+        cmd_fetch.append("--filter=blob:none")
+    cmd_fetch.extend(
+        [
+            "origin",
+            f"+refs/heads/{branch_base}:refs/remotes/origin/{branch_base}",
+        ]
+    )
+    subprocess.run(cmd_fetch, cwd=diretorio_repo, check=True)
+
+    prefixo_limpo = prefixo.strip("/")
+    res_diff = subprocess.run(
+        [
+            "git",
+            "-c",
+            "core.quotepath=false",
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            f"origin/{branch_base}...{ref_head}",
+            "--",
+            prefixo_limpo,
+        ],
+        cwd=diretorio_repo,
+        capture_output=True,
+        check=True,
+    )
+
+    pastas: set[str] = set()
+    for caminho in res_diff.stdout.decode("utf-8").split("\0"):
+        if not caminho:
+            continue
+        partes_dir = PurePosixPath(caminho).parts[:-1]
+        if len(partes_dir) >= profundidade_max:
+            pastas.add("/".join(partes_dir[:profundidade_max]))
+
+    pastas_ordenadas = sorted(pastas)
+    _registrar_github_output(
+        caminho_github_output,
+        "any_changed",
+        "true" if pastas_ordenadas else "false",
+    )
+    _registrar_github_output(
+        caminho_github_output,
+        "all_changed_files",
+        " ".join(pastas_ordenadas),
+    )
+    return pastas_ordenadas
 
 
 def aguardar_e_validar_checks_pr(
@@ -302,8 +398,10 @@ def aguardar_e_validar_checks_pr(
             for c in falhas:
                 print(f"  - {c.nome} (bucket={c.bucket}, state={c.state})")
             print("Abortando execução do integrador (fail-fast).")
-            _registrar_github_output(caminho_github_output, "codigo_saida", "1")
-            return 1
+            _registrar_github_output(
+                caminho_github_output, "codigo_saida", str(CODIGO_SAIDA_RECUSA_VALIDACAO)
+            )
+            return CODIGO_SAIDA_RECUSA_VALIDACAO
 
         pendentes = [c for c in checks if c.bucket == "pending"]
         if not pendentes:
@@ -321,8 +419,10 @@ def aguardar_e_validar_checks_pr(
         funcao_espera(intervalo_segundos)
 
     print(f"❌ ERRO: Tempo limite esgotado aguardando checagens do PR #{numero_pr}.")
-    _registrar_github_output(caminho_github_output, "codigo_saida", "1")
-    return 1
+    _registrar_github_output(
+        caminho_github_output, "codigo_saida", str(CODIGO_SAIDA_RECUSA_VALIDACAO)
+    )
+    return CODIGO_SAIDA_RECUSA_VALIDACAO
 
 
 def configurar_identidade_git_bot(
@@ -389,29 +489,45 @@ def sincronizar_branch_com_base(
 
     for arq in conflitos:
         if arq.startswith("generated/"):
-            subprocess.run(
+            res_theirs = subprocess.run(
                 ["git", "checkout", "--theirs", "--", arq],
                 cwd=diretorio_repo,
-                check=True,
+                capture_output=True,
+                check=False,
             )
-            subprocess.run(["git", "add", "--", arq], cwd=diretorio_repo, check=True)
+            if res_theirs.returncode == 0:
+                subprocess.run(["git", "add", "--", arq], cwd=diretorio_repo, check=True)
+            else:
+                subprocess.run(["git", "rm", "-f", "--", arq], cwd=diretorio_repo, check=True)
             print(f"Conflito em artefato gerado resolvido via base: {arq}")
         else:
             caminhos_tmp: list[Path] = []
+            estagio_ausente = False
             for estagio, sufixo in [
                 ("1", ".merge_base"),
                 ("2", ".merge_ours"),
                 ("3", ".merge_theirs"),
             ]:
-                blob = subprocess.check_output(
+                res_show = subprocess.run(
                     ["git", "show", f":{estagio}:{arq}"],
                     cwd=diretorio_repo,
+                    capture_output=True,
+                    check=False,
                 )
+                if res_show.returncode != 0:
+                    estagio_ausente = True
+                    break
+                blob = res_show.stdout
                 if not blob.endswith(b"\n"):
                     blob += b"\n"
                 caminho_tmp = diretorio_repo / sufixo
                 caminho_tmp.write_bytes(blob)
                 caminhos_tmp.append(caminho_tmp)
+
+            if estagio_ausente:
+                for caminho_tmp in caminhos_tmp:
+                    caminho_tmp.unlink(missing_ok=True)
+                continue
 
             res_mf = subprocess.run(
                 [
@@ -447,7 +563,7 @@ def sincronizar_branch_com_base(
     )
     if restantes:
         print(f"❌ ERRO: Conflitos reais não resolvidos automaticamente: {restantes}")
-        return 1
+        return CODIGO_SAIDA_RECUSA_VALIDACAO
 
     _atualizar_submodulos_se_presentes(diretorio_repo)
     return 0
@@ -506,7 +622,7 @@ def aguardar_check_dco(
                 print(
                     f"❌ ERRO: O status check do DCO falhou para o PR #{numero_pr}. Merge bloqueado."
                 )
-                return 1
+                return CODIGO_SAIDA_RECUSA_VALIDACAO
 
         print("Aguardando o processamento do check DCO...")
         funcao_espera(intervalo_segundos)
@@ -514,7 +630,7 @@ def aguardar_check_dco(
     print(
         f"❌ ERRO: Tempo limite esgotado aguardando aprovação do check DCO para o PR #{numero_pr}."
     )
-    return 1
+    return CODIGO_SAIDA_RECUSA_VALIDACAO
 
 
 def _executar_deploy_generated_padrao(  # pragma: no cover
@@ -548,20 +664,32 @@ def realizar_merge_com_ressincronizacao(
     print(f"Aguardando o GitHub processar o estado de merge do PR #{numero_pr} após o push...")
     funcao_espera(espera_inicial_segundos)
 
+    ultimo_estado: EstadoMergePullRequest | None = None
     for tentativa in range(1, max_tentativas + 1):
         estado = cliente_gh.obter_estado_merge_pr(numero_pr)
+        ultimo_estado = estado
         print(
             f"Tentativa {tentativa} de {max_tentativas} - Estado do PR: "
-            f"mergeable={estado.mergeable}, status={estado.merge_state_status}"
+            f"state={estado.estado}, mergeable={estado.mergeable}, "
+            f"status={estado.merge_state_status}"
         )
+
+        if estado.estado == "MERGED":
+            print(f"✅ PR #{numero_pr} já foi mergeada. Encerrando de forma idempotente.")
+            return 0
+
+        if estado.estado == "CLOSED":
+            print(f"❌ PR #{numero_pr} foi fechada antes do merge. Abortando integração.")
+            return CODIGO_SAIDA_RECUSA_VALIDACAO
 
         if estado.mergeable == "CONFLICTING":
             print(
                 f"⚠️ Conflito detectado com origin/{branch_base} "
                 "(outro PR pode ter sido integrado concorrentemente). Ressincronizando..."
             )
-            if sincronizar_branch_com_base(branch_base, diretorio_repo) != 0:
-                return 1
+            codigo_sync = sincronizar_branch_com_base(branch_base, diretorio_repo)
+            if codigo_sync != 0:
+                return codigo_sync
             if pastas_alteradas:
                 compilador_deploy(pastas_alteradas, diretorio_repo)
             commitar_e_enviar_alteracoes(
@@ -581,6 +709,8 @@ def realizar_merge_com_ressincronizacao(
         "Falha ao realizar o merge após várias tentativas. "
         "Pode haver um conflito real ou bloqueio de branch protection."
     )
+    if ultimo_estado is not None and ultimo_estado.mergeable == "CONFLICTING":
+        return CODIGO_SAIDA_RECUSA_VALIDACAO
     return 1
 
 
@@ -603,13 +733,18 @@ def executar_cli(
     p_gatilho.add_argument("--evento", required=True)
     p_gatilho.add_argument("--autor", required=True)
     p_gatilho.add_argument("--corpo", default="")
+    p_gatilho.add_argument("--pr", type=int, required=True)
     p_gatilho.add_argument("--repo", type=str, required=True)
     p_gatilho.add_argument("--github-output", type=str, default=None)
 
-    p_info = subparsers.add_parser("obter-info")
-    p_info.add_argument("--pr", type=int, required=True)
-    p_info.add_argument("--repo", type=str, required=True)
-    p_info.add_argument("--github-output", type=str, default=None)
+    p_arquivos = subparsers.add_parser("arquivos-alterados")
+    p_arquivos.add_argument("--base-branch", type=str, required=True)
+    p_arquivos.add_argument("--head-ref", type=str, default="HEAD")
+    p_arquivos.add_argument("--diretorio-repo", type=str, default=None)
+    p_arquivos.add_argument("--prefixo", type=str, default="database")
+    p_arquivos.add_argument("--profundidade-max", type=int, default=2)
+    p_arquivos.add_argument("--sem-blobs", action="store_true")
+    p_arquivos.add_argument("--github-output", type=str, default=None)
 
     p_checks = subparsers.add_parser("validar-checks")
     p_checks.add_argument("--pr", type=int, default=0)
@@ -636,24 +771,34 @@ def executar_cli(
     p_merge.add_argument("--pastas", nargs="*", default=[])
 
     args = parser.parse_args(argv)
-    gh_inst = cliente_gh or ClienteGhIntegrador(repositorio=args.repo)  # pragma: no cover
     repo_dir = diretorio_repo or _RAIZ_REPOSITORIO
 
-    if args.subcomando == "validar-gatilho":
+    if args.subcomando == "arquivos-alterados":
         caminho_out = Path(args.github_output) if args.github_output else None
-        validar_gatilho_integracao(
-            evento=args.evento,
-            autor=args.autor,
-            corpo_comentario=args.corpo,
-            cliente_gh=gh_inst,
+        dir_alvo = Path(args.diretorio_repo) if args.diretorio_repo else repo_dir
+        obter_pastas_alteradas_pr(
+            args.base_branch,
+            dir_alvo,
+            ref_head=args.head_ref,
+            prefixo=args.prefixo,
+            profundidade_max=args.profundidade_max,
+            sem_blobs=args.sem_blobs,
             caminho_github_output=caminho_out,
         )
         return 0
 
-    if args.subcomando == "obter-info":
+    gh_inst = cliente_gh or ClienteGhIntegrador(repositorio=args.repo)  # pragma: no cover
+
+    if args.subcomando == "validar-gatilho":
         caminho_out = Path(args.github_output) if args.github_output else None
-        obter_informacoes_pr(args.pr, gh_inst, caminho_github_output=caminho_out)
-        return 0
+        return validar_gatilho_integracao(
+            evento=args.evento,
+            autor=args.autor,
+            corpo_comentario=args.corpo,
+            numero_pr=args.pr,
+            cliente_gh=gh_inst,
+            caminho_github_output=caminho_out,
+        )
 
     if args.subcomando == "validar-checks":
         caminho_out = Path(args.github_output) if args.github_output else None

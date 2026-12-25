@@ -23,6 +23,7 @@ from PySide6.QtWidgets import QApplication
 from aresta_api.proto.generated import croqui_pb2
 from editor.controllers.croqui_controller import CroquiController
 from editor.controllers.mapas_controller import MapasController
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.historico import GerenciadorHistorico
 from editor.core.serializacao_util import carregar_yaml
 from editor.core.storage import GerenciadorCaminhos
@@ -65,6 +66,7 @@ class SessaoEditorHeadless:
         mapas_controller: MapasController,
         workspace: HeadlessWorkspace,
         servidor_mcp: ServidorMCP,
+        flags_experimentais: FlagsExperimentais | None = None,
     ) -> None:
         self.croqui_model = croqui_model
         self.historico = historico
@@ -72,6 +74,9 @@ class SessaoEditorHeadless:
         self.mapas_controller = mapas_controller
         self.workspace = workspace
         self.servidor_mcp = servidor_mcp
+        self.flags_experimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self._proximo_id_req = 1
 
     def __enter__(self) -> SessaoEditorHeadless:
@@ -152,11 +157,14 @@ def abrir_editor_headless(
     diretorio_sessao_mcp: Path | None = None,
     storage: GerenciadorCaminhos | None = None,
     cliente_overpass: Any = None,
+    flags_experimentais: FlagsExperimentais | None = None,
 ) -> SessaoEditorHeadless:
     """
     Abre `database/<id_croqui>` (ou diretamente seu `croqui.yaml`) em uma `SessaoEditorHeadless`
-    oficial do Editor Aresta, aplicando migrações e registrando o catálogo completo de ferramentas MCP.
+    oficial do Editor Aresta, aplicando migrações e registrando o catálogo de ferramentas MCP
+    respeitando `flags_experimentais`.
     """
+    flags = flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
     caminho_resolvido = Path(caminho_croqui).resolve()
     if caminho_resolvido.is_file() and caminho_resolvido.name == "croqui.yaml":
         caminho_db = caminho_resolvido.parent
@@ -198,6 +206,7 @@ def abrir_editor_headless(
         workspace=workspace,
         storage=storage,
         cliente_overpass=cliente_overpass,
+        flags_experimentais=flags,
     )
 
     id_ativo = str(getattr(croqui_model.obter_croqui_readonly(), "id", "") or caminho_db.name)
@@ -210,6 +219,7 @@ def abrir_editor_headless(
         mapas_controller=mapas_controller,
         workspace=workspace,
         servidor_mcp=servidor_mcp,
+        flags_experimentais=flags,
     )
 
 

@@ -1,0 +1,557 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  0ZG7GOwDmItMMC:
+    descricao:
+      texto: Zelfde start als Cabelinho, recht omhoog uitklimmend via het gat.
+      hash_origem: 57a0b2b4b6cffb13
+      origem: ia
+  117Soh4aoEHw6l:
+    descricao:
+      texto: Gehurkte start met de handen op twee bakken, verder langs een diagonale
+        spleet naar links op bakken.
+      hash_origem: bb314ac46da48eda
+      origem: ia
+  29ZNcyB4GZmTNv:
+    descricao:
+      texto: Gehurkte start met beide handen op goede zijgrepen en links van de plant
+        uitklimmen.
+      hash_origem: ae7c252bc8fe578d
+      origem: ia
+  2ORMfj30jI9Ore:
+    descricao:
+      texto: Start vanuit Tiro ao Alvo SDS en naar rechts verder.
+      hash_origem: 9754c465d2d26c02
+      origem: ia
+  2cKX9mHLW4grYR:
+    descricao:
+      texto: Zelfde start als Tiro ao Alvo, onderlangs naar rechts verder en uitklimmend
+        via Carvoeiro.
+      hash_origem: 3cb54b9d44dced71
+      origem: ia
+  2xjIUndpQYgyn3:
+    descricao:
+      texto: Liggende start op een bak, naar links achter de boom langs verder en
+        uitklimmen via Mágico de Oz.
+      hash_origem: 65b2914cd5ffa216
+      origem: ia
+  4UGPBAPaXeN7Fu:
+    descricao:
+      texto: Start vanuit País das Maravilhas en recht omhoog uitklimmen op het blok.
+      hash_origem: c98f54ea771add58
+      origem: ia
+  5j5RDqWyI5pH6E:
+    descricao:
+      texto: Gehurkte start met de linkerhand in een afgerond gat en de andere hand
+        op een slechte crimp.
+      hash_origem: 7e0c08ebf59fbbb0
+      origem: ia
+  5ycigquFoRkj5h:
+    descricao:
+      texto: Gehurkte start met de linkerhand op een aflopende crimp en de rechterhand
+        op een halve-kootjescrimp, met een heelhook bij de rechterhand en recht omhoog
+        verder.
+      hash_origem: b48b3029d0c2aa35
+      origem: ia
+  6MTjT97QEndL2p:
+    descricao:
+      texto: Gehurkte start met de handen op een bak links op het blok, traverse naar
+        rechts en uitklimmen in het midden van het blok via de boulder Atitude no
+        Trecho.
+      hash_origem: cae16278e28652a9
+      origem: ia
+  6yo0LWv0gVeMFC:
+    conteudo:
+      texto: |-
+        # Inleiding
+
+        **Bocaina Park** is een particulier sport-, recreatie- en wellnesspark op 30 km van het centrum van Araxá, aan de voet van de Serra da Bocaina. Het ontstond uit een droom en de samenwerking van bevriende lokale klimmers die zo'n 15 jaar geleden begonnen met de ontwikkeling van het gebied: ze openden de eerste routes en klimsectoren, maakten de toegang mogelijk via aanlooppaden en bouwden een goede verstandhouding op met de lokale gemeenschap, terwijl ze tegelijkertijd werkten aan herbebossing, natuurbehoud en bewustwording onder bezoekers.
+
+        Het park werd opgericht om bergsporten in de Serra da Bocaina te ontwikkelen via verantwoorde buitenactiviteiten en om het bergsporttoerisme in de stad te versterken met hoogwaardige evenementen en effectieve communicatiekanalen, met oog voor gezondheid en duurzaamheid. Dankzij deze opbouw zijn er nu allerlei bergsporten en activiteiten mogelijk, zoals klimmen, highline, hardlopen, wandelen, mountainbiken, vrij vliegen, meditatie en ontspanning — allemaal in direct contact met de natuur.
+
+        Momenteel biedt **Bocaina Park** overnachtingsmogelijkheden op **Camping Bocaina** met degelijke en comfortabele voorzieningen voor bezoekers, een eetgedeelte met **Açaí Bocaina** (geopend van woensdag tot en met zondag voor snacks, açaí, drankjes, lunch en diner) en het huis van de beheerders voor de mensen die helpen zorgen voor Bocaina Park en de Serra da Bocaina.
+
+        **Bocaina Park** ligt in een beschermde natuurlijke omgeving. Ons doel is om voor toekomstige generaties een plek achter te laten die nog mooier en beter behouden is dan toen wij hier aankwamen. Daarom vragen we iedereen om bij iedere handeling bewust te zijn, zuinig om te gaan met water, elk dier dat je tegenkomt te respecteren en alle levensvormen om ons heen te beschermen.
+
+        ![Bouldergradaties in de topo](imagens/introducao_p1.webp)
+      hash_origem: 10457f356b7d64e3
+      origem: ia
+    titulo:
+      texto: Inleiding
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  7IQF5461NCjoKE:
+    descricao:
+      texto: Zitstart met de linkerhand op een crimp en de rechterhand op een kleine
+        pinch, verder naar een sloper en recht omhoog uitklimmen.
+      hash_origem: 88cd703cdb610053
+      origem: ia
+  8515Gc96pebpim:
+    descricao:
+      texto: Start vanuit Pretinho Irlandês naar een pinch rechts van de startgreep,
+        verder over afgeronde richels en uitklimmend in het midden van het blok.
+      hash_origem: 6cb7615bfb9dea4e
+      origem: ia
+  856X9ItsIwIOP6:
+    descricao:
+      texto: Staande start met de linkerhand op het puntje en de rechterhand op een
+        kleine pinch op heuphoogte, recht omhoog en door tot het einde van het blok.
+      hash_origem: 8534e35d813b2e94
+      origem: ia
+  8UHJ6PhNPy64mY:
+    descricao:
+      texto: Gehurkte start met beide handen op een bak, recht omhoog via een zijwaartse
+        richel en bovenaan links op het blok uitklimmen.
+      hash_origem: ba78918fccebedfb
+      origem: ia
+  A5CATmQ4mbzcON:
+    descricao:
+      texto: Zitstart met de handen op twee lage puntjes links op het blok, recht
+        omhoog verder.
+      hash_origem: 2e6956a62a8f216f
+      origem: ia
+  AzAsVbpRR8NCmD:
+    descricao:
+      texto: Gehurkte start op goede crimps en recht omhoog verder.
+      hash_origem: 3902c6d9324441cc
+      origem: ia
+  BOIeQZAXjE3hh3:
+    descricao:
+      texto: Start vanuit Sucrilhos no Prato, traverserend naar rechts en uitklimmend
+        via Loboulder.
+      hash_origem: de3e77e91b636596
+      origem: ia
+  CBzxeV1m1nvHB0:
+    descricao:
+      texto: Start met de linkerhand op een schilfer in de spleet, rechterhand op
+        een lage bak met een linker heelhook ter hoogte van de linkerhand, uitklimmend
+        via Siri Queijo.
+      hash_origem: 99e34502512a4381
+      origem: ia
+  DospLln4vrrRIa:
+    descricao:
+      texto: Staande start links op het blok met de handen op bakken, bovenlangs de
+        kant volgen en in het midden van het blok uitklimmen.
+      hash_origem: 26d2ae01d39e25a6
+      origem: ia
+  DsRz9n1F0hk9Kt:
+    descricao:
+      texto: Start vanuit Jamaica Abaixo de Zero, links van Taiti uitklimmend.
+      hash_origem: eab3067bc578d667
+      origem: ia
+  G3zhgcl1o5S4XO:
+    descricao:
+      texto: Zitstart met de linkerhand op een compressierichel en de rechterhand
+        op een open crimp boven het hoofd.
+      hash_origem: 738787e9715d7a0a
+      origem: ia
+  GdAqgqzZrqm0Yz:
+    descricao:
+      texto: Start vanuit Sananga en uitklimmen via Família Bocaina.
+      hash_origem: 02874166d8961778
+      origem: ia
+  HLaAx8pUzCP1HW:
+    descricao:
+      texto: Zitstart waarbij je de kant in het midden van het blok omklemt, eerste
+        pas omhoog op de steen, daarna naar rechts en uitklimmen via Cabelinho.
+      hash_origem: db1fcb2706d5d492
+      origem: ia
+  IiN1qRHwQtfZVL:
+    descricao:
+      texto: Start met de handen en een linker heelhook op een grote richel, naar
+        rechts naar een bak en uitklimmend aan de zijkant van het blok.
+      hash_origem: 51cc6e2cfc4b672c
+      origem: ia
+  IwY9w2QhEZzvh9:
+    descricao:
+      texto: Gehurkte start met beide handen op een grote bak, recht omhoog uitklimmen
+        op het blok.
+      hash_origem: 960b8225cc2c3bc4
+      origem: ia
+  KZZyZqWtJhhWkP:
+    descricao:
+      texto: Staande start rechts op het blok met de rechterhand op een aflopende
+        pinch en de linkerhand vlak steunend voor balans, naar links verder.
+      hash_origem: 5898ba5946a4a773
+      origem: ia
+  MGBLQ4vEOLrN9U:
+    descricao:
+      texto: Gehurkte start met beide handen samen op een goede richel rechts op het
+        blok, langs de diagonale spleet naar rechts volgen en op de boeg uitklimmen.
+      hash_origem: 4c21c1df86ee9d5c
+      origem: ia
+  NAPbrgh5a6Ud79:
+    descricao:
+      texto: Zitstart op afgeronde richels, naar links verder over een reeks crimps
+        in het midden van het blok en uitklimmend op een grote sloper.
+      hash_origem: c0436436bcc151f4
+      origem: ia
+  O66zZHjt63eW4R:
+    descricao:
+      texto: Staande start met de handen op onderhandse crimps.
+      hash_origem: f883854d5d5adf36
+      origem: ia
+  OfkdNUdYCH06Je:
+    descricao:
+      texto: Gehurkte start met de rechterhand op een zijgreep en de linkerhand op
+        de kant.
+      hash_origem: 921d374f479bdd22
+      origem: ia
+  P44HuqThR8jWbr:
+    descricao:
+      texto: Start vanuit Sananga en uitklimmen via Índios.
+      hash_origem: e20662607ec61bb4
+      origem: ia
+  QYL7kqYr4eEYYo:
+    descricao:
+      texto: Start met de handen op onderhandse crimps en voeten gehaakt op een grote
+        richel, daarna verder via Exquadrilha da Fumaça.
+      hash_origem: 898418a667861984
+      origem: ia
+  QfQqepKuxSJctO:
+    descricao:
+      texto: Liggende start met de linkerhand op een pinch op de rand en de rechterhand
+        op een onderhandse richel.
+      hash_origem: f83bd442e62596c5
+      origem: ia
+  Qi1Q0PDMpfliDb:
+    descricao:
+      texto: Start vanuit Sucrilhos no Prato en uitklimmen via Titan.
+      hash_origem: decd8b67700bfef9
+      origem: ia
+  RRwb7eFUdX7AXb:
+    descricao:
+      texto: Zelfde start als Sexto Sentido, horizontale traverse onderlangs en daarna
+        verder in Cabeludo.
+      hash_origem: 1dbf8091ff44d260
+      origem: ia
+  RTN0rNb2gB7IHF:
+    descricao:
+      texto: Staande start op crimps op de kant, door naar een sloper en recht omhoog
+        uitklimmen.
+      hash_origem: 0bfa5c641e7ff490
+      origem: ia
+  RgVlqgXPTuKESi:
+    descricao:
+      texto: Start vanuit Bem-Vindo, een duidelijke horizontale richel of spleet volgend,
+        en uitklimmend via Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  RoRaerpVLHnnMi:
+    descricao:
+      texto: Zitstart met de rechterhand op een witte zijcrimp en de linkerhand dicht
+        bij de stenen onderaan.
+      hash_origem: 7c7c5c307981e688
+      origem: ia
+  SFtPEGjCitlzP3:
+    descricao:
+      texto: Zelfde startgreep als Tiro ao Alvo en naar rechts verder.
+      hash_origem: b1c04236f71daf99
+      origem: ia
+  SSurNg0H2HrJVd:
+    descricao:
+      texto: Zitstart met de linkerhand op een pinch en de rechterhand op een kleine
+        crimp, rechts op het blok uitklimmend.
+      hash_origem: 04e07a7a06f3d773
+      origem: ia
+  Svg4YvJNez9SA3:
+    descricao:
+      texto: Start vanuit Atitude no Trecho en naar links verder.
+      hash_origem: 4b492418ff1f7ec3
+      origem: ia
+  T2lual8WiIOiry:
+    descricao:
+      texto: Start vanuit Mágico de Oz SDS, naar rechts via de spleet verder en uitklimmen
+        via Capim Gordura.
+      hash_origem: b613540367d0e818
+      origem: ia
+  TJILQg2IZpx8hu:
+    descricao:
+      texto: Staande start met de handen op bakken en uitklimmen bij het gat in het
+        midden van het blok.
+      hash_origem: c651bb22f9f0b16c
+      origem: ia
+  TdBZjNMFkAaV9D:
+    descricao:
+      texto: Start vanuit Bem-Vindo, naar de linkerwand van het blok en daarover uitklimmen.
+      hash_origem: 62afd81604aa3db2
+      origem: ia
+  TjFAiTenlAVwZH:
+    descricao:
+      texto: Zitstart met de handen op twee afgeronde richels, uitklimmend via Pretinho
+        Irlandês.
+      hash_origem: cee9dadba242a1aa
+      origem: ia
+  Us7eEYwZ3svDyE:
+    descricao:
+      texto: Staande start met de linkerhand op een kleine gaston-crimp of een klein
+        puntje, en de rechterhand op een kleine afgeronde crimp.
+      hash_origem: 0d83103941c3473c
+      origem: ia
+  V70c8EexH7sQPh:
+    descricao:
+      texto: Start vanuit Pedrada en een reeks richels en crimps langs de onderkant
+        van het blok volgen, uitklimmend op de linkerkant.
+      hash_origem: 82c512124192d4e5
+      origem: ia
+  VqmaFZ1yRS22vT:
+    descricao:
+      texto: Zitstart met de linkerhand op een richel, de rechterhand op een crimp
+        en een linker heelhook ter hoogte van de linkerhand; via gaten in het dak
+        naar een driehoekige greep en uitklimmen via Trip Eterna.
+      hash_origem: 53f9dd8a87b0ad3f
+      origem: ia
+  VrjDDeA6mDcMnW:
+    descricao:
+      texto: Zitstart met de linkerhand op een crimp en de rechterhand op een kleine
+        richel, recht omhoog en uitklimmend via Taiti.
+      hash_origem: 43ad5ee65927bce0
+      origem: ia
+  WRQQlvWvCjpt2F:
+    descricao:
+      texto: Gehurkte start met beide handen samen op een kristal en recht omhoog
+        verder (in het midden van het blok).
+      hash_origem: b429108a2783a87e
+      origem: ia
+  X1QTk7WvgkT0M3:
+    descricao:
+      texto: Gehurkte start met de linkerhand op een sloper, linker heelhook naast
+        de hand en rechterhand op een crimp in het dak.
+      hash_origem: cec9197861a574e9
+      origem: ia
+  Xww11j8447XPSm:
+    descricao:
+      texto: Start vanuit Não Contava com Minha Astúcia, traverserend naar links en
+        uitklimmend via Maltodextrina.
+      hash_origem: 3c2ebfbc5d95776b
+      origem: ia
+  Y3BeD4xfjXO9RJ:
+    descricao:
+      texto: Gehurkte start met beide handen samen op een bak.
+      hash_origem: f8bc27b6587faf62
+      origem: ia
+  ZLg4DW5jK5sKLO:
+    descricao:
+      texto: Start vanuit Carvoeiro met een traverse naar rechts rondom het blok.
+      hash_origem: f6234c5c75efd166
+      origem: ia
+  aAcYxTKwQP83PQ:
+    descricao:
+      texto: Start vanuit Açaí Bocaina en onderlangs naar rechts traverseren tot de
+        eindgreep.
+      hash_origem: 054c7e413d72c007
+      origem: ia
+  bSbc4MZmq3iZ0S:
+    descricao:
+      texto: Start vanuit Tiro ao Alvo SDS en uitklimmen via Carvoeiro.
+      hash_origem: 2a20955c238ebc1c
+      origem: ia
+  by58o53yonMjhI:
+    descricao:
+      texto: Zitstart met de handen op crimps onder de bak van Maltodextrina, recht
+        omhoog uitklimmen.
+      hash_origem: 388b3491dadc14df
+      origem: ia
+  e5osFqSTv1yRnl:
+    descricao:
+      texto: Zitstart met de linkerhand op een kleine crimp en de rechterhand op een
+        gladde crimp, met de linkervoet hoog.
+      hash_origem: dd640a3ed6c9934d
+      origem: ia
+  eRcNyzQkVgSLH2:
+    descricao:
+      texto: Gehurkte start met beide handen samen op een bak op het kleine blok,
+        doorstekend naar Pressão Enrustida op het linkerblok.
+      hash_origem: 50eed702b19cb7d8
+      origem: ia
+  fRmptXErasQlWb:
+    descricao:
+      texto: Gehurkte start met beide handen samen op een lage richel en recht omhoog
+        langs de kant.
+      hash_origem: 82fc1062b0dc29a7
+      origem: ia
+  gRvZz219LrdWkq:
+    descricao:
+      texto: Start vanuit Bem-Vindo, een duidelijke horizontale richel of spleet volgend,
+        en uitklimmend via Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  gzZh0ZCP9laU76:
+    descricao:
+      texto: Zitstart met beide handen op een grote lage crimp en de linkerhak hoger
+        dan de handen, uitklimmend via Trip Eterna.
+      hash_origem: 08d1d194a5800024
+      origem: ia
+  hGMouLYyRGoSf8:
+    descricao:
+      texto: Staande start met de handen op onderhandse crimps.
+      hash_origem: d1c984c9794314f1
+      origem: ia
+  i73Feh4FJLDh9q:
+    descricao:
+      texto: Start aan de kant rechts op het blok en via de kant klimmen tot de top.
+      hash_origem: 75c017043d93d424
+      origem: ia
+  iTuKSE2ptAEKMC:
+    descricao:
+      texto: Zitstart met de handen op een bak rechts op het blok en recht omhoog
+        verder.
+      hash_origem: c488b1f2932dc600
+      origem: ia
+  jEKmEQkJzKkbof:
+    descricao:
+      texto: Start vanuit Bem-Vindo en uitklimmen via Família Bocaina.
+      hash_origem: ad3968113a31eee2
+      origem: ia
+  kCkw4BwSQ66JQY:
+    descricao:
+      texto: Zitstart met de rechterhand op een goede crimp en de linkerhand erbij
+        op dezelfde greep, doorstekend naar een schoudergreep voor links.
+      hash_origem: deac59f2059eca00
+      origem: ia
+  kaJQu4BSLLt921:
+    descricao:
+      texto: Liggende start met de linkerhand op een pinch en de rechterhand op dezelfde
+        greep in een zijwaartse crimp.
+      hash_origem: 4c5292a5059d6c53
+      origem: ia
+  mTlIhLNDau9a7w:
+    descricao:
+      texto: Staande start met de linkerhand op een kleine crimp en de rechterhand
+        in een éénvingergat.
+      hash_origem: cf3b00ceff218ea3
+      origem: ia
+  oBDvmaSNCEMWU2:
+    descricao:
+      texto: Staande start met de handen op een sloper, recht omhoog uitklimmen.
+      hash_origem: 0e7ffeb91d03fca4
+      origem: ia
+  oBeEnbJK7Ff3ln:
+    descricao:
+      texto: Start vanuit Loboulder met een traverse naar links, uitklimmend via Sucrilhos
+        no Prato.
+      hash_origem: f56f92af548e6b94
+      origem: ia
+  oihqByvJ1urkov:
+    descricao:
+      texto: Start vanuit País das Maravilhas en naar rechts verder via de spleet.
+      hash_origem: 87249a6584f67aab
+      origem: ia
+  oyCb72FtUENKNi:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Sponsoren en Ondersteuning
+
+        ![Sponsoren](imagens/patrocinadores_p0.webp)
+      hash_origem: 6bcc6475fe5ea5f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Bouldergids - Bocaina Park
+
+        ![Omslag](imagens/capa_p0.webp)
+      hash_origem: 5a19ca523fa82393
+      origem: ia
+    resumo:
+      texto: Bocaina Park is een particulier sport-, recreatie- en wellnesspark op
+        30 km van Araxá, aan de voet van de Serra da Bocaina.
+      hash_origem: 0a2dc460e353dbf9
+      origem: ia
+  pFT4K0gXcVlXqx:
+    descricao:
+      texto: Start vanuit Pretinho Irlandês naar een pinch rechts van de startgreep,
+        verder over afgeronde richels en rechts op het blok uitklimmen.
+      hash_origem: 19519b5ab996d29a
+      origem: ia
+  pSI1abxmrFvsOU:
+    descricao:
+      texto: Zitstart met beide handen samen op een grote richel, verder over gladde
+        richels en links op het blok uitklimmend.
+      hash_origem: e7b2777c7acc1b50
+      origem: ia
+  qgrWA0Q4i3kqjy:
+    descricao:
+      texto: Staande start met de linkerhand op een onderhandse crimp en de rechterhand
+        op een onderhandse pinch.
+      hash_origem: b70d413c59a9959d
+      origem: ia
+  qtBT8cki30jCS4:
+    descricao:
+      texto: Start vanuit Bem-Vindo en uitklimmen via Índios.
+      hash_origem: 2af1a6abe346814a
+      origem: ia
+  rZvDU2nJVOIFQX:
+    descricao:
+      texto: Zelfde start als Haiti, langs de kant over zijcrimps verder en recht
+        omhoog uitklimmend.
+      hash_origem: 7c895e341f322fb6
+      origem: ia
+  sfuUfKtINgLQAG:
+    descricao:
+      texto: Start vanuit Pretinho Irlandês, na de eerste passen de rechte spleet
+        volgen en rechts uitklimmen.
+      hash_origem: 98b93ba6410a85f3
+      origem: ia
+  sxhUDsLNV6XgFD:
+    descricao:
+      texto: Start met beide handen op een goede crimp, gevolgd door een reeks crimps
+        en een bak, uitklimmend in het midden van het blok.
+      hash_origem: a4dc9780ccab5f3f
+      origem: ia
+  ts4kATktgPOmh1:
+    descricao:
+      texto: Staande start met de handen op crimps op de grote richel.
+      hash_origem: 8bc186a3ae3a02bd
+      origem: ia
+  uOVZG4RDG9ESRh:
+    descricao:
+      texto: Start vanuit Exquadrilha da Fumaça en uitklimmen via Planet Hemp.
+      hash_origem: efa2608a90b2448b
+      origem: ia
+  uZFuQjlORYOybS:
+    descricao:
+      texto: Start met de handen in gaten op de schilfer, verder naar een bak en recht
+        over de boeg uitklimmen.
+      hash_origem: 8cec6de79a3bd985
+      origem: ia
+  vN7FOp4blYdvKc:
+    descricao:
+      texto: Zitstart met beide handen samen op een slechte richel-crimp en slechte
+        voetgrepen.
+      hash_origem: 7707abffec5caa62
+      origem: ia
+  whjMmhNnbP413h:
+    descricao:
+      texto: Start vanuit Jamaica Abaixo de Zero, naar rechts verder en uitklimmend
+        via Haiti.
+      hash_origem: c8f3014ec99fc2f8
+      origem: ia
+  wlNV7GJit7OnuN:
+    descricao:
+      texto: Zitstart met beide handen op een onderhandse bak in het dak.
+      hash_origem: 4b44ad93c3be69a2
+      origem: ia
+  x3ZGinJzvhJ6jZ:
+    descricao:
+      texto: Start vanuit Maltodextrina en uitklimmen via Não Contava com Minha Astúcia.
+      hash_origem: 1103b17374e71a83
+      origem: ia
+  yVtsgImLqEpT3L:
+    descricao:
+      texto: Start met de handen in gaten op de schilfer, verder naar een bak en rechts
+        op het blok uitklimmen.
+      hash_origem: 03c30c92b44afbb3
+      origem: ia
+  ykABlKVEdX4WnL:
+    descricao:
+      texto: Zelfde start als Taiti, naar links verder tot aan afgeronde richels en
+        recht omhoog uitklimmend.
+      hash_origem: 41c7d1021a861bd2
+      origem: ia
+  zgPCV5sX3RT5mv:
+    descricao:
+      texto: Zitstart met de rechterhand op een kleine crimp en de linkerhak bij de
+        linkerhand op een bak; recht omhoog verder via de crimp in de verticale spleet.
+      hash_origem: 281274a97a8d39f0
+      origem: ia

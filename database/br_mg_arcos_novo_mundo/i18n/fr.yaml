@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  0Im8sPD9odkqAH:
+    descricao:
+      texto: Ombre toute la journée (varie selon la saison).
+      hash_origem: 638410e2ad242261
+      origem: ia
+  OdFs8JW9wCjtyG:
+    descricao:
+      texto: 7c - 30 m
+      hash_origem: 481a8ba38e6d2960
+      origem: ia
+  QArnublqT36RuD:
+    descricao:
+      texto: 8a - 40 m
+      hash_origem: 25188827e04fb959
+      origem: ia
+  QBRI9nQlPqymuy:
+    descricao:
+      texto: voie en protection traditionnelle
+      hash_origem: 348a2f36f94f63ba
+      origem: ia
+  lK5vPq7hG9LKIk:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partenariats
+
+        Partenaires de la mise à jour 2023 des topos des affleurements, secteurs et voies d'escalade sportive d'Arcos, Pains et région - MG.
+
+        ![Partenariats](imagens/parcerias_p0.webp)
+
+        Pour contribuer à ce travail et à la prochaine mise à jour :
+
+        - **Contact/Informations :** @abrigobase
+        - **Mises à jour/Suggestions :** abrigobase@gmail.com
+        - **Contribution/Partenariat :** Pix 37 99918-3634
+      hash_origem: ae0f358f8ff39871
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # affleurement NOVO MUNDO
+
+        Corumbá entre Arcos et Pains - MG - Brésil
+
+        ![Couverture](imagens/capa_p0.webp)
+
+        TOPO - JUIN - 2023
+
+        Développé par : alexsandro
+      hash_origem: 52a07ba2e9584893
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Remarques Importantes
+
+        Ce topo est uniquement un outil d'aide à l'orientation et ne constitue pas un manuel d'instruction pour la pratique de l'escalade. Nous déclinons toute responsabilité quant aux informations contenues ici, qui ne reflètent qu'un point de vue.
+
+        ## ATTENTION
+
+        Les noms des voies, leurs ouvreurs respectifs et les cotations proposées résultent d'une enquête orale menée auprès des grimpeurs fréquentant le site, aucun registre préalable n'ayant été trouvé sur le sujet (à l'exception des guides précédents). Ce travail peut éventuellement comporter des erreurs, que je vous prie de ne pas interpréter comme un manque de respect. L'objectif est de documenter et de faire connaître la pratique de l'escalade dans le centre-ouest du Minas Gerais avec la plus grande exactitude possible.
+
+        ## REMARQUE
+
+        Certaines voies ayant des ouvreurs inconnus, la mention surnom + (*) a été utilisée pour les identifier. Si vous constatez une erreur dans les données citées dans ce topo, merci de me transmettre la correction. Je me ferai un plaisir d'en tenir compte, car toute la communauté de l'escalade a à gagner à l'amélioration de ce travail.
+
+        Un grand merci aux ouvreurs et ouvreuses, **GRATITUDE** infinie à vous !!!
+
+        Graphisme/Organisation/Production : **alexsandro martins** / 7e version / mise à jour 2023 / Révision et cotations proposées des voies : **Grupo de Trabalho**
+
+        # SOYEZ RESPONSABLE !
+
+        **EMPRUNTEZ UNIQUEMENT LES SENTIERS PRINCIPAUX ; Les grottes ne sont pas des toilettes !** Faites vos besoins chez vous ; en cas d'urgence, éloignez-vous des parois et recouvrez avec des feuilles ou de la terre ; **Remportez tous vos déchets** ainsi que ceux laissés par des visiteurs négligents (y compris papier toilette, bouteilles en plastique, mégots, emballages de bonbons...) ; La faune locale et les plantes indigènes doivent rester à leur place. N'oubliez pas qu'elles sont dans leur habitat naturel et méritent le respect ; Les animaux domestiques (ex. chiens) ne doivent pas être amenés sur ce site afin de les protéger des maladies sauvages et inversement ; Les feux de camp, en plus de provoquer des incendies, dégradent le site ; Garez-vous correctement et aux emplacements prévus afin de ne pas gêner la circulation des autres véhicules ; Utilisez un équipement de sécurité adapté et vérifiez son état d'usure ; Méfiez-vous des pierres instables, en particulier dans les secteurs et voies récents ; Avant d'ouvrir une nouvelle voie d'escalade, prenez contact avec le GT.
+      hash_origem: dc81a4f820c85d57
+      origem: ia
+    resumo:
+      texto: Un bel affleurement calcaire situé entre Arcos et Pains, offrant des
+        voies du 5º au 9º degré (cotation brésilienne).
+      hash_origem: afa34b3be2a7270c
+      origem: ia
+  nIOWzLtH4ywz3K:
+    descricao:
+      texto: sans nom
+      hash_origem: c577b11ba723406c
+      origem: ia
+  sNFsCYKIltcEmd:
+    descricao:
+      texto: Ombre de 7h à 13h (varie selon la saison).
+      hash_origem: 5a1c9397880cb298
+      origem: ia
+  yG7HVnmCLiTAY9:
+    descricao:
+      texto: |-
+        Ombre de 7h à 13h (varie selon la saison).
+        Également connu sous le nom de Setor Praça Aristóteles.
+      hash_origem: 14d04bdcb1126c9d
+      origem: ia
+  yy0t8zuwWuZbNZ:
+    descricao:
+      texto: Ombre de 7h à 12h (varie selon la saison).
+      hash_origem: a8cff231b0fee535
+      origem: ia

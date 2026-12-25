@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  35mrJPL74dK83o:
+    conteudo:
+      texto: |-
+        # Schau dir die Betas an!
+
+        Dieses Topo wurde von Renato Miranda (Toba), Gustavo Soares (Poul) und João Santana (TG) gemeinsam mit dem gesamten Team von AMEVA ins Leben gerufen; unser Ziel ist es, die Informationen rund um das Klettern an der Falésia do Vale Verde zu teilen und aktuell zu halten.
+
+        Dieser Kletterführer wird laufend aktualisiert; wir übernehmen keine Haftung für eine unsachgemäße Nutzung des Führers oder etwaige Informationsfehler. Du bist allein für deine Sicherheit beim Klettern verantwortlich – nutze dieses Topo mit Bedacht! Sollten Informationen nicht mehr stimmen, melde dies bitte an AMEVA zur Korrektur und Aktualisierung.
+
+        Die Falésia do Vale Verde liegt auf Privatgrund und ihre Nutzung ist zwischen AMEVA und dem Eigentümer vereinbart: verhalte dich rücksichtsvoll und freundlich gegenüber den Anwohnern, nimm deinen Müll (einschließlich Mikromüll) wieder mit, vermeide offenes Feuer, verzichte auf Musikboxen und schütze unsere lokale Tier- und Pflanzenwelt. Im Zweifel einfach den gesunden Menschenverstand nutzen!
+
+        @associacao.ameva
+
+        ![Unterstützer](imagens/betas_p0.webp)
+      hash_origem: 1aa542d55a2c05a6
+      origem: ia
+    titulo:
+      texto: Betas
+      hash_origem: 4d1cbbcdc56bb30d
+      origem: ia
+  5CFe0PQq1onWRd:
+    conteudo:
+      texto: |-
+        # Was für ein Gestein ist das eigentlich?
+
+        Die Felsen von Vale Verde werden als **Granat-Biotit-Tonalit** bezeichnet. Sie stammen aus einem syntektonischen Magmatismus des Neoproterozoikums (vor 1.000 bis 570 Millionen Jahren) und tragen den Namen Tonalito Bom Jesus do Galho (CPRM, Folha Dom Cavati – 2014).
+
+        Vereinfacht gesagt handelt es sich um eine Art Granitoid (ein Tiefengestein, das im Inneren der Erdkruste auskristallisiert), das reich an Mineralien wie Granat, Biotit, Plagioklas, Disthen und weiteren silikatreichen Mineralien ist. Nach der Kristallisation durchliefen diese Gesteine eine Metamorphose (Erhöhung von Druck und Temperatur, die Mineralbestand und Gefüge verändert), was an den deutlich sichtbaren Foliationen in den Felsen von Vale Verde erkennbar ist.
+
+        ![Ansicht der Boulderblöcke in Vale Verde](imagens/geologia_p0_i5.webp)
+
+        ![Pyrop-Granatkristalle](imagens/geologia_p0_i4.webp)
+
+        Die Spuren in diesen Gesteinen erzählen ein Stück der Entstehungsgeschichte des Superkontinents Gondwana vor rund 750 bis 600 Millionen Jahren, als die heutigen Kontinente Südamerika, Antarktika, Afrika, Indien und Ozeanien miteinander kollidierten. Bei dieser Kollision tektonischer Platten entstand ein gewaltiges Gebirge, vergleichbar mit dem heutigen Himalaya.
+
+        Granite und Tonalite bilden sich im Inneren solcher Gebirge durch Gesteinsaufschmelzung sowie Aufstieg und Abkühlung von Magma in der Erdkruste. Stoßen tektonische Platten zusammen, werden die dichteren und mächtigeren Platten in tiefe Krustenbereiche subduziert und schmelzen infolge des hohen Drucks und der enormen Hitze zu großen Magmamengen auf. Gelingt es diesem Magma, durch die gesamte Erdkruste aufzusteigen, tritt es in Vulkanausbrüchen an die Oberfläche; gelingt dies nicht, kristallisiert es in der Tiefe aus und bildet verschiedene intrusive Tiefengesteine wie Granite und Tonalite.
+
+        ![Schematisches Modell der Plattensubduktion](imagens/geologia_p1_i0.webp)
+
+        ![Paläogeografische Rekonstruktion von Gondwana](imagens/geologia_p1_i6.webp)
+
+        Nachdem das Magma im Inneren der Kruste erstarrt war, brauchte die Natur nur rund 600 Millionen Jahre Zeit, um etwa 6 bis 7 Kilometer Gestein abzutragen und den Kern dieses Gebirges freizulegen – voller eindrucksvoller Granit- und Tonalit-Monolithen, die nur auf Kletterer warten.
+
+        # Lässt sich dort gut klettern?
+
+        Der Tonalit von Vale Verde bietet hervorragende Kletterbedingungen. Das Gestein ist für seine hohe Reibung bekannt, vor allem wegen seiner groben Körnung und des Reichtums an Granaten, Quarz und Feldspat. Durch die Exposition am Fels treten immer wieder brüchige Griffe auf; das Erschließungsteam achtet daher stets darauf, empfindliche Griffe zu verkleben, um die Sicherheit zu erhöhen und die Schlüsselgriffe der Routen zu erhalten. Solltet ihr einen entsprechenden lockeren Griff entdecken, meldet dies bitte umgehend der AMEVA, damit die nötigen Maßnahmen ergriffen werden können.
+
+        Die Routen verlaufen überwiegend senkrecht oder leicht überhängend, mit vielen kräftigen Leisten, Auflegern und klassischen Stütz- und Gegendruckzügen. Dank der rauen Struktur des Gesteins halten die Tritte selbst auf kleinen Kristallen, was das Klettern in Vale Verde sehr technisch und anspruchsvoll für Gleichgewicht und Leistenkraft macht.
+      hash_origem: f795499c9ee88165
+      origem: ia
+    titulo:
+      texto: Geologie
+      hash_origem: d49bfd37e533eea7
+      origem: ia
+  BZWZX8qQ061Nex:
+    descricao:
+      texto: Verfügt über eine Verlängerung 8c (10+2).
+      hash_origem: 4bec1e3385086ce9
+      origem: ia
+  GwmsOSig8BQx2v:
+    conteudo:
+      texto: |-
+        # Goldwerte Betas
+
+        Das Klettergebiet Vale Verde liegt begünstigt mit seiner Wandausrichtung nach Südosten: Vormittags liegt der gesamte Sektor im Schatten, und da am Nachmittag die Vegetation einen Großteil der Routen beschattet, gibt es zahlreiche schattige Klettermöglichkeiten.
+
+        Vor allem während der Regenzeit treten Stechmücken und Kriebelmücken in mäßiger Zahl auf, fast ausschließlich morgens und am späten Nachmittag. Es empfiehlt sich, Mückenspray mitzunehmen und am Wandfuß Eierkartons aus Pappe (kontrolliert) abzubrennen, um die Mücken fernzuhalten. Geht beim Abbrennen verantwortungsvoll vor, trefft ALLE NOTWENDIGEN VORSICHTSMASSNAHMEN zur Brandverhütung und nehmt sämtliche unverbrannten Reste wieder mit. Das Gelände ist Privatbesitz, und der Fortbestand des Kletterns vor Ort hängt von unserem gemeinschaftlichen Verhalten ab – seid freundlich zu allen und haltet euch an die Regeln.
+
+        Das Klima im Vale do Aço ist generell warm und feucht, mit hohen Temperaturen im Sommer und einer Regenzeit von Oktober bis April, die zwischen November und März am intensivsten ausfällt. Da die Felswand von Vale Verde der Witterung stark ausgesetzt ist, braucht es nach starken Regenfällen oder längeren Regenperioden eine gewisse Trocknungszeit, bis die Routen wieder kletterbar sind.
+
+        Um nach dem Klettern den Durchstieg zu feiern, empfehlen wir die Bar am Fußballplatz oder das Ponto Caipira an der Einfahrt zur Bundesstraße BR; wer nach Ipatinga fährt, sollte unseren großen Treffpunkt besuchen, die TG Rock Climb Bar – dort sind gute Gespräche, gute Musik und kaltes Bier garantiert.
+
+        Nachfolgend zwei Krankenhäuser in der Region, die über Schlangengift-Antiserum verfügen:
+
+        **CORONEL FABRICIANO**
+        Hospital Unimed Vale do Aço - Av. Rubens Siqueira Maia, nº 2030 - Santa Terezinha – Tel.: (31) 2109-8668
+
+        **IPATINGA**
+        Hospital Márcio Cunha - Av. Engº Kiyoshi Tsunawaki, s/nº - Das Águas - Tel.: (31) 3829-9000
+      hash_origem: e347ac5361354294
+      origem: ia
+    titulo:
+      texto: Goldwerte Betas
+      hash_origem: 670f0e8010ffcb3a
+      origem: ia
+  KwmbDkvOBV5f4J:
+    descricao:
+      texto: Verlängerung Projekt (6+2).
+      hash_origem: 2eee33105155e1a1
+      origem: ia
+  Ly4gwN209FrZnL:
+    descricao:
+      texto: Der Sektor 2° Andar ist ruhiger und bietet Routen im mittleren Schwierigkeitsbereich
+        sowie zahlreiche Projekte, die noch auf ihre Erstbegehung warten.
+      hash_origem: 8759424f782bb643
+      origem: ia
+  YuUHXU1tMi1Ar8:
+    descricao:
+      texto: |-
+        Der Sektor 1° Andar ist der Hauptsektor des Klettergebiets Vale Verde mit einer großen Dichte an technisch anspruchsvollen Routen.
+
+        ![Ansicht des Sektors 1° Andar](imagens/setor_1_andar_p1_i3.webp)
+
+        ![Emília in der Route Vale do Verde](imagens/setor_1_andar_p1_i4.webp)
+
+        ![João TG bei den Erschließungsarbeiten](imagens/setor_1_andar_p1_i5.webp)
+      hash_origem: f6c8683262f1eb60
+      origem: ia
+  a5igIKPlpvcfDP:
+    descricao:
+      texto: Verfügt über eine Verlängerung Projekt (7+2).
+      hash_origem: 9d164aba2c097d68
+      origem: ia
+  beY4vQ4BFIyrhP:
+    conteudo:
+      texto: |-
+        # Geschichte
+
+        Auf seinen Fahrten zwischen Espírito Santo und Ipatinga kam Poul immer wieder über die BR 458 und hielt Ausschau nach neuen potenziellen Sektoren im Vale do Aço, wo schon von Weitem die Falésia do Vale Verde sichtbar ist, die durch ihren gelblichen Felsaufschluss direkt in Straßennähe in der Landschaft hervorsticht. Im Dezember 2014 reisten Poul und Antônia bereits für die Weihnachtszeit vorbereitet mit der Bohrmaschine im Gepäck an – von wegen Weihnachtsmann, dieses sympathische Paar sollte der gesamten Klettercommunity des Vale do Aço ihr Weihnachtsgeschenk machen.
+
+        Am 20. Dezember 2014 wurde die erste Route an der Falésia do Vale Verde eingebohrt: die Route „HoHoHo“, ein 4/5°-Grad im oberen Bereich des 1° Andar. Diese Route diente als Zugang zum oberen Teil der Wand, wo der Abseilstand eingerichtet und der erste Abschnitt des Klassikers „Ragnarok (9°)“ eröffnet wurde.
+
+        Drei Tage später kehrten Poul und Antônia zurück, diesmal mit hochkarätiger Verstärkung: Léo Madeira, Tinelson und Danilinho. An diesem Tag hinterließen sie zwei weitere Routen, „Presentim“ und „Pedra no Saco“.
+
+        Danach folgten drei lange Jahre ohne weitere Erstbegehungen an der Wand; Poul lebte noch in Espírito Santo und sein Felsprojekt ruhte vorerst. Als Poul 2017 wieder ins Vale do Aço zog, tat er sich mit João TG zusammen und richtete nun den Großteil der eingebohrten Routen in Vale Verde ein. Auch andere Erstbegeher hinterließen ihre Routen am Fels, wie João Paulo Vieira (Queixão), Vitor Oliveira (Slot) und Josué Falcim.
+
+        Der Sektor Vale Verde hat eine Besonderheit, die Erstbegehungen noch anspruchsvoller macht: Einige Griffe sind häufig brüchig und müssen geklebt werden, um genutzt werden zu können. Das war eine echte Schule für die Erstbegeher, die hier lernten, Routen in brüchigem Fels einzurichten und die Kunst des Griffeklebens zu meistern.
+
+        In dieser Zeit wurden die Einstiegsrouten im Sektor 1° Andar eröffnet, gefolgt von einem Eröffnungsevent am Fels, zu dem viele Kletterer kamen und bei dem auch der erste 9°-Grad des Sektors geklettert wurde. Kurz darauf folgte die tragische Pandemie, und der Sektor wurde lange Zeit kaum besucht. 2022 haben wir die Zustiege zum Sektor wieder freigeschnitten und schreiben diese Geschichte nun mit der Eröffnung von ATM 2024 und der Aktualisierung des Topos weiter.
+      hash_origem: 025406682f3968e0
+      origem: ia
+    titulo:
+      texto: Geschichte
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  l4dUCKAyuM0OvG:
+    conteudo:
+      texto: |-
+        # Standort & Anfahrt
+
+        Suche auf Google Maps nach **„Setor de Escalada Vale Verde“**.
+
+        Von Ipatinga kommend fahre 21,1 km Richtung IPABA auf der BR-458 bis zum **Ponto Caipira** (auf der rechten Straßenseite). Auf der gegenüberliegenden Straßenseite zweigt ein Schotterweg ab – überquere die Straße und biege rechts ab. Folge dem Hauptweg bis zu einer Gabelung, halte dich links auf dem Hauptweg und überquere die kleine Eisenbrücke (COPASA) über den Bach. Folge weiter dem Hauptweg bis zum Fußballplatz. Parke rund um den Fußballplatz und geh über den Pfad weiter bis zum Sektor.
+
+        ![Fassade des Ponto Caipira](imagens/localizacao_p0_i9.webp)
+
+        ![Abzweigung nach rechts direkt gegenüber dem Ponto Caipira](imagens/localizacao_p0_i10.webp)
+
+        ![Strecke vom Ponto Caipira zum Parkplatz](imagens/localizacao_p0_i11.webp)
+
+        ![Lage des Parkplatzes](imagens/localizacao_p0_i12.webp)
+      hash_origem: 46884ae71600eb90
+      origem: ia
+    titulo:
+      texto: Standort & Anfahrt
+      hash_origem: 4da4d95e72151e0f
+      origem: ia
+  uwJ2cIyyfg4Nwg:
+    descricao:
+      texto: Verfügt über eine Verlängerung Proj. (5+2).
+      hash_origem: d03719212875131d
+      origem: ia
+  yKMLLtA07tG8RO:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Kletterführer Vale Verde
+
+        ![Titelbild des Kletterführers Vale Verde](imagens/capa_p0.webp)
+
+        **Vale do Aço**
+        **Minas Gerais - Brasilien**
+        **2. Auflage**
+        **1.0 - 2024**
+      hash_origem: ab0d2863e688f545
+      origem: ia
+    resumo:
+      texto: Vale Verde ist ein Tonalit-Klettergebiet im Vale do Aço, Minas Gerais,
+        mit technischen Leistenrouten.
+      hash_origem: d4cc7dce1edc1366
+      origem: ia

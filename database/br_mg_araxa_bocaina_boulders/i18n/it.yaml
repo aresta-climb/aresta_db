@@ -1,0 +1,564 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: it
+entidades:
+  0ZG7GOwDmItMMC:
+    descricao:
+      texto: Stessa partenza di Cabelinho, uscendo dritto sul buco.
+      hash_origem: 57a0b2b4b6cffb13
+      origem: ia
+  117Soh4aoEHw6l:
+    descricao:
+      texto: Partenza accovacciato con le mani su due maniglie, proseguendo lungo
+        una fessura diagonale verso sinistra su maniglie.
+      hash_origem: bb314ac46da48eda
+      origem: ia
+  29ZNcyB4GZmTNv:
+    descricao:
+      texto: Partenza accovacciato con entrambe le mani su buone prese laterali, uscendo
+        a sinistra della pianta.
+      hash_origem: ae7c252bc8fe578d
+      origem: ia
+  2ORMfj30jI9Ore:
+    descricao:
+      texto: Partenza da Tiro ao Alvo SDS, proseguendo verso destra.
+      hash_origem: 9754c465d2d26c02
+      origem: ia
+  2cKX9mHLW4grYR:
+    descricao:
+      texto: Stessa partenza di Tiro ao Alvo, proseguendo verso destra nella parte
+        bassa e uscendo su Carvoeiro.
+      hash_origem: 3cb54b9d44dced71
+      origem: ia
+  2xjIUndpQYgyn3:
+    descricao:
+      texto: Partenza da sdraiato su una maniglia, proseguendo verso sinistra dietro
+        l'albero e uscendo su Mágico de Oz.
+      hash_origem: 65b2914cd5ffa216
+      origem: ia
+  4UGPBAPaXeN7Fu:
+    descricao:
+      texto: Partenza da País das Maravilhas e uscita dritta sul masso.
+      hash_origem: c98f54ea771add58
+      origem: ia
+  5j5RDqWyI5pH6E:
+    descricao:
+      texto: Partenza accovacciato con la mano sinistra in un buco svaso e l'altra
+        mano su una tacca difficile.
+      hash_origem: 7e0c08ebf59fbbb0
+      origem: ia
+  5ycigquFoRkj5h:
+    descricao:
+      texto: Partenza accovacciato con la mano sinistra su una tacca svasa e la destra
+        su una tacca da mezza falange, tallone sulla mano destra e salita dritta lungo
+        la linea.
+      hash_origem: b48b3029d0c2aa35
+      origem: ia
+  6MTjT97QEndL2p:
+    descricao:
+      texto: Partenza accovacciato con le mani su una maniglia a sinistra del masso,
+        traverso verso destra e uscita al centro del masso sul boulder Atitude no
+        Trecho.
+      hash_origem: cae16278e28652a9
+      origem: ia
+  6yo0LWv0gVeMFC:
+    conteudo:
+      texto: |-
+        # Introduzione
+
+        Il **Bocaina Park** è un parco privato dedicato allo sport, al tempo libero e al benessere, situato a 30 km dal centro di Araxá, ai piedi della Serra da Bocaina. È nato da un sogno e dall'unione di amici arrampicatori locali che hanno iniziato lo sviluppo dell'area circa 15 anni fa, aprendo le prime vie e i primi settori di arrampicata, rendendo possibile l'avvicinamento tramite sentieri di accesso e costruendo un buon rapporto con la comunità locale, svolgendo al contempo un lavoro di riforestazione e tutela della fauna e della flora insieme alla sensibilizzazione dei visitatori.
+
+        È stato creato per promuovere lo sviluppo degli sport di montagna nella Serra da Bocaina attraverso la pratica di attività consapevoli in ambiente naturale e per rafforzare il turismo legato agli sport di montagna in città grazie a eventi di qualità e canali di comunicazione efficaci, promuovendo salute e sostenibilità. Dopo un lavoro di strutturazione e messa in esercizio, oggi è possibile praticare diversi sport e attività di montagna come arrampicata, highline, corsa, trekking, mountain bike, volo libero, meditazione e relax, tutto a stretto contatto con la natura.
+
+        Attualmente al **Bocaina Park** offriamo servizi di pernottamento presso il **Camping Bocaina**, con una struttura adeguata e confortevole per i visitatori, un'area ristoro con **Açaí Bocaina**, aperto da mercoledì a domenica con snack, açaí, bevande, pranzi e cene, e la Casa dei Guardiani, uno spazio destinato alle persone che aiutano a prendersi cura del Bocaina Park e della Serra da Bocaina.
+
+        Il **Bocaina Park** si trova in un ambiente naturale incontaminato. La nostra intenzione è lasciare alle generazioni future un luogo ancora migliore e più preservato rispetto a quando siamo arrivati. Per questo chiediamo a tutti di agire con consapevolezza, risparmiare acqua, rispettare qualsiasi animale si incontri e proteggere tutte le forme di vita che ci circondano.
+
+        ![Scala dei gradi boulder nella guida](imagens/introducao_p1.webp)
+      hash_origem: 10457f356b7d64e3
+      origem: ia
+    titulo:
+      texto: Introduzione
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  7IQF5461NCjoKE:
+    descricao:
+      texto: Partenza da seduto con la mano sinistra su una tacca e la destra su una
+        piccola pinza, proseguendo verso uno svaso e uscendo dritto.
+      hash_origem: 88cd703cdb610053
+      origem: ia
+  8515Gc96pebpim:
+    descricao:
+      texto: Partenza da Pretinho Irlandês andando su una pinza a destra della presa
+        di partenza, proseguendo su bordi svasi e uscendo al centro del masso.
+      hash_origem: 6cb7615bfb9dea4e
+      origem: ia
+  856X9ItsIwIOP6:
+    descricao:
+      texto: Partenza in piedi con la mano sinistra sullo spuntone e la mano destra
+        su una piccola pinza all'altezza del bacino, uscendo dritto fino alla cima
+        del masso.
+      hash_origem: 8534e35d813b2e94
+      origem: ia
+  8UHJ6PhNPy64mY:
+    descricao:
+      texto: Partenza accovacciato con entrambe le mani su una maniglia, salendo dritto
+        lungo un bordo laterale e uscendo sulla sinistra del masso nella parte alta.
+      hash_origem: ba78918fccebedfb
+      origem: ia
+  A5CATmQ4mbzcON:
+    descricao:
+      texto: Partenza da seduto con le mani su due spuntoni bassi a sinistra del masso,
+        salendo dritto.
+      hash_origem: 2e6956a62a8f216f
+      origem: ia
+  AzAsVbpRR8NCmD:
+    descricao:
+      texto: Partenza accovacciato su buone tacche, salendo dritto.
+      hash_origem: 3902c6d9324441cc
+      origem: ia
+  BOIeQZAXjE3hh3:
+    descricao:
+      texto: Partenza da Sucrilhos no Prato traversando verso destra e uscendo su
+        Loboulder.
+      hash_origem: de3e77e91b636596
+      origem: ia
+  CBzxeV1m1nvHB0:
+    descricao:
+      texto: Partenza con la mano sinistra su una scaglia nella fessura, mano destra
+        su una maniglia bassa con tallone sinistro all'altezza della mano sinistra,
+        uscendo su Siri Queijo.
+      hash_origem: 99e34502512a4381
+      origem: ia
+  DospLln4vrrRIa:
+    descricao:
+      texto: Partenza in piedi a sinistra del masso con le mani su maniglie, seguendo
+        lo spigolo in alto e uscendo al centro del masso.
+      hash_origem: 26d2ae01d39e25a6
+      origem: ia
+  DsRz9n1F0hk9Kt:
+    descricao:
+      texto: Partenza da Jamaica Abaixo de Zero, uscendo a sinistra di Taiti.
+      hash_origem: eab3067bc578d667
+      origem: ia
+  G3zhgcl1o5S4XO:
+    descricao:
+      texto: Partenza da seduto con la mano sinistra su un bordo di compressione e
+        la destra su una tacca aperta sopra la testa.
+      hash_origem: 738787e9715d7a0a
+      origem: ia
+  GdAqgqzZrqm0Yz:
+    descricao:
+      texto: Partenza da Sananga e uscita su Família Bocaina.
+      hash_origem: 02874166d8961778
+      origem: ia
+  HLaAx8pUzCP1HW:
+    descricao:
+      texto: Partenza da seduto abbracciando lo spigolo al centro del masso, primo
+        movimento verso la parte superiore della roccia, poi si esce a destra rimontando
+        su Cabelinho.
+      hash_origem: db1fcb2706d5d492
+      origem: ia
+  IiN1qRHwQtfZVL:
+    descricao:
+      texto: Partenza con le mani e il tallone sinistro su un ampio bordo, proseguendo
+        verso destra su una maniglia e uscendo sul lato del masso.
+      hash_origem: 51cc6e2cfc4b672c
+      origem: ia
+  IwY9w2QhEZzvh9:
+    descricao:
+      texto: Partenza accovacciato con mani accoppiate su una maniglia, uscendo dritto
+        sul masso.
+      hash_origem: 960b8225cc2c3bc4
+      origem: ia
+  KZZyZqWtJhhWkP:
+    descricao:
+      texto: Partenza in piedi a destra del masso con la mano destra su una pinza
+        svasa e la sinistra in appoggio d'equilibrio, proseguendo verso sinistra.
+      hash_origem: 5898ba5946a4a773
+      origem: ia
+  MGBLQ4vEOLrN9U:
+    descricao:
+      texto: Partenza accovacciato con mani accoppiate su un buon bordo a destra del
+        masso, seguendo la fessura diagonale verso destra fino a uscire sulla prua.
+      hash_origem: 4c21c1df86ee9d5c
+      origem: ia
+  NAPbrgh5a6Ud79:
+    descricao:
+      texto: Partenza da seduto su bordi svasi, proseguendo verso sinistra su una
+        sequenza di tacche al centro del masso e uscendo su un grande svaso.
+      hash_origem: c0436436bcc151f4
+      origem: ia
+  O66zZHjt63eW4R:
+    descricao:
+      texto: Partenza in piedi con le mani su tacche rovesce.
+      hash_origem: f883854d5d5adf36
+      origem: ia
+  OfkdNUdYCH06Je:
+    descricao:
+      texto: Partenza accovacciato con la mano destra su una presa laterale e la sinistra
+        sullo spigolo.
+      hash_origem: 921d374f479bdd22
+      origem: ia
+  P44HuqThR8jWbr:
+    descricao:
+      texto: Partenza da Sananga e uscita su Índios.
+      hash_origem: e20662607ec61bb4
+      origem: ia
+  QYL7kqYr4eEYYo:
+    descricao:
+      texto: Partenza con le mani su tacche rovesce e piedi agganciati su un ampio
+        bordo, proseguendo lungo Exquadrilha da Fumaça.
+      hash_origem: 898418a667861984
+      origem: ia
+  QfQqepKuxSJctO:
+    descricao:
+      texto: Partenza da sdraiato con la mano sinistra su una pinza sul bordo e la
+        destra su un bordo rovescio.
+      hash_origem: f83bd442e62596c5
+      origem: ia
+  Qi1Q0PDMpfliDb:
+    descricao:
+      texto: Partenza da Sucrilhos no Prato e uscita su Titan.
+      hash_origem: decd8b67700bfef9
+      origem: ia
+  RRwb7eFUdX7AXb:
+    descricao:
+      texto: Stessa partenza di Sexto Sentido, traverso orizzontale basso entrando
+        poi in Cabeludo.
+      hash_origem: 1dbf8091ff44d260
+      origem: ia
+  RTN0rNb2gB7IHF:
+    descricao:
+      texto: Partenza in piedi su tacche sullo spigolo, andando verso uno svaso e
+        uscendo dritto.
+      hash_origem: 0bfa5c641e7ff490
+      origem: ia
+  RgVlqgXPTuKESi:
+    descricao:
+      texto: Partenza da Bem-Vindo seguendo un bordo o fessura orizzontale ben marcata,
+        uscendo su Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  RoRaerpVLHnnMi:
+    descricao:
+      texto: Partenza da seduto con la mano destra su una tacca laterale bianca e
+        la sinistra vicino alle rocce alla base.
+      hash_origem: 7c7c5c307981e688
+      origem: ia
+  SFtPEGjCitlzP3:
+    descricao:
+      texto: Stessa presa di partenza di Tiro ao Alvo, proseguendo verso destra.
+      hash_origem: b1c04236f71daf99
+      origem: ia
+  SSurNg0H2HrJVd:
+    descricao:
+      texto: Partenza da seduto con la mano sinistra su una pinza e la destra su una
+        piccola tacca, uscendo sulla destra del masso.
+      hash_origem: 04e07a7a06f3d773
+      origem: ia
+  Svg4YvJNez9SA3:
+    descricao:
+      texto: Partenza da Atitude no Trecho proseguendo verso sinistra.
+      hash_origem: 4b492418ff1f7ec3
+      origem: ia
+  T2lual8WiIOiry:
+    descricao:
+      texto: Partenza da Mágico de Oz SDS, proseguendo verso destra lungo la fessura
+        e uscendo su Capim Gordura.
+      hash_origem: b613540367d0e818
+      origem: ia
+  TJILQg2IZpx8hu:
+    descricao:
+      texto: Partenza in piedi con le mani su maniglie, uscendo sul buco al centro
+        del masso.
+      hash_origem: c651bb22f9f0b16c
+      origem: ia
+  TdBZjNMFkAaV9D:
+    descricao:
+      texto: Partenza da Bem-Vindo entrando sulla faccia sinistra del masso e uscendo
+        da quel lato.
+      hash_origem: 62afd81604aa3db2
+      origem: ia
+  TjFAiTenlAVwZH:
+    descricao:
+      texto: Partenza da seduto con le mani su due bordi svasi, uscendo su Pretinho
+        Irlandês.
+      hash_origem: cee9dadba242a1aa
+      origem: ia
+  Us7eEYwZ3svDyE:
+    descricao:
+      texto: Partenza in piedi con la mano sinistra su una piccola tacca in gaston
+        o su un piccolo spuntone, e la mano destra su una piccola tacca svasa.
+      hash_origem: 0d83103941c3473c
+      origem: ia
+  V70c8EexH7sQPh:
+    descricao:
+      texto: Partenza da Pedrada, seguendo una sequenza di bordi e tacche nella parte
+        inferiore del masso e uscendo sullo spigolo sinistro.
+      hash_origem: 82c512124192d4e5
+      origem: ia
+  VqmaFZ1yRS22vT:
+    descricao:
+      texto: Partenza da seduto con la mano sinistra su un bordo, la mano destra su
+        una tacca e tallonaggio sinistro all'altezza della mano sinistra; si passa
+        per dei buchi nel tetto, si prosegue verso una presa triangolare e si esce
+        su Trip Eterna.
+      hash_origem: 53f9dd8a87b0ad3f
+      origem: ia
+  VrjDDeA6mDcMnW:
+    descricao:
+      texto: Partenza da seduto con la mano sinistra su una tacca e la destra su un
+        piccolo bordo, salendo dritto e uscendo su Taiti.
+      hash_origem: 43ad5ee65927bce0
+      origem: ia
+  WRQQlvWvCjpt2F:
+    descricao:
+      texto: Partenza accovacciato con entrambe le mani accoppiate su un cristallo,
+        salendo dritto (al centro del masso).
+      hash_origem: b429108a2783a87e
+      origem: ia
+  X1QTk7WvgkT0M3:
+    descricao:
+      texto: Partenza accovacciato con la mano sinistra su uno svaso, tallone sinistro
+        accanto alla mano e mano destra su una tacca nel tetto.
+      hash_origem: cec9197861a574e9
+      origem: ia
+  Xww11j8447XPSm:
+    descricao:
+      texto: Partenza da Não Contava com Minha Astúcia traversando verso sinistra
+        e uscendo su Maltodextrina.
+      hash_origem: 3c2ebfbc5d95776b
+      origem: ia
+  Y3BeD4xfjXO9RJ:
+    descricao:
+      texto: Partenza accovacciato con mani accoppiate su una maniglia.
+      hash_origem: f8bc27b6587faf62
+      origem: ia
+  ZLg4DW5jK5sKLO:
+    descricao:
+      texto: Partenza da Carvoeiro traversando verso destra e aggirando il masso.
+      hash_origem: f6234c5c75efd166
+      origem: ia
+  aAcYxTKwQP83PQ:
+    descricao:
+      texto: Partenza da Açaí Bocaina, proseguendo in traverso verso destra nella
+        parte bassa fino al top finale.
+      hash_origem: 054c7e413d72c007
+      origem: ia
+  bSbc4MZmq3iZ0S:
+    descricao:
+      texto: Partenza da Tiro ao Alvo SDS e uscita su Carvoeiro.
+      hash_origem: 2a20955c238ebc1c
+      origem: ia
+  by58o53yonMjhI:
+    descricao:
+      texto: Partenza da seduto con le mani su tacche sotto la maniglia di Maltodextrina,
+        uscendo dritto.
+      hash_origem: 388b3491dadc14df
+      origem: ia
+  e5osFqSTv1yRnl:
+    descricao:
+      texto: Partenza da seduto con la mano sinistra su una piccola tacca e la destra
+        su una tacca liscia, con il piede sinistro alto.
+      hash_origem: dd640a3ed6c9934d
+      origem: ia
+  eRcNyzQkVgSLH2:
+    descricao:
+      texto: Partenza accovacciato con entrambe le mani accoppiate su una maniglia
+        su un masso piccolo, passando poi su Pressão Enrustida sul blocco di sinistra.
+      hash_origem: 50eed702b19cb7d8
+      origem: ia
+  fRmptXErasQlWb:
+    descricao:
+      texto: Partenza accovacciato con mani accoppiate su un bordo basso, proseguendo
+        dritto lungo lo spigolo.
+      hash_origem: 82fc1062b0dc29a7
+      origem: ia
+  gRvZz219LrdWkq:
+    descricao:
+      texto: Partenza da Bem-Vindo seguendo un bordo o fessura orizzontale ben marcata,
+        uscendo su Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  gzZh0ZCP9laU76:
+    descricao:
+      texto: Partenza da seduto con entrambe le mani su una grande tacca bassa e tallone
+        sinistro più alto delle mani, uscendo su Trip Eterna.
+      hash_origem: 08d1d194a5800024
+      origem: ia
+  hGMouLYyRGoSf8:
+    descricao:
+      texto: Partenza in piedi con le mani su tacche rovesce.
+      hash_origem: d1c984c9794314f1
+      origem: ia
+  i73Feh4FJLDh9q:
+    descricao:
+      texto: Partenza dallo spigolo a destra del masso, salendo lungo lo spigolo fino
+        in cima.
+      hash_origem: 75c017043d93d424
+      origem: ia
+  iTuKSE2ptAEKMC:
+    descricao:
+      texto: Partenza da seduto con le mani su una maniglia a destra del masso, salendo
+        dritto.
+      hash_origem: c488b1f2932dc600
+      origem: ia
+  jEKmEQkJzKkbof:
+    descricao:
+      texto: Partenza da Bem-Vindo e uscita su Família Bocaina.
+      hash_origem: ad3968113a31eee2
+      origem: ia
+  kCkw4BwSQ66JQY:
+    descricao:
+      texto: Partenza da seduto con la mano destra su una buona tacca e la sinistra
+        accoppiata sulla stessa presa, uscendo su una presa spallata per la sinistra.
+      hash_origem: deac59f2059eca00
+      origem: ia
+  kaJQu4BSLLt921:
+    descricao:
+      texto: Partenza da sdraiato con la mano sinistra su una pinza e la destra sulla
+        stessa presa su una tacca laterale.
+      hash_origem: 4c5292a5059d6c53
+      origem: ia
+  mTlIhLNDau9a7w:
+    descricao:
+      texto: Partenza in piedi con la mano sinistra su una piccola tacca e la mano
+        destra in monodito.
+      hash_origem: cf3b00ceff218ea3
+      origem: ia
+  oBDvmaSNCEMWU2:
+    descricao:
+      texto: Partenza in piedi con le mani su uno svaso, uscendo dritto.
+      hash_origem: 0e7ffeb91d03fca4
+      origem: ia
+  oBeEnbJK7Ff3ln:
+    descricao:
+      texto: Partenza da Loboulder in traverso verso sinistra, uscendo su Sucrilhos
+        no Prato.
+      hash_origem: f56f92af548e6b94
+      origem: ia
+  oihqByvJ1urkov:
+    descricao:
+      texto: Partenza da País das Maravilhas e proseguimento verso destra lungo la
+        fessura.
+      hash_origem: 87249a6584f67aab
+      origem: ia
+  oyCb72FtUENKNi:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Sponsor e Sostenitori
+
+        ![Sponsor](imagens/patrocinadores_p0.webp)
+      hash_origem: 6bcc6475fe5ea5f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Guida Boulder - Bocaina Park
+
+        ![Copertina](imagens/capa_p0.webp)
+      hash_origem: 5a19ca523fa82393
+      origem: ia
+    resumo:
+      texto: Il Bocaina Park è un parco privato dedicato allo sport, al tempo libero
+        e al benessere, situato a 30 km da Araxá, ai piedi della Serra da Bocaina.
+      hash_origem: 0a2dc460e353dbf9
+      origem: ia
+  pFT4K0gXcVlXqx:
+    descricao:
+      texto: Partenza da Pretinho Irlandês andando su una pinza a destra della presa
+        di partenza, proseguendo su bordi svasi e uscendo sulla destra del masso.
+      hash_origem: 19519b5ab996d29a
+      origem: ia
+  pSI1abxmrFvsOU:
+    descricao:
+      texto: Partenza da seduto con mani accoppiate su un ampio bordo, proseguendo
+        su bordi lisci e uscendo a sinistra sul masso.
+      hash_origem: e7b2777c7acc1b50
+      origem: ia
+  qgrWA0Q4i3kqjy:
+    descricao:
+      texto: Partenza in piedi con la mano sinistra su una tacca rovescia e la mano
+        destra su una pinza rovescia.
+      hash_origem: b70d413c59a9959d
+      origem: ia
+  qtBT8cki30jCS4:
+    descricao:
+      texto: Partenza da Bem-Vindo e uscita su Índios.
+      hash_origem: 2af1a6abe346814a
+      origem: ia
+  rZvDU2nJVOIFQX:
+    descricao:
+      texto: Stessa partenza di Haiti, proseguendo lungo lo spigolo su tacche laterali
+        e uscendo dritto.
+      hash_origem: 7c895e341f322fb6
+      origem: ia
+  sfuUfKtINgLQAG:
+    descricao:
+      texto: Partenza da Pretinho Irlandês, proseguendo con i primi movimenti nella
+        fessura dritta e uscendo a destra.
+      hash_origem: 98b93ba6410a85f3
+      origem: ia
+  sxhUDsLNV6XgFD:
+    descricao:
+      texto: Partenza con mani accoppiate su una buona tacca, proseguendo su una sequenza
+        di tacche e una maniglia fino a uscire al centro del masso.
+      hash_origem: a4dc9780ccab5f3f
+      origem: ia
+  ts4kATktgPOmh1:
+    descricao:
+      texto: Partenza in piedi con le mani su tacche sul grande bordo.
+      hash_origem: 8bc186a3ae3a02bd
+      origem: ia
+  uOVZG4RDG9ESRh:
+    descricao:
+      texto: Partenza da Exquadrilha da Fumaça e uscita su Planet Hemp.
+      hash_origem: efa2608a90b2448b
+      origem: ia
+  uZFuQjlORYOybS:
+    descricao:
+      texto: Partenza con le mani in buchi sulla lama, proseguendo verso una maniglia
+        e uscendo dritto sulla prua.
+      hash_origem: 8cec6de79a3bd985
+      origem: ia
+  vN7FOp4blYdvKc:
+    descricao:
+      texto: Partenza da seduto con entrambe le mani accoppiate su un piccolo bordo
+        svaso difficile e piedi scarsi.
+      hash_origem: 7707abffec5caa62
+      origem: ia
+  whjMmhNnbP413h:
+    descricao:
+      texto: Partenza da Jamaica Abaixo de Zero, proseguendo verso destra e uscendo
+        su Haiti.
+      hash_origem: c8f3014ec99fc2f8
+      origem: ia
+  wlNV7GJit7OnuN:
+    descricao:
+      texto: Partenza da seduto con mani accoppiate su una maniglia rovescia nel tetto.
+      hash_origem: 4b44ad93c3be69a2
+      origem: ia
+  x3ZGinJzvhJ6jZ:
+    descricao:
+      texto: Partenza da Maltodextrina e uscita su Não Contava com Minha Astúcia.
+      hash_origem: 1103b17374e71a83
+      origem: ia
+  yVtsgImLqEpT3L:
+    descricao:
+      texto: Partenza con le mani in buchi sulla lama, proseguendo verso una maniglia
+        e uscendo sulla destra del masso.
+      hash_origem: 03c30c92b44afbb3
+      origem: ia
+  ykABlKVEdX4WnL:
+    descricao:
+      texto: Stessa partenza di Taiti, proseguendo a sinistra fino a bordi svasi e
+        uscendo dritto.
+      hash_origem: 41c7d1021a861bd2
+      origem: ia
+  zgPCV5sX3RT5mv:
+    descricao:
+      texto: Partenza da seduto con la mano destra su una piccola tacca e il tallone
+        sinistro vicino alla mano sinistra su una maniglia; si sale dritto passando
+        per la tacca della fessura verticale.
+      hash_origem: 281274a97a8d39f0
+      origem: ia

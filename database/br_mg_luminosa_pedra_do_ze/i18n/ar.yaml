@@ -1,0 +1,259 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  0CFMALvnC4yvfR:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  3M6IgZsc17xH17:
+    paginas.explorar.conteudo:
+      texto: |-
+        # دليل تسلق Pedra do Zé
+
+        ![الغلاف](imagens/capa_p0.webp)
+
+        **Bairro dos Bentos-Lúcios - Luminosa - MG**
+        **2020**
+      hash_origem: f181fdf6a9413040
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # إرشادات للمتسلقين
+
+        ![خلفية](imagens/orientacoes_aos_escaladores_p0_i0.webp)
+
+        ## السلامة
+        التسلق رياضة تنطوي على مخاطر الحوادث، وقد لا تتوفر المساعدة الخارجية فورًا. ومع أخذ ذلك في الاعتبار، فإن اختيار ممارسة هذا النشاط يقع على عاتقك وحدك؛ فأنت المسؤول عن سلامتك الشخصية. يجب ألا تُعرّض تصرفاتك الفردية الآخرين من حولك أو البيئة الطبيعية للخطر، لذا احرص على الانتباه الدائم لهذه الجوانب.
+
+        ## الدبابير والزنابير والنحل
+        بما أن هذا قطاع تسلق جديد، يُنصح بإحضار مبيد حشري (مثل البخاخات بعيدة المدى) لإبعاد الدبابير والزنابير؛ أما في حالة النحل فلا تستخدم المبيد، واهبط من موقعك بأسرع ما يمكن. توجد خلية نحل مرصودة في قمة العمود الصخري (التوتم)، على الوجه المقابل للمسار رقم 20 "Se meu fusca escalasse".
+
+        ## البيئة
+        حرية الوصول إلى الجبال والمنحدرات الصخرية حق أساسي يجب ممارسته بمسؤولية. ينبغي علينا دائمًا ممارسة أنشطتنا بوعي بيئي والمبادرة الفاعلة للحفاظ على الطبيعة. احترم قيود ولوائح الوصول التي اتفق عليها المتسلقون المحليون مع ملاّك الأراضي.
+
+        ## فتح المسارات
+        فتح مسار تسلق جديد هو عمل إبداعي، ويجب أن يتم بأسلوب يليق بتقاليد المنطقة ويعكس المسؤولية تجاه مجتمع التسلق المحلي واحتياجات المتسلقين المستقبليين.
+
+        ---
+        *نصوص مقتبسة من إعلان تيرول (أخلاقيات البيئات الجبلية) الذي يمكن الاطلاع عليه كاملًا هنا: https://www.theuiaa.org/declarations/tyrol-declaration/.
+      hash_origem: 1b3495a38cc75c80
+      origem: ia
+  54jSG0kw9ohztZ:
+    descricao:
+      texto: 'مسار بحماية متحركة. المعدات: طقم واحد من الكامز (Friends) #.4-5 + ناتس
+        + معدات لنقطة التثبيت.'
+      hash_origem: 46fd3fa6afd6d111
+      origem: ia
+  5TRykzQ8XG8LU8:
+    conteudo:
+      texto: |-
+        # شكر وتقدير
+
+        ![خط مسار "Homem Curado" - مرجع التوبو رقم 18](imagens/agradecimentos_p0_i0.webp)
+
+        شكرٌ وتقديرٌ لروح الراحل السيد José Luis، المالك السابق الذي سمح في البداية بالوصول إلى قطاع التسلق. وأتقدم بالشكر إلى أرملته والمالكة الحالية، Dona Rose، لمواصلتها السماح بالوصول. كما أشكر أصدقائي المتسلقين الذين ساهموا بأي شكل في تحويل هذا القطاع إلى واقع ملموس. شكرًا لكم جميعًا! Bito Meyer، Diego Serrano (Kri)، Rodrigo (Braga)، Fernando Aranha، Karina Filgueiras، Paula Manso، Renato (Mineiro)، Edu Felício، Marcio Rosa، Claudia Faria، Antero Macedo، Débora Abe، Luiz Coslope (لإتاحة صور الطائرة المسيّرة)، Azeite وDionísio، وكل من لم يُذكر اسمه في هذه القائمة!
+
+        وكما قال John Muir: "الجبال تنادي، ولا بدّ لي أن أذهب".
+
+        تسلقًا ممتعًا وآمنًا!
+
+        **Bruno Matta (Kbeça)**
+
+        ![متسلق](imagens/agradecimentos_p1_i0.webp)
+
+        > [!IMPORTANT]
+        > **تنبيه!**
+        > هذه ملكية خاصة
+        > احترم القواعد!
+      hash_origem: 8011a5618757e047
+      origem: ia
+    titulo:
+      texto: شكر وتقدير
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  9Gse2Ax9VfEGFi:
+    descricao:
+      texto: حماية ثابتة. 12 مثبتًا + مرساة.
+      hash_origem: a419e109001f34dd
+      origem: ia
+  9Im8TNd20nuibv:
+    descricao:
+      texto: حماية ثابتة. 13 مثبتًا + مرساة.
+      hash_origem: 8d5f8806f2ebdfbd
+      origem: ia
+  BuBxDWpNkWMKwj:
+    descricao:
+      texto: 'مسار مختلط: يبدأ في الشق الصخري ثم 4 مثبتات. المرساة مشتركة مع المسار
+        11 (Dá a patinha). المعدات: طقم واحد من الكامز #.3-3 + ناتس + 4 مثبتات + مرساة.'
+      hash_origem: 6b1905ea97267ce0
+      origem: ia
+  BvFmh2aKYr26wp:
+    descricao:
+      texto: 'مسار بحماية متحركة: زاوية صخرية (دايهيدرال) تبدأ من المصطبة الصخرية
+        بمثبت واحد. المعدات: طقمان من الكامز #.3-4 + 1x #5 + ناتس + مثبت واحد + مرساة.'
+      hash_origem: 479ff5ce54e3974d
+      origem: ia
+  EJX4gCdM1qodqa:
+    descricao:
+      texto: 'مسار مختلط: يبدأ بمثبتين. المعدات: 4 مثبتات + طقم واحد من الكامز #.1-4
+        + مرساة.'
+      hash_origem: ff5afd162ecdb170
+      origem: ia
+  FUjVaYcXcZoQZU:
+    descricao:
+      texto: حماية ثابتة. 15 مثبتًا + مرساة.
+      hash_origem: 49092fd0acb7e88d
+      origem: ia
+  IpHwMs9xwfQGsS:
+    descricao:
+      texto: 'مسار مختلط يقع على العمود الصخري (التوتم) أمام الجدار الرئيسي. المعدات:
+        طقم واحد من الكامز #.3-4 + مثبتان + مرساة.'
+      hash_origem: c64416d62d7150dd
+      origem: ia
+  JrzrWCQ5nALfih:
+    descricao:
+      texto: 'مسار مختلط: يبدأ في شق صخري، ثم 4 مثبتات حتى المرساة. المعدات: طقم واحد
+        من الكامز #.2-1 + C3 + 4 مثبتات + مرساة.'
+      hash_origem: 64e75979c48ca222
+      origem: ia
+  Kx6IkoV4cofNEU:
+    descricao:
+      texto: 'مسار بحماية متحركة: زاوية صخرية (دايهيدرال) تبدأ إلى يمين مسار Santinha.
+        المرساة مشتركة مع المسار 15 (Meninas Massachussets). المعدات: طقم واحد من
+        الكامز #.2-4 + قطعة إضافية من #.75 و#1 + ناتس.'
+      hash_origem: 372c39447426c738
+      origem: ia
+  Lsr0BWSVmYdJW2:
+    descricao:
+      texto: حماية ثابتة. المرساة مشتركة مع المسار 14 (Iluminosa). 9 مثبتات + مرساة.
+      hash_origem: fb0d942bf9cab0fd
+      origem: ia
+  Mqa0kJiUvcLhMS:
+    descricao:
+      texto: 'مسار مختلط. 9 مثبتات + مرساة + طقم واحد من الكامز من #0.3 حتى #2.'
+      hash_origem: eead30ece4ec214f
+      origem: ia
+  Qd1JNW6aH0R2Na:
+    conteudo:
+      texto: |-
+        # الموقع وطريقة الوصول
+
+        ## وصول تجريبي
+        هذا قطاع جديد، وبالتالي لم تعتد مالكة الأرض من قبل على تدفق الزوار إلى ممتلكاتها. لذا التزم بقواعد القطاع، وتعامل بلطف واحترام مع السكان المحليين، واحرص على تقليل أثر زيارتك إلى أدنى حد ممكن.
+
+        ## موقف السيارات
+        مساحة الوقوف محدودة (نحو 6 سيارات تقريبًا حسب طريقة الاصطفاف). توجد منطقة وقوف محددة بعلامات على الجهة اليسرى، حيث يوجد صندوق المساهمة لرسوم الموقف. وفي حال عدم توفر أماكن شاغرة، عُد على الطريق واركن سيارتك بطريقة لا تُغلق الممر.
+      hash_origem: 76049e7f4e4a1146
+      origem: ia
+    titulo:
+      texto: الموقع وطريقة الوصول
+      hash_origem: 6c97e74a7420f09b
+      origem: ia
+  R2tkEuTlL70gIM:
+    descricao:
+      texto: 'مسار مختلط: يبدأ من فوق العمود الصخري (التوتم)، 6 مثبتات ثم ينتهي عبر
+        الشق الصخري حتى المصطبة. المرساة مشتركة مع المسار 13 (Fenda da árvore). المعدات:
+        طقم واحد من الكامز #.2-5 + 6 مثبتات + مرساة.'
+      hash_origem: 3703c713c9251697
+      origem: ia
+  SQPqMKcqQz34R7:
+    conteudo:
+      texto: |-
+        # فريق العمل والحقوق
+
+        **دليل تسلق Pedra do Zé**
+        **الإصدار 01 / 2020**
+        **التحديث: أغسطس 2020**
+
+        ## الإعداد والنصوص والتصوير
+        **Bruno Matta (Kbeça)**
+        brunommatta@gmail.com
+
+        ## التصميم الجرافيكي والإخراج الفني
+        **Débora Abe**
+        deboraabe.projetos@gmail.com
+
+        يُفضّل استخدام النسخة الرقمية. يُرجى عدم الطباعة.
+      hash_origem: 3c3b3e9a534736ac
+      origem: ia
+    titulo:
+      texto: فريق العمل والحقوق
+      hash_origem: 49076adae25cec04
+      origem: ia
+  VPKP8A0IRKsWqb:
+    descricao:
+      texto: حماية ثابتة. 9 مثبتات + مرساة.
+      hash_origem: 29ea21167ea41b0c
+      origem: ia
+  WLwQOBRXnNxhNn:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  dg5vI8d9Hw9SlP:
+    descricao:
+      texto: حماية ثابتة. 9 مثبتات + مرساة (مشتركة مع المسار 23).
+      hash_origem: ec5fb9a9af2a52b9
+      origem: ia
+  due8br48kvPU16:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  iZT9NWsIoHMlmX:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  kkyA1mXLfkPjim:
+    descricao:
+      texto: مشروع
+      hash_origem: 4c7877d7558fe41d
+      origem: ia
+  sxIYhHCrlQ6L3i:
+    descricao:
+      texto: مسار يقع على العمود الصخري (التوتم) أمام الجدار الرئيسي. 5 مثبتات + مرساة.
+      hash_origem: a0a77014c93b9d44
+      origem: ia
+  tVlWggyUBoxP39:
+    descricao:
+      texto: 'مسار مختلط: يبدأ في شق صخري ضيق، ثم 8 مثبتات + نقطة تثبيت (مرساة). المعدات:
+        طقم واحد من الكامز #.1-1 + طقم C3 + ناتس صغيرة.'
+      hash_origem: 2d6bcdac585a848d
+      origem: ia
+  tr1eGorhBKPQFe:
+    descricao:
+      texto: 'مسار مختلط (طولا حبل: الطول الأول يضم مثبتين والمقطع الحاسم؛ الطول الثاني
+        100% حماية متحركة بدرجة 6 sup). المعدات: طقمان من الكامز #0.3-3 + كام #4 وكام
+        #5.'
+      hash_origem: f4f56931fd3a4461
+      origem: ia
+  vCBGcXWS9H6Kjn:
+    descricao:
+      texto: 'المعدات: طقمان كاملان من #.3 حتى #3 + قطع إضافية (1x #.75 + #1 + #2)
+        + 1x #4.'
+      hash_origem: 8c39cb15bd470719
+      origem: ia
+  wD0D3VSM4E2ptw:
+    descricao:
+      texto: 'مسار بحماية متحركة: يبدأ بتسلق الشجرة للوصول إلى الزاوية الصخرية (الدايهيدرال)
+        (نحو 8 أمتار). الإنزال بالحبل باستخدام حبلين بطول 50 مترًا. المعدات: طقمان
+        من الكامز #.5-4 + قطعة واحدة من كل من #.3 و#.4 و#.5 + ناتس.'
+      hash_origem: bc65e558c84eb1cb
+      origem: ia
+  weT5GNJcQIFFcM:
+    descricao:
+      texto: |-
+        يوفّر Setor Principal في Pedra do Zé تنوّعًا كبيرًا من المسارات، بدءًا من مسارات الحماية المتحركة الكلاسيكية وصولًا إلى المسارات الرياضية عالية الصعوبة.
+
+        ![تفصيل الجهة اليسرى](imagens/setor_principal_p1_i0.webp)
+
+        ![تفصيل المنتصف](imagens/setor_principal_p3_i1.webp)
+
+        ![تفصيل الجهة اليمنى](imagens/setor_principal_p4_i1.webp)
+
+        ![العمود الصخري (التوتم)](imagens/setor_principal_p5_i1.webp)
+      hash_origem: 203ffa5e7761a3d4
+      origem: ia

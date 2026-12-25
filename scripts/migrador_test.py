@@ -234,57 +234,107 @@ def test_obter_caminho_migracoes_sys_frozen_macos_resources(
     assert caminho == resources_migracoes
 
 
-def test_obter_caminho_migracoes_sys_frozen_macos_trata_excecao(
-    monkeypatch: pytest.MonkeyPatch,
+def test_obter_caminho_migracoes_sys_frozen_sem_diretorio_embutido_falha(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Testa tratamento de exceção ao acessar caminho no macOS quando congelado."""
+    """Em aplicativo congelado, ausência da pasta embutida deve falhar explicitamente sem fallback."""
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "meipass_vazio"), raising=False)
+
+    with pytest.raises(FileNotFoundError, match="embutido"):
+        migrador.obter_caminho_migracoes()
+
+
+def test_obter_caminho_migracoes_sys_frozen_macos_sem_resources_usa_meipass(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No macOS congelado, se Resources/migracoes não existir mas _MEIPASS/migracoes existir, usa _MEIPASS."""
+    meipass_migracoes = tmp_path / "meipass" / "migracoes"
+    meipass_migracoes.mkdir(parents=True)
+    falso_executavel = tmp_path / "EditorAresta"
+    falso_executavel.write_bytes(b"bin")
+
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "platform", "darwin")
-    monkeypatch.setattr(sys, "executable", None)
+    monkeypatch.setattr(sys, "executable", str(falso_executavel))
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "meipass"), raising=False)
 
     caminho = migrador.obter_caminho_migracoes()
-    assert caminho.name == "migracoes"
+    assert caminho == meipass_migracoes
 
 
-def test_obter_caminho_migracoes_fallback_repo_base(tmp_path: Path) -> None:
-    """Testa fallback para provedor_repo_base quando o caminho padrão não existe."""
-    repo_migracoes = tmp_path / "repo_base" / "migracoes"
-    repo_migracoes.mkdir(parents=True)
+def test_obter_caminho_migracoes_desenvolvimento_usa_caminho_padrao(tmp_path: Path) -> None:
+    """Em desenvolvimento, retorna o caminho padrão informado sem consultar base_repo."""
+    caminho_padrao = tmp_path / "minhas_migracoes"
+    caminho_padrao.mkdir()
 
-    caminho = migrador.obter_caminho_migracoes(
-        caminho_padrao=tmp_path / "inexistente" / "migracoes",
-        provedor_repo_base=lambda: tmp_path / "repo_base",
+    assert migrador.obter_caminho_migracoes(caminho_padrao=caminho_padrao) == caminho_padrao
+
+    caminho_inexistente = tmp_path / "inexistente" / "migracoes"
+    assert (
+        migrador.obter_caminho_migracoes(caminho_padrao=caminho_inexistente) == caminho_inexistente
     )
-    assert caminho == repo_migracoes
 
 
-def test_obter_caminho_migracoes_fallback_padrao_quando_nada_existe(tmp_path: Path) -> None:
-    """Testa que retorna o caminho padrão quando nenhuma alternativa existe."""
-    caminho_padrao = tmp_path / "inexistente" / "migracoes"
-
-    caminho = migrador.obter_caminho_migracoes(
-        caminho_padrao=caminho_padrao,
-        provedor_repo_base=lambda: tmp_path / "repo_inexistente",
+def test_obter_versao_migracao_diretorio_e_nomes(tmp_path: Path) -> None:
+    """Funções puras de inspeção calculam a maior migração sem executar scripts."""
+    assert migrador.obter_versao_migracao_diretorio(tmp_path / "nao_existe") == 0
+    assert (
+        migrador.obter_versao_migracao_nomes(
+            ["0001_a.py", "0010_b.py", "0012_b_test.py", "README.md", "0009_c.pyc"]
+        )
+        == 10
     )
-    assert caminho == caminho_padrao
-
-    # E também exercita o provedor padrão (GerenciadorCaminhos)
-    caminho_default_provider = migrador.obter_caminho_migracoes(caminho_padrao=caminho_padrao)
-    assert isinstance(caminho_default_provider, Path)
 
 
-def test_obter_caminho_migracoes_fallback_ignora_excecao(tmp_path: Path) -> None:
-    """Testa que exceções no provedor de fallback são tratadas retornando o caminho padrão."""
-    caminho_padrao = tmp_path / "inexistente" / "migracoes"
+def test_obter_versao_migracao_croqui_e_erro_schema_incompativel(tmp_path: Path) -> None:
+    """Lê `ultima_migracao` de croqui.yaml, rejeita tipos inválidos e expõe ErroSchemaIncompativel."""
+    pasta_vazia = tmp_path / "sem_yaml"
+    pasta_vazia.mkdir()
+    assert migrador.obter_versao_migracao_croqui(pasta_vazia) == 0
 
-    def provedor_com_falha() -> Path | None:
-        raise RuntimeError("falha simulada")
+    pasta_sem_campo = configurar_croqui_teste(tmp_path / "sem_campo", yaml_content="id: c1\n")
+    assert migrador.obter_versao_migracao_croqui(pasta_sem_campo) == 0
 
-    caminho = migrador.obter_caminho_migracoes(
-        caminho_padrao=caminho_padrao,
-        provedor_repo_base=provedor_com_falha,
+    pasta_int = configurar_croqui_teste(tmp_path / "com_int", yaml_content="ultima_migracao: 10\n")
+    assert migrador.obter_versao_migracao_croqui(pasta_int) == 10
+
+    pasta_str = configurar_croqui_teste(tmp_path / "com_str", yaml_content="ultima_migracao: '7'\n")
+    assert migrador.obter_versao_migracao_croqui(pasta_str) == 7
+
+    pasta_bool = configurar_croqui_teste(
+        tmp_path / "com_bool", yaml_content="ultima_migracao: true\n"
     )
-    assert caminho == caminho_padrao
+    with pytest.raises(ValueError, match="ultima_migracao"):
+        migrador.obter_versao_migracao_croqui(pasta_bool)
+
+    pasta_invalida = configurar_croqui_teste(
+        tmp_path / "com_invalido", yaml_content="ultima_migracao: abc\n"
+    )
+    with pytest.raises(ValueError, match="ultima_migracao"):
+        migrador.obter_versao_migracao_croqui(pasta_invalida)
+
+    pasta_nula = configurar_croqui_teste(
+        tmp_path / "com_null", yaml_content="ultima_migracao: null\n"
+    )
+    assert migrador.obter_versao_migracao_croqui(pasta_nula) == 0
+
+    pasta_lista = configurar_croqui_teste(
+        tmp_path / "com_lista", yaml_content="ultima_migracao: [1, 2]\n"
+    )
+    with pytest.raises(ValueError, match="Tipo inválido"):
+        migrador.obter_versao_migracao_croqui(pasta_lista)
+
+    with pytest.raises(ValueError, match="mapeamento YAML"):
+        migrador.obter_versao_migracao_bytes_yaml("- item_lista\n")
+
+    erro = migrador.ErroSchemaIncompativel(versao_croqui=12, versao_suportada=10)
+    assert erro.versao_croqui == 12
+    assert erro.versao_suportada == 10
+    assert "12" in str(erro)
+    assert "10" in str(erro)
+    assert "Atualize" in str(erro)
 
 
 def test_obter_ultima_versao_migracao_com_arquivos_pyc(tmp_path: Path) -> None:
@@ -366,7 +416,7 @@ def test_aplicar_migracoes_quando_yaml_nao_existe(tmp_path: Path) -> None:
 
 
 def test_aplicar_migracoes_ultima_migracao_formato_string_e_invalido(tmp_path: Path) -> None:
-    """Valida conversão resiliente de ultima_migracao quando presente como string numérica ou inválida."""
+    """Valida conversão de string numérica e falha explícita para ultima_migracao corrompida."""
     migracoes_dir = tmp_path / "migracoes"
     migracoes_dir.mkdir()
     (migracoes_dir / "0001_p1.py").write_text("def migrar(c): pass", encoding="utf-8")
@@ -377,13 +427,17 @@ def test_aplicar_migracoes_ultima_migracao_formato_string_e_invalido(tmp_path: P
     )
     assert migrador.aplicar_migracoes(croqui_dir1, diretorio_migracoes=migracoes_dir) is False
 
-    # Caso 2: string não convertível ("invalido") -> fallback para 0 e executa migração 1
+    # Caso 2: string não convertível ("invalido") -> falha explícita (fail-fast)
     croqui_dir2 = configurar_croqui_teste(
         tmp_path / "croqui2", yaml_content="ultima_migracao: 'invalido'\n"
     )
-    assert migrador.aplicar_migracoes(croqui_dir2, diretorio_migracoes=migracoes_dir) is True
-    dados = carregar_yaml((croqui_dir2 / "croqui.yaml").read_text(encoding="utf-8"))
-    assert dados.get("ultima_migracao") == 1
+    with pytest.raises(ValueError, match="ultima_migracao"):
+        migrador.aplicar_migracoes(croqui_dir2, diretorio_migracoes=migracoes_dir)
+
+    # Caso 3: inteiros negativos (int ou str) -> falha explícita (fail-fast)
+    for conteudo_neg in ("ultima_migracao: -1\n", "ultima_migracao: '-3'\n"):
+        with pytest.raises(ValueError, match="negativo"):
+            migrador.obter_versao_migracao_bytes_yaml(conteudo_neg)
 
 
 def test_aplicar_migracoes_sem_migracoes_pendentes(tmp_path: Path) -> None:

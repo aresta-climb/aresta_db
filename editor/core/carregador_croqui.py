@@ -35,7 +35,12 @@ from editor.core.avaliador_nota_qualidade import (
 )
 from editor.core.serializacao_util import carregar_yaml
 from scripts.deploy_generated import registrar_snapshot_disco_arquivo
-from scripts.migrador import aplicar_migracoes
+from scripts.migrador import (
+    ErroSchemaIncompativel,
+    aplicar_migracoes,
+    obter_ultima_versao_migracao,
+    obter_versao_migracao_croqui,
+)
 
 _PADRAO_FRONTMATTER = re.compile(
     r"^---([ \t]*\r?\n(?:.*?\r?\n)?)---([ \t]*(?:\r?\n.*)?)$",
@@ -280,19 +285,41 @@ def carregar_pacote_croqui(
     *,
     obter_commit_sha: Callable[[], str] | None = None,
     executar_migracoes: bool = True,
+    flags_experimentais: Any | None = None,
+    diretorio_migracoes: Path | None = None,
 ) -> PacoteCroquiCarregado | None:
     """
-    Executa migrações, leitura de `croqui.yaml`, hidratação completa de arquivos externos,
-    avaliação inicial da `nota_qualidade` e obtenção de `commit_base_sha` fora da UI thread.
+    Valida compatibilidade de schema (Fail-Fast), executa migrações, lê `croqui.yaml`,
+    hidrata arquivos externos, avalia a `nota_qualidade` e obtém `commit_base_sha` fora da UI thread.
     """
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    flags = (
+        flags_experimentais
+        if isinstance(flags_experimentais, FlagsExperimentais)
+        else FlagsExperimentais()
+    )
     caminho_db_path = Path(caminho_db)
     if not caminho_db_path.is_dir():
         return None
 
-    houve_migracao = aplicar_migracoes(caminho_db_path) if executar_migracoes else False
     yaml_path = caminho_db_path / "croqui.yaml"
     if not yaml_path.is_file():
         return None
+
+    versao_croqui = obter_versao_migracao_croqui(caminho_db_path)
+    versao_editor = obter_ultima_versao_migracao(diretorio_migracoes=diretorio_migracoes)
+    if versao_croqui > versao_editor:
+        raise ErroSchemaIncompativel(
+            versao_croqui=versao_croqui,
+            versao_suportada=versao_editor,
+        )
+
+    houve_migracao = (
+        aplicar_migracoes(caminho_db_path, diretorio_migracoes=diretorio_migracoes)
+        if executar_migracoes
+        else False
+    )
 
     carregado_raiz = carregar_yaml(yaml_path.read_text(encoding="utf-8")) or {}
     croqui_data: dict[str, Any] = dict(carregado_raiz) if isinstance(carregado_raiz, dict) else {}
@@ -334,7 +361,10 @@ def carregar_pacote_croqui(
         traducoes_em_memoria = {}
 
     resultado_qualidade = avaliar_nota_qualidade_croqui(
-        croqui_msg, traducoes_em_memoria=traducoes_em_memoria
+        croqui_msg,
+        traducoes_em_memoria=traducoes_em_memoria,
+        incluir_navegacao=flags.navegacao,
+        incluir_traducoes=flags.traducoes,
     )
     commit_sha = obter_commit_sha() if callable(obter_commit_sha) else ""
 

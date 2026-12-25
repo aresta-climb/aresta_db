@@ -1,0 +1,278 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  22kahsv1xbSYcN:
+    descricao:
+      texto: Onvoltooid.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  246UG6k7cYUggW:
+    descricao:
+      texto: |-
+        Setor Garganta is een van de meest iconische sectoren van Bocaina Park, met een hoge concentratie 6e- en 7e-graads routes, evenals de klassieker "Ceder Writhe" (8c).
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: 60211302ee06e092
+      origem: ia
+  3CTP6QwsRy0Z1w:
+    descricao_acesso:
+      texto: 'Statische zijde: klim de route De Mão Beijada tot de top en ga na het
+        relais naar rechts. Mobiele zijde: loop door het dal van Garganta tot het
+        einde van de erosiegeul, sla vervolgens scherp linksaf de heuvel op van het
+        motorpad en verlaat het pad tot je de top van de klimroutes bereikt en de
+        boorhaken in lijn met het andere anker kunt zien.'
+      hash_origem: 70ec3bdf043c6fd1
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Statische en mobiele zijde: elk 3 boorhaken, vereist veel schuurbescherming.'
+      hash_origem: 78a638ce45fbe13e
+      origem: ia
+  8I5EZreTIOhFyd:
+    descricao:
+      texto: Topo ontbreekt.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  ALlNMayNg4qW0W:
+    descricao:
+      texto: |-
+        Setor Shana Crazy heeft korte, intense routes variërend van de 4e tot de 7e graad.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: 902f26e39937b3be
+      origem: ia
+  Ap4exzEtVm2GOt:
+    descricao:
+      texto: Combineert de eerste crux van Efeito Colateral met de tweede crux van
+        Só Pra Variar.
+      hash_origem: 404d1674575cc92a
+      origem: ia
+  CqE03sWWsdDoWr:
+    descricao_acesso:
+      texto: 'Statische zijde: pad naar de sector Aeroshane boven de route Shana Crazy.
+        Mobiele zijde: rotspilaar op het pad naar Terceiro Andar aan het begin van
+        de klim naar de sector Paulistas.'
+      hash_origem: cec48d17d8e4ef8c
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Statische en mobiele zijde: elk 3 boorhaken.'
+      hash_origem: eda16959df41cab6
+      origem: ia
+  GtMLRilXAqTqE4:
+    descricao:
+      texto: Onvoltooid.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  H2qOuKrpEQlu0A:
+    descricao:
+      texto: Onvoltooid.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  HeP33UtMx9NyRt:
+    descricao:
+      texto: Eerste crux van de route Só Pra Variar met de tweede crux van Efeito
+        Colateral.
+      hash_origem: be813ac368a635f6
+      origem: ia
+  ObPNZKFJ6b8VT1:
+    descricao:
+      texto: |-
+        Sector met verschillende projectroutes en namen geïnspireerd op het Braziliaanse politieke toneel van 2017.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: af7598e4345fd841
+      origem: ia
+  QHLMUlvIn5LlWi:
+    descricao:
+      texto: Eerste crux van Cura Trimura met de crux van Grande Hotel.
+      hash_origem: fadf59f1a2aa254a
+      origem: ia
+  QIcKYtvvcXMGdq:
+    descricao_acesso:
+      texto: 'Statische zijde: loop voorbij de ingang van Garganta en begin aan het
+        begin van de sector Ensolarado aan een gemakkelijke klauterpartij richting
+        de ankers. Mobiele zijde: bij Terceiro Andar aangekomen aan de voet van de
+        route Efeito Colateral, volledig naar links uitwijken richting de ankers.'
+      hash_origem: 916ebb061fabf1b4
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Statische zijde: 4 boorhaken. Mobiele zijde: 3 boorhaken.'
+      hash_origem: 181a96fb9991dc01
+      origem: ia
+  RDvWM1pC3cmOAz:
+    descricao:
+      texto: |-
+        Setor Udão biedt routes van de 5e tot de 7e graad, met een flinke concentratie routes van 6° sup.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: 077129cd01d3e760
+      origem: ia
+  SIe8qMFw1Y46zG:
+    descricao:
+      texto: |-
+        Sector met korte en technische routes, ideaal voor wie 6e- en 7e-graads routes zoekt.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: 530d09597d8d3ee3
+      origem: ia
+  UClQOb9FcAtOCz:
+    descricao:
+      texto: Eerste crux van Egocentrismo met de tweede crux van Universo Paralelo.
+      hash_origem: a8efcb2117c3e3c9
+      origem: ia
+  Urc67LvE0zKUUa:
+    descricao_acesso:
+      texto: 'Statische zijde: klim de route Mulheres ao Poder in Garganta en traverseer
+        na de top van de route naar rechts. Mobiele zijde: loop langs Terceiro Andar
+        en klim verder omhoog tot op gelijke hoogte met de top van de route Mulheres
+        ao Poder.'
+      hash_origem: e8d52e9c92b70208
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Statische zijde: 3 boorhaken. Mobiele zijde: 4 boorhaken ver uit elkaar;
+        neem ruim voldoende schuurbescherming mee.'
+      hash_origem: 04d80bc988db5acd
+      origem: ia
+  WxfcNaYUIJNFIi:
+    descricao:
+      texto: Onvoltooid.
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  XtSJq3QnulIdf9:
+    descricao:
+      texto: |-
+        Setor Mezanino biedt een uitstekende mix van gemakkelijke routes (5e graad) en extreem moeilijke lijnen boven de 10e graad.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: cdf28078ba00a6c4
+      origem: ia
+  Ygo9aN5g9LtcLo:
+    paginas.explorar.conteudo:
+      texto: |-
+        # Bocaina Park - Araxá, MG
+
+        ![Omslag](imagens/capa_p0.webp)
+
+        ## Topo 220 Routes
+      hash_origem: 129f128c3fac0455
+      origem: ia
+    resumo:
+      texto: |-
+        Bocaina Park, gelegen in Araxá (MG), is een van de belangrijkste sportklimgebieden van de regio.
+        Deze topo omvat de 220 routes van het park, verdeeld over verschillende sectoren met moeilijkheidsgraden van de 4e tot de 10e graad.
+      hash_origem: 0906cfdaa7b4024b
+      origem: ia
+  bIzbj97ftcBIWw:
+    descricao:
+      texto: |-
+        Setor Terceiro Andar staat bekend om zijn zeer moeilijke routes, waaronder projecten en gevestigde 9e-graads routes.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: 56c388945929c7d7
+      origem: ia
+  d8zcCmQlPLAq2d:
+    descricao:
+      texto: Topo ontbreekt.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  dwuQyJozrODbgq:
+    descricao:
+      texto: |-
+        Setor Bem-vindo is een van de meest traditionele sectoren van het park, met routes van 5° tot 8a en enkele van de langste lijnen zoals "Sainhaca" en "Excalibur" (45 m).
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: a4e67a45797312a5
+      origem: ia
+  e77vd27xDy4gET:
+    descricao:
+      texto: Eerste crux van Sabotagem met de tweede crux van Universo Paralelo.
+      hash_origem: d39747bf4fb721e5
+      origem: ia
+  hPdohjQToeibRU:
+    descricao:
+      texto: Eerste crux van Universo Paralelo met de tweede crux van Sabotagem.
+      hash_origem: b7603d029dacd028
+      origem: ia
+  lqRtz0vbIZQGsV:
+    descricao:
+      texto: |-
+        Setor Paulistas biedt een grote verscheidenheid aan technische routes, met als blikvanger "Cortina de Fumaça" (9c).
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: c8950bfd5b5be59b
+      origem: ia
+  q0gv91KFyAc9AX:
+    descricao:
+      texto: |-
+        Setor Tetos staat bekend om zijn atletische en uitdagende routes, met veel daken en overhangen. De sector telt uiteenlopende routes van 5° tot 10a, plus diverse veelbelovende projecten.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: 713e03e6595d9558
+      origem: ia
+  sKwnDft8hBVYxs:
+    descricao:
+      texto: |-
+        Sector met toegankelijke 5e-graads routes en technische uitdagingen tot aan de 7e graad.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: 907e2e2fcc86a486
+      origem: ia
+  uiwowojbrlzAlz:
+    descricao:
+      texto: |-
+        Setor Segundo Andar biedt atletische routes met namen geïnspireerd op de popcultuur, variërend van de 6e tot de 9e graad.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: 51140a40712487bb
+      origem: ia
+  vcNPgYS6LWY92G:
+    descricao:
+      texto: |-
+        Setor Tsunami is een van de grootste sectoren van Bocaina Park, met lange en uitdagende routes tot aan de 10e graad.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: e4a1f3df8a875473
+      origem: ia
+  x8blgb1mpYRvI2:
+    descricao:
+      texto: Topo ontbreekt.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  yct6sz1JSOdJNh:
+    descricao:
+      texto: |-
+        Setor Ensolarado is een van de eerste sectoren van Bocaina Park en kenmerkt zich door routes met uiteenlopende gradaties, van 5° tot 9b.
+
+        > [!TIP]
+        > Neem je eigen afval en eventueel ander zwerfafval mee terug naar de stad. Doe geen behoefte op de paden of bij de instap van routes. Meld het openen van nieuwe klimroutes bij het beheer. **DRAAG EEN HELM BIJ DE INSTAP VAN KLIMROUTES.**
+      hash_origem: ddba9dc8c1a071b3
+      origem: ia
+  yk6GBOSHZFSWiD:
+    descricao:
+      texto: Topo ontbreekt.
+      hash_origem: 49b346c278e90948
+      origem: ia
+  z5LNYx5jCRLmMC:
+    descricao_acesso:
+      texto: 'Mobiele zijde: Setor dos Paulistas, achter de rotspilaar van de route
+        Decadentes. Statische zijde: top van de route Puberdade in de sector Mezanino.'
+      hash_origem: 7144ba31831c06ab
+      origem: ia
+    descricao_ancoragem:
+      texto: 'Statische zijde: twee boorhaken met back-up aan het relais van de klimroute.
+        Mobiele zijde: 3 boorhaken ver uit elkaar, lang ankertouw en veel schuurbescherming.'
+      hash_origem: 52cad9c3dd3807b7
+      origem: ia

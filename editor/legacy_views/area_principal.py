@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 
 from editor.controllers.compilacao_controller import CompilacaoController
 from editor.controllers.croqui_controller import CroquiController
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.instancia_unica import (
     ativar_janela_existente,
     encerrar_servidor_local,
@@ -43,6 +44,7 @@ from editor.views.dialogos_mensagem import (
     BotaoPadrao,
     confirmar_acao,
     exibir_aviso,
+    exibir_erro,
     exibir_informacao,
 )
 from editor.views.estilo import Icones
@@ -119,11 +121,19 @@ class PaginaBase(QWidget):
 
 
 class PaginaPainel(PaginaBase):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        *,
+        flags_experimentais: FlagsExperimentais | None = None,
+    ) -> None:
         super().__init__("Painel", parent, criar_placeholder=False)
         from editor.views.widget_painel_qualidade import WidgetPainelQualidade
 
-        self.painel: WidgetPainelQualidade = WidgetPainelQualidade(parent=self)
+        self.painel: WidgetPainelQualidade = WidgetPainelQualidade(
+            parent=self,
+            flags_experimentais=flags_experimentais,
+        )
         layout = self.layout()
         if layout:
             layout.addWidget(self.painel)
@@ -138,8 +148,16 @@ class PaginaPainel(PaginaBase):
 
 
 class PaginaDados(PaginaBase):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        *,
+        flags_experimentais: FlagsExperimentais | None = None,
+    ) -> None:
         super().__init__("Dados", parent, criar_placeholder=False)
+        self._flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self._editor_dados: Any | None = None
         self._dados_pendentes: tuple[CroquiModel, CroquiController] | None = None
         self._foco_pendente_conectado: bool = False
@@ -157,7 +175,12 @@ class PaginaDados(PaginaBase):
                 with contextlib.suppress(RuntimeError, TypeError):
                     model.foco_requisitado.disconnect(self._ao_foco_pendente_requisitado)
                 self._foco_pendente_conectado = False
-            self._editor_dados = WidgetEditorDados(model, controller, parent=self)
+            self._editor_dados = WidgetEditorDados(
+                model,
+                controller,
+                parent=self,
+                flags_experimentais=self._flags_experimentais,
+            )
             layout = self.layout()
             if layout:
                 layout.addWidget(self._editor_dados)
@@ -187,7 +210,12 @@ class PaginaDados(PaginaBase):
             layout.removeWidget(self._editor_dados)
             self._editor_dados.deleteLater()
 
-        self._editor_dados = WidgetEditorDados(model, controller, parent=self)
+        self._editor_dados = WidgetEditorDados(
+            model,
+            controller,
+            parent=self,
+            flags_experimentais=self._flags_experimentais,
+        )
         if layout:
             layout.addWidget(self._editor_dados)
 
@@ -376,8 +404,9 @@ class PaginaNavegacao(PaginaBase):
 
 
 class PaginaBetas(PaginaBase):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, *, habilitar_acp: bool = False) -> None:
         super().__init__("Betas", parent, criar_placeholder=False)
+        self._habilitar_acp: bool = bool(habilitar_acp)
         self.painel: Any | None = None
         self._dados_pendentes: tuple[Any, Any] | None = None
 
@@ -392,7 +421,10 @@ class PaginaBetas(PaginaBase):
             callback_ia = getattr(janela, "abrir_e_enviar_prompt_agente_ia", None)
             self.painel = PainelCuradoria(
                 ao_solicitar_conexao_mcp=callback_mcp if callable(callback_mcp) else None,
-                ao_solicitar_avaliacao_ia=callback_ia if callable(callback_ia) else None,
+                ao_solicitar_avaliacao_ia=(
+                    callback_ia if self._habilitar_acp and callable(callback_ia) else None
+                ),
+                habilitar_acp=self._habilitar_acp,
                 parent=self,
             )
             if layout:
@@ -480,9 +512,13 @@ class JanelaPrincipal(QMainWindow):
         adiar_recuperacao_sessao: bool = False,
         gerenciador_agente_ia: Any | None = None,
         carregar_catalogo_ia_automatico: bool | None = None,
+        flags_experimentais: FlagsExperimentais | None = None,
     ) -> None:
         super().__init__(parent)
         self.setFont(QFont("Segoe UI", 9))
+        self.flags_experimentais: FlagsExperimentais = (
+            flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+        )
         self._pacote_croqui_inicial: Any | None = pacote_croqui
         self._adiar_recuperacao_sessao: bool = bool(adiar_recuperacao_sessao)
         self._recuperacao_sessao_pendente: tuple[Any, int] | None = None
@@ -525,6 +561,17 @@ class JanelaPrincipal(QMainWindow):
         self.historico.obter_pilha().cleanChanged.connect(self._on_clean_changed)
 
         self._salvando: bool = False
+        self._operacoes_disco_pausadas: int = 0
+        self._monitor_inatividade_estava_ativo: bool = False
+        self._publish_controller: Any | None = None
+        self._tarefa_sincronizacao: Any | None = None
+        self._tarefa_resolucao_conflito: Any | None = None
+        self._tarefa_recarregamento: Any | None = None
+        self._tarefas_finalizando: set[Any] = set()
+        self._ctx_sync_atual: tuple[Any, ...] | None = None
+        self._callback_recarregamento_atual: Callable[[], None] | None = None
+        self._recarga_pendente: tuple[bool, Callable[[], None] | None] | None = None
+        self._acoes_pos_salvamento: list[Callable[[], None]] = []
         self._fechar_apos_salvar: bool = False
         self._forcar_fechamento: bool = False
         self._fechando_janela: bool = False
@@ -545,6 +592,7 @@ class JanelaPrincipal(QMainWindow):
             parent=self,
         )
         self.salvamento_finalizado.connect(self.gerenciador_tarefas_bg.drenar_mutacoes_pendentes)
+        self.salvamento_finalizado.connect(self._drenar_acoes_pos_salvamento)
 
         self.atualizar_titulo()
         self.resize(1200, 800)
@@ -642,7 +690,8 @@ class JanelaPrincipal(QMainWindow):
             iniciar_rede=self._iniciar_rede_mcp,
             aguardar_pronto=False,
         )
-        self._inicializar_painel_agente_ia()
+        if self.flags_experimentais.acp:
+            self._inicializar_painel_agente_ia()
 
     def _setup_ui(self) -> None:
         # 1. Configura as Toolbars (Superior e Lateral)
@@ -766,14 +815,14 @@ class JanelaPrincipal(QMainWindow):
         self.acao_desfazer.setShortcuts(QKeySequence.StandardKey.Undo)
         self.acao_desfazer.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.acao_desfazer.setEnabled(False)
-        self.acao_desfazer.triggered.connect(self.historico.desfazer)
+        self.acao_desfazer.triggered.connect(self.desfazer)
 
         self.acao_refazer = QAction(Icones.obter("refazer"), "Refazer", self)
         self.acao_refazer.setToolTip("Refazer")
         self.acao_refazer.setShortcuts(QKeySequence.StandardKey.Redo)
         self.acao_refazer.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self.acao_refazer.setEnabled(False)
-        self.acao_refazer.triggered.connect(self.historico.refazer)
+        self.acao_refazer.triggered.connect(self.refazer)
 
         # Sincroniza a pilha global do QUndoStack com a disponibilidade das ações
         self.historico.obter_pilha().canUndoChanged.connect(self.acao_desfazer.setEnabled)
@@ -783,10 +832,18 @@ class JanelaPrincipal(QMainWindow):
         self.acao_celular.setToolTip("Conectar com celular...")
         self.acao_celular.triggered.connect(self._exibir_conexao_celular)
 
-        self.acao_agente_ia = QAction(Icones.obter("ciencia"), "Agente IA", self)
-        self.acao_agente_ia.setToolTip("Mostrar ou ocultar o painel do Agente de IA")
-        self.acao_agente_ia.setCheckable(True)
-        self.acao_agente_ia.toggled.connect(self._ao_alternar_painel_agente_ia)
+        if self.flags_experimentais.acp:
+            self.acao_agente_ia = QAction(Icones.obter("ia"), "Agente IA", self)
+            self.acao_agente_ia.setToolTip("Mostrar ou ocultar o painel do Agente de IA")
+            self.acao_agente_ia.setCheckable(True)
+            self.acao_agente_ia.toggled.connect(self._ao_alternar_painel_agente_ia)
+        else:
+            self.acao_agente_ia = QAction(
+                Icones.obter("ia"), "Conectar Agente de IA (MCP)...", self
+            )
+            self.acao_agente_ia.setToolTip("Conectar Agente de IA (MCP)...")
+            self.acao_agente_ia.setCheckable(False)
+            self.acao_agente_ia.triggered.connect(self._exibir_conexao_mcp)
 
         self.acao_publicar = QAction(Icones.obter("publicar"), "Propor Mudança", self)
         self.acao_publicar.setToolTip("Enviar proposta de mudança no croqui")
@@ -865,6 +922,7 @@ class JanelaPrincipal(QMainWindow):
         self.acao_nav_navegacao = QAction(Icones.obter("navegacao"), "Navegação", self)
         self.acao_nav_navegacao.setToolTip("Navegação")
         self.acao_nav_navegacao.setCheckable(True)
+        self.acao_nav_navegacao.setVisible(self.flags_experimentais.navegacao)
         self.acao_nav_navegacao.triggered.connect(lambda: self._trocar_pagina(4))
 
         self.acao_nav_betas = QAction(Icones.obter("betas"), "Betas", self)
@@ -881,6 +939,7 @@ class JanelaPrincipal(QMainWindow):
         self.acao_nav_traducoes = QAction(Icones.obter("traducoes"), "Traduções", self)
         self.acao_nav_traducoes.setToolTip("Traduções")
         self.acao_nav_traducoes.setCheckable(True)
+        self.acao_nav_traducoes.setVisible(self.flags_experimentais.traducoes)
         self.acao_nav_traducoes.triggered.connect(lambda: self._trocar_pagina(7))
 
         self.grupo_nav: list[QAction] = [
@@ -907,12 +966,18 @@ class JanelaPrincipal(QMainWindow):
         self.toolbar_lateral.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
 
     def _setup_paginas(self) -> None:
-        self.pagina_painel: PaginaPainel = PaginaPainel(self)
-        self.pagina_dados: PaginaDados = PaginaDados(self)
+        self.pagina_painel: PaginaPainel = PaginaPainel(
+            self, flags_experimentais=self.flags_experimentais
+        )
+        self.pagina_dados: PaginaDados = PaginaDados(
+            self, flags_experimentais=self.flags_experimentais
+        )
         self.pagina_imagens: PaginaImagens = PaginaImagens(self)
         self.pagina_mapas: PaginaMapas = PaginaMapas(self)
         self.pagina_navegacao: PaginaNavegacao = PaginaNavegacao(self)
-        self.pagina_betas: PaginaBetas = PaginaBetas(self)
+        self.pagina_betas: PaginaBetas = PaginaBetas(
+            self, habilitar_acp=self.flags_experimentais.acp
+        )
         self.pagina_historico: PaginaHistorico = PaginaHistorico(self)
         self.pagina_traducoes: PaginaTraducoes = PaginaTraducoes(self)
 
@@ -1232,6 +1297,8 @@ class JanelaPrincipal(QMainWindow):
                         else:
                             editor.selecionar_mapa_por_indices(sg_idx, m_idx, s_idx)
         elif ctx.pagina == "navegacao":
+            if not self.flags_experimentais.navegacao:
+                return
             idx_nav = self.stack.indexOf(self.pagina_navegacao)
             if self.stack.currentIndex() != idx_nav:
                 self._trocar_pagina(idx_nav)
@@ -1256,6 +1323,8 @@ class JanelaPrincipal(QMainWindow):
             if self.stack.currentIndex() != idx_hist:
                 self._trocar_pagina(idx_hist)
         elif ctx.pagina == "traducoes":
+            if not self.flags_experimentais.traducoes:
+                return
             idx_trad = self.stack.indexOf(self.pagina_traducoes)
             if self.stack.currentIndex() != idx_trad:
                 self._trocar_pagina(idx_trad)
@@ -1306,7 +1375,11 @@ class JanelaPrincipal(QMainWindow):
                 if hasattr(self.workspace, "obter_commit_base_sha")
                 else None
             )
-            pacote = carregar_pacote_croqui(caminho_db, obter_commit_sha=obter_sha)
+            pacote = carregar_pacote_croqui(
+                caminho_db,
+                obter_commit_sha=obter_sha,
+                flags_experimentais=self.flags_experimentais,
+            )
 
         if pacote is not None:
             houve_migracao = pacote.houve_migracao
@@ -1383,18 +1456,8 @@ class JanelaPrincipal(QMainWindow):
             if sincronizar_remoto:
                 self.sincronizar_croqui(silencioso=True)
 
-    def salvar_croqui(self, callback_sucesso: Callable[[], None] | None = None) -> None:
-        """Salva as alterações, compila e faz commit no git local se aplicável."""
-        if not self.workspace or not self.croqui_data:
-            return
-
-        if self._salvando:
-            return
-
-        foco_atual = QApplication.focusWidget()
-        if foco_atual:
-            foco_atual.clearFocus()
-
+    def _forcar_consolidacao_dados_pendente(self) -> None:
+        """Consolida imediatamente edições com temporizador pendente na aba Dados."""
         if (
             self.pagina_dados.tem_editor_instanciado()
             and self.pagina_dados.editor_dados
@@ -1402,6 +1465,83 @@ class JanelaPrincipal(QMainWindow):
             and self.pagina_dados.editor_dados.form_padrao
         ):
             self.pagina_dados.editor_dados.form_padrao.forcar_consolidacao_pendente()
+
+    def desfazer(self) -> None:
+        """Consolida qualquer edição pendente (ex: debounce de Markdown) e executa Undo."""
+        self._forcar_consolidacao_dados_pendente()
+        self.historico.desfazer()
+
+    def refazer(self) -> None:
+        """Consolida qualquer edição pendente e executa Redo."""
+        self._forcar_consolidacao_dados_pendente()
+        self.historico.refazer()
+
+    def pausar_operacoes_disco(self) -> None:
+        """Pausa o auto-salvamento de forma estritamente não-bloqueante na thread Qt."""
+        self._operacoes_disco_pausadas += 1
+        if self._operacoes_disco_pausadas == 1 and self.monitor_inatividade is not None:
+            self._monitor_inatividade_estava_ativo = True
+            self.monitor_inatividade.parar()
+
+    def executar_com_disco_pausado(self, acao: Callable[[], None]) -> None:
+        """
+        Pausa operações concorrentes de disco e executa `acao` imediatamente se não houver
+        salvamento ativo; caso `_salvando` esteja em curso, encadeia `acao` no sinal
+        `salvamento_finalizado` sem bloquear a thread Qt.
+        """
+        self.pausar_operacoes_disco()
+        if not self._salvando:
+            try:
+                acao()
+            except Exception:
+                self.retomar_operacoes_disco()
+                raise
+            return
+        self._acoes_pos_salvamento.append(acao)
+
+    def _drenar_acoes_pos_salvamento(self) -> None:
+        """Executa ações de disco enfileiradas enquanto `TarefaSalvamento` estava ativa."""
+        if not self._acoes_pos_salvamento:
+            return
+        pendentes = list(self._acoes_pos_salvamento)
+        self._acoes_pos_salvamento.clear()
+        primeiro_erro: Exception | None = None
+        for acao in pendentes:
+            try:
+                acao()
+            except Exception as exc:
+                logger.error("Erro ao executar ação pós-salvamento: %s", exc)
+                self.retomar_operacoes_disco()
+                if primeiro_erro is None:
+                    primeiro_erro = exc
+        if primeiro_erro is not None:
+            raise primeiro_erro
+
+    def retomar_operacoes_disco(self) -> None:
+        """Retoma o auto-salvamento quando todas as operações exclusivas de disco terminarem."""
+        if self._operacoes_disco_pausadas > 0:
+            self._operacoes_disco_pausadas -= 1
+        if (
+            self._operacoes_disco_pausadas == 0
+            and self._monitor_inatividade_estava_ativo
+            and self.monitor_inatividade is not None
+        ):
+            self._monitor_inatividade_estava_ativo = False
+            self.monitor_inatividade.iniciar()
+
+    def salvar_croqui(self, callback_sucesso: Callable[[], None] | None = None) -> None:
+        """Salva as alterações, compila e faz commit no git local se aplicável."""
+        if not self.workspace or not self.croqui_data:
+            return
+
+        if self._salvando or self._operacoes_disco_pausadas > 0:
+            return
+
+        foco_atual = QApplication.focusWidget()
+        if foco_atual:
+            foco_atual.clearFocus()
+
+        self._forcar_consolidacao_dados_pendente()
 
         caminho_db = self.workspace.obter_caminho_database()
 
@@ -1620,7 +1760,10 @@ class JanelaPrincipal(QMainWindow):
                 self.dlg_fechamento.reject()
 
     def _obter_publish_controller_mcp(self) -> Any:
-        """Instancia e mantém referência ao PublishController vinculado à janela para uso do MCP."""
+        """Instancia e mantém referência ao PublishController vinculado à janela, preservando instância ativa."""
+        if self._publish_controller is not None and self._publish_controller._tem_worker_ativo():
+            return self._publish_controller
+
         from editor.controllers.publish_controller import PublishController
 
         kwargs_extras: dict[str, Any] = {}
@@ -1660,8 +1803,8 @@ class JanelaPrincipal(QMainWindow):
             if hasattr(self.workspace, "ler_metadados_experimentais")
             else {}
         )
-        pr_branch = meta.get("pull_request_branch")
-        if pr_branch:
+        pr_branch = meta.get("pull_request_branch") if isinstance(meta, dict) else None
+        if isinstance(pr_branch, str) and pr_branch.strip():
             self.acao_sincronizar.setEnabled(True)
             self.acao_sincronizar.setToolTip(f"Sincronizar com a branch remota ({pr_branch})")
         else:
@@ -1678,8 +1821,8 @@ class JanelaPrincipal(QMainWindow):
             if hasattr(self.workspace, "ler_metadados_experimentais")
             else {}
         )
-        pr_branch = meta.get("pull_request_branch")
-        if not pr_branch:
+        pr_branch = meta.get("pull_request_branch") if isinstance(meta, dict) else None
+        if not isinstance(pr_branch, str) or not pr_branch.strip():
             return
 
         id_croqui = (
@@ -1713,35 +1856,90 @@ class JanelaPrincipal(QMainWindow):
 
         from editor.core.worker import TarefaSincronizacaoPR
 
-        tarefa_anterior = getattr(self, "_tarefa_sincronizacao", None)
-        if tarefa_anterior is not None and tarefa_anterior.isRunning():
-            tarefa_anterior.wait(2000)
+        if self._tarefa_sincronizacao is not None:
+            return
 
-        self._tarefa_sincronizacao = TarefaSincronizacaoPR(
+        commit_base_sha = (
+            self.workspace.obter_commit_base_sha()
+            if hasattr(self.workspace, "obter_commit_base_sha")
+            else None
+        )
+        self._ctx_sync_atual = (silencioso, servico, id_croqui, pr_branch, caminho_db, sessao)
+        tarefa = TarefaSincronizacaoPR(
             servico_submissao=servico,
             id_croqui=id_croqui,
             nome_branch=pr_branch,
             caminho_database_croqui=caminho_db,
             sessao=sessao,
+            commit_base_sha=commit_base_sha if isinstance(commit_base_sha, str) else None,
         )
-        self._tarefa_sincronizacao.sucesso.connect(
-            lambda res: self._on_sincronizacao_sucesso(res, silencioso)
-        )
-        self._tarefa_sincronizacao.aviso.connect(
-            lambda msg: self._on_sincronizacao_aviso(msg, silencioso)
-        )
-        self._tarefa_sincronizacao.erro.connect(
-            lambda err: self._on_sincronizacao_erro(err, silencioso)
-        )
-        self._tarefa_sincronizacao.conflito.connect(
-            lambda res: self._on_sincronizacao_conflito(
-                res, servico, id_croqui, pr_branch, caminho_db, sessao
-            )
-        )
-        self._tarefa_sincronizacao.start()
+        self._tarefa_sincronizacao = tarefa
+        tarefa.sucesso.connect(self._tratar_sync_sucesso)
+        tarefa.aviso.connect(self._tratar_sync_aviso)
+        tarefa.erro.connect(self._tratar_sync_erro)
+        tarefa.schema_incompativel.connect(self._tratar_sync_schema_incompativel)
+        tarefa.conflito.connect(self._tratar_sync_conflito)
+        tarefa.finished.connect(self._limpar_tarefa_sincronizacao)
+        tarefa.finished.connect(tarefa.deleteLater)
+        self.executar_com_disco_pausado(tarefa.start)
 
-    def _recarregar_apos_sincronizacao_externa(self) -> None:
-        """Invalida os diários obsoletos e recarrega o croqui completo após merge ou conflito remoto."""
+    @staticmethod
+    def _tarefa_esta_rodando(tarefa: Any) -> bool:
+        from PySide6.QtCore import QThread
+        from shiboken6 import isValid
+
+        return (
+            bool(isValid(tarefa) and tarefa.isRunning())
+            if isinstance(tarefa, QThread)
+            else bool(tarefa.isRunning())
+        )
+
+    def _desanexar_tarefa(self, attr_nome: str) -> None:
+        tarefa = getattr(self, attr_nome, None)
+        if tarefa is not None:
+            setattr(self, attr_nome, None)
+            self._tarefas_finalizando.add(tarefa)
+
+    def _limpar_tarefa_sincronizacao(self) -> None:
+        self._tarefas_finalizando = {
+            t for t in self._tarefas_finalizando if self._tarefa_esta_rodando(t)
+        }
+
+    def _tratar_sync_sucesso(self, resultado: Any) -> None:
+        self._desanexar_tarefa("_tarefa_sincronizacao")
+        silencioso = bool(self._ctx_sync_atual[0]) if self._ctx_sync_atual else False
+        self._on_sincronizacao_sucesso(resultado, silencioso)
+
+    def _tratar_sync_aviso(self, mensagem: str) -> None:
+        self._desanexar_tarefa("_tarefa_sincronizacao")
+        silencioso = bool(self._ctx_sync_atual[0]) if self._ctx_sync_atual else False
+        self._on_sincronizacao_aviso(mensagem, silencioso)
+
+    def _tratar_sync_erro(self, erro_msg: str) -> None:
+        self._desanexar_tarefa("_tarefa_sincronizacao")
+        silencioso = bool(self._ctx_sync_atual[0]) if self._ctx_sync_atual else False
+        self._on_sincronizacao_erro(erro_msg, silencioso)
+
+    def _tratar_sync_schema_incompativel(self, resultado: Any) -> None:
+        self._desanexar_tarefa("_tarefa_sincronizacao")
+        silencioso = bool(self._ctx_sync_atual[0]) if self._ctx_sync_atual else False
+        self._on_sincronizacao_schema_incompativel(resultado, silencioso)
+
+    def _tratar_sync_conflito(self, resultado: Any) -> None:
+        self._desanexar_tarefa("_tarefa_sincronizacao")
+        assert self._ctx_sync_atual is not None
+        silencioso, servico, id_croqui, pr_branch, caminho_db, sessao = self._ctx_sync_atual
+        self._on_sincronizacao_conflito(
+            resultado, servico, id_croqui, pr_branch, caminho_db, sessao, silencioso
+        )
+
+    def _recarregar_apos_sincronizacao_externa(
+        self, callback_concluido: Callable[[], None] | None = None
+    ) -> None:
+        """
+        Invalida os diários obsoletos e recarrega o croqui de forma assíncrona via
+        `TarefaCarregamentoCroqui`, mantendo o disco pausado até a aplicação em memória.
+        """
         if self.workspace and hasattr(self.workspace, "obter_diario"):
             from editor.core.diario import GerenciadorDiario
 
@@ -1749,23 +1947,88 @@ class JanelaPrincipal(QMainWindow):
             if isinstance(diario, GerenciadorDiario):
                 diario.invalidar_historico_completo()
         self.historico.limpar()
-        self.carregar_croqui(sincronizar_remoto=False)
+        if not self.workspace:
+            if callback_concluido is not None:
+                callback_concluido()
+            return
+
+        if self._tarefa_recarregamento is not None:
+            self._recarga_pendente = (True, callback_concluido)
+            return
+
+        from editor.core.worker import TarefaCarregamentoCroqui
+
+        caminho_db = self.workspace.obter_caminho_database()
+        obter_sha = (
+            self.workspace.obter_commit_base_sha
+            if hasattr(self.workspace, "obter_commit_base_sha")
+            else None
+        )
+        self._callback_recarregamento_atual = callback_concluido
+        self.pausar_operacoes_disco()
+
+        tarefa = TarefaCarregamentoCroqui(
+            caminho_db,
+            obter_commit_sha=obter_sha,
+            flags_experimentais=self.flags_experimentais,
+        )
+        self._tarefa_recarregamento = tarefa
+        tarefa.sucesso.connect(self._on_recarregamento_sucesso)
+        tarefa.erro.connect(self._on_recarregamento_erro)
+        tarefa.finished.connect(self._limpar_tarefa_recarregamento)
+        tarefa.finished.connect(tarefa.deleteLater)
+        tarefa.start()
+
+    def _limpar_tarefa_recarregamento(self) -> None:
+        self._tarefas_finalizando = {
+            t for t in self._tarefas_finalizando if self._tarefa_esta_rodando(t)
+        }
+        if self._recarga_pendente is not None:
+            _, cb_pendente = self._recarga_pendente
+            self._recarga_pendente = None
+            self._recarregar_apos_sincronizacao_externa(callback_concluido=cb_pendente)
+
+    def _on_recarregamento_sucesso(self, pacote: Any) -> None:
+        self._desanexar_tarefa("_tarefa_recarregamento")
+        cb = self._callback_recarregamento_atual
+        self._callback_recarregamento_atual = None
+        self.carregar_croqui(sincronizar_remoto=False, pacote_precarregado=pacote)
+        self.retomar_operacoes_disco()
+        if cb is not None:
+            cb()
+
+    def _on_recarregamento_erro(self, msg: str) -> None:
+        self._desanexar_tarefa("_tarefa_recarregamento")
+        self._callback_recarregamento_atual = None
+        self.retomar_operacoes_disco()
+        exibir_erro(
+            self,
+            "Erro ao Recarregar Croqui",
+            f"Não foi possível recarregar o croqui após a sincronização:\n{msg}",
+            etapa="editor.recarregamento_pos_sync",
+            erro=msg,
+        )
 
     def _on_sincronizacao_sucesso(self, resultado: Any, silencioso: bool) -> None:
         """Callback executado quando novos commits remotos são mesclados com sucesso."""
-        self._recarregar_apos_sincronizacao_externa()
-        if not silencioso:
-            exibir_informacao(
-                self,
-                "Sincronização Concluída",
-                getattr(resultado, "mensagem", "Atualizações remotas aplicadas com sucesso."),
-                etapa="editor.sincronizacao_pr",
-            )
-        elif hasattr(self, "exibir_notificacao"):
-            self.exibir_notificacao("Atualizações da Pull Request aplicadas com sucesso.")
+
+        def _notificar() -> None:
+            if not silencioso:
+                exibir_informacao(
+                    self,
+                    "Sincronização Concluída",
+                    getattr(resultado, "mensagem", "Atualizações remotas aplicadas com sucesso."),
+                    etapa="editor.sincronizacao_pr",
+                )
+            elif hasattr(self, "exibir_notificacao"):
+                self.exibir_notificacao("Atualizações da Pull Request aplicadas com sucesso.")
+
+        self._recarregar_apos_sincronizacao_externa(callback_concluido=_notificar)
+        self.retomar_operacoes_disco()
 
     def _on_sincronizacao_aviso(self, mensagem: str, silencioso: bool) -> None:
         """Callback quando o croqui já está atualizado."""
+        self.retomar_operacoes_disco()
         if not silencioso:
             exibir_informacao(
                 self,
@@ -1774,8 +2037,27 @@ class JanelaPrincipal(QMainWindow):
                 etapa="editor.sincronizacao_pr",
             )
 
+    def _on_sincronizacao_schema_incompativel(self, resultado: Any, silencioso: bool) -> None:
+        """Callback quando a PR remota foi migrada para versão de schema superior à do Editor."""
+        self.retomar_operacoes_disco()
+        mensagem = getattr(
+            resultado,
+            "mensagem",
+            "A Pull Request foi atualizada para um formato mais recente. Atualize o Aresta Editor.",
+        )
+        if not silencioso:
+            exibir_aviso(
+                self,
+                "Atualização Necessária",
+                mensagem,
+                etapa="editor.sincronizacao_pr.schema_incompativel",
+            )
+        elif hasattr(self, "exibir_notificacao"):
+            self.exibir_notificacao(mensagem)
+
     def _on_sincronizacao_erro(self, erro_msg: str, silencioso: bool) -> None:
         """Callback em falha de conexão ou erro git na sincronização."""
+        self.retomar_operacoes_disco()
         if not silencioso:
             exibir_aviso(
                 self,
@@ -1792,8 +2074,23 @@ class JanelaPrincipal(QMainWindow):
         nome_branch: str,
         caminho_db: Path,
         sessao: Any | None,
+        silencioso: bool = False,
     ) -> None:
-        """Exibe o diálogo de resolução de conflitos e aplica a decisão do usuário."""
+        """
+        Trata conflito detectado na sincronização: em modo silencioso preserva o rascunho sem
+        diálogo destrutivo; em modo explícito abre o diálogo e executa a resolução em `QThread`.
+        """
+        self.retomar_operacoes_disco()
+        if silencioso:
+            if hasattr(self, "exibir_notificacao"):
+                self.exibir_notificacao(
+                    "Há alterações conflitantes na Pull Request remota. Use Sincronizar para revisar."
+                )
+            return
+
+        if self._tarefa_resolucao_conflito is not None:
+            return
+
         from editor.views.dialogos.dialogo_conflito_sincronizacao import (
             DecisaoConflito,
             DialogoConflitoSincronizacao,
@@ -1808,21 +2105,58 @@ class JanelaPrincipal(QMainWindow):
         if dialogo.exec() == QDialog.DialogCode.Accepted:
             decisao = dialogo.obter_decisao()
             if decisao in (DecisaoConflito.MANTER_LOCAL, DecisaoConflito.USAR_REMOTO):
+                from editor.core.worker import TarefaResolucaoConflitoPR
+
                 manter_local = decisao == DecisaoConflito.MANTER_LOCAL
-                res_conflito = servico.resolver_conflito_pr(
+                commit_base_sha = (
+                    self.workspace.obter_commit_base_sha()
+                    if self.workspace and hasattr(self.workspace, "obter_commit_base_sha")
+                    else None
+                )
+                tarefa = TarefaResolucaoConflitoPR(
+                    servico_submissao=servico,
                     id_croqui=id_croqui,
                     nome_branch=nome_branch,
                     caminho_database_croqui=caminho_db,
                     manter_local=manter_local,
                     sessao=sessao,
+                    commit_base_sha=commit_base_sha if isinstance(commit_base_sha, str) else None,
                 )
-                self._recarregar_apos_sincronizacao_externa()
-                exibir_informacao(
-                    self,
-                    "Conflito Resolvido",
-                    getattr(res_conflito, "mensagem", "Conflito resolvido."),
-                    etapa="editor.sincronizacao_pr.conflito",
-                )
+                self._tarefa_resolucao_conflito = tarefa
+                tarefa.sucesso.connect(self._on_conflito_resolvido_sucesso)
+                tarefa.erro.connect(self._on_conflito_resolvido_erro)
+                tarefa.finished.connect(self._limpar_tarefa_resolucao_conflito)
+                tarefa.finished.connect(tarefa.deleteLater)
+                self.executar_com_disco_pausado(tarefa.start)
+
+    def _limpar_tarefa_resolucao_conflito(self) -> None:
+        self._tarefas_finalizando = {
+            t for t in self._tarefas_finalizando if self._tarefa_esta_rodando(t)
+        }
+
+    def _on_conflito_resolvido_sucesso(self, res_conflito: Any) -> None:
+        self._desanexar_tarefa("_tarefa_resolucao_conflito")
+        self._recarregar_apos_sincronizacao_externa(
+            callback_concluido=lambda: exibir_informacao(
+                self,
+                "Conflito Resolvido",
+                getattr(res_conflito, "mensagem", "Conflito resolvido."),
+                etapa="editor.sincronizacao_pr.conflito",
+            )
+        )
+        self.retomar_operacoes_disco()
+
+    def _on_conflito_resolvido_erro(self, msg: str) -> None:
+        self._desanexar_tarefa("_tarefa_resolucao_conflito")
+        self.retomar_operacoes_disco()
+        exibir_erro(
+            self,
+            "Erro ao Resolver Conflito",
+            f"Não foi possível resolver o conflito da Pull Request:\n{msg}",
+            etapa="editor.sincronizacao_pr.conflito",
+            erro=msg,
+            ja_reportado=True,
+        )
 
     def _descartar_diario_pendente(self) -> None:
         """Limpa o diário pendente caso o usuário feche sem salvar ou descarte as alterações."""
@@ -2013,9 +2347,18 @@ class JanelaPrincipal(QMainWindow):
         self.gerenciador_tarefas_bg.encerrar_tudo()
         self.encerrar_trava_croqui()
         self._encerrar_servidor_celular()
-        tarefa_sync = getattr(self, "_tarefa_sincronizacao", None)
-        if tarefa_sync is not None and tarefa_sync.isRunning():
-            tarefa_sync.wait(2000)
+        self._acoes_pos_salvamento.clear()
+        tarefas_ativas = [
+            getattr(self, attr_tarefa, None)
+            for attr_tarefa in (
+                "_tarefa_sincronizacao",
+                "_tarefa_resolucao_conflito",
+                "_tarefa_recarregamento",
+            )
+        ] + list(self._tarefas_finalizando)
+        for tarefa in tarefas_ativas:
+            if tarefa is not None and self._tarefa_esta_rodando(tarefa):
+                tarefa.wait(2000)
         if hasattr(self, "pagina_painel") and self.pagina_painel is not None:
             self.pagina_painel.painel.desconectar_sinais()
         if hasattr(self, "pagina_navegacao") and self.pagina_navegacao is not None:
@@ -2126,6 +2469,7 @@ class JanelaPrincipal(QMainWindow):
             provedor_selecao_atual=self._obter_selecao_mcp,
             callback_abrir_croqui=self._callback_abrir_croqui_mcp,
             provedor_publish_controller=self._obter_publish_controller_mcp,
+            flags_experimentais=self.flags_experimentais,
         )
 
     def _obter_widget_alvo_mcp(self, alvo: str) -> QWidget | None:
@@ -2136,6 +2480,8 @@ class JanelaPrincipal(QMainWindow):
             widget_mapa: QWidget | None = self.pagina_mapas.garantir_editor_criado()
             return widget_mapa
         if alvo == "navegacao":
+            if not self.flags_experimentais.navegacao:
+                return None
             widget_nav: QWidget | None = self.pagina_navegacao.garantir_editor_criado()
             return widget_nav
         if alvo == "imagens":
@@ -2143,6 +2489,8 @@ class JanelaPrincipal(QMainWindow):
         if alvo == "dados":
             return self.pagina_dados.editor_dados or self.pagina_dados
         if alvo == "traducoes":
+            if not self.flags_experimentais.traducoes:
+                return None
             widget_trad: QWidget | None = self.pagina_traducoes.garantir_editor_criado()
             return widget_trad
         return self

@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  GBEfUpXFpg5463:
+    paginas.explorar.conteudo:
+      texto: |-
+        # KLIMMEN FAZENDA ZUCULIN
+
+        ![Klimmen Fazenda Zuculin](imagens/capa_p0.webp)
+
+        Fazenda Zuculin is privéterrein. Enkele regels moeten strikt worden nageleefd.
+
+        - Houd de hekken altijd gesloten.
+        - Volg na het passeren van het hek het pad naar het klimgebied; betreed geen andere delen buiten het klimgebied.
+        - Parkeer niet voor het hoofdgebouw om de doorgang niet te blokkeren.
+        - U steekt een weiland over; stoor de dieren niet.
+        - Blijf bij aankomst in het klimgebied uitsluitend op de paden en respecteer de markeringen.
+        - Sommige routes hebben nog een relais met slechts één boorhaak; deze routes moeten dus met speciale technieken worden uitgeruimd.
+        - Sommige routes zijn recent geopend; let op losse grepen / los gesteente.
+        - AFVAL HOORT IN DE PRULLENBAK, NEEM UW AFVAL MEE TERUG. PEUKEN, FLESSENDOPPEN EN KOEKVERPAKKINGEN ZIJN OOK AFVAL. LAAT ALLEEN MAGNESIUM ACHTER OP DE ROTS.
+        - Als u nieuwe routes wilt behaken, neem dan contact op met AENMG voor richtlijnen.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Website: www.aenmg.com.br
+        E-mail: aenmg@hotmail.com
+      hash_origem: aecb7b3856814535
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Belangrijke Regels
+
+        Fazenda Zuculin is privéterrein. Enkele regels moeten strikt worden nageleefd.
+
+        - Houd de hekken altijd gesloten.
+        - Volg na het passeren van het hek het pad naar het klimgebied; betreed geen andere delen buiten het klimgebied.
+        - Parkeer niet voor het hoofdgebouw om de doorgang niet te blokkeren.
+        - U steekt een weiland over; stoor de dieren niet.
+        - Blijf bij aankomst in het klimgebied uitsluitend op de paden en respecteer de markeringen.
+        - Sommige routes hebben nog een relais met slechts één boorhaak; deze routes moeten dus met speciale technieken worden uitgeruimd.
+        - Sommige routes zijn recent geopend; let op losse grepen / los gesteente.
+        - AFVAL HOORT IN DE PRULLENBAK, NEEM UW AFVAL MEE TERUG. PEUKEN, FLESSENDOPPEN EN KOEKVERPAKKINGEN ZIJN OOK AFVAL. LAAT ALLEEN MAGNESIUM ACHTER OP DE ROTS.
+        - Als u nieuwe routes wilt behaken, neem dan contact op met AENMG voor richtlijnen.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Website: www.aenmg.com.br
+        E-mail: aenmg@hotmail.com
+      hash_origem: 56ea5df6f766dc60
+      origem: ia
+  MJTvrlLkHU196M:
+    descricao:
+      texto: Dubbel relais ontbreekt.
+      hash_origem: 9c2d85fefba985a1
+      origem: ia

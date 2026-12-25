@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  0luuM6N2Oo1RVa:
+    descricao:
+      texto: Startet in einem Riss ganz links, quert und steigt über Amnésia aus
+      hash_origem: 1268601b45154dd6
+      origem: ia
+  37b8pZznCQRql0:
+    paginas.explorar.conteudo:
+      texto: |-
+        # OuroBoulder - Sunset
+
+        BOULDERN
+
+        ![Titelseite OuroBoulder Sunset](imagens/capa_p0.webp)
+
+        ## Partner
+        - Wood Tropia
+        - Alto Estilo
+        - Bio2
+        - Buffalo Wax
+        - Conquista
+        - Índica
+        - Bocaina Climb
+        - 4Climb
+        - Sano Agarras
+      hash_origem: a09a871be93eb66d
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Verantwortung und Hinweise
+
+        Das Hauptziel dieses Gebirgsführers ist es, Aktivitäten in der Natur bewusst, sicher und kontrolliert zu fördern. Daher liegt es in der Verantwortung jedes Lesers, auf die Vorsichtsmaßnahmen, Regeln und Vorgaben des jeweiligen Gebiets zu achten sowie die lokale Ethik, die Anwohner und die Besuchszeiten zu respektieren.
+
+        ## Achtung
+
+        - **Risiko**: Aktivitäten in der Natur sind mit Risiken verbunden. Informiere dich umfassend über das richtige Verhalten.
+        - **Lagerfeuer**: In Parks und öffentlichen Anlagen ist das Entzünden von Feuer verboten.
+        - **Vorsicht**: Vermeide es, Outdoor-Aktivitäten allein durchzuführen. Informiere Familie und Freunde.
+        - **Naturgefahren**: Achte auf loses Gestein, Löcher, Tiere, Abgründe, Gewitter/Blitze usw.
+        - **Respekt**: Schütze das Leben anderer und respektiere die Ruhe jedes Einzelnen.
+        - **Müll**: **NIMM DEINEN MÜLL WIEDER MIT.** Bleibe immer auf den vorhandenen Pfaden.
+        - **Vorsorge**: Schütze dich vor Dehydrierung, Sonnenstich, Kälte und Hunger.
+
+        ## Hunde und Haustiere
+
+        - Die wichtigsten Klettergebiete liegen in Naturschutzgebieten mit bedrohten endemischen Arten.
+        - Hunde können Löcher graben, heimische Wildtiere jagen und die Vegetation (wie seltene Orchideen) beschädigen.
+        - Haustiere können Krankheiten auf die lokale Tierwelt übertragen.
+        - Respektiere den persönlichen Raum anderer; viele Menschen fühlen sich unwohl, wenn Tiere über die Crashpads und in der Nähe von Lebensmitteln herumlaufen.
+
+        ## Lokale Verwaltung
+        Informiere dich vor jeder Aktivität bei den zuständigen Verwaltungen:
+        - **Parque Municipal das Andorinhas**
+        - **Parque Estadual do Itacolomi**
+      hash_origem: 85d8133b7dd365fd
+      origem: ia
+  9FWTCuttvdwK7w:
+    conteudo:
+      texto: |-
+        # Umrechnungstabelle und Legende
+
+        ## Hinweise
+        Dieses Topo wurde erstellt, um Kletterer über die Klettersektoren, Linien und Vorsichtsmaßnahmen beim Bouldern in Ouro Preto zu informieren. Die Boulderbewertungen sind lediglich ein Richtwert, basierend auf lokaler Erfahrung und Recherchen auf der Website 8a.nu.
+
+        ## Umrechnungstabelle (V -> Französisch)
+        | Brasilien (V) | Französisch |
+        | :--- | :--- |
+        | V0 | 5B |
+        | V1 | 5C |
+        | V2 | 6A/6A+ |
+        | V3 | 6B/6B+ |
+        | V4 | 6C/6C+ |
+        | V5 | 7A |
+        | V6 | 7A+ |
+        | V7 | 7B |
+        | V8 | 7B+ |
+        | V9 | 7C |
+        | V10 | 7C+ |
+        | V11 | 8A |
+        | V12 | 8A+ |
+        | V13 | 8B |
+        | V14 | 8B+ |
+        | V15 | 9C |
+        | V16 | 9C+ |
+
+        ## Legende
+        ![Legende](imagens/conversao_e_legenda_p0.webp)
+
+        - **Zahl (z. B. ①)**: Markiert den Einstieg des Boulders.
+        - **Buchstabe (z. B. Z)**: Markiert das Ende des Boulders.
+        - **Diamant**: Klassische Linie.
+        - **Arm-Emoji**: Schwierigkeitsskala.
+        - **Kackhaufen-Emoji**: Erzwungene Linie (Eliminate / Problem).
+
+        ### Schwierigkeitsskala
+        - **Leicht**: V0 bis V3 (Gelb)
+        - **Mittel**: V4 bis V6 (Grün)
+        - **Schwer**: V7 bis V9 (Blau)
+        - **Sehr schwer**: V10 und V11 (Rot)
+        - **Extrem**: Über V11 (Schwarz)
+      hash_origem: 79e35cf1d506cf02
+      origem: ia
+    titulo:
+      texto: Umrechnung und Legende
+      hash_origem: ac1d387f2669e3a3
+      origem: ia
+  Eud9CvpwldFcd2:
+    descricao:
+      texto: |-
+        Der Sektor liegt 15 Minuten vom Eingang des Sektors Pedreira entfernt direkt auf dem Berggipfel, was einen weiten und wunderschönen Ausblick bietet – stets begleitet von einem herrlichen Sonnenuntergang!
+
+        Die Boulder in diesem Sektor sind technischer und weniger überhängend. Die Zustiege zwischen den Blöcken sind steiler und erfordern beim Weitergehen erhöhte Aufmerksamkeit. Die Pfade sind mit reflektierendem Band und Totems markiert.
+      hash_origem: 41707b82ea4781fa
+      origem: ia
+  FgU9rkbPSl70LL:
+    descricao:
+      texto: Einfach die Herausforderung, oben auf den Block auszusteigen
+      hash_origem: 425643136121ca6a
+      origem: ia
+  MkJKETmN5GU4XB:
+    conteudo:
+      texto: |-
+        # Einführung
+
+        Das Ouroboulder ist ein Klettertreffen, das seit 2006 in der Stadt Ouro Preto stattfindet. Das große Potenzial des Gebiets zog schon im ersten Jahr Athleten aus dem ganzen Land an, und seither gehört es während der Hauptsaison in Brasilien fest zum Kalender der Kletterszene.
+
+        ## Zeitleiste
+
+        - **2006**: 1. Festival Pico do Itacolomi
+        - **2007**: Entdeckung des Sektors Pedreira; Besuch des Spaniers Dani Andrada
+        - **2008... 2012**
+        - **2013**: Felipe Camargo begeht Libertadores, wohl Brasiliens ersten V14; 1. gedrucktes Topo Brasiliens
+        - **2014**
+        - **2015**: 10 Jahre Ouroboulder
+        - **2016... 2018**
+        - **2019**: Der Japaner Jun Shibanuma flasht Libertadores, wertet ihn auf V13 ab und erstbegeht Last Samurai V14
+        - **2020**: Erstes Jahr ohne Festival (COVID-19); Entdeckung des Sektors Sunset
+
+        ![Aufnahme während des geselligen Beisammenseins beim Ouroboulder 2013](imagens/introducao_p0_i0.webp)
+
+        *Aufnahme während des geselligen Beisammenseins beim Ouroboulder 2013. Foto: Estúdio Buena Onda.*
+      hash_origem: 20096ce500ee748a
+      origem: ia
+    titulo:
+      texto: Einführung
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  teYWWb74iHNuTM:
+    descricao:
+      texto: Ausgesetzter Ausstieg, auf die Sicherheit achten!
+      hash_origem: 9c1d03e7420b8a6d
+      origem: ia
+  uzP7ISfjzOd1ec:
+    descricao:
+      texto: Startet nahe dem Sandboden ganz rechts und steigt über Amnésia aus
+      hash_origem: 7b39c5524890b230
+      origem: ia
+  z53F6vTUHsg8Sy:
+    descricao:
+      texto: Hoher Einstieg, empfohlen werden mindestens 6 Crashpads
+      hash_origem: d3a55e9402c4b821
+      origem: ia

@@ -1,0 +1,364 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  11SkoWxjy0dJmt:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション。細引き（コルデレット）付きボルトハンガーから懸垂下降。
+      hash_origem: 47a6adf0a6d1d1af
+      origem: ia
+  7pHoINM0yFCJ1V:
+    descricao:
+      texto: 未完のルート。
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  ASLKnxeEws2kaG:
+    descricao:
+      texto: |-
+        「Panelinha」は、鍋（パネーラ）を思わせる円弧状の黒っぽい岩壁から成り、初心者向けの選択肢を広げることを主目的に開拓されました。壁は短く垂壁主体でホールドの種類も豊富ですが、非常に面白いクライミングムーブが求められます。
+
+        風通しが抜群によく、日差しが強い時間帯でも下段の「Setor de Esquerda」より日陰が多く保たれます。
+
+        岩の裏側へ回り込んで各ルートの終了点（トップ）へ歩いてアクセスできるため、インストラクターにとってはアンカー構築や終了点での回収手順を指導しやすい環境になっています。
+
+        岩場全体と市街地を一望するパノラマビューも魅力です。
+
+        ![Caipora - 5º](imagens/setor_panelinha_p1_i1.webp)
+
+        ![展望ポイントからの眺め](imagens/setor_panelinha_p1_i0.webp)
+      hash_origem: eab5969e09efafa5
+      origem: ia
+  Ac3qdS73pE0QaJ:
+    descricao:
+      texto: |-
+        ルートが密集するセクターで、ブラジルグレード7台を中心に平均15〜25メートルの高さがあります。
+
+        多彩なクライミングスタイルを楽しめるパワフルなルートが揃い、豊富なムーブの引き出しと持久力が試されます。セクター手前はスペースが広く取り付きも整備されていますが、「Sentinela」セクターへ上がる階段方面は急傾斜になっているため、滑落などの事故に十分注意してください。
+
+        セクター奥側の一部ルートでは取り付きの足場にも注意が必要です。
+
+        また、セクター奥側の多くのルートでは、1本目のボルトをプリクリップしてスタートすることが推奨されます。
+
+        ![Classe Social 8c/9a](imagens/setor_7_paralelo_p0_i2.webp)
+
+        ![Até mas amigos 6º sup](imagens/setor_7_paralelo_p1_i0.webp)
+
+        ![Eu sei o meu ofício 7a](imagens/setor_7_paralelo_p1_i1.webp)
+
+        ![その他の写真](imagens/setor_7_paralelo_p2_i0.webp)
+      hash_origem: 81052b56b32aaa79
+      origem: ia
+  Ct2zGJzzBPgpOs:
+    descricao:
+      texto: ミックス（ボルト＋ナチュラルプロテクション）／ボルト4本＋終了点ボルト2本。
+      hash_origem: 0c6847ebff4f3641
+      origem: ia
+  EaM54aq9IJD36r:
+    descricao:
+      texto: |-
+        「7 Paralelo」セクターの階段を登った先にある、少し奥まったセクターです。11:00〜15:00の間は日差しが強く当たります。
+
+        このセクターから、Sinuosa頂上の展望ポイントへ抜ける通路へアクセスできます。
+
+        黄褐色の美しい壁面にバラエティ豊かなホールドがちりばめられた、スポーツクライミング向きの岩壁です。ルート自体は短めですが、壁がわずかにオーバーハングしているため登り応えがあります。
+
+        ![写真2](imagens/setor_sentinela_p1_i0.webp)
+
+        ![写真3](imagens/setor_sentinela_p1_i1.webp)
+
+        ![その他の写真](imagens/setor_sentinela_p2_i0.webp)
+      hash_origem: 16c36c80a9abebb5
+      origem: ia
+  EuvGinSxRRc3MY:
+    descricao:
+      texto: プロジェクト（初登未完・FAなし）。
+      hash_origem: af40cce1e449bbc8
+      origem: ia
+  HkYXUalaj3JLcz:
+    descricao:
+      texto: 未完のルート。
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia
+  Iv6LZSwx9Zu7I1:
+    descricao:
+      texto: このセクターで最初に開拓されたルート。
+      hash_origem: 74132d0c6e773415
+      origem: ia
+  MS2eRZzzrBzAxC:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション。細引き（コルデレット）付きボルトハンガーから懸垂下降。
+      hash_origem: 47a6adf0a6d1d1af
+      origem: ia
+  TU7ksiizSIZqH4:
+    descricao:
+      texto: |-
+        ルート本数は少ないものの、これまでのSinuosaで最大級の難関のひとつである「Sou Fria（9a）」を擁するセクターです。強傾斜のカンテ（アレート）をたどる、ポジション取りのシビアなテクニカルルートで、美しいラインとV4〜V5相当とされるボルダー課題の核心（クラックス）が圧巻です。
+
+        一方、「Mordida de Égua（5º）」は初心者によく再登されており、Sinuosaの中でも特に評価の高いルートのひとつです。
+
+        ![Sou Fria 9a](imagens/setor_gameleira_p1_i0.webp)
+
+        ![Sou Fria 9a 写真2](imagens/setor_gameleira_p1_i1.webp)
+      hash_origem: 56f03608f83f6ae0
+      origem: ia
+  V04iCo3Npy8O8F:
+    descricao:
+      texto: |-
+        この岩場で最も新しく開拓されたセクターのひとつである「Setor de Esquerda」は、明るく黄色みや赤みを帯びた美しい岩壁で構成され、団塊（コンクリーション）や色鮮やかな結晶が特徴的です。壁高は比較的低く、最大15メートルほどのルートが並びます。見どころは、このセクターで最初に開拓された「Inimigos do Estado（6º sup）」です。
+
+        日当たりが強いため、気温の穏やかな時間帯に登るのがおすすめです。
+
+        8名程度までのグループでの利用に適しています。
+
+        やさしいグレードのルートが多く、隣の「Panelinhas」セクターにも近いため、初心者にぴったりのセクターです。
+
+        ![Milicianos 5º](imagens/setor_de_esquerda_p1_i0.webp)
+
+        ![Inimigos do Estado 6º sup](imagens/setor_de_esquerda_p1_i2.webp)
+
+        ![「Inimigos do Estado」（6º sup）終了点からの眺め](imagens/setor_de_esquerda_p1_i1.webp)
+      hash_origem: adf14fafb827398f
+      origem: ia
+  WzxHHWWHXEWeGH:
+    descricao:
+      texto: プロジェクト（初登未完・FAなし）。
+      hash_origem: af40cce1e449bbc8
+      origem: ia
+  X6OTknRVmaiSvG:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # クレジット・制作情報
+
+        ![クレジット・制作情報](imagens/ficha_tecnica_p0_i0.webp)
+
+        **協賛・支援:** JGARILIO
+
+        **協力:** GE7
+
+        **トポ制作:** JEAN CARLOS、LUCIANA DOS ANJOS、YURI VIEIRA、HUGO AGUIAR、HENRIQUE BARCELOS、RICARDO "ANIMAL"、TADEU RASSI、MICHEL ÂNGELO、CARLOS SOUZA
+
+        **写真:** JEAN CARLOS、LUCIANA DOS ANJOS
+
+        **編集:** JEAN CARLOS
+
+        **SNS:**
+        - Facebook: [facebook.com/ge7escalada](https://facebook.com/ge7escalada)
+        - Instagram: [@sinuosaclimb](https://instagram.com/sinuosaclimb)
+
+        **発行版:** 2019-1
+      hash_origem: 48d6b961556c207d
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Sinuosa トポ - Sete Lagoas, MG
+
+        ![表紙](imagens/capa_p0_i0.webp)
+
+        ミナスジェライス州Sete Lagoasに位置する岩場「Sinuosa」のトポです。
+      hash_origem: f83a8e00099919d0
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # ルールと安全管理
+
+        **必ずお読みください**
+
+        - 安全管理には常に細心の注意を払ってください。
+        - 免責同意書に署名してください。
+        - 既存のトレイルのみを通行してください。
+        - 開拓途中の未完成ルートには十分注意してください。
+        - 焚き火は絶対に行わないでください。
+        - 大人数の密集や大声での騒ぎは避けてください。
+        - 自分のゴミはもちろん、仲間が落としたゴミも必ず持ち帰りましょう。
+        - ハチや毒を持つ野生動物に注意してください。
+        - 未成年者は必ず法定保護者が同伴してください。
+      hash_origem: 86cc05994e32e5a4
+      origem: ia
+  Y0HfMhKKS4XTWG:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション（カム・ナッツ）。中間ボルト1本＋終了点ボルト2本。
+      hash_origem: 624ec0beab6c4fe9
+      origem: ia
+  YDntm65nIZs31H:
+    descricao:
+      texto: |-
+        岩場の入口すぐにあるセクター。横に長く高さもある壁面で、強烈なオーバーハング区間を備えています。色彩の豊かさや独特の岩の形、そして壮大なルーフの迫力が目を引きます。取り付きは整備されて広々としており、大人数のグループでも快適です。終日日陰で風通しも良いため、ハンモックを張るのにも最適です。
+
+        雨の日でも登れるルートがいくつかあります。高難度ルート開拓の計り知れないポテンシャルを秘めながら、まだ手つかずの部分が多いセクターです。
+
+        ![Sabbath Blood Sabbath 9a](imagens/setor_death_horse_p1_i0.webp)
+
+        ![その他の写真](imagens/setor_death_horse_p1_i1.webp)
+      hash_origem: b10102e57ef8d048
+      origem: ia
+  fueKv7mvJ5Mon2:
+    descricao:
+      texto: |-
+        Sinuosaで最もルートが集中するセクター。長めの垂壁ルートが主体で、離陸部や途中に短いオーバーハングムーブを交えるラインが多く、持久系から核心（クラックス）一発系まで揃うため、一日中バリエーション豊かなクライミングを楽しめます。
+
+        複数グループが余裕をもって過ごせる最大のスペースがあり、ハンモックを張ってクライミングの合間に一息つくのにも最適です。
+
+        午前中は10時頃まで快適に登れ、15時以降はルート上部への日差しも和らぎます。
+
+        1990年代にSinuosaの開拓者たちによって2番目に開かれた歴史あるセクターです。
+
+        ![Tiu Marreteiro 8a](imagens/setor_vale_das_sombras_p2_i1.webp)
+
+        ![写真](imagens/setor_vale_das_sombras_p3_i0.webp)
+      hash_origem: ccae011bfb28192b
+      origem: ia
+  fyfKwpjia4v9mZ:
+    descricao:
+      texto: プロジェクト（初登未完・FAなし）。
+      hash_origem: af40cce1e449bbc8
+      origem: ia
+  gx7Ewcn5YCbgCs:
+    conteudo:
+      texto: |-
+        # 観光・滞在ガイド
+
+        ## ベストシーズン
+        Sinuosaのベストシーズンは5月から9月にかけてです。この時期は気候が安定し、クライミングに最適なコンディションになります。
+
+        ## 宿泊先
+        Sete Lagoas/MGの市街地には、ホテル、ポウザーダ（民宿）、ホステルなど幅広い宿泊施設があります。なお、市内にはまだクライマー専用の宿泊施設（シェルター）はありません。
+
+        ## 食事・買い出し
+        岩場へのアプローチ入口のすぐそばにあるShopping Sete Lagoas内に、スーパーマーケットやレストランがあります。
+
+        ---
+
+        ## 周辺の観光スポット
+        - **Serra Santa Helena:** 家族や仲間との散策にぴったりのスポットです。
+        - **Gruta Rei do Mato:** 州立自然記念物に指定されているブラジル有数の鍾乳洞。先史時代の岩絵や、ここおよびスペインでしか見られない珍しい鍾乳石の形成物があります。
+        - **市内の湖群（Lagoas da Cidade）:** 文化的に重要な存在で、「魅惑の湖の街」という愛称の由来になっています。
+        - **Museu do Ferroviário:** 旧Estação do Brasilに設けられた鉄道博物館です。
+        - **Museu Municipal:** Fernão Diasの隊商（トロペイロ）時代から続く街の歴史を紹介しています。
+        - **Museu de Mineralogia:** 国内屈指の充実度を誇る鉱物博物館です。
+
+        ---
+
+        ## 推奨装備
+        - スポーツクライミング用基本装備（クイックドローなど）。
+        - ロープは60mで十分ですが、数本ある長めのルートでは70mロープがあると余裕を持って登れます。
+        - ナチュラルプロテクション（カム・ナッツ）を使ったトラッドクライミングを楽しみたい人向けに、Sinuosaには対応できるラインもいくつかあります。
+
+        ## 岩質
+        石灰岩
+
+        ---
+
+        ## Sete Lagoas周辺の岩場
+        - **Gruta do Baú:** 48 km
+        - **Gruta da Lapinha:** 55 km
+        - **Lapa do Seu Antão:** 51 km
+        - **Sítio do Rod:** 58 km
+        - **Serra do Cipó:** 112 km
+        - **Pedra Rachada:** 102 km
+      hash_origem: fce945771a5961b0
+      origem: ia
+    titulo:
+      texto: 観光とギア
+      hash_origem: 9897216b3086f6cb
+      origem: ia
+  hlXiBaHK9X6edI:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション。「Só de 70」の終了点を共有。
+      hash_origem: f236f58915bb7c7b
+      origem: ia
+  o4WxaBe8QFiyJ4:
+    conteudo:
+      texto: |-
+        # エリアの豆知識
+
+        この岩場は、Minas Gerais州Sete Lagoas市街地内の私有地 **Fazenda Arizona** に位置しています。**APA Serra de Santa Helena**（環境保護区）の中腹（南緯19°27'38.39"、西経44°16'42.95"）に広がり、メタカルカレナイトや石灰岩の露頭が見られます。植生は季節性半落葉樹林に覆われ、堆積物が広がる麓側にはCerrado特有の植生が優占しています。
+
+        1937年に旧IBGEから刊行された書籍『As Grutas de Minas Gerais』初版では、この一帯は **"Lapa Arizona"** と記され、露頭に関する詳細な情報がまとめられています。
+
+        **"Sinuosa"** という名称は、1990年代半ばにSetor Primórdiosに生える特徴的な曲がりくねった木にちなんで、地元のクライマーたちによって名付けられました。この岩場での最初のルート開拓は20年以上前にさかのぼりますが、再び新ルートの開拓が本格的に進み始めたのは2013年からです。
+
+        また、洞窟探検家によって調査されている深さ100メートル超の**竪穴洞窟**もあり、内部にはいくつものホールや印象的な「石灰質スポンジ」状の生成物など、カルスト地形ならではの興味深い見どころが広がっています。
+      hash_origem: 33e198858e43e9c1
+      origem: ia
+    titulo:
+      texto: 豆知識
+      hash_origem: 9c23c144b87064b3
+      origem: ia
+  qey8xcqcLCOOwp:
+    descricao:
+      texto: |-
+        1990年代にSinuosaのすべてが始まったセクターで、個性の異なるルートが高密度に並んでいます。取り付きは良好でグループ向けのスペースも十分。終日日陰になっているため、ハンモックを張って休憩するのにも最適です。
+
+        ![De volta às origens 8a 写真2](imagens/setor_primordios_p0_i2.webp)
+
+        ![Chaminé Retinida 6º sup](imagens/setor_primordios_p1_i0.webp)
+
+        ![写真4](imagens/setor_primordios_p1_i1.webp)
+
+        ![写真5](imagens/setor_primordios_p1_i2.webp)
+
+        ![その他の写真](imagens/setor_primordios_p2_i0.webp)
+      hash_origem: 63147677bf5e3c22
+      origem: ia
+  sBwvh9i7PSOnXZ:
+    descricao:
+      texto: プロジェクト。
+      hash_origem: befd021e604750b2
+      origem: ia
+  sOiNJJZ6QIc3SN:
+    protecoes_moveis:
+      texto: ナチュラルプロテクション／終了点ボルト2本（ダブルアンカー）。
+      hash_origem: a47d17f213dbe535
+      origem: ia
+  tCgWqjavzFU2ic:
+    descricao:
+      texto: ナチュラルプロテクション（トラッド）ルート。
+      hash_origem: 320bcbd487ba5f8a
+      origem: ia
+  y5spqBYWeiVQxh:
+    conteudo:
+      texto: |-
+        # 結びと考察
+
+        ![結びと考察](imagens/consideracoes_finais_p0_i0.webp)
+
+        スポーツクライミングの岩場 **"Sinuosa"** では、クライミング活動に伴う環境劣化の指標は低い水準にとどまっています。評価された環境要因の中で最も影響係数が大きいのは、植生の伐採や土壌の露出を伴うトレイル整備および新セクターの開拓です。
+
+        また、このエリアは新セクター開拓のポテンシャルが非常に高く、**150本以上**のルート規模にまで発展しうると推計されています。なお、クライマーが継続的に岩場を訪れることは、密猟者や破壊行為を抑止し、動植物相や洞窟遺産の荒廃を防ぐうえでプラスに働いている点も見逃せません。
+
+        このほか、Sete Lagoas市内には全国的にも注目される岩場として、Monumento Natural Estadual Gruta Rei do Mato内にある **"Área de Escalada Gruta Rei do Mato"** と、市内の農村部の私有地にある **"Área de Escalada Esportiva Roxane"** がありますが、いずれも現在はクライミングが禁止されています。こうした背景から、環境保全とクライミングの両立を目指す新たな取り組みには大きな将来性があります。
+      hash_origem: c67f849e8be0f595
+      origem: ia
+    titulo:
+      texto: 結びと考察
+      hash_origem: 58cfd3ba5b5e834d
+      origem: ia
+  yRDiY6TFvD2zvh:
+    descricao:
+      texto: セクターの2枚目のトポ図で17番のルート。
+      hash_origem: fc68fdfc019a4a5f
+      origem: ia
+  ygIGAaiKPCRu5G:
+    descricao:
+      texto: |-
+        2018年に地元のクライマーによって新たに発見されたエリアで、**"De Cara"**、**"Laranja"**、**"Anfiteatro"** の3つのサブセクターが形成されました。
+
+        従来知られているエリアとはアプローチが異なります。アプローチ経路はこのトポに掲載されています。
+
+        すでに**33本のルート**が開拓されており、さらに開拓の余地も残されています。
+
+        3つのサブセクターはそれぞれ大きく異なる特徴を持ち、連続するオーバーハングやカンテが魅力です。**"Face Oculta 7a"**、**"Negativos 6º SUP"**、**"Quebrando o Silêncio 8b"**、**"Recepção Venenosa 7a"**、**"Dono do Pico 7c"** といったルートは、すでにSinuosaのクラシック候補として高い人気を集めています。
+
+        ![Vale Ocultoを登るクライマー](imagens/setor_vale_oculto_p1_i0.webp)
+
+
+        ![Vale Ocultoへのアプローチマップ](imagens/setor_vale_oculto_p2_i0.webp)
+
+        上の地図は、Shopping Sete Lagoas付近からVale Ocultoへ至るアプローチトレイルを示しています。
+      hash_origem: f2dd8ece5d946c7a
+      origem: ia
+  zqxp5W0FpciE3Z:
+    descricao:
+      texto: 未完のルート。
+      hash_origem: 8d1bd43108bfbda8
+      origem: ia

@@ -11,11 +11,14 @@ on:
 
 jobs:
   integrate:
-    # Filtro inicial: review 'approved' ou comentário contendo '/approve' / '/aprovar' em PR.
-    # A verificação estrita (linha própria + permissão real admin/write via API) roda com código confiável da main.
+    # Filtro inicial: review 'approved' ou comentário contendo '/approve' / '/aprovar' em PR aberta.
+    # A verificação estrita (linha própria, permissão real admin/write e estado ao vivo da PR) roda com código confiável da main.
     if: >-
-      (github.event_name == 'pull_request_review' && github.event.review.state == 'approved') ||
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, '/approve') || contains(github.event.comment.body, '/aprovar')))
+      (github.event_name == 'pull_request_review' && github.event.pull_request.state == 'open' && github.event.review.state == 'approved') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.issue.state == 'open' && (contains(github.event.comment.body, '/approve') || contains(github.event.comment.body, '/aprovar')))
+    concurrency:
+      group: pr-integrator-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Gerar Token do GitHub App
@@ -33,35 +36,43 @@ jobs:
           sparse-checkout: serving
           persist-credentials: false
 
-      - name: Validar Permissão Real e Comando em Linha Própria
+      - name: Coletar Validação do Gatilho e Metadados da PR
         id: gatilho
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           EVENTO: ${{ github.event_name }}
           AUTOR_GATILHO: ${{ github.event.comment.user.login || github.event.review.user.login }}
           CORPO_COMENTARIO: ${{ github.event.comment.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
           REPO: ${{ github.repository }}
         run: |
+          set +e
           PYTHONPATH=.integrador-confiavel python3 .integrador-confiavel/serving/integrador_pr_lib.py validar-gatilho \
             --evento "$EVENTO" \
             --autor "$AUTOR_GATILHO" \
             --corpo "$CORPO_COMENTARIO" \
+            --pr "$PR_NUMBER" \
             --repo "$REPO" \
             --github-output "$GITHUB_OUTPUT"
+          CODIGO_SAIDA=$?
+          rm -rf "$RUNNER_TEMP/integrador-confiavel"
+          mkdir -p "$RUNNER_TEMP/integrador-confiavel"
+          cp -r .integrador-confiavel/serving "$RUNNER_TEMP/integrador-confiavel/serving"
           rm -rf .integrador-confiavel
+          echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
 
-      - name: Obter Informações do PR
-        if: steps.gatilho.outputs.autorizado == 'true'
-        id: pr-info
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+      - name: "[VALIDACAO_PR] Pull Request em Rascunho (Draft)"
+        if: steps.gatilho.outputs.codigo_saida == '10'
         run: |
-          PR_NUMBER="${{ github.event.pull_request.number || github.event.issue.number }}"
-          BRANCH=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json headRefName -q .headRefName)
-          BASE_BRANCH=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json baseRefName -q .baseRefName)
-          echo "branch=$BRANCH" >> $GITHUB_OUTPUT
-          echo "base_branch=$BASE_BRANCH" >> $GITHUB_OUTPUT
-          echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
+          echo "❌ Pull Request em rascunho (Draft) não pode ser integrada automaticamente."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Validar Gatilho da PR"
+        if: steps.gatilho.outputs.codigo_saida != '' && steps.gatilho.outputs.codigo_saida != '0' && steps.gatilho.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO AO VALIDAR GATILHO DA PR (exit code ${{ steps.gatilho.outputs.codigo_saida }})"
+          exit 2
 
       - name: Checkout do Repositório
         if: steps.gatilho.outputs.autorizado == 'true'
@@ -70,7 +81,7 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
           submodules: recursive
-          ref: ${{ steps.pr-info.outputs.branch }}
+          ref: ${{ steps.gatilho.outputs.branch }}
 
       - name: Configurar uv e Python
         if: steps.gatilho.outputs.autorizado == 'true'
@@ -81,21 +92,31 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
 
-      - name: Aguardar e Validar Checagens do Pull Request
+      - name: Coletar Validação de Checagens do Pull Request
         if: steps.gatilho.outputs.autorizado == 'true'
         id: validacao_checks
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set +e
           PYTHONPATH=. uv run --no-project python serving/integrador_pr_lib.py validar-checks \
-            --pr "${{ steps.pr-info.outputs.pr_number || 0 }}" \
+            --pr "${{ steps.gatilho.outputs.pr_number || 0 }}" \
             --repo "${{ github.repository }}" \
             --github-output "$GITHUB_OUTPUT"
+          CODIGO_SAIDA=$?
+          echo "codigo_saida_cmd=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
 
-      - name: Erro Interno no Script de Validação
-        if: always() && steps.gatilho.outputs.autorizado == 'true' && steps.validacao_checks.outputs.codigo_saida != '' && steps.validacao_checks.outputs.codigo_saida != '0' && steps.validacao_checks.outputs.codigo_saida != '1'
+      - name: "[VALIDACAO_PR] Checagens da Pull Request"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.validacao_checks.outputs.codigo_saida_cmd == '10'
         run: |
-          echo "🚨 ERRO INTERNO NO INTEGRADOR DE PR (exit code ${{ steps.validacao_checks.outputs.codigo_saida }})"
+          echo "❌ Pull Request bloqueada por checagens com falha, canceladas ou em timeout."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Validar Checagens da PR"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.validacao_checks.outputs.codigo_saida_cmd != '' && steps.validacao_checks.outputs.codigo_saida_cmd != '0' && steps.validacao_checks.outputs.codigo_saida_cmd != '10'
+        run: |
+          echo "🚨 ERRO INTERNO NO INTEGRADOR DE PR (exit code ${{ steps.validacao_checks.outputs.codigo_saida_cmd }})"
           exit 2
 
       - name: Instalar Dependências
@@ -106,24 +127,46 @@ jobs:
       - name: Obter Arquivos Alterados
         if: steps.gatilho.outputs.autorizado == 'true'
         id: changed-files
-        uses: tj-actions/changed-files@v47
-        with:
-          files: database/**
-          dir_names: true
-          dir_names_max_depth: 2
-          # Garante que sempre compara a HEAD do PR com a branch base oficial do PR (ex: origin/main)
-          base_sha: origin/${{ steps.pr-info.outputs.base_branch }}
+        env:
+          BASE_BRANCH: ${{ steps.gatilho.outputs.base_branch }}
+        run: |
+          PYTHONPATH="$RUNNER_TEMP/integrador-confiavel" python3 "$RUNNER_TEMP/integrador-confiavel/serving/integrador_pr_lib.py" arquivos-alterados \
+            --base-branch "$BASE_BRANCH" \
+            --diretorio-repo "$GITHUB_WORKSPACE" \
+            --prefixo database \
+            --profundidade-max 2 \
+            --github-output "$GITHUB_OUTPUT"
 
-      - name: Sincronizar Branch com a Branch Base
+      - name: Coletar Sincronização da Branch com a Branch Base
         if: steps.gatilho.outputs.autorizado == 'true'
+        id: sync_base
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set +e
           PYTHONPATH=. uv run python serving/integrador_pr_lib.py sincronizar-base \
-            --base-branch "${{ steps.pr-info.outputs.base_branch }}" \
+            --base-branch "${{ steps.gatilho.outputs.base_branch }}" \
             --app-slug "${{ steps.app-token.outputs.app-slug }}" \
             --repo "${{ github.repository }}"
-          git submodule update --init --recursive
+          CODIGO_SAIDA=$?
+          if [ "$CODIGO_SAIDA" -eq 0 ]; then
+            git submodule update --init --recursive
+            CODIGO_SAIDA=$?
+          fi
+          echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: "[VALIDACAO_PR] Conflito com a Branch Base (Sincronização)"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.sync_base.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Conflito real detectado ao sincronizar a branch da PR com a branch base."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Sincronizar Branch com a Base"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.sync_base.outputs.codigo_saida != '' && steps.sync_base.outputs.codigo_saida != '0' && steps.sync_base.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO AO SINCRONIZAR BRANCH COM A BASE (exit code ${{ steps.sync_base.outputs.codigo_saida }})"
+          exit 2
 
       - name: Executar Deploy Generated
         if: steps.gatilho.outputs.autorizado == 'true' && steps.changed-files.outputs.any_changed == 'true'
@@ -139,22 +182,56 @@ jobs:
             --app-slug "${{ steps.app-token.outputs.app-slug }}" \
             --repo "${{ github.repository }}"
 
-      - name: Aguardar e Verificar Check do DCO
+      - name: Coletar Verificação do Check DCO
         if: steps.gatilho.outputs.autorizado == 'true'
+        id: verif_dco
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set +e
           PYTHONPATH=. uv run python serving/integrador_pr_lib.py verificar-dco \
-            --pr "${{ steps.pr-info.outputs.pr_number }}" \
+            --pr "${{ steps.gatilho.outputs.pr_number }}" \
             --repo "${{ github.repository }}"
+          CODIGO_SAIDA=$?
+          echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
 
-      - name: Realizar Merge do PR
+      - name: "[VALIDACAO_PR] Verificação do Check DCO"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.verif_dco.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Check do DCO recusado ou esgotado para a Pull Request."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Verificar DCO"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.verif_dco.outputs.codigo_saida != '' && steps.verif_dco.outputs.codigo_saida != '0' && steps.verif_dco.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO AO VERIFICAR DCO (exit code ${{ steps.verif_dco.outputs.codigo_saida }})"
+          exit 2
+
+      - name: Coletar Merge do PR
         if: steps.gatilho.outputs.autorizado == 'true'
+        id: merge_pr
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set +e
           PYTHONPATH=. uv run python serving/integrador_pr_lib.py realizar-merge \
-            --pr "${{ steps.pr-info.outputs.pr_number }}" \
+            --pr "${{ steps.gatilho.outputs.pr_number }}" \
             --repo "${{ github.repository }}" \
-            --base-branch "${{ steps.pr-info.outputs.base_branch }}" \
+            --base-branch "${{ steps.gatilho.outputs.base_branch }}" \
             --pastas ${{ steps.changed-files.outputs.all_changed_files }}
+          CODIGO_SAIDA=$?
+          echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: "[VALIDACAO_PR] Conflito com a Branch Base (Merge)"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.merge_pr.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Conflito real detectado durante a tentativa de merge da Pull Request."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno ao Realizar Merge da PR"
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.merge_pr.outputs.codigo_saida != '' && steps.merge_pr.outputs.codigo_saida != '0' && steps.merge_pr.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO AO REALIZAR MERGE DA PR (exit code ${{ steps.merge_pr.outputs.codigo_saida }})"
+          exit 2

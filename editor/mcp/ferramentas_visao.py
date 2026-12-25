@@ -11,6 +11,7 @@ from google.protobuf.json_format import MessageToDict
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice
 from PySide6.QtWidgets import QWidget
 
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.mcp.ferramentas_conhecimento import filtrar_dict_mcp, obter_campos_ocultos_mcp
 from editor.mcp.renderizador_mapa_mcp import renderizar_pacote_visual_mapa
 from editor.mcp.resolvedor_alvo import resolver_alvo_mcp
@@ -22,11 +23,17 @@ def _desembrulhar_proto(msg: Any) -> Any:
     return getattr(msg, "_obj", msg)
 
 
-def _serializar_objeto_proto(obj: Any) -> Any:
+def _serializar_objeto_proto(
+    obj: Any,
+    *,
+    flags_experimentais: FlagsExperimentais | None = None,
+) -> Any:
     desembrulhado = _desembrulhar_proto(obj)
     if hasattr(desembrulhado, "DESCRIPTOR"):
         bruto = MessageToDict(desembrulhado, preserving_proto_field_name=True)
-        return filtrar_dict_mcp(desembrulhado.DESCRIPTOR, bruto)
+        return filtrar_dict_mcp(
+            desembrulhado.DESCRIPTOR, bruto, flags_experimentais=flags_experimentais
+        )
     return desembrulhado
 
 
@@ -90,11 +97,16 @@ def registrar_ferramentas_visao(
     model: CroquiModel,
     provedor_widget_alvo: Callable[[str], QWidget | None] | None = None,
     provedor_selecao_atual: Callable[[], dict[str, Any]] | None = None,
+    flags_experimentais: FlagsExperimentais | None = None,
 ) -> None:
     """
     Registra no `ServidorMCP` as ferramentas de visão multimodal (`aresta_capturar_canvas`)
     e inspeção estrutural (`aresta_obter_arvore`, `aresta_obter_selecao_atual`).
     """
+    flags = flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
+
+    def _serializar(obj: Any) -> Any:
+        return _serializar_objeto_proto(obj, flags_experimentais=flags)
 
     def _capturar_canvas(args: dict[str, Any]) -> dict[str, Any]:
         alvo_viewport = str(args.get("alvo_viewport") or "janela")
@@ -135,11 +147,14 @@ def registrar_ferramentas_visao(
             bool(incluir_indice_arg) if incluir_indice_arg is not None else (not alvo and not campo)
         )
 
+        if not flags.navegacao and (alvo == "mapa_navegacao" or alvo.startswith("mapa_navegacao.")):
+            raise ValueError("Campo 'mapa_navegacao' não existe na mensagem 'Croqui'.")
+
         msg, caminho = resolver_alvo_mcp(model, alvo, campo_nome=campo or None)
         msg_proto = _desembrulhar_proto(msg)
 
         if not hasattr(msg_proto, "DESCRIPTOR"):
-            itens = [_serializar_objeto_proto(it) for it in msg_proto]
+            itens = [_serializar(it) for it in msg_proto]
             return {
                 "caminho": alvo,
                 "tipo_campo": "repeated",
@@ -148,6 +163,15 @@ def registrar_ferramentas_visao(
             }
 
         if campo:
+            campo_base = campo.split(".", 1)[0]
+            if (
+                msg_proto.DESCRIPTOR.name == "Croqui"
+                and campo_base in flags.campos_ocultos_croqui()
+            ):
+                raise ValueError(
+                    f"Campo '{campo}' não existe na mensagem '{msg_proto.DESCRIPTOR.name}'."
+                )
+
             if "." in campo and campo.split(".", 1)[1].isdigit():
                 nome_base, idx_str = campo.split(".", 1)
                 colecao = getattr(msg_proto, nome_base)
@@ -163,12 +187,12 @@ def registrar_ferramentas_visao(
                     "tipo_campo": "repeated_item",
                     "indice": idx,
                     "tamanho_colecao": len(colecao),
-                    "valor": _serializar_objeto_proto(colecao[idx]),
+                    "valor": _serializar(colecao[idx]),
                 }
 
             if campo in msg_proto.DESCRIPTOR.oneofs_by_name:
                 ativo = msg_proto.WhichOneof(campo)
-                val_oneof = _serializar_objeto_proto(getattr(msg_proto, ativo)) if ativo else None
+                val_oneof = _serializar(getattr(msg_proto, ativo)) if ativo else None
                 return {
                     "caminho": caminho,
                     "campo": campo,
@@ -191,24 +215,24 @@ def registrar_ferramentas_visao(
                     "campo": campo,
                     "tipo_campo": "repeated",
                     "tamanho": len(colecao),
-                    "itens": [_serializar_objeto_proto(it) for it in colecao],
+                    "itens": [_serializar(it) for it in colecao],
                 }
 
             return {
                 "caminho": caminho,
                 "campo": campo,
                 "tipo_campo": "singular",
-                "valor": _serializar_objeto_proto(getattr(msg_proto, campo)),
+                "valor": _serializar(getattr(msg_proto, campo)),
             }
 
-        ocultos_msg = obter_campos_ocultos_mcp(msg_proto.DESCRIPTOR)
+        ocultos_msg = obter_campos_ocultos_mcp(msg_proto.DESCRIPTOR, flags_experimentais=flags)
         tamanhos_repeated = {
             f.name: len(getattr(msg_proto, f.name))
             for f in msg_proto.DESCRIPTOR.fields
             if (getattr(f, "label", None) == 3 or getattr(f, "is_repeated", False))
             and f.name not in ocultos_msg
         }
-        dados_dict = _serializar_objeto_proto(msg_proto)
+        dados_dict = _serializar(msg_proto)
 
         resultado: dict[str, Any] = {
             "caminho": caminho,

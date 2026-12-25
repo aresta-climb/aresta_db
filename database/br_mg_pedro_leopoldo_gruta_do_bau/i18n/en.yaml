@@ -1,0 +1,698 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  3mdc3YsshcDi0B:
+    descricao:
+      texto: Top Rope
+      hash_origem: 9620fb2b8484800c
+      origem: ia
+  59G7qohz5syBpT:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  5qPEYTe5ssxc3p:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  5setZWYxH06Jb1:
+    descricao:
+      texto: Starts from the ledge above routes 21 and 22
+      hash_origem: ab7b2c03113205d1
+      origem: ia
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  639b0rBQfkKwNp:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  6LbPkX9724vbfU:
+    conteudo:
+      texto: |-
+        # Access
+
+        Gruta do Baú is located in the municipality of Pedro Leopoldo, in the district of Lagoa de Santo Antônio, about 50 km from Belo Horizonte.
+
+        Taking the exit out of Belo Horizonte toward Confins International Airport (MG-010), take the interchange for the city of Pedro Leopoldo onto highway MG 424. After passing Pedro Leopoldo, continue on the highway toward Matozinhos and turn right at the interchange by the ore conveyor belt that crosses over the road to the district of Lagoa de Santo Antônio.
+
+        Head toward the district of Fidalgo, passing near a lagoon and arriving at Rua Pacífico Rodrigues.
+
+        **Entrance geographic coordinates:** -19º33'12.5 -43º59'23.4
+
+        ![View of the exit on MG 424](imagens/acesso_p0_i6.webp)
+
+        ![Route to the entrance of Gruta do Baú](imagens/acesso_p0_i8.webp)
+
+        ![View of the farm entrance](imagens/acesso_p0_i10.webp)
+      hash_origem: 17449b69c6775ac5
+      origem: ia
+    titulo:
+      texto: Access
+      hash_origem: 2ed7ce78e9360943
+      origem: ia
+  6NPcA8rCHzXHEq:
+    descricao:
+      texto: Same anchor as Route 1
+      hash_origem: 00b32df4a66072d7
+      origem: ia
+  7H571BTtdnxILf:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  7MOvMnNTds8jZr:
+    descricao:
+      texto: |-
+        **Access:** Following the road from the parking area, this is the first sector right as you arrive at the massif.
+
+        **Coordinates at the base of the route É Brincadeira:** -19º32.879’ -43º59.337’
+      hash_origem: a2a59254cd92b32a
+      origem: ia
+  7UO6fxo7rh1q7X:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  9F7ec7AskioCH1:
+    descricao:
+      texto: '**Access:** Following the road from the parking area, you reach the
+        lower part of Setor Entrada. Simply hike up to the right skirting the yellow
+        wall.'
+      hash_origem: 1d6ebc380b450e96
+      origem: ia
+  A49Y42oN81KPs0:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  BWPnk2wxFb4Jvb:
+    descricao:
+      texto: |-
+        **Access:** Leaving the parking area, take the trail that heads to the right. After about a 10-minute walk, you will reach the fork leading to the sector.
+
+        **Coordinates at Onda de Calcário:** -19º32.890 -43º59.578
+      hash_origem: f81eb8a12c8ddb0d
+      origem: ia
+  Bws0Q3Of226lPx:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  CtxqyAwqmrD1a5:
+    descricao:
+      texto: |-
+        **Access:** Upon reaching the massif at Setor Entrada, take the trail to the right toward the restroom. After passing the base of the routes “Retorno de Pitu” and “Mar Revolto”, continue a few more meters to reach the base of the route “Sentinela”.
+
+        **Coordinates at the base of the route Sentinela:** -19º32.867’ -43º59.381’
+      hash_origem: e8b3422a68b69522
+      origem: ia
+  D3Z6wAxrs5n9Yo:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  D9BI3sxq0JRMSf:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  DKo4a4Q8Qjbrtk:
+    descricao:
+      texto: |-
+        **Access:** After leaving Setor Sentinela, follow the trail toward Onda de Calcário. After a 5-minute walk, turn onto a trail to the left, passing near a few boulders. Go through the metal gate and hike up a small hill. The sector will be on your left.
+
+        **Coordinates at Vale do Cinema:** -19º32.941’ -43º59.459’
+      hash_origem: 2a43019e7c3a146d
+      origem: ia
+  DVZ0GM3BEwI9eE:
+    conteudo:
+      texto: |-
+        # Visitor Rules
+
+        As in all climbing areas, Leave No Trace principles must be followed, and safety is the sole and exclusive responsibility of each climber.
+
+        The Gruta do Baú climbing area is on private property belonging to Mr. José Celso. To keep the crag open to climbing, it is essential to follow these visitor rules:
+
+        - Visitor fee: R$ 25.00 (twenty-five reais);
+        - **Helmet use is mandatory, and each visitor must bring their own gear.**
+        - **Climbers must join the Baú information WhatsApp group so they are aware of local rules, etiquette, and relevant area updates.**
+
+        ![Larissa Correa belaying Bruno Lapertosa at Setor Segundo Andar](imagens/regras_visitacao_p0_i6.webp)
+
+        - Opening hours: 8:00 AM to 6:00 PM, every day of the week for climbing;
+        - Close all gates, cattle gates, or wire gates behind you;
+        - Removing anything from the property (rocks, seedlings, flowers, etc.) is prohibited;
+        - Always stay on the marked trails;
+        - Do not modify existing routes or bolt new lines without contacting the local stewardship working group;
+
+        ![Marina Rocha - Route Fusca Azul](imagens/regras_visitacao_p0_i7.webp)
+
+        **NOTE:** The protection count listed in the guide includes the route's bolts plus the anchor with 1 or 2 bolts. For example, if the protection field reads 6 + 2, that means 6 hangers or glue-in bolts plus the 2-bolt anchor.
+
+        **NOTE 2:** Routes requiring trad or mixed gear are marked in red in the guide. The working group has been upgrading the anchors on these routes to double bolts and adding route names at the base.
+
+        **NOTE 3:** Some spots have low top-rope anchors set up for climbing courses, marked in yellow in the topos.
+
+        **Entering the cave without being accompanied by a farm guide is strictly prohibited.**
+      hash_origem: f49209536a4afa81
+      origem: ia
+    titulo:
+      texto: Visitor Rules
+      hash_origem: e430608abc91b7e1
+      origem: ia
+  DxdUAdAxKVIYjX:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  EwPpN7AmQraGkK:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Fm5IYXxFJZ2avM:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Fya8VhImuKKlNV:
+    descricao:
+      texto: '**Access:** Following the trail past the turnoffs for Setor Escola and
+        Setor Geriatria, go through the metal gate and follow the signs toward the
+        sector. About a 15-minute walk from Setor Entrada.'
+      hash_origem: 709458b3268611bc
+      origem: ia
+  GAsDv71Fd7lhDX:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  GL3iDltoUymh3B:
+    protecoes_moveis:
+      texto: Mixed
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  IUDx7TtmxLnQ0f:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Ia5LL26e7nQI3C:
+    conteudo:
+      texto: |-
+        # DISCLAIMER
+
+        Climbing is a high-risk sport; manuals and guidebooks are no substitute for professional instruction and supervision. Only with quality gear and proper training can the risks of the sport be minimized.
+
+        If you do not yet know how to climb, seek out a climbing school with qualified instructors. Avoid learning by trial and error, as climbing accidents are potentially severe, making professional instruction essential to fully understand safety techniques.
+
+        The information in this guidebook serves solely to indicate the most popular areas and their main climbing routes, without guaranteeing the physical integrity of the fixed protection on the listed lines. The authors also accept no liability for the use or misinterpretation of the information contained in this guide.
+
+        Please note that some of the data in this guide is subjective (such as route grades), and using this guide implies that you understand that death or serious injury are inherent risks of rock climbing, and you assume full responsibility for your actions.
+
+        Wearing a helmet is recommended at all times while in the climbing areas.
+
+        This guidebook was created by climbers on a non-profit basis. Like any work, it may contain mistakes or omissions. Questions, suggestions, or feedback are always very welcome.
+
+        Always remember:
+
+        **SAFETY must always be the top priority in any climbing activity**
+
+        **YOU ARE ULTIMATELY RESPONSIBLE FOR YOUR OWN SAFETY—RESPECT YOUR LIMITS AND BE CAUTIOUS.**
+      hash_origem: e1744e3ac1bb6825
+      origem: ia
+    titulo:
+      texto: Disclaimer
+      hash_origem: 3e1da47705789333
+      origem: ia
+  Iv9FxJcfyxliP9:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  J56dUyYQb6qcvM:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  JKvFyKMkrPz9UF:
+    descricao:
+      texto: |-
+        **Access:** Upon arriving at the massif in Setor Entrada, follow the trail to the left skirting the massif and the cave. The first route in the sector is “Era de Aquários”. The trail continues to the left outside the cave.
+
+        **Secondary access:** Loop around the massif to the right from Setor Pasto and hike up toward the rock face. This path leads to the base of the route “Primeira Batida”.
+
+        Remember that entering the cave is only allowed when accompanied by a farm guide.
+      hash_origem: af80f9f20e9d60e7
+      origem: ia
+  JekoL6jTChhEtc:
+    protecoes_moveis:
+      texto: Mixed
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  KlUxAcdYqmELha:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  KvWWXavQtzrA3H:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  L1Gmc09yWTvADR:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  LPLcjyLyZDlyih:
+    descricao:
+      texto: |-
+        **Access:** Upon arriving at the massif in Setor Entrada, take the trail to the right toward the restroom. Passing Setor Sentinela, the first turnoff to the right leads to Vale dos Espinhos. Continuing up the trail brings you to the fork leading to Setor Mr. Bean and Onda de Calcário.
+
+        The sector's name honors climber Leandro Ianotta, who lost his life doing what he loved most on Fitz Roy in Argentine Patagonia. Known as Mr. Bean, Leandro was passionate about Gruta do Baú and took his first steps toward a professional climbing career here.
+
+        **Setor Mr. Bean coordinates:** -20º35.832’ -46º20.498’
+
+        GT Baú 2020 members: Márcio, Wilson, Roberto Lincoln, André “Dedé”, Otto, and Michele “Joaninha”.
+      hash_origem: 19af57917bd2c45c
+      origem: ia
+  LpS2bs9NXtzlW5:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MToZRcmt4qCows:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  MWGEnWkb4GnUIy:
+    conteudo:
+      texto: The Baú massif is located in the municipality of Pedro Leopoldo, MG.
+        It is one of the premier limestone climbing crags in Minas Gerais, featuring
+        hundreds of routes across a wide range of grades.
+      hash_origem: 78a1a02404413066
+      origem: ia
+    titulo:
+      texto: About the Crag
+      hash_origem: 61113423d8826255
+      origem: ia
+  NpBlLODB7riPMn:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  OXoKlaWUGNhx9J:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Obb4Old3q9uFNe:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  P7nxzdXyMDBoEq:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  PtlE2kPUwqwJts:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Q4rWntFqeCdvzz:
+    descricao:
+      texto: Route CLOSED due to BEES.
+      hash_origem: ff54837aec261eea
+      origem: ia
+  RF3oOFD4ZS5KTD:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  RNRYM9CoGH8j3v:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  TEug3q4ooF0THG:
+    descricao:
+      texto: Bolted
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  TJXqMn0xFCddXJ:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  TpNzLRDZ0jedzu:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+    protecoes_moveis:
+      texto: Mixed
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  USClmdmv9gFefa:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  UxICLHlRIlaDJt:
+    descricao:
+      texto: Unfinished
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  Wk76BKCNh2qEbR:
+    conteudo:
+      texto: |-
+        # Other Attractions and Amenities at Gruta do Baú
+
+        The Gruta do Baú climbing area is located inside Fazenda Gruta do Baú, which is an attraction in its own right. The farm offers several other attractions and amenities, making it a great outing for the whole family. Highlights include:
+
+        ![Restaurant serving breakfast, lunch, and snacks](imagens/outras_atracoes_p0_i10.webp)
+
+        ![Bike Park with 18 km of trails](imagens/outras_atracoes_p0_i7.webp)
+
+        ![Animal feeding](imagens/outras_atracoes_p0_i6.webp)
+
+        ![Kids recreation](imagens/outras_atracoes_p0_i9.webp)
+
+        ![Playground](imagens/outras_atracoes_p0_i8.webp)
+      hash_origem: f4c6feeaa27c772b
+      origem: ia
+    titulo:
+      texto: Other Attractions
+      hash_origem: a49221a435b220e2
+      origem: ia
+  WkeyEL7rV67XE7:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  WoiL7rWLyDZlvK:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  XrmhtoN5akykMY:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  Yp2Lt8QP37BjRv:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  Zazz5il9mKvyUZ:
+    paginas.explorar.conteudo:
+      texto: |-
+        # GRUTA DO BAÚ CLIMBING GUIDE
+
+        **PEDRO LEOPOLDO – MG**
+        **5th Edition - August/2025**
+
+        **CHRISTIAN COSTA**
+
+        ![Cover](imagens/capa_p0_i15.webp)
+      hash_origem: fddfa8288c854a9e
+      origem: ia
+    resumo:
+      texto: Classic limestone climbing crag in the region, featuring sport and trad
+        routes.
+      hash_origem: 34b3af3349352e6b
+      origem: ia
+  ZmyY1PxrpV2zAd:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  aotAbgxMWMiLC4:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ayvGfM7D9EHQTW:
+    conteudo:
+      texto: |-
+        # History
+
+        The Baú massif is located in the municipality of Pedro Leopoldo, about 50 km from Belo Horizonte. The site lies within the APA Carste de Lagoa Santa environmental protection area on private property, housing numerous caves and rock formations. Speleologists have discovered several fossils in these caves as well as speleothems of rare beauty.
+
+        ![Baú Massif](imagens/historia_p0_i6.webp)
+
+        The name Gruta do Baú comes from the rock formation on the massif that resembles a keyhole.
+
+        Baú began to be visited by climbers in the 1990s, when Roberto Lincoln and Rômulo Brandão, both recent graduates of a climbing course, visited the area and recognized its potential, putting up its first climbing routes—now the classics “Retorno de Pitú” and “Sentinela”.
+
+        ![Poliana Lisboa – Route Arcanjo Gabriel](imagens/historia_p0_i7.webp)
+
+        Early on, their knowledge of first ascents and bolting was limited, yet they overcame that lack of experience and proper equipment with plenty of creativity, establishing numerous routes.
+
+        The current landowner is businessman José Celso, a nature lover deeply committed to the entire Baú complex who values good relations and does everything he can to make climbers feel at home on his farm. Always up for a good chat, running into him guarantees great stories and plenty of laughs.
+      hash_origem: be0ecb5ca14de29f
+      origem: ia
+    titulo:
+      texto: History
+      hash_origem: 951c1be6281800ee
+      origem: ia
+  c2s9SmdhtOaAST:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  ekuW5vJ83PKwzT:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  g8bN0u93NatFr5:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  h6QXGsOVtXQxkL:
+    conteudo:
+      texto: |-
+        # Route Maintenance and New Development
+
+        The vast majority of routes on the Baú massif date back to the 1990s, with nearly all of them having passed the 20-year mark since their first ascent. Due to the age of the routes, many fixed protection points have deteriorated over time and are no longer safe to use. In order to provide quality and, above all, safe climbing, a small group of local climbers has been gradually replacing old bolts and upgrading top-rope anchors to double bolts.
+
+        A working group was formed in 2020 to coordinate the opening of new routes with the landowner. Development is carried out slowly and gradually to minimize environmental impact on the area.
+
+        The membership of GT Baú has changed over time, and as of August 2025 it consists of climbers: André Braga, Christian Costa, Igor Andrade, Iule Ornelas, Marcelo Novais, Márcio Vasconcelos, Roberto Lincoln, Sandro Almeida, and Wilson Souza “Professor”.
+
+        ![Maintenance on Rayovac](imagens/manutencao_p0_i6.webp)
+
+        ![Mariana Costa helping place the name plaque on the route opened in her honor](imagens/manutencao_p0_i12.webp)
+
+        ![Maintenance on Sentinela 1](imagens/manutencao_p0_i8.webp)
+      hash_origem: df03ee4b5eb53d51
+      origem: ia
+    titulo:
+      texto: Maintenance
+      hash_origem: 4b245401ad1bb59a
+      origem: ia
+  j2fIeXo0RcTvMb:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  jToAJ0o5v1Xgpz:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  kRRbBpiCAiblNC:
+    descricao:
+      texto: |-
+        **Access:** After passing Setor Sentinela, follow the trail up a short climb and take the left fork. Avoid approaching through the cave in order to preserve the speleothems.
+
+        **Coordinates in Vale dos Espinhos near routes 01 and 02:** -19º32.872’ -43º59.426’
+      hash_origem: f0b6320f114c765a
+      origem: ia
+  ka606l3W2kLtXZ:
+    descricao:
+      texto: |-
+        **Access:** Upon reaching the massif at Setor Entrada, scramble up the boulder section to the right of the route Túnel do Tempo. Pass through a stone tunnel and head right, climbing up toward the second level. Access is across a bridge made of two wooden logs.
+
+        **Coordinates at the base of the route Doc Holliday:** -19º32.916’ -43º59.336’
+      hash_origem: fd0ce53e518fefa1
+      origem: ia
+  knpkaASIN2pqer:
+    descricao:
+      texto: Bolted (Unfinished – Bolts on the left)
+      hash_origem: 30ab8dfaa4adf9fc
+      origem: ia
+  lFzRcmE84MK8Dh:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  lto10D0pZXNPbw:
+    descricao:
+      texto: Bolted
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  m10lVMFY2N5Apw:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  mPjshOotMbaQC3:
+    conteudo:
+      texto: |-
+        # Lodging Options
+
+        ### House or rooms for rent right at Gruta do Baú
+
+        ![House or rooms for rent right at Gruta do Baú](imagens/opcoes_hospedagem_p0_i6.webp)
+
+        The farm complex features a house that can be rented by a group or by individual rooms. It is located right next to the entrance and also has a private pool and panoramic deck.
+        **CONTACTS**
+        Instagram: @grutadobau
+        WhatsApp - José Celso: (31) 98771-1655
+
+        ### Rupestre da Lapa
+
+        ![Rupestre da Lapa](imagens/opcoes_hospedagem_p0_i7.webp)
+
+        Climbers' shelter – Lodging with or without meals, parking, camping area, dorms, double rooms, and private suites. Serves breakfast, lunch, snacks, and dinner by prior reservation.
+        **CONTACTS**
+        Instagram: @hospedagemrupestredalapa
+        WhatsApp - Helon or Denise: (31) 99807-8392
+
+        ### Escalarte
+
+        ![Escalarte](imagens/opcoes_hospedagem_p0_i8.webp)
+
+        Climbing refuge – Lodging less than 1 km from Gruta da Lapinha and 13 km from Gruta do Baú. Offers dorms, double rooms, and private suites.
+
+        ![Lodging](imagens/opcoes_hospedagem_p0_i9.webp)
+        **CONTACTS**
+        Instagram: @escalar_te
+        WhatsApp – André Braga (Dedé): (31) 99831-3107
+      hash_origem: ca8f90d01d3e98d5
+      origem: ia
+    titulo:
+      texto: Lodging Options
+      hash_origem: 4ad49d7daea9d266
+      origem: ia
+  mPwXvPKX07hSYQ:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  n8R0Lk8CBncleu:
+    protecoes_moveis:
+      texto: Mixed
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  n9yb2WeHFCH8Sf:
+    descricao:
+      texto: Long route – Use a 60m rope
+      hash_origem: 0fdd96d1a8eef7ec
+      origem: ia
+  nDsGqyO9ogPRyN:
+    protecoes_moveis:
+      texto: Mixed
+      hash_origem: 76e2d754fdffda1c
+      origem: ia
+  nFrEeEl1T7GNQo:
+    descricao:
+      texto: Bolted
+      hash_origem: 876edac93068d6ad
+      origem: ia
+  p2ADn8oDDQPexM:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  pN9fjhBMXuRw8U:
+    descricao:
+      texto: |-
+        **Access:** Following the road from the parking area, this sector is located on the left. Shortly before reaching the rock wall, take the trail descending to the left.
+
+        **Coordinates at the base of the route Rolha de Algodão:** -19º32.911’ -43º59.268’
+      hash_origem: 23e617825020c99c
+      origem: ia
+  qeC3s4lzrRjQlQ:
+    descricao:
+      texto: Same anchor as route 16
+      hash_origem: 2e0a4fce14fd7748
+      origem: ia
+  qgfeTK1bkMbNme:
+    descricao:
+      texto: Unfinished
+      hash_origem: 84a53fa285e9dc20
+      origem: ia
+  rOeXLFY663S0bd:
+    descricao:
+      texto: |-
+        **Access:** Past the entrance to Setor Mr Bean, follow the trail toward Vale da Onça. After a 1-minute walk, take the trail to the right before the metal gate.
+
+        **Secondary access:** via the trail for Setor Onda de Calcário.
+      hash_origem: 9f098bdd9d977d49
+      origem: ia
+  s65a7RceWE8Ysa:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5rs55zh0DT3qF:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  t5vhbyeUkmcb15:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  uSFxebYMAaDuwb:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  vkF6qC9DQ3L7CY:
+    descricao:
+      texto: |-
+        **Access:** Past the entrance to Setor Mr Bean, follow the trail toward Vale do Cinema. After a 1-minute walk, take the trail to the left before the metal gate and hike up a small hill.
+
+        This sector is dedicated to climbing classes and guided experiences for visitors. The routes are very easy with closely spaced bolts to facilitate instruction.
+      hash_origem: bfc330e42fc327ef
+      origem: ia
+  vqwH9GQTC3TtN1:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  w9m4SBfmTV8cqK:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia
+  yIdIJRHy1nNdYX:
+    descricao:
+      texto: Hard crux right at the start. Gets easy after that.
+      hash_origem: 558c358d72a12a0e
+      origem: ia
+  zaCbZfICN0J66w:
+    protecoes_moveis:
+      texto: Trad
+      hash_origem: 0ee0126791d5a6c9
+      origem: ia

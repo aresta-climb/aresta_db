@@ -17,12 +17,20 @@ from serving.integrador_pr_lib import (
 
 
 def test_registrar_e_obter_info_pr_e_erro_simulado() -> None:
-    """Garante que o Fake armazena informações de PR e simula falhas determinísticas."""
+    """Garante que o Fake armazena informações de PR (incluindo estado e rascunho) e simula falhas."""
     fake = ClienteGhIntegradorFake()
-    info = InfoPullRequest(numero=78, branch_head="ai-fix/issue-76", branch_base="main")
+    info = InfoPullRequest(
+        numero=78,
+        branch_head="ai-fix/issue-76",
+        branch_base="main",
+        estado="CLOSED",
+        rascunho=True,
+    )
     fake.registrar_info_pr(info)
 
     assert fake.obter_info_pr(78) == info
+    assert fake.obter_info_pr(78).estado == "CLOSED"
+    assert fake.obter_info_pr(78).rascunho is True
 
     fake_erro = ClienteGhIntegradorFake(erro_simulado="Falha de rede no GitHub")
     with pytest.raises(ErroClienteGhIntegrador, match="Falha de rede no GitHub"):
@@ -53,17 +61,23 @@ def test_id_bot_estados_merge_e_execucao_merge() -> None:
     assert fake.obter_estado_merge_pr(78) == EstadoMergePullRequest(
         mergeable="MERGEABLE",
         merge_state_status="CLEAN",
+        estado="OPEN",
     )
     fake.registrar_sequencia_estados_merge(
         78,
         [
-            EstadoMergePullRequest(mergeable="CONFLICTING", merge_state_status="DIRTY"),
-            EstadoMergePullRequest(mergeable="MERGEABLE", merge_state_status="CLEAN"),
+            EstadoMergePullRequest(
+                mergeable="CONFLICTING", merge_state_status="DIRTY", estado="OPEN"
+            ),
+            EstadoMergePullRequest(
+                mergeable="UNKNOWN", merge_state_status="UNKNOWN", estado="MERGED"
+            ),
         ],
     )
     assert fake.obter_estado_merge_pr(78).mergeable == "CONFLICTING"
-    assert fake.obter_estado_merge_pr(78).mergeable == "MERGEABLE"
-    assert fake.obter_estado_merge_pr(78).mergeable == "MERGEABLE"
+    estado_final = fake.obter_estado_merge_pr(78)
+    assert estado_final.estado == "MERGED"
+    assert fake.obter_estado_merge_pr(78).estado == "MERGED"
 
     assert fake.realizar_merge_pr(78) is True
     fake.registrar_sequencia_resultados_merge(78, [False, True])

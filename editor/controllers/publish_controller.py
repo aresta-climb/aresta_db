@@ -20,10 +20,16 @@ from PySide6.QtWidgets import (
 )
 
 from editor.core.classificador_mensagens import eh_linha_de_erro
+from editor.core.flags_experimentais import FlagsExperimentais
 from editor.core.gerenciador_sessao import SessaoUsuario
 from editor.core.servico_submissao import ServicoSubmissao, StatusSincronizacao
 from editor.core.telemetria import capturar_falha_submissao, reportar_erro
-from editor.core.worker import TarefaPublicacao
+from editor.core.worker import (
+    ResultadoPreVerificacaoBackground,
+    TarefaPreVerificacaoPublicacao,
+    TarefaPublicacao,
+    TarefaResolucaoConflitoPR,
+)
 from editor.plataforma import AdaptadorPlataforma, obter_adaptador_plataforma
 from editor.views.dialogos_mensagem import (
     BotaoPadrao,
@@ -61,6 +67,7 @@ class ResultadoPreVerificacaoPR:
     conflito: bool = False
     arquivos_conflito: list[str] = field(default_factory=list)
     mensagem_conflito: str = ""
+    houve_mesclagem_sync: bool = False
 
 
 def extrair_numero_pr(pr_url: str | None) -> int | None:
@@ -165,6 +172,7 @@ class PublishController:
         servico_submissao: ServicoSubmissao | None = None,
         verificador_pr_aberta: Callable[[str], bool] | None = None,
         gerenciador_agente_ia: Any | None = None,
+        habilitar_acp: bool | None = None,
     ) -> None:
         self.workspace: Any = workspace
         if auth is None:
@@ -178,13 +186,134 @@ class PublishController:
         self.servico_loja: AdaptadorPlataforma = servico_loja or obter_adaptador_plataforma()
         self.servico_submissao: ServicoSubmissao | None = servico_submissao
         self.gerenciador_agente_ia: Any | None = gerenciador_agente_ia
+        flags_parent = getattr(parent, "flags_experimentais", None)
+        self._habilitar_acp: bool = (
+            bool(flags_parent.acp)
+            if habilitar_acp is None and isinstance(flags_parent, FlagsExperimentais)
+            else bool(habilitar_acp)
+        )
         self._verificador_pr_aberta: Callable[[str], bool] = (
             verificador_pr_aberta or _verificar_pr_aberta_no_github
         )
         self.croqui_data: Any = getattr(parent, "croqui_data", None)
         self._worker_pr: TarefaPublicacao | None = None
+        self._worker_pre_verificacao: TarefaPreVerificacaoPublicacao | None = None
+        self._worker_conflito: TarefaResolucaoConflitoPR | None = None
+        self._workers_finalizando: set[Any] = set()
+        self._recarregar_apos_publicacao: bool = False
+        self._disco_pausado: bool = False
         self.progresso_pr: QProgressDialog | None = None
         self._dialogo_sucesso_ativo: DialogoSucessoPR | None = None
+
+    def _tem_worker_ativo(self) -> bool:
+        """Retorna True se houver qualquer worker criado, enfileirado pós-salvamento ou em execução."""
+        return any(
+            w is not None
+            for w in (self._worker_pre_verificacao, self._worker_conflito, self._worker_pr)
+        )
+
+    def _desanexar_worker(self, attr_nome: str) -> Any:
+        """Move o worker concluído para `_workers_finalizando` até `finished`, liberando o slot ativo."""
+        worker = getattr(self, attr_nome, None)
+        if worker is not None:
+            setattr(self, attr_nome, None)
+            self._workers_finalizando.add(worker)
+        return worker
+
+    def _conectar_limpeza_worker(self, _attr_nome: str, worker: Any) -> None:
+        """Garante liberação final da referência em `_workers_finalizando` e `deleteLater()` ao término."""
+
+        def _ao_finalizar() -> None:
+            self._workers_finalizando.discard(worker)
+
+        worker.finished.connect(_ao_finalizar)
+        worker.finished.connect(worker.deleteLater)
+
+    def pausar_disco_programatico(self) -> None:
+        """Pausa operações concorrentes de disco na janela pai (chamado na thread Qt pelo MCP)."""
+        if self.parent is not None and hasattr(self.parent, "pausar_operacoes_disco"):
+            self.parent.pausar_operacoes_disco()
+
+    def retomar_disco_programatico(self) -> None:
+        """Retoma operações de disco pausadas na janela pai (chamado na thread Qt pelo MCP)."""
+        if self.parent is not None and hasattr(self.parent, "retomar_operacoes_disco"):
+            self.parent.retomar_operacoes_disco()
+
+    def _pausar_disco_parent(self) -> None:
+        if not self._disco_pausado:
+            self._disco_pausado = True
+            self.pausar_disco_programatico()
+
+    def _retomar_disco_parent(self) -> None:
+        if self._disco_pausado:
+            self._disco_pausado = False
+            self.retomar_disco_programatico()
+
+    def _fechar_progresso_pr(self) -> None:
+        """Fecha o diálogo de progresso ativo com segurança contra deleção C++ (`WA_DeleteOnClose`)."""
+        progresso = self.progresso_pr
+        self.progresso_pr = None
+        if progresso is None:
+            return
+        from shiboken6 import isValid
+
+        if not isinstance(progresso, QProgressDialog) or isValid(progresso):
+            progresso.close()
+
+    def _limpar_slot_worker_falho(self, worker: Any) -> None:
+        for attr in ("_worker_pre_verificacao", "_worker_conflito", "_worker_pr"):
+            if getattr(self, attr, None) is worker:
+                setattr(self, attr, None)
+
+    def _iniciar_tarefa_com_disco_pausado(self, worker: Any) -> None:
+        """Pausa operações concorrentes de disco e inicia `worker`, encadeando após salvamento ativo se houver."""
+        if (
+            not self._disco_pausado
+            and self.parent is not None
+            and hasattr(type(self.parent), "executar_com_disco_pausado")
+        ):
+            self._disco_pausado = True
+
+            def _iniciar_ou_limpar() -> None:
+                try:
+                    worker.start()
+                except Exception:
+                    self._limpar_slot_worker_falho(worker)
+                    self._fechar_progresso_pr()
+                    self._disco_pausado = False
+                    raise
+
+            self.parent.executar_com_disco_pausado(_iniciar_ou_limpar)
+            return
+
+        self._pausar_disco_parent()
+        try:
+            worker.start()
+        except Exception:
+            self._limpar_slot_worker_falho(worker)
+            self._fechar_progresso_pr()
+            self._retomar_disco_parent()
+            raise
+
+    def _disparar_recarregamento_parent(self) -> None:
+        if self.parent is not None and hasattr(
+            self.parent, "_recarregar_apos_sincronizacao_externa"
+        ):
+            self.parent._recarregar_apos_sincronizacao_externa()
+
+    def _obter_commit_base_sha_workspace(self) -> str | None:
+        if self.workspace is not None and hasattr(self.workspace, "obter_commit_base_sha"):
+            sha = self.workspace.obter_commit_base_sha()
+            if isinstance(sha, str) and sha.strip():
+                return sha.strip()
+        return None
+
+    def _obter_id_croqui_atual(self) -> str:
+        if self.croqui_data and self.croqui_data.get("id"):
+            return str(self.croqui_data["id"]).strip()
+        if getattr(self.workspace, "caminho_raiz", None):
+            return str(self.workspace.caminho_raiz.name).strip()
+        return ""
 
     def _ler_meta_experimental(self) -> dict[str, Any]:
         if not hasattr(self.workspace, "caminho_raiz") or not self.workspace.caminho_raiz:
@@ -283,7 +412,7 @@ class PublishController:
         Inicia o fluxo de publicação.
         Valida a versão da Store, autenticação, compilação e modificações não salvas antes de prosseguir.
         """
-        if not self.workspace or not self.auth:
+        if not self.workspace or not self.auth or self._tem_worker_ativo():
             return
 
         # Guarda de Publicação: Valida se há atualização na Microsoft Store
@@ -328,51 +457,196 @@ class PublishController:
     def _prosseguir_publicacao(self) -> None:
         """
         Continua o fluxo após validação de salvamento.
-        Verifica a existência de PR e exibe diálogo se necessário.
+        Verifica estado da PR e sincroniza em `QThread` fora da UI thread antes de enviar.
         """
         meta = self._ler_meta_experimental()
         pr_branch = meta.get("pull_request_branch")
-        pr_url = meta.get("pull_request_url")
+        pr_url = str(meta.get("pull_request_url") or "").strip()
 
-        pr_aberto = False
-        if pr_branch:
-            pr_aberto = self._verificador_pr_aberta(pr_url) if pr_url else True
+        if isinstance(pr_branch, str) and pr_branch.strip():
+            self._iniciar_pre_verificacao_pr(pr_branch.strip(), pr_url)
+            return
 
-        if pr_aberto and isinstance(pr_branch, str):
-            if not self._sincronizar_pre_publicacao(pr_branch):
+        self._abrir_dialogo_nova_pr()
+
+    def _abrir_dialogo_nova_pr(self) -> None:
+        """Exibe o diálogo de metadados para abertura de uma nova Pull Request."""
+        titulo_sugerido = ""
+        if self.croqui_data:
+            titulo_sugerido = self.croqui_data.get("nome") or self.croqui_data.get("id", "")
+        if not titulo_sugerido and getattr(self.workspace, "caminho_raiz", None):
+            titulo_sugerido = self.workspace.caminho_raiz.name
+        resumo_arquivos = self._obter_resumo_arquivos()
+        fabrica_ia = self.criar_fabrica_gerador_ia_pr(
+            resumo_arquivos=resumo_arquivos,
+            titulo_padrao=titulo_sugerido,
+        )
+        kwargs_dialogo: dict[str, Any] = {
+            "titulo_padrao": titulo_sugerido,
+            "resumo_arquivos": resumo_arquivos,
+            "parent": self.parent,
+        }
+        if self._habilitar_acp:
+            kwargs_dialogo["habilitar_ia"] = True
+        if fabrica_ia is not None:
+            kwargs_dialogo["fabrica_gerador_ia"] = fabrica_ia
+        dialogo = PublishDialog(**kwargs_dialogo)
+        if dialogo.exec() == 1:  # QDialog.DialogCode.Accepted
+            dados_pr = dialogo.obter_dados()
+            self._iniciar_worker(dados_pr=dados_pr, modo_atualizacao=False)
+
+    def _iniciar_pre_verificacao_pr(self, pr_branch: str, pr_url: str) -> None:
+        """Executa verificação da PR aberta e sincronização remota em `QThread` com autosave pausado."""
+        if self._tem_worker_ativo():
+            return
+        id_croqui = self._obter_id_croqui_atual()
+        caminho_db = (
+            self.workspace.obter_caminho_database()
+            if hasattr(self.workspace, "obter_caminho_database")
+            else None
+        )
+        sessao = self.auth.obter_sessao() if hasattr(self.auth, "obter_sessao") else None
+        servico = self._obter_servico_submissao_efetivo()
+
+        self.progresso_pr = QProgressDialog(
+            "Verificando estado da Pull Request...", "", 0, 0, self.parent
+        )
+        self.progresso_pr.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        self.progresso_pr.setCancelButton(None)
+        self.progresso_pr.setWindowTitle("Verificando Pull Request")
+        self.progresso_pr.setWindowModality(Qt.WindowModality.WindowModal)
+        self.progresso_pr.show()
+
+        self._worker_pre_verificacao = TarefaPreVerificacaoPublicacao(
+            verificador_pr_aberta=self._verificador_pr_aberta,
+            servico_submissao=servico,
+            id_croqui=id_croqui,
+            pr_branch=pr_branch,
+            pr_url=pr_url,
+            caminho_database_croqui=caminho_db,
+            sessao=sessao,
+            commit_base_sha=self._obter_commit_base_sha_workspace(),
+        )
+        self._worker_pre_verificacao.concluido.connect(self._on_pre_verificacao_concluida)
+        self._worker_pre_verificacao.erro.connect(self._on_pre_verificacao_erro)
+        self._conectar_limpeza_worker("_worker_pre_verificacao", self._worker_pre_verificacao)
+        self._iniciar_tarefa_com_disco_pausado(self._worker_pre_verificacao)
+
+    def _on_pre_verificacao_erro(self, erro: str) -> None:
+        """Aborta publicação quando a verificação ou sincronização pré-publicação falhar."""
+        self._fechar_progresso_pr()
+        self._desanexar_worker("_worker_pre_verificacao")
+        self._desanexar_worker("_worker_conflito")
+        self._retomar_disco_parent()
+        exibir_erro(
+            self.parent,
+            "Erro na Sincronização",
+            f"Não foi possível verificar ou sincronizar a Pull Request antes do envio:\n{erro}",
+            etapa="pre_verificacao_publicacao_ui",
+            erro=erro,
+            ja_reportado=True,
+        )
+
+    def _on_pre_verificacao_concluida(self, resultado: ResultadoPreVerificacaoBackground) -> None:
+        """Processa o resultado da pré-verificação assíncrona na thread Qt."""
+        self._fechar_progresso_pr()
+        self._desanexar_worker("_worker_pre_verificacao")
+
+        if not resultado.pr_aberto:
+            self._retomar_disco_parent()
+            meta = self._ler_meta_experimental()
+            meta.pop("pull_request_branch", None)
+            meta.pop("pull_request_url", None)
+            meta.pop("pull_request_fork_owner", None)
+            self._salvar_meta_experimental(meta)
+            self._abrir_dialogo_nova_pr()
+            return
+
+        res_sync = resultado.resultado_sync
+        if res_sync is not None:
+            if res_sync.status == StatusSincronizacao.SCHEMA_INCOMPATIVEL:
+                self._retomar_disco_parent()
+                exibir_aviso(
+                    self.parent,
+                    "Atualização Necessária",
+                    res_sync.mensagem,
+                    etapa="publicacao_schema_incompativel",
+                )
                 return
-            # Fluxo Silencioso de Atualização
-            self._iniciar_worker(dados_pr=None, modo_atualizacao=True)
-        else:
-            if pr_branch:
-                # O PR foi fechado/merged. Limpar os dados antigos do meta
-                meta.pop("pull_request_branch", None)
-                meta.pop("pull_request_url", None)
-                meta.pop("pull_request_fork_owner", None)
-                self._salvar_meta_experimental(meta)
 
-            # Fluxo Novo PR
-            titulo_sugerido = ""
-            if self.croqui_data:
-                titulo_sugerido = self.croqui_data.get("nome") or self.croqui_data.get("id", "")
-            if not titulo_sugerido and getattr(self.workspace, "caminho_raiz", None):
-                titulo_sugerido = self.workspace.caminho_raiz.name
-            resumo_arquivos = self._obter_resumo_arquivos()
-            fabrica_ia = self.criar_fabrica_gerador_ia_pr(
-                resumo_arquivos=resumo_arquivos,
-                titulo_padrao=titulo_sugerido,
-            )
-            kwargs_dialogo: dict[str, Any] = {
-                "titulo_padrao": titulo_sugerido,
-                "resumo_arquivos": resumo_arquivos,
-                "parent": self.parent,
-            }
-            if fabrica_ia is not None:
-                kwargs_dialogo["fabrica_gerador_ia"] = fabrica_ia
-            dialogo = PublishDialog(**kwargs_dialogo)
-            if dialogo.exec() == 1:  # QDialog.DialogCode.Accepted
-                dados_pr = dialogo.obter_dados()
-                self._iniciar_worker(dados_pr=dados_pr, modo_atualizacao=False)
+            if res_sync.status == StatusSincronizacao.CONFLITO:
+                self._retomar_disco_parent()
+                from editor.views.dialogos.dialogo_conflito_sincronizacao import (
+                    DecisaoConflito,
+                    DialogoConflitoSincronizacao,
+                )
+
+                id_croqui = self._obter_id_croqui_atual()
+                dialogo = DialogoConflitoSincronizacao(
+                    id_croqui=id_croqui,
+                    nome_branch=resultado.pr_branch,
+                    arquivos_conflito=res_sync.arquivos_conflito,
+                    parent=self.parent,
+                )
+                if dialogo.exec() == QDialog.DialogCode.Accepted:
+                    decisao = dialogo.obter_decisao()
+                    if decisao in (DecisaoConflito.MANTER_LOCAL, DecisaoConflito.USAR_REMOTO):
+                        self._iniciar_resolucao_conflito_pre_publicacao(
+                            id_croqui=id_croqui,
+                            pr_branch=resultado.pr_branch,
+                            manter_local=(decisao == DecisaoConflito.MANTER_LOCAL),
+                        )
+                return
+
+        houve_mesclagem = res_sync is not None and res_sync.status == StatusSincronizacao.MESCLADO
+        self._iniciar_worker(
+            dados_pr=None,
+            modo_atualizacao=True,
+            recarregar_ao_final=houve_mesclagem,
+        )
+
+    def _iniciar_resolucao_conflito_pre_publicacao(
+        self,
+        *,
+        id_croqui: str,
+        pr_branch: str,
+        manter_local: bool,
+    ) -> None:
+        """Executa resolução explícita de conflito em `QThread` antes de atualizar a PR."""
+        if self._tem_worker_ativo():
+            return
+        servico = self._obter_servico_submissao_efetivo()
+        caminho_db = self.workspace.obter_caminho_database()
+        assert servico is not None and caminho_db is not None
+        sessao = self.auth.obter_sessao() if hasattr(self.auth, "obter_sessao") else None
+
+        self.progresso_pr = QProgressDialog(
+            "Resolvendo conflitos da Pull Request...", "", 0, 0, self.parent
+        )
+        self.progresso_pr.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        self.progresso_pr.setCancelButton(None)
+        self.progresso_pr.setWindowTitle("Resolvendo Conflitos")
+        self.progresso_pr.setWindowModality(Qt.WindowModality.WindowModal)
+        self.progresso_pr.show()
+
+        self._worker_conflito = TarefaResolucaoConflitoPR(
+            servico_submissao=servico,
+            id_croqui=id_croqui,
+            nome_branch=pr_branch,
+            caminho_database_croqui=caminho_db,
+            manter_local=manter_local,
+            sessao=sessao,
+            commit_base_sha=self._obter_commit_base_sha_workspace(),
+        )
+        self._worker_conflito.sucesso.connect(self._on_conflito_resolvido_pre_publicacao)
+        self._worker_conflito.erro.connect(self._on_pre_verificacao_erro)
+        self._conectar_limpeza_worker("_worker_conflito", self._worker_conflito)
+        self._iniciar_tarefa_com_disco_pausado(self._worker_conflito)
+
+    def _on_conflito_resolvido_pre_publicacao(self, _resultado: Any) -> None:
+        self._fechar_progresso_pr()
+        self._desanexar_worker("_worker_conflito")
+        self._iniciar_worker(dados_pr=None, modo_atualizacao=True, recarregar_ao_final=True)
 
     def criar_fabrica_gerador_ia_pr(
         self,
@@ -381,9 +655,12 @@ class PublishController:
         titulo_padrao: str,
     ) -> Callable[[], Any] | None:
         """
-        Constrói a fábrica sob demanda de `WorkerGeracaoResumoPr` caso exista um
-        `GerenciadorAgenteIa` disponível no controlador ou na janela pai.
+        Constrói a fábrica sob demanda de `WorkerGeracaoResumoPr` caso ACP esteja habilitado
+        e exista um `GerenciadorAgenteIa` disponível no controlador ou na janela pai.
         """
+        if not self._habilitar_acp:
+            return None
+
         from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
 
         gerenciador = self.gerenciador_agente_ia
@@ -436,103 +713,30 @@ class PublishController:
             historico_comandos=historico_comandos,
         )
 
-    def _sincronizar_pre_publicacao(self, pr_branch: str) -> bool:
+    def _iniciar_worker(
+        self,
+        dados_pr: dict[str, Any] | None,
+        modo_atualizacao: bool,
+        recarregar_ao_final: bool = False,
+    ) -> None:
         """
-        Executa a verificação e reconciliação remota da branch da PR antes de enviar novas atualizações.
-        Retorna True para prosseguir com a publicação, ou False caso o usuário cancele a resolução de conflito.
+        Configura e inicia a tarefa de background para publicação com autosave pausado.
         """
-        id_croqui = (
-            self.croqui_data.get("id")
-            if self.croqui_data
-            else (
-                self.workspace.caminho_raiz.name
-                if getattr(self.workspace, "caminho_raiz", None)
-                else ""
-            )
-        )
-        if not id_croqui:
-            return True
-
-        servico = self._obter_servico_submissao_efetivo()
-
-        if not servico:
-            return True
-
-        caminho_db = (
-            self.workspace.obter_caminho_database()
-            if hasattr(self.workspace, "obter_caminho_database")
-            else None
-        )
-        if not caminho_db:
-            return True
-
-        sessao = self.auth.obter_sessao() if hasattr(self.auth, "obter_sessao") else None
-
-        try:
-            from editor.core.servico_submissao import StatusSincronizacao
-
-            resultado = servico.sincronizar_pr_remota(
-                id_croqui=id_croqui,
-                nome_branch=pr_branch,
-                caminho_database_croqui=caminho_db,
-                sessao=sessao,
-            )
-            if resultado.status == StatusSincronizacao.CONFLITO:
-                from editor.views.dialogos.dialogo_conflito_sincronizacao import (
-                    DecisaoConflito,
-                    DialogoConflitoSincronizacao,
-                )
-
-                dialogo = DialogoConflitoSincronizacao(
-                    id_croqui=id_croqui,
-                    nome_branch=pr_branch,
-                    arquivos_conflito=resultado.arquivos_conflito,
-                    parent=self.parent,
-                )
-                if dialogo.exec() == QDialog.DialogCode.Accepted:
-                    decisao = dialogo.obter_decisao()
-                    if decisao in (DecisaoConflito.MANTER_LOCAL, DecisaoConflito.USAR_REMOTO):
-                        manter_local = decisao == DecisaoConflito.MANTER_LOCAL
-                        servico.resolver_conflito_pr(
-                            id_croqui=id_croqui,
-                            nome_branch=pr_branch,
-                            caminho_database_croqui=caminho_db,
-                            manter_local=manter_local,
-                            sessao=sessao,
-                        )
-                        return True
-                return False
-        except Exception as e:
-            reportar_erro(
-                e,
-                etapa="verificar_novidades_remotas_pr",
-                mensagem="Não foi possível verificar novidades remotas antes da publicação",
-            )
-
-        return True
-
-    def _iniciar_worker(self, dados_pr: dict[str, Any] | None, modo_atualizacao: bool) -> None:
-        """
-        Configura e inicia a tarefa de background para publicação.
-        """
+        if self._tem_worker_ativo():
+            return
         texto = "Atualizando Pull Request..." if modo_atualizacao else "Iniciando publicação..."
+        self._recarregar_apos_publicacao = recarregar_ao_final
 
-        # A janela de progresso fica amarrada ao parent para exibição modal
-        self.progresso_pr = QProgressDialog(texto, "Cancelar", 0, 100, self.parent)
+        # A janela de progresso fica amarrada ao parent para exibição modal (sem botão Cancelar sem ação)
+        self.progresso_pr = QProgressDialog(texto, "", 0, 100, self.parent)
+        self.progresso_pr.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        self.progresso_pr.setCancelButton(None)
         self.progresso_pr.setWindowTitle("Enviando Sugestão")
         self.progresso_pr.setWindowModality(Qt.WindowModality.WindowModal)
         self.progresso_pr.setAutoClose(True)
         self.progresso_pr.show()
 
-        id_croqui = (
-            self.croqui_data.get("id")
-            if self.croqui_data
-            else (
-                self.workspace.caminho_raiz.name
-                if getattr(self.workspace, "caminho_raiz", None)
-                else ""
-            )
-        )
+        id_croqui = self._obter_id_croqui_atual()
         meta = self._ler_meta_experimental()
 
         token = None
@@ -555,6 +759,7 @@ class PublishController:
             modo_atualizacao=modo_atualizacao,
             pr_branch=meta.get("pull_request_branch"),
             servico_submissao=self.servico_submissao,
+            commit_base_sha=self._obter_commit_base_sha_workspace(),
         )
 
         self._worker_pr.status.connect(self.progresso_pr.setLabelText)
@@ -562,13 +767,19 @@ class PublishController:
         self._worker_pr.sucesso.connect(self._on_sucesso)
         self._worker_pr.aviso.connect(self._on_aviso)
         self._worker_pr.erro.connect(self._on_erro)
+        self._conectar_limpeza_worker("_worker_pr", self._worker_pr)
 
-        self._worker_pr.start()
+        self._iniciar_tarefa_com_disco_pausado(self._worker_pr)
 
     def _on_aviso(self, mensagem: str) -> None:
         """Callback acionado quando não há alterações para enviar."""
-        if self.progresso_pr:
-            self.progresso_pr.close()
+        self._fechar_progresso_pr()
+        self._desanexar_worker("_worker_pr")
+
+        if self._recarregar_apos_publicacao:
+            self._recarregar_apos_publicacao = False
+            self._disparar_recarregamento_parent()
+        self._retomar_disco_parent()
 
         meta = self._ler_meta_experimental()
         pr_url = meta.get("pull_request_url")
@@ -585,8 +796,8 @@ class PublishController:
 
     def _on_sucesso(self, pr_url: str, pr_branch: str, pr_owner: str) -> None:
         """Callback acionado pelo sucesso do worker."""
-        if self.progresso_pr:
-            self.progresso_pr.close()
+        self._fechar_progresso_pr()
+        worker_concluido = self._desanexar_worker("_worker_pr")
 
         meta = self._ler_meta_experimental()
         if pr_url and pr_url != "atualizado":
@@ -595,7 +806,17 @@ class PublishController:
             meta["pull_request_branch"] = pr_branch
         if pr_owner:
             meta["pull_request_fork_owner"] = pr_owner
+        sha_base_novo = getattr(worker_concluido, "commit_base_sha_atualizado", None)
+        if isinstance(sha_base_novo, str) and sha_base_novo.strip():
+            meta["commit_base_sha"] = sha_base_novo.strip()
         self._salvar_meta_experimental(meta)
+
+        houve_auto_merge = bool(getattr(worker_concluido, "houve_auto_merge", False))
+        precisa_recarregar = self._recarregar_apos_publicacao or houve_auto_merge
+        self._recarregar_apos_publicacao = False
+        if precisa_recarregar:
+            self._disparar_recarregamento_parent()
+        self._retomar_disco_parent()
 
         url_final = meta.get("pull_request_url", pr_url if pr_url != "atualizado" else "")
         mensagem = (
@@ -611,8 +832,13 @@ class PublishController:
 
     def _on_erro(self, erro: str) -> None:
         """Callback acionado por falha no worker."""
-        if self.progresso_pr:
-            self.progresso_pr.close()
+        self._fechar_progresso_pr()
+        self._desanexar_worker("_worker_pr")
+        precisa_recarregar = self._recarregar_apos_publicacao
+        self._recarregar_apos_publicacao = False
+        if precisa_recarregar:
+            self._disparar_recarregamento_parent()
+        self._retomar_disco_parent()
         if "sessão expirada" in erro.lower() or "sessao expirada" in erro.lower():
             exibir_aviso(
                 self.parent,
@@ -765,48 +991,64 @@ class PublishController:
                 pr_url=prep.pr_url_registrada if pr_aberto else None,
             )
 
-        if pr_aberto:
-            servico = self._obter_servico_submissao_efetivo()
-            if servico is not None:
-                try:
-                    res_sync = servico.sincronizar_pr_remota(
-                        id_croqui=prep.id_croqui,
-                        nome_branch=prep.pr_branch_registrada,
-                        caminho_database_croqui=prep.caminho_database,
-                        sessao=prep.sessao,
-                    )
-                except Exception as exc:
-                    capturar_falha_submissao(
-                        erro=exc,
-                        id_croqui=prep.id_croqui,
-                        etapa="sincronizacao_pre_publicacao_mcp",
-                        categoria="git_proxy",
-                        contexto_extra={"branch": prep.pr_branch_registrada},
-                    )
-                    raise
-                if res_sync.status == StatusSincronizacao.CONFLITO:
-                    return ResultadoPreVerificacaoPR(
-                        modo_atualizacao=True,
-                        pr_branch=prep.pr_branch_registrada,
-                        pr_url=prep.pr_url_registrada or None,
-                        conflito=True,
-                        arquivos_conflito=list(res_sync.arquivos_conflito),
-                        mensagem_conflito=res_sync.mensagem,
-                    )
-            return ResultadoPreVerificacaoPR(
-                modo_atualizacao=True,
-                pr_branch=prep.pr_branch_registrada,
-                pr_url=prep.pr_url_registrada or None,
-            )
+        from PySide6.QtCore import QCoreApplication, QThread
 
-        if prep.pr_branch_registrada:
-            meta = self._ler_meta_experimental()
-            meta.pop("pull_request_branch", None)
-            meta.pop("pull_request_url", None)
-            meta.pop("pull_request_fork_owner", None)
-            self._salvar_meta_experimental(meta)
+        app = QCoreApplication.instance()
+        na_thread_qt = app is not None and QThread.currentThread() == app.thread()
+        if na_thread_qt:
+            self.pausar_disco_programatico()
+        try:
+            if pr_aberto:
+                servico = self._obter_servico_submissao_efetivo()
+                houve_mesclagem_sync = False
+                if servico is not None:
+                    try:
+                        res_sync = servico.sincronizar_pr_remota(
+                            id_croqui=prep.id_croqui,
+                            nome_branch=prep.pr_branch_registrada,
+                            caminho_database_croqui=prep.caminho_database,
+                            sessao=prep.sessao,
+                            commit_base_sha=self._obter_commit_base_sha_workspace(),
+                        )
+                    except Exception as exc:
+                        capturar_falha_submissao(
+                            erro=exc,
+                            id_croqui=prep.id_croqui,
+                            etapa="sincronizacao_pre_publicacao_mcp",
+                            categoria="git_proxy",
+                            contexto_extra={"branch": prep.pr_branch_registrada},
+                        )
+                        raise
+                    if res_sync.status == StatusSincronizacao.SCHEMA_INCOMPATIVEL:
+                        raise RuntimeError(res_sync.mensagem)
+                    if res_sync.status == StatusSincronizacao.CONFLITO:
+                        return ResultadoPreVerificacaoPR(
+                            modo_atualizacao=True,
+                            pr_branch=prep.pr_branch_registrada,
+                            pr_url=prep.pr_url_registrada or None,
+                            conflito=True,
+                            arquivos_conflito=list(res_sync.arquivos_conflito),
+                            mensagem_conflito=res_sync.mensagem,
+                        )
+                    houve_mesclagem_sync = res_sync.status == StatusSincronizacao.MESCLADO
+                return ResultadoPreVerificacaoPR(
+                    modo_atualizacao=True,
+                    pr_branch=prep.pr_branch_registrada,
+                    pr_url=prep.pr_url_registrada or None,
+                    houve_mesclagem_sync=houve_mesclagem_sync,
+                )
 
-        return ResultadoPreVerificacaoPR(modo_atualizacao=False)
+            if prep.pr_branch_registrada:
+                meta = self._ler_meta_experimental()
+                meta.pop("pull_request_branch", None)
+                meta.pop("pull_request_url", None)
+                meta.pop("pull_request_fork_owner", None)
+                self._salvar_meta_experimental(meta)
+
+            return ResultadoPreVerificacaoPR(modo_atualizacao=False)
+        finally:
+            if na_thread_qt:
+                self.retomar_disco_programatico()
 
     def _exibir_dialogo_sucesso_nao_modal(self, pr_url: str, *, titulo: str, mensagem: str) -> None:
         dialogo = DialogoSucessoPR(
@@ -827,9 +1069,14 @@ class PublishController:
         pre_verificacao: ResultadoPreVerificacaoPR,
     ) -> Future[dict[str, Any]]:
         """
-        Inicia `TarefaPublicacao` (`QThread`) na thread Qt com progresso visível na GUI e
-        `DialogoSucessoPR` não-modal ao final, retornando um `Future` resolvido ao término.
+        Inicia `TarefaPublicacao` (`QThread`) na thread Qt com autosave pausado, progresso visível
+        na GUI e `DialogoSucessoPR` não-modal ao final, retornando um `Future` resolvido ao término.
         """
+        if self._tem_worker_ativo():
+            raise RuntimeError(
+                "Já existe uma publicação ou verificação de Pull Request em andamento."
+            )
+
         futuro: Future[dict[str, Any]] = Future()
         texto = (
             "Atualizando Pull Request..."
@@ -837,6 +1084,7 @@ class PublishController:
             else "Iniciando publicação..."
         )
         self.progresso_pr = QProgressDialog(texto, "", 0, 100, self.parent)
+        self.progresso_pr.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.progresso_pr.setCancelButton(None)
         self.progresso_pr.setWindowTitle("Enviando Sugestão")
         self.progresso_pr.setWindowModality(Qt.WindowModality.NonModal)
@@ -852,74 +1100,104 @@ class PublishController:
             modo_atualizacao=pre_verificacao.modo_atualizacao,
             pr_branch=pre_verificacao.pr_branch,
             servico_submissao=self.servico_submissao,
+            commit_base_sha=self._obter_commit_base_sha_workspace(),
         )
 
         def _ao_sucesso(pr_url: str, pr_branch: str, pr_owner: str) -> None:
-            if self.progresso_pr:
-                self.progresso_pr.close()
-            meta = self._ler_meta_experimental()
-            if pr_url and pr_url != "atualizado":
-                meta["pull_request_url"] = pr_url
-            if pr_branch:
-                meta["pull_request_branch"] = pr_branch
-            if pr_owner:
-                meta["pull_request_fork_owner"] = pr_owner
-            self._salvar_meta_experimental(meta)
+            try:
+                self._fechar_progresso_pr()
+                worker_concluido = self._desanexar_worker("_worker_pr")
+                meta = self._ler_meta_experimental()
+                if pr_url and pr_url != "atualizado":
+                    meta["pull_request_url"] = pr_url
+                if pr_branch:
+                    meta["pull_request_branch"] = pr_branch
+                if pr_owner:
+                    meta["pull_request_fork_owner"] = pr_owner
+                sha_base_novo = getattr(worker_concluido, "commit_base_sha_atualizado", None)
+                if isinstance(sha_base_novo, str) and sha_base_novo.strip():
+                    meta["commit_base_sha"] = sha_base_novo.strip()
+                self._salvar_meta_experimental(meta)
 
-            if self.parent is not None and hasattr(self.parent, "atualizar_estado_sincronizacao"):
-                self.parent.atualizar_estado_sincronizacao()
+                houve_auto_merge = bool(getattr(worker_concluido, "houve_auto_merge", False))
+                if houve_auto_merge or pre_verificacao.houve_mesclagem_sync:
+                    self._disparar_recarregamento_parent()
+                self._retomar_disco_parent()
 
-            url_final = str(
-                meta.get("pull_request_url") or (pr_url if pr_url != "atualizado" else "")
-            )
-            modo = "atualizada" if pre_verificacao.modo_atualizacao else "criada"
-            mensagem = (
-                "Proposta de mudança atualizada com sucesso!"
-                if pre_verificacao.modo_atualizacao
-                else "Proposta de mudança publicada com sucesso!"
-            )
-            self._exibir_dialogo_sucesso_nao_modal(url_final, titulo="Sucesso", mensagem=mensagem)
-            if not futuro.done():
-                futuro.set_result(
-                    {
-                        "status": "ok",
-                        "modo": modo,
-                        "id_croqui": prep.id_croqui,
-                        "pr_number": extrair_numero_pr(url_final),
-                        "pr_url": url_final,
-                        "nome_branch": pr_branch,
-                        "arquivos_modificados": list(prep.arquivos_modificados),
-                        "mensagem": mensagem,
-                    }
+                if self.parent is not None and hasattr(
+                    self.parent, "atualizar_estado_sincronizacao"
+                ):
+                    self.parent.atualizar_estado_sincronizacao()
+
+                url_final = str(
+                    meta.get("pull_request_url") or (pr_url if pr_url != "atualizado" else "")
                 )
+                modo = "atualizada" if pre_verificacao.modo_atualizacao else "criada"
+                mensagem = (
+                    "Proposta de mudança atualizada com sucesso!"
+                    if pre_verificacao.modo_atualizacao
+                    else "Proposta de mudança publicada com sucesso!"
+                )
+                self._exibir_dialogo_sucesso_nao_modal(
+                    url_final, titulo="Sucesso", mensagem=mensagem
+                )
+                if not futuro.done():
+                    futuro.set_result(
+                        {
+                            "status": "ok",
+                            "modo": modo,
+                            "id_croqui": prep.id_croqui,
+                            "pr_number": extrair_numero_pr(url_final),
+                            "pr_url": url_final,
+                            "nome_branch": pr_branch,
+                            "arquivos_modificados": list(prep.arquivos_modificados),
+                            "mensagem": mensagem,
+                            "houve_auto_merge": houve_auto_merge,
+                        }
+                    )
+            except Exception as exc:
+                self._retomar_disco_parent()
+                if not futuro.done():
+                    futuro.set_exception(exc)
 
         def _ao_aviso(mensagem: str) -> None:
-            if self.progresso_pr:
-                self.progresso_pr.close()
-            meta = self._ler_meta_experimental()
-            url_pr = str(meta.get("pull_request_url") or "")
-            branch_pr = str(meta.get("pull_request_branch") or pre_verificacao.pr_branch or "")
-            if url_pr:
-                self._exibir_dialogo_sucesso_nao_modal(
-                    url_pr, titulo="Tudo Atualizado", mensagem=mensagem
-                )
-            if not futuro.done():
-                futuro.set_result(
-                    {
-                        "status": "sem_alteracoes",
-                        "modo": "sem_alteracoes",
-                        "id_croqui": prep.id_croqui,
-                        "pr_number": extrair_numero_pr(url_pr),
-                        "pr_url": url_pr or None,
-                        "nome_branch": branch_pr,
-                        "arquivos_modificados": [],
-                        "mensagem": mensagem,
-                    }
-                )
+            try:
+                self._fechar_progresso_pr()
+                self._desanexar_worker("_worker_pr")
+                if pre_verificacao.houve_mesclagem_sync:
+                    self._disparar_recarregamento_parent()
+                self._retomar_disco_parent()
+                meta = self._ler_meta_experimental()
+                url_pr = str(meta.get("pull_request_url") or "")
+                branch_pr = str(meta.get("pull_request_branch") or pre_verificacao.pr_branch or "")
+                if url_pr:
+                    self._exibir_dialogo_sucesso_nao_modal(
+                        url_pr, titulo="Tudo Atualizado", mensagem=mensagem
+                    )
+                if not futuro.done():
+                    futuro.set_result(
+                        {
+                            "status": "sem_alteracoes",
+                            "modo": "sem_alteracoes",
+                            "id_croqui": prep.id_croqui,
+                            "pr_number": extrair_numero_pr(url_pr),
+                            "pr_url": url_pr or None,
+                            "nome_branch": branch_pr,
+                            "arquivos_modificados": [],
+                            "mensagem": mensagem,
+                        }
+                    )
+            except Exception as exc:
+                self._retomar_disco_parent()
+                if not futuro.done():
+                    futuro.set_exception(exc)
 
         def _ao_erro(erro: str) -> None:
-            if self.progresso_pr:
-                self.progresso_pr.close()
+            self._fechar_progresso_pr()
+            self._desanexar_worker("_worker_pr")
+            if pre_verificacao.houve_mesclagem_sync:
+                self._disparar_recarregamento_parent()
+            self._retomar_disco_parent()
             if self.parent is not None and hasattr(self.parent, "exibir_notificacao"):
                 self.parent.exibir_notificacao(f"Falha ao enviar Pull Request: {erro}")
             if not futuro.done():
@@ -930,5 +1208,6 @@ class PublishController:
         self._worker_pr.sucesso.connect(_ao_sucesso)
         self._worker_pr.aviso.connect(_ao_aviso)
         self._worker_pr.erro.connect(_ao_erro)
-        self._worker_pr.start()
+        self._conectar_limpeza_worker("_worker_pr", self._worker_pr)
+        self._iniciar_tarefa_com_disco_pausado(self._worker_pr)
         return futuro

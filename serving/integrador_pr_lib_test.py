@@ -17,6 +17,7 @@ import pytest
 
 from serving.cliente_gh_integrador_fake import ClienteGhIntegradorFake
 from serving.integrador_pr_lib import (
+    CODIGO_SAIDA_RECUSA_VALIDACAO,
     CheckPullRequest,
     ClienteGhIntegrador,
     ErroClienteGhIntegrador,
@@ -28,7 +29,7 @@ from serving.integrador_pr_lib import (
     commitar_e_enviar_alteracoes,
     configurar_identidade_git_bot,
     executar_cli,
-    obter_informacoes_pr,
+    obter_pastas_alteradas_pr,
     realizar_merge_com_ressincronizacao,
     sincronizar_branch_com_base,
     validar_gatilho_integracao,
@@ -85,11 +86,18 @@ def test_cliente_gh_integrador_real_interpreta_respostas_e_trata_falhas() -> Non
 
     def executor_sucesso(cmd: list[str]) -> subprocess.CompletedProcess[str]:
         comandos_recebidos.append(cmd)
-        if cmd[:3] == ["gh", "pr", "view"] and "headRefName,baseRefName" in cmd:
+        if cmd[:3] == ["gh", "pr", "view"] and "headRefName,baseRefName,state,isDraft" in cmd:
             return subprocess.CompletedProcess(
                 cmd,
                 0,
-                stdout=json.dumps({"headRefName": "ai-fix/issue-76", "baseRefName": "main"}),
+                stdout=json.dumps(
+                    {
+                        "headRefName": "ai-fix/issue-76",
+                        "baseRefName": "main",
+                        "state": "OPEN",
+                        "isDraft": False,
+                    }
+                ),
                 stderr="",
             )
         if cmd[:3] == ["gh", "pr", "checks"]:
@@ -101,11 +109,13 @@ def test_cliente_gh_integrador_real_interpreta_respostas_e_trata_falhas() -> Non
             )
         if cmd[:2] == ["gh", "api"]:
             return subprocess.CompletedProcess(cmd, 0, stdout="123456\n", stderr="")
-        if cmd[:3] == ["gh", "pr", "view"] and "mergeable,mergeStateStatus" in cmd:
+        if cmd[:3] == ["gh", "pr", "view"] and "state,mergeable,mergeStateStatus" in cmd:
             return subprocess.CompletedProcess(
                 cmd,
                 0,
-                stdout=json.dumps({"mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN"}),
+                stdout=json.dumps(
+                    {"state": "OPEN", "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN"}
+                ),
                 stderr="",
             )
         return subprocess.CompletedProcess(cmd, 0, stdout="Merged", stderr="")
@@ -115,7 +125,13 @@ def test_cliente_gh_integrador_real_interpreta_respostas_e_trata_falhas() -> Non
         executor_comando=executor_sucesso,
     )
     info = cliente.obter_info_pr(78)
-    assert info == InfoPullRequest(numero=78, branch_head="ai-fix/issue-76", branch_base="main")
+    assert info == InfoPullRequest(
+        numero=78,
+        branch_head="ai-fix/issue-76",
+        branch_base="main",
+        estado="OPEN",
+        rascunho=False,
+    )
 
     checks = cliente.listar_checks_pr(78)
     assert checks == [CheckPullRequest(nome="validate", bucket="pass", state="SUCCESS")]
@@ -123,6 +139,7 @@ def test_cliente_gh_integrador_real_interpreta_respostas_e_trata_falhas() -> Non
     assert cliente.obter_estado_merge_pr(78) == EstadoMergePullRequest(
         mergeable="MERGEABLE",
         merge_state_status="CLEAN",
+        estado="OPEN",
     )
     assert cliente.realizar_merge_pr(78) is True
 
@@ -140,25 +157,59 @@ def test_cliente_gh_integrador_real_interpreta_respostas_e_trata_falhas() -> Non
     assert cliente_falho.obter_estado_merge_pr(78) == EstadoMergePullRequest(
         mergeable="UNKNOWN",
         merge_state_status="UNKNOWN",
+        estado="UNKNOWN",
     )
     assert cliente_falho.realizar_merge_pr(78) is False
 
 
-def test_obter_informacoes_pr_grava_github_output(tmp_path: Path) -> None:
-    """Garante que `obter_informacoes_pr` exporta branch, base_branch e pr_number no GITHUB_OUTPUT."""
+def test_realizar_merge_encerra_idempotente_quando_merged_e_recusa_quando_closed(
+    tmp_path: Path,
+) -> None:
+    """Garante retorno 0 quando PR já foi MERGED e código 10 quando PR foi CLOSED antes do merge."""
+    _, dir_clone = _criar_par_repositorios_git(tmp_path)
     fake = ClienteGhIntegradorFake()
-    fake.registrar_info_pr(
-        InfoPullRequest(numero=78, branch_head="ai-fix/issue-76", branch_base="main")
-    )
-    arq_output = tmp_path / "github_output.txt"
 
-    info = obter_informacoes_pr(78, fake, caminho_github_output=arq_output)
-    assert info.branch_head == "ai-fix/issue-76"
-    assert obter_informacoes_pr(78, fake) == info
-    conteudo = arq_output.read_text(encoding="utf-8")
-    assert "branch=ai-fix/issue-76\n" in conteudo
-    assert "base_branch=main\n" in conteudo
-    assert "pr_number=78\n" in conteudo
+    fake.registrar_sequencia_estados_merge(
+        156,
+        [
+            EstadoMergePullRequest(
+                mergeable="UNKNOWN", merge_state_status="UNKNOWN", estado="MERGED"
+            )
+        ],
+    )
+    assert (
+        realizar_merge_com_ressincronizacao(
+            156,
+            "main",
+            fake,
+            dir_clone,
+            max_tentativas=2,
+            funcao_espera=lambda _: None,
+        )
+        == 0
+    )
+    assert fake.merges_solicitados == []
+
+    fake.registrar_sequencia_estados_merge(
+        153,
+        [
+            EstadoMergePullRequest(
+                mergeable="UNKNOWN", merge_state_status="UNKNOWN", estado="CLOSED"
+            )
+        ],
+    )
+    assert (
+        realizar_merge_com_ressincronizacao(
+            153,
+            "main",
+            fake,
+            dir_clone,
+            max_tentativas=2,
+            funcao_espera=lambda _: None,
+        )
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
+    assert fake.merges_solicitados == []
 
 
 def test_aguardar_e_validar_checks_pr_ignora_proprio_integrate_e_aprova_apos_pending(
@@ -201,7 +252,7 @@ def test_aguardar_e_validar_checks_pr_ignora_proprio_integrate_e_aprova_apos_pen
 
 
 def test_aguardar_e_validar_checks_pr_fail_fast_timeout_e_pr_invalido(tmp_path: Path) -> None:
-    """Garante retorno 2 para PR inválido e retorno 1 para falha de check ou timeout."""
+    """Garante retorno 2 para PR inválido e retorno 10 para falha de check ou timeout."""
     fake = ClienteGhIntegradorFake()
     arq_invalido = tmp_path / "out_invalido.txt"
     assert (
@@ -228,9 +279,11 @@ def test_aguardar_e_validar_checks_pr_fail_fast_timeout_e_pr_invalido(tmp_path: 
             funcao_espera=lambda _: None,
             caminho_github_output=arq_falha,
         )
-        == 1
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
     )
-    assert "codigo_saida=1\n" in arq_falha.read_text(encoding="utf-8")
+    assert f"codigo_saida={CODIGO_SAIDA_RECUSA_VALIDACAO}\n" in arq_falha.read_text(
+        encoding="utf-8"
+    )
 
     # Timeout quando continua pending até esgotar max_tentativas
     fake.registrar_sequencia_checks(
@@ -246,9 +299,11 @@ def test_aguardar_e_validar_checks_pr_fail_fast_timeout_e_pr_invalido(tmp_path: 
             funcao_espera=lambda _: None,
             caminho_github_output=arq_timeout,
         )
-        == 1
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
     )
-    assert "codigo_saida=1\n" in arq_timeout.read_text(encoding="utf-8")
+    assert f"codigo_saida={CODIGO_SAIDA_RECUSA_VALIDACAO}\n" in arq_timeout.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_configurar_identidade_git_bot_com_e_sem_id(tmp_path: Path) -> None:
@@ -374,7 +429,7 @@ def test_sincronizar_branch_com_base_retorna_erro_em_conflito_real(tmp_path: Pat
         check=True,
         capture_output=True,
     )
-    assert sincronizar_branch_com_base("main", dir_clone) == 1
+    assert sincronizar_branch_com_base("main", dir_clone) == CODIGO_SAIDA_RECUSA_VALIDACAO
 
 
 def test_sincronizar_branch_com_base_atualiza_submodulos_apos_merge(tmp_path: Path) -> None:
@@ -557,14 +612,20 @@ def test_aguardar_check_dco_sucesso_falha_e_timeout() -> None:
         79,
         [[CheckPullRequest(nome="DCO", bucket="fail", state="ACTION_REQUIRED")]],
     )
-    assert aguardar_check_dco(79, fake, max_tentativas=3, funcao_espera=lambda _: None) == 1
+    assert (
+        aguardar_check_dco(79, fake, max_tentativas=3, funcao_espera=lambda _: None)
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
 
     # Timeout aguardando DCO
     fake.registrar_sequencia_checks(
         80,
         [[CheckPullRequest(nome="DCO", bucket="pending", state="PENDING")]],
     )
-    assert aguardar_check_dco(80, fake, max_tentativas=2, funcao_espera=lambda _: None) == 1
+    assert (
+        aguardar_check_dco(80, fake, max_tentativas=2, funcao_espera=lambda _: None)
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
 
 
 def test_realizar_merge_com_ressincronizacao_quando_base_avanca(tmp_path: Path) -> None:
@@ -693,8 +754,87 @@ def test_realizar_merge_com_ressincronizacao_falha_em_conflito_real_ou_esgotamen
             max_tentativas=2,
             funcao_espera=lambda _: None,
         )
-        == 1
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
     )
+
+    # Esgota tentativas permanecendo CONFLICTING mesmo com sync limpo -> código 10
+    subprocess.run(["git", "merge", "--abort"], cwd=dir_clone, check=False, capture_output=True)
+    subprocess.run(["git", "checkout", "main"], cwd=dir_clone, check=True, capture_output=True)
+    fake.registrar_sequencia_estados_merge(
+        81,
+        [EstadoMergePullRequest(mergeable="CONFLICTING", merge_state_status="DIRTY")],
+    )
+    fake.registrar_sequencia_resultados_merge(81, [False])
+    assert (
+        realizar_merge_com_ressincronizacao(
+            81,
+            "main",
+            fake,
+            dir_clone,
+            max_tentativas=1,
+            funcao_espera=lambda _: None,
+        )
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
+
+
+def test_sincronizar_branch_com_base_conflito_aa_ud_retorna_10_e_generated_removido_resolve(
+    tmp_path: Path,
+) -> None:
+    """Conflito AA/UD em arquivo normal retorna código 10 (não crash 1) e deleção sob generated/ resolve via base."""
+    _, dir_clone = _criar_par_repositorios_git(tmp_path)
+
+    # Cria um arquivo generated/antigo.txt e outro arquivo normal base_ud.txt na base comum e push para origin/main
+    (dir_clone / "generated").mkdir(exist_ok=True)
+    (dir_clone / "generated" / "antigo.txt").write_text("v1\n", encoding="utf-8")
+    (dir_clone / "base_ud.txt").write_text("v1 ud\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "base com generated e ud"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    # Branch PR: modifica generated/antigo.txt, modifica base_ud.txt (UD: tem :1: e :2:, falta :3:) e adiciona novo_aa.txt (AA: falta :1:)
+    subprocess.run(
+        ["git", "checkout", "-b", "pr-aa-ud"], cwd=dir_clone, check=True, capture_output=True
+    )
+    (dir_clone / "generated" / "antigo.txt").write_text("v2 pr\n", encoding="utf-8")
+    (dir_clone / "base_ud.txt").write_text("v2 pr ud\n", encoding="utf-8")
+    (dir_clone / "novo_aa.txt").write_text("conteudo pr\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "edicao na PR"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+
+    # Main: remove generated/antigo.txt e base_ud.txt, e adiciona novo_aa.txt
+    subprocess.run(["git", "checkout", "main"], cwd=dir_clone, check=True, capture_output=True)
+    (dir_clone / "generated" / "antigo.txt").unlink()
+    (dir_clone / "base_ud.txt").unlink()
+    (dir_clone / "novo_aa.txt").write_text("conteudo main\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "remove generated e cria novo_aa na main"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    # Volta para branch da PR -> sincronizar_branch_com_base deve resolver generated/ via rm e retornar 10 para AA
+    subprocess.run(["git", "checkout", "pr-aa-ud"], cwd=dir_clone, check=True, capture_output=True)
+    rc = sincronizar_branch_com_base("main", dir_clone)
+    assert rc == CODIGO_SAIDA_RECUSA_VALIDACAO
+    assert not (dir_clone / "generated" / "antigo.txt").exists()
 
 
 def test_executar_cli_todos_subcomandos(tmp_path: Path) -> None:
@@ -716,10 +856,17 @@ def test_executar_cli_todos_subcomandos(tmp_path: Path) -> None:
     fake.registrar_id_bot("aresta-bot[bot]", "112233")
 
     arq_out = tmp_path / "gh_out.txt"
+    fake.registrar_permissao("RenatoUtsch", "admin")
     assert (
         executar_cli(
             [
-                "obter-info",
+                "validar-gatilho",
+                "--evento",
+                "issue_comment",
+                "--autor",
+                "RenatoUtsch",
+                "--corpo",
+                "/approve",
                 "--pr",
                 "78",
                 "--repo",
@@ -733,6 +880,11 @@ def test_executar_cli_todos_subcomandos(tmp_path: Path) -> None:
         )
         == 0
     )
+    conteudo_gatilho = arq_out.read_text(encoding="utf-8")
+    assert "autorizado=true\n" in conteudo_gatilho
+    assert "branch=ai-fix/issue-76\n" in conteudo_gatilho
+    assert "base_branch=main\n" in conteudo_gatilho
+    assert "pr_number=78\n" in conteudo_gatilho
 
     assert (
         executar_cli(
@@ -870,12 +1022,44 @@ def test_comando_aprovacao_em_linha_propria_aceita_approve_e_aprovar() -> None:
     assert comando_aprovacao_em_linha_propria("") is False
 
 
-def test_validar_gatilho_integracao_exige_permissao_escrita_e_linha_propria(tmp_path: Path) -> None:
-    """Valida permissão real da API em issue_comment e pull_request_review e grava GITHUB_OUTPUT."""
+def test_validar_gatilho_integracao_valida_permissao_estado_pr_e_rascunho(tmp_path: Path) -> None:
+    """Valida permissão real, comando em linha própria, estado OPEN/CLOSED/MERGED e rascunho Draft."""
     fake = ClienteGhIntegradorFake()
     fake.registrar_permissao("RenatoUtsch", "admin")
     fake.registrar_permissao("eduardoutsch", "write")
     fake.registrar_permissao("leitor", "read")
+    fake.registrar_info_pr(
+        InfoPullRequest(
+            numero=154, branch_head="feat/piloto", branch_base="main", estado="OPEN", rascunho=False
+        )
+    )
+    fake.registrar_info_pr(
+        InfoPullRequest(
+            numero=153,
+            branch_head="feat/piloto",
+            branch_base="feat/base-deletada",
+            estado="CLOSED",
+            rascunho=False,
+        )
+    )
+    fake.registrar_info_pr(
+        InfoPullRequest(
+            numero=156,
+            branch_head="feat/traducoes",
+            branch_base="main",
+            estado="MERGED",
+            rascunho=False,
+        )
+    )
+    fake.registrar_info_pr(
+        InfoPullRequest(
+            numero=160,
+            branch_head="feat/wip",
+            branch_base="main",
+            estado="OPEN",
+            rascunho=True,
+        )
+    )
 
     arq_ok = tmp_path / "out_ok.txt"
     assert (
@@ -883,56 +1067,99 @@ def test_validar_gatilho_integracao_exige_permissao_escrita_e_linha_propria(tmp_
             evento="issue_comment",
             autor="RenatoUtsch",
             corpo_comentario="/aprovar",
+            numero_pr=154,
             cliente_gh=fake,
             caminho_github_output=arq_ok,
         )
-        is True
+        == 0
     )
-    assert "autorizado=true\n" in arq_ok.read_text(encoding="utf-8")
+    conteudo_ok = arq_ok.read_text(encoding="utf-8")
+    assert "autorizado=true\n" in conteudo_ok
+    assert "branch=feat/piloto\n" in conteudo_ok
+    assert "base_branch=main\n" in conteudo_ok
+    assert "pr_number=154\n" in conteudo_ok
 
-    # Comentário sem comando em linha própria é recusado
+    # Comentário sem comando em linha própria é ignorado com retorno 0
     arq_frase = tmp_path / "out_frase.txt"
     assert (
         validar_gatilho_integracao(
             evento="issue_comment",
             autor="RenatoUtsch",
             corpo_comentario="não use /approve agora",
+            numero_pr=154,
             cliente_gh=fake,
             caminho_github_output=arq_frase,
         )
-        is False
+        == 0
     )
     assert "autorizado=false\n" in arq_frase.read_text(encoding="utf-8")
 
-    # Usuário somente-leitura é recusado mesmo com comando válido
+    # Usuário somente-leitura é recusado sem erro de infraestrutura
+    arq_leitor = tmp_path / "out_leitor.txt"
     assert (
         validar_gatilho_integracao(
             evento="issue_comment",
             autor="leitor",
             corpo_comentario="/approve",
+            numero_pr=154,
             cliente_gh=fake,
+            caminho_github_output=arq_leitor,
         )
-        is False
+        == 0
     )
+    assert "autorizado=false\n" in arq_leitor.read_text(encoding="utf-8")
 
-    # Revisão aprovada exige permissão de escrita
+    # PR CLOSED e PR MERGED são ignoradas de forma idempotente (exit 0, autorizado=false)
+    for num_pr_encerrada in (153, 156):
+        arq_enc = tmp_path / f"out_{num_pr_encerrada}.txt"
+        assert (
+            validar_gatilho_integracao(
+                evento="issue_comment",
+                autor="RenatoUtsch",
+                corpo_comentario="/approve",
+                numero_pr=num_pr_encerrada,
+                cliente_gh=fake,
+                caminho_github_output=arq_enc,
+            )
+            == 0
+        )
+        assert "autorizado=false\n" in arq_enc.read_text(encoding="utf-8")
+
+    # PR Draft retorna código 10 (recusa legítima de validação [VALIDACAO_PR])
+    arq_draft = tmp_path / "out_draft.txt"
+    assert (
+        validar_gatilho_integracao(
+            evento="issue_comment",
+            autor="RenatoUtsch",
+            corpo_comentario="/approve",
+            numero_pr=160,
+            cliente_gh=fake,
+            caminho_github_output=arq_draft,
+        )
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
+    assert "autorizado=false\n" in arq_draft.read_text(encoding="utf-8")
+
+    # Revisão aprovada exige permissão de escrita e PR aberta
     assert (
         validar_gatilho_integracao(
             evento="pull_request_review",
             autor="eduardoutsch",
             corpo_comentario="",
+            numero_pr=154,
             cliente_gh=fake,
         )
-        is True
+        == 0
     )
     assert (
         validar_gatilho_integracao(
             evento="pull_request_review",
             autor="leitor",
             corpo_comentario="",
+            numero_pr=154,
             cliente_gh=fake,
         )
-        is False
+        == 0
     )
 
 
@@ -958,7 +1185,16 @@ def test_cliente_gh_integrador_obter_permissao_usuario_e_cli_validar_gatilho(
 
     fake = ClienteGhIntegradorFake()
     fake.registrar_permissao("RenatoUtsch", "write")
-    arq_out = tmp_path / "cli_gatilho.txt"
+    fake.registrar_info_pr(
+        InfoPullRequest(
+            numero=160,
+            branch_head="feat/wip",
+            branch_base="main",
+            estado="OPEN",
+            rascunho=True,
+        )
+    )
+    arq_out = tmp_path / "cli_gatilho_draft.txt"
     codigo = executar_cli(
         [
             "validar-gatilho",
@@ -970,11 +1206,250 @@ def test_cliente_gh_integrador_obter_permissao_usuario_e_cli_validar_gatilho(
             "RenatoUtsch",
             "--corpo",
             "/aprovar",
+            "--pr",
+            "160",
             "--github-output",
             str(arq_out),
         ],
         cliente_gh=fake,
         diretorio_repo=tmp_path,
     )
-    assert codigo == 0
-    assert "autorizado=true\n" in arq_out.read_text(encoding="utf-8")
+    assert codigo == CODIGO_SAIDA_RECUSA_VALIDACAO
+    assert "autorizado=false\n" in arq_out.read_text(encoding="utf-8")
+
+
+def test_obter_pastas_alteradas_pr_git_3dot_multiplos_commits_utf8_renomeacao_e_merge(
+    tmp_path: Path,
+) -> None:
+    """
+    Garante que `obter_pastas_alteradas_pr` usa diff 3-dot (merge-base), captura todos os commits
+    da PR (inclusive UTF-8/espaços, renomeações com --no-renames e merges intermediários da base),
+    ignora arquivos soltos em `database/` e não inclui croquis alterados concorrentemente na base.
+    """
+    _, dir_clone = _criar_par_repositorios_git(tmp_path)
+
+    # Cria estrutura inicial com croqui_velho na main
+    (dir_clone / "database" / "croqui_velho").mkdir(parents=True)
+    (dir_clone / "database" / "croqui_velho" / "croqui.yaml").write_text(
+        "id: croqui_velho\n", encoding="utf-8"
+    )
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "chore: adiciona croqui_velho"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    # Branch da PR faz múltiplos commits:
+    # 1) Edita croqui_a e adiciona arquivo solto database/README.md (deve ser ignorado)
+    # 2) Adiciona arquivo UTF-8 com espaço em croqui_c/imagens/setor ação/foto 1.webp
+    # 3) Renomeia croqui_velho -> croqui_novo (com --no-renames ambos devem aparecer)
+    subprocess.run(
+        ["git", "checkout", "-b", "feat/multiplos-commits"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    (dir_clone / "database" / "croqui_a" / "setor.md").write_text("v2\n", encoding="utf-8")
+    (dir_clone / "database" / "README.md").write_text("# Docs\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: commit 1"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+
+    (dir_clone / "database" / "croqui_c" / "imagens" / "setor ação").mkdir(parents=True)
+    (dir_clone / "database" / "croqui_c" / "imagens" / "setor ação" / "foto 1.webp").write_bytes(
+        b"webp"
+    )
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: commit 2 utf8"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+
+    (dir_clone / "database" / "croqui_novo").mkdir(parents=True)
+    subprocess.run(
+        ["git", "mv", "database/croqui_velho/croqui.yaml", "database/croqui_novo/croqui.yaml"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: commit 3 rename"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+
+    # Enquanto isso, a main avança alterando database/croqui_b (NÃO pode aparecer no diff 3-dot!)
+    subprocess.run(["git", "checkout", "main"], cwd=dir_clone, check=True, capture_output=True)
+    (dir_clone / "database" / "croqui_b").mkdir(parents=True)
+    (dir_clone / "database" / "croqui_b" / "croqui.yaml").write_text(
+        "id: croqui_b\n", encoding="utf-8"
+    )
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: outro PR na main"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "origin", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    # Volta para a PR e valida diff 3-dot antes de sincronizar com main
+    subprocess.run(
+        ["git", "checkout", "feat/multiplos-commits"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    arq_out = tmp_path / "changed_out.txt"
+    pastas = obter_pastas_alteradas_pr(
+        "main",
+        dir_clone,
+        caminho_github_output=arq_out,
+    )
+    assert pastas == [
+        "database/croqui_a",
+        "database/croqui_c",
+        "database/croqui_novo",
+        "database/croqui_velho",
+    ]
+    conteudo_out = arq_out.read_text(encoding="utf-8")
+    assert "any_changed=true\n" in conteudo_out
+    assert (
+        "all_changed_files=database/croqui_a database/croqui_c "
+        "database/croqui_novo database/croqui_velho\n" in conteudo_out
+    )
+
+    # Faz merge intermediário de origin/main na PR e adiciona commit 4 em croqui_d -> croqui_b segue fora!
+    subprocess.run(
+        ["git", "merge", "--no-edit", "origin/main"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    (dir_clone / "database" / "croqui_d").mkdir(parents=True)
+    (dir_clone / "database" / "croqui_d" / "croqui.yaml").write_text(
+        "id: croqui_d\n", encoding="utf-8"
+    )
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: commit 4 apos merge"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    pastas_pos_merge = obter_pastas_alteradas_pr("main", dir_clone)
+    assert pastas_pos_merge == [
+        "database/croqui_a",
+        "database/croqui_c",
+        "database/croqui_d",
+        "database/croqui_novo",
+        "database/croqui_velho",
+    ]
+
+
+def test_cli_arquivos_alterados_diff_vazio_head_ref_explicito_e_sem_blobs(tmp_path: Path) -> None:
+    """Garante CLI `arquivos-alterados` sem --repo, diff vazio, --head-ref explícito e --sem-blobs."""
+    dir_origin, dir_clone = _criar_par_repositorios_git(tmp_path)
+    # Habilita suporte a --filter=blob:none no repositório bare local para testar --sem-blobs de verdade
+    subprocess.run(
+        ["git", "config", "uploadpack.allowFilter", "true"],
+        cwd=dir_origin,
+        check=True,
+    )
+
+    # Branch só com alteração fora de database/ e arquivo solto database/README.md -> diff vazio
+    subprocess.run(
+        ["git", "checkout", "-b", "feat/sem-croquis"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    (dir_clone / "README.md").write_text("# Raiz\n", encoding="utf-8")
+    (dir_clone / "database" / "README.md").write_text("# Solto\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "docs: sem croquis"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+
+    arq_vazio = tmp_path / "out_vazio.txt"
+    assert (
+        executar_cli(
+            [
+                "arquivos-alterados",
+                "--base-branch",
+                "main",
+                "--prefixo",
+                "database",
+                "--profundidade-max",
+                "2",
+                "--github-output",
+                str(arq_vazio),
+            ],
+            diretorio_repo=dir_clone,
+        )
+        == 0
+    )
+    conteudo_vazio = arq_vazio.read_text(encoding="utf-8")
+    assert "any_changed=false\n" in conteudo_vazio
+    assert "all_changed_files=\n" in conteudo_vazio
+
+    # Simula pr-db-validator: branch PR altera croqui_a, mas HEAD está em merge commit sintético
+    subprocess.run(
+        ["git", "checkout", "-b", "feat/head-explicito", "main"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    (dir_clone / "database" / "croqui_a" / "setor.md").write_text("novo\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=dir_clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: altera croqui_a"],
+        cwd=dir_clone,
+        check=True,
+        capture_output=True,
+    )
+    head_sha = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=dir_clone, text=True
+    ).strip()
+    subprocess.run(
+        ["git", "checkout", "--detach", "main"], cwd=dir_clone, check=True, capture_output=True
+    )
+
+    arq_head = tmp_path / "out_head.txt"
+    assert (
+        executar_cli(
+            [
+                "arquivos-alterados",
+                "--base-branch",
+                "main",
+                "--head-ref",
+                head_sha,
+                "--diretorio-repo",
+                str(dir_clone),
+                "--sem-blobs",
+                "--github-output",
+                str(arq_head),
+            ],
+        )
+        == 0
+    )
+    conteudo_head = arq_head.read_text(encoding="utf-8")
+    assert "any_changed=true\n" in conteudo_head
+    assert "all_changed_files=database/croqui_a\n" in conteudo_head

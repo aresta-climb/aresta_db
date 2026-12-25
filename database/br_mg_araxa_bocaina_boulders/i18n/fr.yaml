@@ -1,0 +1,558 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  0ZG7GOwDmItMMC:
+    descricao:
+      texto: Même départ que Cabelinho en sortant tout droit par le trou.
+      hash_origem: 57a0b2b4b6cffb13
+      origem: ia
+  117Soh4aoEHw6l:
+    descricao:
+      texto: Départ accroupi mains sur deux bacs, puis suivre une fissure diagonale
+        vers la gauche sur des bacs.
+      hash_origem: bb314ac46da48eda
+      origem: ia
+  29ZNcyB4GZmTNv:
+    descricao:
+      texto: Départ accroupi les deux mains sur de bonnes prises latérales puis sortie
+        à gauche de la plante.
+      hash_origem: ae7c252bc8fe578d
+      origem: ia
+  2ORMfj30jI9Ore:
+    descricao:
+      texto: Départ de Tiro ao Alvo SDS puis vers la droite.
+      hash_origem: 9754c465d2d26c02
+      origem: ia
+  2cKX9mHLW4grYR:
+    descricao:
+      texto: Même départ que Tiro ao Alvo, partir à droite par le bas et sortir dans
+        Carvoeiro.
+      hash_origem: 3cb54b9d44dced71
+      origem: ia
+  2xjIUndpQYgyn3:
+    descricao:
+      texto: Départ allongé sur un bac, progresser vers la gauche en passant derrière
+        l'arbre puis sortir dans Mágico de Oz.
+      hash_origem: 65b2914cd5ffa216
+      origem: ia
+  4UGPBAPaXeN7Fu:
+    descricao:
+      texto: Départ de País das Maravilhas puis réta tout droit sur le bloc.
+      hash_origem: c98f54ea771add58
+      origem: ia
+  5j5RDqWyI5pH6E:
+    descricao:
+      texto: Départ accroupi main gauche dans un trou fuyant et l'autre main sur une
+        mauvaise réglette.
+      hash_origem: 7e0c08ebf59fbbb0
+      origem: ia
+  5ycigquFoRkj5h:
+    descricao:
+      texto: Départ accroupi main gauche sur une réglette fuyante et main droite sur
+        une réglette d'une demi-phalange avec talon à la main droite, puis tout droit
+        dans la ligne.
+      hash_origem: b48b3029d0c2aa35
+      origem: ia
+  6MTjT97QEndL2p:
+    descricao:
+      texto: Départ accroupi mains sur un bac à gauche du bloc, traverser vers la
+        droite puis sortir au centre du bloc par le boulder Atitude no Trecho.
+      hash_origem: cae16278e28652a9
+      origem: ia
+  6yo0LWv0gVeMFC:
+    conteudo:
+      texto: |-
+        # Introduction
+
+        Le **Bocaina Park** est un parc privé dédié aux sports, aux loisirs et au bien-être, situé à 30 km du centre d'Araxá, au pied de la Serra da Bocaina. Il est né d'un rêve et de l'union d'amis grimpeurs locaux qui ont commencé à développer le site il y a environ 15 ans en ouvrant les premières voies et secteurs d'escalade, en aménageant des sentiers d'accès et en entretenant de bonnes relations avec la communauté locale, tout en menant un travail de reboisement, de préservation de la faune et de la flore et de sensibilisation des visiteurs.
+
+        Il a été créé pour promouvoir les sports de montagne dans la Serra da Bocaina par une pratique responsable en milieu naturel et pour dynamiser le tourisme sportif de la ville grâce à des événements de qualité et une communication efficace, tout en encourageant la santé et la durabilité. Après ce travail de structuration et d'aménagement, de nombreuses activités de pleine nature peuvent y être pratiquées : escalade, highline, course à pied, randonnée, VTT, vol libre, méditation et détente, en contact direct avec la nature.
+
+        Aujourd'hui, le **Bocaina Park** propose des hébergements avec le **Camping Bocaina**, doté d'infrastructures adaptées et confortables pour les visiteurs, un espace restauration avec l'**Açaí Bocaina** ouvert du mercredi au dimanche (snacks, açaís, boissons, déjeuners et dîners), ainsi que la maison des gardiens, destinée aux personnes qui veillent sur le Bocaina Park et la Serra da Bocaina.
+
+        Le **Bocaina Park** se trouve au cœur d'un environnement naturel préservé. Notre objectif est de laisser aux générations futures un lieu encore plus beau et mieux préservé qu'à notre arrivée. Pour cela, nous demandons à chacun d'agir de manière responsable, d'économiser l'eau, de respecter chaque animal rencontré et de protéger toutes les formes de vie qui nous entourent.
+
+        ![Cotations des blocs dans le topo](imagens/introducao_p1.webp)
+      hash_origem: 10457f356b7d64e3
+      origem: ia
+    titulo:
+      texto: Introduction
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  7IQF5461NCjoKE:
+    descricao:
+      texto: Départ assis main gauche sur une réglette et main droite sur une petite
+        pince, suite vers un plat puis réta tout droit.
+      hash_origem: 88cd703cdb610053
+      origem: ia
+  8515Gc96pebpim:
+    descricao:
+      texto: Départ de Pretinho Irlandês en allant chercher une pince à droite de
+        la prise de départ, puis enchaînement de rebords fuyants et sortie au centre
+        du bloc.
+      hash_origem: 6cb7615bfb9dea4e
+      origem: ia
+  856X9ItsIwIOP6:
+    descricao:
+      texto: Départ debout main gauche sur le bec et main droite sur une petite pince
+        à hauteur de la hanche, réta tout droit puis suivre jusqu'au bout du bloc.
+      hash_origem: 8534e35d813b2e94
+      origem: ia
+  8UHJ6PhNPy64mY:
+    descricao:
+      texto: Départ accroupi les deux mains sur un bac, continuer tout droit par un
+        rebord latéral puis sortir à gauche sur le haut du bloc.
+      hash_origem: ba78918fccebedfb
+      origem: ia
+  A5CATmQ4mbzcON:
+    descricao:
+      texto: Départ assis mains sur deux petits becs bas à gauche du bloc, puis tout
+        droit.
+      hash_origem: 2e6956a62a8f216f
+      origem: ia
+  AzAsVbpRR8NCmD:
+    descricao:
+      texto: Départ accroupi sur de bonnes réglettes puis tout droit.
+      hash_origem: 3902c6d9324441cc
+      origem: ia
+  BOIeQZAXjE3hh3:
+    descricao:
+      texto: Départ de Sucrilhos no Prato en traversée vers la droite avec sortie
+        dans Loboulder.
+      hash_origem: de3e77e91b636596
+      origem: ia
+  CBzxeV1m1nvHB0:
+    descricao:
+      texto: Départ main gauche sur une écaille dans la fissure, main droite sur un
+        bac bas avec talon gauche à hauteur de la main gauche, puis sortie dans Siri
+        Queijo.
+      hash_origem: 99e34502512a4381
+      origem: ia
+  DospLln4vrrRIa:
+    descricao:
+      texto: Départ debout à gauche du bloc mains sur des bacs, suivre l'arête par
+        le haut et sortir au centre du bloc.
+      hash_origem: 26d2ae01d39e25a6
+      origem: ia
+  DsRz9n1F0hk9Kt:
+    descricao:
+      texto: Départ de Jamaica Abaixo de Zero avec sortie à gauche de Taiti.
+      hash_origem: eab3067bc578d667
+      origem: ia
+  G3zhgcl1o5S4XO:
+    descricao:
+      texto: Départ assis main gauche sur un rebord en compression et main droite
+        sur une réglette ouverte au-dessus de la tête.
+      hash_origem: 738787e9715d7a0a
+      origem: ia
+  GdAqgqzZrqm0Yz:
+    descricao:
+      texto: Départ de Sananga avec sortie dans Família Bocaina.
+      hash_origem: 02874166d8961778
+      origem: ia
+  HLaAx8pUzCP1HW:
+    descricao:
+      texto: Départ assis en enlaçant l'arête au milieu du bloc ; faire le premier
+        mouvement vers le haut du rocher, sortir vers la droite puis réta dans Cabelinho.
+      hash_origem: db1fcb2706d5d492
+      origem: ia
+  IiN1qRHwQtfZVL:
+    descricao:
+      texto: Départ mains et talon gauche sur un gros rebord, puis progression vers
+        la droite sur un bac et sortie sur le flanc du bloc.
+      hash_origem: 51cc6e2cfc4b672c
+      origem: ia
+  IwY9w2QhEZzvh9:
+    descricao:
+      texto: Départ accroupi mains jointes sur un bac, réta tout droit sur le bloc.
+      hash_origem: 960b8225cc2c3bc4
+      origem: ia
+  KZZyZqWtJhhWkP:
+    descricao:
+      texto: Départ debout à droite du bloc, main droite sur une pince fuyante et
+        main gauche sur un rebord en équilibre, puis progression par la gauche.
+      hash_origem: 5898ba5946a4a773
+      origem: ia
+  MGBLQ4vEOLrN9U:
+    descricao:
+      texto: Départ accroupi mains jointes sur un bon rebord à droite du bloc, suivre
+        la fissure diagonale vers la droite puis sortir sur la proue.
+      hash_origem: 4c21c1df86ee9d5c
+      origem: ia
+  NAPbrgh5a6Ud79:
+    descricao:
+      texto: Départ assis sur des rebords fuyants en traversant vers la gauche par
+        un enchaînement de réglettes au milieu du bloc, puis sortie sur un gros plat.
+      hash_origem: c0436436bcc151f4
+      origem: ia
+  O66zZHjt63eW4R:
+    descricao:
+      texto: Départ debout mains sur des réglettes inversées.
+      hash_origem: f883854d5d5adf36
+      origem: ia
+  OfkdNUdYCH06Je:
+    descricao:
+      texto: Départ accroupi main droite sur une prise latérale et main gauche sur
+        l'arête.
+      hash_origem: 921d374f479bdd22
+      origem: ia
+  P44HuqThR8jWbr:
+    descricao:
+      texto: Départ de Sananga avec sortie dans Índios.
+      hash_origem: e20662607ec61bb4
+      origem: ia
+  QYL7kqYr4eEYYo:
+    descricao:
+      texto: Départ mains sur des réglettes inversées et pieds en contre-pointe sur
+        un gros rebord, puis suite par Exquadrilha da Fumaça.
+      hash_origem: 898418a667861984
+      origem: ia
+  QfQqepKuxSJctO:
+    descricao:
+      texto: Départ allongé main gauche en pince sur le bord et main droite sur un
+        rebord inversé.
+      hash_origem: f83bd442e62596c5
+      origem: ia
+  Qi1Q0PDMpfliDb:
+    descricao:
+      texto: Départ de Sucrilhos no Prato et sortie dans Titan.
+      hash_origem: decd8b67700bfef9
+      origem: ia
+  RRwb7eFUdX7AXb:
+    descricao:
+      texto: Même départ que Sexto Sentido, traversée horizontale par le bas puis
+        entrée dans Cabeludo.
+      hash_origem: 1dbf8091ff44d260
+      origem: ia
+  RTN0rNb2gB7IHF:
+    descricao:
+      texto: Départ debout sur des réglettes sur l'arête, montée vers un plat puis
+        réta tout droit.
+      hash_origem: 0bfa5c641e7ff490
+      origem: ia
+  RgVlqgXPTuKESi:
+    descricao:
+      texto: Départ de Bem-Vindo en suivant le rebord ou la fissure horizontale bien
+        marquée, puis sortie dans Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  RoRaerpVLHnnMi:
+    descricao:
+      texto: Départ assis main droite sur une réglette latérale blanche et main gauche
+        près des pierres.
+      hash_origem: 7c7c5c307981e688
+      origem: ia
+  SFtPEGjCitlzP3:
+    descricao:
+      texto: Même prise de départ que Tiro ao Alvo puis traversée vers la droite.
+      hash_origem: b1c04236f71daf99
+      origem: ia
+  SSurNg0H2HrJVd:
+    descricao:
+      texto: Départ assis main gauche en pince et main droite sur une petite réglette,
+        sortie à droite du bloc.
+      hash_origem: 04e07a7a06f3d773
+      origem: ia
+  Svg4YvJNez9SA3:
+    descricao:
+      texto: Départ d'Atitude no Trecho et progression vers la gauche.
+      hash_origem: 4b492418ff1f7ec3
+      origem: ia
+  T2lual8WiIOiry:
+    descricao:
+      texto: Départ de Mágico de Oz SDS, suivre la fissure vers la droite puis sortir
+        dans Capim Gordura.
+      hash_origem: b613540367d0e818
+      origem: ia
+  TJILQg2IZpx8hu:
+    descricao:
+      texto: Départ debout mains sur des bacs et sortie dans le trou au milieu du
+        bloc.
+      hash_origem: c651bb22f9f0b16c
+      origem: ia
+  TdBZjNMFkAaV9D:
+    descricao:
+      texto: Départ de Bem-Vindo puis passage sur la face gauche du bloc pour en sortir
+        par celle-ci.
+      hash_origem: 62afd81604aa3db2
+      origem: ia
+  TjFAiTenlAVwZH:
+    descricao:
+      texto: Départ assis les mains sur deux rebords fuyants, sortie dans Pretinho
+        Irlandês.
+      hash_origem: cee9dadba242a1aa
+      origem: ia
+  Us7eEYwZ3svDyE:
+    descricao:
+      texto: Départ debout main gauche sur une petite réglette en gaston ou sur un
+        petit bec, et main droite sur une petite réglette plate.
+      hash_origem: 0d83103941c3473c
+      origem: ia
+  V70c8EexH7sQPh:
+    descricao:
+      texto: Départ de Pedrada, puis enchaînement de rebords et de réglettes par le
+        bas du bloc avec sortie sur l'arête gauche.
+      hash_origem: 82c512124192d4e5
+      origem: ia
+  VqmaFZ1yRS22vT:
+    descricao:
+      texto: Départ assis main gauche sur un rebord, main droite sur une réglette
+        et talon gauche à hauteur de la main gauche ; passer par les trous dans le
+        toit, rejoindre une prise triangulaire et sortir dans Trip Eterna.
+      hash_origem: 53f9dd8a87b0ad3f
+      origem: ia
+  VrjDDeA6mDcMnW:
+    descricao:
+      texto: Départ assis main gauche sur une réglette et main droite sur un petit
+        rebord, monter tout droit et sortir dans Taiti.
+      hash_origem: 43ad5ee65927bce0
+      origem: ia
+  WRQQlvWvCjpt2F:
+    descricao:
+      texto: Départ accroupi les deux mains jointes sur un cristal puis tout droit
+        (au milieu du bloc).
+      hash_origem: b429108a2783a87e
+      origem: ia
+  X1QTk7WvgkT0M3:
+    descricao:
+      texto: Départ accroupi main gauche sur un plat avec talon gauche à côté de la
+        main, et main droite sur une réglette dans le toit.
+      hash_origem: cec9197861a574e9
+      origem: ia
+  Xww11j8447XPSm:
+    descricao:
+      texto: Départ de Não Contava com Minha Astúcia en traversée vers la gauche,
+        puis sortie dans Maltodextrina.
+      hash_origem: 3c2ebfbc5d95776b
+      origem: ia
+  Y3BeD4xfjXO9RJ:
+    descricao:
+      texto: Départ accroupi mains jointes sur un bac.
+      hash_origem: f8bc27b6587faf62
+      origem: ia
+  ZLg4DW5jK5sKLO:
+    descricao:
+      texto: Départ de Carvoeiro puis traversée vers la droite en contournant le bloc.
+      hash_origem: f6234c5c75efd166
+      origem: ia
+  aAcYxTKwQP83PQ:
+    descricao:
+      texto: Départ d'Açaí Bocaina puis traversée par le bas vers la droite avec sortie
+        au sommet à la fin.
+      hash_origem: 054c7e413d72c007
+      origem: ia
+  bSbc4MZmq3iZ0S:
+    descricao:
+      texto: Départ de Tiro ao Alvo SDS et sortie dans Carvoeiro.
+      hash_origem: 2a20955c238ebc1c
+      origem: ia
+  by58o53yonMjhI:
+    descricao:
+      texto: Départ assis mains sur des réglettes sous le bac de Maltodextrina, puis
+        réta tout droit.
+      hash_origem: 388b3491dadc14df
+      origem: ia
+  e5osFqSTv1yRnl:
+    descricao:
+      texto: Départ assis main gauche sur une petite réglette et main droite sur une
+        réglette lisse avec le pied gauche haut.
+      hash_origem: dd640a3ed6c9934d
+      origem: ia
+  eRcNyzQkVgSLH2:
+    descricao:
+      texto: Départ accroupi les deux mains jointes sur un bac sur le petit bloc,
+        puis passage vers Pressão Enrustida sur le bloc de gauche.
+      hash_origem: 50eed702b19cb7d8
+      origem: ia
+  fRmptXErasQlWb:
+    descricao:
+      texto: Départ accroupi mains jointes sur un rebord bas puis tout droit le long
+        de l'arête.
+      hash_origem: 82fc1062b0dc29a7
+      origem: ia
+  gRvZz219LrdWkq:
+    descricao:
+      texto: Départ de Bem-Vindo en suivant le rebord ou la fissure horizontale bien
+        marquée, puis sortie dans Tiro ao Alvo.
+      hash_origem: 720fe06f151cc4f8
+      origem: ia
+  gzZh0ZCP9laU76:
+    descricao:
+      texto: Départ assis les deux mains sur une grande réglette basse et talon gauche
+        plus haut que les mains, sortie dans Trip Eterna.
+      hash_origem: 08d1d194a5800024
+      origem: ia
+  hGMouLYyRGoSf8:
+    descricao:
+      texto: Départ debout mains sur des réglettes inversées.
+      hash_origem: d1c984c9794314f1
+      origem: ia
+  i73Feh4FJLDh9q:
+    descricao:
+      texto: Départ de l'arête à droite du bloc et remontée le long de l'arête jusqu'au
+        sommet.
+      hash_origem: 75c017043d93d424
+      origem: ia
+  iTuKSE2ptAEKMC:
+    descricao:
+      texto: Départ assis mains sur un bac à droite du bloc puis tout droit.
+      hash_origem: c488b1f2932dc600
+      origem: ia
+  jEKmEQkJzKkbof:
+    descricao:
+      texto: Départ de Bem-Vindo avec sortie dans Família Bocaina.
+      hash_origem: ad3968113a31eee2
+      origem: ia
+  kCkw4BwSQ66JQY:
+    descricao:
+      texto: Départ assis main droite sur une bonne réglette et main gauche jointe
+        sur la même prise, en sortant vers une prise d'épaule à gauche.
+      hash_origem: deac59f2059eca00
+      origem: ia
+  kaJQu4BSLLt921:
+    descricao:
+      texto: Départ allongé main gauche en pince et main droite sur la même prise
+        en réglette latérale.
+      hash_origem: 4c5292a5059d6c53
+      origem: ia
+  mTlIhLNDau9a7w:
+    descricao:
+      texto: Départ debout main gauche sur une petite réglette et main droite dans
+        un monodoigt.
+      hash_origem: cf3b00ceff218ea3
+      origem: ia
+  oBDvmaSNCEMWU2:
+    descricao:
+      texto: Départ debout mains sur un plat et réta tout droit.
+      hash_origem: 0e7ffeb91d03fca4
+      origem: ia
+  oBeEnbJK7Ff3ln:
+    descricao:
+      texto: Départ de Loboulder en traversée vers la gauche avec sortie dans Sucrilhos
+        no Prato.
+      hash_origem: f56f92af548e6b94
+      origem: ia
+  oihqByvJ1urkov:
+    descricao:
+      texto: Départ de País das Maravilhas et suivre la fissure vers la droite.
+      hash_origem: 87249a6584f67aab
+      origem: ia
+  oyCb72FtUENKNi:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partenaires et Soutiens
+
+        ![Sponsors](imagens/patrocinadores_p0.webp)
+      hash_origem: 6bcc6475fe5ea5f5
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        # Topo de Bloc - Bocaina Park
+
+        ![Couverture](imagens/capa_p0.webp)
+      hash_origem: 5a19ca523fa82393
+      origem: ia
+    resumo:
+      texto: Le Bocaina Park est un parc privé dédié aux sports, aux loisirs et au
+        bien-être, situé à 30 km d'Araxá, au pied de la Serra da Bocaina.
+      hash_origem: 0a2dc460e353dbf9
+      origem: ia
+  pFT4K0gXcVlXqx:
+    descricao:
+      texto: Départ de Pretinho Irlandês en allant chercher une pince à droite de
+        la prise de départ, puis rebords fuyants et sortie à droite du bloc.
+      hash_origem: 19519b5ab996d29a
+      origem: ia
+  pSI1abxmrFvsOU:
+    descricao:
+      texto: Départ assis mains jointes sur un grand rebord, enchaîner sur des rebords
+        lisses puis sortir à gauche sur le bloc.
+      hash_origem: e7b2777c7acc1b50
+      origem: ia
+  qgrWA0Q4i3kqjy:
+    descricao:
+      texto: Départ debout main gauche sur une réglette inversée et main droite sur
+        une pince inversée.
+      hash_origem: b70d413c59a9959d
+      origem: ia
+  qtBT8cki30jCS4:
+    descricao:
+      texto: Départ de Bem-Vindo et sortie dans Índios.
+      hash_origem: 2af1a6abe346814a
+      origem: ia
+  rZvDU2nJVOIFQX:
+    descricao:
+      texto: Même départ que Haiti en suivant l'arête sur des réglettes latérales
+        puis réta tout droit.
+      hash_origem: 7c895e341f322fb6
+      origem: ia
+  sfuUfKtINgLQAG:
+    descricao:
+      texto: Départ de Pretinho Irlandês en suivant les premiers mouvements dans la
+        fissure droite, puis sortie à droite.
+      hash_origem: 98b93ba6410a85f3
+      origem: ia
+  sxhUDsLNV6XgFD:
+    descricao:
+      texto: Départ mains jointes sur une bonne réglette, suivi d'un enchaînement
+        de réglette et de bac avec réta au milieu du bloc.
+      hash_origem: a4dc9780ccab5f3f
+      origem: ia
+  ts4kATktgPOmh1:
+    descricao:
+      texto: Départ debout mains sur des réglettes sur le gros rebord.
+      hash_origem: 8bc186a3ae3a02bd
+      origem: ia
+  uOVZG4RDG9ESRh:
+    descricao:
+      texto: Départ d'Exquadrilha da Fumaça et sortie dans Planet Hemp.
+      hash_origem: efa2608a90b2448b
+      origem: ia
+  uZFuQjlORYOybS:
+    descricao:
+      texto: Départ mains dans les trous de l'écaille, suite vers un bac et réta tout
+        droit sur la proue.
+      hash_origem: 8cec6de79a3bd985
+      origem: ia
+  vN7FOp4blYdvKc:
+    descricao:
+      texto: Départ assis les deux mains jointes sur une mauvaise réglette en rebord,
+        avec de mauvais pieds.
+      hash_origem: 7707abffec5caa62
+      origem: ia
+  whjMmhNnbP413h:
+    descricao:
+      texto: Départ de Jamaica Abaixo de Zero en allant vers la droite puis sortie
+        dans Haiti.
+      hash_origem: c8f3014ec99fc2f8
+      origem: ia
+  wlNV7GJit7OnuN:
+    descricao:
+      texto: Départ assis mains jointes sur un bac inversé dans le toit.
+      hash_origem: 4b44ad93c3be69a2
+      origem: ia
+  x3ZGinJzvhJ6jZ:
+    descricao:
+      texto: Départ de Maltodextrina puis sortie dans Não Contava com Minha Astúcia.
+      hash_origem: 1103b17374e71a83
+      origem: ia
+  yVtsgImLqEpT3L:
+    descricao:
+      texto: Départ mains dans les trous de l'écaille, suite vers un bac et sortie
+        à droite du bloc.
+      hash_origem: 03c30c92b44afbb3
+      origem: ia
+  ykABlKVEdX4WnL:
+    descricao:
+      texto: Même départ que Taiti en continuant à gauche jusqu'à des rebords fuyants
+        puis réta tout droit.
+      hash_origem: 41c7d1021a861bd2
+      origem: ia
+  zgPCV5sX3RT5mv:
+    descricao:
+      texto: Départ assis main droite sur une petite réglette et talon gauche près
+        de la main gauche sur un bac ; monter tout droit en passant par la réglette
+        de la fissure verticale.
+      hash_origem: 281274a97a8d39f0
+      origem: ia

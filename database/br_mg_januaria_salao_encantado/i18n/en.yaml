@@ -1,0 +1,249 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: en
+entidades:
+  1baocvuoCNt7bQ:
+    descricao:
+      texto: Bolted route. Best to start with the first quickdraw pre-clipped.
+      hash_origem: 232fce4491adf26f
+      origem: ia
+  2D521Xlwq8lN5s:
+    descricao:
+      texto: This sector gets sun almost all day. Best time to climb here is early
+        morning or after 3:00 PM.
+      hash_origem: c93a8d79440e0dfe
+      origem: ia
+  2rlpBgU5hNcUwv:
+    descricao:
+      texto: Full-length, long route. Demands a mix of endurance and technique.
+      hash_origem: ca5f5f5b9399ddca
+      origem: ia
+  4PFqO3P6FE6Em9:
+    descricao:
+      texto: Classic route of the sector.
+      hash_origem: 530ca2be0d52bc2a
+      origem: ia
+  4Q43gZOQLpXNWl:
+    descricao:
+      texto: Long, technical route with a crack halfway up the wall. Great option
+        for climbers pushing into Brazilian 8th grade.
+      hash_origem: 9ffa666c2154e691
+      origem: ia
+  8ZUM9SsP3fzMEc:
+    descricao:
+      texto: First bolted route above Filha do Sol.
+      hash_origem: d0d709b6312bcc71
+      origem: ia
+  8uQG2vjFzTLthZ:
+    descricao:
+      texto: Route on the arête.
+      hash_origem: b19aac45c13d3d80
+      origem: ia
+  9e4ASTVQCsj4ta:
+    descricao:
+      texto: Ends slightly higher than Dom Quixote.
+      hash_origem: 70771f5a55eb5f9c
+      origem: ia
+  9qMhOYyJ0FJwV1:
+    descricao:
+      texto: Route on top of the plateau.
+      hash_origem: 740e2203924e7bed
+      origem: ia
+  B9Q8AHcjq7GRpP:
+    descricao:
+      texto: Last route on the wall.
+      hash_origem: 282576c789737210
+      origem: ia
+  CcTCoFRXGogA0B:
+    descricao:
+      texto: Route on the left arête of the plateau.
+      hash_origem: f3fafbd2eefed6c8
+      origem: ia
+  Ci8Cw1vDC8e6ay:
+    conteudo:
+      texto: |-
+        # SALÃO ENCANTADO CLIMBING TOPO – JANUÁRIA MG
+
+        ![AENMG](imagens/infos_p0_i1.webp)
+
+        ![EQUILÍBRIO NATURAL](imagens/infos_p0_i0.webp)
+
+        ## Important!!
+        The Salão Encantado area has **sandflies** (*mosquito palha*).
+        **Using insect repellent is strictly necessary to avoid bites.**
+        Wearing long-sleeved shirts and pants is strongly advised.
+
+        Temperatures can get quite hot around midday. Bring plenty of water to stay hydrated.
+
+        ## How to get there
+        **By car.** From Montes Claros, head toward the Distrito Industrial (Av. João 23) to the cement factory. Drive past the factory and continue on highway BR 135 toward Januária. The first town is Mirabela; stay on BR 135 past Japonvar until you reach Lontra and then Januária. The distance from Lontra to the bridge over the São Francisco River is exactly 40 km. After crossing the bridge, continue about 10 km until you pass the highway police station, right before the Januária junction—turn left at the junction. You will reach a second junction (Chapada Gaúcha); go straight through to a third junction near the airport. Turn left at this third junction onto a dirt road toward Barreiro. Drive roughly 5 km past the junction and turn left at a cluster of rock formations.
+
+        **By bus.** From the Januária bus station (about 10 km from Salão Encantado), head toward the Barreiro community near the airport. From Montes Claros, look for the bus company Transnorte at the bus station. As of October 1, 2012, the bus departs at 05:00 AM.
+
+        **By plane.** Fly into Montes Claros Airport and continue to Januária by car or bus.
+      hash_origem: a700861a19257c94
+      origem: ia
+    titulo:
+      texto: Information
+      hash_origem: 07156da5279b23ce
+      origem: ia
+  GUndzg4TCADnuo:
+    descricao:
+      texto: Sector located on a separate rock formation. To get there, hike a short
+        distance past the Sertão sector. It sits to the right of the Claraboia formation.
+      hash_origem: 4295c6ce4bf5a187
+      origem: ia
+  GxZB5D7CMtgEYK:
+    descricao:
+      texto: Ends halfway up the wall.
+      hash_origem: 15761492e5624ad4
+      origem: ia
+  H5cRoIIOYcRZX5:
+    descricao:
+      texto: First route on the wall.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  IkBa90eWAtgVTL:
+    descricao:
+      texto: Route behind a boulder.
+      hash_origem: 9fab7c27b7563b99
+      origem: ia
+  K6RbtXvIhTm7g2:
+    descricao:
+      texto: Located above the skylight (Claraboia). To reach Abrigo, hike past the
+        Sertão sector. You will need to scramble up a small boulder to enter the sector.
+      hash_origem: 22d14e77da5aba3b
+      origem: ia
+  N3vKmzkDVkj7Cm:
+    descricao:
+      texto: Last route on the wall. To climb the route from the very bottom, you
+        need to scramble down to the lower ledge.
+      hash_origem: 1994c70fe431e26e
+      origem: ia
+  NfGkmvOCREPU7q:
+    descricao:
+      texto: First bolt is 5 meters off the ground. Low-angle Brazilian 3rd-grade
+        climbing to reach the bolt.
+      hash_origem: 39f5dddc0e870905
+      origem: ia
+  NyZIelp4GoLNLn:
+    descricao:
+      texto: First route on the wall.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  OjVHTJCfW3qGQz:
+    descricao:
+      texto: Route to the right of Estrela no Coco.
+      hash_origem: 45ada105ba0f43ee
+      origem: ia
+  QMjvo9hzwJjnZD:
+    descricao:
+      texto: Reaching this sector requires a short scramble. Watch out for loose rock.
+      hash_origem: c601d67c54dc9b6d
+      origem: ia
+  SB6PaS5IMGBuEl:
+    descricao:
+      texto: WARNING! Reaching this sector requires a careful scramble. Watch out
+        for loose rock and exposed high trails. One descent option is to rappel from
+        the anchor of Cordadinha.
+      hash_origem: 945eac1f73422409
+      origem: ia
+  SUgbvE5pCS9fas:
+    descricao:
+      texto: Route past the tree.
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  T3Sd4CAV52DAEj:
+    descricao:
+      texto: Climbs through the roof to the right of the skylight. Very pumpy endurance
+        route.
+      hash_origem: 0d70461f8a6b3994
+      origem: ia
+  TovD77F1WtCvNR:
+    descricao:
+      texto: First route on the wall.
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  VKLpDKsAhchoxa:
+    descricao:
+      texto: Route to the right of the boulder.
+      hash_origem: 0af76f7d89031818
+      origem: ia
+  VsKtQBCFwozLDY:
+    descricao:
+      texto: Last route on the wall.
+      hash_origem: 647946c754329eb6
+      origem: ia
+  YPK60j95KcESrK:
+    descricao:
+      texto: Bolted route to the right of Nuvens de Agosto.
+      hash_origem: 8211eeba22e4f44c
+      origem: ia
+  Zx4YlZgjSPkrrJ:
+    descricao:
+      texto: Route before the arête.
+      hash_origem: 2c7fb8152fb9c9b3
+      origem: ia
+  f2lUzQgAkA1JKH:
+    descricao:
+      texto: First route on the back wall.
+      hash_origem: 9127e0cc597d5e0a
+      origem: ia
+  icpHNOApr7w6Lz:
+    descricao:
+      texto: Technical route. Recommended for climbers looking to climb Brazilian
+        6th grade.
+      hash_origem: 4ad458818fc98e48
+      origem: ia
+  j1xEFSrZQm7IFN:
+    paginas.explorar.conteudo:
+      texto: '![Salão Encantado](imagens/capa_p0_i0.webp)'
+      hash_origem: 7a17101a3b26f388
+      origem: ia
+    resumo:
+      texto: Climbing topo of Salão Encantado in Januária, MG.
+      hash_origem: bd4b34dad637847d
+      origem: ia
+  k0TkXMJMjRIN4g:
+    descricao:
+      texto: Route before the tree.
+      hash_origem: 2ad9a5a489507517
+      origem: ia
+  p60Ye0QY35tMCe:
+    descricao:
+      texto: Reaching this sector requires a short scramble. Watch your footing along
+        the exposed high trails and on loose rock.
+      hash_origem: f30ea79f36b2f435
+      origem: ia
+  pL7QUB34s2lLzR:
+    descricao:
+      texto: Second-to-last route on the wall.
+      hash_origem: 0f03f72aa721daf4
+      origem: ia
+  s2SimUiA02v1bL:
+    descricao:
+      texto: Route past the tree.
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  uimq5lby4Qe07T:
+    descricao:
+      texto: The most classic route at Salão Encantado. Long climb on tufas and jugs.
+        Recommended for everyone.
+      hash_origem: 2356586da224ce47
+      origem: ia
+  vno7XojdXecv2U:
+    descricao:
+      texto: First route of the sector. Starts on the arête.
+      hash_origem: 588c36fc19ec0754
+      origem: ia
+  vsl0th0aJQrz7g:
+    descricao:
+      texto: Stemming/opposition route in cracks. Protected with bolt hangers.
+      hash_origem: 0bdc59f7d4cb0732
+      origem: ia
+  zbK8al5oPpzx5Z:
+    descricao:
+      texto: Route to the right of Pelas Mãos do Senhor. Watch your footing when walking
+        along the base.
+      hash_origem: 1ffcc3a856a0f5ed
+      origem: ia

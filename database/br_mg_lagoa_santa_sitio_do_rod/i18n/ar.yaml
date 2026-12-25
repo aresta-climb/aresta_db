@@ -1,0 +1,834 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  2UGL7D8xOXoEC3:
+    descricao:
+      texto: '**انتبه لاحتمال وجود نحل في الجوار!**'
+      hash_origem: 30d4ae42619fc33d
+      origem: ia
+  3jAC5cfhd35TRz:
+    descricao:
+      texto: مسار كلاسيكي متكامل مع بداية بولدرية، وحركات تقنية تتطلب توازنًا دقيقًا.
+      hash_origem: e6ea231e9ad28eae
+      origem: ia
+  49EHkJKF4z5uZY:
+    descricao:
+      texto: مسار شائع جدًا، مناسب للمبتدئين والأطفال.
+      hash_origem: ca96932fe46d218f
+      origem: ia
+  4UVLL2SGgFmJ0A:
+    descricao:
+      texto: كلاسيكي!!! أجمل مسارات الدرجة السابعة على الإطلاق...
+      hash_origem: 909f98e1c53ab6a8
+      origem: ia
+  7fT9qRaUP4zohz:
+    descricao:
+      texto: المسار مغلق. انتبه للنحل!
+      hash_origem: 2cc63424959fdabd
+      origem: ia
+  7gTRexxZCkE7NV:
+    descricao:
+      texto: مسار شيّق ولكنه قليل الازدحام؛ انتبه لأن نقطة التثبيت العلوية غير مريحة.
+      hash_origem: 7c750e5d7073306f
+      origem: ia
+  7nybNF05xQYbRX:
+    conteudo:
+      texto: |-
+        # Parque Estadual do Sumidouro
+
+        ![المتسلقان Dimitri وBernado خلال دورة أساسيات تسلق الصخور. تصوير: Marcus "Rufino"](imagens/pagina_8_imagem_0.webp)
+
+        بصفته وحدة حماية طبيعية متكاملة، يهدف المتنزّه بالدرجة الأولى إلى تعزيز الحفاظ البيئي والثقافي، مما يتيح أنشطة البحث العلمي، وصون الطبيعة، والتوعية البيئية، والسياحة.
+
+        استمدت المحمية اسمها من بحيرتها التي تضم نقطة تصريف لمياه الحوض مميّزة للتضاريس الكلسية؛ وهي فتحة طبيعية تؤدي إلى شبكة من الممرات الجوفية يتسرب عبرها مجرى مائي إلى باطن الأرض يُعرف باسم «sumidouro»، وهي كلمة مشتقة من اللفظ الأصلي «Anhanhonhacanhuva» الذي يعني «الماء الراكد الذي يختفي في جوف الأرض».
+
+        **بعض الأنشطة التي يوفرها المتنزّه:**
+
+        زيارة Gruta da Lapinha برفقة مرشد متخصص، حيث يمكن للزوار من الأطفال والكبار التعرّف على عالم الكهوف الساحر ومحيطه مع تذكرة دخول إلى Museu Peter Lund؛ ومسار Circuito Lapinha؛ ومسار Trilha Sumidouro؛ والتسلق؛ ومسار Trilha da Travessia.
+
+        لمزيد من المعلومات: www.pesumidouro.blogspot.com
+        الهاتف: (31) 3689 8592
+      hash_origem: a114facc73637389
+      origem: ia
+    titulo:
+      texto: Parque Estadual do Sumidouro
+      hash_origem: e2ebb3c0991e6c13
+      origem: ia
+  8nz9fG1i2lvlHl:
+    descricao:
+      texto: مسار قصير لكنه غني بالحركات الممتعة.
+      hash_origem: 9d4744bbe59cc5a9
+      origem: ia
+  9wSCMa5V5bcx4V:
+    conteudo:
+      texto: |-
+        # شكر وتقدير
+
+        ![Felipe Belisário يراقب التأمين بتركيز بينما تتسلق Marcela Romanelli مسار "Sublime Obsessão". تصوير: Marcus "Rufino"](imagens/pagina_3_imagem_0.webp)
+
+        * André Portugal
+        * Diana Barbosa
+        * Diego Lara
+        * Felipe Belisário
+        * Frederico Moreira
+        * Frederico Gualberto
+        * Gabriel Fernandes
+        * Gustavo Vianna
+        * Luiz Francisco Fernandes
+        * Marcela Romanelli
+        * Paula Gualberto
+        * Rodrigo Gualberto
+        * Rodrigo "Tinoco"
+        * Tiago "Vá"
+      hash_origem: 58bde3c51248a790
+      origem: ia
+    titulo:
+      texto: شكر وتقدير
+      hash_origem: 99ba1c822a80317c
+      origem: ia
+  AAWIwSYiPEJ1wI:
+    descricao:
+      texto: مسار قصير، لكنه غني بالحركات الممتعة.
+      hash_origem: c8e9202a391c3196
+      origem: ia
+  ABd6krn0uFe433:
+    descricao:
+      texto: مسار غير مكتمل. احذر النحل!
+      hash_origem: f5325f9600f170d7
+      origem: ia
+  Abt28MEhC51Byp:
+    descricao:
+      texto: خيار جيد.
+      hash_origem: 52a227e2a9524d89
+      origem: ia
+  DDulHh7vXareS0:
+    descricao:
+      texto: مسار شيّق يتميز بحركات غير مألوفة ومميزة جدًا.
+      hash_origem: 579be3819d259310
+      origem: ia
+  DpDFCaGAYmeIm5:
+    descricao:
+      texto: شق صخري جميل يشقّ الجزء العلوي من الجدار. يتطلب قطع حماية متحركة صغيرة
+        ومتوسطة. ينتهي عند نقطة التثبيت العلوية لمسار "mapa". خيار رائع!
+      hash_origem: 620c01d780e6d31a
+      origem: ia
+  Dpr13udQb9RUxa:
+    descricao:
+      texto: بدءًا من المثبت الرابع، يدخل في مسار Dinamicuzão.
+      hash_origem: 185513e0db7fc291
+      origem: ia
+  EEpet2HVBn69jA:
+    descricao:
+      texto: يبدأ من المثبت الثالث لمسار "Noiados do Maguina".
+      hash_origem: e4a093a16208a731
+      origem: ia
+  En6hH15FE6DPWX:
+    conteudo:
+      texto: |-
+        # تنبيه:
+
+        يُعدّ تسلق الصخور رياضةً تنطوي على مخاطر، وممارستها تعني قبول احتمالية التعرّض لإصابة بالغة أو حتى الوفاة.
+
+        تهدف المعلومات الواردة في هذا الدليل إلى المساعدة والإرشاد ودعم السلامة في هذه الرياضة، وهي موجّهة للمتسلقين الذين يمتلكون بالفعل مستوى جيداً من المعرفة بتقنيات تسلق الصخور وإتقاناً لاستخدام معدات السلامة.
+
+        تذكّر أن الحوادث تقع مع المتسلقين المبتدئين وذوي الخبرة على حدٍّ سواء، ولذلك من بالغ الأهمية أن يلتزم الجميع بقواعد السلامة في **Sítio do ROD**.
+
+        إذا كنت لا تجيد التسلق بعد، أو تمارسه دون إتقان كافٍ للتقنيات الرأسية واستخدام المعدات، فمن الضروري مرافقة مدرّب تسلق محترف ومؤهّل.
+
+        تتوفر دورات أساسية ومتقدمة، ودورات إنقاذ ذاتي، وتحديث للمعرفة بالتقنيات الرأسية، والإسعافات الأولية.
+
+        سلامتك مسؤوليتك الشخصية؛ احترم حدود قدراتك وتحلَّ بالحكمة والحذر.
+
+        ![blogdeescalada.com](imagens/aviso_p0.webp)
+      hash_origem: 67abceccec3b2e2e
+      origem: ia
+    titulo:
+      texto: تنبيه وإخلاء مسؤولية
+      hash_origem: 3e1da47705789333
+      origem: ia
+  FCv3yDH8sLbk7K:
+    descricao:
+      texto: مسار قصير وممتع في التسلق، ويمكن تسلق بدايته بأسلوب البولدر.
+      hash_origem: e6568b76d9e47a0a
+      origem: ia
+  FjMCRvAXU0U6oZ:
+    descricao:
+      texto: خيار جيد، **انتبه** عند المصطبة الصخرية.
+      hash_origem: ebe7bbf1874d4396
+      origem: ia
+  G2a7URYoDebtVu:
+    descricao:
+      texto: بدءًا من المثبت الرابع، يدخل في مسار El paseo.
+      hash_origem: 73ece35715008545
+      origem: ia
+  GrHAA4JNn9WUhF:
+    paginas.explorar.conteudo:
+      texto: |-
+        # دليل تسلق SÍTIO do ROD
+        ## ميناس جيرايس / البرازيل
+
+        ![الغلاف](imagens/capa_p0.webp)
+
+        المتسلق: Rodrigo Tinoco
+        تصوير: Diego Lara
+        Marcus Rufino
+      hash_origem: c72dab3b7e80dee7
+      origem: ia
+    resumo:
+      texto: تُعدّ منطقة Sítio do Rod ساحة تدريب وتعليم تسلق بارزة في Lagoa Santa
+        بولاية ميناس جيرايس (MG). تضم نحو 70 مساراً وتوفر خيارات للمبتدئين والمتمرّسين
+        على حدٍّ سواء، مع وصول سهل وسريع.
+      hash_origem: 128935552744be2b
+      origem: ia
+  H3QghtOqkjRIfh:
+    descricao:
+      texto: بدءًا من المثبت الرابع، يدخل في مسار Catapulta.
+      hash_origem: b3152e806a18e0bf
+      origem: ia
+  HllGw2msTGMj1N:
+    descricao:
+      texto: مسار كلاسيكي ذو بروز صخري ومقابض جيدة.
+      hash_origem: 7e8a133b4acc0222
+      origem: ia
+  I5yOBuXwMObxQL:
+    descricao:
+      texto: مسار قصير.
+      hash_origem: cc0e3f5968b6dd7d
+      origem: ia
+  IEAibl84wLzVJB:
+    descricao:
+      texto: خيار جيد.
+      hash_origem: efcde4e26e5db0c4
+      origem: ia
+  IFcwEEy1ZZuKS3:
+    descricao:
+      texto: شائع جدًا، قصير وذو بروز صخري بمقابض كبيرة وجيدة.
+      hash_origem: 873dcb5d8adfa73d
+      origem: ia
+  JQThCUNwxqH4AX:
+    descricao:
+      texto: |-
+        يضم Setor G1 مسارات رائعة وكتل بولدر ممتازة، ولكن من الضروري التزام الهدوء والانتباه الشديد لاحتمال وجود النحل.
+
+        **البولدر:**
+        مسارات بولدر كلاسيكية تتراوح بين V0 وV4.
+      hash_origem: e570a54469d9a3a2
+      origem: ia
+  Jrk4GhgmwbHxph:
+    descricao:
+      texto: يرتاده المتسلقون بكثرة. ممتاز للمبتدئين!
+      hash_origem: 2231665a96308717
+      origem: ia
+  KHljwh9Bno85vs:
+    descricao:
+      texto: خيار جيد للمبتدئين.
+      hash_origem: 23328025c7ac36f7
+      origem: ia
+  KLsuh8RZ3FUONx:
+    descricao:
+      texto: شق صخري مائل، يتطلب قطع حماية متحركة متوسطة، والإنزال بالحبل من الشجرة.
+      hash_origem: 517963b4096513d6
+      origem: ia
+  KihNxnY9ICSBIi:
+    descricao:
+      texto: يقع في مكان مخفي قليلًا، لكنه خيار ممتاز جدًا.
+      hash_origem: e4d3537deaa00080
+      origem: ia
+  KlKw3sXIXE8qll:
+    descricao:
+      texto: مسار كلاسيكي بحركات ممتعة.
+      hash_origem: 2ff32e0cb26a2abb
+      origem: ia
+  LVNkAWuN1OlOp0:
+    conteudo:
+      texto: |-
+        # رياضة التسلق
+
+        ![يُعدّ Sítio do Rod مكاناً مثالياً لتعريف الأطفال برياضة التسلق وخوض التجارب في أحضان الطبيعة. تصوير: Portugal Braga](imagens/pagina_5_imagem_0.webp)
+
+        هذه رياضة آسرة، جميلة في مشاهدتها وممتعة إلى أبعد حد في ممارستها.
+
+        إنها بالنسبة للكثيرين فلسفة حياة، وأسلوب عيش، وشغف صادق برياضة تجمع بين القوة والتركيز، والتقنية والتحمّل، وإتقان المهارات المتخصصة واستخدام المعدات، فضلاً عن منحها تلاحماً وثيقاً مع الطبيعة.
+
+        ورغم تنوّع أساليبها وفروعها، يبقى التسلق تجربة شخصية تتعلّق بتجاوز حدود الذات، والسعي إلى جوهر هذه الرياضة والمتعة العميقة التي تمنحها.
+
+        أتمنى أن نجد جميعاً هذا الانسجام ونشعر بهذا الجوهر...
+
+        تسلقاً ممتعاً وموفقاً...
+
+        Marcus Vinicius
+      hash_origem: 445158b9b468d814
+      origem: ia
+    titulo:
+      texto: رياضة التسلق
+      hash_origem: 97c5e77a5e57a353
+      origem: ia
+  Ls5enbN1v5jD5v:
+    conteudo:
+      texto: |-
+        # المتاجر والمطاعم المحلية:
+
+        * **Bar da Neri:**
+        يقدّم المشروبات والمقبلات ووجبات الغداء. يمتد تاريخ هذا البار لأكثر من 20 عامًا ويقع على بُعد 200 متر من مدخل Sítio، وهو المكان الأكثر كلاسيكية للمتسلقين، حيث تحرص السيدة Neri دائمًا على استقبال الجميع بحفاوة بالغة! يعمل من الثلاثاء إلى الأحد من 11:00 حتى 22:00.
+
+        * **Casa da Jacque:**
+        يقدّم وجبات الغداء ومنتجات حرفية وتأجير خيول وخدمة Uber. يعمل من الإثنين إلى الجمعة للغداء والعشاء، وفي عطلة نهاية الأسبوع بالحجز المسبق.
+        العنوان: Rua São Vicente de Paula 181
+
+        * **Mercado Caminho da Roça:** مواد غذائية ومستلزمات نظافة — R. Guillermina Pereira de Freitas 830.
+        من الثلاثاء إلى الأحد، من 7:00 حتى 18:00.
+
+        * **Restaurante Gruta da Lapinha:** أطباق حسب الطلب — R. do Rosario 831.
+        من الثلاثاء إلى الأحد، من 11:00 حتى 16:00.
+
+        * **Tocaias Bar: وجبات يومية جاهزة (PF) ومشروبات** — R. do Engenho 35.
+        من الخميس إلى الثلاثاء، من 10:00 حتى 20:00.
+
+        * **Tele Marmitex da Adriana (توصيل وجبات جاهزة):** هاتف 31 99525-8869
+        أيام السبت والأحد.
+
+        * **Distribuidora Hudson:** أسياخ مشوية ووجبات خفيفة ومشروبات — R. Gulhermina Pereira de Freitas 866.
+        من الثلاثاء إلى الأحد، من 10:00 حتى 22:00 — هاتف 31 3689-8078.
+
+        * **Vila Real:** مخبز وصيدلية وجزارة وخضار وفواكه.
+        Av. São Sebastião 1650 — من الإثنين إلى السبت، من 7:00 حتى 19:30.
+
+        ![المتسلقة **Luciana dos Anjos** على مسار **"Cactos Talidomida"**، وهو خيار رائع للأطفال والمبتدئين. تصوير: **Jean Carlos**](imagens/pagina_10_imagem_0.webp)
+      hash_origem: 7edd355a45421fb7
+      origem: ia
+    titulo:
+      texto: المتاجر والمطاعم المحلية
+      hash_origem: 71dffe6347fe1d39
+      origem: ia
+  N6hvfKwGBDHbG3:
+    descricao:
+      texto: مسار يعتمد على التوازن.
+      hash_origem: d45ed32fad46b608
+      origem: ia
+  Nl7xKy2GD1O6p6:
+    descricao:
+      texto: ينتهي عند نقطة التثبيت العلوية لمسار SOS mandacaru. يتطلب قطع حماية متحركة
+        صغيرة ومتوسطة. خيار ممتاز للمبتدئين في التسلق بالحماية المتحركة.
+      hash_origem: a3bebd8999b14647
+      origem: ia
+  O6CLvjL2vx3MiH:
+    descricao:
+      texto: مسار شائع جدًا بحركات رائعة، ومناسب للمبتدئين.
+      hash_origem: d5b88bbc24495d77
+      origem: ia
+  OCTKiJdy4PEOYW:
+    descricao:
+      texto: 'كامز (Friends) متوسطة الحجم وTricam #5. المقطع الحاسم بعد المصطبة الصخرية.
+        يوجد مثبت واحد في القمة.'
+      hash_origem: 6634a4691293031e
+      origem: ia
+  OfEMsjmlqyCUcS:
+    descricao:
+      texto: انتبه عند المصطبة الصخرية.
+      hash_origem: fd723d054cb67590
+      origem: ia
+  OqcTCdARZIIrVo:
+    descricao:
+      texto: مناسب للمبتدئين، يمتد قليلًا إلى يمين مسار Cactos، يتطلب قطع حماية متحركة
+        صغيرة ومتوسطة، مع مرساة مزدوجة في نهاية المجرى الصخري.
+      hash_origem: 97d4f32d8a1368a7
+      origem: ia
+  QfxHLbP8enlmjP:
+    descricao:
+      texto: مسار بطابع بولدري قوي، قصير وحاد الصعوبة.
+      hash_origem: 13b0625266b111c0
+      origem: ia
+  RPrekvCkw957V7:
+    descricao:
+      texto: المسار مغلق. انتبه للنحل!
+      hash_origem: 2cc63424959fdabd
+      origem: ia
+  Stl18z42g4jTzV:
+    descricao:
+      texto: قصير، لكنه جذاب وممتع. **انتبه لاحتمال وجود نحل في الجوار!**
+      hash_origem: 45235857b3c5633a
+      origem: ia
+  TASmZRqlj39ndT:
+    descricao:
+      texto: انتبه للنحل.
+      hash_origem: a5147da3bbcb9356
+      origem: ia
+  TaZQFKayl8mAeP:
+    descricao:
+      texto: خيار جيد، مخفي بعض الشيء، وتقع البداية إلى يمين مسار Gaibous.
+      hash_origem: 8630524e99a63a86
+      origem: ia
+  TlRQFwUmzTUKk4:
+    descricao:
+      texto: قصير وحاد الصعوبة!
+      hash_origem: 1c229ea012132b7a
+      origem: ia
+  TwXskHCUe8KvMm:
+    descricao:
+      texto: مسار مذهل جدًا، يتميز بقفزة ديناميكية كبيرة ومقطع بولدري في السقف النهائي.
+      hash_origem: 5e88738c320f1133
+      origem: ia
+  UNirvrxDGNXKaF:
+    descricao:
+      texto: مسار كلاسيكي بحركات رائعة.
+      hash_origem: 8401c8517a6c1dea
+      origem: ia
+  UQIevlK7ZL0xkM:
+    conteudo:
+      texto: |-
+        # أرقام الطوارئ والهواتف المفيدة:
+
+        **رقم الطوارئ: 190**
+
+        **الشرطة العسكرية في Pedro Leopoldo (Polícia Militar de Pedro Leopoldo)** — Rua Goianazes, nº 246 - Pedro Leopoldo MG — هاتف: (31) 3661-2601
+
+        **المركز المتكامل لعمليات الشرطة العسكرية في Belo Horizonte (Centro Integrado de Operações da Polícia Militar Belo Horizonte)** — Rua da Bahia, nº 2115 - Funcionários - Belo Horizonte MG — هاتف: (31) 3071-2554
+
+        **فرقة الإطفاء العسكرية في Minas Gerais (Corpo de Bombeiros Militar de Minas Gerais)** — Avenida Amazonas, nº 3155 - Barroca - Belo Horizonte MG — هاتف: (31) 3379-3641
+
+        **الكتيبة الأولى لعمليات الكوارث لفرقة الإطفاء المجتمعية (1º Batalhão de Operações em Desastres do Corpo de Bombeiros Comunitários)** – Ribeirão das Neves MG
+        Rua Maria Das Neves Figueiredo Carlos, nº 53, Sevilha A, 1ª SEÇÃO — هاتف: (31) 3161-5040
+
+        **مستشفيات تعمل على مدار 24 ساعة**
+
+        **قسم الطوارئ والمستشفى البلدي في Pedro Leopoldo (Pronto Atendimento e Hospital Municipal de Pedro Leopoldo)** — Rua Progresso, nº 985 - Centro - Pedro Leopoldo MG — هاتف: (31) 3660-2122
+
+        **Hospital João XXIII** — Avenida Prof. Alfredo Balena, nº 400 - Santa Efigênia - Belo Horizonte MG
+        هاتف: (31) 3239-9200
+
+        **Hospital Belo Horizonte** — Avenida Pres. Antônio Carlos, nº 1694 - Cachoeirinha - Belo Horizonte MG
+        هاتف: (31) 3449-7000
+
+        **Hospital Mater Dei** — Rua Mato Grosso, nº 1100 - Santo Agostinho - Belo Horizonte MG — هاتف: (31) 3292-6000
+
+        ![**Refúgio do Salto**](imagens/pagina_11_imagem_0.webp)
+        إقامة جبلية
+        للتواصل: 31 99514-1433 | Marcus "Rufino"
+        marcusbemmaisvertical@yahoo.com.br
+        refugiodosalto.com.br
+      hash_origem: 10d6280bca4c109a
+      origem: ia
+    titulo:
+      texto: أرقام الطوارئ والهواتف المفيدة
+      hash_origem: 22c446036778aee2
+      origem: ia
+  Ul4jHQNWsBbTOS:
+    descricao:
+      texto: نقطتا الحماية الأولى والثالثة باستخدام حلقات قماشية (سلينجز) حول جسور
+        صخرية، مع مقطع حاسم ممتع جدًا.
+      hash_origem: 86e876bcbe5fe2a7
+      origem: ia
+  V7jBsQsEgKctEy:
+    descricao:
+      texto: مسار فرعي ممتع جدًا؛ لتفكيكه يلزم النزول تسلقًا حتى المرساة السفلية أو
+        صعود المتسلق الثاني لجمع المعدات.
+      hash_origem: 722702af05799429
+      origem: ia
+  VHpfhs8NHBGw1v:
+    descricao:
+      texto: مسار كلاسيكي جميل جدًا، تقني للغاية ويعتمد على التوازن.
+      hash_origem: 1634679917d014b0
+      origem: ia
+  VPpf4y493PsUF3:
+    descricao:
+      texto: جيد للمبتدئين.
+      hash_origem: 4717471d3cba2dbb
+      origem: ia
+  X9fM5E9OoSKQgA:
+    conteudo:
+      texto: |-
+        Copyright© 2017 Marcus Vinicius de Souza
+
+        **رسم الخرائط:**
+        Frederico Moreira
+        Lívia Lages
+        Thiago Rodrigues
+        Marcus Vinicius
+
+        **التصميم:**
+        Natalia De Marco
+
+        **النصوص:**
+        Marcus Vinicius
+        Paula Souza
+
+        **المراجعة:**
+        Marcus Vinicius
+
+        ![المتسلق الفرنسي **Louis Gerald** يتسلق المسار الكلاسيكي **"Atretas do climb"**. تصوير **Portugal Braga**](imagens/pagina_2_imagem_0.webp)
+      hash_origem: 1af7a09d9d7bcbdb
+      origem: ia
+    titulo:
+      texto: فريق العمل وحقوق النشر
+      hash_origem: 49076adae25cec04
+      origem: ia
+  Y0NrTIFiRzfWyv:
+    conteudo:
+      texto: '![الغلاف الخلفي](imagens/contra_capa_p0.webp)'
+      hash_origem: 3330031b7073da46
+      origem: ia
+    titulo:
+      texto: الغلاف الخلفي
+      hash_origem: eabc6ad031e3e93e
+      origem: ia
+  Y7ogpbrEfN5SDZ:
+    descricao:
+      texto: خيار جيد!
+      hash_origem: 817e5ddcb7f0b533
+      origem: ia
+  ZfLVIc0yOQIlox:
+    descricao:
+      texto: مسار جيد، بدايته ذات طابع بولدري يليها مقطع حاسم يتطلب امتدادًا طويلًا
+        بعض الشيء.
+      hash_origem: 06dbd3c13523ea21
+      origem: ia
+  a9sOswMwnTVNXu:
+    descricao:
+      texto: مسار قصير يجمع بين القوة البدنية وتقنيات الانحشار (الجامينغ).
+      hash_origem: b77a93440ba3e121
+      origem: ia
+  aWoDk4WJmMfOGQ:
+    descricao:
+      texto: مسار ممتع جدًا، لكنه زلق قليلًا...
+      hash_origem: 91f0f5ebcc8858d8
+      origem: ia
+  aaO9oUr9Rro5Zh:
+    descricao:
+      texto: خيار جيد.
+      hash_origem: efcde4e26e5db0c4
+      origem: ia
+  anxdB46ZVIXlQM:
+    descricao:
+      texto: يمكن تسلقه من يمين خط المثبتات أو من يساره.
+      hash_origem: c3ab40220fd07dd3
+      origem: ia
+  cUBWjKVDKP0SWw:
+    descricao:
+      texto: مسار شائع جدًا بحركات رائعة، ومناسب للمبتدئين.
+      hash_origem: d5b88bbc24495d77
+      origem: ia
+  dJbYISnaFEJIfM:
+    conteudo:
+      texto: |-
+        # كيفية الوصول:
+
+        R. Nossa Sra. do Rosário, 333 - Lapinha, Lagoa Santa - MG.
+
+        **المسافات:**
+        * Belo Horizonte (وسط المدينة): 50 كم
+        * Rio de Janeiro: 494 كم
+        * São Paulo: 630 كم
+        * Brasília: 710 كم
+
+        **بالحافلة:**
+        انطلاقاً من محطة حافلات Belo Horizonte (Rodoviária de Belo Horizonte): استقل الحافلة رقم 5782 حتى محطة حافلات Lagoa Santa (Rodoviária de Lagoa Santa)، ومن هناك استقل أحد الخطين 3003 أو 3004 وانزل في أقرب محطة من كنيسة Igreja Nossa Sra. do Rosário، على بُعد 100 متر من Sítio do Rod.
+
+        **انطلاقاً من المطار:**
+        اتجه نحو Lagoa Santa ثم واصل باتجاه Lapinha؛ يقع Sítio do Rod على بُعد كيلومتر واحد من Gruta da Lapinha.
+
+        ![خريطة كيفية الوصول](imagens/pagina_12_imagem_0.webp)
+      hash_origem: 317c6c74504731f2
+      origem: ia
+    titulo:
+      texto: كيفية الوصول
+      hash_origem: 77773621025edb69
+      origem: ia
+  eHmTU7FgrKO1h2:
+    descricao:
+      texto: |-
+        يُعدّ Setor G3 أكبر قطاع في Sítio do Rod، ويضم مسارات تتراوح صعوبتها بين الدرجة الثالثة والعاشرة (النظام البرازيلي).
+
+        **البولدر والترافيرس:**
+        * مسارات بولدر وترافيرس (تسلق أفقي) على الأعمدة الصخرية في هذا القطاع.
+        * بولدر السقف الصغير: من V3 إلى V8.
+      hash_origem: c6ad051f37d306d2
+      origem: ia
+  f96bqEmXGp4ICK:
+    descricao:
+      texto: 'مسار رائع، يتطلب قطع حماية متحركة صغيرة ومتوسطة وCamalot #4، مع نقطة
+        تثبيت مزدوجة بمثبتين (P).'
+      hash_origem: bebccbafbe12ae5c
+      origem: ia
+  gpZmZWq400vUe2:
+    descricao:
+      texto: مسار جيد يتميز بخطوات توازن وحركات كثيرة وممتعة.
+      hash_origem: 2eaae4c320354929
+      origem: ia
+  hIsCTCc8nlGpG6:
+    descricao:
+      texto: مسار يرتاده المتسلقون بكثرة.
+      hash_origem: 0fe87a46ea549538
+      origem: ia
+  hlYDTl2RiGslzC:
+    descricao:
+      texto: مسار قصير جدًا، يكاد يشبه البولدر.
+      hash_origem: 9982bd7facb83a9c
+      origem: ia
+  iOeGFNkYEKjVST:
+    conteudo:
+      texto: |-
+        # منطقة Sítio do Rod:
+
+        تقع Sítio do Rod في منطقة تُعدّ من مهد التسلق الرياضي في ولاية Minas Gerais. ومنذ فتح أولى مساراتها في النصف الثاني من تسعينيات القرن الماضي، برزت بوصفها ساحة تدريب ومدرسة تسلق مهمة في المنطقة.
+        ومنذ ذلك الحين، كانت Sítio do Rod ولا تزال مسرحًا لقصص لا تُحصى لمتسلقين مرّوا بها واستمتعوا بهذا المعقل الصغير للتسلق الرياضي في Minas Gerais.
+
+        تقع المنطقة على بُعد 50 كم فقط من وسط Belo Horizonte و16 كم من مطار Confins الدولي.
+        وتضم حاليًا نحو 70 مسار تسلق بين مسارات رياضية ومسارات بحماية متحركة، بدرجات صعوبة تتراوح بين الدرجة الرابعة والعاشرة (النظام البرازيلي)، مع جودة عالية وتنوّع في الأساليب، كما تبقى بعض المسارات جافة حتى في أكثر الأيام مطرًا.
+        الوصول إلى قطاعات التسلق سهل للغاية؛ إذ لا يستغرق المشي من موقف السيارات حتى قاعدة الجدار الصخري سوى نحو خمس دقائق، مما يجعلها مكانًا مثاليًا للأطفال لخوض أولى تجاربهم في التسلق والتواصل مع الطبيعة.
+
+        كما أن قربها من مناطق تسلق أخرى مثل Lapa do Seu Antão وGrutas da Lapinha وGruta do Baú وSerra do Cipó يُشكّل أكبر دائرة تسلق على الحجر الجيري في البرازيل، ما يجذب متسلقين من جميع أنحاء البلاد والعالم.
+
+        ![**مكان للإقامة**](imagens/pagina_7_imagem_0.webp)
+        Container Hostel & Camping
+        هاتف: 31 99312-3748
+        Rua Nossa Senhora do Rosário, 333 - Lapinha - Lagoa Santa - MG
+
+        * غرف تغيير ملابس للرجال والنساء
+        * مطبخ مشترك مجهّز بثلاجة
+        * شواية (باربكيو)
+        * موقد غاز
+        * مقصف للوجبات الخفيفة
+        * بيرة حرفية
+        * موقد حطب
+        * دورات مياه
+      hash_origem: d74ebe4c66fdd4c2
+      origem: ia
+    titulo:
+      texto: Sítio do Rod والإقامة
+      hash_origem: 415ba1b54db6ec03
+      origem: ia
+  igt0m7ZsV6rRh3:
+    descricao:
+      texto: قطع حماية متحركة متوسطة. نقطة التثبيت العلوية مشتركة مع مسار Despertar
+        da curriola.
+      hash_origem: 3c7b0e3733fbdc7d
+      origem: ia
+  ioDz0EILNSXgu1:
+    descricao:
+      texto: يشترك في المثبت الأول مع مسار Sedativa.
+      hash_origem: 6bc319893f56e0b6
+      origem: ia
+  jcTf8bMTQSzdRI:
+    descricao:
+      texto: يمتد عبر خط مذهل يخترق أشد أجزاء الجدار بروزًا وميلانًا للخارج؛ وهو أجمل
+        وأصعب مسار في Sítio.
+      hash_origem: fbd352d07e097c7a
+      origem: ia
+  kCmvzGsc9vclWr:
+    descricao:
+      texto: أحد أصعب المسارات في المنطقة.
+      hash_origem: 9ab8d36d92629dc3
+      origem: ia
+  kQYoMdRcHTt86X:
+    descricao:
+      texto: خيار جيد.
+      hash_origem: 52a227e2a9524d89
+      origem: ia
+  kQiXMWkmVpgdrB:
+    descricao:
+      texto: حتى حلقة التسلق (الكارابينر) في النهاية.
+      hash_origem: 20d7067e8bf11abd
+      origem: ia
+  lRkli5XRyIMCGk:
+    descricao:
+      texto: ذو طابع بولدري قوي!
+      hash_origem: 44c7fd4c183b1ea1
+      origem: ia
+  lge5uD507M5WRB:
+    descricao:
+      texto: |-
+        **المسارات الأفقية (ترافيرس):**
+        * C: خيارات رائعة وممتعة جدًا للتسلق الأفقي.
+        * D: خيارات رائعة وممتعة جدًا للتسلق الأفقي.
+      hash_origem: cc177801bddf1f10
+      origem: ia
+  m28nBrsBUK99aP:
+    descricao:
+      texto: 'مسار ممتع جدًا بحركات رائعة. ملاحظة: إذا فتح المتسلق قدمه على الجدار
+        المجاور (ستيمنغ)، تنخفض درجة الصعوبة إلى 6sup.'
+      hash_origem: 22a1db09a58096e3
+      origem: ia
+  mEOGgFtzxODOuN:
+    descricao:
+      texto: مسار تدريبي للدورات.
+      hash_origem: 6dbf2c9e03937a05
+      origem: ia
+  mXLdsMtoJaNGgM:
+    descricao:
+      texto: خيار جيد.
+      hash_origem: efcde4e26e5db0c4
+      origem: ia
+  mvch2fD1K5KCmf:
+    descricao:
+      texto: مسار جميل، يبدأ عبر Catapulta ثم يتجه يمينًا ثم صعودًا.
+      hash_origem: 87c8d7e4ba854bb3
+      origem: ia
+  nP301ZzemueFY4:
+    descricao:
+      texto: المقطع الحاسم يحتوي على مقبض حاد ومؤلم!
+      hash_origem: c887233dfe4e1d12
+      origem: ia
+  oPR3AQpEM2qAtk:
+    descricao:
+      texto: مسار قصير لكنه غني بالحركات، مع بداية بولدرية.
+      hash_origem: 6f3abe6d3fad5d99
+      origem: ia
+  pKMhsAzTkKgith:
+    descricao:
+      texto: مسار رائع بحركات ممتازة جدًا. **انتبه لاحتمال وجود نحل في الجوار!**
+      hash_origem: c6bd914c452eca74
+      origem: ia
+  pb0AZAzfCwQL0S:
+    descricao:
+      texto: مدخنة صخرية في السقف. مسار فريد ومختلف جدًا، ويتطلب صعود المتسلق الثاني
+        لتنظيف المسار وجمع الكويك دروز.
+      hash_origem: 56e7a76f8891f867
+      origem: ia
+  phZGZQ88jJIPU3:
+    descricao:
+      texto: قطع حماية متحركة متوسطة وحمايات بحلقات قماشية (سلينجز). خيار ممتاز لنهاية
+        اليوم. المرساة على شجرة في القمة. من الأفضل أن يصعد المتسلق الثاني بحبل علوي
+        (توب روب) لتنظيف المسار.
+      hash_origem: afc904983de853a2
+      origem: ia
+  qhv0kKI6eiFiFs:
+    descricao:
+      texto: مسار قصير بحركات جيدة.
+      hash_origem: b155644bec5006b4
+      origem: ia
+  rJMPyYaNb5xKlc:
+    descricao:
+      texto: خيار جيد للمبتدئين.
+      hash_origem: 23328025c7ac36f7
+      origem: ia
+  riZGNVTlHJpLyg:
+    descricao:
+      texto: بداية بولدرية.
+      hash_origem: 43414af7bb613c61
+      origem: ia
+  s6VUrdB017oKsO:
+    descricao:
+      texto: مسار جيد، يُنصح باستخدام عصا التعليق (Stick Clip) للمثبتين الأولين. **انتبه
+        لاحتمال وجود نحل في الجوار!**
+      hash_origem: 30c4aee61384517c
+      origem: ia
+  sVthQOrPafxnRM:
+    descricao:
+      texto: مسار كلاسيكي يرتاده المتسلقون بكثرة.
+      hash_origem: 9f0fdd03cad59020
+      origem: ia
+  sYAcnxiMbBA7RT:
+    descricao:
+      texto: مسار شائع جدًا بحركات رائعة.
+      hash_origem: cb37e5c6233e8867
+      origem: ia
+  tIkjbHplijPzVA:
+    conteudo:
+      texto: |-
+        # كيفية استخدام هذا الدليل:
+
+        * يهدف هذا الدليل إلى تيسير الوصول إلى مسارات التسلق في Sítio do Rod والتعريف بها ونشر معلوماتها.
+        * قُسّمت المسارات فيه إلى دوائر لونية، حيث يرمز كل لون إلى درجة صعوبة معيّنة.
+        * كما يوفّر معلومات سريعة حول أسلوب التسلق في كل مسار، سواء كان رياضياً أم بالحماية المتحركة.
+
+        **مفتاح الرموز:**
+        * الدرجة 4º و5º: أصفر
+        * الدرجة 6º: أخضر
+        * الدرجة 7º: أزرق
+        * الدرجة 8º: بنفسجي
+        * الدرجة 9º: أحمر
+        * الدرجة 10º: أسود
+        * V: مسار فرعي (تفرّع)
+        * B: بولدر
+        * T: اجتياز أفقي (ترافرس)
+        * o: مسارات بمثبتات ثابتة
+        * +: مسارات بالحماية المتحركة (تراد)
+
+        ![كيفية استخدام الدليل](imagens/como_usar_guia_p0.webp)
+      hash_origem: 5ab40ea7a60aa38a
+      origem: ia
+    titulo:
+      texto: كيفية استخدام هذا الدليل
+      hash_origem: 83b2c546a61566fe
+      origem: ia
+  tUnoeSk1oPFe02:
+    descricao:
+      texto: 'يتيح خيارين للتسلق: الصعود حتى المثبت الثالث داخل المدخنة الصخرية (5sup)،
+        أو عبر الجدار الخارجي (7c). وفي الخيار الثاني يصبح المسار مكشوفًا، لذا انتبه
+        لكتلة صخرية مفككة وغير مستقرة قرب البداية.'
+      hash_origem: d7ae385cc3e124d0
+      origem: ia
+  vGhIO5NFcVnq8G:
+    descricao:
+      texto: المسار مغلق. انتبه للنحل!
+      hash_origem: 2cc63424959fdabd
+      origem: ia
+  wXaHsI7pxZ2nsF:
+    descricao:
+      texto: خيار موفق، مسار قصير ببروز صخري طفيف ومقابض جيدة.
+      hash_origem: 021365d24b1b7858
+      origem: ia
+  wuIOHvNQg40cXT:
+    descricao:
+      texto: مكشوف بعض الشيء.
+      hash_origem: e918aee71a0aa00c
+      origem: ia
+  wz3fi67AzYyAXK:
+    descricao:
+      texto: مسار كلاسيكي شائع جدًا. الامتداد من فتح Felipe Belisario.
+      hash_origem: 5d7a55c14e20e375
+      origem: ia
+  x7kOUotY0RpBOE:
+    conteudo:
+      texto: |-
+        # القواعد والسلوك
+
+        ![Marcus "Rufino" يتسلق مسار "Fósseis do velho mundo"، وهو خيار رائع لعشاق التسلق بالحماية المتحركة. تصوير: Elton Soares](imagens/pagina_6_imagem_0.webp)
+
+        ### قواعد السلامة في Sítio do Rod:
+
+        * أولِ عناية فائقة لسلامتك وسلامة شريكك في التسلق
+        * من الضروري فحص معداتك ومعدات شريكك قبل البدء بالتسلق
+        * ارتدِ الخوذة
+        * احذر بشدة من النحل والأفاعي والعناكب
+
+        لا تمارس التسلق إلا إذا كنت تتقن استخدام المعدات أو برفقة مدرّب مؤهّل.
+
+        ### مدونة سلوك الزائر:
+
+        * احترم الحيوانات والبيئة الطبيعية من حولك
+        * يُمنع اقتلاع النباتات أو أخذ الصخور
+        * أعد جميع مخلفاتك معك
+        * يُمنع استخدام مكبرات الصوت والأجهزة الصوتية
+        * استخدم دورات المياه الخاصة بالمخيّم
+        * يتطلب دخول الكهوف تصريحاً مسبقاً
+      hash_origem: d0b4fba4e289cfa2
+      origem: ia
+    titulo:
+      texto: القواعد ومدونة السلوك
+      hash_origem: ca0d03a6a6ef2b35
+      origem: ia
+  xrYOAKjIwocFrx:
+    conteudo:
+      texto: |-
+        # APA Carste Lagoa Santa:
+
+        يقع **Sítio do Rod** في Lapinha بمدينة Lagoa Santa في ولاية ميناس جيرايس (MG)، وهي واحدة من أهم المناطق البرازيلية من حيث التضاريس الكارستية الكربونية وتاريخ العلوم الطبيعية في البرازيل.
+
+        عُثر في هذه المنطقة على كمية كبيرة من أحافير الحيوانات المنقرضة من المجموعة الحيوانية الضخمة مثل الكسلان العملاق والنمور ذات الأنياب السيفية، فضلاً عن بقايا أحفورية بشرية تُعرف بنمطها المورفولوجي باسم إنسان Lagoa Santa؛ وقد عاشت هذه الكائنات المنقرضة في المنطقة خلال الفترة الممتدة بين 13.5 و9.5 ألف سنة مضت.
+
+        ويعود جانب كبير من هذه الاكتشافات إلى جهود عالم الطبيعة الدنماركي Peter Wilhelm Lund وغيره من الباحثين الذين مرّوا بهذه المنطقة ولا يزالون يدرسونها حتى يومنا هذا.
+
+        ![يضم قطاع Setor G1 مسارات وبولدرات رائعة، لكن من الضروري الحفاظ على الهدوء والانتباه الشديد لاحتمال وجود النحل. تصوير: Jean Carlos](imagens/pagina_9_imagem_0.webp)
+      hash_origem: bbe428dd5616ca04
+      origem: ia
+    titulo:
+      texto: APA Carste Lagoa Santa
+      hash_origem: 1d8271d766b17d41
+      origem: ia
+  zDk3xEIjB9snXQ:
+    descricao:
+      texto: مسار جميل في شق صخري. يتطلب طقمًا كاملًا من الكامز (Friends). خيار رائع!
+      hash_origem: 7615226f1b7f05c6
+      origem: ia

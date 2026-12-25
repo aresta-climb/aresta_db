@@ -30,15 +30,28 @@ from editor.core.instancia_unica import (
 def test_obter_nomes_servidor_com_e_sem_prefixo_e_validacao_vazia(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verifica geração de nomes escopados, prefixo IPC em testes e ValueError para ID vazio."""
+    """Verifica nomes IPC curtos (< limite sun_path macOS), determinismo, prefixo e ValueError para ID vazio."""
     monkeypatch.delenv("ARESTA_PREFIXO_IPC", raising=False)
     assert obter_nome_servidor_selecao() == NOME_SERVIDOR_SELECAO
-    assert obter_nome_servidor_croqui("br_mg_cipo") == "ArestaEditorCroqui_br_mg_cipo"
-    assert obter_nome_servidor_croqui("croqui/com espaco") == "ArestaEditorCroqui_croqui_com_espaco"
+
+    nome_cipo = obter_nome_servidor_croqui("br_mg_cipo")
+    assert nome_cipo.startswith("ArestaCrq_")
+    assert len(nome_cipo) == 26
+    assert obter_nome_servidor_croqui("  br_mg_cipo  ") == nome_cipo
+    assert obter_nome_servidor_croqui("croqui/com espaco") == obter_nome_servidor_croqui(
+        "croqui_com_espaco"
+    )
+    assert obter_nome_servidor_croqui("croqui_a") != obter_nome_servidor_croqui("croqui_b")
+
+    # ID longo (ex: croqui real no macOS onde $TMPDIR tem ~57 bytes e sun_path limita a 103 bytes)
+    nome_longo = obter_nome_servidor_croqui(
+        "br_sp_sao_bento_do_sapucai_pedra_do_bau_setor_extremamente_longo_para_teste_macos"
+    )
+    assert len(nome_longo) == 26
 
     monkeypatch.setenv("ARESTA_PREFIXO_IPC", "TesteUnit_")
     assert obter_nome_servidor_selecao() == f"TesteUnit_{NOME_SERVIDOR_SELECAO}"
-    assert obter_nome_servidor_croqui("br_mg_cipo") == "TesteUnit_ArestaEditorCroqui_br_mg_cipo"
+    assert obter_nome_servidor_croqui("br_mg_cipo") == f"TesteUnit_{nome_cipo}"
 
     for invalido in ("   ", "///"):
         with pytest.raises(ValueError, match="identificador do croqui"):

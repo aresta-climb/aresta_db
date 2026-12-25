@@ -14,7 +14,7 @@ from editor.core.servico_submissao import ResultadoSubmissao, ServicoSubmissao
 
 def criar_repositorio_base_teste(caminho: Path) -> pygit2.Repository:
     """Inicializa um repositório git com commit inicial na branch main para testes."""
-    repo = pygit2.init_repository(str(caminho), False)
+    repo = pygit2.init_repository(str(caminho), initial_head="main")
     repo.config["user.name"] = "Sistema Aresta"
     repo.config["user.email"] = "sistema@aresta.local"
 
@@ -28,7 +28,8 @@ def criar_repositorio_base_teste(caminho: Path) -> pygit2.Repository:
     tree = index.write_tree()
 
     autor = pygit2.Signature("Sistema Aresta", "sistema@aresta.local")
-    commit = repo.create_commit("HEAD", autor, autor, "Commit inicial oficial", tree, [])
+    commit = repo.create_commit("refs/heads/main", autor, autor, "Commit inicial oficial", tree, [])
+    repo.set_head("refs/heads/main")
 
     # Cria referência explícita para origin/main
     repo.create_reference("refs/remotes/origin/main", commit)
@@ -120,14 +121,16 @@ class TesteIntegracaoSubmissaoProxy:
             assert resultado.pr_url == "https://github.com/aresta-climb/aresta_db/pull/42"
             assert resultado.nome_branch.startswith("edicao-pedra_do_bau-")
 
-            # Valida que o commit foi assinado com a SessaoUsuario
-            head_commit = repo.head.peel()
-            assert head_commit.author.name == "Carlos Escalador"
-            assert head_commit.author.email == "colaborador@arestaclimb.com"
-            assert "edicao(pedra_do_bau): Adição de novas vias no Baú" in head_commit.message
+            # Valida que o commit foi assinado com a SessaoUsuario na branch da PR
+            branch_commit = repo.lookup_reference(f"refs/heads/{resultado.nome_branch}").peel(
+                pygit2.Commit
+            )
+            assert branch_commit.author.name == "Carlos Escalador"
+            assert branch_commit.author.email == "colaborador@arestaclimb.com"
+            assert "edicao(pedra_do_bau): Adição de novas vias no Baú" in branch_commit.message
             assert (
                 "Signed-off-by: Carlos Escalador <colaborador@arestaclimb.com>"
-                in head_commit.message
+                in branch_commit.message
             )
 
             # Valida que o push foi invocado com a branch e o JWT

@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  5YjU4IbKDcVW8h:
+    protecoes_moveis:
+      texto: 'Camalot #.4 t/m #2'
+      hash_origem: a8c7a4745780cc59
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  fK6yVnPlyD8Lwp:
+    protecoes_moveis:
+      texto: Camalot 0.5 en 0.75 + nuts
+      hash_origem: 2cc537dc7014506a
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  mTtZJjq7WnqGNZ:
+    conteudo:
+      texto: |-
+        ## Hoe kom je bij Klimgebied Atlântida
+
+        Het klimgebied **Atlântida** ligt op **privéterrein** in de gemeente **Caldas Novas (GO)**, vlak bij de **Rio Corumbá**, het stuwmeer **Represa de Corumbá** en het uitkijkpunt **Mirante (Descanso do Alan)**, aan de weg tussen **Caldas Novas** en **Ipameri**.
+
+        - **Locatie op Google Maps:** [Atlântida Pico de Escalada](https://maps.app.goo.gl/WhFtZDFYcgB9b2dK9) (`-17.7097617, -48.4926283`)
+
+        ### Locatiekaart (Regio Represa de Corumbá)
+
+        ![Locatie van klimgebied Atlântida tussen Caldas Novas en Ipameri](imagens/mapas_gerais_p0_i1.webp)
+
+        ### Aanlooproute vanaf de Weg
+
+        ![Luchtschets van het toegangspad naar de sector](imagens/mapas_gerais_p0_i0.webp)
+
+        ### Verplichte Toegangsregels
+
+        Om de sector te betreden, is het verplicht om vooraf contact op te nemen met de lokale klimmers (en het altijd te melden bij terugkeer), de verblijftijden van **07:00 tot 18:00 uur** te respecteren en bij het eerste bezoek de **Aansprakelijkheidsverklaring** te ondertekenen in het schrift in de sector. Raadpleeg de knop **Meldingen en Regels** voor telefoonnummers, gedragsregels en de PIX-sleutel voor onderhoud.
+      hash_origem: 4eb9e6d56e47df3f
+      origem: ia
+    titulo:
+      texto: Hoe er te komen
+      hash_origem: 77773621025edb69
+      origem: ia
+  nCf5aAZziSIPHV:
+    descricao:
+      texto: 'Expositie: E3/E4.'
+      hash_origem: 8b4295378f3130fc
+      origem: ia
+    protecoes_moveis:
+      texto: 'Camalot #.4 t/m 4 + nuts'
+      hash_origem: 118e22b259cfae9f
+      origem: ia
+    tipo_ancoragem:
+      texto: Dubbel relais
+      hash_origem: 0818a3b199f60da7
+      origem: ia
+  nLi2reFD2tK41e:
+    paginas.regras.conteudo:
+      texto: |-
+        ## Belangrijke Meldingen
+
+        De sector ligt op **privéterrein**. Volg de regels om ongelukken en/of een toegangsverbod te voorkomen.
+
+        Neem voor toegang contact op met de lokale klimmers en meld het altijd wanneer je terugkeert:
+
+        - **Eduardo (Chodó):** (31) 97153-3742
+        - **Wlisses:** (64) 99336-3222
+        - **Joel:** (64) 99271-9457
+
+        **Toegestane verblijftijd:** 07:00 tot 18:00 uur.
+
+        **Aansprakelijkheidsverklaring:** Onderteken bij je eerste bezoek de aansprakelijkheidsverklaring (schrift aanwezig in de sector).
+
+        ### Steun het Onderhoud van de Sector
+
+        De sector wordt ontwikkeld dankzij vrijwilligerswerk en donaties van klimmers uit de regio. Wil je ook bijdragen?
+
+        - **PIX-sleutel:** `(31) 97153-3742` — Eduardo Antonio Ferreira
+
+        ---
+
+        ## Gedragsregels — Atlântida (Caldas Novas-GO)
+
+        - Op deze locatie ben je zelf verantwoordelijk voor je veiligheid en al je handelingen;
+        - Ondernem alleen activiteiten binnen je eigen kunnen;
+        - Zorg ervoor dat jij en je klimpartner beschikken over de juiste en veilige kennis voor het klimmen;
+        - Draag een helm;
+        - Loop niet onnodig langs de instap van de routes vanwege het risico op vallende stenen;
+        - Wanneer je noodgedwongen onderaan de routes moet blijven staan, draag dan altijd een helm, ook als je niet zekert;
+        - Blijf op de bestaande paden en let goed op waar je stapt;
+        - Respecteer de lokale flora en fauna;
+        - Neem niets mee uit het gebied, behalve je eigen afval;
+        - Zoek voor je behoefte een plek ver weg van de instappen, paden en het water. Begraaf uitwerpselen en neem gebruikt toiletpapier weer mee;
+        - Wees beleefd tegen iedereen;
+        - Overleg voor het openen van nieuwe routes met de lokale klimmers (contactgegevens hierboven) en respecteer de aanwijzingen van de meer ervaren klimmers. De veiligheid van iedereen staat altijd voorop!
+      hash_origem: 70beafafd2f07c44
+      origem: ia
+    resumo:
+      texto: Sportklim- en tradklimgebied op privéterrein in Caldas Novas (GO), aan
+        de oevers van het stuwmeer Represa de Corumbá. Het gebied telt 50 routes verdeeld
+        over de sectoren Maré Alta, Tsunami, Maré Baixa en Ilhas, met moeilijkheidsgraden
+        van 4° tot 9a en projecten.
+      hash_origem: d2c62470d5eda083
+      origem: ia

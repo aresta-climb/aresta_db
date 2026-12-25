@@ -243,7 +243,24 @@ def test_carregar_pacote_croqui_hidrata_sidecars_traducao_em_background(
             ),
         )
 
-    pacote = carregar_pacote_croqui(pasta_db, executar_migracoes=False)
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    # Por padrão (traducoes=False), sidecars continuam hidratados na RAM mas a tarefa fica omitida da qualidade inicial
+    pacote_padrao = carregar_pacote_croqui(pasta_db, executar_migracoes=False)
+    assert pacote_padrao is not None
+    assert len(pacote_padrao.traducoes_em_memoria) == 8
+    ids_padrao = {
+        t.id_tarefa for e in pacote_padrao.resultado_qualidade_inicial.etapas for t in e.tarefas
+    }
+    assert "etapa2_traducoes_croqui" not in ids_padrao
+    assert "etapa2_coordenadas_setores" not in ids_padrao
+
+    # Com traducoes=True, a tarefa de tradução entra no diagnóstico inicial com 100 pts
+    pacote = carregar_pacote_croqui(
+        pasta_db,
+        executar_migracoes=False,
+        flags_experimentais=FlagsExperimentais(traducoes=True),
+    )
     assert pacote is not None
     assert len(pacote.traducoes_em_memoria) == 8
     t_trad = {t.id_tarefa: t for e in pacote.resultado_qualidade_inicial.etapas for t in e.tarefas}[
@@ -263,3 +280,46 @@ def test_carregar_pacote_croqui_hidrata_sidecars_traducao_em_background(
     pacote_err = carregar_pacote_croqui(pasta_db, executar_migracoes=False)
     assert pacote_err is not None
     assert pacote_err.traducoes_em_memoria == {}
+
+
+def test_carregar_pacote_croqui_bloqueia_schema_futuro_fail_fast(tmp_path: Path) -> None:
+    """Croqui com ultima_migracao superior à versão embutida lança ErroSchemaIncompativel sem tocar no disco."""
+    import pytest
+
+    from scripts.migrador import ErroSchemaIncompativel
+
+    versao_atual = obter_ultima_versao_migracao()
+    pasta_db = tmp_path / "croqui_futuro"
+    pasta_db.mkdir()
+    conteudo_original = (
+        f"id: br_mg_futuro\n"
+        f"nome: Futuro\n"
+        f"ultima_migracao: {versao_atual + 2}\n"
+        f"campo_futuro_desconhecido: preservar\n"
+    )
+    yaml_path = pasta_db / "croqui.yaml"
+    yaml_path.write_text(conteudo_original, encoding="utf-8")
+
+    with pytest.raises(ErroSchemaIncompativel) as exc_info:
+        carregar_pacote_croqui(pasta_db, executar_migracoes=True)
+
+    assert exc_info.value.versao_croqui == versao_atual + 2
+    assert exc_info.value.versao_suportada == versao_atual
+    assert yaml_path.read_text(encoding="utf-8") == conteudo_original
+
+    # Mesmo quando diretório de migrações do editor estiver vazio (versao_editor == 0), não pula a guarda
+    dir_mig_vazio = tmp_path / "migracoes_vazio"
+    dir_mig_vazio.mkdir()
+    pasta_v1 = tmp_path / "croqui_v1"
+    pasta_v1.mkdir()
+    (pasta_v1 / "croqui.yaml").write_text(
+        "id: br_mg_v1\nnome: V1\nultima_migracao: 1\n", encoding="utf-8"
+    )
+    with pytest.raises(ErroSchemaIncompativel) as exc_vazio:
+        carregar_pacote_croqui(
+            pasta_v1,
+            executar_migracoes=True,
+            diretorio_migracoes=dir_mig_vazio,
+        )
+    assert exc_vazio.value.versao_croqui == 1
+    assert exc_vazio.value.versao_suportada == 0

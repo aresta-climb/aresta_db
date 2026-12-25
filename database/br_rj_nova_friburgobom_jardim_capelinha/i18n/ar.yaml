@@ -1,0 +1,144 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ar
+entidades:
+  5ce5v8OCqIbJFo:
+    conteudo:
+      texto: |-
+        أفضل وقت للتسلق في Capelinha هو فترة الصباح حيث يغطي الظل جميع المسارات.
+        وفي فترة بعد الظهر تصل الشمس إلى المسارات العلوية وقليلًا إلى المسارات السفلية أيضًا (ومع ذلك يظل بالإمكان مواصلة التسلق).
+
+        في أيام المطر الخفيف يمكن التسلق دون مشاكل، ولا تبتلّ المسارات إلا عند هطول أمطار غزيرة جدًا.
+        كما تجفّ المسارات بسرعة كبيرة بعد توقف المطر.
+      hash_origem: b1025f8a5e513500
+      origem: ia
+    titulo:
+      texto: معلومات مفيدة
+      hash_origem: 947c4ab6234e11b6
+      origem: ia
+  8iXm4ulWkfmMAq:
+    descricao:
+      texto: |-
+        ### هام
+        #### يجب على المؤمِّن ارتداء الخوذة!!!
+
+        - من الأفضل البدء بعد تثبيت الكويك درو في المثبت الثاني مسبقًا.
+        - توجد نقطة تثبيت (مرساة) لتأمين المؤمِّن على الصخرة الواقعة عند قاعدة المسار.
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  B6jTijHVv9N5CR:
+    descricao:
+      texto: عند البدء من أعلى الجدار المنخفض، يُصنّف المسار بدرجة 8a.
+      hash_origem: 9ae9fbf5dd622485
+      origem: ia
+  CIgnz3LJQNYA5u:
+    conteudo:
+      texto: '[الموقع على خرائط Google](https://www.google.com/maps/place/22%C2%B013''43.3%22S+42%C2%B025''26.0%22W/@-22.228703,-42.423876,807m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-22.228703!4d-42.423876!18m1!1e1?entry=ttu&g_ep=EgoyMDI2MDkyMC4wIKXMDSoASAFQAw%3D%3D)'
+      hash_origem: f8bb17adb9576e8b
+      origem: ia
+    titulo:
+      texto: كيفية الوصول
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  GRVzMUDrcZ39wf:
+    descricao:
+      texto: انطلاقًا من نقطة التثبيت (المرساة) لمسار Excomungado، تابع التسلق عبر
+        المثبتات باتجاه اليسار.
+      hash_origem: 85cae5c035d3c77f
+      origem: ia
+  KI4NlW8NWOaIIW:
+    descricao:
+      texto: '![نظرة عامة على Capelinha](imagens/visao_geral.webp)'
+      hash_origem: 16e4d108f0d87e3a
+      origem: ia
+  ORxLpEqaVr3jtN:
+    descricao:
+      texto: |-
+        ### هام
+        #### يجب على المؤمِّن ارتداء الخوذة!!!
+
+        - من الأفضل البدء بعد تثبيت الكويك درو في المثبت الثاني مسبقًا.
+        - توجد نقطة تثبيت (مرساة) لتأمين المؤمِّن على الصخرة الواقعة عند قاعدة المسار.
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  VJpkI8Di29N8aZ:
+    paginas.comunidade.conteudo:
+      texto: '[إنستغرام @friburgo_climb](https://www.instagram.com/friburgo_climb?stkn=OHFmZnN4c2h5cmlt)'
+      hash_origem: 29dec4e6714f58a8
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        - في الجزء العلوي من القطاع، انكسرت عدة مقابض صخرية أثناء فتح المسارات، ولا يزال هناك خطر انكسار بعض المقابض غير المستخدمة أو الصخور المفككة. لذلك نوصي بارتداء المؤمِّن للخوذة.
+
+        - عند إيقاف السيارة، اترك الطريق مفتوحًا قدر الإمكان؛ فشاحنات استخراج الأحجار تعبر هذا الطريق.
+
+        - في حال وجود وحل، وإذا لم تكن تقود سيارة دفع رباعي (4x4)، نوصي بإيقاف السيارة قبل المنحدر المؤدي إلى القطاع على لوح صخري كبير، لأن الصعود يصبح شديد الانزلاق أحيانًا.
+
+        - السكان المحليون ودودون جدًا تجاه المتسلقين؛ يُرجى التعامل معهم بكل لباقة واحترام.
+
+        - يبدأ الدرب المؤدي إلى مدخل القطاع عند بوابة سلكية؛ بعد المرور من أسفل البوابة، اسلك الدرب المتجه يمينًا بمحاذاة السياج.
+      hash_origem: 20e41e7bd119c803
+      origem: ia
+    resumo:
+      texto: قطاع Capelinha الواقع بين بلديتي Nova Friburgo وBom Jardim في ولاية ريو
+        دي جانيرو (RJ).
+      hash_origem: 8b483103311f77d2
+      origem: ia
+  cHn90YpbxXqQRF:
+    descricao:
+      texto: |-
+        ### هام
+        #### يجب على المؤمِّن ارتداء الخوذة!!!
+
+        الدرجة المقترحة عند البدء من المثبت الثاني.
+      hash_origem: 4fb1c169d0223124
+      origem: ia
+  hEAxAy5uZ9BnoK:
+    descricao:
+      texto: انطلاقًا من المثبت قبل الأخير لمسار Água Benta، اتجه نحو اليسار.
+      hash_origem: 86251601869bff6b
+      origem: ia
+  hLsVIdZKQ9VeUJ:
+    descricao:
+      texto: انطلاقًا من نقطة التثبيت (المرساة) لمسار Excomungado، تابع التسلق عبر
+        المثبتات باتجاه اليمين.
+      hash_origem: 5b0de0f21e195e4d
+      origem: ia
+  nhC5JJljtzD0LB:
+    descricao:
+      texto: |-
+        ### هام
+        #### يجب على المؤمِّن ارتداء الخوذة!!!
+
+        - من الأفضل البدء بعد تثبيت الكويك درو في المثبت الثاني مسبقًا.
+        - توجد نقطة تثبيت (مرساة) لتأمين المؤمِّن على الصخرة الواقعة عند قاعدة المسار.
+      hash_origem: 8603b97c9c0585d3
+      origem: ia
+  oCb4YRbaxpPB21:
+    nome:
+      texto: موقف السيارات الرئيسي
+      hash_origem: 578b1397de6792c3
+      origem: ia
+  q4zNem7eJit9hr:
+    conteudo:
+      texto: |-
+        ![صورة جوية](imagens/foto_drone.webp)
+
+        وسط منطقة لاستخراج الحجارة والمحاجر، لا يزال هذا القطاع سليمًا ومحفوظًا بفضل تاريخ إقامة القداديس فيه، ولا يزال بالإمكان مشاهدة بقايا مثل النوافذ والجدران المنخفضة والمذبح.
+        يقع القطاع بين مدينتي Nova Friburgo وBom Jardim، ويمكن الوصول إليه من كلتا المدينتين.
+      hash_origem: 6836deaef00414b4
+      origem: ia
+    titulo:
+      texto: عن المنطقة
+      hash_origem: 61113423d8826255
+      origem: ia
+  wodKaOmLPIbirQ:
+    descricao:
+      texto: |-
+        ### هام
+        #### يجب على المؤمِّن ارتداء الخوذة!!!
+
+        - من الأفضل البدء بعد تثبيت الكويك درو في المثبت الثاني مسبقًا.
+        - توجد نقطة تثبيت (مرساة) لتأمين المؤمِّن على الصخرة الواقعة عند قاعدة المسار.
+      hash_origem: 8603b97c9c0585d3
+      origem: ia

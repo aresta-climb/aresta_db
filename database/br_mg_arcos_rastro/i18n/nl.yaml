@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  0wRwwt2zncNQw9:
+    descricao:
+      texto: Deze sector heeft schaduw tot 13:00 uur (varieert per seizoen).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  1TCXLdk6niZmLH:
+    descricao:
+      texto: Deze sector heeft schaduw tot 12:00 uur (varieert per seizoen).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  7WZuOZ1mTtHPAN:
+    descricao:
+      texto: Deze sector biedt routes van de 6e graad t/m 7c, met de hele dag schaduw
+        (varieert per seizoen).
+      hash_origem: d7c66cfdc313e5b5
+      origem: ia
+  I8731IVGqI3fpV:
+    descricao:
+      texto: Deze sector heeft de hele dag schaduw (varieert per seizoen).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  IuQcqJF8uQ0xNz:
+    descricao:
+      texto: Deze sector heeft de hele dag schaduw (varieert per seizoen).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  N5QCgyleMFU1Mb:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Samenwerkingen en Contact
+
+        Partners voor de update van 2023 van de topo's van de Rotsmassieven, Sectoren en Sportklimroutes in Arcos, Pains en regio - MG.
+
+        ![Partners](imagens/parcerias_e_contato_p0.webp)
+
+        ## Partners
+        - **Abrigo Base**
+        - **Magnésio 22**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ## Contact en Ondersteuning
+        Om bij te dragen aan dit werk en de volgende update:
+
+        - **Contact/Informatie**: [@abrigobase](https://www.instagram.com/abrigobase)
+        - **Updates/Suggesties**: abrigobase@gmail.com
+        - **Bijdrage/Samenwerking (PIX)**: 37 99918-3634
+      hash_origem: 318da96531bbb08e
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        ![omslag](imagens/capa_p0.webp)
+
+        # rotsmassief RASTRO
+        ## Arcos - MG - Brazilië
+        ## TOPO - JUNI - 2023
+
+        Ontwikkeld door: alexsandro
+      hash_origem: ef0f02895a90c124
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Aandachtspunten en Regels
+
+        Deze topo is uitsluitend een hulpmiddel voor oriëntatie en locatiebepaling en dient niet als instructie voor het beoefenen van de klimsport. Wij aanvaarden geen aansprakelijkheid voor de hierin opgenomen informatie; het betreft slechts een richtlijn.
+
+        ## LET OP
+        De routenamen, de bijbehorende eerstbeklimmers en de voorgestelde waarderingen zijn het resultaat van mondeling onderzoek onder klimmers die het klimgebied bezoeken, aangezien er geen eerdere documentatie over dit onderwerp werd gevonden (afgezien van eerdere gidsen). Dit werk kan daarom fouten bevatten; wij vragen je dit niet als gebrek aan respect op te vatten. Het doel is om de klimsport in het midden-westen van Minas Gerais zo nauwkeurig mogelijk te documenteren en te verspreiden.
+
+        ## OPMERKING
+        Omdat van sommige routes de eerstbeklimmer onbekend is, is een bijnaam + (*) gebruikt om ze te identificeren. Mocht je een fout aantreffen in de gegevens van deze topo, stuur mij dan gerust een correctie. Ik pas dit graag aan, want iedereen binnen de klimgemeenschap heeft baat bij de verbetering van dit werk.
+
+        Veel dank aan alle routeopeners en routeopensters, eeuwige **DANKBAARHEID** aan jullie!!!
+
+        Vormgeving/Organisatie/Productie: **alexsandro martins** / 7e versie / update 2023 / Revisie en voorgestelde waardering van de routes: **Werkgroep**
+
+        ## KLIM BEWUST!
+        - **GEBRUIK ALLEEN DE HOOFDPADEN**;
+        - **De grotten zijn geen toiletten!** Doe je behoefte thuis; als je het echt niet kunt ophouden, doe het dan ver uit de buurt van de rotsen en bedek het met bladeren of aarde;
+        - **Neem al je afval mee terug**, evenals het afval van minder zorgvuldige bezoekers (inclusief toiletpapier, plastic flessen, peuken, snoeppapiertjes...);
+        - De lokale dieren en inheemse planten moeten ongemoeid blijven. Vergeet niet dat zij zich in hun natuurlijke leefomgeving bevinden en respect verdienen;
+        - Huisdieren (zoals honden) mogen niet worden meegenomen naar dit gebied; zo bescherm je ze tegen wilde ziektes en andersom;
+        - Kampvuren veroorzaken niet alleen bosbranden, maar beschadigen ook de omgeving;
+        - Parkeer op een nette manier en op de daarvoor bestemde plekken om het overige verkeer niet te hinderen;
+        - Gebruik gecertificeerde veiligheidsuitrusting en controleer de staat ervan;
+        - Wees alert op los gesteente, vooral in nieuwe sectoren en op nieuwe routes;
+        - Neem contact op met de werkgroep (GT) voordat je een nieuwe klimroute opent.
+      hash_origem: 4fb9a4bcab91dac1
+      origem: ia
+    resumo:
+      texto: Topo van het klimgebied Rastro in Arcos, Minas Gerais.
+      hash_origem: 20d48b7063b3f382
+      origem: ia
+  Pi6c115axze0qS:
+    descricao:
+      texto: |-
+        Deze sector is het eerste deel van het rotsmassief dat je bereikt. Schaduw tot 12:00 uur (varieert per seizoen).
+
+        **Opmerkingen**:
+        - OPM. I: Bijennest in de buurt van routes 07 en 08.
+      hash_origem: 303975c3ee8e2dfa
+      origem: ia
+  QpFeVnc7tU5y5O:
+    descricao:
+      texto: Deze sector heeft de hele dag schaduw (varieert per seizoen).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  RVnHesmJXyO5RN:
+    descricao:
+      texto: Deze sector heeft de hele dag schaduw (varieert per seizoen). De toegang
+        verloopt via een "Toegangstunnel".
+      hash_origem: 8c45e561bfa71358
+      origem: ia
+  TWAauQTbQwW9BY:
+    descricao:
+      texto: Deze sector heeft schaduw tot 12:00 uur (varieert per seizoen).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  TcHknU1jv3PTI1:
+    descricao:
+      texto: Trad-/gemengde route.
+      hash_origem: 6eff5f527400f5b1
+      origem: ia
+  Xxlz6Srh7a9jQT:
+    descricao:
+      texto: Deze sector heeft de hele dag schaduw (varieert per seizoen). De toegang
+        verloopt via een "Toegangstrap" vanaf het Segundo Andar (2e verdieping).
+      hash_origem: 5a12991541292562
+      origem: ia
+  Y0QxY20SyM5soE:
+    descricao:
+      texto: Deze sector heeft schaduw tot 13:00 uur (varieert per seizoen).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  dSynigSRiYv0uW:
+    descricao:
+      texto: |-
+        Deze sector heeft schaduw tot 13:00 uur (varieert per seizoen).
+
+        **Opmerkingen**:
+        - LET OP: Bijennest (Arapuã-bijen) rechts van route 17.
+      hash_origem: 53cc0cf7fe3a59de
+      origem: ia
+  dzia3Nrh75O9WH:
+    descricao:
+      texto: Deze sector heeft schaduw tot 13:00 uur (varieert per seizoen).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  iP9J82iDvZhZKf:
+    descricao:
+      texto: Deze sector heeft schaduw tot 13:00 uur (varieert per seizoen).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  qy0X6QJOgb40Ys:
+    descricao:
+      texto: |-
+        Deze sector heeft schaduw vanaf 13:00 uur (varieert per seizoen). De toegang loopt via het "Portaal", de "Tunnel" of de "Toegangstrap" die naar Jardim Suspenso leidt.
+
+        **Opmerkingen**:
+        - OPM. I: Bijennest tussen routes 05 en 06.
+      hash_origem: 278c31e0c86d6b88
+      origem: ia
+  rTPz6f4oHTpzLr:
+    descricao:
+      texto: Deze sector heeft schaduw vanaf 13:00 uur (varieert per seizoen).
+      hash_origem: 7255e7c3c2012fae
+      origem: ia
+  tIBoBe0mUxwR0G:
+    descricao:
+      texto: Trad-route (mobiele zekeringen).
+      hash_origem: 320bcbd487ba5f8a
+      origem: ia
+  xFIkaiWPCCAZxk:
+    descricao:
+      texto: Deze sector heeft de hele dag schaduw (varieert per seizoen).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  y9AeoLrflmHZm0:
+    descricao:
+      texto: Gemengde route (sport/trad).
+      hash_origem: 9e4456091127bc0a
+      origem: ia

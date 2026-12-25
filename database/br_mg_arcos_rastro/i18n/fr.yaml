@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: fr
+entidades:
+  0wRwwt2zncNQw9:
+    descricao:
+      texto: Ce secteur est à l'ombre jusqu'à 13h (variable selon la saison).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  1TCXLdk6niZmLH:
+    descricao:
+      texto: Ce secteur est à l'ombre jusqu'à 12h (variable selon la saison).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  7WZuOZ1mTtHPAN:
+    descricao:
+      texto: Ce secteur propose des voies du 6º au 7c (cotation brésilienne), avec
+        de l'ombre toute la journée (variable selon la saison).
+      hash_origem: d7c66cfdc313e5b5
+      origem: ia
+  I8731IVGqI3fpV:
+    descricao:
+      texto: Ce secteur est à l'ombre toute la journée (variable selon la saison).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  IuQcqJF8uQ0xNz:
+    descricao:
+      texto: Ce secteur est à l'ombre toute la journée (variable selon la saison).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  N5QCgyleMFU1Mb:
+    paginas.comunidade.conteudo:
+      texto: |-
+        # Partenariats et Contact
+
+        Partenaires de la mise à jour 2023 des topos des affleurements, secteurs et voies d'escalade sportive d'Arcos, Pains et région - MG.
+
+        ![Partenaires](imagens/parcerias_e_contato_p0.webp)
+
+        ## Partenaires
+        - **Abrigo Base**
+        - **Magnésio 22**
+        - **Kmon Escalada**
+        - **Quero Escalar**
+        - **Meka Coffee Bar**
+        - **Borges Café**
+        - **Brand's re Soul**
+        - **100 Betas Ginásio de Escalada**
+
+        ---
+
+        ## Contact et Soutien
+        Pour contribuer à ce travail et à la prochaine mise à jour :
+
+        - **Contact/Informations** : [@abrigobase](https://www.instagram.com/abrigobase)
+        - **Mises à jour/Suggestions** : abrigobase@gmail.com
+        - **Contribution/Partenariat (PIX)** : 37 99918-3634
+      hash_origem: 318da96531bbb08e
+      origem: ia
+    paginas.explorar.conteudo:
+      texto: |-
+        ![couverture](imagens/capa_p0.webp)
+
+        # afloramento RASTRO
+        ## Arcos - MG - Brésil
+        ## TOPO - JUIN - 2023
+
+        Développé par : alexsandro
+      hash_origem: ef0f02895a90c124
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Attention et Règles
+
+        Ce topo est uniquement un outil d'aide à l'orientation et ne constitue pas un manuel d'instruction pour la pratique de l'escalade. Nous déclinons toute responsabilité quant aux informations contenues ici, qui ne reflètent qu'un point de vue.
+
+        ## ATTENTION
+        Les noms des voies, leurs ouvreurs respectifs et les cotations proposées résultent d'une enquête orale menée auprès des grimpeurs fréquentant le site, aucun registre préalable n'ayant été trouvé sur le sujet (à l'exception des guides précédents). Ce travail peut éventuellement comporter des erreurs, que je vous prie de ne pas interpréter comme un manque de respect. L'objectif est de documenter et de faire connaître la pratique de l'escalade dans le centre-ouest du Minas Gerais avec la plus grande exactitude possible.
+
+        ## REMARQUE
+        Certaines voies ayant des ouvreurs inconnus, la mention surnom + (*) a été utilisée pour les identifier. Si vous constatez une erreur dans les données citées dans ce topo, merci de me transmettre la correction. Je me ferai un plaisir d'en tenir compte, car toute la communauté de l'escalade a à gagner à l'amélioration de ce travail.
+
+        Un grand merci aux ouvreurs et ouvreuses, **GRATITUDE** infinie à vous !!!
+
+        Graphisme/Organisation/Production : **alexsandro martins** / 7e version / mise à jour 2023 / Révision et cotations proposées des voies : **Grupo de Trabalho**
+
+        ## SOYEZ RESPONSABLE !
+        - **EMPRUNTEZ UNIQUEMENT LES SENTIERS PRINCIPAUX** ;
+        - **Les grottes ne sont pas des toilettes !** Faites vos besoins chez vous ; en cas d'urgence, éloignez-vous des parois et recouvrez avec des feuilles ou de la terre ;
+        - **Remportez tous vos déchets** ainsi que ceux laissés par des visiteurs négligents (y compris papier toilette, bouteilles en plastique, mégots, emballages de bonbons...) ;
+        - La faune locale et les plantes indigènes doivent rester à leur place. N'oubliez pas qu'elles sont dans leur habitat naturel et méritent le respect ;
+        - Les animaux domestiques (ex. chiens) ne doivent pas être amenés sur ce site afin de les protéger des maladies sauvages et inversement ;
+        - Les feux de camp, en plus de provoquer des incendies, dégradent le site ;
+        - Garez-vous correctement et aux emplacements prévus afin de ne pas gêner la circulation des autres véhicules ;
+        - Utilisez un équipement de sécurité adapté et vérifiez son état d'usure ;
+        - Méfiez-vous des pierres instables, en particulier dans les secteurs et voies récents ;
+        - Avant d'ouvrir une nouvelle voie d'escalade, prenez contact avec le GT.
+      hash_origem: 4fb9a4bcab91dac1
+      origem: ia
+    resumo:
+      texto: Topo de l'Afloramento Rastro à Arcos, Minas Gerais.
+      hash_origem: 20d48b7063b3f382
+      origem: ia
+  Pi6c115axze0qS:
+    descricao:
+      texto: |-
+        Ce secteur constitue le premier contact avec l'affleurement. Il est à l'ombre jusqu'à 12h (variable selon la saison).
+
+        **Remarques** :
+        - OBS. I : Ruche d'abeilles à proximité des voies 07 et 08.
+      hash_origem: 303975c3ee8e2dfa
+      origem: ia
+  QpFeVnc7tU5y5O:
+    descricao:
+      texto: Ce secteur est à l'ombre toute la journée (variable selon la saison).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  RVnHesmJXyO5RN:
+    descricao:
+      texto: Ce secteur est à l'ombre toute la journée (variable selon la saison).
+        L'accès se fait par un « Tunnel d'accès ».
+      hash_origem: 8c45e561bfa71358
+      origem: ia
+  TWAauQTbQwW9BY:
+    descricao:
+      texto: Ce secteur est à l'ombre jusqu'à 12h (variable selon la saison).
+      hash_origem: 3eb6eaa2ebaa1ecd
+      origem: ia
+  TcHknU1jv3PTI1:
+    descricao:
+      texto: Voie mixte / en protection traditionnelle.
+      hash_origem: 6eff5f527400f5b1
+      origem: ia
+  Xxlz6Srh7a9jQT:
+    descricao:
+      texto: Ce secteur est à l'ombre toute la journée (variable selon la saison).
+        L'accès se fait par une « Échelle d'accès » provenant du 2º Andar.
+      hash_origem: 5a12991541292562
+      origem: ia
+  Y0QxY20SyM5soE:
+    descricao:
+      texto: Ce secteur est à l'ombre jusqu'à 13h (variable selon la saison).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  dSynigSRiYv0uW:
+    descricao:
+      texto: |-
+        Ce secteur est à l'ombre jusqu'à 13h (variable selon la saison).
+
+        **Remarques** :
+        - OBS. ! : Ruche d'abeilles Arapuã sur le côté droit de la voie 17.
+      hash_origem: 53cc0cf7fe3a59de
+      origem: ia
+  dzia3Nrh75O9WH:
+    descricao:
+      texto: Ce secteur est à l'ombre jusqu'à 13h (variable selon la saison).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  iP9J82iDvZhZKf:
+    descricao:
+      texto: Ce secteur est à l'ombre jusqu'à 13h (variable selon la saison).
+      hash_origem: 651215bacc9553c0
+      origem: ia
+  qy0X6QJOgb40Ys:
+    descricao:
+      texto: |-
+        Ce secteur est à l'ombre à partir de 13h (variable selon la saison). L'accès peut se faire par le « Portail », le « Tunnel » ou l'« Échelle d'accès » qui mène au Jardim Suspenso.
+
+        **Remarques** :
+        - OBS. I : Ruche d'abeilles entre les voies 05 et 06.
+      hash_origem: 278c31e0c86d6b88
+      origem: ia
+  rTPz6f4oHTpzLr:
+    descricao:
+      texto: Ce secteur est à l'ombre à partir de 13h (variable selon la saison).
+      hash_origem: 7255e7c3c2012fae
+      origem: ia
+  tIBoBe0mUxwR0G:
+    descricao:
+      texto: Voie en protection traditionnelle.
+      hash_origem: 320bcbd487ba5f8a
+      origem: ia
+  xFIkaiWPCCAZxk:
+    descricao:
+      texto: Ce secteur est à l'ombre toute la journée (variable selon la saison).
+      hash_origem: 4e9426c38dbbe7b9
+      origem: ia
+  y9AeoLrflmHZm0:
+    descricao:
+      texto: Voie mixte (spits et coinceurs/friends).
+      hash_origem: 9e4456091127bc0a
+      origem: ia

@@ -1977,6 +1977,21 @@ def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_manter_local(criar_ja
             caminho_db=pasta_db,
             sessao=None,
         )
+        for _ in range(200):
+            QApplication.processEvents()
+            t_conf = getattr(janela, "_tarefa_resolucao_conflito", None)
+            t_rec = getattr(janela, "_tarefa_recarregamento", None)
+            if (
+                submissao_fake.conflitos_resolvidos
+                and (t_conf is None or not t_conf.isRunning())
+                and (t_rec is None or not t_rec.isRunning())
+                and janela.croqui_model.obter_croqui_readonly().nome
+                == "Pedra do Baú Resolvida Local"
+            ):
+                break
+            import time
+
+            time.sleep(0.01)
     finally:
         timer.stop()
 
@@ -2035,6 +2050,20 @@ def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_usar_remoto(criar_jan
             caminho_db=pasta_db,
             sessao=None,
         )
+        for _ in range(200):
+            QApplication.processEvents()
+            t_conf = getattr(janela, "_tarefa_resolucao_conflito", None)
+            t_rec = getattr(janela, "_tarefa_recarregamento", None)
+            if (
+                submissao_fake.conflitos_resolvidos
+                and (t_conf is None or not t_conf.isRunning())
+                and (t_rec is None or not t_rec.isRunning())
+                and janela.croqui_model.obter_croqui_readonly().nome == "Pedra do Baú Do GitHub"
+            ):
+                break
+            import time
+
+            time.sleep(0.01)
     finally:
         timer.stop()
 
@@ -2131,6 +2160,13 @@ def test_on_sincronizacao_sucesso_nao_silencioso_exibe_messagebox(criar_janela, 
             ),
             silencioso=False,
         )
+        for _ in range(200):
+            QApplication.processEvents()
+            if exibiu_messagebox:
+                break
+            import time
+
+            time.sleep(0.01)
     finally:
         timer.stop()
 
@@ -2139,7 +2175,65 @@ def test_on_sincronizacao_sucesso_nao_silencioso_exibe_messagebox(criar_janela, 
     assert janela.croqui_model.obter_croqui_readonly().nome == "Sincronizado Manualmente"
 
 
+def test_pausar_retomar_disco_silencioso_conflito_e_schema_incompativel(criar_janela, tmp_path):
+    """Valida pausa/retomada de disco, supressão do diálogo binário em modo silencioso e aviso de schema incompatível."""
+    from PySide6.QtWidgets import QApplication
+
+    from editor.core.monitor_inatividade import MonitorInatividade
+    from editor.core.servico_submissao import ResultadoSincronizacao, StatusSincronizacao
+
+    janela, _ws, submissao_fake, pasta_db = _criar_janela_com_workspace_sincronizavel(
+        criar_janela, tmp_path, "silencioso_b1"
+    )
+    janela.monitor_inatividade = MonitorInatividade(timeout_ms=60000, parent=janela)
+    janela.monitor_inatividade.iniciar()
+    assert janela.monitor_inatividade.timer.isActive() is True
+
+    # 1. Pausa bloqueia monitor de inatividade e salvar_croqui; retomada restaura
+    janela.pausar_operacoes_disco()
+    assert janela.monitor_inatividade.timer.isActive() is False
+    janela.salvar_croqui()
+    assert janela._salvando is False
+    janela.retomar_operacoes_disco()
+    assert janela.monitor_inatividade.timer.isActive() is True
+    janela.monitor_inatividade.parar()
+
+    # 2. Conflito em modo silencioso NÃO abre diálogo modal e emite notificação discreta
+    notificacoes: list[str] = []
+    janela.exibir_notificacao = notificacoes.append  # type: ignore[method-assign]
+    janela._on_sincronizacao_conflito(
+        resultado=ResultadoSincronizacao(
+            status=StatusSincronizacao.CONFLITO,
+            mensagem="Conflito silencioso",
+            arquivos_conflito=["database/bau/croqui.yaml"],
+        ),
+        servico=submissao_fake,
+        id_croqui="bau",
+        nome_branch="edicao-bau-1234",
+        caminho_db=pasta_db,
+        sessao=None,
+        silencioso=True,
+    )
+    assert QApplication.activeModalWidget() is None
+    assert submissao_fake.conflitos_resolvidos == []
+    assert any("conflitantes" in m.lower() for m in notificacoes)
+
+    # 3. SCHEMA_INCOMPATIVEL em modo silencioso notifica e retoma operações de disco
+    janela.pausar_operacoes_disco()
+    janela._on_sincronizacao_schema_incompativel(
+        ResultadoSincronizacao(
+            status=StatusSincronizacao.SCHEMA_INCOMPATIVEL,
+            mensagem="Migração 99 incompatível com o editor",
+        ),
+        silencioso=True,
+    )
+    assert janela._operacoes_disco_pausadas == 0
+    assert any("99" in m for m in notificacoes)
+
+
 def test_on_sincronizacao_sucesso_silencioso_exibe_notificacao(criar_janela, tmp_path):
+    from PySide6.QtWidgets import QApplication
+
     from editor.core.serializacao_util import serializar_yaml
     from editor.core.servico_submissao import ResultadoSincronizacao, StatusSincronizacao
     from scripts.migrador import obter_ultima_versao_migracao
@@ -2170,6 +2264,16 @@ def test_on_sincronizacao_sucesso_silencioso_exibe_notificacao(criar_janela, tmp
         ),
         silencioso=True,
     )
+    for _ in range(200):
+        QApplication.processEvents()
+        t_rec = getattr(janela, "_tarefa_recarregamento", None)
+        if (
+            t_rec is None or not t_rec.isRunning()
+        ) and janela.croqui_model.obter_croqui_readonly().nome == "Sincronizado Silenciosamente":
+            break
+        import time
+
+        time.sleep(0.01)
 
     assert diario.ler_diario_pendente() == []
     assert janela.croqui_model.obter_croqui_readonly().nome == "Sincronizado Silenciosamente"
@@ -2235,8 +2339,13 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
 
     assert not hasattr(janela, "acao_mcp")
     assert hasattr(janela, "acao_agente_ia")
-    assert janela.acao_agente_ia.isCheckable() is True
-    assert janela.painel_agente_ia is not None
+    assert janela.acao_agente_ia.isCheckable() is False
+    assert janela.painel_agente_ia is None
+    assert janela.gerenciador_agente_ia is None
+    assert janela.acao_nav_navegacao.isVisible() is False
+    assert janela.acao_nav_traducoes.isVisible() is False
+    assert janela._obter_widget_alvo_mcp("navegacao") is None
+    assert janela._obter_widget_alvo_mcp("traducoes") is None
     assert janela.servidor_mcp is not None
     assert janela.servidor_mcp.esta_ativo
 
@@ -2273,7 +2382,7 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
                 widget.btn_fechar.click()
 
     QTimer.singleShot(50, _fechar_dialogo_mcp)
-    janela.painel_agente_ia.widget_conteudo.acao_mcp_externo.trigger()
+    janela.acao_agente_ia.trigger()
     assert len(dialogos_abertos) == 1
     assert dialogos_abertos[0].servidor_ativo is True
 
@@ -2340,7 +2449,7 @@ def test_janela_secundaria_exibe_porta_primaria_no_dialogo_mcp(
                     widget.btn_fechar.click()
 
         QTimer.singleShot(50, _capturar_e_fechar)
-        janela_2.painel_agente_ia.widget_conteudo.acao_mcp_externo.trigger()
+        janela_2.acao_agente_ia.trigger()
 
         assert portas_exibidas == [janela_1.servidor_mcp.porta]
     finally:
@@ -2877,6 +2986,12 @@ def test_sincronizacao_externa_mesclada_invalida_diarios_e_recarrega_croqui_sem_
         ),
         silencioso=True,
     )
+    qtbot.waitUntil(
+        lambda: (
+            janela.croqui_model.obter_croqui_readonly().nome == "Nome Trazido Pelo Merge Remoto"
+        ),
+        timeout=5000,
+    )
 
     assert diario.ler_diario_salvo() == []
     assert diario.ler_diario_pendente() == []
@@ -3247,7 +3362,9 @@ def test_botoes_toolbar_lateral_exibem_rotulos_sem_elisao_especialmente_navegaca
     """Garante que nenhum botão da barra lateral trunque o rótulo (ex: 'Nav...ção')."""
     from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionToolButton, QToolButton
 
-    janela = criar_janela()
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    janela = criar_janela(flags_experimentais=FlagsExperimentais.todas_habilitadas())
     janela.show()
     QApplication.processEvents()
 
@@ -3531,6 +3648,8 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
     qtbot.waitUntil(lambda: gerenciador.esta_conectado, timeout=3000)
 
     try:
+        from editor.core.flags_experimentais import FlagsExperimentais
+
         with HeadlessWorkspace(pasta_db) as ws:
             janela = JanelaPrincipal(
                 workspace=ws,
@@ -3538,6 +3657,7 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
                 ativar_trava_croqui=False,
                 gerenciador_agente_ia=gerenciador,
                 carregar_catalogo_ia_automatico=False,
+                flags_experimentais=FlagsExperimentais(acp=True),
             )
             qtbot.addWidget(janela)
             janela.show()
@@ -3578,6 +3698,7 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
                 ativar_trava_croqui=False,
                 gerenciador_agente_ia=gerenciador,
                 carregar_catalogo_ia_automatico=False,
+                flags_experimentais=FlagsExperimentais(acp=True),
             )
             qtbot.addWidget(janela2)
             assert janela2.acao_agente_ia.isChecked() is False
@@ -3637,14 +3758,38 @@ def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_pa
         ),
     )
 
+    from editor.core.flags_experimentais import FlagsExperimentais
+
     with HeadlessWorkspace(pasta_db) as ws:
-        janela = JanelaPrincipal(
+        # Com flags padrão=False, foco em page:traducoes e page:navegacao é ignorado sem instanciar abas
+        janela_padrao = JanelaPrincipal(
             workspace=ws,
             iniciar_rede_mcp=False,
             ativar_trava_croqui=False,
             carregar_catalogo_ia_automatico=False,
         )
+        qtbot.addWidget(janela_padrao)
+        assert janela_padrao.acao_nav_traducoes.isVisible() is False
+        assert janela_padrao.acao_nav_navegacao.isVisible() is False
+        janela_padrao._on_foco_requisitado("page:traducoes/ja")
+        assert janela_padrao.stack.currentIndex() == 0
+        assert janela_padrao.pagina_traducoes.tem_editor_instanciado() is False
+        janela_padrao._on_foco_requisitado("page:navegacao")
+        assert janela_padrao.stack.currentIndex() == 0
+        assert janela_padrao.pagina_navegacao.editor is None
+        janela_padrao._forcar_fechamento = True
+        janela_padrao.close()
+
+        janela = JanelaPrincipal(
+            workspace=ws,
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+            carregar_catalogo_ia_automatico=False,
+            flags_experimentais=FlagsExperimentais(traducoes=True),
+        )
         qtbot.addWidget(janela)
+        assert janela.acao_nav_traducoes.isVisible() is True
+        assert janela.acao_nav_navegacao.isVisible() is False
 
         # Lazy loading: editor de traduções não instanciado antes da aba ser aberta
         assert janela.pagina_traducoes.tem_editor_instanciado() is False
@@ -3667,5 +3812,312 @@ def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_pa
         pasta_espelhada = svc.sincronizar_arquivos_croqui(pasta_db, destino_repo, "br_mg_trad_ui")
         assert (pasta_espelhada / "i18n" / "en.yaml").is_file()
 
+        janela._forcar_fechamento = True
+        janela.close()
+
+
+def test_desfazer_consolida_edicao_markdown_pendente_antes_de_executar_undo(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Garante que acionar Desfazer/Refazer enquanto um WidgetEditorMarkdown tem temporizador de
+    coalescência armado (250 ms) consolida antes de desfazer, evitando que o comando anterior seja
+    desfeito por engano e que o temporizador dispare depois corrompendo a pilha de Undo/Redo.
+    """
+    from editor.core.workspace import LocalRepoWorkspace
+    from editor.views.widget_editor_dados import WidgetEditorMarkdown
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta = tmp_path / "croqui_undo_debounce"
+    pasta.mkdir()
+    (pasta / "croqui.yaml").write_text(
+        f"id: br_mg_undo_deb\nnome: Nome Original\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+
+    ws = LocalRepoWorkspace(pasta)
+    janela = JanelaPrincipal(
+        workspace=ws,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        carregar_catalogo_ia_automatico=False,
+    )
+    qtbot.addWidget(janela)
+    try:
+        assert janela.croqui_controller is not None and janela.croqui_model is not None
+        # Empilha um comando prévio (índice 0 -> 1)
+        janela.croqui_controller.alterar_campo(
+            janela.croqui_model.obter_croqui_readonly(),
+            campo_nome="nome",
+            valor_novo="Nome Alterado",
+        )
+        assert janela.historico.obter_pilha().index() == 1
+
+        # Abre aba Dados -> nó Explorar e digita no Markdown (armando o timer de 250 ms sem perder foco)
+        janela._trocar_pagina(1)
+        ed = janela.pagina_dados.editor_dados
+        assert ed is not None
+        modelo = ed.tree_model
+        croqui_idx = modelo.index(0, 0)
+        explorar_idx = next(
+            modelo.index(r, 0, croqui_idx)
+            for r in range(modelo.rowCount(croqui_idx))
+            if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Explorar")
+        )
+        ed.tree_view.setCurrentIndex(explorar_idx)
+        qtbot.wait(20)
+        form_atual = ed.form_padrao.currentWidget()
+        assert form_atual is not None
+        w_md = form_atual.findChildren(WidgetEditorMarkdown)[0]
+
+        w_md.editor.setPlainText("# Digitacao pendente")
+        assert w_md.temporizador.esta_ativo() is True
+
+        # Aciona Desfazer imediatamente: deve consolidar e desfazer o Markdown (mantendo Nome Alterado!)
+        janela.acao_desfazer.trigger()
+        assert w_md.temporizador.esta_ativo() is False
+        assert janela.croqui_model.obter_croqui_readonly().nome == "Nome Alterado"
+        assert not janela.croqui_model.obter_croqui_readonly().HasField("paginas")
+
+        # Refazer restaura o Markdown consolidado
+        janela.acao_refazer.trigger()
+        assert (
+            janela.croqui_model.obter_croqui_readonly().paginas.explorar.conteudo.conteudo
+            == "# Digitacao pendente"
+        )
+    finally:
+        janela._forcar_fechamento = True
+        janela.close()
+
+
+def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_e_reentrancia(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Valida sem mocks internos:
+    - executar_com_disco_pausado encadeia em salvamento_finalizado quando _salvando=True (sem .wait());
+    - sincronizar_croqui bloqueia reentrada e mantém disco pausado durante a recarga assíncrona;
+    - SCHEMA_INCOMPATIVEL em modo explícito exibe aviso;
+    - _recarregar_apos_sincronizacao_externa fila recarga pendente, trata erro de recarga e workspace=None;
+    - _on_sincronizacao_conflito bloqueia reentrada e trata falha em TarefaResolucaoConflitoPR.
+    """
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from editor.core.servico_submissao import StatusSincronizacao
+    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+    from editor.core.workspace import ExperimentalWorkspace
+    from editor.views.dialogos.dialogo_conflito_sincronizacao import DialogoConflitoSincronizacao
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    pasta_exp = tmp_path / "exp_sync_cov"
+    (pasta_exp / "database").mkdir(parents=True)
+    (pasta_exp / "croqui_experimental.yaml").write_text(
+        "id: br_mg_sync_cov\npull_request_branch: edicao-br_mg_sync_cov-1\ncommit_base_sha: "
+        + ("a" * 40)
+        + "\n",
+        encoding="utf-8",
+    )
+    yaml_valido = (
+        f"id: br_mg_sync_cov\nnome: Sync Cov\nultima_migracao: {obter_ultima_versao_migracao()}\n"
+    )
+    (pasta_exp / "database" / "croqui.yaml").write_text(yaml_valido, encoding="utf-8")
+
+    ws = ExperimentalWorkspace(pasta_exp)
+    servico = ServicoSubmissaoFake(caminho_repo_base=tmp_path / "repo_base")
+    servico.configurar_proxima_sincronizacao(StatusSincronizacao.ATUALIZADO)
+    janela = JanelaPrincipal(
+        workspace=ws,
+        servico_submissao=servico,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        carregar_catalogo_ia_automatico=False,
+    )
+    qtbot.addWidget(janela)
+    qtbot.waitUntil(lambda: janela._tarefa_sincronizacao is None, timeout=5000)
+
+    modais_vistos: list[str] = []
+
+    falhar_resolucao = {"ativo": False}
+
+    def _responder_modais() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, QMessageBox):
+            # No macOS, QMessageBox ignora windowTitle() (HIG); capturar text() é multiplataforma.
+            modais_vistos.append(w.text())
+            w.accept()
+        elif isinstance(w, DialogoConflitoSincronizacao):
+            modais_vistos.append("conflito")
+            if falhar_resolucao["ativo"]:
+                falhar_resolucao["ativo"] = False
+                servico.configurar_falha_proxima_chamada("Falha simulada ao resolver conflito")
+            w.botao_manter_local.click()
+
+    timer = QTimer(janela)
+    timer.timeout.connect(_responder_modais)
+    timer.start(15)
+    try:
+        # 1. executar_com_disco_pausado encadeia em salvamento_finalizado quando _salvando=True
+        executado: list[str] = []
+        janela._salvando = True
+        janela.executar_com_disco_pausado(lambda: executado.append("apos_salvar"))
+        assert executado == []
+        assert janela._operacoes_disco_pausadas == 1
+        janela._salvando = False
+        janela.salvamento_finalizado.emit()
+        assert executado == ["apos_salvar"]
+        janela.retomar_operacoes_disco()
+        assert janela._operacoes_disco_pausadas == 0
+
+        # 2. SCHEMA_INCOMPATIVEL em modo explícito (silencioso=False) -> exibe aviso e retoma disco
+        servico.configurar_proxima_sincronizacao(
+            StatusSincronizacao.SCHEMA_INCOMPATIVEL,
+            mensagem="PR migrada para versão 99",
+        )
+        janela.sincronizar_croqui(silencioso=False)
+        qtbot.waitUntil(
+            lambda: any("PR migrada para versão 99" in m for m in modais_vistos), timeout=5000
+        )
+        qtbot.waitUntil(lambda: janela._tarefa_sincronizacao is None, timeout=5000)
+        assert janela._operacoes_disco_pausadas == 0
+
+        # 2b. MESCLADO via sincronizar_croqui recarrega mantendo disco pausado até concluir e notifica
+        servico.configurar_proxima_sincronizacao(StatusSincronizacao.MESCLADO)
+        janela.sincronizar_croqui(silencioso=False)
+        qtbot.waitUntil(
+            lambda: any("Sincronização simulada (mesclado)" in m for m in modais_vistos),
+            timeout=5000,
+        )
+        qtbot.waitUntil(
+            lambda: janela._tarefa_sincronizacao is None and janela._tarefa_recarregamento is None,
+            timeout=5000,
+        )
+        assert janela._operacoes_disco_pausadas == 0
+
+        # 2c. Erro na sincronização remota exibe aviso e retoma disco
+        servico.configurar_falha_proxima_chamada("Erro de rede simulado")
+        janela.sincronizar_croqui(silencioso=False)
+        qtbot.waitUntil(
+            lambda: any("Erro de rede simulado" in m for m in modais_vistos), timeout=5000
+        )
+        qtbot.waitUntil(lambda: janela._tarefa_sincronizacao is None, timeout=5000)
+        assert janela._operacoes_disco_pausadas == 0
+
+        # 3. Reentrada em sincronizar_croqui enquanto worker está rodando é ignorada
+        class _WorkerRodando:
+            def isRunning(self) -> bool:
+                return True
+
+            def wait(self, _ms: int = 0) -> bool:
+                return True
+
+        janela._tarefa_sincronizacao = _WorkerRodando()
+        janela.sincronizar_croqui(silencioso=True)
+        assert janela._operacoes_disco_pausadas == 0
+        janela._tarefa_sincronizacao = None
+
+        # 4. _recarregar_apos_sincronizacao_externa enfileira recarga pendente e trata erro de recarga
+        cb_pendentes: list[str] = []
+        janela._tarefa_recarregamento = _WorkerRodando()
+        janela._recarregar_apos_sincronizacao_externa(
+            callback_concluido=lambda: cb_pendentes.append("ok")
+        )
+        assert janela._recarga_pendente is not None
+        janela._tarefa_recarregamento = None
+        janela._limpar_tarefa_recarregamento()
+        qtbot.waitUntil(lambda: cb_pendentes == ["ok"], timeout=5000)
+        qtbot.waitUntil(lambda: janela._tarefa_recarregamento is None, timeout=5000)
+        assert janela._operacoes_disco_pausadas == 0
+
+        # Erro no recarregamento (YAML corrompido -> TarefaCarregamentoCroqui emite erro)
+        (pasta_exp / "database" / "croqui.yaml").write_text(
+            ":::invalido:::\n  [\n", encoding="utf-8"
+        )
+        janela._recarregar_apos_sincronizacao_externa()
+        qtbot.waitUntil(
+            lambda: any("Não foi possível recarregar o croqui" in m for m in modais_vistos),
+            timeout=5000,
+        )
+        qtbot.waitUntil(lambda: janela._tarefa_recarregamento is None, timeout=5000)
+        assert janela._operacoes_disco_pausadas == 0
+        (pasta_exp / "database" / "croqui.yaml").write_text(yaml_valido, encoding="utf-8")
+
+        # 5. Conflito explícito com falha em resolver_conflito_pr -> exibe erro e retoma disco + guarda de reentrada
+        janela._tarefa_resolucao_conflito = _WorkerRodando()
+        janela._on_sincronizacao_conflito(
+            resultado=type("_R", (), {"arquivos_conflito": ["croqui.yaml"]})(),
+            servico=servico,
+            id_croqui="br_mg_sync_cov",
+            nome_branch="edicao-br_mg_sync_cov-1",
+            caminho_db=pasta_exp / "database",
+            sessao=None,
+            silencioso=False,
+        )
+        janela._tarefa_resolucao_conflito = None
+
+        servico.configurar_proxima_sincronizacao(
+            StatusSincronizacao.CONFLITO, arquivos_conflito=["croqui.yaml"]
+        )
+        falhar_resolucao["ativo"] = True
+        janela.sincronizar_croqui(silencioso=False)
+        qtbot.waitUntil(
+            lambda: any("Não foi possível resolver o conflito" in m for m in modais_vistos),
+            timeout=5000,
+        )
+        qtbot.waitUntil(lambda: janela._tarefa_resolucao_conflito is None, timeout=5000)
+        assert janela._operacoes_disco_pausadas == 0
+
+        # 6. _recarregar_apos_sincronizacao_externa com workspace=None aciona callback imediatamente
+        ws_orig = janela.workspace
+        janela.workspace = None
+        cb_sem_ws: list[bool] = []
+        janela._recarregar_apos_sincronizacao_externa(
+            callback_concluido=lambda: cb_sem_ws.append(True)
+        )
+        assert cb_sem_ws == [True]
+        janela.workspace = ws_orig
+
+        # 7. P2-R2-2: exceção em acao() de executar_com_disco_pausado / _drenar_acoes_pos_salvamento retoma disco
+        # e segundo sincronizar_croqui durante _salvando=True é ignorado (sem duplicar fila)
+        def _falha_acao() -> None:
+            raise RuntimeError("falha acao disco")
+
+        with pytest.raises(RuntimeError, match="falha acao disco"):
+            janela.executar_com_disco_pausado(_falha_acao)
+        assert janela._operacoes_disco_pausadas == 0
+
+        janela._salvando = True
+        janela.executar_com_disco_pausado(_falha_acao)
+        janela._salvando = False
+        with pytest.raises(RuntimeError, match="falha acao disco"):
+            janela._drenar_acoes_pos_salvamento()
+        assert janela._operacoes_disco_pausadas == 0
+
+        janela._salvando = True
+        servico.configurar_proxima_sincronizacao(StatusSincronizacao.ATUALIZADO)
+        janela.sincronizar_croqui(silencioso=True)
+        assert len(janela._acoes_pos_salvamento) == 1
+        janela.sincronizar_croqui(silencioso=True)
+        assert len(janela._acoes_pos_salvamento) == 1
+        janela._salvando = False
+        janela._tarefa_sincronizacao = None
+        janela._encerrar_recursos_janela()
+        assert janela._acoes_pos_salvamento == []
+        janela.retomar_operacoes_disco()
+        assert janela._operacoes_disco_pausadas == 0
+
+        # 8. P2-R2-3: _obter_publish_controller_mcp reutiliza instância ativa com worker em curso
+        ctrl_1 = janela._obter_publish_controller_mcp()
+        ctrl_1._worker_pr = _WorkerRodando()
+        ctrl_2 = janela._obter_publish_controller_mcp()
+        assert ctrl_2 is ctrl_1
+        ctrl_1._worker_pr = None
+
+        # 9. _encerrar_recursos_janela aguarda tarefas ativas no encerramento
+        janela._tarefa_recarregamento = _WorkerRodando()
+        janela._encerrar_recursos_janela()
+        janela._tarefa_recarregamento = None
+    finally:
+        timer.stop()
         janela._forcar_fechamento = True
         janela.close()

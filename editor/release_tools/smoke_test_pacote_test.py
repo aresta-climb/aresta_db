@@ -287,10 +287,13 @@ def test_executar_smoke_test_pacote_falha_rapida_quando_binario_quebra(tmp_path:
     assert exc_cli.value.code == 1
 
 
-def test_smoke_test_pacote_isola_pyside6_no_host_e_reconfigura_utf8_cli(tmp_path: Path) -> None:
+def test_smoke_test_pacote_isola_pyside6_no_host_e_reconfigura_utf8_cli(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Garante que importar smoke_test_pacote não carrega PySide6 (permitindo hosts Linux sem libEGL),
-    que _croqui_ativo_nas_sessoes_mcp tolera arquivo ausente ou JSON parcial e que stdout cp1252 aceita emojis.
+    que _croqui_ativo_nas_sessoes_mcp tolera arquivo ausente ou JSON parcial, que stdout cp1252 aceita emojis
+    e que PYTHONFAULTHANDLER=1 no host não aborta pythonw.exe em DETACHED_PROCESS no Windows.
     """
     import io
     import subprocess
@@ -333,6 +336,7 @@ def test_smoke_test_pacote_isola_pyside6_no_host_e_reconfigura_utf8_cli(tmp_path
 
     from editor.release_tools.smoke_test_pacote import (
         executar_smoke_test_pacote,
+        montar_ambiente_smoke,
         montar_kwargs_popen_smoke,
     )
 
@@ -341,8 +345,25 @@ def test_smoke_test_pacote_isola_pyside6_no_host_e_reconfigura_utf8_cli(tmp_path
     kw_linux = montar_kwargs_popen_smoke(["/app/bin/EditorAresta", "--smoke-test"], "linux")
     assert kw_linux["stdout"] == subprocess.PIPE
 
+    env_destacado = montar_ambiente_smoke(
+        {"PYTHONFAULTHANDLER": "1", "OUTRA_VAR": "ok"},
+        {"ARESTA_DESATIVAR_TELEMETRIA": "1"},
+        processo_destacado=True,
+    )
+    assert "PYTHONFAULTHANDLER" not in env_destacado
+    assert env_destacado["OUTRA_VAR"] == "ok"
+    assert env_destacado["ARESTA_DESATIVAR_TELEMETRIA"] == "1"
+
+    env_normal = montar_ambiente_smoke(
+        {"PYTHONFAULTHANDLER": "1"},
+        {"ARESTA_DESATIVAR_TELEMETRIA": "1"},
+        processo_destacado=False,
+    )
+    assert env_normal["PYTHONFAULTHANDLER"] == "1"
+
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     if sys.platform.startswith("win") and pythonw.is_file():
+        monkeypatch.setenv("PYTHONFAULTHANDLER", "1")
         relatorio_gui = executar_smoke_test_pacote(
             [str(pythonw), "-m", "editor.main"],
             diretorio_trabalho=tmp_path / "smoke_pythonw_detached",

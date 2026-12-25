@@ -1,0 +1,166 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  0luuM6N2Oo1RVa:
+    descricao:
+      texto: Begint in een spleet helemaal links, maakt de traverse en klimt uit via
+        Amnésia
+      hash_origem: 1268601b45154dd6
+      origem: ia
+  37b8pZznCQRql0:
+    paginas.explorar.conteudo:
+      texto: |-
+        # OuroBoulder - Sunset
+
+        BOULDEREN
+
+        ![Omslag OuroBoulder Sunset](imagens/capa_p0.webp)
+
+        ## Partners
+        - Wood Tropia
+        - Alto Estilo
+        - Bio2
+        - Buffalo Wax
+        - Conquista
+        - Índica
+        - Bocaina Climb
+        - 4Climb
+        - Sano Agarras
+      hash_origem: a09a871be93eb66d
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Verantwoordelijkheid en Richtlijnen
+
+        Het hoofddoel van deze berggids is om buitenactiviteiten in de natuur op een bewuste, veilige en verantwoorde manier te bevorderen. Daarom is het de verantwoordelijkheid van iedere lezer om aandacht te besteden aan de voorzorgsmaatregelen, regels en richtlijnen van elke locatie, en de lokale ethiek, bewoners en bezoektijden te respecteren.
+
+        ## Let op
+
+        - **Risico**: Activiteiten in de natuur brengen risico's met zich mee. Zorg voor de juiste instructies en begeleiding.
+        - **Kampvuren**: Het is niet toegestaan om vuur te maken in de parken en openbare gebieden.
+        - **Voorzichtigheid**: Ga niet alleen klimmen of buiten sporten. Informeer familie en vrienden.
+        - **Natuurlijke Gevaren**: Let op los gesteente, gaten, dieren, afgronden, bliksem, enz.
+        - **Respect**: Bescherm het leven van anderen en respecteer elkaars ruimte.
+        - **Afval**: **NEEM JE AFVAL MEE TERUG.** Blijf altijd op de bestaande paden.
+        - **Preventie**: Bescherm jezelf tegen uitdroging, zonnesteek, kou en honger.
+
+        ## Honden en Huisdieren
+
+        - De belangrijkste klimgebieden liggen in natuurbeschermingsgebieden met bedreigde endemische soorten.
+        - Honden kunnen gaten graven, op lokale fauna jagen en de vegetatie (zoals zeldzame orchideeën) beschadigen.
+        - Huisdieren kunnen ziekten overbrengen op inheemse dieren.
+        - Respecteer ieders persoonlijke ruimte; veel mensen vinden het onprettig als dieren over crashpads en bij etenswaren rondlopen.
+
+        ## Lokaal Beheer
+        Raadpleeg voordat je gaat klimmen de beherende instanties:
+        - **Parque Municipal das Andorinhas**
+        - **Parque Estadual do Itacolomi**
+      hash_origem: 85d8133b7dd365fd
+      origem: ia
+  9FWTCuttvdwK7w:
+    conteudo:
+      texto: |-
+        # Conversietabel en Legenda
+
+        ## Opmerkingen
+        Deze topo is gemaakt om klimmers wegwijs te maken in de klimsectoren, routes en voorzorgsmaatregelen bij het boulderen in Ouro Preto. De waarderingen van de boulders zijn slechts een indicatie, gebaseerd op lokale kennis en informatie op 8a.nu.
+
+        ## Conversietabel (V -> Frans)
+        | Brazilië (V) | Frans |
+        | :--- | :--- |
+        | V0 | 5B |
+        | V1 | 5C |
+        | V2 | 6A/6A+ |
+        | V3 | 6B/6B+ |
+        | V4 | 6C/6C+ |
+        | V5 | 7A |
+        | V6 | 7A+ |
+        | V7 | 7B |
+        | V8 | 7B+ |
+        | V9 | 7C |
+        | V10 | 7C+ |
+        | V11 | 8A |
+        | V12 | 8A+ |
+        | V13 | 8B |
+        | V14 | 8B+ |
+        | V15 | 9C |
+        | V16 | 9C+ |
+
+        ## Legenda
+        ![Legenda](imagens/conversao_e_legenda_p0.webp)
+
+        - **Cijfer (bijv: ①)**: Geeft aan waar de boulder begint.
+        - **Letter (bijv: Z)**: Geeft het einde van de boulder aan.
+        - **Diamant**: Klassieke lijn.
+        - **Emoji Arm**: Moeilijkheidsschaal.
+        - **Emoji Drol**: Geforceerde lijn (Eliminatieprobleem).
+
+        ### Moeilijkheidsschaal
+        - **Makkelijk**: V0 t/m V3 (Geel)
+        - **Gemiddeld**: V4 t/m V6 (Groen)
+        - **Zwaar**: V7 t/m V9 (Blauw)
+        - **Zeer Zwaar**: V10 en V11 (Rood)
+        - **Extreem**: Boven V11 (Zwart)
+      hash_origem: 79e35cf1d506cf02
+      origem: ia
+    titulo:
+      texto: Conversie en Legenda
+      hash_origem: ac1d387f2669e3a3
+      origem: ia
+  Eud9CvpwldFcd2:
+    descricao:
+      texto: |-
+        Dit gebied ligt op 15 minuten lopen vanaf de ingang van de sector Pedreira, helemaal op de bergtop, wat een wijds en schitterend uitzicht biedt met altijd een prachtige zonsondergang!
+
+        De boulders in deze sector zijn technischer van karakter en minder overhangend. De paadjes tussen de blokken zijn steiler en vragen extra oplettendheid bij het verplaatsen. De routes zijn gemarkeerd met reflecterende linten en paaltjes.
+      hash_origem: 41707b82ea4781fa
+      origem: ia
+  FgU9rkbPSl70LL:
+    descricao:
+      texto: Alleen de uitdaging om boven op het blok te komen
+      hash_origem: 425643136121ca6a
+      origem: ia
+  MkJKETmN5GU4XB:
+    conteudo:
+      texto: |-
+        # Introductie
+
+        Het Ouroboulder is een klimmersbijeenkomst die sinds 2006 plaatsvindt in de stad Ouro Preto. Het grote potentieel van het gebied bracht al in het eerste jaar atleten uit het hele land samen, en sindsdien maakt het deel uit van het klimcircuit tijdens het hoogseizoen in Brazilië.
+
+        ## Tijdlijn
+
+        - **2006**: 1e Festival Pico do Itacolomi
+        - **2007**: Ontdekking van Setor da Pedreira; bezoek van de Spanjaard Dani Andrada
+        - **2008... 2012**
+        - **2013**: Felipe Camargo klimt Libertadores, de eerste V14 van Brazilië; 1e gedrukte topo van Brazilië
+        - **2014**
+        - **2015**: 10 jaar Ouroboulder
+        - **2016... 2018**
+        - **2019**: De Japanner Jun Shibanuma flasht Libertadores, waardeert deze af naar V13 en opent Last Samurai V14
+        - **2020**: Eerste jaar zonder festival (COVID-19); ontdekking van de sector Sunset
+
+        ![Foto tijdens het samenzijn op Ouroboulder 2013](imagens/introducao_p0_i0.webp)
+
+        *Foto tijdens het samenzijn op Ouroboulder 2013. Foto: Estúdio Buena Onda.*
+      hash_origem: 20096ce500ee748a
+      origem: ia
+    titulo:
+      texto: Introductie
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  teYWWb74iHNuTM:
+    descricao:
+      texto: Geëxponeerde uitklim, let op de veiligheid!
+      hash_origem: 9c1d03e7420b8a6d
+      origem: ia
+  uzP7ISfjzOd1ec:
+    descricao:
+      texto: Begint vlak bij de zandgrond helemaal rechts en klimt uit via Amnésia
+      hash_origem: 7b39c5524890b230
+      origem: ia
+  z53F6vTUHsg8Sy:
+    descricao:
+      texto: Hoge start, het gebruik van minstens 6 crashpads wordt aanbevolen
+      hash_origem: d3a55e9402c4b821
+      origem: ia

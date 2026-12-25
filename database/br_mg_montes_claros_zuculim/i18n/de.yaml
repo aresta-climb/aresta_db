@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: de
+entidades:
+  GBEfUpXFpg5463:
+    paginas.explorar.conteudo:
+      texto: |-
+        # KLETTERN FAZENDA ZUCULIN
+
+        ![Klettern Fazenda Zuculin](imagens/capa_p0.webp)
+
+        Die Fazenda Zuculin ist Privatgelände. Einige Regeln müssen zwingend eingehalten werden.
+
+        - Tore nach dem Durchgang immer wieder schließen.
+        - Nach dem Durchqueren des Tors folgen Sie dem Pfad bis zum Klettergebiet; betreten Sie keine anderen Bereiche außerhalb des Klettergebiets.
+        - Parken Sie nicht vor dem Haupthaus, um die Durchfahrt nicht zu blockieren.
+        - Sie überqueren eine Weidefläche; stören Sie die Tiere nicht.
+        - Bleiben Sie im Klettergebiet ausschließlich auf den Pfaden und beachten Sie die Markierungen.
+        - Einige Routen haben am Umlenker nur eine einzelne Lasche; diese Routen müssen daher mit geeigneten Techniken abgebaut werden.
+        - Einige Routen wurden erst kürzlich erschlossen – Vorsicht vor losen Griffen.
+        - MÜLL GEHÖRT IN DEN MÜLLEIMER – NEHMEN SIE IHREN MÜLL WIEDER MIT. AUCH ZIGARETTENKIPPEN, FLASCHENDECKEL UND KEKSVERPACKUNGEN SIND MÜLL. HINTERLASSEN SIE NUR MAGNESIA AM FELS.
+        - Wenn Sie neue Routen einbohren möchten, wenden Sie sich für Hinweise bitte an die AENMG.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Website: www.aenmg.com.br
+        E-Mail: aenmg@hotmail.com
+      hash_origem: aecb7b3856814535
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # Wichtige Regeln
+
+        Die Fazenda Zuculin ist Privatgelände. Einige Regeln müssen zwingend eingehalten werden.
+
+        - Tore nach dem Durchgang immer wieder schließen.
+        - Nach dem Durchqueren des Tors folgen Sie dem Pfad bis zum Klettergebiet; betreten Sie keine anderen Bereiche außerhalb des Klettergebiets.
+        - Parken Sie nicht vor dem Haupthaus, um die Durchfahrt nicht zu blockieren.
+        - Sie überqueren eine Weidefläche; stören Sie die Tiere nicht.
+        - Bleiben Sie im Klettergebiet ausschließlich auf den Pfaden und beachten Sie die Markierungen.
+        - Einige Routen haben am Umlenker nur eine einzelne Lasche; diese Routen müssen daher mit geeigneten Techniken abgebaut werden.
+        - Einige Routen wurden erst kürzlich erschlossen – Vorsicht vor losen Griffen.
+        - MÜLL GEHÖRT IN DEN MÜLLEIMER – NEHMEN SIE IHREN MÜLL WIEDER MIT. AUCH ZIGARETTENKIPPEN, FLASCHENDECKEL UND KEKSVERPACKUNGEN SIND MÜLL. HINTERLASSEN SIE NUR MAGNESIA AM FELS.
+        - Wenn Sie neue Routen einbohren möchten, wenden Sie sich für Hinweise bitte an die AENMG.
+
+        AENMG – Associação de Escaladores do Norte de Minas Gerais
+        Website: www.aenmg.com.br
+        E-Mail: aenmg@hotmail.com
+      hash_origem: 56ea5df6f766dc60
+      origem: ia
+  MJTvrlLkHU196M:
+    descricao:
+      texto: Doppelumlenker fehlt.
+      hash_origem: 9c2d85fefba985a1
+      origem: ia

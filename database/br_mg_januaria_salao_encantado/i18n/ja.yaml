@@ -1,0 +1,236 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: ja
+entidades:
+  1baocvuoCNt7bQ:
+    descricao:
+      texto: ボルトルート。1本目のボルトにヌンチャクをプリクリップしてからスタートするのが望ましいです。
+      hash_origem: 232fce4491adf26f
+      origem: ia
+  2D521Xlwq8lN5s:
+    descricao:
+      texto: ほぼ一日中日が当たるセクター。登攀に適した時間帯は早朝、または15時以降です。
+      hash_origem: c93a8d79440e0dfe
+      origem: ia
+  2rlpBgU5hNcUwv:
+    descricao:
+      texto: 充実したロングルート。持久力とテクニックの両方が求められます。
+      hash_origem: ca5f5f5b9399ddca
+      origem: ia
+  4PFqO3P6FE6Em9:
+    descricao:
+      texto: セクターを代表するクラシックルート。
+      hash_origem: 530ca2be0d52bc2a
+      origem: ia
+  4Q43gZOQLpXNWl:
+    descricao:
+      texto: 壁の中腹にクラックを擁するロングでテクニカルなルート。ブラジルグレード8ºに挑戦したいクライマーに好適です。
+      hash_origem: 9ffa666c2154e691
+      origem: ia
+  8ZUM9SsP3fzMEc:
+    descricao:
+      texto: Filha do Solの上部に位置する最初のボルトルート。
+      hash_origem: d0d709b6312bcc71
+      origem: ia
+  8uQG2vjFzTLthZ:
+    descricao:
+      texto: カンテ（アレート）沿いのルート。
+      hash_origem: b19aac45c13d3d80
+      origem: ia
+  9e4ASTVQCsj4ta:
+    descricao:
+      texto: Dom Quixoteの終了点より少し上で終了するルート。
+      hash_origem: 70771f5a55eb5f9c
+      origem: ia
+  9qMhOYyJ0FJwV1:
+    descricao:
+      texto: テラス（プラトー）の上にあるルート。
+      hash_origem: 740e2203924e7bed
+      origem: ia
+  B9Q8AHcjq7GRpP:
+    descricao:
+      texto: この壁で最後のルート。
+      hash_origem: 282576c789737210
+      origem: ia
+  CcTCoFRXGogA0B:
+    descricao:
+      texto: テラス（プラトー）左側のカンテ（アレート）を登るルート。
+      hash_origem: f3fafbd2eefed6c8
+      origem: ia
+  Ci8Cw1vDC8e6ay:
+    conteudo:
+      texto: |-
+        # Salão Encantado クライミングトポ – Januária（MG）
+
+        ![AENMG](imagens/infos_p0_i1.webp)
+
+        ![EQUILÍBRIO NATURAL](imagens/infos_p0_i0.webp)
+
+        ## 重要なお知らせ
+        Salão Encantado周辺は**サシチョウバエ（mosquito-palha／リーシュマニア症の媒介虫）**の発生地域です。
+        **虫刺されを防ぐため、虫除け剤の使用が必須です。**
+        長袖シャツや長ズボンなど肌の露出を抑えた服装をおすすめします。
+
+        また、正午前後は気温がかなり高くなるため、脱水症状を防ぐために十分な量の水を持参してください。
+
+        ## アクセス
+        **車の場合：** Montes ClarosからDistrito Industrial（Av. João 23）方面へ進み、セメント工場を目指します。工場の前を通過したらそのまま国道BR-135をJanuária方面へ直進します。最初の町Mirabelaを過ぎ、Japonvar、Lontraを経てJanuáriaへ進みます。LontraからRio São Franciscoに架かる橋まではちょうど40kmです。橋を渡ってから約10km先で高速道路警察署（Polícia Rodoviária）を通過すると、すぐ先にJanuáriaの分岐点（トレヴォ）があるので左折します。続いて2つ目の分岐点（Chapada Gaúcha方面）は直進し、空港近くにある3つ目の分岐点まで進みます。3つ目の分岐点を左折してBarreiro方面の未舗装路（ダート道）に入り、分岐から約5km進んだところで岩塊群を目印に左折してください。
+
+        **バスの場合：** Januáriaのバスターミナル（Salão Encantadoから約10km）に到着後、空港近くのBarreiro集落方面へ向かいます。Montes Clarosからは、バスターミナルでTransnorte社のバスを利用してください（2012年10月1日時点での出発時刻は午前5時00分）。
+
+        **飛行機の場合：** Montes Claros空港に到着後、車またはバスでJanuáriaへ向かいます。
+      hash_origem: a700861a19257c94
+      origem: ia
+    titulo:
+      texto: 基本情報
+      hash_origem: 07156da5279b23ce
+      origem: ia
+  GUndzg4TCADnuo:
+    descricao:
+      texto: 別の岩塊にあるセクター。Setor do Sertãoの前を通って少し歩くとアクセスできます。Claraboiaの岩塊の右側に位置しています。
+      hash_origem: 4295c6ce4bf5a187
+      origem: ia
+  GxZB5D7CMtgEYK:
+    descricao:
+      texto: 壁の中腹で終了するルート。
+      hash_origem: 15761492e5624ad4
+      origem: ia
+  H5cRoIIOYcRZX5:
+    descricao:
+      texto: この壁で最初のルート。
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  IkBa90eWAtgVTL:
+    descricao:
+      texto: 岩塊の裏手にあるルート。
+      hash_origem: 9fab7c27b7563b99
+      origem: ia
+  K6RbtXvIhTm7g2:
+    descricao:
+      texto: Claraboiaの上方に位置するセクター。Abrigoへ行くにはSetor do Sertãoの前を通って歩いて進み、小さな岩塊をひと登りしてアプローチします。
+      hash_origem: 22d14e77da5aba3b
+      origem: ia
+  N3vKmzkDVkj7Cm:
+    descricao:
+      texto: この壁で最後のルート。最下部から登る場合は、下のテラス（プラトー）まで降りる必要があります。
+      hash_origem: 1994c70fe431e26e
+      origem: ia
+  NfGkmvOCREPU7q:
+    descricao:
+      texto: 1本目のボルトは地上から5mの高さにあります。1本目のボルトまでは緩傾斜（スラブ）のブラジルグレード3ºを登ります。
+      hash_origem: 39f5dddc0e870905
+      origem: ia
+  NyZIelp4GoLNLn:
+    descricao:
+      texto: この壁で一番左（最初）のルート。
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  OjVHTJCfW3qGQz:
+    descricao:
+      texto: Estrela no Cocoの右側にあるルート。
+      hash_origem: 45ada105ba0f43ee
+      origem: ia
+  QMjvo9hzwJjnZD:
+    descricao:
+      texto: セクターへのアクセスにはスクランブリングが必要です。浮石に注意してください。
+      hash_origem: c601d67c54dc9b6d
+      origem: ia
+  SB6PaS5IMGBuEl:
+    descricao:
+      texto: 注意！セクターへ至るには慎重なスクランブリングが必要です。浮石や高度感のあるトレイルに十分警戒してください。下山時はCordadinhaの終了点から懸垂下降（ラペル）することもできます。
+      hash_origem: 945eac1f73422409
+      origem: ia
+  SUgbvE5pCS9fas:
+    descricao:
+      texto: 木の先にあるルート。
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  T3Sd4CAV52DAEj:
+    descricao:
+      texto: Claraboia（天窓）の右側にあるルーフを越えるルート。高い持久力が求められます。
+      hash_origem: 0d70461f8a6b3994
+      origem: ia
+  TovD77F1WtCvNR:
+    descricao:
+      texto: この壁で最初のルート。
+      hash_origem: 8462ba298a16be1a
+      origem: ia
+  VKLpDKsAhchoxa:
+    descricao:
+      texto: 岩塊の右側にあるルート。
+      hash_origem: 0af76f7d89031818
+      origem: ia
+  VsKtQBCFwozLDY:
+    descricao:
+      texto: この壁で最後のルート。
+      hash_origem: 647946c754329eb6
+      origem: ia
+  YPK60j95KcESrK:
+    descricao:
+      texto: Nuvens de Agostoの右側にあるボルトルート。
+      hash_origem: 8211eeba22e4f44c
+      origem: ia
+  Zx4YlZgjSPkrrJ:
+    descricao:
+      texto: カンテ（アレート）の手前にあるルート。
+      hash_origem: 2c7fb8152fb9c9b3
+      origem: ia
+  f2lUzQgAkA1JKH:
+    descricao:
+      texto: 裏側の壁にある最初のルート。
+      hash_origem: 9127e0cc597d5e0a
+      origem: ia
+  icpHNOApr7w6Lz:
+    descricao:
+      texto: テクニカルなルート。ブラジルグレード6ºに挑戦したいクライマーにおすすめです。
+      hash_origem: 4ad458818fc98e48
+      origem: ia
+  j1xEFSrZQm7IFN:
+    paginas.explorar.conteudo:
+      texto: '![Salão Encantado](imagens/capa_p0_i0.webp)'
+      hash_origem: 7a17101a3b26f388
+      origem: ia
+    resumo:
+      texto: ミナスジェライス州（MG）JanuáriaにあるSalão Encantadoのクライミングトポ。
+      hash_origem: bd4b34dad637847d
+      origem: ia
+  k0TkXMJMjRIN4g:
+    descricao:
+      texto: 木の手前にあるルート。
+      hash_origem: 2ad9a5a489507517
+      origem: ia
+  p60Ye0QY35tMCe:
+    descricao:
+      texto: セクターへのアプローチにはスクランブリング（岩場混じりの登り）が必要です。高度感のあるトレイルや浮石に十分注意してください。
+      hash_origem: f30ea79f36b2f435
+      origem: ia
+  pL7QUB34s2lLzR:
+    descricao:
+      texto: この壁で最後から2番目のルート。
+      hash_origem: 0f03f72aa721daf4
+      origem: ia
+  s2SimUiA02v1bL:
+    descricao:
+      texto: 木の先にあるルート。
+      hash_origem: 56ecfc5d46f21d9c
+      origem: ia
+  uimq5lby4Qe07T:
+    descricao:
+      texto: Salão Encantadoを代表する最上級のクラシックルート。コルネ（鍾乳石状ホールド）とガバが続くロングルートで、すべてのクライマーにおすすめです。
+      hash_origem: 2356586da224ce47
+      origem: ia
+  vno7XojdXecv2U:
+    descricao:
+      texto: セクター最初のルート。カンテ（アレート）からスタートします。
+      hash_origem: 588c36fc19ec0754
+      origem: ia
+  vsl0th0aJQrz7g:
+    descricao:
+      texto: クラックでのオポジション（レイバック／ステミング）を駆使するルート。ボルト・ハンガーでプロテクションが整備されています。
+      hash_origem: 0bdc59f7d4cb0732
+      origem: ia
+  zbK8al5oPpzx5Z:
+    descricao:
+      texto: Pelas Mãos do Senhorの右側にあるルート。取り付き周辺での歩行時は足元に注意してください。
+      hash_origem: 1ffcc3a856a0f5ed
+      origem: ia

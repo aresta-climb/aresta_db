@@ -1,0 +1,433 @@
+# SPDX-License-Identifier: ODbL-1.0
+# Copyright (C) 2026 Aresta Climb Contributors
+idioma: nl
+entidades:
+  2PN0hdPgKiw2nm:
+    descricao:
+      texto: Boulder die vanuit het gat aan de zijkant van het blok op lage grepen
+        begint, recht omhoog naar de uitklim over goede grepen.
+      hash_origem: d9122dbb494f1d4f
+      origem: ia
+  2YynBS9LH86nCk:
+    descricao:
+      texto: Start met links op een pinch met duimklem en rechts op de greep ernaast.
+      hash_origem: 912cd43243c5fb34
+      origem: ia
+  2lJtMf7XNJiLMM:
+    descricao:
+      texto: Start vanaf het laagste rotsblokgedeelte naar de start van Carcará, eindigend
+        op de overhangende wand. Een klassieker!
+      hash_origem: 4d6522e4a31f954c
+      origem: ia
+  32vqwjDDtOzXgH:
+    descricao:
+      texto: Begint vanaf dezelfde start als “Sem querer” en gaat naar rechts via
+        de horizontale spleet tot aan de start van “Pôr-do-sol”.
+      hash_origem: 51eeebf83ecdb28e
+      origem: ia
+  4YFr3w1wQIFWTb:
+    descricao:
+      texto: Begint vanaf de grote grepen aan de rechterkant van het blok en klimt
+        recht uit op het laagste deel.
+      hash_origem: 2a98cdac28fa2422
+      origem: ia
+  4onIN9Ga05O9Kr:
+    paginas.explorar.conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+        # PEDRA RACHADA BOULDERING
+
+        ![Foto: Eric Dornellas - Klimmer: João Francischetto](imagens/capa_p0_i1.webp)
+      hash_origem: 8c971068da0ee340
+      origem: ia
+    paginas.regras.conteudo:
+      texto: |-
+        # WAARSCHUWING
+
+        ![Waarschuwing](imagens/aviso_p0_i0.webp)
+
+        De blokken in sector Horizonte zijn nog niet ingeklommen, waardoor veel boulders nog broze grepen en aandachtspunten hebben. We hebben geprobeerd alle opties te controleren en onveilige grepen te verwijderen, maar door intensiever klimmen ontstaan er nieuwe beta's, worden andere grepen gebruikt en komt er meer kracht op te staan. Daarom vragen we iedereen om EXTRA VOORZICHTIG te zijn tijdens het klimmen in deze nieuwe sector. Test elke greep vooraf goed om te zien of hij stevig en betrouwbaar aanvoelt. Veiligheid gaat altijd voor!
+      hash_origem: 1ab1c530eb6e482a
+      origem: ia
+  58S3O2tawZtbJ0:
+    descricao:
+      texto: Oude klassieke boulder. Nog zonder beta.
+      hash_origem: 6c44640724f52338
+      origem: ia
+  5Piki2ZHYJtUuU:
+    descricao:
+      texto: Verlenging van “Base aérea”. Begint met beide handen op de L-vormige
+        schilfer en gaat naar rechts.
+      hash_origem: d7d5958a38b6c780
+      origem: ia
+  67SCGGFA4Fh6Aq:
+    descricao:
+      texto: Start met de handen samen op een schilfer / bak aan de rechterkant, en
+        volgt de kant.
+      hash_origem: fc29fbddd42cf659
+      origem: ia
+  6VUAenrPo4zBoD:
+    descricao:
+      texto: Start met rechts op een lage crimp en links op een pinch in het dak,
+        door naar de meest overhangende wand met geweldige bewegingen!
+      hash_origem: d3520f87a4c930e1
+      origem: ia
+  7o7obsv0PmlAUN:
+    descricao:
+      texto: Start op de lage grepen aan de linkerkant van het blok, traverserend
+        over goede grepen naar de uitklim op het hoogste deel rechts.
+      hash_origem: 785824f8e195b361
+      origem: ia
+  9DJBUZ8WYP5bGA:
+    descricao:
+      texto: Start vanaf de grote greep, met een rechte uitklim.
+      hash_origem: b2f9efc26c849574
+      origem: ia
+  9U1MyMKZQQmPvt:
+    descricao:
+      texto: Klassieke boulder.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  9WJVIaLFjkSt8r:
+    descricao:
+      texto: Boulder naast de boom, startend met de rechterhand op een ondergreep
+        en de linkerhand op een kleine crimp, recht omhoog over het hoge vlak van
+        het blok.
+      hash_origem: 3c98945ba93e2b2a
+      origem: ia
+  AuajRB5vjKPVvb:
+    conteudo:
+      texto: |-
+        # Bereikbaarheid
+
+        Wikiloc-route van de parkeerplaats naar de blokken:
+
+        https://pt.wikiloc.com/trilhas-trekking/setor-horizonte-estacionamento-ate-bloco-floresta-de-pedra-178034324?h=3p7yvoon8p&wa=sd&utm_campaign=badge&utm_source=unknown&utm_medium=unknown
+      hash_origem: dae46f2ae70f8eda
+      origem: ia
+    titulo:
+      texto: Bereikbaarheid
+      hash_origem: 9ec199be054d672a
+      origem: ia
+  BpqX5AUQRN1daP:
+    descricao:
+      texto: Start met de rechterhand op de hoge bak en de linkerhand op de greep
+        ernaast, naar links met een uitklim over de plaat.
+      hash_origem: 1138b08f25af0387
+      origem: ia
+  F5OEqY3OPAYPSQ:
+    descricao:
+      texto: Begint met de handen samen op de meest linkse bak, klimmend over het
+        laagste gedeelte.
+      hash_origem: 31eeafa18f139710
+      origem: ia
+  GIdu44nruJBHyB:
+    descricao:
+      texto: Oude klassieker! Start met de handen op de lage schilfer en klim recht
+        omhoog naar een klassieke crimp, met een uitklim over een positieve greep.
+      hash_origem: b7ccd5d27cc63f34
+      origem: ia
+  J9HaIMdkV2P9n6:
+    descricao:
+      texto: Boulder met geweldige bewegingen! Start met de handen samen op een zijgreep
+        links, recht omhoog door het midden van het blok.
+      hash_origem: d833c09efe50454b
+      origem: ia
+  JBQhRIDquBb9dZ:
+    descricao:
+      texto: Begint op de lage schilfers zoals Farol, maar traverseert naar rechts
+        met de uitklim aan de zijkant van het blok.
+      hash_origem: 031e165b824c9a8d
+      origem: ia
+  JFCzIRUDeeJekj:
+    descricao:
+      texto: Begint met de handen samen op een zijgreep en gaat naar links op het
+        blok, met een uitklim over de buik aan de zijkant.
+      hash_origem: fcca2dbd1fbf27c9
+      origem: ia
+  Jl4UkP0YJVqqyL:
+    descricao:
+      texto: Boulder over de kristallen aan de zijkant van het blok, recht omhoog
+        tot aan de crux bij de uitklim.
+      hash_origem: 3abd92be30d4713e
+      origem: ia
+  MATwXZ9TVqr6b1:
+    descricao:
+      texto: Begint zoals “Cambeva”, maar klimt rechts van het dak uit.
+      hash_origem: f55dcf8d31e8b350
+      origem: ia
+  QeGgLhoOXIUevn:
+    descricao:
+      texto: Start vanaf de schilfers onderaan het blok, recht omhoog naar crimps
+        om uit te klimmen via goede grepen op de boeg.
+      hash_origem: 1d8300899f960ba7
+      origem: ia
+  Qv2yoysFkacnAN:
+    descricao:
+      texto: Start op de lage grepen van de "witte band" van het blok, recht omhoog
+        klimmend.
+      hash_origem: e2746e3889a55136
+      origem: ia
+  Sc5nTDosTUQcqs:
+    descricao:
+      texto: Klassieke boulder langs de kant van het blok, startend met de handen
+        samen op de bak onderaan.
+      hash_origem: ef4eef234db508a6
+      origem: ia
+  TDTk2rVJTkPN0O:
+    descricao:
+      texto: Begint zittend met beide handen op een klassieke rand en klimt recht
+        omhoog. Een voorzichtige uitklim...
+      hash_origem: 38f34aecd38369ce
+      origem: ia
+  VuH0Ym4Di03rNV:
+    descricao:
+      texto: Begint met de handen samen op een pinch/crimp, door naar een sloper met
+        een technische uitklim.
+      hash_origem: b8ae36e39c0abcb1
+      origem: ia
+  W0fBNuhC1ju702:
+    descricao:
+      texto: Boulder over het vlak van het blok, startend vanaf duidelijke grepen
+        naar links tot aan de uitklim aan het einde van de kant.
+      hash_origem: 933f226efd78ee57
+      origem: ia
+  WZ0N8Nbgrob3er:
+    descricao:
+      texto: Begint op een zijcrimp links en een punt rechts.
+      hash_origem: bc95112aa0a7f74c
+      origem: ia
+  YtKG68FwJ9BiGZ:
+    descricao:
+      texto: Start op de bak rechts van de buik, gaand naar rechts met de uitklim
+        in het midden van het blok.
+      hash_origem: fcb4e63b46ad92e9
+      origem: ia
+  Z5Izh1fxoFGq6m:
+    descricao:
+      texto: Begint met beide handen op een crimp en klimt recht omhoog over klassieke
+        crimps tot de top.
+      hash_origem: 4e5842d643459de4
+      origem: ia
+  Z5QRGUzf3wJE55:
+    descricao:
+      texto: Startend vanuit Carcará en uitklimmend via Juruva.
+      hash_origem: 0d9a52da22503f1b
+      origem: ia
+  Zf1Tg3vt0F7X4g:
+    descricao:
+      texto: Startend vanaf de ondergreep links en de sloper rechts.
+      hash_origem: 50fd167e397817e6
+      origem: ia
+  Zx6aO4Xt07Eoye:
+    descricao:
+      texto: Klassieke boulder.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  aUkqQAIOut6xYu:
+    descricao:
+      texto: Start met een grote pinch rechts en een kleinere pinch links.
+      hash_origem: baf731b5d2ee295f
+      origem: ia
+  c17EdmiaqMkBHd:
+    descricao:
+      texto: Start met de linkerhand op een pinch en de rechterhand op een rand/crimp.
+      hash_origem: ca1f9d42bb1ed2bb
+      origem: ia
+  dIovjntHyMIh8K:
+    descricao:
+      texto: Start vanaf een crimp links en een iets hogere crimp rechts, recht omhoog
+        met de uitklim op een technische plaat.
+      hash_origem: 7862be6cb1f7874a
+      origem: ia
+  dXJT8RGNupfs5s:
+    descricao:
+      texto: Klassieke boulder.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  fBrJk1J8EdjfP0:
+    descricao:
+      texto: Begint op de laagste grepen rechts van het blok, met een crux bij de
+        start, en traverseert naar de uitklim aan de linkerkant.
+      hash_origem: b79c48f36531826d
+      origem: ia
+  fQtbRfpwAhwP7N:
+    descricao:
+      texto: Klim langs de kant van het blok. Rechterhand op een microcrimp en linkerhand
+        in een pocket aan de zijkant.
+      hash_origem: 4525b5d7f8e1facb
+      origem: ia
+  fUhfpyN6nQrSWc:
+    descricao:
+      texto: Start op de lage grepen rechts van het blok, naar de zijkant via de kristalband
+        tot aan de uitklim over de kristallen rechts.
+      hash_origem: 5933655df9d93d0b
+      origem: ia
+  fjKSAN9kHptrg6:
+    descricao:
+      texto: Begint zittend met beide handen op de duidelijke greep aan de voet van
+        de boeg en klimt recht omhoog.
+      hash_origem: 940bdea1865677e8
+      origem: ia
+  hrcCn87Pwp2pLa:
+    descricao:
+      texto: 'WAARSCHUWING: het blok heeft in het midden een groot rotselement met
+        een heel duidelijke, hoge klassieke lijn, maar dit deel lijkt niet solide
+        en is tot nu toe nog niet abseilend getest.'
+      hash_origem: b0764969eeca8ad8
+      origem: ia
+  i05Boj0FNXGpfl:
+    descricao:
+      texto: Boulder aan de linkerkant van het blok, met start op de lage grepen,
+        recht omhoog tot de uitklim.
+      hash_origem: 6b587aa7e8845484
+      origem: ia
+  i7DNgPqN72loGR:
+    descricao:
+      texto: Begint zoals “Sem querer” en volgt de hele zijspleet, met de uitklim
+        via “Base aérea”.
+      hash_origem: 3962b2c853bf3408
+      origem: ia
+  iJ3eCQa5jyTTgw:
+    descricao:
+      texto: Begint zittend met de rechterhand op een slopende rand en de linkerhand
+        in een verticale spleet, en klimt naar links.
+      hash_origem: 04e47c726e31d320
+      origem: ia
+  jakQSIsSo2au6n:
+    descricao:
+      texto: Zelfde start als boulder “Trinca ferro”, beginnend op het laagste deel
+        van het blok en verder naar rechts, eindigend op Beija Flor. Geweldig!
+      hash_origem: 858a20f3719350e5
+      origem: ia
+  jqvzJjjtaIifkv:
+    descricao:
+      texto: Begint laag op de meest linkse schilfer van het blok, met krachtige bewegingen
+        tot aan de uitklim links van de spleet.
+      hash_origem: 1ab781b2c10b9bbf
+      origem: ia
+  k7o5hIx7oH5ft6:
+    descricao:
+      texto: Boulder op het blok ernaast, met de start laag rechts zonder de blokken
+        eronder te gebruiken, de hele kant volgend.
+      hash_origem: 80a31ed1fcaa350b
+      origem: ia
+  lEkdXpqOYaLCML:
+    descricao:
+      texto: Een klassieker! Start met rechts op een lage crimp en links op een pinch
+        in het dak, naar de wand rechts met een krachtige pas naar een perfecte greep
+        aan de linkerkant.
+      hash_origem: 32f80a41fc30eb9d
+      origem: ia
+  mE3qfosSuHNyTa:
+    descricao:
+      texto: 'Foto: Eric Dornellas - Klimster: Lívia Gonçalves'
+      hash_origem: 5894a4c7986114a3
+      origem: ia
+  n1m3cqk1CH4Flb:
+    descricao:
+      texto: Begint met rechts op een crimp en links op een kleine greep, met een
+        technische startpas gevolgd door grote grepen.
+      hash_origem: e261a691ea7af3f5
+      origem: ia
+  nbZskdo9d4H0hF:
+    descricao:
+      texto: Verlenging van “Calliandra”. Begint met de rechterhand op een crimp onder
+        de startrand van “Flor do Cerrado” en de linkerhand op een ruwe crimp.
+      hash_origem: 793bf3b9dae8b13f
+      origem: ia
+  nnYIlTwIYD9Wlp:
+    descricao:
+      texto: 'OPM.: Herança de Ferro leek al eerder geklommen te zijn. We hebben navraag
+        gedaan bij enkele klimmers, maar de boulder werd niet herkend. Mocht iemand
+        de lijn herkennen, neem dan contact op zodat de topo aangepast kan worden.'
+      hash_origem: a4d60f8d42595d0d
+      origem: ia
+  oVYpBeff2FDcNn:
+    conteudo:
+      texto: |-
+        # SETOR HORIZONTE
+
+        ![Foto: Eric Dornellas - Klimmer: Davi Oliveira](imagens/introducao_p0_i0.webp)
+
+        Alle boulders in deze topo vertoonden bij het openen van de lijnen geen sporen van eerdere beklimmingen, waardoor alle beklimmingen als “nieuw” worden beschouwd. Mocht een van de getoonde lijnen toch al eerder geklommen zijn en herkend worden, neem dan contact op met een van de verantwoordelijken:
+
+        @davi.oliverna
+        @jpfrancischetto
+      hash_origem: 409b8bdb80418a48
+      origem: ia
+    titulo:
+      texto: Inleiding
+      hash_origem: 800c227aab6c9088
+      origem: ia
+  oddAoHJ1Wn52fm:
+    descricao:
+      texto: Begint met links op een grote ondergreep en rechts in een gaston, klimmend
+        over de wand van het blok.
+      hash_origem: 54682257218f5ee5
+      origem: ia
+  oq2HvgJAAgqgMg:
+    descricao:
+      texto: Start met de linkerhand op de zijcrimp en de rechterhand op het lage
+        kristal op de kant van het blok, recht omhoog naar twee crimps en een krachtige
+        pas naar een bak bij de uitklim.
+      hash_origem: e3caa164ba3dbb09
+      origem: ia
+  qCwdrE3BSoGsYH:
+    descricao:
+      texto: Klassieke boulder.
+      hash_origem: c5f4ce84120871f5
+      origem: ia
+  ql2b16RyuupPW0:
+    descricao:
+      texto: Start vanaf de grote greep, met een traverse om uit te klimmen op de
+        linkerwand van het blok.
+      hash_origem: 4e412f7d48457234
+      origem: ia
+  tvJiro8YwLTBx0:
+    descricao:
+      texto: Start met de linkerhand op de zij-schilfer en de rechterhand op de lage
+        rand, naar rechts tot een krachtige beweging op een gladde rand.
+      hash_origem: f18b8305d8096ce9
+      origem: ia
+  wEvrmwvsMQ9L8w:
+    descricao:
+      texto: Begint verder naar rechts, met een zijcrimp links en een punt rechts.
+      hash_origem: 1720b46678c78ae3
+      origem: ia
+  xdwgIYlJK2rTz1:
+    descricao:
+      texto: Boulder met specifieke bewegingen. Beide handen beginnen samen op een
+        heel goede ondergreep in de horizontale spleet en je klimt recht omhoog.
+      hash_origem: 5c3fc98953f5bc7b
+      origem: ia
+  xsxNv7ohDyb0i7:
+    descricao:
+      texto: Start op de lage grepen rechts van het blok, recht omhoog tot aan de
+        uitklim op het hoogste deel.
+      hash_origem: af6724768a7d8fd5
+      origem: ia
+  y4MQNt0TrJjMoR:
+    descricao:
+      texto: Begint op de lage grepen rechts van het blok, onderlangs naar de zijkant
+        tot aan de kristallen die de uitklim van de highball mogelijk maken.
+      hash_origem: 3371e00cc92bca3b
+      origem: ia
+  yFjGfTdHnQhMV1:
+    descricao:
+      texto: Variant van “Horizonte”. Stastart met beide handen op een L-vormige greep
+        en klimt licht naar links over kleine crimps op de rots.
+      hash_origem: 388db4542fd6881b
+      origem: ia
+  z6QWhw1UxwQ3eX:
+    descricao:
+      texto: Start op de meest linkse bak van het blok, recht omhoog over grote grepen.
+      hash_origem: 009a2e3011733d73
+      origem: ia
+  zA8I9CcpUUdw4Q:
+    descricao:
+      texto: 'Tip: om de landing veiliger te maken, leg je een paar crashpads als
+        opvulling onder de hoofdlaag die je opvangt en tussen de twee rotsen die de
+        basis vernauwen. De valzone van de boulders ligt precies op dit punt.'
+      hash_origem: d8b03777576101f6
+      origem: ia

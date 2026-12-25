@@ -57,15 +57,30 @@ def test_experimental_workspace_paths_e_commit_base(tmp_path: Path) -> None:
     assert ws.obter_diario() is not None
     assert ws.obter_commit_base_sha() == ""
 
-    # Com metadados.json válido
+    # Ignora metadados.json legado (corte limpo) e lê exclusivamente croqui_experimental.yaml
     (raiz / "metadados.json").write_text(
-        json.dumps({"commit_base_sha": "abc123def"}), encoding="utf-8"
+        json.dumps({"commit_base_sha": "legado_ignorado"}), encoding="utf-8"
     )
-    assert ws.obter_commit_base_sha() == "abc123def"
-
-    # Com metadados.json inválido
-    (raiz / "metadados.json").write_text("{invalido", encoding="utf-8")
     assert ws.obter_commit_base_sha() == ""
+
+    # Grava e lê via atualizar_commit_base_sha / obter_commit_base_sha em croqui_experimental.yaml
+    (raiz / "croqui_experimental.yaml").write_text(
+        "autores:\n  - Renato\nid_original: capelinha\n", encoding="utf-8"
+    )
+    ws.atualizar_commit_base_sha("abc123def456")
+    assert ws.obter_commit_base_sha() == "abc123def456"
+    conteudo_yaml = (raiz / "croqui_experimental.yaml").read_text(encoding="utf-8")
+    assert "id_original: capelinha" in conteudo_yaml
+    assert "commit_base_sha: abc123def456" in conteudo_yaml
+
+    # Também funciona criando croqui_experimental.yaml quando ainda não existe e tolera YAML vazio
+    raiz_nova = tmp_path / "sem_meta_inicial"
+    raiz_nova.mkdir()
+    ws_novo = ExperimentalWorkspace(raiz_nova)
+    (raiz_nova / "croqui_experimental.yaml").write_text("", encoding="utf-8")
+    assert ws_novo.obter_commit_base_sha() == ""
+    ws_novo.atualizar_commit_base_sha("fedcba987654")
+    assert ws_novo.obter_commit_base_sha() == "fedcba987654"
 
 
 def test_experimental_workspace_processar_renomeacao_e_compilacao(tmp_path: Path) -> None:
