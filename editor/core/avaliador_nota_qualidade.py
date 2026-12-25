@@ -402,6 +402,7 @@ CATALOGO_ESPECIFICACOES_TAREFAS: tuple[EspecificacaoTarefaQualidade, ...] = (
             "aresta_listar_traducoes_pendentes",
             "aresta_salvar_traducoes_croqui",
         ),
+        skills_recomendadas=("traduzir_croqui",),
         orientacao_handoff_humano=(
             "Totalmente autônoma: liste campos pendentes ou desatualizados com "
             "aresta_listar_traducoes_pendentes e salve traduções de alta qualidade por idioma "
@@ -2276,6 +2277,19 @@ def avaliar_nota_qualidade_croqui(
                     ),
                 )
             )
+    primeiro_idioma_pendente = next(
+        (
+            loc_pend
+            for loc_pend, (qtd_falt, qtd_desat) in contagem_por_idioma.items()
+            if qtd_falt > 0 or qtd_desat > 0
+        ),
+        "",
+    )
+    uri_acao_traducoes = (
+        f"page:traducoes/{primeiro_idioma_pendente}"
+        if primeiro_idioma_pendente
+        else "page:traducoes"
+    )
     t2_traducoes = _construir_tarefa(
         "etapa2_traducoes_croqui",
         titulo="Traduções do croqui (8 idiomas-alvo)",
@@ -2287,7 +2301,7 @@ def avaliar_nota_qualidade_croqui(
         concluida=conc_trad,
         progresso_atual=diag_trad.atualizados,
         progresso_total=max(1, diag_trad.total_esperado),
-        acoes=(AcaoTarefaQualidade("Abrir traduções", "page:traducoes"),),
+        acoes=(AcaoTarefaQualidade("Abrir traduções", uri_acao_traducoes),),
         detalhes={
             "idioma_original": diag_trad.idioma_original,
             "total_campos_originais": diag_trad.total_campos,

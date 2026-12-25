@@ -434,3 +434,147 @@ def test_widget_editor_traducoes_escala_deterministica_500_campos_sem_io_nem_ree
     widget.combo_filtro.setCurrentIndex(widget.combo_filtro.findData("todos"))
     assert widget.lista_campos.count() == 511
     widget.encerrar_recursos()
+
+
+def test_aplicar_contexto_seleciona_idioma_e_campo_exato_mesmo_sob_filtro_e_busca(qtbot) -> None:
+    """Valida foco `page:traducoes/<idioma>/<uid>/<campo>` limpando filtro/busca e consolidando rascunho."""
+    model, historico = _criar_croqui_traducoes()
+    croqui_ro = model.obter_croqui_readonly()
+    h_resumo = calcular_hash_origem(croqui_ro.resumo)
+    model.definir_entrada_traducao_memoria(
+        "ar",
+        "CrqUiTrad00001",
+        "resumo",
+        EntradaTraducao(texto="ملخص القطاع", hash_origem=h_resumo, origem="humano"),
+    )
+
+    widget = WidgetEditorTraducoes(model=model, historico=historico, atraso_debounce_ms=5000)
+    qtbot.addWidget(widget)
+    widget.show()
+
+    # Digita no primeiro campo em 'en' sem esperar debounce, depois aplica filtro restritivo + busca
+    widget.editor_traducao.setPlainText("Draft summary EN")
+    widget.combo_filtro.setCurrentIndex(widget.combo_filtro.findData("faltando"))
+    widget.campo_busca.setText("termo_inexistente")
+    assert widget.lista_campos.count() == 0
+
+    # Foco exato de 4 segmentos em 'ar' -> limpa filtro/busca, seleciona campo e ativa RTL
+    widget.aplicar_contexto("page:traducoes/ar/CrqUiTrad00001/resumo")
+    assert widget.combo_idioma.currentData() == "ar"
+    assert widget.combo_filtro.currentData() == "todos"
+    assert widget.campo_busca.text() == ""
+    assert widget._chave_selecionada == ("CrqUiTrad00001", "resumo")
+    assert widget.editor_traducao.toPlainText() == "ملخص القطاع"
+    assert widget.editor_traducao.layoutDirection() == Qt.LayoutDirection.RightToLeft
+
+    # Edição anterior em 'en' foi consolidada antes da troca
+    entrada_en = model.obter_entrada_traducao_memoria("en", "CrqUiTrad00001", "resumo")
+    assert entrada_en is not None and entrada_en.texto == "Draft summary EN"
+
+    # Foco exato em campo já visível sem precisar limpar filtro/busca
+    widget.aplicar_contexto("page:traducoes/es/SetUiTrad00001/descricao")
+    assert widget.combo_idioma.currentData() == "es"
+    assert widget._chave_selecionada == ("SetUiTrad00001", "descricao")
+
+    # UID inexistente seleciona o idioma normalmente sem falhar
+    widget.aplicar_contexto("page:traducoes/fr/UidInexistente/resumo")
+    assert widget.combo_idioma.currentData() == "fr"
+
+    widget.encerrar_recursos()
+
+
+def test_banner_acp_e_mcp_em_widget_editor_traducoes(qtbot) -> None:
+    """Valida banner contextual (ACP ativo vs MCP externo), cópia de prompt com timer e ocultação em 100%."""
+    model, historico = _criar_croqui_traducoes()
+    prompts_ia: list[str] = []
+    chamadas_mcp: list[bool] = []
+
+    # 1. Modo ACP desabilitado: exibe Conectar MCP + Copiar Prompt MCP e oculta Traduzir com IA
+    widget_mcp = WidgetEditorTraducoes(
+        model=model,
+        historico=historico,
+        habilitar_acp=False,
+        ao_solicitar_conexao_mcp=lambda: chamadas_mcp.append(True),
+        atraso_feedback_copia_ms=15,
+    )
+    qtbot.addWidget(widget_mcp)
+    widget_mcp.show()
+
+    assert widget_mcp.banner_ia_traducoes.isHidden() is False
+    assert widget_mcp.btn_traduzir_ia.isHidden() is True
+    assert widget_mcp.btn_conectar_mcp.isHidden() is False
+    assert widget_mcp.btn_copiar_prompt_mcp.isHidden() is False
+    assert "16" in widget_mcp.label_banner_ia_traducoes.text()
+
+    widget_mcp.btn_conectar_mcp.click()
+    assert chamadas_mcp == [True]
+
+    widget_mcp.btn_copiar_prompt_mcp.click()
+    clip = QApplication.clipboard().text()
+    assert "traduzir_croqui" in clip
+    assert "Serra Visual" in clip
+    assert "16" in clip
+    assert "Copiado" in widget_mcp.btn_copiar_prompt_mcp.text()
+    qtbot.waitUntil(lambda: widget_mcp.btn_copiar_prompt_mcp.text() == "📋 Copiar Prompt MCP")
+
+    widget_mcp.encerrar_recursos()
+
+    # 2. Modo ACP habilitado: exibe Traduzir pendentes com IA (todos idiomas) + Copiar Prompt MCP e oculta Conectar MCP
+    widget_acp = WidgetEditorTraducoes(
+        model=model,
+        historico=historico,
+        habilitar_acp=True,
+        ao_solicitar_traducao_ia=prompts_ia.append,
+        atraso_feedback_copia_ms=5000,
+    )
+    qtbot.addWidget(widget_acp)
+    widget_acp.show()
+
+    assert widget_acp.banner_ia_traducoes.isHidden() is False
+    assert widget_acp.btn_traduzir_ia.isHidden() is False
+    assert widget_acp.btn_conectar_mcp.isHidden() is True
+    assert widget_acp.btn_copiar_prompt_mcp.isHidden() is False
+
+    widget_acp.btn_traduzir_ia.click()
+    assert len(prompts_ia) == 1
+    assert "traduzir_croqui" in prompts_ia[0]
+    assert "TODOS os idiomas-alvo pendentes" in prompts_ia[0]
+
+    # 3. Ao completar todas as traduções nos 8 idiomas, o banner se oculta automaticamente (inclusive via commit local!)
+    croqui_ro = model.obter_croqui_readonly()
+    h_resumo = calcular_hash_origem(croqui_ro.resumo)
+    desc_setor = croqui_ro.setores_ou_grupos[0].setor.conteudo.descricao
+    h_desc = calcular_hash_origem(desc_setor)
+    for loc in idiomas_alvo_para("pt-BR"):
+        model.definir_entrada_traducao_memoria(
+            loc,
+            "SetUiTrad00001",
+            "descricao",
+            EntradaTraducao(
+                texto=f"See ![Mapa](imagens/mapa.webp) and [Guia](https://arestaclimb.com) ({loc})",
+                hash_origem=h_desc,
+                origem="humano",
+            ),
+        )
+        if loc != "en":
+            model.definir_entrada_traducao_memoria(
+                loc,
+                "CrqUiTrad00001",
+                "resumo",
+                EntradaTraducao(texto=f"Summary {loc}", hash_origem=h_resumo, origem="humano"),
+            )
+    # Ainda falta 1 (resumo em 'en')
+    assert widget_acp.banner_ia_traducoes.isHidden() is False
+    assert "1 " in widget_acp.label_banner_ia_traducoes.text()
+
+    # Preenche a última tradução via edição direta local -> banner oculta imediatamente
+    widget_acp.aplicar_contexto("page:traducoes/en/CrqUiTrad00001/resumo")
+    widget_acp.editor_traducao.setPlainText("Classic limestone crag.")
+    widget_acp.forcar_consolidacao_pendente()
+    assert widget_acp.banner_ia_traducoes.isHidden() is True
+
+    # Sem modelo carregado, ações de prompt não falham
+    widget_acp.encerrar_recursos()
+    widget_acp.copiar_prompt_mcp()
+    widget_acp.traduzir_pendentes_com_ia()
+    widget_acp.abrir_conexao_mcp()

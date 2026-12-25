@@ -280,3 +280,48 @@ def test_mcp_traducoes_rejeita_fail_fast_e_suporta_qundostack_direto(qapp, tmp_p
     )
     assert res_q["total_salvas"] == 1
     assert stack_direta.count() == 1
+
+
+def test_mcp_listar_traducoes_pendentes_filtra_por_uid_e_campo(qapp, tmp_path) -> None:
+    """
+    Dado um croqui com 2 campos traduzíveis em 8 idiomas-alvo,
+    quando o agente filtra `aresta_listar_traducoes_pendentes` por `uid` e `campo`,
+    então retorna apenas os itens daquele campo específico sem inflar com os demais.
+    """
+    _ = qapp
+    servidor, _model, _historico, _ = _montar_servidor_mcp_traducao(tmp_path)
+
+    res_so_uid = _chamar_ok(
+        servidor,
+        "aresta_listar_traducoes_pendentes",
+        {"uid": "SetMcpTrad0001", "status": "pendentes"},
+    )
+    assert res_so_uid["total_retornados"] == 8
+    assert all(i["uid"] == "SetMcpTrad0001" for i in res_so_uid["itens"])
+
+    res_uid_campo = _chamar_ok(
+        servidor,
+        "aresta_listar_traducoes_pendentes",
+        {"uid": "CrqMcpTrad0001", "campo": "resumo", "status": "pendentes"},
+    )
+    assert res_uid_campo["total_retornados"] == 8
+    assert {i["idioma"] for i in res_uid_campo["itens"]} == {
+        "en",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "nl",
+        "ja",
+        "ar",
+    }
+    assert all(
+        i["uid"] == "CrqMcpTrad0001" and i["campo"] == "resumo" for i in res_uid_campo["itens"]
+    )
+
+    res_vazio = _chamar_ok(
+        servidor,
+        "aresta_listar_traducoes_pendentes",
+        {"uid": "CrqMcpTrad0001", "campo": "descricao", "status": "todos"},
+    )
+    assert res_vazio["total_retornados"] == 0

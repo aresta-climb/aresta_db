@@ -146,6 +146,65 @@ class RelatorioTraducoesCroqui:
     chaves_orfas: tuple[tuple[str, str, str], ...]
 
 
+@dataclass(frozen=True)
+class ChaveCampoTraduzivel:
+    """Identificação canônica `(uid, campo)` de um campo traduzível em uma mensagem Protobuf."""
+
+    uid: str
+    campo: str
+    contexto_legivel: str
+    eh_markdown: bool = False
+
+
+@dataclass(frozen=True)
+class ItemIdiomaCampoInline:
+    """Estado de tradução de um único campo em um idioma-alvo específico."""
+
+    idioma: str
+    status: str  # "faltando", "desatualizada", "ia", "humano"
+    texto_traduzido: str = ""
+    origem: str = ""
+    traducao_anterior: str = ""
+    origem_anterior: str = ""
+
+
+@dataclass(frozen=True)
+class DiagnosticoCampoInline:
+    """Diagnóstico O(8) de cobertura de tradução para um único campo nos idiomas-alvo."""
+
+    idioma_original: str
+    uid: str
+    campo: str
+    itens: tuple[ItemIdiomaCampoInline, ...]
+    atualizados: int
+    desatualizados: int
+    faltando: int
+    total_idiomas: int
+
+
+_SECOES_PAGINAS_TRADUZIVEIS: tuple[str, ...] = ("regras", "explorar", "comunidade")
+
+_CAMPOS_TRADUZIVEIS_DIRETOS: dict[str, dict[str, tuple[str, bool]]] = {
+    "Croqui": {"resumo": ("Resumo", False)},
+    "PaginaTexto": {"titulo": ("título", False), "subtitulo": ("subtítulo", False)},
+    "Grupo": {"descricao": ("Descrição", True)},
+    "Setor": {"descricao": ("Descrição", True)},
+    "PontoDeInteresse": {"texto_visivel": ("POI", False)},
+    "Estacionamento": {"nome": ("nome", False), "descricao": ("descrição", False)},
+    "TrechoNavegacao": {"nome": ("nome", False)},
+    "MarcoNavegacao": {"titulo": ("título", False), "descricao": ("descrição", False)},
+    "Patrocinador": {"mensagem": ("mensagem", False)},
+}
+
+_CAMPOS_ESCALADA_POR_MENSAGEM: dict[str, frozenset[str]] = {
+    "ViaEsportiva": frozenset({"descricao", "tipo_ancoragem"}),
+    "ViaMovel": frozenset({"descricao", "protecoes_moveis", "tipo_ancoragem"}),
+    "Boulder": frozenset({"descricao"}),
+    "ViaMultiplasEnfiadas": frozenset({"descricao", "equipamento_recomendado"}),
+    "Highline": frozenset({"descricao", "descricao_acesso", "descricao_ancoragem"}),
+}
+
+
 def normalizar_tag_bcp47(tag: str) -> str:
     """Normaliza uma tag IETF BCP 47 (`lang[-Script][-REGION]`) para capitalização canônica ou `''` se inválida."""
     bruto = str(tag or "").strip().replace("_", "-")
@@ -1442,3 +1501,211 @@ def podar_traducoes_orfas_disco(
     if houve_poda and persistir_no_disco and pasta_i18n.is_dir() and not any(pasta_i18n.iterdir()):
         pasta_i18n.rmdir()
     return houve_poda
+
+
+def _identificar_secao_paginas(croqui_real: Any, msg_pai_real: Any, caminho_extra: str) -> str:
+    if croqui_real is not None and croqui_real.HasField("paginas"):
+        for cand in _SECOES_PAGINAS_TRADUZIVEIS:
+            if (
+                croqui_real.paginas.HasField(cand)
+                and getattr(croqui_real.paginas, cand) is msg_pai_real
+            ):
+                return cand
+    for seg in str(caminho_extra or "").replace("\\", "/").split("/"):
+        if seg in _SECOES_PAGINAS_TRADUZIVEIS:
+            return seg
+    return ""
+
+
+def resolver_chave_traducao_campo(
+    croqui_msg: Any,
+    msg: Any,
+    nome_campo: str,
+    *,
+    msg_pai: Any | None = None,
+    caminho_extra: str = "",
+) -> ChaveCampoTraduzivel | None:
+    """
+    Resolve um campo Protobuf renderizado no Editor de Dados para sua chave canônica `(uid, campo)`.
+
+    Espelha integralmente a matriz de 10 entidades de `extrair_campos_traduziveis_croqui`,
+    retornando `None` para campos não traduzíveis ou mensagens sem UID/contexto válido.
+    """
+    msg_real = _desembrulhar_proxy(msg)
+    if msg_real is None or not hasattr(msg_real, "DESCRIPTOR"):
+        return None
+
+    tipo_msg = str(msg_real.DESCRIPTOR.name)
+    msg_pai_real = _desembrulhar_proxy(msg_pai) if msg_pai is not None else None
+    croqui_real = _desembrulhar_proxy(croqui_msg) if croqui_msg is not None else None
+
+    uid = ""
+    campo_final = nome_campo
+    contexto = ""
+    eh_markdown = False
+
+    if tipo_msg == "ArquivoMarkdown" and nome_campo == "conteudo":
+        tipo_pai = (
+            str(msg_pai_real.DESCRIPTOR.name)
+            if msg_pai_real is not None and hasattr(msg_pai_real, "DESCRIPTOR")
+            else ""
+        )
+        if tipo_pai == "PaginaTexto":
+            uid = str(getattr(msg_pai_real, "uid", "") or "")
+            rotulo = str(getattr(msg_pai_real, "titulo", "") or uid)
+            contexto = f"Subpágina › {rotulo}"
+            eh_markdown = True
+        elif tipo_pai == "SecaoPaginas":
+            secao = _identificar_secao_paginas(croqui_real, msg_pai_real, caminho_extra)
+            if not secao:
+                return None
+            uid = str(getattr(croqui_real, "uid", "") or "")
+            nome_croqui = str(
+                getattr(croqui_real, "nome", "") or getattr(croqui_real, "id", "") or "Croqui"
+            )
+            campo_final = f"paginas.{secao}.conteudo"
+            contexto = f"{nome_croqui} · Página {secao.capitalize()}"
+            eh_markdown = True
+        else:
+            return None
+    elif tipo_msg in _CAMPOS_ESCALADA_POR_MENSAGEM:
+        if nome_campo not in _CAMPOS_ESCALADA_POR_MENSAGEM[tipo_msg]:
+            return None
+        tipo_pai = (
+            str(msg_pai_real.DESCRIPTOR.name)
+            if msg_pai_real is not None and hasattr(msg_pai_real, "DESCRIPTOR")
+            else ""
+        )
+        if tipo_pai != "Escalada":
+            return None
+        uid = str(getattr(msg_pai_real, "uid", "") or "")
+        nome_esc = str(getattr(msg_real, "nome", "") or uid or "Escalada")
+        contexto = f"{nome_esc} ({nome_campo})"
+        eh_markdown = nome_campo == "descricao"
+    else:
+        campos_diretos = _CAMPOS_TRADUZIVEIS_DIRETOS.get(tipo_msg)
+        if campos_diretos is None or nome_campo not in campos_diretos:
+            return None
+        uid = str(getattr(msg_real, "uid", "") or "")
+        rotulo_campo, eh_markdown = campos_diretos[nome_campo]
+        nome_ent = str(
+            getattr(msg_real, "nome", "")
+            or getattr(msg_real, "titulo", "")
+            or getattr(msg_real, "id", "")
+            or uid
+        )
+        separador = " · " if rotulo_campo[0].isupper() else " ("
+        fechamento = "" if rotulo_campo[0].isupper() else ")"
+        contexto = f"{nome_ent}{separador}{rotulo_campo}{fechamento}"
+
+    if not uid:
+        return None
+    return ChaveCampoTraduzivel(
+        uid=uid,
+        campo=campo_final,
+        contexto_legivel=contexto,
+        eh_markdown=eh_markdown,
+    )
+
+
+def diagnosticar_campo_todos_idiomas(
+    idioma_original: str,
+    uid: str,
+    campo: str,
+    texto_original: str,
+    traducoes_em_memoria: Mapping[str, SidecarTraducao],
+) -> DiagnosticoCampoInline:
+    """
+    Calcula o estado de tradução de um único campo nos 8 idiomas-alvo em tempo O(8) e zero I/O.
+    """
+    idioma_norm = normalizar_tag_bcp47(idioma_original)
+    idioma_orig = idioma_norm if idioma_norm else IDIOMA_ORIGINAL_PADRAO
+    alvos = idiomas_alvo_para(idioma_orig)
+    hash_atual = calcular_hash_origem(texto_original)
+
+    itens: list[ItemIdiomaCampoInline] = []
+    atualizados = 0
+    desatualizados = 0
+    faltando = 0
+
+    for idioma in alvos:
+        sidecar = traducoes_em_memoria.get(idioma)
+        entrada = sidecar.entidades.get(uid, {}).get(campo) if sidecar is not None else None
+        if entrada is None:
+            faltando += 1
+            itens.append(ItemIdiomaCampoInline(idioma=idioma, status="faltando"))
+        elif entrada.hash_origem == hash_atual:
+            atualizados += 1
+            itens.append(
+                ItemIdiomaCampoInline(
+                    idioma=idioma,
+                    status=entrada.origem,
+                    texto_traduzido=entrada.texto,
+                    origem=entrada.origem,
+                )
+            )
+        else:
+            desatualizados += 1
+            itens.append(
+                ItemIdiomaCampoInline(
+                    idioma=idioma,
+                    status="desatualizada",
+                    traducao_anterior=entrada.texto,
+                    origem_anterior=entrada.origem,
+                )
+            )
+
+    return DiagnosticoCampoInline(
+        idioma_original=idioma_orig,
+        uid=uid,
+        campo=campo,
+        itens=tuple(itens),
+        atualizados=atualizados,
+        desatualizados=desatualizados,
+        faltando=faltando,
+        total_idiomas=len(alvos),
+    )
+
+
+def gerar_prompt_mcp_traducao_croqui(
+    *,
+    id_croqui: str = "",
+    nome_croqui: str = "",
+    total_pendentes: int = 0,
+) -> str:
+    """Gera o prompt canônico para traduzir todos os idiomas pendentes do croqui via MCP/ACP."""
+    ident_partes = [p for p in (nome_croqui.strip(), id_croqui.strip()) if p]
+    alvo = f"do croqui {' / '.join(ident_partes)}" if ident_partes else "do croqui aberto"
+    resumo_pend = f" ({total_pendentes} entrada(s) pendente(s))" if total_pendentes > 0 else ""
+    return (
+        f"Traduza todos os idiomas pendentes {alvo}{resumo_pend} no Editor Aresta via MCP.\n\n"
+        "Siga rigorosamente o protocolo da skill `traduzir_croqui`:\n"
+        '1. Leia primeiro `aresta_ler_skill({"nome_skill": "traduzir_croqui"})`.\n'
+        "2. Consulte os campos `faltando` e `desatualizada` em TODOS os idiomas-alvo pendentes "
+        "usando `aresta_listar_traducoes_pendentes` (paginando até concluir).\n"
+        "3. Traduza preservando integralmente links, URLs e imagens Markdown, nomes próprios e "
+        "graus, e persista em lotes por idioma com `aresta_salvar_traducoes_croqui` (`origem='ia'`)."
+    )
+
+
+def gerar_prompt_mcp_traducao_campo(
+    uid: str,
+    campo: str,
+    *,
+    contexto_legivel: str = "",
+    id_croqui: str = "",
+    nome_croqui: str = "",
+) -> str:
+    """Gera o prompt canônico para traduzir todos os idiomas pendentes de um único campo via MCP/ACP."""
+    ident_partes = [p for p in (nome_croqui.strip(), id_croqui.strip()) if p]
+    croqui_txt = f" no croqui {' / '.join(ident_partes)}" if ident_partes else " no croqui aberto"
+    ctx_txt = f" ({contexto_legivel.strip()})" if contexto_legivel.strip() else ""
+    return (
+        f"Traduza todos os idiomas pendentes do campo `{campo}` (UID `{uid}`){ctx_txt}{croqui_txt} "
+        "no Editor Aresta via MCP.\n\n"
+        "Siga rigorosamente o protocolo da skill `traduzir_croqui`:\n"
+        '1. Leia primeiro `aresta_ler_skill({"nome_skill": "traduzir_croqui"})`.\n'
+        f'2. Liste as pendências exatas deste campo chamando `aresta_listar_traducoes_pendentes({{"uid": "{uid}", "campo": "{campo}"}})`.\n'
+        "3. Traduza todos os idiomas pendentes preservando links/imagens Markdown e salve o lote "
+        "via `aresta_salvar_traducoes_croqui` (`origem='ia'`)."
+    )

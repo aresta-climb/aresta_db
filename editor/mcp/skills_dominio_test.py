@@ -8,7 +8,7 @@ from editor.mcp.skills_dominio import SKILLS_DOMINIO_CROQUI
 
 
 def test_skills_dominio_croqui_exporta_lista_canonica_sem_carregar_pyside6() -> None:
-    """Garante que skills_dominio expõe as 7 skills canônicas sem importar PySide6."""
+    """Garante que skills_dominio expõe as 8 skills canônicas sem importar PySide6."""
     assert set(SKILLS_DOMINIO_CROQUI) == {
         "separar_croqui_pdf_em_partes",
         "converter_parte_croqui_para_markdown",
@@ -17,6 +17,7 @@ def test_skills_dominio_croqui_exporta_lista_canonica_sem_carregar_pyside6() -> 
         "mapa_corrigir_pontos_de_interesse",
         "coletar_betas_croqui",
         "avaliar_betas_croqui",
+        "traduzir_croqui",
     }
     res = subprocess.run(
         [

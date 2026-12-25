@@ -1198,3 +1198,324 @@ def test_diagnosticar_idioma_resumir_progresso_e_conflitos_idioma_original() -> 
     assert obter_traducoes_conflitantes_idioma_original("", sidecars) == {}
     assert obter_traducoes_conflitantes_idioma_original("en", None) == {}
     assert obter_traducoes_conflitantes_idioma_original("en", {}) == {}
+
+
+def test_resolver_chave_traducao_campo_cobre_dez_entidades_e_rejeita_nao_traduziveis() -> None:
+    """Valida a resolução canônica `(uid, campo)` para todas as 10 entidades e campos não traduzíveis."""
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.core.traducoes_croqui import (
+        ChaveCampoTraduzivel,
+        resolver_chave_traducao_campo,
+    )
+    from editor.models.readonly_proxy import ReadOnlyProxy
+
+    croqui = croqui_pb2.Croqui(
+        uid="CrqInline00001",
+        id="serra-inline",
+        nome="Serra Inline",
+        idioma_original="pt-BR",
+        resumo="Resumo",
+    )
+    croqui.paginas.regras.conteudo.conteudo = "Regra base"
+    sub = croqui.paginas.explorar.subpaginas.add()
+    sub.uid = "PagInline00001"
+    sub.titulo = "Acesso"
+    sub.subtitulo = "Como chegar"
+    sub.conteudo.conteudo = "Trilha"
+
+    el_g = croqui.setores_ou_grupos.add()
+    grupo = el_g.grupo.conteudo
+    grupo.uid = "GrpInline00001"
+    grupo.nome = "Vale"
+    grupo.descricao = "Desc grupo"
+
+    setor = grupo.setores.add().conteudo
+    setor.uid = "SetInline00001"
+    setor.nome = "Parede"
+    setor.descricao = "Desc setor"
+
+    poi = setor.mapas.add().pontos_de_interesse.add()
+    poi.uid = "PoiInline00001"
+    poi.texto_visivel = "Início"
+
+    esc_esp = setor.escaladas.add()
+    esc_esp.uid = "EscEsp00000001"
+    esc_esp.via_esportiva.nome = "Via Esp"
+    esc_esp.via_esportiva.descricao = "Desc esp"
+    esc_esp.via_esportiva.tipo_ancoragem = "Dupla"
+
+    esc_mov = setor.escaladas.add()
+    esc_mov.uid = "EscMov00000001"
+    esc_mov.via_movel.nome = "Via Mov"
+    esc_mov.via_movel.protecoes_moveis = "Jogo de cams"
+    esc_mov.via_movel.tipo_ancoragem = "Dupla"
+
+    esc_bld = setor.escaladas.add()
+    esc_bld.uid = "EscBld00000001"
+    esc_bld.boulder.nome = "Boulder X"
+    esc_bld.boulder.descricao = "Reglete"
+
+    esc_me = setor.escaladas.add()
+    esc_me.uid = "EscMe000000001"
+    esc_me.via_multiplas_enfiadas.nome = "Parede Grande"
+    esc_me.via_multiplas_enfiadas.equipamento_recomendado = "Corda 60m"
+
+    esc_hl = setor.escaladas.add()
+    esc_hl.uid = "EscHl000000001"
+    esc_hl.highline.nome = "Linha Alta"
+    esc_hl.highline.descricao_acesso = "Trilha íngreme"
+    esc_hl.highline.descricao_ancoragem = "Backup natural"
+
+    est = croqui.mapa_navegacao.conteudo.estacionamentos.add()
+    est.uid = "EstInline00001"
+    est.nome = "Estacionamento Base"
+    est.descricao = "Gratuito"
+
+    trecho = croqui.mapa_navegacao.conteudo.trechos.add()
+    trecho.uid = "TrcInline00001"
+    trecho.nome = "Trilha Principal"
+
+    marco = croqui.mapa_navegacao.conteudo.marcos.add()
+    marco.uid = "MrcInline00001"
+    marco.titulo = "Bifurcação"
+    marco.descricao = "Siga à direita"
+
+    pat = croqui.patrocinadores.add()
+    pat.uid = "PatInline00001"
+    pat.nome = "Clube Local"
+    pat.mensagem = "Apoie a manutenção"
+
+    croqui_ro = ReadOnlyProxy(croqui)
+
+    assert resolver_chave_traducao_campo(croqui_ro, croqui, "resumo") == ChaveCampoTraduzivel(
+        uid="CrqInline00001",
+        campo="resumo",
+        contexto_legivel="Serra Inline · Resumo",
+        eh_markdown=False,
+    )
+    # SecaoPaginas resolvida por identidade no Croqui e por caminho_extra
+    chave_regras = resolver_chave_traducao_campo(
+        croqui_ro,
+        croqui.paginas.regras.conteudo,
+        "conteudo",
+        msg_pai=croqui.paginas.regras,
+    )
+    assert chave_regras is not None
+    assert chave_regras.uid == "CrqInline00001"
+    assert chave_regras.campo == "paginas.regras.conteudo"
+    assert chave_regras.eh_markdown is True
+
+    secao_avulsa = croqui_pb2.SecaoPaginas()
+    chave_comunidade = resolver_chave_traducao_campo(
+        croqui_ro,
+        secao_avulsa.conteudo,
+        "conteudo",
+        msg_pai=secao_avulsa,
+        caminho_extra="comunidade",
+    )
+    assert chave_comunidade is not None
+    assert chave_comunidade.campo == "paginas.comunidade.conteudo"
+
+    assert resolver_chave_traducao_campo(croqui_ro, sub, "titulo") == ChaveCampoTraduzivel(
+        uid="PagInline00001",
+        campo="titulo",
+        contexto_legivel="Acesso (título)",
+        eh_markdown=False,
+    )
+    assert resolver_chave_traducao_campo(croqui_ro, sub, "subtitulo") is not None
+    chave_sub_md = resolver_chave_traducao_campo(croqui_ro, sub.conteudo, "conteudo", msg_pai=sub)
+    assert chave_sub_md is not None
+    assert chave_sub_md.uid == "PagInline00001"
+    assert chave_sub_md.campo == "conteudo"
+    assert chave_sub_md.eh_markdown is True
+
+    assert resolver_chave_traducao_campo(croqui_ro, grupo, "descricao") == ChaveCampoTraduzivel(
+        uid="GrpInline00001",
+        campo="descricao",
+        contexto_legivel="Vale · Descrição",
+        eh_markdown=True,
+    )
+    assert resolver_chave_traducao_campo(croqui_ro, setor, "descricao") == ChaveCampoTraduzivel(
+        uid="SetInline00001",
+        campo="descricao",
+        contexto_legivel="Parede · Descrição",
+        eh_markdown=True,
+    )
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, poi, "texto_visivel").uid == "PoiInline00001"  # type: ignore[union-attr]
+    )
+
+    chave_esp = resolver_chave_traducao_campo(
+        croqui_ro, esc_esp.via_esportiva, "descricao", msg_pai=esc_esp
+    )
+    assert chave_esp == ChaveCampoTraduzivel(
+        uid="EscEsp00000001",
+        campo="descricao",
+        contexto_legivel="Via Esp (descricao)",
+        eh_markdown=True,
+    )
+    chave_esp_anc = resolver_chave_traducao_campo(
+        croqui_ro, esc_esp.via_esportiva, "tipo_ancoragem", msg_pai=esc_esp
+    )
+    assert chave_esp_anc is not None and chave_esp_anc.eh_markdown is False
+    assert (
+        resolver_chave_traducao_campo(
+            croqui_ro, esc_mov.via_movel, "protecoes_moveis", msg_pai=esc_mov
+        ).uid
+        == "EscMov00000001"
+    )  # type: ignore[union-attr]
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, esc_bld.boulder, "descricao", msg_pai=esc_bld).uid
+        == "EscBld00000001"
+    )  # type: ignore[union-attr]
+    assert (
+        resolver_chave_traducao_campo(
+            croqui_ro, esc_me.via_multiplas_enfiadas, "equipamento_recomendado", msg_pai=esc_me
+        ).uid
+        == "EscMe000000001"
+    )  # type: ignore[union-attr]
+    assert (
+        resolver_chave_traducao_campo(
+            croqui_ro, esc_hl.highline, "descricao_acesso", msg_pai=esc_hl
+        ).uid
+        == "EscHl000000001"
+    )  # type: ignore[union-attr]
+
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, est, "nome").uid == "EstInline00001"  # type: ignore[union-attr]
+    )
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, est, "descricao").uid == "EstInline00001"  # type: ignore[union-attr]
+    )
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, trecho, "nome").uid == "TrcInline00001"  # type: ignore[union-attr]
+    )
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, marco, "titulo").uid == "MrcInline00001"  # type: ignore[union-attr]
+    )
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, marco, "descricao").uid == "MrcInline00001"  # type: ignore[union-attr]
+    )
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, pat, "mensagem").uid == "PatInline00001"  # type: ignore[union-attr]
+    )
+
+    # Campos não traduzíveis ou sem UID / pai válido retornam None
+    assert resolver_chave_traducao_campo(croqui_ro, None, "resumo") is None
+    assert resolver_chave_traducao_campo(croqui_ro, croqui, "nome") is None
+    assert resolver_chave_traducao_campo(croqui_ro, setor, "nome") is None
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, esc_esp.via_esportiva, "nome", msg_pai=esc_esp)
+        is None
+    )
+    assert resolver_chave_traducao_campo(croqui_ro, esc_esp.via_esportiva, "descricao") is None
+    assert resolver_chave_traducao_campo(croqui_ro, croqui_pb2.Setor(), "descricao") is None
+    assert (
+        resolver_chave_traducao_campo(
+            croqui_ro, secao_avulsa.conteudo, "conteudo", msg_pai=secao_avulsa
+        )
+        is None
+    )
+    assert (
+        resolver_chave_traducao_campo(croqui_ro, croqui_pb2.ArquivoMarkdown(), "conteudo") is None
+    )
+    assert (
+        resolver_chave_traducao_campo(
+            croqui_pb2.Croqui(),
+            croqui.paginas.regras.conteudo,
+            "conteudo",
+            msg_pai=secao_avulsa,
+            caminho_extra="regras",
+        )
+        is None
+    )
+
+
+def test_diagnosticar_campo_todos_idiomas_e_geradores_de_prompt_mcp() -> None:
+    """Valida diagnóstico O(8) por campo único e os prompts MCP/ACP de croqui e campo."""
+    from editor.core.traducoes_croqui import (
+        diagnosticar_campo_todos_idiomas,
+        gerar_prompt_mcp_traducao_campo,
+        gerar_prompt_mcp_traducao_croqui,
+    )
+
+    h_atual = calcular_hash_origem("Texto atual")
+    sidecars = {
+        "en": SidecarTraducao(
+            idioma="en",
+            entidades={
+                "Crq00000000001": {
+                    "resumo": EntradaTraducao(
+                        texto="Current text", hash_origem=h_atual, origem="humano"
+                    )
+                }
+            },
+        ),
+        "es": SidecarTraducao(
+            idioma="es",
+            entidades={
+                "Crq00000000001": {
+                    "resumo": EntradaTraducao(
+                        texto="Texto actual", hash_origem=h_atual, origem="ia"
+                    )
+                }
+            },
+        ),
+        "fr": SidecarTraducao(
+            idioma="fr",
+            entidades={
+                "Crq00000000001": {
+                    "resumo": EntradaTraducao(
+                        texto="Ancien texte", hash_origem="0000000000000000", origem="humano"
+                    )
+                }
+            },
+        ),
+    }
+
+    diag = diagnosticar_campo_todos_idiomas("", "Crq00000000001", "resumo", "Texto atual", sidecars)
+    assert diag.idioma_original == "pt-BR"
+    assert diag.total_idiomas == 8
+    assert diag.atualizados == 2
+    assert diag.desatualizados == 1
+    assert diag.faltando == 5
+    por_idioma = {it.idioma: it for it in diag.itens}
+    assert por_idioma["en"].status == "humano"
+    assert por_idioma["en"].texto_traduzido == "Current text"
+    assert por_idioma["es"].status == "ia"
+    assert por_idioma["fr"].status == "desatualizada"
+    assert por_idioma["fr"].traducao_anterior == "Ancien texte"
+    assert por_idioma["fr"].origem_anterior == "humano"
+    assert por_idioma["ar"].status == "faltando"
+
+    prompt_croqui = gerar_prompt_mcp_traducao_croqui(
+        id_croqui="pedra-azul", nome_croqui="Pedra Azul", total_pendentes=14
+    )
+    assert "traduzir_croqui" in prompt_croqui
+    assert "aresta_ler_skill" in prompt_croqui
+    assert "aresta_listar_traducoes_pendentes" in prompt_croqui
+    assert "aresta_salvar_traducoes_croqui" in prompt_croqui
+    assert "Pedra Azul" in prompt_croqui
+    assert "pedra-azul" in prompt_croqui
+    assert "14" in prompt_croqui
+
+    prompt_croqui_min = gerar_prompt_mcp_traducao_croqui()
+    assert "traduzir_croqui" in prompt_croqui_min
+
+    prompt_campo = gerar_prompt_mcp_traducao_campo(
+        "EscEsp00000001",
+        "descricao",
+        contexto_legivel="Via Esp (descricao)",
+        id_croqui="pedra-azul",
+        nome_croqui="Pedra Azul",
+    )
+    assert "traduzir_croqui" in prompt_campo
+    assert "EscEsp00000001" in prompt_campo
+    assert "descricao" in prompt_campo
+    assert "Via Esp (descricao)" in prompt_campo
+    assert "aresta_listar_traducoes_pendentes" in prompt_campo
+    assert "aresta_salvar_traducoes_croqui" in prompt_campo
+
+    prompt_campo_min = gerar_prompt_mcp_traducao_campo("Crq00000000001", "resumo")
+    assert "Crq00000000001" in prompt_campo_min
+    assert "resumo" in prompt_campo_min

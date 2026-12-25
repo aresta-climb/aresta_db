@@ -283,7 +283,7 @@ def filtrar_datas_desnecessarios(
 
 def obter_datas_conhecimento_croqui(raiz_projeto: Path | None = None) -> list[tuple[str, str]]:
     """
-    Retorna os pares `(origem, destino)` contendo estritamente as 7 skills de domínio de croqui
+    Retorna os pares `(origem, destino)` contendo estritamente as 8 skills de domínio de croqui
     e o arquivo `aresta_api/proto/croqui.proto` para empacotamento no PyInstaller.
     """
     raiz = raiz_projeto or DIRETORIO_EDITOR.parent

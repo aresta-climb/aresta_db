@@ -7101,3 +7101,97 @@ def test_widget_editor_dados_idioma_original_ausente_e_confirmacao_conflito_trad
     qapp.processEvents()
     assert len(confirmacoes) == 2
     assert croqui2.idioma_original == "fr"
+
+
+def test_editor_dados_exibe_pilula_traducoes_inline_apenas_em_campos_traduziveis(qapp) -> None:
+    """Valida pílula inline no cabeçalho de campos traduzíveis (Croqui, SecaoPaginas, Escalada) e ausência em não traduzíveis."""
+    from PySide6.QtGui import QUndoStack
+
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.core.flags_experimentais import FlagsExperimentais
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.componentes.botao_traducoes_inline import BotaoTraducoesInline
+    from editor.views.widget_editor_dados import WidgetEditorDados
+
+    croqui = Croqui(
+        id="br_mg_inline_dados",
+        uid="CrqInlineDad01",
+        nome="Serra Dados",
+        idioma_original="pt-BR",
+        resumo="Resumo do setor principal",
+    )
+    croqui.paginas.regras.conteudo.conteudo = "Respeite a propriedade privada."
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "SetInlineDad01"
+    setor.nome = "Parede Sul"
+    setor.descricao = "Setor com vias negativas."
+    esc = setor.escaladas.add(uid="EscInlineDad01")
+    esc.via_esportiva.nome = "Linha Clássica"
+    esc.via_esportiva.descricao = "Crux na quarta chapa."
+    esc.via_esportiva.tipo_ancoragem = "Parada dupla"
+
+    model = CroquiModel(croqui)
+    ctrl = CroquiController(model, QUndoStack())
+    uris_focadas: list[str] = []
+    prompts_ia: list[str] = []
+    model.foco_requisitado.connect(uris_focadas.append)
+
+    widget = WidgetEditorDados(
+        model,
+        ctrl,
+        flags_experimentais=FlagsExperimentais(acp=True),
+        ao_solicitar_traducao_ia=prompts_ia.append,
+    )
+    qapp.processEvents()
+
+    # 1. Raiz Croqui: pílula apenas em 'resumo' (nunca em 'nome')
+    botoes_croqui = {
+        (b.uid, b.campo): b
+        for b in widget.form_padrao.currentWidget().findChildren(BotaoTraducoesInline)
+    }
+    assert ("CrqInlineDad01", "resumo") in botoes_croqui
+    assert ("CrqInlineDad01", "nome") not in botoes_croqui
+    assert botoes_croqui[("CrqInlineDad01", "resumo")].text() == "🌐 0/8"
+
+    # 2. SecaoPaginas (regras): chave canônica (croqui.uid, 'paginas.regras.conteudo')
+    no_croqui = widget.tree_model.root_node.children[0]
+    no_croqui._populate_children()
+    no_regras = next(n for n in no_croqui.children if getattr(n, "name", "") == "regras")
+    widget.form_padrao.load_node(no_regras)
+    qapp.processEvents()
+    botoes_regras = {
+        (b.uid, b.campo): b
+        for b in widget.form_padrao.currentWidget().findChildren(BotaoTraducoesInline)
+    }
+    assert ("CrqInlineDad01", "paginas.regras.conteudo") in botoes_regras
+    assert botoes_regras[("CrqInlineDad01", "paginas.regras.conteudo")].text() == "🌐 0/8"
+
+    # 3. Escalada (ViaEsportiva oneof): pílulas em 'descricao' e 'tipo_ancoragem', nunca em 'nome'
+    from editor.views.tree_view_adapter import ProtobufNode
+
+    no_esc = ProtobufNode(name="Linha Clássica", message=esc, descriptor=esc.DESCRIPTOR)
+    widget.form_padrao.load_node(no_esc)
+    qapp.processEvents()
+    botoes_esc = {
+        (b.uid, b.campo): b
+        for b in widget.form_padrao.currentWidget().findChildren(BotaoTraducoesInline)
+    }
+    assert ("EscInlineDad01", "descricao") in botoes_esc
+    assert ("EscInlineDad01", "tipo_ancoragem") in botoes_esc
+    assert ("EscInlineDad01", "nome") not in botoes_esc
+
+    # Popover dispara navegação exata e despacho ACP para o campo
+    pop = botoes_esc[("EscInlineDad01", "descricao")].abrir_popover()
+    assert pop is not None
+    pop.botoes_idiomas["ar"].click()
+    assert uris_focadas[-1] == "page:traducoes/ar/EscInlineDad01/descricao"
+
+    pop2 = botoes_esc[("EscInlineDad01", "descricao")].abrir_popover()
+    assert pop2 is not None
+    pop2.btn_traduzir_ia.click()
+    assert len(prompts_ia) == 1
+    assert "EscInlineDad01" in prompts_ia[0]
+    assert "traduzir_croqui" in prompts_ia[0]
+
+    widget.encerrar_recursos()
