@@ -15,6 +15,8 @@ rules:
     - OBRIGATÓRIO estar escrito em português brasileiro (PT-BR).
     - Seguir a arquitetura Library-First, TDD com espelhamento 1:1, testes
       orientados a comportamento e Fakes determinísticos conforme AGENTS.md.
+    - Para toda nova funcionalidade do Editor, compilador ou artefatos de `database/`/`compilado/`, incluir tarefas explícitas para: (1) teste de jornada ponta a ponta pelo caminho real de produção, (2) validação anti-flaky em fixture sintética fixa grande quando houver iteração na UI, (3) integração ao Robô Caótico (`editor/caos/`) e (4) cobertura no Smoke Test pós-build (`smoke_test_pacote.py`, salvo `N/A` justificado no `design.md`).
   design:
     - OBRIGATÓRIO estar escrito em português brasileiro (PT-BR).
+    - Incluir obrigatoriamente a seção **Matriz de Integração Transversal**, mapeando como a mudança se integra com o restante não modificado do repositório (criação do zero, carregamento, edição, exclusão/renomeação, persistência em background, recompilação experimental, descarte, recuperação de diário, teardown/encerramento, UX/atalhos globais, Robô Caótico e Smoke Test pós-build).
 skillsScope: project
