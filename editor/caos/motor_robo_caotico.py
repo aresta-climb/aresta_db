@@ -771,6 +771,7 @@ class MotorRoboCaoticoQt:
                         "aprovar_revisao",
                         "limpar",
                         "proximo_pendente",
+                        "copiar_prompt_mcp",
                     ]
                 )
             )
@@ -825,6 +826,8 @@ class MotorRoboCaoticoQt:
                     ed_trad.btn_aprovar_revisao.click()
                 elif sub_op == "limpar" and ed_trad.btn_limpar.isEnabled():
                     ed_trad.btn_limpar.click()
+                elif sub_op == "copiar_prompt_mcp" and ed_trad.banner_ia_traducoes.isVisible():
+                    ed_trad.btn_copiar_prompt_mcp.click()
             _bombear_eventos_qt(2)
             return PassoRobo(
                 indice=indice_passo,

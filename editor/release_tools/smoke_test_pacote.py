@@ -802,7 +802,18 @@ def executar_smoke_test_pacote(
                         f"Nenhuma imagem WebP extraída pelo pymupdf no smoke test: {res_pdf}"
                     )
 
-                    # 4b. Exercita Traduções (ativas por padrão sem flags): MCP en/ar RTL -> aba Traduções
+                    # 4b. Exercita Traduções (ativas por padrão sem flags): skill traduzir_croqui + filtro uid/campo + MCP en/ar RTL -> aba Traduções
+                    res_skill_trad = _chamar_ferramenta_mcp_http(
+                        client,
+                        url_mcp,
+                        40,
+                        "aresta_ler_skill",
+                        {"nome_skill": "traduzir_croqui"},
+                    )
+                    assert "aresta_salvar_traducoes_croqui" in str(
+                        res_skill_trad.get("conteudo_markdown", "")
+                    ), f"Skill 'traduzir_croqui' ausente ou incompleta no pacote: {res_skill_trad}"
+
                     pendentes_en = _chamar_ferramenta_mcp_http(
                         client,
                         url_mcp,
@@ -825,6 +836,21 @@ def executar_smoke_test_pacote(
                         f"Campo traduzível 'resumo' ausente em aresta_listar_traducoes_pendentes: {pendentes_en}"
                     )
                     uid_croqui = str(item_resumo["uid"])
+
+                    pendentes_campo = _chamar_ferramenta_mcp_http(
+                        client,
+                        url_mcp,
+                        415,
+                        "aresta_listar_traducoes_pendentes",
+                        {"uid": uid_croqui, "campo": "resumo", "status": "pendentes"},
+                    )
+                    itens_campo = pendentes_campo.get("itens", [])
+                    assert len(itens_campo) == 8 and all(
+                        it.get("uid") == uid_croqui and it.get("campo") == "resumo"
+                        for it in itens_campo
+                    ), (
+                        f"Filtro uid/campo inválido em aresta_listar_traducoes_pendentes: {pendentes_campo}"
+                    )
 
                     for req_id_trad, idioma_trad, texto_trad in (
                         (42, "en", "Classic crag for package validation."),
@@ -911,6 +937,7 @@ def executar_smoke_test_pacote(
                     "otp_verificados": srv_auth.contagem_verify,
                     "imagens_extraidas": imagens,
                     "traducoes_compiladas": traducoes_compiladas,
+                    "skill_traduzir_croqui_ok": True,
                     "mcp_bridge_tela_carregamento": True,
                     "mcp_bridge_janela_principal": True,
                     "relatorio_interno": relatorio_interno,

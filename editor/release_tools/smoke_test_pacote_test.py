@@ -392,6 +392,7 @@ def test_smoke_test_pacote_isola_pyside6_no_host_e_reconfigura_utf8_cli(
         )
         assert relatorio_gui["status"] == "ok"
         assert relatorio_gui["traducoes_compiladas"] == ["ar", "en"]
+        assert relatorio_gui["skill_traduzir_croqui_ok"] is True
         assert relatorio_gui["mcp_bridge_tela_carregamento"] is True
         assert relatorio_gui["mcp_bridge_janela_principal"] is True
         assert relatorio_gui["acp_smoke"]["status"] == "ok"

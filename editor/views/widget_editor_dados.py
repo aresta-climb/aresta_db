@@ -62,7 +62,9 @@ from PySide6.QtWidgets import (
 
 from aresta_api.proto.generated import croqui_pb2
 from editor.core.flags_experimentais import FlagsExperimentais
+from editor.core.traducoes_croqui import ChaveCampoTraduzivel, resolver_chave_traducao_campo
 from editor.views.componentes.alca_arraste_item import AlcaArrasteItem
+from editor.views.componentes.botao_traducoes_inline import BotaoTraducoesInline
 from editor.views.componentes.widget_card_mapa import WidgetCardMapa
 from editor.views.dialogos.dialogo_inserir_botao_markdown import DialogoInserirBotaoMarkdown
 from editor.views.dialogos.dialogo_inserir_imagem_markdown import DialogoInserirImagemMarkdown
@@ -2012,6 +2014,7 @@ class WidgetFormularioPadrao(QStackedWidget):
         controller: Any,
         parent: QWidget | None = None,
         flags_experimentais: FlagsExperimentais | None = None,
+        ao_solicitar_traducao_ia: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(parent)
         self.model = model
@@ -2019,6 +2022,7 @@ class WidgetFormularioPadrao(QStackedWidget):
         self._flags_experimentais: FlagsExperimentais = (
             flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
         )
+        self._ao_solicitar_traducao_ia: Callable[[str], None] | None = ao_solicitar_traducao_ia
         self.widget_editor: Any | None = None
         self.cached_forms: dict[Any, Any] = {}
         self.current_node = None
@@ -2068,6 +2072,8 @@ class WidgetFormularioPadrao(QStackedWidget):
                 self._foco_campo_pendente = None
             for w_md in w.findChildren(WidgetEditorMarkdown):
                 w_md.temporizador.descartar()
+            for btn_trad in w.findChildren(BotaoTraducoesInline):
+                btn_trad.encerrar_recursos()
             self.removeWidget(w)
             w.setParent(None)
             w.deleteLater()
@@ -2075,6 +2081,42 @@ class WidgetFormularioPadrao(QStackedWidget):
                 self.current_node = None
                 self.widget_editor = None
                 self.setCurrentWidget(self.empty_widget)
+
+    def encerrar_recursos(self) -> None:
+        """Desconecta sinais das pílulas inline e fecha eventuais popovers ativos no formulário."""
+        for btn_trad in self.findChildren(BotaoTraducoesInline):
+            btn_trad.encerrar_recursos()
+        for w_md in self.findChildren(WidgetEditorMarkdown):
+            w_md.temporizador.descartar()
+
+    def _obter_texto_original_chave(self, chave: ChaveCampoTraduzivel) -> str:
+        if self.model is None or not shiboken6.isValid(self.model):
+            return ""
+        croqui_ro = self.model.obter_croqui_readonly()
+        if chave.campo.startswith("paginas."):
+            partes = chave.campo.split(".")
+            if (
+                len(partes) >= 2
+                and croqui_ro.HasField("paginas")
+                and croqui_ro.paginas.HasField(partes[1])
+            ):
+                return str(getattr(croqui_ro.paginas, partes[1]).conteudo.conteudo or "")
+            return ""
+        alvo = (
+            croqui_ro
+            if str(getattr(croqui_ro, "uid", "") or "") == chave.uid
+            else self.model.obter_objeto_por_uid(chave.uid)
+        )
+        if alvo is None:
+            return ""
+        if alvo.DESCRIPTOR.name == "Escalada":
+            tipo_ativo = alvo.WhichOneof("tipo")
+            return (
+                str(getattr(getattr(alvo, tipo_ativo), chave.campo, "") or "") if tipo_ativo else ""
+            )
+        if alvo.DESCRIPTOR.name == "PaginaTexto" and chave.campo == "conteudo":
+            return str(alvo.conteudo.conteudo or "")
+        return str(getattr(alvo, chave.campo, "") or "")
 
     def inicializar_oneofs(self, msg: Any) -> None:
         if not msg:
@@ -2648,7 +2690,9 @@ class WidgetFormularioPadrao(QStackedWidget):
             if field.is_repeated:
                 self._render_repeated_field(msg, field, parent_layout, extra_path)
             else:
-                self._render_field_container(msg, field, parent_layout, extra_path)
+                self._render_field_container(
+                    msg, field, parent_layout, extra_path, msg_pai_traducao=msg_pai
+                )
             parent_layout.addSpacing(10)
 
         # 4. Renderiza seção de campos avançados (se houver)
@@ -2672,7 +2716,11 @@ class WidgetFormularioPadrao(QStackedWidget):
                     )
                 else:
                     self._render_field_container(
-                        msg, field, secao_avancada.content_layout, extra_path
+                        msg,
+                        field,
+                        secao_avancada.content_layout,
+                        extra_path,
+                        msg_pai_traducao=msg_pai,
                     )
                 secao_avancada.content_layout.addSpacing(10)
             parent_layout.addSpacing(10)
@@ -2998,6 +3046,8 @@ class WidgetFormularioPadrao(QStackedWidget):
             if widget:
                 for w_md in widget.findChildren(WidgetEditorMarkdown):
                     w_md.temporizador.descartar()
+                for btn_trad in widget.findChildren(BotaoTraducoesInline):
+                    btn_trad.encerrar_recursos()
                 widget.hide()
                 widget.setParent(None)
                 widget.deleteLater()
@@ -3093,7 +3143,13 @@ class WidgetFormularioPadrao(QStackedWidget):
                 frame_layout.setContentsMargins(10, 10, 10, 10)
                 frame_layout.setSpacing(6)
 
-                self._render_message_fields(sub_msg, frame_layout, extra_path)
+                self._render_message_fields(
+                    sub_msg,
+                    frame_layout,
+                    extra_path,
+                    msg_pai=msg,
+                    campo_pai=active_field_name,
+                )
                 layout.addWidget(frame)
             else:
                 opts = f.GetOptions()
@@ -3122,6 +3178,7 @@ class WidgetFormularioPadrao(QStackedWidget):
         extra_path: str | None = None,
         msg_pai: Any | None = None,
         campo_pai: str | None = None,
+        msg_pai_traducao: Any | None = None,
     ) -> None:
         container = QWidget()
         container_layout = QVBoxLayout(container)
@@ -3141,6 +3198,7 @@ class WidgetFormularioPadrao(QStackedWidget):
             extra_path,
             msg_pai=msg_pai,
             campo_pai=campo_pai,
+            msg_pai_traducao=msg_pai_traducao,
         )
 
     def _render_field_inner(
@@ -3152,11 +3210,14 @@ class WidgetFormularioPadrao(QStackedWidget):
         extra_path: str | None = None,
         msg_pai: Any | None = None,
         campo_pai: str | None = None,
+        msg_pai_traducao: Any | None = None,
     ) -> None:
         while layout.count():
             item = layout.takeAt(0)
             widget = item.widget()
             if widget:
+                for btn_trad in widget.findChildren(BotaoTraducoesInline):
+                    btn_trad.encerrar_recursos()
                 widget.hide()  # Impede que o widget pisque como uma janela top-level no Windows ao perder o pai
                 widget.setParent(None)
                 widget.deleteLater()
@@ -3206,6 +3267,34 @@ class WidgetFormularioPadrao(QStackedWidget):
             desc_label = None
 
         header_layout.addStretch()
+        if field.type != FieldDescriptor.TYPE_MESSAGE and self.model is not None:
+            pai_trad = msg_pai if msg_pai is not None else msg_pai_traducao
+            caminho_trad = extra_path or (
+                getattr(self.current_node, "name", "") if self.current_node is not None else ""
+            )
+            chave_trad = resolver_chave_traducao_campo(
+                self.model.obter_croqui_readonly(),
+                msg,
+                field.name,
+                msg_pai=pai_trad,
+                caminho_extra=caminho_trad,
+            )
+            if chave_trad is not None:
+
+                def _obter_texto_traducao(c: ChaveCampoTraduzivel = chave_trad) -> str:
+                    return self._obter_texto_original_chave(c)
+
+                botao_trad = BotaoTraducoesInline(
+                    model=self.model,
+                    uid=chave_trad.uid,
+                    campo=chave_trad.campo,
+                    obter_texto_original=_obter_texto_traducao,
+                    contexto_legivel=chave_trad.contexto_legivel,
+                    habilitar_acp=self._flags_experimentais.acp,
+                    ao_solicitar_traducao_ia=self._ao_solicitar_traducao_ia,
+                    parent=card,
+                )
+                header_layout.addWidget(botao_trad)
         card_layout.addLayout(header_layout)
         if desc_label:
             card_layout.addWidget(desc_label)
@@ -3963,6 +4052,7 @@ class WidgetEditorDados(QWidget):
         referencias_mensagens: Any | None = None,
         parent: QWidget | None = None,
         flags_experimentais: FlagsExperimentais | None = None,
+        ao_solicitar_traducao_ia: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(parent)
         self.model = model
@@ -3970,6 +4060,7 @@ class WidgetEditorDados(QWidget):
         self._flags_experimentais: FlagsExperimentais = (
             flags_experimentais if flags_experimentais is not None else FlagsExperimentais()
         )
+        self._ao_solicitar_traducao_ia: Callable[[str], None] | None = ao_solicitar_traducao_ia
         self.croqui = model.obter_croqui_readonly()
         self.caminhos_originais = caminhos_originais if caminhos_originais is not None else {}
         self.referencias_mensagens = (
@@ -3993,6 +4084,7 @@ class WidgetEditorDados(QWidget):
             self.model,
             self.controller,
             flags_experimentais=self._flags_experimentais,
+            ao_solicitar_traducao_ia=self._ao_solicitar_traducao_ia,
         )
         self.form_padrao.widget_editor = self
 
@@ -4016,6 +4108,11 @@ class WidgetEditorDados(QWidget):
                 root_idx, self.tree_view.selectionModel().SelectionFlag.ClearAndSelect
             )
             self._on_tree_selection_changed(None, None)
+
+    def encerrar_recursos(self) -> None:
+        """Encerra recursos e desconecta pílulas de tradução inline do formulário."""
+        if hasattr(self, "form_padrao") and self.form_padrao is not None:
+            self.form_padrao.encerrar_recursos()
 
     def _on_tree_clicked(self, index: QModelIndex) -> None:
         """Trata o clique explícito do usuário em nós da árvore."""

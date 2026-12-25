@@ -392,7 +392,7 @@ def test_filtrar_dict_mcp_remove_campos_invisiveis_e_extensoes_recursivamente():
 
 
 def test_resolucao_skills_e_proto_em_ambiente_congelado_flatpak_e_dev(tmp_path: Path) -> None:
-    """Valida a lista estrita de 7 skills de domínio e a resolução em _MEIPASS, Flatpak e dev."""
+    """Valida a lista estrita de 8 skills de domínio e a resolução em _MEIPASS, Flatpak e dev."""
     from editor.mcp.ferramentas_conhecimento import (
         SKILLS_DOMINIO_CROQUI,
         resolver_caminho_proto_padrao,
@@ -407,6 +407,7 @@ def test_resolucao_skills_e_proto_em_ambiente_congelado_flatpak_e_dev(tmp_path: 
         "mapa_corrigir_pontos_de_interesse",
         "coletar_betas_croqui",
         "avaliar_betas_croqui",
+        "traduzir_croqui",
     }
 
     # 1. Ambiente congelado (_MEIPASS)

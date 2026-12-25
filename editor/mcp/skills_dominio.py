@@ -11,4 +11,5 @@ SKILLS_DOMINIO_CROQUI: tuple[str, ...] = (
     "mapa_corrigir_pontos_de_interesse",
     "coletar_betas_croqui",
     "avaliar_betas_croqui",
+    "traduzir_croqui",
 )
