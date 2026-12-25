@@ -202,6 +202,19 @@ def test_executar_smoke_test_pacote_ponta_a_ponta_real_e_cli(tmp_path: Path) -> 
     assert len(en_compilados) == 1 and en_compilados[0].stat().st_size > 0
     assert len(ar_compilados) == 1 and ar_compilados[0].stat().st_size > 0
 
+    # Valida também o retorno estruturado de executar_smoke_test_pacote (bridge nas 2 telas + passagem ACP)
+    arq_acp_relatorio = (
+        tmp_path / "exec_real" / "acp" / "dados_app" / ".smoke_test_acp_concluido.json"
+    )
+    assert arq_acp_relatorio.is_file()
+    import json
+
+    dados_acp = json.loads(arq_acp_relatorio.read_text(encoding="utf-8"))
+    assert dados_acp["status"] == "ok"
+    assert dados_acp["handoff_preservado"] is True
+    assert dados_acp["edicao_mcp_e_undo"] is True
+    assert dados_acp["terminal_bloqueado"] is True
+
 
 def test_executar_smoke_test_pacote_falha_rapida_quando_binario_quebra(tmp_path: Path) -> None:
     """Garante erro detalhado imediato quando o processo alvo falha, excede tempo, erra MCP ou falta comando."""
@@ -379,3 +392,101 @@ def test_smoke_test_pacote_isola_pyside6_no_host_e_reconfigura_utf8_cli(
         )
         assert relatorio_gui["status"] == "ok"
         assert relatorio_gui["traducoes_compiladas"] == ["ar", "en"]
+        assert relatorio_gui["mcp_bridge_tela_carregamento"] is True
+        assert relatorio_gui["mcp_bridge_janela_principal"] is True
+        assert relatorio_gui["acp_smoke"]["status"] == "ok"
+
+
+def test_smoke_test_pacote_falhas_bridge_e_acp(tmp_path: Path) -> None:
+    """Cobre erros explícitos de --mcp-bridge e executar_smoke_test_acp_pacote para 100% de cobertura."""
+    from editor.release_tools.smoke_test_pacote import (
+        _chamar_ferramenta_mcp_bridge,
+        executar_smoke_test_acp_pacote,
+        montar_comando_submodo_smoke,
+    )
+
+    cmd_sub = montar_comando_submodo_smoke(
+        ["flatpak", "run", "com.arestaclimb.Editor"],
+        ["--mcp-bridge"],
+        variaveis_sandbox={"ARESTA_DIRETORIO_DADOS": "/tmp/d"},
+    )
+    assert "--env=ARESTA_DIRETORIO_DADOS=/tmp/d" in cmd_sub
+    assert cmd_sub[-1] == "--mcp-bridge"
+
+    # Bridge com exit != 0 -> ErroSmokeTestPacote
+    script_err = tmp_path / "bridge_err.py"
+    script_err.write_text("import sys; sys.stderr.write('boom'); sys.exit(2)\n", encoding="utf-8")
+    with pytest.raises(ErroSmokeTestPacote, match="Falha na ponte --mcp-bridge"):
+        _chamar_ferramenta_mcp_bridge(
+            [sys.executable, str(script_err)],
+            env={},
+            req_id=1,
+            nome_ferramenta="aresta_listar_croquis",
+            argumentos={},
+        )
+
+    # Bridge retornando stdout vazio -> ErroSmokeTestPacote
+    script_vazio = tmp_path / "bridge_vazio.py"
+    script_vazio.write_text("pass\n", encoding="utf-8")
+    with pytest.raises(ErroSmokeTestPacote, match="Resposta vazia da ponte --mcp-bridge"):
+        _chamar_ferramenta_mcp_bridge(
+            [sys.executable, str(script_vazio)],
+            env={},
+            req_id=1,
+            nome_ferramenta="aresta_listar_croquis",
+            argumentos={},
+        )
+
+    # Bridge retornando erro JSON-RPC e isError
+    script_rpc_err = tmp_path / "bridge_rpc_err.py"
+    script_rpc_err.write_text(
+        'import json; print(json.dumps({"jsonrpc":"2.0","id":1,"error":{"code":-1,"message":"x"}}))\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ErroSmokeTestPacote, match="Erro na ferramenta MCP"):
+        _chamar_ferramenta_mcp_bridge(
+            [sys.executable, str(script_rpc_err)],
+            env={},
+            req_id=1,
+            nome_ferramenta="aresta_listar_croquis",
+            argumentos={},
+        )
+
+    script_is_err = tmp_path / "bridge_is_err.py"
+    script_is_err.write_text(
+        'import json; print(json.dumps({"jsonrpc":"2.0","id":1,"result":{"isError":True,"content":[{"type":"text","text":"{\\"erro\\":1}"}]}}))\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ErroSmokeTestPacote, match="Erro na ferramenta MCP"):
+        _chamar_ferramenta_mcp_bridge(
+            [sys.executable, str(script_is_err)],
+            env={},
+            req_id=1,
+            nome_ferramenta="aresta_listar_croquis",
+            argumentos={},
+        )
+
+    # executar_smoke_test_acp_pacote falhando por saída não-zero e timeout
+    with pytest.raises(ErroSmokeTestPacote, match="Falha no smoke test ACP"):
+        executar_smoke_test_acp_pacote(
+            [sys.executable, str(script_err)],
+            diretorio_trabalho=tmp_path / "acp_err",
+            timeout_segundos=5.0,
+        )
+
+    script_travado = tmp_path / "acp_travado.py"
+    script_travado.write_text("import time; time.sleep(10)\n", encoding="utf-8")
+    with pytest.raises(ErroSmokeTestPacote, match="Tempo limite excedido no smoke test ACP"):
+        executar_smoke_test_acp_pacote(
+            [sys.executable, str(script_travado)],
+            diretorio_trabalho=None,
+            timeout_segundos=0.15,
+        )
+
+    # Processo ACP termina com código 0 mas sem gerar .smoke_test_acp_concluido.json
+    with pytest.raises(ErroSmokeTestPacote, match="Relatório ACP ausente"):
+        executar_smoke_test_acp_pacote(
+            [sys.executable, str(script_vazio)],
+            diretorio_trabalho=tmp_path / "acp_sem_rel",
+            timeout_segundos=5.0,
+        )

@@ -159,6 +159,41 @@ FabricaConexaoAcp = Callable[
 ]
 
 
+_LIMITE_BUFFER_STDIO_ACP = 50 * 1024 * 1024
+
+
+def _montar_kwargs_subprocesso_acp(
+    transport_kwargs: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Filtra e prepara argumentos seguros para `asyncio.create_subprocess_exec`."""
+    extras = dict(transport_kwargs or {})
+    kwargs_exec: dict[str, Any] = {
+        "stdin": asyncio.subprocess.PIPE,
+        "stdout": asyncio.subprocess.PIPE,
+        "stderr": asyncio.subprocess.DEVNULL,
+        "limit": int(extras.pop("limit", _LIMITE_BUFFER_STDIO_ACP)),
+    }
+    for chave in ("creationflags", "env", "cwd"):
+        if chave in extras and extras[chave] is not None:
+            kwargs_exec[chave] = extras[chave]
+    return kwargs_exec
+
+
+async def _encerrar_subprocesso_acp(
+    processo: asyncio.subprocess.Process,
+    stdin: asyncio.StreamWriter,
+    *,
+    timeout_encerramento: float,
+) -> None:
+    """Encerra cooperativamente o subprocesso ACP (fecha stdin -> aguarda -> kill)."""
+    stdin.close()
+    try:
+        await asyncio.wait_for(processo.wait(), timeout=timeout_encerramento)
+    except TimeoutError:
+        processo.kill()
+        await processo.wait()
+
+
 @asynccontextmanager
 async def fabrica_conexao_acp_sdk(
     cliente: Any,
@@ -166,15 +201,26 @@ async def fabrica_conexao_acp_sdk(
     args: Sequence[str],
     *,
     transport_kwargs: Mapping[str, Any] | None = None,
-) -> AsyncIterator[CanalConexaoAcp]:  # pragma: no cover
-    """Fábrica de produção baseada no SDK oficial `agent-client-protocol` (`spawn_agent_process`)."""
-    async with acp.spawn_agent_process(
-        cliente,
-        comando,
-        *args,
-        transport_kwargs=dict(transport_kwargs or {}) or None,
-    ) as (conn, proc):
-        yield CanalConexaoAcp(conexao=conn, aguardar_termino=proc.wait)
+    timeout_encerramento: float = 2.0,
+) -> AsyncIterator[CanalConexaoAcp]:
+    """
+    Fábrica de produção baseada em `asyncio.create_subprocess_exec` + `acp.connect_to_agent`.
+    Suporta `creationflags=CREATE_NO_WINDOW` no Windows sem quebrar o `spawn_stdio_transport`
+    do SDK e descarta `stderr` bruto do agente externo por privacidade e prevenção de deadlock.
+    """
+    kwargs_exec = _montar_kwargs_subprocesso_acp(transport_kwargs)
+    processo = await asyncio.create_subprocess_exec(comando, *args, **kwargs_exec)
+    assert processo.stdin is not None and processo.stdout is not None
+    conexao = acp.connect_to_agent(cliente, processo.stdin, processo.stdout)
+    try:
+        yield CanalConexaoAcp(conexao=conexao, aguardar_termino=processo.wait)
+    finally:
+        await conexao.close()
+        await _encerrar_subprocesso_acp(
+            processo,
+            processo.stdin,
+            timeout_encerramento=timeout_encerramento,
+        )
 
 
 def montar_mcp_servers_sessao(

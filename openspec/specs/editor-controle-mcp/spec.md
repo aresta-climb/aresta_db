@@ -18,19 +18,19 @@ O Editor Aresta MUST disponibilizar um servidor local compatível com a especifi
 - **THEN** a ponte descobre a porta ativa do editor e repassa mensagens JSON-RPC de forma bidirecional e transparente
 
 ### Requirement: Diálogo de Conexão de Agentes na Interface
-O Editor Aresta MUST manter o diálogo `Conectar Agente de IA (MCP)` funcional, acessível no menu de configurações do painel `PainelAgenteIa` na `JanelaPrincipal` e diretamente na `TelaDeCarregamento`.
+O Editor Aresta MUST disponibilizar a configuração de agentes externos MCP via componente reutilizável `WidgetConexaoMcp`: no `DialogoConexaoMcp` clássico quando `--habilitar-acp` estiver desativada, e embutido na aba **`Agente Externo (MCP)`** do painel lateral unificado (`WidgetPainelAgenteIa`, com grade 2×2 para os assistentes) quando `--habilitar-acp` estiver ativa.
 
 #### Scenario: Cópia de configuração de agente em um clique
-- **WHEN** o usuário abre o diálogo `Conectar Agente de IA (MCP)` e aciona o botão de copiar configuração para Antigravity, Codex, Claude Desktop ou Cursor
+- **WHEN** o usuário abre o `DialogoConexaoMcp` (com `--habilitar-acp=False`) ou a aba **`Agente Externo (MCP)`** no painel lateral (com `--habilitar-acp=True`) e aciona o botão de Antigravity, Codex, Claude Desktop ou Cursor
 - **THEN** o sistema copia para a área de transferência o bloco de configuração formatado com os caminhos e a porta correspondentes ao ambiente em execução
 
 #### Scenario: Acesso ao diálogo MCP externo a partir do painel do Agente na JanelaPrincipal
-- **WHEN** o usuário abre o menu de configurações/conexão externa dentro do `PainelAgenteIa` na `JanelaPrincipal`
-- **THEN** o Editor garante que o servidor MCP está ativo e exibe o `DialogoConexaoMcp` com a porta da sessão primária ativa e os snippets copiáveis para agentes externos
+- **WHEN** o usuário seleciona a aba **`Agente Externo (MCP)`** ou aciona o atalho equivalente no menu de configurações do `PainelAgenteIa` na `JanelaPrincipal`
+- **THEN** o Editor garante que o servidor MCP está ativo e exibe o `WidgetConexaoMcp` embutido com a porta da sessão primária ativa e os snippets copiáveis para agentes externos, sem sobrepor diálogo modal
 
 #### Scenario: Priorização da porta primária ativa em múltiplas janelas abertas
 - **WHEN** existem múltiplas janelas do Editor Aresta abertas (`27378` como sessão primária em `mcp_sessao.json` e `27379` como janela secundária) e o usuário abre `Conectar Agente de IA (MCP)` a partir da janela secundária ou da `TelaDeCarregamento`
-- **THEN** o diálogo MUST exibir e copiar a URL da porta da sessão primária ativa (`mcp_sessao.json`), recorrendo à porta local apenas quando não existir sessão primária registrada
+- **THEN** o componente MUST exibir e copiar a URL da porta da sessão primária ativa (`mcp_sessao.json`), recorrendo à porta local apenas quando não existir sessão primária registrada
 
 ### Requirement: Despacho Thread-Safe Qt e Blindagem do Histórico contra Comandos Inválidos
 Toda requisição de execução de ferramenta recebida pelo servidor MCP que envolva consulta ou alteração do estado da aplicação (`CroquiModel`, `IndiceUidsModel`, `QUndoStack` ou widgets da interface) MUST ser despachada para a thread principal da interface gráfica do PySide6. O `GerenciadorHistorico` MUST registrar seu slot `_on_index_changed` com `@Slot(int)` e proteger `__getattr__` contra atributos privados/internos. O `CmdAlterarCampo` MUST validar os tipos e rejeitar campos `repeated` sem índice no `__init__` antes de qualquer empilhamento em `QUndoStack`. Para evitar *split-brain* entre cliente MCP e histórico local, o `DespachanteQt` MUST distinguir o tempo limite de espera na fila (`timeout`) do tempo limite máximo de conclusão (`timeout_execucao`): se `timeout` expirar e `futuro.cancel()` retornar `True` (tarefa ainda pendente na fila), MUST cancelar e lançar `TimeoutError` sem mutar o modelo; se `futuro.cancel()` retornar `False` porque a execução já iniciou na thread principal do Qt, MUST aguardar até `timeout_execucao` para retornar o resultado real cometido.
@@ -399,3 +399,14 @@ Os pipelines de empacotamento do Editor (Windows, macOS, tarball de código-font
 #### Scenario: Leitura de skills e esquema Protobuf via MCP em build empacotado
 - **WHEN** `aresta_listar_skills`, `aresta_ler_skill` e `aresta_obter_esquema_proto` são chamados em ambiente empacotado sob `sys._MEIPASS` ou `/app/share/aresta-editor`
 - **THEN** as ferramentas localizam as 7 skills de domínio de croqui e `croqui.proto` sem depender de clone do repositório Git e sem incluir bibliotecas `*_fake.py` no pacote final
+
+### Requirement: Smoke Tests Reais de Integração MCP e ACP na Tela de Abertura e com Croqui Aberto
+O repositório MUST manter smoke tests determinísticos e 100% offline cobrindo MCP (HTTP e `--mcp-bridge` stdio) e ACP real (subprocesso Python mínimo via `fabrica_conexao_acp_sdk` de produção) na `TelaDeCarregamento` e na `JanelaPrincipal`, tanto na suíte `pytest` quanto em `smoke_test_pacote.py`.
+
+#### Scenario: Smoke test de subprocesso ACP real e ponte MCP stdio na Tela de Abertura até Croqui Aberto
+- **WHEN** a suíte de smoke/integração executa o fluxo ponta a ponta com um agente ACP mínimo real em Python via `stdio` e a ponte `--mcp-bridge`
+- **THEN** o cliente ACP conecta via `fabrica_conexao_acp_sdk` real sem `TypeError`, executa ferramentas MCP na `TelaDeCarregamento`, realiza handoff contínuo da sessão ao abrir/importar o croqui na `JanelaPrincipal`, executa leitura/edição MCP no croqui aberto com Undo por turno, bloqueia ferramentas proibidas (`run_command`) na jaula fail-closed e encerra com código 0
+
+#### Scenario: Smoke test pós-build do pacote empacotado cobrindo MCP stdio e modo --habilitar-acp
+- **WHEN** `smoke_test_pacote.py` valida o binário empacotado (Windows, macOS ou Linux Flatpak)
+- **THEN** a passagem padrão (sem `--habilitar-acp`) valida MCP HTTP e a ponte `--mcp-bridge` do executável empacotado tanto na `TelaDeCarregamento` quanto na `JanelaPrincipal`, e a verificação com `--habilitar-acp` valida a conexão ACP real do binário empacotado contra o agente ACP mínimo via `--acp-smoke-agent` atravessando a abertura de croqui com handoff até a `JanelaPrincipal`

@@ -99,3 +99,54 @@ def test_dialogo_conexao_mcp_descobre_sessao_ou_exibe_inativo(qtbot, tmp_path: P
     qtbot.addWidget(dialogo_sessao)
     assert "Ativo" in dialogo_sessao.label_status.text()
     assert dialogo_sessao.edit_url.text() == "http://127.0.0.1:27385/mcp"
+
+
+def test_widget_conexao_mcp_embutivel_grade_2x2_compacta_e_atualizacao_dinamica(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    `WidgetConexaoMcp` deve ser reutilizável dentro do painel lateral (340-360px) com grade 2x2
+    dos 4 assistentes e suportar atualização dinâmica de porta/status preservando o assistente ativo.
+    """
+    from PySide6.QtWidgets import QGridLayout
+
+    from editor.views.dialogos.dialogo_conexao_mcp import WidgetConexaoMcp
+
+    widget = WidgetConexaoMcp(
+        porta=27378,
+        servidor_ativo=False,
+        dir_sessao=tmp_path,
+        exibir_titulo=False,
+    )
+    qtbot.addWidget(widget)
+    widget.resize(340, 520)
+    widget.show()
+
+    assert isinstance(widget.layout_agentes, QGridLayout)
+    assert widget.layout_agentes.rowCount() == 2
+    assert widget.layout_agentes.columnCount() == 2
+    assert widget.minimumSizeHint().width() <= 360
+    assert "Inativo" in widget.label_status.text()
+
+    # Seleciona Cursor e atualiza porta explicitamente -> mantém snippet do Cursor com a nova porta
+    widget.btn_cursor.click()
+    widget.atualizar_status_porta(porta=27411, servidor_ativo=True)
+    assert "Ativo" in widget.label_status.text()
+    assert widget.edit_url.text() == "http://127.0.0.1:27411/mcp"
+    assert '"url": "http://127.0.0.1:27411/mcp"' in widget.edit_snippet.toPlainText()
+
+    # Seleciona Codex e atualiza consultando sessão gravada em disco (porta=None)
+    widget.btn_codex.click()
+    gravar_sessao_mcp(porta=27422, token="tok2", diretorio_base=tmp_path)
+    widget.atualizar_status_porta(porta=None)
+    assert "27422" in widget.label_status.text()
+    assert 'url = "http://127.0.0.1:27422/mcp"' in widget.edit_snippet.toPlainText()
+
+    # Também cobre atualização dinâmica com Claude Desktop e Antigravity selecionados
+    widget.btn_claude.click()
+    widget.atualizar_status_porta(porta=27423, servidor_ativo=True)
+    assert "editor.mcp.bridge" in widget.edit_snippet.toPlainText()
+
+    widget.btn_antigravity.click()
+    widget.atualizar_status_porta(porta=27424, servidor_ativo=True)
+    assert '"serverUrl": "http://127.0.0.1:27424/mcp"' in widget.edit_snippet.toPlainText()

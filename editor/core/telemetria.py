@@ -6,6 +6,7 @@ import os
 import re
 import sys
 import threading
+import traceback
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, Literal
@@ -48,6 +49,33 @@ _CHAVES_PROIBIDAS_TELEMETRIA_ACP: frozenset[str] = frozenset(
         "credenciais",
     }
 )
+
+
+_RAIZ_PROJETO_TELEMETRIA: Path = Path(__file__).resolve().parents[2]
+_LIMITE_FRAMES_PILHA_ACP: int = 15
+
+
+def _sanitizar_caminho_frame(caminho: str) -> str:
+    """Reduz caminho de frame a caminho relativo ao repositório ou apenas ao nome do arquivo."""
+    normalizado = caminho.replace("\\", "/")
+    prefixo_raiz = _RAIZ_PROJETO_TELEMETRIA.as_posix().rstrip("/") + "/"
+    if normalizado.lower().startswith(prefixo_raiz.lower()):
+        return normalizado[len(prefixo_raiz) :]
+    return normalizado.rsplit("/", 1)[-1]
+
+
+def _extrair_pilha_sanitizada(erro: BaseException | str) -> list[str]:
+    """
+    Extrai os últimos frames (`arquivo:linha em funcao`) sem jamais inspecionar
+    `f_locals`, argumentos, caminhos pessoais ou credenciais.
+    """
+    if not isinstance(erro, BaseException) or erro.__traceback__ is None:
+        return []
+    frames = traceback.extract_tb(erro.__traceback__)[-_LIMITE_FRAMES_PILHA_ACP:]
+    return [
+        f"{_sanitizar_caminho_frame(frame.filename)}:{frame.lineno} em {frame.name}"
+        for frame in frames
+    ]
 
 
 class ErroAcpSanitizado(RuntimeError):
@@ -760,6 +788,9 @@ def reportar_erro_acp(
         "categoria_falha": categoria_segura,
         "tipo_erro_original": tipo_erro,
     }
+    pilha_sanitizada = _extrair_pilha_sanitizada(erro)
+    if pilha_sanitizada:
+        ctx_seguro["pilha_sanitizada"] = pilha_sanitizada
     if codigo_saida is not None:
         ctx_seguro["codigo_saida"] = int(codigo_saida)
     if contexto_extra:

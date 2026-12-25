@@ -578,6 +578,88 @@ def test_cliente_acp_negocia_tres_vias_system_prompt_cache_tool_call_sem_mcp_e_q
             os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
 
 
+def test_fabrica_conexao_acp_sdk_real_aceita_creationflags_e_encerra_subprocesso_teimoso(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """
+    Regressão da Issue #159: garante que `fabrica_conexao_acp_sdk` aceita `transport_kwargs`
+    com `creationflags` no Windows sem `TypeError`, completa handshake real com subprocesso
+    `agente_acp_smoke_fake` e encerra subprocessos que ignoram EOF em stdin.
+    """
+    import asyncio
+    import sys
+
+    from editor.ia.catalogo_acp import preparar_comando_subprocesso
+    from editor.ia.cliente_acp import fabrica_conexao_acp_sdk
+    from editor.plataforma import obter_identificador_plataforma
+
+    cmd_exe, cmd_args, t_kwargs = preparar_comando_subprocesso(
+        sys.executable,
+        ["-m", "editor.ia.agente_acp_smoke"],
+        sistema=obter_identificador_plataforma(),
+    )
+    cliente = ClienteAcp()  # Usa fabrica_conexao_acp_sdk real de produção!
+    conectados: list[Any] = []
+    sessoes: list[str] = []
+    textos: list[str] = []
+    concluidos: list[str] = []
+
+    cliente.conectado.connect(conectados.append)
+    cliente.sessao_criada.connect(lambda sid, _m: sessoes.append(sid))
+    cliente.texto_recebido.connect(lambda _sid, txt: textos.append(txt))
+    cliente.turno_concluido.connect(lambda _sid, r: concluidos.append(r))
+
+    pasta = PastaIsoladaSessaoAcp(base_temp=tmp_path / "cwd_sdk", id_sessao="sdk")
+    try:
+        cliente.iniciar_conexao(
+            ComandoAgenteResolvido(
+                agente_id="smoke-real",
+                nome_exibicao="Agente ACP Smoke",
+                comando=cmd_exe,
+                args=cmd_args,
+                transport_kwargs=t_kwargs,
+            )
+        )
+        qtbot.waitUntil(lambda: len(conectados) == 1, timeout=10000)
+        assert conectados[0].nome_agente == "Agente ACP Smoke"
+        assert conectados[0].suporta_mcp_http is True
+
+        cliente.criar_sessao(
+            cwd=pasta.caminho,
+            porta_mcp=None,
+            politica=PoliticaPermissoesAcp(id_croqui_sessao="c_sdk"),
+        )
+        qtbot.waitUntil(lambda: len(sessoes) == 1, timeout=10000)
+        cliente.enviar_prompt(session_id=sessoes[0], texto="Handshake real ok")
+        qtbot.waitUntil(lambda: len(concluidos) == 1, timeout=10000)
+        assert "ECO:Handshake real ok" in "".join(textos)
+    finally:
+        cliente.encerrar()
+        pasta.limpar()
+
+    # Valida também o encerramento forçado (kill) quando um subprocesso ignora fechamento de stdin
+    async def _testar_encerramento_forcado() -> None:
+        async with fabrica_conexao_acp_sdk(
+            cliente._adaptador,
+            sys.executable,
+            ["-c", "import time; time.sleep(30)"],
+            transport_kwargs=None,
+            timeout_encerramento=0.05,
+        ) as canal_teimoso:
+            assert canal_teimoso.conexao is not None
+
+        # Também garante cobertura de transport_kwargs explícito (cwd + limit) em todos os SOs
+        async with fabrica_conexao_acp_sdk(
+            cliente._adaptador,
+            sys.executable,
+            ["-m", "editor.ia.agente_acp_smoke"],
+            transport_kwargs={"limit": 2 * 1024 * 1024, "cwd": str(tmp_path)},
+        ) as canal:
+            assert canal.conexao is not None
+
+    asyncio.run(_testar_encerramento_forcado())
+
+
 def test_cliente_acp_usa_qthread_e_libera_sem_ciclos_apos_encerrar(
     qtbot: Any, tmp_path: Path
 ) -> None:

@@ -3672,6 +3672,14 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
             cwd_sessao = sessao.pasta_isolada.caminho
             assert cwd_sessao.is_dir()
 
+            # Alternar para Agente Externo (MCP) no dock exibe o widget embutido sem modal DialogoConexaoMcp
+            painel_conteudo = janela.painel_agente_ia.widget_conteudo
+            painel_conteudo.btn_modo_mcp.click()
+            assert painel_conteudo.paginas_modo.currentIndex() == 1
+            assert "http://127.0.0.1:" in painel_conteudo.widget_conexao_mcp.edit_url.text()
+            painel_conteudo.btn_modo_chat.click()
+            assert painel_conteudo.paginas_modo.currentIndex() == 0
+
             # Alterna visibilidade na toolbar e persiste preferência = False
             janela.acao_agente_ia.setChecked(False)
             assert janela.painel_agente_ia.isVisible() is False
