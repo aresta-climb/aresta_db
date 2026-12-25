@@ -55,6 +55,13 @@ if __name__ == "__main__" and "--mcp-bridge" in sys.argv[1:]:  # pragma: no cove
 
     sys.exit(executar_ponte_stdio())
 
+# Via expressa para agente ACP mínimo de smoke test: executa antes de qualquer import do Qt
+if __name__ == "__main__" and "--acp-smoke-agent" in sys.argv[1:]:  # pragma: no cover
+    configurar_streams_utf8(incluir_stdin=True)
+    from editor.ia.agente_acp_smoke import executar_agente_acp_smoke
+
+    sys.exit(executar_agente_acp_smoke([a for a in sys.argv[1:] if a != "--acp-smoke-agent"]))
+
 from editor.plataforma import (
     configurar_ambiente_plataforma,
     configurar_identidade_processo,
@@ -922,6 +929,172 @@ def _validar_dependencias_internas_smoke() -> dict[str, Any]:
     }
 
 
+def _criar_condutor_smoke_acp(
+    controlador: ControladorAplicativo,
+    dir_dados: Path,
+) -> Callable[[], bool] | None:
+    """
+    Cria o passo incremental do smoke test ACP (`--smoke-test --habilitar-acp`) quando o
+    orquestrador gravar `.smoke_acp_comando.json`. Retorna `True` quando o fluxo concluir.
+    """
+    import json
+
+    arq_cfg = dir_dados / ".smoke_acp_comando.json"
+    if not controlador.flags_experimentais.acp or not arq_cfg.is_file():
+        return None
+
+    cfg = json.loads(arq_cfg.read_text(encoding="utf-8"))
+    id_croqui = str(cfg.get("id_croqui") or "br_mg_smoke_oficial")
+    nome_original = str(cfg.get("nome_original") or "Serra do Smoke Test")
+    estado_acp: dict[str, Any] = {"etapa": "aguardando_tela"}
+
+    def _resolver_comando() -> tuple[str, list[str]]:
+        if cfg.get("comando"):
+            return str(cfg["comando"]), [str(a) for a in (cfg.get("args") or ())]
+        if getattr(sys, "frozen", False):
+            return sys.executable, ["--acp-smoke-agent"]
+        return sys.executable, [str(Path(__file__).resolve()), "--acp-smoke-agent"]
+
+    def _passo_acp() -> bool:
+        from editor.ia.catalogo_acp import ComandoAgenteResolvido, preparar_comando_subprocesso
+
+        etapa = estado_acp["etapa"]
+        ger_ia = controlador.gerenciador_agente_ia
+        assert ger_ia is not None
+
+        if etapa == "aguardando_tela":
+            tela = controlador.tela_carregamento
+            if (
+                tela is not None
+                and tela.isVisible()
+                and controlador.servidor_mcp is not None
+                and controlador.servidor_mcp.esta_ativo
+            ):
+                painel = tela.ao_clicar_criar_com_ia(iniciar_rede_mcp=True)
+                assert painel is not None and tela.btn_criar_com_ia.isChecked()
+                painel.btn_modo_mcp.click()
+                assert painel.paginas_modo.currentIndex() == 1
+                painel.btn_modo_chat.click()
+                assert painel.paginas_modo.currentIndex() == 0
+
+                cmd_raw, args_raw = _resolver_comando()
+                cmd_exe, cmd_args, t_kwargs = preparar_comando_subprocesso(
+                    cmd_raw,
+                    args_raw,
+                    sistema=ger_ia.catalogo.sistema_atual,
+                )
+                ger_ia.conectar_agente(
+                    ComandoAgenteResolvido(
+                        agente_id="smoke-acp-pacote",
+                        nome_exibicao="Agente ACP Smoke",
+                        comando=cmd_exe,
+                        args=cmd_args,
+                        transport_kwargs=t_kwargs,
+                    ),
+                    persistir_preferencia=False,
+                )
+                estado_acp["etapa"] = "aguardando_sessao_tela"
+            return False
+
+        if etapa == "aguardando_sessao_tela":
+            tela = controlador.tela_carregamento
+            assert tela is not None and tela.painel_agente_ia is not None
+            sessao_tela = ger_ia.obter_sessao_janela(tela._chave_sessao_ia)
+            if sessao_tela is not None and not sessao_tela.em_andamento:
+                tela.painel_agente_ia.despachar_prompt_programatico(
+                    "SMOKE:MCP:aresta_listar_croquis:{}"
+                )
+                estado_acp["etapa"] = "aguardando_listar_tela"
+            return False
+
+        if etapa == "aguardando_listar_tela":
+            tela = controlador.tela_carregamento
+            assert tela is not None and tela.painel_agente_ia is not None
+            sessao_tela = ger_ia.obter_sessao_janela(tela._chave_sessao_ia)
+            if (
+                sessao_tela is not None
+                and not sessao_tela.em_andamento
+                and len(sessao_tela.transcript) >= 2
+            ):
+                ultima = sessao_tela.transcript[-1].conteudo
+                if "MCP_OK:" not in ultima or id_croqui not in ultima:
+                    raise RuntimeError(f"Listagem ACP na tela inicial falhou: {ultima}")
+                tela.painel_agente_ia.despachar_prompt_programatico(
+                    f'SMOKE:MCP:aresta_importar_croqui_oficial:{{"id_oficial": "{id_croqui}"}}'
+                )
+                estado_acp["etapa"] = "aguardando_janela"
+            return False
+
+        if etapa == "aguardando_janela":
+            janela = controlador.janela_principal
+            if janela is not None and janela.isVisible() and janela.painel_agente_ia is not None:
+                sessao_j = ger_ia.obter_sessao_janela(janela._chave_sessao_ia)
+                if (
+                    sessao_j is not None
+                    and not sessao_j.em_andamento
+                    and len(sessao_j.transcript) >= 4
+                ):
+                    if sessao_j.politica.id_croqui_sessao != id_croqui:
+                        raise RuntimeError(
+                            f"Política ACP pós-handoff divergente: {sessao_j.politica.id_croqui_sessao}"
+                        )
+                    janela.painel_agente_ia.despachar_prompt_programatico(
+                        'SMOKE:MCP:aresta_alterar_campo:{"caminho": "", "campo": "nome", "valor": "Serra Smoke ACP"}'
+                    )
+                    estado_acp["etapa"] = "aguardando_edicao_janela"
+            return False
+
+        if etapa == "aguardando_edicao_janela":
+            janela = controlador.janela_principal
+            assert janela is not None and janela.painel_agente_ia is not None
+            sessao_j = ger_ia.obter_sessao_janela(janela._chave_sessao_ia)
+            if sessao_j is not None and not sessao_j.em_andamento and len(sessao_j.transcript) >= 6:
+                assert janela.croqui_model is not None
+                nome_pos_edicao = janela.croqui_model.obter_croqui_readonly().nome
+                if nome_pos_edicao != "Serra Smoke ACP":
+                    raise RuntimeError(
+                        f"Edição MCP via ACP não refletida no modelo: {nome_pos_edicao!r}"
+                    )
+                botoes_undo = janela.painel_agente_ia.widget_conteudo.botoes_desfazer_turno
+                if not botoes_undo:
+                    raise RuntimeError("Botão 'Desfazer ações deste turno' ausente pós-edição ACP.")
+                botoes_undo[-1].click()
+                nome_pos_undo = janela.croqui_model.obter_croqui_readonly().nome
+                if nome_pos_undo != nome_original:
+                    raise RuntimeError(
+                        f"Undo por turno não restaurou nome original: {nome_pos_undo!r}"
+                    )
+                janela.painel_agente_ia.despachar_prompt_programatico("SMOKE:TERMINAL:whoami")
+                estado_acp["etapa"] = "aguardando_terminal_negado"
+            return False
+
+        if etapa == "aguardando_terminal_negado":
+            janela = controlador.janela_principal
+            assert janela is not None
+            sessao_j = ger_ia.obter_sessao_janela(janela._chave_sessao_ia)
+            if sessao_j is not None and not sessao_j.em_andamento and len(sessao_j.transcript) >= 8:
+                ultima = sessao_j.transcript[-1].conteudo
+                if "TERMINAL_BLOQUEADO" not in ultima:
+                    raise RuntimeError(f"Política fail-closed não bloqueou run_command: {ultima}")
+                rel_acp = {
+                    "status": "ok",
+                    "agente_conectado": ger_ia.nome_agente_ativo,
+                    "handoff_preservado": True,
+                    "edicao_mcp_e_undo": True,
+                    "terminal_bloqueado": True,
+                }
+                (dir_dados / ".smoke_test_acp_concluido.json").write_text(
+                    json.dumps(rel_acp, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+                return True
+            return False
+
+        return False
+
+    return _passo_acp
+
+
 def _instalar_condutor_smoke_test(
     controlador: ControladorAplicativo,
     timeout_segundos: float = 40.0,
@@ -945,6 +1118,7 @@ def _instalar_condutor_smoke_test(
     dir_dados = Path(dir_env) if dir_env else GerenciadorCaminhos().obter_diretorio_base()
     prazo = time.monotonic() + timeout_segundos
     estado = {"otp_solicitado": False, "otp_validado": False, "concluido": False}
+    passo_acp = _criar_condutor_smoke_acp(controlador, dir_dados)
 
     timer = QTimer(controlador.app)
     timer.setInterval(25)
@@ -994,6 +1168,41 @@ def _instalar_condutor_smoke_test(
             abertura.validar_otp()
             return
 
+        if passo_acp is not None:
+            try:
+                concluiu_acp = passo_acp()
+            except Exception as exc_acp:
+                from editor.core.registro_log import obter_logger
+
+                estado["concluido"] = True
+                timer.stop()
+                msg_erro = f"Falha no condutor smoke ACP: {exc_acp}"
+                obter_logger("main").error("%s", msg_erro)
+                print(f"🚨 [SmokeTest] {msg_erro}", file=sys.stderr)
+                (dir_dados / ".smoke_test_erro.log").write_text(msg_erro, encoding="utf-8")
+                if controlador.tela_carregamento is not None:
+                    controlador.tela_carregamento.reject()
+                if controlador.janela_principal is not None:
+                    controlador.janela_principal._forcar_fechamento = True
+                    controlador.janela_principal.close()
+                controlador.encerrar_servidores_locais()
+                controlador.app.exit(1)
+                return
+            if concluiu_acp:
+                estado["concluido"] = True
+                timer.stop()
+                relatorio = _validar_dependencias_internas_smoke()
+                (dir_dados / ".smoke_test_concluido.json").write_text(
+                    json.dumps(relatorio, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+                assert controlador.janela_principal is not None
+                controlador.janela_principal._forcar_fechamento = True
+                controlador.janela_principal.close()
+                controlador.encerrar_servidores_locais()
+                controlador.app.quit()
+            return
+
         if (
             controlador.janela_principal is not None
             and (dir_dados / ".encerrar_smoke_test").is_file()
@@ -1025,6 +1234,12 @@ def main(
         from editor.mcp.bridge import executar_ponte_stdio
 
         sys.exit(executar_ponte_stdio())
+
+    if "--acp-smoke-agent" in args_brutos:
+        configurar_streams_utf8(incluir_stdin=True)
+        from editor.ia.agente_acp_smoke import executar_agente_acp_smoke
+
+        sys.exit(executar_agente_acp_smoke([a for a in args_brutos if a != "--acp-smoke-agent"]))
 
     configurar_streams_utf8()
     flags_experimentais, args_sem_flags = interpretar_flags_experimentais_cli(args_brutos)

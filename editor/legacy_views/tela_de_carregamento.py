@@ -357,6 +357,8 @@ class TelaDeCarregamento(QDialog):
         self._carregar_catalogo_ia_automatico: bool = bool(carregar_catalogo_ia_automatico)
         self._chave_sessao_ia: str = f"tela-carregamento-{uuid.uuid4().hex[:8]}"
         self._handoff_preparado: bool = False
+        self._largura_antes_painel_ia: int | None = None
+        self._iniciar_rede_mcp_painel_ia: bool = True
         self.painel_agente_ia: Any | None = None
         self.gerenciador: GerenciadorCroquiExperimental | None = (
             GerenciadorCroquiExperimental(storage) if storage else None
@@ -401,16 +403,21 @@ class TelaDeCarregamento(QDialog):
                 color: #212529;
             }
             #grupo_acoes QPushButton {
-                padding: 10px;
+                padding: 8px 14px;
                 color: #212529;
                 background-color: #ffffff;
                 border: 1px solid #ced4da;
                 border-radius: 4px;
-                min-width: 150px;
             }
             #grupo_acoes QPushButton:hover {
                 background-color: #e9ecef;
                 border-color: #adb5bd;
+            }
+            #grupo_acoes QPushButton:checked {
+                background-color: #e7f1ff;
+                border-color: #0d6efd;
+                color: #0a58ca;
+                font-weight: bold;
             }
             QListWidget {
                 border: 1px solid #dee2e6;
@@ -443,11 +450,19 @@ class TelaDeCarregamento(QDialog):
         self.layout_acoes: QHBoxLayout = QHBoxLayout(self.grupo_acoes)
         self.layout_acoes.setSpacing(10)
 
+        from editor.views.estilo import Icones
+
         self.btn_novo: QPushButton = QPushButton("Novo croqui")
         self.btn_oficial: QPushButton = QPushButton("Editar croqui oficial")
-        self.btn_criar_com_ia: QPushButton = QPushButton("✨ Criar croqui com IA / a partir de PDF")
+        self.btn_criar_com_ia: QPushButton = QPushButton("Assistente de IA")
+        self.btn_criar_com_ia.setIcon(Icones.obter("ia"))
+        self.btn_criar_com_ia.setCheckable(True)
+        self.btn_criar_com_ia.setToolTip(
+            "Abrir ou ocultar o painel do Assistente de IA (Chat ACP ou Agente Externo MCP)"
+        )
         self.btn_criar_com_ia.setVisible(self.flags_experimentais.acp)
         self.btn_mcp: QPushButton = QPushButton("Conectar Agente de IA (MCP)...")
+        self.btn_mcp.setVisible(not self.flags_experimentais.acp)
 
         self.layout_acoes.addWidget(self.btn_novo)
         self.layout_acoes.addWidget(self.btn_oficial)
@@ -562,7 +577,7 @@ class TelaDeCarregamento(QDialog):
         # Conecta sinais
         self.btn_novo.clicked.connect(self.ao_clicar_novo)
         self.btn_oficial.clicked.connect(self.ao_clicar_oficial)
-        self.btn_criar_com_ia.clicked.connect(self.ao_clicar_criar_com_ia)
+        self.btn_criar_com_ia.clicked.connect(self._ao_clicar_btn_assistente_ia)
         self.btn_mcp.clicked.connect(self.ao_clicar_conectar_mcp)
         self.lista_croquis.itemDoubleClicked.connect(self.ao_clicar_item)
 
@@ -962,13 +977,35 @@ class TelaDeCarregamento(QDialog):
 
         aplicar_icone_janela_nativa(int(self.winId()), self._caminho_icone_janela)
 
+    def _ao_clicar_btn_assistente_ia(self) -> None:
+        self.ao_clicar_criar_com_ia()
+
+    def _garantir_servidor_mcp_para_painel_ia(self) -> tuple[int, bool]:
+        """Garante o servidor MCP ativo e retorna `(porta, ativo)` para a aba MCP embutida."""
+        from editor.mcp.sessao import obter_porta_primaria_ativa
+
+        servidor = self.garantir_servidor_mcp(iniciar_rede=self._iniciar_rede_mcp_painel_ia)
+        return obter_porta_primaria_ativa(
+            porta_fallback=servidor.porta if servidor.esta_ativo else None,
+            diretorio_base=servidor.diretorio_sessao,
+        )
+
     def ao_clicar_criar_com_ia(self, *, iniciar_rede_mcp: bool = True) -> Any:
         """
-        Abre o painel de chat ACP integrado à Tela de Abertura (conectado ao ServidorMCP local)
-        para criar croquis ou importar PDFs antes mesmo de abrir a JanelaPrincipal.
+        Alterna (abre/fecha) o painel lateral unificado do Assistente de IA (Chat ACP +
+        Agente Externo MCP) na Tela de Abertura, restaurando a largura anterior ao fechar
+        e mantendo a sessão ACP viva em memória.
         """
         if not self.flags_experimentais.acp:
             return None
+
+        if not self.container_agente_ia.isHidden():
+            self.container_agente_ia.hide()
+            self.btn_criar_com_ia.setChecked(False)
+            largura_alvo = self._largura_antes_painel_ia or 750
+            self._largura_antes_painel_ia = None
+            self.resize(largura_alvo, self.height())
+            return self.painel_agente_ia
 
         from editor.ia.catalogo_acp import GestorCatalogoAcp
         from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
@@ -976,6 +1013,7 @@ class TelaDeCarregamento(QDialog):
         from editor.mcp.sessao import PORTA_MCP_PADRAO
         from editor.views.painel_agente_ia import WidgetPainelAgenteIa
 
+        self._iniciar_rede_mcp_painel_ia = bool(iniciar_rede_mcp)
         servidor = self.garantir_servidor_mcp(iniciar_rede=iniciar_rede_mcp)
         porta_mcp = (
             int(servidor.porta) if servidor is not None and servidor.porta else PORTA_MCP_PADRAO
@@ -1002,13 +1040,16 @@ class TelaDeCarregamento(QDialog):
                 chave_janela=self._chave_sessao_ia,
                 porta_mcp=porta_mcp,
                 id_croqui="",
-                ao_solicitar_conexao_mcp=self.ao_clicar_conectar_mcp,
+                ao_solicitar_conexao_mcp=self._garantir_servidor_mcp_para_painel_ia,
+                dir_sessao_mcp=servidor.diretorio_sessao if servidor is not None else None,
                 carregar_catalogo_automatico=self._carregar_catalogo_ia_automatico,
                 parent=self.container_agente_ia,
             )
             self._layout_agente_ia.addWidget(self.painel_agente_ia)
 
+        self._largura_antes_painel_ia = self.width()
         self.container_agente_ia.show()
+        self.btn_criar_com_ia.setChecked(True)
         self.resize(max(self.width(), 1120), self.height())
         return self.painel_agente_ia
 

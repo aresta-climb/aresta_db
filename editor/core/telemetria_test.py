@@ -759,7 +759,63 @@ def test_reportar_erro_acp_forca_interna_editor_para_handshake_e_timeout_sem_vaz
         assert detalhes["transporte"] == "http"
         assert detalhes["tentativa"] == 1
         assert "objeto_ignorado" not in detalhes
+        pilha = detalhes["pilha_sanitizada"]
+        assert isinstance(pilha, list) and len(pilha) >= 1
+        assert any(
+            "editor/core/telemetria_test.py:" in frame
+            and "em _disparar_falha_com_segredo_local" in frame
+            for frame in pilha
+        )
+        assert all("C:\\" not in frame and "/home/" not in frame for frame in pilha)
         assert isinstance(ErroAcpSanitizado("x"), RuntimeError)
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior_desativar is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_desativar
+
+
+def test_reportar_erro_acp_sanitiza_frame_externo_para_basename_sem_diretorio_pessoal() -> None:
+    import json
+
+    from editor.core.telemetria import reportar_erro_acp
+
+    anterior_desativar = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    transporte = TransporteSentryFake()
+    erro_externo: BaseException | None = None
+    try:
+        exec(
+            compile(
+                "def fn_externa():\n    raise TypeError('falha externa')\nfn_externa()\n",
+                r"C:\Users\escalador_privado\Desktop\script_externo.py",
+                "exec",
+            ),
+            {},
+        )
+    except TypeError as exc:
+        erro_externo = exc
+
+    assert erro_externo is not None
+    try:
+        assert inicializar_telemetria(
+            dsn="https://public@example.com/1",
+            ambiente="development",
+            transporte=transporte,
+        )
+        reportar_erro_acp(
+            erro_externo,
+            etapa="acp.handshake",
+            agente_id="antigravity-acp",
+            categoria_falha="handshake",
+        )
+        assert len(transporte.eventos) == 1
+        evento = transporte.eventos[0]
+        serializado = json.dumps(evento, ensure_ascii=False)
+        assert "escalador_privado" not in serializado
+        pilha = evento["contexts"]["detalhes_erro"]["pilha_sanitizada"]
+        assert any(frame == "script_externo.py:2 em fn_externa" for frame in pilha)
     finally:
         encerrar_telemetria(timeout=0.5)
         if anterior_desativar is None:

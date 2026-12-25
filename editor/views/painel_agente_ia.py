@@ -53,6 +53,7 @@ from editor.ia.cliente_acp import (
     PedidoConfirmacaoAcp,
 )
 from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa, SessaoChatJanela
+from editor.views.dialogos.dialogo_conexao_mcp import WidgetConexaoMcp
 from editor.views.dialogos_mensagem import BotaoPadrao, confirmar_acao
 
 _EXTENSOES_ANEXO_ACEITAS: frozenset[str] = frozenset(
@@ -312,6 +313,7 @@ class WidgetPainelAgenteIa(QWidget):
         nome_croqui: str = "",
         historico: GerenciadorHistorico | None = None,
         ao_solicitar_conexao_mcp: Callable[[], Any] | None = None,
+        dir_sessao_mcp: Path | None = None,
         selecionador_arquivo: Callable[[], str] | None = None,
         confirmador_undo_intercalado: Callable[[str], bool] | None = None,
         carregar_catalogo_automatico: bool = True,
@@ -325,6 +327,7 @@ class WidgetPainelAgenteIa(QWidget):
         self.nome_croqui = nome_croqui
         self.historico = historico
         self._ao_solicitar_conexao_mcp = ao_solicitar_conexao_mcp
+        self._dir_sessao_mcp = dir_sessao_mcp
         self._selecionador_arquivo: Callable[[], str] | None = selecionador_arquivo or (
             lambda: _selecionar_arquivo_anexo_padrao(self)
         )
@@ -365,6 +368,39 @@ class WidgetPainelAgenteIa(QWidget):
         layout_raiz.setContentsMargins(8, 8, 8, 8)
         layout_raiz.setSpacing(6)
 
+        # Barra compacta de 2 modos: Chat no Editor (ACP) | Agente Externo (MCP)
+        barra_modos = QHBoxLayout()
+        barra_modos.setSpacing(4)
+        estilo_modo = (
+            "QPushButton { padding: 5px 8px; font-size: 11px; color: #334155; "
+            "background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; }"
+            "QPushButton:hover { background: #e2e8f0; }"
+            "QPushButton:checked { background: #e7f1ff; border-color: #2b579a; "
+            "color: #1e4079; font-weight: bold; }"
+        )
+        self.btn_modo_chat = QPushButton("Chat no Editor")
+        self.btn_modo_chat.setCheckable(True)
+        self.btn_modo_chat.setChecked(True)
+        self.btn_modo_chat.setStyleSheet(estilo_modo)
+        self.btn_modo_chat.clicked.connect(self._selecionar_modo_chat)
+
+        self.btn_modo_mcp = QPushButton("Agente Externo (MCP)")
+        self.btn_modo_mcp.setCheckable(True)
+        self.btn_modo_mcp.setStyleSheet(estilo_modo)
+        self.btn_modo_mcp.clicked.connect(self._selecionar_modo_mcp)
+
+        barra_modos.addWidget(self.btn_modo_chat, stretch=1)
+        barra_modos.addWidget(self.btn_modo_mcp, stretch=1)
+        layout_raiz.addLayout(barra_modos)
+
+        self.paginas_modo = QStackedWidget()
+
+        # Página 0 de modo: Chat no Editor (ACP)
+        self.pagina_modo_chat = QWidget()
+        layout_chat_raiz = QVBoxLayout(self.pagina_modo_chat)
+        layout_chat_raiz.setContentsMargins(0, 0, 0, 0)
+        layout_chat_raiz.setSpacing(6)
+
         # Cabeçalho compacto
         cabecalho = QHBoxLayout()
         self.label_status_agente = QLabel("Desconectado")
@@ -379,7 +415,12 @@ class WidgetPainelAgenteIa(QWidget):
         cabecalho.addWidget(self.btn_nova_conversa)
 
         self.btn_configuracoes = QPushButton("⚙")
-        self.btn_configuracoes.setFixedWidth(30)
+        self.btn_configuracoes.setToolTip("Configurações do Assistente de IA")
+        self.btn_configuracoes.setFixedSize(34, 28)
+        self.btn_configuracoes.setStyleSheet(
+            "QPushButton { padding: 0px; font-size: 14px; }"
+            "QPushButton::menu-indicator { image: none; width: 0px; }"
+        )
         self.menu_configuracoes = QMenu(self)
         self.acao_trocar_agente = self.menu_configuracoes.addAction("Trocar agente / Configurar...")
         self.acao_trocar_agente.triggered.connect(self._mostrar_tela_conexao)
@@ -392,7 +433,7 @@ class WidgetPainelAgenteIa(QWidget):
         self.acao_mcp_externo.triggered.connect(self._abrir_mcp_externo)
         self.btn_configuracoes.setMenu(self.menu_configuracoes)
         cabecalho.addWidget(self.btn_configuracoes)
-        layout_raiz.addLayout(cabecalho)
+        layout_chat_raiz.addLayout(cabecalho)
 
         # Indicador de uso de contexto
         self.label_uso_contexto = QLabel("")
@@ -402,8 +443,8 @@ class WidgetPainelAgenteIa(QWidget):
         self.barra_uso_contexto.setFixedHeight(6)
         self.barra_uso_contexto.setTextVisible(False)
         self.barra_uso_contexto.hide()
-        layout_raiz.addWidget(self.label_uso_contexto)
-        layout_raiz.addWidget(self.barra_uso_contexto)
+        layout_chat_raiz.addWidget(self.label_uso_contexto)
+        layout_chat_raiz.addWidget(self.barra_uso_contexto)
 
         # Banner explícito de alertas (offline, login expirado, crash)
         self.banner_alerta = QFrame()
@@ -422,7 +463,7 @@ class WidgetPainelAgenteIa(QWidget):
         lay_banner.addWidget(self.label_banner)
         lay_banner.addWidget(self.btn_acao_banner)
         self.banner_alerta.hide()
-        layout_raiz.addWidget(self.banner_alerta)
+        layout_chat_raiz.addWidget(self.banner_alerta)
 
         # Pilha principal: 0 = Desconectado / Setup, 1 = Chat conectado
         self.paginas = QStackedWidget()
@@ -430,7 +471,20 @@ class WidgetPainelAgenteIa(QWidget):
         self._montar_pagina_chat()
         self.paginas.addWidget(self.pagina_desconectado)
         self.paginas.addWidget(self.pagina_chat)
-        layout_raiz.addWidget(self.paginas, stretch=1)
+        layout_chat_raiz.addWidget(self.paginas, stretch=1)
+
+        # Página 1 de modo: Agente Externo (MCP) embutido sem modal sobreposto
+        self.widget_conexao_mcp = WidgetConexaoMcp(
+            porta=self.porta_mcp,
+            servidor_ativo=True,
+            dir_sessao=self._dir_sessao_mcp,
+            exibir_titulo=False,
+            parent=self,
+        )
+
+        self.paginas_modo.addWidget(self.pagina_modo_chat)
+        self.paginas_modo.addWidget(self.widget_conexao_mcp)
+        layout_raiz.addWidget(self.paginas_modo, stretch=1)
 
     def _montar_pagina_desconectado(self) -> None:
         self.pagina_desconectado = QWidget()
@@ -503,10 +557,6 @@ class WidgetPainelAgenteIa(QWidget):
         lay_outros.addWidget(self.btn_conectar_custom)
         self.container_outros_agentes.hide()
         lay.addWidget(self.container_outros_agentes)
-
-        self.btn_mcp_externo = QPushButton("🔌 Conectar Agente Externo (MCP)...")
-        self.btn_mcp_externo.clicked.connect(self._abrir_mcp_externo)
-        lay.addWidget(self.btn_mcp_externo)
         lay.addStretch()
 
     def _montar_pagina_chat(self) -> None:
@@ -775,12 +825,14 @@ class WidgetPainelAgenteIa(QWidget):
             self.btn_enviar.hide()
             self.btn_parar.show()
         self._preencher_modelos(sessao.modelos_disponiveis, aplicar_na_sessao=False)
+        self.selecionar_modo("chat")
         self.paginas.setCurrentIndex(1)
         self.btn_nova_conversa.setEnabled(True)
         self.label_status_agente.setText(self.gerenciador.nome_agente_ativo or "Conectado")
 
     def despachar_prompt_programatico(self, texto: str) -> None:
         """Envia um prompt disparado por outro painel (ex.: botão Avaliar Betas com IA)."""
+        self.selecionar_modo("chat")
         if not self.gerenciador.esta_conectado:
             self._mostrar_tela_conexao()
             self._exibir_banner(
@@ -1070,12 +1122,34 @@ class WidgetPainelAgenteIa(QWidget):
         self._ocultar_banner()
         self.gerenciador.reconectar_ultimo_agente()
 
+    def _selecionar_modo_chat(self) -> None:
+        self.selecionar_modo("chat")
+
+    def _selecionar_modo_mcp(self) -> None:
+        self.selecionar_modo("mcp")
+
+    def selecionar_modo(self, modo: str) -> None:
+        """Alterna entre `chat` (ACP embutido) e `mcp` (Agente Externo MCP embutido)."""
+        eh_mcp = modo == "mcp"
+        self.btn_modo_chat.setChecked(not eh_mcp)
+        self.btn_modo_mcp.setChecked(eh_mcp)
+        self.paginas_modo.setCurrentIndex(1 if eh_mcp else 0)
+        if eh_mcp:
+            porta_alvo = self.porta_mcp
+            ativo_alvo = True
+            if self._ao_solicitar_conexao_mcp is not None:
+                resultado = self._ao_solicitar_conexao_mcp()
+                if isinstance(resultado, tuple) and len(resultado) == 2:
+                    porta_alvo = int(resultado[0])
+                    ativo_alvo = bool(resultado[1])
+            self.widget_conexao_mcp.atualizar_status_porta(porta_alvo, ativo_alvo)
+
     def _mostrar_tela_conexao(self) -> None:
+        self.selecionar_modo("chat")
         self.paginas.setCurrentIndex(0)
 
     def _abrir_mcp_externo(self) -> None:
-        if self._ao_solicitar_conexao_mcp is not None:
-            self._ao_solicitar_conexao_mcp()
+        self.selecionar_modo("mcp")
 
     def _exibir_banner(
         self,
@@ -1192,6 +1266,7 @@ class PainelAgenteIa(QDockWidget):
         nome_croqui: str = "",
         historico: GerenciadorHistorico | None = None,
         ao_solicitar_conexao_mcp: Callable[[], Any] | None = None,
+        dir_sessao_mcp: Path | None = None,
         selecionador_arquivo: Callable[[], str] | None = None,
         confirmador_undo_intercalado: Callable[[str], bool] | None = None,
         carregar_catalogo_automatico: bool = True,
@@ -1211,6 +1286,7 @@ class PainelAgenteIa(QDockWidget):
             nome_croqui=nome_croqui,
             historico=historico,
             ao_solicitar_conexao_mcp=ao_solicitar_conexao_mcp,
+            dir_sessao_mcp=dir_sessao_mcp,
             selecionador_arquivo=selecionador_arquivo,
             confirmador_undo_intercalado=confirmador_undo_intercalado,
             carregar_catalogo_automatico=carregar_catalogo_automatico,

@@ -2318,7 +2318,8 @@ class JanelaPrincipal(QMainWindow):
             id_croqui=id_croqui,
             nome_croqui=nome_croqui,
             historico=self.historico,
-            ao_solicitar_conexao_mcp=self._exibir_conexao_mcp,
+            ao_solicitar_conexao_mcp=self._garantir_servidor_mcp_para_painel_ia,
+            dir_sessao_mcp=self._diretorio_sessao_mcp,
             carregar_catalogo_automatico=carregar_auto,
             parent=self,
         )
@@ -2549,6 +2550,16 @@ class JanelaPrincipal(QMainWindow):
         ):
             caminho = self.pagina_dados.editor_dados.obter_caminho_no_selecionado() or ""
         return {"pagina": pagina, "caminho": caminho}
+
+    def _garantir_servidor_mcp_para_painel_ia(self) -> tuple[int, bool]:
+        """Garante o servidor MCP ativo e retorna `(porta, ativo)` para a aba MCP embutida."""
+        from editor.mcp.sessao import obter_porta_primaria_ativa
+
+        servidor = self.iniciar_servidor_mcp(iniciar_rede=self._iniciar_rede_mcp)
+        return obter_porta_primaria_ativa(
+            porta_fallback=servidor.porta if servidor.esta_ativo else None,
+            diretorio_base=servidor.diretorio_sessao,
+        )
 
     def _exibir_conexao_mcp(self) -> None:
         """Garante que o servidor MCP está ativo e exibe o diálogo de configuração para agentes."""

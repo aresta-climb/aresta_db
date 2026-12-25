@@ -284,8 +284,9 @@ def verificar_arquitetura_macho(caminho_binario: Path, arquitetura_esperada: str
         )
 
 
-def montar_comando_execucao_smoke(
+def montar_comando_submodo_smoke(
     comando_base: list[str],
+    subflags: list[str],
     *,
     arquitetura_esperada: str | None = None,
     plataforma_host: str | None = None,
@@ -293,9 +294,9 @@ def montar_comando_execucao_smoke(
     variaveis_sandbox: dict[str, str] | None = None,
 ) -> list[str]:
     """
-    Monta a linha de comando final com '--smoke-test', prefixando 'arch -x86_64'
-    automaticamente ao executar um binário Intel x86_64 sob Rosetta 2 em host Apple Silicon
-    e injetando '--env=CHAVE=VALOR' quando o comando alvo for 'flatpak run'.
+    Monta linha de comando para submodos do executável empacotado (`--smoke-test`,
+    `--mcp-bridge`, `--smoke-test --habilitar-acp`), aplicando prefixo Rosetta 2
+    (`arch -x86_64`) no macOS e `--env=CHAVE=VALOR` em invocações `flatpak run`.
     """
     plat = plataforma_host or sys.platform
     maq = (maquina_host or platform.machine()).lower()
@@ -313,8 +314,31 @@ def montar_comando_execucao_smoke(
         flags_env = [f"--env={k}={v}" for k, v in variaveis_sandbox.items()]
         cmd_ajustado = ["flatpak", "run", *flags_env, *cmd_ajustado[2:]]
 
-    sufixo = [] if "--smoke-test" in cmd_ajustado else ["--smoke-test"]
+    sufixo = [flag for flag in subflags if flag not in cmd_ajustado]
     return [*prefixo, *cmd_ajustado, *sufixo]
+
+
+def montar_comando_execucao_smoke(
+    comando_base: list[str],
+    *,
+    arquitetura_esperada: str | None = None,
+    plataforma_host: str | None = None,
+    maquina_host: str | None = None,
+    variaveis_sandbox: dict[str, str] | None = None,
+) -> list[str]:
+    """
+    Monta a linha de comando final com '--smoke-test', prefixando 'arch -x86_64'
+    automaticamente ao executar um binário Intel x86_64 sob Rosetta 2 em host Apple Silicon
+    e injetando '--env=CHAVE=VALOR' quando o comando alvo for 'flatpak run'.
+    """
+    return montar_comando_submodo_smoke(
+        comando_base,
+        ["--smoke-test"],
+        arquitetura_esperada=arquitetura_esperada,
+        plataforma_host=plataforma_host,
+        maquina_host=maquina_host,
+        variaveis_sandbox=variaveis_sandbox,
+    )
 
 
 def montar_ambiente_smoke(
@@ -426,6 +450,28 @@ def preparar_ambiente_smoke_test(diretorio_base: Path) -> AmbienteSmokeTest:
     )
 
 
+def _interpretar_resposta_mcp_jsonrpc(
+    corpo: dict[str, Any],
+    nome_ferramenta: str,
+) -> dict[str, Any]:
+    if "error" in corpo:
+        raise ErroSmokeTestPacote(f"Erro na ferramenta MCP '{nome_ferramenta}': {corpo['error']}")
+    resultado = corpo.get("result", {})
+    blocos = resultado.get("content", [])
+    bloco_texto = next(
+        (b for b in blocos if isinstance(b, dict) and b.get("type") == "text"),
+        blocos[0] if blocos and isinstance(blocos[0], dict) else {},
+    )
+    texto = bloco_texto.get("text", "{}")
+    dados: dict[str, Any] = json.loads(texto)
+    bloco_img = next((b for b in blocos if isinstance(b, dict) and b.get("type") == "image"), None)
+    if bloco_img is not None:
+        dados["_imagem_b64_tamanho"] = len(str(bloco_img.get("data") or ""))
+    if resultado.get("isError"):
+        raise ErroSmokeTestPacote(f"Erro na ferramenta MCP '{nome_ferramenta}': {dados}")
+    return dados
+
+
 def _chamar_ferramenta_mcp_http(
     client: httpx.Client,
     url_mcp: str,
@@ -443,23 +489,154 @@ def _chamar_ferramenta_mcp_http(
         },
     )
     resp.raise_for_status()
-    corpo = resp.json()
-    if "error" in corpo:
-        raise ErroSmokeTestPacote(f"Erro na ferramenta MCP '{nome_ferramenta}': {corpo['error']}")
-    resultado = corpo.get("result", {})
-    blocos = resultado.get("content", [])
-    bloco_texto = next(
-        (b for b in blocos if isinstance(b, dict) and b.get("type") == "text"),
-        blocos[0] if blocos and isinstance(blocos[0], dict) else {},
+    return _interpretar_resposta_mcp_jsonrpc(resp.json(), nome_ferramenta)
+
+
+def _chamar_ferramenta_mcp_bridge(
+    comando_base: list[str],
+    *,
+    env: dict[str, str],
+    req_id: int,
+    nome_ferramenta: str,
+    argumentos: dict[str, Any],
+    arquitetura_esperada: str | None = None,
+    variaveis_sandbox: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Exercita o submodo real `--mcp-bridge` (stdio JSON-RPC -> HTTP) do binário empacotado."""
+    cmd_bridge = montar_comando_submodo_smoke(
+        comando_base,
+        ["--mcp-bridge"],
+        arquitetura_esperada=arquitetura_esperada,
+        variaveis_sandbox=variaveis_sandbox,
     )
-    texto = bloco_texto.get("text", "{}")
-    dados: dict[str, Any] = json.loads(texto)
-    bloco_img = next((b for b in blocos if isinstance(b, dict) and b.get("type") == "image"), None)
-    if bloco_img is not None:
-        dados["_imagem_b64_tamanho"] = len(str(bloco_img.get("data") or ""))
-    if resultado.get("isError"):
-        raise ErroSmokeTestPacote(f"Erro na ferramenta MCP '{nome_ferramenta}': {dados}")
-    return dados
+    pacote = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "method": "tools/call",
+            "params": {"name": nome_ferramenta, "arguments": argumentos},
+        },
+        ensure_ascii=False,
+    )
+    res = subprocess.run(
+        cmd_bridge,
+        input=pacote + "\n",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        timeout=20.0,
+        check=False,
+    )
+    if res.returncode != 0:
+        raise ErroSmokeTestPacote(
+            f"Falha na ponte --mcp-bridge (código={res.returncode}): {res.stderr}"
+        )
+    linha = next((ln for ln in res.stdout.splitlines() if ln.strip()), "")
+    if not linha:
+        raise ErroSmokeTestPacote(
+            f"Resposta vazia da ponte --mcp-bridge para '{nome_ferramenta}'. STDERR:\n{res.stderr}"
+        )
+    return _interpretar_resposta_mcp_jsonrpc(json.loads(linha), nome_ferramenta)
+
+
+def executar_smoke_test_acp_pacote(
+    comando_base: list[str],
+    *,
+    diretorio_trabalho: Path | None = None,
+    arquitetura_esperada: str | None = None,
+    timeout_segundos: float = 60.0,
+) -> dict[str, Any]:
+    """
+    Executa passagem dedicada `--smoke-test --habilitar-acp` contra o pacote empacotado,
+    conectando-o ao próprio submodo `--acp-smoke-agent` atravessando `TelaDeCarregamento`,
+    handoff contínuo e `JanelaPrincipal` (edição MCP + Undo por turno + bloqueio de terminal).
+    """
+    ctx_temp = (
+        tempfile.TemporaryDirectory(prefix="aresta_smoke_acp_")
+        if diretorio_trabalho is None
+        else None
+    )
+    try:
+        pasta_raiz = (
+            Path(ctx_temp.name).resolve() if ctx_temp is not None else diretorio_trabalho.resolve()  # type: ignore[union-attr]
+        )
+        amb = preparar_ambiente_smoke_test(pasta_raiz)
+        (amb.diretorio_dados / ".smoke_acp_comando.json").write_text(
+            json.dumps(
+                {
+                    "usar_proprio_executavel": True,
+                    "id_croqui": amb.id_croqui_oficial,
+                    "nome_original": "Serra do Smoke Test",
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+
+        with ServidorAuthSupabaseLocal() as srv_auth:
+            vars_smoke = {
+                "QT_QPA_PLATFORM": "offscreen",
+                "ARESTA_DESATIVAR_TELEMETRIA": "1",
+                "ARESTA_DIRETORIO_DADOS": str(amb.diretorio_dados),
+                "ARESTA_SUPABASE_URL": srv_auth.url_base,
+                "ARESTA_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_smoke_local",
+                "ARESTA_GIT_UPSTREAM_URL": amb.caminho_repo_upstream.as_uri(),
+                "PYTHONUTF8": "1",
+                "PYTHONIOENCODING": "utf-8",
+                "PYTHONDONTWRITEBYTECODE": "1",
+            }
+            cmd_acp = montar_comando_submodo_smoke(
+                comando_base,
+                ["--smoke-test", "--habilitar-acp"],
+                arquitetura_esperada=arquitetura_esperada,
+                variaveis_sandbox=vars_smoke,
+            )
+            kwargs_popen = montar_kwargs_popen_smoke(cmd_acp)
+            env = montar_ambiente_smoke(
+                os.environ,
+                vars_smoke,
+                processo_destacado="creationflags" in kwargs_popen,
+            )
+            proc = subprocess.Popen(cmd_acp, env=env, **kwargs_popen)
+            arq_erro = amb.diretorio_dados / ".smoke_test_erro.log"
+            try:
+                out, err = proc.communicate(timeout=timeout_segundos)
+            except subprocess.TimeoutExpired as exc_to:
+                proc.kill()
+                out_k, err_k = proc.communicate(timeout=5.0)
+                raise ErroSmokeTestPacote(
+                    f"Tempo limite excedido no smoke test ACP.\nSTDOUT:\n{out_k}\nSTDERR:\n{err_k}"
+                ) from exc_to
+
+            if proc.returncode != 0:
+                log_arq = (
+                    arq_erro.read_text(encoding="utf-8", errors="replace")
+                    if arq_erro.is_file()
+                    else ""
+                )
+                raise ErroSmokeTestPacote(
+                    f"Falha no smoke test ACP (código={proc.returncode}).\n"
+                    f"STDOUT:\n{out}\nSTDERR:\n{err}\nLOG:\n{log_arq}"
+                )
+
+            arq_rel = amb.diretorio_dados / ".smoke_test_acp_concluido.json"
+            if not arq_rel.is_file():
+                raise ErroSmokeTestPacote(
+                    f"Relatório ACP ausente após encerramento limpo.\nSTDOUT:\n{out}\nSTDERR:\n{err}"
+                )
+            relatorio: dict[str, Any] = json.loads(arq_rel.read_text(encoding="utf-8"))
+            assert (
+                relatorio.get("status") == "ok"
+                and relatorio.get("handoff_preservado") is True
+                and relatorio.get("edicao_mcp_e_undo") is True
+                and relatorio.get("terminal_bloqueado") is True
+            ), f"Relatório ACP inválido: {relatorio}"
+            return relatorio
+    finally:
+        if ctx_temp is not None:
+            ctx_temp.cleanup()
 
 
 def executar_smoke_test_pacote(
@@ -540,7 +717,12 @@ def executar_smoke_test_pacote(
                 url_mcp = f"http://127.0.0.1:{sessao_mcp['porta']}/mcp"
 
                 with httpx.Client(timeout=20.0) as client:
-                    # 1. Confirma que o clone Git trouxe o croqui oficial na TelaDeCarregamento
+                    env_bridge = montar_ambiente_smoke(
+                        os.environ,
+                        vars_smoke,
+                        processo_destacado=False,
+                    )
+                    # 1. Confirma que o clone Git trouxe o croqui oficial na TelaDeCarregamento (HTTP + --mcp-bridge)
                     listagem = _chamar_ferramenta_mcp_http(
                         client, url_mcp, 1, "aresta_listar_croquis", {}
                     )
@@ -550,6 +732,22 @@ def executar_smoke_test_pacote(
                     ]
                     assert amb.id_croqui_oficial in ids_oficiais, (
                         f"Croqui oficial '{amb.id_croqui_oficial}' ausente após sync Git: {listagem}"
+                    )
+                    listagem_bridge = _chamar_ferramenta_mcp_bridge(
+                        comando_base,
+                        env=env_bridge,
+                        req_id=101,
+                        nome_ferramenta="aresta_listar_croquis",
+                        argumentos={},
+                        arquitetura_esperada=arquitetura_esperada,
+                        variaveis_sandbox=vars_smoke,
+                    )
+                    ids_oficiais_bridge = [
+                        (c.get("id_croqui") or c.get("id")) if isinstance(c, dict) else str(c)
+                        for c in listagem_bridge.get("oficiais", [])
+                    ]
+                    assert amb.id_croqui_oficial in ids_oficiais_bridge, (
+                        f"Croqui oficial ausente via --mcp-bridge na TelaDeCarregamento: {listagem_bridge}"
                     )
 
                     # 2. Importa o croqui oficial e transiciona para a JanelaPrincipal
@@ -561,7 +759,7 @@ def executar_smoke_test_pacote(
                         {"id_oficial": amb.id_croqui_oficial},
                     )
 
-                    # 3. Aguarda a JanelaPrincipal ativar o croqui nas sessões MCP
+                    # 3. Aguarda a JanelaPrincipal ativar o croqui nas sessões MCP e valida --mcp-bridge com croqui aberto
                     croqui_pronto = False
                     while not croqui_pronto and time.monotonic() <= prazo:
                         croqui_pronto = _croqui_ativo_nas_sessoes_mcp(
@@ -569,6 +767,19 @@ def executar_smoke_test_pacote(
                         )
                         if not croqui_pronto:
                             time.sleep(0.05)
+
+                    arvore_bridge = _chamar_ferramenta_mcp_bridge(
+                        comando_base,
+                        env=env_bridge,
+                        req_id=102,
+                        nome_ferramenta="aresta_obter_arvore",
+                        argumentos={},
+                        arquitetura_esperada=arquitetura_esperada,
+                        variaveis_sandbox=vars_smoke,
+                    )
+                    assert amb.id_croqui_oficial in json.dumps(arvore_bridge, ensure_ascii=False), (
+                        f"Croqui aberto ausente via --mcp-bridge na JanelaPrincipal: {arvore_bridge}"
+                    )
 
                     # 4. Particiona o PDF real exercitando pymupdf + conversão WebP
                     res_pdf = _chamar_ferramenta_mcp_http(
@@ -695,13 +906,22 @@ def executar_smoke_test_pacote(
                 relatorio_interno: dict[str, Any] = json.loads(
                     arq_concluido.read_text(encoding="utf-8")
                 )
-                return {
+                resultado_final: dict[str, Any] = {
                     "status": "ok",
                     "otp_verificados": srv_auth.contagem_verify,
                     "imagens_extraidas": imagens,
                     "traducoes_compiladas": traducoes_compiladas,
+                    "mcp_bridge_tela_carregamento": True,
+                    "mcp_bridge_janela_principal": True,
                     "relatorio_interno": relatorio_interno,
+                    "acp_smoke": executar_smoke_test_acp_pacote(
+                        comando_base,
+                        diretorio_trabalho=pasta_raiz / "acp",
+                        arquitetura_esperada=arquitetura_esperada,
+                        timeout_segundos=timeout_segundos,
+                    ),
                 }
+                return resultado_final
             finally:
                 if proc.poll() is None:
                     proc.kill()

@@ -3360,3 +3360,30 @@ def test_erro_ja_reportado_na_tarefa_inicializacao_nao_duplica_issue_no_sentry(
             os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
         else:
             os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_env
+
+
+def test_main_modo_acp_smoke_agent_sem_carregar_qt() -> None:
+    """Valida que --acp-smoke-agent roda sobre stdio UTF-8 sem carregar PySide6."""
+    import subprocess
+    import sys
+
+    codigo_teste = (
+        "import runpy, sys\n"
+        "sys.argv = ['editor/main.py', '--acp-smoke-agent']\n"
+        "try:\n"
+        "    runpy.run_path('editor/main.py', run_name='__main__')\n"
+        "except SystemExit as e:\n"
+        "    assert e.code == 0, e.code\n"
+        "assert not any(m.startswith('PySide6') for m in sys.modules), "
+        "[m for m in sys.modules if m.startswith('PySide6')]\n"
+    )
+    res = subprocess.run(
+        [sys.executable, "-c", codigo_teste],
+        input="",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=15.0,
+        check=False,
+    )
+    assert res.returncode == 0, f"stderr={res.stderr}\nstdout={res.stdout}"

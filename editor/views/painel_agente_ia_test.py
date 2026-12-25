@@ -159,9 +159,27 @@ def test_painel_agente_ia_estado_desconectado_instalacao_1_clique_e_mcp_externo(
         qtbot.waitUntil(lambda: len(painel.agentes_catalogo) == 2, timeout=3000)
         assert "Instalar" in painel.btn_conectar_antigravity.text()
 
-        # Botão de MCP externo aciona callback
-        painel.btn_mcp_externo.click()
+        # Alternância de modo Chat <-> Agente Externo (MCP) embutido no painel + callback de ativação
+        assert painel.paginas_modo.currentIndex() == 0
+        assert painel.btn_modo_chat.isChecked() is True
+        assert painel.btn_modo_mcp.isChecked() is False
+        assert "menu-indicator" in painel.btn_configuracoes.styleSheet()
+        assert painel.btn_configuracoes.width() >= 34
+
+        painel.btn_modo_mcp.click()
         assert cliques_mcp == [True]
+        assert painel.paginas_modo.currentIndex() == 1
+        assert painel.btn_modo_mcp.isChecked() is True
+        assert painel.btn_modo_chat.isChecked() is False
+        assert "27378" in painel.widget_conexao_mcp.edit_url.text()
+
+        # Volta ao modo Chat e valida que ação do menu ⚙ também alterna para o modo MCP embutido
+        painel.btn_modo_chat.click()
+        assert painel.paginas_modo.currentIndex() == 0
+        painel.acao_mcp_externo.trigger()
+        assert painel.paginas_modo.currentIndex() == 1
+        painel.acao_trocar_agente.trigger()
+        assert painel.paginas_modo.currentIndex() == 0
 
         # Expandir outros agentes exibe lista secundária e comando customizado
         assert painel.container_outros_agentes.isHidden()
@@ -544,8 +562,12 @@ def test_painel_agente_ia_multi_janela_erros_instalacao_manual_shift_enter_e_und
         p1.btn_conectar_custom.click()
         assert "Informe o executável" in p1.label_banner.text()
 
-        # Sem callback MCP em p2 não lança erro
-        p2.btn_mcp_externo.click()
+        # Sem callback MCP em p2, alternar para modo MCP embutido funciona normalmente sem erro
+        p2.btn_modo_mcp.click()
+        assert p2.paginas_modo.currentIndex() == 1
+        assert "27379" in p2.widget_conexao_mcp.edit_url.text()
+        p2.btn_modo_chat.click()
+        assert p2.paginas_modo.currentIndex() == 0
 
         # 2. Conecta Antigravity -> j1 e j2 recebem sessões isoladas; enfileira prompt antes de j2 estar pronta
         fake.atraso_new_session_s = 0.08
@@ -843,6 +865,19 @@ def test_painel_agente_ia_usa_qthread_close_event_e_coleta_sem_ciclos(
         dock_avulso.close()
         ger.erro_ocorrido.emit("j_dock_avulso", "prompt", "Erro ignorado dock avulso")
         assert dock_avulso.widget_conteudo.label_banner.text() == ""
+
+        # Callback MCP retornando (porta, ativo) atualiza dinamicamente o WidgetConexaoMcp embutido
+        p_porta = WidgetPainelAgenteIa(
+            gerenciador=ger,
+            chave_janela="j_porta",
+            porta_mcp=27378,
+            ao_solicitar_conexao_mcp=lambda: (27999, True),
+            carregar_catalogo_automatico=False,
+        )
+        p_porta.btn_modo_mcp.click()
+        assert p_porta.paginas_modo.currentIndex() == 1
+        assert p_porta.widget_conexao_mcp.edit_url.text() == "http://127.0.0.1:27999/mcp"
+        p_porta.encerrar()
 
         ger.encerrar()
         return ref_p, ref_d, weakref.ref(ger)

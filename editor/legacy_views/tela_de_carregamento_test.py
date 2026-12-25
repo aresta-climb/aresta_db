@@ -948,12 +948,28 @@ def test_tela_de_carregamento_criar_com_ia_anexa_pdf_e_limpa_cwd_ao_cancelar(
         flags_experimentais=FlagsExperimentais(acp=True),
     )
     qtbot.addWidget(tela)
+    tela.show()
 
     try:
+        # Sob --habilitar-acp=True: 3 botões legíveis sem truncamento (btn_mcp oculto; IA é toggle checkable)
         assert tela.btn_criar_com_ia.isHidden() is False
-        assert "PDF" in tela.btn_criar_com_ia.text()
+        assert tela.btn_mcp.isHidden() is True
+        assert tela.btn_criar_com_ia.text() == "Assistente de IA"
+        assert tela.btn_criar_com_ia.isCheckable() is True
+        assert not tela.btn_criar_com_ia.icon().isNull()
+        assert tela.btn_criar_com_ia.isChecked() is False
+
+        qtbot.wait(20)
+        for botao in (tela.btn_novo, tela.btn_oficial, tela.btn_criar_com_ia):
+            assert botao.width() >= botao.sizeHint().width()
+
+        largura_inicial = tela.width()
+
+        # 1º clique: abre o painel lateral unificado (ACP + MCP), expande a janela e marca o toggle
         painel = tela.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
         assert not tela.container_agente_ia.isHidden()
+        assert tela.btn_criar_com_ia.isChecked() is True
+        assert tela.width() >= 1120
         assert painel is not None
 
         qtbot.waitUntil(
@@ -967,6 +983,21 @@ def test_tela_de_carregamento_criar_com_ia_anexa_pdf_e_limpa_cwd_ao_cancelar(
         anexo = gerenciador.anexar_arquivo(tela._chave_sessao_ia, pdf_teste)
         assert anexo.is_file()
         cwd_tela = sessao.pasta_isolada.caminho
+
+        # 2º clique: oculta a aba lateral, restaura a largura anterior e mantém a sessão ACP viva em memória
+        tela.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
+        assert tela.container_agente_ia.isHidden() is True
+        assert tela.btn_criar_com_ia.isChecked() is False
+        assert tela.width() == largura_inicial
+        assert gerenciador.obter_sessao_janela(tela._chave_sessao_ia) is sessao
+
+        # 3º clique: reabre com a mesma sessão preservada e permite alternar para o modo MCP embutido
+        tela.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
+        assert tela.container_agente_ia.isHidden() is False
+        assert tela.btn_criar_com_ia.isChecked() is True
+        painel.btn_modo_mcp.click()
+        assert painel.paginas_modo.currentIndex() == 1
+        assert "http://127.0.0.1:" in painel.widget_conexao_mcp.edit_url.text()
 
         # Cancelar sem abrir croqui limpa a sessão e a pasta isolada
         tela.reject()
