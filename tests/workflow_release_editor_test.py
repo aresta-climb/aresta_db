@@ -327,7 +327,11 @@ class TestWorkflowReleaseEditor(unittest.TestCase):
         )
         self.assertIsNotNone(passo_setup_uv, "Deve existir o passo de setup-uv no macOS.")
         assert passo_setup_uv is not None
-        self.assertEqual(passo_setup_uv.get("uses"), "astral-sh/setup-uv@v10.3.0")
+        self.assertRegex(
+            str(passo_setup_uv.get("uses", "")),
+            r"^astral-sh/setup-uv@[0-9a-f]{40}$",
+            "setup-uv no macOS deve estar fixado em commit SHA imutável.",
+        )
         with_uv = passo_setup_uv.get("with", {})
         self.assertEqual(with_uv.get("python-arch"), "${{ matrix.arch }}")
 
