@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import contextlib
+import logging
 import os
 import re
 import sys
@@ -329,6 +330,8 @@ def inicializar_telemetria(
         return False
 
     try:
+        from sentry_sdk.integrations.logging import LoggingIntegration
+
         from editor.core.version import VERSION
 
         encerrar_telemetria(timeout=0.5)
@@ -337,10 +340,16 @@ def inicializar_telemetria(
             "dsn": dsn_usado,
             "release": f"aresta-editor@{VERSION}",
             "environment": resolver_ambiente_telemetria(ambiente, canal=canal_efetivo),
-            "send_default_pii": True,
             "traces_sample_rate": 1.0,
             "profile_session_sample_rate": 1.0,
             "auto_enabling_integrations": False,
+            "integrations": [
+                LoggingIntegration(
+                    level=None,
+                    breadcrumb_level=logging.INFO,
+                    event_level=logging.ERROR,
+                )
+            ],
             "before_send": sanitizar_evento_sentry,
             "before_send_metric": sanitizar_metrica_sentry,
         }
