@@ -83,7 +83,8 @@ def test_rejeita_otp_invalido_jwt_desconhecido_e_refresh_invalido() -> None:
 
     with pytest.raises(ErroAutenticacaoSupabase) as exc_usr:
         fake.obter_usuario_atual("jwt_inexistente")
-    assert exc_usr.value.codigo_status == 401
+    assert exc_usr.value.codigo_status == 403
+    assert exc_usr.value.codigo_erro == "bad_jwt"
 
     with pytest.raises(ErroAutenticacaoSupabase):
         fake.consultar_perfil_publico("jwt_inexistente", "usr-1")
@@ -223,7 +224,8 @@ def test_fake_encerrar_sessao_local_global_e_escopo_invalido() -> None:
     fake.encerrar_sessao(jwt2, escopo="global")
     with pytest.raises(ErroAutenticacaoSupabase) as exc_revogado:
         fake.obter_usuario_atual(jwt2)
-    assert exc_revogado.value.codigo_status == 401
+    assert exc_revogado.value.codigo_status == 403
+    assert exc_revogado.value.codigo_erro == "bad_jwt"
 
 
 def test_fake_simula_erro_offline_e_falha_por_metodo_com_codigo_erro() -> None:
@@ -293,4 +295,5 @@ def test_fake_cobre_definir_exclusao_offline_global_sincronizar_erros_e_logout_o
     assert fake.obter_usuario_atual(jwt1)["id"] == uid
     with pytest.raises(ErroAutenticacaoSupabase) as exc_jwt2:
         fake.obter_usuario_atual(jwt2)
-    assert exc_jwt2.value.codigo_status == 401
+    assert exc_jwt2.value.codigo_status == 403
+    assert exc_jwt2.value.codigo_erro == "bad_jwt"

@@ -153,6 +153,22 @@ class ErroRedeOfflineSupabase(ConnectionError):
     """Exceção determinística de indisponibilidade de rede/transporte sem resposta HTTP."""
 
 
+_CODIGOS_ERRO_JWT_OU_SESSAO_INVALIDA: frozenset[str] = frozenset(
+    {
+        "bad_jwt",
+        "session_expired",
+        "session_not_found",
+        "refresh_token_not_found",
+        "refresh_token_already_used",
+        "user_not_found",
+        "invalid_grant",
+        "PGRST301",
+        "PGRST302",
+        "PGRST303",
+    }
+)
+
+
 def eh_erro_rede_offline(exc: BaseException) -> bool:
     """
     Retorna True estritamente para falhas de transporte/offline (`ConnectionError`, `Timeout`
@@ -173,6 +189,30 @@ class ErroAutenticacaoSupabase(Exception):
         super().__init__(traduzir_mensagem_erro_supabase(mensagem))
         self.codigo_status = codigo_status
         self.codigo_erro = codigo_erro
+
+
+def eh_erro_jwt_ou_sessao_expirada(
+    exc: BaseException,
+    *,
+    permitir_403_auth: bool = False,
+) -> bool:
+    """
+    Indica se `exc` representa token JWT ou sessão expirada, inválida ou revogada.
+
+    - Em rotas do Supabase Auth (GoTrue, `permitir_403_auth=True`), `400`, `401` e `403`
+      indicam token/sessão expirada ou revogada (ex.: `403` com `error_code='bad_jwt'`
+      em `GET /auth/v1/user`).
+    - Em rotas PostgREST (`permitir_403_auth=False`), apenas `401` ou códigos explícitos
+      de JWT/sessão inválida indicam expiração, preservando `403` de RLS (`42501`) como
+      falha *fail-closed*.
+    """
+    if not isinstance(exc, ErroAutenticacaoSupabase):
+        return False
+    if exc.codigo_erro in _CODIGOS_ERRO_JWT_OU_SESSAO_INVALIDA:
+        return True
+    if permitir_403_auth:
+        return exc.codigo_status in (400, 401, 403)
+    return exc.codigo_status == 401
 
 
 class ClienteAuthSupabase:
@@ -253,7 +293,7 @@ class ClienteAuthSupabase:
                 or dados.get("error")
                 or f"Erro HTTP {resposta.status_code}"
             )
-            codigo_bruto = dados.get("code") or dados.get("error_code")
+            codigo_bruto = dados.get("error_code") or dados.get("code")
             codigo_erro = (
                 str(codigo_bruto).strip()
                 if codigo_bruto is not None and str(codigo_bruto).strip()

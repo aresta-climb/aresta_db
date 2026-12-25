@@ -3254,3 +3254,109 @@ def test_controlador_schema_incompativel_modo_local_sem_sentry_e_base_incompativ
                 ctrl_base.abertura.close()
 
     assert estados_tela == [True]
+
+
+def test_erro_ja_reportado_na_tarefa_inicializacao_nao_duplica_issue_no_sentry(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Regressão da issue #186:
+    Quando `TarefaInicializacao` falha e já reportou a exceção original ao Sentry antes de
+    emitir `self.erro`, `ControladorAplicativo.mostrar_erro` deve exibir o diálogo ao usuário
+    sem gerar uma segunda issue duplicada (`RuntimeError` em `editor.main.inicializacao`).
+    """
+    import os
+
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.gerenciador_sessao import SessaoUsuario
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.storage import GerenciadorCaminhos
+    from editor.core.telemetria import (
+        anexar_diario_escopo,
+        encerrar_telemetria,
+        inicializar_telemetria,
+    )
+    from editor.core.telemetria_fake import TransporteSentryFake
+    from editor.core.worker import TarefaInicializacao
+    from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+
+    transporte = TransporteSentryFake()
+    anterior_env = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    anexar_diario_escopo(None)
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte) is True
+
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "appdata_dup")
+    storage.inicializar_diretorios()
+    fake_auth = ClienteAuthSupabaseFake(nome_autor_inicial="Renato")
+    auth_res = fake_auth.verificar_codigo_otp("renato@arestaclimb.com", "123456")
+    sessao = SessaoUsuario(
+        email="renato@arestaclimb.com",
+        jwt_supabase=auth_res["access_token"],
+        token_atualizacao=auth_res["refresh_token"],
+        user_id=auth_res["user"]["id"],
+        nome_completo="Renato",
+    )
+    fake_auth.configurar_falha_proxima_chamada(
+        "Falha interna 500 auth", codigo_status=500, metodo="obter_usuario_atual"
+    )
+
+    class _LojaSemUpdate:
+        def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
+            return ResultadoAtualizacao(StatusAtualizacao.ATUALIZADO)
+
+    tarefa = TarefaInicializacao(
+        storage=storage,
+        gerenciador_sessao=GerenciadorSessaoFake(sessao_inicial=sessao),
+        cliente_auth=fake_auth,
+        servico_loja=_LojaSemUpdate(),  # type: ignore[arg-type]
+        sincronizar_git=False,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+    )
+
+    caixas_vistas: list[str] = []
+
+    def _fechar_caixa_erro() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, QMessageBox):
+            caixas_vistas.append(w.text())
+            w.accept()
+
+    timer_modal = QTimer()
+    timer_modal.timeout.connect(_fechar_caixa_erro)
+    timer_modal.start(15)
+    ctrl: ControladorAplicativo | None = None
+    try:
+        ctrl = ControladorAplicativo(
+            tarefa=tarefa,
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+            gerenciar_trava_selecao=False,
+        )
+        qtbot.waitUntil(lambda: len(caixas_vistas) >= 1, timeout=5000)
+
+        assert any("Falha interna 500 auth" in msg for msg in caixas_vistas)
+        assert len(transporte.eventos) == 1
+        assert transporte.eventos[0]["tags"]["etapa_falha"] == "editor.auth.validar_sessao_salva"
+
+        # Chamada direta a mostrar_erro sem pré-reporte continua enviando ao Sentry normalmente
+        ctrl.tarefa = None
+        QTimer.singleShot(0, lambda: ctrl.mostrar_erro("Erro direto sem worker"))
+        qtbot.waitUntil(lambda: len(caixas_vistas) >= 2, timeout=5000)
+        assert len(transporte.eventos) == 2
+        assert transporte.eventos[1]["tags"]["etapa_falha"] == "editor.main.inicializacao"
+    finally:
+        timer_modal.stop()
+        if ctrl is not None:
+            ctrl.encerrar_servidores_locais()
+            if ctrl.abertura:
+                ctrl.abertura.close()
+        encerrar_telemetria(timeout=0.5)
+        if anterior_env is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior_env

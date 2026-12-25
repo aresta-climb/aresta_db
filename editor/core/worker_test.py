@@ -2314,10 +2314,14 @@ class TestTarefaInicializacaoPea0036(unittest.TestCase):
         tarefa1.erro.connect(erros1.append)
         tarefa1.run()
         self.assertEqual(len(erros1), 1)
+        self.assertTrue(tarefa1.erro_ja_reportado)
         self.assertEqual(sync_git.chamadas_fetch, 0)
 
         fake.configurar_falha_proxima_chamada(
-            "JWT expirado", codigo_status=401, metodo="obter_usuario_atual"
+            "invalid JWT: token is expired",
+            codigo_status=403,
+            codigo_erro="bad_jwt",
+            metodo="obter_usuario_atual",
         )
         fake.configurar_falha_proxima_chamada(
             "Erro 500 refresh", codigo_status=500, metodo="renovar_sessao"
@@ -2335,6 +2339,106 @@ class TestTarefaInicializacaoPea0036(unittest.TestCase):
         tarefa2.erro.connect(erros2.append)
         tarefa2.run()
         self.assertEqual(len(erros2), 1)
+        self.assertTrue(tarefa2.erro_ja_reportado)
+
+    def test_jwt_expirado_403_bad_jwt_renova_sessao_e_refresh_403_solicita_relogin(self) -> None:
+        """
+        Regressão da issue #185:
+        1. `GET /auth/v1/user` devolvendo HTTP 403 (`error_code='bad_jwt'`) renova a sessão
+           automaticamente via `refresh_token` sem erro fatal nem reporte ao Sentry.
+        2. Quando o refresh também devolve HTTP 403 (`session_not_found`), solicita login
+           interativo de forma limpa (sem erro fatal).
+        3. Em `public.perfis` (PostgREST), HTTP 403 de RLS (`42501`) continua falhando fechado.
+        """
+        storage, loja, sync_git = self._criar_storage_e_sync()
+        fake, ger_sessao, sessao_antiga = self._criar_fake_e_sessao()
+        jwt_inicial = sessao_antiga.jwt_supabase
+
+        # 1. GoTrue retorna 403 bad_jwt -> renova transparentemente com refresh_token
+        fake.configurar_falha_proxima_chamada(
+            "invalid JWT: unable to parse or verify signature, token has invalid claims: token is expired",
+            codigo_status=403,
+            codigo_erro="bad_jwt",
+            metodo="obter_usuario_atual",
+        )
+        t_renova = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        sucessos: list[bool] = []
+        erros: list[str] = []
+        t_renova.sucesso.connect(lambda: sucessos.append(True))
+        t_renova.erro.connect(erros.append)
+        t_renova.run()
+
+        self.assertEqual(sucessos, [True])
+        self.assertEqual(erros, [])
+        assert t_renova.sessao_usuario is not None
+        self.assertNotEqual(t_renova.sessao_usuario.jwt_supabase, jwt_inicial)
+
+        # 2. GoTrue 403 bad_jwt + refresh 403 session_not_found -> solicita novo login sem crash
+        fake.configurar_falha_proxima_chamada(
+            "invalid JWT: token is expired",
+            codigo_status=403,
+            codigo_erro="bad_jwt",
+            metodo="obter_usuario_atual",
+        )
+        fake.configurar_falha_proxima_chamada(
+            "Session from session_id claim in JWT does not exist",
+            codigo_status=403,
+            codigo_erro="session_not_found",
+            metodo="renovar_sessao",
+        )
+        sessao_nova = t_renova.sessao_usuario
+        t_relogin = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        logins_pedidos: list[bool] = []
+        sucessos_relogin: list[bool] = []
+        erros_relogin: list[str] = []
+        t_relogin.solicitar_login_ui.connect(
+            lambda: (logins_pedidos.append(True), t_relogin.definir_sessao_concluida(sessao_nova))
+        )
+        t_relogin.sucesso.connect(lambda: sucessos_relogin.append(True))
+        t_relogin.erro.connect(erros_relogin.append)
+        t_relogin.run()
+
+        self.assertEqual(logins_pedidos, [True])
+        self.assertEqual(sucessos_relogin, [True])
+        self.assertEqual(erros_relogin, [])
+
+        # 3. PostgREST 403 RLS (42501) em consultar_perfil_publico continua falhando fechado
+        fake.configurar_falha_proxima_chamada(
+            "permission denied for table perfis",
+            codigo_status=403,
+            codigo_erro="42501",
+            metodo="consultar_perfil_publico",
+        )
+        t_rls = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger_sessao,
+            cliente_auth=fake,
+            servico_loja=loja,
+            sincronizador_git=sync_git,
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        erros_rls: list[str] = []
+        t_rls.erro.connect(erros_rls.append)
+        t_rls.run()
+        self.assertEqual(len(erros_rls), 1)
+        self.assertTrue(t_rls.erro_ja_reportado)
 
     def test_renovar_sessao_offline_preserva_carencia_em_cache(self) -> None:
         storage, loja, sync_git = self._criar_storage_e_sync()

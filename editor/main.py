@@ -833,7 +833,7 @@ class ControladorAplicativo:
             self.abertura.close()
         QApplication.quit()
 
-    def mostrar_erro(self, mensagem: str, *, ja_reportado: bool = False) -> None:
+    def mostrar_erro(self, mensagem: str, *, ja_reportado: bool | None = None) -> None:
         if self.abertura:
             self.abertura.hide()
         if self._modo_smoke_test:
@@ -848,12 +848,17 @@ class ControladorAplicativo:
             return
         from editor.views.dialogos_mensagem import exibir_erro
 
+        reportado_efetivo = (
+            ja_reportado
+            if ja_reportado is not None
+            else bool(getattr(self.tarefa, "erro_ja_reportado", False))
+        )
         exibir_erro(
             None,
             "Erro de Inicialização",
             mensagem,
             etapa="editor.main.inicializacao",
-            ja_reportado=ja_reportado,
+            ja_reportado=reportado_efetivo,
         )
         if self.abertura:
             self.abertura.close()

@@ -731,3 +731,71 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
             eh_erro_rede_offline(ErroAutenticacaoSupabase("Erro 500", codigo_status=500)) is False
         )
         assert eh_erro_rede_offline(RuntimeError("Outro erro")) is False
+
+    def teste_tratar_resposta_prioriza_error_code_gotrue_e_classifica_jwt_expirado(self) -> None:
+        """
+        Regressão da issue #185: GoTrue retorna HTTP 403 com `{"code": 403, "error_code": "bad_jwt"}`
+        em `GET /auth/v1/user` quando o JWT expira; `codigo_erro` deve preservar `"bad_jwt"`,
+        e `eh_erro_jwt_ou_sessao_expirada` deve distinguir auth 403/bad_jwt de RLS 403/42501.
+        """
+        from editor.core.cliente_auth_supabase import eh_erro_jwt_ou_sessao_expirada
+
+        def _responder_gotrue_403(_req: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+            return (
+                403,
+                {
+                    "code": 403,
+                    "error_code": "bad_jwt",
+                    "msg": (
+                        "invalid JWT: unable to parse or verify signature, "
+                        "token has invalid claims: token is expired"
+                    ),
+                },
+            )
+
+        with _ServidorSupabaseLocal(_responder_gotrue_403) as srv:
+            cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
+            with pytest.raises(ErroAutenticacaoSupabase) as exc_403:
+                cli.obter_usuario_atual("jwt-expirado")
+
+        assert exc_403.value.codigo_status == 403
+        assert exc_403.value.codigo_erro == "bad_jwt"
+        assert eh_erro_jwt_ou_sessao_expirada(exc_403.value, permitir_403_auth=True) is True
+        assert eh_erro_jwt_ou_sessao_expirada(exc_403.value, permitir_403_auth=False) is True
+
+        # Em rotas GoTrue (permitir_403_auth=True), 400/401/403 indicam sessão inválida; 500 não
+        assert (
+            eh_erro_jwt_ou_sessao_expirada(
+                ErroAutenticacaoSupabase("Forbidden", codigo_status=403), permitir_403_auth=True
+            )
+            is True
+        )
+        assert (
+            eh_erro_jwt_ou_sessao_expirada(
+                ErroAutenticacaoSupabase("Bad request", codigo_status=400), permitir_403_auth=True
+            )
+            is True
+        )
+        assert (
+            eh_erro_jwt_ou_sessao_expirada(
+                ErroAutenticacaoSupabase("Erro 500", codigo_status=500), permitir_403_auth=True
+            )
+            is False
+        )
+        # Em rotas PostgREST (permitir_403_auth=False), 401 ou PGRST301 é expirado, mas 403 RLS 42501 falha fechado
+        assert (
+            eh_erro_jwt_ou_sessao_expirada(
+                ErroAutenticacaoSupabase("JWT expirado", codigo_status=401), permitir_403_auth=False
+            )
+            is True
+        )
+        assert (
+            eh_erro_jwt_ou_sessao_expirada(
+                ErroAutenticacaoSupabase(
+                    "Permissão RLS negada", codigo_status=403, codigo_erro="42501"
+                ),
+                permitir_403_auth=False,
+            )
+            is False
+        )
+        assert eh_erro_jwt_ou_sessao_expirada(RuntimeError("outro")) is False
