@@ -483,7 +483,6 @@ def registrar_ferramentas_conhecimento(
             model,
             croqui_path=caminho_db_ativo,
             incluir_navegacao=flags.navegacao,
-            incluir_traducoes=flags.traducoes,
         )
 
         id_tarefa_filtro = str(args.get("id_tarefa") or "").strip()
@@ -592,7 +591,6 @@ def registrar_ferramentas_conhecimento(
 
     resumo_escala = obter_resumo_escala_qualidade(
         incluir_navegacao=flags.navegacao,
-        incluir_traducoes=flags.traducoes,
     )
     servidor.registrar_ferramenta(
         nome="aresta_avaliar_qualidade",

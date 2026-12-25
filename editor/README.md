@@ -9,12 +9,11 @@ Para garantir estabilidade, testabilidade e separação de responsabilidades (ev
 
 ## Flags Experimentais de Linha de Comando (`core/flags_experimentais.py`)
 
-Recursos ainda em estabilização (integração nativa **ACP**, aba **Traduções** e aba **Navegação**) permanecem **desabilitados por padrão (`False`)** na interface gráfica e no servidor MCP, garantindo releases estáveis sem expor fluxos incompletos (enquanto `malha_estrada` / *"Mapa de Pontos"* e os scripts de deploy permanecem sempre ativos). Para ativá-los em desenvolvimento ou testes, passe as flags via CLI (compatível com modo GUI, local e `--headless`):
+Recursos ainda em estabilização (integração nativa **ACP** e aba **Navegação**) permanecem **desabilitados por padrão (`False`)** na interface gráfica e no servidor MCP, garantindo releases estáveis sem expor fluxos incompletos (enquanto a aba **Traduções**, `Croqui.idioma_original`, `malha_estrada` / *"Mapa de Pontos"* e os scripts de deploy permanecem sempre ativos por padrão). Para ativar os recursos experimentais em desenvolvimento ou testes, passe as flags via CLI (compatível com modo GUI, local e `--headless`):
 
 - `--habilitar-acp`: ativa o painel integrado de Agente IA (ACP), o botão `"✨ Criar croqui com IA / a partir de PDF"`, `"✨ Avaliar Betas com IA"` e `"✨ Gerar com IA"` no diálogo de PR. Sem esta flag, o botão de IA na barra superior abre diretamente o diálogo de conexão MCP.
-- `--habilitar-traducoes`: exibe a aba **Traduções**, o campo `Croqui.idioma_original`, a tarefa de traduções no Painel de Qualidade e as ferramentas/campos MCP de tradução.
 - `--habilitar-navegacao`: exibe a aba **Navegação**, o campo `Croqui.mapa_navegacao`, as tarefas de navegação no Painel de Qualidade e as ferramentas/campos MCP de navegação.
-- `--habilitar-experimentais`: atalho que ativa simultaneamente ACP, Traduções e Navegação.
+- `--habilitar-experimentais`: atalho que ativa simultaneamente ACP e Navegação.
 - **`views/`**: Componentes da interface visual. São "Views burras". Não mutam o Model. Apenas leem do Model para se renderizar e disparam intenções para os Controllers ao sofrer interação do usuário. Diálogos de erro, aviso, informação e confirmação passam obrigatoriamente pelo funil central [`views/dialogos_mensagem.py`](views/dialogos_mensagem.py).
 - **`controllers/`**: Orquestradores. Recebem intenções das Views, instanciam `QUndoCommand`s e os enviam para o Gerenciador de Histórico.
 - **`commands/`**: Único lugar permitido a alterar o estado do Model e do Protobuf através dos métodos `_set_*`. Garantem que cada mudança é rastreável e passível de Undo/Redo — incluindo a remoção reversível de imagens órfãs via *tombstones* (`_imagens_removidas`) e a poda reversível de traduções órfãs em memória (`_traducoes_em_memoria`) no `CroquiModel`.

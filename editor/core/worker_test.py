@@ -1603,7 +1603,7 @@ class TestWorker(unittest.TestCase):
             for t in e.tarefas
         }
         self.assertIn("etapa2_coordenadas_setores", ids_carga)
-        self.assertNotIn("etapa2_traducoes_croqui", ids_carga)
+        self.assertIn("etapa2_traducoes_croqui", ids_carga)
 
         # TarefaInicializacao também propaga flags_experimentais para o carregamento inicial
         ids_init_padrao = {
@@ -1612,7 +1612,7 @@ class TestWorker(unittest.TestCase):
             for t in e.tarefas
         }
         self.assertNotIn("etapa2_coordenadas_setores", ids_init_padrao)
-        self.assertNotIn("etapa2_traducoes_croqui", ids_init_padrao)
+        self.assertIn("etapa2_traducoes_croqui", ids_init_padrao)
 
         erros_carga: list[str] = []
 

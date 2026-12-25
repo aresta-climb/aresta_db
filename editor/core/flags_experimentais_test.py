@@ -5,7 +5,6 @@ from editor.core.flags_experimentais import (
     FLAG_HABILITAR_ACP,
     FLAG_HABILITAR_EXPERIMENTAIS,
     FLAG_HABILITAR_NAVEGACAO,
-    FLAG_HABILITAR_TRADUCOES,
     FlagsExperimentais,
     interpretar_flags_experimentais_cli,
 )
@@ -15,16 +14,14 @@ def test_flags_experimentais_iniciam_todas_desabilitadas_por_padrao() -> None:
     flags = FlagsExperimentais()
 
     assert flags.acp is False
-    assert flags.traducoes is False
     assert flags.navegacao is False
-    assert flags.campos_ocultos_croqui() == frozenset({"idioma_original", "mapa_navegacao"})
+    assert flags.campos_ocultos_croqui() == frozenset({"mapa_navegacao"})
 
 
 def test_flags_experimentais_todas_habilitadas() -> None:
     flags = FlagsExperimentais.todas_habilitadas()
 
     assert flags.acp is True
-    assert flags.traducoes is True
     assert flags.navegacao is True
     assert flags.campos_ocultos_croqui() == frozenset()
 
@@ -42,18 +39,19 @@ def test_interpretar_flags_cli_habilita_flags_individuais_e_preserva_caminho() -
     flags_acp, rest_acp = interpretar_flags_experimentais_cli(
         [FLAG_HABILITAR_ACP, "database/teste"]
     )
-    assert flags_acp == FlagsExperimentais(acp=True, traducoes=False, navegacao=False)
+    assert flags_acp == FlagsExperimentais(acp=True, navegacao=False)
+    assert flags_acp.campos_ocultos_croqui() == frozenset({"mapa_navegacao"})
     assert rest_acp == ["database/teste"]
 
-    flags_trad, rest_trad = interpretar_flags_experimentais_cli([FLAG_HABILITAR_TRADUCOES])
-    assert flags_trad == FlagsExperimentais(acp=False, traducoes=True, navegacao=False)
-    assert flags_trad.campos_ocultos_croqui() == frozenset({"mapa_navegacao"})
-    assert rest_trad == []
-
     flags_nav, rest_nav = interpretar_flags_experimentais_cli([FLAG_HABILITAR_NAVEGACAO])
-    assert flags_nav == FlagsExperimentais(acp=False, traducoes=False, navegacao=True)
-    assert flags_nav.campos_ocultos_croqui() == frozenset({"idioma_original"})
+    assert flags_nav == FlagsExperimentais(acp=False, navegacao=True)
+    assert flags_nav.campos_ocultos_croqui() == frozenset()
     assert rest_nav == []
+
+    # Corte limpo: --habilitar-traducoes não existe mais e não é consumido
+    flags_sem_trad, rest_sem_trad = interpretar_flags_experimentais_cli(["--habilitar-traducoes"])
+    assert flags_sem_trad == FlagsExperimentais()
+    assert rest_sem_trad == ["--habilitar-traducoes"]
 
 
 def test_interpretar_flags_cli_atalho_habilitar_experimentais_ativa_todas() -> None:

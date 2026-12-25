@@ -11,7 +11,8 @@ Executa o pacote empacotado real sem qualquer acesso à internet externa:
 3. Opcionalmente valida a arquitetura binária Mach-O (arm64 vs x86_64) no macOS;
 4. Conduz login OTP na TelaDeAbertura -> clone Git -> ServidorMCP HTTP na TelaDeCarregamento ->
    importação de croqui na JanelaPrincipal -> particionamento de PDF (pymupdf + WebP) ->
-   salvamento/compilação Protobuf -> validação de ddgs/lxml e encerramento limpo com código 0.
+   traduções MCP (en/ar RTL) + captura da aba Traduções -> salvamento/compilação Protobuf
+   (incluindo `traducoes/{en,ar}.binarypb`) -> validação de ddgs/lxml e encerramento limpo com código 0.
 """
 
 import argparse
@@ -390,6 +391,8 @@ def preparar_ambiente_smoke_test(diretorio_base: Path) -> AmbienteSmokeTest:
         f"uid: {gerar_uid()}\n"
         f"nome: Serra do Smoke Test\n"
         f"estado: MG\n"
+        f"idioma_original: pt-BR\n"
+        f"resumo: Falésia clássica para validação do pacote.\n"
         f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
         encoding="utf-8",
     )
@@ -444,8 +447,16 @@ def _chamar_ferramenta_mcp_http(
     if "error" in corpo:
         raise ErroSmokeTestPacote(f"Erro na ferramenta MCP '{nome_ferramenta}': {corpo['error']}")
     resultado = corpo.get("result", {})
-    texto = resultado.get("content", [{}])[0].get("text", "{}")
+    blocos = resultado.get("content", [])
+    bloco_texto = next(
+        (b for b in blocos if isinstance(b, dict) and b.get("type") == "text"),
+        blocos[0] if blocos and isinstance(blocos[0], dict) else {},
+    )
+    texto = bloco_texto.get("text", "{}")
     dados: dict[str, Any] = json.loads(texto)
+    bloco_img = next((b for b in blocos if isinstance(b, dict) and b.get("type") == "image"), None)
+    if bloco_img is not None:
+        dados["_imagem_b64_tamanho"] = len(str(bloco_img.get("data") or ""))
     if resultado.get("isError"):
         raise ErroSmokeTestPacote(f"Erro na ferramenta MCP '{nome_ferramenta}': {dados}")
     return dados
@@ -580,12 +591,94 @@ def executar_smoke_test_pacote(
                         f"Nenhuma imagem WebP extraída pelo pymupdf no smoke test: {res_pdf}"
                     )
 
-                    # 5. Salva e compila o croqui exercitando Protobuf, LibYAML, zstd e brotli
+                    # 4b. Exercita Traduções (ativas por padrão sem flags): MCP en/ar RTL -> aba Traduções
+                    pendentes_en = _chamar_ferramenta_mcp_http(
+                        client,
+                        url_mcp,
+                        41,
+                        "aresta_listar_traducoes_pendentes",
+                        {"idioma": "en", "status": "pendentes"},
+                    )
+                    assert pendentes_en.get("idioma_original") == "pt-BR", (
+                        f"idioma_original inesperado no smoke test: {pendentes_en}"
+                    )
+                    item_resumo = next(
+                        (
+                            item
+                            for item in pendentes_en.get("itens", [])
+                            if item.get("campo") == "resumo"
+                        ),
+                        None,
+                    )
+                    assert item_resumo is not None, (
+                        f"Campo traduzível 'resumo' ausente em aresta_listar_traducoes_pendentes: {pendentes_en}"
+                    )
+                    uid_croqui = str(item_resumo["uid"])
+
+                    for req_id_trad, idioma_trad, texto_trad in (
+                        (42, "en", "Classic crag for package validation."),
+                        (43, "ar", "منحدر كلاسيكي للتحقق من الحزمة."),
+                    ):
+                        res_trad = _chamar_ferramenta_mcp_http(
+                            client,
+                            url_mcp,
+                            req_id_trad,
+                            "aresta_salvar_traducoes_croqui",
+                            {
+                                "idioma": idioma_trad,
+                                "traducoes": [
+                                    {
+                                        "uid": uid_croqui,
+                                        "campo": "resumo",
+                                        "texto": texto_trad,
+                                        "origem": "ia",
+                                    }
+                                ],
+                            },
+                        )
+                        assert res_trad.get("total_salvas") == 1, (
+                            f"Falha ao salvar tradução '{idioma_trad}': {res_trad}"
+                        )
+
+                    res_foco_trad = _chamar_ferramenta_mcp_http(
+                        client,
+                        url_mcp,
+                        44,
+                        "aresta_focar_elemento",
+                        {"pagina": "traducoes"},
+                    )
+                    assert res_foco_trad.get("pagina") == "traducoes", (
+                        f"Falha ao focar aba de traduções: {res_foco_trad}"
+                    )
+                    res_captura_trad = _chamar_ferramenta_mcp_http(
+                        client,
+                        url_mcp,
+                        45,
+                        "aresta_capturar_canvas",
+                        {"alvo_viewport": "traducoes"},
+                    )
+                    assert (
+                        res_captura_trad.get("viewport") == "traducoes"
+                        and int(res_captura_trad.get("_imagem_b64_tamanho", 0)) > 100
+                    ), f"Captura da aba de traduções inválida no smoke test: {res_captura_trad}"
+
+                    # 5. Salva e compila o croqui exercitando Protobuf, LibYAML, zstd, brotli e traduções binárias
                     res_salvar = _chamar_ferramenta_mcp_http(
                         client, url_mcp, 5, "aresta_salvar", {}
                     )
                     assert res_salvar.get("status") == "ok", (
                         f"Falha ao salvar/compilar croqui: {res_salvar}"
+                    )
+
+                    traducoes_compiladas = sorted(
+                        arq.stem
+                        for arq in (amb.diretorio_dados / "croquis").glob(
+                            "*/compilado/traducoes/*.binarypb"
+                        )
+                        if arq.stat().st_size > 0
+                    )
+                    assert traducoes_compiladas == ["ar", "en"], (
+                        f"Pacotes binários de tradução ausentes após aresta_salvar: {traducoes_compiladas}"
                     )
 
                 # 6. Sinaliza encerramento para validar ddgs/lxml internos e fechar limpo
@@ -606,6 +699,7 @@ def executar_smoke_test_pacote(
                     "status": "ok",
                     "otp_verificados": srv_auth.contagem_verify,
                     "imagens_extraidas": imagens,
+                    "traducoes_compiladas": traducoes_compiladas,
                     "relatorio_interno": relatorio_interno,
                 }
             finally:

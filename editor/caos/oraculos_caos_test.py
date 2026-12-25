@@ -285,3 +285,85 @@ def test_calcular_hash_estado_modelo_inclui_tombstones_e_preserva_simetria_undo_
     historico.desfazer()
     assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=True) is None
     assert calcular_hash_estado_modelo(model) == hash_inicial
+
+
+def test_calcular_hash_estado_modelo_inclui_traducoes_e_detecta_violacao_principio_viii() -> None:
+    """
+    Dado um CroquiModel com histórico auditado por OraculosCaos,
+    quando traduções são criadas, aprovadas (ia->humano) ou limpas via ComandoSalvarTraducao,
+    então calcular_hash_estado_modelo reflete cada alteração, preserva simetria de Undo/Redo
+    e detecta mutação direta fora da QUndoStack como violacao_principio_viii.
+    """
+    from editor.caos.oraculos_caos import calcular_hash_estado_modelo
+    from editor.commands.comandos_traducao import ComandoSalvarTraducao
+    from editor.core.traducoes_croqui import EntradaTraducao, calcular_hash_origem
+
+    uid_c = gerar_uid()
+    croqui = croqui_pb2.Croqui(
+        id="br_mg_hash_trad",
+        uid=uid_c,
+        nome="Teste Hash Traduções",
+        idioma_original="pt-BR",
+        resumo="Falésia clássica.",
+    )
+    model = CroquiModel(croqui)
+    historico = GerenciadorHistorico()
+    oraculos = OraculosCaos()
+    oraculos.ressincronizar_estado_base(model, historico)
+
+    hash_vazio = calcular_hash_estado_modelo(model)
+    h_orig = calcular_hash_origem("Falésia clássica.")
+
+    # 1. Criação de tradução (origem='ia') altera o hash e audita limpo
+    cmd_ia = ComandoSalvarTraducao(
+        model,
+        idioma="en",
+        uid=uid_c,
+        campo="resumo",
+        texto_novo="Classic crag.",
+        hash_origem=h_orig,
+        origem="ia",
+    )
+    historico.executar(cmd_ia)
+    assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=False) is None
+    hash_ia = calcular_hash_estado_modelo(model)
+    assert hash_ia != hash_vazio
+
+    # 2. Promoção ia -> humano altera o hash mesmo com texto idêntico
+    cmd_humano = ComandoSalvarTraducao(
+        model,
+        idioma="en",
+        uid=uid_c,
+        campo="resumo",
+        texto_novo="Classic crag.",
+        hash_origem=h_orig,
+        origem="humano",
+    )
+    historico.executar(cmd_humano)
+    assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=False) is None
+    hash_humano = calcular_hash_estado_modelo(model)
+    assert hash_humano != hash_ia
+
+    # 3. Undo e Redo restauram exatamente os hashes anteriores
+    historico.desfazer()
+    assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=True) is None
+    assert calcular_hash_estado_modelo(model) == hash_ia
+
+    historico.desfazer()
+    assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=True) is None
+    assert calcular_hash_estado_modelo(model) == hash_vazio
+
+    historico.refazer()
+    assert oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=True) is None
+    assert calcular_hash_estado_modelo(model) == hash_ia
+
+    # 4. Mutação direta em memória fora da QUndoStack dispara violacao_principio_viii
+    model.definir_entrada_traducao_memoria(
+        "ar",
+        uid_c,
+        "resumo",
+        EntradaTraducao(texto="منحدر كلاسيكي.", hash_origem=h_orig, origem="humano"),
+    )
+    falha = oraculos.auditar_passo_historico(model, historico, foi_undo_ou_redo=False)
+    assert falha is not None
+    assert falha.oraculo == "violacao_principio_viii"

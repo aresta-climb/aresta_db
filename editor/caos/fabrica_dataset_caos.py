@@ -11,6 +11,13 @@ from PIL import Image
 from aresta_api.proto.generated import beta_pb2, croqui_pb2
 from editor.core.serializacao_util import serializar_yaml
 from editor.core.storage import GerenciadorCaminhos
+from editor.core.traducoes_croqui import (
+    IDIOMA_ORIGINAL_PADRAO,
+    EntradaTraducao,
+    SidecarTraducao,
+    calcular_hash_origem,
+    salvar_sidecar_traducao,
+)
 from editor.models.croqui_model import CroquiModel
 from scripts.gerenciar_uids_lib import gerar_uid
 from scripts.migrador import obter_ultima_versao_migracao
@@ -43,6 +50,52 @@ def _salvar_webp_sintetico(caminho: Path, largura: int, altura: int, cor_hex: st
     caminho.parent.mkdir(parents=True, exist_ok=True)
     imagem = Image.new("RGBA", (largura, altura), cor_hex)
     imagem.save(caminho, format="WEBP")
+
+
+def _semear_sidecars_traducao_caos(
+    pasta_db: Path,
+    croqui: croqui_pb2.Croqui,
+    uid_setor_desatualizado: str,
+) -> None:
+    """Semeia sidecars `i18n/en.yaml` (humano + IA desatualizada) e `i18n/ar.yaml` (RTL IA)."""
+    hash_resumo = calcular_hash_origem(croqui.resumo)
+    salvar_sidecar_traducao(
+        pasta_db / "i18n" / "en.yaml",
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                croqui.uid: {
+                    "resumo": EntradaTraducao(
+                        texto="Synthetic climbing guidebook for Chaos testing.",
+                        hash_origem=hash_resumo,
+                        origem="humano",
+                    )
+                },
+                uid_setor_desatualizado: {
+                    "descricao": EntradaTraducao(
+                        texto="Outdated sector description.",
+                        hash_origem="0000000000000000",
+                        origem="ia",
+                    )
+                },
+            },
+        ),
+    )
+    salvar_sidecar_traducao(
+        pasta_db / "i18n" / "ar.yaml",
+        SidecarTraducao(
+            idioma="ar",
+            entidades={
+                croqui.uid: {
+                    "resumo": EntradaTraducao(
+                        texto="دليل تسلق اصطناعي لاختبارات المحرر.",
+                        hash_origem=hash_resumo,
+                        origem="ia",
+                    )
+                }
+            },
+        ),
+    )
 
 
 def _persistir_croqui_no_disco(croqui: croqui_pb2.Croqui, pasta_db: Path) -> None:
@@ -89,6 +142,7 @@ class FabricaDatasetCaos:
         croqui.estado = "MG"
         croqui.cidade = "Ouro Preto"
         croqui.resumo = "Croqui sintético normal para testes do Editor Aresta."
+        croqui.idioma_original = IDIOMA_ORIGINAL_PADRAO
         croqui.localizacao.latitude = -203855740
         croqui.localizacao.longitude = -435035780
         croqui.creditos.extend(["Equipe Aresta", "Robô Caótico"])
@@ -195,6 +249,7 @@ class FabricaDatasetCaos:
         cand_baixa.resultado_llm.llm_reasoning = "Apenas menciona a região."
 
         _persistir_croqui_no_disco(croqui, pasta_db)
+        _semear_sidecars_traducao_caos(pasta_db, croqui, setor.uid)
         return croqui
 
     @staticmethod
@@ -213,6 +268,7 @@ class FabricaDatasetCaos:
         croqui.estado = "SP"
         croqui.cidade = "São Bento do Sapucaí"
         croqui.resumo = "Linha 1 com 'aspas' e \"duplas\"\n\nLinha 3 com emojis 🪨⚡ e RTL."
+        croqui.idioma_original = IDIOMA_ORIGINAL_PADRAO
         croqui.localizacao.latitude = -226812345
         croqui.localizacao.longitude = -456543210
         croqui.creditos.extend(["Autor 1 (Tóxico)", "Autor 2: #teste", "Autor 3"])
@@ -318,6 +374,7 @@ class FabricaDatasetCaos:
             cand.snippets.extend(["Snippet 1", "Snippet 2"])
 
         _persistir_croqui_no_disco(croqui, pasta_db)
+        _semear_sidecars_traducao_caos(pasta_db, croqui, setor_cheio.uid)
         return croqui
 
     @classmethod

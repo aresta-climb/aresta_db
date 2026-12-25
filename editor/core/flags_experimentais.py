@@ -3,7 +3,7 @@
 
 """Flags de linha de comando para funcionalidades experimentais do Editor Aresta.
 
-Mantém recursos ainda em amadurecimento (ACP, Traduções e Navegação) desabilitados
+Mantém recursos ainda em amadurecimento (ACP e Navegação) desabilitados
 por padrão em releases estáveis, permitindo ativá-los individualmente ou em conjunto
 via linha de comando tanto no modo gráfico quanto no modo headless.
 """
@@ -14,7 +14,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 FLAG_HABILITAR_ACP = "--habilitar-acp"
-FLAG_HABILITAR_TRADUCOES = "--habilitar-traducoes"
 FLAG_HABILITAR_NAVEGACAO = "--habilitar-navegacao"
 FLAG_HABILITAR_EXPERIMENTAIS = "--habilitar-experimentais"
 
@@ -28,19 +27,16 @@ class FlagsExperimentais:
     """
 
     acp: bool = False
-    traducoes: bool = False
     navegacao: bool = False
 
     @classmethod
     def todas_habilitadas(cls) -> FlagsExperimentais:
         """Retorna uma instância com todos os recursos experimentais ativados."""
-        return cls(acp=True, traducoes=True, navegacao=True)
+        return cls(acp=True, navegacao=True)
 
     def campos_ocultos_croqui(self) -> frozenset[str]:
         """Retorna os campos de `Croqui` que devem ficar ocultos na UI e no MCP."""
         ocultos: set[str] = set()
-        if not self.traducoes:
-            ocultos.add("idioma_original")
         if not self.navegacao:
             ocultos.add("mapa_navegacao")
         return frozenset(ocultos)
@@ -53,26 +49,22 @@ def interpretar_flags_experimentais_cli(
 
     Retorna a tupla `(flags, argumentos_restantes)` na ordem original dos argumentos
     não consumidos, permitindo combinar livremente `--habilitar-acp`,
-    `--habilitar-traducoes`, `--habilitar-navegacao` e `--habilitar-experimentais`
-    com `--headless`, `--smoke-test` e caminhos de croquis.
+    `--habilitar-navegacao` e `--habilitar-experimentais` com `--headless`,
+    `--smoke-test` e caminhos de croquis.
     """
     acp = False
-    traducoes = False
     navegacao = False
     restantes: list[str] = []
 
     for arg in argumentos:
         if arg == FLAG_HABILITAR_ACP:
             acp = True
-        elif arg == FLAG_HABILITAR_TRADUCOES:
-            traducoes = True
         elif arg == FLAG_HABILITAR_NAVEGACAO:
             navegacao = True
         elif arg == FLAG_HABILITAR_EXPERIMENTAIS:
             acp = True
-            traducoes = True
             navegacao = True
         else:
             restantes.append(arg)
 
-    return FlagsExperimentais(acp=acp, traducoes=traducoes, navegacao=navegacao), restantes
+    return FlagsExperimentais(acp=acp, navegacao=navegacao), restantes

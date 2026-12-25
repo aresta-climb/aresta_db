@@ -66,14 +66,11 @@ def _montar_servidor_mcp_traducao(tmp_path):
     historico = GerenciadorHistorico(diario=diario)
     controller = CroquiController(model, historico)
     servidor = ServidorMCP()
-    from editor.core.flags_experimentais import FlagsExperimentais
-
     registrar_catalogo_ferramentas_croqui(
         servidor=servidor,
         croqui_model=model,
         croqui_controller=controller,
         historico=historico,
-        flags_experimentais=FlagsExperimentais(traducoes=True),
     )
     return servidor, model, historico, diario
 

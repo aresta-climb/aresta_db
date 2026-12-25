@@ -2343,9 +2343,9 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
     assert janela.painel_agente_ia is None
     assert janela.gerenciador_agente_ia is None
     assert janela.acao_nav_navegacao.isVisible() is False
-    assert janela.acao_nav_traducoes.isVisible() is False
+    assert janela.acao_nav_traducoes.isVisible() is True
     assert janela._obter_widget_alvo_mcp("navegacao") is None
-    assert janela._obter_widget_alvo_mcp("traducoes") is None
+    assert janela._obter_widget_alvo_mcp("traducoes") is not None
     assert janela.servidor_mcp is not None
     assert janela.servidor_mcp.esta_ativo
 
@@ -3758,45 +3758,29 @@ def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_pa
         ),
     )
 
-    from editor.core.flags_experimentais import FlagsExperimentais
-
     with HeadlessWorkspace(pasta_db) as ws:
-        # Com flags padrão=False, foco em page:traducoes e page:navegacao é ignorado sem instanciar abas
-        janela_padrao = JanelaPrincipal(
-            workspace=ws,
-            iniciar_rede_mcp=False,
-            ativar_trava_croqui=False,
-            carregar_catalogo_ia_automatico=False,
-        )
-        qtbot.addWidget(janela_padrao)
-        assert janela_padrao.acao_nav_traducoes.isVisible() is False
-        assert janela_padrao.acao_nav_navegacao.isVisible() is False
-        janela_padrao._on_foco_requisitado("page:traducoes/ja")
-        assert janela_padrao.stack.currentIndex() == 0
-        assert janela_padrao.pagina_traducoes.tem_editor_instanciado() is False
-        janela_padrao._on_foco_requisitado("page:navegacao")
-        assert janela_padrao.stack.currentIndex() == 0
-        assert janela_padrao.pagina_navegacao.editor is None
-        janela_padrao._forcar_fechamento = True
-        janela_padrao.close()
-
+        # Com flags padrão=False, Traduções já fica visível/ativa por padrão e apenas Navegação fica oculta
         janela = JanelaPrincipal(
             workspace=ws,
             iniciar_rede_mcp=False,
             ativar_trava_croqui=False,
             carregar_catalogo_ia_automatico=False,
-            flags_experimentais=FlagsExperimentais(traducoes=True),
         )
         qtbot.addWidget(janela)
         assert janela.acao_nav_traducoes.isVisible() is True
         assert janela.acao_nav_navegacao.isVisible() is False
+
+        # Foco em page:navegacao continua ignorado sem flag experimental
+        janela._on_foco_requisitado("page:navegacao")
+        assert janela.stack.currentIndex() == 0
+        assert janela.pagina_navegacao.editor is None
 
         # Lazy loading: editor de traduções não instanciado antes da aba ser aberta
         assert janela.pagina_traducoes.tem_editor_instanciado() is False
         assert janela.stack.indexOf(janela.pagina_historico) == 6
         assert janela.stack.indexOf(janela.pagina_traducoes) == 7
 
-        # Navegação via URI page:traducoes e introspecção MCP
+        # Navegação via URI page:traducoes e introspecção MCP funcionam por padrão
         janela._on_foco_requisitado("page:traducoes/ja")
         assert janela.stack.currentIndex() == 7
         assert janela.pagina_traducoes.tem_editor_instanciado() is True
@@ -4136,7 +4120,6 @@ def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_
     from PySide6.QtWidgets import QComboBox
 
     from editor.core.croqui_experimental import GerenciadorCroquiExperimental
-    from editor.core.flags_experimentais import FlagsExperimentais
     from editor.core.storage import GerenciadorCaminhos
     from editor.core.workspace import ExperimentalWorkspace
     from editor.views.dialogos_mensagem import BotaoPadrao
@@ -4157,7 +4140,6 @@ def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_
         iniciar_rede_mcp=False,
         ativar_trava_croqui=False,
         carregar_catalogo_ia_automatico=False,
-        flags_experimentais=FlagsExperimentais(traducoes=True),
     )
     qtbot.addWidget(janela)
     try:

@@ -364,7 +364,6 @@ def carregar_pacote_croqui(
         croqui_msg,
         traducoes_em_memoria=traducoes_em_memoria,
         incluir_navegacao=flags.navegacao,
-        incluir_traducoes=flags.traducoes,
     )
     commit_sha = obter_commit_sha() if callable(obter_commit_sha) else ""
 

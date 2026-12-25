@@ -487,6 +487,7 @@ class MotorRoboCaoticoQt:
             "interagir_editor_mapas",
             "interagir_editor_imagens",
             "interagir_painel_betas",
+            "interagir_editor_traducoes",
             "desfazer_ou_refazer",
             "salvar_croqui",
             "recarregar_sessao_croqui",
@@ -521,7 +522,7 @@ class MotorRoboCaoticoQt:
             aba = (
                 int(parametros_fixos["aba"])
                 if parametros_fixos and "aba" in parametros_fixos
-                else self._rng.choice([0, 0, 1, 2, 3])
+                else self._rng.choice([0, 0, 1, 2, 3, 7])
             )
             janela._trocar_pagina(aba)
             _bombear_eventos_qt(2)
@@ -753,6 +754,87 @@ class MotorRoboCaoticoQt:
                     valor="painel_betas",
                     classe_widget="PainelCuradoria",
                 ),
+                mutou_estado=(pilha.index() != idx_antes),
+            )
+
+        if tipo_acao == "interagir_editor_traducoes":
+            janela._trocar_pagina(janela.stack.indexOf(janela.pagina_traducoes))
+            ed_trad = janela.pagina_traducoes.garantir_editor_criado()
+            sub_op = (
+                str(parametros_fixos["sub_op"])
+                if parametros_fixos and "sub_op" in parametros_fixos
+                else self._rng.choice(
+                    [
+                        "trocar_idioma",
+                        "filtrar_buscar",
+                        "editar",
+                        "aprovar_revisao",
+                        "limpar",
+                        "proximo_pendente",
+                    ]
+                )
+            )
+            params_exec: dict[str, Any] = {"sub_op": sub_op}
+            if ed_trad is not None:
+                if sub_op == "trocar_idioma" and ed_trad.combo_idioma.count() > 0:
+                    idioma_alvo = (
+                        str(parametros_fixos["idioma"])
+                        if parametros_fixos and "idioma" in parametros_fixos
+                        else str(
+                            ed_trad.combo_idioma.itemData(
+                                self._rng.randrange(ed_trad.combo_idioma.count())
+                            )
+                            or ""
+                        )
+                    )
+                    idx_lang = ed_trad.combo_idioma.findData(idioma_alvo)
+                    if idx_lang >= 0:
+                        ed_trad.combo_idioma.setCurrentIndex(idx_lang)
+                    params_exec["idioma"] = idioma_alvo
+                elif sub_op == "filtrar_buscar":
+                    idx_filtro = (
+                        int(parametros_fixos["filtro_idx"]) % ed_trad.combo_filtro.count()
+                        if parametros_fixos and "filtro_idx" in parametros_fixos
+                        else self._rng.randrange(ed_trad.combo_filtro.count())
+                    )
+                    termo = (
+                        str(parametros_fixos["busca"])
+                        if parametros_fixos and "busca" in parametros_fixos
+                        else self._rng.choice(["", "resumo", "setor", "via"])
+                    )
+                    ed_trad.combo_filtro.setCurrentIndex(idx_filtro)
+                    ed_trad.campo_busca.setText(termo)
+                    params_exec["filtro_idx"] = idx_filtro
+                    params_exec["busca"] = termo
+                elif sub_op == "proximo_pendente":
+                    ed_trad.ir_para_proximo_pendente()
+                elif sub_op == "editar":
+                    if ed_trad.lista_campos.count() == 0:
+                        ed_trad.combo_filtro.setCurrentIndex(0)
+                        ed_trad.campo_busca.clear()
+                    if ed_trad.lista_campos.count() > 0:
+                        texto_trad = (
+                            str(parametros_fixos["texto"])
+                            if parametros_fixos and "texto" in parametros_fixos
+                            else gerar_texto_fuzz(self._rng)
+                        )
+                        ed_trad.editor_traducao.setPlainText(texto_trad)
+                        ed_trad.forcar_consolidacao_pendente()
+                        params_exec["texto"] = texto_trad
+                elif sub_op == "aprovar_revisao" and ed_trad.btn_aprovar_revisao.isEnabled():
+                    ed_trad.btn_aprovar_revisao.click()
+                elif sub_op == "limpar" and ed_trad.btn_limpar.isEnabled():
+                    ed_trad.btn_limpar.click()
+            _bombear_eventos_qt(2)
+            return PassoRobo(
+                indice=indice_passo,
+                tipo_acao="interagir_editor_traducoes",
+                seletor=SeletorAlvoQt(
+                    estrategia="objeto_ou_texto",
+                    valor=f"traducoes:{sub_op}",
+                    classe_widget="WidgetEditorTraducoes",
+                ),
+                parametros=params_exec,
                 mutou_estado=(pilha.index() != idx_antes),
             )
 

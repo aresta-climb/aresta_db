@@ -166,9 +166,11 @@ def test_preparar_ambiente_smoke_test_cria_repo_git_e_pdf_real(tmp_path: Path) -
     assert amb.caminho_pdf_teste.stat().st_size > 100
     repo = pygit2.Repository(str(amb.caminho_repo_upstream))
     assert repo.head.shorthand == "main"
-    assert (
-        amb.caminho_repo_upstream / "database" / amb.id_croqui_oficial / "croqui.yaml"
-    ).is_file()
+    caminho_yaml = amb.caminho_repo_upstream / "database" / amb.id_croqui_oficial / "croqui.yaml"
+    assert caminho_yaml.is_file()
+    conteudo_yaml = caminho_yaml.read_text(encoding="utf-8")
+    assert "idioma_original: pt-BR" in conteudo_yaml
+    assert "resumo:" in conteudo_yaml
 
 
 def test_executar_smoke_test_pacote_ponta_a_ponta_real_e_cli(tmp_path: Path) -> None:
@@ -193,6 +195,12 @@ def test_executar_smoke_test_pacote_ponta_a_ponta_real_e_cli(tmp_path: Path) -> 
         ]
     )
     assert codigo == 0
+
+    raiz_croquis = tmp_path / "exec_real" / "dados_app" / "croquis"
+    en_compilados = list(raiz_croquis.glob("*/compilado/traducoes/en.binarypb"))
+    ar_compilados = list(raiz_croquis.glob("*/compilado/traducoes/ar.binarypb"))
+    assert len(en_compilados) == 1 and en_compilados[0].stat().st_size > 0
+    assert len(ar_compilados) == 1 and ar_compilados[0].stat().st_size > 0
 
 
 def test_executar_smoke_test_pacote_falha_rapida_quando_binario_quebra(tmp_path: Path) -> None:
@@ -370,3 +378,4 @@ def test_smoke_test_pacote_isola_pyside6_no_host_e_reconfigura_utf8_cli(
             timeout_segundos=45.0,
         )
         assert relatorio_gui["status"] == "ok"
+        assert relatorio_gui["traducoes_compiladas"] == ["ar", "en"]
