@@ -13,18 +13,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - name: Generate Github App Token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.BOT_CLIENT_ID }}
-          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
-
       - name: Checkout Repo
         uses: actions/checkout@v7
         with:
-          token: ${{ steps.app-token.outputs.token }}
           submodules: recursive
           sparse-checkout: |
             .

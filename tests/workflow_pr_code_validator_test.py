@@ -139,3 +139,31 @@ class TestWorkflowPrCodeValidator(unittest.TestCase):
         self.assertIn("--head-ref", script_diff)
         self.assertIn("--sem-blobs", script_diff)
         self.assertIn("--github-output", script_diff)
+
+    def test_workflow_nao_exige_secrets_nem_app_token_para_dependabot_e_forks(self) -> None:
+        """Garante que o validador de PR roda sem secrets/GitHub App Token em PRs do Dependabot e de forks."""
+        job_test = self.conteudo_yaml["jobs"]["test"]
+        passos = job_test["steps"]
+
+        for passo in passos:
+            uses = str(passo.get("uses", ""))
+            self.assertNotIn(
+                "create-github-app-token",
+                uses,
+                "pr-code-validator.yml não deve exigir actions/create-github-app-token.",
+            )
+            if uses.startswith("actions/checkout@"):
+                self.assertNotIn(
+                    "token",
+                    passo.get("with", {}),
+                    "actions/checkout deve usar o token padrão do workflow sem exigir app-token.",
+                )
+
+        texto_job_test = str(job_test)
+        self.assertNotIn("secrets.", texto_job_test)
+        self.assertNotIn("app-token", texto_job_test)
+
+    def test_job_test_restringe_permissoes_para_leitura_de_conteudo(self) -> None:
+        """Garante princípio do menor privilégio no job que executa código de PR."""
+        job_test = self.conteudo_yaml["jobs"]["test"]
+        self.assertEqual(job_test.get("permissions"), {"contents": "read"})
