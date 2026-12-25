@@ -2722,7 +2722,7 @@ arquivos:
 - caminho_relativo: br_mg_sete_lagoas_sinuosa/compilado.yaml
   checksum_sha256: 1e8f6dd43d8fc528cbfe66984cf1162001d82178382d3a1f49f4d6572332a452
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.binarypb
-  checksum_sha256: 4863c26e24b161a6b84b46d55ac0630de242313bc7d10b1ba53227d32c6fa786
+  checksum_sha256: 9004869dd8b8b434d2c36ea7ccce617266a8b2ebec6b272d8a7772c4b41f7e19
 - caminho_relativo: thumbnails/br_rj_nova_friburgobom_jardim_capelinha.webp
   checksum_sha256: e188f6665ef5d9916e72701bdfd1677c2cf22f480d626f8d6ac7d9d1fbff1230
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/imagens/foto_drone.webp
@@ -2737,6 +2737,8 @@ arquivos:
   checksum_sha256: 4c84cee1dcb0013c66d090c3f26ab661510a21cf7e69a0242c60165810b5892c
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/imagens/thumbnail.webp
   checksum_sha256: b6dcb92fb3a2fa6421ebbe0dbaf79cf0500c46df183bd35b5874d61fbea714f5
+- caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/imagens/visao_entrada_p4.webp
+  checksum_sha256: 0ab77ad4fb1e72294398329c06bfcb29c47310317110862172c422ac74d1dfdb
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/imagens/visao_geral.webp
   checksum_sha256: 267c796b2bf24127596f64720faa4026e4a282a1fa1aa8053f7e902cd5fb3257
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/traducoes/ar.binarypb
@@ -2756,10 +2758,10 @@ arquivos:
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/traducoes/nl.binarypb
   checksum_sha256: e61c5e789a0dfa0a6524d3d3bb92e59dbbff277e6a3e3def34ab59af4246f23d
 - caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.yaml
-  checksum_sha256: ef6fe830e9d6d653ec14ebbf91027df925640dc0ebc05e355de72165af2f0b99
+  checksum_sha256: e83c926a58d16e9dd0f541a5ca6cce51d3465cf1a7e05710069cceffcf5593b8
 - caminho_relativo: indice.binarypb
-  checksum_sha256: 51f4659ca1aafbe8bc6d3c1c6f138e993ac7e50a0905bf3cfa3ece4ea7ad8b2b
+  checksum_sha256: 301bdf5bdaebb3f58a222d954d6178c9add13c04a722ce5aadaefff348f0b55b
 - caminho_relativo: indice.yaml
-  checksum_sha256: 623076f120295176f874478f2a066ea1bd172ed3f36575fd20650de69da6aa6d
+  checksum_sha256: d17858f67931e8ca9eaf0df0a001804f936b3f26aaf9150bb40175dbf8eb9993
 - caminho_relativo: catalogo.db
-  checksum_sha256: 4a36555dbfb8b57251fe70b7dcfe9e5b37ba477517bf1ed3029a82018a9ff626
+  checksum_sha256: 8b524c7e45a25c3f7bf3e19575eb9f340709029e44f5646017d493bdf061c9b3

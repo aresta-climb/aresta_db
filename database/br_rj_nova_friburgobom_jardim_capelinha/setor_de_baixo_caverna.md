@@ -193,8 +193,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1079
           y: 1163
-          tipo: FIM_TOP
-          rotulo: C
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#FF1744'
   - uid: PH0TqGX93p27do
@@ -236,8 +236,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1112
           y: 1324
-          tipo: FIM_TOP
-          rotulo: D
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#FF1744'
   - uid: hzVQ3SKhonh9ZI
@@ -273,8 +273,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1129
           y: 1420
-          tipo: FIM_TOP
-          rotulo: E
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#FF1744'
   - uid: uqj1txFAToioS9
@@ -310,8 +310,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1138
           y: 1445
-          tipo: FIM_TOP
-          rotulo: F
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#00E676'
   - uid: rVhvWUkENcaLp8
@@ -351,7 +351,7 @@ mapas:
         - x: 1161
           y: 362
           tipo: FIM_TOP
-          rotulo: G
+          rotulo: C
       espessura: 6
     cor: '#D500F9'
   - uid: HKuNUmArh9pqBR
@@ -433,8 +433,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1321
           y: 621
-          tipo: FIM_TOP
-          rotulo: H
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#FF1744'
   - uid: 5SVp53Mya7NpUL
@@ -494,7 +494,7 @@ mapas:
         - x: 1334
           y: 840
           tipo: FIM_TOP
-          rotulo: J
+          rotulo: E
       espessura: 6
     cor: '#FF1744'
   - uid: 1WRkXw11vm5M4a
@@ -517,7 +517,7 @@ mapas:
         - x: 1345
           y: 757
           tipo: FIM_TOP
-          rotulo: I
+          rotulo: D
       espessura: 6
     cor: '#FF1744'
   - uid: k4NGrnNmipXysx
@@ -612,7 +612,7 @@ mapas:
         - x: 1363
           y: 603
           tipo: FIM_TOP
-          rotulo: K
+          rotulo: F
       espessura: 6
     cor: '#FF1744'
   - uid: JsEzcfIYcwbNJB
@@ -621,97 +621,97 @@ mapas:
       conteudo:
         nos:
         - x: 667
-          y: 2016
+          y: 2012
           tipo: CIRCULO_IDENTIFICADOR
           rotulo: '1'
         - x: 649
-          y: 1963
+          y: 1959
           tipo: PASSAGEM
           rotulo: ''
         - x: 627
-          y: 1936
+          y: 1932
           tipo: PASSAGEM
           rotulo: ''
         - x: 610
-          y: 1921
+          y: 1917
           tipo: PASSAGEM
           rotulo: ''
         - x: 576
-          y: 1876
+          y: 1872
           tipo: PASSAGEM
           rotulo: ''
         - x: 521
-          y: 1821
+          y: 1817
           tipo: PASSAGEM
           rotulo: ''
         - x: 523
-          y: 1754
+          y: 1750
           tipo: PASSAGEM
           rotulo: ''
         - x: 549
-          y: 1674
+          y: 1670
           tipo: PASSAGEM
           rotulo: ''
         - x: 590
-          y: 1587
+          y: 1583
           tipo: PASSAGEM
           rotulo: ''
         - x: 616
-          y: 1508
+          y: 1504
           tipo: PASSAGEM
           rotulo: ''
         - x: 646
-          y: 1450
+          y: 1446
           tipo: PASSAGEM
           rotulo: ''
         - x: 692
-          y: 1409
+          y: 1405
           tipo: PASSAGEM
           rotulo: ''
         - x: 732
-          y: 1368
+          y: 1364
           tipo: PASSAGEM
           rotulo: ''
         - x: 770
-          y: 1332
+          y: 1328
           tipo: PASSAGEM
           rotulo: ''
         - x: 807
-          y: 1290
+          y: 1286
           tipo: PASSAGEM
           rotulo: ''
         - x: 845
-          y: 1212
+          y: 1208
           tipo: PASSAGEM
           rotulo: ''
         - x: 865
-          y: 1155
+          y: 1151
           tipo: PASSAGEM
           rotulo: ''
         - x: 908
-          y: 1096
+          y: 1092
           tipo: PASSAGEM
           rotulo: ''
         - x: 934
-          y: 1032
+          y: 1028
           tipo: PASSAGEM
           rotulo: ''
         - x: 953
-          y: 975
+          y: 971
           tipo: PASSAGEM
           rotulo: ''
         - x: 985
-          y: 920
+          y: 916
           tipo: PASSAGEM
           rotulo: ''
         - x: 1013
-          y: 865
+          y: 861
           tipo: PASSAGEM
           rotulo: ''
         - x: 1034
-          y: 823
-          tipo: PASSAGEM
-          rotulo: ''
+          y: 819
+          tipo: FIM_TOP
+          rotulo: G
       espessura: 6
     cor: '#FF1744'
   - uid: PXOqVuGcWNuXKk
@@ -773,6 +773,35 @@ mapas:
           rotulo: G
       espessura: 6
     cor: '#D500F9'
+  - uid: p0zqjaJJ21ZUMk
+    rotulo: ''
+    linha:
+      estilo: SOLIDO
+      conteudo:
+        nos:
+        - x: 249
+          y: 2189
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '15'
+        - x: 277
+          y: 2015
+          tipo: PASSAGEM
+        - x: 295
+          y: 1762
+          tipo: PASSAGEM
+        - x: 224
+          y: 1584
+          tipo: PASSAGEM
+        - x: 103
+          y: 1459
+          tipo: PASSAGEM
+        - x: 6
+          y: 1312
+          tipo: SETA_DIRECIONAL
+          rotulo: ''
+          raio: 16
+      espessura: 6
+    cor: '#FF1744'
   referencias:
   - alvo_uid: cR9vug3lhKEZ1s
     pontos_uids:
@@ -827,6 +856,9 @@ mapas:
     pontos_uids:
     - 3Ft0gIajOpwd6G
     - JsEzcfIYcwbNJB
+  - alvo_uid: 5ZqHg1Zqr53Sbm
+    pontos_uids:
+    - p0zqjaJJ21ZUMk
 - caminho_imagem_mapa: imagens/setor_capelinha_visaoexterna_p3.webp
   largura_mapa: 1773
   altura_mapa: 2364
@@ -1553,8 +1585,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1338
           y: 261
-          tipo: FIM_TOP
-          rotulo: B
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#FF1744'
   - uid: 5w7VrWdqJXmPjz
@@ -1620,8 +1652,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1316
           y: 719
-          tipo: FIM_TOP
-          rotulo: C
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#FF1744'
   - uid: RxNpEP6K79R4H4
@@ -1666,8 +1698,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1393
           y: 1050
-          tipo: FIM_TOP
-          rotulo: D
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#FF1744'
   - uid: ncR8xmuvwRxMm6
@@ -1712,8 +1744,8 @@ mapas:
           tipo: PASSAGEM
         - x: 1426
           y: 1184
-          tipo: FIM_TOP
-          rotulo: E
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#FF1744'
   - uid: 8R1VaFw2Slbge6
@@ -1746,10 +1778,36 @@ mapas:
           tipo: PASSAGEM
         - x: 1464
           y: 1221
-          tipo: FIM_TOP
-          rotulo: F
+          tipo: PASSAGEM
+          rotulo: ''
       espessura: 6
     cor: '#00E676'
+  - uid: nxqlD72QURstRv
+    rotulo: ''
+    linha:
+      estilo: SOLIDO
+      conteudo:
+        nos:
+        - x: 148
+          y: 2254
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '15'
+        - x: 132
+          y: 1997
+          tipo: PASSAGEM
+        - x: 128
+          y: 1832
+          tipo: PASSAGEM
+        - x: 92
+          y: 1683
+          tipo: PASSAGEM
+        - x: 13
+          y: 1525
+          tipo: SETA_DIRECIONAL
+          rotulo: ''
+          raio: 20
+      espessura: 6
+    cor: '#FF1744'
   referencias:
   - alvo_uid: B6jTijHVv9N5CR
     pontos_uids:
@@ -1772,6 +1830,9 @@ mapas:
   - alvo_uid: FnHzOhpeTEn2sT
     pontos_uids:
     - 8R1VaFw2Slbge6
+  - alvo_uid: 5ZqHg1Zqr53Sbm
+    pontos_uids:
+    - nxqlD72QURstRv
 - caminho_imagem_mapa: imagens/setor_capela_interna_p1.webp
   largura_mapa: 2364
   altura_mapa: 1773
@@ -2150,6 +2211,194 @@ mapas:
   - alvo_uid: FnHzOhpeTEn2sT
     pontos_uids:
     - JhsoqmZMDlGfra
+- caminho_imagem_mapa: imagens/visao_entrada_p4.webp
+  largura_mapa: 597
+  altura_mapa: 1280
+  pontos_de_interesse:
+  - uid: kaqqNoxYd9Dhci
+    rotulo: ''
+    linha:
+      estilo: SOLIDO
+      conteudo:
+        nos:
+        - x: 284
+          y: 940
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '15'
+          raio: 10
+        - x: 284
+          y: 872
+          tipo: PASSAGEM
+        - x: 283
+          y: 822
+          tipo: PASSAGEM
+        - x: 260
+          y: 778
+          tipo: PASSAGEM
+        - x: 222
+          y: 750
+          tipo: PASSAGEM
+        - x: 174
+          y: 690
+          tipo: PASSAGEM
+        - x: 148
+          y: 653
+          tipo: PASSAGEM
+        - x: 119
+          y: 626
+          tipo: PASSAGEM
+        - x: 94
+          y: 591
+          tipo: PASSAGEM
+        - x: 78
+          y: 547
+          tipo: PASSAGEM
+        - x: 60
+          y: 500
+          tipo: PASSAGEM
+        - x: 81
+          y: 461
+          tipo: PASSAGEM
+        - x: 83
+          y: 460
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: L
+          raio: 10
+      espessura: 6
+    cor: '#FF1744'
+  - uid: rwKsdUVEnPPSyA
+    rotulo: ''
+    linha:
+      estilo: SOLIDO
+      conteudo:
+        nos:
+        - x: 424
+          y: 903
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '1'
+          raio: 10
+        - x: 400
+          y: 894
+          tipo: PASSAGEM
+        - x: 375
+          y: 877
+          tipo: PASSAGEM
+        - x: 355
+          y: 857
+          tipo: PASSAGEM
+        - x: 347
+          y: 831
+          tipo: PASSAGEM
+        - x: 357
+          y: 795
+          tipo: PASSAGEM
+        - x: 369
+          y: 768
+          tipo: PASSAGEM
+        - x: 380
+          y: 744
+          tipo: PASSAGEM
+        - x: 411
+          y: 713
+          tipo: PASSAGEM
+        - x: 434
+          y: 687
+          tipo: PASSAGEM
+        - x: 465
+          y: 642
+          tipo: PASSAGEM
+        - x: 473
+          y: 603
+          tipo: PASSAGEM
+        - x: 475
+          y: 559
+          tipo: PASSAGEM
+        - x: 506
+          y: 532
+          tipo: PASSAGEM
+        - x: 517
+          y: 502
+          tipo: PASSAGEM
+        - x: 532
+          y: 480
+          tipo: PASSAGEM
+        - x: 537
+          y: 449
+          tipo: PASSAGEM
+        - x: 548
+          y: 401
+          tipo: FIM_TOP
+          rotulo: A
+          raio: 10
+      espessura: 6
+    cor: '#FF1744'
+  - uid: T9S3krQ1uKDHlC
+    rotulo: ''
+    linha:
+      estilo: SOLIDO
+      conteudo:
+        nos:
+        - x: 442
+          y: 903
+          tipo: CIRCULO_IDENTIFICADOR
+          rotulo: '2'
+          raio: 10
+        - x: 424
+          y: 881
+          tipo: PASSAGEM
+        - x: 405
+          y: 869
+          tipo: PASSAGEM
+        - x: 413
+          y: 833
+          tipo: PASSAGEM
+        - x: 438
+          y: 805
+          tipo: PASSAGEM
+        - x: 472
+          y: 764
+          tipo: PASSAGEM
+        - x: 485
+          y: 734
+          tipo: PASSAGEM
+        - x: 496
+          y: 706
+          tipo: PASSAGEM
+        - x: 508
+          y: 672
+          tipo: PASSAGEM
+        - x: 522
+          y: 636
+          tipo: PASSAGEM
+        - x: 531
+          y: 598
+          tipo: PASSAGEM
+        - x: 532
+          y: 545
+          tipo: PASSAGEM
+        - x: 536
+          y: 504
+          tipo: PASSAGEM
+        - x: 550
+          y: 466
+          tipo: PASSAGEM
+        - x: 548
+          y: 401
+          tipo: FIM_TOP
+          rotulo: P
+          raio: 10
+      espessura: 6
+    cor: '#FF1744'
+  referencias:
+  - alvo_uid: 5ZqHg1Zqr53Sbm
+    pontos_uids:
+    - kaqqNoxYd9Dhci
+  - alvo_uid: B6jTijHVv9N5CR
+    pontos_uids:
+    - rwKsdUVEnPPSyA
+  - alvo_uid: cR9vug3lhKEZ1s
+    pontos_uids:
+    - T9S3krQ1uKDHlC
 escaladas:
 - uid: B6jTijHVv9N5CR
   via_esportiva:
@@ -2158,20 +2407,21 @@ escaladas:
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 6
     quantidade_protecoes_parada: 2
-    extensao: 0
+    extensao: 10
     descricao: Saindo de cima da mureta, a via é graduada como 8a
 - uid: cR9vug3lhKEZ1s
   via_esportiva:
     nome: Misericórdia
-    dificuldade: BR_9A
+    dificuldade: BR_8C_BARRA_9A
     quantidade_protecoes_parada: 2
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 6
+    extensao: 10
 - uid: EGBbnsf5w525IM
   via_esportiva:
     nome: Excomungado
     dificuldade: BR_8B
-    quantidade_protecoes_intermediarias: 6
+    quantidade_protecoes_intermediarias: 9
     quantidade_protecoes_parada: 2
     tipo_parede: NEGATIVO
 - uid: o1EX8168cyvAmv
@@ -2179,7 +2429,7 @@ escaladas:
     nome: Crisma
     dificuldade: BR_7A
     tipo_parede: NEGATIVO
-    extensao: 0
+    extensao: 7
     quantidade_protecoes_intermediarias: 3
     quantidade_protecoes_parada: 2
 - uid: MOxqASBLS8QHbK
@@ -2189,6 +2439,7 @@ escaladas:
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 4
     quantidade_protecoes_parada: 2
+    extensao: 7
 - uid: hdecePrG3R8YaC
   via_esportiva:
     nome: Tribunal da inquisição
@@ -2196,12 +2447,14 @@ escaladas:
     quantidade_protecoes_intermediarias: 3
     quantidade_protecoes_parada: 2
     tipo_parede: NEGATIVO
+    extensao: 7
 - uid: FnHzOhpeTEn2sT
   via_esportiva:
     nome: Proj
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 3
     quantidade_protecoes_parada: 2
+    extensao: 8
 - uid: hEAxAy5uZ9BnoK
   via_esportiva:
     nome: Variante Água Ardente
@@ -2210,6 +2463,7 @@ escaladas:
     quantidade_protecoes_intermediarias: 10
     quantidade_protecoes_parada: 2
     descricao: A partir da penúltima proteção da Água Benta sair para a esquerda.
+    extensao: 15
 - uid: GRVzMUDrcZ39wf
   via_esportiva:
     nome: Extensão Piedade
@@ -2218,6 +2472,7 @@ escaladas:
     quantidade_protecoes_intermediarias: 11
     quantidade_protecoes_parada: 2
     descricao: A partir da parada da Excomungado seguir nas proteções para a esquerda.
+    extensao: 20
 - uid: hLsVIdZKQ9VeUJ
   via_esportiva:
     nome: Extensão Penitência
@@ -2226,18 +2481,20 @@ escaladas:
     quantidade_protecoes_intermediarias: 12
     quantidade_protecoes_parada: 2
     descricao: A partir da parada da Excomungado seguir nas proteções para a direita.
+    extensao: 20
 - uid: cHn90YpbxXqQRF
   via_esportiva:
     nome: Chama Jesus
-    dificuldade: BR_8A
+    dificuldade: BR_7C
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 6
     quantidade_protecoes_parada: 2
     descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\nGrau sugerido
       saindo da segunda proteção."
+    extensao: 8
 - uid: ORxLpEqaVr3jtN
   via_esportiva:
-    nome: Missionárias do Além
+    nome: Sangue de Jesus tem poder
     descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair
       com segunda proteção clipada.\n- Existe um ponto de ancoragem para o seg na
       pedra que fica na base da via."
@@ -2245,16 +2502,18 @@ escaladas:
     quantidade_protecoes_intermediarias: 9
     quantidade_protecoes_parada: 2
     dificuldade: BR_9A
+    extensao: 15
 - uid: wodKaOmLPIbirQ
   via_esportiva:
     nome: Variante Santo do Pau Oco
     descricao: "### IMPORTANTE \n#### Segurança usar capacete!!!\n\n- Melhor sair
       com segunda proteção clipada.\n- Existe um ponto de ancoragem para o seg na
       pedra que fica na base da via."
-    dificuldade: BR_8A
+    dificuldade: BR_7C
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 7
     quantidade_protecoes_parada: 2
+    extensao: 10
 - uid: 8iXm4ulWkfmMAq
   via_esportiva:
     nome: Projeto Aresta
@@ -2263,6 +2522,7 @@ escaladas:
       pedra que fica na base da via."
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 18
+    extensao: 20
 - uid: nhC5JJljtzD0LB
   via_esportiva:
     nome: Variante Santo do Pau Oco (extensão)
@@ -2273,7 +2533,17 @@ escaladas:
     tipo_parede: NEGATIVO
     quantidade_protecoes_intermediarias: 9
     quantidade_protecoes_parada: 2
+    extensao: 15
+    destaque: true
+- uid: 5ZqHg1Zqr53Sbm
+  via_esportiva:
+    nome: O Exorcista
+    dificuldade: BR_7B
+    extensao: 6
+    quantidade_protecoes_intermediarias: 5
+    quantidade_protecoes_parada: 2
 amigavel_a_criancas: true
+caminho_imagem_capa: imagens/thumbnail.webp
 ---
 
 ![Visão Geral Capelinha](imagens/visao_geral.webp)
