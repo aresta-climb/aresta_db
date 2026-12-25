@@ -188,7 +188,7 @@ def _montar_arvore_com_rascunho(
     idx = pygit2.Index()
     idx.read_tree(arvore_base)
     prefixo = f"database/{id_croqui}/"
-    caminhos_remover = [entry.path for entry in idx if entry.path.startswith(prefixo)]
+    caminhos_remover = [entry.path for entry in idx if str(entry.path).startswith(prefixo)]
     for caminho_antigo in caminhos_remover:
         idx.remove(caminho_antigo)
 

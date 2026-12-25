@@ -30,7 +30,7 @@ validador = [
 # Núcleo Headless do Editor Aresta e Servidor MCP (sem janelas/distribuição desktop)
 editor_headless = [
     { include-group = "validador" },
-    "pymupdf",
+    "pymupdf<2",
     "pillow-heif>=1.7.0",
     "pyside6-essentials",
     "requests",
@@ -57,7 +57,7 @@ editor = [
     "winrt-Windows.ApplicationModel; sys_platform == 'win32'",
     "winrt-Windows.Foundation; sys_platform == 'win32'",
     "winrt-Windows.Foundation.Collections; sys_platform == 'win32'",
-    "sentry-sdk>=2.68.1",
+    "sentry-sdk>=3.1.0",
     "agent-client-protocol>=1.1.0",
 ]
 
@@ -71,7 +71,7 @@ editor_deploy = [
 
 # Extração pesada de PDFS e IA
 pdf = [
-    "pymupdf",
+    "pymupdf<2",
     "graphviz",
     "boto3",
     "ddgs",
@@ -153,7 +153,7 @@ module = [
     "paddleocr.*",
     "fitz",
     "fitz.*",
-    "pymupdf",
+    "pymupdf<2",
     "pymupdf.*",
     "lxml",
     "lxml.*",
