@@ -1,4 +1,4 @@
-versao_catalogo: a7143908d91bd89a
+versao_catalogo: 028d66fafbb810bb
 croquis:
 - id: br_go_caldas_novas_atlantida
   croqui_uid: nLi2reFD2tK41e
@@ -602,16 +602,16 @@ croquis:
   cidade: Nova Friburgo / Bom Jardim
   estado: Rio de janeiro
   caminho_relativo: br_rj_nova_friburgobom_jardim_capelinha/compilado.binarypb
-  checksum_sha256_croqui: 4863c26e24b161a6b84b46d55ac0630de242313bc7d10b1ba53227d32c6fa786
+  checksum_sha256_croqui: 9004869dd8b8b434d2c36ea7ccce617266a8b2ebec6b272d8a7772c4b41f7e19
   checksum_sha256_thumbnail: e188f6665ef5d9916e72701bdfd1677c2cf22f480d626f8d6ac7d9d1fbff1230
-  timestamp_update: '2026-12-24T03:29:21Z'
+  timestamp_update: '2026-12-25T03:20:07Z'
   precomputados:
-    total_escaladas: 15
+    total_escaladas: 16
     total_setores: 1
     total_grupos: 0
-    nota_qualidade: 8498
-    total_esportivas: 15
-    tamanho_download_bytes: 10027270
+    nota_qualidade: 8807
+    total_esportivas: 16
+    tamanho_download_bytes: 10243835
   localizacao:
     latitude: -222285860
     longitude: -424249510
