@@ -216,6 +216,7 @@ class ProtobufWidgetFactory:
             from editor.core.traducoes_croqui import IDIOMAS_SUPORTADOS, rotulo_idioma
 
             combo_idioma = ComboBoxSemScroll()
+            combo_idioma.setPlaceholderText("Não informado")
             for codigo in IDIOMAS_SUPORTADOS:
                 combo_idioma.addItem(rotulo_idioma(codigo), codigo)
             combo_idioma.setMaximumWidth(240)

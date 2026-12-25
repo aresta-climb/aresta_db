@@ -2960,3 +2960,76 @@ def test_cmd_alterar_campo_poda_traducoes_em_submensagem_e_oneof_e_preserva_prim
     assert model.obter_entrada_traducao_memoria("en", "EnfAltTrad0001", "descricao") is None
     cmd_oneof.undo()
     assert model.obter_entrada_traducao_memoria("en", "EnfAltTrad0001", "descricao") is not None
+
+
+def test_cmd_alterar_campo_idioma_original_poda_sidecar_conflitante_reversivelmente() -> None:
+    """
+    Alterar `Croqui.idioma_original` para um idioma com sidecar existente poda apenas
+    o idioma conflitante de forma reversível (Undo/Redo + diário + anonimização).
+    """
+    from editor.core.traducoes_croqui import EntradaTraducao, SidecarTraducao, calcular_hash_origem
+
+    croqui = Croqui(
+        uid="CrqIdioma00001",
+        nome="Croqui Idioma",
+        idioma_original="pt-BR",
+        resumo="Texto base",
+    )
+    model = CroquiModel(croqui)
+    h = calcular_hash_origem("Texto base")
+    model.definir_sidecar_traducao_memoria(
+        "en",
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                "CrqIdioma00001": {
+                    "resumo": EntradaTraducao(texto="Base text", hash_origem=h, origem="humano")
+                }
+            },
+        ),
+    )
+    model.definir_sidecar_traducao_memoria(
+        "es",
+        SidecarTraducao(
+            idioma="es",
+            entidades={
+                "CrqIdioma00001": {
+                    "resumo": EntradaTraducao(texto="Texto base es", hash_origem=h, origem="ia")
+                }
+            },
+        ),
+    )
+
+    # 1. Trocar para idioma sem conflito ("fr") não remove nada
+    cmd_sem_conflito = CmdAlterarCampo(model, croqui, "idioma_original", "fr")
+    assert cmd_sem_conflito.traducoes_removidas_memoria == {}
+
+    # 2. Trocar para "en" captura e remove reversivelmente o sidecar "en", mantendo "es"
+    cmd_conflito = CmdAlterarCampo(model, croqui, "idioma_original", "en")
+    assert list(cmd_conflito.traducoes_removidas_memoria.keys()) == ["en"]
+    cmd_conflito.executar_redo()
+    assert croqui.idioma_original == "en"
+    assert model.obter_sidecar_traducao("en") is None
+    assert model.obter_sidecar_traducao("es") is not None
+
+    cmd_conflito.undo()
+    assert croqui.idioma_original == "pt-BR"
+    ent_rest = model.obter_entrada_traducao_memoria("en", "CrqIdioma00001", "resumo")
+    assert ent_rest is not None and ent_rest.texto == "Base text" and ent_rest.origem == "humano"
+
+    # 3. Serialização / anonimização / deserialização do diário preservam a poda reversível
+    dados_anon = cmd_conflito.serializar(anonimizado=True)
+    assert (
+        dados_anon["traducoes_removidas_memoria"]["en"]["CrqIdioma00001"]["resumo"]["texto"]
+        == f"<str len={len('Base text')}>"
+    )
+    cmd_reconst = deserializar_comando(cmd_conflito.serializar(anonimizado=False), model)
+    assert isinstance(cmd_reconst, CmdAlterarCampo)
+    cmd_reconst.executar_redo()
+    assert model.obter_sidecar_traducao("en") is None
+    cmd_reconst.undo()
+    assert model.obter_sidecar_traducao("en") is not None
+
+    # 4. Negociação hierárquica ("en-US") também poda o sidecar "en"
+    cmd_bcp47 = CmdAlterarCampo(model, croqui, "idioma_original", "en-US")
+    assert list(cmd_bcp47.traducoes_removidas_memoria.keys()) == ["en"]

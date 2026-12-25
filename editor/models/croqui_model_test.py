@@ -1662,7 +1662,9 @@ def test_buffer_traducoes_em_memoria_persiste_e_remove_i18n_apenas_ao_serializar
         uid=uid_c, id="br_mg_trad", nome="Serra Trad", idioma_original="pt", resumo="Olá"
     )
     model = CroquiModel(croqui)
+    assert model.obter_caminho_db_atual() is None
     model.definir_caminho_db(tmp_path)
+    assert model.obter_caminho_db_atual() == tmp_path
 
     sinais: list[str] = []
     model.traducoes_alteradas.connect(sinais.append)
@@ -1675,8 +1677,50 @@ def test_buffer_traducoes_em_memoria_persiste_e_remove_i18n_apenas_ao_serializar
     # Antes de salvar/extrair, nenhum arquivo existe no disco (garante Discard limpo)
     assert not (tmp_path / "i18n").exists()
 
-    # extrair_arquivos_e_serializar persiste sidecars modificados (mesmo com persistir_no_disco=False usado por salvar_croqui/aresta_salvar)
-    model.extrair_arquivos_e_serializar(tmp_path, persistir_no_disco=False)
+    # Com persistir_no_disco=False (UI thread): ZERO I/O de i18n/ no disco; devolve snapshot em traducoes_out
+    traducoes_out: dict[str, object] = {}
+    model.extrair_arquivos_e_serializar(
+        tmp_path,
+        persistir_no_disco=False,
+        traducoes_out=traducoes_out,
+    )
+    assert not (tmp_path / "i18n").exists()
+    salvos_v1 = traducoes_out["salvar"]
+    assert isinstance(salvos_v1, dict) and "en" in salvos_v1
+    assert salvos_v1["en"].entidades[uid_c]["resumo"].texto == "Hello"
+    assert traducoes_out["remover"] == set()
+
+    # Edição concorrente antes da confirmação do worker mantém o idioma sujo
+    model.definir_entrada_traducao_memoria(
+        "en", uid_c, "resumo", EntradaTraducao(texto="Hello v2", hash_origem=h, origem="humano")
+    )
+    model.confirmar_traducoes_persistidas(salvos=salvos_v1, removidos=set())
+    traducoes_out2: dict[str, object] = {}
+    model.extrair_arquivos_e_serializar(
+        tmp_path,
+        persistir_no_disco=False,
+        traducoes_out=traducoes_out2,
+    )
+    salvos_v2 = traducoes_out2["salvar"]
+    assert isinstance(salvos_v2, dict) and "en" in salvos_v2
+    assert salvos_v2["en"].entidades[uid_c]["resumo"].texto == "Hello v2"
+
+    # Confirmar com a instância atual limpa o dirty flag
+    model.confirmar_traducoes_persistidas(salvos=salvos_v2, removidos=set())
+    traducoes_out3: dict[str, object] = {}
+    model.extrair_arquivos_e_serializar(
+        tmp_path,
+        persistir_no_disco=False,
+        traducoes_out=traducoes_out3,
+    )
+    assert traducoes_out3["salvar"] == {}
+    assert traducoes_out3["remover"] == set()
+
+    # Com persistir_no_disco=True: grava diretamente no disco
+    model.definir_entrada_traducao_memoria(
+        "en", uid_c, "resumo", EntradaTraducao(texto="Hello", hash_origem=h, origem="humano")
+    )
+    model.extrair_arquivos_e_serializar(tmp_path, persistir_no_disco=True)
     arq_en = tmp_path / "i18n" / "en.yaml"
     assert arq_en.is_file()
     assert "# SPDX-License-Identifier: ODbL-1.0" in arq_en.read_text(encoding="utf-8")
@@ -1691,10 +1735,29 @@ def test_buffer_traducoes_em_memoria_persiste_e_remove_i18n_apenas_ao_serializar
     assert model2.obter_entrada_traducao_memoria("en", uid_c, "resumo") is not None
     assert "en" in model2.obter_traducoes_em_memoria()
 
-    # Remover última entrada marca tombstone e remove arquivo + pasta i18n/ vazia no salvamento
+    # Remover última entrada em modo RAM coleta tombstone em traducoes_out sem tocar no disco
     model2.definir_entrada_traducao_memoria("en", uid_c, "resumo", None)
     assert model2.obter_sidecar_traducao("en") is None
     assert arq_en.is_file()  # disco intocado antes de salvar
+    trad_rem_out: dict[str, object] = {}
+    model2.extrair_arquivos_e_serializar(
+        tmp_path,
+        persistir_no_disco=False,
+        traducoes_out=trad_rem_out,
+    )
+    assert arq_en.is_file()  # ainda intocado no modo persistir_no_disco=False
+    assert trad_rem_out["remover"] == {"en"}
+    model2.confirmar_traducoes_persistidas(salvos={}, removidos={"en"})
+    trad_rem_out2: dict[str, object] = {}
+    model2.extrair_arquivos_e_serializar(
+        tmp_path,
+        persistir_no_disco=False,
+        traducoes_out=trad_rem_out2,
+    )
+    assert trad_rem_out2["remover"] == set()
+
+    # Re-marcar tombstone e persistir direto no disco remove arquivo e pasta i18n/ vazia
+    model2.definir_sidecar_traducao_memoria("en", None)
     model2.extrair_arquivos_e_serializar(tmp_path, persistir_no_disco=True)
     assert not arq_en.exists()
     assert not (tmp_path / "i18n").exists()

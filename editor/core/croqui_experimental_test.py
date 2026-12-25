@@ -50,6 +50,7 @@ def test_criar_novo_croqui_experimental(gerenciador, storage_temp):
     assert dados["id"] == id_croqui
     assert dados["nome"] == pico
     assert dados["estado"] == estado
+    assert dados["idioma_original"] == "pt-BR"
     assert "picos" not in dados
 
     # E não deve criar repositório git local redundante na pasta do croqui experimental
@@ -589,3 +590,78 @@ def test_criar_novo_croqui_em_instalacao_limpa_com_base_sem_ref_main(
     dados = carregar_yaml((caminho_exp / "croqui_experimental.yaml").read_text(encoding="utf-8"))
     assert not dados.get("commit_base_sha")
     assert (caminho_exp / "database" / "croqui.yaml").is_file()
+
+
+def test_compilar_croqui_preserva_atualiza_e_limpa_pasta_traducoes(gerenciador) -> None:
+    """Recompilações sucessivas preservam, atualizam e limpam compilado/traducoes/ sem órfãos."""
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        calcular_hash_origem,
+        salvar_sidecar_traducao,
+    )
+
+    caminho_exp = gerenciador.criar_novo_croqui("br_mg_trad_exp", "Pico Trad", "MG", "Renato")
+    pasta_db = caminho_exp / "database"
+    compilado_dir = caminho_exp / "compilado"
+
+    dados = carregar_yaml((pasta_db / "croqui.yaml").read_text(encoding="utf-8"))
+    uid_c = dados["uid"]
+    dados["resumo"] = "Falésia clássica de quartzito."
+    from editor.core.serializacao_util import escrever_texto_se_modificado, serializar_yaml
+
+    escrever_texto_se_modificado(
+        pasta_db / "croqui.yaml", serializar_yaml(dados, incluir_cabecalho_spdx=True)
+    )
+
+    h = calcular_hash_origem(dados["resumo"])
+    salvar_sidecar_traducao(
+        pasta_db / "i18n" / "en.yaml",
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                uid_c: {
+                    "resumo": EntradaTraducao(texto="Classic crag.", hash_origem=h, origem="humano")
+                }
+            },
+        ),
+    )
+    salvar_sidecar_traducao(
+        pasta_db / "i18n" / "ar.yaml",
+        SidecarTraducao(
+            idioma="ar",
+            entidades={
+                uid_c: {
+                    "resumo": EntradaTraducao(texto="منحدر كلاسيكي.", hash_origem=h, origem="ia")
+                }
+            },
+        ),
+    )
+
+    # 1ª compilação: gera compilado/traducoes/{en,ar}.binarypb
+    gerenciador.compilar_croqui(caminho_exp)
+    assert (compilado_dir / "traducoes" / "en.binarypb").is_file()
+    assert (compilado_dir / "traducoes" / "ar.binarypb").is_file()
+    assert not (compilado_dir / "br_mg_trad_exp").exists()
+
+    # 2ª compilação após remover ar.yaml: mantém en.binarypb e remove ar.binarypb obsoleto
+    (pasta_db / "i18n" / "ar.yaml").unlink()
+    gerenciador.compilar_croqui(caminho_exp)
+    assert (compilado_dir / "traducoes" / "en.binarypb").is_file()
+    assert not (compilado_dir / "traducoes" / "ar.binarypb").exists()
+    assert not (compilado_dir / "br_mg_trad_exp").exists()
+
+    # 3ª compilação após remover último idioma: remove completamente compilado/traducoes/
+    (pasta_db / "i18n" / "en.yaml").unlink()
+    (pasta_db / "i18n").rmdir()
+    gerenciador.compilar_croqui(caminho_exp)
+    assert not (compilado_dir / "traducoes").exists()
+    assert (compilado_dir / "compilado.binarypb").is_file()
+
+    # Se compilado.binarypb foi removido mas compilado/traducoes/ residual sobrou sem sidecars,
+    # a recompilação também remove a pasta compilado/traducoes/ obsoleta
+    (compilado_dir / "compilado.binarypb").unlink()
+    (compilado_dir / "traducoes").mkdir(parents=True, exist_ok=True)
+    (compilado_dir / "traducoes" / "en.binarypb").write_bytes(b"obsoleto")
+    gerenciador.compilar_croqui(caminho_exp)
+    assert not (compilado_dir / "traducoes").exists()

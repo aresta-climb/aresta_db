@@ -217,6 +217,7 @@ def test_idioma_original_croqui_usa_combobox_sem_scroll_com_9_idiomas_autonimos(
     rotulos = [widget.itemText(i) for i in range(widget.count())]
     assert codigos == IDIOMAS_SUPORTADOS
     assert rotulos == [rotulo_idioma(c) for c in IDIOMAS_SUPORTADOS]
+    assert widget.placeholderText() == "Não informado"
 
 
 def test_spinbox_vazio_apagar_com_backspace_mantem_vazio_ao_perder_foco(qapp):

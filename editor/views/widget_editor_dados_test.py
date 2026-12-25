@@ -6986,3 +6986,119 @@ def test_widget_editor_markdown_limpar_texto_vazio_poda_oneof_e_evita_comando_es
     qapp.processEvents()
     assert not croqui2.HasField("paginas")
     assert w_md2.editor.toPlainText() == ""
+
+
+def test_widget_editor_dados_idioma_original_ausente_e_confirmacao_conflito_traducoes(
+    qapp,
+) -> None:
+    """
+    Seletor de `Croqui.idioma_original` exibe placeholder 'Não informado' quando ausente no Protobuf,
+    pede confirmação ao trocar para idioma com sidecar existente (restaurando se recusado)
+    e poda reversivelmente com Undo/Redo ao confirmar.
+    """
+    from PySide6.QtGui import QUndoStack
+    from PySide6.QtWidgets import QComboBox
+
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.core.flags_experimentais import FlagsExperimentais
+    from editor.core.traducoes_croqui import EntradaTraducao, SidecarTraducao, calcular_hash_origem
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos_mensagem import BotaoPadrao
+    from editor.views.widget_editor_dados import WidgetEditorDados
+
+    # 1. Croqui sem idioma_original -> combo inicia em currentIndex == -1 com placeholder "Não informado"
+    croqui_sem_idioma = Croqui(id="br_mg_sem_lang", uid="UidSemLang0001", nome="Sem Idioma")
+    pilha1 = QUndoStack()
+    model1 = CroquiModel(croqui_sem_idioma)
+    ctrl1 = CroquiController(model1, pilha1)
+    w1 = WidgetEditorDados(model1, ctrl1, flags_experimentais=FlagsExperimentais(traducoes=True))
+    qapp.processEvents()
+    combo1 = next(
+        c
+        for c in w1.form_padrao.findChildren(QComboBox)
+        if c.property("protobuf_field") == "idioma_original"
+    )
+    assert combo1.currentIndex() == -1
+    assert combo1.placeholderText() == "Não informado"
+
+    # Selecionar pt-BR e desfazer deve voltar ao estado não informado (-1)
+    idx_pt = combo1.findData("pt-BR")
+    combo1.setCurrentIndex(idx_pt)
+    qapp.processEvents()
+    assert croqui_sem_idioma.idioma_original == "pt-BR"
+    pilha1.undo()
+    qapp.processEvents()
+    assert croqui_sem_idioma.idioma_original == ""
+    assert combo1.currentIndex() == -1
+
+    # 2. Croqui com pt-BR e tradução em memória para 'en': cancelar mantém pt-BR e 'en'; confirmar poda reversivelmente
+    croqui2 = Croqui(
+        id="br_mg_conf_lang",
+        uid="UidConfLang001",
+        nome="Conflito Idioma",
+        idioma_original="pt-BR",
+        resumo="Resumo base",
+    )
+    pilha2 = QUndoStack()
+    model2 = CroquiModel(croqui2)
+    h = calcular_hash_origem("Resumo base")
+    model2.definir_sidecar_traducao_memoria(
+        "en",
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                "UidConfLang001": {
+                    "resumo": EntradaTraducao(texto="Base summary", hash_origem=h, origem="humano")
+                }
+            },
+        ),
+    )
+    ctrl2 = CroquiController(model2, pilha2)
+    w2 = WidgetEditorDados(model2, ctrl2, flags_experimentais=FlagsExperimentais(traducoes=True))
+    qapp.processEvents()
+    combo2 = next(
+        c
+        for c in w2.form_padrao.findChildren(QComboBox)
+        if c.property("protobuf_field") == "idioma_original"
+    )
+    assert combo2.currentData() == "pt-BR"
+
+    confirmacoes: list[str] = []
+    respostas_fila = [BotaoPadrao.No, BotaoPadrao.Yes]
+
+    def _executor_fake(_pai, _titulo, mensagem, _botoes, _padrao):
+        confirmacoes.append(mensagem)
+        return respostas_fila.pop(0)
+
+    w2.form_padrao._executor_confirmacao_idioma = _executor_fake
+
+    # Recusa: restaura pt-BR e mantém sidecar 'en'
+    idx_en = combo2.findData("en")
+    combo2.setCurrentIndex(idx_en)
+    qapp.processEvents()
+    assert len(confirmacoes) == 1
+    assert "EN · English" in confirmacoes[0]
+    assert croqui2.idioma_original == "pt-BR"
+    assert combo2.currentData() == "pt-BR"
+    assert model2.obter_sidecar_traducao("en") is not None
+
+    # Confirmação: troca para 'en', remove sidecar 'en' e permite Undo/Redo completo
+    combo2.setCurrentIndex(idx_en)
+    qapp.processEvents()
+    assert len(confirmacoes) == 2
+    assert croqui2.idioma_original == "en"
+    assert combo2.currentData() == "en"
+    assert model2.obter_sidecar_traducao("en") is None
+
+    pilha2.undo()
+    qapp.processEvents()
+    assert croqui2.idioma_original == "pt-BR"
+    assert combo2.currentData() == "pt-BR"
+    assert model2.obter_sidecar_traducao("en") is not None
+
+    # Trocar para idioma sem conflito ('fr') não exibe diálogo de confirmação
+    combo2.setCurrentIndex(combo2.findData("fr"))
+    qapp.processEvents()
+    assert len(confirmacoes) == 2
+    assert croqui2.idioma_original == "fr"

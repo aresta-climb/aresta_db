@@ -487,6 +487,16 @@ class PaginaTraducoes(PaginaBase):
         if self.editor is not None:
             self.editor.carregar_dados(model, historico)
 
+    def forcar_consolidacao_pendente(self) -> None:
+        """Consolida imediatamente edições pendentes no temporizador do editor de traduções."""
+        if self.editor is not None and hasattr(self.editor, "forcar_consolidacao_pendente"):
+            self.editor.forcar_consolidacao_pendente()
+
+    def encerrar_recursos(self) -> None:
+        """Descarta timers pendentes e desconecta sinais do editor de traduções."""
+        if self.editor is not None and hasattr(self.editor, "encerrar_recursos"):
+            self.editor.encerrar_recursos()
+
 
 class JanelaPrincipal(QMainWindow):
     # Sinal emitido quando o usuário deseja voltar para a tela de carregamento
@@ -561,6 +571,7 @@ class JanelaPrincipal(QMainWindow):
         self.historico.obter_pilha().cleanChanged.connect(self._on_clean_changed)
 
         self._salvando: bool = False
+        self._traducoes_em_salvamento: tuple[dict[str, Any], set[str]] | None = None
         self._operacoes_disco_pausadas: int = 0
         self._monitor_inatividade_estava_ativo: bool = False
         self._publish_controller: Any | None = None
@@ -993,6 +1004,9 @@ class JanelaPrincipal(QMainWindow):
         self.stack.setCurrentWidget(self.pagina_painel)
 
     def _trocar_pagina(self, indice: int) -> None:
+        if hasattr(self, "pagina_traducoes") and self.pagina_traducoes is not None:
+            self.pagina_traducoes.forcar_consolidacao_pendente()
+
         for i, acao in enumerate(self.grupo_nav):
             acao.setChecked(i == indice)
 
@@ -1457,7 +1471,7 @@ class JanelaPrincipal(QMainWindow):
                 self.sincronizar_croqui(silencioso=True)
 
     def _forcar_consolidacao_dados_pendente(self) -> None:
-        """Consolida imediatamente edições com temporizador pendente na aba Dados."""
+        """Consolida imediatamente edições com temporizador pendente nas abas Dados e Traduções."""
         if (
             self.pagina_dados.tem_editor_instanciado()
             and self.pagina_dados.editor_dados
@@ -1465,6 +1479,8 @@ class JanelaPrincipal(QMainWindow):
             and self.pagina_dados.editor_dados.form_padrao
         ):
             self.pagina_dados.editor_dados.form_padrao.forcar_consolidacao_pendente()
+        if hasattr(self, "pagina_traducoes") and self.pagina_traducoes is not None:
+            self.pagina_traducoes.forcar_consolidacao_pendente()
 
     def desfazer(self) -> None:
         """Consolida qualquer edição pendente (ex: debounce de Markdown) e executa Undo."""
@@ -1548,11 +1564,13 @@ class JanelaPrincipal(QMainWindow):
         try:
             cache_md_memoria: dict[str, tuple[dict[str, Any] | None, str]] = {}
             corpos_brutos_md: dict[str, str] = {}
+            traducoes_memoria: dict[str, Any] = {}
             if self.croqui_model is not None:
                 self.croqui_data = self.croqui_model.extrair_arquivos_e_serializar(
                     caminho_db,
                     cache_md_out=cache_md_memoria,
                     corpos_brutos_md_out=corpos_brutos_md,
+                    traducoes_out=traducoes_memoria,
                     persistir_no_disco=False,
                 )
 
@@ -1584,6 +1602,10 @@ class JanelaPrincipal(QMainWindow):
 
             from editor.core.worker import TarefaSalvamento
 
+            traducoes_salvar = dict(traducoes_memoria.get("salvar") or {})
+            traducoes_remover = set(traducoes_memoria.get("remover") or set())
+            self._traducoes_em_salvamento = (traducoes_salvar, traducoes_remover)
+
             self._worker_salvar = TarefaSalvamento(
                 self.workspace,
                 self.storage,
@@ -1594,6 +1616,8 @@ class JanelaPrincipal(QMainWindow):
                 undo_index,
                 cache_md=copy.deepcopy(cache_md_memoria),
                 corpos_brutos_md=dict(corpos_brutos_md),
+                traducoes_salvar=traducoes_salvar,
+                traducoes_remover=traducoes_remover,
             )
             self._worker_salvar.sucesso.connect(self._on_salvar_sucesso)
             self._worker_salvar.erro.connect(self._on_salvar_erro)
@@ -1685,6 +1709,16 @@ class JanelaPrincipal(QMainWindow):
         database_modificado: bool = False,
     ) -> None:
         self._salvando = False
+        if self._traducoes_em_salvamento is not None:
+            salvos_trad, removidos_trad = self._traducoes_em_salvamento
+            self._traducoes_em_salvamento = None
+            if self.croqui_model is not None and hasattr(
+                self.croqui_model, "confirmar_traducoes_persistidas"
+            ):
+                self.croqui_model.confirmar_traducoes_persistidas(
+                    salvos=salvos_trad,
+                    removidos=removidos_trad,
+                )
         if self.label_status_salvamento:
             self.label_status_salvamento.hide()
 
@@ -1743,6 +1777,7 @@ class JanelaPrincipal(QMainWindow):
 
     def _on_salvar_erro(self, erro_msg: str | Exception, traceback_detalhado: str = "") -> None:
         self._salvando = False
+        self._traducoes_em_salvamento = None
         if self.label_status_salvamento:
             self.label_status_salvamento.hide()
 
@@ -2365,9 +2400,12 @@ class JanelaPrincipal(QMainWindow):
             self.pagina_navegacao.encerrar_recursos()
         if hasattr(self, "pagina_betas") and self.pagina_betas is not None:
             self.pagina_betas.encerrar_recursos()
+        if hasattr(self, "pagina_traducoes") and self.pagina_traducoes is not None:
+            self.pagina_traducoes.encerrar_recursos()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Intercepta o fechamento da janela para verificar modificações."""
+        self._forcar_consolidacao_dados_pendente()
         if hasattr(self, "historico") and self.historico:
             self.historico.flush_diario_pendente()
 

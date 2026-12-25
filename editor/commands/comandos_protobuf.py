@@ -1116,6 +1116,25 @@ class CmdAlterarCampo(ComandoEditor):
                     item_substituto=item_novo,
                 )
                 self.traducoes_removidas_memoria.update(orfas_trad)
+        elif (
+            caminho_msg is None
+            and traducoes_removidas_memoria is None
+            and self.modalidade == "primitivo"
+            and self.campo_nome == "idioma_original"
+            and isinstance(self.valor_novo, str)
+            and self.valor_novo.strip()
+            and hasattr(self.model, "obter_traducoes_em_memoria")
+        ):
+            traducoes_mem = self.model.obter_traducoes_em_memoria()
+            if traducoes_mem:
+                from editor.core.traducoes_croqui import (
+                    obter_traducoes_conflitantes_idioma_original,
+                )
+
+                conflitantes = obter_traducoes_conflitantes_idioma_original(
+                    self.valor_novo, traducoes_mem
+                )
+                self.traducoes_removidas_memoria.update(conflitantes)
         self.setText(f"Alterar {self.campo_nome}")
 
     def _garantir_modalidade_inferida(self, msg: Any) -> None:

@@ -772,6 +772,8 @@ class TarefaSalvamento(QThread):
         *,
         cache_md: dict[str, tuple[dict[str, Any] | None, str]] | None = None,
         corpos_brutos_md: dict[str, str] | None = None,
+        traducoes_salvar: dict[str, Any] | None = None,
+        traducoes_remover: set[str] | None = None,
     ) -> None:
         super().__init__()
         self.workspace: Any = workspace
@@ -786,6 +788,12 @@ class TarefaSalvamento(QThread):
         )
         self.corpos_brutos_md: dict[str, str] = (
             corpos_brutos_md if corpos_brutos_md is not None else {}
+        )
+        self.traducoes_salvar: dict[str, Any] = (
+            dict(traducoes_salvar) if traducoes_salvar is not None else {}
+        )
+        self.traducoes_remover: set[str] = (
+            set(traducoes_remover) if traducoes_remover is not None else set()
         )
 
     def run(self) -> None:
@@ -808,6 +816,8 @@ class TarefaSalvamento(QThread):
                 self.croqui_data,
                 cache_md=self.cache_md,
                 corpos_brutos_md=self.corpos_brutos_md,
+                traducoes_salvar=self.traducoes_salvar,
+                traducoes_remover=self.traducoes_remover,
             ) as ctx_deploy:
                 try:
                     resultado_proc = self.workspace.processar_renomeacao_e_compilacao(

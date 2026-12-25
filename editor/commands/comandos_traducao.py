@@ -36,6 +36,8 @@ def _mascarar_texto_anonimizado(texto: str | None) -> str | None:
 class ComandoSalvarTraducao(ComandoEditor):
     """Salva, atualiza ou remove (quando texto vazio) uma única tradução no buffer em memória."""
 
+    ID_COMANDO = 1009
+
     def __init__(
         self,
         model: CroquiModel,
@@ -46,6 +48,8 @@ class ComandoSalvarTraducao(ComandoEditor):
         hash_origem: str,
         origem: str = "humano",
         *,
+        pode_mesclar: bool = False,
+        session_id: int | str | None = None,
         texto_anterior: str | None = None,
         hash_anterior: str | None = None,
         origem_anterior: str | None = None,
@@ -60,6 +64,8 @@ class ComandoSalvarTraducao(ComandoEditor):
         self.texto_novo = texto_novo
         self.hash_origem = hash_origem.strip().lower()
         self.origem: str = _normalizar_origem(origem)
+        self.pode_mesclar: bool = bool(pode_mesclar or (session_id is not None))
+        self.session_id: int | str | None = session_id
 
         if entrada_anterior_existe is None:
             atual = model.obter_entrada_traducao_memoria(self.idioma, self.uid, self.campo)
@@ -82,6 +88,29 @@ class ComandoSalvarTraducao(ComandoEditor):
             )
 
         self.setText(f"Traduzir [{self.idioma}] {self.campo}")
+
+    def id(self) -> int:
+        """Retorna identificador de mesclagem quando o comando pode coalescer digitação."""
+        return self.ID_COMANDO if self.pode_mesclar else -1
+
+    def mergeWith(self, outro: QUndoCommand) -> bool:
+        """Mescla digitações consecutivas na mesma sessão de foco para o mesmo campo/idioma."""
+        if not isinstance(outro, ComandoSalvarTraducao):
+            return False
+        if not self.pode_mesclar or not outro.pode_mesclar:
+            return False
+        if (
+            self.idioma != outro.idioma
+            or self.uid != outro.uid
+            or self.campo != outro.campo
+            or self.session_id != outro.session_id
+        ):
+            return False
+        self.texto_novo = outro.texto_novo
+        self.hash_origem = outro.hash_origem
+        self.origem = outro.origem
+        self.executar_redo()
+        return True
 
     def executar_redo(self) -> None:
         """Aplica a nova entrada (ou remove se texto vazio) no buffer de traduções."""
@@ -125,6 +154,8 @@ class ComandoSalvarTraducao(ComandoEditor):
             "texto_novo": texto_novo,
             "hash_origem": self.hash_origem,
             "origem": self.origem,
+            "pode_mesclar": self.pode_mesclar,
+            "session_id": self.session_id,
             "entrada_anterior_existe": self.entrada_anterior_existe,
             "texto_anterior": texto_ant,
             "hash_anterior": self.hash_anterior,
@@ -142,6 +173,8 @@ class ComandoSalvarTraducao(ComandoEditor):
             texto_novo=str(dados["texto_novo"]),
             hash_origem=str(dados["hash_origem"]),
             origem=_normalizar_origem(dados.get("origem")),
+            pode_mesclar=bool(dados.get("pode_mesclar", False)),
+            session_id=dados.get("session_id"),
             texto_anterior=dados.get("texto_anterior"),
             hash_anterior=dados.get("hash_anterior"),
             origem_anterior=dados.get("origem_anterior"),

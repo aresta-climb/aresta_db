@@ -1068,3 +1068,133 @@ def test_podar_sidecar_traducao_e_podar_traducoes_orfas_disco(tmp_path: Path) ->
         is True
     )
     assert not (tmp_path / "i18n").exists()
+
+
+def test_diagnosticar_idioma_resumir_progresso_e_conflitos_idioma_original() -> None:
+    """
+    Valida diagnóstico isolado de um único idioma, resumo leve de progresso por idioma
+    e detecção de traduções conflitantes ao alterar `idioma_original` (incluindo negociação BCP 47).
+    """
+    from editor.core.traducoes_croqui import (
+        ResumoIdiomaTraducao,
+        diagnosticar_idioma_traducoes,
+        obter_traducoes_conflitantes_idioma_original,
+        resumir_progresso_idiomas,
+    )
+
+    dados = {
+        "uid": "CrqInc00000001",
+        "nome": "Serra Incremental",
+        "idioma_original": "pt-BR",
+        "resumo": "Resumo original",
+        "setores_ou_grupos": [
+            {
+                "setor": {
+                    "conteudo": {
+                        "uid": "SetInc00000001",
+                        "nome": "Setor A",
+                        "descricao": "Descrição original",
+                    }
+                }
+            },
+            {
+                "setor": {
+                    "conteudo": {
+                        "uid": "SetInc00000002",
+                        "nome": "Setor B",
+                        "descricao": "Descrição B",
+                    }
+                }
+            },
+        ],
+    }
+    campos = extrair_campos_traduziveis_croqui(dados)
+    assert len(campos) == 3
+
+    sidecars = {
+        "en": SidecarTraducao(
+            idioma="en",
+            entidades={
+                "CrqInc00000001": {
+                    "resumo": EntradaTraducao(
+                        texto="Original summary",
+                        hash_origem=campos[0].hash_origem,
+                        origem="humano",
+                    )
+                },
+                "SetInc00000001": {
+                    "descricao": EntradaTraducao(
+                        texto="Old sector A",
+                        hash_origem="0000000000000000",
+                        origem="humano",
+                    )
+                },
+            },
+        ),
+        "es": SidecarTraducao(
+            idioma="es",
+            entidades={
+                "CrqInc00000001": {
+                    "resumo": EntradaTraducao(
+                        texto="Resumen",
+                        hash_origem=campos[0].hash_origem,
+                        origem="ia",
+                    )
+                },
+                "SetInc00000001": {
+                    "descricao": EntradaTraducao(
+                        texto="Descripción A",
+                        hash_origem=campos[1].hash_origem,
+                        origem="ia",
+                    )
+                },
+                "SetInc00000002": {
+                    "descricao": EntradaTraducao(
+                        texto="Descripción B",
+                        hash_origem=campos[2].hash_origem,
+                        origem="humano",
+                    )
+                },
+            },
+        ),
+    }
+
+    # 1. Diagnóstico de um único idioma preserva status e origem_anterior
+    itens_en = diagnosticar_idioma_traducoes(campos, sidecars["en"], "en")
+    assert [i.status for i in itens_en] == ["humano", "desatualizada", "faltando"]
+    assert itens_en[0].traducao_atual == "Original summary"
+    assert itens_en[1].traducao_anterior == "Old sector A"
+    assert itens_en[1].origem_anterior == "humano"
+    assert itens_en[2].traducao_atual == ""
+
+    itens_ar = diagnosticar_idioma_traducoes(campos, None, "ar")
+    assert all(i.status == "faltando" and i.idioma == "ar" for i in itens_ar)
+    assert len(itens_ar) == 3
+
+    # 2. Resumo leve por idioma retorna contagens exatas para cada idioma-alvo
+    alvos = idiomas_alvo_para("pt-BR")
+    resumos = resumir_progresso_idiomas(campos, sidecars, alvos)
+    assert resumos["en"] == ResumoIdiomaTraducao(
+        idioma="en", total=3, atualizados=1, desatualizados=1, faltando=1
+    )
+    assert resumos["es"] == ResumoIdiomaTraducao(
+        idioma="es", total=3, atualizados=3, desatualizados=0, faltando=0
+    )
+    assert resumos["ar"] == ResumoIdiomaTraducao(
+        idioma="ar", total=3, atualizados=0, desatualizados=0, faltando=3
+    )
+
+    # 3. Detecção de conflito ao alterar idioma_original (exato, hierárquico BCP 47 e casos sem conflito)
+    conflito_en = obter_traducoes_conflitantes_idioma_original("en", sidecars)
+    assert list(conflito_en.keys()) == ["en"]
+    assert conflito_en["en"]["CrqInc00000001"]["resumo"]["texto"] == "Original summary"
+    assert conflito_en["en"]["SetInc00000001"]["descricao"]["origem"] == "humano"
+
+    conflito_en_us = obter_traducoes_conflitantes_idioma_original("en-US", sidecars)
+    assert conflito_en_us == conflito_en
+
+    assert obter_traducoes_conflitantes_idioma_original("fr", sidecars) == {}
+    assert obter_traducoes_conflitantes_idioma_original("ca", sidecars) == {}
+    assert obter_traducoes_conflitantes_idioma_original("", sidecars) == {}
+    assert obter_traducoes_conflitantes_idioma_original("en", None) == {}
+    assert obter_traducoes_conflitantes_idioma_original("en", {}) == {}

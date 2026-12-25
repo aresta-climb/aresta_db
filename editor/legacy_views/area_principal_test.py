@@ -4121,3 +4121,135 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
         timer.stop()
         janela._forcar_fechamento = True
         janela.close()
+
+
+def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_fechar(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Jornada real ponta a ponta (sem mocks internos):
+    criar_novo_croqui -> JanelaPrincipal -> edição com debounce + troca de aba/idioma ->
+    salvamento assíncrono em background (zero I/O na UI) -> compilado/traducoes/*.binarypb ->
+    2ª recompilação removendo idioma -> troca de idioma_original com confirmação + 3ª compilação
+    limpando compilado/traducoes/ -> Undo/Redo + teardown limpo.
+    """
+    from PySide6.QtWidgets import QComboBox
+
+    from editor.core.croqui_experimental import GerenciadorCroquiExperimental
+    from editor.core.flags_experimentais import FlagsExperimentais
+    from editor.core.storage import GerenciadorCaminhos
+    from editor.core.workspace import ExperimentalWorkspace
+    from editor.views.dialogos_mensagem import BotaoPadrao
+
+    storage = GerenciadorCaminhos()
+    storage.obter_diretorio_base = lambda: tmp_path / "aresta_e2e"  # type: ignore[method-assign]
+    storage.inicializar_diretorios()
+
+    gerenciador = GerenciadorCroquiExperimental(storage)
+    caminho_exp = gerenciador.criar_novo_croqui("br_mg_e2e_trad", "Pico Jornada", "MG", "Renato")
+    pasta_db = caminho_exp / "database"
+    pasta_comp = caminho_exp / "compilado"
+
+    ws = ExperimentalWorkspace(caminho_exp)
+    janela = JanelaPrincipal(
+        storage=storage,
+        workspace=ws,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        carregar_catalogo_ia_automatico=False,
+        flags_experimentais=FlagsExperimentais(traducoes=True),
+    )
+    qtbot.addWidget(janela)
+    try:
+        assert janela.croqui_model is not None and janela.croqui_controller is not None
+        croqui_ro = janela.croqui_model.obter_croqui_readonly()
+        assert croqui_ro.idioma_original == "pt-BR"
+
+        # 1. Define um campo traduzível
+        janela.croqui_controller.alterar_primitivo(
+            croqui_ro, "resumo", None, "Falésia clássica de calcário."
+        )
+
+        # 2. Abre aba Traduções e traduz EN e AR sem esperar 250ms de debounce
+        janela._trocar_pagina(7)
+        editor_trad = janela.pagina_traducoes.editor
+        assert editor_trad is not None
+        assert editor_trad.combo_idioma.currentData() == "en"
+        editor_trad.editor_traducao.setPlainText("Classic limestone crag.")
+
+        # Troca para AR -> consolida EN automaticamente sem perder digitação
+        editor_trad.combo_idioma.setCurrentIndex(editor_trad.combo_idioma.findData("ar"))
+        ent_en = janela.croqui_model.obter_entrada_traducao_memoria("en", croqui_ro.uid, "resumo")
+        assert ent_en is not None and ent_en.texto == "Classic limestone crag."
+
+        editor_trad.editor_traducao.setPlainText("منحدر كلاسيكي.")
+        # Troca de aba para Painel -> consolida AR automaticamente
+        janela._trocar_pagina(0)
+        ent_ar = janela.croqui_model.obter_entrada_traducao_memoria("ar", croqui_ro.uid, "resumo")
+        assert ent_ar is not None and ent_ar.texto == "منحدر كلاسيكي."
+
+        # Zero I/O de disco antes de salvar
+        assert not (pasta_db / "i18n").exists()
+
+        # 3. 1º Salvamento em background -> persiste i18n/{en,ar}.yaml e compila compilado/traducoes/{en,ar}.binarypb
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=15000):
+            janela.salvar_croqui()
+        assert (pasta_db / "i18n" / "en.yaml").is_file()
+        assert (pasta_db / "i18n" / "ar.yaml").is_file()
+        assert (pasta_comp / "traducoes" / "en.binarypb").is_file()
+        assert (pasta_comp / "traducoes" / "ar.binarypb").is_file()
+        assert not (pasta_comp / "br_mg_e2e_trad").exists()
+
+        # 4. Remove tradução AR e faz 2º salvamento -> remove ar.yaml e compilado/traducoes/ar.binarypb
+        janela._trocar_pagina(7)
+        editor_trad.combo_idioma.setCurrentIndex(editor_trad.combo_idioma.findData("ar"))
+        qtbot.mouseClick(editor_trad.btn_limpar, Qt.MouseButton.LeftButton)
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=15000):
+            janela.salvar_croqui()
+        assert not (pasta_db / "i18n" / "ar.yaml").exists()
+        assert (pasta_db / "i18n" / "en.yaml").is_file()
+        assert (pasta_comp / "traducoes" / "en.binarypb").is_file()
+        assert not (pasta_comp / "traducoes" / "ar.binarypb").exists()
+
+        # 5. Troca idioma_original para 'en' na aba Dados (com confirmação) e salva -> limpa i18n/ e compilado/traducoes/
+        janela._trocar_pagina(1)
+        form_dados = janela.pagina_dados.editor_dados.form_padrao
+        confirmacoes: list[str] = []
+        form_dados._executor_confirmacao_idioma = lambda _p, _t, m, _b, _d: (
+            confirmacoes.append(m) or BotaoPadrao.Yes
+        )
+        combo_idioma_orig = next(
+            c
+            for c in form_dados.findChildren(QComboBox)
+            if c.property("protobuf_field") == "idioma_original"
+        )
+        combo_idioma_orig.setCurrentIndex(combo_idioma_orig.findData("en"))
+        assert len(confirmacoes) == 1
+        assert janela.croqui_model.obter_sidecar_traducao("en") is None
+
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=15000):
+            janela.salvar_croqui()
+        assert not (pasta_db / "i18n").exists()
+        assert not (pasta_comp / "traducoes").exists()
+
+        # 6. Undo restaura idioma_original='pt-BR' e sidecar 'en'; desfazer consolida debounce pendente em Traduções
+        janela.desfazer()
+        assert janela.croqui_model.obter_croqui_readonly().idioma_original == "pt-BR"
+        assert janela.croqui_model.obter_sidecar_traducao("en") is not None
+
+        janela._trocar_pagina(7)
+        editor_trad.combo_idioma.setCurrentIndex(editor_trad.combo_idioma.findData("en"))
+        editor_trad.editor_traducao.setPlainText("Temp pending before undo")
+        # Chama desfazer imediatamente com timer pendente -> consolida antes de desfazer (volta para Classic limestone crag.)
+        janela.desfazer()
+        ent_pos_undo = janela.croqui_model.obter_entrada_traducao_memoria(
+            "en", croqui_ro.uid, "resumo"
+        )
+        assert ent_pos_undo is not None and ent_pos_undo.texto == "Classic limestone crag."
+    finally:
+        janela._forcar_fechamento = True
+        janela.close()
+
+    # 7. Teardown desconectou sinais e encerrou recursos da aba Traduções
+    assert janela.pagina_traducoes.editor is not None
+    assert janela.pagina_traducoes.editor._model is None

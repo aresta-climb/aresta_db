@@ -121,6 +121,17 @@ class ItemDiagnosticoTraducao:
 
 
 @dataclass(frozen=True)
+class ResumoIdiomaTraducao:
+    """Contagem leve de cobertura de tradução para um único idioma-alvo."""
+
+    idioma: str
+    total: int
+    atualizados: int
+    desatualizados: int
+    faltando: int
+
+
+@dataclass(frozen=True)
 class RelatorioTraducoesCroqui:
     """Diagnóstico consolidado das traduções de um croqui nos 8 idiomas-alvo."""
 
@@ -1074,6 +1085,140 @@ def compilar_pacote_traducao(
     return pacote
 
 
+def diagnosticar_idioma_traducoes(
+    campos_originais: Sequence[CampoOriginalTraduzivel],
+    sidecar: SidecarTraducao | None,
+    idioma: str,
+) -> list[ItemDiagnosticoTraducao]:
+    """Diagnostica o estado de tradução de `campos_originais` para um único idioma-alvo."""
+    itens: list[ItemDiagnosticoTraducao] = []
+    entidades = sidecar.entidades if sidecar is not None else {}
+    for campo in campos_originais:
+        campos_ent = entidades.get(campo.uid)
+        entrada = campos_ent.get(campo.campo) if campos_ent is not None else None
+        if entrada is None:
+            itens.append(
+                ItemDiagnosticoTraducao(
+                    uid=campo.uid,
+                    campo=campo.campo,
+                    tipo_entidade=campo.tipo_entidade,
+                    contexto_legivel=campo.contexto_legivel,
+                    idioma=idioma,
+                    status="faltando",
+                    texto_original=campo.texto_original,
+                    hash_origem=campo.hash_origem,
+                    eh_markdown=campo.eh_markdown,
+                )
+            )
+        elif entrada.hash_origem != campo.hash_origem:
+            itens.append(
+                ItemDiagnosticoTraducao(
+                    uid=campo.uid,
+                    campo=campo.campo,
+                    tipo_entidade=campo.tipo_entidade,
+                    contexto_legivel=campo.contexto_legivel,
+                    idioma=idioma,
+                    status="desatualizada",
+                    texto_original=campo.texto_original,
+                    hash_origem=campo.hash_origem,
+                    eh_markdown=campo.eh_markdown,
+                    traducao_atual=entrada.texto,
+                    traducao_anterior=entrada.texto,
+                    origem_anterior=entrada.origem,
+                )
+            )
+        else:
+            itens.append(
+                ItemDiagnosticoTraducao(
+                    uid=campo.uid,
+                    campo=campo.campo,
+                    tipo_entidade=campo.tipo_entidade,
+                    contexto_legivel=campo.contexto_legivel,
+                    idioma=idioma,
+                    status=entrada.origem,
+                    texto_original=campo.texto_original,
+                    hash_origem=campo.hash_origem,
+                    eh_markdown=campo.eh_markdown,
+                    traducao_atual=entrada.texto,
+                )
+            )
+    return itens
+
+
+def resumir_progresso_idiomas(
+    campos_originais: Sequence[CampoOriginalTraduzivel],
+    traducoes_em_memoria: Mapping[str, SidecarTraducao] | None,
+    idiomas_alvo: Sequence[str],
+) -> dict[str, ResumoIdiomaTraducao]:
+    """Calcula contadores leves de progresso por idioma sem alocar `ItemDiagnosticoTraducao`."""
+    sidecars = traducoes_em_memoria or {}
+    total = len(campos_originais)
+    resumos: dict[str, ResumoIdiomaTraducao] = {}
+    for locale in idiomas_alvo:
+        sidecar = sidecars.get(locale)
+        if sidecar is None or not sidecar.entidades:
+            resumos[locale] = ResumoIdiomaTraducao(
+                idioma=locale,
+                total=total,
+                atualizados=0,
+                desatualizados=0,
+                faltando=total,
+            )
+            continue
+        entidades = sidecar.entidades
+        atualizados = 0
+        desatualizados = 0
+        faltando = 0
+        for campo in campos_originais:
+            campos_ent = entidades.get(campo.uid)
+            entrada = campos_ent.get(campo.campo) if campos_ent is not None else None
+            if entrada is None:
+                faltando += 1
+            elif entrada.hash_origem != campo.hash_origem:
+                desatualizados += 1
+            else:
+                atualizados += 1
+        resumos[locale] = ResumoIdiomaTraducao(
+            idioma=locale,
+            total=total,
+            atualizados=atualizados,
+            desatualizados=desatualizados,
+            faltando=faltando,
+        )
+    return resumos
+
+
+def obter_traducoes_conflitantes_idioma_original(
+    novo_idioma_original: str,
+    traducoes_em_memoria: Mapping[str, SidecarTraducao] | None,
+) -> dict[str, dict[str, dict[str, dict[str, str]]]]:
+    """
+    Retorna o snapshot serializável do sidecar em memória que conflita com `novo_idioma_original`
+    via negociação hierárquica BCP 47, ou `{}` se não houver conflito.
+    """
+    if not novo_idioma_original or not traducoes_em_memoria:
+        return {}
+    equivalente = resolver_idioma_suportado(novo_idioma_original)
+    if equivalente is None:
+        return {}
+    sidecar = traducoes_em_memoria.get(equivalente)
+    if sidecar is None or not sidecar.entidades:
+        return {}
+    entidades_snap: dict[str, dict[str, dict[str, str]]] = {
+        uid: {
+            campo: {
+                "texto": entrada.texto,
+                "hash_origem": entrada.hash_origem,
+                "origem": entrada.origem,
+            }
+            for campo, entrada in sorted(campos_ent.items())
+        }
+        for uid, campos_ent in sorted(sidecar.entidades.items())
+        if campos_ent
+    }
+    return {equivalente: entidades_snap} if entidades_snap else {}
+
+
 def diagnosticar_traducoes_croqui(
     dados_croqui: Mapping[str, Any] | Message,
     *,
@@ -1121,62 +1266,15 @@ def diagnosticar_traducoes_croqui(
     faltando = 0
 
     for locale in alvos:
-        sidecar_loc = sidecars.get(locale)
-        for campo in campos:
-            entrada = (
-                sidecar_loc.entidades.get(campo.uid, {}).get(campo.campo)
-                if sidecar_loc is not None
-                else None
-            )
-            if entrada is None:
+        itens_loc = diagnosticar_idioma_traducoes(campos, sidecars.get(locale), locale)
+        for item in itens_loc:
+            if item.status == "faltando":
                 faltando += 1
-                itens.append(
-                    ItemDiagnosticoTraducao(
-                        uid=campo.uid,
-                        campo=campo.campo,
-                        tipo_entidade=campo.tipo_entidade,
-                        contexto_legivel=campo.contexto_legivel,
-                        idioma=locale,
-                        status="faltando",
-                        texto_original=campo.texto_original,
-                        hash_origem=campo.hash_origem,
-                        eh_markdown=campo.eh_markdown,
-                    )
-                )
-            elif entrada.hash_origem != campo.hash_origem:
+            elif item.status == "desatualizada":
                 desatualizados += 1
-                itens.append(
-                    ItemDiagnosticoTraducao(
-                        uid=campo.uid,
-                        campo=campo.campo,
-                        tipo_entidade=campo.tipo_entidade,
-                        contexto_legivel=campo.contexto_legivel,
-                        idioma=locale,
-                        status="desatualizada",
-                        texto_original=campo.texto_original,
-                        hash_origem=campo.hash_origem,
-                        eh_markdown=campo.eh_markdown,
-                        traducao_atual=entrada.texto,
-                        traducao_anterior=entrada.texto,
-                        origem_anterior=entrada.origem,
-                    )
-                )
             else:
                 atualizados += 1
-                itens.append(
-                    ItemDiagnosticoTraducao(
-                        uid=campo.uid,
-                        campo=campo.campo,
-                        tipo_entidade=campo.tipo_entidade,
-                        contexto_legivel=campo.contexto_legivel,
-                        idioma=locale,
-                        status=entrada.origem,
-                        texto_original=campo.texto_original,
-                        hash_origem=campo.hash_origem,
-                        eh_markdown=campo.eh_markdown,
-                        traducao_atual=entrada.texto,
-                    )
-                )
+        itens.extend(itens_loc)
 
     return RelatorioTraducoesCroqui(
         idioma_original=idioma_orig,
