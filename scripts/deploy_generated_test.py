@@ -2323,6 +2323,93 @@ class DeployGeneratedTest(unittest.TestCase):
             self.assertEqual(ext, [])
             self.assertFalse((dest_so_orfao / "traducoes").exists())
 
+    def test_contexto_memoria_deploy_persiste_e_remove_traducoes_antes_de_corrigir_database(
+        self,
+    ):
+        """ContextoMemoriaDeploy persiste/remove i18n/ antes de corrigir_database e no fallback."""
+        import tempfile
+
+        from editor.core.traducoes_croqui import (
+            EntradaTraducao,
+            SidecarTraducao,
+            calcular_hash_origem,
+            salvar_sidecar_traducao,
+        )
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            db_dir = tmp_path / "database"
+            out_dir = tmp_path / "generated"
+            c_dir = db_dir / "br_mg_ctx_i18n"
+            c_dir.mkdir(parents=True)
+
+            uid_c = gerar_uid()
+            h_res = calcular_hash_origem("Summary in English")
+            # Cenário crítico: disco ainda tem i18n/en.yaml, mas em memória o idioma_original
+            # mudou para 'en', removendo 'en' e adicionando 'pt-BR'
+            salvar_sidecar_traducao(
+                c_dir / "i18n" / "en.yaml",
+                SidecarTraducao(
+                    idioma="en",
+                    entidades={
+                        uid_c: {
+                            "resumo": EntradaTraducao(
+                                texto="Old en", hash_origem=h_res, origem="humano"
+                            )
+                        }
+                    },
+                ),
+            )
+            croqui_data = {
+                "uid": uid_c,
+                "id": "br_mg_ctx_i18n",
+                "nome": "Contexto I18n",
+                "idioma_original": "en",
+                "resumo": "Summary in English",
+                "ultima_migracao": obter_ultima_versao_migracao(),
+            }
+            sidecar_pt = SidecarTraducao(
+                idioma="pt-BR",
+                entidades={
+                    uid_c: {
+                        "resumo": EntradaTraducao(
+                            texto="Resumo em português", hash_origem=h_res, origem="humano"
+                        )
+                    }
+                },
+            )
+
+            with deploy_generated.usar_contexto_memoria_deploy(
+                [c_dir],
+                croqui_data,
+                traducoes_salvar={"pt-BR": sidecar_pt},
+                traducoes_remover={"en"},
+            ) as ctx:
+                deploy_generated.deploy(
+                    out_dir,
+                    target_paths=[c_dir],
+                    database_dir=db_dir,
+                    is_producao=False,
+                    sair_ao_falhar=False,
+                )
+                self.assertTrue(ctx.traducoes_persistidas)
+
+            self.assertFalse((c_dir / "i18n" / "en.yaml").exists())
+            self.assertTrue((c_dir / "i18n" / "pt-BR.yaml").is_file())
+            self.assertTrue((out_dir / "br_mg_ctx_i18n" / "traducoes" / "pt-BR.binarypb").is_file())
+            self.assertFalse((out_dir / "br_mg_ctx_i18n" / "traducoes" / "en.binarypb").exists())
+
+            # Fallback direto via persistir_contexto_memoria_no_disco remove último idioma e pasta i18n/
+            ctx_fallback = deploy_generated.ContextoMemoriaDeploy(
+                croqui_data=croqui_data,
+                traducoes_remover={"pt-BR"},
+            )
+            deploy_generated.persistir_contexto_memoria_no_disco(c_dir, ctx_fallback)
+            self.assertTrue(ctx_fallback.traducoes_persistidas)
+            self.assertFalse((c_dir / "i18n").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

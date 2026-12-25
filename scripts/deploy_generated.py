@@ -70,6 +70,7 @@ from editor.core.traducoes_croqui import (
     carregar_todos_sidecars_disco,
     compilar_pacote_traducao,
     extrair_campos_traduziveis_croqui,
+    salvar_sidecar_traducao,
     validar_idioma_original,
 )
 from editor.plataforma import normalizar_caminho_estendido
@@ -162,11 +163,14 @@ def _arquivo_inalterado_no_snapshot(
 
 @dataclass
 class ContextoMemoriaDeploy:
-    """Mantém os dados do croqui e seus arquivos Markdown em RAM para evitar releituras e escritas intermediárias."""
+    """Mantém os dados do croqui e seus arquivos Markdown/traduções em RAM para evitar I/O na UI."""
 
     croqui_data: dict[str, Any]
     cache_md: CacheMd = field(default_factory=dict)
     corpos_brutos_md: dict[str, str] = field(default_factory=dict)
+    traducoes_salvar: dict[str, Any] = field(default_factory=dict)
+    traducoes_remover: set[str] = field(default_factory=set)
+    traducoes_persistidas: bool = False
     persistido_no_disco: bool = False
 
 
@@ -176,6 +180,31 @@ _CONTEXTOS_MEMORIA_DEPLOY: dict[Path, ContextoMemoriaDeploy] = {}
 def obter_contexto_memoria_deploy(caminho: Path) -> ContextoMemoriaDeploy | None:
     """Retorna o contexto em memória registrado para `caminho` (resolvido), ou None."""
     return _CONTEXTOS_MEMORIA_DEPLOY.get(Path(caminho).resolve())
+
+
+def persistir_traducoes_contexto_memoria_no_disco(
+    croqui_dir: Path,
+    contexto: ContextoMemoriaDeploy,
+) -> None:
+    """
+    Persiste/remove idempotente e exclusivamente em background os sidecars `i18n/*.yaml`
+    capturados no `ContextoMemoriaDeploy`, removendo `i18n/` se ficar vazia.
+    """
+    if contexto.traducoes_persistidas:
+        return
+    pasta_i18n = Path(croqui_dir) / "i18n"
+    for loc_salvo in sorted(contexto.traducoes_salvar.keys()):
+        sidecar = contexto.traducoes_salvar[loc_salvo]
+        if sidecar is not None:
+            salvar_sidecar_traducao(pasta_i18n / f"{loc_salvo}.yaml", sidecar)
+    for loc_rem in sorted(contexto.traducoes_remover):
+        if loc_rem not in contexto.traducoes_salvar:
+            arq_rem = pasta_i18n / f"{loc_rem}.yaml"
+            if arq_rem.is_file():
+                arq_rem.unlink(missing_ok=True)
+    if pasta_i18n.is_dir() and not any(pasta_i18n.iterdir()):
+        pasta_i18n.rmdir()
+    contexto.traducoes_persistidas = True
 
 
 def persistir_contexto_memoria_no_disco(
@@ -233,6 +262,7 @@ def persistir_contexto_memoria_no_disco(
                 texto_md = corpo
             escrever_texto_se_modificado(caminho_md, texto_md)
 
+    persistir_traducoes_contexto_memoria_no_disco(croqui_dir_path, contexto)
     contexto.persistido_no_disco = True
 
 
@@ -242,6 +272,8 @@ def usar_contexto_memoria_deploy(
     croqui_data: dict[str, Any],
     cache_md: CacheMd | None = None,
     corpos_brutos_md: dict[str, str] | None = None,
+    traducoes_salvar: dict[str, Any] | None = None,
+    traducoes_remover: set[str] | None = None,
 ) -> Iterator[ContextoMemoriaDeploy]:
     """
     Registra temporariamente o estado em memória de um croqui para que `deploy()`
@@ -251,6 +283,8 @@ def usar_contexto_memoria_deploy(
         croqui_data=croqui_data,
         cache_md=cache_md if cache_md is not None else {},
         corpos_brutos_md=corpos_brutos_md if corpos_brutos_md is not None else {},
+        traducoes_salvar=dict(traducoes_salvar) if traducoes_salvar is not None else {},
+        traducoes_remover=set(traducoes_remover) if traducoes_remover is not None else set(),
     )
     chaves = [Path(c).resolve() for c in caminhos]
     for ch in chaves:
@@ -1137,6 +1171,9 @@ def passo_a_compilar_croquis(
         ctx_memoria = obter_contexto_memoria_deploy(croqui_dir)
         em_modo_ram = ctx_memoria is not None
         cache_md: CacheMd = ctx_memoria.cache_md if ctx_memoria is not None else {}
+
+        if ctx_memoria is not None and not ctx_memoria.traducoes_persistidas:
+            persistir_traducoes_contexto_memoria_no_disco(croqui_dir, ctx_memoria)
 
         # --- Fase 1: Correção do Database em Memória (Migração de Imagens e Thumbnails) ---
         try:

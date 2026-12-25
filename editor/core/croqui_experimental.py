@@ -17,6 +17,7 @@ from editor.core.serializacao_util import (
     serializar_yaml,
 )
 from editor.core.storage import GerenciadorCaminhos
+from editor.core.traducoes_croqui import IDIOMA_ORIGINAL_PADRAO
 from scripts.deploy_generated import ErroValidacaoCompilacao, deploy
 from scripts.gerenciar_uids_lib import gerar_uid
 from scripts.migrador import (
@@ -147,6 +148,7 @@ class GerenciadorCroquiExperimental:
             "uid": gerar_uid(),
             "nome": pico,
             "estado": estado,
+            "idioma_original": IDIOMA_ORIGINAL_PADRAO,
             "ultima_migracao": obter_ultima_versao_migracao(),
         }
 
@@ -284,7 +286,13 @@ class GerenciadorCroquiExperimental:
                 croqui_anterior.ParseFromString(pb_compactado.read_bytes())
                 pasta_previa = caminho_compilado / croqui_anterior.id
                 pasta_previa.mkdir(parents=True, exist_ok=True)
-                for nome_artefato in ("compilado.binarypb", "compilado.yaml", "imagens", "anexos"):
+                for nome_artefato in (
+                    "compilado.binarypb",
+                    "compilado.yaml",
+                    "imagens",
+                    "anexos",
+                    "traducoes",
+                ):
                     origem_artefato = caminho_compilado / nome_artefato
                     if origem_artefato.exists():
                         _mover_substituindo(origem_artefato, pasta_previa / nome_artefato)
@@ -303,13 +311,21 @@ class GerenciadorCroquiExperimental:
                 d
                 for d in caminho_compilado.iterdir()
                 if d.is_dir()
-                and d.name not in ("imagens", "anexos", "thumbnails")
+                and d.name not in ("imagens", "anexos", "thumbnails", "traducoes")
                 and (d / "compilado.binarypb").is_file()
             ]
+            houve_traducoes_compiladas = False
             for pasta_croqui in pastas_para_compactar:
                 for sub_item in list(pasta_croqui.iterdir()):
+                    if sub_item.name == "traducoes":
+                        houve_traducoes_compiladas = True
                     _mover_substituindo(sub_item, caminho_compilado / sub_item.name)
                 shutil.rmtree(pasta_croqui, ignore_errors=True)
+
+            if pastas_para_compactar and not houve_traducoes_compiladas:
+                pasta_trad_antiga = caminho_compilado / "traducoes"
+                if pasta_trad_antiga.is_dir():
+                    shutil.rmtree(pasta_trad_antiga, ignore_errors=True)
 
             return bool(database_modificado)
         except ErroValidacaoCompilacao as e:

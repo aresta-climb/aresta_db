@@ -118,6 +118,10 @@ class CroquiModel(QObject):
 
         self._caminho_db_atual = Path(caminho_db) if caminho_db else None
 
+    def obter_caminho_db_atual(self) -> Any | None:
+        """Retorna o `Path` do diretório de banco do croqui atualmente vinculado, ou `None`."""
+        return self._caminho_db_atual
+
     @staticmethod
     def _normalizar_caminho_imagem(caminho_relativo: str) -> str:
         caminho_padrao = str(caminho_relativo).strip().replace("\\", "/")
@@ -315,6 +319,25 @@ class CroquiModel(QObject):
         self._traducoes_em_memoria.clear()
         self._traducoes_modificadas.clear()
         self._traducoes_removidas.clear()
+
+    def confirmar_traducoes_persistidas(
+        self,
+        *,
+        salvos: dict[str, Any] | None = None,
+        removidos: set[str] | None = None,
+    ) -> None:
+        """
+        Limpa marcações dirty de traduções após persistência confirmada em background,
+        preservando eventuais edições concorrentes ocorridas durante o salvamento.
+        """
+        if salvos:
+            for loc, sidecar_salvo in salvos.items():
+                if self._traducoes_em_memoria.get(loc) is sidecar_salvo:
+                    self._traducoes_modificadas.discard(loc)
+        if removidos:
+            for loc in removidos:
+                if loc not in self._traducoes_em_memoria:
+                    self._traducoes_removidas.discard(loc)
 
     def obter_croqui_readonly(self) -> Any:
         """Retorna uma view somente leitura do Croqui encapsulado."""
@@ -561,6 +584,7 @@ class CroquiModel(QObject):
         *,
         cache_md_out: dict[str, tuple[dict[str, Any] | None, str]] | None = None,
         corpos_brutos_md_out: dict[str, str] | None = None,
+        traducoes_out: dict[str, Any] | None = None,
         persistir_no_disco: bool = True,
     ) -> dict[str, Any]:
         from pathlib import Path
@@ -635,34 +659,39 @@ class CroquiModel(QObject):
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 destino.write_bytes(bytes_anexo)
 
-        if (
-            self._traducoes_modificadas
-            or self._traducoes_removidas
-            or (persistir_no_disco and self._traducoes_em_memoria)
-        ):
-            from editor.core.traducoes_croqui import salvar_sidecar_traducao
+        if persistir_no_disco:
+            if (
+                self._traducoes_modificadas
+                or self._traducoes_removidas
+                or self._traducoes_em_memoria
+            ):
+                from editor.core.traducoes_croqui import salvar_sidecar_traducao
 
-            pasta_i18n = caminho_db_path / "i18n"
-            alvos_salvar = (
-                sorted(self._traducoes_em_memoria.keys())
-                if persistir_no_disco
-                else sorted(self._traducoes_modificadas)
-            )
-            for loc_salvo in alvos_salvar:
-                sidecar = self._traducoes_em_memoria.get(loc_salvo)
-                if sidecar is not None:
-                    salvar_sidecar_traducao(pasta_i18n / f"{loc_salvo}.yaml", sidecar)
-                if mesmo_db:
-                    self._traducoes_modificadas.discard(loc_salvo)
-            for loc_rem in list(self._traducoes_removidas):
-                if loc_rem not in self._traducoes_em_memoria:
-                    arq_rem = pasta_i18n / f"{loc_rem}.yaml"
-                    if arq_rem.is_file():
-                        arq_rem.unlink(missing_ok=True)
-                if mesmo_db:
-                    self._traducoes_removidas.discard(loc_rem)
-            if pasta_i18n.is_dir() and not any(pasta_i18n.iterdir()):
-                pasta_i18n.rmdir()
+                pasta_i18n = caminho_db_path / "i18n"
+                for loc_salvo in sorted(self._traducoes_em_memoria.keys()):
+                    sidecar = self._traducoes_em_memoria.get(loc_salvo)
+                    if sidecar is not None:
+                        salvar_sidecar_traducao(pasta_i18n / f"{loc_salvo}.yaml", sidecar)
+                    if mesmo_db:
+                        self._traducoes_modificadas.discard(loc_salvo)
+                for loc_rem in list(self._traducoes_removidas):
+                    if loc_rem not in self._traducoes_em_memoria:
+                        arq_rem = pasta_i18n / f"{loc_rem}.yaml"
+                        if arq_rem.is_file():
+                            arq_rem.unlink(missing_ok=True)
+                    if mesmo_db:
+                        self._traducoes_removidas.discard(loc_rem)
+                if pasta_i18n.is_dir() and not any(pasta_i18n.iterdir()):
+                    pasta_i18n.rmdir()
+        elif traducoes_out is not None:
+            traducoes_out["salvar"] = {
+                loc: self._traducoes_em_memoria[loc]
+                for loc in sorted(self._traducoes_modificadas)
+                if loc in self._traducoes_em_memoria
+            }
+            traducoes_out["remover"] = {
+                loc for loc in self._traducoes_removidas if loc not in self._traducoes_em_memoria
+            }
 
         croqui_msg_copy = Croqui()
         croqui_msg_copy.CopyFrom(self.__croqui)

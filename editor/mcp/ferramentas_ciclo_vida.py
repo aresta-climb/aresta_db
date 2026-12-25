@@ -50,11 +50,13 @@ def _executar_salvamento_e_compilacao(
     caminho_db = workspace.obter_caminho_database()
     cache_md: dict[str, tuple[dict[str, Any] | None, str]] = {}
     corpos_brutos_md: dict[str, str] = {}
+    traducoes_memoria: dict[str, Any] = {}
 
     croqui_data = model.extrair_arquivos_e_serializar(
         caminho_db,
         cache_md_out=cache_md,
         corpos_brutos_md_out=corpos_brutos_md,
+        traducoes_out=traducoes_memoria,
         persistir_no_disco=False,
     )
 
@@ -64,17 +66,27 @@ def _executar_salvamento_e_compilacao(
     if novo_id and novo_id != id_atual:
         alvos_ctx.append(caminho_db.parent / novo_id)
 
+    traducoes_salvar = dict(traducoes_memoria.get("salvar") or {})
+    traducoes_remover = set(traducoes_memoria.get("remover") or set())
     with usar_contexto_memoria_deploy(
         alvos_ctx,
         croqui_data,
         cache_md=cache_md,
         corpos_brutos_md=corpos_brutos_md,
+        traducoes_salvar=traducoes_salvar,
+        traducoes_remover=traducoes_remover,
     ) as ctx_deploy:
         caminho_retornado, mensagens, database_modificado = (
             workspace.processar_renomeacao_e_compilacao(novo_id, id_atual, storage)
         )
         if not ctx_deploy.persistido_no_disco:
             persistir_contexto_memoria_no_disco(workspace.obter_caminho_database(), ctx_deploy)
+
+    if hasattr(model, "confirmar_traducoes_persistidas"):
+        model.confirmar_traducoes_persistidas(
+            salvos=traducoes_salvar,
+            removidos=traducoes_remover,
+        )
 
     pilha = _obter_pilha_qt(undo_stack)
     pilha.setClean()

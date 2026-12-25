@@ -779,6 +779,73 @@ class TestWorker(unittest.TestCase):
         )
         tarefa.erro.emit.assert_not_called()
 
+    def test_tarefa_salvamento_persiste_e_remove_traducoes_em_background(self):
+        """TarefaSalvamento persiste e remove i18n/*.yaml na thread de background (incluindo fallback)."""
+        import tempfile
+
+        from editor.core.traducoes_croqui import (
+            EntradaTraducao,
+            SidecarTraducao,
+            calcular_hash_origem,
+        )
+        from editor.core.worker import TarefaSalvamento
+
+        class _WorkspaceSimples:
+            def __init__(self, caminho_ret: Path) -> None:
+                self._caminho_ret = caminho_ret
+
+            def processar_renomeacao_e_compilacao(self, novo_id, id_atual, storage):
+                return (self._caminho_ret, [], False)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta_db = Path(tmp) / "database"
+            pasta_db.mkdir(parents=True)
+            uid_c = "CrqWrkTrad0001"
+            h = calcular_hash_origem("Resumo")
+            sidecar_en = SidecarTraducao(
+                idioma="en",
+                entidades={
+                    uid_c: {
+                        "resumo": EntradaTraducao(
+                            texto="Summary bg", hash_origem=h, origem="humano"
+                        )
+                    }
+                },
+            )
+            # 1. Persistência de novo sidecar em background
+            resultados: list[tuple[object, ...]] = []
+            tarefa = TarefaSalvamento(
+                workspace=_WorkspaceSimples(pasta_db.parent),
+                storage=None,
+                caminho_db=pasta_db,
+                croqui_data={"uid": uid_c, "id": "br_mg_wrk", "nome": "Worker Trad"},
+                novo_id="br_mg_wrk",
+                id_atual="br_mg_wrk",
+                undo_index=1,
+                traducoes_salvar={"en": sidecar_en},
+                traducoes_remover=set(),
+            )
+            tarefa.sucesso.connect(lambda *args: resultados.append(args))
+            tarefa.run()
+
+            assert len(resultados) == 1
+            assert (pasta_db / "i18n" / "en.yaml").is_file()
+
+            # 2. Remoção de sidecar e limpeza da pasta i18n/ vazia
+            tarefa_rem = TarefaSalvamento(
+                workspace=_WorkspaceSimples(pasta_db.parent),
+                storage=None,
+                caminho_db=pasta_db,
+                croqui_data={"uid": uid_c, "id": "br_mg_wrk", "nome": "Worker Trad"},
+                novo_id="br_mg_wrk",
+                id_atual="br_mg_wrk",
+                undo_index=2,
+                traducoes_salvar={},
+                traducoes_remover={"en"},
+            )
+            tarefa_rem.run()
+            assert not (pasta_db / "i18n").exists()
+
     def test_tarefa_salvamento_excecao_compilacao_emite_sucesso_com_mensagem_erro(self):
         """Valida que se a compilação levantar exceção inesperada, o salvamento físico é preservado e emite sucesso com erro."""
         from editor.core.worker import TarefaSalvamento

@@ -1861,9 +1861,10 @@ class WidgetFormularioPadrao(QStackedWidget):
                         if novo_valor is not None and widget.isChecked() != bool(novo_valor):
                             widget.setChecked(bool(novo_valor))
                     elif isinstance(widget, QComboBox):
-                        if novo_valor is None:
-                            if widget.currentIndex() != 0:
-                                widget.setCurrentIndex(0)
+                        if novo_valor is None or (novo_valor == "" and widget.placeholderText()):
+                            indice_nulo = -1 if widget.placeholderText() else 0
+                            if widget.currentIndex() != indice_nulo:
+                                widget.setCurrentIndex(indice_nulo)
                         else:
                             target_idx = -1
                             for i in range(widget.count()):
@@ -1958,9 +1959,10 @@ class WidgetFormularioPadrao(QStackedWidget):
                         if novo_valor is not None and widget.isChecked() != bool(novo_valor):
                             widget.setChecked(bool(novo_valor))
                     elif isinstance(widget, QComboBox):
-                        if novo_valor is None:
-                            if widget.currentIndex() != 0:
-                                widget.setCurrentIndex(0)
+                        if novo_valor is None or (novo_valor == "" and widget.placeholderText()):
+                            indice_nulo = -1 if widget.placeholderText() else 0
+                            if widget.currentIndex() != indice_nulo:
+                                widget.setCurrentIndex(indice_nulo)
                         else:
                             target_idx = -1
                             for i in range(widget.count()):
@@ -2025,6 +2027,7 @@ class WidgetFormularioPadrao(QStackedWidget):
         self.field_containers: dict[Any, Any] = {}
         self.card_containers: dict[Any, Any] = {}
         self._foco_campo_pendente: tuple[QScrollArea, QWidget, QWidget] | None = None
+        self._executor_confirmacao_idioma: Callable[..., Any] | None = None
 
         self.empty_widget = QWidget()
         empty_layout = QVBoxLayout(self.empty_widget)
@@ -3335,6 +3338,7 @@ class WidgetFormularioPadrao(QStackedWidget):
                 if has_val:
                     widget.setChecked(getattr(msg, field.name))
             elif isinstance(widget, QComboBox):
+                indice_nulo = -1 if widget.placeholderText() else 0
                 if has_val:
                     val = getattr(msg, field.name)
                     target_idx = -1
@@ -3347,9 +3351,9 @@ class WidgetFormularioPadrao(QStackedWidget):
                         widget.setCurrentIndex(target_idx)
                     else:
                         idx = widget.findData(val)
-                        widget.setCurrentIndex(idx if idx >= 0 else 0)
+                        widget.setCurrentIndex(idx if idx >= 0 else indice_nulo)
                 else:
-                    widget.setCurrentIndex(0)
+                    widget.setCurrentIndex(indice_nulo)
             elif isinstance(widget, WidgetCampoCoordenadaE7):
                 if has_val:
                     widget.definir_valor_e7(getattr(msg, field.name))
@@ -3469,6 +3473,52 @@ class WidgetFormularioPadrao(QStackedWidget):
                     new_val = w.currentData()
                     val_antigo = getattr(m, f.name) if self._obter_has_field(m, f.name) else None
                     if val_antigo != new_val:
+                        if (
+                            f.name == "idioma_original"
+                            and getattr(f.containing_type, "name", "") == "Croqui"
+                            and isinstance(new_val, str)
+                            and new_val.strip()
+                            and hasattr(self.model, "obter_traducoes_em_memoria")
+                        ):
+                            from editor.core.traducoes_croqui import (
+                                obter_traducoes_conflitantes_idioma_original,
+                                rotulo_idioma,
+                            )
+                            from editor.views.dialogos_mensagem import BotaoPadrao, confirmar_acao
+
+                            conflitantes = obter_traducoes_conflitantes_idioma_original(
+                                new_val, self.model.obter_traducoes_em_memoria()
+                            )
+                            if conflitantes:
+                                qtd_entradas = sum(
+                                    len(campos)
+                                    for entidades in conflitantes.values()
+                                    for campos in entidades.values()
+                                )
+                                rotulo = rotulo_idioma(new_val)
+                                resposta = confirmar_acao(
+                                    self,
+                                    "Alterar idioma original",
+                                    f"O croqui já possui {qtd_entradas} tradução(ões) em {rotulo}.\n\n"
+                                    f"Ao definir {rotulo} como idioma original, essas traduções serão "
+                                    "removidas da memória (você poderá reverter com Ctrl+Z).\n\n"
+                                    "Deseja continuar?",
+                                    botoes=BotaoPadrao.Yes | BotaoPadrao.No,
+                                    botao_padrao=BotaoPadrao.No,
+                                    executor=self._executor_confirmacao_idioma,
+                                )
+                                if resposta != BotaoPadrao.Yes:
+                                    w.blockSignals(True)
+                                    try:
+                                        idx_ant = w.findData(val_antigo) if val_antigo else -1
+                                        w.setCurrentIndex(
+                                            idx_ant
+                                            if idx_ant >= 0
+                                            else (-1 if w.placeholderText() else 0)
+                                        )
+                                    finally:
+                                        w.blockSignals(False)
+                                    return
                         self.controller.alterar_primitivo(m, f.name, val_antigo, new_val)
                         self._mark_dirty()
                         self._notify_tree_changed()
