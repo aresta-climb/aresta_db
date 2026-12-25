@@ -4311,3 +4311,119 @@ def test_auditar_uids_database_novas_entidades_enfiadas_e_spdx_i18n(tmp_path: Pa
 
     assert corrigir_database(c_dir) is True
     assert "SPDX-License-Identifier: ODbL-1.0" in arq_i18n.read_text(encoding="utf-8")
+
+
+def test_corrigir_database_poda_traducoes_orfas_e_valida_idioma_original(tmp_path: Path) -> None:
+    """Valida poda idempotente de traduções órfãs no disco e em modo RAM, mantendo fail-fast de idioma_original."""
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        ErroValidacaoTraducao,
+        SidecarTraducao,
+        calcular_hash_origem,
+        carregar_sidecar_traducao,
+        salvar_sidecar_traducao,
+    )
+    from scripts.gerenciar_uids_lib import gerar_uid
+    from scripts.migrador import obter_ultima_versao_migracao
+
+    uid_c = gerar_uid()
+    c_dir = tmp_path / "croqui_poda_i18n"
+    (c_dir / "i18n").mkdir(parents=True)
+    (c_dir / "croqui.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        f"uid: {uid_c}\n"
+        "id: croqui_poda_i18n\n"
+        "nome: Croqui Poda\n"
+        "resumo: Resumo oficial\n"
+        "idioma_original: pt-BR\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    h_resumo = calcular_hash_origem("Resumo oficial")
+    arq_en = c_dir / "i18n" / "en.yaml"
+    arq_fr = c_dir / "i18n" / "fr.yaml"
+    salvar_sidecar_traducao(
+        arq_en,
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                uid_c: {
+                    "resumo": EntradaTraducao(
+                        texto="Official summary", hash_origem=h_resumo, origem="humano"
+                    ),
+                    "campo_antigo": EntradaTraducao(
+                        texto="Old field", hash_origem=h_resumo, origem="ia"
+                    ),
+                },
+                "UidOrfao000001": {
+                    "descricao": EntradaTraducao(
+                        texto="Deleted sector", hash_origem=h_resumo, origem="ia"
+                    )
+                },
+            },
+        ),
+    )
+    salvar_sidecar_traducao(
+        arq_fr,
+        SidecarTraducao(
+            idioma="fr",
+            entidades={
+                "UidOrfao000001": {
+                    "descricao": EntradaTraducao(
+                        texto="Secteur supprimé", hash_origem=h_resumo, origem="ia"
+                    )
+                }
+            },
+        ),
+    )
+
+    # 1. Em modo RAM (persistir_no_disco=False), detecta poda sem alterar disco
+    conteudo_en_orig = arq_en.read_text(encoding="utf-8")
+    assert corrigir_database(c_dir, persistir_no_disco=False) is True
+    assert arq_en.read_text(encoding="utf-8") == conteudo_en_orig
+    assert arq_fr.exists()
+
+    # 2. Em modo disco, poda en.yaml, apaga fr.yaml (vazio) e 2ª execução é idempotente
+    assert corrigir_database(c_dir, persistir_no_disco=True) is True
+    assert not arq_fr.exists()
+    en_podado = carregar_sidecar_traducao(arq_en, idioma_esperado="en", idioma_original="pt-BR")
+    assert list(en_podado.entidades.keys()) == [uid_c]
+    assert list(en_podado.entidades[uid_c].keys()) == ["resumo"]
+    assert corrigir_database(c_dir, persistir_no_disco=True) is False
+
+    # 3. Se o último campo traduzido deixar de existir, remove en.yaml e o diretório i18n/
+    (c_dir / "croqui.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        f"uid: {uid_c}\n"
+        "id: croqui_poda_i18n\n"
+        "nome: Croqui Poda\n"
+        "idioma_original: pt-BR\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    assert corrigir_database(c_dir, persistir_no_disco=True) is True
+    assert not (c_dir / "i18n").exists()
+
+    # 4. Sidecar presente sem idioma_original continua falhando fail-fast
+    c_sem_idioma = tmp_path / "croqui_sem_idioma_corrigir"
+    (c_sem_idioma / "i18n").mkdir(parents=True)
+    (c_sem_idioma / "croqui.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        f"uid: {gerar_uid()}\n"
+        "id: croqui_sem_idioma_corrigir\n"
+        "nome: Sem Idioma\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+        encoding="utf-8",
+    )
+    (c_sem_idioma / "i18n" / "en.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        "idioma: en\n"
+        "entidades: {}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ErroValidacaoTraducao, match="idioma_original"):
+        corrigir_database(c_sem_idioma)

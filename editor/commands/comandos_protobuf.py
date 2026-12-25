@@ -13,6 +13,83 @@ from editor.models.readonly_proxy import _copia_segura
 logger = obter_logger("comandos_protobuf")
 
 
+def _clonar_traducoes_removidas(
+    traducoes: dict[str, dict[str, dict[str, dict[str, str]]]] | None,
+) -> dict[str, dict[str, dict[str, dict[str, str]]]]:
+    if not traducoes:
+        return {}
+    return {
+        idioma: {
+            uid: {campo: dict(entrada) for campo, entrada in campos.items()}
+            for uid, campos in entidades.items()
+        }
+        for idioma, entidades in traducoes.items()
+    }
+
+
+def _serializar_traducoes_removidas(
+    traducoes: dict[str, dict[str, dict[str, dict[str, str]]]],
+    *,
+    anonimizado: bool = False,
+) -> dict[str, dict[str, dict[str, dict[str, str]]]]:
+    if not anonimizado:
+        return _clonar_traducoes_removidas(traducoes)
+    return {
+        idioma: {
+            uid: {
+                campo: {
+                    "texto": f"<str len={len(str(entrada.get('texto', '')))}>",
+                    "hash_origem": str(entrada.get("hash_origem", "")),
+                    "origem": str(entrada.get("origem", "humano")),
+                }
+                for campo, entrada in campos.items()
+            }
+            for uid, campos in entidades.items()
+        }
+        for idioma, entidades in traducoes.items()
+    }
+
+
+def _remover_traducoes_em_memoria(
+    model: Any,
+    traducoes: dict[str, dict[str, dict[str, dict[str, str]]]],
+) -> None:
+    if not traducoes:
+        return
+    for idioma, entidades in sorted(traducoes.items()):
+        mutacoes = [
+            (uid, campo, None)
+            for uid, campos in sorted(entidades.items())
+            for campo in sorted(campos.keys())
+        ]
+        model.aplicar_lote_traducoes_memoria(idioma, mutacoes)
+
+
+def _restaurar_traducoes_em_memoria(
+    model: Any,
+    traducoes: dict[str, dict[str, dict[str, dict[str, str]]]],
+) -> None:
+    if not traducoes:
+        return
+    from editor.core.traducoes_croqui import EntradaTraducao
+
+    for idioma, entidades in sorted(traducoes.items()):
+        mutacoes = [
+            (
+                uid,
+                campo,
+                EntradaTraducao(
+                    texto=str(entrada["texto"]),
+                    hash_origem=str(entrada["hash_origem"]),
+                    origem=str(entrada["origem"]),
+                ),
+            )
+            for uid, campos in sorted(entidades.items())
+            for campo, entrada in sorted(campos.items())
+        ]
+        model.aplicar_lote_traducoes_memoria(idioma, mutacoes)
+
+
 class MensagemAlvoNaoEncontradaError(LookupError):
     """Exceção levantada quando uma mensagem do Protobuf não pode ser encontrada ou resolvida na árvore ativa do croqui."""
 
@@ -848,6 +925,7 @@ class CmdAlterarCampo(ComandoEditor):
         valor_variante_antiga: Any = None,
         var_nova: str | None = None,
         valor_variante_nova: Any = None,
+        traducoes_removidas_memoria: dict[str, dict[str, dict[str, dict[str, str]]]] | None = None,
     ) -> None:
         super().__init__(parent)
         self.model: Any = model
@@ -865,6 +943,9 @@ class CmdAlterarCampo(ComandoEditor):
         self._valor_variante_nova: Any = valor_variante_nova
         self._field_ext: Any = field_ext
         self._modalidade_inferida: bool = False
+        self.traducoes_removidas_memoria: dict[str, dict[str, dict[str, dict[str, str]]]] = (
+            _clonar_traducoes_removidas(traducoes_removidas_memoria)
+        )
 
         if "." in campo_nome and not campo_nome.startswith("ext_"):
             partes = campo_nome.split(".", 1)
@@ -1011,6 +1092,30 @@ class CmdAlterarCampo(ComandoEditor):
         self._valor_variante_nova = _copia_segura(self._valor_variante_nova)
         self.valor_antigo: Any = _copia_segura(valor_antigo)
         self.valor_novo: Any = _copia_segura(valor_novo)
+        if (
+            caminho_msg is None
+            and traducoes_removidas_memoria is None
+            and self.modalidade in ("submensagem", "oneof")
+            and hasattr(self.model, "obter_traducoes_em_memoria")
+            and hasattr(self.model, "obter_croqui_readonly")
+        ):
+            traducoes_mem = self.model.obter_traducoes_em_memoria()
+            if traducoes_mem:
+                from editor.core.traducoes_croqui import obter_traducoes_orfas_ao_remover
+
+                item_antigo = (
+                    self._valor_variante_antiga if self.modalidade == "oneof" else self.valor_antigo
+                )
+                item_novo = (
+                    self._valor_variante_nova if self.modalidade == "oneof" else self.valor_novo
+                )
+                orfas_trad = obter_traducoes_orfas_ao_remover(
+                    self.model.obter_croqui_readonly(),
+                    item_antigo,
+                    traducoes_mem,
+                    item_substituto=item_novo,
+                )
+                self.traducoes_removidas_memoria.update(orfas_trad)
         self.setText(f"Alterar {self.campo_nome}")
 
     def _garantir_modalidade_inferida(self, msg: Any) -> None:
@@ -1118,6 +1223,11 @@ class CmdAlterarCampo(ComandoEditor):
                 self.model._alterar_metadados_caminho_novo(msg, self._field_ext, valor)
                 self._podar_submensagens_vazias(msg)
 
+        if eh_redo:
+            _remover_traducoes_em_memoria(self.model, self.traducoes_removidas_memoria)
+        else:
+            _restaurar_traducoes_em_memoria(self.model, self.traducoes_removidas_memoria)
+
         if hasattr(self, "context_path") and self.context_path:
             self.model.notificar_foco_requisitado(self.context_path)
 
@@ -1148,6 +1258,10 @@ class CmdAlterarCampo(ComandoEditor):
             dados["var_nova"] = self._var_nova
             dados["valor_variante_nova"] = _serializar_valor(
                 self._valor_variante_nova, anonimizado=anonimizado
+            )
+        if self.traducoes_removidas_memoria:
+            dados["traducoes_removidas_memoria"] = _serializar_traducoes_removidas(
+                self.traducoes_removidas_memoria, anonimizado=anonimizado
             )
         return dados
 
@@ -1189,6 +1303,7 @@ class CmdAlterarCampo(ComandoEditor):
             valor_variante_antiga=valor_variante_antiga,
             var_nova=var_nova,
             valor_variante_nova=valor_variante_nova,
+            traducoes_removidas_memoria=dados.get("traducoes_removidas_memoria"),
         )
 
 
@@ -1442,7 +1557,14 @@ class CmdAdicionarRepeated(ComandoEditor):
 
 
 class CmdRemoverRepeated(ComandoEditor):
-    """Comando para remover um item de um campo repeated via Model, limpando imagens em RAM se forem órfãs."""
+    """
+    Comando para remover um item de um campo repeated via Model, limpando imagens em RAM
+    e traduções em memória se forem órfãs.
+
+    Em fluxos de movimentação/migração (ex.: `CmdMacro([CmdRemoverRepeated, CmdAdicionarRepeated])`),
+    passe explicitamente `imagens_removidas_ram={}` e `traducoes_removidas_memoria={}` para
+    preservar imagens e traduções da entidade movida.
+    """
 
     def __init__(
         self,
@@ -1453,6 +1575,7 @@ class CmdRemoverRepeated(ComandoEditor):
         valor_removido: Any = None,
         context_path: str | None = None,
         imagens_removidas_ram: dict[str, bytes] | None = None,
+        traducoes_removidas_memoria: dict[str, dict[str, dict[str, dict[str, str]]]] | None = None,
         caminho_msg: str | None = None,
         parent: QUndoCommand | None = None,
         msg: Any = None,
@@ -1464,6 +1587,9 @@ class CmdRemoverRepeated(ComandoEditor):
         self.index: int = index
         self.imagens_removidas_ram: dict[str, bytes] = (
             dict(imagens_removidas_ram) if imagens_removidas_ram else {}
+        )
+        self.traducoes_removidas_memoria: dict[str, dict[str, dict[str, dict[str, str]]]] = (
+            _clonar_traducoes_removidas(traducoes_removidas_memoria)
         )
         if caminho_msg is not None:
             self.caminho_msg = caminho_msg
@@ -1504,6 +1630,22 @@ class CmdRemoverRepeated(ComandoEditor):
                         resolvedor_bytes=resolvedor if callable(resolvedor) else None,
                     )
                     self.imagens_removidas_ram.update(orfas)
+            if (
+                traducoes_removidas_memoria is None
+                and hasattr(self.model, "obter_traducoes_em_memoria")
+                and hasattr(self.model, "obter_croqui_readonly")
+            ):
+                traducoes_mem = self.model.obter_traducoes_em_memoria()
+                if traducoes_mem:
+                    from editor.core.traducoes_croqui import obter_traducoes_orfas_ao_remover
+
+                    croqui_raiz = self.model.obter_croqui_readonly()
+                    orfas_trad = obter_traducoes_orfas_ao_remover(
+                        croqui_raiz,
+                        self.valor_removido,
+                        traducoes_mem,
+                    )
+                    self.traducoes_removidas_memoria.update(orfas_trad)
         self.context_path: str | None = context_path
         self.setText(f"Remover de {self.campo_nome}")
 
@@ -1514,6 +1656,7 @@ class CmdRemoverRepeated(ComandoEditor):
         self.model._adicionar_repeated(msg, self.campo_nome, self.index, self.valor_removido)
         for caminho, conteudo in self.imagens_removidas_ram.items():
             self.model.definir_imagem_memoria(caminho, conteudo)
+        _restaurar_traducoes_em_memoria(self.model, self.traducoes_removidas_memoria)
         if hasattr(self, "context_path") and self.context_path:
             self.model.notificar_foco_requisitado(self.context_path)
 
@@ -1525,6 +1668,7 @@ class CmdRemoverRepeated(ComandoEditor):
         self._podar_submensagens_vazias(msg)
         for caminho in self.imagens_removidas_ram:
             self.model.remover_imagem_memoria(caminho)
+        _remover_traducoes_em_memoria(self.model, self.traducoes_removidas_memoria)
         if hasattr(self, "context_path") and self.context_path:
             self.model.notificar_foco_requisitado(self.context_path)
 
@@ -1544,6 +1688,9 @@ class CmdRemoverRepeated(ComandoEditor):
             "index": self.index,
             "valor_removido": _serializar_valor(self.valor_removido, anonimizado=anonimizado),
             "imagens_removidas_ram": imagens_removidas_ram,
+            "traducoes_removidas_memoria": _serializar_traducoes_removidas(
+                self.traducoes_removidas_memoria, anonimizado=anonimizado
+            ),
             "context_path": self.context_path,
         }
 
@@ -1561,6 +1708,7 @@ class CmdRemoverRepeated(ComandoEditor):
             valor_removido=valor_removido,
             context_path=dados.get("context_path"),
             imagens_removidas_ram=dados.get("imagens_removidas_ram"),
+            traducoes_removidas_memoria=dados.get("traducoes_removidas_memoria"),
         )
 
 

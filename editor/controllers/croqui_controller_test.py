@@ -2500,3 +2500,123 @@ def test_migrar_setor_nao_remove_imagens_do_disco(qapp, tmp_path):
     assert "imagens/mapa_migrado.webp" not in model.obter_imagens_removidas()
     model.extrair_arquivos_e_serializar(tmp_path)
     assert arq_mapa.exists()
+
+
+def test_migracoes_e_lote_preservam_traducoes_e_exclusao_poda_com_undo_redo(qapp, tmp_path):
+    """Valida preservação de traduções em migrações/alterar_campos_lote e poda reversível na exclusão."""
+    from aresta_api.proto.generated import croqui_pb2
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        calcular_hash_origem,
+        carregar_sidecar_traducao,
+    )
+
+    croqui = croqui_pb2.Croqui(
+        uid="CrqCtrlTrad001", nome="Croqui Ctrl", idioma_original="pt-BR", resumo="Resumo"
+    )
+    sg_setor = croqui.setores_ou_grupos.add()
+    setor_orig = sg_setor.setor.conteudo
+    setor_orig.uid = "SetCtrlTrad001"
+    setor_orig.nome = "Setor Origem"
+    esc = setor_orig.escaladas.add(uid="EscCtrlTrad001")
+    esc.via_esportiva.nome = "Via 1"
+    esc.via_esportiva.descricao = "Desc via 1"
+
+    sg_grupo = croqui.setores_ou_grupos.add()
+    grupo_dest = sg_grupo.grupo.conteudo
+    grupo_dest.uid = "GrpCtrlTrad001"
+    grupo_dest.nome = "Grupo Destino"
+    setor_dest = grupo_dest.setores.add().conteudo
+    setor_dest.uid = "SetCtrlDest001"
+    setor_dest.nome = "Setor Destino"
+
+    sub_pag = croqui.paginas.regras.subpaginas.add(uid="PagCtrlTrad001", titulo="Regra 1")
+    sub_pag.conteudo.conteudo = "Corpo regra"
+    croqui.patrocinadores.add(uid="PatKeepTrad001", nome="Apoiador 1", mensagem="Valeu 1")
+    croqui.patrocinadores.add(uid="PatDropTrad001", nome="Apoiador 2", mensagem="Valeu 2")
+
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    h = calcular_hash_origem("orig")
+    model.definir_sidecar_traducao_memoria(
+        "en",
+        SidecarTraducao(
+            idioma="en",
+            entidades={
+                "CrqCtrlTrad001": {
+                    "resumo": EntradaTraducao(texto="Summary", hash_origem=h, origem="humano")
+                },
+                "SetCtrlTrad001": {
+                    "descricao": EntradaTraducao(texto="Origin sector", hash_origem=h, origem="ia")
+                },
+                "EscCtrlTrad001": {
+                    "descricao": EntradaTraducao(texto="Route 1 desc", hash_origem=h, origem="ia")
+                },
+                "PagCtrlTrad001": {
+                    "titulo": EntradaTraducao(texto="Rule 1", hash_origem=h, origem="humano")
+                },
+                "PatKeepTrad001": {
+                    "mensagem": EntradaTraducao(texto="Thanks 1", hash_origem=h, origem="ia")
+                },
+                "PatDropTrad001": {
+                    "mensagem": EntradaTraducao(texto="Thanks 2", hash_origem=h, origem="ia")
+                },
+            },
+        ),
+    )
+
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # 1. Migrar setor, escalada e página preserva 100% das traduções em memória
+    controller.migrar_escalada(setor_orig, 0, setor_dest, 0)
+    assert model.obter_entrada_traducao_memoria("en", "EscCtrlTrad001", "descricao") is not None
+
+    controller.migrar_setor(
+        pai_origem=croqui,
+        campo_origem="setores_ou_grupos",
+        indice_origem=0,
+        pai_destino=grupo_dest,
+        campo_destino="setores",
+        indice_destino=1,
+    )
+    assert model.obter_entrada_traducao_memoria("en", "SetCtrlTrad001", "descricao") is not None
+
+    controller.migrar_pagina(croqui.paginas.regras, 0, croqui.paginas.explorar, 0)
+    assert model.obter_entrada_traducao_memoria("en", "PagCtrlTrad001", "titulo") is not None
+
+    # 2. alterar_em_lote substituindo lista repeated preserva UID mantido e poda UID removido
+    pat_mantido = croqui_pb2.Patrocinador(
+        uid="PatKeepTrad001", nome="Apoiador 1", mensagem="Valeu 1 editado"
+    )
+    controller.alterar_em_lote(
+        [{"alvo": croqui, "campo": "patrocinadores", "valor": [pat_mantido]}]
+    )
+    assert model.obter_entrada_traducao_memoria("en", "PatKeepTrad001", "mensagem") is not None
+    assert model.obter_entrada_traducao_memoria("en", "PatDropTrad001", "mensagem") is None
+    undo_stack.undo()
+    assert model.obter_entrada_traducao_memoria("en", "PatDropTrad001", "mensagem") is not None
+    undo_stack.redo()
+    assert model.obter_entrada_traducao_memoria("en", "PatDropTrad001", "mensagem") is None
+
+    # 3. Remover setor via controller poda suas traduções com Undo/Redo e reflete no disco ao salvar
+    controller.remover_repeated(grupo_dest, "setores", 1)
+    assert model.obter_entrada_traducao_memoria("en", "SetCtrlTrad001", "descricao") is None
+    assert model.obter_entrada_traducao_memoria("en", "EscCtrlTrad001", "descricao") is not None
+
+    undo_stack.undo()
+    assert model.obter_entrada_traducao_memoria("en", "SetCtrlTrad001", "descricao") is not None
+
+    undo_stack.redo()
+    assert model.obter_entrada_traducao_memoria("en", "SetCtrlTrad001", "descricao") is None
+
+    model.extrair_arquivos_e_serializar(tmp_path)
+    en_disco = carregar_sidecar_traducao(
+        tmp_path / "i18n" / "en.yaml", idioma_esperado="en", idioma_original="pt-BR"
+    )
+    assert "SetCtrlTrad001" not in en_disco.entidades
+    assert "PatDropTrad001" not in en_disco.entidades
+    assert "EscCtrlTrad001" in en_disco.entidades
+    assert "PagCtrlTrad001" in en_disco.entidades
+    assert "PatKeepTrad001" in en_disco.entidades

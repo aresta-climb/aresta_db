@@ -32,6 +32,12 @@ from editor.core.serializacao_util import (
     representar_string_yaml,
     serializar_yaml,
 )
+from editor.core.traducoes_croqui import (
+    ErroValidacaoTraducao,
+    extrair_campos_traduziveis_croqui,
+    podar_traducoes_orfas_disco,
+    validar_idioma_original,
+)
 
 # ===========================================================================
 # PYAML CONFIGURATION
@@ -1286,9 +1292,30 @@ def corrigir_database(
             houve_modificacao = True
         arquivos_sem_spdx.discard(croqui_yaml_path)
 
-    # 4. Limpeza de imagens órfãs
+    # 4. Limpeza de imagens e traduções órfãs
     if limpar_arquivos_nao_utilizados(pico_path, croqui_data, cache_md=cache_md):
         houve_modificacao = True
+
+    pasta_i18n = pico_path / "i18n"
+    if pasta_i18n.is_dir() and any(pasta_i18n.glob("*.yaml")):
+        idioma_bruto = str(croqui_data.get("idioma_original") or "").strip()
+        if not idioma_bruto:
+            raise ErroValidacaoTraducao(
+                f"Croqui '{croqui_data.get('id', pico_path.name)}' possui sidecars em i18n/ mas não declara idioma_original."
+            )
+        idioma_orig = validar_idioma_original(idioma_bruto)
+        campos_originais = extrair_campos_traduziveis_croqui(
+            croqui_data,
+            croqui_path=pico_path,
+            cache_md=cache_md,
+        )
+        if podar_traducoes_orfas_disco(
+            pico_path,
+            campos_originais,
+            idioma_original=idioma_orig,
+            persistir_no_disco=persistir_no_disco,
+        ):
+            houve_modificacao = True
 
     # 5. Garante comentário SPDX e Copyright nos arquivos que ainda não o possuam
     if persistir_no_disco:
