@@ -15,6 +15,7 @@ from editor.core.cliente_auth_supabase import (
     IDIOMA_PREFERIDO_EDITOR,
     ClienteAuthSupabase,
     ErroAutenticacaoSupabase,
+    eh_erro_jwt_ou_sessao_expirada,
     eh_erro_rede_offline,
 )
 from editor.core.cliente_commits_github import ClienteCommitsGithubProtocolo
@@ -101,6 +102,12 @@ class TarefaInicializacao(QThread):
         self._lock_cancelamento: threading.Lock = threading.Lock()
         self._encerrar_solicitado: bool = False
         self._login_cancelado: bool = False
+        self.erro_ja_reportado: bool = False
+
+    def _emitir_erro(self, mensagem: str, *, ja_reportado: bool) -> None:
+        """Emite `self.erro` registrando se a exceção original já foi reportada ao Sentry."""
+        self.erro_ja_reportado = ja_reportado
+        self.erro.emit(mensagem)
 
     def solicitar_cancelamento(self) -> None:
         """Cancela cooperativamente a inicialização sem risco de race condition com o login."""
@@ -126,7 +133,7 @@ class TarefaInicializacao(QThread):
         - `"renovada"`: tokens atualizados e persistidos;
         - `"offline"`: indisponibilidade de rede (preserva cache local);
         - `"expirada"`: refresh token inválido/revogado (requer login interativo);
-        - `"erro_fatal"`: falha HTTP 5xx/403 (fail-closed já reportado).
+        - `"erro_fatal"`: falha HTTP inesperada (ex.: 5xx, fail-closed já reportado).
         """
         from editor.core.registro_log import logger
         from editor.core.telemetria import registrar_falha_externa, reportar_erro
@@ -144,17 +151,14 @@ class TarefaInicializacao(QThread):
                 return ("offline", sessao)
             if isinstance(
                 exc_renovar, ErroAutenticacaoSupabase
-            ) and exc_renovar.codigo_status not in (
-                400,
-                401,
-            ):
+            ) and not eh_erro_jwt_ou_sessao_expirada(exc_renovar, permitir_403_auth=True):
                 reportar_erro(
                     exc_renovar,
                     etapa="editor.auth.renovar_sessao",
                     mensagem="Falha no servidor ao renovar sessão salva.",
                     origem="interna_editor",
                 )
-                self.erro.emit(str(exc_renovar))
+                self._emitir_erro(str(exc_renovar), ja_reportado=True)
                 return ("erro_fatal", None)
             logger.warning("Não foi possível renovar a sessão salva: %s", exc_renovar)
             return ("expirada", None)
@@ -190,7 +194,7 @@ class TarefaInicializacao(QThread):
                 mensagem="Sessão autenticada incompleta impede verificação de carência.",
                 origem="interna_editor",
             )
-            self.erro.emit(str(erro_sessao))
+            self._emitir_erro(str(erro_sessao), ja_reportado=True)
             return (False, None)
 
         tentou_renovar = False
@@ -200,8 +204,7 @@ class TarefaInicializacao(QThread):
                 break
             except Exception as exc:
                 if (
-                    isinstance(exc, ErroAutenticacaoSupabase)
-                    and exc.codigo_status == 401
+                    eh_erro_jwt_ou_sessao_expirada(exc, permitir_403_auth=False)
                     and permitir_renovacao
                     and not tentou_renovar
                 ):
@@ -216,7 +219,7 @@ class TarefaInicializacao(QThread):
                         return (False, None)
                     return (True, None)
 
-                if isinstance(exc, ErroAutenticacaoSupabase) and exc.codigo_status == 401:
+                if eh_erro_jwt_ou_sessao_expirada(exc, permitir_403_auth=False):
                     return (True, None)
 
                 if eh_erro_rede_offline(exc):
@@ -234,7 +237,7 @@ class TarefaInicializacao(QThread):
                     mensagem="Falha ao consultar estado da conta em public.perfis.",
                     origem="interna_editor",
                 )
-                self.erro.emit(str(exc))
+                self._emitir_erro(str(exc), ja_reportado=True)
                 return (False, None)
 
         if not isinstance(perfil, dict):
@@ -287,6 +290,7 @@ class TarefaInicializacao(QThread):
         return (True, sessao)
 
     def run(self) -> None:
+        self.erro_ja_reportado = False
         try:
             from editor.core.registro_log import logger
             from editor.core.telemetria import registrar_falha_externa, reportar_erro
@@ -344,14 +348,14 @@ class TarefaInicializacao(QThread):
                         sessao_validada = sessao
                     elif isinstance(
                         exc_validar, ErroAutenticacaoSupabase
-                    ) and exc_validar.codigo_status not in (400, 401):
+                    ) and not eh_erro_jwt_ou_sessao_expirada(exc_validar, permitir_403_auth=True):
                         reportar_erro(
                             exc_validar,
                             etapa="editor.auth.validar_sessao_salva",
                             mensagem="Falha no servidor ao validar sessão salva.",
                             origem="interna_editor",
                         )
-                        self.erro.emit(str(exc_validar))
+                        self._emitir_erro(str(exc_validar), ja_reportado=True)
                         return
                     else:
                         logger.warning(
@@ -394,7 +398,10 @@ class TarefaInicializacao(QThread):
                     return
                 if self._login_cancelado or not self.sessao_usuario:
                     logger.warning("Autenticação não concluída ou cancelada pelo usuário.")
-                    self.erro.emit("Autenticação necessária para utilizar o Aresta Editor.")
+                    self._emitir_erro(
+                        "Autenticação necessária para utilizar o Aresta Editor.",
+                        ja_reportado=True,
+                    )
                     return
 
                 ok_pos_login, sessao_pos_login = self._sincronizar_perfil_e_carencia(
@@ -404,7 +411,10 @@ class TarefaInicializacao(QThread):
                 if not ok_pos_login:
                     return
                 if sessao_pos_login is None:
-                    self.erro.emit("Sessão expirada após login. Tente autenticar novamente.")
+                    self._emitir_erro(
+                        "Sessão expirada após login. Tente autenticar novamente.",
+                        ja_reportado=False,
+                    )
                     return
                 self.sessao_usuario = sessao_pos_login
 
@@ -511,7 +521,7 @@ class TarefaInicializacao(QThread):
                 mensagem=f"Erro durante a inicialização: {e}",
                 fatal=True,
             )
-            self.erro.emit(str(e))
+            self._emitir_erro(str(e), ja_reportado=True)
 
 
 class TarefaCarregamentoCroqui(QThread):
@@ -535,6 +545,7 @@ class TarefaCarregamentoCroqui(QThread):
         )
 
     def run(self) -> None:
+        self.erro_ja_reportado = False
         try:
             from editor.core.carregador_croqui import carregar_pacote_croqui
 
@@ -619,6 +630,7 @@ class TarefaPublicacao(QThread):
         )
 
     def run(self) -> None:
+        self.erro_ja_reportado = False
         try:
             self.status.emit("Iniciando publicação...")
             self.progresso.emit(5)
@@ -709,6 +721,7 @@ class TarefaDadosConexao(QThread):
         self._cancelado = True
 
     def run(self) -> None:
+        self.erro_ja_reportado = False
         try:
             # Aguarda o servidor fazer o bind da porta em background
             import time
@@ -797,6 +810,7 @@ class TarefaSalvamento(QThread):
         )
 
     def run(self) -> None:
+        self.erro_ja_reportado = False
         try:
             from scripts.deploy_generated import (
                 persistir_contexto_memoria_no_disco,
@@ -920,6 +934,7 @@ class TarefaSincronizacaoPR(QThread):
         self.commit_base_sha: str | None = commit_base_sha
 
     def run(self) -> None:
+        self.erro_ja_reportado = False
         try:
             self.progresso.emit("Buscando atualizações remotas...")
             resultado = self.servico_submissao.sincronizar_pr_remota(
@@ -994,6 +1009,7 @@ class TarefaPreVerificacaoPublicacao(QThread):
         self.commit_base_sha: str | None = commit_base_sha
 
     def run(self) -> None:
+        self.erro_ja_reportado = False
         try:
             pr_aberto = self.verificador_pr_aberta(self.pr_url) if self.pr_url else True
             if not pr_aberto:
@@ -1070,6 +1086,7 @@ class TarefaResolucaoConflitoPR(QThread):
         self.commit_base_sha: str | None = commit_base_sha
 
     def run(self) -> None:
+        self.erro_ja_reportado = False
         try:
             resultado = self.servico_submissao.resolver_conflito_pr(
                 id_croqui=self.id_croqui,

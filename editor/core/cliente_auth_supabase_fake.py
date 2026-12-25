@@ -381,5 +381,10 @@ class ClienteAuthSupabaseFake:
         self._consumir_falha_se_houver("obter_usuario_atual")
         usuario = self.usuarios_por_jwt.get(jwt)
         if usuario is None:
-            raise ErroAutenticacaoSupabase("invalid login credentials", codigo_status=401)
+            raise ErroAutenticacaoSupabase(
+                "invalid JWT: unable to parse or verify signature, "
+                "token has invalid claims: token is expired",
+                codigo_status=403,
+                codigo_erro="bad_jwt",
+            )
         return usuario
