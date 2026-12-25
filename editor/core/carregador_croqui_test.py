@@ -243,29 +243,15 @@ def test_carregar_pacote_croqui_hidrata_sidecars_traducao_em_background(
             ),
         )
 
-    from editor.core.flags_experimentais import FlagsExperimentais
-
-    # Por padrão (traducoes=False), sidecars continuam hidratados na RAM mas a tarefa fica omitida da qualidade inicial
-    pacote_padrao = carregar_pacote_croqui(pasta_db, executar_migracoes=False)
-    assert pacote_padrao is not None
-    assert len(pacote_padrao.traducoes_em_memoria) == 8
-    ids_padrao = {
-        t.id_tarefa for e in pacote_padrao.resultado_qualidade_inicial.etapas for t in e.tarefas
-    }
-    assert "etapa2_traducoes_croqui" not in ids_padrao
-    assert "etapa2_coordenadas_setores" not in ids_padrao
-
-    # Com traducoes=True, a tarefa de tradução entra no diagnóstico inicial com 100 pts
-    pacote = carregar_pacote_croqui(
-        pasta_db,
-        executar_migracoes=False,
-        flags_experimentais=FlagsExperimentais(traducoes=True),
-    )
+    # Por padrão, sidecars são hidratados na RAM e etapa2_traducoes_croqui já entra com 100 pts (navegação segue oculta)
+    pacote = carregar_pacote_croqui(pasta_db, executar_migracoes=False)
     assert pacote is not None
     assert len(pacote.traducoes_em_memoria) == 8
-    t_trad = {t.id_tarefa: t for e in pacote.resultado_qualidade_inicial.etapas for t in e.tarefas}[
-        "etapa2_traducoes_croqui"
-    ]
+    tarefas_por_id = {
+        t.id_tarefa: t for e in pacote.resultado_qualidade_inicial.etapas for t in e.tarefas
+    }
+    assert "etapa2_coordenadas_setores" not in tarefas_por_id
+    t_trad = tarefas_por_id["etapa2_traducoes_croqui"]
     assert t_trad.pontos_obtidos == 100
     assert t_trad.concluida is True
 

@@ -32,17 +32,22 @@ def test_criar_croqui_normal_e_toxico_carregam_no_workspace_e_compilam(
             proto = FabricaDatasetCaos.criar_croqui_toxico(pasta_db)
 
         assert proto.id != ""
+        assert proto.idioma_original == "pt-BR"
         assert (pasta_db / "croqui.yaml").is_file()
         assert (pasta_db / "curadoria_betas.yaml").is_file()
+        assert (pasta_db / "i18n" / "en.yaml").is_file()
+        assert (pasta_db / "i18n" / "ar.yaml").is_file()
         assert any((pasta_db / "imagens").glob("*.webp"))
         assert not list((pasta_db / "imagens").glob("*.png"))
 
         ws = ExperimentalWorkspace(pasta_exp)
         assert ws.obter_id_croqui_atual() == proto.id
 
-        # Deve compilar sem erros de validação (ex.: PNG proibido)
+        # Deve compilar sem erros de validação (incluindo pacotes compilados de tradução en e ar)
         gerenciador.compilar_croqui(pasta_exp)
         assert (pasta_exp / "compilado" / "compilado.binarypb").is_file()
+        assert (pasta_exp / "compilado" / "traducoes" / "en.binarypb").is_file()
+        assert (pasta_exp / "compilado" / "traducoes" / "ar.binarypb").is_file()
 
 
 def test_inicializar_ambiente_instalacao_caos_cria_git_upstream_clonavel(

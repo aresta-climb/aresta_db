@@ -950,7 +950,6 @@ class JanelaPrincipal(QMainWindow):
         self.acao_nav_traducoes = QAction(Icones.obter("traducoes"), "Traduções", self)
         self.acao_nav_traducoes.setToolTip("Traduções")
         self.acao_nav_traducoes.setCheckable(True)
-        self.acao_nav_traducoes.setVisible(self.flags_experimentais.traducoes)
         self.acao_nav_traducoes.triggered.connect(lambda: self._trocar_pagina(7))
 
         self.grupo_nav: list[QAction] = [
@@ -1337,8 +1336,6 @@ class JanelaPrincipal(QMainWindow):
             if self.stack.currentIndex() != idx_hist:
                 self._trocar_pagina(idx_hist)
         elif ctx.pagina == "traducoes":
-            if not self.flags_experimentais.traducoes:
-                return
             idx_trad = self.stack.indexOf(self.pagina_traducoes)
             if self.stack.currentIndex() != idx_trad:
                 self._trocar_pagina(idx_trad)
@@ -2527,8 +2524,6 @@ class JanelaPrincipal(QMainWindow):
         if alvo == "dados":
             return self.pagina_dados.editor_dados or self.pagina_dados
         if alvo == "traducoes":
-            if not self.flags_experimentais.traducoes:
-                return None
             widget_trad: QWidget | None = self.pagina_traducoes.garantir_editor_criado()
             return widget_trad
         return self

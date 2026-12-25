@@ -6598,10 +6598,10 @@ def test_drag_move_event_aceita_pagina_entre_secoes_e_rejeita_setor_em_secao_pag
     assert ev_setor.isAccepted() is False
 
 
-def test_widget_editor_dados_oculta_idioma_original_e_mapa_navegacao_sem_perder_dados(
+def test_widget_editor_dados_oculta_mapa_navegacao_e_exibe_idioma_original_por_padrao(
     qapp, tmp_path
 ):
-    """Com flags padrão=False, oculta idioma_original e mapa_navegacao mantendo malha_estrada e preservando dados."""
+    """Com flags padrão=False, exibe idioma_original e Mapa de Pontos, ocultando apenas mapa_navegacao sem perder dados."""
     from PySide6.QtGui import QUndoStack
     from PySide6.QtWidgets import QPushButton
 
@@ -6619,7 +6619,7 @@ def test_widget_editor_dados_oculta_idioma_original_e_mapa_navegacao_sem_perder_
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
 
-    # 1. Padrão (navegacao=False, traducoes=False): oculta ambos os campos, mantém Mapa de Pontos
+    # 1. Padrão (navegacao=False): exibe idioma_original e Mapa de Pontos, oculta apenas mapa_navegacao
     widget_padrao = WidgetEditorDados(model, controller)
     qapp.processEvents()
     form_padrao_w = widget_padrao.form_padrao.currentWidget()
@@ -6627,7 +6627,7 @@ def test_widget_editor_dados_oculta_idioma_original_e_mapa_navegacao_sem_perder_
     botoes_padrao = [b.text() for b in form_padrao_w.findChildren(QPushButton)]
     assert not any("Abrir na Aba Navegação" in txt for txt in botoes_padrao)
     assert any("Mapa de Pontos" in txt for txt in botoes_padrao)
-    assert not any(k[1] == "idioma_original" for k in widget_padrao.form_padrao.field_containers)
+    assert any(k[1] == "idioma_original" for k in widget_padrao.form_padrao.field_containers)
     assert not any(k[1] == "mapa_navegacao" for k in widget_padrao.form_padrao.field_containers)
 
     # Dados existentes no modelo permanecem intactos para serialização
@@ -6637,7 +6637,7 @@ def test_widget_editor_dados_oculta_idioma_original_e_mapa_navegacao_sem_perder_
         "Estacionamento Preservado"
     )
 
-    # 2. Com flags habilitadas: ambos os campos são renderizados normalmente
+    # 2. Com flags habilitadas: mapa_navegacao também é renderizado normalmente
     widget_exp = WidgetEditorDados(
         model, controller, flags_experimentais=FlagsExperimentais.todas_habilitadas()
     )
@@ -7001,7 +7001,6 @@ def test_widget_editor_dados_idioma_original_ausente_e_confirmacao_conflito_trad
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
-    from editor.core.flags_experimentais import FlagsExperimentais
     from editor.core.traducoes_croqui import EntradaTraducao, SidecarTraducao, calcular_hash_origem
     from editor.models.croqui_model import CroquiModel
     from editor.views.dialogos_mensagem import BotaoPadrao
@@ -7012,7 +7011,7 @@ def test_widget_editor_dados_idioma_original_ausente_e_confirmacao_conflito_trad
     pilha1 = QUndoStack()
     model1 = CroquiModel(croqui_sem_idioma)
     ctrl1 = CroquiController(model1, pilha1)
-    w1 = WidgetEditorDados(model1, ctrl1, flags_experimentais=FlagsExperimentais(traducoes=True))
+    w1 = WidgetEditorDados(model1, ctrl1)
     qapp.processEvents()
     combo1 = next(
         c
@@ -7055,7 +7054,7 @@ def test_widget_editor_dados_idioma_original_ausente_e_confirmacao_conflito_trad
         ),
     )
     ctrl2 = CroquiController(model2, pilha2)
-    w2 = WidgetEditorDados(model2, ctrl2, flags_experimentais=FlagsExperimentais(traducoes=True))
+    w2 = WidgetEditorDados(model2, ctrl2)
     qapp.processEvents()
     combo2 = next(
         c

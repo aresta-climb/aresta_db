@@ -100,11 +100,11 @@ def test_aresta_obter_esquema_proto_omite_campos_invisiveis_preservando_uids(qap
     assert "precomputados" not in nomes_croqui
     assert "malha_estrada" not in nomes_croqui
     assert "mapa_navegacao" not in nomes_croqui
-    assert "idioma_original" not in nomes_croqui
+    assert "idioma_original" in nomes_croqui
     assert "descricao" not in nomes_croqui
     assert "picos" not in nomes_croqui
 
-    # Com flags habilitadas, mapa_navegacao, idioma_original e tipos de navegação aparecem no esquema
+    # Com flags habilitadas, mapa_navegacao e tipos de navegação também aparecem no esquema
     from editor.core.flags_experimentais import FlagsExperimentais
 
     geral_padrao = _chamar(servidor, "aresta_obter_esquema_proto", {})
@@ -246,8 +246,8 @@ def test_aresta_avaliar_qualidade_diagnostico_hillclimb_paginacao_e_roteamento(
     servidor.definir_croqui_ativo("br_mg_lapinha", str(tmp_path), croqui_aberto=True)
     registrar_ferramentas_conhecimento(servidor, model=model)
 
-    # 1. Requer croqui aberto e usa descrição dinâmica sincronizada com a escala ativa (flags padrão=False)
-    escala_padrao = obter_resumo_escala_qualidade(incluir_navegacao=False, incluir_traducoes=False)
+    # 1. Requer croqui aberto e usa descrição dinâmica sincronizada com a escala ativa (navegacao=False, traduções ativas)
+    escala_padrao = obter_resumo_escala_qualidade(incluir_navegacao=False)
     def_tool = servidor.ferramentas["aresta_avaliar_qualidade"]
     assert def_tool.requer_croqui is True
     assert str(escala_padrao["nota_maxima"]) in def_tool.descricao
@@ -261,7 +261,7 @@ def test_aresta_avaliar_qualidade_diagnostico_hillclimb_paginacao_e_roteamento(
     tarefas_por_id = {t["id_tarefa"]: t for e in diag["etapas"] for t in e["tarefas"]}
     assert "etapa2_coordenadas_setores" not in tarefas_por_id
     assert "etapa2_trilhas_aproximacao" not in tarefas_por_id
-    assert "etapa2_traducoes_croqui" not in tarefas_por_id
+    assert "etapa2_traducoes_croqui" in tarefas_por_id
     assert "etapa1_malha_estrada_croqui" in tarefas_por_id
     t_grau = tarefas_por_id["etapa1_grau_dificuldade"]
     assert t_grau["meta_proporcao"] == 0.90

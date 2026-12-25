@@ -83,6 +83,21 @@ def calcular_hash_estado_modelo(model: CroquiModel) -> str:
         hasher.update(b"anx:")
         hasher.update(k_anx.encode("utf-8"))
         hasher.update(v_anx)
+    for idioma, sidecar in sorted(model.obter_traducoes_em_memoria().items()):
+        hasher.update(b"trad:")
+        hasher.update(idioma.encode("utf-8"))
+        for uid, campos in sorted(sidecar.entidades.items()):
+            hasher.update(b"|")
+            hasher.update(uid.encode("utf-8"))
+            for campo, entrada in sorted(campos.items()):
+                hasher.update(b":")
+                hasher.update(campo.encode("utf-8"))
+                hasher.update(b"=")
+                hasher.update(entrada.texto.encode("utf-8"))
+                hasher.update(b"#")
+                hasher.update(entrada.hash_origem.encode("utf-8"))
+                hasher.update(b"@")
+                hasher.update(entrada.origem.encode("utf-8"))
     return hasher.hexdigest()
 
 

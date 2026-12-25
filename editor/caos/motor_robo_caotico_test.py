@@ -188,10 +188,10 @@ def test_campanha_por_tempo_captura_encolhe_deduplica_e_salva_receita(
             duracao_segundos=15.0,
             seed_inicial=1001,
             max_sementes=2,
-            passos_por_semente=8,
+            passos_por_semente=12,
             diretorio_receitas=pasta_saida,
             reportar_sentry=True,
-            injetar_falha_no_passo=6,
+            injetar_falha_no_passo=10,
             callback_reportar_sentry=eventos_callback.append,
         )
     finally:
@@ -219,10 +219,10 @@ def test_campanha_por_tempo_captura_encolhe_deduplica_e_salva_receita(
         duracao_segundos=15.0,
         seed_inicial=1001,
         max_sementes=1,
-        passos_por_semente=8,
+        passos_por_semente=12,
         diretorio_receitas=pasta_saida,
         reportar_sentry=False,
-        injetar_falha_no_passo=6,
+        injetar_falha_no_passo=10,
     )
     assert resumo_2.falhas_totais == 1
     assert resumo_2.falhas_unicas == 0
@@ -343,5 +343,133 @@ def test_motor_robo_caotico_ciclo_completo_mutacao_estrutural_salvar_recarregar_
             assert "alterar_estrutura_arvore" in tipos_reais
             assert "recarregar_sessao_croqui" in tipos_reais
             assert "noop_fallback" not in tipos_reais
+    finally:
+        motor._encerrar_instancias_qt()
+
+
+def test_motor_robo_caotico_exercita_aba_traducoes_rtl_undo_redo_e_diario(
+    tmp_path: Path,
+) -> None:
+    """
+    Valida a integração completa da aba Traduções no MotorRoboCaoticoQt:
+    trocar_aba(7) -> interagir_editor_traducoes (trocar_idioma RTL 'ar', aprovar_revisao,
+    editar com consolidação imediata, filtrar_buscar, proximo_pendente, limpar) ->
+    salvar_croqui -> recarregar_sessao_croqui -> Undo/Redo auditados pelos 3 oráculos.
+    """
+    cfg = ConfiguracaoSessaoCaos(
+        seed=505,
+        max_passos=14,
+        dataset="normal",
+        escopo="janela_principal",
+    )
+    motor = MotorRoboCaoticoQt(tmp_path / "ciclo_traducoes", cfg)
+
+    passos = [
+        PassoRobo(
+            indice=1,
+            tipo_acao="trocar_aba",
+            seletor=SeletorAlvoQt(estrategia="acao_toolbar", valor="aba:7"),
+            parametros={"aba": 7},
+            mutou_estado=False,
+        ),
+        PassoRobo(
+            indice=2,
+            tipo_acao="interagir_editor_traducoes",
+            seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="traducoes:trocar_idioma"),
+            parametros={"sub_op": "trocar_idioma", "idioma": "ar"},
+            mutou_estado=False,
+        ),
+        PassoRobo(
+            indice=3,
+            tipo_acao="interagir_editor_traducoes",
+            seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="traducoes:aprovar_revisao"),
+            parametros={"sub_op": "aprovar_revisao"},
+            mutou_estado=True,
+        ),
+        PassoRobo(
+            indice=4,
+            tipo_acao="interagir_editor_traducoes",
+            seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="traducoes:editar"),
+            parametros={"sub_op": "editar", "texto": "وصف محدث باللغة العربية للاختبار."},
+            mutou_estado=True,
+        ),
+        PassoRobo(
+            indice=5,
+            tipo_acao="interagir_editor_traducoes",
+            seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="traducoes:limpar"),
+            parametros={"sub_op": "limpar"},
+            mutou_estado=True,
+        ),
+        PassoRobo(
+            indice=6,
+            tipo_acao="desfazer_ou_refazer",
+            seletor=SeletorAlvoQt(estrategia="acao_toolbar", valor="undo"),
+            parametros={"op": "undo"},
+            mutou_estado=True,
+        ),
+        PassoRobo(
+            indice=7,
+            tipo_acao="desfazer_ou_refazer",
+            seletor=SeletorAlvoQt(estrategia="acao_toolbar", valor="redo"),
+            parametros={"op": "redo"},
+            mutou_estado=True,
+        ),
+        PassoRobo(
+            indice=8,
+            tipo_acao="interagir_editor_traducoes",
+            seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="traducoes:filtrar_buscar"),
+            parametros={
+                "sub_op": "filtrar_buscar",
+                "busca": "termo_sem_match_xyz",
+                "filtro_idx": 0,
+            },
+            mutou_estado=False,
+        ),
+        PassoRobo(
+            indice=9,
+            tipo_acao="interagir_editor_traducoes",
+            seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="traducoes:editar"),
+            parametros={"sub_op": "editar", "texto": "ترجمة بعد إعادة تعيين البحث."},
+            mutou_estado=True,
+        ),
+        PassoRobo(
+            indice=10,
+            tipo_acao="interagir_editor_traducoes",
+            seletor=SeletorAlvoQt(estrategia="objeto_ou_texto", valor="traducoes:proximo_pendente"),
+            parametros={"sub_op": "proximo_pendente"},
+            mutou_estado=False,
+        ),
+        PassoRobo(
+            indice=11,
+            tipo_acao="salvar_croqui",
+            seletor=SeletorAlvoQt(estrategia="acao_toolbar", valor="Salvar"),
+            mutou_estado=True,
+        ),
+        PassoRobo(
+            indice=12,
+            tipo_acao="recarregar_sessao_croqui",
+            seletor=SeletorAlvoQt(estrategia="acao_toolbar", valor="RecarregarSessao"),
+            mutou_estado=True,
+        ),
+    ]
+
+    motor._preparar_ambiente()
+    try:
+        with (
+            motor.oraculos.monitorar_excecoes(),
+            motor.vigiar_dialogos_modais(),
+        ):
+            motor._iniciar_janela_principal_direta()
+            tipos_reais = []
+            for p in passos:
+                exec_p = motor._executar_acao_fase_b(
+                    p.indice, p.tipo_acao, parametros_fixos=p.parametros
+                )
+                tipos_reais.append(exec_p.tipo_acao)
+                assert motor._verificar_todos_oraculos(exec_p) is None
+            assert "interagir_editor_traducoes" in tipos_reais
+            assert "noop_fallback" not in tipos_reais
+            assert motor.janela is not None
+            assert motor.janela.pagina_traducoes.tem_editor_instanciado() is True
     finally:
         motor._encerrar_instancias_qt()

@@ -500,7 +500,6 @@ class WidgetPainelQualidade(QWidget):
                 croqui_ro,
                 traducoes_em_memoria=self._model.obter_traducoes_em_memoria(),
                 incluir_navegacao=self._flags_experimentais.navegacao,
-                incluir_traducoes=self._flags_experimentais.traducoes,
             )
         )
         publicado = bool(croqui_ro.publicar_croqui)

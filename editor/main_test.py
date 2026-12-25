@@ -2558,23 +2558,21 @@ def test_main_encaminha_flags_experimentais_cli_para_gui_e_headless(
         encerrar_servidor_local(getattr(app, "servidor_local", None))
         setattr(app, "servidor_local", None)
 
-        # 2. Modo GUI padrão com --habilitar-acp e --habilitar-traducoes
+        # 2. Modo GUI padrão com --habilitar-acp
         with pytest.raises(SystemExit) as exc_sel:
             main(
-                ["--habilitar-acp", "--habilitar-traducoes"],
+                ["--habilitar-acp"],
                 fabrica_controlador=_ControladorEspiao,  # type: ignore[arg-type]
             )
         assert exc_sel.value.code == 0
-        assert chamadas[-1]["flags_experimentais"] == FlagsExperimentais(
-            acp=True, traducoes=True, navegacao=False
-        )
+        assert chamadas[-1]["flags_experimentais"] == FlagsExperimentais(acp=True, navegacao=False)
         encerrar_servidor_local(getattr(app, "servidor_local", None))
         setattr(app, "servidor_local", None)
     finally:
         encerrar_servidor_local(getattr(app, "servidor_local", None))
         setattr(app, "servidor_local", None)
 
-    # 3. Modo --headless com --habilitar-navegacao expõe ferramentas de navegação e oculta traduções
+    # 3. Modo --headless com --habilitar-navegacao expõe ferramentas de navegação e traduções (já estáveis por padrão)
     entrada = io.StringIO(
         json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}) + "\n"
     )
@@ -2588,7 +2586,7 @@ def test_main_encaminha_flags_experimentais_cli_para_gui_e_headless(
     resp_hl = json.loads(capsys.readouterr().out.strip())
     nomes_hl = {t["name"] for t in resp_hl["result"]["tools"]}
     assert "aresta_validar_navegacao_croqui" in nomes_hl
-    assert "aresta_listar_traducoes_pendentes" not in nomes_hl
+    assert "aresta_listar_traducoes_pendentes" in nomes_hl
 
 
 def test_portao_exclusao_cancelar_reativa_reabre_abertura_sincroniza_git_e_idioma_e2e(

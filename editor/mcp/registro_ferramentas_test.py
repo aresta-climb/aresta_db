@@ -34,7 +34,7 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
     from editor.core.flags_experimentais import FlagsExperimentais
 
     with HeadlessWorkspace(pasta_db) as ws:
-        # Por padrão, ferramentas de navegação e tradução ficam ocultas
+        # Por padrão, ferramentas de tradução ficam expostas e apenas navegação fica oculta
         mapas_ctrl = registrar_catalogo_ferramentas_croqui(
             servidor=servidor,
             croqui_model=model,
@@ -73,6 +73,8 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
             "aresta_adicionar_betas_revisao",
             "aresta_remover_betas",
             "aresta_gerar_malha_estrada",
+            "aresta_listar_traducoes_pendentes",
+            "aresta_salvar_traducoes_croqui",
         }
         ferramentas_navegacao = {
             "aresta_importar_gpx_navegacao",
@@ -83,16 +85,11 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
             "aresta_validar_navegacao_croqui",
             "aresta_renderizar_mapa_navegacao",
         }
-        ferramentas_traducao = {
-            "aresta_listar_traducoes_pendentes",
-            "aresta_salvar_traducoes_croqui",
-        }
         assert ferramentas_estaveis.issubset(nomes)
         assert ferramentas_navegacao.isdisjoint(nomes)
-        assert ferramentas_traducao.isdisjoint(nomes)
         assert "aresta_validar_navegacao_pico" not in nomes
 
-        # Com flags experimentais habilitadas, todas as ferramentas de navegação e tradução são registradas
+        # Com flags experimentais habilitadas, todas as ferramentas de navegação também são registradas
         servidor_exp = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path / "exp")
         registrar_catalogo_ferramentas_croqui(
             servidor=servidor_exp,
@@ -108,7 +105,6 @@ def test_registrar_catalogo_ferramentas_croqui_unificado_sem_widgets(
         assert resp_exp is not None
         nomes_exp = {t["name"] for t in resp_exp["result"]["tools"]}
         assert ferramentas_navegacao.issubset(nomes_exp)
-        assert ferramentas_traducao.issubset(nomes_exp)
 
         # Sem provedor de widget (modo headless), aresta_capturar_canvas retorna erro orientativo
         resp_canvas = servidor.processar_mensagem_jsonrpc(
@@ -210,9 +206,7 @@ def test_invariante_anti_drift_catalogo_qualidade_ferramentas_mcp_e_skills(
         workspace=None,
     )
     nomes_padrao = set(servidor_padrao.ferramentas.keys())
-    res_padrao = avaliar_nota_qualidade_croqui(
-        croqui, incluir_navegacao=False, incluir_traducoes=False
-    )
+    res_padrao = avaliar_nota_qualidade_croqui(croqui, incluir_navegacao=False)
     for etapa in res_padrao.etapas:
         for tarefa in etapa.tarefas:
             for nome_tool in tarefa.ferramentas_mcp:

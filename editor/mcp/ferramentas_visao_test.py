@@ -470,13 +470,12 @@ def test_aresta_obter_arvore_omite_ext_metadados_e_campos_invisiveis_preservando
     assert "precomputados" not in d_croqui
     assert "malha_estrada" not in d_croqui
     assert "mapa_navegacao" not in d_croqui
-    assert "idioma_original" not in d_croqui
+    assert d_croqui["idioma_original"] == "pt"
     assert "picos" not in d_croqui
 
     # Consulta direta aos campos ocultos por flag deve falhar como inexistente
     for args_oculto in (
         {"campo": "mapa_navegacao"},
-        {"campo": "idioma_original"},
         {"alvo": "mapa_navegacao.conteudo"},
     ):
         resp_oc = servidor.processar_mensagem_jsonrpc(
@@ -490,7 +489,7 @@ def test_aresta_obter_arvore_omite_ext_metadados_e_campos_invisiveis_preservando
         assert resp_oc is not None
         assert resp_oc["result"]["isError"] is True
 
-    # Com flags habilitadas, mapa_navegacao e idioma_original aparecem normalmente
+    # Com flags habilitadas, mapa_navegacao aparece normalmente
     from editor.core.flags_experimentais import FlagsExperimentais
 
     servidor_exp = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=tmp_path / "vis_exp")

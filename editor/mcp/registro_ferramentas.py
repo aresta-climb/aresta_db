@@ -97,10 +97,9 @@ def registrar_catalogo_ferramentas_croqui(
             cliente_overpass=cliente_overpass,
             cliente_terrarium=cliente_terrarium,
         )
-    if flags.traducoes:
-        registrar_ferramentas_traducao(
-            servidor,
-            croqui_model,
-            historico,
-        )
+    registrar_ferramentas_traducao(
+        servidor,
+        croqui_model,
+        historico,
+    )
     return mapas_controller

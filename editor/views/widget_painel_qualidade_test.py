@@ -412,18 +412,18 @@ def test_card_painel_qualidade_limita_botoes_visuais_mesmo_com_muitas_pendencias
     assert len(card_grau.botoes_acao) == 4
 
 
-def test_painel_qualidade_oculta_navegacao_e_traducoes_por_padrao_mantendo_malha_estrada(
+def test_painel_qualidade_oculta_navegacao_por_padrao_mantendo_traducoes_e_malha_estrada(
     qtbot,
 ) -> None:
-    """Com flags padrão=False, oculta tarefas de Navegação e Traduções e mantém Mapa de Pontos ativo."""
+    """Com flags padrão=False, oculta apenas Navegação e mantém Traduções e Mapa de Pontos ativos."""
     croqui = _criar_croqui_etapa1_completa()
     model = CroquiModel(croqui)
     painel = WidgetPainelQualidade(model, CroquiController(model, QUndoStack()))
     qtbot.addWidget(painel)
 
     assert "etapa1_malha_estrada_croqui" in painel.cards_tarefas
+    assert "etapa2_traducoes_croqui" in painel.cards_tarefas
     assert "etapa2_coordenadas_setores" not in painel.cards_tarefas
     assert "etapa2_trilhas_aproximacao" not in painel.cards_tarefas
-    assert "etapa2_traducoes_croqui" not in painel.cards_tarefas
     assert "Navegação" not in painel.secoes_etapas[2].botao_cabecalho.text()
     assert "Etapa 2: Qualidade e Segurança" in painel.secoes_etapas[2].botao_cabecalho.text()
