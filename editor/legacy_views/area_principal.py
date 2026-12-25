@@ -165,6 +165,17 @@ class PaginaDados(PaginaBase):
     def tem_editor_instanciado(self) -> bool:
         return self._editor_dados is not None
 
+    def _obter_callback_traducao_ia(self) -> Callable[[str], None] | None:
+        janela = self.window()
+        callback_ia = getattr(janela, "abrir_e_enviar_prompt_agente_ia", None)
+        if self._flags_experimentais.acp and callable(callback_ia):
+
+            def _despachar_prompt_ia(prompt: str) -> None:
+                callback_ia(prompt)
+
+            return _despachar_prompt_ia
+        return None
+
     def garantir_editor_criado(self) -> Any:
         """Instancia `WidgetEditorDados` sob demanda na primeira abertura da aba Dados."""
         if self._editor_dados is None and self._dados_pendentes is not None:
@@ -180,6 +191,7 @@ class PaginaDados(PaginaBase):
                 controller,
                 parent=self,
                 flags_experimentais=self._flags_experimentais,
+                ao_solicitar_traducao_ia=self._obter_callback_traducao_ia(),
             )
             layout = self.layout()
             if layout:
@@ -207,6 +219,8 @@ class PaginaDados(PaginaBase):
         if layout:
             for w_md in self._editor_dados.findChildren(WidgetEditorMarkdown):
                 w_md.temporizador.descartar()
+            if hasattr(self._editor_dados, "encerrar_recursos"):
+                self._editor_dados.encerrar_recursos()
             layout.removeWidget(self._editor_dados)
             self._editor_dados.deleteLater()
 
@@ -215,9 +229,15 @@ class PaginaDados(PaginaBase):
             controller,
             parent=self,
             flags_experimentais=self._flags_experimentais,
+            ao_solicitar_traducao_ia=self._obter_callback_traducao_ia(),
         )
         if layout:
             layout.addWidget(self._editor_dados)
+
+    def encerrar_recursos(self) -> None:
+        """Desconecta pílulas inline e fecha eventuais popovers ativos do editor de dados."""
+        if self._editor_dados is not None and hasattr(self._editor_dados, "encerrar_recursos"):
+            self._editor_dados.encerrar_recursos()
 
     def _ao_foco_pendente_requisitado(self, uri: str) -> None:
         if self._editor_dados is None and uri.startswith("page:dados"):
@@ -459,8 +479,9 @@ class PaginaHistorico(PaginaBase):
 class PaginaTraducoes(PaginaBase):
     """Página dedicada para traduções offline-first do croqui com instanciação lazy."""
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, *, habilitar_acp: bool = False) -> None:
         super().__init__("Traduções", parent, criar_placeholder=False)
+        self._habilitar_acp: bool = bool(habilitar_acp)
         self.editor: Any | None = None
         self._dados_pendentes: tuple[Any, Any] | None = None
 
@@ -474,7 +495,17 @@ class PaginaTraducoes(PaginaBase):
             layout = self.layout()
             from editor.views.widget_editor_traducoes import WidgetEditorTraducoes
 
-            self.editor = WidgetEditorTraducoes(parent=self)
+            janela = self.window()
+            callback_mcp = getattr(janela, "_exibir_conexao_mcp", None)
+            callback_ia = getattr(janela, "abrir_e_enviar_prompt_agente_ia", None)
+            self.editor = WidgetEditorTraducoes(
+                parent=self,
+                habilitar_acp=self._habilitar_acp,
+                ao_solicitar_traducao_ia=(
+                    callback_ia if self._habilitar_acp and callable(callback_ia) else None
+                ),
+                ao_solicitar_conexao_mcp=callback_mcp if callable(callback_mcp) else None,
+            )
             if layout:
                 layout.addWidget(self.editor)
             if self._dados_pendentes is not None:
@@ -989,7 +1020,9 @@ class JanelaPrincipal(QMainWindow):
             self, habilitar_acp=self.flags_experimentais.acp
         )
         self.pagina_historico: PaginaHistorico = PaginaHistorico(self)
-        self.pagina_traducoes: PaginaTraducoes = PaginaTraducoes(self)
+        self.pagina_traducoes: PaginaTraducoes = PaginaTraducoes(
+            self, habilitar_acp=self.flags_experimentais.acp
+        )
 
         self.stack.addWidget(self.pagina_painel)
         self.stack.addWidget(self.pagina_dados)
@@ -2394,6 +2427,8 @@ class JanelaPrincipal(QMainWindow):
                 tarefa.wait(2000)
         if hasattr(self, "pagina_painel") and self.pagina_painel is not None:
             self.pagina_painel.painel.desconectar_sinais()
+        if hasattr(self, "pagina_dados") and self.pagina_dados is not None:
+            self.pagina_dados.encerrar_recursos()
         if hasattr(self, "pagina_navegacao") and self.pagina_navegacao is not None:
             self.pagina_navegacao.encerrar_recursos()
         if hasattr(self, "pagina_betas") and self.pagina_betas is not None:

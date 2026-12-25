@@ -4243,3 +4243,184 @@ def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_
     # 7. Teardown desconectou sinais e encerrou recursos da aba Traduções
     assert janela.pagina_traducoes.editor is not None
     assert janela.pagina_traducoes.editor._model is None
+
+
+def test_jornada_e2e_traducoes_inline_popover_qualidade_e_banner_acp_mcp(
+    qtbot, tmp_path: Path
+) -> None:
+    """
+    Jornada E2E real (sem mocks internos):
+    1. Painel de Qualidade direciona 'Abrir traduções' para `page:traducoes/<primeiro_idioma_pendente>`;
+    2. Aba Dados exibe `BotaoTraducoesInline` -> abre `PopoverTraducoesInline` -> clicar em `ar`
+       salta para `page:traducoes/ar/<uid>/<campo>` com RTL ativo;
+    3. Banner na aba Traduções e rodapé do popover despacham prompts ACP (todos idiomas / campo)
+       via `ServidorAcpFake` quando `acp=True`, e exibem fluxo MCP (`Conectar` + `Copiar Prompt MCP`)
+       no modo padrão (`acp=False`);
+    4. Encerramento limpo desconecta pílulas inline, fecha popups e para timers.
+    """
+    from PySide6.QtWidgets import QApplication, QPushButton
+
+    from editor.core.croqui_experimental import GerenciadorCroquiExperimental
+    from editor.core.flags_experimentais import FlagsExperimentais
+    from editor.core.storage import GerenciadorCaminhos
+    from editor.core.traducoes_croqui import EntradaTraducao, calcular_hash_origem
+    from editor.core.workspace import ExperimentalWorkspace
+    from editor.ia.catalogo_acp import ComandoAgenteResolvido, GestorCatalogoAcp
+    from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+    from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+    from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake, RegistroAcpFake
+    from editor.ia.servidor_acp_fake import ServidorAcpFake
+    from editor.views.componentes.botao_traducoes_inline import BotaoTraducoesInline
+
+    storage = GerenciadorCaminhos()
+    storage.obter_diretorio_base = lambda: tmp_path / "aresta_e2e_inline"  # type: ignore[method-assign]
+    storage.inicializar_diretorios()
+
+    gerenciador_croqui = GerenciadorCroquiExperimental(storage)
+    caminho_exp = gerenciador_croqui.criar_novo_croqui(
+        "br_mg_e2e_inline", "Pico Inline", "MG", "Renato"
+    )
+
+    dir_dados_ia = tmp_path / "dados_ia_trad"
+    repo_pref = RepositorioPreferenciasIa(diretorio_base=dir_dados_ia)
+    catalogo = GestorCatalogoAcp(
+        diretorio_base=dir_dados_ia,
+        cliente_http=RegistroAcpFake(),
+        ambiente=AmbienteSistemaAcpFake(sistema="win32", arquitetura="amd64"),
+    )
+    fake_acp = ServidorAcpFake()
+    gerenciador_ia = GerenciadorAgenteIa(
+        catalogo=catalogo,
+        repositorio_preferencias=repo_pref,
+        fabrica_conexao=fake_acp.fabrica_conexao,
+    )
+    gerenciador_ia.conectar_agente(
+        ComandoAgenteResolvido(
+            agente_id="antigravity-acp",
+            nome_exibicao="Google Antigravity",
+            comando="agy",
+            args=["acp"],
+        )
+    )
+    qtbot.waitUntil(lambda: gerenciador_ia.esta_conectado, timeout=3000)
+
+    try:
+        # 1. Janela com ACP habilitado
+        janela_acp = JanelaPrincipal(
+            storage=storage,
+            workspace=ExperimentalWorkspace(caminho_exp),
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+            gerenciador_agente_ia=gerenciador_ia,
+            carregar_catalogo_ia_automatico=False,
+            flags_experimentais=FlagsExperimentais(acp=True),
+        )
+        qtbot.addWidget(janela_acp)
+        try:
+            assert janela_acp.croqui_model is not None and janela_acp.croqui_controller is not None
+            croqui_ro = janela_acp.croqui_model.obter_croqui_readonly()
+            janela_acp.croqui_controller.alterar_primitivo(
+                croqui_ro, "resumo", None, "Setor clássico de granito."
+            )
+            # Traduz somente 'en' -> próximo idioma pendente no Painel de Qualidade é 'es'
+            h_resumo = calcular_hash_origem("Setor clássico de granito.")
+            janela_acp.croqui_model.definir_entrada_traducao_memoria(
+                "en",
+                croqui_ro.uid,
+                "resumo",
+                EntradaTraducao(
+                    texto="Classic granite crag.", hash_origem=h_resumo, origem="humano"
+                ),
+            )
+
+            # Painel de Qualidade exibe botão "Abrir traduções" apontando para page:traducoes/es
+            janela_acp.pagina_painel.painel.atualizar_painel()
+            btn_abrir_trad = next(
+                b
+                for b in janela_acp.pagina_painel.painel.findChildren(QPushButton)
+                if b.text() == "Abrir traduções"
+            )
+            btn_abrir_trad.click()
+            assert janela_acp.stack.currentWidget() is janela_acp.pagina_traducoes
+            editor_trad = janela_acp.pagina_traducoes.editor
+            assert editor_trad is not None
+            assert editor_trad.combo_idioma.currentData() == "es"
+
+            # Banner ACP visível -> envia prompt cobrindo todos os idiomas pendentes via skill traduzir_croqui
+            assert editor_trad.banner_ia_traducoes.isHidden() is False
+            assert editor_trad.btn_traduzir_ia.isHidden() is False
+            assert editor_trad.btn_conectar_mcp.isHidden() is True
+            editor_trad.btn_traduzir_ia.click()
+            qtbot.waitUntil(lambda: len(fake_acp.prompts_recebidos) >= 1, timeout=3000)
+            prompt_croqui_enviado = fake_acp.prompts_recebidos[-1][1][0].text
+            assert "traduzir_croqui" in prompt_croqui_enviado
+            assert "TODOS os idiomas-alvo pendentes" in prompt_croqui_enviado
+
+            # Aba Dados -> pílula inline no campo resumo -> popover -> clique em 'ar' salta com foco exato e RTL
+            janela_acp._trocar_pagina(1)
+            editor_dados = janela_acp.pagina_dados.editor_dados
+            botoes = {
+                (b.uid, b.campo): b
+                for b in editor_dados.form_padrao.currentWidget().findChildren(BotaoTraducoesInline)
+            }
+            botao_resumo = botoes[(croqui_ro.uid, "resumo")]
+            assert botao_resumo.text() == "🌐 1/8"
+            popover = botao_resumo.abrir_popover()
+            assert popover is not None
+            popover.botoes_idiomas["ar"].click()
+            assert janela_acp.stack.currentWidget() is janela_acp.pagina_traducoes
+            assert editor_trad.combo_idioma.currentData() == "ar"
+            assert editor_trad._chave_selecionada == (croqui_ro.uid, "resumo")
+            assert editor_trad.editor_traducao.layoutDirection() == Qt.LayoutDirection.RightToLeft
+
+            # Popover -> botão "Traduzir este campo com IA" envia prompt filtrado por uid/campo
+            janela_acp._trocar_pagina(1)
+            popover2 = botao_resumo.abrir_popover()
+            assert popover2 is not None
+            qtd_antes = len(fake_acp.prompts_recebidos)
+            popover2.btn_traduzir_ia.click()
+            qtbot.waitUntil(lambda: len(fake_acp.prompts_recebidos) > qtd_antes, timeout=3000)
+            prompt_campo_enviado = fake_acp.prompts_recebidos[-1][1][0].text
+            assert croqui_ro.uid in prompt_campo_enviado
+            assert "resumo" in prompt_campo_enviado
+        finally:
+            janela_acp._forcar_fechamento = True
+            janela_acp.close()
+
+        assert janela_acp.pagina_traducoes.editor is not None
+        assert janela_acp.pagina_traducoes.editor._model is None
+        assert botao_resumo._model is None
+
+        # 2. Janela padrão (sem ACP): banner exibe Conectar MCP + Copiar Prompt MCP
+        caminho_exp_mcp = gerenciador_croqui.criar_novo_croqui(
+            "br_mg_e2e_mcp", "Pico MCP", "MG", "Renato"
+        )
+        janela_mcp = JanelaPrincipal(
+            storage=storage,
+            workspace=ExperimentalWorkspace(caminho_exp_mcp),
+            iniciar_rede_mcp=False,
+            ativar_trava_croqui=False,
+            carregar_catalogo_ia_automatico=False,
+        )
+        qtbot.addWidget(janela_mcp)
+        try:
+            assert janela_mcp.croqui_model is not None and janela_mcp.croqui_controller is not None
+            janela_mcp.croqui_controller.alterar_primitivo(
+                janela_mcp.croqui_model.obter_croqui_readonly(),
+                "resumo",
+                None,
+                "Setor para fluxo MCP.",
+            )
+            janela_mcp._trocar_pagina(7)
+            ed_mcp = janela_mcp.pagina_traducoes.editor
+            assert ed_mcp is not None
+            assert ed_mcp.banner_ia_traducoes.isHidden() is False
+            assert ed_mcp.btn_traduzir_ia.isHidden() is True
+            assert ed_mcp.btn_conectar_mcp.isHidden() is False
+            ed_mcp.btn_copiar_prompt_mcp.click()
+            assert "traduzir_croqui" in QApplication.clipboard().text()
+        finally:
+            janela_mcp._forcar_fechamento = True
+            janela_mcp.close()
+    finally:
+        gerenciador_ia.encerrar()

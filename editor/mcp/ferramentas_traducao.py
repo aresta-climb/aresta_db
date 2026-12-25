@@ -59,6 +59,8 @@ def registrar_ferramentas_traducao(
         if idioma_bruto and not idioma_filtro:
             idioma_filtro = idioma_bruto
         status_filtro = str(args.get("status") or "pendentes").strip().lower()
+        uid_filtro = str(args.get("uid") or "").strip()
+        campo_filtro = str(args.get("campo") or "").strip()
         limite_raw = args.get("limite")
 
         if status_filtro not in _STATUS_FILTRO_VALIDOS:
@@ -80,6 +82,10 @@ def registrar_ferramentas_traducao(
         itens_filtrados = []
         for item in relatorio.itens:
             if idioma_filtro and item.idioma != idioma_filtro:
+                continue
+            if uid_filtro and item.uid != uid_filtro:
+                continue
+            if campo_filtro and item.campo != campo_filtro:
                 continue
             if status_filtro == "pendentes" and item.status not in ("faltando", "desatualizada"):
                 continue
@@ -218,6 +224,14 @@ def registrar_ferramentas_traducao(
                         "Filtro de status: 'pendentes' (padrão), 'faltando', 'desatualizada', "
                         "'ia', 'humano' ou 'todos'."
                     ),
+                },
+                "uid": {
+                    "type": "string",
+                    "description": "UID opcional da entidade para filtrar apenas os campos daquele item.",
+                },
+                "campo": {
+                    "type": "string",
+                    "description": "Nome opcional do campo traduzível para filtrar (ex.: 'resumo', 'descricao', 'paginas.regras.conteudo').",
                 },
                 "limite": {
                     "type": "integer",

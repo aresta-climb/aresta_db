@@ -194,5 +194,8 @@ modules:
       - type: dir
         path: ../../.agents/skills/avaliar_betas_croqui
         dest: skills_croqui/avaliar_betas_croqui
+      - type: dir
+        path: ../../.agents/skills/traduzir_croqui
+        dest: skills_croqui/traduzir_croqui
       - type: file
         path: ../../uv.lock

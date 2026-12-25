@@ -17,9 +17,11 @@ from pathlib import Path
 from typing import Any
 
 import shiboken6
-from PySide6.QtCore import QEvent, QObject, Qt, QUrl
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer, QUrl
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
+    QApplication,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -42,6 +44,7 @@ from editor.core.traducoes_croqui import (
     ResumoIdiomaTraducao,
     diagnosticar_idioma_traducoes,
     extrair_campos_traduziveis_croqui,
+    gerar_prompt_mcp_traducao_croqui,
     idiomas_alvo_para,
     normalizar_tag_bcp47,
     resumir_progresso_idiomas,
@@ -80,6 +83,7 @@ _FILTROS_TRADUCAO: tuple[tuple[str, str], ...] = (
 )
 
 _ATRASO_DEBOUNCE_PADRAO_MS: int = 250
+_ATRASO_FEEDBACK_COPIA_PADRAO_MS: int = 2000
 
 
 class _FiltroConsolidacaoFocoOut(QObject):
@@ -108,14 +112,25 @@ class WidgetEditorTraducoes(QWidget):
             extrair_campos_traduziveis_croqui
         ),
         atraso_debounce_ms: int = _ATRASO_DEBOUNCE_PADRAO_MS,
+        habilitar_acp: bool = False,
+        ao_solicitar_traducao_ia: Callable[[str], None] | None = None,
+        ao_solicitar_conexao_mcp: Callable[[], None] | None = None,
+        atraso_feedback_copia_ms: int = _ATRASO_FEEDBACK_COPIA_PADRAO_MS,
     ) -> None:
         super().__init__(parent)
         self._model: CroquiModel | None = None
         self._historico: Any | None = None
         self._extrator_campos: Callable[..., list[CampoOriginalTraduzivel]] = extrator_campos
+        self._habilitar_acp: bool = bool(habilitar_acp)
+        self._ao_solicitar_traducao_ia: Callable[[str], None] | None = ao_solicitar_traducao_ia
+        self._ao_solicitar_conexao_mcp: Callable[[], None] | None = ao_solicitar_conexao_mcp
+        self._atraso_feedback_copia_ms: int = atraso_feedback_copia_ms
         self._temporizador_edicao: TemporizadorCoalescencia = TemporizadorCoalescencia(
             atraso_padrao_ms=atraso_debounce_ms, parent=self
         )
+        self._timer_feedback_copia: QTimer = QTimer(self)
+        self._timer_feedback_copia.setSingleShot(True)
+        self._timer_feedback_copia.timeout.connect(self._restaurar_botao_copiar_prompt_mcp)
         self._campos_originais_cache: list[CampoOriginalTraduzivel] | None = None
         self._idiomas_alvo_cache: tuple[str, ...] = ()
         self._resumos_idiomas: dict[str, ResumoIdiomaTraducao] = {}
@@ -185,6 +200,47 @@ class WidgetEditorTraducoes(QWidget):
         self.label_resumo_idioma = QLabel(self)
         self.label_resumo_idioma.setStyleSheet("color: #495057; font-weight: 600;")
         layout_raiz.addWidget(self.label_resumo_idioma)
+
+        # Banner contextual de tradução assistida por IA (ACP embutido ou MCP externo)
+        self.banner_ia_traducoes = QFrame(self)
+        self.banner_ia_traducoes.setObjectName("BannerIaTraducoes")
+        self.banner_ia_traducoes.setStyleSheet(
+            "#BannerIaTraducoes { background-color: #fff8c5; border: 1px solid #d4a72c; "
+            "border-radius: 6px; padding: 4px 8px; }"
+        )
+        self.banner_ia_traducoes.setVisible(False)
+        layout_banner = QHBoxLayout(self.banner_ia_traducoes)
+        layout_banner.setContentsMargins(8, 4, 8, 4)
+        layout_banner.setSpacing(8)
+
+        self.label_banner_ia_traducoes = QLabel(self.banner_ia_traducoes)
+        self.label_banner_ia_traducoes.setWordWrap(True)
+        self.label_banner_ia_traducoes.setStyleSheet("color: #5c4400; font-size: 9pt;")
+        layout_banner.addWidget(self.label_banner_ia_traducoes, stretch=1)
+
+        self.btn_traduzir_ia = QPushButton("✨ Traduzir pendentes com IA", self.banner_ia_traducoes)
+        self.btn_traduzir_ia.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_traduzir_ia.setStyleSheet(
+            "QPushButton { background-color: #2b579a; color: #ffffff; font-weight: bold; "
+            "border-radius: 4px; padding: 5px 10px; } "
+            "QPushButton:hover { background-color: #1e4079; }"
+        )
+        self.btn_traduzir_ia.clicked.connect(self.traduzir_pendentes_com_ia)
+        self.btn_traduzir_ia.setVisible(self._habilitar_acp)
+        layout_banner.addWidget(self.btn_traduzir_ia)
+
+        self.btn_conectar_mcp = QPushButton("🔌 Conectar Agente (MCP)...", self.banner_ia_traducoes)
+        self.btn_conectar_mcp.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_conectar_mcp.clicked.connect(self.abrir_conexao_mcp)
+        self.btn_conectar_mcp.setVisible(not self._habilitar_acp)
+        layout_banner.addWidget(self.btn_conectar_mcp)
+
+        self.btn_copiar_prompt_mcp = QPushButton("📋 Copiar Prompt MCP", self.banner_ia_traducoes)
+        self.btn_copiar_prompt_mcp.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_copiar_prompt_mcp.clicked.connect(self.copiar_prompt_mcp)
+        layout_banner.addWidget(self.btn_copiar_prompt_mcp)
+
+        layout_raiz.addWidget(self.banner_ia_traducoes)
 
         # Corpo dividido: lista leve à esquerda + editor lado a lado à direita
         splitter = QSplitter(Qt.Orientation.Horizontal, self)
@@ -289,9 +345,55 @@ class WidgetEditorTraducoes(QWidget):
 
     def encerrar_recursos(self) -> None:
         """Descarta temporizadores pendentes e desconecta todos os sinais do modelo."""
+        self._timer_feedback_copia.stop()
         self._temporizador_edicao.descartar()
         self._rascunho_invalido = False
         self.desconectar_sinais()
+
+    def _obter_identificacao_croqui_ativo(self) -> tuple[str, str]:
+        if self._model is None or not shiboken6.isValid(self._model):
+            return "", ""
+        croqui_ro = self._model.obter_croqui_readonly()
+        return str(getattr(croqui_ro, "id", "") or ""), str(getattr(croqui_ro, "nome", "") or "")
+
+    def _total_pendentes_global(self) -> int:
+        return sum(r.faltando + r.desatualizados for r in self._resumos_idiomas.values())
+
+    def _atualizar_banner_ia(self) -> None:
+        total_pend = self._total_pendentes_global()
+        self.banner_ia_traducoes.setVisible(total_pend > 0)
+        if total_pend > 0:
+            self.label_banner_ia_traducoes.setText(
+                f"🤖 {total_pend} tradução(ões) pendente(s) nos idiomas-alvo — "
+                "traduza automaticamente com agente de IA via skill traduzir_croqui."
+            )
+
+    def _gerar_prompt_traducao_croqui(self) -> str:
+        id_croqui, nome_croqui = self._obter_identificacao_croqui_ativo()
+        return gerar_prompt_mcp_traducao_croqui(
+            id_croqui=id_croqui,
+            nome_croqui=nome_croqui,
+            total_pendentes=self._total_pendentes_global(),
+        )
+
+    def traduzir_pendentes_com_ia(self) -> None:
+        """Envia o prompt de tradução de todos os idiomas pendentes ao agente ACP embutido."""
+        if self._ao_solicitar_traducao_ia is not None and self._model is not None:
+            self._ao_solicitar_traducao_ia(self._gerar_prompt_traducao_croqui())
+
+    def abrir_conexao_mcp(self) -> None:
+        """Abre o assistente de conexão MCP externa."""
+        if self._ao_solicitar_conexao_mcp is not None:
+            self._ao_solicitar_conexao_mcp()
+
+    def copiar_prompt_mcp(self) -> None:
+        """Copia o prompt canônico de tradução MCP (todos os idiomas) para a área de transferência."""
+        QApplication.clipboard().setText(self._gerar_prompt_traducao_croqui())
+        self.btn_copiar_prompt_mcp.setText("✅ Copiado!")
+        self._timer_feedback_copia.start(self._atraso_feedback_copia_ms)
+
+    def _restaurar_botao_copiar_prompt_mcp(self) -> None:
+        self.btn_copiar_prompt_mcp.setText("📋 Copiar Prompt MCP")
 
     def carregar_dados(self, model: CroquiModel, historico: Any | None = None) -> None:
         """Vincula o editor a um `CroquiModel` e `GerenciadorHistorico` e recarrega a lista."""
@@ -320,13 +422,45 @@ class WidgetEditorTraducoes(QWidget):
         self.atualizar_vista()
 
     def aplicar_contexto(self, uri: str) -> None:
-        """Aplica contexto `page:traducoes` ou `page:traducoes/<idioma>` selecionando o idioma."""
+        """Aplica `page:traducoes[/<idioma>[/<uid>[/<campo>]]]`, selecionando idioma e campo exato."""
+        self.forcar_consolidacao_pendente()
         partes = [p for p in str(uri or "").split("/") if p]
         if len(partes) >= 2:
             codigo = normalizar_tag_bcp47(partes[1]) or partes[1].strip()
             idx = self.combo_idioma.findData(codigo)
-            if idx >= 0:
+            if idx >= 0 and idx != self.combo_idioma.currentIndex():
                 self.combo_idioma.setCurrentIndex(idx)
+        if len(partes) >= 4:
+            uid_alvo = partes[2].strip()
+            campo_alvo = "/".join(partes[3:]).strip()
+            self._selecionar_campo_exato(uid_alvo, campo_alvo)
+
+    def _selecionar_campo_exato(self, uid: str, campo: str) -> None:
+        chave = (uid, campo)
+        idx_visivel = next(
+            (idx for idx, it in enumerate(self._itens_atuais) if (it.uid, it.campo) == chave),
+            -1,
+        )
+        if idx_visivel >= 0:
+            self.lista_campos.setCurrentRow(idx_visivel)
+            self.editor_traducao.setFocus()
+            return
+
+        if not any((it.uid, it.campo) == chave for it in self._itens_idioma_atual):
+            return
+
+        self._atualizando_ui = True
+        try:
+            idx_todos = self.combo_filtro.findData("todos")
+            self.combo_filtro.setCurrentIndex(idx_todos)
+            self._indice_filtro_atual = idx_todos
+            self.campo_busca.setText("")
+            self._chave_selecionada = chave
+            self._popular_lista_filtrada()
+        finally:
+            self._atualizando_ui = False
+        self._carregar_item_no_painel(self.lista_campos.currentRow())
+        self.editor_traducao.setFocus()
 
     def forcar_consolidacao_pendente(self) -> None:
         """Consolida imediatamente qualquer edição válida pendente no temporizador de debounce."""
@@ -491,6 +625,7 @@ class WidgetEditorTraducoes(QWidget):
             idioma_ativo = self._sincronizar_combo_idiomas()
             self._aplicar_direcao_idioma(idioma_ativo)
             self._atualizar_label_resumo_idioma(idioma_ativo)
+            self._atualizar_banner_ia()
             campos = self._garantir_campos_originais_cacheados()
             self._itens_idioma_atual = diagnosticar_idioma_traducoes(
                 campos, self._model.obter_sidecar_traducao(idioma_ativo), idioma_ativo
@@ -521,6 +656,7 @@ class WidgetEditorTraducoes(QWidget):
                 self.combo_idioma.setItemText(i, self._formatar_rotulo_combo_idioma(loc))
             if idioma_ativo:
                 self._atualizar_label_resumo_idioma(idioma_ativo)
+            self._atualizar_banner_ia()
 
             row = self.lista_campos.currentRow()
             if idioma_mutado == idioma_ativo and 0 <= row < len(self._itens_atuais):

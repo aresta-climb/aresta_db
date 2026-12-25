@@ -1154,9 +1154,10 @@ def test_etapa2_traducoes_croqui_pontuacao_proporcional_desatualizadas_e_zero_io
     assert t0.progresso_atual == 0
     assert t0.progresso_total == 8
     assert t0.autonomia_ia == "autonoma"
-    assert t0.acoes[0].uri_contexto == "page:traducoes"
+    assert t0.skills_recomendadas == ("traduzir_croqui",)
+    assert t0.acoes[0].uri_contexto == "page:traducoes/en"
 
-    # 2. Metade atualizada (4/8) + 1 desatualizada (não conta) -> 50 pts
+    # 2. Metade atualizada (4/8) + 1 desatualizada ('it', não conta) -> 50 pts e link direto para 'it'
     sidecars_parciais = {
         loc: SidecarTraducao(
             idioma=loc,
@@ -1184,6 +1185,7 @@ def test_etapa2_traducoes_croqui_pontuacao_proporcional_desatualizadas_e_zero_io
     assert t50.concluida is False
     assert t50.detalhes["desatualizadas"] == 1
     assert t50.detalhes["faltando"] == 3
+    assert t50.acoes[0].uri_contexto == "page:traducoes/it"
 
     # 3. 100% traduzido em memória (mesmo sem nenhum arquivo em tmp_path/i18n/) -> 100 pts e concluída
     for loc in ("it", "nl", "ja", "ar"):

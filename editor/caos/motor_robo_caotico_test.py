@@ -441,12 +441,21 @@ def test_motor_robo_caotico_exercita_aba_traducoes_rtl_undo_redo_e_diario(
         ),
         PassoRobo(
             indice=11,
+            tipo_acao="interagir_editor_traducoes",
+            seletor=SeletorAlvoQt(
+                estrategia="objeto_ou_texto", valor="traducoes:copiar_prompt_mcp"
+            ),
+            parametros={"sub_op": "copiar_prompt_mcp"},
+            mutou_estado=False,
+        ),
+        PassoRobo(
+            indice=12,
             tipo_acao="salvar_croqui",
             seletor=SeletorAlvoQt(estrategia="acao_toolbar", valor="Salvar"),
             mutou_estado=True,
         ),
         PassoRobo(
-            indice=12,
+            indice=13,
             tipo_acao="recarregar_sessao_croqui",
             seletor=SeletorAlvoQt(estrategia="acao_toolbar", valor="RecarregarSessao"),
             mutou_estado=True,
