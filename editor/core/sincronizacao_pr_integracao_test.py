@@ -116,7 +116,13 @@ class TestIntegracaoSincronizacaoPR:
             # Usuário confirma o envio mesmo com erro
             mock_mb.question.return_value = QMessageBox.StandardButton.Yes
 
+            from PySide6.QtWidgets import QApplication
+
             controller_pub.iniciar_publicacao()
+            worker_upd = getattr(controller_pub, "_worker_verificacao_atualizacao", None)
+            if worker_upd is not None:
+                worker_upd.wait(5000)
+            QApplication.processEvents()
 
             mock_mb.question.assert_called_once()
             assert "possui erros de compilação" in mock_mb.question.call_args[0][2]

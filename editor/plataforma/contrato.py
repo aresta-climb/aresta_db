@@ -111,3 +111,10 @@ class AdaptadorPlataforma(Protocol):
         No Linux e macOS, resolve e retorna o caminho canônico absoluto.
         """
         ...
+
+    def validar_dependencias_nativas(self) -> list[str]:
+        """
+        Importa e valida dependências nativas específicas da plataforma necessárias em runtime
+        (ex.: bindings PyWinRT no Windows), retornando os nomes dos módulos verificados.
+        """
+        ...

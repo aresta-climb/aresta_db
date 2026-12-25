@@ -8,8 +8,10 @@ Implementa o AdaptadorWindows conforme o protocolo AdaptadorPlataforma.
 
 from __future__ import annotations
 
+import importlib
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -28,6 +30,14 @@ INDICE_ESTILO_PADRAO: int = -16  # GWL_STYLE
 ESTILO_ESTENDIDO_APPWINDOW: int = 0x00040000  # WS_EX_APPWINDOW
 ESTILO_MENU_SISTEMA: int = 0x00080000  # WS_SYSMENU
 SWP_ATUALIZAR_MOLDURA: int = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020
+
+MODULOS_WINRT_OBRIGATORIOS: tuple[str, ...] = (
+    "winrt.windows.applicationmodel",
+    "winrt.windows.services.store",
+    "winrt.windows.foundation",
+    "winrt.windows.foundation.collections",
+    "winrt.runtime.interop",
+)
 
 
 class ProvedorApiWin32(Protocol):
@@ -466,3 +476,14 @@ class AdaptadorWindows(AdaptadorPlataforma):
 
         caminho_abs = str(Path(caminho).resolve())
         return f"\\\\?\\{caminho_abs}"
+
+    def validar_dependencias_nativas(
+        self, importador: Callable[[str], Any] | None = None
+    ) -> list[str]:
+        """Importa os bindings PyWinRT obrigatórios no Windows (fail-fast no smoke test pós-build)."""
+        if not self._api_win32.plataforma_eh_windows():
+            return []
+        importar = importador or importlib.import_module
+        for nome_modulo in MODULOS_WINRT_OBRIGATORIOS:
+            importar(nome_modulo)
+        return list(MODULOS_WINRT_OBRIGATORIOS)

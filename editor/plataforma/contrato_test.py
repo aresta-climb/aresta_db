@@ -68,6 +68,9 @@ class AdaptadorFalso(AdaptadorPlataforma):
     def normalizar_caminho_estendido(self, caminho: Path | str) -> str:
         return str(caminho)
 
+    def validar_dependencias_nativas(self) -> list[str]:
+        return []
+
 
 def test_resultado_atualizacao_propriedades() -> None:
     """Valida as propriedades utilitárias de ResultadoAtualizacao."""
@@ -104,3 +107,4 @@ def test_adaptador_falso_conforme_contrato() -> None:
     assert adaptador.solicitar_instalacao_atualizacao(res) is True
     assert adaptador.configurar_cofre_credenciais() is True
     assert adaptador.normalizar_caminho_estendido("foo/bar") == "foo/bar"
+    assert adaptador.validar_dependencias_nativas() == []

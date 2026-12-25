@@ -1719,6 +1719,10 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
     assert "lxml" in res_deps["modulos_verificados"]
     assert "pymupdf" in res_deps["modulos_verificados"]
     assert "acp" in res_deps["modulos_verificados"]
+    if _sys.platform.startswith("win"):
+        assert "winrt.windows.foundation" in res_deps["modulos_verificados"]
+        assert "winrt.windows.foundation.collections" in res_deps["modulos_verificados"]
+        assert "winrt.runtime.interop" in res_deps["modulos_verificados"]
 
     monkeypatch.setenv("ARESTA_DIRETORIO_DADOS", str(tmp_path / "smoke_unit"))
     (tmp_path / "smoke_unit").mkdir(parents=True, exist_ok=True)

@@ -337,3 +337,4 @@ def test_adaptador_linux_normalizar_caminho_estendido() -> None:
     # Path object
     resultado_path = adaptador.normalizar_caminho_estendido(Path(caminho))
     assert resultado_path == str(Path(caminho).resolve())
+    assert adaptador.validar_dependencias_nativas() == []

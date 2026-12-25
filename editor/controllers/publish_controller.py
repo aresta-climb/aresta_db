@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import requests
-from PySide6.QtCore import QSize, Qt, QUrl
+from PySide6.QtCore import QSize, Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QDialog,
@@ -30,7 +30,12 @@ from editor.core.worker import (
     TarefaPublicacao,
     TarefaResolucaoConflitoPR,
 )
-from editor.plataforma import AdaptadorPlataforma, obter_adaptador_plataforma
+from editor.plataforma import (
+    AdaptadorPlataforma,
+    ResultadoAtualizacao,
+    StatusAtualizacao,
+    obter_adaptador_plataforma,
+)
 from editor.views.dialogos_mensagem import (
     BotaoPadrao,
     confirmar_acao,
@@ -155,6 +160,31 @@ class DialogoSucessoPR(QDialog):
         self.accept()
 
 
+class TarefaVerificacaoAtualizacao(QThread):
+    """Consulta atualizações do canal da plataforma em background sem bloquear a UI thread Qt."""
+
+    concluido: Signal = Signal(object)
+
+    def __init__(self, servico_loja: AdaptadorPlataforma) -> None:
+        super().__init__()
+        self.servico_loja: AdaptadorPlataforma = servico_loja
+
+    def run(self) -> None:
+        try:
+            resultado = self.servico_loja.verificar_atualizacoes_disponiveis()
+        except Exception as exc:
+            reportar_erro(
+                exc,
+                etapa="guarda_atualizacao_publicacao_worker",
+                mensagem="Erro inesperado ao verificar atualizações antes da publicação",
+            )
+            resultado = ResultadoAtualizacao(
+                status=StatusAtualizacao.ERRO_CHECAGEM,
+                mensagem=str(exc),
+            )
+        self.concluido.emit(resultado)
+
+
 class PublishController:
     """
     Controlador responsável pelo fluxo de publicação de sugestões (Pull Request).
@@ -197,6 +227,7 @@ class PublishController:
         )
         self.croqui_data: Any = getattr(parent, "croqui_data", None)
         self._worker_pr: TarefaPublicacao | None = None
+        self._worker_verificacao_atualizacao: TarefaVerificacaoAtualizacao | None = None
         self._worker_pre_verificacao: TarefaPreVerificacaoPublicacao | None = None
         self._worker_conflito: TarefaResolucaoConflitoPR | None = None
         self._workers_finalizando: set[Any] = set()
@@ -209,7 +240,12 @@ class PublishController:
         """Retorna True se houver qualquer worker criado, enfileirado pós-salvamento ou em execução."""
         return any(
             w is not None
-            for w in (self._worker_pre_verificacao, self._worker_conflito, self._worker_pr)
+            for w in (
+                self._worker_verificacao_atualizacao,
+                self._worker_pre_verificacao,
+                self._worker_conflito,
+                self._worker_pr,
+            )
         )
 
     def _desanexar_worker(self, attr_nome: str) -> Any:
@@ -255,13 +291,19 @@ class PublishController:
         self.progresso_pr = None
         if progresso is None:
             return
+        from shiboken6 import Object as ShibokenObject
         from shiboken6 import isValid
 
-        if not isinstance(progresso, QProgressDialog) or isValid(progresso):
+        if not isinstance(progresso, ShibokenObject) or isValid(progresso):
             progresso.close()
 
     def _limpar_slot_worker_falho(self, worker: Any) -> None:
-        for attr in ("_worker_pre_verificacao", "_worker_conflito", "_worker_pr"):
+        for attr in (
+            "_worker_verificacao_atualizacao",
+            "_worker_pre_verificacao",
+            "_worker_conflito",
+            "_worker_pr",
+        ):
             if getattr(self, attr, None) is worker:
                 setattr(self, attr, None)
 
@@ -409,14 +451,34 @@ class PublishController:
 
     def iniciar_publicacao(self) -> None:
         """
-        Inicia o fluxo de publicação.
-        Valida a versão da Store, autenticação, compilação e modificações não salvas antes de prosseguir.
+        Inicia o fluxo de publicação consultando atualizações da loja em `QThread` fora da UI thread,
+        mantendo o bloqueio de publicação até a resposta sem congelar a interface gráfica.
         """
         if not self.workspace or not self.auth or self._tem_worker_ativo():
             return
 
-        # Guarda de Publicação: Valida se há atualização na Microsoft Store
-        resultado_update = self.servico_loja.verificar_atualizacoes_disponiveis()
+        parent_dialogo = self.parent if isinstance(self.parent, QWidget) else None
+        self.progresso_pr = QProgressDialog("Verificando atualizações...", "", 0, 0, parent_dialogo)
+        self.progresso_pr.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        self.progresso_pr.setCancelButton(None)
+        self.progresso_pr.setWindowTitle("Verificando Atualizações")
+        self.progresso_pr.setWindowModality(Qt.WindowModality.WindowModal)
+        self.progresso_pr.show()
+
+        self._worker_verificacao_atualizacao = TarefaVerificacaoAtualizacao(self.servico_loja)
+        self._worker_verificacao_atualizacao.concluido.connect(
+            self._on_verificacao_atualizacao_concluida
+        )
+        self._conectar_limpeza_worker(
+            "_worker_verificacao_atualizacao", self._worker_verificacao_atualizacao
+        )
+        self._worker_verificacao_atualizacao.start()
+
+    def _on_verificacao_atualizacao_concluida(self, resultado_update: ResultadoAtualizacao) -> None:
+        """Trata o resultado da guarda de atualização na UI thread e continua ou bloqueia o envio."""
+        self._fechar_progresso_pr()
+        self._desanexar_worker("_worker_verificacao_atualizacao")
+
         if resultado_update.tem_atualizacao:
             versao_txt = (
                 f" (versão {resultado_update.versao_disponivel})"

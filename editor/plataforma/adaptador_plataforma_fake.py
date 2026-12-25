@@ -92,3 +92,6 @@ class AdaptadorPlataformaFake:
         if not caminho:
             return ""
         return str(Path(caminho).resolve())
+
+    def validar_dependencias_nativas(self) -> list[str]:
+        return []

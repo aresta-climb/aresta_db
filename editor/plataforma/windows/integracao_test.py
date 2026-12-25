@@ -24,6 +24,7 @@ from editor.plataforma.windows.integracao import (
     ESTILO_MENU_SISTEMA,
     INDICE_ESTILO_ESTENDIDO,
     INDICE_ESTILO_PADRAO,
+    MODULOS_WINRT_OBRIGATORIOS,
     AdaptadorWindows,
     _ApiWin32Sistema,
     _esta_executando_em_pacote_msix,
@@ -200,6 +201,14 @@ def test_adaptador_windows_fachada_completa(tmp_path: Path) -> None:
     )
     assert adaptador.normalizar_caminho_estendido(tmp_path / "croqui.yaml").startswith("\\\\?\\")
 
+    # Validação de dependências nativas (WinRT)
+    assert adaptador_linux.validar_dependencias_nativas() == []
+    importados: list[str] = []
+    assert adaptador.validar_dependencias_nativas(importador=importados.append) == list(
+        MODULOS_WINRT_OBRIGATORIOS
+    )
+    assert importados == list(MODULOS_WINRT_OBRIGATORIOS)
+
 
 def test_integracao_real_subsistema_win32_e_keyring(qtbot, tmp_path: Path) -> None:
     """Exercita a implementação real `_ApiWin32Sistema` e `_ProvedorKeyringWindowsSistema` no Windows."""
@@ -265,3 +274,6 @@ def test_integracao_real_subsistema_win32_e_keyring(qtbot, tmp_path: Path) -> No
         assert provedor_kr.backend_atual_eh_operacional() is True
     finally:
         keyring.set_keyring(kr_anterior)
+
+    # Importação real dos bindings PyWinRT instalados no ambiente Windows
+    assert AdaptadorWindows().validar_dependencias_nativas() == list(MODULOS_WINRT_OBRIGATORIOS)

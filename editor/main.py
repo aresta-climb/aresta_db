@@ -877,6 +877,7 @@ def _validar_dependencias_internas_smoke() -> dict[str, Any]:
     from lxml import html as lxml_html
 
     from editor.core.serializacao_util import carregar_yaml, serializar_yaml
+    from editor.plataforma import validar_dependencias_nativas
 
     pymupdf_mod: Any = _pymupdf
     _ = (acp.__name__, pillow_heif.__name__, DDGS.__name__)
@@ -898,6 +899,7 @@ def _validar_dependencias_internas_smoke() -> dict[str, Any]:
     )
     assert brotli.decompress(brotli.compress(amostra)) == amostra
     assert carregar_yaml(serializar_yaml({"ok": True})) == {"ok": True}
+    modulos_nativos = validar_dependencias_nativas()
 
     return {
         "status": "ok",
@@ -910,6 +912,7 @@ def _validar_dependencias_internas_smoke() -> dict[str, Any]:
             "brotli",
             "libyaml",
             "acp",
+            *modulos_nativos,
         ],
     }
 

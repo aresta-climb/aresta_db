@@ -55,6 +55,8 @@ editor = [
     "pyinstaller; sys_platform == 'win32' or sys_platform == 'darwin'",
     "winrt-Windows.Services.Store; sys_platform == 'win32'",
     "winrt-Windows.ApplicationModel; sys_platform == 'win32'",
+    "winrt-Windows.Foundation; sys_platform == 'win32'",
+    "winrt-Windows.Foundation.Collections; sys_platform == 'win32'",
     "sentry-sdk>=2.68.1",
     "agent-client-protocol>=1.1.0",
 ]

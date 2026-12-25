@@ -2,357 +2,544 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Testes unitários para o ServicoLoja em editor.plataforma.windows.servico_loja (TDD - 100% Cobertura).
+Testes comportamentais e de integração para `editor.plataforma.windows.servico_loja`
+(TDD com 100% de cobertura, zero `MagicMock`/`patch`, utilizando `servico_loja_fake`).
 """
 
-import unittest
-from unittest.mock import MagicMock, patch
+from __future__ import annotations
+
+import sys
+import threading
+import time
+from typing import Any
+
+import pytest
+from PySide6.QtWidgets import QWidget
 
 from editor.plataforma.contrato import ResultadoAtualizacao, StatusAtualizacao
 from editor.plataforma.windows.servico_loja import (
     ServicoLoja,
-    obter_contexto_loja,
-    obter_pacote_atual,
+    _ProvedorUiLojaQt,
+    _ProvedorWinrtLojaSistema,
+)
+from editor.plataforma.windows.servico_loja_fake import (
+    AssinaturaPacoteFake,
+    AtualizacaoPacoteStoreFake,
+    ContextoLojaWinrtFake,
+    EstadoUpdateStoreFake,
+    IdPacoteFake,
+    OperacaoAssincronaWinrtFake,
+    PacoteWinrtFake,
+    ProvedorUiLojaFake,
+    ProvedorWinrtLojaFake,
+    ResultadoInstalacaoStoreFake,
+    StatusAsyncWinrtFake,
+    VersaoPacoteFake,
 )
 
 
-class TestServicoLojaWindows(unittest.TestCase):
-    """Testes unitários para o ServicoLoja na plataforma Windows."""
+def _criar_relator_memoria() -> tuple[list[dict[str, Any]], Any]:
+    eventos: list[dict[str, Any]] = []
 
-    def setUp(self) -> None:
-        self.servico = ServicoLoja(id_produto="fake_product_id")
+    def _relatar(erro: BaseException, *, etapa: str, mensagem: str) -> None:
+        eventos.append({"erro": erro, "etapa": etapa, "mensagem": mensagem})
 
-    def test_id_produto_padrao_oficial(self) -> None:
-        """Deve utilizar o Store ID oficial 9N6CQNH78WN8 por padrão."""
-        servico_padrao = ServicoLoja()
-        self.assertEqual(servico_padrao.id_produto, "9N6CQNH78WN8")
-        self.assertEqual(ServicoLoja.ID_PRODUTO_PADRAO, "9N6CQNH78WN8")
+    return eventos, _relatar
 
-    def test_obter_pacote_atual_sucesso(self) -> None:
-        """Testa obter_pacote_atual quando winrt está disponível no Windows."""
-        mock_winrt_package = MagicMock()
-        mock_winrt_package.current = MagicMock()
-        with patch("sys.platform", "win32"):
-            with patch.dict(
-                "sys.modules",
-                {"winrt.windows.applicationmodel": MagicMock(Package=mock_winrt_package)},
-            ):
-                pacote = obter_pacote_atual()
-                self.assertEqual(pacote, mock_winrt_package.current)
 
-    def test_obter_pacote_atual_em_plataforma_nao_windows(self) -> None:
-        """Testa obter_pacote_atual quando executado no Linux/macOS."""
-        with patch("sys.platform", "linux"):
-            with self.assertRaises(OSError):
-                obter_pacote_atual()
+def test_id_produto_padrao_oficial_e_customizado() -> None:
+    """Deve utilizar o Store ID oficial 9N6CQNH78WN8 por padrão e aceitar ID customizado."""
+    servico_padrao = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    assert servico_padrao.id_produto == "9N6CQNH78WN8"
+    assert ServicoLoja.ID_PRODUTO_PADRAO == "9N6CQNH78WN8"
 
-    def test_obter_pacote_atual_falha(self) -> None:
-        """Testa obter_pacote_atual quando winrt falha no Windows."""
-        with patch("sys.platform", "win32"):
-            with patch.dict("sys.modules", {"winrt.windows.applicationmodel": None}):
-                with self.assertRaises(OSError):
-                    obter_pacote_atual()
+    servico_custom = ServicoLoja(
+        id_produto="9TESTE123456",
+        provedor_winrt=ProvedorWinrtLojaFake(),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    assert servico_custom.id_produto == "9TESTE123456"
 
-    def test_obter_contexto_loja_sucesso(self) -> None:
-        """Testa obter_contexto_loja quando winrt está disponível no Windows."""
-        mock_store = MagicMock()
-        mock_store.get_default.return_value = MagicMock()
-        with patch("sys.platform", "win32"):
-            with patch.dict(
-                "sys.modules",
-                {"winrt.windows.services.store": MagicMock(StoreContext=mock_store)},
-            ):
-                contexto = obter_contexto_loja()
-                self.assertIsNotNone(contexto)
 
-    def test_obter_contexto_loja_em_plataforma_nao_windows(self) -> None:
-        """Testa obter_contexto_loja quando executado no Linux/macOS."""
-        with patch("sys.platform", "linux"):
-            with self.assertRaises(OSError):
-                obter_contexto_loja()
+def test_possui_identidade_pacote_exige_msix_assinado_pela_store() -> None:
+    """Aceita apenas pacote MSIX com PackageSignatureKind.STORE, rejeitando Dev e canal Beta."""
+    # 1. Pacote MSIX da Microsoft Store -> True
+    svc_store = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            pacote_atual=PacoteWinrtFake(signature_kind=AssinaturaPacoteFake.STORE)
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    assert svc_store.possui_identidade_pacote() is True
 
-    def test_obter_contexto_loja_falha(self) -> None:
-        """Testa obter_contexto_loja quando winrt falha."""
-        with patch("sys.platform", "win32"):
-            with patch.dict("sys.modules", {"winrt.windows.services.store": None}):
-                with self.assertRaises(OSError):
-                    obter_contexto_loja()
+    # 2. Pacote MSIX Beta sideloaded via AppInstaller (DEVELOPER) -> False sem consultar Store
+    ctx_beta = ContextoLojaWinrtFake()
+    erros_beta, relatar_beta = _criar_relator_memoria()
+    svc_beta = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            pacote_atual=PacoteWinrtFake(
+                id=IdPacoteFake(name="ArestaClimbApps.EditorArestaClimb.Beta"),
+                signature_kind=AssinaturaPacoteFake.DEVELOPER,
+            ),
+            contexto_loja=ctx_beta,
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+        relator_erro=relatar_beta,
+    )
+    assert svc_beta.possui_identidade_pacote() is False
+    res_beta = svc_beta.verificar_atualizacoes_disponiveis()
+    assert res_beta.status == StatusAtualizacao.NAO_APLICAVEL
+    assert ctx_beta.consultas_realizadas == 0
+    assert erros_beta == []
 
-    @patch("editor.plataforma.windows.servico_loja.obter_pacote_atual")
-    def test_possui_identidade_pacote_quando_presente(self, mock_obter_pacote: MagicMock) -> None:
-        """Deve retornar True quando o pacote MSIX possui identidade."""
-        mock_pacote = MagicMock()
-        mock_pacote.id.name = "ArestaClimbApps.EditorArestaClimb"
-        mock_obter_pacote.return_value = mock_pacote
+    # 3. Sem nome no pacote ou pacote None -> False
+    svc_vazio = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            pacote_atual=PacoteWinrtFake(id=IdPacoteFake(name=""))
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    assert svc_vazio.possui_identidade_pacote() is False
 
-        self.assertTrue(self.servico.possui_identidade_pacote())
+    svc_none = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(pacote_atual=None),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    assert svc_none.possui_identidade_pacote() is False
 
-    @patch("editor.plataforma.windows.servico_loja.obter_pacote_atual")
-    def test_possui_identidade_pacote_quando_ausente(self, mock_obter_pacote: MagicMock) -> None:
-        """Deve retornar False quando levantar OSError/WinError 15700 ou None (ambiente dev)."""
-        mock_obter_pacote.side_effect = OSError(15700, "O processo não tem identidade de pacote.")
+    # 4. Ambiente dev / não-Windows (OSError 15700) -> False -> NAO_APLICAVEL
+    svc_dev = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(erro_pacote=OSError(15700, "Sem identidade MSIX")),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    assert svc_dev.possui_identidade_pacote() is False
+    assert svc_dev.verificar_atualizacoes_disponiveis().status == StatusAtualizacao.NAO_APLICAVEL
 
-        self.assertFalse(self.servico.possui_identidade_pacote())
 
-    @patch("editor.plataforma.windows.servico_loja.obter_pacote_atual")
-    def test_possui_identidade_pacote_quando_modulo_winrt_ausente(
-        self, mock_obter_pacote: MagicMock
-    ) -> None:
-        """Deve retornar False quando winrt não estiver instalado ou falhar import."""
-        mock_obter_pacote.side_effect = ImportError("No module named winrt")
+def test_verificar_atualizacoes_sem_updates_opcional_obrigatoria_e_sem_versao() -> None:
+    """Aguarda IAsyncOperation, lê .mandatory real e extrai versão de PackageVersion."""
+    # 1. Sem atualizações
+    svc_vazio = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_consulta=OperacaoAssincronaWinrtFake(resultado=[])
+            )
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    res_vazio = svc_vazio.verificar_atualizacoes_disponiveis()
+    assert res_vazio.status == StatusAtualizacao.SEM_ATUALIZACAO
+    assert not res_vazio.tem_atualizacao
 
-        self.assertFalse(self.servico.possui_identidade_pacote())
+    # 2. Atualização opcional (mandatory=False)
+    upd_opc = AtualizacaoPacoteStoreFake(
+        package=PacoteWinrtFake(id=IdPacoteFake(version=VersaoPacoteFake(1, 2, 3, 0))),
+        mandatory=False,
+    )
+    svc_opc = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_consulta=OperacaoAssincronaWinrtFake(resultado=[upd_opc])
+            )
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    res_opc = svc_opc.verificar_atualizacoes_disponiveis()
+    assert res_opc.status == StatusAtualizacao.ATUALIZACAO_DISPONIVEL
+    assert res_opc.tem_atualizacao is True
+    assert res_opc.obrigatoria is False
+    assert res_opc.versao_disponivel == "1.2.3.0"
+    assert res_opc.pacotes_atualizacao == [upd_opc]
 
-    @patch.object(ServicoLoja, "possui_identidade_pacote", return_value=False)
-    def test_verificar_atualizacoes_fora_da_store_retorna_nao_aplicavel(
-        self, mock_possui_id: MagicMock
-    ) -> None:
-        """Se o app rodar fora da Store (ex: Python dev ou CI), deve retornar status NAO_APLICAVEL imediatamente."""
-        resultado = self.servico.verificar_atualizacoes_disponiveis()
+    # 3. Atualização obrigatória (mandatory=True)
+    upd_obrig = AtualizacaoPacoteStoreFake(
+        package=PacoteWinrtFake(id=IdPacoteFake(version=VersaoPacoteFake(2, 0, 1, 4))),
+        mandatory=True,
+    )
+    svc_obrig = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_consulta=OperacaoAssincronaWinrtFake(resultado=[upd_opc, upd_obrig])
+            )
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    res_obrig = svc_obrig.verificar_atualizacoes_disponiveis()
+    assert res_obrig.status == StatusAtualizacao.ATUALIZACAO_OBRIGATORIA
+    assert res_obrig.obrigatoria is True
 
-        self.assertEqual(resultado.status, StatusAtualizacao.NAO_APLICAVEL)
-        self.assertFalse(resultado.tem_atualizacao)
-        self.assertFalse(resultado.obrigatoria)
+    # 4. Falha ao ler versão do pacote não impede detecção de atualização
+    upd_sem_versao = AtualizacaoPacoteStoreFake(
+        package=PacoteWinrtFake(id=IdPacoteFake(version=None)),
+        mandatory=False,
+    )
+    svc_sem_ver = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_consulta=OperacaoAssincronaWinrtFake(resultado=[upd_sem_versao])
+            )
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    res_sem_ver = svc_sem_ver.verificar_atualizacoes_disponiveis()
+    assert res_sem_ver.status == StatusAtualizacao.ATUALIZACAO_DISPONIVEL
+    assert res_sem_ver.versao_disponivel is None
 
-    @patch.object(ServicoLoja, "possui_identidade_pacote", return_value=True)
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_verificar_atualizacoes_sem_updates_disponiveis(
-        self, mock_obter_contexto: MagicMock, mock_possui_id: MagicMock
-    ) -> None:
-        """Quando a Store não tiver atualizações, deve retornar SEM_ATUALIZACAO."""
-        mock_contexto = MagicMock()
-        mock_contexto.get_app_and_optional_store_package_updates.return_value = []
-        mock_obter_contexto.return_value = mock_contexto
 
-        resultado = self.servico.verificar_atualizacoes_disponiveis()
+def test_verificar_atualizacoes_aguarda_callback_em_outra_thread_e_trata_timeout_e_erros() -> None:
+    """Valida espera cross-thread via .completed, timeout, cancelamento e erro WinRT com reporte ao Sentry."""
+    # 1. Conclusão assíncrona disparada de outra thread (simulando threadpool MTA do WinRT)
+    upd = AtualizacaoPacoteStoreFake(
+        package=PacoteWinrtFake(id=IdPacoteFake(version=VersaoPacoteFake(3, 1, 0, 0))),
+        mandatory=False,
+    )
+    op_tardia = OperacaoAssincronaWinrtFake(concluir_ao_registrar=False)
 
-        self.assertEqual(resultado.status, StatusAtualizacao.SEM_ATUALIZACAO)
-        self.assertFalse(resultado.tem_atualizacao)
+    def _concluir_depois() -> None:
+        time.sleep(0.02)
+        op_tardia.concluir(resultado=[upd], status=StatusAsyncWinrtFake.COMPLETED)
 
-    @patch.object(ServicoLoja, "possui_identidade_pacote", return_value=True)
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_verificar_atualizacoes_com_update_opcional(
-        self, mock_obter_contexto: MagicMock, mock_possui_id: MagicMock
-    ) -> None:
-        """Quando a Store tiver atualizações não obrigatórias, deve retornar ATUALIZACAO_DISPONIVEL."""
-        mock_update = MagicMock()
-        mock_update.is_mandatory = False
-        mock_update.package.id.version.major = 1
-        mock_update.package.id.version.minor = 2
-        mock_update.package.id.version.build = 0
-        mock_update.package.id.version.revision = 0
+    t = threading.Thread(target=_concluir_depois, daemon=True)
+    t.start()
+    svc_async = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(operacao_consulta=op_tardia)
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+        timeout_consulta_segundos=2.0,
+    )
+    res_async = svc_async.verificar_atualizacoes_disponiveis()
+    t.join(timeout=2.0)
+    assert res_async.status == StatusAtualizacao.ATUALIZACAO_DISPONIVEL
+    assert res_async.versao_disponivel == "3.1.0.0"
 
-        mock_contexto = MagicMock()
-        mock_contexto.get_app_and_optional_store_package_updates.return_value = [mock_update]
-        mock_obter_contexto.return_value = mock_contexto
+    # 2. Timeout quando operação nunca conclui -> ERRO_CHECAGEM + Sentry
+    erros_to, relatar_to = _criar_relator_memoria()
+    svc_timeout = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_consulta=OperacaoAssincronaWinrtFake(concluir_ao_registrar=False)
+            )
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+        relator_erro=relatar_to,
+        timeout_consulta_segundos=0.02,
+    )
+    res_to = svc_timeout.verificar_atualizacoes_disponiveis()
+    assert res_to.status == StatusAtualizacao.ERRO_CHECAGEM
+    assert len(erros_to) == 1
+    assert isinstance(erros_to[0]["erro"], TimeoutError)
+    assert erros_to[0]["etapa"] == "microsoft_store_verificar_atualizacao"
 
-        resultado = self.servico.verificar_atualizacoes_disponiveis()
+    # 3. Operação cancelada -> ERRO_CHECAGEM + Sentry
+    erros_canc, relatar_canc = _criar_relator_memoria()
+    svc_canc = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_consulta=OperacaoAssincronaWinrtFake(status=StatusAsyncWinrtFake.CANCELED)
+            )
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+        relator_erro=relatar_canc,
+    )
+    assert svc_canc.verificar_atualizacoes_disponiveis().status == StatusAtualizacao.ERRO_CHECAGEM
+    assert len(erros_canc) == 1
 
-        self.assertEqual(resultado.status, StatusAtualizacao.ATUALIZACAO_DISPONIVEL)
-        self.assertTrue(resultado.tem_atualizacao)
-        self.assertFalse(resultado.obrigatoria)
-        self.assertEqual(resultado.versao_disponivel, "1.2.0.0")
+    # 4. Erro WinRT em get_results -> ERRO_CHECAGEM + Sentry
+    erros_err, relatar_err = _criar_relator_memoria()
+    svc_err = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_consulta=OperacaoAssincronaWinrtFake(
+                    status=StatusAsyncWinrtFake.ERROR,
+                    erro=OSError("Store connection timeout"),
+                )
+            )
+        ),
+        provedor_ui=ProvedorUiLojaFake(),
+        relator_erro=relatar_err,
+    )
+    res_err = svc_err.verificar_atualizacoes_disponiveis()
+    assert res_err.status == StatusAtualizacao.ERRO_CHECAGEM
+    assert res_err.mensagem is not None and "Store connection timeout" in res_err.mensagem
+    assert len(erros_err) == 1
 
-    @patch.object(ServicoLoja, "possui_identidade_pacote", return_value=True)
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_verificar_atualizacoes_com_metodo_async(
-        self, mock_obter_contexto: MagicMock, mock_possui_id: MagicMock
-    ) -> None:
-        """Testa quando o contexto fornece apenas get_app_and_optional_store_package_updates_async."""
-        mock_update = MagicMock()
-        mock_update.is_mandatory = False
-        mock_update.package.id.version.major = 1
-        mock_update.package.id.version.minor = 0
-        mock_update.package.id.version.build = 0
-        mock_update.package.id.version.revision = 0
+    # 5. Relator padrão (telemetria real do editor) também trata falhas sem crashar
+    svc_relator_padrao = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(erro_contexto=OSError("Falha com relator padrão")),
+        provedor_ui=ProvedorUiLojaFake(),
+    )
+    assert (
+        svc_relator_padrao.verificar_atualizacoes_disponiveis().status
+        == StatusAtualizacao.ERRO_CHECAGEM
+    )
 
-        mock_contexto = MagicMock(spec=["get_app_and_optional_store_package_updates_async"])
-        mock_contexto.get_app_and_optional_store_package_updates_async.return_value = [mock_update]
-        mock_obter_contexto.return_value = mock_contexto
 
-        resultado = self.servico.verificar_atualizacoes_disponiveis()
-        self.assertEqual(resultado.status, StatusAtualizacao.ATUALIZACAO_DISPONIVEL)
+def test_solicitar_instalacao_in_app_com_hwnd_retencao_e_cancelamento_usuario() -> None:
+    """Valida inicialização com HWND, retenção da operação ativa, conclusão COMPLETED e CANCELED."""
+    upd = AtualizacaoPacoteStoreFake()
+    op_inst = OperacaoAssincronaWinrtFake(concluir_ao_registrar=False)
+    ctx = ContextoLojaWinrtFake(operacao_instalacao=op_inst)
+    prov = ProvedorWinrtLojaFake(contexto_loja=ctx)
+    ui = ProvedorUiLojaFake(hwnd_ativo=9876)
+    erros, relatar = _criar_relator_memoria()
 
-    @patch.object(ServicoLoja, "possui_identidade_pacote", return_value=True)
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_verificar_atualizacoes_sem_metodos_validos_no_contexto(
-        self, mock_obter_contexto: MagicMock, mock_possui_id: MagicMock
-    ) -> None:
-        """Testa quando o contexto não expõe nenhum método reconhecido."""
-        mock_contexto = MagicMock(spec=[])
-        mock_obter_contexto.return_value = mock_contexto
+    svc = ServicoLoja(provedor_winrt=prov, provedor_ui=ui, relator_erro=relatar)
+    resultado = ResultadoAtualizacao(
+        status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, pacotes_atualizacao=[upd]
+    )
 
-        resultado = self.servico.verificar_atualizacoes_disponiveis()
-        self.assertEqual(resultado.status, StatusAtualizacao.SEM_ATUALIZACAO)
+    assert svc.solicitar_instalacao_atualizacao(resultado, parent_hwnd=5555) is True
+    assert prov.janelas_inicializadas == [5555]
+    assert ctx.hwnd_inicializado == 5555
+    assert ctx.pacotes_solicitados == [[upd]]
+    assert svc._operacao_instalacao_ativa is op_inst
 
-    @patch.object(ServicoLoja, "possui_identidade_pacote", return_value=True)
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_verificar_atualizacoes_quando_versao_falha(
-        self, mock_obter_contexto: MagicMock, mock_possui_id: MagicMock
-    ) -> None:
-        """Testa quando a extração da string de versão do pacote falha."""
-        mock_update = MagicMock()
-        mock_update.is_mandatory = False
-        del mock_update.package.id.version  # Força falha ao acessar versao
+    # Conclusão COMPLETED libera referência sem fallback nem Sentry
+    op_inst.concluir(
+        resultado=ResultadoInstalacaoStoreFake(overall_state=EstadoUpdateStoreFake.COMPLETED),
+        status=StatusAsyncWinrtFake.COMPLETED,
+    )
+    assert svc._operacao_instalacao_ativa is None
+    assert ui.despachos_ui == 1
+    assert ui.urls_abertas == []
+    assert ui.encerramentos == 0
+    assert erros == []
 
-        mock_contexto = MagicMock()
-        mock_contexto.get_app_and_optional_store_package_updates.return_value = [mock_update]
-        mock_obter_contexto.return_value = mock_contexto
+    # Cancelamento voluntário pelo usuário (StorePackageUpdateState.CANCELED) mantém app aberto
+    op_canc_state = OperacaoAssincronaWinrtFake(
+        resultado=ResultadoInstalacaoStoreFake(overall_state=EstadoUpdateStoreFake.CANCELED),
+        status=StatusAsyncWinrtFake.COMPLETED,
+    )
+    ctx_canc = ContextoLojaWinrtFake(operacao_instalacao=op_canc_state)
+    prov_canc = ProvedorWinrtLojaFake(contexto_loja=ctx_canc)
+    ui_canc = ProvedorUiLojaFake(hwnd_ativo=7777)
+    svc_canc = ServicoLoja(provedor_winrt=prov_canc, provedor_ui=ui_canc, relator_erro=relatar)
 
-        resultado = self.servico.verificar_atualizacoes_disponiveis()
-        self.assertEqual(resultado.status, StatusAtualizacao.ATUALIZACAO_DISPONIVEL)
-        self.assertIsNone(resultado.versao_disponivel)
+    assert svc_canc.solicitar_instalacao_atualizacao(resultado) is True
+    assert prov_canc.janelas_inicializadas == [7777]
+    assert ui_canc.urls_abertas == []
+    assert ui_canc.encerramentos == 0
+    assert erros == []
 
-    @patch.object(ServicoLoja, "possui_identidade_pacote", return_value=True)
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_verificar_atualizacoes_com_update_obrigatorio(
-        self, mock_obter_contexto: MagicMock, mock_possui_id: MagicMock
-    ) -> None:
-        """Quando a Store indicar que o pacote é mandatory, deve retornar ATUALIZACAO_OBRIGATORIA."""
-        mock_update = MagicMock()
-        mock_update.is_mandatory = True
-        mock_update.package.id.version.major = 2
-        mock_update.package.id.version.minor = 0
-        mock_update.package.id.version.build = 0
-        mock_update.package.id.version.revision = 0
+    # Cancelamento via AsyncStatus.CANCELED também mantém app aberto sem erro
+    op_canc_async = OperacaoAssincronaWinrtFake(status=StatusAsyncWinrtFake.CANCELED)
+    svc_canc_async = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(operacao_instalacao=op_canc_async)
+        ),
+        provedor_ui=ProvedorUiLojaFake(hwnd_ativo=8888),
+        relator_erro=relatar,
+    )
+    assert svc_canc_async.solicitar_instalacao_atualizacao(resultado) is True
+    assert erros == []
 
-        mock_contexto = MagicMock()
-        mock_contexto.get_app_and_optional_store_package_updates.return_value = [mock_update]
-        mock_obter_contexto.return_value = mock_contexto
 
-        resultado = self.servico.verificar_atualizacoes_disponiveis()
+def test_solicitar_instalacao_sem_resultado_busca_pacotes_ou_abre_loja() -> None:
+    """Sem resultado prévio, consulta atualizações; se houver pacotes instala in-app, senão abre loja."""
+    upd = AtualizacaoPacoteStoreFake()
+    ctx_com = ContextoLojaWinrtFake(
+        operacao_consulta=OperacaoAssincronaWinrtFake(resultado=[upd]),
+        operacao_instalacao=OperacaoAssincronaWinrtFake(
+            resultado=ResultadoInstalacaoStoreFake(overall_state=EstadoUpdateStoreFake.COMPLETED)
+        ),
+    )
+    ui_com = ProvedorUiLojaFake(hwnd_ativo=1010)
+    svc_com = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(contexto_loja=ctx_com),
+        provedor_ui=ui_com,
+    )
+    assert svc_com.solicitar_instalacao_atualizacao(None) is True
+    assert ctx_com.consultas_realizadas == 1
+    assert ctx_com.pacotes_solicitados == [[upd]]
+    assert ui_com.urls_abertas == []
 
-        self.assertEqual(resultado.status, StatusAtualizacao.ATUALIZACAO_OBRIGATORIA)
-        self.assertTrue(resultado.tem_atualizacao)
-        self.assertTrue(resultado.obrigatoria)
-        self.assertEqual(resultado.versao_disponivel, "2.0.0.0")
+    # Sem pacotes disponíveis -> fallback direto para página da Store (sem erro no Sentry)
+    erros_sem, relatar_sem = _criar_relator_memoria()
+    ui_sem = ProvedorUiLojaFake(hwnd_ativo=1010)
+    svc_sem = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_consulta=OperacaoAssincronaWinrtFake(resultado=[])
+            )
+        ),
+        provedor_ui=ui_sem,
+        relator_erro=relatar_sem,
+    )
+    assert svc_sem.solicitar_instalacao_atualizacao(None) is True
+    assert ui_sem.urls_abertas == ["ms-windows-store://pdp/?ProductId=9N6CQNH78WN8"]
+    assert ui_sem.encerramentos == 1
+    assert erros_sem == []
 
-    @patch.object(ServicoLoja, "possui_identidade_pacote", return_value=True)
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_verificar_atualizacoes_falha_de_rede_retorna_erro_com_fallback(
-        self, mock_obter_contexto: MagicMock, mock_possui_id: MagicMock
-    ) -> None:
-        """Em caso de falha de conexão na API da Store, deve retornar ERRO_CHECAGEM sem crashar."""
-        mock_contexto = MagicMock()
-        mock_contexto.get_app_and_optional_store_package_updates.side_effect = Exception(
-            "Store connection timeout"
+
+def test_solicitar_instalacao_falhas_sincrona_assincrona_e_sem_hwnd_reportam_sentry_e_fazem_fallback() -> (
+    None
+):
+    """Falha sem HWND, erro em initialize_with_window ou erro assíncrono reportam ao Sentry e abrem Store."""
+    upd = AtualizacaoPacoteStoreFake()
+    resultado = ResultadoAtualizacao(
+        status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, pacotes_atualizacao=[upd]
+    )
+
+    # 1. Sem HWND válido
+    erros_hwnd, relatar_hwnd = _criar_relator_memoria()
+    ui_sem_hwnd = ProvedorUiLojaFake(hwnd_ativo=None)
+    svc_sem_hwnd = ServicoLoja(
+        id_produto="9FALLBACK01",
+        provedor_winrt=ProvedorWinrtLojaFake(),
+        provedor_ui=ui_sem_hwnd,
+        relator_erro=relatar_hwnd,
+    )
+    assert svc_sem_hwnd.solicitar_instalacao_atualizacao(resultado) is True
+    assert len(erros_hwnd) == 1
+    assert erros_hwnd[0]["etapa"] == "microsoft_store_solicitar_instalacao"
+    assert ui_sem_hwnd.urls_abertas == ["ms-windows-store://pdp/?ProductId=9FALLBACK01"]
+    assert ui_sem_hwnd.encerramentos == 1
+
+    # 2. Falha síncrona em initialize_with_window
+    erros_init, relatar_init = _criar_relator_memoria()
+    ui_init = ProvedorUiLojaFake(hwnd_ativo=3333)
+    svc_init = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            erro_inicializar_janela=OSError(0x80070578, "ERROR_INVALID_WINDOW_HANDLE")
+        ),
+        provedor_ui=ui_init,
+        relator_erro=relatar_init,
+    )
+    assert svc_init.solicitar_instalacao_atualizacao(resultado) is True
+    assert len(erros_init) == 1
+    assert ui_init.urls_abertas == ["ms-windows-store://pdp/?ProductId=9N6CQNH78WN8"]
+    assert ui_init.encerramentos == 1
+
+    # 3. Falha assíncrona: overall_state == OTHER_ERROR
+    erros_estado, relatar_estado = _criar_relator_memoria()
+    ui_estado = ProvedorUiLojaFake(hwnd_ativo=4444)
+    svc_estado = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_instalacao=OperacaoAssincronaWinrtFake(
+                    resultado=ResultadoInstalacaoStoreFake(
+                        overall_state=EstadoUpdateStoreFake.OTHER_ERROR
+                    ),
+                    status=StatusAsyncWinrtFake.COMPLETED,
+                )
+            )
+        ),
+        provedor_ui=ui_estado,
+        relator_erro=relatar_estado,
+    )
+    assert svc_estado.solicitar_instalacao_atualizacao(resultado) is True
+    assert len(erros_estado) == 1
+    assert erros_estado[0]["etapa"] == "microsoft_store_conclusao_instalacao"
+    assert ui_estado.urls_abertas == ["ms-windows-store://pdp/?ProductId=9N6CQNH78WN8"]
+    assert ui_estado.encerramentos == 1
+
+    # 4. Falha assíncrona: AsyncStatus.ERROR (exceção ao chamar get_results)
+    erros_op, relatar_op = _criar_relator_memoria()
+    ui_op = ProvedorUiLojaFake(hwnd_ativo=4445)
+    svc_op = ServicoLoja(
+        provedor_winrt=ProvedorWinrtLojaFake(
+            contexto_loja=ContextoLojaWinrtFake(
+                operacao_instalacao=OperacaoAssincronaWinrtFake(
+                    status=StatusAsyncWinrtFake.ERROR,
+                    erro=OSError("Falha no download da Store"),
+                )
+            )
+        ),
+        provedor_ui=ui_op,
+        relator_erro=relatar_op,
+    )
+    assert svc_op.solicitar_instalacao_atualizacao(resultado) is True
+    assert len(erros_op) == 1
+    assert "Falha no download da Store" in str(erros_op[0]["erro"])
+    assert ui_op.encerramentos == 1
+
+
+def test_abrir_pagina_na_loja_usa_id_customizado_ou_padrao() -> None:
+    """Abre URI ms-windows-store:// correta e solicita encerramento da aplicação."""
+    ui = ProvedorUiLojaFake(retorno_abrir_url=True)
+    svc = ServicoLoja(provedor_winrt=ProvedorWinrtLojaFake(), provedor_ui=ui)
+
+    assert svc.abrir_pagina_na_loja("9CUSTOM00001") is True
+    assert svc.abrir_pagina_na_loja() is True
+    assert ui.urls_abertas == [
+        "ms-windows-store://pdp/?ProductId=9CUSTOM00001",
+        "ms-windows-store://pdp/?ProductId=9N6CQNH78WN8",
+    ]
+    assert ui.encerramentos == 2
+
+
+def test_provedores_reais_sistema_e_qt(qtbot) -> None:
+    """Exercita `_ProvedorWinrtLojaSistema` (não-Windows e Windows real) e `_ProvedorUiLojaQt`."""
+    prov_linux = _ProvedorWinrtLojaSistema(plataforma="linux")
+    assert prov_linux.plataforma_eh_windows() is False
+    with pytest.raises(OSError):
+        prov_linux.obter_pacote_atual()
+    with pytest.raises(OSError):
+        prov_linux.obter_contexto_loja()
+    with pytest.raises(OSError):
+        prov_linux.inicializar_com_janela(object(), 123)
+
+    if sys.platform == "win32":
+        prov_win = _ProvedorWinrtLojaSistema()
+        assert prov_win.plataforma_eh_windows() is True
+        # Fora de MSIX real, Package.current levanta OSError(15700, ...)
+        with pytest.raises(OSError):
+            prov_win.obter_pacote_atual()
+        # StoreContext.get_default() ou retorna StoreContext válido ou levanta OSError
+        try:
+            ctx_real = prov_win.obter_contexto_loja()
+            assert hasattr(ctx_real, "get_app_and_optional_store_package_updates_async")
+            prov_win.inicializar_com_janela(ctx_real, 0)
+        except OSError:
+            pass
+
+    urls: list[str] = []
+    encerramentos: list[bool] = []
+    ui_qt = _ProvedorUiLojaQt(
+        abridor_url=lambda qurl: urls.append(qurl.toString()) or True,
+        encerrador_app=lambda: encerramentos.append(True),
+    )
+
+    # Sem janela visível pode retornar None ou inteiro válido dependendo do estado do Qt
+    hwnd_inicial = ui_qt.obter_hwnd_janela_ativa()
+    assert hwnd_inicial is None or isinstance(hwnd_inicial, int)
+
+    janela = QWidget()
+    qtbot.addWidget(janela)
+    janela.show()
+    qtbot.waitExposed(janela)
+    hwnd_visivel = ui_qt.obter_hwnd_janela_ativa()
+    assert isinstance(hwnd_visivel, int) and hwnd_visivel > 0
+
+    # Despacho cross-thread para a main thread do Qt
+    na_main_thread: list[bool] = []
+    concluido = threading.Event()
+
+    def _disparar_de_worker() -> None:
+        ui_qt.despachar_na_ui(
+            lambda: (
+                na_main_thread.append(threading.current_thread() is threading.main_thread()),
+                concluido.set(),
+            )
         )
-        mock_obter_contexto.return_value = mock_contexto
 
-        resultado = self.servico.verificar_atualizacoes_disponiveis()
+    th = threading.Thread(target=_disparar_de_worker, daemon=True)
+    th.start()
+    qtbot.waitUntil(concluido.is_set, timeout=2000)
+    th.join(timeout=2.0)
+    assert na_main_thread == [True]
 
-        self.assertEqual(resultado.status, StatusAtualizacao.ERRO_CHECAGEM)
-        self.assertFalse(resultado.tem_atualizacao)
-        assert resultado.mensagem is not None
-        self.assertIn("Store connection timeout", resultado.mensagem)
+    assert ui_qt.abrir_url_loja("ms-windows-store://pdp/?ProductId=9N6CQNH78WN8") is True
+    assert urls == ["ms-windows-store://pdp/?ProductId=9N6CQNH78WN8"]
+    ui_qt.encerrar_aplicacao()
+    assert encerramentos == [True]
 
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_solicitar_instalacao_in_app_sucesso(self, mock_obter_contexto: MagicMock) -> None:
-        """Deve chamar request_download_and_install_store_package_updates com sucesso."""
-        mock_contexto = MagicMock()
-        mock_contexto.request_download_and_install_store_package_updates.return_value = MagicMock()
-        mock_obter_contexto.return_value = mock_contexto
-
-        resultado = ResultadoAtualizacao(
-            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, pacotes_atualizacao=[MagicMock()]
-        )
-
-        sucesso = self.servico.solicitar_instalacao_atualizacao(resultado)
-        self.assertTrue(sucesso)
-        mock_contexto.request_download_and_install_store_package_updates.assert_called_once()
-
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_solicitar_instalacao_in_app_com_metodo_async(
-        self, mock_obter_contexto: MagicMock
-    ) -> None:
-        """Deve chamar request_download_and_install_store_package_updates_async com sucesso."""
-        mock_contexto = MagicMock(spec=["request_download_and_install_store_package_updates_async"])
-        mock_contexto.request_download_and_install_store_package_updates_async.return_value = (
-            MagicMock()
-        )
-        mock_obter_contexto.return_value = mock_contexto
-
-        resultado = ResultadoAtualizacao(
-            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, pacotes_atualizacao=[MagicMock()]
-        )
-
-        sucesso = self.servico.solicitar_instalacao_atualizacao(resultado)
-        self.assertTrue(sucesso)
-        mock_contexto.request_download_and_install_store_package_updates_async.assert_called_once()
-
-    @patch.object(ServicoLoja, "verificar_atualizacoes_disponiveis")
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_solicitar_instalacao_sem_resultado_busca_pacotes(
-        self, mock_obter_contexto: MagicMock, mock_verificar: MagicMock
-    ) -> None:
-        """Quando chamado sem resultado, busca os pacotes e executa."""
-        mock_verificar.return_value = ResultadoAtualizacao(
-            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, pacotes_atualizacao=[MagicMock()]
-        )
-        mock_contexto = MagicMock()
-        mock_obter_contexto.return_value = mock_contexto
-
-        sucesso = self.servico.solicitar_instalacao_atualizacao(None)
-        self.assertTrue(sucesso)
-        mock_verificar.assert_called_once()
-
-    @patch.object(ServicoLoja, "verificar_atualizacoes_disponiveis")
-    @patch.object(ServicoLoja, "abrir_pagina_na_loja", return_value=True)
-    def test_solicitar_instalacao_sem_pacotes_faz_fallback_direto(
-        self, mock_abrir_loja: MagicMock, mock_verificar: MagicMock
-    ) -> None:
-        """Quando não há pacotes nem no resultado nem na busca, recorre ao fallback."""
-        mock_verificar.return_value = ResultadoAtualizacao(
-            status=StatusAtualizacao.SEM_ATUALIZACAO, pacotes_atualizacao=[]
-        )
-
-        sucesso = self.servico.solicitar_instalacao_atualizacao(None)
-        self.assertTrue(sucesso)
-        mock_abrir_loja.assert_called_once()
-
-    @patch.object(ServicoLoja, "abrir_pagina_na_loja", return_value=True)
-    @patch("editor.plataforma.windows.servico_loja.obter_contexto_loja")
-    def test_solicitar_instalacao_in_app_falha_faz_fallback_para_deep_link(
-        self, mock_obter_contexto: MagicMock, mock_abrir_loja: MagicMock
-    ) -> None:
-        """Se a chamada in-app falhar, deve fazer fallback abrindo o protocolo ms-windows-store://."""
-        mock_contexto = MagicMock()
-        mock_contexto.request_download_and_install_store_package_updates.side_effect = Exception(
-            "HWND error"
-        )
-        mock_obter_contexto.return_value = mock_contexto
-
-        resultado = ResultadoAtualizacao(
-            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, pacotes_atualizacao=[MagicMock()]
-        )
-
-        sucesso = self.servico.solicitar_instalacao_atualizacao(resultado)
-        self.assertTrue(sucesso)
-        mock_abrir_loja.assert_called_once()
-
-    @patch("editor.plataforma.windows.servico_loja.QApplication.quit")
-    @patch("editor.plataforma.windows.servico_loja.QDesktopServices.openUrl")
-    def test_abrir_pagina_na_loja_abre_url_e_encerra_app(
-        self, mock_open_url: MagicMock, mock_quit: MagicMock
-    ) -> None:
-        """Deve abrir a URL ms-windows-store:// e solicitar o fechamento do app para atualização limpa."""
-        sucesso = self.servico.abrir_pagina_na_loja("fake_id")
-
-        self.assertTrue(sucesso)
-        mock_open_url.assert_called_once()
-        args, _ = mock_open_url.call_args
-        self.assertIn("ms-windows-store://pdp/?ProductId=fake_id", args[0].toString())
-        mock_quit.assert_called_once()
-
-    @patch("editor.plataforma.windows.servico_loja.QApplication.quit")
-    @patch("editor.plataforma.windows.servico_loja.QDesktopServices.openUrl")
-    def test_abrir_pagina_na_loja_sem_parametro_usa_id_padrao(
-        self, mock_open_url: MagicMock, mock_quit: MagicMock
-    ) -> None:
-        """Deve abrir a URL com o ID oficial do produto quando nenhum for informado."""
-        servico = ServicoLoja()
-        sucesso = servico.abrir_pagina_na_loja()
-        self.assertTrue(sucesso)
-        args, _ = mock_open_url.call_args
-        self.assertIn("ms-windows-store://pdp/?ProductId=9N6CQNH78WN8", args[0].toString())
-        mock_quit.assert_called_once()
+    # Despacho direto quando não há instância QApplication ativa
+    ui_sem_app = _ProvedorUiLojaQt(obter_app=lambda: None)
+    executado_direto: list[bool] = []
+    ui_sem_app.despachar_na_ui(lambda: executado_direto.append(True))
+    assert executado_direto == [True]

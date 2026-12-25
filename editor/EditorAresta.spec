@@ -71,6 +71,21 @@ if sys.platform.startswith("linux"):
     pacotes_para_coletar += ['secretstorage', 'jeepney']
 elif sys.platform == "darwin":
     hiddenimports += ['keyring.backends.macOS']
+elif sys.platform.startswith("win"):
+    pacotes_para_coletar += [
+        'winrt',
+        'winrt.windows.applicationmodel',
+        'winrt.windows.services.store',
+        'winrt.windows.foundation',
+        'winrt.windows.foundation.collections',
+    ]
+    hiddenimports += [
+        'winrt.runtime.interop',
+        'winrt.windows.applicationmodel',
+        'winrt.windows.services.store',
+        'winrt.windows.foundation',
+        'winrt.windows.foundation.collections',
+    ]
 
 
 for pacote in pacotes_para_coletar:

@@ -31,6 +31,7 @@ __all__ = [
     "obter_nome_icone_preferencial",
     "solicitar_instalacao_atualizacao",
     "trazer_janela_para_frente",
+    "validar_dependencias_nativas",
     "verificar_atualizacoes_disponiveis",
 ]
 
@@ -92,6 +93,9 @@ class _AdaptadorPadraoFallback:
         if not caminho:
             return ""
         return str(Path(caminho).resolve())
+
+    def validar_dependencias_nativas(self) -> list[str]:
+        return []
 
 
 _ADAPTADORES_POR_PLATAFORMA: dict[str, AdaptadorPlataforma] = {}
@@ -211,3 +215,8 @@ def configurar_cofre_credenciais() -> bool:
 def normalizar_caminho_estendido(caminho: Path | str) -> str:
     """Normaliza o caminho estendido para manipulação resiliente no sistema operacional ativo."""
     return obter_adaptador_plataforma().normalizar_caminho_estendido(caminho)
+
+
+def validar_dependencias_nativas() -> list[str]:
+    """Valida dependências nativas específicas do sistema operacional ativo para smoke tests."""
+    return obter_adaptador_plataforma().validar_dependencias_nativas()

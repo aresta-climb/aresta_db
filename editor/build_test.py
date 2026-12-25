@@ -223,6 +223,24 @@ def test_spec_possui_hiddenimports_e_pacotes_coletados_validos() -> None:
             f"O pacote '{pkg}' em pacotes_para_coletar de EditorAresta.spec não está instalado!"
         )
 
+    modulos_winrt_esperados = (
+        "winrt",
+        "winrt.windows.applicationmodel",
+        "winrt.windows.services.store",
+        "winrt.windows.foundation",
+        "winrt.windows.foundation.collections",
+        "winrt.runtime.interop",
+    )
+    for mod_winrt in modulos_winrt_esperados:
+        assert mod_winrt in conteudo_spec, (
+            f"O módulo '{mod_winrt}' deve estar declarado no bloco Windows de EditorAresta.spec!"
+        )
+    if __import__("sys").platform.startswith("win"):
+        for mod_winrt in modulos_winrt_esperados:
+            assert importlib.util.find_spec(mod_winrt) is not None, (
+                f"O módulo Windows '{mod_winrt}' listado em EditorAresta.spec não está instalado!"
+            )
+
 
 def test_filtrar_binarios_desnecessarios_windows_e_unix() -> None:
     """Valida filtragem de binários gráficos dispensáveis preservando bibliotecas essenciais e pymupdf."""
