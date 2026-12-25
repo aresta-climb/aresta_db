@@ -38,6 +38,11 @@
   </categories>
   
   <releases>
+    <release version="0.8.0" date="2026-12-25">
+      <description>
+        <p>Promove a aba Traduções para estável (com suporte a Undo/Redo, persistência em segundo plano e poda automática de traduções órfãs na edição e compilação), corrige o transporte ACP no Windows unificando a experiência de IA (ACP e MCP), corrige a atualização nativa via Microsoft Store (WinRT), renova automaticamente a sessão diante de HTTP 403 bad_jwt eliminando alertas duplicados no Sentry e blinda a simetria de poda Undo/Redo.</p>
+      </description>
+    </release>
     <release version="0.7.5" date="2026-12-24">
       <description>
         <p>Publicação macOS com proteção de versão de schema, auto-merge seguro 3-way em segundo plano preservando edições locais, portão de carência de exclusão de conta e correção de testes de QMessageBox no macOS.</p>
