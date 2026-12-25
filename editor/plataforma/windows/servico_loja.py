@@ -18,7 +18,10 @@ from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication
 
+from editor.core.registro_log import obter_logger
 from editor.plataforma.contrato import ResultadoAtualizacao, StatusAtualizacao
+
+log = obter_logger("plataforma.windows.servico_loja")
 
 # Valores inteiros canônicos dos enums WinRT (PackageSignatureKind / AsyncStatus / StorePackageUpdateState)
 ASSINATURA_PACOTE_STORE: int = 3
@@ -242,6 +245,7 @@ class ServicoLoja:
             )
 
         except Exception as e:
+            log.warning("Erro ao consultar atualizações na Microsoft Store: %s", e)
             self._relator_erro(
                 e,
                 etapa="microsoft_store_verificar_atualizacao",
@@ -269,6 +273,7 @@ class ServicoLoja:
                 f"Instalação in-app da Microsoft Store terminou com estado {estado_geral}."
             )
         except Exception as exc_async:
+            log.warning("Falha assíncrona na instalação in-app pela Microsoft Store: %s", exc_async)
             self._relator_erro(
                 exc_async,
                 etapa="microsoft_store_conclusao_instalacao",
@@ -318,6 +323,7 @@ class ServicoLoja:
             operacao.completed = _ao_concluir_instalacao
             return True
         except Exception as exc_inst:
+            log.warning("Falha ao iniciar instalação in-app pela Microsoft Store: %s", exc_inst)
             self._relator_erro(
                 exc_inst,
                 etapa="microsoft_store_solicitar_instalacao",
