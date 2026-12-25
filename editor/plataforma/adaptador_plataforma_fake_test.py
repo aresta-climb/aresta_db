@@ -34,6 +34,7 @@ def test_adaptador_plataforma_fake_implementa_protocolo_e_simula_atualizacoes(
     assert fake.normalizar_caminho_estendido(tmp_path / "arq.txt") == str(
         (tmp_path / "arq.txt").resolve()
     )
+    assert fake.validar_dependencias_nativas() == []
 
     res_padrao = fake.verificar_atualizacoes_disponiveis()
     assert res_padrao.status == StatusAtualizacao.NAO_APLICAVEL

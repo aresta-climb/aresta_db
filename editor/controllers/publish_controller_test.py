@@ -44,6 +44,27 @@ class TestPublishController(unittest.TestCase):
             parent=self.parent_mock,
         )
 
+    def _aguardar_verificacao_atualizacao(self) -> None:
+        worker = self.controller._worker_verificacao_atualizacao
+        if worker is not None:
+            worker.wait(5000)
+        self.app.processEvents()
+
+    def tearDown(self) -> None:
+        for attr in (
+            "_worker_verificacao_atualizacao",
+            "_worker_pre_verificacao",
+            "_worker_conflito",
+            "_worker_pr",
+        ):
+            w = getattr(self.controller, attr, None)
+            if w is not None and hasattr(w, "wait"):
+                w.wait(2000)
+        for w in list(self.controller._workers_finalizando):
+            if hasattr(w, "wait"):
+                w.wait(2000)
+        self.app.processEvents()
+
     def test_dialogo_sucesso_pr_abrir_link(self):
         """Testa abertura de link no DialogoSucessoPR."""
         dialogo = DialogoSucessoPR(pr_url="https://github.com/fake/pr/1")
@@ -91,6 +112,7 @@ class TestPublishController(unittest.TestCase):
         messagebox_mock.question.return_value = QMessageBox.StandardButton.Cancel
 
         self.controller.iniciar_publicacao()
+        self._aguardar_verificacao_atualizacao()
 
         messagebox_mock.question.assert_called_once()
         self.parent_mock.salvar_croqui.assert_not_called()
@@ -110,6 +132,7 @@ class TestPublishController(unittest.TestCase):
             self.parent_mock.salvar_croqui.side_effect = mock_salvar
 
             self.controller.iniciar_publicacao()
+            self._aguardar_verificacao_atualizacao()
 
             self.parent_mock.salvar_croqui.assert_called_once()
             mock_prosseguir.assert_called_once()
@@ -130,6 +153,7 @@ class TestPublishController(unittest.TestCase):
         with patch("editor.controllers.publish_controller.TarefaPublicacao") as tarefa_mock_class:
             tarefa_mock = tarefa_mock_class.return_value
             self.controller.iniciar_publicacao()
+            self._aguardar_verificacao_atualizacao()
 
             dialog_mock_class.assert_called_once()
             dialog_mock.exec.assert_called_once()
@@ -181,6 +205,7 @@ class TestPublishController(unittest.TestCase):
             timer.start(15)
             try:
                 self.controller.iniciar_publicacao()
+                self._aguardar_verificacao_atualizacao()
                 assert self.controller._worker_pre_verificacao is not None
                 self.controller._worker_pre_verificacao.wait(5000)
                 self.app.processEvents()
@@ -264,6 +289,7 @@ class TestPublishController(unittest.TestCase):
             timer.start(15)
             try:
                 self.controller.iniciar_publicacao()
+                self._aguardar_verificacao_atualizacao()
                 assert self.controller._worker_pre_verificacao is not None
                 self.controller._worker_pre_verificacao.wait(5000)
                 self.app.processEvents()
@@ -446,6 +472,7 @@ class TestPublishController(unittest.TestCase):
         messagebox_mock.warning.return_value = QMessageBox.StandardButton.Ok
 
         self.controller.iniciar_publicacao()
+        self._aguardar_verificacao_atualizacao()
 
         self.controller.servico_loja.verificar_atualizacoes_disponiveis.assert_called_once()
         messagebox_mock.warning.assert_called_once()
@@ -470,6 +497,7 @@ class TestPublishController(unittest.TestCase):
         messagebox_mock.warning.return_value = QMessageBox.StandardButton.Cancel
 
         self.controller.iniciar_publicacao()
+        self._aguardar_verificacao_atualizacao()
 
         messagebox_mock.warning.assert_called_once()
         self.controller.servico_loja.solicitar_instalacao_atualizacao.assert_not_called()
@@ -487,6 +515,7 @@ class TestPublishController(unittest.TestCase):
         )
 
         self.controller.iniciar_publicacao()
+        self._aguardar_verificacao_atualizacao()
 
         self.controller.servico_loja.verificar_atualizacoes_disponiveis.assert_called_once()
         # Segue para checar o histórico e prosseguir normalmente
@@ -505,6 +534,7 @@ class TestPublishController(unittest.TestCase):
         )
 
         self.controller.iniciar_publicacao()
+        self._aguardar_verificacao_atualizacao()
 
         self.controller.servico_loja.verificar_atualizacoes_disponiveis.assert_called_once()
         self.historico_mock.obter_pilha().isClean.assert_called_once()
@@ -528,6 +558,7 @@ class TestPublishController(unittest.TestCase):
 
         with patch.object(self.controller, "_prosseguir_publicacao") as mock_prosseguir:
             self.controller.iniciar_publicacao()
+            self._aguardar_verificacao_atualizacao()
 
             messagebox_mock.question.assert_called_once()
             self.assertIn("possui erros de compilação", messagebox_mock.question.call_args[0][2])
@@ -551,6 +582,7 @@ class TestPublishController(unittest.TestCase):
 
         with patch.object(self.controller, "_prosseguir_publicacao") as mock_prosseguir:
             self.controller.iniciar_publicacao()
+            self._aguardar_verificacao_atualizacao()
 
             messagebox_mock.question.assert_called_once()
             mock_prosseguir.assert_called_once()
@@ -572,6 +604,7 @@ class TestPublishController(unittest.TestCase):
 
         with patch.object(self.controller, "_prosseguir_publicacao") as mock_prosseguir:
             self.controller.iniciar_publicacao()
+            self._aguardar_verificacao_atualizacao()
 
             messagebox_mock.question.assert_called_once()
             self.assertIn(
@@ -1381,8 +1414,14 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
                 visibilidade_botao_ia.append(ativo.btn_gerar_ia.isVisible())
                 ativo.reject()
 
-        QTimer.singleShot(50, _fechar_dialogo_modal)
-        ctrl_via_parent.iniciar_publicacao()
+        timer_ia = QTimer()
+        timer_ia.timeout.connect(_fechar_dialogo_modal)
+        timer_ia.start(15)
+        try:
+            ctrl_via_parent.iniciar_publicacao()
+            qtbot.waitUntil(lambda: len(visibilidade_botao_ia) == 1, timeout=5000)
+        finally:
+            timer_ia.stop()
         assert visibilidade_botao_ia == [True]
     finally:
         gerenciador.encerrar()
@@ -1873,6 +1912,165 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
     ctrl_sem_serv.croqui_data = {}
     ctrl_sem_serv.workspace.caminho_raiz = None
     assert ctrl_sem_serv._obter_id_croqui_atual() == ""
+
+
+def test_iniciar_publicacao_verifica_atualizacao_em_qthread_fora_da_ui_thread_e_bloqueia_reentrancia(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Valida sem mocks: guarda de versão roda em QThread fora da UI thread, impede reentrância e trata exceção."""
+    import threading
+
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.core.historico import GerenciadorHistorico
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+    from editor.plataforma.contrato import ResultadoAtualizacao, StatusAtualizacao
+
+    class _LojaAssincronaControlada(AdaptadorPlataformaFake):
+        def __init__(self, diretorio_dados: Path) -> None:
+            super().__init__(diretorio_dados=diretorio_dados)
+            self.evento_iniciou = threading.Event()
+            self.evento_liberar = threading.Event()
+            self.rodou_fora_da_ui: list[bool] = []
+            self.chamadas_verificacao: int = 0
+            self.lancar_excecao: bool = False
+            self.instalacao_na_ui: list[bool] = []
+
+        def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
+            self.chamadas_verificacao += 1
+            self.rodou_fora_da_ui.append(threading.current_thread() is not threading.main_thread())
+            self.evento_iniciou.set()
+            self.evento_liberar.wait(timeout=3.0)
+            if self.lancar_excecao:
+                raise RuntimeError("Exceção inesperada na consulta da loja")
+            return super().verificar_atualizacoes_disponiveis()
+
+        def solicitar_instalacao_atualizacao(
+            self, resultado: ResultadoAtualizacao | None = None
+        ) -> bool:
+            self.instalacao_na_ui.append(threading.current_thread() is threading.main_thread())
+            return super().solicitar_instalacao_atualizacao(resultado)
+
+    pasta_exp = tmp_path / "exp_guarda_async"
+    ws = _WorkspaceExperimentalComMensagens(pasta_exp)
+    (ws.obter_caminho_database() / "croqui.yaml").write_text("id: pico_guarda\n", encoding="utf-8")
+    parent = _JanelaParentFake({"id": "pico_guarda", "nome": "Pico Guarda"})
+    qtbot.addWidget(parent)
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+    loja = _LojaAssincronaControlada(diretorio_dados=tmp_path)
+    res_disp = ResultadoAtualizacao(
+        status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL,
+        versao_disponivel="9.0.0.0",
+    )
+    loja.configurar_resultado_atualizacao(res_disp)
+
+    ctrl = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+    )
+
+    # 1. Disparo não bloqueia a UI thread e impede reentrância enquanto consulta está ativa
+    ctrl.iniciar_publicacao()
+    assert ctrl._worker_verificacao_atualizacao is not None
+    assert ctrl._tem_worker_ativo() is True
+    assert loja.evento_iniciou.wait(timeout=2.0)
+
+    # Segundo clique concorrente é ignorado pela guarda de reentrância
+    ctrl.iniciar_publicacao()
+    assert loja.chamadas_verificacao == 1
+
+    # Libera worker -> diálogo modal abre na UI thread -> confirma OK -> aciona instalação na UI thread
+    def _aceitar_aviso() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, QMessageBox):
+            btn_ok = w.button(QMessageBox.StandardButton.Ok)
+            if btn_ok is not None:
+                btn_ok.click()
+            else:
+                w.accept()
+
+    timer = QTimer(parent)
+    timer.timeout.connect(_aceitar_aviso)
+    timer.start(15)
+    try:
+        loja.evento_liberar.set()
+        qtbot.waitUntil(
+            lambda: (
+                ctrl._worker_verificacao_atualizacao is None
+                and len(loja.instalacoes_solicitadas) == 1
+            ),
+            timeout=5000,
+        )
+    finally:
+        timer.stop()
+
+    assert loja.rodou_fora_da_ui == [True]
+    assert loja.instalacoes_solicitadas == [res_disp]
+    assert loja.instalacao_na_ui == [True]
+
+    # 2. Exceção inesperada dentro do worker vira ERRO_CHECAGEM e permite prosseguir até PublishDialog
+    loja.evento_iniciou.clear()
+    loja.evento_liberar.set()
+    loja.lancar_excecao = True
+    dialogo_aberto: list[bool] = []
+
+    def _fechar_publish_dialog() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, PublishDialog):
+            dialogo_aberto.append(True)
+            w.reject()
+
+    timer_pub = QTimer(parent)
+    timer_pub.timeout.connect(_fechar_publish_dialog)
+    timer_pub.start(15)
+    try:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(
+            lambda: ctrl._worker_verificacao_atualizacao is None and len(dialogo_aberto) == 1,
+            timeout=5000,
+        )
+    finally:
+        timer_pub.stop()
+
+    assert dialogo_aberto == [True]
+    assert loja.rodou_fora_da_ui == [True, True]
+
+
+def test_tarefa_verificacao_atualizacao_emite_resultado_e_trata_erro_inesperado(
+    tmp_path: Path,
+) -> None:
+    """Garante o contrato da TarefaVerificacaoAtualizacao em sucesso e falha inesperada."""
+    from editor.controllers.publish_controller import TarefaVerificacaoAtualizacao
+    from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+
+    loja_ok = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    esperado = ResultadoAtualizacao(
+        status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL,
+        versao_disponivel="2.1.0.0",
+    )
+    loja_ok.configurar_resultado_atualizacao(esperado)
+
+    emitidos_ok: list[ResultadoAtualizacao] = []
+    tarefa_ok = TarefaVerificacaoAtualizacao(loja_ok)
+    tarefa_ok.concluido.connect(emitidos_ok.append)
+    tarefa_ok.run()
+    assert emitidos_ok == [esperado]
+
+    class _LojaComExcecao(AdaptadorPlataformaFake):
+        def verificar_atualizacoes_disponiveis(self) -> ResultadoAtualizacao:
+            raise RuntimeError("falha inesperada simulada")
+
+    emitidos_erro: list[ResultadoAtualizacao] = []
+    tarefa_erro = TarefaVerificacaoAtualizacao(_LojaComExcecao(diretorio_dados=tmp_path))
+    tarefa_erro.concluido.connect(emitidos_erro.append)
+    tarefa_erro.run()
+
+    assert len(emitidos_erro) == 1
+    assert emitidos_erro[0].status == StatusAtualizacao.ERRO_CHECAGEM
+    assert "falha inesperada simulada" in (emitidos_erro[0].mensagem or "")
 
 
 if __name__ == "__main__":

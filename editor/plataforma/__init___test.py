@@ -27,6 +27,7 @@ from editor.plataforma import (
     obter_nome_icone_preferencial,
     solicitar_instalacao_atualizacao,
     trazer_janela_para_frente,
+    validar_dependencias_nativas,
     verificar_atualizacoes_disponiveis,
 )
 from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
@@ -93,6 +94,7 @@ def test_funcoes_conveniencia_fachada_com_adaptador_fake(
         assert normalizar_caminho_estendido(tmp_path / "arq.yaml") == str(
             (tmp_path / "arq.yaml").resolve()
         )
+        assert validar_dependencias_nativas() == []
     finally:
         mod_plataforma._ADAPTADORES_POR_PLATAFORMA.clear()
         mod_plataforma._ADAPTADORES_POR_PLATAFORMA.update(cache_original)
@@ -115,3 +117,4 @@ def test_adaptador_padrao_fallback_completo() -> None:
     assert adaptador.configurar_cofre_credenciais() is False
     assert adaptador.normalizar_caminho_estendido("") == ""
     assert isinstance(adaptador.normalizar_caminho_estendido("teste"), str)
+    assert adaptador.validar_dependencias_nativas() == []

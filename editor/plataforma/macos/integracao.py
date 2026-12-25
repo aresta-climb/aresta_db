@@ -221,3 +221,7 @@ class AdaptadorMacOS(AdaptadorPlataforma):
         if not caminho:
             return ""
         return str(Path(caminho).resolve())
+
+    def validar_dependencias_nativas(self) -> list[str]:
+        """macOS não requer bindings nativos extras além das dependências padrão verificadas no smoke test."""
+        return []
