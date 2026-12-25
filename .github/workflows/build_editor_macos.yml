@@ -38,13 +38,13 @@ jobs:
     steps:
       - name: Generate Github App Token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.BOT_CLIENT_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag_name }}
           token: ${{ steps.app-token.outputs.token }}
@@ -73,7 +73,7 @@ jobs:
         run: sudo softwareupdate --install-rosetta --agree-to-license || true
 
       - name: Setup uv e Python (${{ matrix.arch }})
-        uses: astral-sh/setup-uv@v10.3.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
           python-version: "3.13"
@@ -189,7 +189,7 @@ jobs:
           "
 
       - name: Disponibilizar DMG temporário para publicação
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: editor-macos-dmg-${{ matrix.sufixo }}
           path: dist_macos/*.dmg
@@ -204,13 +204,13 @@ jobs:
     steps:
       - name: Generate Github App Token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.BOT_CLIENT_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag_name }}
           token: ${{ steps.app-token.outputs.token }}
@@ -225,7 +225,7 @@ jobs:
             .python-version
 
       - name: Setup uv e Python
-        uses: astral-sh/setup-uv@v10.3.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
           python-version: "3.13"
@@ -237,7 +237,7 @@ jobs:
           uv sync --frozen --only-group editor_deploy
 
       - name: Baixar Artefatos DMG de Ambas as Arquiteturas
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: editor-macos-dmg-*
           path: dist_macos
@@ -265,7 +265,7 @@ jobs:
             --diretorio-dist dist_macos
 
       - name: Disponibilizar artefatos macOS consolidados no GitHub
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: EditorAresta-${{ inputs.versao }}-macOS-DMG
           path: |

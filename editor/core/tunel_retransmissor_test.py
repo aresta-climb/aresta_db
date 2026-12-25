@@ -321,7 +321,7 @@ def test_deve_solicitar_sessao_ao_servidor_com_sucesso():
             "codigo": "k9x2p83a",
             "codigo_formatado": "k9x2-p83a",
             "url_previa": "https://previa.arestaclimb.com/k9x2-p83a",
-            "ws_url": "wss://previa.arestaclimb.com/ws?sessao=k9x2p83a&token=fake_jwt",
+            "ws_url": "wss://previa.arestaclimb.com/ws?sessao=k9x2p83a&ticket=ticket_uso_unico",
         }
     ).encode("utf-8")
     resposta_mock.__enter__.return_value = resposta_mock
@@ -528,37 +528,86 @@ def test_heartbeat_dedicado_nao_interrompe_recepcao_de_mensagens(pasta_temporari
     asyncio.run(run())
 
 
-def test_cliente_tunel_utiliza_callback_jwt_atualizado(pasta_temporaria):
-    """Garante que o cliente túnel obtenha o JWT dinamicamente ao gerar a URL de conexão."""
-    tokens_solicitados = []
+def test_cliente_tunel_envia_jwt_no_cabecalho_authorization_e_remove_ticket_ao_reconectar(
+    pasta_temporaria,
+):
+    """Garante que o JWT é enviado exclusivamente no cabeçalho Authorization e nunca na query string, e que ticket de uso único é removido ao reconectar."""
 
-    def obter_jwt():
-        novo_token = f"jwt_dinamico_{len(tokens_solicitados) + 1}"
-        tokens_solicitados.append(novo_token)
-        return novo_token
+    async def run():
+        tokens_solicitados: list[str] = []
+        handshakes_recebidos: list[tuple[str, str | None]] = []
 
-    cliente = ClienteTunelRetransmissor(
-        codigo_sessao="dinamico1",
-        pasta_compilado=pasta_temporaria,
-        obter_jwt_atualizado=obter_jwt,
-    )
+        def obter_jwt() -> str:
+            novo_token = f"jwt_dinamico_{len(tokens_solicitados) + 1}"
+            tokens_solicitados.append(novo_token)
+            return novo_token
 
-    url_gerada = cliente._obter_url_conexao()
-    assert "token=jwt_dinamico_1" in url_gerada
-    assert len(tokens_solicitados) == 1
+        async def servidor_mock_handler(websocket):
+            req = websocket.request
+            handshakes_recebidos.append((req.path, req.headers.get("Authorization")))
+            if len(handshakes_recebidos) == 1:
+                await websocket.recv()
+                await websocket.close(1001, "Forcar reconexao")
+            else:
+                async for mensagem in websocket:
+                    dados = json.loads(mensagem)
+                    if dados.get("tipo") == "registro":
+                        await websocket.send(json.dumps({"tipo": "pong"}))
+
+        async with websockets.serve(servidor_mock_handler, "127.0.0.1", 0) as server:
+            porta = server.sockets[0].getsockname()[1]
+            url_ws = (
+                f"ws://127.0.0.1:{porta}/ws"
+                "?sessao=dinamico1&ticket=ticket_inicial_unico&token=legado_jamais_enviar"
+            )
+
+            cliente = ClienteTunelRetransmissor(
+                codigo_sessao="dinamico1",
+                pasta_compilado=pasta_temporaria,
+                url_retransmissor_ws=url_ws,
+                obter_jwt_atualizado=obter_jwt,
+            )
+
+            tarefa = asyncio.create_task(cliente.executar(intervalo_heartbeat=0.1))
+
+            for _ in range(50):
+                if len(handshakes_recebidos) >= 2:
+                    break
+                await asyncio.sleep(0.05)
+
+            await cliente.parar()
+            await tarefa
+
+        assert len(handshakes_recebidos) >= 2
+        caminho_1, auth_1 = handshakes_recebidos[0]
+        caminho_2, auth_2 = handshakes_recebidos[1]
+
+        assert "token=" not in caminho_1
+        assert "ticket=ticket_inicial_unico" in caminho_1
+        assert auth_1 == "Bearer jwt_dinamico_1"
+
+        assert "token=" not in caminho_2
+        assert "ticket=" not in caminho_2
+        assert "sessao=dinamico1" in caminho_2
+        assert auth_2 == "Bearer jwt_dinamico_2"
+
+    asyncio.run(run())
 
 
 def test_cliente_tunel_casos_de_borda_e_cobertura(pasta_temporaria):
     """Testa branches de exceção e propriedades para garantir 100% de cobertura."""
-    # 1. Setter e getter de url_retransmissor_ws
+    # 1. Setter e getter de url_retransmissor_ws nunca expõem token na URL e usam Authorization
     cliente = ClienteTunelRetransmissor(
         codigo_sessao="teste_prop",
         pasta_compilado=pasta_temporaria,
         jwt_token="token_fixo",
     )
-    assert "token=token_fixo" in cliente.url_retransmissor_ws
-    cliente.url_retransmissor_ws = "wss://custom.url/ws"
-    assert "token=token_fixo" in cliente.url_retransmissor_ws
+    assert "token=" not in cliente.url_retransmissor_ws
+    assert cliente._obter_cabecalhos_conexao() == {"Authorization": "Bearer token_fixo"}
+    cliente.url_retransmissor_ws = "wss://custom.url/ws?sessao=teste_prop&token=vazado"
+    assert "token=" not in cliente.url_retransmissor_ws
+    assert "sessao=teste_prop" in cliente.url_retransmissor_ws
+    assert cliente._obter_cabecalhos_conexao() == {"Authorization": "Bearer token_fixo"}
 
     # 2. Callback com erro ao obter JWT
     def callback_com_erro():
@@ -570,6 +619,7 @@ def test_cliente_tunel_casos_de_borda_e_cobertura(pasta_temporaria):
         obter_jwt_atualizado=callback_com_erro,
     )
     assert cliente_err.url_retransmissor_ws.startswith("wss://")
+    assert cliente_err._obter_cabecalhos_conexao() == {}
 
     # 3. Callback de dispositivo conectado disparando e tratando exceção
     chamou_dispositivo = False
