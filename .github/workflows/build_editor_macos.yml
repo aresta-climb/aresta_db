@@ -203,7 +203,8 @@ jobs:
           "
           uv run python3 editor/release_tools/smoke_test_pacote.py \
             --executavel "/tmp/smoke_macos_bundle/EditorAresta.app/Contents/MacOS/EditorAresta" \
-            --arquitetura-esperada "${{ matrix.arch }}"
+            --arquitetura-esperada "${{ matrix.arch }}" \
+            --timeout 120
           rm -rf /tmp/smoke_macos_bundle
 
       - name: Configurar Certificado Apple Developer ID
