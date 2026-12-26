@@ -38,6 +38,11 @@
   </categories>
   
   <releases>
+    <release version="0.8.2" date="2026-12-26">
+      <description>
+        <p>Consolida o lançamento em todas as plataformas (Windows, Linux e macOS Apple Silicon/Intel) com cryptography 51.0.1 e OpenSSL 3.5 LTS estático no macOS Intel, além de traduções inline, banner ACP/MCP e melhorias de segurança e estabilidade.</p>
+      </description>
+    </release>
     <release version="0.8.1" date="2026-12-26">
       <description>
         <p>Adiciona traduções inline com popover, skill traduzir_croqui e banner ACP/MCP, fortalece a autenticação WebSocket da prévia com cabeçalho Authorization, atualiza dependências Python (incluindo sentry-sdk v3 e PySide6 6.12.1) e unifica cryptography 51.0.1 com OpenSSL estático no macOS Intel.</p>

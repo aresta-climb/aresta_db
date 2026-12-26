@@ -94,7 +94,7 @@ dev = [
 
 [[package]]
 name = "aresta-db"
-version = "0.8.2-dev"
+version = "0.8.2"
 source = { virtual = "." }
 
 [package.dev-dependencies]
