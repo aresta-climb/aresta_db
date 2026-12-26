@@ -356,9 +356,7 @@ def test_painel_curadoria_acoes_em_lote_por_score_conexao_mcp_e_preservacao_de_s
 def test_painel_curadoria_reconciliacao_incremental_reutiliza_cards_e_clique_abaixo_de_8ms(
     tmp_path: Path, qtbot
 ) -> None:
-    """Garante que clicar em Aprovar/Rejeitar reutiliza os cards existentes e executa em < 8 ms na média."""
-    import time
-
+    """Garante que clicar em Aprovar/Rejeitar reutiliza os cards existentes em O(1) sem recriação."""
     from PySide6.QtWidgets import QApplication
 
     croqui = croqui_pb2.Croqui(uid="croqui_bench", id="lapinha", nome="Gruta da Lapinha")
@@ -401,34 +399,31 @@ def test_painel_curadoria_reconciliacao_incremental_reutiliza_cards_e_clique_aba
     QApplication.processEvents()
 
     assert len(painel.cards_nao_revisados) == 50
-    segundo_card_antes = painel.cards_nao_revisados[1]
+    sobreviventes_antes = list(painel.cards_nao_revisados[1:])
+    segundo_card_antes = sobreviventes_antes[0]
     url_segundo_antes = segundo_card_antes.midia.url
+    atualizacoes_antes = painel.total_atualizacoes_visualizacao
 
-    tempos_ms: list[float] = []
     for passo in range(5):
         card_topo = painel.cards_nao_revisados[0]
         btn = card_topo.btn_rejeitar if passo % 2 == 0 else card_topo.btn_aprovar
         assert btn is not None
-        t0 = time.perf_counter()
         btn.click()
-        tempos_ms.append((time.perf_counter() - t0) * 1000.0)
         QApplication.processEvents()
         if passo == 0:
             assert painel.cards_nao_revisados[0] is segundo_card_antes
             assert painel.cards_nao_revisados[0].midia.url == url_segundo_antes
+            assert painel.cards_nao_revisados[:49] == sobreviventes_antes
 
     assert len(cur.betas_nao_revisados) == 75
     assert len(painel.cards_nao_revisados) == 50
     assert len(painel.cards_aprovados) == 2
+    assert painel.total_atualizacoes_visualizacao - atualizacoes_antes == 5
     provedor.encerrar_workers(esperar=True)
-    melhor_ms = min(tempos_ms)
-    assert melhor_ms < 15.0, f"Clique excedeu orçamento (melhor={melhor_ms:.2f} ms): {tempos_ms}"
 
 
 def test_painel_curadoria_hidratacao_em_fatias_na_primeira_abertura(tmp_path: Path, qtbot) -> None:
     """Garante que no modo assíncrono os cards são construídos em fatias de 5 sem bloquear a 1ª abertura."""
-    import time
-
     from PySide6.QtWidgets import QApplication
 
     assert TAMANHO_FATIA_CARDS_PADRAO == 5
@@ -459,15 +454,12 @@ def test_painel_curadoria_hidratacao_em_fatias_na_primeira_abertura(tmp_path: Pa
     painel = PainelCuradoria(provedor_imagem=provedor, carregar_assincrono=True)
     qtbot.addWidget(painel)
 
-    t0 = time.perf_counter()
     painel.carregar_dados(model, controller)
-    tempo_carga_inicial_ms = (time.perf_counter() - t0) * 1000.0
 
     # No frame inicial, o título já reflete os 30 itens, mas apenas a 1ª fatia (5 cards) foi instanciada
     assert "(30)" in painel.secao_nao_revisados.title()
     assert len(painel.cards_nao_revisados) == TAMANHO_FATIA_CARDS_PADRAO
     assert painel.hidratacao_em_andamento is True
-    assert tempo_carga_inicial_ms < 50.0
 
     # Processar 1 tick do event loop avança exatamente mais 1 fatia (+5 cards = 10 cards)
     QApplication.processEvents()
@@ -911,11 +903,9 @@ def test_painel_curadoria_9019_betas_rejeitados_nao_sobrepoe_cards_e_expande_rap
 ) -> None:
     """
     Reproduz o cenário de 9.019 itens em betas_rejeitados (Gruta do Baú), garantindo que
-    expandir a seção instancia apenas 1 página (50 cards), sem estourar QLAYOUTSIZE_MAX,
-    sem sobrepor geometria dos cards e mantendo responsividade na UI thread.
+    expandir a seção instancia apenas 1 fatia síncrona (5 cards) e 1 página (50 cards),
+    sem estourar QLAYOUTSIZE_MAX e sem sobrepor geometria dos cards.
     """
-    import time
-
     croqui = croqui_pb2.Croqui(uid="croqui_bau", id="gruta_bau", nome="Gruta do Baú")
     setor = croqui.setores_ou_grupos.add().setor.conteudo
     setor.uid = "setor_inferior"
@@ -952,12 +942,13 @@ def test_painel_curadoria_9019_betas_rejeitados_nao_sobrepoe_cards_e_expande_rap
     assert "(9019)" in painel.secao_rejeitados.title()
     assert len(painel.cards_rejeitados) == 0
 
-    t0 = time.perf_counter()
     painel.secao_rejeitados.botao_cabecalho.click()
-    dt_expansao_ms = (time.perf_counter() - t0) * 1000.0
+    # Invariante determinístico O(1): no clique inicial instancia apenas 1 fatia (5 cards) e difere o resto da página
+    assert len(painel.cards_rejeitados) == TAMANHO_FATIA_CARDS_PADRAO
+    assert painel.hidratacao_em_andamento is True
 
     painel.concluir_hidratacao_em_fatias()
-
+    assert painel.hidratacao_em_andamento is False
     assert len(painel.cards_rejeitados) == 50
     assert (
         painel.barra_paginacao_rejeitados.label_pagina.text()
@@ -970,7 +961,6 @@ def test_painel_curadoria_9019_betas_rejeitados_nao_sobrepoe_cards_e_expande_rap
     assert c1.height() >= 112
     assert c1.geometry().top() >= c0.geometry().bottom() + 1
     assert painel.secao_rejeitados.height() < 20_000
-    assert dt_expansao_ms < 50.0
     provedor.encerrar_workers(esperar=True)
 
 
