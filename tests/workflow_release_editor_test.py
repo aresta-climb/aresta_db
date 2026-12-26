@@ -832,6 +832,7 @@ class TestWorkflowReleaseEditor(unittest.TestCase):
         cmd_smoke = str(passo_smoke.get("run", ""))
         self.assertIn("--arquitetura-esperada", cmd_smoke)
         self.assertIn("matrix.arch", cmd_smoke)
+        self.assertIn("--timeout 120", cmd_smoke)
         self.assertIn("EditorAresta.app/Contents/MacOS/EditorAresta", cmd_smoke)
 
     def test_linux_executa_smoke_test_pos_build_no_flatpak_antes_de_publicar_no_r2(self) -> None:
