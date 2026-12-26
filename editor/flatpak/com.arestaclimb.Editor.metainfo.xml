@@ -38,6 +38,11 @@
   </categories>
   
   <releases>
+    <release version="0.8.1" date="2026-12-26">
+      <description>
+        <p>Adiciona traduções inline com popover, skill traduzir_croqui e banner ACP/MCP, fortalece a autenticação WebSocket da prévia com cabeçalho Authorization, atualiza dependências Python (incluindo sentry-sdk v3 e PySide6 6.12.1) e unifica cryptography 51.0.1 com OpenSSL estático no macOS Intel.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-12-25">
       <description>
         <p>Promove a aba Traduções para estável (com suporte a Undo/Redo, persistência em segundo plano e poda automática de traduções órfãs na edição e compilação), corrige o transporte ACP no Windows unificando a experiência de IA (ACP e MCP), corrige a atualização nativa via Microsoft Store (WinRT), renova automaticamente a sessão diante de HTTP 403 bad_jwt eliminando alertas duplicados no Sentry e blinda a simetria de poda Undo/Redo.</p>
