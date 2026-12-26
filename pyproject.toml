@@ -43,10 +43,9 @@ editor_headless = [
 # Interface gráfica do Editor Aresta 
 editor = [
     { include-group = "editor_headless" },
-    # cryptography>=49 descontinuou wheels pré-compilados para macOS Intel (x86_64).
-    # Mantemos <=48.0.1 (universal2) exclusivamente para macOS Intel, e a versão mais recente para os demais.
-    "cryptography<=48.0.1; sys_platform == 'darwin' and platform_machine == 'x86_64'",
-    "cryptography>=50.0.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    # No macOS Intel (x86_64), cryptography>=49 não distribui wheel pré-compilado;
+    # o pipeline CI (build_editor_macos.yml) compila o sdist com OpenSSL estático x86_64 e Rust.
+    "cryptography>=50.0.0",
     "keyring",
     "secretstorage; sys_platform == 'linux'",
     "jeepney; sys_platform == 'linux'",

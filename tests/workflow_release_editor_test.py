@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -862,3 +863,171 @@ class TestWorkflowReleaseEditor(unittest.TestCase):
         cmd_smoke = str(passo_smoke.get("run", ""))
         self.assertIn("flatpak run", cmd_smoke)
         self.assertIn("--filesystem=", cmd_smoke)
+
+    def test_macos_intel_prepara_openssl_estatico_e_rust_x86_64_antes_de_uv_sync(self) -> None:
+        """
+        Garante que build_editor_macos.yml isola o cache do uv por arquitetura e, apenas
+        para Intel (x86_64), prepara OpenSSL 3.5 LTS estático (com cache SHA-pinned e
+        checagem SHA-256/lipo), target Rust x86_64-apple-darwin e variáveis de compilação
+        cruzada antes de executar uv sync --frozen.
+        """
+        passos = self.conteudo_macos["jobs"]["compilar_macos"]["steps"]
+
+        passo_setup_uv = next(
+            (s for s in passos if "setup-uv" in str(s.get("uses", ""))),
+            None,
+        )
+        self.assertIsNotNone(passo_setup_uv, "Passo setup-uv não encontrado em compilar_macos.")
+        assert passo_setup_uv is not None
+        self.assertEqual(
+            passo_setup_uv.get("with", {}).get("cache-suffix"),
+            "${{ matrix.arch }}",
+            "setup-uv no macOS deve isolar o cache por arquitetura com cache-suffix.",
+        )
+
+        idx_uv_sync = next(
+            i for i, s in enumerate(passos) if "uv sync --frozen" in str(s.get("run", ""))
+        )
+        passos_antes_sync = passos[:idx_uv_sync]
+
+        passo_cache_openssl = next(
+            (
+                s
+                for s in passos_antes_sync
+                if "actions/cache@" in str(s.get("uses", ""))
+                and "openssl" in str(s.get("with", {}).get("path", "")).lower()
+            ),
+            None,
+        )
+        self.assertIsNotNone(
+            passo_cache_openssl,
+            "Deve existir passo de actions/cache para o OpenSSL estático x86_64 antes do uv sync.",
+        )
+        assert passo_cache_openssl is not None
+        self.assertEqual(passo_cache_openssl.get("if"), "matrix.arch == 'x86_64'")
+        self.assertRegex(
+            str(passo_cache_openssl.get("uses", "")),
+            r"^actions/cache@[0-9a-f]{40}$",
+            "actions/cache deve estar fixado em commit SHA imutável.",
+        )
+
+        passo_compilar_openssl = next(
+            (s for s in passos_antes_sync if "darwin64-x86_64-cc" in str(s.get("run", ""))),
+            None,
+        )
+        self.assertIsNotNone(
+            passo_compilar_openssl,
+            "Deve existir passo compilando OpenSSL estático para darwin64-x86_64-cc antes do uv sync.",
+        )
+        assert passo_compilar_openssl is not None
+        self.assertIn("matrix.arch == 'x86_64'", str(passo_compilar_openssl.get("if", "")))
+        script_openssl = str(passo_compilar_openssl.get("run", ""))
+        self.assertIn("no-shared", script_openssl)
+        self.assertIn("-mmacosx-version-min=12.0", script_openssl)
+        self.assertIn("shasum -a 256 -c", script_openssl)
+        self.assertIn("lipo -archs", script_openssl)
+
+        passo_toolchain = next(
+            (
+                s
+                for s in passos_antes_sync
+                if "rustup target add x86_64-apple-darwin" in str(s.get("run", ""))
+            ),
+            None,
+        )
+        self.assertIsNotNone(
+            passo_toolchain,
+            "Deve existir passo habilitando target Rust x86_64-apple-darwin antes do uv sync.",
+        )
+        assert passo_toolchain is not None
+        self.assertEqual(passo_toolchain.get("if"), "matrix.arch == 'x86_64'")
+        script_toolchain = str(passo_toolchain.get("run", ""))
+        for variavel_esperada in (
+            "OPENSSL_DIR=",
+            "OPENSSL_STATIC=1",
+            "OPENSSL_NO_VENDOR=1",
+            "CARGO_BUILD_TARGET=x86_64-apple-darwin",
+            "MACOSX_DEPLOYMENT_TARGET=12.0",
+            "ARCHFLAGS=-arch x86_64",
+        ):
+            self.assertIn(
+                variavel_esperada,
+                script_toolchain,
+                f"Variável '{variavel_esperada}' deve ser exportada no $GITHUB_ENV para x86_64.",
+            )
+
+    def test_macos_intel_valida_arquitetura_e_vinculacao_estatica_de_cryptography_antes_do_pyinstaller(
+        self,
+    ) -> None:
+        """
+        Garante que build_editor_macos.yml valida em modo fail-fast, após isolar editor_deploy
+        e antes do PyInstaller, que _rust.abi3.so do cryptography é x86_64 puro e sem
+        dependência dinâmica externa de libcrypto/libssl.
+        """
+        passos = self.conteudo_macos["jobs"]["compilar_macos"]["steps"]
+        nomes = [str(s.get("name", "")) for s in passos]
+        idx_deploy_sync = next(
+            i
+            for i, s in enumerate(passos)
+            if "uv sync --frozen --only-group editor_deploy" in str(s.get("run", ""))
+        )
+        idx_build = next(i for i, n in enumerate(nomes) if "Build PyInstaller no macOS" in n)
+
+        passo_validacao = next(
+            (
+                s
+                for i, s in enumerate(passos)
+                if idx_deploy_sync < i < idx_build
+                and "otool -L" in str(s.get("run", ""))
+                and "lipo -archs" in str(s.get("run", ""))
+            ),
+            None,
+        )
+        self.assertIsNotNone(
+            passo_validacao,
+            "Deve existir validação fail-fast de lipo/otool sobre cryptography antes do PyInstaller.",
+        )
+        assert passo_validacao is not None
+        self.assertEqual(passo_validacao.get("if"), "matrix.arch == 'x86_64'")
+        script_validacao = str(passo_validacao.get("run", ""))
+        self.assertIn("cryptography.hazmat.bindings._rust", script_validacao)
+        self.assertIn("libcrypto", script_validacao)
+        self.assertIn("libssl", script_validacao)
+
+    def test_pyproject_e_uv_lock_unificam_cryptography_sem_bifurcacao_legada_48(self) -> None:
+        """
+        Garante que pyproject.toml declara cryptography>=50.0.0 unificado sem marcador de
+        exceção <=48.0.1 para macOS Intel, e que uv.lock contém uma única entrada de
+        cryptography em versão >=50.0.0.
+        """
+        with open(self.raiz_projeto / "pyproject.toml", "rb") as f:
+            pyproject = tomllib.load(f)
+
+        grupo_editor = [
+            item
+            for item in pyproject["dependency-groups"]["editor"]
+            if isinstance(item, str) and item.strip().startswith("cryptography")
+        ]
+        self.assertEqual(
+            grupo_editor,
+            ["cryptography>=50.0.0"],
+            "O grupo editor deve declarar apenas 'cryptography>=50.0.0' sem bifurcação legada.",
+        )
+
+        with open(self.raiz_projeto / "uv.lock", "rb") as f:
+            uv_lock = tomllib.load(f)
+
+        entradas_crypto = [
+            pkg for pkg in uv_lock.get("package", []) if pkg.get("name") == "cryptography"
+        ]
+        self.assertEqual(
+            len(entradas_crypto),
+            1,
+            f"uv.lock deve resolver uma única versão de cryptography, encontrado: {[p.get('version') for p in entradas_crypto]}",
+        )
+        versao_major = int(str(entradas_crypto[0]["version"]).split(".")[0])
+        self.assertGreaterEqual(
+            versao_major,
+            50,
+            f"cryptography no uv.lock deve ser >=50.0.0, encontrado: {entradas_crypto[0]['version']}",
+        )
