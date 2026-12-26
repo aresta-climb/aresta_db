@@ -80,6 +80,59 @@ jobs:
           python-arch: ${{ matrix.arch }}
           enable-cache: true
           cache-dependency-glob: uv.lock
+          cache-suffix: ${{ matrix.arch }}
+
+      - name: Restaurar Cache do OpenSSL Estático (Intel x86_64)
+        if: matrix.arch == 'x86_64'
+        id: cache-openssl-x86-64
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/openssl-macos-x86_64
+          key: openssl-macos-x86_64-3.5.10-macos12.0
+
+      - name: Compilar OpenSSL Estático para Intel x86_64
+        if: matrix.arch == 'x86_64' && steps.cache-openssl-x86-64.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          OPENSSL_VERSION="openssl-3.5.10"
+          OPENSSL_SHA256="809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
+          OPENSSL_PREFIX="${RUNNER_TEMP}/openssl-macos-x86_64"
+          WORKDIR="${RUNNER_TEMP}/build-openssl-x86_64"
+          rm -rf "${WORKDIR}" "${OPENSSL_PREFIX}"
+          mkdir -p "${WORKDIR}" "${OPENSSL_PREFIX}"
+          cd "${WORKDIR}"
+          curl -fsSL --retry 5 -o "${OPENSSL_VERSION}.tar.gz" \
+            "https://github.com/openssl/openssl/releases/download/${OPENSSL_VERSION}/${OPENSSL_VERSION}.tar.gz"
+          echo "${OPENSSL_SHA256}  ${OPENSSL_VERSION}.tar.gz" | shasum -a 256 -c -
+          tar -xzf "${OPENSSL_VERSION}.tar.gz"
+          cd "${OPENSSL_VERSION}"
+          perl ./Configure \
+            --prefix="${OPENSSL_PREFIX}" \
+            --openssldir="/usr/local/etc/openssl@3" \
+            darwin64-x86_64-cc \
+            no-zlib no-shared no-module no-comp no-apps no-docs no-sm2-precomp no-atexit \
+            enable-ec_nistp_64_gcc_128 \
+            -mmacosx-version-min=12.0 -march=core2
+          make -j"$(sysctl -n hw.logicalcpu)"
+          make install_sw
+          lipo -archs "${OPENSSL_PREFIX}/lib/libcrypto.a" | grep -qx "x86_64"
+          lipo -archs "${OPENSSL_PREFIX}/lib/libssl.a" | grep -qx "x86_64"
+          rm -rf "${WORKDIR}"
+
+      - name: Configurar Toolchain Rust e OpenSSL Estático para cryptography (Intel x86_64)
+        if: matrix.arch == 'x86_64'
+        run: |
+          set -euo pipefail
+          OPENSSL_PREFIX="${RUNNER_TEMP}/openssl-macos-x86_64"
+          rustup target add x86_64-apple-darwin
+          {
+            echo "OPENSSL_DIR=${OPENSSL_PREFIX}"
+            echo "OPENSSL_STATIC=1"
+            echo "OPENSSL_NO_VENDOR=1"
+            echo "CARGO_BUILD_TARGET=x86_64-apple-darwin"
+            echo "MACOSX_DEPLOYMENT_TARGET=12.0"
+            echo "ARCHFLAGS=-arch x86_64"
+          } >> "$GITHUB_ENV"
 
       - name: Install Dependencies
         run: |
@@ -101,6 +154,26 @@ jobs:
       - name: Isolar Dependências do Editor e Deploy
         run: |
           uv sync --frozen --only-group editor_deploy
+
+      - name: Validar cryptography Estático x86_64 (Intel)
+        if: matrix.arch == 'x86_64'
+        run: |
+          set -euo pipefail
+          BINARIO_RUST="$(uv run python3 -c 'import cryptography.hazmat.bindings._rust as r; print(r.__file__)')"
+          echo "Validando extensão nativa: ${BINARIO_RUST}"
+          ARCHS="$(lipo -archs "${BINARIO_RUST}")"
+          echo "Arquiteturas Mach-O: ${ARCHS}"
+          if [ "${ARCHS}" != "x86_64" ]; then
+            echo "ERRO: Esperado x86_64 puro em _rust.abi3.so, encontrado: ${ARCHS}"
+            exit 1
+          fi
+          DEPS="$(otool -L "${BINARIO_RUST}")"
+          echo "${DEPS}"
+          if echo "${DEPS}" | grep -E "libcrypto|libssl"; then
+            echo "ERRO: cryptography foi vinculado dinamicamente a OpenSSL externo!"
+            exit 1
+          fi
+          uv run python3 -c "import cryptography; from cryptography.hazmat.primitives.ciphers.aead import AESGCM; k = AESGCM.generate_key(256); c = AESGCM(k); ct = c.encrypt(b'0'*12, b'aresta', None); assert c.decrypt(b'0'*12, ct, None) == b'aresta'; print('cryptography OK:', cryptography.__version__)"
 
       - name: Baixar Sparkle Framework Oficial (Última Versão)
         env:
