@@ -178,6 +178,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="Diretório raiz opcional para normalizar caminhos absolutos.",
     )
+    parser.add_argument(
+        "--sem-auto-aperto",
+        action="store_true",
+        help="Ignora avisos de auto-aperto (útil em execuções locais cross-OS fora do Ubuntu CI).",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     try:
@@ -195,7 +200,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Erro interno ao ler relatórios de cobertura: {exc}", file=sys.stderr)
         return CODIGO_SAIDA_ERRO_INTERNO
 
-    violacoes = validar_ratchet_cobertura(medido, baseline)
+    violacoes = validar_ratchet_cobertura(
+        medido,
+        baseline,
+        exigir_auto_aperto=not args.sem_auto_aperto,
+    )
     if violacoes:
         print("Violações de cobertura detectadas:", file=sys.stderr)
         for v in violacoes:

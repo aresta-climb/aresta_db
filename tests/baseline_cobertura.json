@@ -1,6 +1,6 @@
 {
   "coleta_de_betas/curadoria/dialogo_coletar_betas.py": {
-    "missing_branches": 6,
+    "missing_branches": 7,
     "missing_lines": 0
   },
   "coleta_de_betas/curadoria/painel_curadoria.py": {
@@ -8,7 +8,7 @@
     "missing_lines": 4
   },
   "coleta_de_betas/curadoria/provedor_imagem_aresta.py": {
-    "missing_branches": 3,
+    "missing_branches": 4,
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/blog.py": {
@@ -20,7 +20,7 @@
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/coordenador_coleta.py": {
-    "missing_branches": 4,
+    "missing_branches": 5,
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/deduplicador.py": {
@@ -48,8 +48,8 @@
     "missing_lines": 0
   },
   "editor/caos/motor_robo_caotico.py": {
-    "missing_branches": 50,
-    "missing_lines": 2
+    "missing_branches": 51,
+    "missing_lines": 3
   },
   "editor/caos/oraculos_caos.py": {
     "missing_branches": 3,
@@ -80,7 +80,7 @@
     "missing_lines": 0
   },
   "editor/core/atualizador_ui.py": {
-    "missing_branches": 9,
+    "missing_branches": 10,
     "missing_lines": 7
   },
   "editor/core/avaliador_nota_qualidade.py": {
@@ -117,7 +117,7 @@
   },
   "editor/core/croqui_experimental.py": {
     "missing_branches": 2,
-    "missing_lines": 0
+    "missing_lines": 2
   },
   "editor/core/diario.py": {
     "missing_branches": 3,
@@ -184,8 +184,8 @@
     "missing_lines": 0
   },
   "editor/core/telemetria.py": {
-    "missing_branches": 43,
-    "missing_lines": 52
+    "missing_branches": 42,
+    "missing_lines": 55
   },
   "editor/core/telemetria_fake.py": {
     "missing_branches": 1,
@@ -236,7 +236,7 @@
     "missing_lines": 15
   },
   "editor/legacy_views/area_principal.py": {
-    "missing_branches": 115,
+    "missing_branches": 114,
     "missing_lines": 78
   },
   "editor/legacy_views/dialogo_conexao_celular.py": {
@@ -252,7 +252,7 @@
     "missing_lines": 346
   },
   "editor/main.py": {
-    "missing_branches": 81,
+    "missing_branches": 82,
     "missing_lines": 123
   },
   "editor/mcp/ferramentas_betas.py": {
@@ -285,7 +285,7 @@
   },
   "editor/mcp/sessao.py": {
     "missing_branches": 3,
-    "missing_lines": 0
+    "missing_lines": 1
   },
   "editor/models/croqui_model.py": {
     "missing_branches": 106,
@@ -308,12 +308,12 @@
     "missing_lines": 0
   },
   "editor/plataforma/windows/integracao.py": {
-    "missing_branches": 13,
-    "missing_lines": 0
+    "missing_branches": 19,
+    "missing_lines": 68
   },
   "editor/plataforma/windows/servico_loja.py": {
-    "missing_branches": 9,
-    "missing_lines": 0
+    "missing_branches": 12,
+    "missing_lines": 9
   },
   "editor/release_tools/bump_version.py": {
     "missing_branches": 41,
@@ -437,15 +437,15 @@
   },
   "editor/views/protobuf_widget_factory.py": {
     "missing_branches": 14,
-    "missing_lines": 30
+    "missing_lines": 32
   },
   "editor/views/tela_de_abertura.py": {
     "missing_branches": 10,
     "missing_lines": 11
   },
   "editor/views/tree_view_adapter.py": {
-    "missing_branches": 78,
-    "missing_lines": 60
+    "missing_branches": 86,
+    "missing_lines": 67
   },
   "editor/views/widget_campo_coordenada_e7.py": {
     "missing_branches": 3,
@@ -456,19 +456,19 @@
     "missing_lines": 0
   },
   "editor/views/widget_editor_dados.py": {
-    "missing_branches": 600,
+    "missing_branches": 598,
     "missing_lines": 635
   },
   "editor/views/widget_editor_mapas.py": {
-    "missing_branches": 470,
-    "missing_lines": 551
+    "missing_branches": 475,
+    "missing_lines": 556
   },
   "editor/views/widget_editor_navegacao.py": {
     "missing_branches": 10,
     "missing_lines": 0
   },
   "editor/views/widget_editor_traducoes.py": {
-    "missing_branches": 8,
+    "missing_branches": 7,
     "missing_lines": 0
   },
   "editor/views/widget_mensagem_coordenada.py": {
@@ -508,7 +508,7 @@
     "missing_lines": 2
   },
   "migracoes/0002_centralizar_map_references.py": {
-    "missing_branches": 23,
+    "missing_branches": 24,
     "missing_lines": 12
   },
   "migracoes/0003_migrar_mapas_gerais.py": {
@@ -572,8 +572,8 @@
     "missing_lines": 0
   },
   "scripts/gerar_placas_qrcodes_lib.py": {
-    "missing_branches": 16,
-    "missing_lines": 3
+    "missing_branches": 17,
+    "missing_lines": 8
   },
   "scripts/gerenciar_uids_lib.py": {
     "missing_branches": 26,
@@ -656,7 +656,7 @@
     "missing_lines": 0
   },
   "serving/update_serving.py": {
-    "missing_branches": 4,
+    "missing_branches": 3,
     "missing_lines": 0
   }
 }

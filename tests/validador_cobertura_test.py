@@ -112,6 +112,16 @@ def test_cli_main_retorna_0_10_e_2_conforme_contrato(tmp_path: Path) -> None:
     # Validação bem-sucedida -> 0
     assert main(["--cobertura", str(cov_json), "--baseline", str(base_json)]) == 0
 
+    # Melhoria sem --sem-auto-aperto -> 10; com --sem-auto-aperto -> 0
+    _escrever_coverage_json(cov_json, {"mod.py": (1, 1), "limpo.py": (0, 0)})
+    assert (
+        main(["--cobertura", str(cov_json), "--baseline", str(base_json)])
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
+    assert (
+        main(["--cobertura", str(cov_json), "--baseline", str(base_json), "--sem-auto-aperto"]) == 0
+    )
+
     # Regressão -> 10 (CODIGO_SAIDA_RECUSA_VALIDACAO)
     _escrever_coverage_json(cov_json, {"mod.py": (3, 1), "limpo.py": (0, 0)})
     assert (
