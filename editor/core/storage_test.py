@@ -72,9 +72,6 @@ def test_inicializar_diretorios_cria_estrutura_real_no_disco(tmp_path: Path) -> 
 def test_obter_caminho_recurso_interno_modo_desenvolvimento(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import sys
-
-    monkeypatch.delattr(sys, "_MEIPASS", raising=False)
     monkeypatch.delenv("ARESTA_CANAL", raising=False)
 
     gerenciador = GerenciadorCaminhos()
@@ -89,13 +86,12 @@ def test_obter_caminho_recurso_interno_modo_desenvolvimento(
 def test_obter_caminho_recurso_interno_empacotado_pyinstaller(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import sys
-
-    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "_MEI12345"), raising=False)
     monkeypatch.delenv("ARESTA_CANAL", raising=False)
 
     gerenciador = GerenciadorCaminhos()
-    caminho = gerenciador.obter_caminho_recurso_interno("recursos/logo_splash.png")
+    caminho = gerenciador.obter_caminho_recurso_interno(
+        "recursos/logo_splash.png", meipass=tmp_path / "_MEI12345"
+    )
 
     assert caminho == tmp_path / "_MEI12345" / "recursos/logo_splash.png"
 
@@ -115,9 +111,6 @@ def test_obter_caminho_recurso_interno_canal_beta_prioriza_recurso_existente(
 def test_obter_caminho_recurso_interno_canal_beta_faz_fallback_quando_ausente(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import sys
-
-    monkeypatch.delattr(sys, "_MEIPASS", raising=False)
     monkeypatch.setenv("ARESTA_CANAL", "beta")
     assert os.environ.get("ARESTA_CANAL") == "beta"
 

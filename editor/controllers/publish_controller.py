@@ -209,6 +209,9 @@ class PublishController:
         verificador_pr_aberta: Callable[[str], bool] | None = None,
         gerenciador_agente_ia: Any | None = None,
         habilitar_acp: bool | None = None,
+        *,
+        fabrica_tarefa_publicacao: Callable[..., Any] = TarefaPublicacao,
+        fabrica_tarefa_pre_verificacao: Callable[..., Any] = TarefaPreVerificacaoPublicacao,
     ) -> None:
         self.workspace: Any = workspace
         if auth is None:
@@ -231,6 +234,8 @@ class PublishController:
         self._verificador_pr_aberta: Callable[[str], bool] = (
             verificador_pr_aberta or _verificar_pr_aberta_no_github
         )
+        self._fabrica_tarefa_publicacao: Callable[..., Any] = fabrica_tarefa_publicacao
+        self._fabrica_tarefa_pre_verificacao: Callable[..., Any] = fabrica_tarefa_pre_verificacao
         self.croqui_data: Any = getattr(parent, "croqui_data", None)
         self._worker_pr: TarefaPublicacao | None = None
         self._worker_verificacao_atualizacao: TarefaVerificacaoAtualizacao | None = None
@@ -585,7 +590,7 @@ class PublishController:
         self.progresso_pr.setWindowModality(Qt.WindowModality.WindowModal)
         self.progresso_pr.show()
 
-        self._worker_pre_verificacao = TarefaPreVerificacaoPublicacao(
+        self._worker_pre_verificacao = self._fabrica_tarefa_pre_verificacao(
             verificador_pr_aberta=self._verificador_pr_aberta,
             servico_submissao=servico,
             id_croqui=id_croqui,
@@ -815,7 +820,7 @@ class PublishController:
         elif hasattr(self.auth, "recuperar_token"):
             token = self.auth.recuperar_token()
 
-        self._worker_pr = TarefaPublicacao(
+        self._worker_pr = self._fabrica_tarefa_publicacao(
             token=token,
             sessao=sessao,
             storage=self.storage,
@@ -1159,7 +1164,7 @@ class PublishController:
         self.progresso_pr.setAutoClose(True)
         self.progresso_pr.show()
 
-        self._worker_pr = TarefaPublicacao(
+        self._worker_pr = self._fabrica_tarefa_publicacao(
             sessao=prep.sessao,
             storage=self.storage,
             caminho_database_croqui=prep.caminho_database,

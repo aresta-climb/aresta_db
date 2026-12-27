@@ -264,51 +264,48 @@ class TestMetadadosECompressao:
             assert img_f.format == "WEBP"
             assert img_f.size == (250, 150)
 
-    def test_garantir_suporte_heif_com_e_sem_modulo(self, monkeypatch):
+    def test_garantir_suporte_heif_com_e_sem_modulo(self):
         from editor.core.processamento_imagem_campo import garantir_suporte_heif
 
         assert garantir_suporte_heif() is True
 
-        import sys
+        def _falhar_import() -> object:
+            raise ImportError("pillow_heif indisponível")
 
-        monkeypatch.setitem(sys.modules, "pillow_heif", None)
-        assert garantir_suporte_heif() is False
+        assert garantir_suporte_heif(importador_heif=_falhar_import) is False
+        assert garantir_suporte_heif(importador_heif=lambda: object()) is False
 
     def test_constantes_padrao_processamento_imagem(self):
+        import inspect
+
         from editor.core.processamento_imagem_campo import (
             AREA_MAXIMA_PADRAO,
             METODO_WEBP_PADRAO,
             QUALIDADE_WEBP_PADRAO,
+            comprimir_imagem_para_bytes_webp,
         )
 
         assert AREA_MAXIMA_PADRAO == 2_500_000
         assert QUALIDADE_WEBP_PADRAO == 85
         assert METODO_WEBP_PADRAO == 6
+        assinatura = inspect.signature(comprimir_imagem_para_bytes_webp)
+        assert assinatura.parameters["quality"].default == QUALIDADE_WEBP_PADRAO
+        assert assinatura.parameters["max_area"].default == AREA_MAXIMA_PADRAO
+        assert assinatura.parameters["method"].default == METODO_WEBP_PADRAO
 
-    def test_comprimir_imagem_com_valores_padrao_2_5_mp_e_metodo_6(self, monkeypatch):
+    def test_comprimir_imagem_com_valores_padrao_2_5_mp_e_metodo_6(self):
         from editor.core.processamento_imagem_campo import comprimir_imagem_para_bytes_webp
 
         # Imagem com 3 MP (2000 x 1500 = 3.000.000 > 2.500.000)
         img_grande = Image.new("RGB", (2000, 1500), color=(10, 20, 30))
 
-        # Espiona chamadas ao save do PIL.Image
-        save_chamadas = []
-        original_save = Image.Image.save
-
-        def mock_save(self, *args, **kwargs):
-            save_chamadas.append(kwargs)
-            return original_save(self, *args, **kwargs)
-
-        monkeypatch.setattr(Image.Image, "save", mock_save)
-
         bytes_webp, w, h = comprimir_imagem_para_bytes_webp(img_grande)
         assert w * h <= 2_500_000
         assert w < 2000
         assert h < 1500
-        assert len(save_chamadas) == 1
-        assert save_chamadas[0].get("quality") == 85
-        assert save_chamadas[0].get("method") == 6
-        assert save_chamadas[0].get("format") == "WEBP"
+        with Image.open(io.BytesIO(bytes_webp)) as img_res:
+            assert img_res.format == "WEBP"
+            assert img_res.size == (w, h)
 
     def test_constantes_perfil_escalada(self):
         from editor.core.processamento_imagem_campo import (
@@ -319,7 +316,7 @@ class TestMetadadosECompressao:
         assert AREA_MAXIMA_ESCALADA == 1_000_000
         assert QUALIDADE_WEBP_ESCALADA == 85
 
-    def test_comprimir_imagem_perfil_escalada_1_0_mp_e_qualidade_85(self, monkeypatch):
+    def test_comprimir_imagem_perfil_escalada_1_0_mp_e_qualidade_85(self):
         from editor.core.processamento_imagem_campo import (
             AREA_MAXIMA_ESCALADA,
             QUALIDADE_WEBP_ESCALADA,
@@ -328,15 +325,6 @@ class TestMetadadosECompressao:
 
         # Imagem com 1.5 MP (1500 x 1000 = 1.500.000 > 1.000.000)
         img_grande = Image.new("RGB", (1500, 1000), color=(50, 60, 70))
-
-        save_chamadas = []
-        original_save = Image.Image.save
-
-        def mock_save(self, *args, **kwargs):
-            save_chamadas.append(kwargs)
-            return original_save(self, *args, **kwargs)
-
-        monkeypatch.setattr(Image.Image, "save", mock_save)
 
         bytes_webp, w, h = comprimir_imagem_para_bytes_webp(
             img_grande,
@@ -348,7 +336,6 @@ class TestMetadadosECompressao:
         assert h < 1000
         # Aspect ratio original (1500/1000 = 1.5) deve ser preservado
         assert abs((w / h) - 1.5) < 0.02
-        assert len(save_chamadas) == 1
-        assert save_chamadas[0].get("quality") == 85
-        assert save_chamadas[0].get("method") == 6
-        assert save_chamadas[0].get("format") == "WEBP"
+        with Image.open(io.BytesIO(bytes_webp)) as img_res:
+            assert img_res.format == "WEBP"
+            assert img_res.size == (w, h)

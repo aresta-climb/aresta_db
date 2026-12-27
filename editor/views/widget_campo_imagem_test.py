@@ -2,17 +2,48 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import io
+from collections.abc import Callable
 
 import pytest
 from PIL import Image
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QUndoStack
-from PySide6.QtWidgets import QDialog
+from PySide6.QtWidgets import QApplication, QDialog
 
 from aresta_api.proto.generated.croqui_pb2 import Croqui
 from editor.controllers.croqui_controller import CroquiController
 from editor.models.croqui_model import CroquiModel
 from editor.views.dialogos.dialogo_adicionar_mapa import DialogoAdicionarMapa
 from editor.views.widget_campo_imagem import WidgetCampoImagem
+
+
+def _agendar_interacao_dialogo_mapa(
+    acao: Callable[[DialogoAdicionarMapa], None],
+) -> list[BaseException]:
+    """Agenda interação determinística no modal real `DialogoAdicionarMapa` sem mocks."""
+    erros: list[BaseException] = []
+    tentativas = 0
+
+    def _executar() -> None:
+        nonlocal tentativas
+        modal = QApplication.activeModalWidget()
+        if not isinstance(modal, DialogoAdicionarMapa):
+            tentativas += 1
+            if tentativas < 20:
+                QTimer.singleShot(10, _executar)
+                return
+            erros.append(AssertionError(f"DialogoAdicionarMapa não aberto (ativo: {modal!r})"))
+            if isinstance(modal, QDialog):
+                modal.reject()
+            return
+        try:
+            acao(modal)
+        except BaseException as exc:
+            erros.append(exc)
+            modal.reject()
+
+    QTimer.singleShot(0, _executar)
+    return erros
 
 
 @pytest.fixture
@@ -130,7 +161,7 @@ class TestWidgetCampoImagem:
         assert widget.obter_caminho_atual() == ""
         assert "Nenhuma imagem selecionada" in widget.rotulo_status.text()
 
-    def test_trocar_imagem_com_nome_fixo(self, qtbot, tmp_path, imagem_valida_bytes, monkeypatch):
+    def test_trocar_imagem_com_nome_fixo(self, qtbot, tmp_path, imagem_valida_bytes):
         croqui = Croqui()
         model = CroquiModel(croqui)
         model.definir_caminho_db(tmp_path)
@@ -143,23 +174,21 @@ class TestWidgetCampoImagem:
         )
         qtbot.addWidget(widget)
 
-        def fake_exec(dialogo: DialogoAdicionarMapa):
+        def _interagir(dialogo: DialogoAdicionarMapa) -> None:
             assert dialogo.caminho_destino_fixo == "thumbnail.webp"
             dialogo.carregar_imagem_arquivo(str(arquivo_origem))
-            return QDialog.DialogCode.Accepted
+            dialogo.btn_ok.click()
 
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
-
-        with qtbot.waitSignal(widget.imagem_alterada, timeout=1000) as blocker:
+        erros = _agendar_interacao_dialogo_mapa(_interagir)
+        with qtbot.waitSignal(widget.imagem_alterada, timeout=2000) as blocker:
             widget.selecionar_e_trocar_imagem()
 
+        assert not erros, erros[0]
         caminho_novo, bytes_novos = blocker.args
         assert caminho_novo == "imagens/thumbnail.webp"
         assert len(bytes_novos) > 0
 
-    def test_trocar_imagem_com_nome_personalizado(
-        self, qtbot, tmp_path, imagem_valida_bytes, monkeypatch
-    ):
+    def test_trocar_imagem_com_nome_personalizado(self, qtbot, tmp_path, imagem_valida_bytes):
         croqui = Croqui()
         model = CroquiModel(croqui)
         model.definir_caminho_db(tmp_path)
@@ -170,22 +199,22 @@ class TestWidgetCampoImagem:
         widget = WidgetCampoImagem(model=model, caminho_imagem="", nome_arquivo_fixo=None)
         qtbot.addWidget(widget)
 
-        def fake_exec(dialogo: DialogoAdicionarMapa):
+        def _interagir(dialogo: DialogoAdicionarMapa) -> None:
             assert dialogo.caminho_destino_fixo is None
             dialogo.carregar_imagem_arquivo(str(arquivo_origem))
-            return QDialog.DialogCode.Accepted
+            dialogo.btn_ok.click()
 
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
-
-        with qtbot.waitSignal(widget.imagem_alterada, timeout=1000) as blocker:
+        erros = _agendar_interacao_dialogo_mapa(_interagir)
+        with qtbot.waitSignal(widget.imagem_alterada, timeout=2000) as blocker:
             widget.selecionar_e_trocar_imagem()
 
+        assert not erros, erros[0]
         caminho_novo, bytes_novos = blocker.args
         assert caminho_novo == "imagens/foto_minha_parede.webp"
         assert len(bytes_novos) > 0
 
     def test_trocar_imagem_selecionando_da_galeria_do_croqui(
-        self, qtbot, tmp_path, imagem_valida_bytes, monkeypatch
+        self, qtbot, tmp_path, imagem_valida_bytes
     ):
         pasta_imagens = tmp_path / "imagens"
         pasta_imagens.mkdir()
@@ -198,16 +227,16 @@ class TestWidgetCampoImagem:
         widget = WidgetCampoImagem(model=model, caminho_imagem="", nome_arquivo_fixo=None)
         qtbot.addWidget(widget)
 
-        def fake_exec(dialogo: DialogoAdicionarMapa):
+        def _interagir(dialogo: DialogoAdicionarMapa) -> None:
             dialogo.tab_widget.setCurrentIndex(1)
             dialogo.lista_imagens.setCurrentRow(0)
-            return QDialog.DialogCode.Accepted
+            dialogo.btn_ok.click()
 
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
-
-        with qtbot.waitSignal(widget.imagem_alterada, timeout=1000) as blocker:
+        erros = _agendar_interacao_dialogo_mapa(_interagir)
+        with qtbot.waitSignal(widget.imagem_alterada, timeout=2000) as blocker:
             widget.selecionar_e_trocar_imagem()
 
+        assert not erros, erros[0]
         caminho_novo, bytes_novos = blocker.args
         assert caminho_novo == "imagens/existente_galeria.webp"
         assert bytes_novos == imagem_valida_bytes
@@ -247,18 +276,19 @@ class TestWidgetCampoImagem:
 
         assert "Erro Img" in widget.rotulo_preview.text()
 
-    def test_cancelamento_wizard_nao_altera_estado(self, qtbot, monkeypatch):
+    def test_cancelamento_wizard_nao_altera_estado(self, qtbot):
         croqui = Croqui()
         model = CroquiModel(croqui)
 
         widget = WidgetCampoImagem(model=model, caminho_imagem="")
         qtbot.addWidget(widget)
 
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", lambda self: QDialog.DialogCode.Rejected)
+        erros = _agendar_interacao_dialogo_mapa(lambda dialogo: dialogo.reject())
         widget.selecionar_e_trocar_imagem()
+        assert not erros, erros[0]
         assert widget.obter_caminho_atual() == ""
 
-    def test_trocar_imagem_com_area_maxima_customizada(self, qtbot, tmp_path, monkeypatch):
+    def test_trocar_imagem_com_area_maxima_customizada(self, qtbot, tmp_path):
         from editor.core.processamento_imagem_campo import (
             AREA_MAXIMA_ESCALADA,
             obter_metadados_imagem,
@@ -277,16 +307,34 @@ class TestWidgetCampoImagem:
         )
         qtbot.addWidget(widget)
 
-        def fake_exec(dialogo: DialogoAdicionarMapa):
+        def _interagir(dialogo: DialogoAdicionarMapa) -> None:
             dialogo.carregar_imagem_arquivo(str(arquivo_grande))
-            return QDialog.DialogCode.Accepted
+            dialogo.btn_ok.click()
 
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
-
-        with qtbot.waitSignal(widget.imagem_alterada, timeout=1000) as blocker:
+        erros = _agendar_interacao_dialogo_mapa(_interagir)
+        with qtbot.waitSignal(widget.imagem_alterada, timeout=2000) as blocker:
             widget.selecionar_e_trocar_imagem()
 
+        assert not erros, erros[0]
         _, bytes_resultado = blocker.args
         assert bytes_resultado is not None
         w, h, _, _ = obter_metadados_imagem(bytes_resultado)
         assert w * h <= AREA_MAXIMA_ESCALADA
+
+    def test_alteracao_de_outra_imagem_no_modelo_nao_altera_preview(
+        self, qtbot, imagem_valida_bytes
+    ):
+        croqui = Croqui()
+        croqui.caminho_thumbnail = "imagens/thumbnail.webp"
+        model = CroquiModel(croqui)
+        model.definir_imagem_memoria("imagens/thumbnail.webp", imagem_valida_bytes)
+
+        widget = WidgetCampoImagem(model=model, caminho_imagem="imagens/thumbnail.webp")
+        qtbot.addWidget(widget)
+
+        metadados_antes = widget.rotulo_metadados.text()
+        buf_outra = io.BytesIO()
+        Image.new("RGB", (50, 50), color=(10, 200, 30)).save(buf_outra, format="WEBP")
+        model.definir_imagem_memoria("imagens/outra.webp", buf_outra.getvalue())
+
+        assert widget.rotulo_metadados.text() == metadados_antes

@@ -4,12 +4,15 @@
 from pathlib import Path
 
 import pytest
+from PIL import Image
 from PySide6.QtCore import QObject, Signal
-from PySide6.QtGui import QUndoCommand
+from PySide6.QtGui import QKeySequence, QUndoCommand
 
-import editor.legacy_views.area_principal as modulo_area_principal
 from editor.core.workspace import ExperimentalWorkspace
 from editor.legacy_views.area_principal import JanelaPrincipal
+from editor.views.notificacao import NotificacaoToast
+from scripts.gerenciar_uids_lib import gerar_uid
+from scripts.migrador import obter_ultima_versao_migracao
 
 
 class _ComandoEdicaoTeste(QUndoCommand):
@@ -74,15 +77,16 @@ class DialogoFake(QObject):
 
 
 @pytest.fixture
-def ambiente_ui_celular(monkeypatch):
+def ambiente_ui_celular():
     ServidorFake.Instancias.clear()
     DialogoFake.Instancias.clear()
-    monkeypatch.setattr(modulo_area_principal, "ServidorCelular", ServidorFake)
-    monkeypatch.setattr(modulo_area_principal, "DialogoConexaoCelular", DialogoFake)
+    yield
+    ServidorFake.Instancias.clear()
+    DialogoFake.Instancias.clear()
 
 
 @pytest.fixture
-def janela(qtbot, tmp_path):
+def janela(qtbot, tmp_path, ambiente_ui_celular):
     pasta_croqui = tmp_path / "41aea39b"
     (pasta_croqui / "database").mkdir(parents=True)
     (pasta_croqui / "metadados.json").write_text(
@@ -90,19 +94,26 @@ def janela(qtbot, tmp_path):
         encoding="utf-8",
     )
     (pasta_croqui / "database" / "croqui.yaml").write_text(
-        "id: br_mg_igarape_pedra_grande\nnome: Pedra Grande\nultima_migracao: 5\n",
+        f"id: br_mg_igarape_pedra_grande\nnome: Pedra Grande\nultima_migracao: {obter_ultima_versao_migracao()}\n",
         encoding="utf-8",
     )
-    janela = JanelaPrincipal()
-    janela.workspace = ExperimentalWorkspace(pasta_croqui)
-    janela._forcar_fechamento = True
-    qtbot.addWidget(janela)
-    return janela
+    janela_inst = JanelaPrincipal(
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        fabrica_servidor_celular=ServidorFake,
+        fabrica_dialogo_celular=DialogoFake,
+    )
+    janela_inst.workspace = ExperimentalWorkspace(pasta_croqui)
+    janela_inst._forcar_fechamento = True
+    qtbot.addWidget(janela_inst)
+    yield janela_inst
+    for toast in janela_inst.findChildren(NotificacaoToast):
+        toast.close()
+    janela_inst._forcar_fechamento = True
+    janela_inst.close()
 
 
-def test_deve_iniciar_servidor_e_abrir_dialogo_ao_clicar_celular(
-    qtbot, janela, ambiente_ui_celular
-):
+def test_deve_iniciar_servidor_e_abrir_dialogo_ao_clicar_celular(qtbot, janela):
     janela.acao_celular.trigger()
 
     assert len(ServidorFake.Instancias) == 1
@@ -111,7 +122,7 @@ def test_deve_iniciar_servidor_e_abrir_dialogo_ao_clicar_celular(
     assert janela.dialogo_celular.exec_vezes == 1
 
 
-def test_deve_parar_servidor_ao_encerrar_dialogo(qtbot, janela, ambiente_ui_celular):
+def test_deve_parar_servidor_ao_encerrar_dialogo(qtbot, janela):
     janela.acao_celular.trigger()
 
     servidor_antes = janela.servidor_celular
@@ -121,7 +132,7 @@ def test_deve_parar_servidor_ao_encerrar_dialogo(qtbot, janela, ambiente_ui_celu
     assert janela.servidor_celular is None
 
 
-def test_deve_ativar_autosave_quando_celular_conectado(qtbot, janela, ambiente_ui_celular):
+def test_deve_ativar_autosave_quando_celular_conectado(qtbot, janela):
     chamadas_salvar: list[object] = []
     janela.salvar_croqui = lambda callback_sucesso=None: chamadas_salvar.append(callback_sucesso)
 
@@ -135,7 +146,7 @@ def test_deve_ativar_autosave_quando_celular_conectado(qtbot, janela, ambiente_u
 
 
 def test_nao_deve_disparar_autosave_por_inatividade_quando_historico_limpo_e_artefatos_presentes(
-    qtbot, janela, ambiente_ui_celular
+    qtbot, janela
 ):
     pasta_comp = janela.workspace.obter_pasta_servidor_celular()
     pasta_comp.mkdir(parents=True, exist_ok=True)
@@ -191,8 +202,6 @@ def test_deve_exibir_notificacao_e_emitir_recarregamento_mesmo_com_avisos_de_com
 
 
 def test_acao_salvar_deve_possuir_atalho_ctrl_s_registrado_na_janela(qtbot, janela):
-    from PySide6.QtGui import QKeySequence
-
     atalhos = [s.toString() for s in janela.acao_salvar.shortcuts()]
     atalho_padrao = QKeySequence(QKeySequence.StandardKey.Save).toString()
     assert atalho_padrao in atalhos or "Ctrl+S" in atalhos
@@ -200,7 +209,7 @@ def test_acao_salvar_deve_possuir_atalho_ctrl_s_registrado_na_janela(qtbot, jane
 
 
 def test_deve_salvar_croqui_antes_de_conectar_celular_quando_houver_modificacoes_pendentes(
-    qtbot, janela, ambiente_ui_celular
+    qtbot, janela
 ):
     pasta_comp = janela.workspace.obter_pasta_servidor_celular()
     pasta_comp.mkdir(parents=True, exist_ok=True)
@@ -217,9 +226,7 @@ def test_deve_salvar_croqui_antes_de_conectar_celular_quando_houver_modificacoes
     assert DialogoFake.Instancias == []
 
 
-def test_deve_salvar_croqui_antes_de_conectar_celular_quando_catalogo_db_ausente(
-    qtbot, janela, ambiente_ui_celular
-):
+def test_deve_salvar_croqui_antes_de_conectar_celular_quando_catalogo_db_ausente(qtbot, janela):
     pasta_comp = janela.workspace.obter_pasta_servidor_celular()
     pasta_comp.mkdir(parents=True, exist_ok=True)
     (pasta_comp / "indice.binarypb").write_bytes(b"pb")
@@ -234,9 +241,7 @@ def test_deve_salvar_croqui_antes_de_conectar_celular_quando_catalogo_db_ausente
     assert DialogoFake.Instancias == []
 
 
-def test_deve_abrir_dialogo_direto_quando_limpo_e_artefatos_presentes(
-    qtbot, janela, ambiente_ui_celular
-):
+def test_deve_abrir_dialogo_direto_quando_limpo_e_artefatos_presentes(qtbot, janela):
     pasta_comp = janela.workspace.obter_pasta_servidor_celular()
     pasta_comp.mkdir(parents=True, exist_ok=True)
     (pasta_comp / "indice.binarypb").write_bytes(b"pb")
@@ -253,11 +258,6 @@ def test_deve_abrir_dialogo_direto_quando_limpo_e_artefatos_presentes(
 
 def test_salvar_croqui_usa_id_atual_do_workspace_sem_confundir_pasta_uuid(qtbot, janela):
     """Garante que salvar_croqui obtém id_atual via workspace.obter_id_croqui_atual() e não do nome UUID da pasta."""
-    from PIL import Image
-
-    from scripts.gerenciar_uids_lib import gerar_uid
-    from scripts.migrador import obter_ultima_versao_migracao
-
     pasta_db = janela.workspace.obter_caminho_database()
     (pasta_db / "imagens").mkdir(parents=True, exist_ok=True)
     Image.new("RGB", (20, 20), color="green").save(pasta_db / "imagens" / "capa.webp", "WEBP")

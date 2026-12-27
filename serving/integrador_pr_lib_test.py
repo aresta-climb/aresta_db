@@ -994,16 +994,11 @@ def test_executar_cli_todos_subcomandos(tmp_path: Path) -> None:
     )
 
 
-def test_executar_cli_reconfigura_stdout_cp1252_para_utf8(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_executar_cli_reconfigura_stdout_cp1252_para_utf8(tmp_path: Path) -> None:
     """Garante que `executar_cli` reconfigura streams cp1252 para UTF-8 evitando UnicodeEncodeError."""
     import io
-    import sys
 
     stream_cp1252 = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
-    monkeypatch.setattr(sys, "stdout", stream_cp1252)
-    monkeypatch.setattr(sys, "stderr", stream_cp1252)
 
     fake = ClienteGhIntegradorFake()
     fake.registrar_sequencia_checks(
@@ -1024,6 +1019,7 @@ def test_executar_cli_reconfigura_stdout_cp1252_para_utf8(
         cliente_gh=fake,
         diretorio_repo=tmp_path,
         funcao_espera=lambda _: None,
+        streams_saida=(stream_cp1252,),
     )
     assert codigo == 0
     assert stream_cp1252.encoding.lower() == "utf-8"

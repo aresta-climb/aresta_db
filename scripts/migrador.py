@@ -39,21 +39,28 @@ def _obter_caminho_padrao_migracoes() -> Path:
 def obter_caminho_migracoes(
     *,
     caminho_padrao: Path | None = None,
+    frozen: bool | None = None,
+    plataforma: str | None = None,
+    executavel: str | Path | None = None,
+    meipass: str | Path | None = None,
 ) -> Path:
     """
     Retorna o diretório de migrações embutido no executável (quando `sys.frozen` está ativo)
     ou o diretório `migracoes/` do código-fonte em desenvolvimento.
     Nunca consulta `base_repo/migracoes/` como fallback.
     """
-    if getattr(sys, "frozen", False):
-        if sys.platform == "darwin" and sys.executable:
-            caminho_resources = Path(sys.executable).parent.parent / "Resources" / "migracoes"
+    esta_congelado = bool(getattr(sys, "frozen", False)) if frozen is None else frozen
+    if esta_congelado:
+        plat = sys.platform if plataforma is None else plataforma
+        exec_atual = sys.executable if executavel is None else str(executavel)
+        if plat == "darwin" and exec_atual:
+            caminho_resources = Path(exec_atual).parent.parent / "Resources" / "migracoes"
             if caminho_resources.is_dir():
                 return caminho_resources
 
-        meipass = getattr(sys, "_MEIPASS", None)
-        if meipass:
-            meipass_migracoes = Path(meipass) / "migracoes"
+        meipass_atual = getattr(sys, "_MEIPASS", None) if meipass is None else meipass
+        if meipass_atual:
+            meipass_migracoes = Path(meipass_atual) / "migracoes"
             if meipass_migracoes.is_dir():
                 return meipass_migracoes
 

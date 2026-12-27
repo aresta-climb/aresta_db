@@ -2,18 +2,66 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import io
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from PIL import Image
+from PySide6.QtCore import QTimer
 from PySide6.QtGui import QUndoStack
-from PySide6.QtWidgets import QDialog
+from PySide6.QtWidgets import QApplication, QWidget
 
 from aresta_api.proto.generated import croqui_pb2
 from editor.controllers.croqui_controller import CroquiController
 from editor.legacy_views.widget_editor_imagens import WidgetEditorImagens
 from editor.models.croqui_model import CroquiModel
 from editor.views.dialogos.dialogo_adicionar_mapa import DialogoAdicionarMapa
+
+
+def _executar_com_dialogo_adicionar_mapa(
+    parent: QWidget,
+    acao: Callable[[], None],
+    *,
+    arquivo_imagem: Path | None = None,
+    aceitar: bool = True,
+    ao_abrir: Callable[[DialogoAdicionarMapa], None] | None = None,
+) -> None:
+    """Interage com o `DialogoAdicionarMapa` real durante seu `exec()` sem mocks ou monkeypatch."""
+    tratado = False
+
+    def _interagir() -> None:
+        nonlocal tratado
+        if tratado:
+            return
+        ativo = QApplication.activeModalWidget()
+        dialogo: DialogoAdicionarMapa | None = (
+            ativo if isinstance(ativo, DialogoAdicionarMapa) else None
+        )
+        if dialogo is None:
+            for w in QApplication.topLevelWidgets():
+                if isinstance(w, DialogoAdicionarMapa) and w.isVisible():
+                    dialogo = w
+                    break
+        if dialogo is None:
+            return
+        tratado = True
+        if ao_abrir is not None:
+            ao_abrir(dialogo)
+        if arquivo_imagem is not None:
+            dialogo.carregar_imagem_arquivo(str(arquivo_imagem))
+        if aceitar:
+            dialogo.accept()
+        else:
+            dialogo.reject()
+
+    timer = QTimer(parent)
+    timer.timeout.connect(_interagir)
+    timer.start(10)
+    try:
+        acao()
+    finally:
+        timer.stop()
+    assert tratado is True
 
 
 @pytest.fixture
@@ -42,7 +90,7 @@ class TestWidgetEditorImagensSubstituicao:
         assert widget.btn_substituir_imagem.text() == "Substituir Imagem..."
 
     def test_substituir_imagem_selecionada_com_undo_redo(
-        self, qtbot, croqui_com_imagem_disco, tmp_path, monkeypatch
+        self, qtbot, croqui_com_imagem_disco, tmp_path
     ):
         model, pasta_img, img_orig_path = croqui_com_imagem_disco
         undo_stack = QUndoStack()
@@ -60,15 +108,15 @@ class TestWidgetEditorImagensSubstituicao:
         img_nova = Image.new("RGB", (600, 400), color=(255, 200, 0))
         img_nova.save(novo_arq, format="PNG")
 
-        def fake_exec(dialogo: DialogoAdicionarMapa):
-            assert dialogo.caminho_destino_fixo == "setor_foto.webp"
-            dialogo.carregar_imagem_arquivo(str(novo_arq))
-            return QDialog.DialogCode.Accepted
-
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
-
-        # Executa substituição
-        widget.substituir_imagem_selecionada()
+        destinos_vistos: list[str | None] = []
+        _executar_com_dialogo_adicionar_mapa(
+            widget,
+            widget.substituir_imagem_selecionada,
+            arquivo_imagem=novo_arq,
+            aceitar=True,
+            ao_abrir=lambda dlg: destinos_vistos.append(dlg.caminho_destino_fixo),
+        )
+        assert destinos_vistos == ["setor_foto.webp"]
 
         bytes_em_ram = model.obter_bytes_imagem("imagens/setor_foto.webp")
         assert bytes_em_ram is not None
@@ -102,7 +150,7 @@ class TestWidgetEditorImagensSubstituicao:
         # Deve estar carregado na memória do modelo
         assert model.obter_bytes_imagem("imagens/setor_foto.webp") == bytes_externos
 
-    def test_casos_borda_substituicao(self, qtbot, croqui_com_imagem_disco, monkeypatch):
+    def test_casos_borda_substituicao(self, qtbot, croqui_com_imagem_disco):
         model, pasta_img, _ = croqui_com_imagem_disco
         widget = WidgetEditorImagens(imagens_path=pasta_img, croqui_model=model)
         qtbot.addWidget(widget)
@@ -114,19 +162,22 @@ class TestWidgetEditorImagensSubstituicao:
         widget.select_image_by_name("setor_foto.webp")
 
         # Cancelar diálogo
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", lambda self: QDialog.DialogCode.Rejected)
-        widget.substituir_imagem_selecionada()
+        _executar_com_dialogo_adicionar_mapa(
+            widget,
+            widget.substituir_imagem_selecionada,
+            aceitar=False,
+        )
 
-        # Substituir sem controller (apenas model) via segunda aba ou carregamento direto
+        # Substituir sem controller (apenas model) via carregamento direto no diálogo real
         novo_arq = Path(pasta_img).parent / "outra.png"
         Image.new("RGB", (250, 250), color=(10, 200, 80)).save(novo_arq, format="PNG")
 
-        def fake_exec_sem_controller(dialogo: DialogoAdicionarMapa):
-            dialogo.carregar_imagem_arquivo(str(novo_arq))
-            return QDialog.DialogCode.Accepted
-
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec_sem_controller)
-        widget.substituir_imagem_selecionada()
+        _executar_com_dialogo_adicionar_mapa(
+            widget,
+            widget.substituir_imagem_selecionada,
+            arquivo_imagem=novo_arq,
+            aceitar=True,
+        )
         assert model.obter_bytes_imagem("imagens/setor_foto.webp") is not None
 
     def test_inicializacao_botao_abrir_no_editor_mapas(self, qtbot, croqui_com_imagem_disco):
@@ -471,3 +522,44 @@ class TestWidgetEditorImagensSubstituicao:
 
         assert widget.viewer.scene().sceneRect().width() == 310.0
         assert widget.viewer.scene().sceneRect().height() == 210.0
+
+    def test_modo_autonomo_transformacao_e_salvar_alteracoes_com_confirmacoes(
+        self, qtbot, tmp_path
+    ):
+        from editor.views.dialogos_mensagem import BotaoPadrao
+        from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
+
+        pasta_img = tmp_path / "imagens"
+        pasta_img.mkdir(parents=True, exist_ok=True)
+        caminho_webp = pasta_img / "autonoma.webp"
+        Image.new("RGB", (200, 100), color=(30, 60, 90)).save(caminho_webp, format="WEBP")
+
+        widget = WidgetEditorImagens(imagens_path=str(pasta_img), modo_integrado=False)
+        qtbot.addWidget(widget)
+        widget.select_image_by_name("autonoma.webp")
+
+        with usar_dialogos_sistema_fake() as dialogos_fake:
+            # 1. Sem modificações -> informa ao usuário e retorna True
+            assert widget.salvar_alteracoes(mostrar_mensagem=True) is True
+            assert len(dialogos_fake.informacoes) == 1
+            assert "Nenhuma imagem" in dialogos_fake.informacoes[0].mensagem
+
+            # 2. Rotaciona em modo autônomo (sem croqui_model/controller) -> marca modificado com '* '
+            widget.rotate_cw_btn.click()
+            assert widget.states[str(caminho_webp)].is_modified is True
+            assert widget.list_widget.item(0).text().startswith("* ")
+
+            # 3. Cancela confirmação -> retorna False e preserva marcador '* '
+            dialogos_fake.enfileirar_confirmacao(BotaoPadrao.No)
+            assert widget.salvar_alteracoes(mostrar_mensagem=True) is False
+            assert widget.states[str(caminho_webp)].is_modified is True
+
+            # 4. Confirma salvamento -> grava no disco, limpa '* ' e mostra sucesso
+            dialogos_fake.enfileirar_confirmacao(BotaoPadrao.Yes)
+            assert widget.salvar_alteracoes(mostrar_mensagem=True) is True
+            assert widget.states[str(caminho_webp)].is_modified is False
+            assert not widget.list_widget.item(0).text().startswith("* ")
+            assert "salva(s) com sucesso" in dialogos_fake.informacoes[-1].mensagem
+
+        with Image.open(caminho_webp) as im_salva:
+            assert (im_salva.width, im_salva.height) == (100, 200)

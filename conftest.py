@@ -7,7 +7,7 @@ import shutil
 import sys
 import tempfile
 import warnings
-from collections.abc import MutableMapping
+from collections.abc import Callable, MutableMapping
 from pathlib import Path
 from typing import Any
 
@@ -130,16 +130,20 @@ def _eh_janela_top_level_destrutivel(widget: Any) -> bool:
     return isinstance(widget, (QMainWindow, QDialog)) or hasattr(widget, "encerrar")
 
 
-def limpar_janelas_qt_ativas() -> None:
+def limpar_janelas_qt_ativas(
+    *,
+    obter_app: Callable[[], Any] | None = None,
+) -> None:
     """Fecha todas as janelas ativas da QApplication, limpa quitNow residual e drena eventos."""
     try:
         import shiboken6
         from PySide6.QtCore import QCoreApplication, QEvent, QEventLoop, QTimer
         from PySide6.QtWidgets import QApplication
 
-        app = QApplication.instance()
-        if isinstance(app, QApplication):
-            app.setQuitOnLastWindowClosed(False)
+        app: Any = obter_app() if obter_app is not None else QApplication.instance()
+        if app is not None and (obter_app is not None or isinstance(app, QApplication)):
+            if hasattr(app, "setQuitOnLastWindowClosed"):
+                app.setQuitOnLastWindowClosed(False)
             for w in list(app.topLevelWidgets()):
                 if not shiboken6.isValid(w):
                     continue
@@ -151,7 +155,8 @@ def limpar_janelas_qt_ativas() -> None:
             for w in list(app.topLevelWidgets()):
                 if _eh_janela_top_level_destrutivel(w):
                     w.deleteLater()
-            QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
+            if type(app) is QApplication:
+                QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
             app.processEvents()
             if type(app) is QApplication:
                 sonda = QEventLoop()
@@ -224,23 +229,46 @@ def _limpar_janelas_qt_apos_teste() -> Any:
         pass
 
 
-def pytest_configure(config: Any) -> None:
-    if "QT_QPA_PLATFORM" not in os.environ:
-        os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    configurar_diretorio_fontes_offscreen_windows()
-    os.environ["PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK"] = "True"
-    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "1"
+def configurar_sessao_testes(
+    config: Any,
+    *,
+    ambiente: MutableMapping[str, str] | None = None,
+    bloqueador_rede: Callable[[], None] | None = None,
+) -> None:
+    """Configura ambiente headless, fontes offscreen, cofre isolado e bloqueio de rede."""
+    _ = config
+    env = os.environ if ambiente is None else ambiente
+    if "QT_QPA_PLATFORM" not in env:
+        env["QT_QPA_PLATFORM"] = "offscreen"
+    configurar_diretorio_fontes_offscreen_windows(ambiente=env)
+    env["PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK"] = "True"
+    env["ARESTA_DESATIVAR_TELEMETRIA"] = "1"
 
     import keyring
 
     from editor.core.gerenciador_sessao_fake import CofreChaveiroFake
-    from tests.bloqueador_rede import bloquear_acesso_externo
 
     keyring.set_keyring(CofreChaveiroFake())
-    bloquear_acesso_externo()
+    if bloqueador_rede is not None:
+        bloqueador_rede()
+    else:
+        from tests.bloqueador_rede import bloquear_acesso_externo
+
+        bloquear_acesso_externo()
 
 
-def pytest_sessionfinish(session: Any, exitstatus: int) -> None:
+def pytest_configure(config: Any) -> None:
+    configurar_sessao_testes(config)
+
+
+def finalizar_sessao_testes(
+    session: Any,
+    exitstatus: int,
+    *,
+    obter_app: Callable[[], Any] | None = None,
+    obter_pool: Callable[[], Any] | None = None,
+) -> None:
+    """Registra status final, restaura rede, encerra telemetria, fecha janelas e aguarda pool Qt."""
     if hasattr(session, "config"):
         session.config._aresta_exitstatus = exitstatus
 
@@ -261,57 +289,71 @@ def pytest_sessionfinish(session: Any, exitstatus: int) -> None:
     try:
         from PySide6.QtCore import QThreadPool
 
-        limpar_janelas_qt_ativas()
+        limpar_janelas_qt_ativas(obter_app=obter_app)
 
-        pool = QThreadPool.globalInstance()
+        pool = obter_pool() if obter_pool is not None else QThreadPool.globalInstance()
         if pool is not None:
             pool.waitForDone(1000)
     except Exception:
         pass
 
 
-def pytest_unconfigure(config: Any) -> None:
+def pytest_sessionfinish(session: Any, exitstatus: int) -> None:
+    finalizar_sessao_testes(session, exitstatus)
+
+
+def desconfigurar_sessao_testes(
+    config: Any,
+    *,
+    ambiente: MutableMapping[str, str] | None = None,
+    plataforma: str | None = None,
+    obter_app: Callable[[], Any] | None = None,
+    deletar_objeto: Callable[[Any], None] | None = None,
+    desativar_faulthandler: Callable[[], None] | None = None,
+    streams_flush: tuple[Any, ...] | None = None,
+    kernel32: Any | None = None,
+    encerrar_processo: Callable[[int], None] | None = None,
+) -> None:
     """
     No ambiente de CI ou sob a flag ARESTA_FAST_EXIT, encerra o processo de forma atômica
-    no nível de kernel (TerminateProcess no Windows / os._exit). Isso evita que o descarregamento
-    de DLLs C++ (pyside6.abi3.dll) no DLL_PROCESS_DETACH do Windows dispare Access Violation (0xC0000005).
-    Em execuções locais sem xdist, destrói ordenadamente widgets órfãos e a QApplication após todos os
-    plugins (pytest-qt, pytest-cov) concluírem seus relatórios.
+    no nível de kernel (TerminateProcess no Windows / os._exit). Em execuções locais sem xdist,
+    destrói ordenadamente widgets órfãos e a QApplication após os plugins concluírem.
     """
-    if os.environ.get("CI") or os.environ.get("ARESTA_FAST_EXIT"):
+    env = os.environ if ambiente is None else ambiente
+    plat = sys.platform if plataforma is None else plataforma
+    if env.get("CI") or env.get("ARESTA_FAST_EXIT"):
         try:
-            import faulthandler
+            if desativar_faulthandler is not None:
+                desativar_faulthandler()
+            else:
+                import faulthandler
 
-            faulthandler.disable()
+                faulthandler.disable()
         except Exception:
             pass
 
-        sys.stdout.flush()
-        sys.stderr.flush()
+        for stream in (sys.stdout, sys.stderr) if streams_flush is None else streams_flush:
+            stream.flush()
         status_armazenado = getattr(config, "_aresta_exitstatus", None)
         if status_armazenado is None:
-            # Se _aresta_exitstatus não foi definido, pytest_sessionfinish não executou
-            # (provavelmente devido a erro interno ou exceção durante pytest_configure).
-            # Jamais mascarar o erro retornando 0; repassar ExitCode.INTERNAL_ERROR (3).
             status = 3
         else:
             status = int(status_armazenado)
 
-        if sys.platform == "win32":
+        if plat == "win32":
             try:
-                import ctypes
-
-                kernel32 = ctypes.windll.kernel32
-                kernel32.GetCurrentProcess.restype = ctypes.c_void_p
-                kernel32.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
-                kernel32.TerminateProcess.restype = ctypes.c_bool
-                kernel32.TerminateProcess(kernel32.GetCurrentProcess(), status)
+                k32 = kernel32 if kernel32 is not None else ctypes.windll.kernel32
+                if kernel32 is None:
+                    k32.GetCurrentProcess.restype = ctypes.c_void_p
+                    k32.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+                    k32.TerminateProcess.restype = ctypes.c_bool
+                k32.TerminateProcess(k32.GetCurrentProcess(), status)
             except Exception:
                 pass
-        os._exit(status)
+        (encerrar_processo or os._exit)(status)
         return
 
-    if not os.environ.get("PYTEST_XDIST_WORKER") and isinstance(
+    if not env.get("PYTEST_XDIST_WORKER") and isinstance(
         getattr(config, "_aresta_exitstatus", None), int
     ):
         try:
@@ -321,16 +363,22 @@ def pytest_unconfigure(config: Any) -> None:
             from PySide6.QtCore import QCoreApplication, QEvent
             from PySide6.QtWidgets import QApplication
 
-            limpar_janelas_qt_ativas()
+            fn_delete = deletar_objeto or shiboken6.delete
+            limpar_janelas_qt_ativas(obter_app=obter_app)
             gc.collect()
-            app = QApplication.instance()
-            if isinstance(app, QApplication):
+            app: Any = obter_app() if obter_app is not None else QApplication.instance()
+            if app is not None and (obter_app is not None or isinstance(app, QApplication)):
                 for widget_restante in list(app.topLevelWidgets()):
                     if _eh_janela_top_level_destrutivel(widget_restante):
-                        shiboken6.delete(widget_restante)
-                QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
+                        fn_delete(widget_restante)
+                if type(app) is QApplication:
+                    QCoreApplication.sendPostedEvents(None, int(QEvent.Type.DeferredDelete))
                 app.processEvents()
                 gc.collect()
-                shiboken6.delete(app)
+                fn_delete(app)
         except Exception:
             pass
+
+
+def pytest_unconfigure(config: Any) -> None:
+    desconfigurar_sessao_testes(config)

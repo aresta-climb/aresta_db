@@ -170,9 +170,9 @@ def obter_adaptador_plataforma(plataforma: str | None = None) -> AdaptadorPlataf
     return adaptador
 
 
-def configurar_ambiente_plataforma() -> None:
+def configurar_ambiente_plataforma(*, plataforma: str | None = None) -> None:
     """Configura o ambiente do subsistema gráfico antes da criação da aplicação Qt."""
-    obter_adaptador_plataforma().configurar_ambiente_plataforma()
+    obter_adaptador_plataforma(plataforma=plataforma).configurar_ambiente_plataforma()
 
 
 def configurar_presenca_barra_de_tarefas(

@@ -10,25 +10,29 @@ import io
 import math
 import re
 import unicodedata
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageOps
 
 
-def garantir_suporte_heif() -> bool:
+def garantir_suporte_heif(*, importador_heif: Callable[[], Any] | None = None) -> bool:
     """
     Garante que o registrador de arquivos HEIF/HEIC do pillow-heif esteja carregado no Pillow.
     Retorna True se o suporte foi registrado com sucesso, False caso contrário.
     """
     try:
-        import pillow_heif
+        if importador_heif is not None:
+            modulo_heif = importador_heif()
+        else:
+            import pillow_heif as modulo_heif
 
-        abridor_heif = getattr(pillow_heif, "register_heif_opener", None)
+        abridor_heif = getattr(modulo_heif, "register_heif_opener", None)
         if callable(abridor_heif):
             abridor_heif()
             return True
-    except Exception as exc:  # pragma: no cover
+    except Exception as exc:
         from editor.core.registro_log import obter_logger
 
         obter_logger("processamento_imagem").warning("Suporte HEIF indisponível: %s", exc)

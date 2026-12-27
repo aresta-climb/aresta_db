@@ -43,7 +43,12 @@ class GerenciadorCaminhos:
             return self._diretorio_base
         return obter_diretorio_base_app()
 
-    def obter_caminho_recurso_interno(self, caminho_relativo: str) -> Path:
+    def obter_caminho_recurso_interno(
+        self,
+        caminho_relativo: str,
+        *,
+        meipass: str | Path | None = None,
+    ) -> Path:
         """
         Retorna o caminho absoluto para um recurso interno empacotado (ex: imagens).
         Lida corretamente com o sys._MEIPASS quando compilado com PyInstaller
@@ -60,8 +65,9 @@ class GerenciadorCaminhos:
 
         import sys
 
-        if hasattr(sys, "_MEIPASS"):
-            base_path = Path(sys._MEIPASS)
+        meipass_efetivo = meipass if meipass is not None else getattr(sys, "_MEIPASS", None)
+        if meipass_efetivo is not None:
+            base_path = Path(meipass_efetivo)
         else:
             # Como storage.py está em editor/core, voltamos um nível para chegar em editor/
             base_path = Path(__file__).resolve().parent.parent

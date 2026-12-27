@@ -2,7 +2,6 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 from pathlib import Path
-from typing import Any
 
 import pytest
 from PIL import Image
@@ -198,28 +197,17 @@ def test_gerar_placa_svg_com_logo_customizado(tmp_path: Path) -> None:
     assert '<image href="data:image/png;base64,' in svg
 
 
-def test_gerar_placa_svg_com_erro_leitura_logo(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_gerar_placa_svg_com_erro_leitura_logo(tmp_path: Path) -> None:
     url = "https://app.arestaclimb.com/br_mg_igarape_pedra_grande/savassinha"
-    caminho_logo = tmp_path / "logo_erro.png"
-    caminho_logo.write_bytes(b"dummy")
+    # Diretório existente no lugar de arquivo provoca OSError real em open(..., 'rb')
+    caminho_logo_dir = tmp_path / "logo_erro_dir"
+    caminho_logo_dir.mkdir()
 
-    import builtins
-
-    abrir_original = builtins.open
-
-    def mock_open(*args: Any, **kwargs: Any) -> Any:
-        if str(caminho_logo) in str(args[0]):
-            raise OSError("Falha simulada de leitura")
-        return abrir_original(*args, **kwargs)
-
-    monkeypatch.setattr("builtins.open", mock_open)
     svg = gerar_placa_svg(
         url=url,
         titulo="Setor Savassinha",
         subtitulo="Pedra Grande",
-        caminho_logo=caminho_logo,
+        caminho_logo=caminho_logo_dir,
         caminho_logo_aresta="",
     )
     assert "<image href=" not in svg
@@ -284,25 +272,15 @@ def test_recortar_bordas_vazias() -> None:
     assert cortada.size == (1, 1)
 
 
-def test_obter_logo_aresta_padrao(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_obter_logo_aresta_padrao(tmp_path: Path) -> None:
     padrao = obter_logo_aresta_padrao()
     if padrao is not None:
         assert padrao.exists()
 
-    # Simula quando raiz_projeto vazia é informada
-    assert obter_logo_aresta_padrao(raiz_projeto=tmp_path) is None
-
-    # Simula quando nenhum arquivo candidato existe
-    real_exists = Path.exists
-
-    def mock_exists(self: Path) -> bool:
-        nome = self.name
-        if nome in ("logo_splash.png", "logo_aresta_frontal.png"):
-            return False
-        return real_exists(self)
-
-    monkeypatch.setattr(Path, "exists", mock_exists)
-    assert obter_logo_aresta_padrao() is None
+    # Raiz isolada sem nenhum dos arquivos candidatos nem aresta_app vizinho retorna None
+    raiz_isolada = tmp_path / "isolado" / "repo"
+    raiz_isolada.mkdir(parents=True)
+    assert obter_logo_aresta_padrao(raiz_projeto=raiz_isolada) is None
 
 
 def test_obter_logo_topo_padrao(tmp_path: Path) -> None:
@@ -543,15 +521,11 @@ def test_formatar_grau() -> None:
     assert _formatar_grau_boulder(999999) == "999999"
 
 
-def test_extrair_itens_croqui_com_vias(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_extrair_itens_croqui_com_vias(tmp_path: Path) -> None:
     pico_id = "br_mg_igarape_pedra_grande"
     criar_croqui_teste_pb(tmp_path, pico_id=pico_id)
-    # Testa chamada sem raiz_projeto explícito para exercitar o caminho padrão configurado
-    import scripts.gerar_placas_qrcodes_lib as lib
 
-    monkeypatch.setattr(lib, "DIRETORIO_RAIZ_PADRAO", tmp_path)
-
-    itens = extrair_itens_croqui(pico_id, incluir_vias=True)
+    itens = extrair_itens_croqui(pico_id, raiz_projeto=tmp_path, incluir_vias=True)
     assert len(itens) > 0
     vias = [item for item in itens if item["tipo"] == "via"]
     assert len(vias) > 0
@@ -587,22 +561,15 @@ setores_ou_grupos:
     assert itens[2]["grupo"] == "grupo_central"
 
 
-def test_obter_fonte_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
-    from typing import Any, cast
-
+def test_obter_fonte_fallback() -> None:
     from PIL import ImageFont
 
     from scripts.gerar_placas_qrcodes_lib import _obter_fonte
 
-    real_truetype = ImageFont.truetype
+    def _falhar_truetype(_nome: str, _tamanho: int) -> ImageFont.FreeTypeFont:
+        raise OSError("Fonte não encontrada")
 
-    def mock_truetype(*args: object, **kwargs: object) -> ImageFont.FreeTypeFont:
-        if args and isinstance(args[0], str):
-            raise OSError("Fonte não encontrada")
-        return cast(ImageFont.FreeTypeFont, cast(Any, real_truetype)(*args, **kwargs))
-
-    monkeypatch.setattr(ImageFont, "truetype", mock_truetype)
-    fonte = _obter_fonte(20)
+    fonte = _obter_fonte(20, carregador_fonte=_falhar_truetype)
     assert fonte is not None
 
 
@@ -617,24 +584,19 @@ def test_gerar_qrcode_com_logo_corrompido(tmp_path: Path) -> None:
     assert qr.size == (300, 300)
 
 
-def test_gerar_qrcode_sem_get_image(monkeypatch: pytest.MonkeyPatch) -> None:
-    import qrcode
-    from PIL import Image
-
-    class MockImageSemGetImage:
+def test_gerar_qrcode_sem_get_image() -> None:
+    class _ImagemQrSemGetImage:
         def __init__(self) -> None:
             self._img = Image.new("RGB", (200, 200), "white")
 
         def save(self, stream: object, format: str) -> None:
             self._img.save(stream, format=format)  # type: ignore[arg-type]
 
-    real_make_image = qrcode.QRCode.make_image
-
-    def mock_make_image(self: object, *args: object, **kwargs: object) -> object:
-        return MockImageSemGetImage()
-
-    monkeypatch.setattr(qrcode.QRCode, "make_image", mock_make_image)
-    qr = gerar_qrcode_com_logo("https://app.arestaclimb.com/teste", tamanho_px=200)
+    qr = gerar_qrcode_com_logo(
+        "https://app.arestaclimb.com/teste",
+        tamanho_px=200,
+        fabrica_imagem_qr=lambda _qr: _ImagemQrSemGetImage(),
+    )
     assert qr.size == (200, 200)
 
 
@@ -778,3 +740,27 @@ def test_alinhamento_texto_aresta_com_logo_parceiro(tmp_path: Path) -> None:
     assert y_esq > 400, (
         f"y_esq ({y_esq}) deve estar alinhado pela linha de base do texto ARESTA (> 400)"
     )
+
+
+def test_extrair_e_gerar_placas_com_limite_e_raiz_padrao(tmp_path: Path) -> None:
+    """Valida fallback de raiz padrão (FileNotFoundError para pico inexistente) e corte por limite_itens."""
+    with pytest.raises(FileNotFoundError):
+        extrair_itens_croqui("pico_inexistente_para_teste_raiz_padrao")
+
+    db_pico = tmp_path / "database" / "pico_lim"
+    db_pico.mkdir(parents=True)
+    (db_pico / "croqui.yaml").write_text(
+        "nome: Pico Limite\nsetores:\n  - nome: Setor A\n  - nome: Setor B\n",
+        encoding="utf-8",
+    )
+    saida = tmp_path / "saida_lim"
+    gerados = exportar_placas_pico(
+        pico_id="pico_lim",
+        diretorio_saida=saida,
+        raiz_projeto=tmp_path,
+        limite_itens=1,
+        largura=400,
+        altura=560,
+    )
+    assert len(gerados) == 1
+    assert (saida / "placa_pico_pico_lim.png").exists()

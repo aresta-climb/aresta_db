@@ -1,897 +1,59 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-import tempfile
-import unittest
+import json
+import socket
+import threading
+from collections.abc import Callable
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock, patch
 
-from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QWidget
+import pygit2
+import pytest
+from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtGui import QUndoCommand
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QTextBrowser, QWidget
 
-from editor.controllers.publish_controller import DialogoSucessoPR, PublishController
+from editor.controllers.publish_controller import (
+    DialogoSucessoPR,
+    PublishController,
+    TarefaVerificacaoAtualizacao,
+    _verificar_pr_aberta_no_github,
+    extrair_numero_pr,
+)
+from editor.core.flags_experimentais import FlagsExperimentais
+from editor.core.gerenciador_sessao import SessaoUsuario
+from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+from editor.core.historico import GerenciadorHistorico
+from editor.core.serializacao_util import (
+    carregar_yaml,
+    escrever_texto_se_modificado,
+    serializar_yaml,
+)
+from editor.core.servico_submissao import (
+    ErroSubmissao,
+    ResultadoSubmissao,
+    StatusSincronizacao,
+)
+from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+from editor.core.storage import GerenciadorCaminhos
+from editor.core.worker import ResultadoPreVerificacaoBackground
+from editor.ia.catalogo_acp import ComandoAgenteResolvido, GestorCatalogoAcp
+from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
+from editor.ia.preferencias_ia import RepositorioPreferenciasIa
+from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake, RegistroAcpFake
+from editor.ia.servidor_acp_fake import AcaoPromptFake, ServidorAcpFake
+from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+from editor.views.dialogos.dialogo_conflito_sincronizacao import DialogoConflitoSincronizacao
+from editor.views.dialogos_mensagem import BotaoPadrao
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 from editor.views.publish_dialog import PublishDialog
 
 
-class TestPublishController(unittest.TestCase):
-    """Testes de integração para o PublishController."""
-
-    def setUp(self):
-        self.app = QApplication.instance() or QApplication([])
-        self.workspace_mock = MagicMock()
-        self.auth_mock = MagicMock()
-        self.historico_mock = MagicMock()
-        self.storage_mock = MagicMock()
-        self.parent_mock = MagicMock()
-
-        # Configura o histórico e compilação como limpos por padrão
-        self.historico_mock.obter_pilha().isClean.return_value = True
-        self.auth_mock.recuperar_token.return_value = "fake_token"
-        self.workspace_mock.processar_renomeacao_e_compilacao.return_value = (
-            Path("/fake"),
-            [],
-            False,
-        )
-        self.workspace_mock.obter_caminho_database.return_value = Path("/fake/database")
-        self.workspace_mock.caminho_raiz = None
-
-        self.controller = PublishController(
-            workspace=self.workspace_mock,
-            auth=self.auth_mock,
-            historico=self.historico_mock,
-            storage=self.storage_mock,
-            parent=self.parent_mock,
-        )
-
-    def _aguardar_verificacao_atualizacao(self) -> None:
-        worker = self.controller._worker_verificacao_atualizacao
-        if worker is not None:
-            worker.wait(5000)
-        self.app.processEvents()
-
-    def tearDown(self) -> None:
-        for attr in (
-            "_worker_verificacao_atualizacao",
-            "_worker_pre_verificacao",
-            "_worker_conflito",
-            "_worker_pr",
-        ):
-            w = getattr(self.controller, attr, None)
-            if w is not None and hasattr(w, "wait"):
-                w.wait(2000)
-        for w in list(self.controller._workers_finalizando):
-            if hasattr(w, "wait"):
-                w.wait(2000)
-        self.app.processEvents()
-
-    def test_dialogo_sucesso_pr_abrir_link(self):
-        """Testa abertura de link no DialogoSucessoPR."""
-        from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
-
-        dialogo = DialogoSucessoPR(pr_url="https://github.com/fake/pr/1")
-        with usar_dialogos_sistema_fake() as provedor:
-            dialogo.abrir_link()
-            self.assertEqual(provedor.urls_abertas, ["https://github.com/fake/pr/1"])
-
-    def test_ler_salvar_meta_experimental_sem_caminho_raiz(self):
-        """Testa _ler e _salvar_meta_experimental quando workspace não tem caminho_raiz."""
-        self.controller.workspace = MagicMock(spec=[])
-        self.assertEqual(self.controller._ler_meta_experimental(), {})
-        # Não deve lançar erro ao salvar
-        self.controller._salvar_meta_experimental({"teste": 1})
-
-    def test_ler_salvar_meta_experimental_com_arquivo(self):
-        """Testa leitura e escrita no arquivo croqui_experimental.yaml."""
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp_path = Path(tmpdir)
-            self.controller.workspace.caminho_raiz = tmp_path
-
-            # Inicialmente vazio
-            self.assertEqual(self.controller._ler_meta_experimental(), {})
-
-            # Salva dados
-            meta_dados = {"pull_request_branch": "branch1", "pull_request_url": "url1"}
-            self.controller._salvar_meta_experimental(meta_dados)
-
-            # Lê de volta
-            lido = self.controller._ler_meta_experimental()
-            self.assertEqual(lido, meta_dados)
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_nao_deve_publicar_se_nao_autenticado(self, messagebox_mock):
-        """Se auth ou workspace não existirem, não deve prosseguir."""
-        self.controller.auth = None
-        self.controller.iniciar_publicacao()
-        self.historico_mock.obter_pilha().isClean.assert_not_called()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_deve_perguntar_salvamento_se_historico_sujo(self, messagebox_mock):
-        """Se o histórico tiver modificações, deve perguntar se quer salvar."""
-        self.historico_mock.obter_pilha().isClean.return_value = False
-        messagebox_mock.question.return_value = QMessageBox.StandardButton.Cancel
-
-        self.controller.iniciar_publicacao()
-        self._aguardar_verificacao_atualizacao()
-
-        messagebox_mock.question.assert_called_once()
-        self.parent_mock.salvar_croqui.assert_not_called()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_deve_salvar_e_prosseguir_se_usuario_confirmar_salvamento(self, messagebox_mock):
-        """Se o usuário clicar em Salvar no diálogo de histórico sujo, deve acionar salvar_croqui."""
-        self.historico_mock.obter_pilha().isClean.return_value = False
-        messagebox_mock.question.return_value = QMessageBox.StandardButton.Save
-
-        with patch.object(self.controller, "_prosseguir_publicacao") as mock_prosseguir:
-
-            def mock_salvar(callback_sucesso=None):
-                if callback_sucesso:
-                    callback_sucesso()
-
-            self.parent_mock.salvar_croqui.side_effect = mock_salvar
-
-            self.controller.iniciar_publicacao()
-            self._aguardar_verificacao_atualizacao()
-
-            self.parent_mock.salvar_croqui.assert_called_once()
-            mock_prosseguir.assert_called_once()
-
-    @patch("editor.controllers.publish_controller.QProgressDialog")
-    @patch("editor.controllers.publish_controller.PublishDialog")
-    @patch("editor.controllers.publish_controller.PublishController._ler_meta_experimental")
-    def test_deve_abrir_dialogo_se_pr_nao_existe(
-        self, ler_meta_mock, dialog_mock_class, progress_mock
-    ):
-        """Se o croqui não tem PR aberta, deve pedir título e descrição."""
-        ler_meta_mock.return_value = {}
-        self.controller.croqui_data = {"id": "novo_croqui"}
-        dialog_mock = dialog_mock_class.return_value
-        dialog_mock.exec.return_value = 1  # Accepted
-        dialog_mock.obter_dados.return_value = {"titulo": "Test", "descricao": "Desc"}
-
-        with patch("editor.controllers.publish_controller.TarefaPublicacao") as tarefa_mock_class:
-            tarefa_mock = tarefa_mock_class.return_value
-            self.controller.iniciar_publicacao()
-            self._aguardar_verificacao_atualizacao()
-
-            dialog_mock_class.assert_called_once()
-            dialog_mock.exec.assert_called_once()
-            tarefa_mock_class.assert_called_once()
-            tarefa_mock.start.assert_called_once()
-
-    def test_deve_pular_dialogo_se_pr_ja_existe_e_esta_aberta(self):
-        """Se o croqui já tem PR aberta, pré-verifica em QThread e inicia atualização sem PublishDialog."""
-        from editor.core.servico_submissao import StatusSincronizacao
-        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            from PySide6.QtCore import QTimer
-
-            raiz = Path(tmpdir)
-            (raiz / "database").mkdir()
-            (raiz / "database" / "croqui.yaml").write_text("id: meu_croqui\n", encoding="utf-8")
-            servico = ServicoSubmissaoFake(caminho_repo_base=raiz / "repo_base")
-            (raiz / "repo_base").mkdir()
-            servico.configurar_proxima_sincronizacao(StatusSincronizacao.ATUALIZADO)
-            servico.configurar_proximo_auto_merge(
-                houve_auto_merge=False, commit_base_sha_atualizado="b" * 40
-            )
-            parent = _JanelaParentFake({"id": "meu_croqui", "nome": "Meu Croqui"})
-            self.controller.parent = parent
-            self.controller.servico_submissao = servico
-            self.controller.croqui_data = {"id": "meu_croqui"}
-            self.controller.workspace.caminho_raiz = raiz
-            self.controller.workspace.obter_caminho_database.return_value = raiz / "database"
-            self.controller.auth.obter_sessao.return_value = _criar_sessao_valida()
-            self.controller._salvar_meta_experimental(
-                {
-                    "pull_request_branch": "edicao-meu_croqui-1234",
-                    "pull_request_url": "https://github.com/aresta-climb/aresta_db/pull/1",
-                }
-            )
-            self.controller._verificador_pr_aberta = lambda _u: True
-
-            dialogos_vistos: list[str] = []
-
-            def _fechar_modais() -> None:
-                w = QApplication.activeModalWidget()
-                if isinstance(w, DialogoSucessoPR):
-                    dialogos_vistos.append("sucesso")
-                    w.accept()
-
-            timer = QTimer(parent)
-            timer.timeout.connect(_fechar_modais)
-            timer.start(15)
-            try:
-                self.controller.iniciar_publicacao()
-                self._aguardar_verificacao_atualizacao()
-                assert self.controller._worker_pre_verificacao is not None
-                self.controller._worker_pre_verificacao.wait(5000)
-                self.app.processEvents()
-                assert self.controller._worker_pr is not None
-                self.controller._worker_pr.wait(5000)
-                self.app.processEvents()
-            finally:
-                timer.stop()
-
-            self.assertEqual(len(servico.submissoes_registradas), 1)
-            self.assertEqual(
-                servico.submissoes_registradas[0]["branch"],
-                "edicao-meu_croqui-1234",
-            )
-            self.assertEqual(
-                self.controller._ler_meta_experimental().get("commit_base_sha"), "b" * 40
-            )
-            self.assertEqual(dialogos_vistos, ["sucesso"])
-            self.assertEqual(parent.pausas_disco, parent.retomadas_disco)
-
-    def test_prosseguir_publicacao_erro_api_github_continua_aberto(self):
-        """Quando _verificar_pr_aberta_no_github sofre erro de rede, mantém PR como aberta e sincroniza."""
-        import socket
-
-        from editor.controllers.publish_controller import _verificar_pr_aberta_no_github
-
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-            sock.bind(("127.0.0.1", 0))
-            porta_fechada = sock.getsockname()[1]
-
-        self.assertTrue(
-            _verificar_pr_aberta_no_github(
-                "https://github.com/aresta-climb/aresta_db/pull/1",
-                url_api_github=f"http://127.0.0.1:{porta_fechada}",
-                timeout=1.0,
-            )
-        )
-
-    def test_deve_abrir_dialogo_se_pr_fechado_ou_merged(self):
-        """Se a PR foi fechada/merged, limpa o meta antigo e abre PublishDialog real para nova PR."""
-        from PySide6.QtCore import QTimer
-
-        from editor.core.servico_submissao_fake import ServicoSubmissaoFake
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            raiz = Path(tmpdir)
-            (raiz / "database").mkdir()
-            (raiz / "database" / "croqui.yaml").write_text("id: meu_croqui\n", encoding="utf-8")
-            (raiz / "repo_base").mkdir()
-            parent = _JanelaParentFake({"id": "meu_croqui", "nome": "Meu Croqui"})
-            self.controller.parent = parent
-            servico_fake = ServicoSubmissaoFake(caminho_repo_base=raiz / "repo_base")
-            self.controller.servico_submissao = servico_fake
-            self.controller.croqui_data = {"id": "meu_croqui"}
-            self.controller.workspace.caminho_raiz = raiz
-            self.controller.workspace.obter_caminho_database.return_value = raiz / "database"
-            self.controller.auth.obter_sessao.return_value = _criar_sessao_valida()
-            self.controller._salvar_meta_experimental(
-                {
-                    "pull_request_branch": "edicao-meu_croqui-1234",
-                    "pull_request_url": "https://github.com/aresta-climb/aresta_db/pull/1",
-                    "pull_request_fork_owner": "renato",
-                }
-            )
-            self.controller._verificador_pr_aberta = lambda _u: False
-
-            eventos_dialogo: list[str] = []
-
-            def _responder_modais() -> None:
-                w = QApplication.activeModalWidget()
-                if isinstance(w, PublishDialog):
-                    eventos_dialogo.append("publish_dialog")
-                    w.edit_titulo.setText("Nova PR limpa")
-                    w.edit_descricao.setPlainText("Descrição nova")
-                    w.accept()
-                elif isinstance(w, DialogoSucessoPR):
-                    eventos_dialogo.append("sucesso")
-                    w.accept()
-
-            timer = QTimer(parent)
-            timer.timeout.connect(_responder_modais)
-            timer.start(15)
-            try:
-                self.controller.iniciar_publicacao()
-                self._aguardar_verificacao_atualizacao()
-                assert self.controller._worker_pre_verificacao is not None
-                self.controller._worker_pre_verificacao.wait(5000)
-                self.app.processEvents()
-                assert self.controller._worker_pr is not None
-                self.controller._worker_pr.wait(5000)
-                self.app.processEvents()
-            finally:
-                timer.stop()
-
-            self.assertEqual(eventos_dialogo, ["publish_dialog", "sucesso"])
-            self.assertEqual(len(servico_fake.submissoes_registradas), 1)
-            self.assertNotEqual(
-                servico_fake.submissoes_registradas[0]["branch"], "edicao-meu_croqui-1234"
-            )
-            self.assertEqual(
-                self.controller._ler_meta_experimental().get("pull_request_fork_owner"),
-                "aresta-climb",
-            )
-            self.assertEqual(parent.pausas_disco, parent.retomadas_disco)
-
-    @patch("editor.controllers.publish_controller.DialogoSucessoPR")
-    @patch("editor.controllers.publish_controller.PublishController._ler_meta_experimental")
-    @patch("editor.controllers.publish_controller.PublishController._salvar_meta_experimental")
-    def test_on_sucesso_deve_exibir_dialogo_sucesso(
-        self, salvar_meta_mock, ler_meta_mock, dialog_mock_class
-    ):
-        """No sucesso, deve salvar yaml direto e abrir DialogoSucessoPR."""
-        ler_meta_mock.return_value = {}
-        self.controller.croqui_data = {"id": "meu_croqui"}
-
-        self.controller._on_sucesso("https://github.com/fake/pr/1", "minha_branch", "renato")
-
-        salvar_meta_mock.assert_called_once()
-        dados_salvos = salvar_meta_mock.call_args[0][0]
-        self.assertEqual(dados_salvos["pull_request_url"], "https://github.com/fake/pr/1")
-
-        # Verifica se o dialogo foi aberto com a mensagem de criacao
-        dialog_mock_class.assert_called_once_with(
-            "https://github.com/fake/pr/1",
-            self.parent_mock,
-            titulo="Sucesso",
-            mensagem_personalizada="Proposta de mudança publicada com sucesso!",
-        )
-
-    @patch("editor.controllers.publish_controller.DialogoSucessoPR")
-    @patch("editor.controllers.publish_controller.PublishController._ler_meta_experimental")
-    @patch("editor.controllers.publish_controller.PublishController._salvar_meta_experimental")
-    def test_on_sucesso_deve_exibir_dialogo_sucesso_para_atualizacao(
-        self, salvar_meta_mock, ler_meta_mock, dialog_mock_class
-    ):
-        """Ao receber 'atualizado', deve ler a URL original do YAML e usar msg de atualizacao."""
-        ler_meta_mock.return_value = {"pull_request_url": "https://github.com/fake/pr/existente"}
-        self.controller.croqui_data = {"id": "meu_croqui"}
-
-        self.controller._on_sucesso("atualizado", "branch_existente", "renato")
-
-        salvar_meta_mock.assert_called_once()
-        dados_salvos = salvar_meta_mock.call_args[0][0]
-        self.assertEqual(dados_salvos["pull_request_branch"], "branch_existente")
-        self.assertEqual(dados_salvos["pull_request_fork_owner"], "renato")
-        self.assertEqual(dados_salvos["pull_request_url"], "https://github.com/fake/pr/existente")
-
-        dialog_mock_class.assert_called_once_with(
-            "https://github.com/fake/pr/existente",
-            self.parent_mock,
-            titulo="Sucesso",
-            mensagem_personalizada="Proposta de mudança atualizada com sucesso!",
-        )
-        dialog_mock = dialog_mock_class.return_value
-        dialog_mock.exec.assert_called_once()
-
-    def test_on_aviso_deve_exibir_dialogo_sucesso(self):
-        """Quando ocorre aviso com PR vinculada, fecha o progresso e exibe DialogoSucessoPR real."""
-        from PySide6.QtCore import QTimer
-        from PySide6.QtWidgets import QProgressDialog
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            raiz = Path(tmpdir)
-            parent = _JanelaParentFake()
-            self.controller.parent = parent
-            self.controller.workspace.caminho_raiz = raiz
-            self.controller._salvar_meta_experimental(
-                {"pull_request_url": "https://github.com/fake/pr/1"}
-            )
-            progresso = QProgressDialog("Enviando...", "", 0, 100, parent)
-            progresso.show()
-            self.controller.progresso_pr = progresso
-
-            mensagem_aviso = "Nenhuma alteração foi detectada."
-            dialogos: list[tuple[str, str, str]] = []
-
-            def _fechar_dialogo() -> None:
-                w = QApplication.activeModalWidget()
-                if isinstance(w, DialogoSucessoPR):
-                    dialogos.append((w.pr_url, w.windowTitle(), w.label_mensagem.text()))
-                    w.accept()
-
-            timer = QTimer(parent)
-            timer.timeout.connect(_fechar_dialogo)
-            timer.start(15)
-            try:
-                self.controller._on_aviso(mensagem_aviso)
-            finally:
-                timer.stop()
-
-            self.assertIsNone(self.controller.progresso_pr)
-            self.assertFalse(progresso.isVisible())
-            self.assertEqual(
-                dialogos,
-                [("https://github.com/fake/pr/1", "Tudo Atualizado", mensagem_aviso)],
-            )
-
-    @patch("editor.controllers.publish_controller.DialogoSucessoPR")
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    @patch("editor.controllers.publish_controller.PublishController._ler_meta_experimental")
-    def test_on_aviso_sem_pr_url_exibe_information(
-        self, ler_meta_mock, messagebox_mock, dialog_mock_class
-    ):
-        """Testa aviso sem PR salvo exibindo QMessageBox.information."""
-        ler_meta_mock.return_value = {}
-        self.controller.progresso_pr = MagicMock()
-
-        self.controller._on_aviso("Aviso sem PR")
-
-        messagebox_mock.information.assert_called_once_with(
-            self.parent_mock, "Tudo Atualizado", "Aviso sem PR"
-        )
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_on_erro_exibe_critical(self, messagebox_mock):
-        """Testa exibição de erro crítico no callback _on_erro."""
-        self.controller.progresso_pr = MagicMock()
-        self.controller._on_erro("Erro de teste na publicação")
-        messagebox_mock.critical.assert_called_once_with(
-            self.parent_mock,
-            "Erro na Publicação",
-            "Falha ao enviar proposta de mudança:\nErro de teste na publicação",
-        )
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_on_erro_exibe_critical_com_arquivos_fora_do_escopo(self, messagebox_mock):
-        """Testa exibição de erro crítico enriquecido com arquivos fora do escopo."""
-        self.controller.progresso_pr = MagicMock()
-        msg_erro = (
-            "Erro ao formalizar proposta de mudança no GitHub (400):\n"
-            "Violação de segurança: apenas alterações dentro da pasta 'database/' são permitidas. A branch foi removida.\n\n"
-            "Arquivos fora do escopo permitidos:\n"
-            "• README.md\n"
-            "• uv.lock"
-        )
-        self.controller._on_erro(msg_erro)
-        messagebox_mock.critical.assert_called_once()
-        texto_exibido = messagebox_mock.critical.call_args[0][2]
-        self.assertIn("Arquivos fora do escopo permitidos:", texto_exibido)
-        self.assertIn("• README.md", texto_exibido)
-        self.assertIn("• uv.lock", texto_exibido)
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_on_erro_sessao_expirada_exibe_warning(self, messagebox_mock):
-        """Testa exibição de warning quando a sessão do usuário estiver expirada."""
-        self.controller.progresso_pr = MagicMock()
-        self.controller._on_erro("Sessão expirada. Por favor, entre novamente no app.")
-        messagebox_mock.warning.assert_called_once()
-        self.assertIn("Sessão Expirada", messagebox_mock.warning.call_args[0][1])
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_iniciar_publicacao_bloqueia_quando_detectada_atualizacao_na_store(
-        self, messagebox_mock
-    ):
-        """Se o ServicoLoja detectar nova versão, deve bloquear a publicação e permitir atualizar."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-
-        self.controller.servico_loja = MagicMock()
-        res = ResultadoAtualizacao(
-            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, versao_disponivel="2.0.0.0"
-        )
-        self.controller.servico_loja.verificar_atualizacoes_disponiveis.return_value = res
-
-        # Simula usuário clicando no botão de atualizar (Sim/Ok)
-        messagebox_mock.warning.return_value = QMessageBox.StandardButton.Ok
-
-        self.controller.iniciar_publicacao()
-        self._aguardar_verificacao_atualizacao()
-
-        self.controller.servico_loja.verificar_atualizacoes_disponiveis.assert_called_once()
-        messagebox_mock.warning.assert_called_once()
-        self.controller.servico_loja.solicitar_instalacao_atualizacao.assert_called_once_with(res)
-        # O histórico nem deve ter sido checado para salvar
-        self.historico_mock.obter_pilha().isClean.assert_not_called()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_iniciar_publicacao_bloqueia_e_cancela_se_usuario_recusar_atualizar(
-        self, messagebox_mock
-    ):
-        """Se o usuário cancelar o diálogo de atualização da Store, não chama a instalação."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-
-        self.controller.servico_loja = MagicMock()
-        res = ResultadoAtualizacao(
-            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, versao_disponivel="2.0.0.0"
-        )
-        self.controller.servico_loja.verificar_atualizacoes_disponiveis.return_value = res
-
-        # Simula usuário clicando em Cancelar
-        messagebox_mock.warning.return_value = QMessageBox.StandardButton.Cancel
-
-        self.controller.iniciar_publicacao()
-        self._aguardar_verificacao_atualizacao()
-
-        messagebox_mock.warning.assert_called_once()
-        self.controller.servico_loja.solicitar_instalacao_atualizacao.assert_not_called()
-        self.historico_mock.obter_pilha().isClean.assert_not_called()
-
-    @patch.object(PublishController, "_prosseguir_publicacao")
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_iniciar_publicacao_bypass_quando_fora_da_store(self, messagebox_mock, mock_prosseguir):
-        """Quando fora da Store (NAO_APLICAVEL), deve prosseguir com a verificação de histórico/salvamento."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-
-        self.controller.servico_loja = MagicMock()
-        self.controller.servico_loja.verificar_atualizacoes_disponiveis.return_value = (
-            ResultadoAtualizacao(status=StatusAtualizacao.NAO_APLICAVEL)
-        )
-
-        self.controller.iniciar_publicacao()
-        self._aguardar_verificacao_atualizacao()
-
-        self.controller.servico_loja.verificar_atualizacoes_disponiveis.assert_called_once()
-        # Segue para checar o histórico e prosseguir normalmente
-        self.historico_mock.obter_pilha().isClean.assert_called_once()
-        mock_prosseguir.assert_called_once()
-
-    @patch.object(PublishController, "_prosseguir_publicacao")
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_iniciar_publicacao_bypass_em_erro_de_conexao(self, messagebox_mock, mock_prosseguir):
-        """Em caso de falha de conexão na checagem da Store (ERRO_CHECAGEM), concede fallback aberto."""
-        from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-
-        self.controller.servico_loja = MagicMock()
-        self.controller.servico_loja.verificar_atualizacoes_disponiveis.return_value = (
-            ResultadoAtualizacao(status=StatusAtualizacao.ERRO_CHECAGEM, mensagem="Timeout")
-        )
-
-        self.controller.iniciar_publicacao()
-        self._aguardar_verificacao_atualizacao()
-
-        self.controller.servico_loja.verificar_atualizacoes_disponiveis.assert_called_once()
-        self.historico_mock.obter_pilha().isClean.assert_called_once()
-        mock_prosseguir.assert_called_once()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_iniciar_publicacao_bloqueia_se_houver_erro_de_compilacao_e_usuario_recusar(
-        self, messagebox_mock
-    ):
-        """Se a compilação do croqui falhar com erro e o usuário recusar envio, não deve prosseguir."""
-        from PySide6.QtWidgets import QMessageBox
-
-        messagebox_mock.StandardButton = QMessageBox.StandardButton
-        messagebox_mock.question.return_value = QMessageBox.StandardButton.No
-
-        self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
-            Path("/fake"),
-            ["[ERRO] Campo obrigatório ausente no croqui.yaml"],
-        )
-        self.controller.croqui_data = {"id": "meu_croqui"}
-
-        with patch.object(self.controller, "_prosseguir_publicacao") as mock_prosseguir:
-            self.controller.iniciar_publicacao()
-            self._aguardar_verificacao_atualizacao()
-
-            messagebox_mock.question.assert_called_once()
-            self.assertIn("possui erros de compilação", messagebox_mock.question.call_args[0][2])
-            mock_prosseguir.assert_not_called()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_iniciar_publicacao_prossegue_se_houver_erro_mas_usuario_confirmar(
-        self, messagebox_mock
-    ):
-        """Se a compilação do croqui falhar com erro mas o usuário confirmar envio, deve prosseguir."""
-        from PySide6.QtWidgets import QMessageBox
-
-        messagebox_mock.StandardButton = QMessageBox.StandardButton
-        messagebox_mock.question.return_value = QMessageBox.StandardButton.Yes
-
-        self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
-            Path("/fake"),
-            ["[ERRO] Campo obrigatório ausente no croqui.yaml"],
-        )
-        self.controller.croqui_data = {"id": "meu_croqui"}
-
-        with patch.object(self.controller, "_prosseguir_publicacao") as mock_prosseguir:
-            self.controller.iniciar_publicacao()
-            self._aguardar_verificacao_atualizacao()
-
-            messagebox_mock.question.assert_called_once()
-            mock_prosseguir.assert_called_once()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_iniciar_publicacao_bloqueia_se_compilacao_lancar_excecao_e_usuario_recusar(
-        self, messagebox_mock
-    ):
-        """Se a compilação lançar exceção e o usuário recusar, deve exibir question e bloquear."""
-        from PySide6.QtWidgets import QMessageBox
-
-        messagebox_mock.StandardButton = QMessageBox.StandardButton
-        messagebox_mock.question.return_value = QMessageBox.StandardButton.No
-
-        self.controller.workspace.processar_renomeacao_e_compilacao.side_effect = Exception(
-            "Falha grave de parser"
-        )
-        self.controller.croqui_data = {"id": "meu_croqui"}
-
-        with patch.object(self.controller, "_prosseguir_publicacao") as mock_prosseguir:
-            self.controller.iniciar_publicacao()
-            self._aguardar_verificacao_atualizacao()
-
-            messagebox_mock.question.assert_called_once()
-            self.assertIn(
-                "Ocorreu um erro ao validar a compilação", messagebox_mock.question.call_args[0][2]
-            )
-            mock_prosseguir.assert_not_called()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_validar_compilacao_limpa_com_retorno_triplo(self, messagebox_mock):
-        """Valida que o retorno de 3 elementos (Path, list[str], bool) é tratado sem erro de desempacotamento."""
-        self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
-            Path("/fake"),
-            [],
-            False,
-        )
-        self.controller.croqui_data = {"id": "meu_croqui"}
-        self.assertTrue(self.controller._validar_compilacao_limpa())
-        messagebox_mock.critical.assert_not_called()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_validar_compilacao_limpa_com_retorno_triplo_com_erros(self, messagebox_mock):
-        """Valida que erros na lista solicitam confirmação e retornam False se o usuário cancelar."""
-        from PySide6.QtWidgets import QMessageBox
-
-        messagebox_mock.StandardButton = QMessageBox.StandardButton
-        messagebox_mock.question.return_value = QMessageBox.StandardButton.No
-
-        self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
-            Path("/fake"),
-            ["[ERRO] Falha de validação"],
-            False,
-        )
-        self.controller.croqui_data = {"id": "meu_croqui"}
-        self.assertFalse(self.controller._validar_compilacao_limpa())
-        messagebox_mock.question.assert_called_once()
-        self.assertIn("possui erros de compilação", messagebox_mock.question.call_args[0][2])
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_validar_compilacao_limpa_com_erros_usuario_confirma_envio(self, messagebox_mock):
-        """Valida que se o usuário confirmar o envio com erros de compilação, o método retorna True."""
-        from PySide6.QtWidgets import QMessageBox
-
-        messagebox_mock.StandardButton = QMessageBox.StandardButton
-        messagebox_mock.question.return_value = QMessageBox.StandardButton.Yes
-
-        self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
-            Path("/fake"),
-            ["[ERRO] Falha de validação"],
-            False,
-        )
-        self.controller.croqui_data = {"id": "meu_croqui"}
-        self.assertTrue(self.controller._validar_compilacao_limpa())
-        messagebox_mock.question.assert_called_once()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_validar_compilacao_limpa_com_ferros_sem_erro(self, messagebox_mock):
-        """Valida que menção a 'ferros' em mensagens normais não bloqueia a submissão."""
-        self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
-            Path("/fake"),
-            ["[br_mg_ferros_ferros] (1/1)", "  Gerando thumbnail: imagens/capa_p0_i0.webp"],
-            False,
-        )
-        self.controller.croqui_data = {"id": "br_mg_ferros_ferros"}
-        self.assertTrue(self.controller._validar_compilacao_limpa())
-        messagebox_mock.critical.assert_not_called()
-
-    @patch("editor.views.dialogos_mensagem.QMessageBox")
-    def test_validar_compilacao_limpa_com_retorno_duplo(self, messagebox_mock):
-        """Garante compatibilidade retroativa com workspaces que retornam tupla de 2 elementos."""
-        self.controller.workspace.processar_renomeacao_e_compilacao.return_value = (
-            Path("/fake"),
-            [],
-        )
-        self.controller.croqui_data = {"id": "meu_croqui"}
-        self.assertTrue(self.controller._validar_compilacao_limpa())
-        messagebox_mock.critical.assert_not_called()
-
-    def test_obter_resumo_arquivos_com_servico_injetado(self):
-        """Testa _obter_resumo_arquivos delegando para servico_submissao."""
-        self.controller.servico_submissao = MagicMock()
-        self.controller.servico_submissao.obter_arquivos_modificados.return_value = [
-            "croqui.yaml",
-            "imagens/nova_foto.jpg",
-        ]
-        self.controller.croqui_data = {"id": "meu_croqui"}
-        self.controller.workspace.obter_caminho_database.return_value = Path("/fake/dir")
-
-        with patch("pathlib.Path.is_dir", return_value=True):
-            resumo = self.controller._obter_resumo_arquivos()
-            self.assertEqual(resumo, ["croqui.yaml", "imagens/nova_foto.jpg"])
-            self.controller.servico_submissao.obter_arquivos_modificados.assert_called_once_with(
-                Path("/fake/dir"), "meu_croqui"
-            )
-
-    def test_obter_resumo_arquivos_com_storage_fallback(self):
-        """Testa instanciação automática de ServicoSubmissao a partir do storage."""
-        self.controller.servico_submissao = None
-        self.controller.storage.obter_caminho_base_repo.return_value = Path("/fake/repo")
-        self.controller.croqui_data = {"id": "meu_croqui"}
-        self.controller.workspace.obter_caminho_database.return_value = Path("/fake/dir")
-
-        with patch("pathlib.Path.is_dir", return_value=True):
-            with patch(
-                "editor.core.servico_submissao.ServicoSubmissao.obter_arquivos_modificados",
-                return_value=["croqui.yaml"],
-            ):
-                resumo = self.controller._obter_resumo_arquivos()
-                self.assertEqual(resumo, ["croqui.yaml"])
-
-    def test_obter_resumo_arquivos_sem_database_ou_id(self):
-        """Testa retorno vazio quando caminho_db ou id_croqui não existem."""
-        self.controller.croqui_data = None
-        self.controller.workspace.caminho_raiz = None
-        self.controller.workspace.obter_caminho_database.return_value = None
-        self.assertEqual(self.controller._obter_resumo_arquivos(), [])
-
-        # Sem método obter_caminho_database no workspace
-        self.controller.workspace = MagicMock(spec=[])
-        self.assertEqual(self.controller._obter_resumo_arquivos(), [])
-
-        # caminho_db não é diretório
-        self.controller.workspace = MagicMock()
-        self.controller.workspace.obter_caminho_database.return_value = Path("/nao_diretorio")
-        with patch("pathlib.Path.is_dir", return_value=False):
-            self.assertEqual(self.controller._obter_resumo_arquivos(), [])
-
-        # storage sem obter_caminho_base_repo
-        self.controller.croqui_data = {"id": "croqui"}
-        self.controller.servico_submissao = None
-        self.controller.storage = MagicMock(spec=[])
-        with patch("pathlib.Path.is_dir", return_value=True):
-            self.assertEqual(self.controller._obter_resumo_arquivos(), [])
-
-    def test_publish_dialog_com_resumo_arquivos(self):
-        """Testa instanciação do PublishDialog com lista de arquivos e DCO."""
-        dialogo = PublishDialog(
-            titulo_padrao="Meu Croqui",
-            resumo_arquivos=["croqui.yaml", "foto.jpg"],
-        )
-        self.assertEqual(dialogo.windowTitle(), "Enviar Proposta de Mudança")
-        self.assertEqual(dialogo.edit_titulo.text(), "Croqui: Meu Croqui")
-        dados = dialogo.obter_dados()
-        self.assertEqual(dados["titulo"], "Croqui: Meu Croqui")
-
-        # Verifica se o link do DCO aponta para CONTRIBUINDO.md
-        labels = [c for c in dialogo.findChildren(QLabel) if "CONTRIBUINDO.md" in c.text()]
-        self.assertTrue(len(labels) > 0)
-        self.assertIn(
-            "https://github.com/aresta-climb/aresta_db/blob/main/CONTRIBUINDO.md", labels[0].text()
-        )
-
-    def test_deve_abrir_dialogo_se_pr_retornar_404(self):
-        """Se o status do PR retornar 404 na API pública, _verificar_pr_aberta_no_github retorna False."""
-        import json
-        import threading
-        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-
-        from editor.controllers.publish_controller import _verificar_pr_aberta_no_github
-
-        class _Handler404(BaseHTTPRequestHandler):
-            def do_GET(self) -> None:
-                corpo = json.dumps({"message": "Not Found"}).encode("utf-8")
-                self.send_response(404)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(corpo)))
-                self.end_headers()
-                self.wfile.write(corpo)
-
-            def log_message(self, format: str, *args: object) -> None:
-                _ = (format, args)
-
-        servidor = ThreadingHTTPServer(("127.0.0.1", 0), _Handler404)
-        porta = servidor.server_address[1]
-        thread = threading.Thread(target=servidor.serve_forever, daemon=True)
-        thread.start()
-        try:
-            self.assertFalse(
-                _verificar_pr_aberta_no_github(
-                    "https://github.com/aresta-climb/aresta_db/pull/999",
-                    url_api_github=f"http://127.0.0.1:{porta}",
-                )
-            )
-        finally:
-            servidor.shutdown()
-            servidor.server_close()
-            thread.join(timeout=2.0)
-
-    def test_init_com_auth_none_instancia_gerenciador_sessao(self):
-        """PublishController(workspace, auth=None) deve instanciar GerenciadorSessao padrão."""
-        controller = PublishController(
-            workspace=self.workspace_mock,
-            auth=None,
-            historico=self.historico_mock,
-            storage=self.storage_mock,
-            parent=self.parent_mock,
-        )
-        self.assertIsNotNone(controller.auth)
-
-    @patch("editor.controllers.publish_controller.QProgressDialog")
-    @patch("editor.controllers.publish_controller.PublishDialog")
-    @patch("editor.controllers.publish_controller.TarefaPublicacao")
-    def test_prosseguir_publicacao_com_obter_sessao(
-        self, tarefa_mock_class, dialog_mock_class, progress_mock
-    ):
-        """Testa _prosseguir_publicacao quando auth tem método obter_sessao."""
-        dialog_mock = dialog_mock_class.return_value
-        dialog_mock.exec.return_value = 1
-        dialog_mock.obter_dados.return_value = {"titulo": "T", "descricao": "D"}
-
-        mock_sessao = MagicMock()
-        mock_sessao.jwt_supabase = "jwt_ativo"
-        self.controller.auth = MagicMock(spec=["obter_sessao"])
-        self.controller.auth.obter_sessao.return_value = mock_sessao
-
-        self.controller._prosseguir_publicacao()
-
-        args, kwargs = tarefa_mock_class.call_args
-        self.assertEqual(kwargs.get("token"), "jwt_ativo")
-        self.assertEqual(kwargs.get("sessao"), mock_sessao)
-
-    @patch("editor.controllers.publish_controller.QProgressDialog")
-    @patch("editor.controllers.publish_controller.PublishDialog")
-    @patch("editor.controllers.publish_controller.TarefaPublicacao")
-    def test_prosseguir_publicacao_sem_croqui_data_usa_caminho_raiz(
-        self, tarefa_mock_class, dialog_mock_class, progress_mock
-    ):
-        """Quando croqui_data é None, usa o nome do caminho_raiz."""
-        self.controller.croqui_data = None
-        self.controller.workspace.caminho_raiz = Path("/caminho/meu_croqui_pasta")
-
-        self.controller.auth = MagicMock(spec=["obter_sessao"])
-        self.controller.auth.obter_sessao.return_value = None
-
-        dialog_mock = dialog_mock_class.return_value
-        dialog_mock.exec.return_value = 1
-        dialog_mock.obter_dados.return_value = {"titulo": "T", "descricao": "D"}
-
-        self.controller._prosseguir_publicacao()
-
-        # Verifica se o diálogo foi chamado com o nome da pasta como título padrão
-        dialog_mock_class.assert_called_once_with(
-            titulo_padrao="meu_croqui_pasta",
-            resumo_arquivos=unittest.mock.ANY,
-            parent=self.parent_mock,
-        )
-
-    def test_obter_resumo_arquivos_sem_id_croqui(self):
-        """Quando id_croqui for vazio, deve retornar lista vazia."""
-        mock_dir = MagicMock(spec=Path)
-        mock_dir.is_dir.return_value = True
-        self.controller.workspace.obter_caminho_database.return_value = mock_dir
-        self.controller.croqui_data = {}
-        self.controller.workspace.caminho_raiz = None
-        self.assertEqual(self.controller._obter_resumo_arquivos(), [])
-
-    @patch("editor.controllers.publish_controller.QProgressDialog")
-    @patch("editor.controllers.publish_controller.PublishDialog")
-    @patch("editor.controllers.publish_controller.TarefaPublicacao")
-    def test_prosseguir_publicacao_com_recuperar_token(
-        self, tarefa_mock_class, dialog_mock_class, progress_mock
-    ):
-        """Testa _iniciar_worker quando auth possui apenas recuperar_token."""
-        dialog_mock = dialog_mock_class.return_value
-        dialog_mock.exec.return_value = 1
-        dialog_mock.obter_dados.return_value = {"titulo": "T", "descricao": "D"}
-
-        self.controller.auth = MagicMock(spec=["recuperar_token"])
-        self.controller.auth.recuperar_token.return_value = "token_legado"
-
-        self.controller._prosseguir_publicacao()
-
-        args, kwargs = tarefa_mock_class.call_args
-        self.assertEqual(kwargs.get("token"), "token_legado")
-        self.assertIsNone(kwargs.get("sessao"))
-
-    @patch("editor.controllers.publish_controller.DialogoSucessoPR")
-    def test_on_sucesso_fecha_progresso_pr(self, dialogo_mock_class):
-        """Garante que self.progresso_pr é fechado em _on_sucesso se estiver ativo."""
-        mock_progresso = MagicMock()
-        self.controller.progresso_pr = mock_progresso
-        self.controller._on_sucesso("https://github.com/fake/pr/1", "branch_teste", "usuario_teste")
-        mock_progresso.close.assert_called_once()
-
-
 class _WorkspaceExperimentalComMensagens:
-    """Workspace experimental real em disco temporário com controle determinístico das mensagens de compilação."""
+    """Workspace experimental real em disco temporário com controle determinístico da compilação."""
 
     def __init__(
         self,
@@ -900,16 +62,19 @@ class _WorkspaceExperimentalComMensagens:
         mensagens_compilacao: list[str] | None = None,
         erro_compilacao: Exception | None = None,
         pode_publicar: bool = True,
+        retorno_duplo: bool = False,
     ) -> None:
-        self.caminho_raiz = caminho_raiz
+        self.caminho_raiz: Path | None = caminho_raiz
         self._id_croqui = id_croqui
         self._mensagens = list(mensagens_compilacao or [])
         self._erro_compilacao = erro_compilacao
         self._pode_publicar = pode_publicar
+        self._retorno_duplo = retorno_duplo
         self.compilacoes = 0
-        (self.caminho_raiz / "database").mkdir(parents=True, exist_ok=True)
+        (caminho_raiz / "database").mkdir(parents=True, exist_ok=True)
 
     def obter_caminho_database(self) -> Path:
+        assert self.caminho_raiz is not None
         return self.caminho_raiz / "database"
 
     def can_publish_pr(self) -> bool:
@@ -919,35 +84,70 @@ class _WorkspaceExperimentalComMensagens:
         return self._id_croqui
 
     def obter_commit_base_sha(self) -> str:
+        if self.caminho_raiz is None:
+            return ""
         yaml_meta = self.caminho_raiz / "croqui_experimental.yaml"
         if yaml_meta.is_file():
-            from editor.core.serializacao_util import carregar_yaml
-
             dados = carregar_yaml(yaml_meta.read_text(encoding="utf-8"))
             if isinstance(dados, dict):
                 return str(dados.get("commit_base_sha") or "").strip()
         return ""
 
-    def processar_renomeacao_e_compilacao(self, novo_id: str, id_atual: str, _storage: Any):
+    def processar_renomeacao_e_compilacao(
+        self, novo_id: str, id_atual: str, _storage: Any
+    ) -> tuple[Any, ...]:
         _ = (novo_id, id_atual)
         self.compilacoes += 1
         if self._erro_compilacao is not None:
             raise self._erro_compilacao
+        if self._retorno_duplo:
+            return self.caminho_raiz, list(self._mensagens)
         return self.caminho_raiz, list(self._mensagens), False
 
 
-class _JanelaParentFake(QWidget):
-    """Janela Qt real mínima para verificar notificação, pausa de disco e recarga assíncrona."""
+class _WorkspaceMinimoSemHooks:
+    """Workspace mínimo sem caminho_raiz, commit_base_sha ou compilação para testar guardas."""
 
-    def __init__(self, croqui_data: dict[str, Any] | None = None) -> None:
+    def __init__(self, caminho_database: Path | None = None) -> None:
+        self._caminho_database = caminho_database
+
+    def obter_caminho_database(self) -> Path | None:
+        return self._caminho_database
+
+
+class _WorkspaceSemDatabase:
+    """Workspace sem atributo obter_caminho_database nem caminho_raiz."""
+
+
+class _JanelaParentFake(QWidget):
+    """Janela Qt real mínima para verificar notificação, pausa de disco, salvamento e recarga."""
+
+    def __init__(
+        self,
+        croqui_data: dict[str, Any] | None = None,
+        ao_salvar: Callable[[Callable[[], None] | None], None] | None = None,
+    ) -> None:
         super().__init__()
-        self.croqui_data = croqui_data or {"id": "br_mg_teste_pr", "nome": "Pico Teste PR"}
+        self.croqui_data = (
+            {"id": "br_mg_teste_pr", "nome": "Pico Teste PR"}
+            if croqui_data is None
+            else croqui_data
+        )
+        self._ao_salvar = ao_salvar
         self.notificacoes: list[str] = []
         self.sincronizacoes_atualizadas = 0
         self.pausas_disco = 0
         self.retomadas_disco = 0
         self.recarregamentos_disparados = 0
+        self.salvamentos_chamados = 0
         self.eventos_disco: list[str] = []
+
+    def salvar_croqui(self, callback_sucesso: Callable[[], None] | None = None) -> None:
+        self.salvamentos_chamados += 1
+        if self._ao_salvar is not None:
+            self._ao_salvar(callback_sucesso)
+        elif callback_sucesso is not None:
+            callback_sucesso()
 
     def exibir_notificacao(self, mensagem: str) -> None:
         self.notificacoes.append(mensagem)
@@ -968,9 +168,63 @@ class _JanelaParentFake(QWidget):
         self.eventos_disco.append("recarregar")
 
 
-def _criar_sessao_valida():
-    from editor.core.gerenciador_sessao import SessaoUsuario
+class _ServicoSubmissaoAtualizacaoSemUrl(ServicoSubmissaoFake):
+    """Subclasse determinística que retorna pr_url=None em atualizações e suporta erro pós-sync."""
 
+    def __init__(
+        self,
+        caminho_repo_base: Path,
+        *,
+        erro_na_submissao: str | None = None,
+        forcar_url_none_em_atualizacao: bool = True,
+    ) -> None:
+        super().__init__(caminho_repo_base=caminho_repo_base)
+        self._erro_na_submissao = erro_na_submissao
+        self._forcar_url_none_em_atualizacao = forcar_url_none_em_atualizacao
+
+    def submeter_sugestao(
+        self,
+        caminho_database_croqui: Path,
+        id_croqui: str,
+        titulo: str,
+        descricao: str,
+        sessao: SessaoUsuario,
+        branch_existente: str | None = None,
+        callback_progresso: Callable[[int, str], None] | None = None,
+        commit_base_sha: str | None = None,
+    ) -> ResultadoSubmissao:
+        if self._erro_na_submissao is not None:
+            msg = self._erro_na_submissao
+            self._erro_na_submissao = None
+            raise ErroSubmissao(msg)
+        res = super().submeter_sugestao(
+            caminho_database_croqui=caminho_database_croqui,
+            id_croqui=id_croqui,
+            titulo=titulo,
+            descricao=descricao,
+            sessao=sessao,
+            branch_existente=branch_existente,
+            callback_progresso=callback_progresso,
+            commit_base_sha=commit_base_sha,
+        )
+        if (
+            self._forcar_url_none_em_atualizacao
+            and branch_existente is not None
+            and not res.sem_alteracoes
+        ):
+            return ResultadoSubmissao(
+                sucesso=res.sucesso,
+                pr_number=None,
+                pr_url=None,
+                nome_branch=res.nome_branch,
+                mensagem="Atualizado",
+                houve_auto_merge=res.houve_auto_merge,
+                commit_base_sha_atualizado=res.commit_base_sha_atualizado,
+            )
+        return res
+
+
+def _criar_sessao_valida() -> SessaoUsuario:
     return SessaoUsuario(
         email="escalador@arestaclimb.com",
         nome_completo="Escalador Teste",
@@ -980,15 +234,986 @@ def _criar_sessao_valida():
     )
 
 
-def test_publicacao_programatica_cria_pr_atualiza_meta_e_exibe_dialogo_nao_modal(
-    qtbot, tmp_path: Path
-) -> None:
-    """Dado um croqui experimental modificado, quando publicado programaticamente, cria PR e abre diálogo não-modal."""
-    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-    from editor.core.historico import GerenciadorHistorico
-    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
-    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+def _gravar_meta_experimental(caminho_raiz: Path, meta: dict[str, Any]) -> None:
+    escrever_texto_se_modificado(
+        caminho_raiz / "croqui_experimental.yaml",
+        serializar_yaml(meta, incluir_cabecalho_spdx=False),
+    )
 
+
+def _ler_meta_experimental_disco(caminho_raiz: Path) -> dict[str, Any]:
+    yaml_meta = caminho_raiz / "croqui_experimental.yaml"
+    if not yaml_meta.is_file():
+        return {}
+    dados = carregar_yaml(yaml_meta.read_text(encoding="utf-8"))
+    return dados if isinstance(dados, dict) else {}
+
+
+def _aguardar_controller_ocioso(qtbot: Any, ctrl: PublishController) -> None:
+    def _ocioso() -> bool:
+        return (
+            ctrl._worker_verificacao_atualizacao is None
+            and ctrl._worker_pre_verificacao is None
+            and ctrl._worker_conflito is None
+            and ctrl._worker_pr is None
+            and not ctrl._workers_finalizando
+        )
+
+    qtbot.waitUntil(_ocioso, timeout=5000)
+
+
+def test_dialogo_sucesso_pr_abrir_link(qtbot: Any) -> None:
+    """Testa abertura de link externo no DialogoSucessoPR via provedor fake."""
+    dialogo = DialogoSucessoPR(pr_url="https://github.com/fake/pr/1")
+    qtbot.addWidget(dialogo)
+    with usar_dialogos_sistema_fake() as provedor:
+        dialogo.abrir_link()
+        assert provedor.urls_abertas == ["https://github.com/fake/pr/1"]
+
+
+def test_publish_dialog_com_resumo_arquivos(qtbot: Any) -> None:
+    """Testa instanciação do PublishDialog com lista de arquivos e link DCO."""
+    dialogo = PublishDialog(
+        titulo_padrao="Meu Croqui",
+        resumo_arquivos=["croqui.yaml", "foto.jpg"],
+    )
+    qtbot.addWidget(dialogo)
+    assert dialogo.windowTitle() == "Enviar Proposta de Mudança"
+    assert dialogo.edit_titulo.text() == "Croqui: Meu Croqui"
+    dados = dialogo.obter_dados()
+    assert dados["titulo"] == "Croqui: Meu Croqui"
+
+    labels = [c for c in dialogo.findChildren(QLabel) if "CONTRIBUINDO.md" in c.text()]
+    assert len(labels) > 0
+    assert "https://github.com/aresta-climb/aresta_db/blob/main/CONTRIBUINDO.md" in labels[0].text()
+
+
+def test_extrair_numero_pr_casos_validos_e_invalidos() -> None:
+    """Valida extração do número de PR a partir de URLs válidas, vazias ou sem segmento /pull/."""
+    assert extrair_numero_pr("https://github.com/aresta-climb/aresta_db/pull/123") == 123
+    assert extrair_numero_pr("http://127.0.0.1/pull/7/") == 7
+    assert extrair_numero_pr("") is None
+    assert extrair_numero_pr(None) is None
+    assert extrair_numero_pr("https://github.com/aresta-climb/aresta_db/issues/9") is None
+
+
+def test_verificar_pr_aberta_no_github_status_200_404_500_rede_e_url_sem_pull() -> None:
+    """Valida consulta HTTP real em servidor loopback para 200 open/closed, 404, 500 e erro de rede."""
+    assert (
+        _verificar_pr_aberta_no_github("https://github.com/aresta-climb/aresta_db/issues/1") is True
+    )
+
+    class _HandlerPrStatus(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if self.path.endswith("/pulls/42"):
+                corpo = json.dumps({"state": "open"}).encode("utf-8")
+                self.send_response(200)
+            elif self.path.endswith("/pulls/43"):
+                corpo = json.dumps({"state": "closed"}).encode("utf-8")
+                self.send_response(200)
+            elif self.path.endswith("/pulls/999"):
+                corpo = json.dumps({"message": "Not Found"}).encode("utf-8")
+                self.send_response(404)
+            else:
+                corpo = json.dumps({"message": "Server Error"}).encode("utf-8")
+                self.send_response(500)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+
+        def log_message(self, format: str, *args: object) -> None:
+            _ = (format, args)
+
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), _HandlerPrStatus)
+    porta = servidor.server_address[1]
+    thread = threading.Thread(target=servidor.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{porta}"
+        assert (
+            _verificar_pr_aberta_no_github(
+                "https://github.com/aresta-climb/aresta_db/pull/42", url_api_github=base
+            )
+            is True
+        )
+        assert (
+            _verificar_pr_aberta_no_github(
+                "https://github.com/aresta-climb/aresta_db/pull/43", url_api_github=base
+            )
+            is False
+        )
+        assert (
+            _verificar_pr_aberta_no_github(
+                "https://github.com/aresta-climb/aresta_db/pull/999", url_api_github=base
+            )
+            is False
+        )
+        assert (
+            _verificar_pr_aberta_no_github(
+                "https://github.com/aresta-climb/aresta_db/pull/500", url_api_github=base
+            )
+            is True
+        )
+    finally:
+        servidor.shutdown()
+        servidor.server_close()
+        thread.join(timeout=2.0)
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        porta_fechada = sock.getsockname()[1]
+
+    assert (
+        _verificar_pr_aberta_no_github(
+            "https://github.com/aresta-climb/aresta_db/pull/1",
+            url_api_github=f"http://127.0.0.1:{porta_fechada}",
+            timeout=1.0,
+        )
+        is True
+    )
+
+
+def test_init_com_auth_none_instancia_gerenciador_sessao_e_ignora_publicacao_sem_auth(
+    tmp_path: Path,
+) -> None:
+    """PublishController(auth=None) cria GerenciadorSessao padrão; auth/workspace None abortam."""
+    ws = _WorkspaceExperimentalComMensagens(tmp_path / "exp_init")
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    ctrl = PublishController(
+        workspace=ws,
+        auth=None,
+        historico=GerenciadorHistorico(),
+        servico_loja=loja,
+    )
+    assert ctrl.auth is not None
+
+    ctrl.auth = None
+    ctrl.iniciar_publicacao()
+    assert ctrl._worker_verificacao_atualizacao is None
+
+    ctrl.auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+    ctrl.workspace = None
+    ctrl.iniciar_publicacao()
+    assert ctrl._worker_verificacao_atualizacao is None
+
+
+def test_iniciar_publicacao_guarda_atualizacao_store_aceita_recusa_bypass_e_erro(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Valida bloqueio por atualização na Store (aceita/recusa) e bypass em NAO_APLICAVEL/ERRO_CHECAGEM."""
+    ws = _WorkspaceExperimentalComMensagens(tmp_path / "exp_store")
+    parent = _JanelaParentFake()
+    qtbot.addWidget(parent)
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+    historico = GerenciadorHistorico()
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    ctrl = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=historico,
+        parent=parent,
+        servico_loja=loja,
+    )
+
+    res_update = ResultadoAtualizacao(
+        status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL, versao_disponivel="2.0.0.0"
+    )
+    loja.configurar_resultado_atualizacao(res_update)
+
+    # 1. Usuário confirma atualização -> solicita instalação e não segue
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_aviso(BotaoPadrao.Ok)
+        ctrl.iniciar_publicacao()
+        _aguardar_controller_ocioso(qtbot, ctrl)
+        assert len(provedor.avisos) == 1
+        assert "2.0.0.0" in provedor.avisos[0].mensagem
+        assert loja.instalacoes_solicitadas == [res_update]
+
+    # 2. Usuário cancela atualização -> não solicita instalação
+    loja.instalacoes_solicitadas.clear()
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_aviso(BotaoPadrao.Cancel)
+        ctrl.iniciar_publicacao()
+        _aguardar_controller_ocioso(qtbot, ctrl)
+        assert len(provedor.avisos) == 1
+        assert loja.instalacoes_solicitadas == []
+
+    # 3. NAO_APLICAVEL e ERRO_CHECAGEM liberam abertura do PublishDialog
+    for status in (StatusAtualizacao.NAO_APLICAVEL, StatusAtualizacao.ERRO_CHECAGEM):
+        loja.configurar_resultado_atualizacao(
+            ResultadoAtualizacao(status=status, mensagem="Bypass")
+        )
+        dialogos_abertos: list[bool] = []
+
+        def _rejeitar_publish() -> None:
+            w = QApplication.activeModalWidget()
+            if isinstance(w, PublishDialog):
+                dialogos_abertos.append(True)
+                w.reject()
+
+        timer = QTimer(parent)
+        timer.timeout.connect(_rejeitar_publish)
+        timer.start(15)
+        try:
+            ctrl.iniciar_publicacao()
+            qtbot.waitUntil(lambda: len(dialogos_abertos) == 1, timeout=5000)
+            _aguardar_controller_ocioso(qtbot, ctrl)
+        finally:
+            timer.stop()
+        assert dialogos_abertos == [True]
+
+
+def test_iniciar_publicacao_historico_sujo_cancelar_e_confirmar_salvamento(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Com histórico sujo, pergunta se quer salvar; cancelar aborta e salvar prossegue ao diálogo."""
+    ws = _WorkspaceExperimentalComMensagens(tmp_path / "exp_hist")
+    historico = GerenciadorHistorico()
+    historico.executar(QUndoCommand("Alteração pendente"))
+
+    def _salvar_e_limpar(cb: Callable[[], None] | None) -> None:
+        historico.obter_pilha().setClean()
+        if cb is not None:
+            cb()
+
+    parent = _JanelaParentFake(ao_salvar=_salvar_e_limpar)
+    qtbot.addWidget(parent)
+    ctrl = PublishController(
+        workspace=ws,
+        auth=GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida()),
+        historico=historico,
+        parent=parent,
+        servico_loja=AdaptadorPlataformaFake(diretorio_dados=tmp_path),
+    )
+
+    # 1. Cancelar salvamento -> não chama salvar_croqui
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_confirmacao(BotaoPadrao.Cancel)
+        ctrl.iniciar_publicacao()
+        _aguardar_controller_ocioso(qtbot, ctrl)
+        assert len(provedor.confirmacoes) == 1
+        assert parent.salvamentos_chamados == 0
+
+    # 2. Confirmar salvamento -> chama salvar_croqui e abre PublishDialog
+    dialogo_visto: list[bool] = []
+
+    def _fechar_publish() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, PublishDialog):
+            dialogo_visto.append(True)
+            w.reject()
+
+    timer = QTimer(parent)
+    timer.timeout.connect(_fechar_publish)
+    timer.start(15)
+    try:
+        with usar_dialogos_sistema_fake() as provedor:
+            provedor.enfileirar_confirmacao(BotaoPadrao.Save)
+            ctrl.iniciar_publicacao()
+            qtbot.waitUntil(lambda: len(dialogo_visto) == 1, timeout=5000)
+            _aguardar_controller_ocioso(qtbot, ctrl)
+    finally:
+        timer.stop()
+
+    assert parent.salvamentos_chamados == 1
+    assert dialogo_visto == [True]
+
+
+def test_iniciar_publicacao_validacao_compilacao_tuplas_ferros_erros_e_excecao(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Valida compilação limpa (3-tupla, 2-tupla, 'ferros', sem método), erros e exceções."""
+    parent = _JanelaParentFake({"id": "br_mg_ferros_ferros", "nome": "Ferros"})
+    qtbot.addWidget(parent)
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+
+    def _executar_esperando_dialogo(ws: Any, confirmacao: Any | None = None) -> tuple[bool, Any]:
+        ctrl = PublishController(
+            workspace=ws,
+            auth=auth,
+            historico=GerenciadorHistorico(),
+            parent=parent,
+            servico_loja=loja,
+        )
+        visto = {"aberto": False}
+
+        def _rejeitar() -> None:
+            w = QApplication.activeModalWidget()
+            if isinstance(w, PublishDialog):
+                visto["aberto"] = True
+                w.reject()
+
+        timer = QTimer(parent)
+        timer.timeout.connect(_rejeitar)
+        timer.start(15)
+        try:
+            with usar_dialogos_sistema_fake() as provedor:
+                if confirmacao is not None:
+                    provedor.enfileirar_confirmacao(confirmacao)
+                ctrl.iniciar_publicacao()
+                if confirmacao is None or confirmacao == BotaoPadrao.Yes:
+                    qtbot.waitUntil(lambda: visto["aberto"], timeout=5000)
+                _aguardar_controller_ocioso(qtbot, ctrl)
+                return visto["aberto"], provedor
+        finally:
+            timer.stop()
+
+    # 1. Workspace sem processar_renomeacao_e_compilacao -> prossegue sem erro
+    aberto_min, prov_min = _executar_esperando_dialogo(_WorkspaceMinimoSemHooks(tmp_path))
+    assert aberto_min is True
+    assert prov_min.confirmacoes == []
+
+    # 2. Retorno triplo limpo e retorno duplo limpo -> prosseguem sem confirmação
+    aberto_3, prov_3 = _executar_esperando_dialogo(
+        _WorkspaceExperimentalComMensagens(tmp_path / "exp_3")
+    )
+    assert aberto_3 is True and prov_3.confirmacoes == []
+
+    aberto_2, prov_2 = _executar_esperando_dialogo(
+        _WorkspaceExperimentalComMensagens(tmp_path / "exp_2", retorno_duplo=True)
+    )
+    assert aberto_2 is True and prov_2.confirmacoes == []
+
+    # 3. Mensagem com 'ferros' não é classificada como erro
+    aberto_ferros, prov_ferros = _executar_esperando_dialogo(
+        _WorkspaceExperimentalComMensagens(
+            tmp_path / "exp_ferros",
+            mensagens_compilacao=[
+                "[br_mg_ferros_ferros] (1/1)",
+                "  Gerando thumbnail: imagens/capa_p0_i0.webp",
+            ],
+        )
+    )
+    assert aberto_ferros is True and prov_ferros.confirmacoes == []
+
+    # 4. Erro de compilação + recusa bloqueia; confirmação prossegue
+    ws_erro = _WorkspaceExperimentalComMensagens(
+        tmp_path / "exp_erro",
+        mensagens_compilacao=["[ERRO] Campo obrigatório ausente no croqui.yaml"],
+    )
+    aberto_nao, prov_nao = _executar_esperando_dialogo(ws_erro, BotaoPadrao.No)
+    assert aberto_nao is False
+    assert len(prov_nao.confirmacoes) == 1
+    assert "possui erros de compilação" in prov_nao.confirmacoes[0].mensagem
+
+    aberto_sim, prov_sim = _executar_esperando_dialogo(ws_erro, BotaoPadrao.Yes)
+    assert aberto_sim is True
+    assert len(prov_sim.confirmacoes) == 1
+
+    # 5. Exceção na compilação + recusa bloqueia; confirmação prossegue
+    ws_exc = _WorkspaceExperimentalComMensagens(
+        tmp_path / "exp_exc",
+        erro_compilacao=RuntimeError("Falha grave de parser"),
+    )
+    aberto_exc_nao, prov_exc_nao = _executar_esperando_dialogo(ws_exc, BotaoPadrao.No)
+    assert aberto_exc_nao is False
+    assert "Ocorreu um erro ao validar a compilação" in prov_exc_nao.confirmacoes[0].mensagem
+
+    aberto_exc_sim, _ = _executar_esperando_dialogo(ws_exc, BotaoPadrao.Yes)
+    assert aberto_exc_sim is True
+
+
+def test_iniciar_publicacao_nova_pr_cria_meta_dialogo_sucesso_e_variantes_auth_workspace(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Valida criação de PR pela GUI, gravação de croqui_experimental.yaml, variantes de workspace e auth."""
+    pasta_exp = tmp_path / "exp_nova_gui"
+    pasta_repo = tmp_path / "repo_nova_gui"
+    pasta_repo.mkdir()
+    ws = _WorkspaceExperimentalComMensagens(pasta_exp, id_croqui="novo_croqui")
+    (ws.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: novo_croqui\nnome: Novo\n", encoding="utf-8"
+    )
+    parent = _JanelaParentFake({"id": "novo_croqui", "nome": "Novo Croqui"})
+    qtbot.addWidget(parent)
+    servico = ServicoSubmissaoFake(caminho_repo_base=pasta_repo)
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+
+    ctrl = PublishController(
+        workspace=ws,
+        auth=GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida()),
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+    )
+
+    dialogos_sucesso: list[tuple[str, str, str]] = []
+    titulos_publish: list[str] = []
+
+    def _responder() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, PublishDialog):
+            titulos_publish.append(w.edit_titulo.text())
+            w.edit_titulo.setText("Test")
+            w.edit_descricao.setPlainText("Desc")
+            w.accept()
+        elif isinstance(w, DialogoSucessoPR):
+            dialogos_sucesso.append((w.pr_url, w.windowTitle(), w.label_mensagem.text()))
+            w.accept()
+
+    timer = QTimer(parent)
+    timer.timeout.connect(_responder)
+    timer.start(15)
+    try:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(dialogos_sucesso) == 1, timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl)
+    finally:
+        timer.stop()
+
+    assert titulos_publish == ["Croqui: Novo Croqui"]
+    assert dialogos_sucesso == [
+        (
+            "http://127.0.0.1/pull/1",
+            "Sucesso",
+            "Proposta de mudança publicada com sucesso!",
+        )
+    ]
+    assert ctrl.progresso_pr is None
+    meta = _ler_meta_experimental_disco(pasta_exp)
+    assert meta["pull_request_url"] == "http://127.0.0.1/pull/1"
+    assert meta["pull_request_branch"].startswith("edicao-novo_croqui-")
+    assert meta["pull_request_fork_owner"] == "aresta-climb"
+
+    # 2. croqui_data=None usa nome da pasta caminho_raiz como título sugerido e id_croqui
+    pasta_pasta = tmp_path / "meu_croqui_pasta"
+    ws_pasta = _WorkspaceExperimentalComMensagens(pasta_pasta, id_croqui="meu_croqui_pasta")
+    ids_capturados_sem_data: list[str] = []
+
+    class _WorkerCapturaSemData(QObject):
+        status = Signal(str)
+        progresso = Signal(int)
+        sucesso = Signal(str, str, str)
+        aviso = Signal(str)
+        erro = Signal(str)
+        finished = Signal()
+
+        def __init__(self, **kwargs: Any) -> None:
+            super().__init__()
+            ids_capturados_sem_data.append(str(kwargs.get("id_croqui")))
+
+        def start(self) -> None:
+            self.sucesso.emit("http://127.0.0.1/pull/8", "branch-pasta", "aresta-climb")
+            self.finished.emit()
+
+    ctrl_sem_data = PublishController(
+        workspace=ws_pasta,
+        auth=GerenciadorSessaoFake(sessao_inicial=None),
+        historico=GerenciadorHistorico(),
+        parent=None,
+        servico_loja=loja,
+        fabrica_tarefa_publicacao=_WorkerCapturaSemData,
+    )
+    ctrl_sem_data.croqui_data = None
+    titulos_pasta: list[str] = []
+    fechou_pasta = {"ok": False}
+
+    def _ler_e_aceitar() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, PublishDialog):
+            titulos_pasta.append(w.edit_titulo.text())
+            w.accept()
+        elif isinstance(w, DialogoSucessoPR):
+            fechou_pasta["ok"] = True
+            w.accept()
+
+    timer_p = QTimer(parent)
+    timer_p.timeout.connect(_ler_e_aceitar)
+    timer_p.start(15)
+    try:
+        ctrl_sem_data.iniciar_publicacao()
+        qtbot.waitUntil(lambda: fechou_pasta["ok"], timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl_sem_data)
+    finally:
+        timer_p.stop()
+    assert titulos_pasta == ["Croqui: meu_croqui_pasta"]
+    assert ids_capturados_sem_data == ["meu_croqui_pasta"]
+
+    # 3. Workspace sem caminho_raiz nem obter_commit_base_sha + auth legado (apenas recuperar_token) e auth vazio
+    class _AuthApenasToken:
+        def recuperar_token(self) -> str:
+            return "token_legado"
+
+    class _AuthVazio:
+        pass
+
+    for auth_variante in (_AuthApenasToken(), _AuthVazio()):
+        tokens_capturados: list[tuple[Any, Any, str]] = []
+
+        class _WorkerCaptura(QObject):
+            status = Signal(str)
+            progresso = Signal(int)
+            sucesso = Signal(str, str, str)
+            aviso = Signal(str)
+            erro = Signal(str)
+            finished = Signal()
+
+            def __init__(self, **kwargs: Any) -> None:
+                super().__init__()
+                tokens_capturados.append(
+                    (kwargs.get("token"), kwargs.get("sessao"), str(kwargs.get("id_croqui")))
+                )
+
+            def start(self) -> None:
+                self.sucesso.emit("http://127.0.0.1/pull/9", "branch-min", "aresta-climb")
+                self.finished.emit()
+
+        ctrl_var = PublishController(
+            workspace=_WorkspaceMinimoSemHooks(tmp_path),
+            auth=auth_variante,
+            historico=GerenciadorHistorico(),
+            parent=None,
+            servico_loja=loja,
+            fabrica_tarefa_publicacao=_WorkerCaptura,
+        )
+        ctrl_var.croqui_data = {}
+        ok_var = {"fechou": False}
+
+        def _aceitar_tudo() -> None:
+            w = QApplication.activeModalWidget()
+            if isinstance(w, PublishDialog):
+                w.edit_titulo.setText("T")
+                w.accept()
+            elif isinstance(w, DialogoSucessoPR):
+                ok_var["fechou"] = True
+                w.accept()
+
+        timer_v = QTimer(parent)
+        timer_v.timeout.connect(_aceitar_tudo)
+        timer_v.start(15)
+        try:
+            ctrl_var.iniciar_publicacao()
+            qtbot.waitUntil(lambda: ok_var["fechou"], timeout=5000)
+            _aguardar_controller_ocioso(qtbot, ctrl_var)
+        finally:
+            timer_v.stop()
+
+        if isinstance(auth_variante, _AuthApenasToken):
+            assert tokens_capturados == [("token_legado", None, "")]
+        else:
+            assert tokens_capturados == [(None, None, "")]
+
+
+def test_resumo_arquivos_injetado_storage_e_casos_vazios(qtbot: Any, tmp_path: Path) -> None:
+    """Valida cálculo de resumo de arquivos via serviço injetado, storage fallback e casos vazios."""
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "app_resumo")
+    storage.inicializar_diretorios()
+    repo_base = storage.obter_caminho_base_repo()
+    (repo_base / "database" / "meu_croqui").mkdir(parents=True)
+    (repo_base / "database" / "meu_croqui" / "croqui.yaml").write_text(
+        "id: meu_croqui\nnome: Antigo\n", encoding="utf-8"
+    )
+
+    pasta_exp = tmp_path / "exp_resumo"
+    ws = _WorkspaceExperimentalComMensagens(pasta_exp, id_croqui="meu_croqui")
+    (ws.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: meu_croqui\nnome: Novo\n", encoding="utf-8"
+    )
+    (ws.obter_caminho_database() / "foto.jpg").write_bytes(b"JPG")
+
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+
+    # 1. Com serviço injetado
+    ctrl_srv = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        storage=storage,
+        servico_loja=loja,
+        servico_submissao=ServicoSubmissaoFake(caminho_repo_base=repo_base),
+    )
+    ctrl_srv.croqui_data = {"id": "meu_croqui"}
+    prep_srv = ctrl_srv.preparar_publicacao_programatica()
+    assert sorted(prep_srv.arquivos_modificados) == ["croqui.yaml", "foto.jpg"]
+
+    # 2. Sem serviço injetado -> instancia ServicoSubmissao real usando storage
+    ctrl_st = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        storage=storage,
+        servico_loja=loja,
+        servico_submissao=None,
+    )
+    ctrl_st.croqui_data = {"id": "meu_croqui"}
+    prep_st = ctrl_st.preparar_publicacao_programatica()
+    assert sorted(prep_st.arquivos_modificados) == ["croqui.yaml", "foto.jpg"]
+
+    # 3. Sem serviço e storage sem obter_caminho_base_repo -> retorna []
+    ctrl_sem_st = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        storage=object(),
+        servico_loja=loja,
+        servico_submissao=None,
+    )
+    ctrl_sem_st.croqui_data = {"id": "meu_croqui"}
+    assert ctrl_sem_st.preparar_publicacao_programatica().arquivos_modificados == []
+
+    # 4. Casos vazios via GUI (sem obter_caminho_database, pasta inexistente, sem id_croqui)
+    parent = _JanelaParentFake({})
+    qtbot.addWidget(parent)
+    casos_ws: list[tuple[Any, dict[str, Any] | None]] = [
+        (_WorkspaceSemDatabase(), {"id": "x"}),
+        (_WorkspaceMinimoSemHooks(tmp_path / "nao_existe"), {"id": "x"}),
+        (_WorkspaceMinimoSemHooks(ws.obter_caminho_database()), {}),
+    ]
+    for ws_caso, dados_caso in casos_ws:
+        ctrl_caso = PublishController(
+            workspace=ws_caso,
+            auth=auth,
+            historico=GerenciadorHistorico(),
+            parent=parent,
+            servico_loja=loja,
+        )
+        ctrl_caso.croqui_data = dados_caso
+        resumos_vistos: list[int] = []
+
+        def _inspecionar() -> None:
+            w = QApplication.activeModalWidget()
+            if isinstance(w, PublishDialog):
+                try:
+                    resumos_vistos.append(len(w.findChildren(QTextBrowser)))
+                finally:
+                    w.reject()
+
+        timer = QTimer(parent)
+        timer.timeout.connect(_inspecionar)
+        timer.start(15)
+        try:
+            ctrl_caso.iniciar_publicacao()
+            qtbot.waitUntil(lambda: len(resumos_vistos) == 1, timeout=5000)
+            _aguardar_controller_ocioso(qtbot, ctrl_caso)
+        finally:
+            timer.stop()
+        assert resumos_vistos == [0]
+
+
+def test_iniciar_publicacao_pr_aberta_pula_dialogo_atualiza_meta_e_cobre_url_atualizado(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Se PR já existe e está aberta, pula PublishDialog, atualiza e preserva URL ao receber 'atualizado'."""
+    raiz = tmp_path / "exp_pr_aberta"
+    repo_base = tmp_path / "repo_pr_aberta"
+    repo_base.mkdir()
+    ws = _WorkspaceExperimentalComMensagens(raiz, id_croqui="meu_croqui")
+    (ws.obter_caminho_database() / "croqui.yaml").write_text("id: meu_croqui\n", encoding="utf-8")
+
+    servico = _ServicoSubmissaoAtualizacaoSemUrl(caminho_repo_base=repo_base)
+    servico.configurar_proxima_sincronizacao(StatusSincronizacao.ATUALIZADO)
+    servico.configurar_proximo_auto_merge(
+        houve_auto_merge=False, commit_base_sha_atualizado="b" * 40
+    )
+
+    parent = _JanelaParentFake({"id": "meu_croqui", "nome": "Meu Croqui"})
+    qtbot.addWidget(parent)
+    _gravar_meta_experimental(
+        raiz,
+        {
+            "pull_request_branch": "edicao-meu_croqui-1234",
+            "pull_request_url": "https://github.com/aresta-climb/aresta_db/pull/1",
+        },
+    )
+
+    ctrl = PublishController(
+        workspace=ws,
+        auth=GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida()),
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=AdaptadorPlataformaFake(diretorio_dados=tmp_path),
+        servico_submissao=servico,
+        verificador_pr_aberta=lambda _u: True,
+    )
+
+    dialogos_vistos: list[tuple[str, str, str]] = []
+
+    def _fechar_modais() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, PublishDialog):
+            raise AssertionError("PublishDialog não deveria abrir quando a PR já está aberta")
+        if isinstance(w, DialogoSucessoPR):
+            dialogos_vistos.append((w.pr_url, w.windowTitle(), w.label_mensagem.text()))
+            w.accept()
+
+    timer = QTimer(parent)
+    timer.timeout.connect(_fechar_modais)
+    timer.start(15)
+    try:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(dialogos_vistos) == 1, timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl)
+    finally:
+        timer.stop()
+
+    assert len(servico.submissoes_registradas) == 1
+    assert servico.submissoes_registradas[0]["branch"] == "edicao-meu_croqui-1234"
+    meta = _ler_meta_experimental_disco(raiz)
+    assert meta["commit_base_sha"] == "b" * 40
+    assert meta["pull_request_url"] == "https://github.com/aresta-climb/aresta_db/pull/1"
+    assert dialogos_vistos == [
+        (
+            "https://github.com/aresta-climb/aresta_db/pull/1",
+            "Sucesso",
+            "Proposta de mudança atualizada com sucesso!",
+        )
+    ]
+    assert parent.pausas_disco == parent.retomadas_disco
+
+
+def test_iniciar_publicacao_pr_fechada_limpa_meta_e_abre_publish_dialog(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Se a PR foi fechada/merged, limpa o meta antigo e abre PublishDialog real para nova PR."""
+    raiz = tmp_path / "exp_pr_fechada"
+    repo_base = tmp_path / "repo_pr_fechada"
+    repo_base.mkdir()
+    ws = _WorkspaceExperimentalComMensagens(raiz, id_croqui="meu_croqui")
+    (ws.obter_caminho_database() / "croqui.yaml").write_text("id: meu_croqui\n", encoding="utf-8")
+    parent = _JanelaParentFake({"id": "meu_croqui", "nome": "Meu Croqui"})
+    qtbot.addWidget(parent)
+    servico = ServicoSubmissaoFake(caminho_repo_base=repo_base)
+    _gravar_meta_experimental(
+        raiz,
+        {
+            "pull_request_branch": "edicao-meu_croqui-1234",
+            "pull_request_url": "https://github.com/aresta-climb/aresta_db/pull/1",
+            "pull_request_fork_owner": "renato",
+        },
+    )
+
+    ctrl = PublishController(
+        workspace=ws,
+        auth=GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida()),
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=AdaptadorPlataformaFake(diretorio_dados=tmp_path),
+        servico_submissao=servico,
+        verificador_pr_aberta=lambda _u: False,
+    )
+
+    eventos_dialogo: list[str] = []
+
+    def _responder_modais() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, PublishDialog):
+            eventos_dialogo.append("publish_dialog")
+            w.edit_titulo.setText("Nova PR limpa")
+            w.edit_descricao.setPlainText("Descrição nova")
+            w.accept()
+        elif isinstance(w, DialogoSucessoPR):
+            eventos_dialogo.append("sucesso")
+            w.accept()
+
+    timer = QTimer(parent)
+    timer.timeout.connect(_responder_modais)
+    timer.start(15)
+    try:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(lambda: eventos_dialogo == ["publish_dialog", "sucesso"], timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl)
+    finally:
+        timer.stop()
+
+    assert len(servico.submissoes_registradas) == 1
+    assert servico.submissoes_registradas[0]["branch"] != "edicao-meu_croqui-1234"
+    assert _ler_meta_experimental_disco(raiz).get("pull_request_fork_owner") == "aresta-climb"
+    assert parent.pausas_disco == parent.retomadas_disco
+
+
+def test_iniciar_publicacao_sem_alteracoes_exibe_dialogo_ou_informacao_e_recarrega_apos_merge(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Sem alterações: exibe DialogoSucessoPR com URL vinculada (recarregando pós-merge) ou info sem URL."""
+    raiz = tmp_path / "exp_sem_alt"
+    repo_base = tmp_path / "repo_sem_alt"
+    (repo_base / "database" / "meu_croqui").mkdir(parents=True)
+    (repo_base / "database" / "meu_croqui" / "croqui.yaml").write_text(
+        "id: meu_croqui\n", encoding="utf-8"
+    )
+    ws = _WorkspaceExperimentalComMensagens(raiz, id_croqui="meu_croqui")
+    (ws.obter_caminho_database() / "croqui.yaml").write_text("id: meu_croqui\n", encoding="utf-8")
+
+    parent = _JanelaParentFake({"id": "meu_croqui", "nome": "Meu Croqui"})
+    qtbot.addWidget(parent)
+    servico = ServicoSubmissaoFake(caminho_repo_base=repo_base)
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+
+    # 1. Com PR vinculada + pré-sync MESCLADO -> recarrega antes de retomar disco e abre DialogoSucessoPR
+    _gravar_meta_experimental(
+        raiz,
+        {
+            "pull_request_branch": "edicao-meu_croqui-0001",
+            "pull_request_url": "https://github.com/fake/pr/1",
+        },
+    )
+    servico.configurar_proxima_sincronizacao(StatusSincronizacao.MESCLADO)
+    ctrl = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+        verificador_pr_aberta=lambda _u: True,
+    )
+
+    dialogos: list[tuple[str, str, str]] = []
+
+    def _fechar_dialogo() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, DialogoSucessoPR):
+            dialogos.append((w.pr_url, w.windowTitle(), w.label_mensagem.text()))
+            w.accept()
+
+    timer = QTimer(parent)
+    timer.timeout.connect(_fechar_dialogo)
+    timer.start(15)
+    try:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(dialogos) == 1, timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl)
+    finally:
+        timer.stop()
+
+    assert ctrl.progresso_pr is None
+    assert dialogos[0][0] == "https://github.com/fake/pr/1"
+    assert dialogos[0][1] == "Tudo Atualizado"
+    assert "Nenhuma alteração" in dialogos[0][2]
+    assert parent.eventos_disco == ["pausar", "recarregar", "retomar"]
+
+    # 2. Sem PR vinculada -> aceita PublishDialog, sem alterações -> exibir_informacao
+    _gravar_meta_experimental(raiz, {})
+
+    def _aceitar_publish() -> None:
+        w = QApplication.activeModalWidget()
+        if isinstance(w, PublishDialog):
+            w.edit_titulo.setText("Sem mudanca")
+            w.accept()
+
+    timer2 = QTimer(parent)
+    timer2.timeout.connect(_aceitar_publish)
+    timer2.start(15)
+    try:
+        with usar_dialogos_sistema_fake() as provedor:
+            ctrl.iniciar_publicacao()
+            qtbot.waitUntil(lambda: len(provedor.informacoes) == 1, timeout=5000)
+            _aguardar_controller_ocioso(qtbot, ctrl)
+            assert provedor.informacoes[0].titulo == "Tudo Atualizado"
+            assert "Nenhuma alteração" in provedor.informacoes[0].mensagem
+    finally:
+        timer2.stop()
+
+
+def test_iniciar_publicacao_erros_exibe_critico_escopo_sessao_expirada_e_recarrega_apos_merge(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Valida tratamento de erro genérico, arquivos fora do escopo, sessão expirada e erro pós-merge."""
+    raiz = tmp_path / "exp_erros"
+    repo_base = tmp_path / "repo_erros"
+    repo_base.mkdir()
+    ws = _WorkspaceExperimentalComMensagens(raiz, id_croqui="meu_croqui")
+    (ws.obter_caminho_database() / "croqui.yaml").write_text("id: meu_croqui\n", encoding="utf-8")
+    parent = _JanelaParentFake({"id": "meu_croqui", "nome": "Meu Croqui"})
+    qtbot.addWidget(parent)
+    loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
+    auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
+
+    def _executar_com_erro_nova_pr(mensagem_erro: str) -> Any:
+        servico = ServicoSubmissaoFake(caminho_repo_base=repo_base)
+        servico.configurar_falha_proxima_chamada(mensagem_erro)
+        ctrl = PublishController(
+            workspace=ws,
+            auth=auth,
+            historico=GerenciadorHistorico(),
+            parent=parent,
+            servico_loja=loja,
+            servico_submissao=servico,
+        )
+
+        def _aceitar() -> None:
+            w = QApplication.activeModalWidget()
+            if isinstance(w, PublishDialog):
+                w.edit_titulo.setText("T")
+                w.accept()
+
+        timer = QTimer(parent)
+        timer.timeout.connect(_aceitar)
+        timer.start(15)
+        try:
+            with usar_dialogos_sistema_fake() as provedor:
+                ctrl.iniciar_publicacao()
+                qtbot.waitUntil(
+                    lambda: len(provedor.erros) + len(provedor.avisos) >= 1, timeout=5000
+                )
+                _aguardar_controller_ocioso(qtbot, ctrl)
+                return provedor
+        finally:
+            timer.stop()
+
+    # 1. Erro genérico
+    prov_gen = _executar_com_erro_nova_pr("Erro de teste na publicação")
+    assert len(prov_gen.erros) == 1
+    assert prov_gen.erros[0].titulo == "Erro na Publicação"
+    assert "Erro de teste na publicação" in prov_gen.erros[0].mensagem
+
+    # 2. Erro com arquivos fora do escopo
+    msg_escopo = (
+        "Erro ao formalizar proposta de mudança no GitHub (400):\n"
+        "Violação de segurança: apenas alterações dentro da pasta 'database/' são permitidas.\n\n"
+        "Arquivos fora do escopo permitidos:\n• README.md\n• uv.lock"
+    )
+    prov_esc = _executar_com_erro_nova_pr(msg_escopo)
+    assert len(prov_esc.erros) == 1
+    assert "Arquivos fora do escopo permitidos:" in prov_esc.erros[0].mensagem
+    assert "• README.md" in prov_esc.erros[0].mensagem
+    assert "• uv.lock" in prov_esc.erros[0].mensagem
+
+    # 3. Erro de sessão expirada -> exibe aviso específico
+    prov_sessao = _executar_com_erro_nova_pr("Sessão expirada. Por favor, entre novamente no app.")
+    assert prov_sessao.erros == []
+    assert len(prov_sessao.avisos) == 1
+    assert "Sessão Expirada" in prov_sessao.avisos[0].titulo
+
+    # 4. Erro no push após pré-sync MESCLADO -> recarrega parent antes de retomar disco
+    _gravar_meta_experimental(
+        raiz,
+        {
+            "pull_request_branch": "edicao-meu_croqui-0001",
+            "pull_request_url": "https://github.com/fake/pr/1",
+        },
+    )
+    servico_pos_merge = _ServicoSubmissaoAtualizacaoSemUrl(
+        caminho_repo_base=repo_base,
+        erro_na_submissao="Erro após merge prévio",
+    )
+    servico_pos_merge.configurar_proxima_sincronizacao(StatusSincronizacao.MESCLADO)
+    parent.eventos_disco.clear()
+    ctrl_pos = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico_pos_merge,
+        verificador_pr_aberta=lambda _u: True,
+    )
+    with usar_dialogos_sistema_fake() as provedor:
+        ctrl_pos.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(provedor.erros) == 1, timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl_pos)
+    assert parent.eventos_disco == ["pausar", "recarregar", "retomar"]
+
+
+def test_publicacao_programatica_cria_pr_atualiza_meta_e_exibe_dialogo_nao_modal(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Dado um croqui experimental modificado, cria PR programática e abre diálogo não-modal."""
     pasta_exp = tmp_path / "exp_pr"
     pasta_repo = tmp_path / "repo_base"
     pasta_repo.mkdir()
@@ -1002,12 +1227,11 @@ def test_publicacao_programatica_cria_pr_atualiza_meta_e_exibe_dialogo_nao_modal
     servico = ServicoSubmissaoFake(caminho_repo_base=pasta_repo)
     auth = GerenciadorSessaoFake(sessao_inicial=_criar_sessao_valida())
     loja = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
-    historico = GerenciadorHistorico()
 
     ctrl = PublishController(
         workspace=ws,
         auth=auth,
-        historico=historico,
+        historico=GerenciadorHistorico(),
         parent=parent,
         servico_loja=loja,
         servico_submissao=servico,
@@ -1035,22 +1259,77 @@ def test_publicacao_programatica_cria_pr_atualiza_meta_e_exibe_dialogo_nao_modal
     assert ctrl._dialogo_sucesso_ativo.isModal() is False
     assert ctrl._dialogo_sucesso_ativo.isVisible() is True
     ctrl._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl)
 
-    meta_salva = ctrl._ler_meta_experimental()
+    meta_salva = _ler_meta_experimental_disco(pasta_exp)
     assert meta_salva["pull_request_url"] == "http://127.0.0.1/pull/1"
     assert meta_salva["pull_request_branch"] == resultado["nome_branch"]
 
+    # Variante com parent=None (cobre guardas opcionais de parent em sucesso, sem_alteracoes e erro)
+    pasta_exp_sem = tmp_path / "exp_pr_sem_parent"
+    pasta_repo_sem = tmp_path / "repo_sem_parent"
+    pasta_repo_sem.mkdir()
+    ws_sem = _WorkspaceExperimentalComMensagens(pasta_exp_sem)
+    (ws_sem.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: br_mg_teste_pr\nnome: Sem Parent\n", encoding="utf-8"
+    )
+    servico_sem = _ServicoSubmissaoAtualizacaoSemUrl(caminho_repo_base=pasta_repo_sem)
+    ctrl_sem = PublishController(
+        workspace=ws_sem,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=None,
+        servico_loja=loja,
+        servico_submissao=servico_sem,
+        verificador_pr_aberta=lambda _u: True,
+    )
+    # 1) sem_alteracoes sem pull_request_url em meta (não abre diálogo)
+    (pasta_repo_sem / "database" / "br_mg_teste_pr").mkdir(parents=True)
+    (pasta_repo_sem / "database" / "br_mg_teste_pr" / "croqui.yaml").write_text(
+        "id: br_mg_teste_pr\nnome: Sem Parent\n", encoding="utf-8"
+    )
+    prep_sem = ctrl_sem.preparar_publicacao_programatica()
+    pre_sem = ctrl_sem.sincronizar_e_verificar_pr_programatica(prep_sem, dry_run=False)
+    fut_sem_url = ctrl_sem.disparar_publicacao_programatica(prep_sem, pre_sem)
+    qtbot.waitUntil(fut_sem_url.done, timeout=5000)
+    assert fut_sem_url.result()["status"] == "sem_alteracoes"
+    assert ctrl_sem._dialogo_sucesso_ativo is None
+    _aguardar_controller_ocioso(qtbot, ctrl_sem)
+
+    # 2) atualização emitindo pr_url='atualizado' + auto-merge com parent=None
+    _gravar_meta_experimental(
+        pasta_exp_sem,
+        {
+            "pull_request_branch": "edicao-br_mg_teste_pr-0001",
+            "pull_request_url": "http://127.0.0.1/pull/10",
+        },
+    )
+    (ws_sem.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: br_mg_teste_pr\nnome: Sem Parent V2\n", encoding="utf-8"
+    )
+    servico_sem.configurar_proximo_auto_merge(houve_auto_merge=True)
+    prep_upd = ctrl_sem.preparar_publicacao_programatica()
+    pre_upd = ctrl_sem.sincronizar_e_verificar_pr_programatica(prep_upd, dry_run=False)
+    fut_upd = ctrl_sem.disparar_publicacao_programatica(prep_upd, pre_upd)
+    qtbot.waitUntil(fut_upd.done, timeout=5000)
+    assert fut_upd.result()["pr_url"] == "http://127.0.0.1/pull/10"
+    if ctrl_sem._dialogo_sucesso_ativo is not None:
+        ctrl_sem._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl_sem)
+
+    # 3) erro com parent=None
+    servico_sem.configurar_falha_proxima_chamada("Erro sem parent")
+    fut_err = ctrl_sem.disparar_publicacao_programatica(prep_upd, pre_upd)
+    qtbot.waitUntil(fut_err.done, timeout=5000)
+    with pytest.raises(RuntimeError, match="Erro sem parent"):
+        fut_err.result()
+    _aguardar_controller_ocioso(qtbot, ctrl_sem)
+
 
 def test_publicacao_programatica_atualiza_pr_aberta_sem_alteracoes_e_limpa_pr_fechada(
-    qtbot, tmp_path: Path
+    qtbot: Any, tmp_path: Path
 ) -> None:
-    """Valida dry_run, atualização de PR aberta, aviso sem alterações, conflito remoto e limpeza de PR fechada."""
-    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-    from editor.core.historico import GerenciadorHistorico
-    from editor.core.servico_submissao import StatusSincronizacao
-    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
-    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
-
+    """Valida dry_run, atualização de PR aberta, conflito remoto, thread worker, sem serviço e PR fechada."""
     pasta_exp = tmp_path / "exp_upd"
     pasta_repo = tmp_path / "repo_upd"
     pasta_repo.mkdir()
@@ -1074,11 +1353,12 @@ def test_publicacao_programatica_atualiza_pr_aberta_sem_alteracoes_e_limpa_pr_fe
         servico_submissao=servico,
         verificador_pr_aberta=lambda _url: estado_pr_aberta["aberta"],
     )
-    ctrl._salvar_meta_experimental(
+    _gravar_meta_experimental(
+        pasta_exp,
         {
             "pull_request_branch": "edicao-br_mg_teste_pr-0001",
             "pull_request_url": "http://127.0.0.1/pull/1",
-        }
+        },
     )
 
     # 1. dry_run em PR aberta
@@ -1097,8 +1377,22 @@ def test_publicacao_programatica_atualiza_pr_aberta_sem_alteracoes_e_limpa_pr_fe
     assert pre_conf.conflito is True
     assert pre_conf.arquivos_conflito == ["database/br_mg_teste_pr/croqui.yaml"]
 
-    # 3. Sincronização limpa atualiza a PR existente
+    # 3. Sincronização a partir de thread não-Qt (como o servidor MCP) não pausa disco na thread errada
     servico.configurar_proxima_sincronizacao(StatusSincronizacao.ATUALIZADO)
+    resultado_bg: list[Any] = []
+    parent.eventos_disco.clear()
+
+    def _rodar_sync_bg() -> None:
+        resultado_bg.append(ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=False))
+
+    t_bg = threading.Thread(target=_rodar_sync_bg)
+    t_bg.start()
+    t_bg.join(timeout=3.0)
+    assert len(resultado_bg) == 1
+    assert resultado_bg[0].modo_atualizacao is True
+    assert parent.eventos_disco == []
+
+    # 4. Sincronização limpa atualiza a PR existente
     pre_ok = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=False)
     futuro_upd = ctrl.disparar_publicacao_programatica(prep, pre_ok)
     qtbot.waitUntil(futuro_upd.done, timeout=5000)
@@ -1107,8 +1401,9 @@ def test_publicacao_programatica_atualiza_pr_aberta_sem_alteracoes_e_limpa_pr_fe
     assert res_upd["modo"] == "atualizada"
     assert ctrl._dialogo_sucesso_ativo is not None
     ctrl._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl)
 
-    # 4. Segunda execução sem mudanças retorna sem_alteracoes
+    # 5. Segunda execução sem mudanças retorna sem_alteracoes
     prep_sem = ctrl.preparar_publicacao_programatica()
     pre_sem = ctrl.sincronizar_e_verificar_pr_programatica(prep_sem, dry_run=False)
     futuro_sem = ctrl.disparar_publicacao_programatica(prep_sem, pre_sem)
@@ -1117,25 +1412,48 @@ def test_publicacao_programatica_atualiza_pr_aberta_sem_alteracoes_e_limpa_pr_fe
     assert res_sem["status"] == "sem_alteracoes"
     if ctrl._dialogo_sucesso_ativo is not None:
         ctrl._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl)
 
-    # 5. PR fechada no GitHub limpa metadados antigos e volta para nova PR
+    # 6. Sem servico_submissao e sem storage -> sincronização ignora serviço e mantém modo_atualizacao
+    ctrl_sem_srv = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        storage=None,
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=None,
+        verificador_pr_aberta=lambda _u: True,
+    )
+    pre_sem_srv = ctrl_sem_srv.sincronizar_e_verificar_pr_programatica(prep_sem, dry_run=False)
+    assert pre_sem_srv.modo_atualizacao is True
+    assert pre_sem_srv.houve_mesclagem_sync is False
+
+    # 6b. Sem servico_submissao mas com storage -> instancia ServicoSubmissao real a partir do storage
+    storage_eff = GerenciadorCaminhos(diretorio_base=tmp_path / "app_srv_eff")
+    storage_eff.inicializar_diretorios()
+    ctrl_com_st = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        storage=storage_eff,
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=None,
+        verificador_pr_aberta=lambda _u: True,
+    )
+    with pytest.raises(pygit2.GitError):
+        ctrl_com_st.sincronizar_e_verificar_pr_programatica(prep_sem, dry_run=False)
+
+    # 7. PR fechada no GitHub limpa metadados antigos e volta para nova PR
     estado_pr_aberta["aberta"] = False
     pre_fechada = ctrl.sincronizar_e_verificar_pr_programatica(prep_sem, dry_run=False)
     assert pre_fechada.modo_atualizacao is False
-    assert ctrl._ler_meta_experimental().get("pull_request_branch") is None
+    assert _ler_meta_experimental_disco(pasta_exp).get("pull_request_branch") is None
 
 
-def test_publicacao_programatica_guardas_escape_gate_e_erros(qtbot, tmp_path: Path) -> None:
-    """Valida modo local bloqueado, atualização Store, sem sessão, histórico sujo, escape gate de compilação e erro no worker."""
-    import pytest
-    from PySide6.QtGui import QUndoCommand
-
-    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-    from editor.core.historico import GerenciadorHistorico
-    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
-    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
-    from editor.plataforma.contrato import ResultadoAtualizacao, StatusAtualizacao
-
+def test_publicacao_programatica_guardas_escape_gate_e_erros(qtbot: Any, tmp_path: Path) -> None:
+    """Valida modo local bloqueado, atualização Store, sem sessão, histórico sujo, escape gate e erros."""
     pasta_exp = tmp_path / "exp_guardas"
     pasta_repo = tmp_path / "repo_guardas"
     pasta_repo.mkdir()
@@ -1185,10 +1503,13 @@ def test_publicacao_programatica_guardas_escape_gate_e_erros(qtbot, tmp_path: Pa
         ctrl.preparar_publicacao_programatica()
     auth.salvar_sessao(_criar_sessao_valida())
 
-    # 4. Histórico sujo com salvar_antes=False vs salvar_antes=True
+    # 4. Histórico sujo: salvar_antes=False, salvar_antes=True sem callback, e com callback
     ctrl.historico.obter_pilha().push(QUndoCommand("Edição pendente"))
     with pytest.raises(ValueError, match="alterações não salvas"):
         ctrl.preparar_publicacao_programatica(salvar_antes=False)
+
+    prep_sem_cb = ctrl.preparar_publicacao_programatica(salvar_antes=True, callback_salvar=None)
+    assert prep_sem_cb.id_croqui == "br_mg_teste_pr"
 
     salvou = {"chamado": False}
 
@@ -1230,13 +1551,12 @@ def test_publicacao_programatica_guardas_escape_gate_e_erros(qtbot, tmp_path: Pa
     assert prep_permitido.erros_compilacao == ["ERRO: campo obrigatório ausente"]
 
     # 6. Falha na sincronização remota propaga erro fail-fast
-    from editor.core.servico_submissao import ErroSubmissao
-
-    ctrl._salvar_meta_experimental(
+    _gravar_meta_experimental(
+        pasta_exp,
         {
             "pull_request_branch": "edicao-br_mg_teste_pr-0001",
             "pull_request_url": "http://127.0.0.1/pull/1",
-        }
+        },
     )
     ctrl._verificador_pr_aberta = lambda _u: True
     prep_com_pr = ctrl.preparar_publicacao_programatica(permitir_com_erros_compilacao=True)
@@ -1255,36 +1575,13 @@ def test_publicacao_programatica_guardas_escape_gate_e_erros(qtbot, tmp_path: Pa
     with pytest.raises(RuntimeError, match="Falha simulada no Git Proxy"):
         futuro_err.result()
     assert any("Falha simulada no Git Proxy" in msg for msg in parent.notificacoes)
-
-
-def test_extrair_numero_pr_casos_validos_e_invalidos() -> None:
-    """Valida extração do número de PR a partir de URLs válidas, vazias ou sem segmento /pull/."""
-    from editor.controllers.publish_controller import extrair_numero_pr
-
-    assert extrair_numero_pr("https://github.com/aresta-climb/aresta_db/pull/123") == 123
-    assert extrair_numero_pr("http://127.0.0.1/pull/7/") == 7
-    assert extrair_numero_pr("") is None
-    assert extrair_numero_pr(None) is None
-    assert extrair_numero_pr("https://github.com/aresta-climb/aresta_db/issues/9") is None
+    _aguardar_controller_ocioso(qtbot, ctrl)
 
 
 def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
     qtbot: Any, tmp_path: Path
 ) -> None:
-    """
-    Valida sem MagicMock/patch a geração sob demanda de título e descrição no PublishController
-    e PublishDialog usando ServidorAcpFake e ExperimentalWorkspace real em tmp_path.
-    """
-    from editor.core.gerenciador_sessao import SessaoUsuario
-    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-    from editor.core.historico import GerenciadorHistorico
-    from editor.core.storage import GerenciadorCaminhos
-    from editor.ia.catalogo_acp import ComandoAgenteResolvido, GestorCatalogoAcp
-    from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa
-    from editor.ia.preferencias_ia import RepositorioPreferenciasIa
-    from editor.ia.registro_acp_fake import AmbienteSistemaAcpFake, RegistroAcpFake
-    from editor.ia.servidor_acp_fake import AcaoPromptFake, ServidorAcpFake
-
+    """Valida geração sob demanda de título/descrição via ACP com ServidorAcpFake e workspace real."""
     storage = GerenciadorCaminhos(diretorio_base=tmp_path / "appdata")
     storage.inicializar_diretorios()
     base_croqui = storage.obter_caminho_base_repo() / "database" / "br_mg_cipo"
@@ -1338,11 +1635,10 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
             token_atualizacao="ref_pr",
         )
     )
-    from PySide6.QtGui import QUndoCommand
-
     historico_real = GerenciadorHistorico()
+    historico_real.executar(QUndoCommand(""))
     historico_real.executar(QUndoCommand("Renomear croqui para Serra do Cipó Atualizada"))
-    # Sem habilitar_acp (padrão False), criar_fabrica_gerador_ia_pr retorna None mesmo com gerenciador injetado
+
     ctrl_padrao = PublishController(
         workspace=ws,
         auth=auth,
@@ -1357,6 +1653,36 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
             titulo_padrao="Serra do Cipó Atualizada",
         )
         is None
+    )
+
+    parent_sem_ger = _JanelaParentFake({"id": "br_mg_cipo", "nome": "Serra do Cipó Atualizada"})
+    qtbot.addWidget(parent_sem_ger)
+    ctrl_sem_ger = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=None,
+        storage=storage,
+        parent=parent_sem_ger,
+        habilitar_acp=True,
+    )
+    assert (
+        ctrl_sem_ger.criar_fabrica_gerador_ia_pr(resumo_arquivos=["croqui.yaml"], titulo_padrao="T")
+        is None
+    )
+
+    ctrl_sem_hist = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=None,
+        storage=storage,
+        gerenciador_agente_ia=gerenciador,
+        habilitar_acp=True,
+    )
+    assert (
+        ctrl_sem_hist.criar_fabrica_gerador_ia_pr(
+            resumo_arquivos=["croqui.yaml"], titulo_padrao="T"
+        )
+        is not None
     )
 
     ctrl = PublishController(
@@ -1390,7 +1716,6 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
         qtbot.waitUntil(lambda: dialogo.btn_gerar_ia.isEnabled(), timeout=3000)
         assert dialogo.edit_titulo.text() == "Croqui: Serra do Cipó — atualização de nome"
         assert "nova capa" in dialogo.edit_descricao.toPlainText()
-        # Confirma diff textual, lista de arquivos não textuais, histórico recente e ZERO servidores MCP
         sid_pr, blocos_pr = fake_acp.prompts_recebidos[0]
         assert fake_acp.sessoes_criadas[sid_pr]["mcp_servers"] == []
         prompt_enviado = str(blocos_pr[0].text)
@@ -1399,12 +1724,6 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
         assert "Renomear croqui para Serra do Cipó Atualizada" in prompt_enviado
         assert "cache: pesado" not in prompt_enviado
         dialogo.accept()
-
-        # Também resolve GerenciadorAgenteIa via janela pai para croqui novo (sem base_repo)
-        # e integra com PublishDialog real aberto por iniciar_publicacao()
-        from PySide6.QtCore import QTimer
-
-        from editor.core.flags_experimentais import FlagsExperimentais
 
         parent_com_ia = _JanelaParentFake(
             croqui_data={"id": "br_mg_cipo", "nome": "Serra do Cipó Atualizada"}
@@ -1418,6 +1737,7 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
             historico=GerenciadorHistorico(),
             storage=None,
             parent=parent_com_ia,
+            servico_loja=AdaptadorPlataformaFake(diretorio_dados=tmp_path),
         )
         assert (
             ctrl_via_parent.criar_fabrica_gerador_ia_pr(
@@ -1434,12 +1754,13 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
                 visibilidade_botao_ia.append(ativo.btn_gerar_ia.isVisible())
                 ativo.reject()
 
-        timer_ia = QTimer()
+        timer_ia = QTimer(parent_com_ia)
         timer_ia.timeout.connect(_fechar_dialogo_modal)
         timer_ia.start(15)
         try:
             ctrl_via_parent.iniciar_publicacao()
             qtbot.waitUntil(lambda: len(visibilidade_botao_ia) == 1, timeout=5000)
+            _aguardar_controller_ocioso(qtbot, ctrl_via_parent)
         finally:
             timer_ia.stop()
         assert visibilidade_botao_ia == [True]
@@ -1450,16 +1771,7 @@ def test_publish_controller_geracao_pr_com_ia_em_workspace_real_sem_mocks(
 def test_publicacao_gui_assincrona_schema_incompativel_erro_conflito_e_auto_merge(
     qtbot: Any, tmp_path: Path
 ) -> None:
-    """Valida sem mocks internos: QThread pré-verificação, aborto em SCHEMA_INCOMPATIVEL/erro, conflito em QThread, pausa/retomada e recarga pós auto-merge."""
-    from PySide6.QtCore import QTimer
-
-    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-    from editor.core.historico import GerenciadorHistorico
-    from editor.core.servico_submissao import StatusSincronizacao
-    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
-    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
-    from editor.views.dialogos.dialogo_conflito_sincronizacao import DialogoConflitoSincronizacao
-
+    """Valida QThread pré-verificação, aborto em SCHEMA_INCOMPATIVEL/erro, conflito cancelado/aceito e auto-merge."""
     pasta_exp = tmp_path / "exp_gui_b1"
     pasta_repo = tmp_path / "repo_gui_b1"
     pasta_repo.mkdir()
@@ -1482,112 +1794,126 @@ def test_publicacao_gui_assincrona_schema_incompativel_erro_conflito_e_auto_merg
         servico_submissao=servico,
         verificador_pr_aberta=lambda _u: True,
     )
-    ctrl._salvar_meta_experimental(
+    _gravar_meta_experimental(
+        pasta_exp,
         {
             "pull_request_branch": "edicao-br_mg_teste_pr-0001",
             "pull_request_url": "http://127.0.0.1/pull/1",
             "commit_base_sha": "a" * 40,
-        }
+        },
     )
 
+    # 1. SCHEMA_INCOMPATIVEL aborta publicação e retoma disco
+    servico.configurar_proxima_sincronizacao(
+        StatusSincronizacao.SCHEMA_INCOMPATIVEL,
+        mensagem="PR migrada para versão 99.",
+    )
+    with usar_dialogos_sistema_fake() as provedor:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(provedor.avisos) == 1, timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl)
+        assert "PR migrada para versão 99." in provedor.avisos[0].mensagem
+    assert servico.submissoes_registradas == []
+    assert parent.pausas_disco == parent.retomadas_disco
+
+    # 2. Falha na sincronização aborta publicação e retoma disco
+    servico.configurar_falha_proxima_chamada("Falha na rede durante pre-verificacao")
+    with usar_dialogos_sistema_fake() as provedor:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(provedor.erros) == 1, timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl)
+        assert "Falha na rede durante pre-verificacao" in provedor.erros[0].mensagem
+    assert servico.submissoes_registradas == []
+    assert parent.pausas_disco == parent.retomadas_disco
+
+    # 3a. Conflito -> usuário cancela diálogo (reject) -> não resolve nem publica
+    servico.configurar_proxima_sincronizacao(
+        StatusSincronizacao.CONFLITO,
+        arquivos_conflito=["database/br_mg_teste_pr/croqui.yaml"],
+    )
+    conflito_visto: list[str] = []
+
+    def _cancelar_conflito() -> None:
+        ativo = QApplication.activeModalWidget()
+        if isinstance(ativo, DialogoConflitoSincronizacao):
+            conflito_visto.append("cancelado")
+            ativo.reject()
+
+    timer_c = QTimer(parent)
+    timer_c.timeout.connect(_cancelar_conflito)
+    timer_c.start(15)
+    try:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(lambda: conflito_visto == ["cancelado"], timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl)
+    finally:
+        timer_c.stop()
+    assert servico.conflitos_resolvidos == []
+
+    # 3b. Conflito -> diálogo aceito sem decisão explícita (CANCELAR) -> não resolve
+    servico.configurar_proxima_sincronizacao(
+        StatusSincronizacao.CONFLITO,
+        arquivos_conflito=["database/br_mg_teste_pr/croqui.yaml"],
+    )
+    conflito_visto.clear()
+
+    def _aceitar_sem_decisao() -> None:
+        ativo = QApplication.activeModalWidget()
+        if isinstance(ativo, DialogoConflitoSincronizacao):
+            conflito_visto.append("sem_decisao")
+            ativo.accept()
+
+    timer_sd = QTimer(parent)
+    timer_sd.timeout.connect(_aceitar_sem_decisao)
+    timer_sd.start(15)
+    try:
+        ctrl.iniciar_publicacao()
+        qtbot.waitUntil(lambda: conflito_visto == ["sem_decisao"], timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl)
+    finally:
+        timer_sd.stop()
+    assert servico.conflitos_resolvidos == []
+
+    # 3c. Conflito -> aceita MANTER_LOCAL -> resolve em QThread -> publica com auto-merge -> recarrega
+    servico.configurar_proxima_sincronizacao(
+        StatusSincronizacao.CONFLITO,
+        arquivos_conflito=["database/br_mg_teste_pr/croqui.yaml"],
+    )
+    servico.configurar_proximo_auto_merge(
+        houve_auto_merge=True, commit_base_sha_atualizado="b" * 40
+    )
     modais_fechados: list[str] = []
 
-    def _fechar_modais() -> None:
+    def _resolver_e_aceitar() -> None:
         ativo = QApplication.activeModalWidget()
-        if isinstance(ativo, QMessageBox):
-            # No macOS, QMessageBox ignora windowTitle() (HIG); capturar text() é multiplataforma.
-            modais_fechados.append(ativo.text())
-            ativo.accept()
+        if isinstance(ativo, DialogoConflitoSincronizacao):
+            ativo.botao_manter_local.click()
         elif isinstance(ativo, DialogoSucessoPR):
             modais_fechados.append(ativo.windowTitle())
             ativo.accept()
 
-    timer = QTimer(parent)
-    timer.timeout.connect(_fechar_modais)
-    timer.start(15)
+    timer_ok = QTimer(parent)
+    timer_ok.timeout.connect(_resolver_e_aceitar)
+    timer_ok.start(15)
     try:
-        # 1. SCHEMA_INCOMPATIVEL aborta publicação e retoma disco
-        servico.configurar_proxima_sincronizacao(
-            StatusSincronizacao.SCHEMA_INCOMPATIVEL,
-            mensagem="PR migrada para versão 99.",
-        )
         ctrl.iniciar_publicacao()
         qtbot.waitUntil(
-            lambda: (
-                ctrl._worker_pre_verificacao is None
-                and parent.retomadas_disco == parent.pausas_disco
-                and any("PR migrada para versão 99." in m for m in modais_fechados)
-            ),
+            lambda: len(servico.submissoes_registradas) == 1 and "Sucesso" in modais_fechados,
             timeout=5000,
         )
-        assert servico.submissoes_registradas == []
-        assert parent.pausas_disco == parent.retomadas_disco
-
-        # 2. Falha na sincronização aborta publicação e retoma disco
-        servico.configurar_falha_proxima_chamada("Falha na rede durante pre-verificacao")
-        ctrl.iniciar_publicacao()
-        qtbot.waitUntil(
-            lambda: (
-                ctrl._worker_pre_verificacao is None
-                and any("Falha na rede durante pre-verificacao" in m for m in modais_fechados)
-                and parent.retomadas_disco == parent.pausas_disco
-            ),
-            timeout=5000,
-        )
-        assert servico.submissoes_registradas == []
-
-        # 3. Conflito -> aceita MANTER_LOCAL -> resolve em QThread -> publica com auto-merge -> recarrega!
-        servico.configurar_proxima_sincronizacao(
-            StatusSincronizacao.CONFLITO,
-            arquivos_conflito=["database/br_mg_teste_pr/croqui.yaml"],
-        )
-        servico.configurar_proximo_auto_merge(
-            houve_auto_merge=True, commit_base_sha_atualizado="b" * 40
-        )
-
-        def _aceitar_conflito() -> None:
-            ativo = QApplication.activeModalWidget()
-            if isinstance(ativo, DialogoConflitoSincronizacao):
-                ativo.botao_manter_local.click()
-
-        timer_conf = QTimer(parent)
-        timer_conf.timeout.connect(_aceitar_conflito)
-        timer_conf.start(15)
-        try:
-            ctrl.iniciar_publicacao()
-            qtbot.waitUntil(
-                lambda: (
-                    ctrl._worker_pr is None
-                    and len(servico.submissoes_registradas) == 1
-                    and "Sucesso" in modais_fechados
-                    and parent.retomadas_disco == parent.pausas_disco
-                ),
-                timeout=5000,
-            )
-        finally:
-            timer_conf.stop()
-
-        assert servico.conflitos_resolvidos == [
-            ("br_mg_teste_pr", "edicao-br_mg_teste_pr-0001", True)
-        ]
-        assert parent.recarregamentos_disparados >= 1
-        assert parent.pausas_disco == parent.retomadas_disco
+        _aguardar_controller_ocioso(qtbot, ctrl)
     finally:
-        timer.stop()
+        timer_ok.stop()
+
+    assert servico.conflitos_resolvidos == [("br_mg_teste_pr", "edicao-br_mg_teste_pr-0001", True)]
+    assert parent.recarregamentos_disparados >= 1
+    assert parent.pausas_disco == parent.retomadas_disco
 
 
-def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incompativel(
+def test_publicacao_mcp_pausa_retoma_disco_reentrancia_transicao_e_falhas_start(
     qtbot: Any, tmp_path: Path
 ) -> None:
-    """Valida caminho MCP: pausa/retomada em sucesso, sem_alteracoes e erro, recarga pós auto-merge e aborto em SCHEMA_INCOMPATIVEL."""
-    import pytest
-
-    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-    from editor.core.historico import GerenciadorHistorico
-    from editor.core.servico_submissao import StatusSincronizacao
-    from editor.core.servico_submissao_fake import ServicoSubmissaoFake
-    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
-
+    """Valida caminho MCP/GUI: pausa/retomada, auto-merge, falhas no start(), transição sem aborto e reentrância."""
     pasta_exp = tmp_path / "exp_mcp_b1"
     pasta_repo = tmp_path / "repo_mcp_b1"
     pasta_repo.mkdir()
@@ -1610,11 +1936,12 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
         servico_submissao=servico,
         verificador_pr_aberta=lambda _u: True,
     )
-    ctrl._salvar_meta_experimental(
+    _gravar_meta_experimental(
+        pasta_exp,
         {
             "pull_request_branch": "edicao-br_mg_teste_pr-0001",
             "pull_request_url": "http://127.0.0.1/pull/1",
-        }
+        },
     )
 
     prep = ctrl.preparar_publicacao_programatica()
@@ -1626,7 +1953,7 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
     with pytest.raises(RuntimeError, match="Migração 99"):
         ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=False)
 
-    # 2. Sucesso com auto-merge -> pausa/retoma disco, persiste commit_base_sha e dispara recarga ANTES da retomada
+    # 2. Sucesso com auto-merge -> pausa/retoma disco, persiste commit_base_sha e recarrega ANTES da retomada
     servico.configurar_proxima_sincronizacao(StatusSincronizacao.ATUALIZADO)
     servico.configurar_proximo_auto_merge(
         houve_auto_merge=True, commit_base_sha_atualizado="c" * 40
@@ -1639,13 +1966,14 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
     qtbot.waitUntil(fut_ok.done, timeout=5000)
     res_ok = fut_ok.result()
     assert res_ok["houve_auto_merge"] is True
-    assert ctrl._ler_meta_experimental().get("commit_base_sha") == "c" * 40
+    assert _ler_meta_experimental_disco(pasta_exp).get("commit_base_sha") == "c" * 40
     assert parent.eventos_disco == ["pausar", "recarregar", "retomar"]
     assert parent.recarregamentos_disparados == 1
     if ctrl._dialogo_sucesso_ativo is not None:
         ctrl._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl)
 
-    # 3. Sem alterações (aviso) com houve_mesclagem_sync -> dispara recarga ANTES de retomar disco
+    # 3. Sem alterações (aviso) com houve_mesclagem_sync -> recarrega ANTES de retomar disco
     servico.configurar_proxima_sincronizacao(StatusSincronizacao.MESCLADO)
     pre_mesclado = ctrl.sincronizar_e_verificar_pr_programatica(prep, dry_run=False)
     assert pre_mesclado.houve_mesclagem_sync is True
@@ -1657,8 +1985,9 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
     assert parent.recarregamentos_disparados == 2
     if ctrl._dialogo_sucesso_ativo is not None:
         ctrl._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl)
 
-    # 4. Erro no worker após pré-sync com mesclagem -> dispara recarga ANTES de retomar disco (MCP e GUI)
+    # 4. Erro no worker após pré-sync com mesclagem -> recarrega ANTES de retomar disco
     servico.configurar_falha_proxima_chamada("Erro simulado MCP")
     parent.eventos_disco.clear()
     fut_err = ctrl.disparar_publicacao_programatica(prep, pre_mesclado)
@@ -1667,21 +1996,42 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
         fut_err.result()
     assert parent.eventos_disco == ["pausar", "recarregar", "retomar"]
     assert parent.recarregamentos_disparados == 3
+    _aguardar_controller_ocioso(qtbot, ctrl)
 
-    # 5. Falha ao iniciar worker (com e sem executar_com_disco_pausado) retoma operações de disco sem vazamento
-    class _WorkerFalhaStart:
+    # 5. Falha em worker.start() sem e com executar_com_disco_pausado limpa slot e retoma disco
+    class _WorkerFalhaStart(QObject):
+        status = Signal(str)
+        progresso = Signal(int)
+        sucesso = Signal(str, str, str)
+        aviso = Signal(str)
+        erro = Signal(str)
+        finished = Signal()
+
+        def __init__(self, **_kwargs: Any) -> None:
+            super().__init__()
+
         def start(self) -> None:
             raise RuntimeError("Falha ao iniciar thread")
 
+    ctrl_falha = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+        fabrica_tarefa_publicacao=_WorkerFalhaStart,
+    )
     pausas_antes = parent.pausas_disco
     retomadas_antes = parent.retomadas_disco
     with pytest.raises(RuntimeError, match="Falha ao iniciar thread"):
-        ctrl._iniciar_tarefa_com_disco_pausado(_WorkerFalhaStart())
+        ctrl_falha.disparar_publicacao_programatica(prep, pre_ok)
     assert parent.pausas_disco == pausas_antes + 1
     assert parent.retomadas_disco == retomadas_antes + 1
+    assert ctrl_falha._worker_pr is None
 
     class _ParentComEncadeamento(_JanelaParentFake):
-        def executar_com_disco_pausado(self, acao: Any) -> None:
+        def executar_com_disco_pausado(self, acao: Callable[[], None]) -> None:
             self.pausar_operacoes_disco()
             try:
                 acao()
@@ -1691,82 +2041,100 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
 
     parent_enc = _ParentComEncadeamento()
     qtbot.addWidget(parent_enc)
-    ctrl_enc = PublishController(
-        workspace=_WorkspaceExperimentalComMensagens(pasta_exp),
+    ctrl_enc_ok = PublishController(
+        workspace=ws,
         auth=auth,
         historico=GerenciadorHistorico(),
         parent=parent_enc,
         servico_loja=loja,
         servico_submissao=servico,
     )
-    iniciado = {"ok": False}
-
-    class _WorkerSimples:
-        def start(self) -> None:
-            iniciado["ok"] = True
-
-    ctrl_enc._iniciar_tarefa_com_disco_pausado(_WorkerSimples())
-    assert iniciado["ok"] is True
+    fut_enc = ctrl_enc_ok.disparar_publicacao_programatica(prep, pre_ok)
+    qtbot.waitUntil(fut_enc.done, timeout=5000)
+    if ctrl_enc_ok._dialogo_sucesso_ativo is not None:
+        ctrl_enc_ok._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl_enc_ok)
     assert parent_enc.pausas_disco == 1
-    ctrl_enc._retomar_disco_parent()
     assert parent_enc.retomadas_disco == 1
 
+    ctrl_enc_falha = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent_enc,
+        servico_loja=loja,
+        servico_submissao=servico,
+        fabrica_tarefa_publicacao=_WorkerFalhaStart,
+    )
     with pytest.raises(RuntimeError, match="Falha ao iniciar thread"):
-        ctrl_enc._iniciar_tarefa_com_disco_pausado(_WorkerFalhaStart())
+        ctrl_enc_falha.disparar_publicacao_programatica(prep, pre_ok)
     assert parent_enc.pausas_disco == 2
     assert parent_enc.retomadas_disco == 2
+    assert ctrl_enc_falha._worker_pr is None
 
-    # 5a. P2-R2-1: transição de estágio quando worker anterior ainda reporta isRunning()==True NÃO aborta!
-    from editor.core.worker import ResultadoPreVerificacaoBackground
+    # 6. P2-R2-1: transição quando pré-verificação emite concluido ainda com isRunning()==True NÃO aborta
+    class _WorkerPreAindaFinalizando(QObject):
+        concluido = Signal(object)
+        erro = Signal(str)
+        finished = Signal()
 
-    class _WorkerAindaFinalizando:
+        def __init__(self, **kwargs: Any) -> None:
+            super().__init__()
+            self._pr_branch = str(kwargs["pr_branch"])
+            self._pr_url = str(kwargs["pr_url"])
+
         def isRunning(self) -> bool:
             return True
 
-    w_pre_rodando = _WorkerAindaFinalizando()
-    ctrl._worker_pre_verificacao = w_pre_rodando  # type: ignore[assignment]
-    ctrl._pausar_disco_parent()
+        def start(self) -> None:
+            self.concluido.emit(
+                ResultadoPreVerificacaoBackground(
+                    pr_aberto=True,
+                    pr_branch=self._pr_branch,
+                    pr_url=self._pr_url,
+                    resultado_sync=None,
+                )
+            )
+            QTimer.singleShot(20, self.finished.emit)
+
     (pasta_exp / "database" / "croqui.yaml").write_text(
         "id: br_mg_teste_pr\nnome: Transicao Sem Aborto\n", encoding="utf-8"
     )
-    modais_transicao: list[str] = []
+    ctrl_tr = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent,
+        servico_loja=loja,
+        servico_submissao=servico,
+        fabrica_tarefa_pre_verificacao=_WorkerPreAindaFinalizando,
+    )
+    modais_tr: list[str] = []
 
-    def _fechar_sucesso_transicao() -> None:
+    def _fechar_tr() -> None:
         w = QApplication.activeModalWidget()
         if isinstance(w, DialogoSucessoPR):
-            modais_transicao.append("sucesso")
+            modais_tr.append("sucesso")
             w.accept()
 
     timer_tr = QTimer(parent)
-    timer_tr.timeout.connect(_fechar_sucesso_transicao)
+    timer_tr.timeout.connect(_fechar_tr)
     timer_tr.start(15)
     try:
-        ctrl._on_pre_verificacao_concluida(
-            ResultadoPreVerificacaoBackground(
-                pr_aberto=True,
-                pr_branch="edicao-br_mg_teste_pr-0001",
-                pr_url="http://127.0.0.1/pull/1",
-                resultado_sync=None,
-            )
-        )
-        assert w_pre_rodando in ctrl._workers_finalizando
-        assert ctrl._worker_pr is not None
-        qtbot.waitUntil(
-            lambda: ctrl._worker_pr is None and "sucesso" in modais_transicao,
-            timeout=5000,
-        )
+        ctrl_tr.iniciar_publicacao()
+        qtbot.waitUntil(lambda: "sucesso" in modais_tr, timeout=5000)
+        _aguardar_controller_ocioso(qtbot, ctrl_tr)
     finally:
         timer_tr.stop()
-        ctrl._workers_finalizando.discard(w_pre_rodando)
     assert parent.pausas_disco == parent.retomadas_disco
 
-    # 5a2. P2-R2-2: worker enfileirado durante _salvando=True (isRunning()==False) já bloqueia reentrância
+    # 7. P2-R2-2 + guardas de reentrância concorrente (durante salvar, PublishDialog e DialogoConflito)
     class _ParentSalvando(_JanelaParentFake):
         def __init__(self) -> None:
             super().__init__()
-            self.acoes_enfileiradas: list[Any] = []
+            self.acoes_enfileiradas: list[Callable[[], None]] = []
 
-        def executar_com_disco_pausado(self, acao: Any) -> None:
+        def executar_com_disco_pausado(self, acao: Callable[[], None]) -> None:
             self.pausar_operacoes_disco()
             self.acoes_enfileiradas.append(acao)
 
@@ -1782,57 +2150,145 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
     )
     fut_fila = ctrl_salv.disparar_publicacao_programatica(prep, pre_ok)
     assert len(parent_salv.acoes_enfileiradas) == 1
-    assert ctrl_salv._tem_worker_ativo() is True
-    # Segundo disparo enquanto salvamento ainda não terminou DEVE falhar (não inicia worker concorrente)
     with pytest.raises(RuntimeError, match="em andamento"):
         ctrl_salv.disparar_publicacao_programatica(prep, pre_ok)
-    assert len(parent_salv.acoes_enfileiradas) == 1
-    # Ao drenar após salvamento, o worker único executa e conclui normalmente
+    # Fecha progresso antecipadamente para cobrir guarda isValid(progresso) em _fechar_progresso_pr
+    if ctrl_salv.progresso_pr is not None:
+        ctrl_salv.progresso_pr.close()
+        QApplication.processEvents()
     parent_salv.acoes_enfileiradas.pop(0)()
     qtbot.waitUntil(fut_fila.done, timeout=5000)
     if ctrl_salv._dialogo_sucesso_ativo is not None:
         ctrl_salv._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl_salv)
     assert parent_salv.pausas_disco == parent_salv.retomadas_disco
 
-    # Falha ao iniciar com slot preenchido limpa o slot em _limpar_slot_worker_falho
-    w_falha_slot = _WorkerFalhaStart()
-    ctrl_enc._worker_pr = w_falha_slot  # type: ignore[assignment]
-    with pytest.raises(RuntimeError, match="Falha ao iniciar thread"):
-        ctrl_enc._iniciar_tarefa_com_disco_pausado(w_falha_slot)
-    assert ctrl_enc._worker_pr is None
+    # Segunda execução com progresso_pr limpo antes do retorno (cobre progresso is None)
+    fut_sem_prog = ctrl_salv.disparar_publicacao_programatica(prep, pre_ok)
+    if ctrl_salv.progresso_pr is not None:
+        ctrl_salv.progresso_pr.close()
+        ctrl_salv.progresso_pr = None
+    parent_salv.acoes_enfileiradas.pop(0)()
+    qtbot.waitUntil(fut_sem_prog.done, timeout=5000)
+    if ctrl_salv._dialogo_sucesso_ativo is not None:
+        ctrl_salv._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl_salv)
 
-    # 5b. Guarda de reentrância bloqueia novo worker enquanto outro está ativo (GUI e MCP)
-    class _WorkerAtivo:
-        def isRunning(self) -> bool:
-            return True
+    # 7a. Concorrência durante salvar_croqui -> _iniciar_pre_verificacao_pr respeita guarda de reentrância
+    hist_conc = GerenciadorHistorico()
+    hist_conc.executar(QUndoCommand("Pendente"))
+    fut_conc_holder: list[Any] = []
 
-    ctrl._worker_pr = _WorkerAtivo()  # type: ignore[assignment]
-    assert ctrl._tem_worker_ativo() is True
-    ctrl.iniciar_publicacao()
-    ctrl._iniciar_pre_verificacao_pr("edicao-x", "http://127.0.0.1/pull/1")
-    ctrl._iniciar_resolucao_conflito_pre_publicacao(
-        id_croqui="br_mg_teste_pr", pr_branch="edicao-x", manter_local=True
+    def _salvar_com_concorrencia(cb: Callable[[], None] | None) -> None:
+        hist_conc.obter_pilha().setClean()
+        fut_conc_holder.append(ctrl_conc_pre.disparar_publicacao_programatica(prep, pre_ok))
+        if cb is not None:
+            cb()
+
+    parent_conc_pre = _ParentSalvando()
+    parent_conc_pre._ao_salvar = _salvar_com_concorrencia
+    qtbot.addWidget(parent_conc_pre)
+    ctrl_conc_pre = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=hist_conc,
+        parent=parent_conc_pre,
+        servico_loja=loja,
+        servico_submissao=servico,
     )
-    ctrl._iniciar_worker(dados_pr=None, modo_atualizacao=True)
-    with pytest.raises(RuntimeError, match="em andamento"):
-        ctrl.disparar_publicacao_programatica(prep, pre_ok)
-    ctrl._worker_pr = None
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_confirmacao(BotaoPadrao.Save)
+        ctrl_conc_pre.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(fut_conc_holder) == 1, timeout=5000)
+    assert len(parent_conc_pre.acoes_enfileiradas) == 1
+    parent_conc_pre.acoes_enfileiradas.pop(0)()
+    qtbot.waitUntil(fut_conc_holder[0].done, timeout=5000)
+    if ctrl_conc_pre._dialogo_sucesso_ativo is not None:
+        ctrl_conc_pre._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl_conc_pre)
 
-    # 5c. GUI _on_erro com _recarregar_apos_publicacao=True recarrega antes de retomar disco
-    ctrl._pausar_disco_parent()
-    ctrl._recarregar_apos_publicacao = True
-    parent.eventos_disco.clear()
+    # 7b. Concorrência durante PublishDialog.exec() -> _iniciar_worker respeita guarda de reentrância
+    pasta_conc_dlg = tmp_path / "exp_conc_dlg"
+    ws_conc_dlg = _WorkspaceExperimentalComMensagens(pasta_conc_dlg)
+    (ws_conc_dlg.obter_caminho_database() / "croqui.yaml").write_text(
+        "id: br_mg_teste_pr\nnome: Conc Dlg\n", encoding="utf-8"
+    )
+    parent_conc_dlg = _ParentSalvando()
+    qtbot.addWidget(parent_conc_dlg)
+    ctrl_conc_dlg = PublishController(
+        workspace=ws_conc_dlg,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent_conc_dlg,
+        servico_loja=loja,
+        servico_submissao=servico,
+    )
+    fut_dlg_holder: list[Any] = []
 
-    def _fechar_modal_erro() -> None:
+    def _injetar_concorrencia_no_publish() -> None:
         w = QApplication.activeModalWidget()
-        if isinstance(w, QMessageBox):
+        if isinstance(w, PublishDialog) and not fut_dlg_holder:
+            fut_dlg_holder.append(ctrl_conc_dlg.disparar_publicacao_programatica(prep, pre_ok))
+            w.edit_titulo.setText("Concorrente")
             w.accept()
 
-    QTimer.singleShot(20, _fechar_modal_erro)
-    ctrl._on_erro("Erro após merge prévio")
-    assert parent.eventos_disco == ["recarregar", "retomar"]
+    timer_cd = QTimer(parent_conc_dlg)
+    timer_cd.timeout.connect(_injetar_concorrencia_no_publish)
+    timer_cd.start(15)
+    try:
+        ctrl_conc_dlg.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(fut_dlg_holder) == 1, timeout=5000)
+    finally:
+        timer_cd.stop()
+    assert len(parent_conc_dlg.acoes_enfileiradas) == 1
+    parent_conc_dlg.acoes_enfileiradas.pop(0)()
+    qtbot.waitUntil(fut_dlg_holder[0].done, timeout=5000)
+    if ctrl_conc_dlg._dialogo_sucesso_ativo is not None:
+        ctrl_conc_dlg._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl_conc_dlg)
 
-    # 5d. Exceção inesperada dentro dos callbacks MCP (_ao_sucesso / _ao_aviso) rejeita o Future sem travar 120s
+    # 7c. Concorrência durante DialogoConflitoSincronizacao.exec() -> resolução respeita guarda
+    parent_conc_cf = _ParentSalvando()
+    qtbot.addWidget(parent_conc_cf)
+    ctrl_conc_cf = PublishController(
+        workspace=ws,
+        auth=auth,
+        historico=GerenciadorHistorico(),
+        parent=parent_conc_cf,
+        servico_loja=loja,
+        servico_submissao=servico,
+        verificador_pr_aberta=lambda _u: True,
+    )
+    servico.configurar_proxima_sincronizacao(
+        StatusSincronizacao.CONFLITO,
+        arquivos_conflito=["database/br_mg_teste_pr/croqui.yaml"],
+    )
+    fut_cf_holder: list[Any] = []
+
+    def _drenar_e_concorrer_conflito() -> None:
+        if parent_conc_cf.acoes_enfileiradas and not fut_cf_holder:
+            parent_conc_cf.acoes_enfileiradas.pop(0)()
+        w = QApplication.activeModalWidget()
+        if isinstance(w, DialogoConflitoSincronizacao) and not fut_cf_holder:
+            fut_cf_holder.append(ctrl_conc_cf.disparar_publicacao_programatica(prep, pre_ok))
+            w.botao_manter_local.click()
+
+    timer_cf = QTimer(parent_conc_cf)
+    timer_cf.timeout.connect(_drenar_e_concorrer_conflito)
+    timer_cf.start(15)
+    try:
+        ctrl_conc_cf.iniciar_publicacao()
+        qtbot.waitUntil(lambda: len(fut_cf_holder) == 1, timeout=5000)
+    finally:
+        timer_cf.stop()
+    assert len(parent_conc_cf.acoes_enfileiradas) == 1
+    parent_conc_cf.acoes_enfileiradas.pop(0)()
+    qtbot.waitUntil(fut_cf_holder[0].done, timeout=5000)
+    if ctrl_conc_cf._dialogo_sucesso_ativo is not None:
+        ctrl_conc_cf._dialogo_sucesso_ativo.close()
+    _aguardar_controller_ocioso(qtbot, ctrl_conc_cf)
+
+    # 8. Exceção inesperada dentro dos callbacks MCP (_ao_sucesso / _ao_aviso) rejeita Future sem travar
     class _ParentQuebraNotif(_JanelaParentFake):
         def atualizar_estado_sincronizacao(self) -> None:
             raise RuntimeError("Falha inesperada na UI pos-sucesso")
@@ -1858,110 +2314,20 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
     with pytest.raises(RuntimeError, match="pos-sucesso"):
         fut_q_ok.result()
     assert parent_quebra.pausas_disco == parent_quebra.retomadas_disco
+    _aguardar_controller_ocioso(qtbot, ctrl_quebra)
 
-    # Sem novas modificações no disco após o envio acima -> aciona _ao_aviso e captura exceção no Future
     fut_q_av = ctrl_quebra.disparar_publicacao_programatica(prep, pre_mesclado)
     qtbot.waitUntil(fut_q_av.done, timeout=5000)
     with pytest.raises(RuntimeError, match="pos-aviso"):
         fut_q_av.result()
     assert parent_quebra.pausas_disco == parent_quebra.retomadas_disco
-
-    # 6. _verificar_pr_aberta_no_github (200 open/closed e URL sem /pull/)
-    import json
-    import threading
-    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-
-    from editor.controllers.publish_controller import _verificar_pr_aberta_no_github
-
-    assert (
-        _verificar_pr_aberta_no_github("https://github.com/aresta-climb/aresta_db/issues/1") is True
-    )
-
-    class _HandlerPrStatus(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
-            estado = "open" if self.path.endswith("/pulls/42") else "closed"
-            corpo = json.dumps({"state": estado}).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(corpo)))
-            self.end_headers()
-            self.wfile.write(corpo)
-
-        def log_message(self, format: str, *args: object) -> None:
-            _ = (format, args)
-
-    servidor_gh = ThreadingHTTPServer(("127.0.0.1", 0), _HandlerPrStatus)
-    porta_gh = servidor_gh.server_address[1]
-    thread_gh = threading.Thread(target=servidor_gh.serve_forever, daemon=True)
-    thread_gh.start()
-    try:
-        assert (
-            _verificar_pr_aberta_no_github(
-                "https://github.com/aresta-climb/aresta_db/pull/42",
-                url_api_github=f"http://127.0.0.1:{porta_gh}",
-            )
-            is True
-        )
-        assert (
-            _verificar_pr_aberta_no_github(
-                "https://github.com/aresta-climb/aresta_db/pull/43",
-                url_api_github=f"http://127.0.0.1:{porta_gh}",
-            )
-            is False
-        )
-    finally:
-        servidor_gh.shutdown()
-        servidor_gh.server_close()
-        thread_gh.join(timeout=2.0)
-
-    # 7. _on_aviso dispara recarga quando _recarregar_apos_publicacao=True
-    ctrl._recarregar_apos_publicacao = True
-    ctrl._salvar_meta_experimental({})
-
-    def _fechar_info() -> None:
-        w = QApplication.activeModalWidget()
-        if isinstance(w, QMessageBox):
-            w.accept()
-
-    QTimer.singleShot(20, _fechar_info)
-    ctrl._on_aviso("Sem alterações após merge")
-    assert parent.recarregamentos_disparados == 5
-
-    # 8. _obter_servico_submissao_efetivo instancia via storage e criar_fabrica_gerador_ia_pr sem gerenciador retorna None
-    from editor.core.storage import GerenciadorCaminhos
-
-    ctrl_sem_serv = PublishController(
-        workspace=_WorkspaceExperimentalComMensagens(pasta_exp),
-        auth=auth,
-        historico=GerenciadorHistorico(),
-        storage=GerenciadorCaminhos(diretorio_base=tmp_path / "app_serv"),
-        parent=parent,
-        habilitar_acp=True,
-    )
-    assert ctrl_sem_serv._obter_servico_submissao_efetivo() is not None
-    ctrl_sem_serv.storage = None
-    assert ctrl_sem_serv._obter_servico_submissao_efetivo() is None
-    assert (
-        ctrl_sem_serv.criar_fabrica_gerador_ia_pr(
-            resumo_arquivos=["croqui.yaml"], titulo_padrao="T"
-        )
-        is None
-    )
-    ctrl_sem_serv.croqui_data = {}
-    ctrl_sem_serv.workspace.caminho_raiz = None
-    assert ctrl_sem_serv._obter_id_croqui_atual() == ""
+    _aguardar_controller_ocioso(qtbot, ctrl_quebra)
 
 
 def test_iniciar_publicacao_verifica_atualizacao_em_qthread_fora_da_ui_thread_e_bloqueia_reentrancia(
     qtbot: Any, tmp_path: Path
 ) -> None:
-    """Valida sem mocks: guarda de versão roda em QThread fora da UI thread, impede reentrância e trata exceção."""
-    import threading
-
-    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
-    from editor.core.historico import GerenciadorHistorico
-    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
-    from editor.plataforma.contrato import ResultadoAtualizacao, StatusAtualizacao
+    """Valida que guarda de versão roda em QThread fora da UI thread, impede reentrância e trata exceção."""
 
     class _LojaAssincronaControlada(AdaptadorPlataformaFake):
         def __init__(self, diretorio_dados: Path) -> None:
@@ -2009,17 +2375,14 @@ def test_iniciar_publicacao_verifica_atualizacao_em_qthread_fora_da_ui_thread_e_
         servico_loja=loja,
     )
 
-    # 1. Disparo não bloqueia a UI thread e impede reentrância enquanto consulta está ativa
     ctrl.iniciar_publicacao()
     assert ctrl._worker_verificacao_atualizacao is not None
-    assert ctrl._tem_worker_ativo() is True
     assert loja.evento_iniciou.wait(timeout=2.0)
 
     # Segundo clique concorrente é ignorado pela guarda de reentrância
     ctrl.iniciar_publicacao()
     assert loja.chamadas_verificacao == 1
 
-    # Libera worker -> diálogo modal abre na UI thread -> confirma OK -> aciona instalação na UI thread
     def _aceitar_aviso() -> None:
         w = QApplication.activeModalWidget()
         if isinstance(w, QMessageBox):
@@ -2041,6 +2404,7 @@ def test_iniciar_publicacao_verifica_atualizacao_em_qthread_fora_da_ui_thread_e_
             ),
             timeout=5000,
         )
+        _aguardar_controller_ocioso(qtbot, ctrl)
     finally:
         timer.stop()
 
@@ -2069,6 +2433,7 @@ def test_iniciar_publicacao_verifica_atualizacao_em_qthread_fora_da_ui_thread_e_
             lambda: ctrl._worker_verificacao_atualizacao is None and len(dialogo_aberto) == 1,
             timeout=5000,
         )
+        _aguardar_controller_ocioso(qtbot, ctrl)
     finally:
         timer_pub.stop()
 
@@ -2080,10 +2445,6 @@ def test_tarefa_verificacao_atualizacao_emite_resultado_e_trata_erro_inesperado(
     tmp_path: Path,
 ) -> None:
     """Garante o contrato da TarefaVerificacaoAtualizacao em sucesso e falha inesperada."""
-    from editor.controllers.publish_controller import TarefaVerificacaoAtualizacao
-    from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
-    from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
-
     loja_ok = AdaptadorPlataformaFake(diretorio_dados=tmp_path)
     esperado = ResultadoAtualizacao(
         status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL,
@@ -2109,7 +2470,3 @@ def test_tarefa_verificacao_atualizacao_emite_resultado_e_trata_erro_inesperado(
     assert len(emitidos_erro) == 1
     assert emitidos_erro[0].status == StatusAtualizacao.ERRO_CHECAGEM
     assert "falha inesperada simulada" in (emitidos_erro[0].mensagem or "")
-
-
-if __name__ == "__main__":
-    unittest.main()

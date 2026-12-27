@@ -711,10 +711,18 @@ class TarefaDadosConexao(QThread):
     concluido: Signal = Signal(str, bytes, str)  # url, qr_bytes, codigo_formatado
     erro: Signal = Signal(str)
 
-    def __init__(self, servidor: Any) -> None:
+    def __init__(
+        self,
+        servidor: Any,
+        *,
+        intervalo_espera_porta: float = 0.05,
+        max_tentativas_porta: int = 100,
+    ) -> None:
         super().__init__()
         self.servidor: Any = servidor
         self._cancelado: bool = False
+        self._intervalo_espera_porta: float = intervalo_espera_porta
+        self._max_tentativas_porta: int = max_tentativas_porta
 
     def solicitar_parada(self) -> None:
         """Sinaliza cancelamento cooperativo para interromper a espera da thread."""
@@ -724,11 +732,13 @@ class TarefaDadosConexao(QThread):
         self.erro_ja_reportado = False
         try:
             # Aguarda o servidor fazer o bind da porta em background
-            import time
-
             tentativas = 0
-            while self.servidor.porta is None and tentativas < 100 and not self._cancelado:
-                time.sleep(0.05)
+            while (
+                self.servidor.porta is None
+                and tentativas < self._max_tentativas_porta
+                and not self._cancelado
+            ):
+                time.sleep(self._intervalo_espera_porta)
                 tentativas += 1
 
             if self._cancelado:

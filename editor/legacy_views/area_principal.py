@@ -547,6 +547,7 @@ class JanelaPrincipal(QMainWindow):
         callback_abrir_croqui_mcp: Callable[[Path], dict[str, Any] | None] | None = None,
         servico_submissao: Any | None = None,
         fabrica_servidor_celular: Callable[..., Any] | None = None,
+        fabrica_dialogo_celular: Callable[..., Any] | None = None,
         servico_loja: Any | None = None,
         ativar_trava_croqui: bool | None = None,
         pacote_croqui: Any | None = None,
@@ -573,6 +574,7 @@ class JanelaPrincipal(QMainWindow):
         self.workspace: Any | None = workspace
         self.servico_submissao: Any | None = servico_submissao
         self.fabrica_servidor_celular: Callable[..., Any] | None = fabrica_servidor_celular
+        self.fabrica_dialogo_celular: Callable[..., Any] | None = fabrica_dialogo_celular
         self.servico_loja: Any | None = servico_loja
         self.croqui_data: dict[str, Any] | None = None
         self.croqui_model: CroquiModel | None = None
@@ -2241,8 +2243,7 @@ class JanelaPrincipal(QMainWindow):
             )
 
             if resposta == BotaoPadrao.Save:
-                self._callback_sucesso_salvar = self._concluir_abrir_novo
-                self.salvar_croqui()
+                self.salvar_croqui(callback_sucesso=self._concluir_abrir_novo)
             elif resposta == BotaoPadrao.Discard:
                 self._descartar_diario_pendente()
                 self._concluir_abrir_novo()
@@ -2708,7 +2709,8 @@ class JanelaPrincipal(QMainWindow):
 
         # Reusamos a instância para manter o estado visual (ex: "Conectado!")
         if not self.dialogo_celular:
-            self.dialogo_celular = DialogoConexaoCelular(self.servidor_celular, self)
+            fabrica_dialogo = self.fabrica_dialogo_celular or DialogoConexaoCelular
+            self.dialogo_celular = fabrica_dialogo(self.servidor_celular, self)
             self.dialogo_celular.solicitar_encerrar.connect(self._encerrar_servidor_celular)
 
         # Sincroniza o estado visual com o estado real do servidor antes de mostrar

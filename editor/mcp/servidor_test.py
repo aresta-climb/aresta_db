@@ -509,29 +509,53 @@ def test_ferramenta_com_executar_na_thread_qt_false_roda_fora_da_thread_principa
 
 
 def test_servidor_mcp_inicia_e_responde_quando_stdout_e_stderr_sao_none(
-    qapp, tmp_path: Path, monkeypatch
+    tmp_path: Path,
 ) -> None:
     """
     Regressão Issue #101 (ARESTA-EDITOR-1F): em executáveis GUI com console=False abertos pelo
     Menu Iniciar do Windows (MSIX), sys.stdout e sys.stderr são None, o que não pode derrubar o Uvicorn.
     """
+    import json
+    import subprocess
     import sys
 
-    servidor = _criar_servidor_teste(tmp_path)
-    monkeypatch.setattr(sys, "stdout", None)
-    monkeypatch.setattr(sys, "stderr", None)
-
-    sessao = servidor.iniciar()
-    try:
-        with httpx.Client(timeout=5.0) as http:
-            resp = http.post(
-                sessao.url_http,
-                json={"jsonrpc": "2.0", "id": 101, "method": "ping"},
-            )
-            assert resp.status_code == 200
-            assert resp.json() == {"jsonrpc": "2.0", "id": 101, "result": {}}
-    finally:
-        servidor.parar()
+    arquivo_resultado = tmp_path / "resultado_mcp_gui.json"
+    script = (
+        "import json, sys, urllib.request\n"
+        "from pathlib import Path\n"
+        "from PySide6.QtCore import QCoreApplication\n"
+        "from editor.mcp.despachante import DespachanteQt\n"
+        "from editor.mcp.servidor import ServidorMCP\n"
+        "sys.stdout = None\n"
+        "sys.stderr = None\n"
+        "app = QCoreApplication([])\n"
+        f"srv = ServidorMCP(despachante=DespachanteQt(), diretorio_sessao=Path({str(tmp_path)!r}))\n"
+        "sessao = srv.iniciar()\n"
+        "try:\n"
+        "    req = urllib.request.Request(\n"
+        "        sessao.url_http,\n"
+        "        data=json.dumps({'jsonrpc': '2.0', 'id': 101, 'method': 'ping'}).encode('utf-8'),\n"
+        "        headers={'Content-Type': 'application/json'},\n"
+        "        method='POST',\n"
+        "    )\n"
+        "    with urllib.request.urlopen(req, timeout=5.0) as r:\n"
+        "        dados = {'status': r.status, 'corpo': json.loads(r.read().decode('utf-8'))}\n"
+        f"    Path({str(arquivo_resultado)!r}).write_text(json.dumps(dados), encoding='utf-8')\n"
+        "finally:\n"
+        "    srv.parar()\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert json.loads(arquivo_resultado.read_text(encoding="utf-8")) == {
+        "status": 200,
+        "corpo": {"jsonrpc": "2.0", "id": 101, "result": {}},
+    }
 
 
 def test_failover_automatico_porta_primaria_multiplas_janelas_e_poda_morte_abrupta(

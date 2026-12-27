@@ -1,15 +1,82 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import io
+from collections.abc import Callable
+
 import pytest
-from PySide6.QtCore import QItemSelectionModel
+from PIL import Image
+from PySide6.QtCore import QEvent, QItemSelectionModel, QObject, QTimer
 from PySide6.QtGui import QUndoStack
-from PySide6.QtWidgets import QApplication, QComboBox, QFrame, QLineEdit, QStackedWidget, QTreeView
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QDialog,
+    QFrame,
+    QLineEdit,
+    QStackedWidget,
+    QTreeView,
+)
 
 from aresta_api.proto.generated.croqui_pb2 import Croqui
 from editor.controllers.croqui_controller import CroquiController
 from editor.models.croqui_model import CroquiModel
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 from editor.views.widget_editor_dados import WidgetEditorDados
+
+
+def _agendar_interacao_modal[TDialogo: QDialog](
+    classe_dialogo: type[TDialogo],
+    acao: Callable[[TDialogo], None],
+) -> list[BaseException]:
+    """Agenda interação determinística no modal real da classe informada via QTimer."""
+    erros: list[BaseException] = []
+    tentativas = 0
+
+    def _executar() -> None:
+        nonlocal tentativas
+        modal = QApplication.activeModalWidget()
+        if not isinstance(modal, classe_dialogo):
+            tentativas += 1
+            if tentativas < 20:
+                QTimer.singleShot(10, _executar)
+                return
+            erros.append(AssertionError(f"{classe_dialogo.__name__} não aberto (ativo: {modal!r})"))
+            if isinstance(modal, QDialog):
+                modal.reject()
+            return
+        try:
+            acao(modal)
+        except BaseException as exc:
+            erros.append(exc)
+            modal.reject()
+
+    QTimer.singleShot(0, _executar)
+    return erros
+
+
+def _criar_bytes_png(
+    largura: int = 80,
+    altura: int = 60,
+    cor: tuple[int, int, int] = (40, 80, 120),
+) -> bytes:
+    """Gera bytes PNG válidos em memória para testes de diálogos reais de imagem."""
+    buf = io.BytesIO()
+    Image.new("RGB", (largura, altura), color=cor).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+class _ObservadorHideAntesParentChange(QObject):
+    """Filtro Qt real que registra a ordem de eventos Hide e ParentChange de um widget."""
+
+    def __init__(self, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.eventos: list[QEvent.Type] = []
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        if event.type() in (QEvent.Type.Hide, QEvent.Type.ParentChange):
+            self.eventos.append(event.type())
+        return super().eventFilter(obj, event)
 
 
 @pytest.fixture(scope="session")
@@ -223,13 +290,10 @@ def test_form_botao_mapa_emite_foco_requisitado(qapp):
     assert controller.contexto_atual_path == focos_recebidos[0]
 
 
-def test_form_botao_substituir_imagem_no_mapa_atualiza_modelo_e_undo(qapp, tmp_path, monkeypatch):
+def test_form_botao_substituir_imagem_no_mapa_atualiza_modelo_e_undo(qapp, tmp_path):
     """[TDD] Verifica que clicar em 'Substituir Imagem...' na visão de nó MAPA abre o wizard e atualiza o mapa via Undo."""
-    import io
-
-    from PIL import Image
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QDialog, QPushButton
+    from PySide6.QtWidgets import QPushButton
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
@@ -256,21 +320,20 @@ def test_form_botao_substituir_imagem_no_mapa_atualiza_modelo_e_undo(qapp, tmp_p
     node = ProtobufNode(name="Mapa", message=proxy_mapa, descriptor=mapa.DESCRIPTOR)
     form.load_node(node)
 
-    buf = io.BytesIO()
-    Image.new("RGB", (600, 400), color=(40, 80, 120)).save(buf, format="PNG")
-    bytes_png = buf.getvalue()
+    bytes_png = _criar_bytes_png(600, 400, (40, 80, 120))
 
-    def fake_exec(self_dlg):
-        self_dlg.carregar_imagem_bytes(bytes_png, nome_sugerido_origem="mapa_novo.png")
-        self_dlg.input_nome.setText("mapa_novo.webp")
-        return QDialog.DialogCode.Accepted
+    def _interagir(modal: DialogoAdicionarMapa) -> None:
+        modal.carregar_imagem_bytes(bytes_png, nome_sugerido_origem="mapa_novo.png")
+        modal.input_nome.setText("mapa_novo.webp")
+        modal.btn_ok.click()
 
-    monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
+    erros = _agendar_interacao_modal(DialogoAdicionarMapa, _interagir)
 
     botoes = form.findChildren(QPushButton)
     btn_sub = next((b for b in botoes if b.text() == "Substituir Imagem..."), None)
     assert btn_sub is not None
     btn_sub.click()
+    assert not erros, erros[0]
 
     assert mapa.caminho_imagem_mapa == "imagens/mapa_novo.webp"
     assert mapa.largura_mapa == 600
@@ -643,15 +706,15 @@ def test_markdown_editor_renderizacao_direta_e_base_url(qapp):
     from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorMarkdown, WidgetFormularioPadrao
 
-    # 1. Cria uma janela mock com caminho_croqui
-    class MockWindow(QWidget):
+    # 1. Cria uma janela simples com caminho_croqui
+    class JanelaCroquiTeste(QWidget):
         def __init__(self):
             super().__init__()
             from pathlib import Path
 
             self.caminho_croqui = Path("C:/test_croqui_folder")
 
-    win = MockWindow()
+    win = JanelaCroquiTeste()
     from PySide6.QtGui import QUndoStack
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
@@ -799,6 +862,180 @@ def test_markdown_editor_image_auto_scaling(qapp):
     assert found is True
 
 
+def test_auto_scaling_text_browser_carrega_imagem_local_via_base_url_e_trata_ausente(
+    qapp, tmp_path
+):
+    """Garante que AutoScalingTextBrowser carrega imagem local via baseUrl, ignora corrompida/ausente e redimensiona."""
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QTextDocument
+
+    from editor.views.widget_editor_dados import AutoScalingTextBrowser
+
+    pasta_imagens = tmp_path / "imagens"
+    pasta_imagens.mkdir(parents=True, exist_ok=True)
+    caminho_foto = pasta_imagens / "local_disco.png"
+    caminho_foto.write_bytes(_criar_bytes_png(500, 250, (90, 140, 210)))
+    caminho_invalida = pasta_imagens / "invalida.webp"
+    caminho_invalida.write_bytes(b"dados_corrompidos")
+
+    # 1. Carregamento via disco após definir baseUrl (cobre fallback local no disco)
+    tb = AutoScalingTextBrowser(model=None)
+    tb.setFixedSize(220, 160)
+    tb.setMarkdown("![Local](imagens/local_disco.png)\n\n![Inexistente](imagens/nao_existe.png)")
+    base_str = str(tmp_path).replace("\\", "/")
+    if not base_str.endswith("/"):
+        base_str += "/"
+    tb.document().setBaseUrl(QUrl.fromLocalFile(base_str))
+    tb.scale_images()
+
+    res_local = tb.document().resource(
+        QTextDocument.ResourceType.ImageResource, QUrl("imagens/local_disco.png")
+    )
+    assert res_local is not None
+    res_ausente = tb.document().resource(
+        QTextDocument.ResourceType.ImageResource, QUrl("imagens/nao_existe.png")
+    )
+    assert res_ausente is None
+
+    # 2. Com CroquiModel contendo imagem corrompida em RAM e outra ausente + arquivo inválido no disco
+    model = CroquiModel(Croqui())
+    model.definir_imagem_memoria("imagens/corrompida_ram.webp", b"nao_eh_imagem_valida")
+    tb_model = AutoScalingTextBrowser(model=model)
+    tb_model.setFixedSize(220, 160)
+    tb_model.document().setBaseUrl(QUrl.fromLocalFile(base_str))
+    tb_model.setMarkdown(
+        "![Corrompida](imagens/corrompida_ram.webp)\n"
+        "![Invalida](imagens/invalida.webp)\n"
+        "![Ausente](imagens/so_ausente.webp)"
+    )
+    tb_model.scale_images()
+
+
+def test_global_undo_redo_filter_encaminha_atalhos_para_acoes_da_janela(qapp):
+    """GlobalUndoRedoFilter intercepta Ctrl+Z e Ctrl+Y em campos de edição e dispara as ações da janela."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QAction, QKeyEvent, QKeySequence
+    from PySide6.QtWidgets import QVBoxLayout, QWidget
+
+    from editor.views.widget_editor_dados import GlobalUndoRedoFilter
+
+    janela = QWidget()
+    layout = QVBoxLayout(janela)
+    campo = QLineEdit(janela)
+    layout.addWidget(campo)
+
+    eventos_disparados: list[str] = []
+    acao_undo = QAction("Desfazer", janela)
+    acao_undo.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+    acao_undo.triggered.connect(lambda: eventos_disparados.append("undo"))
+    janela.addAction(acao_undo)
+
+    acao_redo = QAction("Refazer", janela)
+    acao_redo.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+    acao_redo.triggered.connect(lambda: eventos_disparados.append("redo"))
+    janela.addAction(acao_redo)
+
+    filtro = GlobalUndoRedoFilter(campo)
+    campo.installEventFilter(filtro)
+
+    seq_undo = QKeySequence.keyBindings(QKeySequence.StandardKey.Undo)[0][0]
+    ev_undo = QKeyEvent(
+        QEvent.Type.ShortcutOverride,
+        seq_undo.key(),
+        seq_undo.keyboardModifiers(),
+    )
+    assert filtro.eventFilter(campo, ev_undo) is True
+
+    seq_redo = QKeySequence.keyBindings(QKeySequence.StandardKey.Redo)[0][0]
+    ev_redo = QKeyEvent(
+        QEvent.Type.ShortcutOverride,
+        seq_redo.key(),
+        seq_redo.keyboardModifiers(),
+    )
+    assert filtro.eventFilter(campo, ev_redo) is True
+
+    ev_normal = QKeyEvent(
+        QEvent.Type.ShortcutOverride,
+        Qt.Key.Key_A,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    assert filtro.eventFilter(campo, ev_normal) is False
+    assert eventos_disparados == ["undo", "redo"]
+
+
+def test_widget_editor_markdown_cancelar_dialogos_e_tag_small(qapp):
+    """Cancelar diálogos de imagem/botão mantém o texto intacto, e botão Small envolve ou insere a tag."""
+    from PySide6.QtGui import QUndoStack
+
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_inserir_botao_markdown import DialogoInserirBotaoMarkdown
+    from editor.views.dialogos.dialogo_inserir_imagem_markdown import DialogoInserirImagemMarkdown
+    from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
+
+    croqui = Croqui(resumo="Texto base.")
+    pilha = QUndoStack()
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, pilha)
+    widget_dados = WidgetEditorDados(model, controller)
+
+    campo_resumo = croqui.DESCRIPTOR.fields_by_name["resumo"]
+    md_editor = WidgetEditorMarkdown(
+        croqui, campo_resumo, widget_dados.form_padrao, parent=widget_dados.form_padrao
+    )
+
+    erros_img = _agendar_interacao_modal(DialogoInserirImagemMarkdown, lambda m: m.reject())
+    md_editor.btn_inserir_imagem.click()
+    assert not erros_img, erros_img[0]
+
+    erros_btn = _agendar_interacao_modal(DialogoInserirBotaoMarkdown, lambda m: m.reject())
+    md_editor.btn_inserir_botao.click()
+    assert not erros_btn, erros_btn[0]
+
+    assert pilha.count() == 0
+    assert md_editor.editor.toPlainText() == "Texto base."
+
+    # Tag small sem seleção insere par vazio e posiciona cursor no meio
+    md_editor.editor.setPlainText("")
+    md_editor.btn_small.click()
+    assert md_editor.editor.toPlainText() == "<small></small>"
+
+    # Tag small com seleção envolve o trecho selecionado
+    md_editor.editor.setPlainText("Observacao")
+    cursor = md_editor.editor.textCursor()
+    cursor.select(cursor.SelectionType.Document)
+    md_editor.editor.setTextCursor(cursor)
+    md_editor.btn_small.click()
+    assert md_editor.editor.toPlainText() == "<small>Observacao</small>"
+
+
+def test_widget_editor_dados_selecionar_e_obter_caminho_no_selecionado(qapp):
+    """Testa seleção e leitura de caminhos canônicos da árvore via API pública."""
+    croqui = Croqui(nome="Pedra Bela")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Leste"
+
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, QUndoStack())
+    widget = WidgetEditorDados(model, controller)
+
+    assert widget.obter_caminho_no_selecionado() == "node:root/node:Croqui"
+    assert (
+        widget.selecionar_por_caminho_no("node:root/node:Croqui/expando:setores_ou_grupos/item:0")
+        is True
+    )
+    assert (
+        widget.obter_caminho_no_selecionado()
+        == "node:root/node:Croqui/expando:setores_ou_grupos/item:0"
+    )
+    assert widget.selecionar_por_caminho_no("node:inexistente") is False
+    assert widget.selecionar_por_caminho_no(None) is False
+
+    widget.tree_view.selectionModel().clearSelection()
+    assert widget.obter_caminho_no_selecionado() is None
+
+
 def test_arvore_indentacao_12px(qapp):
     """Verifica que a árvore está configurada com indentação de 12px."""
     from PySide6.QtGui import QUndoStack
@@ -909,7 +1146,7 @@ def test_formulario_primitivo_largura_maxima(qapp):
         assert le.maximumWidth() <= 450, f"QLineEdit sem max-width controlada: {le.maximumWidth()}"
 
 
-def test_menu_contexto_adicionar_item_repeated(qapp, monkeypatch):
+def test_menu_contexto_adicionar_item_repeated(qapp):
     """Menu de contexto em nó expando deve adicionar novo item à coleção Protobuf."""
     from PySide6.QtGui import QUndoStack
 
@@ -918,12 +1155,6 @@ def test_menu_contexto_adicionar_item_repeated(qapp, monkeypatch):
     from editor.models.croqui_model import CroquiModel
     from editor.views.dialogos.dialogo_criar_botao import DialogoCriarBotao
     from editor.views.widget_editor_dados import WidgetEditorDados
-
-    monkeypatch.setattr(
-        DialogoCriarBotao,
-        "obter_dados",
-        lambda *args, **kwargs: ("Novo Botão Mock", "novo_botao.md", True),
-    )
 
     croqui = Croqui()
     croqui.paginas.explorar.subpaginas.add(titulo="Página Existente")
@@ -946,7 +1177,15 @@ def test_menu_contexto_adicionar_item_repeated(qapp, monkeypatch):
     widget.tree_view.selectionModel().select(
         secao_explorar_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
+
+    def _confirmar_botao(modal: DialogoCriarBotao) -> None:
+        modal.edit_texto.setText("Novo Botão Real")
+        modal.edit_arquivo.setText("novo_botao.md")
+        modal.btn_criar.click()
+
+    erros = _agendar_interacao_modal(DialogoCriarBotao, _confirmar_botao)
     widget._executar_adicionar_item(secao_explorar_idx)
+    assert not erros, erros[0]
 
     assert len(croqui.paginas.explorar.subpaginas) == qtd_antes + 1
 
@@ -1011,15 +1250,9 @@ def test_menu_contexto_mover_item_para_cima(qapp):
     assert croqui.paginas.explorar.subpaginas[1].titulo == "Página A"
 
 
-def test_no_virtual_adicao_cria_e_seleciona(qapp, monkeypatch):
+def test_no_virtual_adicao_cria_e_seleciona(qapp):
     """Nó virtual de adição deve criar um novo item e selecioná-lo na árvore."""
     from editor.views.dialogos.dialogo_criar_botao import DialogoCriarBotao
-
-    monkeypatch.setattr(
-        DialogoCriarBotao,
-        "obter_dados",
-        lambda *args, **kwargs: ("Nova Página Virtual", "nova_pagina_virtual.md", True),
-    )
 
     croqui = Croqui()
     croqui.paginas.explorar.subpaginas.add(titulo="Página Inicial")
@@ -1046,7 +1279,15 @@ def test_no_virtual_adicao_cria_e_seleciona(qapp, monkeypatch):
     no_adicao = no_adicao_idx.internalPointer()
     assert no_adicao is not None
     assert hasattr(no_adicao, "eh_no_adicao")
+
+    def _confirmar_botao(modal: DialogoCriarBotao) -> None:
+        modal.edit_texto.setText("Nova Página Virtual")
+        modal.edit_arquivo.setText("nova_pagina_virtual.md")
+        modal.btn_criar.click()
+
+    erros = _agendar_interacao_modal(DialogoCriarBotao, _confirmar_botao)
     widget._on_tree_clicked(no_adicao_idx)
+    assert not erros, erros[0]
 
     assert len(croqui.paginas.explorar.subpaginas) == 2
 
@@ -1109,7 +1350,7 @@ def test_mover_item_para_cima_atualiza_formulario(qapp):
     assert no_selecionado.message.conteudo.conteudo == "# Segundo"
 
 
-def test_adicionar_setor_ou_grupo_mostra_form_proto_nao_markdown(qapp, monkeypatch):
+def test_adicionar_setor_ou_grupo_mostra_form_proto_nao_markdown(qapp):
     """Ao adicionar um novo SetorOuGrupo, o formulario deve exibir o form proto,
     nao um editor de Markdown.
 
@@ -1117,6 +1358,7 @@ def test_adicionar_setor_ou_grupo_mostra_form_proto_nao_markdown(qapp, monkeypat
     abria um WidgetEditorMarkdown vazio em vez do formulario do proto adicionado.
     """
     from aresta_api.proto.generated.croqui_pb2 import ArquivoMarkdown
+    from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
 
     croqui = Croqui(nome="Croqui Teste")
     sg_existente = croqui.setores_ou_grupos.add()
@@ -1148,17 +1390,16 @@ def test_adicionar_setor_ou_grupo_mostra_form_proto_nao_markdown(qapp, monkeypat
     no_virtual = no_virtual_idx.internalPointer()
     assert no_virtual is not None and no_virtual.eh_no_adicao, "No virtual de adicao nao encontrado"
 
-    # Mocka o DialogoCriarSetorOuGrupo para retornar setor sem bloquear a UI
-    from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
+    def _confirmar_setor(modal: DialogoCriarSetorOuGrupo) -> None:
+        modal.radio_setor.setChecked(True)
+        modal.edit_nome.setText("Novo Setor")
+        modal.edit_arquivo.setText("setor_novo.md")
+        modal.btn_criar.click()
 
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo,
-        "obter_dados",
-        lambda *args, **kwargs: ("setor", "Novo Setor", "setor_novo.md", True),
-    )
-
+    erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
     # Executa o adicionar
     widget._executar_adicionar_item(no_virtual_idx)
+    assert not erros, erros[0]
 
     # Deve ter adicionado um novo SetorOuGrupo
     assert len(croqui.setores_ou_grupos) == 2, "Novo SetorOuGrupo nao foi adicionado"
@@ -1601,35 +1842,37 @@ def test_container_repeated_widget_mover_item(qapp):
 
 
 def test_container_repeated_evita_flash_janela_remocao(qapp):
-    from unittest.mock import patch
-
-    from PySide6.QtWidgets import QWidget
-
     from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.views.widget_editor_dados import ContainerRepeatedWidget
+    from editor.views.widget_editor_dados import ContainerRepeatedWidget, WidgetFormularioPadrao
 
     croqui = Croqui()
     croqui.creditos.extend(["Item 1"])
     field = croqui.DESCRIPTOR.fields_by_name["creditos"]
 
-    class MockFormulario:
-        model = None
-        controller = None
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, QUndoStack())
+    form = WidgetFormularioPadrao(model, controller)
+    container = ContainerRepeatedWidget(croqui, field, form, None)
+    container.show()
+    qapp.processEvents()
 
-    container = ContainerRepeatedWidget(croqui, field, MockFormulario(), None)
-    container._renderizar_item_no_indice(0)
+    item_widget = container.items_layout.itemAt(0).widget()
+    assert item_widget is not None
+    observador = _ObservadorHideAntesParentChange(item_widget)
+    item_widget.installEventFilter(observador)
 
-    with patch.object(QWidget, "hide") as spy_hide:
-        # Simula a remoção
-        container._on_item_removido(croqui, "creditos", 0)
+    controller.remover_repeated(croqui, "creditos", 0, "Item 1")
 
-        # Deve chamar hide no item removido para evitar o flash no Windows
-        assert spy_hide.call_count >= 1
+    assert item_widget.isHidden() is True
+    assert item_widget.parent() is None
+    assert QEvent.Type.Hide in observador.eventos
+    assert QEvent.Type.ParentChange in observador.eventos
+    assert observador.eventos.index(QEvent.Type.Hide) < observador.eventos.index(
+        QEvent.Type.ParentChange
+    )
 
 
 def test_widget_formulario_padrao_evita_flash_janela_limpeza_layout(qapp):
-    from unittest.mock import patch
-
     from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
@@ -1638,7 +1881,9 @@ def test_widget_formulario_padrao_evita_flash_janela_limpeza_layout(qapp):
     croqui = Croqui()
     field = croqui.DESCRIPTOR.fields_by_name["nome"]
 
-    form = WidgetFormularioPadrao(None, None)
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, QUndoStack())
+    form = WidgetFormularioPadrao(model, controller)
 
     container = QWidget()
     layout = QVBoxLayout(container)
@@ -1651,12 +1896,25 @@ def test_widget_formulario_padrao_evita_flash_janela_limpeza_layout(qapp):
     nested_layout = QHBoxLayout()
     layout.addLayout(nested_layout)
 
-    with patch.object(QWidget, "hide") as spy_hide:
-        # Limpa layout simulando render_field_inner
-        form._render_field_inner(croqui, field, layout, container)
+    container.show()
+    qapp.processEvents()
 
-        # Deve ter chamado hide no widget E no widget dummy (layout cleaner)
-        assert spy_hide.call_count >= 1
+    observador = _ObservadorHideAntesParentChange(w)
+    w.installEventFilter(observador)
+
+    # Limpa layout simulando render_field_inner
+    form._render_field_inner(croqui, field, layout, container)
+
+    assert w.isHidden() is True
+    assert w.parent() is None
+    assert QEvent.Type.Hide in observador.eventos
+    assert QEvent.Type.ParentChange in observador.eventos
+    assert observador.eventos.index(QEvent.Type.Hide) < observador.eventos.index(
+        QEvent.Type.ParentChange
+    )
+    dono_layout = nested_layout.parentWidget()
+    assert dono_layout is not None
+    assert dono_layout.isHidden() is True
 
 
 def test_undo_redo_navegacao_foco(qapp):
@@ -1716,7 +1974,7 @@ def test_undo_redo_navegacao_foco(qapp):
     assert indexes[0].data() == "Setor Editado"
 
 
-def test_exclusao_nao_dispara_adicao_automatica(qapp, monkeypatch):
+def test_exclusao_nao_dispara_adicao_automatica(qapp):
     from PySide6.QtGui import QUndoStack
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
@@ -1763,26 +2021,21 @@ def test_exclusao_nao_dispara_adicao_automatica(qapp, monkeypatch):
 
 def test_repeated_fields_usa_widget_colapsavel(qapp):
     from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.views.widget_editor_dados import ContainerRepeatedWidget, WidgetColapsavel
+    from editor.views.widget_editor_dados import (
+        ContainerRepeatedWidget,
+        WidgetColapsavel,
+        WidgetFormularioPadrao,
+    )
 
     croqui = Croqui()
     croqui.patrocinadores.add(nome="Patrocinador TDD")
 
-    class MockFormulario:
-        model = None
-        controller = None
-
-        def _mark_dirty(self):
-            pass
-
-        def _notify_tree_changed(self):
-            pass
-
-        def _render_message_fields(self, msg, layout):
-            pass
+    model = CroquiModel(croqui)
+    controller = CroquiController(model, QUndoStack())
+    form = WidgetFormularioPadrao(model, controller)
 
     field = croqui.DESCRIPTOR.fields_by_name["patrocinadores"]
-    container = ContainerRepeatedWidget(croqui, field, MockFormulario(), None)
+    container = ContainerRepeatedWidget(croqui, field, form, None)
 
     assert container.items_layout.count() == 1
     item_widget = container.items_layout.itemAt(0).widget()
@@ -1813,17 +2066,13 @@ def test_widget_colapsavel_lazy_load(qapp):
 
 
 def test_widget_colapsavel_heuristica_titulo(qapp):
-    from unittest.mock import Mock
-
-    from aresta_api.proto.generated.croqui_pb2 import Setor
+    from aresta_api.proto.generated.croqui_pb2 import NoTrajeto, Setor
     from editor.views.widget_editor_dados import _extrair_titulo_heuristico
 
     setor = Setor(nome="Setor Especial")
     assert _extrair_titulo_heuristico(setor) == "Setor Especial"
 
-    ponto = Mock()
-    ponto.HasField.side_effect = lambda f: f == "rotulo"
-    ponto.rotulo = "P01"
+    ponto = NoTrajeto(rotulo="P01")
     assert _extrair_titulo_heuristico(ponto) == "P01"
 
     setor2 = Setor()
@@ -2089,7 +2338,7 @@ def test_formulario_inteiro_apagar_com_backspace_limpa_campo_no_modelo(qapp):
     assert spin.text() == ""
 
 
-def test_integracao_adicao_subelementos_novo_croqui(qapp, monkeypatch):
+def test_integracao_adicao_subelementos_novo_croqui(qapp):
     """Testa a integração ponta a ponta de criação de subelementos em um croqui novo:
     Croqui -> Setor -> Escalada e Grupo -> Setor, via árvore, menu de contexto e cartões."""
     from PySide6.QtWidgets import QPushButton
@@ -2097,6 +2346,8 @@ def test_integracao_adicao_subelementos_novo_croqui(qapp, monkeypatch):
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_criar_escalada import DialogoCriarEscalada
+    from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
     from editor.views.widget_editor_dados import WidgetEditorDados
 
     croqui = Croqui(nome="Pedra do Baú")
@@ -2126,15 +2377,16 @@ def test_integracao_adicao_subelementos_novo_croqui(qapp, monkeypatch):
     no_virtual_add = widget.tree_model.index(0, 0, sg_expando_idx)
     assert no_virtual_add.internalPointer().eh_no_adicao is True
 
-    # 2. Simula adição de um Setor via nó virtual com diálogo
-    from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
+    # 2. Simula adição de um Setor via nó virtual com diálogo real
+    def _confirmar_setor(modal: DialogoCriarSetorOuGrupo) -> None:
+        modal.radio_setor.setChecked(True)
+        modal.edit_nome.setText("Setor 1")
+        modal.edit_arquivo.setText("setor_1.md")
+        modal.btn_criar.click()
 
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo,
-        "obter_dados",
-        lambda *args, **kwargs: ("setor", "Setor 1", "setor_1.md", True),
-    )
+    erros_setor = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
     widget._executar_adicionar_item(no_virtual_add)
+    assert not erros_setor, erros_setor[0]
     qapp.processEvents()
 
     assert len(croqui.setores_ou_grupos) == 1
@@ -2152,16 +2404,17 @@ def test_integracao_adicao_subelementos_novo_croqui(qapp, monkeypatch):
     assert escaladas_expando_idx.isValid()
     assert "scalada" in widget.tree_model.data(escaladas_expando_idx)
 
-    # 4. Adiciona uma Escalada (Via Esportiva)
-    from editor.views.dialogos.dialogo_criar_escalada import DialogoCriarEscalada
+    # 4. Adiciona uma Escalada (Via Esportiva) via diálogo real
+    def _confirmar_escalada(modal: DialogoCriarEscalada) -> None:
+        idx_tipo = modal.combo_tipo.findData("via_esportiva")
+        modal.combo_tipo.setCurrentIndex(idx_tipo)
+        modal.edit_nome.setText("Via Teste")
+        modal.btn_criar.click()
 
-    monkeypatch.setattr(
-        DialogoCriarEscalada,
-        "obter_dados",
-        lambda *args, **kwargs: ("via_esportiva", "Via Teste", True),
-    )
+    erros_esc = _agendar_interacao_modal(DialogoCriarEscalada, _confirmar_escalada)
     no_virtual_esc = widget.tree_model.index(0, 0, escaladas_expando_idx)
     widget._executar_adicionar_item(no_virtual_esc)
+    assert not erros_esc, erros_esc[0]
     qapp.processEvents()
 
     setor = sg_item.setor.conteudo
@@ -2184,7 +2437,7 @@ def test_integracao_adicao_subelementos_novo_croqui(qapp, monkeypatch):
     assert len(botoes_cartao) >= 1
 
 
-def test_integracao_desfazer_refazer_adicao_subelementos(qapp, monkeypatch):
+def test_integracao_desfazer_refazer_adicao_subelementos(qapp):
     """Garante que a adição de subelementos é completamente passível de Desfazer e Refazer via Undo/Redo."""
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
@@ -2212,12 +2465,15 @@ def test_integracao_desfazer_refazer_adicao_subelementos(qapp, monkeypatch):
     )
     no_virtual_add = widget.tree_model.index(0, 0, sg_expando_idx)
 
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo,
-        "obter_dados",
-        lambda *args, **kwargs: ("grupo", "Grupo Undo", "grupo_undo.md", True),
-    )
+    def _confirmar_grupo(modal: DialogoCriarSetorOuGrupo) -> None:
+        modal.radio_grupo.setChecked(True)
+        modal.edit_nome.setText("Grupo Undo")
+        modal.edit_arquivo.setText("grupo_undo.md")
+        modal.btn_criar.click()
+
+    erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_grupo)
     widget._executar_adicionar_item(no_virtual_add)
+    assert not erros, erros[0]
     qapp.processEvents()
 
     assert len(croqui.setores_ou_grupos) == 1
@@ -2340,7 +2596,7 @@ def test_cartoes_subelementos_no_formulario(qapp):
     assert any("Adicionar Escalada" in b for b in botoes_setor)
 
 
-def test_clique_botao_cartao_adiciona_subelemento_com_undo(qapp, monkeypatch):
+def test_clique_botao_cartao_adiciona_subelemento_com_undo(qapp):
     """Garante que clicar no botão de adição do cartão no formulário cria o subelemento
     e empilha o comando de Undo/Redo corretamente."""
     from PySide6.QtWidgets import QPushButton
@@ -2348,6 +2604,7 @@ def test_clique_botao_cartao_adiciona_subelemento_com_undo(qapp, monkeypatch):
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
     from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados
 
@@ -2367,14 +2624,15 @@ def test_clique_botao_cartao_adiciona_subelemento_com_undo(qapp, monkeypatch):
         b for b in form.findChildren(QPushButton) if "Adicionar Setor ou Grupo" in b.text()
     )
 
-    from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
+    def _confirmar_setor(modal: DialogoCriarSetorOuGrupo) -> None:
+        modal.radio_setor.setChecked(True)
+        modal.edit_nome.setText("Setor Cartao")
+        modal.edit_arquivo.setText("setor_cartao.md")
+        modal.btn_criar.click()
 
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo,
-        "obter_dados",
-        lambda *args, **kwargs: ("setor", "Setor Cartao", "setor_cartao.md", True),
-    )
+    erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
     btn_add.click()
+    assert not erros, erros[0]
     qapp.processEvents()
 
     assert len(croqui.setores_ou_grupos) == 1
@@ -2389,7 +2647,7 @@ def test_clique_botao_cartao_adiciona_subelemento_com_undo(qapp, monkeypatch):
     assert len(croqui.setores_ou_grupos) == 1
 
 
-def test_cartao_adicao_grupo_e_cancelamento(qapp, monkeypatch):
+def test_cartao_adicao_grupo_e_cancelamento(qapp):
     """Testa a renderização do cartão em Grupo e cancelamento de diálogo em ONEOFs."""
     from PySide6.QtWidgets import QPushButton
 
@@ -2421,12 +2679,14 @@ def test_cartao_adicao_grupo_e_cancelamento(qapp, monkeypatch):
     )
     assert btn_add is not None
 
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo,
-        "obter_dados",
-        lambda *args, **kwargs: ("setor", "Setor Grupo", "setor_grupo.md", True),
-    )
+    def _confirmar_setor(modal: DialogoCriarSetorOuGrupo) -> None:
+        modal.edit_nome.setText("Setor Grupo")
+        modal.edit_arquivo.setText("setor_grupo.md")
+        modal.btn_criar.click()
+
+    erros1 = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
     btn_add.click()
+    assert not erros1, erros1[0]
     qapp.processEvents()
     assert len(grupo.setores) == 1
 
@@ -2440,16 +2700,15 @@ def test_cartao_adicao_grupo_e_cancelamento(qapp, monkeypatch):
     btn_add_croqui = next(
         b for b in pagina_croqui.findChildren(QPushButton) if "Adicionar Setor ou Grupo" in b.text()
     )
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo, "obter_dados", lambda *args, **kwargs: ("", "", "", False)
-    )
+    erros2 = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, lambda modal: modal.reject())
     btn_add_croqui.click()
+    assert not erros2, erros2[0]
     qapp.processEvents()
 
     assert len(croqui.setores_ou_grupos) == 1
 
 
-def test_cartao_adicao_croqui(qapp, monkeypatch):
+def test_cartao_adicao_croqui(qapp):
     """Testa a renderização dos cartões no Croqui (Setores ou Grupos e Botões)."""
     from PySide6.QtWidgets import QPushButton
 
@@ -2477,12 +2736,15 @@ def test_cartao_adicao_croqui(qapp, monkeypatch):
     )
     assert btn_sg is not None
 
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo,
-        "obter_dados",
-        lambda *args, **kwargs: ("setor", "Novo Setor Cartao", "setor_cartao.md", True),
-    )
+    def _confirmar_setor(modal: DialogoCriarSetorOuGrupo) -> None:
+        modal.radio_setor.setChecked(True)
+        modal.edit_nome.setText("Novo Setor Cartao")
+        modal.edit_arquivo.setText("setor_cartao.md")
+        modal.btn_criar.click()
+
+    erros1 = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
     btn_sg.click()
+    assert not erros1, erros1[0]
     qapp.processEvents()
     assert len(croqui.setores_ou_grupos) == 1
     assert croqui.setores_ou_grupos[0].setor.conteudo.nome == "Novo Setor Cartao"
@@ -2499,20 +2761,20 @@ def test_cartao_adicao_croqui(qapp, monkeypatch):
     btns_pagina = [b for b in form.findChildren(QPushButton) if "Adicionar Subpágina" in b.text()]
     assert len(btns_pagina) == 1
 
-    monkeypatch.setattr(
-        DialogoCriarBotao,
-        "obter_dados",
-        lambda *args, **kwargs: ("Como Chegar", "como_chegar.md", True),
-    )
+    def _confirmar_pagina(modal: DialogoCriarBotao) -> None:
+        modal.edit_texto.setText("Como Chegar")
+        modal.edit_arquivo.setText("como_chegar.md")
+        modal.btn_criar.click()
+
+    erros2 = _agendar_interacao_modal(DialogoCriarBotao, _confirmar_pagina)
     btns_pagina[0].click()  # Explorar -> subpaginas
+    assert not erros2, erros2[0]
     qapp.processEvents()
     assert len(croqui.paginas.explorar.subpaginas) == 1
     assert croqui.paginas.explorar.subpaginas[0].titulo == "Como Chegar"
 
 
-def test_integracao_adicionar_escalada_em_setores_distintos_foca_escalada_correta(
-    qapp, monkeypatch
-):
+def test_integracao_adicionar_escalada_em_setores_distintos_foca_escalada_correta(qapp):
     """Garante que ao adicionar uma escalada no Setor B (quando o Setor A já tem escaladas),
     o editor seleciona e foca exatamente a nova escalada no Setor B, e não uma do Setor A."""
     from aresta_api.proto.generated.croqui_pb2 import Croqui
@@ -2561,12 +2823,15 @@ def test_integracao_adicionar_escalada_em_setores_distintos_foca_escalada_corret
     assert "scalada" in widget.tree_model.data(esc_b_exp_idx)
     no_virtual_add_b = widget.tree_model.index(0, 0, esc_b_exp_idx)
 
-    monkeypatch.setattr(
-        DialogoCriarEscalada,
-        "obter_dados",
-        lambda parent=None, nomes_existentes=None: ("via_esportiva", "Via Inédita B", True),
-    )
+    def _confirmar_escalada(modal: DialogoCriarEscalada) -> None:
+        idx_tipo = modal.combo_tipo.findData("via_esportiva")
+        modal.combo_tipo.setCurrentIndex(idx_tipo)
+        modal.edit_nome.setText("Via Inédita B")
+        modal.btn_criar.click()
+
+    erros = _agendar_interacao_modal(DialogoCriarEscalada, _confirmar_escalada)
     widget._executar_adicionar_item(no_virtual_add_b)
+    assert not erros, erros[0]
     qapp.processEvents()
 
     assert len(setor_b.escaladas) == 1
@@ -2579,7 +2844,7 @@ def test_integracao_adicionar_escalada_em_setores_distintos_foca_escalada_corret
     assert selected_node.index_in_repeated == 0
 
 
-def test_integracao_wizard_criar_setor_com_nome_e_arquivo(qapp, monkeypatch):
+def test_integracao_wizard_criar_setor_com_nome_e_arquivo(qapp):
     """Garante que a criação de Setor pelo wizard preenche o nome e os metadados do arquivo novo."""
     from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor, Croqui
     from editor.controllers.croqui_controller import CroquiController
@@ -2607,18 +2872,15 @@ def test_integracao_wizard_criar_setor_com_nome_e_arquivo(qapp, monkeypatch):
     )
     no_add = widget.tree_model.index(0, 0, sg_exp_idx)
 
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo,
-        "obter_dados",
-        lambda parent=None, modo="ambos", nome_sugerido="", nomes_existentes=None, arquivos_existentes=None: (
-            "setor",
-            "Falésia Sol",
-            "setor_falesia_sol.md",
-            True,
-        ),
-    )
+    def _confirmar_setor(modal: DialogoCriarSetorOuGrupo) -> None:
+        modal.radio_setor.setChecked(True)
+        modal.edit_nome.setText("Falésia Sol")
+        modal.edit_arquivo.setText("setor_falesia_sol.md")
+        modal.btn_criar.click()
 
+    erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
     widget._executar_adicionar_item(no_add)
+    assert not erros, erros[0]
     qapp.processEvents()
 
     assert len(croqui.setores_ou_grupos) == 1
@@ -2640,12 +2902,11 @@ def test_integracao_wizard_criar_setor_com_nome_e_arquivo(qapp, monkeypatch):
     assert croqui.setores_ou_grupos[0].setor.conteudo.nome == "Falésia Sol"
 
 
-def test_undo_nao_dispara_wizard_ao_selecionar_no_virtual(qapp, monkeypatch):
+def test_undo_nao_dispara_wizard_ao_selecionar_no_virtual(qapp):
     """Garante que desfazer uma adição não aciona o diálogo modal de criação."""
     from aresta_api.proto.generated.croqui_pb2 import Croqui, SetorOuGrupo
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
-    from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
     from editor.views.widget_editor_dados import WidgetEditorDados
 
     croqui = Croqui(nome="Croqui Teste Undo Seguro")
@@ -2663,21 +2924,25 @@ def test_undo_nao_dispara_wizard_ao_selecionar_no_virtual(qapp, monkeypatch):
     controller.adicionar_repeated(croqui, "setores_ou_grupos", 0, sg)
     qapp.processEvents()
 
-    dialogo_chamado = []
-    monkeypatch.setattr(
-        DialogoCriarSetorOuGrupo,
-        "obter_dados",
-        lambda *args, **kwargs: dialogo_chamado.append(True) or ("setor", "X", "x.md", True),
-    )
+    modais_abertos: list[object] = []
 
+    def _vigiar_modal() -> None:
+        modal = QApplication.activeModalWidget()
+        if modal is not None:
+            modais_abertos.append(modal)
+            if isinstance(modal, QDialog):
+                modal.reject()
+
+    QTimer.singleShot(0, _vigiar_modal)
     pilha.undo()
     qapp.processEvents()
 
-    assert len(dialogo_chamado) == 0
+    assert len(modais_abertos) == 0
+    assert QApplication.activeModalWidget() is None
     assert len(croqui.setores_ou_grupos) == 0
 
 
-def test_integracao_wizard_criar_botao_com_texto_e_arquivo(qapp, monkeypatch):
+def test_integracao_wizard_criar_botao_com_texto_e_arquivo(qapp):
     """Garante que a criação de Botão pelo wizard preenche o texto e o arquivo Markdown vinculado."""
     from aresta_api.proto.generated.croqui_pb2 import ArquivoMarkdown, Croqui
     from editor.controllers.croqui_controller import CroquiController
@@ -2705,14 +2970,14 @@ def test_integracao_wizard_criar_botao_com_texto_e_arquivo(qapp, monkeypatch):
     )
     no_add_pagina = widget.tree_model.index(0, 0, explorar_secao_idx)
 
-    # Simula resposta do DialogoCriarBotao
-    monkeypatch.setattr(
-        DialogoCriarBotao,
-        "obter_dados",
-        lambda *args, **kwargs: ("Como Chegar", "secao_como_chegar.md", True),
-    )
+    def _confirmar_botao(modal: DialogoCriarBotao) -> None:
+        modal.edit_texto.setText("Como Chegar")
+        modal.edit_arquivo.setText("secao_como_chegar.md")
+        modal.btn_criar.click()
 
+    erros = _agendar_interacao_modal(DialogoCriarBotao, _confirmar_botao)
     widget._executar_adicionar_item(no_add_pagina)
+    assert not erros, erros[0]
     qapp.processEvents()
 
     assert len(croqui.paginas.explorar.subpaginas) == 1
@@ -2725,7 +2990,7 @@ def test_integracao_wizard_criar_botao_com_texto_e_arquivo(qapp, monkeypatch):
     )
 
 
-def test_integracao_wizard_criar_escalada_com_nome(qapp, monkeypatch):
+def test_integracao_wizard_criar_escalada_com_nome(qapp):
     """Garante que a criação de Escalada pelo wizard preenche o tipo e o nome da via na árvore."""
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
@@ -2761,13 +3026,15 @@ def test_integracao_wizard_criar_escalada_com_nome(qapp, monkeypatch):
     esc_exp_idx = widget.tree_model.index(0, 0, setor_idx)
     no_add_esc = widget.tree_model.index(0, 0, esc_exp_idx)
 
-    monkeypatch.setattr(
-        DialogoCriarEscalada,
-        "obter_dados",
-        lambda *args, **kwargs: ("via_movel", "Fissura da Meia Noite", True),
-    )
+    def _confirmar_escalada(modal: DialogoCriarEscalada) -> None:
+        idx_tipo = modal.combo_tipo.findData("via_movel")
+        modal.combo_tipo.setCurrentIndex(idx_tipo)
+        modal.edit_nome.setText("Fissura da Meia Noite")
+        modal.btn_criar.click()
 
+    erros = _agendar_interacao_modal(DialogoCriarEscalada, _confirmar_escalada)
     widget._executar_adicionar_item(no_add_esc)
+    assert not erros, erros[0]
     qapp.processEvents()
 
     assert len(setor.escaladas) == 1
@@ -2776,7 +3043,7 @@ def test_integracao_wizard_criar_escalada_com_nome(qapp, monkeypatch):
     assert esc.via_movel.nome == "Fissura da Meia Noite"
 
 
-def test_integracao_adicionar_setores_em_grupo_mantem_ordem_e_sincronismo_arvore(qapp, monkeypatch):
+def test_integracao_adicionar_setores_em_grupo_mantem_ordem_e_sincronismo_arvore(qapp):
     """Garante que adicionar múltiplos setores em um Grupo via cartão de ação rápida
     mantém o nó virtual '+ Adicionar Setor' sempre no final da lista e a contagem sincronizada."""
     from aresta_api.proto.generated.croqui_pb2 import Croqui
@@ -2800,12 +3067,17 @@ def test_integracao_adicionar_setores_em_grupo_mantem_ordem_e_sincronismo_arvore
 
     nomes = ["Setor 1", "Setor 2", "Setor 3"]
     for i, nome in enumerate(nomes):
-        monkeypatch.setattr(
-            DialogoCriarSetorOuGrupo,
-            "obter_dados",
-            lambda *args, nome_i=nome, **kwargs: ("setor", nome_i, f"setor_{i}.md", True),
-        )
+
+        def _confirmar_setor(
+            modal: DialogoCriarSetorOuGrupo, nome_i: str = nome, idx_i: int = i
+        ) -> None:
+            modal.edit_nome.setText(nome_i)
+            modal.edit_arquivo.setText(f"setor_{idx_i}.md")
+            modal.btn_criar.click()
+
+        erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
         widget.executar_adicionar_subelemento(grupo, "setores")
+        assert not erros, erros[0]
         qapp.processEvents()
 
     assert len(grupo.setores) == 3
@@ -2917,20 +3189,20 @@ def test_integracao_botao_renderiza_texto_e_markdown_inline_mesma_pagina(qapp):
     assert md_editors[0].editor.toPlainText() == "# Ajude nosso projeto"
 
 
-def test_markdown_editor_botao_inserir_imagem_com_undo_redo(qapp, tmp_path, monkeypatch):
+def test_markdown_editor_botao_inserir_imagem_com_undo_redo(qapp, tmp_path):
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QDialog
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_inserir_imagem_markdown import DialogoInserirImagemMarkdown
     from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
 
     croqui = Croqui()
     pilha = QUndoStack()
     model = CroquiModel(croqui)
-    model._caminho_db_atual = tmp_path
+    model.definir_caminho_db(tmp_path)
     controller = CroquiController(model, pilha)
 
     widget = WidgetEditorDados(model, controller)
@@ -2943,20 +3215,13 @@ def test_markdown_editor_botao_inserir_imagem_com_undo_redo(qapp, tmp_path, monk
     assert md_editor is not None
     assert hasattr(md_editor, "btn_inserir_imagem")
 
-    # Mock do dialogo
-    class MockDialogo:
-        def __init__(self, *args, **kwargs):
-            pass
+    bytes_png = _criar_bytes_png(120, 80, (20, 120, 220))
 
-        def exec(self):
-            return QDialog.DialogCode.Accepted
-
-        def obter_tag_markdown(self):
-            return "![Foto 1](imagens/foto_1.webp)"
-
-    monkeypatch.setattr(
-        "editor.views.widget_editor_dados.DialogoInserirImagemMarkdown", MockDialogo
-    )
+    def _confirmar_imagem(modal: DialogoInserirImagemMarkdown) -> None:
+        modal.carregar_imagem_bytes(bytes_png, nome_sugerido_origem="foto_1.png")
+        modal.input_nome_arquivo.setText("foto_1.webp")
+        modal.input_legenda.setText("Foto 1")
+        modal.btn_inserir.click()
 
     # Posiciona o cursor no final
     cursor = md_editor.editor.textCursor()
@@ -2964,7 +3229,9 @@ def test_markdown_editor_botao_inserir_imagem_com_undo_redo(qapp, tmp_path, monk
     md_editor.editor.setTextCursor(cursor)
 
     # Clica no botão inserir imagem
+    erros = _agendar_interacao_modal(DialogoInserirImagemMarkdown, _confirmar_imagem)
     md_editor.btn_inserir_imagem.click()
+    assert not erros, erros[0]
 
     # O texto deve ter sido inserido
     assert md_editor.editor.toPlainText() == "Introdução do setor.![Foto 1](imagens/foto_1.webp)"
@@ -3031,26 +3298,26 @@ def test_markdown_editor_imagem_preview_em_memoria_sem_disco(qapp, tmp_path):
     assert res is not None
 
 
-def test_markdown_editor_drag_and_drop_imagem_interna(qapp, tmp_path, monkeypatch):
+def test_markdown_editor_drag_and_drop_imagem_interna(qapp, tmp_path):
     from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDropEvent, QUndoStack
-    from PySide6.QtWidgets import QDialog
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_inserir_imagem_markdown import DialogoInserirImagemMarkdown
     from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
 
     pasta_imagens = tmp_path / "imagens"
     pasta_imagens.mkdir(parents=True, exist_ok=True)
     caminho_img = pasta_imagens / "setor_bloco.webp"
-    caminho_img.write_bytes(b"dummy")
+    Image.new("RGB", (64, 48), color=(30, 150, 90)).save(caminho_img, format="WEBP")
 
     croqui = Croqui()
     pilha = QUndoStack()
     model = CroquiModel(croqui)
-    model._caminho_db_atual = tmp_path
+    model.definir_caminho_db(tmp_path)
     controller = CroquiController(model, pilha)
 
     widget = WidgetEditorDados(model, controller)
@@ -3060,20 +3327,6 @@ def test_markdown_editor_drag_and_drop_imagem_interna(qapp, tmp_path, monkeypatc
     widget.form_padrao.load_node(node)
 
     md_editor = widget.form_padrao.findChild(WidgetEditorMarkdown)
-
-    class MockDialogo:
-        def __init__(self, *args, **kwargs):
-            pass
-
-        def exec(self):
-            return QDialog.DialogCode.Accepted
-
-        def obter_tag_markdown(self):
-            return "![Bloco Principal](imagens/setor_bloco.webp)"
-
-    monkeypatch.setattr(
-        "editor.views.widget_editor_dados.DialogoInserirImagemMarkdown", MockDialogo
-    )
 
     # Simula DragEnter
     mime = QMimeData()
@@ -3088,6 +3341,14 @@ def test_markdown_editor_drag_and_drop_imagem_interna(qapp, tmp_path, monkeypatc
     md_editor.editor.dragEnterEvent(event_enter)
     assert event_enter.isAccepted()
 
+    def _confirmar_interna(modal: DialogoInserirImagemMarkdown) -> None:
+        assert modal.tab_widget.currentIndex() == 1
+        assert modal.obter_nome_imagem() == "setor_bloco.webp"
+        modal.input_legenda.setText("Bloco Principal")
+        modal.btn_inserir.click()
+
+    erros = _agendar_interacao_modal(DialogoInserirImagemMarkdown, _confirmar_interna)
+
     # Simula Drop de imagem interna (abre assistente exigindo legenda)
     event_drop = QDropEvent(
         QPointF(10.0, 10.0),
@@ -3097,30 +3358,31 @@ def test_markdown_editor_drag_and_drop_imagem_interna(qapp, tmp_path, monkeypatc
         Qt.KeyboardModifier.NoModifier,
     )
     md_editor.editor.dropEvent(event_drop)
+    assert not erros, erros[0]
     assert event_drop.isAccepted()
     assert "![Bloco Principal](imagens/setor_bloco.webp)" in md_editor.editor.toPlainText()
 
 
-def test_markdown_editor_drag_and_drop_imagem_externa(qapp, tmp_path, monkeypatch):
+def test_markdown_editor_drag_and_drop_imagem_externa(qapp, tmp_path):
     from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
     from PySide6.QtGui import QDropEvent, QUndoStack
-    from PySide6.QtWidgets import QDialog
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_inserir_imagem_markdown import DialogoInserirImagemMarkdown
     from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
 
     pasta_ext = tmp_path / "externo"
     pasta_ext.mkdir()
     caminho_img_ext = pasta_ext / "minha_foto.png"
-    caminho_img_ext.write_bytes(b"dummy")
+    caminho_img_ext.write_bytes(_criar_bytes_png(80, 60, (200, 90, 40)))
 
     croqui = Croqui()
     pilha = QUndoStack()
     model = CroquiModel(croqui)
-    model._caminho_db_atual = tmp_path
+    model.definir_caminho_db(tmp_path)
     controller = CroquiController(model, pilha)
 
     widget = WidgetEditorDados(model, controller)
@@ -3131,19 +3393,12 @@ def test_markdown_editor_drag_and_drop_imagem_externa(qapp, tmp_path, monkeypatc
 
     md_editor = widget.form_padrao.findChild(WidgetEditorMarkdown)
 
-    class MockDialogo:
-        def __init__(self, *args, **kwargs):
-            pass
+    def _confirmar_externa(modal: DialogoInserirImagemMarkdown) -> None:
+        assert modal.tab_widget.currentIndex() == 0
+        modal.input_legenda.setText("Minha Foto")
+        modal.btn_inserir.click()
 
-        def exec(self):
-            return QDialog.DialogCode.Accepted
-
-        def obter_tag_markdown(self):
-            return "![Minha Foto](imagens/minha_foto.webp)"
-
-    monkeypatch.setattr(
-        "editor.views.widget_editor_dados.DialogoInserirImagemMarkdown", MockDialogo
-    )
+    erros = _agendar_interacao_modal(DialogoInserirImagemMarkdown, _confirmar_externa)
 
     mime = QMimeData()
     mime.setUrls([QUrl.fromLocalFile(str(caminho_img_ext))])
@@ -3155,25 +3410,26 @@ def test_markdown_editor_drag_and_drop_imagem_externa(qapp, tmp_path, monkeypatc
         Qt.KeyboardModifier.NoModifier,
     )
     md_editor.editor.dropEvent(event_drop)
+    assert not erros, erros[0]
     assert event_drop.isAccepted()
     assert md_editor.editor.toPlainText() == "![Minha Foto](imagens/minha_foto.webp)"
 
 
-def test_markdown_editor_colar_imagem_clipboard(qapp, tmp_path, monkeypatch):
+def test_markdown_editor_colar_imagem_clipboard(qapp, tmp_path):
     from PySide6.QtCore import QMimeData
     from PySide6.QtGui import QImage, QUndoStack
-    from PySide6.QtWidgets import QDialog
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_inserir_imagem_markdown import DialogoInserirImagemMarkdown
     from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
 
     croqui = Croqui()
     pilha = QUndoStack()
     model = CroquiModel(croqui)
-    model._caminho_db_atual = tmp_path
+    model.definir_caminho_db(tmp_path)
     controller = CroquiController(model, pilha)
 
     widget = WidgetEditorDados(model, controller)
@@ -3184,26 +3440,21 @@ def test_markdown_editor_colar_imagem_clipboard(qapp, tmp_path, monkeypatch):
 
     md_editor = widget.form_padrao.findChild(WidgetEditorMarkdown)
 
-    class MockDialogo:
-        def __init__(self, *args, **kwargs):
-            pass
+    def _confirmar_clipboard(modal: DialogoInserirImagemMarkdown) -> None:
+        modal.input_nome_arquivo.setText("imagem_clipboard.webp")
+        modal.input_legenda.setText("Captura de Tela")
+        modal.btn_inserir.click()
 
-        def exec(self):
-            return QDialog.DialogCode.Accepted
-
-        def obter_tag_markdown(self):
-            return "![Captura de Tela](imagens/imagem_clipboard.webp)"
-
-    monkeypatch.setattr(
-        "editor.views.widget_editor_dados.DialogoInserirImagemMarkdown", MockDialogo
-    )
+    erros = _agendar_interacao_modal(DialogoInserirImagemMarkdown, _confirmar_clipboard)
 
     # Simula insertFromMimeData com QImage
     mime = QMimeData()
     img = QImage(10, 10, QImage.Format.Format_RGB32)
+    img.fill(0xFF3366)
     mime.setImageData(img)
 
     md_editor.editor.insertFromMimeData(mime)
+    assert not erros, erros[0]
     assert md_editor.editor.toPlainText() == "![Captura de Tela](imagens/imagem_clipboard.webp)"
 
 
@@ -3445,9 +3696,7 @@ def test_widget_editor_markdown_focus_out_forca_descarga(qapp):
     assert setor.descricao == "Original modificado"
 
 
-def test_widget_editor_markdown_set_conteudo_guarda_igualdade(qapp, monkeypatch):
-    from unittest.mock import MagicMock
-
+def test_widget_editor_markdown_set_conteudo_guarda_igualdade(qapp):
     from PySide6.QtGui import QUndoStack
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
@@ -3467,24 +3716,31 @@ def test_widget_editor_markdown_set_conteudo_guarda_igualdade(qapp, monkeypatch)
     campo_desc = setor.DESCRIPTOR.fields_by_name["descricao"]
     md_editor = WidgetEditorMarkdown(setor, campo_desc, widget_dados.form_padrao)
 
-    # Monitora chamadas a preview.setMarkdown
-    mock_set_markdown = MagicMock()
-    monkeypatch.setattr(md_editor.preview, "setMarkdown", mock_set_markdown)
+    # Observa emissões reais de alteração do preview Qt
+    alteracoes_preview: list[bool] = []
+    md_editor.preview.textChanged.connect(lambda: alteracoes_preview.append(True))
 
-    # Chamada com texto idêntico ao já existente
+    # Chamada com texto idêntico ao já existente não deve re-renderizar o preview
     md_editor.set_conteudo("Mesmo Texto")
+    assert len(alteracoes_preview) == 0
 
-    # Não deve ter chamado o parse do markdown novamente
-    assert mock_set_markdown.call_count == 0
+    # Alteração real deve atualizar o preview normalmente
+    md_editor.set_conteudo("Texto Diferente")
+    assert len(alteracoes_preview) >= 1
 
 
-def test_formulario_on_campo_alterado_instalacao_idempotente_filtro_undo_redo(qapp, monkeypatch):
+def test_formulario_on_campo_alterado_instalacao_idempotente_filtro_undo_redo(qapp):
     from PySide6.QtGui import QUndoStack
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown, _get_id
+    from editor.views.widget_editor_dados import (
+        GlobalUndoRedoFilter,
+        WidgetEditorDados,
+        WidgetEditorMarkdown,
+        _get_id,
+    )
 
     croqui = Croqui()
     setor = Setor()
@@ -3500,16 +3756,6 @@ def test_formulario_on_campo_alterado_instalacao_idempotente_filtro_undo_redo(qa
         setor, campo_desc, widget_dados.form_padrao, parent=widget_dados.form_padrao
     )
 
-    # Espiona o método installEventFilter do editor
-    chamadas_filtro = []
-    original_install = md_editor.editor.installEventFilter
-
-    def spy_install(filtro):
-        chamadas_filtro.append(filtro)
-        return original_install(filtro)
-
-    monkeypatch.setattr(md_editor.editor, "installEventFilter", spy_install)
-
     msg_id = _get_id(setor)
     # Invoca _on_campo_alterado múltiplas vezes
     widget_dados.form_padrao._on_campo_alterado(msg_id, "descricao", "Valor 1")
@@ -3517,15 +3763,11 @@ def test_formulario_on_campo_alterado_instalacao_idempotente_filtro_undo_redo(qa
     widget_dados.form_padrao._on_campo_alterado(msg_id, "descricao", "Valor 3")
 
     # Deve ter instalado o filtro no máximo 1 vez, sem duplicatas
-    from editor.views.widget_editor_dados import GlobalUndoRedoFilter
-
-    filtros_undo = [f for f in chamadas_filtro if isinstance(f, GlobalUndoRedoFilter)]
-    assert len(filtros_undo) <= 1, f"Filtros de Undo acumulados indevidamente: {len(filtros_undo)}"
+    filtros_undo = md_editor.editor.findChildren(GlobalUndoRedoFilter)
+    assert len(filtros_undo) == 1, f"Filtros de Undo acumulados indevidamente: {len(filtros_undo)}"
 
 
-def test_widget_editor_dados_on_add_clicked_mapas_sugere_nome_sem_duplicacao(qapp, monkeypatch):
-    from unittest.mock import MagicMock
-
+def test_widget_editor_dados_on_add_clicked_mapas_sugere_nome_sem_duplicacao(qapp):
     from aresta_api.proto.generated import croqui_pb2
     from editor.views.dialogos.dialogo_adicionar_mapa import DialogoAdicionarMapa
     from editor.views.widget_editor_dados import ContainerRepeatedWidget, WidgetEditorDados
@@ -3539,19 +3781,18 @@ def test_widget_editor_dados_on_add_clicked_mapas_sugere_nome_sem_duplicacao(qap
     campo_mapas = croqui_pb2.Setor.DESCRIPTOR.fields_by_name["mapas"]
     widget_rep = ContainerRepeatedWidget(setor, campo_mapas, widget_dados.form_padrao)
 
-    mock_dialogo = MagicMock()
-    mock_dialogo.exec.return_value = DialogoAdicionarMapa.DialogCode.Rejected
-    mock_classe_dialogo = MagicMock(return_value=mock_dialogo)
-    monkeypatch.setattr(
-        "editor.views.dialogos.dialogo_adicionar_mapa.DialogoAdicionarMapa", mock_classe_dialogo
-    )
+    nomes_sugeridos: list[str] = []
 
-    widget_rep._on_add_clicked()
+    def _capturar_e_cancelar(modal: DialogoAdicionarMapa) -> None:
+        nomes_sugeridos.append(modal.input_nome.text())
+        modal.reject()
 
-    mock_classe_dialogo.assert_called_once()
-    nome_sugerido_passado = mock_classe_dialogo.call_args[0][0]
-    assert nome_sugerido_passado == "setor_fugitivos_i_p0.webp"
-    assert "setor_setor" not in nome_sugerido_passado
+    erros = _agendar_interacao_modal(DialogoAdicionarMapa, _capturar_e_cancelar)
+    widget_rep.btn_add.click()
+    assert not erros, erros[0]
+
+    assert nomes_sugeridos == ["setor_fugitivos_i_p0.webp"]
+    assert "setor_setor" not in nomes_sugeridos[0]
 
 
 def test_mover_setor_permite_edicao_subsequente_sem_erro_de_orfa(qapp):
@@ -3827,9 +4068,9 @@ def test_undo_redo_mover_repeated_atualiza_formulario_ativo(qapp):
     assert croqui.setores_ou_grupos[0].setor.conteudo.descricao == "Descricao Pos Redo"
 
 
-def test_forcar_consolidacao_pendente_com_foco_e_descarte_cache_guardas(qapp, monkeypatch):
+def test_forcar_consolidacao_pendente_com_foco_e_descarte_cache_guardas(qapp):
     from PySide6.QtCore import QModelIndex
-    from PySide6.QtWidgets import QApplication, QLineEdit
+    from PySide6.QtWidgets import QLineEdit
 
     croqui = Croqui(nome="Croqui 1")
     s1 = croqui.setores_ou_grupos.add().setor.conteudo
@@ -3840,6 +4081,7 @@ def test_forcar_consolidacao_pendente_com_foco_e_descarte_cache_guardas(qapp, mo
     controller = CroquiController(model, stack)
     widget = WidgetEditorDados(model, controller)
     widget.show()
+    widget.activateWindow()
     qapp.processEvents()
 
     widget._descartar_cache_recursivo(None)
@@ -3855,10 +4097,13 @@ def test_forcar_consolidacao_pendente_com_foco_e_descarte_cache_guardas(qapp, mo
 
     cur_w = widget.form_padrao.currentWidget()
     line_edit = cur_w.findChild(QLineEdit)
-    if line_edit:
-        monkeypatch.setattr(QApplication, "focusWidget", lambda: line_edit)
-        widget.form_padrao.forcar_consolidacao_pendente()
-        qapp.processEvents()
+    assert line_edit is not None
+    line_edit.setFocus()
+    qapp.processEvents()
+    assert QApplication.focusWidget() is line_edit
+    widget.form_padrao.forcar_consolidacao_pendente()
+    qapp.processEvents()
+    assert not line_edit.hasFocus()
 
     sog_exp = [
         widget.tree_model.index(r, 0, croqui_idx)
@@ -3873,20 +4118,19 @@ def test_forcar_consolidacao_pendente_com_foco_e_descarte_cache_guardas(qapp, mo
     widget._executar_mover_para_baixo(QModelIndex())
 
 
-def test_widget_editor_markdown_inserir_imagem_historico_undo_redo(qapp, monkeypatch):
-    from unittest.mock import MagicMock
-
+def test_widget_editor_markdown_inserir_imagem_historico_undo_redo(qapp, tmp_path):
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QDialog
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_inserir_imagem_markdown import DialogoInserirImagemMarkdown
     from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
 
     croqui = Croqui(nome="Croqui Teste", resumo="Texto antes da imagem.")
 
     model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
     pilha = QUndoStack()
     controller = CroquiController(model, pilha)
     widget_dados = WidgetEditorDados(model, controller)
@@ -3896,23 +4140,27 @@ def test_widget_editor_markdown_inserir_imagem_historico_undo_redo(qapp, monkeyp
         croqui, campo_resumo, widget_dados.form_padrao, parent=widget_dados.form_padrao
     )
 
-    mock_dialogo = MagicMock()
-    mock_dialogo.exec.return_value = QDialog.DialogCode.Accepted
-    mock_dialogo.obter_tag_markdown.return_value = "\n![Via Principal](imagens/foto_teste.webp)\n"
-    mock_dialogo.obter_nome_imagem.return_value = "foto_teste.webp"
-    mock_dialogo.obter_bytes_imagem_processada.return_value = b"fake_bytes_webp_123"
+    bytes_png = _criar_bytes_png(96, 64, (12, 180, 90))
+    bytes_esperados: list[bytes] = []
 
-    monkeypatch.setattr(
-        "editor.views.widget_editor_dados.DialogoInserirImagemMarkdown",
-        lambda *args, **kwargs: mock_dialogo,
-    )
+    def _confirmar_imagem(modal: DialogoInserirImagemMarkdown) -> None:
+        modal.carregar_imagem_bytes(bytes_png, nome_sugerido_origem="foto_teste.png")
+        modal.input_nome_arquivo.setText("foto_teste.webp")
+        modal.input_legenda.setText("Via Principal")
+        processados = modal.obter_bytes_imagem_processada()
+        assert processados is not None
+        bytes_esperados.append(processados)
+        modal.btn_inserir.click()
 
+    erros = _agendar_interacao_modal(DialogoInserirImagemMarkdown, _confirmar_imagem)
     md_editor.abrir_dialogo_inserir_imagem()
+    assert not erros, erros[0]
+    assert len(bytes_esperados) == 1
 
     assert pilha.count() == 1, "Comando deve ser empilhado na pilha de histórico"
     assert "![Via Principal](imagens/foto_teste.webp)" in croqui.resumo
     assert "![Via Principal](imagens/foto_teste.webp)" in md_editor.editor.toPlainText()
-    assert model.obter_imagens_em_memoria().get("imagens/foto_teste.webp") == b"fake_bytes_webp_123"
+    assert model.obter_imagens_em_memoria().get("imagens/foto_teste.webp") == bytes_esperados[0]
 
     pilha.undo()
     assert croqui.resumo == "Texto antes da imagem."
@@ -3921,7 +4169,7 @@ def test_widget_editor_markdown_inserir_imagem_historico_undo_redo(qapp, monkeyp
 
     pilha.redo()
     assert "![Via Principal](imagens/foto_teste.webp)" in croqui.resumo
-    assert model.obter_imagens_em_memoria().get("imagens/foto_teste.webp") == b"fake_bytes_webp_123"
+    assert model.obter_imagens_em_memoria().get("imagens/foto_teste.webp") == bytes_esperados[0]
     assert "![Via Principal](imagens/foto_teste.webp)" in md_editor.editor.toPlainText()
 
 
@@ -3948,21 +4196,23 @@ def test_widget_editor_markdown_componentes_cabecalho_botao(qapp):
     assert "Inserir Botão" in md_editor.btn_inserir_botao.text()
 
 
-def test_widget_editor_markdown_inserir_botao_historico_undo_redo(qapp, monkeypatch):
+def test_widget_editor_markdown_inserir_botao_historico_undo_redo(qapp, tmp_path):
     """Garante que a inserção de botão empilha CmdMacro na pilha de histórico."""
-    from unittest.mock import MagicMock
-
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QDialog
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_inserir_botao_markdown import DialogoInserirBotaoMarkdown
     from editor.views.widget_editor_dados import WidgetEditorDados, WidgetEditorMarkdown
+
+    arquivo_pdf = tmp_path / "ficha.pdf"
+    arquivo_pdf.write_bytes(b"%PDF-1.4 Ficha Anexo")
 
     croqui = Croqui(resumo="Regras de Acesso Gerais.")
 
     model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
     pilha = QUndoStack()
     controller = CroquiController(model, pilha)
     widget_dados = WidgetEditorDados(model, controller)
@@ -3972,18 +4222,14 @@ def test_widget_editor_markdown_inserir_botao_historico_undo_redo(qapp, monkeypa
         croqui, campo_resumo, widget_dados.form_padrao, parent=widget_dados.form_padrao
     )
 
-    mock_dialogo = MagicMock()
-    mock_dialogo.exec.return_value = QDialog.DialogCode.Accepted
-    mock_dialogo.obter_tag_markdown.return_value = "\n[Baixar Ficha](anexos/ficha.pdf)\n"
-    mock_dialogo.obter_caminho_anexo.return_value = "anexos/ficha.pdf"
-    mock_dialogo.obter_bytes_anexo.return_value = b"%PDF-1.4 Ficha Anexo"
+    def _confirmar_botao(modal: DialogoInserirBotaoMarkdown) -> None:
+        modal.input_texto.setText("Baixar Ficha")
+        modal.importar_arquivo_anexo(arquivo_pdf)
+        modal.btn_inserir.click()
 
-    monkeypatch.setattr(
-        "editor.views.widget_editor_dados.DialogoInserirBotaoMarkdown",
-        lambda *args, **kwargs: mock_dialogo,
-    )
-
+    erros = _agendar_interacao_modal(DialogoInserirBotaoMarkdown, _confirmar_botao)
     md_editor.abrir_dialogo_inserir_botao()
+    assert not erros, erros[0]
 
     assert pilha.count() == 1
     assert "[Baixar Ficha](anexos/ficha.pdf)" in croqui.resumo
@@ -4295,16 +4541,28 @@ def test_arvore_drop_event_usa_idx_arrastado_em_vez_de_current_index(qapp):
     tree._idx_arrastado = idx1
 
     rect2 = tree.visualRect(idx2)
+    pos_baixo = QPointF(rect2.center().x(), rect2.bottom() - 1)
     mime = adapter.mimeData([idx1])
-    evt = QDropEvent(
-        QPointF(rect2.center()),
+    from PySide6.QtGui import QDragMoveEvent
+
+    evt_move = QDragMoveEvent(
+        pos_baixo,
         Qt.DropAction.MoveAction,
         mime,
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
     )
+    tree.dragMoveEvent(evt_move)
+    assert evt_move.isAccepted() is True
+    assert tree.dropIndicatorPosition() == QAbstractItemView.DropIndicatorPosition.BelowItem
 
-    tree.dropIndicatorPosition = lambda: QAbstractItemView.DropIndicatorPosition.BelowItem
+    evt = QDropEvent(
+        pos_baixo,
+        Qt.DropAction.MoveAction,
+        mime,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
     tree.dropEvent(evt)
 
     assert [s.setor.conteudo.nome for s in croqui.setores_ou_grupos] == [
@@ -4501,9 +4759,9 @@ def test_arvore_drag_drop_migracao_hierarquica_entre_grupos(qapp):
     assert len(sg_g2.grupo.conteudo.setores) == 0
 
 
-def test_arvore_drag_drop_colisao_arquivo_aborta_com_aviso(qapp, monkeypatch):
+def test_arvore_drag_drop_colisao_arquivo_aborta_com_aviso(qapp):
     """Garante que se o caminho_novo resultante já existe, o drop é abortado e exibe aviso."""
-    from PySide6.QtWidgets import QAbstractItemView, QMessageBox
+    from PySide6.QtWidgets import QAbstractItemView
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.views.widget_editor_dados import _get_id
@@ -4522,11 +4780,6 @@ def test_arvore_drag_drop_colisao_arquivo_aborta_com_aviso(qapp, monkeypatch):
     sg_grupo = croqui.setores_ou_grupos.add()
     sg_grupo.grupo.conteudo.nome = "Vale Oculto"
 
-    avisos = []
-    monkeypatch.setattr(
-        QMessageBox, "warning", lambda parent, titulo, msg: avisos.append((titulo, msg))
-    )
-
     caminhos_existentes = {"grupo_vale_oculto_setor_savassinha.md"}
     model = CroquiModel(croqui)
     pilha = QUndoStack()
@@ -4538,15 +4791,17 @@ def test_arvore_drag_drop_colisao_arquivo_aborta_com_aviso(qapp, monkeypatch):
     idx_setor = widget.tree_model.index(0, 0, setores_exp)
     idx_grupo = widget.tree_model.index(1, 0, setores_exp)
 
-    sucesso = widget._executar_soltura_arvore(
-        idx_setor, idx_grupo, QAbstractItemView.DropIndicatorPosition.OnItem
-    )
+    with usar_dialogos_sistema_fake() as dialogos:
+        sucesso = widget._executar_soltura_arvore(
+            idx_setor, idx_grupo, QAbstractItemView.DropIndicatorPosition.OnItem
+        )
+
     assert sucesso is False
-    assert len(avisos) == 1
+    assert len(dialogos.avisos) == 1
     assert (
-        "já existe um arquivo" in avisos[0][1].lower()
-        or "conflito" in avisos[0][0].lower()
-        or "arquivo" in avisos[0][1].lower()
+        "já existe um arquivo" in dialogos.avisos[0].mensagem.lower()
+        or "conflito" in dialogos.avisos[0].titulo.lower()
+        or "arquivo" in dialogos.avisos[0].mensagem.lower()
     )
 
     assert len(croqui.setores_ou_grupos) == 2
@@ -4852,12 +5107,14 @@ def test_container_repeated_primitivos_container_integrado_e_enter(qapp):
     assert len(croqui.creditos) == 2
 
 
-def test_container_repeated_iniciar_drag(qapp, monkeypatch):
+def test_container_repeated_iniciar_drag(qapp):
+    from PySide6.QtCore import QPoint, Qt
     from PySide6.QtGui import QDrag, QUndoStack
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.componentes.alca_arraste_item import AlcaArrasteItem
     from editor.views.widget_editor_dados import (
         ContainerRepeatedWidget,
         WidgetFormularioPadrao,
@@ -4872,29 +5129,32 @@ def test_container_repeated_iniciar_drag(qapp, monkeypatch):
     controller = CroquiController(model, undo_stack)
     form = WidgetFormularioPadrao(model, controller)
 
+    chamou_exec = False
+    payload_recebido = ""
+
+    def _executar_drag_fake(drag: QDrag, acao: Qt.DropAction) -> Qt.DropAction:
+        nonlocal chamou_exec, payload_recebido
+        chamou_exec = True
+        assert acao == Qt.DropAction.MoveAction
+        assert drag.mimeData().hasFormat("application/x-aresta-repeated-item")
+        payload_recebido = bytes(drag.mimeData().data("application/x-aresta-repeated-item")).decode(
+            "utf-8"
+        )
+        return Qt.DropAction.MoveAction
+
     field = croqui.DESCRIPTOR.fields_by_name["patrocinadores"]
-    container = ContainerRepeatedWidget(croqui, field, form)
+    container = ContainerRepeatedWidget(croqui, field, form, executor_drag=_executar_drag_fake)
     container.show()
 
-    chamou_exec = False
-
-    def fake_exec(self, *args, **kwargs):
-        nonlocal chamou_exec
-        chamou_exec = True
-        assert self.mimeData().hasFormat("application/x-aresta-repeated-item")
-        dados = bytes(self.mimeData().data("application/x-aresta-repeated-item")).decode("utf-8")
-        assert dados == f"{_get_id(croqui)}:patrocinadores:0"
-
-    monkeypatch.setattr(QDrag, "exec", fake_exec)
-
     w0 = container.items_layout.itemAt(0).widget()
-    container._iniciar_drag(w0)
+    alca = w0.findChild(AlcaArrasteItem)
+    assert alca is not None
+    alca.solicitar_arraste.emit(QPoint(0, 0))
     assert chamou_exec is True
+    assert payload_recebido == f"{_get_id(croqui)}:patrocinadores:0"
 
 
-def test_container_repeated_mapas_renderiza_widget_card_mapa(qapp, monkeypatch):
-    from unittest.mock import MagicMock
-
+def test_container_repeated_mapas_renderiza_widget_card_mapa(qapp):
     from PySide6.QtCore import QBuffer, QIODevice
     from PySide6.QtGui import QColor, QImage, QUndoStack
 
@@ -4902,6 +5162,7 @@ def test_container_repeated_mapas_renderiza_widget_card_mapa(qapp, monkeypatch):
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
     from editor.views.componentes.widget_card_mapa import WidgetCardMapa
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import (
         ContainerRepeatedWidget,
         WidgetColapsavel,
@@ -4931,10 +5192,18 @@ def test_container_repeated_mapas_renderiza_widget_card_mapa(qapp, monkeypatch):
     controller = CroquiController(model, undo_stack)
     form = WidgetFormularioPadrao(model, controller)
 
-    import editor.views.widget_editor_dados as wed
-
-    monkeypatch.setattr(wed, "get_node_path", lambda node: "expando:setores/item:0")
-    form.current_node = MagicMock()
+    no_expando_setores = ProtobufNode(
+        name="setores",
+        is_expando=True,
+        descriptor=croqui_pb2.Grupo.DESCRIPTOR.fields_by_name["setores"],
+    )
+    form.current_node = ProtobufNode(
+        name="Setor das Pedras",
+        message=setor,
+        descriptor=croqui_pb2.Setor.DESCRIPTOR,
+        parent=no_expando_setores,
+        index_in_repeated=0,
+    )
 
     campo_mapas = croqui_pb2.Setor.DESCRIPTOR.fields_by_name["mapas"]
     container = ContainerRepeatedWidget(setor, campo_mapas, form)
@@ -4964,16 +5233,10 @@ def test_container_repeated_mapas_renderiza_widget_card_mapa(qapp, monkeypatch):
     assert cards[1].btn_remover.toolTip() == "Remover mapa"
 
     # Teste de clique para abrir no editor
-    last_contexto = None
-
-    def mock_set_contexto(ctx):
-        nonlocal last_contexto
-        last_contexto = ctx
-
-    controller.set_contexto = mock_set_contexto
-
     cards[0].btn_abrir_editor.click()
-    assert last_contexto == "page:mapas/expando:setores/item:0/expando:mapas/item:0"
+    assert (
+        controller.contexto_atual_path == "page:mapas/expando:setores/item:0/expando:mapas/item:0"
+    )
 
 
 def test_container_repeated_mapas_drag_and_drop_undo_redo(qapp):
@@ -5002,6 +5265,9 @@ def test_container_repeated_mapas_drag_and_drop_undo_redo(qapp):
 
     campo_mapas = croqui_pb2.Setor.DESCRIPTOR.fields_by_name["mapas"]
     container = ContainerRepeatedWidget(setor, campo_mapas, form)
+    container.show()
+    container.resize(400, 300)
+    qapp.processEvents()
 
     w0 = container.items_layout.itemAt(0).widget()
     card0 = w0.findChild(WidgetCardMapa)
@@ -5011,13 +5277,13 @@ def test_container_repeated_mapas_drag_and_drop_undo_redo(qapp):
     assert "mapa_0.webp" in card0.rotulo_titulo.text()
     assert "mapa_1.webp" in card1.rotulo_titulo.text()
 
-    # 1. Drag & Drop: move índice 0 para 1
+    # 1. Drag & Drop com geometria real: move índice 0 para baixo de w1 (índice 1)
     mime = QMimeData()
     payload = f"{_get_id(setor)}:mapas:0".encode()
     mime.setData("application/x-aresta-repeated-item", QByteArray(payload))
-    container._calcular_posicao_drop_e_indicador = lambda pos_y, orig: (1, 100)
+    pt_drop = QPointF(w1.x() + 10, w1.y() + w1.height() + 10)
     drop_event = QDropEvent(
-        QPointF(10, 10),
+        pt_drop,
         Qt.DropAction.MoveAction,
         mime,
         Qt.MouseButton.LeftButton,
@@ -5106,19 +5372,14 @@ def test_deteccao_campos_avancados_e_verificacao_preenchidos(qapp):
     )
     assert "1 preenchido de 1" in secao_singular_preenchido.toggle_button.text()
 
-    # Teste de persistência de estado com widget_editor configurado
-    from unittest.mock import MagicMock
-
-    from editor.views.widget_editor_dados import WidgetFormularioPadrao
-
-    mock_editor = MagicMock()
-    mock_editor._campos_avancados_expandidos = False
-    mock_form = WidgetFormularioPadrao(MagicMock(), MagicMock())
-    mock_form.widget_editor = mock_editor
-    assert mock_form.obter_estado_avancado_expandido() is False
-    mock_form.definir_estado_avancado_expandido(True)
-    assert mock_editor._campos_avancados_expandidos is True
-    assert mock_form.obter_estado_avancado_expandido() is True
+    # Teste de persistência de estado com widget_editor real configurado
+    model_estado = CroquiModel(croqui_pb2.Croqui())
+    ctrl_estado = CroquiController(model_estado, QUndoStack())
+    editor_estado = WidgetEditorDados(model_estado, ctrl_estado)
+    assert editor_estado.form_padrao.obter_estado_avancado_expandido() is False
+    editor_estado.form_padrao.definir_estado_avancado_expandido(True)
+    assert editor_estado._campos_avancados_expandidos is True
+    assert editor_estado.form_padrao.obter_estado_avancado_expandido() is True
 
 
 def test_mensagem_sem_campos_avancados_nao_exibe_expando(qapp):
@@ -5401,24 +5662,22 @@ def test_renderizar_cartao_subelementos_layout_vertical_e_botao_rodape(qapp):
 
 def test_renderizar_cartao_subelementos_com_widget_editor_e_rotulos_especiais(qapp):
     """Verifica delegação para widget_editor e rótulos para tipos especiais como SetorOuGrupo."""
-    from unittest.mock import MagicMock
-
     from PySide6.QtGui import QUndoStack
     from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_dados import WidgetFormularioPadrao
+    from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
+    from editor.views.widget_editor_dados import WidgetEditorDados
 
     croqui = croqui_pb2.Croqui(nome="Croqui Lapinha")
 
     undo_stack = QUndoStack()
     model = CroquiModel(croqui)
     controller = CroquiController(model, undo_stack)
-    form = WidgetFormularioPadrao(model, controller)
-    mock_editor = MagicMock()
-    form.widget_editor = mock_editor
+    widget_editor = WidgetEditorDados(model, controller)
+    form = widget_editor.form_padrao
 
     container_pai = QWidget()
     layout_pai = QVBoxLayout(container_pai)
@@ -5431,8 +5690,17 @@ def test_renderizar_cartao_subelementos_com_widget_editor_e_rotulos_especiais(qa
     btn_add = botoes[0]
     assert "+ Adicionar Setor ou Grupo" in btn_add.text()
 
+    def _confirmar_setor(modal: DialogoCriarSetorOuGrupo) -> None:
+        modal.radio_setor.setChecked(True)
+        modal.edit_nome.setText("Setor Delegado")
+        modal.edit_arquivo.setText("setor_delegado.md")
+        modal.btn_criar.click()
+
+    erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
     btn_add.click()
-    mock_editor.executar_adicionar_subelemento.assert_called_once_with(croqui, "setores_ou_grupos")
+    assert not erros, erros[0]
+    assert len(croqui.setores_ou_grupos) == 1
+    assert croqui.setores_ou_grupos[0].setor.conteudo.nome == "Setor Delegado"
 
     campo_creditos = croqui.DESCRIPTOR.fields_by_name["creditos"]
     container_pai2 = QWidget()
@@ -5528,33 +5796,19 @@ def test_caminho_imagem_capa_posicionado_no_topo_em_setor_e_grupo(qapp):
 
 def test_caminho_imagem_capa_ordenacao_explicitada(qapp):
     """Garante que a lógica de ordenação de campos principais prioriza caminho_imagem_capa mantendo estabilidade."""
-    from unittest.mock import MagicMock
+    from aresta_api.proto.generated.croqui_pb2 import Setor
 
-    from PySide6.QtGui import QUndoStack
-
-    from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.controllers.croqui_controller import CroquiController
-    from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_dados import WidgetEditorDados
-
-    model = CroquiModel(Croqui())
-    controller = CroquiController(model, QUndoStack())
-    widget = WidgetEditorDados(model, controller)
-    form = widget.form_padrao
-
-    campo_nome = MagicMock()
-    campo_nome.name = "nome"
-    campo_outro = MagicMock()
-    campo_outro.name = "outro"
-    campo_capa = MagicMock()
-    campo_capa.name = "caminho_imagem_capa"
-
-    campos = [campo_nome, campo_outro, campo_capa]
+    desc = Setor.DESCRIPTOR
+    campos = [
+        desc.fields_by_name["nome"],
+        desc.fields_by_name["descricao"],
+        desc.fields_by_name["caminho_imagem_capa"],
+    ]
     campos.sort(key=lambda f: 0 if f.name == "caminho_imagem_capa" else 1)
 
     assert campos[0].name == "caminho_imagem_capa"
     assert campos[1].name == "nome"
-    assert campos[2].name == "outro"
+    assert campos[2].name == "descricao"
 
 
 def test_load_node_consolida_temporizador_markdown_pendente_e_descarte_cancela_timer(qapp):
@@ -6256,7 +6510,7 @@ def test_remover_ultima_escalada_selecionada_descarta_cache_orfao_e_exibe_empty_
     assert widget.form_padrao.currentWidget() is widget.form_padrao.empty_widget
 
 
-def test_clique_em_expando_puro_alterna_expansao_sem_limpar_formulario_ativo(qtbot, monkeypatch):
+def test_clique_em_expando_puro_alterna_expansao_sem_limpar_formulario_ativo(qtbot):
     """
     Dado o nó raiz Croqui (ou Grupo/Setor) selecionado com formulário ativo no painel direito,
     quando o usuário clica com o mouse (esquerdo, direito ou duplo), navega por seta sobre
@@ -6338,9 +6592,10 @@ def test_clique_em_expando_puro_alterna_expansao_sem_limpar_formulario_ativo(qtb
     widget.tree_view.expand(regras_idx)
     no_add_sub = widget.tree_model.index(0, 0, regras_idx)
     assert widget.tree_model.data(no_add_sub) == "+ Adicionar Subpágina"
-    monkeypatch.setattr(DialogoCriarBotao, "obter_dados", lambda *a, **kw: ("", "", False))
+    erros = _agendar_interacao_modal(DialogoCriarBotao, lambda modal: modal.reject())
     pos_add = widget.tree_view.visualRect(no_add_sub).center()
     qtbot.mouseClick(widget.tree_view.viewport(), Qt.MouseButton.LeftButton, pos=pos_add)
+    assert not erros, erros[0]
     assert widget.form_padrao.currentWidget() is form_grupo
 
 
@@ -7063,44 +7318,39 @@ def test_widget_editor_dados_idioma_original_ausente_e_confirmacao_conflito_trad
     )
     assert combo2.currentData() == "pt-BR"
 
-    confirmacoes: list[str] = []
-    respostas_fila = [BotaoPadrao.No, BotaoPadrao.Yes]
+    with usar_dialogos_sistema_fake() as dialogos:
+        dialogos.enfileirar_confirmacao(BotaoPadrao.No)
+        dialogos.enfileirar_confirmacao(BotaoPadrao.Yes)
 
-    def _executor_fake(_pai, _titulo, mensagem, _botoes, _padrao):
-        confirmacoes.append(mensagem)
-        return respostas_fila.pop(0)
+        # Recusa: restaura pt-BR e mantém sidecar 'en'
+        idx_en = combo2.findData("en")
+        combo2.setCurrentIndex(idx_en)
+        qapp.processEvents()
+        assert len(dialogos.confirmacoes) == 1
+        assert "EN · English" in dialogos.confirmacoes[0].mensagem
+        assert croqui2.idioma_original == "pt-BR"
+        assert combo2.currentData() == "pt-BR"
+        assert model2.obter_sidecar_traducao("en") is not None
 
-    w2.form_padrao._executor_confirmacao_idioma = _executor_fake
+        # Confirmação: troca para 'en', remove sidecar 'en' e permite Undo/Redo completo
+        combo2.setCurrentIndex(idx_en)
+        qapp.processEvents()
+        assert len(dialogos.confirmacoes) == 2
+        assert croqui2.idioma_original == "en"
+        assert combo2.currentData() == "en"
+        assert model2.obter_sidecar_traducao("en") is None
 
-    # Recusa: restaura pt-BR e mantém sidecar 'en'
-    idx_en = combo2.findData("en")
-    combo2.setCurrentIndex(idx_en)
-    qapp.processEvents()
-    assert len(confirmacoes) == 1
-    assert "EN · English" in confirmacoes[0]
-    assert croqui2.idioma_original == "pt-BR"
-    assert combo2.currentData() == "pt-BR"
-    assert model2.obter_sidecar_traducao("en") is not None
+        pilha2.undo()
+        qapp.processEvents()
+        assert croqui2.idioma_original == "pt-BR"
+        assert combo2.currentData() == "pt-BR"
+        assert model2.obter_sidecar_traducao("en") is not None
 
-    # Confirmação: troca para 'en', remove sidecar 'en' e permite Undo/Redo completo
-    combo2.setCurrentIndex(idx_en)
-    qapp.processEvents()
-    assert len(confirmacoes) == 2
-    assert croqui2.idioma_original == "en"
-    assert combo2.currentData() == "en"
-    assert model2.obter_sidecar_traducao("en") is None
-
-    pilha2.undo()
-    qapp.processEvents()
-    assert croqui2.idioma_original == "pt-BR"
-    assert combo2.currentData() == "pt-BR"
-    assert model2.obter_sidecar_traducao("en") is not None
-
-    # Trocar para idioma sem conflito ('fr') não exibe diálogo de confirmação
-    combo2.setCurrentIndex(combo2.findData("fr"))
-    qapp.processEvents()
-    assert len(confirmacoes) == 2
-    assert croqui2.idioma_original == "fr"
+        # Trocar para idioma sem conflito ('fr') não exibe diálogo de confirmação
+        combo2.setCurrentIndex(combo2.findData("fr"))
+        qapp.processEvents()
+        assert len(dialogos.confirmacoes) == 2
+        assert croqui2.idioma_original == "fr"
 
 
 def test_editor_dados_exibe_pilula_traducoes_inline_apenas_em_campos_traduziveis(qapp) -> None:

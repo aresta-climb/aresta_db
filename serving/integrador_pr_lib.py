@@ -756,9 +756,10 @@ def executar_cli(
     diretorio_repo: Path | None = None,
     funcao_espera: Callable[[float], None] = time.sleep,
     compilador_deploy: Callable[[list[str], Path], None] = _executar_deploy_generated_padrao,
+    streams_saida: tuple[object, ...] | None = None,
 ) -> int:
     """Ponto de entrada CLI do integrador de Pull Requests."""
-    for stream in (sys.stdout, sys.stderr):
+    for stream in (sys.stdout, sys.stderr) if streams_saida is None else streams_saida:
         getattr(stream, "reconfigure", lambda **_kw: None)(encoding="utf-8", errors="replace")
 
     parser = argparse.ArgumentParser(description="Integrador automatizado de Pull Requests Aresta.")

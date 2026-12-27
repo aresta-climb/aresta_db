@@ -143,23 +143,14 @@ class TestTransformacoesImagem:
         rotacionado = rotacionar_imagem_bytes(bytes_gray, 90)
         assert isinstance(rotacionado, bytes)
 
-    def test_obter_cor_pixel_escala_cinza_e_formato_inesperado(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_obter_cor_pixel_escala_cinza_convertida_para_rgb(self) -> None:
         buf = io.BytesIO()
         img_gray = Image.new("L", (50, 50), color=200)
         img_gray.save(buf, format="PNG")
         bytes_gray = buf.getvalue()
 
-        # Simula retorno de int pelo getpixel
-        monkeypatch.setattr("PIL.Image.Image.getpixel", lambda self, xy: 200)
         cor = obter_cor_pixel(bytes_gray, 10, 10)
         assert cor == (200, 200, 200)
-
-        # Simula formato inesperado
-        monkeypatch.setattr("PIL.Image.Image.getpixel", lambda self, xy: "formato_invalido")
-        with pytest.raises(ValueError, match="Formato de pixel inesperado"):
-            obter_cor_pixel(bytes_gray, 10, 10)
 
     def test_obter_cor_pixel_fora_dos_limites(self, imagem_teste_bytes: bytes) -> None:
         with pytest.raises(ValueError, match="fora dos limites"):

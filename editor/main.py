@@ -188,13 +188,20 @@ class ControladorAplicativo:
         sincronizador_git: Any | None = None,
         intervalo_espera_cofre: float | None = None,
         pre_aquecer_modulos: bool | None = None,
+        *,
+        configurador_tema: Callable[[QApplication], Any] | None = None,
+        ao_encerrar_app: Callable[[int], None] | None = None,
     ) -> None:
         inst = QApplication.instance()
         self.app: QApplication = inst if isinstance(inst, QApplication) else QApplication(sys.argv)
+        self._encerrar_app: Callable[[int], None] = ao_encerrar_app or self.app.exit
 
         config_canal = obter_configuracao_canal()
         self.app.setApplicationName(config_canal.nome_aplicativo)
-        sys.modules[__name__].configurar_tema_claro_aplicacao(self.app)
+        if configurador_tema is not None:
+            configurador_tema(self.app)
+        else:
+            sys.modules[__name__].configurar_tema_claro_aplicacao(self.app)
 
         caminho_logo_app = config_canal.obter_caminho_icone_aplicacao()
         self.app.setWindowIcon(QIcon(str(caminho_logo_app)))
@@ -851,7 +858,7 @@ class ControladorAplicativo:
             if self.abertura:
                 self.abertura.close()
             self.encerrar_servidores_locais()
-            self.app.exit(1)
+            self._encerrar_app(1)
             return
         from editor.views.dialogos_mensagem import exibir_erro
 
@@ -1098,6 +1105,8 @@ def _criar_condutor_smoke_acp(
 def _instalar_condutor_smoke_test(
     controlador: ControladorAplicativo,
     timeout_segundos: float = 40.0,
+    *,
+    obter_modal_ativo: Callable[[], Any] = QApplication.activeModalWidget,
 ) -> Any:
     """
     Instala um temporizador não-bloqueante para conduzir o login OTP na TelaDeAbertura
@@ -1129,17 +1138,17 @@ def _instalar_condutor_smoke_test(
             timer.stop()
             print("🚨 [SmokeTest] Tempo limite excedido.", file=sys.stderr)
             controlador.encerrar_servidores_locais()
-            controlador.app.exit(2)
+            controlador._encerrar_app(2)
             return
 
-        modal = QApplication.activeModalWidget()
+        modal = obter_modal_ativo()
         if isinstance(modal, QMessageBox):
             estado["concluido"] = True
             timer.stop()
             print(f"🚨 [SmokeTest] QMessageBox inesperado: {modal.text()}", file=sys.stderr)
             modal.reject()
             controlador.encerrar_servidores_locais()
-            controlador.app.exit(1)
+            controlador._encerrar_app(1)
             return
 
         abertura = controlador.abertura
@@ -1186,7 +1195,7 @@ def _instalar_condutor_smoke_test(
                     controlador.janela_principal._forcar_fechamento = True
                     controlador.janela_principal.close()
                 controlador.encerrar_servidores_locais()
-                controlador.app.exit(1)
+                controlador._encerrar_app(1)
                 return
             if concluiu_acp:
                 estado["concluido"] = True
@@ -1227,6 +1236,8 @@ def _instalar_condutor_smoke_test(
 def main(
     argv: list[str] | None = None,
     fabrica_controlador: Callable[..., ControladorAplicativo] | None = None,
+    *,
+    entrada_stdio: Any | None = None,
 ) -> None:
     args_brutos = list(argv) if argv is not None else sys.argv[1:]
     if "--mcp-bridge" in args_brutos:
@@ -1264,7 +1275,7 @@ def main(
                 args_headless[0],
                 flags_experimentais=flags_experimentais,
             ) as sessao_hl:
-                sys.exit(executar_servidor_stdio_headless(sessao_hl))
+                sys.exit(executar_servidor_stdio_headless(sessao_hl, entrada=entrada_stdio))
         except FileNotFoundError as erro_hl:
             print(f"Erro: {erro_hl}", file=sys.stderr)
             sys.exit(1)
