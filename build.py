@@ -41,9 +41,11 @@ def generate_protos(force: bool = False) -> None:
 # | 24      | 23.33s            | Lento devido ao overhead de spawn de processos no Windows.
 def run_tests(testmon: bool = False, parallel: bool = False) -> None:
     print("Running all unit and integration tests (core, scripts, editor, migrations)...")
-    # Adiciona as pastas de scripts, o submódulo aresta_api, o editor, as migrações, a coleta_de_betas e o teste do próprio build.py
+    # Inclui todos os pacotes do repositório e o teste do próprio build.py
     test_paths = [
         "scripts",
+        "serving",
+        "geoespacial",
         "aresta_api",
         "editor",
         "migracoes",
@@ -74,11 +76,30 @@ def run_tests(testmon: bool = False, parallel: bool = False) -> None:
 
 def run_coverage() -> None:
     print("Running tests with coverage...")
-    test_paths = ["scripts", "aresta_api", "editor", "migracoes", "build_test.py"]
+    test_paths = [
+        "scripts",
+        "serving",
+        "geoespacial",
+        "aresta_api",
+        "editor",
+        "migracoes",
+        "coleta_de_betas",
+        "build_test.py",
+    ]
     if (ROOT_DIR / "tests").exists():
         test_paths.append("tests")
 
-    pytest_args = ["--import-mode=importlib", "--cov", "--cov-report=html:reports/coverage"]
+    pytest_args = [
+        "--import-mode=importlib",
+        "--cov=editor",
+        "--cov=scripts",
+        "--cov=serving",
+        "--cov=coleta_de_betas",
+        "--cov=geoespacial",
+        "--cov=migracoes",
+        "--cov-branch",
+        "--cov-report=html:reports/coverage",
+    ]
     cmd = [sys.executable, "-m", "pytest", *pytest_args, *test_paths]
     result = subprocess.run(cmd, cwd=str(ROOT_DIR), check=False)
 

@@ -41,6 +41,9 @@ class TestRootBuild(unittest.TestCase):
             self.assertIn("tests", args[0])
             self.assertIn("pytest", args[0])
             self.assertIn("scripts", args[0])
+            self.assertIn("serving", args[0])
+            self.assertIn("geoespacial", args[0])
+            self.assertIn("coleta_de_betas", args[0])
             self.assertIn("aresta_api", args[0])
             self.assertIn("editor", args[0])
             self.assertEqual(kwargs["cwd"], str(root_build.ROOT_DIR))
@@ -83,8 +86,11 @@ class TestRootBuild(unittest.TestCase):
             root_build.run_coverage()
             args, kwargs = mock_run.call_args
             self.assertIn("tests", args[0])
+            self.assertIn("serving", args[0])
+            self.assertIn("geoespacial", args[0])
+            self.assertIn("coleta_de_betas", args[0])
             self.assertIn("pytest", args[0])
-            self.assertIn("--cov", args[0])
+            self.assertIn("--cov-branch", args[0])
             self.assertIn("--cov-report=html:reports/coverage", args[0])
             self.assertEqual(kwargs["cwd"], str(root_build.ROOT_DIR))
 

@@ -51,6 +51,8 @@ class TestWorkflowPrCodeValidator(unittest.TestCase):
 
         self.assertIn("xvfb-run", run_cmd)
         self.assertIn("uv run pytest", run_cmd)
+        self.assertIn("--cov-branch", run_cmd)
+        self.assertIn("--cov-report=json:coverage.json", run_cmd)
         self.assertEqual(str(env_vars.get("CI", "")).lower(), "true")
         self.assertEqual(str(env_vars.get("QT_QPA_PLATFORM", "")), "offscreen")
 
@@ -90,6 +92,8 @@ class TestWorkflowPrCodeValidator(unittest.TestCase):
         self.assertIn("[ERRO_INTERNO_CI] Erro Interno no Validador de Código (Ruff)", nomes_code)
         self.assertIn("[VALIDACAO_PR] Testes Unitários (Pytest)", nomes_code)
         self.assertIn("[ERRO_INTERNO_CI] Erro Interno no Validador de Código (Pytest)", nomes_code)
+        self.assertIn("[VALIDACAO_PR] Cobertura de Testes (Ratchet)", nomes_code)
+        self.assertIn("[ERRO_INTERNO_CI] Erro Interno no Validador de Cobertura", nomes_code)
 
         db_workflow_path = self.raiz_projeto / ".github" / "workflows" / "pr-db-validator.yml"
         with open(db_workflow_path, encoding="utf-8") as f:

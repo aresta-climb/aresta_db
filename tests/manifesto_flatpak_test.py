@@ -120,6 +120,17 @@ def test_manifesto_flatpak_contem_precompilacao_e_limpeza_testes() -> None:
     assert any("*_fake.py" in cmd and "-delete" in cmd for cmd in build_commands), (
         "Deve conter remoção de arquivos *_fake.py"
     )
+    assert any("editor/caos" in cmd for cmd in build_commands), (
+        "Deve conter remoção explícita de editor/caos do pacote final"
+    )
+    fonte_editor = next(
+        s
+        for s in modulo_editor.get("sources", [])
+        if isinstance(s, dict) and s.get("dest") == "editor"
+    )
+    assert "caos" in fonte_editor.get("skip", []), (
+        "Fonte editor/ do manifesto Flatpak deve ignorar a pasta caos/"
+    )
 
 
 def test_manifesto_flatpak_mantem_sandbox_fechado_e_empacota_estritamente_7_skills() -> None:

@@ -12,7 +12,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -24,6 +24,7 @@ jobs:
             .
             .github
             .agents
+            .coveragerc
             tests
             editor
             scripts
@@ -86,7 +87,7 @@ jobs:
 
       - name: Coletar Testes Unitários (Pytest)
         id: validacao_pytest
-        timeout-minutes: 10
+        timeout-minutes: 12
         env:
           PYTHONFAULTHANDLER: "1"
           PYTHONUNBUFFERED: "1"
@@ -94,7 +95,9 @@ jobs:
           QT_QPA_PLATFORM: "offscreen"
         run: |
           set +e
-          xvfb-run -a uv run pytest -n 0 -v --durations=10
+          xvfb-run -a uv run pytest -n 0 -v --durations=10 \
+            --cov=editor --cov=scripts --cov=serving --cov=coleta_de_betas --cov=geoespacial --cov=migracoes \
+            --cov-branch --cov-report=json:coverage.json
           CODIGO_SAIDA=$?
           if [ "$CODIGO_SAIDA" -eq 1 ]; then
             echo "codigo_saida=10" >> $GITHUB_OUTPUT
@@ -113,6 +116,30 @@ jobs:
         if: steps.validacao_pytest.outputs.codigo_saida != '' && steps.validacao_pytest.outputs.codigo_saida != '0' && steps.validacao_pytest.outputs.codigo_saida != '10'
         run: |
           echo "🚨 ERRO INTERNO NO PYTEST (exit code ${{ steps.validacao_pytest.outputs.codigo_saida }})"
+          exit 2
+
+      - name: Coletar Cobertura de Testes (Ratchet)
+        id: validacao_cobertura
+        if: steps.validacao_pytest.outputs.codigo_saida == '0'
+        run: |
+          set +e
+          uv run python -m tests.validador_cobertura \
+            --cobertura coverage.json \
+            --baseline tests/baseline_cobertura.json
+          CODIGO_COB=$?
+          echo "codigo_saida=$CODIGO_COB" >> $GITHUB_OUTPUT
+          exit 0
+
+      - name: "[VALIDACAO_PR] Cobertura de Testes (Ratchet)"
+        if: steps.validacao_cobertura.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Violações de cobertura detectadas pelo ratchet (tests/baseline_cobertura.json)."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno no Validador de Cobertura"
+        if: steps.validacao_cobertura.outputs.codigo_saida != '' && steps.validacao_cobertura.outputs.codigo_saida != '0' && steps.validacao_cobertura.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO NO VALIDADOR DE COBERTURA (exit code ${{ steps.validacao_cobertura.outputs.codigo_saida }})"
           exit 2
 
 

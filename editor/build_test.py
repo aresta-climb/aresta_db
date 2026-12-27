@@ -287,6 +287,11 @@ def test_filtrar_datas_desnecessarios_poda_mupdf_devel_fontes_metadados_testes_e
         ("C:\\venv\\pkg.egg-info\\PKG-INFO", "pkg.egg-info", "DATA"),
         ("C:\\repo\\migracoes\\0005_mig_test.py", "migracoes\\0005_mig_test.py", "DATA"),
         ("C:\\repo\\editor\\executor_build_fake.py", "editor\\executor_build_fake.py", "DATA"),
+        (
+            "C:\\repo\\editor\\caos\\motor_robo_caotico.py",
+            "editor\\caos\\motor_robo_caotico.py",
+            "DATA",
+        ),
         ("C:\\repo\\tests\\conftest.py", "tests\\conftest.py", "DATA"),
         ("C:\\repo\\tests\\test_algo.py", "tests\\test_algo.py", "DATA"),
         ("C:\\repo\\migracoes\\0005_mig.py", "migracoes\\0005_mig.py", "DATA"),
@@ -303,6 +308,7 @@ def test_filtrar_datas_desnecessarios_poda_mupdf_devel_fontes_metadados_testes_e
     assert "pkg.egg-info" not in destinos_win
     assert "migracoes\\0005_mig_test.py" not in destinos_win
     assert "editor\\executor_build_fake.py" not in destinos_win
+    assert "editor\\caos\\motor_robo_caotico.py" not in destinos_win
     assert "tests\\conftest.py" not in destinos_win
     assert "tests\\test_algo.py" not in destinos_win
     assert "migracoes\\0005_mig.py" in destinos_win
@@ -622,6 +628,8 @@ def test_gerar_tarball_codigo_fonte_e_cli_main(tmp_path: Path) -> None:
     (raiz / "editor" / "main.py").write_text("print('ok')", encoding="utf-8")
     (raiz / "editor" / "main_test.py").write_text("def test(): pass", encoding="utf-8")
     (raiz / "editor" / "executor_build_fake.py").write_text("# fake", encoding="utf-8")
+    (raiz / "editor" / "caos").mkdir()
+    (raiz / "editor" / "caos" / "motor_robo_caotico.py").write_text("# caos", encoding="utf-8")
     (raiz / "editor" / "dist").mkdir()
     (raiz / "editor" / "dist" / "bin").write_text("bin", encoding="utf-8")
     for sub in ("aresta_api", "scripts", "coleta_de_betas", "geoespacial", "migracoes", "serving"):
@@ -686,6 +694,7 @@ def test_gerar_tarball_codigo_fonte_e_cli_main(tmp_path: Path) -> None:
         assert not any("database" in n for n in nomes)
         assert not any("_test.py" in n for n in nomes)
         assert not any("_fake.py" in n for n in nomes)
+        assert not any("editor/caos" in n for n in nomes)
 
     # Modo test via main()
     main(["test"], diretorio_editor=raiz / "editor", executor=fake_cli)
