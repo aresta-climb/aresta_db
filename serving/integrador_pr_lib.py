@@ -88,6 +88,8 @@ class InterfaceClienteGhIntegrador(Protocol):
 
     def realizar_merge_pr(self, numero_pr: int) -> bool: ...
 
+    def comentar_pr(self, numero_pr: int, corpo: str) -> None: ...
+
 
 def _executar_gh_padrao(cmd: list[str]) -> subprocess.CompletedProcess[str]:  # pragma: no cover
     return subprocess.run(cmd, capture_output=True, text=True, check=False)
@@ -224,6 +226,25 @@ class ClienteGhIntegrador:
         )
         return res.returncode == 0
 
+    def comentar_pr(self, numero_pr: int, corpo: str) -> None:
+        """Publica um comentário na Pull Request via GitHub CLI (`gh pr comment`)."""
+        res = self._executor(
+            [
+                "gh",
+                "pr",
+                "comment",
+                str(numero_pr),
+                "--repo",
+                self._repositorio,
+                "--body",
+                corpo,
+            ]
+        )
+        if res.returncode != 0:
+            raise ErroClienteGhIntegrador(
+                f"Falha ao comentar na PR #{numero_pr}: {res.stderr.strip()}"
+            )
+
 
 def _registrar_github_output(caminho: Path | None, chave: str, valor: str) -> None:
     if caminho is not None:
@@ -271,6 +292,20 @@ def validar_gatilho_integracao(
             f"Gatilho ignorado: PR #{numero_pr} já está em estado '{info.estado}' "
             "(não está aberta)."
         )
+        if evento == "issue_comment":
+            if info.estado == "MERGED":
+                mensagem_pr = (
+                    f"@{autor}, este Pull Request já foi integrado (`MERGED`). "
+                    "Nenhuma ação foi executada."
+                )
+            else:
+                mensagem_pr = (
+                    f"@{autor}, este Pull Request já está fechado (`{info.estado}`) e não pode "
+                    "ser integrado automaticamente. Se ele foi fechado após o merge da branch "
+                    "base, reabra-o apontando para a branch base correta ou abra um novo "
+                    "Pull Request."
+                )
+            cliente_gh.comentar_pr(numero_pr, mensagem_pr)
         _registrar_github_output(caminho_github_output, "autorizado", "false")
         return 0
 

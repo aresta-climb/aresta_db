@@ -142,6 +142,21 @@ def test_cliente_gh_integrador_real_interpreta_respostas_e_trata_falhas() -> Non
         estado="OPEN",
     )
     assert cliente.realizar_merge_pr(78) is True
+    cliente.comentar_pr(78, "Aviso teste")
+    assert any(
+        cmd
+        == [
+            "gh",
+            "pr",
+            "comment",
+            "78",
+            "--repo",
+            "aresta-climb/aresta_db",
+            "--body",
+            "Aviso teste",
+        ]
+        for cmd in comandos_recebidos
+    )
 
     def executor_falha(cmd: list[str]) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="erro gh")
@@ -152,6 +167,8 @@ def test_cliente_gh_integrador_real_interpreta_respostas_e_trata_falhas() -> Non
     )
     with pytest.raises(ErroClienteGhIntegrador, match="erro gh"):
         cliente_falho.obter_info_pr(78)
+    with pytest.raises(ErroClienteGhIntegrador, match="erro gh"):
+        cliente_falho.comentar_pr(78, "Aviso teste")
     assert cliente_falho.listar_checks_pr(78) == []
     assert cliente_falho.obter_id_usuario_bot("aresta-bot[bot]") == ""
     assert cliente_falho.obter_estado_merge_pr(78) == EstadoMergePullRequest(
@@ -1109,21 +1126,55 @@ def test_validar_gatilho_integracao_valida_permissao_estado_pr_e_rascunho(tmp_pa
     )
     assert "autorizado=false\n" in arq_leitor.read_text(encoding="utf-8")
 
-    # PR CLOSED e PR MERGED são ignoradas de forma idempotente (exit 0, autorizado=false)
-    for num_pr_encerrada in (153, 156):
-        arq_enc = tmp_path / f"out_{num_pr_encerrada}.txt"
-        assert (
-            validar_gatilho_integracao(
-                evento="issue_comment",
-                autor="RenatoUtsch",
-                corpo_comentario="/approve",
-                numero_pr=num_pr_encerrada,
-                cliente_gh=fake,
-                caminho_github_output=arq_enc,
-            )
-            == 0
+    # PR CLOSED e PR MERGED via issue_comment avisam na PR e encerram com exit 0 / autorizado=false
+    arq_closed = tmp_path / "out_153.txt"
+    assert (
+        validar_gatilho_integracao(
+            evento="issue_comment",
+            autor="RenatoUtsch",
+            corpo_comentario="/approve",
+            numero_pr=153,
+            cliente_gh=fake,
+            caminho_github_output=arq_closed,
         )
-        assert "autorizado=false\n" in arq_enc.read_text(encoding="utf-8")
+        == 0
+    )
+    assert "autorizado=false\n" in arq_closed.read_text(encoding="utf-8")
+    assert len(fake.comentarios_publicados) == 1
+    assert fake.comentarios_publicados[0][0] == 153
+    assert "@RenatoUtsch" in fake.comentarios_publicados[0][1]
+    assert "CLOSED" in fake.comentarios_publicados[0][1]
+
+    arq_merged = tmp_path / "out_156.txt"
+    assert (
+        validar_gatilho_integracao(
+            evento="issue_comment",
+            autor="RenatoUtsch",
+            corpo_comentario="/approve",
+            numero_pr=156,
+            cliente_gh=fake,
+            caminho_github_output=arq_merged,
+        )
+        == 0
+    )
+    assert "autorizado=false\n" in arq_merged.read_text(encoding="utf-8")
+    assert len(fake.comentarios_publicados) == 2
+    assert fake.comentarios_publicados[1][0] == 156
+    assert "@RenatoUtsch" in fake.comentarios_publicados[1][1]
+    assert "MERGED" in fake.comentarios_publicados[1][1]
+
+    # Revisão em PR já encerrada (ex.: corrida na fila) não publica comentário extra
+    assert (
+        validar_gatilho_integracao(
+            evento="pull_request_review",
+            autor="RenatoUtsch",
+            corpo_comentario="",
+            numero_pr=156,
+            cliente_gh=fake,
+        )
+        == 0
+    )
+    assert len(fake.comentarios_publicados) == 2
 
     # PR Draft retorna código 10 (recusa legítima de validação [VALIDACAO_PR])
     arq_draft = tmp_path / "out_draft.txt"

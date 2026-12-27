@@ -231,7 +231,7 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
         job = conteudo_workflow["jobs"]["integrate"]
         condicao_job = job["if"]
         self.assertIn("github.event.pull_request.state == 'open'", condicao_job)
-        self.assertIn("github.event.issue.state == 'open'", condicao_job)
+        self.assertNotIn("github.event.issue.state == 'open'", condicao_job)
 
         concorrencia = job.get("concurrency")
         self.assertIsInstance(concorrencia, dict)

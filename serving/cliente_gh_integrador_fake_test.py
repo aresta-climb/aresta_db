@@ -97,3 +97,15 @@ def test_permissao_usuario_fake_retorna_nivel_e_simula_erro() -> None:
     fake_erro = ClienteGhIntegradorFake(erro_simulado="Erro de API")
     with pytest.raises(ErroClienteGhIntegrador, match="Erro de API"):
         fake_erro.obter_permissao_usuario("RenatoUtsch")
+
+
+def test_comentar_pr_fake_registra_comentarios_e_simula_erro() -> None:
+    """Garante que o Fake armazena comentários publicados na PR e propaga erro simulado."""
+    fake = ClienteGhIntegradorFake()
+    assert fake.comentarios_publicados == []
+    fake.comentar_pr(153, "Este Pull Request já está fechado.")
+    assert fake.comentarios_publicados == [(153, "Este Pull Request já está fechado.")]
+
+    fake_erro = ClienteGhIntegradorFake(erro_simulado="Falha ao comentar")
+    with pytest.raises(ErroClienteGhIntegrador, match="Falha ao comentar"):
+        fake_erro.comentar_pr(153, "Aviso")
