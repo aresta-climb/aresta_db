@@ -108,7 +108,7 @@ class BinaryPbCounter:
             present_fields.add((full_name, field_desc.name))
 
             if field_desc.type == 11:  # TYPE_MESSAGE
-                if field_desc.label == 3:  # LABEL_REPEATED
+                if field_desc.is_repeated:
                     for item in value:
                         self._traverse(item, present_fields)
                 else:

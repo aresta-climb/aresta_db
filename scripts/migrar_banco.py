@@ -4,6 +4,7 @@
 import importlib.util
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 from editor.core.serializacao_util import carregar_yaml
@@ -104,13 +105,14 @@ def migrar_todos_os_croquis(db_dir: Path, migracoes_dir: Path) -> None:
     )
 
 
-def main() -> None:
-    if len(sys.argv) < 3:
+def main(argv: Sequence[str] | None = None) -> None:
+    argumentos = list(sys.argv[1:] if argv is None else argv)
+    if len(argumentos) < 2:
         print("Uso: python migrar_banco.py <caminho_database> <caminho_migracoes>")
         sys.exit(1)
 
-    db_path = Path(sys.argv[1])
-    mig_path = Path(sys.argv[2])
+    db_path = Path(argumentos[0])
+    mig_path = Path(argumentos[1])
 
     if not db_path.exists() or not db_path.is_dir():
         print(f"Diretório database '{db_path}' inválido.")

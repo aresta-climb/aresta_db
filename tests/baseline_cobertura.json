@@ -107,10 +107,6 @@
     "missing_branches": 2,
     "missing_lines": 0
   },
-  "editor/core/configuracao_canal.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
   "editor/core/coordenadas.py": {
     "missing_branches": 7,
     "missing_lines": 0
@@ -508,8 +504,8 @@
     "missing_lines": 2
   },
   "migracoes/0002_centralizar_map_references.py": {
-    "missing_branches": 24,
-    "missing_lines": 12
+    "missing_branches": 5,
+    "missing_lines": 0
   },
   "migracoes/0003_migrar_mapas_gerais.py": {
     "missing_branches": 6,
@@ -604,8 +600,8 @@
     "missing_lines": 0
   },
   "scripts/repartir_pdf.py": {
-    "missing_branches": 25,
-    "missing_lines": 53
+    "missing_branches": 15,
+    "missing_lines": 14
   },
   "scripts/validador_cabecalhos.py": {
     "missing_branches": 5,
@@ -617,11 +613,11 @@
   },
   "scripts/visualizar_uso_protobuf.py": {
     "missing_branches": 19,
-    "missing_lines": 61
+    "missing_lines": 59
   },
   "scripts/visualizar_uso_protobuf_lib.py": {
-    "missing_branches": 10,
-    "missing_lines": 12
+    "missing_branches": 8,
+    "missing_lines": 11
   },
   "serving/agente_feedback/avaliador_impacto_feedback.py": {
     "missing_branches": 1,
@@ -660,7 +656,7 @@
     "missing_lines": 0
   },
   "serving/update_serving.py": {
-    "missing_branches": 3,
+    "missing_branches": 1,
     "missing_lines": 0
   }
 }

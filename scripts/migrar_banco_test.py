@@ -1,11 +1,9 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from unittest.mock import patch
-
 import pytest
 
-from scripts.migrar_banco import migrar_todos_os_croquis, obter_lista_migracoes
+from scripts.migrar_banco import main, migrar_todos_os_croquis, obter_lista_migracoes
 
 
 def test_obter_lista_migracoes(tmp_path):
@@ -218,24 +216,17 @@ def test_migrar_banco_main(tmp_path, capsys):
     migracoes_dir = tmp_path / "migracoes"
     migracoes_dir.mkdir()
 
-    # Testar __main__ execution path com mock sys.argv
-    from scripts import migrar_banco
-
     # Argv curto
-    with patch("sys.argv", ["migrar_banco.py"]):
-        with pytest.raises(SystemExit):
-            migrar_banco.main()
+    with pytest.raises(SystemExit):
+        main([])
 
     # Diretorio DB invalido
-    with patch("sys.argv", ["migrar_banco.py", str(db_dir / "nonexistent"), str(migracoes_dir)]):
-        with pytest.raises(SystemExit):
-            migrar_banco.main()
+    with pytest.raises(SystemExit):
+        main([str(db_dir / "nonexistent"), str(migracoes_dir)])
 
     # Diretorio Mig invalido
-    with patch("sys.argv", ["migrar_banco.py", str(db_dir), str(migracoes_dir / "nonexistent")]):
-        with pytest.raises(SystemExit):
-            migrar_banco.main()
+    with pytest.raises(SystemExit):
+        main([str(db_dir), str(migracoes_dir / "nonexistent")])
 
     # Sucesso
-    with patch("sys.argv", ["migrar_banco.py", str(db_dir), str(migracoes_dir)]):
-        migrar_banco.main()
+    main([str(db_dir), str(migracoes_dir)])

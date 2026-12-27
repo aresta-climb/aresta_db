@@ -270,13 +270,12 @@ def test_cli_titulos_derivados_via_e_grupo(tmp_path: Path) -> None:
     assert (pasta_saida / "placa_br_mg_igarape_pedra_grande.svg").exists()
 
 
-def test_cli_execucao_modulo(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Testa execução como script __main__."""
+def test_cli_execucao_modulo() -> None:
+    """Testa execução do CLI com --help via argumentos explícitos."""
     import scripts.gerar_placas_qrcodes as modulo
 
-    monkeypatch.setattr("sys.argv", ["gerar_placas_qrcodes", "--help"])
     with pytest.raises(SystemExit) as exc:
-        modulo.main()
+        modulo.main(["--help"])
     assert exc.value.code == 0
 
 
@@ -488,14 +487,9 @@ def test_cli_raiz_projeto_customizada(tmp_path: Path) -> None:
     assert len(list(saida.glob("*.svg"))) >= 1
 
 
-def test_cli_lote_raiz_padrao_com_monkeypatch(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Testa que o CLI usa DIRETORIO_RAIZ_PADRAO quando --raiz-projeto é omitido."""
-    import scripts.gerar_placas_qrcodes_lib as lib
-
+def test_cli_lote_usa_raiz_padrao_quando_flag_omitida(tmp_path: Path) -> None:
+    """Testa que o CLI usa raiz_padrao quando --raiz-projeto é omitido."""
     criar_croqui_teste_pb(tmp_path, pico_id="pico_raiz_padrao")
-    monkeypatch.setattr(lib, "DIRETORIO_RAIZ_PADRAO", tmp_path)
 
     saida = tmp_path / "saida_padrao"
     codigo = main(
@@ -511,7 +505,8 @@ def test_cli_lote_raiz_padrao_com_monkeypatch(
             "--altura",
             "1000",
             "--apenas-svg",
-        ]
+        ],
+        raiz_padrao=tmp_path,
     )
     assert codigo == 0
     assert len(list(saida.glob("*.svg"))) >= 1

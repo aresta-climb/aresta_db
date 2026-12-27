@@ -1,186 +1,120 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-import sys
-from pathlib import Path
-from unittest.mock import Mock
+from dataclasses import dataclass, field
 
-# Adiciona a raiz do projeto ao path
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+from aresta_api.proto.generated import croqui_pb2
+from scripts.visualizar_uso_protobuf_lib import (
+    BinaryPbCounter,
+    DescriptorParser,
+    FieldInfo,
+    GraphvizRenderer,
+    HeatmapCalculator,
+    MessageInfo,
+)
 
-from scripts.visualizar_uso_protobuf_lib import DescriptorParser, FieldInfo, MessageInfo
+
+@dataclass
+class _CampoDescriptorLocal:
+    name: str
+    type: int
+    message_type: "_MensagemDescriptorLocal | None" = None
 
 
-def test_parse_simple_descriptor():
-    # Mocking um descriptor simples
-    mock_field1 = Mock()
-    mock_field1.name = "nome"
-    mock_field1.type = 9  # TYPE_STRING
-    mock_field1.message_type = None
+@dataclass
+class _MensagemDescriptorLocal:
+    name: str
+    full_name: str
+    fields: list[_CampoDescriptorLocal] = field(default_factory=list)
 
-    mock_desc = Mock()
-    mock_desc.name = "Simples"
-    mock_desc.full_name = "pacote.Simples"
-    mock_desc.fields = [mock_field1]
 
+def test_parse_descriptor_simples_protobuf_real() -> None:
     parser = DescriptorParser()
-    messages = parser.parse(mock_desc)
+    messages = parser.parse(croqui_pb2.Patrocinador.DESCRIPTOR)
 
-    assert len(messages) == 1
-    assert "pacote.Simples" in messages
-    msg_info = messages["pacote.Simples"]
-    assert msg_info.name == "Simples"
-    assert len(msg_info.fields) == 1
-    assert msg_info.fields[0].name == "nome"
-    assert not msg_info.fields[0].is_message
+    full_name = croqui_pb2.Patrocinador.DESCRIPTOR.full_name
+    assert full_name in messages
+    msg_info = messages[full_name]
+    assert msg_info.name == "Patrocinador"
+    nomes_campos = {f.name for f in msg_info.fields}
+    assert "nome" in nomes_campos
+    campo_nome = next(f for f in msg_info.fields if f.name == "nome")
+    assert campo_nome.is_message is False
 
 
-def test_parse_nested_descriptor():
-    # Mocking um descriptor aninhado (Ex: Croqui tem lista de Vias)
-    mock_via_field = Mock()
-    mock_via_field.name = "grau"
-    mock_via_field.type = 9
-    mock_via_field.message_type = None
-
-    mock_via_desc = Mock()
-    mock_via_desc.name = "Via"
-    mock_via_desc.full_name = "pacote.Via"
-    mock_via_desc.fields = [mock_via_field]
-
-    mock_field_vias = Mock()
-    mock_field_vias.name = "vias"
-    mock_field_vias.type = 11  # TYPE_MESSAGE
-    mock_field_vias.message_type = mock_via_desc
-
-    mock_croqui_desc = Mock()
-    mock_croqui_desc.name = "Croqui"
-    mock_croqui_desc.full_name = "pacote.Croqui"
-    mock_croqui_desc.fields = [mock_field_vias]
-
+def test_parse_descriptor_aninhado_protobuf_real() -> None:
     parser = DescriptorParser()
-    messages = parser.parse(mock_croqui_desc)
+    messages = parser.parse(croqui_pb2.Croqui.DESCRIPTOR)
 
-    assert len(messages) == 2
-    assert "pacote.Croqui" in messages
-    assert "pacote.Via" in messages
+    croqui_full = croqui_pb2.Croqui.DESCRIPTOR.full_name
+    patrocinador_full = croqui_pb2.Patrocinador.DESCRIPTOR.full_name
+    assert croqui_full in messages
+    assert patrocinador_full in messages
 
-    croqui_info = messages["pacote.Croqui"]
-    assert len(croqui_info.fields) == 1
-    assert croqui_info.fields[0].name == "vias"
-    assert croqui_info.fields[0].is_message
-    assert croqui_info.fields[0].message_full_name == "pacote.Via"
-
-    via_info = messages["pacote.Via"]
-    assert len(via_info.fields) == 1
-    assert via_info.fields[0].name == "grau"
+    croqui_info = messages[croqui_full]
+    campo_patr = next(f for f in croqui_info.fields if f.name == "patrocinadores")
+    assert campo_patr.is_message is True
+    assert campo_patr.message_full_name == patrocinador_full
 
 
-def test_parse_prevents_infinite_recursion():
-    # Estrutura cíclica: Node -> Node
-    mock_node_desc = Mock()
-    mock_node_desc.name = "Node"
-    mock_node_desc.full_name = "pacote.Node"
-
-    mock_child = Mock()
-    mock_child.name = "child"
-    mock_child.type = 11
-    mock_child.message_type = mock_node_desc
-
-    mock_node_desc.fields = [mock_child]
-
-    parser = DescriptorParser()
-    messages = parser.parse(mock_node_desc)
-
-    assert len(messages) == 1
-    assert "pacote.Node" in messages
-    node_info = messages["pacote.Node"]
-    assert len(node_info.fields) == 1
-    assert node_info.fields[0].is_message
-    assert node_info.fields[0].message_full_name == "pacote.Node"
+def test_parse_previne_recursao_infinita_em_grafo_ciclico() -> None:
+    # Descriptor cíclico autorreferente não deve causar recursão infinita
+    node = _MensagemDescriptorLocal(name="Node", full_name="pacote.Node")
+    node.fields.append(_CampoDescriptorLocal(name="child", type=11, message_type=node))
+    parsed_node = DescriptorParser().parse(node)
+    assert list(parsed_node.keys()) == ["pacote.Node"]
+    assert parsed_node["pacote.Node"].fields[0].message_full_name == "pacote.Node"
 
 
-def test_binary_pb_counter_simple():
-    from scripts.visualizar_uso_protobuf_lib import BinaryPbCounter
-
+def test_binary_pb_counter_mensagem_simples_real() -> None:
     counter = BinaryPbCounter()
+    patr = croqui_pb2.Patrocinador(nome="Aresta")
+    full_name = patr.DESCRIPTOR.full_name
 
-    mock_field = Mock()
-    mock_field.name = "nome"
-    mock_field.type = 9
-    mock_field.label = 1
-
-    mock_msg = Mock()
-    mock_msg.DESCRIPTOR.full_name = "pacote.Simples"
-    mock_msg.ListFields.return_value = [(mock_field, "valor")]
-
-    counter.process_file_message(mock_msg, is_published=True)
+    counter.process_file_message(patr, is_published=True)
 
     assert counter.total_all == 1
     assert counter.total_published == 1
-    assert counter.counts["pacote.Simples"]["nome"]["all"] == 1
-    assert counter.counts["pacote.Simples"]["nome"]["published"] == 1
+    assert counter.counts[full_name]["nome"]["all"] == 1
+    assert counter.counts[full_name]["nome"]["published"] == 1
 
 
-def test_binary_pb_counter_nested_and_repeated():
-    from scripts.visualizar_uso_protobuf_lib import BinaryPbCounter
-
+def test_binary_pb_counter_aninhado_e_repeated_protobuf_real() -> None:
     counter = BinaryPbCounter()
+    croqui = croqui_pb2.Croqui(nome="Pedra do Baú")
+    croqui.patrocinadores.add(nome="Patrocinador 1")
+    croqui.patrocinadores.add(nome="Patrocinador 2")
+    elem = croqui.setores_ou_grupos.add()
+    elem.setor.conteudo.nome = "Setor Central"
 
-    # Via
-    mock_grau_desc = Mock()
-    mock_grau_desc.name = "grau"
-    mock_grau_desc.type = 9
-    mock_grau_desc.label = 1
+    croqui_full = croqui.DESCRIPTOR.full_name
+    patr_full = croqui_pb2.Patrocinador.DESCRIPTOR.full_name
+    setor_full = croqui_pb2.Setor.DESCRIPTOR.full_name
 
-    mock_via1 = Mock()
-    mock_via1.DESCRIPTOR.full_name = "pacote.Via"
-    mock_via1.ListFields.return_value = [(mock_grau_desc, "5sup")]
-
-    mock_via2 = Mock()
-    mock_via2.DESCRIPTOR.full_name = "pacote.Via"
-    mock_via2.ListFields.return_value = [(mock_grau_desc, "6a")]
-
-    # Croqui
-    mock_vias_desc = Mock()
-    mock_vias_desc.name = "vias"
-    mock_vias_desc.type = 11
-    mock_vias_desc.label = 3  # REPEATED
-
-    mock_croqui = Mock()
-    mock_croqui.DESCRIPTOR.full_name = "pacote.Croqui"
-    mock_croqui.ListFields.return_value = [(mock_vias_desc, [mock_via1, mock_via2])]
-
-    counter.process_file_message(mock_croqui, is_published=False)
+    counter.process_file_message(croqui, is_published=False)
 
     assert counter.total_all == 1
     assert counter.total_published == 0
-    # Croqui.vias counted ONCE
-    assert counter.counts["pacote.Croqui"]["vias"]["all"] == 1
-    # Via.grau counted ONCE per file, even though there are 2 vias
-    assert counter.counts["pacote.Via"]["grau"]["all"] == 1
-    assert counter.counts["pacote.Via"]["grau"]["published"] == 0
+    # Campo repeated contado uma única vez por arquivo
+    assert counter.counts[croqui_full]["patrocinadores"]["all"] == 1
+    assert counter.counts[patr_full]["nome"]["all"] == 1
+    assert counter.counts[patr_full]["nome"]["published"] == 0
+    # Campo singular aninhado (setor -> conteudo) também percorrido
+    assert counter.counts[setor_full]["nome"]["all"] == 1
 
-    # Testando message_totals
-    assert counter.message_totals["pacote.Croqui"]["all"] == 1
-    assert counter.message_totals["pacote.Via"]["all"] == 1
-    assert counter.message_totals["pacote.Via"]["published"] == 0
+    assert counter.message_totals[croqui_full]["all"] == 1
+    assert counter.message_totals[patr_full]["all"] == 1
+    assert counter.message_totals[patr_full]["published"] == 0
 
 
-def test_heatmap_calculator():
-    from scripts.visualizar_uso_protobuf_lib import HeatmapCalculator
-
-    # ratio 0
+def test_heatmap_calculator() -> None:
     assert HeatmapCalculator.get_color(0, 10) == ("#cccccc", "black")
-    # ratio 1
     assert HeatmapCalculator.get_color(10, 10) == ("#ff0000", "white")
-    # ratio 0.5
-    r, c = HeatmapCalculator.get_color(5, 10)
-    assert r == "#7f007f"  # ~ 127
+    r, _ = HeatmapCalculator.get_color(5, 10)
+    assert r == "#7f007f"
 
 
-def test_graphviz_renderer():
-    from scripts.visualizar_uso_protobuf_lib import BinaryPbCounter, GraphvizRenderer
-
+def test_graphviz_renderer() -> None:
     msg_info = MessageInfo(name="Croqui", full_name="pacote.Croqui")
     msg_info.fields.append(FieldInfo(name="nome", is_message=False))
     msg_info.fields.append(FieldInfo(name="vias", is_message=True, message_full_name="pacote.Via"))
@@ -225,9 +159,7 @@ def test_graphviz_renderer():
     assert '"pacote.Croqui":"vias":e -> "pacote.Via":w;' in dot
 
 
-def test_graphviz_renderer_filter_unused():
-    from scripts.visualizar_uso_protobuf_lib import BinaryPbCounter, GraphvizRenderer
-
+def test_graphviz_renderer_filter_unused() -> None:
     msg_info = MessageInfo(name="Croqui", full_name="pacote.Croqui")
     msg_info.fields.append(FieldInfo(name="usado", is_message=False))
     msg_info.fields.append(FieldInfo(name="nao_usado", is_message=False))
@@ -257,15 +189,10 @@ def test_graphviz_renderer_filter_unused():
     renderer = GraphvizRenderer(messages, counter, filter_unused=True)
     dot = renderer.render()
 
-    # "usado" tem count > 0, "vias" tem count > 0
     assert "usado" in dot
     assert "vias" in dot
     assert '"pacote.Croqui":"vias":e -> "pacote.Via":w;' in dot
-
-    # "nao_usado" e "nao_usado_via" e "Isolada" não devem aparecer
     assert "nao_usado" not in dot
     assert "nao_usado_via" not in dot
     assert "Isolada" not in dot
-
-    # Como pacote.Via foi incluída mas sem campos, deve ter o placeholder
     assert "<i>Nenhum campo utilizado</i>" in dot

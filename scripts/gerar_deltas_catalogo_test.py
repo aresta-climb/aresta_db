@@ -267,9 +267,7 @@ def test_gerar_payload_d1_e_sql() -> None:
     assert "deletes_json" in sql
 
 
-def test_main_cli(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     caminho_ant = tmp_path / "ant.db"
     caminho_novo = tmp_path / "novo.db"
     caminho_saida = tmp_path / "deltas.json"
@@ -278,10 +276,8 @@ def test_main_cli(
     _criar_banco_com_dados(caminho_ant, [])
     _criar_banco_com_dados(caminho_novo, [])
 
-    monkeypatch.setattr(
-        "sys.argv",
+    codigo = main(
         [
-            "gerar_deltas_catalogo.py",
             "--anterior",
             str(caminho_ant),
             "--novo",
@@ -290,10 +286,8 @@ def test_main_cli(
             str(caminho_saida),
             "--sql",
             str(caminho_sql),
-        ],
+        ]
     )
-
-    codigo = main()
     assert codigo == 0
     assert caminho_saida.exists()
     assert caminho_sql.exists()

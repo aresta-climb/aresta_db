@@ -1,616 +1,350 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-import sys
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+"""Testes comportamentais com PDFs e imagens reais para `scripts/repartir_pdf.py`."""
 
-# Adiciona o diretório raiz ao sys.path para importação de build e scripts relativos
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+import json
+from io import BytesIO
+from pathlib import Path
+
+import pymupdf
+from PIL import Image
 
 from scripts.repartir_pdf import (
+    are_tiles,
     converter_para_webp,
+    detectar_fatiamento_pagina,
     extrair_imagens_da_parte,
     group_rects,
+    main,
     repartir_pdf,
+    sao_fatias_adjacentes,
+    translate_coordinates,
 )
 
 
-def test_converter_para_webp(tmp_path):
-    imagem_origem = tmp_path / "teste.png"
-    imagem_origem.write_bytes(b"dummy")
+def _criar_png_bytes(
+    largura: int = 80,
+    altura: int = 60,
+    cor: tuple[int, int, int] = (200, 80, 40),
+) -> bytes:
+    buf = BytesIO()
+    Image.new("RGB", (largura, altura), cor).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_converter_para_webp_preserva_imagem_pequena_e_redimensiona_imagem_gigante(
+    tmp_path: Path,
+) -> None:
     pasta_destino = tmp_path / "imagens"
     pasta_destino.mkdir()
 
-    with patch("scripts.repartir_pdf.Image.open") as mock_pil_open:
-        mock_pil = MagicMock()
-        mock_pil.size = (1000, 800)
-        mock_pil.width = 1000
-        mock_pil.height = 800
-        mock_pil_open.return_value.__enter__.return_value = mock_pil
+    pequena = tmp_path / "pequena.png"
+    Image.new("RGB", (400, 300), (20, 120, 220)).save(pequena, format="PNG")
+    converter_para_webp(pasta_destino, pequena)
 
-        converter_para_webp(pasta_destino, imagem_origem)
+    webp_pequena = pasta_destino / "pequena.webp"
+    assert webp_pequena.exists()
+    with Image.open(webp_pequena) as img:
+        assert img.format == "WEBP"
+        assert img.size == (400, 300)
 
-        mock_pil_open.assert_called_once_with(imagem_origem)
-        mock_pil.save.assert_called_once()
-        args, kwargs = mock_pil.save.call_args
-        assert args[0] == pasta_destino / "teste.webp"
-        assert args[1] == "WEBP"
-        assert kwargs["quality"] == 85
+    grande = tmp_path / "grande.png"
+    Image.new("RGB", (4000, 2000), (10, 200, 50)).save(grande, format="PNG")
+    converter_para_webp(pasta_destino, grande)
 
-
-def test_corrigir_pdf_malformado():
-    from scripts.repartir_pdf import _corrigir_pdf_malformado
-
-    mock_doc = MagicMock()
-    mock_doc.pdf_catalog.return_value = 100
-
-    _corrigir_pdf_malformado(mock_doc)
-
-    # Verifica se buscou o catálogo e tentou setar a StructTreeRoot para null
-    mock_doc.pdf_catalog.assert_called_once()
-    mock_doc.xref_set_key.assert_called_once_with(100, "StructTreeRoot", "null")
+    webp_grande = pasta_destino / "grande.webp"
+    assert webp_grande.exists()
+    with Image.open(webp_grande) as img_grande:
+        assert img_grande.width * img_grande.height <= 2048 * 2048
+        assert img_grande.size == (2896, 1448)
 
 
-def test_reparticao_de_pdf(tmp_path):
-    # Cria os recursos fake
-    pdf_path = tmp_path / "dummy.pdf"
-    pdf_path.write_bytes(b"dummy pdf bytes")
+def test_repartir_pdf_divide_paginas_limpa_struct_tree_root_e_remove_temporario(
+    tmp_path: Path,
+) -> None:
+    pdf_path = tmp_path / "croqui_original.pdf"
+    doc = pymupdf.open()
+    for i in range(3):
+        pagina = doc.new_page(width=500, height=700)
+        pagina.insert_text((40, 60), f"Pagina {i}")
+        pagina.insert_image(pymupdf.Rect(50, 100, 200, 250), stream=_criar_png_bytes(150, 150))
+    doc.xref_set_key(doc.pdf_catalog(), "StructTreeRoot", "<< /Type /StructTreeRoot >>")
+    doc.save(pdf_path)
+    doc.close()
 
     output_path = tmp_path / "output"
     output_path.mkdir()
 
-    partes_json = {"setor_a": [0], "setor_b": [1, 2]}
+    resultados = list(repartir_pdf(pdf_path, {"setor_a": [0], "setor_b": [1, 2]}, output_path))
 
-    with (
-        patch("scripts.repartir_pdf.pymupdf.open") as mock_open,
-        patch("scripts.repartir_pdf.extrair_imagens_da_parte") as mock_extrair,
-    ):
-        mock_src_orig = MagicMock()
-        mock_src_opt = MagicMock()
-        mock_new_doc = MagicMock()
+    assert resultados == [output_path / "setor_a.pdf", output_path / "setor_b.pdf"]
+    assert not (output_path / "temp_corrigido.pdf").exists()
 
-        # mock_open(pdf_path) -> doc_orig
-        # mock_open(temp_pdf) -> src
-        # mock_open() -> new_doc (2x)
-        # mock_open(part_pdf_path) -> part_doc (2x)
-        mock_open.side_effect = [
-            mock_src_orig,
-            mock_src_opt,
-            mock_new_doc,
-            mock_src_opt,
-            mock_new_doc,
-            mock_src_opt,
-        ]
+    with pymupdf.open(output_path / "setor_a.pdf") as doc_a:
+        assert len(doc_a) == 1
+        assert doc_a.xref_get_key(doc_a.pdf_catalog(), "StructTreeRoot")[1] == "null"
 
-        # Consome o gerador
-        resultados = list(repartir_pdf(pdf_path, partes_json, output_path))
+    with pymupdf.open(output_path / "setor_b.pdf") as doc_b:
+        assert len(doc_b) == 2
 
-        assert len(resultados) == 2
-        # Verifica se chamou a extração para cada parte
-        assert mock_extrair.call_count == 2
+    assert (output_path / "imagens" / "setor_a" / "p0_i0.webp").exists()
+    assert (output_path / "imagens" / "setor_a" / "p0_i0.json").exists()
+    assert (output_path / "imagens" / "setor_b" / "p0_i0.webp").exists()
+    assert (output_path / "imagens" / "setor_b" / "p1_i0.webp").exists()
 
 
-def test_main_cleanup(tmp_path):
-    from scripts.repartir_pdf import main
+def test_main_valida_entradas_limpa_saida_antiga_e_executa_reparticao(tmp_path: Path) -> None:
+    assert main([str(tmp_path / "nao_existe")]) == 1
 
     db_folder = tmp_path / "db"
     db_folder.mkdir()
+    assert main([str(db_folder)]) == 1
+
     pdf_dir = db_folder / "raw_original_pdf"
     pdf_dir.mkdir()
-    (pdf_dir / "croqui_original.pdf").write_bytes(b"pdf")
-    (db_folder / "partes.json").write_text('{"a": [0]}')
+    doc = pymupdf.open()
+    pagina = doc.new_page(width=400, height=400)
+    pagina.insert_image(pymupdf.Rect(40, 40, 160, 160), stream=_criar_png_bytes(120, 120))
+    doc.save(pdf_dir / "croqui_original.pdf")
+    doc.close()
+    assert main([str(db_folder)]) == 1
 
+    (db_folder / "partes.json").write_text('{"parte_a": [0]}', encoding="utf-8")
     output_path = db_folder / "raw_pdf_contents"
     output_path.mkdir()
-    (output_path / "stale.txt").write_text("stale")
+    (output_path / "obsoleto.txt").write_text("stale", encoding="utf-8")
 
-    with (
-        patch("sys.argv", ["repartir_pdf.py", str(db_folder)]),
-        patch("scripts.repartir_pdf.repartir_pdf", return_value=iter([])),
-        patch("scripts.repartir_pdf.shutil.rmtree") as mock_rmtree,
-    ):
-        main()
-
-        # Verifica se tentou remover a pasta existente
-        mock_rmtree.assert_called_once_with(output_path)
+    assert main([str(db_folder)]) == 0
+    assert not (output_path / "obsoleto.txt").exists()
+    assert (output_path / "parte_a.pdf").exists()
+    assert (output_path / "imagens" / "parte_a" / "p0_i0.webp").exists()
 
 
-def test_group_rects():
-    import pymupdf
-
-    # 1. Caso Tiling: Imagens adjacentes e ALINHADAS devem agrupar
+def test_group_rects_e_are_tiles_agrupa_e_mescla_grupos_transitivos() -> None:
     r1 = pymupdf.Rect(0, 0, 100, 100)
-    r2 = pymupdf.Rect(101, 0, 200, 100)  # Mesma altura, deve agrupar
-    r3 = pymupdf.Rect(0, 101, 100, 200)  # Mesma largura, deve agrupar
+    r2 = pymupdf.Rect(101, 0, 200, 100)
+    r3 = pymupdf.Rect(0, 101, 100, 200)
+    assert are_tiles(r1, r2, tolerance=5)
+    assert are_tiles(r1, r3, tolerance=5)
 
-    infos = [(r1, {"id": 1}), (r2, {"id": 2}), (r3, {"id": 3})]
-    groups = group_rects(infos, tolerance=5)
-    assert len(groups) == 1
+    grupos = group_rects([(r1, {"id": 1}), (r2, {"id": 2}), (r3, {"id": 3})], tolerance=5)
+    assert len(grupos) == 1
 
-    # 2. Caso Separado por Distância: Não devem agrupar
+    # Retângulo distante forma segundo grupo
     r4 = pymupdf.Rect(500, 500, 600, 600)
-    infos.append((r4, {"id": 4}))
-    groups = group_rects(infos, tolerance=5)
-    assert len(groups) == 2
-
-    # 3. Caso DESALINHADO: Imagens que tocam mas não compartilham largura/altura
-    r5 = pymupdf.Rect(0, 0, 1000, 1000)  # Background grande
-    r6 = pymupdf.Rect(200, 200, 400, 400)  # Foto no meio
-
-    infos_desalinhados = [(r5, {"id": 5}), (r6, {"id": 6})]
-    groups_refined = group_rects(infos_desalinhados, tolerance=5)
-    assert len(groups_refined) == 2
-
-
-def test_extrair_imagens_agrupamento(tmp_path):
-    import pymupdf
-
-    output_path = tmp_path / "output_group"
-
-    with (
-        patch("scripts.repartir_pdf.Image.frombytes") as mock_frombytes,
-        patch("scripts.repartir_pdf.Image.open") as mock_open_pil,
-    ):
-        mock_doc = MagicMock()
-        mock_page = MagicMock()
-        mock_doc.load_page.return_value = mock_page
-        mock_page.rotation_matrix = pymupdf.Matrix(1.0, 1.0)
-
-        # Simula 2 imagens próximas (tiles) alinhadas com XREFs
-        mock_page.get_image_info.return_value = [
-            {"bbox": (0, 0, 100, 100), "width": 500, "height": 500, "xref": 10},
-            {"bbox": (100, 0, 200, 100), "width": 500, "height": 500, "xref": 11},
-        ]
-
-        mock_pix = MagicMock()
-        mock_pix.width = 1000
-        mock_pix.height = 500
-        mock_pix.samples = b"..."
-        mock_page.get_pixmap.return_value = mock_pix
-
-        mock_pil = MagicMock()
-        mock_pil.size = (1000, 500)
-        mock_pil.width = 1000
-        mock_pil.height = 500
-
-        def mock_save(path, *args, **kwargs):
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            Path(path).write_bytes(b"fake_webp")
-
-        mock_pil.save.side_effect = mock_save
-        mock_pil.convert.return_value = mock_pil
-
-        mock_frombytes.return_value = mock_pil
-        mock_frombytes.return_value.__enter__.return_value = mock_pil
-        mock_open_pil.return_value.__enter__.return_value = mock_pil
-
-        mock_doc.extract_image.return_value = {"image": b"fake", "ext": "png"}
-
-        extrair_imagens_da_parte(mock_doc, [0], "setor_a", output_path)
-
-        # Deve ter chamado get_pixmap para o grupo unido
-        assert mock_page.get_pixmap.call_count >= 1
-
-        # Deve ter criado os arquivos raw dos componentes em PNG (conforme o mock)
-        assert (output_path / "raw_imagens" / "setor_a" / "raw_p0_i0_0.png").exists()
-        assert (output_path / "raw_imagens" / "setor_a" / "raw_p0_i0_1.png").exists()
-
-
-def test_apenas_extrair(tmp_path):
-    import pymupdf
-
-    output_path = tmp_path / "output_raw"
-
-    with (
-        patch("scripts.repartir_pdf.Image.frombytes") as mock_frombytes,
-        patch("scripts.repartir_pdf.Image.open") as mock_open_pil,
-    ):
-        mock_doc = MagicMock()
-        mock_page = MagicMock()
-        mock_doc.load_page.return_value = mock_page
-        mock_page.rotation_matrix = pymupdf.Matrix(1.0, 1.0)
-
-        # Simula 2 imagens próximas que seriam agrupadas
-        mock_page.get_image_info.return_value = [
-            {"bbox": (0, 0, 100, 100), "width": 500, "height": 500, "xref": 20},
-            {"bbox": (100, 0, 200, 100), "width": 500, "height": 500, "xref": 21},
-        ]
-
-        mock_pix = MagicMock()
-        mock_page.get_pixmap.return_value = mock_pix
-
-        mock_pil = MagicMock()
-        mock_pil.size = (500, 500)
-        mock_pil.width = 500
-        mock_pil.height = 500
-
-        def mock_save(path, *args, **kwargs):
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            Path(path).write_bytes(b"fake_webp")
-
-        mock_pil.save.side_effect = mock_save
-        mock_pil.convert.return_value = mock_pil
-
-        mock_frombytes.return_value = mock_pil
-        mock_frombytes.return_value.__enter__.return_value = mock_pil
-        mock_open_pil.return_value.__enter__.return_value = mock_pil
-
-        # Chama com apenas_extrair=True
-        extrair_imagens_da_parte(mock_doc, [0], "setor_a", output_path, apenas_extrair=True)
-
-        # Deve ter chamado get_pixmap 2 VEZES (NÃO agrupou)
-        assert mock_page.get_pixmap.call_count == 2
-
-
-def test_limite_resolucao_2048(tmp_path):
-    import pymupdf
-
-    output_path = tmp_path / "output_limit"
-
-    with (
-        patch("scripts.repartir_pdf.Image.frombytes") as mock_frombytes,
-        patch("scripts.repartir_pdf.Image.open") as mock_open_pil,
-    ):
-        mock_doc = MagicMock()
-        mock_page = MagicMock()
-        mock_doc.load_page.return_value = mock_page
-        mock_page.rotation_matrix = pymupdf.Matrix(1.0, 1.0)
-        mock_page.get_image_info.return_value = [
-            {"bbox": (0, 0, 100, 100), "width": 3000, "height": 3000, "xref": 40}
-        ]
-
-        mock_pix = MagicMock()
-        mock_pix.width = 4000
-        mock_pix.height = 2000
-        mock_page.get_pixmap.return_value = mock_pix
-
-        mock_pil = MagicMock()
-        mock_pil.size = (4000, 2000)
-        mock_pil.width = 4000
-        mock_pil.height = 2000
-
-        def mock_save(path, *args, **kwargs):
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            Path(path).write_bytes(b"fake_webp")
-
-        mock_pil.save.side_effect = mock_save
-        mock_pil.convert.return_value = mock_pil
-
-        mock_frombytes.return_value = mock_pil
-        mock_frombytes.return_value.__enter__.return_value = mock_pil
-        mock_open_pil.return_value.__enter__.return_value = mock_pil
-
-        extrair_imagens_da_parte(mock_doc, [0], "setor_a", output_path)
-
-        # Deve ter chamado thumbnail para redimensionar por área max de 2048*2048
-        mock_pil.thumbnail.assert_called_once()
-        args = mock_pil.thumbnail.call_args[0]
-        # (2048*2048) / (4000*2000) = 4194304 / 8000000 = 0.524288
-        # sqrt(0.524288) = 0.724077
-        # 4000 * 0.724077 = 2896
-        # 2000 * 0.724077 = 1448
-        assert args[0] == (2896, 1448)
-
-
-def test_extrair_imagens_da_parte_base(tmp_path):
-    import pymupdf
-
-    output_path = tmp_path / "output_base"
-
-    with (
-        patch("scripts.repartir_pdf.Image.frombytes") as mock_frombytes,
-        patch("scripts.repartir_pdf.Image.open") as mock_open_pil,
-        patch("scripts.repartir_pdf.converter_para_webp"),
-    ):
-        mock_doc = MagicMock()
-        mock_page = MagicMock()
-        mock_doc.load_page.return_value = mock_page
-        mock_page.rotation_matrix = pymupdf.Matrix(1.0, 1.0)
-
-        mock_page.get_image_info.return_value = [
-            {"bbox": (10, 10, 110, 110), "width": 100, "height": 100, "xref": 30}
-        ]
-
-        mock_pix = MagicMock()
-        mock_page.get_pixmap.return_value = mock_pix
-
-        mock_pil = MagicMock()
-        mock_pil.size = (100, 100)
-        mock_pil.width = 100
-        mock_pil.height = 100
-
-        def mock_save(path, *args, **kwargs):
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            Path(path).write_bytes(b"fake_webp")
-
-        mock_pil.save.side_effect = mock_save
-        mock_pil.convert.return_value = mock_pil
-
-        mock_frombytes.return_value = mock_pil
-        mock_frombytes.return_value.__enter__.return_value = mock_pil
-        mock_open_pil.return_value.__enter__.return_value = mock_pil
-
-        extrair_imagens_da_parte(mock_doc, [0], "setor_a", output_path, extract_full_pages=True)
-
-        # Chamou get_pixmap 2 vezes: 1 para a página inteira, 1 para a imagem
-        assert mock_page.get_pixmap.call_count == 2
-
-
-def test_extrair_componentes_raw(tmp_path):
-    import pymupdf
-
-    output_path = tmp_path / "output_raw_test"
-
-    with (
-        patch("scripts.repartir_pdf.Image.frombytes") as mock_frombytes,
-        patch("scripts.repartir_pdf.Image.open") as mock_open_pil,
-    ):
-        mock_doc = MagicMock()
-        mock_page = MagicMock()
-        mock_doc.load_page.return_value = mock_page
-        mock_page.rotation_matrix = pymupdf.Matrix(1.0, 1.0)
-
-        # Simula 2 componentes: um com XREF (mosaico normal) e um sem XREF (inline)
-        mock_page.get_image_info.return_value = [
-            {"bbox": (0, 0, 100, 100), "width": 500, "height": 500, "xref": 100},  # XREF
-            {"bbox": (100, 0, 200, 100), "width": 500, "height": 500},  # Inline (sem xref)
-        ]
-
-        # Mock para o pixmap individual (inline)
-        mock_pix = MagicMock()
-        mock_page.get_pixmap.return_value = mock_pix
-
-        def mock_pix_save(path, *args, **kwargs):
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            Path(path).write_bytes(b"fake_png")
-
-        mock_pix.save.side_effect = mock_pix_save
-
-        mock_pil = MagicMock()
-        mock_pil.size = (1000, 500)
-        mock_pil.width = 1000
-        mock_pil.height = 500
-
-        def mock_save(path, *args, **kwargs):
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            Path(path).write_bytes(b"fake_webp")
-
-        mock_pil.save.side_effect = mock_save
-        mock_pil.convert.return_value = mock_pil
-
-        # Configura o mock para funcionar tanto com 'with' quanto sem
-        mock_frombytes.return_value = mock_pil
-        mock_frombytes.return_value.__enter__.return_value = mock_pil
-        mock_open_pil.return_value.__enter__.return_value = mock_pil
-
-        # Mock para extração de imagem binária
-        mock_doc.extract_image.return_value = {"image": b"fake_binary", "ext": "jpeg"}
-
-        extrair_imagens_da_parte(mock_doc, [0], "setor_a", output_path)
-
-        # 1. Verifica se o componente com XREF foi salvo como .jpeg (baseado no mock)
-        raw_xref_path = output_path / "raw_imagens" / "setor_a" / "raw_p0_i0_0.jpeg"
-        assert raw_xref_path.exists()
-
-        # 2. Verifica se o componente inline foi salvo como .png
-        raw_inline_path = output_path / "raw_imagens" / "setor_a" / "raw_p0_i0_1.png"
-        assert raw_inline_path.exists()
-
-        # A imagem de grupo (webp) foi salva
-        assert mock_pil.save.call_count >= 1
-
-        # O pixmap inline foi salvo
-        assert mock_pix.save.call_count >= 1
-
-
-def test_serializar_objeto_pymupdf_quad():
-    import pymupdf
-
-    from scripts.repartir_pdf import _serializar_objeto_pymupdf
-
-    quad = pymupdf.Quad(
-        pymupdf.Point(0, 0), pymupdf.Point(10, 0), pymupdf.Point(0, 10), pymupdf.Point(10, 10)
+    grupos_2 = group_rects(
+        [(r1, {"id": 1}), (r2, {"id": 2}), (r3, {"id": 3}), (r4, {"id": 4})],
+        tolerance=5,
     )
-    res = _serializar_objeto_pymupdf(quad)
-    assert res == [[0.0, 0.0], [10.0, 0.0], [0.0, 10.0], [10.0, 10.0]]
+    assert len(grupos_2) == 2
+
+    # Mesclagem transitiva: dois grupos inicialmente separados unidos por ponte intermediária
+    esquerda = pymupdf.Rect(0, 0, 100, 100)
+    direita = pymupdf.Rect(200, 0, 300, 100)
+    ponte = pymupdf.Rect(100, 0, 200, 100)
+    grupos_mesclados = group_rects(
+        [(esquerda, {"id": "e"}), (direita, {"id": "d"}), (ponte, {"id": "p"})],
+        tolerance=2,
+    )
+    assert len(grupos_mesclados) == 1
+    assert grupos_mesclados[0]["union"] == pymupdf.Rect(0, 0, 300, 100)
+
+    # Desalinhados não agrupam
+    r5 = pymupdf.Rect(0, 0, 1000, 1000)
+    r6 = pymupdf.Rect(200, 200, 400, 400)
+    assert len(group_rects([(r5, {"id": 5}), (r6, {"id": 6})], tolerance=5)) == 2
 
 
-def test_translate_coordinates_quad():
-    import pymupdf
+def test_extrair_imagens_agrupamento_versus_apenas_extrair_e_metadados(tmp_path: Path) -> None:
+    doc = pymupdf.open()
+    pagina = doc.new_page(width=600, height=800)
+    # 2 imagens adjacentes alinhadas cobrindo < 40% da página (tiles, sem disparar fatiamento total)
+    pagina.insert_image(
+        pymupdf.Rect(50, 50, 150, 150), stream=_criar_png_bytes(100, 100, (255, 0, 0))
+    )
+    pagina.insert_image(
+        pymupdf.Rect(150, 50, 250, 150), stream=_criar_png_bytes(100, 100, (0, 255, 0))
+    )
+    pagina.draw_rect(pymupdf.Rect(60, 60, 120, 120), color=(0, 0, 1))
+    pagina.insert_text((70, 90), "Via 1")
 
-    from scripts.repartir_pdf import translate_coordinates
+    saida_agrupada = tmp_path / "agrupado"
+    extrair_imagens_da_parte(doc, [0], "setor_a", saida_agrupada)
 
+    assert (saida_agrupada / "imagens" / "setor_a" / "p0_i0.webp").exists()
+    assert not (saida_agrupada / "imagens" / "setor_a" / "p0_i1.webp").exists()
+    assert (saida_agrupada / "raw_imagens" / "setor_a" / "raw_p0_i0_0.png").exists()
+    assert (saida_agrupada / "raw_imagens" / "setor_a" / "raw_p0_i0_1.png").exists()
+
+    metadados = json.loads(
+        (saida_agrupada / "imagens" / "setor_a" / "p0_i0.json").read_text(encoding="utf-8")
+    )
+    assert metadados["id"] == "setor_a_p0_i0"
+    assert len(metadados["desenhos"]) >= 1
+    assert len(metadados["texto"]) >= 1
+
+    saida_separada = tmp_path / "separado"
+    extrair_imagens_da_parte(doc, [0], "setor_a", saida_separada, apenas_extrair=True)
+    assert (saida_separada / "imagens" / "setor_a" / "p0_i0.webp").exists()
+    assert (saida_separada / "imagens" / "setor_a" / "p0_i1.webp").exists()
+    doc.close()
+
+
+def test_extrair_imagens_full_page_limite_resolucao_e_bbox_fora_da_pagina(
+    tmp_path: Path,
+) -> None:
+    doc = pymupdf.open()
+
+    # Página 0: imagem de alta resolução (redimensionamento por área max 2048*2048 e zoom clamp 4000px)
+    p0 = doc.new_page(width=1000, height=1000)
+    p0.insert_image(
+        pymupdf.Rect(50, 50, 950, 950),
+        stream=_criar_png_bytes(5000, 3000, (40, 80, 120)),
+    )
+
+    # Página 1: sem imagens
+    doc.new_page(width=500, height=700)
+
+    # Página 2: imagem completamente fora da página visível + imagem minúscula (< 1pt)
+    p2 = doc.new_page(width=500, height=700)
+    p2.insert_image(pymupdf.Rect(800, 100, 900, 200), stream=_criar_png_bytes(80, 80))
+    p2.insert_image(pymupdf.Rect(10, 10, 10.5, 10.5), stream=_criar_png_bytes(20, 20))
+
+    saida = tmp_path / "saida_completa"
+    extrair_imagens_da_parte(doc, [0, 1, 2], "setor_x", saida, extract_full_pages=True)
+    doc.close()
+
+    assert (saida / "imagens" / "setor_x" / "p0.webp").exists()
+    assert (saida / "imagens" / "setor_x" / "p0_i0.webp").exists()
+    with Image.open(saida / "imagens" / "setor_x" / "p0_i0.webp") as img:
+        assert img.width * img.height <= 2048 * 2048
+
+    assert (saida / "imagens" / "setor_x" / "p1.webp").exists()
+    assert not (saida / "imagens" / "setor_x" / "p1_i0.webp").exists()
+    assert not (saida / "imagens" / "setor_x" / "p2_i0.webp").exists()
+
+
+def test_extrair_imagens_auto_detecta_fatiamento_e_suprime_recortes(tmp_path: Path) -> None:
+    doc = pymupdf.open()
+    pagina = doc.new_page(width=500, height=700)
+    img_tile = _criar_png_bytes(100, 100, (120, 120, 200))
+    for rect in (
+        pymupdf.Rect(0, 0, 250, 350),
+        pymupdf.Rect(250, 0, 500, 350),
+        pymupdf.Rect(0, 350, 250, 700),
+        pymupdf.Rect(250, 350, 500, 700),
+    ):
+        pagina.insert_image(rect, stream=img_tile)
+
+    assert detectar_fatiamento_pagina(pagina) is True
+
+    saida = tmp_path / "autodetect"
+    extrair_imagens_da_parte(doc, [0], "setor_mosaico", saida, extract_full_pages=False)
+    doc.close()
+
+    assert (saida / "imagens" / "setor_mosaico" / "p0.webp").exists()
+    assert not (saida / "imagens" / "setor_mosaico" / "p0_i0.webp").exists()
+
+
+def test_detectar_fatiamento_pagina_casos_reais() -> None:
+    img_bytes = _criar_png_bytes(60, 60)
+
+    # Caso 1: menos de 2 imagens
+    doc1 = pymupdf.open()
+    p1 = doc1.new_page(width=500, height=700)
+    p1.insert_image(pymupdf.Rect(0, 0, 200, 200), stream=img_bytes)
+    assert detectar_fatiamento_pagina(p1) is False
+    doc1.close()
+
+    # Caso 2: ícones minúsculos (< 20pt)
+    doc2 = pymupdf.open()
+    p2 = doc2.new_page(width=500, height=700)
+    p2.insert_image(pymupdf.Rect(0, 0, 10, 10), stream=img_bytes)
+    p2.insert_image(pymupdf.Rect(10, 0, 20, 10), stream=img_bytes)
+    assert detectar_fatiamento_pagina(p2) is False
+    doc2.close()
+
+    # Caso 3: imagens isoladas sem adjacência
+    doc3 = pymupdf.open()
+    p3 = doc3.new_page(width=500, height=700)
+    p3.insert_image(pymupdf.Rect(50, 50, 200, 200), stream=img_bytes)
+    p3.insert_image(pymupdf.Rect(50, 350, 200, 500), stream=img_bytes)
+    assert detectar_fatiamento_pagina(p3) is False
+    doc3.close()
+
+    # Caso 4: 1 par adjacente cobrindo >= 40% da página
+    doc4 = pymupdf.open()
+    p4 = doc4.new_page(width=500, height=700)
+    p4.insert_image(pymupdf.Rect(0, 0, 250, 700), stream=img_bytes)
+    p4.insert_image(pymupdf.Rect(250, 0, 500, 700), stream=img_bytes)
+    assert detectar_fatiamento_pagina(p4) is True
+    doc4.close()
+
+    # Caso 5: 1 par adjacente pequeno (< 40% da página)
+    doc5 = pymupdf.open()
+    p5 = doc5.new_page(width=500, height=700)
+    p5.insert_image(pymupdf.Rect(0, 0, 50, 50), stream=img_bytes)
+    p5.insert_image(pymupdf.Rect(50, 0, 100, 50), stream=img_bytes)
+    assert detectar_fatiamento_pagina(p5) is False
+    doc5.close()
+
+
+def test_translate_coordinates_traduz_quad_rect_point_matrix_e_filtra_elementos() -> None:
     quad = pymupdf.Quad(
         pymupdf.Point(10, 10), pymupdf.Point(20, 10), pymupdf.Point(10, 20), pymupdf.Point(20, 20)
     )
-    drawings = [{"rect": pymupdf.Rect(0, 0, 100, 100), "items": [("qu", quad)]}]
+    drawings = [
+        {
+            "rect": pymupdf.Rect(0, 0, 100, 100),
+            "matrix": pymupdf.Matrix(1, 0, 0, 1, 0, 0),
+            "items": [("qu", quad), ("l", pymupdf.Point(5, 5), pymupdf.Point(15, 15))],
+        },
+        {"rect": pymupdf.Rect(300, 300, 400, 400), "items": []},
+    ]
+    text_dict = {
+        "blocks": [
+            {"type": 1, "bbox": (0, 0, 10, 10)},
+            {"type": 0, "bbox": (300, 300, 400, 400), "lines": []},
+            {
+                "type": 0,
+                "bbox": (5, 5, 25, 25),
+                "lines": [
+                    {
+                        "bbox": (5, 5, 25, 15),
+                        "spans": [
+                            {"bbox": (5, 5, 25, 15), "origin": (5, 12), "text": "Beta"},
+                        ],
+                    }
+                ],
+            },
+        ]
+    }
     img_bbox = pymupdf.Rect(0, 0, 50, 50)
-    zoom = 1.0
-    img_size_px = (100, 100)  # scale will be 2.0
-
     translated_draws, translated_text = translate_coordinates(
-        drawings, None, img_bbox, zoom, img_size_px
+        drawings, text_dict, img_bbox, 1.0, (100, 100)
     )
 
     assert len(translated_draws) == 1
-    items = translated_draws[0]["items"]
-    assert items[0][0] == "qu"
-    quad_list = items[0][1]
-
-    # Scale is 2.0, origin is (0,0), so (10,10) -> (20,20)
-    assert quad_list == [[20.0, 20.0], [40.0, 20.0], [20.0, 40.0], [40.0, 40.0]]
-
-
-def test_sao_fatias_adjacentes():
-    import pymupdf
-
-    from scripts.repartir_pdf import sao_fatias_adjacentes
-
-    # 1. Adjacência vertical (um ao lado do outro com sobreposição no eixo Y)
-    r1 = pymupdf.Rect(0, 0, 100, 200)
-    r2 = pymupdf.Rect(100, 50, 200, 250)
-    assert sao_fatias_adjacentes(r1, r2)
-    assert sao_fatias_adjacentes(r2, r1)
-
-    # 2. Adjacência horizontal (um acima do outro com sobreposição no eixo X)
-    r3 = pymupdf.Rect(0, 0, 200, 100)
-    r4 = pymupdf.Rect(50, 100, 250, 200)
-    assert sao_fatias_adjacentes(r3, r4)
-    assert sao_fatias_adjacentes(r4, r3)
-
-    # 3. Tocam na coordenada X mas não têm sobreposição no eixo Y
-    r5 = pymupdf.Rect(0, 0, 100, 100)
-    r6 = pymupdf.Rect(100, 200, 200, 300)
-    assert not sao_fatias_adjacentes(r5, r6)
-
-    # 4. Tocam na coordenada Y mas não têm sobreposição no eixo X
-    r7 = pymupdf.Rect(0, 0, 100, 100)
-    r8 = pymupdf.Rect(200, 100, 300, 200)
-    assert not sao_fatias_adjacentes(r7, r8)
-
-    # 5. Afastados
-    r9 = pymupdf.Rect(0, 0, 100, 100)
-    r10 = pymupdf.Rect(150, 150, 250, 250)
-    assert not sao_fatias_adjacentes(r9, r10)
-
-
-def test_detectar_fatiamento_pagina():
-    import pymupdf
-
-    from scripts.repartir_pdf import detectar_fatiamento_pagina
-
-    mock_page = MagicMock()
-    mock_page.rect = pymupdf.Rect(0, 0, 500, 700)
-
-    # Caso 1: Menos de 2 imagens
-    mock_page.get_image_info.return_value = [{"bbox": (0, 0, 200, 200)}]
-    assert not detectar_fatiamento_pagina(mock_page)
-
-    # Caso 2: Apenas ícones minúsculos (< 20 pt)
-    mock_page.get_image_info.return_value = [{"bbox": (0, 0, 10, 10)}, {"bbox": (10, 0, 20, 10)}]
-    assert not detectar_fatiamento_pagina(mock_page)
-
-    # Caso 3: Imagens normais isoladas sem adjacência
-    mock_page.get_image_info.return_value = [
-        {"bbox": (50, 50, 200, 200)},
-        {"bbox": (50, 350, 200, 500)},
+    assert translated_draws[0]["matrix"] == [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]
+    assert translated_draws[0]["items"][0][1] == [
+        [20.0, 20.0],
+        [40.0, 20.0],
+        [20.0, 40.0],
+        [40.0, 40.0],
     ]
-    assert not detectar_fatiamento_pagina(mock_page)
+    assert translated_draws[0]["items"][1][1] == [10.0, 10.0]
 
-    # Caso 4: Mosaico de fatias adjacentes cobrindo área substancial (>= 3 pares)
-    mock_page.get_image_info.return_value = [
-        {"bbox": (0, 0, 250, 350)},
-        {"bbox": (250, 0, 500, 350)},
-        {"bbox": (0, 350, 250, 700)},
-        {"bbox": (250, 350, 500, 700)},
-    ]
-    assert detectar_fatiamento_pagina(mock_page)
-
-    # Caso 5: 1 par adjacente cobrindo >= 40% da página
-    mock_page.get_image_info.return_value = [
-        {"bbox": (0, 0, 250, 700)},
-        {"bbox": (250, 0, 500, 700)},
-    ]
-    assert detectar_fatiamento_pagina(mock_page)
-
-    # Caso 6: 1 par adjacente pequeno cobrindo < 40% da página
-    mock_page.get_image_info.return_value = [{"bbox": (0, 0, 50, 50)}, {"bbox": (50, 0, 100, 50)}]
-    assert not detectar_fatiamento_pagina(mock_page)
-
-    # Caso 7: Exceção ao acessar page.rect
-    mock_page_err = MagicMock()
-    mock_page_err.get_image_info.return_value = [
-        {"bbox": (0, 0, 50, 50)},
-        {"bbox": (50, 0, 100, 50)},
-    ]
-    type(mock_page_err).rect = property(
-        lambda self: (_ for _ in ()).throw(RuntimeError("Erro rect"))
-    )
-    assert not detectar_fatiamento_pagina(mock_page_err)
+    assert len(translated_text) == 1
+    assert translated_text[0]["bbox"] == [10.0, 10.0, 50.0, 50.0]
+    assert translated_text[0]["lines"][0]["spans"][0]["origin"] == [10.0, 24.0]
 
 
-def test_extrair_imagens_auto_detect_fatiamento(tmp_path):
-    import pymupdf
-
-    from scripts.repartir_pdf import extrair_imagens_da_parte
-
-    output_path = tmp_path / "output_autodetect"
-
-    with (
-        patch("scripts.repartir_pdf.Image.frombytes") as mock_frombytes,
-        patch("scripts.repartir_pdf.Image.open") as mock_open_pil,
-        patch("scripts.repartir_pdf.converter_para_webp") as mock_conv_webp,
-    ):
-        mock_doc = MagicMock()
-        mock_page = MagicMock()
-        mock_doc.load_page.return_value = mock_page
-        mock_page.rect = pymupdf.Rect(0, 0, 500, 700)
-        mock_page.rotation_matrix = pymupdf.Matrix(1.0, 1.0)
-        mock_page.get_drawings.return_value = []
-        mock_page.get_text.return_value = {"blocks": []}
-
-        # Simula 4 fatias que formam um mosaico
-        mock_page.get_image_info.return_value = [
-            {"bbox": (0, 0, 250, 350), "width": 500, "height": 500, "xref": 0},
-            {"bbox": (250, 0, 500, 350), "width": 500, "height": 500, "xref": 0},
-            {"bbox": (0, 350, 250, 700), "width": 500, "height": 500, "xref": 0},
-            {"bbox": (250, 350, 500, 700), "width": 500, "height": 500, "xref": 0},
-        ]
-
-        mock_pix = MagicMock()
-        mock_pix.width = 1000
-        mock_pix.height = 1400
-        mock_pix.samples = b"..."
-        mock_page.get_pixmap.return_value = mock_pix
-
-        mock_pil = MagicMock()
-        mock_pil.size = (1000, 1400)
-        mock_pil.width = 1000
-        mock_pil.height = 1400
-        mock_open_pil.return_value.__enter__.return_value = mock_pil
-
-        # Chama SEM a flag extract_full_pages (deve auto-detectar!)
-        extrair_imagens_da_parte(
-            mock_doc, [0], "setor_teste", output_path, extract_full_pages=False
-        )
-
-        # 1. get_pixmap deve ter sido chamado para renderizar a página completa (p0.png)
-        mock_page.get_pixmap.assert_called_once_with(dpi=150)
-        # 2. converter_para_webp deve ter sido chamado para p0.png
-        assert mock_conv_webp.call_count == 1
-        # 3. As fatias quebradas individuais NÃO devem ter sido renderizadas ou salvas como grupos
-        assert mock_frombytes.call_count == 0
-
-
-def test_extrair_imagens_ignora_bbox_fora_da_pagina(tmp_path):
-    import pymupdf
-
-    output_path = tmp_path / "output"
-    output_path.mkdir()
-
-    with patch("scripts.repartir_pdf.Image.frombytes") as mock_frombytes:
-        mock_doc = MagicMock()
-        mock_page = MagicMock()
-        mock_doc.load_page.return_value = mock_page
-        mock_doc.__getitem__.return_value = mock_page
-        mock_page.rect = pymupdf.Rect(0, 0, 500, 700)
-        mock_page.rotation_matrix = pymupdf.Matrix(1.0, 1.0)
-        mock_page.get_drawings.return_value = []
-        mock_page.get_text.return_value = {"blocks": []}
-
-        mock_pix = MagicMock()
-        mock_pix.width = 100
-        mock_pix.height = 100
-        mock_pix.samples = b"x" * 30000
-        mock_page.get_pixmap.return_value = mock_pix
-
-        # Imagem com bbox completamente fora da página (ex: x entre 800 e 900)
-        mock_page.get_image_info.return_value = [
-            {"bbox": (800, 100, 900, 200), "width": 100, "height": 100, "xref": 0}
-        ]
-
-        extrair_imagens_da_parte(mock_doc, [0], "setor_teste", output_path)
-
-        # Não deve tentar criar imagem via frombytes pois o bbox está fora da página
-        mock_frombytes.assert_not_called()
+def test_sao_fatias_adjacentes_todas_relacoes_geometricas() -> None:
+    assert sao_fatias_adjacentes(pymupdf.Rect(0, 0, 100, 200), pymupdf.Rect(100, 50, 200, 250))
+    assert sao_fatias_adjacentes(pymupdf.Rect(100, 50, 200, 250), pymupdf.Rect(0, 0, 100, 200))
+    assert sao_fatias_adjacentes(pymupdf.Rect(0, 0, 200, 100), pymupdf.Rect(50, 100, 250, 200))
+    assert sao_fatias_adjacentes(pymupdf.Rect(50, 100, 250, 200), pymupdf.Rect(0, 0, 200, 100))
+    assert not sao_fatias_adjacentes(pymupdf.Rect(0, 0, 100, 100), pymupdf.Rect(100, 200, 200, 300))
+    assert not sao_fatias_adjacentes(pymupdf.Rect(0, 0, 100, 100), pymupdf.Rect(200, 100, 300, 200))
+    assert not sao_fatias_adjacentes(pymupdf.Rect(0, 0, 100, 100), pymupdf.Rect(150, 150, 250, 250))

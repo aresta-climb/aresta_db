@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import argparse
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from typing import Any
 
 import pymupdf as _pymupdf
@@ -38,12 +38,9 @@ def _corrigir_pdf_malformado(doc: Any) -> None:
     'No common ancestor in structure tree'. Este erro ocorre em PDFs etiquetados
     com estrutura lógica malformada ao tentar manipular páginas.
     """
-    try:
-        catalog_xref = doc.pdf_catalog()
+    catalog_xref = doc.pdf_catalog()
+    if catalog_xref > 0:
         doc.xref_set_key(catalog_xref, "StructTreeRoot", "null")
-    except Exception:
-        # Silenciosamente ignoramos falhas na tentativa de correção
-        pass
 
 
 def _serializar_objeto_pymupdf(obj: Any) -> Any:
@@ -212,14 +209,11 @@ def detectar_fatiamento_pagina(page: Any, tolerancia: float = 2.0) -> bool:
         return True
 
     # Com 1 ou 2 pares adjacentes, verifica se a área unida cobre proporção significativa da página
-    try:
-        area_pagina = page.rect.get_area()
-        if area_pagina > 0:
-            area_fatias = sum(rects[idx].get_area() for idx in adj_indices)
-            if (area_fatias / area_pagina) >= 0.4:
-                return True
-    except Exception:
-        pass
+    area_pagina = page.rect.get_area()
+    if area_pagina > 0:
+        area_fatias = sum(rects[idx].get_area() for idx in adj_indices)
+        if (area_fatias / area_pagina) >= 0.4:
+            return True
 
     return False
 
@@ -485,8 +479,7 @@ def repartir_pdf(
         temp_pdf.unlink()
 
 
-def main() -> None:
-
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Quebra um PDF de escalada em vários arquivos pdfs "
         "baseado no arquivo partes.json de input e gera os metadados necessários para conversão."
@@ -503,7 +496,7 @@ def main() -> None:
         action="store_true",
         help="Extrai cada componente de imagem individualmente sem agrupar mosaicos",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     db_folder = Path(args.db_folder)
     pdf_path = db_folder / "raw_original_pdf" / "croqui_original.pdf"
@@ -512,39 +505,31 @@ def main() -> None:
 
     if not db_folder.is_dir():
         print(f"Erro: Pasta '{db_folder}' não encontrada.")
-        return
+        return 1
 
     if not pdf_path.exists():
         print(f"Erro: PDF original não encontrado em '{pdf_path}'.")
-        return
+        return 1
 
     if not partes_json_path.exists():
         print(f"Erro: Arquivo '{partes_json_path}' não encontrado.")
-        return
+        return 1
 
     if output_path.exists():
         print(f"Limpando pasta de saída: {output_path}")
-        try:
-            shutil.rmtree(output_path)
-        except Exception:
-            shutil.rmtree(output_path, ignore_errors=True)
+        shutil.rmtree(output_path)
 
     output_path.mkdir(parents=True, exist_ok=True)
 
-    try:
-        with open(partes_json_path, encoding="utf-8") as f:
-            partes_json = json.load(f)
+    with open(partes_json_path, encoding="utf-8") as f:
+        partes_json = json.load(f)
 
-        for _ in repartir_pdf(
-            pdf_path, partes_json, output_path, args.incluir_paginas, args.apenas_extrair
-        ):
-            pass
-    except Exception as e:
-        import traceback
-
-        traceback.print_exc()
-        print(f"Error processing: {e}")
+    for _ in repartir_pdf(
+        pdf_path, partes_json, output_path, args.incluir_paginas, args.apenas_extrair
+    ):
+        pass
+    return 0
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

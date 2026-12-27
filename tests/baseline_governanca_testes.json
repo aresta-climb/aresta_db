@@ -1,7 +1,4 @@
 {
-  "build_test.py": {
-    "unittest_mock": 31
-  },
   "coleta_de_betas/curadoria/dialogo_coletar_betas_test.py": {
     "chamadas_privadas": 7
   },
@@ -43,16 +40,9 @@
   "editor/commands/comandos_protobuf_test.py": {
     "chamadas_privadas": 5
   },
-  "editor/controllers/compilacao_controller_test.py": {
-    "chamadas_privadas": 2,
-    "unittest_mock": 9
-  },
   "editor/controllers/publish_controller_test.py": {
     "chamadas_privadas": 60,
     "unittest_mock": 78
-  },
-  "editor/core/configuracao_canal_test.py": {
-    "unittest_mock": 16
   },
   "editor/core/croqui_experimental_test.py": {
     "chamadas_privadas": 7
@@ -93,9 +83,6 @@
   },
   "editor/core/sync_test.py": {
     "chamadas_privadas": 2
-  },
-  "editor/core/temporizador_coalescencia_test.py": {
-    "unittest_mock": 7
   },
   "editor/core/transformacoes_imagem_test.py": {
     "monkeypatch_mutacao": 2
@@ -153,9 +140,6 @@
   },
   "editor/mcp/sessao_headless.py": {
     "pragma_no_cover": 2
-  },
-  "editor/models/croqui_model_test.py": {
-    "unittest_mock": 10
   },
   "editor/plataforma/__init___test.py": {
     "monkeypatch_mutacao": 2
@@ -323,9 +307,6 @@
   "geoespacial/cliente_overpass.py": {
     "except_silencioso_fora_editor": 1
   },
-  "migracoes/0002_centralizar_map_references.py": {
-    "pragma_no_cover": 38
-  },
   "migracoes/0004_padronizar_geometrias_poi.py": {
     "except_silencioso_fora_editor": 1
   },
@@ -344,13 +325,6 @@
   "scripts/deploy_generated_test.py": {
     "chamadas_privadas": 9
   },
-  "scripts/extrair_capas_markdown_test.py": {
-    "monkeypatch_mutacao": 4,
-    "unittest_mock": 2
-  },
-  "scripts/gerar_deltas_catalogo_test.py": {
-    "monkeypatch_mutacao": 1
-  },
   "scripts/gerar_placas_qrcodes.py": {
     "pragma_no_cover": 2
   },
@@ -360,9 +334,6 @@
   },
   "scripts/gerar_placas_qrcodes_lib_test.py": {
     "monkeypatch_mutacao": 5
-  },
-  "scripts/gerar_placas_qrcodes_test.py": {
-    "monkeypatch_mutacao": 2
   },
   "scripts/gerenciar_uids_lib.py": {
     "except_silencioso_fora_editor": 3
@@ -377,23 +348,8 @@
     "except_silencioso_fora_editor": 1,
     "pragma_no_cover": 1
   },
-  "scripts/migrar_banco_test.py": {
-    "unittest_mock": 5
-  },
-  "scripts/repartir_pdf.py": {
-    "except_silencioso_fora_editor": 3
-  },
-  "scripts/repartir_pdf_test.py": {
-    "unittest_mock": 56
-  },
   "scripts/validador_cabecalhos.py": {
     "except_silencioso_fora_editor": 3
-  },
-  "scripts/visualizar_uso_protobuf_lib_test.py": {
-    "unittest_mock": 16
-  },
-  "scripts/visualizar_uso_protobuf_test.py": {
-    "monkeypatch_mutacao": 1
   },
   "serving/integrador_pr_lib.py": {
     "pragma_no_cover": 4
@@ -409,11 +365,6 @@
   },
   "serving/update_serving.py": {
     "pragma_no_cover": 1
-  },
-  "serving/update_serving_test.py": {
-    "chamadas_privadas": 6,
-    "monkeypatch_mutacao": 4,
-    "unittest_mock": 40
   },
   "tests/conftest_teardown_test.py": {
     "chamadas_privadas": 1,

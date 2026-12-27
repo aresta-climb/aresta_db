@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from unittest.mock import MagicMock
-
 from PySide6.QtCore import QObject
 
 from aresta_api.proto.generated.croqui_pb2 import Croqui, Patrocinador
@@ -60,28 +58,28 @@ def test_croqui_model_emite_sinal_dado_alterado(qapp):
 
     model = CroquiModel(croqui)
 
-    slot_mock = MagicMock()
-    model.dado_alterado.connect(slot_mock)
+    eventos: list[tuple[object, str]] = []
+    model.dado_alterado.connect(lambda obj, campo: eventos.append((obj, campo)))
 
     model._set_primitivo(patr, "nome", "Novo")
 
     assert patr.nome == "Novo"
-    slot_mock.assert_called_once_with(patr, "nome")
+    assert eventos == [(patr, "nome")]
 
 
 def test_croqui_model_adicionar_repeated(qapp):
     croqui = Croqui()
     model = CroquiModel(croqui)
 
-    slot_mock = MagicMock()
-    model.repeated_adicionado.connect(slot_mock)
+    eventos: list[tuple[object, str, int]] = []
+    model.repeated_adicionado.connect(lambda obj, campo, idx: eventos.append((obj, campo, idx)))
 
     novo_patr = Patrocinador(nome="Patrocinador 1")
     model._adicionar_repeated(croqui, "patrocinadores", 0, novo_patr)
 
     assert len(croqui.patrocinadores) == 1
     assert croqui.patrocinadores[0].nome == "Patrocinador 1"
-    slot_mock.assert_called_once_with(croqui, "patrocinadores", 0)
+    assert eventos == [(croqui, "patrocinadores", 0)]
 
 
 def test_croqui_model_remover_repeated(qapp):
@@ -89,13 +87,13 @@ def test_croqui_model_remover_repeated(qapp):
     croqui.patrocinadores.add(nome="Patrocinador A")
     model = CroquiModel(croqui)
 
-    slot_mock = MagicMock()
-    model.repeated_removido.connect(slot_mock)
+    eventos: list[tuple[object, str, int]] = []
+    model.repeated_removido.connect(lambda obj, campo, idx: eventos.append((obj, campo, idx)))
 
     model._remover_repeated(croqui, "patrocinadores", 0)
 
     assert len(croqui.patrocinadores) == 0
-    slot_mock.assert_called_once_with(croqui, "patrocinadores", 0)
+    assert eventos == [(croqui, "patrocinadores", 0)]
 
 
 def test_croqui_model_alterar_repeated_item(qapp):
@@ -103,14 +101,14 @@ def test_croqui_model_alterar_repeated_item(qapp):
     croqui.patrocinadores.add(nome="Patrocinador Antigo")
     model = CroquiModel(croqui)
 
-    slot_mock = MagicMock()
-    model.repeated_item_alterado.connect(slot_mock)
+    eventos: list[tuple[object, str, int]] = []
+    model.repeated_item_alterado.connect(lambda obj, campo, idx: eventos.append((obj, campo, idx)))
 
     novo_patr = Patrocinador(nome="Patrocinador Atualizado")
     model._alterar_repeated_item(croqui, "patrocinadores", 0, novo_patr)
 
     assert croqui.patrocinadores[0].nome == "Patrocinador Atualizado"
-    slot_mock.assert_called_once_with(croqui, "patrocinadores", 0)
+    assert eventos == [(croqui, "patrocinadores", 0)]
 
 
 def test_croqui_model_alterar_repeated_item_message():
@@ -173,14 +171,14 @@ def test_croqui_model_alterar_oneof_emite_campo_afetado_correto(qapp):
     setor = Setor()
     model = CroquiModel(setor)
 
-    slot_mock = MagicMock()
-    model.oneof_alterado.connect(slot_mock)
+    eventos: list[tuple[object, str]] = []
+    model.oneof_alterado.connect(lambda obj, campo: eventos.append((obj, campo)))
 
     model._alterar_oneof(setor, None, None, "amigavel_a_criancas", True)
-    slot_mock.assert_called_with(setor, "amigavel_a_criancas")
+    assert eventos[-1] == (setor, "amigavel_a_criancas")
 
     model._alterar_oneof(setor, None, "amigavel_a_criancas", None, None)
-    slot_mock.assert_called_with(setor, "amigavel_a_criancas")
+    assert eventos[-1] == (setor, "amigavel_a_criancas")
 
     croqui = Croqui()
     sg = croqui.setores_ou_grupos.add()
@@ -189,19 +187,21 @@ def test_croqui_model_alterar_oneof_emite_campo_afetado_correto(qapp):
     arq_setor_proxy = model2.obter_croqui_readonly()
 
     model._alterar_oneof(sg, "tipo", None, "setor", arq_setor_proxy)
-    slot_mock.assert_called_with(sg, "tipo")
+    assert eventos[-1] == (sg, "tipo")
 
 
 def test_croqui_model_mover_repeated(qapp):
     croqui = Croqui()
     croqui.creditos.extend(["A", "B", "C"])
     model = CroquiModel(croqui)
-    mock_slot = MagicMock()
-    model.repeated_movido.connect(mock_slot)
+    eventos: list[tuple[object, str, int, int]] = []
+    model.repeated_movido.connect(
+        lambda obj, campo, orig, dest: eventos.append((obj, campo, orig, dest))
+    )
 
     model._mover_repeated(croqui, "creditos", 0, 2)
     assert croqui.creditos == ["B", "C", "A"]
-    mock_slot.assert_called_once_with(croqui, "creditos", 0, 2)
+    assert eventos == [(croqui, "creditos", 0, 2)]
 
 
 def test_croqui_model_migrar_setor(qapp):
@@ -214,10 +214,10 @@ def test_croqui_model_migrar_setor(qapp):
     sg_grupo.grupo.conteudo.nome = "Grupo G"
 
     model = CroquiModel(croqui)
-    removido_mock = MagicMock()
-    adicionado_mock = MagicMock()
-    model.repeated_removido.connect(removido_mock)
-    model.repeated_adicionado.connect(adicionado_mock)
+    removidos: list[tuple[object, str, int]] = []
+    adicionados: list[tuple[object, str, int]] = []
+    model.repeated_removido.connect(lambda obj, campo, idx: removidos.append((obj, campo, idx)))
+    model.repeated_adicionado.connect(lambda obj, campo, idx: adicionados.append((obj, campo, idx)))
 
     # 1. Raiz do Croqui -> Grupo com novo caminho
     model._migrar_setor(
@@ -239,12 +239,12 @@ def test_croqui_model_migrar_setor(qapp):
         .caminho_novo
         == "grupo_g_setor_a.md"
     )
-    removido_mock.assert_called_once_with(croqui, "setores_ou_grupos", 0)
-    adicionado_mock.assert_called_once_with(sg_grupo.grupo.conteudo, "setores", 0)
+    assert removidos == [(croqui, "setores_ou_grupos", 0)]
+    assert adicionados == [(sg_grupo.grupo.conteudo, "setores", 0)]
 
     # 2. Grupo -> Raiz do Croqui sem alterar novo caminho (novo_caminho=None)
-    removido_mock.reset_mock()
-    adicionado_mock.reset_mock()
+    removidos.clear()
+    adicionados.clear()
     model._migrar_setor(
         pai_origem=sg_grupo.grupo.conteudo,
         campo_origem="setores",
@@ -257,8 +257,8 @@ def test_croqui_model_migrar_setor(qapp):
     assert len(sg_grupo.grupo.conteudo.setores) == 0
     assert len(croqui.setores_ou_grupos) == 2
     assert croqui.setores_ou_grupos[0].setor.conteudo.nome == "Setor A"
-    removido_mock.assert_called_once_with(sg_grupo.grupo.conteudo, "setores", 0)
-    adicionado_mock.assert_called_once_with(croqui, "setores_ou_grupos", 0)
+    assert removidos == [(sg_grupo.grupo.conteudo, "setores", 0)]
+    assert adicionados == [(croqui, "setores_ou_grupos", 0)]
 
 
 def test_croqui_model_carrega_e_salva_arquivos_externos_shadow_state(tmp_path):
@@ -651,17 +651,17 @@ def test_buffer_imagens_em_memoria_emite_sinal_imagem_alterada(tmp_path):
     model = CroquiModel(croqui)
     model.definir_caminho_db(tmp_path)
 
-    slot_alteracao = MagicMock()
-    model.imagem_alterada.connect(slot_alteracao)
+    imagens_alteradas: list[str] = []
+    model.imagem_alterada.connect(imagens_alteradas.append)
 
     # 1. Definir imagem emite sinal
     model.definir_imagem_memoria("imagens/mapa1.webp", b"bytes1")
-    slot_alteracao.assert_called_once_with("imagens/mapa1.webp")
+    assert imagens_alteradas == ["imagens/mapa1.webp"]
 
     # 2. Remover imagem emite sinal
-    slot_alteracao.reset_mock()
+    imagens_alteradas.clear()
     model.remover_imagem_memoria("imagens/mapa1.webp")
-    slot_alteracao.assert_called_once_with("imagens/mapa1.webp")
+    assert imagens_alteradas == ["imagens/mapa1.webp"]
 
 
 def test_buffer_imagens_em_memoria(tmp_path):

@@ -9,8 +9,10 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Any
 
 import boto3
 from botocore.config import Config
@@ -44,8 +46,12 @@ def _migracao_afeta_serving(arquivo: Path) -> bool:
     return True
 
 
-def get_db_version() -> str:
-    base_dir = Path(__file__).resolve().parent.parent / "migracoes"
+def get_db_version(diretorio_migracoes: Path | None = None) -> str:
+    base_dir = (
+        diretorio_migracoes
+        if diretorio_migracoes is not None
+        else Path(__file__).resolve().parent.parent / "migracoes"
+    )
     max_num = 0
     if base_dir.exists():
         for m in base_dir.glob("*.py"):
@@ -79,6 +85,9 @@ def load_arquivos_serving(content: str) -> dict[str, list[dict[str, str]]]:
 
 
 class CloudflarePurger:
+    def __init__(self, *, url_api_cloudflare: str = "https://api.cloudflare.com/client/v4") -> None:
+        self._url_api_cloudflare = url_api_cloudflare.rstrip("/")
+
     def purge_manifests(self, db_version: str) -> None:
         zone_id = os.environ.get("CLOUDFLARE_ZONE_ID")
         api_token = os.environ.get("CLOUDFLARE_CACHE_PURGE_API_TOKEN")
@@ -88,7 +97,7 @@ class CloudflarePurger:
                 "Credenciais do Cloudflare ausentes (CLOUDFLARE_ZONE_ID ou CLOUDFLARE_CACHE_PURGE_API_TOKEN)."
             )
 
-        url = f"https://api.cloudflare.com/client/v4/zones/{zone_id}/purge_cache"
+        url = f"{self._url_api_cloudflare}/zones/{zone_id}/purge_cache"
         payload = json.dumps(
             {
                 "files": [
@@ -153,18 +162,34 @@ class CloudflarePurger:
 
 
 class Deployer:
-    def __init__(self, generated_dir: Path | None = None) -> None:
+    def __init__(
+        self,
+        generated_dir: Path | None = None,
+        *,
+        db_version: str | None = None,
+        cliente_s3: Any | None = None,
+        purger: CloudflarePurger | None = None,
+        executor_git: Callable[[list[str]], Any] | None = None,
+        sincronizador_d1: Callable[..., Any] | None = None,
+        fabrica_cliente_s3: Callable[..., Any] | None = None,
+    ) -> None:
         self.generated_dir = generated_dir or (Path(__file__).resolve().parent.parent / "generated")
-        self.db_version = get_db_version()
+        self.db_version = db_version or get_db_version()
         self.bucket = os.environ.get("R2_BUCKET", "aresta")
-        self.purger = CloudflarePurger()
+        self.purger = purger or CloudflarePurger()
+        self._executor_git = executor_git or (lambda cmd: subprocess.run(cmd, check=True))
+        self._sincronizador_d1 = sincronizador_d1 or sincronizar_catalogo_d1
 
-        boto_config = Config(max_pool_connections=50)
-        endpoint = os.environ.get("R2_ENDPOINT_URL")
-        if endpoint:
-            self.s3 = boto3.client("s3", endpoint_url=endpoint, config=boto_config)
+        if cliente_s3 is not None:
+            self.s3 = cliente_s3
         else:
-            self.s3 = boto3.client("s3", config=boto_config)
+            fabrica = fabrica_cliente_s3 or boto3.client
+            boto_config = Config(max_pool_connections=50)
+            endpoint = os.environ.get("R2_ENDPOINT_URL")
+            if endpoint:
+                self.s3 = fabrica("s3", endpoint_url=endpoint, config=boto_config)
+            else:
+                self.s3 = fabrica("s3", config=boto_config)
 
     def _get_remote_manifest(self) -> dict[str, list[dict[str, str]]] | None:
         key = f"{self.db_version}/arquivos_serving.yaml"
@@ -200,7 +225,7 @@ class Deployer:
                 if erro.response["Error"]["Code"] != "NoSuchKey":
                     raise erro
 
-            sincronizar_catalogo_d1(
+            self._sincronizador_d1(
                 caminho_catalogo_novo=caminho_local,
                 caminho_catalogo_anterior_r2=caminho_anterior,
             )
@@ -292,9 +317,8 @@ class Deployer:
             print("=== FALLBACK FULL DEPLOY ===")
             print(f"Manifesto remoto {self.db_version}/arquivos_serving.yaml não encontrado.")
             print("Executando: git checkout HEAD -- generated/")
-            subprocess.run(
-                ["git", "checkout", "HEAD", "--ignore-skip-worktree-bits", "--", "generated/"],
-                check=True,
+            self._executor_git(
+                ["git", "checkout", "HEAD", "--ignore-skip-worktree-bits", "--", "generated/"]
             )
 
             self._sincronizar_catalogo_d1()
@@ -350,9 +374,8 @@ class Deployer:
             checkout_paths.sort()
 
             print(f"Baixando {len(checkout_paths)} blobs pontuais via git checkout...")
-            subprocess.run(
-                ["git", "checkout", "HEAD", "--ignore-skip-worktree-bits", "--", *checkout_paths],
-                check=True,
+            self._executor_git(
+                ["git", "checkout", "HEAD", "--ignore-skip-worktree-bits", "--", *checkout_paths]
             )
 
             self._sincronizar_catalogo_d1()

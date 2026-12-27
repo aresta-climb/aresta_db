@@ -8,6 +8,7 @@ canal de testes Beta com isolamento de recursos, títulos e identificadores do S
 """
 
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,7 +16,11 @@ CANAL_PRODUCAO: str = "producao"
 CANAL_BETA: str = "beta"
 
 
-def obter_diretorio_base_recursos(diretorio_base: Path | None = None) -> Path:
+def obter_diretorio_base_recursos(
+    diretorio_base: Path | None = None,
+    *,
+    diretorio_meipass: Path | None = None,
+) -> Path:
     """
     Retorna o diretório base para localização de recursos gráficos.
     Lida corretamente com o sys._MEIPASS quando o executável é congelado via PyInstaller.
@@ -24,8 +29,11 @@ def obter_diretorio_base_recursos(diretorio_base: Path | None = None) -> Path:
         return diretorio_base
     import sys
 
-    if hasattr(sys, "_MEIPASS"):
-        return Path(sys._MEIPASS)
+    meipass_ativo = (
+        diretorio_meipass if diretorio_meipass is not None else getattr(sys, "_MEIPASS", None)
+    )
+    if meipass_ativo is not None:
+        return Path(meipass_ativo)
     return Path(__file__).resolve().parent.parent
 
 
@@ -101,16 +109,23 @@ class ConfiguracaoCanal:
 
         return candidatos_canal[0]
 
-    def obter_caminho_icone_aplicacao(self) -> Path:
+    def obter_caminho_icone_aplicacao(
+        self,
+        *,
+        resolvedor_icone: Callable[[], str] | None = None,
+    ) -> Path:
         """
         Retorna o caminho do ícone da aplicação mais apropriado para o sistema operacional.
         Delega para a camada de plataforma a resolução do formato nativo prioritário (.ico, .icns ou .png),
         realizando fallback transparente para logo_app.png caso o ícone específico não exista.
         """
         try:
-            from editor.plataforma import obter_nome_icone_preferencial
+            if resolvedor_icone is None:
+                from editor.plataforma import obter_nome_icone_preferencial
 
-            nome_icone = obter_nome_icone_preferencial()
+                nome_icone = obter_nome_icone_preferencial()
+            else:
+                nome_icone = resolvedor_icone()
             caminho_icone = self.obter_caminho_recurso(nome_icone)
             if caminho_icone.exists():
                 return caminho_icone
@@ -124,6 +139,9 @@ class ConfiguracaoCanal:
 def obter_configuracao_canal(
     nome_canal: str | None = None,
     diretorio_base: Path | None = None,
+    *,
+    congelado: bool | None = None,
+    diretorio_meipass: Path | None = None,
 ) -> ConfiguracaoCanal:
     """
     Obtém a instância imutável de ConfiguracaoCanal correspondente.
@@ -137,9 +155,10 @@ def obter_configuracao_canal(
     import sys
 
     canal = (nome_canal or os.environ.get("ARESTA_CANAL", "")).strip().lower()
+    esta_congelado = bool(getattr(sys, "frozen", False)) if congelado is None else congelado
 
     if not canal:
-        base = diretorio_base or obter_diretorio_base_recursos()
+        base = diretorio_base or obter_diretorio_base_recursos(diretorio_meipass=diretorio_meipass)
         # 1. Tenta ler canal.txt na raiz ou em editor/
         for p in [base / "canal.txt", base / "editor" / "canal.txt"]:
             if p.exists():
@@ -147,7 +166,7 @@ def obter_configuracao_canal(
                 break
 
         # 2. Se empacotado e recursos_beta existir na raiz do bundle
-        if not canal and getattr(sys, "frozen", False):
+        if not canal and esta_congelado:
             if (base / "recursos_beta").exists() or (base / "editor" / "recursos_beta").exists():
                 canal = CANAL_BETA
 

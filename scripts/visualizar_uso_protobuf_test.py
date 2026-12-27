@@ -40,28 +40,31 @@ def test_inject_instant_tooltips(tmp_path):
     assert "svgRect.height" in content
 
 
-def test_render_graphviz(tmp_path, monkeypatch):
+def test_render_graphviz(tmp_path: Path) -> None:
     dot_content = "digraph G { A -> B; }"
 
-    def fake_render(self, filename, directory, format, cleanup):
-        svg_dest = Path(directory) / f"{filename}.{format}"
+    def _renderizar_svg_fake(_dot: str, nome: str, diretorio: Path) -> Path:
+        svg_dest = diretorio / f"{nome}.svg"
         svg_dest.write_text("<svg><title>Test</title></svg>", encoding="utf-8")
-        return str(svg_dest)
+        return svg_dest
 
-    monkeypatch.setattr("graphviz.Source.render", fake_render)
-
-    # Executa a função com o render mockado
-    render_graphviz(dot_content, "teste_render", tmp_path)
+    render_graphviz(dot_content, "teste_render", tmp_path, renderizador_svg=_renderizar_svg_fake)
 
     svg_file = tmp_path / "teste_render.svg"
     dot_file = tmp_path / "teste_render.dot"
 
     assert svg_file.exists()
     assert dot_file.exists()
-
-    # O arquivo dot deve ter o conteúdo original
     assert dot_file.read_text(encoding="utf-8") == dot_content
 
-    # O arquivo svg gerado deve conter a injeção do script ao final
     svg_content = svg_file.read_text(encoding="utf-8")
     assert '<script type="text/javascript">' in svg_content
+
+    import graphviz
+
+    def _falhar_executavel(_dot: str, _nome: str, _diretorio: Path) -> Path:
+        raise graphviz.ExecutableNotFound(["dot"])
+
+    render_graphviz(dot_content, "sem_dot", tmp_path, renderizador_svg=_falhar_executavel)
+    assert (tmp_path / "sem_dot.dot").exists()
+    assert not (tmp_path / "sem_dot.svg").exists()
