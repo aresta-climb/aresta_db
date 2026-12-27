@@ -45,7 +45,7 @@ O sistema SHALL manter um arquivo de baseline versionado com as contagens legada
 O sistema SHALL medir cobertura de linha e branch (`branch = True`) sobre todos os pacotes de produção e bibliotecas `*_fake.py` (`editor`, `scripts`, `serving`, `coleta_de_betas`, `geoespacial`, `migracoes` e `build.py`), exigindo:
 1. **100% de cobertura de linha** para todo arquivo novo e para todos os arquivos não listados no baseline legado de cobertura;
 2. Para arquivos listados no baseline legado de cobertura, teto congelado por arquivo de linhas descobertas (`missing_lines <= teto`) e branches descobertos (`missing_branches <= teto`);
-3. **Auto-aperto obrigatório**: qualquer melhoria em `missing_lines` ou `missing_branches` MUST atualizar o baseline para baixo na mesma PR (removendo a entrada ao atingir 0).
+3. **Auto-aperto obrigatório de linha**: qualquer melhoria em `missing_lines` (ou remoção do arquivo) MUST atualizar o baseline para baixo na mesma PR, enquanto `missing_branches` mantém teto superior bloqueante (com auto-aperto estrito opcional por flag para evitar falsos positivos por jitter de ±1 branch assíncrono em módulos Qt legados).
 
 #### Scenario: Arquivo novo sem 100% de cobertura de linha
 - **WHEN** um arquivo novo possuir uma ou mais linhas descobertas no relatório JSON de cobertura

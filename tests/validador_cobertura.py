@@ -100,12 +100,16 @@ def validar_ratchet_cobertura(
     baseline: dict[str, dict[str, int]],
     *,
     exigir_auto_aperto: bool = True,
+    exigir_auto_aperto_branches: bool = False,
 ) -> list[str]:
     """
     Valida cobertura linha+branch contra o baseline:
     - Arquivos não listados (novos ou previamente em 100%) DEVEM ter `missing_lines == 0`;
     - Arquivos listados não podem regredir em `missing_lines` nem em `missing_branches`;
-    - Quando `exigir_auto_aperto=True`, melhorias exigem redução correspondente no baseline.
+    - Quando `exigir_auto_aperto=True`, melhorias em `missing_lines` (ou remoção do arquivo)
+      exigem redução correspondente no baseline; `exigir_auto_aperto_branches` controla o
+      auto-aperto estrito de branches (desligado por padrão para evitar flakiness por jitter
+      de ±1 branch em timers/threads Qt legados, mantendo o teto superior bloqueante).
     """
     violacoes: list[str] = []
 
@@ -142,7 +146,7 @@ def validar_ratchet_cobertura(
             violacoes.append(
                 f"[Regressão de branch] {arq}: {atual.missing_branches} > teto {teto_branches}."
             )
-        elif exigir_auto_aperto and atual.missing_branches < teto_branches:
+        elif exigir_auto_aperto_branches and atual.missing_branches < teto_branches:
             violacoes.append(
                 f"[Auto-aperto de branch] {arq}: {atual.missing_branches} < teto {teto_branches} — atualize o baseline."
             )

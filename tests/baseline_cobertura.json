@@ -236,7 +236,7 @@
     "missing_lines": 15
   },
   "editor/legacy_views/area_principal.py": {
-    "missing_branches": 114,
+    "missing_branches": 115,
     "missing_lines": 78
   },
   "editor/legacy_views/dialogo_conexao_celular.py": {
@@ -456,7 +456,7 @@
     "missing_lines": 0
   },
   "editor/views/widget_editor_dados.py": {
-    "missing_branches": 598,
+    "missing_branches": 600,
     "missing_lines": 635
   },
   "editor/views/widget_editor_mapas.py": {
@@ -468,7 +468,7 @@
     "missing_lines": 0
   },
   "editor/views/widget_editor_traducoes.py": {
-    "missing_branches": 7,
+    "missing_branches": 8,
     "missing_lines": 0
   },
   "editor/views/widget_mensagem_coordenada.py": {

@@ -84,6 +84,19 @@ def test_validar_ratchet_cobertura_detecta_regressao_e_auto_aperto() -> None:
     assert "melhorou.py" in texto and "Auto-aperto" in texto
     assert "removido.py" in texto and "Auto-aperto" in texto
 
+    # Branch abaixo do teto não gera erro por padrão (anti-flakiness), mas gera com exigir_auto_aperto_branches=True
+    erros_sem_br = validar_ratchet_cobertura(
+        {"b.py": MetricasCoberturaArquivo(missing_lines=0, missing_branches=1)},
+        {"b.py": {"missing_lines": 0, "missing_branches": 2}},
+    )
+    assert erros_sem_br == []
+    erros_com_br = validar_ratchet_cobertura(
+        {"b.py": MetricasCoberturaArquivo(missing_lines=0, missing_branches=1)},
+        {"b.py": {"missing_lines": 0, "missing_branches": 2}},
+        exigir_auto_aperto_branches=True,
+    )
+    assert len(erros_com_br) == 1 and "Auto-aperto de branch" in erros_com_br[0]
+
 
 def test_gerar_dicionario_baseline_omite_arquivos_em_100_completo() -> None:
     medido = {
