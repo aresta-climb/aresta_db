@@ -11,11 +11,12 @@ on:
 
 jobs:
   integrate:
-    # Filtro inicial: review 'approved' ou comentário contendo '/approve' / '/aprovar' em PR aberta.
-    # A verificação estrita (linha própria, permissão real admin/write e estado ao vivo da PR) roda com código confiável da main.
+    # Filtro inicial: review 'approved' em PR aberta ou comentário contendo '/approve' / '/aprovar' em PR.
+    # Comentários em PR fechada/mergeada seguem até o passo confiável `validar-gatilho` (main) para que o bot
+    # valide permissão admin/write, avise na PR que ela já está encerrada e encerre sem erro P0.
     if: >-
       (github.event_name == 'pull_request_review' && github.event.pull_request.state == 'open' && github.event.review.state == 'approved') ||
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.issue.state == 'open' && (contains(github.event.comment.body, '/approve') || contains(github.event.comment.body, '/aprovar')))
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, '/approve') || contains(github.event.comment.body, '/aprovar')))
     concurrency:
       group: pr-integrator-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: false

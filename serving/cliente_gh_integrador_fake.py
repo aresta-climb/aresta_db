@@ -27,6 +27,7 @@ class ClienteGhIntegradorFake:
         self._filas_estados_merge: dict[int, list[EstadoMergePullRequest]] = {}
         self._filas_resultados_merge: dict[int, list[bool]] = {}
         self.merges_solicitados: list[int] = []
+        self.comentarios_publicados: list[tuple[int, str]] = []
 
     def registrar_permissao(self, usuario: str, permissao: str) -> None:
         """Define a permissão efetiva retornada para `usuario`."""
@@ -111,3 +112,9 @@ class ClienteGhIntegradorFake:
         if len(fila) > 1:
             return fila.pop(0)
         return fila[0]
+
+    def comentar_pr(self, numero_pr: int, corpo: str) -> None:
+        """Registra o comentário publicado na PR ou lança `ErroClienteGhIntegrador` se simulado."""
+        if self._erro_simulado:
+            raise ErroClienteGhIntegrador(self._erro_simulado)
+        self.comentarios_publicados.append((numero_pr, corpo))
