@@ -37,10 +37,10 @@ O sistema MUST integrar apenas Pull Requests abertas (`OPEN`) e não rascunho ap
 - **AND** verificar se o status check do DCO pós-commit foi concluído e aprovado com sucesso antes de realizar o merge
 - **AND** executar o merge automático do PR para a branch `main` se a checagem for bem-sucedida
 
-#### Scenario: Pull Request já fechada ou mergeada é ignorada sem erro
-- **WHEN** um comentário `/approve` ou `/aprovar` ou uma revisão `approved` ocorrer em uma Pull Request já `CLOSED` ou `MERGED`, ou quando a PR for encerrada/mergeada enquanto uma segunda execução aguardava na fila de concorrência
-- **THEN** o filtro `if:` do job MUST ignorar execuções cujo payload já indique estado diferente de `open`
-- **AND** caso o job inicie (janela TOCTOU ou fila de concorrência), a validação confiável da `main` MUST detectar `state != OPEN` na API ao vivo, registrar `autorizado=false` e encerrar com código `0` sem realizar checkout da branch deletada nem abrir incidente `P0`
+#### Scenario: Pull Request já fechada ou mergeada é ignorada sem erro com aviso no comentário
+- **WHEN** um comentário `/approve` ou `/aprovar` de mantenedor autorizado (`admin`/`write`) ou uma revisão `approved` ocorrer em uma Pull Request já `CLOSED` ou `MERGED`, ou quando a PR for encerrada/mergeada enquanto uma segunda execução aguardava na fila de concorrência
+- **THEN** para `pull_request_review`, o filtro `if:` do job MUST ignorar execuções cujo payload já indique estado diferente de `open`
+- **AND** para `issue_comment`, a validação confiável da `main` MUST detectar `state != OPEN` na API ao vivo, publicar um comentário na Pull Request pelo bot avisando que ela já está fechada (`CLOSED`) ou integrada (`MERGED`), registrar `autorizado=false` e encerrar com código `0` sem realizar checkout da branch deletada nem abrir incidente `P0`
 
 #### Scenario: Pull Request em rascunho (Draft) é recusada como validação
 - **WHEN** um mantenedor comentar `/approve` ou `/aprovar` ou submeter revisão aprovada em uma Pull Request marcada como rascunho (`isDraft == true`)
