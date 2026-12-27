@@ -17,6 +17,10 @@ _RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent.parent
 if str(_RAIZ_REPOSITORIO) not in sys.path:
     sys.path.insert(0, str(_RAIZ_REPOSITORIO))
 
+from editor.release_tools.executor_comando import (
+    EXECUTOR_COMANDO_PADRAO,
+    ExecutorComandoProtocolo,
+)
 from editor.release_tools.publicar_flatpak_r2 import (
     PublicadorFlatpakR2,
     verificar_estado_repositorio_remoto,
@@ -32,6 +36,8 @@ def executar_bootstrap(
     url_summary: str = URL_SUMMARY_PADRAO,
     url_repo: str = URL_REPO_PADRAO,
     ref_app: str = REF_APP_PADRAO,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> None:
     """
     Inicializa o repositório OSTree local em modo archive-z2 caso ainda não exista.
@@ -43,15 +49,15 @@ def executar_bootstrap(
 
     if not (repo_dir / "config").exists():
         print(f"Inicializando repositório OSTree local em {repo_dir} (archive-z2)...")
-        subprocess.run(
+        executor.executar_comando(
             ["ostree", f"--repo={repo_dir}", "init", "--mode=archive-z2"],
-            check=True,
+            verificar=True,
         )
 
     existe = verificar_estado_repositorio_remoto(url_summary)
     if existe:
         print("Repositório remoto encontrado no R2. Configurando remoto para static deltas...")
-        subprocess.run(
+        executor.executar_comando(
             [
                 "ostree",
                 f"--repo={repo_dir}",
@@ -62,11 +68,11 @@ def executar_bootstrap(
                 "aresta-remote",
                 url_repo,
             ],
-            check=True,
+            verificar=True,
         )
         try:
             print(f"Puxando referência anterior ({ref_app}) para geração de static deltas...")
-            subprocess.run(
+            executor.executar_comando(
                 [
                     "ostree",
                     f"--repo={repo_dir}",
@@ -79,7 +85,7 @@ def executar_bootstrap(
                     "aresta-remote",
                     ref_app,
                 ],
-                check=True,
+                verificar=True,
             )
             print("Commit anterior puxado com sucesso.")
         except subprocess.CalledProcessError as e:
@@ -138,6 +144,8 @@ def gerar_bundle_flatpak(
     branch: str = "stable",
     chave_gpg_id: str | None = None,
     runtime_repo: str = "https://dl.flathub.org/repo/flathub.flatpakrepo",
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> Path:
     """
     Gera o arquivo bundle autossuficiente (.flatpak) assinado a partir do repositório OSTree local.
@@ -153,12 +161,17 @@ def gerar_bundle_flatpak(
     comando.extend([str(repo_dir.resolve()), str(caminho_saida_bundle), app_id, branch])
 
     print(f"Gerando bundle Flatpak em {caminho_saida_bundle}...")
-    subprocess.run(comando, check=True)
+    executor.executar_comando(comando, verificar=True)
     print(f"Bundle Flatpak gerado com sucesso: {caminho_saida_bundle}")
     return caminho_saida_bundle
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
+    publicador: PublicadorFlatpakR2 | None = None,
+) -> int:
     """Ponto de entrada da CLI para gerenciamento do repositório Flatpak."""
     parser = argparse.ArgumentParser(
         description="Utilitário de bootstrap e publicação do repositório Flatpak no Cloudflare R2."
@@ -269,6 +282,7 @@ def main(argv: list[str] | None = None) -> int:
             url_summary=args.url_summary,
             url_repo=args.url_repo,
             ref_app=args.ref_app,
+            executor=executor,
         )
         return 0
 
@@ -279,6 +293,7 @@ def main(argv: list[str] | None = None) -> int:
             chave_gpg_base64=args.chave_gpg_b64,
             diretorio_meta=args.diretorio_meta,
             caminho_icone=args.caminho_icone,
+            publicador=publicador,
         )
         return 0
 
@@ -290,6 +305,7 @@ def main(argv: list[str] | None = None) -> int:
             branch=args.branch,
             chave_gpg_id=args.chave_gpg_id,
             runtime_repo=args.runtime_repo,
+            executor=executor,
         )
         return 0
 

@@ -17,8 +17,8 @@ from datetime import datetime
 from typing import Any
 
 import shiboken6
-from PySide6.QtCore import QObject, QUrl, Signal, Slot
-from PySide6.QtGui import QCloseEvent, QDesktopServices, QShowEvent
+from PySide6.QtCore import QObject, Signal, Slot
+from PySide6.QtGui import QCloseEvent, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -965,4 +965,6 @@ class WidgetMensagemCoordenada(QWidget):
         if lat is None and lon is None:
             return
         url = gerar_url_google_maps(lat or 0.0, lon or 0.0)
-        QDesktopServices.openUrl(QUrl(url))
+        from editor.views.dialogos_sistema import abrir_url
+
+        abrir_url(url)

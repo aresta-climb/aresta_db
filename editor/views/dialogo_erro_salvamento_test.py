@@ -107,34 +107,38 @@ def test_botao_copiar_detalhes_clicado(qtbot: Any) -> None:
     assert "Linha 1 do traceback" in clipboard.text()
 
 
-def test_exibir_dialogo_erro_salvamento_chama_exec(monkeypatch: Any) -> None:
+def test_exibir_dialogo_erro_salvamento_chama_exec(qapp: Any) -> None:
     import os
+
+    from PySide6.QtCore import QTimer
 
     from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
     from editor.core.telemetria_fake import TransporteSentryFake
 
-    chamou_exec = False
+    _ = qapp
+    modal_encontrado = False
 
-    def fake_exec(self: Any) -> int:
-        nonlocal chamou_exec
-        chamou_exec = True
-        return 1
-
-    monkeypatch.setattr(QMessageBox, "exec", fake_exec)
+    def _fechar_modal() -> None:
+        nonlocal modal_encontrado
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, QMessageBox):
+            modal_encontrado = True
+            modal.accept()
 
     transporte = TransporteSentryFake()
     anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
     os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
     inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
     try:
+        QTimer.singleShot(15, _fechar_modal)
         res = exibir_dialogo_erro_salvamento(
             None,
             RuntimeError("Erro sincrono no save"),
             traceback_detalhado="Traceback...",
             reportar_telemetria=True,
         )
-        assert chamou_exec is True
-        assert res == 1
+        assert modal_encontrado is True
+        assert isinstance(res, int)
         assert len(transporte.eventos) == 1
         assert transporte.eventos[0]["tags"]["etapa_falha"] == "salvamento_croqui"
     finally:

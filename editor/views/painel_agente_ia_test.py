@@ -887,3 +887,59 @@ def test_painel_agente_ia_usa_qthread_close_event_e_coleta_sem_ciclos(
     assert ref_painel() is None
     assert ref_dock() is None
     assert ref_ger() is None
+
+
+def test_painel_agente_ia_wrappers_padrao_anexo_e_undo_via_provedor_dialogos(
+    qtbot: Any,
+    tmp_path: Path,
+) -> None:
+    """Exercita os wrappers padrão de seleção de anexo e confirmação de undo intercalado via provedor de diálogos."""
+    from editor.views.dialogos_mensagem import BotaoPadrao
+    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
+
+    gerenciador, _fake = _criar_ambiente_teste(tmp_path)
+    historico = GerenciadorHistorico()
+    estado = {"v": 0}
+    historico.executar(_CmdTeste(estado, 0, 1))
+
+    painel = WidgetPainelAgenteIa(
+        gerenciador=gerenciador,
+        chave_janela="j_padrao",
+        porta_mcp=27380,
+        id_croqui="c_padrao",
+        historico=historico,
+        carregar_catalogo_automatico=True,
+    )
+    qtbot.addWidget(painel)
+    anexo = tmp_path / "croqui.pdf"
+    anexo.write_bytes(b"%PDF-1.4")
+
+    try:
+        qtbot.waitUntil(lambda: len(painel.agentes_catalogo) >= 1, timeout=3000)
+        painel.conectar_agente_por_id("antigravity-acp")
+        qtbot.waitUntil(
+            lambda: gerenciador.obter_sessao_janela("j_padrao") is not None, timeout=3000
+        )
+
+        with usar_dialogos_sistema_fake() as provedor:
+            provedor.enfileirar_arquivo_abrir(str(anexo))
+            painel.btn_anexar.click()
+            assert len(provedor.arquivos_solicitados) == 1
+        assert "croqui.pdf" in painel.label_anexos.text()
+
+        painel.despachar_prompt_programatico("Aplicar edição")
+        with contexto_execucao_mcp():
+            historico.executar(_CmdTeste(estado, 1, 5))
+        qtbot.waitUntil(lambda: len(painel.botoes_desfazer_turno) == 1, timeout=3000)
+
+        # Edição humana posterior ao turno dispara o confirmador padrão via dialogos_sistema
+        historico.executar(_CmdTeste(estado, 5, 9))
+        with usar_dialogos_sistema_fake() as provedor:
+            provedor.enfileirar_confirmacao(BotaoPadrao.Yes)
+            painel.botoes_desfazer_turno[0].click()
+
+        assert estado["v"] == 1
+        assert len(provedor.confirmacoes) == 1
+    finally:
+        painel.encerrar()
+        gerenciador.encerrar()

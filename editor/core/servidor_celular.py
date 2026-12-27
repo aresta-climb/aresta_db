@@ -6,6 +6,7 @@ import mimetypes
 import random
 import socket
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -40,12 +41,23 @@ class ServidorCelular(QObject):
         url_retransmissor_ws: str | None = None,
         jwt_token: str | None = None,
         parent: QObject | None = None,
+        *,
+        solicitador_sessao: Callable[..., dict[str, Any]] | None = None,
+        fabrica_cliente_tunel: Callable[..., Any] = ClienteTunelRetransmissor,
+        fabrica_socket_udp: Callable[[], Any] | None = None,
+        gerenciador_sessao: Any | None = None,
     ) -> None:
         super().__init__(parent)
         self.pasta_compilado: Path = Path(pasta_compilado)
         self.codigo_sessao: str | None = codigo_sessao
         self.url_retransmissor_ws: str | None = url_retransmissor_ws
         self.url_previa_canonica: str | None = None
+        self._solicitador_sessao: Callable[..., dict[str, Any]] | None = solicitador_sessao
+        self._fabrica_cliente_tunel: Callable[..., Any] = fabrica_cliente_tunel
+        self._fabrica_socket_udp: Callable[[], Any] = fabrica_socket_udp or (
+            lambda: socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        )
+        self._gerenciador_sessao: Any | None = gerenciador_sessao
         self.jwt_token: str | None = jwt_token
         if not self.jwt_token:
             self.jwt_token = self._recuperar_jwt()
@@ -54,13 +66,16 @@ class ServidorCelular(QObject):
         self._thread_servidor: threading.Thread | None = None
         self._thread_tunel: threading.Thread | None = None
         self._loop_tunel: asyncio.AbstractEventLoop | None = None
-        self.cliente_tunel: ClienteTunelRetransmissor | None = None
+        self.cliente_tunel: Any | None = None
         self._servindo: bool = False
         self.conectado: bool = False
         self._trava_sessao = threading.Lock()
 
     def _recuperar_jwt(self) -> str | None:
         """Tenta obter ou renovar o token JWT do usuário a partir do GerenciadorSessao."""
+        if self._gerenciador_sessao is not None:
+            token = self._gerenciador_sessao.recuperar_token(auto_renovar=True)
+            return str(token) if token is not None else None
         from editor.core.gerenciador_sessao import GerenciadorSessao
 
         return GerenciadorSessao().recuperar_token(auto_renovar=True)
@@ -82,7 +97,12 @@ class ServidorCelular(QObject):
                 )
                 return False
 
-            from editor.core.tunel_retransmissor import solicitar_sessao_servidor as api_solicitar
+            if self._solicitador_sessao is not None:
+                api_solicitar = self._solicitador_sessao
+            else:
+                from editor.core.tunel_retransmissor import (
+                    solicitar_sessao_servidor as api_solicitar,
+                )
 
             try:
                 ip = self.obter_ip_local()
@@ -129,7 +149,7 @@ class ServidorCelular(QObject):
 
     def obter_ip_local(self) -> str:
         """Retorna o endereço IP da máquina na rede local."""
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s = self._fabrica_socket_udp()
         s.settimeout(3.0)
         try:
             s.connect(("8.8.8.8", 80))
@@ -276,7 +296,7 @@ class ServidorCelular(QObject):
                 self.codigo_sessao,
                 (self.url_retransmissor_ws or "").split("?", 1)[0],
             )
-            self.cliente_tunel = ClienteTunelRetransmissor(
+            self.cliente_tunel = self._fabrica_cliente_tunel(
                 codigo_sessao=self.codigo_sessao,
                 pasta_compilado=self.pasta_compilado,
                 url_retransmissor_ws=self.url_retransmissor_ws,

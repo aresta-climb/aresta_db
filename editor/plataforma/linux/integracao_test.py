@@ -2,339 +2,351 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Testes unitários para o adaptador Linux em editor.plataforma.linux.integracao.
+Testes comportamentais e de integração para o adaptador Linux em
+`editor.plataforma.linux.integracao`, usando Fakes determinísticos sem `unittest.mock`.
 """
 
+from __future__ import annotations
+
+import json
 import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+
+import keyring
+import pytest
+import requests
+from keyring.backends import fail
+from PySide6.QtGui import QGuiApplication
 
 from editor.plataforma.contrato import StatusAtualizacao
-from editor.plataforma.linux.integracao import AdaptadorLinux
+from editor.plataforma.linux.integracao import (
+    AdaptadorLinux,
+    _ProvedorKeyringLinuxSistema,
+)
+from editor.plataforma.linux.integracao_fake import (
+    JanelaLinuxFake,
+    PortalChaveiroAtivoFake,
+    ProvedorDesktopLinuxFake,
+    ProvedorHttpLinuxFake,
+    ProvedorKeyringLinuxFake,
+    RespostaHttpLinuxFake,
+)
+from editor.plataforma.linux.portal_keyring import PortalKeyring
 
 
-def test_adaptador_linux_configuracao_ambiente() -> None:
+def test_adaptador_linux_configuracao_ambiente(monkeypatch: pytest.MonkeyPatch) -> None:
     """Valida a configuração inicial de ambiente no Linux definindo XKB_LOG_LEVEL=critical."""
     adaptador = AdaptadorLinux()
 
-    # Caso 1: XKB_LOG_LEVEL ausente, deve definir como critical
-    with patch.dict(os.environ, {}, clear=True):
-        adaptador.configurar_ambiente_plataforma()
-        assert os.environ.get("XKB_LOG_LEVEL") == "critical"
+    monkeypatch.delenv("XKB_LOG_LEVEL", raising=False)
+    adaptador.configurar_ambiente_plataforma()
+    assert os.environ.get("XKB_LOG_LEVEL") == "critical"
 
-    # Caso 2: XKB_LOG_LEVEL já previamente definido, deve preservar (comportamento de setdefault)
-    with patch.dict(os.environ, {"XKB_LOG_LEVEL": "debug"}, clear=True):
-        adaptador.configurar_ambiente_plataforma()
-        assert os.environ.get("XKB_LOG_LEVEL") == "debug"
+    monkeypatch.setenv("XKB_LOG_LEVEL", "debug")
+    adaptador.configurar_ambiente_plataforma()
+    assert os.environ.get("XKB_LOG_LEVEL") == "debug"
 
 
-def test_adaptador_linux_presenca_barra_de_tarefas() -> None:
-    """No Linux, a qualificação é transparente via QPA, retornando True."""
+def test_adaptador_linux_presenca_barra_de_tarefas_e_icone() -> None:
+    """No Linux, a qualificação é transparente via QPA, retornando True e ícone PNG."""
     adaptador = AdaptadorLinux()
     assert adaptador.configurar_presenca_barra_de_tarefas(1234) is True
     assert adaptador.aplicar_icone_janela_nativa(1234, "logo_app.png") is True
+    assert adaptador.obter_nome_icone_preferencial() == "logo_app.png"
+    assert adaptador.solicitar_instalacao_atualizacao(None) is False
+    assert adaptador.validar_dependencias_nativas() == []
 
 
-def test_adaptador_linux_identidade_processo() -> None:
-    """No Linux, configura o desktop file name no QGuiApplication."""
-    adaptador = AdaptadorLinux()
-    with patch("PySide6.QtGui.QGuiApplication.setDesktopFileName") as mock_set:
-        assert adaptador.configurar_identidade_processo("com.arestaclimb.Editor") is True
-        mock_set.assert_called_once_with("com.arestaclimb.Editor")
+def test_adaptador_linux_identidade_processo_e_janela_ativa() -> None:
+    """Valida configuração de desktopFileName e elevação da janela com fake e Qt real."""
+    janela = JanelaLinuxFake()
+    desktop_ok = ProvedorDesktopLinuxFake(janela_ativa=janela)
+    adaptador = AdaptadorLinux(provedor_desktop=desktop_ok)
 
-    with patch(
-        "PySide6.QtGui.QGuiApplication.setDesktopFileName", side_effect=RuntimeError("Erro Qt")
-    ):
-        assert adaptador.configurar_identidade_processo("com.arestaclimb.Editor") is False
+    assert adaptador.configurar_identidade_processo("com.arestaclimb.Editor") is True
+    assert desktop_ok.desktop_file_names == ["com.arestaclimb.Editor"]
+
+    assert adaptador.trazer_janela_para_frente(1234) is True
+    assert janela.chamadas_show_normal == 1
+    assert janela.chamadas_raise == 1
+    assert janela.chamadas_activate_window == 1
+
+    # Sem janela ativa
+    adaptador_sem_janela = AdaptadorLinux(
+        provedor_desktop=ProvedorDesktopLinuxFake(janela_ativa=None)
+    )
+    assert adaptador_sem_janela.trazer_janela_para_frente(1234) is True
+
+    # Falhas defensivas na fronteira Qt
+    desktop_erro = ProvedorDesktopLinuxFake(
+        erro_desktop_file=RuntimeError("Erro Qt"),
+        erro_janela_ativa=RuntimeError("Erro de janela"),
+    )
+    adaptador_erro = AdaptadorLinux(provedor_desktop=desktop_erro)
+    assert adaptador_erro.configurar_identidade_processo("com.arestaclimb.Editor") is False
+    assert adaptador_erro.trazer_janela_para_frente(1234) is False
+
+    # Integração real com PySide6 (`_ProvedorDesktopLinuxQt`)
+    adaptador_real = AdaptadorLinux()
+    desktop_anterior = QGuiApplication.desktopFileName()
+    try:
+        assert adaptador_real.configurar_identidade_processo("com.arestaclimb.Editor") is True
+        assert QGuiApplication.desktopFileName() == "com.arestaclimb.Editor"
+        assert adaptador_real.trazer_janela_para_frente(1234) is True
+    finally:
+        QGuiApplication.setDesktopFileName(desktop_anterior)
 
 
-def test_adaptador_linux_trazer_janela_para_frente() -> None:
-    """No Linux, eleva a janela via métodos da API do QApplication."""
-    adaptador = AdaptadorLinux()
-
-    # Cenário 1: Existe janela ativa no QApplication
-    mock_janela = MagicMock()
-    with patch("PySide6.QtWidgets.QApplication.activeWindow", return_value=mock_janela):
-        assert adaptador.trazer_janela_para_frente(1234) is True
-        mock_janela.showNormal.assert_called_once()
-        mock_janela.raise_.assert_called_once()
-        mock_janela.activateWindow.assert_called_once()
-
-    # Cenário 2: Nenhuma janela ativa no momento
-    with patch("PySide6.QtWidgets.QApplication.activeWindow", return_value=None):
-        assert adaptador.trazer_janela_para_frente(1234) is True
-
-    # Cenário 3: Exceção ao tentar manipular a janela
-    with patch(
-        "PySide6.QtWidgets.QApplication.activeWindow", side_effect=RuntimeError("Erro de janela")
-    ):
-        assert adaptador.trazer_janela_para_frente(1234) is False
-
-
-def test_adaptador_linux_diretorio_dados_padrao_xdg() -> None:
+def test_adaptador_linux_diretorio_dados_padrao_xdg(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Valida a resolução do diretório canônico com e sem XDG_DATA_HOME."""
     adaptador = AdaptadorLinux()
 
-    # Com XDG_DATA_HOME definido
-    with patch.dict(os.environ, {"XDG_DATA_HOME": "/custom/xdg/data"}):
-        diretorio = adaptador.obter_diretorio_dados_usuario()
-        assert diretorio == Path("/custom/xdg/data/EditorAresta")
+    custom_xdg = tmp_path / "custom_xdg"
+    monkeypatch.setenv("XDG_DATA_HOME", str(custom_xdg))
+    assert adaptador.obter_diretorio_dados_usuario() == custom_xdg / "EditorAresta"
 
-    # Sem XDG_DATA_HOME definido (fallback ~/.local/share/EditorAresta)
-    with patch.dict(os.environ, {}, clear=True):
-        with patch.object(Path, "home", return_value=Path("/home/usuario")):
-            diretorio_padrao = adaptador.obter_diretorio_dados_usuario()
-            assert diretorio_padrao == Path("/home/usuario/.local/share/EditorAresta")
-
-
-def test_adaptador_linux_verificar_atualizacoes_disponivel_opcional() -> None:
-    """Verifica detecção de nova versão opcional via version.json remoto."""
-    adaptador = AdaptadorLinux()
-    mock_resp = MagicMock()
-    mock_resp.status_code = 200
-    mock_resp.json.return_value = {"versao": "0.5.0", "obrigatoria": False}
-
-    with patch("editor.core.version.VERSION", "0.4.9"):
-        with patch("requests.get", return_value=mock_resp) as mock_get:
-            res = adaptador.verificar_atualizacoes_disponiveis()
-            assert res.status == StatusAtualizacao.ATUALIZACAO_DISPONIVEL
-            assert res.versao_disponivel == "0.5.0"
-            assert res.obrigatoria is False
-            mock_get.assert_called_once_with(
-                "https://serving.arestaclimb.com/flatpak/version.json", timeout=3
-            )
+    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
+    assert (
+        adaptador.obter_diretorio_dados_usuario()
+        == Path.home() / ".local" / "share" / "EditorAresta"
+    )
 
 
-def test_adaptador_linux_verificar_atualizacoes_obrigatoria() -> None:
-    """Verifica detecção de nova versão mandatória via version.json remoto."""
-    adaptador = AdaptadorLinux()
-    mock_resp = MagicMock()
-    mock_resp.status_code = 200
-    mock_resp.json.return_value = {"versao": "1.0.0", "obrigatoria": True}
+def test_adaptador_linux_verificar_atualizacoes_cenarios_com_http_fake() -> None:
+    """Valida atualização opcional, obrigatória, mesma versão, HTTP inválido, versão vazia e erro de rede."""
+    # 1. Nova versão opcional
+    http_opc = ProvedorHttpLinuxFake(
+        resposta=RespostaHttpLinuxFake(
+            status_code=200,
+            payload_json={"versao": "0.5.0", "obrigatoria": False, "mensagem": "Novidades"},
+        )
+    )
+    adaptador_opc = AdaptadorLinux(versao_atual="0.4.9", provedor_http=http_opc)
+    res_opc = adaptador_opc.verificar_atualizacoes_disponiveis()
+    assert res_opc.status == StatusAtualizacao.ATUALIZACAO_DISPONIVEL
+    assert res_opc.versao_disponivel == "0.5.0"
+    assert res_opc.obrigatoria is False
+    assert res_opc.mensagem == "Novidades"
+    assert http_opc.requisicoes == [(AdaptadorLinux.URL_VERSAO_PADRAO, 3)]
 
-    with patch("editor.core.version.VERSION", "0.4.9"):
-        with patch("requests.get", return_value=mock_resp):
-            res = adaptador.verificar_atualizacoes_disponiveis()
-            assert res.status == StatusAtualizacao.ATUALIZACAO_OBRIGATORIA
-            assert res.versao_disponivel == "1.0.0"
-            assert res.obrigatoria is True
+    # 2. Nova versão obrigatória
+    http_obrig = ProvedorHttpLinuxFake(
+        resposta=RespostaHttpLinuxFake(
+            status_code=200, payload_json={"versao": "1.0.0", "obrigatoria": True}
+        )
+    )
+    res_obrig = AdaptadorLinux(
+        versao_atual="0.4.9", provedor_http=http_obrig
+    ).verificar_atualizacoes_disponiveis()
+    assert res_obrig.status == StatusAtualizacao.ATUALIZACAO_OBRIGATORIA
+    assert res_obrig.versao_disponivel == "1.0.0"
+    assert res_obrig.obrigatoria is True
+
+    # 3. Mesma versão (sem atualização)
+    http_igual = ProvedorHttpLinuxFake(
+        resposta=RespostaHttpLinuxFake(
+            status_code=200, payload_json={"versao": "0.4.9", "obrigatoria": True}
+        )
+    )
+    res_igual = AdaptadorLinux(
+        versao_atual="0.4.9", provedor_http=http_igual
+    ).verificar_atualizacoes_disponiveis()
+    assert res_igual.status == StatusAtualizacao.SEM_ATUALIZACAO
+
+    # 4. Usando versão padrão do pacote (`versao_atual=None`)
+    http_antiga = ProvedorHttpLinuxFake(
+        resposta=RespostaHttpLinuxFake(status_code=200, payload_json={"versao": "0.0.1"})
+    )
+    res_padrao = AdaptadorLinux(provedor_http=http_antiga).verificar_atualizacoes_disponiveis()
+    assert res_padrao.status == StatusAtualizacao.SEM_ATUALIZACAO
+
+    # 5. Falha de rede
+    http_erro = ProvedorHttpLinuxFake(erro=requests.RequestException("Timeout"))
+    res_erro = AdaptadorLinux(
+        versao_atual="0.4.9", provedor_http=http_erro
+    ).verificar_atualizacoes_disponiveis()
+    assert res_erro.status == StatusAtualizacao.ERRO_CHECAGEM
+
+    # 6. HTTP != 200
+    http_500 = ProvedorHttpLinuxFake(resposta=RespostaHttpLinuxFake(status_code=500))
+    res_500 = AdaptadorLinux(
+        versao_atual="0.4.9", provedor_http=http_500
+    ).verificar_atualizacoes_disponiveis()
+    assert res_500.status == StatusAtualizacao.ERRO_CHECAGEM
+
+    # 7. Campo de versão vazio
+    http_vazio = ProvedorHttpLinuxFake(
+        resposta=RespostaHttpLinuxFake(status_code=200, payload_json={"versao": "   "})
+    )
+    res_vazio = AdaptadorLinux(
+        versao_atual="0.4.9", provedor_http=http_vazio
+    ).verificar_atualizacoes_disponiveis()
+    assert res_vazio.status == StatusAtualizacao.ERRO_CHECAGEM
 
 
-def test_adaptador_linux_verificar_atualizacoes_mesma_versao() -> None:
-    """Quando a versão local for igual à versão remota, não há atualização."""
-    adaptador = AdaptadorLinux()
-    mock_resp = MagicMock()
-    mock_resp.status_code = 200
-    mock_resp.json.return_value = {"versao": "0.4.9", "obrigatoria": True}
+def test_adaptador_linux_verificar_atualizacoes_integracao_http_loopback() -> None:
+    """Exercita o provedor HTTP real (`_ProvedorHttpRequests`) contra servidor loopback local."""
+    payload = json.dumps({"versao": "9.9.9", "obrigatoria": False}).encode("utf-8")
 
-    with patch("editor.core.version.VERSION", "0.4.9"):
-        with patch("requests.get", return_value=mock_resp):
-            res = adaptador.verificar_atualizacoes_disponiveis()
-            assert res.status == StatusAtualizacao.SEM_ATUALIZACAO
+    class _ManipuladorVersao(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
 
+        def log_message(self, format: str, *args: object) -> None:
+            _ = (format, args)
 
-def test_adaptador_linux_verificar_atualizacoes_falha_de_rede() -> None:
-    """Falha de rede na consulta retorna ERRO_CHECAGEM sem lançar exceção não tratada."""
-    import requests
-
-    adaptador = AdaptadorLinux()
-    with patch("requests.get", side_effect=requests.RequestException("Timeout")):
+    servidor = HTTPServer(("127.0.0.1", 0), _ManipuladorVersao)
+    porta = servidor.server_address[1]
+    thread = threading.Thread(target=servidor.handle_request, daemon=True)
+    thread.start()
+    try:
+        adaptador = AdaptadorLinux(
+            versao_atual="0.4.9",
+            url_versao=f"http://127.0.0.1:{porta}/version.json",
+        )
         res = adaptador.verificar_atualizacoes_disponiveis()
-        assert res.status == StatusAtualizacao.ERRO_CHECAGEM
+        assert res.status == StatusAtualizacao.ATUALIZACAO_DISPONIVEL
+        assert res.versao_disponivel == "9.9.9"
+    finally:
+        thread.join(timeout=2.0)
+        servidor.server_close()
 
 
-def test_adaptador_linux_verificar_atualizacoes_status_http_invalido() -> None:
-    """Resposta HTTP diferente de 200 retorna ERRO_CHECAGEM."""
-    adaptador = AdaptadorLinux()
-    mock_resp = MagicMock()
-    mock_resp.status_code = 500
+def test_adaptador_linux_configurar_cofre_credenciais_com_fakes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Valida todos os fluxos de configuração do cofre (Portal, backend padrão, SecretService, KWallet)."""
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
 
-    with patch("requests.get", return_value=mock_resp):
-        res = adaptador.verificar_atualizacoes_disponiveis()
-        assert res.status == StatusAtualizacao.ERRO_CHECAGEM
+    # 1. Portal disponível e ainda não instalado -> instala e valida master key
+    portal_novo = PortalChaveiroAtivoFake()
+    cofre_portal = ProvedorKeyringLinuxFake(
+        portal_esta_disponivel=True,
+        portal_ativo_inicial=None,
+        portal_a_instalar=portal_novo,
+    )
+    assert AdaptadorLinux(provedor_keyring=cofre_portal).configurar_cofre_credenciais() is True
+    assert cofre_portal.portais_instalados == [tmp_path / "EditorAresta" / "keyring.enc"]
+    assert portal_novo.consultas_chave_mestra == 1
 
+    # 2. Portal já configurado -> não reinstala e retorna True
+    portal_existente = PortalChaveiroAtivoFake()
+    cofre_ja_portal = ProvedorKeyringLinuxFake(
+        portal_esta_disponivel=True,
+        portal_ativo_inicial=portal_existente,
+    )
+    assert AdaptadorLinux(provedor_keyring=cofre_ja_portal).configurar_cofre_credenciais() is True
+    assert cofre_ja_portal.portais_instalados == []
+    assert portal_existente.consultas_chave_mestra == 1
 
-def test_adaptador_linux_verificar_atualizacoes_versao_vazia() -> None:
-    """JSON retornado sem campo de versão válido resulta em ERRO_CHECAGEM."""
-    adaptador = AdaptadorLinux()
-    mock_resp = MagicMock()
-    mock_resp.status_code = 200
-    mock_resp.json.return_value = {"versao": "  "}
+    # 3. Portal disponível mas chaveiro trancado -> retorna False
+    cofre_trancado = ProvedorKeyringLinuxFake(
+        portal_esta_disponivel=True,
+        portal_a_instalar=PortalChaveiroAtivoFake(erro_chave_mestra=RuntimeError("Keyring locked")),
+    )
+    assert AdaptadorLinux(provedor_keyring=cofre_trancado).configurar_cofre_credenciais() is False
 
-    with patch("requests.get", return_value=mock_resp):
-        res = adaptador.verificar_atualizacoes_disponiveis()
-        assert res.status == StatusAtualizacao.ERRO_CHECAGEM
+    # 4. Erro ao consultar portal -> fallback para SecretService
+    cofre_fallback_ss = ProvedorKeyringLinuxFake(
+        erro_portal_disponivel=RuntimeError("Erro D-Bus"),
+        backend_inicial_operacional=False,
+    )
+    assert AdaptadorLinux(provedor_keyring=cofre_fallback_ss).configurar_cofre_credenciais() is True
+    assert cofre_fallback_ss.backends_instalados == ["SecretService"]
 
+    # 5. Portal indisponível e backend padrão já operacional -> preserva sem instalar
+    cofre_padrao = ProvedorKeyringLinuxFake(
+        portal_esta_disponivel=False,
+        backend_inicial_operacional=True,
+    )
+    assert AdaptadorLinux(provedor_keyring=cofre_padrao).configurar_cofre_credenciais() is True
+    assert cofre_padrao.backends_instalados == []
 
-def test_adaptador_linux_solicitar_instalacao_atualizacao() -> None:
-    """No Linux, solicitar_instalacao_atualizacao retorna False por enquanto."""
-    adaptador = AdaptadorLinux()
-    assert adaptador.solicitar_instalacao_atualizacao(None) is False
+    # 6. Falha ao consultar backend padrão -> retorna False
+    cofre_erro_consulta = ProvedorKeyringLinuxFake(
+        portal_esta_disponivel=False,
+        erro_consulta_backend=RuntimeError("Falha de introspecção do keyring"),
+    )
+    assert (
+        AdaptadorLinux(provedor_keyring=cofre_erro_consulta).configurar_cofre_credenciais() is False
+    )
 
+    # 7. Portal indisponível, backend fail e SecretService disponível -> instala SecretService
+    cofre_ss = ProvedorKeyringLinuxFake(
+        portal_esta_disponivel=False,
+        backend_inicial_operacional=False,
+    )
+    assert AdaptadorLinux(provedor_keyring=cofre_ss).configurar_cofre_credenciais() is True
+    assert cofre_ss.backends_instalados == ["SecretService"]
 
-def test_adaptador_linux_obter_nome_icone_preferencial() -> None:
-    """Garante que o adaptador Linux retorna logo_app.png como ícone preferencial."""
-    adaptador = AdaptadorLinux()
-    assert adaptador.obter_nome_icone_preferencial() == "logo_app.png"
+    # 8. SecretService falha -> fallback para KWallet
+    cofre_kw = ProvedorKeyringLinuxFake(
+        portal_esta_disponivel=False,
+        backend_inicial_operacional=False,
+        erro_secret_service=RuntimeError("SecretService ausente"),
+    )
+    assert AdaptadorLinux(provedor_keyring=cofre_kw).configurar_cofre_credenciais() is True
+    assert cofre_kw.backends_instalados == ["KWallet"]
 
-
-def test_adaptador_linux_configurar_cofre_credenciais_portal_disponivel_sucesso() -> None:
-    """Valida que o PortalKeyring é configurado prioritariamente quando o portal está disponível."""
-    from editor.plataforma.linux.portal_keyring import PortalKeyring
-
-    adaptador = AdaptadorLinux()
-    backend_inicial = MagicMock()
-    with patch.object(PortalKeyring, "is_available", return_value=True):
-        with patch.object(PortalKeyring, "get_master_key", return_value=b"1" * 32):
-            with patch("keyring.get_keyring", return_value=backend_inicial):
-                with patch("keyring.set_keyring") as mock_set:
-                    assert adaptador.configurar_cofre_credenciais() is True
-                    mock_set.assert_called_once()
-                    instancia_registrada = mock_set.call_args[0][0]
-                    assert isinstance(instancia_registrada, PortalKeyring)
-
-
-def test_adaptador_linux_configurar_cofre_credenciais_portal_ja_configurado() -> None:
-    """Valida que se o PortalKeyring já estiver ativo, não é reconfigurado desnecessariamente."""
-    from editor.plataforma.linux.portal_keyring import PortalKeyring
-
-    adaptador = AdaptadorLinux()
-    portal_ativo = PortalKeyring(storage_path=Path("/fake/k.enc"))
-    with patch.object(PortalKeyring, "is_available", return_value=True):
-        with patch.object(portal_ativo, "get_master_key", return_value=b"1" * 32):
-            with patch("keyring.get_keyring", return_value=portal_ativo):
-                with patch("keyring.set_keyring") as mock_set:
-                    assert adaptador.configurar_cofre_credenciais() is True
-                    mock_set.assert_not_called()
-
-
-def test_adaptador_linux_configurar_cofre_credenciais_portal_trancado_retorna_false() -> None:
-    """Valida que quando o PortalKeyring estiver ativo mas o cofre trancado, retorna False."""
-    from editor.plataforma.linux.portal_keyring import PortalKeyring
-
-    adaptador = AdaptadorLinux()
-    backend_inicial = MagicMock()
-    with patch.object(PortalKeyring, "is_available", return_value=True):
-        with patch.object(PortalKeyring, "get_master_key", side_effect=Exception("Keyring locked")):
-            with patch("keyring.get_keyring", return_value=backend_inicial):
-                with patch("keyring.set_keyring"):
-                    assert adaptador.configurar_cofre_credenciais() is False
-
-
-def test_adaptador_linux_configurar_cofre_credenciais_portal_erro_faz_fallback() -> None:
-    """Valida que erro na checagem do PortalKeyring faz fallback gracioso para os outros backends."""
-    from keyring.backends.fail import Keyring as FailKeyring
-
-    adaptador = AdaptadorLinux()
-    with patch(
-        "editor.plataforma.linux.portal_keyring.PortalKeyring.is_available",
-        side_effect=RuntimeError("Erro D-Bus"),
-    ):
-        with patch("keyring.get_keyring", return_value=FailKeyring()):
-            with patch("keyring.backends.SecretService.Keyring") as mock_secret_service:
-                with patch("keyring.set_keyring") as mock_set:
-                    assert adaptador.configurar_cofre_credenciais() is True
-                    mock_secret_service.assert_called_once()
-                    mock_set.assert_called_once()
+    # 9. Todos os backends falham -> retorna False
+    cofre_todos_falham = ProvedorKeyringLinuxFake(
+        portal_esta_disponivel=False,
+        backend_inicial_operacional=False,
+        erro_secret_service=RuntimeError("Falha 1"),
+        erro_kwallet=RuntimeError("Falha 2"),
+    )
+    assert (
+        AdaptadorLinux(provedor_keyring=cofre_todos_falham).configurar_cofre_credenciais() is False
+    )
+    assert cofre_todos_falham.backends_instalados == []
 
 
-def test_adaptador_linux_configurar_cofre_credenciais_ja_valido() -> None:
-    """Valida que backend válido já existente não é sobrescrito quando o portal está indisponível."""
-    adaptador = AdaptadorLinux()
-    backend_valido = MagicMock()
-    with patch(
-        "editor.plataforma.linux.portal_keyring.PortalKeyring.is_available", return_value=False
-    ):
-        with patch("keyring.get_keyring", return_value=backend_valido):
-            with patch("keyring.set_keyring") as mock_set:
-                assert adaptador.configurar_cofre_credenciais() is True
-                mock_set.assert_not_called()
+def test_provedor_keyring_linux_sistema_real(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exercita a implementação real `_ProvedorKeyringLinuxSistema` com restauração segura do keyring."""
+    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
+    provedor = _ProvedorKeyringLinuxSistema()
+    backend_anterior = keyring.get_keyring()
+    try:
+        assert provedor.portal_disponivel() is False
+
+        keyring.set_keyring(fail.Keyring())
+        assert provedor.backend_atual_eh_operacional() is False
+        assert provedor.obter_portal_ativo() is None
+
+        portal_instalado = provedor.instalar_portal_keyring(tmp_path / "keyring.enc")
+        assert isinstance(portal_instalado, PortalKeyring)
+        assert provedor.obter_portal_ativo() is portal_instalado
+        assert provedor.backend_atual_eh_operacional() is True
+
+        ss = provedor.instalar_secret_service()
+        assert keyring.get_keyring() is ss
+
+        kw = provedor.instalar_kwallet()
+        assert keyring.get_keyring() is kw
+    finally:
+        keyring.set_keyring(backend_anterior)
 
 
-def test_adaptador_linux_configurar_cofre_credenciais_trata_excecao() -> None:
-    """Valida tratamento seguro caso ocorra falha de importação do keyring."""
-    adaptador = AdaptadorLinux()
-    with patch.dict("sys.modules", {"keyring": None}):
-        assert adaptador.configurar_cofre_credenciais() is False
-
-
-def test_adaptador_linux_configurar_cofre_credenciais_get_keyring_lanca_excecao() -> None:
-    """Valida tratamento seguro caso get_keyring lance exceção após checagem de portal."""
-    adaptador = AdaptadorLinux()
-    with patch(
-        "editor.plataforma.linux.portal_keyring.PortalKeyring.is_available", return_value=False
-    ):
-        with patch(
-            "keyring.get_keyring", side_effect=RuntimeError("Falha de introspecção do keyring")
-        ):
-            with patch("keyring.set_keyring") as mock_set:
-                assert adaptador.configurar_cofre_credenciais() is False
-                mock_set.assert_not_called()
-
-
-def test_adaptador_linux_configurar_cofre_credenciais_secretservice_sucesso() -> None:
-    """Valida configuração automática de SecretService quando o portal está indisponível."""
-    from keyring.backends.fail import Keyring as FailKeyring
-
-    adaptador = AdaptadorLinux()
-    with patch(
-        "editor.plataforma.linux.portal_keyring.PortalKeyring.is_available", return_value=False
-    ):
-        with patch("keyring.get_keyring", return_value=FailKeyring()):
-            with patch("keyring.set_keyring") as mock_set:
-                assert adaptador.configurar_cofre_credenciais() is True
-                mock_set.assert_called_once()
-
-
-def test_adaptador_linux_configurar_cofre_credenciais_secretservice_falha_tenta_kwallet() -> None:
-    """Valida fallback para kwallet caso Portal e SecretService falhem."""
-    from keyring.backends.fail import Keyring as FailKeyring
-
-    adaptador = AdaptadorLinux()
-    with patch(
-        "editor.plataforma.linux.portal_keyring.PortalKeyring.is_available", return_value=False
-    ):
-        with patch("keyring.get_keyring", return_value=FailKeyring()):
-            with patch(
-                "keyring.backends.SecretService.Keyring",
-                side_effect=Exception("SecretService ausente"),
-            ):
-                with patch("keyring.backends.kwallet.DBusKeyring", return_value=MagicMock()):
-                    with patch("keyring.set_keyring") as mock_set:
-                        assert adaptador.configurar_cofre_credenciais() is True
-                        mock_set.assert_called_once()
-
-
-def test_adaptador_linux_configurar_cofre_credenciais_ambos_falham() -> None:
-    """Valida que falha em todos os backends no Linux é tratada silenciosamente."""
-    from keyring.backends.fail import Keyring as FailKeyring
-
-    adaptador = AdaptadorLinux()
-    with patch(
-        "editor.plataforma.linux.portal_keyring.PortalKeyring.is_available", return_value=False
-    ):
-        with patch("keyring.get_keyring", return_value=FailKeyring()):
-            with patch("keyring.backends.SecretService.Keyring", side_effect=Exception("Falha 1")):
-                with patch(
-                    "keyring.backends.kwallet.DBusKeyring", side_effect=Exception("Falha 2")
-                ):
-                    with patch("keyring.set_keyring") as mock_set:
-                        assert adaptador.configurar_cofre_credenciais() is False
-                        mock_set.assert_not_called()
-
-
-def test_adaptador_linux_normalizar_caminho_estendido() -> None:
+def test_adaptador_linux_normalizar_caminho_estendido(tmp_path: Path) -> None:
     """Valida a resolução canônica de caminhos no Linux sem prefixo Win32."""
     adaptador = AdaptadorLinux()
 
     assert adaptador.normalizar_caminho_estendido("") == ""
 
-    caminho = "/tmp/croqui/imagem.png"
-    resultado = adaptador.normalizar_caminho_estendido(caminho)
-    assert not resultado.startswith("\\\\?\\")
-    assert resultado == str(Path(caminho).resolve())
+    caminho = tmp_path / "croqui" / "imagem.png"
+    resultado_str = adaptador.normalizar_caminho_estendido(str(caminho))
+    assert not resultado_str.startswith("\\\\?\\")
+    assert resultado_str == str(caminho.resolve())
 
-    # Path object
-    resultado_path = adaptador.normalizar_caminho_estendido(Path(caminho))
-    assert resultado_path == str(Path(caminho).resolve())
-    assert adaptador.validar_dependencias_nativas() == []
+    resultado_path = adaptador.normalizar_caminho_estendido(caminho)
+    assert resultado_path == str(caminho.resolve())

@@ -6,49 +6,53 @@ Testes unitários para o utilitário de linha de comando de bootstrap e publica�
 do repositório Flatpak no Cloudflare R2 (editor.release_tools.publicar_flatpak_cli).
 """
 
+import importlib
+import subprocess
+import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 
+from editor.executor_build_fake import ExecutorBuildFake
+from editor.release_tools import publicar_flatpak_cli
 from editor.release_tools.publicar_flatpak_cli import (
     executar_bootstrap,
     executar_publicacao,
     gerar_bundle_flatpak,
     main,
 )
+from editor.release_tools.publicar_flatpak_r2 import PublicadorFlatpakR2
+from editor.release_tools.servidor_http_release_fake import ServidorHttpReleaseFake
+from serving.cliente_r2_fake import ClienteR2Fake
 
 
 def test_executar_bootstrap_repositorio_remoto_existente(tmp_path: Path) -> None:
-    """Quando o repositório remoto existe e a pasta é nova, deve inicializar o repo, configurar o remoto e puxar o commit."""
+    """Quando o repositório remoto existe e a pasta é nova, inicializa, configura remoto e puxa commit."""
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
+    fake = ExecutorBuildFake()
 
-    with (
-        patch(
-            "editor.release_tools.publicar_flatpak_cli.verificar_estado_repositorio_remoto",
-            return_value=True,
-        ),
-        patch("subprocess.run") as mock_run,
-    ):
-        executar_bootstrap(repo_dir=diretorio_repo)
-
-        assert mock_run.call_count == 3
-        chamada_init = mock_run.call_args_list[0][0][0]
-        chamada_remote = mock_run.call_args_list[1][0][0]
-        chamada_pull = mock_run.call_args_list[2][0][0]
-
-        assert "init" in chamada_init and "--mode=archive-z2" in chamada_init
-        assert (
-            "remote" in chamada_remote
-            and "add" in chamada_remote
-            and "--no-gpg-verify" in chamada_remote
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_r2:
+        executar_bootstrap(
+            repo_dir=diretorio_repo,
+            url_summary=f"{servidor_r2.url_base}/flatpak/repo/summary",
+            executor=fake,
         )
-        assert "pull" in chamada_pull and "--mirror" in chamada_pull
-        assert "--depth=1" in chamada_pull
-        assert "--http-trusted" in chamada_pull
-        assert "--disable-fsync" in chamada_pull
-        assert "--max-outstanding-fetcher-requests=32" in chamada_pull
+
+    assert len(fake.comandos_executados) == 3
+    chamada_init, chamada_remote, chamada_pull = fake.comandos_executados
+
+    assert "init" in chamada_init and "--mode=archive-z2" in chamada_init
+    assert (
+        "remote" in chamada_remote
+        and "add" in chamada_remote
+        and "--no-gpg-verify" in chamada_remote
+    )
+    assert "pull" in chamada_pull and "--mirror" in chamada_pull
+    assert "--depth=1" in chamada_pull
+    assert "--http-trusted" in chamada_pull
+    assert "--disable-fsync" in chamada_pull
+    assert "--max-outstanding-fetcher-requests=32" in chamada_pull
 
 
 def test_executar_bootstrap_com_repo_ja_inicializado(tmp_path: Path) -> None:
@@ -56,102 +60,103 @@ def test_executar_bootstrap_com_repo_ja_inicializado(tmp_path: Path) -> None:
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
     (diretorio_repo / "config").write_text("[core]\n", encoding="utf-8")
+    fake = ExecutorBuildFake()
 
-    with (
-        patch(
-            "editor.release_tools.publicar_flatpak_cli.verificar_estado_repositorio_remoto",
-            return_value=True,
-        ),
-        patch("subprocess.run") as mock_run,
-    ):
-        executar_bootstrap(repo_dir=diretorio_repo)
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_r2:
+        executar_bootstrap(
+            repo_dir=diretorio_repo,
+            url_summary=f"{servidor_r2.url_base}/flatpak/repo/summary",
+            executor=fake,
+        )
 
-        assert mock_run.call_count == 2
-        chamada_remote = mock_run.call_args_list[0][0][0]
-        chamada_pull = mock_run.call_args_list[1][0][0]
-        assert "remote" in chamada_remote
-        assert "pull" in chamada_pull
+    assert len(fake.comandos_executados) == 2
+    assert "remote" in fake.comandos_executados[0]
+    assert "pull" in fake.comandos_executados[1]
 
 
 def test_executar_bootstrap_repositorio_remoto_novo(tmp_path: Path) -> None:
-    """Quando o repositório remoto não existe (primeira publicação), inicializa repositório limpo."""
+    """Quando o repositório remoto não existe (HTTP 404), inicializa repositório limpo."""
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
+    fake = ExecutorBuildFake()
 
-    with (
-        patch(
-            "editor.release_tools.publicar_flatpak_cli.verificar_estado_repositorio_remoto",
-            return_value=False,
-        ),
-        patch("subprocess.run") as mock_run,
-    ):
-        executar_bootstrap(repo_dir=diretorio_repo)
+    with ServidorHttpReleaseFake(status_resposta=404) as servidor_r2:
+        executar_bootstrap(
+            repo_dir=diretorio_repo,
+            url_summary=f"{servidor_r2.url_base}/flatpak/repo/summary",
+            executor=fake,
+        )
 
-        assert mock_run.call_count == 1
-        chamada = mock_run.call_args_list[0][0][0]
-        assert "init" in chamada and "--mode=archive-z2" in chamada
+    assert len(fake.comandos_executados) == 1
+    assert "init" in fake.comandos_executados[0]
+    assert "--mode=archive-z2" in fake.comandos_executados[0]
 
 
 def test_executar_bootstrap_falha_pull_continua_graciosamente(tmp_path: Path) -> None:
     """Se pull do commit anterior falhar (ex: ref inexistente no remoto), não quebra o bootstrap."""
-    import subprocess
-
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
 
-    def side_effect_run(cmd: list[str], check: bool = True) -> MagicMock:
-        if "pull" in cmd:
-            raise subprocess.CalledProcessError(1, cmd)
-        return MagicMock()
+    def manipulador(
+        cmd: list[str],
+        cwd: Path | None,
+        capturar_saida: bool,
+        verificar: bool,
+    ) -> subprocess.CompletedProcess[str]:
+        del cwd, capturar_saida, verificar
+        codigo = 1 if "pull" in cmd else 0
+        return subprocess.CompletedProcess(args=cmd, returncode=codigo, stdout="", stderr="")
 
-    with (
-        patch(
-            "editor.release_tools.publicar_flatpak_cli.verificar_estado_repositorio_remoto",
-            return_value=True,
-        ),
-        patch("subprocess.run", side_effect=side_effect_run) as mock_run,
-    ):
-        # Não deve levantar exceção
-        executar_bootstrap(repo_dir=diretorio_repo)
-        assert mock_run.call_count == 3
+    fake = ExecutorBuildFake(manipulador_comando=manipulador)
+
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_r2:
+        executar_bootstrap(
+            repo_dir=diretorio_repo,
+            url_summary=f"{servidor_r2.url_base}/flatpak/repo/summary",
+            executor=fake,
+        )
+
+    assert len(fake.comandos_executados) == 3
 
 
 def test_executar_publicacao_sucesso(tmp_path: Path) -> None:
     """Executa o ciclo completo de sincronização, metadados e purga de cache com sucesso."""
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
+    (diretorio_repo / "summary").write_bytes(b"SUMMARY")
     diretorio_meta = tmp_path / "dist_flatpak_meta"
+    icone = tmp_path / "icone.png"
+    icone.write_bytes(b"\x89PNG\r\n\x1a\n")
 
-    mock_publicador = MagicMock()
-    mock_publicador.zone_id = "fake_zone"
-    mock_publicador.api_token = "fake_token"
-    mock_publicador.sincronizar_diretorio_ostree.return_value = ["flatpak/repo/summary"]
-    mock_publicador.publicar_metadados.return_value = {
-        "version.json": diretorio_meta / "version.json"
-    }
-    mock_publicador.obter_urls_purga.return_value = [
-        "https://serving.arestaclimb.com/flatpak/version.json"
-    ]
+    cliente_r2 = ClienteR2Fake()
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_cf:
+        publicador = PublicadorFlatpakR2(
+            cliente_s3=cliente_r2,
+            zone_id="fake_zone",
+            api_token="fake_token",
+            url_api_cloudflare=servidor_cf.url_base,
+        )
 
-    executar_publicacao(
-        versao="0.5.0",
-        repo_dir=diretorio_repo,
-        chave_gpg_base64="MOCK_GPG_BASE64",
-        diretorio_meta=diretorio_meta,
-        publicador=mock_publicador,
-    )
+        executar_publicacao(
+            versao="0.5.0",
+            repo_dir=diretorio_repo,
+            chave_gpg_base64="GPG_BASE64_VALIDA",
+            diretorio_meta=diretorio_meta,
+            caminho_icone=icone,
+            publicador=publicador,
+        )
 
-    mock_publicador.sincronizar_diretorio_ostree.assert_called_once_with(diretorio_repo)
-    mock_publicador.publicar_metadados.assert_called_once_with(
-        versao="0.5.0",
-        chave_gpg_base64="MOCK_GPG_BASE64",
-        diretorio_saida=diretorio_meta,
-        caminho_icone=Path("editor/flatpak/logo_app.png"),
-        obrigatoria=True,
-    )
-    mock_publicador.purgar_cache.assert_called_once_with(
-        ["https://serving.arestaclimb.com/flatpak/version.json"]
-    )
+        chaves = cliente_r2.listar_chaves("aresta-serving")
+        assert "flatpak/repo/summary" in chaves
+        assert "flatpak/version.json" in chaves
+        assert "flatpak/com.arestaclimb.Editor.flatpakref" in chaves
+        assert "flatpak/aresta.flatpakrepo" in chaves
+        assert "flatpak/logo.png" in chaves
+        assert len(servidor_cf.requisicoes) == 1
+        assert (
+            "https://serving.arestaclimb.com/flatpak/version.json"
+            in servidor_cf.requisicoes[0].corpo_json["files"]
+        )
 
 
 def test_executar_publicacao_sem_chave_gpg_falha(tmp_path: Path) -> None:
@@ -164,92 +169,144 @@ def test_executar_publicacao_sem_chave_gpg_falha(tmp_path: Path) -> None:
             versao="0.5.0",
             repo_dir=diretorio_repo,
             chave_gpg_base64="",
-            publicador=MagicMock(),
+            publicador=PublicadorFlatpakR2(cliente_s3=ClienteR2Fake()),
         )
 
 
-def test_executar_publicacao_sem_credenciais_cloudflare(tmp_path: Path) -> None:
-    """Quando credenciais da Cloudflare não estiverem configuradas, não chama purgar_cache."""
+def test_executar_publicacao_sem_credenciais_cloudflare(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Quando credenciais da Cloudflare não estiverem configuradas, não dispara purga HTTP."""
+    monkeypatch.delenv("CLOUDFLARE_ZONE_ID", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_CACHE_PURGE_API_TOKEN", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
+    (diretorio_repo / "summary").write_bytes(b"SUMMARY")
+    diretorio_meta = tmp_path / "meta"
+    icone = tmp_path / "logo.png"
+    icone.write_bytes(b"\x89PNG")
 
-    mock_publicador = MagicMock()
-    mock_publicador.zone_id = None
-    mock_publicador.api_token = None
+    cliente_r2 = ClienteR2Fake()
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_cf:
+        publicador = PublicadorFlatpakR2(
+            cliente_s3=cliente_r2,
+            zone_id=None,
+            api_token=None,
+            url_api_cloudflare=servidor_cf.url_base,
+        )
 
-    executar_publicacao(
-        versao="0.5.0",
-        repo_dir=diretorio_repo,
-        chave_gpg_base64="MOCK_GPG_BASE64",
-        publicador=mock_publicador,
-    )
+        executar_publicacao(
+            versao="0.5.0",
+            repo_dir=diretorio_repo,
+            chave_gpg_base64="GPG_BASE64",
+            diretorio_meta=diretorio_meta,
+            caminho_icone=icone,
+            publicador=publicador,
+        )
 
-    mock_publicador.sincronizar_diretorio_ostree.assert_called_once()
-    mock_publicador.publicar_metadados.assert_called_once()
-    mock_publicador.purgar_cache.assert_not_called()
+        assert "flatpak/repo/summary" in cliente_r2.listar_chaves("aresta-serving")
+        assert "flatpak/version.json" in cliente_r2.listar_chaves("aresta-serving")
+        assert servidor_cf.requisicoes == []
 
 
 def test_main_cli_bootstrap(tmp_path: Path) -> None:
     """Testa invocação do comando 'bootstrap' via linha de comando."""
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
+    fake = ExecutorBuildFake()
 
-    with patch("editor.release_tools.publicar_flatpak_cli.executar_bootstrap") as mock_boot:
-        codigo = main(["bootstrap", "--repo-dir", str(diretorio_repo)])
-        assert codigo == 0
-        mock_boot.assert_called_once()
-
-
-def test_main_cli_publicar(tmp_path: Path) -> None:
-    """Testa invocação do comando 'publicar' via linha de comando."""
-    diretorio_repo = tmp_path / "repo"
-    diretorio_repo.mkdir()
-
-    with patch("editor.release_tools.publicar_flatpak_cli.executar_publicacao") as mock_pub:
+    with ServidorHttpReleaseFake(status_resposta=404) as servidor_r2:
         codigo = main(
             [
-                "publicar",
-                "--versao",
-                "0.5.0",
+                "bootstrap",
                 "--repo-dir",
                 str(diretorio_repo),
-                "--chave-gpg-b64",
-                "MOCK_GPG",
-            ]
+                "--url-summary",
+                f"{servidor_r2.url_base}/summary",
+            ],
+            executor=fake,
         )
-        assert codigo == 0
-        mock_pub.assert_called_once()
+
+    assert codigo == 0
+    assert len(fake.comandos_executados) == 1
+    assert "init" in fake.comandos_executados[0]
 
 
-def test_main_cli_publicar_com_icone_customizado(tmp_path: Path) -> None:
-    """Testa invocação do comando 'publicar' passando parâmetro --caminho-icone."""
+def test_main_cli_publicar(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Testa invocação do comando 'publicar' via linha de comando com metadados padrão."""
+    monkeypatch.delenv("CLOUDFLARE_ZONE_ID", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_CACHE_PURGE_API_TOKEN", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
+    (diretorio_repo / "summary").write_bytes(b"SUM")
+    icone = tmp_path / "logo.png"
+    icone.write_bytes(b"\x89PNG")
+
+    cliente_r2 = ClienteR2Fake()
+    publicador = PublicadorFlatpakR2(cliente_s3=cliente_r2, zone_id=None, api_token=None)
+
+    monkeypatch.chdir(tmp_path)
+    codigo = main(
+        [
+            "publicar",
+            "--versao",
+            "0.5.0",
+            "--repo-dir",
+            str(diretorio_repo),
+            "--chave-gpg-b64",
+            "GPG_VALIDA",
+            "--caminho-icone",
+            str(icone),
+        ],
+        publicador=publicador,
+    )
+
+    assert codigo == 0
+    assert (tmp_path / "dist_flatpak_meta" / "version.json").exists()
+    assert "flatpak/logo.png" in cliente_r2.listar_chaves("aresta-serving")
+
+
+def test_main_cli_publicar_com_icone_customizado(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Testa invocação do comando 'publicar' passando parâmetro --caminho-icone e --diretorio-meta."""
+    monkeypatch.delenv("CLOUDFLARE_ZONE_ID", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_CACHE_PURGE_API_TOKEN", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+
+    diretorio_repo = tmp_path / "repo"
+    diretorio_repo.mkdir()
+    diretorio_meta = tmp_path / "meta_custom"
     icone = tmp_path / "custom.png"
-    icone.write_bytes(b"png")
+    icone.write_bytes(b"png_custom")
 
-    with patch("editor.release_tools.publicar_flatpak_cli.executar_publicacao") as mock_pub:
-        codigo = main(
-            [
-                "publicar",
-                "--versao",
-                "0.5.0",
-                "--repo-dir",
-                str(diretorio_repo),
-                "--chave-gpg-b64",
-                "MOCK_GPG",
-                "--caminho-icone",
-                str(icone),
-            ]
-        )
-        assert codigo == 0
-        mock_pub.assert_called_once_with(
-            versao="0.5.0",
-            repo_dir=diretorio_repo,
-            chave_gpg_base64="MOCK_GPG",
-            diretorio_meta=Path("dist_flatpak_meta"),
-            caminho_icone=icone,
-        )
+    cliente_r2 = ClienteR2Fake()
+    publicador = PublicadorFlatpakR2(cliente_s3=cliente_r2, zone_id=None, api_token=None)
+
+    codigo = main(
+        [
+            "publicar",
+            "--versao",
+            "0.5.0",
+            "--repo-dir",
+            str(diretorio_repo),
+            "--chave-gpg-b64",
+            "GPG_VALIDA",
+            "--diretorio-meta",
+            str(diretorio_meta),
+            "--caminho-icone",
+            str(icone),
+        ],
+        publicador=publicador,
+    )
+
+    assert codigo == 0
+    assert (diretorio_meta / "logo.png").read_bytes() == b"png_custom"
+    assert cliente_r2.obter_conteudo("aresta-serving", "flatpak/logo.png") == b"png_custom"
 
 
 def test_main_cli_sem_subcomando() -> None:
@@ -259,30 +316,43 @@ def test_main_cli_sem_subcomando() -> None:
 
 
 def test_gerar_bundle_flatpak_comando(tmp_path: Path) -> None:
-    """Verifica que gerar_bundle_flatpak invoca flatpak build-bundle com parâmetros corretos."""
+    """Verifica que gerar_bundle_flatpak invoca flatpak build-bundle com e sem flags opcionais."""
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
     saida_bundle = tmp_path / "dist" / "EditorAresta-0.5.0.flatpak"
+    fake = ExecutorBuildFake()
 
-    with patch("subprocess.run") as mock_run:
-        resultado = gerar_bundle_flatpak(
-            repo_dir=diretorio_repo,
-            caminho_saida_bundle=saida_bundle,
-            app_id="com.arestaclimb.Editor",
-            branch="stable",
-            chave_gpg_id="CHAVE123",
-        )
+    resultado = gerar_bundle_flatpak(
+        repo_dir=diretorio_repo,
+        caminho_saida_bundle=saida_bundle,
+        app_id="com.arestaclimb.Editor",
+        branch="stable",
+        chave_gpg_id="CHAVE123",
+        executor=fake,
+    )
 
-        assert resultado == saida_bundle.resolve()
-        mock_run.assert_called_once()
-        cmd = mock_run.call_args[0][0]
-        assert cmd[0] == "flatpak"
-        assert cmd[1] == "build-bundle"
-        assert "--gpg-sign=CHAVE123" in cmd
-        assert any("--runtime-repo=" in c for c in cmd)
-        assert str(saida_bundle.resolve()) in cmd
-        assert "com.arestaclimb.Editor" in cmd
-        assert "stable" in cmd
+    assert resultado == saida_bundle.resolve()
+    assert len(fake.comandos_executados) == 1
+    cmd = fake.comandos_executados[0]
+    assert cmd[0] == "flatpak"
+    assert cmd[1] == "build-bundle"
+    assert "--gpg-sign=CHAVE123" in cmd
+    assert any("--runtime-repo=" in c for c in cmd)
+    assert str(saida_bundle.resolve()) in cmd
+    assert "com.arestaclimb.Editor" in cmd
+    assert "stable" in cmd
+
+    # Sem chave GPG e sem runtime_repo
+    gerar_bundle_flatpak(
+        repo_dir=diretorio_repo,
+        caminho_saida_bundle=saida_bundle,
+        chave_gpg_id=None,
+        runtime_repo="",
+        executor=fake,
+    )
+    cmd_minimo = fake.comandos_executados[1]
+    assert not any("--gpg-sign=" in c for c in cmd_minimo)
+    assert not any("--runtime-repo=" in c for c in cmd_minimo)
 
 
 def test_main_cli_empacotar(tmp_path: Path) -> None:
@@ -290,43 +360,35 @@ def test_main_cli_empacotar(tmp_path: Path) -> None:
     diretorio_repo = tmp_path / "repo"
     diretorio_repo.mkdir()
     saida_bundle = tmp_path / "EditorAresta.flatpak"
+    fake = ExecutorBuildFake()
 
-    with patch("editor.release_tools.publicar_flatpak_cli.gerar_bundle_flatpak") as mock_gerar:
-        codigo = main(
-            [
-                "empacotar",
-                "--repo-dir",
-                str(diretorio_repo),
-                "--saida",
-                str(saida_bundle),
-                "--chave-gpg-id",
-                "CHAVE123",
-            ]
-        )
-        assert codigo == 0
-        mock_gerar.assert_called_once()
+    codigo = main(
+        [
+            "empacotar",
+            "--repo-dir",
+            str(diretorio_repo),
+            "--saida",
+            str(saida_bundle),
+            "--chave-gpg-id",
+            "CHAVE123",
+        ],
+        executor=fake,
+    )
 
-
-def test_main_cli_execucao_modulo_principal() -> None:
-    """Testa invocação como script __main__ via runpy."""
-    import runpy
-
-    with patch("sys.argv", ["publicar_flatpak_cli.py", "--help"]), pytest.raises(SystemExit) as exc:
-        runpy.run_module("editor.release_tools.publicar_flatpak_cli", run_name="__main__")
-    assert exc.value.code == 0
+    assert codigo == 0
+    assert len(fake.comandos_executados) == 1
+    assert "--gpg-sign=CHAVE123" in fake.comandos_executados[0]
 
 
 def test_import_modulo_sem_raiz_no_sys_path() -> None:
-    """Garante que a linha que adiciona a raiz ao sys.path é exercitada quando ausente."""
-    import importlib
-    import sys
-
-    from editor.release_tools.publicar_flatpak_cli import _RAIZ_REPOSITORIO
-
-    str_raiz = str(_RAIZ_REPOSITORIO)
-    novo_sys_path = [p for p in sys.path if p != str_raiz]
-    with patch.object(sys, "path", novo_sys_path):
-        import editor.release_tools.publicar_flatpak_cli as modulo_cli
-
-        importlib.reload(modulo_cli)
-        assert sys.path[0] == str_raiz
+    """Garante que a inserção da raiz no sys.path é exercitada quando ausente e quando presente."""
+    raiz_repo = str(Path(publicar_flatpak_cli.__file__).resolve().parents[2])
+    sys_path_original = list(sys.path)
+    try:
+        sys.path[:] = [p for p in sys.path if p != raiz_repo]
+        importlib.reload(publicar_flatpak_cli)
+        assert sys.path[0] == raiz_repo
+        importlib.reload(publicar_flatpak_cli)
+        assert raiz_repo in sys.path
+    finally:
+        sys.path[:] = sys_path_original

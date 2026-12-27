@@ -95,10 +95,6 @@
     "missing_branches": 1,
     "missing_lines": 0
   },
-  "editor/core/cliente_auth_supabase.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
   "editor/core/cliente_auth_supabase_fake.py": {
     "missing_branches": 2,
     "missing_lines": 0
@@ -164,7 +160,7 @@
     "missing_lines": 0
   },
   "editor/core/servico_submissao.py": {
-    "missing_branches": 6,
+    "missing_branches": 1,
     "missing_lines": 0
   },
   "editor/core/servidor_celular.py": {
@@ -204,7 +200,7 @@
     "missing_lines": 0
   },
   "editor/core/tunel_retransmissor.py": {
-    "missing_branches": 10,
+    "missing_branches": 9,
     "missing_lines": 2
   },
   "editor/core/worker.py": {
@@ -219,17 +215,9 @@
     "missing_branches": 7,
     "missing_lines": 0
   },
-  "editor/ia/cliente_acp.py": {
-    "missing_branches": 61,
-    "missing_lines": 191
-  },
   "editor/ia/gerenciador_agente_ia.py": {
     "missing_branches": 0,
     "missing_lines": 8
-  },
-  "editor/ia/servidor_acp_fake.py": {
-    "missing_branches": 6,
-    "missing_lines": 15
   },
   "editor/legacy_views/area_principal.py": {
     "missing_branches": 115,
@@ -299,10 +287,6 @@
     "missing_branches": 19,
     "missing_lines": 6
   },
-  "editor/plataforma/macos/sparkle.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
   "editor/plataforma/windows/integracao.py": {
     "missing_branches": 19,
     "missing_lines": 68
@@ -312,27 +296,11 @@
     "missing_lines": 9
   },
   "editor/release_tools/bump_version.py": {
-    "missing_branches": 41,
-    "missing_lines": 36
+    "missing_branches": 39,
+    "missing_lines": 35
   },
   "editor/release_tools/empacotar_macos_dmg.py": {
     "missing_branches": 13,
-    "missing_lines": 0
-  },
-  "editor/release_tools/publicador_r2_macos.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
-  "editor/release_tools/publicar_beta_cli.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
-  "editor/release_tools/publicar_flatpak_cli.py": {
-    "missing_branches": 2,
-    "missing_lines": 0
-  },
-  "editor/release_tools/publicar_flatpak_r2.py": {
-    "missing_branches": 1,
     "missing_lines": 0
   },
   "editor/release_tools/smoke_test_pacote.py": {
@@ -397,7 +365,7 @@
   },
   "editor/views/dialogos/dialogo_inserir_imagem_markdown.py": {
     "missing_branches": 13,
-    "missing_lines": 1
+    "missing_lines": 0
   },
   "editor/views/dialogos/dialogo_nova_rota_mapa.py": {
     "missing_branches": 2,

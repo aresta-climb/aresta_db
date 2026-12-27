@@ -72,16 +72,27 @@ def test_dialogo_criar_escalada_validacao_duplicidade(qapp):
     assert dialogo.lbl_aviso.text() == ""
 
 
-def test_dialogo_criar_escalada_metodo_estatico_obter_dados(qapp, monkeypatch):
-    """Verifica a chamada do método estático obter_dados."""
-    from PySide6.QtWidgets import QDialog
+def test_dialogo_criar_escalada_metodo_estatico_obter_dados(qapp):
+    """Verifica a chamada do método estático obter_dados (confirmação e cancelamento reais)."""
+    from PySide6.QtCore import QTimer
 
-    monkeypatch.setattr(QDialog, "exec", lambda self: self.setResult(QDialog.DialogCode.Accepted))
+    def _aceitar_modal() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoCriarEscalada):
+            modal.edit_nome.setText("Via Modal")
+            modal.accept()
 
+    QTimer.singleShot(15, _aceitar_modal)
     tipo, nome, ok = DialogoCriarEscalada.obter_dados(nomes_existentes=[])
     assert ok is True
+    assert tipo == "via_esportiva"
+    assert nome == "Via Modal"
 
-    # Teste de cancelamento
-    monkeypatch.setattr(QDialog, "exec", lambda self: self.setResult(QDialog.DialogCode.Rejected))
-    tipo, nome, ok = DialogoCriarEscalada.obter_dados(nomes_existentes=[])
+    def _rejeitar_modal() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoCriarEscalada):
+            modal.reject()
+
+    QTimer.singleShot(15, _rejeitar_modal)
+    _tipo, _nome, ok = DialogoCriarEscalada.obter_dados(nomes_existentes=[])
     assert ok is False

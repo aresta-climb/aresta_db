@@ -8,6 +8,7 @@ painel de metadados ricos e validação contínua de nomes contra RAM e disco) a
 à seleção de imagens existentes na galeria do croqui e campo obrigatório de legenda.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +16,6 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import (
     QDialog,
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -61,8 +61,15 @@ class DialogoInserirImagemMarkdown(QDialog):
         model: Any | None = None,
         imagem_inicial: Path | str | QImage | bytes | None = None,
         parent: QWidget | None = None,
+        *,
+        leitor_bytes: Callable[[Path], bytes] = Path.read_bytes,
+        suporte_heif: Callable[[], bool] = garantir_suporte_heif,
+        resolvedor_caminho: Callable[[Path], Path] = Path.resolve,
     ) -> None:
         super().__init__(parent)
+        self._leitor_bytes = leitor_bytes
+        self._suporte_heif = suporte_heif
+        self._resolvedor_caminho = resolvedor_caminho
         self.setWindowTitle("Inserir Imagem no Markdown")
         self.resize(580, 560)
 
@@ -86,10 +93,11 @@ class DialogoInserirImagemMarkdown(QDialog):
             if isinstance(imagem_inicial, (str, Path)):
                 p = Path(imagem_inicial)
                 try:
-                    if (
-                        self.pasta_imagens.resolve() in p.resolve().parents
-                        or (self.pasta_imagens / p.name).resolve() == p.resolve()
-                    ):
+                    if self._resolvedor_caminho(self.pasta_imagens) in self._resolvedor_caminho(
+                        p
+                    ).parents or self._resolvedor_caminho(
+                        self.pasta_imagens / p.name
+                    ) == self._resolvedor_caminho(p):
                         eh_interna = True
                         self.tab_widget.setCurrentIndex(1)  # Galeria
                         for i in range(self.lista_imagens.count()):
@@ -257,7 +265,9 @@ class DialogoInserirImagemMarkdown(QDialog):
         layout_principal.addLayout(layout_botoes)
 
     def _abrir_seletor_arquivos(self) -> None:
-        arquivo, _ = QFileDialog.getOpenFileName(
+        from editor.views.dialogos_sistema import selecionar_arquivo_abrir
+
+        arquivo, _ = selecionar_arquivo_abrir(
             self,
             "Selecionar Imagem",
             "",
@@ -279,7 +289,7 @@ class DialogoInserirImagemMarkdown(QDialog):
             return
 
         try:
-            bytes_originais = caminho.read_bytes()
+            bytes_originais = self._leitor_bytes(caminho)
             self.carregar_imagem_bytes(bytes_originais, nome_sugerido_origem=caminho.name)
             self.fonte_imagem_importacao = str(caminho)
         except Exception as e:
@@ -301,7 +311,7 @@ class DialogoInserirImagemMarkdown(QDialog):
             eh_heic = (ext in (".heic", ".heif")) or (
                 len(bytes_originais) > 12 and b"ftyp" in bytes_originais[4:12]
             )
-            if eh_heic and not garantir_suporte_heif():
+            if eh_heic and not self._suporte_heif():
                 exibir_aviso(
                     self,
                     "Erro",
@@ -472,7 +482,10 @@ class DialogoInserirImagemMarkdown(QDialog):
                     if chave_rel in imagens_removidas and chave_rel not in imagens_ram:
                         continue
                     icone = obter_icone_miniatura_imagem(
-                        arquivo.name, pasta_imagens=self.pasta_imagens, model=self.model
+                        arquivo.name,
+                        pasta_imagens=self.pasta_imagens,
+                        model=self.model,
+                        leitor_bytes=self._leitor_bytes,
                     )
                     if icone is not None:
                         item = QListWidgetItem(arquivo.name)
@@ -489,7 +502,10 @@ class DialogoInserirImagemMarkdown(QDialog):
                         nome.lower().endswith(ext) for ext in extensoes
                     ):
                         icone = obter_icone_miniatura_imagem(
-                            nome, pasta_imagens=self.pasta_imagens, model=self.model
+                            nome,
+                            pasta_imagens=self.pasta_imagens,
+                            model=self.model,
+                            leitor_bytes=self._leitor_bytes,
                         )
                         if icone is not None:
                             item = QListWidgetItem(nome)

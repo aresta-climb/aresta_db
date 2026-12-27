@@ -9,6 +9,7 @@ do canal Beta e sua publicação imediata no Cloudflare R2 com purgação de CDN
 import argparse
 import base64
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from editor.release_tools.gerador_appinstaller import gerar_conteudo_appinstaller
@@ -25,7 +26,11 @@ def converter_bytes_para_pem(dados_der: bytes) -> str:
     return f"-----BEGIN CERTIFICATE-----\n{b64}\n-----END CERTIFICATE-----"
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None,
+    *,
+    fabrica_publicador: Callable[[], PublicadorR2Beta] = PublicadorR2Beta,
+) -> int:
     parser = argparse.ArgumentParser(
         description="Publica o pacote Beta no Cloudflare R2 e purga o cache da CDN."
     )
@@ -81,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # 3. Publica no Cloudflare R2 e purga cache
     print("Iniciando upload para Cloudflare R2 e purgação de cache...")
-    publicador = PublicadorR2Beta()
+    publicador = fabrica_publicador()
     sucesso = publicador.publicar_e_purgar(
         caminho_appinstaller=caminho_appinstaller,
         caminho_msix=caminho_msix,

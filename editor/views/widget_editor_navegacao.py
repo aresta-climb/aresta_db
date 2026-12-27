@@ -27,7 +27,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
-    QFileDialog,
     QFormLayout,
     QFrame,
     QHBoxLayout,
@@ -78,7 +77,7 @@ def _executar_dialogo_progresso_padrao(dlg: DialogoProgressoBaseNavegacao) -> bo
 def _notificar_aviso_padrao(
     parent: QWidget,
     mensagem: str,
-) -> None:  # pragma: no cover - wrapper modal nativo QMessageBox
+) -> None:
     exibir_aviso(
         parent,
         "Base de Navegação",
@@ -788,10 +787,10 @@ class WidgetEditorNavegacao(QWidget):
 
     # --- Importação GPX via Wizard ---
 
-    def _abrir_seletor_importacao_gpx(
-        self,
-    ) -> None:  # pragma: no cover - delegado a QFileDialog nativo
-        arquivos, _ = QFileDialog.getOpenFileNames(
+    def _abrir_seletor_importacao_gpx(self) -> None:
+        from editor.views.dialogos_sistema import selecionar_arquivos_abrir
+
+        arquivos, _ = selecionar_arquivos_abrir(
             self,
             "Selecionar arquivos GPX da região",
             "",

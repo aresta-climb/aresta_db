@@ -9,9 +9,9 @@ from pathlib import Path
 
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QColor, QDragEnterEvent, QDropEvent, QImage, QMouseEvent
-from PySide6.QtWidgets import QFileDialog
 
 from editor.views.componentes.area_drop_imagem import EXTENSOES_IMAGEM_SUPORTADAS, AreaDropImagem
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 
 
 def criar_bytes_imagem_teste(largura: int = 20, altura: int = 20) -> bytes:
@@ -35,24 +35,15 @@ def test_area_drop_imagem_inicializacao(qtbot):
     assert area.label_preview.isHidden() is True
 
 
-def test_area_drop_imagem_clique_seleciona_arquivo(qtbot, monkeypatch, tmp_path):
+def test_area_drop_imagem_clique_seleciona_arquivo(qtbot, tmp_path):
     area = AreaDropImagem()
     qtbot.addWidget(area)
 
     arquivo_fake = tmp_path / "foto.webp"
     arquivo_fake.write_bytes(b"dummy")
 
-    monkeypatch.setattr(
-        QFileDialog,
-        "getOpenFileName",
-        lambda *args, **kwargs: (str(arquivo_fake), "Filtro"),
-    )
-
     sinais = []
     area.imagem_selecionada.connect(sinais.append)
-
-    # Simula clique com botão esquerdo
-    from PySide6.QtCore import QPointF
 
     evento_clique = QMouseEvent(
         QMouseEvent.Type.MouseButtonPress,
@@ -62,27 +53,21 @@ def test_area_drop_imagem_clique_seleciona_arquivo(qtbot, monkeypatch, tmp_path)
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
     )
-    area.mousePressEvent(evento_clique)
+    with usar_dialogos_sistema_fake() as dialogos:
+        dialogos.enfileirar_arquivo_abrir(str(arquivo_fake), "Filtro")
+        area.mousePressEvent(evento_clique)
 
     assert len(sinais) == 1
     assert sinais[0] == str(arquivo_fake)
 
 
-def test_area_drop_imagem_clique_cancelado_nao_emite_sinal(qtbot, monkeypatch):
+def test_area_drop_imagem_clique_cancelado_nao_emite_sinal(qtbot):
     area = AreaDropImagem()
     qtbot.addWidget(area)
-
-    monkeypatch.setattr(
-        QFileDialog,
-        "getOpenFileName",
-        lambda *args, **kwargs: ("", ""),
-    )
 
     sinais = []
     area.imagem_selecionada.connect(sinais.append)
 
-    from PySide6.QtCore import QPointF
-
     evento_clique = QMouseEvent(
         QMouseEvent.Type.MouseButtonPress,
         QPointF(10.0, 10.0),
@@ -91,23 +76,15 @@ def test_area_drop_imagem_clique_cancelado_nao_emite_sinal(qtbot, monkeypatch):
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
     )
-    area.mousePressEvent(evento_clique)
+    with usar_dialogos_sistema_fake():
+        area.mousePressEvent(evento_clique)
 
     assert len(sinais) == 0
 
 
-def test_area_drop_imagem_clique_botao_direito_ignorado(qtbot, monkeypatch):
+def test_area_drop_imagem_clique_botao_direito_ignorado(qtbot):
     area = AreaDropImagem()
     qtbot.addWidget(area)
-
-    chamado = []
-    monkeypatch.setattr(
-        QFileDialog,
-        "getOpenFileName",
-        lambda *args, **kwargs: chamado.append(True) or ("", ""),
-    )
-
-    from PySide6.QtCore import QPointF
 
     evento_clique = QMouseEvent(
         QMouseEvent.Type.MouseButtonPress,
@@ -117,9 +94,9 @@ def test_area_drop_imagem_clique_botao_direito_ignorado(qtbot, monkeypatch):
         Qt.MouseButton.RightButton,
         Qt.KeyboardModifier.NoModifier,
     )
-    area.mousePressEvent(evento_clique)
-
-    assert len(chamado) == 0
+    with usar_dialogos_sistema_fake() as dialogos:
+        area.mousePressEvent(evento_clique)
+        assert dialogos.arquivos_solicitados == []
 
 
 def test_area_drop_imagem_drag_enter_valido(qtbot, tmp_path):
@@ -251,49 +228,40 @@ def test_area_drop_imagem_definir_preview_bytes_invalidos(qtbot):
     assert area.label_info.isVisible() is True
 
 
-def test_area_drop_imagem_processar_caminho(qtbot, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
-
+def test_area_drop_imagem_processar_caminho(qtbot, tmp_path):
     area = AreaDropImagem()
     qtbot.addWidget(area)
     area.show()
 
-    avisos = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: avisos.append(True))
+    with usar_dialogos_sistema_fake() as dialogos:
+        # 1. Caminho inexistente
+        area.processar_caminho(tmp_path / "inexistente.png")
+        assert len(dialogos.avisos) == 1
 
-    # 1. Caminho inexistente
-    area.processar_caminho(tmp_path / "inexistente.png")
-    assert len(avisos) == 1
+        # 2. Arquivo corrompido / não imagem
+        arquivo_txt = tmp_path / "falso.png"
+        arquivo_txt.write_text("nao_imagem")
+        area.processar_caminho(arquivo_txt)
+        assert len(dialogos.avisos) == 2
 
-    # 2. Arquivo corrompido / não imagem
-    arquivo_txt = tmp_path / "falso.png"
-    arquivo_txt.write_text("nao_imagem")
-    area.processar_caminho(arquivo_txt)
-    assert len(avisos) == 2
+        # 3. Caminho válido com imagem
+        arquivo_valido = tmp_path / "foto_valida.png"
+        qimg = QImage(40, 40, QImage.Format.Format_RGB32)
+        qimg.save(str(arquivo_valido), "PNG")
 
-    # 3. Caminho válido com imagem
-    arquivo_valido = tmp_path / "foto_valida.png"
-    qimg = QImage(40, 40, QImage.Format.Format_RGB32)
-    qimg.save(str(arquivo_valido), "PNG")
+        sinais = []
+        area.imagem_selecionada.connect(sinais.append)
+        area.processar_caminho(arquivo_valido)
+        assert len(sinais) == 1
+        assert sinais[0] == str(arquivo_valido)
+        assert area.label_preview.isVisible() is True
 
-    sinais = []
-    area.imagem_selecionada.connect(sinais.append)
-    area.processar_caminho(arquivo_valido)
-    assert len(sinais) == 1
-    assert sinais[0] == str(arquivo_valido)
-    assert area.label_preview.isVisible() is True
-
-    # 4. Falha de leitura de bytes no preview
-    orig_read = Path.read_bytes
-
-    def falha_read(self):
-        if "foto_valida" in str(self):
+        # 4. Falha de leitura de bytes no preview
+        def falha_read(_caminho: Path) -> bytes:
             raise OSError("Falha simulada de leitura")
-        return orig_read(self)
 
-    monkeypatch.setattr(Path, "read_bytes", falha_read)
-    area.processar_caminho(arquivo_valido)
-    assert len(sinais) == 2
+        area.processar_caminho(arquivo_valido, leitor_bytes=falha_read)
+        assert len(sinais) == 2
 
 
 def test_area_drop_imagem_processar_qimage(qtbot):

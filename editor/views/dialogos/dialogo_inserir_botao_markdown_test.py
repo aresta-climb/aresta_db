@@ -149,26 +149,23 @@ def test_dialogo_anexos_em_memoria_e_arquivo_inexistente(qapp, tmp_path):
     dialogo.importar_arquivo_anexo(tmp_path / "nao_existe.pdf")
 
 
-def test_dialogo_clicar_importar_anexo(qapp, tmp_path, monkeypatch):
+def test_dialogo_clicar_importar_anexo(qapp, tmp_path):
+    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
+
     dialogo = DialogoInserirBotaoMarkdown(caminho_db=tmp_path)
     arquivo_teste = tmp_path / "teste_clique.pdf"
     arquivo_teste.write_bytes(b"%PDF teste")
 
     # Caso 1: usuário selecionou arquivo
-    monkeypatch.setattr(
-        "editor.views.dialogos.dialogo_inserir_botao_markdown.QFileDialog.getOpenFileName",
-        lambda *args, **kwargs: (str(arquivo_teste), "PDF"),
-    )
-    dialogo._ao_clicar_importar_anexo()
-    assert dialogo.obter_caminho_anexo() == "anexos/teste_clique.pdf"
+    with usar_dialogos_sistema_fake() as dialogos:
+        dialogos.enfileirar_arquivo_abrir(str(arquivo_teste), "PDF")
+        dialogo.btn_importar_anexo.click()
+        assert dialogo.obter_caminho_anexo() == "anexos/teste_clique.pdf"
 
-    # Caso 2: usuário cancelou
-    monkeypatch.setattr(
-        "editor.views.dialogos.dialogo_inserir_botao_markdown.QFileDialog.getOpenFileName",
-        lambda *args, **kwargs: ("", ""),
-    )
-    dialogo._ao_clicar_importar_anexo()
+        # Caso 2: usuário cancelou
+        dialogo.btn_importar_anexo.click()
+        assert len(dialogos.arquivos_solicitados) == 2
 
-    # Validação de atributo ausente
+    # Validação de atributo ausente disparada via sinal público textChanged
     del dialogo.btn_inserir
-    dialogo._atualizar_estado_botao_inserir()
+    dialogo.input_texto.setText("Novo texto")

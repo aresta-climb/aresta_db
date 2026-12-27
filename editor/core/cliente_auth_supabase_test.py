@@ -1,15 +1,13 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+from __future__ import annotations
+
 import io
-import json
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+from collections.abc import Iterator
 
 import pytest
 import requests
-import responses
 from PIL import Image
 
 from aresta_api.openapi.generated.python.identidade_perfil import (
@@ -23,18 +21,29 @@ from editor.core.cliente_auth_supabase import (
     ErroAutenticacaoSupabase,
     ErroRedeOfflineSupabase,
     converter_imagem_para_avatar_webp,
+    eh_erro_jwt_ou_sessao_expirada,
     eh_erro_rede_offline,
     gerar_autor_id_publico_nanoid14,
     traduzir_mensagem_erro_supabase,
 )
+from editor.core.servidor_http_core_fake import (
+    RequisicaoHttpCore,
+    RespostaHttpCore,
+    ServidorHttpCoreFake,
+)
 
 
 @pytest.fixture
-def cliente() -> ClienteAuthSupabase:
+def servidor_http() -> Iterator[ServidorHttpCoreFake]:
+    with ServidorHttpCoreFake() as srv:
+        yield srv
+
+
+@pytest.fixture
+def cliente(servidor_http: ServidorHttpCoreFake) -> ClienteAuthSupabase:
     return ClienteAuthSupabase(
-        url_supabase="https://teste.supabase.co",
+        url_supabase=servidor_http.url_base,
         chave_publica="sb_publishable_chave_teste",
-        url_midia_perfil="https://serving.arestaclimb.com",
     )
 
 
@@ -66,25 +75,26 @@ class TesteClienteAuthSupabase:
         with pytest.raises(ErroAutenticacaoSupabase):
             converter_imagem_para_avatar_webp(b"nao-e-imagem")
 
-    @responses.activate
     def teste_solicitar_codigo_otp_sem_bearer_publishable_key(
-        self, cliente: ClienteAuthSupabase
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
     ) -> None:
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/auth/v1/otp",
-            json={"message": "OTP enviado com sucesso"},
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/otp",
+            corpo_json={"message": "OTP enviado com sucesso"},
             status=200,
         )
 
         resultado = cliente.solicitar_codigo_otp("escalador@arestaclimb.com")
         assert resultado is True
 
-        chamada = responses.calls[0]
-        assert chamada.request.headers["apikey"] == "sb_publishable_chave_teste"
-        assert "Authorization" not in chamada.request.headers
-        assert b'"email": "escalador@arestaclimb.com"' in chamada.request.body
-        assert b'"create_user": true' in chamada.request.body
+        chamada = servidor_http.requisicoes[0]
+        assert chamada.cabecalhos["apikey"] == "sb_publishable_chave_teste"
+        assert "authorization" not in chamada.cabecalhos
+        assert chamada.corpo_json == {
+            "email": "escalador@arestaclimb.com",
+            "create_user": True,
+        }
 
     def teste_instanciacao_padrao_possui_url_e_chave_publica_definidas(self) -> None:
         cliente_padrao = ClienteAuthSupabase()
@@ -92,12 +102,13 @@ class TesteClienteAuthSupabase:
         assert len(cliente_padrao.chave_publica) > 20
         assert cliente_padrao.url_midia_perfil == "https://serving.arestaclimb.com"
 
-    @responses.activate
-    def teste_solicitar_codigo_otp_falha_lanca_excecao(self, cliente: ClienteAuthSupabase) -> None:
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/auth/v1/otp",
-            json={"msg": "Email rate limit exceeded"},
+    def teste_solicitar_codigo_otp_falha_lanca_excecao(
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
+    ) -> None:
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/otp",
+            corpo_json={"msg": "Email rate limit exceeded"},
             status=429,
         )
 
@@ -106,14 +117,13 @@ class TesteClienteAuthSupabase:
 
         assert "Limite de envio de e-mails" in str(info_erro.value)
 
-    @responses.activate
     def teste_verificar_codigo_otp_sucesso_6_a_8_digitos(
-        self, cliente: ClienteAuthSupabase
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
     ) -> None:
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/auth/v1/verify",
-            json={
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/verify",
+            corpo_json={
                 "access_token": "jwt-token-123",
                 "refresh_token": "refresh-token-456",
                 "user": {
@@ -127,16 +137,15 @@ class TesteClienteAuthSupabase:
 
         resultado = cliente.verificar_codigo_otp("escalador@arestaclimb.com", "12345678")
         assert resultado["access_token"] == "jwt-token-123"
-        assert "Authorization" not in responses.calls[0].request.headers
+        assert "authorization" not in servidor_http.requisicoes[0].cabecalhos
 
-    @responses.activate
     def teste_verificar_codigo_otp_invalido_lanca_excecao(
-        self, cliente: ClienteAuthSupabase
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
     ) -> None:
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/auth/v1/verify",
-            json={"msg": "Token has expired or is invalid"},
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/verify",
+            corpo_json={"msg": "Token has expired or is invalid"},
             status=400,
         )
 
@@ -145,48 +154,41 @@ class TesteClienteAuthSupabase:
 
         assert "código de acesso expirou ou é inválido" in str(info_erro.value)
 
-    @responses.activate
     def teste_consultar_perfil_publico_existente_e_ausente(
-        self, cliente: ClienteAuthSupabase
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
     ) -> None:
         assert cliente.consultar_perfil_publico("jwt-123", "   ") is None
 
-        url_consulta = (
-            "https://teste.supabase.co/rest/v1/perfis?user_id=eq.uuid-123"
+        caminho_consulta = (
+            "/rest/v1/perfis?user_id=eq.uuid-123"
             "&select=user_id,autor_id_publico,autor_nome_publico,avatar_url,"
             "clube_associacao,exclusao_agendada_em,idioma_preferido"
         )
-        responses.add(
-            responses.GET,
-            url_consulta,
-            json=[],
-            status=200,
-        )
+        servidor_http.adicionar_resposta("GET", caminho_consulta, corpo_json=[], status=200)
         assert cliente.consultar_perfil_publico("jwt-123", "uuid-123") is None
-        assert responses.calls[0].request.headers["Authorization"] == "Bearer jwt-123"
+        assert servidor_http.requisicoes[0].cabecalhos["authorization"] == "Bearer jwt-123"
 
-        responses.add(
-            responses.GET,
-            url_consulta,
-            json=["invalido"],
+        servidor_http.adicionar_resposta(
+            "GET", caminho_consulta, corpo_json=["invalido"], status=200
+        )
+        with pytest.raises(ErroAutenticacaoSupabase):
+            cliente.consultar_perfil_publico("jwt-123", "uuid-123")
+
+        servidor_http.adicionar_resposta(
+            "GET",
+            caminho_consulta,
+            corpo_json=[
+                {"user_id": "uuid-123", "autor_id_publico": "curto", "autor_nome_publico": ""}
+            ],
             status=200,
         )
         with pytest.raises(ErroAutenticacaoSupabase):
             cliente.consultar_perfil_publico("jwt-123", "uuid-123")
 
-        responses.add(
-            responses.GET,
-            url_consulta,
-            json=[{"user_id": "uuid-123", "autor_id_publico": "curto", "autor_nome_publico": ""}],
-            status=200,
-        )
-        with pytest.raises(ErroAutenticacaoSupabase):
-            cliente.consultar_perfil_publico("jwt-123", "uuid-123")
-
-        responses.add(
-            responses.GET,
-            url_consulta,
-            json=[
+        servidor_http.adicionar_resposta(
+            "GET",
+            caminho_consulta,
+            corpo_json=[
                 {
                     "user_id": "uuid-123",
                     "autor_id_publico": "x8siJek3FiG3aB",
@@ -210,30 +212,29 @@ class TesteClienteAuthSupabase:
         with pytest.raises(ErroAutenticacaoSupabase):
             cliente.salvar_perfil_publico("jwt-123", "uuid-123", "   ")
 
-        responses.add(
-            responses.PUT,
-            "https://serving.arestaclimb.com/api/v1/perfil/midia/avatar.webp",
-            json={"autor_id_publico": "x8siJek3FiG3aB"},
+        servidor_http.adicionar_resposta(
+            "PUT",
+            "/api/v1/perfil/midia/avatar.webp",
+            corpo_json={"autor_id_publico": "x8siJek3FiG3aB"},
             status=200,
         )
         with pytest.raises(ErroAutenticacaoSupabase, match="não retornou a URL"):
             cliente.enviar_avatar_r2("jwt-123", _criar_png_teste(64, 64))
 
-    @responses.activate
     def teste_salvar_perfil_publico_com_upload_r2_importacao_oauth_e_remocao(
-        self, cliente: ClienteAuthSupabase
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
     ) -> None:
         # 1. Upload de foto local convertida para WebP 512x512 no R2
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/rest/v1/perfis?on_conflict=user_id",
-            json=[],
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/rest/v1/perfis?on_conflict=user_id",
+            corpo_json=[],
             status=201,
         )
-        responses.add(
-            responses.PUT,
-            "https://serving.arestaclimb.com/api/v1/perfil/midia/avatar.webp",
-            json={
+        servidor_http.adicionar_resposta(
+            "PUT",
+            "/api/v1/perfil/midia/avatar.webp",
+            corpo_json={
                 "autor_id_publico": "x8siJek3FiG3aB",
                 "avatar_url": f"https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp?v={'a' * 64}",
                 "sha256": "a" * 64,
@@ -241,16 +242,16 @@ class TesteClienteAuthSupabase:
             },
             status=200,
         )
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/rest/v1/perfis?on_conflict=user_id",
-            json=[],
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/rest/v1/perfis?on_conflict=user_id",
+            corpo_json=[],
             status=201,
         )
-        responses.add(
-            responses.PUT,
-            "https://teste.supabase.co/auth/v1/user",
-            json={"id": "uuid-123"},
+        servidor_http.adicionar_resposta(
+            "PUT",
+            "/auth/v1/user",
+            corpo_json={"id": "uuid-123"},
             status=200,
         )
 
@@ -268,26 +269,26 @@ class TesteClienteAuthSupabase:
         assert salvo["avatar_url"].startswith(
             "https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp"
         )
-        assert b"nome_completo" not in responses.calls[-1].request.body
+        assert b"nome_completo" not in servidor_http.requisicoes[-1].corpo_bytes
 
         # 2. Importação única de foto externa do GitHub OAuth e conversão para R2
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/rest/v1/perfis?on_conflict=user_id",
-            json=[],
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/rest/v1/perfis?on_conflict=user_id",
+            corpo_json=[],
             status=201,
         )
-        responses.add(
-            responses.GET,
-            "https://avatars.githubusercontent.com/u/12345",
-            body=_criar_png_teste(200, 200),
+        servidor_http.adicionar_resposta(
+            "GET",
+            "/oauth/avatars/u/12345",
+            corpo_bytes=_criar_png_teste(200, 200),
             status=200,
             content_type="image/png",
         )
-        responses.add(
-            responses.PUT,
-            "https://serving.arestaclimb.com/api/v1/perfil/midia/avatar.webp",
-            json={
+        servidor_http.adicionar_resposta(
+            "PUT",
+            "/api/v1/perfil/midia/avatar.webp",
+            corpo_json={
                 "autor_id_publico": "x8siJek3FiG3aB",
                 "avatar_url": f"https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp?v={'b' * 64}",
                 "sha256": "b" * 64,
@@ -295,16 +296,16 @@ class TesteClienteAuthSupabase:
             },
             status=200,
         )
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/rest/v1/perfis?on_conflict=user_id",
-            json=[],
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/rest/v1/perfis?on_conflict=user_id",
+            corpo_json=[],
             status=201,
         )
-        responses.add(
-            responses.PUT,
-            "https://teste.supabase.co/auth/v1/user",
-            json={"id": "uuid-123"},
+        servidor_http.adicionar_resposta(
+            "PUT",
+            "/auth/v1/user",
+            corpo_json={"id": "uuid-123"},
             status=200,
         )
 
@@ -313,29 +314,58 @@ class TesteClienteAuthSupabase:
             user_id="uuid-123",
             autor_nome_publico="Tonico",
             clube_associacao="FEMERJ",
-            avatar_url_atual="https://avatars.githubusercontent.com/u/12345",
+            avatar_url_atual=f"{servidor_http.url_base}/oauth/avatars/u/12345",
         )
         assert importado["clube_associacao"] == "FEMERJ"
         assert importado["avatar_url"] is not None
         assert "v=" + ("b" * 64) in importado["avatar_url"]
 
-        # 3. Reversão para avatar padrão Aresta remove mídia no R2
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/rest/v1/perfis?on_conflict=user_id",
-            json=[],
+        # 3. Foto externa OAuth indisponível (404) segue sem falhar e mantém avatar_url=None
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/rest/v1/perfis?on_conflict=user_id",
+            corpo_json=[],
             status=201,
         )
-        responses.add(
-            responses.DELETE,
-            "https://serving.arestaclimb.com/api/v1/perfil/midia",
-            json={"autor_id_publico": "x8siJek3FiG3aB", "arquivos_removidos": 1},
+        servidor_http.adicionar_resposta(
+            "GET",
+            "/oauth/avatars/u/ausente",
+            corpo_texto="nao encontrado",
+            status=404,
+        )
+        servidor_http.adicionar_resposta(
+            "PUT",
+            "/auth/v1/user",
+            corpo_json={"id": "uuid-123"},
             status=200,
         )
-        responses.add(
-            responses.PUT,
-            "https://teste.supabase.co/auth/v1/user",
-            json={"id": "uuid-123"},
+
+        sem_avatar_ext = cliente.salvar_perfil_publico(
+            jwt="jwt-123",
+            user_id="uuid-123",
+            autor_id_publico="x8siJek3FiG3aB",
+            autor_nome_publico="Tonico",
+            avatar_url_atual=f"{servidor_http.url_base}/oauth/avatars/u/ausente",
+        )
+        assert sem_avatar_ext["avatar_url"] is None
+
+        # 4. Reversão para avatar padrão Aresta remove mídia no R2
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/rest/v1/perfis?on_conflict=user_id",
+            corpo_json=[],
+            status=201,
+        )
+        servidor_http.adicionar_resposta(
+            "DELETE",
+            "/api/v1/perfil/midia",
+            corpo_json={"autor_id_publico": "x8siJek3FiG3aB", "arquivos_removidos": 1},
+            status=200,
+        )
+        servidor_http.adicionar_resposta(
+            "PUT",
+            "/auth/v1/user",
+            corpo_json={"id": "uuid-123"},
             status=200,
         )
 
@@ -348,22 +378,23 @@ class TesteClienteAuthSupabase:
         )
         assert revertido["avatar_url"] is None
 
-    @responses.activate
-    def teste_renovar_sessao_e_obter_usuario_atual(self, cliente: ClienteAuthSupabase) -> None:
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/auth/v1/token?grant_type=refresh_token",
-            json={"access_token": "novo-jwt", "refresh_token": "novo-refresh"},
+    def teste_renovar_sessao_e_obter_usuario_atual(
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
+    ) -> None:
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/token?grant_type=refresh_token",
+            corpo_json={"access_token": "novo-jwt", "refresh_token": "novo-refresh"},
             status=200,
         )
         resultado = cliente.renovar_sessao("refresh-antigo")
         assert resultado["access_token"] == "novo-jwt"
-        assert "Authorization" not in responses.calls[0].request.headers
+        assert "authorization" not in servidor_http.requisicoes[0].cabecalhos
 
-        responses.add(
-            responses.GET,
-            "https://teste.supabase.co/auth/v1/user",
-            json={
+        servidor_http.adicionar_resposta(
+            "GET",
+            "/auth/v1/user",
+            corpo_json={
                 "id": "uuid-123",
                 "email": "autor@arestaclimb.com",
                 "user_metadata": {"full_name": "Nome GitHub"},
@@ -372,7 +403,7 @@ class TesteClienteAuthSupabase:
         )
         usuario = cliente.obter_usuario_atual("jwt-valido")
         assert usuario["email"] == "autor@arestaclimb.com"
-        assert responses.calls[1].request.headers["Authorization"] == "Bearer jwt-valido"
+        assert servidor_http.requisicoes[1].cabecalhos["authorization"] == "Bearer jwt-valido"
 
     @pytest.mark.parametrize(
         ("msg_original", "msg_esperada"),
@@ -425,8 +456,12 @@ class TesteClienteAuthSupabase:
         assert traduzir_mensagem_erro_supabase("Erro desconhecido") == "Erro desconhecido"
         cliente1 = ClienteAuthSupabase(url_supabase="   ")
         assert cliente1.url_supabase == "https://yzkhiaoqtxvvcyyuwmqg.supabase.co"
-        cliente2 = ClienteAuthSupabase(url_supabase="invalido_sem_http")
+        cliente2 = ClienteAuthSupabase(
+            url_supabase="invalido_sem_http",
+            url_midia_perfil="https://serving.arestaclimb.com/",
+        )
         assert cliente2.url_supabase == "https://yzkhiaoqtxvvcyyuwmqg.supabase.co"
+        assert cliente2.url_midia_perfil == "https://serving.arestaclimb.com"
 
         monkeypatch.setenv("ARESTA_SUPABASE_URL", "http://127.0.0.1:19999/")
         monkeypatch.setenv("ARESTA_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_dinamica")
@@ -438,14 +473,13 @@ class TesteClienteAuthSupabase:
         url_gh = cliente1.obter_url_autorizacao_github("http://localhost:55887/callback")
         assert "provider=github" in url_gh
 
-    @responses.activate
     def teste_resposta_erro_nao_json_propaga_texto_bruto(
-        self, cliente: ClienteAuthSupabase
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
     ) -> None:
-        responses.add(
-            responses.POST,
-            "https://teste.supabase.co/auth/v1/otp",
-            body="502 Bad Gateway",
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/otp",
+            corpo_texto="502 Bad Gateway",
             status=502,
             content_type="text/plain",
         )
@@ -453,78 +487,41 @@ class TesteClienteAuthSupabase:
             cliente.solicitar_codigo_otp("escalador@arestaclimb.com")
         assert info_erro.value.codigo_status == 502
 
+    def teste_falha_rede_desconexao_e_timeout_reais(self) -> None:
+        with ServidorHttpCoreFake() as srv:
+            srv.adicionar_resposta("POST", "/auth/v1/otp", fechar_conexao=True)
+            srv.adicionar_resposta(
+                "GET",
+                "/auth/v1/user",
+                corpo_json={"id": "u1"},
+                status=200,
+                atraso_segundos=2.0,
+            )
 
-class _ServidorSupabaseLocal:
-    """Micro-servidor HTTP real em `127.0.0.1:0` para testes comportamentais sem mocks."""
+            cli = ClienteAuthSupabase(
+                url_supabase=srv.url_base,
+                chave_publica="sb_pub_local",
+                tempo_limite=0.05,
+            )
 
-    def __init__(self, manipulador: Any) -> None:
-        self.requisicoes: list[dict[str, Any]] = []
-        requisicoes_ref = self.requisicoes
+            with pytest.raises(requests.ConnectionError) as exc_conn:
+                cli.solicitar_codigo_otp("escalador@arestaclimb.com")
+            assert eh_erro_rede_offline(exc_conn.value) is True
 
-        class _Handler(BaseHTTPRequestHandler):
-            def log_message(self, format: str, *args: Any) -> None:
-                _ = (format, args)
-
-            def _executar(self) -> None:
-                tamanho = int(self.headers.get("Content-Length") or "0")
-                corpo = self.rfile.read(tamanho) if tamanho > 0 else b""
-                registro = {
-                    "metodo": self.command,
-                    "caminho": self.path,
-                    "cabecalhos": dict(self.headers.items()),
-                    "corpo": corpo,
-                }
-                requisicoes_ref.append(registro)
-                status, payload = manipulador(registro)
-                self.send_response(status)
-                if payload is None:
-                    self.end_headers()
-                    return
-                dados_bytes = (
-                    payload.encode("utf-8")
-                    if isinstance(payload, str)
-                    else json.dumps(payload).encode("utf-8")
-                )
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(dados_bytes)))
-                self.end_headers()
-                self.wfile.write(dados_bytes)
-
-            def do_GET(self) -> None:
-                self._executar()
-
-            def do_POST(self) -> None:
-                self._executar()
-
-            def do_PUT(self) -> None:
-                self._executar()
-
-        self._servidor = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
-        self._thread = threading.Thread(target=self._servidor.serve_forever, daemon=True)
-
-    @property
-    def url_base(self) -> str:
-        host, porta = self._servidor.server_address
-        return f"http://{host}:{porta}"
-
-    def __enter__(self) -> "_ServidorSupabaseLocal":
-        self._thread.start()
-        return self
-
-    def __exit__(self, *_args: Any) -> None:
-        self._servidor.shutdown()
-        self._servidor.server_close()
-        self._thread.join(timeout=2.0)
+            with pytest.raises(requests.Timeout) as exc_timeout:
+                cli.obter_usuario_atual("jwt-valido")
+            assert eh_erro_rede_offline(exc_timeout.value) is True
 
 
 class TesteClienteAuthSupabasePea0036ServidorReal:
-    """Testes comportamentais via servidor HTTP real (`127.0.0.1:0`) sem mocks para PEA-0036."""
+    """Testes comportamentais via servidor HTTP loopback real (`127.0.0.1:0`) para PEA-0036."""
 
     def teste_consultar_perfil_le_exclusao_agendada_e_idioma_preferido(self) -> None:
-        def _handler(_req: dict[str, Any]) -> tuple[int, Any]:
-            return (
-                200,
-                [
+        with ServidorHttpCoreFake() as srv:
+            srv.adicionar_resposta(
+                "GET",
+                "/rest/v1/perfis",
+                corpo_json=[
                     {
                         "user_id": "uuid-1",
                         "autor_id_publico": "x8siJek3FiG3aB",
@@ -535,50 +532,47 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
                         "idioma_preferido": "pt-BR",
                     }
                 ],
+                status=200,
             )
-
-        with _ServidorSupabaseLocal(_handler) as srv:
             cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
             perfil = cli.consultar_perfil_publico("jwt-real", "uuid-1")
 
         assert perfil is not None
         assert perfil.get("exclusao_agendada_em") == "2027-01-05T04:15:00+00:00"
         assert perfil.get("idioma_preferido") == "pt-BR"
-        assert "exclusao_agendada_em" in srv.requisicoes[0]["caminho"]
-        assert "idioma_preferido" in srv.requisicoes[0]["caminho"]
+        assert "exclusao_agendada_em" in srv.requisicoes[0].caminho_completo
+        assert "idioma_preferido" in srv.requisicoes[0].caminho_completo
 
     def teste_consultar_perfil_falha_fast_quando_payload_nao_eh_lista_ou_campos_invalidos(
         self,
     ) -> None:
-        respostas = iter(
-            [
-                (200, {"inesperado": True}),
-                (
-                    200,
-                    [
-                        {
-                            "user_id": "uuid-1",
-                            "autor_id_publico": "x8siJek3FiG3aB",
-                            "autor_nome_publico": "Tonico",
-                            "exclusao_agendada_em": 12345,
-                        }
-                    ],
-                ),
-                (
-                    200,
-                    [
-                        {
-                            "user_id": "uuid-1",
-                            "autor_id_publico": "x8siJek3FiG3aB",
-                            "autor_nome_publico": "Tonico",
-                            "idioma_preferido": ["pt"],
-                        }
-                    ],
-                ),
-            ]
-        )
+        with ServidorHttpCoreFake() as srv:
+            srv.adicionar_resposta("GET", "/rest/v1/perfis", corpo_json={"inesperado": True})
+            srv.adicionar_resposta(
+                "GET",
+                "/rest/v1/perfis",
+                corpo_json=[
+                    {
+                        "user_id": "uuid-1",
+                        "autor_id_publico": "x8siJek3FiG3aB",
+                        "autor_nome_publico": "Tonico",
+                        "exclusao_agendada_em": 12345,
+                    }
+                ],
+            )
+            srv.adicionar_resposta(
+                "GET",
+                "/rest/v1/perfis",
+                corpo_json=[
+                    {
+                        "user_id": "uuid-1",
+                        "autor_id_publico": "x8siJek3FiG3aB",
+                        "autor_nome_publico": "Tonico",
+                        "idioma_preferido": ["pt"],
+                    }
+                ],
+            )
 
-        with _ServidorSupabaseLocal(lambda _req: next(respostas)) as srv:
             cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
             for _ in range(3):
                 with pytest.raises(ErroAutenticacaoSupabase):
@@ -587,12 +581,13 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
     def teste_salvar_perfil_omite_idioma_preferido_quando_none_e_envia_quando_informado(
         self,
     ) -> None:
-        def _handler(req: dict[str, Any]) -> tuple[int, Any]:
-            if req["caminho"].startswith("/rest/v1/perfis"):
-                return (201, [])
-            return (200, {"id": "uuid-1"})
+        def _responder(req: RequisicaoHttpCore) -> RespostaHttpCore:
+            if req.caminho == "/rest/v1/perfis":
+                return RespostaHttpCore.de_json([], status=201)
+            return RespostaHttpCore.de_json({"id": "uuid-1"}, status=200)
 
-        with _ServidorSupabaseLocal(_handler) as srv:
+        with ServidorHttpCoreFake() as srv:
+            srv.registrar_manipulador("*", "/", _responder, por_prefixo=True)
             cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
             cli.salvar_perfil_publico(
                 jwt="jwt-real",
@@ -608,11 +603,7 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
                 idioma_preferido=IDIOMA_PREFERIDO_EDITOR,
             )
 
-        upserts = [
-            json.loads(r["corpo"].decode("utf-8"))
-            for r in srv.requisicoes
-            if r["caminho"].startswith("/rest/v1/perfis")
-        ]
+        upserts = [r.corpo_json for r in srv.requisicoes if r.caminho == "/rest/v1/perfis"]
         assert len(upserts) == 2
         assert "idioma_preferido" not in upserts[0]
         assert upserts[1]["idioma_preferido"] == "pt"
@@ -620,7 +611,13 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
     def teste_sincronizar_idioma_preferido_usa_rota_upsert_canonica_preservando_perfil(
         self,
     ) -> None:
-        with _ServidorSupabaseLocal(lambda _req: (201, [])) as srv:
+        with ServidorHttpCoreFake() as srv:
+            srv.adicionar_resposta(
+                "POST",
+                "/rest/v1/perfis?on_conflict=user_id",
+                corpo_json=[],
+                status=201,
+            )
             cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
             atualizado = cli.sincronizar_idioma_preferido(
                 jwt="jwt-real",
@@ -638,9 +635,9 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
 
         assert atualizado.get("idioma_preferido") == "pt"
         assert len(srv.requisicoes) == 1
-        assert srv.requisicoes[0]["metodo"] == "POST"
-        assert srv.requisicoes[0]["caminho"] == "/rest/v1/perfis?on_conflict=user_id"
-        corpo = json.loads(srv.requisicoes[0]["corpo"].decode("utf-8"))
+        assert srv.requisicoes[0].metodo == "POST"
+        assert srv.requisicoes[0].caminho_completo == "/rest/v1/perfis?on_conflict=user_id"
+        corpo = srv.requisicoes[0].corpo_json
         assert corpo["idioma_preferido"] == "pt"
         assert corpo["autor_id_publico"] == "x8siJek3FiG3aB"
         assert corpo["clube_associacao"] == "FEMERJ"
@@ -672,17 +669,29 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
             )
 
     def teste_cancelar_exclusao_minha_conta_sucesso_204_e_erros_estruturados(self) -> None:
-        respostas = iter(
-            [
-                (204, None),
-                (404, {"code": "PT404", "message": "Perfil não encontrado"}),
-                (404, {"code": "PGRST202", "message": "Could not find the function"}),
-                (401, {"code": "PGRST301", "message": "JWT expired"}),
-                (500, None),
-            ]
-        )
+        rota = "/rest/v1/rpc/cancelar_exclusao_minha_conta"
+        with ServidorHttpCoreFake() as srv:
+            srv.adicionar_resposta("POST", rota, status=204)
+            srv.adicionar_resposta(
+                "POST",
+                rota,
+                status=404,
+                corpo_json={"code": "PT404", "message": "Perfil não encontrado"},
+            )
+            srv.adicionar_resposta(
+                "POST",
+                rota,
+                status=404,
+                corpo_json={"code": "PGRST202", "message": "Could not find the function"},
+            )
+            srv.adicionar_resposta(
+                "POST",
+                rota,
+                status=401,
+                corpo_json={"code": "PGRST301", "message": "JWT expired"},
+            )
+            srv.adicionar_resposta("POST", rota, status=500)
 
-        with _ServidorSupabaseLocal(lambda _req: next(respostas)) as srv:
             cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
             cli.cancelar_exclusao_minha_conta("jwt-real")
 
@@ -706,12 +715,15 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
             assert exc_500.value.codigo_status == 500
             assert exc_500.value.codigo_erro is None
 
-        assert srv.requisicoes[0]["metodo"] == "POST"
-        assert srv.requisicoes[0]["caminho"] == "/rest/v1/rpc/cancelar_exclusao_minha_conta"
-        assert srv.requisicoes[0]["cabecalhos"]["Authorization"] == "Bearer jwt-real"
+        assert srv.requisicoes[0].metodo == "POST"
+        assert srv.requisicoes[0].caminho_completo == rota
+        assert srv.requisicoes[0].cabecalhos["authorization"] == "Bearer jwt-real"
 
     def teste_encerrar_sessao_envia_scope_canonico_e_rejeita_escopo_invalido(self) -> None:
-        with _ServidorSupabaseLocal(lambda _req: (204, None)) as srv:
+        with ServidorHttpCoreFake() as srv:
+            srv.adicionar_resposta("POST", "/auth/v1/logout?scope=local", status=204)
+            srv.adicionar_resposta("POST", "/auth/v1/logout?scope=global", status=204)
+
             cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
             cli.encerrar_sessao("jwt-real")
             cli.encerrar_sessao("jwt-real", escopo="global")
@@ -719,9 +731,9 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
             with pytest.raises(ValueError):
                 cli.encerrar_sessao("jwt-real", escopo="invalido")  # type: ignore[arg-type]
 
-        assert srv.requisicoes[0]["metodo"] == "POST"
-        assert srv.requisicoes[0]["caminho"] == "/auth/v1/logout?scope=local"
-        assert srv.requisicoes[1]["caminho"] == "/auth/v1/logout?scope=global"
+        assert srv.requisicoes[0].metodo == "POST"
+        assert srv.requisicoes[0].caminho_completo == "/auth/v1/logout?scope=local"
+        assert srv.requisicoes[1].caminho_completo == "/auth/v1/logout?scope=global"
 
     def teste_eh_erro_rede_offline_distingue_transporte_de_erro_http(self) -> None:
         assert eh_erro_rede_offline(requests.ConnectionError("DNS fail")) is True
@@ -738,12 +750,12 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
         em `GET /auth/v1/user` quando o JWT expira; `codigo_erro` deve preservar `"bad_jwt"`,
         e `eh_erro_jwt_ou_sessao_expirada` deve distinguir auth 403/bad_jwt de RLS 403/42501.
         """
-        from editor.core.cliente_auth_supabase import eh_erro_jwt_ou_sessao_expirada
-
-        def _responder_gotrue_403(_req: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-            return (
-                403,
-                {
+        with ServidorHttpCoreFake() as srv:
+            srv.adicionar_resposta(
+                "GET",
+                "/auth/v1/user",
+                status=403,
+                corpo_json={
                     "code": 403,
                     "error_code": "bad_jwt",
                     "msg": (
@@ -752,8 +764,6 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
                     ),
                 },
             )
-
-        with _ServidorSupabaseLocal(_responder_gotrue_403) as srv:
             cli = ClienteAuthSupabase(url_supabase=srv.url_base, chave_publica="sb_pub_local")
             with pytest.raises(ErroAutenticacaoSupabase) as exc_403:
                 cli.obter_usuario_atual("jwt-expirado")
@@ -798,4 +808,4 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
             )
             is False
         )
-        assert eh_erro_jwt_ou_sessao_expirada(RuntimeError("outro")) is False
+        assert eh_erro_jwt_ou_sessao_expirada(RuntimeError("Outro erro")) is False

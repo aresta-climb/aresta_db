@@ -5,14 +5,16 @@
 Componente visual para seleção e arrastar e soltar (Drag & Drop) de imagens.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QImage, QMouseEvent, QPixmap
-from PySide6.QtWidgets import QFileDialog, QLabel, QRubberBand, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QRubberBand, QVBoxLayout, QWidget
 
 from editor.core.telemetria import reportar_erro
 from editor.views.dialogos_mensagem import exibir_aviso
+from editor.views.dialogos_sistema import selecionar_arquivo_abrir
 
 EXTENSOES_IMAGEM_SUPORTADAS: tuple[str, ...] = (
     ".png",
@@ -91,7 +93,7 @@ class AreaDropImagem(QWidget):
                 self.rubber_band.show()
                 return
 
-            arquivo, _ = QFileDialog.getOpenFileName(
+            arquivo, _ = selecionar_arquivo_abrir(
                 self,
                 "Selecionar Imagem",
                 "",
@@ -188,7 +190,12 @@ class AreaDropImagem(QWidget):
             self.label_info.hide()
             self.label_preview.show()
 
-    def processar_caminho(self, caminho_arquivo: str | Path) -> None:
+    def processar_caminho(
+        self,
+        caminho_arquivo: str | Path,
+        *,
+        leitor_bytes: Callable[[Path], bytes] = Path.read_bytes,
+    ) -> None:
         caminho = Path(caminho_arquivo)
         if not caminho.exists() or not caminho.is_file():
             exibir_aviso(
@@ -210,7 +217,7 @@ class AreaDropImagem(QWidget):
             )
             return
         try:
-            self.definir_preview_bytes(caminho.read_bytes())
+            self.definir_preview_bytes(leitor_bytes(caminho))
         except Exception as exc:
             reportar_erro(
                 exc,

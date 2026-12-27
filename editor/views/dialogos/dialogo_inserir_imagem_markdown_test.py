@@ -7,6 +7,7 @@ from PySide6.QtCore import QMimeData, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QImage
 
 from editor.views.dialogos.dialogo_inserir_imagem_markdown import DialogoInserirImagemMarkdown
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 
 
 def test_dialogo_galeria_listagem_e_busca(qapp, tmp_path):
@@ -48,11 +49,7 @@ def test_dialogo_galeria_listagem_e_busca(qapp, tmp_path):
     assert dialogo.obter_nome_imagem() == "setor_bloco_a.webp"
 
 
-def test_dialogo_galeria_legenda_obrigatoria(qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
-
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: None)
-
+def test_dialogo_galeria_legenda_obrigatoria(qapp, tmp_path):
     pasta_imagens = tmp_path / "imagens"
     pasta_imagens.mkdir(parents=True, exist_ok=True)
 
@@ -66,7 +63,8 @@ def test_dialogo_galeria_legenda_obrigatoria(qapp, tmp_path, monkeypatch):
 
     # Sem legenda, botão Inserir deve estar desabilitado
     assert dialogo.btn_inserir.isEnabled() is False
-    dialogo.accept()
+    with usar_dialogos_sistema_fake():
+        dialogo.accept()
     assert dialogo.result() == 0  # Não aceita
 
     # Digita legenda
@@ -238,7 +236,7 @@ def test_dialogo_area_drop_drag_and_drop_events(qapp, tmp_path):
     assert dialogo.input_nome_arquivo.text() == "drop_teste.webp"
 
 
-def test_dialogo_area_drop_mouse_press_qfiledialog(qapp, tmp_path, monkeypatch):
+def test_dialogo_area_drop_mouse_press_qfiledialog(qapp, tmp_path):
     caminho_img = tmp_path / "arquivo_dialogo.png"
     img = QImage(50, 50, QImage.Format.Format_RGB32)
     img.save(str(caminho_img), "PNG")
@@ -246,17 +244,13 @@ def test_dialogo_area_drop_mouse_press_qfiledialog(qapp, tmp_path, monkeypatch):
     dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
     area = dialogo.area_drop
 
-    from PySide6.QtWidgets import QFileDialog
-
-    monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", lambda *args, **kwargs: (str(caminho_img), "PNG")
-    )
-
     class FakeMouseEvent:
         def button(self):
             return Qt.MouseButton.LeftButton
 
-    area.mousePressEvent(FakeMouseEvent())
+    with usar_dialogos_sistema_fake() as dialogos:
+        dialogos.enfileirar_arquivo_abrir(str(caminho_img), "PNG")
+        area.mousePressEvent(FakeMouseEvent())
     assert dialogo.input_nome_arquivo.text() == "arquivo_dialogo.webp"
 
 
@@ -277,19 +271,16 @@ def test_dialogo_pasta_imagens_inexistente(qapp, tmp_path):
     assert dialogo.lista_imagens.count() == 0
 
 
-def test_dialogo_area_drop_imagem_invalida(qapp, tmp_path, monkeypatch):
+def test_dialogo_area_drop_imagem_invalida(qapp, tmp_path):
     caminho_txt = tmp_path / "fake.png"
     caminho_txt.write_text("not an image")
 
     dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
     area = dialogo.area_drop
 
-    avisos = []
-    from PySide6.QtWidgets import QMessageBox
-
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: avisos.append(True))
-    area.processar_caminho(str(caminho_txt))
-    assert len(avisos) == 1
+    with usar_dialogos_sistema_fake() as dialogos:
+        area.processar_caminho(str(caminho_txt))
+        assert len(dialogos.avisos) == 1
 
     # processar_qimage com QImage nula
     qimg_nula = QImage()
@@ -396,11 +387,7 @@ def test_dialogo_galeria_lista_imagens_em_memoria(qapp, tmp_path):
     assert dialogo.lista_imagens.item(0).text() == "apenas_na_ram.webp"
 
 
-def test_dialogo_area_drop_clique_cancelado(qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QFileDialog
-
-    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: ("", ""))
-
+def test_dialogo_area_drop_clique_cancelado(qapp, tmp_path):
     dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
     from PySide6.QtCore import QPointF, Qt
     from PySide6.QtGui import QMouseEvent
@@ -413,21 +400,16 @@ def test_dialogo_area_drop_clique_cancelado(qapp, tmp_path, monkeypatch):
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
     )
-    dialogo.area_drop.mousePressEvent(event)
+    with usar_dialogos_sistema_fake():
+        dialogo.area_drop.mousePressEvent(event)
     assert dialogo.fonte_imagem_importacao is None
 
 
-def test_dialogo_area_drop_clique_selecionado(qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QFileDialog
-
+def test_dialogo_area_drop_clique_selecionado(qapp, tmp_path):
     arquivo_png = tmp_path / "selecionado.png"
     img = QImage(20, 20, QImage.Format.Format_RGB32)
     img.save(str(arquivo_png), "PNG")
 
-    monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", lambda *args, **kwargs: (str(arquivo_png), "PNG")
-    )
-
     dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
     from PySide6.QtCore import QPointF, Qt
     from PySide6.QtGui import QMouseEvent
@@ -440,11 +422,13 @@ def test_dialogo_area_drop_clique_selecionado(qapp, tmp_path, monkeypatch):
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
     )
-    dialogo.area_drop.mousePressEvent(event)
+    with usar_dialogos_sistema_fake() as dialogos:
+        dialogos.enfileirar_arquivo_abrir(str(arquivo_png), "PNG")
+        dialogo.area_drop.mousePressEvent(event)
     assert dialogo.fonte_imagem_importacao == str(arquivo_png)
 
 
-def test_dialogo_cabecalho_botao_selecionar(qapp, tmp_path, monkeypatch):
+def test_dialogo_cabecalho_botao_selecionar(qapp, tmp_path):
     caminho_img = tmp_path / "foto_cabecalho.png"
     img = QImage(30, 30, QImage.Format.Format_RGB32)
     img.save(str(caminho_img), "PNG")
@@ -453,12 +437,9 @@ def test_dialogo_cabecalho_botao_selecionar(qapp, tmp_path, monkeypatch):
     assert hasattr(dialogo, "btn_selecionar")
     assert dialogo.btn_selecionar.text() == "Selecionar Imagem..."
 
-    from PySide6.QtWidgets import QFileDialog
-
-    monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", lambda *args, **kwargs: (str(caminho_img), "PNG")
-    )
-    dialogo.btn_selecionar.click()
+    with usar_dialogos_sistema_fake() as dialogos:
+        dialogos.enfileirar_arquivo_abrir(str(caminho_img), "PNG")
+        dialogo.btn_selecionar.click()
 
     assert dialogo.input_nome_arquivo.text() == "foto_cabecalho.webp"
 
@@ -522,90 +503,67 @@ def test_dialogo_obter_bytes_e_dimensoes(qapp, tmp_path):
     assert dialogo.obter_dimensoes_imagem() == (64, 32)
 
 
-def test_dialogo_carregar_arquivo_inexistente_ou_erro(qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
-
-    avisos = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: avisos.append(True))
-
-    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
-    # Arquivo inexistente
-    dialogo.carregar_imagem_arquivo(tmp_path / "nao_existe.png")
-    assert len(avisos) == 1
-
-    # Erro de leitura
+def test_dialogo_carregar_arquivo_inexistente_ou_erro(qapp, tmp_path):
     arquivo_bloqueado = tmp_path / "arquivo_bloqueado.png"
     arquivo_bloqueado.write_bytes(b"dummy")
-    orig_read = Path.read_bytes
 
-    def falha_leitura_arquivo(self):
-        if "arquivo_bloqueado" in str(self):
+    def falha_leitura_arquivo(caminho: Path) -> bytes:
+        if "arquivo_bloqueado" in str(caminho):
             raise OSError("Falha de IO")
-        return orig_read(self)
+        return caminho.read_bytes()
 
-    monkeypatch.setattr(Path, "read_bytes", falha_leitura_arquivo)
-    dialogo.carregar_imagem_arquivo(arquivo_bloqueado)
-    assert len(avisos) == 2
+    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path, leitor_bytes=falha_leitura_arquivo)
+    with usar_dialogos_sistema_fake() as dialogos:
+        # Arquivo inexistente
+        dialogo.carregar_imagem_arquivo(tmp_path / "nao_existe.png")
+        assert len(dialogos.avisos) == 1
+
+        # Erro de leitura
+        dialogo.carregar_imagem_arquivo(arquivo_bloqueado)
+        assert len(dialogos.avisos) == 2
 
 
-def test_dialogo_heic_sem_suporte(qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
-
-    import editor.views.dialogos.dialogo_inserir_imagem_markdown as dim
-
-    avisos = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: avisos.append(True))
-    monkeypatch.setattr(dim, "garantir_suporte_heif", lambda: False)
-
-    dialogo = dim.DialogoInserirImagemMarkdown(caminho_db=tmp_path)
-    # Simula bytes com ftyp heic
+def test_dialogo_heic_sem_suporte(qapp, tmp_path):
+    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path, suporte_heif=lambda: False)
     bytes_fake_heic = b"\x00\x00\x00\x18ftypheic" + b"\x00" * 30
-    dialogo.carregar_imagem_bytes(bytes_fake_heic, nome_sugerido_origem="foto.heic")
-    assert len(avisos) == 1
+    with usar_dialogos_sistema_fake() as dialogos:
+        dialogo.carregar_imagem_bytes(bytes_fake_heic, nome_sugerido_origem="foto.heic")
+        assert len(dialogos.avisos) == 1
 
 
-def test_dialogo_imagem_inicial_caminho_com_excecao(qapp, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
-
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: None)
-
+def test_dialogo_imagem_inicial_caminho_com_excecao(qapp, tmp_path):
     caminho = tmp_path / "caminho_estranho.webp"
     img = QImage(20, 20, QImage.Format.Format_RGB32)
     img.save(str(caminho), "WEBP")
 
-    orig_resolve = Path.resolve
-
-    def falha_resolve(self, *args, **kwargs):
-        if "caminho_estranho" in str(self):
+    def falha_resolve(p: Path) -> Path:
+        if "caminho_estranho" in str(p):
             raise ValueError("Erro simulado")
-        return orig_resolve(self, *args, **kwargs)
+        return p.resolve()
 
-    monkeypatch.setattr(Path, "resolve", falha_resolve)
-
-    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path, imagem_inicial=caminho)
+    with usar_dialogos_sistema_fake():
+        dialogo = DialogoInserirImagemMarkdown(
+            caminho_db=tmp_path, imagem_inicial=caminho, resolvedor_caminho=falha_resolve
+        )
     assert dialogo.tab_widget.currentIndex() == 0
 
 
-def test_dialogo_carregar_imagens_existentes_com_erro_de_leitura(qapp, tmp_path, monkeypatch):
+def test_dialogo_carregar_imagens_existentes_com_erro_de_leitura(qapp, tmp_path):
     pasta_img = tmp_path / "imagens"
     pasta_img.mkdir(parents=True, exist_ok=True)
     (pasta_img / "quebrada.webp").write_bytes(b"dados")
 
-    orig_read_exist = Path.read_bytes
-
-    def falha_leitura(self):
-        if self.name == "quebrada.webp":
+    def falha_leitura(caminho: Path) -> bytes:
+        if caminho.name == "quebrada.webp":
             raise PermissionError("Sem permissão")
-        return orig_read_exist(self)
+        return caminho.read_bytes()
 
-    monkeypatch.setattr(Path, "read_bytes", falha_leitura)
-
-    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
+    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path, leitor_bytes=falha_leitura)
     dialogo.tab_widget.setCurrentIndex(1)
     assert dialogo.lista_imagens.count() == 0
 
 
-def test_dialogo_markdown_abertura_lazy_sem_carregar_galeria_no_init(qapp, tmp_path, monkeypatch):
+def test_dialogo_markdown_abertura_lazy_sem_carregar_galeria_no_init(qapp, tmp_path):
     from editor.views.dialogos.componentes_dialogo_imagem import (
         limpar_cache_miniaturas_imagem,
     )
@@ -617,16 +575,13 @@ def test_dialogo_markdown_abertura_lazy_sem_carregar_galeria_no_init(qapp, tmp_p
     img.fill(0x112233)
     img.save(str(pasta_img / "foto_lazy.webp"), "WEBP")
 
-    leituras_disco = []
-    orig_read_bytes = Path.read_bytes
+    leituras_disco: list[str] = []
 
-    def contar_read_bytes(self: Path) -> bytes:
-        leituras_disco.append(self.name)
-        return orig_read_bytes(self)
+    def contar_read_bytes(caminho: Path) -> bytes:
+        leituras_disco.append(caminho.name)
+        return caminho.read_bytes()
 
-    monkeypatch.setattr(Path, "read_bytes", contar_read_bytes)
-
-    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
+    dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path, leitor_bytes=contar_read_bytes)
     assert dialogo._galeria_carregada is False
     assert dialogo.lista_imagens.count() == 0
     assert leituras_disco == []
@@ -638,13 +593,13 @@ def test_dialogo_markdown_abertura_lazy_sem_carregar_galeria_no_init(qapp, tmp_p
     assert len(leituras_disco) == 1
 
     # Segunda instância do diálogo reutiliza o cache de miniaturas sem reler do disco
-    dialogo_2 = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
+    dialogo_2 = DialogoInserirImagemMarkdown(caminho_db=tmp_path, leitor_bytes=contar_read_bytes)
     dialogo_2.tab_widget.setCurrentIndex(1)
     assert dialogo_2.lista_imagens.count() == 1
     assert len(leituras_disco) == 1
 
 
-def test_dialogo_markdown_recorte_interativo_e_reversao(qapp, tmp_path, monkeypatch):
+def test_dialogo_markdown_recorte_interativo_e_reversao(qapp, tmp_path):
     from PySide6.QtCore import QPoint
 
     dialogo_vazio = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
@@ -731,3 +686,10 @@ def test_dialogo_markdown_ignora_imagens_tombstonadas_na_galeria_e_nome_unico(qa
     dialogo.input_legenda.setText("Nova foto")
     assert dialogo.btn_inserir.isEnabled() is True
     assert dialogo.rotulo_aviso.text() == ""
+
+    # Imagem presente apenas em memória gera sufixo incremental no nome sugerido
+    model.definir_imagem_memoria("imagens/somente_memoria.webp", b"RIFF")
+    caminho_nova = tmp_path / "somente_memoria.png"
+    img.save(str(caminho_nova), "PNG")
+    dialogo.carregar_imagem_arquivo(caminho_nova)
+    assert dialogo.input_nome_arquivo.text() == "somente_memoria_1.webp"

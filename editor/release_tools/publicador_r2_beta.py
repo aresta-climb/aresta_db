@@ -10,12 +10,14 @@ import json
 import os
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 BUCKET_PADRAO: str = "aresta-serving"
 PREFIXO_PADRAO: str = "editor-beta"
 URI_BASE_PADRAO: str = "https://serving.arestaclimb.com/editor-beta"
+URL_API_CLOUDFLARE_PADRAO: str = "https://api.cloudflare.com/client/v4"
 
 
 def determinar_tipo_conteudo(caminho: Path) -> str:
@@ -40,6 +42,9 @@ class PublicadorR2Beta:
         zone_id: str | None = None,
         api_token: str | None = None,
         uri_base: str = URI_BASE_PADRAO,
+        *,
+        url_api_cloudflare: str = URL_API_CLOUDFLARE_PADRAO,
+        fabrica_cliente_s3: Callable[..., Any] | None = None,
     ) -> None:
         self.bucket = bucket
         self.zone_id = zone_id or os.environ.get("CLOUDFLARE_ZONE_ID")
@@ -49,6 +54,8 @@ class PublicadorR2Beta:
             or os.environ.get("CLOUDFLARE_API_TOKEN")
         )
         self.uri_base = uri_base.rstrip("/")
+        self._url_api_cloudflare = url_api_cloudflare.rstrip("/")
+        self._fabrica_cliente_s3 = fabrica_cliente_s3
         self._cliente_s3 = cliente_s3
 
     @property
@@ -73,7 +80,8 @@ class PublicadorR2Beta:
                 "CLOUDFLARE_S3_SECRET_ACCESS_KEY"
             )
 
-            self._cliente_s3 = boto3.client(
+            fabrica = self._fabrica_cliente_s3 or boto3.client
+            self._cliente_s3 = fabrica(
                 "s3",
                 endpoint_url=endpoint,
                 aws_access_key_id=access_key,
@@ -106,7 +114,7 @@ class PublicadorR2Beta:
         if not self.zone_id or not self.api_token:
             raise ValueError("Credenciais da Cloudflare ausentes (zone_id ou api_token).")
 
-        url_api = f"https://api.cloudflare.com/client/v4/zones/{self.zone_id}/purge_cache"
+        url_api = f"{self._url_api_cloudflare}/zones/{self.zone_id}/purge_cache"
         payload = json.dumps({"files": urls}).encode("utf-8")
         requisicao = urllib.request.Request(
             url_api,

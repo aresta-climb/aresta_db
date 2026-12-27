@@ -5,12 +5,24 @@
 Testes unitários para a CLI de geração do feed Sparkle (appcast.xml) macOS.
 """
 
+import base64
+import importlib
+import re
+import sys
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric import ed25519
 
+from editor.release_tools import gerar_feed_sparkle_cli
 from editor.release_tools.gerar_feed_sparkle_cli import main
+
+
+def _gerar_par_chaves_ed25519() -> tuple[str, ed25519.Ed25519PublicKey]:
+    """Gera um par de chaves Ed25519 real em memória para testes de assinatura Sparkle."""
+    chave_privada = ed25519.Ed25519PrivateKey.generate()
+    chave_privada_b64 = base64.b64encode(chave_privada.private_bytes_raw()).decode("ascii")
+    return chave_privada_b64, chave_privada.public_key()
 
 
 def test_gerar_feed_sparkle_cli_multi_arquitetura_sucesso(tmp_path: Path) -> None:
@@ -45,66 +57,65 @@ def test_gerar_feed_sparkle_cli_multi_arquitetura_sucesso(tmp_path: Path) -> Non
 def test_gerar_feed_sparkle_cli_com_chave_privada_e_forcar_atualizacao(
     tmp_path: Path,
 ) -> None:
-    """Valida assinatura com chave privada informada e inclusão de criticalUpdate."""
+    """Valida assinatura Ed25519 real com chave privada informada e inclusão de criticalUpdate."""
     dist_dir = tmp_path / "dist"
     dist_dir.mkdir()
-    (dist_dir / "EditorAresta-1.0.0-arm64.dmg").write_bytes(b"ARM_DATA")
+    conteudo_dmg = b"ARM_DATA"
+    (dist_dir / "EditorAresta-1.0.0-arm64.dmg").write_bytes(conteudo_dmg)
 
+    chave_privada_b64, chave_publica = _gerar_par_chaves_ed25519()
     saida_xml = tmp_path / "custom_feed.xml"
 
-    with patch(
-        "editor.release_tools.gerar_feed_sparkle_cli.assinar_arquivo_ed25519",
-        return_value="CHAVE_ASSINADA_TESTE",
-    ) as mock_assinar:
-        codigo = main(
-            [
-                "--versao",
-                "1.0.0",
-                "--diretorio-dist",
-                str(dist_dir),
-                "--saida",
-                str(saida_xml),
-                "--chave-privada",
-                "CHAVE_PRIVADA_MOCK",
-                "--forcar-atualizacao",
-            ]
-        )
+    codigo = main(
+        [
+            "--versao",
+            "1.0.0",
+            "--diretorio-dist",
+            str(dist_dir),
+            "--saida",
+            str(saida_xml),
+            "--chave-privada",
+            chave_privada_b64,
+            "--forcar-atualizacao",
+        ]
+    )
 
-        assert codigo == 0
-        mock_assinar.assert_called_once()
-        conteudo = saida_xml.read_text(encoding="utf-8")
-        assert 'sparkle:edSignature="CHAVE_ASSINADA_TESTE"' in conteudo
-        assert "<sparkle:criticalUpdate" in conteudo
+    assert codigo == 0
+    conteudo = saida_xml.read_text(encoding="utf-8")
+    match_sig = re.search(r'sparkle:edSignature="([^"]+)"', conteudo)
+    assert match_sig is not None
+    chave_publica.verify(base64.b64decode(match_sig.group(1)), conteudo_dmg)
+    assert "<sparkle:criticalUpdate" in conteudo
 
 
 def test_gerar_feed_sparkle_cli_com_variaveis_de_ambiente(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Valida consumo de variáveis de ambiente para chave e flag de atualização."""
+    """Valida consumo de variáveis de ambiente para chave Ed25519 e flag de atualização."""
     dist_dir = tmp_path / "dist"
     dist_dir.mkdir()
-    (dist_dir / "EditorAresta-1.0.0-intel.dmg").write_bytes(b"INTEL_DATA")
+    conteudo_dmg = b"INTEL_DATA"
+    (dist_dir / "EditorAresta-1.0.0-intel.dmg").write_bytes(conteudo_dmg)
 
-    monkeypatch.setenv("SPARKLE_ED25519_PRIVATE_KEY", "CHAVE_ENV")
+    chave_privada_b64, chave_publica = _gerar_par_chaves_ed25519()
+    monkeypatch.setenv("SPARKLE_ED25519_PRIVATE_KEY", chave_privada_b64)
     monkeypatch.setenv("FORCAR_ATUALIZACAO", "false")
 
-    with patch(
-        "editor.release_tools.gerar_feed_sparkle_cli.assinar_arquivo_ed25519",
-        return_value="SIG_ENV",
-    ):
-        codigo = main(
-            [
-                "--versao",
-                "1.0.0",
-                "--diretorio-dist",
-                str(dist_dir),
-            ]
-        )
+    codigo = main(
+        [
+            "--versao",
+            "1.0.0",
+            "--diretorio-dist",
+            str(dist_dir),
+        ]
+    )
 
-        assert codigo == 0
-        xml = (dist_dir / "appcast.xml").read_text(encoding="utf-8")
-        assert "SIG_ENV" in xml
-        assert "<sparkle:criticalUpdate" not in xml
+    assert codigo == 0
+    xml = (dist_dir / "appcast.xml").read_text(encoding="utf-8")
+    match_sig = re.search(r'sparkle:edSignature="([^"]+)"', xml)
+    assert match_sig is not None
+    chave_publica.verify(base64.b64decode(match_sig.group(1)), conteudo_dmg)
+    assert "<sparkle:criticalUpdate" not in xml
 
 
 def test_gerar_feed_sparkle_cli_fallback_dmg_legado(tmp_path: Path) -> None:
@@ -172,40 +183,15 @@ def test_gerar_feed_sparkle_cli_sem_nenhum_dmg_lanca_erro(tmp_path: Path) -> Non
         )
 
 
-def test_gerar_feed_sparkle_cli_execucao_modulo_principal(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Valida execução direta do script via runpy (__main__)."""
-    import runpy
-    import sys
-
-    dist_dir = tmp_path / "dist_macos"
-    dist_dir.mkdir()
-    (dist_dir / "EditorAresta-0.5.14-arm64.dmg").write_bytes(b"ARM_DATA")
-
-    caminho_script = Path(__file__).parent / "gerar_feed_sparkle_cli.py"
-    raiz_repo = str(caminho_script.resolve().parent.parent.parent)
-
-    monkeypatch.setattr(
-        "sys.argv",
-        [
-            "gerar_feed_sparkle_cli.py",
-            "--versao",
-            "0.5.14",
-            "--diretorio-dist",
-            str(dist_dir),
-        ],
-    )
-
-    # Simula raiz ausente no sys.path inicial
-    monkeypatch.setattr(
-        sys,
-        "path",
-        [p for p in sys.path if p != raiz_repo],
-    )
-
-    with pytest.raises(SystemExit) as exc_info:
-        runpy.run_path(str(caminho_script), run_name="__main__")
-
-    assert exc_info.value.code == 0
-    assert (dist_dir / "appcast.xml").exists()
+def test_gerar_feed_sparkle_cli_bootstrap_sys_path() -> None:
+    """Garante inserção da raiz do repositório no sys.path ao importar com sys.path reduzido."""
+    raiz_repo = str(Path(gerar_feed_sparkle_cli.__file__).resolve().parents[2])
+    sys_path_original = list(sys.path)
+    try:
+        sys.path[:] = [p for p in sys.path if p != raiz_repo]
+        importlib.reload(gerar_feed_sparkle_cli)
+        assert sys.path[0] == raiz_repo
+        importlib.reload(gerar_feed_sparkle_cli)
+        assert raiz_repo in sys.path
+    finally:
+        sys.path[:] = sys_path_original

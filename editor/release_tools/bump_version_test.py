@@ -234,18 +234,15 @@ def test_bump_version_lockfile_versao_antes_do_nome_menor_ou_igual(tmp_path):
         bump_version_lockfile(arquivo_lock, "1.4.0")
 
 
-def test_main_cli_com_um_argumento(tmp_path, monkeypatch):
+def test_main_cli_com_um_argumento(tmp_path: Path) -> None:
     pasta_core = tmp_path / "editor" / "core"
     pasta_core.mkdir(parents=True)
     arquivo_version = pasta_core / "version.py"
     arquivo_version.write_text('VERSION = "1.0.0"\n', encoding="utf-8")
 
-    from editor.release_tools import bump_version
-
-    monkeypatch.setattr(bump_version, "sincronizar_versoes", lambda v: [arquivo_version])
-
-    codigo = main(["1.2.0"])
+    codigo = main(["1.2.0"], raiz=tmp_path)
     assert codigo == 0
+    assert 'VERSION = "1.2.0"' in arquivo_version.read_text(encoding="utf-8")
 
 
 def test_main_cli_sincroniza_a_partir_de_version_py(tmp_path):

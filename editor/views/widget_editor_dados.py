@@ -43,7 +43,6 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFrame,
     QHBoxLayout,
-    QInputDialog,
     QLabel,
     QLineEdit,
     QMenu,
@@ -2176,7 +2175,9 @@ class WidgetFormularioPadrao(QStackedWidget):
                     mapa_opcoes[label] = f
 
                 if opcoes:
-                    item_escolhido, ok = QInputDialog.getItem(
+                    from editor.views.dialogos_sistema import solicitar_item
+
+                    item_escolhido, ok = solicitar_item(
                         self,
                         "Escolher Opção",
                         f"Escolha o tipo para {oneof.name.replace('_', ' ').capitalize()}:",

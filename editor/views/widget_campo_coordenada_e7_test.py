@@ -2,10 +2,11 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import pytest
-from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt, QTimer
 from PySide6.QtGui import QWheelEvent
-from PySide6.QtWidgets import QApplication, QDialog, QDoubleSpinBox, QLineEdit
+from PySide6.QtWidgets import QApplication, QDoubleSpinBox, QLineEdit
 
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 from editor.views.widget_campo_coordenada_e7 import (
     DialogoConfirmarCoordenadas,
     TipoCoordenada,
@@ -168,44 +169,45 @@ class TestWidgetCampoCoordenadaE7:
         assert widget.obter_valor_graus() == pytest.approx(-43.521234)
         assert widget.obter_valor_e7() == -435212340
 
-    def test_colar_par_coordenadas_abre_dialogo(self, qtbot, monkeypatch):
+    def test_colar_par_coordenadas_abre_dialogo(self, qtbot):
         widget = WidgetCampoCoordenadaE7(tipo=TipoCoordenada.LATITUDE, valor_e7=None)
         qtbot.addWidget(widget)
 
-        dialogo_aberto = []
+        dialogo_aberto: list[DialogoConfirmarCoordenadas] = []
 
-        def mock_executar_dialogo(dialogo):
-            dialogo_aberto.append(dialogo)
-            return QDialog.DialogCode.Accepted
-
-        monkeypatch.setattr(
-            DialogoConfirmarCoordenadas, "exec", lambda self: mock_executar_dialogo(self)
-        )
+        def _aceitar_modal() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, DialogoConfirmarCoordenadas):
+                dialogo_aberto.append(modal)
+                modal.accept()
 
         callback_par_chamado = []
         widget.ao_receber_par_coordenadas = lambda lat_e7, lon_e7: callback_par_chamado.append(
             (lat_e7, lon_e7)
         )
 
+        QTimer.singleShot(15, _aceitar_modal)
         sucesso = widget.processar_texto_colado("-19.898028, -43.521234")
         assert sucesso is True
         assert len(dialogo_aberto) == 1
         assert callback_par_chamado == [(-198980280, -435212340)]
         assert widget.obter_valor_graus() == pytest.approx(-19.898028)
 
-    def test_colar_par_coordenadas_em_longitude(self, qtbot, monkeypatch):
+    def test_colar_par_coordenadas_em_longitude(self, qtbot):
         widget = WidgetCampoCoordenadaE7(tipo=TipoCoordenada.LONGITUDE, valor_e7=None)
         qtbot.addWidget(widget)
 
-        monkeypatch.setattr(
-            DialogoConfirmarCoordenadas, "exec", lambda self: QDialog.DialogCode.Accepted
-        )
+        def _aceitar_modal() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, DialogoConfirmarCoordenadas):
+                modal.accept()
 
         callback_par_chamado = []
         widget.ao_receber_par_coordenadas = lambda lat_e7, lon_e7: callback_par_chamado.append(
             (lat_e7, lon_e7)
         )
 
+        QTimer.singleShot(15, _aceitar_modal)
         sucesso = widget.processar_texto_colado("-19.898028, -43.521234")
         assert sucesso is True
         assert widget.obter_valor_graus() == pytest.approx(-43.521234)
@@ -228,58 +230,43 @@ class TestWidgetCampoCoordenadaE7:
         assert dialogo.obter_latitude() == pytest.approx(-19.898028)
         assert dialogo.obter_longitude() == pytest.approx(-43.521234)
 
-    def test_abrir_google_maps_latitude_e_longitude(self, qtbot, monkeypatch):
+    def test_abrir_google_maps_latitude_e_longitude(self, qtbot):
         widget = WidgetCampoCoordenadaE7(tipo=TipoCoordenada.LATITUDE, valor_e7=-198980280)
         widget.definir_longitude_contexto(-435212340)
         qtbot.addWidget(widget)
 
-        urls_abertas = []
-        from PySide6.QtGui import QDesktopServices
+        with usar_dialogos_sistema_fake() as dialogos:
+            widget.abrir_no_google_maps()
+            assert len(dialogos.urls_abertas) == 1
+            assert "-19.8980280,-43.5212340" in dialogos.urls_abertas[0]
 
-        monkeypatch.setattr(
-            QDesktopServices, "openUrl", lambda url: urls_abertas.append(url.toString())
-        )
-
-        widget.abrir_no_google_maps()
-        assert len(urls_abertas) == 1
-        assert "-19.8980280,-43.5212340" in urls_abertas[0]
-
-    def test_abrir_google_maps_longitude_contexto_latitude(self, qtbot, monkeypatch):
+    def test_abrir_google_maps_longitude_contexto_latitude(self, qtbot):
         widget = WidgetCampoCoordenadaE7(tipo=TipoCoordenada.LONGITUDE, valor_e7=-435212340)
         widget.definir_latitude_contexto(-198980280)
         qtbot.addWidget(widget)
 
-        urls_abertas = []
-        from PySide6.QtGui import QDesktopServices
+        with usar_dialogos_sistema_fake() as dialogos:
+            widget.abrir_no_google_maps()
+            assert len(dialogos.urls_abertas) == 1
+            assert "-19.8980280,-43.5212340" in dialogos.urls_abertas[0]
 
-        monkeypatch.setattr(
-            QDesktopServices, "openUrl", lambda url: urls_abertas.append(url.toString())
-        )
-
-        widget.abrir_no_google_maps()
-        assert len(urls_abertas) == 1
-        assert "-19.8980280,-43.5212340" in urls_abertas[0]
-
-    def test_abrir_google_maps_quando_vazio_nao_abre(self, qtbot, monkeypatch):
+    def test_abrir_google_maps_quando_vazio_nao_abre(self, qtbot):
         widget = WidgetCampoCoordenadaE7(tipo=TipoCoordenada.LATITUDE, valor_e7=None)
         qtbot.addWidget(widget)
 
-        urls_abertas = []
-        from PySide6.QtGui import QDesktopServices
+        with usar_dialogos_sistema_fake() as dialogos:
+            widget.abrir_no_google_maps()
+            assert dialogos.urls_abertas == []
 
-        monkeypatch.setattr(
-            QDesktopServices, "openUrl", lambda url: urls_abertas.append(url.toString())
-        )
-
-        widget.abrir_no_google_maps()
-        assert len(urls_abertas) == 0
-
-    def test_dialogo_rejeitado_e_texto_invalido(self, qtbot, monkeypatch):
+    def test_dialogo_rejeitado_e_texto_invalido(self, qtbot):
         widget = WidgetCampoCoordenadaE7(tipo=TipoCoordenada.LATITUDE, valor_e7=None)
         qtbot.addWidget(widget)
 
-        monkeypatch.setattr(
-            DialogoConfirmarCoordenadas, "exec", lambda self: QDialog.DialogCode.Rejected
-        )
+        def _rejeitar_modal() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, DialogoConfirmarCoordenadas):
+                modal.reject()
+
+        QTimer.singleShot(15, _rejeitar_modal)
         assert widget.processar_texto_colado("-19.898028, -43.521234") is False
         assert widget.processar_texto_colado("texto_totalmente_invalido") is False

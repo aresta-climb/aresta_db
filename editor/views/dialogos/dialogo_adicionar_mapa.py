@@ -12,6 +12,7 @@ Suporta modo de destino fixo (caminho_destino_fixo) e modo de substituição de 
 com opção de reajuste proporcional de POIs (chk_reescalar_pois).
 """
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +21,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -79,8 +79,15 @@ class DialogoAdicionarMapa(QDialog):
         qtd_pois_mapa: int = 0,
         titulo_janela: str | None = None,
         texto_botao_ok: str | None = None,
+        *,
+        leitor_bytes: Callable[[Path], bytes] = Path.read_bytes,
+        suporte_heif: Callable[[], bool] = garantir_suporte_heif,
+        compressor_webp: Callable[..., tuple[bytes, int, int]] = comprimir_imagem_para_bytes_webp,
     ) -> None:
         super().__init__(parent)
+        self._leitor_bytes = leitor_bytes
+        self._suporte_heif = suporte_heif
+        self._compressor_webp = compressor_webp
         self.db_dir: Path | None = Path(db_dir) if db_dir else None
         self.model: Any | None = model
         self.bytes_processados_webp: bytes | None = None
@@ -307,7 +314,10 @@ class DialogoAdicionarMapa(QDialog):
                     if chave_rel in imagens_removidas and chave_rel not in imagens_ram:
                         continue
                     icone = obter_icone_miniatura_imagem(
-                        arquivo.name, pasta_imagens=pasta_imagens, model=self.model
+                        arquivo.name,
+                        pasta_imagens=pasta_imagens,
+                        model=self.model,
+                        leitor_bytes=self._leitor_bytes,
                     )
                     if icone is not None:
                         item = QListWidgetItem(arquivo.name)
@@ -325,7 +335,10 @@ class DialogoAdicionarMapa(QDialog):
                         nome.lower().endswith(ext) for ext in extensoes
                     ):
                         icone = obter_icone_miniatura_imagem(
-                            nome, pasta_imagens=pasta_imagens, model=self.model
+                            nome,
+                            pasta_imagens=pasta_imagens,
+                            model=self.model,
+                            leitor_bytes=self._leitor_bytes,
                         )
                         if icone is not None:
                             item = QListWidgetItem(nome)
@@ -347,7 +360,10 @@ class DialogoAdicionarMapa(QDialog):
         if itens:
             nome_sel = str(itens[0].data(Qt.ItemDataRole.UserRole) or itens[0].text())
             bytes_brutos = obter_bytes_imagem_croqui(
-                nome_sel, pasta_imagens=pasta_imagens, model=self.model
+                nome_sel,
+                pasta_imagens=pasta_imagens,
+                model=self.model,
+                leitor_bytes=self._leitor_bytes,
             )
             if bytes_brutos:
                 self.nome_imagem_galeria_selecionada = nome_sel
@@ -380,7 +396,9 @@ class DialogoAdicionarMapa(QDialog):
         self._validar_estado()
 
     def _abrir_seletor_arquivos(self) -> None:
-        arquivo, _ = QFileDialog.getOpenFileName(
+        from editor.views.dialogos_sistema import selecionar_arquivo_abrir
+
+        arquivo, _ = selecionar_arquivo_abrir(
             self,
             "Selecionar Imagem do Mapa",
             "",
@@ -402,7 +420,7 @@ class DialogoAdicionarMapa(QDialog):
             return
 
         try:
-            bytes_originais = caminho.read_bytes()
+            bytes_originais = self._leitor_bytes(caminho)
             self.carregar_imagem_bytes(bytes_originais, nome_sugerido_origem=caminho.name)
         except Exception as e:
             exibir_aviso(
@@ -423,7 +441,7 @@ class DialogoAdicionarMapa(QDialog):
             eh_heic = (ext in (".heic", ".heif")) or (
                 len(bytes_originais) > 12 and b"ftyp" in bytes_originais[4:12]
             )
-            if eh_heic and not garantir_suporte_heif():
+            if eh_heic and not self._suporte_heif():
                 exibir_aviso(
                     self,
                     "Erro",
@@ -448,7 +466,7 @@ class DialogoAdicionarMapa(QDialog):
         self.btn_reverter_corte.setEnabled(False)
         self.btn_recortar.setEnabled(False)
 
-        bytes_webp, w_final, h_final = comprimir_imagem_para_bytes_webp(
+        bytes_webp, w_final, h_final = self._compressor_webp(
             bytes_originais,
             quality=self.qualidade_webp,
             max_area=self.max_area,

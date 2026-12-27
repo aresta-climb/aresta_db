@@ -11,8 +11,7 @@ e com suporte a estado nulo/vazio (onde 0 é uma coordenada válida).
 from collections.abc import Callable
 from enum import Enum
 
-from PySide6.QtCore import QUrl, Signal
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -310,4 +309,6 @@ class WidgetCampoCoordenadaE7(QWidget):
             )
         )
         url = gerar_url_google_maps(lat, lon)
-        QDesktopServices.openUrl(QUrl(url))
+        from editor.views.dialogos_sistema import abrir_url
+
+        abrir_url(url)

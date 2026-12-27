@@ -366,8 +366,11 @@ class ServicoSubmissao:
         url_supabase: str | None = None,
         chave_publica: str | None = None,
         cliente_auth: ClienteAuthSupabase | None = None,
-        tempo_limite_requisicao: int = _TEMPO_LIMITE_PR_PADRAO,
+        tempo_limite_requisicao: float = _TEMPO_LIMITE_PR_PADRAO,
         url_git_proxy: str | None = None,
+        *,
+        executor_push_remote: Callable[[pygit2.Remote, list[str], pygit2.RemoteCallbacks], None]
+        | None = None,
     ) -> None:
         self.caminho_repo_base: Path = (
             caminho_repo_base or GerenciadorCaminhos().obter_caminho_base_repo()
@@ -381,8 +384,11 @@ class ServicoSubmissao:
         self.cliente_auth: ClienteAuthSupabase = cliente_auth or ClienteAuthSupabase(
             url_supabase=self.url_supabase, chave_publica=self.chave_publica
         )
-        self.tempo_limite_requisicao: int = tempo_limite_requisicao
+        self.tempo_limite_requisicao: float = tempo_limite_requisicao
         self.url_git_proxy: str | None = url_git_proxy
+        self._executor_push_remote: (
+            Callable[[pygit2.Remote, list[str], pygit2.RemoteCallbacks], None] | None
+        ) = executor_push_remote
 
     def sincronizar_arquivos_croqui(self, origem: Path, destino_repo: Path, id_croqui: str) -> Path:
         """
@@ -544,15 +550,20 @@ class ServicoSubmissao:
         url_proxy = self.url_git_proxy or f"{self.url_supabase}{ROTA_GIT_PROXY_BASE}"
 
         try:
-            remote = repo.remotes["proxy"]
+            _ = repo.remotes["proxy"]
             repo.remotes.set_url("proxy", url_proxy)
+            remote = repo.remotes["proxy"]
         except (KeyError, ValueError):
             remote = repo.remotes.create("proxy", url_proxy)
 
         callbacks = self._obter_callbacks_push(jwt, callback_progresso)
         id_croqui_extraido = _extrair_id_croqui_da_branch(nome_branch)
         try:
-            remote.push([f"refs/heads/{nome_branch}"], callbacks=callbacks)
+            refspecs = [f"refs/heads/{nome_branch}"]
+            if self._executor_push_remote is not None:
+                self._executor_push_remote(remote, refspecs, callbacks)
+            else:
+                remote.push(refspecs, callbacks=callbacks)
             erros_ref = getattr(callbacks, "erros_referencia", None)
             if isinstance(erros_ref, dict) and erros_ref:
                 detalhes = "; ".join(f"{ref}: {motivo}" for ref, motivo in erros_ref.items())
@@ -602,7 +613,7 @@ class ServicoSubmissao:
         titulo: str,
         descricao: str,
         token_usuario_github: str | None = None,
-        tempo_limite: int | None = None,
+        tempo_limite: float | None = None,
     ) -> dict[str, Any]:
         """Dispara a criação/registro da Pull Request via Edge Function create-pr."""
         url_endpoint = f"{self.url_supabase}{ROTA_CRIAR_PULL_REQUEST}"

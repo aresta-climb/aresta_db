@@ -8,7 +8,7 @@ from pathlib import Path
 
 # Garante que a raiz do repositório esteja no sys.path para importação absoluta do módulo editor
 _raiz_repo = str(Path(__file__).resolve().parents[2])
-if _raiz_repo not in sys.path:  # pragma: no cover
+if _raiz_repo not in sys.path:
     sys.path.insert(0, _raiz_repo)
 
 from editor.release_tools.bump_version import SemVerError, compare_semver, validar_semver
@@ -128,5 +128,5 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
 
-if __name__ == "__main__":  # pragma: no cover
+if __name__ == "__main__":
     sys.exit(main())

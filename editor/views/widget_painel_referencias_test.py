@@ -123,35 +123,49 @@ def test_botoes_layout(qapp):
 
 
 def test_btn_remover_click(qapp):
-    """[TDD] Verifica se o clique na lixeira chama _confirmar_remover."""
-    from unittest.mock import MagicMock
+    """[TDD] Verifica se o clique na lixeira remove a referência via MapasController real."""
+    from PySide6.QtGui import QUndoStack
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_painel_referencias import PainelReferencias
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
 
-    painel = PainelReferencias(None)
-    mapa = croqui_pb2.Mapa()
-    mapa.referencias.add()
+    croqui = croqui_pb2.Croqui()
+    mapa = croqui.mapas_gerais.conteudo.mapas.add()
+    mapa.referencias.add(alvo_uid="uid_alvo_1")
 
-    painel.carregar_mapa(ReadOnlyProxy(mapa))
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+    painel = PainelReferencias(controller)
+    painel.carregar_mapa(model.obter_croqui_readonly().mapas_gerais.conteudo.mapas[0])
+
     card = painel.layout_cards.itemAt(0).widget()
-
-    painel._confirmar_remover = MagicMock()
-    card.btn_remover.clicked.emit()
-    painel._confirmar_remover.assert_called_once_with(0)
+    card.btn_remover.click()
+    assert len(mapa.referencias) == 0
 
 
 def test_excluir_referencia_limpa_modos_ativos(qapp):
-    """[TDD] Verifica se ao excluir uma referência, os modos câmera e linkagem são cancelados para evitar crashes."""
-    from unittest.mock import MagicMock
+    """[TDD] Verifica se ao excluir uma referência, os modos câmera e linkagem são cancelados."""
+    from PySide6.QtGui import QUndoStack
 
-    from editor.views.widget_painel_referencias import PainelReferencias
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
 
-    painel = PainelReferencias(None)
-    painel._limpar_modos_ativos = MagicMock()
-    painel._confirmar_remover(0)
-    painel._limpar_modos_ativos.assert_called_once()
+    croqui = croqui_pb2.Croqui()
+    mapa = croqui.mapas_gerais.conteudo.mapas.add()
+    mapa.referencias.add(alvo_uid="uid_alvo_1")
+
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+    painel = PainelReferencias(controller)
+    painel.carregar_mapa(model.obter_croqui_readonly().mapas_gerais.conteudo.mapas[0])
+
+    card = painel.layout_cards.itemAt(0).widget()
+    card.btn_vincular.setChecked(True)
+    assert painel.btn_ativo_link is not None
+
+    card.btn_remover.click()
+    assert painel.btn_ativo_link is None
+    assert painel.btn_ativo_camera is None
 
 
 def test_card_referencia_nao_tem_texto_referencia_x_e_tem_botao_lapis(qapp):
@@ -175,93 +189,96 @@ def test_card_referencia_nao_tem_texto_referencia_x_e_tem_botao_lapis(qapp):
 
 def test_adicionar_referencia_recusa_duplicada(qapp):
     """[TDD] Verifica se adicionar referência recusa caso o alvo já exista."""
-    from unittest.mock import MagicMock, patch
+    from PySide6.QtCore import QTimer
+    from PySide6.QtGui import QUndoStack
+    from PySide6.QtWidgets import QApplication
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_painel_referencias import PainelReferencias
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_busca_referencia import DialogoBuscaReferencia
+    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 
-    mapa = croqui_pb2.Mapa()
-    ref_existente = mapa.referencias.add()
-    ref_existente.alvo_uid = "uid_meu_alvo"
+    croqui = croqui_pb2.Croqui()
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Alvo"
+    setor.uid = "uid_meu_alvo"
+    mapa = setor.mapas.add()
+    mapa.referencias.add(alvo_uid="uid_meu_alvo")
 
-    controller = MagicMock()
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
     painel = PainelReferencias(controller)
-    painel.carregar_mapa(ReadOnlyProxy(mapa))
+    painel.carregar_mapa(model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0])
 
-    # Mock do dialogo para retornar o mesmo alvo
-    ref_nova = croqui_pb2.Mapa.Referencia()
-    ref_nova.alvo_uid = "uid_meu_alvo"
+    def _selecionar_e_aceitar() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoBuscaReferencia):
+            modal.lista_resultados.setCurrentRow(0)
+            modal.accept()
 
-    with (
-        patch("editor.views.widget_painel_referencias.DialogoBuscaReferencia") as MockDialogo,
-        patch("PySide6.QtWidgets.QMessageBox.warning") as MockWarning,
-    ):
-        mock_dlg_instance = MockDialogo.return_value
-        mock_dlg_instance.exec.return_value = True
-        mock_dlg_instance.obter_referencia.return_value = ref_nova
-
-        painel._ao_clicar_adicionar()
-
-        MockWarning.assert_called_once()
-        controller.adicionar_referencia.assert_not_called()
+    with usar_dialogos_sistema_fake() as dialogos:
+        QTimer.singleShot(15, _selecionar_e_aceitar)
+        painel.btn_add.click()
+        assert len(dialogos.avisos) == 1
+        assert "já existe" in dialogos.avisos[0].mensagem
+    assert len(mapa.referencias) == 1
 
 
 def test_editar_referencia_altera_alvo_e_recusa_duplicada(qapp):
     """[TDD] Verifica se editar a referência atualiza o alvo e recusa se houver duplicata."""
-    from unittest.mock import MagicMock, patch
+    from PySide6.QtCore import QTimer
+    from PySide6.QtGui import QUndoStack
+    from PySide6.QtWidgets import QApplication
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_painel_referencias import PainelReferencias
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_busca_referencia import DialogoBuscaReferencia
+    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 
-    mapa = croqui_pb2.Mapa()
-    ref1 = mapa.referencias.add()
-    ref1.alvo_uid = "uid_alvo1"
-    ref2 = mapa.referencias.add()
-    ref2.alvo_uid = "uid_alvo2"
+    croqui = croqui_pb2.Croqui()
+    s1 = croqui.setores_ou_grupos.add().setor.conteudo
+    s1.nome = "Setor 1"
+    s1.uid = "uid_alvo1"
+    s2 = croqui.setores_ou_grupos.add().setor.conteudo
+    s2.nome = "Setor 2"
+    s2.uid = "uid_alvo2"
+    s3 = croqui.setores_ou_grupos.add().setor.conteudo
+    s3.nome = "Setor 3"
+    s3.uid = "uid_alvo3"
+    mapa = s1.mapas.add()
+    mapa.referencias.add(alvo_uid="uid_alvo1")
+    mapa.referencias.add(alvo_uid="uid_alvo2")
 
-    controller = MagicMock()
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
     painel = PainelReferencias(controller)
-    proxy = ReadOnlyProxy(mapa)
+    proxy = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     painel.carregar_mapa(proxy)
 
+    def _escolher_texto(termo: str) -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoBuscaReferencia):
+            for i in range(modal.lista_resultados.count()):
+                if termo in modal.lista_resultados.item(i).text():
+                    modal.lista_resultados.setCurrentRow(i)
+                    break
+            modal.accept()
+
+    card0 = painel.layout_cards.itemAt(0).widget()
+
     # 1. Tentar editar alvo1 para alvo2 (duplicada)
-    ref_tentativa = croqui_pb2.Mapa.Referencia()
-    ref_tentativa.alvo_uid = "uid_alvo2"
-
-    with (
-        patch("editor.views.widget_painel_referencias.DialogoBuscaReferencia") as MockDialogo,
-        patch("PySide6.QtWidgets.QMessageBox.warning") as MockWarning,
-    ):
-        mock_dlg_instance = MockDialogo.return_value
-        mock_dlg_instance.exec.return_value = True
-        mock_dlg_instance.obter_referencia.return_value = ref_tentativa
-
-        painel._ao_clicar_editar_alvo(0, proxy.referencias[0])
-
-        MockWarning.assert_called_once()
-        controller.alterar_referencia.assert_not_called()
+    with usar_dialogos_sistema_fake() as dialogos:
+        QTimer.singleShot(15, lambda: _escolher_texto("Setor 2"))
+        card0.btn_editar_alvo.click()
+        assert len(dialogos.avisos) == 1
+        assert mapa.referencias[0].alvo_uid == "uid_alvo1"
 
     # 2. Tentar editar alvo1 para alvo3 (sucesso)
-    ref_tentativa.alvo_uid = "uid_alvo3"
-    with (
-        patch("editor.views.widget_painel_referencias.DialogoBuscaReferencia") as MockDialogo,
-        patch("PySide6.QtWidgets.QMessageBox.warning") as MockWarning,
-    ):
-        mock_dlg_instance = MockDialogo.return_value
-        mock_dlg_instance.exec.return_value = True
-        mock_dlg_instance.obter_referencia.return_value = ref_tentativa
-
-        painel._ao_clicar_editar_alvo(0, proxy.referencias[0])
-
-        MockWarning.assert_not_called()
-        controller.alterar_referencia.assert_called_once()
-        ref_antiga_passada = controller.alterar_referencia.call_args[0][2]
-        ref_nova_passada = controller.alterar_referencia.call_args[0][3]
-
-        assert ref_antiga_passada.alvo_uid == "uid_alvo1"
-        assert ref_nova_passada.alvo_uid == "uid_alvo3"
+    with usar_dialogos_sistema_fake() as dialogos:
+        QTimer.singleShot(15, lambda: _escolher_texto("Setor 3"))
+        card0.btn_editar_alvo.click()
+        assert dialogos.avisos == []
+        assert mapa.referencias[0].alvo_uid == "uid_alvo3"
 
 
 def test_card_referencia_exibe_preview_codenome_valido(qapp):
@@ -318,32 +335,35 @@ def test_card_referencia_exibe_aviso_sem_rotulo(qapp):
 
 
 def test_card_referencia_botao_inverter_chama_alterar_referencia(qapp):
-    """[TDD] Verifica se o clique em Inverter Ordem chama alterar_referencia com os IDs invertidos."""
-    from unittest.mock import MagicMock
+    """[TDD] Verifica se o clique em Inverter Ordem inverte os IDs via MapasController real."""
+    from PySide6.QtGui import QUndoStack
 
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_painel_referencias import PainelReferencias
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
 
-    mapa = croqui_pb2.Mapa()
+    croqui = croqui_pb2.Croqui()
+    mapa = croqui.mapas_gerais.conteudo.mapas.add()
     ref = mapa.referencias.add()
     ref.alvo_uid = "Via Teste"
     ref.pontos_uids.extend(["linha_21", "linha_18", "linha_9", "linha_16", "linha_12"])
 
-    controller = MagicMock()
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
     painel = PainelReferencias(controller)
-    proxy = ReadOnlyProxy(mapa)
+    proxy = model.obter_croqui_readonly().mapas_gerais.conteudo.mapas[0]
     painel.carregar_mapa(proxy)
 
     card = painel.layout_cards.itemAt(0).widget()
     assert hasattr(card, "btn_inverter")
 
     card.btn_inverter.click()
-
-    controller.alterar_referencia.assert_called_once()
-    args = controller.alterar_referencia.call_args[0]
-    msg_mapa, idx, ref_antiga, ref_nova = args
-    assert idx == 0
-    assert list(ref_nova.pontos_uids) == ["linha_12", "linha_16", "linha_9", "linha_18", "linha_21"]
+    assert list(mapa.referencias[0].pontos_uids) == [
+        "linha_12",
+        "linha_16",
+        "linha_9",
+        "linha_18",
+        "linha_21",
+    ]
 
 
 def test_inversao_ids_reversibilidade_undo_redo(qapp):
@@ -559,11 +579,7 @@ def test_card_referencia_definir_selecionado_estilo(qapp):
 
 
 def test_selecionar_referencia_com_rolagem_e_preservacao_ao_atualizar(qapp):
-    """[TDD] Verifica se selecionar_referencia chama ensureWidgetVisible e se atualizar_cards preserva a seleção."""
-    from unittest.mock import MagicMock
-
-    from editor.views.widget_painel_referencias import PainelReferencias
-
+    """[TDD] Verifica se selecionar_referencia seleciona o card e atualizar_cards preserva a seleção."""
     painel = PainelReferencias(None)
     mapa = croqui_pb2.Mapa()
     ref1 = mapa.referencias.add()
@@ -573,7 +589,6 @@ def test_selecionar_referencia_com_rolagem_e_preservacao_ao_atualizar(qapp):
 
     painel.carregar_mapa(mapa)
 
-    painel.scroll_area.ensureWidgetVisible = MagicMock()
     sinais_emitidos = []
     painel.referencia_selecionada.connect(lambda idx, ref: sinais_emitidos.append((idx, ref)))
 
@@ -583,7 +598,6 @@ def test_selecionar_referencia_com_rolagem_e_preservacao_ao_atualizar(qapp):
     assert painel.idx_card_selecionado == 1
     card1 = painel.layout_cards.itemAt(1).widget()
     assert card1.selecionado is True
-    painel.scroll_area.ensureWidgetVisible.assert_called_once_with(card1)
     assert len(sinais_emitidos) == 1
     assert sinais_emitidos[0][0] == 1
 
@@ -762,8 +776,9 @@ def test_atualizar_cards_preserva_modo_vinculacao_ativo(qapp):
 
 def test_painel_referencias_reatividade_controller_e_model(qapp):
     """Verifica se definir mapas_controller ou croqui_model atualiza os nomes nos cards."""
-    from unittest.mock import MagicMock
+    from PySide6.QtGui import QUndoStack
 
+    from editor.controllers.mapas_controller import MapasController
     from editor.models.croqui_model import CroquiModel
 
     croqui = croqui_pb2.Croqui(nome="Pico dos Sonhos")
@@ -793,39 +808,41 @@ def test_painel_referencias_reatividade_controller_e_model(qapp):
     assert "Fenda Infinita" in card_atualizado.label_titulo.text()
     assert "Setor Sul > Fenda Infinita" in card_atualizado.label_titulo.text()
 
-    # Testa também via mapas_controller com mock
+    # Testa também via mapas_controller real
     painel_com_ctrl = PainelReferencias(None)
     painel_com_ctrl.carregar_mapa(mapa)
-    controller_mock = MagicMock()
-    controller_mock.model = model
-    painel_com_ctrl.mapas_controller = controller_mock
+    controller_real = MapasController(model, QUndoStack())
+    painel_com_ctrl.mapas_controller = controller_real
     card_ctrl = painel_com_ctrl.layout_cards.itemAt(0).widget()
     assert "Setor Sul > Fenda Infinita" in card_ctrl.label_titulo.text()
 
 
 def test_widget_editor_mapas_propaga_controller_ao_painel(qapp):
     """Verifica que definir mapas_controller ou croqui_model no WidgetEditorMapas propaga para painel_referencias."""
-    from unittest.mock import MagicMock
+    from PySide6.QtGui import QUndoStack
 
+    from editor.controllers.croqui_controller import CroquiController
+    from editor.controllers.mapas_controller import MapasController
     from editor.models.croqui_model import CroquiModel
     from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = croqui_pb2.Croqui()
     model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
     widget = WidgetEditorMapas(standalone=True)
 
-    ctrl_mock = MagicMock()
-    ctrl_mock.model = model
-    widget.mapas_controller = ctrl_mock
+    mapas_ctrl = MapasController(model, undo_stack)
+    croqui_ctrl = CroquiController(model, undo_stack)
+    widget.mapas_controller = mapas_ctrl
 
-    assert widget.painel_referencias.mapas_controller is ctrl_mock
+    assert widget.painel_referencias.mapas_controller is mapas_ctrl
     assert widget.painel_referencias.croqui_model is model
 
     widget.croqui_model = model
     assert widget.painel_referencias.croqui_model is model
 
-    widget.croqui_controller = ctrl_mock
-    assert widget.croqui_controller is ctrl_mock
+    widget.croqui_controller = croqui_ctrl
+    assert widget.croqui_controller is croqui_ctrl
 
 
 def test_referenciar_escalada_setor_e_grupo_recem_adicionados_sem_salvar(qapp):

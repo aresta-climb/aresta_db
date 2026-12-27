@@ -492,3 +492,72 @@ def test_widget_editor_navegacao_libera_sem_ciclos_com_notificador_padrao_e_undo
     assert ref_widget() is None
     assert ref_stack() is None
     gc.collect()
+
+
+def test_widget_editor_navegacao_notificador_padrao_e_seletor_gpx_via_provedor_dialogos(
+    qtbot: Any,
+    tmp_path: Path,
+) -> None:
+    """Exercita o aviso padrão de base sem pontos e o seletor GPX via provedor de diálogos fake."""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    from editor.views.dialogos.dialogo_wizard_integracao_gpx import DialogoWizardIntegracaoGpx
+    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
+
+    croqui = croqui_pb2.Croqui(id="sem_pontos", nome="Sem Pontos", uid="croquiSemPts01")
+    model = CroquiModel(croqui)
+    stack = QUndoStack()
+    widget = WidgetEditorNavegacao(
+        model=model,
+        undo_stack=stack,
+        provedor_satelite=ProvedorTilesSateliteFake(),
+    )
+    qtbot.addWidget(widget)
+
+    falhas: list[str] = []
+    widget.sincronizacao_falhou.connect(falhas.append)
+
+    with usar_dialogos_sistema_fake() as provedor:
+        widget.iniciar_sincronizacao_base()
+        assert len(provedor.avisos) == 1
+        assert "Cadastre a localização" in provedor.avisos[0].mensagem
+        assert len(falhas) == 1
+
+    # Cancelamento no seletor GPX (lista vazia) não abre o wizard
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_arquivos_abrir([])
+        widget.btn_importar_gpx.click()
+
+    # Seleção de um arquivo GPX real abre o DialogoWizardIntegracaoGpx
+    gpx = tmp_path / "trilha.gpx"
+    gpx.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<gpx version="1.1"><trk><name>Acesso</name><trkseg>'
+        '<trkpt lat="-20.0800" lon="-44.3200"></trkpt>'
+        '<trkpt lat="-20.0810" lon="-44.3210"></trkpt>'
+        "</trkseg></trk></gpx>",
+        encoding="utf-8",
+    )
+    wizard_aberto = {"visto": False}
+    timer = QTimer()
+    timer.setInterval(15)
+
+    def _fechar_wizard() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoWizardIntegracaoGpx):
+            timer.stop()
+            wizard_aberto["visto"] = True
+            modal.reject()
+
+    timer.timeout.connect(_fechar_wizard)
+    timer.start()
+    try:
+        with usar_dialogos_sistema_fake() as provedor:
+            provedor.enfileirar_arquivos_abrir([str(gpx)])
+            widget.btn_importar_gpx.click()
+            qtbot.waitUntil(lambda: wizard_aberto["visto"], timeout=3000)
+    finally:
+        timer.stop()
+        widget.encerrar_recursos()
+        widget.encerrar_recursos()

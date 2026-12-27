@@ -2,7 +2,6 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 from pathlib import Path
-from unittest.mock import patch
 
 from PIL import Image
 from PySide6.QtWidgets import QDialog
@@ -14,6 +13,7 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     validar_assinatura_webp,
 )
 from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 
 
 class TesteDialogoPerfilAutor:
@@ -39,9 +39,9 @@ class TesteDialogoPerfilAutor:
         qtbot.addWidget(dialogo)
 
         dialogo.edit_nome.setText("   ")
-        with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_aviso:
+        with usar_dialogos_sistema_fake() as dialogos:
             dialogo.confirmar_e_fechar()
-            mock_aviso.assert_called_once()
+            assert len(dialogos.avisos) == 1
             assert dialogo.result() != QDialog.DialogCode.Accepted
 
         # Apelido de uma única palavra ("Tonico") é aceito sem restrição de 2 palavras
@@ -90,10 +90,10 @@ class TesteDialogoPerfilAutor:
         )
         qtbot.addWidget(dialogo)
 
-        with patch(
-            "PySide6.QtWidgets.QFileDialog.getOpenFileName",
-            return_value=(str(caminho_img), "Imagens (*.png *.jpg *.jpeg *.webp)"),
-        ):
+        with usar_dialogos_sistema_fake() as dialogos:
+            dialogos.enfileirar_arquivo_abrir(
+                str(caminho_img), "Imagens (*.png *.jpg *.jpeg *.webp)"
+            )
             dialogo.selecionar_foto_avatar()
 
         qtbot.waitUntil(lambda: dialogo.obter_bytes_avatar_webp() is not None, timeout=3000)
@@ -128,20 +128,21 @@ class TesteDialogoPerfilAutor:
         assert "#ffffff" in folha
         assert "color:" in folha
 
-        # Cancelamento do QFileDialog mantém estado
-        with patch("PySide6.QtWidgets.QFileDialog.getOpenFileName", return_value=("", "")):
+        # Cancelamento do seletor de arquivos mantém estado
+        with usar_dialogos_sistema_fake() as dialogos:
             dialogo.selecionar_foto_avatar()
+            assert len(dialogos.arquivos_solicitados) == 1
 
         # Filtro sem correspondência cai em Não sou associado; Outro vazio exibe aviso
         dialogo.edit_busca_clube.setText("zzzzzz_inexistente")
         assert dialogo.combo_clube.currentText() == OPCAO_NAO_ASSOCIADO
         dialogo.combo_clube.setCurrentText(OPCAO_OUTRO_CLUBE)
         dialogo.edit_clube_outro.setText("   ")
-        with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_aviso_clube:
+        with usar_dialogos_sistema_fake() as dialogos_clube:
             dialogo.confirmar_e_fechar()
-            mock_aviso_clube.assert_called_once()
+            assert len(dialogos_clube.avisos) == 1
 
-        # TarefaConversaoAvatarWebp exercitada sincronamente (sucesso e arquivo corrompido)
+        # TarefaConversaoAvatarWebp exercitada sincronamente (sucesso) e via fluxo real de erro
         arq_ok = tmp_path / "ok.png"
         Image.new("RGB", (32, 32), (10, 20, 30)).save(arq_ok, format="PNG")
         tarefa_ok = TarefaConversaoAvatarWebp(arq_ok)
@@ -152,8 +153,7 @@ class TesteDialogoPerfilAutor:
 
         arq_ruim = tmp_path / "ruim.png"
         arq_ruim.write_bytes(b"corrompido")
-        tarefa_ruim = TarefaConversaoAvatarWebp(arq_ruim)
-        with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_aviso_img:
-            tarefa_ruim.falhou.connect(dialogo._ao_falhar_conversao_avatar)
-            tarefa_ruim.run()
-            mock_aviso_img.assert_called_once()
+        with usar_dialogos_sistema_fake() as dialogos_img:
+            dialogos_img.enfileirar_arquivo_abrir(str(arq_ruim), "Imagens")
+            dialogo.selecionar_foto_avatar()
+            qtbot.waitUntil(lambda: len(dialogos_img.avisos) == 1, timeout=3000)

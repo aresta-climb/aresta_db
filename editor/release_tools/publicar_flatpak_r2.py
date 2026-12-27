@@ -12,6 +12,7 @@ import os
 import shutil
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ from typing import Any
 BUCKET_PADRAO: str = "aresta-serving"
 PREFIXO_PADRAO: str = "flatpak"
 URI_BASE_PADRAO: str = "https://serving.arestaclimb.com/flatpak"
+URL_API_CLOUDFLARE_PADRAO: str = "https://api.cloudflare.com/client/v4"
 URL_RUNTIME_REPO_PADRAO: str = "https://dl.flathub.org/repo/flathub.flatpakrepo"
 CACHE_CONTROL_PADRAO: str = "public, max-age=31536000, immutable"
 CAMINHO_ICONE_PADRAO: Path = Path("editor/flatpak/logo_app.png")
@@ -140,6 +142,9 @@ class PublicadorFlatpakR2:
         zone_id: str | None = None,
         api_token: str | None = None,
         uri_base: str = URI_BASE_PADRAO,
+        *,
+        url_api_cloudflare: str = URL_API_CLOUDFLARE_PADRAO,
+        fabrica_cliente_s3: Callable[..., Any] | None = None,
     ) -> None:
         self.bucket = bucket
         self.prefixo = prefixo.strip("/")
@@ -150,6 +155,8 @@ class PublicadorFlatpakR2:
             or os.environ.get("CLOUDFLARE_API_TOKEN")
         )
         self.uri_base = uri_base.rstrip("/")
+        self._url_api_cloudflare = url_api_cloudflare.rstrip("/")
+        self._fabrica_cliente_s3 = fabrica_cliente_s3
         self._cliente_s3 = cliente_s3
 
     @property
@@ -167,7 +174,8 @@ class PublicadorFlatpakR2:
                 "CLOUDFLARE_S3_SECRET_ACCESS_KEY"
             )
 
-            self._cliente_s3 = boto3.client(
+            fabrica = self._fabrica_cliente_s3 or boto3.client
+            self._cliente_s3 = fabrica(
                 "s3",
                 endpoint_url=endpoint,
                 aws_access_key_id=access_key,
@@ -252,6 +260,8 @@ class PublicadorFlatpakR2:
         caminho_icone: Path | None = None,
         obrigatoria: bool = True,
         mensagem: str | None = None,
+        *,
+        caminho_icone_padrao: Path = CAMINHO_ICONE_PADRAO,
     ) -> dict[str, Path]:
         """Gera os metadados localmente e faz o upload para a raiz do prefixo flatpak."""
         if not chave_gpg_base64 or not chave_gpg_base64.strip():
@@ -305,8 +315,8 @@ class PublicadorFlatpakR2:
             if not caminho_icone.exists():
                 raise FileNotFoundError(f"Arquivo de ícone não encontrado: {caminho_icone}")
             caminho_icone_efetivo = caminho_icone
-        elif CAMINHO_ICONE_PADRAO.exists():
-            caminho_icone_efetivo = CAMINHO_ICONE_PADRAO
+        elif caminho_icone_padrao.exists():
+            caminho_icone_efetivo = caminho_icone_padrao
 
         if caminho_icone_efetivo is not None:
             caminho_logo = diretorio_saida / "logo.png"
@@ -336,7 +346,7 @@ class PublicadorFlatpakR2:
         if not self.zone_id or not self.api_token:
             raise ValueError("Credenciais da Cloudflare ausentes (zone_id ou api_token).")
 
-        url_api = f"https://api.cloudflare.com/client/v4/zones/{self.zone_id}/purge_cache"
+        url_api = f"{self._url_api_cloudflare}/zones/{self.zone_id}/purge_cache"
         payload = json.dumps({"files": urls}).encode("utf-8")
         requisicao = urllib.request.Request(
             url_api,

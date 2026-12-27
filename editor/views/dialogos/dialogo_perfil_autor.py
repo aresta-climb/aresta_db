@@ -10,7 +10,6 @@ from PySide6.QtGui import QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
-    QFileDialog,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -30,6 +29,7 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
 from editor.core.cliente_auth_supabase import converter_imagem_para_avatar_webp
 from editor.core.telemetria import reportar_erro
 from editor.views.dialogos_mensagem import exibir_aviso
+from editor.views.dialogos_sistema import selecionar_arquivo_abrir
 
 URL_POLITICA_PRIVACIDADE_EDITOR = "https://arestaclimb.com/politica-de-privacidade-editor"
 
@@ -311,7 +311,7 @@ class DialogoPerfilAutor(QDialog):
 
     def selecionar_foto_avatar(self) -> None:
         """Abre seletor de imagem e dispara conversão assíncrona `512x512` WebP em `QThread`."""
-        caminho_str, _ = QFileDialog.getOpenFileName(
+        caminho_str, _ = selecionar_arquivo_abrir(
             self,
             "Escolher Foto de Perfil",
             "",

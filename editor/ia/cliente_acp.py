@@ -126,9 +126,13 @@ class ConexaoAcpProtocolo(Protocol):
         client_capabilities: Any = None,
         client_info: Any = None,
         **kwargs: Any,
-    ) -> Any: ...
+    ) -> Any:
+        """Executa o handshake inicial `initialize` do protocolo ACP."""
+        ...
 
-    async def authenticate(self, method_id: str, **kwargs: Any) -> Any: ...
+    async def authenticate(self, method_id: str, **kwargs: Any) -> Any:
+        """Autentica o cliente usando um método anunciado pelo agente."""
+        ...
 
     async def new_session(
         self,
@@ -138,19 +142,31 @@ class ConexaoAcpProtocolo(Protocol):
         system_prompt: Any = None,
         config_options: Any = None,
         **kwargs: Any,
-    ) -> Any: ...
+    ) -> Any:
+        """Cria uma nova sessão ACP isolada no diretório de trabalho informado."""
+        ...
 
-    async def prompt(self, session_id: str, prompt: Sequence[Any], **kwargs: Any) -> Any: ...
+    async def prompt(self, session_id: str, prompt: Sequence[Any], **kwargs: Any) -> Any:
+        """Envia um turno de conversa multimodal (`session/prompt`)."""
+        ...
 
-    async def cancel(self, session_id: str, **kwargs: Any) -> Any: ...
+    async def cancel(self, session_id: str, **kwargs: Any) -> Any:
+        """Solicita cancelamento cooperativo do turno ativo (`session/cancel`)."""
+        ...
 
     async def set_config_option(
         self, config_id: str, session_id: str, value: str | bool, **kwargs: Any
-    ) -> Any: ...
+    ) -> Any:
+        """Altera uma opção de configuração da sessão (ex.: modelo ativo)."""
+        ...
 
-    async def ext_method(self, method: str, params: dict[str, Any]) -> Any: ...
+    async def ext_method(self, method: str, params: dict[str, Any]) -> Any:
+        """Invoca um método de extensão JSON-RPC do agente ACP."""
+        ...
 
-    async def close(self) -> Any: ...
+    async def close(self) -> Any:
+        """Encerra a conexão ACP subjacente."""
+        ...
 
 
 FabricaConexaoAcp = Callable[
@@ -376,7 +392,7 @@ class _AdaptadorClienteSdk:
         dono._tratar_session_update(session_id, update)
 
 
-class _ThreadEventLoopAcp(QThread):
+class ThreadEventLoopAcp(QThread):
     """Thread Qt dedicada ao event loop `asyncio` do `ClienteAcp` (sem `QAdoptedThread`)."""
 
     def __init__(
@@ -390,10 +406,20 @@ class _ThreadEventLoopAcp(QThread):
         self._evento_pronto = evento_pronto
 
     def run(self) -> None:
+        """Propaga o hook global de rastreamento (quando ativo) e executa o event loop."""
+        # `QThread` nasce em C++ (sem `threading.Thread._bootstrap_inner`), então propagamos
+        # o hook global de rastreamento (depuradores/cobertura) antes de entrar no event loop.
+        sys.settrace(sys.gettrace() or threading.gettrace())
+        self._executar_event_loop()
+
+    def _executar_event_loop(self) -> None:
         asyncio.set_event_loop(self._loop)
-        self._evento_pronto.set()
-        self._loop.run_forever()
-        self._loop.close()
+        try:
+            self._evento_pronto.set()
+            self._loop.run_forever()
+        finally:
+            self._loop.close()
+            asyncio.set_event_loop(None)
 
 
 class ClienteAcp(QObject):
@@ -428,7 +454,7 @@ class ClienteAcp(QObject):
         )
         self._diretorio_dados: Path | None = diretorio_dados
         self._loop: asyncio.AbstractEventLoop | None = None
-        self._thread: _ThreadEventLoopAcp | None = None
+        self._thread: ThreadEventLoopAcp | None = None
         self._evento_loop_pronto = threading.Event()
         self._lock = threading.Lock()
 
@@ -461,7 +487,7 @@ class ClienteAcp(QObject):
             self._evento_loop_pronto.clear()
             loop = asyncio.new_event_loop()
             self._loop = loop
-            self._thread = _ThreadEventLoopAcp(loop, self._evento_loop_pronto)
+            self._thread = ThreadEventLoopAcp(loop, self._evento_loop_pronto)
             self._thread.start()
         self._evento_loop_pronto.wait(timeout=5.0)
         return loop

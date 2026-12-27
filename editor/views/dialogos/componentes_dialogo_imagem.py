@@ -6,6 +6,7 @@ Cache compartilhado de miniaturas 96x96 (QIcon) e leitura sob demanda de bytes
 das imagens da galeria do croqui para os diálogos de entrada e substituição.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +39,8 @@ def obter_icone_miniatura_imagem(
     pasta_imagens: Path | None = None,
     model: Any | None = None,
     tamanho: int = 96,
+    *,
+    leitor_bytes: Callable[[Path], bytes] = Path.read_bytes,
 ) -> QIcon | None:
     """
     Retorna um QIcon de miniatura (96x96 por padrão) para um arquivo da pasta imagens/
@@ -81,7 +84,7 @@ def obter_icone_miniatura_imagem(
             return _CACHE_MINIATURAS[chave_disco]
 
         try:
-            bytes_disco = caminho_abs.read_bytes()
+            bytes_disco = leitor_bytes(caminho_abs)
         except OSError:
             return None
 
@@ -97,6 +100,8 @@ def obter_bytes_imagem_croqui(
     nome_arquivo: str,
     pasta_imagens: Path | None = None,
     model: Any | None = None,
+    *,
+    leitor_bytes: Callable[[Path], bytes] = Path.read_bytes,
 ) -> bytes | None:
     """
     Lê sob demanda os bytes completos de uma imagem da galeria do croqui,
@@ -112,7 +117,7 @@ def obter_bytes_imagem_croqui(
         caminho_abs = Path(pasta_imagens) / nome_arquivo
         if caminho_abs.is_file():
             try:
-                return caminho_abs.read_bytes()
+                return leitor_bytes(caminho_abs)
             except OSError:
                 return None
 
