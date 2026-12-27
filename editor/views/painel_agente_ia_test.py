@@ -4,7 +4,7 @@
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
+from PySide6.QtCore import QEvent, QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeyEvent, QUndoCommand
 from PySide6.QtWidgets import QMainWindow
 
@@ -257,7 +257,7 @@ def test_painel_agente_ia_chat_streaming_anexo_confirmacao_pr_undo_e_cancelament
         mime = QMimeData()
         mime.setUrls([QUrl.fromLocalFile(str(img_drop))])
         ev_enter = QDragEnterEvent(
-            QPoint(10, 10),
+            QPointF(10, 10),
             Qt.DropAction.CopyAction,
             mime,
             Qt.MouseButton.LeftButton,
@@ -597,7 +597,7 @@ def test_painel_agente_ia_multi_janela_erros_instalacao_manual_shift_enter_e_und
         mime_inv = QMimeData()
         mime_inv.setUrls([QUrl.fromLocalFile(str(txt_invalido))])
         ev_drag_inv = QDragEnterEvent(
-            QPoint(5, 5),
+            QPointF(5, 5),
             Qt.DropAction.CopyAction,
             mime_inv,
             Qt.MouseButton.LeftButton,

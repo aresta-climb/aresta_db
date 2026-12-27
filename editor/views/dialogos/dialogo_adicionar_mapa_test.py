@@ -195,7 +195,7 @@ class TestDialogoAdicionarMapa:
         mime_data = QMimeData()
         mime_data.setUrls([QUrl.fromLocalFile(str(imagem_png_teste))])
         drag_event = QDragEnterEvent(
-            QPoint(10, 10),
+            QPointF(10, 10),
             Qt.DropAction.CopyAction,
             mime_data,
             Qt.MouseButton.LeftButton,
@@ -208,7 +208,7 @@ class TestDialogoAdicionarMapa:
         mime_invalido = QMimeData()
         mime_invalido.setUrls([QUrl.fromLocalFile("arquivo.txt")])
         drag_invalido = QDragEnterEvent(
-            QPoint(10, 10),
+            QPointF(10, 10),
             Qt.DropAction.CopyAction,
             mime_invalido,
             Qt.MouseButton.LeftButton,
@@ -343,7 +343,7 @@ class TestDialogoAdicionarMapa:
         mime_heic = QMimeData()
         mime_heic.setUrls([QUrl.fromLocalFile(str(tmp_path / "foto.heic"))])
         drag_heic = QDragEnterEvent(
-            QPoint(10, 10),
+            QPointF(10, 10),
             Qt.DropAction.CopyAction,
             mime_heic,
             Qt.MouseButton.LeftButton,
@@ -356,7 +356,7 @@ class TestDialogoAdicionarMapa:
         mime_heif = QMimeData()
         mime_heif.setUrls([QUrl.fromLocalFile(str(tmp_path / "foto.heif"))])
         drag_heif = QDragEnterEvent(
-            QPoint(10, 10),
+            QPointF(10, 10),
             Qt.DropAction.CopyAction,
             mime_heif,
             Qt.MouseButton.LeftButton,
@@ -369,7 +369,7 @@ class TestDialogoAdicionarMapa:
         mime_alta = QMimeData()
         mime_alta.setUrls([QUrl.fromLocalFile(str(tmp_path / "foto.HEIC"))])
         drag_alta = QDragEnterEvent(
-            QPoint(10, 10),
+            QPointF(10, 10),
             Qt.DropAction.CopyAction,
             mime_alta,
             Qt.MouseButton.LeftButton,

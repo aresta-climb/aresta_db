@@ -432,7 +432,7 @@ PACOTES_PREFERIR_WHEELS = (
     "protobuf",
     "pydantic-core",
     "pygit2",
-    "pymupdf",
+    "pymupdf-lite",
     "pyyaml",
     "rpds-py",
     "websockets",

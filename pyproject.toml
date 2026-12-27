@@ -30,7 +30,7 @@ validador = [
 # Núcleo Headless do Editor Aresta e Servidor MCP (sem janelas/distribuição desktop)
 editor_headless = [
     { include-group = "validador" },
-    "pymupdf<2",
+    "pymupdf-lite",
     "pillow-heif>=1.7.0",
     "pyside6-essentials",
     "requests",
@@ -70,7 +70,7 @@ editor_deploy = [
 
 # Extração pesada de PDFS e IA
 pdf = [
-    "pymupdf<2",
+    "pymupdf-lite",
     "graphviz",
     "boto3",
     "ddgs",
@@ -152,7 +152,7 @@ module = [
     "paddleocr.*",
     "fitz",
     "fitz.*",
-    "pymupdf<2",
+    "pymupdf",
     "pymupdf.*",
     "lxml",
     "lxml.*",

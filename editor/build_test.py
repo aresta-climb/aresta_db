@@ -481,7 +481,7 @@ def test_orquestrar_build_flatpak_e_gerar_manifesto_dependencias(tmp_path: Path)
             "pyside6-essentials==6.8.0",
             "pyinstaller==6.10.0",
             "grpcio==1.84.0",
-            "pymupdf==1.25.0",
+            "pymupdf-lite==2.3",
             "lxml==5.3.0",
             "requests==2.32.3",
         ]
@@ -497,7 +497,7 @@ def test_orquestrar_build_flatpak_e_gerar_manifesto_dependencias(tmp_path: Path)
         if "flatpak_pip_generator" in cmd:
             req_arg = [a for a in cmd if a.startswith("--requirements-file=")][0]
             conteudo_req = Path(req_arg.split("=", 1)[1]).read_text(encoding="utf-8")
-            assert "pymupdf==1.25.0" in conteudo_req
+            assert "pymupdf-lite==2.3" in conteudo_req
             assert "lxml==5.3.0" in conteudo_req
             assert "pyside6" not in conteudo_req
             assert "pyinstaller" not in conteudo_req
@@ -759,7 +759,7 @@ def test_manifesto_flatpak_poda_mupdf_devel_e_constantes_otimizadas() -> None:
         "lxml",
         "primp",
         "pydantic-core",
-        "pymupdf",
+        "pymupdf-lite",
         "rpds-py",
         "zstandard",
     ):

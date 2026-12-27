@@ -7,7 +7,7 @@ import sys
 import tempfile
 from collections.abc import Sequence
 
-from mypy import api
+from mypy import api, modulefinder
 
 
 def executar_verificacao_mypy(
@@ -54,10 +54,12 @@ def executar_verificacao_mypy(
             pasta_cache_temp = tempfile.TemporaryDirectory()
             argumentos.insert(0, f"--cache-dir={pasta_cache_temp.name}")
 
+        modulefinder.get_search_dirs.cache_clear()
         stdout, stderr, codigo_saida = api.run(argumentos)
         return codigo_saida, stdout, stderr
     finally:
         sys.path[:] = sys_path_original
+        modulefinder.get_search_dirs.cache_clear()
         if pythonpath_original is None:
             os.environ.pop("PYTHONPATH", None)
         else:

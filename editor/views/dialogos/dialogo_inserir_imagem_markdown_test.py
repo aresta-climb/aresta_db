@@ -197,13 +197,13 @@ def test_dialogo_area_drop_drag_and_drop_events(qapp, tmp_path):
     dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
     area = dialogo.area_drop
 
-    from PySide6.QtCore import QPoint, QPointF
+    from PySide6.QtCore import QPointF
 
     # Simula DragEnter com arquivo válido
     mime = QMimeData()
     mime.setUrls([QUrl.fromLocalFile(str(caminho_img))])
     event_enter = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10.0, 10.0),
         Qt.DropAction.CopyAction,
         mime,
         Qt.MouseButton.LeftButton,
@@ -216,7 +216,7 @@ def test_dialogo_area_drop_drag_and_drop_events(qapp, tmp_path):
     mime_txt = QMimeData()
     mime_txt.setUrls([QUrl.fromLocalFile(str(tmp_path / "arquivo.txt"))])
     event_enter_txt = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10.0, 10.0),
         Qt.DropAction.CopyAction,
         mime_txt,
         Qt.MouseButton.LeftButton,
