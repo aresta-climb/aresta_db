@@ -387,3 +387,94 @@ class TestConftestTeardown(unittest.TestCase):
 
         self.assertFalse(shiboken6.isValid(janela))
         self.assertFalse(shiboken6.isValid(popup))
+
+    def test_configurar_diretorio_fontes_offscreen_windows_aponta_para_fonts_quando_disponivel(
+        self,
+    ) -> None:
+        """
+        Valida que configurar_diretorio_fontes_offscreen_windows copia apenas as fontes Segoe
+        essenciais para um diretório enxuto no Windows em modo offscreen (evitando esgotar FDs),
+        preserva QT_QPA_FONTDIR pré-configurado e não atua fora do Windows/offscreen.
+        """
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            raiz_win = Path(tmpdir) / "win"
+            dir_fonts = raiz_win / "Fonts"
+            dir_fonts.mkdir(parents=True)
+            (dir_fonts / "segoeui.ttf").write_bytes(b"font-ui")
+            (dir_fonts / "SegoeIcons.ttf").write_bytes(b"font-icons")
+            (dir_fonts / "arial_extra.ttf").write_bytes(b"nao-copiar")
+            dir_destino = Path(tmpdir) / "cache_fonts"
+
+            env_win = {"QT_QPA_PLATFORM": "offscreen", "WINDIR": str(raiz_win)}
+            resultado = conftest.configurar_diretorio_fontes_offscreen_windows(
+                ambiente=env_win,
+                plataforma="win32",
+                diretorio_destino=dir_destino,
+            )
+            self.assertEqual(resultado, dir_destino)
+            self.assertEqual(env_win["QT_QPA_FONTDIR"], str(dir_destino))
+            self.assertEqual(
+                sorted(p.name for p in dir_destino.iterdir()),
+                ["SegoeIcons.ttf", "segoeui.ttf"],
+            )
+
+            # Reexecução idempotente reutiliza arquivos já copiados com mesmo tamanho
+            env_win_2 = {"QT_QPA_PLATFORM": "offscreen", "WINDIR": str(raiz_win)}
+            self.assertEqual(
+                conftest.configurar_diretorio_fontes_offscreen_windows(
+                    ambiente=env_win_2,
+                    plataforma="win32",
+                    diretorio_destino=dir_destino,
+                ),
+                dir_destino,
+            )
+
+            # Preserva QT_QPA_FONTDIR pré-configurado
+            env_custom = {
+                "QT_QPA_PLATFORM": "offscreen",
+                "WINDIR": str(raiz_win),
+                "QT_QPA_FONTDIR": str(raiz_win / "CustomFonts"),
+            }
+            self.assertEqual(
+                conftest.configurar_diretorio_fontes_offscreen_windows(
+                    ambiente=env_custom,
+                    plataforma="win32",
+                    diretorio_destino=dir_destino,
+                ),
+                raiz_win / "CustomFonts",
+            )
+
+            # Não atua fora do Windows, fora de offscreen, quando Fonts não existe ou sem fontes Segoe
+            self.assertIsNone(
+                conftest.configurar_diretorio_fontes_offscreen_windows(
+                    ambiente={"QT_QPA_PLATFORM": "offscreen", "WINDIR": str(raiz_win)},
+                    plataforma="linux",
+                    diretorio_destino=dir_destino,
+                )
+            )
+            self.assertIsNone(
+                conftest.configurar_diretorio_fontes_offscreen_windows(
+                    ambiente={"QT_QPA_PLATFORM": "windows", "WINDIR": str(raiz_win)},
+                    plataforma="win32",
+                    diretorio_destino=dir_destino,
+                )
+            )
+            self.assertIsNone(
+                conftest.configurar_diretorio_fontes_offscreen_windows(
+                    ambiente={"QT_QPA_PLATFORM": "offscreen", "WINDIR": str(raiz_win / "ausente")},
+                    plataforma="win32",
+                    diretorio_destino=dir_destino,
+                )
+            )
+            dir_sem_segoe = Path(tmpdir) / "win_vazio"
+            (dir_sem_segoe / "Fonts").mkdir(parents=True)
+            self.assertIsNone(
+                conftest.configurar_diretorio_fontes_offscreen_windows(
+                    ambiente={"QT_QPA_PLATFORM": "offscreen", "WINDIR": str(dir_sem_segoe)},
+                    plataforma="win32",
+                    diretorio_destino=dir_destino,
+                )
+            )

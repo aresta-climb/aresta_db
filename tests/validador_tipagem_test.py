@@ -53,6 +53,48 @@ class TestValidadorTipagem(unittest.TestCase):
             if caminho_poluido in sys.path:
                 sys.path.remove(caminho_poluido)
 
+    def test_executar_verificacao_mypy_limpa_cache_get_search_dirs_apos_chamada_com_aresta_api_no_sys_path(
+        self,
+    ) -> None:
+        """
+        Garante que uma chamada prévia sem config_path com aresta_api no sys.path não
+        envenena o cache @functools.cache de mypy.modulefinder.get_search_dirs para
+        execuções subsequentes com config_path.
+        """
+        import sys
+        from pathlib import Path
+
+        from mypy import modulefinder
+
+        raiz = Path(__file__).resolve().parent.parent
+        config_path = str(raiz / "pyproject.toml")
+        alvos = [
+            str((raiz / "aresta_api" / "__init__.py").resolve()),
+            str((raiz / "aresta_api" / "build.py").resolve()),
+            str((raiz / "aresta_api" / "src" / "gerador_openapi.py").resolve()),
+        ]
+        caminho_aresta_api = str((raiz / "aresta_api").resolve())
+
+        with tempfile.NamedTemporaryFile(suffix=".py", mode="w", delete=False) as f:
+            f.write("x: int = 1\n")
+            temp_name = f.name
+
+        # append garante índice >= 1 (mypy.pyinfo.getsyspath descarta sys.path[0])
+        sys.path.append(caminho_aresta_api)
+        modulefinder.get_search_dirs.cache_clear()
+        try:
+            # 1ª chamada sem config_path aqueceria get_search_dirs com aresta_api no sys.path
+            codigo_previo, stdout_previo, stderr_previo = executar_verificacao_mypy([temp_name])
+            self.assertEqual(codigo_previo, 0, f"{stdout_previo}\n{stderr_previo}")
+
+            # 2ª chamada com config_path deve descartar o cache envenenado e passar sem duplicidade
+            codigo, stdout, stderr = executar_verificacao_mypy(alvos, config_path=config_path)
+            self.assertEqual(codigo, 0, f"{stdout}\n{stderr}")
+        finally:
+            os.remove(temp_name)
+            if caminho_aresta_api in sys.path:
+                sys.path.remove(caminho_aresta_api)
+
     def test_verificar_anotacoes_ast_funcao_completa(self) -> None:
         codigo = """
 def processar(nome: str, valor: int = 0) -> bool:

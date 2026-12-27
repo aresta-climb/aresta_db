@@ -7,7 +7,7 @@ Testes unitários para o componente visual AreaDropImagem.
 
 from pathlib import Path
 
-from PySide6.QtCore import QMimeData, QPoint, Qt, QUrl
+from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QColor, QDragEnterEvent, QDropEvent, QImage, QMouseEvent
 from PySide6.QtWidgets import QFileDialog
 
@@ -132,7 +132,7 @@ def test_area_drop_imagem_drag_enter_valido(qtbot, tmp_path):
         mime.setUrls([QUrl.fromLocalFile(str(caminho))])
 
         event = QDragEnterEvent(
-            QPoint(10, 10),
+            QPointF(10, 10),
             Qt.DropAction.CopyAction,
             mime,
             Qt.MouseButton.NoButton,
@@ -152,7 +152,7 @@ def test_area_drop_imagem_drag_enter_invalido(qtbot, tmp_path):
     mime_txt.setUrls([QUrl.fromLocalFile(str(caminho_txt))])
 
     event_txt = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10, 10),
         Qt.DropAction.CopyAction,
         mime_txt,
         Qt.MouseButton.NoButton,
@@ -164,7 +164,7 @@ def test_area_drop_imagem_drag_enter_invalido(qtbot, tmp_path):
     # 2. Sem URLs
     mime_vazio = QMimeData()
     event_vazio = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10, 10),
         Qt.DropAction.CopyAction,
         mime_vazio,
         Qt.MouseButton.NoButton,
@@ -188,7 +188,7 @@ def test_area_drop_imagem_drop_event(qtbot, tmp_path):
     area.imagem_selecionada.connect(sinais.append)
 
     event = QDropEvent(
-        QPoint(10, 10),
+        QPointF(10, 10),
         Qt.DropAction.CopyAction,
         mime,
         Qt.MouseButton.LeftButton,
@@ -215,7 +215,7 @@ def test_area_drop_imagem_drop_event_invalido(qtbot, tmp_path):
     area.imagem_selecionada.connect(sinais.append)
 
     event = QDropEvent(
-        QPoint(10, 10),
+        QPointF(10, 10),
         Qt.DropAction.CopyAction,
         mime,
         Qt.MouseButton.LeftButton,

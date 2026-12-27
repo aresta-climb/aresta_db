@@ -3032,7 +3032,7 @@ def test_markdown_editor_imagem_preview_em_memoria_sem_disco(qapp, tmp_path):
 
 
 def test_markdown_editor_drag_and_drop_imagem_interna(qapp, tmp_path, monkeypatch):
-    from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
+    from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDropEvent, QUndoStack
     from PySide6.QtWidgets import QDialog
 
@@ -3079,7 +3079,7 @@ def test_markdown_editor_drag_and_drop_imagem_interna(qapp, tmp_path, monkeypatc
     mime = QMimeData()
     mime.setUrls([QUrl.fromLocalFile(str(caminho_img))])
     event_enter = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10.0, 10.0),
         Qt.DropAction.CopyAction,
         mime,
         Qt.MouseButton.LeftButton,
@@ -4220,7 +4220,7 @@ def test_soltura_sobre_no_adicao_move_ao_fim_da_lista(qapp):
 
 def test_arvore_drag_move_event_calcula_drop_indicator_corretamente(qapp):
     """Garante que dragMoveEvent chama super() para calcular dropIndicator e aceita reordenação entre setores."""
-    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtCore import QPointF, Qt
     from PySide6.QtGui import QDragMoveEvent
     from PySide6.QtWidgets import QAbstractItemView
 
@@ -4248,7 +4248,7 @@ def test_arvore_drag_move_event_calcula_drop_indicator_corretamente(qapp):
     mime = adapter.mimeData([idx1])
 
     rect2 = tree.visualRect(idx2)
-    pos_top = QPoint(rect2.center().x(), rect2.top() + 1)
+    pos_top = QPointF(rect2.center().x(), rect2.top() + 1)
     evt = QDragMoveEvent(
         pos_top,
         Qt.DropAction.MoveAction,
@@ -4556,7 +4556,7 @@ def test_arvore_drag_drop_colisao_arquivo_aborta_com_aviso(qapp, monkeypatch):
 
 def test_arvore_dados_tree_view_eventos_drag_drop(qapp):
     """Testa diretamente os manipuladores de eventos dragEnterEvent, dragMoveEvent e dropEvent da ArvoreDadosTreeView."""
-    from PySide6.QtCore import QByteArray, QMimeData, QPoint, Qt
+    from PySide6.QtCore import QByteArray, QMimeData, QPointF, Qt
     from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent
 
     from editor.views.tree_view_adapter import ProtobufTreeViewAdapter
@@ -4580,7 +4580,7 @@ def test_arvore_dados_tree_view_eventos_drag_drop(qapp):
     mime_valido = QMimeData()
     mime_valido.setData(ProtobufTreeViewAdapter.MIME_TYPE, QByteArray(b"{}"))
     event_enter_ok = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10, 10),
         Qt.DropAction.MoveAction,
         mime_valido,
         Qt.MouseButton.LeftButton,
@@ -4591,7 +4591,7 @@ def test_arvore_dados_tree_view_eventos_drag_drop(qapp):
 
     mime_invalido = QMimeData()
     event_enter_invalido = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10, 10),
         Qt.DropAction.MoveAction,
         mime_invalido,
         Qt.MouseButton.LeftButton,
@@ -4601,7 +4601,7 @@ def test_arvore_dados_tree_view_eventos_drag_drop(qapp):
 
     tree.setCurrentIndex(idx_setor)
     rect_grupo = tree.visualRect(idx_grupo)
-    pt_grupo = rect_grupo.center()
+    pt_grupo = QPointF(rect_grupo.center())
 
     event_move = QDragMoveEvent(
         pt_grupo,
@@ -4705,7 +4705,7 @@ def test_container_repeated_estado_vazio_quando_sem_itens(qapp):
 
 
 def test_container_repeated_drag_and_drop_reordena_e_undo(qapp):
-    from PySide6.QtCore import QByteArray, QMimeData, QPoint, QPointF, Qt
+    from PySide6.QtCore import QByteArray, QMimeData, QPointF, Qt
     from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QUndoStack
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
@@ -4735,7 +4735,7 @@ def test_container_repeated_drag_and_drop_reordena_e_undo(qapp):
     mime_errado = QMimeData()
     mime_errado.setData("application/x-aresta-repeated-item", QByteArray(b"9999:outro_campo:0"))
     event_enter_invalido = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10, 10),
         Qt.DropAction.MoveAction,
         mime_errado,
         Qt.MouseButton.LeftButton,
@@ -4748,7 +4748,7 @@ def test_container_repeated_drag_and_drop_reordena_e_undo(qapp):
     payload = f"{_get_id(croqui)}:patrocinadores:0".encode()
     mime_valido.setData("application/x-aresta-repeated-item", QByteArray(payload))
     event_enter_ok = QDragEnterEvent(
-        QPoint(10, 10),
+        QPointF(10, 10),
         Qt.DropAction.MoveAction,
         mime_valido,
         Qt.MouseButton.LeftButton,
@@ -4760,7 +4760,7 @@ def test_container_repeated_drag_and_drop_reordena_e_undo(qapp):
     w2 = container.items_layout.itemAt(2).widget()
     pt_move = QPointF(w2.x() + 10, w2.y() + w2.height() - 2)
     event_move = QDragMoveEvent(
-        pt_move.toPoint(),
+        pt_move,
         Qt.DropAction.MoveAction,
         mime_valido,
         Qt.MouseButton.LeftButton,
@@ -4775,7 +4775,7 @@ def test_container_repeated_drag_and_drop_reordena_e_undo(qapp):
 
     pt_drop = QPointF(w2.x() + 10, w2.y() + w2.height() + 10)
     event_drop = QDropEvent(
-        pt_drop.toPoint(),
+        pt_drop,
         Qt.DropAction.MoveAction,
         mime_valido,
         Qt.MouseButton.LeftButton,
@@ -6544,7 +6544,7 @@ def test_drag_move_event_aceita_pagina_entre_secoes_e_rejeita_setor_em_secao_pag
     quando o usuário arrasta sobre a seção Comunidade,
     então dragMoveEvent aceita a PaginaTexto e rejeita o Setor.
     """
-    from PySide6.QtCore import Qt
+    from PySide6.QtCore import QPointF, Qt
     from PySide6.QtGui import QDragMoveEvent
 
     from editor.views.widget_editor_dados import _get_id
@@ -6569,7 +6569,7 @@ def test_drag_move_event_aceita_pagina_entre_secoes_e_rejeita_setor_em_secao_pag
     idx_pagina = adapter.index(0, 0, idx_explorar)
     idx_setor = adapter.index(0, 0, idx_exp_sg)
 
-    pos_centro_comunidade = tree.visualRect(idx_comunidade).center()
+    pos_centro_comunidade = QPointF(tree.visualRect(idx_comunidade).center())
 
     # 1. Arrastar PaginaTexto sobre Comunidade -> aceito
     tree._idx_arrastado = idx_pagina

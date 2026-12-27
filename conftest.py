@@ -3,8 +3,11 @@
 
 import ctypes
 import os
+import shutil
 import sys
+import tempfile
 import warnings
+from collections.abc import MutableMapping
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -21,9 +24,72 @@ warnings.filterwarnings(
 for _stream in (sys.stdout, sys.stderr):
     getattr(_stream, "reconfigure", lambda **_kw: None)(encoding="utf-8", errors="replace")
 
+
+_FONTES_ESSENCIAIS_WINDOWS_OFFSCREEN: tuple[str, ...] = (
+    "segoeui.ttf",
+    "SegoeIcons.ttf",
+    "segmdl2.ttf",
+)
+
+
+def configurar_diretorio_fontes_offscreen_windows(
+    ambiente: MutableMapping[str, str] | None = None,
+    plataforma: str | None = None,
+    diretorio_destino: Path | None = None,
+) -> Path | None:
+    """
+    No Windows com `QT_QPA_PLATFORM=offscreen`, o plugin QPA headless do Qt 6.12+ não carrega
+    fontes do sistema por padrão. Sem as fontes do sistema (como Segoe Fluent Icons), o registro
+    de fontes de ícones pelo QtAwesome faz o `QWindows11Style` medir as setas do `QSpinBox` com
+    largura zero (`SC_SpinBoxUp` vazio). Por outro lado, apontar `QT_QPA_FONTDIR` diretamente para
+    todo `%WINDIR%\\Fonts` faz o `QFreeTypeFontDatabase` manter centenas de descritores abertos e
+    estourar o limite da CRT do Windows (`Errno 24: Too many open files`).
+
+    Cria/reutiliza um diretório enxuto com apenas as fontes Segoe essenciais (<= 3 arquivos) e
+    define `QT_QPA_FONTDIR` apontando para ele quando ainda não estiver configurado.
+    """
+    env = os.environ if ambiente is None else ambiente
+    plat = sys.platform if plataforma is None else plataforma
+    if plat != "win32" or env.get("QT_QPA_PLATFORM") != "offscreen":
+        return None
+    if env.get("QT_QPA_FONTDIR"):
+        return Path(env["QT_QPA_FONTDIR"])
+    dir_fontes_so = Path(env.get("WINDIR") or r"C:\Windows") / "Fonts"
+    if not dir_fontes_so.is_dir():
+        return None
+
+    fontes_encontradas = [
+        dir_fontes_so / nome
+        for nome in _FONTES_ESSENCIAIS_WINDOWS_OFFSCREEN
+        if (dir_fontes_so / nome).is_file()
+    ]
+    if not fontes_encontradas:
+        return None
+
+    worker_id = env.get("PYTEST_XDIST_WORKER") or "main"
+    destino = (
+        diretorio_destino
+        if diretorio_destino is not None
+        else Path(tempfile.gettempdir()) / "aresta_qt_offscreen_fonts" / worker_id
+    )
+    destino.mkdir(parents=True, exist_ok=True)
+    for fonte_origem in fontes_encontradas:
+        fonte_destino = destino / fonte_origem.name
+        tamanho_origem = fonte_origem.stat().st_size
+        if fonte_destino.is_file() and fonte_destino.stat().st_size == tamanho_origem:
+            continue
+        arquivo_tmp = destino / f".{fonte_origem.name}.{os.getpid()}.tmp"
+        shutil.copyfile(fonte_origem, arquivo_tmp)
+        arquivo_tmp.replace(fonte_destino)
+
+    env["QT_QPA_FONTDIR"] = str(destino)
+    return destino
+
+
 # Garante plataforma gráfica headless (offscreen) antes de qualquer importação de PySide6 ou plugins do pytest
 if "QT_QPA_PLATFORM" not in os.environ:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
+configurar_diretorio_fontes_offscreen_windows()
 
 # Disponibiliza stub de ctypes.windll em plataformas não-Windows para testes unitários
 if not hasattr(ctypes, "windll"):
@@ -119,6 +185,7 @@ def _limpar_janelas_qt_apos_teste() -> Any:
 def pytest_configure(config: Any) -> None:
     if "QT_QPA_PLATFORM" not in os.environ:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    configurar_diretorio_fontes_offscreen_windows()
     os.environ["PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK"] = "True"
     os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "1"
 

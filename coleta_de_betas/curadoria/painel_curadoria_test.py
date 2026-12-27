@@ -321,6 +321,7 @@ def test_painel_curadoria_acoes_em_lote_por_score_conexao_mcp_e_preservacao_de_s
             QStyle.SubControl.SC_SpinBoxEditField,
             painel.spin_limiar_score,
         )
+        assert not rect_up.isEmpty()
         assert not rect_edit.intersects(rect_up)
         assert not painel.spin_limiar_score.lineEdit().geometry().intersects(rect_up)
         assert painel.spin_limiar_score.childAt(rect_up.center()) is None
