@@ -26,13 +26,13 @@ jobs:
     steps:
       - name: Generate Github App Token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.BOT_CLIENT_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag_name }}
           token: ${{ steps.app-token.outputs.token }}
@@ -57,7 +57,7 @@ jobs:
             .python-version
 
       - name: Setup uv e Python
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
           python-version: "3.13"
@@ -182,7 +182,7 @@ jobs:
           uv run editor/release_tools/publicar_beta_cli.py @cliArgs
 
       - name: Disponibilizar artefatos do canal Beta no GitHub
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: EditorArestaBeta-Windows-Distribuicao
           path: |
@@ -237,7 +237,7 @@ jobs:
 
       - name: Disponibilizar pacote MSIX no GitHub
         if: ${{ inputs.publicar_microsoft_store }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: EditorArestaClimb-Windows-MSIX
           path: EditorAresta.msix
@@ -245,7 +245,7 @@ jobs:
 
       - name: Setup MS Store CLI
         if: ${{ inputs.publicar_microsoft_store }}
-        uses: microsoft/microsoft-store-apppublisher@v1.4
+        uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
 
       - name: Publish to MS Store
         if: ${{ inputs.publicar_microsoft_store }}

@@ -263,12 +263,13 @@ class GerenciadorSessao:
 
                     novos_dados = ClienteAuthSupabase().renovar_sessao(sessao.token_atualizacao)
                     if "access_token" in novos_dados:
-                        sessao.jwt_supabase = novos_dados["access_token"]
+                        novo_jwt = str(novos_dados["access_token"])
+                        sessao.jwt_supabase = novo_jwt
                         sessao.token_atualizacao = novos_dados.get(
                             "refresh_token", sessao.token_atualizacao
                         )
                         self.salvar_sessao(sessao)
-                        return sessao.jwt_supabase
+                        return novo_jwt
                 except Exception as exc_ren:
                     obter_logger("sessao").warning(
                         "Falha ao auto-renovar JWT da sessão: %s", exc_ren

@@ -258,7 +258,7 @@ def test_deve_solicitar_sessao_ao_servidor_remoto(tmp_path):
             "codigo": "x7m4n2q1",
             "codigo_formatado": "x7m4-n2q1",
             "url_previa": "https://previa.arestaclimb.com/x7m4-n2q1",
-            "ws_url": "wss://previa.arestaclimb.com/ws?sessao=x7m4n2q1&token=jwt_valido_mock",
+            "ws_url": "wss://previa.arestaclimb.com/ws?sessao=x7m4n2q1&ticket=ticket_unico_mock",
         },
     ):
         sucesso = servidor.solicitar_sessao_servidor()
@@ -267,7 +267,7 @@ def test_deve_solicitar_sessao_ao_servidor_remoto(tmp_path):
         assert servidor.obter_url_previa_canonica() == "https://previa.arestaclimb.com/x7m4-n2q1"
         assert (
             servidor.url_retransmissor_ws
-            == "wss://previa.arestaclimb.com/ws?sessao=x7m4n2q1&token=jwt_valido_mock"
+            == "wss://previa.arestaclimb.com/ws?sessao=x7m4n2q1&ticket=ticket_unico_mock"
         )
 
 

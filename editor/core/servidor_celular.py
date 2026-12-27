@@ -274,7 +274,7 @@ class ServidorCelular(QObject):
             obter_logger("servidor_celular").debug(
                 "Conectando túnel WebSocket para sessão %s em %s",
                 self.codigo_sessao,
-                self.url_retransmissor_ws,
+                (self.url_retransmissor_ws or "").split("?", 1)[0],
             )
             self.cliente_tunel = ClienteTunelRetransmissor(
                 codigo_sessao=self.codigo_sessao,

@@ -152,14 +152,14 @@ class GraphvizRenderer:
         used_message_names = set()
         if self.filter_unused:
             for full_name, msg_info in self.messages.items():
-                for field in msg_info.fields:
+                for campo in msg_info.fields:
                     counts = self.counter.counts.get(full_name, {}).get(
-                        field.name, {"all": 0, "published": 0}
+                        campo.name, {"all": 0, "published": 0}
                     )
                     if counts["all"] > 0:
                         used_message_names.add(full_name)
-                        if field.is_message and field.message_full_name in self.messages:
-                            used_message_names.add(field.message_full_name)
+                        if campo.is_message and campo.message_full_name in self.messages:
+                            used_message_names.add(campo.message_full_name)
         else:
             used_message_names = set(self.messages.keys())
 
@@ -228,9 +228,9 @@ class GraphvizRenderer:
                 )
 
             has_rendered_field = False
-            for field in msg_info.fields:
+            for campo in msg_info.fields:
                 counts = self.counter.counts.get(full_name, {}).get(
-                    field.name, {"all": 0, "published": 0}
+                    campo.name, {"all": 0, "published": 0}
                 )
 
                 if self.filter_unused and counts["all"] == 0:
@@ -266,13 +266,13 @@ class GraphvizRenderer:
                 rel_pub_perc = int((pub_cnt / rel_total_pub) * 100) if rel_total_pub else 0
                 rel_pub_label = f"{rel_pub_perc}% ({pub_cnt}/{rel_total_pub})&nbsp;&nbsp;"
 
-                raw_tooltip = self.comments.get((msg_info.name, field.name), "")
+                raw_tooltip = self.comments.get((msg_info.name, campo.name), "")
                 if not raw_tooltip:
-                    if field.is_message and field.message_full_name:
-                        short_type_name = field.message_full_name.split(".")[-1]
+                    if campo.is_message and campo.message_full_name:
+                        short_type_name = campo.message_full_name.split(".")[-1]
                         raw_tooltip = self.comments.get((short_type_name, "__message__"), "")
-                    elif field.is_enum and field.enum_full_name:
-                        parts = field.enum_full_name.split(".")
+                    elif campo.is_enum and campo.enum_full_name:
+                        parts = campo.enum_full_name.split(".")
                         short_type_name = parts[-1]
                         if short_type_name == "Enum" and len(parts) >= 2:
                             short_type_name = parts[-2]
@@ -283,14 +283,14 @@ class GraphvizRenderer:
 
                 lines.append("            <tr>")
                 lines.append(
-                    f'                <td align="left"{field_tooltip_attr}>{field.name}&nbsp;&nbsp;</td>'
+                    f'                <td align="left"{field_tooltip_attr}>{campo.name}&nbsp;&nbsp;</td>'
                 )
                 if self.single_column:
                     lines.append(
                         f'                <td bgcolor="{rel_all_bg}"><font color="{rel_all_fg}">{rel_all_label}</font></td>'
                     )
                     lines.append(
-                        f'                <td port="{field.name}" bgcolor="{all_bg}"><font color="{all_fg}">{all_label}</font></td>'
+                        f'                <td port="{campo.name}" bgcolor="{all_bg}"><font color="{all_fg}">{all_label}</font></td>'
                     )
                 else:
                     lines.append(
@@ -303,7 +303,7 @@ class GraphvizRenderer:
                         f'                <td bgcolor="{rel_all_bg}"><font color="{rel_all_fg}">{rel_all_label}</font></td>'
                     )
                     lines.append(
-                        f'                <td port="{field.name}" bgcolor="{all_bg}"><font color="{all_fg}">{all_label}</font></td>'
+                        f'                <td port="{campo.name}" bgcolor="{all_bg}"><font color="{all_fg}">{all_label}</font></td>'
                     )
                 lines.append("            </tr>")
 
@@ -321,15 +321,15 @@ class GraphvizRenderer:
         for full_name, msg_info in self.messages.items():
             if full_name not in used_message_names:
                 continue
-            for field in msg_info.fields:
+            for campo in msg_info.fields:
                 counts = self.counter.counts.get(full_name, {}).get(
-                    field.name, {"all": 0, "published": 0}
+                    campo.name, {"all": 0, "published": 0}
                 )
                 if self.filter_unused and counts["all"] == 0:
                     continue
-                if field.is_message and field.message_full_name in used_message_names:
+                if campo.is_message and campo.message_full_name in used_message_names:
                     lines.append(
-                        f'    "{full_name}":"{field.name}":e -> "{field.message_full_name}":w;'
+                        f'    "{full_name}":"{campo.name}":e -> "{campo.message_full_name}":w;'
                     )
 
         lines.append("}")

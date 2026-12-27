@@ -66,13 +66,13 @@ jobs:
     steps:
       - name: Generate Github App Token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.BOT_CLIENT_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
 
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           token: ${{ steps.app-token.outputs.token }}
@@ -97,7 +97,7 @@ jobs:
             .python-version
 
       - name: Setup uv e Python
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
           python-version: "3.13"
@@ -151,7 +151,7 @@ jobs:
 
       - name: Upload de Receitas de Crash do Robô Caótico
         if: ${{ failure() && inputs.executar_robo_caotico }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: receitas-crash-robo-caotico
           path: artefatos_caos/*.json

@@ -14,6 +14,7 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import websockets
 from websockets.exceptions import ConnectionClosed
@@ -96,13 +97,8 @@ class ClienteTunelRetransmissor:
         self._websocket: Any | None = None
         self._evento_parada = asyncio.Event()
 
-    def _obter_url_conexao(self) -> str:
-        """Gera a URL de conexão WebSocket incluindo o código e o token JWT atualizado quando disponível."""
-        if self._url_retransmissor_ws_configurada:
-            url = self._url_retransmissor_ws_configurada
-        else:
-            url = f"{URL_RETRANSMISSOR_PADRAO}?sessao={self.codigo_sessao}"
-
+    def _obter_jwt_atual(self) -> str | None:
+        """Obtém o token JWT mais recente via callback dinâmico ou fallback estático."""
         token_atual: str | None = None
         if self.obter_jwt_atualizado:
             try:
@@ -116,11 +112,39 @@ class ClienteTunelRetransmissor:
         if not token_atual and self.jwt_token:
             token_atual = self.jwt_token
 
-        if token_atual and "token=" not in url:
-            separador = "&" if "?" in url else "?"
-            url = f"{url}{separador}token={token_atual.strip()}"
+        if token_atual and token_atual.strip():
+            return token_atual.strip()
+        return None
 
-        return url
+    def _obter_cabecalhos_conexao(self) -> dict[str, str]:
+        """Gera cabeçalhos de autenticação HTTP para o handshake WebSocket sem expor JWT na URL."""
+        token_atual = self._obter_jwt_atual()
+        if token_atual:
+            return {"Authorization": f"Bearer {token_atual}"}
+        return {}
+
+    def _obter_url_conexao(self, incluir_ticket_inicial: bool = True) -> str:
+        """Gera a URL de conexão WebSocket sanitizada sem jamais incluir `token` na query string."""
+        if self._url_retransmissor_ws_configurada:
+            url = self._url_retransmissor_ws_configurada
+        else:
+            url = f"{URL_RETRANSMISSOR_PADRAO}?sessao={self.codigo_sessao}"
+
+        partes = urlsplit(url)
+        parametros = [
+            (chave, valor)
+            for chave, valor in parse_qsl(partes.query, keep_blank_values=True)
+            if chave.lower() != "token" and (incluir_ticket_inicial or chave.lower() != "ticket")
+        ]
+        return urlunsplit(
+            (
+                partes.scheme,
+                partes.netloc,
+                partes.path,
+                urlencode(parametros),
+                partes.fragment,
+            )
+        )
 
     @property
     def url_retransmissor_ws(self) -> str:
@@ -151,12 +175,16 @@ class ClienteTunelRetransmissor:
         self._rodando = True
         self._evento_parada.clear()
         tentativas_falhas = 0
+        primeira_tentativa = True
 
         while not self._evento_parada.is_set():
             try:
-                url_ws = self._obter_url_conexao()
+                url_ws = self._obter_url_conexao(incluir_ticket_inicial=primeira_tentativa)
+                primeira_tentativa = False
+                cabecalhos_ws = self._obter_cabecalhos_conexao()
                 async with websockets.connect(
                     url_ws,
+                    additional_headers=cabecalhos_ws or None,
                     ping_interval=intervalo_heartbeat,
                     ping_timeout=intervalo_heartbeat,
                     close_timeout=5,
