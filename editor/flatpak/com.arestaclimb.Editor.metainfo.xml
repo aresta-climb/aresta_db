@@ -38,6 +38,11 @@
   </categories>
   
   <releases>
+    <release version="0.8.3" date="2026-12-28">
+      <description>
+        <p>Corrige fechamento seguro de threads do catálogo ACP sem travamentos ao abrir croquis rapidamente, corrige Undo ao inserir imagens em Markdown, corrige salvamento ao abrir novo croqui, atualiza pymupdf-lite 2.3 e fortalece a estabilidade e qualidade interna do Editor em Windows, macOS e Linux.</p>
+      </description>
+    </release>
     <release version="0.8.2" date="2026-12-26">
       <description>
         <p>Consolida o lançamento em todas as plataformas (Windows, Linux e macOS Apple Silicon/Intel) com cryptography 51.0.1 e OpenSSL 3.5 LTS estático no macOS Intel, além de traduções inline, banner ACP/MCP e melhorias de segurança e estabilidade.</p>
