@@ -163,7 +163,7 @@ def exemplo() -> tuple[str, str, str]:
 '''
     violacoes = inspecionar_literais_contrato_hardcoded(codigo)
     assert len(violacoes) == 4
-    assert any(".supabase.co" in v for v in violacoes)
-    assert any("/auth/v1/" in v for v in violacoes)
-    assert any("perfil.arestaclimb.com" in v for v in violacoes)
-    assert any("serving.arestaclimb.com/perfil/" in v for v in violacoes)
+    assert any("literal hardcoded '.supabase.co'" in v for v in violacoes)
+    assert any("literal hardcoded '/auth/v1/'" in v for v in violacoes)
+    assert any("literal hardcoded 'perfil.arestaclimb.com'" in v for v in violacoes)
+    assert any("literal hardcoded 'serving.arestaclimb.com/perfil/'" in v for v in violacoes)
