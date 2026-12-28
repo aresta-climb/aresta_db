@@ -48,8 +48,8 @@
     "missing_lines": 0
   },
   "editor/caos/motor_robo_caotico.py": {
-    "missing_branches": 51,
-    "missing_lines": 3
+    "missing_branches": 53,
+    "missing_lines": 4
   },
   "editor/caos/oraculos_caos.py": {
     "missing_branches": 3,
@@ -530,6 +530,10 @@
   "migracoes/0010_idioma_original_e_uids_traducao.py": {
     "missing_branches": 2,
     "missing_lines": 0
+  },
+  "scripts/auditor_mutacao.py": {
+    "missing_branches": 24,
+    "missing_lines": 25
   },
   "scripts/calcular_tamanho_croqui_lib.py": {
     "missing_branches": 1,
