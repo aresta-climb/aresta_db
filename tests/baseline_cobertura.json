@@ -421,7 +421,7 @@
   },
   "editor/views/widget_editor_dados.py": {
     "missing_branches": 600,
-    "missing_lines": 635
+    "missing_lines": 636
   },
   "editor/views/widget_editor_mapas.py": {
     "missing_branches": 475,
@@ -445,7 +445,7 @@
   },
   "editor/views/widget_painel_referencias.py": {
     "missing_branches": 41,
-    "missing_lines": 26
+    "missing_lines": 25
   },
   "geoespacial/cliente_terrarium_fake.py": {
     "missing_branches": 2,

@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import sys
+import threading
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread, Signal
@@ -45,6 +47,10 @@ class TarefaConversaoAvatarWebp(QThread):
         self._caminho_arquivo = caminho_arquivo
 
     def run(self) -> None:
+        sys.settrace(sys.gettrace() or threading.gettrace())
+        self._executar_conversao()
+
+    def _executar_conversao(self) -> None:
         try:
             dados_brutos = self._caminho_arquivo.read_bytes()
             webp = converter_imagem_para_avatar_webp(dados_brutos)
